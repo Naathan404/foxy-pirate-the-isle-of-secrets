@@ -216,7 +216,7 @@ layout_mode = 2
 theme_override_constants/separation = 14
 alignment = 1
 
-[node name="ContinueButton" type="Button" parent="Center/Buttons"]
+[node name="ContinueButton" type="Button" parent="Center/Buttons" unique_id=114965769]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 68)
 layout_mode = 2
@@ -244,7 +244,7 @@ theme_type_variation = &"ActionButton"
 theme_override_font_sizes/font_size = 32
 text = "Quit"
 
-[node name="SaveStatus" type="Label" parent="Center"]
+[node name="SaveStatus" type="Label" parent="Center" unique_id=1012710848]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(520, 0)
 layout_mode = 2
