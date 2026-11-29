@@ -1,7 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://gameplay/quests/quest_board.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/biomes/hub/quest_board.png" id="art"]
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/quest_board.png" id="art"]
+[ext_resource type="PackedScene" path="res://gameplay/buildings/repair_effect.tscn" id="fx"]
 [ext_resource type="Texture2D" path="res://assets/sprites/items/Monster_Notes.png" id="notice"]
 [ext_resource type="Script" path="res://gameplay/npcs/base/npc_interaction_area.gd" id="interact"]
 [ext_resource type="PackedScene" path="res://gameplay/quests/quest_board_menu.tscn" id="menu"]
@@ -18,7 +19,8 @@ script = ExtResource("script")
 
 [node name="BoardArt" type="Sprite3D" parent="."]
 position = Vector3(0, 1.35, 0)
-pixel_size = 0.0023
+pixel_size = 0.0038
+hframes = 2
 shaded = true
 alpha_cut = 1
 texture = ExtResource("art")
@@ -58,3 +60,5 @@ position = Vector3(0, 1, 0)
 shape = SubResource("reach")
 
 [node name="Menu" parent="." instance=ExtResource("menu")]
+
+[node name="RepairEffect" parent="." instance=ExtResource("fx")]

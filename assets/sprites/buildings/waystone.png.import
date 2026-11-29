@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://g5nvrxq2pv1b"
-path="res://.godot/imported/quest_board.png-bfc870872a63d8f264d6c3c75ccdeef0.ctex"
+uid="uid://8g2cvw2i6s36"
+path="res://.godot/imported/waystone.png-cd32379faf85700d80281e3db03f549b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/biomes/hub/quest_board.png"
-dest_files=["res://.godot/imported/quest_board.png-bfc870872a63d8f264d6c3c75ccdeef0.ctex"]
+source_file="res://assets/sprites/buildings/waystone.png"
+dest_files=["res://.godot/imported/waystone.png-cd32379faf85700d80281e3db03f549b.ctex"]
 
 [params]
 

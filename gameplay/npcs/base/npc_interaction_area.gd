@@ -6,7 +6,11 @@ extends Area3D
 
 signal interaction_requested(interactor: Player)
 
-@export_range(0.0, 10.0, 0.1) var prompt_height: float = 2.2
+@export_range(0.0, 10.0, 0.1) var prompt_height: float = 2.2:
+	set(value):
+		prompt_height = value
+		if is_instance_valid(_prompt):
+			_prompt.position.y = value
 ## Word shown above the object, e.g. "Talk" for NPCs or "Rest" for a campfire.
 @export var prompt_text: String = "Talk"
 

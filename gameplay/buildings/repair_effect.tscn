@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/buildings/repair_effect.gd" id="script"]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+shading_mode = 0
+albedo_color = Color(0.55, 0.35, 0.18, 1)
+
+[sub_resource type="BoxMesh" id="wood_mesh"]
+material = SubResource("wood")
+size = Vector3(0.09, 0.13, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="gold"]
+shading_mode = 0
+albedo_color = Color(1.0, 0.78, 0.32, 1)
+
+[sub_resource type="BoxMesh" id="gold_mesh"]
+material = SubResource("gold")
+size = Vector3(0.07, 0.16, 0.07)
+
+[node name="RepairEffect" type="Node3D"]
+process_mode = 3
+script = ExtResource("script")
+
+[node name="Chips" type="CPUParticles3D" parent="."]
+position = Vector3(0, 0.7, 0.4)
+emitting = false
+amount = 18
+lifetime = 0.45
+one_shot = true
+explosiveness = 0.95
+emission_shape = 3
+emission_box_extents = Vector3(0.8, 0.4, 0.3)
+direction = Vector3(0, 1, 0)
+spread = 58.0
+gravity = Vector3(0, -7, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 3
+angular_velocity_max = 200.0
+mesh = SubResource("wood_mesh")
+
+[node name="Sparks" type="CPUParticles3D" parent="."]
+position = Vector3(0, 0.7, 0.4)
+emitting = false
+amount = 32
+lifetime = 0.8
+one_shot = true
+explosiveness = 0.95
+emission_shape = 3
+emission_box_extents = Vector3(0.8, 0.4, 0.3)
+direction = Vector3(0, 1, 0)
+spread = 58.0
+gravity = Vector3(0, -7, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 4.8
+angular_velocity_max = 200.0
+mesh = SubResource("gold_mesh")

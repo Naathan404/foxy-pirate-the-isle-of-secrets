@@ -1,5 +1,26 @@
 [gd_scene format=3 uid="uid://brgah10vnmb6k"]
 
+[ext_resource type="PackedScene" path="res://gameplay/buildings/building_site.tscn" id="site"]
+[ext_resource type="PackedScene" path="res://gameplay/buildings/pillar_gate.tscn" id="gate"]
+[ext_resource type="Script" path="res://gameplay/buildings/building_definition.gd" id="building_type"]
+[ext_resource type="Resource" path="res://data/buildings/hub_waystone.tres" id="hub_waystone"]
+[ext_resource type="Resource" path="res://data/buildings/forge.tres" id="forge"]
+[ext_resource type="Resource" path="res://data/buildings/fire_pillar.tres" id="fire_pillar"]
+[ext_resource type="Resource" path="res://data/buildings/wind_pillar.tres" id="wind_pillar"]
+[ext_resource type="Resource" path="res://data/buildings/water_pillar.tres" id="water_pillar"]
+[ext_resource type="Resource" path="res://data/buildings/grass_pillar.tres" id="grass_pillar"]
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/waystone.png" id="art_waystone"]
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/forge.png" id="art_forge"]
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/fire_pillar.png" id="art_fire_pillar"]
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/wind_pillar.png" id="art_wind_pillar"]
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/water_pillar.png" id="art_water_pillar"]
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/grass_pillar.png" id="art_grass_pillar"]
+[ext_resource type="Resource" path="res://data/buildings/coral_shore_waystone.tres" id="coral_shore_waystone"]
+[ext_resource type="Resource" path="res://data/buildings/coral_crossroads_waystone.tres" id="coral_crossroads_waystone"]
+[ext_resource type="Resource" path="res://data/buildings/swamp_waystone.tres" id="swamp_waystone"]
+[ext_resource type="Resource" path="res://data/buildings/lava_waystone.tres" id="lava_waystone"]
+[ext_resource type="Resource" path="res://data/buildings/ice_waystone.tres" id="ice_waystone"]
+
 [ext_resource type="Shader" uid="uid://b11blnw20i5e" path="res://world/effects/vintage_overlay.gdshader" id="5_vmhto"]
 [ext_resource type="PackedScene" uid="uid://bw3d3kbijk4sj" path="res://world/biomes/coral_valley/objects/campfire.tscn" id="campfire"]
 [ext_resource type="PackedScene" path="res://world/effects/campfire_embers.tscn" id="campfire_embers"]
@@ -188,47 +209,47 @@ footprint_meters = Vector2(4, 4)
 height_meters = 1.2
 tint = Color(0.62, 0.6, 0.66, 1)
 
-[node name="HubTeleport" parent="Landmarks" index="1" unique_id=1603078919 instance=ExtResource("placeholder")]
+[node name="HubTeleport" parent="Landmarks" index="1" unique_id=1603078919 instance=ExtResource("site")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.002472, 0, 4.7980356)
-title = "Điểm tele Hub"
-status_note = "chưa xây · chưa có hệ thống tele"
-footprint_meters = Vector2(3, 3)
-height_meters = 0.25
-tint = Color(0.45, 0.62, 0.85, 1)
-blocks_movement = false
+definition = ExtResource("hub_waystone")
+artwork = ExtResource("art_waystone")
+height_meters = 2.8
+footprint_meters = Vector2(2.8, 1.5)
+destinations = Array[ExtResource("building_type")]([ExtResource("coral_shore_waystone"), ExtResource("coral_crossroads_waystone"), ExtResource("swamp_waystone"), ExtResource("lava_waystone"), ExtResource("ice_waystone")])
 
 [node name="QuestBoard" parent="Landmarks" index="2" unique_id=788777266 instance=ExtResource("quest_board")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6551476, 0, -12.325011)
 
-[node name="FirePillar" parent="Landmarks" index="3" unique_id=307750859 instance=ExtResource("placeholder")]
+[node name="FirePillar" parent="Landmarks" index="3" unique_id=307750859 instance=ExtResource("site")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -54)
-title = "Trụ đá lửa"
-status_note = "chưa xây · chưa có hệ thống xây dựng"
-height_meters = 3.0
-tint = Color(0.85, 0.36, 0.24, 1)
+definition = ExtResource("fire_pillar")
+artwork = ExtResource("art_fire_pillar")
+height_meters = 4.0
+footprint_meters = Vector2(2.0, 1.3)
 
-[node name="LavaGate" parent="Landmarks" index="4" unique_id=242201260 instance=ExtResource("placeholder")]
+[node name="LavaGate" parent="Landmarks" index="4" unique_id=242201260 instance=ExtResource("gate")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -63)
-title = "Cổng sang Lava"
-status_note = "chưa có scene biome Lava"
-footprint_meters = Vector2(14, 1.5)
-height_meters = 3.5
-tint = Color(0.5, 0.28, 0.24, 1)
+rotation = Vector3(0, 0, 0)
+pillar = ExtResource("fire_pillar")
+pillar_art = ExtResource("art_fire_pillar")
+region_name = "Lava Reach"
+trigger_id = &"gate_lava"
+destination_scene = "res://world/biomes/lava/map/checkpoint.tscn"
+destination_trigger_id = &"down"
 
-[node name="Forge" parent="Landmarks" index="5" unique_id=203550879 instance=ExtResource("placeholder")]
+[node name="Forge" parent="Landmarks" index="5" unique_id=203550879 instance=ExtResource("site")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, -16)
-title = "Nhà thợ rèn"
-status_note = "chưa có asset · chưa xây · chưa có hệ thống xây dựng"
-footprint_meters = Vector2(9, 6)
-height_meters = 3.5
-tint = Color(0.55, 0.48, 0.42, 1)
+definition = ExtResource("forge")
+artwork = ExtResource("art_forge")
+height_meters = 5.8
+footprint_meters = Vector2(6.7, 3.0)
 
-[node name="WaterPillar" parent="Landmarks" index="6" unique_id=5153577 instance=ExtResource("placeholder")]
+[node name="WaterPillar" parent="Landmarks" index="6" unique_id=5153577 instance=ExtResource("site")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, 0, -4.5)
-title = "Trụ đá nước"
-status_note = "có sẵn theo thiết kế · chưa có hệ thống trụ"
-height_meters = 3.0
-tint = Color(0.3, 0.55, 0.8, 1)
+definition = ExtResource("water_pillar")
+artwork = ExtResource("art_water_pillar")
+height_meters = 4.0
+footprint_meters = Vector2(2.0, 1.3)
 
 [node name="WaterGlow" type="OmniLight3D" parent="Landmarks/WaterPillar" index="3" unique_id=1284633434]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 2.2)
@@ -252,20 +273,22 @@ height_meters = 1.2
 tint = Color(0.86, 0.72, 0.5, 1)
 blocks_movement = false
 
-[node name="GrassPillar" parent="Landmarks" index="9" unique_id=1639269448 instance=ExtResource("placeholder")]
+[node name="GrassPillar" parent="Landmarks" index="9" unique_id=1639269448 instance=ExtResource("site")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, 0, -4.5)
-title = "Trụ đá cỏ"
-status_note = "chưa xây · chưa có hệ thống xây dựng"
-height_meters = 3.0
-tint = Color(0.42, 0.68, 0.32, 1)
+definition = ExtResource("grass_pillar")
+artwork = ExtResource("art_grass_pillar")
+height_meters = 4.0
+footprint_meters = Vector2(2.0, 1.3)
 
-[node name="SwampGate" parent="Landmarks" index="10" unique_id=298153877 instance=ExtResource("placeholder")]
+[node name="SwampGate" parent="Landmarks" index="10" unique_id=298153877 instance=ExtResource("gate")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64, 0, 0)
-title = "Cổng sang Swamp"
-status_note = "chưa có scene biome Swamp"
-footprint_meters = Vector2(1.5, 14)
-height_meters = 3.5
-tint = Color(0.3, 0.42, 0.3, 1)
+rotation = Vector3(0, 1.570796, 0)
+pillar = ExtResource("grass_pillar")
+pillar_art = ExtResource("art_grass_pillar")
+region_name = "Misty Swamp"
+trigger_id = &"gate_swamp"
+destination_scene = "res://world/biomes/swamp/map/checkpoint.tscn"
+destination_trigger_id = &"down"
 
 [node name="MadamCroak" parent="Landmarks" index="11" unique_id=394122483 instance=ExtResource("placeholder")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 33)
@@ -276,20 +299,22 @@ height_meters = 1.6
 tint = Color(0.5, 0.7, 0.45, 1)
 blocks_movement = false
 
-[node name="WindPillar" parent="Landmarks" index="12" unique_id=1619458148 instance=ExtResource("placeholder")]
+[node name="WindPillar" parent="Landmarks" index="12" unique_id=1619458148 instance=ExtResource("site")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 50)
-title = "Trụ đá gió"
-status_note = "chưa xây · chưa có hệ thống xây dựng"
-height_meters = 3.0
-tint = Color(0.75, 0.88, 0.95, 1)
+definition = ExtResource("wind_pillar")
+artwork = ExtResource("art_wind_pillar")
+height_meters = 4.0
+footprint_meters = Vector2(2.0, 1.3)
 
-[node name="IceGate" parent="Landmarks" index="13" unique_id=1871165024 instance=ExtResource("placeholder")]
+[node name="IceGate" parent="Landmarks" index="13" unique_id=1871165024 instance=ExtResource("gate")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 63)
-title = "Cổng sang Ice"
-status_note = "chưa có scene biome Ice"
-footprint_meters = Vector2(14, 1.5)
-height_meters = 3.5
-tint = Color(0.6, 0.74, 0.85, 1)
+rotation = Vector3(0, 3.141593, 0)
+pillar = ExtResource("wind_pillar")
+pillar_art = ExtResource("art_wind_pillar")
+region_name = "Ice Reach"
+trigger_id = &"gate_ice"
+destination_scene = "res://world/biomes/ice/map/checkpoint.tscn"
+destination_trigger_id = &"down"
 
 [node name="Foliage" type="Node3D" parent="." index="11" unique_id=1508711106]
 

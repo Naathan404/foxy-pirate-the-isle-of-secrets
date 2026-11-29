@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://gameplay/buildings/building_definition.gd" id="building"]
+
+[resource]
+script = ExtResource("building")
+flag = &"built.hub_waystone"
+title = "Castaway Cove"
+benefit = "Travel to a restored checkpoint."
+gold_cost = 200
+travel_scene = "res://world/biomes/hub/map/castaway_cove.tscn"
