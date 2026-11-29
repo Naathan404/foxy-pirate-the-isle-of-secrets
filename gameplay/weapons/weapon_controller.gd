@@ -880,9 +880,10 @@ func _on_damage_applied(
 		return
 	damage.target = target
 	# Old projectiles cannot refill a new weapon, even after switching back to the old one.
-	damage.chaos_gain = (
-		chaos_gain if source_weapon == equipped and equip_revision == _equip_revision else 0.0
+	var earns_chaos := (
+		damage.grants_chaos and source_weapon == equipped and equip_revision == _equip_revision
 	)
+	damage.chaos_gain = chaos_gain if earns_chaos else 0.0
 	damage.target_defeated = _is_target_defeated(target)
 	# Chỉ kích hoạt hiệu ứng nếu vũ khí gây damage vẫn đang được trang bị
 	if source_weapon == equipped and is_instance_valid(_effect):

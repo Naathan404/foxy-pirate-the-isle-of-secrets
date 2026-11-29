@@ -22,12 +22,12 @@ chọn. Nó đọc tầm phát hiện thật từ scene quái, nên tự cập n
 
 | Quái | Vai trò | Tầm phát hiện | Di chuyển |
 | --- | --- | --- | --- |
-| Crab | cận chiến, đuổi theo trục X/Z | 4 m | tuần tra trong 12 m quanh điểm sinh |
-| Elite Crab | cận chiến, đẻ trứng nở Crab | 6,7 m | như Crab |
-| Hermit Crab | lao thẳng vào vị trí đã khóa | 6,7 m | tuần tra |
+| Crab | cận chiến, đuổi theo trục X/Z | 6,5 m | tuần tra trong 12 m quanh điểm sinh |
+| Elite Crab | cận chiến, đẻ trứng nở Crab | 6,5 m (theo `crab.tscn`) | như Crab |
+| Hermit Crab | lao thẳng vào vị trí đã khóa | 9 m | tuần tra |
 | Elite Hermit Crab | như Hermit Crab, đổi trục tuần tra | 10,1 m | tuần tra |
-| Barrel | đứng yên, bắn loạt, đạn nảy trên tường | 6,5 m | không di chuyển |
-| Elite Barrel | đứng yên, bắn quạt và đợt đặc biệt | 10 m | không di chuyển |
+| Barrel | đứng yên, bắn loạt, đạn nảy trên tường | 9 m | không di chuyển |
+| Elite Barrel | đứng yên, bắn quạt và đợt đặc biệt | 13 m (cấu hình 14,4 vì scene thu 0,9) | không di chuyển |
 | Coral Skeleton | bắt đầu **ngủ**, tỉnh khi Foxy tới gần rồi đuổi và bắn | 3,5 m khi ngủ, 8 m khi thức | đi quanh điểm canh 3,5 m |
 | Elite Coral Skeleton | như Coral Skeleton, thêm mây độc | 9,5 m khi thức | như Coral Skeleton |
 

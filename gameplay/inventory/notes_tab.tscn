@@ -42,7 +42,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("script")
-notes = Array[ExtResource("note_type")]([ExtResource("hermit_crab"), ExtResource("crab"), ExtResource("barrel"), ExtResource("coral_skeleton"), ExtResource("elite_coral_skeleton"), ExtResource("elite_hermit_crab"), ExtResource("elite_crab"), ExtResource("elite_barrel"), ExtResource("diary_ember"), ExtResource("diary_tide"), ExtResource("diary_flora"), ExtResource("diary_gale")])
+notes = Array[ExtResource("note_type")]([ExtResource("crab"), ExtResource("elite_crab"), ExtResource("hermit_crab"), ExtResource("elite_hermit_crab"), ExtResource("barrel"), ExtResource("elite_barrel"), ExtResource("coral_skeleton"), ExtResource("elite_coral_skeleton"), ExtResource("diary_tide"), ExtResource("diary_ember"), ExtResource("diary_flora"), ExtResource("diary_gale")])
 
 [node name="Title" type="HBoxContainer" parent="."]
 layout_mode = 0
@@ -177,13 +177,15 @@ theme_override_constants/margin_left = 6
 theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 6
 theme_override_constants/margin_bottom = 6
+size_flags_horizontal = 3
 
 [node name="Grid" type="GridContainer" parent="GridScroll/GridMargin"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 8
-columns = 5
+size_flags_horizontal = 4
+columns = 4
 
 [node name="EmptyLabel" type="Label" parent="."]
 unique_name_in_owner = true

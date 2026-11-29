@@ -24,6 +24,8 @@ var emphasize_popup: bool = false
 var stagger_damage: float = 0.0
 ## Confirmed weapon hit reward; assigned by WeaponController from its attack snapshot.
 var chaos_gain: float = 0.0
+## Off for the minor hits of a multi-hit skill, so one cast cannot refill its own CP.
+var grants_chaos: bool = true
 
 # đánh dấu tag loại tấn công, đánh thường != mất máu theo thời gian
 var tag: StringName = &"normal"
@@ -54,6 +56,7 @@ func create_hit_copy(hit_target: Node = null) -> DamageContext:
 	result.critical_damage_multiplier = critical_damage_multiplier
 	result.stagger_damage = stagger_damage
 	result.chaos_gain = chaos_gain
+	result.grants_chaos = grants_chaos
 	result.tag = tag
 	result.weapon_category = weapon_category
 	result.delivery_type = delivery_type

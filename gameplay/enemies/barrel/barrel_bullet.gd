@@ -56,6 +56,7 @@ func launch(
 
 
 func _ready() -> void:
+	add_to_group(TimeDilation.GROUP)
 	_remaining_lifetime = lifetime
 	sweep.collision_mask = (
 		CombatLayers.WORLD | CombatLayers.ENEMY_BODY | CombatLayers.PLAYER_HURTBOX

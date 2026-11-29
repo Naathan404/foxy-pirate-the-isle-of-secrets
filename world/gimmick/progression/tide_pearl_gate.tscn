@@ -6,6 +6,12 @@
 [ext_resource type="Resource" path="res://data/items/quest/tide_pearl.tres" id="4_pearl_item"]
 [ext_resource type="Script" uid="uid://clierd32ld0n" path="res://gameplay/npcs/base/npc_interaction_area.gd" id="5_interaction"]
 [ext_resource type="Texture2D" uid="uid://cq6xymhhukdf5" path="res://assets/sprites/biomes/coral_valley/props/beach_stone_3.png" id="6_slab"]
+[ext_resource type="FontFile" uid="uid://co2370bmnxwcc" path="res://assets/fonts/PatrickHand-Regular.ttf" id="body_file"]
+[ext_resource type="FontFile" uid="uid://cl7qpsbsai58n" path="res://assets/fonts/unifont-17.0.03.otf" id="fallback_file"]
+
+[sub_resource type="FontVariation" id="PromptFont"]
+fallbacks = Array[Font]([ExtResource("fallback_file")])
+base_font = ExtResource("body_file")
 
 [sub_resource type="CylinderShape3D" id="PillarShape"]
 height = 3.0
@@ -103,6 +109,7 @@ monitorable = false
 script = ExtResource("5_interaction")
 prompt_height = 4.4
 prompt_text = "Tide Pearls"
+prompt_font = SubResource("PromptFont")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionArea" unique_id=1572197069]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.6)

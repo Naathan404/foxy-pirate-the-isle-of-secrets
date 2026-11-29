@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://f36jxtdjhki8"]
 
-[ext_resource type="Script" path="res://gameplay/charms/active/kraken_march_effect.gd" id="1"]
+[ext_resource type="Script" uid="uid://b10h2a3ohuwtf" path="res://gameplay/charms/active/kraken_march_effect.gd" id="1"]
 
-[node name="KrakenMarchEffect" type="Node"]
+[node name="KrakenMarchEffect" type="Node" unique_id=1485831687]
 script = ExtResource("1")

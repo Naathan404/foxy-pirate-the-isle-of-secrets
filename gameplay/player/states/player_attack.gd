@@ -99,7 +99,10 @@ func _update(delta: float) -> void:
 		if _uses_aim_pose:
 			_sync_aim_pose()
 		if player.dash_buffer_remaining > 0.0 and controller.can_dash_cancel():
-			if (
+			if player.is_dash_blocked():
+				player.dash_buffer_remaining = 0.0
+				player.action_rejected.emit(&"dash")
+			elif (
 				is_instance_valid(player.stamina)
 				and player.stamina.can_consume(player.data.dash_cost)
 			):
@@ -153,13 +156,15 @@ func _exit() -> void:
 
 
 func _update_aiming() -> void:
-	if (
-		player.dash_buffer_remaining > 0.0
-		and is_instance_valid(player.stamina)
-		and player.stamina.can_consume(player.data.dash_cost)
-	):
-		request_state("dash", 10)
-		return
+	if player.dash_buffer_remaining > 0.0:
+		if player.is_dash_blocked():
+			player.dash_buffer_remaining = 0.0
+			player.action_rejected.emit(&"dash")
+		elif (
+			is_instance_valid(player.stamina) and player.stamina.can_consume(player.data.dash_cost)
+		):
+			request_state("dash", 10)
+			return
 	var aim := player.build_attack_context()
 	aim.action = _held_action
 	controller.aim_charge(aim)
@@ -225,7 +230,8 @@ func _sync_aim_pose() -> void:
 
 func _apply_forward_step(delta: float) -> void:
 	if (
-		_combo_step != null and _combo_step.straight_thrust
+		_combo_step != null
+		and _combo_step.straight_thrust
 		and controller is WeaponController
 		and controller.get_attack_phase_name() != &"active"
 	):

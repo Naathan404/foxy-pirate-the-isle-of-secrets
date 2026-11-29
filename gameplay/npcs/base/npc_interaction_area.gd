@@ -13,6 +13,8 @@ signal interaction_requested(interactor: Player)
 			_prompt.position.y = value
 ## Word shown above the object, e.g. "Talk" for NPCs or "Rest" for a campfire.
 @export var prompt_text: String = "Talk"
+## Font of the floating word; empty keeps the engine default.
+@export var prompt_font: Font
 
 var _enabled := true
 var _interactors: Array[Player] = []
@@ -62,6 +64,7 @@ func _create_prompt() -> Label3D:
 	var prompt := Label3D.new()
 	prompt.name = "Prompt"
 	prompt.text = prompt_text
+	prompt.font = prompt_font
 	prompt.font_size = 56
 	prompt.outline_size = 12
 	prompt.pixel_size = 0.01

@@ -9,41 +9,109 @@ existing collection flags; no NPC, shop, or crafting implementation is added.
 ## Controls and initial balance
 
 Equip Harpoon from inventory's equipment tab. LMB performs a thrust in the mouse
-direction; RMB requires full CP and starts Lightning Pierce.
+direction; RMB requires full CP and starts Thunder Star.
 
-| Setting | Thrust | Lightning Pierce |
+| Setting | Thrust | Thunder Star |
 | --- | --- | --- |
-| Damage before forge/critical/charm | 1.25 | 4.0 |
-| Startup | 0.09 s | 0.18 s |
-| Active | 0.075 s | 0.22 s |
-| Recovery | 0.165 s | 0.28 s |
-| Range / travel | 2.6 | 5.5 |
-| Hitbox width before forge | 0.42 | 0.62 |
-| Stagger multiplier | 1 | 2 |
+| Damage before forge/critical/charm | 1.25 | 7.0 burst + up to 5 cuts of 0.6 |
+| Startup | 0.09 s | 0.5 s |
+| Active | 0.075 s | 1.6 s |
+| Recovery | 0.165 s | 0.22 s |
+| Range | 2.6 | 10 (circle centre at half of it) |
+| Hitbox before forge | 0.42 wide | circle radius 5, cut width 1.35 |
+| Stagger multiplier | 1 | 2 (burst only) |
 
 Weapon base stagger is 24; CP gain is 5 per confirmed enemy hit before Forge.
 Stats live in `data/weapon/weapon_harpoon.tres` and execution scene exports.
 Existing damage, critical, timing, range, melee-hitbox, stagger, CP gain and
 secondary skill Forge modifiers apply through `WeaponController` snapshots.
 
-## Pierce lifecycle
+Walls block both attacks; breakable scenery does not. `HarpoonThrust.solid_hit` is the
+shared world raycast: it passes through any collider that belongs to a `DestructibleProp`
+(the training dummy included), whose own body sits on the world layer and would otherwise
+shield it from the hit.
 
-1. Startup locks direction and shows the shared `AimTelegraph`
-   (`show_aim_telegraph = true`), as long as the forged travel and lighting up from
-   base to tip over the forged startup.
-   The player is vulnerable and a hit can cancel the attack. Existing secondary
-   payment rules apply: full CP is spent when the attack is accepted.
-2. Active movement covers the forged distance over the forged active duration.
-   Enemy body collision is ignored; world collision remains. Substeps of at most
-   0.18 units sample the HitBox, retaining one hit per enemy for the whole pass.
-   Incoming damage and direct hit reactions are ignored only during this phase.
-3. A wall, missing ground ahead, cancellation or completion ends the movement.
-   The original collision mask and horizontal velocity are restored, invulnerability
-   ends, and ordinary recovery follows. Scene teardown also releases these changes.
+## Thunder Star lifecycle
 
-Thrust and pierce check world occlusion before applying damage. VFX reuse existing
-hit feedback with a gold palette, a finite particle emitter, and a finishing ribbon.
-The long skill does not freeze the shooter when it hits an enemy.
+1. **Charge (0.5 s).** Direction is locked. The circle and the corners of both stars are
+   fixed: the centre lies `range_units × center_range_share` (5) ahead. Centre and corners
+   are walked out along straight lines and stop `edge_clearance` short of a ledge or wall,
+   so a star cast at an edge shrinks on that side. The circle fills on the ground while the
+   weave sketches itself. Foxy is vulnerable; a hit cancels the cast. Full CP is spent when
+   the attack is accepted.
+2. **Flurry (`burst_at_share` = 0.74 of the active time, about 1.18 s).** Foxy flashes
+   through `star_passes` (2) five-pointed stars, the second turned 36 degrees, so 11 edges
+   weave into a full circle, then returns to the centre. The rhythm is snap and hang: each
+   leg is covered in the first `snap_share` (0.66) of its time and Foxy waits on the corner
+   for the rest. Leg times come from relative weights (`entry_leg_weight`,
+   `first_edge_weight` 1.5 falling to `last_edge_weight` 0.85, `exit_leg_weight`), so the
+   edges speed up from about 0.11 s to 0.065 s and still fill the forged active time. Each
+   corner stamps a ground ring, a short strike, dust, a screen kick and a sound that climbs
+   in pitch. Enemy body collision is ignored, world collision stays, Foxy is invulnerable
+   and never steps off the ground (the planned cut still completes). Each edge cuts what it
+   crosses once, at most `max_cuts_per_target` (5) times per cast, for `cut_damage_share`
+   of the burst, without stagger or knockback. A cut pins an ordinary enemy (charm stun)
+   until just before the burst; bosses are not pinned.
+
+   Every cut that lands shows two crossed light blades and sparks thrown along the slash,
+   kicks the enemy sprite, freezes that enemy for `cut_target_freeze_seconds`, raises the
+   hit sound's pitch and updates the "N HITS" counter over the circle. The first cut of an
+   edge also shakes the screen and, for at most `max_cut_freezes` (6) edges, freezes the
+   whole game for `cut_freeze_seconds` (0.03 s). Those values are the **Impact** group of
+   the scene.
+
+   Speed read: a comet trail on the blade, afterimages every `afterimage_spacing` metres
+   and speed lines at the screen edges (`harpoon_speed_lines.gdshader`, under the HUD).
+   The camera glides to the circle's centre and holds there instead of whipping after
+   Foxy, then eases back. It uses `BoundedFollowCamera3D.combat_focus_offset`, still
+   clamped by the room's camera bounds.
+3. **Held breath (`pre_burst_hold_seconds` 0.22 s).** The world stops completely. The
+   weave and its light walls blaze, spokes and a ring rush into the centre, a beam gathers
+   there and a low riser plays.
+4. **Burst.** Everything inside the circle takes the full hit once, including enemies between
+   the star's arms, with doubled stagger and a push away from the centre
+   (`burst_knockback` 2.0 × forge knockback; bosses are not pushed). Foxy stops colliding
+   with each thrown body for a moment, so one standing at the centre also flies. A shock
+   dome, a central pillar, ground forks and two ground rings go off with a hit-stop; the
+   burnt-in weave glows and arcs crawl over it for about 1.6 s. Foxy ends at the centre and
+   stays invulnerable through the rest of the active time.
+
+### Time slow
+
+Only the enemy side slows; Foxy, the camera, the UI and the effects keep full speed, so
+`Engine.time_scale` is not used for it.
+
+| Stage | Enemy-side speed |
+| --- | --- |
+| Charge | eases from 100% to `charge_world_speed` (60%) |
+| Flurry | `dash_world_speed` (12%) |
+| Held breath | stopped |
+| Burst | back to 100% on the same frame |
+
+`gameplay/combat/time_dilation.gd` (`TimeDilation`) gives nodes in the `enemy` and
+`time_slowable` groups only some physics ticks. **Every new enemy projectile or hazard
+script must call `add_to_group(TimeDilation.GROUP)`**, otherwise it keeps full speed.
+Held collision objects stay hittable. The node is a child of the attack, so any way out
+of the cast (cancel, unequip, death, scene change) restores process and collision modes.
+
+`harpoon_time_veil.gd` / `.gdshader` drains the world to a cold grey, keeping colour around
+Foxy and on bright gold, and muffles the `Music` bus with a low-pass filter that is removed
+afterwards.
+
+Walls between the circle's centre and a target block both cuts and burst. Only the burst
+earns CP (`DamageContext.grants_chaos` is off on cuts), so one cast cannot refill itself;
+critical rolls and charm modifiers apply to every hit. Forge damage, skill damage, timing,
+melee hitbox (circle radius), range (centre distance), stagger, knockback and CP gain apply
+through the `WeaponController` snapshot. Cancelling restores the collision mask, removes the
+protection and fades the VFX.
+
+The attack is `gameplay/weapons/attack scenes/harpoon_star.tscn` / `.gd` (shape, timing,
+time slow, damage, impact and ground tuning are exports). `harpoon_star_vfx.gd` draws the
+ground circle (`harpoon_star_ground.gdshader`), lightning (`harpoon_star_bolt.gdshader`),
+the light walls standing on each cut edge (`harpoon_star_blade.gdshader`), the burst dome
+(`harpoon_star_dome.gdshader`), corner stamps, hanging motes, the implosion and the
+aftermath. The attack adds afterimages, hit effects, screen shake, flash, shockwave,
+hitstop and layered sound. It draws its own warning, so `show_aim_telegraph` is off.
 
 ## Temporary artwork and replacement
 
@@ -51,7 +119,7 @@ The long skill does not freeze the shooter when it hits an enemy.
 - Weapon/skill icon: `assets/sprites/items/equipment/harpoon_placeholder/harpoon.png`.
 - Animation library: `gameplay/player/harpoon_animations.tres`.
 - Attack scenes: `gameplay/weapons/attack scenes/harpoon_thrust.tscn` and
-  `harpoon_pierce.tscn`, with their matching scripts.
+  `harpoon_star.tscn`, with their matching scripts.
 - VFX: `gameplay/weapons/harpoon_thrust_vfx.tscn`, `.gd`, and `harpoon_lane.gdshader`.
 
 Both raster assets were generated with the built-in imagegen tool using the
@@ -70,25 +138,15 @@ these poses follow actual forged durations instead of a fixed clip speed.
 
 ## Verification
 
-Lint/format and Godot parse checks cover the changed scripts. Existing attack
-step, mouse attack, player state, float combat and Charm event regressions passed.
-A disposable runtime review outside the project exercised the real Harpoon:
-
-- Thrust hit the near enemy for 1.25 and left the farther enemy untouched.
-- Pierce hit two enemies once each for 4.0, traveled 5.5, rejected incoming damage
-  during active, and restored collision mask 5 after completion.
-- A wall stopped the actor at about 2.90 travel, protected the enemy behind it,
-  and restored the mask.
-- A startup hit applied damage and cancelled the attack without leaving immunity.
-- Missing ground stopped the dash at about 0.92 travel on a short platform.
-- Cancelling during active changed the mask from 1 back to 5 and removed immunity.
-
-A temporary Compatibility render also checked the down/side/up extended poses and
-their foot alignment. Original PNGs remain untouched by the atlas setup.
-
-No test files or CI entries are added to the project. Final visual feel still
-needs gameplay review. The environment reports pre-existing certificate and
-asset-case/UID warnings; editor import also reports unavailable user cache/settings.
+Thunder Star was checked with disposable runtime scripts using the real Foxy and Harpoon:
+enemies at the centre and between two arms took the burst once and at most five cuts; one
+outside the circle and one behind a wall took nothing; the push went outward; one enemy
+refunded 50 CP; no damage or protection during the charge; cancelling left no damage or
+VFX; at a ledge Foxy stayed on the floor and the collision mask was restored. During the
+flurry enemy shots moved at about 13% speed, and the world, music and collision modes were
+restored after cancel, unequip, death, the attack being freed and a lethal hit. Thrust and
+Thunder Star both damage the training dummy, palm, stone, log and coral, and a real wall
+still shields them. Sound and final feel still need gameplay review.
 
 ## Generation prompts
 
