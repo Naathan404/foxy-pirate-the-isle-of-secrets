@@ -1,93 +1,94 @@
-# Hệ thống sương mù (Fog System)
+# Hệ thống Sương mù, Vũng lầy & Thực vật Đầm lầy (Fog, Mud & Swamp Flora)
 
-Tài liệu mô tả kiến trúc, đặc điểm hiển thị, business logic và **hướng dẫn setup trực tiếp trong Godot Editor** cho 2 loại sương mù (dùng cho biome như *Misty Swamp* trong [Thiết kế màn chơi](level_design.md)) tại `world/gimmick/fog/`, dựng hoàn toàn bằng **shader mây mượt** từ [fog_noise.tres](../../world/gimmick/fog/fog_noise.tres) kết hợp bụi hạt [fog_mote.png](../../assets/sprites/effects/fog/fog_mote.png).
+Tài liệu mô tả kiến trúc, đặc điểm hiển thị, business logic và **hướng dẫn setup trực tiếp trong Godot Editor** cho 2 loại sương mù (`world/gimmick/fog/`), vũng lầy chặn Dash (`world/gimmick/mud/`) cùng hệ thực vật 3 loại kích hoạt trực tiếp khi đánh (`world/gimmick/swamp_flora/`), dùng cho biome như *Misty Swamp* trong [Thiết kế màn chơi](level_design.md).
 
 ## Tổng quan 2 loại sương mù
 
 | Thuộc tính | Loại 1 — `AmbientFogCloud` | Loại 2 — `DenseFogZone` |
 | --- | --- | --- |
 | Scene / Script | [ambient_fog_cloud.tscn](../../world/gimmick/fog/ambient_fog_cloud.tscn) · [ambient_fog_cloud.gd](../../world/gimmick/fog/ambient_fog_cloud.gd) | [dense_fog_zone.tscn](../../world/gimmick/fog/dense_fog_zone.tscn) · [dense_fog_zone.gd](../../world/gimmick/fog/dense_fog_zone.gd) |
-| Phạm vi áp dụng | Kết hợp **màng phủ sương toàn màn hình** (`ScreenFogVeil`, `CanvasLayer layer = -1`) và **mây bay tầng cao** (`hover_height_meters = 10.5 m`, cao hơn hẳn Foxy & cây cao `OakTree`) | Vùng cố định trong thế giới 3D (`Node3D`, đặt trực tiếp trên map) |
-| Độ che khuất | Thấy được bên dưới; tạo chiều sâu mờ ảo và khó chịu nhẹ có thể chỉnh độ dày (`fog_density`) & độ lớn (`cloud_size`, `cloud_scale`) | Lõi che kín **hoàn toàn** bên dưới; lớp viền ngoài và vành quanh Player mờ mượt |
-| Biến động & tan | Mây bay rất chậm & cuộn nhẹ nhàng, **không bao giờ tan** | Biến động rất nhẹ nhàng tại chỗ như khối sương nặng |
-| Cơ chế khi Player lại gần | Không tan khi Player đi qua; giữ nguyên khoảng cách an toàn phía trên đầu | Bắt đầu tan **từ ngoài rìa**, tan lan dần quanh Player và kéo dày lại từ sương lân cận |
+| Phạm vi áp dụng | Kết hợp **màng sương gây mù toàn màn hình** (`ScreenFogVeil`, `CanvasLayer layer = -1`) và **mây bay tầng cao** (`hover_height_meters = 10.5 m`, cao hơn hẳn Foxy & `OakTree`) | Vùng cố định trong thế giới 3D (`Node3D`, đặt trực tiếp trên map) |
+| Độ che khuất | Ở ngoài vùng sương giữ lớp phủ mờ **rất nhẹ**; **chỉ khi bước vào vùng `DenseFogZone`** mà chưa có **Mist-Sight** mới kích hoạt **mù mạnh toàn màn hình** (`92%–96%`); chỉnh qua `outside_screen_veil_scale`, `screen_base_opacity`, `screen_edge_opacity` | Lõi che kín **hoàn toàn** bên dưới; lớp viền ngoài mềm mịn |
+| Biến động & tan | Mây tầng cao bay chậm & cuộn nhẹ, **không bao giờ tan** | Biến động rất nhẹ nhàng tại chỗ như khối sương nặng |
+| Cơ chế tương tác | Ở ngoài vùng sương thì nhìn rõ (`outside_screen_veil_scale = 0.22`); bước vào vùng sương khi chưa chém **LuminousBloom** sẽ bị mù màn hình, kích hoạt **LuminousBloom** hoặc bước ra khỏi vùng sương thì dịu lại ngay | **Không tan** khi bước vào bình thường (`require_mist_vision = true`); **chỉ mở đường nhìn gần** trong khi hiệu lực soi sương của **LuminousBloom** còn tồn tại, rồi kéo dày trở lại ngay khi hết thời gian |
 | Thay đổi kích thước | Chỉnh `cloud_count`, `cloud_size`, `cloud_scale`, `roam_area_size`, `hover_height_meters` trong Inspector | Chỉnh trực tiếp `size` (`Vector2`) và `fog_height` trong Inspector |
+
+---
+
+## Hệ thống Thực vật Đầm lầy (`SwampFloraPlant` — 3 loại)
+
+Kế thừa [destructible_prop.gd](../../world/objects/destructible_prop.gd), không nhặt vào túi đồ hay tích trữ mà **tác động trực tiếp lên `Player` ngay khi chém/bắn vỡ** (có thể hồi mọc lại sau `respawn_seconds`, đặt `0` nếu chỉ dùng 1 lần). Toàn bộ phản hồi thị giác được gắn trực tiếp trên **`Foxy`** ([swamp_flora_feedback.gd](../../gameplay/player/effects/swamp_flora_feedback.gd)) và HUD để người chơi cảm nhận tức thì:
+
+| Scene / Script | Vai trò | Hiệu ứng & phản hồi trực tiếp trên Foxy | Mặc định |
+| --- | --- | --- | --- |
+| **1. `LuminousBloom`** *(Hạt Soi Sáng)*<br>[luminous_bloom.tscn](../../world/gimmick/swamp_flora/luminous_bloom.tscn) · [luminous_bloom.gd](../../world/gimmick/swamp_flora/luminous_bloom.gd) | **Có lợi (Tầm nhìn)** | Gọi `player.apply_mist_vision()` để làm dịu mù Loại 1 và mở đường nhìn gần xuyên `DenseFogZone`, đồng thời đánh bật lỗ sáng tại cả cây lẫn quanh `Foxy` (`reveal_burst_at_world_point`). Trên `Foxy` xuất hiện vòng đèn soi sương `MistSightRing`, đèn `MistSightLight`, đom đóm `MistSightMotes`, flash ánh vàng-lục + chữ nổi `MIST SIGHT! Clears Fog` và huy hiệu `Mist Sight · Clears Fog XXs` | `14.0 s`, bán kính nổ sương `5.5 m`, hồi `18.0 s` |
+| **2. `GaleBulb`** *(Bông Bật Gió)*<br>[gale_bulb.tscn](../../world/gimmick/swamp_flora/gale_bulb.tscn) · [gale_bulb.gd](../../world/gimmick/swamp_flora/gale_bulb.gd) | **Có lợi (Di chuyển)** | Bùng luồng gió hất vọt `Foxy` (`apply_environment_push()` — vượt được cả vũng bùn cấm Dash), kèm rung camera nhẹ, cú bật nhún lên (`WindHop`), vòng xoáy `WindSurgeRing` + vệt gió `WindSurgeTrail` chạy theo người trong suốt buff `apply_speed_boost()`, flash viền xanh ngọc + chữ nổi `WIND SURGE! Blast + Speed` và huy hiệu `Wind Surge · +Speed XXs` | Đẩy `15.5 m/s` (`0.44 s`), tăng tốc `1.50×` (`5.0 s`), hồi `15.0 s` |
+| **3. `MireSporePod`** *(Túi Bào Tử Độc)*<br>[mire_spore_pod.tscn](../../world/gimmick/swamp_flora/mire_spore_pod.tscn) · [mire_spore_pod.gd](../../world/gimmick/swamp_flora/mire_spore_pod.gd) | **Có hại (Bất lợi)** | Gây choáng xoay màn hình `apply_dizzy()`, làm chậm `apply_snare()`, trúng độc nhẹ (`tag = &"poison"`), bật lùi `apply_environment_knockback()`, hạt bào tử tím bay quanh `Foxy` (`SporeDebuffMotes`), chữ nổi `MIRE SPORES! Dizzy & Slow` và huy hiệu `Spore Trap · Dizzy & Slow XXs` | Debuff `3.2 s`, tốc độ còn `0.45×`, `-0.5 HP`, đẩy `7.5 m/s`, hồi `20.0 s` |
+
+---
+
+## Bẫy địa hình — Vùng bùn lầy (`MudZone`)
+
+`MudZone` là **một vùng địa hình thực thụ** (không còn là vũng nhỏ cục bộ với bọt tĩnh) theo thiết kế biome *Misty Swamp* ([mud_zone.tscn](../../world/gimmick/mud/mud_zone.tscn) · [mud_zone.gd](../../world/gimmick/mud/mud_zone.gd) · [mud_anim_pool.gd](../../world/gimmick/mud/mud_anim_pool.gd) · [mud_surface.gdshader](../../world/gimmick/mud/mud_surface.gdshader)):
+
+- **Làm chậm `-50%`, Cấm Dash (`Shift`) & Ngắt bụi đất khô:** Khi `Foxy` bước vào vùng bùn, hệ thống áp dụng `set_in_mud_by(..., true)`, `set_surface_move_modifier(..., 0.5)` và `set_dash_blocked_by(..., true)`. Nhấn `Shift` bị từ chối (`action_rejected(&"dash")`) và hiện huy hiệu `Mired · -50% · No Dash`. Đặc biệt, [run_dust_effect.gd](../../gameplay/player/effects/run_dust_effect.gd) kiểm tra `player.is_in_mud()` để **ngừng hoàn toàn khói bụi đất khô** khi chạy hoặc dừng trong bùn.
+- **Vết lún dấu chân kiểu Snow/Mud Trail (`trail_map`):** Mỗi bước đi của `Foxy` khắc dấu chân trái/phải vào texture động `96×96` (`trail_map`) để shader tạo **rãnh bùn lún sâu đọng nước + gờ bùn trồi lên hai bên mép**, rồi từ từ lấp đầy trở lại sau `trail_lifetime_seconds` (`6.5 s`).
+- **Animation bề mặt riêng biệt (không dùng hình bọt tĩnh):** Sử dụng nền bùn liền mạch không bọt (`Mud_Terrain_Bog.png` / `Mud_Terrain_Silt.png`) kết hợp 3 sprite-sheet frame animation (`MudAnimPool`): **bong bóng bùn sủi & vỡ (`Mud_Bubble_Sheet.png`)**, **hoạt ảnh nổ nước bùn bắn tung quanh bước chân (`Mud_Splash_Sheet.png`)**, và **vết loang bùn lan rộng (`Mud_Spread_Sheet.png`)**.
+- **Chồng lấp an toàn & thoát bùn bằng `GaleBulb`:** Tất cả modifier và trạng thái `is_in_mud()` theo dõi theo `get_instance_id()` từng vùng; gió hất `GaleBulb` (`apply_environment_push()`) vẫn phóng qua bùn dù `Shift` bị khóa.
 
 ---
 
 ## Hướng dẫn Setup trong Godot Editor (Node nào & Chỉnh ở đâu)
 
-### Bước 1 — Gắn vào scene màn chơi
-Mở scene phòng chơi (tham khảo mẫu tại [fog_test.tscn](../../world/tests/fog_test.tscn)) và kéo/instance một hoặc cả hai scene sau vào node gốc của phòng:
+### Bước 1 — Gắn Sương và Thực vật vào scene màn chơi
+Mở scene phòng chơi (tham khảo mẫu tại [fog_test.tscn](../../world/tests/fog_test.tscn)):
 
-1. **Sương Loại 1 (Màng phủ + Mây bay tầng cao):**
-   - Instance scene `res://world/gimmick/fog/ambient_fog_cloud.tscn` -> tạo node **`AmbientFogCloud`** (`Node3D`).
-   - Node này tự dựng cả **lớp phủ sương màn hình (`ScreenFogVeil` ở `layer = -1`)** lẫn **các đám mây 3D bay trên cao (`WorldClouds`)**.
-   - Với camera nghiêng `-45°`, đặt vị trí node dịch nhẹ về `+Z` (ví dụ `Vector3(0, 0, 10)`) để hình chiếu các đám mây ở độ cao `10.5 m` đi ngang đúng khu vực trung tâm sân chơi.
-2. **Sương Loại 2 (Vùng sương dày cố định):**
-   - Instance scene `res://world/gimmick/fog/dense_fog_zone.tscn` -> tạo node **`DenseFogZone`** (`Node3D`). Có thể đặt nhiều node `DenseFogZone` cho các khu vực khác nhau và xoay tự do theo trục Y.
-   - Chọn node `DenseFogZone` -> tab **Inspector** -> nhóm **Player & Debug** -> gán trường `player` tới node `Foxy` của phòng *(nếu để trống, script tự động tìm qua `GameManager.player` hoặc group `"player"`)*.
+1. **Sương Loại 1 (`AmbientFogCloud`):**
+   - Instance `res://world/gimmick/fog/ambient_fog_cloud.tscn`.
+   - Với camera nghiêng `-45°`, đặt vị trí dịch về `+Z` (ví dụ `Vector3(0, 0, 10)`) để mây ở độ cao `10.5 m` trôi ngang khu vực trung tâm sân chơi. Gán `player` tới `Foxy` *(tự động tìm `GameManager.player` hoặc group `"player"` nếu để trống)*.
+2. **Sương Loại 2 (`DenseFogZone`):**
+   - Instance `res://world/gimmick/fog/dense_fog_zone.tscn`, chỉnh `size` (`Vector2`) và xoay tự do theo trục Y; gán `player` tới `Foxy`.
+3. **Thực vật Đầm lầy (đặt trực tiếp trên mặt đất):**
+   - Instance `luminous_bloom.tscn`, `gale_bulb.tscn`, `mire_spore_pod.tscn` dọc lối đi trước và bên trong vùng sương.
+4. **Vũng lầy (`MudZone`, đặt sát mặt đất `Y = 0`):**
+   - Instance `res://world/gimmick/mud/mud_zone.tscn`, chỉnh `size` (`Vector2`), xoay Y hoặc bật `flip_h`/`flip_v`, chọn `variant` (`RANDOM` hoặc `0..3`) để tạo các vũng đa dạng dọc đường đi hay dưới màn sương.
 
 ### Bước 2 — Bảng điều chỉnh nhanh trong Inspector
 
-#### Trên node `AmbientFogCloud` (Loại 1 — Màng phủ + Mây tầng cao)
+#### Trên node `AmbientFogCloud` (Loại 1 — Màng gây mù + Mây tầng cao)
 | Nhóm Inspector | Thuộc tính | Mặc định | Cách chỉnh |
 | --- | --- | --- | --- |
-| **Thickness & Density** | `fog_density` / `base_cloud_opacity` | `1.0` / `0.46` | Tăng/giảm độ dày chung cho cả mây tầng cao, màng phủ và bụi hạt |
+| **Thickness & Density** | `fog_density` / `base_cloud_opacity` | `1.0` / `0.68` | Độ dày chung cho cả mây tầng cao, màng phủ và bụi hạt |
 | **Screen Haze Layer** | `enable_screen_veil` / `screen_veil_layer` | `true` / `-1` | Bật/tắt lớp phủ toàn màn hình; `-1` nằm trên thế giới 3D nhưng dưới vignette (`0`) & HUD (`1`) |
-| **Screen Haze Layer** | `screen_base_opacity` / `screen_edge_opacity` / `screen_center_clarity` | `0.14` / `0.28` / `0.48` | Độ mờ ở giữa màn hình, rìa màn hình và độ sáng rõ quanh vùng Foxy |
-| **Screen Haze Layer** | `camera_parallax_strength` / `preview_screen_veil_in_editor` | `0.18` / `false` | Độ trôi parallax theo camera và công tắc xem trước lớp phủ trong Editor |
+| **Screen Haze Layer** | `screen_base_opacity` / `screen_edge_opacity` / `screen_cloud_opacity` | `0.50` / `0.92` / `0.54` | Cường độ mù phủ toàn màn hình, vành gây mù ngoại vi và độ nổi của cuộn mây trên màn hình |
+| **Screen Haze Layer** | `screen_center_clarity` | `0.28` | Khoảng nhìn mờ hẹp ở tâm quanh Player (càng nhỏ càng mù) |
+| **Screen Haze Layer** | `blind_only_inside_fog_zone` / `outside_screen_veil_scale` | `true` / `0.22` | Chỉ bật gây mù mạnh khi Player đi vào `DenseFogZone`; ở ngoài giữ lớp mờ dịu nhẹ (`0.22`) |
+| **Screen Haze Layer** | `mist_vision_veil_scale` / `mist_vision_transition_speed` | `0.28` / `3.0` | Hệ số giảm độ mù khi đang có hiệu lực `LuminousBloom` (`1.0` để không dịu) và tốc độ chuyển |
 | **Cloud Layout & Flight** | `cloud_size` / `cloud_scale` | `Vector2(10.5, 7.2)` / `1.0` | Kích thước gốc (mét) và hệ số phóng to/thu nhỏ nhanh (`0.25..4.0`) |
-| **Cloud Layout & Flight** | `cloud_count` / `roam_area_size` | `3` / `Vector2(18, 10)` | Số đám mây và phạm vi bay; đặt `roam_area_size = Vector2.ZERO` để đứng yên |
-| **Cloud Layout & Flight** | `hover_height_meters` | `10.5 m` | Độ cao trên không (`>= 10 m` giúp mây & hạt bay hẳn phía trên Foxy và cây cao `OakTree`) |
-| **Cloud Layout & Flight** | `drift_velocity_mps` / `bob_speed_hz` | `Vector2(0.38, 0.08)` / `0.08` | Vận tốc trôi rất nhẹ và nhịp nhấp nhô chậm rãi |
-| **Appearance & Particles** | `morph_speed` / `particles_per_cloud` | `0.08` / `20` | Tốc độ biến hình nhẹ nhàng của shader mây và số hạt bụi theo từng đám mây |
+| **Cloud Layout & Flight** | `cloud_count` / `roam_area_size` / `hover_height_meters` | `4` / `Vector2(18, 10)` / `10.5 m` | Số đám mây, phạm vi bay và độ cao an toàn phía trên Foxy & cây `OakTree` |
+| **Appearance & Particles** | `morph_speed` / `particles_per_cloud` | `0.08` / `20` | Tốc độ biến hình nhẹ của shader mây và số hạt bụi theo từng đám mây |
 
 #### Trên node `DenseFogZone` (Loại 2 — Vùng sương dày)
 | Nhóm Inspector | Thuộc tính | Mặc định | Cách chỉnh |
 | --- | --- | --- | --- |
-| **Zone Area** | `size` / `fog_height` | `Vector2(14, 12)` / `3.2 m` | Kích thước vùng che phủ theo X/Z và chiều cao khối sương |
-| **Zone Area** | `edge_softness` | `2.6 m` | Độ loang mềm của lớp viền ngoài cùng khối sương |
-| **Close-Range Reveal** | `reveal_radius_meters` | `1.5 m` | Bán kính vòng nhìn rõ sát quanh Player |
-| **Close-Range Reveal** | `reveal_softness_meters` | `2.6 m` | Độ rộng và độ mờ chuyển tiếp ở viền ngoài của vòng tan sương quanh Player |
-| **Close-Range Reveal** | `body_clear_radius_meters` | `0.65 m` | Lõi sát thân Foxy tan nhanh trước khi lan dần ra vành ngoài |
-| **Close-Range Reveal** | `fog_clear_speed` | `1.35` | Tốc độ tan sương khi Player tiến tới hoặc bước vào |
-| **Close-Range Reveal** | `fog_regrow_speed` | `1.65 m/s` | Tốc độ sương bò dày trở lại từ các vùng sương lân cận |
-| **Close-Range Reveal** | `cleared_residual_opacity` | `0.22` | Độ sương mỏng tối thiểu ngay tại chân Player trước khi đậm dần ra rìa (chỉnh `0` nếu muốn tâm trong hoàn toàn) |
-| **Appearance & Motion** | `density` / `churn_speed` / `puff_sway_amplitude` | `1.0` / `0.10` / `0.18 m` | Độ đặc, tốc độ cuộn rất nhẹ của shader và biên độ lắc của các cụm mây |
-| **Player & Debug** | `preview_in_editor` / `preview_reveal_at_center` / `show_debug_bounds` | `true` / `false` / `true` | Xem trước sương, thử vòng tan tại tâm và hiện khung ranh giới ngay trong Editor |
+| **Zone Area** | `size` / `fog_height` / `edge_softness` | `Vector2(14, 12)` / `3.2 m` / `2.6 m` | Kích thước vùng che phủ theo X/Z, chiều cao và độ loang mềm viền ngoài |
+| **Close-Range Reveal** | `require_mist_vision` | `true` | Chỉ mở đường nhìn gần khi có hiệu lực soi sương từ `LuminousBloom` (bước vào không có thì sương không tan) |
+| **Close-Range Reveal** | `reveal_radius_meters` / `reveal_softness_meters` | `1.5 m` / `2.6 m` | Bán kính vòng nhìn rõ sát Player và độ chuyển tiếp mượt ra sương đặc |
+| **Close-Range Reveal** | `fog_clear_speed` / `fog_regrow_speed` / `cleared_residual_opacity` | `1.35` / `1.65 m/s` / `0.22` | Tốc độ tan, tốc độ sương bò dày lại từ sương lân cận và lớp sương nhẹ giữ ở tâm |
+
+#### Trên node `MudZone` (Vùng địa hình bùn cản bước & cấm Dash)
+| Nhóm Inspector | Thuộc tính | Mặc định | Cách chỉnh |
+| --- | --- | --- | --- |
+| **Hazard & Terrain Shape** | `size` / `terrain_shape` / `use_ellipse_containment` | `Vector2(10.5, 6.4)` / `ORGANIC_BOG` / `true` | Kích thước vùng bùn X/Z, dáng địa hình (`ORGANIC_BOG`, `CHANNEL_BELT`, `BROAD_MARSH`) và khớp mép giẫm theo đường bờ |
+| **Hazard & Terrain Shape** | `move_speed_multiplier` / `block_dash` | `0.5` / `true` | Hệ số tốc độ chạy trong bùn (`0.5` = giảm `-50%`) và bật/tắt khóa `Shift` Dash |
+| **Visual & Trail Simulation** | `terrain_style` / `swirl_speed` / `sheen_strength` | `RANDOM (-1)` / `0.16` / `0.28` | Chọn nền bùn không bọt `BOG_PEAT (0)`, `WET_SILT (1)` hoặc `RANDOM`, tốc độ xô bùn nhẹ và ánh ướt |
+| **Visual & Trail Simulation** | `trail_lifetime_seconds` / `animate_surface_events` | `6.5 s` / `true` | Thời gian vết lún dấu chân kiểu Snow/Mud Trail giữ lại trước khi bùn lấp đầy và bật/tắt `MudAnimPool` |
 
 ---
 
-## 1. Business Logic — Loại 1 (`AmbientFogCloud`)
+## Thử nghiệm và kiểm tra
 
-1. **Kết hợp màng phủ mờ + mây tầng cao không va chạm map:**
-   - **`ScreenFogVeil` ([ambient_fog_haze.gdshader](../../world/gimmick/fog/ambient_fog_haze.gdshader)):** lớp `ColorRect` đặt `MOUSE_FILTER_IGNORE` trong `CanvasLayer` (`layer = -1`) phủ sương mờ toàn màn hình, tâm thoáng hơn rìa (`screen_center_clarity = 0.48`) và trôi nhẹ theo `Camera3D`.
-   - **`WorldClouds` ([ambient_fog_cloud.gdshader](../../world/gimmick/fog/ambient_fog_cloud.gdshader)):** các đám mây lớn bay chậm (`drift_velocity_mps = (0.38, 0.08)`) ở độ cao `hover_height_meters = 10.5 m` (kèm hạt `CloudMotes` giới hạn từ `10.1 m` trở lên), tách hoàn toàn khỏi `Foxy` (`~1.5 m`), `DenseFogZone` (`3.2 m`) và các vật thể cao nhất như `OakTree` (`~9.75 m` ở tỷ lệ `1.0`).
-2. **Độ dày & kích thước chỉnh linh hoạt, không bao giờ tan:**
-   - Hiệu ứng tồn tại liên tục suốt thời gian trong phòng; `set_fog_density()`, `set_cloud_scale()`, `set_cloud_size()`, `set_screen_veil_enabled()` cập nhật trực tiếp ngay cả lúc chạy.
-
----
-
-## 2. Business Logic — Loại 2 (`DenseFogZone`)
-
-1. **Thay đổi kích thước vùng che trực tiếp (`@tool`):**
-   - Chỉnh `size`, `fog_height` hoặc `edge_softness` trong Inspector tự tái tạo tán sương, `CloudBillows`, hộp hạt và khung debug ở cả Editor lẫn runtime.
-2. **Viền ngoài & vòng quanh Player mờ mềm, biến động nhẹ:**
-   - **Tầng tán sương ([dense_fog_canopy.gdshader](../../world/gimmick/fog/dense_fog_canopy.gdshader)):** 6 lớp tán gợn sóng rất nhẹ (`churn_speed = 0.10`), bù hàm mũ chồng lớp (`pow(..., 2.65)` cho viền zone và `pow(..., 2.75)` + uốn sợi khói cho vành quanh Player) để vòng sương chuyển mờ rất mịn.
-   - **Tầng khối mây 3D ([dense_fog_puff.gdshader](../../world/gimmick/fog/dense_fog_puff.gdshader)):** `CloudBillows` lắc nhẹ (`puff_sway_amplitude = 0.18 m`), giảm alpha sát sàn (`floor_fade`) lẫn rìa zone (`0.08`–`0.68`).
-   - **Tầng bụi hạt ([dense_fog_mote.gdshader](../../world/gimmick/fog/dense_fog_mote.gdshader)):** `GPUParticles3D` giảm mật độ ở vùng đã mở.
-3. **Trường sương động — Tan từ ngoài rìa, giữ lớp sương nhẹ & hồi từ sương sẵn có:**
-   - Trường mật độ 2D (`_field_density` đồng bộ qua `fog_field_texture` `FORMAT_R8`) chiếu dọc tia nhìn `Camera3D` tới `Foxy` (`player_eye_height_meters = 0.9 m`).
-   - **Đậm dần liên tục từ Player tới hết sương tan:** ngay tại vị trí Foxy (`r = 0`) giữ độ sương mỏng tối thiểu (`cleared_residual_opacity = 0.22`), rồi **tăng đậm dần đều** (`~22% -> 45% -> 75% -> 100%`) suốt quãng `reveal_radius_meters` (`1.5 m`) đến hết vùng chuyển `reveal_softness_meters` (`2.6 m`) mà không có bậc cắt cứng hay vùng phẳng lì; đủ để đọc rõ Foxy và mục tiêu sát bên trong khi không khí sương đặc tăng dần theo khoảng cách.
-   - **Tan từ ngoài vùng collider:** khi Player tiến gần rìa trong tầm `reveal_radius_meters + reveal_softness_meters * 0.80`, mép sương phía trước bắt đầu tan trước. Signal `player_entered` / `player_exited` giữ đúng ranh giới thực `size` (+ `entry_feather_meters`).
-   - **Tan dần từ Player & hồi từ sương có sẵn:** lõi `body_clear_radius_meters = 0.65 m` tan trước rồi lan ra vành `reveal_radius_meters = 1.5 m` + `reveal_softness_meters = 2.6 m` theo `fog_clear_speed = 1.35`; sau khi đi qua, vùng trống ở giữa không tự nhiên dày lên mà sương bò dần từ các vùng sương đặc xung quanh vào trong (`MIN_CREEP_SOURCE_DENSITY = 0.06`, `fog_regrow_speed = 1.65 m/s`). Zone nhỏ bị xóa sạch hoàn toàn chỉ tự nhen nhẹ lại từ viền ngoài cùng sau khi Player rời đi.
-
----
-
-## 3. Thử nghiệm và kiểm tra
-
-- Scene mẫu có sẵn cả 2 loại sương: [fog_test.tscn](../../world/tests/fog_test.tscn) (nhấn **F6** trong Godot Editor để chạy thử).
+- Scene mẫu có sẵn 2 loại sương, 4 vũng lầy `MudZone` và đầy đủ 3 loại thực vật đầm lầy: [fog_test.tscn](../../world/tests/fog_test.tscn) (nhấn **F6** trong Godot Editor; thử bước vào vũng bùn nhấn **Shift**, rồi chém **GaleBulb** để bật thoát).
 - Bộ test headless:
 
 ```powershell

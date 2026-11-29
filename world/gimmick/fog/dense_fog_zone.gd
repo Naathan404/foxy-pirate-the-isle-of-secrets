@@ -78,6 +78,8 @@ const MIN_CREEP_SOURCE_DENSITY := 0.06
 @export_range(1.0, 20.0, 0.5) var reveal_fade_speed: float = 6.0
 ## Kept for inspector compatibility; nearby zones erode naturally whenever Foxy is within reach.
 @export var share_reveal_across_zones: bool = true
+## When true, close-range fog clearing only opens while the player has Mist-Sight active.
+@export var require_mist_vision: bool = true
 
 @export_group("Appearance & Motion")
 @export var fog_color: Color = Color(0.86, 0.91, 0.89, 1.0):
@@ -233,6 +235,13 @@ func contains_world_point(world_point: Vector3) -> bool:
 	return local.y >= -floor_tolerance and local.y <= fog_height + floor_tolerance
 
 
+func is_world_point_inside_entry(world_point: Vector3) -> bool:
+	var local := to_local(world_point)
+	if local.y < -floor_tolerance or local.y > fog_height + floor_tolerance:
+		return false
+	return get_horizontal_distance_to_zone(world_point) <= entry_feather_meters
+
+
 func get_horizontal_distance_to_zone(world_point: Vector3) -> float:
 	var local := to_local(world_point)
 	var half := size * 0.5
@@ -267,6 +276,33 @@ func is_point_revealed(world_point: Vector3) -> bool:
 	if not contains_world_point(world_point):
 		return true
 	return get_fog_density_at_world_point(world_point) < 0.45
+
+
+func reveal_burst_at_world_point(world_point: Vector3, radius_meters: float = 4.5) -> void:
+	if _field_cols <= 0 or _field_rows <= 0 or _field_density.is_empty():
+		return
+	var local := to_local(world_point)
+	if local.y < -floor_tolerance - 1.0 or local.y > fog_height + floor_tolerance + 1.0:
+		return
+	var burst_radius := maxf(radius_meters, 0.4)
+	var core_radius := minf(reveal_radius_meters, burst_radius * 0.45)
+	var center := Vector2(local.x, local.z)
+	var changed := false
+	for row in range(_field_rows):
+		var cz := ((float(row) + 0.5) / float(_field_rows) - 0.5) * _field_span.y
+		var row_offset := row * _field_cols
+		for col in range(_field_cols):
+			var cx := ((float(col) + 0.5) / float(_field_cols) - 0.5) * _field_span.x
+			var dist := Vector2(cx - center.x, cz - center.y).length()
+			if dist >= burst_radius:
+				continue
+			var target_d := _compute_radial_target(dist, core_radius, burst_radius)
+			var idx := row_offset + col
+			if target_d < _field_density[idx]:
+				_field_density[idx] = target_d
+				changed = true
+	if changed:
+		_upload_field_texture()
 
 
 func _ensure_internal_nodes() -> void:
@@ -543,9 +579,10 @@ func _update_player_tracking(delta: float, snap_immediately: bool) -> void:
 		var local := to_local(player_pos)
 		var vert_ok := local.y >= -floor_tolerance and local.y <= fog_height + floor_tolerance
 		var dist_to_box := get_horizontal_distance_to_zone(player_pos)
-		_player_inside = vert_ok and dist_to_box <= entry_feather_meters
+		_player_inside = is_world_point_inside_entry(player_pos)
+		var has_vision := not require_mist_vision or _has_player_mist_vision(active_player)
 		var max_clear_dist := _get_clear_reach() + edge_softness * 0.95
-		clear_active = vert_ok and dist_to_box <= max_clear_dist
+		clear_active = has_vision and vert_ok and dist_to_box <= max_clear_dist
 		clear_center_local = Vector2(local.x, local.z)
 		_reveal_origin = player_pos + Vector3.UP * player_eye_height_meters
 	else:
@@ -740,13 +777,18 @@ func _sample_neighbor_stats(
 
 
 func _compute_clear_target(dist: float, clear_reach: float) -> float:
+	var outer_end := maxf(clear_reach, reveal_radius_meters + 0.1)
+	return _compute_radial_target(dist, reveal_radius_meters, outer_end)
+
+
+func _compute_radial_target(dist: float, core_radius: float, outer_radius: float) -> float:
 	if dist <= 0.0:
 		return 0.0
-	if dist <= reveal_radius_meters:
-		var t_inner := clampf(dist / maxf(reveal_radius_meters, 0.1), 0.0, 1.0)
+	if dist <= core_radius:
+		var t_inner := clampf(dist / maxf(core_radius, 0.1), 0.0, 1.0)
 		return 0.34 * pow(t_inner, 1.25)
-	var outer_end := maxf(clear_reach, reveal_radius_meters + 0.1)
-	return lerpf(0.34, 1.0, smoothstep(reveal_radius_meters, outer_end, dist))
+	var outer_end := maxf(outer_radius, core_radius + 0.1)
+	return lerpf(0.34, 1.0, smoothstep(core_radius, outer_end, dist))
 
 
 func _reseed_perimeter_if_empty(dt: float) -> bool:
@@ -827,6 +869,12 @@ func _resolve_player() -> Player:
 	if is_inside_tree():
 		return get_tree().get_first_node_in_group("player") as Player
 	return null
+
+
+func _has_player_mist_vision(target_player: Player) -> bool:
+	if not is_instance_valid(target_player):
+		return false
+	return target_player.has_mist_vision()
 
 
 func _sync_style_uniforms() -> void:

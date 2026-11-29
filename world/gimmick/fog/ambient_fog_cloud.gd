@@ -1,7 +1,7 @@
 @tool
 class_name AmbientFogCloud
 extends Node3D
-## Type 1 atmospheric fog: combines a subtle non-dissipating screen haze veil with large,
+## Type 1 atmospheric fog: combines a heavy blinding screen haze veil with large,
 ## high-altitude clouds that drift calmly well above Foxy and tall map objects.
 
 const CLOUD_SHADER := preload("res://world/gimmick/fog/ambient_fog_cloud.gdshader")
@@ -26,13 +26,13 @@ const MOTE_BOX_HALF_HEIGHT_METERS := 0.25
 		fog_density = clampf(value, 0.0, 2.5)
 		_sync_style_uniforms()
 		_sync_particle_opacity()
-@export_range(0.05, 0.9, 0.01) var base_cloud_opacity: float = 0.46:
+@export_range(0.05, 0.95, 0.01) var base_cloud_opacity: float = 0.68:
 	set(value):
-		base_cloud_opacity = clampf(value, 0.05, 0.9)
+		base_cloud_opacity = clampf(value, 0.05, 0.95)
 		_sync_style_uniforms()
 
 @export_group("Screen Haze Layer")
-## Adds the subtle full-screen mist veil underneath vignettes/HUD to deepen room atmosphere.
+## Adds the full-screen blinding mist veil underneath vignettes/HUD to obscure the room.
 @export var enable_screen_veil: bool = true:
 	set(value):
 		enable_screen_veil = value
@@ -43,18 +43,43 @@ const MOTE_BOX_HALF_HEIGHT_METERS := 0.25
 		screen_veil_layer = value
 		if is_instance_valid(_screen_layer):
 			_screen_layer.layer = value
-@export_range(0.0, 0.8, 0.01) var screen_base_opacity: float = 0.14:
+@export_range(0.0, 1.0, 0.01) var screen_base_opacity: float = 0.50:
 	set(value):
-		screen_base_opacity = clampf(value, 0.0, 0.8)
+		screen_base_opacity = clampf(value, 0.0, 1.0)
 		_sync_style_uniforms()
-@export_range(0.0, 0.9, 0.01) var screen_edge_opacity: float = 0.28:
+@export_range(0.0, 1.2, 0.01) var screen_edge_opacity: float = 0.92:
 	set(value):
-		screen_edge_opacity = clampf(value, 0.0, 0.9)
+		screen_edge_opacity = clampf(value, 0.0, 1.2)
 		_sync_style_uniforms()
-@export_range(0.0, 1.0, 0.02) var screen_center_clarity: float = 0.48:
+@export_range(0.0, 1.0, 0.01) var screen_cloud_opacity: float = 0.54:
+	set(value):
+		screen_cloud_opacity = clampf(value, 0.0, 1.0)
+		_sync_style_uniforms()
+@export_range(0.0, 1.0, 0.02) var screen_center_clarity: float = 0.28:
 	set(value):
 		screen_center_clarity = clampf(value, 0.0, 1.0)
 		_sync_style_uniforms()
+## Only trigger full blinding haze when Foxy enters a DenseFogZone; keeps outside clear.
+@export var blind_only_inside_fog_zone: bool = true:
+	set(value):
+		blind_only_inside_fog_zone = value
+		if is_inside_tree() and not Engine.is_editor_hint():
+			_update_veil_vision_multiplier(0.0, true)
+## Gentle screen mist multiplier kept while standing outside DenseFogZone areas.
+@export_range(0.0, 1.0, 0.02) var outside_screen_veil_scale: float = 0.22:
+	set(value):
+		outside_screen_veil_scale = clampf(value, 0.0, 1.0)
+		if is_inside_tree() and not Engine.is_editor_hint():
+			_update_veil_vision_multiplier(0.0, true)
+## Screen veil opacity multiplier while Mist-Sight Elixir is active (set 1.0 to ignore item).
+@export_range(0.0, 1.0, 0.05) var mist_vision_veil_scale: float = 0.28:
+	set(value):
+		mist_vision_veil_scale = clampf(value, 0.0, 1.0)
+		_sync_style_uniforms()
+## Fade speed when Mist-Sight softens or restores the blinding screen veil.
+@export_range(0.5, 12.0, 0.25) var mist_vision_transition_speed: float = 3.0
+## Optional direct reference to Player; auto-detects GameManager or group "player" when unset.
+@export var player: Player
 @export_range(0.0, 1.0, 0.02) var camera_parallax_strength: float = 0.18
 ## Keep disabled by default so the 3D Editor stays clear; always active during gameplay.
 @export var preview_screen_veil_in_editor: bool = false:
@@ -64,7 +89,7 @@ const MOTE_BOX_HALF_HEIGHT_METERS := 0.25
 
 @export_group("Cloud Layout & Flight")
 ## Number of separate high clouds drifting across the roam area (use 1 for a single cloud).
-@export_range(1, 12, 1) var cloud_count: int = 3:
+@export_range(1, 12, 1) var cloud_count: int = 4:
 	set(value):
 		cloud_count = clampi(value, 1, 12)
 		_request_rebuild()
@@ -131,6 +156,7 @@ const MOTE_BOX_HALF_HEIGHT_METERS := 0.25
 @export var animate_editor_preview: bool = true
 
 var _elapsed_seconds: float = 0.0
+var _veil_vision_multiplier: float = 1.0
 var _cloud_root: Node3D
 var _screen_layer: CanvasLayer
 var _haze_rect: ColorRect
@@ -142,6 +168,8 @@ var _rebuild_pending: bool = false
 func _ready() -> void:
 	visible = enabled
 	_ensure_internal_nodes()
+	if not Engine.is_editor_hint():
+		_update_veil_vision_multiplier(0.0, true)
 	_rebuild()
 	_sync_veil_visibility()
 
@@ -153,6 +181,8 @@ func _process(delta: float) -> void:
 		return
 	var step := maxf(delta, 0.0)
 	_elapsed_seconds += step
+	if not Engine.is_editor_hint():
+		_update_veil_vision_multiplier(step, false)
 	_update_clouds()
 
 
@@ -194,6 +224,14 @@ func get_screen_veil_layer() -> CanvasLayer:
 
 func get_cloud_count() -> int:
 	return _clouds.size()
+
+
+func set_player(target_player: Player) -> void:
+	player = target_player
+
+
+func get_veil_vision_multiplier() -> float:
+	return _veil_vision_multiplier
 
 
 func get_elapsed_seconds() -> float:
@@ -244,7 +282,7 @@ func _ensure_internal_nodes() -> void:
 			_haze_rect = ColorRect.new()
 			_haze_rect.name = "HazeVeil"
 			_screen_layer.add_child(_haze_rect)
-		_haze_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_haze_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		_haze_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	_haze_material = _haze_rect.material as ShaderMaterial
@@ -498,18 +536,69 @@ func _update_screen_veil() -> void:
 		+ Vector2(0.008, 0.004) * _elapsed_seconds * morph_speed
 	)
 	_haze_material.set_shader_parameter("drift_offset", flow)
+	_haze_material.set_shader_parameter("fog_time", _elapsed_seconds)
+	_haze_material.set_shader_parameter("veil_vision_scale", _veil_vision_multiplier)
 
 	var parallax := Vector2.ZERO
-	if is_inside_tree() and camera_parallax_strength > 0.0:
+	if is_inside_tree():
 		var viewport := get_viewport()
-		var cam := viewport.get_camera_3d() if viewport != null else null
-		if is_instance_valid(cam):
-			parallax = (
-				Vector2(cam.global_position.x, cam.global_position.z)
-				* 0.006
-				* camera_parallax_strength
-			)
+		if viewport != null:
+			var view_size := viewport.get_visible_rect().size
+			if view_size.y > 1.0:
+				_haze_material.set_shader_parameter("screen_aspect", view_size.x / view_size.y)
+		if camera_parallax_strength > 0.0 and viewport != null:
+			var cam := viewport.get_camera_3d()
+			if is_instance_valid(cam):
+				parallax = (
+					Vector2(cam.global_position.x, cam.global_position.z)
+					* 0.006
+					* camera_parallax_strength
+				)
 	_haze_material.set_shader_parameter("parallax_offset", parallax)
+
+
+func _update_veil_vision_multiplier(delta: float, snap_immediately: bool) -> void:
+	var active_player := _resolve_player()
+	var target := 1.0
+	if blind_only_inside_fog_zone and not _is_player_inside_any_fog_zone(active_player):
+		target = outside_screen_veil_scale
+	elif is_instance_valid(active_player) and active_player.has_mist_vision():
+		target = mist_vision_veil_scale
+
+	if snap_immediately or mist_vision_transition_speed <= 0.0:
+		_veil_vision_multiplier = target
+	else:
+		_veil_vision_multiplier = move_toward(
+			_veil_vision_multiplier, target, delta * mist_vision_transition_speed
+		)
+	if _haze_material != null:
+		_haze_material.set_shader_parameter("veil_vision_scale", _veil_vision_multiplier)
+
+
+func _is_player_inside_any_fog_zone(active_player: Player) -> bool:
+	if not is_inside_tree() or not is_instance_valid(active_player):
+		return false
+	var player_pos := active_player.global_position
+	for node in get_tree().get_nodes_in_group(DenseFogZone.FOG_ZONE_GROUP):
+		var zone := node as DenseFogZone
+		if not is_instance_valid(zone) or not zone.visible:
+			continue
+		if zone.is_world_point_inside_entry(player_pos):
+			return true
+	return false
+
+
+func _resolve_player() -> Player:
+	if is_instance_valid(player):
+		return player
+	var manager := get_node_or_null("/root/GameManager")
+	if manager != null:
+		var managed := manager.get("player") as Player
+		if is_instance_valid(managed):
+			return managed
+	if is_inside_tree():
+		return get_tree().get_first_node_in_group("player") as Player
+	return null
 
 
 func _sync_veil_visibility() -> void:
@@ -536,7 +625,9 @@ func _sync_style_uniforms() -> void:
 		_haze_material.set_shader_parameter("fog_density", fog_density)
 		_haze_material.set_shader_parameter("base_haze_opacity", screen_base_opacity)
 		_haze_material.set_shader_parameter("edge_haze_opacity", screen_edge_opacity)
+		_haze_material.set_shader_parameter("cloud_layer_opacity", screen_cloud_opacity)
 		_haze_material.set_shader_parameter("center_clarity", screen_center_clarity)
+		_haze_material.set_shader_parameter("veil_vision_scale", _veil_vision_multiplier)
 
 
 func _sync_particle_opacity() -> void:

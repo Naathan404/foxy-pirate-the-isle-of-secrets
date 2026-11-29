@@ -35,7 +35,11 @@ func try_action_transition() -> bool:
 		return request_state("fall", 20)
 
 	if player.dash_buffer_remaining > 0.0:
-		if is_instance_valid(player.stamina) and player.stamina.has_method("try_consume"):
+		if (
+			not player.is_dash_blocked()
+			and is_instance_valid(player.stamina)
+			and player.stamina.has_method("try_consume")
+		):
 			return request_state("dash", 10)
 
 		player.dash_buffer_remaining = 0.0

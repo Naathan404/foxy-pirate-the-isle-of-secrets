@@ -5,7 +5,7 @@ uniform sampler2D noise_texture : repeat_enable, filter_linear_mipmap;
 uniform vec4 fog_color : source_color = vec4(0.90, 0.95, 0.93, 1.0);
 uniform vec4 fog_shadow_color : source_color = vec4(0.52, 0.62, 0.63, 1.0);
 uniform float fog_density : hint_range(0.0, 2.5) = 1.0;
-uniform float base_cloud_opacity : hint_range(0.0, 0.9) = 0.46;
+uniform float base_cloud_opacity : hint_range(0.0, 0.95) = 0.68;
 uniform float edge_fade : hint_range(0.0, 1.0) = 1.0;
 uniform float seed_offset = 0.0;
 uniform float fog_time = 0.0;
@@ -58,8 +58,10 @@ void fragment() {
 	float shape_dist = r + (n_main - 0.5) * 0.52;
 	float silhouette = 1.0 - smoothstep(0.10, 0.88, shape_dist);
 	float quad_guard = 1.0 - smoothstep(0.58, 0.96, r_uv);
-	float core_alpha = pow(clamp(silhouette * quad_guard, 0.0, 1.0), 1.35) * mix(0.58, 1.02, n_main);
-	float alpha = clamp(core_alpha * base_cloud_opacity * fog_density * edge_fade, 0.0, 0.72);
+	float core_alpha = (
+		pow(clamp(silhouette * quad_guard, 0.0, 1.0), 1.25) * mix(0.65, 1.05, n_main)
+	);
+	float alpha = clamp(core_alpha * base_cloud_opacity * fog_density * edge_fade, 0.0, 0.86);
 	if (alpha <= 0.004) {
 		discard;
 	}

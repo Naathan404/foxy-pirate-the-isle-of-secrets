@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/mud/mud_zone.gd" id="1_script"]
+
+[node name="MudZone" type="Node3D"]
+script = ExtResource("1_script")
+size = Vector2(10.5, 6.4)
+terrain_shape = 0
+use_ellipse_containment = true
+ellipse_fill_ratio = 0.88
+move_speed_multiplier = 0.5
+block_dash = true
+terrain_style = -1
+swirl_speed = 0.16
+sheen_strength = 0.28
+opacity = 0.98
+trail_lifetime_seconds = 6.5
+animate_surface_events = true

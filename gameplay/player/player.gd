@@ -13,6 +13,10 @@ signal dash_started
 signal combat_activity
 signal poison_ticked(applied_hp: float)
 signal dizzy_started(duration_seconds: float)
+signal mist_vision_started(duration_seconds: float)
+signal mist_vision_ended
+signal speed_boost_started(duration_seconds: float, multiplier: float)
+signal speed_boost_ended
 
 const DIALOGUE_STATE_PRIORITY: int = 20
 ## Above Hit (50), so nothing pulls Foxy out of the fall while the screen closes.
@@ -73,6 +77,8 @@ var pending_hit_spiral_strength: float = 0.0
 var poison_remaining: float = 0.0
 var dizzy_remaining: float = 0.0
 var snare_remaining: float = 0.0
+var mist_vision_remaining: float = 0.0
+var speed_boost_remaining: float = 0.0
 var pending_free_dash: bool = false
 var pending_free_dash_direction: Vector3 = Vector3.ZERO
 var blocked: bool = false
@@ -85,6 +91,7 @@ var environment_dash_distance_multiplier: float = 1.0
 var environment_is_water: bool = false
 var potion_selection_active: bool = false
 var _snare_move_speed_multiplier: float = 1.0
+var _speed_boost_multiplier: float = 1.0
 var _environment_push_direction := Vector3.ZERO
 var _environment_push_speed := 0.0
 var _environment_push_remaining := 0.0
@@ -93,6 +100,9 @@ var _casting_charm: CharmEffect
 var _charm_grapple_tween: Tween
 var _post_hit_invulnerability_remaining: float = 0.0
 var _suppress_next_hit_reaction: bool = false
+var _dash_block_sources: Dictionary[int, bool] = {}
+var _mud_sources: Dictionary[int, bool] = {}
+var _surface_move_modifiers: Dictionary[int, float] = {}
 
 @onready var visual: PlayerVisual = $Visual
 @onready var fsm: Fsm = $FSM
@@ -324,6 +334,61 @@ func apply_snare(duration_seconds: float, speed_multiplier: float = 0.75) -> voi
 	snare_remaining = maxf(snare_remaining, duration_seconds)
 
 
+func apply_mist_vision(duration_seconds: float) -> void:
+	if dead or duration_seconds <= 0.0:
+		return
+	mist_vision_remaining = maxf(mist_vision_remaining, duration_seconds)
+	mist_vision_started.emit(mist_vision_remaining)
+
+
+func has_mist_vision() -> bool:
+	return not dead and mist_vision_remaining > 0.0
+
+
+func apply_speed_boost(duration_seconds: float, multiplier: float = 1.45) -> void:
+	if dead or duration_seconds <= 0.0 or multiplier <= 1.0:
+		return
+	speed_boost_remaining = maxf(speed_boost_remaining, duration_seconds)
+	_speed_boost_multiplier = maxf(_speed_boost_multiplier, multiplier)
+	speed_boost_started.emit(speed_boost_remaining, _speed_boost_multiplier)
+
+
+func has_speed_boost() -> bool:
+	return not dead and speed_boost_remaining > 0.0 and _speed_boost_multiplier > 1.0
+
+
+func set_dash_blocked_by(source_id: int, is_blocked: bool) -> void:
+	if is_blocked:
+		_dash_block_sources[source_id] = true
+		dash_buffer_remaining = 0.0
+	else:
+		_dash_block_sources.erase(source_id)
+
+
+func is_dash_blocked() -> bool:
+	return not dead and not _dash_block_sources.is_empty()
+
+
+## Marks whether Foxy is traversing mud terrain (suppresses dry dust and drives bog step FX).
+func set_in_mud_by(source_id: int, in_mud: bool) -> void:
+	if in_mud:
+		_mud_sources[source_id] = true
+	else:
+		_mud_sources.erase(source_id)
+
+
+func is_in_mud() -> bool:
+	return not dead and not _mud_sources.is_empty()
+
+
+func set_surface_move_modifier(source_id: int, multiplier: float) -> void:
+	_surface_move_modifiers[source_id] = clampf(multiplier, MIN_SNARE_MOVE_SPEED_MULTIPLIER, 1.5)
+
+
+func clear_surface_move_modifier(source_id: int) -> void:
+	_surface_move_modifiers.erase(source_id)
+
+
 func is_suppressing_hit_reaction() -> bool:
 	return _suppress_next_hit_reaction
 
@@ -433,8 +498,18 @@ func _physics_process(delta: float) -> void:
 	poison_remaining = maxf(0.0, poison_remaining - delta)
 	dizzy_remaining = maxf(0.0, dizzy_remaining - delta)
 	snare_remaining = maxf(0.0, snare_remaining - delta)
+	var had_mist_vision := mist_vision_remaining > 0.0
+	mist_vision_remaining = maxf(0.0, mist_vision_remaining - delta)
+	if had_mist_vision and mist_vision_remaining <= 0.0:
+		mist_vision_ended.emit()
+	var had_speed_boost := speed_boost_remaining > 0.0
+	speed_boost_remaining = maxf(0.0, speed_boost_remaining - delta)
 	if snare_remaining <= 0.0:
 		_snare_move_speed_multiplier = 1.0
+	if speed_boost_remaining <= 0.0:
+		_speed_boost_multiplier = 1.0
+		if had_speed_boost:
+			speed_boost_ended.emit()
 	dash_buffer_remaining = maxf(0.0, dash_buffer_remaining - delta)
 	attack_buffer_remaining = maxf(0.0, attack_buffer_remaining - delta)
 	if attack_buffer_remaining <= 0.0:
@@ -598,8 +673,13 @@ func _get_active_camera() -> Camera3D:
 
 
 func request_dash() -> void:
-	if not dead and not is_gameplay_input_blocked() and not is_charm_casting():
-		dash_buffer_remaining = data.dash_buffer_duration
+	if dead or is_gameplay_input_blocked() or is_charm_casting():
+		return
+	if is_dash_blocked():
+		dash_buffer_remaining = 0.0
+		action_rejected.emit(&"dash")
+		return
+	dash_buffer_remaining = data.dash_buffer_duration
 
 
 func request_attack(action: StringName = &"normal") -> void:
@@ -843,7 +923,11 @@ func notify_hit(duration: float = -1.0) -> void:
 	else:
 		pending_hit_duration = maxf(0.01, duration)
 	cancel_attack()
+	if not is_instance_valid(fsm):
+		return
 	var hit_state := fsm.states.get("hit") as FsmState
+	if hit_state == null:
+		return
 	if fsm.current_state == hit_state:
 		hit_state.timer = pending_hit_duration
 	else:
@@ -854,11 +938,23 @@ func notify_hit(duration: float = -1.0) -> void:
 func die() -> void:
 	if dead:
 		return
+	var had_mist_vision := mist_vision_remaining > 0.0
+	var had_speed_boost := speed_boost_remaining > 0.0
 	dead = true
 	poison_remaining = 0.0
 	dizzy_remaining = 0.0
 	snare_remaining = 0.0
+	mist_vision_remaining = 0.0
+	speed_boost_remaining = 0.0
 	_snare_move_speed_multiplier = 1.0
+	_speed_boost_multiplier = 1.0
+	_dash_block_sources.clear()
+	_mud_sources.clear()
+	_surface_move_modifiers.clear()
+	if had_mist_vision:
+		mist_vision_ended.emit()
+	if had_speed_boost:
+		speed_boost_ended.emit()
 	if is_instance_valid(potion_selector):
 		potion_selector.cancel_selection()
 	if is_instance_valid(inventory_ui):
@@ -944,6 +1040,10 @@ func _get_move_speed() -> float:
 	if is_instance_valid(charm_socket_manager):
 		charm_socket_manager.modify_stats(stats)
 	var status_speed_mult := _get_status_move_speed_multiplier()
+	var surface_mult := 1.0
+	for mult: float in _surface_move_modifiers.values():
+		surface_mult = minf(surface_mult, mult)
+	var boost_mult := _speed_boost_multiplier if has_speed_boost() else 1.0
 	# Thứ tự stat: base -> tổng flat -> tích multiplier -> clamp.
 	return maxf(
 		0.0,
@@ -951,7 +1051,9 @@ func _get_move_speed() -> float:
 			(data.move_speed + stats[&"move_speed_flat"])
 			* stats[&"move_speed_multiplier"]
 			* environment_move_speed_multiplier
+			* surface_mult
 			* status_speed_mult
+			* boost_mult
 		)
 	)
 

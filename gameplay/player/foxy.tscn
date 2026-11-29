@@ -73,6 +73,7 @@
 [ext_resource type="Resource" uid="uid://c8a335ihqxihj" path="res://gameplay/charms/charm_data/meteor_strike.tres" id="meteor_strike"]
 [ext_resource type="Resource" uid="uid://b6b1pik4jtxjk" path="res://gameplay/charms/charm_data/momentum_strike.tres" id="momentum_strike"]
 [ext_resource type="PackedScene" uid="uid://cxhym1kc300ul" path="res://ui/pause_menu/pause_menu.tscn" id="pause_menu"]
+[ext_resource type="Script" path="res://gameplay/player/effects/swamp_flora_feedback.gd" id="swamp_flora_feedback"]
 [ext_resource type="PackedScene" uid="uid://vbvptqbcgi1u" path="res://gameplay/inventory/item_pickup_popup.tscn" id="pickup_popup"]
 [ext_resource type="PackedScene" uid="uid://dlalbyjl0ra0y" path="res://gameplay/inventory/potion_quick_select.tscn" id="potion_quick_select"]
 [ext_resource type="Script" uid="uid://bg3hf1gcwrp1a" path="res://gameplay/combat/ammo_component.gd" id="Script_ammo_inventory"]
@@ -904,6 +905,12 @@ player = NodePath("../..")
 script = ExtResource("low_health_vignette")
 health = NodePath("../../HealthComponent")
 player = NodePath("../..")
+
+[node name="SwampFloraFeedback" type="Node3D" parent="Effects" node_paths=PackedStringArray("player", "visual", "health")]
+script = ExtResource("swamp_flora_feedback")
+player = NodePath("../..")
+visual = NodePath("../../Visual")
+health = NodePath("../../HealthComponent")
 
 [node name="Visual" type="Node3D" parent="." unique_id=1468628045 node_paths=PackedStringArray("sprite", "animation_player", "charm_cast_animator")]
 script = ExtResource("3_nu5xt")
