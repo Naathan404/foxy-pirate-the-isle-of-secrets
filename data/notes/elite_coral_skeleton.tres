@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="MonsterNote" format=3]
+[gd_resource type="Resource" script_class="MonsterNote" format=3 uid="uid://bjpateviwhsft"]
 
 [ext_resource type="Script" uid="uid://bpof457qldrr3" path="res://data/notes/monster_note.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://dgg8euwsnpull" path="res://assets/sprites/enemies/coral_skeleton/sleep_6.png" id="2"]

@@ -1,6 +1,6 @@
 class_name HarpoonThrust
 extends WeaponAttack
-## Narrow, wall-occluded thrust shared by normal attacks and the piercing dash.
+## Narrow, wall-occluded thrust of the Harpoon's normal attack.
 
 const SPRITE_FEEDBACK: Script = preload("res://gameplay/weapons/dagger_sprite_feedback.gd")
 const HIT_VFX: PackedScene = preload("res://gameplay/weapons/bow_impact_vfx.tscn")
@@ -8,6 +8,8 @@ const PIERCE_HIT_VFX: PackedScene = preload("res://gameplay/weapons/harpoon_pier
 const SWING_SOUND: AudioStream = preload("res://assets/audio/combat/dagger_throw.wav")
 const HIT_SOUND: AudioStream = preload("res://assets/audio/combat/dagger_hit.wav")
 const SKILL_HIT_SOUND: AudioStream = preload("res://assets/audio/combat/bow_impact.wav")
+## Breakable objects a sight ray may pass before it is simply treated as blocked.
+const MAX_SCENERY_PER_RAY := 8
 
 @export var hitbox: HitBox
 @export var dash_attack: bool = false
@@ -26,6 +28,31 @@ var _elapsed: float = 0.0
 var _impact_played: bool = false
 
 @onready var _vfx: Node3D = $ThrustVFX
+
+
+## The first WORLD hit on the ray that is a real wall or floor. Breakable scenery (rocks, trees,
+## the training dummy) blocks walking on the same layer, but it is something to hit, never
+## cover: without this its own body would shield it from the Harpoon.
+static func solid_hit(
+	space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, excluded: Array[RID] = []
+) -> Dictionary:
+	var query := PhysicsRayQueryParameters3D.create(from, to, CombatLayers.WORLD)
+	query.exclude = excluded
+	var hit := {}
+	for attempt in MAX_SCENERY_PER_RAY:
+		hit = space.intersect_ray(query)
+		if hit.is_empty() or not _is_scenery(hit.collider as Node):
+			return hit
+		query.exclude = query.exclude + [hit.rid]
+	return hit
+
+
+static func _is_scenery(node: Node) -> bool:
+	while node != null:
+		if node is DestructibleProp:
+			return true
+		node = node.get_parent()
+	return false
 
 
 func validate() -> bool:
@@ -100,8 +127,7 @@ func _on_damage_prepared(damage: DamageContext, target: Node) -> void:
 		return
 	var origin: Vector3 = context.actor.global_position + Vector3.UP * 0.75
 	var destination: Vector3 = (target as Node3D).global_position + Vector3.UP * 0.75
-	var query := PhysicsRayQueryParameters3D.create(origin, destination, CombatLayers.WORLD)
-	if not get_world_3d().direct_space_state.intersect_ray(query).is_empty():
+	if not solid_hit(get_world_3d().direct_space_state, origin, destination).is_empty():
 		damage.amount_hp = 0.0
 
 
@@ -146,16 +172,18 @@ func _on_damage_applied(damage: DamageContext, target: Node, applied_hp: float) 
 			get_node("/root/HitstopController").request(0.045 * power, target)
 		_impact_played = true
 		get_node("/root/HitstopController").request_local(
-			null if dash_attack else context.actor, target as Node3D,
+			null if dash_attack else context.actor,
+			target as Node3D,
 			(dash_hitstop_seconds if dash_attack else thrust_hitstop_seconds) * power
 		)
 		get_node("/root/ScreenShakeController").request(
-			(dash_shake_pixels if dash_attack else thrust_shake_pixels) * power,
-			hit_shake_seconds
+			(dash_shake_pixels if dash_attack else thrust_shake_pixels) * power, hit_shake_seconds
 		)
 		get_node("/root/AudioManager").play_sfx_3d(
 			SKILL_HIT_SOUND if dash_attack else HIT_SOUND,
-			at, -6.0 if dash_attack else -16.0, 0.85 if dash_attack else 1.3
+			at,
+			-6.0 if dash_attack else -16.0,
+			0.85 if dash_attack else 1.3
 		)
 		if dash_attack:
 			get_node("/root/AudioManager").play_sfx_3d(HIT_SOUND, at, -13.0, 1.15)

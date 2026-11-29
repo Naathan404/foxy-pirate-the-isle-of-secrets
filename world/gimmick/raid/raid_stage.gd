@@ -16,6 +16,10 @@ signal cleared
 ## off for a stage that is only reachable from inside an already cleared area.
 @export var locks_room: bool = true
 @export var activation_area: Area3D
+## Optional. When set, breaking this chest open starts the fight. The activation area then
+## only counts once the chest is already open: an opened chest stays open, so a Foxy who died
+## or left mid-fight restarts the raid by walking back to it.
+@export var trigger_chest: TreasureChest
 @export var spawner: RaidGroundSpawner
 ## Played in order; each starts once the previous one is fully defeated.
 @export var waves: Array[RaidWave] = []
@@ -42,10 +46,15 @@ func _ready() -> void:
 		return
 	spawner.enemy_spawned.connect(_on_enemy_spawned)
 	spawner.wave_spawn_finished.connect(_on_spawn_finished)
+	if trigger_chest != null:
+		# Deferred: the chest breaks inside a physics callback, and starting locks doors.
+		trigger_chest.destroyed.connect(_start, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
 	set_physics_process(true)
 
 
 func _physics_process(delta: float) -> void:
+	if is_instance_valid(trigger_chest) and not trigger_chest.is_opened():
+		return
 	var player := get_node("/root/GameManager").player as Player
 	if not is_instance_valid(player) or player.dead or not activation_area.overlaps_body(player):
 		_dwell_elapsed_seconds = 0.0
@@ -73,6 +82,8 @@ func _is_configured() -> bool:
 
 
 func _start() -> void:
+	if _active or is_cleared():
+		return
 	set_physics_process(false)
 	_active = true
 	started.emit()

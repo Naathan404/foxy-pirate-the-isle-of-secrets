@@ -105,7 +105,7 @@ cuối: móc + triều + quái) → `07` Trại Cuối Bờ (lửa trại và Si
 | `room_09` | 2 đảo | Phà ẩn | Phà hai điểm, cần gạt giấu trong rong; rương | dưới `01`, phải `10` |
 | `room_10` | Small, đỏ | Raid Rừng Dừa | Nhốt, 2 đợt quái, không thưởng; cọ dừa tài nguyên giữ nguyên | trái `09`, dưới `03` |
 | `room_11` | Small | Vách San Hô | Đấu Elite Crab đầu tiên; vách san hô nứt giấu lối ẩn | dưới `04`, phải `12` (bí mật) |
-| `room_12` | Medium, tím | Hang Kho Báu (ẩn) | Rương lớn, phục kích xương khi lại gần | trái `11` |
+| `room_12` | Medium, tím | Hang Kho Báu (ẩn) | Rương lớn; phá rương thì bị nhốt, 3 đợt xương | trái `11` |
 | `room_13` | Medium, tím, chia mảnh | Đền Vực Tím | Đường đi bộ nối `05`–`14`; chuỗi đảo chỉ móc tới được có Ngọc Vực Sâu | dưới `05`, phải `14` |
 | `room_14` | Small | Vườn San Hô | Tài nguyên san hô, 3 ốc mượn hồn đặt tay | trái `13`, phải `15` |
 | `room_15` | Small, 3 mảnh | Bãi Chướng Ngại | Eo đất duy nhất bị rào gỗ chặn, hai Elite Barrel bắn, đá làm chỗ nấp | trái `14`, phải `16` |
@@ -123,14 +123,14 @@ cuối: móc + triều + quái) → `07` Trại Cuối Bờ (lửa trại và Si
 
 | Cơ chế | Dùng ở | Tài liệu / code |
 | --- | --- | --- |
-| Raid (nhốt, quái trồi theo đợt, rương) | `10`, `16`, `18`, `22` | [raid_room.md](../systems/raid_room.md), `world/gimmick/raid/` |
+| Raid (nhốt, quái trồi theo đợt, rương) | `10`, `12`, `16`, `18`, `22` | [raid_room.md](../systems/raid_room.md), `world/gimmick/raid/` |
 | Thủy triều nền phẳng | `01`, `02`, `06`, `17`, `19`, `22` | [flat_tide.md](flat_tide.md) |
 | Đợt quái theo triều (`TideWaveDirector`) | `01`, `02` | [flat_tide.md](flat_tide.md#đợt-quái-theo-kịch-bản) |
 | Doi cát (`TideSandbar`) | `17`, `19` | [flat_tide.md](flat_tide.md#doi-cát) |
 | Cần xả triều (`TideLever`) | `22` | [flat_tide.md](flat_tide.md#cần-xả-triều) |
 | Cửa bị chặn (`ExitSeal`): Cổng Ngọc Triều, vách bí mật | `05`, `11` | [coral_valley_progression.md](../systems/coral_valley_progression.md) |
 | Bệ thử thách (`TrialAltar`): Ngọc Triều, Charm | `13`, `16`, `23` | [coral_valley_progression.md](../systems/coral_valley_progression.md) |
-| Phục kích không nhốt (`RaidStage.locks_room = false`) | `12`, `21` | [raid_room.md](../systems/raid_room.md) |
+| Phục kích không nhốt (`RaidStage.locks_room = false`) | `21` | [raid_room.md](../systems/raid_room.md) |
 | Bệ di chuyển, cần gạt | `03`, `04`, `09`, `18`, `23` | `world/objects/moving_platform.gd` |
 | Cọc neo Tide Grapple | `06`, `08`, `13`, `21`, `23`, `24` | [wonder rooms](coral_valley_wonder_rooms.md#đất-chia-mảnh) |
 
@@ -276,12 +276,16 @@ tàu lộ ra và lối sang phòng ẩn `12` mở, nhớ suốt lượt chơi.
 
 ### room_12 Hang Kho Báu (ẩn)
 
-Biển tím. Rương lớn ở cuối bãi. Lại gần rương (vùng kích hoạt quanh rương) thì đất nứt và quái
-trồi lên, không khóa cửa:
+Biển tím (không dùng biển đỏ vì vào phòng chưa bị nhốt). Rương lớn ở cuối bãi là phần thưởng
+(bản vẽ Harpoon, 30–50 vàng). **Phá rương** thì đất rung, cổng đá chặn cầu tàu tây và trận
+Raid bắt đầu; dọn hết 3 đợt cổng mới chìm. Không sinh thêm rương thưởng. Chết giữa trận thì
+quay lại gần rương đã mở để đánh lại từ đợt 1. Coral Skeleton thức ngay khi trồi lên.
 
-| Đợt | Ý đồ | Quái |
+| Đợt | Ý đồ | Quái (neo, offset đông/nam, trễ) |
 | --- | --- | --- |
-| 1 | Lính canh kho báu | **Elite Coral Skeleton** (tâm, 0/−6, 0 s), Coral Skeleton (Foxy, −5/2, 0,6 s), Coral Skeleton (Foxy, 5/2, 0,8 s) |
+| 1 | Phục kích | 3 Coral Skeleton quanh Foxy: −5/2 (0 s), 5/2 (0,35 s), 0/−5,5 (0,7 s) |
+| 2 | Gọng kìm | Bắc Foxy: −3/−6 (0 s), 3/−6 (0,3 s); nam Foxy: −3/6 (1 s), 3/6 (1,3 s) |
+| 3 | Trùm | Rung 1,8 s. **Elite Coral Skeleton** (tâm, −4/0, giữa Foxy và lối ra, 0 s); 3 Coral Skeleton quanh Foxy: −5/3 (2 s), 5/3 (2,25 s), 0/−5,5 (2,5 s) |
 
 ### room_13 Đền Vực Tím
 

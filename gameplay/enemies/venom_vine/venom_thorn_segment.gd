@@ -67,6 +67,7 @@ func setup(
 
 
 func _ready() -> void:
+	add_to_group(TimeDilation.GROUP)
 	_build_thorn_sprite()
 	_build_hitbox()
 

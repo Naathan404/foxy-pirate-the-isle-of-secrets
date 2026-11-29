@@ -314,8 +314,8 @@ dash hủy ngắm để né.
 Dấu ngắm là `assets/vfx/aim_telegraph/Aim_Telegraph.tscn` (`AimTelegraph`), do
 `WeaponController` tạo khi ngắm/charge, dài bằng `range_units` sau forge. Mũi tên
 sáng dần từ gốc tới mũi: đòn `hold_to_charge` theo `charge_seconds`, đòn ngắm thường
-theo windup đã rèn. Đòn không giữ ngắm nhưng có hướng (như Lightning Pierce của
-Harpoon) bật `AttackData.show_aim_telegraph` để hiện dấu này trong windup.
+theo windup đã rèn. Đòn không giữ ngắm nhưng có hướng
+bật `AttackData.show_aim_telegraph` để hiện dấu này trong windup.
 
 Animation kéo/nạp, nhả và hồi phục được đồng bộ theo từng pha của controller,
 không giữ pose kéo cố định hoặc cắt bỏ startup khi thả. `charge_seconds` vẫn là

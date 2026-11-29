@@ -70,6 +70,7 @@ static func get_claw_offset(
 
 
 func _ready() -> void:
+	add_to_group(TimeDilation.GROUP)
 	# Each slam owns its materials because the crack fades while another may open.
 	var crack_material := _crack.material_override.duplicate() as ShaderMaterial
 	var ring_material := _ring.material_override.duplicate() as StandardMaterial3D

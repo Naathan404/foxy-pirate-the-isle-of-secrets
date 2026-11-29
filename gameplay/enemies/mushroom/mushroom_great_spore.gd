@@ -91,6 +91,7 @@ func setup(config: Dictionary) -> void:
 
 
 func _ready() -> void:
+	add_to_group(TimeDilation.GROUP)
 	add_to_group(GREAT_SPORE_GROUP)
 	_build_visuals()
 	global_position = _start_position

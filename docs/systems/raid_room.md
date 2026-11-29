@@ -27,6 +27,17 @@ Trạng thái được lưu theo lượt chơi:
 - Foxy chết giữa trận thì hồi sinh ở lửa trại như thường. Stage đó chưa ghi cờ nên lần sau
   đánh lại từ đợt 1.
 
+## Raid kích hoạt bằng rương
+
+Gán `RaidStage.trigger_chest` (một `TreasureChest` của phòng) thì trận bắt đầu ngay khi
+rương bị đập mở; đi vào vùng kích hoạt khi rương còn đóng không có tác dụng. Rương đã mở
+thì giữ mở suốt lượt chơi, nên nếu Foxy chết hoặc thoát game giữa trận, vùng kích hoạt
+(đặt quanh rương) bắt đầu lại từ đợt 1 khi Foxy quay lại. Đồ rơi từ rương rơi ngay lúc mở,
+trong lúc trận diễn ra. Để trống `trigger_chest` thì stage hoạt động như cũ.
+
+Phòng có quái biết ngủ (Coral Skeleton) trong trận khóa cửa nên bật
+`RaidGroundSpawner.wake_sleeping_enemies` (mặc định tắt) để quái thức ngay khi trồi lên.
+
 ## Thành phần
 
 | Thành phần | File | Trách nhiệm |
@@ -101,7 +112,7 @@ nếu có lỗi.
 
 Một `RaidStage` với `locks_room = false`, không cần `RaidLockdown`, là một ổ phục kích: bước vào
 vùng thì quái trồi lên theo đợt, nhưng cửa vẫn mở và không có rương thưởng riêng. Coral Valley
-dùng cho `room_12` (lính canh rương) và `room_21` (ốc dưới cát). Đã dọn thì không phục kích lại
+dùng cho `room_21` (ốc dưới cát). Đã dọn thì không phục kích lại
 trong lượt chơi.
 
 `RaidLockdown.is_cleared()` cho biết mọi stage của phòng đã dọn chưa (bệ thử thách của `room_16`
