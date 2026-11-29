@@ -70,6 +70,11 @@ func record_pickup(item: BaseItem, quantity: int) -> void:
 		_advance(quantity)
 
 
+func debug_advance_one() -> void:
+	if OS.is_debug_build() and active != null:
+		_advance(1)
+
+
 func claim(wallet: GoldWallet, inventory: Inventory) -> bool:
 	if (
 		_transacting

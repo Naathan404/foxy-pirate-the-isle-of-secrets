@@ -12,12 +12,14 @@ var _previous_mouse_mode: Input.MouseMode
 @onready var _first: QuestCard = %First
 @onready var _second: QuestCard = %Second
 @onready var _back: Button = %Back
+@onready var _advance_quest: Button = %AdvanceQuest
 
 
 func _ready() -> void:
 	_first.action_requested.connect(_choose)
 	_second.action_requested.connect(_choose)
 	_back.pressed.connect(close)
+	_advance_quest.pressed.connect(_debug_advance)
 
 
 func _input(event: InputEvent) -> void:
@@ -54,6 +56,9 @@ func close() -> void:
 func _refresh() -> void:
 	var offers := _board.get_offers()
 	_second.visible = not offers.is_empty()
+	_advance_quest.visible = (
+		OS.is_debug_build() and _board.active != null and not _board.is_complete()
+	)
 	if not _board.is_repaired():
 		_subtitle.text = "The noticeboard has fallen into disrepair."
 		_first.show_repair(_board, _wallet, _inventory)
@@ -83,3 +88,12 @@ func _choose(quest: BoardQuest) -> void:
 	_refresh()
 	if not feedback.is_empty():
 		_subtitle.text = feedback
+
+
+func _debug_advance() -> void:
+	if not _advance_quest.is_visible_in_tree():
+		return
+	_board.debug_advance_one()
+	_refresh()
+	if _advance_quest.visible:
+		_advance_quest.grab_focus()

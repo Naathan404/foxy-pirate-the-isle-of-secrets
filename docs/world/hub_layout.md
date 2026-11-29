@@ -56,6 +56,8 @@ một `SceneChangeTrigger` tại vị trí cổng rồi gỡ placeholder.
   Quay lại bảng để xem tiến độ và nhận vàng cùng nguyên liệu. Nếu túi đầy, có thể quay lại
   nhận sau. Lượt rút kế tiếp loại nhiệm vụ vừa lĩnh thưởng. Lửa trại lưu cả hai đề nghị
   hoặc nhiệm vụ đang làm. Bảng dùng phím tương tác NPC và trạng thái pause `FACILITY_MENU`.
+  Trong bản debug, mở bảng khi đang làm nhiệm vụ và bấm **Debug: +1 Progress** để tăng một đơn vị.
+  Khi đủ mục tiêu, bấm **Claim reward** để nhận thưởng.
 - 6 training dummy giữ nguyên scene và hành vi.
 - Cây cỏ phá hủy được (`world/biomes/hub/objects/foliage/*.tscn`), dùng `DestructibleProp`;
   `drop_chance = 0` như cỏ Hub cũ, không rơi đồ; cây đã phá vẫn mất khi quay lại phòng và
