@@ -1,24 +1,24 @@
-[gd_resource type="Resource" script_class="BoardQuestPool" format=3]
+[gd_resource type="Resource" script_class="BoardQuestPool" format=3 uid="uid://dw0xalbosgrqt"]
 
-[ext_resource type="Script" path="res://data/quests/board_quest_pool.gd" id="pool"]
-[ext_resource type="Script" path="res://data/quests/board_quest.gd" id="quest"]
-[ext_resource type="Resource" path="res://data/items/materials/curse_stone.tres" id="curse_stone"]
-[ext_resource type="Resource" path="res://data/items/materials/crab_claw.tres" id="crab_claw"]
-[ext_resource type="Resource" path="res://data/items/materials/gunpowder_bag.tres" id="gunpowder_bag"]
-[ext_resource type="Resource" path="res://data/items/materials/skeleton_bone.tres" id="skeleton_bone"]
-[ext_resource type="Resource" path="res://data/items/materials/coral.tres" id="coral"]
-[ext_resource type="Resource" path="res://data/items/materials/coconut.tres" id="coconut"]
-[ext_resource type="Resource" path="res://data/items/materials/wood_log.tres" id="wood_log"]
-[ext_resource type="Resource" path="res://data/items/materials/hermit_shell.tres" id="hermit_shell"]
-[ext_resource type="Resource" path="res://data/items/materials/cannonball.tres" id="cannonball"]
-[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Journey/Creature_Icon.png" id="art_shore_patrol"]
-[ext_resource type="Script" path="res://data/notes/monster_note.gd" id="note"]
-[ext_resource type="Resource" path="res://data/notes/crab.tres" id="crab"]
-[ext_resource type="Resource" path="res://data/notes/elite_crab.tres" id="elite_crab"]
-[ext_resource type="Resource" path="res://data/notes/barrel.tres" id="barrel"]
-[ext_resource type="Resource" path="res://data/notes/elite_barrel.tres" id="elite_barrel"]
-[ext_resource type="Resource" path="res://data/notes/coral_skeleton.tres" id="coral_skeleton"]
-[ext_resource type="Resource" path="res://data/notes/elite_coral_skeleton.tres" id="elite_coral_skeleton"]
+[ext_resource type="Texture2D" uid="uid://cm4q7o4y4hgyv" path="res://assets/ui/HUD_Fox/Journey/Creature_Icon.png" id="art_shore_patrol"]
+[ext_resource type="Resource" uid="uid://bnc1yqv6r37yh" path="res://data/notes/barrel.tres" id="barrel"]
+[ext_resource type="Resource" uid="uid://byyg810qiyovc" path="res://data/items/materials/cannonball.tres" id="cannonball"]
+[ext_resource type="Resource" uid="uid://os3iull80808" path="res://data/items/materials/coconut.tres" id="coconut"]
+[ext_resource type="Resource" uid="uid://ngxkp0j5jl2b" path="res://data/items/materials/coral.tres" id="coral"]
+[ext_resource type="Resource" uid="uid://dw5w2kkpxvucr" path="res://data/notes/coral_skeleton.tres" id="coral_skeleton"]
+[ext_resource type="Resource" uid="uid://88bsamrnea67" path="res://data/notes/crab.tres" id="crab"]
+[ext_resource type="Resource" uid="uid://yp4kcso8yfap" path="res://data/items/materials/crab_claw.tres" id="crab_claw"]
+[ext_resource type="Resource" uid="uid://cwsiey2oila6t" path="res://data/items/materials/curse_stone.tres" id="curse_stone"]
+[ext_resource type="Resource" uid="uid://bfklqhunqt31p" path="res://data/notes/elite_barrel.tres" id="elite_barrel"]
+[ext_resource type="Resource" uid="uid://bjpateviwhsft" path="res://data/notes/elite_coral_skeleton.tres" id="elite_coral_skeleton"]
+[ext_resource type="Resource" uid="uid://qk8dftmqxf77" path="res://data/notes/elite_crab.tres" id="elite_crab"]
+[ext_resource type="Resource" uid="uid://c8qmnr7cm6o2u" path="res://data/items/materials/gunpowder_bag.tres" id="gunpowder_bag"]
+[ext_resource type="Resource" uid="uid://cywjrscuemerx" path="res://data/items/materials/hermit_shell.tres" id="hermit_shell"]
+[ext_resource type="Script" uid="uid://bpof457qldrr3" path="res://data/notes/monster_note.gd" id="note"]
+[ext_resource type="Script" uid="uid://cxtcdw0uipht5" path="res://data/quests/board_quest_pool.gd" id="pool"]
+[ext_resource type="Script" uid="uid://cspl3g67nca1x" path="res://data/quests/board_quest.gd" id="quest"]
+[ext_resource type="Resource" uid="uid://mhr3jnw8jpft" path="res://data/items/materials/skeleton_bone.tres" id="skeleton_bone"]
+[ext_resource type="Resource" uid="uid://b6yc1p7wcjts" path="res://data/items/materials/wood_log.tres" id="wood_log"]
 
 [sub_resource type="Resource" id="shore_patrol"]
 script = ExtResource("quest")
@@ -29,7 +29,6 @@ target_amount = 6
 illustration = ExtResource("art_shore_patrol")
 gold = 35
 material = ExtResource("curse_stone")
-material_count = 1
 
 [sub_resource type="Resource" id="pinching_tide"]
 script = ExtResource("quest")
@@ -73,7 +72,6 @@ target_amount = 4
 gather_item = ExtResource("coral")
 gold = 30
 material = ExtResource("curse_stone")
-material_count = 1
 
 [sub_resource type="Resource" id="galley_stores"]
 script = ExtResource("quest")
@@ -82,7 +80,6 @@ title = "For the Galley"
 objective = "Gather {count} coconuts from coastal palms."
 target_amount = 3
 gather_item = ExtResource("coconut")
-gold = 25
 material = ExtResource("wood_log")
 material_count = 2
 

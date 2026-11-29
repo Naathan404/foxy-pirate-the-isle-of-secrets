@@ -36,6 +36,7 @@
 [ext_resource type="Resource" uid="uid://day6x7bd5e0qu" path="res://data/weapon/weapon_bow.tres" id="27_86838"]
 [ext_resource type="Script" uid="uid://cf5bfu8lcd30s" path="res://data/weapon/weapon_affix.gd" id="27_k8ytl"]
 [ext_resource type="Resource" uid="uid://yp4kcso8yfap" path="res://data/items/materials/crab_claw.tres" id="28_xsuyu"]
+[ext_resource type="Resource" uid="uid://cwsiey2oila6t" path="res://data/items/materials/curse_stone.tres" id="36_ng5hg"]
 [ext_resource type="Script" uid="uid://b4jjfhk68ly5q" path="res://gameplay/inventory/potion_component.gd" id="39_unfpm"]
 [ext_resource type="PackedScene" path="res://gameplay/player/effects/ambient_motes.tscn" id="ambient_motes"]
 [ext_resource type="Script" uid="uid://cl78s3j6pfbde" path="res://gameplay/player/bounded_follow_camera_3d.gd" id="camera_bounds_follow"]
@@ -73,13 +74,13 @@
 [ext_resource type="Resource" uid="uid://c8a335ihqxihj" path="res://gameplay/charms/charm_data/meteor_strike.tres" id="meteor_strike"]
 [ext_resource type="Resource" uid="uid://b6b1pik4jtxjk" path="res://gameplay/charms/charm_data/momentum_strike.tres" id="momentum_strike"]
 [ext_resource type="PackedScene" uid="uid://cxhym1kc300ul" path="res://ui/pause_menu/pause_menu.tscn" id="pause_menu"]
-[ext_resource type="Script" path="res://gameplay/player/effects/swamp_flora_feedback.gd" id="swamp_flora_feedback"]
 [ext_resource type="PackedScene" uid="uid://vbvptqbcgi1u" path="res://gameplay/inventory/item_pickup_popup.tscn" id="pickup_popup"]
 [ext_resource type="PackedScene" uid="uid://dlalbyjl0ra0y" path="res://gameplay/inventory/potion_quick_select.tscn" id="potion_quick_select"]
 [ext_resource type="Script" uid="uid://bg3hf1gcwrp1a" path="res://gameplay/combat/ammo_component.gd" id="Script_ammo_inventory"]
 [ext_resource type="Script" uid="uid://dh5bqe1t7tido" path="res://gameplay/player/spine_idle_preview.gd" id="Script_spine_idle_preview"]
 [ext_resource type="Resource" uid="uid://bqe6cwkugb6ao" path="res://gameplay/charms/charm_data/shadow_renment.tres" id="shadow_renment"]
 [ext_resource type="Resource" uid="uid://b28d2n48fbjsd" path="res://gameplay/charms/charm_data/skull_cracker.tres" id="skull_cracker"]
+[ext_resource type="Script" uid="uid://dl5qh4go8cg6y" path="res://gameplay/player/effects/swamp_flora_feedback.gd" id="swamp_flora_feedback"]
 [ext_resource type="Script" uid="uid://b0u5ln7tkfogr" path="res://data/weapon/weapon_collection_entry.gd" id="weapon_collection_entry"]
 [ext_resource type="PackedScene" uid="uid://b7worldmap01k" path="res://ui/world_map/world_map.tscn" id="world_map"]
 
@@ -812,6 +813,12 @@ item = ExtResource("28_xsuyu")
 quantity = 21
 metadata/_custom_type_script = "uid://0vpaeibrfouv"
 
+[sub_resource type="Resource" id="Resource_m7vl3"]
+script = ExtResource("16_n85vt")
+item = ExtResource("36_ng5hg")
+quantity = 20
+metadata/_custom_type_script = "uid://0vpaeibrfouv"
+
 [sub_resource type="Resource" id="Resource_orua6"]
 script = ExtResource("27_k8ytl")
 metadata/_custom_type_script = "uid://cf5bfu8lcd30s"
@@ -906,7 +913,7 @@ script = ExtResource("low_health_vignette")
 health = NodePath("../../HealthComponent")
 player = NodePath("../..")
 
-[node name="SwampFloraFeedback" type="Node3D" parent="Effects" node_paths=PackedStringArray("player", "visual", "health")]
+[node name="SwampFloraFeedback" type="Node3D" parent="Effects" unique_id=19349233 node_paths=PackedStringArray("player", "visual", "health")]
 script = ExtResource("swamp_flora_feedback")
 player = NodePath("../..")
 visual = NodePath("../../Visual")
@@ -1042,7 +1049,7 @@ shape = SubResource("BoxShape3D_jpyye")
 
 [node name="Inventory" type="Node" parent="." unique_id=1718891682]
 script = ExtResource("15_lycwo")
-starting_items = Array[ExtResource("16_n85vt")]([SubResource("Resource_vt6mg"), SubResource("Resource_tst5e"), SubResource("Resource_8yxsm"), SubResource("Resource_itkg2"), SubResource("Resource_le4ue"), SubResource("Slot_wooden_arrow"), SubResource("Resource_khbku"), SubResource("Resource_84vxo")])
+starting_items = Array[ExtResource("16_n85vt")]([SubResource("Resource_vt6mg"), SubResource("Resource_tst5e"), SubResource("Resource_8yxsm"), SubResource("Resource_itkg2"), SubResource("Resource_le4ue"), SubResource("Slot_wooden_arrow"), SubResource("Resource_khbku"), SubResource("Resource_84vxo"), SubResource("Resource_m7vl3")])
 capacity = 30
 
 [node name="WeaponController" type="Node" parent="." unique_id=1607748033]
