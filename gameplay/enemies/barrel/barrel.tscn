@@ -15,7 +15,7 @@
 size = Vector3(2, 2, 2)
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_detector"]
-radius = 6.5
+radius = 9.0
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_body"]
 height = 1.9
@@ -32,7 +32,7 @@ bullet_ground_bounce = 0.95
 trigger_mode = 0
 auto_aim_at_player = false
 direction_mode = 0
-player_detection_radius = 6.5
+player_detection_radius = 9.0
 min_bullets_per_volley = 3
 max_bullets_per_volley = 3
 max_bullet_angle_offset_degrees = 0.0

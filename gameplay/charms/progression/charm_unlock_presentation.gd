@@ -8,6 +8,12 @@ const CONFIRM_KEY := KEY_SPACE
 const CONFIRM_PROMPT := "to absorb"
 const CONFIRM_KEY_PREFIX := "SPACE"
 const EQUIP_HINT := "Equip it from the Charms tab of your Inventory."
+const HEADING_TEXT := "Charm Awakened"
+const HEADING_EYEBROW := "A new power answers you"
+const COST_ICON: Texture2D = preload("res://assets/ui/HUD_Fox/Charms/Charm_Cost_Icon.png")
+const COOLDOWN_ICON: Texture2D = preload("res://assets/ui/HUD_Fox/Charms/Charm_Cooldown_Icon.png")
+const CHANCE_ICON: Texture2D = preload("res://assets/ui/HUD_Fox/Charms/Charm_Chance_Icon.png")
+const SP_PER_SECOND_PARAM := &"sp_cost_per_second"
 const MIN_TIME_SCALE := 0.01
 const TIME_EPSILON := 0.0001
 const MUSIC_BUS := &"Music"
@@ -16,6 +22,7 @@ const GENERIC_ACCENT := Color("77e5e9")
 const ACTIVE_ACCENT := Color("ffb45f")
 const PASSIVE_ACCENT := Color("56e8bd")
 const ACCENT_BY_CHARM := {
+	&"kraken_march": Color("ff5a6e"),
 	&"life_steal": Color("ed7f92"),
 	&"backstabber": Color("ed7f92"),
 	&"shadow_lunge": Color("ed7f92"),
@@ -25,7 +32,8 @@ const ACCENT_BY_CHARM := {
 	&"buckshot_salvo": Color("ffc97e"),
 	&"crescent_cleave": Color("ffc97e"),
 }
-const VEIL_BASE_COLOR := Color(0.008, 0.025, 0.065)
+## The Inventory's dark plum.
+const VEIL_BASE_COLOR := Color(0.06, 0.032, 0.05)
 const VEIL_ACCENT_MIX := 0.1
 
 # Intro layout, as fractions of intro_seconds.
@@ -137,7 +145,7 @@ var _icon_surface: Control
 var _icon_center := Vector2.ZERO
 var _icon_scale := 1.0
 var _icon_alpha := 0.0
-var _heading: Label
+var _heading: RewardHeading
 var _card: RewardCard
 var _name_label: Label
 var _vignette: ColorRect
@@ -276,7 +284,7 @@ func _build_ui() -> void:
 	var shader := Shader.new()
 	shader.code = """shader_type canvas_item;
 	uniform float strength = 0.0;
-	uniform vec3 tint = vec3(0.008, 0.025, 0.065);
+	uniform vec3 tint = vec3(0.06, 0.032, 0.05);
 	void fragment() {
 		vec2 p = (UV - vec2(0.5)) * vec2(1.15, 1.0);
 		float edge = smoothstep(0.12, 0.78, length(p));
@@ -302,30 +310,41 @@ func _build_ui() -> void:
 	add_child(_icon_surface)
 	var ui := preload("res://gameplay/charms/progression/charm_unlock_ui.tscn").instantiate()
 	add_child(ui)
-	_heading = ui.get_node("%Heading") as Label
+	_heading = ui.get_node("%Heading") as RewardHeading
 	_card = ui.get_node("%Card") as RewardCard
+	_heading.setup(HEADING_EYEBROW, HEADING_TEXT)
 	_card.setup(
-		"Active Charm" if charm.is_active() else "Passive Charm",
 		charm.display_name,
 		charm.description,
 		EQUIP_HINT,
-		_chip_texts(),
-		_accent
+		PackedStringArray(["Active" if charm.is_active() else "Passive", "Charm"]),
+		_card_stats()
 	)
 	_card.set_prompt(CONFIRM_KEY_PREFIX, CONFIRM_PROMPT)
 	_name_label = _card.title_label
-	_heading.add_theme_color_override(&"font_color", _accent.lightened(0.55))
 	_card.modulate.a = 0.0
 	_heading.modulate.a = 0.0
 
 
-func _chip_texts() -> PackedStringArray:
-	var chips := PackedStringArray()
+## The same figures, icons and wording the Charms tab shows.
+func _card_stats() -> Array[Dictionary]:
+	var stats: Array[Dictionary] = []
+	if charm.effect_params.has(SP_PER_SECOND_PARAM):
+		var rate := charm.get_param_float(SP_PER_SECOND_PARAM)
+		stats.append(_stat(COST_ICON, "Cost", "%s SP/s" % _short_number(rate)))
+	elif charm.resource_cost > 0.0:
+		stats.append(_stat(COST_ICON, "Cost", "%s SP" % _short_number(charm.resource_cost)))
 	if charm.is_active() and charm.cooldown_seconds > 0.0:
-		chips.append("Cooldown %ss" % _short_number(charm.cooldown_seconds))
+		stats.append(
+			_stat(COOLDOWN_ICON, "Cooldown", "%ss" % _short_number(charm.cooldown_seconds))
+		)
 	if charm.proc_chance < 1.0 - TIME_EPSILON:
-		chips.append("Chance %d%%" % roundi(charm.proc_chance * 100.0))
-	return chips
+		stats.append(_stat(CHANCE_ICON, "Chance", "%d%%" % roundi(charm.proc_chance * 100.0)))
+	return stats
+
+
+func _stat(icon: Texture2D, label: String, value: String) -> Dictionary:
+	return {"icon": icon, "label": label, "value": value}
 
 
 func _short_number(value: float) -> String:

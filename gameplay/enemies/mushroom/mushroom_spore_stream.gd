@@ -93,6 +93,7 @@ func setup(config: Dictionary) -> void:
 
 
 func _ready() -> void:
+	add_to_group(TimeDilation.GROUP)
 	add_to_group(STREAM_GROUP)
 	if _has_origin:
 		global_position = _origin

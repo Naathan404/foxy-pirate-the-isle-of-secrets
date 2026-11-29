@@ -34,6 +34,7 @@ func setup(start: Vector3, ground: Vector3, duration: float, arc_height: float) 
 
 
 func _ready() -> void:
+	add_to_group(TimeDilation.GROUP)
 	global_position = _start
 	hurtbox.actor = self
 	hurtbox.team = CombatTeams.ENEMY

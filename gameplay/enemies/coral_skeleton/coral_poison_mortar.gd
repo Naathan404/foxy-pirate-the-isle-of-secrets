@@ -56,6 +56,7 @@ func configure_poison(
 
 
 func _ready() -> void:
+	add_to_group(TimeDilation.GROUP)
 	global_position = _start
 	_build_visuals()
 	_build_hitbox()
