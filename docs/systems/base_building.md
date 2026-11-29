@@ -5,6 +5,10 @@ so với số cần. Khi đủ chi phí, **Repair** trừ vàng và vật liệu
 người chơi nhìn thấy các nhịp gõ, mảnh vụn, thay hình và tia sáng ngay trên công trình.
 Cửa sổ mở lại để dùng chức năng vừa khôi phục.
 
+Trong bản debug, nhấn **Esc → Debug: Fix All Buildings** ở bất kỳ phòng nào.
+Game tiếp tục ngay với toàn bộ công trình và điểm dịch chuyển đã sửa miễn phí.
+Bảng nhiệm vụ giữ nguyên lựa chọn và tiến độ hiện có. Lưu ở lửa trại để giữ kết quả.
+
 | Công trình | Sau khi sửa |
 | --- | --- |
 | Trụ lửa, cỏ, gió | Mở cổng Bắc đến Lava, Tây đến Swamp, Nam đến Ice ngay trong Hub. Mỗi vùng có một phòng checkpoint, lửa trại và lối về. |

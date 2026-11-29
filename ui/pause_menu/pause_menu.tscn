@@ -118,6 +118,14 @@ theme_type_variation = &"ActionButton"
 theme_override_font_sizes/font_size = 32
 text = "Resume"
 
+[node name="FixBuildingsButton" type="Button" parent="Root/Slide/Page/Buttons"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(300, 54)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Debug: Fix All Buildings"
+
 [node name="QuitButton" type="Button" parent="Root/Slide/Page/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 68)

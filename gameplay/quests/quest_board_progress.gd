@@ -42,10 +42,14 @@ func repair(wallet: GoldWallet, inventory: Inventory) -> bool:
 		inventory.add_item(POOL.repair_item, removed)
 		_transacting = false
 		return false
-	_offers = POOL.draw()
 	_transacting = false
-	board_changed.emit()
+	_open_for_postings()
 	return true
+
+
+func debug_repair() -> void:
+	if OS.is_debug_build() and not _transacting and not is_repaired():
+		_open_for_postings()
 
 
 func accept(quest: BoardQuest) -> bool:
@@ -127,4 +131,9 @@ func _advance(amount: int) -> void:
 	if amount <= 0 or is_complete() or _transacting:
 		return
 	progress += mini(amount, active.target_amount - progress)
+	board_changed.emit()
+
+
+func _open_for_postings() -> void:
+	_offers = POOL.draw()
 	board_changed.emit()
