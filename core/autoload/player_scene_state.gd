@@ -10,6 +10,7 @@ var inventory_slots: Array[InventorySlot] = []
 var potion_capacities: Dictionary = {}
 var primary_potion: Potion
 var secondary_potion: Potion
+var mist_vision_remaining: float = 0.0
 var weapon_entries: Array[WeaponCollectionEntry] = []
 var equipped_weapon_id: StringName = &""
 var owned_charms: Array[StringName] = []
@@ -29,6 +30,7 @@ func capture(player: Player) -> void:
 		potion_capacities[kind] = inventory.get_potion_capacity(kind)
 	primary_potion = player.potion.equipped_potion
 	secondary_potion = player.potion.secondary_potion
+	mist_vision_remaining = player.mist_vision_remaining
 	for entry: WeaponCollectionEntry in player.weapon_controller.collection:
 		weapon_entries.append(entry.duplicate(true) as WeaponCollectionEntry)
 	if player.weapon_controller.equipped != null:
@@ -81,3 +83,6 @@ func restore(player: Player, restore_vitals: bool = true) -> void:
 	player.potion.secondary_potion = secondary_potion
 	player.potion.equipped_potion_changed.emit(primary_potion)
 	player.potion.secondary_potion_changed.emit(secondary_potion)
+	player.mist_vision_remaining = mist_vision_remaining if restore_vitals else 0.0
+	if player.has_mist_vision():
+		player.mist_vision_started.emit(player.mist_vision_remaining)

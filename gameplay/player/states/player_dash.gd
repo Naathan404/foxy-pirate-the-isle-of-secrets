@@ -20,6 +20,10 @@ func _enter() -> void:
 	if player.dead:
 		return
 
+	if not free_dash and player.is_dash_blocked():
+		player.action_rejected.emit(&"dash")
+		return_to_locomotion()
+		return
 	if not player.is_on_floor() or (not free_dash and not is_instance_valid(player.stamina)):
 		return_to_locomotion()
 		return
