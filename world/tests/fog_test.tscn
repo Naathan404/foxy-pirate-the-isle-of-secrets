@@ -1,0 +1,64 @@
+[gd_scene format=3 uid="uid://drmspn2ocjtb3"]
+
+[ext_resource type="PackedScene" uid="uid://cpq4n73dxt3vj" path="res://world/biomes/base/base_room.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://world/gimmick/fog/ambient_fog_cloud.tscn" id="2_ambient_fog"]
+[ext_resource type="PackedScene" path="res://world/gimmick/fog/dense_fog_zone.tscn" id="3_dense_fog"]
+[ext_resource type="PackedScene" uid="uid://b5kdbd2ynvi15" path="res://gameplay/enemies/mushroom/mushroom.tscn" id="4_mushroom"]
+[ext_resource type="PackedScene" uid="uid://cs3ghcsvlo13v" path="res://gameplay/enemies/venom_vine/venom_vine.tscn" id="5_venom_vine"]
+[ext_resource type="PackedScene" uid="uid://f5db4eqg3ocu" path="res://world/objects/treasure_chest.tscn" id="6_chest"]
+[ext_resource type="PackedScene" uid="uid://c0nu47ksokiuu" path="res://world/biomes/forest/oak_tree.tscn" id="7_oak"]
+
+[node name="FogTestRoom" unique_id=1014222140 instance=ExtResource("1_base")]
+open_exits = 2
+right_destination_scene = "res://world/biomes/forest/forest_01.tscn"
+
+[node name="DownPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="0" unique_id=872527392]
+visible = false
+
+[node name="UpPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="1" unique_id=505451922]
+visible = false
+
+[node name="LeftPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="3" unique_id=192273160]
+visible = false
+
+[node name="OakTreeLeft" parent="Environment" parent_id_path=PackedInt32Array(1568171175) index="1" unique_id=260804232 instance=ExtResource("7_oak")]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, -9.5, 0, -7.5)
+
+[node name="OakTreeRight" parent="Environment" parent_id_path=PackedInt32Array(1568171175) index="2" unique_id=2104838597 instance=ExtResource("7_oak")]
+transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.75, 9.5, 0, -7)
+
+[node name="Foxy" parent="." index="3" unique_id=1350175917]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 0, 1.5, 8.5)
+
+[node name="AmbientFogCloud" parent="." index="5" unique_id=1290510367 instance=ExtResource("2_ambient_fog")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10)
+roam_area_size = Vector2(18, 10)
+
+[node name="DenseFogZone_West" parent="." index="6" unique_id=1804364020 node_paths=PackedStringArray("player") instance=ExtResource("3_dense_fog")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, -1.5)
+size = Vector2(10, 9)
+player = NodePath("../Foxy")
+
+[node name="DenseFogZone_East" parent="." index="7" unique_id=2114343015 node_paths=PackedStringArray("player") instance=ExtResource("3_dense_fog")]
+transform = Transform3D(0.9659258, 0, -0.25881904, 0, 1, 0, 0.25881904, 0, 0.9659258, 6.2, 0, -1.2)
+size = Vector2(8.5, 9.5)
+fog_height = 3.2
+player = NodePath("../Foxy")
+
+[node name="HiddenChest" parent="." index="8" unique_id=317519925 instance=ExtResource("6_chest")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 0, -2.6)
+
+[node name="HiddenMushroom" parent="." index="9" unique_id=1855228292 instance=ExtResource("4_mushroom")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, -0.8)
+
+[node name="HiddenVenomVine" parent="." index="10" unique_id=968746302 instance=ExtResource("5_venom_vine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0, -3.4)
+projectile_direct_damage_hp = 0.0
+burrow_cooldown_seconds = 4.5
+burrow_transition_seconds = 0.4
+post_emerge_attack_delay_seconds = 0.7
+melee_combo_window_seconds = 2.0
+counter_hit_window_seconds = 3.0
+idle_min_duration_seconds = 0.65
+idle_decision_interval_seconds = 1.0
+show_debug_health = false
