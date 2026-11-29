@@ -221,17 +221,21 @@ func _spawn_burst_particles() -> void:
 	process.initial_velocity_min = 2.6
 	process.initial_velocity_max = 5.4
 	process.gravity = Vector3(0.0, -3.5, 0.0)
-	process.scale_min = 0.8
-	process.scale_max = 1.4
+	process.scale_min = 0.65
+	process.scale_max = 1.25
 	particles.process_material = process
 
 	var quad := QuadMesh.new()
-	quad.size = Vector2(0.22, 0.22)
+	quad.size = Vector2(0.18, 0.18)
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	mat.no_depth_test = false
+	mat.render_priority = 4
+	mat.albedo_texture = SwampFloraFeedback.get_soft_orb_texture()
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
 	mat.albedo_color = burst_particle_color
 	quad.material = mat
 	particles.draw_pass_1 = quad

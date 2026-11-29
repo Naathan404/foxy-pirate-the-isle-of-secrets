@@ -32,7 +32,7 @@ Kế thừa [destructible_prop.gd](../../world/objects/destructible_prop.gd), kh
 `MudZone` là **một vùng địa hình thực thụ** (không còn là vũng nhỏ cục bộ với bọt tĩnh) theo thiết kế biome *Misty Swamp* ([mud_zone.tscn](../../world/gimmick/mud/mud_zone.tscn) · [mud_zone.gd](../../world/gimmick/mud/mud_zone.gd) · [mud_anim_pool.gd](../../world/gimmick/mud/mud_anim_pool.gd) · [mud_surface.gdshader](../../world/gimmick/mud/mud_surface.gdshader)):
 
 - **Làm chậm `-50%`, Cấm Dash (`Shift`) & Ngắt bụi đất khô:** Khi `Foxy` bước vào vùng bùn, hệ thống áp dụng `set_in_mud_by(..., true)`, `set_surface_move_modifier(..., 0.5)` và `set_dash_blocked_by(..., true)`. Nhấn `Shift` bị từ chối (`action_rejected(&"dash")`) và hiện huy hiệu `Mired · -50% · No Dash`. Đặc biệt, [run_dust_effect.gd](../../gameplay/player/effects/run_dust_effect.gd) kiểm tra `player.is_in_mud()` để **ngừng hoàn toàn khói bụi đất khô** khi chạy hoặc dừng trong bùn.
-- **Vết lún dấu chân kiểu Snow/Mud Trail (`trail_map`):** Mỗi bước đi của `Foxy` khắc dấu chân trái/phải vào texture động `96×96` (`trail_map`) để shader tạo **rãnh bùn lún sâu đọng nước + gờ bùn trồi lên hai bên mép**, rồi từ từ lấp đầy trở lại sau `trail_lifetime_seconds` (`6.5 s`).
+- **Vết lún dấu chân dạng bước chân bùn tan nhanh (`trail_map`):** Mỗi bước đi của `Foxy` khắc vết bùn tròn xen kẽ trái/phải vào texture động `96×96` (`trail_map`) tạo **dấu chân lún đọng nước + gờ bùn nhẹ**, rồi tự tan nhanh sau `trail_lifetime_seconds` (`1.8 s`) để không bị rối đè nét.
 - **Animation bề mặt riêng biệt (không dùng hình bọt tĩnh):** Sử dụng nền bùn liền mạch không bọt (`Mud_Terrain_Bog.png` / `Mud_Terrain_Silt.png`) kết hợp 3 sprite-sheet frame animation (`MudAnimPool`): **bong bóng bùn sủi & vỡ (`Mud_Bubble_Sheet.png`)**, **hoạt ảnh nổ nước bùn bắn tung quanh bước chân (`Mud_Splash_Sheet.png`)**, và **vết loang bùn lan rộng (`Mud_Spread_Sheet.png`)**.
 - **Chồng lấp an toàn & thoát bùn bằng `GaleBulb`:** Tất cả modifier và trạng thái `is_in_mud()` theo dõi theo `get_instance_id()` từng vùng; gió hất `GaleBulb` (`apply_environment_push()`) vẫn phóng qua bùn dù `Shift` bị khóa.
 
@@ -82,7 +82,7 @@ Mở scene phòng chơi (tham khảo mẫu tại [fog_test.tscn](../../world/tes
 | **Hazard & Terrain Shape** | `size` / `terrain_shape` / `use_ellipse_containment` | `Vector2(10.5, 6.4)` / `ORGANIC_BOG` / `true` | Kích thước vùng bùn X/Z, dáng địa hình (`ORGANIC_BOG`, `CHANNEL_BELT`, `BROAD_MARSH`) và khớp mép giẫm theo đường bờ |
 | **Hazard & Terrain Shape** | `move_speed_multiplier` / `block_dash` | `0.5` / `true` | Hệ số tốc độ chạy trong bùn (`0.5` = giảm `-50%`) và bật/tắt khóa `Shift` Dash |
 | **Visual & Trail Simulation** | `terrain_style` / `swirl_speed` / `sheen_strength` | `RANDOM (-1)` / `0.16` / `0.28` | Chọn nền bùn không bọt `BOG_PEAT (0)`, `WET_SILT (1)` hoặc `RANDOM`, tốc độ xô bùn nhẹ và ánh ướt |
-| **Visual & Trail Simulation** | `trail_lifetime_seconds` / `animate_surface_events` | `6.5 s` / `true` | Thời gian vết lún dấu chân kiểu Snow/Mud Trail giữ lại trước khi bùn lấp đầy và bật/tắt `MudAnimPool` |
+| **Visual & Trail Simulation** | `trail_lifetime_seconds` / `animate_surface_events` | `1.8 s` / `true` | Thời gian vết bùn bước chân tan lại vào nền bùn và bật/tắt `MudAnimPool` |
 
 ---
 

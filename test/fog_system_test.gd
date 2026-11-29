@@ -736,25 +736,26 @@ func _test_mud_zone_system() -> void:
 		is_equal_approx(player._get_move_speed(), base_speed * 0.5) and player.is_dash_blocked(),
 		"MudZone applies -50% movement speed and blocks Shift dash"
 	)
-	_check(
-		(
-			mud_a.get_trail_stamp_count() >= 1
-			and mud_a.get_trail_intensity_at_world_point(player.position) > 0.3
-		),
-		"Entering MudZone carves persistent footprint depression into trail_map"
+	var stamp_ok := (
+		mud_a.get_trail_stamp_count() >= 1
+		and mud_a.get_trail_intensity_at_world_point(player.position) > 0.3
 	)
+	_check(stamp_ok, "Entering MudZone carves footprint depression into trail_map")
 	player.position = Vector3(0.75, 0.0, 0.0)
 	mud_a._process(0.1)
-	_check(
-		(
-			mud_a.get_trail_stamp_count() >= 2
-			and anim_pool.get_active_splash_count() >= 1
-			and anim_pool.get_active_spread_count() >= 1
-		),
-		"Walking through mud carves successive footprints and plays splash/spread animations"
+	var walk_ok := (
+		mud_a.get_trail_stamp_count() >= 2
+		and anim_pool.get_active_splash_count() >= 1
+		and anim_pool.get_active_spread_count() >= 1
 	)
-	for _tick_i in range(6):
-		mud_a._process(0.2)
+	_check(walk_ok, "Walking carves successive footprints and plays splash/spread")
+	for _tick_i in range(14):
+		mud_a._process(0.16)
+	var faded_ok := (
+		mud_a.trail_lifetime_seconds <= 2.2
+		and mud_a.get_trail_intensity_at_world_point(Vector3.ZERO) < 0.08
+	)
+	_check(faded_ok, "Circular mud footprints dissolve quickly (~1.8 s)")
 	_check(anim_pool.get_active_bubble_count() >= 1, "Animated mud bubbles emerge dynamically")
 	player.request_dash()
 	_check(
@@ -885,45 +886,43 @@ func _test_fog_test_room_scene() -> void:
 		hud.get_node_or_null("StatusBadges/MireBadge") as Control if hud != null else null
 	)
 	var flora_fx := foxy.get_node_or_null("Effects/SwampFloraFeedback") as Node3D if foxy else null
-	_check(
-		(
-			mist_badge != null
-			and not mist_badge.visible
-			and boost_badge != null
-			and not boost_badge.visible
-			and spore_badge != null
-			and not spore_badge.visible
-			and mire_badge != null
-			and not mire_badge.visible
-			and flora_fx != null
-		),
-		"Swamp flora and mud HUD badges stay hidden initially and SwampFloraFeedback is attached"
+	var callout_layer := (
+		flora_fx.get_node_or_null("FloraCalloutLayer") as CanvasLayer if flora_fx else null
 	)
+	var init_ok := (
+		mist_badge != null
+		and not mist_badge.visible
+		and boost_badge != null
+		and not boost_badge.visible
+		and spore_badge != null
+		and not spore_badge.visible
+		and mire_badge != null
+		and not mire_badge.visible
+		and flora_fx != null
+		and callout_layer != null
+		and callout_layer.layer >= 2
+	)
+	_check(init_ok, "Swamp badges stay hidden initially and FloraCalloutLayer sits above fog")
 	if foxy != null and bloom != null and bulb != null:
 		bloom.trigger_on_player(foxy)
 		bulb.trigger_on_player(foxy)
 		await process_frame
 		var mist_ring := flora_fx.get_node_or_null("MistSightRing") as Node3D if flora_fx else null
 		var wind_ring := flora_fx.get_node_or_null("WindSurgeRing") as Node3D if flora_fx else null
+		var firefly := flora_fx.get_node_or_null("MistFirefly0") as Sprite3D if flora_fx else null
+		var wind_wisp := flora_fx.get_node_or_null("WindWisp0") as Sprite3D if flora_fx else null
 		_check(
-			(
-				foxy.has_mist_vision()
-				and mist_badge != null
-				and mist_badge.visible
-				and mist_ring != null
-				and mist_ring.visible
-			),
-			"LuminousBloom activates MistSightBadge and MistSightRing on Foxy"
+			foxy.has_mist_vision() and mist_badge.visible and mist_ring.visible and firefly.visible,
+			"LuminousBloom activates MistSightBadge, ring, and MistFirefly orbs"
 		)
 		_check(
 			(
 				foxy.has_speed_boost()
-				and boost_badge != null
 				and boost_badge.visible
-				and wind_ring != null
 				and wind_ring.visible
+				and wind_wisp.visible
 			),
-			"GaleBulb activates SpeedBoostBadge and WindSurgeRing on Foxy"
+			"GaleBulb activates SpeedBoostBadge, ring, and WindWisp orbs"
 		)
 	if foxy != null and mud_center != null:
 		var fsm := foxy.get_node_or_null("FSM") as Fsm
@@ -944,15 +943,13 @@ func _test_fog_test_room_scene() -> void:
 		mud_center._process(0.1)
 		await process_frame
 		await process_frame
-		_check(
-			(
-				foxy.is_in_mud()
-				and foxy.is_dash_blocked()
-				and mire_badge != null
-				and mire_badge.visible
-			),
-			"Stepping into MudZone_CenterSwamp activates mud state, dash block, and MireBadge"
+		var mire_ok := (
+			foxy.is_in_mud()
+			and foxy.is_dash_blocked()
+			and mire_badge != null
+			and mire_badge.visible
 		)
+		_check(mire_ok, "Stepping into MudZone activates mud state, dash block, and MireBadge")
 		if fsm != null and run_state != null and run_dust != null and dust_particle != null:
 			fsm.change_state(run_state)
 			fsm._update(0.016)
@@ -971,14 +968,12 @@ func _test_fog_test_room_scene() -> void:
 			fsm.change_state(dash_state)
 			fsm._update(0.016)
 			fsm._update(0.016)
-			_check(
-				(
-					not bool(dash_state.get("active"))
-					and not started_dash[0]
-					and fsm.current_state != dash_state
-				),
-				"PlayerDash rejects non-free dash transition while mired in swamp mud"
+			var dash_blocked: bool = (
+				not bool(dash_state.get("active"))
+				and not started_dash[0]
+				and fsm.current_state != dash_state
 			)
+			_check(dash_blocked, "PlayerDash rejects transition while mired in swamp mud")
 		foxy.velocity = Vector3.ZERO
 		foxy.global_position = Vector3(0.0, 0.14, 8.5)
 		mud_center._process(0.1)

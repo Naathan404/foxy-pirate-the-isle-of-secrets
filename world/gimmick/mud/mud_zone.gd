@@ -29,14 +29,16 @@ const TERRAIN_TEXTURES: Array[Texture2D] = [
 
 const BUBBLE_POOL_COUNT: int = 12
 const DECAL_GROUND_OFFSET_METERS: float = 0.032
+const ENTRY_PRINT_RADIUS_METERS: float = 0.32
 const MIN_SIZE_METERS: float = 2.0
 const SPLASH_POOL_COUNT: int = 6
-const SPREAD_POOL_COUNT: int = 12
-const STEP_STRIDE_METERS: float = 0.44
-const STEP_WIDTH_METERS: float = 0.18
+const SPREAD_POOL_COUNT: int = 8
+const STEP_PRINT_RADIUS_METERS: float = 0.25
+const STEP_STRIDE_METERS: float = 0.54
+const STEP_WIDTH_METERS: float = 0.16
 const TELEPORT_DISTANCE_METERS: float = 2.5
-const TRAIL_FADE_TICK_SECONDS: float = 0.075
-const TRAIL_MAP_SIZE: int = 96
+const TRAIL_FADE_TICK_SECONDS: float = 0.04
+const TRAIL_MAP_SIZE: int = 128
 
 @export_group("Hazard & Terrain Shape")
 @export var enabled: bool = true:
@@ -93,7 +95,7 @@ const TRAIL_MAP_SIZE: int = 96
 	set(value):
 		opacity = clampf(value, 0.0, 1.0)
 		_sync_style_uniforms()
-@export_range(1.5, 14.0, 0.5, "suffix:s") var trail_lifetime_seconds: float = 6.5
+@export_range(0.5, 14.0, 0.25, "suffix:s") var trail_lifetime_seconds: float = 1.8
 @export var animate_surface_events: bool = true
 
 @export_group("Player & Debug")
@@ -122,6 +124,7 @@ var _last_player_pos: Vector3 = Vector3.ZERO
 var _has_last_pos: bool = false
 var _distance_since_step: float = 0.0
 var _step_side: float = 1.0
+var _step_counter: int = 0
 var _rebuild_pending: bool = false
 
 var _trail_image: Image
@@ -381,6 +384,7 @@ func _update_player_state(delta: float) -> void:
 		active_player.set_dash_blocked_by(source_id, block_dash)
 		if not was_inside:
 			player_entered.emit(active_player)
+			_step_counter = 0
 			_on_player_mud_step(player_pos, active_player.last_facing_direction, true)
 			_distance_since_step = 0.0
 		else:
@@ -412,52 +416,63 @@ func _on_player_mud_step(world_pos: Vector3, move_dir: Vector3, is_entry: bool) 
 		flat_dir = Vector3.BACK
 	else:
 		flat_dir = flat_dir.normalized()
-	var side := flat_dir.cross(Vector3.UP).normalized() * STEP_WIDTH_METERS * _step_side
-	_step_side = -_step_side
-	var step_world := world_pos + side
+	var step_world := world_pos
+	if not is_entry:
+		var side := flat_dir.cross(Vector3.UP).normalized() * STEP_WIDTH_METERS * _step_side
+		_step_side = -_step_side
+		step_world += side
+	_step_counter += 1
 	var step_local := to_local(step_world)
 
-	# Stamp deep snow-like mud rut + displaced side mud ridge + wet disturbance ripple.
-	_stamp_trail_point(step_local, 1.0 if is_entry else 0.92, 0.44 if is_entry else 0.34)
+	var radius := ENTRY_PRINT_RADIUS_METERS if is_entry else STEP_PRINT_RADIUS_METERS
+	_stamp_trail_point(step_local, 0.96 if is_entry else 0.86, radius)
 
 	if is_instance_valid(_anim_pool) and animate_surface_events:
-		_anim_pool.spawn_spread_at(step_local, 1.05 if is_entry else 0.85)
-		_anim_pool.spawn_splash_at(step_local, 0.95 if is_entry else 0.72)
+		_anim_pool.spawn_splash_at(step_local, 0.92 if is_entry else 0.72)
+		if is_entry or _step_counter % 2 == 0:
+			_anim_pool.spawn_spread_at(step_local, 0.78 if is_entry else 0.54)
 
 
 func _stamp_trail_point(local_pos: Vector3, strength: float, radius_meters: float) -> void:
 	if _trail_bytes.is_empty():
 		return
-	var u := clampf(local_pos.x / maxf(size.x, 0.1) + 0.5, 0.0, 1.0)
-	var v := clampf(local_pos.z / maxf(size.y, 0.1) + 0.5, 0.0, 1.0)
-	var cx := int(u * float(TRAIL_MAP_SIZE))
-	var cy := int(v * float(TRAIL_MAP_SIZE))
-	var px_radius_x := maxi(2, ceili(radius_meters * float(TRAIL_MAP_SIZE) / maxf(size.x, 0.1)))
-	var px_radius_y := maxi(2, ceili(radius_meters * float(TRAIL_MAP_SIZE) / maxf(size.y, 0.1)))
-	var outer_x := px_radius_x * 2
-	var outer_y := px_radius_y * 2
+	var radius := maxf(radius_meters, 0.10)
+	var outer_margin := radius * 1.48
+	var min_lx := local_pos.x - outer_margin
+	var max_lx := local_pos.x + outer_margin
+	var min_lz := local_pos.z - outer_margin
+	var max_lz := local_pos.z + outer_margin
 
-	var x0 := clampi(cx - outer_x, 0, TRAIL_MAP_SIZE - 1)
-	var x1 := clampi(cx + outer_x, 0, TRAIL_MAP_SIZE - 1)
-	var y0 := clampi(cy - outer_y, 0, TRAIL_MAP_SIZE - 1)
-	var y1 := clampi(cy + outer_y, 0, TRAIL_MAP_SIZE - 1)
+	var map_f := float(TRAIL_MAP_SIZE)
+	var x0 := clampi(floori((min_lx / maxf(size.x, 0.1) + 0.5) * map_f), 0, TRAIL_MAP_SIZE - 1)
+	var x1 := clampi(ceili((max_lx / maxf(size.x, 0.1) + 0.5) * map_f), 0, TRAIL_MAP_SIZE - 1)
+	var y0 := clampi(floori((min_lz / maxf(size.y, 0.1) + 0.5) * map_f), 0, TRAIL_MAP_SIZE - 1)
+	var y1 := clampi(ceili((max_lz / maxf(size.y, 0.1) + 0.5) * map_f), 0, TRAIL_MAP_SIZE - 1)
+
+	var center_2d := Vector2(local_pos.x, local_pos.z)
+	var inv_radius := 1.0 / radius
 
 	for py in range(y0, y1 + 1):
-		var ny := float(py - cy) / float(px_radius_y)
+		var pz := ((float(py) + 0.5) / map_f - 0.5) * size.y
 		for px in range(x0, x1 + 1):
-			var nx := float(px - cx) / float(px_radius_x)
-			var r := sqrt(nx * nx + ny * ny)
-			if r >= 2.0:
+			var px_m := ((float(px) + 0.5) / map_f - 0.5) * size.x
+			var d_norm := Vector2(px_m, pz).distance_to(center_2d) * inv_radius
+			if d_norm >= 1.45:
 				continue
+
 			var idx := (py * TRAIL_MAP_SIZE + px) * 4
-			if r < 1.05:
-				var rut_add := int((1.0 - smoothstep(0.15, 1.05, r)) * 245.0 * strength)
+			if d_norm < 1.0:
+				var rut_add := int((1.0 - smoothstep(0.18, 1.0, d_norm)) * 228.0 * strength)
 				_trail_bytes[idx] = mini(255, maxi(_trail_bytes[idx], rut_add))
 				_trail_bytes[idx + 2] = mini(255, maxi(_trail_bytes[idx + 2], rut_add))
-			var rim_ring := 1.0 - minf(1.0, absf(r - 1.25) / 0.65)
-			if rim_ring > 0.0:
-				var rim_add := int(rim_ring * 230.0 * strength)
-				_trail_bytes[idx + 1] = mini(255, maxi(_trail_bytes[idx + 1], rim_add))
+				# Dampen displaced rim inside circular pockets so nearby steps blend cleanly.
+				_trail_bytes[idx + 1] = mini(_trail_bytes[idx + 1], maxi(0, 200 - rut_add * 2))
+			elif _trail_bytes[idx] < 48:
+				var rim_bell := maxf(0.0, 1.0 - absf(d_norm - 1.18) / 0.28)
+				if rim_bell > 0.0:
+					var clear_factor := float(255 - _trail_bytes[idx]) / 255.0
+					var rim_add := int(rim_bell * 145.0 * strength * clear_factor)
+					_trail_bytes[idx + 1] = mini(255, maxi(_trail_bytes[idx + 1], rim_add))
 
 	_trail_dirty_min.x = mini(_trail_dirty_min.x, x0)
 	_trail_dirty_min.y = mini(_trail_dirty_min.y, y0)
@@ -518,6 +533,7 @@ func _clear_player_effects() -> void:
 	_applied_player = null
 	_player_inside = false
 	_distance_since_step = 0.0
+	_step_counter = 0
 	if is_instance_valid(_anim_pool):
 		_anim_pool.clear_all()
 

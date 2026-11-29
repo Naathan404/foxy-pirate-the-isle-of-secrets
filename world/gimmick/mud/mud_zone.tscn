@@ -14,5 +14,5 @@ terrain_style = -1
 swirl_speed = 0.16
 sheen_strength = 0.28
 opacity = 0.98
-trail_lifetime_seconds = 6.5
+trail_lifetime_seconds = 1.8
 animate_surface_events = true

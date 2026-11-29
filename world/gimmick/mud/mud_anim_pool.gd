@@ -7,12 +7,13 @@ const SPLASH_SHEET := preload("res://assets/sprites/gimmick/mud/Mud_Splash_Sheet
 const SPREAD_SHEET := preload("res://assets/sprites/gimmick/mud/Mud_Spread_Sheet.png")
 
 const BUBBLE_FRAME_COUNT: int = 8
-const BUBBLE_DURATION_SECONDS: float = 1.05
+const BUBBLE_DURATION_SECONDS: float = 0.92
 const BUBBLE_SPAWN_MIN_INTERVAL: float = 0.16
 const BUBBLE_SPAWN_MAX_INTERVAL: float = 0.38
 const GROUND_SPREAD_OFFSET_Y: float = 0.044
-const SPLASH_DURATION_SECONDS: float = 0.56
-const SPREAD_DURATION_SECONDS: float = 0.85
+const SPLASH_DURATION_SECONDS: float = 0.48
+const SPREAD_BASE_ALPHA: float = 0.45
+const SPREAD_DURATION_SECONDS: float = 0.46
 const SURFACE_SPRITE_OFFSET_Y: float = 0.055
 
 var _zone_size := Vector2(10.0, 6.5)
@@ -69,7 +70,7 @@ func configure(
 			"MudSpread",
 			spread_pool_size,
 			SPREAD_SHEET,
-			0.0064,
+			0.0048,
 			Vector2.ZERO,
 			false,
 			1,
@@ -104,6 +105,7 @@ func spawn_bubble_at(local_point: Vector3, sprite_scale: float = 1.0) -> void:
 		BUBBLE_DURATION_SECONDS * _rng.randf_range(0.85, 1.15),
 		sprite_scale,
 		false,
+		0.94,
 	)
 
 
@@ -114,6 +116,7 @@ func spawn_splash_at(local_point: Vector3, sprite_scale: float = 1.0) -> void:
 		SPLASH_DURATION_SECONDS,
 		sprite_scale,
 		false,
+		0.94,
 	)
 
 
@@ -124,6 +127,7 @@ func spawn_spread_at(local_point: Vector3, sprite_scale: float = 1.0) -> void:
 		SPREAD_DURATION_SECONDS,
 		sprite_scale,
 		true,
+		SPREAD_BASE_ALPHA,
 	)
 
 
@@ -198,6 +202,7 @@ func _trigger_slot(
 	duration_seconds: float,
 	sprite_scale: float,
 	random_yaw: bool,
+	base_alpha: float = 0.94,
 ) -> void:
 	if pool.is_empty():
 		return
@@ -215,6 +220,7 @@ func _trigger_slot(
 	chosen["elapsed"] = 0.0
 	chosen["duration"] = maxf(duration_seconds, 0.15)
 	chosen["base_scale"] = sprite_scale
+	chosen["base_alpha"] = base_alpha
 	var sprite := chosen["sprite"] as Sprite3D
 	if is_instance_valid(sprite):
 		sprite.position = local_pos
@@ -222,7 +228,7 @@ func _trigger_slot(
 		sprite.scale = Vector3.ONE * sprite_scale
 		if random_yaw:
 			sprite.rotation.y = _rng.randf_range(0.0, TAU)
-		sprite.modulate.a = 0.94
+		sprite.modulate.a = base_alpha
 		sprite.visible = true
 
 
@@ -243,6 +249,8 @@ func _advance_slots(pool: Array[Dictionary], delta: float) -> void:
 			continue
 		var progress := clampf(elapsed / duration, 0.0, 0.999)
 		sprite.frame = clampi(int(progress * float(BUBBLE_FRAME_COUNT)), 0, BUBBLE_FRAME_COUNT - 1)
+		var base_alpha := float(slot.get("base_alpha", 0.94))
+		sprite.modulate.a = base_alpha * (1.0 - smoothstep(0.55, 1.0, progress))
 
 
 func _pick_random_local_point() -> Vector3:

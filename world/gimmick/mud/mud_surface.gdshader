@@ -108,26 +108,26 @@ void fragment() {
 	float sheen_wave = smoothstep(0.64, 0.92, moisture_var) * interior_depth * sheen_strength;
 	col = mix(col, wet_sheen_color.rgb, sheen_wave);
 
-	// Persistent Snow/Mud Trail heightfield deformation + displaced side rims.
-	vec2 trail_texel = vec2(1.0 / 96.0);
+	// Persistent Mud Footprint heightfield deformation + subtle displaced ooze rims.
+	vec2 trail_texel = vec2(1.0 / 128.0);
 	vec3 t_c = texture(trail_map, UV).rgb;
 	vec3 t_x = texture(trail_map, clamp(UV + vec2(trail_texel.x, 0.0), vec2(0.0), vec2(1.0))).rgb;
 	vec3 t_y = texture(trail_map, clamp(UV + vec2(0.0, trail_texel.y), vec2(0.0), vec2(1.0))).rgb;
 
-	float height_c = t_c.g * 0.65 - t_c.r;
-	float height_x = t_x.g * 0.65 - t_x.r;
-	float height_y = t_y.g * 0.65 - t_y.r;
+	float height_c = t_c.g * 0.55 - t_c.r;
+	float height_x = t_x.g * 0.55 - t_x.r;
+	float height_y = t_y.g * 0.55 - t_y.r;
 	vec2 slope = vec2(height_x - height_c, height_y - height_c);
-	float relief_light = clamp(dot(normalize(vec3(-slope.x * 16.0, -slope.y * 16.0, 1.0)), normalize(vec3(-0.55, -0.7, 0.45))), 0.0, 1.0);
+	float relief_light = clamp(dot(normalize(vec3(-slope.x * 14.0, -slope.y * 14.0, 1.0)), normalize(vec3(-0.55, -0.7, 0.45))), 0.0, 1.0);
 
-	float rut = smoothstep(0.05, 0.85, t_c.r);
-	float rim = smoothstep(0.08, 0.72, t_c.g) * (1.0 - rut * 0.7);
-	float ripple_wet = smoothstep(0.06, 0.8, t_c.b);
+	float rut = smoothstep(0.08, 0.84, t_c.r);
+	float rim = smoothstep(0.14, 0.72, t_c.g) * (1.0 - smoothstep(0.04, 0.30, t_c.r));
+	float ripple_wet = smoothstep(0.08, 0.78, t_c.b);
 
-	// Sunken boot trench fills with dark murky puddle water & edge shadow; displaced rim catches light.
-	col = mix(col, deep_mire_color.rgb * 0.68, rut * 0.78);
-	col = mix(col, ridge_mud_color.rgb, rim * (0.42 + 0.48 * relief_light));
-	col = mix(col, wet_sheen_color.rgb, clamp(rut * 0.24 * relief_light + ripple_wet * 0.45, 0.0, 0.65));
+	// Soft round footprint pocket fills with dark murky water while displaced edge catches warm sheen.
+	col = mix(col, deep_mire_color.rgb * 0.36, rut * 0.86);
+	col = mix(col, ridge_mud_color.rgb, rim * (0.26 + 0.36 * relief_light));
+	col = mix(col, wet_sheen_color.rgb, clamp(rut * 0.22 * relief_light + ripple_wet * 0.42, 0.0, 0.56));
 
 	ALBEDO = col;
 	ALPHA = clamp(shore_factor * opacity * mud_tint.a, 0.0, 1.0);
