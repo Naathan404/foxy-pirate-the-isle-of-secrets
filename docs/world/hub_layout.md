@@ -50,6 +50,12 @@ một `SceneChangeTrigger` tại vị trí cổng rồi gỡ placeholder.
 - Safe room cho toàn Hub và lều Silas (`safe_room = true`): đổi Charm ở mọi nơi trong Hub.
 - Lửa trại để nghỉ, lưu game và làm điểm hồi sinh (hệ Checkpoint cũ đã bỏ).
 - Master Tortuga (Craft/Forge) trước nhà rèn; Silas trong lều.
+- Bảng nhiệm vụ ở mép bắc quảng trường (6.66, −12.33). Sửa bằng 100 vàng và 5 Cursed Stone.
+  Mỗi rương báu rơi 1–2 viên. Bảng rút hai nhiệm vụ từ tám mục trong
+  `data/quests/castaway_board.tres`. Chọn một mục để bắt đầu đếm quái bị hạ hoặc đồ vừa nhặt.
+  Quay lại bảng để xem tiến độ và nhận vàng cùng nguyên liệu. Nếu túi đầy, có thể quay lại
+  nhận sau. Lượt rút kế tiếp loại nhiệm vụ vừa lĩnh thưởng. Lửa trại lưu cả hai đề nghị
+  hoặc nhiệm vụ đang làm. Bảng dùng phím tương tác NPC và trạng thái pause `FACILITY_MENU`.
 - 6 training dummy giữ nguyên scene và hành vi.
 - Cây cỏ phá hủy được (`world/biomes/hub/objects/foliage/*.tscn`), dùng `DestructibleProp`;
   `drop_chance = 0` như cỏ Hub cũ, không rơi đồ; cây đã phá vẫn mất khi quay lại phòng và
@@ -59,12 +65,11 @@ một `SceneChangeTrigger` tại vị trí cổng rồi gỡ placeholder.
 
 `HubLandmarkPlaceholder` (`world/biomes/hub/objects/hub_landmark_placeholder.tscn`) là khối màu
 bán trong suốt kèm nhãn trạng thái. Không có tương tác. Dùng cho: Thạch bàn (4 ô chìa), điểm
-tele Hub, bảng nhiệm vụ, nhà rèn, bốn trụ đá, ba cổng chưa có scene, khu Madam Croak và lều
+tele Hub, nhà rèn, bốn trụ đá, ba cổng chưa có scene, khu Madam Croak và lều
 thương nhân trong scene Silas. Thay bằng scene thật ở cùng vị trí khi asset/hệ thống sẵn sàng.
 
-Dự án hiện **chưa có**: hệ thống đặt chìa ở Thạch bàn, tele/fast travel, nhiệm vụ, xây dựng
-công trình, NPC Madam Croak, chức năng hồi máu của lửa trại (lửa trại chỉ là prop phá được có
-đèn) và lưu tiến trình. Bảng chi phí xây dựng trong tài liệu yêu cầu chưa được cài vào code.
+Dự án hiện chưa có hệ thống đặt chìa ở Thạch bàn, tele/fast travel, NPC Madam Croak
+và xây các công trình khác ngoài bảng nhiệm vụ.
 
 ## Nền và cây cỏ
 

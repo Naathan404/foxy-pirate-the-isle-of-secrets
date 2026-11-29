@@ -1,0 +1,85 @@
+class_name QuestBoardMenu
+extends CanvasLayer
+
+signal closed
+
+var _board: QuestBoardProgress
+var _wallet: GoldWallet
+var _inventory: Inventory
+var _previous_mouse_mode: Input.MouseMode
+
+@onready var _subtitle: Label = %Subtitle
+@onready var _first: QuestCard = %First
+@onready var _second: QuestCard = %Second
+@onready var _back: Button = %Back
+
+
+func _ready() -> void:
+	_first.action_requested.connect(_choose)
+	_second.action_requested.connect(_choose)
+	_back.pressed.connect(close)
+
+
+func _input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed(&"ui_cancel") and not event.is_echo():
+		get_viewport().set_input_as_handled()
+		close()
+
+
+func _exit_tree() -> void:
+	if visible and _board != null:
+		Input.mouse_mode = _previous_mouse_mode
+		get_node("/root/GameManager").exit_facility_menu()
+
+
+func open(board: QuestBoardProgress, wallet: GoldWallet, inventory: Inventory) -> void:
+	if visible or not get_node("/root/GameManager").enter_facility_menu():
+		return
+	_board = board
+	_wallet = wallet
+	_inventory = inventory
+	_previous_mouse_mode = Input.mouse_mode
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	show()
+	_refresh()
+
+
+func close() -> void:
+	hide()
+	Input.mouse_mode = _previous_mouse_mode
+	get_node("/root/GameManager").exit_facility_menu()
+	closed.emit()
+
+
+func _refresh() -> void:
+	var offers := _board.get_offers()
+	_second.visible = not offers.is_empty()
+	if not _board.is_repaired():
+		_subtitle.text = "The noticeboard has fallen into disrepair."
+		_first.show_repair(_board, _wallet, _inventory)
+	elif _board.active != null:
+		_subtitle.text = "Reward ready to collect" if _board.is_complete() else "Current quest"
+		_first.show_posting(_board.active, _board)
+	else:
+		_subtitle.text = "Choose one posting"
+		_first.show_posting(offers[0], _board)
+		_second.show_posting(offers[1], _board)
+	_first.focus_action(_back)
+
+
+func _choose(quest: BoardQuest) -> void:
+	if not visible:
+		return
+	var feedback := ""
+	if quest == null:
+		_board.repair(_wallet, _inventory)
+	elif quest == _board.active:
+		if _board.claim(_wallet, _inventory):
+			feedback = "Collected %s. Choose a new posting." % quest.get_reward_text()
+		else:
+			feedback = "Make room for the reward in your bag and purse."
+	else:
+		_board.accept(quest)
+	_refresh()
+	if not feedback.is_empty():
+		_subtitle.text = feedback
