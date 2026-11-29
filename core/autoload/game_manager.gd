@@ -1,3 +1,4 @@
+# gdlint: disable=max-public-methods
 extends Node
 ## Quản lý trạng thái gameplay và truy cập Player
 
@@ -8,7 +9,7 @@ signal scene_transition_finished
 ## campfire and progress were all restored.
 signal saved_game_loaded(error: Error)
 
-enum State { PLAYING, INVENTORY, TRANSITION, PAUSE_MENU, WORLD_MAP, REST_MENU }
+enum State { PLAYING, INVENTORY, TRANSITION, PAUSE_MENU, WORLD_MAP, REST_MENU, FACILITY_MENU }
 
 const TRANSITION_OVERLAY := preload("res://ui/scene_transition.tscn")
 const PLAYER_SCENE_STATE := preload("res://core/autoload/player_scene_state.gd")
@@ -170,6 +171,14 @@ func enter_rest_menu() -> bool:
 
 func exit_rest_menu() -> void:
 	_exit_menu_state(State.REST_MENU)
+
+
+func enter_facility_menu() -> bool:
+	return _enter_menu_state(State.FACILITY_MENU)
+
+
+func exit_facility_menu() -> void:
+	_exit_menu_state(State.FACILITY_MENU)
 
 
 ## Writes the slot from a campfire. Only a campfire whose room has `safe_room` enabled may

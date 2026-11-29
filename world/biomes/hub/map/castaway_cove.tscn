@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/pine_tree_tall.tscn" id="pine_tree_tall"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/pine_tree_wide.tscn" id="pine_tree_wide"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/hub_landmark_placeholder.tscn" id="placeholder"]
+[ext_resource type="PackedScene" path="res://gameplay/quests/quest_board.tscn" id="quest_board"]
 [ext_resource type="PackedScene" uid="uid://dmaoemr3iesre" path="res://world/components/scene_change_trigger.tscn" id="scene_trigger"]
 [ext_resource type="Material" uid="uid://gfbrcpcs6dvp" path="res://world/biomes/hub/ground/hub_stone_terrain.tres" id="stone_terrain"]
 [ext_resource type="Script" uid="uid://cbnq43pyx4xi2" path="res://world/biomes/hub/ground/hub_terrain.gd" id="terrain_script"]
@@ -196,13 +197,8 @@ height_meters = 0.25
 tint = Color(0.45, 0.62, 0.85, 1)
 blocks_movement = false
 
-[node name="QuestBoard" parent="Landmarks" index="2" unique_id=788777266 instance=ExtResource("placeholder")]
+[node name="QuestBoard" parent="Landmarks" index="2" unique_id=788777266 instance=ExtResource("quest_board")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6551476, 0, -12.325011)
-title = "Bảng nhiệm vụ"
-status_note = "chưa xây · chưa có hệ thống nhiệm vụ"
-footprint_meters = Vector2(2.4, 0.6)
-height_meters = 2.2
-tint = Color(0.7, 0.52, 0.34, 1)
 
 [node name="FirePillar" parent="Landmarks" index="3" unique_id=307750859 instance=ExtResource("placeholder")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -54)

@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/quests/quest_board_menu.gd" id="script"]
+[ext_resource type="Theme" path="res://gameplay/inventory/menu/inventory_menu_theme.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Background.png" id="backdrop"]
+[ext_resource type="PackedScene" path="res://gameplay/quests/quest_card.tscn" id="card"]
+
+[node name="QuestBoardMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 30
+visible = false
+script = ExtResource("script")
+
+[node name="Root" type="Control" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+
+[node name="Backdrop" type="TextureRect" parent="Root"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("backdrop")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Center" type="CenterContainer" parent="Root"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Layout" type="VBoxContainer" parent="Root/Center"]
+theme_override_constants/separation = 15
+
+[node name="Title" type="Label" parent="Root/Center/Layout"]
+theme_type_variation = &"TitleLabel"
+text = "Quest Board"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Root/Center/Layout"]
+unique_name_in_owner = true
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 23
+horizontal_alignment = 1
+
+[node name="Cards" type="HBoxContainer" parent="Root/Center/Layout"]
+theme_override_constants/separation = 28
+alignment = 1
+
+[node name="First" parent="Root/Center/Layout/Cards" instance=ExtResource("card")]
+unique_name_in_owner = true
+
+[node name="Second" parent="Root/Center/Layout/Cards" instance=ExtResource("card")]
+unique_name_in_owner = true
+
+[node name="Back" type="Button" parent="Root/Center/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 44)
+size_flags_horizontal = 4
+text = "Back"
