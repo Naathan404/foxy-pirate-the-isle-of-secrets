@@ -1,8 +1,11 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://gameplay/buildings/building_site.tscn" id="site"]
+[ext_resource type="Resource" path="res://data/buildings/merchant_tent.tres" id="merchant_tent"]
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/merchant_tent.png" id="art_merchant_tent"]
+
 [ext_resource type="PackedScene" uid="uid://d28ts6bee173j" path="res://world/biomes/hub/base_scenes/base_medium_room.tscn" id="1_base"]
 [ext_resource type="PackedScene" uid="uid://dx0oj3lwunb0t" path="res://gameplay/npcs/silas/silas_npc.tscn" id="2_silas"]
-[ext_resource type="PackedScene" path="res://world/biomes/hub/objects/hub_landmark_placeholder.tscn" id="3_placeholder"]
 
 [node name="silas_tent" instance=ExtResource("1_base")]
 open_exits = 4
@@ -19,13 +22,12 @@ position = Vector3(0, 2.0626488, 8)
 [node name="Silas" parent="." index="5" instance=ExtResource("2_silas")]
 position = Vector3(0, 0.252096, -2)
 
-[node name="MerchantTent" parent="." index="6" instance=ExtResource("3_placeholder")]
+[node name="MerchantTent" parent="." index="6" instance=ExtResource("site")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252096, -8.5)
-title = "Lều thương nhân"
-status_note = "chưa xây · chưa có hệ thống xây dựng"
-footprint_meters = Vector2(8, 4)
-height_meters = 3.0
-tint = Color(0.72, 0.5, 0.42, 1)
+definition = ExtResource("merchant_tent")
+artwork = ExtResource("art_merchant_tent")
+height_meters = 5.0
+footprint_meters = Vector2(5.5, 2.2)
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

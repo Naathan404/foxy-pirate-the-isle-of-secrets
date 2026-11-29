@@ -2,6 +2,7 @@ class_name QuestBoardMenu
 extends CanvasLayer
 
 signal closed
+signal repair_requested
 
 var _board: QuestBoardProgress
 var _wallet: GoldWallet
@@ -29,7 +30,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _exit_tree() -> void:
-	if visible and _board != null:
+	if _board != null:
 		Input.mouse_mode = _previous_mouse_mode
 		get_node("/root/GameManager").exit_facility_menu()
 
@@ -48,9 +49,15 @@ func open(board: QuestBoardProgress, wallet: GoldWallet, inventory: Inventory) -
 
 func close() -> void:
 	hide()
+	_board = null
 	Input.mouse_mode = _previous_mouse_mode
 	get_node("/root/GameManager").exit_facility_menu()
 	closed.emit()
+
+
+func show_after_repair() -> void:
+	show()
+	_refresh()
 
 
 func _refresh() -> void:
@@ -77,8 +84,9 @@ func _choose(quest: BoardQuest) -> void:
 		return
 	var feedback := ""
 	if quest == null:
-		_board.repair(_wallet, _inventory)
-	elif quest == _board.active:
+		repair_requested.emit()
+		return
+	if quest == _board.active:
 		if _board.claim(_wallet, _inventory):
 			feedback = "Collected %s. Choose a new posting." % quest.get_reward_text()
 		else:

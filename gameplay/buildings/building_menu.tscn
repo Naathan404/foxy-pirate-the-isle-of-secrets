@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/buildings/building_menu.gd" id="script"]
+[ext_resource type="Theme" path="res://gameplay/inventory/menu/inventory_menu_theme.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Background.png" id="bg"]
+
+[node name="BuildingMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 30
+script = ExtResource("script")
+
+[node name="Root" type="Control" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+
+[node name="Backdrop" type="TextureRect" parent="Root"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Center" type="CenterContainer" parent="Root"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Content" type="VBoxContainer" parent="Root/Center"]
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Root/Center/Content"]
+unique_name_in_owner = true
+theme_type_variation = &"TitleLabel"
+horizontal_alignment = 1
+
+[node name="Benefit" type="Label" parent="Root/Center/Content"]
+unique_name_in_owner = true
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+
+[node name="Body" type="HBoxContainer" parent="Root/Center/Content"]
+theme_override_constants/separation = 34
+alignment = 1
+
+[node name="Preview" type="TextureRect" parent="Root/Center/Content/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(350, 300)
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Ledger" type="VBoxContainer" parent="Root/Center/Content/Body"]
+custom_minimum_size = Vector2(300, 0)
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Status" type="Label" parent="Root/Center/Content/Body/Ledger"]
+unique_name_in_owner = true
+theme_type_variation = &"NameLabel"
+autowrap_mode = 3
+
+[node name="Costs" type="VBoxContainer" parent="Root/Center/Content/Body/Ledger"]
+unique_name_in_owner = true
+theme_override_constants/separation = 3
+
+[node name="Destinations" type="OptionButton" parent="Root/Center/Content/Body/Ledger"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(250, 45)
+
+[node name="Buttons" type="HBoxContainer" parent="Root/Center/Content"]
+alignment = 1
+theme_override_constants/separation = 32
+
+[node name="Back" type="Button" parent="Root/Center/Content/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 48)
+text = "Back"
+
+[node name="Repair" type="Button" parent="Root/Center/Content/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 48)
+theme_type_variation = &"ActionButton"
+text = "Repair"
+
+[node name="Travel" type="Button" parent="Root/Center/Content/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 48)
+theme_type_variation = &"ActionButton"
+text = "Travel"

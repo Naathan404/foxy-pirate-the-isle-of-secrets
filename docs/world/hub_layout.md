@@ -17,15 +17,15 @@ Camera nhìn xuống theo −Z, nên **Bắc = −Z (lên màn hình), Nam = +Z,
 Đơn vị mét, mặt sàn ở `y = 0`, gốc tọa độ là tâm Thạch bàn.
 
 ```text
-                        Cổng Lava (0, −63)  ── chưa có scene
+                        Cổng Lava (0, −63) → Lava Reach
                         Trụ đá lửa (4.5, −54)
                         Sân tập: 6 dummy (z −39..−21)
 Cổng Swamp (−64, 0)                                             Cổng Coral (62, 0) → Coral room_00
 Trụ đá cỏ (−48, −4.5) ─ Lối Silas (−33, −14) ─ QUẢNG TRƯỜNG ─ Nhà rèn + Tortuga (36, −16) ─ Trụ đá nước (52, −4.5)
-                        Thạch bàn (0, 0) · Tele Hub (−8, 6) · Lửa trại (7, 5) · Bảng nhiệm vụ (10, 1)
+                        Thạch bàn (0, 0) · Tele Hub (−16, 4.8) · Lửa trại (7, 5) · Bảng nhiệm vụ (6.66, −12.33)
                         Khu Madam Croak (15, 33)
                         Trụ đá gió (4.5, 50)
-                        Cổng Ice (0, 63)  ── chưa có scene
+                        Cổng Ice (0, 63) → Ice Reach
 ```
 
 Bốn tuyến đều thẳng theo trục. Các mảnh đất (quảng trường, sân tập, các đường) nối với nhau
@@ -41,9 +41,10 @@ lối vào nhánh (nhà rèn, Silas, Madam Croak) vuông góc và ngắn.
 | Hub, nhánh Bắc của tuyến Tây (`WestRoad/SilasTentEntrance`) | `hub_to_silas` | `hub/map/silas_tent.tscn` | `down` |
 | Lều Silas, lối Nam | `down` | `hub/map/castaway_cove.tscn` | `hub_to_silas` |
 
-Lối Lava, Ice, Swamp **chưa có transition**: BaseRoom chỉ bật hướng Right. Cuối ba tuyến đó là
-placeholder cổng có va chạm và tường biên. Khi có scene biome, bật hướng tương ứng hoặc đặt
-một `SceneChangeTrigger` tại vị trí cổng rồi gỡ placeholder.
+Ba cổng Lava, Swamp và Ice ở đầu các tuyến Bắc, Tây, Nam dẫn đến phòng checkpoint
+của vùng khi người chơi sửa trụ tương ứng. Cửa Nam của mỗi phòng đưa Foxy trở lại
+bên trong đúng cổng Hub. Các phòng mới có lửa trại và điểm tele có thể xây lại.
+Xem [cấu hình và luồng sửa công trình](../systems/base_building.md).
 
 ## Chức năng thực sự hoạt động
 
@@ -66,12 +67,8 @@ một `SceneChangeTrigger` tại vị trí cổng rồi gỡ placeholder.
 ## Chỉ dành chỗ (placeholder)
 
 `HubLandmarkPlaceholder` (`world/biomes/hub/objects/hub_landmark_placeholder.tscn`) là khối màu
-bán trong suốt kèm nhãn trạng thái. Không có tương tác. Dùng cho: Thạch bàn (4 ô chìa), điểm
-tele Hub, nhà rèn, bốn trụ đá, ba cổng chưa có scene, khu Madam Croak và lều
-thương nhân trong scene Silas. Thay bằng scene thật ở cùng vị trí khi asset/hệ thống sẵn sàng.
-
-Dự án hiện chưa có hệ thống đặt chìa ở Thạch bàn, tele/fast travel, NPC Madam Croak
-và xây các công trình khác ngoài bảng nhiệm vụ.
+bán trong suốt kèm nhãn trạng thái. Các vị trí còn dùng placeholder là Thạch bàn bốn chìa,
+khu Madam Croak và biển chỉ hướng.
 
 ## Nền và cây cỏ
 
@@ -124,10 +121,6 @@ và xây các công trình khác ngoài bảng nhiệm vụ.
 
 1. Công thức tele checkpoint Coral liệt kê băng vĩnh cửu và hoa tuyết (nguyên liệu Ice) dù ghi
    dùng nguyên liệu của chính map. Giữ nguyên, chưa sửa.
-2. Vòng lặp tiến trình chưa thể kiểm chứng vì chưa có hệ thống xây trụ và nguồn rơi theo vùng:
-   - Trụ đá gió (mở boss Ice) cần đuôi đom đóm, dây leo, đầu nấm, là nguyên liệu Swamp.
-   - Trụ đá lửa cần càng cua biển, đạn thuốc súng (Coral) cùng nguyên liệu Lava.
-   - Không bị khóa vòng nếu các nguyên liệu này lấy được trước phòng boss của vùng tương ứng;
-     cần xác nhận nơi rơi của từng nguyên liệu.
-3. "Trụ đá nước có sẵn" được hiểu là trụ không cần xây; vẫn chưa có hệ thống trụ chặn boss.
-4. Khu Madam Croak đang ở phía Đông tuyến Nam; đổi vị trí nếu muốn sang phía Tây.
+2. Công thức trụ dùng một số vật liệu thuộc vùng chưa mở. Người chơi có thể mua
+   các vật liệu đó từ kho hàng luân phiên của Silas trước khi đi qua cổng.
+3. Khu Madam Croak đang ở phía Đông tuyến Nam.

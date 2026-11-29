@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/buildings/pillar_gate.gd" id="gate"]
+
+[sub_resource type="BoxShape3D" id="passage"]
+size = Vector3(13, 3, 2)
+
+[sub_resource type="StandardMaterial3D" id="mist"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.32, 0.45, 0.53, 0.36)
+
+[sub_resource type="BoxMesh" id="veil"]
+material = SubResource("mist")
+size = Vector3(10.5, 2.0, 0.2)
+
+[node name="PillarGate" type="Area3D"]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("gate")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("passage")
+
+[node name="ExitPosition" type="Marker3D" parent="."]
+position = Vector3(0, 0.7, 3.8)
+
+[node name="Barrier" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Barrier"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("passage")
+
+[node name="Veil" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.0, 0)
+mesh = SubResource("veil")
+
+[node name="LeftPost" type="Sprite3D" parent="."]
+position = Vector3(-5, 1.5, 0)
+hframes = 2
+billboard = 2
+shaded = true
+alpha_cut = 1
+
+[node name="RightPost" type="Sprite3D" parent="."]
+position = Vector3(5, 1.5, 0)
+hframes = 2
+billboard = 2
+shaded = true
+alpha_cut = 1
+
+[node name="Caption" type="Label3D" parent="."]
+position = Vector3(0, 3, 0)
+billboard = 1
+font_size = 44
+outline_size = 10
+pixel_size = 0.008

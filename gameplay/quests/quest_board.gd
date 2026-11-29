@@ -1,6 +1,6 @@
 extends Node3D
 
-const BROKEN_TILT_RADIANS := -0.24
+var _repairing := false
 
 @onready var _interaction: NpcInteractionArea = $InteractionArea
 @onready var _menu: QuestBoardMenu = $Menu
@@ -8,11 +8,13 @@ const BROKEN_TILT_RADIANS := -0.24
 @onready var _first_notice: Sprite3D = $BoardArt/FirstNotice
 @onready var _second_notice: Sprite3D = $BoardArt/SecondNotice
 @onready var _progress: QuestBoardProgress = get_node("/root/GameManager").quest_board
+@onready var _fx: RepairEffect = $RepairEffect
 
 
 func _ready() -> void:
 	_interaction.interaction_requested.connect(_inspect)
-	_progress.board_changed.connect(_refresh)
+	_progress.board_changed.connect(_on_board_changed)
+	_menu.repair_requested.connect(_repair)
 	_menu.closed.connect(_interaction.set_interaction_enabled.bind(true))
 	_refresh()
 
@@ -28,8 +30,25 @@ func _inspect(player: Player) -> void:
 
 func _refresh() -> void:
 	var repaired := _progress.is_repaired()
-	_board_art.rotation.z = 0.0 if repaired else BROKEN_TILT_RADIANS
+	_board_art.frame = 1 if repaired else 0
 	_first_notice.visible = repaired
 	_second_notice.visible = repaired and _progress.active == null
 	var prompt := "Quest board" if repaired else "Repair quest board"
 	_interaction.set_prompt_text("Claim quest reward" if _progress.is_complete() else prompt)
+
+
+func _on_board_changed() -> void:
+	if not _repairing:
+		_refresh()
+
+
+func _repair() -> void:
+	if _repairing:
+		return
+	_repairing = true
+	var manager := get_node("/root/GameManager")
+	if _progress.repair(manager.gold_wallet, manager.inventory):
+		_menu.hide()
+		await _fx.play(_board_art, _refresh)
+	_repairing = false
+	_menu.show_after_repair()

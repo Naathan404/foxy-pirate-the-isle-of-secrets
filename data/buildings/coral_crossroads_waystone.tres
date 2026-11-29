@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://gameplay/buildings/building_definition.gd" id="building"]
+[ext_resource type="Script" path="res://gameplay/inventory/base_item.gd" id="base_item"]
+[ext_resource type="Resource" path="res://data/items/materials/hermit_shell.tres" id="hermit_shell"]
+[ext_resource type="Resource" path="res://data/items/materials/crab_claw.tres" id="crab_claw"]
+[ext_resource type="Resource" path="res://data/items/materials/gunpowder_bag.tres" id="gunpowder_bag"]
+[ext_resource type="Resource" path="res://data/items/materials/skeleton_bone.tres" id="skeleton_bone"]
+[ext_resource type="Resource" path="res://data/items/materials/eternal_ice.tres" id="eternal_ice"]
+[ext_resource type="Resource" path="res://data/items/materials/snowflake.tres" id="snowflake"]
+
+[resource]
+script = ExtResource("building")
+flag = &"built.coral_crossroads_waystone"
+title = "Coral Crossroads"
+benefit = "Return to Castaway Cove from this checkpoint."
+materials = Dictionary[ExtResource("base_item"), int]({
+ExtResource("hermit_shell"): 5,
+ExtResource("crab_claw"): 5,
+ExtResource("gunpowder_bag"): 5,
+ExtResource("skeleton_bone"): 10,
+ExtResource("eternal_ice"): 12,
+ExtResource("snowflake"): 12
+})
+travel_scene = "res://world/biomes/coral_valley/map/room_05.tscn"
