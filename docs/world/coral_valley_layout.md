@@ -94,8 +94,8 @@ cuối: móc + triều + quái) → `07` Trại Cuối Bờ (lửa trại và Si
 | Phòng | Kiểu nền | Vai trò | Ý đồ chính | Cửa |
 | --- | --- | --- | --- | --- |
 | `room_00` | Medium | Lửa trại 1 | Điểm vào từ Hub, an toàn | trái: Hub, phải: `01` |
-| `room_01` | Small | Dạy thủy triều | Một làn triều cắt ngang đường; triều rút để lại quái | trái `00`, phải `02`, trên `09` |
-| `room_02` | Medium | Phục kích theo triều | 3 đợt quái theo kịch bản tới cùng con nước; dạy sóng cuốn quái | trái `01`, phải `03`, dưới `17` |
+| `room_01` | Small | Dạy thủy triều, raid đầu tiên | Lần đầu vào bị đá chặn; hai đợt do triều rút gọi ra | trái `00`, phải `02`, trên `09` |
+| `room_02` | Medium | Phục kích theo triều, raid | Lần đầu vào bị nhốt, 5 đợt xen kẽ đất và sóng; dạy sóng cuốn quái | trái `01`, phải `03`, dưới `17` |
 | `room_03` | Small, 2 mảnh | Dạy cần gạt | Hai bệ ghép thành cầu qua lạch; cần trên bệ gọi bệ kia; Barrel bắn vào đường cầu | trái `02`, phải `04`, trên `10` |
 | `room_04` | 2 đảo | Câu đố bệ xoay | +3 / −2 bước trên vòng 8 điểm dừng; cặp cần trên bệ giữa | trái `03`, phải `05`, trên `11`, dưới `19` |
 | `room_05` | Medium | Lửa trại 2 + Cổng Ngọc Triều | Ngã tư; cổng chặn lối phải | trái `04`, trên `13`, phải `06` (cổng), dưới `21` |
@@ -123,9 +123,9 @@ cuối: móc + triều + quái) → `07` Trại Cuối Bờ (lửa trại và Si
 
 | Cơ chế | Dùng ở | Tài liệu / code |
 | --- | --- | --- |
-| Raid (nhốt, quái trồi theo đợt, rương) | `10`, `12`, `16`, `18`, `22` | [raid_room.md](../systems/raid_room.md), `world/gimmick/raid/` |
+| Raid (nhốt, quái trồi theo đợt, rương) | `01`, `02`, `10`, `12`, `16`, `18`, `22` | [raid_room.md](../systems/raid_room.md), `world/gimmick/raid/` |
 | Thủy triều nền phẳng | `01`, `02`, `06`, `17`, `19`, `22` | [flat_tide.md](flat_tide.md) |
-| Đợt quái theo triều (`TideWaveDirector`) | `01`, `02` | [flat_tide.md](flat_tide.md#đợt-quái-theo-kịch-bản) |
+| Đợt quái theo triều (`TideWaveDirector`) | chưa dùng | [flat_tide.md](flat_tide.md#đợt-quái-theo-kịch-bản) |
 | Doi cát (`TideSandbar`) | `17`, `19` | [flat_tide.md](flat_tide.md#doi-cát) |
 | Cần xả triều (`TideLever`) | `22` | [flat_tide.md](flat_tide.md#cần-xả-triều) |
 | Cửa bị chặn (`ExitSeal`): Cổng Ngọc Triều, vách bí mật | `05`, `11` | [coral_valley_progression.md](../systems/coral_valley_progression.md) |
@@ -164,29 +164,41 @@ Giữ nguyên: lửa trại, không quái, cửa trái về Hub.
 
 Lần đầu người chơi gặp thủy triều. Một làn nước (`NorthShallows`) tràn từ bờ bắc xuống, cắt
 ngang đường mòn trái–phải. Nhịp ngắn (nghỉ 6 s, dâng 4 s, đầy 4 s, rút 4 s) để người chơi thấy
-cả vòng ngay khi bước vào: viền đỏ báo, sóng tới đẩy lùi, triều rút. Hai lần rút đầu để lại
-quái trên cát ướt, dạy rằng nước rút là lúc quái tới:
+cả vòng ngay khi bước vào: viền đỏ báo, sóng tới đẩy lùi, triều rút.
 
-| Đợt | Ý đồ | Quái |
+**Lần đầu vào phòng bị nhốt** (Raid, `coral_valley_room_01_cleared`). Khi Foxy đi sâu vào đảo, đá
+chặn cả ba cầu tàu (tây, đông, bắc; đặt ở đoạn cầu hẹp 6 m). Mọi quái đều do **triều rút gọi
+ra**. Trong trận triều chạy nhanh ×2,2, và đợt 2 được gọi khi đợt 1 còn 1 con.
+
+| Đợt (theo sóng) | Ý đồ | Quái |
 | --- | --- | --- |
-| 1 | Làm quen: hai con cua yếu trên cát vừa lộ | Crab (tâm, −5/−3, 0 s), Crab (tâm, 5/−3, 0,4 s) |
-| 2 | Thêm loại mới | Hermit Crab (tâm, 0/−5, 0 s), Crab (Foxy, 5/0, 0,5 s) |
+| 1 | Làm quen: hai con cua yếu trên cát vừa lộ | Crab (tâm, −5/−3, 0 s), Crab (tâm, 5/−3, 0,25 s) |
+| 2 | Thêm loại mới | Hermit Crab (tâm, 0/−6, 0 s), Crab (tâm, 4/−1, 0,3 s) |
 
-Hết hai đợt thì triều vẫn lên xuống nhưng không chở quái nữa tới lần nghỉ sau.
+Dọn xong thì cầu mở, không có rương, trận không lặp lại trong lượt chơi và triều trở về tốc độ
+thường. Chết giữa trận thì lần sau đánh lại từ đợt 1.
 
 ### room_02 Bãi Phục Kích
 
-Hai làn triều trái và phải lần lượt dâng (như cũ). Mỗi lần một làn rút, một đợt quái đã thiết
-kế trồi lên ở phần cát vừa lộ. Ba đợt, sau đó phòng yên tới lần nghỉ sau. Đợt 2 đặt Barrel
-trong làn phải: lần triều phải kế tiếp sẽ cuốn chúng, dạy người chơi chờ sóng làm thay mình.
+Hai làn triều trái và phải lần lượt dâng. **Lần đầu vào phòng bị nhốt** (Raid,
+`coral_valley_room_02_cleared`): đá chặn ba cầu tàu (tây, đông, nam). Năm đợt xen kẽ quái chui
+từ đất và quái do triều rút gọi ra, khó hơn `room_01` (17 quái, 1 elite, so với 4 quái
+thường). Chỉ dùng ba họ **Crab, Hermit Crab, Barrel**. Trong trận triều chạy nhanh ×1,7; đợt
+từ đất được gọi khi còn 1 quái, đợt theo sóng khi còn 2. Làn nào rút trước thì mang quái tới.
+Barrel của đợt 4 đứng trong làn phải: lần triều phải kế tiếp sẽ cuốn chúng, dạy người chơi chờ
+sóng làm thay mình. Triều của phòng dâng 4,5 s, đầy 3 s, rút 4,5 s ở tốc độ thường.
 
-| Đợt (sau làn) | Ý đồ | Quái |
+| Đợt | Ý đồ | Quái |
 | --- | --- | --- |
-| 1 (trái) | Gọng kìm | Crab (Foxy, −3/−5, 0 s), Crab (Foxy, −3/5, 0,3 s), Hermit Crab (tâm, −10/0, 0,8 s) |
-| 2 (phải) | Hàng pháo trong làn sóng tới | Barrel (tâm, 11/−7, 0 s), Barrel (tâm, 11/7, 0,3 s), Coral Skeleton (Foxy, 0/5, 1 s) |
-| 3 (trái) | Chốt chặn | **Elite Crab** (tâm, 0/0, 0 s), Hermit Crab (Foxy, −5/−3, 1,2 s), Hermit Crab (Foxy, 5/3, 1,4 s) |
+| 1 (đất) | Mở màn ngay | Crab (Foxy, −3/−5, 0 s), Crab (Foxy, −3/5, 0,2 s), Hermit Crab (tâm, −10/0, 0,5 s) |
+| 2 (sóng) | Gọng kìm | Crab (Foxy, −5/0, 0 s), Crab (Foxy, 5/2, 0,2 s), Hermit Crab (tâm, 0/−7, 0,4 s) |
+| 3 (đất) | Hỏa lực chéo | Barrel (tâm, 0/−9, 0 s), Crab (Foxy, −5/3, 0,2 s), Crab (Foxy, 5/3, 0,35 s) |
+| 4 (sóng) | Hàng pháo | Barrel (tâm, 11/−7, 0 s), Barrel (tâm, 11/7, 0,2 s), Hermit Crab (Foxy, 0/5, 0,5 s), Crab (Foxy, 0/−5,5, 0,7 s) |
+| 5 (đất) | Chốt chặn | **Elite Crab** (tâm, 0/0, 0 s), Hermit Crab (Foxy, −5/−3, 0,7 s), Hermit Crab (Foxy, 5/3, 0,9 s), Barrel (tâm, 0/−9, 1,8 s) |
 
-Vật cản là vài tảng đá và khúc gỗ đặt tay làm chỗ nấp trước Barrel, không còn ngẫu nhiên.
+Dọn xong thì cầu mở, không có rương, và trận không lặp lại trong lượt chơi. Chết giữa trận thì
+lần sau đánh lại từ đợt 1. Vật cản là vài tảng đá và khúc gỗ đặt tay làm chỗ nấp trước Barrel,
+không còn ngẫu nhiên.
 
 ### room_03 Bến Cầu Ghép
 

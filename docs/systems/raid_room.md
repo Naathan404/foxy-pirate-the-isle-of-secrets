@@ -2,7 +2,7 @@
 
 Phòng Raid là phòng mà khi Foxy đi vào, cửa ra bị chặn và quái trồi từ dưới đất lên theo
 từng đợt có kịch bản. Dọn hết đợt cuối thì cửa mở lại và (tùy chọn) rương thưởng xuất hiện.
-Code nằm trong `world/gimmick/raid/`. Phòng Raid của Coral Valley: `room_10` (Rừng Dừa, 2 đợt, không thưởng), `room_16` (Xác Tàu Neo, 4 đợt), `room_18` (hai đảo và phà), `room_22` (Đập Thủy Triều, có cần xả triều). Cả bốn dùng biển đỏ `red_tide` để báo trước "vào là bị nhốt". Phần thưởng là rương `raid_chest.tscn` (8–13 vàng) hoặc rương riêng của phòng; để trống `reward_chest_scene` thì dọn xong chỉ mở cửa (`room_10`).
+Code nằm trong `world/gimmick/raid/`. Phòng Raid của Coral Valley: `room_01` (một hai đợt đều theo thủy triều, không thưởng), `room_02` (năm đợt xen kẽ đất và sóng, không thưởng), `room_10` (Rừng Dừa, 2 đợt, không thưởng), `room_16` (Xác Tàu Neo, 4 đợt), `room_18` (hai đảo và phà), `room_22` (Đập Thủy Triều, có cần xả triều). Cả bốn dùng biển đỏ `red_tide` để báo trước "vào là bị nhốt". Phần thưởng là rương `raid_chest.tscn` (8–13 vàng) hoặc rương riêng của phòng; để trống `reward_chest_scene` thì dọn xong chỉ mở cửa (`room_10`).
 
 ## Luồng chơi
 
@@ -37,6 +37,30 @@ trong lúc trận diễn ra. Để trống `trigger_chest` thì stage hoạt đ�
 
 Phòng có quái biết ngủ (Coral Skeleton) trong trận khóa cửa nên bật
 `RaidGroundSpawner.wake_sleeping_enemies` (mặc định tắt) để quái thức ngay khi trồi lên.
+
+## Đợt tới theo thủy triều
+
+Bật `RaidWave.arrives_on_ebb` và gán `RaidStage.tide` (`FlatTideController` của phòng) thì đợt
+đó **chờ nước rút hết** (`FALLING` → `LOW`) mới trồi lên. Khi tới lượt đợt này, stage gọi
+`FlatTideController.hurry_next_tide()`: nếu triều đang cạn thì chỉ còn thời gian cảnh báo là
+nước dâng; nếu triều đang chạy thì đợt tới cùng lần rút đó. Đợt thường và đợt theo triều ghép
+được trong một stage, nên một trận khóa cửa có thể mở bằng sóng rồi tiếp bằng quái từ đất.
+Mặc định tắt. Thời gian chờ bằng cảnh báo + dâng + đầy + rút của triều trong phòng, chia cho
+`tide_speed_while_fighting`. Khác với `TideWaveDirector`, trận này không đánh lại sau khi nghỉ.
+Triều chạy lần lượt (`sequential_zones`) thì làn nào rút trước mang đợt đó tới.
+Phòng mẫu: `room_01` (chỉ sóng), `room_02` (sóng xen đất).
+
+## Nhịp trận
+
+- `RaidWave.enemies_left_to_start`: đợt này được bắt đầu khi quái các đợt trước còn không quá
+  chừng đó con, nên đợt mới đang tới lúc Foxy dọn nốt. 0 (mặc định) là chờ chết hết. Đợt cuối
+  luôn phải dọn sạch thì mới mở cửa. Đợt theo triều nên để sớm hơn vì còn phải chờ nước.
+- `RaidStage.tide_speed_while_fighting`: nhân tốc độ đồng hồ triều (cả thời gian cảnh báo) từ
+  lúc trận bắt đầu tới khi dọn xong; mặc định 1. Code: `FlatTideController.cycle_speed`.
+- `RaidStage.wave_pause_seconds` và `RaidGroundSpawner.telegraph_seconds` rút ngắn khoảng nghỉ và
+  thời gian vết nứt.
+- Thông số đang dùng: `room_01` triều ×2,2, `room_02` triều ×1,7; cả hai nghỉ 0,4 s, vết nứt 0,75 s
+  (elite 1,3 s).
 
 ## Thành phần
 
