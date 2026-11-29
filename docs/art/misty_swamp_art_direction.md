@@ -16,12 +16,12 @@ ngoằn nghèo khi dựng art.
 | --- | --- |
 | Base Large Room | Phòng rộng, ngã rẽ hoặc phòng ngoặt cần không gian lớn; Boss, Raid lớn và thử thách cần sân rộng. |
 | Base Medium Room | Phòng đánh quái và các phòng đặc thù cỡ vừa; dùng cho Mobs, Raid tiêu chuẩn hoặc content vừa diện tích. |
-| Room dọc | Bằng một nửa chiều ngang của Medium, giữ nguyên chiều dọc; có thể thêm cửa nhánh ngang theo layout. |
-| Room ngang | Giữ nguyên chiều ngang của Medium, chiều dọc còn một nửa; có thể thêm cửa nhánh dọc theo layout. |
+| Room dọc | Ngang bằng 0,75 và dọc bằng 1,5 lần Medium; có thể thêm cửa nhánh ngang theo layout. |
+| Room ngang | Ngang bằng 1,5 và dọc bằng 0,75 lần Medium; có thể thêm cửa nhánh dọc theo layout. |
 
 Hình dạng và content là hai lựa chọn riêng. Trung gian có thể dùng phòng ngang,
 dọc, Medium hoặc Large tùy số cửa và hình dạng đường. Gimmick và Quiz chọn mẫu
-theo diện tích thử thách. Chưa chốt mẫu của từng phòng trong layout.
+theo diện tích thử thách. Mẫu của từng phòng xem trong layout hiện tại.
 
 ### Base scene đã tạo
 
@@ -31,8 +31,9 @@ Các scene nằm trong `world/biomes/misty_swamp/base_scenes/`:
   `world/biomes/base/base_room.tscn`, cùng cấu trúc và kích thước nền tương ứng
   của Coral Valley. Chúng là khung trống, không có thuyền hay nội dung thử nghiệm.
 - `base_vertical_room.tscn` và `base_horizontal_room.tscn` kế thừa Medium của
-  Misty. Mỗi scene dùng một collision resource riêng để thu hẹp đúng trục, cùng
-  nền hiển thị, vị trí cửa và camera bounds đã chỉnh theo mép nền mới.
+  Misty. Cả chiều ngang và dọc đã được tăng 1,5 lần so với bản hành lang ban đầu,
+  giữ tỉ lệ hình dạng. Mỗi scene dùng một collision resource riêng, cùng nền
+  hiển thị, vị trí cửa và camera bounds đã chỉnh theo mép nền mới.
 - Tỉ lệ áp dụng cho mặt nền, Foxy giữ kích thước; các cửa được dời theo mức dịch
   của mép nền. Giữ bốn hướng cửa để scene con chọn `open_exits` theo map.
 - Cả bốn mẫu dùng art đất ẩm và vũng nước của Misty, với material riêng theo kích
@@ -43,17 +44,18 @@ Các scene nằm trong `world/biomes/misty_swamp/base_scenes/`:
 Shader giữ alpha footprint theo UV của từng phòng, đồng thời lấy RGB từ phần
 tương ứng của texture Large. `surface_uv_scale` cắt ảnh quanh tâm theo tỉ lệ kích
 thước hiển thị; vân đất và vũng nước giữ cùng kích thước thế giới giữa các mẫu.
-Viền mực cũng được bù theo tỉ lệ này để giữ độ dày ổn định.
+Viền mực cũng được bù theo tỉ lệ này để giữ độ dày ổn định. Khi phòng lớn hơn
+ảnh nguồn, UV phản chiếu phần vượt mép để tránh kéo dải màu ở rìa texture.
 
 | Mẫu | Diện tích sàn đi được, ngang × dọc | `surface_uv_scale` | Material |
 | --- | --- | --- | --- |
 | Large | 38,325 × 43,661 m | (1; 1) | `misty_swamp_large_ground.tres` |
 | Medium | 32,85 × 37,424 m | (6/7; 6/7) | `misty_swamp_medium_ground.tres` |
-| Dọc | 16,425 × 37,424 m | (3/7; 6/7) | `misty_swamp_vertical_ground.tres` |
-| Ngang | 32,85 × 18,712 m | (6/7; 3/7) | `misty_swamp_horizontal_ground.tres` |
+| Dọc | 24,638 × 56,136 m | (9/14; 9/7) | `misty_swamp_vertical_ground.tres` |
+| Ngang | 49,275 × 28,068 m | (9/7; 9/14) | `misty_swamp_horizontal_ground.tres` |
 
-Các material nằm trong `world/biomes/misty_swamp/ground/`. Phòng dọc giảm một nửa
-bề ngang của cả hình và va chạm; phòng ngang giảm một nửa chiều dọc của cả hai.
+Các material nằm trong `world/biomes/misty_swamp/ground/`. Cả hình và va chạm
+được tăng đồng bộ ở hai trục mặt đất; giữ nguyên tỉ lệ dài/rộng của từng mẫu.
 Mặt hình Medium, dọc và ngang ở world Y khoảng 0,252 m, trùng mặt sàn vật lý;
 cầu vẫn rộng 4 m và nhân vật giữ nguyên tỉ lệ.
 

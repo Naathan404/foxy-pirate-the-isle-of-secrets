@@ -5,3 +5,7 @@
 [node name="room_21" instance=ExtResource("1_base")]
 editor_description = "21 — Lều Ếch Phù Thủy | NPC / Shop"
 open_exits = 9
+up_destination_scene = "res://world/biomes/misty_swamp/map/room_13.tscn"
+up_destination_trigger_id = &"down"
+left_destination_scene = "res://world/biomes/misty_swamp/map/room_22.tscn"
+left_destination_trigger_id = &"right"

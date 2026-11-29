@@ -5,3 +5,7 @@
 [node name="room_04" instance=ExtResource("1_base")]
 editor_description = "04 — Bãi Phục Kích | Mobs"
 open_exits = 12
+down_destination_scene = "res://world/biomes/misty_swamp/map/room_03.tscn"
+down_destination_trigger_id = &"up"
+left_destination_scene = "res://world/biomes/misty_swamp/map/room_05.tscn"
+left_destination_trigger_id = &"right"

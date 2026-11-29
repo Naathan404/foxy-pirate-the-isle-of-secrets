@@ -5,3 +5,9 @@
 [node name="room_14" instance=ExtResource("1_base")]
 editor_description = "14 — Bìa Rừng Rễ Chằng | Gimmick"
 open_exits = 7
+right_destination_scene = "res://world/biomes/misty_swamp/map/room_13.tscn"
+right_destination_trigger_id = &"left"
+up_destination_scene = "res://world/biomes/misty_swamp/map/room_15.tscn"
+up_destination_trigger_id = &"down"
+down_destination_scene = "res://world/biomes/misty_swamp/map/room_22.tscn"
+down_destination_trigger_id = &"up"

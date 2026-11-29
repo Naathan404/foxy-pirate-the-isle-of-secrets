@@ -5,3 +5,9 @@
 [node name="room_03" instance=ExtResource("1_base")]
 editor_description = "03 — Bờ Rễ Nổi | Trung gian"
 open_exits = 7
+down_destination_scene = "res://world/biomes/misty_swamp/map/room_02.tscn"
+down_destination_trigger_id = &"up"
+up_destination_scene = "res://world/biomes/misty_swamp/map/room_04.tscn"
+up_destination_trigger_id = &"down"
+right_destination_scene = "res://world/biomes/misty_swamp/map/room_11.tscn"
+right_destination_trigger_id = &"left"

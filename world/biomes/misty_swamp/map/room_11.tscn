@@ -5,3 +5,5 @@
 [node name="room_11" instance=ExtResource("1_base")]
 editor_description = "11 — Hốc Rễ Bí Mật | Secret"
 open_exits = 8
+left_destination_scene = "res://world/biomes/misty_swamp/map/room_03.tscn"
+left_destination_trigger_id = &"right"

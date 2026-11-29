@@ -6,3 +6,9 @@
 editor_description = "08 — Trại Đước Già | Checkpoint"
 safe_room = true
 open_exits = 11
+up_destination_scene = "res://world/biomes/misty_swamp/map/room_07.tscn"
+up_destination_trigger_id = &"down"
+right_destination_scene = "res://world/biomes/misty_swamp/map/room_09.tscn"
+right_destination_trigger_id = &"left"
+left_destination_scene = "res://world/biomes/misty_swamp/map/room_12.tscn"
+left_destination_trigger_id = &"right"

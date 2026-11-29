@@ -5,3 +5,7 @@
 [node name="room_27" instance=ExtResource("1_base")]
 editor_description = "27 — Bờ Tây Sương Mù | Trung gian"
 open_exits = 6
+right_destination_scene = "res://world/biomes/misty_swamp/map/room_26.tscn"
+right_destination_trigger_id = &"left"
+down_destination_scene = "res://world/biomes/misty_swamp/map/room_28.tscn"
+down_destination_trigger_id = &"up"

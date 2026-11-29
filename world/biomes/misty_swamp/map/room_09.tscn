@@ -5,3 +5,7 @@
 [node name="room_09" instance=ExtResource("1_base")]
 editor_description = "09 — Đường Ven Đầm | Trung gian"
 open_exits = 10
+left_destination_scene = "res://world/biomes/misty_swamp/map/room_08.tscn"
+left_destination_trigger_id = &"right"
+right_destination_scene = "res://world/biomes/misty_swamp/map/room_02.tscn"
+right_destination_trigger_id = &"left"

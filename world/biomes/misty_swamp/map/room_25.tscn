@@ -5,3 +5,7 @@
 [node name="room_25" instance=ExtResource("1_base")]
 editor_description = "25 — Cầu Gỗ Lạc Hướng | Quiz"
 open_exits = 6
+right_destination_scene = "res://world/biomes/misty_swamp/map/room_24.tscn"
+right_destination_trigger_id = &"left"
+down_destination_scene = "res://world/biomes/misty_swamp/map/room_26.tscn"
+down_destination_trigger_id = &"up"

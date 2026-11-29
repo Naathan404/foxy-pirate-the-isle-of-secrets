@@ -5,3 +5,7 @@
 [node name="room_15" instance=ExtResource("1_base")]
 editor_description = "15 — Lối Bùn Đổi Nhịp | Quiz"
 open_exits = 5
+down_destination_scene = "res://world/biomes/misty_swamp/map/room_14.tscn"
+down_destination_trigger_id = &"up"
+up_destination_scene = "res://world/biomes/misty_swamp/map/room_16.tscn"
+up_destination_trigger_id = &"down"

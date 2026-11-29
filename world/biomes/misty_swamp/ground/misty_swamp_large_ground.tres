@@ -1,13 +1,23 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://ngl75yqq2r6q"]
 
-[ext_resource type="Shader" path="res://world/biomes/misty_swamp/ground/misty_swamp_ground.gdshader" id="1_shader"]
-[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/ground/misty_swamp_large_ground_v2.png" id="2_surface"]
-[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/coral_valley_ground.png" id="3_footprint"]
-[ext_resource type="Texture2D" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="4_cloud"]
+[ext_resource type="Shader" uid="uid://dcxkwpppkp21v" path="res://world/biomes/misty_swamp/ground/misty_swamp_ground.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" uid="uid://dykmujlnuxto8" path="res://assets/sprites/biomes/misty_swamp/ground/misty_swamp_large_ground_v2.png" id="2_surface"]
+[ext_resource type="Texture2D" uid="uid://rn2f4o8hpvby" path="res://assets/sprites/biomes/coral_valley/coral_valley_ground.png" id="3_footprint"]
+[ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="4_cloud"]
 
 [resource]
+render_priority = 0
 shader = ExtResource("1_shader")
 shader_parameter/surface_texture = ExtResource("2_surface")
 shader_parameter/footprint_texture = ExtResource("3_footprint")
-shader_parameter/cloud_noise = ExtResource("4_cloud")
 shader_parameter/surface_uv_scale = Vector2(1, 1)
+shader_parameter/alpha_cutoff = 0.5
+shader_parameter/edge_ink_color = Color(0.16, 0.16, 0.13, 1)
+shader_parameter/edge_width_uv = 0.004
+shader_parameter/edge_ink_strength = 0.8
+shader_parameter/cloud_noise = ExtResource("4_cloud")
+shader_parameter/cloud_world_size_meters = 48.0
+shader_parameter/cloud_velocity_meters_per_second = Vector2(0.9, 0.35)
+shader_parameter/cloud_coverage = 0.45
+shader_parameter/cloud_softness = 0.18
+shader_parameter/cloud_shadow_strength = 0.25

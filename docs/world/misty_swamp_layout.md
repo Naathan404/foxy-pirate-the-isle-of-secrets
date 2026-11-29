@@ -93,26 +93,33 @@ ngõ cụt và một đường qua hai phòng trung gian để tiếp tục khá
 
 Đây là sơ đồ thiết kế 35 phòng; tên phòng và nội dung đặc thù là đề xuất.
 Đã tạo scene khung `room_00.tscn` đến `room_34.tscn` trong
-`world/biomes/misty_swamp/map/`. Chưa đặt nội dung hoặc nối đích chuyển phòng.
+`world/biomes/misty_swamp/map/`. Đã nối cửa theo layout; chưa đặt nội dung phòng.
 Hướng tiến tổng thể từ **phải sang trái**.
 
 ### Mẫu base của scene khung
 
 Các scene kế thừa trực tiếp một trong bốn base Misty, giữ ground, camera và va
-chạm của base. `open_exits` chọn hướng cửa theo bảng layout bên dưới; các
-`destination_scene` vẫn trống, kể cả cửa về Hub của 00. Tên tạm và loại phòng
+chạm của base. `open_exits` chọn hướng cửa theo bảng layout bên dưới. Các
+`destination_scene` trỏ đúng scene đích; `destination_trigger_id` là cửa đối diện
+(đi tây → tới cửa phải, đi bắc → tới cửa dưới và ngược lại).
+Tên tạm và loại phòng
 được ghi trong `editor_description` của node gốc để tra trong Inspector.
 
 | Base | Phòng | Quy tắc chọn |
 | --- | --- | --- |
 | Medium | 10, 11, 23, 32, 33, 34 | Toàn bộ phòng cuối nhánh, chỉ có một cửa; bao gồm Boss 34. |
-| Ngang | 00, 01, 09 | Hai cửa đông và tây. |
+| Ngang | 01, 09 | Hai cửa đông và tây. |
 | Dọc | 07, 15 | Hai cửa bắc và nam. |
-| Large | 02, 03, 04, 05, 06, 08, 12, 13, 14, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 29, 30, 31 | Các phòng hai cửa vuông góc hoặc ba cửa, cần không gian rẽ nhánh. |
+| Large | 00, 02, 03, 04, 05, 06, 08, 12, 13, 14, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 29, 30, 31 | Checkpoint đầu 00 dùng Large; các phòng còn lại có hai cửa vuông góc hoặc ba cửa, cần không gian rẽ nhánh. |
 
-Tổng cộng **6 Medium, 3 ngang, 2 dọc và 24 Large**. Các checkpoint 00, 08, 26
+Tổng cộng **6 Medium, 2 ngang, 2 dọc và 25 Large**. Các checkpoint 00, 08, 26
 bật `safe_room`; lửa trại, NPC, quái, gimmick, phần thưởng và cảnh quan sẽ được
 đặt ở bước dựng nội dung.
+
+Đã nối đủ **37 liên kết nội vùng hai chiều**. Cửa phải của 00 nối với cửa trái
+của `world/biomes/hub/map/castaway_cove.tscn`, cũng đi được hai chiều. Cổng Swamp
+ở phía tây Hub cho phép đi qua; đường phía đông Hub sang Coral giữ nguyên.
+Các nhánh Secret hiện đi được bình thường; cơ chế phát hiện/mở lối chưa dựng.
 
 ### Điểm vào và tuyến boss
 
@@ -192,3 +199,6 @@ lối Secret cần được phát hiện, chưa chốt cơ chế mở lối.
 - Chỉ 10, 11, 23, 32, 33, 34 có một lối; đều là Raid, Secret hoặc Boss.
 - Không có kết nối trực tiếp giữa hai phòng Mobs, Raid hoặc Boss.
 - Mọi kết nối nội vùng đi ngang hoặc dọc giữa hai ô kề nhau; không chồng ô hay cắt đường.
+- Đã đối chiếu địa chỉ scene và ID cửa đến với cả bảng trên và đường nối trong SVG.
+- Đã kích hoạt đủ 76 chiều chuyển phòng trong Godot (74 nội vùng và 2 giữa Hub
+  với 00), kiểm tra scene đích, cửa vào, vị trí nhân vật và sàn đỡ tại điểm đến.

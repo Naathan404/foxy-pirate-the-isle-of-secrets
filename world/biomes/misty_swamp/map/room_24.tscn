@@ -5,3 +5,7 @@
 [node name="room_24" instance=ExtResource("1_base")]
 editor_description = "24 — Dốc Rễ Quanh Co | Gimmick"
 open_exits = 9
+up_destination_scene = "res://world/biomes/misty_swamp/map/room_19.tscn"
+up_destination_trigger_id = &"down"
+left_destination_scene = "res://world/biomes/misty_swamp/map/room_25.tscn"
+left_destination_trigger_id = &"right"

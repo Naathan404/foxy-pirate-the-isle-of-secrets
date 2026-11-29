@@ -5,3 +5,9 @@
 [node name="room_02" instance=ExtResource("1_base")]
 editor_description = "02 — Ngã Ba Lau Sậy | Gimmick"
 open_exits = 11
+right_destination_scene = "res://world/biomes/misty_swamp/map/room_01.tscn"
+right_destination_trigger_id = &"left"
+up_destination_scene = "res://world/biomes/misty_swamp/map/room_03.tscn"
+up_destination_trigger_id = &"down"
+left_destination_scene = "res://world/biomes/misty_swamp/map/room_09.tscn"
+left_destination_trigger_id = &"right"

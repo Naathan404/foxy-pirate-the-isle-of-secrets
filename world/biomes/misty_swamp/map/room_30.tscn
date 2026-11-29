@@ -5,3 +5,9 @@
 [node name="room_30" instance=ExtResource("1_base")]
 editor_description = "30 — Ngã Ba Vũng Tĩnh | Trung gian"
 open_exits = 11
+up_destination_scene = "res://world/biomes/misty_swamp/map/room_29.tscn"
+up_destination_trigger_id = &"down"
+left_destination_scene = "res://world/biomes/misty_swamp/map/room_31.tscn"
+left_destination_trigger_id = &"right"
+right_destination_scene = "res://world/biomes/misty_swamp/map/room_32.tscn"
+right_destination_trigger_id = &"left"

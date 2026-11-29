@@ -5,3 +5,5 @@
 [node name="room_10" instance=ExtResource("1_base")]
 editor_description = "10 — Raid Gốc Cây Rỗng | Raid"
 open_exits = 4
+down_destination_scene = "res://world/biomes/misty_swamp/map/room_05.tscn"
+down_destination_trigger_id = &"up"

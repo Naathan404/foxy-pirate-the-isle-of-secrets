@@ -5,3 +5,7 @@
 [node name="room_06" instance=ExtResource("1_base")]
 editor_description = "06 — Cầu Rễ Đứt | Quiz"
 open_exits = 6
+right_destination_scene = "res://world/biomes/misty_swamp/map/room_05.tscn"
+right_destination_trigger_id = &"left"
+down_destination_scene = "res://world/biomes/misty_swamp/map/room_07.tscn"
+down_destination_trigger_id = &"up"

@@ -5,3 +5,9 @@
 [node name="room_19" instance=ExtResource("1_base")]
 editor_description = "19 — Ngã Ba Cổ Thụ | Trung gian"
 open_exits = 7
+right_destination_scene = "res://world/biomes/misty_swamp/map/room_18.tscn"
+right_destination_trigger_id = &"left"
+down_destination_scene = "res://world/biomes/misty_swamp/map/room_24.tscn"
+down_destination_trigger_id = &"up"
+up_destination_scene = "res://world/biomes/misty_swamp/map/room_33.tscn"
+up_destination_trigger_id = &"down"

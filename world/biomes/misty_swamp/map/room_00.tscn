@@ -1,8 +1,12 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/base_scenes/base_horizontal_room.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/base_scenes/base_large_room.tscn" id="1_base"]
 
 [node name="room_00" instance=ExtResource("1_base")]
 editor_description = "00 — Bến Rừng Sương | Checkpoint"
 safe_room = true
 open_exits = 10
+left_destination_scene = "res://world/biomes/misty_swamp/map/room_01.tscn"
+left_destination_trigger_id = &"right"
+right_destination_scene = "res://world/biomes/hub/map/castaway_cove.tscn"
+right_destination_trigger_id = &"left"

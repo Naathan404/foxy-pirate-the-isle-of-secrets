@@ -30,6 +30,8 @@ void vertex() {
 
 void fragment() {
 	vec2 surface_uv = (UV - vec2(0.5)) * surface_uv_scale + vec2(0.5);
+	// Reflect beyond the source image so enlarged corridors keep detail without clamped strips.
+	surface_uv = vec2(1.0) - abs(mod(surface_uv, vec2(2.0)) - vec2(1.0));
 	vec3 surface = texture(surface_texture, surface_uv).rgb;
 	float footprint = texture(footprint_texture, UV).a;
 	vec2 edge_offset = vec2(edge_width_uv) / surface_uv_scale;

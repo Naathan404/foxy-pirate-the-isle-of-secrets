@@ -5,3 +5,5 @@
 [node name="room_34" instance=ExtResource("1_base")]
 editor_description = "34 — Tâm Đầm Cổ Thụ | Boss"
 open_exits = 1
+up_destination_scene = "res://world/biomes/misty_swamp/map/room_31.tscn"
+up_destination_trigger_id = &"down"

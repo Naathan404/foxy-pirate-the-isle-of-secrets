@@ -5,3 +5,5 @@
 [node name="room_33" instance=ExtResource("1_base")]
 editor_description = "33 — Raid Cổ Thụ Độc | Raid"
 open_exits = 4
+down_destination_scene = "res://world/biomes/misty_swamp/map/room_19.tscn"
+down_destination_trigger_id = &"up"

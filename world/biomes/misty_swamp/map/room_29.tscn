@@ -5,3 +5,7 @@
 [node name="room_29" instance=ExtResource("1_base")]
 editor_description = "29 — Mê Lộ Rễ Cây | Quiz"
 open_exits = 12
+left_destination_scene = "res://world/biomes/misty_swamp/map/room_28.tscn"
+left_destination_trigger_id = &"right"
+down_destination_scene = "res://world/biomes/misty_swamp/map/room_30.tscn"
+down_destination_trigger_id = &"up"

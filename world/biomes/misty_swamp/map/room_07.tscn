@@ -5,3 +5,7 @@
 [node name="room_07" instance=ExtResource("1_base")]
 editor_description = "07 — Hành Lang Đước | Trung gian"
 open_exits = 5
+up_destination_scene = "res://world/biomes/misty_swamp/map/room_06.tscn"
+up_destination_trigger_id = &"down"
+down_destination_scene = "res://world/biomes/misty_swamp/map/room_08.tscn"
+down_destination_trigger_id = &"up"

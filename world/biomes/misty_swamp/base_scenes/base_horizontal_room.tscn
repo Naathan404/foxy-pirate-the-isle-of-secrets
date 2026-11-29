@@ -7,23 +7,29 @@
 [node name="BaseHorizontalRoom" instance=ExtResource("1_medium")]
 
 [node name="UpPath" parent="Exits"]
-transform = Transform3D(-2, 0, -3.019916e-07, 0, 2, 0, 3.019916e-07, 0, -2, -1.3589623e-06, 0.01282931, -20.43158)
+transform = Transform3D(-2, 0, -3.019916e-07, 0, 2, 0, 3.019916e-07, 0, -2, -1.3589623e-06, 0.01282931, -25.11908)
 
 [node name="DownPath" parent="Exits"]
-transform = Transform3D(-2, 0, -3.019916e-07, 0, 2, 0, 3.019916e-07, 0, -2, -0.53301895, 0.02153397, 18.0811)
+transform = Transform3D(-2, 0, -3.019916e-07, 0, 2, 0, 3.019916e-07, 0, -2, -0.53301895, 0.02153397, 22.749622)
+
+[node name="RightPath" parent="Exits"]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 40.075484, -0.01078605, 0)
+
+[node name="LeftPath" parent="Exits"]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -39.315695, -0.09624863, 0)
 
 [node name="Sprite3D" parent="Environment/BaseGround"]
-transform = Transform3D(0.995455, 0, 0, 0, 0, 1, 0, -0.632591, 0, 0.034864, 0.08403206, 0.65731)
+transform = Transform3D(1.4931825, 0, 0, 0, 0, 1, 0, -0.9488865, 0, 0.049796, 0.08403206, 0.87871665)
 material_override = ExtResource("3_ground_material")
 
 [node name="CollisionShape3D" parent="Environment/BaseGround/StaticBody3D"]
 shape = ExtResource("2_ground_shape")
 
 [node name="CornerA" parent="CameraBounds"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.605186, -6.9159203, 18.697944)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.817686, -6.9159203, 23.366466)
 
 [node name="CornerB" parent="CameraBounds"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.747017, 0, -27.90492)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.959517, 0, -32.59242)
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

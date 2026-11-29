@@ -6,3 +6,7 @@
 editor_description = "26 — Trại Rễ Cuối | Checkpoint"
 safe_room = true
 open_exits = 9
+up_destination_scene = "res://world/biomes/misty_swamp/map/room_25.tscn"
+up_destination_trigger_id = &"down"
+left_destination_scene = "res://world/biomes/misty_swamp/map/room_27.tscn"
+left_destination_trigger_id = &"right"

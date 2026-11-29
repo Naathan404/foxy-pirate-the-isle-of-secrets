@@ -5,3 +5,7 @@
 [node name="room_31" instance=ExtResource("1_base")]
 editor_description = "31 — Lối Vào Tâm Đầm | Trung gian"
 open_exits = 6
+right_destination_scene = "res://world/biomes/misty_swamp/map/room_30.tscn"
+right_destination_trigger_id = &"left"
+down_destination_scene = "res://world/biomes/misty_swamp/map/room_34.tscn"
+down_destination_trigger_id = &"up"
