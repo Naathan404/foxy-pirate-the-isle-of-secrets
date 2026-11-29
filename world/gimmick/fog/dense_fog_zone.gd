@@ -66,8 +66,8 @@ const MIN_CREEP_SOURCE_DENSITY := 0.06
 @export_range(0.0, 0.85, 0.02) var passive_core_min_density: float = 0.54
 ## Inner body radius around Foxy where fog dissolves smoothly outward.
 @export_range(0.2, 4.0, 0.05, "suffix:m") var body_clear_radius_meters: float = 0.65
-## Speed multiplier at which fog parts smoothly around the player.
-@export_range(0.2, 10.0, 0.05) var fog_clear_speed: float = 0.95
+## Speed at which fog clears around Foxy (~1.7 s, slightly shorter than blinding).
+@export_range(0.2, 10.0, 0.05) var fog_clear_speed: float = 0.85
 ## Speed (m/s) at which surrounding fog banks drift gradually back into cleared pockets.
 @export_range(0.1, 6.0, 0.05, "suffix:m/s") var fog_regrow_speed: float = 0.85
 ## Light residual mist density kept during active Mist-Sight clearing.
@@ -80,7 +80,7 @@ const MIN_CREEP_SOURCE_DENSITY := 0.06
 ## Vertical torso/eye anchor above the player origin used to align the camera sightline clearing.
 @export_range(0.0, 2.5, 0.05, "suffix:m") var player_eye_height_meters: float = 0.9
 ## Speed at which the auxiliary reveal meter tracks active clearing.
-@export_range(0.5, 20.0, 0.25) var reveal_fade_speed: float = 2.0
+@export_range(0.2, 20.0, 0.05) var reveal_fade_speed: float = 0.65
 ## Kept for inspector compatibility; nearby zones erode naturally whenever Foxy is within reach.
 @export var share_reveal_across_zones: bool = true
 ## When true, close-range fog clearing only opens while the player has Mist-Sight active.
@@ -176,6 +176,7 @@ var _field_next: PackedFloat32Array = PackedFloat32Array()
 var _field_bytes: PackedByteArray = PackedByteArray()
 var _field_image: Image
 var _field_texture: ImageTexture
+var _active_bursts: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -290,24 +291,17 @@ func reveal_burst_at_world_point(world_point: Vector3, radius_meters: float = 4.
 	if local.y < -floor_tolerance - 1.0 or local.y > fog_height + floor_tolerance + 1.0:
 		return
 	var burst_radius := maxf(radius_meters, 0.4)
-	var core_radius := minf(reveal_radius_meters, burst_radius * 0.45)
-	var center := Vector2(local.x, local.z)
-	var changed := false
-	for row in range(_field_rows):
-		var cz := ((float(row) + 0.5) / float(_field_rows) - 0.5) * _field_span.y
-		var row_offset := row * _field_cols
-		for col in range(_field_cols):
-			var cx := ((float(col) + 0.5) / float(_field_cols) - 0.5) * _field_span.x
-			var dist := Vector2(cx - center.x, cz - center.y).length()
-			if dist >= burst_radius:
-				continue
-			var target_d := _compute_radial_target(dist, core_radius, burst_radius)
-			var idx := row_offset + col
-			if target_d < _field_density[idx]:
-				_field_density[idx] = target_d
-				changed = true
-	if changed:
-		_upload_field_texture()
+	(
+		_active_bursts
+		. append(
+			{
+				"center": Vector2(local.x, local.z),
+				"radius": burst_radius,
+				"core": minf(reveal_radius_meters, burst_radius * 0.45),
+				"remaining": 1.65,
+			}
+		)
+	)
 
 
 func _ensure_internal_nodes() -> void:
@@ -589,7 +583,10 @@ func _update_player_tracking(delta: float, snap_immediately: bool) -> void:
 		var vert_ok := local.y >= -floor_tolerance and local.y <= fog_height + floor_tolerance
 		var dist_to_box := get_horizontal_distance_to_zone(player_pos)
 		_player_inside = is_world_point_inside_entry(player_pos)
-		var has_vision := not require_mist_vision or _has_player_mist_vision(active_player)
+		var has_vision := (
+			not require_mist_vision
+			or (is_instance_valid(active_player) and active_player.has_mist_vision())
+		)
 		var max_clear_dist := _get_clear_reach() + edge_softness * 0.95
 		clear_active = has_vision and vert_ok and dist_to_box <= max_clear_dist
 		clear_center_local = Vector2(local.x, local.z)
@@ -701,7 +698,10 @@ func _step_fog_field(
 			dt, clear_active, center_local, false, active_radius, active_reach, core_floor
 		):
 			changed = true
-	if changed:
+	if not _active_bursts.is_empty() and not snap_immediately:
+		_step_active_bursts(remaining)
+		_upload_field_texture()
+	elif changed:
 		_upload_field_texture()
 
 
@@ -763,10 +763,10 @@ func _step_field_substep(
 						d = target_d
 					else:
 						var t_dist := clampf(dist / maxf(clear_reach, 0.1), 0.0, 1.0)
-						var radial_factor := lerpf(3.2, 0.35, pow(t_dist, 0.85))
+						var radial_factor := lerpf(1.45, 0.45, pow(t_dist, 0.85))
 						var wave_gate := 1.0
 						if dist > body_r:
-							wave_gate = lerpf(0.28, 1.0, clampf(1.0 - min_nbr, 0.0, 1.0))
+							wave_gate = lerpf(0.32, 1.0, clampf(1.0 - min_nbr, 0.0, 1.0))
 						d = maxf(target_d, d - fog_clear_speed * radial_factor * wave_gate * dt)
 				elif not snap_immediately and core_floor > 0.0 and d < target_d:
 					d = minf(target_d, d + fog_regrow_speed * 0.45 * dt)
@@ -788,6 +788,30 @@ func _step_field_substep(
 	return changed
 
 
+func _step_active_bursts(dt: float) -> void:
+	for b_idx in range(_active_bursts.size() - 1, -1, -1):
+		var burst := _active_bursts[b_idx]
+		var center: Vector2 = burst["center"]
+		var radius: float = burst["radius"]
+		var core: float = burst["core"]
+		var rem := float(burst["remaining"]) - dt
+		burst["remaining"] = rem
+		var rate := maxf(fog_clear_speed * 0.95, 0.45) * dt
+		for row in range(_field_rows):
+			var cz := ((float(row) + 0.5) / float(_field_rows) - 0.5) * _field_span.y
+			var row_off := row * _field_cols
+			for col in range(_field_cols):
+				var cx := ((float(col) + 0.5) / float(_field_cols) - 0.5) * _field_span.x
+				var dist := Vector2(cx - center.x, cz - center.y).length()
+				if dist < radius:
+					var idx := row_off + col
+					var target_d := _compute_radial_target(dist, core, radius)
+					var next_d := maxf(target_d, _field_density[idx] - rate)
+					_field_density[idx] = minf(_field_density[idx], next_d)
+		if rem <= 0.0:
+			_active_bursts.remove_at(b_idx)
+
+
 func _sample_neighbor_stats(
 	col: int,
 	row: int,
@@ -796,18 +820,18 @@ func _sample_neighbor_stats(
 	inv_diag: float,
 ) -> Vector3:
 	var idx := row * _field_cols + col
-	var left := _field_density[idx - 1] if col > 0 else d
-	var right := _field_density[idx + 1] if col + 1 < _field_cols else d
-	var up := _field_density[idx - _field_cols] if row > 0 else d
-	var down := _field_density[idx + _field_cols] if row + 1 < _field_rows else d
-	var ul := _field_density[idx - _field_cols - 1] if (col > 0 and row > 0) else d
-	var ur := _field_density[idx - _field_cols + 1] if (col + 1 < _field_cols and row > 0) else d
-	var dl := _field_density[idx + _field_cols - 1] if (col > 0 and row + 1 < _field_rows) else d
-	var dr := (
-		_field_density[idx + _field_cols + 1]
-		if (col + 1 < _field_cols and row + 1 < _field_rows)
-		else d
-	)
+	var has_l := col > 0
+	var has_r := col + 1 < _field_cols
+	var has_u := row > 0
+	var has_d := row + 1 < _field_rows
+	var left := _field_density[idx - 1] if has_l else d
+	var right := _field_density[idx + 1] if has_r else d
+	var up := _field_density[idx - _field_cols] if has_u else d
+	var down := _field_density[idx + _field_cols] if has_d else d
+	var ul := _field_density[idx - _field_cols - 1] if (has_l and has_u) else d
+	var ur := _field_density[idx - _field_cols + 1] if (has_r and has_u) else d
+	var dl := _field_density[idx + _field_cols - 1] if (has_l and has_d) else d
+	var dr := _field_density[idx + _field_cols + 1] if (has_r and has_d) else d
 
 	var min_nbr := minf(minf(minf(left, right), minf(up, down)), minf(minf(ul, ur), minf(dl, dr)))
 	var max_nbr := maxf(maxf(maxf(left, right), maxf(up, down)), maxf(maxf(ul, ur), maxf(dl, dr)))
@@ -913,62 +937,45 @@ func _resolve_player() -> Player:
 	return null
 
 
-func _has_player_mist_vision(target_player: Player) -> bool:
-	if not is_instance_valid(target_player):
-		return false
-	return target_player.has_mist_vision()
-
-
 func _sync_style_uniforms() -> void:
-	for mat in _canopy_materials:
+	for mat in _canopy_materials + _puff_materials:
 		mat.set_shader_parameter("fog_color", fog_color)
 		mat.set_shader_parameter("fog_shadow_color", fog_shadow_color)
 		mat.set_shader_parameter("density", density)
 		mat.set_shader_parameter("churn_speed", churn_speed)
 		mat.set_shader_parameter("cleared_residual_opacity", cleared_residual_opacity)
+	for mat in _canopy_materials:
 		mat.set_shader_parameter("canopy_slice_count", float(canopy_slice_count))
 	for mat in _puff_materials:
-		mat.set_shader_parameter("fog_color", fog_color)
-		mat.set_shader_parameter("fog_shadow_color", fog_shadow_color)
-		mat.set_shader_parameter("density", density)
-		mat.set_shader_parameter("churn_speed", churn_speed)
 		mat.set_shader_parameter("puff_sway_amplitude", puff_sway_amplitude)
-		mat.set_shader_parameter("cleared_residual_opacity", cleared_residual_opacity)
 	if _mote_material != null:
 		var mote_col := Color(fog_color.r, fog_color.g, fog_color.b, 0.85)
 		_mote_material.set_shader_parameter("mote_color", mote_col)
 
 
 func _sync_time_uniforms() -> void:
-	for mat in _canopy_materials:
-		mat.set_shader_parameter("fog_time", _fog_time)
-	for mat in _puff_materials:
+	for mat in _canopy_materials + _puff_materials:
 		mat.set_shader_parameter("fog_time", _fog_time)
 
 
 func _sync_reveal_uniforms() -> void:
 	var inv_xform := global_transform.affine_inverse() if is_inside_tree() else Transform3D.IDENTITY
-	var sightline_step := _compute_sightline_step_local_xz()
-	for mat in _canopy_materials:
+	var step_xz := _compute_sightline_step_local_xz()
+	for mat in _canopy_materials + _puff_materials:
 		mat.set_shader_parameter("fog_field_texture", _field_texture)
 		mat.set_shader_parameter("field_span", _field_span)
 		mat.set_shader_parameter("player_eye_height", player_eye_height_meters)
-		mat.set_shader_parameter("sightline_step_local_xz", sightline_step)
+		mat.set_shader_parameter("sightline_step_local_xz", step_xz)
 		mat.set_shader_parameter("reveal_softness", reveal_softness_meters)
 	for mat in _puff_materials:
-		mat.set_shader_parameter("fog_field_texture", _field_texture)
 		mat.set_shader_parameter("zone_inv_transform", inv_xform)
-		mat.set_shader_parameter("field_span", _field_span)
-		mat.set_shader_parameter("player_eye_height", player_eye_height_meters)
-		mat.set_shader_parameter("sightline_step_local_xz", sightline_step)
-		mat.set_shader_parameter("reveal_softness", reveal_softness_meters)
 	if _mote_material != null:
 		_mote_material.set_shader_parameter("fog_field_texture", _field_texture)
 		_mote_material.set_shader_parameter("zone_inv_transform", inv_xform)
 		_mote_material.set_shader_parameter("field_span", _field_span)
 		_mote_material.set_shader_parameter("use_fog_field", 1.0)
 		_mote_material.set_shader_parameter("player_eye_height", player_eye_height_meters)
-		_mote_material.set_shader_parameter("sightline_step_local_xz", sightline_step)
+		_mote_material.set_shader_parameter("sightline_step_local_xz", step_xz)
 
 
 func _rebuild_debug() -> void:
@@ -978,13 +985,13 @@ func _rebuild_debug() -> void:
 	if not _debug_mesh.visible:
 		return
 	var show_ring := _reveal_amount > 0.05 and (debug_in_game or preview_reveal_at_center)
-	var local_center := to_local(_reveal_origin) if is_inside_tree() else Vector3.ZERO
+	var center := to_local(_reveal_origin) if is_inside_tree() else Vector3.ZERO
 	_debug_mesh.mesh = DEBUG_MESH.build(
 		size,
 		fog_height,
 		bounds_debug_color,
 		reveal_debug_color,
 		show_ring,
-		local_center,
+		center,
 		reveal_radius_meters
 	)

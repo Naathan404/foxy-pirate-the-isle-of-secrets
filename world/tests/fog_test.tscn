@@ -35,31 +35,11 @@ transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 0, 1.5, 8.5)
 
 [node name="AmbientFogCloud" parent="." index="5" unique_id=1290510367 node_paths=PackedStringArray("player") instance=ExtResource("2_ambient_fog")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08879137, -3.6324186, 6.544304)
-fog_density = 1.2
-base_cloud_opacity = 0.8300000000000001
-screen_base_opacity = 0.5
-screen_edge_opacity = 0.92
-screen_cloud_opacity = 0.54
-screen_center_clarity = 0.28
-screen_center_window_radius = null
-mist_vision_veil_scale = 0.2
-mist_vision_cloud_scale = 0.25
-blind_creep_in_speed = 0.36
-blind_clear_out_speed = 2.6
-mist_vision_transition_speed = 3.0
 player = NodePath("../Foxy")
 
 [node name="DenseFogZone_West" parent="." index="6" unique_id=1804364020 node_paths=PackedStringArray("player") instance=ExtResource("3_dense_fog")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.190773, -9.536743e-07, -4.9906254)
 size = Vector2(15, 9)
-reveal_softness_meters = 2.6
-passive_reveal_radius_meters = null
-passive_reveal_softness_meters = null
-passive_core_min_density = null
-fog_clear_speed = 1.35
-fog_regrow_speed = 1.65
-cleared_residual_opacity = 0.28
-reveal_fade_speed = 6.0
 player = NodePath("../Foxy")
 
 [node name="HiddenChest" parent="." index="7" unique_id=317519925 instance=ExtResource("6_chest")]
@@ -79,19 +59,15 @@ show_debug_health = false
 
 [node name="LuminousBloom_Entry" parent="." index="9" unique_id=646395977 instance=ExtResource("8_bloom")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 1.3)
-local_reveal_radius_meters = 3.4
 
 [node name="LuminousBloom_Deep" parent="." index="10" unique_id=381535367 instance=ExtResource("8_bloom")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 0, -4.6)
-local_reveal_radius_meters = 3.4
 
 [node name="GaleBulb_South" parent="." index="11" unique_id=388466228 instance=ExtResource("9_gale")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 0, 3.8)
-push_speed_mps = 0.0
 
 [node name="MireSporePod_West" parent="." index="12" unique_id=103832428 instance=ExtResource("10_spore")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2364173, 9.536743e-07, -2.9204836)
-knockback_speed_mps = 0.0
 
 [node name="MudZone_SouthWest" parent="." index="13" unique_id=809537237 node_paths=PackedStringArray("player") instance=ExtResource("11_mud")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.9153147, 0, 4.2018795)
@@ -125,4 +101,3 @@ player = NodePath("../Foxy")
 
 [node name="MireSporePod_Clearing" parent="." index="17" unique_id=87351860 instance=ExtResource("10_spore")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.08297, 0, 2.2080588)
-knockback_speed_mps = 0.0

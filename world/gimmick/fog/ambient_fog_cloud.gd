@@ -88,10 +88,10 @@ const MOTE_BOX_HALF_HEIGHT_METERS := 0.25
 		_sync_style_uniforms()
 ## Calm inward rate when entering dense fog (limits periphery slowly without jarring snap).
 @export_range(0.05, 4.0, 0.05) var blind_creep_in_speed: float = 0.45
-## Comfortable gradual fade-out rate when stepping out of dense fog into clear air.
-@export_range(0.1, 8.0, 0.05) var blind_clear_out_speed: float = 0.90
+## Gradual fade-out rate when exiting fog (matches blinding pace, just slightly shorter).
+@export_range(0.1, 8.0, 0.05) var blind_clear_out_speed: float = 0.56
 ## Smooth fade speed when Mist-Sight softens or restores fog layers.
-@export_range(0.2, 10.0, 0.1) var mist_vision_transition_speed: float = 1.4
+@export_range(0.2, 10.0, 0.05) var mist_vision_transition_speed: float = 0.62
 ## Optional direct reference to Player; auto-detects GameManager or group "player" when unset.
 @export var player: Player
 @export_range(0.0, 1.0, 0.02) var camera_parallax_strength: float = 0.18

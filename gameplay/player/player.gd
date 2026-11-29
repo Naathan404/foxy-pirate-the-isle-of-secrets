@@ -22,7 +22,11 @@ const DIALOGUE_STATE_PRIORITY: int = 20
 ## Above Hit (50), so nothing pulls Foxy out of the fall while the screen closes.
 const VOID_FALL_STATE_PRIORITY: int = 60
 const DIZZY_OVERLAY_SCRIPT: Script = preload("res://gameplay/player/effects/dizzy_swirl_overlay.gd")
+const SPORE_WAVE_OVERLAY_SCRIPT: Script = preload(
+	"res://gameplay/player/effects/spore_wave_overlay.gd"
+)
 const VENOM_INK_OVERLAY_NAME := &"BlubberbeardVenomOverlay"
+const SPORE_WAVE_OVERLAY_NAME := &"SwampSporeWaveOverlay"
 const POISON_STATUS_HOLD_SECONDS: float = 1.6
 const MIN_SNARE_MOVE_SPEED_MULTIPLIER: float = 0.2
 const WHIRLWIND_HIT_STUN_SECONDS: float = 0.52
@@ -371,6 +375,23 @@ func is_dash_blocked() -> bool:
 	return not _dash_block_sources.is_empty()
 
 
+## Triggers the wavy purple astigmatic screen distortion for swamp spore traps.
+func apply_swamp_spore_wave(
+	duration_seconds: float,
+	strength: float = 0.85,
+	wave_color: Color = Color(0.68, 0.24, 0.96, 1.0),
+	glow_color: Color = Color(0.95, 0.58, 1.0, 1.0),
+) -> void:
+	if dead or duration_seconds <= 0.0:
+		return
+	var overlay := get_node_or_null(NodePath(SPORE_WAVE_OVERLAY_NAME)) as SporeWaveOverlay
+	if overlay == null:
+		overlay = SPORE_WAVE_OVERLAY_SCRIPT.new()
+		overlay.name = SPORE_WAVE_OVERLAY_NAME
+		add_child(overlay)
+	overlay.trigger(duration_seconds, strength, wave_color, glow_color)
+
+
 ## Marks whether Foxy is traversing mud terrain (suppresses dry dust and drives bog step FX).
 func set_in_mud_by(source_id: int, in_mud: bool) -> void:
 	if in_mud:
@@ -410,7 +431,7 @@ func receive_damage(damage: DamageContext) -> float:
 		return 0
 	if is_instance_valid(damage.source) and damage.source_team == team:
 		return 0
-	var is_poison_tick := damage.tag == &"poison"
+	var is_poison_tick := damage.tag == &"poison" or damage.tag == &"swamp_spore_poison"
 	if not is_poison_tick:
 		if _post_hit_invulnerability_remaining > 0.0:
 			return 0
@@ -447,11 +468,17 @@ func _apply_poison_damage_tick(damage: DamageContext, amount: float) -> float:
 	var applied_hp := hp.take_damage(amount)
 	_suppress_next_hit_reaction = false
 	if applied_hp > 0.0:
-		var overlay := get_node_or_null(NodePath(VENOM_INK_OVERLAY_NAME))
-		var overlay_active: bool = (
-			overlay != null and overlay.has_method("is_active") and bool(overlay.call("is_active"))
-		)
-		_apply_poison_status(not was_poisoned or not overlay_active)
+		var use_spore_wave := damage.tag == &"swamp_spore_poison"
+		if use_spore_wave:
+			_apply_poison_status(false)
+		else:
+			var overlay := get_node_or_null(NodePath(VENOM_INK_OVERLAY_NAME))
+			var overlay_active: bool = (
+				overlay != null
+				and overlay.has_method("is_active")
+				and bool(overlay.call("is_active"))
+			)
+			_apply_poison_status(not was_poisoned or not overlay_active)
 		poison_ticked.emit(applied_hp)
 		if is_instance_valid(charm_socket_manager):
 			charm_socket_manager.dispatch_event(&"damage_received", [damage, applied_hp])
@@ -957,6 +984,9 @@ func die() -> void:
 		mist_vision_ended.emit()
 	if had_speed_boost:
 		speed_boost_ended.emit()
+	var spore_overlay := get_node_or_null(NodePath(SPORE_WAVE_OVERLAY_NAME)) as SporeWaveOverlay
+	if is_instance_valid(spore_overlay):
+		spore_overlay.clear()
 	if is_instance_valid(potion_selector):
 		potion_selector.cancel_selection()
 	if is_instance_valid(inventory_ui):

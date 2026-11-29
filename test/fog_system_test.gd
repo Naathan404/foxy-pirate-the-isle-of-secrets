@@ -198,8 +198,17 @@ func _test_ambient_fog_type_1() -> void:
 		and float(haze_mat.get_shader_parameter("center_clarity")) <= 0.25
 	)
 	_check(blind_ok, "Sustained exposure fills peripheral Type 1 fog around small misty center")
+	_check(
+		(
+			cloud.blind_clear_out_speed > cloud.blind_creep_in_speed
+			and cloud.blind_clear_out_speed < cloud.blind_creep_in_speed * 1.5
+		),
+		"Type 1 clear speed matches blinding pace, only slightly faster"
+	)
 	vision_player.apply_mist_vision(5.0)
-	_step_node(cloud, 2, 0.5)
+	cloud._process(0.5)
+	_check(cloud.get_veil_vision_multiplier() > 0.45, "Mist-Sight eases fog gradually without snap")
+	_step_node(cloud, 3, 0.5)
 	var mist_veil_ok := cloud.get_veil_vision_multiplier() <= cloud.mist_vision_veil_scale + 0.02
 	var mist_cloud_ok := (
 		cloud.get_cloud_vision_multiplier() <= cloud.mist_vision_cloud_scale + 0.02
@@ -222,10 +231,10 @@ func _test_ambient_fog_type_1() -> void:
 	vision_player.position = Vector3(0.0, 0.0, 20.0)
 	cloud._process(0.45)
 	_check(
-		cloud.get_blind_progress() > 0.35 and cloud.get_blind_progress() < 0.85,
+		cloud.get_blind_progress() > 0.55 and cloud.get_blind_progress() < 0.85,
 		"Walking outside fog zone eases screen fog out gradually without sudden snap"
 	)
-	_step_node(cloud, 2, 0.5)
+	_step_node(cloud, 4, 0.5)
 	_check(
 		(
 			is_equal_approx(cloud.get_veil_vision_multiplier(), cloud.outside_screen_veil_scale)
@@ -246,24 +255,14 @@ func _test_dense_fog_type_2() -> void:
 	root.add_child(player)
 
 	var zone := DENSE_FOG_SCENE.instantiate() as DenseFogZone
-	_check(
-		(
-			is_equal_approx(zone.reveal_radius_meters, 1.5)
-			and is_equal_approx(zone.reveal_softness_meters, 2.3)
-			and is_equal_approx(zone.passive_reveal_radius_meters, 0.35)
-			and is_equal_approx(zone.passive_core_min_density, 0.54)
-		),
-		"DenseFogZone uses compact misty passive peek and moderate Mist-Sight clearing"
-	)
-	_check(
-		(
-			zone.fog_clear_speed <= 1.2
-			and zone.fog_regrow_speed <= 1.2
-			and zone.churn_speed <= 0.12
-			and zone.puff_sway_amplitude <= 0.22
-		),
-		"DenseFogZone defaults keep motion calm and fog regrowth gentle"
-	)
+	var zone_dims_ok := is_equal_approx(zone.reveal_radius_meters, 1.5)
+	zone_dims_ok = zone_dims_ok and is_equal_approx(zone.reveal_softness_meters, 2.3)
+	zone_dims_ok = zone_dims_ok and is_equal_approx(zone.passive_reveal_radius_meters, 0.35)
+	zone_dims_ok = zone_dims_ok and is_equal_approx(zone.passive_core_min_density, 0.54)
+	_check(zone_dims_ok, "DenseFogZone uses compact passive peek and Mist-Sight clearing")
+	var motion_ok := zone.fog_clear_speed <= 0.95 and zone.fog_regrow_speed <= 1.2
+	motion_ok = motion_ok and zone.churn_speed <= 0.12 and zone.puff_sway_amplitude <= 0.22
+	_check(motion_ok, "DenseFogZone defaults keep clearing gradual and motion calm")
 	zone.size = Vector2(20.0, 16.0)
 	zone.fog_height = 3.2
 	zone.edge_softness = 2.6
@@ -281,52 +280,35 @@ func _test_dense_fog_type_2() -> void:
 	_check(not zone.is_player_clearing(), "Player far outside does not clear zone yet")
 	_check(is_zero_approx(zone.get_reveal_amount()), "Reveal meter starts at 0 far outside")
 	_check(zone.contains_world_point(Vector3(0.0, 1.0, 0.0)), "Zone contains interior point")
-	_check(
-		not zone.is_point_revealed(Vector3(0.0, 1.0, 0.0)),
-		"Interior object is hidden before player approaches"
-	)
-	_check(
-		zone.is_point_revealed(Vector3(0.0, 1.0, 16.0)),
-		"Exterior object outside bounds is never hidden"
-	)
+	var origin := Vector3(0.0, 1.0, 0.0)
+	_check(not zone.is_point_revealed(origin), "Interior object hidden before approach")
+	var outside := Vector3(0.0, 1.0, 16.0)
+	_check(zone.is_point_revealed(outside), "Exterior object outside bounds is visible")
 
 	var first_slice := zone.get_node_or_null("FogCanopyRoot/CanopySlice_00") as MeshInstance3D
 	_check(first_slice != null, "CanopySlice_00 exists")
 	if first_slice != null and first_slice.mesh is PlaneMesh:
 		var mat := (first_slice.mesh as PlaneMesh).material as ShaderMaterial
-		_check(
-			(
-				mat != null
-				and Vector2(mat.get_shader_parameter("zone_size")).is_equal_approx(
-					Vector2(20.0, 16.0)
-				)
-				and mat.get_shader_parameter("fog_field_texture") != null
-				and is_equal_approx(
-					float(mat.get_shader_parameter("cleared_residual_opacity")), 0.20
-				)
-			),
-			"Canopy shader receives resized zone_size, fog_field_texture, and residual mist veil"
-		)
+		var ok := mat != null and mat.get_shader_parameter("fog_field_texture") != null
+		if mat != null:
+			var zs := Vector2(mat.get_shader_parameter("zone_size"))
+			var res := float(mat.get_shader_parameter("cleared_residual_opacity"))
+			ok = ok and zs.is_equal_approx(Vector2(20.0, 16.0)) and is_equal_approx(res, 0.20)
+		_check(ok, "Canopy shader gets zone_size, fog_field_texture, and residual veil")
 		zone.cleared_residual_opacity = 0.34
-		_check(
-			(
-				mat != null
-				and is_equal_approx(
-					float(mat.get_shader_parameter("cleared_residual_opacity")), 0.34
-				)
-			),
-			"Changing cleared_residual_opacity updates shader immediately"
-		)
+		if mat != null:
+			var res_up := float(mat.get_shader_parameter("cleared_residual_opacity"))
+			_check(is_equal_approx(res_up, 0.34), "cleared_residual_opacity updates shader")
+		else:
+			_check(false, "cleared_residual_opacity updates shader")
 		zone.cleared_residual_opacity = 0.20
 
 	# Entering without Mist-Sight keeps small misty center over Foxy and dense fog around.
 	player.position = Vector3(0.0, 0.0, 9.2)
 	_step_node(zone, 15)
-	_check(not zone.is_player_clearing(), "Approaching without Mist-Sight keeps wide clear locked")
-	_check(
-		zone.get_fog_density_at_world_point(Vector3(0.0, 1.0, 5.0)) > 0.95,
-		"Interior fog stays dense beyond passive border reach"
-	)
+	_check(not zone.is_player_clearing(), "No Mist-Sight keeps wide clear locked")
+	var pt_dense := Vector3(0.0, 1.0, 5.0)
+	_check(zone.get_fog_density_at_world_point(pt_dense) > 0.95, "Interior fog stays dense")
 
 	player.position = Vector3(-4.0, 0.0, -2.0)
 	_step_node(zone, 15)
@@ -354,7 +336,7 @@ func _test_dense_fog_type_2() -> void:
 	# LuminousBloom Mist-Sight expands a compact cloud clearing smoothly without sharp edge cuts.
 	player.apply_mist_vision(25.0)
 	player.position = Vector3(0.0, 0.0, 9.2)
-	_step_node(zone, 20)
+	_step_node(zone, 28)
 	_check(not zone.is_player_inside(), "Player outside border does not trigger inside signal")
 	_check(zone.is_player_clearing(), "Approaching player clears fog once Mist-Sight is active")
 	_check(
@@ -368,15 +350,20 @@ func _test_dense_fog_type_2() -> void:
 
 	# Stepping deep into fog dissolves gradually outward from player core wave-by-wave.
 	player.position = Vector3(-4.0, 0.0, -2.0)
-	zone._process(0.18)
+	zone._process(0.45)
 	var early_core := zone.get_fog_density_at_world_point(Vector3(-4.0, 1.0, -2.0))
 	var early_mid_ring := zone.get_fog_density_at_world_point(Vector3(-2.2, 1.0, -2.0))
 	_check(
-		early_core < 0.55 and early_mid_ring > 0.78 and early_core + 0.15 < early_mid_ring,
-		"Mist-Sight expands gradually outward rather than popping an instant circle"
+		(
+			early_core > 0.35
+			and early_core < 0.78
+			and early_mid_ring > 0.80
+			and early_core + 0.12 < early_mid_ring
+		),
+		"Mist-Sight clears gradually over ~1.7 s rather than popping open fast"
 	)
 
-	_step_node(zone, 21)
+	_step_node(zone, 28)
 	_check(zone.is_player_inside() and signal_counts["entered"] == 1, "Detects inside and enters")
 	var revealed_ok := (
 		zone.is_point_revealed(Vector3(-4.0, 1.0, -2.0))
@@ -565,8 +552,13 @@ func _test_swamp_flora_system() -> void:
 	)
 	_check(bloom_fx_ok, "Hitting LuminousBloom grants direct Mist-Sight buff without item")
 	_check(
+		fog_zone.get_fog_density_at_world_point(bloom.global_position) > 0.85,
+		"LuminousBloom fades nearby dense fog smoothly instead of frame-0 snap"
+	)
+	_step_node(fog_zone, 18)
+	_check(
 		fog_zone.get_fog_density_at_world_point(bloom.global_position) < 0.45,
-		"Hitting LuminousBloom clears nearby dense fog"
+		"LuminousBloom burst clears nearby dense fog over ~1.8 s"
 	)
 	_check(
 		is_zero_approx(bloom.receive_damage(_make_player_strike(player))),
@@ -617,14 +609,21 @@ func _test_swamp_flora_system() -> void:
 	pod.receive_damage(_make_player_strike(player))
 	_check(not pod.is_dormant() and not player.is_dizzy(), "MireSporePod endures 2 strikes")
 	pod.receive_damage(_make_player_strike(player))
+	await process_frame
+	await process_frame
 	_check(pod.is_dormant(), "MireSporePod bursts and enters dormant cooldown on hit 3")
+	var wave := player.get_node_or_null(String(Player.SPORE_WAVE_OVERLAY_NAME)) as SporeWaveOverlay
+	var venom := player.get_node_or_null(String(Player.VENOM_INK_OVERLAY_NAME))
 	var pod_ok := (
 		player.is_dizzy()
 		and player.is_snared()
 		and player.is_poisoned()
 		and is_zero_approx(player._environment_push_remaining)
+		and wave != null
+		and wave.is_active()
+		and venom == null
 	)
-	_check(pod_ok, "MireSporePod applies dizzy, snare, and poison without knocking Foxy away")
+	_check(pod_ok, "MireSporePod applies dizzy/poison via purple wave without green swirl")
 	var hp_drop_ok := is_equal_approx(health.get_current_hp(), hp_before - pod.hazard_damage_hp)
 	_check(hp_drop_ok, "MireSporePod deals configured non-lethal hazard HP damage")
 	_check(player._get_move_speed() < base_speed * 0.6, "MireSporePod snare sharply slows")
@@ -849,8 +848,16 @@ func _test_fog_test_room_scene() -> void:
 	_check(room != null, "fog_test.tscn instantiates cleanly")
 	root.add_child(room)
 	await process_frame
-	_check(room.get_node_or_null("AmbientFogCloud") is AmbientFogCloud, "Room owns Type 1 fog")
-	_check(room.get_node_or_null("DenseFogZone_West") is DenseFogZone, "Room owns West Type 2 fog")
+	var room_cloud := room.get_node_or_null("AmbientFogCloud") as AmbientFogCloud
+	var room_zone := room.get_node_or_null("DenseFogZone_West") as DenseFogZone
+	var sync_ok := room_cloud != null and room_zone != null
+	if sync_ok:
+		sync_ok = is_equal_approx(room_cloud.fog_density, 1.0)
+		sync_ok = sync_ok and is_equal_approx(room_cloud.blind_clear_out_speed, 0.56)
+		sync_ok = sync_ok and is_equal_approx(room_cloud.screen_center_window_radius, 0.11)
+		sync_ok = sync_ok and is_equal_approx(room_cloud.mist_vision_transition_speed, 0.62)
+		sync_ok = sync_ok and is_equal_approx(room_zone.fog_clear_speed, 0.85)
+	_check(sync_ok, "fog_test.tscn matches base AmbientFogCloud and DenseFogZone tuning")
 	var bloom := room.get_node_or_null("LuminousBloom_Entry") as LuminousBloom
 	var bulb := room.get_node_or_null("GaleBulb_South") as GaleBulb
 	var pod := room.get_node_or_null("MireSporePod_West") as MireSporePod
@@ -859,34 +866,25 @@ func _test_fog_test_room_scene() -> void:
 	var mud_east := room.get_node_or_null("MudZone_EastChannel") as MudZone
 	var mud_center := room.get_node_or_null("MudZone_CenterSwamp") as MudZone
 	var mud_deep := room.get_node_or_null("MudZone_DeepFog") as MudZone
-	_check(
-		mud_sw != null and mud_east != null and mud_center != null and mud_deep != null,
-		"fog_test room places swamp mud terrain zones"
-	)
-	if mud_sw != null and mud_east != null and mud_center != null and mud_deep != null:
-		_check(
-			(
-				mud_center.get_resolved_style_index() == 0
-				and mud_east.get_resolved_style_index() == 1
-				and mud_center.size.x >= 10.0
-			),
-			"fog_test room uses large bog peat and wet silt terrain regions"
-		)
+	var has_muds := mud_sw != null and mud_east != null and mud_center != null and mud_deep != null
+	_check(has_muds, "fog_test room places swamp mud terrain zones")
+	if has_muds:
+		var terrain_ok := mud_center.get_resolved_style_index() == 0
+		terrain_ok = terrain_ok and mud_east.get_resolved_style_index() == 1
+		terrain_ok = terrain_ok and mud_center.size.x >= 10.0
+		_check(terrain_ok, "fog_test room uses large bog peat and wet silt terrain regions")
 	var foxy := room.get_node_or_null("Foxy") as Player
 	var hud := room.get_node_or_null("Foxy/PlayerHUD")
 	var flora_fx := foxy.get_node_or_null("Effects/SwampFloraFeedback") as Node3D if foxy else null
-	_check(
-		(
-			hud != null
-			and hud.get_node_or_null("StatusBadges") == null
-			and flora_fx != null
-			and flora_fx.get_node_or_null("FloraCalloutLayer") == null
-			and flora_fx.get_node_or_null("MistSightRing") == null
-			and flora_fx.get_node_or_null("WindSurgeRing") == null
-			and flora_fx.get_node_or_null("MireAnchorRing") == null
-		),
-		"No status text badges, callouts, or ground halo rings exist on HUD or player FX"
-	)
+	var fx_clean := hud != null and hud.get_node_or_null("StatusBadges") == null
+	if fx_clean and flora_fx != null:
+		fx_clean = flora_fx.get_node_or_null("FloraCalloutLayer") == null
+		fx_clean = fx_clean and flora_fx.get_node_or_null("MistSightRing") == null
+		fx_clean = fx_clean and flora_fx.get_node_or_null("WindSurgeRing") == null
+		fx_clean = fx_clean and flora_fx.get_node_or_null("MireAnchorRing") == null
+	else:
+		fx_clean = false
+	_check(fx_clean, "No status text badges, callouts, or ground halo rings on HUD/player")
 	if foxy != null and bloom != null and bulb != null:
 		bloom.trigger_on_player(foxy)
 		bulb.trigger_on_player(foxy)
@@ -960,10 +958,8 @@ func _test_fog_test_room_scene() -> void:
 			_check(blocked_ok, "PlayerDash rejects transition while mired in swamp mud")
 		foxy.apply_speed_boost(3.0, 1.5)
 		await process_frame
-		_check(
-			not foxy.is_dash_blocked() and foxy._get_move_speed() > normal_speed,
-			"Wind buff inside mud unlocks Shift dash and restores movement speed"
-		)
+		var boost_ok := not foxy.is_dash_blocked() and foxy._get_move_speed() > normal_speed
+		_check(boost_ok, "Wind buff inside mud unlocks Shift dash and speed")
 		foxy.speed_boost_remaining = 0.0
 		await process_frame
 		foxy.velocity = Vector3.ZERO
@@ -975,12 +971,20 @@ func _test_fog_test_room_scene() -> void:
 	if foxy != null and pod != null:
 		pod.trigger_on_player(foxy)
 		await process_frame
+		await process_frame
 		var spore_motes := (
 			flora_fx.get_node_or_null("SporeDebuffMotes") as GPUParticles3D if flora_fx else null
 		)
+		var w := foxy.get_node_or_null(String(Player.SPORE_WAVE_OVERLAY_NAME)) as SporeWaveOverlay
+		var green_swirl := foxy.get_node_or_null(String(Player.VENOM_INK_OVERLAY_NAME))
 		var spore_ok := (
-			(foxy.is_dizzy() or foxy.is_poisoned()) and spore_motes != null and spore_motes.emitting
+			(foxy.is_dizzy() or foxy.is_poisoned())
+			and spore_motes != null
+			and spore_motes.emitting
+			and w != null
+			and w.is_active()
+			and green_swirl == null
 		)
-		_check(spore_ok, "Triggering MireSporePod emits SporeDebuffMotes directly on player")
+		_check(spore_ok, "MireSporePod triggers purple wave distortion and SporeDebuffMotes")
 	room.queue_free()
 	await process_frame
