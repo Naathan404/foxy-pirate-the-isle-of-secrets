@@ -105,6 +105,9 @@ const MIN_PHASE_DURATION_SECONDS := 0.1
 ## Khoảng từ gốc enemy xuống chân khi kiểm tra enemy có bị sóng chạm không.
 @export_range(0.0, 2.0, 0.01, "suffix:m") var enemy_ground_offset: float = 0.0
 
+## Multiplier on the tide's own clock (warning and every phase); water effects and the
+## ride window stay in real seconds. A raid raises it for the length of a fight.
+var cycle_speed: float = 1.0
 var state: State = State.LOW
 var coverage: float = 0.0
 var _elapsed: float = 0.0
@@ -154,7 +157,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_visual_time += delta
-	var remaining := delta
+	var remaining := delta * cycle_speed
 	while remaining > 0.0 and not _cycle_waiting:
 		var duration := _phase_duration()
 		var step := minf(remaining, duration - _elapsed)
@@ -179,6 +182,17 @@ func request_cycle() -> bool:
 	_cycle_waiting = false
 	_enter_state(State.RISING)
 	return true
+
+
+## Brings the next tide forward until only its warning is left to wait. A tide already
+## running is left to finish.
+func hurry_next_tide() -> void:
+	if state != State.LOW:
+		return
+	if _cycle_waiting:
+		request_cycle()
+		return
+	_elapsed = maxf(_elapsed, _phase_duration() - warning_seconds)
 
 
 ## Start exactly one tide in `zone` (sequential, externally advanced controllers), for
