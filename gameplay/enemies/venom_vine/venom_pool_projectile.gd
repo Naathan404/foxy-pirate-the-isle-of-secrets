@@ -193,6 +193,7 @@ func setup(
 
 
 func _ready() -> void:
+	add_to_group(TimeDilation.GROUP)
 	global_position = _start_position
 	_build_flight_visuals()
 	_build_direct_hitbox()

@@ -26,6 +26,10 @@ const BLOCKED_POINT_RADIUS_METERS := 1.5
 ## enemy picks another point.
 @export_range(0.0, 10.0, 0.1, "suffix:s") var blocked_hold_seconds: float = 2.0
 
+## Enemies that can sleep (Coral Skeleton) wake as soon as they are out, so a locked room
+## never waits for Foxy to walk up to a sleeper.
+@export var wake_sleeping_enemies: bool = false
+
 @export_group("Emerge")
 ## How far below its resting height the enemy sprite starts.
 @export_range(0.0, 3.0, 0.05, "suffix:m") var emerge_depth_meters: float = 1.2
@@ -257,6 +261,8 @@ func _finish_emerge(enemy: EnemyBase) -> void:
 	enemy.visual.process_mode = Node.PROCESS_MODE_INHERIT
 	enemy.process_mode = Node.PROCESS_MODE_INHERIT
 	enemy.hurtbox.enabled = true
+	if wake_sleeping_enemies and enemy.has_method("set_awake"):
+		enemy.call("set_awake", true)
 
 
 func _shake(pixels: float, duration_seconds: float) -> void:

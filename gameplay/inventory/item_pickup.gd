@@ -9,11 +9,16 @@ const SHOWCASE_SOUND: AudioStream = preload("res://assets/audio/ui/charm_reveal.
 const SHOWCASE_SOUND_DB := -10.0
 const CHARM_HIGHLIGHT := Color("ff4d6d")
 const UNIQUE_HIGHLIGHT := Color("ffc23d")
+## Icons that would stand lower than this are low-resolution art, such as the 64 px charms.
+const SMALL_ICON_LIMIT_METERS := 0.5
 
 @export var item: BaseItem
 ## A note pickup unlocks this entry instead of taking an inventory slot.
 @export var note: MonsterNote
 @export_range(1, 999, 1) var quantity: int = 1
+
+## World height given to low-resolution icons, to match the other loot.
+@export_range(0.5, 3.0, 0.05, "suffix:m") var small_icon_height: float = 1.2
 
 @export_group("Idle Animation")
 @export var idle_animation_enabled: bool = true
@@ -65,7 +70,11 @@ func _ready() -> void:
 	# Sprite có tâm ở giữa ảnh: cần nâng thêm nửa chiều cao để đáy không lún.
 	if sprite.texture != null:
 		var frame_height: float = sprite.texture.get_height() / float(maxi(1, sprite.vframes))
-		var half_height: float = frame_height * sprite.pixel_size * absf(_rest_scale.y) * 0.5
+		var height: float = frame_height * sprite.pixel_size * absf(_rest_scale.y)
+		if height > 0.0 and height < SMALL_ICON_LIMIT_METERS:
+			sprite.pixel_size *= small_icon_height / height
+			height = small_icon_height
+		var half_height: float = height * 0.5
 		_rest_position.y += half_height * maxf(1.15, 1.0 + pulse_amount)
 	_rest_position.y += ground_clearance
 	if idle_animation_enabled:

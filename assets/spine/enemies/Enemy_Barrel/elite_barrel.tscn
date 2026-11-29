@@ -14,7 +14,7 @@
 size = Vector3(4, 4, 4)
 
 [sub_resource type="CylinderShape3D" id="DetectorShape"]
-radius = 10.0
+radius = 14.4
 
 [sub_resource type="CylinderShape3D" id="BodyShape"]
 height = 3.6
@@ -41,7 +41,7 @@ charged_shake_frequency = 40.0
 bullet_visual_scale = 1.5
 ink_hit = ExtResource("elite_ink_hit")
 direction_mode = 1
-player_detection_radius = 10.0
+player_detection_radius = 14.4
 data = ExtResource("2_data")
 journal_entry = ExtResource("journal_entry")
 

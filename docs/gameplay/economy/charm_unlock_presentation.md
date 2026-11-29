@@ -30,13 +30,24 @@ Tổng thời gian sau khi xác nhận là 3,6 giây (`gather + flight + impact 
 
 ## Thẻ thông tin
 
-Thẻ dùng chung `gameplay/rewards/reward_card.tscn` (class `RewardCard`) với theme
-Inventory: dòng nhỏ "Active/Passive Charm", tên Charm, chip dữ liệu thật, mô tả
-và hướng dẫn trang bị. Chip chỉ hiện khi `CharmData` có giá trị: `Cooldown Ns`
-cho Charm Active có hồi chiêu, `Chance N%` khi `proc_chance` nhỏ hơn 1. Không có
-rarity hay hiệu ứng không nằm trong `CharmData`. Mô tả dài bị cắt ở 4 dòng bằng
-dấu "...". Phím xác nhận hiển thị là **Space** (`CONFIRM_KEY`, trùng binding
-`charm_slot_space`; không đổi Input Map).
+Tiêu đề và thẻ dùng chung cho màn nhận Charm và bản vẽ, dựng bằng asset của Inventory:
+
+- `gameplay/rewards/reward_heading.tscn` (`RewardHeading`): dòng phụ, tiêu đề trên dải cọ đỏ
+  `Inventory_ButtonSelected.png`, hai hoa thoi `Deco_2.png`.
+- `gameplay/rewards/reward_card.tscn` (`RewardCard`): giấy rách tím than
+  `HUD_Fox/Rewards/Reward_Card_Paper.png` (tạo từ `Charms_Stat.png`, bỏ la bàn và đường kẻ),
+  la bàn `Deco_1.png` nhô trên mép, tên, hai ruy băng `TypeCharm.png` / `RarityCharm.png`,
+  lưới chỉ số hai cột có icon, đường kẻ hoa văn, mô tả (tối đa 9 dòng) và phím **Space**
+  trên nút kem mỏ neo `Action_Button_Blank.png`. Màu theo palette Inventory, không đổi theo
+  Charm.
+
+Với Charm: ruy băng "Active/Passive" và "Charm". Chỉ số dùng cùng icon và cách ghi như tab
+Charms, chỉ hiện khi `CharmData` có giá trị: `Cost` (SP, hoặc SP/s), `Cooldown` cho Charm
+Active có hồi chiêu, `Chance` khi `proc_chance` nhỏ hơn 1. Không có rarity hay hiệu ứng
+không nằm trong `CharmData`. Mô tả của mọi Charm hiện tại (dài nhất 270 ký tự) hiện đủ.
+Phím xác nhận là **Space** (`CONFIRM_KEY`, trùng binding `charm_slot_space`; không đổi Input
+Map). Màu vòng rune và hấp thụ vẫn theo từng Charm (`ACCENT_BY_CHARM`); màn tối phủ nền dùng
+màu tím than của Inventory.
 
 ## Chỉnh trong Godot
 
@@ -44,9 +55,9 @@ dấu "...". Phím xác nhận hiển thị là **Space** (`CONFIRM_KEY`, trùng
   `gather_seconds`, `flight_seconds`, `impact_seconds`, `release_seconds`),
   **Framing** (`zoom_ratio`, `icon_size_pixels`, `sigil_radius_pixels`, độ rung),
   **Absorb** (shockwave, độ giảm nhạc). Bốn `AudioStreamPlayer` dùng bus UI.
-- Mở `charm_unlock_ui.tscn`: `Heading` là tiêu đề, `Card` là thẻ thông tin. Tên và
+- Mở `charm_unlock_ui.tscn`: `Heading` là tiêu đề (`RewardHeading`), `Card` là thẻ thông tin. Tên và
   mô tả trong scene chỉ để xem trước; khi chơi lấy từ `CharmData`.
-- `reward_card.tscn` chứa kiểu thẻ (nền mực, viền theo màu Charm, phím Space).
+- `reward_card.tscn` và `reward_heading.tscn` chứa kiểu thẻ và tiêu đề dùng chung.
 - Âm thanh là bốn WAV tổng hợp riêng (`assets/audio/ui/charm_*.wav`).
 
 VFX vẽ trên CanvasLayer luôn chạy khi pause, neo theo vị trí thế giới được chiếu

@@ -9,6 +9,10 @@ Tab **Journey** của menu Inventory hiển thị các `MonsterNote` thành lư�
 3. Tick `unlocked` nếu muốn mở sẵn mặc định. Bỏ tick để khóa mặc định.
 4. Mở `gameplay/inventory/notes_tab.tscn`, chọn node `Notes`, thêm resource vào mảng `Notes`. Thứ tự trong mảng là thứ tự hiển thị. Lưu scene.
 
+Thứ tự hiện tại: mỗi quái thường đứng ngay trước bản elite của nó, theo thứ tự gặp (Crab, Hermit
+Crab, Barrel, Coral Skeleton), rồi tới boss (Tide, Ember, Flora, Gale). Lưới có 4 cột để mỗi hàng
+chứa trọn hai cặp; khi thêm quái hãy thêm cả cặp.
+
 Mọi entry khóa mặc định. Các mô tả hiện tại là nội dung khởi đầu cần được designer rà soát.
 
 Entry elite dùng **cùng ảnh chân dung** với quái thường cùng loại; chỉ huy hiệu elite (`Elite_Icon.png`)

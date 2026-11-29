@@ -12,7 +12,7 @@ const PIXEL_ART_MAX_PIXELS := 300
 ## Item art for notes/diaries without a portrait, matching the pickup that unlocks them.
 const NOTE_ICON: Texture2D = preload("res://assets/sprites/items/Monster_Notes.png")
 const DIARY_ICON: Texture2D = preload("res://assets/sprites/items/Boss_Diary.png")
-const GRID_COLUMNS := 5
+const GRID_COLUMNS := 4
 const MIN_VISIBLE_ROWS := 4
 const LOCKED_NAME := "???"
 const FILTER_NAMES := {

@@ -16,8 +16,18 @@ signal cleared
 ## off for a stage that is only reachable from inside an already cleared area.
 @export var locks_room: bool = true
 @export var activation_area: Area3D
+## Optional. When set, breaking this chest open starts the fight. The activation area then
+## only counts once the chest is already open: an opened chest stays open, so a Foxy who died
+## or left mid-fight restarts the raid by walking back to it.
+@export var trigger_chest: TreasureChest
 @export var spawner: RaidGroundSpawner
-## Played in order; each starts once the previous one is fully defeated.
+## Only for waves with `arrives_on_ebb`: the room's tide that brings them.
+@export var tide: FlatTideController
+## The tide's own clock runs this much faster from the start of the fight until the stage
+## is cleared, so a surf wave is not a long wait.
+@export_range(0.5, 4.0, 0.1) var tide_speed_while_fighting: float = 1.0
+## Played in order; each starts once the previous one is defeated, or nearly so (see
+## `RaidWave.enemies_left_to_start`).
 @export var waves: Array[RaidWave] = []
 @export_range(0.0, 5.0, 0.1, "suffix:s") var wave_pause_seconds: float = 1.0
 ## How long Foxy must stay inside the activation area before the fight starts. Arriving
@@ -42,10 +52,15 @@ func _ready() -> void:
 		return
 	spawner.enemy_spawned.connect(_on_enemy_spawned)
 	spawner.wave_spawn_finished.connect(_on_spawn_finished)
+	if trigger_chest != null:
+		# Deferred: the chest breaks inside a physics callback, and starting locks doors.
+		trigger_chest.destroyed.connect(_start, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
 	set_physics_process(true)
 
 
 func _physics_process(delta: float) -> void:
+	if is_instance_valid(trigger_chest) and not trigger_chest.is_opened():
+		return
 	var player := get_node("/root/GameManager").player as Player
 	if not is_instance_valid(player) or player.dead or not activation_area.overlaps_body(player):
 		_dwell_elapsed_seconds = 0.0
@@ -69,12 +84,18 @@ func _is_configured() -> bool:
 	):
 		push_error("RaidStage: assign an id, area, spawner and at least one wave.")
 		return false
+	if tide == null and waves.any(func(wave: RaidWave) -> bool: return wave.arrives_on_ebb):
+		push_error("RaidStage: a wave that arrives on the ebb needs a tide.")
+		return false
 	return true
 
 
 func _start() -> void:
+	if _active or is_cleared():
+		return
 	set_physics_process(false)
 	_active = true
+	_set_tide_speed(tide_speed_while_fighting)
 	started.emit()
 	_begin_next_wave()
 
@@ -83,9 +104,30 @@ func _begin_next_wave() -> void:
 	_wave_index += 1
 	_spawn_complete = false
 	_advancing = false
+	if waves[_wave_index].arrives_on_ebb:
+		tide.state_changed.connect(_on_tide_state_changed)
+		tide.hurry_next_tide()
+		return
+	_spawn_current_wave()
+
+
+func _spawn_current_wave() -> void:
 	if not spawner.spawn_wave(waves[_wave_index]):
 		return
 	wave_started.emit(_wave_index + 1)
+
+
+# A tide only returns to LOW once its water has pulled all the way back.
+func _on_tide_state_changed(state: FlatTideController.State) -> void:
+	if state != FlatTideController.State.LOW:
+		return
+	tide.state_changed.disconnect(_on_tide_state_changed)
+	_spawn_current_wave()
+
+
+func _set_tide_speed(speed: float) -> void:
+	if tide != null:
+		tide.cycle_speed = speed
 
 
 func _on_enemy_spawned(enemy: EnemyBase, _is_elite: bool) -> void:
@@ -110,15 +152,21 @@ func _try_advance() -> void:
 	# Leaving the room (death, exit) frees every enemy; that is not a cleared wave.
 	if not is_inside_tree():
 		return
-	if not _active or _advancing or not _spawn_complete or not _living.is_empty():
+	if not _active or _advancing or not _spawn_complete:
+		return
+	var has_next := _wave_index + 1 < waves.size()
+	# The last wave has to be wiped out; earlier ones may hand over early.
+	var may_remain := waves[_wave_index + 1].enemies_left_to_start if has_next else 0
+	if _living.size() > may_remain:
 		return
 	_advancing = true
-	if _wave_index + 1 < waves.size():
+	if has_next:
 		# A tween bound to this node pauses with the game and is dropped with the room.
 		await create_tween().tween_interval(wave_pause_seconds).finished
 		_begin_next_wave()
 		return
 	_active = false
+	_set_tide_speed(1.0)
 	get_node("/root/GameManager").story_flags[stage_id] = true
 	activation_area.set_deferred("monitoring", false)
 	cleared.emit()

@@ -35,13 +35,22 @@ chế tạo; vũ khí chỉ có sau khi chế ở Master Tortuga.
 
 ## Thẻ thông tin
 
-Thẻ dùng chung `gameplay/rewards/reward_card.tscn` (class `RewardCard`) với theme
-Inventory, đặt bên phải màn hình để không che Foxy hay bản vẽ. Nội dung lấy từ
-`WeaponData`: tên (`display_name`), chip loại vũ khí (`category`) và "Forge
-recipe", mô tả (`description`, có câu dự phòng khi trống; tối đa 4 dòng, quá dài
-thì cắt bằng "..."), dòng "Bring the materials to Master Tortuga to forge it." Phím
-xác nhận hiển thị là **Space**. Không hiện nguyên liệu hay giá chế tạo vì chúng do
-`TortugaCatalog` quản lý, tránh nhân đôi nguồn dữ liệu.
+Tiêu đề và thẻ dùng chung cho màn nhận Charm và bản vẽ, dựng bằng asset của Inventory:
+
+- `gameplay/rewards/reward_heading.tscn` (`RewardHeading`): dòng phụ, tiêu đề trên dải cọ đỏ
+  `Inventory_ButtonSelected.png`, hai hoa thoi `Deco_2.png`.
+- `gameplay/rewards/reward_card.tscn` (`RewardCard`): giấy rách tím than
+  `HUD_Fox/Rewards/Reward_Card_Paper.png` (tạo từ `Charms_Stat.png`, bỏ la bàn và đường kẻ),
+  la bàn `Deco_1.png` nhô trên mép, tên, hai ruy băng `TypeCharm.png` / `RarityCharm.png`,
+  lưới chỉ số hai cột có icon, đường kẻ hoa văn, mô tả (tối đa 9 dòng) và phím **Space**
+  trên nút kem mỏ neo `Action_Button_Blank.png`. Màu theo palette Inventory, không đổi theo
+  Charm.
+
+Với bản vẽ: ruy băng "Weapon" và "Blueprint"; chỉ số `Class` (`category`) và `Damage`
+(`normal_attack.damage_hp`, chưa tính rèn); mô tả (`description`, có câu dự phòng khi
+trống); dòng "Bring the materials to Master Tortuga to forge it." Không hiện nguyên liệu hay
+giá chế tạo vì chúng do `TortugaCatalog` quản lý, tránh nhân đôi nguồn dữ liệu. Tờ giấy kỹ
+thuật dùng giấy tím than, nét kem; con dấu "BLUEPRINT" là ruy băng đỏ `TypeCharm.png`.
 
 ## Chỉnh trong Godot
 

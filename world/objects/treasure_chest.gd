@@ -117,6 +117,10 @@ func receive_damage(damage: DamageContext) -> float:
 	return applied
 
 
+func is_opened() -> bool:
+	return _destroyed
+
+
 ## Restore the opened appearance without replaying rewards or camera effects. Used when a
 ## room is rebuilt after the chest was opened earlier in the run.
 func restore_opened() -> void:
