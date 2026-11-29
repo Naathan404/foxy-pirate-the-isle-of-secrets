@@ -200,7 +200,7 @@ func open_for(player: Player, catalog: MerchantCatalog) -> bool:
 
 	_player = player
 	_inventory = inventory
-	_catalog = catalog
+	_catalog = _visit_prices(catalog)
 	_service = MerchantTransactionService.new(_catalog)
 	_wallet = wallet
 	_connect_observers()
@@ -246,11 +246,17 @@ func close_shop() -> void:
 func update_stock(stock: MerchantCatalog) -> void:
 	if not visible or stock == null or not stock.validate().is_empty():
 		return
-	_catalog = stock
-	_service = MerchantTransactionService.new(stock)
+	_catalog = _visit_prices(stock)
+	_service = MerchantTransactionService.new(_catalog)
 	_quantity = MIN_TRADE_QUANTITY
 	_set_feedback("")
 	_set_tab(Tab.BUY)
+
+
+func _visit_prices(stock: MerchantCatalog) -> MerchantCatalog:
+	if get_node("/root/GameManager").has_story_flag(BuildingDefinition.MERCHANT_FLAG):
+		return stock.with_tent_discount()
+	return stock
 
 
 func _on_debug_reroll_pressed() -> void:

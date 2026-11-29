@@ -17,6 +17,16 @@ func get_offer(offer_id: StringName) -> MerchantOffer:
 	return null
 
 
+## Build a price list for this visit. Stock rolls and sell prices keep their original values.
+func with_tent_discount() -> MerchantCatalog:
+	var priced := MerchantCatalog.new()
+	for offer in offers:
+		var entry := offer.duplicate() as MerchantOffer
+		entry.buy_price = BuildingDefinition.discounted_price(offer.buy_price)
+		priced.offers.append(entry)
+	return priced
+
+
 func get_buy_offers() -> Array[MerchantOffer]:
 	var result: Array[MerchantOffer] = []
 	for offer: MerchantOffer in offers:

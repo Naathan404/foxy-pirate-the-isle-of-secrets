@@ -44,7 +44,7 @@ safe location của Charm, metadata, tên scene hay tên node không cấp quy�
 | Vàng | `GameManager.gold_wallet` | số nguyên |
 | Bảng nhiệm vụ | `GameManager.quest_board` | `world.quest_board`: hai ID đề nghị hoặc ID nhiệm vụ đang nhận và bộ đếm; bảng hỏng có danh sách rỗng |
 | Khám phá map | `GameManager.map_progress` | danh sách room đã vào, room hiện tại |
-| Cờ cốt truyện | `GameManager.story_flags` | danh sách cờ |
+| Cờ cốt truyện và công trình | `GameManager.story_flags` | danh sách cờ, gồm ID `built.*` của công trình đã sửa |
 | Boss đã hạ | `GameManager.boss_encounters` | boss đã chết, rương đã mở, vị trí rương, phần thưởng chưa nhặt (`item_id`) |
 | Silas | `SilasProgress` | đã gặp, đã mua cung |
 | Monster Notes | `NoteProgress` | trạng thái mở theo `note_id` |
