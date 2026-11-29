@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/base_scenes/base_medium_room.tscn" id="1_medium"]
+[ext_resource type="Shape3D" path="res://world/biomes/misty_swamp/base_scenes/misty_swamp_horizontal_ground_collision.tres" id="2_ground_shape"]
+[ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/misty_swamp_horizontal_ground.tres" id="3_ground_material"]
+
+[node name="BaseHorizontalRoom" instance=ExtResource("1_medium")]
+
+[node name="UpPath" parent="Exits"]
+transform = Transform3D(-2, 0, -3.019916e-07, 0, 2, 0, 3.019916e-07, 0, -2, -1.3589623e-06, 0.01282931, -20.43158)
+
+[node name="DownPath" parent="Exits"]
+transform = Transform3D(-2, 0, -3.019916e-07, 0, 2, 0, 3.019916e-07, 0, -2, -0.53301895, 0.02153397, 18.0811)
+
+[node name="Sprite3D" parent="Environment/BaseGround"]
+transform = Transform3D(0.995455, 0, 0, 0, 0, 1, 0, -0.632591, 0, 0.034864, 0.08403206, 0.65731)
+material_override = ExtResource("3_ground_material")
+
+[node name="CollisionShape3D" parent="Environment/BaseGround/StaticBody3D"]
+shape = ExtResource("2_ground_shape")
+
+[node name="CornerA" parent="CameraBounds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.605186, -6.9159203, 18.697944)
+
+[node name="CornerB" parent="CameraBounds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.747017, 0, -27.90492)
+
+[editable path="Exits/DownPath"]
+[editable path="Exits/DownPath/SceneChangeTrigger"]
+[editable path="Exits/UpPath"]
+[editable path="Exits/UpPath/SceneChangeTrigger"]
+[editable path="Exits/RightPath"]
+[editable path="Exits/RightPath/SceneChangeTrigger"]
+[editable path="Exits/LeftPath"]
+[editable path="Exits/LeftPath/SceneChangeTrigger"]
+[editable path="Environment/BaseGround"]

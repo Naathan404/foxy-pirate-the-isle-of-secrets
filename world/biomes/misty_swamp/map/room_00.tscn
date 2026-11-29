@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/base_scenes/base_horizontal_room.tscn" id="1_base"]
+
+[node name="room_00" instance=ExtResource("1_base")]
+editor_description = "00 — Bến Rừng Sương | Checkpoint"
+safe_room = true
+open_exits = 10

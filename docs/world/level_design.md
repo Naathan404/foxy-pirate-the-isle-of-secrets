@@ -55,6 +55,8 @@
 
 ### 3.3. Misty Swamp (Mộc)
 
+- **Bố cục phòng:** Dự tính 35 phòng; phân bổ loại phòng và quy tắc kết nối ở
+  [bố cục Misty Swamp](misty_swamp_layout.md).
 - **Theme & Địa hình:** Đầm lầy, sương mù, cây đước, u ám. Nhiều vùng đất nhỏ, rễ cây, vũng lầy.
 - **Cơ chế cần code:**
 

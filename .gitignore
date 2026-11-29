@@ -5,5 +5,6 @@ addons/*
 !addons/dialogic/
 !addons/spine_bridge/
 .cache_local/
+/artifacts/
 __pycache__/
 /bin/windows/~*

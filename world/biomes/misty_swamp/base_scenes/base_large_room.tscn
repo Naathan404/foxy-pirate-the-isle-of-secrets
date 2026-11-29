@@ -1,0 +1,191 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cpq4n73dxt3vj" path="res://world/biomes/base/base_room.tscn" id="1_5rjr3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/ground/misty_swamp_large_ground_v2.png" id="6_n48ku"]
+[ext_resource type="Shape3D" path="res://world/biomes/coral_valley/base_scenes/coral_valley_ground_collision.tres" id="7_ground_shape"]
+[ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/misty_swamp_large_ground.tres" id="8_swamp_ground"]
+
+[ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/misty_boardwalk_vertical.tres" id="misty_wood_vertical"]
+
+[ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/misty_boardwalk_horizontal.tres" id="misty_wood_horizontal"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_MistyUp"]
+size = Vector3(4, 0.3, 3.82540512084961)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_MistyUp"]
+material = ExtResource("misty_wood_vertical")
+size = Vector2(4, 7.65081024169922)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_MistyRight"]
+size = Vector3(6.05162048339844, 0.3, 4)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_MistyRight"]
+material = ExtResource("misty_wood_horizontal")
+size = Vector2(12.1032409667969, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_MistyDown"]
+size = Vector3(4, 0.3, 5.69007873535156)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_MistyDown"]
+material = ExtResource("misty_wood_vertical")
+size = Vector2(4, 11.3801574707031)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_MistyLeft"]
+size = Vector3(6.63717460632324, 0.3, 4)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_MistyLeft"]
+material = ExtResource("misty_wood_horizontal")
+size = Vector2(13.2743492126465, 4)
+
+[node name="BaseLargeRoom" unique_id=1672893012 instance=ExtResource("1_5rjr3")]
+enemy_charm_drops = false
+enemy_boundary_enabled = true
+
+[node name="DownPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="0" unique_id=872527392]
+transform = Transform3D(-2, 0, -3.019916e-07, 0, 2, 0, 3.019916e-07, 0, -2, -0.53301895, 0.06355, 30.356865)
+
+[node name="Sprite3D" parent="Exits/DownPath" index="0" unique_id=1887481611]
+visible = false
+texture = null
+
+[node name="CollisionShape3D2" parent="Exits/DownPath/StaticBody3D" parent_id_path=PackedInt32Array(872527392, 2124921856) index="1" unique_id=2046027508]
+transform = Transform3D(-0.5, 0, -7.5e-8, 0, 0.5, 0, 7.5e-8, 0, -0.5, -2.68e-7, 0.040281098, 0.494827271)
+shape = SubResource("BoxShape3D_MistyDown")
+
+[node name="SceneChangeTrigger" parent="Exits/DownPath" index="2" unique_id=219025603]
+trigger_id = &"down"
+destination_trigger_id = &"up"
+
+[node name="CollisionShape3D" parent="Exits/DownPath/SceneChangeTrigger" index="0" unique_id=482012259]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -7.6359596)
+
+[node name="ExitPosition" parent="Exits/DownPath/SceneChangeTrigger" index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6731589, -6.5109596)
+
+[node name="UpPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="1" unique_id=505451922]
+transform = Transform3D(-2, 0, -3.019916e-07, 0, 2, 0, 3.019916e-07, 0, -2, -1.509958e-06, 0.05484534, -33.48908)
+
+[node name="Sprite3D" parent="Exits/UpPath" index="0" unique_id=1887481611]
+visible = false
+texture = null
+
+[node name="CollisionShape3D2" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="1" unique_id=2046027508]
+transform = Transform3D(-0.5, 0, -7.5e-8, 0, 0.5, 0, 7.5e-8, 0, -0.5, 2.64e-7, 0.044633429, -3.960782051)
+shape = SubResource("BoxShape3D_MistyUp")
+
+[node name="SceneChangeTrigger" parent="Exits/UpPath" index="2" unique_id=219025603]
+trigger_id = &"up"
+destination_trigger_id = &"down"
+
+[node name="CollisionShape3D" parent="Exits/UpPath/SceneChangeTrigger" index="0" unique_id=482012259]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -4.987198)
+
+[node name="ExitPosition" parent="Exits/UpPath/SceneChangeTrigger" index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6731589, -6.112198)
+
+[node name="RightPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="2" unique_id=1048204863]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 34.071114, 0.03122998, 0)
+
+[node name="Sprite3D" parent="Exits/RightPath" index="0" unique_id=1887481611]
+visible = false
+texture = null
+
+[node name="CollisionShape3D" parent="Exits/RightPath/StaticBody3D" parent_id_path=PackedInt32Array(1048204863, 2124921856) index="0" unique_id=1059153531]
+transform = Transform3D(-2.2e-8, 0, -0.5, 0, 0.5, 0, 0.5, 0, -2.2e-8, 0.141101182, 0.05644111, 6.682624817)
+shape = SubResource("BoxShape3D_MistyRight")
+
+[node name="CollisionShape3D2" parent="Exits/RightPath/StaticBody3D" parent_id_path=PackedInt32Array(1048204863, 2124921856) index="1" unique_id=2046027508]
+transform = Transform3D(-2.2e-8, 0, -0.5, 0, 0.5, 0, 0.5, 0, -2.2e-8, 0.141101047, 0.05644111, 3.656814575)
+shape = SubResource("BoxShape3D_MistyRight")
+
+[node name="SceneChangeTrigger" parent="Exits/RightPath" index="2" unique_id=219025603]
+trigger_id = &"right"
+destination_trigger_id = &"left"
+
+[node name="CollisionShape3D" parent="Exits/RightPath/SceneChangeTrigger" index="0" unique_id=482012259]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4334259, 1, -4.5629807)
+
+[node name="ExitPosition" parent="Exits/RightPath/SceneChangeTrigger" index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6915741, 0.6731589, -4.89767)
+
+[node name="LeftPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="3" unique_id=192273160]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -32.38701, -0.0542326, 0)
+
+[node name="Sprite3D" parent="Exits/LeftPath" index="0" unique_id=1887481611]
+visible = false
+texture = null
+
+[node name="CollisionShape3D" parent="Exits/LeftPath/StaticBody3D" parent_id_path=PackedInt32Array(192273160, 2124921856) index="0" unique_id=1059153531]
+transform = Transform3D(-2.2e-8, 0, 0.5, 0, 0.5, 0, -0.5, 0, -2.2e-8, -0.198302522, 0.099172398, 5.711730957)
+shape = SubResource("BoxShape3D_MistyLeft")
+
+[node name="CollisionShape3D2" parent="Exits/LeftPath/StaticBody3D" parent_id_path=PackedInt32Array(192273160, 2124921856) index="1" unique_id=2046027508]
+transform = Transform3D(-2.2e-8, 0, 0.5, 0, 0.5, 0, -0.5, 0, -2.2e-8, -0.198302388, 0.099172398, 2.393144608)
+shape = SubResource("BoxShape3D_MistyLeft")
+
+[node name="SceneChangeTrigger" parent="Exits/LeftPath" index="2" unique_id=219025603]
+trigger_id = &"left"
+destination_trigger_id = &"right"
+
+[node name="CollisionShape3D" parent="Exits/LeftPath/SceneChangeTrigger" index="0" unique_id=482012259]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0011101, 1.1086969, -5.132987)
+
+[node name="ExitPosition" parent="Exits/LeftPath/SceneChangeTrigger" index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1238899, 0.6731589, -5.3314714)
+
+[node name="BaseGround" parent="Environment" parent_id_path=PackedInt32Array(1568171175) index="0" unique_id=858705461]
+transform = Transform3D(3.5, 0, 0, 0, 3.5, 0, 0, 0, 3.5, 0, 0, -0.19104576)
+
+[node name="Sprite3D" parent="Environment/BaseGround" index="0" unique_id=516185212]
+transform = Transform3D(0.995455, 0, 0, 0, 0, 1, 0, -1.265182, 0, 0.034864, 0.08403206, 0.653265)
+material_override = ExtResource("8_swamp_ground")
+texture = ExtResource("6_n48ku")
+pixel_size = 0.01
+
+[node name="CollisionShape3D" parent="Environment/BaseGround/StaticBody3D" parent_id_path=PackedInt32Array(858705461, 822018133) index="0" unique_id=87426523]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.005, -0.41596794, 0.21045151)
+shape = ExtResource("7_ground_shape")
+
+[node name="CornerA" parent="CameraBounds" parent_id_path=PackedInt32Array(1592807299) index="0" unique_id=477795238]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.889, -6.9159203, 30.97371)
+
+[node name="CornerB" parent="CameraBounds" parent_id_path=PackedInt32Array(1592807299) index="1" unique_id=258800514]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.955147, 0, -39.962414)
+
+[node name="CollisionShape3D" parent="Exits/UpPath/StaticBody3D"]
+transform = Transform3D(-0.5, 0, -7.5e-8, 0, 0.5, 0, 7.5e-8, 0, -0.5, 5.53e-7, 0.044633429, -5.873484612)
+shape = SubResource("BoxShape3D_MistyUp")
+
+[node name="Boardwalk" type="MeshInstance3D" parent="Exits/UpPath"]
+transform = Transform3D(-0.5, 0, -7.5e-8, 0, 0.5, 0, 7.5e-8, 0, -0.5, 4.09e-7, 0.120633438, -4.917133331)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_MistyUp")
+
+[node name="Boardwalk" type="MeshInstance3D" parent="Exits/RightPath"]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -5.169719696, 0.132441118, 0.141100883)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_MistyRight")
+
+[node name="CollisionShape3D" parent="Exits/DownPath/StaticBody3D"]
+transform = Transform3D(-0.5, 0, -7.5e-8, 0, 0.5, 0, 7.5e-8, 0, -0.5, -6.85e-7, 0.040281098, 3.339866638)
+shape = SubResource("BoxShape3D_MistyDown")
+
+[node name="Boardwalk" type="MeshInstance3D" parent="Exits/DownPath"]
+transform = Transform3D(-0.5, 0, -7.5e-8, 0, 0.5, 0, 7.5e-8, 0, -0.5, -4.77e-7, 0.116281107, 1.917346954)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_MistyDown")
+
+[node name="Boardwalk" type="MeshInstance3D" parent="Exits/LeftPath"]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 4.052437782, 0.175172403, 0.198302269)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_MistyLeft")
+
+[editable path="Exits/DownPath"]
+[editable path="Exits/DownPath/SceneChangeTrigger"]
+[editable path="Exits/UpPath"]
+[editable path="Exits/UpPath/SceneChangeTrigger"]
+[editable path="Exits/RightPath"]
+[editable path="Exits/RightPath/SceneChangeTrigger"]
+[editable path="Exits/LeftPath"]
+[editable path="Exits/LeftPath/SceneChangeTrigger"]
+[editable path="Environment/BaseGround"]
