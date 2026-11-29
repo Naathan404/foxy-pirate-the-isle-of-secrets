@@ -239,6 +239,7 @@ func setup_shot(
 
 
 func _ready() -> void:
+	add_to_group(TimeDilation.GROUP)
 	add_to_group(HAZARD_GROUP)
 	global_position = _landing_pos
 	_build_flight_visuals()

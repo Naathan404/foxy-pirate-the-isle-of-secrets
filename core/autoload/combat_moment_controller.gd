@@ -3,7 +3,6 @@ extends Node
 
 const PRESETS := {
 	&"bow_skill": {"scale": 0.52, "duration": 0.60, "zoom": 0.91, "priority": 1},
-	&"harpoon_skill": {"scale": 0.55, "duration": 0.36, "zoom": 0.96, "priority": 1},
 	&"near_dodge": {"scale": 0.40, "duration": 0.40, "zoom": 0.95, "priority": 2},
 	&"parry": {"scale": 0.40, "duration": 0.40, "zoom": 0.95, "priority": 2},
 	&"elite_defeat": {"scale": 0.35, "duration": 0.55, "zoom": 0.92, "priority": 3},

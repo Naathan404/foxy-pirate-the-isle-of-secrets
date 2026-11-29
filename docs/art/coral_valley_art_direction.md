@@ -68,7 +68,10 @@ Coral Valley là bãi cát san hô giữa đầm phá, cùng thế giới với 
 13. Khối chặn phải nằm đúng chỗ người chơi thấy chân vật, đo từ texture, không theo tâm sprite.
     Mép đảo và mép cầu bị tường vô hình chặn thì hiện rào cọc dây thừng: thêm node `RoomEdgeFence`
     (`world/objects/room_edge_fence.gd`) và gán `room`. Rào chỉ để nhìn, tự dựng theo đúng tường
-    của phòng nên chỗ mở (cầu bệ, cửa) luôn khớp `boundary_openings`. Hiện dùng ở `room_03`.
+    của phòng nên chỗ mở (cầu bệ, cửa) luôn khớp `boundary_openings`. Cọc là gỗ trôi vẽ tay
+    (`fence_post_1..3.png`, dây `fence_rope.png`, vẽ bằng `make_fence_post.py` của skill), không có
+    phao thủy tinh để khỏi nhầm với cọc neo móc được. Dùng ở các phòng có bệ/cầu: `03`, `04`, `09`,
+    `18`, `23`. Cần gạt câu đố có biển gỗ ghi số bước và chiều (`make_lever_sign.py`).
     Prop cao (cọ, và mọi cây sau này) phải lấy gốc làm tâm xoay. Billboard nghiêng theo camera 45°,
     nên nếu tâm xoay ở giữa ảnh, gốc hiển thị bị kéo về phía camera và lệch khỏi khối chặn; Foxy
     sẽ đi xuyên qua thân. Cách làm, giống cỏ của Hub:
@@ -257,7 +260,7 @@ Bộ nguyên liệu có sẵn để ghép dấu ấn:
 | room_07 | Trại Cuối Bờ (lửa trại 3, Silas), `ripple` + `wrack_line` | Đường đèn lồng từ cầu tàu tây sang đông, sân lửa trại, hai xác thuyền mắc cạn phía bắc, quầy Silas, ánh hoàng hôn |
 | room_08 | Boss, Bãi thường, `rock_shelf` + `wrack_line` | Đấu trường giữa biển: hai vòng cột đá, tảng đá và rêu khổng lồ vẽ tay đứng dưới nước bao quanh đảo, cầu gãy khi vào trận, biển đổi màu theo phase |
 | room_19 | NPC, Rừng dừa, `dunes` | Lùm cọ che chỗ Silas đứng, lá cọ và dừa rụng quanh quầy |
-| room_10 | Materials cua và dừa, Rừng dừa, `ripple` | Đống dừa rụng bên hai khúc gỗ ở góc đông bắc |
+| room_10 | Raid (2 đợt, không thưởng) giữ tài nguyên dừa, Rừng dừa, `ripple`, biển đỏ | Đống dừa rụng bên hai khúc gỗ ở góc đông bắc |
 | room_14 | Materials ốc mượn hồn và san hô, Rạn san hô, `tide_flats` | Cổng san hô khổng lồ: bốn khóm san hô scale 1,4–1,75 hai bên lối ra phải |
 
 ### Phòng kỳ quan

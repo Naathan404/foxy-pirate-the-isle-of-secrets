@@ -120,7 +120,21 @@ func _play_stage(lockdown: RaidLockdown, stage: RaidStage, number: int) -> void:
 	var started := [false]
 	stage.started.connect(func() -> void: started[0] = true, CONNECT_ONE_SHOT)
 	_player.global_position = stand
-	await _wait_for(func() -> bool: return started[0], "%s starts when Foxy walks in" % stage.name)
+	var chest := stage.trigger_chest
+	if chest == null:
+		await _wait_for(
+			func() -> bool: return started[0], "%s starts when Foxy walks in" % stage.name
+		)
+	else:
+		await _frames(ARRIVAL_SETTLE_FRAMES)
+		_check(not started[0], "%s waits while the chest is closed" % stage.name)
+		var blow := DamageContext.new()
+		blow.source_team = CombatTeams.PLAYER
+		blow.amount_hp = chest.max_hp
+		chest.receive_damage(blow)
+		await _wait_for(
+			func() -> bool: return started[0], "%s starts when its chest is broken" % stage.name
+		)
 	await _frames(5)
 	if stage.locks_room:
 		_check(_room._exits_locked, "%s: exits locked during the fight" % stage.name)

@@ -37,6 +37,7 @@ func setup(
 
 
 func _ready() -> void:
+	add_to_group(TimeDilation.GROUP)
 	_build_area()
 	_build_ground_mist()
 	_build_smoke_particles()

@@ -94,18 +94,18 @@ cuối: móc + triều + quái) → `07` Trại Cuối Bờ (lửa trại và Si
 | Phòng | Kiểu nền | Vai trò | Ý đồ chính | Cửa |
 | --- | --- | --- | --- | --- |
 | `room_00` | Medium | Lửa trại 1 | Điểm vào từ Hub, an toàn | trái: Hub, phải: `01` |
-| `room_01` | Small | Dạy thủy triều | Một làn triều cắt ngang đường; triều rút để lại quái | trái `00`, phải `02`, trên `09` |
-| `room_02` | Medium | Phục kích theo triều | 3 đợt quái theo kịch bản tới cùng con nước; dạy sóng cuốn quái | trái `01`, phải `03`, dưới `17` |
+| `room_01` | Small | Dạy thủy triều, raid đầu tiên | Lần đầu vào bị đá chặn; hai đợt do triều rút gọi ra | trái `00`, phải `02`, trên `09` |
+| `room_02` | Medium | Phục kích theo triều, raid | Lần đầu vào bị nhốt, 5 đợt xen kẽ đất và sóng; dạy sóng cuốn quái | trái `01`, phải `03`, dưới `17` |
 | `room_03` | Small, 2 mảnh | Dạy cần gạt | Hai bệ ghép thành cầu qua lạch; cần trên bệ gọi bệ kia; Barrel bắn vào đường cầu | trái `02`, phải `04`, trên `10` |
-| `room_04` | 2 đảo | Câu đố bệ xoay | +3 / −2 bước trên vòng 8 điểm dừng | trái `03`, phải `05`, trên `11`, dưới `19` |
+| `room_04` | 2 đảo | Câu đố bệ xoay | +3 / −2 bước trên vòng 8 điểm dừng; cặp cần trên bệ giữa | trái `03`, phải `05`, trên `11`, dưới `19` |
 | `room_05` | Medium | Lửa trại 2 + Cổng Ngọc Triều | Ngã tư; cổng chặn lối phải | trái `04`, trên `13`, phải `06` (cổng), dưới `21` |
 | `room_06` | Small, 3 mảnh | Eo Biển Neo | Bài thi cuối: hai vực móc, đảo giữa có triều quét, elite canh | trái `05`, phải `07` |
 | `room_07` | Medium | Trại Cuối Bờ (lửa trại 3) | Trại của Silas trước boss, bố cục riêng | trái `06`, phải `08` |
 | `room_08` | Đấu trường | Boss | Blubberbeard; an toàn sau khi thắng | trái `07` |
 | `room_09` | 2 đảo | Phà ẩn | Phà hai điểm, cần gạt giấu trong rong; rương | dưới `01`, phải `10` |
-| `room_10` | Small | Rừng dừa | Tài nguyên dừa, 3 cua đặt tay | trái `09`, dưới `03` |
+| `room_10` | Small, đỏ | Raid Rừng Dừa | Nhốt, 2 đợt quái, không thưởng; cọ dừa tài nguyên giữ nguyên | trái `09`, dưới `03` |
 | `room_11` | Small | Vách San Hô | Đấu Elite Crab đầu tiên; vách san hô nứt giấu lối ẩn | dưới `04`, phải `12` (bí mật) |
-| `room_12` | Medium, tím | Hang Kho Báu (ẩn) | Rương lớn, phục kích xương khi lại gần | trái `11` |
+| `room_12` | Medium, tím | Hang Kho Báu (ẩn) | Rương lớn; phá rương thì bị nhốt, 3 đợt xương | trái `11` |
 | `room_13` | Medium, tím, chia mảnh | Đền Vực Tím | Đường đi bộ nối `05`–`14`; chuỗi đảo chỉ móc tới được có Ngọc Vực Sâu | dưới `05`, phải `14` |
 | `room_14` | Small | Vườn San Hô | Tài nguyên san hô, 3 ốc mượn hồn đặt tay | trái `13`, phải `15` |
 | `room_15` | Small, 3 mảnh | Bãi Chướng Ngại | Eo đất duy nhất bị rào gỗ chặn, hai Elite Barrel bắn, đá làm chỗ nấp | trái `14`, phải `16` |
@@ -117,20 +117,20 @@ cuối: móc + triều + quái) → `07` Trại Cuối Bờ (lửa trại và Si
 | `room_21` | Small, chia mảnh | Bãi Cọc Neo | Ốc phục kích khi qua giữa bãi; đảo rương chỉ móc tới được | trên `05`, phải `22` |
 | `room_22` | Medium, đỏ | Raid Đập Thủy Triều | Nhốt; người chơi gạt cần xả triều cuốn quái | trái `21`, phải `23` |
 | `room_23` | 2 đảo | Vòng Thời Gian | Bệ quay tự động, dừng đúng lúc để nhảy sang bệ ngọc; Ngọc Trí Tuệ | trái `22`, phải `24` (móc) |
-| `room_24` | Medium, chia mảnh | Đảo Vỡ (ẩn) | Ba mảnh nối bằng lạch; hai đảo nhỏ chỉ móc tới | trái `23` |
+| `room_24` | Medium, chia mảnh | Đảo Vỡ (ẩn) | Một bãi chính; hai đảo nhỏ chỉ móc tới | trái `23` |
 
 ## Cơ chế dùng chung
 
 | Cơ chế | Dùng ở | Tài liệu / code |
 | --- | --- | --- |
-| Raid (nhốt, quái trồi theo đợt, rương) | `16`, `18`, `22` | [raid_room.md](../systems/raid_room.md), `world/gimmick/raid/` |
+| Raid (nhốt, quái trồi theo đợt, rương) | `01`, `02`, `10`, `12`, `16`, `18`, `22` | [raid_room.md](../systems/raid_room.md), `world/gimmick/raid/` |
 | Thủy triều nền phẳng | `01`, `02`, `06`, `17`, `19`, `22` | [flat_tide.md](flat_tide.md) |
-| Đợt quái theo triều (`TideWaveDirector`) | `01`, `02` | [flat_tide.md](flat_tide.md#đợt-quái-theo-kịch-bản) |
+| Đợt quái theo triều (`TideWaveDirector`) | chưa dùng | [flat_tide.md](flat_tide.md#đợt-quái-theo-kịch-bản) |
 | Doi cát (`TideSandbar`) | `17`, `19` | [flat_tide.md](flat_tide.md#doi-cát) |
 | Cần xả triều (`TideLever`) | `22` | [flat_tide.md](flat_tide.md#cần-xả-triều) |
 | Cửa bị chặn (`ExitSeal`): Cổng Ngọc Triều, vách bí mật | `05`, `11` | [coral_valley_progression.md](../systems/coral_valley_progression.md) |
 | Bệ thử thách (`TrialAltar`): Ngọc Triều, Charm | `13`, `16`, `23` | [coral_valley_progression.md](../systems/coral_valley_progression.md) |
-| Phục kích không nhốt (`RaidStage.locks_room = false`) | `12`, `21` | [raid_room.md](../systems/raid_room.md) |
+| Phục kích không nhốt (`RaidStage.locks_room = false`) | `21` | [raid_room.md](../systems/raid_room.md) |
 | Bệ di chuyển, cần gạt | `03`, `04`, `09`, `18`, `23` | `world/objects/moving_platform.gd` |
 | Cọc neo Tide Grapple | `06`, `08`, `13`, `21`, `23`, `24` | [wonder rooms](coral_valley_wonder_rooms.md#đất-chia-mảnh) |
 
@@ -164,29 +164,41 @@ Giữ nguyên: lửa trại, không quái, cửa trái về Hub.
 
 Lần đầu người chơi gặp thủy triều. Một làn nước (`NorthShallows`) tràn từ bờ bắc xuống, cắt
 ngang đường mòn trái–phải. Nhịp ngắn (nghỉ 6 s, dâng 4 s, đầy 4 s, rút 4 s) để người chơi thấy
-cả vòng ngay khi bước vào: viền đỏ báo, sóng tới đẩy lùi, triều rút. Hai lần rút đầu để lại
-quái trên cát ướt, dạy rằng nước rút là lúc quái tới:
+cả vòng ngay khi bước vào: viền đỏ báo, sóng tới đẩy lùi, triều rút.
 
-| Đợt | Ý đồ | Quái |
+**Lần đầu vào phòng bị nhốt** (Raid, `coral_valley_room_01_cleared`). Khi Foxy đi sâu vào đảo, đá
+chặn cả ba cầu tàu (tây, đông, bắc; đặt ở đoạn cầu hẹp 6 m). Mọi quái đều do **triều rút gọi
+ra**. Trong trận triều chạy nhanh ×2,2, và đợt 2 được gọi khi đợt 1 còn 1 con.
+
+| Đợt (theo sóng) | Ý đồ | Quái |
 | --- | --- | --- |
-| 1 | Làm quen: hai con cua yếu trên cát vừa lộ | Crab (tâm, −5/−3, 0 s), Crab (tâm, 5/−3, 0,4 s) |
-| 2 | Thêm loại mới | Hermit Crab (tâm, 0/−5, 0 s), Crab (Foxy, 5/0, 0,5 s) |
+| 1 | Làm quen: hai con cua yếu trên cát vừa lộ | Crab (tâm, −5/−3, 0 s), Crab (tâm, 5/−3, 0,25 s) |
+| 2 | Thêm loại mới | Hermit Crab (tâm, 0/−6, 0 s), Crab (tâm, 4/−1, 0,3 s) |
 
-Hết hai đợt thì triều vẫn lên xuống nhưng không chở quái nữa tới lần nghỉ sau.
+Dọn xong thì cầu mở, không có rương, trận không lặp lại trong lượt chơi và triều trở về tốc độ
+thường. Chết giữa trận thì lần sau đánh lại từ đợt 1.
 
 ### room_02 Bãi Phục Kích
 
-Hai làn triều trái và phải lần lượt dâng (như cũ). Mỗi lần một làn rút, một đợt quái đã thiết
-kế trồi lên ở phần cát vừa lộ. Ba đợt, sau đó phòng yên tới lần nghỉ sau. Đợt 2 đặt Barrel
-trong làn phải: lần triều phải kế tiếp sẽ cuốn chúng, dạy người chơi chờ sóng làm thay mình.
+Hai làn triều trái và phải lần lượt dâng. **Lần đầu vào phòng bị nhốt** (Raid,
+`coral_valley_room_02_cleared`): đá chặn ba cầu tàu (tây, đông, nam). Năm đợt xen kẽ quái chui
+từ đất và quái do triều rút gọi ra, khó hơn `room_01` (17 quái, 1 elite, so với 4 quái
+thường). Chỉ dùng ba họ **Crab, Hermit Crab, Barrel**. Trong trận triều chạy nhanh ×1,7; đợt
+từ đất được gọi khi còn 1 quái, đợt theo sóng khi còn 2. Làn nào rút trước thì mang quái tới.
+Barrel của đợt 4 đứng trong làn phải: lần triều phải kế tiếp sẽ cuốn chúng, dạy người chơi chờ
+sóng làm thay mình. Triều của phòng dâng 4,5 s, đầy 3 s, rút 4,5 s ở tốc độ thường.
 
-| Đợt (sau làn) | Ý đồ | Quái |
+| Đợt | Ý đồ | Quái |
 | --- | --- | --- |
-| 1 (trái) | Gọng kìm | Crab (Foxy, −3/−5, 0 s), Crab (Foxy, −3/5, 0,3 s), Hermit Crab (tâm, −10/0, 0,8 s) |
-| 2 (phải) | Hàng pháo trong làn sóng tới | Barrel (tâm, 11/−7, 0 s), Barrel (tâm, 11/7, 0,3 s), Coral Skeleton (Foxy, 0/5, 1 s) |
-| 3 (trái) | Chốt chặn | **Elite Crab** (tâm, 0/0, 0 s), Hermit Crab (Foxy, −5/−3, 1,2 s), Hermit Crab (Foxy, 5/3, 1,4 s) |
+| 1 (đất) | Mở màn ngay | Crab (Foxy, −3/−5, 0 s), Crab (Foxy, −3/5, 0,2 s), Hermit Crab (tâm, −10/0, 0,5 s) |
+| 2 (sóng) | Gọng kìm | Crab (Foxy, −5/0, 0 s), Crab (Foxy, 5/2, 0,2 s), Hermit Crab (tâm, 0/−7, 0,4 s) |
+| 3 (đất) | Hỏa lực chéo | Barrel (tâm, 0/−9, 0 s), Crab (Foxy, −5/3, 0,2 s), Crab (Foxy, 5/3, 0,35 s) |
+| 4 (sóng) | Hàng pháo | Barrel (tâm, 11/−7, 0 s), Barrel (tâm, 11/7, 0,2 s), Hermit Crab (Foxy, 0/5, 0,5 s), Crab (Foxy, 0/−5,5, 0,7 s) |
+| 5 (đất) | Chốt chặn | **Elite Crab** (tâm, 0/0, 0 s), Hermit Crab (Foxy, −5/−3, 0,7 s), Hermit Crab (Foxy, 5/3, 0,9 s), Barrel (tâm, 0/−9, 1,8 s) |
 
-Vật cản là vài tảng đá và khúc gỗ đặt tay làm chỗ nấp trước Barrel, không còn ngẫu nhiên.
+Dọn xong thì cầu mở, không có rương, và trận không lặp lại trong lượt chơi. Chết giữa trận thì
+lần sau đánh lại từ đợt 1. Vật cản là vài tảng đá và khúc gỗ đặt tay làm chỗ nấp trước Barrel,
+không còn ngẫu nhiên.
 
 ### room_03 Bến Cầu Ghép
 
@@ -208,6 +220,23 @@ lúc người chơi gạt cần.
 
 Giữ câu đố cũ (bệ giữa cố định, bệ quay 8 điểm dừng, cần trên +3 bước, cần dưới −2 bước).
 Rương và hai Elite Barrel ở đảo phải giữ nguyên.
+
+Cơ chế (đã chạy thử bằng Foxy thật):
+
+- Bệ xoay đi vòng 8 điểm dừng quanh bệ giữa theo chiều kim đồng hồ nhìn từ camera:
+  Đông (0, chỗ bắt đầu), Đông Nam, Nam, Tây Nam, Tây (4), Tây Bắc, Bắc, Đông Bắc. Đứng trên bệ
+  thì được chở theo.
+- Chỉ điểm Tây và điểm Đông chạm được: mỗi điểm cách đảo cùng phía và bệ giữa một cú dash
+  (khe 3,6–4,3 m, dash 4 m). Đi bộ không qua được khe nào.
+- Có ba cặp cần gạt điều khiển cùng một bệ xoay: hai cặp trên hai đảo và một cặp trên bệ giữa.
+  Cần trên +3 điểm (biển cam, mũi tên theo chiều kim đồng hồ), cần dưới −2 điểm (biển xanh ngọc,
+  ngược chiều). Mỗi lần chỉ chạy một lệnh: khi bệ đang chạy, đánh thêm cần nào cũng không
+  có tác dụng (cần không bật) cho tới khi bệ dừng.
+- Đường qua: đưa bệ xoay tới Tây (từ Đông: −2 −2), dash lên bệ, dash sang bệ giữa, đánh cần
+  trên bệ giữa để đưa bệ xoay sang Đông (−2 −2, hoặc +3 bốn lần), dash lên bệ rồi dash sang đảo
+  phải. Đường về đi ngược lại. Vũ khí cận chiến cũng giải được; cần trên bệ giữa được thêm để
+  bệ giữa có vai trò và người chơi chỉ có dao không bị kẹt (trước đó phải bắn cần từ trên bệ xoay
+  bằng vũ khí tầm xa).
 
 ### room_05 Ngã Tư Lửa Trại
 
@@ -240,9 +269,16 @@ khi thắng thì lửa trại đã có sẵn.
 
 Giữ câu đố phà hai điểm với cần gạt giấu trong rong, rương và bốn Elite Barrel quanh rương.
 
-### room_10 Rừng Dừa
+### room_10 Raid Rừng Dừa
 
-Giữ: tài nguyên dừa ngẫu nhiên, 3 cua đặt tay.
+Biển đỏ. Raid khóa cả hai cửa (trái về `09`, dưới về `03`) bằng cổng đá; vào sâu khoảng 7 m
+qua cầu tàu thì trận bắt đầu. Dọn hết quái thì cửa mở lại. **Không có rương thưởng.** Giữ tài
+nguyên cọ dừa ngẫu nhiên; 3 Crab đặt tay cũ được thay bằng các đợt dưới đây.
+
+| Đợt | Ý đồ | Quái |
+| --- | --- | --- |
+| 1 Phục kích | Tam giác quanh Foxy | Crab (Foxy, 0/−5, 0 s), Crab (Foxy, −4,5/3, 0,35 s), Crab (Foxy, 4,5/3, 0,7 s) |
+| 2 Hàng pháo | Barrel ở mép bắc giữa hàng cọ, ốc ép từ phía sau | Barrel (tâm, −7/−12, 0 s), Barrel (tâm, 7/−12, 0,3 s), Hermit Crab (Foxy, 0/5, 1 s) |
 
 ### room_11 Vách San Hô
 
@@ -252,12 +288,16 @@ tàu lộ ra và lối sang phòng ẩn `12` mở, nhớ suốt lượt chơi.
 
 ### room_12 Hang Kho Báu (ẩn)
 
-Biển tím. Rương lớn ở cuối bãi. Lại gần rương (vùng kích hoạt quanh rương) thì đất nứt và quái
-trồi lên, không khóa cửa:
+Biển tím (không dùng biển đỏ vì vào phòng chưa bị nhốt). Rương lớn ở cuối bãi là phần thưởng
+(bản vẽ Harpoon, 30–50 vàng). **Phá rương** thì đất rung, cổng đá chặn cầu tàu tây và trận
+Raid bắt đầu; dọn hết 3 đợt cổng mới chìm. Không sinh thêm rương thưởng. Chết giữa trận thì
+quay lại gần rương đã mở để đánh lại từ đợt 1. Coral Skeleton thức ngay khi trồi lên.
 
-| Đợt | Ý đồ | Quái |
+| Đợt | Ý đồ | Quái (neo, offset đông/nam, trễ) |
 | --- | --- | --- |
-| 1 | Lính canh kho báu | **Elite Coral Skeleton** (tâm, 0/−6, 0 s), Coral Skeleton (Foxy, −5/2, 0,6 s), Coral Skeleton (Foxy, 5/2, 0,8 s) |
+| 1 | Phục kích | 3 Coral Skeleton quanh Foxy: −5/2 (0 s), 5/2 (0,35 s), 0/−5,5 (0,7 s) |
+| 2 | Gọng kìm | Bắc Foxy: −3/−6 (0 s), 3/−6 (0,3 s); nam Foxy: −3/6 (1 s), 3/6 (1,3 s) |
+| 3 | Trùm | Rung 1,8 s. **Elite Coral Skeleton** (tâm, −4/0, giữa Foxy và lối ra, 0 s); 3 Coral Skeleton quanh Foxy: −5/3 (2 s), 5/3 (2,25 s), 0/−5,5 (2,5 s) |
 
 ### room_13 Đền Vực Tím
 
@@ -355,7 +395,7 @@ một mỏm đá tách khỏi đảo phải bởi một vực 4,5 m, có cọc n
 
 ### room_24 Đảo Vỡ (ẩn)
 
-Giữ phòng chia mảnh cũ: ba mảnh nối bằng lạch, hai đảo nhỏ chỉ móc tới, rương bí mật 30–50 vàng.
+Giữ phòng chia mảnh cũ: một bãi chính liền đất (không còn lạch nước), hai đảo nhỏ chỉ móc tới, rương bí mật 30–50 vàng.
 
 ## Định danh scene
 

@@ -13,10 +13,16 @@ signal dash_started
 signal combat_activity
 signal poison_ticked(applied_hp: float)
 signal dizzy_started(duration_seconds: float)
+signal mist_vision_started(duration_seconds: float)
+signal mist_vision_ended
+signal speed_boost_started(duration_seconds: float, multiplier: float)
+signal speed_boost_ended
 
 const DIALOGUE_STATE_PRIORITY: int = 20
-const DIZZY_OVERLAY_SCRIPT: Script = preload("res://gameplay/player/effects/dizzy_swirl_overlay.gd")
-const VENOM_INK_OVERLAY_NAME := &"BlubberbeardVenomOverlay"
+## Above Hit (50), so nothing pulls Foxy out of the fall while the screen closes.
+const VOID_FALL_STATE_PRIORITY: int = 60
+const VENOM_INK_OVERLAY_NAME := PlayerStatusOverlays.VENOM_INK_OVERLAY_NAME
+const SPORE_WAVE_OVERLAY_NAME := PlayerStatusOverlays.SPORE_WAVE_OVERLAY_NAME
 const POISON_STATUS_HOLD_SECONDS: float = 1.6
 const MIN_SNARE_MOVE_SPEED_MULTIPLIER: float = 0.2
 const WHIRLWIND_HIT_STUN_SECONDS: float = 0.52
@@ -71,9 +77,13 @@ var pending_hit_spiral_strength: float = 0.0
 var poison_remaining: float = 0.0
 var dizzy_remaining: float = 0.0
 var snare_remaining: float = 0.0
+var mist_vision_remaining: float = 0.0
+var speed_boost_remaining: float = 0.0
 var pending_free_dash: bool = false
 var pending_free_dash_direction: Vector3 = Vector3.ZERO
 var blocked: bool = false
+## Set while Foxy drops into the void and the screen closes; see begin_void_fall.
+var falling_into_void: bool = false
 ## Applied by environmental surfaces to ordinary ground movement only.
 var environment_move_speed_multiplier: float = 1.0
 ## Hệ số quãng đường dash do địa hình cung cấp; được lấy khi bắt đầu dash.
@@ -89,6 +99,8 @@ var _casting_charm: CharmEffect
 var _charm_grapple_tween: Tween
 var _post_hit_invulnerability_remaining: float = 0.0
 var _suppress_next_hit_reaction: bool = false
+var _swamp := PlayerSwampStatus.new()
+var _debug_hud := PlayerDebugHud.new(self)
 
 @onready var visual: PlayerVisual = $Visual
 @onready var fsm: Fsm = $FSM
@@ -118,67 +130,11 @@ func _ready() -> void:
 	get_node("/root/GameManager").register_player(self)
 	# GameManager applies the debug grant before the button reads its state. This
 	# keeps the label correct after entering a new map.
-	_setup_debug_charm_button()
-	_setup_debug_scene_label()
-
-
-func _setup_debug_charm_button() -> void:
-	if not is_instance_valid(debug_grant_charms_button):
-		return
-	debug_grant_charms_button.visible = OS.is_debug_build()
-	debug_grant_charms_button.text = (
-		"Clear All Charms"
-		if is_instance_valid(charm_socket_manager) and charm_socket_manager.debug_all_charms_owned()
-		else "Grant All Charms"
-	)
-	if (
-		OS.is_debug_build()
-		and not debug_grant_charms_button.pressed.is_connected(_on_debug_grant_all_charms_pressed)
-	):
-		debug_grant_charms_button.pressed.connect(_on_debug_grant_all_charms_pressed)
-
-
-## Debug builds show which scene Foxy is standing in, under the debug charm button.
-func _setup_debug_scene_label() -> void:
-	if not is_instance_valid(debug_scene_label):
-		return
-	debug_scene_label.visible = OS.is_debug_build()
-	if not OS.is_debug_build():
-		return
-	if not get_tree().scene_changed.is_connected(_update_debug_scene_label):
-		get_tree().scene_changed.connect(_update_debug_scene_label)
-	# current_scene is assigned after the new room's _ready, so read it on the next idle step.
-	_update_debug_scene_label.call_deferred()
-
-
-func _update_debug_scene_label() -> void:
-	if not is_instance_valid(debug_scene_label):
-		return
-	var scene := get_tree().current_scene
-	if scene == null:
-		scene = owner
-	var scene_name := "-"
-	if scene != null:
-		scene_name = (
-			scene.scene_file_path.get_file().get_basename()
-			if not scene.scene_file_path.is_empty()
-			else String(scene.name)
-		)
-	debug_scene_label.text = "Scene: %s" % scene_name
-
-
-func _on_debug_grant_all_charms_pressed() -> void:
-	if not is_instance_valid(charm_socket_manager):
-		return
-	var granted := charm_socket_manager.debug_toggle_all_charms()
-	var game_manager := get_node_or_null("/root/GameManager")
-	if game_manager != null and game_manager.has_method("set_debug_all_charms_granted"):
-		game_manager.set_debug_all_charms_granted(granted)
-	if is_instance_valid(debug_grant_charms_button):
-		debug_grant_charms_button.text = "Clear All Charms" if granted else "Grant All Charms"
+	_debug_hud.setup()
 
 
 func _exit_tree() -> void:
+	_debug_hud.cleanup()
 	get_node("/root/GameManager").unregister_player(self)
 
 
@@ -195,7 +151,13 @@ func _setup_stats() -> void:
 
 	if is_instance_valid(stamina):
 		stamina.stamina_changed.connect(_on_stamina_changed)
-		stamina.init(data.max_sp, data.stamina_regen_rate, data.stamina_regen_delay)
+		stamina.init(
+			data.max_sp,
+			data.stamina_regen_rate,
+			data.stamina_regen_delay,
+			data.stamina_regen_ramp,
+			data.stamina_regen_max_rate
+		)
 
 
 # HitBox gây damage, HurtBox nhận damage
@@ -314,6 +276,60 @@ func apply_snare(duration_seconds: float, speed_multiplier: float = 0.75) -> voi
 	snare_remaining = maxf(snare_remaining, duration_seconds)
 
 
+func apply_mist_vision(duration_seconds: float) -> void:
+	_swamp.apply_mist_vision(self, duration_seconds)
+
+
+func has_mist_vision() -> bool:
+	return not dead and mist_vision_remaining > 0.0
+
+
+func apply_speed_boost(duration_seconds: float, multiplier: float = 1.45) -> void:
+	_swamp.apply_speed_boost(self, duration_seconds, multiplier)
+
+
+func has_speed_boost() -> bool:
+	return _swamp.has_speed_boost(self)
+
+
+func set_dash_blocked_by(source_id: int, is_blocked: bool) -> void:
+	_swamp.set_dash_blocked_by(self, source_id, is_blocked)
+
+
+func is_dash_blocked() -> bool:
+	return _swamp.is_dash_blocked(self)
+
+
+## Triggers the wavy purple astigmatic screen distortion for swamp spore traps.
+func apply_swamp_spore_wave(
+	duration_seconds: float,
+	strength: float = 0.85,
+	wave_color: Color = Color(0.68, 0.24, 0.96, 1.0),
+	glow_color: Color = Color(0.95, 0.58, 1.0, 1.0),
+) -> void:
+	if not dead and duration_seconds > 0.0:
+		PlayerStatusOverlays.trigger_spore_wave(
+			self, duration_seconds, strength, wave_color, glow_color
+		)
+
+
+## Marks whether Foxy is traversing mud terrain (suppresses dry dust and drives bog step FX).
+func set_in_mud_by(source_id: int, in_mud: bool) -> void:
+	_swamp.set_in_mud_by(source_id, in_mud)
+
+
+func is_in_mud() -> bool:
+	return _swamp.is_in_mud(self)
+
+
+func set_surface_move_modifier(source_id: int, multiplier: float) -> void:
+	_swamp.set_surface_move_modifier(source_id, multiplier, MIN_SNARE_MOVE_SPEED_MULTIPLIER)
+
+
+func clear_surface_move_modifier(source_id: int) -> void:
+	_swamp.clear_surface_move_modifier(source_id)
+
+
 func is_suppressing_hit_reaction() -> bool:
 	return _suppress_next_hit_reaction
 
@@ -333,7 +349,7 @@ func receive_damage(damage: DamageContext) -> float:
 		return 0
 	if is_instance_valid(damage.source) and damage.source_team == team:
 		return 0
-	var is_poison_tick := damage.tag == &"poison"
+	var is_poison_tick := damage.tag == &"poison" or damage.tag == &"swamp_spore_poison"
 	if not is_poison_tick:
 		if _post_hit_invulnerability_remaining > 0.0:
 			return 0
@@ -370,11 +386,9 @@ func _apply_poison_damage_tick(damage: DamageContext, amount: float) -> float:
 	var applied_hp := hp.take_damage(amount)
 	_suppress_next_hit_reaction = false
 	if applied_hp > 0.0:
-		var overlay := get_node_or_null(NodePath(VENOM_INK_OVERLAY_NAME))
-		var overlay_active: bool = (
-			overlay != null and overlay.has_method("is_active") and bool(overlay.call("is_active"))
-		)
-		_apply_poison_status(not was_poisoned or not overlay_active)
+		var use_spore_wave := damage.tag == &"swamp_spore_poison"
+		var ink_active := not use_spore_wave and PlayerStatusOverlays.is_venom_ink_active(self)
+		_apply_poison_status(not use_spore_wave and (not was_poisoned or not ink_active))
 		poison_ticked.emit(applied_hp)
 		if is_instance_valid(charm_socket_manager):
 			charm_socket_manager.dispatch_event(&"damage_received", [damage, applied_hp])
@@ -385,7 +399,14 @@ func _apply_poison_status(show_ink_splash: bool) -> void:
 	poison_remaining = maxf(poison_remaining, POISON_STATUS_HOLD_SECONDS)
 	apply_dizzy(POISON_STATUS_HOLD_SECONDS)
 	if show_ink_splash:
-		_trigger_venom_ink_splash()
+		PlayerStatusOverlays.trigger_venom_ink(
+			self,
+			venom_ink_color,
+			venom_ink_spread_seconds,
+			venom_ink_hold_seconds,
+			venom_ink_fade_seconds,
+			venom_ink_opacity
+		)
 
 
 func _prepare_incoming_hit_motion(damage: DamageContext) -> void:
@@ -402,22 +423,6 @@ func _prepare_incoming_hit_motion(damage: DamageContext) -> void:
 		pending_hit_tangent_direction = Vector3.ZERO
 
 
-func _trigger_venom_ink_splash() -> void:
-	var overlay := get_node_or_null(NodePath(VENOM_INK_OVERLAY_NAME))
-	if overlay == null:
-		overlay = DIZZY_OVERLAY_SCRIPT.new()
-		overlay.name = VENOM_INK_OVERLAY_NAME
-		add_child(overlay)
-	overlay.splash(
-		false,
-		venom_ink_color,
-		venom_ink_spread_seconds,
-		venom_ink_hold_seconds,
-		venom_ink_fade_seconds,
-		venom_ink_opacity
-	)
-
-
 func _physics_process(delta: float) -> void:
 	_post_hit_invulnerability_remaining = maxf(0.0, _post_hit_invulnerability_remaining - delta)
 	poison_remaining = maxf(0.0, poison_remaining - delta)
@@ -425,6 +430,7 @@ func _physics_process(delta: float) -> void:
 	snare_remaining = maxf(0.0, snare_remaining - delta)
 	if snare_remaining <= 0.0:
 		_snare_move_speed_multiplier = 1.0
+	_swamp.step_timers(self, delta)
 	dash_buffer_remaining = maxf(0.0, dash_buffer_remaining - delta)
 	attack_buffer_remaining = maxf(0.0, attack_buffer_remaining - delta)
 	if attack_buffer_remaining <= 0.0:
@@ -575,6 +581,7 @@ func is_charm_casting() -> bool:
 func is_gameplay_input_blocked() -> bool:
 	return (
 		blocked
+		or falling_into_void
 		or potion_selection_active
 		or (is_instance_valid(inventory_ui) and inventory_ui.is_open())
 	)
@@ -587,8 +594,13 @@ func _get_active_camera() -> Camera3D:
 
 
 func request_dash() -> void:
-	if not dead and not is_gameplay_input_blocked() and not is_charm_casting():
-		dash_buffer_remaining = data.dash_buffer_duration
+	if dead or is_gameplay_input_blocked() or is_charm_casting():
+		return
+	if is_dash_blocked():
+		dash_buffer_remaining = 0.0
+		action_rejected.emit(&"dash")
+		return
+	dash_buffer_remaining = data.dash_buffer_duration
 
 
 func request_attack(action: StringName = &"normal") -> void:
@@ -645,27 +657,22 @@ func _get_mouse_target() -> Variant:
 
 # Không đổi vũ khí khi đang đánh, dash, bị hit hoặc chết
 func can_equip_weapon() -> bool:
-	if dead or not is_instance_valid(fsm):
-		return false
-	# Kiểm tra cả state hiện tại và state đang chờ, ví dụ vừa bị hit
-	var allowed_states := ["idle", "run", "fall"]
-	for state: FsmState in [fsm.current_state, fsm.next_state]:
-		if state == null:
-			continue
-		if state.name.to_lower() not in allowed_states:
-			return false
-	return true
+	return not dead and _are_fsm_states_allowed(["idle", "run", "fall"])
 
 
 # Cho phép state Attack gọi controller, nhưng không đánh khi rơi hoặc bị ngắt
 func can_start_weapon_attack() -> bool:
-	if dead or is_charm_casting() or not is_on_floor() or not is_instance_valid(fsm):
+	if dead or is_charm_casting() or not is_on_floor():
 		return false
-	var allowed_states := ["idle", "run", "attack"]
+	return _are_fsm_states_allowed(["idle", "run", "attack"])
+
+
+func _are_fsm_states_allowed(allowed_states: Array[String]) -> bool:
+	if not is_instance_valid(fsm):
+		return false
+	# Kiểm tra cả state hiện tại và state đang chờ, ví dụ vừa bị hit
 	for state: FsmState in [fsm.current_state, fsm.next_state]:
-		if state == null:
-			continue
-		if state.name.to_lower() not in allowed_states:
+		if state != null and state.name.to_lower() not in allowed_states:
 			return false
 	return true
 
@@ -713,6 +720,11 @@ func apply_charm_grapple_pull(
 	_charm_grapple_tween.tween_property(self, "global_position", destination, duration)
 	_charm_grapple_tween.tween_callback(_on_charm_grapple_finished)
 	return true
+
+
+## True while Tide Grapple is pulling Foxy, often through the air over a gap.
+func is_grapple_pulling() -> bool:
+	return _charm_grapple_tween != null and _charm_grapple_tween.is_valid()
 
 
 # Đổi bộ xử lý đòn đánh cùng animation tương ứng
@@ -827,7 +839,11 @@ func notify_hit(duration: float = -1.0) -> void:
 	else:
 		pending_hit_duration = maxf(0.01, duration)
 	cancel_attack()
+	if not is_instance_valid(fsm):
+		return
 	var hit_state := fsm.states.get("hit") as FsmState
+	if hit_state == null:
+		return
 	if fsm.current_state == hit_state:
 		hit_state.timer = pending_hit_duration
 	else:
@@ -843,6 +859,8 @@ func die() -> void:
 	dizzy_remaining = 0.0
 	snare_remaining = 0.0
 	_snare_move_speed_multiplier = 1.0
+	_swamp.reset(self)
+	PlayerStatusOverlays.clear_spore_wave(self)
 	if is_instance_valid(potion_selector):
 		potion_selector.cancel_selection()
 	if is_instance_valid(inventory_ui):
@@ -860,6 +878,51 @@ func die() -> void:
 	cancel_attack()
 	set_horizontal_velocity(Vector3.ZERO)
 	fsm.change_state(fsm.states.get("death") as FsmState)
+
+
+## Foxy has gone over an edge into the void: controls, attacks and incoming hits stop while
+## she keeps falling under gravity. The room ends it with finish_void_fall or a death.
+func begin_void_fall() -> void:
+	if dead or falling_into_void:
+		return
+	falling_into_void = true
+	clear_gameplay_input()
+	cancel_attack()
+	pending_free_dash = false
+	if _charm_grapple_tween != null and _charm_grapple_tween.is_valid():
+		_charm_grapple_tween.kill()
+	_charm_grapple_tween = null
+	if is_instance_valid(_casting_charm):
+		_casting_charm.cancel_active()
+	if is_instance_valid(hurtbox):
+		hurtbox.enabled = false
+	set_horizontal_velocity(Vector3.ZERO)
+	fsm.change_state(fsm.states.get("fall") as FsmState, VOID_FALL_STATE_PRIORITY)
+
+
+## Puts Foxy back on solid ground at `at` and costs `damage` HP, flinching on the spot (no
+## push back towards the edge) with the usual post-hit grace. Damage that would empty the
+## HP bar is a death instead, which the Death state turns into a campfire respawn.
+func finish_void_fall(at: Vector3, damage: float) -> void:
+	if not falling_into_void or dead:
+		return
+	if damage > 0.0 and hp.get_current_hp() <= damage:
+		hp.take_damage(damage)
+		return
+	falling_into_void = false
+	global_position = at
+	velocity = Vector3.ZERO
+	reset_physics_interpolation()
+	if is_instance_valid(hurtbox):
+		hurtbox.enabled = true
+	_post_hit_invulnerability_remaining = post_hit_invulnerability_duration
+	if damage <= 0.0:
+		return
+	pending_hit_direction = Vector3.ZERO
+	pending_hit_knockback_multiplier = 0.0
+	pending_hit_spiral_strength = 0.0
+	pending_hit_tangent_direction = Vector3.ZERO
+	hp.take_damage(damage)
 
 
 func cancel_attack() -> void:
@@ -883,6 +946,7 @@ func _get_move_speed() -> float:
 	if is_instance_valid(charm_socket_manager):
 		charm_socket_manager.modify_stats(stats)
 	var status_speed_mult := _get_status_move_speed_multiplier()
+	var swamp_mult := _swamp.get_move_speed_multiplier(self)
 	# Thứ tự stat: base -> tổng flat -> tích multiplier -> clamp.
 	return maxf(
 		0.0,
@@ -891,6 +955,7 @@ func _get_move_speed() -> float:
 			* stats[&"move_speed_multiplier"]
 			* environment_move_speed_multiplier
 			* status_speed_mult
+			* swamp_mult
 		)
 	)
 

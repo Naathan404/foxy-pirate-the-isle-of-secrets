@@ -95,6 +95,7 @@ static func _create_purple_spore_texture() -> ImageTexture:
 
 
 func _ready() -> void:
+	add_to_group(TimeDilation.GROUP)
 	add_to_group(POISON_CLOUD_GROUP)
 	_build_query_shape()
 	_build_ground_mist()

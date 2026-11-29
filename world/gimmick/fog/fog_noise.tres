@@ -1,0 +1,15 @@
+[gd_resource type="NoiseTexture2D" format=3 uid="uid://c1lk1f0f6tpx7"]
+
+[sub_resource type="FastNoiseLite" id="fog_noise_source"]
+noise_type = 0
+frequency = 0.014
+fractal_octaves = 4
+fractal_lacunarity = 2.05
+fractal_gain = 0.52
+
+[resource]
+width = 256
+height = 256
+noise = SubResource("fog_noise_source")
+seamless = true
+seamless_blend_skirt = 0.15

@@ -180,7 +180,10 @@ Mở scene tương ứng, chọn node root, thay thông số và lưu scene trư
 
 `BowVolley → Charge Presentation → Charge Vfx Scene` trỏ tới scene tụ lực.
 `BowArrow → Hit Feedback → Impact Scene` và `Trail → Trail Scene` trỏ tới scene
-va chạm và vệt sáng. Các trường này có default PackedScene nên scene cung hiện có
+va chạm và vệt sáng. `BowArrow → Trail → Fire Trail Scene` (mặc định
+`Blue_Fire_Trail.tscn`) là vệt lửa xanh sau mũi tên, chạy qua `ProjectileFireTrail`
+(`gameplay/weapons/projectile_fire_trail.gd`, dùng chung với dao ném); đầu vệt neo ở
+`fire_trail_anchor_pixel` trên `Arrow.png`. Các trường này có default PackedScene nên scene cung hiện có
 không cần gán lại. Charge và impact dùng chung thuật toán mesh, không dùng chung
 scene để chỉnh màu/vòng của một loại không ảnh hưởng loại kia.
 
@@ -311,8 +314,8 @@ dash hủy ngắm để né.
 Dấu ngắm là `assets/vfx/aim_telegraph/Aim_Telegraph.tscn` (`AimTelegraph`), do
 `WeaponController` tạo khi ngắm/charge, dài bằng `range_units` sau forge. Mũi tên
 sáng dần từ gốc tới mũi: đòn `hold_to_charge` theo `charge_seconds`, đòn ngắm thường
-theo windup đã rèn. Đòn không giữ ngắm nhưng có hướng (như Lightning Pierce của
-Harpoon) bật `AttackData.show_aim_telegraph` để hiện dấu này trong windup.
+theo windup đã rèn. Đòn không giữ ngắm nhưng có hướng
+bật `AttackData.show_aim_telegraph` để hiện dấu này trong windup.
 
 Animation kéo/nạp, nhả và hồi phục được đồng bộ theo từng pha của controller,
 không giữ pose kéo cố định hoặc cắt bỏ startup khi thả. `charge_seconds` vẫn là

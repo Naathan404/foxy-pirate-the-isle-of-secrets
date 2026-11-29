@@ -1,6 +1,6 @@
 # Charm System - Business Logic
 
-Catalog ngày 27/11/2026 có 25 charm, tất cả đều playable.
+Catalog ngày 28/11/2026 có 25 charm, tất cả đều playable.
 [Bảng thông số và từng ô Sheet Config cần cập nhật](../../plans/charm-gamefeel-playtest.md).
 
 ## 1. Mục đích và phạm vi
@@ -49,6 +49,47 @@ flowchart LR
 
 Nguồn dữ liệu cân bằng duy nhất là các `.tres` trong
 `gameplay/charms/charm_data`. Effect script không được giữ một bản balance riêng.
+
+### Kraken's March — phần thưởng Blubberbeard
+
+- ID `kraken_march`, Active, 125 SP, hồi chiêu 12 giây. Cân bằng trong
+  `gameplay/charms/charm_data/kraken_march.tres`.
+- Nhận từ **rương thưởng boss** sau khi hạ Blubberbeard ở `room_08`: là một mục `item_drops`
+  tỉ lệ 100% trong `gameplay/bosses/blubberbeard/reward_chest.tscn`, rơi khi mở rương
+  cùng Chìa khóa Thủy Triều, nhật ký và vàng.
+  Nhặt để chạy màn hấp thụ Charm hiện có; không chiếm ô túi đồ. Nếu chưa nhặt, rương đã
+  mở bày lại Charm mỗi lần vào phòng cho tới khi sở hữu, kể cả save đã mở rương trước
+  bản cập nhật.
+  Ownership và loadout dùng snapshot Charm hiện có, không đổi schema save.
+- Chốt hướng/vị trí chuột lúc kích hoạt, tối đa 7 xúc tu trên đường dài 8,4 đơn vị.
+  Vận 0,35 giây, trong lúc đó vết nứt chạy dọc đường làm báo trước; các xúc tu trồi cách
+  nhau 0,08 giây. Đường dừng trước tường hoặc vực; điểm ngắm quá gần hoặc không có nền
+  hợp lệ không tiêu hao SP/hồi chiêu.
+- **Đợt trồi** gây 3 lần sát thương vũ khí, đẩy ra khỏi gốc xúc tu và choáng quái thường
+  1 giây. Mỗi enemy chỉ trúng một lần trong cả đợt dù vùng nổ chồng nhau; boss nhận damage
+  nhưng miễn choáng. Xúc tu cuối là xúc tu khổng lồ: cao hơn, bán kính nổ và lực đẩy
+  nhân `finale_scale` (1,45).
+- Đợt trồi đập vỡ vật phá được có tối đa `prop_break_max_hp` (10) HP; vật bền hơn không
+  bị đụng tới. Cú quật không ảnh hưởng đồ vật.
+- Sau đó mỗi xúc tu canh giữ 6 giây, tìm enemy trong 2,1 đơn vị, báo đòn 0,3 giây rồi
+  quật gây 0,9 lần sát thương, nghỉ 1,3 giây. Mỗi cú trúng mỗi actor tối đa một lần dù có
+  nhiều hurtbox; không đánh enemy xuyên tường, không gây sát thương Player.
+- Player được di chuyển/dodge sau khi thả đợt đầu. Chết, tháo Charm hoặc chuyển phòng
+  sẽ dọn toàn bộ xúc tu và dấu báo. Boss vẫn nhận damage nhưng giữ miễn đẩy của boss.
+- Phần nhìn theo kiểu xúc tu của Cult of the Lamb, tông đỏ thẫm trên nền đen:
+  - `kraken_tentacle_mesh.gd` + `kraken_tentacle.gdshader`: dải mesh hướng camera quanh một
+    xương sống 3D, nên cú quật chạm đúng đất phía trước từ mọi góc camera. Shader vẽ thân
+    đen, viền lửa đỏ răng cưa chuyển động và giác hút; không dùng sprite sheet.
+  - `kraken_fissure.gd/.gdshader`: một vết nứt liền dọc đường đi, mở khi vận và khép khi
+    xúc tu cuối rút xuống.
+  - `kraken_debris.gd`: đá viền mực văng lên khi trồi, khi quật và khi phá vật.
+  - Hai ngọn nhỏ bên mỗi xúc tu chỉ để trang trí, không dò mục tiêu và không gây damage.
+  - Kích thước xúc tu chỉnh bằng hằng số trong `kraken_tentacle.gd`; màu chỉnh bằng uniform
+    của hai shader và `CRIMSON` / `WINE` trong script.
+- Icon `assets/sprites/charms/kraken_march.png` được đổi palette đỏ/đen từ bản imagegen gốc
+  (prompt ở `assets/sprites/effects/charms/kraken_march_art_prompts.txt`).
+  `kraken_tentacle_sheet.png` không còn được dùng.
+  Động tác vận của Foxy tái sử dụng bộ frame Glacial Spikes qua clip riêng.
 
 ## 4. Luật dữ liệu và catalog
 
@@ -192,13 +233,13 @@ Khi max HP/SP giảm, current HP/SP bị clamp về max mới và component phá
 
 | Charm | Acquisition | SP | Cooldown | Business effect |
 | --- | --- | ---: | ---: | --- |
-| Arrow Rain | Merchant/enemy drop 5% | 100 | 6 s | Đứng yên tới phát cuối. Bắn 8 mũi trong 1 s, mỗi mũi 1× sát thương cơ bản. |
-| Crescent Cleave | Merchant/enemy drop 5% | 100 | 4 s | Giữ chân qua cú quét 0,12 s, bán nguyệt 180°, bán kính 2,8. Mỗi mục tiêu nhận 2× một lần. |
-| Shadow Lunge | Merchant/enemy drop 5% | 125 | 6 s | Lướt tối đa 5 đơn vị trong 0,18 s, dừng ở địa hình hoặc địch đầu tiên. Đâm 3× và có thể bị ngắt khi nhận đòn. |
-| Buckshot Salvo | Merchant/enemy drop 5% | 150 | 7 s | Giữ chân 0,18 s rồi bắn 8 viên theo 8 hướng, tầm 8 đơn vị, 0,5× mỗi viên. |
-| Tide Grapple | Rương thưởng Raid `room_16` (Coral Valley) | 150 | 5 s | Tầm 7 đơn vị, 2,5× khi móc chạm. Kéo quái nhỏ và choáng 1 s. Kéo Foxy tới cách boss, địch lớn hoặc địa hình 1 đơn vị. Cọc neo (`grapple_post.tscn`) là địa hình móc được, dùng để vượt vực ở các [phòng kỳ quan](../../world/coral_valley_wonder_rooms.md) và là chìa khóa giữa map Coral Valley ([tiến trình](../../systems/coral_valley_progression.md)). |
-| Glacial Spikes | Borelis | 125 | 7 s | Vận 0,28 s. Chốt hướng nhìn lúc nhấn, chông mọc từ gần ra xa theo ba hàng 1–2–3, cách nhau 0,12 s. Mỗi chông kiểm tra va chạm với hurtbox mục tiêu ngay lúc trồi lên. Mỗi mục tiêu nhận 1,5× một lần, quái thường choáng 1 s. |
-| Meteor Strike | Cinderclaw | 250 | 10 s | Vận 0,38 s, ba thiên thạch 2× mỗi viên. Vùng lửa tồn tại 3 s, mỗi giây gây Bleed bằng 2% HP tối đa. Các vùng giao nhau dùng chung một tick cho mỗi mục tiêu. |
+| Arrow Rain | Merchant/enemy drop 5% | 100 | 6 s | Đứng yên tới phát cuối. Bắn 8 mũi trong 1 s, mỗi mũi 1,5× sát thương cơ bản. |
+| Crescent Cleave | Merchant/enemy drop 5% | 100 | 4 s | Giữ chân qua cú quét 0,12 s, bán nguyệt 180°, bán kính 2,8. Mỗi mục tiêu nhận 3× một lần. |
+| Shadow Lunge | Merchant/enemy drop 5% | 125 | 6 s | Lướt tối đa 8 đơn vị trong 0,24 s, **xuyên qua quái** và đâm mỗi con trên đường 4,5× một lần (bán kính trúng 1 đơn vị quanh đường lướt). Chỉ tường và mép phòng chặn lại. Có thể bị ngắt khi nhận đòn. |
+| Buckshot Salvo | Merchant/enemy drop 5% | 150 | 7 s | Giữ chân 0,18 s rồi bắn 8 viên to theo 8 hướng, tốc độ 18, tầm 12 đơn vị, 0,75× mỗi viên. |
+| Tide Grapple | Rương thưởng Raid `room_16` (Coral Valley) | 150 | 5 s | Tầm 10 đơn vị, 4,5× khi móc chạm. Kéo quái nhỏ và choáng 1 s. Kéo Foxy tới cách boss, địch lớn hoặc địa hình 1 đơn vị. Móc trúng vật phá được có tối đa `prop_break_max_hp` (10) HP (san hô, đá, gỗ, cọ, rương) thì vật vỡ ngay, không kéo; vật bền hơn như lửa trại, thuyền xử lý như trước. Cọc neo (`grapple_post.tscn`) là địa hình móc được, dùng để vượt vực ở các [phòng kỳ quan](../../world/coral_valley_wonder_rooms.md) và là chìa khóa giữa map Coral Valley ([tiến trình](../../systems/coral_valley_progression.md)). |
+| Glacial Spikes | Borelis | 125 | 7 s | Vận 0,28 s. Chốt hướng nhìn lúc nhấn, chông mọc từ gần ra xa theo ba hàng 1–2–3, cách nhau 0,12 s. Mỗi chông kiểm tra va chạm với hurtbox mục tiêu ngay lúc trồi lên. Mỗi mục tiêu nhận 2,25× một lần, quái thường choáng 1 s. |
+| Meteor Strike | Cinderclaw | 250 | 10 s | Vận 0,38 s, ba thiên thạch 3× mỗi viên. Vùng lửa tồn tại 3 s, mỗi giây gây Bleed bằng 3% HP tối đa. Các vùng giao nhau dùng chung một tick cho mỗi mục tiêu. |
 | Devil Contract | Queen Seraphina | Toàn bộ SP, cần ≥300 | 20 s | Ký khế ước trong 0,32 s. Trong 10 s sau khi ký, tàn lửa đỏ bao quanh Foxy, sát thương và tốc độ chạy đều ×1,3. Hồi SP tự nhiên và từ vật phẩm đều bị khóa. |
 
 Player sở hữu khóa vận theo effect để một effect kết thúc chỉ trả khóa của chính nó. Foxy tiếp tục chịu trọng lực và nhận đòn trong lúc vận. Hit, chết hoặc tháo charm giải phóng khóa. Hệ thống vẫn nhận thao tác nhả phím của Salute.
@@ -228,11 +269,19 @@ Player sở hữu khóa vận theo effect để một effect kết thúc chỉ t
 
 ### 10.1 Boss reward
 
-Fixed reward dùng definition có nguồn `fixed_boss_reward`. Glacial Spikes, Meteor Strike và Devil Contract là thưởng boss 100%. Tide Grapple có nguồn riêng `fixed_trial_reward`: thưởng cố định trong rương thưởng Raid `room_16` (Coral Valley), nhặt như mọi Charm rơi. Rương boss Blubberbeard giờ cho Chìa khóa Thủy Triều. Checkout có encounter Blubberbeard. Ba boss mới chỉ có thể kiểm tra qua đường grant và pickup.
+Fixed reward dùng definition có nguồn `fixed_boss_reward`. Glacial Spikes, Meteor Strike và Devil Contract là thưởng boss 100%. Tide Grapple có nguồn riêng `fixed_trial_reward`: thưởng cố định trong rương thưởng Raid `room_16` (Coral Valley), nhặt như mọi Charm rơi. Rương boss Blubberbeard cho Chìa khóa Thủy Triều và Kraken's March. Checkout có encounter Blubberbeard. Ba boss mới chỉ có thể kiểm tra qua đường grant và pickup.
 
-Sáu charm chưa có nguồn nhận đã chốt (năm prototype cũ và Adrenaline Surge) nay là playable với
-`drop_chance = 0`: nhặt được từ pickup đặt sẵn, không tự rơi. Adrenaline Surge có nguồn
-`merchant_or_enemy_drop` nên nằm trong shop pool. Anchor đặt ấn tốn 300 SP, HUD hiện phím gọi về trong 5 s. Hồi chiêu 8 s từ lúc gọi về hoặc hết hạn. Whirlpool vận 1,5 s, kéo quái thường và nổ 2,5×, tốn 300 SP, hồi 8 s. Salute giữ chân và tiêu 100 SP/s, nhả phím hoặc cạn SP thì nổ và bắt đầu hồi 6 s. Death Bloom nổ sau 0,32 s khi hạ quái bằng đòn thường, gây 1 HP cho cả Foxy lẫn địch trong bán kính 2. Shadow Renment để bóng ở điểm bắt đầu dash, nổ 1,5× sau 0,5 s trong bán kính 2. Hai passive chưa có nguồn hoặc tỉ lệ nhận trên Sheet.
+Năm prototype cũ chưa có nguồn nhận đã chốt nay là playable với `drop_chance = 0`: nhặt được từ
+pickup đặt sẵn, không tự rơi. Adrenaline Surge đã bị bỏ khỏi game (data, item, icon, effect).
+Anchor đặt ấn tốn 300 SP, HUD hiện phím gọi về trong 5 s. Hồi chiêu 8 s từ lúc gọi về hoặc hết hạn. Whirlpool vận 1,5 s, hút mọi quái thường trong bán kính 6 về tâm (3 → 9 đơn vị/s, mạnh dần, dừng cách tâm 0,7), rồi nổ 3,75× trong bán kính 3,5; tốn 300 SP, hồi 8 s. Vụ nổ phá thẳng vật phá được có tối đa `prop_break_max_hp` (10) HP trong bán kính nổ (san hô, đá, gỗ, cọ, rương); vật bền hơn (lửa trại, thuyền) chỉ nhận sát thương. Vật phá được có tối đa `prop_break_max_hp` HP cũng bị hút về tâm cùng quái (tạm tắt va chạm chắn đường, chỉ trượt trên mặt đất nên không rơi xuống biển); vật bền hơn đứng yên. Salute giữ chân và tiêu 100 SP/s, nhả phím hoặc cạn SP thì nổ 1,5× và bắt đầu hồi 6 s. Death Bloom nổ sau 0,32 s khi hạ quái bằng đòn thường, gây 1,5 HP cho địch trong bán kính 3; không gây sát thương cho Foxy. Shadow Renment để bóng ở điểm bắt đầu dash, nổ 2,25× sau 0,5 s trong bán kính 3. Cả hai hiện chữ `BLOOM` / `SHADOW` trên ô HUD khi đặt, và dùng `CharmBlastVfx` (`gameplay/charms/active/charm_blast_vfx.gd`): vòng trên đất đúng bằng bán kính nổ, lấp dần từ tâm theo thời gian chờ và nhấp nháy nhanh dần; Shadow có bóng Foxy run rẩy trên vũng khói tím rồi vỡ thành mảnh, Bloom có bông hoa nở dần rồi bung cánh. Phần sát thương vẫn ở `DelayedBlastCharm`. Hai passive chưa có nguồn hoặc tỉ lệ nhận trên Sheet.
+
+**Vật phẩm đặc biệt từ rương** (Charm, bản vẽ vũ khí, vật phẩm nhiệm vụ như chìa khóa; không
+gồm ghi chú) có kiểu văng riêng, áp dụng cho mọi `TreasureChest`, kể cả rương boss. Chúng chờ
+đợt xu tung ra, bay cao và chậm hơn rồi rơi cách rương 3,3 đơn vị về phía camera, nhiều món thì
+xòe quạt. Chạm đất có cột sáng và vòng hào quang (`reward_highlight.gd/.gdshader`: đỏ hồng cho
+Charm, vàng cho món còn lại) và tiếng báo; sau 0,9 giây Foxy mới hút được. Thông số chỉnh ở
+nhóm *Showcase Drop* của `item_pickup.tscn`; thời điểm và góc xòe là hằng số `SHOWCASE_*`
+trong `treasure_chest.gd`.
 
 ### 10.2 Shop pool
 
@@ -348,14 +397,33 @@ Collision shape vẫn giữ nhiệm vụ hit detection; VFX không quyết đị
 
 | Charm | Phần nhìn và impact |
 | --- | --- |
-| Arrow Rain | Telegraph vàng, vệt sáng theo hướng bay, tia va chạm từng mũi và nhịp kết mạnh hơn. Hitstop cục bộ lên mục tiêu, không ngắt cả loạt tên. |
+| Arrow Rain | Mỗi mũi rời cung: tiếng dây cung (cao độ lệch ngẫu nhiên), phụt sáng ở tay, rung nhẹ. Mũi tên to hơn, kéo vệt lửa `Fire_Trail`. Mỗi mũi cắm xuống nổ một vòng nhỏ. Vùng rơi là vòng tia nắng vàng (`ArrowRainTelegraph`) đầy dần theo loạt bắn và bùng nổ đúng lúc mũi cuối cắm xuống: rung 7 px, chớp vàng, sóng khúc xạ. Hitstop cục bộ lên mục tiêu, không ngắt cả loạt tên. |
 | Crescent Cleave | Tái sử dụng `MeleeSlashVFX` cho vệt chém 180 độ, lõi sáng và vệt phụ. Hit đầu mỗi lần cast gọi global hitstop 80 ms, rung 8 px. |
-| Shadow Lunge | Vệt năng lượng tím nhiều lớp theo quãng lướt thực tế, burst ở đầu/cuối và va chạm. Hit đầu gọi hitstop 80 ms, rung 8 px. |
-| Buckshot Salvo | Sprite viên đạn kim loại có đuôi lửa tỏa tròn, khói thuốc tại nòng và atlas spark/mảnh đạn khi trúng; hitstop cục bộ khi trúng. |
+| Shadow Lunge | Vệt năng lượng tím theo quãng lướt, dải bóng ma Foxy để lại dọc đường, vòng nổ bóng tối ở đầu và cuối. Mỗi quái trúng: vết chém tím ngang qua, hitstop cục bộ. Quái đầu tiên: rung 6,5 px, chớp tím. Kết thúc có trúng: hitstop toàn cục 50 ms và sóng khúc xạ. |
+| Buckshot Salvo | Viên đạn to (2 đơn vị) kéo vệt lửa `Fire_Trail`. Phát bắn: phụt nòng lớn, vòng nổ cam quanh Foxy, rung 6 px, chớp cam, sóng khúc xạ. Mỗi viên trúng: spark/mảnh đạn và hitstop cục bộ; viên trúng đầu tiên thêm rung 7 px và hitstop toàn cục 40 ms. |
 | Tide Grapple | Móc thép phóng ra cùng dây xích có mắt kim loại. Trúng: flash bám, dây căng theo mục tiêu đang bị kéo rồi thu về. Hụt: móc rỗng chúc xuống, dây chùng và thu về, không có flash trúng. |
-| Abyssal Whirlpool | Các nhánh nước xoắn vào tâm, kết thúc bằng sóng nổ và rung; chỉ hitstop khi có damage thực tế. |
+| Abyssal Whirlpool | Xoáy nước ba nhánh phủ vùng hút 6 đơn vị, giọt nước bị hút từ mép vào, một vòng sáng hơn đánh dấu vùng nổ 3,5. Camera rung nhẹ liên tục, mạnh dần. Nổ: cột nước phun, sóng khúc xạ, chớp xanh, rung 9 px; hitstop 80 ms chỉ khi có damage thực tế. |
 | Dead Man's Anchor | Sprite mỏ neo rơi xuống điểm đặt. Phím gọi về hiện cạnh ô trang bị. Viền lam rút theo chiều kim đồng hồ từ đỉnh ô, theo đúng phần thời gian gọi về còn lại. Sau 2,5 s còn nửa chu vi. Gọi về thành công hoặc hết 5 s thì ô chuyển sang cooldown. Khi gọi về, hiện đường sáng và burst. |
-| Dead Man's Salute | Vòng năng lượng co vào khi charge, bám theo người chơi và mở rộng đúng radius; sóng nổ khi thả, impact tăng theo thời gian charge. |
+| Dead Man's Salute | Khi giữ: vòng tia nắng vàng bám theo Foxy, mở rộng đúng bán kính, lấp đầy theo lực tụ (đầy sau 2,5 s), tia sáng hút từ mép vào; tiếng tick cao dần và rung nhẹ theo nhịp. Khi thả: vòng nổ bung đúng bán kính, mảnh vàng văng ra, chớp vàng, sóng khúc xạ; rung, độ chớp và hitstop tăng theo lực tụ. |
+
+Các charm còn lại cũng có phản hồi qua `CharmFeel`:
+
+| Charm | Bổ sung |
+| --- | --- |
+| Crescent Cleave | Tiếng vung và rung 2,5 px khi chém; cú trúng đầu thêm chớp vàng và sóng khúc xạ. |
+| Glacial Spikes | Rung 4,5 px và tiếng khi dậm; cú trúng đầu thêm chớp băng và hitstop 40 ms. |
+| Meteor Strike | Mỗi lần rơi: vòng nổ lửa đúng bán kính cháy, rung 5 px, sóng khúc xạ; trúng lần đầu thêm chớp cam. |
+| Tide Grapple | Trúng: nổ nhỏ ở mỏ neo, rung 5 px, chớp xanh, hitstop cục bộ 60 ms. |
+| Dead Man's Anchor | Neo cắm: vòng nước nhỏ và rung. Gọi về: vòng nước ở điểm đến, rung, chớp xanh, sóng khúc xạ. |
+| Devil Contract | Kích hoạt: vòng nổ đỏ, rung 6 px, chớp đỏ, sóng khúc xạ toàn màn hình. |
+| Double Strike | Proc: chớp vàng tại mục tiêu, hitstop cục bộ, rung 4 px. |
+| Backstabber | Proc: vết chém tím ngang lưng mục tiêu, hitstop cục bộ, rung 3 px. |
+| Life Steal | Hồi máu: vòng xanh lá quanh Foxy. |
+| Momentum Strike | Nạp: vòng xanh quanh Foxy. Đòn được tăng: rung 3 px. |
+
+Phản hồi va chạm dùng chung qua `CharmFeel` (`gameplay/charms/active/charm_feel.gd`): `shake`, `hitstop`, `local_hitstop`, `flash` (chớp màu qua `CombatScreenFlash` của Foxy, nhóm `combat_screen_flash`), `shockwave` và `sound`. Mỗi lệnh tự bỏ qua khi thiếu autoload hoặc lớp chớp (test headless).
+
+`CharmBlastVfx` (`gameplay/charms/active/charm_blast_vfx.gd`, shader `charm_blast_ground.gdshader` và `charm_blast_sprite.gdshader`) vẽ vùng tác dụng trên đất. Có ba cách dùng: `plant` (đếm ngược rồi `detonate`), `charge` (charm tự đẩy `set_fuse` và `set_radius`, rồi `detonate` hoặc `dismiss`) và `burst` (nổ ngay). Kiểu `SHADOW`, `BLOOM`, `GOLD`, `TIDE`, `SPARK` đổi hoa văn, vật trung tâm (bóng Foxy, bông hoa) và mảnh văng.
 
 `CharmVfx` tại `gameplay/charms/active/charm_vfx.gd/.tscn` dùng
 `charm_energy.gdshader` cho burst, stream, vortex, anchor, charge và telegraph.
@@ -383,17 +451,36 @@ Tốc độ phóng/thu chỉnh bằng `hook_speed` / `return_speed` tại `tide_
 `CharmRuntime.proc_triggered(message, color)` là signal chỉ dành cho presentation.
 Effect phát signal sau khi lợi ích có điều kiện thực sự xảy ra. `EquipmentControl` nối
 signal cho từng runtime đang equip và ngắt khi đổi/tháo Charm hoặc HUD rời scene.
-`gameplay/player/hud/charm_proc_feedback.gd/.tscn` quản lý punch scale 1,3 lần, tint và
-nhãn nổi 0,7 giây. Tween dùng thời gian thực để vẫn rõ trong hitstop; các proc trong
-120 ms được gộp về mặt trình bày để tránh chồng animation.
+`gameplay/player/hud/charm_proc_feedback.gd/.tscn` dựng phần trình bày của một lần kích hoạt:
+- icon chớp trắng rồi nhuộm màu proc, punch scale 1,45 lần, nảy lại;
+- khung ô nảy 1,12 lần;
+- một viền hình thoi màu proc loang ra từ ô;
+- nhãn nổi phía trên ô, font chính của Inventory (`inventory_menu_theme`, Patrick Hand cỡ 26).
+  Nhãn bật to rồi bay lên, giữ khoảng 0,65 giây rồi mờ dần, và tự dịch ngang để không tràn khỏi
+  mép màn hình.
+
+Charm Chủ động có thêm phản hồi riêng. Ba signal trình bày của `CharmRuntime` do
+`CharmRegistry.input_pressed` phát:
+
+| Signal | Khi nào | HUD |
+| --- | --- | --- |
+| `activated` | Charm Chủ động kích hoạt thành công | Tên charm (in hoa) bật lên, icon chớp và phồng 1,6 lần nổi trên lớp hồi chiêu, khung nảy, hai viền hình thoi loang nối nhau. Màu lấy từ màu chủ đạo của icon charm. |
+| `activation_rejected(reason)` | Bấm khi đang hồi chiêu (`cooldown`) hoặc thiếu SP (`cost`) | Ô rung ngang, icon nháy đỏ, chữ nhỏ `NOT READY` / `NO SP`. Các lý do khác (đang thi triển charm khác, effect từ chối) không hiện gì. |
+| `cooldown_ready` | Hồi chiêu chạy về 0, hoặc bị reset | Icon nảy nhẹ 1,18 lần, chớp sáng và một viền mảnh; không có chữ. |
+
+`CharmProcFeedback.bind_runtime` tự nối và ngắt các signal này theo charm đang ở ô.
+
+Lớp phản hồi vẽ trên toàn HUD (`z_index = 20`). Ô đang kích hoạt được nâng lên trong lúc punch,
+nên nhãn và icon phồng không bị các ô bên cạnh che. Các thông số chỉnh trong nhóm Icon, Ring,
+Word và Rejection của scene. Tween dùng thời gian thực để vẫn rõ trong hitstop; các sự kiện
+trong 120 ms được gộp về mặt trình bày để tránh chồng animation.
 
 | Passive | Nhãn / điều kiện |
 | --- | --- |
 | Life Steal | `+1 HP` (hoặc lượng HP thực hồi); chỉ hiện khi `heal()` trả về giá trị dương, không hiện khi đầy HP. Mốc hit vẫn đọc từ resource, hiện là 12. |
 | Double Strike | `DOUBLE!` sau hit gây damage có kết quả proc thành công. |
 | Backstabber | `BACKSTAB` sau hit gây damage được áp dụng bonus đánh sau lưng. |
-| Adrenaline Surge | `RESET +SP` khi kill proc thành công và reset cooldown/hồi SP. |
-| Chaos Collector | `CHAOS READY` khi chính lượng Chaos cộng bởi Charm đưa thanh từ chưa đầy sang đầy; không nhấp nháy ở mọi hit. |
+| Chaos Collector | Mỗi hit thực sự cộng được CP: đốm Chaos (`ChaosMotesVfx`) bay từ quái về Foxy, và ô HUD nảy nhẹ với chữ nhỏ `+2 CP` cộng dồn khi đánh liên tiếp trong 0,9 s (signal `gain_ticked`, nhóm Gain tick của scene). Hit đưa thanh từ chưa đầy sang đầy chỉ hiện `CHAOS READY`. Thanh đã đầy thì không có phản hồi. |
 
 Fortune Leaf chớp xanh ở pickup khi chính phần tăng xác suất tạo ra lượt rơi. Crimson Band chỉ báo BLEED khi bắt đầu chuỗi trên một mục tiêu. Momentum Strike và Skull Cracker báo lúc nạp và lúc gây choáng.
 
@@ -412,7 +499,7 @@ Các file tích hợp của phần presentation:
 | `gameplay/charms/charm_data/` | `arrow_rain.tres`, `tide_grapple.tres` | Timing loạt tên, thời gian bay và tốc độ phóng/thu móc. |
 | `assets/sprites/effects/charms/` | `tide_hook.png`, `tide_chain.png`, `buckshot_projectile.png`, `generation.json` và import tương ứng | Sprite VFX, nguồn và prompt tạo ảnh. |
 | `gameplay/charms/base/` | `charm_runtime.gd` | Signal proc cho UI. |
-| `gameplay/charms/passive/` | `life_steal_effect.gd`, `double_strike_effect.gd`, `backstabber_effect.gd`, `adrenaline_surge_effect.gd`, `chaos_collector_effect.gd` | Phát feedback tại điều kiện thực sự có hiệu lực. |
+| `gameplay/charms/passive/` | `life_steal_effect.gd`, `double_strike_effect.gd`, `backstabber_effect.gd`, `chaos_collector_effect.gd` | Phát feedback tại điều kiện thực sự có hiệu lực. |
 | `gameplay/player/hud/` | `charm_proc_feedback.gd`, `charm_proc_feedback.tscn`, `charm_proc_feedback.gd.uid`, `equipment_control.gd` | Animation icon và kết nối/ngắt runtime theo loadout. |
 | `docs/gameplay/economy/` | `charm_system.md` | Thông số, cách tích hợp và điểm chỉnh sửa. |
 

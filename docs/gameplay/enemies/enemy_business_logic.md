@@ -21,17 +21,40 @@ gameplay/enemies/base/enemy_base.tscn
 | --- | --- | --- |
 | **Crab** | Nhận diện và đuổi player trong vùng hoạt động, chỉ đi ngang hoặc chéo 45°, không bao giờ đi thẳng lên/xuống; tuần tra khi không có mục tiêu. Khi đuổi, Crab đứng sang bên cạnh Foxy rồi kẹp càng (clip `attack`): rung màn hình 6 px và nứt đất nhỏ đúng lúc càng chạm đất. Trúng projectile của player khiến Crab tức giận và tạm mở rộng vùng nhận diện/di chuyển. | **EliteCrab** kế thừa hành vi Crab, giữ telegraph, charge và slam. Charge gồm các đoạn ngang/chéo (Foxy ở thẳng trên/dưới thì lao hai đoạn chéo hình chữ V). Slam có screenshake mạnh, hitstop ngắn, dư chấn và mặt đất nứt tại chỗ càng đập. Một lần khi còn tối đa 50% HP, Elite phóng số trứng ngẫu nhiên; trứng rơi và nở thành Crab thường. |
 | **Hermit Crab** | Tuần tra đến khi thấy Foxy; khóa vị trí Foxy, wind-up rồi dash đến vị trí đã khóa. Contact damage chỉ bật trong lúc dash. Kết thúc mỗi dash phải đứng yên chạy stun (stunned, mặc định 1.6 giây); nếu va người chơi hoặc vật cản thì chạy hit (charge_hit, mặc định 0.84 giây) trước stun. Nếu dash gặp tường hoặc mép rơi, nó dừng damage, quay đầu, xóa target và tạm tắt `TargetDetector` trong `unreachable_target_ignore_duration` (mặc định 2 giây), rồi mới quét lại player. | **EliteHermitCrab** lấy đà một lần, rồi lao ba lần liên tục và khóa lại vị trí Foxy ở đầu mỗi lần; không lấy đà hoặc stun giữa chuỗi. Chỉ sau lần thứ ba mới stun. Trong lúc lao, hitbox phía trước gây damage cho player, phá DestructibleProp và hất enemy khác vuông góc sang bên gần nhất, không gây damage cho enemy. Tường cố định/mép vực ngắt chuỗi an toàn; va tường chạy hit rồi stun. Thân elite xuyên qua player/enemy chỉ trong dash; kết thúc hoặc Hit/Death phải khôi phục va chạm. |
-| **Barrel** | Đứng yên, ngắm player theo hướng liên tục trên mặt phẳng, charge rồi bắn burst; độ lệch và nhịp bắn có thể cấu hình. | **EliteBarrel** bắn nhiều đợt hình quạt trong một lượt thường. Sau số lượt thường được cấu hình, nó chuyển đỏ, phình và rung; lượt tiếp theo bắn nhiều đợt tỏa đều 360°, sau đó bắt đầu đếm lại. |
+| **Barrel** | Đứng yên; thấy player thì charge rồi bắn một loạt 3 viên. Hướng bắn khóa lúc hết charge nên cả loạt bay thẳng một đường (`retarget_each_shot` trên state `Shoot` để ngắm lại từng viên). Đã charge là bắn hết loạt, kể cả khi player rời tầm. | **EliteBarrel** bắn 2 quạt × 4 viên trong một lượt thường, quạt sau lệch nửa khoảng cách để lấp khe quạt trước. Sau số lượt thường được cấu hình, nó chuyển đỏ, phình và rung, rồi sau `charged_cooldown` tự vào lượt 360° (không cần player trong tầm): cảnh báo vòng đỏ 1 s, bắn 4 vòng × 8 viên, tia đầu hướng về player và mỗi vòng xoay so le nửa khoảng cách (`special_volley_stagger`). Sau đó bắt đầu đếm lại. |
 | **Coral Skeleton** | Bắt đầu ngủ; thức dậy khi player vào vùng gần, đuổi và bắn chùm hoặc liên tiếp. Mất mục tiêu thì đi quanh co về vị trí ban đầu, canh gác rồi ngủ lại. | Enemy thường; quy tắc và cấu hình chi tiết trong [business logic Coral Skeleton](./coral_skeleton_business_logic.md). |
 | **Mushroom** | Ngụy trang xen kẽ đi lang thang theo nhịp nhảy; đuổi theo và có thể nhảy xa áp sát, gồng phun mây bào tử độc (tránh sinh chồng lên mây cũ), bật lùi ngắn và phản công khi bị đánh. | **EliteMushroom** giữ toàn bộ chiêu cũ, bổ sung **hai thế đứng chuyển đổi** (`FOOTLESS <-> LEGGED` với bộ bước chân mượt, né đòn/bọc sườn và giữ cự ly), chiêu **Thổi Luồng Khói & Bào Tử Vật Lý** (`SporeStream`) và chiêu cận tử **Đại Bào Tử** (`GreatSpore`: thả bào tử bay lơ lửng đáp xuống thành bãi độc hoặc Trứng Nấm nở ra Mushroom thường). Chi tiết tại [business logic Mushroom](./mushroom_business_logic.md). |
 | **Venom Vine** | Cố định vị trí (không di chuyển, miễn nhiễm knockback), bắt đầu ở `Dormant` trên mặt đất, phát hiện theo 2 vòng cự ly, bắn parabol đón đầu & lệch ngẫu nhiên quanh Player (kèm xác suất `direct_aim_chance = 0.3` ném thẳng đúng vị trí Player khi chưa có vũng axit phủ sẵn) và tránh chồng vũng axit cũ, phản công hoặc chui gốc ngắn (`0.4s`, chui thì phải trồi lên chứ không trốn dưới đất). | **EliteVenomVine** kế thừa `VenomVine` (`21 HP`, `attack_damage = 0.5`, `knockback_resistance = 1.0`, mọi sát thương nhân từ `data.attack_damage`, giữ `direct_aim_chance = 0.0` lệch quanh Player), **bắt đầu `Dormant` trên mặt đất** (kèm node `BurrowPit` chỉnh tay trong scene), tầm phát hiện `10.0m` / tầm bắn `9.2m`, tắt mọi vòng telegraph mặt đất vùng Forest và tắt hoàn toàn hào quang Elite khi đang lặn dưới đất, giữ sát thương độc `<= 0.5 HP/tick`, nâng cấp **Bramble Pod Split**, **Thorny Snare Pool** (axit tím thạch anh + hạt sáng tím qua shader riêng, làm chậm còn `0.28×` nặng hơn độc thường `0.45×` mà không khóa Dash), **Smart Keep-Away Tunnel Relocate** (không dùng mô đất trượt trên cỏ; ẩn thân lâu `1.25s ± 0.35s` + pha ngầm `2.65s`, di chuyển xa ra vùng thoáng `5.4–10.6m` quanh Player ở cự ly ưu tiên `7.2m` thông qua `VenomVineRelocateHelper`; các chấm/đụn đất chỉ **trồi lên rồi chìm xuống tại chỗ** và giảm dần theo 3 nấc HP: `> 75%` `6–9` chấm không chấm giả, `40–75%` `3–4` chấm + `2` nhánh chấm giả + `1` mô đất nhử giả trồi rồi tụt xuống, `<= 40%` `2–3` chấm thật + bụi rung đất + `3` nhánh chấm giả + `2` mô đất nhử giả rồi mới nứt đất trồi lên thật ở `90%`; hễ vừa trồi lên thấy Player là phản phun độc nhanh `0.32s`) và **Lightning Thorn Tendril** (`<= 50% HP`, rễ gai mọc theo đường sấm sét rẽ nhánh dài hơn và animation `1.82s`). |
 
 Các nhóm **Elite Normal Attack**, **Elite Special Attack** và **Elite Charged
 Feedback** trong Inspector của EliteBarrel cấu hình số đợt, số viên, góc bắn,
-nhịp bắn và cảnh báo. Một lượt thường bị ngắt không được tính; nếu lượt đặc
-biệt bị ngắt trước khi hoàn tất, Elite giữ trạng thái tích lũy và thử lại khi có
-thể tấn công. Damage của các viên vẫn lấy từ dữ liệu Elite.
+nhịp bắn và cảnh báo; state `Scattershot` giữ thời gian cảnh báo thường/360°,
+`cooldown` và `charged_cooldown`. Khi đã vào cảnh báo, lượt luôn bắn hết dù player
+rời tầm; chỉ chết hoặc bị đổi state mới ngắt. Một lượt thường bị ngắt không được
+tính; nếu lượt đặc biệt bị ngắt trước khi hoàn tất, Elite giữ trạng thái tích lũy
+và tự thử lại sau cooldown. Damage của các viên vẫn lấy từ dữ liệu Elite.
 Ngưỡng trong script mặc định là 5 lượt; scene EliteBarrel hiện cấu hình 3 lượt.
+
+**Tầm gần của EliteBarrel.** Miệng thùng cao hơn hurtbox của Foxy nên đạn chỉ trúng khi đã bay
+đủ xa để hạ xuống. Ba cơ chế che vùng mù đó:
+
+- **Xịt mực sát miệng:** mỗi quạt xịt thêm hình nón mực xuống đất, tầm `point_blank_radius`
+  (4,8), góc `point_blank_arc_degrees` (110°). Cảnh báo là hình nón tô đầy trong lúc telegraph.
+- **Ink Slam** (state `Slam`, `states/elite_barrel_slam.gd`): Foxy vào trong
+  `slam_trigger_radius` (3,6) thì thùng nện ngay, không chờ cooldown loạt đạn. Vận 0,75 giây
+  trên vòng cảnh báo bán kính `slam_radius` (4,9), nhảy 0,3 giây, nện: gây một đòn, đẩy
+  văng (`slam_push_multiplier`) kèm làm chậm và mực dính màn hình. Sau đó khựng 0,9 giây để
+  phản công. Hồi `slam_cooldown` (4,5 giây); mỗi cú tính là một lượt thường cho việc tích lũy.
+  Chỉ hình ảnh nhảy lên, thân và hurtbox ở yên. Bị ngắt hoặc chết thì cảnh báo được dọn.
+- **Bùng mực mở đầu lượt 360°:** cảnh báo vòng đầy, nổ cùng bán kính Ink Slam rồi mới bắn
+  các vòng. Đã tích đủ thì không dùng Slam. `special_spawn_radius` là 1,2 để đạn kịp hạ tới
+  tầm người ngay ngoài vùng nổ; đổi bán kính nổ, điểm sinh hoặc vật lý đạn thì phải kiểm tra
+  lại để không hở khoảng trúng.
+
+Đòn bùng không xuyên tường (`WORLD`), chỉ trúng Player cùng cao độ; miễn nhiễm sau đòn của
+Foxy ngăn đạn và mực xịt trúng hai lần. VFX ở `elite_barrel_ink_vfx.gd` và
+`elite_barrel_ink_zone.gdshader` (cảnh báo, sóng mực, vũng loang), tái dùng tóe mực
+`barrel_bullet_impact.tscn`.
 
 Đạn Barrel là cục mực (`barrel_Projectiles.png`) quay theo hướng bay, rung nhẹ khi bay và
 méo dẹt khi nảy. Mỗi loạt bắn phụt mực ở miệng (`barrel_muzzle_ink.tscn`, to theo
