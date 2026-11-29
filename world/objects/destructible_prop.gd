@@ -215,7 +215,7 @@ func receive_damage(damage: DamageContext) -> float:
 	)
 	if not accepted_team:
 		return 0.0
-	return _apply_damage(damage.amount_hp)
+	return _apply_damage(damage.amount_hp, damage)
 
 
 ## While something drags the prop along (Abyssal Whirlpool) it stops blocking movement, so
@@ -230,7 +230,7 @@ func break_from_impact() -> void:
 	_apply_damage(max_hp)
 
 
-func _apply_damage(amount_hp: float) -> float:
+func _apply_damage(amount_hp: float, damage: DamageContext = null) -> float:
 	if _destroyed:
 		return 0.0
 	var applied_hp := _health.take_damage(amount_hp)
