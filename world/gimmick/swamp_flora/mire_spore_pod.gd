@@ -7,7 +7,7 @@ extends SwampFloraPlant
 @export_range(0.0, 15.0, 0.25, "suffix:s") var debuff_duration_seconds: float = 3.2
 @export_range(0.2, 1.0, 0.05) var snare_speed_multiplier: float = 0.45
 @export_range(0.0, 5.0, 0.25) var hazard_damage_hp: float = 0.5
-@export_range(0.0, 15.0, 0.25, "suffix:m/s") var knockback_speed_mps: float = 7.5
+@export_range(0.0, 15.0, 0.25, "suffix:m/s") var knockback_speed_mps: float = 0.0
 @export_range(0.0, 1.0, 0.02, "suffix:s") var knockback_duration_seconds: float = 0.24
 
 

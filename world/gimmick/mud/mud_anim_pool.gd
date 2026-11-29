@@ -19,6 +19,7 @@ const SURFACE_SPRITE_OFFSET_Y: float = 0.055
 var _zone_size := Vector2(10.0, 6.5)
 var _use_ellipse: bool = true
 var _ellipse_ratio: float = 0.92
+var _local_circles := PackedVector3Array()
 var _bubble_slots: Array[Dictionary] = []
 var _splash_slots: Array[Dictionary] = []
 var _spread_slots: Array[Dictionary] = []
@@ -38,10 +39,12 @@ func configure(
 	bubble_pool_size: int,
 	splash_pool_size: int,
 	spread_pool_size: int,
+	local_circles: PackedVector3Array = PackedVector3Array(),
 ) -> void:
 	_zone_size = zone_size
 	_use_ellipse = use_ellipse
 	_ellipse_ratio = ellipse_ratio
+	_local_circles = local_circles
 	if _bubble_slots.is_empty():
 		_init_pool(
 			_bubble_slots,
@@ -254,6 +257,11 @@ func _advance_slots(pool: Array[Dictionary], delta: float) -> void:
 
 
 func _pick_random_local_point() -> Vector3:
+	if not _local_circles.is_empty():
+		var circle := _local_circles[_rng.randi_range(0, _local_circles.size() - 1)]
+		var angle := _rng.randf_range(0.0, TAU)
+		var dist := sqrt(_rng.randf()) * maxf(circle.z * 0.78, 0.15)
+		return Vector3(circle.x + cos(angle) * dist, 0.0, circle.y + sin(angle) * dist)
 	var half_x := _zone_size.x * 0.40
 	var half_z := _zone_size.y * 0.40
 	for _attempt in range(8):

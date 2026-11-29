@@ -10,7 +10,7 @@ const GUST_SHAKE_PIXELS: float = 2.6
 
 @export_group("Movement Surge")
 @export var launch_mode: LaunchMode = LaunchMode.AWAY_FROM_PLANT
-@export_range(0.0, 25.0, 0.25, "suffix:m/s") var push_speed_mps: float = 15.5
+@export_range(0.0, 25.0, 0.25, "suffix:m/s") var push_speed_mps: float = 0.0
 @export_range(0.0, 1.5, 0.02, "suffix:s") var push_duration_seconds: float = 0.44
 @export_range(0.0, 20.0, 0.5, "suffix:s") var speed_boost_duration_seconds: float = 5.0
 @export_range(1.0, 2.5, 0.05) var speed_boost_multiplier: float = 1.5

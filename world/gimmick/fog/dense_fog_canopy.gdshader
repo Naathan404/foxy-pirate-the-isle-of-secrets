@@ -17,7 +17,7 @@ uniform float fog_time = 0.0;
 uniform float player_eye_height = 0.9;
 uniform vec2 sightline_step_local_xz = vec2(0.0, 1.0);
 uniform float reveal_softness : hint_range(0.1, 10.0) = 2.6;
-uniform float cleared_residual_opacity : hint_range(0.0, 0.75) = 0.22;
+uniform float cleared_residual_opacity : hint_range(0.0, 0.75) = 0.20;
 
 varying vec3 local_pos;
 varying vec3 world_pos;
@@ -75,23 +75,23 @@ void fragment() {
 		discard;
 	}
 
-	// Smoothly ramp fog opacity outward right from player's position to full opacity.
+	// Smoothly ramp fog opacity outward with billowing cloud wisps instead of a hard oval cut.
 	float dy = (slice_height_meters + local_pos.y) - player_eye_height;
 	vec2 proj_local_xz = local_pos.xz - sightline_step_local_xz * dy;
-	vec2 uv_jitter = vec2((cloud_field - 0.5) * (reveal_softness * 0.44)) / max(field_span, vec2(1.0));
+	float jitter_span = max(reveal_softness * 0.52, 0.55);
+	vec2 uv_jitter = vec2((cloud_field - 0.5) * jitter_span) / max(field_span, vec2(1.0));
 	vec2 field_uv = clamp(proj_local_xz / max(field_span, vec2(1.0)) + vec2(0.5) + uv_jitter, vec2(0.002), vec2(0.998));
 	float field_val = texture(fog_field_texture, field_uv).r;
-	float rim_curl = (cloud_field - 0.5) * 0.34 * (1.0 - abs(field_val * 2.0 - 1.0));
+	float rim_curl = (cloud_field - 0.5) * 0.44 * sin(clamp(field_val, 0.0, 1.0) * 3.14159);
 	float field_soft = clamp(field_val + rim_curl, 0.0, 1.0);
-	float grad_curve = pow(smoothstep(0.0, 1.0, field_soft), 1.15);
+	float grad_curve = smoothstep(0.0, 1.0, field_soft);
 
 	float residual_wisp = clamp(cleared_residual_opacity, 0.0, 0.75) * mix(0.65, 1.25, cloud_field);
 	float target_total = mix(clamp(residual_wisp, 0.0, 0.85), 1.0, grad_curve);
-	float slice_reveal = 1.0 - pow(
+	float effective_reveal = 1.0 - pow(
 		1.0 - clamp(target_total, 0.0, 0.996),
 		1.0 / max(canopy_slice_count, 1.0)
 	);
-	float effective_reveal = mix(slice_reveal, 1.0, smoothstep(0.75, 0.98, grad_curve));
 	if (effective_reveal <= 0.004) {
 		discard;
 	}

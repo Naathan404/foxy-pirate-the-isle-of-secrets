@@ -14,7 +14,7 @@ uniform float fog_time = 0.0;
 uniform float player_eye_height = 0.9;
 uniform vec2 sightline_step_local_xz = vec2(0.0, 1.0);
 uniform float reveal_softness : hint_range(0.1, 10.0) = 2.6;
-uniform float cleared_residual_opacity : hint_range(0.0, 0.75) = 0.22;
+uniform float cleared_residual_opacity : hint_range(0.0, 0.75) = 0.20;
 
 varying vec3 world_pos;
 varying float puff_seed;
@@ -86,11 +86,13 @@ void fragment() {
 	}
 	float dy = local_pos.y - player_eye_height;
 	vec2 proj_local_xz = local_pos.xz - sightline_step_local_xz * dy;
-	vec2 uv_jitter = vec2((n_main - 0.5) * (reveal_softness * 0.42)) / max(field_span, vec2(1.0));
+	float jitter_span = max(reveal_softness * 0.50, 0.52);
+	vec2 uv_jitter = vec2((n_main - 0.5) * jitter_span) / max(field_span, vec2(1.0));
 	vec2 field_uv = clamp(proj_local_xz / max(field_span, vec2(1.0)) + vec2(0.5) + uv_jitter, vec2(0.002), vec2(0.998));
 	float field_val = texture(fog_field_texture, field_uv).r;
-	float reveal_mask = pow(smoothstep(0.0, 1.0, field_val), 1.25);
-	float effective_reveal = mix(clamp(cleared_residual_opacity, 0.0, 0.75) * 0.22, 1.0, reveal_mask);
+	float field_soft = clamp(field_val + (n_main - 0.5) * 0.36 * sin(clamp(field_val, 0.0, 1.0) * 3.14159), 0.0, 1.0);
+	float reveal_mask = smoothstep(0.0, 1.0, field_soft);
+	float effective_reveal = mix(clamp(cleared_residual_opacity, 0.0, 0.75) * 0.32, 1.0, reveal_mask);
 
 	float alpha = clamp(base_alpha * floor_fade * effective_reveal, 0.0, 0.58);
 	if (alpha <= 0.004) {

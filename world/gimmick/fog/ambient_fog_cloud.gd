@@ -43,21 +43,26 @@ const MOTE_BOX_HALF_HEIGHT_METERS := 0.25
 		screen_veil_layer = value
 		if is_instance_valid(_screen_layer):
 			_screen_layer.layer = value
-@export_range(0.0, 1.0, 0.01) var screen_base_opacity: float = 0.50:
+@export_range(0.0, 1.0, 0.01) var screen_base_opacity: float = 0.46:
 	set(value):
 		screen_base_opacity = clampf(value, 0.0, 1.0)
 		_sync_style_uniforms()
-@export_range(0.0, 1.2, 0.01) var screen_edge_opacity: float = 0.92:
+@export_range(0.0, 1.2, 0.01) var screen_edge_opacity: float = 0.88:
 	set(value):
 		screen_edge_opacity = clampf(value, 0.0, 1.2)
 		_sync_style_uniforms()
-@export_range(0.0, 1.0, 0.01) var screen_cloud_opacity: float = 0.54:
+@export_range(0.0, 1.0, 0.01) var screen_cloud_opacity: float = 0.48:
 	set(value):
 		screen_cloud_opacity = clampf(value, 0.0, 1.0)
 		_sync_style_uniforms()
-@export_range(0.0, 1.0, 0.02) var screen_center_clarity: float = 0.28:
+@export_range(0.0, 1.0, 0.02) var screen_center_clarity: float = 0.22:
 	set(value):
 		screen_center_clarity = clampf(value, 0.0, 1.0)
+		_sync_style_uniforms()
+## Normalized screen center window thinned slightly around Foxy while keeping hazy clouds.
+@export_range(0.05, 0.55, 0.02) var screen_center_window_radius: float = 0.11:
+	set(value):
+		screen_center_window_radius = clampf(value, 0.05, 0.55)
 		_sync_style_uniforms()
 ## Only trigger full blinding haze when Foxy enters a DenseFogZone; keeps outside clear.
 @export var blind_only_inside_fog_zone: bool = true:
@@ -71,13 +76,22 @@ const MOTE_BOX_HALF_HEIGHT_METERS := 0.25
 		outside_screen_veil_scale = clampf(value, 0.0, 1.0)
 		if is_inside_tree() and not Engine.is_editor_hint():
 			_update_veil_vision_multiplier(0.0, true)
-## Screen veil opacity multiplier while Mist-Sight Elixir is active (set 1.0 to ignore item).
-@export_range(0.0, 1.0, 0.05) var mist_vision_veil_scale: float = 0.28:
+## Screen veil opacity multiplier while Mist-Sight is active (set 1.0 to ignore buff).
+@export_range(0.0, 1.0, 0.05) var mist_vision_veil_scale: float = 0.18:
 	set(value):
 		mist_vision_veil_scale = clampf(value, 0.0, 1.0)
 		_sync_style_uniforms()
-## Fade speed when Mist-Sight softens or restores the blinding screen veil.
-@export_range(0.5, 12.0, 0.25) var mist_vision_transition_speed: float = 3.0
+## High-altitude cloud opacity multiplier while LuminousBloom Mist-Sight is active.
+@export_range(0.05, 1.0, 0.05) var mist_vision_cloud_scale: float = 0.22:
+	set(value):
+		mist_vision_cloud_scale = clampf(value, 0.05, 1.0)
+		_sync_style_uniforms()
+## Calm inward rate when entering dense fog (limits periphery slowly without jarring snap).
+@export_range(0.05, 4.0, 0.05) var blind_creep_in_speed: float = 0.45
+## Comfortable gradual fade-out rate when stepping out of dense fog into clear air.
+@export_range(0.1, 8.0, 0.05) var blind_clear_out_speed: float = 0.90
+## Smooth fade speed when Mist-Sight softens or restores fog layers.
+@export_range(0.2, 10.0, 0.1) var mist_vision_transition_speed: float = 1.4
 ## Optional direct reference to Player; auto-detects GameManager or group "player" when unset.
 @export var player: Player
 @export_range(0.0, 1.0, 0.02) var camera_parallax_strength: float = 0.18
@@ -157,6 +171,8 @@ const MOTE_BOX_HALF_HEIGHT_METERS := 0.25
 
 var _elapsed_seconds: float = 0.0
 var _veil_vision_multiplier: float = 1.0
+var _blind_progress: float = 0.0
+var _cloud_vision_multiplier: float = 1.0
 var _cloud_root: Node3D
 var _screen_layer: CanvasLayer
 var _haze_rect: ColorRect
@@ -232,6 +248,14 @@ func set_player(target_player: Player) -> void:
 
 func get_veil_vision_multiplier() -> float:
 	return _veil_vision_multiplier
+
+
+func get_blind_progress() -> float:
+	return _blind_progress
+
+
+func get_cloud_vision_multiplier() -> float:
+	return _cloud_vision_multiplier
 
 
 func get_elapsed_seconds() -> float:
@@ -516,9 +540,14 @@ func _update_clouds() -> void:
 		var mote_mat := entry["mote_material"] as ShaderMaterial
 		if mote_mat != null:
 			var mote_alpha := clampf(
-				particle_color.a * lerpf(0.35, 1.2, clampf(fog_density, 0.0, 2.0)) * edge_fade,
+				(
+					particle_color.a
+					* lerpf(0.35, 1.2, clampf(fog_density, 0.0, 2.0))
+					* edge_fade
+					* _cloud_vision_multiplier
+				),
 				0.0,
-				0.85
+				0.85,
 			)
 			mote_mat.set_shader_parameter(
 				"mote_color",
@@ -538,6 +567,7 @@ func _update_screen_veil() -> void:
 	_haze_material.set_shader_parameter("drift_offset", flow)
 	_haze_material.set_shader_parameter("fog_time", _elapsed_seconds)
 	_haze_material.set_shader_parameter("veil_vision_scale", _veil_vision_multiplier)
+	_haze_material.set_shader_parameter("blind_progress", _blind_progress)
 
 	var parallax := Vector2.ZERO
 	if is_inside_tree():
@@ -559,20 +589,46 @@ func _update_screen_veil() -> void:
 
 func _update_veil_vision_multiplier(delta: float, snap_immediately: bool) -> void:
 	var active_player := _resolve_player()
-	var target := 1.0
-	if blind_only_inside_fog_zone and not _is_player_inside_any_fog_zone(active_player):
-		target = outside_screen_veil_scale
-	elif is_instance_valid(active_player) and active_player.has_mist_vision():
-		target = mist_vision_veil_scale
+	var inside_fog := (
+		not blind_only_inside_fog_zone or _is_player_inside_any_fog_zone(active_player)
+	)
+	var has_mist := is_instance_valid(active_player) and active_player.has_mist_vision()
 
-	if snap_immediately or mist_vision_transition_speed <= 0.0:
-		_veil_vision_multiplier = target
+	var veil_target := 1.0
+	if not inside_fog:
+		veil_target = outside_screen_veil_scale
+	elif has_mist:
+		veil_target = mist_vision_veil_scale
+
+	var blind_target := 1.0 if (inside_fog and not has_mist) else 0.0
+	var cloud_target := mist_vision_cloud_scale if has_mist else 1.0
+	var prev_cloud := _cloud_vision_multiplier
+
+	if snap_immediately:
+		_veil_vision_multiplier = veil_target
+		_blind_progress = blind_target
+		_cloud_vision_multiplier = cloud_target
 	else:
-		_veil_vision_multiplier = move_toward(
-			_veil_vision_multiplier, target, delta * mist_vision_transition_speed
+		# Smoothly creep in when entering fog, ease out gently on exit, and open cleanly on Mist-Sight.
+		var clear_rate := mist_vision_transition_speed if has_mist else blind_clear_out_speed
+		var veil_rate := (
+			blind_creep_in_speed if veil_target > _veil_vision_multiplier else clear_rate
 		)
+		var blind_rate := blind_creep_in_speed if blind_target > _blind_progress else clear_rate
+		_veil_vision_multiplier = move_toward(
+			_veil_vision_multiplier, veil_target, delta * veil_rate
+		)
+		_blind_progress = move_toward(_blind_progress, blind_target, delta * blind_rate)
+		_cloud_vision_multiplier = move_toward(
+			_cloud_vision_multiplier, cloud_target, delta * mist_vision_transition_speed
+		)
+
 	if _haze_material != null:
 		_haze_material.set_shader_parameter("veil_vision_scale", _veil_vision_multiplier)
+		_haze_material.set_shader_parameter("blind_progress", _blind_progress)
+	if not is_equal_approx(prev_cloud, _cloud_vision_multiplier) or snap_immediately:
+		_sync_cloud_vision_uniforms()
+		_sync_particle_opacity()
 
 
 func _is_player_inside_any_fog_zone(active_player: Player) -> bool:
@@ -609,14 +665,13 @@ func _sync_veil_visibility() -> void:
 
 
 func _sync_style_uniforms() -> void:
+	_sync_cloud_vision_uniforms()
 	for entry: Dictionary in _clouds:
 		var mat := entry["material"] as ShaderMaterial
 		if mat == null:
 			continue
 		mat.set_shader_parameter("fog_color", fog_color)
 		mat.set_shader_parameter("fog_shadow_color", fog_shadow_color)
-		mat.set_shader_parameter("fog_density", fog_density)
-		mat.set_shader_parameter("base_cloud_opacity", base_cloud_opacity)
 		mat.set_shader_parameter("morph_speed", morph_speed)
 
 	if _haze_material != null:
@@ -627,12 +682,31 @@ func _sync_style_uniforms() -> void:
 		_haze_material.set_shader_parameter("edge_haze_opacity", screen_edge_opacity)
 		_haze_material.set_shader_parameter("cloud_layer_opacity", screen_cloud_opacity)
 		_haze_material.set_shader_parameter("center_clarity", screen_center_clarity)
+		_haze_material.set_shader_parameter("center_clear_radius", screen_center_window_radius)
 		_haze_material.set_shader_parameter("veil_vision_scale", _veil_vision_multiplier)
+		_haze_material.set_shader_parameter("blind_progress", _blind_progress)
+
+
+func _sync_cloud_vision_uniforms() -> void:
+	var cloud_density := fog_density * lerpf(0.45, 1.0, _cloud_vision_multiplier)
+	var cloud_opacity := base_cloud_opacity * _cloud_vision_multiplier
+	for entry: Dictionary in _clouds:
+		var mat := entry["material"] as ShaderMaterial
+		if mat == null:
+			continue
+		mat.set_shader_parameter("fog_density", cloud_density)
+		mat.set_shader_parameter("base_cloud_opacity", cloud_opacity)
 
 
 func _sync_particle_opacity() -> void:
 	var mote_alpha := clampf(
-		particle_color.a * lerpf(0.35, 1.2, clampf(fog_density, 0.0, 2.0)), 0.0, 0.85
+		(
+			particle_color.a
+			* lerpf(0.35, 1.2, clampf(fog_density, 0.0, 2.0))
+			* _cloud_vision_multiplier
+		),
+		0.0,
+		0.85,
 	)
 	for entry: Dictionary in _clouds:
 		var mote_mat := entry["mote_material"] as ShaderMaterial

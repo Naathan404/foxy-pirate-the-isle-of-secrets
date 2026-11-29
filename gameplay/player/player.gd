@@ -366,7 +366,9 @@ func set_dash_blocked_by(source_id: int, is_blocked: bool) -> void:
 
 
 func is_dash_blocked() -> bool:
-	return not dead and not _dash_block_sources.is_empty()
+	if dead or has_speed_boost():
+		return false
+	return not _dash_block_sources.is_empty()
 
 
 ## Marks whether Foxy is traversing mud terrain (suppresses dry dust and drives bog step FX).
@@ -1041,8 +1043,9 @@ func _get_move_speed() -> float:
 		charm_socket_manager.modify_stats(stats)
 	var status_speed_mult := _get_status_move_speed_multiplier()
 	var surface_mult := 1.0
-	for mult: float in _surface_move_modifiers.values():
-		surface_mult = minf(surface_mult, mult)
+	if not has_speed_boost():
+		for mult: float in _surface_move_modifiers.values():
+			surface_mult = minf(surface_mult, mult)
 	var boost_mult := _speed_boost_multiplier if has_speed_boost() else 1.0
 	# Thứ tự stat: base -> tổng flat -> tích multiplier -> clamp.
 	return maxf(

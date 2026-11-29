@@ -7,23 +7,36 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_spore"]
 size = Vector3(1.5, 1.5, 1.0)
 
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_spore_block"]
+height = 1.0
+radius = 0.44
+
 [node name="MireSporePod" node_paths=PackedStringArray("visual_root", "fragment_source") instance=ExtResource("1_base")]
 script = ExtResource("2_script")
 debuff_duration_seconds = 3.2
 snare_speed_multiplier = 0.45
 hazard_damage_hp = 0.5
-knockback_speed_mps = 7.5
+knockback_speed_mps = 0.0
 knockback_duration_seconds = 0.24
+hits_required = 3
 respawn_seconds = 20.0
 touch_trigger_radius_meters = 0.0
 burst_particle_color = Color(0.78, 0.28, 0.85, 0.95)
-burst_particle_count = 22
+burst_particle_count = 28
 visual_root = NodePath("Visual/Sprite3D")
-hit_scale = 1.18
+hit_scale = 1.06
 hit_flash_color = Color(0.95, 0.52, 0.96, 1)
 swingable = true
-wind_amplitude = 0.12
+wind_amplitude = 0.15
+wind_speed = 2.2
+wind_gust_strength = 0.22
+wind_root_height = 0.06
+wind_bend_power = 1.25
 fragment_source = NodePath("Visual/Sprite3D")
+fragment_count = 14
+fragment_min_size = 0.15
+fragment_max_size = 0.32
+fragment_gravity = 11.0
 drop_chance = 0.0
 
 [node name="Sprite3D" type="Sprite3D" parent="Visual" index="0"]
@@ -38,3 +51,8 @@ texture = ExtResource("3_tex")
 [node name="CollisionShape3D" parent="HurtBox" index="0"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 shape = SubResource("BoxShape3D_spore")
+
+[node name="CollisionShape3D" parent="MovementBody" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("CylinderShape3D_spore_block")
+disabled = false

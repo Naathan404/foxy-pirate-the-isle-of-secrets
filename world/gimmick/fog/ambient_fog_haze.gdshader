@@ -5,10 +5,12 @@ uniform sampler2D noise_texture : repeat_enable, filter_linear_mipmap;
 uniform vec4 fog_color : source_color = vec4(0.84, 0.90, 0.88, 1.0);
 uniform vec4 fog_shadow_color : source_color = vec4(0.54, 0.64, 0.63, 1.0);
 uniform float fog_density : hint_range(0.0, 2.5) = 1.0;
-uniform float base_haze_opacity : hint_range(0.0, 1.0) = 0.50;
-uniform float edge_haze_opacity : hint_range(0.0, 1.2) = 0.92;
-uniform float cloud_layer_opacity : hint_range(0.0, 1.0) = 0.54;
-uniform float center_clarity : hint_range(0.0, 1.0) = 0.28;
+uniform float base_haze_opacity : hint_range(0.0, 1.0) = 0.46;
+uniform float edge_haze_opacity : hint_range(0.0, 1.2) = 0.88;
+uniform float cloud_layer_opacity : hint_range(0.0, 1.0) = 0.48;
+uniform float center_clarity : hint_range(0.0, 1.0) = 0.22;
+uniform float center_clear_radius : hint_range(0.05, 0.55) = 0.11;
+uniform float blind_progress : hint_range(0.0, 1.0) = 0.0;
 uniform float veil_vision_scale : hint_range(0.0, 1.0) = 1.0;
 uniform float cloud_scale : hint_range(0.3, 3.0) = 1.0;
 uniform float cloud_softness : hint_range(0.05, 1.0) = 0.42;
@@ -36,7 +38,6 @@ void fragment() {
 
 	vec2 p = vec2(UV.x * screen_aspect, UV.y) * cloud_scale + parallax_offset;
 
-	// Layer 1: broad slow-drifting atmospheric mist bank.
 	float far_field = sample_cloud_field(p * 0.42 + drift_offset * 0.55, fog_time);
 	float far_clouds = smoothstep(
 		0.30 - cloud_softness * 0.16,
@@ -44,7 +45,6 @@ void fragment() {
 		far_field
 	);
 
-	// Layer 2: nearer drifting billowing clouds with soft top-lit shading.
 	vec2 near_uv = p * 0.62 + drift_offset * 1.15 + vec2(0.31, 0.67);
 	float near_field = sample_cloud_field(near_uv, fog_time * 1.2);
 	float near_lit = sample_cloud_field(near_uv + vec2(-0.03, -0.038), fog_time * 1.2);
@@ -56,16 +56,29 @@ void fragment() {
 	float relief = clamp(0.48 + (near_field - near_lit) * 3.4 + near_clouds * 0.24, 0.0, 1.0);
 
 	vec2 centered = UV * 2.0 - 1.0;
-	float radial = length(centered * vec2(0.92, 1.0));
-	float edge = smoothstep(0.08, 0.72, radial);
-	float effective_clarity = mix(0.62, center_clarity, veil_vision_scale);
-	float center_mask = mix(1.0 - effective_clarity * 0.72, 1.0, edge);
+	float radial = length(centered * vec2(0.88, 1.0));
+	float eased_blind = smoothstep(0.0, 1.0, blind_progress);
 
-	float veil = (base_haze_opacity + edge * edge_haze_opacity) * center_mask;
-	float clouds = (far_clouds * 0.55 + near_clouds * 0.82) * cloud_layer_opacity;
-	clouds *= mix(1.0 - effective_clarity * 0.40, 1.18, edge);
+	// Cloud-warped radial transition so mist gathers gradually instead of cutting a sharp oval.
+	float cloud_warp = (far_field - 0.5) * 0.26 + (near_field - 0.5) * 0.16;
+	float misty_radial = max(0.0, radial + cloud_warp);
+	float inner_zone = mix(0.55, center_clear_radius, eased_blind);
+	float outer_front = mix(1.36, center_clear_radius + 0.56, eased_blind);
+	float cloud_ramp = smoothstep(inner_zone * 0.45, outer_front, misty_radial);
+	float soft_outer = smoothstep(0.08, 1.06, misty_radial);
+	float grad_mask = mix(soft_outer, cloud_ramp, eased_blind);
 
-	float alpha = clamp((veil + clouds) * fog_density * veil_vision_scale, 0.0, 0.96);
+	// Leave a delicate misty veil even at the center rather than an empty cut hole.
+	float min_center_veil = mix(0.42, 0.64, clamp(1.0 - center_clarity, 0.0, 1.0)) * eased_blind;
+	float veil_weight = clamp(mix(min_center_veil, 1.0, grad_mask), 0.0, 1.0);
+
+	float veil = (base_haze_opacity * mix(0.62, 1.0, grad_mask) + grad_mask * edge_haze_opacity) * veil_weight;
+	float clouds = (
+		(far_clouds * 0.55 + near_clouds * 0.82) * cloud_layer_opacity
+		* mix(0.32, 1.05, grad_mask)
+	);
+
+	float alpha = clamp((veil + clouds) * fog_density * veil_vision_scale, 0.0, 0.88);
 	float tone_mix = clamp(mix(far_field, relief, near_clouds * 0.65 + 0.25), 0.0, 1.0);
 	vec3 col = mix(fog_shadow_color.rgb, fog_color.rgb, tone_mix);
 	COLOR = vec4(col, alpha);

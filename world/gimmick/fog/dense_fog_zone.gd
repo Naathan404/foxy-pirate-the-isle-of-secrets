@@ -49,24 +49,29 @@ const MIN_CREEP_SOURCE_DENSITY := 0.06
 @export_range(0.0, 4.0, 0.1, "suffix:m") var floor_tolerance: float = 1.5
 
 @export_group("Close-Range Reveal")
-## Radius around the player where fog clears clearly (works both inside and approaching outside).
+## Compact clearing radius around the player while Mist-Sight is active.
 @export_range(0.4, 15.0, 0.1, "suffix:m") var reveal_radius_meters: float = 1.5:
 	set(value):
 		reveal_radius_meters = maxf(value, MIN_REVEAL_RADIUS_METERS)
 		_sync_reveal_uniforms()
 ## Smoky transition ring outside reveal_radius_meters before fog turns opaque again.
-@export_range(0.2, 8.0, 0.1, "suffix:m") var reveal_softness_meters: float = 2.6:
+@export_range(0.2, 8.0, 0.1, "suffix:m") var reveal_softness_meters: float = 2.3:
 	set(value):
 		reveal_softness_meters = maxf(value, 0.2)
 		_sync_reveal_uniforms()
-## Inner body radius around Foxy where fog dissolves rapidly before fanning outward.
+## Tight hazy core around Foxy inside fog without Mist-Sight (never cuts a wide clean circle).
+@export_range(0.0, 5.0, 0.05, "suffix:m") var passive_reveal_radius_meters: float = 0.35
+@export_range(0.2, 5.0, 0.05, "suffix:m") var passive_reveal_softness_meters: float = 1.55
+## Misty veil kept right over Foxy when passively thinning fog without LuminousBloom.
+@export_range(0.0, 0.85, 0.02) var passive_core_min_density: float = 0.54
+## Inner body radius around Foxy where fog dissolves smoothly outward.
 @export_range(0.2, 4.0, 0.05, "suffix:m") var body_clear_radius_meters: float = 0.65
-## Speed multiplier at which fog dissolves outward from the player.
-@export_range(0.2, 10.0, 0.05) var fog_clear_speed: float = 1.35
-## Speed (m/s) at which existing surrounding fog banks creep back into cleared pockets.
-@export_range(0.1, 6.0, 0.05, "suffix:m/s") var fog_regrow_speed: float = 1.65
-## Light residual mist density kept right at the player before thickening outward.
-@export_range(0.0, 0.75, 0.02) var cleared_residual_opacity: float = 0.22:
+## Speed multiplier at which fog parts smoothly around the player.
+@export_range(0.2, 10.0, 0.05) var fog_clear_speed: float = 0.95
+## Speed (m/s) at which surrounding fog banks drift gradually back into cleared pockets.
+@export_range(0.1, 6.0, 0.05, "suffix:m/s") var fog_regrow_speed: float = 0.85
+## Light residual mist density kept during active Mist-Sight clearing.
+@export_range(0.0, 0.75, 0.02) var cleared_residual_opacity: float = 0.20:
 	set(value):
 		cleared_residual_opacity = clampf(value, 0.0, 0.75)
 		_sync_style_uniforms()
@@ -75,7 +80,7 @@ const MIN_CREEP_SOURCE_DENSITY := 0.06
 ## Vertical torso/eye anchor above the player origin used to align the camera sightline clearing.
 @export_range(0.0, 2.5, 0.05, "suffix:m") var player_eye_height_meters: float = 0.9
 ## Speed at which the auxiliary reveal meter tracks active clearing.
-@export_range(1.0, 20.0, 0.5) var reveal_fade_speed: float = 6.0
+@export_range(0.5, 20.0, 0.25) var reveal_fade_speed: float = 2.0
 ## Kept for inspector compatibility; nearby zones erode naturally whenever Foxy is within reach.
 @export var share_reveal_across_zones: bool = true
 ## When true, close-range fog clearing only opens while the player has Mist-Sight active.
@@ -573,6 +578,10 @@ func _update_player_tracking(delta: float, snap_immediately: bool) -> void:
 	var has_player := is_instance_valid(active_player)
 	var clear_center_local := Vector2.ZERO
 	var clear_active := false
+	var field_clear_active := false
+	var active_core_radius := reveal_radius_meters
+	var active_clear_reach := _get_clear_reach()
+	var active_core_floor := 0.0
 
 	if has_player:
 		var player_pos := active_player.global_position
@@ -585,6 +594,19 @@ func _update_player_tracking(delta: float, snap_immediately: bool) -> void:
 		clear_active = has_vision and vert_ok and dist_to_box <= max_clear_dist
 		clear_center_local = Vector2(local.x, local.z)
 		_reveal_origin = player_pos + Vector3.UP * player_eye_height_meters
+
+		if clear_active:
+			field_clear_active = true
+		elif vert_ok and passive_reveal_radius_meters > 0.05:
+			var passive_reach := (
+				passive_reveal_radius_meters
+				+ passive_reveal_softness_meters * REVEAL_REACH_SOFTNESS_SCALE
+			)
+			if dist_to_box <= passive_reach + edge_softness * 0.5:
+				field_clear_active = true
+				active_core_radius = passive_reveal_radius_meters
+				active_clear_reach = passive_reach
+				active_core_floor = passive_core_min_density
 	else:
 		_player_inside = false
 
@@ -601,7 +623,15 @@ func _update_player_tracking(delta: float, snap_immediately: bool) -> void:
 	else:
 		_reveal_amount = move_toward(_reveal_amount, target, delta * reveal_fade_speed)
 
-	_step_fog_field(delta, clear_active, clear_center_local, snap_immediately)
+	_step_fog_field(
+		delta,
+		field_clear_active,
+		clear_center_local,
+		snap_immediately,
+		active_core_radius,
+		active_clear_reach,
+		active_core_floor,
+	)
 	_sync_reveal_uniforms()
 
 
@@ -642,11 +672,18 @@ func _step_fog_field(
 	clear_active: bool,
 	center_local: Vector2,
 	snap_immediately: bool,
+	core_radius: float = -1.0,
+	clear_reach_override: float = -1.0,
+	core_floor: float = 0.0,
 ) -> void:
 	if _field_cols <= 0 or _field_rows <= 0:
 		return
+	var active_radius := reveal_radius_meters if core_radius < 0.0 else core_radius
+	var active_reach := _get_clear_reach() if clear_reach_override < 0.0 else clear_reach_override
 	if snap_immediately:
-		_step_field_substep(0.0, clear_active, center_local, true)
+		_step_field_substep(
+			0.0, clear_active, center_local, true, active_radius, active_reach, core_floor
+		)
 		_upload_field_texture()
 		return
 
@@ -660,7 +697,9 @@ func _step_fog_field(
 	var dt := remaining / float(substeps)
 	var changed := false
 	for _step_idx in range(substeps):
-		if _step_field_substep(dt, clear_active, center_local, false):
+		if _step_field_substep(
+			dt, clear_active, center_local, false, active_radius, active_reach, core_floor
+		):
 			changed = true
 	if changed:
 		_upload_field_texture()
@@ -671,9 +710,11 @@ func _step_field_substep(
 	clear_active: bool,
 	center_local: Vector2,
 	snap_immediately: bool,
+	core_radius: float,
+	clear_reach: float,
+	core_floor: float,
 ) -> bool:
-	var clear_reach := _get_clear_reach()
-	var body_r := minf(body_clear_radius_meters, reveal_radius_meters)
+	var body_r := minf(body_clear_radius_meters, core_radius)
 	var diag_step := sqrt(_field_step.x * _field_step.x + _field_step.y * _field_step.y)
 	var inv_step := Vector2(1.0 / maxf(_field_step.x, 0.05), 1.0 / maxf(_field_step.y, 0.05))
 	var inv_diag := 1.0 / maxf(diag_step, 0.05)
@@ -702,8 +743,8 @@ func _step_field_substep(
 
 			var regrow_weight := 1.0
 			if clear_active and dist < clear_reach:
-				var span := maxf(clear_reach - reveal_radius_meters, 0.1)
-				regrow_weight = clampf((dist - reveal_radius_meters) / span, 0.0, 1.0) * 0.65
+				var span := maxf(clear_reach - core_radius, 0.1)
+				regrow_weight = clampf((dist - core_radius) / span, 0.0, 1.0) * 0.65
 
 			if (
 				not snap_immediately
@@ -716,7 +757,7 @@ func _step_field_substep(
 				d = minf(max_nbr, d + fog_regrow_speed * regrow_weight * source_gate * grad * dt)
 
 			if clear_active and dist < clear_reach:
-				var target_d := _compute_clear_target(dist, clear_reach)
+				var target_d := _compute_radial_target(dist, core_radius, clear_reach, core_floor)
 				if d > target_d:
 					if snap_immediately:
 						d = target_d
@@ -727,6 +768,8 @@ func _step_field_substep(
 						if dist > body_r:
 							wave_gate = lerpf(0.28, 1.0, clampf(1.0 - min_nbr, 0.0, 1.0))
 						d = maxf(target_d, d - fog_clear_speed * radial_factor * wave_gate * dt)
+				elif not snap_immediately and core_floor > 0.0 and d < target_d:
+					d = minf(target_d, d + fog_regrow_speed * 0.45 * dt)
 
 			var next_d := clampf(d, 0.0, 1.0)
 			_field_next[idx] = next_d
@@ -776,19 +819,18 @@ func _sample_neighbor_stats(
 	return Vector3(min_nbr, max_nbr, grad)
 
 
-func _compute_clear_target(dist: float, clear_reach: float) -> float:
-	var outer_end := maxf(clear_reach, reveal_radius_meters + 0.1)
-	return _compute_radial_target(dist, reveal_radius_meters, outer_end)
-
-
-func _compute_radial_target(dist: float, core_radius: float, outer_radius: float) -> float:
+func _compute_radial_target(
+	dist: float, core_radius: float, outer_radius: float, core_floor: float = 0.0
+) -> float:
 	if dist <= 0.0:
-		return 0.0
+		return clampf(core_floor, 0.0, 1.0)
+	var outer_end := maxf(outer_radius, core_radius + 0.25)
+	var rim_density := clampf(core_floor + (1.0 - core_floor) * 0.24, core_floor, 0.82)
 	if dist <= core_radius:
 		var t_inner := clampf(dist / maxf(core_radius, 0.1), 0.0, 1.0)
-		return 0.34 * pow(t_inner, 1.25)
-	var outer_end := maxf(outer_radius, core_radius + 0.1)
-	return lerpf(0.34, 1.0, smoothstep(core_radius, outer_end, dist))
+		return lerpf(core_floor, rim_density, pow(t_inner, 1.1))
+	var t_outer := clampf((dist - core_radius) / maxf(outer_end - core_radius, 0.1), 0.0, 1.0)
+	return lerpf(rim_density, 1.0, smoothstep(0.0, 1.0, t_outer))
 
 
 func _reseed_perimeter_if_empty(dt: float) -> bool:

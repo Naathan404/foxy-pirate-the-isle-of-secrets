@@ -9,7 +9,7 @@ const PLAYER_REVEAL_RADIUS_SCALE: float = 0.85
 
 @export_group("Mist Vision")
 @export_range(1.0, 60.0, 0.5, "suffix:s") var vision_duration_seconds: float = 14.0
-@export_range(0.0, 14.0, 0.25, "suffix:m") var local_reveal_radius_meters: float = 5.5
+@export_range(0.0, 14.0, 0.25, "suffix:m") var local_reveal_radius_meters: float = 3.4
 
 @onready var _glow_light: OmniLight3D = get_node_or_null("GlowLight")
 
