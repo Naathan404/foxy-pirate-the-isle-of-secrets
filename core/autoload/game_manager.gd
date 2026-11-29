@@ -4,6 +4,7 @@ extends Node
 
 signal player_changed(active_player: Player)
 signal state_changed(new_state: State)
+signal story_flag_set(flag: StringName)
 signal scene_transition_finished
 ## Emitted after a Continue transition settles; `error` is OK only when the saved room,
 ## campfire and progress were all restored.
@@ -240,8 +241,9 @@ func has_story_flag(flag: StringName) -> bool:
 
 
 func set_story_flag(flag: StringName) -> void:
-	if not flag.is_empty():
+	if not flag.is_empty() and not has_story_flag(flag):
 		story_flags[flag] = true
+		story_flag_set.emit(flag)
 
 
 ## Full-screen menus pause the tree only when nothing else owns it.
@@ -498,6 +500,9 @@ func _preload_neighbors() -> void:
 	for node: Node in get_tree().get_nodes_in_group("scene_change_triggers"):
 		var trigger := node as SceneChangeTrigger
 		if trigger == null or scene == null or not scene.is_ancestor_of(trigger):
+			continue
+		# Locked pillars have real destinations, but only open passages need preloading.
+		if not trigger.enabled:
 			continue
 		var path := trigger.destination_scene
 		if path.is_empty() or wanted.has(path) or path == scene.scene_file_path:

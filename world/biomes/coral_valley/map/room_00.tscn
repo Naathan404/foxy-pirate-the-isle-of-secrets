@@ -1,5 +1,11 @@
 [gd_scene format=3 uid="uid://dhrwhkxevtyu6"]
 
+[ext_resource type="PackedScene" path="res://gameplay/buildings/building_site.tscn" id="site"]
+[ext_resource type="Script" path="res://gameplay/buildings/building_definition.gd" id="building_type"]
+[ext_resource type="Resource" path="res://data/buildings/hub_waystone.tres" id="hub_waystone"]
+[ext_resource type="Resource" path="res://data/buildings/coral_shore_waystone.tres" id="coral_shore_waystone"]
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/waystone.png" id="art_waystone"]
+
 [ext_resource type="PackedScene" uid="uid://p0q25uhsjrb3" path="res://world/biomes/coral_valley/base_scenes/base_medium_room.tscn" id="1_base"]
 [ext_resource type="PackedScene" uid="uid://d2iseqdcsafil" path="res://world/effects/room_atmosphere.tscn" id="atmosphere"]
 [ext_resource type="PackedScene" uid="uid://dsu48w1p442g" path="res://world/biomes/coral_valley/objects/beach_coral_orange.tscn" id="beach_coral_orange"]
@@ -378,6 +384,15 @@ ground_shadow = true
 [node name="StoneSouth" parent="Scenery" index="22" unique_id=1771022315 instance=ExtResource("stone")]
 transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 7, 0, 10.2)
 ground_shadow = true
+
+[node name="CheckpointWaystone" parent="." instance=ExtResource("site")]
+position = Vector3(-6.0, 0.252, -3.5)
+definition = ExtResource("coral_shore_waystone")
+artwork = ExtResource("art_waystone")
+height_meters = 2.8
+footprint_meters = Vector2(2.8, 1.5)
+return_to_hub = true
+destinations = Array[ExtResource("building_type")]([ExtResource("hub_waystone")])
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]
