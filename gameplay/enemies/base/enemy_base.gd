@@ -473,6 +473,7 @@ func die() -> void:
 	_drop_charms.call_deferred()
 	_drop_gold.call_deferred()
 	_record_in_journal()
+	get_node("/root/GameManager").quest_board.record_enemy_defeated(journal_entry)
 	if _charm_grapple_tween != null and _charm_grapple_tween.is_valid():
 		_charm_grapple_tween.kill()
 	_charm_grapple_tween = null

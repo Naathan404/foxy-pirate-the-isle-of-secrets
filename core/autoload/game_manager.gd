@@ -25,6 +25,7 @@ var fallback_rest_scene: String = "res://world/biomes/hub/map/castaway_cove.tscn
 var player: Player
 var inventory: Inventory
 var gold_wallet: GoldWallet = GoldWallet.new()
+var quest_board := QuestBoardProgress.new()
 var map_progress: MapProgress = MapProgress.new()
 var state: State = State.PLAYING
 ## Encounter state survives scene changes for the current game session.
@@ -90,8 +91,12 @@ func register_player(active_player: Player) -> void:
 		return
 	if is_instance_valid(player) and is_instance_valid(player.inventory_ui):
 		player.inventory_ui.close_inventory(true)
+	if is_instance_valid(inventory):
+		inventory.item_picked_up.disconnect(quest_board.record_pickup)
 	player = active_player
 	inventory = player.get_node_or_null("Inventory") as Inventory
+	if inventory != null:
+		inventory.item_picked_up.connect(quest_board.record_pickup)
 	# Foxy is instanced in each room scene, so its owner is the room the player is in.
 	if is_instance_valid(player.owner):
 		map_progress.enter_room(player.owner.scene_file_path)
@@ -115,6 +120,8 @@ func unregister_player(departing_player: Player) -> void:
 	if player != departing_player:
 		return
 	exit_inventory()
+	if is_instance_valid(inventory):
+		inventory.item_picked_up.disconnect(quest_board.record_pickup)
 	player = null
 	inventory = null
 	player_changed.emit(null)
@@ -259,6 +266,7 @@ func return_to_main_menu() -> bool:
 ## flags, boss encounters, debug grants). Saved files are untouched.
 func reset_session() -> void:
 	gold_wallet = GoldWallet.new()
+	quest_board.restore(QuestBoardProgress.UNREPAIRED)
 	map_progress = MapProgress.new()
 	room_states = RoomStateRegistry.new()
 	story_flags.clear()

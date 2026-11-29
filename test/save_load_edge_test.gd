@@ -94,6 +94,7 @@ func _check_rejected_files(good: Dictionary) -> void:
 		"fractional quantity":
 		_with(good, ["player", "inventory", "slots"], [{"item": "coral", "quantity": 1.5}]),
 		"negative gold": _with(good, ["world", "gold"], -1),
+		"duplicate postings": _with(good, ["world", "quest_board", "offers"], ["same", "same"]),
 		"gold beyond JSON precision": _with(good, ["world", "gold"], 1e300),
 		"short facing": _with(good, ["player", "facing"], [1, 2]),
 		"too many sockets":
