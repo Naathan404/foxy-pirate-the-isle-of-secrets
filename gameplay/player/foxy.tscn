@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://bug5ypktngs38"]
 
+[ext_resource type="Script" path="res://gameplay/player/effects/scenery_visibility.gd" id="scenery_visibility"]
 [ext_resource type="Texture2D" uid="uid://dyu4bcfy7diu8" path="res://assets/sprites/foxy/foxy_gameplay.png" id="1_0rjvg"]
 [ext_resource type="Script" uid="uid://digp88v0glq0y" path="res://gameplay/player/player.gd" id="1_rvh5s"]
 [ext_resource type="Script" uid="uid://y2cqem8ifvo3" path="res://core/state_machine/fsm.gd" id="2_6gmdq"]
@@ -1161,6 +1162,11 @@ text = "Scene: -"
 horizontal_alignment = 2
 
 [node name="PotionQuickSelect" parent="." unique_id=622369222 instance=ExtResource("potion_quick_select")]
+
+[node name="SceneryVisibility" type="Node" parent="." node_paths=PackedStringArray("actor", "visual")]
+script = ExtResource("scenery_visibility")
+actor = NodePath("..")
+visual = NodePath("../Visual")
 
 [connection signal="dash_finished" from="." to="Effects/DashEffect" method="_on_foxy_dash_finished"]
 [connection signal="dash_started" from="." to="Effects/DashEffect" method="_on_foxy_dash_started"]

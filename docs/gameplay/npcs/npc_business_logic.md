@@ -175,6 +175,13 @@ Base cũng phục hồi camera ngay lập tức nếu NPC bị gỡ khỏi scene
 
 ## 5. Dialogic và cấu trúc lời thoại
 
+Các NPC dùng chung `dialog/ui/pirate_dialogue_style.tres`. Panel dùng giấy tối
+Knowledge Toast, bảng tên đỏ từ Inventory, chữ kem Patrick Hand và tên Shadows
+Into Light; hai font có fallback tiếng Việt. Các lựa chọn dùng giấy tối khi nghỉ
+và nút Action của Inventory khi hover/focus/nhấn. Ornament tiếp tục lấy từ bảng
+chọn Inventory. Các StyleBox và font nằm trong `dialog/ui/`; không sửa addon
+Dialogic để đổi giao diện. Khung mặc định 900 × 196 px, chữ nội dung 26 px.
+
 Tài nguyên lời thoại được tổ chức theo NPC:
 
 ```text

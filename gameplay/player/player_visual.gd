@@ -43,6 +43,8 @@ var _action_sprites: Dictionary[StringName, Sprite3D] = {}
 var _bow_sheet_sprite: Sprite3D
 var _attack_weapon_id: StringName = &""
 var _attack_action: StringName = &"normal"
+var _art_scales: Dictionary[Node3D, Vector3] = {}
+var _art_height_projection := -1.0
 
 @onready var _idle_preview: Node = get_node_or_null("SpineIdlePreview")
 
@@ -193,15 +195,54 @@ func _face_sprites_to_camera() -> void:
 		active_camera = get_viewport().get_camera_3d()
 	if not is_instance_valid(active_camera):
 		return
-	var direction: Vector3 = global_basis.inverse() * active_camera.global_basis.z
-	var yaw := atan2(direction.x, direction.z)
+	var art_basis := get_camera_art_basis(active_camera)
 	if is_instance_valid(sprite):
-		sprite.rotation.y = yaw
+		_face_art_node(sprite, art_basis)
 	for action_sprite: Sprite3D in _action_sprites.values():
 		if is_instance_valid(action_sprite):
-			action_sprite.rotation.y = yaw
+			_face_art_node(action_sprite, art_basis)
 	if is_instance_valid(_bow_sheet_sprite):
-		_bow_sheet_sprite.rotation.y = yaw
+		_face_art_node(_bow_sheet_sprite, art_basis)
+	if is_instance_valid(_idle_preview):
+		_idle_preview.face_camera_art(art_basis)
+
+
+## Screen-parallel artwork keeps its shape at camera bounds. Work in actor space
+## so Visual's hit recoil, squash and dizzy tilt still affect the artwork.
+func get_camera_art_basis(active_camera: Camera3D) -> Basis:
+	var actor := get_parent() as Node3D
+	var camera_basis := actor.global_basis.orthonormalized().inverse() * active_camera.global_basis
+	if _art_height_projection < 0.0:
+		# Keep the original upright art's central projected height, without edge shear.
+		_art_height_projection = absf(camera_basis.y.normalized().dot(Vector3.UP))
+	return (
+		camera_basis.orthonormalized() * Basis.from_scale(Vector3(1.0, _art_height_projection, 1.0))
+	)
+
+
+## Stable upper-body samples; low grass over the feet does not fade whole scenery.
+func get_occlusion_probes(active_camera: Camera3D) -> PackedVector3Array:
+	var metrics := Vector2(2.0, 0.0)
+	if is_instance_valid(_idle_preview):
+		metrics = _idle_preview.get_reference_body_metrics()
+	var foot := global_transform * Vector3(0.0, metrics.y, 0.0)
+	var art_basis := global_basis * get_camera_art_basis(active_camera)
+	var height := art_basis.y * metrics.x
+	var shoulder := art_basis.x * metrics.x * 0.18
+	return PackedVector3Array(
+		[
+			foot + height * 0.85,
+			foot + height * 0.55,
+			foot + height * 0.65 - shoulder,
+			foot + height * 0.65 + shoulder,
+		]
+	)
+
+
+func _face_art_node(art: Node3D, art_basis: Basis) -> void:
+	if not _art_scales.has(art):
+		_art_scales[art] = art.scale
+	art.basis = art_basis * Basis.from_scale(_art_scales[art])
 
 
 # Mỗi hành động cần đủ 3 animation: down, up và side
