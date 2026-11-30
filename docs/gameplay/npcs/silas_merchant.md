@@ -17,6 +17,10 @@ interaction, physics/FSM, and Dialogic lifecycle.
 `SilasNpcData` sets `move_speed = 0.0`. Silas does not move or change locations
 when the player interacts with him.
 
+Gathering materials Fiber, Pebble and Wood Log have a base buy price of 30 coins and
+a sell price of 1 coin per item. They participate in the normal rotating buy stock;
+Silas accepts their sale even when they are not in the current buy selection.
+
 ## 2. Interaction flow
 
 ```text

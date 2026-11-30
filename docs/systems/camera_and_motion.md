@@ -35,6 +35,33 @@ offset, rồi kẹp theo `CameraBounds`. Đừng đặt `position` cục bộ c�
 Nhún camera khi chạy (`movement_bob_enabled` trên node `Camera3D` của `foxy.tscn`) đang tắt.
 Camera dao động khoảng 1,5 px liên tục khiến sprite pixel art lấp lánh và trông như rung giật.
 
+Art Foxy được đặt song song với mặt phẳng màn hình qua
+`PlayerVisual.get_camera_art_basis()`, thay vì chỉ xoay Y. Nhờ vậy phối cảnh không
+làm đầu bè hoặc cả người nghiêng khi camera chạm giới hạn phòng. Hệ số chiếu chiều
+cao được lấy một lần từ góc camera ban đầu để giữ chiều cao gần dáng cũ ở giữa.
+Phối cảnh vẫn làm nhân vật xa camera nhỏ hơn; camera và va chạm không thay đổi.
+
+Spine xoay quanh điểm neo chân cố định. Sprite vũ khí và Charm cast dùng cùng
+mặt phẳng art; các kích thước tham chiếu của Spine vẫn lấy từ transform được
+thiết kế ban đầu. Phép xoay được áp bên trong Visual nên vẫn giữ nghiêng, co giãn
+và recoil khi bị đánh hoặc trúng trạng thái.
+
+## Cảnh vật che nhân vật
+
+`SceneryVisibility` trên Foxy tự nhận các Sprite3D billboard của cảnh vật trong
+`world/`, gồm props đặt sẵn và props sinh sau khi vào phòng. Cơ chế dùng chung
+cho mọi biome, không phụ thuộc collider hoặc khả năng phá hủy. Khi pixel đục của
+vật phía trước che đầu/thân cáo, vật giảm opacity xuống 0,3 trong khoảng 0,18 s;
+khôi phục sau khi hết che, với khoảng giữ 120 ms để tránh chớp ở mép cành lá.
+Vùng ảnh trong suốt và vật phía sau nhân vật không kích hoạt fade.
+
+Material gió dùng biến thể blend alpha trong lúc fade, giữ sway, hit flash và
+upright depth; sprite thường tạm bỏ alpha cut. Material và alpha cut ban đầu
+được phục hồi khi hết che hoặc khi node rời scene. Collision, loot, bóng dưới
+đất và animation không thay đổi. Nhân vật, NPC, quái và item/effect gameplay
+được loại khỏi danh sách; thêm group `keep_opaque` vào prop để chủ động bỏ qua.
+Shader tùy chỉnh khác ngoài hai shader gió chưa được tự động thay material.
+
 ## Spine của Foxy: chạy và dash
 
 Quy tắc chung: không đổi tỉ lệ hay vị trí của Spine theo khung bao (AABB) của tư thế đang chuyển

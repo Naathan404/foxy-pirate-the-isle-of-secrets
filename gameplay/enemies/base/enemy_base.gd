@@ -20,7 +20,7 @@ enum InitialFacing {
 
 const Teams := preload("res://gameplay/combat/combat_teams.gd")
 
-const ITEM_PICKUP_SCENE: PackedScene = preload("res://gameplay/inventory/item_pickup.tscn")
+const ITEM_PICKUP_PATH := "res://gameplay/inventory/item_pickup.tscn"
 const DAMAGE_POPUP = preload("res://gameplay/combat/damage_popup_presenter.gd")
 const LOOT_SPREAD_ANGLE: float = 2.39996323  # Golden angle separates successive drops.
 ## Loot of an enemy lost to the void lands this far back from where it last stood, away from
@@ -766,7 +766,9 @@ func _roll_item_pickup(item: BaseItem, quantity: int, chance: float, multiplier:
 	var roll := randf()
 	if not CharmAcquisitionService.is_item_drop(roll, chance, multiplier):
 		return
-	var pickup := ITEM_PICKUP_SCENE.instantiate() as ItemPickup
+	# Pickups reference enemy-facing reward flows; load after actor scripts have initialized.
+	var pickup_scene := load(ITEM_PICKUP_PATH) as PackedScene
+	var pickup := pickup_scene.instantiate() as ItemPickup
 	pickup.item = item
 	pickup.quantity = quantity
 	loot_parent.add_child(pickup)

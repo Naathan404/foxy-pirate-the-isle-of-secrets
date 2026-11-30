@@ -120,13 +120,25 @@ của cả Crab và Elite Crab. Damage, rung và vết nứt
 (`crab_slam_impact.tscn` thu nhỏ) xảy ra ở `impact_delay` (0,7 giây, lúc càng chạm
 đất trong clip) qua `Direction/ActiveHitBox`. EliteCrab kế thừa node này nhưng tắt
 đòn kẹp (`use_claw_attack = false`) và ghi đè kích thước hitbox cho slam.
-Trứng Elite chọn điểm rơi có nền và khoảng trống, có bóng, va chạm và 1 HP.
-Sau khi rơi, trứng chờ ấp và rung cảnh báo trước khi nở thành Crab thường.
-Trứng không nhận sát thương khi đang bay; sau khi rơi, đòn của player có thể phá
-trứng trước khi nở. Cả khi phá và khi nở đều tạo khói.
-Một đòn chí mạng không kích hoạt đợt trứng; trứng đã phóng vẫn nở nếu Elite chết.
+Khi còn tối đa 50% HP, EliteCrab thực hiện một đợt sinh trứng: gồng 0,9 giây với
+pulse cam đỏ và vòng báo ổ trứng; bung bụi vỏ, tia sáng và rung nhẹ khi phóng. Các
+trứng xuất phát cách nhau `egg_launch_stagger_seconds` (0,16 giây), bay vồng cao,
+lượn và nghiêng nhẹ, kéo theo vệt cam. Chỗ đáp có vòng đánh dấu từ trước khi phóng.
+Sau đợt phóng, Elite hồi phục 0,7 giây rồi quay lại tấn công. Hit/stun trước lúc
+phóng cho phép thử lại sau hồi phục; đã phóng thì không sinh thêm đợt thứ hai.
+
+Trứng chọn điểm rơi có nền và khoảng trống, có bóng và 1 HP. Trong lúc chờ phóng
+hoặc đang bay, trứng không chặn thân nhân vật và không nhận sát thương. Khi đáp,
+trứng ép/nảy, bung hạt vỏ, bật va chạm và bắt đầu ấp 3 giây theo scene Elite.
+Trong 0,7 giây cuối, trứng rung, phồng và chớp cam trước khi nở thành Crab thường;
+cua con nhận mục tiêu của Elite nếu còn hợp lệ. Player có thể đánh vỡ trứng sau
+khi đáp để ngăn cua con. Phá trứng và nở đều bung vỏ, xung sáng và khói.
+Một đòn chí mạng không kích hoạt đợt trứng. Trứng đã bay vẫn nở nếu Elite chết;
+trứng đang chờ phóng bị hủy. Vệt bay và dấu đáp được dọn khi trứng biến mất hoặc
+rời phòng. `CrabBroodVfx` và `crab_brood_ring.gdshader` sở hữu hiệu ứng ổ trứng.
 Số trứng, bán kính rải, thời gian bay, thời gian ấp, thời gian cảnh báo và độ rung
-được cấu hình trên Elite trong nhóm **Elite Crab Eggs**.
+được cấu hình trên Elite trong nhóm **Elite Crab Eggs**; nhịp gồng/hồi phục nằm
+trên state **EggSpawn**. Hiệu ứng báo vị trí không gây sát thương.
 
 Mọi elite có 12 HP, 2 attack damage, 50% kháng hất văng và rơi đúng item của enemy thường với số lượng gấp ba.
 Nhận diện thường trực là một overlay shader xanh-trắng trực tiếp trên `Visual/Sprite3D`: mười hai đốm sáng

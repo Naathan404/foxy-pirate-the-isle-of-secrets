@@ -6,24 +6,30 @@ extends Area3D
 
 signal interaction_requested(interactor: Player)
 
-@export_range(0.0, 10.0, 0.1) var prompt_height: float = 2.2:
-	set(value):
-		prompt_height = value
-		if is_instance_valid(_prompt):
-			_prompt.position.y = value
+const PROMPT_SCENE := preload("res://gameplay/npcs/base/interaction_prompt.tscn")
+const PROMPT_GAP_PIXELS := 12.0
+const SCREEN_MARGIN_PIXELS := 12.0
+const FADE_SECONDS := 0.16
+const ENTER_OFFSET_PIXELS := 6.0
+
+@export_range(0.0, 10.0, 0.1) var prompt_height: float = 2.2
 ## Word shown above the object, e.g. "Talk" for NPCs or "Rest" for a campfire.
 @export var prompt_text: String = "Talk"
-## Font of the floating word; empty keeps the engine default.
+## Optional action font; empty uses the shared Inventory theme.
 @export var prompt_font: Font
 
 var _enabled := true
 var _interactors: Array[Player] = []
-var _prompt: Label3D
+var _prompt: PanelContainer
+var _action_label: Label
+var _key_label: Label
+var _prompt_tween: Tween
+var _presented := false
+var _enter_offset := 0.0
 
 
 func _ready() -> void:
 	_prompt = _create_prompt()
-	add_child(_prompt)
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 	for body in get_overlapping_bodies():
@@ -31,11 +37,39 @@ func _ready() -> void:
 	_refresh_input()
 
 
+func _process(_delta: float) -> void:
+	var interactor := _get_interactor()
+	var available := _enabled and interactor != null and not interactor.blocked
+	set_process_unhandled_input(available)
+	var camera := get_viewport().get_camera_3d()
+	var anchor := global_position + Vector3.UP * prompt_height
+	if camera == null or camera.is_position_behind(anchor):
+		_set_presented(false)
+		return
+	var screen_anchor := camera.unproject_position(anchor)
+	var npc := get_parent() as BaseNpc
+	if npc != null and is_instance_valid(npc.visual):
+		var art_anchor := camera.unproject_position(npc.visual.get_interaction_anchor())
+		screen_anchor.y = minf(screen_anchor.y, art_anchor.y)
+	var screen_size := get_viewport().get_visible_rect().size
+	available = available and Rect2(Vector2.ZERO, screen_size).has_point(screen_anchor)
+	var desired := screen_anchor - Vector2(_prompt.size.x * 0.5, _prompt.size.y + PROMPT_GAP_PIXELS)
+	var maximum := (screen_size - _prompt.size - Vector2.ONE * SCREEN_MARGIN_PIXELS).max(
+		Vector2.ONE * SCREEN_MARGIN_PIXELS
+	)
+	_prompt.position = desired.clamp(Vector2.ONE * SCREEN_MARGIN_PIXELS, maximum)
+	_prompt.position.y += _enter_offset
+	_set_presented(available and is_visible_in_tree())
+	if (not _enabled or interactor == null) and not _prompt.visible:
+		set_process(false)
+
+
 ## Changes the word shown above the object, e.g. to show progress towards using it.
 func set_prompt_text(text: String) -> void:
 	prompt_text = text
 	if _prompt != null:
-		_prompt.text = text
+		_action_label.text = text
+		_prompt.reset_size()
 
 
 func set_interaction_enabled(value: bool) -> void:
@@ -47,7 +81,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not _enabled or not event.is_action_pressed(_get_dialogue_input_action()):
 		return
 	var interactor := _get_interactor()
-	if interactor == null:
+	if interactor == null or interactor.blocked:
 		return
 	get_viewport().set_input_as_handled()
 	interaction_requested.emit(interactor)
@@ -60,42 +94,64 @@ func _get_interactor() -> Player:
 	return null
 
 
-func _create_prompt() -> Label3D:
-	var prompt := Label3D.new()
-	prompt.name = "Prompt"
-	prompt.text = prompt_text
-	prompt.font = prompt_font
-	prompt.font_size = 56
-	prompt.outline_size = 12
-	prompt.pixel_size = 0.01
-	prompt.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	prompt.no_depth_test = true
-	prompt.position.y = prompt_height
+func _create_prompt() -> PanelContainer:
+	# Canvas text stays crisp and keeps the same readable size at any camera zoom.
+	var canvas := CanvasLayer.new()
+	canvas.name = "PromptCanvas"
+	canvas.layer = 1
+	add_child(canvas)
+	var prompt := PROMPT_SCENE.instantiate() as PanelContainer
+	canvas.add_child(prompt)
+	_action_label = prompt.get_node("Copy/Action/Text") as Label
+	_key_label = prompt.get_node("Copy/Action/Keycap/Key") as Label
+	_action_label.text = prompt_text
+	if prompt_font != null:
+		_action_label.add_theme_font_override("font", prompt_font)
+	var name_label := prompt.get_node("Copy/Name") as Label
+	var npc := get_parent() as BaseNpc
+	if npc != null and npc.get_npc_data() != null:
+		name_label.text = npc.get_npc_data().display_name
+	name_label.visible = not name_label.text.is_empty()
 	return prompt
+
+
+func _set_presented(value: bool) -> void:
+	if _presented == value:
+		return
+	_presented = value
+	if _prompt_tween != null and _prompt_tween.is_valid():
+		_prompt_tween.kill()
+	if value:
+		_key_label.text = _get_action_prompt()
+		_prompt.reset_size()
+		if not _prompt.visible:
+			_prompt.modulate.a = 0.0
+			_enter_offset = ENTER_OFFSET_PIXELS
+		_prompt.show()
+	_prompt_tween = create_tween().set_parallel().set_ignore_time_scale(true)
+	_prompt_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_prompt_tween.tween_property(_prompt, "modulate:a", 1.0 if value else 0.0, FADE_SECONDS)
+	_prompt_tween.tween_property(self, "_enter_offset", 0.0, FADE_SECONDS)
+	if not value:
+		_prompt_tween.chain().tween_callback(_prompt.hide)
 
 
 func _get_action_prompt() -> String:
 	var action := _get_dialogue_input_action()
-	if not InputMap.has_action(action):
-		return String(action)
-	var events := InputMap.action_get_events(action)
-	if events.is_empty():
-		return String(action)
-	var primary_event: InputEvent = events.front()
-	if primary_event is InputEventKey:
-		var key_event := primary_event as InputEventKey
-		if key_event.physical_keycode:
-			return key_event.as_text_physical_keycode()
-		return key_event.as_text_keycode()
-	return primary_event.as_text()
+	# Talking primarily uses the mouse; Input Map may list the fallback key first.
+	for event: InputEvent in InputMap.action_get_events(action):
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+			return "LMB"
+	return InventoryMenuFormat.action_key(action)
 
 
 func _get_dialogue_input_action() -> StringName:
 	# Dialogic owns the project-wide action; the plugin's documented fallback is
 	# dialogic_default_action. NPCs never define a key binding themselves.
-	return ProjectSettings.get_setting(
-		"dialogic/text/input_action", &"dialogic_default_action"
-	) as StringName
+	return (
+		ProjectSettings.get_setting("dialogic/text/input_action", &"dialogic_default_action")
+		as StringName
+	)
 
 
 func _on_body_entered(body: Node3D) -> void:
@@ -115,7 +171,7 @@ func _register_interactor(body: Node3D) -> void:
 
 
 func _refresh_input() -> void:
-	var can_interact := _enabled and _get_interactor() != null
+	var interactor := _get_interactor()
+	var can_interact := _enabled and interactor != null and not interactor.blocked
 	set_process_unhandled_input(can_interact)
-	if is_instance_valid(_prompt):
-		_prompt.visible = can_interact
+	set_process(true)

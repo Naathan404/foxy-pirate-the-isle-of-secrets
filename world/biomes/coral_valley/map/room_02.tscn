@@ -260,6 +260,7 @@ spawns = Array[ExtResource("raid_spawn")]([SubResource("FinaleWave_1"), SubResou
 size = Vector3(24, 5, 36)
 
 [node name="room_02" unique_id=1362667654 instance=ExtResource("1_base")]
+locked_exit_paths_walkable = true
 open_exits = 14
 right_destination_scene = "res://world/biomes/coral_valley/map/room_03.tscn"
 down_destination_scene = "res://world/biomes/coral_valley/map/room_17.tscn"

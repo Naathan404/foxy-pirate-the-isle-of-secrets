@@ -17,6 +17,14 @@ func _process(_delta: float) -> void:
 		_play_directional()
 
 
+## Stable top of the artwork for the proximity prompt, including sprite offsets.
+func get_interaction_anchor() -> Vector3:
+	if not is_instance_valid(sprite):
+		return global_position
+	var bounds := sprite.get_aabb()
+	return sprite.to_global(Vector3(bounds.get_center().x, bounds.end.y, bounds.get_center().z))
+
+
 func set_facing(direction: Vector3) -> void:
 	var horizontal := Vector3(direction.x, 0.0, direction.z)
 	if not horizontal.is_zero_approx():
