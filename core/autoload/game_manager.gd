@@ -51,6 +51,7 @@ var _pending_load: Dictionary = {}
 var _pending_respawn_point: Variant = null
 var _transition_overlay: CanvasLayer
 var _fade_rect: ColorRect
+var _loading_screen: VoyageLoadingScreen
 ## Rooms the current room's exits lead to, loaded in the background after each arrival so
 ## walking through an exit does not wait on the disk. Only the current neighbours are kept.
 var _neighbor_scenes: Dictionary[String, PackedScene] = {}
@@ -63,6 +64,7 @@ func _ready() -> void:
 	_transition_overlay = TRANSITION_OVERLAY.instantiate() as CanvasLayer
 	add_child(_transition_overlay)
 	_fade_rect = _transition_overlay.get_node("Fade") as ColorRect
+	_loading_screen = _transition_overlay.get_node("LoadingScreen") as VoyageLoadingScreen
 	set_process(false)
 
 
@@ -347,6 +349,18 @@ func _transition_scene(
 	# A neighbour preloaded after the last arrival is ready at once. Otherwise read the
 	# destination in parallel with fade-out, without blocking a frame.
 	var destination: PackedScene = _neighbor_scenes.get(scene_path)
+	var current_scene := get_tree().current_scene
+	var current_path := current_scene.scene_file_path if current_scene != null else ""
+	var show_loading := (
+		respawn
+		or not load_payload.is_empty()
+		or not is_instance_valid(player)
+		or destination == null
+		or _get_area_id(current_path) != _get_area_id(scene_path)
+	)
+	_loading_screen.begin(scene_path, show_loading)
+	if destination != null:
+		_loading_screen.report_resources(1.0)
 	var load_error := OK
 	if destination == null and not _neighbor_requests.has(scene_path):
 		load_error = ResourceLoader.load_threaded_request(scene_path, "PackedScene")
@@ -366,12 +380,20 @@ func _transition_scene(
 			ResourceLoader.load_threaded_get_status(scene_path)
 			== ResourceLoader.THREAD_LOAD_IN_PROGRESS
 		):
+			var progress: Array = []
+			ResourceLoader.load_threaded_get_status(scene_path, progress)
+			if not progress.is_empty():
+				_loading_screen.report_resources(float(progress[0]))
 			await get_tree().process_frame
 		if ResourceLoader.load_threaded_get_status(scene_path) == ResourceLoader.THREAD_LOAD_LOADED:
 			destination = ResourceLoader.load_threaded_get(scene_path) as PackedScene
 		if destination == null:
 			error = ERR_CANT_OPEN
 	if error == OK:
+		_loading_screen.report_resources(1.0)
+		_loading_screen.prepare_arrival()
+		# Present the chart before scene instantiation / _ready work on the main thread.
+		await _prepare_arrival_render()
 		if not load_payload.is_empty():
 			error = _prepare_saved_world(destination, load_payload)
 		if error == OK:
@@ -391,7 +413,9 @@ func _transition_scene(
 		# _ready/process_frame do not mean rendering has finished. Keep the first
 		# draw and its resource/pipeline setup behind black, including deferred UI.
 		_settle_arrival_camera()
+		_loading_screen.prepare_render()
 		await _prepare_arrival_render()
+	await _loading_screen.finish(error == OK)
 	# Resume before revealing the room so held movement continues during fade-in.
 	if is_instance_valid(player):
 		player.clear_gameplay_input()
@@ -403,6 +427,7 @@ func _transition_scene(
 	await _prepare_arrival_render(6)
 	await _fade_to(0.0, fade_in_seconds)
 	_transition_overlay.hide()
+	_loading_screen.end()
 	_transition_pending = false
 	if error == OK:
 		_get_merchant_progress().note_area_entered(_get_area_id(scene_path))
@@ -563,9 +588,10 @@ func _settle_arrival_camera() -> void:
 
 
 func _fade_to(alpha: float, duration: float) -> void:
-	var tween := create_tween()
+	var tween := create_tween().set_parallel()
 	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	tween.set_ignore_time_scale(true)
 	tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_property(_fade_rect, "color:a", alpha, duration)
+	tween.tween_property(_loading_screen, "modulate:a", alpha, duration)
 	await tween.finished

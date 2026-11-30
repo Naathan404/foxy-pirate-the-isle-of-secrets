@@ -111,9 +111,9 @@ Xem thêm [item_data.md](../economy/item_data.md) cho contract đầy đủ.
 `silas_catalog.tres` is the source pool. All offers with `buy_price > 0` are
 eligible for the Buy tab. `guaranteed_buy_offer_ids` lists offers that appear on
 every visit. `random_buy_offer_count` draws that many distinct offers from the
-remaining pool once per play session; a value of `0` keeps the old behavior and
-shows every buy offer. The current setup always shows Wooden Arrow, its five-arrow
-bundle and the two small potions, then draws 12 of the 35 other offers. The pool includes the 11 sellable Passive Charms
+remaining pool at each restock; a value of `0` keeps the old behavior and
+shows every buy offer. The current setup always shows Wooden Arrow and the two small
+potions, then draws 9 other offers. The pool includes the 11 sellable Passive Charms
 (Gale Pace, Turtle Shell, Endurance Vessel, Life Steal, Double Strike, Chaos Collector,
 Backstabber, Crimson Band, Skull Cracker, Momentum Strike, Fortune Leaf), priced 100–200 G.
 
@@ -142,6 +142,37 @@ marks it stale and the next visit draws a new one (`SilasRestockSchedule` decide
 Between triggers the stock stays the same however often the player returns, so the player has
 to keep checking on Silas to catch new goods. New Game and Continue clear the stock and the
 visited areas. `SilasNpc.reroll_shop_stock()` and the debug button still force a redraw.
+
+### Dialogue and subtle restock feedback
+
+Silas is a stationary native giant hermit crab who escaped the Mist Curse through cunning.
+His chest-shell contains salvage from dead pirates; he values paying customers over their
+uniform, allegiance or curses. Dialogue stays in English to match the current game UI.
+
+`silas_npc_data.tres` configures the first-meeting timeline and three pools: 12 returning
+greetings, 3 fresh-shipment greetings and 6 farewells. The first meeting introduces Silas,
+his salvage trade and the suggestion to explore and check back. Returning lines cover the
+Mist Curse, his shell, dead pirates' Charms, gold and the changing stock. He never claims
+he will leave his stall. The existing single greeting/farewell paths remain fallbacks.
+
+`SilasProgressStore.next_dialogue_path` draws each pool without replacement and prevents an
+immediate repeat at the cycle boundary. Bags survive leaving/re-entering the room in the
+current session. New Game/Continue reset them; save formats are unchanged.
+
+The NPC resolves the visit's stock **before** choosing its greeting and holds that catalog
+until the shop opens. `has_new_shipment` compares sorted available offer IDs with the last
+catalog the player saw. A timer/area trigger alone, a no-op reroll, and the very first stock
+do not qualify. A changed catalog selects a shipment greeting and shows a red **New shipment**
+ink stamp beside the Buy section heading. Successfully opening the shop marks the stock seen;
+failed opens do not consume the notice. The stamp settles, holds briefly, then fades, and is
+dismissed when switching to Sell with either mouse or keyboard. Debug rerolls use the same
+comparison and stamp. There is no countdown or global restock popup.
+
+The Buy footnote reads: “New shores. Fresh salvage. Check back after your travels.”
+`silas_shipment_stamp.gd` exposes the hold/fade durations. Dialogue text lives in
+`dialog/npcs/silas/timelines/`; edit pool paths in `SilasNpcData` to extend the rotation.
+Dialogic registers the additional timelines in `project.godot` under
+`dialogic/directories/dtl_directory`.
 
 ## 5. Lưu hiện tại và cách reset
 
