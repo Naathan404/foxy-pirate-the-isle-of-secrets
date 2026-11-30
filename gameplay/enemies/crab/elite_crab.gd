@@ -3,8 +3,11 @@ extends Crab
 
 const EGG_SCENE := preload("res://gameplay/enemies/crab/crab_egg.tscn")
 const SPAWN_ATTEMPTS_PER_EGG := 20
+const HALF_HEALTH_RATIO := 0.5
+const EGG_MIN_SCATTER_METERS := 2.5
 
 @export_group("Elite Crab Eggs")
+@export_range(0.0, 0.5, 0.01, "suffix:s") var egg_launch_stagger_seconds: float = 0.16
 @export_range(0, 12, 1) var egg_count_min: int = 2
 @export_range(0, 12, 1) var egg_count_max: int = 4
 @export_range(1.5, 15.0, 0.1, "suffix:m") var egg_scatter_radius: float = 4.0
@@ -23,8 +26,11 @@ var _egg_spawn_pending: bool = false
 func receive_damage(damage: DamageContext) -> float:
 	var applied := super(damage)
 	if (
-		applied > 0.0 and not dead and hp.is_alive() and not egg_spawn_used
-		and hp.current_hp <= hp.get_max_hp() * 0.5
+		applied > 0.0
+		and not dead
+		and hp.is_alive()
+		and not egg_spawn_used
+		and hp.current_hp <= hp.get_max_hp() * HALF_HEALTH_RATIO
 	):
 		egg_spawn_used = true
 		_egg_spawn_pending = true
@@ -47,6 +53,12 @@ func _physics_process(delta: float) -> void:
 		_egg_spawn_pending = false
 
 
+## A stun before the release delays the brood instead of consuming the only cast.
+func retry_egg_spawn() -> void:
+	if egg_spawn_used and not dead:
+		_egg_spawn_pending = true
+
+
 func launch_eggs() -> int:
 	if dead or not is_inside_tree():
 		return 0
@@ -58,7 +70,9 @@ func launch_eggs() -> int:
 		if positions.size() >= desired:
 			break
 		var angle := randf_range(0.0, TAU)
-		var radius := randf_range(2.5, maxf(2.5, egg_scatter_radius))
+		var radius := randf_range(
+			EGG_MIN_SCATTER_METERS, maxf(EGG_MIN_SCATTER_METERS, egg_scatter_radius)
+		)
 		var horizontal := Vector3(cos(angle), 0.0, sin(angle)) * radius
 		var candidate := _find_egg_ground(global_position + horizontal)
 		if candidate.is_empty():
@@ -77,9 +91,12 @@ func launch_eggs() -> int:
 		parent = get_parent()
 	if not is_instance_valid(parent):
 		return 0
-	for ground in positions:
+	for index in positions.size():
+		var ground := positions[index]
 		var egg := EGG_SCENE.instantiate() as CrabEgg
 		egg.setup(global_position + Vector3.UP * 1.5, ground, egg_flight_duration, egg_arc_height)
+		egg.launch_delay_seconds = index * egg_launch_stagger_seconds
+		egg.source_crab = self
 		egg.hatch_delay = egg_hatch_delay
 		egg.warning_duration = egg_warning_duration
 		egg.shake_distance = egg_shake_distance
