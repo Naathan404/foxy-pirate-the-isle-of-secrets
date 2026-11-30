@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" uid="uid://cpq4n73dxt3vj" path="res://world/biomes/base/base_room.tscn" id="1_5rjr3"]
-[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/ground/misty_swamp_large_ground_v2.png" id="6_n48ku"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/ground/misty_swamp_large_ground_v3.png" id="6_n48ku"]
 [ext_resource type="Shape3D" path="res://world/biomes/coral_valley/base_scenes/coral_valley_ground_collision.tres" id="7_ground_shape"]
 [ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/misty_swamp_large_ground.tres" id="8_swamp_ground"]
 

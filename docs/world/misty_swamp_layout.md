@@ -57,10 +57,13 @@ Phòng Gimmick có thử thách cụ thể về di chuyển hoặc định hư�
 sương mù. Đây là phòng đặc thù; mục tiêu chính là vượt môi trường. Giữ nguyên
 các cửa và kết nối của bốn phòng khi đổi loại.
 
+Cơ chế và thông số bùn/sương dùng chung [Fog, Mud & Swamp Flora](fog.md);
+layout chỉ quy định vị trí và mục đích thử thách, không định nghĩa bộ thông số riêng.
+
 | Phòng | Gimmick đề xuất | Mục đích |
 | --- | --- | --- |
 | 02 — Ngã Ba Lau Sậy | Sương nhẹ che hai hướng rẽ; dùng mốc lau sậy và minimap để chọn đường. | Làm quen định hướng khi tầm nhìn giảm. |
-| 14 — Bìa Rừng Rễ Chằng | Dải bùn xen rễ và bờ khô nối ba cửa; bùn giảm 50% tốc độ và khóa Dash. | Chọn tuyến đi qua địa hình, tránh phụ thuộc Dash. |
+| 14 — Bìa Rừng Rễ Chằng | Dải bùn xen rễ và bờ khô nối ba cửa; dùng `MudZone` làm chậm và khóa Dash. | Chọn tuyến đi qua địa hình, tránh phụ thuộc Dash. |
 | 24 — Dốc Rễ Quanh Co | Sương dày che khúc ngoặt và cửa tây; lần theo rễ cây, đối chiếu minimap. | Vận dụng định hướng trong đoạn đường ít tầm nhìn hơn. |
 | 28 — Khúc Quanh Đước Đen | Bùn lầy trong sương ở khúc ngoặt; quan sát bờ khô để tới cửa đông. | Kết hợp đọc đường và chọn địa hình trước cụm cuối. |
 
@@ -93,7 +96,8 @@ ngõ cụt và một đường qua hai phòng trung gian để tiếp tục khá
 
 Đây là sơ đồ thiết kế 35 phòng; tên phòng và nội dung đặc thù là đề xuất.
 Đã tạo scene khung `room_00.tscn` đến `room_34.tscn` trong
-`world/biomes/misty_swamp/map/`. Đã nối cửa theo layout; chưa đặt nội dung phòng.
+`world/biomes/misty_swamp/map/`. Đã nối cửa theo layout; phòng 00 có lửa trại và
+điểm tele sửa được, các phòng còn lại chưa đặt nội dung.
 Hướng tiến tổng thể từ **phải sang trái**.
 
 ### Mẫu base của scene khung
@@ -113,12 +117,17 @@ Tên tạm và loại phòng
 | Large | 00, 02, 03, 04, 05, 06, 08, 12, 13, 14, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 29, 30, 31 | Checkpoint đầu 00 dùng Large; các phòng còn lại có hai cửa vuông góc hoặc ba cửa, cần không gian rẽ nhánh. |
 
 Tổng cộng **6 Medium, 2 ngang, 2 dọc và 25 Large**. Các checkpoint 00, 08, 26
-bật `safe_room`; lửa trại, NPC, quái, gimmick, phần thưởng và cảnh quan sẽ được
-đặt ở bước dựng nội dung.
+bật `safe_room`; phòng 00 dùng lửa trại và điểm tele chung với hệ thống công trình.
+Lửa trại ở 08/26, NPC, quái, gimmick, phần thưởng và cảnh quan sẽ được đặt ở bước
+dựng nội dung.
 
 Đã nối đủ **37 liên kết nội vùng hai chiều**. Cửa phải của 00 nối với cửa trái
-của `world/biomes/hub/map/castaway_cove.tscn`, cũng đi được hai chiều. Cổng Swamp
-ở phía tây Hub cho phép đi qua; đường phía đông Hub sang Coral giữ nguyên.
+của `world/biomes/hub/map/castaway_cove.tscn`, cũng đi được hai chiều qua cổng
+`gate_swamp`. Sửa trụ cỏ ở Hub để mở cổng. Trigger `left` cũ chỉ giữ mốc đến cho
+tương thích; collision mask bằng 0 để không tự chuyển scene qua cổng chưa sửa.
+Điểm tele `built.swamp_waystone` cũng dẫn tới 00. Scene
+`world/biomes/swamp/map/checkpoint.tscn` chỉ kế thừa 00 để save cũ còn tải được,
+không chứa một checkpoint độc lập. Đường phía đông Hub sang Coral giữ nguyên.
 Các nhánh Secret hiện đi được bình thường; cơ chế phát hiện/mở lối chưa dựng.
 
 ### Điểm vào và tuyến boss
@@ -169,7 +178,7 @@ lối Secret cần được phát hiện, chưa chốt cơ chế mở lối.
 | 11 | Hốc Rễ Bí Mật | Secret | (9, 2) | Tây: 03 | Kho báu ẩn cuối nhánh; quay lại Bờ Rễ Nổi sau khi khám phá. |
 | 12 | Ngã Ba Bùn Nâu | Trung gian | (5, 3) | Đông: 08; Nam: 13; Bắc: 20 | Chia đường lên bãi tài nguyên hoặc xuống khu shop và vòng bùn. |
 | 13 | Bờ Đầm Phía Nam | Trung gian | (5, 4) | Bắc: 12; Tây: 14; Nam: 21 | Ngã rẽ giữa tuyến quiz và tuyến NPC; hỗ trợ tìm đường bằng minimap. |
-| 14 | Bìa Rừng Rễ Chằng | Gimmick | (4, 4) | Đông: 13; Bắc: 15; Nam: 22 | Các dải bùn xen rễ và bờ khô giữa ba cửa; chọn tuyến vượt bùn. Dẫm bùn giảm 50% tốc độ và khóa Dash. |
+| 14 | Bìa Rừng Rễ Chằng | Gimmick | (4, 4) | Đông: 13; Bắc: 15; Nam: 22 | Các dải bùn xen rễ và bờ khô giữa ba cửa; chọn tuyến vượt bùn. Dùng `MudZone` làm chậm và khóa Dash. |
 | 15 | Lối Bùn Đổi Nhịp | Quiz | (4, 3) | Nam: 14; Bắc: 16 | Thử thách chọn thời điểm và đường vượt bùn; nội dung cơ chế còn ở mức đề xuất. |
 | 16 | Ngã Ba Đom Đóm | Trung gian | (4, 2) | Nam: 15; Đông: 20; Tây: 17 | Hội tuyến bãi tài nguyên và tuyến quiz; mở đường sang khu tây. |
 | 17 | Ngã Rẽ Sương Đặc | Trung gian | (3, 2) | Đông: 16; Bắc: 18; Nam: 23 | Chọn lên phía bắc để đi sâu hoặc xuống Raid 23 ngõ cụt. |

@@ -15,7 +15,7 @@
 | :--- | :--- | :--- | :--- |
 | **Castaway Cove** | Hub | Khu an toàn (không quái/bẫy). Chứa NPC, chỗ đổi Charm, Forge/Upgrade, `Ancient Stone Tablet`. | - |
 | **Coral Valley** | Nước | • **Thủy triều:** Vùng nước lan và rút trên nền phẳng.<br>• **Wooden Crates:** Thùng đẩy có nút Reset. | • `Ancient Key of Tides`<br>• Charm: `Tide Grapple`<br>• NPC: Thợ rèn<br>• Mở 3 map còn lại |
-| **Misty Swamp** | Mộc | • **Mud:** **-50% Speed**, **Cấm Dash**.<br>• **Fog:** Overlay che camera, giảm tầm nhìn. | • `Ancient Key of Flora`<br>• Charm: `Devil Contract`<br>• NPC: Ếch phù thủy |
+| **Misty Swamp** | Mộc | • **Mud:** Làm chậm, **Cấm Dash**.<br>• **Fog:** Che tầm nhìn. Cấu hình dùng chung [Fog, Mud & Swamp Flora](fog.md). | • `Ancient Key of Flora`<br>• Charm: `Devil Contract`<br>• NPC: Ếch phù thủy |
 | **Smithy Mountain** | Lửa | • **Heatstroke:** Mỗi **30s = -0.5 Tim** (Kháng bằng Charm `Lava Shield`).<br>• **Lava Pool:** **-1 HP/s** khi chạm. Có lava ẩn (lại gần mới bốc khói). | • `Ancient Key of Embers`<br>• Charm: `Meteor Strike` |
 | **Frostwind Graveyard** | Gió | • **Blizzard:** Chu kỳ **20–30s**. Giảm tầm nhìn, **-30% Speed**, **-30% hồi Stamina**, spawn quái riêng.<br>• **Ice Slide:** Trượt thẳng tới khi hết băng/chạm vật cản. **Khóa mọi input** khi trượt. | • `Ancient Key of Gale`<br>• Charm: `Glacial Spikes` |
 
@@ -60,7 +60,8 @@
 - **Theme & Địa hình:** Đầm lầy, sương mù, cây đước, u ám. Nhiều vùng đất nhỏ, rễ cây, vũng lầy.
 - **Cơ chế cần code:**
 
-  1. **Mud (Vũng lầy):** Khi Foxy dẫm lên bị **giảm 50% tốc độ chạy** và **khóa Dash**.
+  1. **Mud (Vũng lầy):** Dùng `MudZone` để làm chậm và **khóa Dash**; thông số và
+     tương tác thực vật theo [Fog, Mud & Swamp Flora](fog.md).
 
   2. **Fog (Sương mù):** Lớp Overlay trước camera che quái, đường đi và khu vực ẩn.
 

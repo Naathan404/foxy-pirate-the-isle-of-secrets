@@ -40,10 +40,14 @@ lối vào nhánh (nhà rèn, Silas, Madam Croak) vuông góc và ngắn.
 | Coral `room_00`, lối Tây | `left` | `hub/map/castaway_cove.tscn` | `right` |
 | Hub, nhánh Bắc của tuyến Tây (`WestRoad/SilasTentEntrance`) | `hub_to_silas` | `hub/map/silas_tent.tscn` | `down` |
 | Lều Silas, lối Nam | `down` | `hub/map/castaway_cove.tscn` | `hub_to_silas` |
+| Hub, cổng Tây (`Landmarks/SwampGate`) | `gate_swamp` | `misty_swamp/map/room_00.tscn` | `right` |
+| Misty Swamp `room_00`, lối Đông | `right` | `hub/map/castaway_cove.tscn` | `gate_swamp` |
 
 Ba cổng Lava, Swamp và Ice ở đầu các tuyến Bắc, Tây, Nam dẫn đến phòng checkpoint
-của vùng khi người chơi sửa trụ tương ứng. Cửa Nam của mỗi phòng đưa Foxy trở lại
-bên trong đúng cổng Hub. Các phòng mới có lửa trại và điểm tele có thể xây lại.
+của vùng khi người chơi sửa trụ tương ứng. Lava và Ice về Hub qua cửa Nam;
+Misty Swamp dùng phòng 00 và về Hub qua cửa Đông. Mốc `left` cũ của Hub giữ cho
+tương thích nhưng không nhận va chạm; chỉ `SwampGate` chuyển scene ở tuyến Tây.
+Các điểm vào có lửa trại và điểm tele có thể xây lại.
 Xem [cấu hình và luồng sửa công trình](../systems/base_building.md).
 
 ## Chức năng thực sự hoạt động

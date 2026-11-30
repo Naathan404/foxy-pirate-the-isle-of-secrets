@@ -22,4 +22,4 @@ ExtResource("skeleton_bone"): 10,
 ExtResource("wood_log"): 12,
 ExtResource("misty_swamp_weed"): 12
 })
-travel_scene = "res://world/biomes/swamp/map/checkpoint.tscn"
+travel_scene = "res://world/biomes/misty_swamp/map/room_00.tscn"

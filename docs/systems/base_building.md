@@ -11,12 +11,12 @@ Bảng nhiệm vụ giữ nguyên lựa chọn và tiến độ hiện có. Lưu
 
 | Công trình | Sau khi sửa |
 | --- | --- |
-| Trụ lửa, cỏ, gió | Mở cổng Bắc đến Lava, Tây đến Swamp, Nam đến Ice ngay trong Hub. Mỗi vùng có một phòng checkpoint, lửa trại và lối về. |
+| Trụ lửa, cỏ, gió | Mở cổng Bắc đến Lava, Tây đến Misty Swamp phòng 00, Nam đến Ice ngay trong Hub. Mỗi điểm vào có lửa trại và lối về. |
 | Trụ nước | Có sẵn từ đầu; tuyến Đông dẫn vào Coral Valley. Pearl Gate trong Coral giữ điều kiện tiến trình riêng. |
 | Nhà rèn | Giá vàng và số vật liệu của từng dòng Craft/Forge giảm 10%. |
 | Lều Silas | Giá mua mỗi sản phẩm giảm 10%, gồm cả hàng rút lại trong cùng lần ghé. Giá bán cho Silas giữ theo catalog. |
 | Tele Hub | Giá 200 vàng. Chọn một checkpoint đã sửa để đến cạnh điểm tele đó. |
-| Tele checkpoint | Mỗi điểm sửa riêng. Dùng được chiều về Hub ngay cả khi chưa xây tele ở Hub. Coral có hai điểm tại phòng 00 và 05. |
+| Tele checkpoint | Mỗi điểm sửa riêng. Dùng được chiều về Hub ngay cả khi chưa xây tele ở Hub. Coral có hai điểm tại phòng 00 và 05; Misty Swamp dùng chung điểm vào phòng 00. |
 | Bảng nhiệm vụ | Sửa bằng 100 vàng và 5 Cursed Stone để mở tám nhiệm vụ lặp. |
 | Lửa trại | Có sẵn, dùng luồng Rest, hồi sinh và Save hiện hành. |
 

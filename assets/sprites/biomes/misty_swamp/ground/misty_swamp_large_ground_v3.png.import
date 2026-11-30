@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dykmujlnuxto8"
-path.s3tc="res://.godot/imported/misty_swamp_large_ground_v2.png-02561634c6145a98786e369b15eb6a3c.s3tc.ctex"
+uid="uid://chuo6aal47v1r"
+path.s3tc="res://.godot/imported/misty_swamp_large_ground_v3.png-26aed6da56635ee127746d57a20325a6.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/sprites/biomes/misty_swamp/ground/misty_swamp_large_ground_v2.png"
-dest_files=["res://.godot/imported/misty_swamp_large_ground_v2.png-02561634c6145a98786e369b15eb6a3c.s3tc.ctex"]
+source_file="res://assets/sprites/biomes/misty_swamp/ground/misty_swamp_large_ground_v3.png"
+dest_files=["res://.godot/imported/misty_swamp_large_ground_v3.png-26aed6da56635ee127746d57a20325a6.s3tc.ctex"]
 
 [params]
 

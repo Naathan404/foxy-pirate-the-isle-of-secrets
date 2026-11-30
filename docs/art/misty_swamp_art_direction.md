@@ -86,8 +86,11 @@ xuất hiện có sàn đỡ, đóng mở cửa hoạt động.
 
 ### Ground Large đã áp dụng
 
-- Ảnh: [misty_swamp_large_ground_v2.png](../../assets/sprites/biomes/misty_swamp/ground/misty_swamp_large_ground_v2.png),
+- Ảnh: [misty_swamp_large_ground_v3.png](../../assets/sprites/biomes/misty_swamp/ground/misty_swamp_large_ground_v3.png),
   1254 × 1254, tạo bằng công cụ ImageGen tích hợp.
+- Bản v3 dùng đất nâu vàng xám sáng hơn, rêu xanh rõ hơn và ba vũng nước lớn thay
+  cho nhiều vũng nhỏ, giảm nhiễu khi kết hợp bùn gameplay và sương. Cả bốn kiểu
+  phòng dùng chung texture v3; bản v2 đã bỏ khỏi asset đang dùng, còn trong Git.
 - Chỉ có mặt đất ẩm, các mảng rêu phẳng và vũng nước nông. Không vẽ sẵn cây, rễ,
   đá, lá rời, vật chìm dưới nước hoặc đồ trang trí; object sẽ được đặt tay.
 - Giữ scale nền Large 3,5 và `pixel_size` 0,01: ảnh phủ khoảng 43,69 × 55,53 m;
@@ -96,12 +99,16 @@ xuất hiện có sàn đỡ, đóng mở cửa hoạt động.
   shader `misty_swamp_ground.gdshader`. RGB lấy từ ảnh Misty; alpha chỉ lấy từ
   ảnh footprint Coral đang khớp khung Large. Các object và màu cát của ảnh Coral
   không được hiển thị. Viền tối và bóng mây được vẽ trong material.
+- Các giá trị viền và bóng mây dùng mặc định chung trong shader; material từng
+  kiểu phòng chỉ giữ texture và tỉ lệ UV riêng, tránh lưu lặp cấu hình màu.
 - Mặt hình được nâng lên bằng mặt sàn va chạm, world Y khoảng 0,294 m. Lấy mặt
   sàn này làm chuẩn khi đặt chân các prop thủ công.
 - Vũng nước trong ảnh là chi tiết bề mặt đi được, không tự tạo hố, vật thể hoặc
   vùng bùn giảm tốc. Bùn có tác dụng gameplay được đặt riêng ở các phòng Gimmick.
-- Đã kiểm tra render trong Godot ở camera gameplay và camera toàn phòng; shader
+- Bản v2 đã kiểm tra render trong Godot ở camera gameplay và camera toàn phòng; shader
   không báo lỗi, texture và mask cùng 1254², mặt hình trùng độ cao collision.
+- Bản v3 đã chạy riêng `room_00` bằng Godot 4.7.2 Compatibility, chụp camera
+  gameplay; tiến trình thoát mã 0 và log không có lỗi script hoặc resource.
 
 ## Tham chiếu Hub và Coral
 
