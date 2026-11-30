@@ -126,18 +126,21 @@ tiếp tục dùng pool chung như dao. Màn thử giữ instance riêng cho t�
 | Chỉ số gốc | Giá trị |
 | --- | --- |
 | Category / delivery | RANGED / PROJECTILE |
-| Damage | 1.0 HP |
+| Damage | 1 HP; chí mạng 10%, x1.6 |
+| Tốc đánh cơ bản | x0.830875, giảm thêm 15% so với x0.9775; tiếp tục nhân hệ số Forge |
 | SP | 0, bắn được cả khi stamina bằng 0 |
 | Ammo | 1 item `wooden_arrow` mỗi phát |
-| Windup / Active / Recovery | 0.3 / 0.04 / 0.26 giây |
-| Cooldown | 0.6 giây, tính từ lúc nhận đòn |
-| Tầm / tốc độ tên | 10 / 18 units mỗi giây |
-| Secondary | Giữ chuột phải tụ lực tối đa 1.8 giây, thả để bắn 1–6 tên |
+| Windup / Active / Recovery | 0.08 / 0.025 / 0.175 giây trước hệ số tốc đánh |
+| Cooldown | 0; nhịp bắn theo tổng ba phase, khoảng 2.97 phát/giây |
+| Tầm / tốc độ tên | 12 / 26 units mỗi giây |
+| Di chuyển | Đứng yên khi bắn thường; giữ LMB tự nối phát tiếp theo |
+| Hỗ trợ mục tiêu | Cung 110 độ phía trước, ưu tiên hướng chuột, bỏ mục tiêu chết và bị tường che |
+| Secondary | Đứng yên giữ chuột phải tụ lực tối đa 0.75 giây, thả để bắn 1–8 tên |
 
 ## Luồng combat
 
 Player dùng state Attack và WeaponController hiện có. `animation_prefix = attack_bow`
-chọn `attack_bow_down/side/up`; animation được fit theo tổng thời gian đòn như dao.
+chọn `attack_bow_down/side/up`; animation được đồng bộ theo phase windup/active/recovery.
 Tên chỉ hiện và bay khi hết windup, không có bước lướt của melee. Khi đã phóng,
 tên sống qua recovery/release của controller; ngắt trong windup sẽ hủy tên chưa phóng.
 

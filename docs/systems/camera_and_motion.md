@@ -32,6 +32,13 @@ offset, rồi kẹp theo `CameraBounds`. Đừng đặt `position` cục bộ c�
 `global_position` hoặc các hàm có sẵn (`snap_to_follow`, `zoom_follow_distance`,
 `play_focus_cinematic`).
 
+Thunder Star giữ camera bằng một điểm nhìn trong world, qua
+`begin_skill_framing` / `update_skill_framing` / `end_skill_framing`. Camera ưu tiên
+điểm này trước follow, dash lag, bob và `combat_focus_offset`, vẫn kẹp theo giới hạn
+phòng. Quyền điều khiển gắn với VFX hiện tại; VFX cũ đang tan không được ghi đè
+hoặc thả camera của lượt dùng skill mới. Khi kết thúc, VFX đưa điểm nhìn về Foxy
+mượt rồi trả lại follow; dialogue/cinematic override vẫn có ưu tiên cao hơn.
+
 Nhún camera khi chạy (`movement_bob_enabled` trên node `Camera3D` của `foxy.tscn`) đang tắt.
 Camera dao động khoảng 1,5 px liên tục khiến sprite pixel art lấp lánh và trông như rung giật.
 

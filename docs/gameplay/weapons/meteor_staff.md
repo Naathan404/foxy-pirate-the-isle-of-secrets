@@ -5,10 +5,12 @@ starting collection currently has its blueprint unlocked and the weapon owned
 for playtesting. The recipe costs 250 Gold, 5 Fireflies Tail and 5 Coral.
 These costs and the combat values are initial tuning values.
 
-The normal attack costs 50 Stamina and targets the cursor within 7 units. It
-spawns one meteor after a 0.4-second cast. Meteor Rain costs 200 Stamina and,
-like other secondary attacks, requires and consumes full Chaos. Its 0.7-second
-cast prevents movement, dashing and queued attacks; it then releases 4 to 6
+The normal attack costs 45 Stamina and targets the cursor within 8.5 units. It
+spawns one meteor after a 0.42-second authored cast, with 3 damage and a
+2.3-unit blast radius. Base attack speed is 0.8, critical chance 5% and critical
+damage x2. Casting locks movement. Meteor Rain costs 200 Stamina and,
+like other secondary attacks, requires and consumes full Chaos. Its 0.45-second
+authored cast also locks movement; it then releases 4 to 6
 meteors. The first uses the exact cursor position at the end of the cast,
 including points beyond the normal attack range. The others fall at randomized
 offsets around that point.

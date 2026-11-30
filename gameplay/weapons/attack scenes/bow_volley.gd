@@ -20,7 +20,7 @@ const RELEASE_BURST: PackedScene = preload("res://gameplay/weapons/stormstring_b
 @export_range(0.0, 20.0, 0.5) var release_shake_base_pixels: float = 2.0
 @export_range(0.0, 20.0, 0.5) var release_shake_charge_bonus_pixels: float = 10.0
 @export_range(0.0, 1.0, 0.01) var release_shake_seconds: float = 0.2
-@export_range(0.0, 0.3, 0.005) var release_hitstop_seconds: float = 0.1
+@export_range(0.0, 0.3, 0.005) var release_hitstop_seconds: float = 0.035
 
 @export_group("Release Audio")
 @export var release_sound: AudioStream = preload("res://assets/audio/combat/bow_release.wav")

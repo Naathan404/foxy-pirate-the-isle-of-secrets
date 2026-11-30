@@ -57,6 +57,11 @@ Luật hiển thị:
   còn dòng gợi ý dưới nút ghi số món thực nhận hoặc giao ("You receive 15 Wooden
   Arrow."). Nút `+` dừng ở mức tối đa
   mà ví, chỗ trong túi hoặc giới hạn mang potion cho phép.
+- **Chọn nhanh số lượng:** hàng `Quick: 1 / 10 / 50 / MAX` đặt số gói ngay lập tức;
+  `− / +` vẫn chỉnh từng gói. Các mức vượt giới hạn hiện tại bị vô hiệu hóa.
+  MAX dùng giới hạn tiền, chỗ trong túi và mức tối đa 99 gói mỗi giao dịch;
+  ở tab Sell dùng số gói đang mang. Tổng giá/gợi ý cập nhật ngay, chỉ nút Buy/Sell
+  mới thực hiện giao dịch. Hàng chọn nhanh ẩn với món độc nhất hoặc hàng không giao dịch.
 - **Dòng phản hồi:** lý do bị chặn (thiếu vàng, túi hoặc túi potion đầy, bán
   theo gói, ví đầy) được ưu tiên trước kết quả giao dịch vừa rồi, rồi mới tới gợi
   ý. Thành công còn hiện toast ở cuối màn hình.

@@ -1,6 +1,6 @@
 class_name HarpoonThrust
 extends WeaponAttack
-## Narrow, wall-occluded thrust of the Harpoon's normal attack.
+## Broad thrust hits every enemy in its lane once; solid scenery still blocks damage.
 
 const SPRITE_FEEDBACK: Script = preload("res://gameplay/weapons/dagger_sprite_feedback.gd")
 const HIT_VFX: PackedScene = preload("res://gameplay/weapons/bow_impact_vfx.tscn")
@@ -18,7 +18,7 @@ const MAX_SCENERY_PER_RAY := 8
 @export_range(0.1, 3.0, 0.1) var dash_tip_reach: float = 1.2
 
 @export_group("Hit Feedback")
-@export_range(0.0, 0.12, 0.005, "suffix:s") var thrust_hitstop_seconds: float = 0.075
+@export_range(0.0, 0.12, 0.005, "suffix:s") var thrust_hitstop_seconds: float = 0.035
 @export_range(0.0, 0.12, 0.005, "suffix:s") var dash_hitstop_seconds: float = 0.1
 @export_range(0.0, 8.0, 0.1) var thrust_shake_pixels: float = 4.5
 @export_range(0.0, 8.0, 0.1) var dash_shake_pixels: float = 6.0
@@ -92,7 +92,7 @@ func activate() -> void:
 	hitbox.begin_attack_with_context(
 		context.create_damage_context(), HitBox.RehitPolicy.ONCE_PER_ATTACK
 	)
-	_vfx.call("strike", reach * context.hitbox_multiplier)
+	_vfx.call("strike", reach * context.hitbox_multiplier, thrust_width * context.hitbox_multiplier)
 	hitbox.sample_shape()
 	if not dash_attack:
 		get_node("/root/AudioManager").play_sfx_3d(SWING_SOUND, global_position, -17.0, 1.5)

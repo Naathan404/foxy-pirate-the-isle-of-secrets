@@ -9,4 +9,4 @@ item_id = "wooden_arrow"
 display_name = "Wooden Arrow"
 icon = ExtResource("1_hh87h")
 description = "A simple arrow crafted from wood. Lightweight and reliable, ideal for basic ranged attacks."
-max_stack = 20
+max_stack = 99

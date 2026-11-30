@@ -58,7 +58,6 @@ func set_weapon(data: WeaponData, owned: WeaponInstance) -> void:
 func _set_stats(data: WeaponData, forge: WeaponForge, owned: WeaponInstance) -> void:
 	var attack := data.normal_attack
 	var damage := attack.damage_hp
-	var speed := BASE_MULTIPLIER
 	var crit_rate := data.critical_rate
 	var crit_damage := data.critical_damage_multiplier
 	var knockback := BASE_MULTIPLIER
@@ -70,7 +69,6 @@ func _set_stats(data: WeaponData, forge: WeaponForge, owned: WeaponInstance) -> 
 		if attack.stamina_cost > 0.0 and forge.stamina_cost_multiplier > 0.0:
 			multiplier *= forge.stamina_damage_multiplier
 		damage = maxf(0.0, damage * multiplier + forge.flat_damage)
-		speed = forge.attack_speed_multiplier
 		crit_rate += forge.critical_rate_bonus
 		crit_damage = maxf(
 			1.0, crit_damage * forge.critical_damage_multiplier + forge.critical_damage_bonus
@@ -86,7 +84,7 @@ func _set_stats(data: WeaponData, forge: WeaponForge, owned: WeaponInstance) -> 
 		chaos_gain = owned.get_chaos_gain()
 	_stat_values[STAT.DAMAGE].text = InventoryMenuFormat.number(damage)
 	_stat_values[STAT.ATTACK_SPEED].text = (
-		InventoryMenuFormat.signed((speed - BASE_MULTIPLIER) * PERCENT_SCALE) + "%"
+		InventoryMenuFormat.number(data.get_normal_attacks_per_second(forge)) + " / sec"
 	)
 	_stat_values[STAT.CRIT_RATE].text = (
 		InventoryMenuFormat.number(clampf(crit_rate, 0.0, 1.0) * PERCENT_SCALE) + "%"

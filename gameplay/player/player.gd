@@ -524,6 +524,11 @@ func _read_input() -> void:
 		and Input.is_action_just_pressed(secondary_attack_action)
 	):
 		request_attack(&"secondary")
+	elif attack_held and is_instance_valid(weapon_controller):
+		var weapon := weapon_controller.equipped
+		if weapon != null and weapon.definition.normal_attack.repeat_while_held:
+			if not weapon_controller.busy and not attack_requested:
+				request_attack()
 
 
 func clear_gameplay_input() -> void:
@@ -764,11 +769,11 @@ func _get_hit_direction(source: Node, hit_origin: Vector3 = Vector3.ZERO) -> Vec
 	return -last_facing_direction
 
 
-func update_movement(delta: float, moving: bool) -> void:
+func update_movement(delta: float, moving: bool, speed_multiplier: float = 1.0) -> void:
 	var target_velocity := Vector3.ZERO
 	var change_speed := data.deceleration
 	if moving:
-		target_velocity = move_direction * _get_move_speed()
+		target_velocity = move_direction * _get_move_speed() * speed_multiplier
 		change_speed = data.acceleration
 
 	# Tăng hoặc giảm vận tốc từ từ để di chuyển có quán tính

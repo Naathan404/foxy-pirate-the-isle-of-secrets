@@ -125,6 +125,7 @@ var _gold_tween: Tween
 @onready var _minus_button: Button = %MinusButton
 @onready var _plus_button: Button = %PlusButton
 @onready var _quantity_label: Label = %QuantityLabel
+@onready var _quantity_presets: TradeQuantityPresets = %QuantityPresets
 @onready var _total_label: Label = %TotalLabel
 @onready var _unit_label: Label = %UnitLabel
 @onready var _feedback: Label = %Feedback
@@ -140,6 +141,9 @@ func _ready() -> void:
 	sell_tab.pressed.connect(_set_tab.bind(Tab.SELL))
 	_minus_button.pressed.connect(_change_quantity.bind(-1))
 	_plus_button.pressed.connect(_change_quantity.bind(1))
+	_quantity_presets.quantity_selected.connect(
+		func(value: int) -> void: _change_quantity(value - _quantity)
+	)
 	action_button.pressed.connect(_on_action_pressed)
 	_back_button.pressed.connect(close_shop)
 	_back_button.tooltip_text = "Leave (%s)" % InventoryMenuFormat.action_key(CANCEL_ACTION)
@@ -539,6 +543,8 @@ func _set_feedback(text: String, color: Color = Color.WHITE) -> void:
 
 
 func _update_quantity_buttons(maximum: int) -> void:
+	_quantity_presets.visible = _quantity_box.visible
+	_quantity_presets.set_maximum(maximum)
 	_quantity_label.text = str(_quantity)
 	_minus_button.disabled = _quantity <= MIN_TRADE_QUANTITY
 	_plus_button.disabled = _quantity >= maximum
