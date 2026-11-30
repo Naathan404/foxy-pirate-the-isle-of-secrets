@@ -7,6 +7,9 @@ enum DialogueIntent { NONE, OPEN_FIRST_SHOP, OPEN_RETURNING_SHOP, CLOSE }
 enum PresentationState { CLOSED, OPENING, OPEN, CLOSING }
 
 const SHOP_PANEL_SCENE: PackedScene = preload("res://gameplay/merchant/silas_shop_panel.tscn")
+const GREETING_CHANNEL := &"greeting"
+const SHIPMENT_CHANNEL := &"shipment"
+const FAREWELL_CHANNEL := &"farewell"
 
 @export_group("Silas Merchant")
 @export var data: SilasNpcData
@@ -21,6 +24,8 @@ var _active_interactor: Player
 var _opening_player_was_blocked := false
 var _pending_timeline := ""
 var _stock_random := RandomNumberGenerator.new()
+var _visit_stock: MerchantCatalog
+var _visit_new_shipment := false
 @onready var sprite: AnimatedSprite3D = $Visual/AnimatedSprite3D
 
 
@@ -75,7 +80,17 @@ func get_npc_data() -> NpcData:
 
 
 func _get_dialogue_preload_paths() -> Array[String]:
-	return [data.dialogue_timeline, data.greeting_timeline, data.farewell_timeline]
+	var paths: Array[String] = [
+		data.dialogue_timeline, data.greeting_timeline, data.farewell_timeline
+	]
+	paths.append_array(data.returning_timelines)
+	paths.append_array(data.shipment_timelines)
+	paths.append_array(data.farewell_timelines)
+	var unique_paths: Array[String] = []
+	for path in paths:
+		if not path.is_empty() and not unique_paths.has(path):
+			unique_paths.append(path)
+	return unique_paths
 
 
 func _focus_dialogue_camera(interactor: Player) -> void:
@@ -109,10 +124,17 @@ func _on_interaction_requested(interactor: Player) -> void:
 	_active_interactor = interactor
 	var progress := get_node_or_null("/root/SilasProgress") as SilasProgressStore
 	var first_meeting := progress == null or not progress.has_met_silas()
+	_prepare_visit_stock(interactor, progress)
 	_dialogue_intent = (
 		DialogueIntent.OPEN_FIRST_SHOP if first_meeting else DialogueIntent.OPEN_RETURNING_SHOP
 	)
 	_pending_timeline = data.dialogue_timeline if first_meeting else data.greeting_timeline
+	if not first_meeting and progress != null:
+		_pending_timeline = progress.next_dialogue_path(
+			SHIPMENT_CHANNEL if _visit_new_shipment else GREETING_CHANNEL,
+			data.shipment_timelines if _visit_new_shipment else data.returning_timelines,
+			data.greeting_timeline
+		)
 	_opening_player_was_blocked = interactor.blocked
 	interactor.blocked = true
 	_hold_player_idle(interactor)
@@ -179,20 +201,30 @@ func _handle_unavailable_dialogue(interactor: Player) -> void:
 		_begin_close()
 
 
+func _prepare_visit_stock(interactor: Player, progress: SilasProgressStore) -> void:
+	var excluded := _get_owned_charm_offer_ids(interactor)
+	_visit_stock = (
+		progress.get_shop_stock(catalog, excluded)
+		if progress != null
+		else catalog.roll_buy_stock(_stock_random, null, excluded)
+	)
+	_visit_new_shipment = progress != null and progress.has_new_shipment()
+
+
 func _open_shop(interactor: Player) -> void:
 	if _shop_panel == null or _shop_panel.visible:
 		return
 	_active_interactor = interactor
 	interaction_area.set_interaction_enabled(false)
 	var progress := get_node_or_null("/root/SilasProgress") as SilasProgressStore
-	var excluded := _get_owned_charm_offer_ids(interactor)
-	var stock := (
-		progress.get_shop_stock(catalog, excluded)
-		if progress != null
-		else catalog.roll_buy_stock(_stock_random, null, excluded)
-	)
-	if not _shop_panel.open_for(interactor, stock):
+	if _visit_stock == null:
+		_prepare_visit_stock(interactor, progress)
+	if not _shop_panel.open_for(interactor, _visit_stock):
 		_begin_close()
+		return
+	_shop_panel.shipment_stamp.present(_visit_new_shipment)
+	if progress != null:
+		progress.mark_stock_seen()
 
 
 func reroll_shop_stock() -> void:
@@ -202,6 +234,8 @@ func reroll_shop_stock() -> void:
 	var stock := progress.reroll_shop_stock(catalog, _get_owned_charm_offer_ids(_active_interactor))
 	if _shop_panel != null and _shop_panel.visible and stock != null:
 		_shop_panel.update_stock(stock)
+		_shop_panel.shipment_stamp.present(progress.has_new_shipment())
+		progress.mark_stock_seen()
 
 
 func _on_shop_closed() -> void:
@@ -211,7 +245,11 @@ func _on_shop_closed() -> void:
 	interaction_area.set_interaction_enabled(false)
 	_dialogue_intent = DialogueIntent.CLOSE
 	_hold_player_idle(_active_interactor)
-	if not _start_dialogue(_active_interactor, data.farewell_timeline):
+	var progress := get_node_or_null("/root/SilasProgress") as SilasProgressStore
+	var farewell := data.farewell_timeline
+	if progress != null:
+		farewell = progress.next_dialogue_path(FAREWELL_CHANNEL, data.farewell_timelines, farewell)
+	if not _start_dialogue(_active_interactor, farewell):
 		_handle_unavailable_dialogue(_active_interactor)
 
 
@@ -225,6 +263,8 @@ func _finish_closing() -> void:
 	_presentation_state = PresentationState.CLOSED
 	sprite.play(&"idle_close")
 	_active_interactor = null
+	_visit_stock = null
+	_visit_new_shipment = false
 	interaction_area.set_interaction_enabled(true)
 
 
@@ -237,6 +277,12 @@ func _hold_player_idle(interactor: Player) -> void:
 
 
 func _exit_tree() -> void:
+	# Finish this NPC's timeline requests before Dialogic unloads its custom loader.
+	if data != null:
+		for path in _get_dialogue_preload_paths():
+			var status := ResourceLoader.load_threaded_get_status(path)
+			if status in [ResourceLoader.THREAD_LOAD_IN_PROGRESS, ResourceLoader.THREAD_LOAD_LOADED]:
+				ResourceLoader.load_threaded_get(path)
 	if _presentation_state == PresentationState.OPENING:
 		_restore_opening_player_control()
 	super()

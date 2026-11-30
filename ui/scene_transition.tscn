@@ -1,18 +1,17 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bt82tqrolp25h"]
 
-[ext_resource type="PackedScene" path="res://ui/loading/loading_screen.tscn" id="loading"]
+[ext_resource type="PackedScene" uid="uid://ua8thr1ue7ta" path="res://ui/loading/loading_screen.tscn" id="loading"]
 
-[node name="SceneTransition" type="CanvasLayer"]
+[node name="SceneTransition" type="CanvasLayer" unique_id=936531352]
 layer = 128
 visible = false
 
-[node name="Fade" type="ColorRect" parent="."]
+[node name="Fade" type="ColorRect" parent="." unique_id=1845864016]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 0
 color = Color(0, 0, 0, 0)
 
-[node name="LoadingScreen" parent="." instance=ExtResource("loading")]
+[node name="LoadingScreen" parent="." unique_id=1007754248 instance=ExtResource("loading")]

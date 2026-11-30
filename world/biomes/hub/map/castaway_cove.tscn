@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://brgah10vnmb6k"]
 
 [ext_resource type="Shader" uid="uid://b11blnw20i5e" path="res://world/effects/vintage_overlay.gdshader" id="5_vmhto"]
+[ext_resource type="PackedScene" uid="uid://bqt066tkjp3c1" path="res://gameplay/inventory/item_pickup.tscn" id="12_oif73"]
+[ext_resource type="Resource" path="res://data/items/charms/kraken_march.tres" id="13_fhpye"]
 [ext_resource type="Texture2D" uid="uid://cd023n6ompqld" path="res://assets/sprites/buildings/fire_pillar.png" id="art_fire_pillar"]
 [ext_resource type="Texture2D" uid="uid://b4ev5mhvibhbs" path="res://assets/sprites/buildings/forge.png" id="art_forge"]
 [ext_resource type="Texture2D" uid="uid://c5yteq8wtjm22" path="res://assets/sprites/buildings/grass_pillar.png" id="art_grass_pillar"]
@@ -53,7 +55,7 @@ size = Vector3(6, 1, 6)
 [sub_resource type="BoxShape3D" id="BoxShape3D_coral_trigger"]
 size = Vector3(1, 3, 15.185303)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_ydgjj"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_g2fdn"]
 resource_local_to_scene = true
 shader = ExtResource("5_vmhto")
 shader_parameter/exposure = 1.00000002375
@@ -65,8 +67,8 @@ shader_parameter/vignette_strength = 0.150000007125
 size = Vector3(9.9646, 3, 1)
 
 [node name="castaway_cove" unique_id=1002311401 instance=ExtResource("hub_room")]
-destructible_drop_chance_cap = 0.03
 safe_room = true
+destructible_drop_chance_cap = 0.03
 open_exits = 2
 right_destination_scene = "res://world/biomes/coral_valley/map/room_00.tscn"
 metadata/room_role = "Checkpoint"
@@ -139,7 +141,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68, 0, 66)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68, 0, -66)
 
 [node name="Vintage" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1766076537, 1300233738) index="0" unique_id=1611482802]
-material = SubResource("ShaderMaterial_ydgjj")
+material = SubResource("ShaderMaterial_g2fdn")
 
 [node name="WindAndLeaves" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1766076537, 1300233738) index="1" unique_id=1448896067]
 leaf_count = 40
@@ -200,7 +202,11 @@ shape = SubResource("BoxShape3D_silas_trigger")
 [node name="ExitPosition" parent="WestRoad/SilasTentEntrance" index="1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 3.5)
 
-[node name="Landmarks" type="Node3D" parent="." index="10" unique_id=1764628372]
+[node name="ItemPickup" parent="." index="10" unique_id=1605440793 instance=ExtResource("12_oif73")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.255354, 0.783001, 1.0180311)
+item = ExtResource("13_fhpye")
+
+[node name="Landmarks" type="Node3D" parent="." index="11" unique_id=1764628372]
 
 [node name="StoneTable" parent="Landmarks" index="0" unique_id=551200853 instance=ExtResource("placeholder")]
 title = "Thạch bàn"
@@ -313,7 +319,7 @@ trigger_id = &"gate_ice"
 destination_scene = "res://world/biomes/ice/map/checkpoint.tscn"
 destination_trigger_id = &"down"
 
-[node name="Foliage" type="Node3D" parent="." index="11" unique_id=1508711106]
+[node name="Foliage" type="Node3D" parent="." index="12" unique_id=1508711106]
 
 [node name="PineTreeAsymmetric1" parent="Foliage" index="0" unique_id=2056741599 instance=ExtResource("pine_tree_asymmetric")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.68, 0, -58.24)

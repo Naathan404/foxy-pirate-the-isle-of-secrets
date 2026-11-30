@@ -37,10 +37,15 @@ func _ready() -> void:
 
 ## The crest rises above the card, where a container child could not sit.
 func _draw() -> void:
+	draw_texture_rect(CREST, get_crest_rect(), false)
+
+
+## Local bounds let reward presentations align their animated icon with the crest.
+func get_crest_rect() -> Rect2:
 	var corner := Vector2(
 		(size.x - CREST_SIZE_PIXELS.x) * 0.5, CREST_OVERLAP_PIXELS - CREST_SIZE_PIXELS.y
 	)
-	draw_texture_rect(CREST, Rect2(corner, CREST_SIZE_PIXELS), false)
+	return Rect2(corner, CREST_SIZE_PIXELS)
 
 
 ## Fills the card. Each stat is a dictionary with `icon`, `label` and `value`. An empty body,

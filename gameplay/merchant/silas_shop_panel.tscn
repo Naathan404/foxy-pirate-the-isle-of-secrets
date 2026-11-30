@@ -23,6 +23,7 @@
 [ext_resource type="Shader" uid="uid://cn1h4g3fdy3vn" path="res://gameplay/inventory/menu/icon_glow.gdshader" id="20_glow"]
 [ext_resource type="PackedScene" path="res://gameplay/merchant/trade_toast_queue.tscn" id="21_toasts"]
 [ext_resource type="Script" uid="uid://dxb1jupvgnepc" path="res://gameplay/merchant/trade_quantity_presets.gd" id="quantity_presets"]
+[ext_resource type="Script" path="res://gameplay/merchant/silas_shipment_stamp.gd" id="shipment_stamp"]
 
 [sub_resource type="FastNoiseLite" id="ink_noise_source"]
 frequency = 0.012
@@ -92,6 +93,22 @@ shader = ExtResource("20_glow")
 shader_parameter/glow_color = Color(1, 0.7, 0.32, 0.5)
 shader_parameter/pulse_speed = 1.4
 shader_parameter/pulse_amount = 0.3
+
+[sub_resource type="StyleBoxFlat" id="shipment_ink"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+bg_color = Color(0.48, 0.09, 0.13, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.77, 0.34, 0.3, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
 
 [sub_resource type="StyleBoxEmpty" id="trade_footer"]
 content_margin_left = 10.0
@@ -441,16 +458,34 @@ unique_name_in_owner = true
 layout_mode = 0
 offset_left = 330.0
 offset_top = 112.0
-offset_right = 640.0
+offset_right = 540.0
 offset_bottom = 156.0
 theme_type_variation = &"HeadingLabel"
 theme_override_font_sizes/font_size = 34
 vertical_alignment = 1
 text_overrun_behavior = 3
 
+[node name="ShipmentStamp" type="Label" parent="Root/Frame/Page"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 552.0
+offset_top = 120.0
+offset_right = 678.0
+offset_bottom = 149.0
+rotation = -0.035
+mouse_filter = 2
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("shipment_ink")
+text = "New shipment"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("shipment_stamp")
+
 [node name="Counter" type="HBoxContainer" parent="Root/Frame/Page" unique_id=1402935756]
 layout_mode = 0
-offset_left = 640.0
+offset_left = 690.0
 offset_top = 118.0
 offset_right = 800.0
 offset_bottom = 156.0

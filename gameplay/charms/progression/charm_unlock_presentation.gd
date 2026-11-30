@@ -56,9 +56,6 @@ const ICON_BOB_SPEED := 2.2
 const ICON_TREMBLE_PIXELS := 1.6
 const ICON_FADE_FRACTION := 0.14
 const FLIGHT_ARC_PIXELS := 80.0
-const HIGH_TARGET_OFFSET_MAX_PIXELS := 200.0
-const HIGH_TARGET_OFFSET_RATIO := 0.26
-const HIGH_TARGET_Y_RANGE := Vector2(0.3, 0.5)
 const GROUND_OFFSET_PIXELS := 18.0
 const SIGIL_FLATTENING := 0.4
 const SIGIL_GLYPH_COUNT := 12
@@ -310,6 +307,8 @@ func _build_ui() -> void:
 	add_child(_icon_surface)
 	var ui := preload("res://gameplay/charms/progression/charm_unlock_ui.tscn").instantiate()
 	add_child(ui)
+	# The animated Charm must stay above the card and its compass crest.
+	move_child(_icon_surface, -1)
 	_heading = ui.get_node("%Heading") as RewardHeading
 	_card = ui.get_node("%Card") as RewardCard
 	_heading.setup(HEADING_EYEBROW, HEADING_TEXT)
@@ -489,11 +488,10 @@ func _icon_alpha_now() -> float:
 func _draw_effects() -> void:
 	if _restored or not is_instance_valid(camera) or not is_instance_valid(player):
 		return
-	var screen_size := _surface.size
 	var origin := camera.unproject_position(start_world)
 	var destination := camera.unproject_position(player.global_position + PLAYER_FOCUS_OFFSET)
 	var feet := camera.unproject_position(player.global_position)
-	var high := _get_high_target(destination, screen_size)
+	var high := _get_high_target()
 	var center := _icon_position(origin, high, destination)
 	_icon_center = center
 	_icon_scale = _icon_scale_now()
@@ -522,6 +520,8 @@ func _draw_icon() -> void:
 	if texture == null:
 		_draw_missing_icon(_icon_surface, _icon_center, icon_size.x * 0.5)
 		return
+	var texture_size := texture.get_size()
+	icon_size = texture_size * (icon_size.x / maxf(texture_size.x, texture_size.y))
 	_icon_surface.draw_texture_rect(
 		texture,
 		Rect2(_icon_center - icon_size / 2.0, icon_size),
@@ -555,18 +555,11 @@ func _draw_missing_icon(canvas: Control, center: Vector2, radius: float) -> void
 	)
 
 
-func _get_high_target(destination: Vector2, screen_size: Vector2) -> Vector2:
-	return Vector2(
-		destination.x,
-		clampf(
-			(
-				destination.y
-				- minf(screen_size.y * HIGH_TARGET_OFFSET_RATIO, HIGH_TARGET_OFFSET_MAX_PIXELS)
-			),
-			screen_size.y * HIGH_TARGET_Y_RANGE.x,
-			screen_size.y * HIGH_TARGET_Y_RANGE.y
-		)
+func _get_high_target() -> Vector2:
+	var screen_center := (
+		_card.get_global_transform_with_canvas() * _card.get_crest_rect().get_center()
 	)
+	return _icon_surface.get_global_transform_with_canvas().affine_inverse() * screen_center
 
 
 func _ellipse_points(

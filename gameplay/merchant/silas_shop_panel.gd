@@ -33,7 +33,7 @@ const SUCCESS_MARK := "✓ "
 const REFUSAL_MARK := "✕ "
 const SECTION_TITLES := {Tab.BUY: "Under the counter", Tab.SELL: "Your goods"}
 const FOOTNOTES := {
-	Tab.BUY: "Stock stays the same for this play session.",
+	Tab.BUY: "New shores. Fresh salvage. Check back after your travels.",
 	Tab.SELL: 'Goods marked "No deal" are not for Silas.',
 }
 const EMPTY_TEXTS := {
@@ -102,6 +102,7 @@ var _gold_tween: Tween
 @onready var action_button: Button = %ActionButton
 @onready var reroll_button: Button = %DebugReroll
 @onready var toast_queue: TradeToastQueue = %TradeToastQueue
+@onready var shipment_stamp: SilasShipmentStamp = %ShipmentStamp
 @onready var _background: TextureRect = %Background
 @onready var _frame: Control = %Frame
 @onready var _page: Control = %Page
@@ -214,6 +215,7 @@ func open_for(player: Player, catalog: MerchantCatalog) -> bool:
 	_selected_item_id = ""
 	_quantity = MIN_TRADE_QUANTITY
 	_next_trade_msec = 0
+	shipment_stamp.present(false)
 	_set_feedback("")
 	_show_gold(_wallet.get_balance(), false)
 	toast_queue.clear()
@@ -273,6 +275,8 @@ func _set_tab(tab: Tab) -> void:
 		return
 	var changed := tab != _current_tab
 	_current_tab = tab
+	if tab == Tab.SELL:
+		shipment_stamp.present(false)
 	_quantity = MIN_TRADE_QUANTITY
 	_set_feedback("")
 	_refresh_tabs(changed and visible and not _is_closing)
