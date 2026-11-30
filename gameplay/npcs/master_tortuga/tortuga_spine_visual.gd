@@ -19,6 +19,7 @@ const SPINE_SHADOW_DOUBLE_SIDED := 2
 var _spine: Node3D
 var _clip: StringName
 var _looping := false
+var _prompt_anchor := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -43,6 +44,7 @@ func _ready() -> void:
 	_spine.get_skeleton().update_world_transform(SPINE_PHYSICS_NONE)
 	var bounds: Rect2 = _spine.get_skeleton().get_bounds()
 	_spine.position = Vector3(-bounds.get_center().x, bounds.end.y, 0) * spine_pixel_size
+	_prompt_anchor = Vector3(bounds.get_center().x, -bounds.position.y, 0) * spine_pixel_size
 
 
 func _process(_delta: float) -> void:
@@ -51,6 +53,13 @@ func _process(_delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if is_instance_valid(camera):
 		_spine.global_basis = camera.global_basis.orthonormalized()
+
+
+func get_interaction_anchor() -> Vector3:
+	if not is_instance_valid(_spine):
+		return global_position
+	# Use the initial forge bounds so swinging tools do not shake the prompt.
+	return _spine.to_global(_prompt_anchor)
 
 
 func play_clip(clip: StringName, loop: bool = false) -> bool:

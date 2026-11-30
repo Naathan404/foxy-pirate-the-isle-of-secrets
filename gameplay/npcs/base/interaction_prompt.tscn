@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://gameplay/inventory/menu/inventory_menu_theme.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Journey/Knowledge_Toast_Paper.png" id="paper"]
+
+[sub_resource type="StyleBoxTexture" id="Paper"]
+texture = ExtResource("paper")
+content_margin_left = 18.0
+content_margin_top = 9.0
+content_margin_right = 18.0
+content_margin_bottom = 11.0
+
+[sub_resource type="StyleBoxFlat" id="Keycap"]
+bg_color = Color(0.19, 0.12, 0.14, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 3
+border_color = Color(0.77, 0.61, 0.53, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+content_margin_left = 9.0
+content_margin_right = 9.0
+
+[node name="InteractionPrompt" type="PanelContainer"]
+visible = false
+mouse_filter = 2
+theme = ExtResource("theme")
+theme_override_styles/panel = SubResource("Paper")
+
+[node name="Copy" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Copy"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"MutedLabel"
+horizontal_alignment = 1
+
+[node name="Action" type="HBoxContainer" parent="Copy"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 9
+alignment = 1
+
+[node name="Keycap" type="PanelContainer" parent="Copy/Action"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Keycap")
+
+[node name="Key" type="Label" parent="Copy/Action/Keycap"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 21
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Text" type="Label" parent="Copy/Action"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"NameLabel"
+theme_override_font_sizes/font_size = 25
+text = "Talk"
+vertical_alignment = 1
