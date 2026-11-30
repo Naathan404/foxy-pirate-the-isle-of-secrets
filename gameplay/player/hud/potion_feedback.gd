@@ -33,6 +33,9 @@ func _ready() -> void:
 	hide()
 	set_process(false)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Hidden wrapped labels initially measure without their allocated text width.
+	# Shrink again when container sorting replaces that temporary tall minimum.
+	minimum_size_changed.connect(reset_size.call_deferred)
 
 
 func _process(_delta: float) -> void:

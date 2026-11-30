@@ -66,6 +66,9 @@ func _ready() -> void:
 	set_process_input(false)
 	resized.connect(_layout_slots)
 	_center_content.resized.connect(_position_center_content)
+	# The first visible sort resolves wrapped labels measured while the wheel was hidden.
+	# Release the stale tall size before recentering the actual content.
+	_center_content.minimum_size_changed.connect(_center_content.reset_size.call_deferred)
 	for potion: Potion in catalog:
 		if potion == null:
 			push_error("PotionQuickSelect: catalog entries must reference a potion")

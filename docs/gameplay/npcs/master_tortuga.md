@@ -26,6 +26,11 @@ and an oval child mask follows the avatar frame.
 
 World size and blend time are adjustable on `Visual` (`TortugaSpineVisual`).
 The fixed artwork anchor keeps tools from moving the whole NPC between clips.
+Each world `forge` impact emits a subtle warm refraction wave at the `fx_flash`
+bone. The authored impact is at the start of the clip and each native loop;
+talk clips, paused gameplay and offscreen impacts emit no wave. An active combat
+or reward shockwave takes priority. The Visual's Hammer Shockwave exports tune
+the effect (default 0.36 s, 80 px radius, 0.005 distortion).
 `SpineGroundDepth` keeps below-root details such as the dropped tongs above the
 foot plane in the depth buffer. It changes depth only, retaining artwork placement,
 scene occlusion, additive effects and the native Spine shadow pass.
