@@ -42,6 +42,8 @@ static var _skeleton_data_cache: Dictionary[String, Resource] = {}
 @export_range(0.0, 1.0, 0.01, "suffix:s") var mix_seconds: float = 0.15
 ## Whether the artwork faces left.
 @export var artwork_faces_left: bool = false
+## Below-root limbs and attack effects stay visible over the floor, retaining depth occlusion.
+@export var ground_depth_enabled: bool = false
 ## On: mirror from the enemy's facing on screen, keeping the last side while it faces up
 ## or down (side-view and strafing art). Off: mirror when the sprite sheet would flip.
 @export var mirror_from_facing: bool = false
@@ -226,6 +228,8 @@ func _create_spine() -> bool:
 		_spine.free()
 		_spine = null
 		return false
+	if ground_depth_enabled:
+		SpineGroundDepth.apply_to(_spine)
 	_spine.world_transforms_changed.connect(_apply_flash)
 	return true
 

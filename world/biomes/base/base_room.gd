@@ -59,6 +59,9 @@ const ENEMY_VOID_PROBE_METERS := 8.0
 ## Openings in room-local X/Z coordinates, for example at moving platform docks.
 @export var boundary_openings: Array[Rect2] = []
 @export var boundary_enabled: bool = true
+## Keep the pier inside the boundary during a raid when physical gates block its far end.
+## Otherwise a new wall at the island shore can trap a player pushed onto the pier.
+@export var locked_exit_paths_walkable: bool = false
 # //NLVP sửa: Bật biên kín cho quái trong Inspector.
 ## Chặn quái ra khỏi nền đảo và đi lên các path.
 @export var enemy_boundary_enabled: bool = false
@@ -301,7 +304,7 @@ func track_object(node: Node) -> void:
 			enemy.died.connect(registry.mark_cleared.bind(scene_file_path, key, _state_cycle))
 
 
-## Close the island's player boundary and disable transitions without hiding paths.
+## Disable transitions and close the island boundary unless locked paths remain walkable.
 func set_exits_locked(locked: bool) -> void:
 	if _exits_locked == locked:
 		return
@@ -410,7 +413,7 @@ func queue_boundary_rebuild() -> void:
 
 
 ## Generate walls along the exposed edges of the floors. Paths are
-## included only while open, so their overlap with the ground remains walkable.
+## included while open, or during a lock when physical gates own the exit blocking.
 func _rebuild_ground_boundaries() -> void:
 	_boundary_rebuild_queued = false
 	# //NLVP sửa: Dọn cả hai lớp biên trước khi dựng lại.
@@ -433,7 +436,11 @@ func _rebuild_ground_boundaries() -> void:
 	if not boundary_enabled:
 		return
 	for entry in [["UpPath", UP], ["RightPath", RIGHT], ["DownPath", DOWN], ["LeftPath", LEFT]]:
-		if not _exits_locked and (open_exits & entry[1]) and not (_sealed_exits & entry[1]):
+		if (
+			(not _exits_locked or locked_exit_paths_walkable)
+			and (open_exits & entry[1])
+			and not (_sealed_exits & entry[1])
+		):
 			_collect_floors(get_node_or_null("Exits/%s/StaticBody3D" % entry[0]), floors)
 	_create_ground_boundaries(
 		PLAYER_BOUNDARIES_NAME, CombatLayers.PLAYER_BOUNDARY, floors, boundary_openings

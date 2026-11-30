@@ -19,6 +19,7 @@ const MIN_VISIBLE_ROWS := 2
 const PREVIOUS_TAB_ACTION := &"ui_page_up"
 const NEXT_TAB_ACTION := &"ui_page_down"
 const CANCEL_ACTION := &"ui_cancel"
+const TOGGLE_ACTION := &"inventory"
 const INK_PROGRESS_PARAM := &"progress"
 const INK_HIDDEN := 0.0
 const INK_SHOWN := 1.0
@@ -93,6 +94,8 @@ var _feedback_text: String = ""
 var _feedback_color: Color = Color.WHITE
 var _previous_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _is_closing: bool = false
+var _work_in_progress := false
+var _work_weapon_id: StringName = &""
 var _heat_time: float = 0.0
 var _transition_tween: Tween
 var _page_tween: Tween
@@ -104,6 +107,7 @@ var _flash_tween: Tween
 @onready var grid: GridContainer = %Grid
 @onready var action: Button = %ActionButton
 @onready var forge_popup: TortugaForgePopup = %ForgePopup
+@onready var _portrait: TortugaPortrait = %Portrait
 @onready var _background: TextureRect = %Background
 @onready var _frame: Control = %Frame
 @onready var _page: Control = %Page
@@ -119,6 +123,10 @@ var _flash_tween: Tween
 @onready var _empty_label: Label = %EmptyLabel
 @onready var _cost_title: Label = %CostTitle
 @onready var _cost_grid: GridContainer = %CostGrid
+@onready var _cost_scroll: ScrollContainer = %CostScroll
+@onready var _crafted_summary: VBoxContainer = %CraftedSummary
+@onready var _crafted_status: Label = %CraftedStatus
+@onready var _crafted_guidance: Label = %CraftedGuidance
 @onready var _footnote: Label = %Footnote
 @onready var _big_icon: TextureRect = %BigIcon
 @onready var _weapon_name: Label = %WeaponName
@@ -137,9 +145,16 @@ func _ready() -> void:
 	craft_tab.pressed.connect(_set_tab.bind(Tab.CRAFT))
 	forge_tab.pressed.connect(_set_tab.bind(Tab.FORGE))
 	action.pressed.connect(_on_action)
+	_portrait.forge_finished.connect(_complete_action)
 	forge_popup.option_chosen.connect(_choose_option)
 	_back_button.pressed.connect(close_panel)
-	_back_button.tooltip_text = "Leave (%s)" % InventoryMenuFormat.action_key(CANCEL_ACTION)
+	_back_button.tooltip_text = (
+		"Leave (%s / %s)"
+		% [
+			InventoryMenuFormat.action_key(TOGGLE_ACTION),
+			InventoryMenuFormat.action_key(CANCEL_ACTION),
+		]
+	)
 	_debug_supplies.visible = OS.has_feature("debug")
 	_debug_supplies.pressed.connect(_on_debug_supplies)
 	InventoryHoverFeedback.attach(action)
@@ -157,7 +172,7 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if not visible or _is_closing:
 		return
-	if event.is_action_pressed(CANCEL_ACTION):
+	if event.is_action_pressed(CANCEL_ACTION) or event.is_action_pressed(TOGGLE_ACTION):
 		close_panel()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(PREVIOUS_TAB_ACTION) or event.is_action_pressed(NEXT_TAB_ACTION):
@@ -222,6 +237,12 @@ func open_for(player: Player) -> bool:
 func close_panel(force := false) -> void:
 	if not visible:
 		return
+	if _work_in_progress and not force:
+		_set_feedback("Tortuga is working. Just a moment.", hint_color)
+		return
+	if force:
+		_portrait.cancel_forge()
+		_set_work_in_progress(false)
 	if not _pending_options.is_empty():
 		if not force:
 			forge_popup.show_notice("Choose one result before leaving. It has been paid for.")
@@ -251,7 +272,7 @@ func close_panel(force := false) -> void:
 
 
 func _set_tab(next_tab: Tab) -> void:
-	if not _pending_options.is_empty() or _weapons == null:
+	if _work_in_progress or not _pending_options.is_empty() or _weapons == null:
 		return
 	var changed := next_tab != _tab
 	_tab = next_tab
@@ -285,6 +306,8 @@ func _refresh() -> void:
 		_gold_label, PURSE_TEXT_WIDTH_PIXELS, GOLD_FONT_SIZE, GOLD_MIN_FONT_SIZE
 	)
 	_gold_label.tooltip_text = "%s gold" % InventoryMenuFormat.grouped(_wallet.get_balance())
+	if _work_in_progress:
+		return
 	_collect_entries()
 	_refresh_grid()
 	_refresh_details()
@@ -352,7 +375,7 @@ func _state_suffix(weapon_id: StringName) -> String:
 
 
 func _select_index(index: int) -> void:
-	if index >= _entries.size() or not _pending_options.is_empty():
+	if _work_in_progress or index >= _entries.size() or not _pending_options.is_empty():
 		return
 	var weapon_id := _entries[index].weapon_id
 	if weapon_id == _selected_id:
@@ -368,7 +391,14 @@ func _select_index(index: int) -> void:
 
 
 func _refresh_details() -> void:
+	if _work_in_progress:
+		action.disabled = true
+		return
 	_clear_cost_grid()
+	_cost_scroll.show()
+	_crafted_summary.hide()
+	_cost_title.text = COST_TITLES[_tab]
+	_footnote.text = FOOTNOTES[_tab]
 	var data := _selected_data()
 	if data == null:
 		_big_icon.texture = null
@@ -386,13 +416,27 @@ func _refresh_details() -> void:
 	_status_line.text = _status_text(data, owned)
 	_details.set_weapon(data, owned)
 	if _tab == Tab.CRAFT:
-		var recipe := _visit_catalog.get_recipe(data.weapon_id)
-		_fill_cost_grid(recipe.gold_cost, recipe.ingredients)
 		if owned != null:
+			_cost_scroll.hide()
+			_crafted_summary.show()
+			_cost_title.text = "Already crafted"
+			var equipped := _is_equipped(data.weapon_id)
+			_crafted_status.text = "Currently equipped" if equipped else "Ready to equip"
+			_crafted_guidance.text = (
+				(
+					"This weapon is equipped and ready."
+					if equipped
+					else "Equip this weapon from Inventory."
+				)
+				+ "\nUse Forge to enhance it."
+			)
+			_footnote.text = "Crafting complete. No more materials needed."
 			action.text = "Crafted"
 			action.disabled = true
-			_show_hint("", "Already in your arsenal. Equip it from the Inventory.")
+			_show_hint("", "Already in your arsenal. Use Forge to enhance it.")
 			return
+		var recipe := _visit_catalog.get_recipe(data.weapon_id)
+		_fill_cost_grid(recipe.gold_cost, recipe.ingredients)
 		action.text = "Craft"
 		var missing := _missing_text(recipe.gold_cost, recipe.ingredients)
 		action.disabled = not missing.is_empty()
@@ -462,13 +506,55 @@ func _clear_cost_grid() -> void:
 
 
 func _on_action() -> void:
+	if _work_in_progress or action.disabled or _selected_id.is_empty() or _service == null:
+		return
+	if _is_closing or not _pending_options.is_empty():
+		return
+	var gold_cost := _visit_catalog.forge_gold_cost
+	var ingredients := _visit_catalog.forge_ingredients
+	if _tab == Tab.CRAFT:
+		var recipe := _visit_catalog.get_recipe(_selected_id)
+		if recipe == null:
+			return
+		gold_cost = recipe.gold_cost
+		ingredients = recipe.ingredients
+	if not _service.can_pay(gold_cost, ingredients):
+		_set_feedback(REFUSAL_MARK + "Not enough gold or materials.", refusal_color)
+		_refresh_details()
+		return
+	_work_weapon_id = _selected_id
+	_set_work_in_progress(true)
+	_set_feedback("Tortuga is working...", hint_color)
+	if not _portrait.play_forge():
+		_set_work_in_progress(false)
+		_set_feedback("Tortuga's animation is unavailable. Try again.", refusal_color)
+		_refresh()
+
+
+func _set_work_in_progress(value: bool) -> void:
+	_work_in_progress = value
+	craft_tab.disabled = value
+	forge_tab.disabled = value
+	_back_button.disabled = value
+	_debug_supplies.disabled = value
+	if value:
+		action.disabled = true
+		action.text = "Forging..."
+		for slot in _slots:
+			slot.disabled = true
+
+
+func _complete_action() -> void:
+	if not _work_in_progress or not visible or _service == null:
+		return
+	_set_work_in_progress(false)
 	if _selected_id.is_empty() or _service == null or _is_closing:
 		return
 	if not _pending_options.is_empty():
 		return
 	if _tab == Tab.CRAFT:
 		var crafted_name := _selected_data().display_name
-		var error := _service.craft(_selected_id)
+		var error := _service.craft(_work_weapon_id)
 		if error.is_empty():
 			_set_feedback(
 				SUCCESS_MARK + "%s crafted. Equip it from the Inventory." % crafted_name,
@@ -481,9 +567,9 @@ func _on_action() -> void:
 			_refresh()
 			InventoryMenuFx.shake(action)
 		return
-	var weapon := _owned_instance(_selected_id)
+	var weapon := _owned_instance(_work_weapon_id)
 	var payment := _payment_text()
-	_pending_options = _service.roll_forges(_selected_id)
+	_pending_options = _service.roll_forges(_work_weapon_id)
 	if _pending_options.size() == FORGE_OPTION_COUNT and weapon != null:
 		_frame.hide()
 		forge_popup.show_choices(weapon, _pending_options, payment)
@@ -491,7 +577,7 @@ func _on_action() -> void:
 		return
 	_pending_options.clear()
 	_set_feedback(REFUSAL_MARK + "Not enough gold or materials.", refusal_color)
-	_refresh_details()
+	_refresh()
 	InventoryMenuFx.shake(action)
 
 
@@ -529,6 +615,8 @@ func _on_balance_changed(_balance: int, _change: int) -> void:
 
 
 func _on_debug_supplies() -> void:
+	if _work_in_progress:
+		return
 	if not OS.has_feature("debug") or _inventory == null or _wallet == null:
 		return
 	var items: Dictionary[String, BaseItem] = {}
@@ -649,6 +737,8 @@ func _play_strike(sparks_on: Control = null) -> void:
 
 
 func _finish_close() -> void:
+	_portrait.cancel_forge()
+	_set_work_in_progress(false)
 	_is_closing = false
 	_kill_tween(_transition_tween)
 	_kill_tween(_page_tween)

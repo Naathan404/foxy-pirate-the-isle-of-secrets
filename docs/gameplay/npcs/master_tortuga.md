@@ -1,10 +1,39 @@
 # Master Tortuga: Craft and Forge
 
-`gameplay/npcs/master_tortuga/master_tortuga_npc.tscn` contains the stationary NPC and its `TortugaPanel`. The NPC says its Dialogic greeting, then opens the panel. Closing it restores normal play. The scene is placed in `world/hub/scenes/hub.tscn` and the project's `world/tests/test_scene.tscn`.
+`gameplay/npcs/master_tortuga/master_tortuga_npc.tscn` contains the stationary NPC and its `TortugaPanel`. The NPC puts down his tools, says his Dialogic greeting, then opens the panel. Closing it starts the farewell before he returns to work. The scene is placed beside the forge in `world/biomes/hub/map/castaway_cove.tscn`.
+
+## Spine presentation
+
+The NPC and shop portrait share `assets/spine/master_tortuga/tortuga_skeleton.tres`.
+The world NPC loops `forge`. Interaction starts the greeting immediately and
+plays `put_down_talk` alongside it at its authored speed, with a short pose blend.
+`talk_idle` then loops through the shop visit and farewell. `talk_to_forge` plays once after farewell before
+returning to `forge`. Interaction stays disabled during both transitions;
+dialogue owns the player lock from the interaction frame.
+`put_down_hammer` and `put_down_tongs` are individual artist clips; they are
+already included in the full `put_down_talk` transition and are not appended.
+The shop uses a live 2D Spine portrait that continues animating while paused.
+Craft and Forge queue `talk_to_forge`, one complete `forge` cycle,
+`put_down_talk`, and looping `talk_idle` on Spine's native animation queue.
+Every clip runs at authored speed with pose blending between clips. Only after the cycle finishes
+does the service charge and grant the crafted weapon or roll/show Forge choices.
+Tabs, selection, repeat clicks and normal close stay locked while working.
+Forced close cancels unfinished work without payment; a paid choice still follows
+the existing refund rule. The result can appear while the queued return motion
+continues. The portrait fits the body in one reference talk pose, excluding tools
+and effects from its size calculation. Scale and anchor stay fixed across clips,
+and an oval child mask follows the avatar frame.
+
+World size and blend time are adjustable on `Visual` (`TortugaSpineVisual`).
+The fixed artwork anchor keeps tools from moving the whole NPC between clips.
+`SpineGroundDepth` keeps below-root details such as the dropped tongs above the
+foot plane in the depth buffer. It changes depth only, retaining artwork placement,
+scene occlusion, additive effects and the native Spine shadow pass.
+See `assets/spine/master_tortuga/README.md` to regenerate after an artist re-export.
 
 ## Craft
 
-The Craft tab lists unlocked blueprints from `data/forge/tortuga_catalog.tres`, including weapons already crafted and the starter Dagger. The counter shows unlocked blueprints / recipes. A crafted weapon carries the anvil badge and the equipped weapon the anchor badge, as in the Inventory; the status line under the name also says "Blueprint", "Crafted" or "Equipped". Selecting one shows its base stats and the gold and material requirements. A successful transaction checks payment, deducts it and grants the weapon without equipping it. The blueprint remains unlocked, while the action becomes a disabled "Crafted" for an owned weapon. A failed grant refunds payment. A recipe with no cost shows "No cost" instead of empty chips.
+The Craft tab lists unlocked blueprints from `data/forge/tortuga_catalog.tres`, including weapons already crafted and the starter Dagger. The counter shows unlocked blueprints / recipes. Selecting an owned weapon replaces the Craft material list with an "Already crafted" summary, its equipped/ready status, and Inventory/Forge guidance. Only uncrafted blueprints show crafting requirements; Forge continues to show its own costs. A crafted weapon carries the anvil badge and the equipped weapon the anchor badge, as in the Inventory; the status line under the name also says "Blueprint", "Crafted" or "Equipped". Selecting one shows its base stats and the gold and material requirements. A successful transaction checks payment, deducts it and grants the weapon without equipping it. The blueprint remains unlocked, while the action becomes a disabled "Crafted" for an owned weapon. A failed grant refunds payment. A recipe with no cost shows "No cost" instead of empty chips.
 
 The selected weapon's detail pane follows the Inventory menu Weapon tab: combat stats, current Forge attributes and the weapon skill appear in a scrollable view. An uncrafted Blueprint uses base values; an owned weapon uses its active Forge. Stat names, icons and Forge field labels come from `InventoryWeaponsTab`, so the two screens stay in sync. The editable layout is `gameplay/forge/tortuga_weapon_details.tscn`.
 
@@ -17,7 +46,7 @@ The selected weapon's detail pane follows the Inventory menu Weapon tab: combat 
 - Right: the weapon sheet, then the reason line and the action. When the action is disabled, the reason lists what is missing, for example "Missing 80 gold, 5 Crab Claw".
 - Forge mood: orange ink rim, coal glow behind the portrait, rising embers and a short orange flash when the hammer lands (a craft, a roll or an applied Forge).
 
-Controls: mouse; Page Up / Page Down switch tabs; arrow keys move between slots; Enter / Space press the focused slot or button; Esc or Back leaves. All tweens run while the game is paused, the same as the Inventory.
+Controls: mouse; Page Up / Page Down switch tabs; arrow keys move between slots; Enter / Space press the focused slot or button; Tab, Esc or Back leaves. All tweens run while the game is paused, the same as the Inventory.
 
 The source for the prototype recipes is the [Weapons tab of the balance sheet](https://docs.google.com/spreadsheets/d/1GFGub8L-NBznHdhdoDl4mzo-B9xavXrR2RNTXG-1DmU/edit?gid=740360440#gid=740360440):
 

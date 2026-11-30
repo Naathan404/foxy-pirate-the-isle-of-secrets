@@ -1,27 +1,13 @@
 [gd_scene format=3 uid="uid://brgah10vnmb6k"]
 
-[ext_resource type="PackedScene" path="res://gameplay/buildings/building_site.tscn" id="site"]
-[ext_resource type="PackedScene" path="res://gameplay/buildings/pillar_gate.tscn" id="gate"]
-[ext_resource type="Script" path="res://gameplay/buildings/building_definition.gd" id="building_type"]
-[ext_resource type="Resource" path="res://data/buildings/hub_waystone.tres" id="hub_waystone"]
-[ext_resource type="Resource" path="res://data/buildings/forge.tres" id="forge"]
-[ext_resource type="Resource" path="res://data/buildings/fire_pillar.tres" id="fire_pillar"]
-[ext_resource type="Resource" path="res://data/buildings/wind_pillar.tres" id="wind_pillar"]
-[ext_resource type="Resource" path="res://data/buildings/water_pillar.tres" id="water_pillar"]
-[ext_resource type="Resource" path="res://data/buildings/grass_pillar.tres" id="grass_pillar"]
-[ext_resource type="Texture2D" path="res://assets/sprites/buildings/waystone.png" id="art_waystone"]
-[ext_resource type="Texture2D" path="res://assets/sprites/buildings/forge.png" id="art_forge"]
-[ext_resource type="Texture2D" path="res://assets/sprites/buildings/fire_pillar.png" id="art_fire_pillar"]
-[ext_resource type="Texture2D" path="res://assets/sprites/buildings/wind_pillar.png" id="art_wind_pillar"]
-[ext_resource type="Texture2D" path="res://assets/sprites/buildings/water_pillar.png" id="art_water_pillar"]
-[ext_resource type="Texture2D" path="res://assets/sprites/buildings/grass_pillar.png" id="art_grass_pillar"]
-[ext_resource type="Resource" path="res://data/buildings/coral_shore_waystone.tres" id="coral_shore_waystone"]
-[ext_resource type="Resource" path="res://data/buildings/coral_crossroads_waystone.tres" id="coral_crossroads_waystone"]
-[ext_resource type="Resource" path="res://data/buildings/swamp_waystone.tres" id="swamp_waystone"]
-[ext_resource type="Resource" path="res://data/buildings/lava_waystone.tres" id="lava_waystone"]
-[ext_resource type="Resource" path="res://data/buildings/ice_waystone.tres" id="ice_waystone"]
-
 [ext_resource type="Shader" uid="uid://b11blnw20i5e" path="res://world/effects/vintage_overlay.gdshader" id="5_vmhto"]
+[ext_resource type="Texture2D" uid="uid://cd023n6ompqld" path="res://assets/sprites/buildings/fire_pillar.png" id="art_fire_pillar"]
+[ext_resource type="Texture2D" uid="uid://b4ev5mhvibhbs" path="res://assets/sprites/buildings/forge.png" id="art_forge"]
+[ext_resource type="Texture2D" uid="uid://c5yteq8wtjm22" path="res://assets/sprites/buildings/grass_pillar.png" id="art_grass_pillar"]
+[ext_resource type="Texture2D" uid="uid://cda6m0e7lldio" path="res://assets/sprites/buildings/water_pillar.png" id="art_water_pillar"]
+[ext_resource type="Texture2D" uid="uid://8g2cvw2i6s36" path="res://assets/sprites/buildings/waystone.png" id="art_waystone"]
+[ext_resource type="Texture2D" uid="uid://48dwhg2hpcfe" path="res://assets/sprites/buildings/wind_pillar.png" id="art_wind_pillar"]
+[ext_resource type="Script" uid="uid://m5exxsub7qum" path="res://gameplay/buildings/building_definition.gd" id="building_type"]
 [ext_resource type="PackedScene" uid="uid://bw3d3kbijk4sj" path="res://world/biomes/coral_valley/objects/campfire.tscn" id="campfire"]
 [ext_resource type="PackedScene" path="res://world/effects/campfire_embers.tscn" id="campfire_embers"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/coastal_grass_large_01.tscn" id="coastal_grass_large_01"]
@@ -34,19 +20,32 @@
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/coastal_grass_small_03.tscn" id="coastal_grass_small_03"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/coastal_grass_tall_01.tscn" id="coastal_grass_tall_01"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/coastal_grass_tall_02.tscn" id="coastal_grass_tall_02"]
+[ext_resource type="Resource" path="res://data/buildings/coral_crossroads_waystone.tres" id="coral_crossroads_waystone"]
+[ext_resource type="Resource" path="res://data/buildings/coral_shore_waystone.tres" id="coral_shore_waystone"]
 [ext_resource type="PackedScene" path="res://world/effects/cursed_wisps.tscn" id="cursed_wisps"]
 [ext_resource type="PackedScene" uid="uid://cwcjm2qq8066b" path="res://world/biomes/hub/objects/training_dummy.tscn" id="dummy"]
+[ext_resource type="Resource" path="res://data/buildings/fire_pillar.tres" id="fire_pillar"]
+[ext_resource type="Resource" path="res://data/buildings/forge.tres" id="forge"]
+[ext_resource type="PackedScene" path="res://gameplay/buildings/pillar_gate.tscn" id="gate"]
+[ext_resource type="Resource" path="res://data/buildings/grass_pillar.tres" id="grass_pillar"]
 [ext_resource type="Material" uid="uid://b05eemsvxvbvq" path="res://world/biomes/hub/ground/hub_grass_terrain.tres" id="grass_terrain"]
 [ext_resource type="PackedScene" uid="uid://bqdk2i44s10bf" path="res://world/biomes/hub/base_scenes/hub_room.tscn" id="hub_room"]
+[ext_resource type="Resource" path="res://data/buildings/hub_waystone.tres" id="hub_waystone"]
+[ext_resource type="Resource" path="res://data/buildings/ice_waystone.tres" id="ice_waystone"]
+[ext_resource type="Resource" path="res://data/buildings/lava_waystone.tres" id="lava_waystone"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/pine_tree_asymmetric.tscn" id="pine_tree_asymmetric"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/pine_tree_tall.tscn" id="pine_tree_tall"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/pine_tree_wide.tscn" id="pine_tree_wide"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/hub_landmark_placeholder.tscn" id="placeholder"]
 [ext_resource type="PackedScene" path="res://gameplay/quests/quest_board.tscn" id="quest_board"]
 [ext_resource type="PackedScene" uid="uid://dmaoemr3iesre" path="res://world/components/scene_change_trigger.tscn" id="scene_trigger"]
+[ext_resource type="PackedScene" path="res://gameplay/buildings/building_site.tscn" id="site"]
 [ext_resource type="Material" uid="uid://gfbrcpcs6dvp" path="res://world/biomes/hub/ground/hub_stone_terrain.tres" id="stone_terrain"]
+[ext_resource type="Resource" path="res://data/buildings/swamp_waystone.tres" id="swamp_waystone"]
 [ext_resource type="Script" uid="uid://cbnq43pyx4xi2" path="res://world/biomes/hub/ground/hub_terrain.gd" id="terrain_script"]
 [ext_resource type="PackedScene" uid="uid://bt18ui53kscd7" path="res://gameplay/npcs/master_tortuga/master_tortuga_npc.tscn" id="tortuga"]
+[ext_resource type="Resource" path="res://data/buildings/water_pillar.tres" id="water_pillar"]
+[ext_resource type="Resource" path="res://data/buildings/wind_pillar.tres" id="wind_pillar"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_coral_floor"]
 size = Vector3(6, 1, 6)
@@ -54,7 +53,7 @@ size = Vector3(6, 1, 6)
 [sub_resource type="BoxShape3D" id="BoxShape3D_coral_trigger"]
 size = Vector3(1, 3, 15.185303)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_sma6a"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ydgjj"]
 resource_local_to_scene = true
 shader = ExtResource("5_vmhto")
 shader_parameter/exposure = 1.00000002375
@@ -63,7 +62,7 @@ shader_parameter/tint = Color(1, 0.94, 0.83, 1)
 shader_parameter/vignette_strength = 0.150000007125
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_silas_trigger"]
-size = Vector3(4, 3, 1)
+size = Vector3(9.9646, 3, 1)
 
 [node name="castaway_cove" unique_id=1002311401 instance=ExtResource("hub_room")]
 safe_room = true
@@ -139,7 +138,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68, 0, 66)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68, 0, -66)
 
 [node name="Vintage" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1766076537, 1300233738) index="0" unique_id=1611482802]
-material = SubResource("ShaderMaterial_sma6a")
+material = SubResource("ShaderMaterial_ydgjj")
 
 [node name="WindAndLeaves" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1766076537, 1300233738) index="1" unique_id=1448896067]
 leaf_count = 40
@@ -194,7 +193,7 @@ destination_scene = "res://world/biomes/hub/map/silas_tent.tscn"
 destination_trigger_id = &"down"
 
 [node name="CollisionShape3D" parent="WestRoad/SilasTentEntrance" index="0" unique_id=482012259]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07067871, 1.5, 0)
 shape = SubResource("BoxShape3D_silas_trigger")
 
 [node name="ExitPosition" parent="WestRoad/SilasTentEntrance" index="1"]
@@ -225,11 +224,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -54)
 definition = ExtResource("fire_pillar")
 artwork = ExtResource("art_fire_pillar")
 height_meters = 4.0
-footprint_meters = Vector2(2.0, 1.3)
+footprint_meters = Vector2(2, 1.3)
 
 [node name="LavaGate" parent="Landmarks" index="4" unique_id=242201260 instance=ExtResource("gate")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -63)
-rotation = Vector3(0, 0, 0)
 pillar = ExtResource("fire_pillar")
 pillar_art = ExtResource("art_fire_pillar")
 region_name = "Lava Reach"
@@ -242,14 +240,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, -16)
 definition = ExtResource("forge")
 artwork = ExtResource("art_forge")
 height_meters = 5.8
-footprint_meters = Vector2(6.7, 3.0)
+footprint_meters = Vector2(6.7, 3)
 
 [node name="WaterPillar" parent="Landmarks" index="6" unique_id=5153577 instance=ExtResource("site")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, 0, -4.5)
 definition = ExtResource("water_pillar")
 artwork = ExtResource("art_water_pillar")
 height_meters = 4.0
-footprint_meters = Vector2(2.0, 1.3)
+footprint_meters = Vector2(2, 1.3)
 
 [node name="WaterGlow" type="OmniLight3D" parent="Landmarks/WaterPillar" index="3" unique_id=1284633434]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 2.2)
@@ -278,11 +276,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, 0, -4.5)
 definition = ExtResource("grass_pillar")
 artwork = ExtResource("art_grass_pillar")
 height_meters = 4.0
-footprint_meters = Vector2(2.0, 1.3)
+footprint_meters = Vector2(2, 1.3)
 
 [node name="SwampGate" parent="Landmarks" index="10" unique_id=298153877 instance=ExtResource("gate")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64, 0, 0)
-rotation = Vector3(0, 1.570796, 0)
+transform = Transform3D(3.1391647e-07, 0, 1, 0, 1, 0, -1, 0, 3.1391647e-07, -64, 0, 0)
 pillar = ExtResource("grass_pillar")
 pillar_art = ExtResource("art_grass_pillar")
 region_name = "Misty Swamp"
@@ -304,11 +301,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 50)
 definition = ExtResource("wind_pillar")
 artwork = ExtResource("art_wind_pillar")
 height_meters = 4.0
-footprint_meters = Vector2(2.0, 1.3)
+footprint_meters = Vector2(2, 1.3)
 
 [node name="IceGate" parent="Landmarks" index="13" unique_id=1871165024 instance=ExtResource("gate")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 63)
-rotation = Vector3(0, 3.141593, 0)
+transform = Transform3D(-1, 0, -3.2584137e-07, 0, 1, 0, 3.2584137e-07, 0, -1, 0, 0, 63)
 pillar = ExtResource("wind_pillar")
 pillar_art = ExtResource("art_wind_pillar")
 region_name = "Ice Reach"

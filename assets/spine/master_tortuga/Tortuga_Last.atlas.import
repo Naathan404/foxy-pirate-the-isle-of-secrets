@@ -1,0 +1,16 @@
+[remap]
+
+importer="spine.atlas"
+type="SpineAtlasResource"
+uid="uid://xgpn188cw8f4"
+path="res://.godot/imported/Tortuga_Last.atlas-1e8c47ab902260e1f3317a1b2638ebd4.spatlas"
+
+[deps]
+
+source_file="res://assets/spine/master_tortuga/Tortuga_Last.atlas"
+dest_files=["res://.godot/imported/Tortuga_Last.atlas-1e8c47ab902260e1f3317a1b2638ebd4.spatlas"]
+
+[params]
+
+normal_map_prefix="n"
+specular_map_prefix="s"
