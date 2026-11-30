@@ -7,7 +7,7 @@
 [ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/misty_swamp_large_ground_variant_02.tres" id="ground_variant"]
 [ext_resource type="Resource" path="res://data/buildings/hub_waystone.tres" id="hub_waystone"]
 [ext_resource type="PackedScene" path="res://gameplay/buildings/building_site.tscn" id="site"]
-[ext_resource type="Resource" path="res://data/buildings/swamp_waystone.tres" id="swamp_waystone"]
+[ext_resource type="Resource" uid="uid://jt8i4qudnxgx" path="res://data/buildings/swamp_waystone.tres" id="swamp_waystone"]
 
 [node name="room_00" unique_id=313023388 instance=ExtResource("1_base")]
 editor_description = "00 — Bến Rừng Sương | Checkpoint"

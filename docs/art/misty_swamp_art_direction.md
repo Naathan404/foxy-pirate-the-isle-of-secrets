@@ -10,6 +10,33 @@ Mốc bố cục để dựng art là [layout Misty hiện tại](../world/misty
 Giữ nguyên các kết nối, hướng từ phải sang trái, checkpoint đầu và tuyến boss
 ngoằn nghèo khi dựng art.
 
+## Cây chủ đạo đã chốt
+
+Kết hợp **tràm + đước** làm hai loại cây chủ đạo, có thể đặt sát nhau
+thành cụm lớn để tạo rừng đầm lầy dày.
+
+- **Đước** tập trung sát mép nước và các lạch thông ra biển; bộ rễ nổi
+  chằng chịt tạo hình đặc trưng, gợi ý hốc giấu đồ và vật cản.
+- **Tràm** tập trung sâu trong đảo, trên nền bùn cao hơn; thân sáng và cao
+  giúp cảnh dễ đọc, các khoảng giữa cụm cây tạo hành lang di chuyển.
+- Vùng chuyển tiếp xen hai loại cây, gốc mục và khoảng nước thoáng.
+  Đặt theo mảng có mép tự nhiên, biến thiên chiều cao và sắc xanh;
+  giữ các khoảng trống cần thiết để đọc nhân vật và đường đi.
+
+### Object cây để đặt vào phòng
+
+- `world/biomes/misty_swamp/objects/melaleuca_tree.tscn` (tràm) và
+  `mangrove_tree.tscn` (đước) kế thừa `world/objects/destructible_prop.tscn`.
+- Dùng hai PNG riêng trong `assets/sprites/biomes/misty_swamp/foliage/`,
+  Sprite3D billboard, gió nhẹ, upright depth và bóng sprite như cây Coral.
+  Scale mặc định 2, `pixel_size` 0,0025; khung ảnh cao 7,68 m trước khi trừ lề alpha.
+- Mỗi cây có hurtbox và collision thân riêng; đước có chân va chạm rộng hơn tràm.
+  Tán không chặn di chuyển. Chưa đặt các object này vào phòng.
+- `max_hp = 100000`, mức cao nhất trong Inspector của DestructibleProp.
+  Script riêng `misty_swamp_tree.gd` chặn trừ máu và phá bằng impact skill
+  tại `_apply_damage()`, nên cây không bị phá dù người chơi đánh nhiều lần.
+  Giữ phản hồi rung/flash khi bị đánh; không rơi vật phẩm.
+
 ## Bốn mẫu hình dạng phòng
 
 | Mẫu | Cách dùng |
