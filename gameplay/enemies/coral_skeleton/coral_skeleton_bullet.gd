@@ -39,6 +39,7 @@ func setup(
 
 
 func _ready() -> void:
+	add_to_group(TimeDilation.GROUP)
 	_create_trail()
 	_setup_materials()
 	shadow.top_level = true

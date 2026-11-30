@@ -3,7 +3,14 @@ extends DestructibleProp
 ## Rương giữ nguyên sau khi mở; dùng chung máu, hurtbox và flash với vật thể phá được.
 
 const ITEM_PICKUP: PackedScene = preload("res://gameplay/inventory/item_pickup.tscn")
+const CONSTRUCTION_STONE: BaseItem = preload("res://data/items/materials/curse_stone.tres")
+const STONES_PER_CHEST := Vector2i(1, 2)
 const LOOT_SPREAD_ANGLE := 2.39996323
+## Special rewards leave after the gold has burst out, one beat apart.
+const SHOWCASE_DELAY_SECONDS := 0.55
+const SHOWCASE_STAGGER_SECONDS := 0.3
+## Angle between neighbouring special rewards, fanned out toward the camera.
+const SHOWCASE_FAN_RADIANS := 0.95
 
 const CAMERA_ZOOM_TWEEN_META := &"treasure_chest_zoom_tween"
 const CAMERA_ZOOM_BASE_META := &"treasure_chest_zoom_base"
@@ -57,6 +64,7 @@ const CAMERA_ZOOM_BASE_META := &"treasure_chest_zoom_base"
 var _wobble: Tween
 var _rest_rotation: Vector3
 var _random := RandomNumberGenerator.new()
+var _showcase_queue: Array[ItemPickup] = []
 
 
 func _ready() -> void:
@@ -107,6 +115,10 @@ func receive_damage(damage: DamageContext) -> float:
 		_drop_items_and_notes()
 		destroyed.emit()
 	return applied
+
+
+func is_opened() -> bool:
+	return _destroyed
 
 
 ## Restore the opened appearance without replaying rewards or camera effects. Used when a
@@ -219,8 +231,10 @@ func _drop_gold() -> void:
 func _drop_items_and_notes() -> void:
 	if not is_inside_tree() or get_parent() == null:
 		return
-	var index := 0
 	var angle := _random.randf_range(0.0, TAU)
+	var stones := _random.randi_range(STONES_PER_CHEST.x, STONES_PER_CHEST.y)
+	_spawn_pickup(CONSTRUCTION_STONE, null, stones, angle)
+	var index := 1
 	for drop in item_drops:
 		if drop == null or drop.item == null or drop.quantity <= 0 or not _roll_drop(drop.chance):
 			continue
@@ -249,4 +263,34 @@ func _spawn_pickup(item: BaseItem, note: MonsterNote, quantity: int, angle: floa
 	pickup.quantity = quantity
 	get_parent().add_child(pickup)
 	pickup.global_position = to_global(loot_origin_offset)
-	pickup.play_drop_animation(Vector3(cos(angle), 0.0, sin(angle)))
+	_eject_pickup(pickup, Vector3(cos(angle), 0.0, sin(angle)))
+
+
+## Ordinary loot scatters at once. Special rewards are gathered first, because they share one
+## fan and a subclass may add more of them in the same frame.
+func _eject_pickup(pickup: ItemPickup, direction: Vector3) -> void:
+	if not pickup.is_special_reward():
+		pickup.play_drop_animation(direction)
+		return
+	if _showcase_queue.is_empty():
+		_launch_showcase.call_deferred()
+	pickup.hide()
+	_showcase_queue.append(pickup)
+
+
+func _launch_showcase() -> void:
+	var camera := get_viewport().get_camera_3d()
+	# In front of the chest on screen, where neither its sprite nor the coins cover them.
+	var front := camera.global_basis.z if camera != null else Vector3.BACK
+	front = Vector3(front.x, 0.0, front.z).normalized()
+	var count := _showcase_queue.size()
+	for index in count:
+		var pickup := _showcase_queue[index]
+		if not is_instance_valid(pickup):
+			continue
+		var turn := (index - (count - 1) * 0.5) * SHOWCASE_FAN_RADIANS
+		pickup.play_showcase_drop(
+			front.rotated(Vector3.UP, turn),
+			SHOWCASE_DELAY_SECONDS + index * SHOWCASE_STAGGER_SECONDS
+		)
+	_showcase_queue.clear()

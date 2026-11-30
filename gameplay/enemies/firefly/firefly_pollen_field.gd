@@ -97,6 +97,7 @@ func setup(
 
 
 func _ready() -> void:
+	add_to_group(TimeDilation.GROUP)
 	add_to_group(FIELD_GROUP)
 	_build_area()
 	_build_ground_aura()

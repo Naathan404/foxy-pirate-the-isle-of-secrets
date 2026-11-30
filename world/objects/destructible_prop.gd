@@ -130,7 +130,8 @@ func _configure_wind() -> void:
 	var frame_y := sprite.frame / columns
 	_wind_material.set_shader_parameter("sprite_texture", sprite.texture)
 	_wind_material.set_shader_parameter(
-		"frame_uv", Vector4(frame_x * frame_width, frame_y * frame_height, frame_width, frame_height)
+		"frame_uv",
+		Vector4(frame_x * frame_width, frame_y * frame_height, frame_width, frame_height)
 	)
 	_wind_material.set_shader_parameter(
 		"sprite_width", sprite.texture.get_width() * frame_width * sprite.pixel_size
@@ -143,12 +144,8 @@ func _configure_wind() -> void:
 	_wind_material.set_shader_parameter(
 		"wind_phase", wind_phase_offset + fposmod(float(get_instance_id()), TAU)
 	)
-	_wind_material.set_shader_parameter(
-		"horizontal_uv_direction", -1.0 if sprite.flip_h else 1.0
-	)
-	_wind_material.set_shader_parameter(
-		"vertical_uv_direction", -1.0 if sprite.flip_v else 1.0
-	)
+	_wind_material.set_shader_parameter("horizontal_uv_direction", -1.0 if sprite.flip_h else 1.0)
+	_wind_material.set_shader_parameter("vertical_uv_direction", -1.0 if sprite.flip_v else 1.0)
 	_wind_material.set_shader_parameter("flash_color", hit_flash_color)
 	sprite.material_override = _wind_material
 
@@ -218,7 +215,14 @@ func receive_damage(damage: DamageContext) -> float:
 	)
 	if not accepted_team:
 		return 0.0
-	return _apply_damage(damage.amount_hp)
+	return _apply_damage(damage.amount_hp, damage)
+
+
+## While something drags the prop along (Abyssal Whirlpool) it stops blocking movement, so
+## dragged props cannot pile into a wall. A broken prop stays non-blocking.
+func set_dragged(dragged: bool) -> void:
+	if not _destroyed and is_instance_valid(_movement_shape):
+		_movement_shape.set_deferred("disabled", dragged)
 
 
 ## Heavy charges break scenery regardless of its ordinary attack-team filter.
@@ -226,7 +230,7 @@ func break_from_impact() -> void:
 	_apply_damage(max_hp)
 
 
-func _apply_damage(amount_hp: float) -> float:
+func _apply_damage(amount_hp: float, damage: DamageContext = null) -> float:
 	if _destroyed:
 		return 0.0
 	var applied_hp := _health.take_damage(amount_hp)
@@ -246,12 +250,21 @@ func _apply_damage(amount_hp: float) -> float:
 		_spawn_fragments()
 		_drop_loot()
 		_play_hit_feedback()
+		_on_broken(damage)
 		destroyed.emit()
-		if _flash_tween != null and _flash_tween.is_valid():
-			_flash_tween.finished.connect(queue_free, CONNECT_ONE_SHOT)
-		else:
-			queue_free()
+		_finish_destroy()
 	return applied_hp
+
+
+func _on_broken(_damage: DamageContext) -> void:
+	pass
+
+
+func _finish_destroy() -> void:
+	if _flash_tween != null and _flash_tween.is_valid():
+		_flash_tween.finished.connect(queue_free, CONNECT_ONE_SHOT)
+	else:
+		queue_free()
 
 
 func _play_hit_feedback() -> void:

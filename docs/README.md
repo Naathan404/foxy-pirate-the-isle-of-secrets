@@ -24,7 +24,7 @@ Tài liệu nhóm: [Google Drive dự án](https://drive.google.com/drive/folder
 
 ## Thế giới · `world/`
 
-[Chuyển scene](world/scene_transition.md) · [Thiết kế màn chơi](world/level_design.md) · [Bố cục Hub](world/hub_layout.md) · [Bố cục Coral Valley](world/coral_valley_layout.md) · [Đặt quái Coral Valley](world/coral_valley_enemy_placement.md) · [Phòng kỳ quan Coral Valley](world/coral_valley_wonder_rooms.md) · [Collision layers](world/collision_layers.md)
+[Chuyển scene](world/scene_transition.md) · [Thiết kế màn chơi](world/level_design.md) · [Bố cục Hub](world/hub_layout.md) · [Bố cục Coral Valley](world/coral_valley_layout.md) · [Đặt quái Coral Valley](world/coral_valley_enemy_placement.md) · [Phòng kỳ quan Coral Valley](world/coral_valley_wonder_rooms.md) · [Collision layers](world/collision_layers.md) · [Sương mù (Fog)](world/fog.md)
 
 ## Hệ thống · `systems/`
 

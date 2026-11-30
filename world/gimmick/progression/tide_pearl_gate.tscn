@@ -6,6 +6,12 @@
 [ext_resource type="Resource" path="res://data/items/quest/tide_pearl.tres" id="4_pearl_item"]
 [ext_resource type="Script" uid="uid://clierd32ld0n" path="res://gameplay/npcs/base/npc_interaction_area.gd" id="5_interaction"]
 [ext_resource type="Texture2D" uid="uid://cq6xymhhukdf5" path="res://assets/sprites/biomes/coral_valley/props/beach_stone_3.png" id="6_slab"]
+[ext_resource type="FontFile" uid="uid://co2370bmnxwcc" path="res://assets/fonts/PatrickHand-Regular.ttf" id="body_file"]
+[ext_resource type="FontFile" uid="uid://cl7qpsbsai58n" path="res://assets/fonts/unifont-17.0.03.otf" id="fallback_file"]
+
+[sub_resource type="FontVariation" id="PromptFont"]
+fallbacks = Array[Font]([ExtResource("fallback_file")])
+base_font = ExtResource("body_file")
 
 [sub_resource type="CylinderShape3D" id="PillarShape"]
 height = 3.0
@@ -22,7 +28,7 @@ socket_pearls = [NodePath("Sockets/Left/Pearl"), NodePath("Sockets/Middle/Pearl"
 open_flag = &"coral_valley_pearl_gate_open"
 
 [node name="Slab" type="Sprite3D" parent="." unique_id=951827173]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.2)
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, -0.311301, 0.2)
 offset = Vector2(0, 627)
 pixel_size = 0.0019
 billboard = 1
@@ -32,7 +38,7 @@ texture_filter = 0
 texture = ExtResource("6_slab")
 
 [node name="Pillar" type="Sprite3D" parent="." unique_id=1216019381]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.4)
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, -0.4)
 offset = Vector2(0, 768)
 pixel_size = 0.0024
 billboard = 1
@@ -52,9 +58,10 @@ shape = SubResource("PillarShape")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.9)
 
 [node name="Left" type="Node3D" parent="Sockets" unique_id=101751568]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 1.5, 0)
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, -0.9, 1.5, 0)
 
 [node name="Pearl" type="Sprite3D" parent="Sockets/Left" unique_id=881639448]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, -0.9904398)
 pixel_size = 0.0005
 billboard = 1
 alpha_cut = 2
@@ -66,9 +73,10 @@ light_energy = 1.2
 omni_range = 3.5
 
 [node name="Middle" type="Node3D" parent="Sockets" unique_id=133252172]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 0, 2.1, 0)
 
 [node name="Pearl" type="Sprite3D" parent="Sockets/Middle" unique_id=917148255]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, -0.9904398)
 pixel_size = 0.0005
 billboard = 1
 alpha_cut = 2
@@ -80,9 +88,10 @@ light_energy = 1.2
 omni_range = 3.5
 
 [node name="Right" type="Node3D" parent="Sockets" unique_id=1380169486]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 1.5, 0)
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 0.9, 1.5, 0)
 
 [node name="Pearl" type="Sprite3D" parent="Sockets/Right" unique_id=287673825]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, -0.9904398)
 pixel_size = 0.0005
 billboard = 1
 alpha_cut = 2
@@ -100,6 +109,7 @@ monitorable = false
 script = ExtResource("5_interaction")
 prompt_height = 4.4
 prompt_text = "Tide Pearls"
+prompt_font = SubResource("PromptFont")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionArea" unique_id=1572197069]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.6)

@@ -9,7 +9,9 @@ extends RefCounted
 const FORMAT_ID := "foxy_pirate_save"
 ## Bump when the layout changes, and convert older payloads in `migrate()`.
 ## 2: world.rooms (cycle seed and permanent room changes such as opened chests).
-const VERSION := 2
+## 3: world.quest_board (posted offers or the single accepted quest).
+const VERSION := 3
+const VERSION_WITHOUT_BOARD := 2
 const VERSION_WITHOUT_ROOMS := 1
 ## JSON numbers are doubles; larger integers would silently lose precision.
 const MAX_JSON_INTEGER := 9007199254740991
@@ -46,6 +48,12 @@ static func migrate(payload: Dictionary) -> void:
 	):
 		# Rooms were rebuilt fresh on every visit before version 2, so nothing was kept.
 		world["rooms"] = {"seed": 0, "permanent": {}}
+		payload["version"] = VERSION_WITHOUT_BOARD
+	if (
+		_is_integer(payload.get("version"), VERSION_WITHOUT_BOARD, VERSION_WITHOUT_BOARD)
+		and world is Dictionary
+	):
+		world["quest_board"] = QuestBoardProgress.UNREPAIRED.duplicate(true)
 		payload["version"] = VERSION
 
 
@@ -99,6 +107,7 @@ static func restore_world(
 	var world: Dictionary = payload.world
 	session.reset_session()
 	session.gold_wallet.restore_balance(int(world.gold))
+	session.quest_board.restore(world.quest_board)
 	var visited: Array[String] = []
 	for scene_path: Variant in world.visited_rooms:
 		if ResourceLoader.exists(String(scene_path), "PackedScene"):
@@ -206,6 +215,7 @@ static func _capture_world(session: Node) -> Dictionary:
 			encounters[String(encounter_id)] = _write_boss_encounter(state)
 	return {
 		"gold": session.gold_wallet.get_balance(),
+		"quest_board": session.quest_board.get_save_data(),
 		"visited_rooms": Array(session.map_progress.get_visited_rooms()),
 		"current_room": session.map_progress.current_room,
 		"story_flags": flags,
@@ -463,6 +473,27 @@ static func _validate_world(value: Variant) -> String:
 				or not _is_vector(item.get("position"))
 			):
 				return "A boss reward is invalid."
+	return _validate_quest_board(world.get("quest_board"))
+
+
+static func _validate_quest_board(value: Variant) -> String:
+	if (
+		not value is Dictionary
+		or not value.get("active") is String
+		or not _is_text_array(value.get("offers"))
+		or not _is_integer(value.get("progress"), 0, MAX_JSON_INTEGER)
+	):
+		return "Quest board data is invalid."
+	var offers: Array = value.offers
+	if not String(value.active).is_empty():
+		return "" if offers.is_empty() else "An active quest cannot have other offers."
+	if int(value.progress) != 0:
+		return "Quest progress has no active quest."
+	if (
+		not offers.is_empty()
+		and (offers.size() != BoardQuestPool.OFFER_COUNT or offers[0] == offers[1])
+	):
+		return "Quest board offers are invalid."
 	return ""
 
 

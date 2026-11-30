@@ -260,6 +260,7 @@ static func _flat_dist(a: Vector3, b: Vector3) -> float:
 
 
 func _ready() -> void:
+	add_to_group(TimeDilation.GROUP)
 	hitbox = HitBox.new()
 	hitbox.actor = source
 	hitbox.team = CombatTeams.ENEMY

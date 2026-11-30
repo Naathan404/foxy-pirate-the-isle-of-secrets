@@ -1,14 +1,16 @@
+# gdlint: disable=max-public-methods
 extends Node
 ## Quản lý trạng thái gameplay và truy cập Player
 
 signal player_changed(active_player: Player)
 signal state_changed(new_state: State)
+signal story_flag_set(flag: StringName)
 signal scene_transition_finished
 ## Emitted after a Continue transition settles; `error` is OK only when the saved room,
 ## campfire and progress were all restored.
 signal saved_game_loaded(error: Error)
 
-enum State { PLAYING, INVENTORY, TRANSITION, PAUSE_MENU, WORLD_MAP, REST_MENU }
+enum State { PLAYING, INVENTORY, TRANSITION, PAUSE_MENU, WORLD_MAP, REST_MENU, FACILITY_MENU }
 
 const TRANSITION_OVERLAY := preload("res://ui/scene_transition.tscn")
 const PLAYER_SCENE_STATE := preload("res://core/autoload/player_scene_state.gd")
@@ -25,6 +27,7 @@ var fallback_rest_scene: String = "res://world/biomes/hub/map/castaway_cove.tscn
 var player: Player
 var inventory: Inventory
 var gold_wallet: GoldWallet = GoldWallet.new()
+var quest_board := QuestBoardProgress.new()
 var map_progress: MapProgress = MapProgress.new()
 var state: State = State.PLAYING
 ## Encounter state survives scene changes for the current game session.
@@ -90,8 +93,12 @@ func register_player(active_player: Player) -> void:
 		return
 	if is_instance_valid(player) and is_instance_valid(player.inventory_ui):
 		player.inventory_ui.close_inventory(true)
+	if is_instance_valid(inventory):
+		inventory.item_picked_up.disconnect(quest_board.record_pickup)
 	player = active_player
 	inventory = player.get_node_or_null("Inventory") as Inventory
+	if inventory != null:
+		inventory.item_picked_up.connect(quest_board.record_pickup)
 	# Foxy is instanced in each room scene, so its owner is the room the player is in.
 	if is_instance_valid(player.owner):
 		map_progress.enter_room(player.owner.scene_file_path)
@@ -115,6 +122,8 @@ func unregister_player(departing_player: Player) -> void:
 	if player != departing_player:
 		return
 	exit_inventory()
+	if is_instance_valid(inventory):
+		inventory.item_picked_up.disconnect(quest_board.record_pickup)
 	player = null
 	inventory = null
 	player_changed.emit(null)
@@ -163,6 +172,14 @@ func enter_rest_menu() -> bool:
 
 func exit_rest_menu() -> void:
 	_exit_menu_state(State.REST_MENU)
+
+
+func enter_facility_menu() -> bool:
+	return _enter_menu_state(State.FACILITY_MENU)
+
+
+func exit_facility_menu() -> void:
+	_exit_menu_state(State.FACILITY_MENU)
 
 
 ## Writes the slot from a campfire. Only a campfire whose room has `safe_room` enabled may
@@ -224,8 +241,9 @@ func has_story_flag(flag: StringName) -> bool:
 
 
 func set_story_flag(flag: StringName) -> void:
-	if not flag.is_empty():
+	if not flag.is_empty() and not has_story_flag(flag):
 		story_flags[flag] = true
+		story_flag_set.emit(flag)
 
 
 ## Full-screen menus pause the tree only when nothing else owns it.
@@ -259,6 +277,7 @@ func return_to_main_menu() -> bool:
 ## flags, boss encounters, debug grants). Saved files are untouched.
 func reset_session() -> void:
 	gold_wallet = GoldWallet.new()
+	quest_board.restore(QuestBoardProgress.UNREPAIRED)
 	map_progress = MapProgress.new()
 	room_states = RoomStateRegistry.new()
 	story_flags.clear()
@@ -481,6 +500,9 @@ func _preload_neighbors() -> void:
 	for node: Node in get_tree().get_nodes_in_group("scene_change_triggers"):
 		var trigger := node as SceneChangeTrigger
 		if trigger == null or scene == null or not scene.is_ancestor_of(trigger):
+			continue
+		# Locked pillars have real destinations, but only open passages need preloading.
+		if not trigger.enabled:
 			continue
 		var path := trigger.destination_scene
 		if path.is_empty() or wanted.has(path) or path == scene.scene_file_path:

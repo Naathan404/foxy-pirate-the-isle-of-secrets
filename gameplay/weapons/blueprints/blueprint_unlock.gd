@@ -7,8 +7,11 @@ const CONFIRM_KEY := KEY_SPACE
 const CONFIRM_KEY_TEXT := "SPACE"
 const CONFIRM_PROMPT := "to take the plan"
 const FORGE_HINT := "Bring the materials to Master Tortuga to forge it."
-const EYEBROW_TEXT := "Weapon Blueprint"
-const RECIPE_CHIP := "Forge recipe"
+const HEADING_TEXT := "Blueprint Discovered"
+const HEADING_EYEBROW := "A craftsman's legacy"
+const BLUEPRINT_TAG := "Blueprint"
+const CLASS_ICON: Texture2D = preload("res://assets/ui/HUD_Fox/Charms/Charm_Type_Icon.png")
+const DAMAGE_ICON: Texture2D = preload("res://assets/ui/HUD_Fox/Charms/Charm_Flame_Icon.png")
 const FALLBACK_DESCRIPTION := "A new weapon design, drawn but not yet forged."
 const MUSIC_BUS := &"Music"
 const MUSIC_DUCK_DB := 8.0
@@ -89,7 +92,7 @@ var _stamped := false
 @onready var _sheet: Control = $Sheet
 @onready var _icon: TextureRect = $Icon
 @onready var _stamp: Control = $Stamp
-@onready var _heading: Control = $UI/Heading
+@onready var _heading: RewardHeading = $UI/Heading
 @onready var _card: RewardCard = $UI/Card
 @onready var _discovery_sound: AudioStreamPlayer = $DiscoverySound
 @onready var _reveal_sound: AudioStreamPlayer = $RevealSound
@@ -356,10 +359,27 @@ func _update_stamp(point: Vector2, sheet_alpha: float) -> void:
 
 
 func _fill_card() -> void:
-	var chips := PackedStringArray([_category_name(), RECIPE_CHIP])
+	_heading.setup(HEADING_EYEBROW, HEADING_TEXT)
 	var body := _weapon.description if not _weapon.description.is_empty() else FALLBACK_DESCRIPTION
-	_card.setup(EYEBROW_TEXT, _weapon.display_name, body, FORGE_HINT, chips, _effects.gold_color)
+	_card.setup(
+		_weapon.display_name,
+		body,
+		FORGE_HINT,
+		PackedStringArray(["Weapon", BLUEPRINT_TAG]),
+		_card_stats()
+	)
 	_card.set_prompt(CONFIRM_KEY_TEXT, CONFIRM_PROMPT)
+
+
+func _card_stats() -> Array[Dictionary]:
+	var stats: Array[Dictionary] = [
+		{"icon": CLASS_ICON, "label": "Class", "value": _category_name()}
+	]
+	var attack := _weapon.normal_attack
+	if attack != null:
+		var damage := ("%.1f" % attack.damage_hp).trim_suffix(".0")
+		stats.append({"icon": DAMAGE_ICON, "label": "Damage", "value": damage})
+	return stats
 
 
 func _category_name() -> String:

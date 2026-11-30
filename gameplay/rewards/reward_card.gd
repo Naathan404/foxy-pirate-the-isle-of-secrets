@@ -1,55 +1,60 @@
 class_name RewardCard
 extends PanelContainer
-## Inventory-styled card shared by the Charm and Blueprint reveals: names the reward,
-## describes it and shows the confirm key. Owners position it and drive its modulate.
+## Card shared by the Charm and Blueprint reveals, drawn with the Inventory's own art: torn
+## plum paper under the compass crest, brush ribbons for the tags, icon stat rows and the cream
+## anchor button for the confirm key. Owners position it and drive its modulate.
 
-const CHIP_BORDER_WIDTH := 1
-const CHIP_CORNER_RADIUS := 10
-const CHIP_PADDING_PIXELS := Vector2i(12, 1)
-const CHIP_FILL_ALPHA := 0.18
-const CHIP_BORDER_ALPHA := 0.75
-const DIVIDER_ALPHA := 0.55
-const KEY_CAP_FILL_ALPHA := 0.16
-const BODY_MAX_LINES := 4
-const PROMPT_MIN_ALPHA := 0.6
+const CREST: Texture2D = preload("res://assets/ui/HUD_Fox/Weapons/Deco_1.png")
+## Ribbons in the order the tags use them: the red type banner, then the plum one.
+const RIBBONS: Array[Texture2D] = [
+	preload("res://assets/ui/HUD_Fox/Charms/TypeCharm.png"),
+	preload("res://assets/ui/HUD_Fox/Charms/RarityCharm.png"),
+]
+const CREST_SIZE_PIXELS := Vector2(210.0, 135.0)
+## How far the foot of the crest tucks under the top edge of the paper.
+const CREST_OVERLAP_PIXELS := 16.0
+const RIBBON_SIDE_MARGIN_PIXELS := 22.0
+const RIBBON_PADDING_PIXELS := Vector2(20.0, 4.0)
+const STAT_ICON_PIXELS := 22.0
+const BODY_MAX_LINES := 9
+const PROMPT_MIN_ALPHA := 0.65
 const PROMPT_PULSE_SPEED := 3.0
 
-@onready var eyebrow_label: Label = %Eyebrow
 @onready var title_label: Label = %Title
 @onready var body_label: Label = %Body
 @onready var hint_label: Label = %Hint
-@onready var _chips: HBoxContainer = %Chips
-@onready var _divider: ColorRect = %Divider
+@onready var _tags: HBoxContainer = %Tags
+@onready var _stats: GridContainer = %Stats
 @onready var _prompt_row: HBoxContainer = %PromptRow
 @onready var _key_label: Label = %KeyLabel
 @onready var _prompt_label: Label = %PromptLabel
-@onready var _panel_style: StyleBoxFlat = get_theme_stylebox(&"panel") as StyleBoxFlat
-@onready var _key_style: StyleBoxFlat = (
-	(%KeyCap as PanelContainer).get_theme_stylebox(&"panel") as StyleBoxFlat
-)
 
 
 func _ready() -> void:
 	body_label.max_lines_visible = BODY_MAX_LINES
+	resized.connect(queue_redraw)
 
 
-## Fills the card. Empty hint or chips are hidden instead of leaving a gap.
+## The crest rises above the card, where a container child could not sit.
+func _draw() -> void:
+	var corner := Vector2(
+		(size.x - CREST_SIZE_PIXELS.x) * 0.5, CREST_OVERLAP_PIXELS - CREST_SIZE_PIXELS.y
+	)
+	draw_texture_rect(CREST, Rect2(corner, CREST_SIZE_PIXELS), false)
+
+
+## Fills the card. Each stat is a dictionary with `icon`, `label` and `value`. An empty body,
+## hint, tag list or stat list is hidden instead of leaving a gap.
 func setup(
-	eyebrow: String,
-	title: String,
-	body: String,
-	hint: String,
-	chips: PackedStringArray,
-	accent: Color
+	title: String, body: String, hint: String, tags: PackedStringArray, stats: Array[Dictionary]
 ) -> void:
-	eyebrow_label.text = eyebrow
 	title_label.text = title
 	body_label.text = body
 	body_label.visible = not body.is_empty()
 	hint_label.text = hint
 	hint_label.visible = not hint.is_empty()
-	_apply_accent(accent)
-	_set_chips(chips, accent)
+	_set_tags(tags)
+	_set_stats(stats)
 
 
 func set_prompt(key_text: String, verb: String) -> void:
@@ -64,36 +69,58 @@ func pulse_prompt(clock_seconds: float) -> void:
 	)
 
 
-func _apply_accent(accent: Color) -> void:
-	_panel_style.border_color = accent
-	_key_style.bg_color = Color(accent, KEY_CAP_FILL_ALPHA)
-	_key_style.border_color = accent
-	_divider.color = Color(accent, DIVIDER_ALPHA)
-	eyebrow_label.add_theme_color_override(&"font_color", accent.lightened(0.25))
+func _set_tags(tags: PackedStringArray) -> void:
+	_clear(_tags)
+	_tags.visible = not tags.is_empty()
+	for index in tags.size():
+		var ribbon := StyleBoxTexture.new()
+		ribbon.texture = RIBBONS[index % RIBBONS.size()]
+		ribbon.texture_margin_left = RIBBON_SIDE_MARGIN_PIXELS
+		ribbon.texture_margin_right = RIBBON_SIDE_MARGIN_PIXELS
+		ribbon.content_margin_left = RIBBON_PADDING_PIXELS.x
+		ribbon.content_margin_right = RIBBON_PADDING_PIXELS.x
+		ribbon.content_margin_top = RIBBON_PADDING_PIXELS.y
+		ribbon.content_margin_bottom = RIBBON_PADDING_PIXELS.y
+		var tag := PanelContainer.new()
+		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tag.add_theme_stylebox_override(&"panel", ribbon)
+		tag.add_child(_label(tags[index], &"BannerLabel", 18))
+		_tags.add_child(tag)
 
 
-func _set_chips(chips: PackedStringArray, accent: Color) -> void:
-	for child in _chips.get_children():
-		_chips.remove_child(child)
+func _set_stats(stats: Array[Dictionary]) -> void:
+	_clear(_stats)
+	_stats.visible = not stats.is_empty()
+	for stat in stats:
+		var row := HBoxContainer.new()
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_theme_constant_override(&"separation", 7)
+		var icon := TextureRect.new()
+		icon.texture = stat["icon"]
+		icon.custom_minimum_size = Vector2.ONE * STAT_ICON_PIXELS
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(icon)
+		var caption := _label(stat["label"], &"MutedLabel", 16)
+		caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(caption)
+		row.add_child(_label(stat["value"], &"BodyLabel", 17))
+		_stats.add_child(row)
+
+
+func _label(text: String, variation: StringName, font_size: int) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.theme_type_variation = variation
+	label.add_theme_font_size_override(&"font_size", font_size)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label
+
+
+func _clear(container: Container) -> void:
+	for child in container.get_children():
+		container.remove_child(child)
 		child.queue_free()
-	_chips.visible = not chips.is_empty()
-	for text in chips:
-		var chip := PanelContainer.new()
-		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color(accent, CHIP_FILL_ALPHA)
-		style.border_color = Color(accent, CHIP_BORDER_ALPHA)
-		style.set_border_width_all(CHIP_BORDER_WIDTH)
-		style.set_corner_radius_all(CHIP_CORNER_RADIUS)
-		style.content_margin_left = CHIP_PADDING_PIXELS.x
-		style.content_margin_right = CHIP_PADDING_PIXELS.x
-		style.content_margin_top = CHIP_PADDING_PIXELS.y
-		style.content_margin_bottom = CHIP_PADDING_PIXELS.y
-		chip.add_theme_stylebox_override(&"panel", style)
-		var label := Label.new()
-		label.theme_type_variation = &"BodyLabel"
-		label.add_theme_font_size_override(&"font_size", 16)
-		label.text = text
-		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		chip.add_child(label)
-		_chips.add_child(chip)

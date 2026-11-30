@@ -7,4 +7,5 @@ addons/*
 .cache_local/
 /artifacts/
 __pycache__/
+# Keep Spine runtime libraries in Git; ignore temporary DLL replacements.
 /bin/windows/~*

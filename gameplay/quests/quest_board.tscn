@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/quests/quest_board.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/quest_board.png" id="art"]
+[ext_resource type="PackedScene" path="res://gameplay/buildings/repair_effect.tscn" id="fx"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/Monster_Notes.png" id="notice"]
+[ext_resource type="Script" path="res://gameplay/npcs/base/npc_interaction_area.gd" id="interact"]
+[ext_resource type="PackedScene" path="res://gameplay/quests/quest_board_menu.tscn" id="menu"]
+
+[sub_resource type="BoxShape3D" id="body"]
+size = Vector3(2.4, 2.2, 0.6)
+
+[sub_resource type="CylinderShape3D" id="reach"]
+radius = 2.8
+height = 2.5
+
+[node name="QuestBoard" type="Node3D"]
+script = ExtResource("script")
+
+[node name="BoardArt" type="Sprite3D" parent="."]
+position = Vector3(0, 1.35, 0)
+pixel_size = 0.0038
+hframes = 2
+shaded = true
+alpha_cut = 1
+texture = ExtResource("art")
+
+[node name="FirstNotice" type="Sprite3D" parent="BoardArt"]
+position = Vector3(-0.52, -0.01, 0.035)
+rotation = Vector3(0, 0, 0.08)
+pixel_size = 0.00095
+shaded = true
+alpha_cut = 1
+texture = ExtResource("notice")
+
+[node name="SecondNotice" type="Sprite3D" parent="BoardArt"]
+position = Vector3(0.53, -0.01, 0.035)
+rotation = Vector3(0, 0, -0.1)
+pixel_size = 0.00095
+shaded = true
+alpha_cut = 1
+texture = ExtResource("notice")
+
+[node name="MovementBody" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MovementBody"]
+position = Vector3(0, 1.1, 0)
+shape = SubResource("body")
+
+[node name="InteractionArea" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("interact")
+prompt_height = 3.1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionArea"]
+position = Vector3(0, 1, 0)
+shape = SubResource("reach")
+
+[node name="Menu" parent="." instance=ExtResource("menu")]
+
+[node name="RepairEffect" parent="." instance=ExtResource("fx")]
