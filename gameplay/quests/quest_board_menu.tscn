@@ -58,8 +58,18 @@ unique_name_in_owner = true
 [node name="Second" parent="Root/Center/Layout/Cards" instance=ExtResource("card")]
 unique_name_in_owner = true
 
-[node name="Back" type="Button" parent="Root/Center/Layout"]
+[node name="Buttons" type="HBoxContainer" parent="Root/Center/Layout"]
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="Back" type="Button" parent="Root/Center/Layout/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(130, 44)
 size_flags_horizontal = 4
 text = "Back"
+
+[node name="AdvanceQuest" type="Button" parent="Root/Center/Layout/Buttons"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(180, 44)
+text = "Debug: +1 Progress"

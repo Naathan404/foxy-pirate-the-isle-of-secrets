@@ -10,6 +10,7 @@ const INK_PROGRESS_PARAM := &"progress"
 const INK_HIDDEN := 0.0
 const INK_SHOWN := 1.0
 const PAGE_FADE_RATIO := 0.6
+const BUILDINGS_DIRECTORY := "res://data/buildings"
 
 @export_group("Motion")
 @export_range(0.1, 1.5, 0.01, "suffix:s") var ink_open_seconds: float = 0.55
@@ -28,6 +29,7 @@ var _tween: Tween
 @onready var _slide: Control = %Slide
 @onready var _resume_button: Button = %ResumeButton
 @onready var _quit_button: Button = %QuitButton
+@onready var _fix_buildings_button: Button = %FixBuildingsButton
 
 
 func _ready() -> void:
@@ -35,7 +37,9 @@ func _ready() -> void:
 	_root.hide()
 	_resume_button.pressed.connect(_request_close)
 	_quit_button.pressed.connect(_request_leave)
-	for button: Button in [_resume_button, _quit_button]:
+	_fix_buildings_button.visible = OS.is_debug_build()
+	_fix_buildings_button.pressed.connect(_debug_fix_all_buildings)
+	for button: Button in [_resume_button, _quit_button, _fix_buildings_button]:
 		InventoryHoverFeedback.attach(button, null, button_lift)
 	get_node("/root/GameManager").scene_transition_finished.connect(_on_transition_finished)
 
@@ -153,6 +157,21 @@ func _restore_after_failed_leave() -> void:
 func _set_buttons_disabled(disabled: bool) -> void:
 	_resume_button.disabled = disabled
 	_quit_button.disabled = disabled
+	_fix_buildings_button.disabled = disabled
+
+
+func _debug_fix_all_buildings() -> void:
+	if not OS.is_debug_build() or _phase != Phase.OPEN:
+		return
+	var session := get_node("/root/GameManager")
+	for entry: String in ResourceLoader.list_directory(BUILDINGS_DIRECTORY):
+		if entry.get_extension() != "tres":
+			continue
+		var building := load(BUILDINGS_DIRECTORY.path_join(entry)) as BuildingDefinition
+		if building != null and not building.is_restored(session):
+			session.set_story_flag(building.flag)
+	session.quest_board.debug_repair()
+	_request_close()
 
 
 func _set_ink_progress(progress: float) -> void:

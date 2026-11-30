@@ -1,39 +1,107 @@
 shader_type canvas_item;
 render_mode unshaded;
 
-uniform vec4 swirl_color : source_color = vec4(0.24, 0.72, 0.22, 0.92);
-uniform vec4 highlight_color : source_color = vec4(0.82, 1.0, 0.44, 1.0);
-uniform float coverage : hint_range(0.0, 1.0) = 0.0;
-uniform float opacity : hint_range(0.0, 1.0) = 0.0;
+uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_linear;
+uniform vec4 wave_color : source_color = vec4(0.68, 0.24, 0.96, 1.0);
+uniform vec4 glow_color : source_color = vec4(0.95, 0.58, 1.0, 1.0);
+uniform float intensity : hint_range(0.0, 1.0) = 0.0;
 uniform float screen_aspect = 1.7778;
-uniform float splash_seed = 0.0;
-
-const float ARM_COUNT = 5.0;
-const float SUB_ARM_COUNT = 10.0;
+uniform float phase_seed = 0.0;
 
 void fragment() {
-	vec2 centered = (UV - vec2(0.5)) * vec2(screen_aspect, 1.0);
+	if (intensity <= 0.002) {
+		discard;
+	}
+
+	vec2 uv = SCREEN_UV;
+	vec2 centered = (uv - vec2(0.5)) * vec2(screen_aspect, 1.0);
 	float dist = length(centered);
-	float angle = atan(centered.y, centered.x);
+	float t = TIME + phase_seed;
 
-	// Giữ phần trung tâm quanh Foxy tương đối thoáng, vòng xoáy rõ dần từ giữa ra viền màn hình.
-	float center_clear = smoothstep(0.08, 0.42, dist);
-	float perimeter_weight = smoothstep(0.22, 0.88, dist);
+	// Smooth rolling optical waves (no CRT scanlines, no noise grain, no vortex swirl).
+	float wave_a = sin(uv.y * 9.5 + sin(uv.x * 3.8 + t * 1.4) * 1.3 - t * 3.2);
+	float wave_b = cos(uv.y * 5.8 - uv.x * 2.4 + t * 2.1);
+	float wave_field = 0.5 + 0.5 * (wave_a * 0.65 + wave_b * 0.35);
+	float wave_glow_band = smoothstep(0.45, 0.98, wave_field);
 
-	float main_phase = angle * ARM_COUNT + dist * 12.0 - TIME * 4.4 + splash_seed;
-	float main_spiral = smoothstep(0.28, 0.88, 0.5 + 0.5 * sin(main_phase));
+	// Smooth dizzy lens swim / vertigo sway + soft radial breathing distortion.
+	float swim_angle = t * 1.65;
+	vec2 vertigo_sway = vec2(sin(swim_angle), cos(swim_angle * 0.78)) * 0.0095;
+	vec2 wave_refract = vec2(
+		wave_a * 0.009 + wave_b * 0.0045,
+		wave_b * 0.0065 - wave_a * 0.0035
+	);
+	vec2 radial_dir = dist > 0.001 ? centered / dist : vec2(0.0);
+	float radial_breath = sin(t * 2.4) * 0.008 * smoothstep(0.08, 0.95, dist);
+	vec2 uv_swam = clamp(
+		uv + (vertigo_sway + wave_refract + radial_dir * radial_breath) * intensity,
+		vec2(0.003),
+		vec2(0.997)
+	);
 
-	float sub_phase = angle * SUB_ARM_COUNT + dist * 18.0 - TIME * 6.8 + splash_seed * 1.3;
-	float sub_spiral = smoothstep(0.6, 0.96, 0.5 + 0.5 * sin(sub_phase));
+	// Astigmatism: directional optical blur streaks + drifting double-vision ghosting.
+	float astigm_angle = 0.48 + sin(t * 1.05) * 0.28;
+	vec2 smear_axis = vec2(cos(astigm_angle) / max(screen_aspect, 0.5), sin(astigm_angle));
+	vec2 ortho_axis = vec2(-sin(astigm_angle) / max(screen_aspect, 0.5), cos(astigm_angle));
 
-	float ripple = 0.5 + 0.5 * sin(dist * 24.0 - TIME * 5.2);
-	float ring_haze = perimeter_weight * mix(0.28, 0.65, ripple);
+	float streak_span = intensity * mix(0.015, 0.028, 0.45 + 0.55 * wave_glow_band);
+	vec3 s_n2 = texture(
+		screen_texture, clamp(uv_swam - smear_axis * streak_span, vec2(0.003), vec2(0.997))
+	).rgb;
+	vec3 s_n1 = texture(
+		screen_texture, clamp(uv_swam - smear_axis * (streak_span * 0.5), vec2(0.003), vec2(0.997))
+	).rgb;
+	vec3 s_0 = texture(screen_texture, uv_swam).rgb;
+	vec3 s_p1 = texture(
+		screen_texture, clamp(uv_swam + smear_axis * (streak_span * 0.5), vec2(0.003), vec2(0.997))
+	).rgb;
+	vec3 s_p2 = texture(
+		screen_texture, clamp(uv_swam + smear_axis * streak_span, vec2(0.003), vec2(0.997))
+	).rgb;
+	vec3 streak_blur = s_0 * 0.30 + (s_n1 + s_p1) * 0.22 + (s_n2 + s_p2) * 0.13;
 
-	float reveal_limit = mix(0.05, 1.35, coverage);
-	float reveal_mask = 1.0 - smoothstep(reveal_limit - 0.16, reveal_limit + 0.08, dist);
+	// Second eye drifting out of focus: smooth blurred ghosted double image.
+	vec2 drift_offset = (
+		ortho_axis * (0.014 + 0.007 * sin(t * 2.1))
+		+ vec2(sin(t * 1.55) * 0.010, cos(t * 1.2) * 0.007)
+	) * intensity;
+	vec2 uv_ghost = clamp(uv_swam + drift_offset, vec2(0.003), vec2(0.997));
+	vec3 ghost_center = texture(screen_texture, uv_ghost).rgb;
+	vec3 ghost_a = texture(
+		screen_texture, clamp(uv_ghost + smear_axis * (streak_span * 0.42), vec2(0.003), vec2(0.997))
+	).rgb;
+	vec3 ghost_b = texture(
+		screen_texture, clamp(uv_ghost - smear_axis * (streak_span * 0.42), vec2(0.003), vec2(0.997))
+	).rgb;
+	vec3 double_image = ghost_center * 0.44 + (ghost_a + ghost_b) * 0.28;
 
-	float swirl_pattern = max(main_spiral * 0.78, ring_haze);
-	float alpha = center_clear * swirl_pattern * reveal_mask * opacity * swirl_color.a * 0.72;
-	vec3 color = mix(swirl_color.rgb, highlight_color.rgb, clamp(sub_spiral * 0.55 + main_spiral * 0.25, 0.0, 1.0));
-	COLOR = vec4(color, clamp(alpha, 0.0, 0.72));
+	vec3 vision_mix = mix(streak_blur, double_image, 0.42 * intensity);
+
+	// Soft optical chromatic dispersion along the astigmatic smear axis (no harsh glitch).
+	vec2 prism_shift = smear_axis * (0.0075 * intensity) + ortho_axis * (0.0035 * intensity);
+	float r_prism = texture(
+		screen_texture, clamp(uv_swam + prism_shift, vec2(0.003), vec2(0.997))
+	).r;
+	float b_prism = texture(
+		screen_texture, clamp(uv_swam - prism_shift, vec2(0.003), vec2(0.997))
+	).b;
+	vec3 optical = mix(vision_mix, vec3(r_prism, vision_mix.g, b_prism), 0.45 * intensity);
+
+	// Astigmatic bloom / light streaks + smooth traveling glow waves.
+	float luma = dot(optical, vec3(0.299, 0.587, 0.114));
+	float highlight_flare = smoothstep(0.46, 0.95, luma);
+	float focus_edge = smoothstep(0.18, 0.95, dist);
+	vec3 wave_light = mix(
+		wave_color.rgb, glow_color.rgb, 0.55 * wave_glow_band + 0.45 * highlight_flare
+	);
+	float wave_pulse = 0.88 + 0.12 * sin(t * 3.8);
+
+	vec3 tinted = mix(optical, optical * mix(vec3(1.0), wave_color.rgb * 1.15, 0.28), intensity);
+	tinted += wave_light * (
+		(wave_glow_band * mix(0.08, 0.22, focus_edge) + highlight_flare * 0.14 + focus_edge * 0.11)
+		* intensity
+		* wave_pulse
+	);
+
+	COLOR = vec4(clamp(tinted, 0.0, 1.0), clamp(intensity, 0.0, 1.0));
 }

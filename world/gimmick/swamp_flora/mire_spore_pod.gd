@@ -18,7 +18,7 @@ func _apply_flora_effect(target_player: Player, damage: DamageContext) -> void:
 	if debuff_duration_seconds > 0.0:
 		target_player.apply_dizzy(debuff_duration_seconds)
 		target_player.apply_snare(debuff_duration_seconds, snare_speed_multiplier)
-		target_player.apply_swamp_spore_wave(
+		target_player.apply_dizzy_wave(
 			debuff_duration_seconds, wave_intensity, wave_tint_color, wave_glow_color
 		)
 	if hazard_damage_hp > 0.0:
@@ -28,7 +28,7 @@ func _apply_flora_effect(target_player: Player, damage: DamageContext) -> void:
 		poison.source_team = CombatTeams.ENEMY
 		poison.amount_hp = hazard_damage_hp
 		poison.base_amount_hp = hazard_damage_hp
-		poison.tag = &"swamp_spore_poison"
+		poison.tag = &"poison"
 		target_player.receive_damage(poison)
 	if knockback_speed_mps > 0.0 and knockback_duration_seconds > 0.0:
 		var away := _resolve_away_direction(target_player, damage)

@@ -44,6 +44,7 @@ func _ready() -> void:
 	_reach.set_prompt_text(definition.title)
 	_reach.prompt_height = height_meters + PROMPT_CLEARANCE_METERS
 	_reach.interaction_requested.connect(_inspect)
+	_session.story_flag_set.connect(_on_story_flag_set)
 	_show_state()
 
 
@@ -112,3 +113,9 @@ func _close() -> void:
 
 func _show_state() -> void:
 	_art.frame = BUILT_FRAME if definition.is_restored(_session) else RUINED_FRAME
+
+
+func _on_story_flag_set(flag: StringName) -> void:
+	# A paid repair reveals the new art at the hammer beat.
+	if flag == definition.flag and not _busy:
+		_show_state()
