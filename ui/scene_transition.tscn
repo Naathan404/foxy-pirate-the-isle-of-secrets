@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://ui/loading/loading_screen.tscn" id="loading"]
+
 [node name="SceneTransition" type="CanvasLayer"]
 layer = 128
 visible = false
@@ -12,3 +14,5 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 0
 color = Color(0, 0, 0, 0)
+
+[node name="LoadingScreen" parent="." instance=ExtResource("loading")]

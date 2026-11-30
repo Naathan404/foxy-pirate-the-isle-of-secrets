@@ -1,0 +1,228 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/loading/loading_screen.gd" id="screen"]
+[ext_resource type="Script" path="res://ui/loading/voyage_chart.gd" id="chart"]
+[ext_resource type="Theme" path="res://gameplay/inventory/menu/inventory_menu_theme.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Background.png" id="background"]
+[ext_resource type="Texture2D" path="res://assets/ui/silas_shop/PNG/16_item_name_ink_brushstroke.png" id="brush"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Weapons/Weapon Skill_Log.png" id="note"]
+[ext_resource type="Shader" path="res://ui/main_menu/vignette.gdshader" id="vignette"]
+
+[sub_resource type="ShaderMaterial" id="vignette_material"]
+shader = ExtResource("vignette")
+shader_parameter/shade_color = Color(0.02, 0.01, 0.015, 1)
+shader_parameter/edge_strength = 0.8
+shader_parameter/inner_radius = 0.3
+shader_parameter/outer_radius = 0.95
+shader_parameter/glow_color = Color(0.85, 0.2, 0.24, 1)
+shader_parameter/glow_strength = 0.1
+shader_parameter/pulse_speed = 0.8
+
+[sub_resource type="StyleBoxFlat" id="bar_background"]
+bg_color = Color(0.07, 0.04, 0.06, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.69, 0.48, 0.34, 0.8)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[sub_resource type="StyleBoxFlat" id="bar_fill"]
+bg_color = Color(0.84, 0.59, 0.36, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[node name="LoadingScreen" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+theme = ExtResource("theme")
+script = ExtResource("screen")
+
+[node name="Background" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("background")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.035, 0.02, 0.03, 0.5)
+
+[node name="Vignette" type="ColorRect" parent="."]
+material = SubResource("vignette_material")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Stage" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+
+[node name="Eyebrow" type="Label" parent="Stage"]
+layout_mode = 0
+offset_left = 340.0
+offset_top = 45.0
+offset_right = 940.0
+offset_bottom = 78.0
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 17
+text = "F O X Y   /   T H E   I S L E   O F   S E C R E T"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Title" type="Label" parent="Stage"]
+layout_mode = 0
+offset_left = 240.0
+offset_top = 83.0
+offset_right = 1040.0
+offset_bottom = 157.0
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 46
+text = "Charting a course"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DestinationBrush" type="TextureRect" parent="Stage"]
+layout_mode = 0
+offset_left = 440.0
+offset_top = 167.0
+offset_right = 840.0
+offset_bottom = 219.0
+mouse_filter = 2
+texture = ExtResource("brush")
+expand_mode = 1
+
+[node name="Destination" type="Label" parent="Stage"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 455.0
+offset_top = 169.0
+offset_right = 825.0
+offset_bottom = 212.0
+theme_type_variation = &"NameLabel"
+theme_override_font_sizes/font_size = 26
+text = "Castaway Cove"
+horizontal_alignment = 1
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="VoyageChart" type="Control" parent="Stage"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 230.0
+offset_top = 230.0
+offset_right = 1050.0
+offset_bottom = 490.0
+mouse_filter = 2
+script = ExtResource("chart")
+
+[node name="Status" type="Label" parent="Stage"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 320.0
+offset_top = 503.0
+offset_right = 840.0
+offset_bottom = 533.0
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 20
+text = "Charting the waters..."
+vertical_alignment = 1
+
+[node name="Percentage" type="Label" parent="Stage"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 850.0
+offset_top = 503.0
+offset_right = 960.0
+offset_bottom = 533.0
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 20
+text = "0%"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Progress" type="ProgressBar" parent="Stage"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 320.0
+offset_top = 544.0
+offset_right = 960.0
+offset_bottom = 554.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("bar_background")
+theme_override_styles/fill = SubResource("bar_fill")
+max_value = 1.0
+show_percentage = false
+
+[node name="NotePaper" type="TextureRect" parent="Stage"]
+layout_mode = 0
+offset_left = 292.0
+offset_top = 583.0
+offset_right = 988.0
+offset_bottom = 679.0
+mouse_filter = 2
+texture = ExtResource("note")
+expand_mode = 1
+
+[node name="TipHeading" type="Label" parent="Stage"]
+layout_mode = 0
+offset_left = 320.0
+offset_top = 590.0
+offset_right = 960.0
+offset_bottom = 616.0
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 22
+text = "A sailor's note"
+horizontal_alignment = 1
+
+[node name="Tip" type="Label" parent="Stage"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 332.0
+offset_top = 619.0
+offset_right = 948.0
+offset_bottom = 651.0
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 18
+text = "Rest at a safe campfire to save your voyage."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="MouseHint" type="Label" parent="Stage"]
+layout_mode = 0
+offset_left = 895.0
+offset_top = 683.0
+offset_right = 1245.0
+offset_bottom = 711.0
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 14
+text = "Move the mouse to stir the tide"
+horizontal_alignment = 2
