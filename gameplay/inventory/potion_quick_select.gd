@@ -16,12 +16,11 @@ const EMPTY_COLOR := Color(0.85, 0.27, 0.29)
 @export var swap_action: StringName = &"swap_potion"
 @export_range(0.1, 0.6, 0.01) var hold_seconds: float = 0.22
 @export_range(0.05, 1.0, 0.01) var slow_motion_scale: float = 0.18
-@export_range(100.0, 240.0, 1.0) var outer_radius: float = 172.0
+@export_range(100.0, 240.0, 1.0) var outer_radius: float = 212.0
 @export_range(40.0, 100.0, 1.0) var inner_radius: float = 80.0
 @export_group("Wheel Layout")
 @export var slot_half_size := Vector2(36.0, 42.0)
-@export var center_name_offset := Vector2(-76.0, -42.0)
-@export var center_count_offset := Vector2(-78.0, 24.0)
+@export_range(100.0, 160.0, 1.0) var center_content_width := 136.0
 @export var title_offset := Vector2(-180.0, -50.0)
 @export var hint_offset := Vector2(-260.0, 28.0)
 @export_range(0.0, 100.0, 1.0) var outer_hit_padding := 60.0
@@ -52,8 +51,9 @@ var _previous_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _previous_mouse_position: Vector2
 var _hover_tween: Tween
 
-@onready var _center_name: Label = $CenterName
-@onready var _center_count: Label = $CenterCount
+@onready var _center_content: VBoxContainer = $CenterContent
+@onready var _center_name: Label = $CenterContent/CenterName
+@onready var _center_count: Label = $CenterContent/CenterCount
 @onready var _title: Label = $Title
 @onready var _hint: Label = $Hint
 @onready var _hitstop = get_node("/root/HitstopController")
@@ -65,6 +65,7 @@ func _ready() -> void:
 	set_process(false)
 	set_process_input(false)
 	resized.connect(_layout_slots)
+	_center_content.resized.connect(_position_center_content)
 	for potion: Potion in catalog:
 		if potion == null:
 			push_error("PotionQuickSelect: catalog entries must reference a potion")
@@ -271,6 +272,7 @@ func _refresh_slots() -> void:
 		_center_name.text = potion.display_name
 		_center_count.text = "%d available" % quantity if quantity > 0 else "Empty · cannot select"
 		_center_count.modulate = selected_rim_color if quantity > 0 else EMPTY_COLOR
+	_center_content.reset_size.call_deferred()
 	queue_redraw()
 
 
@@ -280,11 +282,16 @@ func _layout_slots() -> void:
 		var angle := SECTOR_START_ANGLE + index * FULL_TURN / _slots.size()
 		var radius := (outer_radius + inner_radius) * 0.5
 		_slots[index].position = center + Vector2.from_angle(angle) * radius - slot_half_size
-	_center_name.position = center + center_name_offset
-	_center_count.position = center + center_count_offset
+	_center_content.custom_minimum_size.x = center_content_width
+	_center_content.reset_size()
+	_position_center_content()
 	_title.position = center + title_offset + Vector2(0.0, -outer_radius)
 	_hint.position = center + hint_offset + Vector2(0.0, outer_radius)
 	queue_redraw()
+
+
+func _position_center_content() -> void:
+	_center_content.position = (size - _center_content.size) * 0.5
 
 
 func _draw() -> void:

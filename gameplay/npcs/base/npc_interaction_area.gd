@@ -52,6 +52,7 @@ func _process(_delta: float) -> void:
 		var art_anchor := camera.unproject_position(npc.visual.get_interaction_anchor())
 		screen_anchor.y = minf(screen_anchor.y, art_anchor.y)
 	var screen_size := get_viewport().get_visible_rect().size
+	available = available and Rect2(Vector2.ZERO, screen_size).has_point(screen_anchor)
 	var desired := screen_anchor - Vector2(_prompt.size.x * 0.5, _prompt.size.y + PROMPT_GAP_PIXELS)
 	var maximum := (screen_size - _prompt.size - Vector2.ONE * SCREEN_MARGIN_PIXELS).max(
 		Vector2.ONE * SCREEN_MARGIN_PIXELS
@@ -121,7 +122,7 @@ func _set_presented(value: bool) -> void:
 	if _prompt_tween != null and _prompt_tween.is_valid():
 		_prompt_tween.kill()
 	if value:
-		_key_label.text = InventoryMenuFormat.action_key(_get_dialogue_input_action())
+		_key_label.text = _get_action_prompt()
 		_prompt.reset_size()
 		if not _prompt.visible:
 			_prompt.modulate.a = 0.0
@@ -133,6 +134,15 @@ func _set_presented(value: bool) -> void:
 	_prompt_tween.tween_property(self, "_enter_offset", 0.0, FADE_SECONDS)
 	if not value:
 		_prompt_tween.chain().tween_callback(_prompt.hide)
+
+
+func _get_action_prompt() -> String:
+	var action := _get_dialogue_input_action()
+	# Talking primarily uses the mouse; Input Map may list the fallback key first.
+	for event: InputEvent in InputMap.action_get_events(action):
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+			return "LMB"
+	return InventoryMenuFormat.action_key(action)
 
 
 func _get_dialogue_input_action() -> StringName:
@@ -161,6 +171,7 @@ func _register_interactor(body: Node3D) -> void:
 
 
 func _refresh_input() -> void:
-	var can_interact := _enabled and _get_interactor() != null
+	var interactor := _get_interactor()
+	var can_interact := _enabled and interactor != null and not interactor.blocked
 	set_process_unhandled_input(can_interact)
 	set_process(true)

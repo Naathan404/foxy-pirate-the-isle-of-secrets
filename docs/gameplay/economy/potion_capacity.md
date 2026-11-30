@@ -82,6 +82,10 @@ selected catalog frames with the same cream, ink and red palette.
 
 ## Quick selection wheel
 
+The center stacks the potion name and availability in a centered VBox, so wrapped
+names cannot overlap the count. `center_content_width` controls the text width;
+the group recenters when its height changes. The name uses up to three lines.
+
 Tap R to swap assigned potions; hold R for 0.22 seconds to open the wheel at
 18% game speed. Hover a stocked potion and release R to assign MAIN. Right-click
 the hovered potion to assign BACKUP and close the wheel immediately. Releasing

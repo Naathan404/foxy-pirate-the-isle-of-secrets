@@ -13,6 +13,19 @@ Ví dụ hiện có là `MushroomNpc` tại `gameplay/npcs/mushroom/`.
 > nếu project chưa cấu hình giá trị này, Dialogic mặc định dùng
 > `dialogic_default_action`.
 
+Prompt tương tác dùng `interaction_prompt.tscn`: nền giấy tối, font và màu từ
+Inventory, tên NPC và ô phím lấy từ Input Map (ưu tiên LMB khi được gán;
+Enter vẫn hoạt động như phím phụ). Bảng được chiếu lên Canvas để giữ
+chữ rõ khi zoom, hiện/ẩn nhẹ khi vào hoặc rời vùng, ẩn khi player bị khóa hoặc
+NPC tắt tương tác. Các object dùng chung vùng tương tác vẫn giữ `prompt_text`
+riêng, ví dụ Rest hoặc tiến độ xây dựng, và không có dòng tên NPC.
+
+`prompt_height` là độ cao tối thiểu của điểm neo trong thế giới. `NpcVisual`
+cung cấp `get_interaction_anchor()` ở mép trên art để bảng không che mặt;
+Tortuga dùng bounds ban đầu của Spine để vị trí không rung theo búa khi rèn.
+Bảng có khoảng cách 12 px phía trên điểm neo và được giữ trong mép viewport;
+điểm neo ngoài màn hình hoặc sau camera sẽ không hiện prompt.
+
 ## 1. Ownership và cấu trúc
 
 | Thành phần | Trách nhiệm |
