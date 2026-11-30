@@ -13,6 +13,7 @@ Phím `inventory` (mặc định Tab) mở menu tạm dừng gồm bốn tab the
 | Tab Journey | `gameplay/inventory/notes_tab.tscn` / `.gd` (giữ đường dẫn cũ vì test và tài liệu note dùng) |
 | Ô lưới, chip lọc, nút tab, socket charm | `gameplay/inventory/menu/*.tscn` |
 | Theme và font | `gameplay/inventory/menu/inventory_menu_theme.tres` |
+| Số Gold, góc trên trái ở cả bốn tab | `gameplay/inventory/menu/gold_purse.tscn` / `.gd` (`InventoryGoldPurse`), đọc lại `GameManager.gold_wallet` mỗi lần menu làm mới |
 
 Theme chỉ áp dụng cho menu. Font chính là Shadows Into Light (tiêu đề, tab, tên); Patrick Hand dùng cho nội dung dài và nhãn phụ; Reenie Beanie dùng cho tiêu đề mục kiểu viết tay. Shadows Into Light và Reenie Beanie thiếu glyph tiếng Việt nên fallback sang Patrick Hand rồi Unifont.
 

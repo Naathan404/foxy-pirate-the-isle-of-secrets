@@ -3,9 +3,14 @@ extends Control
 ## Owns tap/hold selection and its overlay; PotionComponent remains the equipment authority.
 
 const SLOT_SCENE: PackedScene = preload("res://gameplay/inventory/potion_wheel_slot.tscn")
+const FILLED_FRAME: Texture2D = preload("res://assets/ui/HUD_Fox/Weapons/Unpick_Slot.png")
+const EMPTY_FRAME: Texture2D = preload("res://assets/ui/HUD_Fox/Weapons/NotUnlock_Slot.png")
 const SECTOR_START_ANGLE := -PI * 0.5
 const MILLIS_PER_SECOND := 1000.0
 const FULL_TURN := TAU
+const HOVER_SCALE := 1.12
+const HOVER_SECONDS := 0.1
+const EMPTY_COLOR := Color(0.85, 0.27, 0.29)
 
 @export var catalog: Array[Potion] = []
 @export var swap_action: StringName = &"swap_potion"
@@ -24,13 +29,13 @@ const FULL_TURN := TAU
 @export_range(0.0, 20.0, 1.0) var inner_circle_inset := 5.0
 @export_range(8, 48, 1) var sector_segment_count := 24
 @export_group("Wheel Colors")
-@export var overlay_color := Color(0.01, 0.025, 0.045, 0.5)
-@export var center_color := Color(0.035, 0.06, 0.085, 0.96)
-@export var selected_sector_color := Color(0.15, 0.24, 0.27, 0.98)
-@export var idle_sector_color := Color(0.04, 0.08, 0.12, 0.96)
-@export var selected_rim_color := Color(1.0, 0.8, 0.4)
-@export var idle_rim_color := Color(0.25, 0.43, 0.48, 0.7)
-@export var unavailable_icon_tint := Color(0.4, 0.45, 0.5, 0.6)
+@export var overlay_color := Color(0.06, 0.035, 0.045, 0.6)
+@export var center_color := Color(0.17, 0.12, 0.15, 0.98)
+@export var selected_sector_color := Color(0.32, 0.13, 0.18, 0.98)
+@export var idle_sector_color := Color(0.1, 0.07, 0.09, 0.96)
+@export var selected_rim_color := Color(0.98, 0.93, 0.86)
+@export var idle_rim_color := Color(0.77, 0.61, 0.53, 0.7)
+@export var unavailable_icon_tint := Color(0.45, 0.37, 0.37, 0.6)
 @export_range(0.5, 8.0, 0.5) var selected_rim_width := 2.0
 @export_range(0.5, 8.0, 0.5) var idle_rim_width := 1.0
 
@@ -45,6 +50,7 @@ var _suppress_secondary_attack: bool = false
 var _secondary_block_until_frame: int = -1
 var _previous_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _previous_mouse_position: Vector2
+var _hover_tween: Tween
 
 @onready var _center_name: Label = $CenterName
 @onready var _center_count: Label = $CenterCount
@@ -169,6 +175,10 @@ func _open_selection() -> void:
 
 func cancel_selection() -> void:
 	_pending = false
+	if _hover_tween != null and _hover_tween.is_valid():
+		_hover_tween.kill()
+	for slot in _slots:
+		slot.scale = Vector2.ONE
 	if _opened:
 		_opened = false
 		_hitstop.end_slow_motion(self)
@@ -188,7 +198,7 @@ func blocks_secondary_attack() -> bool:
 
 func _confirm_selection(secondary: bool = false) -> bool:
 	_update_hover()
-	if _hovered < 0 or _potions.inventory.count_item(catalog[_hovered].item_id) <= 0:
+	if _hovered < 0:
 		return false
 	if secondary:
 		return _potions.equip_secondary_potion(catalog[_hovered])
@@ -209,6 +219,15 @@ func _update_hover() -> void:
 	if next == _hovered:
 		return
 	_hovered = next
+	if _hover_tween != null and _hover_tween.is_valid():
+		_hover_tween.kill()
+	for slot in _slots:
+		slot.scale = Vector2.ONE
+	if _hovered >= 0:
+		var slot := _slots[_hovered]
+		slot.pivot_offset = slot.size * 0.5
+		_hover_tween = create_tween().set_ignore_time_scale(true)
+		_hover_tween.tween_property(slot, "scale", Vector2.ONE * HOVER_SCALE, HOVER_SECONDS)
 	_refresh_slots()
 
 
@@ -226,6 +245,16 @@ func _refresh_slots() -> void:
 		var potion: Potion = catalog[index]
 		var quantity: int = _potions.inventory.count_item(potion.item_id)
 		var slot: Control = _slots[index]
+		(slot.get_node("Frame") as TextureRect).texture = (
+			FILLED_FRAME if quantity > 0 else EMPTY_FRAME
+		)
+		var selection := slot.get_node("Selection") as TextureRect
+		selection.visible = (
+			index == _hovered
+			or _potions.is_equipped(potion)
+			or _potions.is_secondary_equipped(potion)
+		)
+		selection.modulate.a = 1.0 if index == _hovered else 0.45
 		var icon := slot.get_node("Icon") as TextureRect
 		icon.modulate = Color.WHITE if quantity > 0 else unavailable_icon_tint
 		(slot.get_node("Count") as Label).text = str(quantity)
@@ -235,11 +264,13 @@ func _refresh_slots() -> void:
 			assignment.text = "BACKUP"
 	_center_name.text = "Select potion"
 	_center_count.text = "Keep current"
+	_center_count.modulate = Color.WHITE
 	if _hovered >= 0:
 		var potion: Potion = catalog[_hovered]
 		var quantity: int = _potions.inventory.count_item(potion.item_id)
 		_center_name.text = potion.display_name
-		_center_count.text = "%d available" % quantity if quantity > 0 else "Empty"
+		_center_count.text = "%d available" % quantity if quantity > 0 else "Empty · cannot select"
+		_center_count.modulate = selected_rim_color if quantity > 0 else EMPTY_COLOR
 	queue_redraw()
 
 
@@ -279,16 +310,11 @@ func _draw() -> void:
 		draw_colored_polygon(polygon, fill)
 		polygon.append(polygon[0])
 		var rim := selected_rim_color if selected else idle_rim_color
-		draw_polyline(
-			polygon, rim, selected_rim_width if selected else idle_rim_width, true
-		)
+		draw_polyline(polygon, rim, selected_rim_width if selected else idle_rim_width, true)
 
 
 func _swap_key_name() -> String:
-	for event: InputEvent in InputMap.action_get_events(swap_action):
-		if event is InputEventKey:
-			return (event as InputEventKey).as_text_physical_keycode()
-	return swap_action
+	return InventoryMenuFormat.action_key(swap_action)
 
 
 func _notification(what: int) -> void:

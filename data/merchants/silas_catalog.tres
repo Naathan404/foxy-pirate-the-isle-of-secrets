@@ -24,6 +24,7 @@
 [ext_resource type="Resource" path="res://data/items/charms/double_strike.tres" id="item_double_strike"]
 [ext_resource type="Resource" path="res://data/items/charms/endurance_vessel.tres" id="item_endurance_vessel"]
 [ext_resource type="Resource" uid="uid://bf8plhgkwh3xm" path="res://data/items/materials/eternal_ice.tres" id="item_eternal_ice"]
+[ext_resource type="Resource" path="res://data/items/materials/fiber.tres" id="item_fiber"]
 [ext_resource type="Resource" uid="uid://cxsmklbe8xp2j" path="res://data/items/materials/fire_slime.tres" id="item_fire_slime"]
 [ext_resource type="Resource" uid="uid://6ywrjvdb7pny" path="res://data/items/materials/flame.tres" id="item_flame"]
 [ext_resource type="Resource" uid="uid://h6jaifkfs1yl" path="res://data/items/charms/fortune_leaf.tres" id="item_fortune_leaf"]
@@ -32,6 +33,7 @@
 [ext_resource type="Resource" path="res://data/items/charms/life_steal.tres" id="item_life_steal"]
 [ext_resource type="Resource" uid="uid://3av06idqqvw5" path="res://data/items/materials/misty_swamp_weed.tres" id="item_misty_swamp_weed"]
 [ext_resource type="Resource" uid="uid://cwcui0bthgdui" path="res://data/items/charms/momentum_strike.tres" id="item_momentum_strike"]
+[ext_resource type="Resource" path="res://data/items/materials/pebble.tres" id="item_pebble"]
 [ext_resource type="Resource" uid="uid://drubq7hdupci8" path="res://data/items/materials/red_volcanic_soil.tres" id="item_red_volcanic_soil"]
 [ext_resource type="Resource" uid="uid://mhr3jnw8jpft" path="res://data/items/materials/skeleton_bone.tres" id="item_skeleton_bone"]
 [ext_resource type="Resource" uid="uid://0lutefxrittx" path="res://data/items/charms/skull_cracker.tres" id="item_skull_cracker"]
@@ -40,8 +42,6 @@
 [ext_resource type="Resource" uid="uid://btgw3svx2w1ro" path="res://data/items/materials/snow_ghost_cloak.tres" id="item_snow_ghost_cloak"]
 [ext_resource type="Resource" path="res://data/items/charms/turtle_shell.tres" id="item_turtle_shell"]
 [ext_resource type="Resource" uid="uid://b6yc1p7wcjts" path="res://data/items/materials/wood_log.tres" id="item_wood_log"]
-[ext_resource type="Resource" path="res://data/items/materials/pebble.tres" id="item_pebble"]
-[ext_resource type="Resource" path="res://data/items/materials/fiber.tres" id="item_fiber"]
 
 [sub_resource type="Resource" id="Offer_arrow"]
 script = ExtResource("2_offer")
@@ -165,6 +165,20 @@ sell_price = 5
 script = ExtResource("2_offer")
 offer_id = &"wood_log"
 item = ExtResource("item_wood_log")
+buy_price = 30
+sell_price = 1
+
+[sub_resource type="Resource" id="Offer_pebble"]
+script = ExtResource("2_offer")
+offer_id = &"pebble"
+item = ExtResource("item_pebble")
+buy_price = 30
+sell_price = 1
+
+[sub_resource type="Resource" id="Offer_fiber"]
+script = ExtResource("2_offer")
+offer_id = &"fiber"
+item = ExtResource("item_fiber")
 buy_price = 30
 sell_price = 1
 
@@ -309,20 +323,6 @@ script = ExtResource("2_offer")
 offer_id = &"fortune_leaf"
 item = ExtResource("item_fortune_leaf")
 buy_price = 200
-
-[sub_resource type="Resource" id="Offer_pebble"]
-script = ExtResource("2_offer")
-offer_id = &"pebble"
-item = ExtResource("item_pebble")
-buy_price = 30
-sell_price = 1
-
-[sub_resource type="Resource" id="Offer_fiber"]
-script = ExtResource("2_offer")
-offer_id = &"fiber"
-item = ExtResource("item_fiber")
-buy_price = 30
-sell_price = 1
 
 [resource]
 script = ExtResource("1_catalog")

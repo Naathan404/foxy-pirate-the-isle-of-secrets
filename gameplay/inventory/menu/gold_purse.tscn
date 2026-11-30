@@ -1,0 +1,45 @@
+[gd_scene format=3 uid="uid://cin7mqs5w1bdp"]
+
+[ext_resource type="Script" uid="uid://cn520o2ff2ckk" path="res://gameplay/inventory/menu/gold_purse.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://coy1i01cyyyhn" path="res://assets/ui/HUD_Fox/Shop/Buy_Icon.png" id="2_coin"]
+[ext_resource type="Texture2D" uid="uid://byik5hayvqtwg" path="res://assets/ui/HUD_Fox/Journey/Knowledge_Toast_Paper.png" id="3_paper"]
+[ext_resource type="FontFile" uid="uid://dvdkbccyi8o35" path="res://assets/fonts/ShadowsIntoLight-Regular.ttf" id="4_346h8"]
+
+[sub_resource type="StyleBoxTexture" id="PursePaper"]
+content_margin_left = 18.0
+content_margin_top = 6.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+texture = ExtResource("3_paper")
+
+[node name="GoldPurse" type="PanelContainer" unique_id=25213532]
+offset_right = 168.0
+offset_bottom = 54.0
+tooltip_text = "Gold"
+theme_override_styles/panel = SubResource("PursePaper")
+script = ExtResource("1_script")
+
+[node name="Row" type="HBoxContainer" parent="." unique_id=1097673813]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Coin" type="TextureRect" parent="Row" unique_id=1852612234]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("2_coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Amount" type="Label" parent="Row" unique_id=930059932]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"CountLabel"
+theme_override_colors/font_color = Color(0.96, 0.89, 0.77, 1)
+theme_override_fonts/font = ExtResource("4_346h8")
+theme_override_font_sizes/font_size = 30
+text = "9999"
+vertical_alignment = 1

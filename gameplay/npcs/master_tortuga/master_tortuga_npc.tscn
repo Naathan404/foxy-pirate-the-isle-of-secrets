@@ -4,11 +4,11 @@
 [ext_resource type="Script" uid="uid://mik1dga3ihuk" path="res://gameplay/npcs/base/states/npc_idle.gd" id="7_2agp7"]
 [ext_resource type="Script" uid="uid://bl01533qto3ma" path="res://gameplay/npcs/base/states/npc_talk.gd" id="8_0ql8l"]
 [ext_resource type="Script" uid="uid://clierd32ld0n" path="res://gameplay/npcs/base/npc_interaction_area.gd" id="9_bm454"]
+[ext_resource type="Script" uid="uid://ci8sm1g68b74f" path="res://gameplay/npcs/master_tortuga/tortuga_spine_visual.gd" id="spine_visual"]
 [ext_resource type="Resource" uid="uid://dm6urnvsjgkei" path="res://data/forge/tortuga_catalog.tres" id="tortuga_catalog"]
 [ext_resource type="Resource" uid="uid://bbe1ym7lp20dk" path="res://data/npcs/master_tortuga_data.tres" id="tortuga_data"]
 [ext_resource type="PackedScene" uid="uid://b3l8eoptwh2gv" path="res://gameplay/forge/tortuga_panel.tscn" id="tortuga_panel"]
 [ext_resource type="Script" uid="uid://dh2t0kqpty1rg" path="res://gameplay/npcs/master_tortuga/master_tortuga_npc.gd" id="tortuga_script"]
-[ext_resource type="Script" path="res://gameplay/npcs/master_tortuga/tortuga_spine_visual.gd" id="spine_visual"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_oxwnl"]
 radius = 1.1860352
@@ -22,8 +22,9 @@ script = ExtResource("tortuga_script")
 data = ExtResource("tortuga_data")
 farewell_timeline = "res://dialog/npcs/master_tortuga/farewell.dtl"
 
-[node name="Visual" type="Node3D" parent="."]
+[node name="Visual" type="Node3D" parent="." unique_id=743769487]
 script = ExtResource("spine_visual")
+spine_pixel_size = 0.0055000000000000005
 
 [node name="Direction" type="Node3D" parent="." unique_id=180047644]
 
