@@ -3,6 +3,8 @@ extends DestructibleProp
 ## Rương giữ nguyên sau khi mở; dùng chung máu, hurtbox và flash với vật thể phá được.
 
 const ITEM_PICKUP: PackedScene = preload("res://gameplay/inventory/item_pickup.tscn")
+const CONSTRUCTION_STONE: BaseItem = preload("res://data/items/materials/curse_stone.tres")
+const STONES_PER_CHEST := Vector2i(1, 2)
 const LOOT_SPREAD_ANGLE := 2.39996323
 ## Special rewards leave after the gold has burst out, one beat apart.
 const SHOWCASE_DELAY_SECONDS := 0.55
@@ -229,8 +231,10 @@ func _drop_gold() -> void:
 func _drop_items_and_notes() -> void:
 	if not is_inside_tree() or get_parent() == null:
 		return
-	var index := 0
 	var angle := _random.randf_range(0.0, TAU)
+	var stones := _random.randi_range(STONES_PER_CHEST.x, STONES_PER_CHEST.y)
+	_spawn_pickup(CONSTRUCTION_STONE, null, stones, angle)
+	var index := 1
 	for drop in item_drops:
 		if drop == null or drop.item == null or drop.quantity <= 0 or not _roll_drop(drop.chance):
 			continue

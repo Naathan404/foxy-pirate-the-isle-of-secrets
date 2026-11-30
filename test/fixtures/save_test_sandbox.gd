@@ -190,6 +190,7 @@ func fingerprint() -> Dictionary:
 		"unlocked_sockets": player.charm_socket_manager.get_unlocked_socket_count(),
 		"sockets": sockets,
 		"gold": manager.gold_wallet.get_balance(),
+		"quest_board": manager.quest_board.get_save_data(),
 		"visited_rooms": manager.map_progress.get_visited_rooms(),
 		"story_flags": flags,
 		"bosses": bosses,

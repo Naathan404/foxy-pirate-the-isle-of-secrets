@@ -196,14 +196,16 @@ func _draw_trail(point: Vector2, ratio: Vector2, seed: Vector2, phase: float) ->
 		colors.append(edge_color)
 		colors.append(color)
 		colors.append(edge_color)
-	# Individual quads interpolate alpha along the ribbon and taper at both ends.
+	# The strip already defines convex quads. Submit them directly so a subpixel
+	# segment during camera travel does not need polygon triangulation.
 	# The end vertices converge to a point; omit the degenerate end quads.
 	for step in range(1, trail_segments - 1):
 		for side in range(2):
 			var i := step * 3 + side
-			draw_polygon(
+			draw_primitive(
 				PackedVector2Array(
 					[vertices[i], vertices[i + 1], vertices[i + 4], vertices[i + 3]]
 				),
-				PackedColorArray([colors[i], colors[i + 1], colors[i + 4], colors[i + 3]])
+				PackedColorArray([colors[i], colors[i + 1], colors[i + 4], colors[i + 3]]),
+				PackedVector2Array()
 			)

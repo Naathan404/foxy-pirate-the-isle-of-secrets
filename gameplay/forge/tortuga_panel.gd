@@ -83,6 +83,7 @@ var _inventory: Inventory
 var _wallet: GoldWallet
 var _weapons: WeaponController
 var _service: TortugaService
+var _visit_catalog: TortugaCatalog
 var _tab: Tab = Tab.CRAFT
 var _selected_id: StringName = &""
 var _entries: Array[WeaponData] = []
@@ -192,7 +193,10 @@ func open_for(player: Player) -> bool:
 	_inventory = bag
 	_wallet = gold
 	_weapons = player.weapon_controller
-	_service = TortugaService.new(catalog, bag, gold, _weapons)
+	_visit_catalog = catalog
+	if manager.has_story_flag(BuildingDefinition.FORGE_FLAG):
+		_visit_catalog = catalog.with_forge_discount()
+	_service = TortugaService.new(_visit_catalog, bag, gold, _weapons)
 	_inventory.changed.connect(_refresh)
 	_wallet.balance_changed.connect(_on_balance_changed)
 	_weapons.collection_changed.connect(_refresh)
@@ -289,14 +293,14 @@ func _refresh() -> void:
 func _collect_entries() -> void:
 	_entries.clear()
 	if _tab == Tab.CRAFT:
-		for recipe: TortugaRecipe in catalog.recipes:
+		for recipe: TortugaRecipe in _visit_catalog.recipes:
 			if (
 				recipe != null
 				and recipe.weapon != null
 				and _weapons.is_blueprint_unlocked(recipe.weapon.weapon_id)
 			):
 				_entries.append(recipe.weapon)
-		_counter_label.text = "%d/%d" % [_entries.size(), catalog.recipes.size()]
+		_counter_label.text = "%d/%d" % [_entries.size(), _visit_catalog.recipes.size()]
 	else:
 		for weapon: WeaponInstance in _weapons.get_owned_weapons():
 			if weapon != null and weapon.definition != null:
@@ -382,7 +386,7 @@ func _refresh_details() -> void:
 	_status_line.text = _status_text(data, owned)
 	_details.set_weapon(data, owned)
 	if _tab == Tab.CRAFT:
-		var recipe := catalog.get_recipe(data.weapon_id)
+		var recipe := _visit_catalog.get_recipe(data.weapon_id)
 		_fill_cost_grid(recipe.gold_cost, recipe.ingredients)
 		if owned != null:
 			action.text = "Crafted"
@@ -394,9 +398,9 @@ func _refresh_details() -> void:
 		action.disabled = not missing.is_empty()
 		_show_hint(missing, "Paid now. The weapon arrives unequipped.")
 		return
-	_fill_cost_grid(catalog.forge_gold_cost, catalog.forge_ingredients)
+	_fill_cost_grid(_visit_catalog.forge_gold_cost, _visit_catalog.forge_ingredients)
 	action.text = "Forge"
-	var shortfall := _missing_text(catalog.forge_gold_cost, catalog.forge_ingredients)
+	var shortfall := _missing_text(_visit_catalog.forge_gold_cost, _visit_catalog.forge_ingredients)
 	action.disabled = not shortfall.is_empty()
 	_show_hint(shortfall, "Pay once, then keep one of two results.")
 
@@ -513,9 +517,9 @@ func _choose_option(index: int) -> void:
 
 func _payment_text() -> String:
 	var parts: PackedStringArray = [
-		"%s gold" % InventoryMenuFormat.grouped(catalog.forge_gold_cost)
+		"%s gold" % InventoryMenuFormat.grouped(_visit_catalog.forge_gold_cost)
 	]
-	for ingredient: TortugaIngredient in catalog.forge_ingredients:
+	for ingredient: TortugaIngredient in _visit_catalog.forge_ingredients:
 		parts.append("%d %s" % [ingredient.amount, ingredient.item.display_name])
 	return ", ".join(parts)
 
@@ -528,10 +532,10 @@ func _on_debug_supplies() -> void:
 	if not OS.has_feature("debug") or _inventory == null or _wallet == null:
 		return
 	var items: Dictionary[String, BaseItem] = {}
-	for recipe: TortugaRecipe in catalog.recipes:
+	for recipe: TortugaRecipe in _visit_catalog.recipes:
 		for ingredient: TortugaIngredient in recipe.ingredients:
 			items[ingredient.item.item_id] = ingredient.item
-	for ingredient: TortugaIngredient in catalog.forge_ingredients:
+	for ingredient: TortugaIngredient in _visit_catalog.forge_ingredients:
 		items[ingredient.item.item_id] = ingredient.item
 	for item: BaseItem in items.values():
 		_inventory.add_item(item, debug_ingredient_amount)

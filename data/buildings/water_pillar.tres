@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://gameplay/buildings/building_definition.gd" id="building"]
+
+[resource]
+script = ExtResource("building")
+flag = &"built.water_pillar"
+title = "Tide Pillar"
+benefit = "The eastern passage to Coral Valley is open."
+initially_restored = true

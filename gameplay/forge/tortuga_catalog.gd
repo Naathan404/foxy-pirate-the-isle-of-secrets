@@ -15,6 +15,28 @@ func get_recipe(weapon_id: StringName) -> TortugaRecipe:
 	return null
 
 
+func with_forge_discount() -> TortugaCatalog:
+	var priced := TortugaCatalog.new()
+	priced.forge_pool = forge_pool
+	priced.forge_gold_cost = BuildingDefinition.discounted_price(forge_gold_cost)
+	priced.forge_ingredients = _discounted_ingredients(forge_ingredients)
+	for recipe in recipes:
+		var entry := recipe.duplicate() as TortugaRecipe
+		entry.gold_cost = BuildingDefinition.discounted_price(recipe.gold_cost)
+		entry.ingredients = _discounted_ingredients(recipe.ingredients)
+		priced.recipes.append(entry)
+	return priced
+
+
+func _discounted_ingredients(source: Array[TortugaIngredient]) -> Array[TortugaIngredient]:
+	var result: Array[TortugaIngredient] = []
+	for ingredient in source:
+		var entry := ingredient.duplicate() as TortugaIngredient
+		entry.amount = BuildingDefinition.discounted_price(ingredient.amount)
+		result.append(entry)
+	return result
+
+
 func is_valid() -> bool:
 	if forge_pool == null or not forge_pool.is_valid() or forge_gold_cost < 0:
 		return false

@@ -42,8 +42,9 @@ safe location của Charm, metadata, tên scene hay tên node không cấp quy�
 | Vũ khí | `WeaponController.collection` | `weapon_id`, `blueprint_unlocked`, `owned`, `forge_id`; vũ khí đang cầm |
 | Charm | `CharmRegistry`, `CharmSocketManager` | payload của `CharmProgressionSnapshot`: Charm sở hữu, số socket mở, Charm theo socket |
 | Vàng | `GameManager.gold_wallet` | số nguyên |
+| Bảng nhiệm vụ | `GameManager.quest_board` | `world.quest_board`: hai ID đề nghị hoặc ID nhiệm vụ đang nhận và bộ đếm; bảng hỏng có danh sách rỗng |
 | Khám phá map | `GameManager.map_progress` | danh sách room đã vào, room hiện tại |
-| Cờ cốt truyện | `GameManager.story_flags` | danh sách cờ |
+| Cờ cốt truyện và công trình | `GameManager.story_flags` | danh sách cờ, gồm ID `built.*` của công trình đã sửa |
 | Boss đã hạ | `GameManager.boss_encounters` | boss đã chết, rương đã mở, vị trí rương, phần thưởng chưa nhặt (`item_id`) |
 | Silas | `SilasProgress` | đã gặp, đã mua cung |
 | Monster Notes | `NoteProgress` | trạng thái mở theo `note_id` |
@@ -53,7 +54,7 @@ safe location của Charm, metadata, tên scene hay tên node không cấp quy�
 
 - Quái đã giết và vật đã vỡ: chỉ nhớ trong chu kỳ hiện tại, mà save luôn ghi ngay sau khi
   nghỉ (đầu chu kỳ), nên không cần lưu.
-- Nhiệm vụ, nâng cấp khác ngoài socket Charm và sức chứa potion: chưa có hệ thống.
+- Nâng cấp khác ngoài socket Charm và sức chứa potion.
 - Nhiều slot, autosave, cloud save.
 
 ### Cố ý reset khi load
@@ -67,8 +68,8 @@ safe location của Charm, metadata, tên scene hay tên node không cấp quy�
 
 - Slot: `user://saves/slot_1.json` (`GameManager.SAVE_SLOT_PATH`). Trên Windows là
   `%APPDATA%/Godot/app_userdata/foxy-pirate-the-isle-of-secret/saves/`.
-- JSON, `format = "foxy_pirate_save"`, `version = 2` (`GameSaveSnapshot.VERSION`).
-  Save version 1 (chưa có `world.rooms`) được `GameSaveSnapshot.migrate()` nâng lên khi đọc.
+- JSON, `format = "foxy_pirate_save"`, `version = 3` (`GameSaveSnapshot.VERSION`).
+  Khi đọc save cũ, migration thêm trạng thái phòng cho v1 và bảng nhiệm vụ chưa sửa cho v1/v2.
 - Chỉ lưu ID ổn định và giá trị thuần; không lưu node, resource hay instance ID.
   Item và forge được tra lại qua `SaveContentCatalog` (quét `res://data/items` và
   `res://data/weapon/forges`, dùng `ResourceLoader.list_directory` nên chạy được trong
