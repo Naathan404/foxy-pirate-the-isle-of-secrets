@@ -1,9 +1,15 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/base_scenes/base_medium_room.tscn" id="1_base"]
+[ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/misty_swamp_medium_ground_variant_02.tres" id="ground_variant"]
 
 [node name="room_34" instance=ExtResource("1_base")]
 editor_description = "34 — Tâm Đầm Cổ Thụ | Boss"
 open_exits = 1
 up_destination_scene = "res://world/biomes/misty_swamp/map/room_31.tscn"
 up_destination_trigger_id = &"down"
+
+[node name="Sprite3D" parent="Environment/BaseGround"]
+material_override = ExtResource("ground_variant")
+
+[editable path="Environment/BaseGround"]

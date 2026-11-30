@@ -1,32 +1,83 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cik7skvlix5go"]
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/base_scenes/base_large_room.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/campfire.tscn" id="campfire"]
-[ext_resource type="PackedScene" path="res://gameplay/buildings/building_site.tscn" id="site"]
-[ext_resource type="Script" path="res://gameplay/buildings/building_definition.gd" id="building_type"]
+[ext_resource type="Texture2D" uid="uid://8g2cvw2i6s36" path="res://assets/sprites/buildings/waystone.png" id="art_waystone"]
+[ext_resource type="Script" uid="uid://m5exxsub7qum" path="res://gameplay/buildings/building_definition.gd" id="building_type"]
+[ext_resource type="PackedScene" uid="uid://bw3d3kbijk4sj" path="res://world/biomes/coral_valley/objects/campfire.tscn" id="campfire"]
+[ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/misty_swamp_large_ground_variant_02.tres" id="ground_variant"]
 [ext_resource type="Resource" path="res://data/buildings/hub_waystone.tres" id="hub_waystone"]
+[ext_resource type="PackedScene" path="res://gameplay/buildings/building_site.tscn" id="site"]
 [ext_resource type="Resource" path="res://data/buildings/swamp_waystone.tres" id="swamp_waystone"]
-[ext_resource type="Texture2D" path="res://assets/sprites/buildings/waystone.png" id="art_waystone"]
 
-[node name="room_00" instance=ExtResource("1_base")]
+[node name="room_00" unique_id=313023388 instance=ExtResource("1_base")]
 editor_description = "00 — Bến Rừng Sương | Checkpoint"
 safe_room = true
 open_exits = 10
-left_destination_scene = "res://world/biomes/misty_swamp/map/room_01.tscn"
-left_destination_trigger_id = &"right"
 right_destination_scene = "res://world/biomes/hub/map/castaway_cove.tscn"
 right_destination_trigger_id = &"gate_swamp"
+left_destination_scene = "res://world/biomes/misty_swamp/map/room_01.tscn"
 metadata/room_role = "Checkpoint"
 
-[node name="Campfire" parent="." instance=ExtResource("campfire")]
-position = Vector3(4.5, 0.25, 0)
-scale = Vector3(2, 2, 2)
+[node name="DownPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="0" unique_id=872527392]
+visible = false
 
-[node name="CheckpointWaystone" parent="." instance=ExtResource("site")]
-position = Vector3(-4, 0.25, -1)
+[node name="CollisionShape3D" parent="Exits/DownPath/StaticBody3D" parent_id_path=PackedInt32Array(872527392, 2124921856) index="0" unique_id=1059153531]
+disabled = true
+
+[node name="CollisionShape3D2" parent="Exits/DownPath/StaticBody3D" parent_id_path=PackedInt32Array(872527392, 2124921856) index="1" unique_id=2046027508]
+disabled = true
+
+[node name="SceneChangeTrigger" parent="Exits/DownPath" index="2" unique_id=219025603]
+monitoring = false
+enabled = false
+
+[node name="CollisionShape3D" parent="Exits/DownPath/SceneChangeTrigger" index="0" unique_id=482012259]
+disabled = true
+
+[node name="UpPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="1" unique_id=505451922]
+visible = false
+
+[node name="CollisionShape3D" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="0" unique_id=1059153531]
+disabled = true
+
+[node name="CollisionShape3D2" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="1" unique_id=2046027508]
+disabled = true
+
+[node name="SceneChangeTrigger" parent="Exits/UpPath" index="2" unique_id=219025603]
+monitoring = false
+enabled = false
+
+[node name="CollisionShape3D" parent="Exits/UpPath/SceneChangeTrigger" index="0" unique_id=482012259]
+disabled = true
+
+[node name="SceneChangeTrigger" parent="Exits/RightPath" parent_id_path=PackedInt32Array(1048204863) index="2" unique_id=219025603]
+destination_scene = "res://world/biomes/hub/map/castaway_cove.tscn"
+destination_trigger_id = &"gate_swamp"
+
+[node name="SceneChangeTrigger" parent="Exits/LeftPath" parent_id_path=PackedInt32Array(192273160) index="2" unique_id=219025603]
+destination_scene = "res://world/biomes/misty_swamp/map/room_01.tscn"
+
+[node name="Sprite3D" parent="Environment/BaseGround" parent_id_path=PackedInt32Array(858705461) index="0" unique_id=516185212]
+material_override = ExtResource("ground_variant")
+
+[node name="Campfire" parent="." index="5" unique_id=926060188 instance=ExtResource("campfire")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 4.5, 0.25, 0)
+
+[node name="CheckpointWaystone" parent="." index="6" unique_id=1763845922 instance=ExtResource("site")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.25, -1)
 definition = ExtResource("swamp_waystone")
 artwork = ExtResource("art_waystone")
 height_meters = 2.8
 footprint_meters = Vector2(2.8, 1.5)
-return_to_hub = true
 destinations = Array[ExtResource("building_type")]([ExtResource("hub_waystone")])
+return_to_hub = true
+
+[editable path="Exits/DownPath"]
+[editable path="Exits/DownPath/SceneChangeTrigger"]
+[editable path="Exits/UpPath"]
+[editable path="Exits/UpPath/SceneChangeTrigger"]
+[editable path="Exits/RightPath"]
+[editable path="Exits/RightPath/SceneChangeTrigger"]
+[editable path="Exits/LeftPath"]
+[editable path="Exits/LeftPath/SceneChangeTrigger"]
+[editable path="Environment/BaseGround"]

@@ -121,6 +121,12 @@ bật `safe_room`; phòng 00 dùng lửa trại và điểm tele chung với h�
 Lửa trại ở 08/26, NPC, quái, gimmick, phần thưởng và cảnh quan sẽ được đặt ở bước
 dựng nội dung.
 
+31 phòng Large/Medium đã gán cố định một trong năm texture nền theo
+[bảng phân bổ art](../art/misty_swamp_art_direction.md#phân-bổ-texture-cố-định-cho-large-và-medium).
+Chỉ xáo ở bước dựng map, không random lại khi vào phòng. Hai phòng ngang 01/09
+dùng mẫu ngang 1/2; hai phòng dọc 07/15 dùng mẫu dọc 1/2, cũng lưu cố định trong
+scene. Xem [bộ nền ngang/dọc](../art/misty_swamp_art_direction.md#texture-cố-định-cho-phòng-ngang-và-dọc).
+
 Đã nối đủ **37 liên kết nội vùng hai chiều**. Cửa phải của 00 nối với cửa trái
 của `world/biomes/hub/map/castaway_cove.tscn`, cũng đi được hai chiều qua cổng
 `gate_swamp`. Sửa trụ cỏ ở Hub để mở cổng. Trigger `left` cũ chỉ giữ mốc đến cho

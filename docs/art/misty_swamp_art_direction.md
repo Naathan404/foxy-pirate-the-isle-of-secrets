@@ -41,13 +41,14 @@ Các scene nằm trong `world/biomes/misty_swamp/base_scenes/`:
 
 ### Ghép ground theo kích thước phòng
 
-Shader giữ alpha footprint theo UV của từng phòng, đồng thời lấy RGB từ phần
-tương ứng của texture Large. `surface_uv_scale` cắt ảnh quanh tâm theo tỉ lệ kích
-thước hiển thị; vân đất và vũng nước giữ cùng kích thước thế giới giữa các mẫu.
+Shader giữ alpha footprint theo UV của từng phòng, đồng thời lấy RGB từ texture
+mặt đất riêng. Large/Medium dùng `surface_uv_scale` cắt ảnh vuông quanh tâm theo
+tỉ lệ kích thước hiển thị; vân đất và vũng nước giữ cùng kích thước thế giới.
+Phòng ngang/dọc dùng ảnh chữ nhật riêng với UV (1; 1), không cắt từ ảnh Large.
 Viền mực cũng được bù theo tỉ lệ này để giữ độ dày ổn định. Khi phòng lớn hơn
 ảnh nguồn, UV phản chiếu phần vượt mép để tránh kéo dải màu ở rìa texture.
 
-| Mẫu | Diện tích sàn đi được, ngang × dọc | `surface_uv_scale` | Material |
+| Mẫu | Diện tích sàn đi được, ngang × dọc | UV của base dự phòng (ảnh vuông) | Material base |
 | --- | --- | --- | --- |
 | Large | 38,325 × 43,661 m | (1; 1) | `misty_swamp_large_ground.tres` |
 | Medium | 32,85 × 37,424 m | (6/7; 6/7) | `misty_swamp_medium_ground.tres` |
@@ -57,7 +58,7 @@ Viền mực cũng được bù theo tỉ lệ này để giữ độ dày ổn 
 Các material nằm trong `world/biomes/misty_swamp/ground/`. Cả hình và va chạm
 được tăng đồng bộ ở hai trục mặt đất; giữ nguyên tỉ lệ dài/rộng của từng mẫu.
 Mặt hình Medium, dọc và ngang ở world Y khoảng 0,252 m, trùng mặt sàn vật lý;
-cầu vẫn rộng 4 m và nhân vật giữ nguyên tỉ lệ.
+cầu rộng 5 m và nhân vật giữ nguyên tỉ lệ.
 
 Đã kiểm tra trong Godot: tỉ lệ lấy mẫu của cả bốn mẫu cho cùng kích thước ảnh
 nguồn trong thế giới, mặt hình trùng độ cao collision, raycast dọc cầu và điểm
@@ -65,32 +66,48 @@ xuất hiện có sàn đỡ, đóng mở cửa hoạt động.
 
 ### Bốn hướng cầu gỗ
 
-- Up, Right, Down, Left dùng cầu gỗ hẹp **rộng 4 m**, dài theo khoảng cách từ mép
+- Up, Right, Down, Left dùng cầu gỗ **rộng 5 m**, dài theo khoảng cách từ mép
   sàn tới cửa chuyển phòng. Mỗi cầu lấn vào sàn 1,5 m và kéo qua vùng trigger
   thêm 1 m để đường đi liên tục.
-- Gỗ cũ ẩm màu xám nâu, có vân và đường ghép ván; khác rõ nền đất ô-liu. Không
-  có thùng, dây, cọc, cây hoặc đồ trang trí vẽ sẵn. Các object được đặt tay.
-- [Texture ván](../../assets/sprites/biomes/misty_swamp/paths/misty_boardwalk_planks.png)
-  tạo bằng ImageGen tích hợp.
-  Texture lặp theo thế giới, 2,4 m mỗi ô. Ván chạy ngang bề rộng cầu ở cả hai trục.
+- Gỗ nâu đất ấm pha rêu ô-liu, đầu ván dài ngắn so le, sứt mòn và lệch nhẹ;
+  không có khung chữ nhật bao ngoài. Không có thùng, dây, cọc hay vật cản vẽ sẵn.
+- [Ảnh cầu có alpha](../../assets/sprites/biomes/misty_swamp/paths/misty_boardwalk_organic.png)
+  kích thước 743 × 2117, tạo bằng ImageGen tích hợp. Shader giữ tỉ lệ ảnh theo
+  kích thước thực của PlaneMesh trong thế giới: cầu ngắn lấy đoạn giữa của ảnh
+  và hiện ít ván hơn, không ép cả ảnh dài vào cầu ngắn. Kích thước được suy ra
+  từ đạo hàm UV/world position trong fragment, không cần cấu hình độ dài riêng
+  cho từng mesh. Xoay UV ở hướng ngang để ván luôn chạy ngang bề rộng.
+  Không lặp theo thế giới và không vẽ viền chữ nhật. `ALPHA_SCISSOR_THRESHOLD`
+  cắt theo alpha của ảnh; các khe nhỏ giữa ván chỉ là chi tiết hình ảnh.
+- Material dùng `plank_uv_min = (0.065; 0.02)` và `plank_uv_max = (0.92; 0.995)`
+  để bỏ lề trong suốt quanh ảnh. PlaneMesh phần hình rộng 8 m, cho các đầu ván
+  nhô tự nhiên ra hai bên; phần thân nằm trên sàn vật lý liên tục rộng 5 m.
+  Bề ngang hình và sàn đi được đã tăng cùng hệ số 1,25 (từ 6,4/4 m lên 8/5 m),
+  không đổi chiều dài cầu. Shader tự giữ tỉ lệ ván theo kích thước mới.
 - Hình nằm tại `Exits/<Direction>Path/Boardwalk`, dùng PlaneMesh và material
   `misty_boardwalk_vertical.tres` hoặc `misty_boardwalk_horizontal.tres` trong
   `world/biomes/misty_swamp/ground/`. Sprite bến cũ được ẩn và bỏ texture.
-- Hai BoxShape trong `StaticBody3D` ghép thành sàn cầu, khớp bề rộng và độ cao
-  hình. Giữ nguyên node trigger, ID và điểm xuất hiện hiện có; `open_exits` vẫn
+- Hai BoxShape trong `StaticBody3D` ghép thành sàn cầu 5 m; giữ nguyên chiều dài,
+  độ cao, node trigger, ID và điểm xuất hiện hiện có. `open_exits` vẫn
   điều khiển hình, va chạm và khả năng chuyển phòng.
 - Medium và Large khai báo cầu riêng theo mép nền của mình; phòng dọc/ngang kế
   thừa cầu Medium cùng vị trí cửa đã dịch theo kích thước thu hẹp.
-- Đã kiểm tra cả bốn mẫu bằng raycast dọc cầu, điểm xuất hiện, vách biên và đóng
-  mở cửa; đã render shader trong game.
+- Bản rộng 1,25 lần đã render Up ở Large 02 bằng camera gameplay, Right ở Large
+  03, Down ở Medium 10, Left ở ngang 01 và Up ở dọc 07 bằng Godot 4.7.2
+  Compatibility: cả năm lượt thoát mã 0, không lỗi shader/script/resource.
+  Đối chiếu 16 resource BoxShape/PlaneMesh xác nhận chỉ tăng đúng 1,25 lần theo
+  trục bề ngang; giữ chiều dài, độ cao, transform, trigger và liên kết phòng.
+  Raycast/đi bộ chưa chạy lại sau lần tăng bề rộng. Lần import gần nhất vẫn báo
+  lỗi resource còn được dùng khi thoát editor.
 
 ### Ground Large đã áp dụng
 
 - Ảnh: [misty_swamp_large_ground_v3.png](../../assets/sprites/biomes/misty_swamp/ground/misty_swamp_large_ground_v3.png),
   1254 × 1254, tạo bằng công cụ ImageGen tích hợp.
 - Bản v3 dùng đất nâu vàng xám sáng hơn, rêu xanh rõ hơn và ba vũng nước lớn thay
-  cho nhiều vũng nhỏ, giảm nhiễu khi kết hợp bùn gameplay và sương. Cả bốn kiểu
-  phòng dùng chung texture v3; bản v2 đã bỏ khỏi asset đang dùng, còn trong Git.
+  cho nhiều vũng nhỏ, giảm nhiễu khi kết hợp bùn gameplay và sương. Đây là texture
+  mặc định của bốn base; Large/Medium được phân bổ thêm bốn mẫu đã duyệt bên dưới.
+  Bản v2 đã bỏ khỏi asset đang dùng, còn trong Git.
 - Chỉ có mặt đất ẩm, các mảng rêu phẳng và vũng nước nông. Không vẽ sẵn cây, rễ,
   đá, lá rời, vật chìm dưới nước hoặc đồ trang trí; object sẽ được đặt tay.
 - Giữ scale nền Large 3,5 và `pixel_size` 0,01: ảnh phủ khoảng 43,69 × 55,53 m;
@@ -109,6 +126,55 @@ xuất hiện có sàn đỡ, đóng mở cửa hoạt động.
   không báo lỗi, texture và mask cùng 1254², mặt hình trùng độ cao collision.
 - Bản v3 đã chạy riêng `room_00` bằng Godot 4.7.2 Compatibility, chụp camera
   gameplay; tiến trình thoát mã 0 và log không có lỗi script hoặc resource.
+
+### Phân bổ texture cố định cho Large và Medium
+
+Đã xáo một lần khi dựng map rồi lưu material trực tiếp trong scene; không có
+random texture lúc chạy game, đổi phòng, tải save hoặc New Game. Các phòng dùng
+bản gốc kế thừa material mặc định của base. Phân bổ này chỉ áp dụng Large/Medium;
+bốn phòng ngang/dọc dùng bộ riêng trong bảng bên dưới.
+
+25 Large dùng mỗi mẫu 5 lần; 6 Medium dùng bản gốc 2 lần và mỗi mẫu mới 1 lần.
+Hai phòng Large/Medium nối trực tiếp không dùng cùng texture. Material biến thể
+dùng chung shader, mask, bóng mây và giữ đúng tỉ lệ UV của từng kích thước;
+va chạm, cửa nối, camera và vị trí object không thay đổi.
+
+| Mẫu | Texture trong `assets/sprites/biomes/misty_swamp/ground/` | Phòng Large/Medium |
+| --- | --- | --- |
+| Gốc v3 | `misty_swamp_large_ground_v3.png` | 02, 08, 11, 19, 25, 27, 32 |
+| Mẫu 1 | `misty_swamp_ground_variant_01.png` | 03, 18, 20, 23, 28, 31 |
+| Mẫu 2 | `misty_swamp_ground_variant_02.png` | 00, 04, 12, 14, 26, 34 |
+| Mẫu 3 | `misty_swamp_ground_variant_03.png` | 05, 13, 17, 22, 30, 33 |
+| Mẫu 4 | `misty_swamp_ground_variant_04.png` | 06, 10, 16, 21, 24, 29 |
+
+Đã chạy tám phòng đại diện 03, 00, 05, 06 (Large) và 23, 34, 33, 10 (Medium)
+bằng Godot 4.7.2 Compatibility: cả tám thoát mã 0, không có lỗi script/resource.
+Đã xem ảnh gameplay của 03 và 10; kiểm tra file xác nhận các phòng ngang/dọc,
+cửa nối và vị trí object giữ nguyên. Import vẫn báo lỗi resource còn được dùng
+khi thoát editor như trước; không coi bước import là kiểm tra hoàn toàn đạt.
+
+### Texture cố định cho phòng ngang và dọc
+
+Bốn ảnh được tạo bằng ImageGen theo cùng bảng màu nền v3; mỗi phòng dùng một
+material riêng, lưu cố định trong scene, không random khi load map.
+
+| Phòng | Mẫu | Texture trong `assets/sprites/biomes/misty_swamp/ground/` |
+| --- | --- | --- |
+| 01 | Ngang 1, hai vũng dài hai bên | `misty_swamp_horizontal_ground_variant_01.png` |
+| 09 | Ngang 2, vũng cong và vũng bầu dục lệch nhau | `misty_swamp_horizontal_ground_variant_02.png` |
+| 07 | Dọc 1, hai vũng dài lệch hai bên | `misty_swamp_vertical_ground_variant_01.png` |
+| 15 | Dọc 2, vũng bầu dục trên và vũng cong dưới | `misty_swamp_vertical_ground_variant_02.png` |
+
+Ảnh ngang có kích thước 1774 × 887; ảnh dọc 887 × 1774. Material cùng tên nằm ở
+`world/biomes/misty_swamp/ground/`, dùng UV (1; 1) để lấy toàn bộ bố cục riêng.
+Chỉ override `material_override`: giữ texture kích thước quad của Sprite3D,
+transform, mask cắt nền, collision, camera, cầu và cửa nối hiện có. Các base và
+material dự phòng vẫn dùng ảnh vuông để tránh ảnh hưởng phòng kế thừa khác.
+
+Đã chạy và xem ảnh gameplay của 01, 09, 07, 15 bằng Godot 4.7.2 Compatibility:
+cả bốn thoát mã 0, không có lỗi script/resource. Kiểm tra hash xác nhận toàn bộ
+phòng Large/Medium và các base/material có sẵn giữ nguyên; cửa nối cũng không
+đổi. Import vẫn báo lỗi resource còn được dùng lúc thoát editor như trước.
 
 ## Tham chiếu Hub và Coral
 

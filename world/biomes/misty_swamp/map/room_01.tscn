@@ -1,9 +1,15 @@
 [gd_scene format=3 uid="uid://btrdy5ccjqqp6"]
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/base_scenes/base_horizontal_room.tscn" id="1_base"]
+[ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/misty_swamp_horizontal_ground_variant_01.tres" id="ground_variant"]
 
 [node name="room_01" unique_id=1406830953 instance=ExtResource("1_base")]
 editor_description = "01 — Lối Rừng Ướt | Trung gian"
 open_exits = 10
 right_destination_scene = "res://world/biomes/misty_swamp/map/room_00.tscn"
 left_destination_scene = "res://world/biomes/misty_swamp/map/room_02.tscn"
+
+[node name="Sprite3D" parent="Environment/BaseGround"]
+material_override = ExtResource("ground_variant")
+
+[editable path="Environment/BaseGround"]

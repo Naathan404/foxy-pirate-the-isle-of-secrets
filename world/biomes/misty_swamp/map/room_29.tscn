@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/base_scenes/base_large_room.tscn" id="1_base"]
+[ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/misty_swamp_large_ground_variant_04.tres" id="ground_variant"]
 
 [node name="room_29" instance=ExtResource("1_base")]
 editor_description = "29 — Mê Lộ Rễ Cây | Quiz"
@@ -9,3 +10,8 @@ left_destination_scene = "res://world/biomes/misty_swamp/map/room_28.tscn"
 left_destination_trigger_id = &"right"
 down_destination_scene = "res://world/biomes/misty_swamp/map/room_30.tscn"
 down_destination_trigger_id = &"up"
+
+[node name="Sprite3D" parent="Environment/BaseGround"]
+material_override = ExtResource("ground_variant")
+
+[editable path="Environment/BaseGround"]

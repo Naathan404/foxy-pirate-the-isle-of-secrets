@@ -9,32 +9,32 @@
 [ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/misty_boardwalk_horizontal.tres" id="misty_wood_horizontal"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_MistyUp"]
-size = Vector3(4, 0.3, 4.00011825561523)
+size = Vector3(5, 0.3, 4.00011825561523)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_MistyUp"]
 material = ExtResource("misty_wood_vertical")
-size = Vector2(4, 8.00023651123047)
+size = Vector2(8, 8.00023651123047)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_MistyRight"]
-size = Vector3(5.94255065917969, 0.3, 4)
+size = Vector3(5.94255065917969, 0.3, 5)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_MistyRight"]
 material = ExtResource("misty_wood_horizontal")
-size = Vector2(11.8851013183594, 4)
+size = Vector2(11.8851013183594, 8)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_MistyDown"]
-size = Vector3(4, 0.3, 5.82350158691406)
+size = Vector3(5, 0.3, 5.82350158691406)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_MistyDown"]
 material = ExtResource("misty_wood_vertical")
-size = Vector2(4, 11.6470031738281)
+size = Vector2(8, 11.6470031738281)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_MistyLeft"]
-size = Vector3(5.86279106140137, 0.3, 4)
+size = Vector3(5.86279106140137, 0.3, 5)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_MistyLeft"]
 material = ExtResource("misty_wood_horizontal")
-size = Vector2(11.7255821228027, 4)
+size = Vector2(11.7255821228027, 8)
 
 [node name="BaseMediumRoom" unique_id=326595456 instance=ExtResource("1_gp4fs")]
 enemy_charm_drops = false

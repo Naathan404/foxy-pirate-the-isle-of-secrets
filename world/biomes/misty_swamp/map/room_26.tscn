@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/base_scenes/base_large_room.tscn" id="1_base"]
+[ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/misty_swamp_large_ground_variant_02.tres" id="ground_variant"]
 
 [node name="room_26" instance=ExtResource("1_base")]
 editor_description = "26 — Trại Rễ Cuối | Checkpoint"
@@ -10,3 +11,8 @@ up_destination_scene = "res://world/biomes/misty_swamp/map/room_25.tscn"
 up_destination_trigger_id = &"down"
 left_destination_scene = "res://world/biomes/misty_swamp/map/room_27.tscn"
 left_destination_trigger_id = &"right"
+
+[node name="Sprite3D" parent="Environment/BaseGround"]
+material_override = ExtResource("ground_variant")
+
+[editable path="Environment/BaseGround"]

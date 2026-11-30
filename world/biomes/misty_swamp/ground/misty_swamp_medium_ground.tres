@@ -6,8 +6,18 @@
 [ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="4_cloud"]
 
 [resource]
+render_priority = 0
 shader = ExtResource("1_shader")
 shader_parameter/surface_texture = ExtResource("2_surface")
 shader_parameter/footprint_texture = ExtResource("3_footprint")
 shader_parameter/surface_uv_scale = Vector2(0.85714287, 0.85714287)
+shader_parameter/alpha_cutoff = 0.5
+shader_parameter/edge_ink_color = Color(0.16, 0.16, 0.13, 1)
+shader_parameter/edge_width_uv = 0.004
+shader_parameter/edge_ink_strength = 0.8
 shader_parameter/cloud_noise = ExtResource("4_cloud")
+shader_parameter/cloud_world_size_meters = 48.0
+shader_parameter/cloud_velocity_meters_per_second = Vector2(0.9, 0.35)
+shader_parameter/cloud_coverage = 0.45
+shader_parameter/cloud_softness = 0.18
+shader_parameter/cloud_shadow_strength = 0.25
