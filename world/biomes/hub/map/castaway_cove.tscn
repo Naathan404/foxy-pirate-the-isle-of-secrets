@@ -65,6 +65,7 @@ shader_parameter/vignette_strength = 0.150000007125
 size = Vector3(9.9646, 3, 1)
 
 [node name="castaway_cove" unique_id=1002311401 instance=ExtResource("hub_room")]
+destructible_drop_chance_cap = 0.03
 safe_room = true
 open_exits = 2
 right_destination_scene = "res://world/biomes/coral_valley/map/room_00.tscn"

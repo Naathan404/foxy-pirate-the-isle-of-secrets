@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://world/objects/destructible_prop.tscn" id="1_base"]
 [ext_resource type="Texture2D" uid="uid://d2n1xyua5t50x" path="res://assets/sprites/biomes/coral_valley/stone.png" id="2_texture"]
+[ext_resource type="Resource" path="res://data/items/materials/pebble.tres" id="loot_material"]
 
 [sub_resource type="BoxShape3D" id="HitShape"]
 size = Vector3(2.15, 1.55, 0.8)
@@ -12,6 +13,7 @@ max_hp = 3.0
 visual_root = NodePath("Visual/Sprite3D")
 hit_scale = 1.15
 fragment_source = NodePath("Visual/Sprite3D")
+drop_item = ExtResource("loot_material")
 
 [node name="Sprite3D" type="Sprite3D" parent="Visual" index="0"]
 position = Vector3(0, 0.7725, 0)

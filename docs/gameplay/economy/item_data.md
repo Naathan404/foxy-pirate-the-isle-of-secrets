@@ -12,6 +12,26 @@ directly by inventories, enemy drops, weapons and merchant catalogs.
 - Current enemy drops are merchant sell offers. Add a sell offer when adding a
   new enemy drop intended for Silas.
 
+## Gathering materials
+
+World pickups fit the visible icon into `ItemPickup.icon_size_meters` (default 1.2 m
+on the longest side), preserving aspect ratio. Transparent padding is excluded using
+cached image bounds, so different source resolutions do not change loot size. This
+affects the world sprite only; inventory and merchant icons keep their original textures.
+Special reward showcase scaling still applies after this common base size.
+
+- `fiber.tres` uses `Fiber.png`; destructible grass and seaweed drop Fiber.
+- `pebble.tres` uses `Pebble.png`; destructible stones drop Pebble.
+- Destructible trees and fallen logs drop Wood Log. Coconut palms keep their Coconut
+  drop and include Wood Log in `DestructibleProp.additional_drop_items`.
+- Gathering props roll once at 50%, dropping one of each configured item on success.
+  Additional drops share that roll rather than increasing the chance of any loot.
+- Castaway Cove sets `BaseRoom.destructible_drop_chance_cap` to 0.03, limiting every
+  destructible loot roll there to 3%, including props instantiated at runtime.
+  Other rooms default to a cap of 1.0 and respect each prop's authored chance.
+- Fiber, Pebble and Wood Log stack to 10. Silas sells each for 30 coins and buys each
+  for 1 coin, using the existing stock rotation and tent discount rules.
+
 Run `test/item_data_test.gd` after changing item, weapon, enemy-drop or Silas
 catalog data. The test intentionally does not require every item to be used:
 future content may be authored before it has a consumer.
