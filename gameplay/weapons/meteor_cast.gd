@@ -60,6 +60,7 @@ func activate() -> void:
 		return
 	var player := context.actor as Player
 	if player != null:
+		context.origin = player.global_position
 		var cursor := player.build_attack_context()
 		if cursor.has_target:
 			var offset := cursor.target_position - context.origin

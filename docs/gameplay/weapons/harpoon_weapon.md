@@ -1,6 +1,6 @@
 # Harpoon prototype
 
-Harpoon is a melee weapon with a narrow forward rectangle and a gold lightning
+Harpoon is a melee weapon with a broad piercing rectangle and a gold lightning
 theme. The prototype is granted in `Foxy/WeaponController.collection`, with
 `blueprint_unlocked` and `owned` enabled like the other prototype weapons. It
 does not change the default equipped weapon. Production crafting can use the
@@ -13,15 +13,20 @@ direction; RMB requires full CP and starts Thunder Star.
 
 | Setting | Thrust | Thunder Star |
 | --- | --- | --- |
-| Damage before forge/critical/charm | 1.25 | 7.0 burst + up to 5 cuts of 0.6 |
-| Startup | 0.09 s | 0.5 s |
-| Active | 0.075 s | 1.6 s |
-| Recovery | 0.165 s | 0.22 s |
-| Range | 2.6 | 10 (circle centre at half of it) |
-| Hitbox before forge | 0.42 wide | circle radius 5, cut width 1.35 |
+| Damage before forge/critical/charm | 1.0 | 7.0 burst + up to 5 cuts of 0.6 |
+| Startup | 0.08 s | 0.25 s |
+| Active | 0.09 s | 1.6 s |
+| Recovery | 0.12 s | 0.22 s |
+| Range | 4.2 | 10 (circle centre at half of it) |
+| Hitbox before forge | 1.25 wide, 1.6 high | circle radius 5, cut width 1.35 |
 | Stagger multiplier | 1 | 2 (burst only) |
 
-Weapon base stagger is 24; CP gain is 5 per confirmed enemy hit before Forge.
+Timing rows are authored values, divided by the base attack speed of 1.25 and
+Forge speed. Normal thrusts hit every enemy in the lane once per attack and render
+a matching-width lance. The actor stays planted through the strike: locomotion is
+zero and `forward_step_enabled` is false, preventing forward sliding or carried
+step velocity. Thunder Star keeps its own skill-controlled dash. Base critical chance is 8%
+with x1.8 damage. Base stagger is 32; CP gain is 50 per confirmed enemy hit before Forge.
 Stats live in `data/weapon/weapon_harpoon.tres` and execution scene exports.
 Existing damage, critical, timing, range, melee-hitbox, stagger, CP gain and
 secondary skill Forge modifiers apply through `WeaponController` snapshots.
@@ -64,7 +69,11 @@ shield it from the hit.
    and speed lines at the screen edges (`harpoon_speed_lines.gdshader`, under the HUD).
    The camera glides to the circle's centre and holds there instead of whipping after
    Foxy, then eases back. It uses `BoundedFollowCamera3D.combat_focus_offset`, still
-   clamped by the room's camera bounds.
+   clamped by the room's camera bounds. This is an owned world-space framing point
+   on `BoundedFollowCamera3D`, independent of dash follow, movement bob and
+   `combat_focus_offset`. Only the current cast can update/release it; an older
+   fading star cannot overwrite or clear a newer cast's shot. On completion or
+   interruption, the framing smoothly returns to Foxy before releasing ownership.
 3. **Held breath (`pre_burst_hold_seconds` 0.22 s).** The world stops completely. The
    weave and its light walls blaze, spokes and a ring rush into the centre, a beam gathers
    there and a low riser plays.

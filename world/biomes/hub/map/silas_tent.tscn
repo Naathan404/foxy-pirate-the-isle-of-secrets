@@ -42,6 +42,7 @@ atlas = ExtResource("art_merchant_tent")
 region = Rect2(1878, 558, 162, 156)
 
 [node name="silas_tent" instance=ExtResource("1_base")]
+destructible_drop_chance_cap = 0.03
 open_exits = 4
 down_destination_scene = "res://world/biomes/hub/map/castaway_cove.tscn"
 down_destination_trigger_id = &"hub_to_silas"

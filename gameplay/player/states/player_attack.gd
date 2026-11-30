@@ -16,6 +16,7 @@ var _step_time_scale: float = 1.0
 var _held_action: StringName = &"normal"
 var _uses_aim_pose: bool = false
 var _lock_input_during_cast: bool = false
+var _movement_speed_multiplier := 0.0
 
 
 # Controller nhận đòn rồi mới phát animation
@@ -26,7 +27,6 @@ func _enter() -> void:
 	_step_elapsed = 0.0
 	controller = player.weapon_controller
 	animation_prefix = player.attack_animation_prefix
-	player.set_horizontal_velocity(Vector3.ZERO)
 	if player.dead:
 		return
 	if (
@@ -74,7 +74,8 @@ func _enter() -> void:
 	if not controller is WeaponController:
 		player.play_directional_animation(animation_prefix, true)
 	if (
-		context.action == &"normal"
+		not controller is WeaponController
+		and context.action == &"normal"
 		and context.weapon_category == WeaponData.WeaponCategory.MELEE
 		and player.is_on_floor()
 	):
@@ -82,7 +83,12 @@ func _enter() -> void:
 
 
 func _update(delta: float) -> void:
-	player.set_horizontal_velocity(Vector3.ZERO)
+	if _movement_speed_multiplier > 0.0:
+		player.update_movement(
+			delta, not player.move_direction.is_zero_approx(), _movement_speed_multiplier
+		)
+	else:
+		player.set_horizontal_velocity(Vector3.ZERO)
 	if player.dead:
 		return
 	if accepted and (finished or not is_instance_valid(controller)):
@@ -128,7 +134,9 @@ func _exit() -> void:
 	_combo_step = null
 	_uses_aim_pose = false
 	_lock_input_during_cast = false
-	player.set_horizontal_velocity(Vector3.ZERO)
+	if _movement_speed_multiplier <= 0.0:
+		player.set_horizontal_velocity(Vector3.ZERO)
+	_movement_speed_multiplier = 0.0
 	if is_instance_valid(player.visual):
 		player.visual.set_attack_weapon_id(&"")
 		player.visual.set_attack_spine_override("")
@@ -174,7 +182,6 @@ func _update_aiming() -> void:
 	player._consume_attack_input()
 	var held := player.attack_held if _held_action == &"normal" else player.secondary_attack_held
 	if not held:
-		player.set_horizontal_velocity(Vector3.ZERO)
 		controller.release_aim()
 
 
@@ -190,6 +197,9 @@ func _on_attack_started(context: AttackContext) -> void:
 	player.visual.set_attack_spine_override(attack.spine_animation, attack.spine_skin)
 	_uses_aim_pose = _uses_aim_pose or attack.phase_driven_animation
 	_lock_input_during_cast = attack.lock_input_during_cast
+	_movement_speed_multiplier = attack.movement_speed_multiplier
+	if _movement_speed_multiplier <= 0.0:
+		player.set_horizontal_velocity(Vector3.ZERO)
 	_held_action = context.action
 	_combo_step = context.combo_step
 	_step_time_scale = 1.0
@@ -199,7 +209,11 @@ func _on_attack_started(context: AttackContext) -> void:
 		_step_time_scale = controller.get_attack_duration() / authored_duration
 	_step_elapsed = 0.0
 	_step_direction = Vector3.ZERO
-	if context.action == &"normal" and context.weapon_category == WeaponData.WeaponCategory.MELEE:
+	if (
+		context.action == &"normal"
+		and context.weapon_category == WeaponData.WeaponCategory.MELEE
+		and attack.forward_step_enabled
+	):
 		_step_direction = context.direction
 	player.last_facing_direction = context.direction
 	animation_prefix = controller.get_attack_animation_prefix()

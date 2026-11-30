@@ -10,7 +10,7 @@ const STORM_PARTICLES: PackedScene = preload(
 )
 
 @export var hitbox: HitBox
-@export_range(1.0, 60.0, 0.1) var speed: float = 18.0
+@export_range(1.0, 60.0, 0.1) var speed: float = 26.0
 @export_range(0.0, 3.0, 0.05) var release_height: float = 0.9
 @export_range(0.1, 10.0, 0.1) var lifetime: float = 4.0
 
