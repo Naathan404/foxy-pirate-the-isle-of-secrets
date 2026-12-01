@@ -36,6 +36,8 @@ Tài liệu nhóm: [Google Drive dự án](https://drive.google.com/drive/folder
 
 ## Kế hoạch · `plans/`
 
+[Cấu hình tạm về vũ khí, công trình và nguyên liệu](plans/temporary_game_balance.md).
+
 [Kế hoạch Charm System](plans/charm-system-development-plan.md) · [Kế hoạch phát triển Captain Blubberbeard](plans/blubberbeard_development_plan.md) · [Kế hoạch phát triển Mushroom](plans/mushroom_development_plan.md)
 
 Sổ quái: [Monster Notes](gameplay/economy/monster_notes.md).

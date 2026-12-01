@@ -1,945 +1,778 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://4g2jwq1ufsjy"]
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/base_scenes/base_large_room.tscn" id="1_base"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree.tscn" id="2_melaleuca"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/mangrove_tree.tscn" id="3_mangrove"]
 
-[node name="room_02" instance=ExtResource("1_base")]
+[node name="room_02" unique_id=1688774301 instance=ExtResource("1_base")]
 editor_description = "02 — Ngã Ba Lau Sậy | Gimmick | Dense impassable forest edge"
+destructible_drop_chance_cap = null
+locked_exit_paths_walkable = null
 open_exits = 11
-right_destination_scene = "res://world/biomes/misty_swamp/map/room_01.tscn"
-right_destination_trigger_id = &"left"
 up_destination_scene = "res://world/biomes/misty_swamp/map/room_03.tscn"
-up_destination_trigger_id = &"down"
+right_destination_scene = "res://world/biomes/misty_swamp/map/room_01.tscn"
 left_destination_scene = "res://world/biomes/misty_swamp/map/room_09.tscn"
-left_destination_trigger_id = &"right"
 
-[node name="Scenery" type="Node3D" parent="."]
+[node name="DownPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="0" unique_id=872527392]
+visible = false
 
-[node name="ForestBoundary" type="StaticBody3D" parent="Scenery"]
-collision_layer = 1
+[node name="CollisionShape3D" parent="Exits/DownPath/StaticBody3D" parent_id_path=PackedInt32Array(872527392, 2124921856) index="0" unique_id=1059153531]
+disabled = true
+
+[node name="CollisionShape3D2" parent="Exits/DownPath/StaticBody3D" parent_id_path=PackedInt32Array(872527392, 2124921856) index="1" unique_id=2046027508]
+disabled = true
+
+[node name="SceneChangeTrigger" parent="Exits/DownPath" index="2" unique_id=219025603]
+monitoring = false
+enabled = false
+
+[node name="CollisionShape3D" parent="Exits/DownPath/SceneChangeTrigger" index="0" unique_id=482012259]
+disabled = true
+
+[node name="SceneChangeTrigger" parent="Exits/UpPath" parent_id_path=PackedInt32Array(505451922) index="2" unique_id=219025603]
+destination_scene = "res://world/biomes/misty_swamp/map/room_03.tscn"
+
+[node name="SceneChangeTrigger" parent="Exits/RightPath" parent_id_path=PackedInt32Array(1048204863) index="2" unique_id=219025603]
+destination_scene = "res://world/biomes/misty_swamp/map/room_01.tscn"
+
+[node name="SceneChangeTrigger" parent="Exits/LeftPath" parent_id_path=PackedInt32Array(192273160) index="2" unique_id=219025603]
+destination_scene = "res://world/biomes/misty_swamp/map/room_09.tscn"
+
+[node name="Scenery" type="Node3D" parent="." index="5" unique_id=634557553]
+
+[node name="ForestBoundary" type="StaticBody3D" parent="Scenery" index="0" unique_id=1385999493]
 collision_mask = 0
 
-[node name="NorthWest" type="CollisionPolygon3D" parent="Scenery/ForestBoundary"]
-position = Vector3(0, 6.294, 0)
-rotation = Vector3(1.5707964, 0, 0)
+[node name="NorthWest" type="CollisionPolygon3D" parent="Scenery/ForestBoundary" index="0" unique_id=1935559565]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 6.294, 0)
 depth = 12.0
 polygon = PackedVector2Array(-24, -27, -3.5, -27, -3.5, -12, -5, -9, -8, -7, -10, -3.5, -24, -3.5)
 
-[node name="NorthEast" type="CollisionPolygon3D" parent="Scenery/ForestBoundary"]
-position = Vector3(0, 6.294, 0)
-rotation = Vector3(1.5707964, 0, 0)
+[node name="NorthEast" type="CollisionPolygon3D" parent="Scenery/ForestBoundary" index="1" unique_id=977488983]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 6.294, 0)
 depth = 12.0
 polygon = PackedVector2Array(3.5, -27, 24, -27, 24, -3.5, 11, -3.5, 9, -7, 6, -8.5, 3.5, -12)
 
-[node name="South" type="CollisionPolygon3D" parent="Scenery/ForestBoundary"]
-position = Vector3(0, 6.294, 0)
-rotation = Vector3(1.5707964, 0, 0)
+[node name="South" type="CollisionPolygon3D" parent="Scenery/ForestBoundary" index="2" unique_id=1690598714]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 6.294, 0)
 depth = 12.0
 polygon = PackedVector2Array(-24, 3.5, -11, 3.5, -10, 7, -7.5, 10, 0, 11, 8, 9.5, 10.5, 6, 11, 3.5, 24, 3.5, 24, 27, -24, 27)
 
-[node name="NorthWest" type="Node3D" parent="Scenery"]
+[node name="NorthWest" type="Node3D" parent="Scenery" index="1" unique_id=1134849468]
 
-[node name="Melaleuca001" parent="Scenery/NorthWest" instance=ExtResource("2_melaleuca")]
-position = Vector3(-9.454, 0.294, -21.123)
-scale = Vector3(2.00, 2.00, 2.00)
+[node name="Melaleuca001" parent="Scenery/NorthWest" index="0" unique_id=1037766383 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -9.454, 0.294, -21.123)
 wind_phase_offset = 3.16
-ground_shadow = true
 
-[node name="Melaleuca002" parent="Scenery/NorthWest" instance=ExtResource("2_melaleuca")]
-position = Vector3(-7.548, 0.294, -21.180)
-scale = Vector3(2.05, 2.05, 2.05)
-wind_phase_offset = 1.40
+[node name="Melaleuca002" parent="Scenery/NorthWest" index="1" unique_id=2058495994 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(2.05, 0, 0, 0, 2.05, 0, 0, 0, 2.05, -7.548, 0.294, -21.18)
+wind_phase_offset = 1.4
 ground_shadow = false
 
-[node name="Mangrove003" parent="Scenery/NorthWest" instance=ExtResource("3_mangrove")]
-position = Vector3(-5.574, 0.294, -20.961)
-scale = Vector3(2.06, 2.06, 2.06)
+[node name="Mangrove003" parent="Scenery/NorthWest" index="2" unique_id=552528686 instance=ExtResource("3_mangrove")]
+transform = Transform3D(2.06, 0, 0, 0, 2.06, 0, 0, 0, 2.06, -5.574, 0.294, -20.961)
 wind_phase_offset = 3.43
 ground_shadow = false
 
-[node name="Mangrove004" parent="Scenery/NorthWest" instance=ExtResource("3_mangrove")]
-position = Vector3(-3.702, 0.294, -21.143)
-scale = Vector3(1.87, 1.87, 1.87)
+[node name="Mangrove004" parent="Scenery/NorthWest" index="3" unique_id=2040134224 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.87, 0, 0, 0, 1.87, 0, 0, 0, 1.87, -3.702, 0.294, -21.143)
 wind_phase_offset = 1.86
-ground_shadow = true
 
-[node name="Mangrove007" parent="Scenery/NorthWest" instance=ExtResource("3_mangrove")]
-position = Vector3(-6.293, 0.294, -18.928)
-scale = Vector3(1.89, 1.89, 1.89)
+[node name="Mangrove007" parent="Scenery/NorthWest" index="4" unique_id=1883545786 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.89, 0, 0, 0, 1.89, 0, 0, 0, 1.89, -6.293, 0.294, -18.928)
 wind_phase_offset = 0.86
-ground_shadow = true
 
-[node name="Melaleuca008" parent="Scenery/NorthWest" instance=ExtResource("2_melaleuca")]
-position = Vector3(-4.401, 0.294, -19.023)
-scale = Vector3(1.89, 1.89, 1.89)
-wind_phase_offset = 1.10
+[node name="Melaleuca008" parent="Scenery/NorthWest" index="5" unique_id=1839611438 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.89, 0, 0, 0, 1.89, 0, 0, 0, 1.89, -4.401, 0.294, -19.023)
+wind_phase_offset = 1.1
 ground_shadow = false
 
-[node name="Mangrove009" parent="Scenery/NorthWest" instance=ExtResource("3_mangrove")]
-position = Vector3(-13.087, 0.294, -17.487)
-scale = Vector3(2.01, 2.01, 2.01)
+[node name="Mangrove009" parent="Scenery/NorthWest" index="6" unique_id=2073058307 instance=ExtResource("3_mangrove")]
+transform = Transform3D(2.01, 0, 0, 0, 2.01, 0, 0, 0, 2.01, -13.087, 0.294, -17.487)
 wind_phase_offset = 0.04
 ground_shadow = false
 
-[node name="Mangrove011" parent="Scenery/NorthWest" instance=ExtResource("3_mangrove")]
-position = Vector3(-9.244, 0.294, -17.488)
-scale = Vector3(2.00, 2.00, 2.00)
+[node name="Mangrove011" parent="Scenery/NorthWest" index="7" unique_id=519031387 instance=ExtResource("3_mangrove")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -9.244, 0.294, -17.488)
 wind_phase_offset = 0.18
 ground_shadow = false
 
-[node name="Mangrove012" parent="Scenery/NorthWest" instance=ExtResource("3_mangrove")]
-position = Vector3(-7.206, 0.294, -17.114)
-scale = Vector3(1.81, 1.81, 1.81)
+[node name="Mangrove012" parent="Scenery/NorthWest" index="8" unique_id=1228609932 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.81, 0, 0, 0, 1.81, 0, 0, 0, 1.81, -7.206, 0.294, -17.114)
 wind_phase_offset = 6.11
 ground_shadow = false
 
-[node name="Mangrove014" parent="Scenery/NorthWest" instance=ExtResource("3_mangrove")]
-position = Vector3(-3.883, 0.294, -17.308)
-scale = Vector3(2.14, 2.14, 2.14)
+[node name="Mangrove014" parent="Scenery/NorthWest" index="9" unique_id=204184921 instance=ExtResource("3_mangrove")]
+transform = Transform3D(2.14, 0, 0, 0, 2.14, 0, 0, 0, 2.14, -3.883, 0.294, -17.308)
 wind_phase_offset = 3.55
 ground_shadow = false
 
-[node name="Melaleuca015" parent="Scenery/NorthWest" instance=ExtResource("2_melaleuca")]
-position = Vector3(-14.084, 0.294, -15.643)
-scale = Vector3(1.81, 1.81, 1.81)
+[node name="Melaleuca015" parent="Scenery/NorthWest" index="10" unique_id=1071501289 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.81, 0, 0, 0, 1.81, 0, 0, 0, 1.81, -14.084, 0.294, -15.643)
 wind_phase_offset = 5.62
 ground_shadow = false
 
-[node name="Mangrove016" parent="Scenery/NorthWest" instance=ExtResource("3_mangrove")]
-position = Vector3(-11.849, 0.294, -15.637)
-scale = Vector3(1.91, 1.91, 1.91)
+[node name="Mangrove016" parent="Scenery/NorthWest" index="11" unique_id=20285228 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.91, 0, 0, 0, 1.91, 0, 0, 0, 1.91, -11.849, 0.294, -15.637)
 wind_phase_offset = 1.13
-ground_shadow = true
 
-[node name="Mangrove018" parent="Scenery/NorthWest" instance=ExtResource("3_mangrove")]
-position = Vector3(-8.369, 0.294, -15.309)
-scale = Vector3(2.08, 2.08, 2.08)
+[node name="Mangrove018" parent="Scenery/NorthWest" index="12" unique_id=511404510 instance=ExtResource("3_mangrove")]
+transform = Transform3D(2.08, 0, 0, 0, 2.08, 0, 0, 0, 2.08, -8.369, 0.294, -15.309)
 wind_phase_offset = 4.95
 ground_shadow = false
 
-[node name="Mangrove020" parent="Scenery/NorthWest" instance=ExtResource("3_mangrove")]
-position = Vector3(-4.712, 0.294, -15.599)
-scale = Vector3(2.07, 2.07, 2.07)
+[node name="Mangrove020" parent="Scenery/NorthWest" index="13" unique_id=451680834 instance=ExtResource("3_mangrove")]
+transform = Transform3D(2.07, 0, 0, 0, 2.07, 0, 0, 0, 2.07, -4.712, 0.294, -15.599)
 wind_phase_offset = 5.62
 ground_shadow = false
 
-[node name="Mangrove021" parent="Scenery/NorthWest" instance=ExtResource("3_mangrove")]
-position = Vector3(-14.931, 0.294, -13.418)
-scale = Vector3(1.95, 1.95, 1.95)
+[node name="Mangrove021" parent="Scenery/NorthWest" index="14" unique_id=785239251 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.95, 0, 0, 0, 1.95, 0, 0, 0, 1.95, -14.931, 0.294, -13.418)
 wind_phase_offset = 4.79
 ground_shadow = false
 
-[node name="Mangrove022" parent="Scenery/NorthWest" instance=ExtResource("3_mangrove")]
-position = Vector3(-12.931, 0.294, -13.774)
-scale = Vector3(1.95, 1.95, 1.95)
+[node name="Mangrove022" parent="Scenery/NorthWest" index="15" unique_id=1357683799 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.95, 0, 0, 0, 1.95, 0, 0, 0, 1.95, -12.931, 0.294, -13.774)
 wind_phase_offset = 1.41
-ground_shadow = true
 
-[node name="Mangrove024" parent="Scenery/NorthWest" instance=ExtResource("3_mangrove")]
-position = Vector3(-9.376, 0.294, -13.602)
-scale = Vector3(1.87, 1.87, 1.87)
+[node name="Mangrove024" parent="Scenery/NorthWest" index="16" unique_id=195167242 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.87, 0, 0, 0, 1.87, 0, 0, 0, 1.87, -9.376, 0.294, -13.602)
 wind_phase_offset = 6.04
 ground_shadow = false
 
-[node name="Mangrove025" parent="Scenery/NorthWest" instance=ExtResource("3_mangrove")]
-position = Vector3(-7.253, 0.294, -13.447)
-scale = Vector3(2.00, 2.00, 2.00)
-wind_phase_offset = 2.80
-ground_shadow = true
+[node name="Mangrove025" parent="Scenery/NorthWest" index="17" unique_id=627572389 instance=ExtResource("3_mangrove")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -7.253, 0.294, -13.447)
+wind_phase_offset = 2.8
 
-[node name="Mangrove027" parent="Scenery/NorthWest" instance=ExtResource("3_mangrove")]
-position = Vector3(-3.747, 0.294, -13.413)
-scale = Vector3(2.14, 2.14, 2.14)
-wind_phase_offset = 5.70
+[node name="Mangrove027" parent="Scenery/NorthWest" index="18" unique_id=1728703519 instance=ExtResource("3_mangrove")]
+transform = Transform3D(2.14, 0, 0, 0, 2.14, 0, 0, 0, 2.14, -3.747, 0.294, -13.413)
+wind_phase_offset = 5.7
 ground_shadow = false
 
-[node name="Melaleuca030" parent="Scenery/NorthWest" instance=ExtResource("2_melaleuca")]
-position = Vector3(-12.014, 0.294, -11.793)
-scale = Vector3(1.82, 1.82, 1.82)
+[node name="Melaleuca030" parent="Scenery/NorthWest" index="19" unique_id=443848054 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.82, 0, 0, 0, 1.82, 0, 0, 0, 1.82, -12.014, 0.294, -11.793)
 wind_phase_offset = 0.17
 ground_shadow = false
 
-[node name="Mangrove032" parent="Scenery/NorthWest" instance=ExtResource("3_mangrove")]
-position = Vector3(-8.166, 0.294, -11.589)
-scale = Vector3(1.97, 1.97, 1.97)
+[node name="Mangrove032" parent="Scenery/NorthWest" index="20" unique_id=2082725001 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.97, 0, 0, 0, 1.97, 0, 0, 0, 1.97, -8.166, 0.294, -11.589)
 wind_phase_offset = 2.74
 ground_shadow = false
 
-[node name="Melaleuca034" parent="Scenery/NorthWest" instance=ExtResource("2_melaleuca")]
-position = Vector3(-4.680, 0.294, -11.885)
-scale = Vector3(1.92, 1.92, 1.92)
+[node name="Melaleuca034" parent="Scenery/NorthWest" index="21" unique_id=1723882409 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.92, 0, 0, 0, 1.92, 0, 0, 0, 1.92, -4.68, 0.294, -11.885)
 wind_phase_offset = 1.62
-ground_shadow = true
 
-[node name="Mangrove035" parent="Scenery/NorthWest" instance=ExtResource("3_mangrove")]
-position = Vector3(-16.660, 0.294, -9.762)
-scale = Vector3(2.14, 2.14, 2.14)
+[node name="Mangrove035" parent="Scenery/NorthWest" index="22" unique_id=638708928 instance=ExtResource("3_mangrove")]
+transform = Transform3D(2.14, 0, 0, 0, 2.14, 0, 0, 0, 2.14, -16.66, 0.294, -9.762)
 wind_phase_offset = 5.15
 ground_shadow = false
 
-[node name="Mangrove036" parent="Scenery/NorthWest" instance=ExtResource("3_mangrove")]
-position = Vector3(-14.674, 0.294, -9.997)
-scale = Vector3(1.88, 1.88, 1.88)
+[node name="Mangrove036" parent="Scenery/NorthWest" index="23" unique_id=752416869 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.88, 0, 0, 0, 1.88, 0, 0, 0, 1.88, -14.674, 0.294, -9.997)
 wind_phase_offset = 2.77
 ground_shadow = false
 
-[node name="Mangrove038" parent="Scenery/NorthWest" instance=ExtResource("3_mangrove")]
-position = Vector3(-11.154, 0.294, -9.747)
-scale = Vector3(1.86, 1.86, 1.86)
+[node name="Mangrove038" parent="Scenery/NorthWest" index="24" unique_id=433576161 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.86, 0, 0, 0, 1.86, 0, 0, 0, 1.86, -11.154, 0.294, -9.747)
 wind_phase_offset = 5.12
 ground_shadow = false
 
-[node name="Melaleuca041" parent="Scenery/NorthWest" instance=ExtResource("2_melaleuca")]
-position = Vector3(-5.763, 0.294, -9.815)
-scale = Vector3(2.10, 2.10, 2.10)
+[node name="Melaleuca041" parent="Scenery/NorthWest" index="25" unique_id=806603049 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(2.1, 0, 0, 0, 2.1, 0, 0, 0, 2.1, -5.763, 0.294, -9.815)
 wind_phase_offset = 3.06
 ground_shadow = false
 
-[node name="Melaleuca042" parent="Scenery/NorthWest" instance=ExtResource("2_melaleuca")]
-position = Vector3(-17.549, 0.294, -8.024)
-scale = Vector3(2.14, 2.14, 2.14)
+[node name="Melaleuca042" parent="Scenery/NorthWest" index="26" unique_id=2146415558 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(2.14, 0, 0, 0, 2.14, 0, 0, 0, 2.14, -17.549, 0.294, -8.024)
 wind_phase_offset = 3.44
 ground_shadow = false
 
-[node name="Mangrove044" parent="Scenery/NorthWest" instance=ExtResource("3_mangrove")]
-position = Vector3(-13.850, 0.294, -8.270)
-scale = Vector3(1.85, 1.85, 1.85)
+[node name="Mangrove044" parent="Scenery/NorthWest" index="27" unique_id=1647168672 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.85, 0, 0, 0, 1.85, 0, 0, 0, 1.85, -13.85, 0.294, -8.27)
 wind_phase_offset = 4.53
 ground_shadow = false
 
-[node name="Melaleuca047" parent="Scenery/NorthWest" instance=ExtResource("2_melaleuca")]
-position = Vector3(-8.412, 0.294, -8.244)
-scale = Vector3(2.09, 2.09, 2.09)
+[node name="Melaleuca047" parent="Scenery/NorthWest" index="28" unique_id=1979397075 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(2.09, 0, 0, 0, 2.09, 0, 0, 0, 2.09, -8.412, 0.294, -8.244)
 wind_phase_offset = 3.53
 ground_shadow = false
 
-[node name="Mangrove050" parent="Scenery/NorthWest" instance=ExtResource("3_mangrove")]
-position = Vector3(-14.970, 0.294, -6.290)
-scale = Vector3(1.82, 1.82, 1.82)
+[node name="Mangrove050" parent="Scenery/NorthWest" index="29" unique_id=1036194355 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.82, 0, 0, 0, 1.82, 0, 0, 0, 1.82, -14.97, 0.294, -6.29)
 wind_phase_offset = 4.42
 ground_shadow = false
 
-[node name="Melaleuca051" parent="Scenery/NorthWest" instance=ExtResource("2_melaleuca")]
-position = Vector3(-12.937, 0.294, -6.324)
-scale = Vector3(2.09, 2.09, 2.09)
-wind_phase_offset = 3.50
+[node name="Melaleuca051" parent="Scenery/NorthWest" index="30" unique_id=443106458 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(2.09, 0, 0, 0, 2.09, 0, 0, 0, 2.09, -12.937, 0.294, -6.324)
+wind_phase_offset = 3.5
 ground_shadow = false
 
-[node name="Mangrove053" parent="Scenery/NorthWest" instance=ExtResource("3_mangrove")]
-position = Vector3(-9.403, 0.294, -6.345)
-scale = Vector3(1.98, 1.98, 1.98)
+[node name="Mangrove053" parent="Scenery/NorthWest" index="31" unique_id=98422387 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.98, 0, 0, 0, 1.98, 0, 0, 0, 1.98, -9.403, 0.294, -6.345)
 wind_phase_offset = 3.57
 ground_shadow = false
 
-[node name="Mangrove054" parent="Scenery/NorthWest" instance=ExtResource("3_mangrove")]
-position = Vector3(-17.618, 0.294, -4.563)
-scale = Vector3(1.93, 1.93, 1.93)
+[node name="Mangrove054" parent="Scenery/NorthWest" index="32" unique_id=717335762 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.93, 0, 0, 0, 1.93, 0, 0, 0, 1.93, -17.618, 0.294, -4.563)
 wind_phase_offset = 4.96
 ground_shadow = false
 
-[node name="Melaleuca055" parent="Scenery/NorthWest" instance=ExtResource("2_melaleuca")]
-position = Vector3(-15.712, 0.294, -4.552)
-scale = Vector3(1.90, 1.90, 1.90)
+[node name="Melaleuca055" parent="Scenery/NorthWest" index="33" unique_id=1506899002 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.9, 0, 0, 0, 1.9, 0, 0, 0, 1.9, -15.712, 0.294, -4.552)
 wind_phase_offset = 3.82
-ground_shadow = true
 
-[node name="Mangrove056" parent="Scenery/NorthWest" instance=ExtResource("3_mangrove")]
-position = Vector3(-13.746, 0.294, -4.393)
-scale = Vector3(2.12, 2.12, 2.12)
+[node name="Mangrove056" parent="Scenery/NorthWest" index="34" unique_id=128490424 instance=ExtResource("3_mangrove")]
+transform = Transform3D(2.12, 0, 0, 0, 2.12, 0, 0, 0, 2.12, -13.746, 0.294, -4.393)
 wind_phase_offset = 4.64
 ground_shadow = false
 
-[node name="Mangrove057" parent="Scenery/NorthWest" instance=ExtResource("3_mangrove")]
-position = Vector3(-11.987, 0.294, -4.511)
-scale = Vector3(1.89, 1.89, 1.89)
+[node name="Mangrove057" parent="Scenery/NorthWest" index="35" unique_id=1175615652 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.89, 0, 0, 0, 1.89, 0, 0, 0, 1.89, -11.987, 0.294, -4.511)
 wind_phase_offset = 0.15
 ground_shadow = false
 
-[node name="Melaleuca058" parent="Scenery/NorthWest" instance=ExtResource("2_melaleuca")]
-position = Vector3(-10.014, 0.294, -4.274)
-scale = Vector3(1.81, 1.81, 1.81)
+[node name="Melaleuca058" parent="Scenery/NorthWest" index="36" unique_id=1762619624 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.81, 0, 0, 0, 1.81, 0, 0, 0, 1.81, -10.014, 0.294, -4.274)
 wind_phase_offset = 0.38
-ground_shadow = true
 
-[node name="NorthEast" type="Node3D" parent="Scenery"]
+[node name="NorthEast" type="Node3D" parent="Scenery" index="2" unique_id=2142486452]
 
-[node name="Mangrove001" parent="Scenery/NorthEast" instance=ExtResource("3_mangrove")]
-position = Vector3(3.510, 0.294, -20.984)
-scale = Vector3(1.89, 1.89, 1.89)
+[node name="Mangrove001" parent="Scenery/NorthEast" index="0" unique_id=2072087992 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.89, 0, 0, 0, 1.89, 0, 0, 0, 1.89, 3.51, 0.294, -20.984)
 wind_phase_offset = 5.43
-ground_shadow = true
 
-[node name="Mangrove002" parent="Scenery/NorthEast" instance=ExtResource("3_mangrove")]
-position = Vector3(5.484, 0.294, -21.020)
-scale = Vector3(1.92, 1.92, 1.92)
+[node name="Mangrove002" parent="Scenery/NorthEast" index="1" unique_id=813342012 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.92, 0, 0, 0, 1.92, 0, 0, 0, 1.92, 5.484, 0.294, -21.02)
 wind_phase_offset = 1.99
 ground_shadow = false
 
-[node name="Mangrove003" parent="Scenery/NorthEast" instance=ExtResource("3_mangrove")]
-position = Vector3(7.483, 0.294, -20.828)
-scale = Vector3(1.92, 1.92, 1.92)
+[node name="Mangrove003" parent="Scenery/NorthEast" index="2" unique_id=410853506 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.92, 0, 0, 0, 1.92, 0, 0, 0, 1.92, 7.483, 0.294, -20.828)
 wind_phase_offset = 3.95
 ground_shadow = false
 
-[node name="Mangrove004" parent="Scenery/NorthEast" instance=ExtResource("3_mangrove")]
-position = Vector3(9.412, 0.294, -20.883)
-scale = Vector3(2.14, 2.14, 2.14)
+[node name="Mangrove004" parent="Scenery/NorthEast" index="3" unique_id=354819642 instance=ExtResource("3_mangrove")]
+transform = Transform3D(2.14, 0, 0, 0, 2.14, 0, 0, 0, 2.14, 9.412, 0.294, -20.883)
 wind_phase_offset = 5.76
-ground_shadow = true
 
-[node name="Mangrove006" parent="Scenery/NorthEast" instance=ExtResource("3_mangrove")]
-position = Vector3(6.443, 0.294, -19.268)
-scale = Vector3(2.11, 2.11, 2.11)
+[node name="Mangrove006" parent="Scenery/NorthEast" index="4" unique_id=1514621525 instance=ExtResource("3_mangrove")]
+transform = Transform3D(2.11, 0, 0, 0, 2.11, 0, 0, 0, 2.11, 6.443, 0.294, -19.268)
 wind_phase_offset = 5.39
 ground_shadow = false
 
-[node name="Mangrove009" parent="Scenery/NorthEast" instance=ExtResource("3_mangrove")]
-position = Vector3(11.871, 0.294, -18.980)
-scale = Vector3(1.97, 1.97, 1.97)
+[node name="Mangrove009" parent="Scenery/NorthEast" index="5" unique_id=340031034 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.97, 0, 0, 0, 1.97, 0, 0, 0, 1.97, 11.871, 0.294, -18.98)
 wind_phase_offset = 5.19
 ground_shadow = false
 
-[node name="Melaleuca010" parent="Scenery/NorthEast" instance=ExtResource("2_melaleuca")]
-position = Vector3(3.519, 0.294, -17.208)
-scale = Vector3(2.04, 2.04, 2.04)
+[node name="Melaleuca010" parent="Scenery/NorthEast" index="6" unique_id=567356911 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(2.04, 0, 0, 0, 2.04, 0, 0, 0, 2.04, 3.519, 0.294, -17.208)
 wind_phase_offset = 5.56
-ground_shadow = true
 
-[node name="Melaleuca012" parent="Scenery/NorthEast" instance=ExtResource("2_melaleuca")]
-position = Vector3(7.312, 0.294, -17.405)
-scale = Vector3(1.98, 1.98, 1.98)
+[node name="Melaleuca012" parent="Scenery/NorthEast" index="7" unique_id=1721335773 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.98, 0, 0, 0, 1.98, 0, 0, 0, 1.98, 7.312, 0.294, -17.405)
 wind_phase_offset = 5.39
 ground_shadow = false
 
-[node name="Mangrove013" parent="Scenery/NorthEast" instance=ExtResource("3_mangrove")]
-position = Vector3(9.181, 0.294, -17.395)
-scale = Vector3(2.12, 2.12, 2.12)
+[node name="Mangrove013" parent="Scenery/NorthEast" index="8" unique_id=1978185108 instance=ExtResource("3_mangrove")]
+transform = Transform3D(2.12, 0, 0, 0, 2.12, 0, 0, 0, 2.12, 9.181, 0.294, -17.395)
 wind_phase_offset = 2.88
-ground_shadow = true
 
-[node name="Mangrove015" parent="Scenery/NorthEast" instance=ExtResource("3_mangrove")]
-position = Vector3(12.913, 0.294, -17.212)
-scale = Vector3(2.03, 2.03, 2.03)
+[node name="Mangrove015" parent="Scenery/NorthEast" index="9" unique_id=2121476384 instance=ExtResource("3_mangrove")]
+transform = Transform3D(2.03, 0, 0, 0, 2.03, 0, 0, 0, 2.03, 12.913, 0.294, -17.212)
 wind_phase_offset = 4.33
 ground_shadow = false
 
-[node name="Mangrove016" parent="Scenery/NorthEast" instance=ExtResource("3_mangrove")]
-position = Vector3(4.613, 0.294, -15.620)
-scale = Vector3(2.04, 2.04, 2.04)
+[node name="Mangrove016" parent="Scenery/NorthEast" index="10" unique_id=255146799 instance=ExtResource("3_mangrove")]
+transform = Transform3D(2.04, 0, 0, 0, 2.04, 0, 0, 0, 2.04, 4.613, 0.294, -15.62)
 wind_phase_offset = 0.66
-ground_shadow = true
 
-[node name="Melaleuca018" parent="Scenery/NorthEast" instance=ExtResource("2_melaleuca")]
-position = Vector3(8.230, 0.294, -15.346)
-scale = Vector3(1.80, 1.80, 1.80)
+[node name="Melaleuca018" parent="Scenery/NorthEast" index="11" unique_id=979060203 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 8.23, 0.294, -15.346)
 wind_phase_offset = 2.56
 ground_shadow = false
 
-[node name="Melaleuca019" parent="Scenery/NorthEast" instance=ExtResource("2_melaleuca")]
-position = Vector3(10.110, 0.294, -15.645)
-scale = Vector3(1.94, 1.94, 1.94)
+[node name="Melaleuca019" parent="Scenery/NorthEast" index="12" unique_id=1192074474 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.94, 0, 0, 0, 1.94, 0, 0, 0, 1.94, 10.11, 0.294, -15.645)
 wind_phase_offset = 5.49
-ground_shadow = true
 
-[node name="Mangrove021" parent="Scenery/NorthEast" instance=ExtResource("3_mangrove")]
-position = Vector3(14.082, 0.294, -15.351)
-scale = Vector3(1.93, 1.93, 1.93)
+[node name="Mangrove021" parent="Scenery/NorthEast" index="13" unique_id=899973380 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.93, 0, 0, 0, 1.93, 0, 0, 0, 1.93, 14.082, 0.294, -15.351)
 wind_phase_offset = 5.09
 ground_shadow = false
 
-[node name="Melaleuca022" parent="Scenery/NorthEast" instance=ExtResource("2_melaleuca")]
-position = Vector3(3.773, 0.294, -13.436)
-scale = Vector3(2.10, 2.10, 2.10)
+[node name="Melaleuca022" parent="Scenery/NorthEast" index="14" unique_id=1116489207 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(2.1, 0, 0, 0, 2.1, 0, 0, 0, 2.1, 3.773, 0.294, -13.436)
 wind_phase_offset = 0.12
-ground_shadow = true
 
-[node name="Mangrove023" parent="Scenery/NorthEast" instance=ExtResource("3_mangrove")]
-position = Vector3(5.707, 0.294, -13.719)
-scale = Vector3(2.11, 2.11, 2.11)
+[node name="Mangrove023" parent="Scenery/NorthEast" index="15" unique_id=1669064229 instance=ExtResource("3_mangrove")]
+transform = Transform3D(2.11, 0, 0, 0, 2.11, 0, 0, 0, 2.11, 5.707, 0.294, -13.719)
 wind_phase_offset = 3.06
 ground_shadow = false
 
-[node name="Melaleuca025" parent="Scenery/NorthEast" instance=ExtResource("2_melaleuca")]
-position = Vector3(9.273, 0.294, -13.516)
-scale = Vector3(2.11, 2.11, 2.11)
-wind_phase_offset = 2.00
-ground_shadow = true
+[node name="Melaleuca025" parent="Scenery/NorthEast" index="16" unique_id=2059533190 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(2.11, 0, 0, 0, 2.11, 0, 0, 0, 2.11, 9.273, 0.294, -13.516)
+wind_phase_offset = 2.0
 
-[node name="Mangrove028" parent="Scenery/NorthEast" instance=ExtResource("3_mangrove")]
-position = Vector3(14.634, 0.294, -13.436)
-scale = Vector3(2.03, 2.03, 2.03)
+[node name="Mangrove028" parent="Scenery/NorthEast" index="17" unique_id=104804188 instance=ExtResource("3_mangrove")]
+transform = Transform3D(2.03, 0, 0, 0, 2.03, 0, 0, 0, 2.03, 14.634, 0.294, -13.436)
 wind_phase_offset = 3.24
-ground_shadow = true
 
-[node name="Mangrove029" parent="Scenery/NorthEast" instance=ExtResource("3_mangrove")]
-position = Vector3(4.743, 0.294, -11.954)
-scale = Vector3(1.87, 1.87, 1.87)
+[node name="Mangrove029" parent="Scenery/NorthEast" index="18" unique_id=1793803168 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.87, 0, 0, 0, 1.87, 0, 0, 0, 1.87, 4.743, 0.294, -11.954)
 wind_phase_offset = 4.47
 ground_shadow = false
 
-[node name="Melaleuca033" parent="Scenery/NorthEast" instance=ExtResource("2_melaleuca")]
-position = Vector3(11.970, 0.294, -11.884)
-scale = Vector3(2.02, 2.02, 2.02)
+[node name="Melaleuca033" parent="Scenery/NorthEast" index="19" unique_id=1137449939 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(2.02, 0, 0, 0, 2.02, 0, 0, 0, 2.02, 11.97, 0.294, -11.884)
 wind_phase_offset = 5.22
 ground_shadow = false
 
-[node name="Mangrove035" parent="Scenery/NorthEast" instance=ExtResource("3_mangrove")]
-position = Vector3(15.858, 0.294, -11.673)
-scale = Vector3(1.92, 1.92, 1.92)
+[node name="Mangrove035" parent="Scenery/NorthEast" index="20" unique_id=779909692 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.92, 0, 0, 0, 1.92, 0, 0, 0, 1.92, 15.858, 0.294, -11.673)
 wind_phase_offset = 5.62
 ground_shadow = false
 
-[node name="Mangrove036" parent="Scenery/NorthEast" instance=ExtResource("3_mangrove")]
-position = Vector3(5.369, 0.294, -9.863)
-scale = Vector3(2.10, 2.10, 2.10)
+[node name="Mangrove036" parent="Scenery/NorthEast" index="21" unique_id=545010985 instance=ExtResource("3_mangrove")]
+transform = Transform3D(2.1, 0, 0, 0, 2.1, 0, 0, 0, 2.1, 5.369, 0.294, -9.863)
 wind_phase_offset = 4.44
 ground_shadow = false
 
-[node name="Melaleuca039" parent="Scenery/NorthEast" instance=ExtResource("2_melaleuca")]
-position = Vector3(11.198, 0.294, -9.842)
-scale = Vector3(2.00, 2.00, 2.00)
+[node name="Melaleuca039" parent="Scenery/NorthEast" index="22" unique_id=798416387 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 11.198, 0.294, -9.842)
 wind_phase_offset = 4.67
 ground_shadow = false
 
-[node name="Melaleuca041" parent="Scenery/NorthEast" instance=ExtResource("2_melaleuca")]
-position = Vector3(14.603, 0.294, -9.877)
-scale = Vector3(2.06, 2.06, 2.06)
+[node name="Melaleuca041" parent="Scenery/NorthEast" index="23" unique_id=1244690768 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(2.06, 0, 0, 0, 2.06, 0, 0, 0, 2.06, 14.603, 0.294, -9.877)
 wind_phase_offset = 2.41
 ground_shadow = false
 
-[node name="Melaleuca043" parent="Scenery/NorthEast" instance=ExtResource("2_melaleuca")]
-position = Vector3(8.449, 0.294, -8.243)
-scale = Vector3(2.08, 2.08, 2.08)
+[node name="Melaleuca043" parent="Scenery/NorthEast" index="24" unique_id=1196692934 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(2.08, 0, 0, 0, 2.08, 0, 0, 0, 2.08, 8.449, 0.294, -8.243)
 wind_phase_offset = 3.85
-ground_shadow = true
 
-[node name="Mangrove045" parent="Scenery/NorthEast" instance=ExtResource("3_mangrove")]
-position = Vector3(11.801, 0.294, -7.879)
-scale = Vector3(2.10, 2.10, 2.10)
+[node name="Mangrove045" parent="Scenery/NorthEast" index="25" unique_id=1525521785 instance=ExtResource("3_mangrove")]
+transform = Transform3D(2.1, 0, 0, 0, 2.1, 0, 0, 0, 2.1, 11.801, 0.294, -7.879)
 wind_phase_offset = 3.38
 ground_shadow = false
 
-[node name="Mangrove046" parent="Scenery/NorthEast" instance=ExtResource("3_mangrove")]
-position = Vector3(13.934, 0.294, -8.008)
-scale = Vector3(1.82, 1.82, 1.82)
+[node name="Mangrove046" parent="Scenery/NorthEast" index="26" unique_id=996873751 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.82, 0, 0, 0, 1.82, 0, 0, 0, 1.82, 13.934, 0.294, -8.008)
 wind_phase_offset = 5.05
-ground_shadow = true
 
-[node name="Mangrove048" parent="Scenery/NorthEast" instance=ExtResource("3_mangrove")]
-position = Vector3(17.479, 0.294, -7.856)
-scale = Vector3(2.14, 2.14, 2.14)
+[node name="Mangrove048" parent="Scenery/NorthEast" index="27" unique_id=603848935 instance=ExtResource("3_mangrove")]
+transform = Transform3D(2.14, 0, 0, 0, 2.14, 0, 0, 0, 2.14, 17.479, 0.294, -7.856)
 wind_phase_offset = 3.56
 ground_shadow = false
 
-[node name="Melaleuca051" parent="Scenery/NorthEast" instance=ExtResource("2_melaleuca")]
-position = Vector3(15.023, 0.294, -6.243)
-scale = Vector3(1.90, 1.90, 1.90)
+[node name="Melaleuca051" parent="Scenery/NorthEast" index="28" unique_id=1342785566 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.9, 0, 0, 0, 1.9, 0, 0, 0, 1.9, 15.023, 0.294, -6.243)
 wind_phase_offset = 5.33
 ground_shadow = false
 
-[node name="Melaleuca054" parent="Scenery/NorthEast" instance=ExtResource("2_melaleuca")]
-position = Vector3(11.882, 0.294, -4.479)
-scale = Vector3(2.08, 2.08, 2.08)
+[node name="Melaleuca054" parent="Scenery/NorthEast" index="29" unique_id=1740956393 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(2.08, 0, 0, 0, 2.08, 0, 0, 0, 2.08, 11.882, 0.294, -4.479)
 wind_phase_offset = 6.03
 ground_shadow = false
 
-[node name="Mangrove055" parent="Scenery/NorthEast" instance=ExtResource("3_mangrove")]
-position = Vector3(13.668, 0.294, -4.287)
-scale = Vector3(2.01, 2.01, 2.01)
+[node name="Mangrove055" parent="Scenery/NorthEast" index="30" unique_id=1620016411 instance=ExtResource("3_mangrove")]
+transform = Transform3D(2.01, 0, 0, 0, 2.01, 0, 0, 0, 2.01, 13.668, 0.294, -4.287)
 wind_phase_offset = 2.11
-ground_shadow = true
 
-[node name="Mangrove056" parent="Scenery/NorthEast" instance=ExtResource("3_mangrove")]
-position = Vector3(15.747, 0.294, -4.155)
-scale = Vector3(2.01, 2.01, 2.01)
+[node name="Mangrove056" parent="Scenery/NorthEast" index="31" unique_id=1143861981 instance=ExtResource("3_mangrove")]
+transform = Transform3D(2.01, 0, 0, 0, 2.01, 0, 0, 0, 2.01, 15.747, 0.294, -4.155)
 wind_phase_offset = 1.52
 ground_shadow = false
 
-[node name="Mangrove057" parent="Scenery/NorthEast" instance=ExtResource("3_mangrove")]
-position = Vector3(17.509, 0.294, -4.534)
-scale = Vector3(1.93, 1.93, 1.93)
+[node name="Mangrove057" parent="Scenery/NorthEast" index="32" unique_id=2010810204 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.93, 0, 0, 0, 1.93, 0, 0, 0, 1.93, 17.509, 0.294, -4.534)
 wind_phase_offset = 5.24
 ground_shadow = false
 
-[node name="South" type="Node3D" parent="Scenery"]
+[node name="South" type="Node3D" parent="Scenery" index="3" unique_id=201031888]
 
-[node name="Melaleuca001" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(-18.660, 0.294, 4.901)
-scale = Vector3(2.09, 2.09, 2.09)
+[node name="Melaleuca001" parent="Scenery/South" index="0" unique_id=1339906797 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(2.09, 0, 0, 0, 2.09, 0, 0, 0, 2.09, -18.66, 0.294, 4.901)
 wind_phase_offset = 5.87
-ground_shadow = true
 
-[node name="Mangrove003" parent="Scenery/South" instance=ExtResource("3_mangrove")]
-position = Vector3(-14.689, 0.294, 5.009)
-scale = Vector3(2.00, 2.00, 2.00)
+[node name="Mangrove003" parent="Scenery/South" index="1" unique_id=632747611 instance=ExtResource("3_mangrove")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -14.689, 0.294, 5.009)
 wind_phase_offset = 5.37
 ground_shadow = false
 
-[node name="Melaleuca005" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(-11.210, 0.294, 4.930)
-scale = Vector3(1.86, 1.86, 1.86)
+[node name="Melaleuca005" parent="Scenery/South" index="2" unique_id=740601893 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.86, 0, 0, 0, 1.86, 0, 0, 0, 1.86, -11.21, 0.294, 4.93)
 wind_phase_offset = 4.95
 ground_shadow = false
 
-[node name="Mangrove006" parent="Scenery/South" instance=ExtResource("3_mangrove")]
-position = Vector3(10.933, 0.294, 4.830)
-scale = Vector3(1.93, 1.93, 1.93)
+[node name="Mangrove006" parent="Scenery/South" index="3" unique_id=1113116013 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.93, 0, 0, 0, 1.93, 0, 0, 0, 1.93, 10.933, 0.294, 4.83)
 wind_phase_offset = 2.66
 ground_shadow = false
 
-[node name="Mangrove008" parent="Scenery/South" instance=ExtResource("3_mangrove")]
-position = Vector3(14.717, 0.294, 4.804)
-scale = Vector3(1.84, 1.84, 1.84)
+[node name="Mangrove008" parent="Scenery/South" index="4" unique_id=228201661 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.84, 0, 0, 0, 1.84, 0, 0, 0, 1.84, 14.717, 0.294, 4.804)
 wind_phase_offset = 0.15
 ground_shadow = false
 
-[node name="Melaleuca009" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(16.625, 0.294, 4.980)
-scale = Vector3(1.97, 1.97, 1.97)
+[node name="Melaleuca009" parent="Scenery/South" index="5" unique_id=1206868970 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.97, 0, 0, 0, 1.97, 0, 0, 0, 1.97, 16.625, 0.294, 4.98)
 wind_phase_offset = 5.85
 ground_shadow = false
 
-[node name="Mangrove010" parent="Scenery/South" instance=ExtResource("3_mangrove")]
-position = Vector3(18.512, 0.294, 5.033)
-scale = Vector3(2.09, 2.09, 2.09)
+[node name="Mangrove010" parent="Scenery/South" index="6" unique_id=530137392 instance=ExtResource("3_mangrove")]
+transform = Transform3D(2.09, 0, 0, 0, 2.09, 0, 0, 0, 2.09, 18.512, 0.294, 5.033)
 wind_phase_offset = 4.84
-ground_shadow = true
 
-[node name="Melaleuca012" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(-15.704, 0.294, 6.858)
-scale = Vector3(2.04, 2.04, 2.04)
-wind_phase_offset = 2.40
+[node name="Melaleuca012" parent="Scenery/South" index="7" unique_id=1021079155 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(2.04, 0, 0, 0, 2.04, 0, 0, 0, 2.04, -15.704, 0.294, 6.858)
+wind_phase_offset = 2.4
 ground_shadow = false
 
-[node name="Mangrove013" parent="Scenery/South" instance=ExtResource("3_mangrove")]
-position = Vector3(-13.729, 0.294, 6.704)
-scale = Vector3(2.09, 2.09, 2.09)
+[node name="Mangrove013" parent="Scenery/South" index="8" unique_id=324073684 instance=ExtResource("3_mangrove")]
+transform = Transform3D(2.09, 0, 0, 0, 2.09, 0, 0, 0, 2.09, -13.729, 0.294, 6.704)
 wind_phase_offset = 1.81
-ground_shadow = true
 
-[node name="Mangrove015" parent="Scenery/South" instance=ExtResource("3_mangrove")]
-position = Vector3(-10.060, 0.294, 6.888)
-scale = Vector3(1.82, 1.82, 1.82)
+[node name="Mangrove015" parent="Scenery/South" index="9" unique_id=193150788 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.82, 0, 0, 0, 1.82, 0, 0, 0, 1.82, -10.06, 0.294, 6.888)
 wind_phase_offset = 0.56
 ground_shadow = false
 
-[node name="Melaleuca016" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(10.290, 0.294, 6.965)
-scale = Vector3(1.97, 1.97, 1.97)
+[node name="Melaleuca016" parent="Scenery/South" index="10" unique_id=1665600784 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.97, 0, 0, 0, 1.97, 0, 0, 0, 1.97, 10.29, 0.294, 6.965)
 wind_phase_offset = 4.79
-ground_shadow = true
 
-[node name="Mangrove018" parent="Scenery/South" instance=ExtResource("3_mangrove")]
-position = Vector3(13.929, 0.294, 6.902)
-scale = Vector3(2.02, 2.02, 2.02)
+[node name="Mangrove018" parent="Scenery/South" index="11" unique_id=847254740 instance=ExtResource("3_mangrove")]
+transform = Transform3D(2.02, 0, 0, 0, 2.02, 0, 0, 0, 2.02, 13.929, 0.294, 6.902)
 wind_phase_offset = 4.68
 ground_shadow = false
 
-[node name="Melaleuca019" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(15.950, 0.294, 6.961)
-scale = Vector3(1.90, 1.90, 1.90)
+[node name="Melaleuca019" parent="Scenery/South" index="12" unique_id=1687990298 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.9, 0, 0, 0, 1.9, 0, 0, 0, 1.9, 15.95, 0.294, 6.961)
 wind_phase_offset = 6.26
-ground_shadow = true
 
-[node name="Melaleuca021" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(-18.538, 0.294, 8.495)
-scale = Vector3(1.57, 1.57, 1.57)
+[node name="Melaleuca021" parent="Scenery/South" index="13" unique_id=503912888 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.57, 0, 0, 0, 1.57, 0, 0, 0, 1.57, -18.538, 0.294, 8.495)
 wind_phase_offset = 4.48
 ground_shadow = false
 
-[node name="Melaleuca023" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(-14.985, 0.294, 8.809)
-scale = Vector3(1.53, 1.53, 1.53)
-wind_phase_offset = 1.40
+[node name="Melaleuca023" parent="Scenery/South" index="14" unique_id=2100313423 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.53, 0, 0, 0, 1.53, 0, 0, 0, 1.53, -14.985, 0.294, 8.809)
+wind_phase_offset = 1.4
 ground_shadow = false
 
-[node name="Melaleuca024" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(-13.077, 0.294, 8.536)
-scale = Vector3(1.46, 1.46, 1.46)
+[node name="Melaleuca024" parent="Scenery/South" index="15" unique_id=1867138613 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.46, 0, 0, 0, 1.46, 0, 0, 0, 1.46, -13.077, 0.294, 8.536)
 wind_phase_offset = 3.95
 ground_shadow = false
 
-[node name="Melaleuca026" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(-9.129, 0.294, 8.711)
-scale = Vector3(1.47, 1.47, 1.47)
-wind_phase_offset = 5.60
+[node name="Melaleuca026" parent="Scenery/South" index="16" unique_id=1877710246 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.47, 0, 0, 0, 1.47, 0, 0, 0, 1.47, -9.129, 0.294, 8.711)
+wind_phase_offset = 5.6
 ground_shadow = false
 
-[node name="Melaleuca027" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(9.431, 0.294, 8.694)
-scale = Vector3(1.51, 1.51, 1.51)
+[node name="Melaleuca027" parent="Scenery/South" index="17" unique_id=213704936 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.51, 0, 0, 0, 1.51, 0, 0, 0, 1.51, 9.431, 0.294, 8.694)
 wind_phase_offset = 5.59
 ground_shadow = false
 
-[node name="Mangrove029" parent="Scenery/South" instance=ExtResource("3_mangrove")]
-position = Vector3(12.767, 0.294, 8.437)
-scale = Vector3(1.42, 1.42, 1.42)
+[node name="Mangrove029" parent="Scenery/South" index="18" unique_id=788017849 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.42, 0, 0, 0, 1.42, 0, 0, 0, 1.42, 12.767, 0.294, 8.437)
 wind_phase_offset = 2.84
 ground_shadow = false
 
-[node name="Melaleuca030" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(14.662, 0.294, 8.818)
-scale = Vector3(1.47, 1.47, 1.47)
+[node name="Melaleuca030" parent="Scenery/South" index="19" unique_id=744491489 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.47, 0, 0, 0, 1.47, 0, 0, 0, 1.47, 14.662, 0.294, 8.818)
 wind_phase_offset = 5.67
 ground_shadow = false
 
-[node name="Mangrove032" parent="Scenery/South" instance=ExtResource("3_mangrove")]
-position = Vector3(18.399, 0.294, 8.782)
-scale = Vector3(1.37, 1.37, 1.37)
+[node name="Mangrove032" parent="Scenery/South" index="20" unique_id=1539735376 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.37, 0, 0, 0, 1.37, 0, 0, 0, 1.37, 18.399, 0.294, 8.782)
 wind_phase_offset = 2.21
 ground_shadow = false
 
-[node name="Melaleuca033" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(-17.764, 0.294, 10.253)
-scale = Vector3(1.57, 1.57, 1.57)
+[node name="Melaleuca033" parent="Scenery/South" index="21" unique_id=385300004 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.57, 0, 0, 0, 1.57, 0, 0, 0, 1.57, -17.764, 0.294, 10.253)
 wind_phase_offset = 3.12
 ground_shadow = false
 
-[node name="Mangrove036" parent="Scenery/South" instance=ExtResource("3_mangrove")]
-position = Vector3(-12.223, 0.294, 10.396)
-scale = Vector3(1.48, 1.48, 1.48)
+[node name="Mangrove036" parent="Scenery/South" index="22" unique_id=1386667034 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.48, 0, 0, 0, 1.48, 0, 0, 0, 1.48, -12.223, 0.294, 10.396)
 wind_phase_offset = 2.74
 ground_shadow = false
 
-[node name="Melaleuca038" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(-8.475, 0.294, 10.606)
-scale = Vector3(1.52, 1.52, 1.52)
+[node name="Melaleuca038" parent="Scenery/South" index="23" unique_id=425377301 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.52, 0, 0, 0, 1.52, 0, 0, 0, 1.52, -8.475, 0.294, 10.606)
 wind_phase_offset = 1.14
 ground_shadow = false
 
-[node name="Melaleuca039" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(-6.620, 0.294, 10.570)
-scale = Vector3(1.56, 1.56, 1.56)
+[node name="Melaleuca039" parent="Scenery/South" index="24" unique_id=910531849 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.56, 0, 0, 0, 1.56, 0, 0, 0, 1.56, -6.62, 0.294, 10.57)
 wind_phase_offset = 0.69
 ground_shadow = false
 
-[node name="Melaleuca040" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(2.685, 0.294, 10.668)
-scale = Vector3(1.38, 1.38, 1.38)
+[node name="Melaleuca040" parent="Scenery/South" index="25" unique_id=70683662 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.38, 0, 0, 0, 1.38, 0, 0, 0, 1.38, 2.685, 0.294, 10.668)
 wind_phase_offset = 3.88
-ground_shadow = true
 
-[node name="Melaleuca041" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(4.795, 0.294, 10.485)
-scale = Vector3(1.54, 1.54, 1.54)
+[node name="Melaleuca041" parent="Scenery/South" index="26" unique_id=2036004875 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.54, 0, 0, 0, 1.54, 0, 0, 0, 1.54, 4.795, 0.294, 10.485)
 wind_phase_offset = 4.21
 ground_shadow = false
 
-[node name="Melaleuca042" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(6.344, 0.294, 10.263)
-scale = Vector3(1.37, 1.37, 1.37)
+[node name="Melaleuca042" parent="Scenery/South" index="27" unique_id=888384285 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.37, 0, 0, 0, 1.37, 0, 0, 0, 1.37, 6.344, 0.294, 10.263)
 wind_phase_offset = 5.95
 ground_shadow = false
 
-[node name="Melaleuca043" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(8.134, 0.294, 10.487)
-scale = Vector3(1.60, 1.60, 1.60)
+[node name="Melaleuca043" parent="Scenery/South" index="28" unique_id=2021011884 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 8.134, 0.294, 10.487)
 wind_phase_offset = 3.54
-ground_shadow = true
 
-[node name="Melaleuca045" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(12.137, 0.294, 10.525)
-scale = Vector3(1.38, 1.38, 1.38)
+[node name="Melaleuca045" parent="Scenery/South" index="29" unique_id=1107118846 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.38, 0, 0, 0, 1.38, 0, 0, 0, 1.38, 12.137, 0.294, 10.525)
 wind_phase_offset = 2.63
 ground_shadow = false
 
-[node name="Melaleuca047" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(15.549, 0.294, 10.594)
-scale = Vector3(1.60, 1.60, 1.60)
+[node name="Melaleuca047" parent="Scenery/South" index="30" unique_id=222540902 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 15.549, 0.294, 10.594)
 wind_phase_offset = 2.97
 ground_shadow = false
 
-[node name="Mangrove049" parent="Scenery/South" instance=ExtResource("3_mangrove")]
-position = Vector3(-18.420, 0.294, 12.445)
-scale = Vector3(1.37, 1.37, 1.37)
+[node name="Mangrove049" parent="Scenery/South" index="31" unique_id=673694862 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.37, 0, 0, 0, 1.37, 0, 0, 0, 1.37, -18.42, 0.294, 12.445)
 wind_phase_offset = 1.14
-ground_shadow = true
 
-[node name="Melaleuca051" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(-14.884, 0.294, 12.335)
-scale = Vector3(1.48, 1.48, 1.48)
+[node name="Melaleuca051" parent="Scenery/South" index="32" unique_id=104954420 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.48, 0, 0, 0, 1.48, 0, 0, 0, 1.48, -14.884, 0.294, 12.335)
 wind_phase_offset = 3.31
 ground_shadow = false
 
-[node name="Melaleuca052" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(-12.849, 0.294, 12.281)
-scale = Vector3(1.45, 1.45, 1.45)
+[node name="Melaleuca052" parent="Scenery/South" index="33" unique_id=1403333719 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.45, 0, 0, 0, 1.45, 0, 0, 0, 1.45, -12.849, 0.294, 12.281)
 wind_phase_offset = 1.99
-ground_shadow = true
 
-[node name="Melaleuca055" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(-7.278, 0.294, 12.295)
-scale = Vector3(1.59, 1.59, 1.59)
-wind_phase_offset = 0.80
-ground_shadow = true
+[node name="Melaleuca055" parent="Scenery/South" index="34" unique_id=748821570 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.59, 0, 0, 0, 1.59, 0, 0, 0, 1.59, -7.278, 0.294, 12.295)
+wind_phase_offset = 0.8
 
-[node name="Mangrove057" parent="Scenery/South" instance=ExtResource("3_mangrove")]
-position = Vector3(-3.650, 0.294, 12.480)
-scale = Vector3(1.47, 1.47, 1.47)
+[node name="Mangrove057" parent="Scenery/South" index="35" unique_id=587887640 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.47, 0, 0, 0, 1.47, 0, 0, 0, 1.47, -3.65, 0.294, 12.48)
 wind_phase_offset = 3.79
 ground_shadow = false
 
-[node name="Melaleuca059" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(-0.092, 0.294, 12.157)
-scale = Vector3(1.41, 1.41, 1.41)
+[node name="Melaleuca059" parent="Scenery/South" index="36" unique_id=1958085781 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.41, 0, 0, 0, 1.41, 0, 0, 0, 1.41, -0.092, 0.294, 12.157)
 wind_phase_offset = 3.75
 ground_shadow = false
 
-[node name="Melaleuca061" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(3.564, 0.294, 12.293)
-scale = Vector3(1.53, 1.53, 1.53)
-wind_phase_offset = 2.80
-ground_shadow = true
+[node name="Melaleuca061" parent="Scenery/South" index="37" unique_id=1439952642 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.53, 0, 0, 0, 1.53, 0, 0, 0, 1.53, 3.564, 0.294, 12.293)
+wind_phase_offset = 2.8
 
-[node name="Melaleuca063" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(7.285, 0.294, 12.467)
-scale = Vector3(1.56, 1.56, 1.56)
+[node name="Melaleuca063" parent="Scenery/South" index="38" unique_id=1399662721 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.56, 0, 0, 0, 1.56, 0, 0, 0, 1.56, 7.285, 0.294, 12.467)
 wind_phase_offset = 5.67
 ground_shadow = false
 
-[node name="Mangrove065" parent="Scenery/South" instance=ExtResource("3_mangrove")]
-position = Vector3(11.157, 0.294, 12.339)
-scale = Vector3(1.43, 1.43, 1.43)
+[node name="Mangrove065" parent="Scenery/South" index="39" unique_id=1807637602 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.43, 0, 0, 0, 1.43, 0, 0, 0, 1.43, 11.157, 0.294, 12.339)
 wind_phase_offset = 0.03
 ground_shadow = false
 
-[node name="Melaleuca069" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(18.487, 0.294, 12.277)
-scale = Vector3(1.45, 1.45, 1.45)
+[node name="Melaleuca069" parent="Scenery/South" index="40" unique_id=1410544128 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.45, 0, 0, 0, 1.45, 0, 0, 0, 1.45, 18.487, 0.294, 12.277)
 wind_phase_offset = 5.19
 ground_shadow = false
 
-[node name="Melaleuca071" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(-15.751, 0.294, 14.052)
-scale = Vector3(1.57, 1.57, 1.57)
+[node name="Melaleuca071" parent="Scenery/South" index="41" unique_id=1191850046 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.57, 0, 0, 0, 1.57, 0, 0, 0, 1.57, -15.751, 0.294, 14.052)
 wind_phase_offset = 1.62
 ground_shadow = false
 
-[node name="Melaleuca072" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(-13.770, 0.294, 13.993)
-scale = Vector3(1.42, 1.42, 1.42)
+[node name="Melaleuca072" parent="Scenery/South" index="42" unique_id=843637037 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.42, 0, 0, 0, 1.42, 0, 0, 0, 1.42, -13.77, 0.294, 13.993)
 wind_phase_offset = 4.64
 ground_shadow = false
 
-[node name="Mangrove073" parent="Scenery/South" instance=ExtResource("3_mangrove")]
-position = Vector3(-11.855, 0.294, 14.057)
-scale = Vector3(1.43, 1.43, 1.43)
+[node name="Mangrove073" parent="Scenery/South" index="43" unique_id=717824195 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.43, 0, 0, 0, 1.43, 0, 0, 0, 1.43, -11.855, 0.294, 14.057)
 wind_phase_offset = 4.26
-ground_shadow = true
 
-[node name="Melaleuca075" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(-8.353, 0.294, 14.078)
-scale = Vector3(1.49, 1.49, 1.49)
+[node name="Melaleuca075" parent="Scenery/South" index="44" unique_id=1312770729 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.49, 0, 0, 0, 1.49, 0, 0, 0, 1.49, -8.353, 0.294, 14.078)
 wind_phase_offset = 2.92
 ground_shadow = false
 
-[node name="Melaleuca076" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(-6.316, 0.294, 14.333)
-scale = Vector3(1.37, 1.37, 1.37)
+[node name="Melaleuca076" parent="Scenery/South" index="45" unique_id=838733662 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.37, 0, 0, 0, 1.37, 0, 0, 0, 1.37, -6.316, 0.294, 14.333)
 wind_phase_offset = 4.85
-ground_shadow = true
 
-[node name="Melaleuca078" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(-2.562, 0.294, 14.375)
-scale = Vector3(1.40, 1.40, 1.40)
+[node name="Melaleuca078" parent="Scenery/South" index="46" unique_id=1925689342 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, -2.562, 0.294, 14.375)
 wind_phase_offset = 0.59
 ground_shadow = false
 
-[node name="Melaleuca080" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(0.722, 0.294, 14.274)
-scale = Vector3(1.57, 1.57, 1.57)
+[node name="Melaleuca080" parent="Scenery/South" index="47" unique_id=991754971 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.57, 0, 0, 0, 1.57, 0, 0, 0, 1.57, 0.722, 0.294, 14.274)
 wind_phase_offset = 2.12
 ground_shadow = false
 
-[node name="Mangrove082" parent="Scenery/South" instance=ExtResource("3_mangrove")]
-position = Vector3(4.457, 0.294, 14.035)
-scale = Vector3(1.55, 1.55, 1.55)
+[node name="Mangrove082" parent="Scenery/South" index="48" unique_id=1533156385 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.55, 0, 0, 0, 1.55, 0, 0, 0, 1.55, 4.457, 0.294, 14.035)
 wind_phase_offset = 3.25
-ground_shadow = true
 
-[node name="Melaleuca084" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(8.180, 0.294, 14.293)
-scale = Vector3(1.59, 1.59, 1.59)
+[node name="Melaleuca084" parent="Scenery/South" index="49" unique_id=1848289452 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.59, 0, 0, 0, 1.59, 0, 0, 0, 1.59, 8.18, 0.294, 14.293)
 wind_phase_offset = 2.75
 ground_shadow = false
 
-[node name="Melaleuca085" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(10.237, 0.294, 14.106)
-scale = Vector3(1.60, 1.60, 1.60)
+[node name="Melaleuca085" parent="Scenery/South" index="50" unique_id=239162601 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 10.237, 0.294, 14.106)
 wind_phase_offset = 3.14
-ground_shadow = true
 
-[node name="Melaleuca087" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(13.732, 0.294, 13.996)
-scale = Vector3(1.36, 1.36, 1.36)
+[node name="Melaleuca087" parent="Scenery/South" index="51" unique_id=1308582680 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.36, 0, 0, 0, 1.36, 0, 0, 0, 1.36, 13.732, 0.294, 13.996)
 wind_phase_offset = 0.63
 ground_shadow = false
 
-[node name="Melaleuca088" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(15.767, 0.294, 13.950)
-scale = Vector3(1.42, 1.42, 1.42)
+[node name="Melaleuca088" parent="Scenery/South" index="52" unique_id=1562541041 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.42, 0, 0, 0, 1.42, 0, 0, 0, 1.42, 15.767, 0.294, 13.95)
 wind_phase_offset = 1.48
-ground_shadow = true
 
-[node name="Melaleuca089" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(17.670, 0.294, 14.205)
-scale = Vector3(1.35, 1.35, 1.35)
-wind_phase_offset = 3.20
+[node name="Melaleuca089" parent="Scenery/South" index="53" unique_id=1148933697 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, 17.67, 0.294, 14.205)
+wind_phase_offset = 3.2
 ground_shadow = false
 
-[node name="Melaleuca090" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(-14.827, 0.294, 16.090)
-scale = Vector3(1.50, 1.50, 1.50)
+[node name="Melaleuca090" parent="Scenery/South" index="54" unique_id=1185284235 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -14.827, 0.294, 16.09)
 wind_phase_offset = 1.17
 ground_shadow = false
 
-[node name="Melaleuca092" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(-11.258, 0.294, 15.901)
-scale = Vector3(1.57, 1.57, 1.57)
+[node name="Melaleuca092" parent="Scenery/South" index="55" unique_id=1844506022 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.57, 0, 0, 0, 1.57, 0, 0, 0, 1.57, -11.258, 0.294, 15.901)
 wind_phase_offset = 3.12
 ground_shadow = false
 
-[node name="Melaleuca094" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(-7.594, 0.294, 16.205)
-scale = Vector3(1.44, 1.44, 1.44)
+[node name="Melaleuca094" parent="Scenery/South" index="56" unique_id=660985091 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.44, 0, 0, 0, 1.44, 0, 0, 0, 1.44, -7.594, 0.294, 16.205)
 wind_phase_offset = 4.94
-ground_shadow = true
 
-[node name="Melaleuca096" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(-3.650, 0.294, 15.899)
-scale = Vector3(1.46, 1.46, 1.46)
-wind_phase_offset = 4.10
+[node name="Melaleuca096" parent="Scenery/South" index="57" unique_id=1823839467 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.46, 0, 0, 0, 1.46, 0, 0, 0, 1.46, -3.65, 0.294, 15.899)
+wind_phase_offset = 4.1
 ground_shadow = false
 
-[node name="Melaleuca099" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(1.894, 0.294, 15.954)
-scale = Vector3(1.36, 1.36, 1.36)
+[node name="Melaleuca099" parent="Scenery/South" index="58" unique_id=2102345054 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.36, 0, 0, 0, 1.36, 0, 0, 0, 1.36, 1.894, 0.294, 15.954)
 wind_phase_offset = 5.01
 ground_shadow = false
 
-[node name="Melaleuca101" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(5.652, 0.294, 16.188)
-scale = Vector3(1.58, 1.58, 1.58)
+[node name="Melaleuca101" parent="Scenery/South" index="59" unique_id=2090167592 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.58, 0, 0, 0, 1.58, 0, 0, 0, 1.58, 5.652, 0.294, 16.188)
 wind_phase_offset = 2.31
 ground_shadow = false
 
-[node name="Melaleuca103" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(9.054, 0.294, 16.027)
-scale = Vector3(1.48, 1.48, 1.48)
-wind_phase_offset = 5.80
-ground_shadow = true
+[node name="Melaleuca103" parent="Scenery/South" index="60" unique_id=342483204 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.48, 0, 0, 0, 1.48, 0, 0, 0, 1.48, 9.054, 0.294, 16.027)
+wind_phase_offset = 5.8
 
-[node name="Melaleuca104" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(11.048, 0.294, 15.779)
-scale = Vector3(1.48, 1.48, 1.48)
+[node name="Melaleuca104" parent="Scenery/South" index="61" unique_id=460151106 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.48, 0, 0, 0, 1.48, 0, 0, 0, 1.48, 11.048, 0.294, 15.779)
 wind_phase_offset = 2.94
 ground_shadow = false
 
-[node name="Mangrove106" parent="Scenery/South" instance=ExtResource("3_mangrove")]
-position = Vector3(14.794, 0.294, 15.849)
-scale = Vector3(1.47, 1.47, 1.47)
-wind_phase_offset = 2.20
-ground_shadow = true
+[node name="Mangrove106" parent="Scenery/South" index="62" unique_id=680322742 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.47, 0, 0, 0, 1.47, 0, 0, 0, 1.47, 14.794, 0.294, 15.849)
+wind_phase_offset = 2.2
 
-[node name="Mangrove107" parent="Scenery/South" instance=ExtResource("3_mangrove")]
-position = Vector3(16.639, 0.294, 15.838)
-scale = Vector3(1.42, 1.42, 1.42)
+[node name="Mangrove107" parent="Scenery/South" index="63" unique_id=1240961976 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.42, 0, 0, 0, 1.42, 0, 0, 0, 1.42, 16.639, 0.294, 15.838)
 wind_phase_offset = 5.84
 ground_shadow = false
 
-[node name="Melaleuca108" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(-13.651, 0.294, 17.682)
-scale = Vector3(1.52, 1.52, 1.52)
+[node name="Melaleuca108" parent="Scenery/South" index="64" unique_id=120787251 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.52, 0, 0, 0, 1.52, 0, 0, 0, 1.52, -13.651, 0.294, 17.682)
 wind_phase_offset = 1.29
 ground_shadow = false
 
-[node name="Melaleuca112" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(-6.332, 0.294, 17.892)
-scale = Vector3(1.54, 1.54, 1.54)
+[node name="Melaleuca112" parent="Scenery/South" index="65" unique_id=744838096 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.54, 0, 0, 0, 1.54, 0, 0, 0, 1.54, -6.332, 0.294, 17.892)
 wind_phase_offset = 2.15
-ground_shadow = true
 
-[node name="Mangrove115" parent="Scenery/South" instance=ExtResource("3_mangrove")]
-position = Vector3(-1.124, 0.294, 17.764)
-scale = Vector3(1.52, 1.52, 1.52)
+[node name="Mangrove115" parent="Scenery/South" index="66" unique_id=309094074 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.52, 0, 0, 0, 1.52, 0, 0, 0, 1.52, -1.124, 0.294, 17.764)
 wind_phase_offset = 6.02
-ground_shadow = true
 
-[node name="Mangrove120" parent="Scenery/South" instance=ExtResource("3_mangrove")]
-position = Vector3(8.171, 0.294, 17.844)
-scale = Vector3(1.57, 1.57, 1.57)
+[node name="Mangrove120" parent="Scenery/South" index="67" unique_id=293053328 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.57, 0, 0, 0, 1.57, 0, 0, 0, 1.57, 8.171, 0.294, 17.844)
 wind_phase_offset = 4.04
 ground_shadow = false
 
-[node name="Mangrove121" parent="Scenery/South" instance=ExtResource("3_mangrove")]
-position = Vector3(10.126, 0.294, 17.796)
-scale = Vector3(1.51, 1.51, 1.51)
+[node name="Mangrove121" parent="Scenery/South" index="68" unique_id=1365197635 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.51, 0, 0, 0, 1.51, 0, 0, 0, 1.51, 10.126, 0.294, 17.796)
 wind_phase_offset = 0.25
-ground_shadow = true
 
-[node name="Melaleuca123" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(13.935, 0.294, 17.676)
-scale = Vector3(1.37, 1.37, 1.37)
+[node name="Melaleuca123" parent="Scenery/South" index="69" unique_id=1265369138 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.37, 0, 0, 0, 1.37, 0, 0, 0, 1.37, 13.935, 0.294, 17.676)
 wind_phase_offset = 6.17
 ground_shadow = false
 
-[node name="Melaleuca125" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(-11.238, 0.294, 19.507)
-scale = Vector3(1.35, 1.35, 1.35)
+[node name="Melaleuca125" parent="Scenery/South" index="70" unique_id=1526020691 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, -11.238, 0.294, 19.507)
 wind_phase_offset = 5.98
 ground_shadow = false
 
-[node name="Melaleuca127" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(-7.395, 0.294, 19.840)
-scale = Vector3(1.59, 1.59, 1.59)
+[node name="Melaleuca127" parent="Scenery/South" index="71" unique_id=600954602 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.59, 0, 0, 0, 1.59, 0, 0, 0, 1.59, -7.395, 0.294, 19.84)
 wind_phase_offset = 1.36
-ground_shadow = true
 
-[node name="Mangrove129" parent="Scenery/South" instance=ExtResource("3_mangrove")]
-position = Vector3(-3.868, 0.294, 19.610)
-scale = Vector3(1.44, 1.44, 1.44)
+[node name="Mangrove129" parent="Scenery/South" index="72" unique_id=113301516 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.44, 0, 0, 0, 1.44, 0, 0, 0, 1.44, -3.868, 0.294, 19.61)
 wind_phase_offset = 3.16
 ground_shadow = false
 
-[node name="Melaleuca130" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(-1.716, 0.294, 19.876)
-scale = Vector3(1.42, 1.42, 1.42)
+[node name="Melaleuca130" parent="Scenery/South" index="73" unique_id=1585149949 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.42, 0, 0, 0, 1.42, 0, 0, 0, 1.42, -1.716, 0.294, 19.876)
 wind_phase_offset = 4.85
-ground_shadow = true
 
-[node name="Melaleuca131" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(0.179, 0.294, 19.488)
-scale = Vector3(1.46, 1.46, 1.46)
-wind_phase_offset = 2.60
+[node name="Melaleuca131" parent="Scenery/South" index="74" unique_id=1070149824 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.46, 0, 0, 0, 1.46, 0, 0, 0, 1.46, 0.179, 0.294, 19.488)
+wind_phase_offset = 2.6
 ground_shadow = false
 
-[node name="Melaleuca133" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(3.764, 0.294, 19.596)
-scale = Vector3(1.37, 1.37, 1.37)
+[node name="Melaleuca133" parent="Scenery/South" index="75" unique_id=1516145396 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.37, 0, 0, 0, 1.37, 0, 0, 0, 1.37, 3.764, 0.294, 19.596)
 wind_phase_offset = 5.14
-ground_shadow = true
 
-[node name="Mangrove134" parent="Scenery/South" instance=ExtResource("3_mangrove")]
-position = Vector3(5.637, 0.294, 19.589)
-scale = Vector3(1.55, 1.55, 1.55)
+[node name="Mangrove134" parent="Scenery/South" index="76" unique_id=1684287883 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.55, 0, 0, 0, 1.55, 0, 0, 0, 1.55, 5.637, 0.294, 19.589)
 wind_phase_offset = 4.51
 ground_shadow = false
 
-[node name="Melaleuca136" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(9.058, 0.294, 19.737)
-scale = Vector3(1.35, 1.35, 1.35)
+[node name="Melaleuca136" parent="Scenery/South" index="77" unique_id=1729255729 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, 9.058, 0.294, 19.737)
 wind_phase_offset = 5.26
-ground_shadow = true
 
-[node name="Mangrove137" parent="Scenery/South" instance=ExtResource("3_mangrove")]
-position = Vector3(11.135, 0.294, 19.719)
-scale = Vector3(1.57, 1.57, 1.57)
+[node name="Mangrove137" parent="Scenery/South" index="78" unique_id=1571550740 instance=ExtResource("3_mangrove")]
+transform = Transform3D(1.57, 0, 0, 0, 1.57, 0, 0, 0, 1.57, 11.135, 0.294, 19.719)
 wind_phase_offset = 4.93
 ground_shadow = false
 
-[node name="Melaleuca138" parent="Scenery/South" instance=ExtResource("2_melaleuca")]
-position = Vector3(13.018, 0.294, 19.911)
-scale = Vector3(1.36, 1.36, 1.36)
+[node name="Melaleuca138" parent="Scenery/South" index="79" unique_id=1956451218 instance=ExtResource("2_melaleuca")]
+transform = Transform3D(1.36, 0, 0, 0, 1.36, 0, 0, 0, 1.36, 13.018, 0.294, 19.911)
 wind_phase_offset = 2.19
 ground_shadow = false
+
+[editable path="Exits/DownPath"]
+[editable path="Exits/DownPath/SceneChangeTrigger"]
+[editable path="Exits/UpPath"]
+[editable path="Exits/UpPath/SceneChangeTrigger"]
+[editable path="Exits/RightPath"]
+[editable path="Exits/RightPath/SceneChangeTrigger"]
+[editable path="Exits/LeftPath"]
+[editable path="Exits/LeftPath/SceneChangeTrigger"]
+[editable path="Environment/BaseGround"]
