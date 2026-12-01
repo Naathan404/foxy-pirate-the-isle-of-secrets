@@ -42,8 +42,9 @@ a larger attack HurtBox. They inherit hit flash, smoke and wood fragments from
 
 `CargoProp` rolls three independent rewards once on destruction: 40% for 2–3 gold,
 10% for one Small Healing Potion and 10% for one Small Stamina Potion. Multiple
-rewards can drop together. These supply chances also apply to cargo in Silas's hub
-tent; the 3% gathering-material cap does not apply to cargo supplies. Coins use
+rewards can drop together. In Silas's hub tent, all five cargo instances override
+each reward chance to 3% (gold, healing and stamina roll independently). Cargo in
+other scenes keeps the default chances. The gathering-material cap is separate. Coins use
 `GoldPickupPool`; potions use the normal `ItemPickup` scatter and collection flow.
 Potion spawning is deferred until the broken movement collider is disabled.
 

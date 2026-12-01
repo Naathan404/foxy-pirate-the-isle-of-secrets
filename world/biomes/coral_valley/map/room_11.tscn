@@ -7,21 +7,21 @@
 [ext_resource type="PackedScene" uid="uid://dlo41ppcw1e4o" path="res://world/biomes/coral_valley/objects/beach_palm_03.tscn" id="fixed_palm_03"]
 [ext_resource type="Shader" uid="uid://xgawwnrr4b35" path="res://world/biomes/coral_valley/effects/coral_grade.gdshader" id="grade_shader"]
 [ext_resource type="Shader" uid="uid://btxo4dd57xuff" path="res://world/biomes/coral_valley/ground/coral_lagoon.gdshader" id="lagoon_shader"]
-[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/wood_log.tscn" id="lm_wood_log"]
 [ext_resource type="Texture2D" uid="uid://d3bitwwwuq2oh" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_down.png" id="pier_down"]
 [ext_resource type="Texture2D" uid="uid://cvcfgrq3fwe6v" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_right.png" id="pier_right"]
 [ext_resource type="Shader" uid="uid://corjgk1dfjdvh" path="res://world/biomes/coral_valley/ground/coral_sand_ground.gdshader" id="sand_shader"]
 [ext_resource type="Texture2D" uid="uid://dl8ejfi8h7h7c" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_11_ground.png" id="sand_texture"]
-[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
 [ext_resource type="Texture2D" uid="uid://b6bwgbjqypq7e" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_11_shore.png" id="shore_texture"]
+[ext_resource type="PackedScene" uid="uid://b0cb0x0phm3f4" path="res://gameplay/enemies/crab/crab.tscn" id="enemy_crab"]
+[ext_resource type="PackedScene" uid="uid://bew4onillst0f" path="res://gameplay/enemies/crab/elite_crab.tscn" id="enemy_elite_crab"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/wood_log.tscn" id="lm_wood_log"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
 
 [ext_resource type="PackedScene" path="res://world/gimmick/progression/secret_reef_wall.tscn" id="secret_reef_wall"]
 
 [ext_resource type="Script" path="res://world/gimmick/progression/exit_seal.gd" id="exit_seal"]
-
-[ext_resource type="PackedScene" uid="uid://b0cb0x0phm3f4" path="res://gameplay/enemies/crab/crab.tscn" id="enemy_crab"]
-
-[ext_resource type="PackedScene" uid="uid://bew4onillst0f" path="res://gameplay/enemies/crab/elite_crab.tscn" id="enemy_elite_crab"]
 
 [sub_resource type="Environment" id="Environment_g1fi5"]
 resource_local_to_scene = true
@@ -151,10 +151,12 @@ shader_parameter/vignette_color = Color(0.02, 0.09, 0.12, 1)
 shader_parameter/vignette_strength = 0.3
 
 [node name="room_11" unique_id=1067045705 instance=ExtResource("1_base")]
-open_exits = 6
+open_exits = 7
 right_destination_scene = "res://world/biomes/coral_valley/map/room_12.tscn"
 down_destination_scene = "res://world/biomes/coral_valley/map/room_04.tscn"
 editor_description = "Reef Wall: first elite duel (an Elite Crab with two crabs). A cracked, glinting reef wall stands where the east pier should be; breaking it reveals the pier to the hidden room_12 for the rest of the run."
+up_destination_scene = "res://world/biomes/coral_valley/map/room_32.tscn"
+left_destination_scene = ""
 
 [node name="WorldEnvironment" parent="General" parent_id_path=PackedInt32Array(461960862) index="0" unique_id=212262502]
 environment = SubResource("Environment_g1fi5")
@@ -178,34 +180,40 @@ texture = ExtResource("pier_down")
 
 [node name="CollisionShape3D" parent="Exits/DownPath/StaticBody3D" parent_id_path=PackedInt32Array(872527392, 2124921856) index="0" unique_id=1059153531]
 shape = SubResource("BoxShape3D_5mrth")
+disabled = false
 
 [node name="CollisionShape3D2" parent="Exits/DownPath/StaticBody3D" parent_id_path=PackedInt32Array(872527392, 2124921856) index="1" unique_id=2046027508]
 shape = SubResource("BoxShape3D_0s3c7")
+disabled = false
 
 [node name="SceneChangeTrigger" parent="Exits/DownPath" parent_id_path=PackedInt32Array(872527392) index="2" unique_id=219025603]
 destination_scene = "res://world/biomes/coral_valley/map/room_04.tscn"
+enabled = true
+monitoring = true
 
 [node name="CollisionShape3D" parent="Exits/DownPath/SceneChangeTrigger" index="0" unique_id=482012259]
 shape = SubResource("BoxShape3D_jtsdp")
+disabled = false
 
 [node name="UpPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="1" unique_id=505451922]
-visible = false
+visible = true
 
 [node name="CollisionShape3D" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="0" unique_id=1059153531]
 shape = SubResource("BoxShape3D_dprm2")
-disabled = true
+disabled = false
 
 [node name="CollisionShape3D2" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="1" unique_id=2046027508]
 shape = SubResource("BoxShape3D_tyqun")
-disabled = true
+disabled = false
 
 [node name="SceneChangeTrigger" parent="Exits/UpPath" index="2" unique_id=219025603]
-monitoring = false
-enabled = false
+monitoring = true
+enabled = true
+destination_scene = "res://world/biomes/coral_valley/map/room_32.tscn"
 
 [node name="CollisionShape3D" parent="Exits/UpPath/SceneChangeTrigger" index="0" unique_id=482012259]
 shape = SubResource("BoxShape3D_sjnsp")
-disabled = true
+disabled = false
 
 [node name="Sprite3D" parent="Exits/RightPath" parent_id_path=PackedInt32Array(1048204863) index="0" unique_id=1887481611]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -1.3188019, 0.116, 0)
@@ -214,15 +222,20 @@ texture = ExtResource("pier_right")
 
 [node name="CollisionShape3D" parent="Exits/RightPath/StaticBody3D" parent_id_path=PackedInt32Array(1048204863, 2124921856) index="0" unique_id=1059153531]
 shape = SubResource("BoxShape3D_33tvs")
+disabled = false
 
 [node name="CollisionShape3D2" parent="Exits/RightPath/StaticBody3D" parent_id_path=PackedInt32Array(1048204863, 2124921856) index="1" unique_id=2046027508]
 shape = SubResource("BoxShape3D_ayks2")
+disabled = false
 
 [node name="SceneChangeTrigger" parent="Exits/RightPath" parent_id_path=PackedInt32Array(1048204863) index="2" unique_id=219025603]
 destination_scene = "res://world/biomes/coral_valley/map/room_12.tscn"
+enabled = true
+monitoring = true
 
 [node name="CollisionShape3D" parent="Exits/RightPath/SceneChangeTrigger" index="0" unique_id=482012259]
 shape = SubResource("BoxShape3D_t6dyt")
+disabled = false
 
 [node name="LeftPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="3" unique_id=192273160]
 visible = false
@@ -238,6 +251,7 @@ disabled = true
 [node name="SceneChangeTrigger" parent="Exits/LeftPath" index="2" unique_id=219025603]
 monitoring = false
 enabled = false
+destination_scene = ""
 
 [node name="CollisionShape3D" parent="Exits/LeftPath/SceneChangeTrigger" index="0" unique_id=482012259]
 shape = SubResource("BoxShape3D_l68bo")
@@ -312,12 +326,21 @@ hide_path_while_sealed = true
 breakable = NodePath("../SecretReefWall")
 
 [editable path="Exits/DownPath"]
+
 [editable path="Exits/DownPath/SceneChangeTrigger"]
+
 [editable path="Exits/UpPath"]
+
 [editable path="Exits/UpPath/SceneChangeTrigger"]
+
 [editable path="Exits/RightPath"]
+
 [editable path="Exits/RightPath/SceneChangeTrigger"]
+
 [editable path="Exits/LeftPath"]
+
 [editable path="Exits/LeftPath/SceneChangeTrigger"]
+
 [editable path="Environment/BaseGround"]
+
 [editable path="RoomAtmosphere"]

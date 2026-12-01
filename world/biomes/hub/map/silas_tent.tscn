@@ -250,18 +250,33 @@ flip_h = true
 
 [node name="SmuggledCargo1" parent="MarketDressing" index="33" unique_id=1306111320 instance=ExtResource("cargo_1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -6)
+gold_drop_chance = 0.03
+healing_drop_chance = 0.03
+stamina_drop_chance = 0.03
 
 [node name="SmuggledCargo2" parent="MarketDressing" index="34" unique_id=1931026395 instance=ExtResource("cargo_2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -5)
+gold_drop_chance = 0.03
+healing_drop_chance = 0.03
+stamina_drop_chance = 0.03
 
 [node name="SmuggledCargo3" parent="MarketDressing" index="35" unique_id=1674740370 instance=ExtResource("cargo_3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -8)
+gold_drop_chance = 0.03
+healing_drop_chance = 0.03
+stamina_drop_chance = 0.03
 
 [node name="SmuggledCargo4" parent="MarketDressing" index="36" unique_id=1566480766 instance=ExtResource("cargo_1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -8)
+gold_drop_chance = 0.03
+healing_drop_chance = 0.03
+stamina_drop_chance = 0.03
 
 [node name="SmuggledCargo5" parent="MarketDressing" index="37" unique_id=1955607332 instance=ExtResource("cargo_2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -6)
+gold_drop_chance = 0.03
+healing_drop_chance = 0.03
+stamina_drop_chance = 0.03
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

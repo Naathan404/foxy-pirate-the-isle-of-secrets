@@ -7,6 +7,11 @@ trong phòng theo [enemy placement](coral_valley_enemy_placement.md); hình ản
 
 ![Sơ đồ phòng](coral_valley_layout.svg)
 
+> Bản đồ hiện có **35 phòng (`room_00`–`room_34`)**. Sơ đồ trên bao gồm toàn bộ
+> các tuyến mới, phòng gặp Master Tortuga (`33`), Silas (`19`) và cổng ba Ngọc Triều.
+> Vị trí và kết nối được đối chiếu với `world/world_map/world_map.tres` và các scene.
+> Nội dung chi tiết của mười phòng mới: [các tuyến mở rộng](coral_valley_expansion.md).
+
 ## Mục tiêu thiết kế
 
 Bản cũ là một đường thẳng từ lửa trại đầu tới boss. Người chơi bỏ qua được mọi nhánh, nhánh
@@ -30,7 +35,7 @@ Màu biển của phòng báo trước điều sắp xảy ra, nên chỉ dùng 
 
 | Màu | Nghĩa | Phòng |
 | --- | --- | --- |
-| Đỏ (`red_tide`) | Phòng Raid: vào là bị nhốt tới khi dọn xong | `room_16`, `room_18`, `room_22` |
+| Đỏ (`red_tide`) | Phòng Raid: vào là bị nhốt tới khi dọn xong | `room_01`, `room_02`, `room_10`, `room_16`, `room_18`, `room_22`, `room_25`, `room_28`, `room_31`, `room_34` |
 | Tím (`violet_glow`) | Bí ẩn: hai phòng ẩn và thử thách Vực Sâu | `room_12`, `room_13`, `room_20` |
 | Thường | Mọi phòng còn lại | |
 
@@ -46,25 +51,46 @@ nào khác là phòng an toàn, kể cả phòng Silas `room_19`.
 Ô lưới trên bản đồ thế giới (`world/world_map/world_map.tres`), x sang phải, y xuống dưới.
 `=` là lối đi thường, `#` là lối bị cổng hoặc bí mật chặn.
 
+```text
+-2                                                         [32]----------[33]----------[34]
+                                                             |                           |
+                                                             |                           |
+                                                             |                           |
+-1               [09]------------------------[10]          [11]###[12]   [13]----------[14]---[15]---[16]
+                   |                           |             |             |
+                   |                           |             |             |
+                   |                           |             |             |
+ 0 [00]----------[01]----------[02]----------[03]----------[04]----------[05]##########[06]----------[07]----------[08]
+                                 |                           |             |
+                                 |                           |             |
+                                 |                           |             |
+ 1                             [17]---[18]                 [19]###[20]   [21]---[22]---[23]##########[24]
+                                        |                    |             |             |
+                                        |                    |             |             |
+                                        |                    |             |             |
+ 2                                      |                  [27]            |             |
+                                        |                    |             |             |
+                                        +------+             |             |             |
+                                               |             |             |             |
+ 3                                           [25]----------[26]---[28]---[29]---[30]---[31]
 ```
-y=-1        [09]=========[10]   [11]#[12]       [13]==[14]==[15]==[16]
-              |            |      |              |
-y= 0  Hub=[00]=[01]=[02]=[03]=[04]=====[05]#[06]=[07]=[08]
-                     |          |     \  |
-y= 1                [17]=[18]  [19]#[20] [21]=[22]=[23]#[24]
-```
+
+Số đầu hàng là tọa độ y; các đường nối đều đi hai chiều. Hub nối vào cửa trái `00`.
 
 | Ô | Phòng | Ô | Phòng | Ô | Phòng |
 | --- | --- | --- | --- | --- | --- |
-| (0, 0) | `room_00` | (2, -1) | `room_09` | (4, 1) | `room_17` |
-| (2, 0) | `room_01` | (6, -1) | `room_10` | (5, 1) | `room_18` |
-| (4, 0) | `room_02` | (8, -1) | `room_11` | (8, 1) | `room_19` |
-| (6, 0) | `room_03` | (9, -1) | `room_12` | (9, 1) | `room_20` |
-| (8, 0) | `room_04` | (10, -1) | `room_13` | (10, 1) | `room_21` |
-| (10, 0) | `room_05` | (12, -1) | `room_14` | (11, 1) | `room_22` |
-| (12, 0) | `room_06` | (13, -1) | `room_15` | (12, 1) | `room_23` |
-| (14, 0) | `room_07` | (14, -1) | `room_16` | (14, 1) | `room_24` |
-| (16, 0) | `room_08` | | | | |
+| (0, 0) | `room_00` | (9, -1) | `room_12` | (14, 1) | `room_24` |
+| (2, 0) | `room_01` | (10, -1) | `room_13` | (6, 3) | `room_25` |
+| (4, 0) | `room_02` | (12, -1) | `room_14` | (8, 3) | `room_26` |
+| (6, 0) | `room_03` | (13, -1) | `room_15` | (8, 2) | `room_27` |
+| (8, 0) | `room_04` | (14, -1) | `room_16` | (9, 3) | `room_28` |
+| (10, 0) | `room_05` | (4, 1) | `room_17` | (10, 3) | `room_29` |
+| (12, 0) | `room_06` | (5, 1) | `room_18` | (11, 3) | `room_30` |
+| (14, 0) | `room_07` | (8, 1) | `room_19` | (12, 3) | `room_31` |
+| (16, 0) | `room_08` | (9, 1) | `room_20` | (8, -2) | `room_32` |
+| (2, -1) | `room_09` | (10, 1) | `room_21` | (10, -2) | `room_33` |
+| (6, -1) | `room_10` | (11, 1) | `room_22` | (12, -2) | `room_34` |
+| (8, -1) | `room_11` | (12, 1) | `room_23` |  |  |
 
 Phòng ẩn (`hidden = true` trên bản đồ, không hiện tới khi đã vào): `room_12`, `room_20`,
 `room_24`.
@@ -86,6 +112,17 @@ và Raid hai đảo); `04`–`19` (cửa hàng Silas); `04`–`11` (đấu elite
 
 Tide Grapple mở thêm: đảo rương của `21`, mỏm đá cầu tàu của `23` (lối ẩn sang `24`).
 
+**Các vòng mở rộng:** chọn đường đánh vòng thay vì quay lại cùng một tuyến:
+
+- `18 → 25 → 26 → 27 → 19`: Raid, phà và doi cát nối về Silas.
+- `26 → 28 → 29 → 21`: Raid ba cần xả, cầu ghép và nối về nhánh Ngọc Trí Tuệ.
+- `29 → 30 → 31 → 23`: phục kích gọng kìm, Raid hai bờ và nối lại Vòng Thời Gian.
+- `11 → 32 → 33 → 34 → 14`: gặp **Master Tortuga** lần đầu giữa hai đoạn combat,
+  rồi nối vào Vườn San Hô. Hoàn tất hội thoại đầu để Tortuga xuất hiện ở Castaway Cove.
+
+Các tuyến này đều đi hai chiều; `33` là khoảng nghỉ không có lửa trại, không bật `safe_room`.
+Không tuyến mới nào vượt qua cổng `05 → 06`.
+
 **Hồi 3, Tiến vào hang boss:** cổng ở `05` mở khi đặt đủ 3 ngọc → `06` Eo Biển Neo (bài thi
 cuối: móc + triều + quái) → `07` Trại Cuối Bờ (lửa trại và Silas) → `08` boss.
 
@@ -104,34 +141,44 @@ cuối: móc + triều + quái) → `07` Trại Cuối Bờ (lửa trại và Si
 | `room_08` | Đấu trường | Boss | Blubberbeard; an toàn sau khi thắng | trái `07` |
 | `room_09` | 2 đảo | Phà ẩn | Phà hai điểm, cần gạt giấu trong rong; rương | dưới `01`, phải `10` |
 | `room_10` | Small, đỏ | Raid Rừng Dừa | Nhốt, 2 đợt quái, không thưởng; cọ dừa tài nguyên giữ nguyên | trái `09`, dưới `03` |
-| `room_11` | Small | Vách San Hô | Đấu Elite Crab đầu tiên; vách san hô nứt giấu lối ẩn | dưới `04`, phải `12` (bí mật) |
+| `room_11` | Small | Vách San Hô | Đấu Elite Crab đầu tiên; vách san hô nứt giấu lối ẩn | dưới `04`, phải `12` (bí mật), trên `32` |
 | `room_12` | Medium, tím | Hang Kho Báu (ẩn) | Rương lớn; phá rương thì bị nhốt, 3 đợt xương | trái `11` |
 | `room_13` | Medium, tím, chia mảnh | Đền Vực Tím | Đường đi bộ nối `05`–`14`; chuỗi đảo chỉ móc tới được có Ngọc Vực Sâu | dưới `05`, phải `14` |
-| `room_14` | Small | Vườn San Hô | Tài nguyên san hô, 3 ốc mượn hồn đặt tay | trái `13`, phải `15` |
+| `room_14` | Small | Vườn San Hô | Tài nguyên san hô, 3 ốc mượn hồn đặt tay | trái `13`, phải `15`, trên `34` |
 | `room_15` | Small, 3 mảnh | Bãi Chướng Ngại | Eo đất duy nhất bị rào gỗ chặn, hai Elite Barrel bắn, đá làm chỗ nấp | trái `14`, phải `16` |
 | `room_16` | Medium, đỏ | Raid Xác Tàu Neo | 4 đợt; Ngọc Dũng Khí + Tide Grapple | trái `15` |
 | `room_17` | Small, chia mảnh | Doi Cát Ngầm | Doi cát chỉ đi được khi triều rút | trên `02`, phải `18` |
-| `room_18` | 2 đảo, đỏ | Raid Hai Đảo | Raid hai đảo nối bằng phà (giữ nguyên) | trái `17` |
-| `room_19` | Small, 3 mảnh | Lều Silas | Cửa hàng; doi cát lúc triều rút dẫn tới lối ẩn | trên `04`, phải `20` (bí mật) |
+| `room_18` | 2 đảo, đỏ | Raid Hai Đảo | Raid hai đảo nối bằng phà (giữ nguyên) | trái `17`, phải `25` |
+| `room_19` | Small, 3 mảnh | Lều Silas | Cửa hàng; doi cát lúc triều rút dẫn tới lối ẩn | trên `04`, phải `20` (bí mật), dưới `27` |
 | `room_20` | Medium, tím | Rạn Đá Ngầm (ẩn) | Kho báu canh bởi elite | trái `19` |
-| `room_21` | Small, chia mảnh | Bãi Cọc Neo | Ốc phục kích khi qua giữa bãi; đảo rương chỉ móc tới được | trên `05`, phải `22` |
+| `room_21` | Small, chia mảnh | Bãi Cọc Neo | Ốc phục kích khi qua giữa bãi; đảo rương chỉ móc tới được | trên `05`, phải `22`, dưới `29` |
 | `room_22` | Medium, đỏ | Raid Đập Thủy Triều | Nhốt; người chơi gạt cần xả triều cuốn quái | trái `21`, phải `23` |
-| `room_23` | 2 đảo | Vòng Thời Gian | Bệ quay tự động, dừng đúng lúc để nhảy sang bệ ngọc; Ngọc Trí Tuệ | trái `22`, phải `24` (móc) |
+| `room_23` | 2 đảo | Vòng Thời Gian | Bệ quay tự động, dừng đúng lúc để nhảy sang bệ ngọc; Ngọc Trí Tuệ | trái `22`, phải `24` (móc), dưới `31` |
 | `room_24` | Medium, chia mảnh | Đảo Vỡ (ẩn) | Một bãi chính; hai đảo nhỏ chỉ móc tới | trái `23` |
+| `room_25` | Đảo giữa, đỏ | **Wreckwash Stockade — Đồn Hàng Dạt** | Đảo giữa, hai cầu tàu. Raid 3 đợt: phá đội canh cargo, pháo thủ theo nước rút, Elite Hermit cùng hộ vệ. Ba cần xả triều tạo cơ hội phá vây. | Trái `18`, phải `26` |
+| `room_26` | 2 đảo | **Twin Fang Ferry — Phà Nanh Đôi** | Hai đảo, phà gọi bằng cần gạt. Mỗi bờ phục kích 2 đợt; dọn bờ nào mở cần bờ đó. Sóng quét hai mép ngoài, boong phà nằm ngoài vùng sóng. Có thể tiếp cận từ cả hai bờ. | Trái `25`, phải `28`, trên `27` ở đảo tây |
+| `room_27` | 2 mảnh, doi cát | **Undertow Crossing — Lạch Nước Rút** | Hai mảnh đất bắc/nam, doi cát chìm khi triều cao. Hai ổ phục kích trên bờ khô, ổ phía bắc tới theo nước rút. Đợt nước cao ngắn để tránh chờ lâu. | Trên `19`, dưới `26` |
+| `room_28` | Đảo giữa, đỏ | **Three Sluice Redoubt — Đồn Ba Cửa Xả** | Đảo trung tâm có ba làn nước và ba cần gạt. Raid 3 đợt ép lựa chọn làn để xả, đợt cuối có Elite Crab theo nước rút. Không tự chạy sóng giữa các lần kích hoạt. | Trái `26`, phải `29` |
+| `room_29` | 2 bờ, bệ ghép | **Crosswind Pontoons — Cầu Phao Gió Chéo** | Đất tây và bến đông, hai bệ trượt ghép thành cầu; cần trên bệ điều khiển bệ đối diện. Phục kích ba quái ở bờ tây và một Barrel bắn vào tuyến cầu. | Trái `28`, phải `30`, trên `21` |
+| `room_30` | Đảo giữa | **Smuggler Crossfire — Bãi Hàng Kẹp Lửa** | Đảo trung tâm với cụm san hô/đá và cargo làm mốc di chuyển. Hai đợt phục kích gọng kìm rồi hàng pháo, không khóa cửa. | Trái `29`, phải `31` |
+| `room_31` | 2 đảo, đỏ | **Last Ferry Siege — Vây Hãm Bến Cuối** | Hai đảo, mỗi đảo một raid 2 đợt. Sóng quét luân phiên; Elite Crab tới cùng nước rút ở bờ đông. Cần gạt được mở sau khi dọn từng bờ; cửa trên nằm ở đảo đông để phải vượt phà. | Trái `30`, trên `23` |
+| `room_32` | Đảo giữa | **Shellbreaker Approach — Lối Vỡ Giáp** | Hai đợt phục kích: ốc kẹp hai bên rồi pháo thủ chặn đường tới tiếng búa. Cargo và cụm san hô/đá tạo các hướng vòng qua. Không khóa cửa. | Dưới `11`, phải `33` |
+| `room_33` | Phòng NPC | **The Stranded Anvil — Lò Rèn Mắc Cạn** | Phòng cốt truyện Tortuga, không quái. Lò rèn, đèn ấm, vật tư và cọ tạo một khoảng nghỉ giữa hai tuyến combat. Lần nói chuyện đầu tuyển Tortuga về hub, đồng thời cho dùng shop ngay. | Trái `32`, phải `34` |
+| `room_34` | Đảo giữa, đỏ | **Emberwash Gauntlet — Bãi Triều Tàn Than** | Raid 3 đợt: gọng kìm ốc, bộ xương/pháo theo triều, Elite Hermit giữ đường về vườn. Tận dụng ba làn xả và khoảng đất khô ở tâm. | Trái `33`, dưới `14` |
 
 ## Cơ chế dùng chung
 
 | Cơ chế | Dùng ở | Tài liệu / code |
 | --- | --- | --- |
-| Raid (nhốt, quái trồi theo đợt, rương) | `01`, `02`, `10`, `12`, `16`, `18`, `22` | [raid_room.md](../systems/raid_room.md), `world/gimmick/raid/` |
+| Raid (nhốt, quái trồi theo đợt, rương) | `01`, `02`, `10`, `12`, `16`, `18`, `22`, `25`, `28`, `31`, `34` | [raid_room.md](../systems/raid_room.md), `world/gimmick/raid/` |
 | Thủy triều nền phẳng | `01`, `02`, `06`, `17`, `19`, `22` | [flat_tide.md](flat_tide.md) |
 | Đợt quái theo triều (`TideWaveDirector`) | chưa dùng | [flat_tide.md](flat_tide.md#đợt-quái-theo-kịch-bản) |
 | Doi cát (`TideSandbar`) | `17`, `19` | [flat_tide.md](flat_tide.md#doi-cát) |
 | Cần xả triều (`TideLever`) | `22` | [flat_tide.md](flat_tide.md#cần-xả-triều) |
 | Cửa bị chặn (`ExitSeal`): Cổng Ngọc Triều, vách bí mật | `05`, `11` | [coral_valley_progression.md](../systems/coral_valley_progression.md) |
 | Bệ thử thách (`TrialAltar`): Ngọc Triều, Charm | `13`, `16`, `23` | [coral_valley_progression.md](../systems/coral_valley_progression.md) |
-| Phục kích không nhốt (`RaidStage.locks_room = false`) | `21` | [raid_room.md](../systems/raid_room.md) |
-| Bệ di chuyển, cần gạt | `03`, `04`, `09`, `18`, `23` | `world/objects/moving_platform.gd` |
+| Phục kích không nhốt (`RaidStage.locks_room = false`) | `21`, `26`, `27`, `29`, `30`, `32` | [raid_room.md](../systems/raid_room.md) |
+| Bệ di chuyển, cần gạt | `03`, `04`, `09`, `18`, `23`, `26`, `29`, `31` | `world/objects/moving_platform.gd` |
 | Cọc neo Tide Grapple | `06`, `08`, `13`, `21`, `23`, `24` | [wonder rooms](coral_valley_wonder_rooms.md#đất-chia-mảnh) |
 
 ## Thưởng

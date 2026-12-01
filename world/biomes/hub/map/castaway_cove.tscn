@@ -185,6 +185,7 @@ damage_popup_height = 3.0
 [node name="EastRoad" type="Node3D" parent="." index="8" unique_id=1224205489]
 
 [node name="MasterTortugaNpc" parent="EastRoad" index="0" unique_id=1226713959 instance=ExtResource("tortuga")]
+requires_recruitment = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, -10)
 
 [node name="WestRoad" type="Node3D" parent="." index="9" unique_id=97671335]

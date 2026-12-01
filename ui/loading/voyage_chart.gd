@@ -17,10 +17,37 @@ const ISLAND_INTERIOR := Color("514b37")
 const PALM_LEAF := Color("8f9564")
 const COAST_SAMPLES := 96
 const PALM_CURVE_SAMPLES := 12
+const ARRIVAL_ISLAND_CENTER := ROUTE_END + Vector2(16, 24)
+const LANDFALL_CAPTION_OFFSET := Vector2(0, 48)
 
 var _clock: float = 0.0
 var _progress: float = 0.0
 var _pointer := Vector2.ZERO
+var _arrival_ratio := 1.0
+
+
+func _ready() -> void:
+	# Clip the original curve at its first shoreline crossing, not its far-side exit.
+	var coast := PackedVector2Array()
+	for index in COAST_SAMPLES + 1:
+		coast.append(ARRIVAL_ISLAND_CENTER + _coast_point(index))
+	for step in ROUTE_SEGMENTS:
+		var start_ratio := float(step) / ROUTE_SEGMENTS
+		var end_ratio := float(step + 1) / ROUTE_SEGMENTS
+		var start := _route_point(start_ratio)
+		var end := _route_point(end_ratio)
+		var nearest := 1.0
+		var crossed := false
+		for edge in COAST_SAMPLES:
+			var crossing = Geometry2D.segment_intersects_segment(
+				start, end, coast[edge], coast[edge + 1]
+			)
+			if crossing != null:
+				nearest = minf(nearest, start.distance_to(crossing) / start.distance_to(end))
+				crossed = true
+		if crossed:
+			_arrival_ratio = lerpf(start_ratio, end_ratio, nearest)
+			break
 
 
 func animate(clock_seconds: float, progress: float, pointer: Vector2) -> void:
@@ -34,7 +61,7 @@ func _draw() -> void:
 	_draw_sea()
 	_draw_compass()
 	_draw_island(ROUTE_START + Vector2(-8, 20), 0.72)
-	_draw_island(ROUTE_END + Vector2(16, 24), 1.0)
+	_draw_island(ARRIVAL_ISLAND_CENTER, 1.0)
 	_draw_route()
 	_draw_boat()
 	# Keep the arrival flag clear of the palm's crown.
@@ -44,7 +71,12 @@ func _draw() -> void:
 		PackedVector2Array([flag, flag + Vector2(20, 5), flag + Vector2(0, 12)]), RED
 	)
 	_draw_caption(Vector2(240, 236), "DEPARTURE", 14, BRASS)
-	_draw_caption(Vector2(650, 205), "LANDFALL", 14, BRASS)
+	var caption := ARRIVAL_ISLAND_CENTER + LANDFALL_CAPTION_OFFSET
+	caption.x -= (
+		get_theme_font("font").get_string_size("LANDFALL", HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+		* 0.5
+	)
+	_draw_caption(caption, "LANDFALL", 14, BRASS)
 
 
 func _draw_sea() -> void:
@@ -102,10 +134,7 @@ func _draw_island(center: Vector2, island_scale: float) -> void:
 	var inland := PackedVector2Array()
 	var tide := PackedVector2Array()
 	for index in COAST_SAMPLES + 1:
-		var angle := index * TAU / COAST_SAMPLES
-		# Broad bays and headlands rather than a high-frequency jagged outline.
-		var radius := 1.0 + sin(angle * 3.0 + 0.4) * 0.12 + cos(angle * 2.0) * 0.07
-		var point := Vector2(cos(angle) * 53.0, sin(angle) * 23.0) * radius
+		var point := _coast_point(index)
 		coast.append(point)
 		inland.append(point * Vector2(0.78, 0.68) + Vector2(-2, -2))
 		tide.append(point * (1.12 + sin(_clock * 1.5) * 0.015))
@@ -119,6 +148,13 @@ func _draw_island(center: Vector2, island_scale: float) -> void:
 	_draw_island_rock(Vector2(26, 9), 0.65)
 	_draw_palm(Vector2(-31, 8))
 	draw_set_transform(Vector2.ZERO)
+
+
+func _coast_point(index: int) -> Vector2:
+	var angle := index * TAU / COAST_SAMPLES
+	# Share the visible shoreline with the route clipping calculation.
+	var radius := 1.0 + sin(angle * 3.0 + 0.4) * 0.12 + cos(angle * 2.0) * 0.07
+	return Vector2(cos(angle) * 53.0, sin(angle) * 23.0) * radius
 
 
 func _draw_island_rock(at: Vector2, rock_scale: float) -> void:
@@ -174,7 +210,7 @@ func _draw_route() -> void:
 			draw_line(from, to, RED, 2.0, true)
 		elif index % 5 < 2:
 			draw_line(from, to, Color(PAPER, 0.35), 1.5, true)
-	for endpoint in [ROUTE_START, ROUTE_END]:
+	for endpoint in [ROUTE_START, _route_point(1.0)]:
 		draw_arc(endpoint, 5, 0, TAU, 24, PAPER, 1.5, true)
 
 
@@ -217,7 +253,9 @@ func _draw_boat() -> void:
 
 
 func _route_point(ratio: float) -> Vector2:
-	return ROUTE_START.bezier_interpolate(ROUTE_CONTROL_A, ROUTE_CONTROL_B, ROUTE_END, ratio)
+	return ROUTE_START.bezier_interpolate(
+		ROUTE_CONTROL_A, ROUTE_CONTROL_B, ROUTE_END, ratio * _arrival_ratio
+	)
 
 
 func _draw_caption(at: Vector2, text: String, font_size: int, color: Color) -> void:

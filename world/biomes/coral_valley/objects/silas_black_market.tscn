@@ -1,14 +1,15 @@
 [gd_scene format=3 uid="uid://cbeuipxv6f5u7"]
 
+[ext_resource type="Resource" uid="uid://ch2ttumamq7po" path="res://data/items/consumables/small_healing_potion.tres" id="7_6ruwh"]
+[ext_resource type="Resource" uid="uid://55f3a575p2bm" path="res://data/items/consumables/small_stamina_potion.tres" id="8_0fjch"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_1.tscn" id="cargo_1"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_2.tscn" id="cargo_2"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_3.tscn" id="cargo_3"]
 [ext_resource type="Texture2D" uid="uid://blbe6bone5t32" path="res://assets/sprites/charms/chaos_collector.png" id="chaos"]
 [ext_resource type="Texture2D" uid="uid://bmv36ugf5ugny" path="res://assets/sprites/charms/devil_contract.png" id="contract"]
 [ext_resource type="PackedScene" uid="uid://beyw5jqr26w8v" path="res://world/biomes/coral_valley/objects/camp_lantern.tscn" id="lantern"]
 [ext_resource type="Texture2D" uid="uid://cbrjowlg5x4kk" path="res://assets/sprites/charms/fortune_leaf.png" id="leaf"]
 [ext_resource type="Texture2D" uid="uid://dnghlsoigxclx" path="res://assets/sprites/buildings/merchant_tent.png" id="merchant"]
-
-[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_1.tscn" id="cargo_1"]
-[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_2.tscn" id="cargo_2"]
-[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_3.tscn" id="cargo_3"]
 
 [sub_resource type="AtlasTexture" id="StallArt"]
 atlas = ExtResource("merchant")
@@ -160,10 +161,10 @@ omni_attenuation = 1.7
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.6, 0.9, -4.6)
 
 [node name="ApproachLantern" parent="." unique_id=906971168 instance=ExtResource("lantern")]
-transform = Transform3D(0.65, 0, 0, 0, 0.65, 0, 0, 0, 0.65, 3.1904204, 0.6, 7.021636)
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 3.1904204, 0.6, 7.021636)
 
 [node name="LandingLantern" parent="." unique_id=855931331 instance=ExtResource("lantern")]
-transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, 10.5, 0.5, -4.9995756)
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 10.5, 0.5, -4.9995756)
 
 [node name="Sprite3D" parent="LandingLantern" index="0" unique_id=1097238905]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.99240303, 0, 0)
@@ -231,21 +232,83 @@ texture = ExtResource("chaos")
 
 [node name="WestCargo" parent="." unique_id=746934671 instance=ExtResource("cargo_1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.9, 0, -2.4)
+gold_drop_chance = 0.4
+gold_min = 2
+gold_max = 3
+healing_drop_chance = 0.1
+stamina_drop_chance = 0.1
+healing_item = ExtResource("7_6ruwh")
+stamina_item = ExtResource("8_0fjch")
 
 [node name="WestCargoUpper" parent="." unique_id=514272148 instance=ExtResource("cargo_2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 0, -3.7)
+gold_drop_chance = 0.4
+gold_min = 2
+gold_max = 3
+healing_drop_chance = 0.1
+stamina_drop_chance = 0.1
+healing_item = ExtResource("7_6ruwh")
+stamina_item = ExtResource("8_0fjch")
 
 [node name="RackLeftCargo" parent="." unique_id=2026787024 instance=ExtResource("cargo_3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, 0, -5.7)
+gold_drop_chance = 0.4
+gold_min = 2
+gold_max = 3
+healing_drop_chance = 0.1
+stamina_drop_chance = 0.1
+healing_item = ExtResource("7_6ruwh")
+stamina_item = ExtResource("8_0fjch")
 
 [node name="RackRightCargo" parent="." unique_id=1236992912 instance=ExtResource("cargo_1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 0, -6)
+gold_drop_chance = 0.4
+gold_min = 2
+gold_max = 3
+healing_drop_chance = 0.1
+stamina_drop_chance = 0.1
+healing_item = ExtResource("7_6ruwh")
+stamina_item = ExtResource("8_0fjch")
 
 [node name="RackRightUpper" parent="." unique_id=32240854 instance=ExtResource("cargo_2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 0, -7.1)
+gold_drop_chance = 0.4
+gold_min = 2
+gold_max = 3
+healing_drop_chance = 0.1
+stamina_drop_chance = 0.1
+healing_item = ExtResource("7_6ruwh")
+stamina_item = ExtResource("8_0fjch")
+
+[node name="RackRightCargo2" parent="." unique_id=1726830232 instance=ExtResource("cargo_1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.322026, 0, 14.483786)
+gold_drop_chance = 0.4
+gold_min = 2
+gold_max = 3
+healing_drop_chance = 0.1
+stamina_drop_chance = 0.1
+healing_item = ExtResource("7_6ruwh")
+stamina_item = ExtResource("8_0fjch")
+
+[node name="RackRightUpper2" parent="." unique_id=2131256731 instance=ExtResource("cargo_2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4220257, 0, 13.383785)
+gold_drop_chance = 0.4
+gold_min = 2
+gold_max = 3
+healing_drop_chance = 0.1
+stamina_drop_chance = 0.1
+healing_item = ExtResource("7_6ruwh")
+stamina_item = ExtResource("8_0fjch")
 
 [node name="LandingCargo" parent="." unique_id=949358464 instance=ExtResource("cargo_3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.1, 0, 3.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.1, 0, 5.780183)
+gold_drop_chance = 0.4
+gold_min = 2
+gold_max = 3
+healing_drop_chance = 0.1
+stamina_drop_chance = 0.1
+healing_item = ExtResource("7_6ruwh")
+stamina_item = ExtResource("8_0fjch")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=2132422686]
 libraries/ = SubResource("MarketAnimations")

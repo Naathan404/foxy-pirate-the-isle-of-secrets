@@ -255,6 +255,11 @@ dùng `EnemyData` riêng cho stat và chỉ override collider, state và present
 pulse trên sprite gốc, một vòng cảnh báo attack-only trên mặt đất và khói di chuyển; state riêng chỉ bật/tắt
 telegraph, còn `EnemyBase` không biết hoặc không quyết định elite.
 
+Elite có thêm các đốm sáng tím với lõi hổ phách bay chậm quanh thân qua
+`EliteFeedback`. Hiệu ứng dùng chung cho sprite và Spine, tự căn chiều cao theo
+artwork, giữ depth test và tắt khi chết, ẩn hoặc chui xuống đất. Có thể chỉnh
+`aura_color` và `aura_strength` trong Inspector; hiệu ứng không thay đổi combat.
+
 `EliteCrab`, `EliteHermitCrab` và `EliteBarrel` đều có 12 HP, 2 damage và 50% kháng hất văng.
 
 Không gán group `boss` hoặc bật `charm_grapple_large` chỉ vì enemy có kích thước lớn.

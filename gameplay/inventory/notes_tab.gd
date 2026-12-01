@@ -185,7 +185,7 @@ func _render_detail(note: MonsterNote) -> void:
 	_portrait.texture = null
 	_elite_badge.visible = false
 	if note == null:
-		_entry_name.text = "Journey"
+		_entry_name.text = "Journal"
 		_entry_kind.text = ""
 		_add_body("Creatures and bosses you learn about are recorded here.")
 		_footer.text = ""

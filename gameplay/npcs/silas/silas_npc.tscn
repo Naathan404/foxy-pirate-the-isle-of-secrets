@@ -4,15 +4,15 @@
 [ext_resource type="Script" uid="uid://brkstruslrntt" path="res://gameplay/npcs/silas/silas_npc.gd" id="2_silas"]
 [ext_resource type="Resource" uid="uid://cncgbdimr7r6x" path="res://data/npcs/silas_npc_data.tres" id="3_data"]
 [ext_resource type="Resource" uid="uid://l07gfc1sabb7" path="res://data/merchants/silas_catalog.tres" id="4_catalog"]
-[ext_resource type="Script" path="res://gameplay/npcs/silas/silas_spine_visual.gd" id="spine_visual"]
 [ext_resource type="Script" uid="uid://bl01533qto3ma" path="res://gameplay/npcs/base/states/npc_talk.gd" id="7_talk"]
+[ext_resource type="Script" uid="uid://cym4rmupq7ajn" path="res://gameplay/npcs/silas/silas_spine_visual.gd" id="spine_visual"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_6k346"]
 radius = 1.1860352
 
 [sub_resource type="CylinderShape3D" id="CylinderShape_interaction"]
 height = 3.0
-radius = 3.0
+radius = 2.359375
 
 [node name="Silas" unique_id=402759795 instance=ExtResource("1_base")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
@@ -24,8 +24,10 @@ dialogue_camera_focus_ratio = 0.42
 dialogue_camera_transition_duration = 0.28
 
 [node name="Visual" parent="." index="0"]
-position = Vector3(0, 0.25, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 script = ExtResource("spine_visual")
+spine_pixel_size = 0.0025
+mix_seconds = 0.16
 
 [node name="Sprite3D" parent="Visual" index="0"]
 visible = false

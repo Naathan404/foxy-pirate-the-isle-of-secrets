@@ -315,9 +315,10 @@ chỉ có tác dụng trong `world/tests/bow_test.tscn`.
 - Mỗi tên tốn 1 Wooden Arrow, không tốn SP. Chỉ trừ ammo khi thả phím.
 - Mỗi tên giữ damage sau forge/Charm của đòn; tối đa 6 lần damage nếu cả 6 trúng,
   mỗi projectile có dedup riêng. Tường chặn tên và các cung cong không tự tìm địch.
-- Ngoài tia dò ở độ cao bay, mỗi mũi tên quét thêm một dải dọc từ sàn của người bắn
-  lên tới mũi tên để bắt `DestructibleProp` thấp (cỏ, khúc gỗ, vỏ sò); chỉnh ở nhóm
-  export `Low Destructible Sweep` của `bow_arrow.gd`. Quái vẫn chỉ bị trúng bằng tia dò.
+- Ngoài quét hitbox dọc đường bay, mỗi mũi tên quét thêm một dải dọc từ sàn của người
+  bắn lên tới mũi tên để bắt `DestructibleProp` thấp (cỏ, khúc gỗ, vỏ sò) và `CrabEgg`
+  đã tiếp đất; chỉnh ở nhóm export `Low Destructible Sweep` của `bow_arrow.gd`.
+  Áp dụng cho tên thường và Stormstring. Trứng đang bay vẫn chưa nhận sát thương.
 - Nhấn/thả tức thì có 1 tên, không mất CP ngay khi nhấn. Thời gian giữ tính vào
   windup sau forge; thả sớm chạy nốt phần windup còn thiếu, giữ đủ thì nhả là phóng.
   Active/recovery và cooldown tiếp tục theo forge. Cooldown tính từ lúc nhả.

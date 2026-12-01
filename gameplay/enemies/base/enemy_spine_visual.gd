@@ -9,6 +9,7 @@ extends EnemyVisual
 const SPINE_SPRITE_CLASS := "SpineSprite3D"
 ## SpineSprite3D.update_mode values.
 const SPINE_UPDATE_PROCESS := 0
+const SPINE_PHYSICS_NONE := 0
 ## SpineSprite3D.shadow_casting: Double-Sided, as for Foxy, so the artwork grounds itself.
 const SPINE_SHADOW_DOUBLE_SIDED := 2
 ## Suffixes stripped from a directional clip name to find its action in `clip_map`.
@@ -203,6 +204,12 @@ func _play_spine(clip: String, loop: bool, start_seconds: float = 0.0) -> void:
 	if start_seconds > 0.0:
 		entry.set_track_time(start_seconds)
 	_spine_clip = clip
+	# Physics can query attack bones before the next rendered frame. Apply the new
+	# clip's mirroring and pose now so warnings never capture the previous walk side.
+	_face_camera()
+	var skeleton = _spine.get_skeleton()
+	_spine.get_animation_state().apply(skeleton)
+	skeleton.update_world_transform(SPINE_PHYSICS_NONE)
 
 
 func _create_spine() -> bool:

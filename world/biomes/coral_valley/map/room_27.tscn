@@ -1,0 +1,552 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://2jqhf2ew8c63" path="res://world/biomes/coral_valley/base_scenes/base_small_room.tscn" id="1_base"]
+
+[ext_resource type="PackedScene" uid="uid://d2iseqdcsafil" path="res://world/effects/room_atmosphere.tscn" id="atmosphere"]
+
+[ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]
+
+[ext_resource type="Shader" uid="uid://xgawwnrr4b35" path="res://world/biomes/coral_valley/effects/coral_grade.gdshader" id="grade_shader"]
+
+[ext_resource type="Shader" uid="uid://btxo4dd57xuff" path="res://world/biomes/coral_valley/ground/coral_lagoon.gdshader" id="lagoon_shader"]
+
+[ext_resource type="Shader" uid="uid://corjgk1dfjdvh" path="res://world/biomes/coral_valley/ground/coral_sand_ground.gdshader" id="sand_shader"]
+
+[ext_resource type="Texture2D" uid="uid://coutleqybtadc" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_17_ground.png" id="sand_texture"]
+
+[ext_resource type="Texture2D" uid="uid://85ejcjustb3s" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_17_shore.png" id="shore_texture"]
+
+[ext_resource type="Texture2D" uid="uid://bngtxgnf4td5u" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_up.png" id="pier_up"]
+
+[ext_resource type="Texture2D" uid="uid://cvcfgrq3fwe6v" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_right.png" id="pier_right"]
+
+[ext_resource type="PackedScene" uid="uid://cmp8k4pnenasl" path="res://world/biomes/coral_valley/objects/beach_palm_02.tscn" id="fixed_palm_02"]
+
+[ext_resource type="PackedScene" uid="uid://dlo41ppcw1e4o" path="res://world/biomes/coral_valley/objects/beach_palm_03.tscn" id="fixed_palm_03"]
+
+[ext_resource type="PackedScene" uid="uid://dm08r13abppf3" path="res://world/gimmick/flat_tide/flat_tide.tscn" id="flat_tide"]
+
+[ext_resource type="Script" path="res://world/biomes/coral_valley/objects/random_props.gd" id="random_props"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/stone.tscn" id="lm_stone"]
+
+[ext_resource type="Script" path="res://world/gimmick/flat_tide/tide_sandbar.gd" id="tide_sandbar"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_1.tscn" id="seaweed_1"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_2.tscn" id="seaweed_2"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_3.tscn" id="seaweed_3"]
+
+[ext_resource type="PackedScene" path="res://gameplay/enemies/crab/crab.tscn" id="new_c"]
+
+[ext_resource type="PackedScene" path="res://gameplay/enemies/hermit_crab/hermit_crab.tscn" id="new_h"]
+
+[ext_resource type="PackedScene" path="res://gameplay/enemies/coral_skeleton/coral_skeleton.tscn" id="new_s"]
+
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_spawn_spec.gd" id="ns"]
+
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_wave.gd" id="nw"]
+
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_stage.gd" id="nst"]
+
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_ground_spawner.gd" id="nsp"]
+
+[ext_resource type="PackedScene" path="res://world/gimmick/raid/ground_burst_effect.tscn" id="nburst"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_1.tscn" id="dec0"]
+
+[sub_resource type="Environment" id="Environment_8g8ua"]
+resource_local_to_scene = true
+background_mode = 1
+background_color = Color(0.02, 0.07, 0.11, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.62, 0.66, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 2
+tonemap_white = 6.0
+glow_enabled = true
+glow_intensity = 0.6
+glow_strength = 0.9
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_water"]
+seed = 77
+frequency = 0.02
+fractal_octaves = 2
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_water"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_water")
+seamless = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_xvyub"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("lagoon_shader")
+shader_parameter/shore_distance = ExtResource("shore_texture")
+shader_parameter/shore_rect = Vector4(-23.5166, -26.1386, 47.2075, 55.6635)
+shader_parameter/shore_reach_meters = 8.0
+shader_parameter/surface_height_meters = 0.21
+shader_parameter/water_noise = SubResource("NoiseTexture2D_water")
+shader_parameter/deep_color = Color(0.02, 0.07, 0.11, 1)
+shader_parameter/lagoon_color = Color(0.04, 0.23, 0.28, 1)
+shader_parameter/shallow_color = Color(0.14, 0.47, 0.47, 1)
+shader_parameter/reef_color = Color(0.28, 0.22, 0.32, 1)
+shader_parameter/caustic_color = Color(0.62, 0.95, 0.88, 1)
+shader_parameter/foam_color = Color(0.9, 0.95, 0.9, 1)
+shader_parameter/caustic_world_size_meters = 9.0
+shader_parameter/caustic_speed = 0.05
+shader_parameter/caustic_strength = 0.2
+shader_parameter/reef_world_size_meters = 26.0
+shader_parameter/reef_coverage = 0.32
+shader_parameter/reef_strength = 0.35
+shader_parameter/foam_width_meters = 0.3
+shader_parameter/swash_meters = 0.25
+shader_parameter/swash_speed = 0.9
+shader_parameter/ring_spacing_meters = 2.6
+shader_parameter/ring_speed_meters_per_second = 0.45
+shader_parameter/ring_strength = 0.22
+
+[sub_resource type="QuadMesh" id="QuadMesh_5umg6"]
+resource_local_to_scene = true
+material = SubResource("ShaderMaterial_xvyub")
+size = Vector2(400, 400)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1pnf3"]
+resource_local_to_scene = true
+size = Vector3(3.1524658, 1, 12.923569)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ickrl"]
+resource_local_to_scene = true
+size = Vector3(9.011322, 1, 2.2593918)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mhcna"]
+resource_local_to_scene = true
+size = Vector3(4, 2, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cdy5w"]
+resource_local_to_scene = true
+size = Vector3(3.1524658, 1, 12.923569)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jxb60"]
+resource_local_to_scene = true
+size = Vector3(9.011322, 1, 2.2593918)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2l20m"]
+resource_local_to_scene = true
+size = Vector3(4, 2, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_i6ria"]
+resource_local_to_scene = true
+size = Vector3(3.1524658, 1, 12.923569)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_r0dxx"]
+resource_local_to_scene = true
+size = Vector3(9.011322, 1, 2.2593918)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hchsr"]
+resource_local_to_scene = true
+size = Vector3(0.5, 2, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wbgt1"]
+resource_local_to_scene = true
+size = Vector3(3.1524658, 1, 12.923569)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bsh7i"]
+resource_local_to_scene = true
+size = Vector3(9.011322, 1, 2.2593918)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_j2dbx"]
+resource_local_to_scene = true
+size = Vector3(0.5, 2, 4)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sand"]
+render_priority = 0
+shader = ExtResource("sand_shader")
+shader_parameter/sand_texture = ExtResource("sand_texture")
+shader_parameter/alpha_cutoff = 0.5
+shader_parameter/cloud_noise = ExtResource("cloud_noise")
+shader_parameter/cloud_world_size_meters = 48.0
+shader_parameter/cloud_velocity_meters_per_second = Vector2(0.9, 0.35)
+shader_parameter/cloud_coverage = 0.45
+shader_parameter/cloud_softness = 0.18
+shader_parameter/cloud_shadow_strength = 0.48
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_grade"]
+resource_local_to_scene = true
+shader = ExtResource("grade_shader")
+shader_parameter/exposure = 1.0
+shader_parameter/saturation = 0.98
+shader_parameter/shadow_tint = Color(0.9, 0.98, 1, 1)
+shader_parameter/highlight_tint = Color(1.07, 0.97, 0.9, 1)
+shader_parameter/vignette_color = Color(0.02, 0.09, 0.12, 1)
+shader_parameter/vignette_strength = 0.3
+
+[sub_resource type="ConvexPolygonShape3D" id="SplitIsland_North"]
+points = PackedVector3Array(-13.450, 0.210, -10.375, -13.450, -0.600, -10.375, -13.450, 0.210, -10.607, -13.450, -0.600, -10.607, -13.420, 0.210, -10.810, -13.420, -0.600, -10.810, -13.362, 0.210, -11.004, -13.362, -0.600, -11.004, -13.274, 0.210, -11.188, -13.274, -0.600, -11.188, -13.145, 0.210, -11.381, -13.145, -0.600, -11.381, -12.910, 0.210, -11.733, -12.910, -0.600, -11.733, -12.580, 0.210, -12.229, -12.580, -0.600, -12.229, -12.153, 0.210, -12.869, -12.153, -0.600, -12.869, -11.631, 0.210, -13.653, -11.631, -0.600, -13.653, -11.204, 0.210, -14.293, -11.204, -0.600, -14.293, -10.874, 0.210, -14.789, -10.874, -0.600, -14.789, -10.639, 0.210, -15.141, -10.639, -0.600, -15.141, -10.516, 0.210, -15.325, -10.516, -0.600, -15.325, -10.395, 0.210, -15.439, -10.395, -0.600, -15.439, -10.258, 0.210, -15.512, -10.258, -0.600, -15.512, -10.096, 0.210, -15.550, -10.096, -0.600, -15.550, -9.875, 0.210, -15.550, -9.875, -0.600, -15.550, -8.500, 0.210, -15.550, -8.500, -0.600, -15.550, -6.000, 0.210, -15.550, -6.000, -0.600, -15.550, -2.375, 0.210, -15.550, -2.375, -0.600, -15.550, 2.375, 0.210, -15.550, 2.375, -0.600, -15.550, 6.000, 0.210, -15.550, 6.000, -0.600, -15.550, 8.500, 0.210, -15.550, 8.500, -0.600, -15.550, 9.875, 0.210, -15.550, 9.875, -0.600, -15.550, 10.096, 0.210, -15.550, 10.096, -0.600, -15.550, 10.258, 0.210, -15.512, 10.258, -0.600, -15.512, 10.395, 0.210, -15.439, 10.395, -0.600, -15.439, 10.516, 0.210, -15.325, 10.516, -0.600, -15.325, 10.639, 0.210, -15.141, 10.639, -0.600, -15.141, 10.874, 0.210, -14.789, 10.874, -0.600, -14.789, 11.204, 0.210, -14.293, 11.204, -0.600, -14.293, 11.631, 0.210, -13.653, 11.631, -0.600, -13.653, 12.153, 0.210, -12.869, 12.153, -0.600, -12.869, 12.580, 0.210, -12.229, 12.580, -0.600, -12.229, 12.910, 0.210, -11.733, 12.910, -0.600, -11.733, 13.145, 0.210, -11.381, 13.145, -0.600, -11.381, 13.279, 0.210, -11.181, 13.279, -0.600, -11.181, 13.372, 0.210, -11.017, 13.372, -0.600, -11.017, 13.428, 0.210, -10.887, 13.428, -0.600, -10.887, 13.450, 0.210, -10.800, 13.450, -0.600, -10.800, 13.450, 0.210, -10.719, 13.450, -0.600, -10.719, 13.450, 0.210, -10.597, 13.450, -0.600, -10.597, 13.450, 0.210, -10.466, 13.450, -0.600, -10.466, 13.450, 0.210, -10.325, 13.450, -0.600, -10.325, 13.450, 0.210, -10.175, 13.450, -0.600, -10.175, 13.450, 0.210, -10.034, 13.450, -0.600, -10.034, 13.450, 0.210, -9.903, 13.450, -0.600, -9.903, 13.450, 0.210, -9.781, 13.450, -0.600, -9.781, 13.450, 0.210, -9.734, 13.450, -0.600, -9.734, 13.445, 0.210, -9.724, 13.445, -0.600, -9.724, 13.383, 0.210, -9.672, 13.383, -0.600, -9.672, 13.247, 0.210, -9.600, 13.247, -0.600, -9.600, 13.028, 0.210, -9.521, 13.028, -0.600, -9.521, 11.256, 0.210, -8.874, 11.256, -0.600, -8.874, 7.948, 0.210, -7.667, 7.948, -0.600, -7.667, 3.104, 0.210, -5.899, 3.104, -0.600, -5.899, -3.276, 0.210, -3.571, -3.276, -0.600, -3.571, -8.120, 0.210, -1.803, -8.120, -0.600, -1.803, -11.428, 0.210, -0.596, -11.428, -0.600, -0.596, -13.198, 0.210, 0.051, -13.198, -0.600, 0.051, -13.393, 0.210, 0.121, -13.393, -0.600, 0.121, -13.446, 0.210, 0.122, -13.446, -0.600, 0.122, -13.432, 0.210, 0.132, -13.432, -0.600, 0.132, -13.450, 0.210, 0.082, -13.450, -0.600, 0.082, -13.450, 0.210, -0.125, -13.450, -0.600, -0.125, -13.450, 0.210, -0.906, -13.450, -0.600, -0.906, -13.450, 0.210, -2.219, -13.450, -0.600, -2.219, -13.450, 0.210, -4.062, -13.450, -0.600, -4.062, -13.450, 0.210, -6.438, -13.450, -0.600, -6.438, -13.450, 0.210, -8.281, -13.450, -0.600, -8.281, -13.450, 0.210, -9.594, -13.450, -0.600, -9.594)
+
+[sub_resource type="ConvexPolygonShape3D" id="SplitIsland_South"]
+points = PackedVector3Array(-13.450, 0.210, 6.125, -13.450, -0.600, 6.125, -13.450, 0.210, 5.910, -13.450, -0.600, 5.910, -13.412, 0.210, 5.774, -13.412, -0.600, 5.774, -13.343, 0.210, 5.676, -13.343, -0.600, 5.676, -13.230, 0.210, 5.594, -13.230, -0.600, 5.594, -13.028, 0.210, 5.521, -13.028, -0.600, 5.521, -11.256, 0.210, 4.874, -11.256, -0.600, 4.874, -7.948, 0.210, 3.667, -7.948, -0.600, 3.667, -3.104, 0.210, 1.899, -3.104, -0.600, 1.899, 3.276, 0.210, -0.429, 3.276, -0.600, -0.429, 8.120, 0.210, -2.197, 8.120, -0.600, -2.197, 11.428, 0.210, -3.404, 11.428, -0.600, -3.404, 13.198, 0.210, -4.051, 13.198, -0.600, -4.051, 13.393, 0.210, -4.121, 13.393, -0.600, -4.121, 13.446, 0.210, -4.122, 13.446, -0.600, -4.122, 13.432, 0.210, -4.132, 13.432, -0.600, -4.132, 13.450, 0.210, -4.082, 13.450, -0.600, -4.082, 13.450, 0.210, -3.875, 13.450, -0.600, -3.875, 13.450, 0.210, -2.781, 13.450, -0.600, -2.781, 13.450, 0.210, -0.844, 13.450, -0.600, -0.844, 13.450, 0.210, 1.938, 13.450, -0.600, 1.938, 13.450, 0.210, 5.562, 13.450, -0.600, 5.562, 13.450, 0.210, 8.344, 13.450, -0.600, 8.344, 13.450, 0.210, 10.281, 13.450, -0.600, 10.281, 13.450, 0.210, 11.375, 13.450, -0.600, 11.375, 13.450, 0.210, 11.602, 13.450, -0.600, 11.602, 13.416, 0.210, 11.789, 13.416, -0.600, 11.789, 13.349, 0.210, 11.959, 13.349, -0.600, 11.959, 13.245, 0.210, 12.118, 13.245, -0.600, 12.118, 13.090, 0.210, 12.284, 13.090, -0.600, 12.284, 12.847, 0.210, 12.542, 12.847, -0.600, 12.542, 12.533, 0.210, 12.876, 12.533, -0.600, 12.876, 12.147, 0.210, 13.286, 12.147, -0.600, 13.286, 11.689, 0.210, 13.772, 11.689, -0.600, 13.772, 11.303, 0.210, 14.182, 11.303, -0.600, 14.182, 10.989, 0.210, 14.516, 10.989, -0.600, 14.516, 10.746, 0.210, 14.774, 10.746, -0.600, 14.774, 10.592, 0.210, 14.938, 10.592, -0.600, 14.938, 10.442, 0.210, 15.044, 10.442, -0.600, 15.044, 10.280, 0.210, 15.115, 10.280, -0.600, 15.115, 10.101, 0.210, 15.150, 10.101, -0.600, 15.150, 9.875, 0.210, 15.150, 9.875, -0.600, 15.150, 8.500, 0.210, 15.150, 8.500, -0.600, 15.150, 6.000, 0.210, 15.150, 6.000, -0.600, 15.150, 2.375, 0.210, 15.150, 2.375, -0.600, 15.150, -2.375, 0.210, 15.150, -2.375, -0.600, 15.150, -6.000, 0.210, 15.150, -6.000, -0.600, 15.150, -8.500, 0.210, 15.150, -8.500, -0.600, 15.150, -9.875, 0.210, 15.150, -9.875, -0.600, 15.150, -10.101, 0.210, 15.150, -10.101, -0.600, 15.150, -10.280, 0.210, 15.115, -10.280, -0.600, 15.115, -10.442, 0.210, 15.044, -10.442, -0.600, 15.044, -10.592, 0.210, 14.938, -10.592, -0.600, 14.938, -10.746, 0.210, 14.774, -10.746, -0.600, 14.774, -10.989, 0.210, 14.516, -10.989, -0.600, 14.516, -11.303, 0.210, 14.182, -11.303, -0.600, 14.182, -11.689, 0.210, 13.772, -11.689, -0.600, 13.772, -12.147, 0.210, 13.286, -12.147, -0.600, 13.286, -12.533, 0.210, 12.876, -12.533, -0.600, 12.876, -12.847, 0.210, 12.542, -12.847, -0.600, 12.542, -13.090, 0.210, 12.284, -13.090, -0.600, 12.284, -13.245, 0.210, 12.118, -13.245, -0.600, 12.118, -13.349, 0.210, 11.959, -13.349, -0.600, 11.959, -13.416, 0.210, 11.789, -13.416, -0.600, 11.789, -13.450, 0.210, 11.602, -13.450, -0.600, 11.602, -13.450, 0.210, 11.375, -13.450, -0.600, 11.375, -13.450, 0.210, 10.906, -13.450, -0.600, 10.906, -13.450, 0.210, 10.219, -13.450, -0.600, 10.219, -13.450, 0.210, 9.312, -13.450, -0.600, 9.312, -13.450, 0.210, 8.188, -13.450, -0.600, 8.188, -13.450, 0.210, 7.281, -13.450, -0.600, 7.281, -13.450, 0.210, 6.594, -13.450, -0.600, 6.594)
+
+[sub_resource type="ConvexPolygonShape3D" id="SplitIsland_Sandbar"]
+points = PackedVector3Array(-1.750, 0.210, -4.975, -1.750, -0.600, -4.975, -1.750, 0.210, -5.188, -1.750, -0.600, -5.188, -1.714, 0.210, -5.304, -1.714, -0.600, -5.304, -1.654, 0.210, -5.377, -1.654, -0.600, -5.377, -1.546, 0.210, -5.435, -1.546, -0.600, -5.435, -1.338, 0.210, -5.478, -1.338, -0.600, -5.478, -1.027, 0.210, -5.540, -1.027, -0.600, -5.540, -0.649, 0.210, -5.615, -0.649, -0.600, -5.615, -0.206, 0.210, -5.704, -0.206, -0.600, -5.704, 0.304, 0.210, -5.806, 0.304, -0.600, -5.806, 0.747, 0.210, -5.895, 0.747, -0.600, -5.895, 1.125, 0.210, -5.970, 1.125, -0.600, -5.970, 1.436, 0.210, -6.032, 1.436, -0.600, -6.032, 1.640, 0.210, -6.073, 1.640, -0.600, -6.073, 1.712, 0.210, -6.063, 1.712, -0.600, -6.063, 1.726, 0.210, -6.051, 1.726, -0.600, -6.051, 1.750, 0.210, -5.983, 1.750, -0.600, -5.983, 1.750, 0.210, -5.775, 1.750, -0.600, -5.775, 1.750, 0.210, -5.225, 1.750, -0.600, -5.225, 1.750, 0.210, -4.375, 1.750, -0.600, -4.375, 1.750, 0.210, -3.225, 1.750, -0.600, -3.225, 1.750, 0.210, -1.775, 1.750, -0.600, -1.775, 1.750, 0.210, -0.625, 1.750, -0.600, -0.625, 1.750, 0.210, 0.225, 1.750, -0.600, 0.225, 1.750, 0.210, 0.775, 1.750, -0.600, 0.775, 1.750, 0.210, 0.988, 1.750, -0.600, 0.988, 1.714, 0.210, 1.104, 1.714, -0.600, 1.104, 1.654, 0.210, 1.177, 1.654, -0.600, 1.177, 1.546, 0.210, 1.236, 1.546, -0.600, 1.236, 1.338, 0.210, 1.277, 1.338, -0.600, 1.277, 1.027, 0.210, 1.340, 1.027, -0.600, 1.340, 0.649, 0.210, 1.415, 0.649, -0.600, 1.415, 0.206, 0.210, 1.504, 0.206, -0.600, 1.504, -0.304, 0.210, 1.606, -0.304, -0.600, 1.606, -0.747, 0.210, 1.695, -0.747, -0.600, 1.695, -1.125, 0.210, 1.770, -1.125, -0.600, 1.770, -1.436, 0.210, 1.833, -1.436, -0.600, 1.833, -1.639, 0.210, 1.873, -1.639, -0.600, 1.873, -1.712, 0.210, 1.863, -1.712, -0.600, 1.863, -1.726, 0.210, 1.851, -1.726, -0.600, 1.851, -1.750, 0.210, 1.783, -1.750, -0.600, 1.783, -1.750, 0.210, 1.575, -1.750, -0.600, 1.575, -1.750, 0.210, 1.025, -1.750, -0.600, 1.025, -1.750, 0.210, 0.175, -1.750, -0.600, 0.175, -1.750, 0.210, -0.975, -1.750, -0.600, -0.975, -1.750, 0.210, -2.425, -1.750, -0.600, -2.425, -1.750, 0.210, -3.575, -1.750, -0.600, -3.575, -1.750, 0.210, -4.425, -1.750, -0.600, -4.425)
+
+[sub_resource type="Resource" id="SouthAmbush_0_0"]
+script = ExtResource("ns")
+scene = ExtResource("new_c")
+is_elite = false
+anchor = 1
+offset_meters = Vector2(-4, 0)
+delay_seconds = 0.00
+
+[sub_resource type="Resource" id="SouthAmbush_0_1"]
+script = ExtResource("ns")
+scene = ExtResource("new_h")
+is_elite = false
+anchor = 1
+offset_meters = Vector2(4, 0)
+delay_seconds = 0.30
+
+[sub_resource type="Resource" id="SouthAmbush_0"]
+script = ExtResource("nw")
+intent = "Clear the dry southern landing before the crossing."
+lead_in_seconds = 0.6
+arrives_on_ebb = false
+enemies_left_to_start = 0
+spawns = [SubResource("SouthAmbush_0_0"), SubResource("SouthAmbush_0_1")]
+
+[sub_resource type="BoxShape3D" id="SouthAmbushArea"]
+size = Vector3(17, 5, 9)
+
+[sub_resource type="Resource" id="NorthAmbush_0_0"]
+script = ExtResource("ns")
+scene = ExtResource("new_h")
+is_elite = false
+anchor = 1
+offset_meters = Vector2(-5, 0)
+delay_seconds = 0.00
+
+[sub_resource type="Resource" id="NorthAmbush_0_1"]
+script = ExtResource("ns")
+scene = ExtResource("new_s")
+is_elite = false
+anchor = 1
+offset_meters = Vector2(5, 0)
+delay_seconds = 0.30
+
+[sub_resource type="Resource" id="NorthAmbush_0"]
+script = ExtResource("nw")
+intent = "Ebb reveals a shell patrol on the far dry bank."
+lead_in_seconds = 0.6
+arrives_on_ebb = true
+enemies_left_to_start = 0
+spawns = [SubResource("NorthAmbush_0_0"), SubResource("NorthAmbush_0_1")]
+
+[sub_resource type="BoxShape3D" id="NorthAmbushArea"]
+size = Vector3(17, 5, 7)
+
+[node name="room_27" instance=ExtResource("1_base")]
+open_exits = 5
+up_destination_scene = "res://world/biomes/coral_valley/map/room_19.tscn"
+right_destination_scene = ""
+editor_description = "Undertow Crossing - interconnected Coral Valley expedition room."
+down_destination_scene = "res://world/biomes/coral_valley/map/room_26.tscn"
+left_destination_scene = ""
+metadata/room_role = "Combat - Undertow Crossing"
+
+[node name="WorldEnvironment" parent="General" index="0"]
+environment = SubResource("Environment_8g8ua")
+
+[node name="DirectionalLight3D" parent="General" index="1"]
+transform = Transform3D(0.38176, 0.569032, -0.728328, 0, 0.788011, 0.615661, 0.924261, -0.235035, 0.300831, 0, 14, 12)
+light_color = Color(1, 0.92, 0.84, 1)
+light_energy = 1.15
+shadow_enabled = true
+shadow_opacity = 0.65
+directional_shadow_mode = 0
+directional_shadow_max_distance = 45.0
+
+[node name="VoidSmoke" parent="General" index="2"]
+mesh = SubResource("QuadMesh_5umg6")
+
+[node name="DownPath" parent="Exits" index="0"]
+visible = true
+
+[node name="CollisionShape3D" parent="Exits/DownPath/StaticBody3D" index="0"]
+shape = SubResource("BoxShape3D_1pnf3")
+disabled = false
+
+[node name="CollisionShape3D2" parent="Exits/DownPath/StaticBody3D" index="1"]
+shape = SubResource("BoxShape3D_ickrl")
+disabled = false
+
+[node name="SceneChangeTrigger" parent="Exits/DownPath" index="2"]
+monitoring = true
+enabled = true
+destination_scene = "res://world/biomes/coral_valley/map/room_26.tscn"
+
+[node name="CollisionShape3D" parent="Exits/DownPath/SceneChangeTrigger" index="0"]
+shape = SubResource("BoxShape3D_mhcna")
+disabled = false
+
+[node name="Sprite3D" parent="Exits/UpPath" index="0"]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.116, -0.55)
+shaded = true
+texture = ExtResource("pier_up")
+
+[node name="CollisionShape3D" parent="Exits/UpPath/StaticBody3D" index="0"]
+shape = SubResource("BoxShape3D_cdy5w")
+disabled = false
+
+[node name="CollisionShape3D2" parent="Exits/UpPath/StaticBody3D" index="1"]
+shape = SubResource("BoxShape3D_jxb60")
+disabled = false
+
+[node name="SceneChangeTrigger" parent="Exits/UpPath" index="2"]
+destination_scene = "res://world/biomes/coral_valley/map/room_19.tscn"
+enabled = true
+monitoring = true
+
+[node name="CollisionShape3D" parent="Exits/UpPath/SceneChangeTrigger" index="0"]
+shape = SubResource("BoxShape3D_2l20m")
+disabled = false
+
+[node name="Sprite3D" parent="Exits/RightPath" index="0"]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -1, 0.116, 0)
+shaded = true
+texture = ExtResource("pier_right")
+
+[node name="CollisionShape3D" parent="Exits/RightPath/StaticBody3D" index="0"]
+shape = SubResource("BoxShape3D_i6ria")
+disabled = true
+
+[node name="CollisionShape3D2" parent="Exits/RightPath/StaticBody3D" index="1"]
+shape = SubResource("BoxShape3D_r0dxx")
+disabled = true
+
+[node name="SceneChangeTrigger" parent="Exits/RightPath" index="2"]
+destination_scene = ""
+enabled = false
+monitoring = false
+
+[node name="CollisionShape3D" parent="Exits/RightPath/SceneChangeTrigger" index="0"]
+shape = SubResource("BoxShape3D_hchsr")
+disabled = true
+
+[node name="LeftPath" parent="Exits" index="3"]
+visible = false
+
+[node name="CollisionShape3D" parent="Exits/LeftPath/StaticBody3D" index="0"]
+shape = SubResource("BoxShape3D_wbgt1")
+disabled = true
+
+[node name="CollisionShape3D2" parent="Exits/LeftPath/StaticBody3D" index="1"]
+shape = SubResource("BoxShape3D_bsh7i")
+disabled = true
+
+[node name="SceneChangeTrigger" parent="Exits/LeftPath" index="2"]
+monitoring = false
+enabled = false
+destination_scene = ""
+
+[node name="CollisionShape3D" parent="Exits/LeftPath/SceneChangeTrigger" index="0"]
+shape = SubResource("BoxShape3D_j2dbx")
+disabled = true
+
+[node name="Sprite3D" parent="Environment/BaseGround" index="0"]
+transform = Transform3D(0.995455, 0, 0, 0, 0, 1, 0, -1.265182, 0, 0.034864, 0.084, 0.753676)
+material_override = SubResource("ShaderMaterial_sand")
+texture = ExtResource("sand_texture")
+
+[node name="SeaGlints" parent="Foxy" index="23" instance=ExtResource("sea_glints")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -1.5)
+
+[node name="RoomAtmosphere" parent="." instance=ExtResource("atmosphere")]
+
+[node name="Vintage" parent="RoomAtmosphere/Overlay" index="0"]
+material = SubResource("ShaderMaterial_grade")
+
+[node name="WindAndLeaves" parent="RoomAtmosphere/Overlay" index="1"]
+leaf_count = 14
+leaf_color = Color(0.95, 0.97, 0.94, 0.5)
+leaf_size = 7.0
+leaf_width_ratio = 0.85
+leaf_rotation_speed = 0.3
+trail_count = 6
+trail_color = Color(0.78, 0.95, 0.94, 0.4)
+
+[node name="Scenery" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
+
+[node name="CairnBase" parent="Scenery" index="0" instance=ExtResource("lm_stone")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -9.5, 0, -5)
+max_hp = 100000.0
+ground_shadow = true
+
+[node name="CairnMiddle" parent="Scenery" index="1" instance=ExtResource("lm_stone")]
+transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, -9.42, 1.27, -4.95)
+max_hp = 100000.0
+
+[node name="CairnTop" parent="Scenery" index="2" instance=ExtResource("lm_stone")]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, -9.56, 2.15, -4.9)
+max_hp = 100000.0
+
+[node name="PalmTallByCairn" parent="Scenery" index="3" instance=ExtResource("fixed_palm_03")]
+transform = Transform3D(1.95, 0, 0, 0, 1.95, 0, 0, 0, 1.95, -8.6, 0, 8)
+ground_shadow = true
+
+[node name="PalmShortEast" parent="Scenery" index="4" instance=ExtResource("fixed_palm_02")]
+transform = Transform3D(2.4, 0, 0, 0, 2.4, 0, 0, 0, 2.4, 11.6, 0, 5.2)
+ground_shadow = true
+
+[node name="CollisionShape3D" parent="Environment/BaseGround/StaticBody3D" index="0"]
+disabled = true
+
+[node name="SplitIsland_North" type="CollisionShape3D" parent="Environment/BaseGround/StaticBody3D"]
+transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, -0, 0, 0.0764184)
+shape = SubResource("SplitIsland_North")
+
+[node name="SplitIsland_South" type="CollisionShape3D" parent="Environment/BaseGround/StaticBody3D"]
+transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, -0, 0, 0.0764184)
+shape = SubResource("SplitIsland_South")
+
+[node name="SplitIsland_Sandbar" type="CollisionShape3D" parent="Environment/BaseGround/StaticBody3D"]
+transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, -0, 0, 0.0764184)
+shape = SubResource("SplitIsland_Sandbar")
+
+[node name="FlatTide" parent="." node_paths=PackedStringArray("player", "zones") instance=ExtResource("flat_tide")]
+editor_description = "Floods the sandbar from the north sea; TideSandbar closes the crossing at high water."
+player = NodePath("../Foxy")
+zones = [NodePath("RightShallows")]
+low_duration = 6.0
+rise_duration = 2.5
+high_duration = 2.0
+fall_duration = 2.5
+warning_seconds = 2.5
+flooded_move_multiplier = 0.8
+
+[node name="RightShallows" parent="FlatTide" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, -2)
+flow_direction = 3
+size = Vector2(12, 12)
+volume_depth = 2.0
+surface_segments_x = 30
+surface_segments_z = 30
+
+[node name="WaterFootsteps" parent="FlatTide" index="1" node_paths=PackedStringArray("player")]
+player = NodePath("../../Foxy")
+
+[node name="EnemySpawner" parent="FlatTide" index="2" node_paths=PackedStringArray("spawn_ground")]
+spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")
+enemies_per_tide = 0
+
+[node name="Sandbar" type="Node" parent="." node_paths=PackedStringArray("controller", "bar_floor", "shores")]
+script = ExtResource("tide_sandbar")
+controller = NodePath("../FlatTide")
+bar_floor = NodePath("../Environment/BaseGround/StaticBody3D/SplitIsland_Sandbar")
+shores = [NodePath("NorthShore"), NodePath("SouthShore")]
+
+[node name="NorthShore" type="Marker3D" parent="Sandbar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.21, -8)
+
+[node name="SouthShore" type="Marker3D" parent="Sandbar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.21, 4.4)
+
+[node name="RandomSeaweed" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
+script = ExtResource("random_props")
+spawn_positions = PackedVector3Array(-10.73, 0, -12.17, -8.31, 0, -13.5, -5.46, 0, -13.73, 3.96, 0, -13.65, 6.78, 0, -13.66, 9.6, 0, -13.12, 11.57, 0, -11.06, 10.19, 0, -9.31, 7.38, 0, -8.38, 4.69, 0, -7.69, 2.32, 0, -7.17, -6.88, 0, -3.44, -12.07, 0, -4.57, -11.93, 0, -7.31, -11.52, 0, -9.98, -2.68, 0, 3.39, 4.39, 0, 0.57, 7.08, 0, -0.09, 11.54, 0, 10.04, 10.85, 0, 12.55, 8.58, 0, 13.8, 5.77, 0, 14, 3.07, 0, 13.83, 0.72, 0, 13.62, -1.45, 0, 13.69, -3.94, 0, 13.9, -6.7, 0, 13.96, -9.49, 0, 13.58, -11.4, 0, 11.66, -11.9, 0, 9, -8.02, 0, 5.46, -5.55, 0, 4.48, -3.26, 0, 3.64)
+fixed_spawn_count = 10
+prop_scenes = Array[PackedScene]([ExtResource("seaweed_1"), ExtResource("seaweed_2"), ExtResource("seaweed_3")])
+
+[node name="SouthAmbush" type="Node3D" parent="."]
+
+[node name="Stage" type="Node3D" parent="SouthAmbush" node_paths=PackedStringArray("activation_area", "spawner")]
+script = ExtResource("nst")
+stage_id = &"coral_valley_room_27_southambush_cleared"
+locks_room = false
+activation_area = NodePath("EntryArea")
+spawner = NodePath("../Spawner")
+waves = [SubResource("SouthAmbush_0")]
+wave_pause_seconds = 0.6
+
+[node name="EntryArea" type="Area3D" parent="SouthAmbush/Stage"]
+position = Vector3(0, 1.5, 9)
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SouthAmbush/Stage/EntryArea"]
+shape = SubResource("SouthAmbushArea")
+
+[node name="Spawner" type="Node3D" parent="SouthAmbush" node_paths=PackedStringArray("spawn_ground")]
+position = Vector3(0, 0.252, 9)
+script = ExtResource("nsp")
+spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")
+spawn_extents_meters = Vector2(19, 11)
+spawn_effect_scene = ExtResource("nburst")
+minimum_spacing = 3.0
+minimum_player_distance = 4.0
+wake_sleeping_enemies = true
+telegraph_seconds = 0.85
+
+[node name="NorthAmbush" type="Node3D" parent="."]
+
+[node name="Stage" type="Node3D" parent="NorthAmbush" node_paths=PackedStringArray("activation_area", "spawner", "tide")]
+script = ExtResource("nst")
+stage_id = &"coral_valley_room_27_northambush_cleared"
+locks_room = false
+activation_area = NodePath("EntryArea")
+spawner = NodePath("../Spawner")
+waves = [SubResource("NorthAmbush_0")]
+wave_pause_seconds = 0.6
+tide = NodePath("../../FlatTide")
+tide_speed_while_fighting = 1.25
+
+[node name="EntryArea" type="Area3D" parent="NorthAmbush/Stage"]
+position = Vector3(0, 1.5, -11)
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NorthAmbush/Stage/EntryArea"]
+shape = SubResource("NorthAmbushArea")
+
+[node name="Spawner" type="Node3D" parent="NorthAmbush" node_paths=PackedStringArray("spawn_ground")]
+position = Vector3(0, 0.252, -11)
+script = ExtResource("nsp")
+spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")
+spawn_extents_meters = Vector2(19, 9)
+spawn_effect_scene = ExtResource("nburst")
+minimum_spacing = 3.0
+minimum_player_distance = 4.0
+wake_sleeping_enemies = true
+telegraph_seconds = 0.85
+
+[node name="ExpeditionProps" type="Node3D" parent="."]
+
+[node name="Prop0" parent="ExpeditionProps" instance=ExtResource("dec0")]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 9, 0.25, 10)
+
+[editable path="Exits/DownPath"]
+
+[editable path="Exits/DownPath/SceneChangeTrigger"]
+
+[editable path="Exits/UpPath"]
+
+[editable path="Exits/UpPath/SceneChangeTrigger"]
+
+[editable path="Exits/RightPath"]
+
+[editable path="Exits/RightPath/SceneChangeTrigger"]
+
+[editable path="Exits/LeftPath"]
+
+[editable path="Exits/LeftPath/SceneChangeTrigger"]
+
+[editable path="Environment/BaseGround"]
+
+[editable path="RoomAtmosphere"]
+
+[editable path="FlatTide"]

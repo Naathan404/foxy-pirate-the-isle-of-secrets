@@ -1,0 +1,458 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://2jqhf2ew8c63" path="res://world/biomes/coral_valley/base_scenes/base_small_room.tscn" id="1_base"]
+
+[ext_resource type="PackedScene" uid="uid://d2iseqdcsafil" path="res://world/effects/room_atmosphere.tscn" id="atmosphere"]
+
+[ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]
+
+[ext_resource type="Shader" uid="uid://xgawwnrr4b35" path="res://world/biomes/coral_valley/effects/coral_grade.gdshader" id="grade_shader"]
+
+[ext_resource type="Shader" uid="uid://btxo4dd57xuff" path="res://world/biomes/coral_valley/ground/coral_lagoon.gdshader" id="lagoon_shader"]
+
+[ext_resource type="Texture2D" uid="uid://d3bitwwwuq2oh" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_down.png" id="pier_down"]
+
+[ext_resource type="Texture2D" uid="uid://gy64enjv88tx" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_left.png" id="pier_left"]
+
+[ext_resource type="Shader" uid="uid://corjgk1dfjdvh" path="res://world/biomes/coral_valley/ground/coral_sand_ground.gdshader" id="sand_shader"]
+
+[ext_resource type="Texture2D" uid="uid://dvtv0iuyf67g5" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_10_ground.png" id="sand_texture"]
+
+[ext_resource type="Texture2D" uid="uid://dkywqsdkobef0" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_10_shore.png" id="shore_texture"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/wood_log.tscn" id="lm_wood_log"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
+
+[ext_resource type="PackedScene" path="res://gameplay/enemies/crab/crab.tscn" id="new_c"]
+
+[ext_resource type="PackedScene" path="res://gameplay/enemies/hermit_crab/hermit_crab.tscn" id="new_h"]
+
+[ext_resource type="PackedScene" path="res://gameplay/enemies/barrel/barrel.tscn" id="new_b"]
+
+[ext_resource type="PackedScene" path="res://gameplay/enemies/coral_skeleton/coral_skeleton.tscn" id="new_s"]
+
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_spawn_spec.gd" id="ns"]
+
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_wave.gd" id="nw"]
+
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_stage.gd" id="nst"]
+
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_ground_spawner.gd" id="nsp"]
+
+[ext_resource type="PackedScene" path="res://world/gimmick/raid/ground_burst_effect.tscn" id="nburst"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_1.tscn" id="dec0"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_2.tscn" id="dec1"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_3.tscn" id="dec2"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/beach_coral_pink.tscn" id="CentreCoral"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/stone.tscn" id="centre_stone"]
+
+[sub_resource type="Environment" id="Environment_vmlnn"]
+resource_local_to_scene = true
+background_mode = 1
+background_color = Color(0.025, 0.11, 0.15, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.65, 0.83, 0.86, 1)
+ambient_light_energy = 0.62
+tonemap_mode = 2
+tonemap_white = 6.0
+glow_enabled = true
+glow_intensity = 0.6
+glow_strength = 0.9
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_water"]
+seed = 77
+frequency = 0.02
+fractal_octaves = 2
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_water"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_water")
+seamless = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7eyks"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("lagoon_shader")
+shader_parameter/shore_distance = ExtResource("shore_texture")
+shader_parameter/shore_rect = Vector4(-23.5166, -26.1386, 47.2075, 55.6635)
+shader_parameter/shore_reach_meters = 8.0
+shader_parameter/surface_height_meters = 0.21
+shader_parameter/water_noise = SubResource("NoiseTexture2D_water")
+shader_parameter/deep_color = Color(0.025, 0.11, 0.15, 1)
+shader_parameter/lagoon_color = Color(0.05, 0.38, 0.4, 1)
+shader_parameter/shallow_color = Color(0.26, 0.66, 0.59, 1)
+shader_parameter/reef_color = Color(0.25, 0.06, 0.1, 1)
+shader_parameter/caustic_color = Color(1, 0.62, 0.42, 1)
+shader_parameter/foam_color = Color(1, 0.88, 0.8, 1)
+shader_parameter/caustic_world_size_meters = 9.0
+shader_parameter/caustic_speed = 0.05
+shader_parameter/caustic_strength = 0.26
+shader_parameter/reef_world_size_meters = 26.0
+shader_parameter/reef_coverage = 0.32
+shader_parameter/reef_strength = 0.35
+shader_parameter/foam_width_meters = 0.3
+shader_parameter/swash_meters = 0.25
+shader_parameter/swash_speed = 0.9
+shader_parameter/ring_spacing_meters = 2.6
+shader_parameter/ring_speed_meters_per_second = 0.45
+shader_parameter/ring_strength = 0.22
+shader_parameter/rock_color = Color(0.3, 0.27, 0.32, 1)
+shader_parameter/rock_light_color = Color(0.56, 0.5, 0.53, 1)
+shader_parameter/rock_ink_color = Color(0.21, 0.13, 0.15, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_x8v4x"]
+resource_local_to_scene = true
+material = SubResource("ShaderMaterial_7eyks")
+size = Vector2(400, 400)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_q12xm"]
+resource_local_to_scene = true
+size = Vector3(3.1524658, 1, 12.923569)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7wnql"]
+resource_local_to_scene = true
+size = Vector3(9.011322, 1, 2.2593918)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kg1am"]
+resource_local_to_scene = true
+size = Vector3(4, 2, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pd0si"]
+resource_local_to_scene = true
+size = Vector3(3.1524658, 1, 12.923569)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yluri"]
+resource_local_to_scene = true
+size = Vector3(9.011322, 1, 2.2593918)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_odkgx"]
+resource_local_to_scene = true
+size = Vector3(4, 2, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ovsly"]
+resource_local_to_scene = true
+size = Vector3(3.1524658, 1, 12.923569)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4avmh"]
+resource_local_to_scene = true
+size = Vector3(9.011322, 1, 2.2593918)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8hj8u"]
+resource_local_to_scene = true
+size = Vector3(0.5, 2, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kluas"]
+resource_local_to_scene = true
+size = Vector3(3.1524658, 1, 12.923569)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5ono0"]
+resource_local_to_scene = true
+size = Vector3(9.011322, 1, 2.2593918)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_q2g3j"]
+resource_local_to_scene = true
+size = Vector3(0.5, 2, 4)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sand"]
+render_priority = 0
+shader = ExtResource("sand_shader")
+shader_parameter/sand_texture = ExtResource("sand_texture")
+shader_parameter/alpha_cutoff = 0.5
+shader_parameter/cloud_noise = ExtResource("cloud_noise")
+shader_parameter/cloud_world_size_meters = 48.0
+shader_parameter/cloud_velocity_meters_per_second = Vector2(0.9, 0.35)
+shader_parameter/cloud_coverage = 0.45
+shader_parameter/cloud_softness = 0.18
+shader_parameter/cloud_shadow_strength = 0.48
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_041uw"]
+resource_local_to_scene = true
+shader = ExtResource("grade_shader")
+shader_parameter/exposure = 1.0
+shader_parameter/saturation = 1.02
+shader_parameter/shadow_tint = Color(1, 0.9, 0.92, 1)
+shader_parameter/highlight_tint = Color(1.1, 0.95, 0.86, 1)
+shader_parameter/vignette_color = Color(0.14, 0.02, 0.03, 1)
+shader_parameter/vignette_strength = 0.36
+
+[sub_resource type="Resource" id="Ambush_0_0"]
+script = ExtResource("ns")
+scene = ExtResource("new_h")
+is_elite = false
+anchor = 1
+offset_meters = Vector2(-7, -4)
+delay_seconds = 0.00
+
+[sub_resource type="Resource" id="Ambush_0_1"]
+script = ExtResource("ns")
+scene = ExtResource("new_c")
+is_elite = false
+anchor = 1
+offset_meters = Vector2(7, 4)
+delay_seconds = 0.30
+
+[sub_resource type="Resource" id="Ambush_0_2"]
+script = ExtResource("ns")
+scene = ExtResource("new_c")
+is_elite = false
+anchor = 1
+offset_meters = Vector2(-7, 5)
+delay_seconds = 0.60
+
+[sub_resource type="Resource" id="Ambush_0"]
+script = ExtResource("nw")
+intent = "Cargo bait: enemies rise on opposite sides of the trail."
+lead_in_seconds = 0.6
+arrives_on_ebb = false
+enemies_left_to_start = 0
+spawns = [SubResource("Ambush_0_0"), SubResource("Ambush_0_1"), SubResource("Ambush_0_2")]
+
+[sub_resource type="Resource" id="Ambush_1_0"]
+script = ExtResource("ns")
+scene = ExtResource("new_b")
+is_elite = false
+anchor = 1
+offset_meters = Vector2(-7, -9)
+delay_seconds = 0.00
+
+[sub_resource type="Resource" id="Ambush_1_1"]
+script = ExtResource("ns")
+scene = ExtResource("new_b")
+is_elite = false
+anchor = 1
+offset_meters = Vector2(7, -9)
+delay_seconds = 0.30
+
+[sub_resource type="Resource" id="Ambush_1_2"]
+script = ExtResource("ns")
+scene = ExtResource("new_s")
+is_elite = false
+anchor = 1
+offset_meters = Vector2(0, 6)
+delay_seconds = 0.60
+
+[sub_resource type="Resource" id="Ambush_1"]
+script = ExtResource("nw")
+intent = "Keep moving around the coral centre to break the firing line."
+lead_in_seconds = 0.6
+arrives_on_ebb = false
+enemies_left_to_start = 1
+spawns = [SubResource("Ambush_1_0"), SubResource("Ambush_1_1"), SubResource("Ambush_1_2")]
+
+[sub_resource type="BoxShape3D" id="AmbushArea"]
+size = Vector3(20, 5, 22)
+
+[node name="room_30" instance=ExtResource("1_base")]
+open_exits = 10
+down_destination_scene = ""
+left_destination_scene = "res://world/biomes/coral_valley/map/room_29.tscn"
+up_destination_scene = ""
+right_destination_scene = "res://world/biomes/coral_valley/map/room_31.tscn"
+editor_description = "Smuggler Crossfire - interconnected Coral Valley expedition room."
+metadata/room_role = "Combat - Smuggler Crossfire"
+
+[node name="WorldEnvironment" parent="General" index="0"]
+environment = SubResource("Environment_vmlnn")
+
+[node name="DirectionalLight3D" parent="General" index="1"]
+transform = Transform3D(0.38176, 0.569032, -0.728328, 0, 0.788011, 0.615661, 0.924261, -0.235035, 0.300831, 0, 14, 12)
+light_color = Color(1, 0.82, 0.68, 1)
+light_energy = 1.1
+shadow_enabled = true
+shadow_opacity = 0.65
+directional_shadow_mode = 0
+directional_shadow_max_distance = 45.0
+
+[node name="VoidSmoke" parent="General" index="2"]
+mesh = SubResource("QuadMesh_x8v4x")
+
+[node name="Sprite3D" parent="Exits/DownPath" index="0"]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.116, -1.4445972)
+shaded = true
+texture = ExtResource("pier_down")
+
+[node name="CollisionShape3D" parent="Exits/DownPath/StaticBody3D" index="0"]
+shape = SubResource("BoxShape3D_q12xm")
+disabled = true
+
+[node name="CollisionShape3D2" parent="Exits/DownPath/StaticBody3D" index="1"]
+shape = SubResource("BoxShape3D_7wnql")
+disabled = true
+
+[node name="SceneChangeTrigger" parent="Exits/DownPath" index="2"]
+destination_scene = ""
+enabled = false
+monitoring = false
+
+[node name="CollisionShape3D" parent="Exits/DownPath/SceneChangeTrigger" index="0"]
+shape = SubResource("BoxShape3D_kg1am")
+disabled = true
+
+[node name="UpPath" parent="Exits" index="1"]
+visible = false
+
+[node name="CollisionShape3D" parent="Exits/UpPath/StaticBody3D" index="0"]
+shape = SubResource("BoxShape3D_pd0si")
+disabled = true
+
+[node name="CollisionShape3D2" parent="Exits/UpPath/StaticBody3D" index="1"]
+shape = SubResource("BoxShape3D_yluri")
+disabled = true
+
+[node name="SceneChangeTrigger" parent="Exits/UpPath" index="2"]
+monitoring = false
+enabled = false
+destination_scene = ""
+
+[node name="CollisionShape3D" parent="Exits/UpPath/SceneChangeTrigger" index="0"]
+shape = SubResource("BoxShape3D_odkgx")
+disabled = true
+
+[node name="RightPath" parent="Exits" index="2"]
+visible = true
+
+[node name="CollisionShape3D" parent="Exits/RightPath/StaticBody3D" index="0"]
+shape = SubResource("BoxShape3D_ovsly")
+disabled = false
+
+[node name="CollisionShape3D2" parent="Exits/RightPath/StaticBody3D" index="1"]
+shape = SubResource("BoxShape3D_4avmh")
+disabled = false
+
+[node name="SceneChangeTrigger" parent="Exits/RightPath" index="2"]
+monitoring = true
+enabled = true
+destination_scene = "res://world/biomes/coral_valley/map/room_31.tscn"
+
+[node name="CollisionShape3D" parent="Exits/RightPath/SceneChangeTrigger" index="0"]
+shape = SubResource("BoxShape3D_8hj8u")
+disabled = false
+
+[node name="Sprite3D" parent="Exits/LeftPath" index="0"]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 1, 0.116, 0)
+shaded = true
+texture = ExtResource("pier_left")
+
+[node name="CollisionShape3D" parent="Exits/LeftPath/StaticBody3D" index="0"]
+shape = SubResource("BoxShape3D_kluas")
+disabled = false
+
+[node name="CollisionShape3D2" parent="Exits/LeftPath/StaticBody3D" index="1"]
+shape = SubResource("BoxShape3D_5ono0")
+disabled = false
+
+[node name="SceneChangeTrigger" parent="Exits/LeftPath" index="2"]
+destination_scene = "res://world/biomes/coral_valley/map/room_29.tscn"
+enabled = true
+monitoring = true
+
+[node name="CollisionShape3D" parent="Exits/LeftPath/SceneChangeTrigger" index="0"]
+shape = SubResource("BoxShape3D_q2g3j")
+disabled = false
+
+[node name="Sprite3D" parent="Environment/BaseGround" index="0"]
+transform = Transform3D(0.995455, 0, 0, 0, 0, 1, 0, -1.265182, 0, 0.034864, 0.084, 0.753676)
+material_override = SubResource("ShaderMaterial_sand")
+texture = ExtResource("sand_texture")
+
+[node name="SeaGlints" parent="Foxy" index="23" instance=ExtResource("sea_glints")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -1.5)
+
+[node name="RoomAtmosphere" parent="." index="9" instance=ExtResource("atmosphere")]
+
+[node name="Vintage" parent="RoomAtmosphere/Overlay" index="0"]
+material = SubResource("ShaderMaterial_041uw")
+
+[node name="WindAndLeaves" parent="RoomAtmosphere/Overlay" index="1"]
+leaf_count = 14
+leaf_color = Color(1, 0.86, 0.82, 0.5)
+leaf_size = 7.0
+leaf_width_ratio = 0.85
+leaf_rotation_speed = 0.3
+trail_count = 6
+trail_color = Color(1, 0.72, 0.66, 0.35)
+
+[node name="Scenery" type="Node3D" parent="." index="10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
+
+[node name="CoconutPileLog" parent="Scenery" index="0" instance=ExtResource("lm_wood_log")]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 6, 0, -10.9)
+ground_shadow = true
+
+[node name="CoconutPileLogBack" parent="Scenery" index="1" instance=ExtResource("lm_wood_log")]
+transform = Transform3D(0.65, 0, 0, 0, 0.65, 0, 0, 0, 0.65, 7.4, 0, -11.9)
+ground_shadow = true
+
+[node name="Ambush" type="Node3D" parent="."]
+
+[node name="Stage" type="Node3D" parent="Ambush" node_paths=PackedStringArray("activation_area", "spawner")]
+script = ExtResource("nst")
+stage_id = &"coral_valley_room_30_ambush_cleared"
+locks_room = false
+activation_area = NodePath("EntryArea")
+spawner = NodePath("../Spawner")
+waves = [SubResource("Ambush_0"), SubResource("Ambush_1")]
+wave_pause_seconds = 0.6
+
+[node name="EntryArea" type="Area3D" parent="Ambush/Stage"]
+position = Vector3(0, 1.5, 0)
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ambush/Stage/EntryArea"]
+shape = SubResource("AmbushArea")
+
+[node name="Spawner" type="Node3D" parent="Ambush" node_paths=PackedStringArray("spawn_ground")]
+position = Vector3(0, 0.252, 0)
+script = ExtResource("nsp")
+spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")
+spawn_extents_meters = Vector2(22, 24)
+spawn_effect_scene = ExtResource("nburst")
+minimum_spacing = 3.0
+minimum_player_distance = 4.0
+wake_sleeping_enemies = true
+telegraph_seconds = 0.85
+
+[node name="ExpeditionProps" type="Node3D" parent="."]
+
+[node name="Prop0" parent="ExpeditionProps" instance=ExtResource("dec0")]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -9, 0.25, 8)
+
+[node name="Prop1" parent="ExpeditionProps" instance=ExtResource("dec1")]
+transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, -11, 0.25, 7)
+
+[node name="Prop2" parent="ExpeditionProps" instance=ExtResource("dec2")]
+transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, 9, 0.25, -8)
+
+[node name="CentreCoral" parent="ExpeditionProps" instance=ExtResource("CentreCoral")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 0, 0.25, 0)
+
+[node name="CentreStone" parent="ExpeditionProps" instance=ExtResource("centre_stone")]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 2, 0.25, 1)
+
+[editable path="Exits/DownPath"]
+
+[editable path="Exits/DownPath/SceneChangeTrigger"]
+
+[editable path="Exits/UpPath"]
+
+[editable path="Exits/UpPath/SceneChangeTrigger"]
+
+[editable path="Exits/RightPath"]
+
+[editable path="Exits/RightPath/SceneChangeTrigger"]
+
+[editable path="Exits/LeftPath"]
+
+[editable path="Exits/LeftPath/SceneChangeTrigger"]
+
+[editable path="Environment/BaseGround"]
+
+[editable path="RoomAtmosphere"]
