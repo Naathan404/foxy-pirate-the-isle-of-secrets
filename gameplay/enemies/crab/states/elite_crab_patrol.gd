@@ -1,8 +1,8 @@
 class_name EliteCrabPatrol
 extends CrabPatrol
 
-@export_range(0.0, 10.0, 0.01, "suffix:s") var charge_cooldown: float = 3.4
-@export_range(0.0, 10.0, 0.01, "suffix:s") var unreachable_target_cooldown: float = 2.0
+@export_range(0.0, 10.0, 0.01, "suffix:s") var charge_cooldown: float = 1.8
+@export_range(0.0, 10.0, 0.01, "suffix:s") var unreachable_target_cooldown: float = 0.7
 
 var _charge_cooldown_remaining: float = 0.0
 

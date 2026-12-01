@@ -16,6 +16,19 @@ including points beyond the normal attack range. The others fall at randomized
 offsets around that point.
 Once released, meteors continue even if the player leaves the attack state.
 
+During casting, a muted pearl-lavender ring shows the normal attack's 8.5-unit
+placement range, and a brighter violet ring follows the selected impact point.
+Soft halos, orbiting diamonds, broken inner arcs and a warm moving glint give the
+rings a magical appearance. The outer gameplay boundaries stay fixed; only the
+ornaments move. Animation follows scene time and pauses with gameplay. The target uses the
+same cursor calculation and range clamp as the released meteor. Its radius comes
+from the actual impact collision shape, including the context's hitbox modifier.
+Meteor Rain has no placement range ring because its cursor targeting is unlimited;
+its outer envelope adds the 3-unit scatter radius, with an inner ring for one blast.
+The preview fades in over 0.12 seconds and fades out over 0.28 seconds on release,
+cancellation or execution removal. Presentation lives in `point_attack_preview.gd`
+and `point_attack_preview.gdshader`.
+
 Each impact samples the enemy hurtbox layer once at the impact frame. Damage
 uses the normal weapon context, including critical strikes, forge modifiers and
 combat events. The cast count, spread and interval are editable in

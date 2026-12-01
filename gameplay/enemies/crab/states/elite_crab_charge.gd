@@ -9,10 +9,20 @@ const SLAM_WARNING_SHADER: Shader = preload(
 )
 const SLAM_RING_EDGE_RATIO := 0.92  # Matches the slam warning shader's fixed outer rim.
 
-@export_range(0.05, 3.0, 0.01, "suffix:s") var telegraph_duration: float = 0.95
+@export_range(0.05, 3.0, 0.01, "suffix:s") var telegraph_duration: float = 0.6
 @export_range(0.05, 5.0, 0.01, "suffix:s") var charge_duration: float = 0.75
-@export_range(0.1, 10.0, 0.1) var charge_speed_scale: float = 2.6
+@export_range(0.1, 10.0, 0.1) var charge_speed_scale: float = 3.2
 @export_range(0.1, 3.0, 0.01, "suffix:m") var arrival_distance: float = 0.4
+
+@export_group("Approach")
+## Keep following during the first part of the warning, then commit before moving.
+@export_range(0.0, 1.0, 0.01, "suffix:s") var direction_lock_seconds: float = 0.25
+@export_range(0.1, 2.0, 0.05, "suffix:m") var melee_alignment_tolerance: float = 0.9
+
+@export_group("Combo")
+@export_range(0.0, 1.0, 0.05) var combo_health_ratio: float = 0.5
+## Only one follow-up, with its own complete attack animation and red warning.
+@export_range(0.1, 2.0, 0.05, "suffix:s") var combo_pause_seconds: float = 0.55
 
 @export_group("Slam")
 ## Time from the start of the slam until the claw meets the ground, as drawn.
@@ -41,6 +51,8 @@ var slam_impact_scene: PackedScene = preload("res://gameplay/enemies/crab/crab_s
 @export_range(0.05, 1.0, 0.01, "suffix:s") var charge_step_interval: float = 0.17
 @export_group("")
 
+var _slams_completed: int = 0
+var _attack_side: float = 1.0
 var _phase: AttackPhase = AttackPhase.TELEGRAPH
 var _locked_target_position: Vector3 = Vector3.ZERO
 var _waypoints: Array[Vector3] = []
@@ -65,16 +77,11 @@ func _enter() -> void:
 	if not enemy.has_target():
 		_return_to_patrol()
 		return
-	_locked_target_position = enemy.target.global_position
-	_locked_target_position.y = enemy.global_position.y
-	var facing_side := -1.0 if enemy.last_facing_direction.x < 0.0 else 1.0
-	_waypoints = get_crab_route(
-		enemy.global_position, _locked_target_position, arrival_distance, facing_side
-	)
-	_charge_direction = _leg_direction()
-	if _charge_direction.is_zero_approx():
-		_charge_direction = Vector3(facing_side, 0.0, 0.0)
-	enemy.face_direction(_charge_direction)
+	_slams_completed = 0
+	_plan_approach()
+	if _is_target_in_claw_reach():
+		_begin_slam()
+		return
 	_phase = AttackPhase.TELEGRAPH
 	timer = telegraph_duration
 	enemy.stop_movement()
@@ -103,7 +110,15 @@ func _update(delta: float) -> void:
 
 func _update_telegraph(delta: float) -> void:
 	enemy.stop_movement(delta)
+	if not enemy.has_target():
+		_return_to_patrol()
+		return
+	if timer > direction_lock_seconds:
+		_plan_approach()
 	if _timer_finished(delta):
+		if _is_target_in_claw_reach():
+			_begin_slam()
+			return
 		_phase = AttackPhase.CHARGE
 		timer = _get_charge_timeout()
 		_step_remaining = 0.0
@@ -113,7 +128,7 @@ func _update_telegraph(delta: float) -> void:
 
 
 func _update_charge(delta: float) -> void:
-	if _has_reached_locked_target() or _timer_finished(delta):
+	if _waypoints.is_empty() or _has_reached_locked_target() or _timer_finished(delta):
 		_begin_slam()
 		return
 	if _is_leg_finished():
@@ -141,8 +156,9 @@ func _begin_slam() -> void:
 	_has_aftershocked = false
 	enemy.stop_movement()
 	enemy._set_horizontal_velocity(Vector3.ZERO)
-	# Commit to the last charge heading. Dodging past the crab must not turn its claw.
-	_impact_side = -1.0 if _charge_direction.x < 0.0 else 1.0
+	# Face the planned claw strike, including when the approach was a backward step.
+	# The side and warning stay fixed for the entire attack animation.
+	_impact_side = _attack_side
 	enemy.face_direction(Vector3(_impact_side, 0.0, 0.0))
 	if not enemy.play_directional_animation(&"slam", true):
 		enemy.play_directional_animation(&"hit", true)
@@ -164,8 +180,53 @@ func _update_slam(delta: float) -> void:
 	if not _has_aftershocked and _slam_elapsed >= slam_impact_delay + aftershock_delay:
 		_has_aftershocked = true
 		_shake(aftershock_shake_pixels, slam_shake_seconds)
+	var combo_time := slam_impact_delay + slam_active_duration + combo_pause_seconds
+	if _slam_elapsed >= combo_time and _can_follow_up():
+		enemy.end_active_attack()
+		_slams_completed += 1
+		_plan_approach()
+		_begin_slam()
+		return
 	if _timer_finished(delta):
 		_return_to_patrol()
+
+
+func _claw_reach() -> float:
+	var fallback := Vector3(slam_reach_meters, 0.0, 0.0)
+	return absf(CrabSlamImpact.get_claw_offset(enemy, slam_impact_bone, fallback).x)
+
+
+## Stand beside the target at the actual artwork's reach, rather than running into it.
+func _plan_approach() -> void:
+	var target_position := enemy.target.global_position
+	_attack_side = -1.0 if target_position.x < enemy.global_position.x else 1.0
+	_locked_target_position = target_position - Vector3(_attack_side * _claw_reach(), 0.0, 0.0)
+	_locked_target_position.y = enemy.global_position.y
+	_waypoints = get_crab_route(
+		enemy.global_position, _locked_target_position, arrival_distance, _attack_side
+	)
+	_charge_direction = _leg_direction()
+	if _charge_direction.is_zero_approx():
+		_charge_direction = Vector3(_attack_side, 0.0, 0.0)
+	enemy.face_direction(_charge_direction)
+
+
+func _is_target_in_claw_reach() -> bool:
+	if not enemy.has_target():
+		return false
+	var offset := enemy.target.global_position - enemy.global_position
+	return (
+		absf(absf(offset.x) - _claw_reach()) <= melee_alignment_tolerance
+		and absf(offset.z) <= melee_alignment_tolerance
+	)
+
+
+func _can_follow_up() -> bool:
+	return (
+		_slams_completed == 0
+		and enemy.hp.current_hp <= enemy.hp.get_max_hp() * combo_health_ratio
+		and _is_target_in_claw_reach()
+	)
 
 
 ## The claw meets the ground: damage, shake, a short freeze and the cracked ground together.
