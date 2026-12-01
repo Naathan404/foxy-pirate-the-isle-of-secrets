@@ -56,6 +56,7 @@ directories/dtl_directory={
 "greeting_shores": "res://dialog/npcs/silas/timelines/greeting_shores.dtl",
 "greeting_whispers": "res://dialog/npcs/silas/timelines/greeting_whispers.dtl",
 "master_tortuga/farewell": "res://dialog/npcs/master_tortuga/farewell.dtl",
+"master_tortuga/first_meeting": "res://dialog/npcs/master_tortuga/first_meeting.dtl",
 "master_tortuga/greeting": "res://dialog/npcs/master_tortuga/greeting.dtl",
 "shipment_business": "res://dialog/npcs/silas/timelines/shipment_business.dtl",
 "shipment_charms": "res://dialog/npcs/silas/timelines/shipment_charms.dtl",

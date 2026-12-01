@@ -5,13 +5,13 @@ extends EnemyState
 
 enum AttackPhase { TELEGRAPH, RELEASE }
 
-@export_range(0.05, 3.0, 0.01, "suffix:s") var telegraph_duration: float = 0.65
+@export_range(0.05, 3.0, 0.01, "suffix:s") var telegraph_duration: float = 0.85
 ## Cảnh báo dài hơn cho lượt 360°, kèm vòng đất màu `charged_color` của Elite.
-@export_range(0.05, 3.0, 0.01, "suffix:s") var special_telegraph_duration: float = 1.0
-@export_range(0.05, 2.0, 0.01, "suffix:s") var release_duration: float = 0.2
-@export_range(0.0, 10.0, 0.01, "suffix:s") var cooldown: float = 3.0
+@export_range(0.05, 3.0, 0.01, "suffix:s") var special_telegraph_duration: float = 1.25
+@export_range(0.05, 2.0, 0.01, "suffix:s") var release_duration: float = 0.75
+@export_range(0.0, 10.0, 0.01, "suffix:s") var cooldown: float = 3.2
 ## Thời gian Elite đỏ rực (đã tích đủ) trước khi vào cảnh báo lượt 360°.
-@export_range(0.0, 10.0, 0.01, "suffix:s") var charged_cooldown: float = 1.0
+@export_range(0.0, 10.0, 0.01, "suffix:s") var charged_cooldown: float = 1.8
 
 var shots_in_burst: int = 0
 var _shots_fired: int = 0
@@ -28,7 +28,7 @@ func _enter() -> void:
 		request_state(&"idle")
 		return
 	_special_attack = barrel.special_ready()
-	if not _special_attack and not barrel.can_trigger_attack():
+	if not barrel.can_trigger_attack():
 		request_state(&"idle")
 		return
 	if barrel.should_aim_at_target() and enemy.has_target():
@@ -90,9 +90,7 @@ func _release() -> void:
 	_shots_fired = 0
 	_shot_remaining = 0.0
 	timer = release_duration
-	# Rings line their first ray up with Foxy once, at the end of the warning.
-	if barrel.should_aim_at_target():
-		barrel.aim_at_target()
+	# Keep the direction shown by the warning for the complete burst.
 	_clear_warning()
 	# The rings are born outside the barrel, so a burst covers whoever hugs it.
 	if _special_attack:
@@ -129,9 +127,6 @@ func _fire_next_shot() -> void:
 	if _special_attack:
 		barrel.fire_radial_volley(barrel.special_bullets_per_volley, _shots_fired)
 	else:
-		# Fans follow Foxy while she stays in range, else keep the last aim.
-		if _shots_fired > 0 and barrel.should_aim_at_target():
-			barrel.aim_at_target()
 		barrel.fire_normal_volley(_shots_fired)
 	_shots_fired += 1
 	var current_interval := (

@@ -1,0 +1,290 @@
+
+Silas.png
+size: 849,1032
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Body/arm_extended
+  rotate: true
+  xy: 567, 568
+  size: 115, 44
+  orig: 115, 44
+  offset: 0, 0
+  index: -1
+Body/body
+  rotate: false
+  xy: 2, 685
+  size: 615, 345
+  orig: 616, 345
+  offset: 0, 0
+  index: -1
+Body/claw_finger
+  rotate: true
+  xy: 619, 447
+  size: 377, 188
+  orig: 378, 189
+  offset: 0, 0
+  index: -1
+Body/claw_offer
+  rotate: true
+  xy: 567, 211
+  size: 234, 266
+  orig: 234, 266
+  offset: 0, 0
+  index: -1
+Body/claw_palm
+  rotate: false
+  xy: 2, 298
+  size: 563, 385
+  orig: 564, 386
+  offset: 0, 0
+  index: -1
+Body/head
+  rotate: false
+  xy: 2, 2
+  size: 493, 294
+  orig: 495, 295
+  offset: 1, 1
+  index: -1
+Body/leg_left
+  rotate: true
+  xy: 497, 59
+  size: 150, 264
+  orig: 151, 265
+  offset: 1, 1
+  index: -1
+Body/leg_right
+  rotate: true
+  xy: 619, 826
+  size: 204, 228
+  orig: 205, 229
+  offset: 0, 0
+  index: -1
+
+Silas2.png
+size: 1784,1457
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Chest/charm_wave
+  rotate: true
+  xy: 1558, 24
+  size: 67, 160
+  orig: 68, 160
+  offset: 1, 0
+  index: -1
+Chest/chest_front
+  rotate: false
+  xy: 2, 34
+  size: 1131, 789
+  orig: 1133, 839
+  offset: 1, 49
+  index: -1
+Chest/chest_interior
+  rotate: true
+  xy: 1231, 302
+  size: 1153, 551
+  orig: 1155, 552
+  offset: 1, 0
+  index: -1
+Chest/chest_lid
+  rotate: false
+  xy: 2, 825
+  size: 1227, 630
+  orig: 1236, 631
+  offset: 3, 1
+  index: -1
+Chest/key_pin
+  rotate: false
+  xy: 1584, 271
+  size: 29, 29
+  orig: 29, 30
+  offset: 0, 0
+  index: -1
+Chest/lid_clasp
+  rotate: true
+  xy: 1425, 93
+  size: 207, 157
+  orig: 207, 158
+  offset: 0, 0
+  index: -1
+Chest/rim_hook
+  rotate: true
+  xy: 1425, 2
+  size: 89, 131
+  orig: 89, 132
+  offset: 0, 1
+  index: -1
+Chest/wave_tag
+  rotate: true
+  xy: 1135, 76
+  size: 224, 288
+  orig: 224, 289
+  offset: 0, 0
+  index: -1
+
+Silas3.png
+size: 458,286
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Face/eye_half
+  rotate: false
+  xy: 141, 144
+  size: 140, 140
+  orig: 140, 140
+  offset: 0, 0
+  index: -1
+Face/eye_open
+  rotate: true
+  xy: 2, 138
+  size: 146, 137
+  orig: 146, 137
+  offset: 0, 0
+  index: -1
+Face/eye_shut
+  rotate: false
+  xy: 2, 2
+  size: 142, 134
+  orig: 142, 135
+  offset: 0, 0
+  index: -1
+Face/eye_side
+  rotate: true
+  xy: 283, 150
+  size: 134, 128
+  orig: 135, 128
+  offset: 1, 0
+  index: -1
+Face/mouth_rest
+  rotate: true
+  xy: 413, 172
+  size: 112, 37
+  orig: 112, 38
+  offset: 0, 0
+  index: -1
+Face/mouth_round
+  rotate: false
+  xy: 385, 79
+  size: 71, 69
+  orig: 72, 69
+  offset: 0, 0
+  index: -1
+Face/mouth_smile
+  rotate: true
+  xy: 146, 3
+  size: 139, 75
+  orig: 140, 75
+  offset: 0, 0
+  index: -1
+Face/mouth_wide
+  rotate: true
+  xy: 281, 6
+  size: 136, 102
+  orig: 136, 103
+  offset: 0, 0
+  index: -1
+Face/stalk
+  rotate: true
+  xy: 223, 3
+  size: 139, 56
+  orig: 139, 57
+  offset: 0, 0
+  index: -1
+
+Silas4.png
+size: 497,1047
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Goods/bottle
+  rotate: true
+  xy: 251, 762
+  size: 283, 227
+  orig: 283, 227
+  offset: 0, 0
+  index: -1
+Goods/bottle_cork
+  rotate: true
+  xy: 400, 369
+  size: 129, 95
+  orig: 130, 96
+  offset: 1, 1
+  index: -1
+Goods/charm_anchor
+  rotate: false
+  xy: 2, 469
+  size: 219, 294
+  orig: 219, 294
+  offset: 0, 0
+  index: -1
+Goods/coin_purse
+  rotate: false
+  xy: 241, 328
+  size: 157, 170
+  orig: 158, 170
+  offset: 1, 0
+  index: -1
+Goods/compass_needle
+  rotate: false
+  xy: 439, 675
+  size: 47, 85
+  orig: 47, 87
+  offset: 0, 1
+  index: -1
+Goods/loose_pearl
+  rotate: true
+  xy: 439, 613
+  size: 60, 54
+  orig: 61, 55
+  offset: 1, 0
+  index: -1
+Goods/pearl_shell
+  rotate: true
+  xy: 313, 18
+  size: 153, 142
+  orig: 153, 142
+  offset: 0, 0
+  index: -1
+Goods/pocket_compass
+  rotate: false
+  xy: 2, 2
+  size: 156, 205
+  orig: 157, 205
+  offset: 1, 0
+  index: -1
+Goods/scroll_front
+  rotate: true
+  xy: 223, 500
+  size: 260, 214
+  orig: 260, 215
+  offset: 0, 0
+  index: -1
+Goods/scroll_rear
+  rotate: false
+  xy: 2, 765
+  size: 247, 280
+  orig: 247, 282
+  offset: 0, 1
+  index: -1
+Goods/spyglass
+  rotate: false
+  xy: 241, 173
+  size: 171, 153
+  orig: 171, 154
+  offset: 0, 1
+  index: -1
+Goods/spyglass_lens
+  rotate: true
+  xy: 2, 209
+  size: 258, 237
+  orig: 258, 245
+  offset: 0, 8
+  index: -1
+Goods/wreck_key
+  rotate: false
+  xy: 160, 3
+  size: 151, 168
+  orig: 152, 168
+  offset: 0, 0
+  index: -1

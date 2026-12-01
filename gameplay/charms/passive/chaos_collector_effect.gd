@@ -3,7 +3,7 @@ extends CharmEffect
 ## Adds a fixed amount of Chaos for every confirmed Player normal-attack hit. Each gain
 ## sends motes from the target to Foxy and ticks the HUD slot; filling the bar is a proc.
 
-const COLOR := Color(1.0, 0.4, 0.24)
+const COLOR := Color("b875ff")
 
 
 func setup(owner_actor: Node3D, charm_definition: CharmData, charm_runtime: CharmRuntime) -> bool:

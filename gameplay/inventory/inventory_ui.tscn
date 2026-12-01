@@ -235,7 +235,7 @@ unique_name_in_owner = true
 layout_mode = 2
 idle_icon = ExtResource("11_journey_idle")
 active_icon = ExtResource("12_journey_active")
-title = "Journey"
+title = "Journal"
 
 [node name="Separator5" type="TextureRect" parent="Root/Frame/TabBar" unique_id=68783069]
 custom_minimum_size = Vector2(14, 14)

@@ -18,6 +18,11 @@ const PLAYER_BOUNDARIES_NAME := &"GroundBoundaries"
 const ENEMY_BOUNDARIES_NAME := &"EnemyGroundBoundaries"
 ## Slack around floor bounds so edges that merely touch another floor are still tested.
 const EDGE_BOUNDS_MARGIN := 0.01
+const GROUND_BOUNDARY_HEIGHT_METERS := 6.0
+const GROUND_BOUNDARY_FLOOR_OVERLAP_METERS := 0.05
+const GROUND_BOUNDARY_CENTER_HEIGHT_METERS := (
+	GROUND_BOUNDARY_HEIGHT_METERS * 0.5 - GROUND_BOUNDARY_FLOOR_OVERLAP_METERS
+)
 ## A fall is only read as one past this downward speed, so the first tick off a ledge or a
 ## landing bump does not count.
 const VOID_FALL_MIN_SPEED := 1.0
@@ -237,10 +242,7 @@ func _has_ground_below(
 	point: Vector3, mask: int, exclude: Array[RID] = [], depth: float = VOID_PROBE_METERS
 ) -> bool:
 	var query := PhysicsRayQueryParameters3D.create(
-		point + Vector3.UP * VOID_PROBE_LIFT_METERS,
-		point + Vector3.DOWN * depth,
-		mask,
-		exclude
+		point + Vector3.UP * VOID_PROBE_LIFT_METERS, point + Vector3.DOWN * depth, mask, exclude
 	)
 	return not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
@@ -593,11 +595,13 @@ func _add_boundary(
 			return
 	var wall := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(start.distance_to(end), 3.0, 0.15)
+	box.size = Vector3(start.distance_to(end), GROUND_BOUNDARY_HEIGHT_METERS, 0.15)
 	wall.shape = box
 	wall.rotation.y = -(end - start).angle()
 	wall.position = Vector3(
-		midpoint.x + outward.x * 0.075, top + 1.45, midpoint.y + outward.y * 0.075
+		midpoint.x + outward.x * 0.075,
+		top + GROUND_BOUNDARY_CENTER_HEIGHT_METERS,
+		midpoint.y + outward.y * 0.075
 	)
 	walls.add_child(wall)
 

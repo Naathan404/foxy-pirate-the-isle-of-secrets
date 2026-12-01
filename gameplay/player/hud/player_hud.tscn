@@ -26,6 +26,18 @@
 [ext_resource type="Shader" uid="uid://r4ecpw76mt6y" path="res://gameplay/inventory/menu/silhouette.gdshader" id="flash_shader"]
 [ext_resource type="Theme" uid="uid://d2vl1l5pwxt3x" path="res://gameplay/inventory/menu/inventory_menu_theme.tres" id="tooltip_theme"]
 [ext_resource type="PackedScene" path="res://gameplay/player/hud/journal_unlock_toast.tscn" id="journal_toast"]
+[ext_resource type="Script" path="res://gameplay/player/hud/chaos_ready_prompt.gd" id="chaos_ready"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Charms/TypeCharm.png" id="ready_brush"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/mouse_right.svg" id="ready_mouse"]
+
+[sub_resource type="StyleBoxTexture" id="ChaosReadyBrush"]
+texture = ExtResource("ready_brush")
+texture_margin_left = 14.0
+texture_margin_right = 14.0
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 2.0
+content_margin_bottom = 2.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_flash"]
 shader = ExtResource("flash_shader")
@@ -503,6 +515,39 @@ theme_override_font_sizes/font_size = 36
 text = "999"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="ReadyPrompt" type="PanelContainer" parent="ChaosControl"]
+visible = false
+layout_mode = 0
+offset_left = 2.0
+offset_top = -98.0
+offset_right = 88.0
+offset_bottom = -60.0
+mouse_filter = 2
+theme = ExtResource("tooltip_theme")
+theme_override_styles/panel = SubResource("ChaosReadyBrush")
+script = ExtResource("chaos_ready")
+
+[node name="Key" type="Label" parent="ChaosControl/ReadyPrompt"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"NameLabel"
+theme_override_colors/font_color = Color(1, 0.89, 0.61, 1)
+theme_override_colors/font_outline_color = Color(0.16, 0.06, 0.08, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 24
+text = "RMB"
+horizontal_alignment = 1
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="MouseIcon" type="TextureRect" parent="ChaosControl/ReadyPrompt"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("ready_mouse")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="EquipmentControl" type="Control" parent="." unique_id=143244385]
 layout_mode = 3

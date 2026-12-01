@@ -4,10 +4,17 @@ extends BaseNpc
 
 enum Presentation { FORGING, OPENING, TALKING, CLOSING }
 
+const RECRUITED_FLAG := &"master_tortuga_recruited"
+const FIRST_MEETING_TIMELINE := "res://dialog/npcs/master_tortuga/first_meeting.dtl"
+
 @export var data: NpcData
 @export_file("*.dtl") var farewell_timeline: String
+## The expedition encounter recruits him; the hub instance waits for that encounter.
+@export var first_meeting: bool = false
+@export var requires_recruitment: bool = false
 
 var _active_interactor: Player
+var _recruiting := false
 var _is_farewell_dialogue := false
 var _presentation := Presentation.FORGING
 var _exiting_tree := false
@@ -17,6 +24,12 @@ var _exiting_tree := false
 
 
 func _ready() -> void:
+	var recruited := GameManager.has_story_flag(RECRUITED_FLAG)
+	if (requires_recruitment and not recruited) or (first_meeting and recruited):
+		hide()
+		process_mode = Node.PROCESS_MODE_DISABLED
+		queue_free()
+		return
 	if data == null or forge_panel == null:
 		push_error("MasterTortugaNpc: NPC data and forge panel are required")
 		set_physics_process(false)
@@ -33,7 +46,7 @@ func get_npc_data() -> NpcData:
 
 
 func _get_dialogue_preload_paths() -> Array[String]:
-	return [data.dialogue_timeline, farewell_timeline]
+	return [data.dialogue_timeline, farewell_timeline, FIRST_MEETING_TIMELINE]
 
 
 func _focus_dialogue_camera(interactor: Player) -> void:
@@ -62,7 +75,10 @@ func _on_interaction_requested(interactor: Player) -> void:
 	_presentation = Presentation.OPENING
 	spine_visual.play_clip(TortugaSpineVisual.OPEN_CLIP)
 	# The visual transition runs alongside the greeting, never in front of it.
-	if not _start_dialogue(interactor):
+	_recruiting = first_meeting and not GameManager.has_story_flag(RECRUITED_FLAG)
+	var timeline := FIRST_MEETING_TIMELINE if _recruiting else data.dialogue_timeline
+	if not _start_dialogue(interactor, timeline):
+		_recruiting = false
 		_begin_return_to_forge()
 
 
@@ -85,6 +101,10 @@ func _on_dialogue_started(_interactor: Player) -> void:
 
 
 func _on_dialogue_finished(interactor: Player) -> void:
+	if _recruiting:
+		_recruiting = false
+		GameManager.set_story_flag(RECRUITED_FLAG)
+		# Leave him in place for this visit; his departure happens on the next room load.
 	if _presentation == Presentation.OPENING:
 		_presentation = Presentation.TALKING
 		spine_visual.play_clip(TortugaSpineVisual.TALK_CLIP, true)

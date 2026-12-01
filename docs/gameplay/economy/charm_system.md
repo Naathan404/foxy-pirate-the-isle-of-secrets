@@ -482,6 +482,11 @@ trong 120 ms được gộp về mặt trình bày để tránh chồng animatio
 | Backstabber | `BACKSTAB` sau hit gây damage được áp dụng bonus đánh sau lưng. |
 | Chaos Collector | Mỗi hit thực sự cộng được CP: đốm Chaos (`ChaosMotesVfx`) bay từ quái về Foxy, và ô HUD nảy nhẹ với chữ nhỏ `+2 CP` cộng dồn khi đánh liên tiếp trong 0,9 s (signal `gain_ticked`, nhóm Gain tick của scene). Hit đưa thanh từ chưa đầy sang đầy chỉ hiện `CHAOS READY`. Thanh đã đầy thì không có phản hồi. |
 
+Chaos Collector dùng tím `#b875ff` cho đốm hút, phản hồi `+CP` / `CHAOS READY` và
+accent lúc mở khóa. Đốm có lõi lavender, viền tím đậm và quầng xoáy nhẹ, giữ đường
+bay cong về Foxy và co nhỏ lúc hấp thụ. Đây chỉ là presentation; CP vẫn cộng ngay
+khi hit được xác nhận.
+
 Fortune Leaf chớp xanh ở pickup khi chính phần tăng xác suất tạo ra lượt rơi. Crimson Band chỉ báo BLEED khi bắt đầu chuỗi trên một mục tiêu. Momentum Strike và Skull Cracker báo lúc nạp và lúc gây choáng.
 
 Các file tích hợp của phần presentation:

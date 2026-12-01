@@ -1,0 +1,16 @@
+[remap]
+
+importer="spine.atlas"
+type="SpineAtlasResource"
+uid="uid://b2jcmlmdg4dhd"
+path="res://.godot/imported/Silas.atlas-bb1a8bd15285f54e764e58523bd5314f.spatlas"
+
+[deps]
+
+source_file="res://assets/spine/silas/Silas.atlas"
+dest_files=["res://.godot/imported/Silas.atlas-bb1a8bd15285f54e764e58523bd5314f.spatlas"]
+
+[params]
+
+normal_map_prefix="n"
+specular_map_prefix="s"

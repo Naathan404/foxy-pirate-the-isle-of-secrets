@@ -14,8 +14,11 @@ Ví dụ hiện có là `MushroomNpc` tại `gameplay/npcs/mushroom/`.
 > `dialogic_default_action`.
 
 Prompt tương tác dùng `interaction_prompt.tscn`: nền giấy tối, font và màu từ
-Inventory, tên NPC và ô phím lấy từ Input Map (ưu tiên LMB khi được gán;
-Enter vẫn hoạt động như phím phụ). Bảng được chiếu lên Canvas để giữ
+Inventory, tên NPC và hướng dẫn lấy từ Input Map. Khi có chuột trái, dùng icon
+`assets/ui/HUD_Fox/mouse_left.svg` với nút trái tô đỏ/vàng, đồng bộ icon chuột phải
+của Chaos; không hiện chữ LMB hay khung phím bàn phím quanh icon. Enter vẫn hoạt
+động như phím phụ. Nếu bỏ binding chuột trái, hiện ô tên phím được gán.
+Bảng được chiếu lên Canvas để giữ
 chữ rõ khi zoom, hiện/ẩn nhẹ khi vào hoặc rời vùng, ẩn khi player bị khóa hoặc
 NPC tắt tương tác. Các object dùng chung vùng tương tác vẫn giữ `prompt_text`
 riêng, ví dụ Rest hoặc tiến độ xây dựng, và không có dòng tên NPC.
@@ -121,11 +124,12 @@ tra thẳng không giới hạn cũ.
 ## 4. Tương tác và hội thoại
 
 `InteractionArea` chỉ nhận Player trong vùng của `Area3D`. Khi Player vào vùng,
-prompt xuất hiện và được tạo từ event đầu tiên của action Dialogic hiện hành:
+prompt xuất hiện và ưu tiên icon chuột trái nếu action Dialogic hiện hành có
+binding đó. Nếu không, dùng event phím/chuột đầu tiên được hỗ trợ:
 
 - event có `physical_keycode` hiển thị physical key;
 - event chỉ có `keycode` (ví dụ Enter) hiển thị keycode;
-- mouse hoặc gamepad dùng chuỗi hiển thị của event.
+- nút chuột khác dùng tên từ `InventoryMenuFormat.action_key()`.
 
 Vì vậy đổi binding trong **Project Settings > Input Map** tự đổi prompt và cả
 thao tác mở/chuyển hội thoại. Không có `Z`, `F` hay tên action tự tạo trong NPC.
