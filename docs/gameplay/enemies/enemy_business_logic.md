@@ -102,17 +102,24 @@ scene Crab và có thể cấu hình riêng.
 Crab không đi dọc: `CrabPatrol` đổi mọi hướng thẳng lên/xuống thành đường chéo
 45°; mục tiêu gần như ở thẳng trên/dưới thì Crab đi zigzag chéo. Sau Hit, Crab
 đổi giữa đi ngang và đi chéo. Mọi hướng đi đều dùng clip Spine bò ngang `walk_left`.
-Slam của EliteCrab (`EliteCrabCharge`, nhóm **Slam** và **Impact Feel**): đòn gây
-damage khi càng chạm đất (`slam_impact_delay` sau khi bắt đầu slam), kèm screenshake
-14 px, hitstop 0,07 giây, một dư chấn 8 px và `crab_slam_impact.tscn` (vết nứt, vòng
-xung kích, bụi, đá văng; vết nứt còn khoảng 1,8 giây). Vết nứt đặt tại bone
-`fx_impact` của Spine lúc chạm đất (`slam_impact_bone`), nên vẫn khớp khi đổi kích
-thước cua. Wind-up rung nhẹ và mỗi bước lao rung 3,5 px. Sau đòn Elite đứng lại
-`slam_recovery_duration` để player phản công. Hitbox slam riêng là cylinder bán
-kính 2,4 m, cao 2 m (`Direction/ActiveHitBox/CollisionShape3D` trong scene Elite).
-Tại frame va đập, hitbox được đặt ở cùng điểm càng với vết nứt, lấy mẫu va chạm
-ngay rồi bật trong `slam_active_duration`. Wind-up, charge và recovery không gây
-damage; Hit/Death ngắt đòn sẽ tắt hitbox và phục hồi transform ban đầu.
+Slam của EliteCrab (`EliteCrabCharge`, nhóm **Slam** và **Impact Feel**):
+
+- Báo đòn 0,95 giây bằng pulse và vòng đỏ quanh cua, không vẽ đường lao trên đất.
+  Hướng lao vẫn khóa từ vị trí player khi bắt đầu, không bám theo vị trí mới.
+- Tốc độ lao bằng 2,6 lần `move_speed` (4,68 m/s với data hiện tại).
+- Khi dừng, giữ hướng của chặng lao cuối, không quay càng theo player vừa né qua.
+  Vòng đỏ báo đúng tâm và bán kính hitbox 1,9 m, có nền mực đỏ mờ, viền sáng,
+  các vạch khắc và vòng đếm ngược co vào trong. Biên ngoài giữ nguyên theo hitbox.
+  Tâm này khóa tới lúc va đập,
+  dùng chung cho hitbox và VFX, không bám theo player hoặc dao động của art.
+- Slam bắt đầu ở 0,25 giây trong clip attack, gây damage sau 0,45 giây: vẫn khớp
+  frame càng chạm đất ở 0,7 giây. Damage là 1 HP (trước đây 2), active 0,18 giây,
+  hồi phục 0,85 giây để phản công, rồi cooldown lao 3,4 giây.
+- Rung va đập 8 px, dư chấn 3 px, bước lao 1,5 px; hitstop 0,07 giây.
+  `crab_slam_impact.tscn` giữ vết nứt, sóng xung kích, bụi và đá tại điểm đã báo.
+- Wind-up, charge và recovery không gây damage. Hit/Death/sinh trứng ngắt đòn sẽ
+  tắt hitbox, xóa mọi dấu báo và phục hồi transform hitbox ban đầu.
+
 Crab thường kẹp càng bằng state `Attack` (`CrabAttack`): `CrabPatrol` dẫn nó tới điểm
 cách Foxy `attack_spacing_meters` theo chiều ngang (càng chỉ vung ngang), rồi kẹp khi
 hết `attack_cooldown_seconds`. Contact damage luôn tắt theo cấu hình mặc định

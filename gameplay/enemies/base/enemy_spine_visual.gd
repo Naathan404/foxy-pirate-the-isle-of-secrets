@@ -51,6 +51,8 @@ static var _skeleton_data_cache: Dictionary[String, Resource] = {}
 ## "faces left"), such as a one-sided claw swing. With `mirror_from_facing` they turn
 ## towards the target rather than the walking direction.
 @export var clip_faces_left: Dictionary[String, bool] = {}
+## Off for committed attacks: their artwork follows the locked facing, not a moving target.
+@export var aim_one_sided_clips_at_target: bool = true
 
 var _spine: Node3D
 var _spine_clip: String = ""
@@ -292,7 +294,8 @@ func _get_look_screen_x() -> float:
 	var enemy := get_parent() as EnemyBase
 	var camera := get_viewport().get_camera_3d()
 	if (
-		not clip_faces_left.has(_spine_clip)
+		not aim_one_sided_clips_at_target
+		or not clip_faces_left.has(_spine_clip)
 		or enemy == null
 		or not enemy.has_target()
 		or not is_instance_valid(camera)

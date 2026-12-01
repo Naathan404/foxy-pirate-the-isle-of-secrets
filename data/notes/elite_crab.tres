@@ -12,5 +12,5 @@ is_elite = true
 portrait = ExtResource("2")
 enemy_data = ExtResource("3")
 description = "A powerful crab that commands the coast."
-behavior = "Uses a charged attack and can spawn eggs."
-strategy = "Watch its wind-up and control the space around it."
+behavior = "Warns before charging, then marks its slam with a red danger circle. Spawns eggs at half health."
+strategy = "Watch its wind-up, leave the red circle, then punish its long recovery."

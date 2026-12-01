@@ -1,23 +1,24 @@
-[gd_scene format=3]
-
-[ext_resource type="PackedScene" path="res://gameplay/buildings/building_site.tscn" id="site"]
-[ext_resource type="Resource" path="res://data/buildings/merchant_tent.tres" id="merchant_tent"]
-[ext_resource type="Texture2D" path="res://assets/sprites/buildings/merchant_tent.png" id="art_merchant_tent"]
+[gd_scene format=3 uid="uid://c5dag0tim5642"]
 
 [ext_resource type="PackedScene" uid="uid://d28ts6bee173j" path="res://world/biomes/hub/base_scenes/base_medium_room.tscn" id="1_base"]
 [ext_resource type="PackedScene" uid="uid://dx0oj3lwunb0t" path="res://gameplay/npcs/silas/silas_npc.tscn" id="2_silas"]
-
-[ext_resource type="Script" path="res://world/biomes/hub/ground/hub_terrain.gd" id="terrain"]
-[ext_resource type="Material" path="res://world/biomes/hub/ground/hub_grass_terrain.tres" id="grass"]
-[ext_resource type="Material" path="res://world/biomes/hub/ground/hub_stone_terrain.tres" id="stone"]
-[ext_resource type="Shader" path="res://world/effects/vintage_overlay.gdshader" id="grade"]
-[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/camp_lantern.tscn" id="lantern"]
-[ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/pine_tree_tall.tscn" id="pine_tree_tall"]
-[ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/pine_tree_wide.tscn" id="pine_tree_wide"]
-[ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/pine_tree_asymmetric.tscn" id="pine_tree_asymmetric"]
-[ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/coastal_grass_tall_01.tscn" id="coastal_grass_tall_01"]
+[ext_resource type="Texture2D" uid="uid://dnghlsoigxclx" path="res://assets/sprites/buildings/merchant_tent.png" id="art_merchant_tent"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/coastal_grass_large_02.tscn" id="coastal_grass_large_02"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/coastal_grass_small_03.tscn" id="coastal_grass_small_03"]
+[ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/coastal_grass_tall_01.tscn" id="coastal_grass_tall_01"]
+[ext_resource type="Material" uid="uid://b05eemsvxvbvq" path="res://world/biomes/hub/ground/hub_grass_terrain.tres" id="grass"]
+[ext_resource type="PackedScene" uid="uid://beyw5jqr26w8v" path="res://world/biomes/coral_valley/objects/camp_lantern.tscn" id="lantern"]
+[ext_resource type="Resource" path="res://data/buildings/merchant_tent.tres" id="merchant_tent"]
+[ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/pine_tree_asymmetric.tscn" id="pine_tree_asymmetric"]
+[ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/pine_tree_tall.tscn" id="pine_tree_tall"]
+[ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/pine_tree_wide.tscn" id="pine_tree_wide"]
+[ext_resource type="PackedScene" path="res://gameplay/buildings/building_site.tscn" id="site"]
+[ext_resource type="Material" uid="uid://gfbrcpcs6dvp" path="res://world/biomes/hub/ground/hub_stone_terrain.tres" id="stone"]
+[ext_resource type="Script" uid="uid://cbnq43pyx4xi2" path="res://world/biomes/hub/ground/hub_terrain.gd" id="terrain"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_1.tscn" id="cargo_1"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_2.tscn" id="cargo_2"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_3.tscn" id="cargo_3"]
 
 [sub_resource type="Environment" id="SilasNight"]
 background_mode = 1
@@ -29,240 +30,238 @@ tonemap_mode = 2
 glow_enabled = true
 glow_intensity = 0.5
 
-[sub_resource type="ShaderMaterial" id="SilasGrade"]
-resource_local_to_scene = true
-shader = ExtResource("grade")
-shader_parameter/exposure = 1.0
-shader_parameter/saturation = 0.68
-shader_parameter/tint = Color(0.86, 0.94, 1, 1)
-shader_parameter/vignette_strength = 0.25
-
-[sub_resource type="AtlasTexture" id="ContrabandCrate"]
-atlas = ExtResource("art_merchant_tent")
-region = Rect2(1878, 558, 162, 156)
-
-[node name="silas_tent" instance=ExtResource("1_base")]
+[node name="silas_tent" unique_id=310829239 instance=ExtResource("1_base")]
 destructible_drop_chance_cap = 0.03
 open_exits = 4
 down_destination_scene = "res://world/biomes/hub/map/castaway_cove.tscn"
 down_destination_trigger_id = &"hub_to_silas"
 metadata/room_role = "NPC2"
 
-[node name="DirectionalLight3D" parent="General" index="1"]
+[node name="WorldEnvironment" parent="General" parent_id_path=PackedInt32Array(461960862) index="0" unique_id=212262502]
+environment = SubResource("SilasNight")
+
+[node name="DirectionalLight3D" parent="General" parent_id_path=PackedInt32Array(461960862) index="1" unique_id=1545493744]
 light_color = Color(0.57, 0.69, 0.83, 1)
 light_energy = 0.72
 
-[node name="Foxy" parent="." index="3"]
-position = Vector3(0, 2.0626488, 8)
+[node name="DownPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="0" unique_id=872527392]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 22)
 
-[node name="Silas" parent="." index="5" instance=ExtResource("2_silas")]
-position = Vector3(0, 0.252096, -2)
-
-[node name="MerchantTent" parent="." index="6" instance=ExtResource("site")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252096, -8.5)
-definition = ExtResource("merchant_tent")
-artwork = ExtResource("art_merchant_tent")
-height_meters = 5.0
-footprint_meters = Vector2(5.5, 2.2)
-
-[node name="WorldEnvironment" parent="General" index="0"]
-environment = SubResource("SilasNight")
-
-[node name="BaseGround" parent="Environment" index="0"]
+[node name="Sprite3D" parent="Exits/DownPath" index="0" unique_id=1887481611]
 visible = false
 
-[node name="CollisionShape3D" parent="Environment/BaseGround/StaticBody3D" index="0"]
+[node name="SceneChangeTrigger" parent="Exits/DownPath" index="2" unique_id=219025603]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+destination_scene = "res://world/biomes/hub/map/castaway_cove.tscn"
+destination_trigger_id = &"hub_to_silas"
+
+[node name="CollisionShape3D" parent="Exits/DownPath/SceneChangeTrigger" index="0" unique_id=482012259]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="ExitPosition" parent="Exits/DownPath/SceneChangeTrigger" index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -3)
+
+[node name="UpPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="1" unique_id=505451922]
+visible = false
+
+[node name="CollisionShape3D" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="0" unique_id=1059153531]
 disabled = true
 
-[node name="RandomGrass" parent="Environment" index="1"]
+[node name="CollisionShape3D2" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="1" unique_id=2046027508]
+disabled = true
+
+[node name="SceneChangeTrigger" parent="Exits/UpPath" index="2" unique_id=219025603]
+monitoring = false
+enabled = false
+
+[node name="CollisionShape3D" parent="Exits/UpPath/SceneChangeTrigger" index="0" unique_id=482012259]
+disabled = true
+
+[node name="RightPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="2" unique_id=1048204863]
+visible = false
+
+[node name="CollisionShape3D" parent="Exits/RightPath/StaticBody3D" parent_id_path=PackedInt32Array(1048204863, 2124921856) index="0" unique_id=1059153531]
+disabled = true
+
+[node name="CollisionShape3D2" parent="Exits/RightPath/StaticBody3D" parent_id_path=PackedInt32Array(1048204863, 2124921856) index="1" unique_id=2046027508]
+disabled = true
+
+[node name="SceneChangeTrigger" parent="Exits/RightPath" index="2" unique_id=219025603]
+monitoring = false
+enabled = false
+
+[node name="CollisionShape3D" parent="Exits/RightPath/SceneChangeTrigger" index="0" unique_id=482012259]
+disabled = true
+
+[node name="LeftPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="3" unique_id=192273160]
+visible = false
+
+[node name="CollisionShape3D" parent="Exits/LeftPath/StaticBody3D" parent_id_path=PackedInt32Array(192273160, 2124921856) index="0" unique_id=1059153531]
+disabled = true
+
+[node name="CollisionShape3D2" parent="Exits/LeftPath/StaticBody3D" parent_id_path=PackedInt32Array(192273160, 2124921856) index="1" unique_id=2046027508]
+disabled = true
+
+[node name="SceneChangeTrigger" parent="Exits/LeftPath" index="2" unique_id=219025603]
+monitoring = false
+enabled = false
+
+[node name="CollisionShape3D" parent="Exits/LeftPath/SceneChangeTrigger" index="0" unique_id=482012259]
+disabled = true
+
+[node name="BaseGround" parent="Environment" parent_id_path=PackedInt32Array(1568171175) index="0" unique_id=858705461]
+visible = false
+
+[node name="CollisionShape3D" parent="Environment/BaseGround/StaticBody3D" parent_id_path=PackedInt32Array(858705461, 822018133) index="0" unique_id=87426523]
+disabled = true
+
+[node name="RandomGrass" parent="Environment" parent_id_path=PackedInt32Array(1568171175) index="1" unique_id=1121706454]
 visible = false
 spawn_positions = PackedVector3Array()
 
-[node name="BaseGroundMarket" type="Node3D" parent="Environment" index="2"]
+[node name="BaseGroundMarket" type="Node3D" parent="Environment" parent_id_path=PackedInt32Array(1568171175) index="2" unique_id=260931558]
 script = ExtResource("terrain")
 grass_material = ExtResource("grass")
 stone_material = ExtResource("stone")
 grass_rects = Array[Rect2]([Rect2(-18, -16, 36, 34), Rect2(-3, 18, 6, 7)])
 stone_rects = Array[Rect2]([Rect2(-8, -11, 16, 15), Rect2(-2, 4, 4, 21), Rect2(-12, -5, 4, 6), Rect2(8, -7, 4, 6)])
 
-[node name="DownPath" parent="Exits" index="0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 22)
+[node name="Foxy" parent="." index="3" unique_id=1350175917]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0626488, 8)
 
-[node name="Sprite3D" parent="Exits/DownPath" index="0"]
-visible = false
+[node name="Silas" parent="." index="5" unique_id=1625458080 instance=ExtResource("2_silas")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0.252096, -2)
 
-[node name="CollisionShape3D" parent="Exits/DownPath/StaticBody3D" index="0"]
-disabled = true
+[node name="MerchantTent" parent="." index="6" unique_id=401064654 instance=ExtResource("site")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252096, -8.5)
+definition = ExtResource("merchant_tent")
+artwork = ExtResource("art_merchant_tent")
+height_meters = 5.0
+footprint_meters = Vector2(5.5, 2.2)
 
-[node name="CollisionShape3D2" parent="Exits/DownPath/StaticBody3D" index="1"]
-disabled = true
+[node name="MarketDressing" type="Node3D" parent="." index="7" unique_id=1564579298]
 
-[node name="SceneChangeTrigger" parent="Exits/DownPath" index="2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+[node name="Pine1" parent="MarketDressing" index="0" unique_id=151662818 instance=ExtResource("pine_tree_tall")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, -14, 0, -12)
 
-[node name="CollisionShape3D" parent="Exits/DownPath/SceneChangeTrigger" index="0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+[node name="Pine2" parent="MarketDressing" index="1" unique_id=647639707 instance=ExtResource("pine_tree_wide")]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -10, 0, -14)
 
-[node name="ExitPosition" parent="Exits/DownPath/SceneChangeTrigger" index="1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -3)
+[node name="Pine3" parent="MarketDressing" index="2" unique_id=1139846182 instance=ExtResource("pine_tree_asymmetric")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -5, 0, -14)
 
-[node name="Vintage" parent="RoomAtmosphere/Overlay" index="0"]
-material = SubResource("SilasGrade")
+[node name="Pine4" parent="MarketDressing" index="3" unique_id=307739240 instance=ExtResource("pine_tree_tall")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 6, 0, -14)
 
-[node name="WindAndLeaves" parent="RoomAtmosphere/Overlay" index="1"]
-leaf_count = 8
-trail_count = 3
-leaf_color = Color(0.3, 0.36, 0.32, 0.6)
-trail_color = Color(0.4, 0.53, 0.58, 0.2)
+[node name="Pine5" parent="MarketDressing" index="4" unique_id=1592730813 instance=ExtResource("pine_tree_wide")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 12, 0, -13)
 
-[node name="MarketDressing" type="Node3D" parent="." index="7"]
+[node name="Pine6" parent="MarketDressing" index="5" unique_id=1113620090 instance=ExtResource("pine_tree_asymmetric")]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 16, 0, -8)
 
-[node name="Pine1" parent="MarketDressing" instance=ExtResource("pine_tree_tall")]
-position = Vector3(-14, 0, -12)
-scale = Vector3(1.4, 1.4, 1.4)
+[node name="Pine7" parent="MarketDressing" index="6" unique_id=431681675 instance=ExtResource("pine_tree_wide")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -16, 0, -5)
 
-[node name="Pine2" parent="MarketDressing" instance=ExtResource("pine_tree_wide")]
-position = Vector3(-10, 0, -14)
-scale = Vector3(1.3, 1.3, 1.3)
+[node name="Pine8" parent="MarketDressing" index="7" unique_id=2055294769 instance=ExtResource("pine_tree_tall")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -15, 0, 3)
 
-[node name="Pine3" parent="MarketDressing" instance=ExtResource("pine_tree_asymmetric")]
-position = Vector3(-5, 0, -14)
-scale = Vector3(1.2, 1.2, 1.2)
+[node name="Pine9" parent="MarketDressing" index="8" unique_id=322114462 instance=ExtResource("pine_tree_tall")]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 15, 0, 2)
 
-[node name="Pine4" parent="MarketDressing" instance=ExtResource("pine_tree_tall")]
-position = Vector3(6, 0, -14)
-scale = Vector3(1.4, 1.4, 1.4)
+[node name="Pine10" parent="MarketDressing" index="9" unique_id=648563794 instance=ExtResource("pine_tree_asymmetric")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -12, 0, 11)
 
-[node name="Pine5" parent="MarketDressing" instance=ExtResource("pine_tree_wide")]
-position = Vector3(12, 0, -13)
-scale = Vector3(1.4, 1.4, 1.4)
+[node name="Pine11" parent="MarketDressing" index="10" unique_id=613714430 instance=ExtResource("pine_tree_wide")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 13, 0, 10)
 
-[node name="Pine6" parent="MarketDressing" instance=ExtResource("pine_tree_asymmetric")]
-position = Vector3(16, 0, -8)
-scale = Vector3(1.3, 1.3, 1.3)
+[node name="CoastalGrass1" parent="MarketDressing" index="11" unique_id=1294438500 instance=ExtResource("coastal_grass_tall_01")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -9)
 
-[node name="Pine7" parent="MarketDressing" instance=ExtResource("pine_tree_wide")]
-position = Vector3(-16, 0, -5)
-scale = Vector3(1.2, 1.2, 1.2)
+[node name="CoastalGrass2" parent="MarketDressing" index="12" unique_id=1853220263 instance=ExtResource("coastal_grass_large_02")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -10)
 
-[node name="Pine8" parent="MarketDressing" instance=ExtResource("pine_tree_tall")]
-position = Vector3(-15, 0, 3)
-scale = Vector3(1.2, 1.2, 1.2)
+[node name="CoastalGrass3" parent="MarketDressing" index="13" unique_id=1581134220 instance=ExtResource("coastal_grass_small_03")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, -1)
 
-[node name="Pine9" parent="MarketDressing" instance=ExtResource("pine_tree_tall")]
-position = Vector3(15, 0, 2)
-scale = Vector3(1.3, 1.3, 1.3)
+[node name="CoastalGrass4" parent="MarketDressing" index="14" unique_id=1673610016 instance=ExtResource("coastal_grass_tall_01")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -3)
 
-[node name="Pine10" parent="MarketDressing" instance=ExtResource("pine_tree_asymmetric")]
-position = Vector3(-12, 0, 11)
-scale = Vector3(1.1, 1.1, 1.1)
+[node name="CoastalGrass5" parent="MarketDressing" index="15" unique_id=1594664965 instance=ExtResource("coastal_grass_large_02")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 5)
 
-[node name="Pine11" parent="MarketDressing" instance=ExtResource("pine_tree_wide")]
-position = Vector3(13, 0, 10)
-scale = Vector3(1.1, 1.1, 1.1)
+[node name="CoastalGrass6" parent="MarketDressing" index="16" unique_id=1721061016 instance=ExtResource("coastal_grass_small_03")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 6)
 
-[node name="CoastalGrass1" parent="MarketDressing" instance=ExtResource("coastal_grass_tall_01")]
-position = Vector3(-11, 0, -9)
+[node name="CoastalGrass7" parent="MarketDressing" index="17" unique_id=577521827 instance=ExtResource("coastal_grass_tall_01")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 12)
 
-[node name="CoastalGrass2" parent="MarketDressing" instance=ExtResource("coastal_grass_large_02")]
-position = Vector3(10, 0, -10)
+[node name="CoastalGrass8" parent="MarketDressing" index="18" unique_id=1552438372 instance=ExtResource("coastal_grass_large_02")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 13)
 
-[node name="CoastalGrass3" parent="MarketDressing" instance=ExtResource("coastal_grass_small_03")]
-position = Vector3(-15, 0, -1)
+[node name="CoastalGrass9" parent="MarketDressing" index="19" unique_id=676129655 instance=ExtResource("coastal_grass_small_03")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 15)
 
-[node name="CoastalGrass4" parent="MarketDressing" instance=ExtResource("coastal_grass_tall_01")]
-position = Vector3(14, 0, -3)
+[node name="CoastalGrass10" parent="MarketDressing" index="20" unique_id=207830378 instance=ExtResource("coastal_grass_tall_01")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 16)
 
-[node name="CoastalGrass5" parent="MarketDressing" instance=ExtResource("coastal_grass_large_02")]
-position = Vector3(-12, 0, 5)
+[node name="CoastalGrass11" parent="MarketDressing" index="21" unique_id=383525704 instance=ExtResource("coastal_grass_large_02")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, 8)
 
-[node name="CoastalGrass6" parent="MarketDressing" instance=ExtResource("coastal_grass_small_03")]
-position = Vector3(12, 0, 6)
+[node name="CoastalGrass12" parent="MarketDressing" index="22" unique_id=1484942327 instance=ExtResource("coastal_grass_small_03")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 8)
 
-[node name="CoastalGrass7" parent="MarketDressing" instance=ExtResource("coastal_grass_tall_01")]
-position = Vector3(-10, 0, 12)
+[node name="CoastalGrass13" parent="MarketDressing" index="23" unique_id=1502137861 instance=ExtResource("coastal_grass_tall_01")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -12)
 
-[node name="CoastalGrass8" parent="MarketDressing" instance=ExtResource("coastal_grass_large_02")]
-position = Vector3(10, 0, 13)
+[node name="CoastalGrass14" parent="MarketDressing" index="24" unique_id=913371095 instance=ExtResource("coastal_grass_large_02")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -13)
 
-[node name="CoastalGrass9" parent="MarketDressing" instance=ExtResource("coastal_grass_small_03")]
-position = Vector3(-6, 0, 15)
+[node name="CoastalGrass15" parent="MarketDressing" index="25" unique_id=1575758587 instance=ExtResource("coastal_grass_small_03")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 12)
 
-[node name="CoastalGrass10" parent="MarketDressing" instance=ExtResource("coastal_grass_tall_01")]
-position = Vector3(6, 0, 16)
+[node name="CoastalGrass16" parent="MarketDressing" index="26" unique_id=39867077 instance=ExtResource("coastal_grass_tall_01")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 9)
 
-[node name="CoastalGrass11" parent="MarketDressing" instance=ExtResource("coastal_grass_large_02")]
-position = Vector3(-16, 0, 8)
+[node name="CoastalGrass17" parent="MarketDressing" index="27" unique_id=1690511994 instance=ExtResource("coastal_grass_large_02")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, -7)
 
-[node name="CoastalGrass12" parent="MarketDressing" instance=ExtResource("coastal_grass_small_03")]
-position = Vector3(16, 0, 8)
+[node name="CoastalGrass18" parent="MarketDressing" index="28" unique_id=529181326 instance=ExtResource("coastal_grass_small_03")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -6)
 
-[node name="CoastalGrass13" parent="MarketDressing" instance=ExtResource("coastal_grass_tall_01")]
-position = Vector3(-8, 0, -12)
+[node name="TentLantern" parent="MarketDressing" index="29" unique_id=2040321085 instance=ExtResource("lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.942242, 0.9184971, -7.0000467)
 
-[node name="CoastalGrass14" parent="MarketDressing" instance=ExtResource("coastal_grass_large_02")]
-position = Vector3(8, 0, -13)
+[node name="GoodsLantern" parent="MarketDressing" index="30" unique_id=225926915 instance=ExtResource("lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.26486, 0.9184971, -3)
 
-[node name="CoastalGrass15" parent="MarketDressing" instance=ExtResource("coastal_grass_small_03")]
-position = Vector3(-4, 0, 12)
+[node name="Sprite3D" parent="MarketDressing/GoodsLantern" index="0" unique_id=1097238905]
+transform = Transform3D(0.99999636, 0.002689682, 0, -0.002689682, 0.99999636, 0, 0, 0, 1, -0.7784872, 0, -1.0576715)
+flip_h = true
 
-[node name="CoastalGrass16" parent="MarketDressing" instance=ExtResource("coastal_grass_tall_01")]
-position = Vector3(4, 0, 9)
+[node name="AlleyLantern" parent="MarketDressing" index="31" unique_id=1662014123 instance=ExtResource("lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.212802, 0.9184971, 9.293442)
 
-[node name="CoastalGrass17" parent="MarketDressing" instance=ExtResource("coastal_grass_large_02")]
-position = Vector3(-13, 0, -7)
+[node name="AlleyLantern2" parent="MarketDressing" index="32" unique_id=532940700 instance=ExtResource("lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7688923, 0.9184971, 12.664055)
 
-[node name="CoastalGrass18" parent="MarketDressing" instance=ExtResource("coastal_grass_small_03")]
-position = Vector3(13, 0, -6)
+[node name="Sprite3D" parent="MarketDressing/AlleyLantern2" index="0" unique_id=1097238905]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9838877, 0, -0.52121735)
+flip_h = true
 
-[node name="TentLantern" parent="MarketDressing" instance=ExtResource("lantern")]
-position = Vector3(-4, 0, -6)
+[node name="SmuggledCargo1" parent="MarketDressing" index="33" unique_id=1306111320 instance=ExtResource("cargo_1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -6)
 
-[node name="GoodsLantern" parent="MarketDressing" instance=ExtResource("lantern")]
-position = Vector3(7, 0, -3)
+[node name="SmuggledCargo2" parent="MarketDressing" index="34" unique_id=1931026395 instance=ExtResource("cargo_2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -5)
 
-[node name="AlleyLantern" parent="MarketDressing" instance=ExtResource("lantern")]
-position = Vector3(-3, 0, 11)
+[node name="SmuggledCargo3" parent="MarketDressing" index="35" unique_id=1674740370 instance=ExtResource("cargo_3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -8)
 
-[node name="SmuggledCargo1" type="Sprite3D" parent="MarketDressing"]
-position = Vector3(-7, 0.8, -6)
-pixel_size = 0.012
-billboard = 1
-shaded = true
-alpha_cut = 1
-texture = SubResource("ContrabandCrate")
+[node name="SmuggledCargo4" parent="MarketDressing" index="36" unique_id=1566480766 instance=ExtResource("cargo_1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -8)
 
-[node name="SmuggledCargo2" type="Sprite3D" parent="MarketDressing"]
-position = Vector3(-9, 0.8, -5)
-pixel_size = 0.01
-billboard = 1
-shaded = true
-alpha_cut = 1
-texture = SubResource("ContrabandCrate")
-
-[node name="SmuggledCargo3" type="Sprite3D" parent="MarketDressing"]
-position = Vector3(-8, 0.8, -8)
-pixel_size = 0.013
-billboard = 1
-shaded = true
-alpha_cut = 1
-texture = SubResource("ContrabandCrate")
-
-[node name="SmuggledCargo4" type="Sprite3D" parent="MarketDressing"]
-position = Vector3(7, 0.8, -8)
-pixel_size = 0.012
-billboard = 1
-shaded = true
-alpha_cut = 1
-texture = SubResource("ContrabandCrate")
-
-[node name="SmuggledCargo5" type="Sprite3D" parent="MarketDressing"]
-position = Vector3(9, 0.8, -6)
-pixel_size = 0.01
-billboard = 1
-shaded = true
-alpha_cut = 1
-texture = SubResource("ContrabandCrate")
+[node name="SmuggledCargo5" parent="MarketDressing" index="37" unique_id=1955607332 instance=ExtResource("cargo_2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -6)
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]
@@ -273,3 +272,5 @@ texture = SubResource("ContrabandCrate")
 [editable path="Exits/LeftPath"]
 [editable path="Exits/LeftPath/SceneChangeTrigger"]
 [editable path="Environment/BaseGround"]
+[editable path="MarketDressing/GoodsLantern"]
+[editable path="MarketDressing/AlleyLantern2"]

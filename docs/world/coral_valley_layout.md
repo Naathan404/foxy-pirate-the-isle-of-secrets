@@ -351,6 +351,14 @@ Giữ Silas và quầy hàng, không quái. Bãi chính thu lại về phía tâ
 bằng doi cát như `room_17` (nhịp chậm hơn: nghỉ 10 s). Cầu tàu phải nằm trên đảo nhỏ đó và dẫn tới
 phòng ẩn `20`. Trên bản đồ, `20` không hiện tới khi đã vào.
 
+Không khí riêng của phòng là chợ đen ven biển: nền sáng xanh lạnh, biển sẫm, viền tối
+tím và những vùng đèn vàng ấm quanh hàng hóa. Silas đứng trước quầy vải cũ phía tây;
+thùng hàng xếp chồng, buồm trục vớt và giá treo Charm gợi nguồn hàng từ các hải tặc
+đã chết. Charm đung đưa nhẹ, ánh sáng quầy và cổ vật dao động chậm trong
+`objects/silas_black_market.tscn`. Đây là trang trí, không phải vật phẩm nhặt hay
+rương thưởng. Quầy có collider riêng; lối từ cầu bắc tới Silas và doi cát phía đông
+được chừa thoáng. Ánh sáng và trang trí chỉ áp dụng cho `room_19`.
+
 ### room_20 Rạn Đá Ngầm (ẩn)
 
 Biển tím, vành đá ngầm. Rương 30–50 vàng ở giữa đảo, một Elite Crab và một Elite Hermit Crab

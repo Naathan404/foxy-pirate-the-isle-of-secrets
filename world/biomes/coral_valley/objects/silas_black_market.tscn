@@ -1,0 +1,254 @@
+[gd_scene format=3 uid="uid://cbeuipxv6f5u7"]
+
+[ext_resource type="Texture2D" uid="uid://blbe6bone5t32" path="res://assets/sprites/charms/chaos_collector.png" id="chaos"]
+[ext_resource type="Texture2D" uid="uid://bmv36ugf5ugny" path="res://assets/sprites/charms/devil_contract.png" id="contract"]
+[ext_resource type="PackedScene" uid="uid://beyw5jqr26w8v" path="res://world/biomes/coral_valley/objects/camp_lantern.tscn" id="lantern"]
+[ext_resource type="Texture2D" uid="uid://cbrjowlg5x4kk" path="res://assets/sprites/charms/fortune_leaf.png" id="leaf"]
+[ext_resource type="Texture2D" uid="uid://dnghlsoigxclx" path="res://assets/sprites/buildings/merchant_tent.png" id="merchant"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_1.tscn" id="cargo_1"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_2.tscn" id="cargo_2"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_3.tscn" id="cargo_3"]
+
+[sub_resource type="AtlasTexture" id="StallArt"]
+atlas = ExtResource("merchant")
+region = Rect2(1086, 0, 1086, 724)
+filter_clip = true
+
+[sub_resource type="BoxShape3D" id="StallFootprint"]
+size = Vector3(6.8, 2, 1.6)
+
+[sub_resource type="AtlasTexture" id="SalvageArt"]
+atlas = ExtResource("merchant")
+region = Rect2(0, 0, 1086, 724)
+filter_clip = true
+
+[sub_resource type="StandardMaterial3D" id="CordMaterial"]
+albedo_color = Color(0.43, 0.3, 0.21, 1)
+
+[sub_resource type="CylinderMesh" id="RackPole"]
+material = SubResource("CordMaterial")
+top_radius = 0.045
+bottom_radius = 0.075
+height = 4.8
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CordMesh"]
+material = SubResource("CordMaterial")
+top_radius = 0.025
+bottom_radius = 0.025
+height = 1.0
+radial_segments = 6
+rings = 1
+
+[sub_resource type="Animation" id="MarketAmbience"]
+resource_name = "market_ambience"
+length = 4.8
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("CounterGlow:light_energy")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.9, 1.1, 2.4, 2.6, 3.8, 4.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [1.7, 1.85, 1.65, 1.8, 1.7, 1.9, 1.7]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("RelicGlow:light_energy")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 1.2, 2.4, 3.6, 4.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [1.1, 1.4, 1.1, 1.3, 1.1]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("CharmRack/FortuneLeaf:rotation:z")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 1.2, 2.4, 3.6, 4.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [-0.07, 0.028, 0.07, -0.021, -0.07]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("CharmRack/DevilContract:rotation:z")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 1.2, 2.4, 3.6, 4.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.055, -0.022, -0.055, 0.0165, 0.055]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("CharmRack/ChaosCollector:rotation:z")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 1.2, 2.4, 3.6, 4.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [-0.045, 0.018, 0.045, -0.0135, -0.045]
+}
+
+[sub_resource type="AnimationLibrary" id="MarketAnimations"]
+_data = {
+&"market_ambience": SubResource("MarketAmbience")
+}
+
+[node name="SilasBlackMarket" type="Node3D" unique_id=464806582]
+editor_description = "Room 19 only: moonlit salvage stall, lantern pools and a rack of recovered Charms. Decoration has no loot or shop interaction of its own. The open approach is south/east of Silas; the north entrance and tidal sandbar remain clear."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
+
+[node name="SalvageStall" type="Sprite3D" parent="." unique_id=1087250353]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 0, -8.5)
+offset = Vector2(0, 362)
+modulate = Color(0.78, 0.7, 0.83, 1)
+pixel_size = 0.0086
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture = SubResource("StallArt")
+
+[node name="StallBody" type="StaticBody3D" parent="." unique_id=572992413]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 1, -8.5)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StallBody" unique_id=1229291008]
+shape = SubResource("StallFootprint")
+
+[node name="RecoveredSails" type="Sprite3D" parent="." unique_id=2128358800]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 0, 7.5)
+offset = Vector2(0, 362)
+modulate = Color(0.68, 0.72, 0.78, 1)
+pixel_size = 0.0044
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture = SubResource("SalvageArt")
+
+[node name="CounterGlow" type="OmniLight3D" parent="." unique_id=527440544]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.7, 2.8, -4.8)
+light_color = Color(1, 0.59, 0.28, 1)
+light_energy = 1.7
+omni_range = 8.0
+omni_attenuation = 1.5
+
+[node name="RelicGlow" type="OmniLight3D" parent="." unique_id=705591228]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 3.8, -4.5)
+light_color = Color(0.4, 0.85, 0.76, 1)
+light_energy = 1.1
+omni_attenuation = 1.7
+
+[node name="StallLantern" parent="." unique_id=1630195211 instance=ExtResource("lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.6, 0.9, -4.6)
+
+[node name="ApproachLantern" parent="." unique_id=906971168 instance=ExtResource("lantern")]
+transform = Transform3D(0.65, 0, 0, 0, 0.65, 0, 0, 0, 0.65, 3.1904204, 0.6, 7.021636)
+
+[node name="LandingLantern" parent="." unique_id=855931331 instance=ExtResource("lantern")]
+transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, 10.5, 0.5, -4.9995756)
+
+[node name="Sprite3D" parent="LandingLantern" index="0" unique_id=1097238905]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.99240303, 0, 0)
+flip_h = true
+
+[node name="RackWestPole" type="MeshInstance3D" parent="." unique_id=899654982]
+transform = Transform3D(0.9996875, 0.024997396, 0, -0.024997396, 0.9996875, 0, 0, 0, 1, -2.032692, 2.4, 12.175977)
+mesh = SubResource("RackPole")
+
+[node name="RackEastPole" type="MeshInstance3D" parent="." unique_id=558180683]
+transform = Transform3D(0.9998, -0.019998666, 0, 0.019998666, 0.9998, 0, 0, 0, 1, 1.2673082, 2.4, 12.175977)
+mesh = SubResource("RackPole")
+
+[node name="CharmRack" type="Node3D" parent="." unique_id=696658327]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.53269196, 2.1, 12.175977)
+
+[node name="LeftCord" type="MeshInstance3D" parent="CharmRack" unique_id=1386079517]
+transform = Transform3D(-0.16439897, 1.5, 0, -0.9863939, -0.24999999, 0, 0, 0, 1, -0.75, 2.375, 0)
+cast_shadow = 0
+mesh = SubResource("CordMesh")
+
+[node name="RightCord" type="MeshInstance3D" parent="CharmRack" unique_id=1075955639]
+transform = Transform3D(0.1375684, 1.8, 0, -0.9904923, 0.25000006, 0, 0, 0, 1, 0.9, 2.375, 0)
+cast_shadow = 0
+mesh = SubResource("CordMesh")
+
+[node name="LeafTie" type="MeshInstance3D" parent="CharmRack" unique_id=1002892630]
+transform = Transform3D(-1, -4.1088704e-08, 0, 8.742278e-08, -0.47, 0, 0, 0, 1, -0.9, 2.165, 0)
+cast_shadow = 0
+mesh = SubResource("CordMesh")
+
+[node name="ContractTie" type="MeshInstance3D" parent="CharmRack" unique_id=653006976]
+transform = Transform3D(-1, -4.8956753e-08, 0, 8.742278e-08, -0.56, 0, 0, 0, 1, 0.1, 1.98, 0)
+cast_shadow = 0
+mesh = SubResource("CordMesh")
+
+[node name="ChaosTie" type="MeshInstance3D" parent="CharmRack" unique_id=602102797]
+transform = Transform3D(-1, -4.196293e-08, 0, 8.742278e-08, -0.48, 0, 0, 0, 1, 1.2, 2.18, 0)
+cast_shadow = 0
+mesh = SubResource("CordMesh")
+
+[node name="FortuneLeaf" type="Sprite3D" parent="CharmRack" unique_id=1512651194]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 1.65, 0.04)
+modulate = Color(0.8, 0.93, 0.87, 1)
+pixel_size = 0.014
+billboard = 1
+alpha_cut = 1
+texture = ExtResource("leaf")
+
+[node name="DevilContract" type="Sprite3D" parent="CharmRack" unique_id=339214753]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 1.42, 0.04)
+modulate = Color(0.8, 0.93, 0.87, 1)
+pixel_size = 0.014
+billboard = 1
+alpha_cut = 1
+texture = ExtResource("contract")
+
+[node name="ChaosCollector" type="Sprite3D" parent="CharmRack" unique_id=2065133881]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 1.66, 0.04)
+modulate = Color(0.8, 0.93, 0.87, 1)
+pixel_size = 0.014
+billboard = 1
+alpha_cut = 1
+texture = ExtResource("chaos")
+
+[node name="WestCargo" parent="." unique_id=746934671 instance=ExtResource("cargo_1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.9, 0, -2.4)
+
+[node name="WestCargoUpper" parent="." unique_id=514272148 instance=ExtResource("cargo_2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 0, -3.7)
+
+[node name="RackLeftCargo" parent="." unique_id=2026787024 instance=ExtResource("cargo_3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, 0, -5.7)
+
+[node name="RackRightCargo" parent="." unique_id=1236992912 instance=ExtResource("cargo_1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 0, -6)
+
+[node name="RackRightUpper" parent="." unique_id=32240854 instance=ExtResource("cargo_2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 0, -7.1)
+
+[node name="LandingCargo" parent="." unique_id=949358464 instance=ExtResource("cargo_3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.1, 0, 3.2)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=2132422686]
+libraries/ = SubResource("MarketAnimations")
+autoplay = &"market_ambience"
+
+[editable path="LandingLantern"]

@@ -23,6 +23,8 @@ var _interactors: Array[Player] = []
 var _prompt: PanelContainer
 var _action_label: Label
 var _key_label: Label
+var _keycap: PanelContainer
+var _mouse_icon: TextureRect
 var _prompt_tween: Tween
 var _presented := false
 var _enter_offset := 0.0
@@ -104,6 +106,8 @@ func _create_prompt() -> PanelContainer:
 	canvas.add_child(prompt)
 	_action_label = prompt.get_node("Copy/Action/Text") as Label
 	_key_label = prompt.get_node("Copy/Action/Keycap/Key") as Label
+	_keycap = prompt.get_node("Copy/Action/Keycap") as PanelContainer
+	_mouse_icon = prompt.get_node("Copy/Action/MouseIcon") as TextureRect
 	_action_label.text = prompt_text
 	if prompt_font != null:
 		_action_label.add_theme_font_override("font", prompt_font)
@@ -123,6 +127,8 @@ func _set_presented(value: bool) -> void:
 		_prompt_tween.kill()
 	if value:
 		_key_label.text = _get_action_prompt()
+		_mouse_icon.visible = _key_label.text == "LMB"
+		_keycap.visible = not _mouse_icon.visible
 		_prompt.reset_size()
 		if not _prompt.visible:
 			_prompt.modulate.a = 0.0

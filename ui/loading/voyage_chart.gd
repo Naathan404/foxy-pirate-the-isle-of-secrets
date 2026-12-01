@@ -12,6 +12,11 @@ const ROUTE_CONTROL_A := Vector2(390, -12)
 const ROUTE_CONTROL_B := Vector2(540, 272)
 const ROUTE_SEGMENTS := 90
 const COMPASS_CENTER := Vector2(106, 138)
+const ISLAND_SAND := Color("97714c")
+const ISLAND_INTERIOR := Color("514b37")
+const PALM_LEAF := Color("8f9564")
+const COAST_SAMPLES := 96
+const PALM_CURVE_SAMPLES := 12
 
 var _clock: float = 0.0
 var _progress: float = 0.0
@@ -32,10 +37,11 @@ func _draw() -> void:
 	_draw_island(ROUTE_END + Vector2(16, 24), 1.0)
 	_draw_route()
 	_draw_boat()
-	var flag := ROUTE_END + Vector2(24, -15)
-	draw_line(flag, flag + Vector2(0, 40), PAPER, 2.0, true)
+	# Keep the arrival flag clear of the palm's crown.
+	var flag := ROUTE_END + Vector2(47, -3)
+	draw_line(flag, flag + Vector2(0, 31), PAPER, 1.5, true)
 	draw_colored_polygon(
-		PackedVector2Array([flag, flag + Vector2(28, 7), flag + Vector2(0, 16)]), RED
+		PackedVector2Array([flag, flag + Vector2(20, 5), flag + Vector2(0, 12)]), RED
 	)
 	_draw_caption(Vector2(240, 236), "DEPARTURE", 14, BRASS)
 	_draw_caption(Vector2(650, 205), "LANDFALL", 14, BRASS)
@@ -91,26 +97,70 @@ func _draw_compass() -> void:
 
 
 func _draw_island(center: Vector2, island_scale: float) -> void:
+	draw_set_transform(center, 0.0, Vector2.ONE * island_scale)
 	var coast := PackedVector2Array()
-	for index in 49:
-		var angle := index * TAU / 48.0
-		var radius := 1.0 + sin(angle * 5.0) * 0.14 + cos(angle * 7.0) * 0.1
-		coast.append(center + Vector2(cos(angle) * 50, sin(angle) * 23) * radius * island_scale)
-	draw_colored_polygon(coast, INK)
-	draw_polyline(coast, BRASS, 1.5, true)
-	var tide := 1.12 + sin(_clock * 1.5) * 0.04
-	var ring := PackedVector2Array()
-	for point in coast:
-		ring.append(center + (point - center) * tide)
-	draw_polyline(ring, Color(BRASS, 0.22), 1.0, true)
-	# A small hand-inked palm on each coast.
-	var base := center + Vector2(-12, 0) * island_scale
-	var crown := base + Vector2(7, -38) * island_scale
-	draw_line(base, crown, BRASS, 3 * island_scale, true)
-	for index in 5:
-		var angle := -PI + index * PI / 4.0
-		var tip := crown + Vector2(cos(angle) * 23, sin(angle) * 13 + 6) * island_scale
-		draw_line(crown, tip, PAPER, 2 * island_scale, true)
+	var inland := PackedVector2Array()
+	var tide := PackedVector2Array()
+	for index in COAST_SAMPLES + 1:
+		var angle := index * TAU / COAST_SAMPLES
+		# Broad bays and headlands rather than a high-frequency jagged outline.
+		var radius := 1.0 + sin(angle * 3.0 + 0.4) * 0.12 + cos(angle * 2.0) * 0.07
+		var point := Vector2(cos(angle) * 53.0, sin(angle) * 23.0) * radius
+		coast.append(point)
+		inland.append(point * Vector2(0.78, 0.68) + Vector2(-2, -2))
+		tide.append(point * (1.12 + sin(_clock * 1.5) * 0.015))
+	draw_polyline(tide, Color(BRASS, 0.22), 1.0, true)
+	draw_colored_polygon(coast, ISLAND_SAND)
+	draw_polyline(coast, PAPER.darkened(0.2), 1.25, true)
+	draw_colored_polygon(inland, ISLAND_INTERIOR)
+	draw_polyline(inland, Color(PAPER, 0.2), 0.8, true)
+	# Low rock silhouettes give the land some scale without crowding the route marker.
+	_draw_island_rock(Vector2(15, 6), 1.0)
+	_draw_island_rock(Vector2(26, 9), 0.65)
+	_draw_palm(Vector2(-31, 8))
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_island_rock(at: Vector2, rock_scale: float) -> void:
+	var rock := PackedVector2Array()
+	for point in [Vector2(-5, 2), Vector2(-3, -3), Vector2(1, -5), Vector2(6, 2)]:
+		rock.append(at + point * rock_scale)
+	draw_colored_polygon(rock, INK.lightened(0.12))
+	draw_polyline(rock, Color(PAPER, 0.5), 0.8, true)
+
+
+func _draw_palm(base: Vector2) -> void:
+	var crown := base + Vector2(-5, -34)
+	var trunk := PackedVector2Array()
+	for side: float in [-1.0, 1.0]:
+		for index in PALM_CURVE_SAMPLES + 1:
+			var t := float(index) / PALM_CURVE_SAMPLES
+			if side > 0.0:
+				t = 1.0 - t
+			var point := base.bezier_interpolate(
+				base + Vector2(5, -12), crown + Vector2(5, 13), crown, t
+			)
+			trunk.append(point + Vector2(side * lerpf(2.5, 1.0, t), 0.0))
+	draw_colored_polygon(trunk, BRASS)
+	for height in [8.0, 15.0, 22.0]:
+		draw_line(base + Vector2(-1, -height), base + Vector2(3, -height - 1), INK, 1.0, true)
+	# Curved, tapered fronds read as leaves even at the smaller departure scale.
+	for tip: Vector2 in [
+		Vector2(-22, 5), Vector2(-17, -8), Vector2(-3, -15), Vector2(16, -10), Vector2(24, 4)
+	]:
+		var leaf := PackedVector2Array()
+		var bend: Vector2 = tip * 0.5 + Vector2(0, -10)
+		for side: float in [-1.0, 1.0]:
+			for index in PALM_CURVE_SAMPLES + 1:
+				var t := float(index) / PALM_CURVE_SAMPLES
+				if side > 0.0:
+					t = 1.0 - t
+				var point := Vector2.ZERO.bezier_interpolate(bend, bend, tip, t)
+				var width: float = sin(t * PI) * 2.3 * side
+				leaf.append(crown + point + Vector2(0, width))
+		draw_colored_polygon(leaf, PALM_LEAF)
+		draw_polyline(leaf, Color(PAPER, 0.6), 0.65, true)
+	draw_circle(crown + Vector2(0, 2), 2.0, ISLAND_SAND)
 
 
 func _draw_route() -> void:

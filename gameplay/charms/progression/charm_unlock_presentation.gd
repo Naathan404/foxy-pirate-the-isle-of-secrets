@@ -28,7 +28,7 @@ const ACCENT_BY_CHARM := {
 	&"shadow_lunge": Color("ed7f92"),
 	&"gale_pace": Color("a5efc4"),
 	&"arrow_rain": Color("a5efc4"),
-	&"chaos_collector": Color("ffc97e"),
+	&"chaos_collector": Color("b875ff"),
 	&"buckshot_salvo": Color("ffc97e"),
 	&"crescent_cleave": Color("ffc97e"),
 }

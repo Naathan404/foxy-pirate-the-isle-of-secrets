@@ -109,6 +109,21 @@ tint khi CP đầy/cạn và vũ khí không có skill đều pass; script tạm
 Lint, `git diff --check` và smoke headless đều qua; môi trường vẫn báo lỗi ghi
 `user://logs` và đọc root certificate store như các lượt chạy trước.
 
+## Full-Chaos key prompt
+
+`ChaosControl/ReadyPrompt` uses the Inventory's red type ribbon, heading font and
+cream-gold palette. At full CP it punches once, then continuously pulses in scale
+and opacity. The default right-click binding displays `mouse_right.svg`: a cream
+mouse with its right button highlighted red and gold. Other bindings use the
+player's `secondary_attack_action` key name, with smaller type for longer names.
+
+`chaos_ready_prompt.gd` binds to Chaos and weapon changes. It hides immediately when
+CP is spent/decays, on death, or when no secondary attack is equipped. Attacks,
+aiming, movement blocking and cooldowns do not hide or restart the full-Chaos hint.
+While full, a small HUD-only update observes visibility. Pulse transforms use the badge's center,
+leaving the bar,
+skill icon and ammo count in their authored positions.
+
 ## Chơi thử
 
 Mở `world/tests/bow_test.tscn` và chạy **F6**. Màn thử bắt đầu với Bow không có
