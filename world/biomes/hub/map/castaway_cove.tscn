@@ -55,7 +55,7 @@ size = Vector3(6, 1, 6)
 [sub_resource type="BoxShape3D" id="BoxShape3D_coral_trigger"]
 size = Vector3(1, 3, 15.185303)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_g2fdn"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_oif73"]
 resource_local_to_scene = true
 shader = ExtResource("5_vmhto")
 shader_parameter/exposure = 1.00000002375
@@ -141,7 +141,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68, 0, 66)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68, 0, -66)
 
 [node name="Vintage" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1766076537, 1300233738) index="0" unique_id=1611482802]
-material = SubResource("ShaderMaterial_g2fdn")
+material = SubResource("ShaderMaterial_oif73")
 
 [node name="WindAndLeaves" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1766076537, 1300233738) index="1" unique_id=1448896067]
 leaf_count = 40

@@ -8,7 +8,7 @@ interaction, physics/FSM, and Dialogic lifecycle.
 
 | Component | Responsibility |
 | --- | --- |
-| `gameplay/npcs/silas/silas_npc.tscn` | Scene, colliders, and sprite animations. |
+| `gameplay/npcs/silas/silas_npc.tscn` | Scene, colliders, and Spine visual. |
 | `gameplay/npcs/silas/silas_npc.gd` | Merchant flow, animation, and interaction gating. |
 | `data/npcs/silas_npc_data.tres` | Dialogue timelines and zero movement speed. |
 | `data/merchants/silas_catalog.tres` | Offers, prices, and traded items/weapons. |
@@ -24,17 +24,22 @@ Silas accepts their sale even when they are not in the current buy selection.
 ## 2. Interaction flow
 
 ```text
-Idle_close -> interaction -> Open (finish animation) -> Idle_Open
+sleep_idle -> interaction -> wake_up + greeting -> talk_loop
   |-- first meeting -> mark met_silas -> open shop
   `-- returning greeting          -> open shop
 
-Close shop -> farewell -> Close (finish animation) -> Idle_close
+Close shop -> farewell -> wake_to_sleep -> sleep_idle
 ```
 
-The player is blocked during `Open`; dialogue begins when that animation finishes.
-`Idle_Open` runs during dialogue and while the shop is open. After farewell,
-`Close` finishes, then Silas returns to `Idle_close` at the same position and
-can be interacted with again.
+Dialogue begins immediately while `wake_up` plays at authored speed. Native Spine
+queues blend into `talk_loop`, which continues during dialogue and shopping.
+After farewell, `wake_to_sleep` finishes before interaction becomes available again.
+The fixed foot anchor and prompt position do not follow animated chest movements.
+
+The world visual (`silas_spine_visual.gd`) and live shop portrait (`silas_portrait.gd`)
+share `assets/spine/silas/silas_skeleton.tres`. The portrait fits the bounds of one
+full talk loop once, preserving scale and aspect ratio while the shop pauses gameplay.
+See the asset folder's README for the Spine 3.8-to-4.3 conversion command.
 
 ### Giao diện cửa hàng
 

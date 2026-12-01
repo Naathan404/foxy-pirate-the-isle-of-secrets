@@ -50,6 +50,8 @@ Chỉnh `parallax_pixels`, `minimum_display_seconds` (mặc định 0,7 giây),
 `progress_per_second`, `tip_interval_seconds` và `tips` trong scene LoadingScreen.
 Thời gian hoạt cảnh dùng đồng hồ thực, độc lập với pause/slow motion; màn tải ẩn ngừng
 process. Tên biome lấy từ `world_map.tres`, lều Silas và Main Menu có tên riêng.
+Tham chiếu scene dạng `uid://` được đổi về đường dẫn trước khi tra tên; đích chưa
+có tên hoặc UID không tồn tại hiện `Uncharted Waters`, không hiện mã tài nguyên.
 
 ## Trigger chuyển map
 

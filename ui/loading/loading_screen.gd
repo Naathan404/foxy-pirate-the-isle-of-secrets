@@ -171,6 +171,12 @@ func _update_tip() -> void:
 
 
 func _destination_name(scene_path: String) -> String:
+	# Exported scene references may be UIDs, including the Main Menu's New Game scene.
+	if scene_path.begins_with("uid://"):
+		var scene_uid := ResourceUID.text_to_id(scene_path)
+		if not ResourceUID.has_id(scene_uid):
+			return "Uncharted Waters"
+		scene_path = ResourceUID.get_id_path(scene_uid)
 	match scene_path.get_file().get_basename():
 		"silas_tent":
 			return "Silas' Tent"
@@ -179,4 +185,4 @@ func _destination_name(scene_path: String) -> String:
 	var biome := WORLD_MAP.find_biome_of_room(scene_path)
 	if biome != null:
 		return biome.display_name
-	return scene_path.get_file().get_basename().capitalize()
+	return "Uncharted Waters"
