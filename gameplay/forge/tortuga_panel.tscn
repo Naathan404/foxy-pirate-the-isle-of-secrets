@@ -14,13 +14,15 @@
 [ext_resource type="Texture2D" uid="uid://dyhf4ywaf0lri" path="res://assets/ui/HUD_Fox/Weapons/Back_Button.png" id="12_back"]
 [ext_resource type="Texture2D" uid="uid://4cil6c50t34q" path="res://assets/ui/HUD_Fox/Weapons/Deco_2.png" id="13_deco"]
 [ext_resource type="Texture2D" uid="uid://uv2ybm75xqot" path="res://assets/ui/HUD_Fox/Avatar_.png" id="14_avatar"]
-[ext_resource type="Texture2D" uid="uid://cs78ha0hbmq2w" path="res://assets/sprites/npcs/master_tortuga/Master_Tortuga_Idle.png" id="15_tortuga"]
+[ext_resource type="Script" path="res://gameplay/forge/tortuga_portrait.gd" id="15_tortuga"]
 [ext_resource type="Texture2D" uid="uid://b05kh65o14823" path="res://assets/ui/silas_shop/PNG/26_small_currency_coin.png" id="16_coin"]
 [ext_resource type="Texture2D" uid="uid://ma2b3ksi5acq" path="res://assets/ui/HUD_Fox/Weapons/Weapon Skill_Log.png" id="17_panel"]
 [ext_resource type="Texture2D" uid="uid://cg0qawhy0ntwf" path="res://assets/ui/HUD_Fox/Weapons/Stat_Weapon_Log.png" id="18_detail"]
 [ext_resource type="Shader" uid="uid://cn1h4g3fdy3vn" path="res://gameplay/inventory/menu/icon_glow.gdshader" id="19_glow"]
 [ext_resource type="PackedScene" uid="uid://dwdpsp5ebl1b1" path="res://gameplay/forge/tortuga_weapon_details.tscn" id="20_details"]
 [ext_resource type="PackedScene" uid="uid://bympsgu0f6rjq" path="res://gameplay/forge/tortuga_forge_popup.tscn" id="21_popup"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Shop/Craft_Icon.png" id="crafted_badge"]
 
 [sub_resource type="FastNoiseLite" id="ink_noise_source"]
 frequency = 0.012
@@ -81,10 +83,6 @@ height = 256
 fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
-
-[sub_resource type="AtlasTexture" id="tortuga_portrait"]
-atlas = ExtResource("15_tortuga")
-region = Rect2(0, 0, 443, 443)
 
 [sub_resource type="AtlasTexture" id="line_left"]
 atlas = ExtResource("11_lines")
@@ -245,16 +243,15 @@ texture = ExtResource("14_avatar")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Portrait" type="TextureRect" parent="Root/Frame/Smith" unique_id=98057281]
+[node name="Portrait" type="Control" parent="Root/Frame/Smith" unique_id=98057281]
+unique_name_in_owner = true
 layout_mode = 0
-offset_left = 76.0
-offset_top = 160.0
-offset_right = 230.0
-offset_bottom = 314.0
+offset_left = 62.0
+offset_top = 148.0
+offset_right = 250.0
+offset_bottom = 316.0
 tooltip_text = "Master Tortuga, keeper of the island forge"
-texture = SubResource("tortuga_portrait")
-expand_mode = 1
-stretch_mode = 5
+script = ExtResource("15_tortuga")
 
 [node name="SmithName" type="Label" parent="Root/Frame/Smith" unique_id=87555047]
 layout_mode = 0
@@ -475,6 +472,7 @@ theme_override_font_sizes/font_size = 30
 vertical_alignment = 1
 
 [node name="CostScroll" type="ScrollContainer" parent="Root/Frame/Page" unique_id=1921238371]
+unique_name_in_owner = true
 layout_mode = 0
 offset_left = 348.0
 offset_top = 468.0
@@ -489,6 +487,49 @@ size_flags_horizontal = 3
 theme_override_constants/h_separation = 14
 theme_override_constants/v_separation = 8
 columns = 2
+
+[node name="CraftedSummary" type="VBoxContainer" parent="Root/Frame/Page"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 352.0
+offset_top = 472.0
+offset_right = 788.0
+offset_bottom = 590.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="StatusRow" type="HBoxContainer" parent="Root/Frame/Page/CraftedSummary"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="CraftedBadge" type="TextureRect" parent="Root/Frame/Page/CraftedSummary/StatusRow"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("crafted_badge")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CraftedStatus" type="Label" parent="Root/Frame/Page/CraftedSummary/StatusRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BodyLabel"
+theme_override_colors/font_color = Color(0.66, 0.85, 0.58, 1)
+theme_override_font_sizes/font_size = 25
+text = "Ready to equip"
+vertical_alignment = 1
+
+[node name="CraftedGuidance" type="Label" parent="Root/Frame/Page/CraftedSummary"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 21
+text = "Equip this weapon from Inventory.
+Use Forge to enhance it."
+autowrap_mode = 3
 
 [node name="Footnote" type="Label" parent="Root/Frame/Page" unique_id=872948015]
 unique_name_in_owner = true

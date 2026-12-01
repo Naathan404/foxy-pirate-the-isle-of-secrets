@@ -17,6 +17,8 @@ enum Phase { WINDUP, ACTIVE, RECOVERY, CHARGING, AIMING }
 
 const Teams := preload("res://gameplay/combat/combat_teams.gd")
 const AIM_TELEGRAPH: PackedScene = preload("res://assets/vfx/aim_telegraph/Aim_Telegraph.tscn")
+const NORMAL_TARGET_HEIGHT_UNITS := 0.9
+const NORMAL_TARGET_DISTANCE_WEIGHT := 0.25
 
 @export var default_weapon: WeaponData
 ## Optional initial forge; null preserves the unmodified starting weapon.
@@ -393,10 +395,9 @@ func release_aim() -> bool:
 	var current := _context
 	var attack := _charging_attack
 	var cost := attack.stamina_cost
-	var speed := 1.0
+	var speed := equipped.get_attack_speed_multiplier()
 	if equipped.forge != null:
 		cost *= maxf(0.0, equipped.forge.stamina_cost_multiplier)
-		speed = maxf(0.01, equipped.forge.attack_speed_multiplier)
 	if not _can_pay_attack_cost(attack, cost):
 		cancel()
 		return false
@@ -470,7 +471,7 @@ func release_charge() -> bool:
 	if not is_charging() or _context != charging_context:
 		return false
 	_context.projectile_count = count
-	var speed := equipped.forge.attack_speed_multiplier if equipped.forge != null else 1.0
+	var speed := equipped.get_attack_speed_multiplier()
 	equipped.cooldowns[_context.action] = attack.cooldown_seconds / maxf(0.01, speed)
 	_begin_aimed_release()
 	return true
@@ -495,7 +496,7 @@ func _tick_charge(delta: float) -> void:
 func queue_attack(request: AttackContext) -> bool:
 	if request == null:
 		return false
-	if not busy or _context == null or _context.combo_step == null or request.action != &"normal":
+	if not busy or _context == null or _context.action != &"normal" or request.action != &"normal":
 		return false
 	# A single slot: repeated presses never extend its lifetime or queue an entire chain.
 	if _queued_attack != null:
@@ -517,8 +518,10 @@ func reset_combo() -> void:
 
 
 func can_dash_cancel() -> bool:
-	if not busy or _context == null or _context.combo_step == null:
+	if not busy or _context == null:
 		return false
+	if _context.combo_step == null:
+		return _context.action == &"normal" and _phase == Phase.RECOVERY
 	return (
 		_phase == Phase.RECOVERY
 		and (_recovery - _remaining >= _recovery * _context.combo_step.dash_cancel_fraction)
@@ -555,7 +558,7 @@ func try_attack(request: AttackContext) -> bool:
 	if snapshot == null:
 		return false
 	var cost := attack.stamina_cost
-	var speed := 1.0
+	var speed := equipped.get_attack_speed_multiplier()
 	var cooldown := attack.cooldown_seconds
 	var aiming := (
 		attack.hold_to_charge
@@ -563,7 +566,6 @@ func try_attack(request: AttackContext) -> bool:
 	)
 	if equipped.forge != null:
 		cost *= maxf(0.0, equipped.forge.stamina_cost_multiplier)
-		speed = maxf(0.01, equipped.forge.attack_speed_multiplier)
 	if not _can_pay_attack_cost(attack, cost):
 		return false
 	# Validate scene trước khi trừ SP hoặc đạn
@@ -730,9 +732,55 @@ func _make_context(request: AttackContext, attack: AttackData) -> AttackContext:
 	if result.direction.is_zero_approx():
 		return null
 	result.direction = result.direction.normalized()
+	if request.action == &"normal" and attack.auto_target_cone_degrees > 0.0:
+		_assist_normal_target(result, attack)
 	# Trả hướng đánh về Player để animation nhìn đúng hướng
 	request.direction = result.direction
 	return result
+
+
+func _assist_normal_target(snapshot: AttackContext, attack: AttackData) -> void:
+	var best: Node3D
+	var best_score := INF
+	var minimum_dot := cos(deg_to_rad(attack.auto_target_cone_degrees * 0.5))
+	var origin := snapshot.origin + Vector3.UP * NORMAL_TARGET_HEIGHT_UNITS
+	for candidate in get_tree().get_nodes_in_group(&"enemy"):
+		var enemy := candidate as Node3D
+		if enemy == null or enemy.is_queued_for_deletion() or not enemy.is_inside_tree():
+			continue
+		if enemy is EnemyBase:
+			if enemy.dead or enemy.team == team:
+				continue
+		elif enemy is BossBase:
+			if enemy.dead or team == Teams.ENEMY:
+				continue
+		else:
+			continue
+		var offset := enemy.global_position - snapshot.origin
+		offset.y = 0.0
+		var distance := offset.length()
+		if distance <= 0.01 or distance > snapshot.range_units:
+			continue
+		var alignment := offset.normalized().dot(snapshot.direction)
+		if alignment < minimum_dot:
+			continue
+		var obstruction := HarpoonThrust.solid_hit(
+			actor.get_world_3d().direct_space_state,
+			origin,
+			enemy.global_position + Vector3.UP * NORMAL_TARGET_HEIGHT_UNITS
+		)
+		if not obstruction.is_empty():
+			continue
+		# Prefer heading alignment, then proximity. Never retarget behind the shot.
+		var score := 1.0 - alignment
+		score += distance / snapshot.range_units * NORMAL_TARGET_DISTANCE_WEIGHT
+		if score < best_score:
+			best = enemy
+			best_score = score
+	if best != null:
+		snapshot.target_position = best.global_position
+		snapshot.has_target = true
+		snapshot.direction = (best.global_position - snapshot.origin).slide(Vector3.UP).normalized()
 
 
 func _physics_process(delta: float) -> void:
@@ -823,6 +871,18 @@ func _finish(interrupted: bool) -> void:
 	var execution := _execution
 	var completed_context := _context
 	var queued := _queued_attack if not interrupted else null
+	var player := actor as Player
+	if (
+		not interrupted
+		and queued == null
+		and completed_context.action == &"normal"
+		and completed_context.weapon.definition.normal_attack.repeat_while_held
+		and is_instance_valid(player)
+		and player.attack_held
+		and not player.is_gameplay_input_blocked()
+	):
+		queued = player.build_attack_context()
+		queued.action = &"normal"
 	if not interrupted and completed_context.combo_step != null:
 		var attack := completed_context.weapon.definition.normal_attack
 		_combo_index = (completed_context.combo_index + 1) % attack.combo_steps.size()

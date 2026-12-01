@@ -3,6 +3,48 @@
 WeaponController quyết định có cho đánh hay không và quản lý thời gian đòn đánh.
 Scene đòn đánh chịu trách nhiệm tạo hitbox, đạn hoặc hiệu ứng thực tế.
 
+## Nhịp đánh và phong cách vũ khí
+
+Các giá trị dưới đây chưa áp dụng Forge hoặc charm. Nhịp thực tế chia thời gian
+windup/active/recovery cho `WeaponData.attack_speed_multiplier`, rồi áp dụng
+hệ số Forge. Inventory và shop Tortuga dùng cùng tốc độ cơ bản này.
+
+Dòng Attack Speed trong Inventory và shop hiển thị số đòn thường mỗi giây
+(`2.22 / sec`) thay cho phần trăm bonus. `WeaponData.get_normal_attacks_per_second()`
+tính thời gian windup/active/recovery sau tốc đánh, Startup/Recovery Forge và
+cooldown; với Dagger lấy trung bình toàn bộ combo, gồm nhát kết thúc. Đây là nhịp
+tối đa khi nối đòn liên tục, chưa tính hitstop, thời gian ngắm hoặc chờ tài nguyên.
+Tooltip giải thích đơn vị và cách lấy trung bình. Các dòng modifier Forge vẫn
+hiển thị phần trăm để thể hiện bonus riêng của lần rèn.
+
+Bảng so sánh Now → New khi chọn Forge cũng dùng cùng công thức, hiển thị gọn
+`4.31/s → 5.17/s`. Xu hướng tốt/xấu dựa trên nhịp đánh sau toàn bộ hiệu ứng Forge,
+bao gồm cả thay đổi Startup/Recovery, thay vì chỉ so hệ số Attack Speed riêng lẻ.
+
+| Vũ khí | Damage thường | Tốc đánh | Chí mạng | Lối đánh |
+| --- | --- | --- | --- | --- |
+| Dagger | 1; kết thúc combo x2 | +0% | 18%, x1,75 | Nhịp combo và bước đánh ban đầu; đứng yên khi ngắm ném dao |
+| Storm Bow | 1 | -16,91% | 10%, x1,6 | Giữ chuột bắn khoảng 2,97 phát/giây; đứng yên khi bắn hoặc tụ lực |
+| Harpoon | 1 mỗi mục tiêu | +25% | 8%, x1,8 | Đứng chắc chân, đâm nhanh xuyên hàng; vùng đâm dài 4,2, rộng 1,25, cao 1,6 |
+| Meteor Staff | 3 mỗi mục tiêu | -20% | 5%, x2 | Đứng yên vận chiêu thường và skill; nổ bán kính 2,3 |
+
+`AttackData.movement_speed_multiplier` giữ locomotion trong state Attack, vẫn
+chịu slow/charm và gia tốc hiện tại. Giá trị 0 giữ hành vi đứng tại chỗ của các
+đòn không cấu hình. `forward_step_enabled = false` bỏ bước lao tới của melee,
+dùng cho Harpoon đâm tại chỗ. `repeat_while_held` chỉ nối đòn thường khi còn giữ
+input và còn đủ tài nguyên. Nhả input, bị ngắt, mở UI hoặc hết tên sẽ dừng chuỗi.
+Đòn thường cũng nhận một input buffer để click sớm không bị mất; có thể dash
+trong recovery, còn combo dao giữ mốc dash-cancel riêng từng nhát.
+
+Cung thường bỏ release-to-fire, khớp animation theo phase, tốn một Wooden Arrow
+mỗi phát và bay 26 đơn vị/giây. `auto_target_cone_degrees = 110` hỗ trợ mục tiêu
+sống phía trước trong tầm 12; ưu tiên gần hướng chuột và kiểm tra tường chắn.
+Không có mục tiêu phù hợp thì vẫn bắn theo hướng chuột. Stormstring tụ đủ 8 tên
+trong 0,75 giây và yêu cầu đứng yên; Thunder Star chuẩn bị 0,25 giây trước hệ số tốc đánh.
+Meteor Staff khóa di chuyển khi vận chiêu thường và Meteor Rain;
+các thiên thạch đã thả tiếp tục độc lập.
+Các thời gian, tốc độ di chuyển và ngưỡng hỗ trợ đều nằm trong resource vũ khí.
+
 ## Các thành phần chính
 
 | Thành phần | Dùng để làm gì? |

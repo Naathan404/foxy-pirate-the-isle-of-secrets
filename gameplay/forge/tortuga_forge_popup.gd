@@ -146,9 +146,9 @@ func _comparison_rows(weapon: WeaponInstance, chosen: WeaponForge) -> Array[Dict
 	_add_metric(
 		result,
 		"Attack speed",
-		_value(old, "attack_speed_multiplier"),
-		chosen.attack_speed_multiplier,
-		"%.2fx"
+		data.get_normal_attacks_per_second(old),
+		data.get_normal_attacks_per_second(chosen),
+		"%.2f/s"
 	)
 	_add_metric(
 		result,

@@ -1,17 +1,18 @@
 class_name MasterTortugaNpc
 extends BaseNpc
+## Greets immediately while putting down tools, and resumes work after the shop farewell.
 
-const TALKING_SHEET: Texture2D = preload(
-	"res://assets/sprites/npcs/master_tortuga/Master_Tortuga_Talking.png"
-)
+enum Presentation { FORGING, OPENING, TALKING, CLOSING }
 
 @export var data: NpcData
 @export_file("*.dtl") var farewell_timeline: String
 
 var _active_interactor: Player
 var _is_farewell_dialogue := false
+var _presentation := Presentation.FORGING
+var _exiting_tree := false
 
-@onready var sprite: AnimatedSprite3D = $Visual/AnimatedSprite3D
+@onready var spine_visual: TortugaSpineVisual = $Visual
 @onready var forge_panel: TortugaPanel = $TortugaPanel
 
 
@@ -21,11 +22,10 @@ func _ready() -> void:
 		set_physics_process(false)
 		return
 	super()
-	_install_talking_animation()
+	spine_visual.clip_finished.connect(_on_clip_finished)
 	dialogue_started.connect(_on_dialogue_started)
 	dialogue_finished.connect(_on_dialogue_finished)
 	forge_panel.panel_closed.connect(_on_panel_closed)
-	sprite.play(&"idle")
 
 
 func get_npc_data() -> NpcData:
@@ -44,19 +44,52 @@ func _focus_dialogue_camera(interactor: Player) -> void:
 
 
 func play_directional_animation(action: StringName, _restart: bool = false) -> bool:
+	# The stationary presentation owns its clips, independently of Idle/Talk FSM updates.
 	return action == &"idle" or action == &"walk"
 
 
+func _on_interaction_requested(interactor: Player) -> void:
+	if _presentation != Presentation.FORGING or is_talking or forge_panel.visible:
+		return
+	if not is_instance_valid(interactor) or interactor.dead:
+		return
+	var dialogic := _get_dialogic()
+	if dialogic == null or dialogic.get("current_timeline") != null:
+		return
+	interaction_requested.emit(interactor)
+	_active_interactor = interactor
+	interaction_area.set_interaction_enabled(false)
+	_presentation = Presentation.OPENING
+	spine_visual.play_clip(TortugaSpineVisual.OPEN_CLIP)
+	# The visual transition runs alongside the greeting, never in front of it.
+	if not _start_dialogue(interactor):
+		_begin_return_to_forge()
+
+
+func _on_clip_finished(clip: StringName) -> void:
+	if _exiting_tree:
+		return
+	if clip == TortugaSpineVisual.OPEN_CLIP and _presentation == Presentation.OPENING:
+		_presentation = Presentation.TALKING
+		spine_visual.play_clip(TortugaSpineVisual.TALK_CLIP, true)
+	elif clip == TortugaSpineVisual.CLOSE_CLIP and _presentation == Presentation.CLOSING:
+		_presentation = Presentation.FORGING
+		spine_visual.play_clip(TortugaSpineVisual.FORGE_CLIP, true)
+		interaction_area.set_interaction_enabled(true)
+
+
 func _on_dialogue_started(_interactor: Player) -> void:
-	sprite.play(&"talking")
+	if _presentation not in [Presentation.OPENING, Presentation.TALKING]:
+		_presentation = Presentation.TALKING
+		spine_visual.play_clip(TortugaSpineVisual.TALK_CLIP, true)
 
 
 func _on_dialogue_finished(interactor: Player) -> void:
-	sprite.play(&"idle")
+	if _presentation == Presentation.OPENING:
+		_presentation = Presentation.TALKING
+		spine_visual.play_clip(TortugaSpineVisual.TALK_CLIP, true)
 	if _is_farewell_dialogue:
-		_is_farewell_dialogue = false
-		_active_interactor = null
-		interaction_area.set_interaction_enabled(true)
+		_begin_return_to_forge()
 		return
 	_active_interactor = interactor
 	interaction_area.set_interaction_enabled(false)
@@ -65,37 +98,35 @@ func _on_dialogue_finished(interactor: Player) -> void:
 
 func _open_panel(interactor: Player) -> void:
 	if not is_instance_valid(interactor) or interactor.dead or not forge_panel.open_for(interactor):
-		interaction_area.set_interaction_enabled(true)
+		_begin_return_to_forge()
 
 
 func _on_panel_closed() -> void:
+	if _exiting_tree:
+		return
 	if not is_instance_valid(_active_interactor) or _active_interactor.dead:
-		_active_interactor = null
-		interaction_area.set_interaction_enabled(true)
+		_begin_return_to_forge()
 		return
 	interaction_area.set_interaction_enabled(false)
 	_is_farewell_dialogue = true
 	if not _start_dialogue(_active_interactor, farewell_timeline):
-		_is_farewell_dialogue = false
-		_active_interactor = null
+		_begin_return_to_forge()
+
+
+func _begin_return_to_forge() -> void:
+	_is_farewell_dialogue = false
+	_active_interactor = null
+	_presentation = Presentation.CLOSING
+	interaction_area.set_interaction_enabled(false)
+	if not spine_visual.play_clip(TortugaSpineVisual.CLOSE_CLIP):
+		_presentation = Presentation.FORGING
 		interaction_area.set_interaction_enabled(true)
 
 
-func _install_talking_animation() -> void:
-	var frames := sprite.sprite_frames.duplicate(true) as SpriteFrames
-	if not frames.has_animation(&"talking"):
-		frames.add_animation(&"talking")
-		frames.set_animation_speed(&"talking", 10.0)
-		frames.set_animation_loop(&"talking", true)
-		for index in 8:
-			var frame := AtlasTexture.new()
-			frame.atlas = TALKING_SHEET
-			frame.region = Rect2((index % 4) * 443, floori(float(index) / 4.0) * 443, 443, 443)
-			frames.add_frame(&"talking", frame)
-	sprite.sprite_frames = frames
-
-
 func _exit_tree() -> void:
+	_exiting_tree = true
+	if is_instance_valid(_conversation_player):
+		_conversation_player.blocked = _conversation_player_was_blocked
 	if is_instance_valid(forge_panel) and forge_panel.visible:
 		forge_panel.close_panel(true)
 	super()

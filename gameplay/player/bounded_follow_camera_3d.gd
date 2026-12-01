@@ -32,6 +32,8 @@ var _dash_hold_remaining := 0.0
 var _dash_camera_position := Vector3.ZERO
 var _cinematic_tween: Tween
 var _distance_tween: Tween
+var _skill_framing_owner: WeakRef
+var _skill_framing_point := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -51,6 +53,14 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if not _dialogue_override:
+		if _skill_framing_owner != null:
+			if is_instance_valid(_skill_framing_owner.get_ref()):
+				# Keep world framing independent of player follow, dash lag, bob and focus offsets.
+				set_bounded_global_position(
+					_skill_framing_point + _follow_offset * follow_distance_scale
+				)
+				return
+			_skill_framing_owner = null
 		# Rebuilt every frame from Foxy's drawn position, so a boundary clamp never sticks.
 		var desired := _follow_point(
 			_follow_offset * follow_distance_scale + _get_movement_bob(delta)
@@ -58,6 +68,29 @@ func _process(delta: float) -> void:
 		var follow_position := _update_dash_follow(desired, delta)
 		global_position = follow_position + combat_focus_offset
 	set_bounded_global_position(global_position)
+
+
+## A new skill takes ownership once; fading effects may only update their own framing.
+func begin_skill_framing(owner_node: Node) -> Vector3:
+	_skill_framing_owner = weakref(owner_node)
+	_skill_framing_point = global_position - _follow_offset * follow_distance_scale
+	_reset_dash_follow()
+	_bob_weight = 0.0
+	return _skill_framing_point
+
+
+func update_skill_framing(owner_node: Node, world_point: Vector3) -> bool:
+	if _skill_framing_owner == null or _skill_framing_owner.get_ref() != owner_node:
+		return false
+	_skill_framing_point = world_point
+	return true
+
+
+func end_skill_framing(owner_node: Node) -> void:
+	if _skill_framing_owner == null or _skill_framing_owner.get_ref() != owner_node:
+		return
+	_skill_framing_owner = null
+	_reset_dash_follow()
 
 
 func _on_dash_started() -> void:

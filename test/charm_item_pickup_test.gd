@@ -90,11 +90,12 @@ func run_tests() -> void:
 		check(pickup._can_attract(player), "Charm is collectible with full inventory")
 		pickup._on_attraction_started(player)
 		var presentation = root.get_child(root.get_child_count() - 1)
-		var high: Vector2 = presentation._get_high_target(Vector2(410, 380), Vector2(1280, 720))
-		check(
-			is_equal_approx(high.x, 410.0) and high.y < 380.0,
-			"Charm floats directly above the player"
+		var high: Vector2 = presentation._get_high_target()
+		var crest_center: Vector2 = (
+			presentation._card.get_global_transform_with_canvas()
+			* presentation._card.get_crest_rect().get_center()
 		)
+		check(high.is_equal_approx(crest_center), "Charm floats at the center of the card crest")
 		check(
 			presentation._name_label.text == item.charm.display_name,
 			"Editable UI displays the Charm name"

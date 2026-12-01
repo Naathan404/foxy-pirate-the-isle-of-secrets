@@ -4,6 +4,8 @@ extends Control
 
 const PROC_FEEDBACK_SCENE = preload("res://gameplay/player/hud/charm_proc_feedback.tscn")
 const RECALL_OUTLINE_SIZE := Vector2(64.0, 64.0)
+const POTION_FEEDBACK_SCENE: PackedScene = preload("res://gameplay/player/hud/potion_feedback.tscn")
+const POTION_FEEDBACK_POSITION := Vector2(155.0, 40.0)
 
 @export_group("Potion Feedback")
 @export_range(1.0, 1.5, 0.01) var potion_use_scale := 1.2
@@ -22,6 +24,7 @@ var _charm_runtimes: Dictionary[int, CharmRuntime] = {}
 var _charm_feedback: Dictionary[int, CharmProcFeedback] = {}
 var _recall_outline: PackedVector2Array
 var _recall_perimeter := 0.0
+var _potion_feedback: PotionHudFeedback
 
 @onready var recall_border: Node2D = $RecallBorder
 @onready var recall_hint: Label = $RecallHint
@@ -35,6 +38,7 @@ var _recall_perimeter := 0.0
 @onready var potion_icon: TextureRect = $Potion_socket/Potion_icon
 @onready var potion_quantity: Label = $Potion_socket/Potion_count
 @onready var secondary_potion_icon: TextureRect = $Second_Potion_socket/Potion_icon
+@onready var secondary_potion_socket: TextureRect = $Second_Potion_socket
 @onready var secondary_potion_quantity: Label = $Second_Potion_socket/Potion_count
 @onready var _recall_rim: Line2D = $RecallBorder/Rim
 @onready var _recall_glow: Line2D = $RecallBorder/Glow
@@ -69,6 +73,9 @@ func _ready() -> void:
 		_charm_feedback[socket_id] = feedback
 
 	_potion_rest_scale = potion_icon.scale
+	_potion_feedback = POTION_FEEDBACK_SCENE.instantiate() as PotionHudFeedback
+	add_child(_potion_feedback)
+	_potion_feedback.position = POTION_FEEDBACK_POSITION
 
 	set_process(false)
 	refresh()
@@ -221,8 +228,15 @@ func set_potion_icon(potion: Potion) -> void:
 	potion_icon.show()
 
 
+func bind_potions(potions: PotionComponent) -> void:
+	_potion_feedback.configure(potions, potion_socket, secondary_potion_socket)
+
+
 func set_potion_quantity(amount: int) -> void:
 	potion_quantity.text = str(amount)
+	potion_quantity.add_theme_color_override(
+		"font_color", Color.WHITE if amount > 0 else Color("f08076")
+	)
 	potion_quantity.visible = potion_icon.visible
 	potion_icon.modulate = Color.WHITE if amount > 0 else Color.GRAY
 
@@ -237,6 +251,9 @@ func set_secondary_potion_icon(potion: Potion) -> void:
 
 func set_secondary_potion_quantity(amount: int) -> void:
 	secondary_potion_quantity.text = str(amount)
+	secondary_potion_quantity.add_theme_color_override(
+		"font_color", Color.WHITE if amount > 0 else Color("f08076")
+	)
 	secondary_potion_quantity.visible = secondary_potion_icon.visible
 	secondary_potion_icon.modulate = Color.WHITE if amount > 0 else Color.GRAY
 
@@ -251,7 +268,8 @@ func feedback_potion_used() -> void:
 	potion_icon.pivot_offset = potion_icon.size * 0.5
 	potion_icon.scale = _potion_rest_scale
 
-	_potion_tween = create_tween()
+	_potion_tween = create_tween().set_ignore_time_scale(true)
+	_potion_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	(
 		_potion_tween
 		. tween_property(

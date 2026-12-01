@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://world/objects/destructible_prop.tscn" id="1_base"]
 [ext_resource type="Texture2D" uid="uid://c7p5mfkke71hd" path="res://assets/sprites/biomes/hub/hub_grass.png" id="2_texture"]
+[ext_resource type="Resource" path="res://data/items/materials/fiber.tres" id="loot_material"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_j7taf"]
 resource_local_to_scene = true
@@ -18,7 +19,8 @@ hit_scale = 1.15
 swingable = true
 wind_root_height = 0.22
 fragment_source = NodePath("Visual/Sprite3D")
-drop_chance = 0.0
+drop_chance = 0.5
+drop_item = ExtResource("loot_material")
 
 [node name="Sprite3D" type="Sprite3D" parent="Visual" index="0" unique_id=1117106128]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9375, 0)

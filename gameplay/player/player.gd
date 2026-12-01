@@ -21,8 +21,7 @@ signal speed_boost_ended
 const DIALOGUE_STATE_PRIORITY: int = 20
 ## Above Hit (50), so nothing pulls Foxy out of the fall while the screen closes.
 const VOID_FALL_STATE_PRIORITY: int = 60
-const VENOM_INK_OVERLAY_NAME := PlayerStatusOverlays.VENOM_INK_OVERLAY_NAME
-const SPORE_WAVE_OVERLAY_NAME := PlayerStatusOverlays.SPORE_WAVE_OVERLAY_NAME
+const DIZZY_OVERLAY_NAME := PlayerStatusOverlays.DIZZY_OVERLAY_NAME
 const POISON_STATUS_HOLD_SECONDS: float = 1.6
 const MIN_SNARE_MOVE_SPEED_MULTIPLIER: float = 0.2
 const WHIRLWIND_HIT_STUN_SECONDS: float = 0.52
@@ -300,15 +299,15 @@ func is_dash_blocked() -> bool:
 	return _swamp.is_dash_blocked(self)
 
 
-## Triggers the wavy purple astigmatic screen distortion for swamp spore traps.
-func apply_swamp_spore_wave(
+## Triggers the optical astigmatism & vertigo wave distortion overlay on screen.
+func apply_dizzy_wave(
 	duration_seconds: float,
 	strength: float = 0.85,
 	wave_color: Color = Color(0.68, 0.24, 0.96, 1.0),
 	glow_color: Color = Color(0.95, 0.58, 1.0, 1.0),
 ) -> void:
 	if not dead and duration_seconds > 0.0:
-		PlayerStatusOverlays.trigger_spore_wave(
+		PlayerStatusOverlays.trigger_dizzy_wave(
 			self, duration_seconds, strength, wave_color, glow_color
 		)
 
@@ -349,7 +348,7 @@ func receive_damage(damage: DamageContext) -> float:
 		return 0
 	if is_instance_valid(damage.source) and damage.source_team == team:
 		return 0
-	var is_poison_tick := damage.tag == &"poison" or damage.tag == &"swamp_spore_poison"
+	var is_poison_tick := damage.tag == &"poison"
 	if not is_poison_tick:
 		if _post_hit_invulnerability_remaining > 0.0:
 			return 0
@@ -373,7 +372,7 @@ func receive_damage(damage: DamageContext) -> float:
 		_post_hit_invulnerability_remaining = 0.0
 	if applied_hp > 0:
 		if damage.tag == &"boss_venom_hit":
-			_apply_poison_status(true)
+			_apply_poison_status(true, damage)
 		if is_instance_valid(charm_socket_manager):
 			charm_socket_manager.dispatch_event(&"damage_received", [damage, applied_hp])
 	return applied_hp
@@ -386,26 +385,22 @@ func _apply_poison_damage_tick(damage: DamageContext, amount: float) -> float:
 	var applied_hp := hp.take_damage(amount)
 	_suppress_next_hit_reaction = false
 	if applied_hp > 0.0:
-		var use_spore_wave := damage.tag == &"swamp_spore_poison"
-		var ink_active := not use_spore_wave and PlayerStatusOverlays.is_venom_ink_active(self)
-		_apply_poison_status(not use_spore_wave and (not was_poisoned or not ink_active))
+		var wave_active := PlayerStatusOverlays.is_dizzy_wave_active(self, 0.25)
+		_apply_poison_status(not was_poisoned or not wave_active, damage)
 		poison_ticked.emit(applied_hp)
 		if is_instance_valid(charm_socket_manager):
 			charm_socket_manager.dispatch_event(&"damage_received", [damage, applied_hp])
 	return applied_hp
 
 
-func _apply_poison_status(show_ink_splash: bool) -> void:
+func _apply_poison_status(show_wave: bool, damage: DamageContext = null) -> void:
 	poison_remaining = maxf(poison_remaining, POISON_STATUS_HOLD_SECONDS)
 	apply_dizzy(POISON_STATUS_HOLD_SECONDS)
-	if show_ink_splash:
-		PlayerStatusOverlays.trigger_venom_ink(
-			self,
-			venom_ink_color,
-			venom_ink_spread_seconds,
-			venom_ink_hold_seconds,
-			venom_ink_fade_seconds,
-			venom_ink_opacity
+	if show_wave:
+		var colors := PlayerStatusOverlays.resolve_poison_colors(damage, venom_ink_color)
+		var duration := venom_ink_spread_seconds + venom_ink_hold_seconds + venom_ink_fade_seconds
+		PlayerStatusOverlays.trigger_dizzy_wave(
+			self, duration, venom_ink_opacity, colors[0], colors[1]
 		)
 
 
@@ -529,6 +524,11 @@ func _read_input() -> void:
 		and Input.is_action_just_pressed(secondary_attack_action)
 	):
 		request_attack(&"secondary")
+	elif attack_held and is_instance_valid(weapon_controller):
+		var weapon := weapon_controller.equipped
+		if weapon != null and weapon.definition.normal_attack.repeat_while_held:
+			if not weapon_controller.busy and not attack_requested:
+				request_attack()
 
 
 func clear_gameplay_input() -> void:
@@ -769,11 +769,11 @@ func _get_hit_direction(source: Node, hit_origin: Vector3 = Vector3.ZERO) -> Vec
 	return -last_facing_direction
 
 
-func update_movement(delta: float, moving: bool) -> void:
+func update_movement(delta: float, moving: bool, speed_multiplier: float = 1.0) -> void:
 	var target_velocity := Vector3.ZERO
 	var change_speed := data.deceleration
 	if moving:
-		target_velocity = move_direction * _get_move_speed()
+		target_velocity = move_direction * _get_move_speed() * speed_multiplier
 		change_speed = data.acceleration
 
 	# Tăng hoặc giảm vận tốc từ từ để di chuyển có quán tính
@@ -860,7 +860,7 @@ func die() -> void:
 	snare_remaining = 0.0
 	_snare_move_speed_multiplier = 1.0
 	_swamp.reset(self)
-	PlayerStatusOverlays.clear_spore_wave(self)
+	PlayerStatusOverlays.clear_dizzy_wave(self)
 	if is_instance_valid(potion_selector):
 		potion_selector.cancel_selection()
 	if is_instance_valid(inventory_ui):

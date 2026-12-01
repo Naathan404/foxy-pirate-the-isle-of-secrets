@@ -5,7 +5,6 @@
 [ext_resource type="PackedScene" path="res://world/gimmick/raid/ground_burst_effect.tscn" id="burst_effect"]
 [ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]
 [ext_resource type="PackedScene" uid="uid://b0cb0x0phm3f4" path="res://gameplay/enemies/crab/crab.tscn" id="enemy_crab"]
-[ext_resource type="PackedScene" uid="uid://dxap5702u8brd" path="res://gameplay/enemies/hermit_crab/hermit_crab.tscn" id="enemy_hermit_crab"]
 [ext_resource type="PackedScene" uid="uid://cmp8k4pnenasl" path="res://world/biomes/coral_valley/objects/beach_palm_02.tscn" id="fixed_palm_02"]
 [ext_resource type="PackedScene" uid="uid://dlo41ppcw1e4o" path="res://world/biomes/coral_valley/objects/beach_palm_03.tscn" id="fixed_palm_03"]
 [ext_resource type="PackedScene" uid="uid://dm08r13abppf3" path="res://world/gimmick/flat_tide/flat_tide.tscn" id="flat_tide"]
@@ -16,7 +15,10 @@
 [ext_resource type="Texture2D" uid="uid://gy64enjv88tx" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_left.png" id="pier_left"]
 [ext_resource type="Texture2D" uid="uid://cvcfgrq3fwe6v" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_right.png" id="pier_right"]
 [ext_resource type="Texture2D" uid="uid://bngtxgnf4td5u" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_up.png" id="pier_up"]
+[ext_resource type="PackedScene" path="res://world/gimmick/raid/raid_boulder_gate.tscn" id="raid_gate"]
+[ext_resource type="Script" uid="uid://272oomdwm4lc" path="res://world/gimmick/raid/raid_lockdown.gd" id="raid_lockdown"]
 [ext_resource type="Script" uid="uid://dqrqag8qre3v0" path="res://world/gimmick/raid/raid_spawn_spec.gd" id="raid_spawn"]
+[ext_resource type="Script" uid="uid://c2clcd6fo53vh" path="res://world/gimmick/raid/raid_stage.gd" id="raid_stage"]
 [ext_resource type="Script" uid="uid://cr1twsj1rn8nt" path="res://world/gimmick/raid/raid_wave.gd" id="raid_wave"]
 [ext_resource type="Script" uid="uid://8qmlqprmf5fg" path="res://world/biomes/coral_valley/objects/random_props.gd" id="random_props"]
 [ext_resource type="Shader" uid="uid://corjgk1dfjdvh" path="res://world/biomes/coral_valley/ground/coral_sand_ground.gdshader" id="sand_shader"]
@@ -26,11 +28,8 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_3.tscn" id="seaweed_3"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
 [ext_resource type="Texture2D" uid="uid://dgi2nvchbdd1v" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_01_shore.png" id="shore_texture"]
-[ext_resource type="Script" path="res://world/gimmick/raid/raid_stage.gd" id="raid_stage"]
-[ext_resource type="Script" path="res://world/gimmick/raid/raid_lockdown.gd" id="raid_lockdown"]
-[ext_resource type="PackedScene" path="res://world/gimmick/raid/raid_boulder_gate.tscn" id="raid_gate"]
 
-[sub_resource type="Environment" id="Environment_kmsgp"]
+[sub_resource type="Environment" id="Environment_dhnk8"]
 resource_local_to_scene = true
 background_mode = 1
 background_color = Color(0.02, 0.07, 0.11, 1)
@@ -54,7 +53,7 @@ height = 256
 noise = SubResource("FastNoiseLite_water")
 seamless = true
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_dhnk8"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_xf2ds"]
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("lagoon_shader")
@@ -85,9 +84,9 @@ shader_parameter/rock_color = Color(0.3, 0.27, 0.32, 1)
 shader_parameter/rock_light_color = Color(0.56, 0.5, 0.53, 1)
 shader_parameter/rock_ink_color = Color(0.21, 0.13, 0.15, 1)
 
-[sub_resource type="QuadMesh" id="QuadMesh_xf2ds"]
+[sub_resource type="QuadMesh" id="QuadMesh_e08jo"]
 resource_local_to_scene = true
-material = SubResource("ShaderMaterial_dhnk8")
+material = SubResource("ShaderMaterial_xf2ds")
 size = Vector2(400, 400)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sand"]
@@ -102,7 +101,7 @@ shader_parameter/cloud_coverage = 0.45
 shader_parameter/cloud_softness = 0.18
 shader_parameter/cloud_shadow_strength = 0.48
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_e08jo"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_t1pqw"]
 resource_local_to_scene = true
 shader = ExtResource("grade_shader")
 shader_parameter/exposure = 1.0
@@ -129,12 +128,12 @@ delay_seconds = 0.25
 script = ExtResource("raid_wave")
 intent = "First catch: the exits shut, the tide floods in and leaves two crabs on the wet sand, one each side of the path."
 lead_in_seconds = 0.2
-arrives_on_ebb = true
 spawns = Array[ExtResource("raid_spawn")]([SubResource("TideWave1_1"), SubResource("TideWave1_2")])
+arrives_on_ebb = true
 
 [sub_resource type="Resource" id="TideWave2_1"]
 script = ExtResource("raid_spawn")
-scene = ExtResource("enemy_hermit_crab")
+scene = ExtResource("enemy_crab")
 anchor = 1
 offset_meters = Vector2(0, -6)
 
@@ -145,13 +144,20 @@ anchor = 1
 offset_meters = Vector2(4, -1)
 delay_seconds = 0.3
 
+[sub_resource type="Resource" id="Resource_xarjo"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("enemy_crab")
+offset_meters = Vector2(0, 6)
+delay_seconds = 0.6
+metadata/_custom_type_script = "uid://dqrqag8qre3v0"
+
 [sub_resource type="Resource" id="TideWave2"]
 script = ExtResource("raid_wave")
 intent = "A new kind: the next tide is already coming while the last crab is up. It leaves a hermit crab up the beach and a crab beside the path."
 lead_in_seconds = 0.2
+spawns = Array[ExtResource("raid_spawn")]([SubResource("TideWave2_1"), SubResource("TideWave2_2"), SubResource("Resource_xarjo")])
 arrives_on_ebb = true
 enemies_left_to_start = 1
-spawns = Array[ExtResource("raid_spawn")]([SubResource("TideWave2_1"), SubResource("TideWave2_2")])
 
 [sub_resource type="BoxShape3D" id="RaidEntryArea"]
 size = Vector3(19, 5, 31)
@@ -164,7 +170,7 @@ right_destination_scene = "res://world/biomes/coral_valley/map/room_02.tscn"
 left_destination_scene = "res://world/biomes/coral_valley/map/room_00.tscn"
 
 [node name="WorldEnvironment" parent="General" parent_id_path=PackedInt32Array(461960862) index="0" unique_id=212262502]
-environment = SubResource("Environment_kmsgp")
+environment = SubResource("Environment_dhnk8")
 
 [node name="DirectionalLight3D" parent="General" parent_id_path=PackedInt32Array(461960862) index="1" unique_id=1545493744]
 transform = Transform3D(0.38176, 0.569032, -0.728328, 0, 0.788011, 0.615661, 0.924261, -0.235035, 0.300831, 0, 14, 12)
@@ -176,7 +182,7 @@ directional_shadow_mode = 0
 directional_shadow_max_distance = 45.0
 
 [node name="VoidSmoke" parent="General" parent_id_path=PackedInt32Array(461960862) index="2" unique_id=593468596]
-mesh = SubResource("QuadMesh_xf2ds")
+mesh = SubResource("QuadMesh_e08jo")
 
 [node name="DownPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="0" unique_id=872527392]
 visible = false
@@ -236,7 +242,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -1.5)
 [node name="RoomAtmosphere" parent="." index="5" unique_id=1915238641 instance=ExtResource("atmosphere")]
 
 [node name="Vintage" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1915238641, 1300233738) index="0" unique_id=1611482802]
-material = SubResource("ShaderMaterial_e08jo")
+material = SubResource("ShaderMaterial_t1pqw")
 
 [node name="WindAndLeaves" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1915238641, 1300233738) index="1" unique_id=1448896067]
 leaf_count = 14
@@ -282,50 +288,50 @@ player = NodePath("../../Foxy")
 spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")
 enemies_per_tide = 0
 
-[node name="RaidGateWest" parent="." index="8" instance=ExtResource("raid_gate")]
+[node name="RaidGateWest" parent="." index="8" unique_id=1186910125 instance=ExtResource("raid_gate")]
 editor_description = "Shuts the west pier (to room_00) while the raid is fought."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.6, 0.1, 0)
 
-[node name="RaidGateEast" parent="." index="9" instance=ExtResource("raid_gate")]
+[node name="RaidGateEast" parent="." index="9" unique_id=1498815935 instance=ExtResource("raid_gate")]
 editor_description = "Shuts the east pier (to room_02) while the raid is fought."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.2, 0.1, 0)
 
-[node name="RaidGateNorth" parent="." index="10" instance=ExtResource("raid_gate")]
+[node name="RaidGateNorth" parent="." index="10" unique_id=1824583640 instance=ExtResource("raid_gate")]
 editor_description = "Shuts the north pier (to room_09) while the raid is fought."
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0.1, -17.2)
 
-[node name="Raid" type="Node3D" parent="." index="11"]
+[node name="Raid" type="Node3D" parent="." index="11" unique_id=490422090]
 
-[node name="Stage" type="Node3D" parent="Raid" node_paths=PackedStringArray("activation_area", "spawner", "tide")]
+[node name="Stage" type="Node3D" parent="Raid" index="0" unique_id=425490638 node_paths=PackedStringArray("activation_area", "spawner", "tide")]
 script = ExtResource("raid_stage")
 stage_id = &"coral_valley_room_01_cleared"
 activation_area = NodePath("EntryArea")
 spawner = NodePath("../Spawner")
 tide = NodePath("../../FlatTide")
 tide_speed_while_fighting = 2.2
-wave_pause_seconds = 0.4
 waves = Array[ExtResource("raid_wave")]([SubResource("TideWave1"), SubResource("TideWave2")])
+wave_pause_seconds = 0.4
 
-[node name="EntryArea" type="Area3D" parent="Raid/Stage"]
+[node name="EntryArea" type="Area3D" parent="Raid/Stage" index="0" unique_id=478069132]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 3)
 collision_layer = 0
 collision_mask = 2
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Raid/Stage/EntryArea"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Raid/Stage/EntryArea" index="0" unique_id=277444760]
 shape = SubResource("RaidEntryArea")
 
-[node name="Spawner" type="Node3D" parent="Raid" node_paths=PackedStringArray("spawn_ground")]
+[node name="Spawner" type="Node3D" parent="Raid" index="1" unique_id=1899307133 node_paths=PackedStringArray("spawn_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
 script = ExtResource("ground_spawner")
 spawn_extents_meters = Vector2(24, 26)
+telegraph_seconds = 0.75
+elite_telegraph_seconds = 1.3
 spawn_effect_scene = ExtResource("burst_effect")
 spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")
 minimum_spacing = 3.5
 minimum_player_distance = 4.0
-telegraph_seconds = 0.75
-elite_telegraph_seconds = 1.3
 
-[node name="Lockdown" type="Node" parent="Raid" node_paths=PackedStringArray("room", "stages", "gates")]
+[node name="Lockdown" type="Node" parent="Raid" index="2" unique_id=11619808 node_paths=PackedStringArray("room", "stages", "gates")]
 script = ExtResource("raid_lockdown")
 room = NodePath("../..")
 stages = [NodePath("../Stage")]

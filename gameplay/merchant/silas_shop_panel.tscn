@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dltw4fun83bl4"]
 
 [ext_resource type="Script" uid="uid://bld5tt2iup86q" path="res://gameplay/merchant/silas_shop_panel.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://assets/fonts/PatrickHand-Regular.ttf" id="quantity_font"]
 [ext_resource type="Theme" uid="uid://d2vl1l5pwxt3x" path="res://gameplay/inventory/menu/inventory_menu_theme.tres" id="2_theme"]
 [ext_resource type="Texture2D" uid="uid://n8cij43hta0r" path="res://assets/ui/HUD_Fox/Background.png" id="3_background"]
 [ext_resource type="Shader" uid="uid://bml4o602pp17d" path="res://gameplay/inventory/menu/ink_reveal.gdshader" id="4_ink"]
@@ -21,6 +22,8 @@
 [ext_resource type="Texture2D" uid="uid://d11vihjtu2o3o" path="res://assets/ui/HUD_Fox/Inventory/Items_Stat.png" id="19_detail"]
 [ext_resource type="Shader" uid="uid://cn1h4g3fdy3vn" path="res://gameplay/inventory/menu/icon_glow.gdshader" id="20_glow"]
 [ext_resource type="PackedScene" path="res://gameplay/merchant/trade_toast_queue.tscn" id="21_toasts"]
+[ext_resource type="Script" uid="uid://dxb1jupvgnepc" path="res://gameplay/merchant/trade_quantity_presets.gd" id="quantity_presets"]
+[ext_resource type="Script" path="res://gameplay/merchant/silas_shipment_stamp.gd" id="shipment_stamp"]
 
 [sub_resource type="FastNoiseLite" id="ink_noise_source"]
 frequency = 0.012
@@ -41,6 +44,7 @@ shader_parameter/rim_width = 0.05
 shader_parameter/softness = 0.06
 shader_parameter/noise_strength = 0.35
 shader_parameter/aspect = 1.7778
+shader_parameter/from_left = false
 
 [sub_resource type="Gradient" id="mote_shape"]
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
@@ -89,6 +93,28 @@ shader = ExtResource("20_glow")
 shader_parameter/glow_color = Color(1, 0.7, 0.32, 0.5)
 shader_parameter/pulse_speed = 1.4
 shader_parameter/pulse_amount = 0.3
+
+[sub_resource type="StyleBoxFlat" id="shipment_ink"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+bg_color = Color(0.48, 0.09, 0.13, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.77, 0.34, 0.3, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+
+[sub_resource type="StyleBoxEmpty" id="trade_footer"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
 
 [sub_resource type="StyleBoxFlat" id="step_normal"]
 content_margin_bottom = 4.0
@@ -333,7 +359,7 @@ vertical_alignment = 1
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 14.0
-offset_top = 390.0
+offset_top = 398.0
 offset_right = 298.0
 offset_bottom = 470.0
 theme_type_variation = &"HeadingLabel"
@@ -432,16 +458,34 @@ unique_name_in_owner = true
 layout_mode = 0
 offset_left = 330.0
 offset_top = 112.0
-offset_right = 640.0
+offset_right = 540.0
 offset_bottom = 156.0
 theme_type_variation = &"HeadingLabel"
 theme_override_font_sizes/font_size = 34
 vertical_alignment = 1
 text_overrun_behavior = 3
 
+[node name="ShipmentStamp" type="Label" parent="Root/Frame/Page"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 552.0
+offset_top = 120.0
+offset_right = 678.0
+offset_bottom = 149.0
+rotation = -0.035
+mouse_filter = 2
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("shipment_ink")
+text = "New shipment"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("shipment_stamp")
+
 [node name="Counter" type="HBoxContainer" parent="Root/Frame/Page" unique_id=1402935756]
 layout_mode = 0
-offset_left = 640.0
+offset_left = 690.0
 offset_top = 118.0
 offset_right = 800.0
 offset_bottom = 156.0
@@ -600,7 +644,7 @@ layout_mode = 0
 offset_left = 30.0
 offset_top = 348.0
 offset_right = 396.0
-offset_bottom = 426.0
+offset_bottom = 396.0
 horizontal_scroll_mode = 0
 
 [node name="DescriptionBox" type="VBoxContainer" parent="Root/Frame/Page/Detail/DescriptionScroll" unique_id=1872870631]
@@ -626,75 +670,111 @@ theme_type_variation = &"MutedLabel"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="TradeRow" type="Control" parent="Root/Frame/Page/Detail" unique_id=1730364836]
-unique_name_in_owner = true
-anchors_preset = 0
-offset_left = 22.0
-offset_top = 444.0
-offset_right = 402.0
-offset_bottom = 476.0
-mouse_filter = 2
-
-[node name="QuantityBox" type="HBoxContainer" parent="Root/Frame/Page/Detail/TradeRow" unique_id=920502266]
-unique_name_in_owner = true
+[node name="TradeDividerCover" type="ColorRect" parent="Root/Frame/Page/Detail"]
 layout_mode = 0
-offset_left = 6.0
-offset_right = 160.0
-offset_bottom = 32.0
+offset_left = 30.0
+offset_top = 414.0
+offset_right = 394.0
+offset_bottom = 456.0
+mouse_filter = 2
+color = Color(0.18039216, 0.12156863, 0.16078432, 1)
+
+[node name="TradeFooter" type="PanelContainer" parent="Root/Frame/Page/Detail" unique_id=9215270]
+layout_mode = 0
+offset_left = 22.0
+offset_top = 398.0
+offset_right = 402.0
+offset_bottom = 542.0
+mouse_filter = 1
+theme_override_styles/panel = SubResource("trade_footer")
+
+[node name="Content" type="VBoxContainer" parent="Root/Frame/Page/Detail/TradeFooter" unique_id=1964908817]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TradeRow" type="VBoxContainer" parent="Root/Frame/Page/Detail/TradeFooter/Content" unique_id=1730364836]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="QuantityPresets" type="HBoxContainer" parent="Root/Frame/Page/Detail/TradeFooter/Content/TradeRow" unique_id=607974040 node_paths=PackedStringArray("button_template")]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+script = ExtResource("quantity_presets")
+button_template = NodePath("../TradeSummary/QuantityBox/PlusButton")
+
+[node name="TradeSummary" type="HBoxContainer" parent="Root/Frame/Page/Detail/TradeFooter/Content/TradeRow" unique_id=320633311]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="QuantityBox" type="HBoxContainer" parent="Root/Frame/Page/Detail/TradeFooter/Content/TradeRow/TradeSummary" unique_id=920502266]
+unique_name_in_owner = true
+layout_mode = 2
 theme_override_constants/separation = 6
 alignment = 1
 
-[node name="MinusButton" type="Button" parent="Root/Frame/Page/Detail/TradeRow/QuantityBox" unique_id=1616570927]
+[node name="MinusButton" type="Button" parent="Root/Frame/Page/Detail/TradeFooter/Content/TradeRow/TradeSummary/QuantityBox" unique_id=1616570927]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 tooltip_text = "Trade one less"
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 20
+theme_override_fonts/font = ExtResource("quantity_font")
+theme_override_font_sizes/font_size = 18
 theme_override_styles/normal = SubResource("step_normal")
 theme_override_styles/pressed = SubResource("step_pressed")
 theme_override_styles/hover = SubResource("step_hover")
 theme_override_styles/disabled = SubResource("step_disabled")
 text = "-"
 
-[node name="ValueField" type="PanelContainer" parent="Root/Frame/Page/Detail/TradeRow/QuantityBox" unique_id=1311712330]
+[node name="ValueField" type="PanelContainer" parent="Root/Frame/Page/Detail/TradeFooter/Content/TradeRow/TradeSummary/QuantityBox" unique_id=1311712330]
 custom_minimum_size = Vector2(58, 32)
 layout_mode = 2
 tooltip_text = "Bundles in this trade"
 theme_override_styles/panel = SubResource("value_field")
 
-[node name="QuantityLabel" type="Label" parent="Root/Frame/Page/Detail/TradeRow/QuantityBox/ValueField" unique_id=1055223920]
+[node name="QuantityLabel" type="Label" parent="Root/Frame/Page/Detail/TradeFooter/Content/TradeRow/TradeSummary/QuantityBox/ValueField" unique_id=1055223920]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"BodyLabel"
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 18
 text = "1"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="PlusButton" type="Button" parent="Root/Frame/Page/Detail/TradeRow/QuantityBox" unique_id=1371925684]
+[node name="PlusButton" type="Button" parent="Root/Frame/Page/Detail/TradeFooter/Content/TradeRow/TradeSummary/QuantityBox" unique_id=1371925684]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 tooltip_text = "Trade one more"
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 20
+theme_override_fonts/font = ExtResource("quantity_font")
+theme_override_font_sizes/font_size = 18
 theme_override_styles/normal = SubResource("step_normal")
 theme_override_styles/pressed = SubResource("step_pressed")
 theme_override_styles/hover = SubResource("step_hover")
 theme_override_styles/disabled = SubResource("step_disabled")
 text = "+"
 
-[node name="TotalBox" type="HBoxContainer" parent="Root/Frame/Page/Detail/TradeRow" unique_id=727032619]
-layout_mode = 0
-offset_left = 262.0
-offset_right = 374.0
-offset_bottom = 32.0
+[node name="UnitLabel" type="Label" parent="Root/Frame/Page/Detail/TradeFooter/Content/TradeRow/TradeSummary" unique_id=1764486030]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="TotalBox" type="HBoxContainer" parent="Root/Frame/Page/Detail/TradeFooter/Content/TradeRow/TradeSummary" unique_id=727032619]
+layout_mode = 2
 tooltip_text = "Total for this trade"
 theme_override_constants/separation = 8
 alignment = 2
 
-[node name="TotalCoin" type="TextureRect" parent="Root/Frame/Page/Detail/TradeRow/TotalBox" unique_id=530493231]
+[node name="TotalCoin" type="TextureRect" parent="Root/Frame/Page/Detail/TradeFooter/Content/TradeRow/TradeSummary/TotalBox" unique_id=530493231]
 custom_minimum_size = Vector2(26, 26)
 layout_mode = 2
 size_flags_vertical = 4
@@ -703,49 +783,32 @@ texture = ExtResource("17_coin")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="TotalLabel" type="Label" parent="Root/Frame/Page/Detail/TradeRow/TotalBox" unique_id=1817653956]
+[node name="TotalLabel" type="Label" parent="Root/Frame/Page/Detail/TradeFooter/Content/TradeRow/TradeSummary/TotalBox" unique_id=1817653956]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"NameLabel"
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 20
 text = "0"
 vertical_alignment = 1
 
-[node name="UnitLabel" type="Label" parent="Root/Frame/Page/Detail/TradeRow" unique_id=1764486030]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 164.0
-offset_right = 260.0
-offset_bottom = 32.0
-theme_type_variation = &"MutedLabel"
-theme_override_font_sizes/font_size = 14
-horizontal_alignment = 1
-vertical_alignment = 1
-text_overrun_behavior = 3
+[node name="ActionCenter" type="CenterContainer" parent="Root/Frame/Page/Detail/TradeFooter/Content" unique_id=1464560208]
+layout_mode = 2
 
-[node name="ActionButton" type="Button" parent="Root/Frame/Page/Detail" unique_id=1286697384]
+[node name="ActionButton" type="Button" parent="Root/Frame/Page/Detail/TradeFooter/Content/ActionCenter" unique_id=1286697384]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(176, 36)
-layout_mode = 0
-offset_left = 124.0
-offset_top = 486.0
-offset_right = 300.0
-offset_bottom = 522.0
+layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_type_variation = &"ActionButton"
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 18
 text = "Buy"
 
-[node name="Feedback" type="Label" parent="Root/Frame/Page/Detail" unique_id=1386676741]
+[node name="Feedback" type="Label" parent="Root/Frame/Page/Detail/TradeFooter/Content" unique_id=1386676741]
 unique_name_in_owner = true
-layout_mode = 0
-offset_left = 34.0
-offset_top = 527.0
-offset_right = 390.0
-offset_bottom = 544.0
+layout_mode = 2
 mouse_filter = 1
 theme_type_variation = &"MutedLabel"
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 13
 horizontal_alignment = 1
 vertical_alignment = 1
 text_overrun_behavior = 3

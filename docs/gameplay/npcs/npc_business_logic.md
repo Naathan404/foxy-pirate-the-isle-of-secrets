@@ -13,6 +13,19 @@ Ví dụ hiện có là `MushroomNpc` tại `gameplay/npcs/mushroom/`.
 > nếu project chưa cấu hình giá trị này, Dialogic mặc định dùng
 > `dialogic_default_action`.
 
+Prompt tương tác dùng `interaction_prompt.tscn`: nền giấy tối, font và màu từ
+Inventory, tên NPC và ô phím lấy từ Input Map (ưu tiên LMB khi được gán;
+Enter vẫn hoạt động như phím phụ). Bảng được chiếu lên Canvas để giữ
+chữ rõ khi zoom, hiện/ẩn nhẹ khi vào hoặc rời vùng, ẩn khi player bị khóa hoặc
+NPC tắt tương tác. Các object dùng chung vùng tương tác vẫn giữ `prompt_text`
+riêng, ví dụ Rest hoặc tiến độ xây dựng, và không có dòng tên NPC.
+
+`prompt_height` là độ cao tối thiểu của điểm neo trong thế giới. `NpcVisual`
+cung cấp `get_interaction_anchor()` ở mép trên art để bảng không che mặt;
+Tortuga dùng bounds ban đầu của Spine để vị trí không rung theo búa khi rèn.
+Bảng có khoảng cách 12 px phía trên điểm neo và được giữ trong mép viewport;
+điểm neo ngoài màn hình hoặc sau camera sẽ không hiện prompt.
+
 ## 1. Ownership và cấu trúc
 
 | Thành phần | Trách nhiệm |
@@ -161,6 +174,13 @@ Base cũng phục hồi camera ngay lập tức nếu NPC bị gỡ khỏi scene
 để không để lại camera ở trạng thái focus.
 
 ## 5. Dialogic và cấu trúc lời thoại
+
+Các NPC dùng chung `dialog/ui/pirate_dialogue_style.tres`. Panel dùng giấy tối
+Knowledge Toast, bảng tên đỏ từ Inventory, chữ kem Patrick Hand và tên Shadows
+Into Light; hai font có fallback tiếng Việt. Các lựa chọn dùng giấy tối khi nghỉ
+và nút Action của Inventory khi hover/focus/nhấn. Ornament tiếp tục lấy từ bảng
+chọn Inventory. Các StyleBox và font nằm trong `dialog/ui/`; không sửa addon
+Dialogic để đổi giao diện. Khung mặc định 900 × 196 px, chữ nội dung 26 px.
 
 Tài nguyên lời thoại được tổ chức theo NPC:
 

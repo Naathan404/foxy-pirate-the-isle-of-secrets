@@ -52,6 +52,7 @@ func _ready() -> void:
 	equipment.bind_manager.call_deferred(charm_socket_manager)
 
 	if is_instance_valid(potion_component):
+		equipment.bind_potions(potion_component)
 		potion_component.equipped_potion_changed.connect(_on_equipped_potion_changed)
 		potion_component.secondary_potion_changed.connect(_on_secondary_potion_changed)
 		potion_component.potion_used.connect(equipment.feedback_potion_used)

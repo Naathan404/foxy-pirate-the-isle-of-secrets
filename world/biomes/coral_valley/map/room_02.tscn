@@ -39,8 +39,6 @@
 
 [ext_resource type="PackedScene" uid="uid://b0cb0x0phm3f4" path="res://gameplay/enemies/crab/crab.tscn" id="enemy_crab"]
 
-[ext_resource type="PackedScene" uid="uid://rp5mbciko3vn" path="res://gameplay/enemies/barrel/barrel.tscn" id="enemy_barrel"]
-
 [ext_resource type="PackedScene" uid="uid://bew4onillst0f" path="res://gameplay/enemies/crab/elite_crab.tscn" id="enemy_elite_crab"]
 
 [sub_resource type="Environment" id="Environment_q6sa4"]
@@ -196,15 +194,14 @@ spawns = Array[ExtResource("raid_spawn")]([SubResource("GroundWave1_1"), SubReso
 
 [sub_resource type="Resource" id="SurfWave1_1"]
 script = ExtResource("raid_spawn")
-scene = ExtResource("enemy_barrel")
-anchor = 1
-offset_meters = Vector2(11, -7)
+scene = ExtResource("enemy_crab")
+offset_meters = Vector2(-5, 0)
 
 [sub_resource type="Resource" id="SurfWave1_2"]
 script = ExtResource("raid_spawn")
-scene = ExtResource("enemy_barrel")
+scene = ExtResource("5_8k8c3")
 anchor = 1
-offset_meters = Vector2(11, 7)
+offset_meters = Vector2(0, -7)
 delay_seconds = 0.5
 
 [sub_resource type="Resource" id="SurfWave1_3"]
@@ -215,7 +212,7 @@ delay_seconds = 1.0
 
 [sub_resource type="Resource" id="SurfWave1"]
 script = ExtResource("raid_wave")
-intent = "Surf firing line: two barrels on the east rim and a crab beside Foxy. The next right tide sweeps the barrels."
+intent = "Surf pincer: the tide leaves a crab on each side of Foxy and a hermit crab ahead."
 lead_in_seconds = 0.3
 arrives_on_ebb = true
 enemies_left_to_start = 1
@@ -263,11 +260,12 @@ spawns = Array[ExtResource("raid_spawn")]([SubResource("FinaleWave_1"), SubResou
 size = Vector3(24, 5, 36)
 
 [node name="room_02" unique_id=1362667654 instance=ExtResource("1_base")]
+locked_exit_paths_walkable = true
 open_exits = 14
 right_destination_scene = "res://world/biomes/coral_valley/map/room_03.tscn"
 down_destination_scene = "res://world/biomes/coral_valley/map/room_17.tscn"
 left_destination_scene = "res://world/biomes/coral_valley/map/room_01.tscn"
-editor_description = "Tide Ambush (lockdown raid): on the first visit boulders shut all three piers for four waves, ground and surf in turn: ground opening, surf firing line, a short ground wave, then the tide brings the elite finale. Crab, Hermit Crab and Barrel families only. The surf barrels stand in the right lane, so the next right tide sweeps them. Fixed rocks and logs are the cover."
+editor_description = "Tide Ambush (lockdown raid): on the first visit boulders shut all three piers for four waves, ground and surf in turn: ground opening, surf pincer, a short ground wave, then the tide brings the elite finale. Crab and Hermit Crab families only. Fixed rocks and logs are the cover."
 
 [node name="WorldEnvironment" parent="General" parent_id_path=PackedInt32Array(461960862) index="0" unique_id=212262502]
 environment = SubResource("Environment_q6sa4")
@@ -496,7 +494,7 @@ stages = [NodePath("../Stage")]
 gates = [NodePath("../../RaidGateWest"), NodePath("../../RaidGateEast"), NodePath("../../RaidGateSouth")]
 
 [node name="Cover" type="Node3D" parent="."]
-editor_description = "Fixed cover, mostly facing the east rim where the barrels rise."
+editor_description = "Fixed rocks and logs, mostly on the east side."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
 
 [node name="RockNorthEast" parent="Cover" instance=ExtResource("prop_stone")]

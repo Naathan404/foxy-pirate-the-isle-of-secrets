@@ -16,6 +16,9 @@ uniform float horizontal_uv_direction = 1.0;
 uniform float vertical_uv_direction = 1.0;
 uniform vec4 flash_color : source_color = vec4(1.0, 0.97, 0.9, 1.0);
 uniform float flash_strength : hint_range(0.0, 1.0) = 0.0;
+#ifdef SCENERY_FADE
+uniform float scenery_opacity : hint_range(0.0, 1.0) = 1.0;
+#endif
 
 #ifdef UPRIGHT_DEPTH
 // Sprite origin and the upright plane's normal, both in view space.
@@ -61,7 +64,13 @@ void fragment() {
 	vec4 texel = texture(sprite_texture, sample_uv);
 	ALBEDO = mix(texel.rgb * COLOR.rgb, flash_color.rgb, flash_strength * flash_color.a);
 	ALPHA = texel.a * COLOR.a;
+#ifdef SCENERY_FADE
+	// Cut transparent texture borders before blending the scenery over the player.
+	if (ALPHA < 0.5) discard;
+	ALPHA *= scenery_opacity;
+#else
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
+#endif
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 	// Compatibility (used by Web) keeps the mesh normal when vertex() rewrites
 	// MODELVIEW_MATRIX, so lights between root and tip darkened half the card.

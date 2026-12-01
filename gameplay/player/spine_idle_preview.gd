@@ -111,9 +111,11 @@ var _dash_duration: float = 0.0
 var _run_playback_speed: float = 1.0
 var _hit_tint_strength: float = 0.0
 var _run_bob_last_time: float = -1.0
+var _authored_transform := Transform3D.IDENTITY
 
 
 func _ready() -> void:
+	_authored_transform = transform
 	visible = false
 	# Run after the Spine node has advanced its clip this frame (its bounds are current).
 	process_priority = 100
@@ -280,16 +282,16 @@ func _apply_attack_speed() -> void:
 func get_reference_body_metrics() -> Vector2:
 	var multiplier := size_multiplier if _active else 1.0
 	return Vector2(
-		absf(transform.basis.y.y) * _reference_height * multiplier,
-		(transform * _reference_bottom).y
+		absf(_authored_transform.basis.y.y) * _reference_height * multiplier,
+		(_authored_transform * _reference_bottom).y
 	)
 
 
 ## Dimensions of the fitted Spine artwork even while another action hides it.
 func get_fitted_body_metrics() -> Vector2:
 	return Vector2(
-		absf(transform.basis.y.y) * _reference_height * size_multiplier,
-		(transform * _reference_bottom).y
+		absf(_authored_transform.basis.y.y) * _reference_height * size_multiplier,
+		(_authored_transform * _reference_bottom).y
 	)
 
 
@@ -303,8 +305,7 @@ func _mapping_key_for(animation_name: StringName, screen_facing: Vector3) -> Str
 		if screen_facing.z > 0.01:
 			return "dash_down"
 		return "dash_side"
-	if key.begins_with("run_") and absf(screen_facing.x) > 0.01 \
-			and absf(screen_facing.z) > 0.01:
+	if key.begins_with("run_") and absf(screen_facing.x) > 0.01 and absf(screen_facing.z) > 0.01:
 		return "run_side"
 	return key
 
@@ -327,8 +328,7 @@ func sync_animation(
 		target_skin = str(mapping[1])
 		if String(animation_name).begins_with("attack_dagger_"):
 			target_animation = (
-				DAGGER_COMBO_ANIMATIONS[_dagger_combo_index]
-				if _dagger_combo_index >= 0 else ""
+				DAGGER_COMBO_ANIMATIONS[_dagger_combo_index] if _dagger_combo_index >= 0 else ""
 			)
 	elif animation_mapping.is_empty() and animation_name == &"idle_down":
 		target_animation = spine_animation
@@ -350,17 +350,22 @@ func sync_animation(
 			_fit_to_sprite()
 			show_preview = _fit_ready
 			_current_spine_animation = ""
-	if show_preview and (
-		not _active
-		or restart
-		or _current_spine_animation != target_animation
-		or _current_spine_skin != target_skin
+	if (
+		show_preview
+		and (
+			not _active
+			or restart
+			or _current_spine_animation != target_animation
+			or _current_spine_skin != target_skin
+		)
 	):
 		if not target_skin.is_empty():
 			show_preview = _set_spine_skin(target_skin)
 		if show_preview:
-			var loop := not (String(animation_name).begins_with("attack_dagger_")
-				or String(animation_name).begins_with("dash_"))
+			var loop := not (
+				String(animation_name).begins_with("attack_dagger_")
+				or String(animation_name).begins_with("dash_")
+			)
 			_run_bob_last_time = -1.0
 			show_preview = _play_spine(target_animation, loop)
 		if show_preview:
@@ -385,12 +390,14 @@ func sync_animation(
 	if not is_instance_valid(active_camera):
 		active_camera = get_viewport().get_camera_3d()
 	if is_instance_valid(active_camera):
-		# Face the camera's view direction. Its position slides sideways at map
-		# bounds, which must not yaw the flat Spine artwork.
-		var direction: Vector3 = (
-			get_parent().global_basis.inverse() * active_camera.global_basis.z
-		)
-		rotation.y = atan2(direction.x, direction.z)
+		face_camera_art(get_parent().get_camera_art_basis(active_camera))
+
+
+func face_camera_art(art_basis: Basis) -> void:
+	var foot := _authored_transform * _reference_bottom
+	basis = art_basis * _authored_transform.basis
+	# Rotate around the fitted foot, not the skeleton's origin or changing bounds.
+	position = foot - basis * _reference_bottom
 
 
 ## Runs after the clip is applied and before bone world transforms are built.
@@ -448,7 +455,10 @@ func _ensure_spine() -> bool:
 		return false
 	_load_attempted = true
 	# Avoid a hard dependency on the extension: builds without it keep the sprite sheet.
-	if not ClassDB.class_exists(SPINE_SPRITE_CLASS) or not ResourceLoader.exists(skeleton_data_path):
+	if (
+		not ClassDB.class_exists(SPINE_SPRITE_CLASS)
+		or not ResourceLoader.exists(skeleton_data_path)
+	):
 		return false
 	_spine = ClassDB.instantiate(SPINE_SPRITE_CLASS) as Node3D
 	add_child(_spine)

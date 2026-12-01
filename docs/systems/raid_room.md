@@ -22,6 +22,11 @@ Code nằm trong `world/gimmick/raid/`. Phòng Raid của Coral Valley: `room_01
    đá chìm xuống.
 5. Khi mọi stage của phòng đã dọn, rương thưởng xuất hiện (nếu có).
 
+`room_02` bật `BaseRoom.locked_exit_paths_walkable`: khi khóa cửa, biên vẫn bao gồm cầu
+tàu, còn cổng đá chặn đường ra và trigger chuyển phòng bị tắt. Người chơi bị sóng đẩy
+lên cầu tàu vẫn đi ngược vào đảo được, không bị kẹt giữa cổng đá và biên mới ở bờ đảo.
+Mặc định tùy chọn này tắt; chỉ bật khi có cổng vật lý chặn đầy đủ các lối ra.
+
 Trạng thái được lưu theo lượt chơi:
 - Stage đã dọn thì không đánh lại. Vào lại phòng, rương vẫn ở đó, và rương đã mở thì vẫn mở.
 - Foxy chết giữa trận thì hồi sinh ở lửa trại như thường. Stage đó chưa ghi cờ nên lần sau

@@ -35,12 +35,31 @@ directories/dch_directory={
 "silas": "res://dialog/npcs/silas/silas.dch"
 }
 directories/dtl_directory={
-"farewell": "res://dialog/npcs/master_tortuga/farewell.dtl",
+"farewell": "res://dialog/npcs/silas/timelines/farewell.dtl",
+"farewell_charms": "res://dialog/npcs/silas/timelines/farewell_charms.dtl",
+"farewell_curses": "res://dialog/npcs/silas/timelines/farewell_curses.dtl",
+"farewell_gold": "res://dialog/npcs/silas/timelines/farewell_gold.dtl",
+"farewell_purse": "res://dialog/npcs/silas/timelines/farewell_purse.dtl",
+"farewell_return": "res://dialog/npcs/silas/timelines/farewell_return.dtl",
 "first_meeting": "res://dialog/npcs/silas/timelines/first_meeting.dtl",
-"greeting": "res://dialog/npcs/master_tortuga/greeting.dtl",
-"silas/timelines/greeting": "res://dialog/npcs/silas/timelines/greeting.dtl",
-"timelines/farewell": "res://dialog/npcs/silas/timelines/farewell.dtl",
-"timelines/greeting": "res://dialog/npcs/mushroom/timelines/greeting.dtl"
+"greeting": "res://dialog/npcs/mushroom/timelines/greeting.dtl",
+"greeting_bottles": "res://dialog/npcs/silas/timelines/greeting_bottles.dtl",
+"greeting_charms": "res://dialog/npcs/silas/timelines/greeting_charms.dtl",
+"greeting_kraken": "res://dialog/npcs/silas/timelines/greeting_kraken.dtl",
+"greeting_mist": "res://dialog/npcs/silas/timelines/greeting_mist.dtl",
+"greeting_native": "res://dialog/npcs/silas/timelines/greeting_native.dtl",
+"greeting_patience": "res://dialog/npcs/silas/timelines/greeting_patience.dtl",
+"greeting_purse": "res://dialog/npcs/silas/timelines/greeting_purse.dtl",
+"greeting_salvage": "res://dialog/npcs/silas/timelines/greeting_salvage.dtl",
+"greeting_shell": "res://dialog/npcs/silas/timelines/greeting_shell.dtl",
+"greeting_shores": "res://dialog/npcs/silas/timelines/greeting_shores.dtl",
+"greeting_whispers": "res://dialog/npcs/silas/timelines/greeting_whispers.dtl",
+"master_tortuga/farewell": "res://dialog/npcs/master_tortuga/farewell.dtl",
+"master_tortuga/greeting": "res://dialog/npcs/master_tortuga/greeting.dtl",
+"shipment_business": "res://dialog/npcs/silas/timelines/shipment_business.dtl",
+"shipment_charms": "res://dialog/npcs/silas/timelines/shipment_charms.dtl",
+"shipment_salvage": "res://dialog/npcs/silas/timelines/shipment_salvage.dtl",
+"timelines/greeting": "res://dialog/npcs/silas/timelines/greeting.dtl"
 }
 layout/style_directory={}
 layout/style_list=[]

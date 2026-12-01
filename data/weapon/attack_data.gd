@@ -26,6 +26,14 @@ enum DeliveryType { MELEE, PROJECTILE, AREA }
 ## Fit anticipation/strike/recovery poses to their actual forged phase durations.
 @export var phase_driven_animation: bool = false
 @export var lock_input_during_cast: bool = false
+## Locomotion retained during the attack, independently of forward melee steps.
+@export_range(0.0, 1.0, 0.05) var movement_speed_multiplier: float = 0.0
+## Disable for planted strikes; skill-controlled dashes use their own movement.
+@export var forward_step_enabled: bool = true
+## Holding normal attack starts the next shot when the current shot is ready.
+@export var repeat_while_held: bool = false
+## Optional normal-shot assistance inside this forward cone; zero disables it.
+@export_range(0.0, 180.0, 1.0) var auto_target_cone_degrees: float = 0.0
 @export_range(0.01, 1000.0, 0.01) var damage_hp: float = 1.0
 @export_range(0.0, 5.0, 0.05) var stagger_multiplier: float = 1.0
 ### Cấu hình mốc thời gain của đòn đánh
@@ -70,6 +78,12 @@ func is_valid() -> bool:
 		and damage_hp > 0.0
 		and is_finite(stagger_multiplier)
 		and stagger_multiplier >= 0.0
+		and is_finite(movement_speed_multiplier)
+		and movement_speed_multiplier >= 0.0
+		and movement_speed_multiplier <= 1.0
+		and is_finite(auto_target_cone_degrees)
+		and auto_target_cone_degrees >= 0.0
+		and auto_target_cone_degrees <= 180.0
 		and windup_seconds >= 0.0
 		and active_seconds > 0.0
 		and recovery_seconds >= 0.0

@@ -8,7 +8,7 @@
 [ext_resource type="Resource" uid="uid://dnigjwvge146m" path="res://data/items/consumables/stamina_potion.tres" id="7_sp_large"]
 [ext_resource type="Resource" uid="uid://v35jilyjifwa" path="res://data/items/consumables/small_dual_essence_potion.tres" id="8_dual_small"]
 [ext_resource type="Resource" uid="uid://b0c2kxsb7y24n" path="res://data/items/consumables/dual_essence_potion.tres" id="9_dual_large"]
-[ext_resource type="FontFile" uid="uid://v0d0qy3csnvo" path="res://assets/fonts/BlackCrest-gwPyY.otf" id="9_xevfv"]
+[ext_resource type="Theme" path="res://gameplay/inventory/menu/inventory_menu_theme.tres" id="inventory_theme"]
 
 [node name="PotionQuickSelect" type="CanvasLayer" unique_id=488661125]
 process_mode = 3
@@ -22,26 +22,34 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+theme = ExtResource("inventory_theme")
 script = ExtResource("1_script")
 catalog = Array[ExtResource("3_potion")]([ExtResource("4_hp_small"), ExtResource("5_hp_large"), ExtResource("6_sp_small"), ExtResource("7_sp_large"), ExtResource("8_dual_small"), ExtResource("9_dual_large")])
 
-[node name="CenterName" type="Label" parent="Wheel" unique_id=1608542701]
+[node name="CenterContent" type="VBoxContainer" parent="Wheel"]
+custom_minimum_size = Vector2(136, 0)
 layout_mode = 0
-offset_right = 152.0
-offset_bottom = 62.0
-theme_override_fonts/font = ExtResource("9_xevfv")
-theme_override_font_sizes/font_size = 24
+offset_right = 136.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="CenterName" type="Label" parent="Wheel/CenterContent" unique_id=1608542701]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"NameLabel"
+theme_override_font_sizes/font_size = 22
+theme_override_constants/line_spacing = -8
 text = "Select potion"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
+text_overrun_behavior = 3
+max_lines_visible = 3
 
-[node name="CenterCount" type="Label" parent="Wheel" unique_id=1434107777]
-layout_mode = 0
-offset_right = 156.0
-offset_bottom = 34.0
-theme_override_colors/font_color = Color(0.65, 0.8, 0.83, 1)
-theme_override_fonts/font = ExtResource("9_xevfv")
+[node name="CenterCount" type="Label" parent="Wheel/CenterContent" unique_id=1434107777]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"MutedLabel"
 theme_override_font_sizes/font_size = 18
 text = "Keep current"
 horizontal_alignment = 1
@@ -51,8 +59,7 @@ autowrap_mode = 3
 layout_mode = 0
 offset_right = 360.0
 offset_bottom = 30.0
-theme_override_colors/font_color = Color(1, 0.85, 0.53, 1)
-theme_override_fonts/font = ExtResource("9_xevfv")
+theme_type_variation = &"TitleLabel"
 theme_override_font_sizes/font_size = 40
 text = "QUICK POTIONS"
 horizontal_alignment = 1
@@ -61,8 +68,7 @@ horizontal_alignment = 1
 layout_mode = 0
 offset_right = 520.0
 offset_bottom = 30.0
-theme_override_fonts/font = ExtResource("9_xevfv")
-theme_override_font_sizes/font_size = 18
+theme_type_variation = &"BodyLabel"
 text = "Release R: MAIN  /  RMB: BACKUP
 Esc: cancel"
 horizontal_alignment = 1

@@ -24,6 +24,7 @@
 [ext_resource type="Resource" path="res://data/items/charms/double_strike.tres" id="item_double_strike"]
 [ext_resource type="Resource" path="res://data/items/charms/endurance_vessel.tres" id="item_endurance_vessel"]
 [ext_resource type="Resource" uid="uid://bf8plhgkwh3xm" path="res://data/items/materials/eternal_ice.tres" id="item_eternal_ice"]
+[ext_resource type="Resource" path="res://data/items/materials/fiber.tres" id="item_fiber"]
 [ext_resource type="Resource" uid="uid://cxsmklbe8xp2j" path="res://data/items/materials/fire_slime.tres" id="item_fire_slime"]
 [ext_resource type="Resource" uid="uid://6ywrjvdb7pny" path="res://data/items/materials/flame.tres" id="item_flame"]
 [ext_resource type="Resource" uid="uid://h6jaifkfs1yl" path="res://data/items/charms/fortune_leaf.tres" id="item_fortune_leaf"]
@@ -32,6 +33,7 @@
 [ext_resource type="Resource" path="res://data/items/charms/life_steal.tres" id="item_life_steal"]
 [ext_resource type="Resource" uid="uid://3av06idqqvw5" path="res://data/items/materials/misty_swamp_weed.tres" id="item_misty_swamp_weed"]
 [ext_resource type="Resource" uid="uid://cwcui0bthgdui" path="res://data/items/charms/momentum_strike.tres" id="item_momentum_strike"]
+[ext_resource type="Resource" path="res://data/items/materials/pebble.tres" id="item_pebble"]
 [ext_resource type="Resource" uid="uid://drubq7hdupci8" path="res://data/items/materials/red_volcanic_soil.tres" id="item_red_volcanic_soil"]
 [ext_resource type="Resource" uid="uid://mhr3jnw8jpft" path="res://data/items/materials/skeleton_bone.tres" id="item_skeleton_bone"]
 [ext_resource type="Resource" uid="uid://0lutefxrittx" path="res://data/items/charms/skull_cracker.tres" id="item_skull_cracker"]
@@ -163,8 +165,22 @@ sell_price = 5
 script = ExtResource("2_offer")
 offer_id = &"wood_log"
 item = ExtResource("item_wood_log")
-buy_price = 50
-sell_price = 5
+buy_price = 30
+sell_price = 1
+
+[sub_resource type="Resource" id="Offer_pebble"]
+script = ExtResource("2_offer")
+offer_id = &"pebble"
+item = ExtResource("item_pebble")
+buy_price = 30
+sell_price = 1
+
+[sub_resource type="Resource" id="Offer_fiber"]
+script = ExtResource("2_offer")
+offer_id = &"fiber"
+item = ExtResource("item_fiber")
+buy_price = 30
+sell_price = 1
 
 [sub_resource type="Resource" id="Offer_flame"]
 script = ExtResource("2_offer")
@@ -310,6 +326,6 @@ buy_price = 200
 
 [resource]
 script = ExtResource("1_catalog")
-offers = Array[ExtResource("2_offer")]([SubResource("Offer_arrow"), SubResource("Offer_healing"), SubResource("Offer_stamina"), SubResource("Offer_large_healing"), SubResource("Offer_large_stamina"), SubResource("Offer_hermit_shell"), SubResource("Offer_crab"), SubResource("Offer_gunpowder"), SubResource("Resource_pgjsf"), SubResource("Resource_a82x4"), SubResource("Resource_bggsi"), SubResource("Resource_yqegw"), SubResource("Resource_1q27o"), SubResource("Resource_xg348"), SubResource("Offer_skeleton_bone"), SubResource("Offer_misty_swamp_weed"), SubResource("Offer_wood_log"), SubResource("Offer_flame"), SubResource("Offer_fire_slime"), SubResource("Offer_cannonball"), SubResource("Offer_red_volcanic_soil"), SubResource("Offer_black_volcanic_soil"), SubResource("Offer_snowball"), SubResource("Offer_hard_stone"), SubResource("Offer_snow_ghost_cloak"), SubResource("Offer_eternal_ice"), SubResource("Offer_snowflake"), SubResource("Offer_curse_stone"), SubResource("Offer_gale_pace"), SubResource("Offer_turtle_shell"), SubResource("Offer_endurance_vessel"), SubResource("Offer_life_steal"), SubResource("Offer_double_strike"), SubResource("Offer_chaos_collector"), SubResource("Offer_backstabber"), SubResource("Offer_crimson_band"), SubResource("Offer_skull_cracker"), SubResource("Offer_momentum_strike"), SubResource("Offer_fortune_leaf")])
+offers = Array[ExtResource("2_offer")]([SubResource("Offer_arrow"), SubResource("Offer_healing"), SubResource("Offer_stamina"), SubResource("Offer_large_healing"), SubResource("Offer_large_stamina"), SubResource("Offer_hermit_shell"), SubResource("Offer_crab"), SubResource("Offer_gunpowder"), SubResource("Resource_pgjsf"), SubResource("Resource_a82x4"), SubResource("Resource_bggsi"), SubResource("Resource_yqegw"), SubResource("Resource_1q27o"), SubResource("Resource_xg348"), SubResource("Offer_skeleton_bone"), SubResource("Offer_misty_swamp_weed"), SubResource("Offer_wood_log"), SubResource("Offer_pebble"), SubResource("Offer_fiber"), SubResource("Offer_flame"), SubResource("Offer_fire_slime"), SubResource("Offer_cannonball"), SubResource("Offer_red_volcanic_soil"), SubResource("Offer_black_volcanic_soil"), SubResource("Offer_snowball"), SubResource("Offer_hard_stone"), SubResource("Offer_snow_ghost_cloak"), SubResource("Offer_eternal_ice"), SubResource("Offer_snowflake"), SubResource("Offer_curse_stone"), SubResource("Offer_gale_pace"), SubResource("Offer_turtle_shell"), SubResource("Offer_endurance_vessel"), SubResource("Offer_life_steal"), SubResource("Offer_double_strike"), SubResource("Offer_chaos_collector"), SubResource("Offer_backstabber"), SubResource("Offer_crimson_band"), SubResource("Offer_skull_cracker"), SubResource("Offer_momentum_strike"), SubResource("Offer_fortune_leaf")])
 guaranteed_buy_offer_ids = Array[StringName]([&"wooden_arrow", &"small_healing_potion", &"small_stamina_potion"])
 random_buy_offer_count = 9

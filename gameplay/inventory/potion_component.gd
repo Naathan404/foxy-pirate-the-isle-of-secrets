@@ -4,6 +4,9 @@ extends Node
 signal equipped_potion_changed(potion: Potion)
 signal secondary_potion_changed(potion: Potion)
 signal potion_used
+signal feedback_requested(kind: Feedback, potion: Potion, restored: Vector2)
+
+enum Feedback { SELECTED, BACKUP_SELECTED, SWAPPED, USED, EMPTY, NO_SELECTION, FULL, UNAVAILABLE }
 
 @export var inventory: Inventory
 @export var health: HealthComponent
@@ -16,8 +19,9 @@ var secondary_potion: Potion
 
 func equip_potion(potion: Potion) -> bool:
 	if not _can_equip(potion):
-		return false
+		return _reject(Feedback.UNAVAILABLE, potion)
 	if is_equipped(potion):
+		feedback_requested.emit(Feedback.SELECTED, potion, Vector2.ZERO)
 		return true
 	if is_secondary_equipped(potion):
 		return swap_potions()
@@ -26,16 +30,18 @@ func equip_potion(potion: Potion) -> bool:
 	secondary_potion = previous
 	equipped_potion_changed.emit(potion)
 	secondary_potion_changed.emit(secondary_potion)
+	feedback_requested.emit(Feedback.SELECTED, potion, Vector2.ZERO)
 	return true
 
 
 func equip_secondary_potion(potion: Potion) -> bool:
 	if not _can_equip(potion):
-		return false
+		return _reject(Feedback.UNAVAILABLE, potion)
 	if is_equipped(potion):
 		return swap_potions()
 	secondary_potion = potion
 	secondary_potion_changed.emit(potion)
+	feedback_requested.emit(Feedback.BACKUP_SELECTED, potion, Vector2.ZERO)
 	return true
 
 
@@ -72,13 +78,14 @@ func unequip_secondary_potion() -> bool:
 ## Swap only the two assigned resources, including empty/depleted slots.
 func swap_potions() -> bool:
 	if equipped_potion == null and secondary_potion == null:
-		return false
+		return _reject(Feedback.NO_SELECTION)
 	var previous: Potion = equipped_potion
 	equipped_potion = secondary_potion
 	secondary_potion = previous
 	# Commit both slots before notifying consumers.
 	equipped_potion_changed.emit(equipped_potion)
 	secondary_potion_changed.emit(secondary_potion)
+	feedback_requested.emit(Feedback.SWAPPED, equipped_potion, Vector2.ZERO)
 	return true
 
 
@@ -112,39 +119,57 @@ func get_equipped_quantity() -> int:
 
 func use_equipped_potion() -> bool:
 	if equipped_potion == null or inventory == null:
-		return false
+		return _reject(Feedback.NO_SELECTION)
 	if get_equipped_quantity() <= 0:
-		return false
+		return _reject(Feedback.EMPTY, equipped_potion)
+	var restored := Vector2.ZERO
 
 	if equipped_potion is HealingPotion:
 		if health == null:
-			return false
+			return _reject(Feedback.UNAVAILABLE, equipped_potion)
 		var used_potion = equipped_potion as HealingPotion
-		var healed: float = health.heal(used_potion.heal_amount)
-		if healed <= 0:
-			return false
+		restored.x = health.heal(used_potion.heal_amount)
+		if restored.x <= 0:
+			var reason := Feedback.FULL if health.is_alive() else Feedback.UNAVAILABLE
+			return _reject(reason, equipped_potion)
 
 	elif equipped_potion is StaminaPotion:
 		if stamina == null:
-			return false
+			return _reject(Feedback.UNAVAILABLE, equipped_potion)
 		var used_potion := equipped_potion as StaminaPotion
-		if stamina.restore(used_potion.restore_amount) <= 0.0:
-			return false
+		restored.y = stamina.restore(used_potion.restore_amount)
+		if restored.y <= 0.0:
+			var full := stamina.get_current_sp() >= stamina.get_max_sp()
+			return _reject(Feedback.FULL if full else Feedback.UNAVAILABLE, equipped_potion)
 	elif equipped_potion is DualEssencePotion:
-		if not _use_dual_essence(equipped_potion as DualEssencePotion):
-			return false
+		restored = _use_dual_essence(equipped_potion as DualEssencePotion)
+		if restored.is_zero_approx():
+			var full := (
+				health != null
+				and stamina != null
+				and health.is_alive()
+				and health.get_current_hp() >= health.get_max_hp()
+				and stamina.get_current_sp() >= stamina.get_max_sp()
+			)
+			return _reject(Feedback.FULL if full else Feedback.UNAVAILABLE, equipped_potion)
 	else:
-		return false
+		return _reject(Feedback.UNAVAILABLE, equipped_potion)
 
 	inventory.remove_item(equipped_potion.item_id, 1)
 	potion_used.emit()
+	feedback_requested.emit(Feedback.USED, equipped_potion, restored)
 	return true
 
 
-func _use_dual_essence(potion: DualEssencePotion) -> bool:
+func _reject(kind: Feedback, potion: Potion = null) -> bool:
+	feedback_requested.emit(kind, potion, Vector2.ZERO)
+	return false
+
+
+func _use_dual_essence(potion: DualEssencePotion) -> Vector2:
 	if health == null or stamina == null or not health.is_alive():
-		return false
+		return Vector2.ZERO
 	# Always attempt both effects; a full bar must not prevent restoring the other.
 	var healed: float = health.heal(potion.heal_amount)
 	var restored: float = stamina.restore(potion.stamina_amount)
-	return healed > 0.0 or restored > 0.0
+	return Vector2(healed, restored)

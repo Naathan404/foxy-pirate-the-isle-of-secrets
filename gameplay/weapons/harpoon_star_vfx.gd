@@ -92,7 +92,6 @@ var _combo_label: Label3D
 var _combo_tween: Tween
 var _player: Player
 var _camera_anchor := Vector3.ZERO
-var _camera_offset := Vector3.ZERO
 ## The point on the ground the camera is framing, in place of Foxy, while it is held.
 var _framed := Vector3.ZERO
 var _holding_camera := false
@@ -120,8 +119,7 @@ static func spawn(
 	return vfx
 
 
-## The camera follows later in the same frame, so the offset set here cancels exactly the
-## motion of Foxy it is about to draw.
+## The camera consumes this world-space anchor after VFX updates, independently of Foxy's dash.
 func _process(delta: float) -> void:
 	if not is_instance_valid(_player):
 		return
@@ -129,23 +127,26 @@ func _process(delta: float) -> void:
 	if camera == null:
 		return
 	var drawn := _player.get_global_transform_interpolated().origin
+	var return_point := drawn + camera.combat_focus_offset
 	var speed := CAMERA_HOLD_BLEND if _holding_camera else CAMERA_RELEASE_BLEND
 	var blend := 1.0 - exp(-speed * delta / maxf(0.05, Engine.time_scale))
 	if _holding_camera:
 		# The framed point is its own state, so Foxy's jumps cancel out of it completely.
 		_framed = _framed.lerp(_camera_anchor, blend)
-		_camera_offset = Vector3(_framed.x - drawn.x, 0.0, _framed.z - drawn.z)
 	else:
-		_camera_offset = _camera_offset.lerp(Vector3.ZERO, blend)
-	camera.combat_focus_offset = _camera_offset
-	if not _holding_camera and _camera_offset.length() < 0.02:
-		camera.combat_focus_offset = Vector3.ZERO
+		_framed = _framed.lerp(return_point, blend)
+	if not camera.update_skill_framing(self, _framed):
+		# A newer cast owns the shot; this fading VFX must not retake or clear it.
+		_player = null
+		return
+	if not _holding_camera and _framed.distance_to(return_point) < 0.02:
+		camera.end_skill_framing(self)
 		_player = null
 
 
 func _exit_tree() -> void:
 	if is_instance_valid(_player) and _player.camera is BoundedFollowCamera3D:
-		(_player.camera as BoundedFollowCamera3D).combat_focus_offset = Vector3.ZERO
+		(_player.camera as BoundedFollowCamera3D).end_skill_framing(self)
 
 
 ## The wind-up: the circle fills and the star sketches itself edge by edge.
@@ -163,7 +164,9 @@ func begin_dash(player: Player, center: Vector3) -> void:
 	_camera_anchor = center
 	_holding_camera = player != null
 	if _holding_camera:
-		_framed = player.get_global_transform_interpolated().origin
+		var camera := player.camera as BoundedFollowCamera3D
+		if camera != null:
+			_framed = camera.begin_skill_framing(self)
 	_build_speed_lines()
 	_build_motes()
 	_trail = TRAIL.instantiate() as Node3D
