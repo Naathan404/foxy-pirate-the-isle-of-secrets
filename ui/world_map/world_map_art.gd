@@ -23,7 +23,10 @@ const MIST := Color(0.62, 0.66, 0.74)
 const PORTRAIT := preload("res://assets/ui/player_hud/portrait.png")
 
 const BLOB_POINTS := 40
+const MIN_POLYGON_PIXELS := 1.6
 const SCENERY_SPOTS := 5
+## Props stop shrinking below this island half size, so small islets stay readable.
+const MIN_SCENERY_BASIS_PIXELS := 34.0
 ## Superellipse exponents: rooms stay squarish so the grid still reads, biomes are rounder.
 const ROOM_SQUARENESS := 3.4
 const ISLAND_SQUARENESS := 2.3
@@ -77,8 +80,15 @@ static func place(
 
 
 static func fill(item: CanvasItem, points: PackedVector2Array, color: Color) -> void:
-	if color.a > 0.004:
-		item.draw_colored_polygon(points, color)
+	if color.a <= 0.004:
+		return
+	# Slivers (an islet still surfacing) cannot be triangulated.
+	var bounds := Rect2(points[0], Vector2.ZERO)
+	for point in points:
+		bounds = bounds.expand(point)
+	if minf(bounds.size.x, bounds.size.y) < MIN_POLYGON_PIXELS:
+		return
+	item.draw_colored_polygon(points, color)
 
 
 static func outline(
@@ -99,7 +109,8 @@ static func island(
 	alpha: float,
 	time: float,
 	squareness: float = ROOM_SQUARENESS,
-	jitter: float = ROOM_JITTER
+	jitter: float = ROOM_JITTER,
+	surfing: bool = true
 ) -> void:
 	if half.x < 2.0 or half.y < 2.0:
 		return
@@ -108,12 +119,13 @@ static func island(
 	var surf := sin(time * 1.6 + phase)
 	var shallows := land.lerp(FOAM, 0.25)
 	fill(item, place(unit, center, half, HALO_SCALE), Color(shallows, 0.16 * alpha))
-	outline(
-		item,
-		place(unit, center, half, FOAM_SCALE + surf * 0.035),
-		Color(FOAM, (0.34 - surf * 0.14) * alpha),
-		1.6
-	)
+	if surfing:
+		outline(
+			item,
+			place(unit, center, half, FOAM_SCALE + surf * 0.035),
+			Color(FOAM, (0.34 - surf * 0.14) * alpha),
+			1.6
+		)
 	var shadow := center + Vector2(0.0, half.y * 0.2)
 	fill(item, place(unit, shadow, half, BEACH_SCALE), Color(INK, 0.45 * alpha))
 	var beach := place(unit, center, half, BEACH_SCALE)
@@ -139,7 +151,7 @@ static func scenery(
 	var random := RandomNumberGenerator.new()
 	random.seed = hash(key)
 	var start := random.randf() * TAU
-	var size := minf(half.x, half.y)
+	var size := maxf(minf(half.x, half.y), MIN_SCENERY_BASIS_PIXELS)
 	for index in mini(count, SCENERY_SPOTS):
 		# Spread over the lower and side rim, leaving the middle for markers.
 		var angle := start + TAU * index / SCENERY_SPOTS + random.randf_range(-0.3, 0.3)
@@ -161,7 +173,7 @@ static func scenery(
 				elif kind == 1:
 					_hut(item, spot, scale * 0.22, alpha)
 				else:
-					_rock(item, spot, scale * 0.14, alpha)
+					_rock(item, spot, scale * 0.09, alpha)
 			&"misty_swamp":
 				_reeds(item, spot, scale * 0.28, sway, alpha)
 				if kind == 0:

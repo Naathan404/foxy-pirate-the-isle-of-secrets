@@ -19,11 +19,9 @@ const INK_PROGRESS_PARAM := &"progress"
 const INK_HIDDEN := 0.0
 const INK_SHOWN := 1.0
 const WORLD_TITLE := "World Map"
-const ROOMS_FORMAT := "%d / %d rooms explored"
 const LOCKED_TEXT := "Locked - the way is not open yet"
 const UNCHARTED_TEXT := "Uncharted waters"
 const UNCHARTED_NAME := "???"
-const SUBTITLE_FORMAT := "%s  -  %s"
 const DENIED_SHAKE_COUNT := 2.0
 ## Keyboard focus prefers islands straight ahead over ones off to the side.
 const SIDEWAYS_COST_WEIGHT := 2
@@ -228,33 +226,27 @@ func _on_biome_pressed(index: int) -> void:
 func _show_world_header() -> void:
 	_title.text = WORLD_TITLE
 	var index := _canvas.focused_index
-	if index == WorldMapCanvas.NO_BIOME:
-		_subtitle.text = ""
-	else:
-		var biome := _canvas.world_map.biomes[index]
-		var status := _canvas.get_status(index)
-		var biome_name := UNCHARTED_NAME
-		if status != BiomeMapData.Status.UNCHARTED:
-			biome_name = biome.display_name
-		_subtitle.text = SUBTITLE_FORMAT % [biome_name, _status_text(index, status)]
+	_subtitle.text = (
+		"" if index == WorldMapCanvas.NO_BIOME else _status_text(_canvas.get_status(index))
+	)
 	_hint.show_world()
 
 
 func _show_biome_header(index: int) -> void:
 	_title.text = _canvas.world_map.biomes[index].display_name
-	_subtitle.text = _status_text(index, _canvas.get_status(index))
+	_subtitle.text = ""
 	_hint.show_biome()
 
 
-func _status_text(index: int, status: BiomeMapData.Status) -> String:
+## Only closed waters get a note. How much is left to find stays a secret, so the map never
+## says how many rooms a biome holds.
+func _status_text(status: BiomeMapData.Status) -> String:
 	match status:
 		BiomeMapData.Status.UNCHARTED:
 			return UNCHARTED_TEXT
 		BiomeMapData.Status.LOCKED:
 			return LOCKED_TEXT
-	var biome := _canvas.world_map.biomes[index]
-	var progress := _canvas.get_progress()
-	return ROOMS_FORMAT % [biome.count_visited(progress), biome.count_known(progress)]
+	return ""
 
 
 func _initial_focus() -> int:
