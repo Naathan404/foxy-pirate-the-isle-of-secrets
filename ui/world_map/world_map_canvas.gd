@@ -1,8 +1,9 @@
 @tool
 class_name WorldMapCanvas
 extends Control
-## Draws the world map: biome islands laid out by `world_cell`, and the room grid of one
-## biome. `zoom_progress` blends from the world layer (0) into `zoom_index`'s rooms (1).
+## Draws the world map as a living sea chart: biomes are islands laid out by `world_cell`,
+## and a biome's rooms are islets joined by rope piers. `zoom_progress` blends from the world
+## layer (0) into `zoom_index`'s rooms (1). Chart art lives in `WorldMapArt`.
 ## In the editor everything is previewed as explored; the Inspector buttons rebuild the data
 ## from the room scenes so a new biome shows up after one click.
 
@@ -16,49 +17,72 @@ const NO_BIOME := -1
 const HALF := 0.5
 const UNCHARTED_NAME := "???"
 const LOCKED_TEXT := "Locked"
+const UNKNOWN_GLYPH := "?"
 const MS_PER_SECOND := 1000.0
 const NAME_FONT_TYPE := &"NameLabel"
 const DETAIL_FONT_TYPE := &"MutedLabel"
 const FONT_NAME := &"font"
-const ARROW_HALF_WIDTH_RATIO := 0.7
-const CHECKPOINT_ICON_SIZE_RATIO := 0.58
-const NPC_RADIUS_RATIO := 0.13
 const MARKET_ICON := preload("res://assets/ui/map/black_market_icon.tres")
 const CHECKPOINT_ICON := preload("res://assets/ui/map/checkpoint_icon.tres")
-const MARKET_ICON_SIZE_RATIO := 0.58
+const SPARK := preload("res://assets/ui/HUD_Fox/Weapons/Deco_2.png")
+const BOAT := preload("res://assets/sprites/biomes/beach/harbor_boat.png")
+const CHECKPOINT_ICON_SIZE_RATIO := 0.72
+const MARKET_ICON_SIZE_RATIO := 0.68
+const NPC_RADIUS_RATIO := 0.15
 const ICON_OUTLINE_PIXELS := 1.5
-const ROOM_CAPTION_GAP_PIXELS := 18.0
-const ROOM_CAPTION_PADDING_PIXELS := Vector2(8.0, 3.0)
-const ROOM_CAPTION_CORNER_PIXELS := 4
-const MINI_LINK_WIDTH_PIXELS := 1.0
-const MINI_MARKET_COLOR := Color("e8c07a")
-const CURRENT_DOT_RATIO := 0.12
-const MINI_RING_GROW_PIXELS := 1.0
 const WHEEL_ZOOM_STEP := 1.15
-const CLOUD_PHASE_STEP := 1.7
-const CLOUD_VERTICAL_DRIFT_RATIO := 0.8
-## Puffs of the cloud over a room the player has only heard of: x and y offset from the room
-## centre, then radius, all in room sizes.
-const CLOUD_PUFFS: Array[Vector3] = [
-	Vector3(-0.28, -0.12, 0.34),
-	Vector3(0.26, -0.2, 0.3),
-	Vector3(0.0, 0.05, 0.4),
-	Vector3(-0.22, 0.26, 0.3),
-	Vector3(0.28, 0.22, 0.32),
-	Vector3(0.0, -0.3, 0.26),
-]
-const BADGE_OFFSET_RATIO := Vector2(0.27, -0.27)
-const BADGE_RADIUS_RATIO := 0.2
-const MARKET_REST_BADGE_OFFSET_RATIO := Vector2(0.37, -0.37)
-const MARKET_REST_BADGE_RADIUS_RATIO := 0.14
-const MINI_SAFE_RADIUS_RATIO := 0.22
-const TABLE_ALPHA := 0.38
-const GLOW_ALPHA := 0.22
-const SHADOW_ALPHA := 0.35
-const SHINE_ALPHA := 0.3
-const SHINE_HEIGHT_RATIO := 0.28
-const VEILED_FILL_DARKEN := 0.5
-const LEGEND_ICON_RING_GROW_PIXELS := 2.0
+const BADGE_OFFSET_RATIO := Vector2(0.34, -0.34)
+const BADGE_RADIUS_RATIO := 0.24
+const GLOW_RADIUS_RATIO := 0.95
+const HOVER_GROW := 1.14
+const FOCUS_GROW := 1.07
+const ROOM_BOB_PIXELS := 1.5
+const ISLAND_BOB_PIXELS := 3.5
+const VEILED_LAND := Color(0.15, 0.17, 0.23)
+const UNKNOWN_LAND := Color(0.19, 0.19, 0.25)
+const MARKET_GLOW := Color(1.0, 0.8, 0.38)
+## Seconds an islet takes to surface, and the delay per grid step away from Foxy.
+const REVEAL_SECONDS := 0.34
+const REVEAL_STEP_SECONDS := 0.035
+const REVEAL_OVERSHOOT := 1.7
+## World layer: the island body sits above its name plate.
+const ISLAND_BODY_RATIO := Vector2(0.45, 0.4)
+const ISLAND_BODY_LIFT_RATIO := -0.14
+const PLATE_DROP_RATIO := 0.34
+const PLATE_PADDING_PIXELS := Vector2(18.0, 3.0)
+const SPARK_PIXELS := 16.0
+const METER_SIZE_PIXELS := Vector2(96.0, 6.0)
+const ROUTE_BEND_PIXELS := 34.0
+const ROUTE_SAMPLES := 24
+const BOAT_PIXELS := 38.0
+const BOAT_SPEED := 0.09
+## Room layer: bands kept free for the progress chip above and the legend below.
+const CHART_TOP_PIXELS := 12.0
+const LEGEND_BAND_PIXELS := 50.0
+const PIN_RADIUS_RATIO := 0.27
+const PIN_RADIUS_RANGE_PIXELS := Vector2(13.0, 26.0)
+const CHIP_MARGIN_PIXELS := Vector2(18.0, 16.0)
+const CHIP_SIZE_PIXELS := Vector2(196.0, 46.0)
+const COMPASS_RADIUS_PIXELS := 34.0
+const COMPASS_MARGIN_PIXELS := 54.0
+const FRAME_CORNER_PIXELS := 18
+const TOOLTIP_PADDING_PIXELS := Vector2(14.0, 9.0)
+const TOOLTIP_GAP_PIXELS := 14.0
+const SMALL_FONT_RATIO := 0.86
+const CURRENT_TEXT := "You are here"
+const SAFE_TEXT := "Campfire - safe to rest"
+const MARKET_TEXT := "Black market"
+const UNEXPLORED_TEXT := "Unexplored shore"
+const PATHS_FORMAT := "Paths: %s"
+const CHARTED_FORMAT := "Charted  %d / %d"
+const ROOM_PREFIX := "room_"
+const ROOM_FORMAT := "Room %s"
+const DIRECTION_NAMES: Dictionary[RoomMapData.Direction, String] = {
+	RoomMapData.Direction.UP: "North",
+	RoomMapData.Direction.RIGHT: "East",
+	RoomMapData.Direction.DOWN: "South",
+	RoomMapData.Direction.LEFT: "West",
+}
 const LEGEND: Dictionary[LegendIcon, String] = {
 	LegendIcon.SAFE: "Safe room",
 	LegendIcon.CURRENT: "You are here",
@@ -77,6 +101,8 @@ const LEGEND: Dictionary[LegendIcon, String] = {
 		if world_map != null:
 			world_map.changed.connect(queue_redraw)
 		queue_redraw()
+## Optional animated water behind the chart; follows the map's pan and zoom.
+@export var sea: ColorRect
 ## Reads every biome's map folder, adds new biomes and rooms, refreshes exits and saves.
 @export_tool_button("Sync rooms from scenes", "Reload") var sync_rooms_action: Callable:
 	get:
@@ -94,46 +120,27 @@ const LEGEND: Dictionary[LegendIcon, String] = {
 		queue_redraw()
 
 @export_group("World Layer")
-@export var island_size_pixels: Vector2 = Vector2(230, 140)
-@export var island_spacing_pixels: Vector2 = Vector2(300, 190)
-@export_range(0.0, 40.0, 1.0, "suffix:px") var island_header_pixels: float = 42.0
-@export_range(0.0, 30.0, 1.0, "suffix:px") var island_padding_pixels: float = 12.0
-@export_range(0, 40, 1, "suffix:px") var island_corner_pixels: int = 18
-@export_range(0, 8, 1, "suffix:px") var island_border_pixels: int = 3
-@export_range(0.0, 20.0, 1.0, "suffix:px") var focus_grow_pixels: float = 8.0
-@export_range(0.0, 1.0, 0.05) var explored_fill_darken: float = 0.45
+@export var island_size_pixels: Vector2 = Vector2(250, 160)
+@export var island_spacing_pixels: Vector2 = Vector2(310, 172)
 @export_range(1.5, 6.0, 0.1) var zoom_in_scale: float = 3.0
 
 @export_group("Room Layer")
-@export_range(16.0, 160.0, 1.0, "suffix:px") var max_room_cell_pixels: float = 112.0
-@export_range(0.3, 0.95, 0.01) var room_fill_ratio: float = 0.74
-@export_range(0, 20, 1, "suffix:px") var room_corner_pixels: int = 6
-@export_range(0, 6, 1, "suffix:px") var room_border_pixels: int = 2
-@export_range(1.0, 10.0, 0.5, "suffix:px") var link_width_pixels: float = 4.0
-@export_range(4.0, 30.0, 1.0, "suffix:px") var exit_arrow_pixels: float = 16.0
+@export_range(16.0, 160.0, 1.0, "suffix:px") var max_room_cell_pixels: float = 116.0
+@export_range(0.3, 0.95, 0.01) var room_fill_ratio: float = 0.7
+@export_range(1.0, 12.0, 0.5, "suffix:px") var pier_width_pixels: float = 6.0
+@export_range(4.0, 30.0, 1.0, "suffix:px") var exit_arrow_pixels: float = 14.0
 @export_range(1.0, 8.0, 0.1) var max_view_zoom: float = 4.0
-@export_range(0.5, 10.0, 0.1) var pulse_speed: float = 3.5
-@export_range(0.0, 12.0, 0.5, "suffix:px") var pulse_grow_pixels: float = 5.0
-@export_range(0.0, 20.0, 0.5, "suffix:px") var cloud_drift_pixels: float = 4.0
-@export_range(0.1, 3.0, 0.1) var cloud_drift_speed: float = 0.7
-@export_range(0.0, 10.0, 0.5, "suffix:px") var room_shadow_pixels: float = 4.0
-@export_range(0.0, 16.0, 0.5, "suffix:px") var room_glow_pixels: float = 5.0
-@export_range(0, 40, 1, "suffix:px") var table_corner_pixels: int = 14
 @export_range(8.0, 40.0, 1.0, "suffix:px") var legend_icon_pixels: float = 20.0
-@export_range(4.0, 60.0, 1.0, "suffix:px") var legend_gap_pixels: float = 28.0
-@export_range(4.0, 40.0, 1.0, "suffix:px") var legend_margin_pixels: float = 16.0
+@export_range(4.0, 60.0, 1.0, "suffix:px") var legend_gap_pixels: float = 24.0
 
 @export_group("Colours")
-@export var ink_color: Color = Color(0.1, 0.07, 0.09)
-@export var unknown_color: Color = Color(0.2, 0.17, 0.19)
-@export var text_color: Color = Color(0.98, 0.93, 0.86)
-@export var muted_color: Color = Color(0.77, 0.61, 0.53)
-@export var highlight_color: Color = Color(0.96, 0.89, 0.77)
-@export var safe_room_color: Color = Color(1.0, 0.66, 0.28)
-## Dark mist over rooms next to explored ones that the player has not entered yet.
-@export var cloud_color: Color = Color(0.05, 0.04, 0.08, 0.6)
-@export_range(8, 64, 1) var name_font_size: int = 28
-@export_range(8, 40, 1) var detail_font_size: int = 18
+@export var ink_color: Color = Color(0.1, 0.06, 0.07)
+@export var text_color: Color = Color(0.98, 0.93, 0.84)
+@export var muted_color: Color = Color(0.8, 0.66, 0.54)
+@export var highlight_color: Color = Color(1.0, 0.9, 0.66)
+@export var safe_room_color: Color = Color(1.0, 0.62, 0.24)
+@export_range(8, 64, 1) var name_font_size: int = 26
+@export_range(8, 40, 1) var detail_font_size: int = 17
 
 var focused_index: int = NO_BIOME:
 	set(value):
@@ -162,13 +169,21 @@ var _hovered_index: int = NO_BIOME
 var _view_scale: float = 1.0
 var _view_offset: Vector2 = Vector2.ZERO
 var _dragging_view: bool = false
+var _hovered_room: RoomMapData
+var _reveal_start_seconds: float = 0.0
 var _box: StyleBoxFlat = StyleBoxFlat.new()
 
 
 func _process(_delta: float) -> void:
-	# The current-room pulse animates while the tree is paused behind the map.
+	# The chart keeps moving while the tree is paused behind the map.
 	if not Engine.is_editor_hint() and is_visible_in_tree():
+		_update_sea()
 		queue_redraw()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_MOUSE_EXIT:
+		_hovered_room = null
 
 
 func _draw() -> void:
@@ -185,6 +200,8 @@ func _draw() -> void:
 	if zoom > 0.0 and target != NO_BIOME:
 		_draw_room_layer(target, zoom)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
+	WorldMapArt.gulls(self, size, _time())
+	_draw_frame()
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -195,6 +212,7 @@ func _gui_input(event: InputEvent) -> void:
 		queue_redraw()
 		return
 	if motion != null:
+		_hovered_room = _room_at(motion.position)
 		var index := _biome_at(motion.position)
 		if index != _hovered_index:
 			_hovered_index = index
@@ -238,6 +256,8 @@ func reset_view() -> void:
 	_view_scale = 1.0
 	_view_offset = Vector2.ZERO
 	_dragging_view = false
+	_hovered_room = null
+	_reveal_start_seconds = _time()
 	queue_redraw()
 
 
@@ -247,6 +267,14 @@ func get_progress() -> MapProgress:
 
 func get_current_biome_index() -> int:
 	return world_map.biomes.find(world_map.find_biome_of_room(_progress.current_room))
+
+
+## Where `room` is drawn on the open room layer, in canvas coordinates.
+func get_room_screen_position(room: RoomMapData) -> Vector2:
+	if zoom_index == NO_BIOME:
+		return Vector2.ZERO
+	var biome := world_map.biomes[zoom_index]
+	return _grid_transform(biome, _chart_area()) * Vector2(room.cell)
 
 
 func _is_room_layer_shown() -> bool:
@@ -286,120 +314,279 @@ func _draw_world_layer(target: int, zoom: float) -> void:
 	var alpha := 1.0 - zoom
 	draw_set_transform_matrix(_world_transform(target, zoom))
 	for link: Vector2i in world_map.get_biome_links():
-		if (
-			get_status(link.x) == BiomeMapData.Status.EXPLORED
-			or get_status(link.y) == BiomeMapData.Status.EXPLORED
-		):
-			draw_line(
-				_island_center(link.x),
-				_island_center(link.y),
-				_faded(muted_color, alpha),
-				link_width_pixels,
-				true
-			)
+		_draw_sea_route(link, alpha)
 	for index in world_map.biomes.size():
-		_draw_island(index, alpha)
+		_draw_biome_island(index, alpha)
 
 
-func _draw_island(index: int, alpha: float) -> void:
+## A curved shipping lane between two biomes; a boat plies the lanes Foxy has sailed.
+func _draw_sea_route(link: Vector2i, alpha: float) -> void:
+	var sailed := (
+		get_status(link.x) == BiomeMapData.Status.EXPLORED
+		or get_status(link.y) == BiomeMapData.Status.EXPLORED
+	)
+	if not sailed:
+		return
+	var from := _island_body_center(link.x)
+	var to := _island_body_center(link.y)
+	var bend := (to - from).orthogonal().normalized() * ROUTE_BEND_PIXELS
+	var control := from.lerp(to, HALF) + bend
+	var path := PackedVector2Array()
+	for step in ROUTE_SAMPLES + 1:
+		var t := float(step) / ROUTE_SAMPLES
+		path.append(from.lerp(control, t).lerp(control.lerp(to, t), t))
+	WorldMapArt.dashed_route(
+		self, path, _faded(highlight_color, alpha), pier_width_pixels * HALF, 0.0, _time()
+	)
+	# Out and back, spending the voyage between the two shores.
+	var voyage := pingpong(_time() * BOAT_SPEED, 1.0)
+	var t := lerpf(0.34, 0.66, smoothstep(0.0, 1.0, voyage))
+	var at := from.lerp(control, t).lerp(control.lerp(to, t), t)
+	at.y += sin(_time() * 2.2) * ROOM_BOB_PIXELS - BOAT_PIXELS * 0.2
+	var eastward := fmod(_time() * BOAT_SPEED, 2.0) < 1.0
+	var width := BOAT_PIXELS if eastward == (to.x >= from.x) else -BOAT_PIXELS
+	WorldMapArt.glow(
+		self, at + Vector2(0.0, BOAT_PIXELS * 0.34), BOAT_PIXELS * 0.5, Color(0, 0, 0, 0.4 * alpha)
+	)
+	draw_texture_rect(
+		BOAT,
+		Rect2(at - Vector2(width, BOAT_PIXELS) * HALF, Vector2(width, BOAT_PIXELS)),
+		false,
+		Color(1, 1, 1, alpha)
+	)
+
+
+func _draw_biome_island(index: int, alpha: float) -> void:
 	var biome := world_map.biomes[index]
 	var status := get_status(index)
 	var charted := status in [BiomeMapData.Status.EXPLORED, BiomeMapData.Status.UNEXPLORED]
 	var focused := index == focused_index
-	var rect := _island_rect(index)
+	var time := _time()
+	var center := _island_body_center(index)
+	var half := island_size_pixels * ISLAND_BODY_RATIO
 	if focused:
-		rect = rect.grow(focus_grow_pixels)
-		rect.position.x += shake_offset_pixels
+		half *= FOCUS_GROW
+		center.x += shake_offset_pixels
+		WorldMapArt.glow(self, center, half.x * 1.5, _faded(Color(highlight_color, 0.2), alpha))
+		WorldMapArt.ping(
+			self, center, half.x * 0.9, _faded(Color(highlight_color, 0.55), alpha), time
+		)
 
-	var fill := unknown_color
+	var land := UNKNOWN_LAND
 	if status == BiomeMapData.Status.EXPLORED:
-		fill = biome.accent.darkened(explored_fill_darken)
-	var border := biome.accent if charted else muted_color.darkened(explored_fill_darken)
+		land = biome.accent.darkened(0.14)
+	elif status == BiomeMapData.Status.UNEXPLORED:
+		land = biome.accent.darkened(0.52)
+	var key := String(biome.biome_id)
+	WorldMapArt.island(
+		self,
+		key,
+		center,
+		half,
+		land,
+		alpha,
+		time,
+		WorldMapArt.ISLAND_SQUARENESS,
+		WorldMapArt.ISLAND_JITTER
+	)
+	if charted:
+		var seen := alpha if status == BiomeMapData.Status.EXPLORED else alpha * HALF
+		WorldMapArt.scenery(self, biome.biome_id, key + "back", center, half * 0.72, 5, seen, time)
+		WorldMapArt.scenery(self, biome.biome_id, key, center, half * 1.12, 5, seen, time)
+	else:
+		WorldMapArt.mist(self, center, half, alpha, time, float(index))
+		_draw_glyph(center, half.y * 0.9, alpha)
 	if focused:
-		border = highlight_color
-	_draw_box(rect, fill, border, island_border_pixels, island_corner_pixels, alpha)
+		var unit := WorldMapArt.blob(key, WorldMapArt.ISLAND_SQUARENESS, WorldMapArt.ISLAND_JITTER)
+		WorldMapArt.outline(
+			self, WorldMapArt.place(unit, center, half, 1.09), _faded(highlight_color, alpha), 2.5
+		)
+	_draw_name_plate(index, alpha)
+	if index == get_current_biome_index():
+		var tip := center + Vector2(-half.x * 0.5, -half.y * 0.35)
+		WorldMapArt.fox_pin(self, tip, PIN_RADIUS_RANGE_PIXELS.x + 3.0, alpha, time)
 
+
+func _draw_name_plate(index: int, alpha: float) -> void:
+	var biome := world_map.biomes[index]
+	var status := get_status(index)
 	var title := UNCHARTED_NAME if status == BiomeMapData.Status.UNCHARTED else biome.display_name
-	var title_color := text_color if charted else muted_color
+	var font := get_theme_font(FONT_NAME, NAME_FONT_TYPE)
+	var extent := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, name_font_size)
+	var middle := _island_center(index) + Vector2(0.0, island_size_pixels.y * PLATE_DROP_RATIO)
+	if index == focused_index:
+		middle.x += shake_offset_pixels
+	var plate := Rect2(middle - extent * HALF, extent).grow_individual(
+		PLATE_PADDING_PIXELS.x,
+		PLATE_PADDING_PIXELS.y,
+		PLATE_PADDING_PIXELS.x,
+		PLATE_PADDING_PIXELS.y
+	)
+	var focused := index == focused_index
+	var fill := Color(0.5, 0.13, 0.16, 0.96) if focused else Color(ink_color, 0.92)
+	var border := highlight_color if focused else Color(muted_color, 0.7)
+	_draw_box(plate, fill, border, 2, 10, alpha)
+	for side: float in [-1.0, 1.0]:
+		var at := Vector2(plate.get_center().x + side * plate.size.x * HALF, middle.y)
+		_draw_spark(at, SPARK_PIXELS, alpha)
+	var charted := status in [BiomeMapData.Status.EXPLORED, BiomeMapData.Status.UNEXPLORED]
 	_draw_centered_text(
 		title,
-		rect.position.x,
-		rect.position.y + island_header_pixels * HALF,
-		rect.size.x,
+		plate.position.x,
+		middle.y,
+		plate.size.x,
 		NAME_FONT_TYPE,
 		name_font_size,
-		_faded(title_color, alpha)
+		_faded(text_color if charted else muted_color, alpha)
 	)
-	if status == BiomeMapData.Status.LOCKED:
+	var under := Vector2(middle.x, plate.end.y + METER_SIZE_PIXELS.y + 2.0)
+	if charted:
+		var known := biome.count_known(_progress)
+		var ratio := float(biome.count_visited(_progress)) / maxi(1, known)
+		_draw_meter(
+			Rect2(under - METER_SIZE_PIXELS * HALF, METER_SIZE_PIXELS), ratio, biome.accent, alpha
+		)
+	elif status == BiomeMapData.Status.LOCKED:
 		_draw_centered_text(
 			LOCKED_TEXT,
-			rect.position.x,
-			rect.get_center().y + island_header_pixels * HALF,
-			rect.size.x,
+			plate.position.x,
+			under.y + 2.0,
+			plate.size.x,
 			DETAIL_FONT_TYPE,
 			detail_font_size,
 			_faded(muted_color, alpha)
 		)
-	if charted:
-		_draw_rooms(index, _island_rooms_rect(rect), alpha, false)
 
 
 func _draw_room_layer(target: int, zoom: float) -> void:
 	draw_set_transform_matrix(Transform2D.IDENTITY)
-	_draw_map_table(zoom)
-	# Grow the rooms out of their island so the two layers read as one zoom.
-	var start := _world_transform(target, zoom) * _island_rooms_rect(_island_rect(target))
-	var rect := Rect2(start.position.lerp(Vector2.ZERO, zoom), start.size.lerp(size, zoom))
-	_draw_rooms(target, rect, zoom, true)
-	draw_set_transform_matrix(Transform2D.IDENTITY)
-	_draw_legend(world_map.biomes[target].accent, zoom)
-
-
-## Mini rooms on an island, or the full room layer with links, markers and exits.
-func _draw_rooms(index: int, rect: Rect2, alpha: float, detailed: bool) -> void:
-	var biome := world_map.biomes[index]
-	if biome.rooms.is_empty():
-		return
-	var grid := _grid_transform(biome, rect, detailed)
-	var cell_pixels := grid.get_scale().x
-	var shaped_layout := biome.rooms.any(
-		func(room: RoomMapData) -> bool: return room.display_size != Vector2.ONE
+	# Grow the islets out of their biome island so the two layers read as one zoom.
+	var home := Rect2(
+		_island_body_center(target) - island_size_pixels * ISLAND_BODY_RATIO,
+		island_size_pixels * ISLAND_BODY_RATIO * 2.0
 	)
-	if detailed or shaped_layout:
-		_draw_links(biome, grid, alpha, detailed)
+	var start := _world_transform(target, zoom) * home
+	var area := _chart_area()
+	var rect := Rect2(start.position.lerp(area.position, zoom), start.size.lerp(area.size, zoom))
+	var biome := world_map.biomes[target]
+	if not biome.rooms.is_empty():
+		_draw_rooms(biome, _grid_transform(biome, rect), zoom)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+	_draw_progress_chip(biome, zoom)
+	_draw_legend(biome.accent, zoom)
+	if _is_room_layer_shown() and _hovered_room != null and not _dragging_view:
+		_draw_tooltip(biome, _hovered_room, zoom)
+
+
+func _draw_rooms(biome: BiomeMapData, grid: Transform2D, alpha: float) -> void:
+	var cell_pixels := grid.get_scale().x
+	var time := _time()
+	_draw_links(biome, grid, alpha)
+	var current: RoomMapData
+	var current_rect := Rect2()
+	var captions: Array[Array] = []
 	for room: RoomMapData in biome.rooms:
 		var visited := _progress.has_visited(room.scene_path)
 		if not visited and not _frontier.has(room.scene_path):
 			continue
+		var surfaced := _reveal(biome, room)
+		if surfaced <= 0.0:
+			continue
+		var phase := float(hash(room.scene_path) % 628) * 0.01
 		var center := grid * Vector2(room.cell)
-		var extent := room.display_size * cell_pixels * room_fill_ratio
-		var room_size := minf(extent.x, extent.y)
-		var rect_room := Rect2(center - extent * HALF, extent)
+		center.y += sin(time * 1.2 + phase) * ROOM_BOB_PIXELS
+		var extent := room.display_size * cell_pixels * room_fill_ratio * surfaced
+		if room == _hovered_room:
+			extent *= HOVER_GROW
+		var rect := Rect2(center - extent * HALF, extent)
 		if visited:
-			_draw_visited_room(biome, room, rect_room, alpha, detailed)
+			_draw_visited_room(biome, room, rect, alpha)
+			if not room.display_name.is_empty():
+				captions.append([room.display_name, rect])
 		else:
-			_draw_veiled_room(rect_room, alpha, detailed)
-		if detailed and visited and not room.display_name.is_empty():
-			_draw_room_caption(room.display_name, rect_room, alpha)
+			_draw_veiled_room(room, rect, alpha, phase)
 		if room.scene_path == _progress.current_room:
-			var indicator_size := minf(
-				room_size, max_room_cell_pixels * room_fill_ratio * _view_scale
-			)
-			_draw_current(rect_room, indicator_size, alpha, detailed, room.marker)
+			current = room
+			current_rect = rect
+	for caption: Array in captions:
+		_draw_room_caption(caption[0], caption[1], alpha)
+	if current != null:
+		_draw_current(current_rect, cell_pixels, alpha, current.marker)
+
+
+func _draw_visited_room(biome: BiomeMapData, room: RoomMapData, rect: Rect2, alpha: float) -> void:
+	var center := rect.get_center()
+	var half := rect.size * HALF
+	var room_size := minf(rect.size.x, rect.size.y)
+	var time := _time()
+	var marked := room.marker != RoomMapData.Marker.NONE
+	if room.safe_room or marked:
+		var warmth := (
+			MARKET_GLOW if room.marker == RoomMapData.Marker.BLACK_MARKET else safe_room_color
+		)
+		var flicker := 0.34 + sin(time * 5.0 + center.x) * 0.05 + sin(time * 11.0) * 0.025
+		WorldMapArt.glow(
+			self, center, room_size * GLOW_RADIUS_RATIO, _faded(Color(warmth, flicker), alpha)
+		)
+	# Neighbouring islets differ a little in tone, so the chart never reads as tiles.
+	var tone := (float(hash(room.scene_path) % 9) - 4.0) * 0.025
+	var land := biome.accent.darkened(maxf(0.0, tone)).lightened(maxf(0.0, -tone))
+	land = land.darkened(0.1)
+	WorldMapArt.island(self, room.scene_path, center, half, land, alpha, time)
+	var props := 2 if marked or room.safe_room else 3
+	WorldMapArt.scenery(self, biome.biome_id, room.scene_path, center, half, props, alpha, time)
+	if room == _hovered_room:
+		var unit := WorldMapArt.blob(
+			room.scene_path, WorldMapArt.ROOM_SQUARENESS, WorldMapArt.ROOM_JITTER
+		)
+		WorldMapArt.outline(
+			self, WorldMapArt.place(unit, center, half, 1.12), _faded(highlight_color, alpha), 2.5
+		)
+	_draw_exits(biome, room, center, rect.size, alpha)
+	var icon_size := minf(room_size, max_room_cell_pixels * room_fill_ratio * _view_scale)
+	_draw_marker(room.marker, center, icon_size, alpha)
+	if room.safe_room and room.marker != RoomMapData.Marker.CHECKPOINT:
+		var bob := Vector2(0.0, sin(time * 3.0 + center.x) * ROOM_BOB_PIXELS)
+		_draw_flame_badge(
+			center + BADGE_OFFSET_RATIO * rect.size + bob, icon_size * BADGE_RADIUS_RATIO, alpha
+		)
+
+
+## A room the player knows is there but has not entered: a shadow wrapped in rolling mist.
+func _draw_veiled_room(room: RoomMapData, rect: Rect2, alpha: float, phase: float) -> void:
+	var center := rect.get_center()
+	var half := rect.size * HALF
+	var unit := WorldMapArt.blob(
+		room.scene_path, WorldMapArt.ROOM_SQUARENESS, WorldMapArt.ROOM_JITTER
+	)
+	var shape := WorldMapArt.place(unit, center, half)
+	WorldMapArt.fill(self, shape, _faded(Color(VEILED_LAND, 0.92), alpha))
+	var edge := highlight_color if room == _hovered_room else Color(muted_color, 0.4)
+	WorldMapArt.outline(self, shape, _faded(edge, alpha), 1.5)
+	WorldMapArt.mist(self, center, half, alpha, _time(), phase)
+	_draw_glyph(center, minf(half.x, half.y), alpha * (0.65 + sin(_time() * 2.0 + phase) * 0.25))
+
+
+func _draw_glyph(center: Vector2, reach: float, alpha: float) -> void:
+	var font_size := maxi(10, roundi(reach * 0.95))
+	var width := reach * 4.0
+	_draw_centered_text(
+		UNKNOWN_GLYPH,
+		center.x - width * HALF,
+		center.y,
+		width,
+		NAME_FONT_TYPE,
+		font_size,
+		_faded(Color(text_color, 0.75), alpha)
+	)
 
 
 func _draw_room_caption(text: String, room_rect: Rect2, alpha: float) -> void:
 	var font := get_theme_font(FONT_NAME, DETAIL_FONT_TYPE)
 	var extent := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, detail_font_size)
-	var center := Vector2(room_rect.get_center().x, room_rect.end.y + ROOM_CAPTION_GAP_PIXELS)
-	var panel := Rect2(center - extent * HALF, extent).grow_individual(
-		ROOM_CAPTION_PADDING_PIXELS.x,
-		ROOM_CAPTION_PADDING_PIXELS.y,
-		ROOM_CAPTION_PADDING_PIXELS.x,
-		ROOM_CAPTION_PADDING_PIXELS.y
-	)
-	# Mask the connecting road under the caption so it cannot run through the letters.
-	_draw_box(panel, ink_color, Color.TRANSPARENT, 0, ROOM_CAPTION_CORNER_PIXELS, alpha)
+	var center := Vector2(room_rect.get_center().x, room_rect.end.y - extent.y * 0.2)
+	var panel := Rect2(center - extent * HALF, extent).grow_individual(10.0, 1.0, 10.0, 1.0)
+	_draw_box(panel, Color(ink_color, 0.94), Color(muted_color, 0.6), 1, 8, alpha)
 	_draw_centered_text(
 		text,
 		panel.position.x,
@@ -411,72 +598,13 @@ func _draw_room_caption(text: String, room_rect: Rect2, alpha: float) -> void:
 	)
 
 
-func _draw_visited_room(
-	biome: BiomeMapData, room: RoomMapData, rect: Rect2, alpha: float, detailed: bool
-) -> void:
-	var center := rect.get_center()
-	var room_size := minf(rect.size.x, rect.size.y)
-	if not detailed:
-		_draw_box(rect, biome.accent, ink_color, 0, 0, alpha)
-		if room.safe_room:
-			draw_circle(center, room_size * MINI_SAFE_RADIUS_RATIO, _faded(safe_room_color, alpha))
-		if room.marker == RoomMapData.Marker.BLACK_MARKET:
-			draw_circle(
-				center, room_size * MINI_SAFE_RADIUS_RATIO, _faded(MINI_MARKET_COLOR, alpha)
-			)
-		return
-	var glow := Color(biome.accent, GLOW_ALPHA)
-	_draw_box(rect.grow(room_glow_pixels), glow, Color.TRANSPARENT, 0, room_corner_pixels, alpha)
-	var shadow := Rect2(rect.position + Vector2.DOWN * room_shadow_pixels, rect.size)
-	_draw_box(shadow, Color(0, 0, 0, SHADOW_ALPHA), Color.TRANSPARENT, 0, room_corner_pixels, alpha)
-	_draw_box(rect, biome.accent, ink_color, room_border_pixels, room_corner_pixels, alpha)
-	var inset := float(room_border_pixels)
-	var shine := Rect2(
-		rect.position + Vector2.ONE * inset,
-		Vector2(rect.size.x - inset * 2.0, rect.size.y * SHINE_HEIGHT_RATIO)
-	)
-	draw_rect(shine, _faded(biome.accent.lightened(SHINE_ALPHA), SHINE_ALPHA * alpha))
-	_draw_exits(biome, room, center, rect.size, alpha)
-	room_size = minf(room_size, max_room_cell_pixels * room_fill_ratio * _view_scale)
-	_draw_marker(room.marker, center, room_size, alpha)
-	if room.safe_room and room.marker != RoomMapData.Marker.CHECKPOINT:
-		var offset := BADGE_OFFSET_RATIO
-		var radius := BADGE_RADIUS_RATIO
-		if room.marker == RoomMapData.Marker.BLACK_MARKET:
-			offset = MARKET_REST_BADGE_OFFSET_RATIO
-			radius = MARKET_REST_BADGE_RADIUS_RATIO
-		_draw_flame_badge(center + offset * rect.size, room_size * radius, alpha)
-
-
-## A room the player knows is there but has not entered: dark and wrapped in drifting mist.
-func _draw_veiled_room(rect: Rect2, alpha: float, detailed: bool) -> void:
-	var fill := ink_color.darkened(VEILED_FILL_DARKEN)
-	if not detailed:
-		_draw_box(rect, fill, Color.TRANSPARENT, 0, 0, alpha * HALF)
-		return
-	_draw_box(rect, fill, _faded(muted_color, HALF), room_border_pixels, room_corner_pixels, alpha)
-	_draw_cloud(rect.get_center(), rect.size.x, alpha)
-
-
-func _draw_cloud(center: Vector2, room_size: float, alpha: float) -> void:
-	var time := Time.get_ticks_msec() / MS_PER_SECOND * cloud_drift_speed
-	for index in CLOUD_PUFFS.size():
-		var puff := CLOUD_PUFFS[index]
-		var phase := time + index * CLOUD_PHASE_STEP
-		var drift := Vector2(sin(phase), cos(phase * CLOUD_VERTICAL_DRIFT_RATIO))
-		draw_circle(
-			center + Vector2(puff.x, puff.y) * room_size + drift * cloud_drift_pixels,
-			puff.z * room_size,
-			_faded(cloud_color, alpha)
-		)
-
-
 ## Reuse the Inventory flame for rest points, with an ink edge instead of a geometric badge.
 func _draw_flame_badge(center: Vector2, radius: float, alpha: float) -> void:
 	_draw_map_icon(CHECKPOINT_ICON, center, radius * 2.0, alpha)
 
 
-func _draw_links(biome: BiomeMapData, grid: Transform2D, alpha: float, detailed: bool) -> void:
+## Piers join rooms Foxy has walked between; a creeping dashed line leads into the unknown.
+func _draw_links(biome: BiomeMapData, grid: Transform2D, alpha: float) -> void:
 	var half_cell := grid.get_scale().x * HALF
 	var drawn: Dictionary[String, bool] = {}
 	for room: RoomMapData in biome.rooms:
@@ -488,17 +616,27 @@ func _draw_links(biome: BiomeMapData, grid: Transform2D, alpha: float, detailed:
 			if drawn.has(key):
 				continue
 			drawn[key] = true
-			draw_polyline(
-				_link_route(
-					grid * Vector2(room.cell),
-					grid * Vector2(other.cell),
-					Vector2(RoomMapData.offset_of(direction)),
-					half_cell
-				),
-				_faded(muted_color, alpha),
-				link_width_pixels if detailed else MINI_LINK_WIDTH_PIXELS,
-				true
+			var shown := minf(_reveal(biome, room), _reveal(biome, other))
+			if shown <= 0.0:
+				continue
+			var route := _link_route(
+				grid * Vector2(room.cell),
+				grid * Vector2(other.cell),
+				Vector2(RoomMapData.offset_of(direction)),
+				half_cell
 			)
+			var strength := alpha * minf(shown, 1.0)
+			if _progress.has_visited(room.scene_path) and _progress.has_visited(other.scene_path):
+				WorldMapArt.pier(self, route, pier_width_pixels, strength, half_cell * 0.5)
+			else:
+				WorldMapArt.dashed_route(
+					self,
+					route,
+					_faded(Color(highlight_color, 0.65), strength),
+					pier_width_pixels * HALF,
+					half_cell * 0.5,
+					_time()
+				)
 
 
 ## Axis-aligned route that leaves `from` through its door and enters `to` from the opposite
@@ -516,7 +654,7 @@ func _link_route(
 	return PackedVector2Array([from, exit_point, slid, entry_point, to])
 
 
-## Arrows in the neighbouring biome's colour mark doors that leave this biome.
+## Bobbing arrows in the neighbouring biome's colour, with its name, mark doors that leave.
 func _draw_exits(
 	biome: BiomeMapData, room: RoomMapData, center: Vector2, room_extent: Vector2, alpha: float
 ) -> void:
@@ -525,13 +663,31 @@ func _draw_exits(
 		if destination == null or destination == biome:
 			continue
 		var forward := Vector2(RoomMapData.offset_of(direction))
-		var side := Vector2(-forward.y, forward.x) * exit_arrow_pixels * ARROW_HALF_WIDTH_RATIO
+		var side := Vector2(-forward.y, forward.x) * exit_arrow_pixels * 0.7
 		var reach := room_extent.dot(forward.abs()) * HALF
-		var base := center + forward * (reach + exit_arrow_pixels * HALF)
+		var nudge := (sin(_time() * 3.4) + 1.0) * 2.5
+		var base := center + forward * (reach + exit_arrow_pixels * 0.7 + nudge)
 		var tip := base + forward * exit_arrow_pixels
-		draw_colored_polygon(
-			PackedVector2Array([tip, base + side, base - side]), _faded(destination.accent, alpha)
+		var arrow := PackedVector2Array([tip, base + side, base, base - side])
+		arrow[2] = base + forward * exit_arrow_pixels * 0.3
+		WorldMapArt.glow(
+			self, base, exit_arrow_pixels * 1.6, _faded(Color(destination.accent, 0.45), alpha)
 		)
+		WorldMapArt.fill(self, arrow, _faded(destination.accent, alpha))
+		WorldMapArt.outline(self, arrow, _faded(ink_color, alpha), 2.0)
+		if not destination.display_name.is_empty():
+			var under := base + Vector2(0.0, exit_arrow_pixels * 1.7)
+			if forward.y != 0.0:
+				under = tip + forward * exit_arrow_pixels
+			_draw_centered_text(
+				destination.display_name,
+				under.x - 90.0,
+				under.y,
+				180.0,
+				DETAIL_FONT_TYPE,
+				roundi(detail_font_size * SMALL_FONT_RATIO),
+				_faded(destination.accent.lightened(0.25), alpha)
+			)
 
 
 func _draw_marker(
@@ -541,7 +697,8 @@ func _draw_marker(
 		RoomMapData.Marker.CHECKPOINT:
 			_draw_map_icon(CHECKPOINT_ICON, center, room_size * CHECKPOINT_ICON_SIZE_RATIO, alpha)
 		RoomMapData.Marker.NPC:
-			draw_circle(center, room_size * NPC_RADIUS_RATIO, _faded(ink_color, alpha))
+			draw_circle(center, room_size * NPC_RADIUS_RATIO + 2.0, _faded(ink_color, alpha))
+			draw_circle(center, room_size * NPC_RADIUS_RATIO, _faded(highlight_color, alpha))
 		RoomMapData.Marker.BLACK_MARKET:
 			_draw_market_icon(center, room_size * MARKET_ICON_SIZE_RATIO, alpha)
 
@@ -559,18 +716,20 @@ func _draw_map_icon(texture: Texture2D, center: Vector2, size_pixels: float, alp
 	draw_texture_rect(texture, rect, false, Color(1, 1, 1, alpha))
 
 
+## Sonar rings under the room Foxy is in, and Foxy's portrait pinned above it.
 func _draw_current(
-	rect: Rect2, room_size: float, alpha: float, detailed: bool, marker: RoomMapData.Marker
+	rect: Rect2, cell_pixels: float, alpha: float, marker: RoomMapData.Marker
 ) -> void:
-	var pulse := (sin(Time.get_ticks_msec() / MS_PER_SECOND * pulse_speed) + 1.0) * HALF
-	var ring := rect.grow(pulse * pulse_grow_pixels if detailed else MINI_RING_GROW_PIXELS)
-	_draw_box(ring, Color.TRANSPARENT, highlight_color, room_border_pixels + 1, 0, alpha)
-	if detailed and marker not in [RoomMapData.Marker.BLACK_MARKET, RoomMapData.Marker.CHECKPOINT]:
-		draw_circle(
-			rect.get_center() + Vector2.DOWN * room_size * HALF * HALF,
-			room_size * CURRENT_DOT_RATIO,
-			_faded(highlight_color, alpha)
-		)
+	var center := rect.get_center()
+	var reach := minf(rect.size.x, rect.size.y) * 0.72
+	WorldMapArt.ping(self, center, reach, _faded(highlight_color, alpha), _time())
+	var radius := clampf(
+		cell_pixels * PIN_RADIUS_RATIO, PIN_RADIUS_RANGE_PIXELS.x, PIN_RADIUS_RANGE_PIXELS.y
+	)
+	var marked := marker in [RoomMapData.Marker.BLACK_MARKET, RoomMapData.Marker.CHECKPOINT]
+	# A marked room keeps its symbol readable: the pin lands on its upper edge.
+	var tip := center + Vector2(0.0, -rect.size.y * (0.42 if marked else 0.08))
+	WorldMapArt.fox_pin(self, tip, radius, alpha, _time())
 
 
 ## A door is drawn once one side is entered and both rooms are on the map; a door into a
@@ -586,88 +745,262 @@ func _is_link_visible(room: RoomMapData, other: RoomMapData) -> bool:
 	)
 
 
-## Dark inset panel behind the rooms so the explored area reads as one chart.
-func _draw_map_table(alpha: float) -> void:
-	_draw_box(
-		Rect2(Vector2.ZERO, size),
-		Color(ink_color, TABLE_ALPHA),
-		_faded(muted_color, HALF),
-		room_border_pixels,
-		table_corner_pixels,
-		alpha
+func _draw_progress_chip(biome: BiomeMapData, alpha: float) -> void:
+	var rect := Rect2(CHIP_MARGIN_PIXELS, CHIP_SIZE_PIXELS)
+	_draw_box(rect, Color(ink_color, 0.86), Color(muted_color, 0.7), 2, 12, alpha)
+	var known := biome.count_known(_progress)
+	var visited := biome.count_visited(_progress)
+	_draw_centered_text(
+		CHARTED_FORMAT % [visited, known],
+		rect.position.x,
+		rect.position.y + 16.0,
+		rect.size.x,
+		DETAIL_FONT_TYPE,
+		detail_font_size,
+		_faded(text_color, alpha)
+	)
+	var bar := Rect2(
+		rect.position + Vector2(18.0, rect.size.y - 15.0), Vector2(rect.size.x - 36.0, 7.0)
+	)
+	_draw_meter(bar, float(visited) / maxi(1, known), biome.accent, alpha)
+	_draw_spark(rect.position + Vector2(0.0, rect.size.y * HALF), SPARK_PIXELS, alpha)
+	_draw_spark(rect.position + Vector2(rect.size.x, rect.size.y * HALF), SPARK_PIXELS, alpha)
+
+
+## A gold-capped bar with a glint travelling along the filled part.
+func _draw_meter(rect: Rect2, ratio: float, color: Color, alpha: float) -> void:
+	var round_pixels := int(rect.size.y * HALF)
+	_draw_box(rect.grow(1.5), ink_color, Color(muted_color, 0.6), 1, round_pixels + 1, alpha)
+	var filled := rect.size.x * clampf(ratio, 0.0, 1.0)
+	if filled < 1.0:
+		return
+	var bar := Rect2(rect.position, Vector2(filled, rect.size.y))
+	_draw_box(bar, color, Color.TRANSPARENT, 0, round_pixels, alpha)
+	var glint := fmod(_time() * 0.45, 1.6)
+	if glint < 1.0:
+		WorldMapArt.glow(
+			self,
+			bar.position + Vector2(filled * glint, rect.size.y * HALF),
+			rect.size.y * 1.6,
+			_faded(Color(1, 1, 1, 0.75), alpha)
+		)
+
+
+func _draw_spark(center: Vector2, size_pixels: float, alpha: float) -> void:
+	var extent := SPARK.get_size() * (size_pixels / SPARK.get_size().y)
+	draw_texture_rect(
+		SPARK, Rect2(center - extent * HALF, extent), false, Color(1.0, 0.86, 0.62, alpha)
 	)
 
 
-## Row of icon and caption pairs in the lower left, explaining the symbols on the map.
+## The chart's double border and its slowly swaying compass.
+func _draw_frame() -> void:
+	var rect := Rect2(Vector2.ZERO, size)
+	_draw_box(rect, Color.TRANSPARENT, Color(muted_color, 0.85), 3, FRAME_CORNER_PIXELS, 1.0)
+	_draw_box(
+		rect.grow(-7.0), Color.TRANSPARENT, Color(muted_color, 0.3), 1, FRAME_CORNER_PIXELS - 6, 1.0
+	)
+	for corner: Vector2 in [Vector2.ZERO, Vector2(size.x, 0.0), Vector2(0.0, size.y), size]:
+		var inward := (size * HALF - corner).sign()
+		_draw_spark(corner + inward * 9.0, SPARK_PIXELS * 1.5, 1.0)
+	var at := Vector2(size.x - COMPASS_MARGIN_PIXELS, COMPASS_MARGIN_PIXELS)
+	WorldMapArt.compass(self, at, COMPASS_RADIUS_PIXELS, _time())
+
+
+## Row of icon and caption pairs centred under the chart, explaining its symbols.
 func _draw_legend(accent: Color, alpha: float) -> void:
 	var font := get_theme_font(FONT_NAME, DETAIL_FONT_TYPE)
-	var x := legend_margin_pixels
-	var middle_y := size.y - legend_margin_pixels - legend_icon_pixels * HALF
+	var widths: Dictionary[LegendIcon, float] = {}
+	var total := -legend_gap_pixels
 	for icon: LegendIcon in LEGEND:
-		var text := LEGEND[icon]
-		var icon_center := Vector2(x + legend_icon_pixels * HALF, middle_y)
-		_draw_legend_icon(icon, icon_center, accent, alpha)
-		var text_left := x + legend_icon_pixels + legend_gap_pixels * HALF
-		var text_width := (
-			font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, detail_font_size).x
+		widths[icon] = (
+			font.get_string_size(LEGEND[icon], HORIZONTAL_ALIGNMENT_LEFT, -1, detail_font_size).x
 		)
+		total += legend_icon_pixels + 8.0 + widths[icon] + legend_gap_pixels
+	var middle_y := size.y - LEGEND_BAND_PIXELS * HALF - 6.0
+	var x := (size.x - total) * HALF
+	var panel := Rect2(x - 20.0, middle_y - 18.0, total + 40.0, 36.0)
+	_draw_box(panel, Color(ink_color, 0.86), Color(muted_color, 0.55), 1, 18, alpha)
+	for icon: LegendIcon in LEGEND:
+		_draw_legend_icon(icon, Vector2(x + legend_icon_pixels * HALF, middle_y), accent, alpha)
+		var text_left := x + legend_icon_pixels + 8.0
 		_draw_centered_text(
-			text,
+			LEGEND[icon],
 			text_left,
 			middle_y,
-			text_width,
+			widths[icon],
 			DETAIL_FONT_TYPE,
 			detail_font_size,
 			_faded(text_color, alpha)
 		)
-		x = text_left + text_width + legend_gap_pixels
+		x = text_left + widths[icon] + legend_gap_pixels
 
 
 func _draw_legend_icon(icon: LegendIcon, center: Vector2, accent: Color, alpha: float) -> void:
-	var rect := Rect2(
-		center - Vector2.ONE * legend_icon_pixels * HALF, Vector2.ONE * legend_icon_pixels
-	)
+	var half := Vector2.ONE * legend_icon_pixels * HALF
 	match icon:
 		LegendIcon.SAFE:
 			_draw_flame_badge(center, legend_icon_pixels * HALF, alpha)
 		LegendIcon.CURRENT:
-			_draw_box(rect, accent, ink_color, room_border_pixels, room_corner_pixels, alpha)
-			_draw_box(
-				rect.grow(LEGEND_ICON_RING_GROW_PIXELS),
-				Color.TRANSPARENT,
-				highlight_color,
-				room_border_pixels,
-				0,
-				alpha
-			)
+			WorldMapArt.fox_pin(self, center + Vector2(0.0, half.y + 2.0), 8.0, alpha, _time())
 		LegendIcon.EXPLORED:
-			_draw_box(rect, accent, ink_color, room_border_pixels, room_corner_pixels, alpha)
+			WorldMapArt.island(self, "legend", center, half * 0.9, accent, alpha, _time())
 		LegendIcon.UNEXPLORED:
-			_draw_veiled_room(rect, alpha, true)
+			WorldMapArt.fill(
+				self,
+				WorldMapArt.place(
+					WorldMapArt.blob(
+						"legend", WorldMapArt.ROOM_SQUARENESS, WorldMapArt.ROOM_JITTER
+					),
+					center,
+					half
+				),
+				_faded(VEILED_LAND, alpha)
+			)
+			WorldMapArt.mist(self, center, half, alpha, _time(), 0.0)
 		LegendIcon.BLACK_MARKET:
 			_draw_market_icon(center, legend_icon_pixels, alpha)
 
 
-## Maps a room cell to its centre inside `rect`, keeping squares and centring the grid.
-## The detailed layer keeps half a cell of margin for exit arrows.
-func _grid_transform(biome: BiomeMapData, rect: Rect2, detailed: bool) -> Transform2D:
+## A card beside the hovered islet: its name, what is there and where its paths lead.
+func _draw_tooltip(biome: BiomeMapData, room: RoomMapData, alpha: float) -> void:
+	var visited := _progress.has_visited(room.scene_path)
+	var title := UNCHARTED_NAME
+	var lines := PackedStringArray()
+	if visited:
+		title = room.display_name if not room.display_name.is_empty() else _room_number(room)
+		if room.scene_path == _progress.current_room:
+			lines.append(CURRENT_TEXT)
+		if room.marker == RoomMapData.Marker.BLACK_MARKET:
+			lines.append(MARKET_TEXT)
+		if room.safe_room:
+			lines.append(SAFE_TEXT)
+		var paths := PackedStringArray()
+		for direction: RoomMapData.Direction in room.exits:
+			var other := world_map.find_room(room.exits[direction])
+			if other != null and (not other.hidden or _progress.has_visited(other.scene_path)):
+				paths.append(DIRECTION_NAMES[direction])
+		lines.append(PATHS_FORMAT % ", ".join(paths))
+	else:
+		lines.append(UNEXPLORED_TEXT)
+
+	var title_font := get_theme_font(FONT_NAME, NAME_FONT_TYPE)
+	var font := get_theme_font(FONT_NAME, DETAIL_FONT_TYPE)
+	var width := title_font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, name_font_size).x
+	for line in lines:
+		width = maxf(
+			width, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, detail_font_size).x
+		)
+	var line_height := detail_font_size + 6.0
+	var title_height := name_font_size + 6.0
+	var card := (
+		Vector2(width, title_height + line_height * lines.size()) + TOOLTIP_PADDING_PIXELS * 2.0
+	)
+	var anchor := get_room_screen_position(room)
+	var reach := _grid_transform(biome, _chart_area()).get_scale().x * HALF
+	var at := anchor + Vector2(reach + TOOLTIP_GAP_PIXELS, -card.y * HALF)
+	if at.x + card.x > size.x - TOOLTIP_GAP_PIXELS:
+		at.x = anchor.x - reach - TOOLTIP_GAP_PIXELS - card.x
+	at.y = clampf(at.y, TOOLTIP_GAP_PIXELS, size.y - card.y - TOOLTIP_GAP_PIXELS)
+	var rect := Rect2(at, card)
+	_draw_box(
+		Rect2(at + Vector2(0.0, 5.0), card), Color(0, 0, 0, 0.45), Color.TRANSPARENT, 0, 12, alpha
+	)
+	_draw_box(rect, Color(0.17, 0.09, 0.12, 0.97), highlight_color, 2, 12, alpha)
+	_draw_spark(Vector2(rect.get_center().x, rect.position.y), SPARK_PIXELS * 1.2, alpha)
+	var left := at.x + TOOLTIP_PADDING_PIXELS.x
+	var y := at.y + TOOLTIP_PADDING_PIXELS.y + title_height * HALF
+	_draw_centered_text(
+		title, left, y, width, NAME_FONT_TYPE, name_font_size, _faded(highlight_color, alpha)
+	)
+	y += title_height * HALF + line_height * HALF
+	for line in lines:
+		_draw_centered_text(
+			line, left, y, width, DETAIL_FONT_TYPE, detail_font_size, _faded(text_color, alpha)
+		)
+		y += line_height
+
+
+func _room_number(room: RoomMapData) -> String:
+	var file := room.scene_path.get_file().get_basename()
+	if file.begins_with(ROOM_PREFIX):
+		return ROOM_FORMAT % file.trim_prefix(ROOM_PREFIX)
+	return file.capitalize()
+
+
+## How far a room has surfaced since this layer opened: 0 hidden, 1 settled, with a small
+## overshoot. Islets surface in rings spreading out from Foxy.
+func _reveal(biome: BiomeMapData, room: RoomMapData) -> float:
+	if Engine.is_editor_hint():
+		return 1.0
+	var origin := biome.find_room(_progress.current_room)
+	var from := origin.cell if origin != null else biome.rooms[0].cell
+	var offset := (room.cell - from).abs()
+	var elapsed := _time() - _reveal_start_seconds - (offset.x + offset.y) * REVEAL_STEP_SECONDS
+	var t := clampf(elapsed / REVEAL_SECONDS, 0.0, 1.0)
+	if t <= 0.0:
+		return 0.0
+	var back := t - 1.0
+	return 1.0 + back * back * ((REVEAL_OVERSHOOT + 1.0) * back + REVEAL_OVERSHOOT)
+
+
+func _room_at(point: Vector2) -> RoomMapData:
+	if world_map == null or not _is_room_layer_shown():
+		return null
+	var biome := world_map.biomes[zoom_index]
+	if biome.rooms.is_empty():
+		return null
+	var grid := _grid_transform(biome, _chart_area())
+	for room: RoomMapData in biome.rooms:
+		if not (_progress.has_visited(room.scene_path) or _frontier.has(room.scene_path)):
+			continue
+		var extent := room.display_size * grid.get_scale().x * room_fill_ratio
+		if Rect2(grid * Vector2(room.cell) - extent * HALF, extent).has_point(point):
+			return room
+	return null
+
+
+func _chart_area() -> Rect2:
+	return Rect2(0.0, CHART_TOP_PIXELS, size.x, size.y - CHART_TOP_PIXELS - LEGEND_BAND_PIXELS)
+
+
+func _update_sea() -> void:
+	if sea == null:
+		return
+	var material := sea.material as ShaderMaterial
+	if material == null:
+		return
+	# The water dives a little with the zoom, then follows the player's pan.
+	var dive := lerpf(1.0, 1.35, zoom_progress)
+	var scale_factor := _view_scale * dive
+	var offset := _view_offset * dive + size * HALF * (1.0 - dive)
+	material.set_shader_parameter("rect_size", sea.size)
+	material.set_shader_parameter("view_scale", scale_factor)
+	material.set_shader_parameter("view_offset", offset)
+	var index := zoom_index if zoom_index != NO_BIOME else focused_index
+	if index != NO_BIOME and world_map != null:
+		material.set_shader_parameter("tint_color", world_map.biomes[index].accent)
+
+
+func _time() -> float:
+	return Time.get_ticks_msec() / MS_PER_SECOND
+
+
+## Maps a room cell to its centre inside `rect`, keeping squares and centring the grid,
+## with room to spare for exit arrows; the player's zoom and pan apply on top.
+func _grid_transform(biome: BiomeMapData, rect: Rect2) -> Transform2D:
 	var lowest := Vector2(biome.rooms[0].cell) - biome.rooms[0].display_size * HALF
 	var highest := Vector2(biome.rooms[0].cell) + biome.rooms[0].display_size * HALF
 	for room: RoomMapData in biome.rooms:
 		lowest = lowest.min(Vector2(room.cell) - room.display_size * HALF)
 		highest = highest.max(Vector2(room.cell) + room.display_size * HALF)
-	var cells := highest - lowest
-	if detailed:
-		cells += Vector2.ONE
+	var cells := highest - lowest + Vector2(1.6, 0.35)
 	var cell_pixels := minf(rect.size.x / cells.x, rect.size.y / cells.y)
-	if detailed:
-		cell_pixels = minf(cell_pixels, max_room_cell_pixels)
+	cell_pixels = minf(cell_pixels, max_room_cell_pixels)
 	var middle := (lowest + highest) * HALF
 	var fitted := Transform2D(
 		0.0, Vector2.ONE * cell_pixels, 0.0, rect.get_center() - middle * cell_pixels
 	)
-	if not detailed:
-		return fitted
 	return Transform2D(0.0, Vector2.ONE * _view_scale, 0.0, _view_offset) * fitted
 
 
@@ -687,9 +1020,7 @@ func _world_fit_scale() -> float:
 	var reach := Vector2.ZERO
 	for biome: BiomeMapData in world_map.biomes:
 		reach = reach.max(Vector2(biome.world_cell.abs()))
-	var extent := (
-		reach * island_spacing_pixels + island_size_pixels * HALF + Vector2.ONE * focus_grow_pixels
-	)
+	var extent := reach * island_spacing_pixels + island_size_pixels * HALF + Vector2.ONE * 6.0
 	var available := size * HALF
 	return minf(1.0, minf(available.x / extent.x, available.y / extent.y))
 
@@ -698,17 +1029,15 @@ func _island_center(index: int) -> Vector2:
 	return size * HALF + Vector2(world_map.biomes[index].world_cell) * island_spacing_pixels
 
 
+## The island floats above its name plate and bobs gently on the swell.
+func _island_body_center(index: int) -> Vector2:
+	var lift := island_size_pixels.y * ISLAND_BODY_LIFT_RATIO
+	var bob := 0.0 if Engine.is_editor_hint() else sin(_time() * 1.1 + index * 1.9)
+	return _island_center(index) + Vector2(0.0, lift + bob * ISLAND_BOB_PIXELS)
+
+
 func _island_rect(index: int) -> Rect2:
 	return Rect2(_island_center(index) - island_size_pixels * HALF, island_size_pixels)
-
-
-func _island_rooms_rect(island: Rect2) -> Rect2:
-	var top := island.position + Vector2(island_padding_pixels, island_header_pixels)
-	var room_area := (
-		island.size
-		- Vector2(island_padding_pixels * 2.0, island_header_pixels + island_padding_pixels)
-	)
-	return Rect2(top, room_area)
 
 
 ## Hit-testing only applies on the unzoomed world layer.
