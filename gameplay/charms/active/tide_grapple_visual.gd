@@ -5,9 +5,9 @@ extends Node3D
 const HOOK_SHEET: Texture2D = preload("res://assets/sprites/effects/charms/tide_hook.png")
 const SEGMENTS: int = 8
 
-@export var hook_width_units: float = 1.35
-@export var hook_eye_offset_units: float = 0.57
-@export var chain_width_units: float = 0.32
+@export var hook_width_units: float = 1.7
+@export var hook_eye_offset_units: float = 0.72
+@export var chain_width_units: float = 0.4
 @export var chain_tile_units: float = 1.0
 
 var _hook: CharmSpriteVfx

@@ -9,6 +9,8 @@ enum Status { UNCHARTED, LOCKED, UNEXPLORED, EXPLORED }
 ## Must match the biome folder name under the world map's biomes root.
 @export var biome_id: StringName = &""
 @export var display_name: String = ""
+## Painted miniature shared by the world layer and this biome's ordinary rooms.
+@export var map_texture: Texture2D
 ## Position on the world layer; the hub sits at (0, 0).
 @export var world_cell: Vector2i = Vector2i.ZERO
 @export var accent: Color = Color(0.77, 0.61, 0.53)

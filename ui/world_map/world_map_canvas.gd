@@ -3,7 +3,7 @@ class_name WorldMapCanvas
 extends Control
 ## Draws the world map as a living sea chart: biomes are islands laid out by `world_cell`,
 ## and a biome's rooms are islets joined by rope piers. `zoom_progress` blends from the world
-## layer (0) into `zoom_index`'s rooms (1). Chart art lives in `WorldMapArt`.
+## layer (0) into `zoom_index`'s rooms (1). Terrain uses authored map textures.
 ## In the editor everything is previewed as explored; the Inspector buttons rebuild the data
 ## from the room scenes so a new biome shows up after one click.
 
@@ -24,6 +24,8 @@ const CHECKPOINT_ICON := preload("res://assets/ui/map/checkpoint_icon.tres")
 const SPARK := preload("res://assets/ui/HUD_Fox/Weapons/Deco_2.png")
 const CHECKPOINT_ICON_SIZE_RATIO := 0.72
 const MARKET_ICON_SIZE_RATIO := 0.68
+const LANDMARK_MARKET_OFFSET_RATIO := Vector2(-0.34, -0.12)
+const LANDMARK_MARKET_SCALE := 0.62
 const NPC_RADIUS_RATIO := 0.15
 const ICON_OUTLINE_PIXELS := 1.5
 const WHEEL_ZOOM_STEP := 1.15
@@ -35,7 +37,6 @@ const ROOM_BOB_PIXELS := 1.5
 const EXIT_LABEL_HALF_PIXELS := 76.0
 const ISLAND_BOB_PIXELS := 3.5
 const VEILED_LAND := Color(0.15, 0.17, 0.23)
-const UNKNOWN_LAND := Color(0.19, 0.19, 0.25)
 const MARKET_GLOW := Color(1.0, 0.8, 0.38)
 ## Seconds an islet takes to surface, and the delay per grid step away from Foxy.
 const REVEAL_SECONDS := 0.34
@@ -139,6 +140,7 @@ var _islets: WorldMapIslets
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_islets = WorldMapIslets.new(self)
 
 
@@ -353,55 +355,26 @@ func _draw_visited_room(
 		WorldMapArt.glow(
 			self, center, room_size * GLOW_RADIUS_RATIO, _faded(Color(warmth, flicker), alpha)
 		)
-	# Neighbouring islets differ a little in tone, so the chart never reads as tiles.
-	var tone := (float(hash(room.scene_path) % 9) - 4.0) * 0.025
-	var land := biome.accent.darkened(maxf(0.0, tone)).lightened(maxf(0.0, -tone))
-	land = land.darkened(0.1)
-	var props := 2 if marked or room.safe_room else 3
+	var texture := room.map_texture if room.map_texture != null else biome.map_texture
 	var paint := func(item: CanvasItem, ref: Vector2) -> void:
-		var path := room.scene_path
-		WorldMapArt.island(
-			item,
-			path,
-			Vector2.ZERO,
-			ref,
-			land,
-			1.0,
-			0.0,
-			WorldMapArt.ROOM_SQUARENESS,
-			WorldMapArt.ROOM_JITTER,
-			false
-		)
-		WorldMapArt.scenery(item, biome.biome_id, path, Vector2.ZERO, ref, props, 1.0, 0.0)
-		if room.display_size.x > 1.0:
-			# A wide land has room for a second, inner grove.
-			var grove := path + "grove"
-			WorldMapArt.scenery(item, biome.biome_id, grove, Vector2.ZERO, ref * 0.62, 5, 1.0, 0.0)
-			var rim := grove + "rim"
-			WorldMapArt.scenery(item, biome.biome_id, rim, Vector2.ZERO, ref * 1.2, 5, 1.0, 0.0)
+		WorldMapArt.illustration(item, texture, Vector2.ZERO, ref, Color.WHITE)
 	var base := room.display_size * settled * room_fill_ratio * HALF
-	var signature := "%s%s%d" % [land, base.round(), props]
+	var signature := "%s%s" % [texture, base.round()]
 	_show_islet(room.scene_path, signature, Transform2D.IDENTITY, center, half, base, alpha, paint)
-	_show_surf(
-		room.scene_path,
-		WorldMapArt.ROOM_SQUARENESS,
-		WorldMapArt.ROOM_JITTER,
-		Transform2D.IDENTITY,
-		center,
-		half,
-		base,
-		alpha
-	)
 	if room == _hovered_room:
-		var unit := WorldMapArt.blob(
-			room.scene_path, WorldMapArt.ROOM_SQUARENESS, WorldMapArt.ROOM_JITTER
-		)
-		WorldMapArt.outline(
-			self, WorldMapArt.place(unit, center, half, 1.12), _faded(highlight_color, alpha), 2.5
-		)
+		WorldMapArt.glow(self, center, room_size, _faded(Color(highlight_color, 0.2), alpha))
 	_draw_exits(biome, room, center, rect.size, alpha)
 	var icon_size := minf(room_size, max_room_cell_pixels * room_fill_ratio * _view_scale)
-	_draw_marker(room.marker, center, icon_size, alpha)
+	if room.map_texture != null and room.marker == RoomMapData.Marker.BLACK_MARKET:
+		# Keep the tent readable; its market symbol sits beside the roof instead of over it.
+		_draw_marker(
+			room.marker,
+			center + LANDMARK_MARKET_OFFSET_RATIO * rect.size,
+			icon_size * LANDMARK_MARKET_SCALE,
+			alpha
+		)
+	else:
+		_draw_marker(room.marker, center, icon_size, alpha)
 	if room.safe_room and room.marker != RoomMapData.Marker.CHECKPOINT:
 		var bob := Vector2(0.0, sin(time * 3.0 + center.x) * ROOM_BOB_PIXELS)
 		_draw_flame_badge(
@@ -454,27 +427,6 @@ func _show_islet(
 	_islets.show_islet(
 		key, signature, placed, alpha, func(item: CanvasItem) -> void: paint.call(item, base)
 	)
-
-
-## The breathing ring of surf around an island: painted once, pulsed by scaling.
-func _show_surf(
-	key: String,
-	squareness: float,
-	jitter: float,
-	space: Transform2D,
-	center: Vector2,
-	half: Vector2,
-	base: Vector2,
-	alpha: float
-) -> void:
-	var surf := sin(_time() * 1.6 + float(hash(key) % 628) * 0.01)
-	var paint := func(item: CanvasItem, ref: Vector2) -> void:
-		var unit := WorldMapArt.blob(key, squareness, jitter)
-		var ring := WorldMapArt.place(unit, Vector2.ZERO, ref, WorldMapArt.FOAM_SCALE)
-		WorldMapArt.outline(item, ring, WorldMapArt.FOAM, 1.6)
-	var swell := half * (1.0 + surf * 0.03)
-	var strength := alpha * (0.32 - surf * 0.14)
-	_show_islet(key + "surf", str(base.round()), space, center, swell, base, strength, paint)
 
 
 func _draw_glyph(center: Vector2, reach: float, alpha: float) -> void:

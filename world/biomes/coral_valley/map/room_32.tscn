@@ -20,13 +20,13 @@
 [ext_resource type="PackedScene" uid="uid://b0cb0x0phm3f4" path="res://gameplay/enemies/crab/crab.tscn" id="new_c"]
 [ext_resource type="PackedScene" uid="uid://dxap5702u8brd" path="res://gameplay/enemies/hermit_crab/hermit_crab.tscn" id="new_h"]
 [ext_resource type="PackedScene" uid="uid://cc1ru3vys4du" path="res://gameplay/enemies/coral_skeleton/coral_skeleton.tscn" id="new_s"]
-[ext_resource type="PackedScene" path="res://world/gimmick/raid/raid_boulder_gate.tscn" id="ngate"]
+[ext_resource type="PackedScene" uid="uid://bjql7gq54456c" path="res://world/gimmick/raid/raid_boulder_gate.tscn" id="ngate"]
 [ext_resource type="Script" uid="uid://272oomdwm4lc" path="res://world/gimmick/raid/raid_lockdown.gd" id="nlock"]
 [ext_resource type="Script" uid="uid://dqrqag8qre3v0" path="res://world/gimmick/raid/raid_spawn_spec.gd" id="ns"]
 [ext_resource type="Script" uid="uid://hmtwwikk5suy" path="res://world/gimmick/raid/raid_ground_spawner.gd" id="nsp"]
 [ext_resource type="Script" uid="uid://c2clcd6fo53vh" path="res://world/gimmick/raid/raid_stage.gd" id="nst"]
 [ext_resource type="Script" uid="uid://cr1twsj1rn8nt" path="res://world/gimmick/raid/raid_wave.gd" id="nw"]
-[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/pirate_flag.tscn" id="pirate_flag"]
+[ext_resource type="PackedScene" uid="uid://3r8ucw3r0gce" path="res://world/biomes/coral_valley/objects/pirate_flag.tscn" id="pirate_flag"]
 [ext_resource type="Shader" uid="uid://corjgk1dfjdvh" path="res://world/biomes/coral_valley/ground/coral_sand_ground.gdshader" id="sand_shader"]
 [ext_resource type="Texture2D" uid="uid://btg26tujsey72" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_32_ground.png" id="sand_texture"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
@@ -374,15 +374,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.607511, 0, 12.4)
 
 [node name="WardenFlag" parent="Scenery" index="2" unique_id=1051189884 instance=ExtResource("pirate_flag")]
 editor_description = "Signature: Blubberbeard's flag over the inner yard, pointing the way to the forge."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2, 0, -6.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19820881, -0.07081747, -3.2535028)
 
 [node name="YardLantern" parent="Scenery" index="3" unique_id=35346474 instance=ExtResource("lantern")]
 transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, -11.4, 0, -4.4)
 
 [node name="YardTorch" parent="Scenery" index="4" unique_id=675339408 instance=ExtResource("torch_light")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.4, 2.4, -4)
-light_color = Color(1, 0.5664723, 0.21764821, 1)
-light_energy = 1.5378882
+light_color = Color(1, 0.58857834, 0.23238555, 1)
+light_energy = 1.6119959
 omni_range = 6.0
 base_energy = 1.6
 

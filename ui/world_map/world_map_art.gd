@@ -1,9 +1,8 @@
 @tool
 class_name WorldMapArt
 extends RefCounted
-## Hand-drawn chart pieces for `WorldMapCanvas`: organic islands, biome scenery, rope piers,
-## mist, the compass rose and Foxy's marker. Everything is drawn procedurally into the given
-## canvas item, so new biomes and rooms look at home without new art.
+## Chart drawing helpers: authored terrain illustrations, rope piers, mist and Foxy's pin.
+## Procedural shapes remain available for veiled rooms and chart decorations.
 
 const INK := Color(0.1, 0.06, 0.07)
 const SAND := Color(0.93, 0.81, 0.57)
@@ -43,6 +42,18 @@ const CORNER_STEPS := 6
 
 static var _blob_cache: Dictionary[String, PackedVector2Array] = {}
 static var _soft_dot: GradientTexture2D
+
+
+## Fits the painted terrain without stretching its trees, buildings or stonework.
+static func illustration(
+	item: CanvasItem, texture: Texture2D, center: Vector2, half: Vector2, tint: Color
+) -> void:
+	if texture == null:
+		return
+	var image_size := texture.get_size()
+	var scale_factor := minf(half.x * 2.0 / image_size.x, half.y * 2.0 / image_size.y)
+	var extent := image_size * scale_factor
+	item.draw_texture_rect(texture, Rect2(center - extent * 0.5, extent), false, tint)
 
 
 ## Outline of an island in unit space (-1..1), the same every time for the same `key`.

@@ -74,22 +74,39 @@ Bản đồ là một **hải đồ sống**, không phải lưới ô vuông:
 | File | Vai trò |
 | --- | --- |
 | `ui/world_map/world_map_canvas.gd` | Bố cục hai tầng, input, hover, hiệu ứng hiện phòng |
-| `ui/world_map/world_map_art.gd` | Vẽ thủ tục: đảo, cảnh vật theo biome, cầu dây, sương, la bàn, hải âu, ghim Foxy |
+| `ui/world_map/world_map_art.gd` | Hiển thị tranh địa hình; cầu dây, sương, la bàn, hải âu, ghim Foxy |
 | `ui/world_map/world_map_world_layer.gd` | Tầng thế giới: đảo biome, đường biển, bảng tên |
 | `ui/world_map/world_map_furniture.gd` | Khung đôi và la bàn, chú thích, thẻ thông tin khi rê chuột |
 | `ui/world_map/world_map_islets.gd` | Lớp giữ lại: mỗi đảo chỉ vẽ một lần rồi di chuyển, co giãn; tuyến đường vẽ lại mỗi khung |
 | `ui/world_map/world_map_sea.gdshader` | Nền biển động (node `Sea`): độ sâu, vân sáng, gợn sóng, kinh vĩ tuyến, bóng mây; trôi theo zoom/pan |
 
-- Tầng thế giới: mỗi biome là một đảo có bãi cát, sóng vỗ, cảnh vật riêng (cọ và san hô, nhà
-  chòi, lau sậy, núi lửa, bia mộ) và bảng tên. Đảo đang chọn phóng nhẹ và phát
-  vòng sóng; đường biển đã đi có tuyến nét đứt chạy và một con thuyền qua lại.
-- Tầng biome: mỗi phòng là một đảo nhỏ hình dạng riêng (cố định theo đường dẫn scene). Hai
-  phòng đã thăm nối bằng cầu gỗ; lối vào vùng chưa biết là nét đứt chạy. Các đảo trồi lên lần
-  lượt từ chỗ Foxy ra xa. Phòng hiện tại có vòng sonar và ghim chân dung Foxy.
+- Tầng thế giới dùng icon PNG nền trong suốt tại `assets/ui/map/regions/`, tạo bằng
+  skill imagegen qua công cụ built-in, tham chiếu portrait Foxy và icon Inventory.
+  Nét chibi vẽ tay, viền nâu đậm, mảng màu gọn và góc nhìn bản đồ từ trên xuống;
+  tránh tranh phong cảnh phối cảnh hoặc quá nhiều chi tiết. Hub là rừng đền cổ u ám,
+  không có bãi cát; bốn biome còn lại có tranh riêng theo môi trường của từng vùng.
+- `BiomeMapData.map_texture` cấp tranh cho tầng thế giới và phòng đã khám phá.
+  `RoomMapData.map_texture` thay tranh cho địa danh riêng; hiện Silas Tent và Grove có
+  tranh riêng. Sync giữ các trường ảnh đã gán. Footprint và đường nối vẫn theo dữ liệu
+  phòng; tranh minh họa môi trường, không phải bản đo địa hình.
+- Tranh giữ tỉ lệ khi thu phóng, dùng mipmap và lọc tuyến tính. Không phủ thêm bãi cát
+  hay vòng sóng thủ tục quanh rừng và phế tích. Đường biển vẫn có thuyền và nét đứt;
+  phòng đã thăm nối bằng cầu gỗ. Các phòng hiện lần lượt, giữ sương, ghim Foxy và marker.
 - Rê chuột vào đảo để xem số phòng, đang đứng ở đó hay không, lửa trại, chợ đen và các hướng đi.
 - Bản đồ **không hiện số phòng hay tiến độ** (không "x / y rooms explored"), để người chơi
   không biết còn bao nhiêu chỗ chưa tìm. Dòng phụ dưới tiêu đề chỉ báo vùng khóa / chưa vẽ.
-- Cảnh vật theo biome mới thêm ở `WorldMapArt.scenery()`; biome chưa khai báo dùng đá.
+- Khi thêm biome mới, gán tranh trong `world_map.tres`. Prompt của bộ ảnh hiện tại:
+  [World Map art](../../assets/ui/map/regions/README.md).
+
+### Icon từng phòng Coral Valley
+
+`room_00`–`room_34` dùng 35 PNG riêng tại `assets/ui/map/coral_rooms/`, gán bằng
+`RoomMapData.map_texture`. Mỗi icon là mảnh đất nhỏ với 1–2 điểm nhận diện theo thiết kế
+phòng: phà/cần gạt, cổng ba ngọc, vườn san hô, xác tàu, cột thu lôi, song sắt hoặc lò rèn.
+Không dùng lại tranh toàn vùng cho các ô phòng. Tranh Coral Valley đầy đủ chỉ còn ở tầng
+thế giới; trạng thái khám phá và đường nối không thay đổi.
+
+Nguồn nội dung, bảng ánh xạ và prompt: [Coral room icons](../../assets/ui/map/coral_rooms/README.md).
 
 ## Trạng thái hiển thị
 

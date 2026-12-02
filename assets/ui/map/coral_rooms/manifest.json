@@ -1,0 +1,182 @@
+{
+  "tool": "imagegen built-in",
+  "reference": "res://assets/ui/map/regions/coral_valley.png",
+  "shared_prompt": "Use case: stylized-concept. Create ONE tiny room-map icon, not a region illustration. Reference image is the existing Coral Valley world-map icon: keep ONLY its exact chibi hand-drawn dark-brown ink outline, simple cel-painted muted peach/teal colors. Simplify drastically: ONE SMALL SAND PATCH with ONLY the ONE OR TWO requested features. Sparse composition, bold oversized chunky forms, no scattered decoration. DIRECTLY TOP-DOWN map view, wide low irregular patch approximately 1.35:1, complete outline visible with 10 percent transparent margins. Flat colors, single shadow tone, very subtle paper texture. Recognizable at 48px, avoid intricate details. No characters, text, numbers, letters, UI badges, campfire symbols unless requested, repeated full biome panorama, extra palms/corals, horizon, isometric cliffs or front-facing diorama. True transparent background. Primary room features: ",
+  "rooms": [
+    {
+      "room": "room_00",
+      "texture": "res://assets/ui/map/coral_rooms/room_00.png",
+      "prompt": "ENTRY CAMP. Small pale sand clearing with a simple campfire and ONE blue rounded rock."
+    },
+    {
+      "room": "room_01",
+      "texture": "res://assets/ui/map/coral_rooms/room_01.png",
+      "prompt": "FIRST TIDE. Small sand patch cut along its lower edge by ONE teal curling tide wave, ONE short broken wooden barricade on sand."
+    },
+    {
+      "room": "room_02",
+      "texture": "res://assets/ui/map/coral_rooms/room_02.png",
+      "prompt": "TIDE AMBUSH. Broad wet sand patch with TWO opposite teal tide tongues and ONE squat closed wooden barrel in the center."
+    },
+    {
+      "room": "room_03",
+      "texture": "res://assets/ui/map/coral_rooms/room_03.png",
+      "prompt": "LEVER BRIDGE. TWO tiny sand banks separated by teal water, ONE short floating wooden platform with a chunky lever."
+    },
+    {
+      "room": "room_04",
+      "texture": "res://assets/ui/map/coral_rooms/room_04.png",
+      "prompt": "ROTATING PLATFORM PUZZLE. TWO small sand lobes with ONE round wooden turntable between them, TWO opposing lever handles on that turntable."
+    },
+    {
+      "room": "room_05",
+      "texture": "res://assets/ui/map/coral_rooms/room_05.png",
+      "prompt": "THREE PEARL GATE CAMP. Small sand patch with ONE squat ancient blue stone gateway holding THREE round pearl sockets, tiny campfire alongside. No paths cross."
+    },
+    {
+      "room": "room_06",
+      "texture": "res://assets/ui/map/coral_rooms/room_06.png",
+      "prompt": "GRAPPLE STRAIT. THREE tiny pale sand stepping islets separated by TWO narrow teal water gaps, ONE sturdy anchor post on the middle islet."
+    },
+    {
+      "room": "room_07",
+      "texture": "res://assets/ui/map/coral_rooms/room_07.png",
+      "prompt": "LAST SHORE CAMP. Small sand patch with ONE rolled burgundy camping awning and a small campfire. Sparse."
+    },
+    {
+      "room": "room_08",
+      "texture": "res://assets/ui/map/coral_rooms/room_08.png",
+      "prompt": "BOSS ARENA. One round dark wet-sand arena patch with ONE large red pirate skull motif in its center, TWO grey stone teeth at its edge. No characters or monsters."
+    },
+    {
+      "room": "room_09",
+      "texture": "res://assets/ui/map/coral_rooms/room_09.png",
+      "prompt": "HIDDEN FERRY. TWO little sand banks, ONE simple timber ferry between them, ONE small dark-green seaweed tuft hiding a lever."
+    },
+    {
+      "room": "room_10",
+      "texture": "res://assets/ui/map/coral_rooms/room_10.png",
+      "prompt": "COCONUT RAID. Small sand patch with TWO squat palm canopies and ONE split coconut. No other features."
+    },
+    {
+      "room": "room_11",
+      "texture": "res://assets/ui/map/coral_rooms/room_11.png",
+      "prompt": "CRACKED CORAL WALL. Small sand patch with ONE chunky blue stone wall section cracked down its center, ONE dusty-pink coral branch beside crack."
+    },
+    {
+      "room": "room_12",
+      "texture": "res://assets/ui/map/coral_rooms/room_12.png",
+      "prompt": "HIDDEN TREASURE CAVE. Small sand patch inside ONE purple-shadowed blue rock arch opening with a single oversized gold treasure chest."
+    },
+    {
+      "room": "room_13",
+      "texture": "res://assets/ui/map/coral_rooms/room_13.png",
+      "prompt": "VIOLET ABYSS TEMPLE. TWO tiny pale stone-and-sand islets separated by ONE deep purple water gap, a single luminous violet pearl on a squat stone pedestal."
+    },
+    {
+      "room": "room_14",
+      "texture": "res://assets/ui/map/coral_rooms/room_14.png",
+      "prompt": "CORAL GARDEN. Small peach sand patch with TWO oversized branching corals, one dusty-pink, one muted ochre. Nothing else."
+    },
+    {
+      "room": "room_15",
+      "texture": "res://assets/ui/map/coral_rooms/room_15.png",
+      "prompt": "BLOCKED CAUSEWAY. Narrow elongated sand patch with ONE short wooden fence across its waist, ONE blue rock beside fence. No barrel or monster."
+    },
+    {
+      "room": "room_16",
+      "texture": "res://assets/ui/map/coral_rooms/room_16.png",
+      "prompt": "ANCHORED SHIPWRECK. Small sand patch with ONE broken curved ship hull and ONE large old iron anchor lying alongside. No water background."
+    },
+    {
+      "room": "room_17",
+      "texture": "res://assets/ui/map/coral_rooms/room_17.png",
+      "prompt": "SUBMERGED SANDBAR. Thin curved wet-sand strip in a narrow teal rim, ONE tiny trio of geyser vents along its spine with small water spurts. No other features."
+    },
+    {
+      "room": "room_18",
+      "texture": "res://assets/ui/map/coral_rooms/room_18.png",
+      "prompt": "TWIN-ISLAND RAID. TWO round sand patches separated by water, ONE chunky wooden ferry between them and ONE blue geyser spout on the eastern patch."
+    },
+    {
+      "room": "room_19",
+      "texture": "res://assets/ui/map/coral_rooms/room_19.png",
+      "prompt": "SILAS CORAL BLACK MARKET. Small peach sand patch with ONE squat burgundy patched tent roof and ONE gold lantern, no trees. Simple top-down canopy shape."
+    },
+    {
+      "room": "room_20",
+      "texture": "res://assets/ui/map/coral_rooms/room_20.png",
+      "prompt": "HIDDEN REEF TREASURE. Small jagged blue reef-rock patch with ONE gold treasure chest and ONE tiny purple tide pool."
+    },
+    {
+      "room": "room_21",
+      "texture": "res://assets/ui/map/coral_rooms/room_21.png",
+      "prompt": "ANCHOR POST BEACH. Small sand patch with TWO stout mooring posts joined by a loose rope and ONE isolated tiny sand lobe bearing a closed chest."
+    },
+    {
+      "room": "room_22",
+      "texture": "res://assets/ui/map/coral_rooms/room_22.png",
+      "prompt": "TIDE RELEASE DAM. Small wet sand patch with ONE broad squat blue-stone sluice/dam and ONE prominent wooden release lever beside teal water."
+    },
+    {
+      "room": "room_23",
+      "texture": "res://assets/ui/map/coral_rooms/room_23.png",
+      "prompt": "TIMED PEARL PLATFORM. TWO tiny sand patches separated by teal water, ONE round rotating wooden platform connecting them, a single pale aqua pearl on the farther patch."
+    },
+    {
+      "room": "room_24",
+      "texture": "res://assets/ui/map/coral_rooms/room_24.png",
+      "prompt": "SHATTERED ISLAND. ONE irregular central sand patch and TWO small detached fragments over a thin teal water slit. ONE large blue rock split between fragments."
+    },
+    {
+      "room": "room_25",
+      "texture": "res://assets/ui/map/coral_rooms/room_25.png",
+      "prompt": "CARGO LANDING FORT. Small sand patch with THREE chunky cargo crates arranged in a low U and ONE small broken timber landing raft at edge."
+    },
+    {
+      "room": "room_26",
+      "texture": "res://assets/ui/map/coral_rooms/room_26.png",
+      "prompt": "DOUBLE FERRY. TWO little sand banks with TWO separate small wooden rafts side by side in the teal channel. No additional props."
+    },
+    {
+      "room": "room_27",
+      "texture": "res://assets/ui/map/coral_rooms/room_27.png",
+      "prompt": "FIRST LIGHTNING BEACH. Small damp sand patch with ONE tall chunky lightning rod seen from above, ONE branching dark scorch scar at its foot. No floating symbols."
+    },
+    {
+      "room": "room_28",
+      "texture": "res://assets/ui/map/coral_rooms/room_28.png",
+      "prompt": "LIGHTNING ROD FORT. Small grey-peach wet sand patch with THREE chunky lightning rods arranged in a triangle, ONE thin ochre zigzag joining two rods."
+    },
+    {
+      "room": "room_29",
+      "texture": "res://assets/ui/map/coral_rooms/room_29.png",
+      "prompt": "STORM RAFT CROSSING. TWO tiny wet sand banks with ONE large rectangular wood raft in the gap, ONE chunky lever on its deck. Dark muted teal water slit."
+    },
+    {
+      "room": "room_30",
+      "texture": "res://assets/ui/map/coral_rooms/room_30.png",
+      "prompt": "CARGO COVER AMBUSH. Small wet sand patch with ONE intact wooden cargo crate and ONE shattered charred crate, a dark scorch mark between them."
+    },
+    {
+      "room": "room_31",
+      "texture": "res://assets/ui/map/coral_rooms/room_31.png",
+      "prompt": "EYE OF THE STORM. Small round grey-peach sand patch with ONE spiral dark-teal tide ring around a calm center and ONE simple branching lightning scorch scar. No clouds."
+    },
+    {
+      "room": "room_32",
+      "texture": "res://assets/ui/map/coral_rooms/room_32.png",
+      "prompt": "PRISON YARD. Small muted grey sand patch with TWO short rows of chunky rusty iron bars, ONE broken gap in front row. No prison building."
+    },
+    {
+      "room": "room_33",
+      "texture": "res://assets/ui/map/coral_rooms/room_33.png",
+      "prompt": "PRISON FORGE. Small grey sand patch with ONE squat anvil and ONE short broken iron chain, a tiny warm-orange coal bed under the anvil. No NPC."
+    },
+    {
+      "room": "room_34",
+      "texture": "res://assets/ui/map/coral_rooms/room_34.png",
+      "prompt": "SLAG YARD. Small ash-grey sand patch with TWO thin glowing burnt-orange slag cracks and ONE chunky charcoal rock. No mountain or buildings."
+    }
+  ]
+}

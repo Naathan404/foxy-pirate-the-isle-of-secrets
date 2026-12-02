@@ -27,7 +27,7 @@ static func draw(map: WorldMapCanvas, target: int, zoom: float) -> void:
 				_sea_route(map, item, link, alpha)
 	)
 	for index in map.world_map.biomes.size():
-		_island(map, index, world, alpha)
+		_island(map, index, alpha)
 
 
 ## A curved shipping lane between two biomes; a boat plies the lanes Foxy has sailed.
@@ -72,7 +72,7 @@ static func _sea_route(map: WorldMapCanvas, item: CanvasItem, link: Vector2i, al
 	)
 
 
-static func _island(map: WorldMapCanvas, index: int, world: Transform2D, alpha: float) -> void:
+static func _island(map: WorldMapCanvas, index: int, alpha: float) -> void:
 	var biome := map.world_map.biomes[index]
 	var status := map.get_status(index)
 	var charted := status in [BiomeMapData.Status.EXPLORED, BiomeMapData.Status.UNEXPLORED]
@@ -90,55 +90,13 @@ static func _island(map: WorldMapCanvas, index: int, world: Transform2D, alpha: 
 			map, center, half.x * 0.9, map._faded(Color(map.highlight_color, 0.55), alpha), time
 		)
 
-	var land := WorldMapCanvas.UNKNOWN_LAND
-	if status == BiomeMapData.Status.EXPLORED:
-		land = biome.accent.darkened(0.14)
-	elif status == BiomeMapData.Status.UNEXPLORED:
-		land = biome.accent.darkened(0.52)
-	var key := String(biome.biome_id)
-	var seen := 0.0
-	if charted:
-		seen = 1.0 if status == BiomeMapData.Status.EXPLORED else WorldMapCanvas.HALF
-	var paint := func(item: CanvasItem, ref: Vector2) -> void:
-		WorldMapArt.island(
-			item,
-			key,
-			Vector2.ZERO,
-			ref,
-			land,
-			1.0,
-			0.0,
-			WorldMapArt.ISLAND_SQUARENESS,
-			WorldMapArt.ISLAND_JITTER,
-			false
-		)
-		if seen > 0.0:
-			var back := key + "back"
-			WorldMapArt.scenery(item, biome.biome_id, back, Vector2.ZERO, ref * 0.72, 5, seen, 0.0)
-			WorldMapArt.scenery(item, biome.biome_id, key, Vector2.ZERO, ref * 1.12, 5, seen, 0.0)
-	var base := map.island_size_pixels * WorldMapCanvas.ISLAND_BODY_RATIO
-	map._show_islet(key, "%s%d" % [land, status], world, center, half, base, alpha, paint)
-	map._show_surf(
-		key,
-		WorldMapArt.ISLAND_SQUARENESS,
-		WorldMapArt.ISLAND_JITTER,
-		world,
-		center,
-		half,
-		base,
-		alpha
-	)
+	var tint := Color.WHITE if charted else Color(0.24, 0.25, 0.31)
+	if status == BiomeMapData.Status.UNEXPLORED:
+		tint = Color(0.6, 0.62, 0.65)
+	WorldMapArt.illustration(map, biome.map_texture, center, half, map._faded(tint, alpha))
 	if not charted:
 		WorldMapArt.mist(map, center, half, alpha, time, float(index))
 		map._draw_glyph(center, half.y * 0.9, alpha)
-	if focused:
-		var unit := WorldMapArt.blob(key, WorldMapArt.ISLAND_SQUARENESS, WorldMapArt.ISLAND_JITTER)
-		WorldMapArt.outline(
-			map,
-			WorldMapArt.place(unit, center, half, 1.09),
-			map._faded(map.highlight_color, alpha),
-			2.5
-		)
 	_name_plate(map, index, alpha)
 	if index == map.get_current_biome_index():
 		var tip := center + Vector2(-half.x * 0.5, -half.y * 0.35)

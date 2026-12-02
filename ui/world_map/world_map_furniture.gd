@@ -13,7 +13,7 @@ const TOOLTIP_PADDING_PIXELS := Vector2(14.0, 9.0)
 const TOOLTIP_GAP_PIXELS := 14.0
 const CURRENT_TEXT := "You are here"
 const SAFE_TEXT := "Campfire - safe to rest"
-const MARKET_TEXT := "Black market"
+const MARKET_TEXT := "Black Market"
 const UNEXPLORED_TEXT := "Unexplored shore"
 const PATHS_FORMAT := "Paths: %s"
 const ROOM_PREFIX := "room_"
@@ -29,7 +29,7 @@ const LEGEND: Dictionary[LegendIcon, String] = {
 	LegendIcon.CURRENT: "You are here",
 	LegendIcon.EXPLORED: "Explored",
 	LegendIcon.UNEXPLORED: "Unexplored",
-	LegendIcon.BLACK_MARKET: "Black market",
+	LegendIcon.BLACK_MARKET: "Black Market",
 }
 
 
