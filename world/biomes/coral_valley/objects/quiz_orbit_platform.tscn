@@ -9,7 +9,7 @@ size = Vector3(4, 0.5, 4)
 [node name="QuizOrbitPlatform" type="Node3D" unique_id=1395391821]
 script = ExtResource("movement")
 move_speed = 6.0
-route_marker_paths = Array[NodePath]([NodePath("Route/East"), NodePath("Route/SouthEast"), NodePath("Route/South"), NodePath("Route/SouthWest"), NodePath("Route/West"), NodePath("Route/NorthWest"), NodePath("Route/North"), NodePath("Route/NorthEast")])
+route_marker_paths = Array[NodePath]([NodePath("Route/SouthWest"), NodePath("Route/West"), NodePath("Route/NorthWest"), NodePath("Route/North"), NodePath("Route/NorthEast"), NodePath("Route/East"), NodePath("Route/SouthEast"), NodePath("Route/South")])
 
 [node name="Platform" type="AnimatableBody3D" parent="." unique_id=1307088057]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.58, 0, 0)

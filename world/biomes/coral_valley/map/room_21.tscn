@@ -26,19 +26,25 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
 [ext_resource type="Texture2D" uid="uid://ckwef67tphuh1" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_21_shore.png" id="shore_texture"]
 [ext_resource type="PackedScene" uid="uid://f5db4eqg3ocu" path="res://world/objects/treasure_chest.tscn" id="treasure_chest"]
+[ext_resource type="Script" path="res://world/gimmick/storm/storm_director.gd" id="gx_director"]
+[ext_resource type="Resource" path="res://world/gimmick/storm/profiles/storm_lightning.tres" id="gx_profile"]
+[ext_resource type="PackedScene" path="res://world/effects/weather/storm_weather.tscn" id="gx_weather"]
+[ext_resource type="Shader" uid="uid://cql5r6tv66hni" path="res://world/components/arena_darkness.gdshader" id="gx_dark"]
 
 [sub_resource type="Environment" id="Environment_2g4hw"]
 resource_local_to_scene = true
 background_mode = 1
-background_color = Color(0.02, 0.07, 0.11, 1)
+background_color = Color(0.012, 0.035, 0.05, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.5, 0.62, 0.66, 1)
-ambient_light_energy = 0.6
+ambient_light_color = Color(0.4, 0.48, 0.56, 1)
+ambient_light_energy = 0.5
 tonemap_mode = 2
 tonemap_white = 6.0
 glow_enabled = true
 glow_intensity = 0.6
 glow_strength = 0.9
+adjustment_enabled = true
+adjustment_saturation = 0.76
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_water"]
 seed = 77
@@ -60,24 +66,24 @@ shader_parameter/shore_rect = Vector4(-23.5166, -26.1386, 47.2075, 55.6635)
 shader_parameter/shore_reach_meters = 8.0
 shader_parameter/surface_height_meters = 0.21
 shader_parameter/water_noise = SubResource("NoiseTexture2D_water")
-shader_parameter/deep_color = Color(0.02, 0.07, 0.11, 1)
-shader_parameter/lagoon_color = Color(0.04, 0.23, 0.28, 1)
-shader_parameter/shallow_color = Color(0.14, 0.47, 0.47, 1)
-shader_parameter/reef_color = Color(0.28, 0.22, 0.32, 1)
-shader_parameter/caustic_color = Color(0.62, 0.95, 0.88, 1)
-shader_parameter/foam_color = Color(0.9, 0.95, 0.9, 1)
+shader_parameter/deep_color = Color(0.012, 0.035, 0.05, 1)
+shader_parameter/lagoon_color = Color(0.035, 0.12, 0.15, 1)
+shader_parameter/shallow_color = Color(0.1, 0.26, 0.28, 1)
+shader_parameter/reef_color = Color(0.25, 0.06, 0.1, 1)
+shader_parameter/caustic_color = Color(0.46, 0.66, 0.7, 1)
+shader_parameter/foam_color = Color(0.82, 0.88, 0.9, 1)
 shader_parameter/caustic_world_size_meters = 9.0
 shader_parameter/caustic_speed = 0.05
-shader_parameter/caustic_strength = 0.2
+shader_parameter/caustic_strength = 0.08
 shader_parameter/reef_world_size_meters = 26.0
-shader_parameter/reef_coverage = 0.48
-shader_parameter/reef_strength = 0.5
+shader_parameter/reef_coverage = 0.32
+shader_parameter/reef_strength = 0.35
 shader_parameter/foam_width_meters = 0.3
 shader_parameter/swash_meters = 0.25
 shader_parameter/swash_speed = 0.9
 shader_parameter/ring_spacing_meters = 2.6
 shader_parameter/ring_speed_meters_per_second = 0.45
-shader_parameter/ring_strength = 0.22
+shader_parameter/ring_strength = 0.3
 shader_parameter/rock_color = Color(0.3, 0.27, 0.32, 1)
 shader_parameter/rock_light_color = Color(0.56, 0.5, 0.53, 1)
 shader_parameter/rock_ink_color = Color(0.21, 0.13, 0.15, 1)
@@ -145,10 +151,10 @@ shader_parameter/sand_texture = ExtResource("sand_texture")
 shader_parameter/alpha_cutoff = 0.5
 shader_parameter/cloud_noise = ExtResource("cloud_noise")
 shader_parameter/cloud_world_size_meters = 48.0
-shader_parameter/cloud_velocity_meters_per_second = Vector2(0.9, 0.35)
-shader_parameter/cloud_coverage = 0.45
+shader_parameter/cloud_velocity_meters_per_second = Vector2(2.4, 0.9)
+shader_parameter/cloud_coverage = 0.6
 shader_parameter/cloud_softness = 0.18
-shader_parameter/cloud_shadow_strength = 0.35
+shader_parameter/cloud_shadow_strength = 0.55
 
 [sub_resource type="ConvexPolygonShape3D" id="SplitIsland_South"]
 points = PackedVector3Array(-13.45, 0.21, -8.375, -13.45, -0.6, -8.375, -13.45, 0.21, -8.584, -13.45, -0.6, -8.584, -13.419, 0.21, -8.677, -13.419, -0.6, -8.677, -13.377, 0.21, -8.72, -13.377, -0.6, -8.72, -13.285, 0.21, -8.75, -13.285, -0.6, -8.75, -13.075, 0.21, -8.75, -13.075, -0.6, -8.75, -11.3, 0.21, -8.75, -11.3, -0.6, -8.75, -8, 0.21, -8.75, -8, -0.6, -8.75, -3.175, 0.21, -8.75, -3.175, -0.6, -8.75, 3.175, 0.21, -8.75, 3.175, -0.6, -8.75, 8, 0.21, -8.75, 8, -0.6, -8.75, 11.3, 0.21, -8.75, 11.3, -0.6, -8.75, 13.075, 0.21, -8.75, 13.075, -0.6, -8.75, 13.285, 0.21, -8.75, 13.285, -0.6, -8.75, 13.377, 0.21, -8.72, 13.377, -0.6, -8.72, 13.419, 0.21, -8.677, 13.419, -0.6, -8.677, 13.45, 0.21, -8.584, 13.45, -0.6, -8.584, 13.45, 0.21, -8.375, 13.45, -0.6, -8.375, 13.45, 0.21, -7, 13.45, -0.6, -7, 13.45, 0.21, -4.5, 13.45, -0.6, -4.5, 13.45, 0.21, -0.875, 13.45, -0.6, -0.875, 13.45, 0.21, 3.875, 13.45, -0.6, 3.875, 13.45, 0.21, 7.5, 13.45, -0.6, 7.5, 13.45, 0.21, 10, 13.45, -0.6, 10, 13.45, 0.21, 11.375, 13.45, -0.6, 11.375, 13.45, 0.21, 11.602, 13.45, -0.6, 11.602, 13.416, 0.21, 11.789, 13.416, -0.6, 11.789, 13.349, 0.21, 11.959, 13.349, -0.6, 11.959, 13.245, 0.21, 12.118, 13.245, -0.6, 12.118, 13.09, 0.21, 12.284, 13.09, -0.6, 12.284, 12.847, 0.21, 12.542, 12.847, -0.6, 12.542, 12.533, 0.21, 12.876, 12.533, -0.6, 12.876, 12.147, 0.21, 13.286, 12.147, -0.6, 13.286, 11.689, 0.21, 13.772, 11.689, -0.6, 13.772, 11.303, 0.21, 14.182, 11.303, -0.6, 14.182, 10.989, 0.21, 14.516, 10.989, -0.6, 14.516, 10.746, 0.21, 14.774, 10.746, -0.6, 14.774, 10.592, 0.21, 14.938, 10.592, -0.6, 14.938, 10.442, 0.21, 15.044, 10.442, -0.6, 15.044, 10.28, 0.21, 15.115, 10.28, -0.6, 15.115, 10.101, 0.21, 15.15, 10.101, -0.6, 15.15, 9.875, 0.21, 15.15, 9.875, -0.6, 15.15, 8.5, 0.21, 15.15, 8.5, -0.6, 15.15, 6, 0.21, 15.15, 6, -0.6, 15.15, 2.375, 0.21, 15.15, 2.375, -0.6, 15.15, -2.375, 0.21, 15.15, -2.375, -0.6, 15.15, -6, 0.21, 15.15, -6, -0.6, 15.15, -8.5, 0.21, 15.15, -8.5, -0.6, 15.15, -9.875, 0.21, 15.15, -9.875, -0.6, 15.15, -10.101, 0.21, 15.15, -10.101, -0.6, 15.15, -10.28, 0.21, 15.115, -10.28, -0.6, 15.115, -10.442, 0.21, 15.044, -10.442, -0.6, 15.044, -10.592, 0.21, 14.938, -10.592, -0.6, 14.938, -10.746, 0.21, 14.774, -10.746, -0.6, 14.774, -10.989, 0.21, 14.516, -10.989, -0.6, 14.516, -11.303, 0.21, 14.182, -11.303, -0.6, 14.182, -11.689, 0.21, 13.772, -11.689, -0.6, 13.772, -12.147, 0.21, 13.286, -12.147, -0.6, 13.286, -12.533, 0.21, 12.876, -12.533, -0.6, 12.876, -12.847, 0.21, 12.542, -12.847, -0.6, 12.542, -13.09, 0.21, 12.284, -13.09, -0.6, 12.284, -13.245, 0.21, 12.118, -13.245, -0.6, 12.118, -13.349, 0.21, 11.959, -13.349, -0.6, 11.959, -13.416, 0.21, 11.789, -13.416, -0.6, 11.789, -13.45, 0.21, 11.602, -13.45, -0.6, 11.602, -13.45, 0.21, 11.375, -13.45, -0.6, 11.375, -13.45, 0.21, 10, -13.45, -0.6, 10, -13.45, 0.21, 7.5, -13.45, -0.6, 7.5, -13.45, 0.21, 3.875, -13.45, -0.6, 3.875, -13.45, 0.21, -0.875, -13.45, -0.6, -0.875, -13.45, 0.21, -4.5, -13.45, -0.6, -4.5, -13.45, 0.21, -7, -13.45, -0.6, -7)
@@ -162,12 +168,12 @@ points = PackedVector3Array(-13.15, 0.21, -16.975, -13.15, -0.6, -16.975, -13.15
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_m3rhc"]
 resource_local_to_scene = true
 shader = ExtResource("grade_shader")
-shader_parameter/exposure = 1.0
-shader_parameter/saturation = 0.98
-shader_parameter/shadow_tint = Color(0.9, 0.98, 1, 1)
-shader_parameter/highlight_tint = Color(1.07, 0.97, 0.9, 1)
-shader_parameter/vignette_color = Color(0.02, 0.09, 0.12, 1)
-shader_parameter/vignette_strength = 0.3
+shader_parameter/exposure = 0.88
+shader_parameter/saturation = 0.8
+shader_parameter/shadow_tint = Color(0.84, 0.92, 1.04, 1)
+shader_parameter/highlight_tint = Color(0.98, 0.97, 0.96, 1)
+shader_parameter/vignette_color = Color(0.01, 0.04, 0.06, 1)
+shader_parameter/vignette_strength = 0.4
 
 [sub_resource type="Resource" id="PotionDrop"]
 script = ExtResource("item_drop")
@@ -198,6 +204,21 @@ spawns = Array[ExtResource("raid_spawn")]([SubResource("AmbushW1_1"), SubResourc
 [sub_resource type="BoxShape3D" id="AmbushArea"]
 size = Vector3(16.015076, 5, 15.260132)
 
+[sub_resource type="ShaderMaterial" id="gx_dark_material"]
+render_priority = 100
+shader = ExtResource("gx_dark")
+shader_parameter/darkness_color = Color(0.004, 0.009, 0.015, 1)
+shader_parameter/center = Vector2(0.1, 0.7)
+shader_parameter/inner_radii = Vector2(14.8, 17.0)
+shader_parameter/fade_meters = 20.0
+shader_parameter/fade_curve = 0.8
+shader_parameter/max_darkness = 1.0
+shader_parameter/clear_corridor = Vector4(0, 0, 0, 0)
+shader_parameter/corridor_feather = 12.0
+shader_parameter/corridor_darkness = 0.18
+
+[sub_resource type="QuadMesh" id="gx_dark_quad"]
+
 [node name="room_21" unique_id=1798862266 instance=ExtResource("1_base")]
 editor_description = "Anchor Post Beach: hermit crabs buried in the sand rise around Foxy when he crosses the middle (an ambush that does not lock the room). In the north-west a chest sits on an islet that only the Tide Grapple reaches (posts on both sides): seen early, taken later."
 open_exits = 7
@@ -210,8 +231,8 @@ environment = SubResource("Environment_2g4hw")
 
 [node name="DirectionalLight3D" parent="General" parent_id_path=PackedInt32Array(461960862) index="1" unique_id=1545493744]
 transform = Transform3D(0.38176, 0.569032, -0.728328, 0, 0.788011, 0.615661, 0.924261, -0.235035, 0.300831, 0, 14, 12)
-light_color = Color(1, 0.92, 0.84, 1)
-light_energy = 1.15
+light_color = Color(0.74, 0.8, 0.88, 1)
+light_energy = 0.72
 shadow_enabled = true
 shadow_opacity = 0.65
 directional_shadow_mode = 0
@@ -406,6 +427,27 @@ script = ExtResource("random_props")
 spawn_positions = PackedVector3Array(-12.46, 0, -7.07, -7.16, 0, -7.41, -4.42, 0, -7.29, -1.72, 0, -7.21, 0.99, 0, -7.2, 3.7, 0, -7.26, 6.42, 0, -7.37, 9.26, 0, -7.51, 12.14, 0, -7.65, 12.36, 0, -4.96, 11.9, 0, 6.1, 11.94, 0, 8.78, 11.81, 0, 11.53, 9.88, 0, 13.45, 7.28, 0, 14.07, 4.49, 0, 13.84, -3.1, 0, 13.73, -5.77, 0, 13.95, -8.56, 0, 14.17, -10.64, 0, 12.68, -12.01, 0, 10.53, -11.92, 0, 7.87, -11.91, 0, 5.22, -11.98, 0, 2.53, -12.11, 0, -0.24, -12.26, 0, -3.02, -12.41, 0, -5.97, -1.09, 0, -8.63, -1.53, 0, -10.81, 3.54, 0, -13.81, 5.77, 0, -13.26, 7.55, 0, -13.47, 9.69, 0, -13.18, 11.51, 0, -11.47, 12.02, 0, -9.2, 9.48, 0, -9.06, 7.1, 0, -9.63, 5.47, 0, -9.64, 3.06, 0, -9.06, 0.2, 0, -8.73)
 fixed_spawn_count = 10
 prop_scenes = Array[PackedScene]([ExtResource("seaweed_1"), ExtResource("seaweed_2"), ExtResource("seaweed_3")])
+
+[node name="Storm" type="Node3D" parent="." node_paths=PackedStringArray("stage")]
+editor_description = "Forewarns the storm zone: sparse lightning during the ambush."
+script = ExtResource("gx_director")
+profile = ExtResource("gx_profile")
+stage = NodePath("../Ambush/Stage")
+initial_delay_seconds = 2.5
+min_interval_seconds = 4.5
+max_interval_seconds = 6.5
+strikes_per_volley = 1
+
+[node name="Weather" parent="." node_paths=PackedStringArray("storm", "sun") instance=ExtResource("gx_weather")]
+storm = NodePath("../Storm")
+sun = NodePath("../General/DirectionalLight3D")
+
+[node name="RoomDarkness" type="MeshInstance3D" parent="."]
+editor_description = "Storm dark around the beach, matching the storm zone below."
+material_override = SubResource("gx_dark_material")
+cast_shadow = 0
+custom_aabb = AABB(-500, -500, -500, 1000, 1000, 1000)
+mesh = SubResource("gx_dark_quad")
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

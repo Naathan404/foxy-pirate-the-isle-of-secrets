@@ -48,7 +48,7 @@ Thời tiết nặng dần khi đi sâu vào vòng phía nam, còn vòng phía b
 | Mũi Bão | `28`, `29`, `30`, `31` | Bão thật: mưa nặng, gợn mưa, chớp khi sét giáng, biển đen | Mỗi phòng dùng sét một kiểu |
 | Ngục Rèn | `32`, `33`, `34` | Khói than: viền tối ấm, tàn lửa bay, tro rơi | Trại tù nơi Blubberbeard giam Master Tortuga |
 
-Phòng Raid (`25`, `28`, `31`, `34`) giữ biển đỏ theo ngôn ngữ màu, được làm sẫm theo vùng.
+Phòng Raid vùng nam và bãi xỉ (`25`, `28`, `31`, `34`) giữ biển đỏ theo ngôn ngữ màu, được làm sẫm theo vùng.
 
 ## Nội dung từng phòng
 
@@ -61,7 +61,7 @@ Phòng Raid (`25`, `28`, `31`, `34`) giữ biển đỏ theo ngôn ngữ màu, �
 | `room_29` | **Chuyến Bè Giữa Bão** | Một bè lớn chở Foxy giữa bờ tây và bến đông, mỗi chiều vòng ra biển (nam khi đi, bắc khi về), khoảng 12 s. Sét chỉ đánh lên boong khi bè đang chạy, vòng trôi theo bè; hai Barrel trên bờ tây bắn vào tuyến bè. Cần trên boong cho bè chạy, cần ở mỗi bến gọi bè về. | Trái `28`, phải `30`, trên `21` |
 | `room_30` | **Bãi Hàng Kẹp Lửa** | Phục kích không khóa cửa. Bảy thùng hàng thành ba cụm chỗ nấp; Barrel bắn chéo từ bờ bắc rồi từ bờ nam. Bão nổi theo trận phục kích và **phá dần thùng hàng** trong vòng sét, nên chỗ nấp vơi đi và người chơi phải tiến lên. | Trái `29`, phải `31` |
 | `room_31` | **Mắt Bão** (Raid, đỏ) | Trận cuối vùng bão trên một đảo. Đợt 1 tới theo nước rút, đợt 2 vòng xương vây Foxy, đợt 3 Elite Crab trồi giữa vòng vết sét. Bão leo thang theo đợt: 1, rồi 2, rồi 3 vòng mỗi lượt. Rương xuất hiện ở tâm. | Trái `30`, trên `23` |
-| `room_32` | **Sân Ngục** | Hai dãy song sắt cắt ngang sân, mỗi dãy có **một đoạn gỉ** phá được. Phá dãy nam, đi dọc hành lang buồng giam, phá dãy bắc để vào sân trong. Lính canh xương phục kích ở sân nam; hai Barrel bắn từ sân trong, song sắt nguyên chặn đạn. | Dưới `11`, phải `33` |
+| `room_32` | **Sân Ngục** (Raid) | Hai dãy song sắt cắt ngang sân, mỗi dãy có **một đoạn gỉ** phá được. Phá dãy nam, đi dọc hành lang buồng giam, phá dãy bắc để vào sân trong. Lính canh xương phục kích ở sân nam; hai Barrel bắn từ sân trong, song sắt nguyên chặn đạn. Lính canh trồi lên thì cổng đá chặn cả hai cầu tàu; dọn xong cổng mở và rương vàng (8–13) hiện ở sân nam. | Dưới `11`, phải `33` |
 | `room_33` | **Lò Rèn Ngục** | Phòng cốt truyện, không quái. Master Tortuga bị Blubberbeard xích ở đe trước lò rèn hải tặc treo cờ đầu lâu râu; buồng giam song sắt có cửa đã bung, thùng vũ khí rèn cho hải tặc, đuốc và ánh lò. Lần nói chuyện đầu là cuộc giải cứu: Tortuga về Castaway Cove. | Trái `32`, phải `34` |
 | `room_34` | **Bãi Xỉ** (Raid, đỏ) | Bãi đổ xỉ của lò rèn. Trong trận, **khe xỉ phun theo nhịp cố định** 2,8 s: hàng bắc, hàng giữa (chừa tâm), hàng nam, rồi chéo. Vị trí khe là vết cháy trên nền, nên nhịp học được. Đợt cuối là Elite Hermit chặn đường về vườn `14`. | Trái `33`, dưới `14` |
 

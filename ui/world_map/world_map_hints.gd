@@ -8,7 +8,7 @@ const FONT_SIZE := 22
 const ARROWS := preload("res://assets/ui/HUD_Fox/Keys/key_arrows.svg")
 const ENTER := preload("res://assets/ui/HUD_Fox/Keys/key_space.svg")
 const MAP_KEY := preload("res://assets/ui/HUD_Fox/Keys/key_m.svg")
-const ESCAPE := preload("res://assets/ui/HUD_Fox/Keys/key_escape.svg")
+const ESCAPE := preload("res://assets/ui/HUD_Fox/mouse_right.svg")
 const LEFT_MOUSE := preload("res://assets/ui/HUD_Fox/mouse_left.svg")
 const RIGHT_MOUSE := preload("res://assets/ui/HUD_Fox/mouse_right.svg")
 const WHEEL := preload("res://assets/ui/HUD_Fox/mouse_wheel.svg")
@@ -34,7 +34,7 @@ func show_biome() -> void:
 	_clear()
 	_add_hint([WHEEL], "Zoom")
 	_add_hint([DRAG], "Pan")
-	_add_hint([ESCAPE, RIGHT_MOUSE], "Back")
+	_add_hint([RIGHT_MOUSE], "Back")
 	_add_hint([MAP_KEY], "Close")
 
 

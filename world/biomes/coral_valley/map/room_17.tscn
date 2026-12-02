@@ -27,6 +27,8 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_2.tscn" id="seaweed_2"]
 
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_3.tscn" id="seaweed_3"]
+[ext_resource type="Script" path="res://world/gimmick/storm/storm_director.gd" id="gx_director"]
+[ext_resource type="Resource" path="res://world/gimmick/storm/profiles/water_geyser_narrow.tres" id="gx_profile"]
 
 [sub_resource type="Environment" id="Environment_8g8ua"]
 resource_local_to_scene = true
@@ -369,6 +371,34 @@ script = ExtResource("random_props")
 spawn_positions = PackedVector3Array(-10.73, 0, -12.17, -8.31, 0, -13.5, -5.46, 0, -13.73, 3.96, 0, -13.65, 6.78, 0, -13.66, 9.6, 0, -13.12, 11.57, 0, -11.06, 10.19, 0, -9.31, 7.38, 0, -8.38, 4.69, 0, -7.69, 2.32, 0, -7.17, -6.88, 0, -3.44, -12.07, 0, -4.57, -11.93, 0, -7.31, -11.52, 0, -9.98, -2.68, 0, 3.39, 4.39, 0, 0.57, 7.08, 0, -0.09, 11.54, 0, 10.04, 10.85, 0, 12.55, 8.58, 0, 13.8, 5.77, 0, 14, 3.07, 0, 13.83, 0.72, 0, 13.62, -1.45, 0, 13.69, -3.94, 0, 13.9, -6.7, 0, 13.96, -9.49, 0, 13.58, -11.4, 0, 11.66, -11.9, 0, 9, -8.02, 0, 5.46, -5.55, 0, 4.48, -3.26, 0, 3.64)
 fixed_spawn_count = 10
 prop_scenes = Array[PackedScene]([ExtResource("seaweed_1"), ExtResource("seaweed_2"), ExtResource("seaweed_3")])
+
+[node name="Geysers" type="Node3D" parent="."]
+editor_description = "Sea geysers. Each child group erupts together, in this order."
+
+[node name="North" type="Node3D" parent="Geysers"]
+
+[node name="Geyser0" type="Marker3D" parent="Geysers/North"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.21, -5.0)
+
+[node name="Middle" type="Node3D" parent="Geysers"]
+
+[node name="Geyser0" type="Marker3D" parent="Geysers/Middle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.21, -1.8)
+
+[node name="South" type="Node3D" parent="Geysers"]
+
+[node name="Geyser0" type="Marker3D" parent="Geysers/South"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.21, 1.5)
+
+[node name="GeyserDirector" type="Node3D" parent="." node_paths=PackedStringArray("pattern_groups")]
+editor_description = "Teaches geysers: three vents on the sandbar erupt north to south."
+script = ExtResource("gx_director")
+profile = ExtResource("gx_profile")
+targeting = 2
+initial_delay_seconds = 1.5
+min_interval_seconds = 1.5
+max_interval_seconds = 1.5
+pattern_groups = [NodePath("../Geysers/North"), NodePath("../Geysers/Middle"), NodePath("../Geysers/South")]
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

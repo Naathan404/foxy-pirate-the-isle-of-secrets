@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dqk1085co4d4"]
 
 [ext_resource type="PackedScene" uid="uid://p0q25uhsjrb3" path="res://world/biomes/coral_valley/base_scenes/base_medium_room.tscn" id="1_base"]
+[ext_resource type="Shader" uid="uid://cql5r6tv66hni" path="res://world/components/arena_darkness.gdshader" id="arena_darkness_shader"]
 [ext_resource type="PackedScene" uid="uid://d2iseqdcsafil" path="res://world/effects/room_atmosphere.tscn" id="atmosphere"]
 [ext_resource type="PackedScene" path="res://world/gimmick/raid/ground_burst_effect.tscn" id="burst_effect"]
 [ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]
@@ -10,7 +11,6 @@
 [ext_resource type="Script" uid="uid://bmmcdjskrqbrf" path="res://world/objects/chest_item_drop.gd" id="item_drop"]
 [ext_resource type="Shader" uid="uid://btxo4dd57xuff" path="res://world/biomes/coral_valley/ground/coral_lagoon.gdshader" id="lagoon_shader"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/wood_log.tscn" id="lm_wood_log"]
-[ext_resource type="Texture2D" uid="uid://gy64enjv88tx" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_left.png" id="pier_left"]
 [ext_resource type="PackedScene" path="res://world/gimmick/raid/raid_boulder_gate.tscn" id="raid_gate"]
 [ext_resource type="Script" uid="uid://272oomdwm4lc" path="res://world/gimmick/raid/raid_lockdown.gd" id="raid_lockdown"]
 [ext_resource type="Script" uid="uid://dqrqag8qre3v0" path="res://world/gimmick/raid/raid_spawn_spec.gd" id="raid_spawn"]
@@ -27,7 +27,6 @@
 [ext_resource type="PackedScene" path="res://gameplay/enemies/coral_skeleton/elite_coral_skeleton.tscn" id="tide_elite_skeleton"]
 [ext_resource type="PackedScene" uid="uid://cc1ru3vys4du" path="res://gameplay/enemies/coral_skeleton/coral_skeleton.tscn" id="tide_skeleton"]
 [ext_resource type="PackedScene" uid="uid://f5db4eqg3ocu" path="res://world/objects/treasure_chest.tscn" id="treasure_chest"]
-[ext_resource type="Shader" uid="uid://cql5r6tv66hni" path="res://world/components/arena_darkness.gdshader" id="arena_darkness_shader"]
 
 [sub_resource type="Environment" id="Environment_6f7r5"]
 resource_local_to_scene = true
@@ -253,7 +252,7 @@ render_priority = 100
 shader = ExtResource("arena_darkness_shader")
 shader_parameter/darkness_color = Color(0.012, 0.006, 0.03, 1)
 shader_parameter/center = Vector2(0.1, 0.6)
-shader_parameter/inner_radii = Vector2(17.5, 20.0)
+shader_parameter/inner_radii = Vector2(17.5, 20)
 shader_parameter/fade_meters = 20.0
 shader_parameter/fade_curve = 0.8
 shader_parameter/max_darkness = 1.0
@@ -343,7 +342,6 @@ disabled = true
 [node name="Sprite3D" parent="Exits/LeftPath" parent_id_path=PackedInt32Array(192273160) index="0" unique_id=1887481611]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 1, 0.116, 0)
 shaded = true
-texture = ExtResource("pier_left")
 
 [node name="CollisionShape3D" parent="Exits/LeftPath/StaticBody3D" parent_id_path=PackedInt32Array(192273160, 2124921856) index="0" unique_id=1059153531]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07182312, -0.38388157, -0.9540329)
@@ -408,7 +406,7 @@ ground_shadow = true
 
 [node name="TreasureChest" parent="." index="8" unique_id=789321807 instance=ExtResource("treasure_chest")]
 editor_description = "Secret reward of the hidden cove."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0.252, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, -0.04040894, 0)
 gold_min = 30
 gold_max = 50
 item_drops = Array[ExtResource("item_drop")]([SubResource("HarpoonDrop")])
@@ -452,7 +450,7 @@ room = NodePath("../..")
 stages = [NodePath("../Stage")]
 gates = [NodePath("../../RaidGateWest")]
 
-[node name="RoomDarkness" type="MeshInstance3D" parent="." index="11"]
+[node name="RoomDarkness" type="MeshInstance3D" parent="." index="11" unique_id=1321087645]
 editor_description = "Hidden treasure cave: the violet dark closes in around the chest island. World-space darkness: a full-screen pass that darkens each pixel by its distance from the island (arena_darkness.gdshader). Tune inner_radii, fade_meters, max_darkness on the material."
 material_override = SubResource("RoomDarknessMaterial")
 cast_shadow = 0

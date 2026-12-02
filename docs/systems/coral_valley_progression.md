@@ -43,7 +43,7 @@ gần nhất là `room_05`.
 | `ExitSeal` | `exit_seal.gd` | Giữ một cửa của phòng đóng tới khi được mở, rồi nhớ bằng `open_flag`. Lúc đóng: tắt chuyển phòng, tường biên khép qua lối đi, và (tùy chọn) dựng `RaidBoulderGate` trên cầu tàu hoặc giấu luôn cầu tàu. Gán `breakable` (một `DestructibleProp`) thì phá vật đó là mở cửa. |
 | `TidePearlGate` | `tide_pearl_gate.gd` / `.tscn` | Một `ExitSeal` có bệ đá, ba hốc ngọc và vùng tương tác. Đếm và lấy ngọc từ `Inventory`. |
 | `TrialAltar` | `trial_altar.gd` / `.tscn` | Bệ giữ một ngọc (`pearl_flag`), tùy chọn một Charm (`charm_item`). Gán `raid` (`RaidLockdown`) thì bệ chìm dưới đất tới khi Raid dọn xong. Lúc chìm, thân bệ rời không gian vật lý nên không chặn điểm quái trồi. |
-| `SecretReefWall` | `secret_reef_wall.tscn` | Vách đá nứt có ánh lấp lánh, nhiều máu, dùng làm `breakable` cho lối bí mật (`room_11`). |
+| `SecretReefWall` | `secret_reef_wall.tscn` / `.gd` | Dãy đá nứt rộng bằng miệng cầu tàu, có ánh lấp lánh, dùng làm `breakable` cho lối bí mật (`room_11`). Là một `DestructibleProp` chung một thanh máu: đánh vào đâu cũng tính, `extra_rocks` cùng nảy, đổ bóng và vỡ với tảng giữa (`visual_root`). |
 | Vật phẩm | `data/items/quest/tide_pearl.tres` | "Tide Pearl", loại nhiệm vụ, tối đa 3. |
 
 `BaseRoom` có thêm `set_exit_sealed(direction, sealed, hide_path)` và `is_exit_sealed(direction)`:

@@ -1,11 +1,12 @@
 class_name StormStrikeProfile
 extends Resource
 ## How one kind of telegraphed ground strike looks and hurts: a lightning bolt from the storm,
-## or a slag vent erupting under the forge. Directors and rods share a profile, so a room tunes
+## a slag vent erupting under the forge,
+## or a sea geyser. Directors and rods share a profile, so a room tunes
 ## its hazard in one place. Strikes never pick a side: Foxy and enemies inside the circle are
 ## both hit, which is what lets the player turn the storm against the enemies.
 
-enum Look { LIGHTNING, EMBER_VENT }
+enum Look { LIGHTNING, EMBER_VENT, WATER_GEYSER }
 
 @export var look: Look = Look.LIGHTNING
 

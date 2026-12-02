@@ -1,6 +1,7 @@
-# Sét, khe xỉ, thời tiết và bè
+# Sét, khe xỉ, mạch nước phun, thời tiết và bè
 
-Hệ hazard có báo trước dùng cho các vùng thời tiết của Coral Valley (`room_25`–`room_34`).
+Hệ hazard có báo trước dùng cho các vùng thời tiết của Coral Valley (`room_25`–`room_34`) và
+các phòng phía nam `17`, `18`, `21`, `22`.
 Code nằm ở `world/gimmick/storm/`, `world/effects/weather/` và `world/gimmick/raid/raft_landing.gd`.
 
 ## Luật chơi
@@ -37,18 +38,21 @@ Profile dùng chung trong `world/gimmick/storm/profiles/`:
 | `rod_lightning` | `27` (mở màn), `28` | Vòng 3,4 m, báo 2,2 s, **tia phụ** sang tối đa 3 quái trong 6,5 m (75% sát thương, không bao giờ nhảy sang Foxy) |
 | `raft_lightning` | `29` | Vòng 1,4 m cho sàn bè 5 × 5 m, không đẩy lùi |
 | `slag_vent` | `34` | Cột lửa xỉ, vòng 1,6 m, báo 1,3 s |
+| `water_geyser` | `18` | Mạch nước phun, vòng 1,7 m, báo 1,3 s, sát thương nhẹ (0,5), hất mạnh |
+| `water_geyser_narrow` | `17` | Như trên, báo 1,2 s, không đẩy lùi vì doi cát hẹp |
 
 ## StormDirector
 
 | Chế độ (`targeting`) | Cách chọn chỗ | Phòng |
 | --- | --- | --- |
-| `AROUND_PLAYER` | Cú đầu đón đầu hướng chạy của Foxy (`lead_fraction`), các cú sau rải quanh trong `scatter_radius_meters`, cách nhau `min_separation_meters`. Chỉ đặt trên nền đi được | `27`, `29`, `30`, `31` |
-| `RODS` | Mỗi lượt một cột khác cột trước | `28` |
-| `PATTERN` | Mỗi nhóm `Marker3D` trong `pattern_groups` phun cùng lúc, lần lượt theo thứ tự | `34` |
+| `AROUND_PLAYER` | Cú đầu đón đầu hướng chạy của Foxy (`lead_fraction`), các cú sau rải quanh trong `scatter_radius_meters`, cách nhau `min_separation_meters`. Chỉ đặt trên nền đi được | `21`, `27`, `29`, `30`, `31` |
+| `RODS` | Mỗi lượt một cột khác cột trước | `22`, `28` |
+| `PATTERN` | Mỗi nhóm `Marker3D` trong `pattern_groups` phun cùng lúc, lần lượt theo thứ tự | `17`, `18`, `34` |
 
 Tùy chọn:
 
 - `stage`: chỉ chạy trong lúc stage Raid/phục kích đánh; tắt khi dọn xong.
+- `first_wave`: cùng với `stage`, bão chỉ bắt đầu từ đợt này (`22`: đợt 3). Mặc định 1.
 - `only_while_travelling`: chỉ đánh khi bệ/bè đang chạy (`29`). Cú đánh rơi trên boong được gắn
   vào bè nên vòng trôi theo bè.
 - `strikes_by_wave`, `interval_by_wave`: bão dày dần theo số thứ tự đợt của `stage` (`31`).
@@ -61,7 +65,7 @@ Tùy chọn:
 | Preset | Phòng | Nội dung |
 | --- | --- | --- |
 | `drizzle_weather` | `25`, `26`, `27` | Vignette nhẹ, mưa thưa, chớp xa hiếm |
-| `storm_weather` | `28`–`31` | Vignette nặng, bầu trời đè phía trên, mưa dày, gợn mưa trên đất |
+| `storm_weather` | `21`, `22`, `28`–`31` | Vignette nặng, bầu trời đè phía trên, mưa dày, gợn mưa trên đất |
 | `ember_weather` | `32`–`34` | Viền tối ấm, khói than bốc từ dưới, tàn lửa bay lên, tro rơi |
 
 Mưa và tàn lửa là hạt 3D trong thế giới; lớp phủ màn hình không vẽ vệt mưa. Gán `storm` để
@@ -84,7 +88,10 @@ Bè là `MovingPlatform` chế độ route, sprite `assets/sprites/biomes/coral_
 
 ## Âm thanh và art
 
-`assets/audio/world/thunder_crack.wav` và `slag_burst.wav` được tổng hợp bằng numpy (tiếng
+Phòng có sét luôn âm u: `21` và `22` dùng môi trường, nắng, màu biển, bóng mây, grade, mưa bão
+và `RoomDarkness` theo `30` và `28` (`22` giữ biển đỏ, làm sẫm).
+
+`assets/audio/world/thunder_crack.wav`, `slag_burst.wav` và `water_geyser.wav` được tổng hợp bằng numpy (tiếng
 nổ, tiếng ầm, tiếng phun); thay bằng âm thật khi có. Sprite cột thu lôi, bè, song sắt, cột xích
 và cờ hải tặc vẽ bằng PIL theo nét mực của game; vết sét trên nền là lớp `fulgurites` của
 `bake_ground.py`.

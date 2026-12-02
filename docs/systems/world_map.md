@@ -44,7 +44,7 @@ Sync chỉ chạy trong editor (đọc thư mục `res://`); game chỉ đọc f
 - `BiomeMapData`: `biome_id` (trùng tên thư mục), `display_name`, `world_cell`
   (Hub ở `(0, 0)`), `accent`, `unlock_flag`, `rooms`.
 - `RoomMapData`: `scene_path`, `cell` (x sang phải, y xuống dưới), `hidden`, `marker`
-  (`NONE`, `CHECKPOINT`, `NPC`), `exits` (hướng → scene đích) và `safe_room` (theo
+  (`NONE`, `CHECKPOINT`, `NPC`, `BLACK_MARKET`), `exits` (hướng → scene đích) và `safe_room` (theo
   `BaseRoom.safe_room` của scene); hai trường sau do sync ghi.
 - Phòng mới lấy marker từ metadata `room_role` của scene: `Checkpoint` → checkpoint,
   `NPC...` → NPC. Phòng đã có trên bản đồ giữ marker đã chỉnh.
@@ -54,6 +54,18 @@ Lưới là ô vuông đều, nhưng phòng nối nhau không bắt buộc nằm
 ra khỏi cửa, trượt ngang dọc khe giữa các ô (chỉ gấp khúc vuông góc, không bao giờ chéo)
 rồi vào phòng kia. Khi ô mong muốn đã có phòng,
 sync đặt phòng mới lệch sang bên hoặc xa thêm một ô.
+
+Riêng Hub dùng footprint có kích thước khác nhau để thể hiện diện tích: `Castaway Cove`
+ở giữa rộng 3.8 × 2.8 ô, `Silas Tent` và `Castaway Grove` mỗi nhánh 1 × 1 ô, lần lượt
+ở cell `(0, -2)` và `(0, 2)`. Tỉ lệ diện tích trên sơ đồ khoảng 10.6:1, không phải bản
+đo địa hình. Cấu trúc này hiện cả ở đảo thu nhỏ lẫn tầng phòng, có đường nối tới Cove;
+tên ba khu hiện dưới từng vùng đã khám phá trong tầng phòng.
+
+`RoomMapData.display_size` (mặc định `Vector2.ONE`) và `display_name` (mặc định rỗng)
+được cấu hình trong `world_map.tres`, giữ qua Sync thường. Canvas tính khung bao và mũi
+tên ra biome theo footprint; marker giữ kích thước dễ đọc thay vì phóng theo vùng lớn.
+Các phòng Coral Valley giữ kích thước ô vuông như trước. Re-layout all vẫn chủ động
+xếp lại cell, nên sau thao tác đó cần đặt lại cell của hai nhánh Hub nếu muốn giữ sơ đồ này.
 
 ## Trạng thái hiển thị
 
@@ -85,6 +97,20 @@ phòng khi đã thăm, và chấm lửa trên đảo thu nhỏ. Cờ này lấy 
 chỉnh tay. Chú thích (Safe room, You are here, Explored, Unexplored) hiện ở góc dưới trái
 của tầng phòng. Các màu và độ trôi của mây chỉnh trong Inspector của Canvas
 (`safe_room_color`, `cloud_color`, `cloud_drift_*`).
+
+Phòng có Silas dùng marker `BLACK_MARKET` (giá trị 3, giữ nguyên các ID marker cũ):
+icon đồng xu đầu lâu lấy từ Buy của Shop qua `assets/ui/map/black_market_icon.tres`. Áp dụng
+cho Coral Valley `room_19` và Hub `silas_tent`, chỉ hiện sau khi phòng đã được khám phá.
+Tầng thế giới thu nhỏ dùng chấm vàng để giữ dễ đọc; chú thích tầng phòng có mục
+`Silas / Black market`. Hai scene có metadata `room_role = "NPCSilas"`, nên Sync nhận
+đúng ký hiệu khi tạo mới dữ liệu phòng và vẫn giữ marker đã chỉnh ở các lần Sync sau.
+
+Checkpoint và huy hiệu safe room dùng nét lửa có sẵn trong bộ Charm, qua
+`assets/ui/map/checkpoint_icon.tres`; không dùng hình thoi hoặc đĩa viền vàng.
+Hai icon giữ đúng tỉ lệ ảnh, cắt phần trong suốt bằng AtlasTexture và có nét mực tối
+mỏng để rõ trên nền phòng. Phòng checkpoint không vẽ thêm một huy hiệu lửa thứ hai.
+Khi đang ở phòng có marker Silas/checkpoint, viền vị trí vẫn nhấp nháy nhưng bỏ chấm
+tròn ở giữa để không đè lên hình.
 
 ## Tiến trình và cờ cốt truyện
 

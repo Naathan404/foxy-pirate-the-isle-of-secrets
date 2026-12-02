@@ -35,7 +35,7 @@ destructible_drop_chance_cap = 0.03
 open_exits = 4
 down_destination_scene = "res://world/biomes/hub/map/castaway_cove.tscn"
 down_destination_trigger_id = &"hub_to_silas"
-metadata/room_role = "NPC2"
+metadata/room_role = "NPCSilas"
 
 [node name="WorldEnvironment" parent="General" parent_id_path=PackedInt32Array(461960862) index="0" unique_id=212262502]
 environment = SubResource("SilasNight")

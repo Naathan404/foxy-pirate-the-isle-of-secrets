@@ -50,6 +50,8 @@
 [ext_resource type="Script" path="res://world/objects/room_edge_fence.gd" id="edge_fence"]
 
 [ext_resource type="PackedScene" path="res://world/gimmick/raid/raid_boulder_gate.tscn" id="ngate"]
+[ext_resource type="Script" path="res://world/gimmick/storm/storm_director.gd" id="gx_director"]
+[ext_resource type="Resource" path="res://world/gimmick/storm/profiles/water_geyser.tres" id="gx_profile"]
 
 [sub_resource type="Environment" id="Environment_84lhg"]
 resource_local_to_scene = true
@@ -641,6 +643,47 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 0.1, 0)
 
 [node name="ExpansionGateRight" parent="." instance=ExtResource("ngate")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72.36115000000001, 0.1, 0)
+
+[node name="Geysers" type="Node3D" parent="."]
+editor_description = "Sea geysers. Each child group erupts together, in this order."
+
+[node name="Diagonal" type="Node3D" parent="Geysers"]
+
+[node name="Geyser0" type="Marker3D" parent="Geysers/Diagonal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.5, 0.21, -6.0)
+
+[node name="Geyser1" type="Marker3D" parent="Geysers/Diagonal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.5, 0.21, 7.0)
+
+[node name="CounterDiagonal" type="Node3D" parent="Geysers"]
+
+[node name="Geyser0" type="Marker3D" parent="Geysers/CounterDiagonal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.5, 0.21, -6.0)
+
+[node name="Geyser1" type="Marker3D" parent="Geysers/CounterDiagonal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.5, 0.21, 7.0)
+
+[node name="Spine" type="Node3D" parent="Geysers"]
+
+[node name="Geyser0" type="Marker3D" parent="Geysers/Spine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.0, 0.21, -8.5)
+
+[node name="Geyser1" type="Marker3D" parent="Geysers/Spine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.0, 0.21, 0.5)
+
+[node name="Geyser2" type="Marker3D" parent="Geysers/Spine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.0, 0.21, 9.5)
+
+[node name="GeyserDirector" type="Node3D" parent="." node_paths=PackedStringArray("stage", "pattern_groups")]
+editor_description = "East island only, and only while its raid fights."
+script = ExtResource("gx_director")
+profile = ExtResource("gx_profile")
+targeting = 2
+stage = NodePath("../IslandRaid/EastStage")
+initial_delay_seconds = 2.0
+min_interval_seconds = 2.8
+max_interval_seconds = 2.8
+pattern_groups = [NodePath("../Geysers/Diagonal"), NodePath("../Geysers/CounterDiagonal"), NodePath("../Geysers/Spine")]
 
 [editable path="Exits/DownPath"]
 

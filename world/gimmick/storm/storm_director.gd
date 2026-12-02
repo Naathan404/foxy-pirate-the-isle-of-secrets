@@ -30,6 +30,8 @@ const CARRIER_PROBE_METERS := 0.5
 @export var autostart: bool = true
 ## When set, the storm runs only while this raid stage is fighting.
 @export var stage: RaidStage
+## With `stage`: stay calm until this wave starts (1 = as soon as the stage starts).
+@export_range(1, 16) var first_wave: int = 1
 ## When set, volleys only fire while this platform is travelling (a raft out at sea).
 @export var only_while_travelling: MovingPlatform
 ## Optional escalation with `stage`: entry N sets `strikes_per_volley` when wave N+1 starts.
@@ -81,7 +83,8 @@ func _ready() -> void:
 		push_error("StormDirector: assign a StormStrikeProfile.")
 		return
 	if stage != null:
-		stage.started.connect(start)
+		if first_wave <= 1:
+			stage.started.connect(start)
 		stage.cleared.connect(stop)
 		stage.wave_started.connect(_on_wave_started)
 	elif autostart:
@@ -136,6 +139,8 @@ func stop() -> void:
 
 ## The storm thickens as the raid goes on (see `strikes_by_wave`, `interval_by_wave`).
 func _on_wave_started(number: int) -> void:
+	if number >= first_wave:
+		start()
 	var index := number - 1
 	if index >= 0 and index < strikes_by_wave.size():
 		strikes_per_volley = maxi(1, strikes_by_wave[index])

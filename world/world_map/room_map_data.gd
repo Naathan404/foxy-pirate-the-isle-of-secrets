@@ -2,10 +2,10 @@
 class_name RoomMapData
 extends Resource
 ## One room on the world map. `exits` and `safe_room` are copied from the room scene by
-## WorldMapSync; `cell`, `hidden` and `marker` are authored and survive every sync.
+## WorldMapSync; placement, footprint, caption, hidden flag and marker survive normal sync.
 
 enum Direction { UP, RIGHT, DOWN, LEFT }
-enum Marker { NONE, CHECKPOINT, NPC }
+enum Marker { NONE, CHECKPOINT, NPC, BLACK_MARKET }
 
 const DIRECTION_OFFSETS: Dictionary[Direction, Vector2i] = {
 	Direction.UP: Vector2i.UP,
@@ -17,6 +17,10 @@ const DIRECTION_OFFSETS: Dictionary[Direction, Vector2i] = {
 @export_file("*.tscn") var scene_path: String = ""
 ## Grid position inside the biome; x grows right, y grows down.
 @export var cell: Vector2i = Vector2i.ZERO
+## Authored footprint in grid cells; ordinary combat rooms keep the default square.
+@export var display_size: Vector2 = Vector2.ONE
+## Optional chart caption, used for the hub's named central area and small branches.
+@export var display_name: String = ""
 ## Hidden rooms are not drawn at all until the player has entered them.
 @export var hidden: bool = false
 @export var marker: Marker = Marker.NONE

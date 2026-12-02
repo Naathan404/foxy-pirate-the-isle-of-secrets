@@ -1,25 +1,32 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://3r8ucw3r0gce"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/prison/pirate_flag.png" id="1_flag"]
+[ext_resource type="Texture2D" uid="uid://icefyobru2ii" path="res://assets/sprites/biomes/coral_valley/prison/pirate_flag.png" id="1_flag"]
+[ext_resource type="Shader" path="res://world/biomes/coral_valley/objects/flag_wave.gdshader" id="2_wave"]
+
+[sub_resource type="ShaderMaterial" id="FlagWaveMaterial"]
+shader = ExtResource("2_wave")
+shader_parameter/sprite_texture = ExtResource("1_flag")
 
 [sub_resource type="CylinderShape3D" id="PoleShape"]
-height = 1.2
-radius = 0.25
+height = 2.7074218
+radius = 0.40722656
 
-[node name="PirateFlag" type="Node3D"]
+[node name="PirateFlag" type="Node3D" unique_id=29371195]
 editor_description = "Blubberbeard's bearded skull flag: marks his prison forge."
 
-[node name="Sprite3D" type="Sprite3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 2.5, 0)
+[node name="Sprite3D" type="Sprite3D" parent="." unique_id=1096504477]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.182672, 4.9492006, 0)
+material_override = SubResource("FlagWaveMaterial")
 pixel_size = 0.0058
 billboard = 1
 shaded = true
 alpha_cut = 1
 texture = ExtResource("1_flag")
 
-[node name="MovementBody" type="StaticBody3D" parent="."]
+[node name="MovementBody" type="StaticBody3D" parent="." unique_id=122458341]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.1005335)
 collision_mask = 0
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="MovementBody"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MovementBody" unique_id=1913220783]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3537109, 0)
 shape = SubResource("PoleShape")

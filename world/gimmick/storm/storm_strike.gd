@@ -258,7 +258,7 @@ func _horizontal_distance(point: Vector3) -> float:
 
 
 func _burst_seconds() -> float:
-	if profile.look == StormStrikeProfile.Look.EMBER_VENT:
+	if profile.look != StormStrikeProfile.Look.LIGHTNING:
 		return EMBER_COLUMN_SECONDS
 	return BOLT_SECONDS
 
@@ -284,7 +284,7 @@ func _build_telegraph() -> void:
 
 
 func _build_bolt() -> void:
-	var ember := profile.look == StormStrikeProfile.Look.EMBER_VENT
+	var ember := profile.look != StormStrikeProfile.Look.LIGHTNING
 	var height := EMBER_COLUMN_HEIGHT_METERS if ember else BOLT_HEIGHT_METERS
 	var quad := QuadMesh.new()
 	quad.size = Vector2(EMBER_COLUMN_WIDTH_METERS if ember else BOLT_WIDTH_METERS, height)

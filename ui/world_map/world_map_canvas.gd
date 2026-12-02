@@ -10,7 +10,7 @@ signal biome_hovered(index: int)
 signal biome_pressed(index: int)
 signal back_pressed
 
-enum LegendIcon { SAFE, CURRENT, EXPLORED, UNEXPLORED }
+enum LegendIcon { SAFE, CURRENT, EXPLORED, UNEXPLORED, BLACK_MARKET }
 
 const NO_BIOME := -1
 const HALF := 0.5
@@ -21,8 +21,17 @@ const NAME_FONT_TYPE := &"NameLabel"
 const DETAIL_FONT_TYPE := &"MutedLabel"
 const FONT_NAME := &"font"
 const ARROW_HALF_WIDTH_RATIO := 0.7
-const CHECKPOINT_SIZE_RATIO := 0.22
+const CHECKPOINT_ICON_SIZE_RATIO := 0.58
 const NPC_RADIUS_RATIO := 0.13
+const MARKET_ICON := preload("res://assets/ui/map/black_market_icon.tres")
+const CHECKPOINT_ICON := preload("res://assets/ui/map/checkpoint_icon.tres")
+const MARKET_ICON_SIZE_RATIO := 0.58
+const ICON_OUTLINE_PIXELS := 1.5
+const ROOM_CAPTION_GAP_PIXELS := 18.0
+const ROOM_CAPTION_PADDING_PIXELS := Vector2(8.0, 3.0)
+const ROOM_CAPTION_CORNER_PIXELS := 4
+const MINI_LINK_WIDTH_PIXELS := 1.0
+const MINI_MARKET_COLOR := Color("e8c07a")
 const CURRENT_DOT_RATIO := 0.12
 const MINI_RING_GROW_PIXELS := 1.0
 const WHEEL_ZOOM_STEP := 1.15
@@ -38,20 +47,10 @@ const CLOUD_PUFFS: Array[Vector3] = [
 	Vector3(0.28, 0.22, 0.32),
 	Vector3(0.0, -0.3, 0.26),
 ]
-## Teardrop flame of the safe-room badge, in badge radii around its centre.
-const FLAME_SHAPE: Array[Vector2] = [
-	Vector2(0.0, -0.9),
-	Vector2(0.5, -0.1),
-	Vector2(0.4, 0.5),
-	Vector2(0.0, 0.85),
-	Vector2(-0.4, 0.5),
-	Vector2(-0.5, -0.1),
-]
-const FLAME_SCALE := 0.8
 const BADGE_OFFSET_RATIO := Vector2(0.27, -0.27)
 const BADGE_RADIUS_RATIO := 0.2
-const BADGE_RING_PIXELS := 1.5
-const BADGE_RING_POINTS := 24
+const MARKET_REST_BADGE_OFFSET_RATIO := Vector2(0.37, -0.37)
+const MARKET_REST_BADGE_RADIUS_RATIO := 0.14
 const MINI_SAFE_RADIUS_RATIO := 0.22
 const TABLE_ALPHA := 0.38
 const GLOW_ALPHA := 0.22
@@ -65,6 +64,7 @@ const LEGEND: Dictionary[LegendIcon, String] = {
 	LegendIcon.CURRENT: "You are here",
 	LegendIcon.EXPLORED: "Explored",
 	LegendIcon.UNEXPLORED: "Unexplored",
+	LegendIcon.BLACK_MARKET: "Black market",
 }
 
 @export var world_map: WorldMapData:
@@ -129,7 +129,6 @@ const LEGEND: Dictionary[LegendIcon, String] = {
 @export var text_color: Color = Color(0.98, 0.93, 0.86)
 @export var muted_color: Color = Color(0.77, 0.61, 0.53)
 @export var highlight_color: Color = Color(0.96, 0.89, 0.77)
-@export var checkpoint_color: Color = Color(0.98, 0.6, 0.3)
 @export var safe_room_color: Color = Color(1.0, 0.66, 0.28)
 ## Dark mist over rooms next to explored ones that the player has not entered yet.
 @export var cloud_color: Color = Color(0.05, 0.04, 0.08, 0.6)
@@ -363,32 +362,68 @@ func _draw_rooms(index: int, rect: Rect2, alpha: float, detailed: bool) -> void:
 		return
 	var grid := _grid_transform(biome, rect, detailed)
 	var cell_pixels := grid.get_scale().x
-	if detailed:
-		_draw_links(biome, grid, alpha)
+	var shaped_layout := biome.rooms.any(
+		func(room: RoomMapData) -> bool: return room.display_size != Vector2.ONE
+	)
+	if detailed or shaped_layout:
+		_draw_links(biome, grid, alpha, detailed)
 	for room: RoomMapData in biome.rooms:
 		var visited := _progress.has_visited(room.scene_path)
 		if not visited and not _frontier.has(room.scene_path):
 			continue
 		var center := grid * Vector2(room.cell)
-		var room_size := cell_pixels * room_fill_ratio
-		var rect_room := Rect2(center - Vector2.ONE * room_size * HALF, Vector2.ONE * room_size)
+		var extent := room.display_size * cell_pixels * room_fill_ratio
+		var room_size := minf(extent.x, extent.y)
+		var rect_room := Rect2(center - extent * HALF, extent)
 		if visited:
 			_draw_visited_room(biome, room, rect_room, alpha, detailed)
 		else:
 			_draw_veiled_room(rect_room, alpha, detailed)
+		if detailed and visited and not room.display_name.is_empty():
+			_draw_room_caption(room.display_name, rect_room, alpha)
 		if room.scene_path == _progress.current_room:
-			_draw_current(rect_room, room_size, alpha, detailed)
+			var indicator_size := minf(
+				room_size, max_room_cell_pixels * room_fill_ratio * _view_scale
+			)
+			_draw_current(rect_room, indicator_size, alpha, detailed, room.marker)
+
+
+func _draw_room_caption(text: String, room_rect: Rect2, alpha: float) -> void:
+	var font := get_theme_font(FONT_NAME, DETAIL_FONT_TYPE)
+	var extent := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, detail_font_size)
+	var center := Vector2(room_rect.get_center().x, room_rect.end.y + ROOM_CAPTION_GAP_PIXELS)
+	var panel := Rect2(center - extent * HALF, extent).grow_individual(
+		ROOM_CAPTION_PADDING_PIXELS.x,
+		ROOM_CAPTION_PADDING_PIXELS.y,
+		ROOM_CAPTION_PADDING_PIXELS.x,
+		ROOM_CAPTION_PADDING_PIXELS.y
+	)
+	# Mask the connecting road under the caption so it cannot run through the letters.
+	_draw_box(panel, ink_color, Color.TRANSPARENT, 0, ROOM_CAPTION_CORNER_PIXELS, alpha)
+	_draw_centered_text(
+		text,
+		panel.position.x,
+		center.y,
+		panel.size.x,
+		DETAIL_FONT_TYPE,
+		detail_font_size,
+		_faded(text_color, alpha)
+	)
 
 
 func _draw_visited_room(
 	biome: BiomeMapData, room: RoomMapData, rect: Rect2, alpha: float, detailed: bool
 ) -> void:
 	var center := rect.get_center()
-	var room_size := rect.size.x
+	var room_size := minf(rect.size.x, rect.size.y)
 	if not detailed:
 		_draw_box(rect, biome.accent, ink_color, 0, 0, alpha)
 		if room.safe_room:
 			draw_circle(center, room_size * MINI_SAFE_RADIUS_RATIO, _faded(safe_room_color, alpha))
+		if room.marker == RoomMapData.Marker.BLACK_MARKET:
+			draw_circle(
+				center, room_size * MINI_SAFE_RADIUS_RATIO, _faded(MINI_MARKET_COLOR, alpha)
+			)
 		return
 	var glow := Color(biome.accent, GLOW_ALPHA)
 	_draw_box(rect.grow(room_glow_pixels), glow, Color.TRANSPARENT, 0, room_corner_pixels, alpha)
@@ -401,12 +436,16 @@ func _draw_visited_room(
 		Vector2(rect.size.x - inset * 2.0, rect.size.y * SHINE_HEIGHT_RATIO)
 	)
 	draw_rect(shine, _faded(biome.accent.lightened(SHINE_ALPHA), SHINE_ALPHA * alpha))
-	_draw_exits(biome, room, center, room_size, alpha)
+	_draw_exits(biome, room, center, rect.size, alpha)
+	room_size = minf(room_size, max_room_cell_pixels * room_fill_ratio * _view_scale)
 	_draw_marker(room.marker, center, room_size, alpha)
-	if room.safe_room:
-		_draw_flame_badge(
-			center + BADGE_OFFSET_RATIO * room_size, room_size * BADGE_RADIUS_RATIO, alpha
-		)
+	if room.safe_room and room.marker != RoomMapData.Marker.CHECKPOINT:
+		var offset := BADGE_OFFSET_RATIO
+		var radius := BADGE_RADIUS_RATIO
+		if room.marker == RoomMapData.Marker.BLACK_MARKET:
+			offset = MARKET_REST_BADGE_OFFSET_RATIO
+			radius = MARKET_REST_BADGE_RADIUS_RATIO
+		_draw_flame_badge(center + offset * rect.size, room_size * radius, alpha)
 
 
 ## A room the player knows is there but has not entered: dark and wrapped in drifting mist.
@@ -432,18 +471,12 @@ func _draw_cloud(center: Vector2, room_size: float, alpha: float) -> void:
 		)
 
 
-## Campfire badge: a dark disc with a warm flame, for rooms where the player can rest.
+## Reuse the Inventory flame for rest points, with an ink edge instead of a geometric badge.
 func _draw_flame_badge(center: Vector2, radius: float, alpha: float) -> void:
-	var color := _faded(safe_room_color, alpha)
-	draw_circle(center, radius, _faded(ink_color, alpha))
-	draw_arc(center, radius, 0.0, TAU, BADGE_RING_POINTS, color, BADGE_RING_PIXELS, true)
-	var flame := PackedVector2Array()
-	for point: Vector2 in FLAME_SHAPE:
-		flame.append(center + point * radius * FLAME_SCALE)
-	draw_colored_polygon(flame, color)
+	_draw_map_icon(CHECKPOINT_ICON, center, radius * 2.0, alpha)
 
 
-func _draw_links(biome: BiomeMapData, grid: Transform2D, alpha: float) -> void:
+func _draw_links(biome: BiomeMapData, grid: Transform2D, alpha: float, detailed: bool) -> void:
 	var half_cell := grid.get_scale().x * HALF
 	var drawn: Dictionary[String, bool] = {}
 	for room: RoomMapData in biome.rooms:
@@ -463,7 +496,7 @@ func _draw_links(biome: BiomeMapData, grid: Transform2D, alpha: float) -> void:
 					half_cell
 				),
 				_faded(muted_color, alpha),
-				link_width_pixels,
+				link_width_pixels if detailed else MINI_LINK_WIDTH_PIXELS,
 				true
 			)
 
@@ -485,7 +518,7 @@ func _link_route(
 
 ## Arrows in the neighbouring biome's colour mark doors that leave this biome.
 func _draw_exits(
-	biome: BiomeMapData, room: RoomMapData, center: Vector2, room_size: float, alpha: float
+	biome: BiomeMapData, room: RoomMapData, center: Vector2, room_extent: Vector2, alpha: float
 ) -> void:
 	for direction: RoomMapData.Direction in room.exits:
 		var destination := world_map.find_biome_of_room(room.exits[direction])
@@ -493,7 +526,8 @@ func _draw_exits(
 			continue
 		var forward := Vector2(RoomMapData.offset_of(direction))
 		var side := Vector2(-forward.y, forward.x) * exit_arrow_pixels * ARROW_HALF_WIDTH_RATIO
-		var base := center + forward * (room_size * HALF + exit_arrow_pixels * HALF)
+		var reach := room_extent.dot(forward.abs()) * HALF
+		var base := center + forward * (reach + exit_arrow_pixels * HALF)
 		var tip := base + forward * exit_arrow_pixels
 		draw_colored_polygon(
 			PackedVector2Array([tip, base + side, base - side]), _faded(destination.accent, alpha)
@@ -505,27 +539,33 @@ func _draw_marker(
 ) -> void:
 	match marker:
 		RoomMapData.Marker.CHECKPOINT:
-			var reach := room_size * CHECKPOINT_SIZE_RATIO
-			draw_colored_polygon(
-				PackedVector2Array(
-					[
-						center + Vector2.UP * reach,
-						center + Vector2.RIGHT * reach,
-						center + Vector2.DOWN * reach,
-						center + Vector2.LEFT * reach,
-					]
-				),
-				_faded(checkpoint_color, alpha)
-			)
+			_draw_map_icon(CHECKPOINT_ICON, center, room_size * CHECKPOINT_ICON_SIZE_RATIO, alpha)
 		RoomMapData.Marker.NPC:
 			draw_circle(center, room_size * NPC_RADIUS_RATIO, _faded(ink_color, alpha))
+		RoomMapData.Marker.BLACK_MARKET:
+			_draw_market_icon(center, room_size * MARKET_ICON_SIZE_RATIO, alpha)
 
 
-func _draw_current(rect: Rect2, room_size: float, alpha: float, detailed: bool) -> void:
+func _draw_market_icon(center: Vector2, size_pixels: float, alpha: float) -> void:
+	_draw_map_icon(MARKET_ICON, center, size_pixels, alpha)
+
+
+func _draw_map_icon(texture: Texture2D, center: Vector2, size_pixels: float, alpha: float) -> void:
+	var extent := texture.get_size() * (size_pixels / texture.get_size().y)
+	var rect := Rect2(center - extent * HALF, extent)
+	for offset: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+		var outline := Rect2(rect.position + offset * ICON_OUTLINE_PIXELS, rect.size)
+		draw_texture_rect(texture, outline, false, _faded(ink_color, alpha))
+	draw_texture_rect(texture, rect, false, Color(1, 1, 1, alpha))
+
+
+func _draw_current(
+	rect: Rect2, room_size: float, alpha: float, detailed: bool, marker: RoomMapData.Marker
+) -> void:
 	var pulse := (sin(Time.get_ticks_msec() / MS_PER_SECOND * pulse_speed) + 1.0) * HALF
 	var ring := rect.grow(pulse * pulse_grow_pixels if detailed else MINI_RING_GROW_PIXELS)
 	_draw_box(ring, Color.TRANSPARENT, highlight_color, room_border_pixels + 1, 0, alpha)
-	if detailed:
+	if detailed and marker not in [RoomMapData.Marker.BLACK_MARKET, RoomMapData.Marker.CHECKPOINT]:
 		draw_circle(
 			rect.get_center() + Vector2.DOWN * room_size * HALF * HALF,
 			room_size * CURRENT_DOT_RATIO,
@@ -604,23 +644,25 @@ func _draw_legend_icon(icon: LegendIcon, center: Vector2, accent: Color, alpha: 
 			_draw_box(rect, accent, ink_color, room_border_pixels, room_corner_pixels, alpha)
 		LegendIcon.UNEXPLORED:
 			_draw_veiled_room(rect, alpha, true)
+		LegendIcon.BLACK_MARKET:
+			_draw_market_icon(center, legend_icon_pixels, alpha)
 
 
 ## Maps a room cell to its centre inside `rect`, keeping squares and centring the grid.
 ## The detailed layer keeps half a cell of margin for exit arrows.
 func _grid_transform(biome: BiomeMapData, rect: Rect2, detailed: bool) -> Transform2D:
-	var lowest := biome.rooms[0].cell
-	var highest := lowest
+	var lowest := Vector2(biome.rooms[0].cell) - biome.rooms[0].display_size * HALF
+	var highest := Vector2(biome.rooms[0].cell) + biome.rooms[0].display_size * HALF
 	for room: RoomMapData in biome.rooms:
-		lowest = lowest.min(room.cell)
-		highest = highest.max(room.cell)
-	var cells := Vector2(highest - lowest + Vector2i.ONE)
+		lowest = lowest.min(Vector2(room.cell) - room.display_size * HALF)
+		highest = highest.max(Vector2(room.cell) + room.display_size * HALF)
+	var cells := highest - lowest
 	if detailed:
 		cells += Vector2.ONE
 	var cell_pixels := minf(rect.size.x / cells.x, rect.size.y / cells.y)
 	if detailed:
 		cell_pixels = minf(cell_pixels, max_room_cell_pixels)
-	var middle := Vector2(lowest + highest) * HALF
+	var middle := (lowest + highest) * HALF
 	var fitted := Transform2D(
 		0.0, Vector2.ONE * cell_pixels, 0.0, rect.get_center() - middle * cell_pixels
 	)
