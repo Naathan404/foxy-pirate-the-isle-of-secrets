@@ -34,6 +34,10 @@ trong từng vùng chưa được chốt.
 
 ## Công trình
 
+Gỗ cây (Wood Log), Fiber và Stone (Pebble) là nguyên liệu xây dựng dùng chung,
+thu thập được ở cả Coral Valley, Misty Swamp, Lava và Ice; không thuộc riêng
+Coral Valley. Gỗ từ cây đước ở Misty Swamp cũng là Wood Log, không phải item riêng.
+
 ### Trụ mở map
 
 Coral Valley mở miễn phí. Ba map còn lại được mở theo thứ tự người chơi chọn:
@@ -134,10 +138,22 @@ cho phép dịch chuyển trực tiếp checkpoint → Hub và Hub → checkpoin
 | Tele checkpoint Ice | 5 băng vĩnh cửu, 5 hoa tuyết, 5 rêu mộ, 3 đá nguyền rủa |
 | Tele tại Hub | 200 vàng |
 
-Tên gỗ, rong biển và đá trong bảng công trình được giữ theo bảng người dùng;
-chưa chuẩn hóa thành ID item để triển khai.
+Tên gỗ/gỗ cây, rong biển và đá trong bảng công trình lần lượt chỉ Wood Log
+(`wood_log`), Fiber (`fiber`) và Stone/Pebble (`pebble`). Rong biển là một nguồn
+thu thập Fiber; Fiber cũng có thể thu thập từ cỏ ở các map khác.
 
 ## Nguyên liệu và phần thưởng trên map
+
+### Nguyên liệu chung ở cả bốn map
+
+| Vật phẩm | Nguồn rơi | Tỉ lệ drop | Địa điểm thu thập |
+| --- | --- | --- | --- |
+| Gỗ cây (Wood Log) | Chặt cây hoặc khúc gỗ | 25% | Object ngoài map ở cả bốn map |
+| Fiber | Chặt cỏ hoặc rong biển | 10% | Object ngoài map ở cả bốn map |
+| Stone (Pebble) | Phá đá | 25% | Object ngoài map ở cả bốn map |
+
+Ba loại này bổ sung cho các bảng riêng từng vùng bên dưới. Tỉ lệ ở đây là cấu
+hình cân bằng tạm, không thay đổi tỉ lệ runtime hiện hành của gathering props.
 
 ### Thung lũng san hô
 
@@ -147,9 +163,6 @@ chưa chuẩn hóa thành ID item để triển khai.
 | Càng của cua biển | Tiêu diệt cua biển | 25% | Thương nhân, quái |
 | Đạn thuốc súng | Tiêu diệt thùng thuốc súng | 25% | Thương nhân, quái |
 | Xương của skeleton | Tiêu diệt skeleton | 25% | Thương nhân, quái |
-| Wood Log | Chặt khúc gỗ | 25% | Object ngoài map |
-| Fiber | Chặt rong biển | 10% | Object ngoài map |
-| Stone | Phá đá | 25% | Object ngoài map |
 | Quả dừa | Chặt cây dừa | 25% | Object ngoài map |
 | San hô | Chặt san hô | 25% | Object ngoài map |
 
@@ -162,7 +175,6 @@ chưa chuẩn hóa thành ID item để triển khai.
 | Đầu nấm | Tiêu diệt nấm | 25% | Thương nhân, quái |
 | Xương của skeleton | Tiêu diệt skeleton | 25% | Thương nhân, quái |
 | Cỏ dại | Chặt bụi cây cỏ dại | 25% | Object ngoài map |
-| Gỗ cây | Chặt cây đước | 25% | Object ngoài map |
 | Nhựa cây | Chặt cây đước | 25% | Object ngoài map |
 
 ### Núi của thợ rèn
@@ -223,5 +235,6 @@ tạm; luồng Tide Grapple đã triển khai trước đó lấy từ rương R
 | Giấy ghi chú | Miêu tả quái; thu thập đủ như một dạng thành tựu | 100% | Rương ngoài map |
 | Đá bị nguyền rủa | 2 viên mỗi rương ngoài map; 3 viên mỗi rương thưởng đánh quái; dùng để xây dựng | 100% | Rương trên map và rương thưởng đánh quái |
 
-Lượng đá nguyền rủa này thay thế mốc cũ 1 viên mỗi rương. Các tên Stone/Pebble,
-gỗ/Wood Log và rong biển/Fiber cần ánh xạ thống nhất khi áp dụng vào resource.
+Lượng đá nguyền rủa này thay thế mốc cũ 1 viên mỗi rương. Stone/Pebble dùng
+`pebble`, gỗ/Wood Log dùng `wood_log`, rong biển/Fiber dùng `fiber`;
+đá nguyền rủa là nguyên liệu riêng, không phải Stone/Pebble.

@@ -6,8 +6,6 @@
 
 [node name="room_02" unique_id=1688774301 instance=ExtResource("1_base")]
 editor_description = "02 — Ngã Ba Lau Sậy | Gimmick | Dense impassable forest edge"
-destructible_drop_chance_cap = null
-locked_exit_paths_walkable = null
 open_exits = 11
 up_destination_scene = "res://world/biomes/misty_swamp/map/room_03.tscn"
 right_destination_scene = "res://world/biomes/misty_swamp/map/room_01.tscn"
