@@ -25,29 +25,36 @@
 [ext_resource type="Texture2D" uid="uid://cvcfgrq3fwe6v" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_right.png" id="pier_right"]
 [ext_resource type="Texture2D" uid="uid://bngtxgnf4td5u" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_up.png" id="pier_up"]
 [ext_resource type="Script" uid="uid://b0ax222xqtdu7" path="res://world/objects/moving_platform.gd" id="platform_movement"]
-[ext_resource type="Texture2D" uid="uid://bhw6tgjqy1eqh" path="res://assets/sprites/objects/moving_platform.png" id="platform_texture"]
 [ext_resource type="Script" uid="uid://8qmlqprmf5fg" path="res://world/biomes/coral_valley/objects/random_props.gd" id="random_props"]
 [ext_resource type="Shader" uid="uid://corjgk1dfjdvh" path="res://world/biomes/coral_valley/ground/coral_sand_ground.gdshader" id="sand_shader"]
-[ext_resource type="Texture2D" uid="uid://bnmjxuroi4wnv" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_03_ground.png" id="sand_texture"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_29_ground.png" id="sand_texture"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_1.tscn" id="seaweed_1"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_2.tscn" id="seaweed_2"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_3.tscn" id="seaweed_3"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
 [ext_resource type="PackedScene" uid="uid://rj0sfun7stqd" path="res://world/objects/platform_puzzle_lever.tscn" id="shore_lever"]
-[ext_resource type="Texture2D" uid="uid://mdm1x7drkl1q" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_03_shore.png" id="shore_texture"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_29_shore.png" id="shore_texture"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/storm/storm_raft.png" id="raft_texture"]
+[ext_resource type="PackedScene" path="res://world/effects/weather/storm_weather.tscn" id="weather"]
+[ext_resource type="Script" path="res://world/gimmick/storm/storm_director.gd" id="storm_director"]
+[ext_resource type="Resource" path="res://world/gimmick/storm/profiles/raft_lightning.tres" id="raft_profile"]
+[ext_resource type="PackedScene" uid="uid://beyw5jqr26w8v" path="res://world/biomes/coral_valley/objects/camp_lantern.tscn" id="lantern"]
+[ext_resource type="Shader" uid="uid://cql5r6tv66hni" path="res://world/components/arena_darkness.gdshader" id="arena_darkness_shader"]
 
 [sub_resource type="Environment" id="Environment_8cauy"]
 resource_local_to_scene = true
 background_mode = 1
-background_color = Color(0.02, 0.07, 0.11, 1)
+background_color = Color(0.012, 0.035, 0.05, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.5, 0.62, 0.66, 1)
-ambient_light_energy = 0.6
+ambient_light_color = Color(0.4, 0.48, 0.56, 1)
+ambient_light_energy = 0.5
 tonemap_mode = 2
 tonemap_white = 6.0
 glow_enabled = true
 glow_intensity = 0.6
 glow_strength = 0.9
+adjustment_enabled = true
+adjustment_saturation = 0.76
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_water"]
 seed = 77
@@ -69,24 +76,24 @@ shader_parameter/shore_rect = Vector4(-23.5166, -26.1386, 47.2075, 55.6635)
 shader_parameter/shore_reach_meters = 8.0
 shader_parameter/surface_height_meters = 0.21
 shader_parameter/water_noise = SubResource("NoiseTexture2D_water")
-shader_parameter/deep_color = Color(0.02, 0.07, 0.11, 1)
-shader_parameter/lagoon_color = Color(0.04, 0.23, 0.28, 1)
-shader_parameter/shallow_color = Color(0.14, 0.47, 0.47, 1)
-shader_parameter/reef_color = Color(0.28, 0.22, 0.32, 1)
-shader_parameter/caustic_color = Color(0.62, 0.95, 0.88, 1)
-shader_parameter/foam_color = Color(0.9, 0.95, 0.9, 1)
+shader_parameter/deep_color = Color(0.012, 0.035, 0.05, 1)
+shader_parameter/lagoon_color = Color(0.035, 0.12, 0.15, 1)
+shader_parameter/shallow_color = Color(0.1, 0.26, 0.28, 1)
+shader_parameter/reef_color = Color(0.18, 0.16, 0.22, 1)
+shader_parameter/caustic_color = Color(0.46, 0.66, 0.7, 1)
+shader_parameter/foam_color = Color(0.82, 0.88, 0.9, 1)
 shader_parameter/caustic_world_size_meters = 9.0
-shader_parameter/caustic_speed = 0.05
-shader_parameter/caustic_strength = 0.2
+shader_parameter/caustic_speed = 0.1
+shader_parameter/caustic_strength = 0.08
 shader_parameter/reef_world_size_meters = 26.0
 shader_parameter/reef_coverage = 0.32
 shader_parameter/reef_strength = 0.35
 shader_parameter/foam_width_meters = 0.3
-shader_parameter/swash_meters = 0.25
-shader_parameter/swash_speed = 0.9
-shader_parameter/ring_spacing_meters = 2.6
-shader_parameter/ring_speed_meters_per_second = 0.45
-shader_parameter/ring_strength = 0.22
+shader_parameter/swash_meters = 0.45
+shader_parameter/swash_speed = 1.7
+shader_parameter/ring_spacing_meters = 1.9
+shader_parameter/ring_speed_meters_per_second = 0.9
+shader_parameter/ring_strength = 0.3
 shader_parameter/rock_color = Color(0.3, 0.27, 0.32, 1)
 shader_parameter/rock_light_color = Color(0.56, 0.5, 0.53, 1)
 shader_parameter/rock_ink_color = Color(0.21, 0.13, 0.15, 1)
@@ -150,11 +157,11 @@ shader = ExtResource("sand_shader")
 shader_parameter/sand_texture = ExtResource("sand_texture")
 shader_parameter/alpha_cutoff = 0.5
 shader_parameter/cloud_noise = ExtResource("cloud_noise")
-shader_parameter/cloud_world_size_meters = 48.0
-shader_parameter/cloud_velocity_meters_per_second = Vector2(0.9, 0.35)
-shader_parameter/cloud_coverage = 0.45
-shader_parameter/cloud_softness = 0.18
-shader_parameter/cloud_shadow_strength = 0.48
+shader_parameter/cloud_world_size_meters = 40.0
+shader_parameter/cloud_velocity_meters_per_second = Vector2(2.4, 0.9)
+shader_parameter/cloud_coverage = 0.6
+shader_parameter/cloud_softness = 0.22
+shader_parameter/cloud_shadow_strength = 0.55
 
 [sub_resource type="ConvexPolygonShape3D" id="SplitIsland_West"]
 points = PackedVector3Array(-13.45, 0.21, -10.375, -13.45, -0.6, -10.375, -13.45, 0.21, -10.607, -13.45, -0.6, -10.607, -13.42, 0.21, -10.81, -13.42, -0.6, -10.81, -13.362, 0.21, -11.004, -13.362, -0.6, -11.004, -13.274, 0.21, -11.188, -13.274, -0.6, -11.188, -13.145, 0.21, -11.381, -13.145, -0.6, -11.381, -12.91, 0.21, -11.733, -12.91, -0.6, -11.733, -12.58, 0.21, -12.229, -12.58, -0.6, -12.229, -12.153, 0.21, -12.869, -12.153, -0.6, -12.869, -11.631, 0.21, -13.653, -11.631, -0.6, -13.653, -11.204, 0.21, -14.293, -11.204, -0.6, -14.293, -10.874, 0.21, -14.789, -10.874, -0.6, -14.789, -10.639, 0.21, -15.141, -10.639, -0.6, -15.141, -10.516, 0.21, -15.325, -10.516, -0.6, -15.325, -10.395, 0.21, -15.439, -10.395, -0.6, -15.439, -10.258, 0.21, -15.512, -10.258, -0.6, -15.512, -10.096, 0.21, -15.55, -10.096, -0.6, -15.55, -9.875, 0.21, -15.55, -9.875, -0.6, -15.55, -9, 0.21, -15.55, -9, -0.6, -15.55, -7.5, 0.21, -15.55, -7.5, -0.6, -15.55, -5.375, 0.21, -15.55, -5.375, -0.6, -15.55, -2.625, 0.21, -15.55, -2.625, -0.6, -15.55, -0.5, 0.21, -15.55, -0.5, -0.6, -15.55, 1, 0.21, -15.55, 1, -0.6, -15.55, 1.875, 0.21, -15.55, 1.875, -0.6, -15.55, 2.085, 0.21, -15.55, 2.085, -0.6, -15.55, 2.178, 0.21, -15.519, 2.178, -0.6, -15.519, 2.219, 0.21, -15.478, 2.219, -0.6, -15.478, 2.25, 0.21, -15.385, 2.25, -0.6, -15.385, 2.25, 0.21, -15.175, 2.25, -0.6, -15.175, 2.25, 0.21, -13.163, 2.25, -0.6, -13.163, 2.25, 0.21, -9.388, 2.25, -0.6, -9.388, 2.25, 0.21, -3.85, 2.25, -0.6, -3.85, 2.25, 0.21, 3.45, 2.25, -0.6, 3.45, 2.25, 0.21, 8.988, 2.25, -0.6, 8.988, 2.25, 0.21, 12.763, 2.25, -0.6, 12.763, 2.25, 0.21, 14.775, 2.25, -0.6, 14.775, 2.25, 0.21, 14.985, 2.25, -0.6, 14.985, 2.219, 0.21, 15.078, 2.219, -0.6, 15.078, 2.178, 0.21, 15.119, 2.178, -0.6, 15.119, 2.085, 0.21, 15.15, 2.085, -0.6, 15.15, 1.875, 0.21, 15.15, 1.875, -0.6, 15.15, 1, 0.21, 15.15, 1, -0.6, 15.15, -0.5, 0.21, 15.15, -0.5, -0.6, 15.15, -2.625, 0.21, 15.15, -2.625, -0.6, 15.15, -5.375, 0.21, 15.15, -5.375, -0.6, 15.15, -7.5, 0.21, 15.15, -7.5, -0.6, 15.15, -9, 0.21, 15.15, -9, -0.6, 15.15, -9.875, 0.21, 15.15, -9.875, -0.6, 15.15, -10.101, 0.21, 15.15, -10.101, -0.6, 15.15, -10.28, 0.21, 15.115, -10.28, -0.6, 15.115, -10.442, 0.21, 15.044, -10.442, -0.6, 15.044, -10.592, 0.21, 14.938, -10.592, -0.6, 14.938, -10.746, 0.21, 14.774, -10.746, -0.6, 14.774, -10.989, 0.21, 14.516, -10.989, -0.6, 14.516, -11.303, 0.21, 14.182, -11.303, -0.6, 14.182, -11.689, 0.21, 13.772, -11.689, -0.6, 13.772, -12.147, 0.21, 13.286, -12.147, -0.6, 13.286, -12.533, 0.21, 12.876, -12.533, -0.6, 12.876, -12.847, 0.21, 12.542, -12.847, -0.6, 12.542, -13.09, 0.21, 12.284, -13.09, -0.6, 12.284, -13.245, 0.21, 12.118, -13.245, -0.6, 12.118, -13.349, 0.21, 11.959, -13.349, -0.6, 11.959, -13.416, 0.21, 11.789, -13.416, -0.6, 11.789, -13.45, 0.21, 11.602, -13.45, -0.6, 11.602, -13.45, 0.21, 11.375, -13.45, -0.6, 11.375, -13.45, 0.21, 9.875, -13.45, -0.6, 9.875, -13.45, 0.21, 7.125, -13.45, -0.6, 7.125, -13.45, 0.21, 3.125, -13.45, -0.6, 3.125, -13.45, 0.21, -2.125, -13.45, -0.6, -2.125, -13.45, 0.21, -6.125, -13.45, -0.6, -6.125, -13.45, 0.21, -8.875, -13.45, -0.6, -8.875)
@@ -165,15 +172,15 @@ points = PackedVector3Array(10.75, 0.21, -7.375, 10.75, -0.6, -7.375, 10.75, 0.2
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_e2ssl"]
 resource_local_to_scene = true
 shader = ExtResource("grade_shader")
-shader_parameter/exposure = 1.0
-shader_parameter/saturation = 0.98
-shader_parameter/shadow_tint = Color(0.9, 0.98, 1, 1)
-shader_parameter/highlight_tint = Color(1.07, 0.97, 0.9, 1)
-shader_parameter/vignette_color = Color(0.02, 0.09, 0.12, 1)
-shader_parameter/vignette_strength = 0.3
+shader_parameter/exposure = 0.88
+shader_parameter/saturation = 0.8
+shader_parameter/shadow_tint = Color(0.84, 0.92, 1.04, 1)
+shader_parameter/highlight_tint = Color(0.98, 0.97, 0.96, 1)
+shader_parameter/vignette_color = Color(0.01, 0.04, 0.06, 1)
+shader_parameter/vignette_strength = 0.4
 
 [sub_resource type="BoxShape3D" id="PlatformShape"]
-size = Vector3(4.8203125, 0.5, 4)
+size = Vector3(4.9, 0.5, 4.9)
 
 [sub_resource type="Resource" id="DockAmbush_0_0"]
 script = ExtResource("ns")
@@ -203,22 +210,34 @@ spawns = Array[ExtResource("ns")]([SubResource("DockAmbush_0_0"), SubResource("D
 [sub_resource type="BoxShape3D" id="DockAmbushArea"]
 size = Vector3(13, 5, 20)
 
+[sub_resource type="ShaderMaterial" id="RoomDarknessMaterial"]
+render_priority = 100
+shader = ExtResource("arena_darkness_shader")
+shader_parameter/darkness_color = Color(0.004, 0.009, 0.015, 1)
+shader_parameter/center = Vector2(0.0, 0.0)
+shader_parameter/inner_radii = Vector2(16.0, 21.0)
+shader_parameter/fade_meters = 20.0
+shader_parameter/fade_curve = 0.8
+shader_parameter/max_darkness = 1.0
+
+[sub_resource type="QuadMesh" id="RoomDarknessQuad"]
+
 [node name="room_29" unique_id=975130894 instance=ExtResource("1_base")]
-editor_description = "Crosswind Pontoons - interconnected Coral Valley expedition room."
-boundary_openings = Array[Rect2]([Rect2(1.5, -1.6, 10, 3.5)])
+editor_description = "Storm Raft Run - a log raft loops out to sea between the west bank and the east dock while lightning hunts the deck."
+boundary_openings = Array[Rect2]([Rect2(2.2, -23, 8.6, 46), Rect2(10.6, 8.8, 4.6, 14)])
 open_exits = 11
 up_destination_scene = "res://world/biomes/coral_valley/map/room_21.tscn"
 right_destination_scene = "res://world/biomes/coral_valley/map/room_30.tscn"
 left_destination_scene = "res://world/biomes/coral_valley/map/room_28.tscn"
-metadata/room_role = "Combat - Crosswind Pontoons"
+metadata/room_role = "Traversal - Storm Raft Run"
 
 [node name="WorldEnvironment" parent="General" parent_id_path=PackedInt32Array(461960862) index="0" unique_id=212262502]
 environment = SubResource("Environment_8cauy")
 
 [node name="DirectionalLight3D" parent="General" parent_id_path=PackedInt32Array(461960862) index="1" unique_id=1545493744]
 transform = Transform3D(0.38176, 0.569032, -0.728328, 0, 0.788011, 0.615661, 0.924261, -0.235035, 0.300831, 0, 14, 12)
-light_color = Color(1, 0.92, 0.84, 1)
-light_energy = 1.15
+light_color = Color(0.74, 0.8, 0.88, 1)
+light_energy = 0.72
 shadow_enabled = true
 shadow_opacity = 0.65
 directional_shadow_mode = 0
@@ -344,103 +363,102 @@ trail_color = Color(0.78, 0.95, 0.94, 0.4)
 [node name="Scenery" type="Node3D" parent="." index="6" unique_id=163444130]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
 
-[node name="AncientStone1" parent="Scenery" index="0" unique_id=2032107101 instance=ExtResource("lm_stone")]
-transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, -0.6, 0, 9.3)
+[node name="StoneNorthEdge" parent="Scenery" index="0" instance=ExtResource("lm_stone")]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, -10.6, 0, -9.6)
 ground_shadow = true
 
-[node name="AncientStone2" parent="Scenery" index="1" unique_id=2083615336 instance=ExtResource("lm_stone")]
-transform = Transform3D(0.72, 0, 0, 0, 0.72, 0, 0, 0, 0.72, 1.4, 0, 10.75)
+[node name="StoneSouthWest" parent="Scenery" index="1" instance=ExtResource("lm_stone")]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, -10.2, 0, 11.4)
 ground_shadow = true
 
-[node name="AncientStone3" parent="Scenery" index="2" unique_id=1040911386 instance=ExtResource("lm_stone")]
-transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0.63, 0, 13.1)
-ground_shadow = true
+[node name="DockLanternWest" parent="Scenery" index="2" instance=ExtResource("lantern")]
+editor_description = "Signature: storm lanterns mark both raft docks."
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 1.4, 0, -4.2)
 
-[node name="AncientStone4" parent="Scenery" index="3" unique_id=1624426715 instance=ExtResource("lm_stone")]
-transform = Transform3D(0.74, 0, 0, 0, 0.74, 0, 0, 0, 0.74, -1.83, 0, 13.1)
-ground_shadow = true
+[node name="DockLanternEast" parent="Scenery" index="3" instance=ExtResource("lantern")]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 11.6, 0, 3.8)
 
-[node name="AncientStone5" parent="Scenery" index="4" unique_id=1715870283 instance=ExtResource("lm_stone")]
-transform = Transform3D(0.88, 0, 0, 0, 0.88, 0, 0, 0, 0.88, -2.6, 0, 10.75)
-ground_shadow = true
-
-[node name="PalmLeaningNorthWest" parent="Scenery" index="5" unique_id=860413804 instance=ExtResource("fixed_palm_01")]
+[node name="PalmLeaningNorthWest" parent="Scenery" index="4" unique_id=860413804 instance=ExtResource("fixed_palm_01")]
 transform = Transform3D(2.4, 0, 0, 0, 2.4, 0, 0, 0, 2.4, -4.8, 0, -13.8)
 ground_shadow = true
 
-[node name="PalmShortNorth" parent="Scenery" index="6" unique_id=1267683926 instance=ExtResource("fixed_palm_02")]
+[node name="PalmShortNorth" parent="Scenery" index="5" unique_id=1267683926 instance=ExtResource("fixed_palm_02")]
 transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 12.4, 0, 6.4)
 ground_shadow = true
 
-[node name="PlatformA" type="Node3D" parent="." index="7" unique_id=120218783]
-editor_description = "West half of the bridge; rests north. Its lever calls platform B."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2670603, -0.04, 0.13457775)
+[node name="Raft" type="Node3D" parent="." index="7"]
+editor_description = "Storm raft. Docks are route markers 0 (west) and 4 (east); each crossing loops out to sea (south going east, north coming back)."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 0)
 script = ExtResource("platform_movement")
-move_speed = 5.5
+move_speed = 3.2
+route_marker_paths = Array[NodePath]([NodePath("Route/DockWest"), NodePath("Route/South1"), NodePath("Route/South2"), NodePath("Route/South3"), NodePath("Route/DockEast"), NodePath("Route/North1"), NodePath("Route/North2"), NodePath("Route/North3")])
 
-[node name="Platform" type="AnimatableBody3D" parent="PlatformA" index="0" unique_id=1425611700]
-transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, 0, 0, 0)
+[node name="Platform" type="AnimatableBody3D" parent="Raft"]
 
-[node name="Sprite3D" type="Sprite3D" parent="PlatformA/Platform" index="0" unique_id=1794175712]
-transform = Transform3D(0.5, 0, 0, 0, -2.1855694e-08, 0.5, 0, -0.5, -2.1855694e-08, 0, 0, 0)
+[node name="Sprite3D" type="Sprite3D" parent="Raft/Platform"]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.02, 0)
+pixel_size = 0.0078
+shaded = true
 alpha_cut = 1
-texture = ExtResource("platform_texture")
+texture = ExtResource("raft_texture")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="PlatformA/Platform" index="1" unique_id=466282671]
-transform = Transform3D(1.0000002, 0, 0, 0, 1.0000002, 0, 0, 0, 1.0000002, 0.06726122, 0, 0)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Raft/Platform"]
 shape = SubResource("PlatformShape")
 
-[node name="OnboardLever" parent="PlatformA/Platform" index="2" unique_id=1086851963 node_paths=PackedStringArray("target_platforms") instance=ExtResource("shore_lever")]
-editor_description = "Rides on this platform; each hit toggles PlatformB between its rest and the bridge."
-transform = Transform3D(0.35, 0, 0, 0, 0.35, 0, 0, 0, 0.35, 0, 1.05, -1.3)
-target_platforms = [NodePath("../../../PlatformB")]
+[node name="OnboardLever" parent="Raft/Platform" node_paths=PackedStringArray("target_platforms") instance=ExtResource("shore_lever")]
+editor_description = "Casts off: four route steps carry the raft around the loop to the other dock."
+transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, -1.6, 1.35, -1.5)
+target_platforms = [NodePath("../..")]
+destination_mode = 3
+route_step_count = 4
 
-[node name="Start" type="Marker3D" parent="PlatformA" index="1" unique_id=526075754]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8)
+[node name="Route" type="Node3D" parent="Raft"]
 
-[node name="End" type="Marker3D" parent="PlatformA" index="2" unique_id=474997]
+[node name="DockWest" type="Marker3D" parent="Raft/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -1)
 
-[node name="PlatformB" type="Node3D" parent="." index="8" unique_id=1197724885]
-editor_description = "East half of the bridge; rests south. Its lever calls platform A."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.485151, -0.04, 0.13457775)
-script = ExtResource("platform_movement")
-move_speed = 5.5
+[node name="South1" type="Marker3D" parent="Raft/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, 13)
 
-[node name="Platform" type="AnimatableBody3D" parent="PlatformB" index="0" unique_id=1443970549]
-transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, 0, 0, 0)
+[node name="South2" type="Marker3D" parent="Raft/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 0, 19)
 
-[node name="Sprite3D" type="Sprite3D" parent="PlatformB/Platform" index="0" unique_id=1552591938]
-transform = Transform3D(0.50000006, 0, 0, 0, -2.1855696e-08, 0.50000006, 0, -0.50000006, -2.1855696e-08, 0, -0.058900613, 0)
-alpha_cut = 1
-texture = ExtResource("platform_texture")
+[node name="South3" type="Marker3D" parent="Raft/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 11.5)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="PlatformB/Platform" index="1" unique_id=1021533176]
-transform = Transform3D(1.0000002, 0, 0, 0, 1.0000002, 0, 0, 0, 1.0000002, 0.11267185, 0, 0)
-shape = SubResource("PlatformShape")
+[node name="DockEast" type="Marker3D" parent="Raft/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 1)
 
-[node name="OnboardLever" parent="PlatformB/Platform" index="2" unique_id=550954422 node_paths=PackedStringArray("target_platforms") instance=ExtResource("shore_lever")]
-editor_description = "Rides on this platform; each hit toggles PlatformA between its rest and the bridge."
-transform = Transform3D(0.35, 0, 0, 0, 0.35, 0, 0, 0, 0.35, 0, 1.05, -1.3)
-target_platforms = [NodePath("../../../PlatformA")]
+[node name="North1" type="Marker3D" parent="Raft/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -11)
 
-[node name="Start" type="Marker3D" parent="PlatformB" index="1" unique_id=849088460]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 9)
+[node name="North2" type="Marker3D" parent="Raft/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0, -19)
 
-[node name="End" type="Marker3D" parent="PlatformB" index="2" unique_id=742369365]
+[node name="North3" type="Marker3D" parent="Raft/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -11)
 
-[node name="WestLever" parent="." index="9" unique_id=611985740 node_paths=PackedStringArray("target_platforms") instance=ExtResource("shore_lever")]
-editor_description = "Toggles platform A between its rest and the bridge."
-transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 0.4, 1.31359, -8.6)
-target_platforms = [NodePath("../PlatformA")]
+[node name="WestCallLever" parent="." index="8" node_paths=PackedStringArray("target_platforms") instance=ExtResource("shore_lever")]
+editor_description = "Calls the raft back to the west dock (route marker 0). Ignored while it travels or is already here."
+transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 0.8, 1.31359, -6.4)
+target_platforms = [NodePath("../Raft")]
+destination_mode = 5
+route_marker_index = 0
 
-[node name="EastLever" parent="." index="10" unique_id=859490301 node_paths=PackedStringArray("target_platforms") instance=ExtResource("shore_lever")]
-editor_description = "Toggles platform B from the east dock, for the way back."
-transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 12.2, 1.31359, -6.4927692)
-target_platforms = [NodePath("../PlatformB")]
+[node name="EastCallLever" parent="." index="9" node_paths=PackedStringArray("target_platforms") instance=ExtResource("shore_lever")]
+editor_description = "Calls the raft to the east dock (route marker 4)."
+transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 12.2, 1.31359, -5.2)
+target_platforms = [NodePath("../Raft")]
+destination_mode = 5
+route_marker_index = 4
 
-[node name="Barrel" parent="." index="11" unique_id=1038165804 instance=ExtResource("new_b")]
-editor_description = "Fires at the bridge line from the north of the beach while Foxy works the levers."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.292025, 0.21, 0.185112)
+[node name="BarrelSouthBank" parent="." index="10" instance=ExtResource("new_b")]
+editor_description = "Shells the raft as it rounds the southern loop."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0, 0.21, 11.6)
+
+[node name="BarrelNorthBank" parent="." index="11" instance=ExtResource("new_b")]
+editor_description = "Covers the north loop from the west bank, out of reach of both doors."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, -8.5)
 
 [node name="RandomSeaweed" type="Node3D" parent="." index="12" unique_id=1508713904]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
@@ -504,6 +522,28 @@ healing_drop_chance = 0.1
 stamina_drop_chance = 0.1
 healing_item = ExtResource("33_3odpr")
 stamina_item = ExtResource("34_tk1vg")
+
+[node name="Storm" type="Node3D" parent="." index="16" node_paths=PackedStringArray("only_while_travelling")]
+editor_description = "Lightning hunts the raft deck while it is at sea; quiet while it rests at a dock."
+script = ExtResource("storm_director")
+profile = ExtResource("raft_profile")
+only_while_travelling = NodePath("../Raft")
+initial_delay_seconds = 1.4
+min_interval_seconds = 2.4
+max_interval_seconds = 3.4
+strikes_per_volley = 1
+lead_fraction = 0.0
+
+[node name="Weather" parent="." index="17" node_paths=PackedStringArray("storm", "sun") instance=ExtResource("weather")]
+storm = NodePath("../Storm")
+sun = NodePath("../General/DirectionalLight3D")
+
+[node name="RoomDarkness" type="MeshInstance3D" parent="." index="18"]
+editor_description = "Raft run: the sea around the raft loop sinks into the storm dark. World-space darkness: a full-screen pass that darkens each pixel by its distance from the island (arena_darkness.gdshader). Tune inner_radii, fade_meters, max_darkness on the material."
+material_override = SubResource("RoomDarknessMaterial")
+cast_shadow = 0
+custom_aabb = AABB(-500, -500, -500, 1000, 1000, 1000)
+mesh = SubResource("RoomDarknessQuad")
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

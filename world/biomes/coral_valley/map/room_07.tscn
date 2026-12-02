@@ -203,6 +203,7 @@ ground_shadow = true
 
 [node name="CampfireEmbers" parent="." index="7" unique_id=844001874 instance=ExtResource("campfire_embers")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.652, 1.7)
+emitting = false
 
 [node name="Silas" parent="." index="8" unique_id=42462515 instance=ExtResource("silas")]
 editor_description = "Silas waits by the lantern road for a last trade before the boss."

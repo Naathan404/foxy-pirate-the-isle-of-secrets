@@ -15,16 +15,16 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"MutedLabel"
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 20
 vertical_alignment = 1
-text_overrun_behavior = 3
+autowrap_mode = 3
 
 [node name="Before" type="Label" parent="."]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(54, 0)
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 20
 horizontal_alignment = 2
 vertical_alignment = 1
 
@@ -32,7 +32,7 @@ vertical_alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 20
 text = "→"
 vertical_alignment = 1
 
@@ -41,7 +41,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(54, 0)
 layout_mode = 2
 theme_type_variation = &"BodyLabel"
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 20
 vertical_alignment = 1
 
 [node name="Trend" type="Label" parent="."]
@@ -49,5 +49,5 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(72, 0)
 layout_mode = 2
 theme_type_variation = &"BodyLabel"
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 19
 vertical_alignment = 1

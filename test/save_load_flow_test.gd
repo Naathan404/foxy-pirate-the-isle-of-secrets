@@ -5,6 +5,7 @@ extends SceneTree
 const SANDBOX := preload("res://test/fixtures/save_test_sandbox.gd")
 const MAIN_MENU := preload("res://ui/main_menu/main_menu.tscn")
 const HUB_SCENE := "res://world/biomes/hub/map/castaway_cove.tscn"
+const INTRO_SCENE := "res://world/biomes/tutorial/wake_shore.tscn"
 const CORAL_ITEM := "coral"
 const CRAB_CLAW_ITEM := "crab_claw"
 const TEST_CHARM := &"turtle_shell"
@@ -36,8 +37,17 @@ func _run() -> void:
 	await _dirty_previous_run()
 	_new_game_button(menu).pressed.emit()
 	await sandbox.wait_transition()
-	_check(current_scene.scene_file_path == HUB_SCENE, "New Game enters the hub")
+	_check(current_scene.scene_file_path == INTRO_SCENE, "New Game enters Pico's shore")
 	_check_fresh_run("New Game ignores the previous run")
+	# This suite exercises campfire persistence, not the interactive tutorial lessons.
+	_check(sandbox.manager.change_scene(HUB_SCENE), "enter the campfire fixture")
+	await sandbox.wait_transition()
+	sandbox.manager.player.hp.set_current_hp(sandbox.manager.player.hp.get_max_hp())
+	sandbox.manager.player.weapon_controller.grant_unforged_weapon(&"dagger")
+	var starter: WeaponController = sandbox.manager.player.weapon_controller
+	_check(
+		starter.equip(starter.get_owned_weapons()[0]), "equip the tutorial reward in the fixture"
+	)
 
 	await sandbox.frames(30)
 	_check(not FileAccess.file_exists(sandbox.slot_path), "entering a safe room never saves")
@@ -138,8 +148,9 @@ func _dirty_previous_run() -> void:
 
 
 func _check_fresh_run(label: String) -> void:
-	var fresh := GoldWallet.new().get_balance()
-	_check(sandbox.manager.gold_wallet.get_balance() == fresh, label + ": default gold")
+	_check(
+		sandbox.manager.gold_wallet.get_balance() == 0, label + ": shipwreck starts without gold"
+	)
 	_check(sandbox.manager.story_flags.is_empty(), label + ": no story flags")
 	_check(sandbox.manager.boss_encounters.is_empty(), label + ": no boss state")
 	_check(sandbox.notes.get_save_data().unlocked.is_empty(), label + ": no notes")

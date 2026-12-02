@@ -83,6 +83,15 @@ Gimmick riêng của một phòng (như cần gạt và platform của room_18 t
 `world/gimmick/island_raid/`) chỉ nghe signal của `RaidStage` / `RaidLockdown`. Không viết
 lại logic khóa cửa hay rương trong gimmick riêng.
 
+Hai gimmick dùng chung nghe stage theo cách đó (chi tiết ở
+[storm_hazards.md](storm_hazards.md)):
+
+- `RaftLanding` (`world/gimmick/raid/raft_landing.gd`): đợt N cập bờ bằng bè của nó trong lúc
+  rung báo; đặt `lead_in_seconds` dài hơn thời gian bè chạy vào (`room_25`).
+- `StormDirector.stage`: sét, cột thu lôi hoặc khe xỉ chỉ chạy trong lúc stage đánh và thu hồi
+  ngay khi dọn xong; `strikes_by_wave` / `interval_by_wave` cho bão dày dần theo đợt
+  (`room_28`, `room_30`, `room_31`, `room_34`).
+
 ## Cấu trúc scene
 
 ```

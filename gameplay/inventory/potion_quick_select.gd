@@ -151,6 +151,7 @@ func _can_interact() -> bool:
 		and is_instance_valid(_potions)
 		and not _player.dead
 		and not _player.blocked
+		and _player.is_action_allowed(swap_action)
 		and not get_tree().paused
 		and _game_manager.state == _game_manager.State.PLAYING
 		and (not is_instance_valid(_player.inventory_ui) or not _player.inventory_ui.is_open())

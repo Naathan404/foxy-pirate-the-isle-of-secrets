@@ -9,8 +9,12 @@ trong room bật `safe_room`, rồi chủ động chọn **REST and SAVE**. Menu
 1. Đi vào room có `safe_room = true` **không** tự lưu.
 2. Đứng gần lửa trại, nhãn **Rest** hiện lên; nhấn phím tương tác chung với NPC
    (`dialogic_default_action`: Enter, Space, X, chuột trái, nút A của tay cầm).
-3. Trong safe room: game tạm dừng và hiện menu **Campfire** với ba lựa chọn:
-   - **REST**: màn hình tối dần (`RestMenu.fade_out_seconds`), giữ đen
+3. Trong safe room: game tạm dừng và hiện menu **Campfire** với ba lựa chọn.
+   Foxy chuyển sang idle hướng về bếp lửa; riêng Visual và camera tiếp tục chạy
+   trong lúc thế giới/điều khiển vẫn dừng. Menu dùng paper và theme Inventory.
+   - **REST**: lửa từ than hồng bùng lên trong `RestMenu.kindling_seconds`, camera
+     tiến nhẹ và viền màn hình ấm dần. Sau đó màn hình tối dần
+     (`RestMenu.fade_out_seconds`), giữ đen
      (`dark_hold_seconds`). Trong lúc đen, HP và SP hồi đầy, lửa trại này thành điểm hồi sinh
      và các phòng bắt đầu chu kỳ mới (xem [Trạng thái phòng](room_state.md)). Màn hình sáng
      lại (`fade_in_seconds`), signal `CampfireRestPoint.rested` phát và menu đóng, không ghi
@@ -121,6 +125,23 @@ vàng hay chỉ số Charm.
 | `GameManager.start_new_game(scene_path) -> bool` | Reset phiên, Silas, Notes rồi chuyển scene |
 | `GameManager.enter_rest_menu()` / `exit_rest_menu()` | Pause của menu lửa trại (`State.REST_MENU`) |
 | `CampfireRestPoint.rest(player)` (mở menu), `choose_rest(save)`, `close_menu()`, `is_save_allowed()` | Cùng đường đi với phím tương tác và các nút menu |
+
+### Hình ảnh và không khí lửa trại
+
+Campfire dùng `campfire_dormant.png`: vòng đá, củi cháy dở, than hồng yếu.
+`FirePresentation` sở hữu đèn, ánh ấm trên nền, khói mỏng, tàn lửa và ngọn lửa
+vẽ riêng `campfire_flame.png`. Ngọn lửa chỉ hiện khi `rest_started(player)`
+phát từ một lựa chọn REST/REST & SAVE hợp lệ; mở menu hoặc đến gần không đốt lửa.
+Sau 7 giây cháy, nó dịu dần trong 3 giây về than hồng. Có thể chỉnh các thời gian
+và năng lượng đèn trên `campfire_presentation.tscn`; shader giữ chân lửa cố định,
+cho phần ngọn uốn mềm và co giãn nhẹ. Mỗi instance có material riêng.
+
+`CampfireRestPoint` giữ/restores process mode của Visual, camera và vùng tương tác;
+đóng menu hoặc rời scene đều trả lại. Camera dùng `zoom_follow_distance` hiện có
+(0.87 lần, chuyển trong 0.85 giây), không sửa FOV hay camera chung. Không bật
+Player physics trong pause. Signal `rest_started` chỉ phục vụ trình diễn;
+`rested`/`save_finished`, quyền safe_room và định dạng save vẫn giữ hợp đồng cũ.
+Tàn lửa trang trí cũ ở Hub, room_00/05/07/08 được tắt để không chồng hiệu ứng.
 
 ## Scene và cấu hình
 

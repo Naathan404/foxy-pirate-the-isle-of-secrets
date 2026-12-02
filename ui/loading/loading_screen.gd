@@ -178,6 +178,8 @@ func _destination_name(scene_path: String) -> String:
 			return "Uncharted Waters"
 		scene_path = ResourceUID.get_id_path(scene_uid)
 	match scene_path.get_file().get_basename():
+		"wake_shore":
+			return "Wreckwake Shore"
 		"silas_tent":
 			return "Silas' Tent"
 		"main_menu":

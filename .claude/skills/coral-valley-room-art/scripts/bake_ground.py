@@ -518,6 +518,37 @@ def main(layout_path: str) -> None:
                      width=4)
         ellipse(x - 0.05, z - 0.05, 0.05, 0.035, (196, 150, 104, 255))
 
+    # Lightning scars: sand fused to dark glass where bolts struck (weather zones). Flat burn
+    # with branching Lichtenberg cracks and a glassy core that catches the light.
+    for i, (x, z, r) in enumerate(cfg.get("fulgurites", [])):
+        scar_rng = np.random.default_rng(700 + i)
+        draw.polygon(blob(x, z, r * 1.15, r * 0.95, 700 + i, jitter=0.2), fill=SCORCH + (120,))
+        draw.polygon(blob(x, z, r * 0.62, r * 0.5, 760 + i, jitter=0.18), fill=SCORCH + (200,))
+
+        def branch(px, pz, heading, length, width, depth):
+            pts = [P(px, pz)]
+            cx_, cz_ = px, pz
+            for _ in range(5):
+                heading += scar_rng.normal(0, 0.45)
+                step = length / 5
+                cx_, cz_ = cx_ + math.cos(heading) * step, cz_ + math.sin(heading) * step * 0.85
+                pts.append(P(cx_, cz_))
+                if depth < 2 and scar_rng.random() < 0.35:
+                    branch(cx_, cz_, heading + scar_rng.choice([-0.9, 0.9]), length * 0.5,
+                           max(2, width - 3), depth + 1)
+            draw.line(pts, fill=ink, width=width + 3, joint="curve")
+            draw.line(pts, fill=SCORCH + (255,), width=width, joint="curve")
+
+        for k in range(7):
+            angle = k * 2 * math.pi / 7 + scar_rng.normal(0, 0.25)
+            branch(x, z, angle, r * scar_rng.uniform(1.1, 1.8), 7, 0)
+        draw.polygon(blob(x, z, r * 0.26, r * 0.2, 800 + i), fill=(58, 70, 84, 255),
+                     outline=ink, width=4)
+        hx, hz = P(x - r * 0.08, z - r * 0.07)
+        draw.ellipse([hx - r * px_x * ss * 0.09, hz - r * px_z * ss * 0.05,
+                      hx + r * px_x * ss * 0.09, hz + r * px_z * ss * 0.05],
+                     fill=(196, 222, 236, 255))
+
     if style_name == "coral_rubble":
         _draw_rubble(draw, P, ellipse, on_free_sand, shore_d, gx0, gz0, gw, gd, px_x, px_z, W, H)
     if cfg.get("wrack_line", False):

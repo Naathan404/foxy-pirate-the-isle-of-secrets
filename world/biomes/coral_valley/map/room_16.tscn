@@ -52,6 +52,7 @@
 [ext_resource type="PackedScene" path="res://gameplay/enemies/coral_skeleton/elite_coral_skeleton.tscn" id="enemy_elite_coral_skeleton"]
 
 [ext_resource type="PackedScene" uid="uid://bvsrg4nhhl11v" path="res://assets/spine/enemies/Enemy_Barrel/elite_barrel.tscn" id="enemy_elite_barrel"]
+[ext_resource type="Shader" uid="uid://cql5r6tv66hni" path="res://world/components/arena_darkness.gdshader" id="arena_darkness_shader"]
 
 [sub_resource type="Environment" id="Environment_pr0q3"]
 resource_local_to_scene = true
@@ -307,6 +308,21 @@ spawns = [SubResource("RaidW4_1"), SubResource("RaidW4_2"), SubResource("RaidW4_
 [sub_resource type="BoxShape3D" id="RaidEntryArea"]
 size = Vector3(26, 5, 34)
 
+[sub_resource type="ShaderMaterial" id="RoomDarknessMaterial"]
+render_priority = 100
+shader = ExtResource("arena_darkness_shader")
+shader_parameter/darkness_color = Color(0.025, 0.004, 0.008, 1)
+shader_parameter/center = Vector2(0.1, 0.6)
+shader_parameter/inner_radii = Vector2(17.5, 20.0)
+shader_parameter/fade_meters = 20.0
+shader_parameter/fade_curve = 0.8
+shader_parameter/max_darkness = 1.0
+shader_parameter/clear_corridor = Vector4(-34, -4, -10, 4)
+shader_parameter/corridor_feather = 12.0
+shader_parameter/corridor_darkness = 0.18
+
+[sub_resource type="QuadMesh" id="RoomDarknessQuad"]
+
 [node name="room_16" unique_id=2133176597 instance=ExtResource("1_base")]
 open_exits = 8
 left_destination_scene = "res://world/biomes/coral_valley/map/room_15.tscn"
@@ -514,6 +530,13 @@ ground_shadow = true
 [node name="LogSouth" parent="Cover" instance=ExtResource("prop_wood_log")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8.5)
 ground_shadow = true
+
+[node name="RoomDarkness" type="MeshInstance3D" parent="."]
+editor_description = "Ghost-captain raid: blood-dark around the wreck. World-space darkness: a full-screen pass that darkens each pixel by its distance from the island (arena_darkness.gdshader). Tune inner_radii, fade_meters, max_darkness on the material."
+material_override = SubResource("RoomDarknessMaterial")
+cast_shadow = 0
+custom_aabb = AABB(-500, -500, -500, 1000, 1000, 1000)
+mesh = SubResource("RoomDarknessQuad")
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

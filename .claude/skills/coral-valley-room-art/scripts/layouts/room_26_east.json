@@ -1,0 +1,19 @@
+{
+  "source": "assets/sprites/biomes/coral_valley/coral_valley_ground.png",
+  "out_ground": "assets/sprites/biomes/coral_valley/coral_valley_room_26_east_ground.png",
+  "out_shore": "assets/sprites/biomes/coral_valley/coral_valley_room_26_shore.png",
+  "ground_rect": [39.44455, -18.13858, 31.20751, 39.66346],
+  "seed": 2676,
+  "ground_style": "dunes",
+  "ripple_angle_degrees": 58.0,
+  "paths": [
+    [[41.6, 0.2], [46.0, 0.9], [50.0, -0.4], [54.96115, 0.5]],
+    [[54.96115, 0.5], [60.0, 1.0], [65.0, -0.2], [70.0, 0.2]]
+  ],
+  "path_half_width": 1.6,
+  "plaza": null,
+  "tide_pools": [[63.4, -9.8, 1.1, 0.65]],
+  "starfish": [],
+  "speckle_count": 2600,
+  "paw_prints": true
+}

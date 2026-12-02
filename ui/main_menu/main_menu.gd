@@ -18,7 +18,7 @@ const GLOW_MIN_ALPHA := 0.35
 const GLOW_MAX_ALPHA := 0.8
 
 ## First gameplay scene of a new run. Continue starts at the saved campfire instead.
-@export_file("*.tscn") var gameplay_scene: String = "res://world/biomes/hub/map/castaway_cove.tscn"
+@export_file("*.tscn") var gameplay_scene: String = "res://world/biomes/tutorial/wake_shore.tscn"
 @export_group("Intro")
 @export_range(0.1, 2.0, 0.05, "suffix:s") var ink_open_seconds: float = 0.9
 @export_range(0.05, 1.0, 0.05, "suffix:s") var title_fade_seconds: float = 0.5

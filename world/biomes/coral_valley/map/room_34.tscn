@@ -1,9 +1,6 @@
 [gd_scene format=3 uid="uid://cs03x2ativml1"]
 
 [ext_resource type="PackedScene" uid="uid://p0q25uhsjrb3" path="res://world/biomes/coral_valley/base_scenes/base_medium_room.tscn" id="1_base"]
-[ext_resource type="PackedScene" uid="uid://dm08r13abppf3" path="res://world/gimmick/flat_tide/flat_tide.tscn" id="2_flat_tide"]
-[ext_resource type="Script" uid="uid://juar8i43t1me" path="res://world/gimmick/flat_tide/flat_tide_enemy_entry.gd" id="12_gkaja"]
-[ext_resource type="PackedScene" path="res://gameplay/enemies/coral_skeleton/elite_coral_skeleton.tscn" id="17_wkl33"]
 [ext_resource type="Resource" uid="uid://ch2ttumamq7po" path="res://data/items/consumables/small_healing_potion.tres" id="39_k6lok"]
 [ext_resource type="Resource" uid="uid://55f3a575p2bm" path="res://data/items/consumables/small_stamina_potion.tres" id="40_xladc"]
 [ext_resource type="PackedScene" uid="uid://d2iseqdcsafil" path="res://world/effects/room_atmosphere.tscn" id="atmosphere"]
@@ -11,10 +8,8 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_1.tscn" id="dec0"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_2.tscn" id="dec1"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_3.tscn" id="dec2"]
-[ext_resource type="PackedScene" uid="uid://bew4onillst0f" path="res://gameplay/enemies/crab/elite_crab.tscn" id="enemy_elite_crab"]
 [ext_resource type="Shader" uid="uid://xgawwnrr4b35" path="res://world/biomes/coral_valley/effects/coral_grade.gdshader" id="grade_shader"]
 [ext_resource type="Shader" uid="uid://btxo4dd57xuff" path="res://world/biomes/coral_valley/ground/coral_lagoon.gdshader" id="lagoon_shader"]
-[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/stone.tscn" id="lm_stone"]
 [ext_resource type="PackedScene" path="res://world/gimmick/raid/ground_burst_effect.tscn" id="nburst"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/raid_chest.tscn" id="nchest"]
 [ext_resource type="PackedScene" uid="uid://rp5mbciko3vn" path="res://gameplay/enemies/barrel/barrel.tscn" id="new_b"]
@@ -33,28 +28,34 @@
 [ext_resource type="Texture2D" uid="uid://cvcfgrq3fwe6v" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_right.png" id="pier_right"]
 [ext_resource type="Script" uid="uid://8qmlqprmf5fg" path="res://world/biomes/coral_valley/objects/random_props.gd" id="random_props"]
 [ext_resource type="Shader" uid="uid://corjgk1dfjdvh" path="res://world/biomes/coral_valley/ground/coral_sand_ground.gdshader" id="sand_shader"]
-[ext_resource type="Texture2D" uid="uid://clpyg8i01u2xe" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_22_ground.png" id="sand_texture"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_34_ground.png" id="sand_texture"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_1.tscn" id="seaweed_1"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_2.tscn" id="seaweed_2"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_3.tscn" id="seaweed_3"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
-[ext_resource type="Texture2D" uid="uid://b0d20q5623n1w" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_22_shore.png" id="shore_texture"]
-[ext_resource type="PackedScene" path="res://world/gimmick/flat_tide/tide_lever.tscn" id="tide_lever"]
-[ext_resource type="Shader" uid="uid://ddkgna0vceam3" path="res://world/gimmick/flat_tide/flat_tide_volume.gdshader" id="tide_volume_shader"]
-[ext_resource type="Script" uid="uid://cfpb5jdg1myr3" path="res://world/gimmick/flat_tide/flat_tide_zone.gd" id="tide_zone_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_34_shore.png" id="shore_texture"]
+[ext_resource type="PackedScene" path="res://world/effects/weather/ember_weather.tscn" id="weather"]
+[ext_resource type="Script" path="res://world/gimmick/storm/storm_director.gd" id="storm_director"]
+[ext_resource type="Resource" path="res://world/gimmick/storm/profiles/slag_vent.tres" id="slag_profile"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/chain_post.tscn" id="chain_post"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/pirate_flag.tscn" id="pirate_flag"]
+[ext_resource type="PackedScene" path="res://world/effects/fire_light.tscn" id="torch_light"]
+[ext_resource type="Shader" uid="uid://cql5r6tv66hni" path="res://world/components/arena_darkness.gdshader" id="arena_darkness_shader"]
 
 [sub_resource type="Environment" id="Environment_fnepm"]
 resource_local_to_scene = true
 background_mode = 1
-background_color = Color(0.1, 0.02, 0.03, 1)
+background_color = Color(0.07, 0.016, 0.018, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.68, 0.5, 0.48, 1)
-ambient_light_energy = 0.62
+ambient_light_color = Color(0.62, 0.46, 0.4, 1)
+ambient_light_energy = 0.55
 tonemap_mode = 2
 tonemap_white = 6.0
 glow_enabled = true
 glow_intensity = 0.6
 glow_strength = 0.9
+adjustment_enabled = true
+adjustment_saturation = 0.86
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_water"]
 seed = 77
@@ -76,24 +77,24 @@ shader_parameter/shore_rect = Vector4(-26.6199, -30.0172, 53.449, 63.5962)
 shader_parameter/shore_reach_meters = 8.0
 shader_parameter/surface_height_meters = 0.252
 shader_parameter/water_noise = SubResource("NoiseTexture2D_water")
-shader_parameter/deep_color = Color(0.1, 0.02, 0.03, 1)
-shader_parameter/lagoon_color = Color(0.38, 0.06, 0.07, 1)
-shader_parameter/shallow_color = Color(0.72, 0.2, 0.16, 1)
-shader_parameter/reef_color = Color(0.25, 0.06, 0.1, 1)
-shader_parameter/caustic_color = Color(1, 0.62, 0.42, 1)
-shader_parameter/foam_color = Color(1, 0.88, 0.8, 1)
+shader_parameter/deep_color = Color(0.07, 0.016, 0.018, 1)
+shader_parameter/lagoon_color = Color(0.28, 0.06, 0.05, 1)
+shader_parameter/shallow_color = Color(0.56, 0.18, 0.1, 1)
+shader_parameter/reef_color = Color(0.2, 0.06, 0.06, 1)
+shader_parameter/caustic_color = Color(1, 0.56, 0.3, 1)
+shader_parameter/foam_color = Color(0.92, 0.8, 0.72, 1)
 shader_parameter/caustic_world_size_meters = 9.0
 shader_parameter/caustic_speed = 0.05
-shader_parameter/caustic_strength = 0.26
+shader_parameter/caustic_strength = 0.1
 shader_parameter/reef_world_size_meters = 26.0
 shader_parameter/reef_coverage = 0.32
 shader_parameter/reef_strength = 0.35
 shader_parameter/foam_width_meters = 0.3
 shader_parameter/swash_meters = 0.25
-shader_parameter/swash_speed = 0.9
+shader_parameter/swash_speed = 0.8
 shader_parameter/ring_spacing_meters = 2.6
 shader_parameter/ring_speed_meters_per_second = 0.45
-shader_parameter/ring_strength = 0.22
+shader_parameter/ring_strength = 0.18
 shader_parameter/rock_color = Color(0.3, 0.27, 0.32, 1)
 shader_parameter/rock_light_color = Color(0.56, 0.5, 0.53, 1)
 shader_parameter/rock_ink_color = Color(0.21, 0.13, 0.15, 1)
@@ -158,200 +159,129 @@ shader_parameter/sand_texture = ExtResource("sand_texture")
 shader_parameter/alpha_cutoff = 0.5
 shader_parameter/cloud_noise = ExtResource("cloud_noise")
 shader_parameter/cloud_world_size_meters = 48.0
-shader_parameter/cloud_velocity_meters_per_second = Vector2(0.9, 0.35)
-shader_parameter/cloud_coverage = 0.45
+shader_parameter/cloud_velocity_meters_per_second = Vector2(0.6, 0.25)
+shader_parameter/cloud_coverage = 0.5
 shader_parameter/cloud_softness = 0.18
-shader_parameter/cloud_shadow_strength = 0.48
-
-[sub_resource type="FastNoiseLite" id="TideNoiseSource"]
-noise_type = 3
-frequency = 0.02
-fractal_octaves = 3
-
-[sub_resource type="NoiseTexture2D" id="TideNoise"]
-width = 256
-height = 256
-noise = SubResource("TideNoiseSource")
-seamless = true
-
-[sub_resource type="ShaderMaterial" id="TideWonderMaterial"]
-render_priority = 0
-shader = ExtResource("tide_volume_shader")
-shader_parameter/zone_size = Vector2(12, 12)
-shader_parameter/flow_direction = 0
-shader_parameter/fill = 0.0
-shader_parameter/tide_time = 0.0
-shader_parameter/tide_rising = 0.0
-shader_parameter/tide_falling = 0.0
-shader_parameter/surge = 0.0
-shader_parameter/shore_wave_amplitude = 0.3
-shader_parameter/shore_wave_length = 5.0
-shader_parameter/shore_wave_speed = 1.1
-shader_parameter/shore_detail_amplitude = 0.08
-shader_parameter/shore_detail_length = 2.4
-shader_parameter/shore_detail_speed = 0.7
-shader_parameter/surface_wave_height = 0.035
-shader_parameter/surface_wave_length = 4.0
-shader_parameter/surface_wave_speed = 1.2
-shader_parameter/surface_detail_height = 0.015
-shader_parameter/surface_detail_length = 2.5
-shader_parameter/surface_detail_speed = 0.8
-shader_parameter/rest_height = 0.16
-shader_parameter/crest_height = 0.55
-shader_parameter/crest_rise_length = 0.9
-shader_parameter/crest_tail_length = 3.2
-shader_parameter/rest_ramp_length = 1.2
-shader_parameter/side_fade_length = 1.5
-shader_parameter/source_fade_length = 2.5
-shader_parameter/front_density = 1.7
-shader_parameter/color_shallow = Color(0.95, 0.42, 0.34, 1)
-shader_parameter/color_deep = Color(0.5, 0.06, 0.08, 1)
-shader_parameter/color_foam = Color(1, 0.9, 0.86, 1)
-shader_parameter/depth_gradient_length = 9.0
-shader_parameter/surface_opacity = 0.42
-shader_parameter/deep_opacity = 0.62
-shader_parameter/foam_width = 0.7
-shader_parameter/foam_strength = 0.85
-shader_parameter/crest_foam_strength = 0.7
-shader_parameter/caustic_strength = 0.22
-shader_parameter/highlight_strength = 0.12
-shader_parameter/streak_strength = 0.35
-shader_parameter/edge_softness = 0.22
-shader_parameter/edge_breakup = 0.3
-shader_parameter/noise_scale = 0.12
-shader_parameter/noise_texture = SubResource("TideNoise")
-
-[sub_resource type="Resource" id="Resource_flat_enemy_hermit_crab"]
-script = ExtResource("12_gkaja")
-normal_scene = ExtResource("new_h")
-elite_scene = ExtResource("new_H")
-
-[sub_resource type="Resource" id="Resource_f0ypn"]
-script = ExtResource("12_gkaja")
-normal_scene = ExtResource("new_c")
-elite_scene = ExtResource("enemy_elite_crab")
-metadata/_custom_type_script = "uid://juar8i43t1me"
-
-[sub_resource type="Resource" id="Resource_7sxmq"]
-script = ExtResource("12_gkaja")
-normal_scene = ExtResource("new_s")
-elite_scene = ExtResource("17_wkl33")
-metadata/_custom_type_script = "uid://juar8i43t1me"
+shader_parameter/cloud_shadow_strength = 0.42
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_rreqf"]
 resource_local_to_scene = true
 shader = ExtResource("grade_shader")
-shader_parameter/exposure = 1.0
-shader_parameter/saturation = 1.02
-shader_parameter/shadow_tint = Color(1, 0.9, 0.92, 1)
-shader_parameter/highlight_tint = Color(1.1, 0.95, 0.86, 1)
-shader_parameter/vignette_color = Color(0.14, 0.02, 0.03, 1)
-shader_parameter/vignette_strength = 0.36
+shader_parameter/exposure = 0.92
+shader_parameter/saturation = 0.9
+shader_parameter/shadow_tint = Color(0.96, 0.88, 0.9, 1)
+shader_parameter/highlight_tint = Color(1.08, 0.94, 0.84, 1)
+shader_parameter/vignette_color = Color(0.08, 0.03, 0.02, 1)
+shader_parameter/vignette_strength = 0.42
 
 [sub_resource type="Resource" id="Siege_0_0"]
 script = ExtResource("ns")
-scene = ExtResource("new_h")
-anchor = 1
-offset_meters = Vector2(-9, -3)
+scene = ExtResource("new_c")
+offset_meters = Vector2(0, -5)
 
 [sub_resource type="Resource" id="Siege_0_1"]
 script = ExtResource("ns")
-scene = ExtResource("new_h")
-anchor = 1
-offset_meters = Vector2(9, 3)
-delay_seconds = 0.3
+scene = ExtResource("new_c")
+offset_meters = Vector2(-4.5, 3)
+delay_seconds = 0.35
 
 [sub_resource type="Resource" id="Siege_0_2"]
 script = ExtResource("ns")
 scene = ExtResource("new_c")
-anchor = 1
-offset_meters = Vector2(0, 8)
-delay_seconds = 0.6
+offset_meters = Vector2(4.5, 3)
+delay_seconds = 0.7
 
 [sub_resource type="Resource" id="Siege_0"]
 script = ExtResource("nw")
-intent = "North approach: a staggered shell pincer."
+intent = "Learn the beat: three crabs while the vents erupt row by row (north, middle, south, cross). Stand between scars and let the rows burn the crabs."
 spawns = Array[ExtResource("ns")]([SubResource("Siege_0_0"), SubResource("Siege_0_1"), SubResource("Siege_0_2")])
+enemies_left_to_start = 1
 
 [sub_resource type="Resource" id="Siege_1_0"]
 script = ExtResource("ns")
-scene = ExtResource("new_s")
+scene = ExtResource("new_b")
 anchor = 1
-offset_meters = Vector2(-8, -7)
+offset_meters = Vector2(-11, -11)
 
 [sub_resource type="Resource" id="Siege_1_1"]
 script = ExtResource("ns")
-scene = ExtResource("new_s")
+scene = ExtResource("new_b")
 anchor = 1
-offset_meters = Vector2(8, -7)
+offset_meters = Vector2(11, -11)
 delay_seconds = 0.3
 
 [sub_resource type="Resource" id="Siege_1_2"]
 script = ExtResource("ns")
-scene = ExtResource("new_b")
-anchor = 1
-offset_meters = Vector2(0, -11)
-delay_seconds = 0.6
+scene = ExtResource("new_s")
+offset_meters = Vector2(-5, 3)
+delay_seconds = 0.8
+
+[sub_resource type="Resource" id="Siege_1_3"]
+script = ExtResource("ns")
+scene = ExtResource("new_s")
+offset_meters = Vector2(5, 3)
+delay_seconds = 1.1
 
 [sub_resource type="Resource" id="Siege_1"]
 script = ExtResource("nw")
-intent = "Surf reinforcements threaten the route back to the forge."
-spawns = Array[ExtResource("ns")]([SubResource("Siege_1_0"), SubResource("Siege_1_1"), SubResource("Siege_1_2")])
+intent = "Guard towers: two gunners in the north corners pin Foxy between vent rows while skeletons flank. Cross a row right after it erupts."
+spawns = Array[ExtResource("ns")]([SubResource("Siege_1_0"), SubResource("Siege_1_1"), SubResource("Siege_1_2"), SubResource("Siege_1_3")])
 enemies_left_to_start = 1
 
 [sub_resource type="Resource" id="Siege_2_0"]
 script = ExtResource("ns")
 scene = ExtResource("new_H")
-is_elite = true
 anchor = 1
-offset_meters = Vector2(0, 7)
+offset_meters = Vector2(0, 11)
 
 [sub_resource type="Resource" id="Siege_2_1"]
 script = ExtResource("ns")
-scene = ExtResource("new_c")
-anchor = 1
-offset_meters = Vector2(-9, 0)
-delay_seconds = 0.3
+scene = ExtResource("new_h")
+offset_meters = Vector2(-5, -3)
+delay_seconds = 0.5
 
 [sub_resource type="Resource" id="Siege_2_2"]
 script = ExtResource("ns")
-scene = ExtResource("new_c")
-anchor = 1
-offset_meters = Vector2(9, 0)
-delay_seconds = 0.6
-
-[sub_resource type="Resource" id="Siege_2_3"]
-script = ExtResource("ns")
-scene = ExtResource("new_b")
-anchor = 1
-offset_meters = Vector2(0, -10)
-delay_seconds = 0.9
+scene = ExtResource("new_h")
+offset_meters = Vector2(5, -3)
+delay_seconds = 0.8
 
 [sub_resource type="Resource" id="Siege_2"]
 script = ExtResource("nw")
-intent = "A captain blocks the garden; use side lanes to flank."
-lead_in_seconds = 1.2
-spawns = Array[ExtResource("ns")]([SubResource("Siege_2_0"), SubResource("Siege_2_1"), SubResource("Siege_2_2"), SubResource("Siege_2_3")])
-enemies_left_to_start = 1
+intent = "The warden: an Elite Hermit holds the road back to the coral garden with two hermits. Lure it onto a scar just before its row erupts."
+lead_in_seconds = 1.8
+spawns = Array[ExtResource("ns")]([SubResource("Siege_2_0"), SubResource("Siege_2_1"), SubResource("Siege_2_2")])
 
 [sub_resource type="BoxShape3D" id="SiegeArea"]
 size = Vector3(20, 5, 22)
 
+[sub_resource type="ShaderMaterial" id="RoomDarknessMaterial"]
+render_priority = 100
+shader = ExtResource("arena_darkness_shader")
+shader_parameter/darkness_color = Color(0.02, 0.008, 0.006, 1)
+shader_parameter/center = Vector2(0.1, 0.6)
+shader_parameter/inner_radii = Vector2(17.5, 20.0)
+shader_parameter/fade_meters = 20.0
+shader_parameter/fade_curve = 0.8
+shader_parameter/max_darkness = 1.0
+
+[sub_resource type="QuadMesh" id="RoomDarknessQuad"]
+
 [node name="room_34" unique_id=1366100942 instance=ExtResource("1_base")]
-editor_description = "Emberwash Gauntlet - interconnected Coral Valley expedition room."
+editor_description = "Slag Yard - the prison forge dumps its slag here; vents erupt in fixed rows on a steady beat during the raid."
 locked_exit_paths_walkable = true
 open_exits = 12
 down_destination_scene = "res://world/biomes/coral_valley/map/room_14.tscn"
 left_destination_scene = "res://world/biomes/coral_valley/map/room_33.tscn"
-metadata/room_role = "Combat - Emberwash Gauntlet"
+metadata/room_role = "Raid - Slag Yard"
 
 [node name="WorldEnvironment" parent="General" parent_id_path=PackedInt32Array(461960862) index="0" unique_id=212262502]
 environment = SubResource("Environment_fnepm")
 
 [node name="DirectionalLight3D" parent="General" parent_id_path=PackedInt32Array(461960862) index="1" unique_id=1545493744]
 transform = Transform3D(0.38176, 0.569032, -0.728328, 0, 0.788011, 0.615661, 0.924261, -0.235035, 0.300831, 0, 14, 12)
-light_color = Color(1, 0.82, 0.68, 1)
-light_energy = 1.1
+light_color = Color(1, 0.66, 0.46, 1)
+light_energy = 0.82
 shadow_enabled = true
 shadow_opacity = 0.65
 directional_shadow_mode = 0
@@ -458,80 +388,14 @@ texture = ExtResource("sand_texture")
 [node name="SeaGlints" parent="Foxy" parent_id_path=PackedInt32Array(1350175917) index="23" unique_id=253765330 instance=ExtResource("sea_glints")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -1.5)
 
-[node name="FlatTide" parent="." index="5" unique_id=1808462100 node_paths=PackedStringArray("player", "zones") instance=ExtResource("2_flat_tide")]
-player = NodePath("../Foxy")
-zones = [NodePath("WestLane"), NodePath("NorthLane"), NodePath("RightShallows")]
-sequential_zones = true
-externally_advanced = true
-low_duration = 5.0
-rise_duration = 6.0
-high_duration = 4.0
-fall_duration = 6.0
-warning_seconds = 2.5
-flooded_move_multiplier = 0.8
-
-[node name="RightShallows" parent="FlatTide" index="0" unique_id=928133442]
-editor_description = "East lane: floods x 6 to the east rim, from the east sea."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.867125, 0.25, 0)
-rise_duration = 2.5
-high_duration = 1.5
-fall_duration = 2.0
-rest_duration = 4.0
-size = Vector2(30, 40)
-volume_depth = 2.0
-water_material = SubResource("TideWonderMaterial")
-
-[node name="WaterFootsteps" parent="FlatTide" index="1" unique_id=839092960 node_paths=PackedStringArray("player")]
-player = NodePath("../../Foxy")
-
-[node name="EnemySpawner" parent="FlatTide" index="2" unique_id=888280207 node_paths=PackedStringArray("spawn_ground")]
-spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")
-enemies = Array[ExtResource("12_gkaja")]([SubResource("Resource_flat_enemy_hermit_crab"), SubResource("Resource_f0ypn"), SubResource("Resource_7sxmq")])
-enemies_per_tide = 0
-wave_chance = 0.0
-minimum_spacing = 5.0
-minimum_player_distance = 5.0
-
-[node name="WestLane" type="MeshInstance3D" parent="FlatTide" index="3" unique_id=1448499775]
-editor_description = "West lane: floods the west rim to x -6, from the west sea."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.973459, 0.25, 0)
-script = ExtResource("tide_zone_script")
-rise_duration = 2.5
-high_duration = 1.5
-fall_duration = 2.0
-rest_duration = 4.0
-flow_direction = 1
-size = Vector2(30, 40)
-volume_depth = 2.0
-surface_segments_x = 30
-surface_segments_z = 30
-water_material = SubResource("TideWonderMaterial")
-debug_color = Color(1, 0, 1, 1)
-
-[node name="NorthLane" type="MeshInstance3D" parent="FlatTide" index="4" unique_id=1586753539]
-editor_description = "North lane: floods the north rim to z -8, from the north sea."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, -8.417484)
-script = ExtResource("tide_zone_script")
-rise_duration = 2.5
-high_duration = 1.5
-fall_duration = 2.0
-rest_duration = 4.0
-flow_direction = 3
-size = Vector2(40, 32)
-volume_depth = 2.0
-surface_segments_x = 30
-surface_segments_z = 30
-water_material = SubResource("TideWonderMaterial")
-debug_color = Color(1, 0, 1, 1)
-
-[node name="RandomSeaweed" type="Node3D" parent="." index="6" unique_id=1269912433]
+[node name="RandomSeaweed" type="Node3D" parent="." index="5" unique_id=1269912433]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
 script = ExtResource("random_props")
 spawn_positions = PackedVector3Array(-12.22, 0, -6.448, -11.294, 0, -8.559, -7.121, 0, -13.68, -5.378, 0, -15.249, -1.999, 0, -14.383, 1.711, 0, -14.95, 4.558, 0, -14.937, 6.44, 0, -13.731, 8.398, 0, -12.977, 8.801, 0, -10.789, 10.936, 0, -9.537, 11.323, 0, -7.121, 12.665, 0, -5.428, 12.261, 0, 6.734, 12.955, 0, 8.654, 12.594, 0, 10.772, 10.65, 0, 12.073, 9.097, 0, 15.043, 6.799, 0, 14.862, 4.482, 0, 15.853, 1.378, 0, 14.886, -2.17, 0, 16.008, -4.493, 0, 15.176, -6.665, 0, 16.046, -8.407, 0, 15.013, -9.66, 0, 13.218, -11.343, 0, 11.557, -12.665, 0, 9.973, -12.812, 0, 7.307, -12.468, 0, 5.224)
 fixed_spawn_count = 14
 prop_scenes = Array[PackedScene]([ExtResource("seaweed_1"), ExtResource("seaweed_2"), ExtResource("seaweed_3")])
 
-[node name="RoomAtmosphere" parent="." index="7" unique_id=217481255 instance=ExtResource("atmosphere")]
+[node name="RoomAtmosphere" parent="." index="6" unique_id=217481255 instance=ExtResource("atmosphere")]
 
 [node name="Vintage" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(217481255, 1300233738) index="0" unique_id=1611482802]
 material = SubResource("ShaderMaterial_rreqf")
@@ -545,52 +409,36 @@ leaf_rotation_speed = 0.3
 trail_count = 6
 trail_color = Color(1, 0.72, 0.66, 0.35)
 
-[node name="Scenery" type="Node3D" parent="." index="8" unique_id=1285568539]
+[node name="Scenery" type="Node3D" parent="." index="7" unique_id=1285568539]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
 
-[node name="GateEastNorth" parent="Scenery" index="0" unique_id=1092577615 instance=ExtResource("lm_stone")]
-transform = Transform3D(1.55, 0, 0, 0, 1.55, 0, 0, 0, 1.55, 13, 0, -3.6)
-ground_shadow = true
+[node name="SlagFlagNorth" parent="Scenery" index="0" instance=ExtResource("pirate_flag")]
+editor_description = "Signature: Blubberbeard's flag over a slag yard scarred by vent burns in neat rows."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 0, -13.6)
 
-[node name="GateEastSouth" parent="Scenery" index="1" unique_id=1558260457 instance=ExtResource("lm_stone")]
-transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, 13, 0, 3.8)
-ground_shadow = true
+[node name="ChainPostWest" parent="Scenery" index="1" instance=ExtResource("chain_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6, 0, -9.6)
 
-[node name="GateWestNorth" parent="Scenery" index="2" unique_id=847463776 instance=ExtResource("lm_stone")]
-transform = Transform3D(1.45, 0, 0, 0, 1.45, 0, 0, 0, 1.45, -13.2, 0, -3.6)
-ground_shadow = true
+[node name="ChainPostEast" parent="Scenery" index="2" instance=ExtResource("chain_post")]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 12.4, 0, 9.6)
 
-[node name="GateWestSouth" parent="Scenery" index="3" unique_id=944531733 instance=ExtResource("lm_stone")]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -13.2, 0, 3.8)
-ground_shadow = true
+[node name="SlagGlowNorth" parent="Scenery" index="3" instance=ExtResource("torch_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -7)
+base_energy = 0.9
+omni_range = 9.0
 
-[node name="WestLever" parent="." index="9" unique_id=1398510572 node_paths=PackedStringArray("controller", "zone") instance=ExtResource("tide_lever")]
-editor_description = "Floods the west lane. Stands just outside its lane."
-transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, -8.93146, 1.3501512, 8.449311)
-controller = NodePath("../FlatTide")
-zone = NodePath("../FlatTide/WestLane")
+[node name="SlagGlowSouth" parent="Scenery" index="4" instance=ExtResource("torch_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 7)
+base_energy = 0.9
+omni_range = 9.0
 
-[node name="NorthLever" parent="." index="10" unique_id=1936817965 node_paths=PackedStringArray("controller", "zone") instance=ExtResource("tide_lever")]
-editor_description = "Floods the north lane. Stands just outside its lane."
-transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 1.3501512, -8.263869)
-controller = NodePath("../FlatTide")
-zone = NodePath("../FlatTide/NorthLane")
+[node name="Siege" type="Node3D" parent="." index="8" unique_id=872174929]
 
-[node name="EastLever" parent="." index="11" unique_id=223492809 node_paths=PackedStringArray("controller", "zone") instance=ExtResource("tide_lever")]
-editor_description = "Floods the east lane. Stands just outside its lane."
-transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 7.9319153, 1.3501512, 8.741449)
-controller = NodePath("../FlatTide")
-zone = NodePath("../FlatTide/RightShallows")
-
-[node name="Siege" type="Node3D" parent="." index="12" unique_id=872174929]
-
-[node name="Stage" type="Node3D" parent="Siege" index="0" unique_id=1703414914 node_paths=PackedStringArray("activation_area", "spawner", "tide")]
+[node name="Stage" type="Node3D" parent="Siege" index="0" unique_id=1703414914 node_paths=PackedStringArray("activation_area", "spawner")]
 script = ExtResource("nst")
 stage_id = &"coral_valley_room_34_siege_cleared"
 activation_area = NodePath("EntryArea")
 spawner = NodePath("../Spawner")
-tide = NodePath("../../FlatTide")
-tide_speed_while_fighting = 1.25
 waves = Array[ExtResource("nw")]([SubResource("Siege_0"), SubResource("Siege_1"), SubResource("Siege_2")])
 wave_pause_seconds = 0.6
 
@@ -620,13 +468,13 @@ gates = [NodePath("../../ExpansionGateLeft"), NodePath("../../ExpansionGateDown"
 reward_chest_scene = ExtResource("nchest")
 reward_position = Vector3(0, 0.252, 3)
 
-[node name="ExpansionGateLeft" parent="." index="13" unique_id=1262847324 instance=ExtResource("ngate")]
+[node name="ExpansionGateLeft" parent="." index="9" unique_id=1262847324 instance=ExtResource("ngate")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 0.1, 0)
 
-[node name="ExpansionGateDown" parent="." index="14" unique_id=523772046 instance=ExtResource("ngate")]
+[node name="ExpansionGateDown" parent="." index="10" unique_id=523772046 instance=ExtResource("ngate")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.53, 0.1, 22.498747)
 
-[node name="ExpeditionProps" type="Node3D" parent="." index="15" unique_id=1435671163]
+[node name="ExpeditionProps" type="Node3D" parent="." index="11" unique_id=1435671163]
 
 [node name="Prop0" parent="ExpeditionProps" index="0" unique_id=59013567 instance=ExtResource("dec0")]
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -9, 0.25, 8)
@@ -658,6 +506,94 @@ stamina_drop_chance = 0.1
 healing_item = ExtResource("39_k6lok")
 stamina_item = ExtResource("40_xladc")
 
+[node name="Vents" type="Node3D" parent="." index="12"]
+editor_description = "Slag vents. Each child group erupts together, in this order, on the storm director's beat; their scars are baked into the ground."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
+
+[node name="RowNorth" type="Node3D" parent="Vents"]
+
+[node name="Vent0" type="Marker3D" parent="Vents/RowNorth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -7)
+
+[node name="Vent1" type="Marker3D" parent="Vents/RowNorth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -7)
+
+[node name="Vent2" type="Marker3D" parent="Vents/RowNorth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -7)
+
+[node name="Vent3" type="Marker3D" parent="Vents/RowNorth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -7)
+
+[node name="Vent4" type="Marker3D" parent="Vents/RowNorth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -7)
+
+[node name="RowMiddle" type="Node3D" parent="Vents"]
+
+[node name="Vent0" type="Marker3D" parent="Vents/RowMiddle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 0)
+
+[node name="Vent1" type="Marker3D" parent="Vents/RowMiddle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, 0)
+
+[node name="Vent2" type="Marker3D" parent="Vents/RowMiddle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 0)
+
+[node name="Vent3" type="Marker3D" parent="Vents/RowMiddle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 0)
+
+[node name="RowSouth" type="Node3D" parent="Vents"]
+
+[node name="Vent0" type="Marker3D" parent="Vents/RowSouth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 7)
+
+[node name="Vent1" type="Marker3D" parent="Vents/RowSouth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, 7)
+
+[node name="Vent2" type="Marker3D" parent="Vents/RowSouth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 7)
+
+[node name="Vent3" type="Marker3D" parent="Vents/RowSouth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 7)
+
+[node name="Vent4" type="Marker3D" parent="Vents/RowSouth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 7)
+
+[node name="Cross" type="Node3D" parent="Vents"]
+
+[node name="Vent0" type="Marker3D" parent="Vents/Cross"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -3.5)
+
+[node name="Vent1" type="Marker3D" parent="Vents/Cross"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 3.5)
+
+[node name="Vent2" type="Marker3D" parent="Vents/Cross"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0, 3.5)
+
+[node name="Vent3" type="Marker3D" parent="Vents/Cross"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0, -3.5)
+
+[node name="Storm" type="Node3D" parent="." index="13" node_paths=PackedStringArray("stage", "pattern_groups")]
+editor_description = "Slag vents run only while the raid fights, on a fixed beat so the order can be learned."
+script = ExtResource("storm_director")
+profile = ExtResource("slag_profile")
+targeting = 2
+stage = NodePath("../Siege/Stage")
+initial_delay_seconds = 2.0
+min_interval_seconds = 2.8
+max_interval_seconds = 2.8
+pattern_groups = [NodePath("../Vents/RowNorth"), NodePath("../Vents/RowMiddle"), NodePath("../Vents/RowSouth"), NodePath("../Vents/Cross")]
+
+[node name="Weather" parent="." index="14" node_paths=PackedStringArray("storm", "sun") instance=ExtResource("weather")]
+storm = NodePath("../Storm")
+sun = NodePath("../General/DirectionalLight3D")
+
+[node name="RoomDarkness" type="MeshInstance3D" parent="." index="15"]
+editor_description = "Slag yard: smoky dark closes in around the vent rows. World-space darkness: a full-screen pass that darkens each pixel by its distance from the island (arena_darkness.gdshader). Tune inner_radii, fade_meters, max_darkness on the material."
+material_override = SubResource("RoomDarknessMaterial")
+cast_shadow = 0
+custom_aabb = AABB(-500, -500, -500, 1000, 1000, 1000)
+mesh = SubResource("RoomDarknessQuad")
+
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]
 [editable path="Exits/UpPath"]
@@ -667,5 +603,4 @@ stamina_item = ExtResource("40_xladc")
 [editable path="Exits/LeftPath"]
 [editable path="Exits/LeftPath/SceneChangeTrigger"]
 [editable path="Environment/BaseGround"]
-[editable path="FlatTide"]
 [editable path="RoomAtmosphere"]

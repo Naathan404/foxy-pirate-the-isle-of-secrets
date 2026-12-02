@@ -1,0 +1,360 @@
+[gd_scene format=3 uid="uid://bb1chc7hglfp0"]
+
+[ext_resource type="PackedScene" uid="uid://2jqhf2ew8c63" path="res://world/biomes/coral_valley/base_scenes/base_small_room.tscn" id="base"]
+[ext_resource type="PackedScene" uid="uid://b87qv8ygshhkn" path="res://world/biomes/coral_valley/objects/harbor_boat.tscn" id="boat"]
+[ext_resource type="Shader" uid="uid://donc3opnpc8ry" path="res://world/biomes/tutorial/storm_gloom.gdshader" id="gloom"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_2.tscn" id="grass"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/wood_log.tscn" id="log"]
+[ext_resource type="PackedScene" path="res://world/gimmick/fog/ambient_fog_cloud.tscn" id="mist"]
+[ext_resource type="PackedScene" uid="uid://d0ygcokpmdb3n" path="res://world/biomes/coral_valley/objects/beach_palm_01.tscn" id="palm"]
+[ext_resource type="Script" uid="uid://cs0xfiamhqlsg" path="res://world/biomes/tutorial/passage_log.gd" id="passage_log"]
+[ext_resource type="PackedScene" path="res://gameplay/npcs/pico/pico.tscn" id="pico"]
+[ext_resource type="PackedScene" path="res://world/biomes/tutorial/shore_rain.tscn" id="rain"]
+[ext_resource type="Shader" uid="uid://cwd1n31r7nr3a" path="res://world/biomes/tutorial/dawn_rays.gdshader" id="rays"]
+[ext_resource type="PackedScene" path="res://world/biomes/tutorial/practice_scarecrow.tscn" id="scarecrow"]
+[ext_resource type="Shader" uid="uid://uqty5k4ldvyx" path="res://world/biomes/tutorial/wake_sea.gdshader" id="sea"]
+[ext_resource type="Shader" uid="uid://cql5r6tv66hni" path="res://world/components/arena_darkness.gdshader" id="shore_darkness"]
+[ext_resource type="PackedScene" path="res://world/biomes/tutorial/shore_sparks.tscn" id="sparks"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/stone.tscn" id="stone"]
+[ext_resource type="Script" uid="uid://lls0c5prh0jd" path="res://gameplay/npcs/pico/pico_tutorial.gd" id="tutorial"]
+
+[sub_resource type="Environment" id="Dawn"]
+background_mode = 1
+background_color = Color(0.014, 0.036, 0.05, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.4, 0.49, 0.58, 1)
+ambient_light_energy = 0.5
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.17, 0.23, 0.28, 1)
+fog_light_energy = 0.8
+fog_density = 0.0045
+fog_sky_affect = 0.0
+adjustment_enabled = true
+adjustment_contrast = 1.06
+adjustment_saturation = 0.68
+
+[sub_resource type="ShaderMaterial" id="SeaMaterial"]
+render_priority = 0
+shader = ExtResource("sea")
+shader_parameter/deep_color = Color(0.017053097, 0.03828008, 0.05428824, 1)
+shader_parameter/crest_color = Color(0.075, 0.15, 0.175, 1)
+shader_parameter/glint_color = Color(0.35540986, 0.62910753, 0.6535958, 1)
+shader_parameter/drift_speed = 0.6
+shader_parameter/glint_strength = 0.24
+
+[sub_resource type="QuadMesh" id="SeaMesh"]
+material = SubResource("SeaMaterial")
+size = Vector2(400, 400)
+
+[sub_resource type="BoxShape3D" id="TallLogBody"]
+size = Vector3(3.1, 3, 0.85)
+
+[sub_resource type="ShaderMaterial" id="DawnRays"]
+shader = ExtResource("rays")
+shader_parameter/sunlight = Color(0.55, 0.68, 0.78, 1)
+shader_parameter/strength = 0.018
+
+[sub_resource type="ShaderMaterial" id="StormGloom"]
+shader = ExtResource("gloom")
+shader_parameter/shadow_color = Color(0.008, 0.02, 0.035, 1)
+shader_parameter/vignette_strength = 0.6
+shader_parameter/vignette_inner_radius = 0.38
+shader_parameter/overcast_strength = 0.2
+shader_parameter/gloom_swell = 0.06
+shader_parameter/gloom_swell_speed = 0.06
+shader_parameter/lightning_color = Color(0.66, 0.78, 0.95, 1)
+shader_parameter/lightning_strength = 0.11
+shader_parameter/lightning_period_seconds = 9.0
+shader_parameter/lightning_chance = 0.55
+
+[sub_resource type="ShaderMaterial" id="ShoreDarknessMaterial"]
+render_priority = 100
+shader = ExtResource("shore_darkness")
+shader_parameter/darkness_color = Color(0.004, 0.009, 0.015, 1)
+shader_parameter/center = Vector2(0, 0)
+shader_parameter/inner_radii = Vector2(15, 18)
+shader_parameter/fade_meters = 10.0
+shader_parameter/fade_curve = 0.8
+shader_parameter/max_darkness = 1.0
+shader_parameter/clear_corridor = Vector4(-4.5, -24, 4.5, -11)
+shader_parameter/corridor_feather = 12.0
+shader_parameter/corridor_darkness = 0.18
+
+[sub_resource type="QuadMesh" id="ShoreDarknessQuad"]
+
+[node name="WreckwakeShore" unique_id=550130079 instance=ExtResource("base")]
+void_fall_damage = 0.0
+destructible_drop_chance_cap = 0.0
+locked_exit_paths_walkable = true
+open_exits = 1
+up_destination_scene = "res://world/biomes/hub/map/castaway_cove.tscn"
+up_destination_trigger_id = &""
+metadata/room_role = "Pico's first lessons"
+
+[node name="WorldEnvironment" parent="General" parent_id_path=PackedInt32Array(461960862) index="0" unique_id=212262502]
+environment = SubResource("Dawn")
+
+[node name="DirectionalLight3D" parent="General" parent_id_path=PackedInt32Array(461960862) index="1" unique_id=1545493744]
+light_color = Color(0.6, 0.69, 0.79, 1)
+light_energy = 0.38
+
+[node name="VoidSmoke" parent="General" parent_id_path=PackedInt32Array(461960862) index="2" unique_id=593468596]
+mesh = SubResource("SeaMesh")
+
+[node name="DownPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="0" unique_id=872527392]
+visible = false
+
+[node name="CollisionShape3D" parent="Exits/DownPath/StaticBody3D" parent_id_path=PackedInt32Array(872527392, 2124921856) index="0" unique_id=1059153531]
+disabled = true
+
+[node name="CollisionShape3D2" parent="Exits/DownPath/StaticBody3D" parent_id_path=PackedInt32Array(872527392, 2124921856) index="1" unique_id=2046027508]
+disabled = true
+
+[node name="SceneChangeTrigger" parent="Exits/DownPath" index="2" unique_id=219025603]
+monitoring = false
+enabled = false
+
+[node name="CollisionShape3D" parent="Exits/DownPath/SceneChangeTrigger" index="0" unique_id=482012259]
+disabled = true
+
+[node name="UpPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="1" unique_id=505451922]
+transform = Transform3D(-2, 0, -3.019916e-07, 0, 2, 0, 3.019916e-07, 0, -2, -1.509958e-06, -0.02918672, -23.439472)
+
+[node name="Sprite3D" parent="Exits/UpPath" index="0" unique_id=1887481611]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, -0.08919668, -0.5500002)
+modulate = Color(0.42, 0.48, 0.55, 1)
+
+[node name="SceneChangeTrigger" parent="Exits/UpPath" index="2" unique_id=219025603]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5)
+destination_scene = "res://world/biomes/hub/map/castaway_cove.tscn"
+destination_trigger_id = &""
+
+[node name="CollisionShape3D" parent="Exits/UpPath/SceneChangeTrigger" index="0" unique_id=482012259]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.367159e-08, 1, 0.6203594)
+
+[node name="ExitPosition" parent="Exits/UpPath/SceneChangeTrigger" index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6731589, -1.5)
+
+[node name="HarborBoat" parent="Exits/UpPath" index="3" unique_id=1624374396]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.25, -0.18, -4.0693445)
+
+[node name="RightPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="2" unique_id=1048204863]
+visible = false
+
+[node name="CollisionShape3D" parent="Exits/RightPath/StaticBody3D" parent_id_path=PackedInt32Array(1048204863, 2124921856) index="0" unique_id=1059153531]
+disabled = true
+
+[node name="CollisionShape3D2" parent="Exits/RightPath/StaticBody3D" parent_id_path=PackedInt32Array(1048204863, 2124921856) index="1" unique_id=2046027508]
+disabled = true
+
+[node name="SceneChangeTrigger" parent="Exits/RightPath" index="2" unique_id=219025603]
+monitoring = false
+enabled = false
+
+[node name="CollisionShape3D" parent="Exits/RightPath/SceneChangeTrigger" index="0" unique_id=482012259]
+disabled = true
+
+[node name="LeftPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="3" unique_id=192273160]
+visible = false
+
+[node name="CollisionShape3D" parent="Exits/LeftPath/StaticBody3D" parent_id_path=PackedInt32Array(192273160, 2124921856) index="0" unique_id=1059153531]
+disabled = true
+
+[node name="CollisionShape3D2" parent="Exits/LeftPath/StaticBody3D" parent_id_path=PackedInt32Array(192273160, 2124921856) index="1" unique_id=2046027508]
+disabled = true
+
+[node name="SceneChangeTrigger" parent="Exits/LeftPath" index="2" unique_id=219025603]
+monitoring = false
+enabled = false
+
+[node name="CollisionShape3D" parent="Exits/LeftPath/SceneChangeTrigger" index="0" unique_id=482012259]
+disabled = true
+
+[node name="Sprite3D" parent="Environment/BaseGround" parent_id_path=PackedInt32Array(858705461) index="0" unique_id=516185212]
+modulate = Color(0.42, 0.48, 0.55, 1)
+
+[node name="Foxy" parent="." index="3" unique_id=1350175917]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 3)
+
+[node name="AmbientMotes" parent="Foxy/Effects" parent_id_path=PackedInt32Array(1350175917, 2014826237) index="4" unique_id=995803999]
+emitting = false
+
+[node name="EnvironmentAtmosphere" parent="Foxy/Effects" parent_id_path=PackedInt32Array(1350175917, 2014826237) index="5" unique_id=1842590518]
+ambient_tint = Color(0.32, 0.46, 0.58, 1)
+ambient_strength = 0.06
+mote_strength = 0.012
+
+[node name="Camera3D" parent="Foxy" index="20" unique_id=342202680]
+fov = 27.0
+
+[node name="TestHUD" parent="Foxy" index="21" unique_id=404690851]
+visible = false
+
+[node name="CornerA" parent="CameraBounds" parent_id_path=PackedInt32Array(1592807299) index="0" unique_id=477795238]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -65, 0, 75)
+
+[node name="CornerB" parent="CameraBounds" parent_id_path=PackedInt32Array(1592807299) index="1" unique_id=258800514]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65, 0, -46.720444)
+
+[node name="Pico" parent="." index="5" unique_id=2035797921 instance=ExtResource("pico")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 9, 5)
+start_airborne = true
+
+[node name="PracticeScarecrow" parent="." index="6" unique_id=492469993 instance=ExtResource("scarecrow")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 4, 0, -5)
+damage_popup_height = 3.0
+
+[node name="PassageLogs" type="Node3D" parent="." index="7" unique_id=1479319865]
+
+[node name="FallenLogA" parent="PassageLogs" index="0" unique_id=2059237328 instance=ExtResource("log")]
+transform = Transform3D(2.2, 0, 0, 0, 1.4, 0, 0, 0, 1.5, 0, 0.1, -20.816824)
+script = ExtResource("passage_log")
+drop_chance = 0.0
+
+[node name="Sprite3D" parent="PassageLogs/FallenLogA/Visual" parent_id_path=PackedInt32Array(2059237328, 881353462) index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83, 0)
+
+[node name="CollisionShape3D" parent="PassageLogs/FallenLogA/HurtBox" parent_id_path=PackedInt32Array(2059237328, 9422287) index="0" unique_id=137273012]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+
+[node name="CollisionShape3D" parent="PassageLogs/FallenLogA/MovementBody" parent_id_path=PackedInt32Array(2059237328, 1343867957) index="0" unique_id=1194784799]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("TallLogBody")
+
+[node name="FallenLogB" parent="PassageLogs" index="1" unique_id=280904251 instance=ExtResource("log")]
+transform = Transform3D(2.2, 0, 0, 0, 1.4, 0, 0, 0, 1.5, 0, 0.1, -24.016825)
+script = ExtResource("passage_log")
+drop_chance = 0.0
+
+[node name="Sprite3D" parent="PassageLogs/FallenLogB/Visual" parent_id_path=PackedInt32Array(280904251, 881353462) index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83, 0)
+
+[node name="CollisionShape3D" parent="PassageLogs/FallenLogB/HurtBox" parent_id_path=PackedInt32Array(280904251, 9422287) index="0" unique_id=137273012]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+
+[node name="CollisionShape3D" parent="PassageLogs/FallenLogB/MovementBody" parent_id_path=PackedInt32Array(280904251, 1343867957) index="0" unique_id=1194784799]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("TallLogBody")
+
+[node name="ShoreDebris" type="Node3D" parent="." index="8" unique_id=1600343218]
+
+[node name="Wreck" parent="ShoreDebris" index="0" unique_id=1052740104 instance=ExtResource("boat")]
+transform = Transform3D(1.7870555, 0.21548197, 0, -0.21548197, 1.7870555, 0, 0, 0, 1.8, -8, 0, 6)
+
+[node name="PalmWest" parent="ShoreDebris" index="1" unique_id=1799699309 instance=ExtResource("palm")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, -11, 0, -2)
+
+[node name="PalmEast" parent="ShoreDebris" index="2" unique_id=906830326 instance=ExtResource("palm")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 12, 0, -7)
+
+[node name="StoneWest" parent="ShoreDebris" index="3" unique_id=1143835468 instance=ExtResource("stone")]
+transform = Transform3D(2.8, 0, 0, 0, 2.8, 0, 0, 0, 2.8, -4.9368143, 0, -13)
+
+[node name="StoneEast" parent="ShoreDebris" index="4" unique_id=359441802 instance=ExtResource("stone")]
+transform = Transform3D(2.8, 0, 0, 0, 2.8, 0, 0, 0, 2.8, 5.5, 0, -12.053004)
+
+[node name="GrassWest" parent="ShoreDebris" index="5" unique_id=609959608 instance=ExtResource("grass")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -9, 0, 1)
+
+[node name="GrassEast" parent="ShoreDebris" index="6" unique_id=1845136683 instance=ExtResource("grass")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 9, 0, 5)
+
+[node name="PicoTutorial" type="Node" parent="." index="9" unique_id=946702122]
+script = ExtResource("tutorial")
+
+[node name="DawnAtmosphere" type="Node3D" parent="." index="10" unique_id=41528856]
+
+[node name="ShoreSparks" parent="DawnAtmosphere" index="0" unique_id=1020849151 instance=ExtResource("sparks")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -8)
+
+[node name="WestSeaMist" parent="DawnAtmosphere" index="1" unique_id=1358534975 instance=ExtResource("mist")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, -8)
+fog_density = 0.5
+base_cloud_opacity = 0.3
+enable_screen_veil = false
+cloud_count = 3
+cloud_size = Vector2(13, 9)
+roam_area_size = Vector2(10, 34)
+hover_height_meters = 1.2
+drift_velocity_mps = Vector2(0.12, -0.08)
+fog_color = Color(0.34, 0.44, 0.5, 1)
+fog_shadow_color = Color(0.07, 0.13, 0.18, 1)
+particles_per_cloud = 4
+
+[node name="EastSeaMist" parent="DawnAtmosphere" index="2" unique_id=1760525656 instance=ExtResource("mist")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -9)
+fog_density = 0.5
+base_cloud_opacity = 0.3
+enable_screen_veil = false
+cloud_count = 3
+cloud_size = Vector2(11, 8)
+roam_area_size = Vector2(9, 32)
+hover_height_meters = 1.2
+drift_velocity_mps = Vector2(-0.1, -0.06)
+fog_color = Color(0.38, 0.46, 0.51, 1)
+fog_shadow_color = Color(0.07, 0.13, 0.18, 1)
+particles_per_cloud = 4
+random_seed = 5802
+
+[node name="SouthSurfMist" parent="DawnAtmosphere" index="3" unique_id=1672459510 instance=ExtResource("mist")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 15)
+fog_density = 0.45
+base_cloud_opacity = 0.24
+enable_screen_veil = false
+cloud_count = 2
+cloud_size = Vector2(14, 6)
+roam_area_size = Vector2(30, 6)
+hover_height_meters = 0.8
+drift_velocity_mps = Vector2(0.14, 0.02)
+fog_color = Color(0.36, 0.45, 0.5, 1)
+fog_shadow_color = Color(0.07, 0.13, 0.18, 1)
+particles_per_cloud = 4
+random_seed = 9137
+
+[node name="Sunbeams" type="CanvasLayer" parent="DawnAtmosphere" index="4" unique_id=1958595351]
+layer = -2
+
+[node name="Light" type="ColorRect" parent="DawnAtmosphere/Sunbeams" index="0" unique_id=1495457041]
+material = SubResource("DawnRays")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="StormGloom" type="CanvasLayer" parent="DawnAtmosphere" index="5" unique_id=1360399760]
+layer = -1
+
+[node name="Overlay" type="ColorRect" parent="DawnAtmosphere/StormGloom" index="0" unique_id=13562546]
+material = SubResource("StormGloom")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ShoreRain" parent="DawnAtmosphere" index="6" unique_id=621295938 instance=ExtResource("rain")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, -10)
+
+[node name="ShoreDarkness" type="MeshInstance3D" parent="DawnAtmosphere" index="7" unique_id=743278094]
+editor_description = "Room_08 world-space darkness. Keeps the beach and log lesson clear; the northern pier fades into black mist before its visible end."
+material_override = SubResource("ShoreDarknessMaterial")
+cast_shadow = 0
+custom_aabb = AABB(-500, -500, -500, 1000, 1000, 1000)
+mesh = SubResource("ShoreDarknessQuad")
+
+[editable path="Exits/DownPath"]
+[editable path="Exits/DownPath/SceneChangeTrigger"]
+[editable path="Exits/UpPath"]
+[editable path="Exits/UpPath/SceneChangeTrigger"]
+[editable path="Exits/RightPath"]
+[editable path="Exits/RightPath/SceneChangeTrigger"]
+[editable path="Exits/LeftPath"]
+[editable path="Exits/LeftPath/SceneChangeTrigger"]
+[editable path="Environment/BaseGround"]
+[editable path="Foxy"]
+[editable path="PassageLogs/FallenLogA"]
+[editable path="PassageLogs/FallenLogB"]

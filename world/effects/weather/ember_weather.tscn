@@ -1,0 +1,134 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/effects/weather/room_weather.gd" id="weather"]
+[ext_resource type="Shader" path="res://world/effects/weather/weather_overlay.gdshader" id="overlay"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/weather/ember_spark.png" id="ember"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/weather/ash_flake.png" id="ash"]
+
+[sub_resource type="ShaderMaterial" id="OverlayMaterial"]
+shader = ExtResource("overlay")
+shader_parameter/shadow_color = Color(0.05, 0.02, 0.015, 1)
+shader_parameter/vignette_strength = 0.55
+shader_parameter/overcast_strength = 0.14
+shader_parameter/gloom_swell = 0.08
+shader_parameter/haze_color = Color(1, 0.42, 0.14, 1)
+shader_parameter/haze_strength = 0.07
+shader_parameter/distant_lightning_strength = 0.0
+shader_parameter/strike_flash_strength = 0.12
+
+[sub_resource type="Gradient" id="EmberFade"]
+offsets = PackedFloat32Array(0, 0.15, 0.7, 1)
+colors = PackedColorArray(1, 0.75, 0.4, 0, 1, 0.62, 0.25, 1, 1, 0.35, 0.12, 0.7, 0.6, 0.15, 0.05, 0)
+
+[sub_resource type="GradientTexture1D" id="EmberRamp"]
+gradient = SubResource("EmberFade")
+
+[sub_resource type="ParticleProcessMaterial" id="EmberProcess"]
+emission_shape = 3
+emission_box_extents = Vector3(17, 0.3, 14)
+direction = Vector3(0.25, 1, 0)
+spread = 30.0
+initial_velocity_min = 0.6
+initial_velocity_max = 1.6
+gravity = Vector3(0.15, 0.25, 0)
+turbulence_enabled = true
+turbulence_noise_strength = 0.8
+turbulence_noise_scale = 4.0
+scale_min = 0.5
+scale_max = 1.3
+color_ramp = SubResource("EmberRamp")
+
+[sub_resource type="StandardMaterial3D" id="EmberMaterial"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+depth_draw_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("ember")
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="EmberMesh"]
+material = SubResource("EmberMaterial")
+size = Vector2(0.14, 0.14)
+
+[sub_resource type="Gradient" id="AshFade"]
+offsets = PackedFloat32Array(0, 0.2, 0.8, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.7, 1, 1, 1, 0.7, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="AshRamp"]
+gradient = SubResource("AshFade")
+
+[sub_resource type="ParticleProcessMaterial" id="AshProcess"]
+emission_shape = 3
+emission_box_extents = Vector3(18, 0.5, 15)
+direction = Vector3(0.3, -1, 0)
+spread = 25.0
+initial_velocity_min = 0.4
+initial_velocity_max = 0.9
+gravity = Vector3(0.1, -0.15, 0)
+angle_min = -180.0
+angle_max = 180.0
+angular_velocity_min = -40.0
+angular_velocity_max = 40.0
+turbulence_enabled = true
+turbulence_noise_strength = 0.5
+scale_min = 0.6
+scale_max = 1.4
+color_ramp = SubResource("AshRamp")
+
+[sub_resource type="StandardMaterial3D" id="AshMaterial"]
+transparency = 1
+cull_mode = 2
+depth_draw_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("ash")
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="AshMesh"]
+material = SubResource("AshMaterial")
+size = Vector2(0.12, 0.12)
+
+[node name="EmberWeather" type="Node3D"]
+script = ExtResource("weather")
+sun_flash_multiplier = 1.6
+sun_flash_color = Color(1, 0.62, 0.32, 1)
+
+[node name="Overlay" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Screen" type="ColorRect" parent="Overlay"]
+material = SubResource("OverlayMaterial")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="FollowFoxy" type="Node3D" parent="."]
+
+[node name="Embers" type="GPUParticles3D" parent="FollowFoxy"]
+position = Vector3(0, 0.3, -2)
+cast_shadow = 0
+amount = 70
+lifetime = 4.5
+preprocess = 4.5
+fixed_fps = 30
+local_coords = false
+visibility_aabb = AABB(-20, -1, -17, 40, 10, 34)
+process_material = SubResource("EmberProcess")
+draw_pass_1 = SubResource("EmberMesh")
+
+[node name="Ash" type="GPUParticles3D" parent="FollowFoxy"]
+position = Vector3(0, 8, -2)
+cast_shadow = 0
+amount = 90
+lifetime = 8.0
+preprocess = 8.0
+fixed_fps = 30
+local_coords = false
+visibility_aabb = AABB(-20, -10, -17, 40, 12, 34)
+process_material = SubResource("AshProcess")
+draw_pass_1 = SubResource("AshMesh")

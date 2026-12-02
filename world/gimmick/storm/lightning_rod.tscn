@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/storm/lightning_rod.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/storm/lightning_rod.png" id="rod_texture"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/storm/storm_glow.png" id="glow_texture"]
+
+[sub_resource type="StandardMaterial3D" id="GlowMaterial"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+depth_draw_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("glow_texture")
+billboard_mode = 1
+
+[sub_resource type="CylinderShape3D" id="MastShape"]
+height = 1.4
+radius = 0.5
+
+[node name="LightningRod" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Sprite3D" type="Sprite3D" parent="."]
+position = Vector3(0, 2.2, 0)
+pixel_size = 0.005
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture = ExtResource("rod_texture")
+
+[node name="Glow" type="Sprite3D" parent="."]
+position = Vector3(0, 3.25, 0.1)
+material_override = SubResource("GlowMaterial")
+modulate = Color(0.75, 0.9, 1, 0.12)
+pixel_size = 0.02
+texture = ExtResource("glow_texture")
+
+[node name="Lamp" type="OmniLight3D" parent="."]
+position = Vector3(0, 3.3, 0.3)
+light_color = Color(0.6, 0.82, 1, 1)
+light_energy = 0.6
+omni_range = 6.0
+omni_attenuation = 1.4
+
+[node name="MovementBody" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MovementBody"]
+position = Vector3(0, 0.7, 0)
+shape = SubResource("MastShape")

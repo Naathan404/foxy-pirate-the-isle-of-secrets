@@ -289,13 +289,16 @@ Xem
 | --- | --- |
 | HP / SP tối đa | 8 / 350 |
 | CP tối đa / CP mỗi hit gây sát thương | 100 / 100 (resource Foxy override) |
-| Hồi SP | Chờ 1 giây sau khi tiêu SP, rồi bắt đầu 25 SP/giây và tăng thêm 35 SP/giây mỗi giây, tối đa 200 SP/giây (`stamina_regen_rate`, `stamina_regen_ramp`, `stamina_regen_max_rate` trong `FoxyData`). Tiêu SP hoặc bị khóa hồi (Devil Contract, chết) thì tốc độ quay về mức đầu. |
+| Hồi SP | Chờ 1,6 giây sau khi tiêu SP, rồi bắt đầu 20 SP/giây và tăng thêm 5 SP/giây mỗi giây, tối đa 45 SP/giây (`stamina_regen_rate`, `stamina_regen_ramp`, `stamina_regen_max_rate` trong `FoxyData`). Tiêu SP hoặc bị khóa hồi (Devil Contract, chết) thì tốc độ quay về mức đầu. |
 | Tốc độ chạy | 8 đơn vị/giây |
 | Gia tốc / giảm tốc | 25 / 25 |
 | Dash | 5 đơn vị trong 0,2 giây; tốn 50 SP |
 | Thời gian Hit | 0,6 giây |
 | Knockback / giảm tốc knockback | 8 / 16 |
 | Tốc độ nhấc lên khi Hit | 3,2 theo trục Y |
+
+Với thanh 350 SP, hồi từ cạn đến đầy mất khoảng 10,8 giây kể từ lần tiêu SP cuối.
+Đòn thường Meteor Staff tốn 60 SP: năm đòn liên tục còn 50 SP cho một lần dash.
 
 HP/SP nằm trong component riêng. SP vẫn hồi khi đánh, dash hoặc bị hit nếu đã hết
 thời gian chờ; chết mới tắt hồi. HUD nghe signal để cập nhật chỉ số. Phản ứng trúng

@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
 [ext_resource type="Texture2D" uid="uid://b76ndc2sufohe" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_13_shore.png" id="shore_texture"]
 [ext_resource type="PackedScene" uid="uid://dx1ldxngraxhr" path="res://world/gimmick/progression/trial_altar.tscn" id="trial_altar"]
+[ext_resource type="Shader" uid="uid://cql5r6tv66hni" path="res://world/components/arena_darkness.gdshader" id="arena_darkness_shader"]
 
 [sub_resource type="Environment" id="Environment_0um3a"]
 resource_local_to_scene = true
@@ -163,6 +164,18 @@ shader_parameter/shadow_tint = Color(0.88, 0.86, 1.06, 1)
 shader_parameter/highlight_tint = Color(1, 0.96, 1.08, 1)
 shader_parameter/vignette_color = Color(0.04, 0.02, 0.1, 1)
 shader_parameter/vignette_strength = 0.42
+
+[sub_resource type="ShaderMaterial" id="RoomDarknessMaterial"]
+render_priority = 100
+shader = ExtResource("arena_darkness_shader")
+shader_parameter/darkness_color = Color(0.012, 0.006, 0.03, 1)
+shader_parameter/center = Vector2(0.0, 0.7)
+shader_parameter/inner_radii = Vector2(17.0, 19.0)
+shader_parameter/fade_meters = 20.0
+shader_parameter/fade_curve = 0.8
+shader_parameter/max_darkness = 1.0
+
+[sub_resource type="QuadMesh" id="RoomDarknessQuad"]
 
 [node name="room_13" unique_id=2133176597 instance=ExtResource("1_base")]
 editor_description = "Violet Shrine: the south beach joins room_05 and room_14 on foot. North-west, a chain of islets over the violet sea leads to the altar of the Pearl of the Deep: three Tide Grapple hops (more SP than Foxy holds, so he must wait on an islet under skeleton fire). From the altar islet a single hop east brings him back; that hop only works one way."
@@ -368,6 +381,13 @@ guard_roam_pause_time = 1.0
 randomize_shot_mode = true
 aim_height_offset = 0.85
 max_aim_pitch_deg = 42.0
+
+[node name="RoomDarkness" type="MeshInstance3D" parent="." index="11"]
+editor_description = "Violet Abyss shrine: the island chain sinks into the dark. World-space darkness: a full-screen pass that darkens each pixel by its distance from the island (arena_darkness.gdshader). Tune inner_radii, fade_meters, max_darkness on the material."
+material_override = SubResource("RoomDarknessMaterial")
+cast_shadow = 0
+custom_aabb = AABB(-500, -500, -500, 1000, 1000, 1000)
+mesh = SubResource("RoomDarknessQuad")
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]
