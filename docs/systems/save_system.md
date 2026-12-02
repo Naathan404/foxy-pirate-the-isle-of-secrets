@@ -8,7 +8,7 @@ trong room bật `safe_room`, rồi chủ động chọn **REST and SAVE**. Menu
 
 1. Đi vào room có `safe_room = true` **không** tự lưu.
 2. Đứng gần lửa trại, nhãn **Rest** hiện lên; nhấn phím tương tác chung với NPC
-   (`dialogic_default_action`: Enter, Space, X, chuột trái, nút A của tay cầm).
+   (action `interact`: Space).
 3. Trong safe room: game tạm dừng và hiện menu **Campfire** với ba lựa chọn.
    Foxy chuyển sang idle hướng về bếp lửa; riêng Visual và camera tiếp tục chạy
    trong lúc thế giới/điều khiển vẫn dừng. Menu dùng paper và theme Inventory.
@@ -72,8 +72,10 @@ safe location của Charm, metadata, tên scene hay tên node không cấp quy�
 
 - Slot: `user://saves/slot_1.json` (`GameManager.SAVE_SLOT_PATH`). Trên Windows là
   `%APPDATA%/Godot/app_userdata/foxy-pirate-the-isle-of-secret/saves/`.
-- JSON, `format = "foxy_pirate_save"`, `version = 3` (`GameSaveSnapshot.VERSION`).
-  Khi đọc save cũ, migration thêm trạng thái phòng cho v1 và bảng nhiệm vụ chưa sửa cho v1/v2.
+- JSON, `format = "foxy_pirate_save"`, `version = 4` (`GameSaveSnapshot.VERSION`).
+  Khi đọc save cũ, migration thêm trạng thái phòng cho v1, bảng nhiệm vụ chưa sửa cho v1/v2,
+  và cờ `built.water_pillar` + `pico_cove_completed` cho v1–v3: trước v4 Tide Pillar có sẵn,
+  nên người chơi cũ giữ đường sang Coral Valley và bỏ qua hướng dẫn phần 2 của Pico.
 - Chỉ lưu ID ổn định và giá trị thuần; không lưu node, resource hay instance ID.
   Item và forge được tra lại qua `SaveContentCatalog` (quét `res://data/items` và
   `res://data/weapon/forges`, dùng `ResourceLoader.list_directory` nên chạy được trong

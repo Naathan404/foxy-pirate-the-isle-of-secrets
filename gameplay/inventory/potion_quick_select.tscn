@@ -64,11 +64,14 @@ theme_override_font_sizes/font_size = 40
 text = "QUICK POTIONS"
 horizontal_alignment = 1
 
-[node name="Hint" type="Label" parent="Wheel" unique_id=1284634527]
+[node name="Hint" type="RichTextLabel" parent="Wheel" unique_id=1284634527]
 layout_mode = 0
 offset_right = 520.0
-offset_bottom = 30.0
+offset_bottom = 76.0
+mouse_filter = 2
 theme_type_variation = &"BodyLabel"
-text = "Release R: MAIN  /  RMB: BACKUP
-Esc: cancel"
+theme_override_font_sizes/normal_font_size = 22
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
 horizontal_alignment = 1

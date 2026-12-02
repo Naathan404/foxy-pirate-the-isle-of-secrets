@@ -7,9 +7,27 @@ signal speech_changed(active: bool)
 const MENU_THEME := preload("res://gameplay/inventory/menu/inventory_menu_theme.tres")
 const PAPER := preload("res://dialog/ui/dialogue_paper.tres")
 const NAMEPLATE := preload("res://dialog/ui/dialogue_nameplate.tres")
+const TRACKER_MARGIN_PIXELS := Vector2(18.0, 12.0)
 const MOUSE_LEFT := preload("res://assets/ui/HUD_Fox/mouse_left.svg")
+const CONTINUE_ICON := preload("res://dialog/ui/dialogue_continue.tres")
+const CONTINUE_ICON_SIZE_PIXELS := Vector2(104.0, 32.0)
+const CONTINUE_FADE_SECONDS := 0.6
+const CONTINUE_DIM_ALPHA := 0.55
 const EYES := preload("res://gameplay/npcs/pico/waking_eyes.gdshader")
 const TYPE_SPEED := 42.0
+const OBJECTIVE_FONT_SIZE := 17
+const REMINDER_FONT_SIZE := 15
+const OBJECTIVE_WIDTH_PIXELS := 250.0
+const OBJECTIVE_MARGIN_PIXELS := 20.0
+## A new objective shows its full instruction this long, then folds to title and progress.
+const OBJECTIVE_DETAIL_SECONDS := 7.0
+## The tracker fades to this opacity while Foxy stands behind it on screen.
+const OBJECTIVE_COVERED_ALPHA := 0.3
+const OBJECTIVE_FADE_PER_SECOND := 4.0
+## Screen area above Foxy's feet that counts as her body when testing what the tracker covers.
+const WATCHED_HALF_EXTENTS_PIXELS := Vector2(40.0, 90.0)
+const TITLE_COLOR := "e8c07a"
+const DONE_COLOR := "8fae7a"
 const KEY_HEIGHT_PIXELS := 30
 const KEY_TEXTURES := {
 	"w": preload("res://assets/ui/HUD_Fox/Keys/key_w.svg"),
@@ -17,22 +35,36 @@ const KEY_TEXTURES := {
 	"s": preload("res://assets/ui/HUD_Fox/Keys/key_s.svg"),
 	"d": preload("res://assets/ui/HUD_Fox/Keys/key_d.svg"),
 	"r": preload("res://assets/ui/HUD_Fox/Keys/key_r.svg"),
+	"m": preload("res://assets/ui/HUD_Fox/Keys/key_m.svg"),
 	"f": preload("res://assets/ui/HUD_Fox/Keys/key_f.svg"),
 	"shift": preload("res://assets/ui/HUD_Fox/Keys/key_shift.svg"),
 	"tab": preload("res://assets/ui/HUD_Fox/Keys/key_tab.svg"),
 	"enter": preload("res://assets/ui/HUD_Fox/Keys/key_enter.svg"),
+	"space": preload("res://assets/ui/HUD_Fox/Keys/key_space.svg"),
 	"mouse_left": MOUSE_LEFT,
 }
 
+## Set before adding the UI. Only the New Game wake-up starts behind closed eyelids, which
+## stay black until `open_eyes()`; later lessons start with the screen visible.
+var starts_with_closed_eyes := true
+## Foxy, so the tracker can fade when she walks under it. Optional.
+var watched_node: Node3D
 var talking := false
 var _lines: PackedStringArray = []
 var _line_index := 0
 var _letters := 0.0
 var _dialogue: PanelContainer
 var _body: RichTextLabel
+var _continue_hint: TextureRect
+var _objective_panel: PanelContainer
 var _objective: RichTextLabel
+var _objective_title := ""
+var _objective_detail := ""
+var _objective_progress := ""
+var _detail_seconds := 0.0
 var _reminder: RichTextLabel
 var _eyes: ColorRect
+var _veil: ColorRect
 var _root: Control
 var _speech_active := false
 var _reminder_speech_seconds := 0.0
@@ -48,6 +80,8 @@ func _ready() -> void:
 	_root.theme = MENU_THEME
 	_build_objective()
 	_build_dialogue()
+	if not starts_with_closed_eyes:
+		return
 	_eyes = ColorRect.new()
 	_root.add_child(_eyes)
 	_eyes.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -58,10 +92,12 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_update_objective(delta)
 	if talking:
 		_letters += delta * TYPE_SPEED
 		_body.visible_characters = int(_letters)
 		_set_speech_active(_letters < _body.get_total_character_count())
+		_continue_hint.visible = _letters >= _body.get_total_character_count()
 	elif _reminder_speech_seconds > 0.0:
 		_reminder_speech_seconds = maxf(0.0, _reminder_speech_seconds - delta)
 		_set_speech_active(_reminder_speech_seconds > 0.0)
@@ -104,6 +140,28 @@ func open_eyes() -> void:
 	_eyes.hide()
 
 
+## Hides the world behind plain black at once, e.g. while a scene finishes loading.
+func cover_screen() -> void:
+	if _veil == null:
+		_veil = ColorRect.new()
+		_veil.color = Color.BLACK
+		_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_root.add_child(_veil)
+		_veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_veil.modulate.a = 1.0
+	_veil.show()
+
+
+## Brightens the screen from `cover_screen()` back to the world over `seconds`.
+func reveal_screen(seconds: float) -> void:
+	if _veil == null or not _veil.visible:
+		return
+	var fade := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	fade.tween_property(_veil, "modulate:a", 0.0, seconds)
+	await fade.finished
+	_veil.hide()
+
+
 func _set_eye_open(value: float) -> void:
 	(_eyes.material as ShaderMaterial).set_shader_parameter("openness", value)
 
@@ -122,8 +180,15 @@ func say(lines: PackedStringArray) -> void:
 	_show_line()
 
 
-func set_objective(title: String, instruction: String) -> void:
-	_objective.text = _with_key_images(title + "\n" + instruction)
+## `progress` lines (counters) stay visible; `instruction` folds away after a few seconds.
+## Updating only the progress of the same objective does not unfold it again.
+func set_objective(title: String, instruction: String, progress: String = "") -> void:
+	if title != _objective_title or instruction != _objective_detail:
+		_detail_seconds = OBJECTIVE_DETAIL_SECONDS
+	_objective_title = title
+	_objective_detail = instruction
+	_objective_progress = progress
+	_render_objective()
 	_reminder.text = ""
 	_reminder_speech_seconds = 0.0
 	if not talking:
@@ -136,10 +201,54 @@ func remind(text: String) -> void:
 	_set_speech_active(not text.is_empty())
 
 
+## Counter line for the tracker, ticked and green once `held` reaches `needed`.
+func format_progress(label: String, held: int, needed: int) -> String:
+	var text := "%s  %d / %d" % [label, mini(held, needed), needed]
+	return "[color=#%s]✓ %s[/color]" % [DONE_COLOR, text] if held >= needed else text
+
+
+func _update_objective(delta: float) -> void:
+	if _detail_seconds > 0.0:
+		_detail_seconds = maxf(0.0, _detail_seconds - delta)
+		if is_zero_approx(_detail_seconds):
+			_render_objective()
+	var target_alpha := OBJECTIVE_COVERED_ALPHA if _is_watched_node_covered() else 1.0
+	_objective_panel.modulate.a = move_toward(
+		_objective_panel.modulate.a, target_alpha, OBJECTIVE_FADE_PER_SECOND * delta
+	)
+
+
+func _render_objective() -> void:
+	var lines := PackedStringArray()
+	if not _objective_title.is_empty():
+		lines.append("[color=#%s]%s[/color]" % [TITLE_COLOR, _objective_title])
+	if _detail_seconds > 0.0 and not _objective_detail.is_empty():
+		lines.append(_objective_detail)
+	if not _objective_progress.is_empty():
+		lines.append(_objective_progress)
+	_objective.text = _with_key_images("\n".join(lines))
+	_objective_panel.visible = not lines.is_empty()
+
+
+func _is_watched_node_covered() -> bool:
+	if not is_instance_valid(watched_node) or not _objective_panel.visible:
+		return false
+	var camera := get_viewport().get_camera_3d()
+	if camera == null or camera.is_position_behind(watched_node.global_position):
+		return false
+	var feet := camera.unproject_position(watched_node.global_position)
+	var body := Rect2(
+		feet - Vector2(WATCHED_HALF_EXTENTS_PIXELS.x, WATCHED_HALF_EXTENTS_PIXELS.y * 2.0),
+		WATCHED_HALF_EXTENTS_PIXELS * 2.0
+	)
+	return _objective_panel.get_global_rect().intersects(body)
+
+
 func _show_line() -> void:
 	_body.text = _with_key_images(_lines[_line_index])
 	_letters = 0.0
 	_body.visible_characters = 0
+	_continue_hint.hide()
 	_set_speech_active(true)
 
 
@@ -152,21 +261,34 @@ func _set_speech_active(active: bool) -> void:
 
 func _build_objective() -> void:
 	var panel := PanelContainer.new()
+	_objective_panel = panel
 	_root.add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	panel.offset_left = -410.0
-	panel.offset_right = -24.0
-	panel.offset_top = 24.0
-	panel.add_theme_stylebox_override("panel", PAPER)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	panel.offset_left = -OBJECTIVE_MARGIN_PIXELS
+	panel.offset_right = -OBJECTIVE_MARGIN_PIXELS
+	panel.offset_top = OBJECTIVE_MARGIN_PIXELS
+	panel.add_theme_stylebox_override("panel", _tracker_paper())
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.visible = false
 	var column := VBoxContainer.new()
 	panel.add_child(column)
-	_objective = _rich_label(22)
+	_objective = _rich_label(OBJECTIVE_FONT_SIZE)
 	column.add_child(_objective)
-	_objective.custom_minimum_size.x = 290.0
-	_reminder = _rich_label(18)
+	_objective.custom_minimum_size.x = OBJECTIVE_WIDTH_PIXELS
+	_reminder = _rich_label(REMINDER_FONT_SIZE)
 	_reminder.modulate = Color("c59c87")
 	column.add_child(_reminder)
+
+
+## The dialogue paper's wide margins would make the tracker bulky.
+func _tracker_paper() -> StyleBox:
+	var paper := PAPER.duplicate() as StyleBox
+	paper.content_margin_left = TRACKER_MARGIN_PIXELS.x
+	paper.content_margin_right = TRACKER_MARGIN_PIXELS.x
+	paper.content_margin_top = TRACKER_MARGIN_PIXELS.y
+	paper.content_margin_bottom = TRACKER_MARGIN_PIXELS.y
+	return paper
 
 
 func _build_dialogue() -> void:
@@ -195,16 +317,17 @@ func _build_dialogue() -> void:
 	var advance := HBoxContainer.new()
 	advance.alignment = BoxContainer.ALIGNMENT_END
 	column.add_child(advance)
-	var mouse := TextureRect.new()
-	mouse.texture = MOUSE_LEFT
-	mouse.custom_minimum_size = Vector2(24, 30)
-	mouse.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	mouse.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	advance.add_child(mouse)
-	var hint := _rich_label(18)
-	hint.text = _with_key_images("Continue  /  [key=enter]")
-	hint.custom_minimum_size.x = 142.0
-	advance.add_child(hint)
+	_continue_hint = TextureRect.new()
+	_continue_hint.texture = CONTINUE_ICON
+	_continue_hint.custom_minimum_size = CONTINUE_ICON_SIZE_PIXELS
+	_continue_hint.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_continue_hint.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_continue_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	advance.add_child(_continue_hint)
+	var pulse := create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+	pulse.set_ease(Tween.EASE_IN_OUT)
+	pulse.tween_property(_continue_hint, "modulate:a", CONTINUE_DIM_ALPHA, CONTINUE_FADE_SECONDS)
+	pulse.tween_property(_continue_hint, "modulate:a", 1.0, CONTINUE_FADE_SECONDS)
 	_dialogue.hide()
 
 

@@ -11,7 +11,7 @@ với ánh sáng bình minh lạnh và biển tối; không có quái hay sát t
    Foxy đứng yên, còn 1 HP, không có vàng/vật phẩm/vũ khí/Charm; hiệu ứng low-health
    là hiệu ứng HUD đang có của Player.
 2. Pico bay tới, hạ cánh xuống nền, tự giới thiệu và kể việc tìm thấy Foxy trong xác tàu dạt bờ.
-   Bấm icon chuột trái hoặc Enter để tiếp tục từng câu; bấm khi chữ đang chạy
+   Bấm chuột trái hoặc Space (Enter vẫn dùng được) để tiếp tục từng câu; bấm khi chữ đang chạy
    sẽ hiện hết câu trước.
 3. WASD: cần thực sự đi được tổng cộng 6 m trên đất.
 4. Shift: cần hoàn thành hai Dash (khung mục tiêu cập nhật `0 / 2` → `1 / 2`
@@ -22,7 +22,8 @@ với ánh sáng bình minh lạnh và biển tối; không có quái hay sát t
    khi hoạt cảnh kết thúc. Giữ R, chọn bình, thả R để gắn vào main slot.
 6. F: chỉ tiến tiếp khi dùng đúng bình và thực sự hồi HP.
 7. Pico ném Dagger, trao vũ khí chưa Forge, chưa tự trang bị. Người chơi mở
-   Inventory bằng Tab, vào Weapons, chọn Dagger/Equip rồi đóng Inventory.
+   Inventory bằng Tab: ở bước này túi mở sẵn tab Weapon; chọn Dagger/Equip
+   rồi đóng Inventory. Mỗi lần mở lại trong bài trang bị đều vào Weapon.
 8. **Strike true** — Pico bay tới cạnh bù nhìn `PracticeScarecrow`, hạ cánh rồi
    quay mặt về bù nhìn trong hai bài hướng dẫn chiến đấu. Người chơi
    đi lại gần, đặt con trỏ lên bù nhìn và bấm chuột trái; cần **3 nhát trúng
@@ -34,29 +35,92 @@ với ánh sáng bình minh lạnh và biển tối; không có quái hay sát t
    trễ khiến chuỗi quay về nhát đầu, Pico nói "Too slow, the chain started
    over" và bộ đếm về 0. Finisher trúng bù nhìn sẽ làm nó vỡ tung (mảnh vỡ
    DestructibleProp), dừng ~1 giây rồi Pico chốt lại nhịp click.
-10. Pico bay tới từng chặng và chờ người chơi đến gần. Hai khúc gỗ trên cầu phía
+10. Sau combat, Pico tổng hợp phím rồi hẹn gặp ở Castaway Cove. Ngay khi hết
+   thoại, khung góc phải hiện **CASTAWAY COVE**, câu "Head north up the pier.
+   Pico will meet you there." và thẻ phím WASD, Shift, chuột trái, giữ R, F, Tab.
+   Pico bay tới từng chặng và chờ người chơi đến gần. Hai khúc gỗ trên cầu phía
    bắc có collision, mỗi khúc 3 HP, dùng nguyên hệ thống DestructibleProp và
    mảnh vỡ hiện tại. Script riêng `world/biomes/tutorial/passage_log.gd` chỉ nhận
    sát thương từ người chơi, bỏ qua lệnh `break_from_impact()`; không tự phá gỗ
-   khi hoàn thành bài bù nhìn hoặc hội thoại. Chỉ sau khi người chơi phá cả hai
-   và nghe lời chào, cửa mới mở.
-   Lời chào nhắc lại toàn bộ phím; khung góc phải chuyển thành thẻ tóm tắt
-   điều khiển (WASD, Shift, chuột trái, giữ R, F, Tab) suốt đoạn ra cầu.
+   khi hoàn thành bài bù nhìn hoặc hội thoại. Người chơi tự khám phá việc phá gỗ:
+   không có mục tiêu phá gỗ, bộ đếm hay lời nhắc về gỗ. Phá cả hai thì mở cửa
+   và Pico bay tiếp, không ngắt điều khiển bằng một hội thoại nữa. Thẻ tóm tắt
+   giữ nguyên suốt đoạn ra cầu.
 11. Nghe Pico nói xong vẫn ở bãi tutorial. Người chơi tự đi tiếp về phía bắc;
     vùng chuyển scene nằm ở cuối cầu (khoảng Z=-38), tách khỏi vị trí hai khúc gỗ.
-    Chạm vùng này mới tới spawn mặc định của Hub, gần lửa trại. Giữ nguyên HP, bình đã
-    uống, Dagger và story flag `pico_intro_completed`. Pico nhắc nghỉ ở lửa
-    trại để lưu; tutorial không ghi đè save cũ khi bấm New Game.
+    Chạm vùng này tới cuối **Lối Xác Tàu** của Hub (trigger `wreck_path`). Giữ nguyên
+    HP, bình đã uống, Dagger và story flag `pico_intro_completed`. Pico hẹn gặp lại ở
+    Cove; tutorial không ghi đè save cũ khi bấm New Game. Phần tiếp theo ở mục
+    "Phần 2" bên dưới.
+
+## Phần 2 — Castaway Cove và Castaway Grove
+
+Script `gameplay/npcs/pico/pico_cove_guide.gd` gắn vào node `PicoCoveGuide`
+(`castaway_cove.tscn`, `place = COVE`) và `PicoGroveGuide` (`castaway_grove.tscn`,
+`place = GROVE`). Tiến độ nằm trong story flag nên giữ qua đổi scene, nghỉ, chết và save;
+mỗi scene tự đọc flag để biết mình đang ở bước nào.
+
+| Bước | Ở đâu | Người chơi làm | Xong khi | Flag |
+| --- | --- | --- | --- | --- |
+| 09 A safe fire | Cove | Mở cảnh: Foxy xuất hiện ở đầu nam Lối Xác Tàu trong màn đen, tự đi lên phía bắc 8,5 m (55% tốc độ chạy) trong khi màn hình sáng dần 2,6 s, người chơi chưa điều khiển được. Sau đó Pico bay theo, đáp cạnh Foxy, kể về Cove và dạy lửa trại; Pico bay tới cạnh lửa trại chờ | Bắt đầu nghỉ ở lửa trại (Rest hoặc Rest and Save) | `pico_cove_rested` (đặt trước khi ghi save) |
+| 10 The Tide Pillar | Cove | Sau màn nghỉ, Pico giải thích hồi máu, thế giới hồi lại và hồi sinh ở lửa trại, rồi bay từng chặng dọc đường Đông, chờ Foxy tới gần | Foxy tới gần Pico ở Tide Pillar (6 m): Pico kể trụ vỡ, sương nuốt đường tới Coral Valley, thứ Foxy cần ở đâu đó bên kia, mục tiêu là khám phá Coral Valley, và công thức 5 Pebble, 10 Fiber, 5 Wood Log | `pico_cove_gate_shown` |
+| 11 Gather materials | Grove | Lần đầu vào Grove, Pico bay vào dạy: đá cho Pebble, cỏ cho Fiber, cây to cho Wood Log, đi qua đồ rơi để nhặt. Khung mục tiêu đếm từng loại theo túi đồ; nhặt được thì Pico nhắc còn thiếu bao nhiêu | Túi đủ cả ba loại | `pico_grove_taught` (bài dạy chỉ một lần) |
+| 12 Mend the pillar | Cove | Pico chờ cạnh Tide Pillar; tương tác với trụ, bấm Repair | Trụ sửa xong (`built.water_pillar`) | |
+| Tour | Cove | Đóng menu sửa, Pico mừng rồi camera lướt qua lò rèn, trụ Lửa, trụ Cỏ, đá dịch chuyển, trụ Gió, mỗi nơi một câu; quay lại Foxy, Pico chốt mục tiêu: thu thập, về sửa đảo, đẩy lùi sương nguyền, khởi đầu ở Coral Valley rồi bay đi | Hết thoại | `pico_cove_completed` |
+
+- Bán hoặc mất nguyên liệu thì bước 12 quay lại bước 11; khung mục tiêu luôn đếm theo túi.
+- Chết hoặc Continue giữa chừng: Pico đứng sẵn ở chỗ chờ của bước hiện tại, không lặp
+  lại bài đã dạy.
+- Grove chỉ có Pico ở bước 11–12. Sau `pico_cove_completed` cả hai scene bỏ Pico và guide.
+- Danh sách điểm dừng nằm ở `PicoPerches` trong mỗi scene; danh sách công trình và câu thoại
+  của đoạn tour là `tour_stops` của `PicoCoveGuide` (các `BuildingSite`); câu thoại nằm trong hằng `TOUR_LINES` của script, tra theo cờ công trình.
+- Công thức trụ đọc thẳng từ `data/buildings/water_pillar.tres`; đổi công thức thì Grove phải
+  đổi số tài nguyên tương ứng (xem [Bố cục Hub](../../world/hub_layout.md)).
+- Save v3 trở về trước (trước khi Tide Pillar phải sửa) được migration cấp `built.water_pillar`
+  và `pico_cove_completed`, nên người chơi cũ không bị khóa khỏi Coral Valley.
+
+### Bài bản đồ sau trận đầu Coral Valley
+
+`gameplay/npcs/pico/pico_valley_guide.gd` gắn ở `PicoValleyGuide` trong
+`world/biomes/coral_valley/map/room_01.tscn`. Sau tín hiệu `RaidLockdown.raid_cleared`:
+
+1. Khóa điều khiển và lối ra, cho Foxy tự đi bằng animation di chuyển tới
+   `PicoSafeSpot` ở `(0, 0.21, 9)`, giữa phần đất phía nam, ngoài vùng Flat Tide.
+   Tạm dừng mô phỏng sóng trong đoạn đi bắt buộc để tránh bị đẩy lệch; tới cát khô thì
+   sóng chạy lại bình thường. Nếu đường bị chặn quá 20 giây, trả quyền điều khiển;
+   lần vào phòng sau sẽ thử lại, không dịch chuyển tức thời nhân vật.
+2. Pico bay tới, đáp bên Foxy và giải thích bản đồ: phím M (icon cùng bộ phím hướng dẫn),
+   chọn Coral Valley, xem vị trí/phòng đã khám phá, zoom bằng con lăn và kéo để xem.
+   Chờ người chơi thực sự mở rồi đóng bản đồ; trong bước này chỉ cho phép thao tác bản đồ.
+3. Pico ném lần lượt **3 Small Healing Potion và 1 Small Stamina Potion**. Bình được thêm
+   vào túi và hiện thông báo nhặt đồ; phần vượt sức chứa trở thành pickup trên cát cạnh
+   Foxy, không tự tăng sức chứa bình.
+4. Pico gợi ý một sinh vật lớn đang ẩn mình thống trị Coral Valley, nhắc chuẩn bị tiếp tế
+   và quan sát thủy triều, rồi bay đi. Trả lại điều khiển và mở các lối ra.
+
+Story flag `pico_valley_map_taught` ngăn lặp lại đoạn gặp. Hai flag
+`pico_valley_health_given` và `pico_valley_stamina_given` ngăn tặng trùng nếu đoạn thoại
+chưa hoàn tất. Phòng đã clear nhưng chưa học bản đồ sẽ bắt đầu lại đoạn gặp sau khi
+loading kết thúc. Không thay đổi schema save; dùng cơ chế story flag hiện có.
 
 Bù nhìn (`world/biomes/tutorial/practice_scarecrow.tscn`) kế thừa art của
 Training Dummy ở Hub: nhận đòn, nháy sáng, tung bụi và hiện số sát thương nhưng
 không mất máu, nên người chơi đánh bao nhiêu cũng được. Chỉ tutorial gọi
 `break_from_impact()` khi finisher trúng.
 
-Mỗi bài học hiện mục tiêu thường trực và lời nhắc sau 20 giây chơi thực.
+Các bài học trước khi hết combat hiện mục tiêu thường trực và lời nhắc sau
+20 giây chơi thực. Đoạn tự khám phá khúc gỗ chỉ giữ thẻ Castaway Cove và phím,
+không có lời nhắc phá gỗ.
 Pico nhắc trong khung mục tiêu, không ép mở lại hội thoại. Pause, Inventory và
 Quick Potions không tính thời gian càu nhàu. Lời thoại giải thích thêm stamina,
 số bình còn lại và cách lưu ở lửa trại.
+
+Khung mục tiêu (`pico_tutorial_ui.gd`) là tracker gọn ở góc trên phải: rộng 250 px, chữ 17 px,
+lề giấy hẹp hơn hộp thoại. Mục tiêu mới hiện đủ tiêu đề, mô tả và dòng đếm; sau
+`OBJECTIVE_DETAIL_SECONDS` (7 s) mô tả tự thu lại, chỉ còn tiêu đề (màu vàng) và dòng đếm. Chỉ
+cập nhật số đếm của cùng mục tiêu thì không mở lại mô tả. Dòng đếm đủ chuyển xanh và có dấu ✓.
+Khi Foxy đi vào vùng bảng che trên màn hình, bảng mờ còn 30%. Thẻ phím cuối bãi hướng dẫn (bước
+`LEAVE`) không thu lại vì Pico dặn đó là bảng nhắc phím.
 
 ## Cấu trúc và giới hạn
 
@@ -87,6 +151,12 @@ reset, rồi đánh trọn combo cho finisher phá bù nhìn; Pico tổng kết 
 đó (trước khi bay lên hướng dẫn), rồi mới tới phần phá hai khúc gỗ. Chỉ phá một khúc thì
 cửa vẫn khóa. Sang Hub phải chỉ sở hữu Dagger, giữ HP sau hồi và điều khiển bình
 thường. Nghỉ/lưu tại lửa trại rồi Continue không chạy lại đoạn mở mắt.
+
+Phần 2: Pico đáp cạnh Foxy ở Lối Xác Tàu. Thử đi qua cổng Coral trước khi sửa (phải bị
+chặn). Nghỉ bằng Rest and Save, rồi Continue từ menu: Pico phải chờ ở lửa trại và dẫn
+đường Đông. Ở Grove phá hết 20 vật: đúng 5 Pebble, 10 Fiber, 5 Wood Log. Thử bán một
+Fiber cho Silas để thấy mục tiêu quay lại bước thu thập. Sửa trụ, xem tour, rồi đi qua
+cổng sang Coral Valley.
 
 Mở riêng `wake_shore.tscn` bằng F6 cũng chạy tutorial để chỉnh art/layout;
 kiểm tra từ New Game là cần thiết để xác nhận thời điểm sau loading.
@@ -148,7 +218,7 @@ hiệu ứng thuộc scene và tự dọn khi sang Hub.
 
 Hội thoại, bảng mục tiêu và lời nhắc Pico hỗ trợ token `[key=shift]`,
 `[key=tab]`, `[key=r]`, `[key=f]`, `[key=w]`, `[key=a]`, `[key=s]`, `[key=d]`,
-`[key=enter]` và `[key=mouse_left]`. UI chuyển token thành ảnh inline trong
+`[key=enter]`, `[key=space]` và `[key=mouse_left]`. UI chuyển token thành ảnh inline trong
 RichTextLabel; không cần viết đường dẫn ảnh trực tiếp trong lời thoại.
 Các icon SVG nằm trong `assets/ui/HUD_Fox/Keys/`, dùng màu giấy ngà, nét mực
 tối và ký hiệu đỏ; chữ trong SVG được vẽ bằng path để Godot hiển thị ổn định.

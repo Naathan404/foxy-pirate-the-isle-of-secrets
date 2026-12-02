@@ -182,6 +182,8 @@ func _destination_name(scene_path: String) -> String:
 			return "Wreckwake Shore"
 		"silas_tent":
 			return "Silas' Tent"
+		"castaway_grove":
+			return "Castaway Grove"
 		"main_menu":
 			return "Main Menu"
 	var biome := WORLD_MAP.find_biome_of_room(scene_path)

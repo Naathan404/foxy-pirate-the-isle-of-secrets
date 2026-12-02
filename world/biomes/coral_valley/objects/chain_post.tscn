@@ -1,25 +1,25 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://unyevmugnwbv"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/prison/chain_post.png" id="1_post"]
+[ext_resource type="Texture2D" uid="uid://cd8tr7vggye8f" path="res://assets/sprites/biomes/coral_valley/prison/chain_post.png" id="1_post"]
 
 [sub_resource type="CylinderShape3D" id="PostShape"]
 height = 1.2
 radius = 0.35
 
-[node name="ChainPost" type="Node3D"]
+[node name="ChainPost" type="Node3D" unique_id=1274805259]
 editor_description = "Prisoner's post: chain, open shackle and iron ball. Blocks at the post."
 
-[node name="Sprite3D" type="Sprite3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
-pixel_size = 0.005
+[node name="Sprite3D" type="Sprite3D" parent="." unique_id=968534110]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5047727, 0)
+pixel_size = 0.0035
 billboard = 1
 shaded = true
 alpha_cut = 1
 texture = ExtResource("1_post")
 
-[node name="MovementBody" type="StaticBody3D" parent="."]
+[node name="MovementBody" type="StaticBody3D" parent="." unique_id=1688666280]
 collision_mask = 0
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="MovementBody"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MovementBody" unique_id=910026359]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 shape = SubResource("PostShape")

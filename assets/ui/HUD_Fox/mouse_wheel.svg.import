@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cp4prumyywn45"
-path="res://.godot/imported/storm_raft.png-a49ffbd2cb40e75591bd57077b57bafe.ctex"
+uid="uid://25gh5ois85xm"
+path="res://.godot/imported/mouse_wheel.svg-a21c93f705e25ca68846c32fc2cb0985.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/biomes/coral_valley/storm/storm_raft.png"
-dest_files=["res://.godot/imported/storm_raft.png-a49ffbd2cb40e75591bd57077b57bafe.ctex"]
+source_file="res://assets/ui/HUD_Fox/mouse_wheel.svg"
+dest_files=["res://.godot/imported/mouse_wheel.svg-a21c93f705e25ca68846c32fc2cb0985.ctex"]
 
 [params]
 
@@ -38,3 +38,6 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
+svg/scale=1.0
+editor/scale_with_editor_scale=false
+editor/convert_colors_with_editor_theme=false

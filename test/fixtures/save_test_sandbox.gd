@@ -7,7 +7,7 @@ const REAL_SLOT_PATH := "user://saves/slot_1.json"
 const REAL_MERCHANT_PATH := "user://silas_progress.save"
 const REAL_NOTES_PATH := "user://monster_notes.save"
 const TEST_FADE_SECONDS := 0.01
-const ACTION_INTERACT := &"dialogic_default_action"
+const ACTION_INTERACT := &"interact"
 const REST_MENU_TIMEOUT_MSEC := 5000
 
 var directory: String

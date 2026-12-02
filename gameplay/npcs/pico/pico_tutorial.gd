@@ -49,12 +49,11 @@ const OBJECTIVES := {
 			+ "click again before each cut ends"
 		),
 	],
-	Step.CLEAR: ["08  /  Clear the passage", "Follow Pico north. Break both fallen logs."],
 	Step.LEAVE:
 	[
 		"CASTAWAY COVE",
 		(
-			"Head north. Rest at the campfire to save.\n"
+			"Head north up the pier. Pico will meet you there.\n"
 			+ "[key=w][key=a][key=s][key=d]  Walk\n"
 			+ "[key=shift]  Dash\n"
 			+ "[key=mouse_left]  Attack, click in rhythm\n"
@@ -75,8 +74,7 @@ const REMINDERS := {
 	Step.AIM: "Walk right up to the scarecrow. Cursor on the straw, then [key=mouse_left].",
 	Step.COMBO:
 	"Don't wait for the swing to end! Click [key=mouse_left] again while the blade still moves.",
-	Step.CLEAR: "The two big logs on the northern pier! Get close and run your combo on them.",
-	Step.LEAVE: "North, rookie. Castaway Cove has a safe fire. Rest there to save your progress.",
+	Step.LEAVE: "North, rookie. Up the pier to Castaway Cove. I'll be waiting!",
 }
 const AIM_CHEERS: PackedStringArray = [
 	"That's it! Feel that? Two more.",
@@ -125,6 +123,7 @@ func _ready() -> void:
 	_manager = get_node("/root/GameManager")
 	_finisher_index = DAGGER.normal_attack.combo_steps.size() - 1
 	_ui = UI.new()
+	_ui.watched_node = _player
 	add_child(_ui)
 	_ui.speech_changed.connect(_pico.set_speaking)
 	_pico.landed.connect(_on_pico_landed)
@@ -161,7 +160,7 @@ func _process(delta: float) -> void:
 		return
 	_whiff_cooldown_seconds = maxf(0.0, _whiff_cooldown_seconds - delta)
 	_reminder_seconds += delta
-	if _reminder_seconds >= REMINDER_SECONDS:
+	if _reminder_seconds >= REMINDER_SECONDS and REMINDERS.has(step):
 		_reminder_seconds = 0.0
 		_ui.remind(REMINDERS.get(step, ""))
 	match step:
@@ -188,17 +187,7 @@ func _process(delta: float) -> void:
 		Step.CLEAR:
 			_guide_to_passage()
 			if _broken_logs >= PASSAGE_LOG_COUNT:
-				_teach(
-					Step.LEAVE,
-					[
-						"Passage clear! Not bad for someone I fished out of a wreck this morning.",
-						(
-							"Castaway Cove lies north. Rest at the campfire there to save your "
-							+ "journey. Shops won't do it for you!"
-						),
-						"I'll keep an eye on you, rookie. Someone has to stop you becoming driftwood again.",
-					]
-				)
+				_open_passage()
 
 
 func _exit_tree() -> void:
@@ -290,11 +279,15 @@ func _teach(next_step: Step, lines: PackedStringArray) -> void:
 		Step.CLEAR:
 			_guide_stop = 0
 			_pico.fly_to(GUIDE_STOPS[0], FLIGHT_SECONDS)
-		Step.LEAVE:
-			_manager.set_story_flag(COMPLETED)
-			_player.tutorial_active = false
-			_room.set_exits_locked(false)
-			_pico.fly_to(EXIT_PERCH, FLIGHT_SECONDS)
+
+
+func _open_passage() -> void:
+	step = Step.LEAVE
+	_reminder_seconds = 0.0
+	_manager.set_story_flag(COMPLETED)
+	_player.tutorial_active = false
+	_room.set_exits_locked(false)
+	_pico.fly_to(EXIT_PERCH, FLIGHT_SECONDS)
 
 
 func _track_walking() -> void:
@@ -497,8 +490,8 @@ func _finish_combo_lesson() -> void:
 			),
 			"I scribbled it all in the corner of your screen, in case that bump on your head wins.",
 			(
-				"Good. Now, the storm dropped two fallen logs across the northern pier. "
-				+ "Follow me and chop us a way through."
+				"Castaway Cove lies north, up that pier. I'll fly ahead. Come along when "
+				+ "you're ready, rookie."
 			),
 		]
 	)
@@ -526,14 +519,13 @@ func _on_pico_landed() -> void:
 
 func _on_log_destroyed() -> void:
 	_broken_logs += 1
-	if step == Step.CLEAR:
-		_set_objective(_progress_text())
 
 
 func _on_game_state_changed(state: int) -> void:
 	# Inventory pauses this controller, so remember opening from the manager signal.
 	if step == Step.EQUIP and state == _manager.State.INVENTORY:
 		_opened_inventory = true
+		_player.inventory_ui.select_tab(InventoryUI.Tab.WEAPONS)
 
 
 ## Counter line under the current objective, empty for lessons without a count.
@@ -545,14 +537,16 @@ func _progress_text() -> String:
 			return PROGRESS_FORMAT % ["Hits landed", _aim_hits, AIM_HIT_COUNT]
 		Step.COMBO:
 			return PROGRESS_FORMAT % ["Chain", _combo_hits, _finisher_index + 1]
-		Step.CLEAR:
-			return PROGRESS_FORMAT % ["Logs cleared", _broken_logs, PASSAGE_LOG_COUNT]
 	return ""
 
 
 func _set_objective(progress: String = "") -> void:
-	var text: Array = OBJECTIVES[step]
+	var display_step := Step.LEAVE if step == Step.CLEAR else step
+	var text: Array = OBJECTIVES[display_step]
 	var instruction: String = text[1]
-	if not progress.is_empty():
-		instruction += "\n" + progress
-	_ui.set_objective(text[0], instruction)
+	# The control summary is the card Pico "scribbled in the corner": it never folds away.
+	if display_step == Step.LEAVE:
+		var card := instruction if progress.is_empty() else instruction + "\n" + progress
+		_ui.set_objective(text[0], "", card)
+		return
+	_ui.set_objective(text[0], instruction, progress)

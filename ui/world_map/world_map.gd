@@ -24,8 +24,6 @@ const LOCKED_TEXT := "Locked - the way is not open yet"
 const UNCHARTED_TEXT := "Uncharted waters"
 const UNCHARTED_NAME := "???"
 const SUBTITLE_FORMAT := "%s  -  %s"
-const WORLD_HINT := "Arrows  Select      Enter  Explore      M / Esc  Close"
-const BIOME_HINT := "Wheel  Zoom      Drag  Pan      Esc / Right click  Back      M  Close"
 const DENIED_SHAKE_COUNT := 2.0
 ## Keyboard focus prefers islands straight ahead over ones off to the side.
 const SIDEWAYS_COST_WEIGHT := 2
@@ -49,7 +47,7 @@ var _shake_tween: Tween
 @onready var _canvas: WorldMapCanvas = %Canvas
 @onready var _title: Label = %Title
 @onready var _subtitle: Label = %Subtitle
-@onready var _hint: Label = %Hint
+@onready var _hint: HFlowContainer = %Hint
 
 
 func _ready() -> void:
@@ -239,13 +237,13 @@ func _show_world_header() -> void:
 		if status != BiomeMapData.Status.UNCHARTED:
 			biome_name = biome.display_name
 		_subtitle.text = SUBTITLE_FORMAT % [biome_name, _status_text(index, status)]
-	_hint.text = WORLD_HINT
+	_hint.show_world()
 
 
 func _show_biome_header(index: int) -> void:
 	_title.text = _canvas.world_map.biomes[index].display_name
 	_subtitle.text = _status_text(index, _canvas.get_status(index))
-	_hint.text = BIOME_HINT
+	_hint.show_biome()
 
 
 func _status_text(index: int, status: BiomeMapData.Status) -> String:

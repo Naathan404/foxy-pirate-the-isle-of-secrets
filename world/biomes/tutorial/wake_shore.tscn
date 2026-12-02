@@ -89,7 +89,7 @@ destructible_drop_chance_cap = 0.0
 locked_exit_paths_walkable = true
 open_exits = 1
 up_destination_scene = "res://world/biomes/hub/map/castaway_cove.tscn"
-up_destination_trigger_id = &""
+up_destination_trigger_id = &"wreck_path"
 metadata/room_role = "Pico's first lessons"
 
 [node name="WorldEnvironment" parent="General" parent_id_path=PackedInt32Array(461960862) index="0" unique_id=212262502]
@@ -128,7 +128,7 @@ modulate = Color(0.42, 0.48, 0.55, 1)
 [node name="SceneChangeTrigger" parent="Exits/UpPath" index="2" unique_id=219025603]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5)
 destination_scene = "res://world/biomes/hub/map/castaway_cove.tscn"
-destination_trigger_id = &""
+destination_trigger_id = &"wreck_path"
 
 [node name="CollisionShape3D" parent="Exits/UpPath/SceneChangeTrigger" index="0" unique_id=482012259]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.367159e-08, 1, 0.6203594)

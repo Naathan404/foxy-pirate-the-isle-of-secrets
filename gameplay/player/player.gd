@@ -81,6 +81,9 @@ var speed_boost_remaining: float = 0.0
 var pending_free_dash: bool = false
 var pending_free_dash_direction: Vector3 = Vector3.ZERO
 var blocked: bool = false
+## World direction a cutscene walks Foxy in while `blocked` keeps the player's input out. Its
+## length scales the run speed (0.5 walks at half speed). Zero (the default): she stands still.
+var scripted_move_direction: Vector3 = Vector3.ZERO
 ## Set while Foxy drops into the void and the screen closes; see begin_void_fall.
 var falling_into_void: bool = false
 ## Applied by environmental surfaces to ordinary ground movement only.
@@ -437,7 +440,7 @@ func _physics_process(delta: float) -> void:
 	if get_node("/root/HitstopController").is_frozen(self):
 		return
 
-	if blocked:
+	if blocked and scripted_move_direction.is_zero_approx():
 		return
 
 	fsm._update(delta)
@@ -484,6 +487,8 @@ func _read_input() -> void:
 	if is_gameplay_input_blocked():
 		if not potion_selection_active:
 			clear_gameplay_input()
+		if blocked and not dead:
+			move_direction = scripted_move_direction
 		return
 	if dead or is_instance_valid(_casting_charm):
 		return
