@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/save/campfire_presentation.gd" id="script"]
+[ext_resource type="Shader" path="res://gameplay/save/campfire_flame.gdshader" id="flame"]
+[ext_resource type="Shader" path="res://gameplay/save/campfire_warmth.gdshader" id="warmth"]
+[ext_resource type="PackedScene" path="res://world/effects/campfire_embers.tscn" id="embers"]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/campfire_flame.png" id="flame_texture"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/smoke/smoke_04.png" id="smoke_texture"]
+
+[sub_resource type="Gradient" id="SmokeColors"]
+offsets = PackedFloat32Array(0, 0.25, 1)
+colors = PackedColorArray(0.32, 0.3, 0.28, 0, 0.35, 0.33, 0.3, 0.12, 0.4, 0.4, 0.39, 0)
+
+[sub_resource type="GradientTexture1D" id="SmokeRamp"]
+gradient = SubResource("SmokeColors")
+
+[sub_resource type="ParticleProcessMaterial" id="SmokeProcess"]
+emission_shape = 1
+emission_sphere_radius = 0.15
+direction = Vector3(0, 1, 0)
+spread = 12.0
+initial_velocity_min = 0.25
+initial_velocity_max = 0.45
+gravity = Vector3(0.07, 0.1, 0)
+scale_min = 0.5
+scale_max = 1.2
+color_ramp = SubResource("SmokeRamp")
+
+[sub_resource type="StandardMaterial3D" id="SmokeMaterial"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("smoke_texture")
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="SmokeMesh"]
+material = SubResource("SmokeMaterial")
+size = Vector2(0.5, 0.5)
+
+[sub_resource type="ShaderMaterial" id="FlameMaterial"]
+render_priority = 1
+shader = ExtResource("flame")
+shader_parameter/flame_texture = ExtResource("flame_texture")
+
+[sub_resource type="QuadMesh" id="FlameMesh"]
+size = Vector2(1.6, 1.5)
+
+[sub_resource type="ShaderMaterial" id="WarmthMaterial"]
+shader = ExtResource("warmth")
+
+[sub_resource type="QuadMesh" id="WarmthMesh"]
+size = Vector2(4.5, 4.5)
+
+[node name="FirePresentation" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Flame" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.1, -0.1)
+cast_shadow = 0
+material_override = SubResource("FlameMaterial")
+mesh = SubResource("FlameMesh")
+
+[node name="Warmth" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.04, 0)
+rotation = Vector3(-1.5707963, 0, 0)
+cast_shadow = 0
+material_override = SubResource("WarmthMaterial")
+mesh = SubResource("WarmthMesh")
+
+[node name="Light" type="OmniLight3D" parent="."]
+position = Vector3(0, 0.9, 0)
+light_color = Color(1, 0.53, 0.22, 1)
+light_energy = 0.12
+omni_range = 5.5
+
+[node name="Embers" parent="." instance=ExtResource("embers")]
+position = Vector3(0, 0.55, 0)
+amount_ratio = 0.06
+scale = Vector3(0.6, 0.6, 0.6)
+
+[node name="Smoke" type="GPUParticles3D" parent="."]
+position = Vector3(0, 0.65, -0.15)
+cast_shadow = 0
+amount = 7
+amount_ratio = 0.15
+lifetime = 3.5
+preprocess = 2.0
+fixed_fps = 60
+local_coords = false
+visibility_aabb = AABB(-2, -1, -2, 4, 6, 4)
+process_material = SubResource("SmokeProcess")
+draw_pass_1 = SubResource("SmokeMesh")

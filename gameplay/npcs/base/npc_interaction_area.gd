@@ -1,8 +1,10 @@
 class_name NpcInteractionArea
 extends Area3D
 
-## Reusable proximity interaction. It deliberately stops handling input while a
-## conversation is active so Dialogic can receive its own advance/choice keys.
+## Reusable proximity interaction for NPCs and objects (campfires, buildings, boards). Only the
+## `interact` action (Space) starts it, so attacking with the mouse beside an NPC never opens a
+## conversation. It stops handling input while a conversation is active so Dialogic can
+## receive its own advance/choice keys.
 
 signal interaction_requested(interactor: Player)
 
@@ -11,6 +13,14 @@ const PROMPT_GAP_PIXELS := 12.0
 const SCREEN_MARGIN_PIXELS := 12.0
 const FADE_SECONDS := 0.16
 const ENTER_OFFSET_PIXELS := 6.0
+const INTERACT_ACTION := &"interact"
+const ICON_HEIGHT_PIXELS := 32.0
+## Drawn keycaps for bindings that have one; any other key falls back to a text keycap.
+const KEY_ICONS := {
+	KEY_SPACE: preload("res://assets/ui/HUD_Fox/Keys/key_space.svg"),
+	KEY_ENTER: preload("res://assets/ui/HUD_Fox/Keys/key_enter.svg"),
+}
+const MOUSE_LEFT_ICON := preload("res://assets/ui/HUD_Fox/mouse_left.svg")
 
 @export_range(0.0, 10.0, 0.1) var prompt_height: float = 2.2
 ## Word shown above the object, e.g. "Talk" for NPCs or "Rest" for a campfire.
@@ -24,7 +34,7 @@ var _prompt: PanelContainer
 var _action_label: Label
 var _key_label: Label
 var _keycap: PanelContainer
-var _mouse_icon: TextureRect
+var _key_icon: TextureRect
 var _prompt_tween: Tween
 var _presented := false
 var _enter_offset := 0.0
@@ -80,7 +90,7 @@ func set_interaction_enabled(value: bool) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not _enabled or not event.is_action_pressed(_get_dialogue_input_action()):
+	if not _enabled or not event.is_action_pressed(INTERACT_ACTION) or event.is_echo():
 		return
 	var interactor := _get_interactor()
 	if interactor == null or interactor.blocked:
@@ -107,7 +117,7 @@ func _create_prompt() -> PanelContainer:
 	_action_label = prompt.get_node("Copy/Action/Text") as Label
 	_key_label = prompt.get_node("Copy/Action/Keycap/Key") as Label
 	_keycap = prompt.get_node("Copy/Action/Keycap") as PanelContainer
-	_mouse_icon = prompt.get_node("Copy/Action/MouseIcon") as TextureRect
+	_key_icon = prompt.get_node("Copy/Action/KeyIcon") as TextureRect
 	_action_label.text = prompt_text
 	if prompt_font != null:
 		_action_label.add_theme_font_override("font", prompt_font)
@@ -126,9 +136,7 @@ func _set_presented(value: bool) -> void:
 	if _prompt_tween != null and _prompt_tween.is_valid():
 		_prompt_tween.kill()
 	if value:
-		_key_label.text = _get_action_prompt()
-		_mouse_icon.visible = _key_label.text == "LMB"
-		_keycap.visible = not _mouse_icon.visible
+		_show_action_key()
 		_prompt.reset_size()
 		if not _prompt.visible:
 			_prompt.modulate.a = 0.0
@@ -142,22 +150,27 @@ func _set_presented(value: bool) -> void:
 		_prompt_tween.chain().tween_callback(_prompt.hide)
 
 
-func _get_action_prompt() -> String:
-	var action := _get_dialogue_input_action()
-	# Talking primarily uses the mouse; Input Map may list the fallback key first.
-	for event: InputEvent in InputMap.action_get_events(action):
-		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-			return "LMB"
-	return InventoryMenuFormat.action_key(action)
-
-
-func _get_dialogue_input_action() -> StringName:
-	# Dialogic owns the project-wide action; the plugin's documented fallback is
-	# dialogic_default_action. NPCs never define a key binding themselves.
-	return (
-		ProjectSettings.get_setting("dialogic/text/input_action", &"dialogic_default_action")
-		as StringName
-	)
+## Shows the drawn icon of the bound key or mouse button, else its name in a keycap.
+func _show_action_key() -> void:
+	var icon: Texture2D = null
+	for event: InputEvent in InputMap.action_get_events(INTERACT_ACTION):
+		var key := event as InputEventKey
+		if key != null:
+			var code := key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode
+			icon = KEY_ICONS.get(code)
+		elif event is InputEventMouseButton:
+			if (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+				icon = MOUSE_LEFT_ICON
+		break
+	_key_icon.visible = icon != null
+	_keycap.visible = icon == null
+	if icon != null:
+		_key_icon.texture = icon
+		_key_icon.custom_minimum_size = Vector2(
+			ICON_HEIGHT_PIXELS * icon.get_width() / icon.get_height(), ICON_HEIGHT_PIXELS
+		)
+	else:
+		_key_label.text = InventoryMenuFormat.action_key(INTERACT_ACTION)
 
 
 func _on_body_entered(body: Node3D) -> void:

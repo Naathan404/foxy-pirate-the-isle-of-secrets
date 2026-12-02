@@ -69,7 +69,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_script")
-gameplay_scene = "uid://brgah10vnmb6k"
+gameplay_scene = "res://world/biomes/tutorial/wake_shore.tscn"
 
 [node name="Background" type="TextureRect" parent="." unique_id=643890980]
 unique_name_in_owner = true

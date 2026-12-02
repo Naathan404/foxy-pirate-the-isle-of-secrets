@@ -114,11 +114,15 @@ Tide Grapple mở thêm: đảo rương của `21`, mỏm đá cầu tàu của 
 
 **Các vòng mở rộng:** chọn đường đánh vòng thay vì quay lại cùng một tuyến:
 
-- `18 → 25 → 26 → 27 → 19`: Raid, phà và doi cát nối về Silas.
-- `26 → 28 → 29 → 21`: Raid ba cần xả, cầu ghép và nối về nhánh Ngọc Trí Tuệ.
-- `29 → 30 → 31 → 23`: phục kích gọng kìm, Raid hai bờ và nối lại Vòng Thời Gian.
-- `11 → 32 → 33 → 34 → 14`: gặp **Master Tortuga** lần đầu giữa hai đoạn combat,
-  rồi nối vào Vườn San Hô. Hoàn tất hội thoại đầu để Tortuga xuất hiện ở Castaway Cove.
+- `18 → 25 → 26 → 27 → 19` (Vịnh Xác Tàu, mưa phùn): Raid đổ bộ bằng bè, phà không dừng,
+  phòng dạy sét, nối về Silas.
+- `26 → 28 → 29 → 21` (Mũi Bão): Raid cột thu lôi, chuyến bè giữa bão, nối về nhánh Ngọc Trí Tuệ.
+- `29 → 30 → 31 → 23` (Mũi Bão): chỗ nấp bị sét phá dần, Raid mắt bão, nối lại Vòng Thời Gian.
+- `11 → 32 → 33 → 34 → 14` (Ngục Rèn): sân ngục song sắt, lò rèn nơi Blubberbeard giam
+  **Master Tortuga**, Raid bãi xỉ, rồi nối vào Vườn San Hô. Hoàn tất hội thoại đầu để Tortuga
+  xuất hiện ở Castaway Cove.
+
+Chi tiết ba vùng thời tiết: [các tuyến mở rộng](coral_valley_expansion.md).
 
 Các tuyến này đều đi hai chiều; `33` là khoảng nghỉ không có lửa trại, không bật `safe_room`.
 Không tuyến mới nào vượt qua cổng `05 → 06`.
@@ -155,16 +159,16 @@ cuối: móc + triều + quái) → `07` Trại Cuối Bờ (lửa trại và Si
 | `room_22` | Medium, đỏ | Raid Đập Thủy Triều | Nhốt; người chơi gạt cần xả triều cuốn quái | trái `21`, phải `23` |
 | `room_23` | 2 đảo | Vòng Thời Gian | Bệ quay tự động, dừng đúng lúc để nhảy sang bệ ngọc; Ngọc Trí Tuệ | trái `22`, phải `24` (móc), dưới `31` |
 | `room_24` | Medium, chia mảnh | Đảo Vỡ (ẩn) | Một bãi chính; hai đảo nhỏ chỉ móc tới | trái `23` |
-| `room_25` | Đảo giữa, đỏ | **Wreckwash Stockade — Đồn Hàng Dạt** | Đảo giữa, hai cầu tàu. Raid 3 đợt: phá đội canh cargo, pháo thủ theo nước rút, Elite Hermit cùng hộ vệ. Ba cần xả triều tạo cơ hội phá vây. | Trái `18`, phải `26` |
-| `room_26` | 2 đảo | **Twin Fang Ferry — Phà Nanh Đôi** | Hai đảo, phà gọi bằng cần gạt. Mỗi bờ phục kích 2 đợt; dọn bờ nào mở cần bờ đó. Sóng quét hai mép ngoài, boong phà nằm ngoài vùng sóng. Có thể tiếp cận từ cả hai bờ. | Trái `25`, phải `28`, trên `27` ở đảo tây |
-| `room_27` | 2 mảnh, doi cát | **Undertow Crossing — Lạch Nước Rút** | Hai mảnh đất bắc/nam, doi cát chìm khi triều cao. Hai ổ phục kích trên bờ khô, ổ phía bắc tới theo nước rút. Đợt nước cao ngắn để tránh chờ lâu. | Trên `19`, dưới `26` |
-| `room_28` | Đảo giữa, đỏ | **Three Sluice Redoubt — Đồn Ba Cửa Xả** | Đảo trung tâm có ba làn nước và ba cần gạt. Raid 3 đợt ép lựa chọn làn để xả, đợt cuối có Elite Crab theo nước rút. Không tự chạy sóng giữa các lần kích hoạt. | Trái `26`, phải `29` |
-| `room_29` | 2 bờ, bệ ghép | **Crosswind Pontoons — Cầu Phao Gió Chéo** | Đất tây và bến đông, hai bệ trượt ghép thành cầu; cần trên bệ điều khiển bệ đối diện. Phục kích ba quái ở bờ tây và một Barrel bắn vào tuyến cầu. | Trái `28`, phải `30`, trên `21` |
-| `room_30` | Đảo giữa | **Smuggler Crossfire — Bãi Hàng Kẹp Lửa** | Đảo trung tâm với cụm san hô/đá và cargo làm mốc di chuyển. Hai đợt phục kích gọng kìm rồi hàng pháo, không khóa cửa. | Trái `29`, phải `31` |
-| `room_31` | 2 đảo, đỏ | **Last Ferry Siege — Vây Hãm Bến Cuối** | Hai đảo, mỗi đảo một raid 2 đợt. Sóng quét luân phiên; Elite Crab tới cùng nước rút ở bờ đông. Cần gạt được mở sau khi dọn từng bờ; cửa trên nằm ở đảo đông để phải vượt phà. | Trái `30`, trên `23` |
-| `room_32` | Đảo giữa | **Shellbreaker Approach — Lối Vỡ Giáp** | Hai đợt phục kích: ốc kẹp hai bên rồi pháo thủ chặn đường tới tiếng búa. Cargo và cụm san hô/đá tạo các hướng vòng qua. Không khóa cửa. | Dưới `11`, phải `33` |
-| `room_33` | Phòng NPC | **The Stranded Anvil — Lò Rèn Mắc Cạn** | Phòng cốt truyện Tortuga, không quái. Lò rèn, đèn ấm, vật tư và cọ tạo một khoảng nghỉ giữa hai tuyến combat. Lần nói chuyện đầu tuyển Tortuga về hub, đồng thời cho dùng shop ngay. | Trái `32`, phải `34` |
-| `room_34` | Đảo giữa, đỏ | **Emberwash Gauntlet — Bãi Triều Tàn Than** | Raid 3 đợt: gọng kìm ốc, bộ xương/pháo theo triều, Elite Hermit giữ đường về vườn. Tận dụng ba làn xả và khoảng đất khô ở tâm. | Trái `33`, dưới `14` |
+| `room_25` | Medium, đỏ, mưa phùn | **Đồn Hàng Dạt** (Raid) | Ba đợt đổ bộ bằng bè ở ba bãi (`RaftLanding`), vòng đồn thùng hàng giữa đảo | Trái `18`, phải `26` |
+| `room_26` | 2 đảo, mưa phùn | **Phà Nanh Đôi** | Hai bè chạy vòng không dừng; canh nhịp nhảy lên/xuống ở mép đảo, Barrel bắn người đi bè | Trái `25`, phải `28`, trên `27` ở đảo tây |
+| `room_27` | Small, mưa phùn | **Bãi Sét Đầu** | Dạy sét: cú mở màn vào cột thu lôi đốt cua; vòng sét quanh Foxy để thử dụ quái | Trên `19`, dưới `26` |
+| `room_28` | Medium, đỏ, bão | **Đồn Thu Lôi** (Raid) | Ba cột thu lôi, sét đánh từng cột và tóe tia phụ sang quái gần cột | Trái `26`, phải `29` |
+| `room_29` | 2 mảnh, bão | **Chuyến Bè Giữa Bão** | Bè lớn vòng ra biển giữa hai bến; sét đánh lên boong khi bè chạy | Trái `28`, phải `30`, trên `21` |
+| `room_30` | Small, bão | **Bãi Hàng Kẹp Lửa** | Phục kích không khóa; thùng hàng làm chỗ nấp bị sét phá dần | Trái `29`, phải `31` |
+| `room_31` | Small, đỏ, bão | **Mắt Bão** (Raid) | Trận cuối vùng bão, một đảo; bão leo thang 1 → 2 → 3 vòng theo đợt; Elite Crab giữa mắt bão | Trái `30`, trên `23` |
+| `room_32` | Small, khói than | **Sân Ngục** | Hai dãy song sắt, mỗi dãy một đoạn gỉ phá được; lính canh phục kích, song sắt chặn đạn | Dưới `11`, phải `33` |
+| `room_33` | Phòng NPC, khói than | **Lò Rèn Ngục** | Master Tortuga bị xích ở lò rèn của Blubberbeard; không quái; giải cứu đưa Tortuga về hub | Trái `32`, phải `34` |
+| `room_34` | Medium, đỏ, khói than | **Bãi Xỉ** (Raid) | Khe xỉ phun theo hàng, nhịp cố định học được; Elite Hermit chặn đường về vườn | Trái `33`, dưới `14` |
 
 ## Cơ chế dùng chung
 
@@ -177,8 +181,12 @@ cuối: móc + triều + quái) → `07` Trại Cuối Bờ (lửa trại và Si
 | Cần xả triều (`TideLever`) | `22` | [flat_tide.md](flat_tide.md#cần-xả-triều) |
 | Cửa bị chặn (`ExitSeal`): Cổng Ngọc Triều, vách bí mật | `05`, `11` | [coral_valley_progression.md](../systems/coral_valley_progression.md) |
 | Bệ thử thách (`TrialAltar`): Ngọc Triều, Charm | `13`, `16`, `23` | [coral_valley_progression.md](../systems/coral_valley_progression.md) |
-| Phục kích không nhốt (`RaidStage.locks_room = false`) | `21`, `26`, `27`, `29`, `30`, `32` | [raid_room.md](../systems/raid_room.md) |
-| Bệ di chuyển, cần gạt | `03`, `04`, `09`, `18`, `23`, `26`, `29`, `31` | `world/objects/moving_platform.gd` |
+| Phục kích không nhốt (`RaidStage.locks_room = false`) | `21`, `29`, `30`, `32` | [raid_room.md](../systems/raid_room.md) |
+| Bệ di chuyển, cần gạt | `03`, `04`, `09`, `18`, `23` | `world/objects/moving_platform.gd` |
+| Bè (route, gọi bè về bến, chạy vòng) | `25`, `26`, `29` | [storm_hazards.md](../systems/storm_hazards.md#bè) |
+| Sét, cột thu lôi, khe xỉ (`StormDirector`) | `27`, `28`, `29`, `30`, `31`, `34` | [storm_hazards.md](../systems/storm_hazards.md) |
+| Thời tiết theo vùng (`RoomWeather`) | `25`–`34` | [storm_hazards.md](../systems/storm_hazards.md#thời-tiết) |
+| Song sắt, đoạn gỉ phá được | `32`, `33` | `world/biomes/coral_valley/objects/prison_bars*.tscn` |
 | Cọc neo Tide Grapple | `06`, `08`, `13`, `21`, `23`, `24` | [wonder rooms](coral_valley_wonder_rooms.md#đất-chia-mảnh) |
 
 ## Thưởng

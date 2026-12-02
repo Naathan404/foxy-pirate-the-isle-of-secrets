@@ -1,11 +1,14 @@
 [gd_scene format=3 uid="uid://b87qv8ygshhkn"]
 
-[ext_resource type="PackedScene" path="res://world/objects/destructible_prop.tscn" id="1_base"]
+[ext_resource type="PackedScene" uid="uid://c0y1euj63gk4x" path="res://world/objects/destructible_prop.tscn" id="1_base"]
 [ext_resource type="Texture2D" uid="uid://coyndecmyvfvp" path="res://assets/sprites/biomes/beach/harbor_boat.png" id="2_boat"]
 [ext_resource type="Script" uid="uid://bqp6x7ew0hqb4" path="res://world/biomes/coral_valley/objects/harbor_boat.gd" id="3_script"]
 
 [sub_resource type="BoxShape3D" id="HullHurtShape"]
 size = Vector3(2.65, 1.28, 0.9)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jpyye"]
+size = Vector3(2.2578735, 1, 1)
 
 [node name="HarborBoat" unique_id=1898424040 node_paths=PackedStringArray("visual_root", "fragment_source") instance=ExtResource("1_base")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
@@ -14,7 +17,7 @@ max_hp = 100000.0
 visual_root = NodePath("Visual/Sprite3D")
 fragment_source = NodePath("Visual/Sprite3D")
 
-[node name="Sprite3D" type="Sprite3D" parent="Visual" index="0" unique_id=974470162]
+[node name="Sprite3D" type="Sprite3D" parent="Visual" parent_id_path=PackedInt32Array(881353462) index="0" unique_id=974470162]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.285, 0)
 pixel_size = 0.0025
 billboard = 1
@@ -23,9 +26,12 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("2_boat")
 
-[node name="CollisionShape3D" parent="HurtBox" index="0"]
+[node name="CollisionShape3D" parent="HurtBox" parent_id_path=PackedInt32Array(9422287) index="0" unique_id=137273012]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
 shape = SubResource("HullHurtShape")
 
-[node name="CollisionShape3D" parent="MovementBody" index="0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+[node name="StaticBody3D" type="StaticBody3D" parent="." index="4" unique_id=1845687402]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" index="0" unique_id=2020006352]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.102996826, 0.4851967, 0)
+shape = SubResource("BoxShape3D_jpyye")

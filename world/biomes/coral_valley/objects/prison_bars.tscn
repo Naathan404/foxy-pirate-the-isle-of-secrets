@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/prison/iron_bars.png" id="1_bars"]
+
+[sub_resource type="BoxShape3D" id="BarsShape"]
+size = Vector3(4, 2.4, 0.4)
+
+[node name="PrisonBars" type="Node3D"]
+editor_description = "A 4 m run of iron bars on a stone sill. Faces the camera (+Z), so lay rows along X. Blocks walking and shots."
+
+[node name="Sprite3D" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+pixel_size = 0.005
+shaded = true
+alpha_cut = 1
+texture = ExtResource("1_bars")
+
+[node name="MovementBody" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MovementBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BarsShape")

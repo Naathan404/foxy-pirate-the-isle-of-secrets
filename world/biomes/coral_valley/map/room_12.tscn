@@ -27,6 +27,7 @@
 [ext_resource type="PackedScene" path="res://gameplay/enemies/coral_skeleton/elite_coral_skeleton.tscn" id="tide_elite_skeleton"]
 [ext_resource type="PackedScene" uid="uid://cc1ru3vys4du" path="res://gameplay/enemies/coral_skeleton/coral_skeleton.tscn" id="tide_skeleton"]
 [ext_resource type="PackedScene" uid="uid://f5db4eqg3ocu" path="res://world/objects/treasure_chest.tscn" id="treasure_chest"]
+[ext_resource type="Shader" uid="uid://cql5r6tv66hni" path="res://world/components/arena_darkness.gdshader" id="arena_darkness_shader"]
 
 [sub_resource type="Environment" id="Environment_6f7r5"]
 resource_local_to_scene = true
@@ -247,6 +248,21 @@ spawns = Array[ExtResource("raid_spawn")]([SubResource("RaidW3_1"), SubResource(
 [sub_resource type="BoxShape3D" id="RaidEntryArea"]
 size = Vector3(12, 5, 16)
 
+[sub_resource type="ShaderMaterial" id="RoomDarknessMaterial"]
+render_priority = 100
+shader = ExtResource("arena_darkness_shader")
+shader_parameter/darkness_color = Color(0.012, 0.006, 0.03, 1)
+shader_parameter/center = Vector2(0.1, 0.6)
+shader_parameter/inner_radii = Vector2(17.5, 20.0)
+shader_parameter/fade_meters = 20.0
+shader_parameter/fade_curve = 0.8
+shader_parameter/max_darkness = 1.0
+shader_parameter/clear_corridor = Vector4(-34, -4, -10, 4)
+shader_parameter/corridor_feather = 12.0
+shader_parameter/corridor_darkness = 0.18
+
+[sub_resource type="QuadMesh" id="RoomDarknessQuad"]
+
 [node name="room_12" unique_id=1672243190 instance=ExtResource("1_base")]
 editor_description = "Treasure Cove (hidden, violet): reached only through the broken reef wall of room_11. A big chest waits at the east end; breaking it open springs a raid: a boulder gate shuts the west pier until three waves are beaten."
 open_exits = 8
@@ -435,6 +451,13 @@ script = ExtResource("raid_lockdown")
 room = NodePath("../..")
 stages = [NodePath("../Stage")]
 gates = [NodePath("../../RaidGateWest")]
+
+[node name="RoomDarkness" type="MeshInstance3D" parent="." index="11"]
+editor_description = "Hidden treasure cave: the violet dark closes in around the chest island. World-space darkness: a full-screen pass that darkens each pixel by its distance from the island (arena_darkness.gdshader). Tune inner_radii, fade_meters, max_darkness on the material."
+material_override = SubResource("RoomDarknessMaterial")
+cast_shadow = 0
+custom_aabb = AABB(-500, -500, -500, 1000, 1000, 1000)
+mesh = SubResource("RoomDarknessQuad")
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

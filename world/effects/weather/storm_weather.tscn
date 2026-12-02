@@ -1,0 +1,125 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/effects/weather/room_weather.gd" id="weather"]
+[ext_resource type="Shader" path="res://world/effects/weather/weather_overlay.gdshader" id="overlay"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/weather/rain_streak.png" id="streak"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/weather/rain_ripple.png" id="ripple"]
+
+[sub_resource type="ShaderMaterial" id="OverlayMaterial"]
+shader = ExtResource("overlay")
+shader_parameter/vignette_strength = 0.62
+shader_parameter/overcast_strength = 0.22
+shader_parameter/distant_lightning_strength = 0.1
+shader_parameter/lightning_period_seconds = 7.0
+shader_parameter/lightning_chance = 0.6
+shader_parameter/strike_flash_strength = 0.2
+
+[sub_resource type="Gradient" id="RainFade"]
+offsets = PackedFloat32Array(0, 0.15, 0.85, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.42, 1, 1, 1, 0.42, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="RainRamp"]
+gradient = SubResource("RainFade")
+
+[sub_resource type="ParticleProcessMaterial" id="RainProcess"]
+particle_flag_align_y = true
+emission_shape = 3
+emission_box_extents = Vector3(19, 0.5, 16)
+direction = Vector3(0.2, -1, 0.06)
+spread = 3.0
+initial_velocity_min = 20.0
+initial_velocity_max = 24.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.75
+scale_max = 1.25
+color_ramp = SubResource("RainRamp")
+
+[sub_resource type="StandardMaterial3D" id="RainMaterial"]
+transparency = 1
+cull_mode = 2
+depth_draw_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.76, 0.85, 0.97, 1)
+albedo_texture = ExtResource("streak")
+
+[sub_resource type="QuadMesh" id="RainMesh"]
+material = SubResource("RainMaterial")
+size = Vector2(0.07, 1.1)
+
+[sub_resource type="Curve" id="SplashGrowth"]
+_data = [Vector2(0, 0.15), 0.0, 2.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="SplashGrowthTexture"]
+curve = SubResource("SplashGrowth")
+
+[sub_resource type="Gradient" id="SplashFade"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 0.55, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="SplashRamp"]
+gradient = SubResource("SplashFade")
+
+[sub_resource type="ParticleProcessMaterial" id="SplashProcess"]
+emission_shape = 3
+emission_box_extents = Vector3(17, 0, 14)
+gravity = Vector3(0, 0, 0)
+scale_min = 0.6
+scale_max = 1.2
+scale_curve = SubResource("SplashGrowthTexture")
+color_ramp = SubResource("SplashRamp")
+
+[sub_resource type="StandardMaterial3D" id="SplashMaterial"]
+transparency = 1
+cull_mode = 2
+depth_draw_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.82, 0.9, 1, 1)
+albedo_texture = ExtResource("ripple")
+
+[sub_resource type="PlaneMesh" id="SplashMesh"]
+material = SubResource("SplashMaterial")
+size = Vector2(0.6, 0.6)
+
+[node name="StormWeather" type="Node3D"]
+script = ExtResource("weather")
+
+[node name="Overlay" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Screen" type="ColorRect" parent="Overlay"]
+material = SubResource("OverlayMaterial")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="FollowFoxy" type="Node3D" parent="."]
+
+[node name="Rain" type="GPUParticles3D" parent="FollowFoxy"]
+position = Vector3(-2, 13, -2)
+cast_shadow = 0
+amount = 900
+lifetime = 0.62
+preprocess = 1.0
+fixed_fps = 60
+local_coords = false
+visibility_aabb = AABB(-22, -16, -19, 44, 18, 38)
+process_material = SubResource("RainProcess")
+draw_pass_1 = SubResource("RainMesh")
+
+[node name="Splashes" type="GPUParticles3D" parent="FollowFoxy"]
+position = Vector3(0, 0.1, -2)
+cast_shadow = 0
+amount = 160
+lifetime = 0.4
+preprocess = 0.4
+fixed_fps = 30
+local_coords = false
+visibility_aabb = AABB(-19, -1, -16, 38, 2, 32)
+process_material = SubResource("SplashProcess")
+draw_pass_1 = SubResource("SplashMesh")

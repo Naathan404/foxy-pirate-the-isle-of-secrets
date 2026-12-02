@@ -24,7 +24,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
 theme_type_variation = &"BodyLabel"
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 20
 autowrap_mode = 3
 
 [node name="StatsList" type="VBoxContainer" parent="Margin/Details"]
@@ -37,7 +37,7 @@ unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 1
 theme_type_variation = &"HeadingLabel"
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 28
 text = "Forge"
 text_overrun_behavior = 3
 
@@ -49,7 +49,7 @@ theme_override_constants/separation = 2
 [node name="SkillHeading" type="Label" parent="Margin/Details"]
 layout_mode = 2
 theme_type_variation = &"HeadingLabel"
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 28
 text = "Weapon Skill"
 
 [node name="SkillRow" type="HBoxContainer" parent="Margin/Details"]
@@ -75,14 +75,14 @@ unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 1
 theme_type_variation = &"NameLabel"
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 25
 text_overrun_behavior = 3
 
 [node name="SkillMeta" type="Label" parent="Margin/Details/SkillRow/SkillText"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 18
 autowrap_mode = 3
 
 [node name="SkillDescription" type="Label" parent="Margin/Details"]
@@ -90,5 +90,5 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
 theme_type_variation = &"BodyLabel"
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 20
 autowrap_mode = 3

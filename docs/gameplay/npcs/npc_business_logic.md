@@ -8,16 +8,16 @@ state đặc thù của nhân vật đó.
 Ví dụ hiện có là `MushroomNpc` tại `gameplay/npcs/mushroom/`.
 
 > [!IMPORTANT]
-> NPC không tạo Input Map action và không gán phím trong code. Tương tác NPC
-> dùng đúng action mà Dialogic đang cấu hình tại `dialogic/text/input_action`;
-> nếu project chưa cấu hình giá trị này, Dialogic mặc định dùng
-> `dialogic_default_action`.
+> NPC không tạo Input Map action và không gán phím trong code. Mọi tương tác qua
+> `NpcInteractionArea` (NPC, lửa trại, công trình, bảng nhiệm vụ, cổng ngọc) dùng action
+> `interact`, chỉ gán phím **Space**. Chuột trái không mở tương tác, nên chém cạnh NPC không
+> vô tình mở hội thoại. Chạy thoại và chọn đáp án vẫn dùng action của Dialogic
+> (`dialogic/text/input_action`, mặc định `dialogic_default_action`).
 
 Prompt tương tác dùng `interaction_prompt.tscn`: nền giấy tối, font và màu từ
-Inventory, tên NPC và hướng dẫn lấy từ Input Map. Khi có chuột trái, dùng icon
-`assets/ui/HUD_Fox/mouse_left.svg` với nút trái tô đỏ/vàng, đồng bộ icon chuột phải
-của Chaos; không hiện chữ LMB hay khung phím bàn phím quanh icon. Enter vẫn hoạt
-động như phím phụ. Nếu bỏ binding chuột trái, hiện ô tên phím được gán.
+Inventory, tên NPC và icon phím lấy từ Input Map. Phím có icon vẽ sẵn (`KEY_ICONS` trong
+`npc_interaction_area.gd`: Space, Enter; chuột trái dùng `mouse_left.svg`) hiện bằng icon cao
+32 px trong node `KeyIcon`; phím khác hiện ô tên phím.
 Bảng được chiếu lên Canvas để giữ
 chữ rõ khi zoom, hiện/ẩn nhẹ khi vào hoặc rời vùng, ẩn khi player bị khóa hoặc
 NPC tắt tương tác. Các object dùng chung vùng tương tác vẫn giữ `prompt_text`
@@ -28,6 +28,12 @@ cung cấp `get_interaction_anchor()` ở mép trên art để bảng không che
 Tortuga dùng bounds ban đầu của Spine để vị trí không rung theo búa khi rèn.
 Bảng có khoảng cách 12 px phía trên điểm neo và được giữ trong mép viewport;
 điểm neo ngoài màn hình hoặc sau camera sẽ không hiện prompt.
+
+Hội thoại dùng cụm icon **Space / chuột trái** ở góc dưới phải, thay dấu trang
+trí cũ. Asset chung là `dialog/ui/dialogue_continue.tres` / `.svg`, dùng lại
+nét và màu từ icon phím Space và chuột trái của HUD. `pirate_dialogue_style.tres`
+hiện cụm này ở kích thước 104 × 32 px và nhấp nháy khi câu đã hiện đủ;
+Pico dùng cùng asset trong UI hướng dẫn. Enter vẫn tiếp tục thoại như trước.
 
 ## 1. Ownership và cấu trúc
 

@@ -10,8 +10,13 @@ const FORMAT_ID := "foxy_pirate_save"
 ## Bump when the layout changes, and convert older payloads in `migrate()`.
 ## 2: world.rooms (cycle seed and permanent room changes such as opened chests).
 ## 3: world.quest_board (posted offers or the single accepted quest).
-const VERSION := 3
+## 4: the Tide Pillar to Coral Valley starts broken and Pico teaches its repair.
+const VERSION := 4
+const VERSION_FREE_TIDE_PILLAR := 3
 const VERSION_WITHOUT_BOARD := 2
+## Older runs crossed to Coral Valley without repairing the Tide Pillar, so they keep the
+## passage open and skip Pico's Cove lessons (`pico_cove_guide.gd` COMPLETED).
+const FREE_TIDE_PILLAR_FLAGS: PackedStringArray = ["built.water_pillar", "pico_cove_completed"]
 const VERSION_WITHOUT_ROOMS := 1
 ## JSON numbers are doubles; larger integers would silently lose precision.
 const MAX_JSON_INTEGER := 9007199254740991
@@ -54,6 +59,17 @@ static func migrate(payload: Dictionary) -> void:
 		and world is Dictionary
 	):
 		world["quest_board"] = QuestBoardProgress.UNREPAIRED.duplicate(true)
+		payload["version"] = VERSION_FREE_TIDE_PILLAR
+	if (
+		_is_integer(payload.get("version"), VERSION_FREE_TIDE_PILLAR, VERSION_FREE_TIDE_PILLAR)
+		and world is Dictionary
+	):
+		# A missing or malformed list is left for `validate()` to reject.
+		if world.get("story_flags") is Array:
+			var flags: Array = world.story_flags
+			for flag: String in FREE_TIDE_PILLAR_FLAGS:
+				if not flags.has(flag):
+					flags.append(flag)
 		payload["version"] = VERSION
 
 

@@ -2,20 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://jcwad2yqvoxu"
-path="res://.godot/imported/campfire.png-cfcd165c88b996e9254a3aea03ad0970.ctex"
+uid="uid://xynojwsh66hd"
+path.s3tc="res://.godot/imported/coral_valley_room_26_east_ground.png-1c8211fba027db5a1cb3ebd01027cc63.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
-source_file="res://assets/sprites/biomes/coral_valley/campfire.png"
-dest_files=["res://.godot/imported/campfire.png-cfcd165c88b996e9254a3aea03ad0970.ctex"]
+source_file="res://assets/sprites/biomes/coral_valley/coral_valley_room_26_east_ground.png"
+dest_files=["res://.godot/imported/coral_valley_room_26_east_ground.png-1c8211fba027db5a1cb3ebd01027cc63.s3tc.ctex"]
 
 [params]
 
-compress/mode=4
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -37,4 +38,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=0
+detect_3d/compress_to=1

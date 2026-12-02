@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/prison/pirate_flag.png" id="1_flag"]
+
+[sub_resource type="CylinderShape3D" id="PoleShape"]
+height = 1.2
+radius = 0.25
+
+[node name="PirateFlag" type="Node3D"]
+editor_description = "Blubberbeard's bearded skull flag: marks his prison forge."
+
+[node name="Sprite3D" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 2.5, 0)
+pixel_size = 0.0058
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture = ExtResource("1_flag")
+
+[node name="MovementBody" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MovementBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("PoleShape")

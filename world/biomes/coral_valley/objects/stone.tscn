@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://world/objects/destructible_prop.tscn" id="1_base"]
-[ext_resource type="Texture2D" uid="uid://d2n1xyua5t50x" path="res://assets/sprites/biomes/coral_valley/stone.png" id="2_texture"]
+[ext_resource type="Texture2D" uid="uid://bxmos6qj72r4p" path="res://assets/sprites/biomes/general/rock/rock_rounded.png" id="2_texture"]
 [ext_resource type="Resource" path="res://data/items/materials/pebble.tres" id="loot_material"]
 
 [sub_resource type="BoxShape3D" id="HitShape"]
@@ -16,7 +16,9 @@ fragment_source = NodePath("Visual/Sprite3D")
 drop_item = ExtResource("loot_material")
 
 [node name="Sprite3D" type="Sprite3D" parent="Visual" index="0"]
+scale = Vector3(1.988372093, 2.235714286, 1)
 position = Vector3(0, 0.7725, 0)
+offset = Vector2(-3.269005848, 1.78913738)
 pixel_size = 0.0025
 billboard = 1
 shaded = true

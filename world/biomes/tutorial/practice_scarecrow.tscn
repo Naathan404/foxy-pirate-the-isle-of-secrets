@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cwcjm2qq8066b" path="res://world/biomes/hub/objects/training_dummy.tscn" id="dummy"]
+[ext_resource type="Script" path="res://world/biomes/tutorial/practice_scarecrow.gd" id="scarecrow"]
+
+[node name="PracticeScarecrow" instance=ExtResource("dummy")]
+script = ExtResource("scarecrow")
+max_hp = 1.0
+hit_scale = 1.18
+hit_flash_color = Color(1, 0.86, 0.66, 1)
+hit_smoke_amount = 7
+destroy_smoke_amount = 22
+fragment_count = 16
+fragment_max_size = 0.3

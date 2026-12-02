@@ -12,9 +12,11 @@
 [ext_resource type="Script" uid="uid://hmtwwikk5suy" path="res://world/gimmick/raid/raid_ground_spawner.gd" id="ground_spawner"]
 [ext_resource type="Shader" uid="uid://btxo4dd57xuff" path="res://world/biomes/coral_valley/ground/coral_lagoon.gdshader" id="lagoon_shader"]
 [ext_resource type="PackedScene" uid="uid://b87qv8ygshhkn" path="res://world/biomes/coral_valley/objects/harbor_boat.tscn" id="lm_harbor_boat"]
-[ext_resource type="Texture2D" uid="uid://gy64enjv88tx" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_left.png" id="pier_left"]
-[ext_resource type="Texture2D" uid="uid://cvcfgrq3fwe6v" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_right.png" id="pier_right"]
-[ext_resource type="Texture2D" uid="uid://bngtxgnf4td5u" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_up.png" id="pier_up"]
+[ext_resource type="PackedScene" path="res://gameplay/npcs/pico/pico.tscn" id="pico"]
+[ext_resource type="Script" uid="uid://dkmiyr2q4xrit" path="res://gameplay/npcs/pico/pico_valley_guide.gd" id="pico_guide"]
+[ext_resource type="Resource" uid="uid://ch2ttumamq7po" path="res://data/items/consumables/small_healing_potion.tres" id="pico_health"]
+[ext_resource type="PackedScene" uid="uid://bqt066tkjp3c1" path="res://gameplay/inventory/item_pickup.tscn" id="pico_pickup"]
+[ext_resource type="Resource" uid="uid://55f3a575p2bm" path="res://data/items/consumables/small_stamina_potion.tres" id="pico_stamina"]
 [ext_resource type="PackedScene" path="res://world/gimmick/raid/raid_boulder_gate.tscn" id="raid_gate"]
 [ext_resource type="Script" uid="uid://272oomdwm4lc" path="res://world/gimmick/raid/raid_lockdown.gd" id="raid_lockdown"]
 [ext_resource type="Script" uid="uid://dqrqag8qre3v0" path="res://world/gimmick/raid/raid_spawn_spec.gd" id="raid_spawn"]
@@ -29,7 +31,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
 [ext_resource type="Texture2D" uid="uid://dgi2nvchbdd1v" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_01_shore.png" id="shore_texture"]
 
-[sub_resource type="Environment" id="Environment_dhnk8"]
+[sub_resource type="Environment" id="Environment_e08jo"]
 resource_local_to_scene = true
 background_mode = 1
 background_color = Color(0.02, 0.07, 0.11, 1)
@@ -53,7 +55,7 @@ height = 256
 noise = SubResource("FastNoiseLite_water")
 seamless = true
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_xf2ds"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_t1pqw"]
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("lagoon_shader")
@@ -84,9 +86,9 @@ shader_parameter/rock_color = Color(0.3, 0.27, 0.32, 1)
 shader_parameter/rock_light_color = Color(0.56, 0.5, 0.53, 1)
 shader_parameter/rock_ink_color = Color(0.21, 0.13, 0.15, 1)
 
-[sub_resource type="QuadMesh" id="QuadMesh_e08jo"]
+[sub_resource type="QuadMesh" id="QuadMesh_h1lxw"]
 resource_local_to_scene = true
-material = SubResource("ShaderMaterial_xf2ds")
+material = SubResource("ShaderMaterial_t1pqw")
 size = Vector2(400, 400)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sand"]
@@ -101,7 +103,7 @@ shader_parameter/cloud_coverage = 0.45
 shader_parameter/cloud_softness = 0.18
 shader_parameter/cloud_shadow_strength = 0.48
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_t1pqw"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_iuxys"]
 resource_local_to_scene = true
 shader = ExtResource("grade_shader")
 shader_parameter/exposure = 1.0
@@ -170,7 +172,7 @@ right_destination_scene = "res://world/biomes/coral_valley/map/room_02.tscn"
 left_destination_scene = "res://world/biomes/coral_valley/map/room_00.tscn"
 
 [node name="WorldEnvironment" parent="General" parent_id_path=PackedInt32Array(461960862) index="0" unique_id=212262502]
-environment = SubResource("Environment_dhnk8")
+environment = SubResource("Environment_e08jo")
 
 [node name="DirectionalLight3D" parent="General" parent_id_path=PackedInt32Array(461960862) index="1" unique_id=1545493744]
 transform = Transform3D(0.38176, 0.569032, -0.728328, 0, 0.788011, 0.615661, 0.924261, -0.235035, 0.300831, 0, 14, 12)
@@ -182,7 +184,7 @@ directional_shadow_mode = 0
 directional_shadow_max_distance = 45.0
 
 [node name="VoidSmoke" parent="General" parent_id_path=PackedInt32Array(461960862) index="2" unique_id=593468596]
-mesh = SubResource("QuadMesh_e08jo")
+mesh = SubResource("QuadMesh_h1lxw")
 
 [node name="DownPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="0" unique_id=872527392]
 visible = false
@@ -206,7 +208,6 @@ transform = Transform3D(-2, 0, -3.019916e-07, 0, 2, 0, 3.019916e-07, 0, -2, -1.5
 [node name="Sprite3D" parent="Exits/UpPath" index="0" unique_id=1887481611]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.116, -0.55)
 shaded = true
-texture = ExtResource("pier_up")
 
 [node name="SceneChangeTrigger" parent="Exits/UpPath" index="2" unique_id=219025603]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.01412525e-07, 0, 4.0110846)
@@ -218,7 +219,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2500005, -0.18, -2.695136)
 [node name="Sprite3D" parent="Exits/RightPath" parent_id_path=PackedInt32Array(1048204863) index="0" unique_id=1887481611]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -1, 0.116, 0)
 shaded = true
-texture = ExtResource("pier_right")
 
 [node name="SceneChangeTrigger" parent="Exits/RightPath" parent_id_path=PackedInt32Array(1048204863) index="2" unique_id=219025603]
 destination_scene = "res://world/biomes/coral_valley/map/room_02.tscn"
@@ -226,7 +226,6 @@ destination_scene = "res://world/biomes/coral_valley/map/room_02.tscn"
 [node name="Sprite3D" parent="Exits/LeftPath" parent_id_path=PackedInt32Array(192273160) index="0" unique_id=1887481611]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 1, 0.116, 0)
 shaded = true
-texture = ExtResource("pier_left")
 
 [node name="SceneChangeTrigger" parent="Exits/LeftPath" parent_id_path=PackedInt32Array(192273160) index="2" unique_id=219025603]
 destination_scene = "res://world/biomes/coral_valley/map/room_00.tscn"
@@ -242,7 +241,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -1.5)
 [node name="RoomAtmosphere" parent="." index="5" unique_id=1915238641 instance=ExtResource("atmosphere")]
 
 [node name="Vintage" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1915238641, 1300233738) index="0" unique_id=1611482802]
-material = SubResource("ShaderMaterial_t1pqw")
+material = SubResource("ShaderMaterial_iuxys")
 
 [node name="WindAndLeaves" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1915238641, 1300233738) index="1" unique_id=1448896067]
 leaf_count = 14
@@ -257,7 +256,7 @@ trail_color = Color(0.78, 0.95, 0.94, 0.4)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
 
 [node name="BeachedBoat" parent="Scenery" index="0" unique_id=1301776202 instance=ExtResource("lm_harbor_boat")]
-transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, -0.6, 0, 12.2)
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, -0.6, 0, 14.35554)
 ground_shadow = true
 
 [node name="PalmTallNorthEast" parent="Scenery" index="1" unique_id=1473259301 instance=ExtResource("fixed_palm_03")]
@@ -343,6 +342,21 @@ script = ExtResource("random_props")
 spawn_positions = PackedVector3Array(-12.22, 0, -9.87, -10.51, 0, -12.08, -8.37, 0, -13.38, -5.41, 0, -13.26, 8.37, 0, -13.38, 10.51, 0, -12.08, 12.22, 0, -9.87, 11.91, 0, 3.67, 12.03, 0, 6.57, 12.17, 0, 9.54, 11.23, 0, 11.93, 9.29, 0, 13.83, 6.5, 0, 13.71, 3.76, 0, 13.61, -4.49, 0, 13.63, -7.42, 0, 13.75, -9.98, 0, 13.29, -11.86, 0, 11.26, -12.13, 0, 8.6, -11.99, 0, 5.65, -12, 0, -5.23, -12.13, 0, -7.99)
 fixed_spawn_count = 8
 prop_scenes = Array[PackedScene]([ExtResource("seaweed_1"), ExtResource("seaweed_2"), ExtResource("seaweed_3")])
+
+[node name="PicoSafeSpot" type="Marker3D" parent="." index="13" unique_id=700204037]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 9)
+
+[node name="PicoValleyGuide" type="Node" parent="." index="14" unique_id=259125449 node_paths=PackedStringArray("room", "player", "raid", "tide", "safe_spot")]
+script = ExtResource("pico_guide")
+room = NodePath("..")
+player = NodePath("../Foxy")
+raid = NodePath("../Raid/Lockdown")
+tide = NodePath("../FlatTide")
+safe_spot = NodePath("../PicoSafeSpot")
+pico_scene = ExtResource("pico")
+pickup_scene = ExtResource("pico_pickup")
+healing_potion = ExtResource("pico_health")
+stamina_potion = ExtResource("pico_stamina")
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

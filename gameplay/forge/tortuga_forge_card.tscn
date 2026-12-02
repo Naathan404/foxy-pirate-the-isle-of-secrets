@@ -55,7 +55,7 @@ offset_right = 375.0
 offset_bottom = 228.0
 mouse_filter = 1
 theme_type_variation = &"NameLabel"
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 32
 horizontal_alignment = 1
 vertical_alignment = 1
 text_overrun_behavior = 3
@@ -94,7 +94,7 @@ theme_override_constants/separation = 4
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
 theme_type_variation = &"BodyLabel"
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -106,14 +106,14 @@ theme_override_constants/separation = 6
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"HeadingLabel"
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 25
 text = "Stat"
 
 [node name="Now" type="Label" parent="StatsScroll/Margin/Body/Header"]
 custom_minimum_size = Vector2(54, 0)
 layout_mode = 2
 theme_type_variation = &"HeadingLabel"
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 25
 text = "Now"
 horizontal_alignment = 2
 
@@ -126,7 +126,7 @@ mouse_filter = 2
 custom_minimum_size = Vector2(132, 0)
 layout_mode = 2
 theme_type_variation = &"HeadingLabel"
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 25
 text = "New"
 
 [node name="Rows" type="VBoxContainer" parent="StatsScroll/Margin/Body"]
@@ -141,7 +141,7 @@ offset_right = 375.0
 offset_bottom = 526.0
 mouse_filter = 1
 theme_type_variation = &"MutedLabel"
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
 vertical_alignment = 1
 text_overrun_behavior = 3

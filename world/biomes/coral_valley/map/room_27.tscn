@@ -6,45 +6,45 @@
 [ext_resource type="PackedScene" uid="uid://d2iseqdcsafil" path="res://world/effects/room_atmosphere.tscn" id="atmosphere"]
 [ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_1.tscn" id="dec0"]
+[ext_resource type="PackedScene" uid="uid://d0ygcokpmdb3n" path="res://world/biomes/coral_valley/objects/beach_palm_01.tscn" id="fixed_palm_01"]
 [ext_resource type="PackedScene" uid="uid://cmp8k4pnenasl" path="res://world/biomes/coral_valley/objects/beach_palm_02.tscn" id="fixed_palm_02"]
 [ext_resource type="PackedScene" uid="uid://dlo41ppcw1e4o" path="res://world/biomes/coral_valley/objects/beach_palm_03.tscn" id="fixed_palm_03"]
-[ext_resource type="PackedScene" uid="uid://dm08r13abppf3" path="res://world/gimmick/flat_tide/flat_tide.tscn" id="flat_tide"]
 [ext_resource type="Shader" uid="uid://xgawwnrr4b35" path="res://world/biomes/coral_valley/effects/coral_grade.gdshader" id="grade_shader"]
 [ext_resource type="Shader" uid="uid://btxo4dd57xuff" path="res://world/biomes/coral_valley/ground/coral_lagoon.gdshader" id="lagoon_shader"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/stone.tscn" id="lm_stone"]
-[ext_resource type="PackedScene" path="res://world/gimmick/raid/ground_burst_effect.tscn" id="nburst"]
-[ext_resource type="PackedScene" uid="uid://b0cb0x0phm3f4" path="res://gameplay/enemies/crab/crab.tscn" id="new_c"]
-[ext_resource type="PackedScene" uid="uid://dxap5702u8brd" path="res://gameplay/enemies/hermit_crab/hermit_crab.tscn" id="new_h"]
-[ext_resource type="PackedScene" uid="uid://cc1ru3vys4du" path="res://gameplay/enemies/coral_skeleton/coral_skeleton.tscn" id="new_s"]
-[ext_resource type="Script" uid="uid://dqrqag8qre3v0" path="res://world/gimmick/raid/raid_spawn_spec.gd" id="ns"]
-[ext_resource type="Script" uid="uid://hmtwwikk5suy" path="res://world/gimmick/raid/raid_ground_spawner.gd" id="nsp"]
-[ext_resource type="Script" uid="uid://c2clcd6fo53vh" path="res://world/gimmick/raid/raid_stage.gd" id="nst"]
-[ext_resource type="Script" uid="uid://cr1twsj1rn8nt" path="res://world/gimmick/raid/raid_wave.gd" id="nw"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/wood_log.tscn" id="lm_wood_log"]
+[ext_resource type="PackedScene" uid="uid://b0cb0x0phm3f4" path="res://gameplay/enemies/crab/crab.tscn" id="enemy_crab"]
+[ext_resource type="PackedScene" uid="uid://dxap5702u8brd" path="res://gameplay/enemies/hermit_crab/hermit_crab.tscn" id="enemy_hermit"]
 [ext_resource type="Texture2D" uid="uid://d3bitwwwuq2oh" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_down.png" id="pier_down"]
 [ext_resource type="Texture2D" uid="uid://cvcfgrq3fwe6v" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_right.png" id="pier_right"]
 [ext_resource type="Texture2D" uid="uid://bngtxgnf4td5u" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_up.png" id="pier_up"]
-[ext_resource type="Script" uid="uid://8qmlqprmf5fg" path="res://world/biomes/coral_valley/objects/random_props.gd" id="random_props"]
 [ext_resource type="Shader" uid="uid://corjgk1dfjdvh" path="res://world/biomes/coral_valley/ground/coral_sand_ground.gdshader" id="sand_shader"]
-[ext_resource type="Texture2D" uid="uid://coutleqybtadc" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_17_ground.png" id="sand_texture"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_27_ground.png" id="sand_texture"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_1.tscn" id="seaweed_1"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_2.tscn" id="seaweed_2"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_3.tscn" id="seaweed_3"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
-[ext_resource type="Texture2D" uid="uid://85ejcjustb3s" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_17_shore.png" id="shore_texture"]
-[ext_resource type="Script" uid="uid://b577hhx8js5dk" path="res://world/gimmick/flat_tide/tide_sandbar.gd" id="tide_sandbar"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_27_shore.png" id="shore_texture"]
+[ext_resource type="PackedScene" path="res://world/effects/weather/drizzle_weather.tscn" id="weather"]
+[ext_resource type="Script" path="res://world/gimmick/storm/storm_director.gd" id="storm_director"]
+[ext_resource type="Resource" path="res://world/gimmick/storm/profiles/storm_lightning.tres" id="storm_profile"]
+[ext_resource type="Resource" path="res://world/gimmick/storm/profiles/rod_lightning.tres" id="rod_profile"]
+[ext_resource type="PackedScene" path="res://world/gimmick/storm/lightning_rod.tscn" id="lightning_rod"]
 
 [sub_resource type="Environment" id="Environment_i5kk3"]
 resource_local_to_scene = true
 background_mode = 1
-background_color = Color(0.02, 0.07, 0.11, 1)
+background_color = Color(0.016, 0.042, 0.06, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.5, 0.62, 0.66, 1)
-ambient_light_energy = 0.6
+ambient_light_color = Color(0.42, 0.5, 0.57, 1)
+ambient_light_energy = 0.52
 tonemap_mode = 2
 tonemap_white = 6.0
 glow_enabled = true
 glow_intensity = 0.6
 glow_strength = 0.9
+adjustment_enabled = true
+adjustment_saturation = 0.8
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_water"]
 seed = 77
@@ -66,24 +66,24 @@ shader_parameter/shore_rect = Vector4(-23.5166, -26.1386, 47.2075, 55.6635)
 shader_parameter/shore_reach_meters = 8.0
 shader_parameter/surface_height_meters = 0.21
 shader_parameter/water_noise = SubResource("NoiseTexture2D_water")
-shader_parameter/deep_color = Color(0.02, 0.07, 0.11, 1)
-shader_parameter/lagoon_color = Color(0.04, 0.23, 0.28, 1)
-shader_parameter/shallow_color = Color(0.14, 0.47, 0.47, 1)
-shader_parameter/reef_color = Color(0.28, 0.22, 0.32, 1)
-shader_parameter/caustic_color = Color(0.62, 0.95, 0.88, 1)
-shader_parameter/foam_color = Color(0.9, 0.95, 0.9, 1)
+shader_parameter/deep_color = Color(0.016, 0.045, 0.065, 1)
+shader_parameter/lagoon_color = Color(0.04, 0.14, 0.17, 1)
+shader_parameter/shallow_color = Color(0.11, 0.3, 0.32, 1)
+shader_parameter/reef_color = Color(0.2, 0.18, 0.24, 1)
+shader_parameter/caustic_color = Color(0.5, 0.72, 0.74, 1)
+shader_parameter/foam_color = Color(0.8, 0.86, 0.88, 1)
 shader_parameter/caustic_world_size_meters = 9.0
-shader_parameter/caustic_speed = 0.05
-shader_parameter/caustic_strength = 0.2
+shader_parameter/caustic_speed = 0.08
+shader_parameter/caustic_strength = 0.08
 shader_parameter/reef_world_size_meters = 26.0
 shader_parameter/reef_coverage = 0.32
-shader_parameter/reef_strength = 0.35
-shader_parameter/foam_width_meters = 0.3
-shader_parameter/swash_meters = 0.25
-shader_parameter/swash_speed = 0.9
-shader_parameter/ring_spacing_meters = 2.6
-shader_parameter/ring_speed_meters_per_second = 0.45
-shader_parameter/ring_strength = 0.22
+shader_parameter/reef_strength = 0.3
+shader_parameter/foam_width_meters = 0.35
+shader_parameter/swash_meters = 0.35
+shader_parameter/swash_speed = 1.3
+shader_parameter/ring_spacing_meters = 2.2
+shader_parameter/ring_speed_meters_per_second = 0.7
+shader_parameter/ring_strength = 0.26
 shader_parameter/rock_color = Color(0.3, 0.27, 0.32, 1)
 shader_parameter/rock_light_color = Color(0.56, 0.5, 0.53, 1)
 shader_parameter/rock_ink_color = Color(0.21, 0.13, 0.15, 1)
@@ -147,90 +147,38 @@ shader = ExtResource("sand_shader")
 shader_parameter/sand_texture = ExtResource("sand_texture")
 shader_parameter/alpha_cutoff = 0.5
 shader_parameter/cloud_noise = ExtResource("cloud_noise")
-shader_parameter/cloud_world_size_meters = 48.0
-shader_parameter/cloud_velocity_meters_per_second = Vector2(0.9, 0.35)
-shader_parameter/cloud_coverage = 0.45
-shader_parameter/cloud_softness = 0.18
-shader_parameter/cloud_shadow_strength = 0.48
-
-[sub_resource type="ConvexPolygonShape3D" id="SplitIsland_North"]
-points = PackedVector3Array(-13.45, 0.21, -10.375, -13.45, -0.6, -10.375, -13.45, 0.21, -10.607, -13.45, -0.6, -10.607, -13.42, 0.21, -10.81, -13.42, -0.6, -10.81, -13.362, 0.21, -11.004, -13.362, -0.6, -11.004, -13.274, 0.21, -11.188, -13.274, -0.6, -11.188, -13.145, 0.21, -11.381, -13.145, -0.6, -11.381, -12.91, 0.21, -11.733, -12.91, -0.6, -11.733, -12.58, 0.21, -12.229, -12.58, -0.6, -12.229, -12.153, 0.21, -12.869, -12.153, -0.6, -12.869, -11.631, 0.21, -13.653, -11.631, -0.6, -13.653, -11.204, 0.21, -14.293, -11.204, -0.6, -14.293, -10.874, 0.21, -14.789, -10.874, -0.6, -14.789, -10.639, 0.21, -15.141, -10.639, -0.6, -15.141, -10.516, 0.21, -15.325, -10.516, -0.6, -15.325, -10.395, 0.21, -15.439, -10.395, -0.6, -15.439, -10.258, 0.21, -15.512, -10.258, -0.6, -15.512, -10.096, 0.21, -15.55, -10.096, -0.6, -15.55, -9.875, 0.21, -15.55, -9.875, -0.6, -15.55, -8.5, 0.21, -15.55, -8.5, -0.6, -15.55, -6, 0.21, -15.55, -6, -0.6, -15.55, -2.375, 0.21, -15.55, -2.375, -0.6, -15.55, 2.375, 0.21, -15.55, 2.375, -0.6, -15.55, 6, 0.21, -15.55, 6, -0.6, -15.55, 8.5, 0.21, -15.55, 8.5, -0.6, -15.55, 9.875, 0.21, -15.55, 9.875, -0.6, -15.55, 10.096, 0.21, -15.55, 10.096, -0.6, -15.55, 10.258, 0.21, -15.512, 10.258, -0.6, -15.512, 10.395, 0.21, -15.439, 10.395, -0.6, -15.439, 10.516, 0.21, -15.325, 10.516, -0.6, -15.325, 10.639, 0.21, -15.141, 10.639, -0.6, -15.141, 10.874, 0.21, -14.789, 10.874, -0.6, -14.789, 11.204, 0.21, -14.293, 11.204, -0.6, -14.293, 11.631, 0.21, -13.653, 11.631, -0.6, -13.653, 12.153, 0.21, -12.869, 12.153, -0.6, -12.869, 12.58, 0.21, -12.229, 12.58, -0.6, -12.229, 12.91, 0.21, -11.733, 12.91, -0.6, -11.733, 13.145, 0.21, -11.381, 13.145, -0.6, -11.381, 13.279, 0.21, -11.181, 13.279, -0.6, -11.181, 13.372, 0.21, -11.017, 13.372, -0.6, -11.017, 13.428, 0.21, -10.887, 13.428, -0.6, -10.887, 13.45, 0.21, -10.8, 13.45, -0.6, -10.8, 13.45, 0.21, -10.719, 13.45, -0.6, -10.719, 13.45, 0.21, -10.597, 13.45, -0.6, -10.597, 13.45, 0.21, -10.466, 13.45, -0.6, -10.466, 13.45, 0.21, -10.325, 13.45, -0.6, -10.325, 13.45, 0.21, -10.175, 13.45, -0.6, -10.175, 13.45, 0.21, -10.034, 13.45, -0.6, -10.034, 13.45, 0.21, -9.903, 13.45, -0.6, -9.903, 13.45, 0.21, -9.781, 13.45, -0.6, -9.781, 13.45, 0.21, -9.734, 13.45, -0.6, -9.734, 13.445, 0.21, -9.724, 13.445, -0.6, -9.724, 13.383, 0.21, -9.672, 13.383, -0.6, -9.672, 13.247, 0.21, -9.6, 13.247, -0.6, -9.6, 13.028, 0.21, -9.521, 13.028, -0.6, -9.521, 11.256, 0.21, -8.874, 11.256, -0.6, -8.874, 7.948, 0.21, -7.667, 7.948, -0.6, -7.667, 3.104, 0.21, -5.899, 3.104, -0.6, -5.899, -3.276, 0.21, -3.571, -3.276, -0.6, -3.571, -8.12, 0.21, -1.803, -8.12, -0.6, -1.803, -11.428, 0.21, -0.596, -11.428, -0.6, -0.596, -13.198, 0.21, 0.051, -13.198, -0.6, 0.051, -13.393, 0.21, 0.121, -13.393, -0.6, 0.121, -13.446, 0.21, 0.122, -13.446, -0.6, 0.122, -13.432, 0.21, 0.132, -13.432, -0.6, 0.132, -13.45, 0.21, 0.082, -13.45, -0.6, 0.082, -13.45, 0.21, -0.125, -13.45, -0.6, -0.125, -13.45, 0.21, -0.906, -13.45, -0.6, -0.906, -13.45, 0.21, -2.219, -13.45, -0.6, -2.219, -13.45, 0.21, -4.062, -13.45, -0.6, -4.062, -13.45, 0.21, -6.438, -13.45, -0.6, -6.438, -13.45, 0.21, -8.281, -13.45, -0.6, -8.281, -13.45, 0.21, -9.594, -13.45, -0.6, -9.594)
-
-[sub_resource type="ConvexPolygonShape3D" id="SplitIsland_South"]
-points = PackedVector3Array(-13.45, 0.21, 6.125, -13.45, -0.6, 6.125, -13.45, 0.21, 5.91, -13.45, -0.6, 5.91, -13.412, 0.21, 5.774, -13.412, -0.6, 5.774, -13.343, 0.21, 5.676, -13.343, -0.6, 5.676, -13.23, 0.21, 5.594, -13.23, -0.6, 5.594, -13.028, 0.21, 5.521, -13.028, -0.6, 5.521, -11.256, 0.21, 4.874, -11.256, -0.6, 4.874, -7.948, 0.21, 3.667, -7.948, -0.6, 3.667, -3.104, 0.21, 1.899, -3.104, -0.6, 1.899, 3.276, 0.21, -0.429, 3.276, -0.6, -0.429, 8.12, 0.21, -2.197, 8.12, -0.6, -2.197, 11.428, 0.21, -3.404, 11.428, -0.6, -3.404, 13.198, 0.21, -4.051, 13.198, -0.6, -4.051, 13.393, 0.21, -4.121, 13.393, -0.6, -4.121, 13.446, 0.21, -4.122, 13.446, -0.6, -4.122, 13.432, 0.21, -4.132, 13.432, -0.6, -4.132, 13.45, 0.21, -4.082, 13.45, -0.6, -4.082, 13.45, 0.21, -3.875, 13.45, -0.6, -3.875, 13.45, 0.21, -2.781, 13.45, -0.6, -2.781, 13.45, 0.21, -0.844, 13.45, -0.6, -0.844, 13.45, 0.21, 1.938, 13.45, -0.6, 1.938, 13.45, 0.21, 5.562, 13.45, -0.6, 5.562, 13.45, 0.21, 8.344, 13.45, -0.6, 8.344, 13.45, 0.21, 10.281, 13.45, -0.6, 10.281, 13.45, 0.21, 11.375, 13.45, -0.6, 11.375, 13.45, 0.21, 11.602, 13.45, -0.6, 11.602, 13.416, 0.21, 11.789, 13.416, -0.6, 11.789, 13.349, 0.21, 11.959, 13.349, -0.6, 11.959, 13.245, 0.21, 12.118, 13.245, -0.6, 12.118, 13.09, 0.21, 12.284, 13.09, -0.6, 12.284, 12.847, 0.21, 12.542, 12.847, -0.6, 12.542, 12.533, 0.21, 12.876, 12.533, -0.6, 12.876, 12.147, 0.21, 13.286, 12.147, -0.6, 13.286, 11.689, 0.21, 13.772, 11.689, -0.6, 13.772, 11.303, 0.21, 14.182, 11.303, -0.6, 14.182, 10.989, 0.21, 14.516, 10.989, -0.6, 14.516, 10.746, 0.21, 14.774, 10.746, -0.6, 14.774, 10.592, 0.21, 14.938, 10.592, -0.6, 14.938, 10.442, 0.21, 15.044, 10.442, -0.6, 15.044, 10.28, 0.21, 15.115, 10.28, -0.6, 15.115, 10.101, 0.21, 15.15, 10.101, -0.6, 15.15, 9.875, 0.21, 15.15, 9.875, -0.6, 15.15, 8.5, 0.21, 15.15, 8.5, -0.6, 15.15, 6, 0.21, 15.15, 6, -0.6, 15.15, 2.375, 0.21, 15.15, 2.375, -0.6, 15.15, -2.375, 0.21, 15.15, -2.375, -0.6, 15.15, -6, 0.21, 15.15, -6, -0.6, 15.15, -8.5, 0.21, 15.15, -8.5, -0.6, 15.15, -9.875, 0.21, 15.15, -9.875, -0.6, 15.15, -10.101, 0.21, 15.15, -10.101, -0.6, 15.15, -10.28, 0.21, 15.115, -10.28, -0.6, 15.115, -10.442, 0.21, 15.044, -10.442, -0.6, 15.044, -10.592, 0.21, 14.938, -10.592, -0.6, 14.938, -10.746, 0.21, 14.774, -10.746, -0.6, 14.774, -10.989, 0.21, 14.516, -10.989, -0.6, 14.516, -11.303, 0.21, 14.182, -11.303, -0.6, 14.182, -11.689, 0.21, 13.772, -11.689, -0.6, 13.772, -12.147, 0.21, 13.286, -12.147, -0.6, 13.286, -12.533, 0.21, 12.876, -12.533, -0.6, 12.876, -12.847, 0.21, 12.542, -12.847, -0.6, 12.542, -13.09, 0.21, 12.284, -13.09, -0.6, 12.284, -13.245, 0.21, 12.118, -13.245, -0.6, 12.118, -13.349, 0.21, 11.959, -13.349, -0.6, 11.959, -13.416, 0.21, 11.789, -13.416, -0.6, 11.789, -13.45, 0.21, 11.602, -13.45, -0.6, 11.602, -13.45, 0.21, 11.375, -13.45, -0.6, 11.375, -13.45, 0.21, 10.906, -13.45, -0.6, 10.906, -13.45, 0.21, 10.219, -13.45, -0.6, 10.219, -13.45, 0.21, 9.312, -13.45, -0.6, 9.312, -13.45, 0.21, 8.188, -13.45, -0.6, 8.188, -13.45, 0.21, 7.281, -13.45, -0.6, 7.281, -13.45, 0.21, 6.594, -13.45, -0.6, 6.594)
-
-[sub_resource type="ConvexPolygonShape3D" id="SplitIsland_Sandbar"]
-points = PackedVector3Array(-1.75, 0.21, -4.975, -1.75, -0.6, -4.975, -1.75, 0.21, -5.188, -1.75, -0.6, -5.188, -1.714, 0.21, -5.304, -1.714, -0.6, -5.304, -1.654, 0.21, -5.377, -1.654, -0.6, -5.377, -1.546, 0.21, -5.435, -1.546, -0.6, -5.435, -1.338, 0.21, -5.478, -1.338, -0.6, -5.478, -1.027, 0.21, -5.54, -1.027, -0.6, -5.54, -0.649, 0.21, -5.615, -0.649, -0.6, -5.615, -0.206, 0.21, -5.704, -0.206, -0.6, -5.704, 0.304, 0.21, -5.806, 0.304, -0.6, -5.806, 0.747, 0.21, -5.895, 0.747, -0.6, -5.895, 1.125, 0.21, -5.97, 1.125, -0.6, -5.97, 1.436, 0.21, -6.032, 1.436, -0.6, -6.032, 1.64, 0.21, -6.073, 1.64, -0.6, -6.073, 1.712, 0.21, -6.063, 1.712, -0.6, -6.063, 1.726, 0.21, -6.051, 1.726, -0.6, -6.051, 1.75, 0.21, -5.983, 1.75, -0.6, -5.983, 1.75, 0.21, -5.775, 1.75, -0.6, -5.775, 1.75, 0.21, -5.225, 1.75, -0.6, -5.225, 1.75, 0.21, -4.375, 1.75, -0.6, -4.375, 1.75, 0.21, -3.225, 1.75, -0.6, -3.225, 1.75, 0.21, -1.775, 1.75, -0.6, -1.775, 1.75, 0.21, -0.625, 1.75, -0.6, -0.625, 1.75, 0.21, 0.225, 1.75, -0.6, 0.225, 1.75, 0.21, 0.775, 1.75, -0.6, 0.775, 1.75, 0.21, 0.988, 1.75, -0.6, 0.988, 1.714, 0.21, 1.104, 1.714, -0.6, 1.104, 1.654, 0.21, 1.177, 1.654, -0.6, 1.177, 1.546, 0.21, 1.236, 1.546, -0.6, 1.236, 1.338, 0.21, 1.277, 1.338, -0.6, 1.277, 1.027, 0.21, 1.34, 1.027, -0.6, 1.34, 0.649, 0.21, 1.415, 0.649, -0.6, 1.415, 0.206, 0.21, 1.504, 0.206, -0.6, 1.504, -0.304, 0.21, 1.606, -0.304, -0.6, 1.606, -0.747, 0.21, 1.695, -0.747, -0.6, 1.695, -1.125, 0.21, 1.77, -1.125, -0.6, 1.77, -1.436, 0.21, 1.833, -1.436, -0.6, 1.833, -1.639, 0.21, 1.873, -1.639, -0.6, 1.873, -1.712, 0.21, 1.863, -1.712, -0.6, 1.863, -1.726, 0.21, 1.851, -1.726, -0.6, 1.851, -1.75, 0.21, 1.783, -1.75, -0.6, 1.783, -1.75, 0.21, 1.575, -1.75, -0.6, 1.575, -1.75, 0.21, 1.025, -1.75, -0.6, 1.025, -1.75, 0.21, 0.175, -1.75, -0.6, 0.175, -1.75, 0.21, -0.975, -1.75, -0.6, -0.975, -1.75, 0.21, -2.425, -1.75, -0.6, -2.425, -1.75, 0.21, -3.575, -1.75, -0.6, -3.575, -1.75, 0.21, -4.425, -1.75, -0.6, -4.425)
+shader_parameter/cloud_world_size_meters = 40.0
+shader_parameter/cloud_velocity_meters_per_second = Vector2(1.7, 0.6)
+shader_parameter/cloud_coverage = 0.55
+shader_parameter/cloud_softness = 0.22
+shader_parameter/cloud_shadow_strength = 0.5
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_c2vts"]
 resource_local_to_scene = true
 shader = ExtResource("grade_shader")
-shader_parameter/exposure = 1.0
-shader_parameter/saturation = 0.98
-shader_parameter/shadow_tint = Color(0.9, 0.98, 1, 1)
-shader_parameter/highlight_tint = Color(1.07, 0.97, 0.9, 1)
-shader_parameter/vignette_color = Color(0.02, 0.09, 0.12, 1)
-shader_parameter/vignette_strength = 0.3
-
-[sub_resource type="Resource" id="SouthAmbush_0_0"]
-script = ExtResource("ns")
-scene = ExtResource("new_c")
-anchor = 1
-offset_meters = Vector2(-4, 0)
-
-[sub_resource type="Resource" id="SouthAmbush_0_1"]
-script = ExtResource("ns")
-scene = ExtResource("new_h")
-anchor = 1
-offset_meters = Vector2(4, 0)
-delay_seconds = 0.3
-
-[sub_resource type="Resource" id="SouthAmbush_0"]
-script = ExtResource("nw")
-intent = "Clear the dry southern landing before the crossing."
-spawns = Array[ExtResource("ns")]([SubResource("SouthAmbush_0_0"), SubResource("SouthAmbush_0_1")])
-
-[sub_resource type="BoxShape3D" id="SouthAmbushArea"]
-size = Vector3(17, 5, 9)
-
-[sub_resource type="Resource" id="NorthAmbush_0_0"]
-script = ExtResource("ns")
-scene = ExtResource("new_h")
-anchor = 1
-offset_meters = Vector2(-5, 0)
-
-[sub_resource type="Resource" id="NorthAmbush_0_1"]
-script = ExtResource("ns")
-scene = ExtResource("new_s")
-anchor = 1
-offset_meters = Vector2(5, 0)
-delay_seconds = 0.3
-
-[sub_resource type="Resource" id="NorthAmbush_0"]
-script = ExtResource("nw")
-intent = "Ebb reveals a shell patrol on the far dry bank."
-spawns = Array[ExtResource("ns")]([SubResource("NorthAmbush_0_0"), SubResource("NorthAmbush_0_1")])
-arrives_on_ebb = true
-
-[sub_resource type="BoxShape3D" id="NorthAmbushArea"]
-size = Vector3(17, 5, 7)
+shader_parameter/exposure = 0.92
+shader_parameter/saturation = 0.82
+shader_parameter/shadow_tint = Color(0.86, 0.94, 1.02, 1)
+shader_parameter/highlight_tint = Color(0.98, 0.97, 0.96, 1)
+shader_parameter/vignette_color = Color(0.015, 0.05, 0.07, 1)
+shader_parameter/vignette_strength = 0.35
 
 [node name="room_27" unique_id=1932270258 instance=ExtResource("1_base")]
-editor_description = "Undertow Crossing - interconnected Coral Valley expedition room."
+editor_description = "First Strike Flats - the storm's first lesson: lightning hits everyone inside its ring."
 open_exits = 5
 up_destination_scene = "res://world/biomes/coral_valley/map/room_19.tscn"
 down_destination_scene = "res://world/biomes/coral_valley/map/room_26.tscn"
-metadata/room_role = "Combat - Undertow Crossing"
+metadata/room_role = "Teach - First Strike Flats"
 
 [node name="WorldEnvironment" parent="General" parent_id_path=PackedInt32Array(461960862) index="0" unique_id=212262502]
 environment = SubResource("Environment_i5kk3")
 
 [node name="DirectionalLight3D" parent="General" parent_id_path=PackedInt32Array(461960862) index="1" unique_id=1545493744]
 transform = Transform3D(0.38176, 0.569032, -0.728328, 0, 0.788011, 0.615661, 0.924261, -0.235035, 0.300831, 0, 14, 12)
-light_color = Color(1, 0.92, 0.84, 1)
-light_energy = 1.15
+light_color = Color(0.78, 0.84, 0.92, 1)
+light_energy = 0.78
 shadow_enabled = true
-shadow_opacity = 0.65
+shadow_opacity = 0.5
 directional_shadow_mode = 0
 directional_shadow_max_distance = 45.0
 
@@ -241,7 +189,7 @@ mesh = SubResource("QuadMesh_bd028")
 transform = Transform3D(-2, 0, -3.019916e-07, 0, 2, 0, 3.019916e-07, 0, -2, -0.53301895, -0.02048206, 21.612644)
 
 [node name="Sprite3D" parent="Exits/DownPath" index="0" unique_id=1887481611]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, -0.005808534, -1.4445972)
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.116, -1.4445972)
 shaded = true
 texture = ExtResource("pier_down")
 
@@ -262,7 +210,7 @@ shape = SubResource("BoxShape3D_7yn4d")
 transform = Transform3D(-2, 0, -3.019916e-07, 0, 2, 0, 3.019916e-07, 0, -2, -1.509958e-06, -0.02918672, -25.831057)
 
 [node name="Sprite3D" parent="Exits/UpPath" index="0" unique_id=1887481611]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.024770077, -0.5500002)
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.116, -0.5500002)
 shaded = true
 texture = ExtResource("pier_up")
 
@@ -330,21 +278,6 @@ transform = Transform3D(0.995455, 0, 0, 0, 0, 1, 0, -1.265182, 0, 0.034864, 0.08
 material_override = SubResource("ShaderMaterial_sand")
 texture = ExtResource("sand_texture")
 
-[node name="CollisionShape3D" parent="Environment/BaseGround/StaticBody3D" parent_id_path=PackedInt32Array(858705461, 822018133) index="0" unique_id=87426523]
-disabled = true
-
-[node name="SplitIsland_North" type="CollisionShape3D" parent="Environment/BaseGround/StaticBody3D" parent_id_path=PackedInt32Array(858705461, 822018133) index="1" unique_id=616940082]
-transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 0, 0, 0.0764184)
-shape = SubResource("SplitIsland_North")
-
-[node name="SplitIsland_South" type="CollisionShape3D" parent="Environment/BaseGround/StaticBody3D" parent_id_path=PackedInt32Array(858705461, 822018133) index="2" unique_id=371537366]
-transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 0, 0, 0.0764184)
-shape = SubResource("SplitIsland_South")
-
-[node name="SplitIsland_Sandbar" type="CollisionShape3D" parent="Environment/BaseGround/StaticBody3D" parent_id_path=PackedInt32Array(858705461, 822018133) index="3" unique_id=1476442524]
-transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 0, 0, 0.0764184)
-shape = SubResource("SplitIsland_Sandbar")
-
 [node name="SeaGlints" parent="Foxy" parent_id_path=PackedInt32Array(1350175917) index="23" unique_id=974419677 instance=ExtResource("sea_glints")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -1.5)
 
@@ -354,150 +287,114 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -1.5)
 material = SubResource("ShaderMaterial_c2vts")
 
 [node name="WindAndLeaves" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(651817773, 1300233738) index="1" unique_id=1448896067]
-leaf_count = 14
-leaf_color = Color(0.95, 0.97, 0.94, 0.5)
-leaf_size = 7.0
+leaf_count = 8
+leaf_color = Color(0.86, 0.9, 0.92, 0.42)
+leaf_size = 6.0
 leaf_width_ratio = 0.85
-leaf_rotation_speed = 0.3
-trail_count = 6
-trail_color = Color(0.78, 0.95, 0.94, 0.4)
+leaf_rotation_speed = 0.5
+trail_count = 4
+trail_color = Color(0.7, 0.82, 0.86, 0.32)
 
 [node name="Scenery" type="Node3D" parent="." index="6" unique_id=544614526]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
 
-[node name="CairnBase" parent="Scenery" index="0" unique_id=900988585 instance=ExtResource("lm_stone")]
-transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -9.5, 0, -5)
-max_hp = 100000.0
+[node name="PalmTallNorthWest" parent="Scenery" index="0" instance=ExtResource("fixed_palm_03")]
+transform = Transform3D(2.0, 0, 0, 0, 2.0, 0, 0, 0, 2.0, -9.8, 0, -12.2)
 ground_shadow = true
 
-[node name="CairnMiddle" parent="Scenery" index="1" unique_id=1477160997 instance=ExtResource("lm_stone")]
-transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, -9.42, 1.27, -4.95)
-max_hp = 100000.0
-
-[node name="CairnTop" parent="Scenery" index="2" unique_id=1212755260 instance=ExtResource("lm_stone")]
-transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, -9.56, 2.15, -4.9)
-max_hp = 100000.0
-
-[node name="PalmTallByCairn" parent="Scenery" index="3" unique_id=1102814424 instance=ExtResource("fixed_palm_03")]
-transform = Transform3D(1.95, 0, 0, 0, 1.95, 0, 0, 0, 1.95, -8.6, 0, 8)
+[node name="PalmLeaningNorthEast" parent="Scenery" index="1" instance=ExtResource("fixed_palm_01")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 9.6, 0, -13.2)
 ground_shadow = true
 
-[node name="PalmShortEast" parent="Scenery" index="4" unique_id=668984170 instance=ExtResource("fixed_palm_02")]
-transform = Transform3D(2.4, 0, 0, 0, 2.4, 0, 0, 0, 2.4, 11.6, 0, 5.2)
+[node name="PalmShortEast" parent="Scenery" index="2" instance=ExtResource("fixed_palm_02")]
+transform = Transform3D(2.6, 0, 0, 0, 2.6, 0, 0, 0, 2.6, 12.0, 0, 3.6)
 ground_shadow = true
 
-[node name="FlatTide" parent="." index="7" unique_id=1299045885 node_paths=PackedStringArray("player") instance=ExtResource("flat_tide")]
-editor_description = "Floods the sandbar from the north sea; TideSandbar closes the crossing at high water."
-player = NodePath("../Foxy")
-rise_duration = 2.5
-high_duration = 2.0
-fall_duration = 2.5
-warning_seconds = 2.5
-flooded_move_multiplier = 0.8
+[node name="StoneWestLarge" parent="Scenery" index="3" instance=ExtResource("lm_stone")]
+transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, -11.2, 0, -0.6)
+ground_shadow = true
 
-[node name="RightShallows" parent="FlatTide" index="0" unique_id=928133442]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, -2)
-flow_direction = 3
-size = Vector2(12, 12)
-volume_depth = 2.0
+[node name="StoneWestSmall" parent="Scenery" index="4" instance=ExtResource("lm_stone")]
+transform = Transform3D(0.65, 0, 0, 0, 0.65, 0, 0, 0, 0.65, -10.2, 0, 1.6)
+ground_shadow = true
 
-[node name="WaterFootsteps" parent="FlatTide" index="1" unique_id=839092960 node_paths=PackedStringArray("player")]
-player = NodePath("../../Foxy")
+[node name="DriftwoodSouthWest" parent="Scenery" index="5" instance=ExtResource("lm_wood_log")]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, -7.6, 0, 13.4)
+ground_shadow = true
 
-[node name="EnemySpawner" parent="FlatTide" index="2" unique_id=888280207 node_paths=PackedStringArray("spawn_ground")]
-spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")
-enemies_per_tide = 0
+[node name="SeaweedNorthWest" parent="Scenery" index="6" instance=ExtResource("seaweed_1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0, -7.0)
 
-[node name="Sandbar" type="Node" parent="." index="8" unique_id=791308115 node_paths=PackedStringArray("controller", "bar_floor", "shores")]
-script = ExtResource("tide_sandbar")
-controller = NodePath("../FlatTide")
-bar_floor = NodePath("../Environment/BaseGround/StaticBody3D/SplitIsland_Sandbar")
-shores = [NodePath("NorthShore"), NodePath("SouthShore")]
+[node name="SeaweedNorth" parent="Scenery" index="7" instance=ExtResource("seaweed_2")]
+transform = Transform3D(0.95, 0, 0, 0, 0.95, 0, 0, 0, 0.95, 4.4, 0, -14.6)
 
-[node name="NorthShore" type="Marker3D" parent="Sandbar" index="0" unique_id=1649697506]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.21, -8)
+[node name="SeaweedNorthEast" parent="Scenery" index="8" instance=ExtResource("seaweed_3")]
+transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, 12.6, 0, -6.4)
 
-[node name="SouthShore" type="Marker3D" parent="Sandbar" index="1" unique_id=795565003]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.21, 4.4)
+[node name="SeaweedEast" parent="Scenery" index="9" instance=ExtResource("seaweed_1")]
+transform = Transform3D(0.95, 0, 0, 0, 0.95, 0, 0, 0, 0.95, 12.8, 0, 9.4)
 
-[node name="RandomSeaweed" type="Node3D" parent="." index="9" unique_id=1012785636]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
-script = ExtResource("random_props")
-spawn_positions = PackedVector3Array(-10.73, 0, -12.17, -8.31, 0, -13.5, -5.46, 0, -13.73, 3.96, 0, -13.65, 6.78, 0, -13.66, 9.6, 0, -13.12, 11.57, 0, -11.06, 10.19, 0, -9.31, 7.38, 0, -8.38, 4.69, 0, -7.69, 2.32, 0, -7.17, -6.88, 0, -3.44, -12.07, 0, -4.57, -11.93, 0, -7.31, -11.52, 0, -9.98, -2.68, 0, 3.39, 4.39, 0, 0.57, 7.08, 0, -0.09, 11.54, 0, 10.04, 10.85, 0, 12.55, 8.58, 0, 13.8, 5.77, 0, 14, 3.07, 0, 13.83, 0.72, 0, 13.62, -1.45, 0, 13.69, -3.94, 0, 13.9, -6.7, 0, 13.96, -9.49, 0, 13.58, -11.4, 0, 11.66, -11.9, 0, 9, -8.02, 0, 5.46, -5.55, 0, 4.48, -3.26, 0, 3.64)
-fixed_spawn_count = 10
-prop_scenes = Array[PackedScene]([ExtResource("seaweed_1"), ExtResource("seaweed_2"), ExtResource("seaweed_3")])
+[node name="SeaweedSouthEast" parent="Scenery" index="10" instance=ExtResource("seaweed_3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8, 0, 14.4)
 
-[node name="SouthAmbush" type="Node3D" parent="." index="10" unique_id=1295840990]
+[node name="SeaweedSouthWest" parent="Scenery" index="11" instance=ExtResource("seaweed_2")]
+transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, -11.8, 0, 11.0)
 
-[node name="Stage" type="Node3D" parent="SouthAmbush" index="0" unique_id=1880597484 node_paths=PackedStringArray("activation_area", "spawner")]
-script = ExtResource("nst")
-stage_id = &"coral_valley_room_27_southambush_cleared"
-locks_room = false
-activation_area = NodePath("EntryArea")
-spawner = NodePath("../Spawner")
-waves = Array[ExtResource("nw")]([SubResource("SouthAmbush_0")])
-wave_pause_seconds = 0.6
+[node name="SeaweedWest" parent="Scenery" index="12" instance=ExtResource("seaweed_3")]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -12.8, 0, 5.2)
 
-[node name="EntryArea" type="Area3D" parent="SouthAmbush/Stage" index="0" unique_id=1200023780]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 9)
-collision_layer = 0
-collision_mask = 2
+[node name="StrikeRod" parent="." index="7" instance=ExtResource("lightning_rod")]
+editor_description = "The storm's first target: the opening strike lands here and burns the two crabs beside it."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.21, -1.5)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="SouthAmbush/Stage/EntryArea" index="0" unique_id=349873964]
-shape = SubResource("SouthAmbushArea")
+[node name="RodCrabWest" parent="." index="8" instance=ExtResource("enemy_crab")]
+editor_description = "Scavenging the wrecked crate in the rod's ring: busy, short-sighted and staying put, so the opening strike reliably burns it in front of the player."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0.21, -3.0)
+player_detection_radius = 3.5
+movement_radius = 1.5
 
-[node name="Spawner" type="Node3D" parent="SouthAmbush" index="1" unique_id=632422703 node_paths=PackedStringArray("spawn_ground")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 9)
-script = ExtResource("nsp")
-spawn_extents_meters = Vector2(19, 11)
-telegraph_seconds = 0.85
-wake_sleeping_enemies = true
-spawn_effect_scene = ExtResource("nburst")
-spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")
-minimum_player_distance = 4.0
+[node name="RodCrabEast" parent="." index="9" instance=ExtResource("enemy_crab")]
+editor_description = "Second scavenger in the rod's ring, so the lesson still reads if one is struck first."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.0, 0.21, -0.6)
+player_detection_radius = 3.5
+movement_radius = 1.5
 
-[node name="NorthAmbush" type="Node3D" parent="." index="11" unique_id=660273432]
+[node name="PracticeHermit" parent="." index="10" instance=ExtResource("enemy_hermit")]
+editor_description = "After the lesson: a sturdy target to lure under the next rings."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.4, 0.21, 5.8)
 
-[node name="Stage" type="Node3D" parent="NorthAmbush" index="0" unique_id=1317099042 node_paths=PackedStringArray("activation_area", "spawner", "tide")]
-script = ExtResource("nst")
-stage_id = &"coral_valley_room_27_northambush_cleared"
-locks_room = false
-activation_area = NodePath("EntryArea")
-spawner = NodePath("../Spawner")
-tide = NodePath("../../FlatTide")
-tide_speed_while_fighting = 1.25
-waves = Array[ExtResource("nw")]([SubResource("NorthAmbush_0")])
-wave_pause_seconds = 0.6
-
-[node name="EntryArea" type="Area3D" parent="NorthAmbush/Stage" index="0" unique_id=813022653]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -11)
-collision_layer = 0
-collision_mask = 2
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="NorthAmbush/Stage/EntryArea" index="0" unique_id=371208063]
-shape = SubResource("NorthAmbushArea")
-
-[node name="Spawner" type="Node3D" parent="NorthAmbush" index="1" unique_id=1807293672 node_paths=PackedStringArray("spawn_ground")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, -11)
-script = ExtResource("nsp")
-spawn_extents_meters = Vector2(19, 9)
-telegraph_seconds = 0.85
-wake_sleeping_enemies = true
-spawn_effect_scene = ExtResource("nburst")
-spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")
-minimum_player_distance = 4.0
+[node name="PracticeCrab" parent="." index="11" instance=ExtResource("enemy_crab")]
+editor_description = "Second practice target on the east flats."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, 0.21, 8.6)
 
 [node name="ExpeditionProps" type="Node3D" parent="." index="12" unique_id=1181322214]
 
 [node name="Prop0" parent="ExpeditionProps" index="0" unique_id=500757066 instance=ExtResource("dec0")]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 9, 0.25, 10)
-gold_drop_chance = 0.4
+editor_description = "Inside the rod's ring: the opening strike bursts it, previewing storm-broken cover."
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 6.8, 0.21, -4.2)
+gold_drop_chance = 0.6
 gold_min = 2
-gold_max = 3
-healing_drop_chance = 0.1
+gold_max = 4
+healing_drop_chance = 0.35
 stamina_drop_chance = 0.1
 healing_item = ExtResource("31_iuc8a")
 stamina_item = ExtResource("32_f7kjf")
+
+[node name="Storm" type="Node3D" parent="." index="13" node_paths=PackedStringArray("opening_rod")]
+script = ExtResource("storm_director")
+profile = ExtResource("storm_profile")
+initial_delay_seconds = 3.0
+min_interval_seconds = 5.0
+max_interval_seconds = 7.5
+strikes_per_volley = 1
+scatter_radius_meters = 5.0
+opening_rod = NodePath("../StrikeRod")
+opening_profile = ExtResource("rod_profile")
+opening_trigger_meters = 15.0
+
+[node name="Weather" parent="." index="14" node_paths=PackedStringArray("storm", "sun") instance=ExtResource("weather")]
+storm = NodePath("../Storm")
+sun = NodePath("../General/DirectionalLight3D")
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]
@@ -509,4 +406,3 @@ stamina_item = ExtResource("32_f7kjf")
 [editable path="Exits/LeftPath/SceneChangeTrigger"]
 [editable path="Environment/BaseGround"]
 [editable path="RoomAtmosphere"]
-[editable path="FlatTide"]

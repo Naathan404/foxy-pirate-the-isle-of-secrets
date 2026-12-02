@@ -1,9 +1,7 @@
 [gd_resource type="Resource" script_class="WorldMapData" format=3 uid="uid://d23iqcjrpfnhs"]
 
 [ext_resource type="Script" uid="uid://dfmm50jw1q6y3" path="res://world/world_map/world_map_data.gd" id="1_world"]
-
 [ext_resource type="Script" uid="uid://c3rf1kro52a36" path="res://world/world_map/biome_map_data.gd" id="2_biome"]
-
 [ext_resource type="Script" uid="uid://bg4llfb5dpra8" path="res://world/world_map/room_map_data.gd" id="2_imd3g"]
 
 [sub_resource type="Resource" id="Resource_sv6s8"]
@@ -11,7 +9,8 @@ script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/hub/map/castaway_cove.tscn"
 safe_room = true
 exits = Dictionary[int, String]({
-1: "res://world/biomes/coral_valley/map/room_00.tscn"
+1: "res://world/biomes/coral_valley/map/room_00.tscn",
+2: "res://world/biomes/hub/map/castaway_grove.tscn"
 })
 
 [sub_resource type="Resource" id="Resource_4pkn2"]
@@ -24,12 +23,21 @@ exits = Dictionary[int, String]({
 2: "res://world/biomes/hub/map/castaway_cove.tscn"
 })
 
+[sub_resource type="Resource" id="Resource_grove"]
+script = ExtResource("2_imd3g")
+scene_path = "res://world/biomes/hub/map/castaway_grove.tscn"
+cell = Vector2i(0, 1)
+safe_room = true
+exits = Dictionary[int, String]({
+0: "res://world/biomes/hub/map/castaway_cove.tscn"
+})
+
 [sub_resource type="Resource" id="hub"]
 script = ExtResource("2_biome")
 biome_id = &"hub"
 display_name = "Castaway Cove"
 accent = Color(0.86, 0.71, 0.45, 1)
-rooms = Array[ExtResource("2_imd3g")]([SubResource("Resource_sv6s8"), SubResource("Resource_4pkn2")])
+rooms = Array[ExtResource("2_imd3g")]([SubResource("Resource_sv6s8"), SubResource("Resource_4pkn2"), SubResource("Resource_grove")])
 
 [sub_resource type="Resource" id="Resource_2wtv7"]
 script = ExtResource("2_imd3g")
@@ -274,8 +282,8 @@ script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_25.tscn"
 cell = Vector2i(6, 3)
 exits = Dictionary[int, String]({
-3: "res://world/biomes/coral_valley/map/room_18.tscn",
-1: "res://world/biomes/coral_valley/map/room_26.tscn"
+1: "res://world/biomes/coral_valley/map/room_26.tscn",
+3: "res://world/biomes/coral_valley/map/room_18.tscn"
 })
 
 [sub_resource type="Resource" id="expedition_26"]
@@ -283,9 +291,9 @@ script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_26.tscn"
 cell = Vector2i(8, 3)
 exits = Dictionary[int, String]({
-3: "res://world/biomes/coral_valley/map/room_25.tscn",
+0: "res://world/biomes/coral_valley/map/room_27.tscn",
 1: "res://world/biomes/coral_valley/map/room_28.tscn",
-0: "res://world/biomes/coral_valley/map/room_27.tscn"
+3: "res://world/biomes/coral_valley/map/room_25.tscn"
 })
 
 [sub_resource type="Resource" id="expedition_27"]
@@ -293,8 +301,8 @@ script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_27.tscn"
 cell = Vector2i(8, 2)
 exits = Dictionary[int, String]({
-2: "res://world/biomes/coral_valley/map/room_26.tscn",
-0: "res://world/biomes/coral_valley/map/room_19.tscn"
+0: "res://world/biomes/coral_valley/map/room_19.tscn",
+2: "res://world/biomes/coral_valley/map/room_26.tscn"
 })
 
 [sub_resource type="Resource" id="expedition_28"]
@@ -302,8 +310,8 @@ script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_28.tscn"
 cell = Vector2i(9, 3)
 exits = Dictionary[int, String]({
-3: "res://world/biomes/coral_valley/map/room_26.tscn",
-1: "res://world/biomes/coral_valley/map/room_29.tscn"
+1: "res://world/biomes/coral_valley/map/room_29.tscn",
+3: "res://world/biomes/coral_valley/map/room_26.tscn"
 })
 
 [sub_resource type="Resource" id="expedition_29"]
@@ -311,9 +319,9 @@ script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_29.tscn"
 cell = Vector2i(10, 3)
 exits = Dictionary[int, String]({
-3: "res://world/biomes/coral_valley/map/room_28.tscn",
+0: "res://world/biomes/coral_valley/map/room_21.tscn",
 1: "res://world/biomes/coral_valley/map/room_30.tscn",
-0: "res://world/biomes/coral_valley/map/room_21.tscn"
+3: "res://world/biomes/coral_valley/map/room_28.tscn"
 })
 
 [sub_resource type="Resource" id="expedition_30"]
@@ -321,8 +329,8 @@ script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_30.tscn"
 cell = Vector2i(11, 3)
 exits = Dictionary[int, String]({
-3: "res://world/biomes/coral_valley/map/room_29.tscn",
-1: "res://world/biomes/coral_valley/map/room_31.tscn"
+1: "res://world/biomes/coral_valley/map/room_31.tscn",
+3: "res://world/biomes/coral_valley/map/room_29.tscn"
 })
 
 [sub_resource type="Resource" id="expedition_31"]
@@ -330,8 +338,8 @@ script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_31.tscn"
 cell = Vector2i(12, 3)
 exits = Dictionary[int, String]({
-3: "res://world/biomes/coral_valley/map/room_30.tscn",
-0: "res://world/biomes/coral_valley/map/room_23.tscn"
+0: "res://world/biomes/coral_valley/map/room_23.tscn",
+3: "res://world/biomes/coral_valley/map/room_30.tscn"
 })
 
 [sub_resource type="Resource" id="expedition_32"]
@@ -339,8 +347,8 @@ script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_32.tscn"
 cell = Vector2i(8, -2)
 exits = Dictionary[int, String]({
-2: "res://world/biomes/coral_valley/map/room_11.tscn",
-1: "res://world/biomes/coral_valley/map/room_33.tscn"
+1: "res://world/biomes/coral_valley/map/room_33.tscn",
+2: "res://world/biomes/coral_valley/map/room_11.tscn"
 })
 
 [sub_resource type="Resource" id="expedition_33"]
@@ -349,8 +357,8 @@ scene_path = "res://world/biomes/coral_valley/map/room_33.tscn"
 cell = Vector2i(10, -2)
 marker = 2
 exits = Dictionary[int, String]({
-3: "res://world/biomes/coral_valley/map/room_32.tscn",
-1: "res://world/biomes/coral_valley/map/room_34.tscn"
+1: "res://world/biomes/coral_valley/map/room_34.tscn",
+3: "res://world/biomes/coral_valley/map/room_32.tscn"
 })
 
 [sub_resource type="Resource" id="expedition_34"]
@@ -358,8 +366,8 @@ script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_34.tscn"
 cell = Vector2i(12, -2)
 exits = Dictionary[int, String]({
-3: "res://world/biomes/coral_valley/map/room_33.tscn",
-2: "res://world/biomes/coral_valley/map/room_14.tscn"
+2: "res://world/biomes/coral_valley/map/room_14.tscn",
+3: "res://world/biomes/coral_valley/map/room_33.tscn"
 })
 
 [sub_resource type="Resource" id="coral_valley"]

@@ -40,6 +40,6 @@ layout_mode = 2
 theme_type_variation = &"CountLabel"
 theme_override_colors/font_color = Color(0.96, 0.89, 0.77, 1)
 theme_override_fonts/font = ExtResource("4_346h8")
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 32
 text = "9999"
 vertical_alignment = 1

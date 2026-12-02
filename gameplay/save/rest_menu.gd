@@ -11,6 +11,8 @@ const CANCEL_ACTION := &"ui_cancel"
 
 @export_range(1.0, 1.3, 0.01) var button_lift: float = 1.06
 @export_group("Rest fade")
+## Show the hearth igniting before the restorative fade.
+@export_range(0.0, 2.0, 0.05, "suffix:s") var kindling_seconds: float = 1.1
 @export_range(0.05, 2.0, 0.05, "suffix:s") var fade_out_seconds: float = 0.6
 ## How long the screen stays black while the island resets.
 @export_range(0.0, 2.0, 0.05, "suffix:s") var dark_hold_seconds: float = 0.4
@@ -27,12 +29,15 @@ var _fade_tween: Tween
 @onready var _rest_and_save_button: Button = %RestAndSaveButton
 @onready var _quit_button: Button = %QuitButton
 @onready var _fade: ColorRect = %Fade
+@onready var _dim: ColorRect = $Root/Dim
+@onready var _glow: ColorRect = %RestGlow
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_root.hide()
 	_fade.hide()
+	_glow.hide()
 	_rest_button.pressed.connect(rest_requested.emit)
 	_rest_and_save_button.pressed.connect(rest_and_save_requested.emit)
 	_quit_button.pressed.connect(close_requested.emit)
@@ -70,15 +75,20 @@ func play_rest_fade(on_dark: Callable, on_finished: Callable) -> void:
 	if is_fading():
 		_fade_tween.kill()
 	_panel.hide()
+	_dim.hide()
+	_glow.modulate.a = 0.0
+	_glow.show()
 	_fade.modulate.a = 0.0
 	_fade.show()
 	_fade_tween = create_tween()
 	_fade_tween.set_ignore_time_scale(true)
 	_fade_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_fade_tween.tween_property(_glow, "modulate:a", 1.0, kindling_seconds)
 	_fade_tween.tween_property(_fade, "modulate:a", 1.0, fade_out_seconds)
 	_fade_tween.tween_callback(on_dark)
 	_fade_tween.tween_interval(dark_hold_seconds)
 	_fade_tween.tween_property(_fade, "modulate:a", 0.0, fade_in_seconds)
+	_fade_tween.parallel().tween_property(_glow, "modulate:a", 0.0, fade_in_seconds)
 	_fade_tween.tween_callback(_finish_fade.bind(on_finished))
 
 
@@ -109,6 +119,7 @@ func show_save_result(message: String, slot_text: String) -> void:
 
 
 func close() -> void:
+	_glow.hide()
 	if is_fading():
 		_fade_tween.kill()
 		_fade_tween = null
@@ -129,6 +140,7 @@ func are_rest_choices_available() -> bool:
 
 func _finish_fade(on_finished: Callable) -> void:
 	_fade.hide()
+	_glow.hide()
 	_fade_tween = null
 	on_finished.call()
 
@@ -138,6 +150,7 @@ func _show(message: String) -> void:
 		_previous_mouse_mode = Input.mouse_mode
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_message.text = message
+	_dim.show()
 	_panel.show()
 	_root.show()
 

@@ -178,8 +178,12 @@ func _destination_name(scene_path: String) -> String:
 			return "Uncharted Waters"
 		scene_path = ResourceUID.get_id_path(scene_uid)
 	match scene_path.get_file().get_basename():
+		"wake_shore":
+			return "Wreckwake Shore"
 		"silas_tent":
 			return "Silas' Tent"
+		"castaway_grove":
+			return "Castaway Grove"
 		"main_menu":
 			return "Main Menu"
 	var biome := WORLD_MAP.find_biome_of_room(scene_path)

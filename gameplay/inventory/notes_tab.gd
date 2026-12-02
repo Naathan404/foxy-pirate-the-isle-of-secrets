@@ -22,8 +22,8 @@ const FILTER_NAMES := {
 }
 
 @export var notes: Array[MonsterNote] = []
-@export_range(12, 40, 1) var section_heading_size: int = 25
-@export_range(12, 30, 1) var section_body_size: int = 17
+@export_range(12, 40, 1) var section_heading_size: int = 28
+@export_range(12, 30, 1) var section_body_size: int = 21
 
 var _filter: Filter = Filter.ALL
 var _entries: Array[MonsterNote] = []

@@ -5,8 +5,6 @@
 [ext_resource type="Resource" uid="uid://ch2ttumamq7po" path="res://data/items/consumables/small_healing_potion.tres" id="38_ogn0v"]
 [ext_resource type="Resource" uid="uid://55f3a575p2bm" path="res://data/items/consumables/small_stamina_potion.tres" id="39_wfk51"]
 [ext_resource type="PackedScene" uid="uid://d2iseqdcsafil" path="res://world/effects/room_atmosphere.tscn" id="atmosphere"]
-[ext_resource type="PackedScene" path="res://world/gimmick/raid/ground_burst_effect.tscn" id="burst_effect"]
-[ext_resource type="PackedScene" path="res://world/objects/shuttle_call_lever.tscn" id="call_lever"]
 [ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_1.tscn" id="dec0"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_2.tscn" id="dec3"]
@@ -14,48 +12,43 @@
 [ext_resource type="Script" uid="uid://cilt0sipla7ws" path="res://world/objects/room_edge_fence.gd" id="edge_fence"]
 [ext_resource type="Shader" uid="uid://xgawwnrr4b35" path="res://world/biomes/coral_valley/effects/coral_grade.gdshader" id="grade_shader"]
 [ext_resource type="Shape3D" path="res://world/biomes/coral_valley/base_scenes/coral_valley_ground_collision.tres" id="ground_shape"]
-[ext_resource type="Script" uid="uid://hmtwwikk5suy" path="res://world/gimmick/raid/raid_ground_spawner.gd" id="ground_spawner"]
 [ext_resource type="Shader" uid="uid://btxo4dd57xuff" path="res://world/biomes/coral_valley/ground/coral_lagoon.gdshader" id="lagoon_shader"]
-[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_1.tscn" id="lm_seaweed_1"]
-[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_2.tscn" id="lm_seaweed_2"]
-[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_3.tscn" id="lm_seaweed_3"]
-[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/raid_chest.tscn" id="nchest"]
 [ext_resource type="PackedScene" uid="uid://rp5mbciko3vn" path="res://gameplay/enemies/barrel/barrel.tscn" id="new_b"]
-[ext_resource type="PackedScene" uid="uid://b0cb0x0phm3f4" path="res://gameplay/enemies/crab/crab.tscn" id="new_c"]
-[ext_resource type="PackedScene" uid="uid://dt27usr75pcn4" path="res://gameplay/enemies/hermit_crab/elite_hermit_crab.tscn" id="new_H"]
-[ext_resource type="PackedScene" uid="uid://dxap5702u8brd" path="res://gameplay/enemies/hermit_crab/hermit_crab.tscn" id="new_h"]
-[ext_resource type="PackedScene" uid="uid://cc1ru3vys4du" path="res://gameplay/enemies/coral_skeleton/coral_skeleton.tscn" id="new_s"]
-[ext_resource type="Script" uid="uid://dqrqag8qre3v0" path="res://world/gimmick/raid/raid_spawn_spec.gd" id="ns"]
 [ext_resource type="PackedScene" uid="uid://dm08r13abppf3" path="res://world/gimmick/flat_tide/flat_tide.tscn" id="ntide"]
-[ext_resource type="Script" uid="uid://cr1twsj1rn8nt" path="res://world/gimmick/raid/raid_wave.gd" id="nw"]
 [ext_resource type="Script" uid="uid://cfpb5jdg1myr3" path="res://world/gimmick/flat_tide/flat_tide_zone.gd" id="nzone"]
 [ext_resource type="Texture2D" uid="uid://gy64enjv88tx" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_left.png" id="pier_left"]
 [ext_resource type="Texture2D" uid="uid://cvcfgrq3fwe6v" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_right.png" id="pier_right"]
 [ext_resource type="Texture2D" uid="uid://bngtxgnf4td5u" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_up.png" id="pier_up"]
-[ext_resource type="Script" uid="uid://fvgugbkc5ab0" path="res://world/gimmick/island_raid/island_raid_conductor.gd" id="raid_conductor"]
-[ext_resource type="Script" uid="uid://272oomdwm4lc" path="res://world/gimmick/raid/raid_lockdown.gd" id="raid_lockdown"]
-[ext_resource type="Script" uid="uid://c2clcd6fo53vh" path="res://world/gimmick/raid/raid_stage.gd" id="raid_stage"]
 [ext_resource type="Script" uid="uid://8qmlqprmf5fg" path="res://world/biomes/coral_valley/objects/random_props.gd" id="random_props"]
-[ext_resource type="Texture2D" uid="uid://cc56r2g7cwr3p" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_18_east_ground.png" id="sand_east"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_26_east_ground.png" id="sand_east"]
 [ext_resource type="Shader" uid="uid://corjgk1dfjdvh" path="res://world/biomes/coral_valley/ground/coral_sand_ground.gdshader" id="sand_shader"]
-[ext_resource type="Texture2D" uid="uid://dt1oneem38obw" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_18_west_ground.png" id="sand_west"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_26_west_ground.png" id="sand_west"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
-[ext_resource type="Texture2D" uid="uid://3ujdytg643gh" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_18_shore.png" id="shore_texture"]
-[ext_resource type="Script" uid="uid://b4s6vakepafv6" path="res://world/gimmick/island_raid/shuttle_director.gd" id="shuttle_director"]
-[ext_resource type="PackedScene" uid="uid://lu3usf0v5eyp" path="res://world/biomes/coral_valley/objects/raid_shuttle_platform.tscn" id="shuttle_platform"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_26_shore.png" id="shore_texture"]
+[ext_resource type="PackedScene" path="res://world/effects/weather/drizzle_weather.tscn" id="weather"]
+[ext_resource type="Script" uid="uid://b0ax222xqtdu7" path="res://world/objects/moving_platform.gd" id="platform_movement"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/storm/storm_raft.png" id="raft_texture"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/wood_log.tscn" id="lm_wood_log"]
+[ext_resource type="PackedScene" uid="uid://d0ygcokpmdb3n" path="res://world/biomes/coral_valley/objects/beach_palm_01.tscn" id="fixed_palm_01"]
+[ext_resource type="PackedScene" uid="uid://dlo41ppcw1e4o" path="res://world/biomes/coral_valley/objects/beach_palm_03.tscn" id="fixed_palm_03"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_1.tscn" id="lm_seaweed_1"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_2.tscn" id="lm_seaweed_2"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_3.tscn" id="lm_seaweed_3"]
 
 [sub_resource type="Environment" id="Environment_j8sfr"]
 resource_local_to_scene = true
 background_mode = 1
-background_color = Color(0.1, 0.02, 0.03, 1)
+background_color = Color(0.016, 0.042, 0.06, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.68, 0.5, 0.48, 1)
-ambient_light_energy = 0.62
+ambient_light_color = Color(0.42, 0.5, 0.57, 1)
+ambient_light_energy = 0.52
 tonemap_mode = 2
 tonemap_white = 6.0
 glow_enabled = true
 glow_intensity = 0.6
 glow_strength = 0.9
+adjustment_enabled = true
+adjustment_saturation = 0.8
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_water"]
 seed = 77
@@ -77,24 +70,24 @@ shader_parameter/shore_rect = Vector4(-23.5166, -26.1386, 102.169, 55.6635)
 shader_parameter/shore_reach_meters = 8.0
 shader_parameter/surface_height_meters = 0.21
 shader_parameter/water_noise = SubResource("NoiseTexture2D_water")
-shader_parameter/deep_color = Color(0.025, 0.11, 0.15, 1)
-shader_parameter/lagoon_color = Color(0.05, 0.38, 0.4, 1)
-shader_parameter/shallow_color = Color(0.26, 0.66, 0.59, 1)
+shader_parameter/deep_color = Color(0.016, 0.045, 0.065, 1)
+shader_parameter/lagoon_color = Color(0.04, 0.14, 0.17, 1)
+shader_parameter/shallow_color = Color(0.11, 0.3, 0.32, 1)
 shader_parameter/reef_color = Color(0.25, 0.06, 0.1, 1)
-shader_parameter/caustic_color = Color(1, 0.62, 0.42, 1)
-shader_parameter/foam_color = Color(1, 0.88, 0.8, 1)
+shader_parameter/caustic_color = Color(0.5, 0.72, 0.74, 1)
+shader_parameter/foam_color = Color(0.8, 0.86, 0.88, 1)
 shader_parameter/caustic_world_size_meters = 9.0
 shader_parameter/caustic_speed = 0.05
-shader_parameter/caustic_strength = 0.26
+shader_parameter/caustic_strength = 0.08
 shader_parameter/reef_world_size_meters = 26.0
 shader_parameter/reef_coverage = 0.48
 shader_parameter/reef_strength = 0.5
 shader_parameter/foam_width_meters = 0.3
-shader_parameter/swash_meters = 0.25
-shader_parameter/swash_speed = 0.9
+shader_parameter/swash_meters = 0.35
+shader_parameter/swash_speed = 1.3
 shader_parameter/ring_spacing_meters = 2.6
 shader_parameter/ring_speed_meters_per_second = 0.45
-shader_parameter/ring_strength = 0.22
+shader_parameter/ring_strength = 0.26
 shader_parameter/rock_color = Color(0.3, 0.27, 0.32, 1)
 shader_parameter/rock_light_color = Color(0.56, 0.5, 0.53, 1)
 shader_parameter/rock_ink_color = Color(0.21, 0.13, 0.15, 1)
@@ -159,10 +152,10 @@ shader_parameter/sand_texture = ExtResource("sand_west")
 shader_parameter/alpha_cutoff = 0.5
 shader_parameter/cloud_noise = ExtResource("cloud_noise")
 shader_parameter/cloud_world_size_meters = 48.0
-shader_parameter/cloud_velocity_meters_per_second = Vector2(0.9, 0.35)
-shader_parameter/cloud_coverage = 0.45
+shader_parameter/cloud_velocity_meters_per_second = Vector2(1.7, 0.6)
+shader_parameter/cloud_coverage = 0.55
 shader_parameter/cloud_softness = 0.18
-shader_parameter/cloud_shadow_strength = 0.35
+shader_parameter/cloud_shadow_strength = 0.5
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sand_east"]
 render_priority = 0
@@ -171,147 +164,40 @@ shader_parameter/sand_texture = ExtResource("sand_east")
 shader_parameter/alpha_cutoff = 0.5
 shader_parameter/cloud_noise = ExtResource("cloud_noise")
 shader_parameter/cloud_world_size_meters = 48.0
-shader_parameter/cloud_velocity_meters_per_second = Vector2(0.9, 0.35)
-shader_parameter/cloud_coverage = 0.45
+shader_parameter/cloud_velocity_meters_per_second = Vector2(1.7, 0.6)
+shader_parameter/cloud_coverage = 0.55
 shader_parameter/cloud_softness = 0.18
-shader_parameter/cloud_shadow_strength = 0.35
+shader_parameter/cloud_shadow_strength = 0.5
 
-[sub_resource type="Resource" id="West_0_0"]
-script = ExtResource("ns")
-scene = ExtResource("new_c")
-anchor = 1
-offset_meters = Vector2(-6, -5)
-
-[sub_resource type="Resource" id="West_0_1"]
-script = ExtResource("ns")
-scene = ExtResource("new_h")
-anchor = 1
-offset_meters = Vector2(5, 4)
-delay_seconds = 0.3
-
-[sub_resource type="Resource" id="West_0_2"]
-script = ExtResource("ns")
-scene = ExtResource("new_c")
-anchor = 1
-offset_meters = Vector2(-5, 6)
-delay_seconds = 0.6
-
-[sub_resource type="Resource" id="West_0"]
-script = ExtResource("nw")
-intent = "Secure the ferry landing before calling the platform."
-spawns = Array[ExtResource("ns")]([SubResource("West_0_0"), SubResource("West_0_1"), SubResource("West_0_2")])
-
-[sub_resource type="Resource" id="West_1_0"]
-script = ExtResource("ns")
-scene = ExtResource("new_b")
-anchor = 1
-offset_meters = Vector2(6, -8)
-
-[sub_resource type="Resource" id="West_1_1"]
-script = ExtResource("ns")
-scene = ExtResource("new_s")
-anchor = 1
-offset_meters = Vector2(-6, 4)
-delay_seconds = 0.3
-
-[sub_resource type="Resource" id="West_1_2"]
-script = ExtResource("ns")
-scene = ExtResource("new_h")
-anchor = 1
-offset_meters = Vector2(5, 5)
-delay_seconds = 0.6
-
-[sub_resource type="Resource" id="West_1"]
-script = ExtResource("nw")
-intent = "A ranged guard covers the boarding lane."
-spawns = Array[ExtResource("ns")]([SubResource("West_1_0"), SubResource("West_1_1"), SubResource("West_1_2")])
-enemies_left_to_start = 1
-
-[sub_resource type="BoxShape3D" id="WestEntryArea"]
-size = Vector3(18, 5, 26)
-
-[sub_resource type="Resource" id="East_0_0"]
-script = ExtResource("ns")
-scene = ExtResource("new_c")
-anchor = 1
-offset_meters = Vector2(-5, -5)
-
-[sub_resource type="Resource" id="East_0_1"]
-script = ExtResource("ns")
-scene = ExtResource("new_h")
-anchor = 1
-offset_meters = Vector2(5, 4)
-delay_seconds = 0.3
-
-[sub_resource type="Resource" id="East_0_2"]
-script = ExtResource("ns")
-scene = ExtResource("new_s")
-anchor = 1
-offset_meters = Vector2(-5, 6)
-delay_seconds = 0.6
-
-[sub_resource type="Resource" id="East_0"]
-script = ExtResource("nw")
-intent = "Disembark into a staggered shoreline ambush."
-spawns = Array[ExtResource("ns")]([SubResource("East_0_0"), SubResource("East_0_1"), SubResource("East_0_2")])
-
-[sub_resource type="Resource" id="East_1_0"]
-script = ExtResource("ns")
-scene = ExtResource("new_H")
-is_elite = true
-anchor = 1
-offset_meters = Vector2(4, -5)
-
-[sub_resource type="Resource" id="East_1_1"]
-script = ExtResource("ns")
-scene = ExtResource("new_b")
-anchor = 1
-offset_meters = Vector2(-7, -8)
-delay_seconds = 0.3
-
-[sub_resource type="Resource" id="East_1_2"]
-script = ExtResource("ns")
-scene = ExtResource("new_c")
-anchor = 1
-offset_meters = Vector2(5, 6)
-delay_seconds = 0.6
-
-[sub_resource type="Resource" id="East_1"]
-script = ExtResource("nw")
-intent = "The far landing captain guards the onward route."
-lead_in_seconds = 1.2
-spawns = Array[ExtResource("ns")]([SubResource("East_1_0"), SubResource("East_1_1"), SubResource("East_1_2")])
-enemies_left_to_start = 1
-
-[sub_resource type="BoxShape3D" id="EastEntryArea"]
-size = Vector3(24, 5, 28)
+[sub_resource type="BoxShape3D" id="RaftDeck"]
+size = Vector3(4.9, 0.5, 4.9)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_0wixg"]
 resource_local_to_scene = true
 shader = ExtResource("grade_shader")
-shader_parameter/exposure = 1.0
-shader_parameter/saturation = 1.02
-shader_parameter/shadow_tint = Color(1, 0.9, 0.92, 1)
-shader_parameter/highlight_tint = Color(1.1, 0.95, 0.86, 1)
-shader_parameter/vignette_color = Color(0.14, 0.02, 0.03, 1)
-shader_parameter/vignette_strength = 0.36
+shader_parameter/exposure = 0.92
+shader_parameter/saturation = 0.82
+shader_parameter/shadow_tint = Color(0.86, 0.94, 1.02, 1)
+shader_parameter/highlight_tint = Color(0.98, 0.97, 0.96, 1)
+shader_parameter/vignette_color = Color(0.015, 0.05, 0.07, 1)
+shader_parameter/vignette_strength = 0.35
 
 [node name="room_26" unique_id=994167429 instance=ExtResource("1_base")]
-editor_description = "Twin Fang Ferry - interconnected Coral Valley expedition room."
-boundary_openings = Array[Rect2]([Rect2(12.7, -2.3355203, 29.58615, 5.78)])
+editor_description = "Twin Fang Ferry - two rafts loop between the islands without stopping; time the hop on and off."
+boundary_openings = Array[Rect2]([Rect2(13.1, -5.4, 28.9, 11.2)])
 open_exits = 11
 up_destination_scene = "res://world/biomes/coral_valley/map/room_27.tscn"
 right_destination_scene = "res://world/biomes/coral_valley/map/room_28.tscn"
 left_destination_scene = "res://world/biomes/coral_valley/map/room_25.tscn"
-metadata/room_role = "Combat - Twin Fang Ferry"
+metadata/room_role = "Traversal - Twin Fang Ferry"
 
 [node name="WorldEnvironment" parent="General" parent_id_path=PackedInt32Array(461960862) index="0" unique_id=212262502]
 environment = SubResource("Environment_j8sfr")
 
 [node name="DirectionalLight3D" parent="General" parent_id_path=PackedInt32Array(461960862) index="1" unique_id=1545493744]
 transform = Transform3D(0.38176, 0.569032, -0.728328, 0, 0.788011, 0.615661, 0.924261, -0.235035, 0.300831, 0, 14, 12)
-light_color = Color(1, 0.82, 0.68, 1)
-light_energy = 1.1
+light_color = Color(0.78, 0.84, 0.92, 1)
+light_energy = 0.78
 shadow_enabled = true
 shadow_opacity = 0.65
 directional_shadow_mode = 0
@@ -441,114 +327,81 @@ spawn_positions = PackedVector3Array(44.66715, 0, -5.336, 48.13615, 0, -10.227, 
 fixed_spawn_count = 10
 prop_scenes = Array[PackedScene]([ExtResource("lm_seaweed_1"), ExtResource("lm_seaweed_2"), ExtResource("lm_seaweed_3")])
 
-[node name="MovingPlatform" parent="." index="7" unique_id=898057453 instance=ExtResource("shuttle_platform")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.612848, -0.03991985, 0.5544797)
-move_speed = 6.5
+[node name="FangNorth" type="Node3D" parent="." index="7"]
+editor_description = "Eastbound on the north lane, back west on the south lane; never stops at a dock."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 0)
+script = ExtResource("platform_movement")
+move_speed = 3.0
+route_marker_paths = Array[NodePath]([NodePath("Route/WestNorth"), NodePath("Route/EastNorth"), NodePath("Route/EastSouth"), NodePath("Route/WestSouth")])
+route_autoplay = true
 
-[node name="Start" parent="MovingPlatform" index="1" unique_id=1065037156]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.92275, 0, 0)
+[node name="Platform" type="AnimatableBody3D" parent="FangNorth"]
 
-[node name="End" parent="MovingPlatform" index="3" unique_id=1876683113]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.217806, 0, 0)
+[node name="Sprite3D" type="Sprite3D" parent="FangNorth/Platform"]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.02, 0)
+pixel_size = 0.0078
+shaded = true
+alpha_cut = 1
+texture = ExtResource("raft_texture")
 
-[node name="WestLever" parent="." index="8" unique_id=1874583963 instance=ExtResource("call_lever")]
-editor_description = "Appears when the west island is cleared; calls the shuttle to the west shore."
-transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 10.5, 1.0615118, -7)
-rise_seconds = 0.7
-buried_depth_meters = 2.0
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FangNorth/Platform"]
+shape = SubResource("RaftDeck")
 
-[node name="EastLever" parent="." index="9" unique_id=639608571 instance=ExtResource("call_lever")]
-editor_description = "Appears when the east island is cleared; calls the shuttle to the east shore."
-transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 44.5, 1.258616, -7)
-rise_seconds = 0.7
-buried_depth_meters = 2.0
+[node name="Route" type="Node3D" parent="FangNorth"]
 
-[node name="IslandRaid" type="Node3D" parent="." index="10" unique_id=516600707]
-editor_description = "Both banks are valid entrances. Clear the local ambush to reveal its call lever."
+[node name="WestNorth" type="Marker3D" parent="FangNorth/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.0, 0, -2.6)
 
-[node name="WestStage" type="Node3D" parent="IslandRaid" index="0" unique_id=1647825904 node_paths=PackedStringArray("activation_area", "spawner")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.55)
-script = ExtResource("raid_stage")
-stage_id = &"coral_valley_room_26_west_cleared"
-locks_room = false
-activation_area = NodePath("EntryArea")
-spawner = NodePath("../WestSpawner")
-waves = Array[ExtResource("nw")]([SubResource("West_0"), SubResource("West_1")])
-wave_pause_seconds = 0.5
+[node name="EastNorth" type="Marker3D" parent="FangNorth/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.0, 0, -2.6)
 
-[node name="EntryArea" type="Area3D" parent="IslandRaid/WestStage" index="0" unique_id=1220521821]
-editor_description = "Left edge sits about 7 units in from the pier so the fight starts once Foxy is well onto the island."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.5, 0)
-collision_layer = 0
-collision_mask = 2
+[node name="EastSouth" type="Marker3D" parent="FangNorth/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.0, 0, 2.8)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="IslandRaid/WestStage/EntryArea" index="0" unique_id=1829443743]
-shape = SubResource("WestEntryArea")
+[node name="WestSouth" type="Marker3D" parent="FangNorth/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.0, 0, 2.8)
 
-[node name="WestSpawner" type="Node3D" parent="IslandRaid" index="1" unique_id=1282921958 node_paths=PackedStringArray("spawn_ground")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.55)
-script = ExtResource("ground_spawner")
-spawn_extents_meters = Vector2(24, 28)
-telegraph_seconds = 0.85
-wake_sleeping_enemies = true
-spawn_effect_scene = ExtResource("burst_effect")
-spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")
-minimum_spacing = 3.5
-minimum_player_distance = 4.0
+[node name="FangSouth" type="Node3D" parent="." index="8"]
+editor_description = "Same loop, half a lap behind, so a raft passes each dock every few seconds."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 0)
+script = ExtResource("platform_movement")
+move_speed = 3.0
+route_marker_paths = Array[NodePath]([NodePath("Route/EastSouth"), NodePath("Route/WestSouth"), NodePath("Route/WestNorth"), NodePath("Route/EastNorth")])
+route_autoplay = true
 
-[node name="EastStage" type="Node3D" parent="IslandRaid" index="2" unique_id=2077647699 node_paths=PackedStringArray("activation_area", "spawner")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.96115, 0, 0.55)
-script = ExtResource("raid_stage")
-stage_id = &"coral_valley_room_26_east_cleared"
-locks_room = false
-activation_area = NodePath("EntryArea")
-spawner = NodePath("../EastSpawner")
-waves = Array[ExtResource("nw")]([SubResource("East_0"), SubResource("East_1")])
-wave_pause_seconds = 0.5
+[node name="Platform" type="AnimatableBody3D" parent="FangSouth"]
 
-[node name="EntryArea" type="Area3D" parent="IslandRaid/EastStage" index="0" unique_id=1664990427]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
-collision_layer = 0
-collision_mask = 2
+[node name="Sprite3D" type="Sprite3D" parent="FangSouth/Platform"]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.02, 0)
+pixel_size = 0.0078
+shaded = true
+alpha_cut = 1
+texture = ExtResource("raft_texture")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="IslandRaid/EastStage/EntryArea" index="0" unique_id=30838678]
-shape = SubResource("EastEntryArea")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FangSouth/Platform"]
+shape = SubResource("RaftDeck")
 
-[node name="EastSpawner" type="Node3D" parent="IslandRaid" index="3" unique_id=663133998 node_paths=PackedStringArray("spawn_ground")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.96115, 0, 0.55)
-script = ExtResource("ground_spawner")
-spawn_extents_meters = Vector2(24, 28)
-telegraph_seconds = 0.85
-wake_sleeping_enemies = true
-spawn_effect_scene = ExtResource("burst_effect")
-spawn_ground = NodePath("../../Environment/BaseGround2/StaticBody3D")
-minimum_spacing = 3.5
-minimum_player_distance = 4.0
+[node name="Route" type="Node3D" parent="FangSouth"]
 
-[node name="ShuttleDirector" type="Node" parent="IslandRaid" index="4" unique_id=1782973004 node_paths=PackedStringArray("platform", "boarding_area", "west_lever", "east_lever")]
-script = ExtResource("shuttle_director")
-platform = NodePath("../../MovingPlatform")
-boarding_area = NodePath("../../MovingPlatform/Platform/BoardingArea")
-west_lever = NodePath("../../WestLever")
-east_lever = NodePath("../../EastLever")
-boarding_dwell_seconds = 0.3
-departure_pause_seconds = 0.25
+[node name="EastSouth" type="Marker3D" parent="FangSouth/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.0, 0, 2.8)
 
-[node name="Lockdown" type="Node" parent="IslandRaid" index="5" unique_id=1221368149 node_paths=PackedStringArray("room", "stages")]
-editor_description = "Only the west fight locks the exits and raises the boulders; the chest appears when both islands are cleared."
-script = ExtResource("raid_lockdown")
-room = NodePath("../..")
-stages = [NodePath("../WestStage"), NodePath("../EastStage")]
-reward_chest_scene = ExtResource("nchest")
-reward_position = Vector3(54.96115, 0.21008015, 0.5861097)
+[node name="WestSouth" type="Marker3D" parent="FangSouth/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.0, 0, 2.8)
 
-[node name="Conductor" type="Node" parent="IslandRaid" index="6" unique_id=1128341692 node_paths=PackedStringArray("entry_stage", "far_stage", "entry_lever", "far_lever")]
-editor_description = "Raises each island's shuttle lever when that island is cleared."
-script = ExtResource("raid_conductor")
-entry_stage = NodePath("../WestStage")
-far_stage = NodePath("../EastStage")
-entry_lever = NodePath("../../WestLever")
-far_lever = NodePath("../../EastLever")
+[node name="WestNorth" type="Marker3D" parent="FangSouth/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.0, 0, -2.6)
+
+[node name="EastNorth" type="Marker3D" parent="FangSouth/Route"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.0, 0, -2.6)
+
+[node name="BarrelWestDock" parent="." index="9" instance=ExtResource("new_b")]
+editor_description = "Shells riders leaving the west dock."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.0, 0.21, -9.4)
+
+[node name="BarrelEastDock" parent="." index="10" instance=ExtResource("new_b")]
+editor_description = "Shells riders arriving at the east island."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.5, 0.21, 9.4)
 
 [node name="RoomAtmosphere" parent="." index="11" unique_id=1512620324 instance=ExtResource("atmosphere")]
 
@@ -567,17 +420,32 @@ trail_color = Color(1, 0.72, 0.66, 0.35)
 [node name="Scenery" type="Node3D" parent="." index="12" unique_id=134925783]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
 
-[node name="GiantKelpWest" parent="Scenery" index="0" unique_id=283912909 instance=ExtResource("lm_seaweed_2")]
-transform = Transform3D(1.55, 0, 0, 0, 1.55, 0, 0, 0, 1.55, -10.4, 0, -7.4)
+[node name="PalmTallNorthWest" parent="Scenery" index="0" instance=ExtResource("fixed_palm_03")]
+transform = Transform3D(2.0, 0, 0, 0, 2.0, 0, 0, 0, 2.0, -10.4, 0, -12.6)
+ground_shadow = true
 
-[node name="GiantKelpNorth" parent="Scenery" index="1" unique_id=2013210942 instance=ExtResource("lm_seaweed_1")]
-transform = Transform3D(1.45, 0, 0, 0, 1.45, 0, 0, 0, 1.45, -8.6, 0, -9.6)
+[node name="PalmLeaningEastIsland" parent="Scenery" index="1" instance=ExtResource("fixed_palm_01")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 64.6, 0, -12.8)
+ground_shadow = true
 
-[node name="GiantKelpFar" parent="Scenery" index="2" unique_id=816882171 instance=ExtResource("lm_seaweed_3")]
-transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, -6.4, 0, -11.2)
+[node name="WreckedRaftWest" type="Sprite3D" parent="Scenery" index="2"]
+editor_description = "Signature: two broken rafts washed up on the south beaches - earlier crossings that missed the hop."
+transform = Transform3D(0.72, -0.42, 0, 0, 0, 0.84, -0.42, -0.72, 0, -5.6, 0.03, 10.4)
+pixel_size = 0.0068
+shaded = true
+alpha_cut = 1
+texture = ExtResource("raft_texture")
 
-[node name="GiantKelpInner" parent="Scenery" index="3" unique_id=941044227 instance=ExtResource("lm_seaweed_1")]
-transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, -7.6, 0, -7.4)
+[node name="WreckedRaftWestLog" parent="Scenery" index="3" instance=ExtResource("lm_wood_log")]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, -2.6, 0, 12.6)
+ground_shadow = true
+
+[node name="WreckedRaftEast" type="Sprite3D" parent="Scenery" index="4"]
+transform = Transform3D(0.78, 0.3, 0, 0, 0, 0.84, 0.3, -0.78, 0, 59.0, 0.03, 10.8)
+pixel_size = 0.0068
+shaded = true
+alpha_cut = 1
+texture = ExtResource("raft_texture")
 
 [node name="EdgeFence" type="Node3D" parent="." index="13" unique_id=867204003 node_paths=PackedStringArray("room")]
 editor_description = "Driftwood rope fence drawn along the invisible player walls; follows boundary_openings."
@@ -665,6 +533,9 @@ script = ExtResource("nzone")
 flow_direction = 2
 size = Vector2(26, 16)
 
+[node name="Weather" parent="." index="16" node_paths=PackedStringArray("sun") instance=ExtResource("weather")]
+sun = NodePath("../General/DirectionalLight3D")
+
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]
 [editable path="Exits/UpPath"]
@@ -675,6 +546,5 @@ size = Vector2(26, 16)
 [editable path="Exits/LeftPath/SceneChangeTrigger"]
 [editable path="Environment/BaseGround"]
 [editable path="Environment/BaseGround2"]
-[editable path="MovingPlatform"]
 [editable path="RoomAtmosphere"]
 [editable path="FlatTide"]

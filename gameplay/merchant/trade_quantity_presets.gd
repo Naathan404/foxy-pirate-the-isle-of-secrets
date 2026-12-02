@@ -6,8 +6,8 @@ signal quantity_selected(quantity: int)
 
 const PRESET_QUANTITIES: Array[int] = [1, 10, 50]
 const BUTTON_STATES: Array[StringName] = [&"normal", &"hover", &"pressed", &"disabled", &"focus"]
-const FONT_SIZE := 18
-const BUTTON_HEIGHT := 28
+const FONT_SIZE := 21
+const BUTTON_HEIGHT := 32
 
 @export var button_template: Button
 

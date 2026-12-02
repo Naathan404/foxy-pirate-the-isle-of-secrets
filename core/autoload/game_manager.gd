@@ -160,6 +160,8 @@ func exit_pause_menu() -> void:
 
 
 func enter_world_map() -> bool:
+	if is_instance_valid(player) and not player.is_action_allowed(&"world_map"):
+		return false
 	return _enter_menu_state(State.WORLD_MAP)
 
 

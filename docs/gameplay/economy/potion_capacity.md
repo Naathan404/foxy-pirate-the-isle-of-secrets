@@ -86,6 +86,11 @@ The center stacks the potion name and availability in a centered VBox, so wrappe
 names cannot overlap the count. `center_content_width` controls the text width;
 the group recenters when its height changes. The name uses up to three lines.
 
+The footer displays the existing cream/red R, right-mouse and Esc icons inline
+with Main, Backup and Cancel. Its RichTextLabel keeps a centered two-line layout,
+30 px icons and 22 px text in the inventory BodyLabel color. A custom swap binding
+keeps its actual key name instead of incorrectly showing the R icon.
+
 Tap R to swap assigned potions; hold R for 0.22 seconds to open the wheel at
 18% game speed. Hover a stocked potion and release R to assign MAIN. Right-click
 the hovered potion to assign BACKUP and close the wheel immediately. Releasing

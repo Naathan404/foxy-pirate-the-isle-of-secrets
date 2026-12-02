@@ -12,7 +12,7 @@ Bảng nhiệm vụ giữ nguyên lựa chọn và tiến độ hiện có. Lưu
 | Công trình | Sau khi sửa |
 | --- | --- |
 | Trụ lửa, cỏ, gió | Mở cổng Bắc đến Lava, Tây đến Swamp, Nam đến Ice ngay trong Hub. Mỗi vùng có một phòng checkpoint, lửa trại và lối về. |
-| Trụ nước | Có sẵn từ đầu; tuyến Đông dẫn vào Coral Valley. Pearl Gate trong Coral giữ điều kiện tiến trình riêng. |
+| Trụ nước (Tide Pillar) | Đổ nát khi New Game; sửa bằng 5 Pebble, 10 Fiber, 5 Wood Log để mở Tide Gate trên tuyến Đông vào Coral Valley. Pico dạy sửa trụ này trong phần mở đầu; nguyên liệu lấy ở Castaway Grove. Save cũ (v3 trở về trước) được tính là đã sửa. Pearl Gate trong Coral giữ điều kiện tiến trình riêng. |
 | Nhà rèn | Giá vàng và số vật liệu của từng dòng Craft/Forge giảm 10%. |
 | Lều Silas | Giá mua mỗi sản phẩm giảm 10%, gồm cả hàng rút lại trong cùng lần ghé. Giá bán cho Silas giữ theo catalog. |
 | Tele Hub | Giá 200 vàng. Chọn một checkpoint đã sửa để đến cạnh điểm tele đó. |

@@ -4,15 +4,12 @@
 [ext_resource type="Resource" uid="uid://ch2ttumamq7po" path="res://data/items/consumables/small_healing_potion.tres" id="24_8ahcm"]
 [ext_resource type="Resource" uid="uid://55f3a575p2bm" path="res://data/items/consumables/small_stamina_potion.tres" id="25_3qwp7"]
 [ext_resource type="PackedScene" uid="uid://d2iseqdcsafil" path="res://world/effects/room_atmosphere.tscn" id="atmosphere"]
-[ext_resource type="PackedScene" uid="uid://ktoiqjrku7u8" path="res://world/biomes/coral_valley/objects/beach_coral_pink.tscn" id="CentreCoral"]
-[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/stone.tscn" id="centre_stone"]
 [ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_1.tscn" id="dec0"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_2.tscn" id="dec1"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_3.tscn" id="dec2"]
 [ext_resource type="Shader" uid="uid://xgawwnrr4b35" path="res://world/biomes/coral_valley/effects/coral_grade.gdshader" id="grade_shader"]
 [ext_resource type="Shader" uid="uid://btxo4dd57xuff" path="res://world/biomes/coral_valley/ground/coral_lagoon.gdshader" id="lagoon_shader"]
-[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/wood_log.tscn" id="lm_wood_log"]
 [ext_resource type="PackedScene" path="res://world/gimmick/raid/ground_burst_effect.tscn" id="nburst"]
 [ext_resource type="PackedScene" uid="uid://rp5mbciko3vn" path="res://gameplay/enemies/barrel/barrel.tscn" id="new_b"]
 [ext_resource type="PackedScene" uid="uid://b0cb0x0phm3f4" path="res://gameplay/enemies/crab/crab.tscn" id="new_c"]
@@ -26,22 +23,32 @@
 [ext_resource type="Texture2D" uid="uid://gy64enjv88tx" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_left.png" id="pier_left"]
 [ext_resource type="Texture2D" uid="uid://cvcfgrq3fwe6v" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_right.png" id="pier_right"]
 [ext_resource type="Shader" uid="uid://corjgk1dfjdvh" path="res://world/biomes/coral_valley/ground/coral_sand_ground.gdshader" id="sand_shader"]
-[ext_resource type="Texture2D" uid="uid://dvtv0iuyf67g5" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_10_ground.png" id="sand_texture"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_32_ground.png" id="sand_texture"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
-[ext_resource type="Texture2D" uid="uid://dkywqsdkobef0" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_10_shore.png" id="shore_texture"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_32_shore.png" id="shore_texture"]
+[ext_resource type="PackedScene" path="res://world/effects/weather/ember_weather.tscn" id="weather"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/prison_bars.tscn" id="bars"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/prison_bars_rusted.tscn" id="bars_rusted"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/chain_post.tscn" id="chain_post"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/pirate_flag.tscn" id="pirate_flag"]
+[ext_resource type="PackedScene" path="res://world/effects/fire_light.tscn" id="torch_light"]
+[ext_resource type="PackedScene" uid="uid://beyw5jqr26w8v" path="res://world/biomes/coral_valley/objects/camp_lantern.tscn" id="lantern"]
+[ext_resource type="Shader" uid="uid://cql5r6tv66hni" path="res://world/components/arena_darkness.gdshader" id="arena_darkness_shader"]
 
 [sub_resource type="Environment" id="Environment_5fiq4"]
 resource_local_to_scene = true
 background_mode = 1
-background_color = Color(0.025, 0.11, 0.15, 1)
+background_color = Color(0.05, 0.025, 0.02, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.65, 0.83, 0.86, 1)
-ambient_light_energy = 0.62
+ambient_light_color = Color(0.62, 0.46, 0.4, 1)
+ambient_light_energy = 0.55
 tonemap_mode = 2
 tonemap_white = 6.0
 glow_enabled = true
 glow_intensity = 0.6
 glow_strength = 0.9
+adjustment_enabled = true
+adjustment_saturation = 0.86
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_water"]
 seed = 77
@@ -63,24 +70,24 @@ shader_parameter/shore_rect = Vector4(-23.5166, -26.1386, 47.2075, 55.6635)
 shader_parameter/shore_reach_meters = 8.0
 shader_parameter/surface_height_meters = 0.21
 shader_parameter/water_noise = SubResource("NoiseTexture2D_water")
-shader_parameter/deep_color = Color(0.025, 0.11, 0.15, 1)
-shader_parameter/lagoon_color = Color(0.05, 0.38, 0.4, 1)
-shader_parameter/shallow_color = Color(0.26, 0.66, 0.59, 1)
+shader_parameter/deep_color = Color(0.04, 0.03, 0.04, 1)
+shader_parameter/lagoon_color = Color(0.12, 0.1, 0.1, 1)
+shader_parameter/shallow_color = Color(0.26, 0.2, 0.18, 1)
 shader_parameter/reef_color = Color(0.25, 0.06, 0.1, 1)
-shader_parameter/caustic_color = Color(1, 0.62, 0.42, 1)
-shader_parameter/foam_color = Color(1, 0.88, 0.8, 1)
+shader_parameter/caustic_color = Color(1, 0.56, 0.3, 1)
+shader_parameter/foam_color = Color(0.86, 0.78, 0.72, 1)
 shader_parameter/caustic_world_size_meters = 9.0
 shader_parameter/caustic_speed = 0.05
-shader_parameter/caustic_strength = 0.26
+shader_parameter/caustic_strength = 0.1
 shader_parameter/reef_world_size_meters = 26.0
 shader_parameter/reef_coverage = 0.32
 shader_parameter/reef_strength = 0.35
 shader_parameter/foam_width_meters = 0.3
 shader_parameter/swash_meters = 0.25
-shader_parameter/swash_speed = 0.9
+shader_parameter/swash_speed = 0.8
 shader_parameter/ring_spacing_meters = 2.6
 shader_parameter/ring_speed_meters_per_second = 0.45
-shader_parameter/ring_strength = 0.22
+shader_parameter/ring_strength = 0.18
 shader_parameter/rock_color = Color(0.3, 0.27, 0.32, 1)
 shader_parameter/rock_light_color = Color(0.56, 0.5, 0.53, 1)
 shader_parameter/rock_ink_color = Color(0.21, 0.13, 0.15, 1)
@@ -145,44 +152,44 @@ shader_parameter/sand_texture = ExtResource("sand_texture")
 shader_parameter/alpha_cutoff = 0.5
 shader_parameter/cloud_noise = ExtResource("cloud_noise")
 shader_parameter/cloud_world_size_meters = 48.0
-shader_parameter/cloud_velocity_meters_per_second = Vector2(0.9, 0.35)
-shader_parameter/cloud_coverage = 0.45
+shader_parameter/cloud_velocity_meters_per_second = Vector2(0.6, 0.25)
+shader_parameter/cloud_coverage = 0.5
 shader_parameter/cloud_softness = 0.18
-shader_parameter/cloud_shadow_strength = 0.48
+shader_parameter/cloud_shadow_strength = 0.42
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_4lk5p"]
 resource_local_to_scene = true
 shader = ExtResource("grade_shader")
-shader_parameter/exposure = 1.0
-shader_parameter/saturation = 1.02
-shader_parameter/shadow_tint = Color(1, 0.9, 0.92, 1)
-shader_parameter/highlight_tint = Color(1.1, 0.95, 0.86, 1)
-shader_parameter/vignette_color = Color(0.14, 0.02, 0.03, 1)
-shader_parameter/vignette_strength = 0.36
+shader_parameter/exposure = 0.92
+shader_parameter/saturation = 0.9
+shader_parameter/shadow_tint = Color(0.96, 0.88, 0.9, 1)
+shader_parameter/highlight_tint = Color(1.08, 0.94, 0.84, 1)
+shader_parameter/vignette_color = Color(0.08, 0.03, 0.02, 1)
+shader_parameter/vignette_strength = 0.42
 
 [sub_resource type="Resource" id="Ambush_0_0"]
 script = ExtResource("ns")
-scene = ExtResource("new_h")
+scene = ExtResource("new_s")
 anchor = 1
-offset_meters = Vector2(-7, -4)
+offset_meters = Vector2(-6, 12)
 
 [sub_resource type="Resource" id="Ambush_0_1"]
 script = ExtResource("ns")
-scene = ExtResource("new_h")
+scene = ExtResource("new_s")
 anchor = 1
-offset_meters = Vector2(7, 4)
+offset_meters = Vector2(6, 12)
 delay_seconds = 0.3
 
 [sub_resource type="Resource" id="Ambush_0_2"]
 script = ExtResource("ns")
-scene = ExtResource("new_c")
+scene = ExtResource("new_h")
 anchor = 1
-offset_meters = Vector2(0, 8)
-delay_seconds = 0.6
+offset_meters = Vector2(3, 9.5)
+delay_seconds = 0.7
 
 [sub_resource type="Resource" id="Ambush_0"]
 script = ExtResource("nw")
-intent = "The abandoned supply ring hides a shell ambush."
+intent = "Jailers: two bone guards and a hermit crab rise in the south yard the moment Foxy steps off the pier. The bars ahead only open where the rust is."
 spawns = Array[ExtResource("ns")]([SubResource("Ambush_0_0"), SubResource("Ambush_0_1"), SubResource("Ambush_0_2")])
 
 [sub_resource type="Resource" id="Ambush_1_0"]
@@ -200,34 +207,45 @@ delay_seconds = 0.3
 
 [sub_resource type="Resource" id="Ambush_1_2"]
 script = ExtResource("ns")
-scene = ExtResource("new_s")
+scene = ExtResource("new_c")
 anchor = 1
-offset_meters = Vector2(0, 6)
+offset_meters = Vector2(0, -4)
 delay_seconds = 0.6
 
 [sub_resource type="Resource" id="Ambush_1"]
 script = ExtResource("nw")
-intent = "Push through the battery towards the hammering."
+intent = "Watch post: two gunners open up from the inner yard. The intact bars stop their shots - use them as cover, break the second rusted run and rush the guns."
 spawns = Array[ExtResource("ns")]([SubResource("Ambush_1_0"), SubResource("Ambush_1_1"), SubResource("Ambush_1_2")])
-enemies_left_to_start = 1
 
 [sub_resource type="BoxShape3D" id="AmbushArea"]
-size = Vector3(20, 5, 22)
+size = Vector3(26, 5, 9)
+
+[sub_resource type="ShaderMaterial" id="RoomDarknessMaterial"]
+render_priority = 100
+shader = ExtResource("arena_darkness_shader")
+shader_parameter/darkness_color = Color(0.02, 0.008, 0.006, 1)
+shader_parameter/center = Vector2(0.1, 0.7)
+shader_parameter/inner_radii = Vector2(14.8, 17.0)
+shader_parameter/fade_meters = 20.0
+shader_parameter/fade_curve = 0.8
+shader_parameter/max_darkness = 1.0
+
+[sub_resource type="QuadMesh" id="RoomDarknessQuad"]
 
 [node name="room_32" unique_id=448534890 instance=ExtResource("1_base")]
-editor_description = "Shellbreaker Approach - interconnected Coral Valley expedition room."
+editor_description = "Prison Yard - Blubberbeard keeps Master Tortuga past these bars; only the rusted runs give way."
 open_exits = 6
 right_destination_scene = "res://world/biomes/coral_valley/map/room_33.tscn"
 down_destination_scene = "res://world/biomes/coral_valley/map/room_11.tscn"
-metadata/room_role = "Combat - Shellbreaker Approach"
+metadata/room_role = "Ambush - Prison Yard"
 
 [node name="WorldEnvironment" parent="General" parent_id_path=PackedInt32Array(461960862) index="0" unique_id=212262502]
 environment = SubResource("Environment_5fiq4")
 
 [node name="DirectionalLight3D" parent="General" parent_id_path=PackedInt32Array(461960862) index="1" unique_id=1545493744]
 transform = Transform3D(0.38176, 0.569032, -0.728328, 0, 0.788011, 0.615661, 0.924261, -0.235035, 0.300831, 0, 14, 12)
-light_color = Color(1, 0.82, 0.68, 1)
-light_energy = 1.1
+light_color = Color(1, 0.66, 0.46, 1)
+light_energy = 0.82
 shadow_enabled = true
 shadow_opacity = 0.65
 directional_shadow_mode = 0
@@ -240,7 +258,7 @@ mesh = SubResource("QuadMesh_twpev")
 transform = Transform3D(-2, 0, -3.019916e-07, 0, 2, 0, 3.019916e-07, 0, -2, -0.53301895, -0.02048206, 21.936413)
 
 [node name="Sprite3D" parent="Exits/DownPath" index="0" unique_id=1887481611]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, -0.009612264, -1.4445972)
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.116, -1.4445972)
 shaded = true
 texture = ExtResource("pier_down")
 
@@ -345,13 +363,23 @@ trail_color = Color(1, 0.72, 0.66, 0.35)
 [node name="Scenery" type="Node3D" parent="." index="6" unique_id=429649173]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
 
-[node name="CoconutPileLog" parent="Scenery" index="0" unique_id=930051914 instance=ExtResource("lm_wood_log")]
-transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 6, 0, -10.9)
-ground_shadow = true
+[node name="ChainPostWest" parent="Scenery" index="0" instance=ExtResource("chain_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.4, 0, 11.2)
 
-[node name="CoconutPileLogBack" parent="Scenery" index="1" unique_id=1350491176 instance=ExtResource("lm_wood_log")]
-transform = Transform3D(0.65, 0, 0, 0, 0.65, 0, 0, 0, 0.65, 7.4, 0, -11.9)
-ground_shadow = true
+[node name="ChainPostEast" parent="Scenery" index="1" instance=ExtResource("chain_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 0, 12.4)
+
+[node name="WardenFlag" parent="Scenery" index="2" instance=ExtResource("pirate_flag")]
+editor_description = "Signature: Blubberbeard's flag over the inner yard, pointing the way to the forge."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2, 0, -6.4)
+
+[node name="YardLantern" parent="Scenery" index="3" instance=ExtResource("lantern")]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, -11.4, 0, -4.4)
+
+[node name="YardTorch" parent="Scenery" index="4" instance=ExtResource("torch_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.4, 2.4, -4.0)
+base_energy = 1.6
+omni_range = 6.0
 
 [node name="Ambush" type="Node3D" parent="." index="7" unique_id=527402982]
 
@@ -365,7 +393,7 @@ waves = Array[ExtResource("nw")]([SubResource("Ambush_0"), SubResource("Ambush_1
 wave_pause_seconds = 0.6
 
 [node name="EntryArea" type="Area3D" parent="Ambush/Stage" index="0" unique_id=1821872117]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 12.0)
 collision_layer = 0
 collision_mask = 2
 
@@ -384,41 +412,84 @@ minimum_player_distance = 4.0
 
 [node name="ExpeditionProps" type="Node3D" parent="." index="8" unique_id=1835755328]
 
-[node name="Prop0" parent="ExpeditionProps" index="0" unique_id=1822251985 instance=ExtResource("dec0")]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -9, 0.25, 8)
+[node name="WeaponCrate0" parent="ExpeditionProps" index="0" instance=ExtResource("dec0")]
+editor_description = "Forged blades crated for Blubberbeard's crew."
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -7.6, 0.25, -11.4)
 gold_drop_chance = 0.4
 gold_min = 2
 gold_max = 3
-healing_drop_chance = 0.1
-stamina_drop_chance = 0.1
+healing_drop_chance = 0.12
+stamina_drop_chance = 0.08
 healing_item = ExtResource("24_8ahcm")
 stamina_item = ExtResource("25_3qwp7")
 
-[node name="Prop1" parent="ExpeditionProps" index="1" unique_id=830545369 instance=ExtResource("dec1")]
-transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, -11, 0.25, 7)
+[node name="WeaponCrate1" parent="ExpeditionProps" index="1" instance=ExtResource("dec2")]
+transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, -5.8, 0.25, -12.4)
 gold_drop_chance = 0.4
 gold_min = 2
 gold_max = 3
-healing_drop_chance = 0.1
-stamina_drop_chance = 0.1
+healing_drop_chance = 0.12
+stamina_drop_chance = 0.08
 healing_item = ExtResource("24_8ahcm")
 stamina_item = ExtResource("25_3qwp7")
 
-[node name="Prop2" parent="ExpeditionProps" index="2" unique_id=644183570 instance=ExtResource("dec2")]
-transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, 9, 0.25, -8)
-gold_drop_chance = 0.4
-gold_min = 2
-gold_max = 3
-healing_drop_chance = 0.1
-stamina_drop_chance = 0.1
-healing_item = ExtResource("24_8ahcm")
-stamina_item = ExtResource("25_3qwp7")
+[node name="Yard" type="Node3D" parent="." index="9"]
+editor_description = "Two rows of iron bars split the yard. Each row has one rusted run to break; walk the cell corridor between them."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
 
-[node name="CentreCoral" parent="ExpeditionProps" index="3" unique_id=647457964 instance=ExtResource("CentreCoral")]
-transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 0, 0.25, 0)
+[node name="RowSouth0" parent="Yard" instance=ExtResource("bars")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 6.0)
 
-[node name="CentreStone" parent="ExpeditionProps" index="4" unique_id=1621010124 instance=ExtResource("centre_stone")]
-transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 2, 0.25, 1)
+[node name="RowSouthRusted" parent="Yard" instance=ExtResource("bars_rusted")]
+editor_description = "Weak run: rust and snapped bars. Break it to pass."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 6.0)
+
+[node name="RowSouth2" parent="Yard" instance=ExtResource("bars")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 6.0)
+
+[node name="RowSouth3" parent="Yard" instance=ExtResource("bars")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 6.0)
+
+[node name="RowSouth4" parent="Yard" instance=ExtResource("bars")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 6.0)
+
+[node name="RowSouth5" parent="Yard" instance=ExtResource("bars")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 6.0)
+
+[node name="RowSouth6" parent="Yard" instance=ExtResource("bars")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 6.0)
+
+[node name="RowNorth0" parent="Yard" instance=ExtResource("bars")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 2.5)
+
+[node name="RowNorth1" parent="Yard" instance=ExtResource("bars")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 2.5)
+
+[node name="RowNorth2" parent="Yard" instance=ExtResource("bars")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 2.5)
+
+[node name="RowNorth3" parent="Yard" instance=ExtResource("bars")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.5)
+
+[node name="RowNorth4" parent="Yard" instance=ExtResource("bars")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 2.5)
+
+[node name="RowNorthRusted" parent="Yard" instance=ExtResource("bars_rusted")]
+editor_description = "Weak run: rust and snapped bars. Break it to pass."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 2.5)
+
+[node name="RowNorth6" parent="Yard" instance=ExtResource("bars")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 2.5)
+
+[node name="Weather" parent="." index="10" node_paths=PackedStringArray("sun") instance=ExtResource("weather")]
+sun = NodePath("../General/DirectionalLight3D")
+
+[node name="RoomDarkness" type="MeshInstance3D" parent="." index="11"]
+editor_description = "Prison yard: smoky dark closes in past the walls. World-space darkness: a full-screen pass that darkens each pixel by its distance from the island (arena_darkness.gdshader). Tune inner_radii, fade_meters, max_darkness on the material."
+material_override = SubResource("RoomDarknessMaterial")
+cast_shadow = 0
+custom_aabb = AABB(-500, -500, -500, 1000, 1000, 1000)
+mesh = SubResource("RoomDarknessQuad")
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

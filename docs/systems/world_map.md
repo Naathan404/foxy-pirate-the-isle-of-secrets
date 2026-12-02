@@ -11,6 +11,12 @@ thập; chọn một biome đã mở để zoom vào lưới phòng của nó.
 | M | Đóng bản đồ | Đóng bản đồ |
 | Lăn chuột / kéo chuột | — | Zoom tại con trỏ (1x–4x) / kéo để di chuyển |
 
+Thanh hướng dẫn dưới bản đồ dùng icon phím và chuột cùng bộ màu kem/đỏ với Inventory.
+`ui/world_map/world_map_hints.gd` đổi nhóm icon theo tầng thế giới hoặc biome; các nhóm
+tự xuống hàng khi thiếu chiều rộng. Icon giữ cao 38 px, nhãn hành động 22 px. Các hình
+mới gồm cụm phím mũi tên, Esc, con lăn và chuột trái kèm mũi tên kéo; M, Enter và hai
+nút chuột tái sử dụng art hiện có. Cách điều khiển không thay đổi.
+
 ## Thêm biome hoặc phòng mới
 
 1. Tạo phòng trong `world/biomes/<biome_id>/map/room_XX.tscn` như các phòng hiện có

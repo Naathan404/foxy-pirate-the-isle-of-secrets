@@ -272,12 +272,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -1.5)
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0.252, 0)
 ground_shadow = true
 
-[node name="FireLight" parent="Campfire" index="4" unique_id=994038413]
-light_color = Color(1, 0.579464, 0.22630933, 1)
-light_energy = 7.907206
-omni_range = 14.0
-base_energy = 8.0
-
 [node name="RandomSeaweed" type="Node3D" parent="." index="6" unique_id=1214438389]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
 script = ExtResource("random_props")
@@ -301,6 +295,7 @@ trail_color = Color(0.78, 0.95, 0.94, 0.4)
 
 [node name="CampfireEmbers" parent="." index="8" unique_id=1910222412 instance=ExtResource("campfire_embers")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.652, 1.4)
+emitting = false
 
 [node name="Scenery" type="Node3D" parent="." index="9" unique_id=1412136464]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
