@@ -72,7 +72,7 @@ func _update_scene_label() -> void:
 			if not scene.scene_file_path.is_empty()
 			else String(scene.name)
 		)
-	label.text = "Scene: %s" % scene_name
+	label.text = "Debug Scene: %s" % scene_name
 
 
 func _on_grant_all_charms_pressed() -> void:

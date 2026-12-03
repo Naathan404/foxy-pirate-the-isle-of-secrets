@@ -1156,7 +1156,7 @@ offset_left = 524.0
 offset_top = 674.0
 offset_right = 784.0
 offset_bottom = 697.0
-text = "Debug scene: -"
+text = "Debug Scene: -"
 horizontal_alignment = 1
 
 [node name="PotionQuickSelect" parent="." unique_id=622369222 instance=ExtResource("potion_quick_select")]

@@ -20,14 +20,15 @@ shader_parameter/fold_shade = 0.28
 
 [sub_resource type="CylinderShape3D" id="PoleShape"]
 height = 2.8802247
-radius = 0.8432617
+radius = 0.5
 
 [node name="PirateFlag" type="Node3D" unique_id=29371195]
 editor_description = "Blubberbeard's bearded skull flag: marks his prison forge."
 
 [node name="Sprite3D" type="Sprite3D" parent="." unique_id=1096504477]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.182672, 4.9492006, -1.274003)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
 material_override = SubResource("FlagWaveMaterial")
+offset = Vector2(204, 866)
 pixel_size = 0.0058
 billboard = 1
 shaded = true
@@ -35,9 +36,8 @@ alpha_cut = 1
 texture = ExtResource("1_flag")
 
 [node name="MovementBody" type="StaticBody3D" parent="." unique_id=122458341]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.1005335)
 collision_mask = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="MovementBody" unique_id=1913220783]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4401124, -0.20754719)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4401124, 0)
 shape = SubResource("PoleShape")

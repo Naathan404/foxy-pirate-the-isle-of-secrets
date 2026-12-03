@@ -297,10 +297,10 @@ editor_description = "Signature: Blubberbeard's forge under his flag, with the c
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10.8)
 
 [node name="FlagWest" parent="Scenery" index="1" unique_id=2090902330 instance=ExtResource("pirate_flag")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, -0.5614414, 2.013626)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 0, 3.33)
 
 [node name="FlagEast" parent="Scenery" index="2" unique_id=261354913 instance=ExtResource("pirate_flag")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, -0.5614414, 1.8136263)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0, 3.13)
 
 [node name="TortugaChain" parent="Scenery" index="3" unique_id=112082752 instance=ExtResource("chain_post")]
 editor_description = "Tortuga's chain: he is shackled to his own anvil post."

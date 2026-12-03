@@ -374,7 +374,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.607511, 0, 12.4)
 
 [node name="WardenFlag" parent="Scenery" index="2" unique_id=1051189884 instance=ExtResource("pirate_flag")]
 editor_description = "Signature: Blubberbeard's flag over the inner yard, pointing the way to the forge."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19820881, -0.07081747, -3.2535028)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19820881, 0, -2.52)
 
 [node name="YardLantern" parent="Scenery" index="3" unique_id=35346474 instance=ExtResource("lantern")]
 transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, -11.4, 0, -4.4)
