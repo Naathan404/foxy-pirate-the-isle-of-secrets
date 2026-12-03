@@ -74,7 +74,7 @@ màu nước và grade của từng vùng được chỉnh trực tiếp trong s
 
 ## Bè
 
-Bè là `MovingPlatform` chế độ route, sprite `assets/sprites/biomes/coral_valley/storm/storm_raft.png`.
+Bè là `MovingPlatform` chế độ route, sprite `assets/sprites/objects/moving_platform.png`.
 
 - `29`: một bè, route 8 marker. Hai bến là marker 0 và 4; cần trên boong (`ADVANCE_ROUTE` 4)
   chở qua bên kia, cần ở bến (`CALL_ROUTE_MARKER`) gọi bè về bến đó, từ chối nếu bè đang chạy
