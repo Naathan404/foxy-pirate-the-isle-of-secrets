@@ -34,7 +34,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
 [ext_resource type="PackedScene" uid="uid://rj0sfun7stqd" path="res://world/objects/platform_puzzle_lever.tscn" id="shore_lever"]
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_29_shore.png" id="shore_texture"]
-[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/storm/storm_raft.png" id="raft_texture"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/moving_platform.png" id="raft_texture"]
 [ext_resource type="PackedScene" path="res://world/effects/weather/storm_weather.tscn" id="weather"]
 [ext_resource type="Script" path="res://world/gimmick/storm/storm_director.gd" id="storm_director"]
 [ext_resource type="Resource" path="res://world/gimmick/storm/profiles/raft_lightning.tres" id="raft_profile"]
@@ -397,7 +397,7 @@ route_marker_paths = Array[NodePath]([NodePath("Route/DockWest"), NodePath("Rout
 
 [node name="Sprite3D" type="Sprite3D" parent="Raft/Platform"]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.02, 0)
-pixel_size = 0.0078
+pixel_size = 0.003980861
 shaded = true
 alpha_cut = 1
 texture = ExtResource("raft_texture")

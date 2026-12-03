@@ -36,7 +36,7 @@
 [ext_resource type="PackedScene" path="res://world/effects/weather/drizzle_weather.tscn" id="weather"]
 [ext_resource type="Script" path="res://world/gimmick/raid/raft_landing.gd" id="raft_landing"]
 [ext_resource type="Script" uid="uid://b0ax222xqtdu7" path="res://world/objects/moving_platform.gd" id="platform_movement"]
-[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/storm/storm_raft.png" id="raft_texture"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/moving_platform.png" id="raft_texture"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/wood_log.tscn" id="lm_wood_log"]
 [ext_resource type="PackedScene" uid="uid://d0ygcokpmdb3n" path="res://world/biomes/coral_valley/objects/beach_palm_01.tscn" id="fixed_palm_01"]
 [ext_resource type="PackedScene" uid="uid://cmp8k4pnenasl" path="res://world/biomes/coral_valley/objects/beach_palm_02.tscn" id="fixed_palm_02"]
@@ -534,7 +534,7 @@ route_marker_paths = Array[NodePath]([NodePath("Offshore"), NodePath("Landing")]
 
 [node name="Sprite3D" type="Sprite3D" parent="Landings/NorthRaft/Platform"]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.02, 0)
-pixel_size = 0.0078
+pixel_size = 0.003980861
 shaded = true
 alpha_cut = 1
 texture = ExtResource("raft_texture")
@@ -556,7 +556,7 @@ route_marker_paths = Array[NodePath]([NodePath("Offshore"), NodePath("Landing")]
 
 [node name="Sprite3D" type="Sprite3D" parent="Landings/SouthEastRaft/Platform"]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.02, 0)
-pixel_size = 0.0078
+pixel_size = 0.003980861
 shaded = true
 alpha_cut = 1
 texture = ExtResource("raft_texture")
@@ -578,7 +578,7 @@ route_marker_paths = Array[NodePath]([NodePath("Offshore"), NodePath("Landing")]
 
 [node name="Sprite3D" type="Sprite3D" parent="Landings/WestRaft/Platform"]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.02, 0)
-pixel_size = 0.0078
+pixel_size = 0.003980861
 shaded = true
 alpha_cut = 1
 texture = ExtResource("raft_texture")
