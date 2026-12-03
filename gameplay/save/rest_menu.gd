@@ -1,15 +1,20 @@
 class_name RestMenu
 extends CanvasLayer
 ## Campfire choice shown while the tree is paused. It only presents state and reports the
-## player's choice; CampfireRestPoint decides what resting and saving do.
+## player's choice; CampfireRestPoint decides what resting and saving do. The sheet sits on
+## the right so Foxy and the fire stay in view.
 
 signal rest_requested
 signal rest_and_save_requested
 signal close_requested
 
 const CANCEL_ACTION := &"ui_cancel"
+const SLIDE_PIXELS := 90.0
 
-@export_range(1.0, 1.3, 0.01) var button_lift: float = 1.06
+@export_range(1.0, 1.3, 0.01) var button_lift: float = 1.03
+@export_group("Sheet")
+@export_range(0.05, 1.0, 0.01, "suffix:s") var open_seconds: float = 0.32
+@export_range(0.05, 1.0, 0.01, "suffix:s") var close_seconds: float = 0.18
 @export_group("Rest fade")
 ## Show the hearth igniting before the restorative fade.
 @export_range(0.0, 2.0, 0.05, "suffix:s") var kindling_seconds: float = 1.1
@@ -17,20 +22,36 @@ const CANCEL_ACTION := &"ui_cancel"
 ## How long the screen stays black while the island resets.
 @export_range(0.0, 2.0, 0.05, "suffix:s") var dark_hold_seconds: float = 0.4
 @export_range(0.05, 2.0, 0.05, "suffix:s") var fade_in_seconds: float = 0.6
+@export_group("Toast")
+@export_range(0.5, 6.0, 0.1, "suffix:s") var toast_hold_seconds: float = 1.8
+@export_range(0.05, 1.0, 0.01, "suffix:s") var toast_fade_seconds: float = 0.35
 
+var _open: bool = false
 var _previous_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _fade_tween: Tween
+var _sheet_tween: Tween
+var _toast_tween: Tween
 
 @onready var _root: Control = %Root
+@onready var _sheet: Control = %Sheet
+@onready var _place: Label = %Place
 @onready var _message: Label = %Message
+@onready var _vitals: Control = %Vitals
+@onready var _health: RestVitalRow = %Health
+@onready var _stamina: RestVitalRow = %Stamina
+@onready var _slot_card: Control = %SlotCard
 @onready var _slot: Label = %Slot
-@onready var _panel: Control = %Center
 @onready var _rest_button: Button = %RestButton
 @onready var _rest_and_save_button: Button = %RestAndSaveButton
+@onready var _save_detail: Label = %SaveDetail
 @onready var _quit_button: Button = %QuitButton
+@onready var _quit_title: Label = %QuitTitle
 @onready var _fade: ColorRect = %Fade
+@onready var _caption: Label = %Caption
 @onready var _dim: ColorRect = $Root/Dim
 @onready var _glow: ColorRect = %RestGlow
+@onready var _toast: Control = %Toast
+@onready var _toast_label: Label = %ToastLabel
 
 
 func _ready() -> void:
@@ -38,6 +59,8 @@ func _ready() -> void:
 	_root.hide()
 	_fade.hide()
 	_glow.hide()
+	_toast.hide()
+	_sheet.offset_transform_enabled = true
 	_rest_button.pressed.connect(rest_requested.emit)
 	_rest_and_save_button.pressed.connect(rest_and_save_requested.emit)
 	_quit_button.pressed.connect(close_requested.emit)
@@ -61,21 +84,31 @@ func _exit_tree() -> void:
 
 
 func is_open() -> bool:
-	return is_node_ready() and _root.visible
+	return is_node_ready() and _open
 
 
 func is_fading() -> bool:
 	return _fade_tween != null and _fade_tween.is_valid()
 
 
+## Fills the header and vitals; the pale part of each bar is what resting gives back.
+func present_traveller(place: String, slot_number: int, player: Player) -> void:
+	_place.text = place
+	_save_detail.text = "Rest, then record this voyage in Slot %d." % slot_number
+	if is_instance_valid(player):
+		_health.present(player.hp.get_current_hp(), player.hp.get_max_hp())
+		_stamina.present(player.stamina.get_current_sp(), player.stamina.get_max_sp())
+
+
 ## Hides the choices, darkens the screen, calls `on_dark` while it is fully black,
 ## brightens it again, then calls `on_finished`. The tree stays paused by the caller, so
 ## this runs on real time.
-func play_rest_fade(on_dark: Callable, on_finished: Callable) -> void:
+func play_rest_fade(on_dark: Callable, on_finished: Callable, caption: String = "") -> void:
 	if is_fading():
 		_fade_tween.kill()
-	_panel.hide()
+	_sheet.hide()
 	_dim.hide()
+	_caption.text = caption
 	_glow.modulate.a = 0.0
 	_glow.show()
 	_fade.modulate.a = 0.0
@@ -94,30 +127,47 @@ func play_rest_fade(on_dark: Callable, on_finished: Callable) -> void:
 
 ## The three choices. `slot_text` names the save that Rest and save will overwrite.
 func open_choices(message: String, slot_text: String) -> void:
-	_show(message)
-	_slot.text = slot_text
-	_slot.show()
+	_show(message, "Leave")
+	_show_slot(slot_text)
+	_vitals.show()
 	_show_choices(true)
 	_rest_button.grab_focus()
 
 
-## A campfire that cannot be used offers only Quit.
+## A campfire that cannot be used offers only Leave.
 func open_unavailable(message: String) -> void:
-	_show(message)
-	_slot.hide()
+	_show(message, "Leave")
+	_slot_card.hide()
+	_vitals.hide()
 	_show_choices(false)
 	_quit_button.grab_focus()
 
 
-## Shown after a rest that included a save; the player then leaves with Quit.
+## Shown after a rest that included a save; the player then leaves.
 func show_save_result(message: String, slot_text: String) -> void:
-	_show(message)
-	_slot.text = slot_text
-	_slot.show()
+	_show(message, "Back to the adventure")
+	_show_slot(slot_text)
+	_vitals.show()
 	_show_choices(false)
 	_quit_button.grab_focus()
+	InventoryMenuFx.pop(_slot_card)
 
 
+## A short confirmation that outlives the menu.
+func show_toast(text: String) -> void:
+	if _toast_tween != null and _toast_tween.is_valid():
+		_toast_tween.kill()
+	_toast_label.text = text
+	_toast.modulate.a = 0.0
+	_toast.show()
+	_toast_tween = create_tween().set_ignore_time_scale(true)
+	_toast_tween.tween_property(_toast, "modulate:a", 1.0, toast_fade_seconds)
+	_toast_tween.tween_interval(toast_hold_seconds)
+	_toast_tween.tween_property(_toast, "modulate:a", 0.0, toast_fade_seconds)
+	_toast_tween.tween_callback(_toast.hide)
+
+
+## Closes at once for gameplay; only the sheet's slide away is still on screen afterwards.
 func close() -> void:
 	_glow.hide()
 	if is_fading():
@@ -126,8 +176,15 @@ func close() -> void:
 		_fade.hide()
 	if not is_open():
 		return
-	_root.hide()
+	_open = false
 	Input.mouse_mode = _previous_mouse_mode
+	var focused := get_viewport().gui_get_focus_owner()
+	if focused != null and _root.is_ancestor_of(focused):
+		focused.release_focus()
+	_restart_sheet_tween(Tween.EASE_IN)
+	_sheet_tween.tween_property(_sheet, "offset_transform_position:x", SLIDE_PIXELS, close_seconds)
+	_sheet_tween.tween_property(_root, "modulate:a", 0.0, close_seconds)
+	_sheet_tween.chain().tween_callback(_root.hide)
 
 
 func get_message() -> String:
@@ -145,14 +202,36 @@ func _finish_fade(on_finished: Callable) -> void:
 	on_finished.call()
 
 
-func _show(message: String) -> void:
+func _show(message: String, quit_title: String) -> void:
+	var arriving := not is_open() or not _sheet.visible
 	if not is_open():
 		_previous_mouse_mode = Input.mouse_mode
+	_open = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_message.text = message
+	_quit_title.text = quit_title
 	_dim.show()
-	_panel.show()
+	_sheet.show()
 	_root.show()
+	if not arriving:
+		return
+	_root.modulate.a = 0.0
+	_sheet.offset_transform_position.x = SLIDE_PIXELS
+	_restart_sheet_tween(Tween.EASE_OUT)
+	_sheet_tween.tween_property(_sheet, "offset_transform_position:x", 0.0, open_seconds)
+	_sheet_tween.tween_property(_root, "modulate:a", 1.0, open_seconds)
+
+
+func _restart_sheet_tween(easing: Tween.EaseType) -> void:
+	if _sheet_tween != null and _sheet_tween.is_valid():
+		_sheet_tween.kill()
+	_sheet_tween = create_tween().set_parallel().set_ignore_time_scale(true)
+	_sheet_tween.set_trans(Tween.TRANS_CUBIC).set_ease(easing)
+
+
+func _show_slot(slot_text: String) -> void:
+	_slot.text = slot_text
+	_slot_card.show()
 
 
 func _show_choices(rest_available: bool) -> void:

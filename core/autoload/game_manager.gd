@@ -14,7 +14,8 @@ enum State { PLAYING, INVENTORY, TRANSITION, PAUSE_MENU, WORLD_MAP, REST_MENU, F
 
 const TRANSITION_OVERLAY := preload("res://ui/scene_transition.tscn")
 const PLAYER_SCENE_STATE := preload("res://core/autoload/player_scene_state.gd")
-const SAVE_SLOT_PATH := "user://saves/slot_1.json"
+const SAVE_DIRECTORY := "user://saves"
+const SAVE_SLOT_COUNT := 3
 const BIOMES_ROOT := "res://world/biomes/"
 
 @export_file("*.tscn") var main_menu_scene: String = "res://ui/main_menu/main_menu.tscn"
@@ -37,8 +38,10 @@ var story_flags: Dictionary[StringName, bool] = {}
 # Debug-only progression flag. Each map owns a fresh Player scene, so keep the
 # HUD grant state on the autoload instead of on the scene-local CharmRegistry.
 var debug_all_charms_granted: bool = false
-## The single save slot. Tests point its path at their own directory.
-var save_slot: SaveGameFile = SaveGameFile.new(SAVE_SLOT_PATH)
+## Every save slot in menu order. Tests swap them for slots in their own directory.
+var save_slots: Array[SaveGameFile] = SaveGameFile.create_slots(SAVE_DIRECTORY, SAVE_SLOT_COUNT)
+## The slot of the current run: campfires write it and Continue loads it.
+var save_slot: SaveGameFile = save_slots[0]
 ## Visited-room changes and the campfire of the latest rest; see RoomStateRegistry.
 var room_states: RoomStateRegistry = RoomStateRegistry.new()
 ## Trigger of the current room Foxy walked in through; empty after a respawn, a load or a
@@ -186,7 +189,21 @@ func exit_facility_menu() -> void:
 	_exit_menu_state(State.FACILITY_MENU)
 
 
-## Writes the slot from a campfire. Only a campfire whose room has `safe_room` enabled may
+## Makes another slot the one this run saves to and loads from.
+func select_save_slot(index: int) -> bool:
+	if _transition_pending or index < 0 or index >= save_slots.size():
+		return false
+	save_slot = save_slots[index]
+	return true
+
+
+## Replaces the slot list, e.g. with slots in a test directory.
+func use_save_slots(slots: Array[SaveGameFile], active_index: int = 0) -> void:
+	save_slots = slots
+	save_slot = slots[active_index]
+
+
+## Writes the active slot from a campfire. Only a campfire whose room has `safe_room` enabled may
 ## save, and only for the Player standing in that room. The previous save is kept on error.
 func save_game(rest_point: CampfireRestPoint) -> Error:
 	if _transition_pending:
@@ -230,7 +247,7 @@ func load_saved_game() -> Error:
 
 
 ## New Game never inherits the last run: session state and the merchant/note stores reset.
-## The save slot itself is kept until the player saves again.
+## The active slot's file is kept until the player saves into it.
 func start_new_game(scene_path: String) -> bool:
 	if _transition_pending or not ResourceLoader.exists(scene_path, "PackedScene"):
 		return false

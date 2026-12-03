@@ -44,7 +44,7 @@ Sync chỉ chạy trong editor (đọc thư mục `res://`); game chỉ đọc f
 - `BiomeMapData`: `biome_id` (trùng tên thư mục), `display_name`, `world_cell`
   (Hub ở `(0, 0)`), `accent`, `unlock_flag`, `rooms`.
 - `RoomMapData`: `scene_path`, `cell` (x sang phải, y xuống dưới), `hidden`, `marker`
-  (`NONE`, `CHECKPOINT`, `NPC`), `exits` (hướng → scene đích) và `safe_room` (theo
+  (`NONE`, `CHECKPOINT`, `NPC`, `BLACK_MARKET`), `exits` (hướng → scene đích) và `safe_room` (theo
   `BaseRoom.safe_room` của scene); hai trường sau do sync ghi.
 - Phòng mới lấy marker từ metadata `room_role` của scene: `Checkpoint` → checkpoint,
   `NPC...` → NPC. Phòng đã có trên bản đồ giữ marker đã chỉnh.
@@ -55,13 +55,81 @@ ra khỏi cửa, trượt ngang dọc khe giữa các ô (chỉ gấp khúc vuô
 rồi vào phòng kia. Khi ô mong muốn đã có phòng,
 sync đặt phòng mới lệch sang bên hoặc xa thêm một ô.
 
+Riêng Hub dùng footprint có kích thước khác nhau để thể hiện diện tích: `Castaway Cove`
+ở giữa rộng 3.8 × 2.8 ô, `Silas Tent` và `Castaway Grove` mỗi nhánh 1 × 1 ô, lần lượt
+ở cell `(0, -2)` và `(0, 2)`. Tỉ lệ diện tích trên sơ đồ khoảng 10.6:1, không phải bản
+đo địa hình. Cấu trúc này hiện cả ở đảo thu nhỏ lẫn tầng phòng, có đường nối tới Cove;
+tên ba khu hiện dưới từng vùng đã khám phá trong tầng phòng.
+
+`RoomMapData.display_size` (mặc định `Vector2.ONE`) và `display_name` (mặc định rỗng)
+được cấu hình trong `world_map.tres`, giữ qua Sync thường. Canvas tính khung bao và mũi
+tên ra biome theo footprint; marker giữ kích thước dễ đọc thay vì phóng theo vùng lớn.
+Các phòng Coral Valley giữ kích thước ô vuông như trước. Re-layout all vẫn chủ động
+xếp lại cell, nên sau thao tác đó cần đặt lại cell của hai nhánh Hub nếu muốn giữ sơ đồ này.
+
+## Giao diện hải đồ
+
+Bản đồ là một **hải đồ sống**, không phải lưới ô vuông:
+
+| File | Vai trò |
+| --- | --- |
+| `ui/world_map/world_map_canvas.gd` | Bố cục hai tầng, input, hover, hiệu ứng hiện phòng |
+| `ui/world_map/world_map_art.gd` | Hiển thị tranh địa hình; cầu dây, sương, la bàn, hải âu, ghim Foxy |
+| `ui/world_map/world_map_world_layer.gd` | Tầng thế giới: đảo biome, đường biển, bảng tên |
+| `ui/world_map/world_map_furniture.gd` | Khung đôi và la bàn, chú thích, thẻ thông tin khi rê chuột |
+| `ui/world_map/world_map_islets.gd` | Lớp giữ lại: mỗi đảo chỉ vẽ một lần rồi di chuyển, co giãn; tuyến đường vẽ lại mỗi khung |
+| `ui/world_map/world_map_sea.gdshader` | Nền biển động (node `Sea`): độ sâu, vân sáng, gợn sóng, kinh vĩ tuyến, bóng mây; trôi theo zoom/pan |
+
+- Tầng thế giới dùng icon PNG nền trong suốt tại `assets/ui/map/regions/`, tạo bằng
+  skill imagegen qua công cụ built-in, tham chiếu portrait Foxy và icon Inventory.
+  Nét chibi vẽ tay, viền nâu đậm, mảng màu gọn và góc nhìn bản đồ từ trên xuống;
+  tránh tranh phong cảnh phối cảnh hoặc quá nhiều chi tiết. Hub là rừng đền cổ u ám,
+  không có bãi cát; bốn biome còn lại có tranh riêng theo môi trường của từng vùng.
+- `BiomeMapData.map_texture` cấp tranh cho tầng thế giới và phòng đã khám phá.
+  `RoomMapData.map_texture` thay tranh cho địa danh riêng; hiện Silas Tent và Grove có
+  tranh riêng. Sync giữ các trường ảnh đã gán. Footprint và đường nối vẫn theo dữ liệu
+  phòng; tranh minh họa môi trường, không phải bản đo địa hình.
+- Tranh giữ tỉ lệ khi thu phóng, dùng mipmap và lọc tuyến tính. Không phủ thêm bãi cát
+  hay vòng sóng thủ tục quanh rừng và phế tích. Đường biển vẫn có thuyền và nét đứt;
+  phòng đã thăm nối bằng cầu gỗ. Các phòng hiện lần lượt, giữ sương, ghim Foxy và marker.
+- Rê chuột vào đảo để xem số phòng, đang đứng ở đó hay không, lửa trại, chợ đen và các hướng đi.
+- Bản đồ **không hiện số phòng hay tiến độ** (không "x / y rooms explored"), để người chơi
+  không biết còn bao nhiêu chỗ chưa tìm. Dòng phụ dưới tiêu đề chỉ báo vùng khóa / chưa vẽ.
+- Khi thêm biome mới, gán tranh trong `world_map.tres`. Prompt của bộ ảnh hiện tại:
+  [World Map art](../../assets/ui/map/regions/README.md).
+
+### Icon từng phòng Coral Valley
+
+`room_00`–`room_34` chọn từ 5 PNG chung tại `assets/ui/map/coral_rooms/`, qua
+`BiomeMapData.room_textures`. Icon là các mảnh đất nhỏ với đá, san hô, cọ, hồ triều
+hoặc gỗ trôi; màu xám, xanh đá, tím trầm và nét cọ theo art Foxy/Inventory/shop.
+Không mô tả riêng từng phòng. Hash đường dẫn scene chọn ảnh giả ngẫu nhiên cố định,
+không đổi khi mở lại bản đồ, tải save hoặc sync phòng. Không cần thêm dữ liệu vào save.
+`RoomMapData.map_texture` vẫn dùng được khi cần ghi đè; nếu không có pool thì dùng
+tranh biome như trước. Đổi thứ tự pool có thể đổi hình được chọn cho các phòng.
+Không dùng lại tranh toàn vùng cho các ô phòng. Tranh Coral Valley đầy đủ chỉ còn ở tầng
+thế giới; trạng thái khám phá và đường nối không thay đổi.
+
+Các phòng dùng pool ảnh được phóng `SHARED_ROOM_ART_SCALE = 2.2` lần so với footprint
+cũ. `WorldMapArt.room_illustration()` căn theo alpha của tranh, không tính viền PNG
+trong suốt; bounds được cache, không đọc ảnh mỗi frame. Vì vậy phần đảo nhìn thấy lớn
+hơn khoảng 3 lần, lấp bớt khoảng trống giữa các cầu nối. Vùng rê chuột dùng cùng kích
+thước. Phòng chưa khám phá và footprint Hub vẫn theo bố cục cũ.
+
+Marker `BOSS` được thêm cuối enum để giữ nguyên ID các marker cũ. Coral Valley
+`room_08` dùng `assets/ui/HUD_Fox/Journey/Boss_Icon.png`, có chú thích Boss và tooltip.
+Ký hiệu chỉ hiện khi phòng đã khám phá, giống các marker khác. Sync giữ marker đã gán;
+phòng mới có metadata `room_role = "Boss"` được gán marker Boss tự động.
+
+Nguồn nội dung, bảng ánh xạ và prompt: [Coral room icons](../../assets/ui/map/coral_rooms/README.md).
+
 ## Trạng thái hiển thị
 
 Biome:
 
 | Trạng thái | Điều kiện | Hiển thị | Vào được |
 | --- | --- | --- | --- |
-| Uncharted | Chưa có phòng | Đảo tối, tên `???` | Không |
+| Uncharted | Chưa có phòng | Đảo tối phủ sương, dấu `?`, tên `???` | Không |
 | Locked | Có `unlock_flag` chưa bật | Đảo tối, chữ "Locked" | Không (đảo lắc) |
 | Unexplored | Mở, chưa thăm phòng nào | Đảo tối viền màu, lưới phòng tối | Có |
 | Explored | Đã thăm ít nhất một phòng | Đảo màu biome | Có |
@@ -71,20 +139,32 @@ Phòng (sương mù chiến tranh): bản đồ chỉ cho người chơi biết 
 
 | Trạng thái | Điều kiện | Hiển thị |
 | --- | --- | --- |
-| Đã thăm | Foxy đã vào | Sáng theo màu biome, có đổ bóng, marker, mũi tên lối sang biome khác |
-| Chưa thăm, đã biết | Chưa vào, nhưng kề một phòng đã thăm | Khung tối phủ lớp mây đen mờ trôi nhẹ |
+| Đã thăm | Foxy đã vào | Đảo màu biome, marker, mũi tên nhấp nhô kèm tên biome ở lối đi ra |
+| Chưa thăm, đã biết | Chưa vào, nhưng kề một phòng đã thăm | Bóng đảo tối trong sương cuộn, dấu `?` |
 | Xa hơn | Còn lại | Không vẽ, kể cả đường nối vào |
 | `hidden` chưa thăm | — | Không vẽ, không tính là phòng kề |
 
 Đường nối chỉ vẽ khi ít nhất một đầu đã thăm và đầu kia nằm trên bản đồ. Vào phòng mới thì
 vòng "đã biết" lan thêm một lớp. `WorldMapData.get_frontier_rooms(progress)` tính vòng này.
-Phòng hiện tại có viền nhấp nháy.
+Phòng hiện tại có vòng sonar và ghim Foxy.
 
 **Safe room** (phòng có `safe_room = true`, nơi có lửa trại) hiện huy hiệu ngọn lửa ở góc
-phòng khi đã thăm, và chấm lửa trên đảo thu nhỏ. Cờ này lấy từ scene khi Sync nên không cần
+phòng khi đã thăm. Cờ này lấy từ scene khi Sync nên không cần
 chỉnh tay. Chú thích (Safe room, You are here, Explored, Unexplored) hiện ở góc dưới trái
-của tầng phòng. Các màu và độ trôi của mây chỉnh trong Inspector của Canvas
-(`safe_room_color`, `cloud_color`, `cloud_drift_*`).
+ở giữa đáy hải đồ của tầng phòng. Màu chỉnh trong Inspector của Canvas và material của `Sea`.
+
+Phòng có Silas dùng marker `BLACK_MARKET` (giá trị 3, giữ nguyên các ID marker cũ):
+icon đồng xu đầu lâu lấy từ Buy của Shop qua `assets/ui/map/black_market_icon.tres`. Áp dụng
+cho Coral Valley `room_19` và Hub `silas_tent`, chỉ hiện sau khi phòng đã được khám phá.
+Chú thích tầng phòng có mục
+`Silas / Black market`. Hai scene có metadata `room_role = "NPCSilas"`, nên Sync nhận
+đúng ký hiệu khi tạo mới dữ liệu phòng và vẫn giữ marker đã chỉnh ở các lần Sync sau.
+
+Checkpoint và huy hiệu safe room dùng nét lửa có sẵn trong bộ Charm, qua
+`assets/ui/map/checkpoint_icon.tres`; không dùng hình thoi hoặc đĩa viền vàng.
+Hai icon giữ đúng tỉ lệ ảnh, cắt phần trong suốt bằng AtlasTexture và có nét mực tối
+mỏng để rõ trên nền phòng. Phòng checkpoint không vẽ thêm một huy hiệu lửa thứ hai.
+Khi đang ở phòng có marker Silas/checkpoint, ghim Foxy đậu lên mép trên để không đè hình.
 
 ## Tiến trình và cờ cốt truyện
 

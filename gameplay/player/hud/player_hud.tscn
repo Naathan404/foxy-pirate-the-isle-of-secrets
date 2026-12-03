@@ -1,75 +1,45 @@
 [gd_scene format=3 uid="uid://xdoo8a6qp5po"]
 
 [ext_resource type="Script" uid="uid://boe5rxmapxpg1" path="res://gameplay/player/hud/player_hud.gd" id="1_1qgx4"]
-[ext_resource type="Texture2D" uid="uid://kwv5vs3ompb0" path="res://assets/ui/HUD_Fox/Health_Bar.png" id="2_qfbhl"]
-[ext_resource type="Texture2D" uid="uid://4oi5eqxhpq6q" path="res://assets/ui/HUD_Fox/Stamina_Bar.png" id="3_nc5hm"]
-[ext_resource type="Texture2D" uid="uid://duesdsxf4l76n" path="res://assets/ui/player_hud/portrait.png" id="4_nc5hm"]
-[ext_resource type="Shader" uid="uid://hgg0rqcpohha" path="res://gameplay/player/hud/bar_depth.gdshader" id="5_depth"]
+[ext_resource type="Texture2D" uid="uid://bl7sp4bcrsc80" path="res://assets/ui/hud/Health_Bar_Centered.png" id="2_qfbhl"]
+[ext_resource type="Texture2D" uid="uid://dpuxe3qaqxc3a" path="res://assets/ui/hud/Stamina_Bar_Centered.png" id="3_nc5hm"]
+[ext_resource type="Texture2D" uid="uid://dkbwj3toy7dwb" path="res://assets/ui/player_hud/portraits/healthy.png" id="4_nc5hm"]
 [ext_resource type="Script" uid="uid://bemaecxbpwqmt" path="res://gameplay/player/hud/arc_tooltip_bar.gd" id="7_tooltip"]
 [ext_resource type="Script" uid="uid://4ok8iolg8l8g" path="res://gameplay/player/hud/bar_fill_effect.gd" id="8_fill_effect"]
-[ext_resource type="Texture2D" uid="uid://dn6lgwsq32t6h" path="res://assets/ui/player_hud/30%_status-Sheet.png" id="10_khbku"]
-[ext_resource type="Texture2D" uid="uid://caivf64g34hha" path="res://assets/ui/player_hud/hit_portrait.png" id="11_1wee6"]
+[ext_resource type="Texture2D" uid="uid://b24kmm5lb1wr5" path="res://assets/ui/player_hud/portraits/low_health.png" id="10_khbku"]
+[ext_resource type="Texture2D" uid="uid://1c4nr66ekx3b" path="res://assets/ui/player_hud/portraits/hit.png" id="11_1wee6"]
 [ext_resource type="Script" uid="uid://bqemuakdoq8ue" path="res://gameplay/player/hud/stat_arc.gd" id="13_arc"]
 [ext_resource type="Texture2D" uid="uid://bc7engerqqfue" path="res://assets/ui/player_hud/weapon_skills/ChaosPoint.png" id="14_01apl"]
 [ext_resource type="Script" uid="uid://diqqixidr2eyy" path="res://gameplay/player/hud/hud_portrait.gd" id="14_portrait"]
 [ext_resource type="Script" uid="uid://welfjuqw50gd" path="res://gameplay/player/hud/hud_tooltip.gd" id="15_tooltip"]
 [ext_resource type="Script" uid="uid://bqywjkp7lu54m" path="res://gameplay/player/hud/equipment_control.gd" id="16_dv5bc"]
 [ext_resource type="FontFile" uid="uid://g6ur7rv65tvy" path="res://assets/fonts/MarkoftheBeastBB.ttf" id="16_khbku"]
-[ext_resource type="Texture2D" uid="uid://dk8xv62tjvacn" path="res://assets/ui/HUD_Fox/Chaos_Bar.png" id="17_khbku"]
-[ext_resource type="Texture2D" uid="uid://cxsltgrq1pyg3" path="res://assets/ui/HUD_Fox/Charm_Slot.png" id="21_khbku"]
-[ext_resource type="Texture2D" uid="uid://bltvt8hjuqltp" path="res://assets/ui/HUD_Fox/Potion_Slot.png" id="22_1wee6"]
+[ext_resource type="Texture2D" uid="uid://brshjkejdibj0" path="res://assets/ui/hud/Chaos_Bar_Centered.png" id="17_khbku"]
 [ext_resource type="PackedScene" uid="uid://bulcvbok8qvje" path="res://gameplay/economy/gold_display.tscn" id="24_gold"]
 [ext_resource type="FontFile" uid="uid://co2370bmnxwcc" path="res://assets/fonts/PatrickHand-Regular.ttf" id="24_u4mqk"]
 [ext_resource type="FontFile" uid="uid://dvdkbccyi8o35" path="res://assets/fonts/ShadowsIntoLight-Regular.ttf" id="25_recall_font"]
-[ext_resource type="Texture2D" uid="uid://uv2ybm75xqot" path="res://assets/ui/HUD_Fox/Avatar_.png" id="avatar_frame"]
+[ext_resource type="Texture2D" uid="uid://bvmyu761o0x4t" path="res://assets/ui/hud/Avatar_.png" id="avatar_frame"]
+[ext_resource type="Texture2D" uid="uid://b3r0nnr0h4fh4" path="res://assets/ui/hud/Chaos_Bar_Frame.png" id="chaos_frame"]
 [ext_resource type="Script" uid="uid://l383y3sp6xa1" path="res://gameplay/player/hud/chaos_indicator_feedback.gd" id="chaos_indicator"]
+[ext_resource type="Script" uid="uid://c4g36itempkdc" path="res://gameplay/player/hud/chaos_ready_prompt.gd" id="chaos_ready"]
+[ext_resource type="Texture2D" uid="uid://hwajsk46idls" path="res://assets/ui/hud/e_charm_slot.png" id="e_slot"]
 [ext_resource type="Shader" uid="uid://r4ecpw76mt6y" path="res://gameplay/inventory/menu/silhouette.gdshader" id="flash_shader"]
+[ext_resource type="Texture2D" uid="uid://dt2bg2ubhug60" path="res://assets/ui/hud/Health_Bar_Frame.png" id="health_frame"]
+[ext_resource type="PackedScene" uid="uid://cgwnjsfubpk7q" path="res://gameplay/player/hud/journal_unlock_toast.tscn" id="journal_toast"]
+[ext_resource type="Texture2D" uid="uid://bc1fhm78dg1gq" path="res://assets/ui/player_hud/portraits/dead.png" id="portrait_dead"]
+[ext_resource type="Texture2D" uid="uid://dx4yc3vhg6qmu" path="res://assets/ui/player_hud/portraits/poisoned.png" id="portrait_poison"]
+[ext_resource type="Texture2D" uid="uid://qn7uhimpaovo" path="res://assets/ui/hud/main_potion_slot.png" id="potion_slot"]
+[ext_resource type="Texture2D" uid="uid://bi6nlf32hg1vn" path="res://assets/ui/hud/q_charm_slot.png" id="q_slot"]
+[ext_resource type="Texture2D" uid="uid://bxi8ub0dbbyg" path="res://assets/ui/HUD_Fox/Charms/TypeCharm.png" id="ready_brush"]
+[ext_resource type="Texture2D" uid="uid://gcxc36imghnp" path="res://assets/ui/HUD_Fox/mouse_right.svg" id="ready_mouse"]
+[ext_resource type="Texture2D" uid="uid://gkcu6bmueh7b" path="res://assets/ui/hud/space_charm_slot.png" id="space_slot"]
+[ext_resource type="Texture2D" uid="uid://dtie15qcj2igq" path="res://assets/ui/hud/Stamina_Bar_Frame.png" id="stamina_frame"]
+[ext_resource type="Texture2D" uid="uid://h4h35yu13740" path="res://assets/ui/hud/sub_potion_slot.png" id="sub_slot"]
 [ext_resource type="Theme" uid="uid://d2vl1l5pwxt3x" path="res://gameplay/inventory/menu/inventory_menu_theme.tres" id="tooltip_theme"]
-[ext_resource type="PackedScene" path="res://gameplay/player/hud/journal_unlock_toast.tscn" id="journal_toast"]
-[ext_resource type="Script" path="res://gameplay/player/hud/chaos_ready_prompt.gd" id="chaos_ready"]
-[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Charms/TypeCharm.png" id="ready_brush"]
-[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/mouse_right.svg" id="ready_mouse"]
-
-[sub_resource type="StyleBoxTexture" id="ChaosReadyBrush"]
-texture = ExtResource("ready_brush")
-texture_margin_left = 14.0
-texture_margin_right = 14.0
-content_margin_left = 12.0
-content_margin_right = 12.0
-content_margin_top = 2.0
-content_margin_bottom = 2.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_flash"]
 shader = ExtResource("flash_shader")
 shader_parameter/silhouette_color = Color(1, 1, 1, 1)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_low_hp"]
-resource_local_to_scene = true
-atlas = ExtResource("10_khbku")
-region = Rect2(0, 0, 48, 48)
-filter_clip = true
-
-[sub_resource type="Animation" id="Animation_low_hp"]
-resource_name = "low_hp"
-length = 0.5
-loop_mode = 1
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath(".:low_health_texture:region")
-tracks/0/interp = 0
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.125, 0.25, 0.375),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
-"update": 1,
-"values": [Rect2(0, 0, 48, 48), Rect2(48, 0, 48, 48), Rect2(96, 0, 48, 48), Rect2(144, 0, 48, 48)]
-}
-
-[sub_resource type="AnimationLibrary" id="AnimationLibrary_portrait"]
-_data = {
-&"low_hp": SubResource("Animation_low_hp")
-}
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tooltip"]
 content_margin_left = 12.0
@@ -90,11 +60,39 @@ shadow_color = Color(0, 0, 0, 0.4)
 shadow_size = 6
 shadow_offset = Vector2(1, 2)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_jpyye"]
-shader = ExtResource("5_depth")
-shader_parameter/border_color = Color(0.09, 0.08, 0.15, 1)
-shader_parameter/border_width = 2.0
-shader_parameter/bevel_strength = 0.22000001045
+[sub_resource type="StyleBoxTexture" id="ChaosReadyBrush"]
+content_margin_left = 12.0
+content_margin_top = 2.0
+content_margin_right = 12.0
+content_margin_bottom = 2.0
+texture = ExtResource("ready_brush")
+texture_margin_left = 14.0
+texture_margin_right = 14.0
+
+[sub_resource type="AtlasTexture" id="Atlas_q_slot"]
+atlas = ExtResource("q_slot")
+region = Rect2(133, 93, 962, 1022)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Atlas_e_slot"]
+atlas = ExtResource("e_slot")
+region = Rect2(159, 93, 962, 1022)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Atlas_potion_slot"]
+atlas = ExtResource("potion_slot")
+region = Rect2(140, 42, 966, 1128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Atlas_space_slot"]
+atlas = ExtResource("space_slot")
+region = Rect2(177, 26, 898, 1151)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Atlas_sub_slot"]
+atlas = ExtResource("sub_slot")
+region = Rect2(152, 139, 945, 963)
+filter_clip = true
 
 [node name="PlayerHUD" type="CanvasLayer" unique_id=400788151]
 scale = Vector2(1.25, 1.25)
@@ -120,238 +118,216 @@ white_fill = NodePath("../../ChaosControl/ChaosWhiteFill")
 
 [node name="Stats" type="Node" parent="." unique_id=159637476]
 
-[node name="HealthArc" type="Node" parent="Stats" unique_id=1463946948 node_paths=PackedStringArray("capacity", "fill", "shadow", "fill_effect")]
+[node name="HealthArc" type="Node" parent="Stats" unique_id=1463946948 node_paths=PackedStringArray("capacity", "fill", "fill_effect")]
 script = ExtResource("13_arc")
 capacity = NodePath("../../StatControl/HealthCapacity")
 fill = NodePath("../../StatControl/HealthFill")
-shadow = NodePath("../../StatControl/HealthShadow")
 fill_effect = NodePath("../../Effects/HealthFillEffect")
 tooltip_title = "Health"
-initial_angle = 319.0
-maximum_arc = 162.0
+initial_angle = 343.0
+maximum_arc = 150.0
 scale_arc_with_maximum = false
 
-[node name="StaminaArc" type="Node" parent="Stats" unique_id=1655369500 node_paths=PackedStringArray("capacity", "fill", "shadow", "fill_effect")]
+[node name="StaminaArc" type="Node" parent="Stats" unique_id=1655369500 node_paths=PackedStringArray("capacity", "fill", "fill_effect")]
 script = ExtResource("13_arc")
 capacity = NodePath("../../StatControl/StaminaCapacity")
 fill = NodePath("../../StatControl/StaminaFill")
-shadow = NodePath("../../StatControl/StaminaShadow")
 fill_effect = NodePath("../../Effects/StaminaFillEffect")
 stat_name = "SP"
 tooltip_title = "Stamina"
-initial_angle = 138.0
-maximum_arc = 164.0
+initial_angle = 156.0
+maximum_arc = 150.0
 points_at_full_arc = 1000.0
 scale_arc_with_maximum = false
 
-[node name="ChaosArc" type="Node" parent="Stats" unique_id=342347951 node_paths=PackedStringArray("capacity", "fill", "shadow", "fill_effect", "value_label", "readiness_icon")]
+[node name="ChaosArc" type="Node" parent="Stats" unique_id=342347951 node_paths=PackedStringArray("capacity", "fill", "fill_effect", "value_label", "readiness_icon")]
 script = ExtResource("13_arc")
 capacity = NodePath("../../ChaosControl/ChaosCapacity")
 fill = NodePath("../../ChaosControl/ChaosFill")
-shadow = NodePath("../../ChaosControl/ChaosShadow")
 fill_effect = NodePath("../../Effects/ChaosFillEffect")
 stat_name = "CP"
 tooltip_title = "Chaos"
-initial_angle = 225.0
-maximum_arc = 135.0
+initial_angle = 227.0
+maximum_arc = 130.0
 points_at_full_arc = 100.0
 value_label = NodePath("../../ChaosControl/ChaosLabel")
 readiness_icon = NodePath("../../ChaosControl/WeaponFrame/WeaponIcon")
 
 [node name="GoldDisplay" parent="." unique_id=1585419187 instance=ExtResource("24_gold")]
-offset_left = 1.6000013
-offset_top = 138.4
-offset_right = 141.6
-offset_bottom = 178.4
+offset_left = 20.0
+offset_top = 196.0
+offset_right = 160.0
+offset_bottom = 236.0
 
 [node name="StatControl" type="Control" parent="." unique_id=205009594]
 layout_mode = 3
 anchors_preset = 0
-offset_left = 23.199999
-offset_top = 17.599998
-offset_right = 63.199997
-offset_bottom = 57.6
-scale = Vector2(0.8, 0.8)
+offset_left = 84.8
+offset_top = 91.200005
+offset_right = 124.8
+offset_bottom = 131.20001
+scale = Vector2(0.9, 0.9)
 
-[node name="HealthShadow" type="TextureProgressBar" parent="StatControl" unique_id=641189182]
-texture_filter = 2
+[node name="AvatarFrame" type="TextureRect" parent="StatControl" unique_id=1700000001]
+texture_filter = 4
 layout_mode = 0
-offset_left = 7.31
-offset_top = -1.93
-offset_right = 383.31
-offset_bottom = 341.07
-scale = Vector2(0.31, 0.31)
+offset_left = -48.0
+offset_top = -68.0
+offset_right = 575.0
+offset_bottom = 622.0
+scale = Vector2(0.165, 0.165)
 mouse_filter = 2
-max_value = 8.0
-step = 0.0
-value = 8.0
-fill_mode = 4
-radial_initial_angle = 319.0
-radial_fill_degrees = 162.0
-radial_center_offset = Vector2(-40.3, 56)
-texture_progress = ExtResource("2_qfbhl")
-tint_progress = Color(0, 0, 0, 0.5)
+texture = ExtResource("avatar_frame")
+
+[node name="HealthFrame" type="TextureRect" parent="StatControl" unique_id=1681414791]
+texture_filter = 4
+layout_mode = 0
+offset_left = -45.0868
+offset_top = -90.99999
+offset_right = 702.9132
+offset_bottom = 768.0
+scale = Vector2(0.186, 0.186)
+mouse_filter = 2
+texture = ExtResource("health_frame")
+
+[node name="StaminaFrame" type="TextureRect" parent="StatControl" unique_id=147215869]
+texture_filter = 4
+layout_mode = 0
+offset_left = -82.0
+offset_top = -75.0
+offset_right = 667.0
+offset_bottom = 775.0
+scale = Vector2(0.186, 0.186)
+mouse_filter = 2
+texture = ExtResource("stamina_frame")
 
 [node name="HealthCapacity" type="TextureProgressBar" parent="StatControl" unique_id=1760465858]
-texture_filter = 2
+texture_filter = 4
 layout_mode = 0
-offset_left = 5.71
-offset_top = -3.93
-offset_right = 381.71
-offset_bottom = 339.07
-scale = Vector2(0.31, 0.31)
+offset_left = -65.0
+offset_top = -77.7903
+offset_right = 723.0
+offset_bottom = 710.2097
+scale = Vector2(0.1823, 0.1823)
 mouse_filter = 2
 max_value = 8.0
 step = 0.0
 value = 8.0
 fill_mode = 4
-radial_initial_angle = 319.0
-radial_fill_degrees = 162.0
-radial_center_offset = Vector2(-40.3, 56)
+radial_initial_angle = 343.0
+radial_fill_degrees = 150.0
 texture_progress = ExtResource("2_qfbhl")
 script = ExtResource("7_tooltip")
 
 [node name="HealthWhiteFill" type="TextureProgressBar" parent="StatControl" unique_id=899226297]
-texture_filter = 2
+texture_filter = 4
 material = SubResource("ShaderMaterial_flash")
 layout_mode = 0
-offset_left = 5.71
-offset_top = -3.93
-offset_right = 381.71
-offset_bottom = 339.07
-scale = Vector2(0.31, 0.31)
+offset_left = -65.0
+offset_top = -77.7903
+offset_right = 723.0
+offset_bottom = 710.2097
+scale = Vector2(0.1823, 0.1823)
 mouse_filter = 2
 max_value = 8.0
 step = 0.0
 value = 8.0
 fill_mode = 4
-radial_initial_angle = 319.0
-radial_fill_degrees = 162.0
-radial_center_offset = Vector2(-40.3, 56)
+radial_initial_angle = 343.0
+radial_fill_degrees = 150.0
 texture_progress = ExtResource("2_qfbhl")
 
 [node name="HealthFill" type="TextureProgressBar" parent="StatControl" unique_id=2049828053]
-texture_filter = 2
+texture_filter = 4
 layout_mode = 0
-offset_left = 5.71
-offset_top = -3.93
-offset_right = 381.71
-offset_bottom = 339.07
-scale = Vector2(0.31, 0.31)
+offset_left = -65.0
+offset_top = -77.7903
+offset_right = 723.0
+offset_bottom = 710.2097
+scale = Vector2(0.1823, 0.1823)
 mouse_filter = 2
 max_value = 8.0
 step = 0.0
 value = 8.0
 fill_mode = 4
-radial_initial_angle = 319.0
-radial_fill_degrees = 162.0
-radial_center_offset = Vector2(-40.3, 56)
+radial_initial_angle = 343.0
+radial_fill_degrees = 150.0
 texture_progress = ExtResource("2_qfbhl")
 tint_progress = Color(3.2, 2.2, 2.2, 1)
 
-[node name="StaminaShadow" type="TextureProgressBar" parent="StatControl" unique_id=27609384]
-texture_filter = 2
-layout_mode = 0
-offset_left = -17.43
-offset_top = 32.33
-offset_right = 360.57
-offset_bottom = 378.33
-scale = Vector2(0.31, 0.31)
-mouse_filter = 2
-max_value = 300.0
-step = 0.0
-value = 300.0
-fill_mode = 4
-radial_initial_angle = 138.0
-radial_fill_degrees = 164.0
-radial_center_offset = Vector2(38.5, -56)
-texture_progress = ExtResource("3_nc5hm")
-tint_progress = Color(0, 0, 0, 0.5)
-
 [node name="StaminaCapacity" type="TextureProgressBar" parent="StatControl" unique_id=243615673]
-texture_filter = 2
+texture_filter = 4
 layout_mode = 0
-offset_left = -19.03
-offset_top = 30.33
-offset_right = 358.98
-offset_bottom = 376.33
-scale = Vector2(0.31, 0.31)
+offset_left = -70.645805
+offset_top = -74.9952
+offset_right = 725.3542
+offset_bottom = 721.0048
+scale = Vector2(0.1819, 0.1819)
 mouse_filter = 2
 max_value = 300.0
 step = 0.0
 value = 300.0
 fill_mode = 4
-radial_initial_angle = 138.0
-radial_fill_degrees = 164.0
-radial_center_offset = Vector2(38.5, -56)
+radial_initial_angle = 156.0
+radial_fill_degrees = 150.0
 texture_progress = ExtResource("3_nc5hm")
 script = ExtResource("7_tooltip")
 
 [node name="StaminaWhiteFill" type="TextureProgressBar" parent="StatControl" unique_id=31840758]
-texture_filter = 2
+texture_filter = 4
 material = SubResource("ShaderMaterial_flash")
 layout_mode = 0
-offset_left = -19.03
-offset_top = 30.33
-offset_right = 358.98
-offset_bottom = 376.33
-scale = Vector2(0.31, 0.31)
+offset_left = -70.645805
+offset_top = -74.9952
+offset_right = 725.3542
+offset_bottom = 721.0048
+scale = Vector2(0.1819, 0.1819)
 mouse_filter = 2
 max_value = 300.0
 step = 0.0
 value = 300.0
 fill_mode = 4
-radial_initial_angle = 138.0
-radial_fill_degrees = 164.0
-radial_center_offset = Vector2(38.5, -56)
+radial_initial_angle = 156.0
+radial_fill_degrees = 150.0
 texture_progress = ExtResource("3_nc5hm")
 
 [node name="StaminaFill" type="TextureProgressBar" parent="StatControl" unique_id=1401183928]
-texture_filter = 2
+texture_filter = 4
 layout_mode = 0
-offset_left = -19.03
-offset_top = 30.33
-offset_right = 358.98
-offset_bottom = 376.33
-scale = Vector2(0.31, 0.31)
+offset_left = -70.645805
+offset_top = -74.9952
+offset_right = 725.3542
+offset_bottom = 721.0048
+scale = Vector2(0.1819, 0.1819)
 mouse_filter = 2
 max_value = 300.0
 step = 0.0
 value = 300.0
 fill_mode = 4
-radial_initial_angle = 138.0
-radial_fill_degrees = 164.0
-radial_center_offset = Vector2(38.5, -56)
+radial_initial_angle = 156.0
+radial_fill_degrees = 150.0
 texture_progress = ExtResource("3_nc5hm")
 tint_progress = Color(2.4, 3, 3, 1)
 
-[node name="AvatarFrame" type="TextureRect" parent="StatControl" unique_id=1700000001]
-texture_filter = 2
-layout_mode = 0
-offset_left = -2.6666656
-offset_top = 19.555557
-offset_right = 357.33334
-offset_bottom = 324.55554
-scale = Vector2(0.31, 0.31)
-mouse_filter = 2
-texture = ExtResource("avatar_frame")
-
 [node name="Portrait" type="TextureRect" parent="StatControl" unique_id=1664021248]
-texture_filter = 2
+texture_filter = 4
 layout_mode = 0
-offset_left = 16.888893
-offset_top = 39.111115
-offset_right = 86.88889
-offset_bottom = 103.111115
+offset_left = -45.333336
+offset_top = -56.000004
+offset_right = 50.666664
+offset_bottom = 39.999996
 mouse_filter = 2
 texture = ExtResource("4_nc5hm")
+expand_mode = 1
+stretch_mode = 5
 script = ExtResource("14_portrait")
+dead_tint = Color(0.85, 0.82, 0.8, 1)
+hit_tint = Color(1, 0.82, 0.78, 1)
 healthy_texture = ExtResource("4_nc5hm")
-low_health_texture = SubResource("AtlasTexture_low_hp")
+low_health_texture = ExtResource("10_khbku")
 hit_texture = ExtResource("11_1wee6")
-
-[node name="AnimationPlayer" type="AnimationPlayer" parent="StatControl/Portrait" unique_id=1880750633]
-libraries/ = SubResource("AnimationLibrary_portrait")
+dead_texture = ExtResource("portrait_dead")
+poison_texture = ExtResource("portrait_poison")
 
 [node name="StatTooltip" type="PanelContainer" parent="." unique_id=1913083073 node_paths=PackedStringArray("hud_layer", "bars")]
 z_index = 100
@@ -372,105 +348,95 @@ theme_override_font_sizes/font_size = 20
 [node name="ChaosControl" type="Control" parent="." unique_id=1488264354]
 layout_mode = 3
 anchors_preset = 0
-offset_left = 903.19995
-offset_top = 499.19998
-offset_right = 904.19995
-offset_bottom = 519.19995
+offset_left = 875.44
+offset_top = 418.04
+offset_right = 876.44
+offset_bottom = 438.04
 scale = Vector2(1.25, 1.25)
 mouse_filter = 2
 
 [node name="ChaosLabel" type="Label" parent="ChaosControl" unique_id=1307458076]
 visible = false
 layout_mode = 0
-offset_left = 7.200012
-offset_top = -138.4
-offset_right = 91.20007
-offset_bottom = -118.399994
+offset_left = 28.512
+offset_top = -22.0
+offset_right = 112.512
+offset_bottom = -2.0
 theme_override_colors/font_color = Color(1, 0, 0, 1)
 theme_override_fonts/font = ExtResource("16_khbku")
 theme_override_font_sizes/font_size = 12
 text = "CP: 0 / 100"
 horizontal_alignment = 2
 
-[node name="ChaosShadow" type="TextureProgressBar" parent="ChaosControl" unique_id=258191833]
-texture_filter = 1
+[node name="ChaosFrame" type="TextureRect" parent="ChaosControl" unique_id=320012883]
+texture_filter = 4
 layout_mode = 0
-offset_left = -3.2000039
-offset_top = -49.92001
-offset_right = 351.8
-offset_bottom = 305.08
-scale = Vector2(0.3, 0.3)
+offset_right = 1323.0
+offset_bottom = 1263.0
+scale = Vector2(0.096, 0.096)
 mouse_filter = 2
-value = 100.0
-fill_mode = 4
-radial_initial_angle = 225.0
-radial_fill_degrees = 135.0
-texture_progress = ExtResource("17_khbku")
-tint_progress = Color(0.03529412, 0.03137255, 0.06666667, 0.6509804)
+texture = ExtResource("chaos_frame")
 
 [node name="ChaosCapacity" type="TextureProgressBar" parent="ChaosControl" unique_id=876486984]
-texture_filter = 1
-material = SubResource("ShaderMaterial_jpyye")
+texture_filter = 4
 layout_mode = 0
-offset_left = -2.5599363
-offset_top = -50.559982
-offset_right = 352.44006
-offset_bottom = 304.44
-scale = Vector2(0.3, 0.3)
+offset_left = 20.7372
+offset_top = 17.391
+offset_right = 1048.7372
+offset_bottom = 1045.391
+scale = Vector2(0.0948, 0.0948)
 mouse_filter = 2
 value = 100.0
 fill_mode = 4
-radial_initial_angle = 225.0
-radial_fill_degrees = 135.0
+radial_initial_angle = 227.0
+radial_fill_degrees = 130.0
 texture_progress = ExtResource("17_khbku")
-tint_progress = Color(0.29411766, 0.1882353, 0.25882354, 1)
 script = ExtResource("7_tooltip")
 
 [node name="ChaosWhiteFill" type="TextureProgressBar" parent="ChaosControl" unique_id=386422248]
 visible = false
-texture_filter = 1
-material = SubResource("ShaderMaterial_jpyye")
+texture_filter = 4
+material = SubResource("ShaderMaterial_flash")
 layout_mode = 0
-offset_left = 0.80006385
-offset_top = -43.199986
-offset_right = 355.80005
-offset_bottom = 311.80002
-scale = Vector2(0.3, 0.3)
+offset_left = 20.7372
+offset_top = 17.391
+offset_right = 1048.7372
+offset_bottom = 1045.391
+scale = Vector2(0.0948, 0.0948)
 mouse_filter = 2
 step = 0.0
 value = 100.0
 fill_mode = 4
-radial_initial_angle = 225.0
-radial_fill_degrees = 135.0
+radial_initial_angle = 227.0
+radial_fill_degrees = 130.0
 texture_progress = ExtResource("17_khbku")
 tint_progress = Color(1, 0.98, 0.94, 1)
 
 [node name="ChaosFill" type="TextureProgressBar" parent="ChaosControl" unique_id=1451846679]
-texture_filter = 1
-material = SubResource("ShaderMaterial_jpyye")
+texture_filter = 4
 layout_mode = 0
-offset_left = -2.5599363
-offset_top = -50.559982
-offset_right = 352.44006
-offset_bottom = 304.44
-scale = Vector2(0.3, 0.3)
+offset_left = 20.7372
+offset_top = 17.391
+offset_right = 1048.7372
+offset_bottom = 1045.391
+scale = Vector2(0.0948, 0.0948)
 mouse_filter = 2
 step = 0.0
 value = 50.0
 fill_mode = 4
-radial_initial_angle = 225.0
-radial_fill_degrees = 135.0
+radial_initial_angle = 227.0
+radial_fill_degrees = 130.0
 texture_progress = ExtResource("17_khbku")
 tint_progress = Color(1.8, 1, 3.2, 1)
 
 [node name="WeaponFrame" type="TextureRect" parent="ChaosControl" unique_id=194582993]
 texture_filter = 1
 layout_mode = 0
-offset_left = 11.5199995
-offset_top = -40.319996
-offset_right = 91.52
-offset_bottom = 39.680004
-texture = ExtResource("14_01apl")
+offset_left = 34.368015
+offset_top = 29.728008
+offset_right = 106.36801
+offset_bottom = 101.72801
+mouse_filter = 2
 
 [node name="WeaponIcon" type="TextureRect" parent="ChaosControl/WeaponFrame" unique_id=763200509]
 texture_filter = 1
@@ -480,10 +446,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -43.839924
-offset_top = -36.16
-offset_right = 36.16008
-offset_bottom = 43.839996
+offset_left = -32.8
+offset_top = -32.16
+offset_right = 31.199997
+offset_bottom = 31.839996
 grow_horizontal = 2
 grow_vertical = 2
 pivot_offset_ratio = Vector2(0.5, 0.5)
@@ -494,43 +460,42 @@ stretch_mode = 5
 [node name="TextureRect" type="TextureRect" parent="ChaosControl" unique_id=207544922]
 texture_filter = 1
 layout_mode = 0
-offset_left = 11.200098
-offset_top = 24.800001
-offset_right = 59.200096
-offset_bottom = 72.8
-scale = Vector2(0.6, 0.6)
+offset_left = 32.447998
+offset_top = 93.08797
+offset_right = 92.448
+offset_bottom = 153.08797
+scale = Vector2(0.3958, 0.3958)
 texture = ExtResource("14_01apl")
 script = ExtResource("chaos_indicator")
 
 [node name="AmmoLabel" type="Label" parent="ChaosControl" unique_id=847852458]
 texture_filter = 1
 layout_mode = 0
-offset_left = 33.28008
-offset_top = 24.960037
-offset_right = 75.280075
-offset_bottom = 60.960037
+offset_left = 43.968018
+offset_top = 68.768005
+offset_right = 91.96802
+offset_bottom = 105.768005
 theme_override_constants/outline_size = 5
-theme_override_fonts/font = ExtResource("16_khbku")
-theme_override_font_sizes/font_size = 36
+theme_override_fonts/font = ExtResource("24_u4mqk")
+theme_override_font_sizes/font_size = 26
 text = "999"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ReadyPrompt" type="PanelContainer" parent="ChaosControl"]
+[node name="ReadyPrompt" type="PanelContainer" parent="ChaosControl" unique_id=1177354883]
 visible = false
 layout_mode = 0
-offset_left = 2.0
-offset_top = -98.0
-offset_right = 88.0
-offset_bottom = -60.0
+offset_left = -34.0
+offset_top = -18.0
+offset_right = 52.0
+offset_bottom = 20.0
 mouse_filter = 2
 theme = ExtResource("tooltip_theme")
 theme_override_styles/panel = SubResource("ChaosReadyBrush")
 script = ExtResource("chaos_ready")
 
-[node name="Key" type="Label" parent="ChaosControl/ReadyPrompt"]
+[node name="Key" type="Label" parent="ChaosControl/ReadyPrompt" unique_id=1194346184]
 layout_mode = 2
-mouse_filter = 2
 theme_type_variation = &"NameLabel"
 theme_override_colors/font_color = Color(1, 0.89, 0.61, 1)
 theme_override_colors/font_outline_color = Color(0.16, 0.06, 0.08, 0.95)
@@ -541,7 +506,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 text_overrun_behavior = 3
 
-[node name="MouseIcon" type="TextureRect" parent="ChaosControl/ReadyPrompt"]
+[node name="MouseIcon" type="TextureRect" parent="ChaosControl/ReadyPrompt" unique_id=1657952428]
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 mouse_filter = 2
@@ -552,11 +517,10 @@ stretch_mode = 5
 [node name="EquipmentControl" type="Control" parent="." unique_id=143244385]
 layout_mode = 3
 anchors_preset = 0
-offset_left = 10.4
-offset_top = 386.40002
-offset_right = 50.4
-offset_bottom = 426.40002
-scale = Vector2(0.9, 0.9)
+offset_left = 9.6
+offset_top = 385.6
+offset_right = 49.6
+offset_bottom = 425.6
 mouse_filter = 2
 script = ExtResource("16_dv5bc")
 
@@ -577,10 +541,10 @@ joint_mode = 2
 
 [node name="RecallHint" type="Label" parent="EquipmentControl" unique_id=1384339246]
 layout_mode = 0
-offset_left = 109.33334
-offset_top = 34.666668
-offset_right = 302.33334
-offset_bottom = 70.66667
+offset_left = 130.0
+offset_top = 8.0
+offset_right = 323.0
+offset_bottom = 44.0
 theme_override_colors/font_color = Color(0.65, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0.03, 0.1, 0.14, 1)
 theme_override_constants/outline_size = 6
@@ -590,31 +554,31 @@ text = "[Q] Recall"
 vertical_alignment = 1
 
 [node name="Q_socket" type="TextureRect" parent="EquipmentControl" unique_id=451445646]
-texture_filter = 1
+texture_filter = 4
 layout_mode = 0
-offset_left = 7.2
-offset_top = 69.6
-offset_right = 71.19999
-offset_bottom = 133.6
+offset_left = 8.0
+offset_top = 42.90836
+offset_right = 82.025894
+offset_bottom = 121.55115
 mouse_filter = 2
-texture = ExtResource("21_khbku")
+texture = SubResource("Atlas_q_slot")
 expand_mode = 1
 
 [node name="Q_icon" type="TextureRect" parent="EquipmentControl/Q_socket" unique_id=1618406675]
 texture_filter = 1
 layout_mode = 0
-offset_left = 6.945455
-offset_top = 6.800048
-offset_right = 56.945454
-offset_bottom = 56.80005
+offset_left = 19.1582
+offset_top = 15.1487
+offset_right = 67.1582
+offset_bottom = 63.1487
 mouse_filter = 2
 
 [node name="Cooldown" type="TextureProgressBar" parent="EquipmentControl/Q_socket" unique_id=1013245374]
 visible = false
-texture_filter = 1
+texture_filter = 4
 layout_mode = 0
-offset_right = 64.0
-offset_bottom = 64.0
+offset_right = 74.0259
+offset_bottom = 78.6429
 mouse_filter = 2
 max_value = 1.0
 step = 0.0
@@ -625,54 +589,10 @@ tint_progress = Color(0, 0, 0, 0.75)
 [node name="CooldownLabel" type="Label" parent="EquipmentControl/Q_socket" unique_id=160201000]
 visible = false
 layout_mode = 0
-offset_right = 64.0
-offset_bottom = 64.0
-theme_override_colors/font_color = Color(1, 0.96, 0.85, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("16_khbku")
-theme_override_font_sizes/font_size = 30
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="SPACE_socket" type="TextureRect" parent="EquipmentControl" unique_id=2076894011]
-texture_filter = 1
-layout_mode = 0
-offset_left = 43.2
-offset_top = 34.4
-offset_right = 107.2
-offset_bottom = 98.4
-mouse_filter = 2
-texture = ExtResource("21_khbku")
-expand_mode = 1
-
-[node name="SPACE_icon" type="TextureRect" parent="EquipmentControl/SPACE_socket" unique_id=1004234284]
-texture_filter = 1
-layout_mode = 0
-offset_left = 6.454545
-offset_top = 7.200024
-offset_right = 56.454544
-offset_bottom = 57.200024
-mouse_filter = 2
-
-[node name="Cooldown" type="TextureProgressBar" parent="EquipmentControl/SPACE_socket" unique_id=560352290]
-visible = false
-texture_filter = 1
-layout_mode = 0
-offset_right = 64.0
-offset_bottom = 64.0
-mouse_filter = 2
-max_value = 1.0
-step = 0.0
-fill_mode = 4
-nine_patch_stretch = true
-tint_progress = Color(0, 0, 0, 0.75)
-
-[node name="CooldownLabel" type="Label" parent="EquipmentControl/SPACE_socket" unique_id=926883227]
-visible = false
-layout_mode = 0
-offset_right = 64.0
-offset_bottom = 64.0
+offset_left = 11.1582
+offset_top = 7.1487
+offset_right = 75.1582
+offset_bottom = 71.1487
 theme_override_colors/font_color = Color(1, 0.96, 0.85, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 3
@@ -682,31 +602,31 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="E_socket" type="TextureRect" parent="EquipmentControl" unique_id=1852458926]
-texture_filter = 1
+texture_filter = 4
 layout_mode = 0
-offset_left = 80.799995
-offset_top = 68.8
-offset_right = 144.79999
-offset_bottom = 132.8
+offset_left = 100.44445
+offset_top = 42.908356
+offset_right = 174.47025
+offset_bottom = 121.55115
 mouse_filter = 2
-texture = ExtResource("21_khbku")
+texture = SubResource("Atlas_e_slot")
 expand_mode = 1
 
 [node name="E_icon" type="TextureRect" parent="EquipmentControl/E_socket" unique_id=1233280339]
 texture_filter = 1
 layout_mode = 0
-offset_left = 6.3636417
-offset_top = 7.5999994
-offset_right = 56.36364
-offset_bottom = 57.6
+offset_left = 6.8975
+offset_top = 15.1487
+offset_right = 54.8975
+offset_bottom = 63.1487
 mouse_filter = 2
 
 [node name="Cooldown" type="TextureProgressBar" parent="EquipmentControl/E_socket" unique_id=490836128]
 visible = false
-texture_filter = 1
+texture_filter = 4
 layout_mode = 0
-offset_right = 64.0
-offset_bottom = 64.0
+offset_right = 74.0259
+offset_bottom = 78.6429
 mouse_filter = 2
 max_value = 1.0
 step = 0.0
@@ -717,8 +637,92 @@ tint_progress = Color(0, 0, 0, 0.75)
 [node name="CooldownLabel" type="Label" parent="EquipmentControl/E_socket" unique_id=1915906249]
 visible = false
 layout_mode = 0
-offset_right = 64.0
-offset_bottom = 64.0
+offset_left = -1.1025
+offset_top = 7.1487
+offset_right = 62.8975
+offset_bottom = 71.1487
+theme_override_colors/font_color = Color(1, 0.96, 0.85, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("16_khbku")
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Potion_socket" type="TextureRect" parent="EquipmentControl" unique_id=1503944081]
+texture_filter = 4
+layout_mode = 0
+offset_left = 49.77778
+offset_top = 71.3528
+offset_right = 129.97998
+offset_bottom = 165.005
+mouse_filter = 2
+texture = SubResource("Atlas_potion_slot")
+expand_mode = 1
+
+[node name="Potion_icon" type="TextureRect" parent="EquipmentControl/Potion_socket" unique_id=1995619653]
+texture_filter = 1
+layout_mode = 0
+offset_left = 14.879
+offset_top = 18.2229
+offset_right = 64.879
+offset_bottom = 68.2229
+pivot_offset = Vector2(0.5, 0.5)
+mouse_filter = 2
+
+[node name="Potion_count" type="Label" parent="EquipmentControl/Potion_socket" unique_id=575894119]
+layout_mode = 0
+offset_left = 15.879
+offset_top = 34.24717
+offset_right = 63.878998
+offset_bottom = 78.24717
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("24_u4mqk")
+theme_override_font_sizes/font_size = 28
+text = "99"
+horizontal_alignment = 1
+vertical_alignment = 2
+
+[node name="SPACE_socket" type="TextureRect" parent="EquipmentControl" unique_id=2076894011]
+texture_filter = 4
+layout_mode = 0
+offset_left = 51.7793
+offset_top = -0.081
+offset_right = 130.5788
+offset_bottom = 100.9193
+mouse_filter = 2
+texture = SubResource("Atlas_space_slot")
+expand_mode = 1
+
+[node name="SPACE_icon" type="TextureRect" parent="EquipmentControl/SPACE_socket" unique_id=1004234284]
+texture_filter = 1
+layout_mode = 0
+offset_left = 10.8732
+offset_top = 24.1235
+offset_right = 66.8732
+offset_bottom = 80.1235
+mouse_filter = 2
+
+[node name="Cooldown" type="TextureProgressBar" parent="EquipmentControl/SPACE_socket" unique_id=560352290]
+visible = false
+texture_filter = 4
+layout_mode = 0
+offset_right = 78.7995
+offset_bottom = 101.0003
+mouse_filter = 2
+max_value = 1.0
+step = 0.0
+fill_mode = 4
+nine_patch_stretch = true
+tint_progress = Color(0, 0, 0, 0.75)
+
+[node name="CooldownLabel" type="Label" parent="EquipmentControl/SPACE_socket" unique_id=926883227]
+visible = false
+layout_mode = 0
+offset_left = 6.8732
+offset_top = 20.1235
+offset_right = 70.8732
+offset_bottom = 84.1235
 theme_override_colors/font_color = Color(1, 0.96, 0.85, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 3
@@ -728,37 +732,36 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Second_Potion_socket" type="TextureRect" parent="EquipmentControl" unique_id=239207495]
-self_modulate = Color(0.39458284, 0.5549917, 0.61074257, 1)
-texture_filter = 1
+texture_filter = 4
 layout_mode = 0
-offset_left = 90.666664
-offset_top = 141.33331
-offset_right = 138.66666
-offset_bottom = 189.33331
+offset_left = 99.55556
+offset_top = 114.908394
+offset_right = 154.92307
+offset_bottom = 171.3306
 mouse_filter = 2
-texture = ExtResource("22_1wee6")
+texture = SubResource("Atlas_sub_slot")
 expand_mode = 1
 
 [node name="Potion_icon" type="TextureRect" parent="EquipmentControl/Second_Potion_socket" unique_id=1273336174]
 texture_filter = 1
 layout_mode = 0
-offset_left = 6.545449
-offset_top = 5.5999994
-offset_right = 42.54545
-offset_bottom = 41.6
+offset_left = 11.8143
+offset_top = 12.6435
+offset_right = 43.8143
+offset_bottom = 44.6435
 pivot_offset = Vector2(0.5, 0.5)
 mouse_filter = 2
 
 [node name="Potion_count" type="Label" parent="EquipmentControl/Second_Potion_socket" unique_id=1470411894]
 layout_mode = 0
-offset_left = 7.111117
-offset_top = 18.666677
-offset_right = 39.11112
-offset_bottom = 56.66668
+offset_left = 9.8143
+offset_top = 20.6435
+offset_right = 45.8143
+offset_bottom = 52.6435
 theme_override_colors/font_color = Color(0.731311, 0.82951605, 0.8604246, 1)
-theme_override_constants/outline_size = 3
+theme_override_constants/outline_size = 4
 theme_override_fonts/font = ExtResource("24_u4mqk")
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 20
 text = "99"
 horizontal_alignment = 1
 vertical_alignment = 2
@@ -766,51 +769,17 @@ vertical_alignment = 2
 [node name="SwapHint" type="Label" parent="EquipmentControl/Second_Potion_socket" unique_id=1899394517]
 visible = false
 layout_mode = 0
-offset_top = 54.0
-offset_right = 48.0
-offset_bottom = 76.0
+offset_left = 57.3676
+offset_top = 17.6435
+offset_right = 77.3675
+offset_bottom = 39.6435
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 14
 text = "R"
 horizontal_alignment = 1
 
-[node name="Potion_socket" type="TextureRect" parent="EquipmentControl" unique_id=1503944081]
-self_modulate = Color(0.21573097, 0.6000273, 0.5232855, 1)
-texture_filter = 1
-layout_mode = 0
-offset_left = 44.8
-offset_top = 104.8
-offset_right = 108.8
-offset_bottom = 168.79999
-mouse_filter = 2
-texture = ExtResource("22_1wee6")
-expand_mode = 1
-
-[node name="Potion_icon" type="TextureRect" parent="EquipmentControl/Potion_socket" unique_id=1995619653]
-texture_filter = 1
-layout_mode = 0
-offset_left = 6.4545445
-offset_top = 7.2
-offset_right = 56.454544
-offset_bottom = 57.2
-pivot_offset = Vector2(0.5, 0.5)
-mouse_filter = 2
-
-[node name="Potion_count" type="Label" parent="EquipmentControl/Potion_socket" unique_id=575894119]
-layout_mode = 0
-offset_left = 11.199999
-offset_top = 24.97777
-offset_right = 51.200005
-offset_bottom = 75.97778
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("24_u4mqk")
-theme_override_font_sizes/font_size = 32
-text = "99"
-horizontal_alignment = 1
-vertical_alignment = 2
-
-[node name="JournalToastLayer" type="CanvasLayer" parent="."]
+[node name="JournalToastLayer" type="CanvasLayer" parent="." unique_id=1994971385]
 editor_description = "Own layer: corner anchors must not inherit the 1.25 scale of PlayerHUD."
 layer = 2
 
-[node name="JournalUnlockToast" parent="JournalToastLayer" instance=ExtResource("journal_toast")]
+[node name="JournalUnlockToast" parent="JournalToastLayer" unique_id=1220724083 instance=ExtResource("journal_toast")]

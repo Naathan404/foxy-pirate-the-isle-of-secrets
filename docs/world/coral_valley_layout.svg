@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="2330" height="1190" viewBox="0 0 2330 1190" role="img" aria-labelledby="title desc">
 <title id="title">Coral Valley — sơ đồ đầy đủ 35 phòng</title>
-<desc id="desc">Kết nối hai chiều của room_00 đến room_34, gồm bốn vòng mở rộng, Silas, Master Tortuga, ba Ngọc Triều và cổng tới boss. Tọa độ lấy từ world_map.tres.</desc>
+<desc id="desc">Kết nối hai chiều của room_00 đến room_34, gồm bốn vòng mở rộng, Silas, Master Tortuga, năm Ngọc Triều và cổng tới boss. Tọa độ lấy từ world_map.tres.</desc>
 <rect width="2330" height="1190" fill="#14232c"/>
 <g font-family="Segoe UI, Arial, sans-serif">
 <text x="45" y="48" fill="#fff3dc" font-size="28" font-weight="700">CORAL VALLEY · 35 PHÒNG</text>
@@ -233,12 +233,12 @@
 <text x="1685" y="166" text-anchor="middle" fill="#fff3dc" font-size="20" font-weight="700">34</text>
 <text x="1685" y="187" text-anchor="middle" fill="#fff3dc" font-size="11">Bãi Triều Tàn Than</text>
 <text x="1685" y="205" text-anchor="middle" fill="#d2e0df" font-size="10">Raid + 3 cần xả</text></g>
-<text x="1555" y="568" text-anchor="middle" fill="#e5b66f" font-size="13">05 → 06: cần đủ 3 Ngọc Triều</text>
+<text x="1555" y="568" text-anchor="middle" fill="#e5b66f" font-size="13">05 → 06: cần đủ 5 Ngọc Triều</text>
 <text x="1165" y="1080" text-anchor="middle" fill="#72d4ca" font-size="14">Các phòng mới nối lại tuyến cũ tại 11, 14, 18, 19, 21, 23 · Không đi vòng qua cổng boss</text>
 <path d="M 45 1110 H 2285" stroke="#52636a"/>
 <path d="M 45 1140 h 40" stroke="#8cabb5" stroke-width="3"/><text x="97" y="1145" fill="#d5e3e4" font-size="15">Lối thường</text>
 <path d="M 595 1140 h 40" stroke="#72d4ca" stroke-width="3"/><text x="647" y="1145" fill="#d5e3e4" font-size="15">Tuyến mới / viền phòng mới</text>
-<path d="M 1145 1140 h 40" stroke="#e5b66f" stroke-width="3" stroke-dasharray="8 7"/><text x="1197" y="1145" fill="#d5e3e4" font-size="15">Cổng 3 ngọc</text>
+<path d="M 1145 1140 h 40" stroke="#e5b66f" stroke-width="3" stroke-dasharray="8 7"/><text x="1197" y="1145" fill="#d5e3e4" font-size="15">Cổng 5 ngọc</text>
 <path d="M 1695 1140 h 40" stroke="#b698d7" stroke-width="3" stroke-dasharray="8 7"/><text x="1747" y="1145" fill="#d5e3e4" font-size="15">Lối ẩn / yêu cầu móc</text>
 <text x="45" y="1175" fill="#b7cbd1" font-size="14">Nền đỏ: Raid · Tím: bí ẩn / phòng ẩn · Nâu vàng: lửa trại · Nâu: NPC · ◆: Ngọc Triều · 33: Tortuga → Castaway Cove sau hội thoại đầu</text>
 </g></svg>

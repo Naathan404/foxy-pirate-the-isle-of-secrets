@@ -1,36 +1,40 @@
 # Save/Load
 
-Game có **một slot save** (Slot 1). Người chơi chỉ lưu được bằng cách nghỉ ở lửa trại
-trong room bật `safe_room`, rồi chủ động chọn **REST and SAVE**. Menu chính có
-**Continue** (tải slot) và **New Game** (chơi mới).
+Game có **ba slot save**. Người chơi chỉ lưu được bằng cách nghỉ ở lửa trại trong room
+bật `safe_room`, rồi chủ động chọn **Rest and save**; file được ghi vào slot của lượt
+chơi hiện tại. Menu chính có **Continue** và **New Game**, cả hai đều qua bước chọn slot.
 
 ## Luồng người chơi
 
 1. Đi vào room có `safe_room = true` **không** tự lưu.
 2. Đứng gần lửa trại, nhãn **Rest** hiện lên; nhấn phím tương tác chung với NPC
    (action `interact`: Space).
-3. Trong safe room: game tạm dừng và hiện menu **Campfire** với ba lựa chọn.
-   Foxy chuyển sang idle hướng về bếp lửa; riêng Visual và camera tiếp tục chạy
-   trong lúc thế giới/điều khiển vẫn dừng. Menu dùng paper và theme Inventory.
-   - **REST**: lửa từ than hồng bùng lên trong `RestMenu.kindling_seconds`, camera
-     tiến nhẹ và viền màn hình ấm dần. Sau đó màn hình tối dần
-     (`RestMenu.fade_out_seconds`), giữ đen
-     (`dark_hold_seconds`). Trong lúc đen, HP và SP hồi đầy, lửa trại này thành điểm hồi sinh
-     và các phòng bắt đầu chu kỳ mới (xem [Trạng thái phòng](room_state.md)). Màn hình sáng
-     lại (`fade_in_seconds`), signal `CampfireRestPoint.rested` phát và menu đóng, không ghi
+3. Trong safe room: game tạm dừng, bảng **Campfire** trượt vào từ bên phải để Foxy và
+   bếp lửa vẫn thấy được. Bảng ghi tên phòng, thanh HP/SP (phần mờ nhấp nháy là lượng sẽ
+   hồi), slot sắp bị ghi và ba thẻ lựa chọn. Foxy chuyển sang idle hướng về bếp lửa;
+   riêng Visual và camera tiếp tục chạy trong lúc thế giới/điều khiển vẫn dừng.
+   - **Rest** (thẻ ghi rõ quái sẽ quay lại): lửa từ than hồng bùng lên trong
+     `RestMenu.kindling_seconds`, camera tiến nhẹ và viền màn hình ấm dần. Màn hình tối
+     (`fade_out_seconds`), giữ đen kèm dòng `resting_caption` (`dark_hold_seconds`). Trong
+     lúc đen, HP và SP hồi đầy, lửa trại này thành điểm hồi sinh và các phòng bắt đầu chu
+     kỳ mới (xem [Trạng thái phòng](room_state.md)). Màn hình sáng lại, signal
+     `CampfireRestPoint.rested` phát, bảng đóng, toast `rested_toast` hiện ngắn, không ghi
      save.
-   - **REST and SAVE**: như REST, và trong lúc đen còn ghi trạng thái *sau khi đã hồi* vào
-     Slot 1. Sau khi sáng lại menu hiện "Game saved." hoặc "Save failed (...). Your
-     previous save is unchanged.", kèm dòng phụ cho biết slot đang trống hay đã ghi đè
-     save nào (room, giờ lưu); `save_finished` phát lúc này.
-   - **QUIT** hoặc Escape đóng menu, không hồi máu và không ghi gì. Escape bị chặn trong
-     lúc đang fade.
-4. Ngoài safe room: menu chỉ báo "This fire is too exposed. You cannot rest or save
-   here." và nút **QUIT**; không hồi máu, không ghi save.
-5. Menu chính: **Continue** chỉ bật khi Slot 1 đọc và kiểm tra hợp lệ; dòng dưới nút
-   hiện `Slot 1 · <room> · <giờ lưu>` hoặc lý do không tải được. Continue đưa Foxy về
-   cạnh đúng lửa trại đã lưu. **New Game** bắt đầu từ Hub và không giữ gì của lượt
-   trước; slot save vẫn còn cho tới khi người chơi lưu lần sau.
+   - **Rest and save**: như Rest, và trong lúc đen còn ghi trạng thái *sau khi đã hồi* vào
+     slot hiện tại. Bảng hiện lại với "Game saved." cùng slot, nơi, giờ lưu, hoặc
+     "Save failed (...). Your previous save is unchanged."; `save_finished` phát lúc này.
+   - **Leave** hoặc Escape đóng bảng, không hồi máu và không ghi gì. Escape bị chặn trong
+     lúc đang fade. Gameplay chạy lại ngay; chỉ hình bảng còn trượt ra.
+4. Ngoài safe room: bảng chỉ báo "This fire is too exposed. You cannot rest or save
+   here." và thẻ **Leave**; không hồi máu, không ghi save.
+5. Menu chính: **Continue** bật khi có ít nhất một slot hợp lệ; dòng dưới nút ghi save
+   mới nhất. Bấm Continue hoặc New Game, các nút chính trượt sang trái và mờ dần, logo
+   thu nhỏ, ba thẻ slot trượt vào cùng kiểu. **Back** hoặc Escape quay lại.
+   - Continue: chỉ chọn được slot hợp lệ, focus ở save mới nhất. Foxy về cạnh đúng lửa
+     trại đã lưu. Slot hỏng hiện lý do.
+   - New Game: focus ở slot trống đầu tiên. Chọn slot đã có save phải xác nhận; file cũ
+     chỉ bị thay khi người chơi Rest and save lần đầu.
+   - Nút **X** xóa hẳn một slot sau khi xác nhận (focus mặc định ở Cancel).
 
 Điều kiện save chỉ đọc cờ `safe_room` của room (`BaseRoom`) chứa lửa trại. Checkpoint,
 safe location của Charm, metadata, tên scene hay tên node không cấp quyền save.
@@ -59,7 +63,7 @@ safe location của Charm, metadata, tên scene hay tên node không cấp quy�
 - Quái đã giết và vật đã vỡ: chỉ nhớ trong chu kỳ hiện tại, mà save luôn ghi ngay sau khi
   nghỉ (đầu chu kỳ), nên không cần lưu.
 - Nâng cấp khác ngoài socket Charm và sức chứa potion.
-- Nhiều slot, autosave, cloud save.
+- Autosave, cloud save, đổi slot giữa lượt chơi tại lửa trại.
 
 ### Cố ý reset khi load
 
@@ -70,7 +74,8 @@ safe location của Charm, metadata, tên scene hay tên node không cấp quy�
 
 ## File và định dạng
 
-- Slot: `user://saves/slot_1.json` (`GameManager.SAVE_SLOT_PATH`). Trên Windows là
+- Slot: `user://saves/slot_1.json` … `slot_3.json` (`GameManager.SAVE_DIRECTORY`,
+  `SAVE_SLOT_COUNT`). Save một slot của bản trước chính là Slot 1. Trên Windows là
   `%APPDATA%/Godot/app_userdata/foxy-pirate-the-isle-of-secret/saves/`.
 - JSON, `format = "foxy_pirate_save"`, `version = 4` (`GameSaveSnapshot.VERSION`).
   Khi đọc save cũ, migration thêm trạng thái phòng cho v1, bảng nhiệm vụ chưa sửa cho v1/v2,
@@ -121,7 +126,8 @@ vàng hay chỉ số Charm.
 
 | API | Ý nghĩa |
 | --- | --- |
-| `GameManager.save_slot: SaveGameFile` | Slot hiện tại; `read()` trả `ReadResult` (`error`, `message`, `payload`, `describe()`), `exists()`, `write()`, `delete()` |
+| `GameManager.save_slots`, `save_slot: SaveGameFile` | Mọi slot và slot của lượt hiện tại; `read()` trả `ReadResult` (`error`, `message`, `payload`, `slot_number`, `describe()`), `exists()`, `write()`, `delete()` |
+| `GameManager.select_save_slot(index) -> bool`, `use_save_slots(slots, active)` | Chọn slot hiện tại; thay cả danh sách (test dùng thư mục riêng) |
 | `GameManager.save_game(rest_point) -> Error` | Chỉ thành công khi lửa trại ở safe room và Foxy sống trong room đó; `ERR_UNAUTHORIZED` ngoài safe room |
 | `GameManager.load_saved_game() -> Error` | `OK` khi đã nhận yêu cầu; kết quả cuối qua signal `saved_game_loaded(error)` |
 | `GameManager.start_new_game(scene_path) -> bool` | Reset phiên, Silas, Notes rồi chuyển scene |
@@ -196,6 +202,6 @@ Tàn lửa trang trí cũ ở Hub, room_00/05/07/08 được tắt để không 
 | [save_load_edge_test.gd](../../test/save_load_edge_test.gd) | Chưa có save; file hỏng/rỗng/sai kiểu; version mới hơn; thiếu scene; thiếu lửa trại; lỗi ghi; ghi dở; lửa trại ngoài safe room (kể cả khi có safe location kiểu checkpoint); từng nhóm dữ liệu với giá trị biên và ID không hợp lệ; spawn ở mọi lửa trại không rơi, không kẹt, không chạm trigger chuyển scene |
 
 Test ghi vào `user://test_saves/<tên>_<thời gian>/`, xóa thư mục đó khi xong và fail nếu
-`saves/slot_1.json`, `silas_progress.save` hoặc `monster_notes.save` thật bị thay đổi.
+`saves/slot_1.json`…`slot_3.json`, `silas_progress.save` hoặc `monster_notes.save` thật bị thay đổi.
 Test dùng `Viewport.push_input()` cho phím tương tác vì `Input.parse_input_event()`
 không tới viewport ở chế độ headless.

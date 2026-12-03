@@ -4,22 +4,73 @@
 
 `ui/main_menu/main_menu.tscn` là `run/main_scene`. Ba nút:
 
-- **Continue** gọi `GameManager.load_saved_game()`; chỉ bật khi Slot 1 hợp lệ. Dòng
-  `SaveStatus` dưới nút ghi slot, room và giờ lưu, hoặc lý do không tải được. Nếu load
-  bị từ chối, menu vẫn ở lại, hiện lý do và tắt Continue. Xem [Save/Load](save_system.md).
-- **New Game** gọi `GameManager.start_new_game(gameplay_scene)` (export, mặc định
-  `world/biomes/hub/map/castaway_cove.tscn`, Hub trung tâm): reset phiên, tiến trình
-  Silas và Monster Notes, giữ nguyên file save.
+- **Continue** và **New Game** mở bước chọn file save (`SaveSlotPanel`, ba
+  `SaveSlotCard`). Continue chỉ bật khi có slot hợp lệ; `SaveStatus` ghi save mới nhất
+  hoặc lý do không tải được. Chọn slot xong, `MainMenu` gọi
+  `GameManager.select_save_slot()` rồi `load_saved_game()` hoặc
+  `start_new_game(gameplay_scene)`. Xem [Save/Load](save_system.md).
 - **Quit** gọi `get_tree().quit()`.
 
-Các nút bị khóa sau lần bấm đầu để không tạo hai transition. Focus ban đầu ở Continue
-khi có save hợp lệ, nếu không thì ở New Game; phím lên/xuống di chuyển focus,
-Enter/Space xác nhận.
+Chuyển bước dùng `MenuSlide`: các nút trượt trái, mờ dần lần lượt; nhóm mới trượt vào
+sau đó. Hiệu ứng chỉ đổi offset transform nên không làm container xếp lại. Nút chính đang
+ẩn bị tắt focus. Logo thu còn 68% và dời lên. Panel chỉ phát signal (`slot_chosen`,
+`erase_confirmed`, `back_requested`); ghi đè và xóa đều phải xác nhận. Điều khiển bị khóa
+khi đã bắt đầu vào game. Focus ban đầu ở Continue khi có save hợp lệ, nếu không ở New
+Game; phím mũi tên di chuyển, Enter/Space xác nhận, Escape lùi một bước.
 
 Khi menu chính nạp, `GameManager.reset_session()` bỏ ví vàng, trạng thái boss và cờ
 debug trong bộ nhớ; không file nào bị xóa hay ghi đè. Trạng thái Player (túi, charm,
 vũ khí) chỉ tồn tại trong scene Player và được bỏ cùng scene, trừ khi Continue khôi
 phục nó từ save.
+
+### Nhãn giai đoạn phát triển
+
+Góc dưới bên phải có `BuildBadge`: **ALPHA TEST 01** và dòng **Work in progress**.
+Nhãn neo theo góc màn hình, dùng font Patrick Hand cùng màu giấy/đỏ sẫm của UI,
+không bắt input. Khi chuyển giai đoạn, sửa text ở `BuildBadge/Content/Stage`
+trong `main_menu.tscn`; đây là mốc phát triển, không phải phần trăm hoàn thành.
+
+### Logo và hiệu ứng title
+
+Title xếp hai tầng **FOXY / PIRATE**, dùng Shadows Into Light tăng độ dày và
+khoảng cách chữ; viền mực mảnh cùng bóng lệch, không dùng lớp `TitleGlow` sao chép
+chữ với outline lớn. Subtitle dùng Patrick Hand 25 px, màu giấy sáng để dễ đọc.
+
+`TitleBlock` dùng `title_ornaments.gd`: la bàn khắc màu đồng, dải cờ đỏ sẫm,
+hạt bụi và điểm sáng hình sao. Intro thu nhẹ về kích thước thật; cờ mở từ tâm
+trong 0,2–0,9 giây, tên phụ hiện ở 0,7–1,4 giây. `title_shimmer.gdshader` tạo
+sắc giấy và ánh sáng lướt theo chu kỳ, chỉ tác động mặt chữ để giữ viền mực tối.
+Hiệu ứng không bắt chuột và được giải phóng cùng menu; không thay đổi luồng save.
+
+### Nền biển nhiều lớp
+
+`Background` dùng `main_menu_backdrop.gd`, ghép 20 lớp PNG từ
+`assets/spine/main_menu/` theo rig và thứ tự vẽ gốc. Nút và tiêu đề nằm trong khoảng
+trống bên trái. Vignette và hạt sáng được giảm để giữ màu và nét của tranh.
+
+- Intro dài 3 giây: xúc tu trái ngoi trước, thuyền sau 0,2 giây, xúc tu phải sau
+  0,4 giây và xúc tu nhỏ sau 0,8 giây. Sóng phía trước che chân các phần đang nổi.
+- Chim lần lượt bay từ ngoài cạnh trái tới vị trí, lệch nhau 0,1 giây.
+- Cờ đỏ bung từ gốc trái ở 1,5–2,1 giây, đi theo cả vị trí và độ nghiêng của thuyền.
+- Sau intro, hòa sang idle 6 giây lặp lại trong 0,45 giây. Thuyền nhấp nhô, sóng
+  lắc theo nhịp riêng, xúc tu và cờ có biến dạng mesh từ rig, không chỉ xoay ảnh cứng.
+- Parallax chuột được làm mượt, phân 4 độ sâu: trời/chim 0,15; xúc tu 0,4;
+  thuyền 0,65; sóng 1. Có overscan và clip để không lộ mép khi di chuột.
+- Inspector của Background chỉnh `overscan`, `parallax_pixels`, `parallax_smoothing`,
+  `idle_blend_seconds`, `play_intro`. Trong editor xem tư thế idle, không tự chạy intro.
+
+File Spine cung cấp là 3.8.75, không nạp trực tiếp bằng runtime Spine 4.x.
+Thư mục nguồn `TitleGame_Spine/` có `.gdignore` để editor không cố import binary 3.8;
+PNG ở thư mục cha vẫn được nạp bình thường, file nguồn và video vẫn giữ trên đĩa.
+`main_menu_rig.tres` giữ dữ liệu của `TitleGame_parallax.json` cùng tham chiếu texture,
+nên tất cả ảnh được đóng gói khi export. Renderer chỉ hỗ trợ các tính năng rig này:
+region, weighted mesh, translate/rotate/scale/shear và đường cong Bezier 3.8; không phải
+runtime Spine tổng quát. Không sửa dữ liệu Spine nguồn. Khi thay rig hoặc animation,
+chạy `python tools/art/bake_main_menu_rig.py` tại gốc repo để cập nhật resource.
+Khoảng bay intro của chim được mở rộng trong renderer để bắt đầu ngoài khung.
+
+Nền không xử lý input hay save. Continue/New Game/Quit và điều hướng bàn phím dùng
+luồng cũ. Khi rời menu, scene giải phóng các lớp; vào lại menu chạy intro từ đầu.
 
 ## Menu tạm dừng
 

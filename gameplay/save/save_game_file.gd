@@ -6,22 +6,49 @@ extends RefCounted
 
 const TEMP_SUFFIX := ".tmp"
 const JSON_INDENT := "\t"
+const SLOT_FILE_PATTERN := "slot_%d.json"
+const ROOM_FILE_PREFIX := "room_"
 
 ## Absolute user:// path of the slot. Tests point this at their own directory.
 var path: String
+## Number shown to the player, starting at 1.
+var number: int
 
 
-func _init(slot_path: String) -> void:
+func _init(slot_path: String, slot_number: int = 1) -> void:
 	path = slot_path
+	number = slot_number
+
+
+static func create_slots(directory: String, count: int) -> Array[SaveGameFile]:
+	var slots: Array[SaveGameFile] = []
+	for index: int in count:
+		var slot_number := index + 1
+		var slot_path := directory.path_join(SLOT_FILE_PATTERN % slot_number)
+		slots.append(SaveGameFile.new(slot_path, slot_number))
+	return slots
+
+
+## Readable place of a room scene, e.g. "Coral Valley · Room 05" or "Castaway Cove".
+static func describe_place(scene_path: String) -> String:
+	var room := scene_path.get_file().get_basename()
+	if not room.begins_with(ROOM_FILE_PREFIX):
+		return room.capitalize()
+	var area := scene_path.get_base_dir().get_base_dir().get_file()
+	return "%s · %s" % [area.capitalize(), room.capitalize()]
 
 
 ## Reads and validates the slot. A valid temporary file left by an interrupted replace is
 ## promoted first, because the slot itself was already removed at that point.
 func read() -> ReadResult:
 	_recover_interrupted_write()
-	if not FileAccess.file_exists(path):
-		return ReadResult.failed(ERR_FILE_NOT_FOUND, "No saved game.")
-	return _read_file(path)
+	var result := (
+		_read_file(path)
+		if FileAccess.file_exists(path)
+		else ReadResult.failed(ERR_FILE_NOT_FOUND, "No saved game.")
+	)
+	result.slot_number = number
+	return result
 
 
 func exists() -> bool:
@@ -116,6 +143,7 @@ class ReadResult:
 	var message: String = ""
 	var payload: Dictionary = {}
 	var text: String = ""
+	var slot_number: int = 1
 
 	static func failed(read_error: Error, read_message: String) -> ReadResult:
 		var result := ReadResult.new()
@@ -123,30 +151,46 @@ class ReadResult:
 		result.message = read_message
 		return result
 
-	## One line for the Continue button area, e.g. "Slot 1 · room_00 · 2026-11-23 14:05".
+	func is_empty() -> bool:
+		return error == ERR_FILE_NOT_FOUND
+
+	## One line for the main menu, e.g. "Slot 1 · Castaway Cove · 2026-11-23 14:05".
 	func describe() -> String:
-		if error == ERR_FILE_NOT_FOUND:
+		if is_empty():
 			return "No saved game. Rest at a campfire in a safe room to save."
 		if error != OK:
-			return "Slot 1 cannot be loaded: %s" % message
-		return "Slot 1 · %s · %s" % [_room_name(), _local_time()]
+			return "Slot %d cannot be loaded: %s" % [slot_number, message]
+		return "Slot %d · %s · %s" % [slot_number, place_name(), local_time()]
 
 	## Tells the player which save a campfire Save will replace.
 	func describe_for_overwrite() -> String:
-		if error == ERR_FILE_NOT_FOUND:
-			return "Saving will use the empty Slot 1."
+		if is_empty():
+			return "Saving will use the empty Slot %d." % slot_number
 		if error != OK:
-			return "Saving will replace the unreadable save in Slot 1."
-		return "Saving will overwrite Slot 1 (%s, %s)." % [_room_name(), _local_time()]
+			return "Saving will replace the unreadable save in Slot %d." % slot_number
+		return "Saving will overwrite Slot %d (%s, %s)." % [slot_number, place_name(), local_time()]
 
-	func _room_name() -> String:
-		return String(payload.location.scene).get_file().get_basename()
-
-	func _local_time() -> String:
-		var bias_seconds := int(Time.get_time_zone_from_system().get("bias", 0)) * 60
-		var local := Time.get_datetime_dict_from_unix_time(
-			int(payload.saved_at_unix) + bias_seconds
+	## Progress at a glance; only for a readable save.
+	func describe_progress() -> String:
+		return (
+			"HP %s · %d gold · Places explored: %d"
+			% [
+				InventoryMenuFormat.number(float(payload.player.hp)),
+				int(payload.world.gold),
+				(payload.world.visited_rooms as Array).size(),
+			]
 		)
+
+	func place_name() -> String:
+		return SaveGameFile.describe_place(String(payload.location.scene))
+
+	## Zero for a slot without a readable save.
+	func saved_at_unix() -> int:
+		return int(payload.get("saved_at_unix", 0))
+
+	func local_time() -> String:
+		var bias_seconds := int(Time.get_time_zone_from_system().get("bias", 0)) * 60
+		var local := Time.get_datetime_dict_from_unix_time(saved_at_unix() + bias_seconds)
 		return (
 			"%04d-%02d-%02d %02d:%02d"
 			% [local.year, local.month, local.day, local.hour, local.minute]

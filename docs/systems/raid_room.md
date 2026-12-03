@@ -20,7 +20,11 @@ Code nằm trong `world/gimmick/raid/`. Phòng Raid của Coral Valley: `room_01
      nứt đất ở chỗ khác.
 4. Hết đợt cuối: stage ghi cờ `stage_id` vào `GameManager.story_flags`, cửa mở lại, cổng
    đá chìm xuống.
-5. Khi mọi stage của phòng đã dọn, rương thưởng xuất hiện (nếu có).
+5. Khi mọi stage của phòng đã dọn, rương thưởng xuất hiện (nếu có) với màn xuất hiện
+   `chest_arrival.gd` (`world/objects/`, nạp bằng `preload`): cột sáng vàng báo chỗ rơi (0,85 s),
+   rương lao từ trên xuống, đập đất tung cát và tia vàng, rung và chớp, nảy đàn hồi rồi đứng
+   yên trong quầng sáng tới khi được mở. Lúc còn trên không rương không bị đánh và không chắn
+   đường. Vào lại phòng đã dọn thì rương đứng sẵn, không diễn lại. Rương boss dùng cùng màn này.
 
 `room_02` bật `BaseRoom.locked_exit_paths_walkable`: khi khóa cửa, biên vẫn bao gồm cầu
 tàu, còn cổng đá chặn đường ra và trigger chuyển phòng bị tắt. Người chơi bị sóng đẩy

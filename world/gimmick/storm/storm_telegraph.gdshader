@@ -3,7 +3,8 @@ render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabl
 
 // Ground warning for a StormStrike. Before the strike a bright rim pulses while a disc fills
 // inward-out to show the time left; after it, the same quad becomes a fading scorch mark.
-// look 0 = lightning (crackling blue rim), 1 = ember vent (smouldering orange cracks).
+// look 0 = lightning (crackling blue rim), 1 = ember vent (smouldering orange cracks),
+// 2 = sea geyser (foam bubbling up through the sand).
 
 uniform vec4 ring_color : source_color = vec4(0.55, 0.85, 1.0, 1.0);
 uniform vec4 core_color : source_color = vec4(0.92, 0.97, 1.0, 1.0);
@@ -50,6 +51,13 @@ void fragment() {
 			// Vent cracks glow through the ground as the eruption nears.
 			float cracks = smoothstep(0.62, 0.9, noise2(UV * 9.0 + vec2(seed)));
 			alpha += cracks * inside * progress * 0.7;
+		}
+		if (look == 2) {
+			// Foam bubbles boil up harder as the water rises.
+			float foam = smoothstep(0.66, 0.84, noise2(UV * 14.0 + vec2(seed, -TIME * 3.0)));
+			float boil = foam * inside * (0.25 + progress * 0.75);
+			alpha += boil;
+			color = mix(color, core_color.rgb, clamp(boil, 0.0, 1.0));
 		}
 		ALBEDO = color;
 		ALPHA = clamp(alpha, 0.0, 1.0) * ring_color.a;

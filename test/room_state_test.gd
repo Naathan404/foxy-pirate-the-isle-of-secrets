@@ -231,7 +231,7 @@ func _check_chests_stay_open() -> void:
 	)
 	_check(sandbox.manager.return_to_main_menu(), "back to the main menu")
 	await sandbox.wait_transition()
-	(current_scene.get_node("%ContinueButton") as Button).pressed.emit()
+	sandbox.continue_from_menu(current_scene)
 	var load_error: Error = await sandbox.manager.saved_game_loaded
 	_check(load_error == OK, "continue the saved game")
 	await sandbox.frames(2)

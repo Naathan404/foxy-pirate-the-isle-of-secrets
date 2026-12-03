@@ -40,6 +40,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/wood_log.tscn" id="lm_wood_log"]
 [ext_resource type="PackedScene" uid="uid://d0ygcokpmdb3n" path="res://world/biomes/coral_valley/objects/beach_palm_01.tscn" id="fixed_palm_01"]
 [ext_resource type="PackedScene" uid="uid://cmp8k4pnenasl" path="res://world/biomes/coral_valley/objects/beach_palm_02.tscn" id="fixed_palm_02"]
+[ext_resource type="PackedScene" path="res://world/gimmick/progression/trial_altar.tscn" id="pearl_altar"]
 
 [sub_resource type="Environment" id="Environment_o6nbv"]
 resource_local_to_scene = true
@@ -590,6 +591,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.6, 0, -8.0)
 
 [node name="Weather" parent="." index="13" node_paths=PackedStringArray("sun") instance=ExtResource("weather")]
 sun = NodePath("../General/DirectionalLight3D")
+
+[node name="TrialAltar" parent="." node_paths=PackedStringArray("raid") instance=ExtResource("pearl_altar")]
+editor_description = "Rises when the stockade is held: Pearl of the Wreckwash."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, -10.5)
+pearl_flag = &"coral_valley_pearl_wreckwash"
+raid = NodePath("../Siege/Lockdown")
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

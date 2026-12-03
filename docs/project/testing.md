@@ -45,6 +45,12 @@ Lint và formatter không thay thế kiểm tra Godot hoặc review. Ý nghĩa t
 - CI có hai job: lint và kiểm tra Godot. Job Godot import project rồi chỉ chạy các file được liệt kê trong [`.github/godot-tests.txt`](../../.github/godot-tests.txt). Danh sách hiện trống, nên test GDScript phải được chạy thủ công cho tới khi có test được đưa vào CI.
 - Ghi cách chạy và kết quả trong PR; thêm ảnh hoặc video nếu thay đổi UI/gameplay.
 
+CI chỉ đặt `.gdignore` tại các thư mục rig nhân vật trong `assets/spine/`;
+giữ `assets/spine/main_menu/` để Godot import PNG của menu và loading screen.
+Bundle Spine 3.8 trong `main_menu/TitleGame_Spine/` có `.gdignore` riêng.
+Không bỏ qua toàn bộ `assets/spine/`, vì khi đó các ảnh menu sẽ thiếu cache `.ctex`
+trên runner sạch dù máy phát triển vẫn chạy nhờ cache cũ.
+
 Workflow gọi Godot trực tiếp qua Bash: thất bại khi engine trả mã khác 0,
 log có `SCRIPT ERROR:` / `ERROR:`, hoặc vượt timeout. Import có giới hạn
 300 giây; mỗi test được liệt kê có giới hạn 60 giây.
