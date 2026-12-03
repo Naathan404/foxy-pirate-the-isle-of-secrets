@@ -79,6 +79,8 @@ const FragmentSettings = preload("res://world/objects/destructible_fragment_sett
 
 @export_group("Loot")
 @export var drop_item: BaseItem
+## Extra materials from the same successful loot roll (e.g. logs from a coconut palm).
+@export var additional_drop_items: Array[BaseItem] = []
 @export_range(0.0, 1.0, 0.01) var drop_chance: float = 0.5
 @export_range(1, 99, 1) var drop_quantity: int = 1
 @export var pickup_scene: PackedScene = preload("res://gameplay/inventory/item_pickup.tscn")
@@ -352,17 +354,29 @@ func _spawn_fragments() -> void:
 
 
 func _drop_loot() -> void:
-	if drop_item == null or pickup_scene == null or drop_chance <= 0.0:
+	if pickup_scene == null or get_parent() == null:
 		return
-	if drop_chance < 1.0 and randf() >= drop_chance:
+	if drop_item == null and additional_drop_items.is_empty():
 		return
-	if get_parent() == null:
+	var chance := drop_chance
+	var room := BaseRoom.find_room(self)
+	if room != null:
+		chance = minf(chance, room.destructible_drop_chance_cap)
+	if chance <= 0.0 or (chance < 1.0 and randf() >= chance):
+		return
+	_spawn_item_pickup(drop_item)
+	for item in additional_drop_items:
+		_spawn_item_pickup(item)
+
+
+func _spawn_item_pickup(item: BaseItem) -> void:
+	if item == null:
 		return
 	var pickup := pickup_scene.instantiate() as ItemPickup
 	if pickup == null:
 		push_warning("DestructibleProp: pickup_scene must have an ItemPickup root")
 		return
-	pickup.item = drop_item
+	pickup.item = item
 	pickup.quantity = drop_quantity
 	get_parent().add_child(pickup)
 	pickup.global_position = global_position

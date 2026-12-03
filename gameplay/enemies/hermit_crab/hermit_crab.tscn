@@ -50,6 +50,7 @@ spine_pixel_size = 0.005
 lift_meters = 0.125
 mix_seconds = 0.15
 artwork_faces_left = false
+ground_depth_enabled = true
 mirror_from_facing = true
 
 [node name="Sprite3D" parent="Visual" index="0" unique_id=718327590]

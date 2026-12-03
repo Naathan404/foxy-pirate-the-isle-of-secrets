@@ -7,7 +7,7 @@
 [ext_resource type="Script" uid="uid://v5u3xwdr8upp" path="res://gameplay/enemies/crab/states/elite_crab_charge.gd" id="6_charge"]
 [ext_resource type="Script" uid="uid://dehsy4ja64t1" path="res://gameplay/enemies/crab/elite_crab.gd" id="7_elite_crab"]
 [ext_resource type="Script" uid="uid://cf2dbu13f761k" path="res://gameplay/enemies/crab/states/elite_crab_egg_spawn.gd" id="8_egg_spawn"]
-[ext_resource type="Resource" path="res://data/notes/elite_crab.tres" id="journal_entry"]
+[ext_resource type="Resource" uid="uid://qk8dftmqxf77" path="res://data/notes/elite_crab.tres" id="journal_entry"]
 
 [sub_resource type="BoxShape3D" id="HurtShape"]
 size = Vector3(4, 2.8, 4)
@@ -16,18 +16,18 @@ size = Vector3(4, 2.8, 4)
 size = Vector3(2.4, 1.5, 2.4)
 
 [sub_resource type="CylinderShape3D" id="SlamShape"]
-height = 2.0
-radius = 2.4
+radius = 1.9
 
 [sub_resource type="CylinderShape3D" id="BodyShape"]
 height = 2.52
 radius = 1.2
 
 [sub_resource type="CylinderShape3D" id="DetectorShape"]
-radius = 6.5
+radius = 10.0
 
 [node name="EliteCrab" unique_id=1976613988 instance=ExtResource("1_base")]
 script = ExtResource("7_elite_crab")
+egg_launch_stagger_seconds = 0.16
 egg_count_min = 3
 egg_count_max = 4
 egg_scatter_radius = 6.0
@@ -38,6 +38,7 @@ egg_hatch_delay = 3.0
 egg_warning_duration = 0.7
 egg_shake_distance = 0.08
 egg_shake_frequency = 15.0
+player_detection_radius = 11.0
 data = ExtResource("2_data")
 journal_entry = ExtResource("journal_entry")
 
@@ -49,17 +50,19 @@ clip_map = Dictionary[StringName, String]({
 &"idle": "idle",
 &"idle_up": "up_idle",
 &"run": "walk",
+&"run_down": "walk_left",
 &"run_left": "walk_left",
 &"run_right": "walk_left",
-&"run_down": "walk_left",
 &"run_up": "walk_left",
 &"slam": "attack",
-&"windup": "attack"
+&"windup": "idle"
 })
 action_start_seconds = Dictionary[StringName, float]({
-&"slam": 0.6
+&"slam": 0.25
 })
-spine_pixel_size = 0.007500000000000001
+spine_pixel_size = 0.0075
+ground_depth_enabled = false
+aim_one_sided_clips_at_target = false
 
 [node name="FrontRayCast3D" parent="Direction" parent_id_path=PackedInt32Array(1694377466) index="0" unique_id=1756313482]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
@@ -83,8 +86,8 @@ shape = SubResource("SlamShape")
 
 [node name="Patrol" parent="States" parent_id_path=PackedInt32Array(1797154631) index="3" unique_id=779580310]
 script = ExtResource("5_patrol")
-charge_cooldown = 2.4
-unreachable_target_cooldown = 2.0
+charge_cooldown = 1.8
+unreachable_target_cooldown = 0.7
 use_claw_attack = false
 
 [node name="Charge" type="Node" parent="States" parent_id_path=PackedInt32Array(1797154631) index="5" unique_id=899666673]
@@ -96,6 +99,10 @@ script = ExtResource("8_egg_spawn")
 [node name="CollisionShape3D" parent="." index="4" unique_id=1677401448]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.291855, 0)
 shape = SubResource("BodyShape")
+
+[node name="HealthBar" parent="." index="6" unique_id=2012842134]
+layout_mode = 3
+anchors_preset = 0
 
 [node name="TargetDetector" type="Area3D" parent="." index="7" unique_id=198261817]
 

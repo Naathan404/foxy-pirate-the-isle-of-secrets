@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_1.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/props/cargo_3.png" id="art"]
+
+[sub_resource type="AtlasTexture" id="CargoArt"]
+atlas = ExtResource("art")
+region = Rect2(158, 127, 940, 1018)
+filter_clip = true
+
+[node name="Cargo3" instance=ExtResource("base")]
+
+[node name="Sprite3D" parent="Visual" index="0"]
+offset = Vector2(0, 509.0)
+pixel_size = 0.002127660
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture = SubResource("CargoArt")

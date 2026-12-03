@@ -1,0 +1,19 @@
+{
+  "tool": "Built-in image_gen (imagegen skill)",
+  "reference": "assets/ui/player_hud/portrait.png",
+  "assets": {
+    "healthy.png": {
+      "prompt": "Generate a production game HUD portrait, using attached fox head as strict CHARACTER and ART STYLE reference. One single front-facing head of Foxy, an orange chibi fox with large triangular ears, black ear tips and thick slightly irregular dark ink outlines, cream cheek tufts and muzzle, small black triangular nose, dark expressive eyes. Same recognizable face and fur markings as reference; no hat, no clothes, no accessories. Expression: alert, determined but friendly, mouth closed with a tiny confident smile. Hand drawn flat cut-paper/cel shading, restrained burnt orange, terracotta and warm ivory; dark pirate adventure game aesthetic, simple bold shapes readable at 80 pixels. NOT glossy, not painterly, not realistic, not anime. Head only, ears fully visible, centered and symmetrical in square canvas, occupying 85 percent width and height, leave 7 percent transparent padding all around. Actual transparent background; no frame, no circle, no badge, no lettering, no shadow outside silhouette."
+    },
+    "hit.png": {
+      "prompt": "Edit the referenced Foxy HUD head to create the TAKING DAMAGE expression only: eyes squeezed shut asymmetrically, brows sharply tense, small open grimace mouth, one ear tilted slightly out. Keep exact same orange fox identity, head size, position, silhouette, thick irregular ink contour, flat warm burnt-orange and ivory palette and handmade cut-paper style. No added objects, no injury marks or blood, no frame or text. Single head only, centered, ears entirely within canvas, same transparent padding and actual transparent background. Readable at 80 pixels. Preserve existing transparency."
+    },
+    "low_health.png": {
+      "prompt": "Edit the referenced Foxy HUD head to create a LOW HEALTH EXHAUSTED expression only: eyelids droop half-closed, eyebrows tilt with weary concern, mouth slightly open panting, a single small pale blue sweat drop near left temple INSIDE head outline. Keep exactly the same fox identity, face placement, head proportions and outer silhouette, orange/terracotta fur and ivory muzzle, thick irregular black ink contour, flat handmade game art. No objects, no blood or bandages, no frame or text. One head only centered at same scale with ears fully visible and same padding. Actual transparent background; preserve transparency. Readable at 80 pixels."
+    },
+    "poisoned.png": {
+      "prompt": "Edit this Foxy HUD head into the POISONED expression only. Keep exact head outer shape, size, placement, large triangular ears, orange fur and cream muzzle, handmade flat cut-paper/cel game art, irregular dark ink outline. Eyes half-lidded and uneasy, eyebrows raised in discomfort, a little wavy closed mouth, add muted sickly olive-gray shading only beneath eyes and on muzzle, keeping most fur orange. No green full-face tint, no bubbles, no props, no frame, no words. One centered head same scale and transparent padding, ears fully visible. Actual transparent background, preserve transparency. Must read instantly at 80px."
+    },
+    "dead.png": {}
+  }
+}

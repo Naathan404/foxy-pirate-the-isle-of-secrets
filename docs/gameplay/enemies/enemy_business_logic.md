@@ -21,7 +21,7 @@ gameplay/enemies/base/enemy_base.tscn
 | --- | --- | --- |
 | **Crab** | Nhận diện và đuổi player trong vùng hoạt động, chỉ đi ngang hoặc chéo 45°, không bao giờ đi thẳng lên/xuống; tuần tra khi không có mục tiêu. Khi đuổi, Crab đứng sang bên cạnh Foxy rồi kẹp càng (clip `attack`): rung màn hình 6 px và nứt đất nhỏ đúng lúc càng chạm đất. Trúng projectile của player khiến Crab tức giận và tạm mở rộng vùng nhận diện/di chuyển. | **EliteCrab** kế thừa hành vi Crab, giữ telegraph, charge và slam. Charge gồm các đoạn ngang/chéo (Foxy ở thẳng trên/dưới thì lao hai đoạn chéo hình chữ V). Slam có screenshake mạnh, hitstop ngắn, dư chấn và mặt đất nứt tại chỗ càng đập. Một lần khi còn tối đa 50% HP, Elite phóng số trứng ngẫu nhiên; trứng rơi và nở thành Crab thường. |
 | **Hermit Crab** | Tuần tra đến khi thấy Foxy; khóa vị trí Foxy, wind-up rồi dash đến vị trí đã khóa. Contact damage chỉ bật trong lúc dash. Kết thúc mỗi dash phải đứng yên chạy stun (stunned, mặc định 1.6 giây); nếu va người chơi hoặc vật cản thì chạy hit (charge_hit, mặc định 0.84 giây) trước stun. Nếu dash gặp tường hoặc mép rơi, nó dừng damage, quay đầu, xóa target và tạm tắt `TargetDetector` trong `unreachable_target_ignore_duration` (mặc định 2 giây), rồi mới quét lại player. | **EliteHermitCrab** lấy đà một lần, rồi lao ba lần liên tục và khóa lại vị trí Foxy ở đầu mỗi lần; không lấy đà hoặc stun giữa chuỗi. Chỉ sau lần thứ ba mới stun. Trong lúc lao, hitbox phía trước gây damage cho player, phá DestructibleProp và hất enemy khác vuông góc sang bên gần nhất, không gây damage cho enemy. Tường cố định/mép vực ngắt chuỗi an toàn; va tường chạy hit rồi stun. Thân elite xuyên qua player/enemy chỉ trong dash; kết thúc hoặc Hit/Death phải khôi phục va chạm. |
-| **Barrel** | Đứng yên; thấy player thì charge rồi bắn một loạt 3 viên. Hướng bắn khóa lúc hết charge nên cả loạt bay thẳng một đường (`retarget_each_shot` trên state `Shoot` để ngắm lại từng viên). Đã charge là bắn hết loạt, kể cả khi player rời tầm. | **EliteBarrel** bắn 2 quạt × 4 viên trong một lượt thường, quạt sau lệch nửa khoảng cách để lấp khe quạt trước. Sau số lượt thường được cấu hình, nó chuyển đỏ, phình và rung, rồi sau `charged_cooldown` tự vào lượt 360° (không cần player trong tầm): cảnh báo vòng đỏ 1 s, bắn 4 vòng × 8 viên, tia đầu hướng về player và mỗi vòng xoay so le nửa khoảng cách (`special_volley_stagger`). Sau đó bắt đầu đếm lại. |
+| **Barrel** | Đứng yên; thấy player thì charge rồi bắn một loạt 3 viên. Hướng bắn khóa lúc hết charge nên cả loạt bay thẳng một đường (`retarget_each_shot` trên state `Shoot` để ngắm lại từng viên). Đã charge là bắn hết loạt, kể cả khi player rời tầm. | **EliteBarrel** bắn 2 quạt × 3 viên, giữ nguyên hướng từ đầu cảnh báo. Sau 3 lượt thường chuyển sang 2 vòng × 8 viên cùng hướng, giữ khe né cố định. Cả hai lượt cần mục tiêu trong chế độ nhận diện player; đòn nện gần tôn trọng cooldown. Xem nhịp và khoảng hồi bên dưới. |
 | **Coral Skeleton** | Bắt đầu ngủ; thức dậy khi player vào vùng gần, đuổi và bắn chùm hoặc liên tiếp. Mất mục tiêu thì đi quanh co về vị trí ban đầu, canh gác rồi ngủ lại. | Enemy thường; quy tắc và cấu hình chi tiết trong [business logic Coral Skeleton](./coral_skeleton_business_logic.md). |
 | **Mushroom** | Ngụy trang xen kẽ đi lang thang theo nhịp nhảy; đuổi theo và có thể nhảy xa áp sát, gồng phun mây bào tử độc (tránh sinh chồng lên mây cũ), bật lùi ngắn và phản công khi bị đánh. | **EliteMushroom** giữ toàn bộ chiêu cũ, bổ sung **hai thế đứng chuyển đổi** (`FOOTLESS <-> LEGGED` với bộ bước chân mượt, né đòn/bọc sườn và giữ cự ly), chiêu **Thổi Luồng Khói & Bào Tử Vật Lý** (`SporeStream`) và chiêu cận tử **Đại Bào Tử** (`GreatSpore`: thả bào tử bay lơ lửng đáp xuống thành bãi độc hoặc Trứng Nấm nở ra Mushroom thường). Chi tiết tại [business logic Mushroom](./mushroom_business_logic.md). |
 | **Venom Vine** | Cố định vị trí (không di chuyển, miễn nhiễm knockback), bắt đầu ở `Dormant` trên mặt đất, phát hiện theo 2 vòng cự ly, bắn parabol đón đầu & lệch ngẫu nhiên quanh Player (kèm xác suất `direct_aim_chance = 0.3` ném thẳng đúng vị trí Player khi chưa có vũng axit phủ sẵn) và tránh chồng vũng axit cũ, phản công hoặc chui gốc ngắn (`0.4s`, chui thì phải trồi lên chứ không trốn dưới đất). | **EliteVenomVine** kế thừa `VenomVine` (`21 HP`, `attack_damage = 0.5`, `knockback_resistance = 1.0`, mọi sát thương nhân từ `data.attack_damage`, giữ `direct_aim_chance = 0.0` lệch quanh Player), **bắt đầu `Dormant` trên mặt đất** (kèm node `BurrowPit` chỉnh tay trong scene), tầm phát hiện `10.0m` / tầm bắn `9.2m`, tắt mọi vòng telegraph mặt đất vùng Forest và tắt hoàn toàn hào quang Elite khi đang lặn dưới đất, giữ sát thương độc `<= 0.5 HP/tick`, nâng cấp **Bramble Pod Split**, **Thorny Snare Pool** (axit tím thạch anh + hạt sáng tím qua shader riêng, làm chậm còn `0.28×` nặng hơn độc thường `0.45×` mà không khóa Dash), **Smart Keep-Away Tunnel Relocate** (không dùng mô đất trượt trên cỏ; ẩn thân lâu `1.25s ± 0.35s` + pha ngầm `2.65s`, di chuyển xa ra vùng thoáng `5.4–10.6m` quanh Player ở cự ly ưu tiên `7.2m` thông qua `VenomVineRelocateHelper`; các chấm/đụn đất chỉ **trồi lên rồi chìm xuống tại chỗ** và giảm dần theo 3 nấc HP: `> 75%` `6–9` chấm không chấm giả, `40–75%` `3–4` chấm + `2` nhánh chấm giả + `1` mô đất nhử giả trồi rồi tụt xuống, `<= 40%` `2–3` chấm thật + bụi rung đất + `3` nhánh chấm giả + `2` mô đất nhử giả rồi mới nứt đất trồi lên thật ở `90%`; hễ vừa trồi lên thấy Player là phản phun độc nhanh `0.32s`) và **Lightning Thorn Tendril** (`<= 50% HP`, rễ gai mọc theo đường sấm sét rẽ nhánh dài hơn và animation `1.82s`). |
@@ -35,13 +35,22 @@ tính; nếu lượt đặc biệt bị ngắt trước khi hoàn tất, Elite g
 và tự thử lại sau cooldown. Damage của các viên vẫn lấy từ dữ liệu Elite.
 Ngưỡng trong script mặc định là 5 lượt; scene EliteBarrel hiện cấu hình 3 lượt.
 
+**Nhịp EliteBarrel hiện tại (scene Spine).** Lượt thường gồm 2 quạt × 3 viên,
+cách nhau 0,45 giây; không xoay so le để lấp khe. Khóa hướng ngay đầu cảnh báo
+0,85 giây và giữ nguyên cả loạt, kể cả khi Foxy đổi phía. Sau 3 lượt thường,
+lượt đặc biệt cảnh báo 1,25 giây rồi bắn 2 vòng × 8 viên, cách nhau 0,65 giây,
+cùng hướng để giữ khe né cố định. Không tự bắn đặc biệt khi mất mục tiêu trong
+chế độ nhận diện player. Sau viên cuối hồi 0,75 giây; cooldown thường 3,2 giây,
+chờ tích năng lượng 1,8 giây. Đạn Elite chỉ tồn tại 4 giây để tránh tích quá nhiều
+trên sân. Đòn nện gần cũng phải chờ hết cooldown loạt đạn.
+
 **Tầm gần của EliteBarrel.** Miệng thùng cao hơn hurtbox của Foxy nên đạn chỉ trúng khi đã bay
 đủ xa để hạ xuống. Ba cơ chế che vùng mù đó:
 
 - **Xịt mực sát miệng:** mỗi quạt xịt thêm hình nón mực xuống đất, tầm `point_blank_radius`
   (4,8), góc `point_blank_arc_degrees` (110°). Cảnh báo là hình nón tô đầy trong lúc telegraph.
 - **Ink Slam** (state `Slam`, `states/elite_barrel_slam.gd`): Foxy vào trong
-  `slam_trigger_radius` (3,6) thì thùng nện ngay, không chờ cooldown loạt đạn. Vận 0,75 giây
+  `slam_trigger_radius` (3,6) thì thùng chọn nện sau khi hết cooldown loạt đạn. Vận 0,75 giây
   trên vòng cảnh báo bán kính `slam_radius` (4,9), nhảy 0,3 giây, nện: gây một đòn, đẩy
   văng (`slam_push_multiplier`) kèm làm chậm và mực dính màn hình. Sau đó khựng 0,9 giây để
   phản công. Hồi `slam_cooldown` (4,5 giây); mỗi cú tính là một lượt thường cho việc tích lũy.
@@ -102,17 +111,31 @@ scene Crab và có thể cấu hình riêng.
 Crab không đi dọc: `CrabPatrol` đổi mọi hướng thẳng lên/xuống thành đường chéo
 45°; mục tiêu gần như ở thẳng trên/dưới thì Crab đi zigzag chéo. Sau Hit, Crab
 đổi giữa đi ngang và đi chéo. Mọi hướng đi đều dùng clip Spine bò ngang `walk_left`.
-Slam của EliteCrab (`EliteCrabCharge`, nhóm **Slam** và **Impact Feel**): đòn gây
-damage khi càng chạm đất (`slam_impact_delay` sau khi bắt đầu slam), kèm screenshake
-14 px, hitstop 0,07 giây, một dư chấn 8 px và `crab_slam_impact.tscn` (vết nứt, vòng
-xung kích, bụi, đá văng; vết nứt còn khoảng 1,8 giây). Vết nứt đặt tại bone
-`fx_impact` của Spine lúc chạm đất (`slam_impact_bone`), nên vẫn khớp khi đổi kích
-thước cua. Wind-up rung nhẹ và mỗi bước lao rung 3,5 px. Sau đòn Elite đứng lại
-`slam_recovery_duration` để player phản công. Hitbox slam riêng là cylinder bán
-kính 2,4 m, cao 2 m (`Direction/ActiveHitBox/CollisionShape3D` trong scene Elite).
-Tại frame va đập, hitbox được đặt ở cùng điểm càng với vết nứt, lấy mẫu va chạm
-ngay rồi bật trong `slam_active_duration`. Wind-up, charge và recovery không gây
-damage; Hit/Death ngắt đòn sẽ tắt hitbox và phục hồi transform ban đầu.
+Slam của EliteCrab (`EliteCrabCharge`, nhóm **Slam** và **Impact Feel**):
+
+- Nếu đã đứng đúng tầm càng, Elite bỏ bước lấy đà và chạy thẳng clip `attack`
+  (action `slam`). Nếu chưa đúng tầm, báo đòn 0,6 giây; cập nhật mục tiêu ở phần đầu
+  nhưng khóa đường đi trong 0,25 giây cuối trước khi bắt đầu di chuyển.
+- Điểm đứng lấy từ tầm thật của bone `fx_impact`, lệch ngang so với player;
+  không chạy vào chính tâm player rồi đập quá đầu. Đứng quá sát thì lùi lấy tầm,
+  player ở trên/dưới thì đi chéo lấy góc. Tốc độ bằng 3,2 lần `move_speed` (5,76 m/s).
+- Khi dừng, quay về phía càng đã dự định đánh, kể cả vừa lùi ra xa player.
+  Sau khi bắt đầu clip đập thì giữ nguyên hướng, không quay theo player vừa né qua.
+  Vòng đỏ báo đúng tâm và bán kính hitbox 1,9 m, có nền mực đỏ mờ, viền sáng,
+  các vạch khắc và vòng đếm ngược co vào trong. Biên ngoài giữ nguyên theo hitbox.
+  Tâm này khóa tới lúc va đập,
+  dùng chung cho hitbox và VFX, không bám theo player hoặc dao động của art.
+- Slam bắt đầu ở 0,25 giây trong clip attack, gây damage sau 0,45 giây: vẫn khớp
+  frame càng chạm đất ở 0,7 giây. Damage là 1 HP (trước đây 2), active 0,18 giây,
+  hồi phục 0,85 giây để phản công, rồi cooldown 1,8 giây.
+- Dưới hoặc bằng 50% HP: nếu player vẫn đúng tầm, đập bồi tối đa một lần,
+  sau 0,55 giây nghỉ tính từ lúc hết active. Chạy lại toàn bộ action `slam` và vòng
+  đỏ riêng; player thoát khỏi tầm thì kết thúc chuỗi. Sinh trứng vẫn chỉ một lần.
+- Rung va đập 8 px, dư chấn 3 px, bước lao 1,5 px; hitstop 0,07 giây.
+  `crab_slam_impact.tscn` giữ vết nứt, sóng xung kích, bụi và đá tại điểm đã báo.
+- Wind-up, charge và recovery không gây damage. Hit/Death/sinh trứng ngắt đòn sẽ
+  tắt hitbox, xóa mọi dấu báo và phục hồi transform hitbox ban đầu.
+
 Crab thường kẹp càng bằng state `Attack` (`CrabAttack`): `CrabPatrol` dẫn nó tới điểm
 cách Foxy `attack_spacing_meters` theo chiều ngang (càng chỉ vung ngang), rồi kẹp khi
 hết `attack_cooldown_seconds`. Contact damage luôn tắt theo cấu hình mặc định
@@ -120,13 +143,25 @@ của cả Crab và Elite Crab. Damage, rung và vết nứt
 (`crab_slam_impact.tscn` thu nhỏ) xảy ra ở `impact_delay` (0,7 giây, lúc càng chạm
 đất trong clip) qua `Direction/ActiveHitBox`. EliteCrab kế thừa node này nhưng tắt
 đòn kẹp (`use_claw_attack = false`) và ghi đè kích thước hitbox cho slam.
-Trứng Elite chọn điểm rơi có nền và khoảng trống, có bóng, va chạm và 1 HP.
-Sau khi rơi, trứng chờ ấp và rung cảnh báo trước khi nở thành Crab thường.
-Trứng không nhận sát thương khi đang bay; sau khi rơi, đòn của player có thể phá
-trứng trước khi nở. Cả khi phá và khi nở đều tạo khói.
-Một đòn chí mạng không kích hoạt đợt trứng; trứng đã phóng vẫn nở nếu Elite chết.
+Khi còn tối đa 50% HP, EliteCrab thực hiện một đợt sinh trứng: gồng 0,9 giây với
+pulse cam đỏ và vòng báo ổ trứng; bung bụi vỏ, tia sáng và rung nhẹ khi phóng. Các
+trứng xuất phát cách nhau `egg_launch_stagger_seconds` (0,16 giây), bay vồng cao,
+lượn và nghiêng nhẹ, kéo theo vệt cam. Chỗ đáp có vòng đánh dấu từ trước khi phóng.
+Sau đợt phóng, Elite hồi phục 0,7 giây rồi quay lại tấn công. Hit/stun trước lúc
+phóng cho phép thử lại sau hồi phục; đã phóng thì không sinh thêm đợt thứ hai.
+
+Trứng chọn điểm rơi có nền và khoảng trống, có bóng và 1 HP. Trong lúc chờ phóng
+hoặc đang bay, trứng không chặn thân nhân vật và không nhận sát thương. Khi đáp,
+trứng ép/nảy, bung hạt vỏ, bật va chạm và bắt đầu ấp 3 giây theo scene Elite.
+Trong 0,7 giây cuối, trứng rung, phồng và chớp cam trước khi nở thành Crab thường;
+cua con nhận mục tiêu của Elite nếu còn hợp lệ. Player có thể đánh vỡ trứng sau
+khi đáp để ngăn cua con. Phá trứng và nở đều bung vỏ, xung sáng và khói.
+Một đòn chí mạng không kích hoạt đợt trứng. Trứng đã bay vẫn nở nếu Elite chết;
+trứng đang chờ phóng bị hủy. Vệt bay và dấu đáp được dọn khi trứng biến mất hoặc
+rời phòng. `CrabBroodVfx` và `crab_brood_ring.gdshader` sở hữu hiệu ứng ổ trứng.
 Số trứng, bán kính rải, thời gian bay, thời gian ấp, thời gian cảnh báo và độ rung
-được cấu hình trên Elite trong nhóm **Elite Crab Eggs**.
+được cấu hình trên Elite trong nhóm **Elite Crab Eggs**; nhịp gồng/hồi phục nằm
+trên state **EggSpawn**. Hiệu ứng báo vị trí không gây sát thương.
 
 Mọi elite có 12 HP, 2 attack damage, 50% kháng hất văng và rơi đúng item của enemy thường với số lượng gấp ba.
 Nhận diện thường trực là một overlay shader xanh-trắng trực tiếp trên `Visual/Sprite3D`: mười hai đốm sáng
@@ -235,6 +270,11 @@ dùng `EnemyData` riêng cho stat và chỉ override collider, state và present
 `EliteFeedback` là component presentation tái sử dụng cho overlay ánh sáng gắn trên sprite gốc, telegraph
 pulse trên sprite gốc, một vòng cảnh báo attack-only trên mặt đất và khói di chuyển; state riêng chỉ bật/tắt
 telegraph, còn `EnemyBase` không biết hoặc không quyết định elite.
+
+Elite có thêm các đốm sáng tím với lõi hổ phách bay chậm quanh thân qua
+`EliteFeedback`. Hiệu ứng dùng chung cho sprite và Spine, tự căn chiều cao theo
+artwork, giữ depth test và tắt khi chết, ẩn hoặc chui xuống đất. Có thể chỉnh
+`aura_color` và `aura_strength` trong Inspector; hiệu ứng không thay đổi combat.
 
 `EliteCrab`, `EliteHermitCrab` và `EliteBarrel` đều có 12 HP, 2 damage và 50% kháng hất văng.
 

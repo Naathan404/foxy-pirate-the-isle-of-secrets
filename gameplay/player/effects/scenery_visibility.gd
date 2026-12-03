@@ -1,0 +1,206 @@
+extends Node
+## Fades foreground scenery that covers Foxy's upper body, independent of collision.
+
+const WIND_PATH := "res://world/objects/destructible_wind.gdshader"
+const UPRIGHT_PATH := "res://world/objects/destructible_wind_upright.gdshader"
+const FADE_SHADER := preload("res://world/objects/scenery_fade.gdshader")
+const UPRIGHT_FADE_SHADER := preload("res://world/objects/scenery_fade_upright.gdshader")
+const DEPTH_MARGIN_METERS := 0.05
+const RESTORE_EPSILON := 0.001
+const OCCLUSION_HOLD_MILLISECONDS := 120
+
+@export var actor: Node3D
+@export var visual: Node3D
+@export_range(0.1, 0.8, 0.05) var occluding_opacity := 0.3
+@export_range(0.05, 1.0, 0.01, "suffix:s") var fade_seconds := 0.18
+
+var _sprites: Array[Sprite3D] = []
+var _fading: Dictionary[Sprite3D, Dictionary] = {}
+var _alpha_masks: Dictionary[Texture2D, BitMap] = {}
+
+
+func _ready() -> void:
+	process_priority = 110
+	get_tree().node_added.connect(_on_node_added)
+	_scan.call_deferred(get_tree().current_scene)
+
+
+func _exit_tree() -> void:
+	for sprite in _fading:
+		if is_instance_valid(sprite):
+			_restore(sprite, _fading[sprite])
+
+
+func _process(delta: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null or not is_instance_valid(actor) or not is_instance_valid(visual):
+		return
+	var probes: PackedVector3Array = visual.get_occlusion_probes(camera)
+	for index in range(_sprites.size() - 1, -1, -1):
+		var sprite := _sprites[index]
+		if not is_instance_valid(sprite):
+			_sprites.remove_at(index)
+			continue
+		var covers := sprite.is_visible_in_tree() and _covers_player(sprite, camera, probes)
+		if covers and not _fading.has(sprite):
+			_begin_fade(sprite)
+		if not _fading.has(sprite):
+			continue
+		var state: Dictionary = _fading[sprite]
+		if covers:
+			state.last_occluded = Time.get_ticks_msec()
+		elif sprite.is_visible_in_tree():
+			covers = Time.get_ticks_msec() - state.last_occluded < OCCLUSION_HOLD_MILLISECONDS
+		var target := occluding_opacity if covers else 1.0
+		state.opacity = move_toward(state.opacity, target, delta / fade_seconds)
+		_apply_opacity(sprite, state)
+		if not covers and state.opacity >= 1.0 - RESTORE_EPSILON:
+			_restore(sprite, state)
+			_fading.erase(sprite)
+
+
+func _on_node_added(node: Node) -> void:
+	if node is Sprite3D:
+		_register.call_deferred(node)
+
+
+func _scan(node: Node) -> void:
+	if not is_instance_valid(node):
+		return
+	if node is Sprite3D:
+		_register(node)
+	for child in node.get_children():
+		_scan(child)
+
+
+func _register(node: Node) -> void:
+	if not is_instance_valid(node) or not node is Sprite3D or _sprites.has(node):
+		return
+	var sprite := node as Sprite3D
+	if sprite.billboard == BaseMaterial3D.BILLBOARD_DISABLED or sprite.texture == null:
+		return
+	var ancestor: Node = sprite
+	var scenery := false
+	while ancestor != null:
+		if ancestor == actor or ancestor is BaseNpc or ancestor is EnemyBase:
+			return
+		if ancestor.scene_file_path.begins_with("res://gameplay/"):
+			return
+		if ancestor.is_in_group(&"keep_opaque"):
+			return
+		scenery = scenery or ancestor.scene_file_path.begins_with("res://world/")
+		ancestor = ancestor.get_parent()
+	if not scenery:
+		return
+	var material := sprite.material_override as ShaderMaterial
+	if sprite.material_override != null:
+		if material == null or material.shader.resource_path not in [WIND_PATH, UPRIGHT_PATH]:
+			return
+	_sprites.append(sprite)
+	sprite.tree_exiting.connect(_unregister.bind(sprite))
+
+
+func _unregister(sprite: Sprite3D) -> void:
+	if _fading.has(sprite):
+		_restore(sprite, _fading[sprite])
+		_fading.erase(sprite)
+	_sprites.erase(sprite)
+
+
+func _covers_player(sprite: Sprite3D, camera: Camera3D, probes: PackedVector3Array) -> bool:
+	if camera.is_position_behind(sprite.global_position):
+		return false
+	var scale_world := sprite.global_basis.get_scale()
+	var item := sprite.get_item_rect()
+	# Native Sprite3D rects use Y up, while texture UVs use Y down.
+	item.position.y = -item.end.y
+	var reach := item.size.length() * sprite.pixel_size * maxf(scale_world.x, scale_world.y)
+	if actor.global_position.distance_to(sprite.global_position) > reach:
+		return false
+	var right := camera.global_basis.x * scale_world.x
+	var up := camera.global_basis.y * scale_world.y
+	var center := sprite.global_position
+	var sprite_depth := -camera.to_local(center).z
+	for probe in probes:
+		if -camera.to_local(probe).z <= sprite_depth + DEPTH_MARGIN_METERS:
+			continue
+		var pixel := camera.unproject_position(probe)
+		var ray_origin := camera.project_ray_origin(pixel)
+		var ray_direction := camera.project_ray_normal(pixel)
+		var plane := Plane(camera.global_basis.z, center)
+		var intersection: Variant = plane.intersects_ray(ray_origin, ray_direction)
+		if intersection == null:
+			continue
+		var relative: Vector3 = intersection - center
+		var image_point := (
+			Vector2(
+				relative.dot(right.normalized()) / scale_world.x,
+				-relative.dot(up.normalized()) / scale_world.y
+			)
+			/ sprite.pixel_size
+		)
+		if not item.has_point(image_point):
+			continue
+		var uv := (image_point - item.position) / item.size
+		if _opaque_pixel(sprite, uv):
+			return true
+	return false
+
+
+func _opaque_pixel(sprite: Sprite3D, uv: Vector2) -> bool:
+	var texture := sprite.texture
+	if not _alpha_masks.has(texture):
+		var image := texture.get_image()
+		if image.is_compressed():
+			image.decompress()
+		var mask := BitMap.new()
+		mask.create_from_image_alpha(image, 0.5)
+		_alpha_masks[texture] = mask
+	if sprite.flip_h:
+		uv.x = 1.0 - uv.x
+	if sprite.flip_v:
+		uv.y = 1.0 - uv.y
+	var frame := Vector2(sprite.frame % sprite.hframes, sprite.frame / sprite.hframes)
+	var texture_point := Vector2i(
+		(frame + uv) * Vector2(texture.get_size()) / Vector2(sprite.hframes, sprite.vframes)
+	)
+	var mask: BitMap = _alpha_masks[texture]
+	texture_point = texture_point.clamp(Vector2i.ZERO, mask.get_size() - Vector2i.ONE)
+	return mask.get_bitv(texture_point)
+
+
+func _begin_fade(sprite: Sprite3D) -> void:
+	var material := sprite.material_override as ShaderMaterial
+	var state := {
+		"opacity": 1.0,
+		"color": sprite.modulate,
+		"cut": sprite.alpha_cut,
+		"last_occluded": Time.get_ticks_msec(),
+	}
+	if material != null:
+		state.shader = material.shader
+		material.shader = (
+			UPRIGHT_FADE_SHADER if material.shader.resource_path == UPRIGHT_PATH else FADE_SHADER
+		)
+	else:
+		sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+	_fading[sprite] = state
+
+
+func _apply_opacity(sprite: Sprite3D, state: Dictionary) -> void:
+	if state.has("shader"):
+		(sprite.material_override as ShaderMaterial).set_shader_parameter(
+			"scenery_opacity", state.opacity
+		)
+	else:
+		var color: Color = state.color
+		color.a *= state.opacity
+		sprite.modulate = color
+
+
+func _restore(sprite: Sprite3D, state: Dictionary) -> void:
+	if state.has("shader"):
+		(sprite.material_override as ShaderMaterial).shader = state.shader
+	else:
+		sprite.modulate = state.color
+		sprite.alpha_cut = state.cut

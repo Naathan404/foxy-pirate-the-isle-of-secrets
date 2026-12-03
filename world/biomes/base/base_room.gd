@@ -18,6 +18,11 @@ const PLAYER_BOUNDARIES_NAME := &"GroundBoundaries"
 const ENEMY_BOUNDARIES_NAME := &"EnemyGroundBoundaries"
 ## Slack around floor bounds so edges that merely touch another floor are still tested.
 const EDGE_BOUNDS_MARGIN := 0.01
+const GROUND_BOUNDARY_HEIGHT_METERS := 6.0
+const GROUND_BOUNDARY_FLOOR_OVERLAP_METERS := 0.05
+const GROUND_BOUNDARY_CENTER_HEIGHT_METERS := (
+	GROUND_BOUNDARY_HEIGHT_METERS * 0.5 - GROUND_BOUNDARY_FLOOR_OVERLAP_METERS
+)
 ## A fall is only read as one past this downward speed, so the first tick off a ledge or a
 ## landing bump does not count.
 const VOID_FALL_MIN_SPEED := 1.0
@@ -54,11 +59,16 @@ const ENEMY_VOID_PROBE_METERS := 8.0
 ## Enemies killed in this room may drop their charm loot. Item, gold and note drops are not
 ## affected.
 @export var enemy_charm_drops: bool = true
+## Limits each destructible's loot roll in resource-scarce locations such as the hub.
+@export_range(0.0, 1.0, 0.01) var destructible_drop_chance_cap: float = 1.0
 
 @export_group("Ground boundaries")
 ## Openings in room-local X/Z coordinates, for example at moving platform docks.
 @export var boundary_openings: Array[Rect2] = []
 @export var boundary_enabled: bool = true
+## Keep the pier inside the boundary during a raid when physical gates block its far end.
+## Otherwise a new wall at the island shore can trap a player pushed onto the pier.
+@export var locked_exit_paths_walkable: bool = false
 # //NLVP sửa: Bật biên kín cho quái trong Inspector.
 ## Chặn quái ra khỏi nền đảo và đi lên các path.
 @export var enemy_boundary_enabled: bool = false
@@ -232,10 +242,7 @@ func _has_ground_below(
 	point: Vector3, mask: int, exclude: Array[RID] = [], depth: float = VOID_PROBE_METERS
 ) -> bool:
 	var query := PhysicsRayQueryParameters3D.create(
-		point + Vector3.UP * VOID_PROBE_LIFT_METERS,
-		point + Vector3.DOWN * depth,
-		mask,
-		exclude
+		point + Vector3.UP * VOID_PROBE_LIFT_METERS, point + Vector3.DOWN * depth, mask, exclude
 	)
 	return not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
@@ -301,7 +308,7 @@ func track_object(node: Node) -> void:
 			enemy.died.connect(registry.mark_cleared.bind(scene_file_path, key, _state_cycle))
 
 
-## Close the island's player boundary and disable transitions without hiding paths.
+## Disable transitions and close the island boundary unless locked paths remain walkable.
 func set_exits_locked(locked: bool) -> void:
 	if _exits_locked == locked:
 		return
@@ -410,7 +417,7 @@ func queue_boundary_rebuild() -> void:
 
 
 ## Generate walls along the exposed edges of the floors. Paths are
-## included only while open, so their overlap with the ground remains walkable.
+## included while open, or during a lock when physical gates own the exit blocking.
 func _rebuild_ground_boundaries() -> void:
 	_boundary_rebuild_queued = false
 	# //NLVP sửa: Dọn cả hai lớp biên trước khi dựng lại.
@@ -433,7 +440,11 @@ func _rebuild_ground_boundaries() -> void:
 	if not boundary_enabled:
 		return
 	for entry in [["UpPath", UP], ["RightPath", RIGHT], ["DownPath", DOWN], ["LeftPath", LEFT]]:
-		if not _exits_locked and (open_exits & entry[1]) and not (_sealed_exits & entry[1]):
+		if (
+			(not _exits_locked or locked_exit_paths_walkable)
+			and (open_exits & entry[1])
+			and not (_sealed_exits & entry[1])
+		):
 			_collect_floors(get_node_or_null("Exits/%s/StaticBody3D" % entry[0]), floors)
 	_create_ground_boundaries(
 		PLAYER_BOUNDARIES_NAME, CombatLayers.PLAYER_BOUNDARY, floors, boundary_openings
@@ -584,11 +595,13 @@ func _add_boundary(
 			return
 	var wall := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(start.distance_to(end), 3.0, 0.15)
+	box.size = Vector3(start.distance_to(end), GROUND_BOUNDARY_HEIGHT_METERS, 0.15)
 	wall.shape = box
 	wall.rotation.y = -(end - start).angle()
 	wall.position = Vector3(
-		midpoint.x + outward.x * 0.075, top + 1.45, midpoint.y + outward.y * 0.075
+		midpoint.x + outward.x * 0.075,
+		top + GROUND_BOUNDARY_CENTER_HEIGHT_METERS,
+		midpoint.y + outward.y * 0.075
 	)
 	walls.add_child(wall)
 

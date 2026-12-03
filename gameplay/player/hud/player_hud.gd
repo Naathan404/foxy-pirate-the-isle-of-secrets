@@ -24,6 +24,7 @@ var _poison_displayed: bool = false
 @onready var weapon_icon: TextureRect = $ChaosControl/WeaponFrame/WeaponIcon
 @onready var ammo_label: Label = $ChaosControl/AmmoLabel
 @onready var chaos_indicator: ChaosIndicatorFeedback = $ChaosControl/TextureRect
+@onready var chaos_ready_prompt: ChaosReadyPrompt = $ChaosControl/ReadyPrompt
 
 
 func _ready() -> void:
@@ -47,11 +48,13 @@ func _ready() -> void:
 	if is_instance_valid(chaos):
 		chaos.chaos_changed.connect(chaos_arc.set_stat)
 	chaos_indicator.bind_components(chaos, weapon_controller, _player)
+	chaos_ready_prompt.bind_components(chaos, weapon_controller, _player)
 	# Player khởi tạo chỉ số sau khi các node con ready, nên sync ở cuối frame.
 	_sync_stats.call_deferred()
 	equipment.bind_manager.call_deferred(charm_socket_manager)
 
 	if is_instance_valid(potion_component):
+		equipment.bind_potions(potion_component)
 		potion_component.equipped_potion_changed.connect(_on_equipped_potion_changed)
 		potion_component.secondary_potion_changed.connect(_on_secondary_potion_changed)
 		potion_component.potion_used.connect(equipment.feedback_potion_used)

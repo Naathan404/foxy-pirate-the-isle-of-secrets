@@ -22,3 +22,11 @@ After a new export, rename the `.skel` to `.skel38`, convert again and run a God
 
 Size: `spine_pixel_size = 0.0032` (about 2.1 m wide, 1.9 m tall) with `lift_meters = 0.125`,
 because the legs reach below the skeleton root.
+
+## Ground depth
+
+`ground_depth_enabled` is enabled on the Hermit Crab visual and inherited by the
+Elite. `SpineGroundDepth` clamps below-root artwork depth to the visual's foot
+plane, so the floor cannot cut off low attack frames or additive effects.
+The projected artwork, attack timing and collision stay unchanged; foreground
+props and actors still depth-test normally and native shadows remain enabled.

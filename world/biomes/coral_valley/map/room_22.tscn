@@ -37,19 +37,26 @@
 [ext_resource type="PackedScene" path="res://world/gimmick/flat_tide/tide_lever.tscn" id="tide_lever"]
 [ext_resource type="Shader" uid="uid://ddkgna0vceam3" path="res://world/gimmick/flat_tide/flat_tide_volume.gdshader" id="tide_volume_shader"]
 [ext_resource type="Script" uid="uid://cfpb5jdg1myr3" path="res://world/gimmick/flat_tide/flat_tide_zone.gd" id="tide_zone_script"]
+[ext_resource type="Script" path="res://world/gimmick/storm/storm_director.gd" id="gx_director"]
+[ext_resource type="Resource" path="res://world/gimmick/storm/profiles/rod_lightning.tres" id="gx_profile"]
+[ext_resource type="PackedScene" path="res://world/gimmick/storm/lightning_rod.tscn" id="gx_rod"]
+[ext_resource type="Shader" uid="uid://cql5r6tv66hni" path="res://world/components/arena_darkness.gdshader" id="gx_dark"]
+[ext_resource type="PackedScene" path="res://world/effects/weather/storm_weather.tscn" id="gx_weather"]
 
 [sub_resource type="Environment" id="Environment_gkaja"]
 resource_local_to_scene = true
 background_mode = 1
-background_color = Color(0.1, 0.02, 0.03, 1)
+background_color = Color(0.05, 0.012, 0.02, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.68, 0.5, 0.48, 1)
-ambient_light_energy = 0.62
+ambient_light_color = Color(0.5, 0.42, 0.46, 1)
+ambient_light_energy = 0.5
 tonemap_mode = 2
 tonemap_white = 6.0
 glow_enabled = true
 glow_intensity = 0.6
 glow_strength = 0.9
+adjustment_enabled = true
+adjustment_saturation = 0.78
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_water"]
 seed = 77
@@ -71,24 +78,24 @@ shader_parameter/shore_rect = Vector4(-26.6199, -30.0172, 53.449, 63.5962)
 shader_parameter/shore_reach_meters = 8.0
 shader_parameter/surface_height_meters = 0.252
 shader_parameter/water_noise = SubResource("NoiseTexture2D_water")
-shader_parameter/deep_color = Color(0.1, 0.02, 0.03, 1)
-shader_parameter/lagoon_color = Color(0.38, 0.06, 0.07, 1)
-shader_parameter/shallow_color = Color(0.72, 0.2, 0.16, 1)
-shader_parameter/reef_color = Color(0.25, 0.06, 0.1, 1)
-shader_parameter/caustic_color = Color(1, 0.62, 0.42, 1)
-shader_parameter/foam_color = Color(1, 0.88, 0.8, 1)
+shader_parameter/deep_color = Color(0.05, 0.012, 0.02, 1)
+shader_parameter/lagoon_color = Color(0.22, 0.04, 0.06, 1)
+shader_parameter/shallow_color = Color(0.46, 0.13, 0.13, 1)
+shader_parameter/reef_color = Color(0.16, 0.04, 0.07, 1)
+shader_parameter/caustic_color = Color(0.86, 0.56, 0.46, 1)
+shader_parameter/foam_color = Color(0.9, 0.82, 0.8, 1)
 shader_parameter/caustic_world_size_meters = 9.0
 shader_parameter/caustic_speed = 0.05
-shader_parameter/caustic_strength = 0.26
+shader_parameter/caustic_strength = 0.12
 shader_parameter/reef_world_size_meters = 26.0
 shader_parameter/reef_coverage = 0.32
-shader_parameter/reef_strength = 0.35
+shader_parameter/reef_strength = 0.3
 shader_parameter/foam_width_meters = 0.3
 shader_parameter/swash_meters = 0.25
 shader_parameter/swash_speed = 0.9
 shader_parameter/ring_spacing_meters = 2.6
 shader_parameter/ring_speed_meters_per_second = 0.45
-shader_parameter/ring_strength = 0.22
+shader_parameter/ring_strength = 0.28
 shader_parameter/rock_color = Color(0.3, 0.27, 0.32, 1)
 shader_parameter/rock_light_color = Color(0.56, 0.5, 0.53, 1)
 shader_parameter/rock_ink_color = Color(0.21, 0.13, 0.15, 1)
@@ -152,11 +159,11 @@ shader = ExtResource("sand_shader")
 shader_parameter/sand_texture = ExtResource("sand_texture")
 shader_parameter/alpha_cutoff = 0.5
 shader_parameter/cloud_noise = ExtResource("cloud_noise")
-shader_parameter/cloud_world_size_meters = 48.0
-shader_parameter/cloud_velocity_meters_per_second = Vector2(0.9, 0.35)
-shader_parameter/cloud_coverage = 0.45
-shader_parameter/cloud_softness = 0.18
-shader_parameter/cloud_shadow_strength = 0.48
+shader_parameter/cloud_world_size_meters = 40.0
+shader_parameter/cloud_velocity_meters_per_second = Vector2(2.2, 0.8)
+shader_parameter/cloud_coverage = 0.6
+shader_parameter/cloud_softness = 0.22
+shader_parameter/cloud_shadow_strength = 0.55
 
 [sub_resource type="FastNoiseLite" id="TideNoiseSource"]
 noise_type = 3
@@ -236,12 +243,12 @@ metadata/_custom_type_script = "uid://juar8i43t1me"
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_oao01"]
 resource_local_to_scene = true
 shader = ExtResource("grade_shader")
-shader_parameter/exposure = 1.0
-shader_parameter/saturation = 1.02
-shader_parameter/shadow_tint = Color(1, 0.9, 0.92, 1)
-shader_parameter/highlight_tint = Color(1.1, 0.95, 0.86, 1)
-shader_parameter/vignette_color = Color(0.14, 0.02, 0.03, 1)
-shader_parameter/vignette_strength = 0.36
+shader_parameter/exposure = 0.88
+shader_parameter/saturation = 0.8
+shader_parameter/shadow_tint = Color(0.86, 0.9, 1.02, 1)
+shader_parameter/highlight_tint = Color(1.02, 0.94, 0.92, 1)
+shader_parameter/vignette_color = Color(0.06, 0.01, 0.02, 1)
+shader_parameter/vignette_strength = 0.4
 
 [sub_resource type="Resource" id="RaidW1_1"]
 script = ExtResource("raid_spawn")
@@ -340,6 +347,21 @@ spawns = Array[ExtResource("raid_spawn")]([SubResource("RaidW3_1"), SubResource(
 [sub_resource type="BoxShape3D" id="RaidEntryArea"]
 size = Vector3(18, 5, 34)
 
+[sub_resource type="ShaderMaterial" id="gx_dark_material"]
+render_priority = 100
+shader = ExtResource("gx_dark")
+shader_parameter/darkness_color = Color(0.004, 0.009, 0.015, 1)
+shader_parameter/center = Vector2(0.1, 0.6)
+shader_parameter/inner_radii = Vector2(17.5, 20.0)
+shader_parameter/fade_meters = 20.0
+shader_parameter/fade_curve = 0.8
+shader_parameter/max_darkness = 1.0
+shader_parameter/clear_corridor = Vector4(-34, -4, 34, 4)
+shader_parameter/corridor_feather = 12.0
+shader_parameter/corridor_darkness = 0.18
+
+[sub_resource type="QuadMesh" id="gx_dark_quad"]
+
 [node name="room_22" unique_id=2133176597 instance=ExtResource("1_base")]
 editor_description = "Raid Dap Thuy Trieu (red): locked raid in three tide lanes (west, north, east). Each lane has a sluice lever (TideLever) that floods it at once; the surge stuns every enemy in the lane. Three scripted waves fill the lanes. Clearing it opens both piers and spawns the raid chest."
 open_exits = 10
@@ -351,10 +373,10 @@ environment = SubResource("Environment_gkaja")
 
 [node name="DirectionalLight3D" parent="General" parent_id_path=PackedInt32Array(461960862) index="1" unique_id=1545493744]
 transform = Transform3D(0.38176, 0.569032, -0.728328, 0, 0.788011, 0.615661, 0.924261, -0.235035, 0.300831, 0, 14, 12)
-light_color = Color(1, 0.82, 0.68, 1)
-light_energy = 1.1
+light_color = Color(0.8, 0.74, 0.78, 1)
+light_energy = 0.72
 shadow_enabled = true
-shadow_opacity = 0.65
+shadow_opacity = 0.5
 directional_shadow_mode = 0
 directional_shadow_max_distance = 45.0
 
@@ -607,6 +629,38 @@ stages = [NodePath("../Stage")]
 gates = [NodePath("../../WestGate"), NodePath("../../EastGate")]
 reward_chest_scene = ExtResource("raid_chest")
 reward_position = Vector3(0, 0.252, 2)
+
+[node name="RodWest" parent="." instance=ExtResource("gx_rod")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0.252, -4.5)
+
+[node name="RodNorth" parent="." instance=ExtResource("gx_rod")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0.252, -10.0)
+
+[node name="RodEast" parent="." instance=ExtResource("gx_rod")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0.252, -4.5)
+
+[node name="Storm" type="Node3D" parent="." node_paths=PackedStringArray("stage", "rods")]
+editor_description = "Joins on the last wave: sluice levers or lure elites to a rod."
+script = ExtResource("gx_director")
+profile = ExtResource("gx_profile")
+targeting = 1
+stage = NodePath("../Raid/Stage")
+first_wave = 3
+initial_delay_seconds = 3.0
+min_interval_seconds = 6.0
+max_interval_seconds = 8.0
+rods = [NodePath("../RodWest"), NodePath("../RodNorth"), NodePath("../RodEast")]
+
+[node name="Weather" parent="." node_paths=PackedStringArray("storm", "sun") instance=ExtResource("gx_weather")]
+storm = NodePath("../Storm")
+sun = NodePath("../General/DirectionalLight3D")
+
+[node name="RoomDarkness" type="MeshInstance3D" parent="."]
+editor_description = "Storm dark around the dam; both piers stay dimly lit."
+material_override = SubResource("gx_dark_material")
+cast_shadow = 0
+custom_aabb = AABB(-500, -500, -500, 1000, 1000, 1000)
+mesh = SubResource("gx_dark_quad")
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

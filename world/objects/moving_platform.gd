@@ -160,6 +160,20 @@ func is_targeting_end() -> bool:
 	return _target_end
 
 
+## Travels forward around the closed route until it rests on marker `index`. Refused (false)
+## while moving or when already resting there, so a shore lever never sends the platform away.
+func request_route_marker(index: int) -> bool:
+	if _moving or _route_markers.size() < 2:
+		return false
+	var steps := posmod(index - _route_index, _route_markers.size())
+	return _queue_route_steps(steps)
+
+
+## Index of the route marker the platform last reached, or -1 in endpoint mode.
+func get_route_index() -> int:
+	return _route_index if not _route_markers.is_empty() else -1
+
+
 ## Finish the current edge, then stay at that marker. Repeated hits are harmless.
 func request_route_stop() -> void:
 	_route_looping = false

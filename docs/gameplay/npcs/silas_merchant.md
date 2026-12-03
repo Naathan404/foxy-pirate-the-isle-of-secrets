@@ -8,7 +8,7 @@ interaction, physics/FSM, and Dialogic lifecycle.
 
 | Component | Responsibility |
 | --- | --- |
-| `gameplay/npcs/silas/silas_npc.tscn` | Scene, colliders, and sprite animations. |
+| `gameplay/npcs/silas/silas_npc.tscn` | Scene, colliders, and Spine visual. |
 | `gameplay/npcs/silas/silas_npc.gd` | Merchant flow, animation, and interaction gating. |
 | `data/npcs/silas_npc_data.tres` | Dialogue timelines and zero movement speed. |
 | `data/merchants/silas_catalog.tres` | Offers, prices, and traded items/weapons. |
@@ -17,20 +17,29 @@ interaction, physics/FSM, and Dialogic lifecycle.
 `SilasNpcData` sets `move_speed = 0.0`. Silas does not move or change locations
 when the player interacts with him.
 
+Gathering materials Fiber, Pebble and Wood Log have a base buy price of 30 coins and
+a sell price of 1 coin per item. They participate in the normal rotating buy stock;
+Silas accepts their sale even when they are not in the current buy selection.
+
 ## 2. Interaction flow
 
 ```text
-Idle_close -> interaction -> Open (finish animation) -> Idle_Open
+sleep_idle -> interaction -> wake_up + greeting -> talk_loop
   |-- first meeting -> mark met_silas -> open shop
   `-- returning greeting          -> open shop
 
-Close shop -> farewell -> Close (finish animation) -> Idle_close
+Close shop -> farewell -> wake_to_sleep -> sleep_idle
 ```
 
-The player is blocked during `Open`; dialogue begins when that animation finishes.
-`Idle_Open` runs during dialogue and while the shop is open. After farewell,
-`Close` finishes, then Silas returns to `Idle_close` at the same position and
-can be interacted with again.
+Dialogue begins immediately while `wake_up` plays at authored speed. Native Spine
+queues blend into `talk_loop`, which continues during dialogue and shopping.
+After farewell, `wake_to_sleep` finishes before interaction becomes available again.
+The fixed foot anchor and prompt position do not follow animated chest movements.
+
+The world visual (`silas_spine_visual.gd`) and live shop portrait (`silas_portrait.gd`)
+share `assets/spine/silas/silas_skeleton.tres`. The portrait fits the bounds of one
+full talk loop once, preserving scale and aspect ratio while the shop pauses gameplay.
+See the asset folder's README for the Spine 3.8-to-4.3 conversion command.
 
 ### Giao diện cửa hàng
 
@@ -53,6 +62,11 @@ Luật hiển thị:
   còn dòng gợi ý dưới nút ghi số món thực nhận hoặc giao ("You receive 15 Wooden
   Arrow."). Nút `+` dừng ở mức tối đa
   mà ví, chỗ trong túi hoặc giới hạn mang potion cho phép.
+- **Chọn nhanh số lượng:** hàng `Quick: 1 / 10 / 50 / MAX` đặt số gói ngay lập tức;
+  `− / +` vẫn chỉnh từng gói. Các mức vượt giới hạn hiện tại bị vô hiệu hóa.
+  MAX dùng giới hạn tiền, chỗ trong túi và mức tối đa 99 gói mỗi giao dịch;
+  ở tab Sell dùng số gói đang mang. Tổng giá/gợi ý cập nhật ngay, chỉ nút Buy/Sell
+  mới thực hiện giao dịch. Hàng chọn nhanh ẩn với món độc nhất hoặc hàng không giao dịch.
 - **Dòng phản hồi:** lý do bị chặn (thiếu vàng, túi hoặc túi potion đầy, bán
   theo gói, ví đầy) được ưu tiên trước kết quả giao dịch vừa rồi, rồi mới tới gợi
   ý. Thành công còn hiện toast ở cuối màn hình.
@@ -102,9 +116,9 @@ Xem thêm [item_data.md](../economy/item_data.md) cho contract đầy đủ.
 `silas_catalog.tres` is the source pool. All offers with `buy_price > 0` are
 eligible for the Buy tab. `guaranteed_buy_offer_ids` lists offers that appear on
 every visit. `random_buy_offer_count` draws that many distinct offers from the
-remaining pool once per play session; a value of `0` keeps the old behavior and
-shows every buy offer. The current setup always shows Wooden Arrow, its five-arrow
-bundle and the two small potions, then draws 12 of the 35 other offers. The pool includes the 11 sellable Passive Charms
+remaining pool at each restock; a value of `0` keeps the old behavior and
+shows every buy offer. The current setup always shows Wooden Arrow and the two small
+potions, then draws 9 other offers. The pool includes the 11 sellable Passive Charms
 (Gale Pace, Turtle Shell, Endurance Vessel, Life Steal, Double Strike, Chaos Collector,
 Backstabber, Crimson Band, Skull Cracker, Momentum Strike, Fortune Leaf), priced 100–200 G.
 
@@ -133,6 +147,37 @@ marks it stale and the next visit draws a new one (`SilasRestockSchedule` decide
 Between triggers the stock stays the same however often the player returns, so the player has
 to keep checking on Silas to catch new goods. New Game and Continue clear the stock and the
 visited areas. `SilasNpc.reroll_shop_stock()` and the debug button still force a redraw.
+
+### Dialogue and subtle restock feedback
+
+Silas is a stationary native giant hermit crab who escaped the Mist Curse through cunning.
+His chest-shell contains salvage from dead pirates; he values paying customers over their
+uniform, allegiance or curses. Dialogue stays in English to match the current game UI.
+
+`silas_npc_data.tres` configures the first-meeting timeline and three pools: 12 returning
+greetings, 3 fresh-shipment greetings and 6 farewells. The first meeting introduces Silas,
+his salvage trade and the suggestion to explore and check back. Returning lines cover the
+Mist Curse, his shell, dead pirates' Charms, gold and the changing stock. He never claims
+he will leave his stall. The existing single greeting/farewell paths remain fallbacks.
+
+`SilasProgressStore.next_dialogue_path` draws each pool without replacement and prevents an
+immediate repeat at the cycle boundary. Bags survive leaving/re-entering the room in the
+current session. New Game/Continue reset them; save formats are unchanged.
+
+The NPC resolves the visit's stock **before** choosing its greeting and holds that catalog
+until the shop opens. `has_new_shipment` compares sorted available offer IDs with the last
+catalog the player saw. A timer/area trigger alone, a no-op reroll, and the very first stock
+do not qualify. A changed catalog selects a shipment greeting and shows a red **New shipment**
+ink stamp beside the Buy section heading. Successfully opening the shop marks the stock seen;
+failed opens do not consume the notice. The stamp settles, holds briefly, then fades, and is
+dismissed when switching to Sell with either mouse or keyboard. Debug rerolls use the same
+comparison and stamp. There is no countdown or global restock popup.
+
+The Buy footnote reads: “New shores. Fresh salvage. Check back after your travels.”
+`silas_shipment_stamp.gd` exposes the hold/fade durations. Dialogue text lives in
+`dialog/npcs/silas/timelines/`; edit pool paths in `SilasNpcData` to extend the rotation.
+Dialogic registers the additional timelines in `project.godot` under
+`dialogic/directories/dtl_directory`.
 
 ## 5. Lưu hiện tại và cách reset
 

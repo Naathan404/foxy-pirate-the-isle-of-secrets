@@ -46,6 +46,7 @@ var _pending_collider: Object
 var _target: Node3D
 var _target_offset: Vector3
 var _contact_hit: bool = false
+var _fx: TideGrappleFx
 
 @onready var _visual: TideGrappleVisual = $TideGrappleVisual
 
@@ -89,6 +90,12 @@ func activate() -> bool:
 		_flight_start.distance_to(_destination) / maxf(0.01, hook_speed_units_per_second)
 	)
 	_visual.set_flight(_flight_start, _hook_position, context.direction, 0, 0.0, 0.2)
+	_fx = TideGrappleFx.new()
+	# World space: the attack node is turned to face the throw.
+	_fx.top_level = true
+	add_child(_fx)
+	_fx.global_transform = Transform3D.IDENTITY
+	_fx.cast(context.actor, _flight_start, context.direction.normalized())
 	set_physics_process(true)
 	return true
 
@@ -141,10 +148,21 @@ func _physics_process(delta: float) -> void:
 				0.1 if _contact_hit else 1.0
 			)
 			if progress >= 1.0:
+				if _fx != null:
+					_fx.caught(_hand_position())
 				_phase = FlightPhase.INACTIVE
 				set_physics_process(false)
 				completed.emit()
 				queue_free()
+
+	if _fx != null and _phase != FlightPhase.INACTIVE:
+		_fx.fly(
+			delta,
+			_hand_position(),
+			_hook_position,
+			_phase == FlightPhase.OUTBOUND,
+			_phase == FlightPhase.RETURNING
+		)
 
 
 func cancel() -> void:
@@ -230,7 +248,11 @@ func _arrive() -> void:
 	if collider is HurtBox and not is_instance_valid(_target):
 		collider = null
 	_contact_hit = collider != null
-	resolve_hit(collider, _hook_position - HAND_HEIGHT)
+	# Asked before the hit resolves: a shattered prop is gone afterwards.
+	var prop := _breakable_prop(collider) != null
+	var result := resolve_hit(collider, _hook_position - HAND_HEIGHT)
+	if _fx != null:
+		_fx.strike(_hook_position, _spectacle_for(result, prop))
 	if not _contact_hit:
 		_begin_return()
 		return
@@ -245,7 +267,19 @@ func _arrive() -> void:
 	_visual.set_flight(_hand_position(), _hook_position, context.direction, 1, 0.0, 0.05)
 
 
+func _spectacle_for(result: StringName, prop: bool) -> TideGrappleFx.Hit:
+	if not _contact_hit:
+		return TideGrappleFx.Hit.MISS
+	if prop:
+		return TideGrappleFx.Hit.PROP
+	if result in [RESULT_ACTOR_PULLED_LARGE, RESULT_ACTOR_PULLED_BOSS, RESULT_ACTOR_PULLED_TERRAIN]:
+		return TideGrappleFx.Hit.REEL_SELF
+	return TideGrappleFx.Hit.FOE
+
+
 func _begin_return() -> void:
+	if _fx != null and _contact_hit:
+		_fx.land()
 	_flight_start = _hook_position
 	_enter_phase(
 		FlightPhase.RETURNING,
@@ -258,7 +292,6 @@ func resolve_hit(collider: Object, hit_position: Vector3) -> StringName:
 	if collider == null or context == null or not is_instance_valid(context.actor):
 		grapple_resolved.emit(RESULT_MISS, null)
 		return RESULT_MISS
-	get_node("/root/ScreenShakeController").request(3.5, 0.12)
 	var prop := _breakable_prop(collider)
 	if prop != null:
 		_shatter(prop)
@@ -300,11 +333,7 @@ func _breakable_prop(collider: Object) -> DestructibleProp:
 
 func _shatter(prop: DestructibleProp) -> void:
 	prop.break_from_impact()
-	CharmVfx.spawn(get_parent(), _hook_position, CharmVfx.TIDE, 1.1)
-	CharmFeel.sound(self, CharmFeel.IMPACT_SOUND, _hook_position, -6.0, 0.9)
 	CharmFeel.local_hitstop(self, context.actor, null, 0.06)
-	CharmFeel.shake(self, 5.0, 0.14)
-	CharmFeel.flash(self, CharmVfx.TIDE, 0.07, 0.12)
 
 
 func _apply_damage(collider: Object, target: Node) -> void:
@@ -319,10 +348,7 @@ func _apply_damage(collider: Object, target: Node) -> void:
 			preload("res://assets/audio/combat/bow_impact.wav"), _hook_position, -8.0
 		)
 		context.damage_applied.emit(damage, target, applied_hp)
-		get_node("/root/HitstopController").request_local(context.actor, target as Node3D, 0.06)
-		CharmVfx.spawn(get_parent(), _hook_position, CharmVfx.TIDE, 0.9)
-		CharmFeel.shake(self, 5.0, 0.14)
-		CharmFeel.flash(self, CharmVfx.TIDE, 0.07, 0.12)
+		get_node("/root/HitstopController").request_local(context.actor, target as Node3D, 0.09)
 
 
 func _resolve_target_pull(target: Node) -> StringName:

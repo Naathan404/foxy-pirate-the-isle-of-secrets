@@ -34,12 +34,14 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Exclude Spine assets during validation
+      - name: Exclude Spine runtime assets during validation
         shell: bash
         run: |
-          # Keeps validation independent of the spine-godot import.
-          # Foxy's preview already falls back to sprites when Spine is unavailable.
-          touch assets/spine/.gdignore
+          # Actor rigs require Spine; their previews fall back to sprites in CI.
+          # main_menu contains ordinary PNGs used by the menu and loading screen.
+          # Its legacy authoring bundle already has its own tracked .gdignore.
+          find assets/spine -mindepth 1 -maxdepth 1 -type d ! -name main_menu \
+            -exec touch '{}/.gdignore' \;
       - name: Remove local Godot AI configuration
         shell: bash
         run: |

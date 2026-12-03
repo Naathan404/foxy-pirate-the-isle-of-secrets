@@ -5,6 +5,19 @@ Nguồn quy tắc hình ảnh duy nhất của Coral Valley. Phòng mẫu là
 xem [Coral Valley room layout](../world/coral_valley_layout.md). Chuẩn chung của thế giới xem
 [Ánh sáng Hub](../world/hub_atmosphere.md).
 
+## Bộ đá dùng chung
+
+Object **Stone** (`world/biomes/coral_valley/objects/stone.tscn`) dùng ảnh mới
+`assets/sprites/biomes/general/rock/rock_rounded.png`. Các Rock trang trí ở
+room_08, đá chắn raid, tường bí mật, trụ và bệ liên quan đến Tide Pearl tiếp
+tục dùng bộ đá xanh cũ; không thay chúng bằng bộ đá general.
+
+Khi đổi ảnh, căn phần alpha từ 0,5 trở lên: giữ đúng chiều rộng, chiều cao và
+tâm phần ảnh cũ bằng scale X/Y và offset riêng của Sprite3D. Không đổi scale
+node gốc, vị trí đặt object, collider, HP hay loot.
+Rong biển trong các file `beach_stone_7/8/10` và lớp đá ngầm thuộc nền không
+phải object đá, tiếp tục dùng art tương ứng.
+
 ## 1. Định hướng
 
 Coral Valley là bãi cát san hô giữa đầm phá, cùng thế giới với Hub nhưng có bản sắc riêng.
@@ -95,7 +108,7 @@ Coral Valley là bãi cát san hô giữa đầm phá, cùng thế giới với 
 
 18. Mọi thứ chuyển động đều chậm và nhẹ: bọt sóng vỗ, vòng sóng lan ra, caustics, bóng mây, bọt
     biển bay, đốm sáng biển, rong và san hô lay. Không thêm hiệu ứng nhấp nháy hoặc toàn màn hình
-    mới.
+    mới, trừ vùng thời tiết (quy tắc 45–47).
 
 ### Hiệu năng
 
@@ -199,7 +212,14 @@ room_15 `coral_rubble`, room_16 `tide_flats`, room_17 `tide_flats`, room_20 `roc
 room_21 `coral_rubble`, room_22 `rock_shelf`, Quiz room_04 `tide_flats` + `wrack_line`,
 room_09 `tide_flats`, room_18 `coral_rubble`, room_23 `ripple` + `wrack_line`, Trại room_07
 `ripple` + `wrack_line`, Boss room_08 `rock_shelf` + `wrack_line`, NPC room_19 `dunes`, Materials room_10
-`ripple`, room_14 `tide_flats`.
+`ripple`, room_14 `tide_flats`. Vòng mở rộng: room_25 `ripple` + `wrack_line`, room_26 `dunes` (hai
+đảo), room_27 `tide_flats` + `wrack_line`, room_28 `rock_shelf`, room_29 `tide_flats` + `wrack_line`,
+room_30 `rock_shelf` + `wrack_line`, room_31 `tide_flats`, room_32 `rock_shelf`, room_33 `ripple` +
+`wrack_line`, room_34 `rock_shelf`.
+
+Lớp `fulgurites` (`[x, z, bán kính]`) vẽ vết sét hóa thủy tinh: vệt cháy tỏa nhánh với lõi kính
+lấp lánh, nằm phẳng trên cát. Chỉ dùng ở vùng thời tiết có sét hoặc khe xỉ, và đặt đúng chỗ
+hazard đánh để người chơi đọc trước được.
 
 Phòng Materials lấy pattern theo tài nguyên của designer (room_10 dừa nên là Rừng dừa, room_14
 san hô nên là Rạn san hô), nên được trùng pattern đặc biệt với phòng kề (room_03; room_06 và
@@ -262,6 +282,16 @@ Bộ nguyên liệu có sẵn để ghép dấu ấn:
 | room_19 | NPC, Rừng dừa, `dunes` | Lùm cọ che chỗ Silas đứng, lá cọ và dừa rụng quanh quầy |
 | room_10 | Raid (2 đợt, không thưởng) giữ tài nguyên dừa, Rừng dừa, `ripple`, biển đỏ | Đống dừa rụng bên hai khúc gỗ ở góc đông bắc |
 | room_14 | Materials ốc mượn hồn và san hô, Rạn san hô, `tide_flats` | Cổng san hô khổng lồ: bốn khóm san hô scale 1,4–1,75 hai bên lối ra phải |
+| room_25 | Raid, Bãi thường, `ripple` + `wrack_line`, biển đỏ, mưa phùn | Đồn hàng dạt: vòng thùng hàng và gỗ trôi giữa đảo, ba vệt kéo bè từ ba bãi đổ bộ |
+| room_26 | Bè, `dunes` (hai đảo), mưa phùn | Hai xác bè vỡ nằm phẳng trên bãi nam của hai đảo |
+| room_27 | Dạy sét, Bãi thường, `tide_flats` + `wrack_line`, mưa phùn | Cột thu lôi giữa bãi, nền đầy vết sét hóa thủy tinh |
+| room_28 | Raid, Bãi thường, `rock_shelf`, biển đỏ, bão | Ba cột thu lôi xếp tam giác, vết sét dưới chân mỗi cột |
+| room_29 | Bè, `tide_flats` + `wrack_line`, bão | Hai bến bè có đèn bão |
+| room_30 | Phục kích, Bãi thường, `rock_shelf` + `wrack_line`, bão | Ba cụm thùng hàng buôn lậu làm chỗ nấp |
+| room_31 | Raid, Bãi thường, `tide_flats`, biển đỏ, bão | Mắt bão: vòng vết sét quanh tâm đảo |
+| room_32 | Phục kích, `rock_shelf`, khói than | Sân ngục: hai dãy song sắt (đoạn gỉ màu cam), cột xích, cờ Blubberbeard |
+| room_33 | NPC, `ripple` + `wrack_line`, khói than | Lò rèn hải tặc của Blubberbeard, buồng giam song sắt, Tortuga bị xích |
+| room_34 | Raid, `rock_shelf`, biển đỏ, khói than | Bãi xỉ: vết cháy khe xỉ xếp hàng, cờ Blubberbeard |
 
 ### Phòng kỳ quan
 
@@ -282,6 +312,28 @@ Một số phòng cố ý phá các quy tắc trên để tạo bất ngờ. Chi
     phía sau chân để chỉ lộ viền bọt nơi chân chạm nước. Phông nền phải chìm vào bóng tối
     (`ArenaDarkness`) để không lấn sân đánh: bắt đầu tối ngay sau dải nước nông, vòng ngoài gần
     như đen.
+
+### Vùng thời tiết
+
+Vòng mở rộng `25`–`34` chia thành ba vùng thời tiết (xem
+[các tuyến mở rộng](../world/coral_valley_expansion.md#ba-vùng-thời-tiết)). Đây là ngoại lệ có chủ
+đích cho quy tắc 18 và mục 4, như phòng kỳ quan.
+
+45. Phòng thuộc vùng thời tiết dùng đúng một preset `RoomWeather`
+    (`world/effects/weather/drizzle_weather.tscn`, `storm_weather.tscn`, `ember_weather.tscn`)
+    và chỉnh môi trường, nắng, nước, grade theo vùng trong scene phòng. Lớp phủ màn hình chỉ làm
+    tối/ấm và chớp khi có cú đánh thật; mưa và tàn lửa là hạt 3D, không vẽ vệt lên màn hình.
+46. Phòng Raid trong vùng thời tiết vẫn giữ biển đỏ (ngôn ngữ màu), được làm sẫm theo vùng.
+48. Phòng đặc biệt (ẩn/tím `12`, `13`, `20`, `24`; Raid đỏ `16`; vùng bão `28`–`31`; Ngục Rèn
+    `32`–`34`) có node `RoomDarkness`: lượt `arena_darkness.gdshader` toàn màn hình với
+    `fade_meters = 20.0` (tối dần rất dịu), `fade_curve` 0,8, `max_darkness` 1,0. `inner_radii` đặt sát mép đảo
+    đo từ alpha nền (trung bình 17,5 × 20 m, nhỏ 14,8 × 17 m, tâm gần gốc); màu tối theo phòng
+    (lạnh cho bão, tím cho phòng bí ẩn, đỏ máu cho `16`, ấm khói cho Ngục Rèn). Phòng có hai cửa
+    thẳng hàng (`28`, `30`, `33`) chừa hành lang cầu tàu tối 18% (`clear_corridor`). Phòng thường,
+    phòng mưa phùn `25`–`27` và phòng nhiều đảo `06`, `23`, `26` không dùng.
+47. Art mới của vùng (cột thu lôi, bè, song sắt, cột xích, cờ hải tặc) vẽ bằng script PIL theo nét
+    mực và màu phẳng của game. Song sắt không billboard: luôn đặt thành hàng dọc trục X, quay về
+    camera.
 
 ### Thêm pattern mới
 

@@ -9,16 +9,18 @@ const SHOWCASE_SOUND: AudioStream = preload("res://assets/audio/ui/charm_reveal.
 const SHOWCASE_SOUND_DB := -10.0
 const CHARM_HIGHLIGHT := Color("ff4d6d")
 const UNIQUE_HIGHLIGHT := Color("ffc23d")
-## Icons that would stand lower than this are low-resolution art, such as the 64 px charms.
-const SMALL_ICON_LIMIT_METERS := 0.5
+## Ignore faint export pixels that are also discarded by the pickup sprite's alpha cut.
+const ICON_BOUNDS_ALPHA_THRESHOLD := 0.5
+
+static var _icon_bounds: Dictionary[Texture2D, Rect2i] = {}
 
 @export var item: BaseItem
 ## A note pickup unlocks this entry instead of taking an inventory slot.
 @export var note: MonsterNote
 @export_range(1, 999, 1) var quantity: int = 1
 
-## World height given to low-resolution icons, to match the other loot.
-@export_range(0.5, 3.0, 0.05, "suffix:m") var small_icon_height: float = 1.2
+## Longest visible side of every loot icon, independent of resolution and transparent padding.
+@export_range(0.5, 3.0, 0.05, "suffix:m") var icon_size_meters: float = 1.2
 
 @export_group("Idle Animation")
 @export var idle_animation_enabled: bool = true
@@ -67,13 +69,9 @@ func _ready() -> void:
 		sprite.texture = item.icon
 	_rest_scale = sprite.scale
 	_rest_position = sprite.position
-	# Sprite có tâm ở giữa ảnh: cần nâng thêm nửa chiều cao để đáy không lún.
+	_configure_icon_size()
 	if sprite.texture != null:
-		var frame_height: float = sprite.texture.get_height() / float(maxi(1, sprite.vframes))
-		var height: float = frame_height * sprite.pixel_size * absf(_rest_scale.y)
-		if height > 0.0 and height < SMALL_ICON_LIMIT_METERS:
-			sprite.pixel_size *= small_icon_height / height
-			height = small_icon_height
+		var height := sprite.region_rect.size.y * sprite.pixel_size * absf(_rest_scale.y)
 		var half_height: float = height * 0.5
 		_rest_position.y += half_height * maxf(1.15, 1.0 + pulse_amount)
 	_rest_position.y += ground_clearance
@@ -87,6 +85,43 @@ func _ready() -> void:
 	_attraction.completed.connect(queue_free)
 	_start_idle_animation()
 	_attraction.set_enabled(true)
+
+
+func _configure_icon_size() -> void:
+	var texture := sprite.texture
+	if texture == null:
+		return
+	if not _icon_bounds.has(texture):
+		_icon_bounds[texture] = _measure_icon_bounds(texture)
+	# Crop only this world sprite; inventory and shop keep the original icon resource.
+	sprite.region_enabled = true
+	sprite.region_rect = Rect2(_icon_bounds[texture])
+	var world_scale := sprite.global_basis.get_scale().abs()
+	var visible_size := sprite.region_rect.size * Vector2(world_scale.x, world_scale.y)
+	var longest_side := maxf(visible_size.x, visible_size.y)
+	if longest_side > 0.0:
+		sprite.pixel_size = icon_size_meters / longest_side
+
+
+func _measure_icon_bounds(texture: Texture2D) -> Rect2i:
+	var full_rect := Rect2i(Vector2i.ZERO, Vector2i(texture.get_size()))
+	var image := texture.get_image()
+	if image == null:
+		return full_rect
+	if image.is_compressed():
+		image.decompress()
+	var mask := BitMap.new()
+	mask.create_from_image_alpha(image, ICON_BOUNDS_ALPHA_THRESHOLD)
+	var bounds := Rect2i()
+	var found := false
+	for polygon in mask.opaque_to_polygons(full_rect, 0.0):
+		for point in polygon:
+			if not found:
+				bounds.position = Vector2i(point)
+				found = true
+			else:
+				bounds = bounds.expand(Vector2i(point))
+	return bounds if bounds.has_area() else full_rect
 
 
 func _start_idle_animation() -> void:

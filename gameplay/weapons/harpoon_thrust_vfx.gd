@@ -82,7 +82,7 @@ func set_charge_progress(progress: float) -> void:
 	)
 
 
-func strike(reach: float) -> void:
+func strike(reach: float, width: float = 0.35) -> void:
 	_striking = true
 	_charging = false
 	_time = 0.0
@@ -96,7 +96,7 @@ func strike(reach: float) -> void:
 	_lance.show()
 	_tip.show()
 	var mesh := _lance.mesh.duplicate() as QuadMesh
-	mesh.size = Vector2(0.35, reach + 0.4)
+	mesh.size = Vector2(width, reach + 0.4)
 	_lance.mesh = mesh
 	_lance.position = Vector3(0.0, 0.8, -reach * 0.5)
 	_tip.position = Vector3(0.0, 0.8, -reach)

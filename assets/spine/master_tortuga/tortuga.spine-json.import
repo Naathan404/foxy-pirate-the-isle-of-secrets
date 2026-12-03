@@ -1,0 +1,14 @@
+[remap]
+
+importer="spine.json"
+type="SpineSkeletonFileResource"
+uid="uid://c7vsnfpbcuqwb"
+path="res://.godot/imported/tortuga.spine-json-361497069e89e17e88fb5c2173928759.spjson"
+
+[deps]
+
+source_file="res://assets/spine/master_tortuga/tortuga.spine-json"
+dest_files=["res://.godot/imported/tortuga.spine-json-361497069e89e17e88fb5c2173928759.spjson"]
+
+[params]
+

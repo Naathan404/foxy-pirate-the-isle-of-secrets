@@ -6,8 +6,11 @@
 script = ExtResource("1_data")
 greeting_timeline = "res://dialog/npcs/silas/timelines/greeting.dtl"
 farewell_timeline = "res://dialog/npcs/silas/timelines/farewell.dtl"
+returning_timelines = Array[String](["res://dialog/npcs/silas/timelines/greeting.dtl", "res://dialog/npcs/silas/timelines/greeting_native.dtl", "res://dialog/npcs/silas/timelines/greeting_mist.dtl", "res://dialog/npcs/silas/timelines/greeting_whispers.dtl", "res://dialog/npcs/silas/timelines/greeting_salvage.dtl", "res://dialog/npcs/silas/timelines/greeting_charms.dtl", "res://dialog/npcs/silas/timelines/greeting_shell.dtl", "res://dialog/npcs/silas/timelines/greeting_kraken.dtl", "res://dialog/npcs/silas/timelines/greeting_shores.dtl", "res://dialog/npcs/silas/timelines/greeting_patience.dtl", "res://dialog/npcs/silas/timelines/greeting_purse.dtl", "res://dialog/npcs/silas/timelines/greeting_bottles.dtl"])
+shipment_timelines = Array[String](["res://dialog/npcs/silas/timelines/shipment_salvage.dtl", "res://dialog/npcs/silas/timelines/shipment_charms.dtl", "res://dialog/npcs/silas/timelines/shipment_business.dtl"])
+farewell_timelines = Array[String](["res://dialog/npcs/silas/timelines/farewell.dtl", "res://dialog/npcs/silas/timelines/farewell_purse.dtl", "res://dialog/npcs/silas/timelines/farewell_gold.dtl", "res://dialog/npcs/silas/timelines/farewell_charms.dtl", "res://dialog/npcs/silas/timelines/farewell_curses.dtl", "res://dialog/npcs/silas/timelines/farewell_return.dtl"])
 display_name = "Silas"
-description = "A shrewd island merchant who values gold above all else."
+description = "A cunning native of the Secret Isle who escaped the Mist Curse. This giant hermit crab carries a treasure-chest shell and sells the fallen pirates' salvage. Gold is the only allegiance he recognizes."
 move_speed = 0.0
 acceleration = 20.0
 deceleration = 20.0

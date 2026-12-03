@@ -612,21 +612,27 @@ func _test_swamp_flora_system() -> void:
 	await process_frame
 	await process_frame
 	_check(pod.is_dormant(), "MireSporePod bursts and enters dormant cooldown on hit 3")
-	var wave := player.get_node_or_null(String(Player.SPORE_WAVE_OVERLAY_NAME)) as SporeWaveOverlay
-	var venom := player.get_node_or_null(String(Player.VENOM_INK_OVERLAY_NAME))
-	var pod_ok := (
-		player.is_dizzy()
-		and player.is_snared()
-		and player.is_poisoned()
-		and is_zero_approx(player._environment_push_remaining)
-		and wave != null
-		and wave.is_active()
-		and venom == null
-	)
-	_check(pod_ok, "MireSporePod applies dizzy/poison via purple wave without green swirl")
+	var wave := player.get_node_or_null(String(Player.DIZZY_OVERLAY_NAME)) as DizzyWaveOverlay
+	var pod_ok := player.is_dizzy() and player.is_snared() and player.is_poisoned()
+	pod_ok = pod_ok and is_zero_approx(player._environment_push_remaining)
+	pod_ok = pod_ok and wave != null and wave.is_active()
+	_check(pod_ok, "MireSporePod triggers unified DizzyWaveOverlay without duplicate overlays")
 	var hp_drop_ok := is_equal_approx(health.get_current_hp(), hp_before - pod.hazard_damage_hp)
 	_check(hp_drop_ok, "MireSporePod deals configured non-lethal hazard HP damage")
 	_check(player._get_move_speed() < base_speed * 0.6, "MireSporePod snare sharply slows")
+	for src in [MushroomSporeCloud.new(), VenomAcidPool.new(), FireflyPollenField.new()]:
+		wave.clear()
+		player.poison_remaining = 0.0
+		var tick := DamageContext.new()
+		tick.source = src
+		tick.source_team = CombatTeams.ENEMY
+		tick.amount_hp = 0.5
+		tick.tag = &"poison"
+		player.receive_damage(tick)
+		src.free()
+	await process_frame
+	await process_frame
+	_check(wave.is_active(), "Mushroom, VenomVine, and Firefly poison reuse DizzyWaveOverlay")
 
 	var step_pod := MIRE_SPORE_POD_SCENE.instantiate() as MireSporePod
 	step_pod.touch_trigger_radius_meters = 1.2
@@ -975,16 +981,19 @@ func _test_fog_test_room_scene() -> void:
 		var spore_motes := (
 			flora_fx.get_node_or_null("SporeDebuffMotes") as GPUParticles3D if flora_fx else null
 		)
-		var w := foxy.get_node_or_null(String(Player.SPORE_WAVE_OVERLAY_NAME)) as SporeWaveOverlay
-		var green_swirl := foxy.get_node_or_null(String(Player.VENOM_INK_OVERLAY_NAME))
-		var spore_ok := (
-			(foxy.is_dizzy() or foxy.is_poisoned())
-			and spore_motes != null
-			and spore_motes.emitting
-			and w != null
-			and w.is_active()
-			and green_swirl == null
-		)
-		_check(spore_ok, "MireSporePod triggers purple wave distortion and SporeDebuffMotes")
+		var w := foxy.get_node_or_null(String(Player.DIZZY_OVERLAY_NAME)) as DizzyWaveOverlay
+		var spore_ok := (foxy.is_dizzy() or foxy.is_poisoned()) and spore_motes != null
+		spore_ok = spore_ok and spore_motes.emitting and w != null and w.is_active()
+		_check(spore_ok, "MireSporePod triggers unified dizzy wave distortion and SporeDebuffMotes")
+	if foxy != null and is_instance_valid(foxy.camera):
+		var cam := foxy.camera as BoundedFollowCamera3D
+		foxy.global_position = Vector3(-5.0, 1.5, -4.0)
+		await physics_frame
+		await process_frame
+		cam._process(0.1)
+		var cam_ok := foxy.scale.is_equal_approx(Vector3.ONE)
+		cam_ok = cam_ok and absf(cam.global_position.x - foxy.global_position.x) < 1.0
+		cam_ok = cam_ok and cam.global_position.z < 28.0
+		_check(cam_ok, "fog_test camera follows Foxy freely along X and Z")
 	room.queue_free()
 	await process_frame

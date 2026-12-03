@@ -14,6 +14,13 @@ var unavailable_seconds: float = 0.0
 var cooldowns: Dictionary[StringName, float] = {}
 
 
+func get_attack_speed_multiplier() -> float:
+	var speed := definition.attack_speed_multiplier if definition != null else 1.0
+	if forge != null:
+		speed *= forge.attack_speed_multiplier
+	return maxf(0.01, speed)
+
+
 func get_chaos_gain() -> float:
 	if definition == null:
 		return 0.0

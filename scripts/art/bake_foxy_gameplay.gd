@@ -1,5 +1,5 @@
 extends SceneTree
-## Render the player fallback and HUD portraits from the same artwork as the live Spine actor.
+## Render the player fallback and world-map portrait from the live Spine actor.
 ## Run with a renderer and --script res://scripts/art/bake_foxy_gameplay.gd.
 
 const RIG := preload("res://addons/spine_bridge/scripts/spine_sprite.gd")
@@ -16,7 +16,6 @@ const RUN_SKINS := ["D", "S", "U"]
 const RUN_SAMPLES := [0.0, 0.12, 0.24, 0.36]
 const ATTACK_SAMPLES := [0.02, 0.10, 0.19, 0.34]
 const PORTRAIT_SLOTS := ["EarL_back", "Head", "EarR_front", "Eye_1"]
-const PORTRAIT_TILTS := [0.0, -13.0, 3.0, 6.0, 4.0, 1.0]
 
 var viewport := SubViewport.new()
 var rig: SpineSprite
@@ -143,35 +142,20 @@ func _stamp(atlas: Image, grid_position: Vector2i) -> void:
 
 
 func _bake_portraits() -> void:
-	var low_hp := Image.create_empty(PORTRAIT_SIZE * 4, PORTRAIT_SIZE, false, Image.FORMAT_RGBA8)
-	var neutral_bounds := Rect2()
-	for i in 6:
-		_pose("G1", "G1_Idle", 0.0)
-		for slot in rig.get_slot_names():
-			if slot not in PORTRAIT_SLOTS and not slot.begins_with("Eyes/"):
-				rig.set_attachment(slot, "")
-		if i == 0:
-			neutral_bounds = _bounds()
-		_turn("head", PORTRAIT_TILTS[i])
-		rig.refresh_pose()
-		var factor := CELL * 0.85 / maxf(neutral_bounds.size.x, neutral_bounds.size.y)
-		rig.scale = Vector2.ONE * factor
-		rig.position = viewport.size * 0.5 - neutral_bounds.get_center() * factor
-		await RenderingServer.frame_post_draw
-		var face := viewport.get_texture().get_image()
-		face.convert(Image.FORMAT_RGBA8)
-		face.resize(PORTRAIT_SIZE, PORTRAIT_SIZE, Image.INTERPOLATE_LANCZOS)
-		if i < 2:
-			_save(face, HUD_DIR + ("portrait.png" if i == 0 else "hit_portrait.png"))
-		else:
-			# Preserve the animated sweat cue when health is low.
-			var drop := Vector2i(5, 14 + (i - 2) * 2)
-			face.fill_rect(Rect2i(drop + Vector2i(2, 0), Vector2i(2, 5)), Color.SKY_BLUE)
-			face.fill_rect(Rect2i(drop + Vector2i(1, 4), Vector2i(4, 3)), Color.DEEP_SKY_BLUE)
-			face.set_pixelv(drop + Vector2i(2, 4), Color.WHITE)
-			var dest := Vector2i((i - 2) * PORTRAIT_SIZE, 0)
-			low_hp.blit_rect(face, Rect2i(Vector2i.ZERO, face.get_size()), dest)
-	_save(low_hp, HUD_DIR + "30%_status-Sheet.png")
+	# The HUD uses illustrated expressions; only the small world-map face is baked.
+	_pose("G1", "G1_Idle", 0.0)
+	for slot in rig.get_slot_names():
+		if slot not in PORTRAIT_SLOTS and not slot.begins_with("Eyes/"):
+			rig.set_attachment(slot, "")
+	var bounds := _bounds()
+	var factor := CELL * 0.85 / maxf(bounds.size.x, bounds.size.y)
+	rig.scale = Vector2.ONE * factor
+	rig.position = viewport.size * 0.5 - bounds.get_center() * factor
+	await RenderingServer.frame_post_draw
+	var face := viewport.get_texture().get_image()
+	face.convert(Image.FORMAT_RGBA8)
+	face.resize(PORTRAIT_SIZE, PORTRAIT_SIZE, Image.INTERPOLATE_LANCZOS)
+	_save(face, HUD_DIR + "portrait.png")
 
 
 func _turn(bone: String, degrees: float) -> void:

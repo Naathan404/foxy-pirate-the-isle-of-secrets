@@ -14,7 +14,8 @@ enum State { PLAYING, INVENTORY, TRANSITION, PAUSE_MENU, WORLD_MAP, REST_MENU, F
 
 const TRANSITION_OVERLAY := preload("res://ui/scene_transition.tscn")
 const PLAYER_SCENE_STATE := preload("res://core/autoload/player_scene_state.gd")
-const SAVE_SLOT_PATH := "user://saves/slot_1.json"
+const SAVE_DIRECTORY := "user://saves"
+const SAVE_SLOT_COUNT := 3
 const BIOMES_ROOT := "res://world/biomes/"
 
 @export_file("*.tscn") var main_menu_scene: String = "res://ui/main_menu/main_menu.tscn"
@@ -37,8 +38,10 @@ var story_flags: Dictionary[StringName, bool] = {}
 # Debug-only progression flag. Each map owns a fresh Player scene, so keep the
 # HUD grant state on the autoload instead of on the scene-local CharmRegistry.
 var debug_all_charms_granted: bool = false
-## The single save slot. Tests point its path at their own directory.
-var save_slot: SaveGameFile = SaveGameFile.new(SAVE_SLOT_PATH)
+## Every save slot in menu order. Tests swap them for slots in their own directory.
+var save_slots: Array[SaveGameFile] = SaveGameFile.create_slots(SAVE_DIRECTORY, SAVE_SLOT_COUNT)
+## The slot of the current run: campfires write it and Continue loads it.
+var save_slot: SaveGameFile = save_slots[0]
 ## Visited-room changes and the campfire of the latest rest; see RoomStateRegistry.
 var room_states: RoomStateRegistry = RoomStateRegistry.new()
 ## Trigger of the current room Foxy walked in through; empty after a respawn, a load or a
@@ -51,6 +54,7 @@ var _pending_load: Dictionary = {}
 var _pending_respawn_point: Variant = null
 var _transition_overlay: CanvasLayer
 var _fade_rect: ColorRect
+var _loading_screen: VoyageLoadingScreen
 ## Rooms the current room's exits lead to, loaded in the background after each arrival so
 ## walking through an exit does not wait on the disk. Only the current neighbours are kept.
 var _neighbor_scenes: Dictionary[String, PackedScene] = {}
@@ -63,6 +67,7 @@ func _ready() -> void:
 	_transition_overlay = TRANSITION_OVERLAY.instantiate() as CanvasLayer
 	add_child(_transition_overlay)
 	_fade_rect = _transition_overlay.get_node("Fade") as ColorRect
+	_loading_screen = _transition_overlay.get_node("LoadingScreen") as VoyageLoadingScreen
 	set_process(false)
 
 
@@ -158,6 +163,8 @@ func exit_pause_menu() -> void:
 
 
 func enter_world_map() -> bool:
+	if is_instance_valid(player) and not player.is_action_allowed(&"world_map"):
+		return false
 	return _enter_menu_state(State.WORLD_MAP)
 
 
@@ -182,7 +189,21 @@ func exit_facility_menu() -> void:
 	_exit_menu_state(State.FACILITY_MENU)
 
 
-## Writes the slot from a campfire. Only a campfire whose room has `safe_room` enabled may
+## Makes another slot the one this run saves to and loads from.
+func select_save_slot(index: int) -> bool:
+	if _transition_pending or index < 0 or index >= save_slots.size():
+		return false
+	save_slot = save_slots[index]
+	return true
+
+
+## Replaces the slot list, e.g. with slots in a test directory.
+func use_save_slots(slots: Array[SaveGameFile], active_index: int = 0) -> void:
+	save_slots = slots
+	save_slot = slots[active_index]
+
+
+## Writes the active slot from a campfire. Only a campfire whose room has `safe_room` enabled may
 ## save, and only for the Player standing in that room. The previous save is kept on error.
 func save_game(rest_point: CampfireRestPoint) -> Error:
 	if _transition_pending:
@@ -226,7 +247,7 @@ func load_saved_game() -> Error:
 
 
 ## New Game never inherits the last run: session state and the merchant/note stores reset.
-## The save slot itself is kept until the player saves again.
+## The active slot's file is kept until the player saves into it.
 func start_new_game(scene_path: String) -> bool:
 	if _transition_pending or not ResourceLoader.exists(scene_path, "PackedScene"):
 		return false
@@ -347,6 +368,18 @@ func _transition_scene(
 	# A neighbour preloaded after the last arrival is ready at once. Otherwise read the
 	# destination in parallel with fade-out, without blocking a frame.
 	var destination: PackedScene = _neighbor_scenes.get(scene_path)
+	var current_scene := get_tree().current_scene
+	var current_path := current_scene.scene_file_path if current_scene != null else ""
+	var show_loading := (
+		respawn
+		or not load_payload.is_empty()
+		or not is_instance_valid(player)
+		or destination == null
+		or _get_area_id(current_path) != _get_area_id(scene_path)
+	)
+	_loading_screen.begin(scene_path, show_loading)
+	if destination != null:
+		_loading_screen.report_resources(1.0)
 	var load_error := OK
 	if destination == null and not _neighbor_requests.has(scene_path):
 		load_error = ResourceLoader.load_threaded_request(scene_path, "PackedScene")
@@ -366,12 +399,20 @@ func _transition_scene(
 			ResourceLoader.load_threaded_get_status(scene_path)
 			== ResourceLoader.THREAD_LOAD_IN_PROGRESS
 		):
+			var progress: Array = []
+			ResourceLoader.load_threaded_get_status(scene_path, progress)
+			if not progress.is_empty():
+				_loading_screen.report_resources(float(progress[0]))
 			await get_tree().process_frame
 		if ResourceLoader.load_threaded_get_status(scene_path) == ResourceLoader.THREAD_LOAD_LOADED:
 			destination = ResourceLoader.load_threaded_get(scene_path) as PackedScene
 		if destination == null:
 			error = ERR_CANT_OPEN
 	if error == OK:
+		_loading_screen.report_resources(1.0)
+		_loading_screen.prepare_arrival()
+		# Present the chart before scene instantiation / _ready work on the main thread.
+		await _prepare_arrival_render()
 		if not load_payload.is_empty():
 			error = _prepare_saved_world(destination, load_payload)
 		if error == OK:
@@ -391,7 +432,9 @@ func _transition_scene(
 		# _ready/process_frame do not mean rendering has finished. Keep the first
 		# draw and its resource/pipeline setup behind black, including deferred UI.
 		_settle_arrival_camera()
+		_loading_screen.prepare_render()
 		await _prepare_arrival_render()
+	await _loading_screen.finish(error == OK)
 	# Resume before revealing the room so held movement continues during fade-in.
 	if is_instance_valid(player):
 		player.clear_gameplay_input()
@@ -403,6 +446,7 @@ func _transition_scene(
 	await _prepare_arrival_render(6)
 	await _fade_to(0.0, fade_in_seconds)
 	_transition_overlay.hide()
+	_loading_screen.end()
 	_transition_pending = false
 	if error == OK:
 		_get_merchant_progress().note_area_entered(_get_area_id(scene_path))
@@ -563,9 +607,10 @@ func _settle_arrival_camera() -> void:
 
 
 func _fade_to(alpha: float, duration: float) -> void:
-	var tween := create_tween()
+	var tween := create_tween().set_parallel()
 	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	tween.set_ignore_time_scale(true)
 	tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_property(_fade_rect, "color:a", alpha, duration)
+	tween.tween_property(_loading_screen, "modulate:a", alpha, duration)
 	await tween.finished

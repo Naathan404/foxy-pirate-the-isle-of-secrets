@@ -1,0 +1,262 @@
+# Pico — mở đầu New Game
+
+New Game từ menu đi tới `res://world/biomes/tutorial/wake_shore.tscn`
+(Wreckwake Shore), không đi thẳng tới Castaway Cove. Continue vẫn dùng save
+hiện tại. Scene này dùng nền, cầu tàu, cây, đá, thuyền và gỗ cùng bộ Coral Valley,
+với ánh sáng bình minh lạnh và biển tối; không có quái hay sát thương rơi vực.
+
+## Luồng bài học
+
+1. Sau Voyage Loading Screen: màn đen, hai lần hé mắt/chớp mắt, hình mờ rồi rõ.
+   Foxy đứng yên, còn 1 HP, không có vàng/vật phẩm/vũ khí/Charm; hiệu ứng low-health
+   là hiệu ứng HUD đang có của Player.
+2. Pico bay tới, hạ cánh xuống nền, tự giới thiệu và kể việc tìm thấy Foxy trong xác tàu dạt bờ.
+   Bấm chuột trái hoặc Space (Enter vẫn dùng được) để tiếp tục từng câu; bấm khi chữ đang chạy
+   sẽ hiện hết câu trước.
+3. WASD: cần thực sự đi được tổng cộng 6 m trên đất.
+4. Shift: cần hoàn thành hai Dash (khung mục tiêu cập nhật `0 / 2` → `1 / 2`
+   → `2 / 2` ngay khi Dash kết thúc, trước lời thoại tiếp theo) để nhớ cả nhịp
+   stamina. Dash vốn có sẵn, **không có Swift Tail**, không trao Charm hoặc mở
+   khóa Dash vĩnh viễn.
+5. Pico ném một Healing Potion (bình lớn của game, hồi 8 HP), thêm vào túi sau
+   khi hoạt cảnh kết thúc. Giữ R, chọn bình, thả R để gắn vào main slot.
+6. F: chỉ tiến tiếp khi dùng đúng bình và thực sự hồi HP.
+7. Pico ném Dagger, trao vũ khí chưa Forge, chưa tự trang bị. Người chơi mở
+   Inventory bằng Tab: ở bước này túi mở sẵn tab Weapon; chọn Dagger/Equip
+   rồi đóng Inventory. Mỗi lần mở lại trong bài trang bị đều vào Weapon.
+8. **Strike true** — Pico bay tới cạnh bù nhìn `PracticeScarecrow`, hạ cánh rồi
+   quay mặt về bù nhìn trong hai bài hướng dẫn chiến đấu. Người chơi
+   đi lại gần, đặt con trỏ lên bù nhìn và bấm chuột trái; cần **3 nhát trúng
+   thật** (đếm `Hits landed`). Nhát chém hụt được nhận xét ngay: đứng xa hơn
+   `DAGGER_REACH_METERS` thì Pico nhắc lại gần, đứng gần thì nhắc đặt con trỏ
+   lên mục tiêu. Mỗi nhát trúng có lời cổ vũ ngắn.
+9. **Find the rhythm** — chuỗi Dagger 3 nhát + 1 finisher. Khung mục tiêu đếm
+   `Chain x / 4`, Pico hô "One! / Two! / Three! Now the FINISHER!". Nếu click
+   trễ khiến chuỗi quay về nhát đầu, Pico nói "Too slow, the chain started
+   over" và bộ đếm về 0. Finisher trúng bù nhìn sẽ làm nó vỡ tung (mảnh vỡ
+   DestructibleProp), dừng ~1 giây rồi Pico chốt lại nhịp click.
+10. Sau combat, Pico tổng hợp phím rồi hẹn gặp ở Castaway Cove. Ngay khi hết
+   thoại, khung góc phải hiện **CASTAWAY COVE**, câu "Head north up the pier.
+   Pico will meet you there." và thẻ phím WASD, Shift, chuột trái, giữ R, F, Tab.
+   Pico bay tới từng chặng và chờ người chơi đến gần. Hai khúc gỗ trên cầu phía
+   bắc có collision, mỗi khúc 3 HP, dùng nguyên hệ thống DestructibleProp và
+   mảnh vỡ hiện tại. Script riêng `world/biomes/tutorial/passage_log.gd` chỉ nhận
+   sát thương từ người chơi, bỏ qua lệnh `break_from_impact()`; không tự phá gỗ
+   khi hoàn thành bài bù nhìn hoặc hội thoại. Người chơi tự khám phá việc phá gỗ:
+   không có mục tiêu phá gỗ, bộ đếm hay lời nhắc về gỗ. Phá cả hai thì mở cửa
+   và Pico bay tiếp, không ngắt điều khiển bằng một hội thoại nữa. Thẻ tóm tắt
+   giữ nguyên suốt đoạn ra cầu.
+11. Nghe Pico nói xong vẫn ở bãi tutorial. Người chơi tự đi tiếp về phía bắc;
+    vùng chuyển scene nằm ở cuối cầu (khoảng Z=-38), tách khỏi vị trí hai khúc gỗ.
+    Chạm vùng này tới cuối **Lối Xác Tàu** của Hub (trigger `wreck_path`). Giữ nguyên
+    HP, bình đã uống, Dagger và story flag `pico_intro_completed`. Pico hẹn gặp lại ở
+    Cove; tutorial không ghi đè save cũ khi bấm New Game. Phần tiếp theo ở mục
+    "Phần 2" bên dưới.
+
+## Phần 2 — Castaway Cove và Castaway Grove
+
+Script `gameplay/npcs/pico/pico_cove_guide.gd` gắn vào node `PicoCoveGuide`
+(`castaway_cove.tscn`, `place = COVE`) và `PicoGroveGuide` (`castaway_grove.tscn`,
+`place = GROVE`). Tiến độ nằm trong story flag nên giữ qua đổi scene, nghỉ, chết và save;
+mỗi scene tự đọc flag để biết mình đang ở bước nào.
+
+| Bước | Ở đâu | Người chơi làm | Xong khi | Flag |
+| --- | --- | --- | --- | --- |
+| 09 A safe fire | Cove | Mở cảnh: Foxy xuất hiện ở đầu nam Lối Xác Tàu trong màn đen, tự đi lên phía bắc 8,5 m (55% tốc độ chạy) trong khi màn hình sáng dần 2,6 s, người chơi chưa điều khiển được. Sau đó Pico bay theo, đáp cạnh Foxy, kể về Cove và dạy lửa trại; Pico bay tới cạnh lửa trại chờ | Bắt đầu nghỉ ở lửa trại (Rest hoặc Rest and Save) | `pico_cove_rested` (đặt trước khi ghi save) |
+| 10 The Tide Pillar | Cove | Sau màn nghỉ, Pico giải thích hồi máu, thế giới hồi lại và hồi sinh ở lửa trại, rồi bay từng chặng dọc đường Đông, chờ Foxy tới gần | Foxy tới gần Pico ở Tide Pillar (6 m): Pico kể trụ vỡ, sương nuốt đường tới Coral Valley, thứ Foxy cần ở đâu đó bên kia, mục tiêu là khám phá Coral Valley, và công thức 5 Pebble, 10 Fiber, 5 Wood Log | `pico_cove_gate_shown` |
+| 11 Gather materials | Grove | Lần đầu vào Grove, Pico bay vào dạy: đá cho Pebble, cỏ cho Fiber, cây to cho Wood Log, đi qua đồ rơi để nhặt. Khung mục tiêu đếm từng loại theo túi đồ; nhặt được thì Pico nhắc còn thiếu bao nhiêu | Túi đủ cả ba loại | `pico_grove_taught` (bài dạy chỉ một lần) |
+| 12 Mend the pillar | Cove | Pico chờ cạnh Tide Pillar; tương tác với trụ, bấm Repair | Trụ sửa xong (`built.water_pillar`) | |
+| Tour | Cove | Đóng menu sửa, Pico mừng rồi camera lướt qua lò rèn, trụ Lửa, trụ Cỏ, đá dịch chuyển, trụ Gió, mỗi nơi một câu; quay lại Foxy, Pico chốt mục tiêu: thu thập, về sửa đảo, đẩy lùi sương nguyền, khởi đầu ở Coral Valley rồi bay đi | Hết thoại | `pico_cove_completed` |
+
+- Bán hoặc mất nguyên liệu thì bước 12 quay lại bước 11; khung mục tiêu luôn đếm theo túi.
+- Chết hoặc Continue giữa chừng: Pico đứng sẵn ở chỗ chờ của bước hiện tại, không lặp
+  lại bài đã dạy.
+- Grove chỉ có Pico ở bước 11–12. Sau `pico_cove_completed` cả hai scene bỏ Pico và guide.
+- Danh sách điểm dừng nằm ở `PicoPerches` trong mỗi scene; danh sách công trình và câu thoại
+  của đoạn tour là `tour_stops` của `PicoCoveGuide` (các `BuildingSite`); câu thoại nằm trong hằng `TOUR_LINES` của script, tra theo cờ công trình.
+- Công thức trụ đọc thẳng từ `data/buildings/water_pillar.tres`; đổi công thức thì Grove phải
+  đổi số tài nguyên tương ứng (xem [Bố cục Hub](../../world/hub_layout.md)).
+- Save v3 trở về trước (trước khi Tide Pillar phải sửa) được migration cấp `built.water_pillar`
+  và `pico_cove_completed`, nên người chơi cũ không bị khóa khỏi Coral Valley.
+
+### Bài bản đồ sau trận đầu Coral Valley
+
+`gameplay/npcs/pico/pico_valley_guide.gd` gắn ở `PicoValleyGuide` trong
+`world/biomes/coral_valley/map/room_01.tscn`. Sau tín hiệu `RaidLockdown.raid_cleared`:
+
+1. Khóa điều khiển và lối ra, cho Foxy tự đi bằng animation di chuyển tới
+   `PicoSafeSpot` ở `(0, 0.21, 9)`, giữa phần đất phía nam, ngoài vùng Flat Tide.
+   Tạm dừng mô phỏng sóng trong đoạn đi bắt buộc để tránh bị đẩy lệch; tới cát khô thì
+   sóng chạy lại bình thường. Nếu đường bị chặn quá 20 giây, trả quyền điều khiển;
+   lần vào phòng sau sẽ thử lại, không dịch chuyển tức thời nhân vật.
+2. Pico bay tới, đáp bên Foxy và giải thích bản đồ: phím M (icon cùng bộ phím hướng dẫn),
+   chọn Coral Valley, xem vị trí/phòng đã khám phá, zoom bằng con lăn và kéo để xem.
+   Chờ người chơi thực sự mở rồi đóng bản đồ; trong bước này chỉ cho phép thao tác bản đồ.
+3. Pico ném lần lượt **3 Small Healing Potion và 1 Small Stamina Potion**. Bình được thêm
+   vào túi và hiện thông báo nhặt đồ; phần vượt sức chứa trở thành pickup trên cát cạnh
+   Foxy, không tự tăng sức chứa bình.
+4. Pico gợi ý một sinh vật lớn đang ẩn mình thống trị Coral Valley, nhắc chuẩn bị tiếp tế
+   và quan sát thủy triều, rồi bay đi. Trả lại điều khiển và mở các lối ra.
+
+Story flag `pico_valley_map_taught` ngăn lặp lại đoạn gặp. Hai flag
+`pico_valley_health_given` và `pico_valley_stamina_given` ngăn tặng trùng nếu đoạn thoại
+chưa hoàn tất. Phòng đã clear nhưng chưa học bản đồ sẽ bắt đầu lại đoạn gặp sau khi
+loading kết thúc. Không thay đổi schema save; dùng cơ chế story flag hiện có.
+
+Bù nhìn (`world/biomes/tutorial/practice_scarecrow.tscn`) kế thừa art của
+Training Dummy ở Hub: nhận đòn, nháy sáng, tung bụi và hiện số sát thương nhưng
+không mất máu, nên người chơi đánh bao nhiêu cũng được. Chỉ tutorial gọi
+`break_from_impact()` khi finisher trúng.
+
+Các bài học trước khi hết combat hiện mục tiêu thường trực và lời nhắc sau
+20 giây chơi thực. Đoạn tự khám phá khúc gỗ chỉ giữ thẻ Castaway Cove và phím,
+không có lời nhắc phá gỗ.
+Pico nhắc trong khung mục tiêu, không ép mở lại hội thoại. Pause, Inventory và
+Quick Potions không tính thời gian càu nhàu. Lời thoại giải thích thêm stamina,
+số bình còn lại và cách lưu ở lửa trại.
+
+Khung mục tiêu (`pico_tutorial_ui.gd`) là tracker gọn ở góc trên phải: rộng 250 px, chữ 17 px,
+lề giấy hẹp hơn hộp thoại. Mục tiêu mới hiện đủ tiêu đề, mô tả và dòng đếm; sau
+`OBJECTIVE_DETAIL_SECONDS` (7 s) mô tả tự thu lại, chỉ còn tiêu đề (màu vàng) và dòng đếm. Chỉ
+cập nhật số đếm của cùng mục tiêu thì không mở lại mô tả. Dòng đếm đủ chuyển xanh và có dấu ✓.
+Khi Foxy đi vào vùng bảng che trên màn hình, bảng mờ còn 30%. Thẻ phím cuối bãi hướng dẫn (bước
+`LEAVE`) không thu lại vì Pico dặn đó là bảng nhắc phím.
+
+## Cấu trúc và giới hạn
+
+- `gameplay/npcs/pico/pico_tutorial.gd`: tiến trình, tặng đồ, điều kiện hoàn tất,
+  nhắc lại và dẫn đường. Chỉnh khoảng cách/thời gian ở các hằng đầu file.
+- `gameplay/npcs/pico/pico_tutorial_ui.gd`: dùng theme Inventory, paper và
+  nameplate của hội thoại hiện tại, cùng icon chuột trái của HUD.
+- `gameplay/npcs/pico/pico.tscn`: sprite Pico dùng lại được, có bay và idle.
+  Đây là art 2D, không phải Spine.
+- `Player.is_action_allowed()`: cổng điều khiển tạm thời của scene tutorial;
+  mặc định cho phép mọi hành động ở các scene khác. Inventory, Quick Potions,
+  World Map và yêu cầu tấn công/dash tôn trọng cổng này. Pause vẫn hoạt động.
+- Chỉ bài học hiện tại và các bài đã học được dùng. Hết tutorial hoặc rời scene
+  thì gỡ toàn bộ cổng. Không thay Input Map hay định dạng save.
+- Không có checkpoint giữa tutorial. Thoát về menu trước khi nghỉ ở Hub thì
+  lần New Game tiếp theo bắt đầu lại; Continue vẫn mở save đã có trước đó.
+- Gợi ý theo Ancient Key/Charm và chức năng Pico checkpoint ở các biome là
+  phần mở rộng sau; bản này tập trung luồng đầu game được yêu cầu.
+
+## Kiểm tra thủ công
+
+Chọn **New Game**, không chọn Continue. Thử bấm Tab/R/chuột trái ngay khi tỉnh:
+chưa mở chức năng chưa được dạy. Thử đứng yên: không được tự qua bài, có lời
+nhắc. Thử Esc/pause trong lúc mở mắt và hội thoại. Hoàn tất WASD, hai Dash, giữ R
+chọn bình, F, Tab/trang bị. Ở bù nhìn: chém hụt từ xa và từ gần để nghe hai
+lời nhắc khác nhau, chém 3 nhát trúng, click trễ một lần để thấy chuỗi bị
+reset, rồi đánh trọn combo cho finisher phá bù nhìn; Pico tổng kết toàn bộ phím ngay sau
+đó (trước khi bay lên hướng dẫn), rồi mới tới phần phá hai khúc gỗ. Chỉ phá một khúc thì
+cửa vẫn khóa. Sang Hub phải chỉ sở hữu Dagger, giữ HP sau hồi và điều khiển bình
+thường. Nghỉ/lưu tại lửa trại rồi Continue không chạy lại đoạn mở mắt.
+
+Phần 2: Pico đáp cạnh Foxy ở Lối Xác Tàu. Thử đi qua cổng Coral trước khi sửa (phải bị
+chặn). Nghỉ bằng Rest and Save, rồi Continue từ menu: Pico phải chờ ở lửa trại và dẫn
+đường Đông. Ở Grove phá hết 20 vật: đúng 5 Pebble, 10 Fiber, 5 Wood Log. Thử bán một
+Fiber cho Silas để thấy mục tiêu quay lại bước thu thập. Sửa trụ, xem tour, rồi đi qua
+cổng sang Coral Valley.
+
+Mở riêng `wake_shore.tscn` bằng F6 cũng chạy tutorial để chỉnh art/layout;
+kiểm tra từ New Game là cần thiết để xác nhận thời điểm sau loading.
+
+## Xác minh khi triển khai
+
+- Harness tạm trong `.godot/` đã chạy toàn luồng qua New Game/loading, kiểm tra
+  1 HP và 0 vàng, khóa thao tác, Pause, khoảng cách đi bộ, Dash thực, giữ R mở
+  Quick Potions, gán bình qua API, hồi HP, mở Inventory/trang bị, đòn Dagger
+  thực sự phá gỗ bằng hitbox, mở cửa và giữ dữ liệu sang Hub: 0 thất bại.
+- Bản bù nhìn/combo: harness tạm `.godot/pico_scarecrow_check.gd` (Godot 4.7.2,
+  cửa sổ 1280×720) chạy đòn Dagger thật nhắm bằng con trỏ vào bù nhìn: hai Dash,
+  nhận xét chém hụt xa, 3 nhát trúng, reset chuỗi khi click trễ, chuỗi 0→3 phá
+  bù nhìn, khúc gỗ và mở cửa: 22/22 PASS qua nhiều lượt, save thật không đổi.
+  Ảnh không khí đã xem trực tiếp. Chưa thử bằng tay với chuột thật.
+- Đã render và xem bố cục hội thoại trong Godot ở 1280×720. Chưa kiểm tra việc
+  trỏ chuột chọn bình bằng thao tác tay; harness cửa sổ ẩn dùng API để gán bình.
+- `test/save_load_flow_test.gd` đã cập nhật điểm vào New Game là bãi tutorial;
+  phần kiểm tra campfire chủ động chuyển tới Hub và dựng phần thưởng Dagger.
+  Save/Load/Continue và ba lượt lưu lại: 0 thất bại, mã thoát 0.
+- Lint, formatter và `git diff --check` đạt. Các lượt đóng game có cảnh báo
+  ObjectDB còn giữ tài nguyên (75–76 instance); chưa xác định nguyên nhân.
+
+## Camera và không khí bờ biển
+
+`wake_shore.tscn` dùng CameraBounds X ±65, Z ±75; cả hai marker nằm trên
+mặt đất Y=0. Camera tiếp tục theo Foxy đến khu vực khúc gỗ và đường ra Hub,
+tránh việc bị kẹp sớm bởi bounds kế thừa từ base_small_room. FOV 27 giúp
+nhân vật rõ hơn. Các thay đổi này chỉ áp dụng cho bãi tutorial.
+
+Ánh sáng dùng tông xanh xám sau bão, giảm cường độ đèn và độ bão hòa.
+Mặt đất được hạ màu riêng vì art nền không nhận ánh sáng giống các prop.
+`wake_sea.gdshader` dùng các lớp noise biến dạng chậm, tạo mảng nước loang
+nhẹ thay cho các dải sóng song song. Điểm phản quang nhỏ neo trong world
+sáng rồi mờ dần, được chỉnh bằng `glint_strength`.
+
+Không khí là **sau cơn bão, u ám**: nền và đất tối, lạnh, giảm bão hòa (0.68),
+có depth fog xanh xám nhẹ; đèn hướng yếu và lạnh. `storm_gloom.gdshader`
+(CanvasLayer -1, dưới HUD) dùng premultiplied alpha để vừa tối vừa thêm sáng:
+vignette nặng, bầu trời đè phía trên màn hình và thỉnh thoảng chớp xa loé hai
+nhịp ở phía trên. Mưa nằm riêng trong `shore_rain.tscn`: hạt 3D rơi trong một
+vùng cố định phủ bãi biển và cầu phía bắc, `local_coords = false`, có depth test.
+Camera di chuyển qua mưa thay vì kéo cả lớp mưa theo màn hình. Chỉnh mật độ,
+tốc độ, vùng phát tại scene hạt và màu/độ trong ở `shore_rain.gdshader`.
+`dawn_rays.gdshader` chỉ giữ một khe sáng rất mờ dưới lớp đó.
+Ba instance AmbientFogCloud (tây, đông, mép sóng phía nam) tối và dày hơn,
+không bật sương che màn hình.
+`DawnAtmosphere/ShoreDarkness` dùng lại shader `arena_darkness.gdshader` của
+room_08: bóng đen theo tọa độ thế giới bao quanh bãi, không bám theo camera.
+Vùng trong có bán kính X/Z 15/18 m, chuyển tối trong 9 m, tối đa 1,0.
+Hành lang phía bắc giữ sáng vừa đủ đến Z=-24 rồi tan dần vào sương đen trong 7 m;
+đầu tận cùng cầu được che, còn hai khúc gỗ và bài tập chiến đấu vẫn rõ.
+Chỉnh các uniform tại `ShoreDarknessMaterial` trong `wake_shore.tscn`.
+`shore_sparks.tscn` tạo các hạt sáng xanh bạc thưa, trôi chậm và tan mềm trên
+bãi biển; thay cho hạt bụi vàng mặc định của Foxy trong scene này. Tất cả
+hiệu ứng thuộc scene và tự dọn khi sang Hub.
+
+## Icon phím trong hướng dẫn
+
+Hội thoại, bảng mục tiêu và lời nhắc Pico hỗ trợ token `[key=shift]`,
+`[key=tab]`, `[key=r]`, `[key=f]`, `[key=w]`, `[key=a]`, `[key=s]`, `[key=d]`,
+`[key=enter]`, `[key=space]` và `[key=mouse_left]`. UI chuyển token thành ảnh inline trong
+RichTextLabel; không cần viết đường dẫn ảnh trực tiếp trong lời thoại.
+Các icon SVG nằm trong `assets/ui/HUD_Fox/Keys/`, dùng màu giấy ngà, nét mực
+tối và ký hiệu đỏ; chữ trong SVG được vẽ bằng path để Godot hiển thị ổn định.
+Khi thêm lời thoại có token, giữ cách viết hoa/thường như các ví dụ trên.
+
+## Tư thế, nói chuyện và bay của Pico
+
+`pico_ground_sheet.png` gồm hai ô bằng nhau: đậu gấp cánh/mỏ đóng và đậu/mỏ mở.
+`pico_wing_sheet.png` gồm cánh lên/cánh xuống với chân co. UI phát
+`speech_changed(active)` theo lúc chữ đang chạy và trong lời nhắc; Pico ngậm mỏ
+khi hết câu hoặc người chơi bỏ qua hiệu ứng chữ. Gật đầu nhẹ theo nhịp nói;
+chân luôn neo cố định, idle chỉ co giãn thở nhẹ. Pause dừng cả thoại lẫn hoạt ảnh.
+
+Pico dò nền bằng ray trên `CombatLayers.WORLD` khi hạ cánh, loại chính body của
+nó khỏi ray. Marker điểm đến chỉ định X/Z, cao độ được lấy từ mặt nền thật.
+Chân đặt cao hơn mặt va chạm 0.04 m, có bóng tiếp xúc mềm và collider nhỏ khi
+đậu. Collider tắt khi bay. Sprite dùng depth test bình thường để Foxy đi trước
+Pico được vẽ đúng thứ tự. `start_airborne` bật ở bãi tutorial: trong lúc chờ
+bay vào, Pico vẫn đập cánh/nhấp nhô; không treo tư thế đứng trên không.
+
+Các sheet được hiệu chỉnh một lần qua `GROUND_ART_BOUNDS`/`WING_ART_BOUNDS`
+trong `pico.gd`, bỏ qua pixel alpha rất nhạt ở viền xuất ảnh. Không fit lại
+kích thước theo từng tư thế. Nếu thay sheet, cập nhật bounds và ô atlas preview
+trong `pico.tscn`. Texture dùng mipmap/linear filtering để ổn định khi thu nhỏ.
+Trước một đoạn thoại, tutorial chờ Pico hoàn tất chặng bay đang diễn ra.
+
+## Bài học Charm đầu tiên (`room_16`)
+
+Script `gameplay/npcs/pico/pico_charm_guide.gd`, node `PicoCharmGuide` trong `room_16`.
+
+1. Chờ Foxy sở hữu Tide Grapple và màn trình diễn mở khóa Charm kết thúc.
+2. Khóa cửa và điều khiển; Pico bay tới, giải thích Charm chủ động / bị động, socket (câu thoại
+   theo số socket đang mở) và luật chỉ đổi Charm ở nơi an toàn.
+3. Chỉ cho phím mở túi (Tab). Guide tạm cấp quyền safe location. Mở túi thì tự chuyển sang
+   trang Charms, có một dòng nhắc nổi trên menu. Đóng túi khi chưa trang bị thì vẫn chờ.
+4. Trang bị xong và đóng túi: Pico giải thích cách dùng Tide Grapple (Q), bay đi, trả điều
+   khiển, mở cửa và thu lại quyền safe location.
+
+Cờ `pico_charm_taught` ghi khi xong. Thoát game giữa chừng thì lần sau vào `room_16` học lại;
+save đã trang bị Tide Grapple từ trước được ghi cờ luôn, không hiện bài học.
+

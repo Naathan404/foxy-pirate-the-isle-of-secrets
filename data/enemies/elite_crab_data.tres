@@ -9,7 +9,6 @@ max_hp = 18.0
 move_speed = 1.8
 acceleration = 30.0
 deceleration = 30.0
-attack_damage = 2
 hit_recovery_duration = 0.35
 hit_knockback_speed = 8.0
 knockback_resistance = 0.5

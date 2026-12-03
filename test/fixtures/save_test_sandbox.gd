@@ -3,11 +3,15 @@ extends RefCounted
 ## under user://test_saves/, and teardown() proves the player's real files were untouched.
 
 const SANDBOX_ROOT := "user://test_saves"
-const REAL_SLOT_PATH := "user://saves/slot_1.json"
+const REAL_SLOT_PATHS: Array[String] = [
+	"user://saves/slot_1.json",
+	"user://saves/slot_2.json",
+	"user://saves/slot_3.json",
+]
 const REAL_MERCHANT_PATH := "user://silas_progress.save"
 const REAL_NOTES_PATH := "user://monster_notes.save"
 const TEST_FADE_SECONDS := 0.01
-const ACTION_INTERACT := &"dialogic_default_action"
+const ACTION_INTERACT := &"interact"
 const REST_MENU_TIMEOUT_MSEC := 5000
 
 var directory: String
@@ -17,7 +21,8 @@ var merchant: SilasProgressStore
 var notes: Node
 var _tree: SceneTree
 var _real_files: Dictionary[String, String] = {}
-var _previous_slot: SaveGameFile
+var _previous_slots: Array[SaveGameFile] = []
+var _previous_slot_index := 0
 var _previous_merchant_path: String
 var _previous_notes_path: String
 var _previous_fades: Array[float] = []
@@ -28,13 +33,14 @@ func setup(tree: SceneTree, test_name: String) -> void:
 	manager = tree.root.get_node("GameManager")
 	merchant = tree.root.get_node("SilasProgress") as SilasProgressStore
 	notes = tree.root.get_node("NoteProgress")
-	for real_path: String in [REAL_SLOT_PATH, REAL_MERCHANT_PATH, REAL_NOTES_PATH]:
+	for real_path: String in REAL_SLOT_PATHS + [REAL_MERCHANT_PATH, REAL_NOTES_PATH]:
 		_real_files[real_path] = _fingerprint_file(real_path)
 	directory = "%s/%s_%d" % [SANDBOX_ROOT, test_name, Time.get_ticks_usec()]
 	DirAccess.make_dir_recursive_absolute(directory)
 	slot_path = directory.path_join("slot_1.json")
-	_previous_slot = manager.save_slot
-	manager.save_slot = SaveGameFile.new(slot_path)
+	_previous_slots = manager.save_slots
+	_previous_slot_index = manager.save_slots.find(manager.save_slot)
+	manager.use_save_slots(SaveGameFile.create_slots(directory, manager.SAVE_SLOT_COUNT))
 	_previous_merchant_path = merchant.save_path
 	merchant.save_path = directory.path_join("silas_progress.save")
 	_previous_notes_path = notes.save_path
@@ -46,7 +52,7 @@ func setup(tree: SceneTree, test_name: String) -> void:
 
 ## Returns false when any real save file changed while the test ran.
 func teardown() -> bool:
-	manager.save_slot = _previous_slot
+	manager.use_save_slots(_previous_slots, _previous_slot_index)
 	merchant.save_path = _previous_merchant_path
 	notes.save_path = _previous_notes_path
 	manager.fade_out_seconds = _previous_fades[0]
@@ -88,6 +94,23 @@ func find_rest_points(scene: Node) -> Array[CampfireRestPoint]:
 		if node is CampfireRestPoint:
 			result.append(node as CampfireRestPoint)
 	return result
+
+
+## Walks the real main menu: Continue, then the card of the given slot.
+func continue_from_menu(menu: Node, slot_index: int = 0) -> void:
+	(menu.get_node("%ContinueButton") as Button).pressed.emit()
+	var panel := menu.get_node("%SaveSlots") as SaveSlotPanel
+	panel.get_card(slot_index).select_button.pressed.emit()
+
+
+## Walks the real main menu: New Game, a slot, and the confirmation if it is in use.
+func new_game_from_menu(menu: Node, slot_index: int = 0) -> void:
+	(menu.get_node("%NewGameButton") as Button).pressed.emit()
+	var panel := menu.get_node("%SaveSlots") as SaveSlotPanel
+	var in_use: bool = manager.save_slots[slot_index].exists()
+	panel.get_card(slot_index).select_button.pressed.emit()
+	if in_use:
+		(panel.get_node("%ConfirmButton") as Button).pressed.emit()
 
 
 ## Presses and releases an action through the root viewport, so it reaches GUI and

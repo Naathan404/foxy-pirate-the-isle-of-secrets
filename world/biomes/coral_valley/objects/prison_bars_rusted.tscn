@@ -1,0 +1,37 @@
+[gd_scene format=3 uid="uid://dlmxidgbmjjfl"]
+
+[ext_resource type="PackedScene" uid="uid://c0y1euj63gk4x" path="res://world/objects/destructible_prop.tscn" id="1_base"]
+[ext_resource type="Texture2D" uid="uid://djpyu1okwu2gi" path="res://assets/sprites/biomes/coral_valley/prison/iron_bars_rusted.png" id="2_texture"]
+
+[sub_resource type="BoxShape3D" id="HitShape"]
+size = Vector3(4, 2.4, 0.9)
+
+[sub_resource type="BoxShape3D" id="MovementShape"]
+size = Vector3(4, 2.4, 0.4)
+
+[node name="PrisonBarsRusted" unique_id=293299036 node_paths=PackedStringArray("visual_root", "fragment_source") instance=ExtResource("1_base")]
+editor_description = "The weak run in a row of prison bars: orange rust, bent and snapped bars. A few hits burst it open."
+max_hp = 6.0
+visual_root = NodePath("Visual/Sprite3D")
+hit_scale = 1.06
+hit_flash_color = Color(1, 0.8, 0.62, 1)
+hitstop_scale = 0.5
+fragment_source = NodePath("Visual/Sprite3D")
+fragment_count = 14
+drop_chance = 0.0
+
+[node name="Sprite3D" type="Sprite3D" parent="Visual" parent_id_path=PackedInt32Array(881353462) index="0" unique_id=819649877]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4070868, 0)
+pixel_size = 0.0035
+shaded = true
+alpha_cut = 1
+texture = ExtResource("2_texture")
+
+[node name="CollisionShape3D" parent="HurtBox" parent_id_path=PackedInt32Array(9422287) index="0" unique_id=137273012]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("HitShape")
+
+[node name="CollisionShape3D" parent="MovementBody" parent_id_path=PackedInt32Array(1343867957) index="0" unique_id=1194784799]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("MovementShape")
+disabled = false

@@ -47,6 +47,7 @@ var _current_tab: Tab = Tab.INVENTORY
 @onready var _items_tab: InventoryItemsTab = %ItemsTab
 @onready var _weapons_tab: InventoryWeaponsTab = %WeaponsTab
 @onready var _charms_tab: InventoryCharmsTab = %CharmsTab
+@onready var _gold_purse: InventoryGoldPurse = %GoldPurse
 @onready var _tab_buttons: Dictionary[Tab, InventoryMenuTabButton] = {
 	Tab.INVENTORY: %InventoryTabButton,
 	Tab.WEAPONS: %WeaponsTabButton,
@@ -111,8 +112,9 @@ func _exit_tree() -> void:
 		get_node("/root/GameManager").exit_inventory()
 
 
-## Refreshes the visible page from its data owner.
+## Refreshes the visible page and the Gold from their data owners.
 func refresh() -> void:
+	_gold_purse.refresh()
 	var page := _pages[_current_tab]
 	if page.has_method("refresh"):
 		page.call("refresh")
@@ -136,6 +138,8 @@ func open_inventory() -> void:
 	if (_is_open and not _is_closing) or not is_instance_valid(inventory):
 		return
 	var player := get_parent() as Player
+	if player != null and not player.is_action_allowed(toggle_action):
+		return
 	if player != null and player.dead:
 		return
 	var fresh_open: bool = not _is_open

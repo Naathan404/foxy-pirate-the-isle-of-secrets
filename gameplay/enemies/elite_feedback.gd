@@ -11,9 +11,15 @@ const ELITE_SPRITE_GLOW_SHADER: Shader = preload(
 ## Default wind-up ring: warm orange, glowing a deeper orange.
 const TELEGRAPH_RING_COLOR := Color(1.0, 0.72, 0.24, 0.72)
 const TELEGRAPH_RING_EMISSION := Color(1.0, 0.48, 0.08)
+const ELITE_EMBER_SHADER: Shader = preload("res://gameplay/enemies/elite_ember.gdshader")
+const AURA_PARTICLE_COUNT := 30
+const AURA_LIFETIME_SECONDS := 2.4
+const AURA_HEIGHT_METERS := 2.4
 
 @export_group("Elite Identity")
 @export_range(0.0, 1.0, 0.01) var elite_glow_strength: float = 0.9
+@export var aura_color := Color("bd78ed")
+@export_range(0.0, 1.0, 0.05) var aura_strength := 0.85
 @export_group("Attack Telegraph")
 @export var show_ground_telegraph_ring: bool = true
 @export_range(0.5, 5.0, 0.05, "suffix:m") var telegraph_ring_radius: float = 1.35
@@ -37,6 +43,7 @@ var _movement_dust_material: ParticleProcessMaterial
 var _movement_dust_puffs: Array[GPUParticles3D] = []
 var _movement_dust_next_puff: int = 0
 var _movement_dust_distance: float = 0.0
+var _identity_aura: GPUParticles3D
 
 
 func _ready() -> void:
@@ -48,12 +55,71 @@ func _ready() -> void:
 	if show_ground_telegraph_ring:
 		_create_telegraph_ring()
 	_create_movement_smoke()
+	_create_identity_aura()
 
 
 func _process(delta: float) -> void:
 	_update_elite_sprite_glow()
 	_update_telegraph_flash(delta)
 	_update_movement_smoke()
+	_update_identity_aura()
+
+
+func _create_identity_aura() -> void:
+	var motion := ParticleProcessMaterial.new()
+	motion.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	motion.emission_box_extents = Vector3(telegraph_ring_radius * 0.8, 0.4, 0.4)
+	motion.direction = Vector3.UP
+	motion.spread = 24.0
+	motion.initial_velocity_min = 0.35
+	motion.initial_velocity_max = 0.8
+	motion.gravity = Vector3.ZERO
+	motion.scale_min = 0.65
+	motion.scale_max = 1.35
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.22, 0.65, 1.0])
+	gradient.colors = PackedColorArray(
+		[Color(1, 1, 1, 0), Color.WHITE, Color(1, 1, 1, 0.6), Color(1, 1, 1, 0)]
+	)
+	var ramp := GradientTexture1D.new()
+	ramp.gradient = gradient
+	motion.color_ramp = ramp
+	var material := ShaderMaterial.new()
+	material.shader = ELITE_EMBER_SHADER
+	material.set_shader_parameter("tint", Color(aura_color, aura_strength))
+	var mesh := QuadMesh.new()
+	mesh.size = Vector2(0.32, 0.65)
+	mesh.material = material
+	_identity_aura = GPUParticles3D.new()
+	_identity_aura.name = "EliteIdentityAura"
+	_identity_aura.amount = AURA_PARTICLE_COUNT
+	_identity_aura.lifetime = AURA_LIFETIME_SECONDS
+	_identity_aura.preprocess = AURA_LIFETIME_SECONDS
+	_identity_aura.process_material = motion
+	_identity_aura.draw_pass_1 = mesh
+	_identity_aura.visibility_aabb = AABB(Vector3(-5, -2, -5), Vector3(10, 10, 10))
+	_identity_aura.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_identity_aura)
+
+
+func _update_identity_aura() -> void:
+	var enemy := get_parent() as EnemyBase
+	if enemy == null or not is_instance_valid(_identity_aura):
+		return
+	var burrowed: Variant = enemy.get("is_burrowed")
+	var active: bool = not enemy.dead and enemy.is_visible_in_tree() and burrowed != true
+	_identity_aura.visible = active
+	_identity_aura.emitting = active and aura_strength > 0.0
+	if not active:
+		return
+	var height := AURA_HEIGHT_METERS
+	if is_instance_valid(enemy.visual):
+		var top := enemy.visual.get_top_position()
+		if top.is_finite():
+			height = maxf(1.0, (to_local(top)).y)
+	_identity_aura.position.y = height * 0.4
+	var motion := _identity_aura.process_material as ParticleProcessMaterial
+	motion.emission_box_extents.y = height * 0.35
 
 
 ## `ring_color` marks a different attack, for example an elite's stronger special.

@@ -53,7 +53,7 @@ func get_lease() -> int:
 func finish(lease: int, show_impact: bool = false) -> void:
 	if not _active or lease != _lease:
 		return
-	if is_instance_valid(_source):
+	if is_instance_valid(_source) and _source.is_inside_tree():
 		_append(_source.global_position)
 		if show_impact:
 			_flash.global_position = _source.global_position

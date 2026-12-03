@@ -8,6 +8,8 @@ extends Node
 ## Emitted once every stage of the room is cleared (not on re-entering a cleared room).
 signal raid_cleared
 
+const CHEST_ARRIVAL := preload("res://world/objects/chest_arrival.gd")
+
 @export var room: BaseRoom
 @export var stages: Array[RaidStage] = []
 ## Gates raised while a locking stage fights; usually one per open exit.
@@ -48,7 +50,8 @@ func _on_stage_cleared(stage: RaidStage) -> void:
 		for gate in gates:
 			gate.lower()
 	if is_cleared():
-		_spawn_reward()
+		# Just won: the chest makes an entrance.
+		_spawn_reward(true)
 		raid_cleared.emit()
 
 
@@ -60,7 +63,7 @@ func is_cleared() -> bool:
 	return true
 
 
-func _spawn_reward() -> void:
+func _spawn_reward(earned_now: bool = false) -> void:
 	if reward_chest_scene == null or is_instance_valid(_reward_chest):
 		return
 	var instance := reward_chest_scene.instantiate()
@@ -73,3 +76,5 @@ func _spawn_reward() -> void:
 	room.add_child(_reward_chest)
 	# Added after the room was built, so it registers itself; once opened it stays open.
 	room.track_object(_reward_chest)
+	if earned_now:
+		CHEST_ARRIVAL.play(_reward_chest)

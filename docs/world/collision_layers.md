@@ -27,6 +27,11 @@ hay cửa mở dành cho người chơi. Cả base Small, Medium và Large của
 bật sẵn tùy chọn này, nên các phòng kế thừa chặn quái đi lên cầu và rơi khỏi
 mép đảo.
 
+Vách `PlayerBoundary` và `EnemyBoundary` do `BaseRoom` dựng cao 6 m (trước đây
+3 m), đáy vẫn lấn xuống mặt nền 0,05 m để không hở chân vách. Các cửa mở và
+đường bao X/Z giữ nguyên. `RoomEdgeFence` dùng chung độ lệch tâm vách từ
+`BaseRoom` để hàng rào trang trí vẫn bám mặt nền khi tăng chiều cao collision.
+
 `treasure_chest.tscn` supplies a shared `MovementBody` on World (layer 1),
 with mask 0 and an enabled 1.5 × 1.5 × 0.6 box. The body is narrower than
 the attack HurtBox so incoming attacks reach the HurtBox before the solid body.

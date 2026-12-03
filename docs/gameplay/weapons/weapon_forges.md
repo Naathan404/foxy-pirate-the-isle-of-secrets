@@ -41,6 +41,8 @@ Shared pool: 22 Universal + 6 Wildcard. All weapon categories can roll any entry
 - CP per confirmed enemy hit = `WeaponData.chaos_per_hit` (default 5) * `WeaponForge.chaos_gain_multiplier` (default 1). Each weapon can tune its own base gain. CP does not scale with damage/critical hits. The gain is snapshotted when the attack starts.
 - Successful changes of weapon instance (including unequipping) reset CP to zero. Re-equipping the same instance or rejecting an equip does not reset CP. Projectiles from an earlier equip revision still deal damage but award no CP, even if the player switches back before impact.
 - Stagger per hit = WeaponData.stagger_damage * AttackData.stagger_multiplier * combo stagger multiplier * forge stagger multiplier. The combo factor applies only to normal combo attacks. HP damage, knockback, critical damage and stagger are independent.
+  Harpoon's base stagger is 14 per hit, reduced from 32 to balance its rapid, piercing thrusts.
+  Thunder Star uses this same base with its authored x2 stagger multiplier (28 before forges).
 - Attack Speed divides startup, active, recovery and cooldown durations. Startup and Recovery modifiers affect their own durations before speed division.
 - For held projectiles, holding pays down the forged startup. Releasing early completes only
   the remaining startup; releasing after preparation launches immediately. Holding never

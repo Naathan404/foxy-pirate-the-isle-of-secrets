@@ -4,23 +4,14 @@
 [ext_resource type="PackedScene" uid="uid://qo4omuklhuq2" path="res://world/biomes/base/base_ground.tscn" id="2_ground"]
 [ext_resource type="PackedScene" uid="uid://d2iseqdcsafil" path="res://world/effects/room_atmosphere.tscn" id="atmosphere"]
 [ext_resource type="PackedScene" uid="uid://rp5mbciko3vn" path="res://gameplay/enemies/barrel/barrel.tscn" id="barrel"]
-[ext_resource type="PackedScene" path="res://world/gimmick/raid/raid_boulder_gate.tscn" id="boulder_gate"]
-[ext_resource type="PackedScene" path="res://world/gimmick/raid/ground_burst_effect.tscn" id="burst_effect"]
-[ext_resource type="PackedScene" path="res://world/objects/shuttle_call_lever.tscn" id="call_lever"]
 [ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]
 [ext_resource type="PackedScene" uid="uid://cc1ru3vys4du" path="res://gameplay/enemies/coral_skeleton/coral_skeleton.tscn" id="coral_skeleton"]
 [ext_resource type="PackedScene" uid="uid://b0cb0x0phm3f4" path="res://gameplay/enemies/crab/crab.tscn" id="crab"]
-[ext_resource type="PackedScene" path="res://gameplay/enemies/coral_skeleton/elite_coral_skeleton.tscn" id="elite_coral_skeleton"]
 [ext_resource type="PackedScene" uid="uid://bew4onillst0f" path="res://gameplay/enemies/crab/elite_crab.tscn" id="elite_crab"]
 [ext_resource type="PackedScene" uid="uid://dt27usr75pcn4" path="res://gameplay/enemies/hermit_crab/elite_hermit_crab.tscn" id="elite_hermit_crab"]
 [ext_resource type="Shader" uid="uid://xgawwnrr4b35" path="res://world/biomes/coral_valley/effects/coral_grade.gdshader" id="grade_shader"]
-[ext_resource type="Shape3D" path="res://world/biomes/coral_valley/base_scenes/coral_valley_ground_collision.tres" id="ground_shape"]
 [ext_resource type="Script" uid="uid://hmtwwikk5suy" path="res://world/gimmick/raid/raid_ground_spawner.gd" id="ground_spawner"]
-[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/island_raid_reward_chest.tscn" id="island_chest"]
 [ext_resource type="Shader" uid="uid://btxo4dd57xuff" path="res://world/biomes/coral_valley/ground/coral_lagoon.gdshader" id="lagoon_shader"]
-[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_1.tscn" id="lm_seaweed_1"]
-[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_2.tscn" id="lm_seaweed_2"]
-[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_3.tscn" id="lm_seaweed_3"]
 [ext_resource type="Texture2D" uid="uid://gy64enjv88tx" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_left.png" id="pier_left"]
 [ext_resource type="Script" uid="uid://fvgugbkc5ab0" path="res://world/gimmick/island_raid/island_raid_conductor.gd" id="raid_conductor"]
 [ext_resource type="Script" uid="uid://272oomdwm4lc" path="res://world/gimmick/raid/raid_lockdown.gd" id="raid_lockdown"]
@@ -31,13 +22,36 @@
 [ext_resource type="Texture2D" uid="uid://cc56r2g7cwr3p" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_18_east_ground.png" id="sand_east"]
 [ext_resource type="Shader" uid="uid://corjgk1dfjdvh" path="res://world/biomes/coral_valley/ground/coral_sand_ground.gdshader" id="sand_shader"]
 [ext_resource type="Texture2D" uid="uid://dt1oneem38obw" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_18_west_ground.png" id="sand_west"]
-[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
 [ext_resource type="Texture2D" uid="uid://3ujdytg643gh" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_18_shore.png" id="shore_texture"]
 [ext_resource type="Script" uid="uid://b4s6vakepafv6" path="res://world/gimmick/island_raid/shuttle_director.gd" id="shuttle_director"]
 [ext_resource type="PackedScene" uid="uid://lu3usf0v5eyp" path="res://world/biomes/coral_valley/objects/raid_shuttle_platform.tscn" id="shuttle_platform"]
 [ext_resource type="PackedScene" uid="uid://dxap5702u8brd" path="res://gameplay/enemies/hermit_crab/hermit_crab.tscn" id="hermit_crab"]
 
+[ext_resource type="PackedScene" path="res://world/gimmick/raid/raid_boulder_gate.tscn" id="boulder_gate"]
+
+[ext_resource type="PackedScene" path="res://world/gimmick/raid/ground_burst_effect.tscn" id="burst_effect"]
+
+[ext_resource type="PackedScene" path="res://world/objects/shuttle_call_lever.tscn" id="call_lever"]
+
+[ext_resource type="PackedScene" path="res://gameplay/enemies/coral_skeleton/elite_coral_skeleton.tscn" id="elite_coral_skeleton"]
+
+[ext_resource type="Shape3D" path="res://world/biomes/coral_valley/base_scenes/coral_valley_ground_collision.tres" id="ground_shape"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/island_raid_reward_chest.tscn" id="island_chest"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_1.tscn" id="lm_seaweed_1"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_2.tscn" id="lm_seaweed_2"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_3.tscn" id="lm_seaweed_3"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
+
 [ext_resource type="Script" path="res://world/objects/room_edge_fence.gd" id="edge_fence"]
+
+[ext_resource type="PackedScene" path="res://world/gimmick/raid/raid_boulder_gate.tscn" id="ngate"]
+[ext_resource type="Script" path="res://world/gimmick/storm/storm_director.gd" id="gx_director"]
+[ext_resource type="Resource" path="res://world/gimmick/storm/profiles/water_geyser.tres" id="gx_profile"]
 
 [sub_resource type="Environment" id="Environment_84lhg"]
 resource_local_to_scene = true
@@ -344,8 +358,12 @@ shader_parameter/vignette_strength = 0.36
 [node name="room_18" unique_id=1821675712 instance=ExtResource("1_base")]
 editor_description = "Island Raid: two islands joined by one shuttle platform that idles at Center. Fight each island, then strike its lever to call the shuttle. Island center offset 54.96114925 units. Shared CameraBounds."
 boundary_openings = Array[Rect2]([Rect2(12.7, -2.3355203, 29.58615, 5.78)])
-open_exits = 8
+open_exits = 10
 left_destination_scene = "res://world/biomes/coral_valley/map/room_17.tscn"
+up_destination_scene = ""
+right_destination_scene = "res://world/biomes/coral_valley/map/room_25.tscn"
+down_destination_scene = ""
+locked_exit_paths_walkable = true
 
 [node name="WorldEnvironment" parent="General" parent_id_path=PackedInt32Array(461960862) index="0" unique_id=212262502]
 environment = SubResource("Environment_84lhg")
@@ -376,6 +394,7 @@ disabled = true
 [node name="SceneChangeTrigger" parent="Exits/DownPath" index="2" unique_id=219025603]
 monitoring = false
 enabled = false
+destination_scene = ""
 
 [node name="CollisionShape3D" parent="Exits/DownPath/SceneChangeTrigger" index="0" unique_id=482012259]
 shape = SubResource("BoxShape3D_uxfqw")
@@ -395,6 +414,7 @@ disabled = true
 [node name="SceneChangeTrigger" parent="Exits/UpPath" index="2" unique_id=219025603]
 monitoring = false
 enabled = false
+destination_scene = ""
 
 [node name="CollisionShape3D" parent="Exits/UpPath/SceneChangeTrigger" index="0" unique_id=482012259]
 shape = SubResource("BoxShape3D_nhqq1")
@@ -402,23 +422,24 @@ disabled = true
 
 [node name="RightPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="2" unique_id=1048204863]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 82.616005, -0.05280208, 0)
-visible = false
+visible = true
 
 [node name="CollisionShape3D" parent="Exits/RightPath/StaticBody3D" parent_id_path=PackedInt32Array(1048204863, 2124921856) index="0" unique_id=1059153531]
 shape = SubResource("BoxShape3D_fdy2u")
-disabled = true
+disabled = false
 
 [node name="CollisionShape3D2" parent="Exits/RightPath/StaticBody3D" parent_id_path=PackedInt32Array(1048204863, 2124921856) index="1" unique_id=2046027508]
 shape = SubResource("BoxShape3D_tnw47")
-disabled = true
+disabled = false
 
 [node name="SceneChangeTrigger" parent="Exits/RightPath" index="2" unique_id=219025603]
-monitoring = false
-enabled = false
+monitoring = true
+enabled = true
+destination_scene = "res://world/biomes/coral_valley/map/room_25.tscn"
 
 [node name="CollisionShape3D" parent="Exits/RightPath/SceneChangeTrigger" index="0" unique_id=482012259]
 shape = SubResource("BoxShape3D_72gis")
-disabled = true
+disabled = false
 
 [node name="Sprite3D" parent="Exits/LeftPath" parent_id_path=PackedInt32Array(192273160) index="0" unique_id=1887481611]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 1, 0.116, 0)
@@ -427,15 +448,20 @@ texture = ExtResource("pier_left")
 
 [node name="CollisionShape3D" parent="Exits/LeftPath/StaticBody3D" parent_id_path=PackedInt32Array(192273160, 2124921856) index="0" unique_id=1059153531]
 shape = SubResource("BoxShape3D_eff8t")
+disabled = false
 
 [node name="CollisionShape3D2" parent="Exits/LeftPath/StaticBody3D" parent_id_path=PackedInt32Array(192273160, 2124921856) index="1" unique_id=2046027508]
 shape = SubResource("BoxShape3D_47faf")
+disabled = false
 
 [node name="SceneChangeTrigger" parent="Exits/LeftPath" parent_id_path=PackedInt32Array(192273160) index="2" unique_id=219025603]
 destination_scene = "res://world/biomes/coral_valley/map/room_17.tscn"
+enabled = true
+monitoring = true
 
 [node name="CollisionShape3D" parent="Exits/LeftPath/SceneChangeTrigger" index="0" unique_id=482012259]
 shape = SubResource("BoxShape3D_5aofm")
+disabled = false
 
 [node name="Sprite3D" parent="Environment/BaseGround" parent_id_path=PackedInt32Array(858705461) index="0" unique_id=516185212]
 transform = Transform3D(0.995455, 0, 0, 0, 0, 1, 0, -1.265182, 0, 0.034864, 0.084, 0.753676)
@@ -566,7 +592,7 @@ editor_description = "Only the west fight locks the exits and raises the boulder
 script = ExtResource("raid_lockdown")
 room = NodePath("../..")
 stages = [NodePath("../WestStage"), NodePath("../EastStage")]
-gates = [NodePath("../../BoulderGate")]
+gates = [NodePath("../../ExpansionGateLeft"), NodePath("../../ExpansionGateRight")]
 reward_chest_scene = ExtResource("island_chest")
 reward_position = Vector3(54.96115, 0.21008015, 0.5861097)
 
@@ -612,15 +638,73 @@ editor_description = "Driftwood rope fence drawn along the invisible player wall
 script = ExtResource("edge_fence")
 room = NodePath("..")
 
+[node name="ExpansionGateLeft" parent="." instance=ExtResource("ngate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 0.1, 0)
+
+[node name="ExpansionGateRight" parent="." instance=ExtResource("ngate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72.36115000000001, 0.1, 0)
+
+[node name="Geysers" type="Node3D" parent="."]
+editor_description = "Sea geysers. Each child group erupts together, in this order."
+
+[node name="Diagonal" type="Node3D" parent="Geysers"]
+
+[node name="Geyser0" type="Marker3D" parent="Geysers/Diagonal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.5, 0.21, -6.0)
+
+[node name="Geyser1" type="Marker3D" parent="Geysers/Diagonal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.5, 0.21, 7.0)
+
+[node name="CounterDiagonal" type="Node3D" parent="Geysers"]
+
+[node name="Geyser0" type="Marker3D" parent="Geysers/CounterDiagonal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.5, 0.21, -6.0)
+
+[node name="Geyser1" type="Marker3D" parent="Geysers/CounterDiagonal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.5, 0.21, 7.0)
+
+[node name="Spine" type="Node3D" parent="Geysers"]
+
+[node name="Geyser0" type="Marker3D" parent="Geysers/Spine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.0, 0.21, -8.5)
+
+[node name="Geyser1" type="Marker3D" parent="Geysers/Spine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.0, 0.21, 0.5)
+
+[node name="Geyser2" type="Marker3D" parent="Geysers/Spine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.0, 0.21, 9.5)
+
+[node name="GeyserDirector" type="Node3D" parent="." node_paths=PackedStringArray("stage", "pattern_groups")]
+editor_description = "East island only, and only while its raid fights."
+script = ExtResource("gx_director")
+profile = ExtResource("gx_profile")
+targeting = 2
+stage = NodePath("../IslandRaid/EastStage")
+initial_delay_seconds = 2.0
+min_interval_seconds = 2.8
+max_interval_seconds = 2.8
+pattern_groups = [NodePath("../Geysers/Diagonal"), NodePath("../Geysers/CounterDiagonal"), NodePath("../Geysers/Spine")]
+
 [editable path="Exits/DownPath"]
+
 [editable path="Exits/DownPath/SceneChangeTrigger"]
+
 [editable path="Exits/UpPath"]
+
 [editable path="Exits/UpPath/SceneChangeTrigger"]
+
 [editable path="Exits/RightPath"]
+
 [editable path="Exits/RightPath/SceneChangeTrigger"]
+
 [editable path="Exits/LeftPath"]
+
 [editable path="Exits/LeftPath/SceneChangeTrigger"]
+
 [editable path="Environment/BaseGround"]
+
 [editable path="Environment/BaseGround2"]
+
 [editable path="MovingPlatform"]
+
 [editable path="RoomAtmosphere"]

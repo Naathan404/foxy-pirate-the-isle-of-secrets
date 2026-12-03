@@ -9,12 +9,24 @@ enum Status { UNCHARTED, LOCKED, UNEXPLORED, EXPLORED }
 ## Must match the biome folder name under the world map's biomes root.
 @export var biome_id: StringName = &""
 @export var display_name: String = ""
+## Painted miniature on the world layer; also the fallback for room illustrations.
+@export var map_texture: Texture2D
+## Optional shared room icons. Scene-path hashing keeps each room's random choice stable.
+@export var room_textures: Array[Texture2D] = []
 ## Position on the world layer; the hub sits at (0, 0).
 @export var world_cell: Vector2i = Vector2i.ZERO
 @export var accent: Color = Color(0.77, 0.61, 0.53)
 ## Story flag that opens this biome on the map; empty means always open.
 @export var unlock_flag: StringName = &""
 @export var rooms: Array[RoomMapData] = []
+
+
+func get_room_texture(room: RoomMapData) -> Texture2D:
+	if room.map_texture != null:
+		return room.map_texture
+	if not room_textures.is_empty():
+		return room_textures[posmod(room.scene_path.hash(), room_textures.size())]
+	return map_texture
 
 
 func find_room(scene_path: String) -> RoomMapData:

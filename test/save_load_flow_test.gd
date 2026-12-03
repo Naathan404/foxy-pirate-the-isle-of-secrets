@@ -5,6 +5,7 @@ extends SceneTree
 const SANDBOX := preload("res://test/fixtures/save_test_sandbox.gd")
 const MAIN_MENU := preload("res://ui/main_menu/main_menu.tscn")
 const HUB_SCENE := "res://world/biomes/hub/map/castaway_cove.tscn"
+const INTRO_SCENE := "res://world/biomes/tutorial/wake_shore.tscn"
 const CORAL_ITEM := "coral"
 const CRAB_CLAW_ITEM := "crab_claw"
 const TEST_CHARM := &"turtle_shell"
@@ -34,10 +35,19 @@ func _run() -> void:
 	var menu := await _open_main_menu()
 	_check(_continue_button(menu).disabled, "no save: Continue is disabled")
 	await _dirty_previous_run()
-	_new_game_button(menu).pressed.emit()
+	sandbox.new_game_from_menu(menu)
 	await sandbox.wait_transition()
-	_check(current_scene.scene_file_path == HUB_SCENE, "New Game enters the hub")
+	_check(current_scene.scene_file_path == INTRO_SCENE, "New Game enters Pico's shore")
 	_check_fresh_run("New Game ignores the previous run")
+	# This suite exercises campfire persistence, not the interactive tutorial lessons.
+	_check(sandbox.manager.change_scene(HUB_SCENE), "enter the campfire fixture")
+	await sandbox.wait_transition()
+	sandbox.manager.player.hp.set_current_hp(sandbox.manager.player.hp.get_max_hp())
+	sandbox.manager.player.weapon_controller.grant_unforged_weapon(&"dagger")
+	var starter: WeaponController = sandbox.manager.player.weapon_controller
+	_check(
+		starter.equip(starter.get_owned_weapons()[0]), "equip the tutorial reward in the fixture"
+	)
 
 	await sandbox.frames(30)
 	_check(not FileAccess.file_exists(sandbox.slot_path), "entering a safe room never saves")
@@ -110,7 +120,7 @@ func _run() -> void:
 	var slot_before := sandbox.read_slot_text()
 	_check(sandbox.manager.return_to_main_menu(), "return to the main menu")
 	await sandbox.wait_transition()
-	_new_game_button(current_scene).pressed.emit()
+	sandbox.new_game_from_menu(current_scene)
 	await sandbox.wait_transition()
 	_check_fresh_run("New Game after a save starts fresh")
 	_check(sandbox.read_slot_text() == slot_before, "New Game keeps the save slot unchanged")
@@ -138,8 +148,9 @@ func _dirty_previous_run() -> void:
 
 
 func _check_fresh_run(label: String) -> void:
-	var fresh := GoldWallet.new().get_balance()
-	_check(sandbox.manager.gold_wallet.get_balance() == fresh, label + ": default gold")
+	_check(
+		sandbox.manager.gold_wallet.get_balance() == 0, label + ": shipwreck starts without gold"
+	)
 	_check(sandbox.manager.story_flags.is_empty(), label + ": no story flags")
 	_check(sandbox.manager.boss_encounters.is_empty(), label + ": no boss state")
 	_check(sandbox.notes.get_save_data().unlocked.is_empty(), label + ": no notes")
@@ -216,7 +227,7 @@ func _continue_from_menu(expected: Dictionary, label: String) -> void:
 		String(menu.get_node("%SaveStatus").text).begins_with("Slot 1"),
 		label + ": menu names the save slot"
 	)
-	_continue_button(menu).pressed.emit()
+	sandbox.continue_from_menu(menu)
 	var load_error: Error = await sandbox.manager.saved_game_loaded
 	await sandbox.frames(10)
 	_check(load_error == OK, label + ": load succeeds")
@@ -267,10 +278,6 @@ func _hub_rest_point() -> CampfireRestPoint:
 
 func _continue_button(menu: Node) -> Button:
 	return menu.get_node("%ContinueButton") as Button
-
-
-func _new_game_button(menu: Node) -> Button:
-	return menu.get_node("%NewGameButton") as Button
 
 
 func _rest_button(rest_point: CampfireRestPoint) -> Button:

@@ -1,28 +1,21 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dq7w0yjwi4mtx"]
 
 [ext_resource type="PackedScene" uid="uid://2jqhf2ew8c63" path="res://world/biomes/coral_valley/base_scenes/base_small_room.tscn" id="1_base"]
-[ext_resource type="Script" path="res://world/biomes/coral_valley/objects/random_props.gd" id="random_props"]
-[ext_resource type="PackedScene" uid="uid://dsu48w1p442g" path="res://world/biomes/coral_valley/objects/beach_coral_orange.tscn" id="coral_orange"]
-[ext_resource type="PackedScene" uid="uid://ktoiqjrku7u8" path="res://world/biomes/coral_valley/objects/beach_coral_pink.tscn" id="coral_pink"]
-[ext_resource type="PackedScene" uid="uid://b1vtdkcix2st3" path="res://world/biomes/coral_valley/objects/beach_coral_turquoise.tscn" id="coral_turquoise"]
-[ext_resource type="PackedScene" uid="uid://dxap5702u8brd" path="res://gameplay/enemies/hermit_crab/hermit_crab.tscn" id="enemy_hermit_crab"]
 [ext_resource type="PackedScene" uid="uid://d2iseqdcsafil" path="res://world/effects/room_atmosphere.tscn" id="atmosphere"]
 [ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]
+[ext_resource type="PackedScene" uid="uid://dxap5702u8brd" path="res://gameplay/enemies/hermit_crab/hermit_crab.tscn" id="enemy_hermit_crab"]
 [ext_resource type="Shader" uid="uid://xgawwnrr4b35" path="res://world/biomes/coral_valley/effects/coral_grade.gdshader" id="grade_shader"]
 [ext_resource type="Shader" uid="uid://btxo4dd57xuff" path="res://world/biomes/coral_valley/ground/coral_lagoon.gdshader" id="lagoon_shader"]
-[ext_resource type="Shader" uid="uid://corjgk1dfjdvh" path="res://world/biomes/coral_valley/ground/coral_sand_ground.gdshader" id="sand_shader"]
-[ext_resource type="Texture2D" uid="uid://cw7lomk4syspq" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_14_ground.png" id="sand_texture"]
-[ext_resource type="Texture2D" uid="uid://dgpv773weosnd" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_14_shore.png" id="shore_texture"]
-[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
-[ext_resource type="Texture2D" uid="uid://cvcfgrq3fwe6v" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_right.png" id="pier_right"]
-[ext_resource type="Texture2D" uid="uid://d3bitwwwuq2oh" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_down.png" id="pier_down"]
 [ext_resource type="PackedScene" uid="uid://dsu48w1p442g" path="res://world/biomes/coral_valley/objects/beach_coral_orange.tscn" id="lm_beach_coral_orange"]
 [ext_resource type="PackedScene" uid="uid://ktoiqjrku7u8" path="res://world/biomes/coral_valley/objects/beach_coral_pink.tscn" id="lm_beach_coral_pink"]
 [ext_resource type="PackedScene" uid="uid://b1vtdkcix2st3" path="res://world/biomes/coral_valley/objects/beach_coral_turquoise.tscn" id="lm_beach_coral_turquoise"]
+[ext_resource type="Script" uid="uid://8qmlqprmf5fg" path="res://world/biomes/coral_valley/objects/random_props.gd" id="random_props"]
+[ext_resource type="Shader" uid="uid://corjgk1dfjdvh" path="res://world/biomes/coral_valley/ground/coral_sand_ground.gdshader" id="sand_shader"]
+[ext_resource type="Texture2D" uid="uid://cw7lomk4syspq" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_14_ground.png" id="sand_texture"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
+[ext_resource type="Texture2D" uid="uid://dgpv773weosnd" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_14_shore.png" id="shore_texture"]
 
-[ext_resource type="Texture2D" uid="uid://gy64enjv88tx" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_left.png" id="pier_left"]
-
-[sub_resource type="Environment" id="Environment_tbjtc"]
+[sub_resource type="Environment" id="Environment_23a0h"]
 resource_local_to_scene = true
 background_mode = 1
 background_color = Color(0.02, 0.07, 0.11, 1)
@@ -46,7 +39,7 @@ height = 256
 noise = SubResource("FastNoiseLite_water")
 seamless = true
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_3amrj"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_faxri"]
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("lagoon_shader")
@@ -73,57 +66,60 @@ shader_parameter/swash_speed = 0.9
 shader_parameter/ring_spacing_meters = 2.6
 shader_parameter/ring_speed_meters_per_second = 0.45
 shader_parameter/ring_strength = 0.22
+shader_parameter/rock_color = Color(0.3, 0.27, 0.32, 1)
+shader_parameter/rock_light_color = Color(0.56, 0.5, 0.53, 1)
+shader_parameter/rock_ink_color = Color(0.21, 0.13, 0.15, 1)
 
-[sub_resource type="QuadMesh" id="QuadMesh_1qtvo"]
+[sub_resource type="QuadMesh" id="QuadMesh_3cfxo"]
 resource_local_to_scene = true
-material = SubResource("ShaderMaterial_3amrj")
+material = SubResource("ShaderMaterial_faxri")
 size = Vector2(400, 400)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_b840s"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_erqsn"]
 resource_local_to_scene = true
 size = Vector3(3.1524658, 1, 12.923569)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_oufxx"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_gowti"]
 resource_local_to_scene = true
 size = Vector3(9.011322, 1, 2.2593918)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_6frur"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_u5lf7"]
 resource_local_to_scene = true
 size = Vector3(4, 2, 0.5)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_h8iri"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_hta8j"]
 resource_local_to_scene = true
 size = Vector3(3.1524658, 1, 12.923569)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_44icn"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_dxhdd"]
 resource_local_to_scene = true
 size = Vector3(9.011322, 1, 2.2593918)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_1l5sb"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_c5nfo"]
 resource_local_to_scene = true
 size = Vector3(4, 2, 0.5)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_tpkfo"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_ig6l5"]
 resource_local_to_scene = true
 size = Vector3(3.1524658, 1, 12.923569)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_2u5w8"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_hloyu"]
 resource_local_to_scene = true
 size = Vector3(9.011322, 1, 2.2593918)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_vphkp"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_wea7c"]
 resource_local_to_scene = true
 size = Vector3(0.5, 2, 4)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_hmpet"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_0wevv"]
 resource_local_to_scene = true
 size = Vector3(3.1524658, 1, 12.923569)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_l3qt4"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_7phw2"]
 resource_local_to_scene = true
 size = Vector3(9.011322, 1, 2.2593918)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_41kbq"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_bpkk7"]
 resource_local_to_scene = true
 size = Vector3(0.5, 2, 4)
 
@@ -139,7 +135,7 @@ shader_parameter/cloud_coverage = 0.45
 shader_parameter/cloud_softness = 0.18
 shader_parameter/cloud_shadow_strength = 0.35
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_grade"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_141mk"]
 resource_local_to_scene = true
 shader = ExtResource("grade_shader")
 shader_parameter/exposure = 1.0
@@ -150,13 +146,14 @@ shader_parameter/vignette_color = Color(0.02, 0.09, 0.12, 1)
 shader_parameter/vignette_strength = 0.3
 
 [node name="room_14" unique_id=1104197973 instance=ExtResource("1_base")]
-open_exits = 10
+editor_description = "Coral Garden (materials): coral resources and three hermit crabs, on the way from room_13 to room_15."
+open_exits = 11
+up_destination_scene = "res://world/biomes/coral_valley/map/room_34.tscn"
 right_destination_scene = "res://world/biomes/coral_valley/map/room_15.tscn"
 left_destination_scene = "res://world/biomes/coral_valley/map/room_13.tscn"
-editor_description = "Coral Garden (materials): coral resources and three hermit crabs, on the way from room_13 to room_15."
 
 [node name="WorldEnvironment" parent="General" parent_id_path=PackedInt32Array(461960862) index="0" unique_id=212262502]
-environment = SubResource("Environment_tbjtc")
+environment = SubResource("Environment_23a0h")
 
 [node name="DirectionalLight3D" parent="General" parent_id_path=PackedInt32Array(461960862) index="1" unique_id=1545493744]
 transform = Transform3D(0.38176, 0.569032, -0.728328, 0, 0.788011, 0.615661, 0.924261, -0.235035, 0.300831, 0, 14, 12)
@@ -168,101 +165,81 @@ directional_shadow_mode = 0
 directional_shadow_max_distance = 45.0
 
 [node name="VoidSmoke" parent="General" parent_id_path=PackedInt32Array(461960862) index="2" unique_id=593468596]
-mesh = SubResource("QuadMesh_1qtvo")
+mesh = SubResource("QuadMesh_3cfxo")
 
-[node name="Sprite3D" parent="Exits/DownPath" parent_id_path=PackedInt32Array(872527392) index="0" unique_id=1887481611]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.116, -1.4445972)
-shaded = true
-texture = ExtResource("pier_down")
-
-[node name="CollisionShape3D" parent="Exits/DownPath/StaticBody3D" parent_id_path=PackedInt32Array(872527392, 2124921856) index="0" unique_id=1059153531]
-shape = SubResource("BoxShape3D_b840s")
-
-[node name="CollisionShape3D2" parent="Exits/DownPath/StaticBody3D" parent_id_path=PackedInt32Array(872527392, 2124921856) index="1" unique_id=2046027508]
-shape = SubResource("BoxShape3D_oufxx")
-
-[node name="SceneChangeTrigger" parent="Exits/DownPath" parent_id_path=PackedInt32Array(872527392) index="2" unique_id=219025603]
-destination_scene = "res://world/biomes/coral_valley/map/room_06.tscn"
-
-[node name="CollisionShape3D" parent="Exits/DownPath/SceneChangeTrigger" index="0" unique_id=482012259]
-shape = SubResource("BoxShape3D_6frur")
-
-[node name="UpPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="1" unique_id=505451922]
+[node name="DownPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="0" unique_id=872527392]
 visible = false
 
-[node name="CollisionShape3D" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="0" unique_id=1059153531]
-shape = SubResource("BoxShape3D_h8iri")
+[node name="Sprite3D" parent="Exits/DownPath" index="0" unique_id=1887481611]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.116, -1.4445972)
+shaded = true
+
+[node name="CollisionShape3D" parent="Exits/DownPath/StaticBody3D" parent_id_path=PackedInt32Array(872527392, 2124921856) index="0" unique_id=1059153531]
+shape = SubResource("BoxShape3D_erqsn")
 disabled = true
 
-[node name="CollisionShape3D2" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="1" unique_id=2046027508]
-shape = SubResource("BoxShape3D_44icn")
+[node name="CollisionShape3D2" parent="Exits/DownPath/StaticBody3D" parent_id_path=PackedInt32Array(872527392, 2124921856) index="1" unique_id=2046027508]
+shape = SubResource("BoxShape3D_gowti")
 disabled = true
 
-[node name="SceneChangeTrigger" parent="Exits/UpPath" index="2" unique_id=219025603]
+[node name="SceneChangeTrigger" parent="Exits/DownPath" index="2" unique_id=219025603]
 monitoring = false
 enabled = false
 
-[node name="CollisionShape3D" parent="Exits/UpPath/SceneChangeTrigger" index="0" unique_id=482012259]
-shape = SubResource("BoxShape3D_1l5sb")
+[node name="CollisionShape3D" parent="Exits/DownPath/SceneChangeTrigger" index="0" unique_id=482012259]
+shape = SubResource("BoxShape3D_u5lf7")
 disabled = true
 
-[node name="RightPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="2" unique_id=1048204863]
-visible = false
+[node name="UpPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="1" unique_id=505451922]
+transform = Transform3D(-2, 0, -3.019916e-07, 0, 2, 0, 3.019916e-07, 0, -2, -1.509958e-06, -0.02918672, -23.671448)
+
+[node name="CollisionShape3D" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="0" unique_id=1059153531]
+shape = SubResource("BoxShape3D_hta8j")
+
+[node name="CollisionShape3D2" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="1" unique_id=2046027508]
+shape = SubResource("BoxShape3D_dxhdd")
+
+[node name="SceneChangeTrigger" parent="Exits/UpPath" index="2" unique_id=219025603]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.107575e-08, 0, 3.7439451)
+destination_scene = "res://world/biomes/coral_valley/map/room_34.tscn"
+
+[node name="CollisionShape3D" parent="Exits/UpPath/SceneChangeTrigger" index="0" unique_id=482012259]
+shape = SubResource("BoxShape3D_c5nfo")
+
+[node name="HarborBoat" parent="Exits/UpPath" index="3" unique_id=1624374396]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0600123, -0.18, -3.8007536)
 
 [node name="Sprite3D" parent="Exits/RightPath" parent_id_path=PackedInt32Array(1048204863) index="0" unique_id=1887481611]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -1, 0.116, 0)
 shaded = true
-texture = ExtResource("pier_right")
 
 [node name="CollisionShape3D" parent="Exits/RightPath/StaticBody3D" parent_id_path=PackedInt32Array(1048204863, 2124921856) index="0" unique_id=1059153531]
-shape = SubResource("BoxShape3D_tpkfo")
-disabled = true
+shape = SubResource("BoxShape3D_ig6l5")
 
 [node name="CollisionShape3D2" parent="Exits/RightPath/StaticBody3D" parent_id_path=PackedInt32Array(1048204863, 2124921856) index="1" unique_id=2046027508]
-shape = SubResource("BoxShape3D_2u5w8")
-disabled = true
+shape = SubResource("BoxShape3D_hloyu")
 
-[node name="SceneChangeTrigger" parent="Exits/RightPath" index="2" unique_id=219025603]
+[node name="SceneChangeTrigger" parent="Exits/RightPath" parent_id_path=PackedInt32Array(1048204863) index="2" unique_id=219025603]
 destination_scene = "res://world/biomes/coral_valley/map/room_15.tscn"
-monitoring = false
-enabled = false
 
 [node name="CollisionShape3D" parent="Exits/RightPath/SceneChangeTrigger" index="0" unique_id=482012259]
-shape = SubResource("BoxShape3D_vphkp")
-disabled = true
+shape = SubResource("BoxShape3D_wea7c")
 
 [node name="Sprite3D" parent="Exits/LeftPath" parent_id_path=PackedInt32Array(192273160) index="0" unique_id=1887481611]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 1, 0.116, 0)
 shaded = true
-texture = ExtResource("pier_left")
 
 [node name="CollisionShape3D" parent="Exits/LeftPath/StaticBody3D" parent_id_path=PackedInt32Array(192273160, 2124921856) index="0" unique_id=1059153531]
-shape = SubResource("BoxShape3D_hmpet")
+shape = SubResource("BoxShape3D_0wevv")
 
 [node name="CollisionShape3D2" parent="Exits/LeftPath/StaticBody3D" parent_id_path=PackedInt32Array(192273160, 2124921856) index="1" unique_id=2046027508]
-shape = SubResource("BoxShape3D_l3qt4")
+shape = SubResource("BoxShape3D_7phw2")
 
 [node name="SceneChangeTrigger" parent="Exits/LeftPath" parent_id_path=PackedInt32Array(192273160) index="2" unique_id=219025603]
+destination_scene = "res://world/biomes/coral_valley/map/room_13.tscn"
 
 [node name="CollisionShape3D" parent="Exits/LeftPath/SceneChangeTrigger" index="0" unique_id=482012259]
-shape = SubResource("BoxShape3D_41kbq")
-
-[node name="RandomProps" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
-script = ExtResource("random_props")
-prop_scenes = Array[PackedScene]([ExtResource("coral_orange"), ExtResource("coral_pink"), ExtResource("coral_turquoise")])
-min_spawn_count = 5
-max_spawn_count = 10
-spawn_positions = PackedVector3Array(9.188, 0, -2.598, -6.692, 0, 6.231, -2.675, 0, -9.938, 3.432, 0, 8.938, -4.087, 0, -4.275, -9.048, 0, 10.217, 0.484, 0, -3.355, -5.53, 0, 12.144, 4.906, 0, -4.837, 8.12, 0, 10.771, -7.792, 0, -2.692, 5.335, 0, -11.607, 0.351, 0, -8.511, 8.549, 0, 3.408, 7.145, 0, 7.612, 6.4, 0, 3.4, -5.671, 0, -11.95, -7.293, 0, -7.637, 10.148, 0, -6.178, -3.4, 0, 3.6)
-
-[node name="HermitCrab" parent="." instance=ExtResource("enemy_hermit_crab")]
-position = Vector3(-3, 0, 1)
-
-[node name="HermitCrab2" parent="." instance=ExtResource("enemy_hermit_crab")]
-position = Vector3(3, 0, 1)
-
-[node name="HermitCrab3" parent="." instance=ExtResource("enemy_hermit_crab")]
-position = Vector3(0, 0, 7)
+shape = SubResource("BoxShape3D_bpkk7")
 
 [node name="Sprite3D" parent="Environment/BaseGround" parent_id_path=PackedInt32Array(858705461) index="0" unique_id=516185212]
 transform = Transform3D(0.995455, 0, 0, 0, 0, 1, 0, -1.265182, 0, 0.034864, 0.084, 0.753676)
@@ -272,10 +249,33 @@ texture = ExtResource("sand_texture")
 [node name="SeaGlints" parent="Foxy" parent_id_path=PackedInt32Array(1350175917) index="23" unique_id=220389934 instance=ExtResource("sea_glints")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -1.5)
 
-[node name="RoomAtmosphere" parent="." unique_id=1387376209 instance=ExtResource("atmosphere")]
+[node name="RandomProps" type="Node3D" parent="." index="5" unique_id=774315859]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
+script = ExtResource("random_props")
+spawn_positions = PackedVector3Array(9.188, 0, -2.598, -6.692, 0, 6.231, -2.675, 0, -9.938, 3.432, 0, 8.938, -4.087, 0, -4.275, -9.048, 0, 10.217, 0.484, 0, -3.355, -5.53, 0, 12.144, 4.906, 0, -4.837, 8.12, 0, 10.771, -7.792, 0, -2.692, 5.335, 0, -11.607, 0.351, 0, -8.511, 8.549, 0, 3.408, 7.145, 0, 7.612, 6.4, 0, 3.4, -5.671, 0, -11.95, -7.293, 0, -7.637, 10.148, 0, -6.178, -3.4, 0, 3.6)
+prop_scenes = Array[PackedScene]([ExtResource("lm_beach_coral_orange"), ExtResource("lm_beach_coral_pink"), ExtResource("lm_beach_coral_turquoise")])
+min_spawn_count = 5
+max_spawn_count = 10
+
+[node name="HermitCrab" parent="." index="6" unique_id=1064512681 instance=ExtResource("enemy_hermit_crab")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 1)
+dash_impact_duration_seconds = 0.84
+dash_stun_duration_seconds = 1.6
+
+[node name="HermitCrab2" parent="." index="7" unique_id=231222596 instance=ExtResource("enemy_hermit_crab")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 1)
+dash_impact_duration_seconds = 0.84
+dash_stun_duration_seconds = 1.6
+
+[node name="HermitCrab3" parent="." index="8" unique_id=840494091 instance=ExtResource("enemy_hermit_crab")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 7)
+dash_impact_duration_seconds = 0.84
+dash_stun_duration_seconds = 1.6
+
+[node name="RoomAtmosphere" parent="." index="9" unique_id=1387376209 instance=ExtResource("atmosphere")]
 
 [node name="Vintage" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1387376209, 1300233738) index="0" unique_id=1611482802]
-material = SubResource("ShaderMaterial_grade")
+material = SubResource("ShaderMaterial_141mk")
 
 [node name="WindAndLeaves" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1387376209, 1300233738) index="1" unique_id=1448896067]
 leaf_count = 14
@@ -286,7 +286,7 @@ leaf_rotation_speed = 0.3
 trail_count = 6
 trail_color = Color(0.78, 0.95, 0.94, 0.4)
 
-[node name="Scenery" type="Node3D" parent="." unique_id=1134287337]
+[node name="Scenery" type="Node3D" parent="." index="10" unique_id=1134287337]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
 
 [node name="CoralGateNorthPink" parent="Scenery" index="0" unique_id=1846181581 instance=ExtResource("lm_beach_coral_pink")]
@@ -297,11 +297,11 @@ ground_shadow = true
 transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 12.9, 0, -5.9)
 
 [node name="CoralGateSouthOrange" parent="Scenery" index="2" unique_id=999546133 instance=ExtResource("lm_beach_coral_orange")]
-transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 12.2, 0, 4.0)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 12.2, 0, 4)
 ground_shadow = true
 
 [node name="CoralGateSouthPink" parent="Scenery" index="3" unique_id=2047070235 instance=ExtResource("lm_beach_coral_pink")]
-transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 12.9, 0, 6.0)
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 12.9, 0, 6)
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

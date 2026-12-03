@@ -9,6 +9,8 @@ signal reward_spawned(chest: Node3D)
 signal stagger_changed(current_stagger: float, threshold: float, immunity_remaining: float)
 signal stagger_broken(duration_seconds: float)
 
+const CHEST_ARRIVAL := preload("res://world/objects/chest_arrival.gd")
+
 @export var boss_data: BossData
 @export_range(1.0, 100.0, 1.0) var activation_range: float = 20.0
 @export var reward_chest: PackedScene
@@ -346,5 +348,7 @@ func _spawn_reward() -> Node3D:
 	var chest := reward_chest.instantiate() as Node3D
 	get_parent().add_child(chest)
 	chest.global_position = global_position
+	if chest is TreasureChest:
+		CHEST_ARRIVAL.play(chest as TreasureChest)
 	reward_spawned.emit(chest)
 	return chest

@@ -23,6 +23,10 @@ var _stock_random_ready := false
 ## Set by a restock trigger; the stock is only redrawn on the next visit, when it can be seen.
 var _stock_stale := false
 var _restock_schedule := SilasRestockSchedule.new(restock_min_seconds, restock_max_seconds)
+var _seen_buy_offer_ids: Array[StringName] = []
+var _has_seen_stock := false
+var _dialogue_bags: Dictionary[StringName, Array] = {}
+var _last_dialogues: Dictionary[StringName, String] = {}
 
 
 func _ready() -> void:
@@ -71,6 +75,39 @@ func reroll_shop_stock(
 func note_area_entered(area_id: StringName) -> void:
 	if _restock_schedule.note_area_entered(area_id):
 		_stock_stale = true
+
+
+## Compare against what the player actually saw, not the timer or the last random roll.
+func has_new_shipment() -> bool:
+	return _has_seen_stock and _shop_stock != null and _buy_offer_ids() != _seen_buy_offer_ids
+
+
+func mark_stock_seen() -> void:
+	if _shop_stock != null:
+		_seen_buy_offer_ids = _buy_offer_ids()
+		_has_seen_stock = true
+
+
+## Bags live on the session store so leaving Silas's room does not restart his stories.
+func next_dialogue_path(channel: StringName, paths: Array[String], fallback: String) -> String:
+	if paths.is_empty():
+		return fallback
+	var bag: Array = _dialogue_bags.get(channel, [])
+	if bag.is_empty():
+		bag = paths.duplicate()
+		for index in range(bag.size() - 1, 0, -1):
+			var other := _get_stock_random().randi_range(0, index)
+			var entry: String = bag[index]
+			bag[index] = bag[other]
+			bag[other] = entry
+		if bag.size() > 1 and bag.back() == _last_dialogues.get(channel, ""):
+			var last: String = bag.back()
+			bag[bag.size() - 1] = bag.front()
+			bag[0] = last
+	var selected: String = bag.pop_back()
+	_dialogue_bags[channel] = bag
+	_last_dialogues[channel] = selected
+	return selected
 
 
 func mark_met_silas() -> bool:
@@ -142,6 +179,10 @@ func _clear_shop_stock() -> void:
 	_stock_source = null
 	_stock_stale = false
 	_restock_schedule.reset()
+	_seen_buy_offer_ids.clear()
+	_has_seen_stock = false
+	_dialogue_bags.clear()
+	_last_dialogues.clear()
 
 
 func _get_stock_random() -> RandomNumberGenerator:
@@ -149,3 +190,11 @@ func _get_stock_random() -> RandomNumberGenerator:
 		_stock_random.randomize()
 		_stock_random_ready = true
 	return _stock_random
+
+
+func _buy_offer_ids() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for offer in _shop_stock.get_buy_offers():
+		ids.append(offer.offer_id)
+	ids.sort()
+	return ids

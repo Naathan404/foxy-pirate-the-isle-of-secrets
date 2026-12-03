@@ -1,0 +1,222 @@
+
+Tortuga_Last.png
+size: 2044,1982
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+FX_Dust_Puff
+  rotate: false
+  xy: 1275, 1813
+  size: 240, 167
+  orig: 260, 180
+  offset: 11, 0
+  index: -1
+FX_Impact_Flash
+  rotate: false
+  xy: 2, 240
+  size: 482, 482
+  orig: 484, 484
+  offset: 1, 1
+  index: -1
+FX_Impact_Ring
+  rotate: false
+  xy: 1442, 1612
+  size: 600, 190
+  orig: 600, 190
+  offset: 0, 0
+  index: -1
+Spark_1
+  rotate: false
+  xy: 750, 1380
+  size: 250, 249
+  orig: 280, 277
+  offset: 12, 13
+  index: -1
+Spark_3
+  rotate: false
+  xy: 750, 1380
+  size: 250, 249
+  orig: 280, 277
+  offset: 12, 13
+  index: -1
+Spark_2
+  rotate: false
+  xy: 511, 1476
+  size: 237, 210
+  orig: 272, 247
+  offset: 19, 24
+  index: -1
+Tortuga_Anvil
+  rotate: false
+  xy: 2, 1164
+  size: 564, 310
+  orig: 566, 313
+  offset: 1, 2
+  index: -1
+Tortuga_Arpon
+  rotate: false
+  xy: 1374, 697
+  size: 469, 459
+  orig: 469, 459
+  offset: 0, 0
+  index: -1
+Tortuga_Beard
+  rotate: true
+  xy: 196, 1703
+  size: 181, 211
+  orig: 181, 211
+  offset: 0, 0
+  index: -1
+Tortuga_Beard_1
+  rotate: true
+  xy: 255, 1886
+  size: 94, 193
+  orig: 94, 193
+  offset: 0, 0
+  index: -1
+Tortuga_Beard_2
+  rotate: true
+  xy: 450, 1886
+  size: 94, 193
+  orig: 94, 193
+  offset: 0, 0
+  index: -1
+Tortuga_Body
+  rotate: false
+  xy: 1095, 220
+  size: 595, 475
+  orig: 652, 479
+  offset: 6, 1
+  index: -1
+Tortuga_EyeBrow
+  rotate: false
+  xy: 933, 1815
+  size: 340, 165
+  orig: 341, 167
+  offset: 1, 1
+  index: -1
+Tortuga_Eyes
+  rotate: false
+  xy: 2, 1917
+  size: 251, 63
+  orig: 253, 64
+  offset: 1, 0
+  index: -1
+Tortuga_Hammer_1
+  rotate: true
+  xy: 540, 491
+  size: 466, 553
+  orig: 469, 555
+  offset: 2, 1
+  index: -1
+Tortuga_Hammer_Blur
+  rotate: true
+  xy: 486, 2
+  size: 487, 549
+  orig: 492, 554
+  offset: 3, 2
+  index: -1
+Tortuga_Hammer_Finish
+  rotate: true
+  xy: 2, 724
+  size: 438, 536
+  orig: 439, 538
+  offset: 0, 1
+  index: -1
+Tortuga_Head
+  rotate: true
+  xy: 1651, 1158
+  size: 452, 335
+  orig: 454, 338
+  offset: 1, 1
+  index: -1
+Tortuga_Horn
+  rotate: false
+  xy: 568, 959
+  size: 804, 364
+  orig: 810, 370
+  offset: 2, 4
+  index: -1
+Tortuga_L_Arm
+  rotate: true
+  xy: 1347, 1325
+  size: 285, 302
+  orig: 287, 303
+  offset: 1, 1
+  index: -1
+Tortuga_L_Hand
+  rotate: true
+  xy: 267, 1478
+  size: 208, 242
+  orig: 212, 247
+  offset: 2, 3
+  index: -1
+Tortuga_L_Leg
+  rotate: false
+  xy: 1187, 1624
+  size: 253, 187
+  orig: 301, 194
+  offset: 43, 5
+  index: -1
+Tortuga_Mustache
+  rotate: false
+  xy: 645, 1872
+  size: 286, 108
+  orig: 286, 108
+  offset: 0, 0
+  index: -1
+Tortuga_R_Arm
+  rotate: true
+  xy: 1002, 1350
+  size: 272, 343
+  orig: 273, 346
+  offset: 1, 1
+  index: -1
+Tortuga_R_Hand
+  rotate: false
+  xy: 2, 1736
+  size: 192, 179
+  orig: 194, 180
+  offset: 2, 0
+  index: -1
+Tortuga_R_Leg
+  rotate: false
+  xy: 2, 1497
+  size: 263, 204
+  orig: 275, 228
+  offset: 6, 18
+  index: -1
+Tortuga_Sword_Forging
+  rotate: false
+  xy: 1517, 1804
+  size: 485, 176
+  orig: 487, 178
+  offset: 1, 1
+  index: -1
+Tortuga_tongs_bottom
+  rotate: false
+  xy: 409, 1688
+  size: 387, 182
+  orig: 400, 215
+  offset: 12, 33
+  index: -1
+Tortuga_tongs_top
+  rotate: false
+  xy: 798, 1631
+  size: 387, 182
+  orig: 400, 215
+  offset: 12, 0
+  index: -1
+
+Tortuga_Last2.png
+size: 897,924
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Tortuga_Shell
+  rotate: false
+  xy: 2, 2
+  size: 893, 920
+  orig: 895, 922
+  offset: 1, 1
+  index: -1

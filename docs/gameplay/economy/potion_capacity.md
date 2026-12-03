@@ -60,7 +60,36 @@ keeps its icon with a grey tint and count 0. No automatic reassignment or cyclin
 through unassigned inventory potions occurs. Empty slots can also be swapped;
 when both slots are empty, swapping returns false.
 
+### HUD feedback
+
+`PotionComponent.feedback_requested(kind, potion, restored)` reports selection of MAIN
+or BACKUP, swaps, successful uses and rejected actions. `restored` is the actual
+HP/SP gained as a `Vector2`, after clamping; failed actions do not consume stock.
+The existing `potion_used` signal remains unchanged.
+
+`PotionHudFeedback` shows a short message beside the potion sockets with the potion
+icon, action, remaining count and actual restoration. The last bottle receives a
+distinct warning and a hint to hold the currently bound swap key. Empty/unassigned
+slots, unavailable selections and already-full HP/SP each show a reason. A blocked
+SP recovery is reported as unavailable rather than as a full bar. Repeated rejected
+input is throttled; successful consecutive uses always refresh the latest quantity.
+Sockets pulse on assignment/swap/use, and depleted counts turn red. Feedback fades
+in real time, including during the wheel's slow motion or a paused Inventory.
+The notification and wheel share `inventory_menu_theme.tres`, its label variants,
+and `InventoryMenuFormat` number/key formatting. Notification paper and potion
+loadout frame reuse the Inventory art; wheel slots reuse its filled, empty and
+selected catalog frames with the same cream, ink and red palette.
+
 ## Quick selection wheel
+
+The center stacks the potion name and availability in a centered VBox, so wrapped
+names cannot overlap the count. `center_content_width` controls the text width;
+the group recenters when its height changes. The name uses up to three lines.
+
+The footer displays the existing cream/red R, right-mouse and Esc icons inline
+with Main, Backup and Cancel. Its RichTextLabel keeps a centered two-line layout,
+30 px icons and 22 px text in the inventory BodyLabel color. A custom swap binding
+keeps its actual key name instead of incorrectly showing the R icon.
 
 Tap R to swap assigned potions; hold R for 0.22 seconds to open the wheel at
 18% game speed. Hover a stocked potion and release R to assign MAIN. Right-click
@@ -72,6 +101,10 @@ Empty slots cannot be equipped. Right-clicking an empty slot or the center leave
 the wheel open; release R at the center or press Esc to keep current equipment.
 The right-click used for BACKUP is blocked from weapon input until the mouse
 button is released, including the frame where the wheel closes.
+
+The hovered wheel sector enlarges its icon/count, and the center shows available
+quantity or an explicit empty warning. Attempting to assign an empty potion emits
+unavailable feedback without changing either assignment. Canceling resets hover scale.
 
 Inventory/dialogue/death/scene changes and focus loss cancel selection and
 restore mouse state and time scale. `HitstopController` coordinates the held

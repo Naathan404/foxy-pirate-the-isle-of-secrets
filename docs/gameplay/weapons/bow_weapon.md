@@ -109,6 +109,21 @@ tint khi CP đầy/cạn và vũ khí không có skill đều pass; script tạm
 Lint, `git diff --check` và smoke headless đều qua; môi trường vẫn báo lỗi ghi
 `user://logs` và đọc root certificate store như các lượt chạy trước.
 
+## Full-Chaos key prompt
+
+`ChaosControl/ReadyPrompt` uses the Inventory's red type ribbon, heading font and
+cream-gold palette. At full CP it punches once, then continuously pulses in scale
+and opacity. The default right-click binding displays `mouse_right.svg`: a cream
+mouse with its right button highlighted red and gold. Other bindings use the
+player's `secondary_attack_action` key name, with smaller type for longer names.
+
+`chaos_ready_prompt.gd` binds to Chaos and weapon changes. It hides immediately when
+CP is spent/decays, on death, or when no secondary attack is equipped. Attacks,
+aiming, movement blocking and cooldowns do not hide or restart the full-Chaos hint.
+While full, a small HUD-only update observes visibility. Pulse transforms use the badge's center,
+leaving the bar,
+skill icon and ammo count in their authored positions.
+
 ## Chơi thử
 
 Mở `world/tests/bow_test.tscn` và chạy **F6**. Màn thử bắt đầu với Bow không có
@@ -126,18 +141,21 @@ tiếp tục dùng pool chung như dao. Màn thử giữ instance riêng cho t�
 | Chỉ số gốc | Giá trị |
 | --- | --- |
 | Category / delivery | RANGED / PROJECTILE |
-| Damage | 1.0 HP |
+| Damage | 1 HP; chí mạng 10%, x1.6 |
+| Tốc đánh cơ bản | x0.830875, giảm thêm 15% so với x0.9775; tiếp tục nhân hệ số Forge |
 | SP | 0, bắn được cả khi stamina bằng 0 |
 | Ammo | 1 item `wooden_arrow` mỗi phát |
-| Windup / Active / Recovery | 0.3 / 0.04 / 0.26 giây |
-| Cooldown | 0.6 giây, tính từ lúc nhận đòn |
-| Tầm / tốc độ tên | 10 / 18 units mỗi giây |
-| Secondary | Giữ chuột phải tụ lực tối đa 1.8 giây, thả để bắn 1–6 tên |
+| Windup / Active / Recovery | 0.08 / 0.025 / 0.175 giây trước hệ số tốc đánh |
+| Cooldown | 0; nhịp bắn theo tổng ba phase, khoảng 2.97 phát/giây |
+| Tầm / tốc độ tên | 12 / 26 units mỗi giây |
+| Di chuyển | Đứng yên khi bắn thường; giữ LMB tự nối phát tiếp theo |
+| Hỗ trợ mục tiêu | Cung 110 độ phía trước, ưu tiên hướng chuột, bỏ mục tiêu chết và bị tường che |
+| Secondary | Đứng yên giữ chuột phải tụ lực tối đa 0.75 giây, thả để bắn 1–8 tên |
 
 ## Luồng combat
 
 Player dùng state Attack và WeaponController hiện có. `animation_prefix = attack_bow`
-chọn `attack_bow_down/side/up`; animation được fit theo tổng thời gian đòn như dao.
+chọn `attack_bow_down/side/up`; animation được đồng bộ theo phase windup/active/recovery.
 Tên chỉ hiện và bay khi hết windup, không có bước lướt của melee. Khi đã phóng,
 tên sống qua recovery/release của controller; ngắt trong windup sẽ hủy tên chưa phóng.
 
@@ -297,9 +315,10 @@ chỉ có tác dụng trong `world/tests/bow_test.tscn`.
 - Mỗi tên tốn 1 Wooden Arrow, không tốn SP. Chỉ trừ ammo khi thả phím.
 - Mỗi tên giữ damage sau forge/Charm của đòn; tối đa 6 lần damage nếu cả 6 trúng,
   mỗi projectile có dedup riêng. Tường chặn tên và các cung cong không tự tìm địch.
-- Ngoài tia dò ở độ cao bay, mỗi mũi tên quét thêm một dải dọc từ sàn của người bắn
-  lên tới mũi tên để bắt `DestructibleProp` thấp (cỏ, khúc gỗ, vỏ sò); chỉnh ở nhóm
-  export `Low Destructible Sweep` của `bow_arrow.gd`. Quái vẫn chỉ bị trúng bằng tia dò.
+- Ngoài quét hitbox dọc đường bay, mỗi mũi tên quét thêm một dải dọc từ sàn của người
+  bắn lên tới mũi tên để bắt `DestructibleProp` thấp (cỏ, khúc gỗ, vỏ sò) và `CrabEgg`
+  đã tiếp đất; chỉnh ở nhóm export `Low Destructible Sweep` của `bow_arrow.gd`.
+  Áp dụng cho tên thường và Stormstring. Trứng đang bay vẫn chưa nhận sát thương.
 - Nhấn/thả tức thì có 1 tên, không mất CP ngay khi nhấn. Thời gian giữ tính vào
   windup sau forge; thả sớm chạy nốt phần windup còn thiếu, giữ đủ thì nhả là phóng.
   Active/recovery và cooldown tiếp tục theo forge. Cooldown tính từ lúc nhả.

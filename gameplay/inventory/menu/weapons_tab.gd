@@ -37,7 +37,12 @@ const STAT_NAMES := {
 }
 const STAT_TOOLTIPS := {
 	Stat.DAMAGE: "Normal attack damage with forge applied. Combo steps and charms apply on hit.",
-	Stat.ATTACK_SPEED: "Forge attack speed bonus.",
+	Stat.ATTACK_SPEED:
+	(
+		"Normal attacks per second. Higher is faster.\n"
+		+ "Averaged over the full combo, including its finisher.\n"
+		+ "Includes forge bonuses; excludes hitstop and pauses between attacks."
+	),
 	Stat.CRIT_RATE: "Chance for a critical hit, forge included.",
 	Stat.CRIT_DAMAGE: "Critical hit multiplier, forge included.",
 	Stat.CHAOS_GAIN: "Chaos points gained per confirmed enemy hit.",
@@ -77,7 +82,7 @@ const COST_FORGE_FIELDS := ["windup_multiplier", "recovery_multiplier", "stamina
 @export var skill_action: StringName = &"secondary_attack"
 @export var positive_forge_color: Color = Color(0.66, 0.85, 0.58)
 @export var negative_forge_color: Color = Color(0.95, 0.56, 0.5)
-@export_range(12, 30, 1) var stat_font_size: int = 18
+@export_range(12, 30, 1) var stat_font_size: int = 22
 @export_range(16, 40, 1) var stat_icon_size: int = 24
 @export_range(1.0, 1.3, 0.01) var equip_feedback_scale: float = 1.1
 @export_range(0.05, 0.5, 0.01, "suffix:s") var equip_feedback_seconds: float = 0.2
@@ -288,7 +293,6 @@ func _show_stats(weapon: WeaponInstance) -> void:
 		return
 	var forge := weapon.forge
 	var damage := attack.damage_hp
-	var speed := BASE_MULTIPLIER
 	var crit_rate := data.critical_rate
 	var crit_damage := data.critical_damage_multiplier
 	var knockback := BASE_MULTIPLIER
@@ -299,7 +303,6 @@ func _show_stats(weapon: WeaponInstance) -> void:
 		if attack.stamina_cost > 0.0 and forge.stamina_cost_multiplier > 0.0:
 			multiplier *= forge.stamina_damage_multiplier
 		damage = maxf(0.0, damage * multiplier + forge.flat_damage)
-		speed = forge.attack_speed_multiplier
 		crit_rate += forge.critical_rate_bonus
 		crit_damage = maxf(
 			1.0, crit_damage * forge.critical_damage_multiplier + forge.critical_damage_bonus
@@ -312,7 +315,7 @@ func _show_stats(weapon: WeaponInstance) -> void:
 			knockback *= forge.projectile_knockback_multiplier
 	_stat_values[Stat.DAMAGE].text = InventoryMenuFormat.number(damage)
 	_stat_values[Stat.ATTACK_SPEED].text = (
-		InventoryMenuFormat.signed((speed - BASE_MULTIPLIER) * PERCENT_SCALE) + "%"
+		InventoryMenuFormat.number(data.get_normal_attacks_per_second(forge)) + " / sec"
 	)
 	_stat_values[Stat.CRIT_RATE].text = (
 		InventoryMenuFormat.number(clampf(crit_rate, 0.0, 1.0) * PERCENT_SCALE) + "%"

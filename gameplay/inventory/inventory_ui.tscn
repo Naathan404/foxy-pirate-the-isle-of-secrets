@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://gameplay/inventory/menu/charms_tab.tscn" id="18_charms"]
 [ext_resource type="PackedScene" uid="uid://dldq3as5whn6v" path="res://gameplay/inventory/notes_tab.tscn" id="19_journey"]
 [ext_resource type="Shader" uid="uid://bml4o602pp17d" path="res://gameplay/inventory/menu/ink_reveal.gdshader" id="20_ink"]
+[ext_resource type="PackedScene" uid="uid://cin7mqs5w1bdp" path="res://gameplay/inventory/menu/gold_purse.tscn" id="21_purse"]
 
 [sub_resource type="FastNoiseLite" id="ink_noise_source"]
 frequency = 0.012
@@ -40,6 +41,7 @@ shader_parameter/rim_width = 0.05
 shader_parameter/softness = 0.06
 shader_parameter/noise_strength = 0.35
 shader_parameter/aspect = 1.7778
+shader_parameter/from_left = false
 
 [sub_resource type="Gradient" id="ember_shape"]
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
@@ -233,7 +235,7 @@ unique_name_in_owner = true
 layout_mode = 2
 idle_icon = ExtResource("11_journey_idle")
 active_icon = ExtResource("12_journey_active")
-title = "Journey"
+title = "Journal"
 
 [node name="Separator5" type="TextureRect" parent="Root/Frame/TabBar" unique_id=68783069]
 custom_minimum_size = Vector2(14, 14)
@@ -264,6 +266,14 @@ mouse_filter = 2
 texture = ExtResource("15_back")
 expand_mode = 1
 stretch_mode = 5
+
+[node name="GoldPurse" parent="Root/Frame" unique_id=657931569 instance=ExtResource("21_purse")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 22.0
+offset_top = 18.0
+offset_right = 196.0
+offset_bottom = 74.0
 
 [node name="FxLayer" type="Control" parent="Root" unique_id=1557278677 groups=["inventory_menu_fx"]]
 layout_mode = 1

@@ -7,10 +7,10 @@ Hàm trả `true` khi nhận yêu cầu, `false` nếu đang chuyển hoặc đ�
 `GameManager.respawn_at_last_rest()` dùng cùng transition để hồi sinh cạnh lửa trại nghỉ gần
 nhất; xem [Trạng thái phòng và hồi sinh](../systems/room_state.md).
 
-Luồng: dừng gameplay, đóng inventory và xóa input → fade out đen → đổi scene.
+Luồng: dừng gameplay, đóng inventory và xóa input → fade sang overlay → đổi scene.
 Tài nguyên phòng đích được tải bằng `ResourceLoader.load_threaded_request` trong lúc fade out.
 Sau `SceneTree.scene_changed`, đặt Player tại marker của cổng đích nếu có ID,
-đặt camera và cho các khung render/physics đầu hoàn tất dưới màn hình đen, rồi fade in.
+đặt camera và cho các khung render/physics đầu hoàn tất dưới overlay, rồi fade in.
 Nhân vật có thể di chuyển ngay khi phòng mới bắt đầu hiện ra. Inventory và yêu cầu
 chuyển phòng tiếp theo vẫn bị chặn cho đến khi fade in kết thúc.
 `GameManager.scene_transition_finished` phát sau khi fade in hoàn tất, kể cả khi
@@ -25,6 +25,40 @@ Bước qua cửa tới phòng đã tải xong thì không phải chờ đọc �
 chờ chính lượt tải đó thay vì mở lượt mới. Khi thoát game, các lượt tải nền được chờ xong
 để không sinh lỗi parse. Tween chạy khi pause và
 không phụ thuộc `Engine.time_scale`. Overlay nằm trong autoload nên tồn tại qua scene.
+
+## Loading Screen: hải trình trên bản đồ
+
+`ui/scene_transition.tscn` chứa `ui/loading/loading_screen.tscn`, dùng theme, nền,
+phông chữ và các mảng giấy/mực của Inventory và shop. Màn tải đầy đủ hiện khi New Game,
+Continue, hồi sinh, đổi biome hoặc đi tới phòng chưa tải xong. Phòng kề đã tải sẵn trong
+cùng biome chỉ dùng fade nhanh, không bắt người chơi xem lại màn tải.
+
+`GameManager` gọi `begin`, `report_resources`, `prepare_arrival`, `prepare_render`,
+`finish` và `end` trên `VoyageLoadingScreen`; màn hình này không đổi scene hay giữ pause.
+Tiến độ đọc tài nguyên từ `ResourceLoader` chiếm 0–78% thanh, chuẩn bị cảnh là 86%,
+chuẩn bị render là 95%. Chỉ báo 100% sau khi scene đã sẵn sàng. Các mốc cuối là giai đoạn
+công việc, không phải phép đo số byte; thanh nội suy mượt, không chạy lùi hoặc tự tăng
+trong lúc chờ đĩa. Lỗi tải quay về scene trước theo luồng có sẵn, không giả báo hoàn tất.
+
+`VoyageChart` dùng ba PNG vẽ tay tại `assets/ui/loading/` cho đảo đi, đảo đến và thuyền
+Foxy; prompt và nguồn tham chiếu ghi trong [README](../../assets/ui/loading/README.md).
+Tuyến đường nét mực, vệt nước ngắn và la bàn vẫn vẽ bằng CanvasItem. Vị trí thuyền đi
+theo thanh tải, không tự chạy khi tài nguyên chưa tải thêm. Alpha ảnh đảo được đọc một
+lần để cắt đường ở mép bờ đi và điểm chạm đầu tiên của bờ đến; thuyền không đi xuyên đảo.
+
+`loading_sea.gd` dùng lại sky và ba lớp wave PNG của main menu: màu trầm, sóng nhấp nhô
+lệch nhịp, parallax nhiều độ sâu và bụi sáng nhẹ. Không khởi tạo rig đầy đủ của menu.
+Nền, thuyền, kim la bàn và vệt nước chạy theo thời gian thực kể cả khi gameplay pause.
+Giấy tips, brush tên đích và phông chữ giữ cùng Inventory/shop; thanh tải dày hơn với
+màu đỏ trầm, đầu thanh có dấu la bàn nhỏ.
+
+Màn hình căn giữa theo khung thiết kế 1280×720 và co đều theo viewport, giữ nền phủ kín.
+Chỉnh `parallax_pixels`, `minimum_display_seconds` (mặc định 0,7 giây),
+`progress_per_second`, `tip_interval_seconds` và `tips` trong scene LoadingScreen.
+Thời gian hoạt cảnh dùng đồng hồ thực, độc lập với pause/slow motion; màn tải ẩn ngừng
+process. Tên biome lấy từ `world_map.tres`, lều Silas và Main Menu có tên riêng.
+Tham chiếu scene dạng `uid://` được đổi về đường dẫn trước khi tra tên; đích chưa
+có tên hoặc UID không tồn tại hiện `Uncharted Waters`, không hiện mã tài nguyên.
 
 ## Trigger chuyển map
 

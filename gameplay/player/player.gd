@@ -21,8 +21,7 @@ signal speed_boost_ended
 const DIALOGUE_STATE_PRIORITY: int = 20
 ## Above Hit (50), so nothing pulls Foxy out of the fall while the screen closes.
 const VOID_FALL_STATE_PRIORITY: int = 60
-const VENOM_INK_OVERLAY_NAME := PlayerStatusOverlays.VENOM_INK_OVERLAY_NAME
-const SPORE_WAVE_OVERLAY_NAME := PlayerStatusOverlays.SPORE_WAVE_OVERLAY_NAME
+const DIZZY_OVERLAY_NAME := PlayerStatusOverlays.DIZZY_OVERLAY_NAME
 const POISON_STATUS_HOLD_SECONDS: float = 1.6
 const MIN_SNARE_MOVE_SPEED_MULTIPLIER: float = 0.2
 const WHIRLWIND_HIT_STUN_SECONDS: float = 0.52
@@ -82,6 +81,9 @@ var speed_boost_remaining: float = 0.0
 var pending_free_dash: bool = false
 var pending_free_dash_direction: Vector3 = Vector3.ZERO
 var blocked: bool = false
+## World direction a cutscene walks Foxy in while `blocked` keeps the player's input out. Its
+## length scales the run speed (0.5 walks at half speed). Zero (the default): she stands still.
+var scripted_move_direction: Vector3 = Vector3.ZERO
 ## Set while Foxy drops into the void and the screen closes; see begin_void_fall.
 var falling_into_void: bool = false
 ## Applied by environmental surfaces to ordinary ground movement only.
@@ -90,6 +92,9 @@ var environment_move_speed_multiplier: float = 1.0
 var environment_dash_distance_multiplier: float = 1.0
 var environment_is_water: bool = false
 var potion_selection_active: bool = false
+## Scene-local lesson gates; ordinary rooms allow every action by default.
+var tutorial_active: bool = false
+var tutorial_actions: PackedStringArray = []
 var _snare_move_speed_multiplier: float = 1.0
 var _environment_push_direction := Vector3.ZERO
 var _environment_push_speed := 0.0
@@ -106,8 +111,8 @@ var _debug_hud := PlayerDebugHud.new(self)
 @onready var fsm: Fsm = $FSM
 @onready var charm_registry: CharmRegistry = get_node_or_null("CharmSocketManager/CharmRegistry")
 
-@onready var stamina_label: Label = get_node_or_null("TestHUD/SP")
-@onready var hp_label: Label = get_node_or_null("TestHUD/HP")
+#@onready var stamina_label: Label = get_node_or_null("TestHUD/SP")
+#@onready var hp_label: Label = get_node_or_null("TestHUD/HP")
 @onready var debug_grant_charms_button: Button = get_node_or_null("TestHUD/DebugGrantAllCharms")
 @onready var debug_scene_label: Label = get_node_or_null("TestHUD/Scene")
 
@@ -144,13 +149,13 @@ func _setup_stats() -> void:
 		chaos.init(data.max_chaos)
 		combat_activity.connect(chaos.notify_combat_activity)
 	if is_instance_valid(hp):
-		hp.hp_changed.connect(_on_hp_changed)
+		#hp.hp_changed.connect(_on_hp_changed)
 		hp.damaged.connect(_on_damaged)
 		hp.died.connect(die)
 		hp.init(data.max_hp)
 
 	if is_instance_valid(stamina):
-		stamina.stamina_changed.connect(_on_stamina_changed)
+		#stamina.stamina_changed.connect(_on_stamina_changed)
 		stamina.init(
 			data.max_sp,
 			data.stamina_regen_rate,
@@ -222,14 +227,14 @@ func _on_weapon_damage_dealt(damage: DamageContext, target: Node, applied_hp: fl
 		chaos.gain(damage.chaos_gain)
 
 
-func _on_stamina_changed(amount: float, maximum: float) -> void:
-	if is_instance_valid(stamina_label):
-		stamina_label.text = "SP: " + str(int(amount)) + "/" + str(int(maximum))
-
-
-func _on_hp_changed(amount: float, maximum: float) -> void:
-	if is_instance_valid(hp_label):
-		hp_label.text = "HP: %s / %s" % [String.num(amount, 2), String.num(maximum, 2)]
+#func _on_stamina_changed(amount: float, maximum: float) -> void:
+	#if is_instance_valid(stamina_label):
+		#stamina_label.text = "SP: " + str(int(amount)) + "/" + str(int(maximum))
+#
+#
+#func _on_hp_changed(amount: float, maximum: float) -> void:
+	#if is_instance_valid(hp_label):
+		#hp_label.text = "HP: %s / %s" % [String.num(amount, 2), String.num(maximum, 2)]
 
 
 func _on_damaged(_applied_hp: float) -> void:
@@ -300,15 +305,15 @@ func is_dash_blocked() -> bool:
 	return _swamp.is_dash_blocked(self)
 
 
-## Triggers the wavy purple astigmatic screen distortion for swamp spore traps.
-func apply_swamp_spore_wave(
+## Triggers the optical astigmatism & vertigo wave distortion overlay on screen.
+func apply_dizzy_wave(
 	duration_seconds: float,
 	strength: float = 0.85,
 	wave_color: Color = Color(0.68, 0.24, 0.96, 1.0),
 	glow_color: Color = Color(0.95, 0.58, 1.0, 1.0),
 ) -> void:
 	if not dead and duration_seconds > 0.0:
-		PlayerStatusOverlays.trigger_spore_wave(
+		PlayerStatusOverlays.trigger_dizzy_wave(
 			self, duration_seconds, strength, wave_color, glow_color
 		)
 
@@ -349,7 +354,7 @@ func receive_damage(damage: DamageContext) -> float:
 		return 0
 	if is_instance_valid(damage.source) and damage.source_team == team:
 		return 0
-	var is_poison_tick := damage.tag == &"poison" or damage.tag == &"swamp_spore_poison"
+	var is_poison_tick := damage.tag == &"poison"
 	if not is_poison_tick:
 		if _post_hit_invulnerability_remaining > 0.0:
 			return 0
@@ -373,7 +378,7 @@ func receive_damage(damage: DamageContext) -> float:
 		_post_hit_invulnerability_remaining = 0.0
 	if applied_hp > 0:
 		if damage.tag == &"boss_venom_hit":
-			_apply_poison_status(true)
+			_apply_poison_status(true, damage)
 		if is_instance_valid(charm_socket_manager):
 			charm_socket_manager.dispatch_event(&"damage_received", [damage, applied_hp])
 	return applied_hp
@@ -386,26 +391,22 @@ func _apply_poison_damage_tick(damage: DamageContext, amount: float) -> float:
 	var applied_hp := hp.take_damage(amount)
 	_suppress_next_hit_reaction = false
 	if applied_hp > 0.0:
-		var use_spore_wave := damage.tag == &"swamp_spore_poison"
-		var ink_active := not use_spore_wave and PlayerStatusOverlays.is_venom_ink_active(self)
-		_apply_poison_status(not use_spore_wave and (not was_poisoned or not ink_active))
+		var wave_active := PlayerStatusOverlays.is_dizzy_wave_active(self, 0.25)
+		_apply_poison_status(not was_poisoned or not wave_active, damage)
 		poison_ticked.emit(applied_hp)
 		if is_instance_valid(charm_socket_manager):
 			charm_socket_manager.dispatch_event(&"damage_received", [damage, applied_hp])
 	return applied_hp
 
 
-func _apply_poison_status(show_ink_splash: bool) -> void:
+func _apply_poison_status(show_wave: bool, damage: DamageContext = null) -> void:
 	poison_remaining = maxf(poison_remaining, POISON_STATUS_HOLD_SECONDS)
 	apply_dizzy(POISON_STATUS_HOLD_SECONDS)
-	if show_ink_splash:
-		PlayerStatusOverlays.trigger_venom_ink(
-			self,
-			venom_ink_color,
-			venom_ink_spread_seconds,
-			venom_ink_hold_seconds,
-			venom_ink_fade_seconds,
-			venom_ink_opacity
+	if show_wave:
+		var colors := PlayerStatusOverlays.resolve_poison_colors(damage, venom_ink_color)
+		var duration := venom_ink_spread_seconds + venom_ink_hold_seconds + venom_ink_fade_seconds
+		PlayerStatusOverlays.trigger_dizzy_wave(
+			self, duration, venom_ink_opacity, colors[0], colors[1]
 		)
 
 
@@ -439,7 +440,7 @@ func _physics_process(delta: float) -> void:
 	if get_node("/root/HitstopController").is_frozen(self):
 		return
 
-	if blocked:
+	if blocked and scripted_move_direction.is_zero_approx():
 		return
 
 	fsm._update(delta)
@@ -486,15 +487,19 @@ func _read_input() -> void:
 	if is_gameplay_input_blocked():
 		if not potion_selection_active:
 			clear_gameplay_input()
+		if blocked and not dead:
+			move_direction = scripted_move_direction
 		return
 	if dead or is_instance_valid(_casting_charm):
 		return
-	attack_held = Input.is_action_pressed(attack_action)
+	attack_held = is_action_allowed(attack_action) and Input.is_action_pressed(attack_action)
 	var secondary_blocked: bool = (
 		is_instance_valid(potion_selector) and potion_selector.blocks_secondary_attack()
 	)
 	secondary_attack_held = (
-		not secondary_blocked and Input.is_action_pressed(secondary_attack_action)
+		not secondary_blocked
+		and is_action_allowed(secondary_attack_action)
+		and Input.is_action_pressed(secondary_attack_action)
 	)
 	if (
 		not is_instance_valid(potion_selector)
@@ -502,9 +507,15 @@ func _read_input() -> void:
 		and is_instance_valid(potion)
 	):
 		potion.swap_potions()
-	if Input.is_action_just_pressed("potion") and is_instance_valid(potion):
+	if (
+		is_action_allowed(&"potion")
+		and Input.is_action_just_pressed("potion")
+		and is_instance_valid(potion)
+	):
 		potion.use_equipped_potion()
 	var input_vector := Input.get_vector("left", "right", "up", "down")
+	if not is_action_allowed(&"move"):
+		input_vector = Vector2.ZERO
 	# Đổi WASD sang hướng trong thế giới theo góc camera
 	var right := Vector3.RIGHT
 	var back := Vector3.BACK
@@ -529,6 +540,11 @@ func _read_input() -> void:
 		and Input.is_action_just_pressed(secondary_attack_action)
 	):
 		request_attack(&"secondary")
+	elif attack_held and is_instance_valid(weapon_controller):
+		var weapon := weapon_controller.equipped
+		if weapon != null and weapon.definition.normal_attack.repeat_while_held:
+			if not weapon_controller.busy and not attack_requested:
+				request_attack()
 
 
 func clear_gameplay_input() -> void:
@@ -594,6 +610,8 @@ func _get_active_camera() -> Camera3D:
 
 
 func request_dash() -> void:
+	if not is_action_allowed(dash_action):
+		return
 	if dead or is_gameplay_input_blocked() or is_charm_casting():
 		return
 	if is_dash_blocked():
@@ -604,6 +622,9 @@ func request_dash() -> void:
 
 
 func request_attack(action: StringName = &"normal") -> void:
+	var input_action := attack_action if action == &"normal" else secondary_attack_action
+	if not is_action_allowed(input_action):
+		return
 	if not dead and not is_gameplay_input_blocked() and not is_charm_casting():
 		pending_attack_action = action
 		attack_requested = true
@@ -665,6 +686,10 @@ func can_start_weapon_attack() -> bool:
 	if dead or is_charm_casting() or not is_on_floor():
 		return false
 	return _are_fsm_states_allowed(["idle", "run", "attack"])
+
+
+func is_action_allowed(action: StringName) -> bool:
+	return not tutorial_active or String(action) in tutorial_actions
 
 
 func _are_fsm_states_allowed(allowed_states: Array[String]) -> bool:
@@ -769,11 +794,11 @@ func _get_hit_direction(source: Node, hit_origin: Vector3 = Vector3.ZERO) -> Vec
 	return -last_facing_direction
 
 
-func update_movement(delta: float, moving: bool) -> void:
+func update_movement(delta: float, moving: bool, speed_multiplier: float = 1.0) -> void:
 	var target_velocity := Vector3.ZERO
 	var change_speed := data.deceleration
 	if moving:
-		target_velocity = move_direction * _get_move_speed()
+		target_velocity = move_direction * _get_move_speed() * speed_multiplier
 		change_speed = data.acceleration
 
 	# Tăng hoặc giảm vận tốc từ từ để di chuyển có quán tính
@@ -860,7 +885,7 @@ func die() -> void:
 	snare_remaining = 0.0
 	_snare_move_speed_multiplier = 1.0
 	_swamp.reset(self)
-	PlayerStatusOverlays.clear_spore_wave(self)
+	PlayerStatusOverlays.clear_dizzy_wave(self)
 	if is_instance_valid(potion_selector):
 		potion_selector.cancel_selection()
 	if is_instance_valid(inventory_ui):

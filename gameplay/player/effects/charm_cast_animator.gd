@@ -147,8 +147,7 @@ func _update_view(force: bool = false) -> void:
 	var screen_direction := _cast_direction
 	if is_instance_valid(camera):
 		var visual_root := get_parent() as Node3D
-		var toward_camera := visual_root.global_basis.inverse() * camera.global_basis.z
-		rotation.y = atan2(toward_camera.x, toward_camera.z)
+		basis = visual_root.get_camera_art_basis(camera)
 		var right := camera.global_basis.x.slide(Vector3.UP).normalized()
 		var back := camera.global_basis.z.slide(Vector3.UP).normalized()
 		screen_direction = Vector3(_cast_direction.dot(right), 0.0, _cast_direction.dot(back))

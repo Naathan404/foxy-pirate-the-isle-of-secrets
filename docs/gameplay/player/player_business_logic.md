@@ -197,7 +197,7 @@ hoặc đã hết cooldown.
 | Script / node | Trách nhiệm và API |
 | --- | --- |
 | [player_hud.gd](../../../gameplay/player/hud/player_hud.gd), root `PlayerHUD` | Nhận `health`, `stamina`, `chaos`; nối signal và sync cuối frame để chờ Player khởi tạo chỉ số |
-| [stat_arc.gd](../../../gameplay/player/hud/stat_arc.gd), `Stats/HealthArc`, `StaminaArc`, `ChaosArc` | Dùng chung `HudStatArc.set_stat(current: float, maximum: float)` để đồng bộ nền, fill, bóng và tooltip; `sync_preview()` hỗ trợ chạy riêng scene HUD |
+| [stat_arc.gd](../../../gameplay/player/hud/stat_arc.gd), `Stats/HealthArc`, `StaminaArc`, `ChaosArc` | Dùng chung `HudStatArc.set_stat(current: float, maximum: float)` để đồng bộ nền, fill và tooltip; `sync_preview()` hỗ trợ chạy riêng scene HUD |
 | [chaos_indicator_feedback.gd](../../../gameplay/player/hud/chaos_indicator_feedback.gd), `ChaosControl/TextureRect` | Nhận sự kiện CP, passive decay và weapon skill để chạy feedback riêng; không thay đổi layout hoặc icon skill |
 | [hud_portrait.gd](../../../gameplay/player/hud/hud_portrait.gd), `StatControl/Portrait` | `set_health(current: int, maximum: int)`, `play_hit_feedback(amount: int)`, `show_death()`; ưu tiên chết → hit → ít máu → khỏe |
 | [hud_tooltip.gd](../../../gameplay/player/hud/hud_tooltip.gd), `StatTooltip` | Nhận `hud_layer` và danh sách `bars`, xử lý hover có delay, đổi hệ tọa độ khi scale và giữ panel trong viewport |
@@ -207,16 +207,30 @@ hoặc đã hết cooldown.
 
 Chỉnh góc bắt đầu, độ dài cung và số điểm tương ứng cung đầy trên từng node
 `Stats/*Arc` trong Inspector, thay vì trên root HUD. Các node này tham chiếu
-capacity, fill, shadow và fill effect qua export. `ChaosArc` có thêm `value_label`
+capacity, fill và fill effect qua export. `ChaosArc` có thêm `value_label`
 và `readiness_icon`; script không phụ thuộc trực tiếp vào ChaosComponent.
 
 `HealthArc` và `StaminaArc` tắt `scale_arc_with_maximum`: cung luôn dài `maximum_arc`
-(ảnh `HUD_Fox/Health_Bar.png`, `Stamina_Bar.png`, tâm cung đặt bằng `radial_center_offset`),
+(ảnh `hud/Health_Bar_Centered.png`, `Stamina_Bar_Centered.png`),
 chỉ phần fill đổi theo `current / maximum`. Nâng cấp hoặc đổi chỉ số tối đa không kéo
 dài cung; `BarFillEffect.rescale` giữ nguyên tỷ lệ đang hiển thị khi maximum đổi. `ChaosArc`
 vẫn bật tùy chọn này nên cung Chaos tiếp tục co theo `points_at_full_arc`.
+
+Art HUD nằm trong `assets/ui/hud/`, import bật mipmap vì chỉ vẽ ở khoảng 10–20% kích
+thước gốc. Ba ảnh `*_Centered.png` là bản đệm viền để tâm cung nằm giữa ảnh
+(`TextureProgressBar` cắt thiếu đầu cung khi tâm quay lệch xa tâm ảnh). Khi đổi thanh
+gốc, chạy lại `python tools/art/center_hud_bars.py`. Cụm Charm/potion dùng từng ảnh
+ô rời cắt bằng `AtlasTexture`; ảnh mẫu bố cục cũ không còn được đóng gói.
 Texture phản ứng, ngưỡng ít máu và thời gian hit chỉnh trên `StatControl/Portrait`;
 thời gian chờ tooltip chỉnh trên `StatTooltip`.
+
+Portrait HUD dùng bộ ảnh vẽ tay trong `assets/ui/player_hud/portraits/`:
+`healthy`, `hit`, `low_health`, `poisoned`, `dead`. Thứ tự ưu tiên là chết → trúng
+đòn → nhiễm độc → máu thấp (≤30%) → khỏe; kết thúc hit sẽ trở lại trạng thái hiện
+tại. Ảnh giữ tỷ lệ trong rect cũ, dùng lọc tuyến tính và mipmap để nét mượt ở kích
+thước nhỏ. Không còn AnimationPlayer thay vùng cắt của spritesheet cũ.
+`portrait.png` 48 px vẫn dùng trên world map; công cụ `bake_foxy_gameplay.gd` chỉ
+xuất portrait này, không ghi đè bộ biểu cảm HUD mới.
 
 `test/hud_test.gd` kiểm tra component thật cập nhật cả ba
 thanh, thay đổi sức chứa, hiệu ứng tăng/giảm, icon CP, hit/heal/death của portrait,
@@ -289,13 +303,16 @@ Xem
 | --- | --- |
 | HP / SP tối đa | 8 / 350 |
 | CP tối đa / CP mỗi hit gây sát thương | 100 / 100 (resource Foxy override) |
-| Hồi SP | Chờ 1 giây sau khi tiêu SP, rồi bắt đầu 25 SP/giây và tăng thêm 35 SP/giây mỗi giây, tối đa 200 SP/giây (`stamina_regen_rate`, `stamina_regen_ramp`, `stamina_regen_max_rate` trong `FoxyData`). Tiêu SP hoặc bị khóa hồi (Devil Contract, chết) thì tốc độ quay về mức đầu. |
+| Hồi SP | Chờ 1,6 giây sau khi tiêu SP, rồi bắt đầu 20 SP/giây và tăng thêm 5 SP/giây mỗi giây, tối đa 45 SP/giây (`stamina_regen_rate`, `stamina_regen_ramp`, `stamina_regen_max_rate` trong `FoxyData`). Tiêu SP hoặc bị khóa hồi (Devil Contract, chết) thì tốc độ quay về mức đầu. |
 | Tốc độ chạy | 8 đơn vị/giây |
 | Gia tốc / giảm tốc | 25 / 25 |
 | Dash | 5 đơn vị trong 0,2 giây; tốn 50 SP |
 | Thời gian Hit | 0,6 giây |
 | Knockback / giảm tốc knockback | 8 / 16 |
 | Tốc độ nhấc lên khi Hit | 3,2 theo trục Y |
+
+Với thanh 350 SP, hồi từ cạn đến đầy mất khoảng 10,8 giây kể từ lần tiêu SP cuối.
+Đòn thường Meteor Staff tốn 60 SP: năm đòn liên tục còn 50 SP cho một lần dash.
 
 HP/SP nằm trong component riêng. SP vẫn hồi khi đánh, dash hoặc bị hit nếu đã hết
 thời gian chờ; chết mới tắt hồi. HUD nghe signal để cập nhật chỉ số. Phản ứng trúng

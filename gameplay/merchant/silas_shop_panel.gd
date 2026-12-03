@@ -33,7 +33,7 @@ const SUCCESS_MARK := "✓ "
 const REFUSAL_MARK := "✕ "
 const SECTION_TITLES := {Tab.BUY: "Under the counter", Tab.SELL: "Your goods"}
 const FOOTNOTES := {
-	Tab.BUY: "Stock stays the same for this play session.",
+	Tab.BUY: "New shores. Fresh salvage. Check back after your travels.",
 	Tab.SELL: 'Goods marked "No deal" are not for Silas.',
 }
 const EMPTY_TEXTS := {
@@ -102,6 +102,7 @@ var _gold_tween: Tween
 @onready var action_button: Button = %ActionButton
 @onready var reroll_button: Button = %DebugReroll
 @onready var toast_queue: TradeToastQueue = %TradeToastQueue
+@onready var shipment_stamp: SilasShipmentStamp = %ShipmentStamp
 @onready var _background: TextureRect = %Background
 @onready var _frame: Control = %Frame
 @onready var _page: Control = %Page
@@ -125,6 +126,7 @@ var _gold_tween: Tween
 @onready var _minus_button: Button = %MinusButton
 @onready var _plus_button: Button = %PlusButton
 @onready var _quantity_label: Label = %QuantityLabel
+@onready var _quantity_presets: TradeQuantityPresets = %QuantityPresets
 @onready var _total_label: Label = %TotalLabel
 @onready var _unit_label: Label = %UnitLabel
 @onready var _feedback: Label = %Feedback
@@ -140,6 +142,9 @@ func _ready() -> void:
 	sell_tab.pressed.connect(_set_tab.bind(Tab.SELL))
 	_minus_button.pressed.connect(_change_quantity.bind(-1))
 	_plus_button.pressed.connect(_change_quantity.bind(1))
+	_quantity_presets.quantity_selected.connect(
+		func(value: int) -> void: _change_quantity(value - _quantity)
+	)
 	action_button.pressed.connect(_on_action_pressed)
 	_back_button.pressed.connect(close_shop)
 	_back_button.tooltip_text = "Leave (%s)" % InventoryMenuFormat.action_key(CANCEL_ACTION)
@@ -210,6 +215,7 @@ func open_for(player: Player, catalog: MerchantCatalog) -> bool:
 	_selected_item_id = ""
 	_quantity = MIN_TRADE_QUANTITY
 	_next_trade_msec = 0
+	shipment_stamp.present(false)
 	_set_feedback("")
 	_show_gold(_wallet.get_balance(), false)
 	toast_queue.clear()
@@ -269,6 +275,8 @@ func _set_tab(tab: Tab) -> void:
 		return
 	var changed := tab != _current_tab
 	_current_tab = tab
+	if tab == Tab.SELL:
+		shipment_stamp.present(false)
 	_quantity = MIN_TRADE_QUANTITY
 	_set_feedback("")
 	_refresh_tabs(changed and visible and not _is_closing)
@@ -539,6 +547,8 @@ func _set_feedback(text: String, color: Color = Color.WHITE) -> void:
 
 
 func _update_quantity_buttons(maximum: int) -> void:
+	_quantity_presets.visible = _quantity_box.visible
+	_quantity_presets.set_maximum(maximum)
 	_quantity_label.text = str(_quantity)
 	_minus_button.disabled = _quantity <= MIN_TRADE_QUANTITY
 	_plus_button.disabled = _quantity >= maximum

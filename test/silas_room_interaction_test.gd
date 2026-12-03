@@ -1,7 +1,7 @@
 extends SceneTree
 
 const SILAS: PackedScene = preload("res://gameplay/npcs/silas/silas_npc.tscn")
-const ROOM: PackedScene = preload("res://world/biomes/coral_valley/map/room_19.tscn")
+const ROOM_PATH := "res://world/biomes/coral_valley/map/room_19.tscn"
 
 
 func _initialize() -> void:
@@ -24,7 +24,7 @@ func run_test() -> void:
 		return
 	shared.queue_free()
 	await process_frame
-	var room := ROOM.instantiate()
+	var room := (load(ROOM_PATH) as PackedScene).instantiate()
 	root.add_child(room)
 	var silas := room.get_node("Silas") as SilasNpc
 	var player := room.get_node("Foxy") as Player
@@ -51,8 +51,8 @@ func run_test() -> void:
 	click.position = Vector2(640, 360)
 	root.push_input(click, true)
 	await process_frame
-	if silas._presentation_state != SilasNpc.PresentationState.OPENING or not player.blocked:
-		push_error("Left click should start Silas interaction and block combat")
+	if silas._presentation_state != SilasNpc.PresentationState.OPEN or not player.blocked:
+		push_error("Left click should greet immediately while Silas wakes and block combat")
 		quit(1)
 		return
 	print("Shared Silas and room_19 interaction tests passed")

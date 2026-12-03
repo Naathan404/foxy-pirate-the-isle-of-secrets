@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
 [ext_resource type="Texture2D" uid="uid://b3pc2s1elykns" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_24_shore.png" id="shore_texture"]
 [ext_resource type="PackedScene" uid="uid://f5db4eqg3ocu" path="res://world/objects/treasure_chest.tscn" id="treasure_chest"]
+[ext_resource type="Shader" uid="uid://cql5r6tv66hni" path="res://world/components/arena_darkness.gdshader" id="arena_darkness_shader"]
 
 [sub_resource type="Environment" id="Environment_a1xlg"]
 resource_local_to_scene = true
@@ -115,6 +116,18 @@ shader_parameter/shadow_tint = Color(0.9, 0.98, 1, 1)
 shader_parameter/highlight_tint = Color(1.07, 0.97, 0.9, 1)
 shader_parameter/vignette_color = Color(0.02, 0.09, 0.12, 1)
 shader_parameter/vignette_strength = 0.3
+
+[sub_resource type="ShaderMaterial" id="RoomDarknessMaterial"]
+render_priority = 100
+shader = ExtResource("arena_darkness_shader")
+shader_parameter/darkness_color = Color(0.012, 0.006, 0.03, 1)
+shader_parameter/center = Vector2(0.0, -2.3)
+shader_parameter/inner_radii = Vector2(18.5, 22.0)
+shader_parameter/fade_meters = 20.0
+shader_parameter/fade_curve = 0.8
+shader_parameter/max_darkness = 1.0
+
+[sub_resource type="QuadMesh" id="RoomDarknessQuad"]
 
 [node name="room_24" unique_id=1755732746 instance=ExtResource("1_base")]
 editor_description = "Wonder room: split-island farm. W, C and S form one stretch of sand; the E and N islets are cut off by water and reached only with the Tide Grapple Charm (posts on both sides of each gap)."
@@ -273,6 +286,13 @@ trail_color = Color(0.78, 0.95, 0.94, 0.4)
 editor_description = "Pearl of Wit on the pearl platform."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1507168, 0.041197732, -19.279295)
 pearl_flag = &"coral_valley_pearl_wit"
+
+[node name="RoomDarkness" type="MeshInstance3D" parent="." index="10"]
+editor_description = "Broken Isle: the hook islands hang in the dark. World-space darkness: a full-screen pass that darkens each pixel by its distance from the island (arena_darkness.gdshader). Tune inner_radii, fade_meters, max_darkness on the material."
+material_override = SubResource("RoomDarknessMaterial")
+cast_shadow = 0
+custom_aabb = AABB(-500, -500, -500, 1000, 1000, 1000)
+mesh = SubResource("RoomDarknessQuad")
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]
