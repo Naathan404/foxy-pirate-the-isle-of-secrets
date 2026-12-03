@@ -17,6 +17,9 @@ const CAMERA_BLEND_SECONDS := 0.85
 @export var choice_message: String = "Rest by the fire to restore HP and stamina."
 @export var unsafe_message: String = "This fire is too exposed. You cannot rest or save here."
 @export var saved_message: String = "Game saved."
+@export var rested_toast: String = "Rested · HP and stamina restored"
+@export var resting_caption: String = "Foxy dozes beside the fire..."
+@export var saving_caption: String = "Foxy writes the voyage into the log..."
 
 var _resting_player: Player
 var _saved_requested := false
@@ -90,6 +93,7 @@ func rest(player: Player) -> bool:
 	_interaction.set_interaction_enabled(false)
 	_resting_player = player
 	_begin_presentation(player)
+	_present_traveller(player)
 	if not is_save_allowed():
 		_menu.open_unavailable(unsafe_message)
 		return true
@@ -108,7 +112,9 @@ func choose_rest(save: bool) -> bool:
 	rest_started.emit(_resting_player)
 	# The rest itself happens while the screen is black.
 	_menu.play_rest_fade(
-		_restore_while_dark.bind(_resting_player, save), _on_rest_finished.bind(_resting_player)
+		_restore_while_dark.bind(_resting_player, save),
+		_on_rest_finished.bind(_resting_player),
+		saving_caption if save else resting_caption
 	)
 	return true
 
@@ -138,11 +144,15 @@ func _on_rest_finished(player: Player) -> void:
 	rested.emit(player)
 	if not _saved_requested:
 		close_menu()
+		_menu.show_toast(rested_toast)
 		return
+	_present_traveller(player)
 	var message := saved_message
+	var slot_text: String = _read_slot().describe()
 	if _save_error != OK:
 		message = "Save failed (%s). Your previous save is unchanged." % error_string(_save_error)
-	_menu.show_save_result(message, _describe_slot())
+		slot_text = _read_slot().describe_for_overwrite()
+	_menu.show_save_result(message, slot_text)
 	save_finished.emit(_save_error)
 
 
@@ -161,7 +171,17 @@ func _can_player_interact(player: Player) -> bool:
 
 
 func _describe_slot() -> String:
-	return get_node("/root/GameManager").save_slot.read().describe_for_overwrite()
+	return _read_slot().describe_for_overwrite()
+
+
+func _read_slot() -> SaveGameFile.ReadResult:
+	return get_node("/root/GameManager").save_slot.read()
+
+
+func _present_traveller(player: Player) -> void:
+	var location := get_location()
+	var place := SaveGameFile.describe_place(String(location.get("scene", "")))
+	_menu.present_traveller(place, get_node("/root/GameManager").save_slot.number, player)
 
 
 func _on_interaction_requested(interactor: Player) -> void:

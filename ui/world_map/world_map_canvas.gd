@@ -340,7 +340,13 @@ func _draw_rooms(biome: BiomeMapData, grid: Transform2D, alpha: float) -> void:
 	for caption: Array in captions:
 		_draw_room_caption(caption[0], caption[1], alpha)
 	if current != null:
-		_draw_current(current_rect, cell_pixels, alpha, current.marker)
+		_draw_current(
+			current_rect,
+			cell_pixels,
+			alpha,
+			current.marker,
+			_room_fill(biome, true) / room_fill_ratio
+		)
 
 
 func _draw_visited_room(
@@ -348,7 +354,8 @@ func _draw_visited_room(
 ) -> void:
 	var center := rect.get_center()
 	var half := rect.size * HALF
-	var room_size := minf(rect.size.x, rect.size.y)
+	# Enlarge terrain without also inflating every symbol and washing it in gold.
+	var room_size := minf(rect.size.x, rect.size.y) * room_fill_ratio / _room_fill(biome, true)
 	var time := _time()
 	var marked := room.marker != RoomMapData.Marker.NONE
 	if room.safe_room or marked:
@@ -592,10 +599,10 @@ func _draw_map_icon(texture: Texture2D, center: Vector2, size_pixels: float, alp
 
 ## Sonar rings under the room Foxy is in, and Foxy's portrait pinned above it.
 func _draw_current(
-	rect: Rect2, cell_pixels: float, alpha: float, marker: RoomMapData.Marker
+	rect: Rect2, cell_pixels: float, alpha: float, marker: RoomMapData.Marker, art_scale: float
 ) -> void:
 	var center := rect.get_center()
-	var reach := minf(rect.size.x, rect.size.y) * 0.72
+	var reach := minf(rect.size.x, rect.size.y) * 0.72 / art_scale
 	WorldMapArt.ping(self, center, reach, _faded(highlight_color, alpha), _time())
 	var radius := clampf(
 		cell_pixels * PIN_RADIUS_RATIO, PIN_RADIUS_RANGE_PIXELS.x, PIN_RADIUS_RANGE_PIXELS.y

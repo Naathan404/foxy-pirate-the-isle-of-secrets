@@ -4,9 +4,44 @@
 [ext_resource type="Theme" uid="uid://d2vl1l5pwxt3x" path="res://gameplay/inventory/menu/inventory_menu_theme.tres" id="2_theme"]
 [ext_resource type="Shader" path="res://gameplay/save/rest_reverie.gdshader" id="reverie"]
 [ext_resource type="StyleBox" path="res://dialog/ui/dialogue_paper.tres" id="paper"]
+[ext_resource type="Script" path="res://gameplay/save/rest_vital_row.gd" id="vital"]
 
 [sub_resource type="ShaderMaterial" id="RestReverie"]
 shader = ExtResource("reverie")
+
+[sub_resource type="StyleBoxFlat" id="BarBack"]
+bg_color = Color(0.05, 0.025, 0.035, 0.9)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxEmpty" id="BarClear"]
+
+[sub_resource type="StyleBoxFlat" id="HealthFill"]
+bg_color = Color(0.82, 0.2, 0.2, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StaminaFill"]
+bg_color = Color(0.13, 0.68, 0.7, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="SlotStyle"]
+bg_color = Color(0.07, 0.03, 0.045, 0.75)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 9.0
 
 [node name="RestMenu" type="CanvasLayer" unique_id=1556338765]
 process_mode = 3
@@ -30,73 +65,319 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.02, 0.01, 0.015, 0.55)
+color = Color(0.02, 0.01, 0.015, 0.38)
 
-[node name="Center" type="CenterContainer" parent="Root" unique_id=2016050361]
+[node name="Sheet" type="PanelContainer" parent="Root"]
 unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -494.0
+offset_top = -290.0
+offset_right = -26.0
+offset_bottom = 290.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Content" type="VBoxContainer" parent="Root/Sheet"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Title" type="Label" parent="Root/Sheet/Content"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 40
+text = "CAMPFIRE"
+horizontal_alignment = 1
+
+[node name="Place" type="Label" parent="Root/Sheet/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"MutedLabel"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 18
+text = "Castaway Cove"
+
+[node name="Message" type="Label" parent="Root/Sheet/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BodyLabel"
+custom_minimum_size = Vector2(380, 0)
+horizontal_alignment = 1
+autowrap_mode = 3
+text = "Message"
+
+[node name="Vitals" type="VBoxContainer" parent="Root/Sheet/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Health" type="HBoxContainer" parent="Root/Sheet/Content/Vitals"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+script = ExtResource("vital")
+
+[node name="Name" type="Label" parent="Root/Sheet/Content/Vitals/Health"]
+custom_minimum_size = Vector2(34, 0)
+layout_mode = 2
+theme_type_variation = &"BodyLabel"
+text = "HP"
+
+[node name="Bars" type="Control" parent="Root/Sheet/Content/Vitals/Health"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Track" type="Panel" parent="Root/Sheet/Content/Vitals/Health/Bars"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("BarBack")
 
-[node name="Panel" type="PanelContainer" parent="Root/Center" unique_id=1389898420]
-custom_minimum_size = Vector2(560, 0)
+[node name="Preview" type="ProgressBar" parent="Root/Sheet/Content/Vitals/Health/Bars"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("BarClear")
+theme_override_styles/fill = SubResource("HealthFill")
+step = 0.0
+value = 50.0
+show_percentage = false
+
+[node name="Current" type="ProgressBar" parent="Root/Sheet/Content/Vitals/Health/Bars"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("BarClear")
+theme_override_styles/fill = SubResource("HealthFill")
+step = 0.0
+value = 50.0
+show_percentage = false
+
+[node name="Value" type="Label" parent="Root/Sheet/Content/Vitals/Health"]
 layout_mode = 2
-theme_override_styles/panel = ExtResource("paper")
+mouse_filter = 2
+theme_type_variation = &"BodyLabel"
+custom_minimum_size = Vector2(104, 0)
+horizontal_alignment = 2
+theme_override_font_sizes/font_size = 18
+text = "8 · full"
 
-[node name="Content" type="VBoxContainer" parent="Root/Center/Panel" unique_id=725117637]
-layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="Title" type="Label" parent="Root/Center/Panel/Content" unique_id=1754196974]
-layout_mode = 2
-theme_type_variation = &"HeadingLabel"
-text = "CAMPFIRE"
-horizontal_alignment = 1
-
-[node name="Message" type="Label" parent="Root/Center/Panel/Content" unique_id=2063687701]
+[node name="Stamina" type="HBoxContainer" parent="Root/Sheet/Content/Vitals"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+theme_override_constants/separation = 12
+script = ExtResource("vital")
+
+[node name="Name" type="Label" parent="Root/Sheet/Content/Vitals/Stamina"]
+custom_minimum_size = Vector2(34, 0)
 layout_mode = 2
 theme_type_variation = &"BodyLabel"
-horizontal_alignment = 1
-autowrap_mode = 3
+text = "SP"
 
-[node name="Slot" type="Label" parent="Root/Center/Panel/Content" unique_id=2065964094]
+[node name="Bars" type="Control" parent="Root/Sheet/Content/Vitals/Stamina"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Track" type="Panel" parent="Root/Sheet/Content/Vitals/Stamina/Bars"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("BarBack")
+
+[node name="Preview" type="ProgressBar" parent="Root/Sheet/Content/Vitals/Stamina/Bars"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("BarClear")
+theme_override_styles/fill = SubResource("StaminaFill")
+step = 0.0
+value = 50.0
+show_percentage = false
+
+[node name="Current" type="ProgressBar" parent="Root/Sheet/Content/Vitals/Stamina/Bars"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("BarClear")
+theme_override_styles/fill = SubResource("StaminaFill")
+step = 0.0
+value = 50.0
+show_percentage = false
+
+[node name="Value" type="Label" parent="Root/Sheet/Content/Vitals/Stamina"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BodyLabel"
+custom_minimum_size = Vector2(104, 0)
+horizontal_alignment = 2
+theme_override_font_sizes/font_size = 18
+text = "8 · full"
+
+[node name="SlotCard" type="PanelContainer" parent="Root/Sheet/Content"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(480, 0)
 layout_mode = 2
-theme_type_variation = &"MutedLabel"
+mouse_filter = 2
+theme_override_styles/panel = SubResource("SlotStyle")
+
+[node name="Slot" type="Label" parent="Root/Sheet/Content/SlotCard"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BodyLabel"
+custom_minimum_size = Vector2(350, 0)
 horizontal_alignment = 1
 autowrap_mode = 3
+theme_override_font_sizes/font_size = 17
+text = "Slot"
 
-[node name="Buttons" type="HBoxContainer" parent="Root/Center/Panel/Content" unique_id=575072503]
+[node name="Choices" type="VBoxContainer" parent="Root/Sheet/Content"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 9
+
+[node name="RestButton" type="Button" parent="Root/Sheet/Content/Choices"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+theme_type_variation = &"CardButton"
+
+[node name="Copy" type="VBoxContainer" parent="Root/Sheet/Content/Choices/RestButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 22.0
+offset_right = -14.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = -3
 alignment = 1
 
-[node name="RestButton" type="Button" parent="Root/Center/Panel/Content/Buttons" unique_id=333081085]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 60)
+[node name="Title" type="Label" parent="Root/Sheet/Content/Choices/RestButton/Copy"]
 layout_mode = 2
-theme_type_variation = &"ActionButton"
-text = "REST"
+theme_type_variation = &"NameLabel"
+theme_override_font_sizes/font_size = 25
+text = "Rest"
 
-[node name="RestAndSaveButton" type="Button" parent="Root/Center/Panel/Content/Buttons" unique_id=1855804222]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 60)
+[node name="Detail" type="Label" parent="Root/Sheet/Content/Choices/RestButton/Copy"]
 layout_mode = 2
-theme_type_variation = &"ActionButton"
-text = "REST & SAVE"
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 17
+text = "Restore HP and stamina. Foes return."
+text_overrun_behavior = 3
+clip_text = true
 
-[node name="QuitButton" type="Button" parent="Root/Center/Panel/Content/Buttons" unique_id=1835493289]
+[node name="RestAndSaveButton" type="Button" parent="Root/Sheet/Content/Choices"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 60)
+custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
-theme_type_variation = &"ActionButton"
-text = "QUIT"
+theme_type_variation = &"CardButton"
+
+[node name="Copy" type="VBoxContainer" parent="Root/Sheet/Content/Choices/RestAndSaveButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 22.0
+offset_right = -14.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = -3
+alignment = 1
+
+[node name="Title" type="Label" parent="Root/Sheet/Content/Choices/RestAndSaveButton/Copy"]
+layout_mode = 2
+theme_type_variation = &"NameLabel"
+theme_override_font_sizes/font_size = 25
+text = "Rest and save"
+
+[node name="SaveDetail" type="Label" parent="Root/Sheet/Content/Choices/RestAndSaveButton/Copy"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 17
+text = "Rest, then record this voyage."
+text_overrun_behavior = 3
+clip_text = true
+
+[node name="QuitButton" type="Button" parent="Root/Sheet/Content/Choices"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+theme_type_variation = &"CardButton"
+
+[node name="Copy" type="VBoxContainer" parent="Root/Sheet/Content/Choices/QuitButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 22.0
+offset_right = -14.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = -3
+alignment = 1
+
+[node name="QuitTitle" type="Label" parent="Root/Sheet/Content/Choices/QuitButton/Copy"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"NameLabel"
+theme_override_font_sizes/font_size = 25
+text = "Leave"
+
+[node name="Detail" type="Label" parent="Root/Sheet/Content/Choices/QuitButton/Copy"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 17
+text = "Return to the island."
+text_overrun_behavior = 3
+clip_text = true
+
+[node name="Hint" type="Label" parent="Root/Sheet/Content"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 15
+text = "Arrows: choose   ·   Space / Enter: confirm   ·   Esc: leave"
+horizontal_alignment = 1
 
 [node name="RestGlow" type="ColorRect" parent="."]
 unique_name_in_owner = true
@@ -118,3 +399,42 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 1)
+
+[node name="Caption" type="Label" parent="Fade"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+theme_type_variation = &"NameLabel"
+theme_override_colors/font_color = Color(0.98, 0.78, 0.52, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Toast" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -190.0
+offset_top = 92.0
+offset_right = 190.0
+offset_bottom = 140.0
+grow_horizontal = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+theme_override_styles/panel = SubResource("SlotStyle")
+
+[node name="ToastLabel" type="Label" parent="Toast"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"NameLabel"
+theme_override_colors/font_color = Color(1, 0.88, 0.66, 1)
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+vertical_alignment = 1

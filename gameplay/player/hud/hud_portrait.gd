@@ -2,8 +2,6 @@ class_name HudPortrait
 extends TextureRect
 ## react cuar Foxy theo HP; timer hình ảnh độc lập với state Hit của Player
 
-const LOW_HP_ANIMATION: StringName = &"low_hp"
-
 @export_range(0.0, 1.0) var low_health_ratio: float = 0.3
 @export_range(0.05, 2.0) var hit_duration: float = 0.25
 @export_group("Hit Feedback")
@@ -16,14 +14,13 @@ const LOW_HP_ANIMATION: StringName = &"low_hp"
 @export var low_health_texture: Texture2D
 @export var hit_texture: Texture2D
 @export var dead_texture: Texture2D
+@export var poison_texture: Texture2D
 
 var _health_ratio: float = 1.0
 var _dead: bool = false
 var _poisoned: bool = false
 var _hit_remaining: float = 0.0
 var _rest_position: Vector2
-
-@onready var _animation_player: AnimationPlayer = get_node_or_null("AnimationPlayer")
 
 
 func _ready() -> void:
@@ -82,7 +79,7 @@ func set_poisoned(active: bool) -> void:
 
 
 func _update_portrait() -> void:
-	# Ưu tiên: chết -> đang trúng đòn -> máu thấp -> khỏe.
+	# Priority: defeated, hit, poison, low health, healthy.
 	texture = healthy_texture
 	modulate = Color.WHITE
 	if _dead:
@@ -94,21 +91,7 @@ func _update_portrait() -> void:
 	elif _health_ratio <= low_health_ratio:
 		texture = low_health_texture if low_health_texture != null else healthy_texture
 	if _poisoned and not _dead and _hit_remaining <= 0.0:
-		modulate = poison_tint
-	_update_low_health_animation()
-
-
-func _update_low_health_animation() -> void:
-	if (
-		not is_instance_valid(_animation_player)
-		or not _animation_player.has_animation(LOW_HP_ANIMATION)
-	):
-		return
-	if _dead or _health_ratio > low_health_ratio:
-		_animation_player.stop()
-	elif _hit_remaining > 0.0:
-		_animation_player.pause()
-	elif not _animation_player.is_playing():
-		_animation_player.play(LOW_HP_ANIMATION)
-		modulate = hit_tint
-		_animation_player.advance(0.0)
+		if poison_texture != null:
+			texture = poison_texture
+		else:
+			modulate = poison_tint

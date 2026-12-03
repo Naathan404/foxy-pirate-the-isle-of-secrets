@@ -8,11 +8,21 @@ uniform float band_width = 0.07;
 uniform float slant = 0.35;
 uniform float strength = 0.85;
 
+varying float letter_y;
+
+void vertex() {
+	letter_y = VERTEX.y;
+}
+
 void fragment() {
 	vec4 glyph = texture(TEXTURE, UV) * COLOR;
 	float position = SCREEN_UV.x + SCREEN_UV.y * slant;
 	float front = mix(-0.4, 1.4, sweep);
 	float band = exp(-pow((position - front) / band_width, 2.0));
-	glyph.rgb += glint_color.rgb * band * strength * glyph.a;
+	// Keep ink outlines dark; only the parchment face catches the travelling light.
+	float face = smoothstep(0.3, 0.75, max(glyph.r, max(glyph.g, glyph.b)));
+	float patina = mix(1.06, 0.86, smoothstep(20.0, 120.0, letter_y));
+	glyph.rgb *= mix(1.0, patina, face);
+	glyph.rgb += glint_color.rgb * band * strength * glyph.a * face;
 	COLOR = glyph;
 }

@@ -4,15 +4,15 @@
 [ext_resource type="Script" uid="uid://c3rf1kro52a36" path="res://world/world_map/biome_map_data.gd" id="2_biome"]
 [ext_resource type="Script" uid="uid://bg4llfb5dpra8" path="res://world/world_map/room_map_data.gd" id="2_imd3g"]
 [ext_resource type="Texture2D" uid="uid://c0tbpgqb12y7a" path="res://assets/ui/map/regions/castaway_grove.png" id="art_castaway_grove"]
+[ext_resource type="Texture2D" uid="uid://501b854nc7qy" path="res://assets/ui/map/coral_rooms/coral.png" id="art_coral_coral"]
+[ext_resource type="Texture2D" uid="uid://c2uwwvsybj35i" path="res://assets/ui/map/coral_rooms/driftwood.png" id="art_coral_driftwood"]
+[ext_resource type="Texture2D" uid="uid://baavc5lgwexfq" path="res://assets/ui/map/coral_rooms/palm.png" id="art_coral_palm"]
+[ext_resource type="Texture2D" uid="uid://dfucb6fkdla38" path="res://assets/ui/map/coral_rooms/reef.png" id="art_coral_reef"]
+[ext_resource type="Texture2D" uid="uid://cemadvovavsvw" path="res://assets/ui/map/coral_rooms/tide.png" id="art_coral_tide"]
 [ext_resource type="Texture2D" uid="uid://ccf70yy8yr5s2" path="res://assets/ui/map/regions/coral_valley.png" id="art_coral_valley"]
 [ext_resource type="Texture2D" uid="uid://b1ca25yvh2sim" path="res://assets/ui/map/regions/frostwind_graveyard.png" id="art_frostwind_graveyard"]
 [ext_resource type="Texture2D" uid="uid://b3eloh1hktv67" path="res://assets/ui/map/regions/hub.png" id="art_hub"]
 [ext_resource type="Texture2D" uid="uid://couy7iyn78fsx" path="res://assets/ui/map/regions/misty_swamp.png" id="art_misty_swamp"]
-[ext_resource type="Texture2D" path="res://assets/ui/map/coral_rooms/reef.png" id="art_coral_reef"]
-[ext_resource type="Texture2D" path="res://assets/ui/map/coral_rooms/palm.png" id="art_coral_palm"]
-[ext_resource type="Texture2D" path="res://assets/ui/map/coral_rooms/tide.png" id="art_coral_tide"]
-[ext_resource type="Texture2D" path="res://assets/ui/map/coral_rooms/driftwood.png" id="art_coral_driftwood"]
-[ext_resource type="Texture2D" path="res://assets/ui/map/coral_rooms/coral.png" id="art_coral_coral"]
 
 [sub_resource type="Resource" id="Resource_sv6s8"]
 script = ExtResource("2_imd3g")
@@ -140,8 +140,8 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_2nsfp"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_08.tscn"
-marker = 4
 cell = Vector2i(16, 0)
+marker = 4
 exits = Dictionary[int, String]({
 3: "res://world/biomes/coral_valley/map/room_07.tscn"
 })

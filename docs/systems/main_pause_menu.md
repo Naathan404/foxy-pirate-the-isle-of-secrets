@@ -4,22 +4,43 @@
 
 `ui/main_menu/main_menu.tscn` là `run/main_scene`. Ba nút:
 
-- **Continue** gọi `GameManager.load_saved_game()`; chỉ bật khi Slot 1 hợp lệ. Dòng
-  `SaveStatus` dưới nút ghi slot, room và giờ lưu, hoặc lý do không tải được. Nếu load
-  bị từ chối, menu vẫn ở lại, hiện lý do và tắt Continue. Xem [Save/Load](save_system.md).
-- **New Game** gọi `GameManager.start_new_game(gameplay_scene)` (export, mặc định
-  `world/biomes/tutorial/wake_shore.tscn`, bờ biển hướng dẫn Pico): reset phiên, tiến trình
-  Silas và Monster Notes, giữ nguyên file save.
+- **Continue** và **New Game** mở bước chọn file save (`SaveSlotPanel`, ba
+  `SaveSlotCard`). Continue chỉ bật khi có slot hợp lệ; `SaveStatus` ghi save mới nhất
+  hoặc lý do không tải được. Chọn slot xong, `MainMenu` gọi
+  `GameManager.select_save_slot()` rồi `load_saved_game()` hoặc
+  `start_new_game(gameplay_scene)`. Xem [Save/Load](save_system.md).
 - **Quit** gọi `get_tree().quit()`.
 
-Các nút bị khóa sau lần bấm đầu để không tạo hai transition. Focus ban đầu ở Continue
-khi có save hợp lệ, nếu không thì ở New Game; phím lên/xuống di chuyển focus,
-Enter/Space xác nhận.
+Chuyển bước dùng `MenuSlide`: các nút trượt trái, mờ dần lần lượt; nhóm mới trượt vào
+sau đó. Hiệu ứng chỉ đổi offset transform nên không làm container xếp lại. Nút chính đang
+ẩn bị tắt focus. Logo thu còn 68% và dời lên. Panel chỉ phát signal (`slot_chosen`,
+`erase_confirmed`, `back_requested`); ghi đè và xóa đều phải xác nhận. Điều khiển bị khóa
+khi đã bắt đầu vào game. Focus ban đầu ở Continue khi có save hợp lệ, nếu không ở New
+Game; phím mũi tên di chuyển, Enter/Space xác nhận, Escape lùi một bước.
 
 Khi menu chính nạp, `GameManager.reset_session()` bỏ ví vàng, trạng thái boss và cờ
 debug trong bộ nhớ; không file nào bị xóa hay ghi đè. Trạng thái Player (túi, charm,
 vũ khí) chỉ tồn tại trong scene Player và được bỏ cùng scene, trừ khi Continue khôi
 phục nó từ save.
+
+### Nhãn giai đoạn phát triển
+
+Góc dưới bên phải có `BuildBadge`: **ALPHA TEST 01** và dòng **Work in progress**.
+Nhãn neo theo góc màn hình, dùng font Patrick Hand cùng màu giấy/đỏ sẫm của UI,
+không bắt input. Khi chuyển giai đoạn, sửa text ở `BuildBadge/Content/Stage`
+trong `main_menu.tscn`; đây là mốc phát triển, không phải phần trăm hoàn thành.
+
+### Logo và hiệu ứng title
+
+Title xếp hai tầng **FOXY / PIRATE**, dùng Shadows Into Light tăng độ dày và
+khoảng cách chữ; viền mực mảnh cùng bóng lệch, không dùng lớp `TitleGlow` sao chép
+chữ với outline lớn. Subtitle dùng Patrick Hand 25 px, màu giấy sáng để dễ đọc.
+
+`TitleBlock` dùng `title_ornaments.gd`: la bàn khắc màu đồng, dải cờ đỏ sẫm,
+hạt bụi và điểm sáng hình sao. Intro thu nhẹ về kích thước thật; cờ mở từ tâm
+trong 0,2–0,9 giây, tên phụ hiện ở 0,7–1,4 giây. `title_shimmer.gdshader` tạo
+sắc giấy và ánh sáng lướt theo chu kỳ, chỉ tác động mặt chữ để giữ viền mực tối.
+Hiệu ứng không bắt chuột và được giải phóng cùng menu; không thay đổi luồng save.
 
 ### Nền biển nhiều lớp
 

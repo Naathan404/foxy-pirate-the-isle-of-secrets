@@ -1,12 +1,11 @@
 class_name HudStatArc
 extends Node
-## Hiển thị một chỉ số bằng cung nền, bóng và fill; dùng chung cho HP, SP và CP.
+## Hiển thị một chỉ số bằng cung nền và fill; dùng chung cho HP, SP và CP.
 
 const MINIMUM_STAT_VALUE := 0.01
 
 @export var capacity: ArcTooltipBar
 @export var fill: TextureProgressBar
-@export var shadow: TextureProgressBar
 @export var fill_effect: BarFillEffect
 @export var stat_name: String = "HP"
 ## Tên hiển thị trong tooltip; để trống thì dùng stat_name.
@@ -51,14 +50,13 @@ func set_stat(current: float, maximum: float) -> void:
 	if not scale_arc_with_maximum:
 		# Đổi maximum giữ nguyên tỷ lệ đang hiển thị, không tạo hiệu ứng hồi/mất giả.
 		fill_effect.rescale(maxf(maximum, MINIMUM_STAT_VALUE))
-	for bar: TextureProgressBar in [capacity, fill, shadow]:
+	for bar: TextureProgressBar in [capacity, fill]:
 		if stat_name == "HP":
 			bar.step = 0.0
 		bar.radial_initial_angle = initial_angle
 		bar.radial_fill_degrees = degrees
 		bar.max_value = maxf(maximum, MINIMUM_STAT_VALUE)
 	capacity.value = maxf(maximum, 0.0)
-	shadow.value = maxf(maximum, 0.0)
 	fill_effect.set_target(current)
 	var text := "%s: %d / %d" % [stat_name, floori(current), floori(maximum)]
 	if stat_name == "HP":

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://kwv5vs3ompb0"
-path="res://.godot/imported/Health_Bar.png-d3e54a644bea3029a0eb2a82cbb56ab1.ctex"
+uid="uid://b24kmm5lb1wr5"
+path="res://.godot/imported/low_health.png-b9add2a13539bebf92c8ad9a89807899.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/HUD_Fox/Health_Bar.png"
-dest_files=["res://.godot/imported/Health_Bar.png-d3e54a644bea3029a0eb2a82cbb56ab1.ctex"]
+source_file="res://assets/ui/player_hud/portraits/low_health.png"
+dest_files=["res://.godot/imported/low_health.png-b9add2a13539bebf92c8ad9a89807899.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
@@ -36,5 +36,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=512
 detect_3d/compress_to=2

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c4b5o2ehkpxju"
-path="res://.godot/imported/Button.png-80a399951ebc1dd0079e567067cca786.ctex"
+uid="uid://bc1fhm78dg1gq"
+path="res://.godot/imported/dead.png-9d566a7ede6088561eb6dc34dd1026ba.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/player_hud/Button.png"
-dest_files=["res://.godot/imported/Button.png-80a399951ebc1dd0079e567067cca786.ctex"]
+source_file="res://assets/ui/player_hud/portraits/dead.png"
+dest_files=["res://.godot/imported/dead.png-9d566a7ede6088561eb6dc34dd1026ba.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
@@ -36,5 +36,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=512
 detect_3d/compress_to=2

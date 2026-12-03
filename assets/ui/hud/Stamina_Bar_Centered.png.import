@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://kmir8lumydby"
-path="res://.godot/imported/Charm_Slot.png-bdbb13103ad0a3f97a811a2daed2ba3c.ctex"
+uid="uid://dpuxe3qaqxc3a"
+path="res://.godot/imported/Stamina_Bar_Centered.png-f9c2d708ee3d5507f498c938b3a480a1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/hud/Charm_Slot.png"
-dest_files=["res://.godot/imported/Charm_Slot.png-bdbb13103ad0a3f97a811a2daed2ba3c.ctex"]
+source_file="res://assets/ui/hud/Stamina_Bar_Centered.png"
+dest_files=["res://.godot/imported/Stamina_Bar_Centered.png-f9c2d708ee3d5507f498c938b3a480a1.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dk8xv62tjvacn"
-path="res://.godot/imported/Chaos_Bar.png-0dbf3a71fff14931bda28f269e99fb5b.ctex"
+uid="uid://dkbwj3toy7dwb"
+path="res://.godot/imported/healthy.png-7f74f07a87f0cb03d91517c1f0e8b8db.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/HUD_Fox/Chaos_Bar.png"
-dest_files=["res://.godot/imported/Chaos_Bar.png-0dbf3a71fff14931bda28f269e99fb5b.ctex"]
+source_file="res://assets/ui/player_hud/portraits/healthy.png"
+dest_files=["res://.godot/imported/healthy.png-7f74f07a87f0cb03d91517c1f0e8b8db.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
@@ -36,5 +36,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=512
 detect_3d/compress_to=2

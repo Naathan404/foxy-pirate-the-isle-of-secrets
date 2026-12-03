@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/main_menu/save_slot_card.gd" id="script"]
+
+[node name="SaveSlotCard" type="HBoxContainer"]
+custom_minimum_size = Vector2(0, 100)
+theme_override_constants/separation = 8
+script = ExtResource("script")
+
+[node name="Select" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"CardButton"
+
+[node name="Content" type="HBoxContainer" parent="Select"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_right = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="Number" type="Label" parent="Select/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(34, 0)
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_colors/font_color = Color(0.93, 0.68, 0.45, 1)
+theme_override_font_sizes/font_size = 54
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Copy" type="VBoxContainer" parent="Select/Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = -2
+alignment = 1
+
+[node name="Title" type="Label" parent="Select/Content/Copy"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"NameLabel"
+theme_override_font_sizes/font_size = 24
+text = "Empty slot"
+text_overrun_behavior = 3
+
+[node name="Detail" type="Label" parent="Select/Content/Copy"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 18
+text = "Detail"
+text_overrun_behavior = 3
+
+[node name="Progress" type="Label" parent="Select/Content/Copy"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 17
+text = "Progress"
+text_overrun_behavior = 3
+
+[node name="Erase" type="Button" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+tooltip_text = "Erase this save"
+theme_type_variation = &"CardButton"
+theme_override_font_sizes/font_size = 26
+text = "X"

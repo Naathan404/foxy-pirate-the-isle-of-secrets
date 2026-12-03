@@ -35,7 +35,7 @@ func _run() -> void:
 	var menu := await _open_main_menu()
 	_check(_continue_button(menu).disabled, "no save: Continue is disabled")
 	await _dirty_previous_run()
-	_new_game_button(menu).pressed.emit()
+	sandbox.new_game_from_menu(menu)
 	await sandbox.wait_transition()
 	_check(current_scene.scene_file_path == INTRO_SCENE, "New Game enters Pico's shore")
 	_check_fresh_run("New Game ignores the previous run")
@@ -120,7 +120,7 @@ func _run() -> void:
 	var slot_before := sandbox.read_slot_text()
 	_check(sandbox.manager.return_to_main_menu(), "return to the main menu")
 	await sandbox.wait_transition()
-	_new_game_button(current_scene).pressed.emit()
+	sandbox.new_game_from_menu(current_scene)
 	await sandbox.wait_transition()
 	_check_fresh_run("New Game after a save starts fresh")
 	_check(sandbox.read_slot_text() == slot_before, "New Game keeps the save slot unchanged")
@@ -227,7 +227,7 @@ func _continue_from_menu(expected: Dictionary, label: String) -> void:
 		String(menu.get_node("%SaveStatus").text).begins_with("Slot 1"),
 		label + ": menu names the save slot"
 	)
-	_continue_button(menu).pressed.emit()
+	sandbox.continue_from_menu(menu)
 	var load_error: Error = await sandbox.manager.saved_game_loaded
 	await sandbox.frames(10)
 	_check(load_error == OK, label + ": load succeeds")
@@ -278,10 +278,6 @@ func _hub_rest_point() -> CampfireRestPoint:
 
 func _continue_button(menu: Node) -> Button:
 	return menu.get_node("%ContinueButton") as Button
-
-
-func _new_game_button(menu: Node) -> Button:
-	return menu.get_node("%NewGameButton") as Button
 
 
 func _rest_button(rest_point: CampfireRestPoint) -> Button:
