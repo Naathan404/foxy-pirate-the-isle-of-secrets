@@ -53,7 +53,7 @@ func _run() -> void:
 		"Boss should resume its next attack after the hurt reaction"
 	)
 	behavior.skill = boss.boss_data.phases[0].skills[0] as BlubberbeardSkillData
-	behavior._spawn_barrel(Vector3(5, 0, 0))
+	behavior.barrage.spawn_barrel(Vector3(5, 0, 0))
 	var hazard: Node3D
 	for node in arena.get_children():
 		if node.get_script() == behavior.HAZARD:

@@ -136,22 +136,27 @@ editor_description = "Exactly what the Tide Pillar needs: 5 boulders (1 Pebble e
 
 [node name="BigTree1" parent="Materials/Trees" index="0" unique_id=689556422 instance=ExtResource("pine_tree_tall")]
 transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -14, 0, -8)
+max_hp = 5.0
 drop_chance = 1.0
 
 [node name="BigTree2" parent="Materials/Trees" index="1" unique_id=1325822889 instance=ExtResource("pine_tree_wide")]
 transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 13, 0, -6.0096636)
+max_hp = 5.0
 drop_chance = 1.0
 
 [node name="BigTree3" parent="Materials/Trees" index="2" unique_id=1073730019 instance=ExtResource("pine_tree_asymmetric")]
 transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -16, 0, 8)
+max_hp = 5.0
 drop_chance = 1.0
 
 [node name="BigTree4" parent="Materials/Trees" index="3" unique_id=2090442575 instance=ExtResource("pine_tree_tall")]
 transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 16, 0, 7)
+max_hp = 5.0
 drop_chance = 1.0
 
 [node name="BigTree5" parent="Materials/Trees" index="4" unique_id=1389749919 instance=ExtResource("pine_tree_wide")]
 transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 1, 0, 11)
+max_hp = 5.0
 drop_chance = 1.0
 
 [node name="Boulders" type="Node3D" parent="Materials" index="1" unique_id=1422956066]

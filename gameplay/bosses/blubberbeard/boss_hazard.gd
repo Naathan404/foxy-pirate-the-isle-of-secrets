@@ -3,6 +3,8 @@ extends Node3D
 
 signal detonated
 
+## Every live barrel and spike, so a cutscene can withdraw them all.
+const HAZARD_GROUP := &"blubberbeard_hazard"
 const BARREL_GROUP := &"blubberbeard_barrel_hazards"
 const BARREL_SHEET := preload("res://assets/sprites/bosses/blubberbeard/powder_barrel_sheet.png")
 const BARREL_PIXEL_SIZE := 0.0095
@@ -261,6 +263,7 @@ static func _flat_dist(a: Vector3, b: Vector3) -> float:
 
 func _ready() -> void:
 	add_to_group(TimeDilation.GROUP)
+	add_to_group(HAZARD_GROUP)
 	hitbox = HitBox.new()
 	hitbox.actor = source
 	hitbox.team = CombatTeams.ENEMY

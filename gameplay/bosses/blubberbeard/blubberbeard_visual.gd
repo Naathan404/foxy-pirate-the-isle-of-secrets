@@ -62,6 +62,8 @@ const ENRAGED_SCALE := 1.1
 const SPIKY_HOLD_SCALE := 1.32
 const WHIRLWIND_SPIN_FRAMES := [1, 2, 3, 4, 5]
 const BASE_SCENE_PIXEL_SIZE := 0.032
+const FINAL_FORM_COLOR := Color(0.82, 0.62, 1.0)
+const FINAL_FORM_SURGE_COLOR := Color(1.25, 1.1, 1.6)
 
 @export_range(1.0, 24.0, 0.5) var idle_fps: float = 5.0
 @export_range(1.0, 24.0, 0.5) var move_fps: float = 7.5
@@ -87,6 +89,8 @@ var windup_progress: float = 0.0:
 			_update_active_frame()
 var airborne_height: float = 0.0
 var enraged: bool = false
+## Storm-charged look of the final phase.
+var final_form: bool = false
 
 var _kind: int = 0
 var _clock: float = 0.0
@@ -239,6 +243,8 @@ func begin_windup(kind: int) -> void:
 			_set_clip(Clip.WHIRLWIND_WINDUP)
 		BlubberbeardSkillData.Kind.VENOM_SPIT:
 			_set_clip(Clip.VENOM_SPIT)
+		BlubberbeardSkillData.Kind.THUNDER_RINGS:
+			_set_clip(Clip.INFLATE_WINDUP)
 		_:
 			_set_clip(Clip.IDLE)
 	_update_active_frame()
@@ -556,4 +562,6 @@ func _set_sheet(sheet: Texture2D, cols: int, rows: int) -> void:
 
 
 func _phase_color() -> Color:
+	if final_form:
+		return FINAL_FORM_COLOR.lerp(FINAL_FORM_SURGE_COLOR, absf(sin(_clock * 6.0)))
 	return Color(1.0, 0.58, 0.52) if enraged else Color.WHITE

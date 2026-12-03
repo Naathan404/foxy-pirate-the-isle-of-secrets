@@ -5,7 +5,7 @@
 [sub_resource type="BoxShape3D" id="BarsShape"]
 size = Vector3(4, 2.4, 0.4)
 
-[node name="PrisonBars" type="Node3D" unique_id=684548185]
+[node name="PrisonBars" type="Node3D" unique_id=684548185 groups=["scenery_fade"]]
 editor_description = "A 4 m run of iron bars on a stone sill. Faces the camera (+Z), so lay rows along X. Blocks walking and shots."
 
 [node name="Sprite3D" type="Sprite3D" parent="." unique_id=1052576184]

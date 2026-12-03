@@ -1,6 +1,7 @@
 class_name BlubberbeardAI
 extends RefCounted
-## Chọn chiêu động theo vị trí Player (gần / trung / xa, có ở gần biên không), phase và ngẫu nhiên.
+## Chọn chiêu theo vị trí Player (gần / trung / xa, sát biên), phase, thói quen chơi đã quan sát
+## được và chiêu vừa dùng (đòn nối chuỗi).
 
 enum DistanceZone { CLOSE, MID, FAR }
 
@@ -8,6 +9,57 @@ const DEFAULT_CLOSE_RANGE_METERS := 4.5
 const DEFAULT_MID_RANGE_METERS := 9.5
 const DEFAULT_BOUNDARY_MARGIN_METERS := 3.6
 const REPEAT_PENALTY := 0.24
+const OLDER_REPEAT_PENALTY := 0.6
+## The final phase keeps bringing its signature attack back after this long without it.
+const SIGNATURE_OVERDUE_SECONDS := 18.0
+const SIGNATURE_OVERDUE_WEIGHT := 2.5
+const THUNDER_PHASE_INDEX := 2
+
+## Follow-ups that punish the natural dodge of the skill that just ended, per distance zone.
+const FOLLOW_UPS := {
+	BlubberbeardSkillData.Kind.SKY_DIVE:
+	{
+		DistanceZone.CLOSE:
+		[BlubberbeardSkillData.Kind.SPIKY_INFLATION, BlubberbeardSkillData.Kind.ANCHOR_WHIRLWIND],
+		DistanceZone.MID:
+		[BlubberbeardSkillData.Kind.VENOM_SPIT, BlubberbeardSkillData.Kind.POWDER_BARREL],
+		DistanceZone.FAR: [BlubberbeardSkillData.Kind.POWDER_BARREL],
+	},
+	BlubberbeardSkillData.Kind.POWDER_BARREL:
+	{
+		DistanceZone.CLOSE: [BlubberbeardSkillData.Kind.SPIKY_INFLATION],
+		DistanceZone.MID:
+		[BlubberbeardSkillData.Kind.SKY_DIVE, BlubberbeardSkillData.Kind.VENOM_SPIT],
+		DistanceZone.FAR: [BlubberbeardSkillData.Kind.SKY_DIVE],
+	},
+	BlubberbeardSkillData.Kind.SPIKY_INFLATION:
+	{
+		DistanceZone.CLOSE: [BlubberbeardSkillData.Kind.ANCHOR_WHIRLWIND],
+		DistanceZone.MID:
+		[BlubberbeardSkillData.Kind.VENOM_SPIT, BlubberbeardSkillData.Kind.POWDER_BARREL],
+		DistanceZone.FAR: [BlubberbeardSkillData.Kind.SKY_DIVE],
+	},
+	BlubberbeardSkillData.Kind.ANCHOR_SLAM:
+	{
+		DistanceZone.CLOSE: [BlubberbeardSkillData.Kind.SPIKY_INFLATION],
+		DistanceZone.MID: [BlubberbeardSkillData.Kind.POWDER_BARREL],
+		DistanceZone.FAR: [BlubberbeardSkillData.Kind.SKY_DIVE],
+	},
+	BlubberbeardSkillData.Kind.ANCHOR_WHIRLWIND:
+	{
+		DistanceZone.CLOSE: [BlubberbeardSkillData.Kind.SPIKY_INFLATION],
+		DistanceZone.MID:
+		[BlubberbeardSkillData.Kind.SKY_DIVE, BlubberbeardSkillData.Kind.VENOM_SPIT],
+		DistanceZone.FAR:
+		[BlubberbeardSkillData.Kind.SKY_DIVE, BlubberbeardSkillData.Kind.POWDER_BARREL],
+	},
+	BlubberbeardSkillData.Kind.VENOM_SPIT:
+	{
+		DistanceZone.CLOSE: [BlubberbeardSkillData.Kind.SPIKY_INFLATION],
+		DistanceZone.MID: [BlubberbeardSkillData.Kind.SKY_DIVE],
+		DistanceZone.FAR: [BlubberbeardSkillData.Kind.SKY_DIVE],
+	},
+}
 
 const DEFAULT_COOLDOWNS_SECONDS := {
 	BlubberbeardSkillData.Kind.POWDER_BARREL: 4.8,
@@ -16,6 +68,7 @@ const DEFAULT_COOLDOWNS_SECONDS := {
 	BlubberbeardSkillData.Kind.ANCHOR_SLAM: 4.2,
 	BlubberbeardSkillData.Kind.ANCHOR_WHIRLWIND: 4.0,
 	BlubberbeardSkillData.Kind.VENOM_SPIT: 5.5,
+	BlubberbeardSkillData.Kind.THUNDER_RINGS: 11.0,
 }
 
 ## Bảng quy tắc trọng số theo [DistanceZone, player_near_boundary].
@@ -30,6 +83,7 @@ const POSITION_RULES := {
 			BlubberbeardSkillData.Kind.VENOM_SPIT: 0.4,
 			BlubberbeardSkillData.Kind.POWDER_BARREL: 0.0,
 			BlubberbeardSkillData.Kind.SKY_DIVE: 0.0,
+			BlubberbeardSkillData.Kind.THUNDER_RINGS: 3.0,
 		},
 		"boundary":
 		{
@@ -39,6 +93,7 @@ const POSITION_RULES := {
 			BlubberbeardSkillData.Kind.ANCHOR_SLAM: 0.9,
 			BlubberbeardSkillData.Kind.VENOM_SPIT: 0.0,
 			BlubberbeardSkillData.Kind.SKY_DIVE: 0.0,
+			BlubberbeardSkillData.Kind.THUNDER_RINGS: 3.0,
 		},
 	},
 	DistanceZone.MID:
@@ -51,6 +106,7 @@ const POSITION_RULES := {
 			BlubberbeardSkillData.Kind.POWDER_BARREL: 2.6,
 			BlubberbeardSkillData.Kind.SPIKY_INFLATION: 0.65,
 			BlubberbeardSkillData.Kind.ANCHOR_SLAM: 0.0,
+			BlubberbeardSkillData.Kind.THUNDER_RINGS: 3.4,
 		},
 		"boundary":
 		{
@@ -60,6 +116,7 @@ const POSITION_RULES := {
 			BlubberbeardSkillData.Kind.SKY_DIVE: 0.0,
 			BlubberbeardSkillData.Kind.VENOM_SPIT: 0.0,
 			BlubberbeardSkillData.Kind.ANCHOR_SLAM: 0.0,
+			BlubberbeardSkillData.Kind.THUNDER_RINGS: 3.4,
 		},
 	},
 	DistanceZone.FAR:
@@ -72,6 +129,7 @@ const POSITION_RULES := {
 			BlubberbeardSkillData.Kind.SPIKY_INFLATION: 0.0,
 			BlubberbeardSkillData.Kind.ANCHOR_WHIRLWIND: 0.0,
 			BlubberbeardSkillData.Kind.ANCHOR_SLAM: 0.0,
+			BlubberbeardSkillData.Kind.THUNDER_RINGS: 1.2,
 		},
 		"boundary":
 		{
@@ -81,20 +139,25 @@ const POSITION_RULES := {
 			BlubberbeardSkillData.Kind.SPIKY_INFLATION: 0.0,
 			BlubberbeardSkillData.Kind.ANCHOR_WHIRLWIND: 0.0,
 			BlubberbeardSkillData.Kind.ANCHOR_SLAM: 0.0,
+			BlubberbeardSkillData.Kind.THUNDER_RINGS: 1.4,
 		},
 	},
 }
 
 var close_range_meters: float = DEFAULT_CLOSE_RANGE_METERS
 var mid_range_meters: float = DEFAULT_MID_RANGE_METERS
+var reading := BlubberbeardPlayerReading.new()
 
 var _cooldowns: Dictionary[int, float] = {}
 var _last_skill_kind: int = -1
 var _same_skill_streak: int = 0
+var _older_skill_kind: int = -1
+var _since_signature_seconds: float = 0.0
 
 
 func tick(delta: float) -> void:
 	var step := maxf(0.0, delta)
+	_since_signature_seconds += step
 	for kind: int in _cooldowns.keys():
 		var left: float = _cooldowns[kind] - step
 		if left <= 0.0:
@@ -107,6 +170,9 @@ func reset() -> void:
 	_cooldowns.clear()
 	_last_skill_kind = -1
 	_same_skill_streak = 0
+	_older_skill_kind = -1
+	_since_signature_seconds = 0.0
+	reading.reset()
 
 
 func mark_used(kind: int, custom_cooldown: float = -1.0) -> void:
@@ -117,9 +183,12 @@ func mark_used(kind: int, custom_cooldown: float = -1.0) -> void:
 	)
 	if cd > 0.0:
 		_cooldowns[kind] = cd
+	if kind == BlubberbeardSkillData.Kind.THUNDER_RINGS:
+		_since_signature_seconds = 0.0
 	if kind == _last_skill_kind:
 		_same_skill_streak += 1
 	else:
+		_older_skill_kind = _last_skill_kind
 		_last_skill_kind = kind
 		_same_skill_streak = 1
 
@@ -175,6 +244,9 @@ func select_skill_index(
 			weight = 0.0
 		elif candidate.kind == _last_skill_kind:
 			weight *= 0.0 if _same_skill_streak >= 2 else REPEAT_PENALTY
+		elif candidate.kind == _older_skill_kind:
+			weight *= OLDER_REPEAT_PENALTY
+		weight *= _situational_multiplier(candidate.kind)
 		weights.append(weight)
 		total += weight
 	if total <= 0.0:
@@ -190,7 +262,43 @@ func select_skill_index(
 	return clampi(fallback_index % phase.skills.size(), 0, phase.skills.size() - 1)
 
 
+## Index of a skill to chain straight after `finished_kind`, or -1 when none is ready and sensible
+## from here.
+func pick_follow_up(
+	phase: BossPhaseData,
+	phase_index: int,
+	finished_kind: int,
+	distance_meters: float,
+	player_near_boundary: bool = false
+) -> int:
+	if phase == null or not FOLLOW_UPS.has(finished_kind):
+		return -1
+	var wanted: Array = FOLLOW_UPS[finished_kind][resolve_zone(distance_meters)]
+	var choices: Array[int] = []
+	for index in phase.skills.size():
+		var candidate := phase.skills[index] as BlubberbeardSkillData
+		if candidate == null or not wanted.has(candidate.kind):
+			continue
+		if get_cooldown_left(candidate.kind) > 0.0:
+			continue
+		if score_weight(candidate.kind, distance_meters, phase_index, player_near_boundary) > 0.0:
+			choices.append(index)
+	return choices.pick_random() if not choices.is_empty() else -1
+
+
+func _situational_multiplier(kind: int) -> float:
+	var result := reading.weight_multiplier(kind)
+	if (
+		kind == BlubberbeardSkillData.Kind.THUNDER_RINGS
+		and _since_signature_seconds >= SIGNATURE_OVERDUE_SECONDS
+	):
+		result *= SIGNATURE_OVERDUE_WEIGHT
+	return result
+
+
 func _is_allowed_in_phase(kind: int, phase_index: int) -> bool:
+	if kind == BlubberbeardSkillData.Kind.THUNDER_RINGS and phase_index < THUNDER_PHASE_INDEX:
+		return false
 	if (
 		phase_index <= 0
 		and (

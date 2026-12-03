@@ -74,6 +74,11 @@ mỗi scene tự đọc flag để biết mình đang ở bước nào.
 - Grove chỉ có Pico ở bước 11–12. Sau `pico_cove_completed` cả hai scene bỏ Pico và guide.
 - Danh sách điểm dừng nằm ở `PicoPerches` trong mỗi scene; danh sách công trình và câu thoại
   của đoạn tour là `tour_stops` của `PicoCoveGuide` (các `BuildingSite`); câu thoại nằm trong hằng `TOUR_LINES` của script, tra theo cờ công trình.
+- Cuối tour công trình, Pico bay tới lối vào chợ đen ở đường Tây, camera lia theo;
+  Pico chỉ rõ đây là đường tới Silas, nơi bán nguyên liệu dư và mua vật tư/Charm bằng
+  vàng. Camera trở lại Foxy rồi mới chạy thoại kết thúc tour. Export
+  `black_market_entrance` trỏ trực tiếp tới `WestRoad/SilasTentEntrance`, nên điểm
+  giới thiệu đi theo vị trí cổng thật; không tự chuyển phòng hoặc bắt mua hàng.
 - Công thức trụ đọc thẳng từ `data/buildings/water_pillar.tres`; đổi công thức thì Grove phải
   đổi số tài nguyên tương ứng (xem [Bố cục Hub](../../world/hub_layout.md)).
 - Save v3 trở về trước (trước khi Tide Pillar phải sửa) được migration cấp `built.water_pillar`

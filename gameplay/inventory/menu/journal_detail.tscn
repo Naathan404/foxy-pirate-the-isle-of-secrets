@@ -1,0 +1,271 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/inventory/menu/journal_detail.gd" id="script"]
+[ext_resource type="Theme" uid="uid://d2vl1l5pwxt3x" path="res://gameplay/inventory/menu/inventory_menu_theme.tres" id="theme"]
+[ext_resource type="Texture2D" uid="uid://bpfkgmg2k6dmi" path="res://assets/ui/HUD_Fox/Journey/Elite_Icon.png" id="elite_icon"]
+[ext_resource type="Material" path="res://gameplay/inventory/menu/icon_glow_material.tres" id="glow_mat"]
+[ext_resource type="Texture2D" uid="uid://cg0qawhy0ntwf" path="res://assets/ui/HUD_Fox/Weapons/Stat_Weapon_Log.png" id="panel"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Journey/health_icon.svg" id="health_icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Journey/attack_icon.svg" id="attack_icon"]
+
+[sub_resource type="Gradient" id="fade_gradient"]
+offsets = PackedFloat32Array(0, 0.85, 1)
+colors = PackedColorArray(0.1765, 0.1216, 0.153, 0, 0.1765, 0.1216, 0.153, 0.96, 0.1765, 0.1216, 0.153, 1)
+
+[sub_resource type="GradientTexture2D" id="fade_texture"]
+gradient = SubResource("fade_gradient")
+width = 4
+height = 48
+fill_to = Vector2(0, 1)
+
+[node name="JournalDetail" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="DetailArt" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 855.0
+offset_top = 36.0
+offset_right = 1248.0
+offset_bottom = 639.0
+mouse_filter = 2
+texture = ExtResource("panel")
+expand_mode = 1
+
+[node name="Glow" type="ColorRect" parent="."]
+material = ExtResource("glow_mat")
+layout_mode = 0
+offset_left = 944.0
+offset_top = 68.0
+offset_right = 1134.0
+offset_bottom = 258.0
+mouse_filter = 2
+
+[node name="Portrait" type="TextureRect" parent="."]
+unique_name_in_owner = true
+texture_filter = 1
+layout_mode = 0
+offset_left = 975.0
+offset_top = 99.0
+offset_right = 1103.0
+offset_bottom = 227.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="EliteBadge" type="TextureRect" parent="."]
+unique_name_in_owner = true
+visible = false
+texture_filter = 2
+layout_mode = 0
+offset_left = 1090.0
+offset_top = 99.0
+offset_right = 1120.0
+offset_bottom = 129.0
+tooltip_text = "Elite creature"
+texture = ExtResource("elite_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Body" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 874.0
+offset_top = 224.0
+offset_right = 1230.0
+offset_bottom = 522.0
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="DetailHeading" type="VBoxContainer" parent="Body"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="EntryName" type="Label" parent="Body/DetailHeading"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"NameLabel"
+text = "Journal"
+horizontal_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Facts" type="HBoxContainer" parent="Body/DetailHeading"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="KindTag" type="PanelContainer" parent="Body/DetailHeading/Facts"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"JournalTag"
+
+[node name="EntryKind" type="Label" parent="Body/DetailHeading/Facts/KindTag"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 18
+text = "Creature"
+horizontal_alignment = 1
+
+[node name="Stats" type="HBoxContainer" parent="Body/DetailHeading/Facts"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="HealthTag" type="PanelContainer" parent="Body/DetailHeading/Facts/Stats"]
+layout_mode = 2
+tooltip_text = "Health"
+theme_type_variation = &"JournalTag"
+
+[node name="Row" type="HBoxContainer" parent="Body/DetailHeading/Facts/Stats/HealthTag"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="Body/DetailHeading/Facts/Stats/HealthTag/Row"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("health_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HealthValue" type="Label" parent="Body/DetailHeading/Facts/Stats/HealthTag/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 20
+text = "0"
+
+[node name="AttackTag" type="PanelContainer" parent="Body/DetailHeading/Facts/Stats"]
+layout_mode = 2
+tooltip_text = "Attack damage"
+theme_type_variation = &"JournalTag"
+
+[node name="Row" type="HBoxContainer" parent="Body/DetailHeading/Facts/Stats/AttackTag"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="Body/DetailHeading/Facts/Stats/AttackTag/Row"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("attack_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="AttackValue" type="Label" parent="Body/DetailHeading/Facts/Stats/AttackTag/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 20
+text = "0"
+
+[node name="Page" type="Control" parent="Body"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="DetailsScroll" type="ScrollContainer" parent="Body/Page"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_scroll_mode = 0
+
+[node name="SectionsMargin" type="MarginContainer" parent="Body/Page/DetailsScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 4
+
+[node name="Sections" type="VBoxContainer" parent="Body/Page/DetailsScroll/SectionsMargin"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="ScrollFade" type="TextureRect" parent="Body/Page"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -34.0
+offset_right = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = SubResource("fade_texture")
+expand_mode = 1
+
+[node name="Notice" type="Label" parent="Body/Page"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_right = -16.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Pager" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 914.0
+offset_top = 540.0
+offset_right = 1190.0
+offset_bottom = 584.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="PreviousButton" type="Button" parent="Pager"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 40)
+layout_mode = 2
+tooltip_text = "Previous entry"
+theme_override_font_sizes/font_size = 34
+text = "<"
+
+[node name="PositionLabel" type="Label" parent="Pager"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"MutedLabel"
+text = "Entry 1 of 1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NextButton" type="Button" parent="Pager"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 40)
+layout_mode = 2
+tooltip_text = "Next entry"
+theme_override_font_sizes/font_size = 34
+text = ">"

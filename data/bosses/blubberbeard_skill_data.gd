@@ -9,6 +9,7 @@ enum Kind {
 	ANCHOR_SLAM,
 	ANCHOR_WHIRLWIND,
 	VENOM_SPIT,
+	THUNDER_RINGS,
 }
 
 @export var kind: Kind = Kind.POWDER_BARREL
@@ -52,3 +53,12 @@ enum Kind {
 @export_range(1.0, 10.0, 0.2, "suffix:s") var venom_pool_duration: float = 4.5
 @export_range(0.1, 2.0, 0.05) var venom_tick_damage: float = 0.5
 @export_range(0.2, 2.0, 0.05, "suffix:s") var venom_tick_interval: float = 0.75
+
+@export_group("Thunder Rings")
+@export_range(1, 5, 1) var thunder_ring_count: int = 3
+@export_range(1.0, 12.0, 0.1, "suffix:m") var thunder_first_radius: float = 5.0
+@export_range(1.0, 10.0, 0.1, "suffix:m") var thunder_ring_width: float = 4.5
+## Warning before the innermost ring lands.
+@export_range(0.4, 4.0, 0.05, "suffix:s") var thunder_first_telegraph: float = 1.25
+## Warning of every following ring; it starts filling as the ring inside it strikes.
+@export_range(0.3, 3.0, 0.05, "suffix:s") var thunder_step_telegraph: float = 0.9
