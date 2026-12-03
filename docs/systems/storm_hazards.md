@@ -25,6 +25,7 @@ Code nằm ở `world/gimmick/storm/`, `world/effects/weather/` và `world/gimmi
 | --- | --- | --- |
 | `StormStrikeProfile` | `storm_strike_profile.gd` | Hình dạng (sét / khe xỉ), thời gian báo, bán kính, sát thương, choáng, tia phụ, màu, âm |
 | `StormStrike` | `storm_strike.gd` | Một cú đánh: vòng báo, tia/cột lửa, đèn chớp, sát thương, vết cháy. Tự giải phóng |
+| `WaterGeyserVfx` | `water_geyser_vfx.gd` | Toàn bộ hình ảnh khi `look = WATER_GEYSER`; `StormStrike` giữ thời gian và sát thương |
 | `StormDirector` | `storm_director.gd` | Lịch đánh của phòng (xem bên dưới) |
 | `LightningRod` | `lightning_rod.tscn` | Cột thu lôi; quả cầu và đèn sáng dần trong lúc báo |
 | `RoomWeather` | `world/effects/weather/*.tscn` | Lớp phủ màn hình dưới HUD, hạt mưa/tàn lửa đi theo Foxy, chớp mặt trời khi có cú đánh |
@@ -40,6 +41,18 @@ Profile dùng chung trong `world/gimmick/storm/profiles/`:
 | `slag_vent` | `34` | Cột lửa xỉ, vòng 1,6 m, báo 1,3 s |
 | `water_geyser` | `18` | Mạch nước phun, vòng 1,7 m, báo 1,3 s, sát thương nhẹ (0,5), hất mạnh |
 | `water_geyser_narrow` | `17` | Như trên, báo 1,2 s, không đẩy lùi vì doi cát hẹp |
+
+## Hình ảnh mạch nước phun
+
+1. **Báo trước:** vòng viền mực bằng đúng vùng trúng; nước trào từ miệng khe ra đầy vòng khi
+   hết giờ, bọt khí sủi nhanh dần, khe phụt bọt trắng ở 30% cuối (`geyser_ground.gdshader`).
+2. **Phun:** một cột chính và hai tia phụ viền mực, đầu bọt phồng (`geyser_column.gdshader`),
+   vương miện nước ở chân (dùng lại `tide_splash.gdshader`), hạt nước và bụi nước.
+3. **Tan:** cột sụp và rách lỗ, nước rơi lại, hai vòng sóng lan và vũng ướt viền bọt mờ dần
+   trong `scorch_seconds`.
+
+Màu lấy từ profile (`telegraph_color`, `glow_color`, `core_color`, `scorch_color`); kích thước
+cột, số hạt và thời lượng là hằng số trong `water_geyser_vfx.gd`.
 
 ## StormDirector
 

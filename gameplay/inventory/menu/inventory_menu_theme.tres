@@ -152,6 +152,35 @@ variation_embolden = 0.9
 fallbacks = Array[Font]([ExtResource("body_file"), ExtResource("fallback_file")])
 base_font = ExtResource("note_file")
 
+[sub_resource type="StyleBoxFlat" id="journal_tag"]
+content_margin_left = 10.0
+content_margin_top = 1.0
+content_margin_right = 10.0
+content_margin_bottom = 2.0
+bg_color = Color(0.1, 0.065, 0.09, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.33, 0.34, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="journal_tip"]
+content_margin_left = 14.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.1, 0.065, 0.09, 0.85)
+border_width_left = 4
+border_color = Color(0.85, 0.27, 0.29, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 4
+
 [sub_resource type="StyleBoxFlat" id="tooltip"]
 content_margin_left = 8.0
 content_margin_top = 4.0
@@ -246,6 +275,10 @@ HeadingLabel/base_type = &"Label"
 HeadingLabel/colors/font_color = Color(0.85, 0.27, 0.29, 1)
 HeadingLabel/font_sizes/font_size = 32
 HeadingLabel/fonts/font = SubResource("note_font")
+JournalTag/base_type = &"PanelContainer"
+JournalTag/styles/panel = SubResource("journal_tag")
+JournalTip/base_type = &"PanelContainer"
+JournalTip/styles/panel = SubResource("journal_tip")
 Label/colors/font_color = Color(0.96, 0.89, 0.77, 1)
 MutedLabel/base_type = &"Label"
 MutedLabel/colors/font_color = Color(0.77, 0.61, 0.53, 1)

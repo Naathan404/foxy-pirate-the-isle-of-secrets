@@ -459,25 +459,26 @@ theme_type_variation = &"BodyLabel"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="CarryInfo" type="Label" parent="Detail" unique_id=242452442]
-unique_name_in_owner = true
+[node name="Footer" type="VBoxContainer" parent="Detail"]
 layout_mode = 0
 offset_left = 28.0
-offset_top = 440.0
+offset_top = 438.0
 offset_right = 396.0
-offset_bottom = 462.0
+offset_bottom = 558.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="CarryInfo" type="Label" parent="Detail/Footer" unique_id=242452442]
+unique_name_in_owner = true
+layout_mode = 2
 theme_type_variation = &"MutedLabel"
 horizontal_alignment = 1
 vertical_alignment = 1
 text_overrun_behavior = 3
 
-[node name="ActionHint" type="Label" parent="Detail" unique_id=2112889211]
+[node name="ActionHint" type="Label" parent="Detail/Footer" unique_id=2112889211]
 unique_name_in_owner = true
-layout_mode = 0
-offset_left = 28.0
-offset_top = 462.0
-offset_right = 396.0
-offset_bottom = 484.0
+layout_mode = 2
 mouse_filter = 1
 theme_type_variation = &"MutedLabel"
 theme_override_font_sizes/font_size = 19
@@ -485,16 +486,12 @@ horizontal_alignment = 1
 vertical_alignment = 1
 text_overrun_behavior = 3
 
-[node name="Actions" type="HBoxContainer" parent="Detail" unique_id=2003808498]
-layout_mode = 0
-offset_left = 28.0
-offset_top = 488.0
-offset_right = 396.0
-offset_bottom = 533.0
+[node name="Actions" type="HBoxContainer" parent="Detail/Footer" unique_id=2003808498]
+layout_mode = 2
 theme_override_constants/separation = 10
 alignment = 1
 
-[node name="MainButton" type="Button" parent="Detail/Actions" unique_id=1218114992]
+[node name="MainButton" type="Button" parent="Detail/Footer/Actions" unique_id=1218114992]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(170, 45)
@@ -503,7 +500,7 @@ mouse_default_cursor_shape = 2
 theme_type_variation = &"ActionButton"
 text = "Set Main"
 
-[node name="SecondaryButton" type="Button" parent="Detail/Actions" unique_id=403905300]
+[node name="SecondaryButton" type="Button" parent="Detail/Footer/Actions" unique_id=403905300]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(170, 45)

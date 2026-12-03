@@ -2,13 +2,13 @@
 
 [ext_resource type="PackedScene" uid="uid://ckrqfv8x6ugc8" path="res://world/biomes/coral_valley/base_scenes/farm_room.tscn" id="1_base"]
 [ext_resource type="PackedScene" uid="uid://dx1ldxngraxhr" path="res://world/gimmick/progression/trial_altar.tscn" id="19_vv1vk"]
+[ext_resource type="Shader" uid="uid://cql5r6tv66hni" path="res://world/components/arena_darkness.gdshader" id="arena_darkness_shader"]
 [ext_resource type="PackedScene" uid="uid://d2iseqdcsafil" path="res://world/effects/room_atmosphere.tscn" id="atmosphere"]
 [ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]
 [ext_resource type="Shader" uid="uid://xgawwnrr4b35" path="res://world/biomes/coral_valley/effects/coral_grade.gdshader" id="grade_shader"]
 [ext_resource type="PackedScene" uid="uid://d3nieqgwtt6j5" path="res://world/biomes/coral_valley/objects/grapple_post.tscn" id="grapple_post"]
 [ext_resource type="Shader" uid="uid://btxo4dd57xuff" path="res://world/biomes/coral_valley/ground/coral_lagoon.gdshader" id="lagoon_shader"]
 [ext_resource type="PackedScene" uid="uid://dlo41ppcw1e4o" path="res://world/biomes/coral_valley/objects/beach_palm_03.tscn" id="palm_tall"]
-[ext_resource type="Texture2D" uid="uid://gy64enjv88tx" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_left.png" id="pier_left"]
 [ext_resource type="Script" uid="uid://8qmlqprmf5fg" path="res://world/biomes/coral_valley/objects/random_props.gd" id="random_props"]
 [ext_resource type="Shader" uid="uid://corjgk1dfjdvh" path="res://world/biomes/coral_valley/ground/coral_sand_ground.gdshader" id="sand_shader"]
 [ext_resource type="Texture2D" uid="uid://c0fdr5jvapghh" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_24_ground.png" id="sand_texture"]
@@ -18,7 +18,6 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
 [ext_resource type="Texture2D" uid="uid://b3pc2s1elykns" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_24_shore.png" id="shore_texture"]
 [ext_resource type="PackedScene" uid="uid://f5db4eqg3ocu" path="res://world/objects/treasure_chest.tscn" id="treasure_chest"]
-[ext_resource type="Shader" uid="uid://cql5r6tv66hni" path="res://world/components/arena_darkness.gdshader" id="arena_darkness_shader"]
 
 [sub_resource type="Environment" id="Environment_a1xlg"]
 resource_local_to_scene = true
@@ -121,11 +120,14 @@ shader_parameter/vignette_strength = 0.3
 render_priority = 100
 shader = ExtResource("arena_darkness_shader")
 shader_parameter/darkness_color = Color(0.012, 0.006, 0.03, 1)
-shader_parameter/center = Vector2(0.0, -2.3)
-shader_parameter/inner_radii = Vector2(18.5, 22.0)
+shader_parameter/center = Vector2(0, -2.3)
+shader_parameter/inner_radii = Vector2(18.5, 22)
 shader_parameter/fade_meters = 20.0
 shader_parameter/fade_curve = 0.8
 shader_parameter/max_darkness = 1.0
+shader_parameter/clear_corridor = Vector4(0, 0, 0, 0)
+shader_parameter/corridor_feather = 3.0
+shader_parameter/corridor_darkness = 0.3
 
 [sub_resource type="QuadMesh" id="RoomDarknessQuad"]
 
@@ -200,7 +202,6 @@ disabled = true
 [node name="Sprite3D" parent="Exits/LeftPath" parent_id_path=PackedInt32Array(192273160) index="0" unique_id=1887481611]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 1, 0.116, 0)
 shaded = true
-texture = ExtResource("pier_left")
 
 [node name="SceneChangeTrigger" parent="Exits/LeftPath" parent_id_path=PackedInt32Array(192273160) index="2" unique_id=219025603]
 destination_scene = "res://world/biomes/coral_valley/map/room_23.tscn"
@@ -265,8 +266,8 @@ ground_shadow = true
 [node name="TreasureChest" parent="." index="7" unique_id=1825000 instance=ExtResource("treasure_chest")]
 editor_description = "Secret reward on the east islet, reachable only with the Tide Grapple."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 0.252, -3.9404807)
-gold_min = 30
-gold_max = 50
+gold_min = 20
+gold_max = 25
 
 [node name="RoomAtmosphere" parent="." index="8" unique_id=1825100 instance=ExtResource("atmosphere")]
 
@@ -287,7 +288,7 @@ editor_description = "Pearl of Wit on the pearl platform."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1507168, 0.041197732, -19.279295)
 pearl_flag = &"coral_valley_pearl_wit"
 
-[node name="RoomDarkness" type="MeshInstance3D" parent="." index="10"]
+[node name="RoomDarkness" type="MeshInstance3D" parent="." index="10" unique_id=173202815]
 editor_description = "Broken Isle: the hook islands hang in the dark. World-space darkness: a full-screen pass that darkens each pixel by its distance from the island (arena_darkness.gdshader). Tune inner_radii, fade_meters, max_darkness on the material."
 material_override = SubResource("RoomDarknessMaterial")
 cast_shadow = 0

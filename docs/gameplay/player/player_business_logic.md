@@ -198,6 +198,7 @@ hoặc đã hết cooldown.
 | --- | --- |
 | [player_hud.gd](../../../gameplay/player/hud/player_hud.gd), root `PlayerHUD` | Nhận `health`, `stamina`, `chaos`; nối signal và sync cuối frame để chờ Player khởi tạo chỉ số |
 | [stat_arc.gd](../../../gameplay/player/hud/stat_arc.gd), `Stats/HealthArc`, `StaminaArc`, `ChaosArc` | Dùng chung `HudStatArc.set_stat(current: float, maximum: float)` để đồng bộ nền, fill và tooltip; `sync_preview()` hỗ trợ chạy riêng scene HUD |
+| [chaos_ready_aura.gd](../../../gameplay/player/hud/chaos_ready_aura.gd), `ChaosReadyLayer/ChaosReadyAura` | Nghe `ChaosReadyPrompt.readiness_changed`. Khi CP vừa đầy: một vòng xung kích từ góc, chữ "CHAOS READY!" trên đầu Foxy, âm `chaos_ready.wav`. Khi còn sẵn sàng: góc dưới phải hắt sáng tím theo nhịp tim, lửa quanh thanh, cung/khung/icon sáng theo nhịp. Lớp 0 nằm dưới HUD; nhịp, âm lượng, cường độ chỉnh bằng export |
 | [chaos_indicator_feedback.gd](../../../gameplay/player/hud/chaos_indicator_feedback.gd), `ChaosControl/TextureRect` | Nhận sự kiện CP, passive decay và weapon skill để chạy feedback riêng; không thay đổi layout hoặc icon skill |
 | [hud_portrait.gd](../../../gameplay/player/hud/hud_portrait.gd), `StatControl/Portrait` | `set_health(current: int, maximum: int)`, `play_hit_feedback(amount: int)`, `show_death()`; ưu tiên chết → hit → ít máu → khỏe |
 | [hud_tooltip.gd](../../../gameplay/player/hud/hud_tooltip.gd), `StatTooltip` | Nhận `hud_layer` và danh sách `bars`, xử lý hover có delay, đổi hệ tọa độ khi scale và giữ panel trong viewport |
