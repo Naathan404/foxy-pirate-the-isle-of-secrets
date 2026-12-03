@@ -4,7 +4,6 @@ extends Control
 
 const WORLD_MAP: WorldMapData = preload("res://world/world_map/world_map.tres")
 const DESIGN_SIZE := Vector2(1280, 720)
-const BACKGROUND_SCALE := 1.08
 const PARALLAX_SMOOTHING := 4.0
 const RESOURCE_PROGRESS_END := 0.78
 const ARRIVAL_PROGRESS := 0.86
@@ -56,7 +55,7 @@ var _last_tick_usec: int = 0
 var _tip_index: int = 0
 var _pointer := Vector2.ZERO
 
-@onready var _background: TextureRect = %Background
+@onready var _background: VoyageLoadingSea = %Background
 @onready var _stage: Control = %Stage
 @onready var _chart: VoyageChart = %VoyageChart
 @onready var _destination: Label = %Destination
@@ -64,6 +63,7 @@ var _pointer := Vector2.ZERO
 @onready var _progress_bar: ProgressBar = %Progress
 @onready var _percentage: Label = %Percentage
 @onready var _tip: Label = %Tip
+@onready var _progress_tip: TextureRect = %ProgressTip
 
 
 func _ready() -> void:
@@ -82,13 +82,17 @@ func _process(_delta: float) -> void:
 	_pointer = _pointer.lerp(
 		target.clamp(-Vector2.ONE, Vector2.ONE), 1.0 - exp(-real_delta * PARALLAX_SMOOTHING)
 	)
-	_background.position = -_pointer * parallax_pixels
-	_background.scale = Vector2.ONE * (BACKGROUND_SCALE + sin(_elapsed_seconds * 0.5) * 0.01)
+	_background.animate(_elapsed_seconds, _pointer, parallax_pixels)
 	_displayed_progress = move_toward(
 		_displayed_progress, _target_progress, real_delta * progress_per_second
 	)
 	_progress_bar.value = _displayed_progress
 	_percentage.text = "%d%%" % floori(_displayed_progress * 100.0)
+	_progress_tip.position.x = (
+		_progress_bar.position.x
+		+ _progress_bar.size.x * _displayed_progress
+		- _progress_tip.size.x * 0.5
+	)
 	_chart.animate(_elapsed_seconds, _displayed_progress, _pointer)
 	_update_tip()
 
@@ -109,6 +113,8 @@ func begin(scene_path: String, show_full_screen: bool) -> void:
 		_tip.text = tips[_tip_index]
 	_tip.modulate.a = 1.0
 	_chart.animate(0.0, 0.0, Vector2.ZERO)
+	_background.animate(0.0, Vector2.ZERO, parallax_pixels)
+	_progress_tip.position.x = _progress_bar.position.x - _progress_tip.size.x * 0.5
 	visible = show_full_screen
 	set_process(show_full_screen)
 
@@ -150,7 +156,6 @@ func _layout() -> void:
 	_stage.size = DESIGN_SIZE
 	_stage.scale = Vector2.ONE * fit
 	_stage.position = (screen - DESIGN_SIZE * fit) * 0.5
-	_background.pivot_offset = _background.size * 0.5
 
 
 func _update_tip() -> void:

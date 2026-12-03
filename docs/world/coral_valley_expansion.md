@@ -35,7 +35,7 @@ Các tuyến cũ khép vòng:
 - `21 → 22 → 23 → 31 → 30 → 29 → 21`.
 - `04 → 11 → 32 → 33 → 34 → 14 → 13 → 05 → 04`.
 
-Không nối tuyến mới vào `06`, `07`, `08`: cổng ba Ngọc Triều tại `05` vẫn bắt
+Không nối tuyến mới vào `06`, `07`, `08`: cổng năm Ngọc Triều tại `05` vẫn bắt
 buộc trước boss. Các phòng ẩn và phần thưởng ngọc/Charm cũ vẫn giữ nguyên.
 
 ## Ba vùng thời tiết

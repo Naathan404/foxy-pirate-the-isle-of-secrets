@@ -4,7 +4,7 @@ extends RefCounted
 ## What frames the chart of a `WorldMapCanvas`: border and compass, legend and the card
 ## shown for a hovered islet.
 
-enum LegendIcon { SAFE, CURRENT, EXPLORED, UNEXPLORED, BLACK_MARKET }
+enum LegendIcon { SAFE, CURRENT, EXPLORED, UNEXPLORED, BLACK_MARKET, BOSS }
 
 const COMPASS_RADIUS_PIXELS := 34.0
 const COMPASS_MARGIN_PIXELS := 54.0
@@ -14,6 +14,7 @@ const TOOLTIP_GAP_PIXELS := 14.0
 const CURRENT_TEXT := "You are here"
 const SAFE_TEXT := "Campfire - safe to rest"
 const MARKET_TEXT := "Black Market"
+const BOSS_TEXT := "Boss"
 const UNEXPLORED_TEXT := "Unexplored shore"
 const PATHS_FORMAT := "Paths: %s"
 const ROOM_PREFIX := "room_"
@@ -30,6 +31,7 @@ const LEGEND: Dictionary[LegendIcon, String] = {
 	LegendIcon.EXPLORED: "Explored",
 	LegendIcon.UNEXPLORED: "Unexplored",
 	LegendIcon.BLACK_MARKET: "Black Market",
+	LegendIcon.BOSS: BOSS_TEXT,
 }
 
 
@@ -119,6 +121,8 @@ static func _legend_icon(
 			WorldMapArt.mist(map, center, half, alpha, map._time(), 0.0)
 		LegendIcon.BLACK_MARKET:
 			map._draw_market_icon(center, map.legend_icon_pixels, alpha)
+		LegendIcon.BOSS:
+			map._draw_map_icon(WorldMapCanvas.BOSS_ICON, center, map.legend_icon_pixels, alpha)
 
 
 ## A card beside the hovered islet: its name, what is there and where its paths lead.
@@ -134,6 +138,8 @@ static func tooltip(
 			lines.append(CURRENT_TEXT)
 		if room.marker == RoomMapData.Marker.BLACK_MARKET:
 			lines.append(MARKET_TEXT)
+		if room.marker == RoomMapData.Marker.BOSS:
+			lines.append(BOSS_TEXT)
 		if room.safe_room:
 			lines.append(SAFE_TEXT)
 		var paths := PackedStringArray()

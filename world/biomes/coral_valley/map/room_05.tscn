@@ -342,11 +342,11 @@ transform = Transform3D(0.65, 0, 0, 0, 0.65, 0, 0, 0, 0.65, -6.6, 0, 10.4)
 ground_shadow = true
 
 [node name="PearlGateBoulders" parent="." index="10" unique_id=667516564 instance=ExtResource("boulder_gate")]
-editor_description = "Stands on the east pier until the three Tide Pearls are set in the shrine."
+editor_description = "Stands on the east pier until the five Tide Pearls are set in the shrine."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.4, 0.5424267, 0)
 
 [node name="TidePearlGate" parent="." index="11" unique_id=1861707807 node_paths=PackedStringArray("room", "gate") instance=ExtResource("tide_pearl_gate")]
-editor_description = "Pearl shrine beside the east pier. Seals the way to the boss (room_06) until Foxy sets three Tide Pearls (room_13, room_16, room_23)."
+editor_description = "Pearl shrine beside the east pier. Seals the way to the boss (room_06) until Foxy sets five Tide Pearls (room_13, room_16, room_23, room_25, room_34)."
 transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 10.791273, 0.5469667, -5.2)
 socket_fill_seconds = 0.5
 room = NodePath("..")

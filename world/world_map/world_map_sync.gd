@@ -12,6 +12,7 @@ const SCENE_EXTENSION := ".tscn"
 const CHECKPOINT_ROLE := "Checkpoint"
 const NPC_ROLE_PREFIX := "NPC"
 const SILAS_ROLE := "NPCSilas"
+const BOSS_ROLE := "Boss"
 ## Gap left between a new disconnected group of rooms and the rooms already placed.
 const ISLAND_GAP_CELLS := 2
 
@@ -120,6 +121,8 @@ static func _island_cell(occupied: Dictionary[Vector2i, bool]) -> Vector2i:
 
 
 static func _marker_for_role(role: String) -> RoomMapData.Marker:
+	if role == BOSS_ROLE:
+		return RoomMapData.Marker.BOSS
 	if role == SILAS_ROLE:
 		return RoomMapData.Marker.BLACK_MARKET
 	if role == CHECKPOINT_ROLE:

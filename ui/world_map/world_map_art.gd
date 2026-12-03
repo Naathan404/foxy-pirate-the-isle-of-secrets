@@ -42,6 +42,29 @@ const CORNER_STEPS := 6
 
 static var _blob_cache: Dictionary[String, PackedVector2Array] = {}
 static var _soft_dot: GradientTexture2D
+static var _room_art_bounds: Dictionary[Texture2D, Rect2] = {}
+
+
+## Fit the visible paint, ignoring the generous transparent margins of generated icons.
+## Only the draw region changes: the source PNG and the world-layer artwork stay intact.
+static func room_illustration(
+	item: CanvasItem, texture: Texture2D, center: Vector2, half: Vector2
+) -> void:
+	if texture == null:
+		return
+	if not _room_art_bounds.has(texture):
+		var image := texture.get_image()
+		if image == null:
+			return
+		if image.is_compressed():
+			image.decompress()
+		_room_art_bounds[texture] = Rect2(image.get_used_rect())
+	var source: Rect2 = _room_art_bounds[texture]
+	if not source.has_area():
+		return
+	var fit := minf(half.x * 2.0 / source.size.x, half.y * 2.0 / source.size.y)
+	var extent := source.size * fit
+	item.draw_texture_rect_region(texture, Rect2(center - extent * 0.5, extent), source)
 
 
 ## Fits the painted terrain without stretching its trees, buildings or stonework.

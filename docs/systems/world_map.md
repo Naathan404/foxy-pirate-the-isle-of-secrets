@@ -100,11 +100,26 @@ Bản đồ là một **hải đồ sống**, không phải lưới ô vuông:
 
 ### Icon từng phòng Coral Valley
 
-`room_00`–`room_34` dùng 35 PNG riêng tại `assets/ui/map/coral_rooms/`, gán bằng
-`RoomMapData.map_texture`. Mỗi icon là mảnh đất nhỏ với 1–2 điểm nhận diện theo thiết kế
-phòng: phà/cần gạt, cổng ba ngọc, vườn san hô, xác tàu, cột thu lôi, song sắt hoặc lò rèn.
+`room_00`–`room_34` chọn từ 5 PNG chung tại `assets/ui/map/coral_rooms/`, qua
+`BiomeMapData.room_textures`. Icon là các mảnh đất nhỏ với đá, san hô, cọ, hồ triều
+hoặc gỗ trôi; màu xám, xanh đá, tím trầm và nét cọ theo art Foxy/Inventory/shop.
+Không mô tả riêng từng phòng. Hash đường dẫn scene chọn ảnh giả ngẫu nhiên cố định,
+không đổi khi mở lại bản đồ, tải save hoặc sync phòng. Không cần thêm dữ liệu vào save.
+`RoomMapData.map_texture` vẫn dùng được khi cần ghi đè; nếu không có pool thì dùng
+tranh biome như trước. Đổi thứ tự pool có thể đổi hình được chọn cho các phòng.
 Không dùng lại tranh toàn vùng cho các ô phòng. Tranh Coral Valley đầy đủ chỉ còn ở tầng
 thế giới; trạng thái khám phá và đường nối không thay đổi.
+
+Các phòng dùng pool ảnh được phóng `SHARED_ROOM_ART_SCALE = 2.2` lần so với footprint
+cũ. `WorldMapArt.room_illustration()` căn theo alpha của tranh, không tính viền PNG
+trong suốt; bounds được cache, không đọc ảnh mỗi frame. Vì vậy phần đảo nhìn thấy lớn
+hơn khoảng 3 lần, lấp bớt khoảng trống giữa các cầu nối. Vùng rê chuột dùng cùng kích
+thước. Phòng chưa khám phá và footprint Hub vẫn theo bố cục cũ.
+
+Marker `BOSS` được thêm cuối enum để giữ nguyên ID các marker cũ. Coral Valley
+`room_08` dùng `assets/ui/HUD_Fox/Journey/Boss_Icon.png`, có chú thích Boss và tooltip.
+Ký hiệu chỉ hiện khi phòng đã khám phá, giống các marker khác. Sync giữ marker đã gán;
+phòng mới có metadata `room_role = "Boss"` được gán marker Boss tự động.
 
 Nguồn nội dung, bảng ánh xạ và prompt: [Coral room icons](../../assets/ui/map/coral_rooms/README.md).
 

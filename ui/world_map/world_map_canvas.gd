@@ -21,9 +21,11 @@ const DETAIL_FONT_TYPE := &"MutedLabel"
 const FONT_NAME := &"font"
 const MARKET_ICON := preload("res://assets/ui/map/black_market_icon.tres")
 const CHECKPOINT_ICON := preload("res://assets/ui/map/checkpoint_icon.tres")
+const BOSS_ICON := preload("res://assets/ui/HUD_Fox/Journey/Boss_Icon.png")
 const SPARK := preload("res://assets/ui/HUD_Fox/Weapons/Deco_2.png")
 const CHECKPOINT_ICON_SIZE_RATIO := 0.72
 const MARKET_ICON_SIZE_RATIO := 0.68
+const BOSS_ICON_SIZE_RATIO := 0.78
 const LANDMARK_MARKET_OFFSET_RATIO := Vector2(-0.34, -0.12)
 const LANDMARK_MARKET_SCALE := 0.62
 const NPC_RADIUS_RATIO := 0.15
@@ -34,6 +36,8 @@ const BADGE_RADIUS_RATIO := 0.24
 const GLOW_RADIUS_RATIO := 0.95
 const HOVER_GROW := 1.14
 const ROOM_BOB_PIXELS := 1.5
+## Shared biome miniatures fill most of the two-cell gap between room centres.
+const SHARED_ROOM_ART_SCALE := 2.2
 const EXIT_LABEL_HALF_PIXELS := 76.0
 const ISLAND_BOB_PIXELS := 3.5
 const VEILED_LAND := Color(0.15, 0.17, 0.23)
@@ -320,7 +324,7 @@ func _draw_rooms(biome: BiomeMapData, grid: Transform2D, alpha: float) -> void:
 		var phase := float(hash(room.scene_path) % 628) * 0.01
 		var center := grid * Vector2(room.cell)
 		center.y += sin(time * 1.2 + phase) * ROOM_BOB_PIXELS
-		var extent := room.display_size * cell_pixels * room_fill_ratio * surfaced
+		var extent := room.display_size * cell_pixels * _room_fill(biome, visited) * surfaced
 		if room == _hovered_room:
 			extent *= HOVER_GROW
 		var rect := Rect2(center - extent * HALF, extent)
@@ -355,10 +359,13 @@ func _draw_visited_room(
 		WorldMapArt.glow(
 			self, center, room_size * GLOW_RADIUS_RATIO, _faded(Color(warmth, flicker), alpha)
 		)
-	var texture := room.map_texture if room.map_texture != null else biome.map_texture
+	var texture := biome.get_room_texture(room)
 	var paint := func(item: CanvasItem, ref: Vector2) -> void:
-		WorldMapArt.illustration(item, texture, Vector2.ZERO, ref, Color.WHITE)
-	var base := room.display_size * settled * room_fill_ratio * HALF
+		if not biome.room_textures.is_empty():
+			WorldMapArt.room_illustration(item, texture, Vector2.ZERO, ref)
+		else:
+			WorldMapArt.illustration(item, texture, Vector2.ZERO, ref, Color.WHITE)
+	var base := room.display_size * settled * _room_fill(biome, true) * HALF
 	var signature := "%s%s" % [texture, base.round()]
 	_show_islet(room.scene_path, signature, Transform2D.IDENTITY, center, half, base, alpha, paint)
 	if room == _hovered_room:
@@ -566,6 +573,8 @@ func _draw_marker(
 			draw_circle(center, room_size * NPC_RADIUS_RATIO, _faded(highlight_color, alpha))
 		RoomMapData.Marker.BLACK_MARKET:
 			_draw_market_icon(center, room_size * MARKET_ICON_SIZE_RATIO, alpha)
+		RoomMapData.Marker.BOSS:
+			_draw_map_icon(BOSS_ICON, center, room_size * BOSS_ICON_SIZE_RATIO, alpha)
 
 
 func _draw_market_icon(center: Vector2, size_pixels: float, alpha: float) -> void:
@@ -591,7 +600,7 @@ func _draw_current(
 	var radius := clampf(
 		cell_pixels * PIN_RADIUS_RATIO, PIN_RADIUS_RANGE_PIXELS.x, PIN_RADIUS_RANGE_PIXELS.y
 	)
-	var marked := marker in [RoomMapData.Marker.BLACK_MARKET, RoomMapData.Marker.CHECKPOINT]
+	var marked := marker != RoomMapData.Marker.NONE
 	# A marked room keeps its symbol readable: the pin lands on its upper edge.
 	var tip := center + Vector2(0.0, -rect.size.y * (0.42 if marked else 0.08))
 	WorldMapArt.fox_pin(self, tip, radius, alpha, _time())
@@ -633,6 +642,14 @@ func _reveal(biome: BiomeMapData, room: RoomMapData) -> float:
 	return 1.0 + back * back * ((REVEAL_OVERSHOOT + 1.0) * back + REVEAL_OVERSHOOT)
 
 
+func _room_fill(biome: BiomeMapData, visited: bool) -> float:
+	return (
+		room_fill_ratio * SHARED_ROOM_ART_SCALE
+		if visited and not biome.room_textures.is_empty()
+		else room_fill_ratio
+	)
+
+
 func _room_at(point: Vector2) -> RoomMapData:
 	if world_map == null or not _is_room_layer_shown():
 		return null
@@ -643,7 +660,11 @@ func _room_at(point: Vector2) -> RoomMapData:
 	for room: RoomMapData in biome.rooms:
 		if not (_progress.has_visited(room.scene_path) or _frontier.has(room.scene_path)):
 			continue
-		var extent := room.display_size * grid.get_scale().x * room_fill_ratio
+		var extent := (
+			room.display_size
+			* grid.get_scale().x
+			* _room_fill(biome, _progress.has_visited(room.scene_path))
+		)
 		if Rect2(grid * Vector2(room.cell) - extent * HALF, extent).has_point(point):
 			return room
 	return null

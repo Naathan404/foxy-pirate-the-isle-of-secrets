@@ -18,7 +18,7 @@ Bản cũ là một đường thẳng từ lửa trại đầu tới boss. Ngư�
 cụt thì trống hoặc nhạt, thủy triều chỉ là cảnh, quái ngẫu nhiên. Bản này sửa bằng năm luật:
 
 1. **Cổng Ngọc Triều chặn đường tới boss.** Lối từ lửa trại thứ hai (`room_05`) sang phía boss
-   bị một cổng đá chặn, cần đủ **3 Ngọc Triều**. Ba viên nằm ở cuối ba thử thách, mỗi thử thách
+   bị một cổng đá chặn, cần đủ **5 Ngọc Triều**. Hai viên nằm ở hai góc xa (`25`, `34`); ba viên nằm ở cuối ba thử thách, mỗi thử thách
    dạy và kiểm tra một kỹ năng: chiến đấu (Raid), suy nghĩ (giải đố bệ), đu móc (Tide Grapple).
    Người chơi thấy cổng ngay khi tới lửa trại thứ hai, nên mục tiêu luôn rõ.
 2. **Mỗi phòng một trải nghiệm.** Không có hai phòng cùng một ý đồ. Bảng phòng bên dưới ghi ý
@@ -127,7 +127,7 @@ Chi tiết ba vùng thời tiết: [các tuyến mở rộng](coral_valley_expan
 Các tuyến này đều đi hai chiều; `33` là khoảng nghỉ không có lửa trại, không bật `safe_room`.
 Không tuyến mới nào vượt qua cổng `05 → 06`.
 
-**Hồi 3, Tiến vào hang boss:** cổng ở `05` mở khi đặt đủ 3 ngọc → `06` Eo Biển Neo (bài thi
+**Hồi 3, Tiến vào hang boss:** cổng ở `05` mở khi đặt đủ 5 ngọc → `06` Eo Biển Neo (bài thi
 cuối: móc + triều + quái) → `07` Trại Cuối Bờ (lửa trại và Silas) → `08` boss.
 
 ## Bảng phòng
@@ -159,7 +159,7 @@ cuối: móc + triều + quái) → `07` Trại Cuối Bờ (lửa trại và Si
 | `room_22` | Medium, đỏ | Raid Đập Thủy Triều | Nhốt; người chơi gạt cần xả triều cuốn quái. Trời bão; từ đợt 3 sét đánh ba cột thu lôi. | trái `21`, phải `23` |
 | `room_23` | 2 đảo | Vòng Thời Gian | Bệ quay tự động, dừng đúng lúc để nhảy sang bệ ngọc; Ngọc Trí Tuệ | trái `22`, phải `24` (móc), dưới `31` |
 | `room_24` | Medium, chia mảnh | Đảo Vỡ (ẩn) | Một bãi chính; hai đảo nhỏ chỉ móc tới | trái `23` |
-| `room_25` | Medium, đỏ, mưa phùn | **Đồn Hàng Dạt** (Raid) | Ba đợt đổ bộ bằng bè ở ba bãi (`RaftLanding`), vòng đồn thùng hàng giữa đảo | Trái `18`, phải `26` |
+| `room_25` | Medium, đỏ, mưa phùn | **Đồn Hàng Dạt** (Raid) | Ba đợt đổ bộ bằng bè ở ba bãi (`RaftLanding`), vòng đồn thùng hàng giữa đảo; dọn xong bệ **Ngọc Hàng Dạt** trồi lên | Trái `18`, phải `26` |
 | `room_26` | 2 đảo, mưa phùn | **Phà Nanh Đôi** | Hai bè chạy vòng không dừng; canh nhịp nhảy lên/xuống ở mép đảo, Barrel bắn người đi bè | Trái `25`, phải `28`, trên `27` ở đảo tây |
 | `room_27` | Small, mưa phùn | **Bãi Sét Đầu** | Dạy sét: cú mở màn vào cột thu lôi đốt cua; vòng sét quanh Foxy để thử dụ quái | Trên `19`, dưới `26` |
 | `room_28` | Medium, đỏ, bão | **Đồn Thu Lôi** (Raid) | Ba cột thu lôi, sét đánh từng cột và tóe tia phụ sang quái gần cột | Trái `26`, phải `29` |
@@ -168,7 +168,7 @@ cuối: móc + triều + quái) → `07` Trại Cuối Bờ (lửa trại và Si
 | `room_31` | Small, đỏ, bão | **Mắt Bão** (Raid) | Trận cuối vùng bão, một đảo; bão leo thang 1 → 2 → 3 vòng theo đợt; Elite Crab giữa mắt bão | Trái `30`, trên `23` |
 | `room_32` | Small, khói than | **Sân Ngục** (Raid) | Hai dãy song sắt, mỗi dãy một đoạn gỉ phá được; lính canh trồi lên thì khóa cửa, song sắt chặn đạn; rương vàng | Dưới `11`, phải `33` |
 | `room_33` | Phòng NPC, khói than | **Lò Rèn Ngục** | Master Tortuga bị xích ở lò rèn của Blubberbeard; không quái; giải cứu đưa Tortuga về hub | Trái `32`, phải `34` |
-| `room_34` | Medium, đỏ, khói than | **Bãi Xỉ** (Raid) | Khe xỉ phun theo hàng, nhịp cố định học được; Elite Hermit chặn đường về vườn | Trái `33`, dưới `14` |
+| `room_34` | Medium, đỏ, khói than | **Bãi Xỉ** (Raid) | Khe xỉ phun theo hàng, nhịp cố định học được; Elite Hermit chặn đường về vườn; dọn xong bệ **Ngọc Lò Rèn** trồi lên | Trái `33`, dưới `14` |
 
 ## Cơ chế dùng chung
 
@@ -294,9 +294,9 @@ Cơ chế (đã chạy thử bằng Foxy thật):
 
 ### room_05 Ngã Tư Lửa Trại
 
-Lửa trại 2. Cửa phải bị **Cổng Ngọc Triều** chặn: ba tảng đá trên cầu tàu và một bệ đá có ba
-hốc ngọc cạnh cầu. Lại gần bệ thấy số ngọc đang có ("Tide Pearls 1/3"). Có đủ 3 viên, tương
-tác để đặt ngọc: ba hốc sáng lần lượt, đá chìm xuống, cửa mở vĩnh viễn trong lượt chơi.
+Lửa trại 2. Cửa phải bị **Cổng Ngọc Triều** chặn: ba tảng đá trên cầu tàu và một bệ đá có năm
+hốc ngọc cạnh cầu. Lại gần bệ thấy số ngọc đang có ("Tide Pearls 1/5"). Có đủ 5 viên, tương
+tác để đặt ngọc: năm hốc sáng lần lượt, đá chìm xuống, cửa mở vĩnh viễn trong lượt chơi.
 
 ### room_06 Eo Biển Neo
 

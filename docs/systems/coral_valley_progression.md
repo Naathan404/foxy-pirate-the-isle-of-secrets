@@ -1,8 +1,8 @@
 # Tiến trình Coral Valley: Ngọc Triều, cửa bị chặn, bệ thử thách
 
 Coral Valley không còn là một đường thẳng tới boss. Lối từ lửa trại thứ hai (`room_05`) sang
-phía boss bị **Cổng Ngọc Triều** chặn tới khi người chơi đặt đủ 3 Ngọc Triều. Ba viên nằm trên ba
-**bệ thử thách**, ở cuối ba thử thách khác nhau. Nội dung từng phòng ở
+phía boss bị **Cổng Ngọc Triều** chặn tới khi người chơi đặt đủ 5 Ngọc Triều. Năm viên nằm trên năm
+**bệ thử thách**: ba ở các thử thách chính, hai ở hai góc xa ít người ghé. Nội dung từng phòng ở
 [bố cục Coral Valley](../world/coral_valley_layout.md). Code nằm trong
 `world/gimmick/progression/`.
 
@@ -10,15 +10,20 @@ phía boss bị **Cổng Ngọc Triều** chặn tới khi người chơi đặt
 
 | Bước | Điều xảy ra |
 | --- | --- |
-| 1 | Tới `room_05`, người chơi thấy cổng đá trên cầu tàu phía đông và bệ đá ba hốc ngọc. Lại gần bệ, chữ nổi cho biết số ngọc đang mang ("Tide Pearls 1/3"). |
-| 2 | Mỗi thử thách kết thúc ở một bệ thờ. Đi vào bệ thì lấy ngọc: ngọc vào túi đồ (vật phẩm nhiệm vụ "Tide Pearl", xếp chồng tới 3), có thông báo nhặt đồ, bệ tối đi. |
-| 3 | Có đủ 3 viên, tương tác với bệ ở `room_05`: ba hốc sáng lần lượt, đá chìm, cửa mở cho cả lượt chơi. Ngọc rời túi đồ (đã đặt vào cổng). Thiếu ngọc thì màn hình rung nhẹ, không mất gì. |
+| 1 | Tới `room_05`, người chơi thấy cổng đá trên cầu tàu phía đông và bệ đá năm hốc ngọc. Lại gần bệ, chữ nổi cho biết số ngọc đang mang ("Tide Pearls 1/5"). |
+| 2 | Mỗi thử thách kết thúc ở một bệ thờ. Đi vào bệ thì lấy ngọc: ngọc vào túi đồ (vật phẩm nhiệm vụ "Tide Pearl", xếp chồng tới 5), có thông báo nhặt đồ, bệ tối đi. |
+| 3 | Có đủ 5 viên, tương tác với bệ ở `room_05`: năm hốc sáng lần lượt, đá chìm, cửa mở cho cả lượt chơi. Ngọc rời túi đồ (đã đặt vào cổng). Thiếu ngọc thì màn hình rung nhẹ, không mất gì. |
 
 | Bệ thờ | Phòng | Cờ | Cách tới |
 | --- | --- | --- | --- |
 | Ngọc Dũng Khí | `room_16` | `coral_valley_pearl_courage` | Bệ trồi lên khi Raid của phòng được dọn. Charm Tide Grapple nằm trong rương thưởng Raid. |
 | Ngọc Trí Tuệ | `room_23` | `coral_valley_pearl_wit` | Dừng bệ quay đúng chỗ rồi nhảy sang bệ ngọc |
 | Ngọc Vực Sâu | `room_13` | `coral_valley_pearl_deep` | Ba cú Tide Grapple qua chuỗi đảo |
+| Ngọc Hàng Dạt | `room_25` | `coral_valley_pearl_wreckwash` | Góc tây nam xa nhất (`18 → 25`): bệ trồi lên khi Raid Đồn Hàng Dạt được dọn |
+| Ngọc Lò Rèn | `room_34` | `coral_valley_pearl_forge` | Góc bắc xa nhất (`11 → 32 → 33 → 34`): bệ trồi lên khi Raid Bãi Xỉ được dọn |
+
+Cả hai bệ mới đều tới được mà không cần qua cổng. Save đã mở cổng thì cổng vẫn mở; save đã dọn
+Raid `25` hoặc `34` từ trước sẽ thấy bệ đứng sẵn khi quay lại.
 
 Tide Grapple là chìa khóa giữa map: chỉ có trong rương thưởng Raid `room_16`
 (`raid_chest_tide_grapple.tscn`; nguồn dữ liệu `fixed_trial_reward`,

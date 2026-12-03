@@ -2,15 +2,9 @@ class_name MainMenu
 extends Control
 ## Entry scene: Continue loads the save slot, New Game starts a fresh run through
 ## GameManager, Quit closes the game.
-## Ambient effects (embers, dust, parallax, title glint, vignette) live here and never touch
-## gameplay state, so they stay on screen without affecting the transition.
+## Title feedback and particles stay separate from the layered sea backdrop and gameplay.
 
-const INK_PROGRESS_PARAM := &"progress"
-const INK_HIDDEN := 0.0
-const INK_SHOWN := 1.0
 const SWEEP_PARAM := &"sweep"
-const BACKGROUND_BASE_SCALE := 1.06
-const PARALLAX_SMOOTHING := 4.0
 const HALF_RATIO := 0.5
 const EMBER_BAND_HEIGHT_PIXELS := 14.0
 const GLOW_PULSE_SPEED := 1.6
@@ -20,16 +14,12 @@ const GLOW_MAX_ALPHA := 0.8
 ## First gameplay scene of a new run. Continue starts at the saved campfire instead.
 @export_file("*.tscn") var gameplay_scene: String = "res://world/biomes/tutorial/wake_shore.tscn"
 @export_group("Intro")
-@export_range(0.1, 2.0, 0.05, "suffix:s") var ink_open_seconds: float = 0.9
 @export_range(0.05, 1.0, 0.05, "suffix:s") var title_fade_seconds: float = 0.5
 @export_range(1.0, 1.6, 0.01) var title_slam_scale: float = 1.2
 @export_range(0.1, 1.5, 0.05, "suffix:s") var title_slam_seconds: float = 0.6
 @export_range(0.0, 1.0, 0.05, "suffix:s") var buttons_delay_seconds: float = 0.45
 @export_range(1.0, 1.3, 0.01) var button_lift: float = 1.06
 @export_group("Ambient")
-@export_range(0.0, 40.0, 1.0, "suffix:px") var parallax_pixels: float = 14.0
-@export_range(0.0, 0.08, 0.005) var breathe_amount: float = 0.025
-@export_range(2.0, 30.0, 0.5, "suffix:s") var breathe_seconds: float = 12.0
 @export_range(1.0, 20.0, 0.5, "suffix:s") var glint_interval_seconds: float = 5.0
 @export_range(0.3, 3.0, 0.1, "suffix:s") var glint_seconds: float = 1.4
 @export_group("Play Flash")
@@ -43,9 +33,8 @@ var _has_valid_save: bool = false
 var _ready_for_feedback: bool = false
 var _clock: float = 0.0
 var _glint_clock: float = 0.0
-var _parallax: Vector2 = Vector2.ZERO
 
-@onready var _background: TextureRect = %Background
+@onready var _background: Control = %Background
 @onready var _title_block: Control = %TitleBlock
 @onready var _title: Label = %Title
 @onready var _title_glow: Label = %TitleGlow
@@ -82,7 +71,6 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
-	_update_background(delta)
 	_update_glow()
 	_update_glint(delta)
 
@@ -94,14 +82,11 @@ func _exit_tree() -> void:
 
 
 func _play_intro() -> void:
-	_set_ink_progress(INK_HIDDEN)
 	_title_block.modulate.a = 0.0
 	_title_block.scale = Vector2.ONE * title_slam_scale
 	_set_glint(1.0)
 	_intro_tween = create_tween().set_parallel()
 	_intro_tween.set_ignore_time_scale(true)
-	var ink := _intro_tween.tween_method(_set_ink_progress, INK_HIDDEN, INK_SHOWN, ink_open_seconds)
-	ink.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_intro_tween.tween_property(_title_block, "modulate:a", 1.0, title_fade_seconds)
 	var slam := _intro_tween.tween_property(_title_block, "scale", Vector2.ONE, title_slam_seconds)
 	slam.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -115,16 +100,6 @@ func _on_title_landed() -> void:
 	_ready_for_feedback = true
 	_glint_clock = 0.0
 	InventoryMenuFx.burst(_title)
-
-
-func _update_background(delta: float) -> void:
-	var screen := get_viewport_rect().size
-	var target := (get_viewport().get_mouse_position() / screen - Vector2.ONE * HALF_RATIO) * 2.0
-	target = target.clamp(-Vector2.ONE, Vector2.ONE)
-	_parallax = _parallax.lerp(target, 1.0 - exp(-delta * PARALLAX_SMOOTHING))
-	var breathe := sin(_clock * TAU / breathe_seconds) * breathe_amount
-	_background.scale = Vector2.ONE * (BACKGROUND_BASE_SCALE + breathe)
-	_background.position = -_parallax * parallax_pixels
 
 
 func _update_glow() -> void:
@@ -146,7 +121,6 @@ func _set_glint(progress: float) -> void:
 
 
 func _update_pivots() -> void:
-	_background.pivot_offset = _background.size * HALF_RATIO
 	_title_block.pivot_offset = _title_block.size * HALF_RATIO
 
 
@@ -157,10 +131,6 @@ func _layout_particles() -> void:
 	_embers.emission_rect_extents = Vector2(screen.x * HALF_RATIO, EMBER_BAND_HEIGHT_PIXELS)
 	_dust.position = screen * HALF_RATIO
 	_dust.emission_rect_extents = screen * HALF_RATIO
-
-
-func _set_ink_progress(progress: float) -> void:
-	(_background.material as ShaderMaterial).set_shader_parameter(INK_PROGRESS_PARAM, progress)
 
 
 func _on_button_highlighted(button: Button) -> void:

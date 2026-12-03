@@ -40,10 +40,17 @@ chuẩn bị render là 95%. Chỉ báo 100% sau khi scene đã sẵn sàng. Cá
 công việc, không phải phép đo số byte; thanh nội suy mượt, không chạy lùi hoặc tự tăng
 trong lúc chờ đĩa. Lỗi tải quay về scene trước theo luồng có sẵn, không giả báo hoàn tất.
 
-`VoyageChart` vẽ thuyền, hải đảo, tuyến đường nét mực, sóng và la bàn bằng CanvasItem.
-Vị trí thuyền đi theo thanh tải; thuyền nhấp nhô, vòng sóng và bụi sáng tiếp tục chạy
-khi game pause. Nền phóng nhẹ, dịch theo chuột và có nhịp thở như Main Menu; kim la bàn
-và các nét sóng cũng phản ứng theo chuột. Không cần thêm atlas hay video lớn.
+`VoyageChart` dùng ba PNG vẽ tay tại `assets/ui/loading/` cho đảo đi, đảo đến và thuyền
+Foxy; prompt và nguồn tham chiếu ghi trong [README](../../assets/ui/loading/README.md).
+Tuyến đường nét mực, vệt nước ngắn và la bàn vẫn vẽ bằng CanvasItem. Vị trí thuyền đi
+theo thanh tải, không tự chạy khi tài nguyên chưa tải thêm. Alpha ảnh đảo được đọc một
+lần để cắt đường ở mép bờ đi và điểm chạm đầu tiên của bờ đến; thuyền không đi xuyên đảo.
+
+`loading_sea.gd` dùng lại sky và ba lớp wave PNG của main menu: màu trầm, sóng nhấp nhô
+lệch nhịp, parallax nhiều độ sâu và bụi sáng nhẹ. Không khởi tạo rig đầy đủ của menu.
+Nền, thuyền, kim la bàn và vệt nước chạy theo thời gian thực kể cả khi gameplay pause.
+Giấy tips, brush tên đích và phông chữ giữ cùng Inventory/shop; thanh tải dày hơn với
+màu đỏ trầm, đầu thanh có dấu la bàn nhỏ.
 
 Màn hình căn giữa theo khung thiết kế 1280×720 và co đều theo viewport, giữ nền phủ kín.
 Chỉnh `parallax_pixels`, `minimum_display_seconds` (mặc định 0,7 giây),

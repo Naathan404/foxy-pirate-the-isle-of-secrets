@@ -11,7 +11,7 @@ const OPEN_SHAKE_PIXELS := 6.0
 const OPEN_SHAKE_SECONDS := 0.4
 
 @export var pearl_item: BaseItem
-@export_range(1, 9, 1) var pearls_required: int = 3
+@export_range(1, 9, 1) var pearls_required: int = 5
 @export var interaction: NpcInteractionArea
 ## One node per pearl; each is hidden until its pearl is set.
 @export var socket_pearls: Array[Node3D] = []

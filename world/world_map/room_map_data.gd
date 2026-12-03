@@ -5,7 +5,7 @@ extends Resource
 ## WorldMapSync; placement, footprint, caption, hidden flag and marker survive normal sync.
 
 enum Direction { UP, RIGHT, DOWN, LEFT }
-enum Marker { NONE, CHECKPOINT, NPC, BLACK_MARKET }
+enum Marker { NONE, CHECKPOINT, NPC, BLACK_MARKET, BOSS }
 
 const DIRECTION_OFFSETS: Dictionary[Direction, Vector2i] = {
 	Direction.UP: Vector2i.UP,
@@ -21,7 +21,7 @@ const DIRECTION_OFFSETS: Dictionary[Direction, Vector2i] = {
 @export var display_size: Vector2 = Vector2.ONE
 ## Optional chart caption, used for the hub's named central area and small branches.
 @export var display_name: String = ""
-## Optional illustration for a landmark; otherwise uses its biome's map texture.
+## Optional override; otherwise uses the biome's room pool, then its world illustration.
 @export var map_texture: Texture2D
 ## Hidden rooms are not drawn at all until the player has entered them.
 @export var hidden: bool = false
