@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" uid="uid://b1ca25yvh2sim" path="res://assets/ui/map/regions/frostwind_graveyard.png" id="art_frostwind_graveyard"]
 [ext_resource type="Texture2D" uid="uid://b3eloh1hktv67" path="res://assets/ui/map/regions/hub.png" id="art_hub"]
 [ext_resource type="Texture2D" uid="uid://couy7iyn78fsx" path="res://assets/ui/map/regions/misty_swamp.png" id="art_misty_swamp"]
+[ext_resource type="Texture2D" uid="uid://b02f1rn2v25aw" path="res://assets/ui/map/regions/smithy_mountain.png" id="art_smithy_mountain"]
 
 [sub_resource type="Resource" id="Resource_sv6s8"]
 script = ExtResource("2_imd3g")
@@ -411,6 +412,7 @@ unlock_flag = &"misty_swamp_open"
 script = ExtResource("2_biome")
 biome_id = &"smithy_mountain"
 display_name = "Smithy Mountain"
+map_texture = ExtResource("art_smithy_mountain")
 world_cell = Vector2i(0, -1)
 accent = Color(0.88, 0.42, 0.22, 1)
 unlock_flag = &"smithy_mountain_open"
