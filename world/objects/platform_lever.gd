@@ -6,7 +6,7 @@ extends StaticBody3D
 ## Scene tree into Target Platforms. Built-in docks can use their parent
 ## platform when this list is empty.
 
-enum DestinationMode { START, END, TOGGLE, ADVANCE_ROUTE, TOGGLE_ROUTE_LOOP }
+enum DestinationMode { START, END, TOGGLE, ADVANCE_ROUTE, TOGGLE_ROUTE_LOOP, CALL_ROUTE_MARKER }
 
 @export_group("Platform Targets")
 @export var target_platforms: Array[MovingPlatform] = []:
@@ -16,6 +16,8 @@ enum DestinationMode { START, END, TOGGLE, ADVANCE_ROUTE, TOGGLE_ROUTE_LOOP }
 @export var destination_mode: DestinationMode = DestinationMode.START
 ## ADVANCE_ROUTE: positive advances, negative reverses around the closed route.
 @export_range(-8, 8, 1) var route_step_count: int = 1
+## CALL_ROUTE_MARKER: the route marker (a dock) this lever calls the platform to.
+@export_range(0, 31, 1) var route_marker_index: int = 0
 @export_storage var use_parent_platform_when_unassigned := false
 @export_group("Scene Preview")
 @export var show_target_links_in_editor := true
@@ -91,8 +93,11 @@ func receive_damage(damage: DamageContext) -> float:
 	var platforms := _get_targets()
 	if platforms.is_empty():
 		return 0.0
-	# ADVANCE_ROUTE is refused by a platform still carrying out the last command.
-	var accepted := destination_mode != DestinationMode.ADVANCE_ROUTE
+	# Route commands are refused by a platform still carrying out the last one.
+	var accepted := (
+		destination_mode != DestinationMode.ADVANCE_ROUTE
+		and destination_mode != DestinationMode.CALL_ROUTE_MARKER
+	)
 	for moving_platform in platforms:
 		match destination_mode:
 			DestinationMode.START:
@@ -106,6 +111,9 @@ func receive_damage(damage: DamageContext) -> float:
 					accepted = true
 			DestinationMode.TOGGLE_ROUTE_LOOP:
 				moving_platform.toggle_route_motion()
+			DestinationMode.CALL_ROUTE_MARKER:
+				if moving_platform.request_route_marker(route_marker_index):
+					accepted = true
 	if accepted:
 		_lever_sprite.stop()
 		_lever_sprite.play(&"active")

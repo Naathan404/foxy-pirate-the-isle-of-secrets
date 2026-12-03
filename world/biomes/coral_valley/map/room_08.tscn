@@ -184,6 +184,7 @@ fury_palette = ExtResource("palette_red")
 fury_skills = Array[int]([1, 4])
 fury_blend_seconds = 0.35
 mood_blend_seconds = 1.2
+destructible_drop_chance_cap = 0.03
 open_exits = 8
 left_destination_scene = "res://world/biomes/coral_valley/map/room_07.tscn"
 
@@ -1038,6 +1039,7 @@ ground_shadow = true
 
 [node name="CampfireEmbers" parent="VictoryCamp" index="1" unique_id=1939867304 instance=ExtResource("campfire_embers")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 1.4)
+emitting = false
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

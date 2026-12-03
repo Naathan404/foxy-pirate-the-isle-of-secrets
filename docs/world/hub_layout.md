@@ -9,6 +9,7 @@ Yêu cầu gốc: [hub_restructure_claude_prompt.md](../plans/hub_restructure_cl
 | --- | --- |
 | `world/biomes/hub/map/castaway_cove.tscn` | Hub trung tâm duy nhất: quảng trường, Thạch bàn, tele Hub, bảng nhiệm vụ, lửa trại, sân tập dummy và bốn tuyến đường. Kế thừa `hub_room.tscn`. Là `gameplay_scene` mặc định của menu chính. |
 | `world/biomes/hub/map/silas_tent.tscn` | Khu Silas, scene riêng. Có Silas (NPC thật) và chỗ cho lều thương nhân. |
+| `world/biomes/hub/map/castaway_grove.tscn` | Castaway Grove: khoảng rừng nhỏ phía nam tuyến Đông, cùng môi trường và ánh sáng với Cove. Có đúng số tài nguyên để sửa Tide Pillar (xem dưới). |
 | `world/biomes/hub/legacy/room_00..10.tscn` | 11 phòng Hub cũ, giữ nguyên nội dung, không còn được nối vào luồng chơi. Chuyển khỏi `map/` để World Map không coi chúng là phòng đang dùng. Xóa khi không cần nữa. |
 
 ## Hướng và tọa độ
@@ -20,10 +21,11 @@ Camera nhìn xuống theo −Z, nên **Bắc = −Z (lên màn hình), Nam = +Z,
                         Cổng Lava (0, −63) → Lava Reach
                         Trụ đá lửa (4.5, −54)
                         Sân tập: 6 dummy (z −39..−21)
-Cổng Swamp (−64, 0)                                             Cổng Coral (62, 0) → Coral room_00
+Cổng Swamp (−64, 0)                                             Tide Gate (60.5, 0) · Cổng Coral (62, 0) → Coral room_00
 Trụ đá cỏ (−48, −4.5) ─ Lối Silas (−33, −14) ─ QUẢNG TRƯỜNG ─ Nhà rèn + Tortuga (36, −16) ─ Trụ đá nước (52, −4.5)
-                        Thạch bàn (0, 0) · Tele Hub (−16, 4.8) · Lửa trại (7, 5) · Bảng nhiệm vụ (6.66, −12.33)
-                        Khu Madam Croak (15, 33)
+                        Thạch bàn (0, 0) · Tele Hub (−16, 4.8) · Lửa trại (10, 10.6) · Bảng nhiệm vụ (6.66, −12.33)
+                                                                Lối Castaway Grove (46, 6..18) → castaway_grove
+Lối Xác Tàu (−13, 14..40) ← Wreckwake Shore                     Khu Madam Croak (15, 33)
                         Trụ đá gió (4.5, 50)
                         Cổng Ice (0, 63) → Ice Reach
 ```
@@ -40,19 +42,39 @@ lối vào nhánh (nhà rèn, Silas, Madam Croak) vuông góc và ngắn.
 | Coral `room_00`, lối Tây | `left` | `hub/map/castaway_cove.tscn` | `right` |
 | Hub, nhánh Bắc của tuyến Tây (`WestRoad/SilasTentEntrance`) | `hub_to_silas` | `hub/map/silas_tent.tscn` | `down` |
 | Lều Silas, lối Nam | `down` | `hub/map/castaway_cove.tscn` | `hub_to_silas` |
-| Hub, cổng Tây (`Landmarks/SwampGate`) | `gate_swamp` | `misty_swamp/map/room_00.tscn` | `right` |
-| Misty Swamp `room_00`, lối Đông | `right` | `hub/map/castaway_cove.tscn` | `gate_swamp` |
+| Hub, nhánh Nam của tuyến Đông (`EastRoad/GrovePathEntrance`) | `grove_path` | `hub/map/castaway_grove.tscn` | `up` |
+| Castaway Grove, lối Bắc (`Exits/UpPath`) | `up` | `hub/map/castaway_cove.tscn` | `grove_path` |
+| Wreckwake Shore, cầu Bắc | `up` | `hub/map/castaway_cove.tscn` | `wreck_path` (`WreckPath/WreckLanding`, chỉ là điểm đến) |
+
+**Tide Gate** (`Landmarks/TideGate`, `pillar_gate.tscn`) chặn tuyến Đông trước cửa Coral cho tới khi
+Tide Pillar được sửa (5 Pebble, 10 Fiber, 5 Wood Log). Nó chỉ là rào chắn: `destination_scene`
+để trống, cửa chuyển scene vẫn là `Exits/RightPath` phía sau. Foxy từ Coral về xuất hiện ở
+x = 58, phía tây rào.
+
+## Castaway Grove
+
+Khoảng rừng 44 × 30 m, lối vào ở phía Bắc. Tài nguyên trong node `Materials` vừa đúng công thức
+Tide Pillar, mỗi vật rơi chắc chắn một món (`drop_chance = 1.0`, phòng giữ cap mặc định 1,0):
+
+| Nhóm | Số | Rơi |
+| --- | --- | --- |
+| `Materials/Boulders` (`coral_valley/objects/stone.tscn`, scale 1,5) | 5 | 1 Pebble |
+| `Materials/Grass` (cỏ Hub cao/lớn) | 10 | 1 Fiber |
+| `Materials/Trees` (thông Hub, scale 1,3) | 5 | 1 Wood Log |
+
+Ngoài 20 vật này, Grove không có vật phá được nào khác. Hàng thông ở mép (`ForestRim`) là
+`BackdropSprite`: chỉ là cảnh, không va chạm, không vỡ. Nghỉ ở lửa trại hoặc chết làm tài nguyên
+mọc lại như mọi vật phá được, nên người chơi không thể bị kẹt thiếu nguyên liệu. Công dụng khác
+của Grove sẽ được thiết kế sau.
 
 Ba cổng Lava, Swamp và Ice ở đầu các tuyến Bắc, Tây, Nam dẫn đến phòng checkpoint
-của vùng khi người chơi sửa trụ tương ứng. Lava và Ice về Hub qua cửa Nam;
-Misty Swamp dùng phòng 00 và về Hub qua cửa Đông. Mốc `left` cũ của Hub giữ cho
-tương thích nhưng không nhận va chạm; chỉ `SwampGate` chuyển scene ở tuyến Tây.
-Các điểm vào có lửa trại và điểm tele có thể xây lại.
+của vùng khi người chơi sửa trụ tương ứng. Cửa Nam của mỗi phòng đưa Foxy trở lại
+bên trong đúng cổng Hub. Các phòng mới có lửa trại và điểm tele có thể xây lại.
 Xem [cấu hình và luồng sửa công trình](../systems/base_building.md).
 
 ## Chức năng thực sự hoạt động
 
-- Safe room cho toàn Hub và lều Silas (`safe_room = true`): đổi Charm ở mọi nơi trong Hub.
+- Safe room cho toàn Hub, lều Silas và Castaway Grove (`safe_room = true`): đổi Charm ở mọi nơi trong Hub.
 - Lửa trại để nghỉ, lưu game và làm điểm hồi sinh (hệ Checkpoint cũ đã bỏ).
 - Master Tortuga (Craft/Forge) trước nhà rèn; Silas trong lều.
 - Bảng nhiệm vụ ở mép bắc quảng trường (6.66, −12.33). Sửa bằng 100 vàng và 5 Cursed Stone.
@@ -119,7 +141,10 @@ khu Madam Croak và biển chỉ hướng.
   này chiếm phần lớn thời gian mỗi khung hình (đo ở 1280×720: 56–64 FPS lên 140 FPS).
 - Ánh sáng, bóng đổ, bóng mây, đom đóm và tàn lửa: xem [hub_atmosphere.md](hub_atmosphere.md).
 - Cây cỏ đặt tay trong node `Foliage` (79 cây), tránh đường lát, NPC, dummy và các cổng;
-  cây thông được chừa khoảng trống rộng hơn.
+  cây thông được chừa khoảng trống rộng hơn. Lối Xác Tàu (`WreckPath`) và lối Grove
+  (`GrovePathDressing`) có thêm vài khóm cỏ, cây thông và đèn lồng.
+- Hướng dẫn phần 2 của Pico (lửa trại, Tide Pillar, Grove, tour công trình) dùng các điểm
+  `PicoPerches`; xem [Pico](../gameplay/npcs/pico.md).
 
 ## Điểm cần xác nhận
 

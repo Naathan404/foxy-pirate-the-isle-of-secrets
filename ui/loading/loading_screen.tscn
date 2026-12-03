@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://ua8thr1ue7ta"]
 
-[ext_resource type="Texture2D" uid="uid://n8cij43hta0r" path="res://assets/ui/HUD_Fox/Background.png" id="background"]
+[ext_resource type="Script" path="res://ui/loading/loading_sea.gd" id="sea"]
 [ext_resource type="Texture2D" uid="uid://bbnpp5em43u2o" path="res://assets/ui/silas_shop/PNG/16_item_name_ink_brushstroke.png" id="brush"]
 [ext_resource type="Script" uid="uid://lwkow8bim3rl" path="res://ui/loading/voyage_chart.gd" id="chart"]
 [ext_resource type="Texture2D" uid="uid://ma2b3ksi5acq" path="res://assets/ui/HUD_Fox/Weapons/Weapon Skill_Log.png" id="note"]
@@ -8,14 +8,16 @@
 [ext_resource type="Theme" uid="uid://d2vl1l5pwxt3x" path="res://gameplay/inventory/menu/inventory_menu_theme.tres" id="theme"]
 [ext_resource type="Shader" uid="uid://bpwop3iaag4tf" path="res://ui/main_menu/vignette.gdshader" id="vignette"]
 
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Weapons/Deco_2.png" id="spark"]
+
 [sub_resource type="ShaderMaterial" id="vignette_material"]
 shader = ExtResource("vignette")
 shader_parameter/shade_color = Color(0.02, 0.01, 0.015, 1)
-shader_parameter/edge_strength = 0.8
+shader_parameter/edge_strength = 0.4
 shader_parameter/inner_radius = 0.3
 shader_parameter/outer_radius = 0.95
 shader_parameter/glow_color = Color(0.85, 0.2, 0.24, 1)
-shader_parameter/glow_strength = 0.1
+shader_parameter/glow_strength = 0.035
 shader_parameter/pulse_speed = 0.8
 
 [sub_resource type="StyleBoxFlat" id="bar_background"]
@@ -31,7 +33,7 @@ corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
 [sub_resource type="StyleBoxFlat" id="bar_fill"]
-bg_color = Color(0.84, 0.59, 0.36, 1)
+bg_color = Color(0.68, 0.22, 0.24, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
@@ -48,7 +50,7 @@ grow_vertical = 2
 theme = ExtResource("theme")
 script = ExtResource("screen")
 
-[node name="Background" type="TextureRect" parent="." unique_id=776455886]
+[node name="Background" type="Control" parent="." unique_id=776455886]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -57,9 +59,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("background")
-expand_mode = 1
-stretch_mode = 6
+script = ExtResource("sea")
 
 [node name="Shade" type="ColorRect" parent="." unique_id=1659998446]
 layout_mode = 1
@@ -69,7 +69,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.035, 0.02, 0.03, 0.5)
+color = Color(0.025, 0.02, 0.04, 0.22)
 
 [node name="Vignette" type="ColorRect" parent="." unique_id=1507658891]
 material = SubResource("vignette_material")
@@ -115,11 +115,11 @@ vertical_alignment = 1
 
 [node name="DestinationBrush" type="TextureRect" parent="Stage" unique_id=450301244]
 layout_mode = 0
-offset_left = 396.0
-offset_top = 145.0
-offset_right = 796.0
-offset_bottom = 197.0
-scale = Vector2(1.25, 1.25)
+offset_left = 400.0
+offset_top = 130.0
+offset_right = 880.0
+offset_bottom = 182.0
+scale = Vector2(1, 1)
 mouse_filter = 2
 texture = ExtResource("brush")
 expand_mode = 1
@@ -127,11 +127,11 @@ expand_mode = 1
 [node name="Destination" type="Label" parent="Stage" unique_id=1849293073]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 411.0
-offset_top = 147.0
-offset_right = 781.0
-offset_bottom = 190.0
-scale = Vector2(1.25, 1.25)
+offset_left = 415.0
+offset_top = 132.0
+offset_right = 865.0
+offset_bottom = 179.0
+scale = Vector2(1, 1)
 theme_type_variation = &"NameLabel"
 theme_override_font_sizes/font_size = 26
 text = "Castaway Cove"
@@ -142,20 +142,20 @@ text_overrun_behavior = 3
 [node name="VoyageChart" type="Control" parent="Stage" unique_id=1193120369]
 unique_name_in_owner = true
 anchors_preset = 0
-offset_left = 230.0
-offset_top = 230.0
-offset_right = 1050.0
-offset_bottom = 490.0
+offset_left = 140.0
+offset_top = 200.0
+offset_right = 1140.0
+offset_bottom = 510.0
 mouse_filter = 2
 script = ExtResource("chart")
 
 [node name="Status" type="Label" parent="Stage" unique_id=1743222415]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 320.0
-offset_top = 503.0
-offset_right = 840.0
-offset_bottom = 533.0
+offset_left = 260.0
+offset_top = 516.0
+offset_right = 900.0
+offset_bottom = 547.0
 theme_type_variation = &"BodyLabel"
 theme_override_font_sizes/font_size = 20
 text = "Charting the waters..."
@@ -164,10 +164,10 @@ vertical_alignment = 1
 [node name="Percentage" type="Label" parent="Stage" unique_id=1592056525]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 850.0
-offset_top = 503.0
-offset_right = 960.0
-offset_bottom = 533.0
+offset_left = 920.0
+offset_top = 516.0
+offset_right = 1020.0
+offset_bottom = 547.0
 theme_type_variation = &"BodyLabel"
 theme_override_font_sizes/font_size = 20
 text = "0%"
@@ -177,32 +177,44 @@ vertical_alignment = 1
 [node name="Progress" type="ProgressBar" parent="Stage" unique_id=30069253]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 320.0
-offset_top = 544.0
-offset_right = 960.0
-offset_bottom = 554.0
+offset_left = 260.0
+offset_top = 558.0
+offset_right = 1020.0
+offset_bottom = 571.0
 mouse_filter = 2
 theme_override_styles/background = SubResource("bar_background")
 theme_override_styles/fill = SubResource("bar_fill")
 max_value = 1.0
 show_percentage = false
 
+[node name="ProgressTip" type="TextureRect" parent="Stage"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 250.0
+offset_top = 554.0
+offset_right = 270.0
+offset_bottom = 574.0
+mouse_filter = 2
+texture = ExtResource("spark")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="NotePaper" type="TextureRect" parent="Stage" unique_id=2077824541]
 layout_mode = 0
-offset_left = 292.0
-offset_top = 583.0
-offset_right = 988.0
-offset_bottom = 679.0
+offset_left = 245.0
+offset_top = 587.0
+offset_right = 1035.0
+offset_bottom = 698.0
 mouse_filter = 2
 texture = ExtResource("note")
 expand_mode = 1
 
 [node name="TipHeading" type="Label" parent="Stage" unique_id=1470467331]
 layout_mode = 0
-offset_left = 320.0
-offset_top = 584.0
-offset_right = 960.0
-offset_bottom = 626.0
+offset_left = 280.0
+offset_top = 591.0
+offset_right = 1000.0
+offset_bottom = 629.0
 theme_type_variation = &"HeadingLabel"
 theme_override_font_sizes/font_size = 30
 text = "A sailor's note"
@@ -211,12 +223,12 @@ horizontal_alignment = 1
 [node name="Tip" type="Label" parent="Stage" unique_id=607851680]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 332.0
-offset_top = 619.0
-offset_right = 948.0
-offset_bottom = 651.0
+offset_left = 285.0
+offset_top = 628.0
+offset_right = 995.0
+offset_bottom = 683.0
 theme_type_variation = &"BodyLabel"
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 21
 text = "Rest at a safe campfire to save your voyage."
 horizontal_alignment = 1
 vertical_alignment = 1

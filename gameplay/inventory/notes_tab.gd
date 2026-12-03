@@ -22,8 +22,8 @@ const FILTER_NAMES := {
 }
 
 @export var notes: Array[MonsterNote] = []
-@export_range(12, 40, 1) var section_heading_size: int = 25
-@export_range(12, 30, 1) var section_body_size: int = 17
+@export_range(12, 40, 1) var section_heading_size: int = 28
+@export_range(12, 30, 1) var section_body_size: int = 21
 
 var _filter: Filter = Filter.ALL
 var _entries: Array[MonsterNote] = []
@@ -185,7 +185,7 @@ func _render_detail(note: MonsterNote) -> void:
 	_portrait.texture = null
 	_elite_badge.visible = false
 	if note == null:
-		_entry_name.text = "Journey"
+		_entry_name.text = "Journal"
 		_entry_kind.text = ""
 		_add_body("Creatures and bosses you learn about are recorded here.")
 		_footer.text = ""

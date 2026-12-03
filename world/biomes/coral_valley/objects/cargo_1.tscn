@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/objects/destructible_prop.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/props/cargo_1.png" id="art"]
+[ext_resource type="Script" path="res://world/objects/cargo_prop.gd" id="script"]
+
+[sub_resource type="AtlasTexture" id="CargoArt"]
+atlas = ExtResource("art")
+region = Rect2(167, 160, 919, 949)
+filter_clip = true
+
+[sub_resource type="BoxShape3D" id="CargoHurtShape"]
+size = Vector3(2.1, 2.2, 1.5)
+
+[sub_resource type="BoxShape3D" id="CargoMovementShape"]
+size = Vector3(1.65, 1.25, 1.2)
+
+[node name="Cargo1" node_paths=PackedStringArray("visual_root", "fragment_source") instance=ExtResource("base")]
+script = ExtResource("script")
+max_hp = 2.0
+visual_root = NodePath("Visual/Sprite3D")
+fragment_source = NodePath("Visual/Sprite3D")
+ground_shadow = true
+fragment_count = 14
+fragment_min_size = 0.14
+fragment_max_size = 0.32
+
+[node name="Sprite3D" type="Sprite3D" parent="Visual" index="0"]
+offset = Vector2(0, 474.5)
+pixel_size = 0.002176279
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture = SubResource("CargoArt")
+
+[node name="CollisionShape3D" parent="HurtBox" index="0"]
+position = Vector3(0, 1.1, 0)
+shape = SubResource("CargoHurtShape")
+
+[node name="CollisionShape3D" parent="MovementBody" index="0"]
+position = Vector3(0, 0.625, 0)
+shape = SubResource("CargoMovementShape")
+disabled = false

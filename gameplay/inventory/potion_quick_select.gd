@@ -5,6 +5,10 @@ extends Control
 const SLOT_SCENE: PackedScene = preload("res://gameplay/inventory/potion_wheel_slot.tscn")
 const FILLED_FRAME: Texture2D = preload("res://assets/ui/HUD_Fox/Weapons/Unpick_Slot.png")
 const EMPTY_FRAME: Texture2D = preload("res://assets/ui/HUD_Fox/Weapons/NotUnlock_Slot.png")
+const MAIN_KEY := preload("res://assets/ui/HUD_Fox/Keys/key_r.svg")
+const BACKUP_MOUSE := preload("res://assets/ui/HUD_Fox/mouse_right.svg")
+const CANCEL_KEY := preload("res://assets/ui/HUD_Fox/Keys/key_escape.svg")
+const HINT_ICON_HEIGHT_PIXELS := 30
 const SECTOR_START_ANGLE := -PI * 0.5
 const MILLIS_PER_SECOND := 1000.0
 const FULL_TURN := TAU
@@ -55,7 +59,7 @@ var _hover_tween: Tween
 @onready var _center_name: Label = $CenterContent/CenterName
 @onready var _center_count: Label = $CenterContent/CenterCount
 @onready var _title: Label = $Title
-@onready var _hint: Label = $Hint
+@onready var _hint: RichTextLabel = $Hint
 @onready var _hitstop = get_node("/root/HitstopController")
 @onready var _game_manager = get_node("/root/GameManager")
 
@@ -69,6 +73,8 @@ func _ready() -> void:
 	# The first visible sort resolves wrapped labels measured while the wheel was hidden.
 	# Release the stale tall size before recentering the actual content.
 	_center_content.minimum_size_changed.connect(_center_content.reset_size.call_deferred)
+	_hint.add_theme_color_override("default_color", get_theme_color("font_color", "BodyLabel"))
+	_refresh_hint()
 	for potion: Potion in catalog:
 		if potion == null:
 			push_error("PotionQuickSelect: catalog entries must reference a potion")
@@ -151,6 +157,7 @@ func _can_interact() -> bool:
 		and is_instance_valid(_potions)
 		and not _player.dead
 		and not _player.blocked
+		and _player.is_action_allowed(swap_action)
 		and not get_tree().paused
 		and _game_manager.state == _game_manager.State.PLAYING
 		and (not is_instance_valid(_player.inventory_ui) or not _player.inventory_ui.is_open())
@@ -170,7 +177,7 @@ func _open_selection() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_viewport().warp_mouse(size * 0.5)
 	_hitstop.begin_slow_motion(self, slow_motion_scale)
-	_hint.text = "Release %s: MAIN  /  RMB: BACKUP\nEsc: cancel" % _swap_key_name()
+	_refresh_hint()
 	_refresh_slots()
 	_layout_slots()
 	show()
@@ -325,6 +332,21 @@ func _draw() -> void:
 
 func _swap_key_name() -> String:
 	return InventoryMenuFormat.action_key(swap_action)
+
+
+func _refresh_hint() -> void:
+	var key_name := _swap_key_name()
+	# Keep custom bindings accurate instead of showing R after a rebind.
+	var main_key := _hint_icon(MAIN_KEY) if key_name == "R" else key_name
+	_hint.text = (
+		"Release %s  Main     /     %s  Backup\n%s  Cancel"
+		% [main_key, _hint_icon(BACKUP_MOUSE), _hint_icon(CANCEL_KEY)]
+	)
+
+
+func _hint_icon(texture: Texture2D) -> String:
+	var width := roundi(HINT_ICON_HEIGHT_PIXELS * texture.get_width() / float(texture.get_height()))
+	return "[img=%dx%d]%s[/img]" % [width, HINT_ICON_HEIGHT_PIXELS, texture.resource_path]
 
 
 func _notification(what: int) -> void:

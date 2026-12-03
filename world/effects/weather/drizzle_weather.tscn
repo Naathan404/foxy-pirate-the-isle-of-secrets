@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/effects/weather/storm_weather.tscn" id="storm"]
+[ext_resource type="Shader" path="res://world/effects/weather/weather_overlay.gdshader" id="overlay"]
+
+[sub_resource type="ShaderMaterial" id="OverlayMaterial"]
+shader = ExtResource("overlay")
+shader_parameter/vignette_strength = 0.42
+shader_parameter/overcast_strength = 0.12
+shader_parameter/distant_lightning_strength = 0.05
+shader_parameter/lightning_period_seconds = 13.0
+shader_parameter/lightning_chance = 0.35
+shader_parameter/strike_flash_strength = 0.18
+
+[node name="DrizzleWeather" instance=ExtResource("storm")]
+
+[node name="Screen" parent="Overlay" index="0"]
+material = SubResource("OverlayMaterial")
+
+[node name="Rain" parent="FollowFoxy" index="0"]
+amount = 260
+
+[node name="Splashes" parent="FollowFoxy" index="1"]
+amount = 45

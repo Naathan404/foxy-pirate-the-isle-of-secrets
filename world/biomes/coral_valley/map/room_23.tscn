@@ -22,8 +22,6 @@
 [ext_resource type="PackedScene" uid="uid://ktoiqjrku7u8" path="res://world/biomes/coral_valley/objects/beach_coral_pink.tscn" id="lm_beach_coral_pink"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/stone.tscn" id="lm_stone"]
 [ext_resource type="PackedScene" uid="uid://6tqubbc0642b" path="res://world/biomes/coral_valley/objects/quiz_orbit_platform.tscn" id="orbit_platform"]
-[ext_resource type="Texture2D" uid="uid://gy64enjv88tx" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_left.png" id="pier_left"]
-[ext_resource type="Texture2D" uid="uid://cvcfgrq3fwe6v" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_right.png" id="pier_right"]
 [ext_resource type="Texture2D" uid="uid://bhw6tgjqy1eqh" path="res://assets/sprites/objects/moving_platform.png" id="platform_texture"]
 [ext_resource type="Script" uid="uid://8qmlqprmf5fg" path="res://world/biomes/coral_valley/objects/random_props.gd" id="random_props"]
 [ext_resource type="PackedScene" uid="uid://f5db4eqg3ocu" path="res://world/objects/treasure_chest.tscn" id="reward_chest"]
@@ -36,7 +34,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
 [ext_resource type="Texture2D" uid="uid://bc8qov3sgmmbe" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_23_shore.png" id="shore_texture"]
 
-[sub_resource type="Environment" id="Environment_gw0nq"]
+[sub_resource type="Environment" id="Environment_vwbfw"]
 resource_local_to_scene = true
 background_mode = 1
 background_color = Color(0.02, 0.07, 0.11, 1)
@@ -60,7 +58,7 @@ height = 256
 noise = SubResource("FastNoiseLite_water")
 seamless = true
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_a0m8a"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ormtq"]
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("lagoon_shader")
@@ -91,56 +89,56 @@ shader_parameter/rock_color = Color(0.3, 0.27, 0.32, 1)
 shader_parameter/rock_light_color = Color(0.56, 0.5, 0.53, 1)
 shader_parameter/rock_ink_color = Color(0.21, 0.13, 0.15, 1)
 
-[sub_resource type="QuadMesh" id="QuadMesh_0f2o0"]
+[sub_resource type="QuadMesh" id="QuadMesh_5yye2"]
 resource_local_to_scene = true
-material = SubResource("ShaderMaterial_a0m8a")
+material = SubResource("ShaderMaterial_ormtq")
 size = Vector2(400, 400)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_f0ypn"]
+resource_local_to_scene = true
+size = Vector3(3.1524658, 1, 12.923569)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7sxmq"]
+resource_local_to_scene = true
+size = Vector3(9.011322, 1, 2.2593918)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gw0nq"]
+resource_local_to_scene = true
+size = Vector3(4, 2, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a0m8a"]
+resource_local_to_scene = true
+size = Vector3(3.1524658, 1, 12.923569)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0f2o0"]
+resource_local_to_scene = true
+size = Vector3(9.011322, 1, 2.2593918)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_i6e65"]
 resource_local_to_scene = true
-size = Vector3(3.1524658, 1, 12.923569)
+size = Vector3(4, 2, 0.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_3xtt8"]
 resource_local_to_scene = true
-size = Vector3(9.011322, 1, 2.2593918)
+size = Vector3(3.1524658, 1, 12.923569)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_56xy4"]
 resource_local_to_scene = true
-size = Vector3(4, 2, 0.5)
+size = Vector3(9.011322, 1, 2.2593918)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_rjeud"]
 resource_local_to_scene = true
-size = Vector3(3.1524658, 1, 12.923569)
+size = Vector3(0.5, 2, 4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_mug00"]
 resource_local_to_scene = true
-size = Vector3(9.011322, 1, 2.2593918)
+size = Vector3(3.1524658, 1, 12.923569)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_k7f0c"]
 resource_local_to_scene = true
-size = Vector3(4, 2, 0.5)
+size = Vector3(9.011322, 1, 2.2593918)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_fryp0"]
-resource_local_to_scene = true
-size = Vector3(3.1524658, 1, 12.923569)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_8jucn"]
-resource_local_to_scene = true
-size = Vector3(9.011322, 1, 2.2593918)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_wm0fe"]
-resource_local_to_scene = true
-size = Vector3(0.5, 2, 4)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_br324"]
-resource_local_to_scene = true
-size = Vector3(3.1524658, 1, 12.923569)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_rblvx"]
-resource_local_to_scene = true
-size = Vector3(9.011322, 1, 2.2593918)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_6kda4"]
 resource_local_to_scene = true
 size = Vector3(0.5, 2, 4)
 
@@ -177,7 +175,7 @@ points = PackedVector3Array(64.35, 0.21, -4.975, 64.35, -0.6, -4.975, 64.35, 0.2
 [sub_resource type="BoxShape3D" id="PlatformShape"]
 size = Vector3(4, 0.5, 4)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_kw6rn"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_8jucn"]
 resource_local_to_scene = true
 shader = ExtResource("grade_shader")
 shader_parameter/exposure = 1.0
@@ -223,12 +221,13 @@ size = Vector3(16.015076, 5, 15.260132)
 [node name="room_23" unique_id=1607608505 instance=ExtResource("1_base")]
 editor_description = "Timing Quiz with the Pearl of Wit: the outer platform loops clockwise around the fixed centre; the lever on the centre stops it at the next marker or sets it going. North of the N stop floats the pearl platform: reach it by stopping the loop at N (or NW/NE) and dashing over. Its own lever stops/starts the loop for the way back. The east pier stands on a rock cut off by a grapple gap: the way to the hidden room_24."
 boundary_openings = Array[Rect2]([Rect2(12.7, -2.3355203, 29.58615, 5.78)])
-open_exits = 10
+open_exits = 14
 right_destination_scene = "res://world/biomes/coral_valley/map/room_24.tscn"
+down_destination_scene = "res://world/biomes/coral_valley/map/room_31.tscn"
 left_destination_scene = "res://world/biomes/coral_valley/map/room_22.tscn"
 
 [node name="WorldEnvironment" parent="General" parent_id_path=PackedInt32Array(461960862) index="0" unique_id=212262502]
-environment = SubResource("Environment_gw0nq")
+environment = SubResource("Environment_vwbfw")
 
 [node name="DirectionalLight3D" parent="General" parent_id_path=PackedInt32Array(461960862) index="1" unique_id=1545493744]
 transform = Transform3D(0.38176, 0.569032, -0.728328, 0, 0.788011, 0.615661, 0.924261, -0.235035, 0.300831, 0, 14, 12)
@@ -240,38 +239,37 @@ directional_shadow_mode = 0
 directional_shadow_max_distance = 45.0
 
 [node name="VoidSmoke" parent="General" parent_id_path=PackedInt32Array(461960862) index="2" unique_id=593468596]
-mesh = SubResource("QuadMesh_0f2o0")
+mesh = SubResource("QuadMesh_5yye2")
 
 [node name="DownPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="0" unique_id=872527392]
-transform = Transform3D(-2, 0, -3e-07, 0, 2, 0, 3e-07, 0, -2, 58.05313, -0.02048206, 26.479424)
-visible = false
+transform = Transform3D(-1.9, 0, -2.8689203e-07, 0, 1.9, 0, 2.8689203e-07, 0, -1.9, 52.02997, -0.02048206, 18.319582)
 
 [node name="CollisionShape3D" parent="Exits/DownPath/StaticBody3D" parent_id_path=PackedInt32Array(872527392, 2124921856) index="0" unique_id=1059153531]
-shape = SubResource("BoxShape3D_i6e65")
-disabled = true
+shape = SubResource("BoxShape3D_f0ypn")
 
 [node name="CollisionShape3D2" parent="Exits/DownPath/StaticBody3D" parent_id_path=PackedInt32Array(872527392, 2124921856) index="1" unique_id=2046027508]
-shape = SubResource("BoxShape3D_3xtt8")
-disabled = true
+shape = SubResource("BoxShape3D_7sxmq")
 
 [node name="SceneChangeTrigger" parent="Exits/DownPath" index="2" unique_id=219025603]
-monitoring = false
-enabled = false
+transform = Transform3D(1, 0, 4.2632564e-14, 0, 1, 0, -4.2632564e-14, 0, 1, -3.8146973e-06, 0, 3.3421402)
+destination_scene = "res://world/biomes/coral_valley/map/room_31.tscn"
 
 [node name="CollisionShape3D" parent="Exits/DownPath/SceneChangeTrigger" index="0" unique_id=482012259]
-shape = SubResource("BoxShape3D_56xy4")
-disabled = true
+shape = SubResource("BoxShape3D_gw0nq")
+
+[node name="HarborBoat" parent="Exits/DownPath" index="3" unique_id=83692461]
+transform = Transform3D(1, 0, 1.4210855e-14, 0, 1, 0, -1.4210855e-14, 0, 1, 4.8026333, -0.18, 1.2199993)
 
 [node name="UpPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="1" unique_id=505451922]
 transform = Transform3D(-2, 0, -3e-07, 0, 2, 0, 3e-07, 0, -2, 58.586147, -0.02918672, -28.124086)
 visible = false
 
 [node name="CollisionShape3D" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="0" unique_id=1059153531]
-shape = SubResource("BoxShape3D_rjeud")
+shape = SubResource("BoxShape3D_a0m8a")
 disabled = true
 
 [node name="CollisionShape3D2" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="1" unique_id=2046027508]
-shape = SubResource("BoxShape3D_mug00")
+shape = SubResource("BoxShape3D_0f2o0")
 disabled = true
 
 [node name="SceneChangeTrigger" parent="Exits/UpPath" index="2" unique_id=219025603]
@@ -279,45 +277,44 @@ monitoring = false
 enabled = false
 
 [node name="CollisionShape3D" parent="Exits/UpPath/SceneChangeTrigger" index="0" unique_id=482012259]
-shape = SubResource("BoxShape3D_k7f0c")
+shape = SubResource("BoxShape3D_i6e65")
 disabled = true
 
 [node name="RightPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="2" unique_id=1048204863]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 82.616005, -0.05280208, 0)
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 80.32377, -0.05280208, 0)
 
 [node name="Sprite3D" parent="Exits/RightPath" index="0" unique_id=1887481611]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -1, 0.116, 0)
 shaded = true
-texture = ExtResource("pier_right")
 
 [node name="CollisionShape3D" parent="Exits/RightPath/StaticBody3D" parent_id_path=PackedInt32Array(1048204863, 2124921856) index="0" unique_id=1059153531]
-shape = SubResource("BoxShape3D_fryp0")
+shape = SubResource("BoxShape3D_3xtt8")
 
 [node name="CollisionShape3D2" parent="Exits/RightPath/StaticBody3D" parent_id_path=PackedInt32Array(1048204863, 2124921856) index="1" unique_id=2046027508]
-shape = SubResource("BoxShape3D_8jucn")
+shape = SubResource("BoxShape3D_56xy4")
 
 [node name="SceneChangeTrigger" parent="Exits/RightPath" index="2" unique_id=219025603]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.30019, 0, 4.871426)
 destination_scene = "res://world/biomes/coral_valley/map/room_24.tscn"
 
 [node name="CollisionShape3D" parent="Exits/RightPath/SceneChangeTrigger" index="0" unique_id=482012259]
-shape = SubResource("BoxShape3D_wm0fe")
+shape = SubResource("BoxShape3D_rjeud")
 
 [node name="Sprite3D" parent="Exits/LeftPath" parent_id_path=PackedInt32Array(192273160) index="0" unique_id=1887481611]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 1, 0.116, 0)
 shaded = true
-texture = ExtResource("pier_left")
 
 [node name="CollisionShape3D" parent="Exits/LeftPath/StaticBody3D" parent_id_path=PackedInt32Array(192273160, 2124921856) index="0" unique_id=1059153531]
-shape = SubResource("BoxShape3D_br324")
+shape = SubResource("BoxShape3D_mug00")
 
 [node name="CollisionShape3D2" parent="Exits/LeftPath/StaticBody3D" parent_id_path=PackedInt32Array(192273160, 2124921856) index="1" unique_id=2046027508]
-shape = SubResource("BoxShape3D_rblvx")
+shape = SubResource("BoxShape3D_k7f0c")
 
 [node name="SceneChangeTrigger" parent="Exits/LeftPath" parent_id_path=PackedInt32Array(192273160) index="2" unique_id=219025603]
 destination_scene = "res://world/biomes/coral_valley/map/room_22.tscn"
 
 [node name="CollisionShape3D" parent="Exits/LeftPath/SceneChangeTrigger" index="0" unique_id=482012259]
-shape = SubResource("BoxShape3D_6kda4")
+shape = SubResource("BoxShape3D_fryp0")
 
 [node name="Sprite3D" parent="Environment/BaseGround" parent_id_path=PackedInt32Array(858705461) index="0" unique_id=516185212]
 transform = Transform3D(0.995455, 0, 0, 0, 0, 1, 0, -1.265182, 0, 0.034864, 0.084, 0.753676)
@@ -396,26 +393,26 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.96115, 0.21008015, 0.58610
 
 [node name="TopRight" parent="ChestBarrels" index="0" unique_id=210616577 instance=ExtResource("chest_barrel")]
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -4.70467, 0.050000012, -6.949838)
-bullet_speed = Object(RayCast3D,"unique_name_in_owner":false,"process_mode":0,"process_priority":0,"process_physics_priority":0,"process_thread_group":0,"physics_interpolation_mode":0,"auto_translate_mode":0,"editor_description":"","transform":Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.9),"rotation_edit_mode":0,"rotation_order":2,"top_level":false,"visible":true,"visibility_parent":NodePath(""),"enabled":false,"exclude_parent":true,"target_position":Vector3(0, -1.5, 0),"collision_mask":1,"hit_from_inside":false,"hit_back_faces":true,"collide_with_areas":false,"collide_with_bodies":true,"debug_shape_custom_color":Color(0, 0, 0, 1),"debug_shape_thickness":2,"script":null)
-
-bullet_visual_scale = Object(Node,"unique_name_in_owner":false,"process_mode":0,"process_priority":0,"process_physics_priority":0,"process_thread_group":0,"physics_interpolation_mode":0,"auto_translate_mode":0,"editor_description":"","script":Resource("res://core/state_machine/fsm.gd"))
-
-ink_hit = Object(Node,"unique_name_in_owner":false,"process_mode":0,"process_priority":0,"process_physics_priority":0,"process_thread_group":0,"physics_interpolation_mode":0,"auto_translate_mode":0,"editor_description":"","script":Resource("res://gameplay/enemies/barrel/states/elite_barrel_idle.gd"),"is_terminal":false)
-
+point_blank_radius = 4.8
+point_blank_arc_degrees = 110.0
+slam_trigger_radius = 3.6
+slam_radius = 4.9
+slam_cooldown = 4.5
+slam_push_multiplier = 2.0
 
 [node name="BottomRight" parent="ChestBarrels" index="1" unique_id=150459023 instance=ExtResource("chest_barrel")]
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -4.7181625, 0.050000012, 8.371137)
-bullet_speed = Object(RayCast3D,"unique_name_in_owner":false,"process_mode":0,"process_priority":0,"process_physics_priority":0,"process_thread_group":0,"physics_interpolation_mode":0,"auto_translate_mode":0,"editor_description":"","transform":Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.9),"rotation_edit_mode":0,"rotation_order":2,"top_level":false,"visible":true,"visibility_parent":NodePath(""),"enabled":false,"exclude_parent":true,"target_position":Vector3(0, -1.5, 0),"collision_mask":1,"hit_from_inside":false,"hit_back_faces":true,"collide_with_areas":false,"collide_with_bodies":true,"debug_shape_custom_color":Color(0, 0, 0, 1),"debug_shape_thickness":2,"script":null)
-
-bullet_visual_scale = Object(Node,"unique_name_in_owner":false,"process_mode":0,"process_priority":0,"process_physics_priority":0,"process_thread_group":0,"physics_interpolation_mode":0,"auto_translate_mode":0,"editor_description":"","script":Resource("res://core/state_machine/fsm.gd"))
-
-ink_hit = Object(Node,"unique_name_in_owner":false,"process_mode":0,"process_priority":0,"process_physics_priority":0,"process_thread_group":0,"physics_interpolation_mode":0,"auto_translate_mode":0,"editor_description":"","script":Resource("res://gameplay/enemies/barrel/states/elite_barrel_idle.gd"),"is_terminal":false)
-
+point_blank_radius = 4.8
+point_blank_arc_degrees = 110.0
+slam_trigger_radius = 3.6
+slam_radius = 4.9
+slam_cooldown = 4.5
+slam_push_multiplier = 2.0
 
 [node name="RoomAtmosphere" parent="." index="11" unique_id=1371848695 instance=ExtResource("atmosphere")]
 
 [node name="Vintage" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1371848695, 1300233738) index="0" unique_id=1611482802]
-material = SubResource("ShaderMaterial_kw6rn")
+material = SubResource("ShaderMaterial_8jucn")
 
 [node name="WindAndLeaves" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1371848695, 1300233738) index="1" unique_id=1448896067]
 leaf_count = 14

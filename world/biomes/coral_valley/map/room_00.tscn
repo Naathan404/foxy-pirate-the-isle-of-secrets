@@ -273,12 +273,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -1.5)
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0.252, 0)
 ground_shadow = true
 
-[node name="FireLight" parent="Campfire" index="4" unique_id=994038413]
-light_color = Color(1, 0.5957267, 0.23715116, 1)
-light_energy = 8.179801
-omni_range = 14.0
-base_energy = 8.0
-
 [node name="RoomAtmosphere" parent="." index="6" unique_id=1353554589 instance=ExtResource("atmosphere")]
 
 [node name="Vintage" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1353554589, 1300233738) index="0" unique_id=1611482802]
@@ -295,6 +289,7 @@ trail_color = Color(0.78, 0.95, 0.94, 0.4)
 
 [node name="CampfireEmbers" parent="." index="7" unique_id=928434135 instance=ExtResource("campfire_embers")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.652, 1.4)
+emitting = false
 
 [node name="Scenery" type="Node3D" parent="." index="8" unique_id=2024249482]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)

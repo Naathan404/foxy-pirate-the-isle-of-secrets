@@ -1,55 +1,56 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bjql7gq54456c"]
 
-[ext_resource type="Script" path="res://world/gimmick/raid/raid_boulder_gate.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://d2n1xyua5t50x" path="res://assets/sprites/biomes/coral_valley/stone.png" id="2_stone"]
+[ext_resource type="Script" uid="uid://du7cecovqja8y" path="res://world/gimmick/raid/raid_boulder_gate.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://cvwy13xri6twp" path="res://assets/sprites/biomes/general/rock/rock_spire.png" id="2_4kqx5"]
+[ext_resource type="Texture2D" uid="uid://c4k6gpxgr6rmn" path="res://assets/sprites/biomes/general/rock/rock_layered.png" id="3_j8um8"]
+[ext_resource type="Texture2D" uid="uid://b3cdrwa8nowde" path="res://assets/sprites/biomes/general/rock/rock_large.png" id="4_y00e8"]
 
 [sub_resource type="BoxShape3D" id="BlockerShape"]
 size = Vector3(3.5, 4, 9)
 
-[node name="RaidBoulderGate" type="Node3D"]
+[node name="RaidBoulderGate" type="Node3D" unique_id=1301269729]
 script = ExtResource("1_script")
 
-[node name="Blocker" type="StaticBody3D" parent="."]
-collision_layer = 1
+[node name="Blocker" type="StaticBody3D" parent="." unique_id=348695884]
 collision_mask = 0
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Blocker"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Blocker" unique_id=593611512]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 shape = SubResource("BlockerShape")
 disabled = true
 
-[node name="BoulderNorth" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
+[node name="BoulderNorth" type="Node3D" parent="." unique_id=1156121464]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.7592955)
 
-[node name="Sprite3D" type="Sprite3D" parent="BoulderNorth"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, 0)
-pixel_size = 0.0035
+[node name="Sprite3D" type="Sprite3D" parent="BoulderNorth" unique_id=2025099086]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3856821, 1.7590011, 0)
 billboard = 1
 shaded = true
 alpha_cut = 1
 texture_filter = 0
-texture = ExtResource("2_stone")
+texture = ExtResource("2_4kqx5")
 
-[node name="BoulderCenter" type="Node3D" parent="."]
+[node name="BoulderCenter" type="Node3D" parent="." unique_id=615668984]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0, 0)
 
-[node name="Sprite3D" type="Sprite3D" parent="BoulderCenter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.29, 0)
-pixel_size = 0.0042
+[node name="Sprite3D" type="Sprite3D" parent="BoulderCenter" unique_id=1804806132]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3549571, 0)
+pixel_size = 0.008
 billboard = 1
 shaded = true
 alpha_cut = 1
 texture_filter = 0
-texture = ExtResource("2_stone")
+texture = ExtResource("3_j8um8")
 
-[node name="BoulderSouth" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
+[node name="BoulderSouth" type="Node3D" parent="." unique_id=1449880590]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4.307399)
 
-[node name="Sprite3D" type="Sprite3D" parent="BoulderSouth"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, 0)
-pixel_size = 0.0035
+[node name="Sprite3D" type="Sprite3D" parent="BoulderSouth" unique_id=1657725437]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32859516, 1.3952974, 0.0025048256)
+flip_h = true
+pixel_size = 0.0057
 billboard = 1
 shaded = true
 alpha_cut = 1
 texture_filter = 0
-texture = ExtResource("2_stone")
+texture = ExtResource("4_y00e8")

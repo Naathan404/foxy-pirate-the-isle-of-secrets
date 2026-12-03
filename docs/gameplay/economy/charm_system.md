@@ -401,7 +401,7 @@ Collision shape vẫn giữ nhiệm vụ hit detection; VFX không quyết đị
 | Crescent Cleave | Tái sử dụng `MeleeSlashVFX` cho vệt chém 180 độ, lõi sáng và vệt phụ. Hit đầu mỗi lần cast gọi global hitstop 80 ms, rung 8 px. |
 | Shadow Lunge | Vệt năng lượng tím theo quãng lướt, dải bóng ma Foxy để lại dọc đường, vòng nổ bóng tối ở đầu và cuối. Mỗi quái trúng: vết chém tím ngang qua, hitstop cục bộ. Quái đầu tiên: rung 6,5 px, chớp tím. Kết thúc có trúng: hitstop toàn cục 50 ms và sóng khúc xạ. |
 | Buckshot Salvo | Viên đạn to (2 đơn vị) kéo vệt lửa `Fire_Trail`. Phát bắn: phụt nòng lớn, vòng nổ cam quanh Foxy, rung 6 px, chớp cam, sóng khúc xạ. Mỗi viên trúng: spark/mảnh đạn và hitstop cục bộ; viên trúng đầu tiên thêm rung 7 px và hitstop toàn cục 40 ms. |
-| Tide Grapple | Móc thép phóng ra cùng dây xích có mắt kim loại. Trúng: flash bám, dây căng theo mục tiêu đang bị kéo rồi thu về. Hụt: móc rỗng chúc xuống, dây chùng và thu về, không có flash trúng. |
+| Tide Grapple | Móc thép phóng ra cùng dây xích có mắt kim loại, bọc dòng thủy triều (xem `TideGrappleFx`). Trúng: nổ nước, dây căng theo mục tiêu đang bị kéo rồi thu về. Hụt: móc rỗng chúc xuống, dây chùng và thu về, không có flash trúng. |
 | Abyssal Whirlpool | Xoáy nước ba nhánh phủ vùng hút 6 đơn vị, giọt nước bị hút từ mép vào, một vòng sáng hơn đánh dấu vùng nổ 3,5. Camera rung nhẹ liên tục, mạnh dần. Nổ: cột nước phun, sóng khúc xạ, chớp xanh, rung 9 px; hitstop 80 ms chỉ khi có damage thực tế. |
 | Dead Man's Anchor | Sprite mỏ neo rơi xuống điểm đặt. Phím gọi về hiện cạnh ô trang bị. Viền lam rút theo chiều kim đồng hồ từ đỉnh ô, theo đúng phần thời gian gọi về còn lại. Sau 2,5 s còn nửa chu vi. Gọi về thành công hoặc hết 5 s thì ô chuyển sang cooldown. Khi gọi về, hiện đường sáng và burst. |
 | Dead Man's Salute | Khi giữ: vòng tia nắng vàng bám theo Foxy, mở rộng đúng bán kính, lấp đầy theo lực tụ (đầy sau 2,5 s), tia sáng hút từ mép vào; tiếng tick cao dần và rung nhẹ theo nhịp. Khi thả: vòng nổ bung đúng bán kính, mảnh vàng văng ra, chớp vàng, sóng khúc xạ; rung, độ chớp và hitstop tăng theo lực tụ. |
@@ -413,13 +413,29 @@ Các charm còn lại cũng có phản hồi qua `CharmFeel`:
 | Crescent Cleave | Tiếng vung và rung 2,5 px khi chém; cú trúng đầu thêm chớp vàng và sóng khúc xạ. |
 | Glacial Spikes | Rung 4,5 px và tiếng khi dậm; cú trúng đầu thêm chớp băng và hitstop 40 ms. |
 | Meteor Strike | Mỗi lần rơi: vòng nổ lửa đúng bán kính cháy, rung 5 px, sóng khúc xạ; trúng lần đầu thêm chớp cam. |
-| Tide Grapple | Trúng: nổ nhỏ ở mỏ neo, rung 5 px, chớp xanh, hitstop cục bộ 60 ms. |
+| Tide Grapple | Xem mục **Tide Grapple** bên dưới. |
 | Dead Man's Anchor | Neo cắm: vòng nước nhỏ và rung. Gọi về: vòng nước ở điểm đến, rung, chớp xanh, sóng khúc xạ. |
 | Devil Contract | Kích hoạt: vòng nổ đỏ, rung 6 px, chớp đỏ, sóng khúc xạ toàn màn hình. |
 | Double Strike | Proc: chớp vàng tại mục tiêu, hitstop cục bộ, rung 4 px. |
 | Backstabber | Proc: vết chém tím ngang lưng mục tiêu, hitstop cục bộ, rung 3 px. |
 | Life Steal | Hồi máu: vòng xanh lá quanh Foxy. |
 | Momentum Strike | Nạp: vòng xanh quanh Foxy. Đòn được tăng: rung 3 px. |
+
+**Tide Grapple** (charm đầu tiên người chơi nhận) có lớp trình diễn riêng `TideGrappleFx`
+(`gameplay/charms/active/tide_grapple_fx.gd`; chỉ hình, âm và rung, không đổi sát thương hay
+nhịp kéo):
+
+| Lúc | Hiệu ứng |
+| --- | --- |
+| Phóng | Vòng sóng dưới chân, nước văng ngược, lóe sáng ở tay, rung 4 px, khúc xạ nhỏ, tiếng vút và nước |
+| Bay | Hai dòng nước xoắn quanh xích có xung năng lượng, hào quang, vệt đuôi và đèn xanh ở móc, bọt văng, gợn sóng trên đất dọc đường bay |
+| Móc trúng quái | Hitstop toàn cục 75 ms, rung 10 px, chớp xanh, sóng khúc xạ, vương miện nước, hai vòng sóng, ấn mỏ neo, tia chữ thập, đèn chớp, hơn 100 giọt nước; xích rung bần bật |
+| Móc địa hình / vật phá được | Như trên, nhẹ hơn (hitstop 45 ms) |
+| Kéo | Foxy để lại bóng ảnh xanh và vệt sóng; quái bị kéo cày bọt nước |
+| Tới nơi | Cú đáp: vòng sóng, cột nước, rung 6 px, khúc xạ |
+| Thu về / hụt | Móc hụt đập nước nhẹ; móc về tay lóe nhỏ và tiếng chốt |
+
+Shader đi kèm: `tide_ribbon`, `tide_ripple`, `tide_splash`, `tide_chain`.
 
 Phản hồi va chạm dùng chung qua `CharmFeel` (`gameplay/charms/active/charm_feel.gd`): `shake`, `hitstop`, `local_hitstop`, `flash` (chớp màu qua `CombatScreenFlash` của Foxy, nhóm `combat_screen_flash`), `shockwave` và `sound`. Mỗi lệnh tự bỏ qua khi thiếu autoload hoặc lớp chớp (test headless).
 
@@ -481,6 +497,11 @@ trong 120 ms được gộp về mặt trình bày để tránh chồng animatio
 | Double Strike | `DOUBLE!` sau hit gây damage có kết quả proc thành công. |
 | Backstabber | `BACKSTAB` sau hit gây damage được áp dụng bonus đánh sau lưng. |
 | Chaos Collector | Mỗi hit thực sự cộng được CP: đốm Chaos (`ChaosMotesVfx`) bay từ quái về Foxy, và ô HUD nảy nhẹ với chữ nhỏ `+2 CP` cộng dồn khi đánh liên tiếp trong 0,9 s (signal `gain_ticked`, nhóm Gain tick của scene). Hit đưa thanh từ chưa đầy sang đầy chỉ hiện `CHAOS READY`. Thanh đã đầy thì không có phản hồi. |
+
+Chaos Collector dùng tím `#b875ff` cho đốm hút, phản hồi `+CP` / `CHAOS READY` và
+accent lúc mở khóa. Đốm có lõi lavender, viền tím đậm và quầng xoáy nhẹ, giữ đường
+bay cong về Foxy và co nhỏ lúc hấp thụ. Đây chỉ là presentation; CP vẫn cộng ngay
+khi hit được xác nhận.
 
 Fortune Leaf chớp xanh ở pickup khi chính phần tăng xác suất tạo ra lượt rơi. Crimson Band chỉ báo BLEED khi bắt đầu chuỗi trên một mục tiêu. Momentum Strike và Skull Cracker báo lúc nạp và lúc gây choáng.
 

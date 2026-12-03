@@ -81,6 +81,9 @@ var speed_boost_remaining: float = 0.0
 var pending_free_dash: bool = false
 var pending_free_dash_direction: Vector3 = Vector3.ZERO
 var blocked: bool = false
+## World direction a cutscene walks Foxy in while `blocked` keeps the player's input out. Its
+## length scales the run speed (0.5 walks at half speed). Zero (the default): she stands still.
+var scripted_move_direction: Vector3 = Vector3.ZERO
 ## Set while Foxy drops into the void and the screen closes; see begin_void_fall.
 var falling_into_void: bool = false
 ## Applied by environmental surfaces to ordinary ground movement only.
@@ -89,6 +92,9 @@ var environment_move_speed_multiplier: float = 1.0
 var environment_dash_distance_multiplier: float = 1.0
 var environment_is_water: bool = false
 var potion_selection_active: bool = false
+## Scene-local lesson gates; ordinary rooms allow every action by default.
+var tutorial_active: bool = false
+var tutorial_actions: PackedStringArray = []
 var _snare_move_speed_multiplier: float = 1.0
 var _environment_push_direction := Vector3.ZERO
 var _environment_push_speed := 0.0
@@ -105,8 +111,8 @@ var _debug_hud := PlayerDebugHud.new(self)
 @onready var fsm: Fsm = $FSM
 @onready var charm_registry: CharmRegistry = get_node_or_null("CharmSocketManager/CharmRegistry")
 
-@onready var stamina_label: Label = get_node_or_null("TestHUD/SP")
-@onready var hp_label: Label = get_node_or_null("TestHUD/HP")
+#@onready var stamina_label: Label = get_node_or_null("TestHUD/SP")
+#@onready var hp_label: Label = get_node_or_null("TestHUD/HP")
 @onready var debug_grant_charms_button: Button = get_node_or_null("TestHUD/DebugGrantAllCharms")
 @onready var debug_scene_label: Label = get_node_or_null("TestHUD/Scene")
 
@@ -143,13 +149,13 @@ func _setup_stats() -> void:
 		chaos.init(data.max_chaos)
 		combat_activity.connect(chaos.notify_combat_activity)
 	if is_instance_valid(hp):
-		hp.hp_changed.connect(_on_hp_changed)
+		#hp.hp_changed.connect(_on_hp_changed)
 		hp.damaged.connect(_on_damaged)
 		hp.died.connect(die)
 		hp.init(data.max_hp)
 
 	if is_instance_valid(stamina):
-		stamina.stamina_changed.connect(_on_stamina_changed)
+		#stamina.stamina_changed.connect(_on_stamina_changed)
 		stamina.init(
 			data.max_sp,
 			data.stamina_regen_rate,
@@ -221,14 +227,14 @@ func _on_weapon_damage_dealt(damage: DamageContext, target: Node, applied_hp: fl
 		chaos.gain(damage.chaos_gain)
 
 
-func _on_stamina_changed(amount: float, maximum: float) -> void:
-	if is_instance_valid(stamina_label):
-		stamina_label.text = "SP: " + str(int(amount)) + "/" + str(int(maximum))
-
-
-func _on_hp_changed(amount: float, maximum: float) -> void:
-	if is_instance_valid(hp_label):
-		hp_label.text = "HP: %s / %s" % [String.num(amount, 2), String.num(maximum, 2)]
+#func _on_stamina_changed(amount: float, maximum: float) -> void:
+	#if is_instance_valid(stamina_label):
+		#stamina_label.text = "SP: " + str(int(amount)) + "/" + str(int(maximum))
+#
+#
+#func _on_hp_changed(amount: float, maximum: float) -> void:
+	#if is_instance_valid(hp_label):
+		#hp_label.text = "HP: %s / %s" % [String.num(amount, 2), String.num(maximum, 2)]
 
 
 func _on_damaged(_applied_hp: float) -> void:
@@ -434,7 +440,7 @@ func _physics_process(delta: float) -> void:
 	if get_node("/root/HitstopController").is_frozen(self):
 		return
 
-	if blocked:
+	if blocked and scripted_move_direction.is_zero_approx():
 		return
 
 	fsm._update(delta)
@@ -481,15 +487,19 @@ func _read_input() -> void:
 	if is_gameplay_input_blocked():
 		if not potion_selection_active:
 			clear_gameplay_input()
+		if blocked and not dead:
+			move_direction = scripted_move_direction
 		return
 	if dead or is_instance_valid(_casting_charm):
 		return
-	attack_held = Input.is_action_pressed(attack_action)
+	attack_held = is_action_allowed(attack_action) and Input.is_action_pressed(attack_action)
 	var secondary_blocked: bool = (
 		is_instance_valid(potion_selector) and potion_selector.blocks_secondary_attack()
 	)
 	secondary_attack_held = (
-		not secondary_blocked and Input.is_action_pressed(secondary_attack_action)
+		not secondary_blocked
+		and is_action_allowed(secondary_attack_action)
+		and Input.is_action_pressed(secondary_attack_action)
 	)
 	if (
 		not is_instance_valid(potion_selector)
@@ -497,9 +507,15 @@ func _read_input() -> void:
 		and is_instance_valid(potion)
 	):
 		potion.swap_potions()
-	if Input.is_action_just_pressed("potion") and is_instance_valid(potion):
+	if (
+		is_action_allowed(&"potion")
+		and Input.is_action_just_pressed("potion")
+		and is_instance_valid(potion)
+	):
 		potion.use_equipped_potion()
 	var input_vector := Input.get_vector("left", "right", "up", "down")
+	if not is_action_allowed(&"move"):
+		input_vector = Vector2.ZERO
 	# Đổi WASD sang hướng trong thế giới theo góc camera
 	var right := Vector3.RIGHT
 	var back := Vector3.BACK
@@ -594,6 +610,8 @@ func _get_active_camera() -> Camera3D:
 
 
 func request_dash() -> void:
+	if not is_action_allowed(dash_action):
+		return
 	if dead or is_gameplay_input_blocked() or is_charm_casting():
 		return
 	if is_dash_blocked():
@@ -604,6 +622,9 @@ func request_dash() -> void:
 
 
 func request_attack(action: StringName = &"normal") -> void:
+	var input_action := attack_action if action == &"normal" else secondary_attack_action
+	if not is_action_allowed(input_action):
+		return
 	if not dead and not is_gameplay_input_blocked() and not is_charm_casting():
 		pending_attack_action = action
 		attack_requested = true
@@ -665,6 +686,10 @@ func can_start_weapon_attack() -> bool:
 	if dead or is_charm_casting() or not is_on_floor():
 		return false
 	return _are_fsm_states_allowed(["idle", "run", "attack"])
+
+
+func is_action_allowed(action: StringName) -> bool:
+	return not tutorial_active or String(action) in tutorial_actions
 
 
 func _are_fsm_states_allowed(allowed_states: Array[String]) -> bool:

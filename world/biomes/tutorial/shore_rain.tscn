@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://world/biomes/tutorial/shore_rain.gdshader" id="rain"]
+
+[sub_resource type="Gradient" id="Fade"]
+offsets = PackedFloat32Array(0, 0.08, 0.8, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="FadeTexture"]
+gradient = SubResource("Fade")
+
+[sub_resource type="ParticleProcessMaterial" id="RainProcess"]
+emission_shape = 3
+emission_box_extents = Vector3(20, 0.2, 34)
+direction = Vector3(-0.12, -1, 0.04)
+spread = 3.0
+initial_velocity_min = 8.0
+initial_velocity_max = 10.0
+gravity = Vector3(0, -1, 0)
+scale_min = 0.75
+scale_max = 1.2
+color_ramp = SubResource("FadeTexture")
+
+[sub_resource type="ShaderMaterial" id="RainMaterial"]
+shader = ExtResource("rain")
+
+[sub_resource type="QuadMesh" id="RainStreak"]
+material = SubResource("RainMaterial")
+size = Vector2(0.035, 0.5)
+
+[node name="ShoreRain" type="GPUParticles3D"]
+cast_shadow = 0
+amount = 1100
+lifetime = 1.1
+preprocess = 1.1
+fixed_fps = 60
+local_coords = false
+visibility_aabb = AABB(-23, -14, -37, 46, 16, 74)
+process_material = SubResource("RainProcess")
+draw_pass_1 = SubResource("RainStreak")

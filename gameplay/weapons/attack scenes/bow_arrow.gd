@@ -4,6 +4,8 @@ extends WeaponAttack
 const SPRITE_FEEDBACK: Script = preload("res://gameplay/weapons/dagger_sprite_feedback.gd")
 const IMPACT_SOUND: AudioStream = preload("res://assets/audio/combat/bow_impact.wav")
 const CURVE_SAMPLES: int = 32
+const SWEEP_CONTACT_MARGIN: float = 0.002
+const MAX_SWEEP_CONTACTS: int = 64
 const STORM_BURST: PackedScene = preload("res://gameplay/weapons/stormstring_burst.tscn")
 const STORM_PARTICLES: PackedScene = preload(
 	"res://gameplay/weapons/stormstring_flight_particles.tscn"
@@ -15,8 +17,8 @@ const STORM_PARTICLES: PackedScene = preload(
 @export_range(0.1, 10.0, 0.1) var lifetime: float = 4.0
 
 @export_group("Low Destructible Sweep")
-## Breakable props shorter than the flight height are caught by a vertical sweep from the
-## shooter's floor up to the arrow, so grass, logs and shells are never flown over.
+## Breakable props and landed crab eggs are caught from the shooter's floor up to the arrow,
+## so low targets are not missed solely because of the bow's release height.
 @export_range(0.02, 1.0, 0.01, "suffix:m") var low_sweep_width: float = 0.14
 ## Reaches slightly below the shooter's feet for props sitting on a lower patch of floor.
 @export_range(0.0, 1.0, 0.01, "suffix:m") var low_sweep_floor_margin: float = 0.2
@@ -57,9 +59,8 @@ var hit_particles_scene: PackedScene = preload("res://gameplay/weapons/bow_hit_p
 @export_group("Trail")
 @export var trail_scene: PackedScene = preload("res://gameplay/weapons/bow_energy_trail.tscn")
 ## Blue fire ribbon behind every arrow, charged or not. Empty disables it.
-@export var fire_trail_scene: PackedScene = preload(
-	"res://assets/vfx/fire_trails/Blue_Fire_Trail.tscn"
-)
+@export
+var fire_trail_scene: PackedScene = preload("res://assets/vfx/fire_trails/Blue_Fire_Trail.tscn")
 ## The fire trail is authored for slow, large effects; these shrink it to arrow size.
 @export_range(0.05, 1.0, 0.01) var fire_trail_width_scale: float = 0.5
 @export_range(0.05, 1.0, 0.01) var fire_trail_time_scale: float = 0.24
@@ -107,6 +108,7 @@ var _sprite_offset: Vector3
 var _homing_target: Node3D
 var _had_homing_target: bool = false
 
+@onready var _arrow_shape: CollisionShape3D = $HitBox/CollisionShape3D
 @onready var _sprite: Sprite3D = $Sprite3D
 @onready var _sprite_scale: Vector3 = _sprite.scale
 
@@ -183,19 +185,16 @@ func _physics_process(delta: float) -> void:
 	var progress := _progress_at_distance(_travelled + distance)
 	var destination := _start.bezier_interpolate(_control, _control_end, _end, progress)
 	if distance > 0.0:
-		var query := PhysicsRayQueryParameters3D.create(
-			global_position, destination, CombatLayers.WORLD | CombatLayers.ENEMY_HURTBOX
-		)
-		query.collide_with_areas = true
-		if context.actor is CollisionObject3D:
-			query.exclude = [(context.actor as CollisionObject3D).get_rid()]
-		var collision := get_world_3d().direct_space_state.intersect_ray(query)
-		var low_prop := _sweep_low_destructible(destination)
-		if not low_prop.is_empty() and (
-			collision.is_empty()
-			or (
-				global_position.distance_squared_to(low_prop.position)
-				< global_position.distance_squared_to(collision.position)
+		var collision := _sweep_arrow(destination)
+		var low_prop := _sweep_low_target(destination)
+		if (
+			not low_prop.is_empty()
+			and (
+				collision.is_empty()
+				or (
+					global_position.distance_squared_to(low_prop.position)
+					< global_position.distance_squared_to(collision.position)
+				)
 			)
 		):
 			collision = low_prop
@@ -223,8 +222,61 @@ func _physics_process(delta: float) -> void:
 		_expire_projectile()
 
 
-## Returns {collider, position} for the nearest DestructibleProp HurtBox below this step.
-func _sweep_low_destructible(destination: Vector3) -> Dictionary:
+## Sweep the actual arrow volume, including initial overlaps and the final flight step.
+## Area3D overlap signals arrive too late when an arrow expires in the same frame.
+func _sweep_arrow(destination: Vector3) -> Dictionary:
+	var motion := destination - global_position
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = _arrow_shape.shape
+	query.transform = _arrow_shape.global_transform
+	query.collision_mask = CombatLayers.WORLD | CombatLayers.ENEMY_HURTBOX
+	query.collide_with_areas = true
+	query.margin = SWEEP_CONTACT_MARGIN
+	if context.actor is CollisionObject3D:
+		query.exclude = [(context.actor as CollisionObject3D).get_rid()]
+	var space := get_world_3d().direct_space_state
+	for _contact in range(MAX_SWEEP_CONTACTS):
+		query.transform = _arrow_shape.global_transform
+		query.motion = Vector3.ZERO
+		var fraction := 0.0
+		var overlaps := space.intersect_shape(query, MAX_SWEEP_CONTACTS)
+		if overlaps.is_empty():
+			query.motion = motion
+			var fractions := space.cast_motion(query)
+			if fractions[0] >= 1.0:
+				return {}
+			fraction = fractions[1]
+			query.transform.origin += motion * fraction
+			query.motion = Vector3.ZERO
+			overlaps = space.intersect_shape(query, MAX_SWEEP_CONTACTS)
+		var excluded := query.exclude.duplicate()
+		for overlap in overlaps:
+			var hurtbox := overlap.collider as HurtBox
+			if (
+				hurtbox != null
+				and (
+					not hurtbox.enabled
+					or not is_instance_valid(hurtbox.actor)
+					or hurtbox.actor == context.actor
+					or hurtbox.team == context.team
+				)
+			):
+				excluded.append(hurtbox.get_rid())
+				continue
+			var contact := space.get_rest_info(query)
+			return {
+				"collider": overlap.collider,
+				"position": global_position + motion * fraction,
+				"normal": contact.get("normal", -motion.normalized()),
+			}
+		if excluded == query.exclude:
+			return {}
+		query.exclude = excluded
+	return {}
+
+
+## Returns {collider, position} for the nearest breakable prop or landed egg below this step.
+func _sweep_low_target(destination: Vector3) -> Dictionary:
 	var motion := destination - global_position
 	var height := global_position.y - _floor_height
 	var horizontal := Vector3(motion.x, 0.0, motion.z)
@@ -246,7 +298,13 @@ func _sweep_low_destructible(destination: Vector3) -> Dictionary:
 	var nearest_along := INF
 	for result in get_world_3d().direct_space_state.intersect_shape(query):
 		var hurtbox := result.collider as HurtBox
-		if hurtbox == null or not hurtbox.actor is DestructibleProp:
+		if (
+			hurtbox == null
+			or not hurtbox.enabled
+			or not is_instance_valid(hurtbox.actor)
+			or hurtbox.team == context.team
+			or not (hurtbox.actor is DestructibleProp or hurtbox.actor is CrabEgg)
+		):
 			continue
 		var along := heading.dot(hurtbox.global_position - global_position)
 		if along < nearest_along:
@@ -312,10 +370,15 @@ func _find_homing_target() -> Node3D:
 
 
 func _is_homing_target_valid(target: Node3D) -> bool:
-	if not is_instance_valid(target) or target.is_queued_for_deletion() or not target.is_inside_tree():
+	if (
+		not is_instance_valid(target)
+		or target.is_queued_for_deletion()
+		or not target.is_inside_tree()
+	):
 		return false
 	if target is EnemyBase:
-		return not (target as EnemyBase).dead
+		var enemy := target as EnemyBase
+		return not enemy.dead and is_instance_valid(enemy.hurtbox) and enemy.hurtbox.enabled
 	return target.is_in_group("training_dummy")
 
 
@@ -345,7 +408,10 @@ func _update_homing(delta: float) -> void:
 	_control = e
 	_control_end = c
 	var target_position := _homing_target.global_position
-	target_position.y = _start.y
+	if _homing_target is EnemyBase:
+		target_position = (_homing_target as EnemyBase).hurtbox.global_position
+	else:
+		target_position.y = _start.y
 	var new_end := _end.lerp(target_position, 1.0 - exp(-homing_tracking_speed * maxf(delta, 0.0)))
 	_control_end += (new_end - _end) * 0.5
 	_end = new_end

@@ -27,7 +27,9 @@ func burst_from_sprite(source: Sprite3D, settings: FragmentSettings) -> void:
 	if source == null or source.texture == null:
 		queue_free()
 		return
-	var image := source.texture.get_image()
+	# AtlasTexture.get_image() crops before decompressing and fails on VRAM imports.
+	var atlas := source.texture as AtlasTexture
+	var image := atlas.atlas.get_image() if atlas != null else source.texture.get_image()
 	if image == null or image.is_empty():
 		queue_free()
 		return
@@ -35,6 +37,11 @@ func burst_from_sprite(source: Sprite3D, settings: FragmentSettings) -> void:
 		push_warning("DestructibleFragments: cannot read the source texture's alpha")
 		queue_free()
 		return
+	if atlas != null:
+		var region := atlas.region
+		if region.size == Vector2.ZERO:
+			region.size = image.get_size()
+		image = image.get_region(Rect2i(region))
 	var frame_size := Vector2i(
 		image.get_width() / maxi(1, source.hframes), image.get_height() / maxi(1, source.vframes)
 	)
@@ -55,7 +62,10 @@ func burst_from_sprite(source: Sprite3D, settings: FragmentSettings) -> void:
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_texture = source.texture
+	# Keep the imported GPU texture; map fragment UVs into its atlas region directly.
+	material.albedo_texture = atlas.atlas if atlas != null else source.texture
+	var texture_origin := atlas.region.position if atlas != null else Vector2.ZERO
+	var texture_size := Vector2i(material.albedo_texture.get_size())
 	material.albedo_color = source.modulate
 	for index in settings.count:
 		var center := _pick_opaque_center(image, frame_origin, frame_size, settings.alpha_threshold)
@@ -67,9 +77,9 @@ func burst_from_sprite(source: Sprite3D, settings: FragmentSettings) -> void:
 		)
 		var piece := MeshInstance3D.new()
 		piece.mesh = _make_piece_mesh(
-			center,
+			center + texture_origin,
 			diameter,
-			image.get_size(),
+			texture_size,
 			pixel_scale_x,
 			pixel_scale_y,
 			source.flip_h,

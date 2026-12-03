@@ -15,7 +15,7 @@
 [ext_resource type="Texture2D" uid="uid://dyhf4ywaf0lri" path="res://assets/ui/HUD_Fox/Weapons/Back_Button.png" id="12_back"]
 [ext_resource type="Texture2D" uid="uid://4cil6c50t34q" path="res://assets/ui/HUD_Fox/Weapons/Deco_2.png" id="13_deco"]
 [ext_resource type="Texture2D" uid="uid://uv2ybm75xqot" path="res://assets/ui/HUD_Fox/Avatar_.png" id="14_avatar"]
-[ext_resource type="Texture2D" uid="uid://8n16ih7xarfv" path="res://assets/sprites/npcs/silas/Silas.png" id="15_silas"]
+[ext_resource type="Script" path="res://gameplay/merchant/silas_portrait.gd" id="15_silas"]
 [ext_resource type="Texture2D" uid="uid://wkib6wfntnrp" path="res://assets/ui/silas_shop/PNG/31_lantern_hanging.png" id="16_lantern"]
 [ext_resource type="Texture2D" uid="uid://b05kh65o14823" path="res://assets/ui/silas_shop/PNG/26_small_currency_coin.png" id="17_coin"]
 [ext_resource type="Texture2D" uid="uid://ma2b3ksi5acq" path="res://assets/ui/HUD_Fox/Weapons/Weapon Skill_Log.png" id="18_purse"]
@@ -75,10 +75,6 @@ height = 256
 fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
-
-[sub_resource type="AtlasTexture" id="silas_portrait"]
-atlas = ExtResource("15_silas")
-region = Rect2(0, 474, 237, 237)
 
 [sub_resource type="AtlasTexture" id="line_left"]
 atlas = ExtResource("11_lines")
@@ -311,16 +307,15 @@ texture = ExtResource("14_avatar")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Portrait" type="TextureRect" parent="Root/Frame/Merchant" unique_id=1028484697]
+[node name="Portrait" type="Control" parent="Root/Frame/Merchant" unique_id=1028484697]
 layout_mode = 0
-offset_left = 78.0
-offset_top = 168.0
-offset_right = 222.0
-offset_bottom = 312.0
+offset_left = 58.0
+offset_top = 150.0
+offset_right = 246.0
+offset_bottom = 320.0
 tooltip_text = "Silas, dealer in goods nobody asks about"
-texture = SubResource("silas_portrait")
-expand_mode = 1
-stretch_mode = 5
+mouse_filter = 2
+script = ExtResource("15_silas")
 
 [node name="Lantern" type="TextureRect" parent="Root/Frame/Merchant" unique_id=67663064]
 layout_mode = 0
@@ -364,7 +359,7 @@ offset_right = 298.0
 offset_bottom = 470.0
 theme_type_variation = &"HeadingLabel"
 theme_override_colors/font_color = Color(0.96, 0.89, 0.77, 1)
-theme_override_font_sizes/font_size = 27
+theme_override_font_sizes/font_size = 29
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -419,7 +414,7 @@ unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 1
 theme_type_variation = &"NameLabel"
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 38
 text = "0"
 vertical_alignment = 1
 
@@ -461,7 +456,7 @@ offset_top = 112.0
 offset_right = 540.0
 offset_bottom = 156.0
 theme_type_variation = &"HeadingLabel"
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 36
 vertical_alignment = 1
 text_overrun_behavior = 3
 
@@ -476,7 +471,7 @@ offset_bottom = 149.0
 rotation = -0.035
 mouse_filter = 2
 theme_type_variation = &"BodyLabel"
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 21
 theme_override_styles/normal = SubResource("shipment_ink")
 text = "New shipment"
 horizontal_alignment = 1
@@ -505,7 +500,7 @@ stretch_mode = 5
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "0/0"
 vertical_alignment = 1
 
@@ -543,7 +538,7 @@ offset_bottom = 270.0
 theme_type_variation = &"BodyLabel"
 theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.07, 1)
 theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 25
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -607,7 +602,7 @@ offset_right = 394.0
 offset_bottom = 298.0
 mouse_filter = 1
 theme_type_variation = &"NameLabel"
-theme_override_font_sizes/font_size = 31
+theme_override_font_sizes/font_size = 33
 horizontal_alignment = 1
 vertical_alignment = 1
 text_overrun_behavior = 3
@@ -658,7 +653,7 @@ custom_minimum_size = Vector2(340, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"BodyLabel"
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -722,7 +717,7 @@ layout_mode = 2
 tooltip_text = "Trade one less"
 mouse_default_cursor_shape = 2
 theme_override_fonts/font = ExtResource("quantity_font")
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 21
 theme_override_styles/normal = SubResource("step_normal")
 theme_override_styles/pressed = SubResource("step_pressed")
 theme_override_styles/hover = SubResource("step_hover")
@@ -739,7 +734,7 @@ theme_override_styles/panel = SubResource("value_field")
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"BodyLabel"
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 21
 text = "1"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -751,7 +746,7 @@ layout_mode = 2
 tooltip_text = "Trade one more"
 mouse_default_cursor_shape = 2
 theme_override_fonts/font = ExtResource("quantity_font")
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 21
 theme_override_styles/normal = SubResource("step_normal")
 theme_override_styles/pressed = SubResource("step_pressed")
 theme_override_styles/hover = SubResource("step_hover")
@@ -763,7 +758,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"MutedLabel"
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 18
 horizontal_alignment = 1
 vertical_alignment = 1
 text_overrun_behavior = 3
@@ -787,7 +782,7 @@ stretch_mode = 5
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"NameLabel"
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 23
 text = "0"
 vertical_alignment = 1
 
@@ -800,7 +795,7 @@ custom_minimum_size = Vector2(176, 36)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_type_variation = &"ActionButton"
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 21
 text = "Buy"
 
 [node name="Feedback" type="Label" parent="Root/Frame/Page/Detail/TradeFooter/Content" unique_id=1386676741]
@@ -808,7 +803,7 @@ unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 1
 theme_type_variation = &"MutedLabel"
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 17
 horizontal_alignment = 1
 vertical_alignment = 1
 text_overrun_behavior = 3
@@ -881,7 +876,7 @@ offset_right = 560.0
 offset_bottom = 696.0
 tooltip_text = "Debug builds only: draw a new Buy stock"
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 20
 text = "Debug: Reroll Stock"
 
 [node name="BackButton" type="Button" parent="Root/Frame" unique_id=1938122050]

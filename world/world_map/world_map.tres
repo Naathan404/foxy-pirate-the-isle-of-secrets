@@ -3,31 +3,58 @@
 [ext_resource type="Script" uid="uid://dfmm50jw1q6y3" path="res://world/world_map/world_map_data.gd" id="1_world"]
 [ext_resource type="Script" uid="uid://c3rf1kro52a36" path="res://world/world_map/biome_map_data.gd" id="2_biome"]
 [ext_resource type="Script" uid="uid://bg4llfb5dpra8" path="res://world/world_map/room_map_data.gd" id="2_imd3g"]
+[ext_resource type="Texture2D" uid="uid://c0tbpgqb12y7a" path="res://assets/ui/map/regions/castaway_grove.png" id="art_castaway_grove"]
+[ext_resource type="Texture2D" uid="uid://501b854nc7qy" path="res://assets/ui/map/coral_rooms/coral.png" id="art_coral_coral"]
+[ext_resource type="Texture2D" uid="uid://c2uwwvsybj35i" path="res://assets/ui/map/coral_rooms/driftwood.png" id="art_coral_driftwood"]
+[ext_resource type="Texture2D" uid="uid://baavc5lgwexfq" path="res://assets/ui/map/coral_rooms/palm.png" id="art_coral_palm"]
+[ext_resource type="Texture2D" uid="uid://dfucb6fkdla38" path="res://assets/ui/map/coral_rooms/reef.png" id="art_coral_reef"]
+[ext_resource type="Texture2D" uid="uid://cemadvovavsvw" path="res://assets/ui/map/coral_rooms/tide.png" id="art_coral_tide"]
+[ext_resource type="Texture2D" uid="uid://ccf70yy8yr5s2" path="res://assets/ui/map/regions/coral_valley.png" id="art_coral_valley"]
+[ext_resource type="Texture2D" uid="uid://b1ca25yvh2sim" path="res://assets/ui/map/regions/frostwind_graveyard.png" id="art_frostwind_graveyard"]
+[ext_resource type="Texture2D" uid="uid://b3eloh1hktv67" path="res://assets/ui/map/regions/hub.png" id="art_hub"]
+[ext_resource type="Texture2D" uid="uid://couy7iyn78fsx" path="res://assets/ui/map/regions/misty_swamp.png" id="art_misty_swamp"]
+[ext_resource type="Texture2D" uid="uid://b02f1rn2v25aw" path="res://assets/ui/map/regions/smithy_mountain.png" id="art_smithy_mountain"]
 
 [sub_resource type="Resource" id="Resource_sv6s8"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/hub/map/castaway_cove.tscn"
+display_size = Vector2(3.8, 2.8)
+display_name = "Castaway Cove"
 safe_room = true
 exits = Dictionary[int, String]({
-1: "res://world/biomes/coral_valley/map/room_00.tscn"
+1: "res://world/biomes/coral_valley/map/room_00.tscn",
+2: "res://world/biomes/hub/map/castaway_grove.tscn"
 })
 
 [sub_resource type="Resource" id="Resource_4pkn2"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/hub/map/silas_tent.tscn"
-cell = Vector2i(0, -1)
-marker = 2
+cell = Vector2i(0, -2)
+display_name = "Silas Tent"
+marker = 3
 safe_room = true
 exits = Dictionary[int, String]({
 2: "res://world/biomes/hub/map/castaway_cove.tscn"
+})
+
+[sub_resource type="Resource" id="Resource_grove"]
+script = ExtResource("2_imd3g")
+scene_path = "res://world/biomes/hub/map/castaway_grove.tscn"
+cell = Vector2i(0, 2)
+display_name = "Castaway Grove"
+map_texture = ExtResource("art_castaway_grove")
+safe_room = true
+exits = Dictionary[int, String]({
+0: "res://world/biomes/hub/map/castaway_cove.tscn"
 })
 
 [sub_resource type="Resource" id="hub"]
 script = ExtResource("2_biome")
 biome_id = &"hub"
 display_name = "Castaway Cove"
+map_texture = ExtResource("art_hub")
 accent = Color(0.86, 0.71, 0.45, 1)
-rooms = Array[ExtResource("2_imd3g")]([SubResource("Resource_sv6s8"), SubResource("Resource_4pkn2")])
+rooms = Array[ExtResource("2_imd3g")]([SubResource("Resource_sv6s8"), SubResource("Resource_4pkn2"), SubResource("Resource_grove")])
 
 [sub_resource type="Resource" id="Resource_2wtv7"]
 script = ExtResource("2_imd3g")
@@ -115,6 +142,7 @@ exits = Dictionary[int, String]({
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_08.tscn"
 cell = Vector2i(16, 0)
+marker = 4
 exits = Dictionary[int, String]({
 3: "res://world/biomes/coral_valley/map/room_07.tscn"
 })
@@ -142,6 +170,7 @@ script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_11.tscn"
 cell = Vector2i(8, -1)
 exits = Dictionary[int, String]({
+0: "res://world/biomes/coral_valley/map/room_32.tscn",
 1: "res://world/biomes/coral_valley/map/room_12.tscn",
 2: "res://world/biomes/coral_valley/map/room_04.tscn"
 })
@@ -169,6 +198,7 @@ script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_14.tscn"
 cell = Vector2i(12, -1)
 exits = Dictionary[int, String]({
+0: "res://world/biomes/coral_valley/map/room_34.tscn",
 1: "res://world/biomes/coral_valley/map/room_15.tscn",
 3: "res://world/biomes/coral_valley/map/room_13.tscn"
 })
@@ -204,6 +234,7 @@ script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_18.tscn"
 cell = Vector2i(5, 1)
 exits = Dictionary[int, String]({
+1: "res://world/biomes/coral_valley/map/room_25.tscn",
 3: "res://world/biomes/coral_valley/map/room_17.tscn"
 })
 
@@ -211,9 +242,11 @@ exits = Dictionary[int, String]({
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_19.tscn"
 cell = Vector2i(8, 1)
+marker = 3
 exits = Dictionary[int, String]({
 0: "res://world/biomes/coral_valley/map/room_04.tscn",
-1: "res://world/biomes/coral_valley/map/room_20.tscn"
+1: "res://world/biomes/coral_valley/map/room_20.tscn",
+2: "res://world/biomes/coral_valley/map/room_27.tscn"
 })
 
 [sub_resource type="Resource" id="Resource_fv0e8"]
@@ -231,7 +264,8 @@ scene_path = "res://world/biomes/coral_valley/map/room_21.tscn"
 cell = Vector2i(10, 1)
 exits = Dictionary[int, String]({
 0: "res://world/biomes/coral_valley/map/room_05.tscn",
-1: "res://world/biomes/coral_valley/map/room_22.tscn"
+1: "res://world/biomes/coral_valley/map/room_22.tscn",
+2: "res://world/biomes/coral_valley/map/room_29.tscn"
 })
 
 [sub_resource type="Resource" id="Resource_sjb4i"]
@@ -249,6 +283,7 @@ scene_path = "res://world/biomes/coral_valley/map/room_23.tscn"
 cell = Vector2i(12, 1)
 exits = Dictionary[int, String]({
 1: "res://world/biomes/coral_valley/map/room_24.tscn",
+2: "res://world/biomes/coral_valley/map/room_31.tscn",
 3: "res://world/biomes/coral_valley/map/room_22.tscn"
 })
 
@@ -261,18 +296,114 @@ exits = Dictionary[int, String]({
 3: "res://world/biomes/coral_valley/map/room_23.tscn"
 })
 
+[sub_resource type="Resource" id="expedition_25"]
+script = ExtResource("2_imd3g")
+scene_path = "res://world/biomes/coral_valley/map/room_25.tscn"
+cell = Vector2i(6, 3)
+exits = Dictionary[int, String]({
+1: "res://world/biomes/coral_valley/map/room_26.tscn",
+3: "res://world/biomes/coral_valley/map/room_18.tscn"
+})
+
+[sub_resource type="Resource" id="expedition_26"]
+script = ExtResource("2_imd3g")
+scene_path = "res://world/biomes/coral_valley/map/room_26.tscn"
+cell = Vector2i(8, 3)
+exits = Dictionary[int, String]({
+0: "res://world/biomes/coral_valley/map/room_27.tscn",
+1: "res://world/biomes/coral_valley/map/room_28.tscn",
+3: "res://world/biomes/coral_valley/map/room_25.tscn"
+})
+
+[sub_resource type="Resource" id="expedition_27"]
+script = ExtResource("2_imd3g")
+scene_path = "res://world/biomes/coral_valley/map/room_27.tscn"
+cell = Vector2i(8, 2)
+exits = Dictionary[int, String]({
+0: "res://world/biomes/coral_valley/map/room_19.tscn",
+2: "res://world/biomes/coral_valley/map/room_26.tscn"
+})
+
+[sub_resource type="Resource" id="expedition_28"]
+script = ExtResource("2_imd3g")
+scene_path = "res://world/biomes/coral_valley/map/room_28.tscn"
+cell = Vector2i(9, 3)
+exits = Dictionary[int, String]({
+1: "res://world/biomes/coral_valley/map/room_29.tscn",
+3: "res://world/biomes/coral_valley/map/room_26.tscn"
+})
+
+[sub_resource type="Resource" id="expedition_29"]
+script = ExtResource("2_imd3g")
+scene_path = "res://world/biomes/coral_valley/map/room_29.tscn"
+cell = Vector2i(10, 3)
+exits = Dictionary[int, String]({
+0: "res://world/biomes/coral_valley/map/room_21.tscn",
+1: "res://world/biomes/coral_valley/map/room_30.tscn",
+3: "res://world/biomes/coral_valley/map/room_28.tscn"
+})
+
+[sub_resource type="Resource" id="expedition_30"]
+script = ExtResource("2_imd3g")
+scene_path = "res://world/biomes/coral_valley/map/room_30.tscn"
+cell = Vector2i(11, 3)
+exits = Dictionary[int, String]({
+1: "res://world/biomes/coral_valley/map/room_31.tscn",
+3: "res://world/biomes/coral_valley/map/room_29.tscn"
+})
+
+[sub_resource type="Resource" id="expedition_31"]
+script = ExtResource("2_imd3g")
+scene_path = "res://world/biomes/coral_valley/map/room_31.tscn"
+cell = Vector2i(12, 3)
+exits = Dictionary[int, String]({
+0: "res://world/biomes/coral_valley/map/room_23.tscn",
+3: "res://world/biomes/coral_valley/map/room_30.tscn"
+})
+
+[sub_resource type="Resource" id="expedition_32"]
+script = ExtResource("2_imd3g")
+scene_path = "res://world/biomes/coral_valley/map/room_32.tscn"
+cell = Vector2i(8, -2)
+exits = Dictionary[int, String]({
+1: "res://world/biomes/coral_valley/map/room_33.tscn",
+2: "res://world/biomes/coral_valley/map/room_11.tscn"
+})
+
+[sub_resource type="Resource" id="expedition_33"]
+script = ExtResource("2_imd3g")
+scene_path = "res://world/biomes/coral_valley/map/room_33.tscn"
+cell = Vector2i(10, -2)
+marker = 2
+exits = Dictionary[int, String]({
+1: "res://world/biomes/coral_valley/map/room_34.tscn",
+3: "res://world/biomes/coral_valley/map/room_32.tscn"
+})
+
+[sub_resource type="Resource" id="expedition_34"]
+script = ExtResource("2_imd3g")
+scene_path = "res://world/biomes/coral_valley/map/room_34.tscn"
+cell = Vector2i(12, -2)
+exits = Dictionary[int, String]({
+2: "res://world/biomes/coral_valley/map/room_14.tscn",
+3: "res://world/biomes/coral_valley/map/room_33.tscn"
+})
+
 [sub_resource type="Resource" id="coral_valley"]
 script = ExtResource("2_biome")
 biome_id = &"coral_valley"
 display_name = "Coral Valley"
+map_texture = ExtResource("art_coral_valley")
+room_textures = Array[Texture2D]([ExtResource("art_coral_reef"), ExtResource("art_coral_palm"), ExtResource("art_coral_tide"), ExtResource("art_coral_driftwood"), ExtResource("art_coral_coral")])
 world_cell = Vector2i(1, 0)
 accent = Color(0.27, 0.74, 0.7, 1)
-rooms = Array[ExtResource("2_imd3g")]([SubResource("Resource_2wtv7"), SubResource("Resource_qj3ma"), SubResource("Resource_m8pfc"), SubResource("Resource_e7pjb"), SubResource("Resource_x2dh2"), SubResource("Resource_2oa1e"), SubResource("Resource_bdk1j"), SubResource("Resource_5uukc"), SubResource("Resource_2nsfp"), SubResource("Resource_x7ush"), SubResource("Resource_w3m6v"), SubResource("Resource_5xr84"), SubResource("Resource_ifktn"), SubResource("Resource_1lds4"), SubResource("Resource_7ojkx"), SubResource("Resource_imd3g"), SubResource("Resource_g0cow"), SubResource("Resource_csbnn"), SubResource("Resource_iq32y"), SubResource("Resource_sutvc"), SubResource("Resource_fv0e8"), SubResource("Resource_okd46"), SubResource("Resource_sjb4i"), SubResource("Resource_8yrdl"), SubResource("Resource_7fk3r")])
+rooms = Array[ExtResource("2_imd3g")]([SubResource("Resource_2wtv7"), SubResource("Resource_qj3ma"), SubResource("Resource_m8pfc"), SubResource("Resource_e7pjb"), SubResource("Resource_x2dh2"), SubResource("Resource_2oa1e"), SubResource("Resource_bdk1j"), SubResource("Resource_5uukc"), SubResource("Resource_2nsfp"), SubResource("Resource_x7ush"), SubResource("Resource_w3m6v"), SubResource("Resource_5xr84"), SubResource("Resource_ifktn"), SubResource("Resource_1lds4"), SubResource("Resource_7ojkx"), SubResource("Resource_imd3g"), SubResource("Resource_g0cow"), SubResource("Resource_csbnn"), SubResource("Resource_iq32y"), SubResource("Resource_sutvc"), SubResource("Resource_fv0e8"), SubResource("Resource_okd46"), SubResource("Resource_sjb4i"), SubResource("Resource_8yrdl"), SubResource("Resource_7fk3r"), SubResource("expedition_25"), SubResource("expedition_26"), SubResource("expedition_27"), SubResource("expedition_28"), SubResource("expedition_29"), SubResource("expedition_30"), SubResource("expedition_31"), SubResource("expedition_32"), SubResource("expedition_33"), SubResource("expedition_34")])
 
 [sub_resource type="Resource" id="misty_swamp"]
 script = ExtResource("2_biome")
 biome_id = &"misty_swamp"
 display_name = "Misty Swamp"
+map_texture = ExtResource("art_misty_swamp")
 world_cell = Vector2i(-1, 0)
 accent = Color(0.47, 0.62, 0.32, 1)
 unlock_flag = &"misty_swamp_open"
@@ -281,6 +412,7 @@ unlock_flag = &"misty_swamp_open"
 script = ExtResource("2_biome")
 biome_id = &"smithy_mountain"
 display_name = "Smithy Mountain"
+map_texture = ExtResource("art_smithy_mountain")
 world_cell = Vector2i(0, -1)
 accent = Color(0.88, 0.42, 0.22, 1)
 unlock_flag = &"smithy_mountain_open"
@@ -289,6 +421,7 @@ unlock_flag = &"smithy_mountain_open"
 script = ExtResource("2_biome")
 biome_id = &"frostwind_graveyard"
 display_name = "Frostwind Graveyard"
+map_texture = ExtResource("art_frostwind_graveyard")
 world_cell = Vector2i(0, 1)
 accent = Color(0.58, 0.74, 0.92, 1)
 unlock_flag = &"frostwind_graveyard_open"

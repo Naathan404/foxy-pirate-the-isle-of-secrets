@@ -24,7 +24,7 @@ radius = 3.2
 script = ExtResource("1_script")
 pearl_item = ExtResource("4_pearl_item")
 interaction = NodePath("InteractionArea")
-socket_pearls = [NodePath("Sockets/Left/Pearl"), NodePath("Sockets/Middle/Pearl"), NodePath("Sockets/Right/Pearl")]
+socket_pearls = [NodePath("Sockets/FarLeft/Pearl"), NodePath("Sockets/Left/Pearl"), NodePath("Sockets/Middle/Pearl"), NodePath("Sockets/Right/Pearl"), NodePath("Sockets/FarRight/Pearl")]
 open_flag = &"coral_valley_pearl_gate_open"
 
 [node name="Slab" type="Sprite3D" parent="." unique_id=951827173]
@@ -101,6 +101,36 @@ texture = ExtResource("3_pearl")
 light_color = Color(0.55, 1, 0.92, 1)
 light_energy = 1.2
 omni_range = 3.5
+
+[node name="FarLeft" type="Node3D" parent="Sockets"]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, -1.62, 0.78, 0)
+
+[node name="Pearl" type="Sprite3D" parent="Sockets/FarLeft"]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, -0.9904398)
+pixel_size = 0.0005
+billboard = 1
+alpha_cut = 2
+texture = ExtResource("3_pearl")
+
+[node name="Light" type="OmniLight3D" parent="Sockets/FarLeft/Pearl"]
+light_color = Color(0.55, 1, 0.92, 1)
+light_energy = 0.9
+omni_range = 3.0
+
+[node name="FarRight" type="Node3D" parent="Sockets"]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 1.62, 0.78, 0)
+
+[node name="Pearl" type="Sprite3D" parent="Sockets/FarRight"]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, -0.9904398)
+pixel_size = 0.0005
+billboard = 1
+alpha_cut = 2
+texture = ExtResource("3_pearl")
+
+[node name="Light" type="OmniLight3D" parent="Sockets/FarRight/Pearl"]
+light_color = Color(0.55, 1, 0.92, 1)
+light_energy = 0.9
+omni_range = 3.0
 
 [node name="InteractionArea" type="Area3D" parent="." unique_id=1133292691]
 collision_layer = 0

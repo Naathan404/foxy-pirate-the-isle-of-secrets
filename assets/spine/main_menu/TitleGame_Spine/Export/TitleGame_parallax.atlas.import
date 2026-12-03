@@ -1,0 +1,16 @@
+[remap]
+
+importer="spine.atlas"
+type="SpineAtlasResource"
+uid="uid://cqkarokmw0244"
+path="res://.godot/imported/TitleGame_parallax.atlas-052d9131147287d166eebb309d4c2329.spatlas"
+
+[deps]
+
+source_file="res://assets/spine/main_menu/TitleGame_Spine/Export/TitleGame_parallax.atlas"
+dest_files=["res://.godot/imported/TitleGame_parallax.atlas-052d9131147287d166eebb309d4c2329.spatlas"]
+
+[params]
+
+normal_map_prefix="n"
+specular_map_prefix="s"

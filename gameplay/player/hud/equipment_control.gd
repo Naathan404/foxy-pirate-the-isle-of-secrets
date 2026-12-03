@@ -4,8 +4,10 @@ extends Control
 
 const PROC_FEEDBACK_SCENE = preload("res://gameplay/player/hud/charm_proc_feedback.tscn")
 const RECALL_OUTLINE_SIZE := Vector2(64.0, 64.0)
+## Khung recall bao quanh mặt đá của ô, rộng hơn icon một chút.
+const RECALL_SIZE_PER_ICON := 1.25
 const POTION_FEEDBACK_SCENE: PackedScene = preload("res://gameplay/player/hud/potion_feedback.tscn")
-const POTION_FEEDBACK_POSITION := Vector2(155.0, 40.0)
+const POTION_FEEDBACK_POSITION := Vector2(196.0, 72.0)
 
 @export_group("Potion Feedback")
 @export_range(1.0, 1.5, 0.01) var potion_use_scale := 1.2
@@ -69,6 +71,8 @@ func _ready() -> void:
 		_cooldowns[socket_id].texture_progress = slot.texture
 		var feedback := PROC_FEEDBACK_SCENE.instantiate() as CharmProcFeedback
 		slot.add_child(feedback)
+		# Mũi nhọn của art ô lệch về một phía nên tâm mặt đá (tâm icon) khác tâm ô.
+		feedback.position = _icon_center(socket_id) - feedback.size * 0.5
 		feedback.bind_icon(_icons[socket_id])
 		_charm_feedback[socket_id] = feedback
 
@@ -162,7 +166,7 @@ func _update_cooldown(socket_id: int, runtime: CharmRuntime) -> void:
 	var anchor := runtime.effect as DeadMansAnchorEffect if runtime != null else null
 	var recall_fraction := anchor.get_recast_fraction() if is_instance_valid(anchor) else 0.0
 	if recall_fraction > 0.0:
-		_show_recall_border(_slots[socket_id], recall_fraction)
+		_show_recall_border(socket_id, recall_fraction)
 		overlay.hide()
 		recall_hint.text = "[%s] RECALL" % _binding_text(socket_id)
 		recall_hint.show()
@@ -174,9 +178,12 @@ func _update_cooldown(socket_id: int, runtime: CharmRuntime) -> void:
 	label.text = str(ceili(remaining)) if cooling_down else ""
 
 
-func _show_recall_border(slot: TextureRect, remaining_fraction: float) -> void:
-	recall_border.position = slot.position
-	recall_border.scale = slot.size / RECALL_OUTLINE_SIZE
+func _show_recall_border(socket_id: int, remaining_fraction: float) -> void:
+	var border_size := _icons[socket_id].size * RECALL_SIZE_PER_ICON
+	recall_border.position = (
+		_slots[socket_id].position + _icon_center(socket_id) - border_size * 0.5
+	)
+	recall_border.scale = border_size / RECALL_OUTLINE_SIZE
 	# The authored outline starts at twelve o'clock and follows the socket clockwise.
 	var spent := (1.0 - clampf(remaining_fraction, 0.0, 1.0)) * _recall_perimeter
 	for i in range(1, _recall_outline.size()):
@@ -192,6 +199,12 @@ func _show_recall_border(slot: TextureRect, remaining_fraction: float) -> void:
 		_recall_glow.points = points
 		recall_border.show()
 		return
+
+
+## Tâm icon trong tọa độ của ô chứa nó.
+func _icon_center(socket_id: int) -> Vector2:
+	var icon := _icons[socket_id]
+	return icon.position + icon.size * 0.5
 
 
 func _binding_text(socket_id: int) -> String:

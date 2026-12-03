@@ -28,15 +28,13 @@ const ACCENT_BY_CHARM := {
 	&"shadow_lunge": Color("ed7f92"),
 	&"gale_pace": Color("a5efc4"),
 	&"arrow_rain": Color("a5efc4"),
-	&"chaos_collector": Color("ffc97e"),
+	&"chaos_collector": Color("b875ff"),
 	&"buckshot_salvo": Color("ffc97e"),
 	&"crescent_cleave": Color("ffc97e"),
 }
-## The Inventory's dark plum.
 const VEIL_BASE_COLOR := Color(0.06, 0.032, 0.05)
 const VEIL_ACCENT_MIX := 0.1
 
-# Intro layout, as fractions of intro_seconds.
 const RISE_START_FRACTION := 0.18
 const AWAKEN_FRACTION := 0.62
 const TEXT_START_FRACTION := 0.66
@@ -63,7 +61,9 @@ const SIGIL_GLYPH_SIZE_PIXELS := 7.0
 const MIN_GLYPH_SIZE_PIXELS := 0.5
 const SIGIL_SPIN_SPEED := 0.35
 const SIGIL_ALPHA := 0.7
-const COLUMN_WIDTH_PIXELS := 34.0
+const COLUMN_WIDTH_PIXELS := 22.0
+const COLUMN_CURVE_SEGMENTS := 64
+const COLUMN_BEND_PIXELS := 110.0
 const COLUMN_ALPHA := 0.32
 const AWAKEN_RING_SECONDS := 0.6
 const AWAKEN_RING_GROWTH := 1.9
@@ -74,7 +74,7 @@ const GLOW_BASE_RADIUS_PIXELS := 22.0
 const GLOW_LAYER_STEP_PIXELS := 13.0
 const GLOW_LAYER_ALPHA := 0.03
 const STREAM_COUNT := 4
-const STREAM_SEGMENTS := 48
+const STREAM_SEGMENTS := 80
 const STREAM_ARC_RADIANS := 1.65
 const STREAM_RADIUS_PIXELS := 84.0
 const STREAM_CONTRACT_RATIO := 0.4
@@ -97,7 +97,8 @@ const IMPACT_RING_SEGMENTS := 96
 const IMPACT_GLOW_LAYERS := 5
 const IMPACT_FLASH_RADIUS_PIXELS := 74.0
 const FLIGHT_TRAIL_SPREAD_PIXELS := 22.0
-const FLIGHT_TRAIL_LAG := 0.3
+const FLIGHT_TRAIL_SECONDS := 0.3
+const FLIGHT_TRAIL_SEGMENTS := 64
 const FLIGHT_TRAIL_WAVE := 1.5
 const FLIGHT_HEAD_FLARE_PIXELS := 8.0
 const RIBBON_MIN_SEGMENT_PIXELS := 0.3
@@ -137,6 +138,7 @@ var base_h := 0.0
 var base_v := 0.0
 var start_world := Vector3.ZERO
 var _accent := GENERIC_ACCENT
+var _ribbon_texture: GradientTexture2D
 var _surface: Control
 var _icon_surface: Control
 var _icon_center := Vector2.ZERO
@@ -193,7 +195,6 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if _restored or not (event is InputEventKey or event is InputEventMouseButton):
 		return
-	# One confirmation path; every key and click is consumed so nothing reaches gameplay.
 	_unhandled_input(event)
 	get_viewport().set_input_as_handled()
 
@@ -275,6 +276,25 @@ func _prepare_player_idle() -> void:
 
 
 func _build_ui() -> void:
+	# A continuous cross-section removes the hard bands of stacked flat ribbons.
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.2, 0.5, 0.8, 1.0])
+	gradient.colors = PackedColorArray(
+		[
+			Color(1, 1, 1, 0),
+			Color(1, 1, 1, 0.12),
+			Color.WHITE,
+			Color(1, 1, 1, 0.12),
+			Color(1, 1, 1, 0)
+		]
+	)
+	gradient.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CUBIC
+	_ribbon_texture = GradientTexture2D.new()
+	_ribbon_texture.gradient = gradient
+	_ribbon_texture.width = 8
+	_ribbon_texture.height = 128
+	_ribbon_texture.fill_from = Vector2.ZERO
+	_ribbon_texture.fill_to = Vector2.DOWN
 	_vignette = ColorRect.new()
 	_vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -325,7 +345,6 @@ func _build_ui() -> void:
 	_heading.modulate.a = 0.0
 
 
-## The same figures, icons and wording the Charms tab shows.
 func _card_stats() -> Array[Dictionary]:
 	var stats: Array[Dictionary] = []
 	if charm.effect_params.has(SP_PER_SECOND_PARAM):
@@ -439,7 +458,6 @@ func _update_ui() -> void:
 		_reveal_sound.play()
 
 
-## Eases past the target and settles back, which gives the rise some weight.
 func _ease_out_back(value: float) -> float:
 	const OVERSHOOT := 1.4
 	var shifted := value - 1.0
@@ -536,7 +554,6 @@ func _icon_texture() -> Texture2D:
 	return charm.sprite
 
 
-## A plain diamond keeps the reveal readable when a Charm has no art yet.
 func _draw_missing_icon(canvas: Control, center: Vector2, radius: float) -> void:
 	var diamond := PackedVector2Array(
 		[
@@ -573,7 +590,6 @@ func _ellipse_points(
 	return points
 
 
-## The sigil is the anticipation beat: a ring and twelve glyphs light up under the pickup.
 func _draw_ground_sigil(origin: Vector2, progress: float) -> void:
 	var draw_in := smoothstep(0.0, SIGIL_FULL_FRACTION, progress)
 	var fade := 1.0 - smoothstep(AWAKEN_FRACTION, 1.0, progress)
@@ -584,24 +600,29 @@ func _draw_ground_sigil(origin: Vector2, progress: float) -> void:
 		return
 	var ground := origin + Vector2(0.0, GROUND_OFFSET_PIXELS)
 	var radius := sigil_radius_pixels * (0.6 + 0.4 * draw_in)
-	_surface.draw_polyline(
-		_ellipse_points(ground, radius, SIGIL_FLATTENING, TAU * draw_in),
-		Color(_accent, alpha),
-		2.0,
-		true
-	)
-	_surface.draw_polyline(
-		_ellipse_points(ground, radius * 0.72, SIGIL_FLATTENING, TAU * draw_in),
-		Color(_accent, alpha * 0.5),
-		1.5,
-		true
-	)
+	# Overlapping soft arcs keep the ring continuous without a hard closing seam.
+	for ring in range(2):
+		var ring_radius := radius * (1.0 if ring == 0 else 0.72)
+		for arc in range(3):
+			var points := PackedVector2Array()
+			for segment in range(STREAM_SEGMENTS + 1):
+				var t := float(segment) / STREAM_SEGMENTS
+				var angle := arc * TAU / 3.0 + t * PI + clock * SIGIL_SPIN_SPEED
+				points.append(
+					ground + Vector2(cos(angle), sin(angle) * SIGIL_FLATTENING) * ring_radius
+				)
+			_draw_ribbon(points, 12.0, Color(_accent, alpha * 0.18))
+			_draw_ribbon(points, 3.0, Color(_accent.lightened(0.3), alpha * 0.6))
 	for glyph in range(SIGIL_GLYPH_COUNT):
-		if float(glyph) / SIGIL_GLYPH_COUNT > draw_in:
-			break
+		var lit := smoothstep(0.0, 0.15, draw_in - float(glyph) / SIGIL_GLYPH_COUNT)
 		var angle := glyph * TAU / SIGIL_GLYPH_COUNT + clock * SIGIL_SPIN_SPEED
 		var at := ground + Vector2(cos(angle), sin(angle) * SIGIL_FLATTENING) * radius
-		_draw_diamond(_surface, at, SIGIL_GLYPH_SIZE_PIXELS, Color(_accent.lightened(0.4), alpha))
+		_draw_diamond(
+			_surface,
+			at,
+			SIGIL_GLYPH_SIZE_PIXELS * 0.6 * lit,
+			Color(_accent.lightened(0.4), alpha * lit * 0.65)
+		)
 
 
 func _draw_diamond(canvas: Control, at: Vector2, size: float, color: Color) -> void:
@@ -620,26 +641,26 @@ func _draw_diamond(canvas: Control, at: Vector2, size: float, color: Color) -> v
 	)
 
 
-## A soft column links the ground to the rising Charm so the eye follows it up.
 func _draw_light_column(origin: Vector2, center: Vector2, progress: float) -> void:
 	if phase != Phase.INTRO or progress < RISE_START_FRACTION:
 		return
-	var life := 1.0 - smoothstep(AWAKEN_FRACTION, AWAKEN_FRACTION + 0.18, progress)
+	var life := smoothstep(RISE_START_FRACTION, RISE_START_FRACTION + 0.12, progress)
+	life *= 1.0 - smoothstep(AWAKEN_FRACTION, AWAKEN_FRACTION + 0.18, progress)
 	if life <= 0.0:
 		return
 	var ground := origin + Vector2(0.0, GROUND_OFFSET_PIXELS)
-	var half := COLUMN_WIDTH_PIXELS * 0.5 * life
-	var points := PackedVector2Array(
-		[
-			ground + Vector2(-half, 0.0),
-			ground + Vector2(half, 0.0),
-			center + Vector2(half * 0.3, 0.0),
-			center + Vector2(-half * 0.3, 0.0)
-		]
-	)
-	var strong := Color(_accent, COLUMN_ALPHA * life)
-	var clear := Color(_accent, 0.0)
-	_surface.draw_polygon(points, PackedColorArray([strong, strong, clear, clear]))
+	var direction := center - ground
+	var normal := direction.orthogonal().normalized()
+	for strand in range(3):
+		var bend := COLUMN_BEND_PIXELS * sin(clock * 1.4 + strand * 2.1)
+		var control_a := ground + direction * 0.3 + normal * bend
+		var control_b := ground + direction * 0.7 - normal * bend * 0.65
+		var points := PackedVector2Array()
+		for segment in range(COLUMN_CURVE_SEGMENTS + 1):
+			var t := float(segment) / COLUMN_CURVE_SEGMENTS
+			points.append(ground.bezier_interpolate(control_a, control_b, center, t))
+		_draw_ribbon(points, COLUMN_WIDTH_PIXELS, Color(_accent, COLUMN_ALPHA * life * 0.35))
+		_draw_ribbon(points, 4.0, Color(_accent.lightened(0.4), COLUMN_ALPHA * life * 0.6))
 
 
 func _draw_glow(center: Vector2) -> void:
@@ -665,7 +686,6 @@ func _draw_awaken_ring(center: Vector2) -> void:
 	)
 
 
-## Two counter-rotating rune rings; each glyph ignites as the awakening sweeps round.
 func _draw_rune_rings(center: Vector2, awakened: float) -> void:
 	var alpha := _icon_alpha * awakened * RUNE_RING_ALPHA
 	if alpha <= 0.0:
@@ -720,15 +740,17 @@ func _draw_energy_streams(center: Vector2, alpha: float) -> void:
 	if phase == Phase.OUTRO:
 		gather = smoothstep(0.0, gather_seconds, elapsed)
 		alpha *= 1.0 - smoothstep(gather_seconds, gather_seconds + 0.35, elapsed)
-	var spin_speed := 1.0 + gather * STREAM_GATHER_SPIN
+	# Integrate smoothstep speed; multiplying absolute clock by speed jumps on confirm.
+	var spin_clock := clock
+	if phase == Phase.OUTRO:
+		var ramp := clampf(elapsed / gather_seconds, 0.0, 1.0)
+		var integrated := gather_seconds * (pow(ramp, 3.0) - 0.5 * pow(ramp, 4.0))
+		spin_clock += STREAM_GATHER_SPIN * (integrated + maxf(0.0, elapsed - gather_seconds))
 	var radius_scale := lerpf(1.0, STREAM_CONTRACT_RATIO, gather) * _icon_scale
 	var bright := _accent.lightened(0.55)
-	# Connected, tapered silhouettes instead of short lines: no joints or visible segments.
 	for stream in range(STREAM_COUNT):
 		var direction := 1.0 if stream % 2 == 0 else -1.0
-		var head := (
-			clock * spin_speed * (4.4 + 0.22 * stream) * direction + stream * TAU / STREAM_COUNT
-		)
+		var head := spin_clock * (3.0 + 0.18 * stream) * direction + stream * TAU / STREAM_COUNT
 		var radius := (STREAM_RADIUS_PIXELS + (stream % 2) * 7.0) * radius_scale
 		var tilt := -1.2 + stream * 0.6
 		var points := PackedVector2Array()
@@ -737,36 +759,16 @@ func _draw_energy_streams(center: Vector2, alpha: float) -> void:
 			var angle := head - direction * t * (STREAM_ARC_RADIANS + 0.13 * (stream % 2))
 			var ellipse := Vector2(cos(angle) * radius, sin(angle) * radius * 0.64)
 			points.append(center + ellipse.rotated(tilt))
-		var flash := 0.65 + 0.35 * pow(maxf(0.0, sin(clock * 8.0 + stream * 1.7)), 6.0)
-		_draw_ribbon(points, 56.0, Color(_accent, alpha * 0.018 * flash))
-		_draw_ribbon(points, 40.0, Color(_accent, alpha * 0.035 * flash))
-		_draw_ribbon(points, 27.0, Color(_accent, alpha * 0.07 * flash))
-		_draw_ribbon(points, 16.0, Color(_accent, alpha * 0.16 * flash))
-		_draw_ribbon(points, 8.0, Color(_accent, alpha * 0.5 * flash))
-		_draw_ribbon(points, 2.5, Color(bright, alpha * 0.65 * flash))
-		var tip := points[10]
-		_surface.draw_circle(tip, 8.0 + 5.0 * flash, Color(_accent, alpha * 0.18 * flash))
-		_surface.draw_circle(tip, 2.5 + 1.5 * flash, Color(bright, alpha * flash))
-		var tangent := (points[11] - points[9]).normalized()
-		var outward := Vector2(-tangent.y, tangent.x)
-		if outward.dot(tip - center) < 0.0:
-			outward = -outward
-		var spike := PackedVector2Array(
-			[
-				tip - tangent * 6.0,
-				tip + outward * (17.0 + 4.0 * sin(clock * 2.0 + stream)),
-				tip + tangent * 7.0
-			]
-		)
-		_surface.draw_colored_polygon(spike, Color(_accent, alpha * 0.72))
+		var pulse := 0.85 + 0.15 * sin(clock * 2.0 + stream * 1.7)
+		_draw_ribbon(points, 34.0, Color(_accent, alpha * 0.16 * pulse))
+		_draw_ribbon(points, 10.0, Color(_accent, alpha * 0.7 * pulse))
+		_draw_ribbon(points, 3.0, Color(bright, alpha * 0.85 * pulse))
 
 
 func _draw_ribbon(points: PackedVector2Array, width: float, color: Color) -> void:
 	if points.size() < 2 or color.a <= 0.0:
 		return
-	# One indexed mesh shares vertices between triangles, so translucent
-	# segments neither overlap nor leave visible seams. Explicit indices also
-	# avoid Godot's polygon triangulation on a curved, tapered silhouette.
+	# Shared mesh vertices avoid overlapping seams and polygon triangulation.
 	var filtered := PackedVector2Array()
 	for point in points:
 		if (
@@ -781,6 +783,7 @@ func _draw_ribbon(points: PackedVector2Array, width: float, color: Color) -> voi
 		return
 	var vertices := PackedVector2Array()
 	var colors := PackedColorArray()
+	var uvs := PackedVector2Array()
 	var indices := PackedInt32Array()
 	var last := filtered.size() - 1
 	for i in filtered.size():
@@ -790,8 +793,11 @@ func _draw_ribbon(points: PackedVector2Array, width: float, color: Color) -> voi
 		var thickness := maxf(0.1, width * pow(sin(PI * t), RIBBON_TAPER_EXPONENT))
 		vertices.append(filtered[i] + normal * thickness * 0.5)
 		vertices.append(filtered[i] - normal * thickness * 0.5)
-		colors.append(color)
-		colors.append(color)
+		var faded := Color(color, color.a * pow(sin(PI * t), RIBBON_TAPER_EXPONENT))
+		colors.append(faded)
+		colors.append(faded)
+		uvs.append(Vector2(t, 0.0))
+		uvs.append(Vector2(t, 1.0))
 		if i == 0:
 			continue
 		var previous := (i - 1) * 2
@@ -800,7 +806,14 @@ func _draw_ribbon(points: PackedVector2Array, width: float, color: Color) -> voi
 			PackedInt32Array([previous, previous + 1, current, previous + 1, current + 1, current])
 		)
 	RenderingServer.canvas_item_add_triangle_array(
-		_surface.get_canvas_item(), indices, vertices, colors, PackedVector2Array()
+		_surface.get_canvas_item(),
+		indices,
+		vertices,
+		colors,
+		uvs,
+		PackedInt32Array(),
+		PackedFloat32Array(),
+		_ribbon_texture.get_rid()
 	)
 
 
@@ -809,18 +822,19 @@ func _draw_flight_trails(high: Vector2, destination: Vector2, alpha: float) -> v
 	var bright := _accent.lightened(0.6)
 	for strand in range(3):
 		var points := PackedVector2Array()
-		for i in range(33):
-			var t := float(i) / 32.0
-			var flight_t := maxf(0.0, progress - (1.0 - t) * FLIGHT_TRAIL_LAG)
+		for i in range(FLIGHT_TRAIL_SEGMENTS + 1):
+			var t := float(i) / FLIGHT_TRAIL_SEGMENTS
+			var sample_time := elapsed - (1.0 - t) * FLIGHT_TRAIL_SECONDS
+			var flight_t := smoothstep(gather_seconds, gather_seconds + flight_seconds, sample_time)
 			var point := (
 				high.lerp(destination, flight_t)
 				+ Vector2(0.0, -FLIGHT_ARC_PIXELS * sin(flight_t * PI))
 			)
-			var spread := sin(t * PI) * (1.0 - flight_t) * FLIGHT_TRAIL_SPREAD_PIXELS
+			var spread := sin(t * PI) * sin(flight_t * PI) * FLIGHT_TRAIL_SPREAD_PIXELS
 			point.x += (strand - 1) * spread
 			point.x += sin(t * TAU * FLIGHT_TRAIL_WAVE + clock * 5.0 + strand) * spread * 0.3
 			points.append(point)
-		if points[0].distance_squared_to(points[32]) < RIBBON_MIN_SEGMENT_PIXELS:
+		if points[0].distance_squared_to(points[-1]) < pow(RIBBON_MIN_SEGMENT_PIXELS, 2.0):
 			continue
 		_draw_ribbon(points, 26.0, Color(_accent, alpha * 0.045))
 		_draw_ribbon(points, 13.0, Color(_accent, alpha * 0.15))
@@ -834,7 +848,6 @@ func _draw_flight_trails(high: Vector2, destination: Vector2, alpha: float) -> v
 	_surface.draw_circle(head, FLIGHT_HEAD_FLARE_PIXELS * 0.3, Color(Color.WHITE, alpha))
 
 
-## The payoff: Foxy glows from the feet up, then the energy settles into a calm aura.
 func _draw_absorption(destination: Vector2, feet: Vector2, since: float) -> void:
 	if since < 0.0:
 		return
@@ -957,7 +970,6 @@ func _on_player_exiting() -> void:
 	_finish(false)
 
 
-## Idempotent: success, cancel, a lost Player or pickup, and scene changes all end here.
 func _finish(success: bool) -> void:
 	if _restored:
 		return

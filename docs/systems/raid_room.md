@@ -20,7 +20,11 @@ Code nằm trong `world/gimmick/raid/`. Phòng Raid của Coral Valley: `room_01
      nứt đất ở chỗ khác.
 4. Hết đợt cuối: stage ghi cờ `stage_id` vào `GameManager.story_flags`, cửa mở lại, cổng
    đá chìm xuống.
-5. Khi mọi stage của phòng đã dọn, rương thưởng xuất hiện (nếu có).
+5. Khi mọi stage của phòng đã dọn, rương thưởng xuất hiện (nếu có) với màn xuất hiện
+   `chest_arrival.gd` (`world/objects/`, nạp bằng `preload`): cột sáng vàng báo chỗ rơi (0,85 s),
+   rương lao từ trên xuống, đập đất tung cát và tia vàng, rung và chớp, nảy đàn hồi rồi đứng
+   yên trong quầng sáng tới khi được mở. Lúc còn trên không rương không bị đánh và không chắn
+   đường. Vào lại phòng đã dọn thì rương đứng sẵn, không diễn lại. Rương boss dùng cùng màn này.
 
 `room_02` bật `BaseRoom.locked_exit_paths_walkable`: khi khóa cửa, biên vẫn bao gồm cầu
 tàu, còn cổng đá chặn đường ra và trigger chuyển phòng bị tắt. Người chơi bị sóng đẩy
@@ -82,6 +86,15 @@ Phòng mẫu: `room_01` (chỉ sóng), `room_02` (sóng xen đất).
 Gimmick riêng của một phòng (như cần gạt và platform của room_18 trong
 `world/gimmick/island_raid/`) chỉ nghe signal của `RaidStage` / `RaidLockdown`. Không viết
 lại logic khóa cửa hay rương trong gimmick riêng.
+
+Hai gimmick dùng chung nghe stage theo cách đó (chi tiết ở
+[storm_hazards.md](storm_hazards.md)):
+
+- `RaftLanding` (`world/gimmick/raid/raft_landing.gd`): đợt N cập bờ bằng bè của nó trong lúc
+  rung báo; đặt `lead_in_seconds` dài hơn thời gian bè chạy vào (`room_25`).
+- `StormDirector.stage`: sét, cột thu lôi hoặc khe xỉ chỉ chạy trong lúc stage đánh và thu hồi
+  ngay khi dọn xong; `strikes_by_wave` / `interval_by_wave` cho bão dày dần theo đợt
+  (`room_28`, `room_30`, `room_31`, `room_34`).
 
 ## Cấu trúc scene
 

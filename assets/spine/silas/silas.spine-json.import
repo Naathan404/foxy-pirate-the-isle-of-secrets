@@ -1,0 +1,14 @@
+[remap]
+
+importer="spine.json"
+type="SpineSkeletonFileResource"
+uid="uid://ck7fukmbqhrhu"
+path="res://.godot/imported/silas.spine-json-e2280d7eab78911832d622faed0e2be4.spjson"
+
+[deps]
+
+source_file="res://assets/spine/silas/silas.spine-json"
+dest_files=["res://.godot/imported/silas.spine-json-e2280d7eab78911832d622faed0e2be4.spjson"]
+
+[params]
+

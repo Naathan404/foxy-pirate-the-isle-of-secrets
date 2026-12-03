@@ -1,0 +1,17 @@
+{
+  "tool": "imagegen built-in",
+  "assets": [
+    {
+      "path": "res://assets/ui/loading/departure_island.png",
+      "prompt": "Use case: stylized-concept. ONE production 2D game UI illustration, true transparent background. Match references: Foxy's expressive angular hand-inked chibi art and the game's muted painted slate rock/olive seaweed/dusty purple coral. Rough near-black plum outlines, hand-painted flat cel shading, subtle paper brush texture, a few parchment highlights. Gloomy cursed pirate adventure, NOT cheerful tropical mobile clipart, NOT realistic or 3D. Sparse chunky readable silhouette. Complete isolated subject with 8% empty alpha margin; no text, numbers, UI, frame, horizon, background rectangle or ocean disk. Subject: small weathered coastal islet seen from high overhead, wide low irregular grey-brown sand patch, ONE crooked dark olive palm, ONE squat blue-grey rock with a little purple coral. Quiet abandoned shore. Simple enough to read at 180px."
+    },
+    {
+      "path": "res://assets/ui/loading/landfall_island.png",
+      "prompt": "Use case: stylized-concept. ONE production 2D game UI illustration, true transparent background. Match references: Foxy's expressive angular hand-inked chibi art and the game's muted painted slate rock/olive seaweed/dusty purple coral. Rough near-black plum outlines, hand-painted flat cel shading, subtle paper brush texture, a few parchment highlights. Gloomy cursed pirate adventure, NOT cheerful tropical mobile clipart, NOT realistic or 3D. Sparse chunky readable silhouette. Complete isolated subject with 8% empty alpha margin; no text, numbers, UI, frame, horizon, background rectangle or ocean disk. Subject: slightly larger mysterious island seen from high overhead, wide low grey-brown shoreline, ONE short ruined blue-slate stone arch covered in dark olive moss, ONE low dusty purple branching coral. Complete ground patch, inviting but ominous, read at 220px."
+    },
+    {
+      "path": "res://assets/ui/loading/voyage_ship.png",
+      "prompt": "Use case: stylized-concept. ONE production 2D game UI illustration, true transparent background. Match references: Foxy's expressive angular hand-inked chibi art and the game's muted painted slate rock/olive seaweed/dusty purple coral. Rough near-black plum outlines, hand-painted flat cel shading, subtle paper brush texture, a few parchment highlights. Gloomy cursed pirate adventure, NOT cheerful tropical mobile clipart, NOT realistic or 3D. Sparse chunky readable silhouette. Complete isolated subject with 8% empty alpha margin; no text, numbers, UI, frame, horizon, background rectangle or ocean disk. Reference screenshot: recreate its pirate SHIP as a simplified miniature cutout, not screenshot/UI. Subject: ONE chibi wooden pirate sloop sailing to the RIGHT, three-quarter side view, compact burgundy-brown hull, two weathered parchment sails bearing a SIMPLE rust-red fox head emblem, one red pennant, small warm lantern. Bow points right. No characters, no sea, no foam or wake (animated separately). Same angular ink and handpaint as the actual menu, reduce tiny rigging details for readability at 100px."
+    }
+  ]
+}

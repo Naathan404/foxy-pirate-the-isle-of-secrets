@@ -10,8 +10,6 @@ extends Node3D
 
 ## Wall ends closer than this belong to the same run of fence.
 const JOIN_DISTANCE_METERS := 0.35
-## A boundary wall's centre sits this far above the floor it closes.
-const WALL_CENTER_HEIGHT_METERS := 1.45
 const ROPE_SEGMENTS := 6
 const ROPE_SIDES := 6
 ## Height share of the stake art, from its foot, where the lashing is painted (TIE_RATIO).
@@ -89,7 +87,8 @@ func _collect_runs(walls: StaticBody3D) -> Array[PackedVector3Array]:
 		var xform := to_local_space * shape_node.global_transform
 		# BaseRoom builds every wall with its local +Z facing back onto the floor.
 		var shift := (
-			xform.basis.z.normalized() * inset_meters + Vector3.DOWN * WALL_CENTER_HEIGHT_METERS
+			xform.basis.z.normalized() * inset_meters
+			+ Vector3.DOWN * BaseRoom.GROUND_BOUNDARY_CENTER_HEIGHT_METERS
 		)
 		segments.append(
 			PackedVector3Array(

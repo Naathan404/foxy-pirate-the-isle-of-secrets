@@ -25,6 +25,7 @@
 [ext_resource type="PackedScene" uid="uid://bew4onillst0f" path="res://gameplay/enemies/crab/elite_crab.tscn" id="enemy_elite_crab"]
 
 [ext_resource type="PackedScene" uid="uid://dt27usr75pcn4" path="res://gameplay/enemies/hermit_crab/elite_hermit_crab.tscn" id="enemy_elite_hermit_crab"]
+[ext_resource type="Shader" uid="uid://cql5r6tv66hni" path="res://world/components/arena_darkness.gdshader" id="arena_darkness_shader"]
 
 [sub_resource type="Environment" id="Environment_iqsna"]
 resource_local_to_scene = true
@@ -153,6 +154,21 @@ shader_parameter/shadow_tint = Color(0.88, 0.86, 1.06, 1)
 shader_parameter/highlight_tint = Color(1, 0.96, 1.08, 1)
 shader_parameter/vignette_color = Color(0.04, 0.02, 0.1, 1)
 shader_parameter/vignette_strength = 0.42
+[sub_resource type="ShaderMaterial" id="RoomDarknessMaterial"]
+render_priority = 100
+shader = ExtResource("arena_darkness_shader")
+shader_parameter/darkness_color = Color(0.012, 0.006, 0.03, 1)
+shader_parameter/center = Vector2(0.1, 0.6)
+shader_parameter/inner_radii = Vector2(17.5, 20.0)
+shader_parameter/fade_meters = 20.0
+shader_parameter/fade_curve = 0.8
+shader_parameter/max_darkness = 1.0
+shader_parameter/clear_corridor = Vector4(-34, -4, -10, 4)
+shader_parameter/corridor_feather = 12.0
+shader_parameter/corridor_darkness = 0.18
+
+[sub_resource type="QuadMesh" id="RoomDarknessQuad"]
+
 [node name="room_20" unique_id=2133176597 instance=ExtResource("1_base")]
 open_exits = 8
 left_destination_scene = "res://world/biomes/coral_valley/map/room_19.tscn"
@@ -305,6 +321,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.252, -6.5)
 [node name="EliteHermitCrab" parent="." instance=ExtResource("enemy_elite_hermit_crab")]
 editor_description = "Guards the chest from the east."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0.252, 2.5)
+
+[node name="RoomDarkness" type="MeshInstance3D" parent="." index="8"]
+editor_description = "Hidden reef: the violet dark closes in around the treasure island. World-space darkness: a full-screen pass that darkens each pixel by its distance from the island (arena_darkness.gdshader). Tune inner_radii, fade_meters, max_darkness on the material."
+material_override = SubResource("RoomDarknessMaterial")
+cast_shadow = 0
+custom_aabb = AABB(-500, -500, -500, 1000, 1000, 1000)
+mesh = SubResource("RoomDarknessQuad")
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

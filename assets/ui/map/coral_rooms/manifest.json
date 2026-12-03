@@ -1,0 +1,32 @@
+{
+  "tool": "imagegen built-in",
+  "references": [
+    "assets/ui/player_hud/portrait.png",
+    "assets/sprites/biomes/coral_valley/props/beach_stone_1.png",
+    "assets/ui/silas_shop/PNG/31_lantern_hanging.png"
+  ],
+  "shared_prompt": "Use case: stylized-concept. Asset: ONE small Coral Valley room-map island icon for a dark pirate action RPG. Style reference 1 Foxy's angular expressive hand-inked chibi drawing; reference 2 actual Coral Valley game rocks/seaweed hand-painted ink art; reference 3 existing shop UI lantern, rough brush texture. Match THESE actual game assets, not generic cute mobile game clipart. Main request: sparse tiny island seen directly FROM ABOVE, irregular low wide patch, 1-2 bold biome features, legible at 48px. Mood: abandoned, gloomy, sea-worn and mysterious. Palette: dark blue slate, desaturated algae olive, muted dusty violet coral, weathered grey-brown sand, near-black plum/brown hand-drawn angular outlines; a few restrained parchment highlights for readability. Dim overcast light. Hand-painted cel shading with subtle uneven brush texture. Natural irregular silhouettes, NO uniform rounded bubbly thick brown sticker border, NO bright peach/orange sand, NO candy colors or tropical holiday mood. Keep island complete with 12% empty transparent margins, no surrounding ocean disk, no UI marker, no labels/text, no characters, no boss symbol, no buildings, no horizon or perspective diorama. Transparent background. Island motif: ",
+  "selection": "Scene path hash modulo the five textures; stable across sessions.",
+  "assets": [
+    {
+      "texture": "res://assets/ui/map/coral_rooms/reef.png",
+      "prompt": "One squat cracked blue-grey reef rock and one low dusty-purple coral on a weathered grey sand patch."
+    },
+    {
+      "texture": "res://assets/ui/map/coral_rooms/palm.png",
+      "prompt": "One short crooked palm with sparse dark olive fronds and a small blue-grey stone on an irregular wet grey sand patch."
+    },
+    {
+      "texture": "res://assets/ui/map/coral_rooms/tide.png",
+      "prompt": "One shallow dark teal tide pool cut into a grey-brown sand patch, a small cluster of muted violet tube coral along the edge."
+    },
+    {
+      "texture": "res://assets/ui/map/coral_rooms/driftwood.png",
+      "prompt": "One broken weathered driftwood log and one sparse dark olive seaweed tuft on a low grey sand spit."
+    },
+    {
+      "texture": "res://assets/ui/map/coral_rooms/coral.png",
+      "prompt": "Two low branching coral clusters, one dull burgundy-violet and one desaturated blue-grey, on a tiny irregular grey sand islet."
+    }
+  ]
+}

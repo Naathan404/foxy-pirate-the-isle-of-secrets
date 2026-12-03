@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="StormStrikeProfile" format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/storm/storm_strike_profile.gd" id="1_profile"]
+[ext_resource type="AudioStream" path="res://assets/audio/world/water_geyser.wav" id="2_sound"]
+
+[resource]
+script = ExtResource("1_profile")
+look = 2
+telegraph_seconds = 1.3
+scorch_seconds = 1.4
+radius_meters = 1.7
+breaks_cargo = false
+player_damage_hp = 0.5
+player_knockback_multiplier = 1.8
+enemy_damage_hp = 4.0
+elite_damage_ratio = 0.5
+enemy_stun_seconds = 1.8
+telegraph_color = Color(0.2, 0.78, 0.82, 1)
+core_color = Color(0.94, 1, 1, 1)
+glow_color = Color(0.24, 0.66, 0.84, 1)
+scorch_color = Color(0.05, 0.2, 0.26, 0.5)
+light_energy = 4.0
+screen_flash_opacity = 0.05
+shake_pixels = 3.0
+sound = ExtResource("2_sound")
+sound_volume_db = -7.0

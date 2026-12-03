@@ -2,6 +2,7 @@
 
 [ext_resource type="Theme" path="res://gameplay/inventory/menu/inventory_menu_theme.tres" id="theme"]
 [ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Journey/Knowledge_Toast_Paper.png" id="paper"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Keys/key_space.svg" id="key_space"]
 
 [sub_resource type="StyleBoxTexture" id="Paper"]
 texture = ExtResource("paper")
@@ -60,6 +61,16 @@ theme_type_variation = &"BodyLabel"
 theme_override_font_sizes/font_size = 21
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="KeyIcon" type="TextureRect" parent="Copy/Action"]
+visible = false
+custom_minimum_size = Vector2(60, 32)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("key_space")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Text" type="Label" parent="Copy/Action"]
 layout_mode = 2

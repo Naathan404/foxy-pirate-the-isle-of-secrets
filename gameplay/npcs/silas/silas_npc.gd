@@ -26,7 +26,7 @@ var _pending_timeline := ""
 var _stock_random := RandomNumberGenerator.new()
 var _visit_stock: MerchantCatalog
 var _visit_new_shipment := false
-@onready var sprite: AnimatedSprite3D = $Visual/AnimatedSprite3D
+@onready var spine_visual: SilasSpineVisual = $Visual
 
 
 func _ready() -> void:
@@ -45,12 +45,7 @@ func _ready() -> void:
 	if _shop_panel == null:
 		push_error("SilasNpc: could not create shop panel")
 		return
-	for animation: StringName in [&"idle_close", &"open", &"idle_open", &"close"]:
-		if not sprite.sprite_frames.has_animation(animation):
-			push_error("SilasNpc: missing sprite animation: %s" % animation)
-			return
-	sprite.animation_finished.connect(_on_sprite_animation_finished)
-	sprite.play(&"idle_close")
+	spine_visual.clip_finished.connect(_on_spine_clip_finished)
 	_shop_panel.shop_closed.connect(_on_shop_closed)
 	_shop_panel.stock_reroll_requested.connect(reroll_shop_stock)
 	dialogue_finished.connect(_on_dialogue_finished)
@@ -101,15 +96,9 @@ func _focus_dialogue_camera(interactor: Player) -> void:
 	super(interactor)
 
 
-func play_directional_animation(action: StringName, restart: bool = false) -> bool:
-	if action != &"idle" and action != &"walk":
-		return false
-	if not is_instance_valid(visual.animation_player):
-		return false
-	if visual.animation_player.assigned_animation == action and not restart:
-		return true
-	visual.animation_player.play(action)
-	return true
+func play_directional_animation(action: StringName, _restart: bool = false) -> bool:
+	# Sleep/wake presentation owns its clips independently of the Idle/Talk FSM.
+	return action == &"idle" or action == &"walk"
 
 
 func _on_interaction_requested(interactor: Player) -> void:
@@ -140,20 +129,18 @@ func _on_interaction_requested(interactor: Player) -> void:
 	_hold_player_idle(interactor)
 	interaction_area.set_interaction_enabled(false)
 	_presentation_state = PresentationState.OPENING
-	sprite.play(&"open")
+	spine_visual.play_transition(SilasSpineVisual.OPEN_CLIP, SilasSpineVisual.TALK_CLIP)
+	# Greet immediately while waking up, as Tortuga does when putting his tools down.
+	_finish_opening()
 
 
-func _on_sprite_animation_finished() -> void:
-	match _presentation_state:
-		PresentationState.OPENING:
-			_finish_opening()
-		PresentationState.CLOSING:
-			_finish_closing()
+func _on_spine_clip_finished(clip: StringName) -> void:
+	if clip == SilasSpineVisual.CLOSE_CLIP and _presentation_state == PresentationState.CLOSING:
+		_finish_closing()
 
 
 func _finish_opening() -> void:
 	_presentation_state = PresentationState.OPEN
-	sprite.play(&"idle_open")
 	var interactor := _active_interactor
 	_restore_opening_player_control()
 	if not is_instance_valid(interactor) or interactor.dead:
@@ -256,12 +243,12 @@ func _on_shop_closed() -> void:
 func _begin_close() -> void:
 	_presentation_state = PresentationState.CLOSING
 	interaction_area.set_interaction_enabled(false)
-	sprite.play(&"close")
+	if not spine_visual.play_transition(SilasSpineVisual.CLOSE_CLIP, SilasSpineVisual.SLEEP_CLIP):
+		_finish_closing()
 
 
 func _finish_closing() -> void:
 	_presentation_state = PresentationState.CLOSED
-	sprite.play(&"idle_close")
 	_active_interactor = null
 	_visit_stock = null
 	_visit_new_shipment = false

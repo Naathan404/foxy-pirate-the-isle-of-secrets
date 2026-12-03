@@ -1,0 +1,22 @@
+{
+  "source": "assets/sprites/biomes/coral_valley/coral_valley_ground.png",
+  "out_ground": "assets/sprites/biomes/coral_valley/coral_valley_room_33_ground.png",
+  "out_shore": "assets/sprites/biomes/coral_valley/coral_valley_room_33_shore.png",
+  "ground_rect": [-15.5166, -18.13858, 31.20751, 39.66346],
+  "seed": 3333,
+  "ground_style": "ripple",
+  "wrack_line": true,
+  "ripple_angle_degrees": 20.0,
+  "paths": [
+    [[-15.0, 0.0], [-9.0, 0.8], [-4.0, 0.2], [0.0, 0.4]],
+    [[15.0, 0.0], [9.0, -0.6], [4.0, 0.4], [0.0, 0.4]],
+    [[0.0, 0.4], [0.4, -1.6], [-0.2, -3.0], [0.0, -4.2]]
+  ],
+  "path_half_width": 1.5,
+  "plaza": null,
+  "tide_pools": [[-9.8, 10.0, 1.1, 0.6]],
+  "starfish": [],
+  "speckle_count": 2200,
+  "paw_prints": true,
+  "fulgurites": []
+}
