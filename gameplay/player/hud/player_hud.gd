@@ -25,6 +25,7 @@ var _poison_displayed: bool = false
 @onready var ammo_label: Label = $ChaosControl/AmmoLabel
 @onready var chaos_indicator: ChaosIndicatorFeedback = $ChaosControl/TextureRect
 @onready var chaos_ready_prompt: ChaosReadyPrompt = $ChaosControl/ReadyPrompt
+@onready var chaos_ready_aura: ChaosReadyAura = $ChaosReadyLayer/ChaosReadyAura
 
 
 func _ready() -> void:
@@ -48,6 +49,7 @@ func _ready() -> void:
 	if is_instance_valid(chaos):
 		chaos.chaos_changed.connect(chaos_arc.set_stat)
 	chaos_indicator.bind_components(chaos, weapon_controller, _player)
+	chaos_ready_aura.bind_components(chaos, chaos_ready_prompt, _player)
 	chaos_ready_prompt.bind_components(chaos, weapon_controller, _player)
 	# Player khởi tạo chỉ số sau khi các node con ready, nên sync ở cuối frame.
 	_sync_stats.call_deferred()

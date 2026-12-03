@@ -7,6 +7,7 @@ extends CanvasLayer
 @export var stagger_immune_color := Color(0.45, 0.50, 0.56)
 
 var _stagger_fill: StyleBoxFlat
+var _fill_tween: Tween
 
 @onready var boss: BossBase = get_parent() as BossBase
 @onready var title: Label = $Root/Title
@@ -57,7 +58,28 @@ func _process(_delta: float) -> void:
 	)
 
 
+## Shows the bar empty and fills it up to the current HP, as the boss powers up.
+func play_fill_intro(seconds: float) -> void:
+	_stop_fill()
+	visible = true
+	bar.max_value = boss.boss_data.max_hp
+	bar.value = 0.0
+	if is_instance_valid(stagger_bar):
+		stagger_bar.value = 0.0
+	_fill_tween = create_tween()
+	_fill_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_fill_tween.tween_property(bar, "value", boss.hp.current_hp, seconds)
+
+
+func _stop_fill() -> void:
+	if _fill_tween != null and _fill_tween.is_valid():
+		_fill_tween.kill()
+	_fill_tween = null
+
+
 func _on_fight_started() -> void:
+	_stop_fill()
+	bar.value = boss.hp.current_hp
 	visible = true
 	if is_instance_valid(boss):
 		_update_stagger(
@@ -92,7 +114,7 @@ func _setup_debug_button() -> void:
 
 func _on_debug_phase2_pressed() -> void:
 	if is_instance_valid(boss):
-		boss.debug_trigger_phase_two()
+		boss.debug_trigger_phase(boss.phase_index + 1)
 	_refresh_debug_button()
 
 
@@ -133,12 +155,17 @@ func _setup_debug_label() -> void:
 func _refresh_debug_button() -> void:
 	if not is_instance_valid(debug_phase2_button) or not is_instance_valid(boss):
 		return
-	var in_phase2 := boss.phase_index >= 1
-	debug_phase2_button.disabled = in_phase2
-	debug_phase2_button.text = "Phase 2 Active" if in_phase2 else "Debug: Phase 2"
+	var is_last := boss.phase_index >= boss.boss_data.phases.size() - 1
+	debug_phase2_button.disabled = is_last
+	debug_phase2_button.text = (
+		"Phase %d Active" % (boss.phase_index + 1)
+		if is_last
+		else "Debug: Phase %d" % (boss.phase_index + 2)
+	)
 
 
 func _update_hp(current: float, maximum: float) -> void:
+	_stop_fill()
 	bar.max_value = maximum
 	bar.value = current
 

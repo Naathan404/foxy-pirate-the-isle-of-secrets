@@ -3,8 +3,8 @@ render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabl
 
 // The strike itself on an upright quad that turns around its vertical axis to face the camera.
 // look 0 = a jagged lightning bolt from the sky with a few short forks;
-// look 1 = a slag geyser: a flickering column of fire that narrows as it rises;
-// look 2 = a sea geyser: the same column, read as water through its colours.
+// look 1 = a slag geyser: a flickering column of fire that narrows as it rises.
+// Sea geysers draw their own jets (geyser_column.gdshader).
 
 uniform vec4 core_color : source_color = vec4(0.92, 0.97, 1.0, 1.0);
 uniform vec4 glow_color : source_color = vec4(0.42, 0.7, 1.0, 1.0);

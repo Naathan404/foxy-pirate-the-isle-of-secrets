@@ -57,6 +57,13 @@ const GATHER_INSTRUCTION := "Break boulders, grass and big trees in Castaway Gro
 const TOUR_TITLE := "CASTAWAY COVE"
 const WELCOME_INSTRUCTION := "Pico has caught up with you."
 const TOUR_INSTRUCTION := "The Tide Pillar stands again. The road to Coral Valley is open."
+const BLACK_MARKET_LINES := [
+	"See that path off the western road? That's the way into Silas's Black Market.",
+	(
+		"He buys spare materials and sells supplies and Charms. Bring gold, rookie. "
+		+ "That shell-backed miser doesn't trade in favours."
+	),
+]
 ## Pico's line for each ruin of the tour, by building flag.
 const TOUR_LINES := {
 	&"built.forge":
@@ -104,6 +111,8 @@ const REMINDERS := {
 ## Ruins the camera visits after the Tide Pillar stands, in order. Pico's line for each comes
 ## from TOUR_LINES by the building's flag.
 @export var tour_stops: Array[BuildingSite] = []
+## The actual scene entrance, so the camera points to the path Foxy can use.
+@export var black_market_entrance: Node3D
 
 var step := Step.IDLE
 var _teaching := false
@@ -440,17 +449,9 @@ func _wait_and_tour() -> void:
 		if not TOUR_LINES.has(site.definition.flag):
 			push_warning("PicoCoveGuide: no tour line for %s" % site.definition.flag)
 			continue
-		var ruin := site.global_position
-		pico.fly_to(ruin + TOUR_PERCH_OFFSET, TOUR_PAN_SECONDS)
-		var pan := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		pan.tween_method(
-			camera.set_bounded_global_position,
-			camera.global_position,
-			camera.get_target_follow_position(ruin),
-			TOUR_PAN_SECONDS
-		)
-		await pan.finished
-		await _say_while_teaching([TOUR_LINES[site.definition.flag]])
+		await _show_tour_stop(camera, site.global_position, [TOUR_LINES[site.definition.flag]])
+	if is_instance_valid(black_market_entrance):
+		await _show_tour_stop(camera, black_market_entrance.global_position, BLACK_MARKET_LINES)
 	pico.fly_to(_player.global_position + PLAYER_PERCH_OFFSET, TOUR_RETURN_SECONDS)
 	camera.restore_cinematic(restore_fov, TOUR_RETURN_SECONDS)
 	await get_tree().create_timer(TOUR_RETURN_SECONDS, false).timeout
@@ -477,6 +478,23 @@ func _wait_and_tour() -> void:
 	await pico.landed
 	pico.queue_free()
 	queue_free()
+
+
+## Camera and Pico visit the same landmark before its explanation starts.
+func _show_tour_stop(
+	camera: BoundedFollowCamera3D, point: Vector3, lines: PackedStringArray
+) -> void:
+	pico.fly_to(point + TOUR_PERCH_OFFSET, TOUR_PAN_SECONDS)
+	var pan := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	pan.tween_method(
+		camera.set_bounded_global_position,
+		camera.global_position,
+		camera.get_target_follow_position(point),
+		TOUR_PAN_SECONDS
+	)
+	await pan.finished
+	pico.face_toward(point)
+	await _say_while_teaching(lines)
 
 
 ## Blocks Foxy for a talk, then hands control back.

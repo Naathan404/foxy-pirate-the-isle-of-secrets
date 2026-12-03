@@ -98,7 +98,8 @@ func _run() -> void:
 	for child in arena.get_children():
 		if child.get_script() == HAZARD_SCRIPT and bool(child.get("spike")):
 			spike_count += 1
-	_check(player.total_damage >= 2.0, "Spiky Counter burst did not punish nearby player")
+	var spike_damage := (boss.boss_data.phases[0].skills[2] as BlubberbeardSkillData).damage
+	_check(player.total_damage >= spike_damage, "Spiky Counter burst did not punish nearby player")
 	_check(entered_spiky_hold, "Spiky Counter did not enter prolonged SPIKY_HOLD state")
 	_check(spike_count == 0, "Spiky Counter should not spawn flying projectile spikes")
 

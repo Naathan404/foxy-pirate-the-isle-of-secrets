@@ -33,6 +33,24 @@ gần nhất là `room_05`.
 
 ## Trạng thái
 
+### Nhận Ngọc Triều
+
+Chạm bệ có ngọc chạy một chuỗi tự động khoảng 3,5 giây: camera tiến gần và lấy nét
+vào bệ/Foxy, ngọc nâng lên trong vòng sóng xanh ngọc và hạt sáng, hiện tên phần thưởng
+cùng số ngọc đang mang, rồi bay vào Foxy với vệt sáng và vòng lan tỏa. Camera trở về
+đúng vị trí/FOV trước đó. Không cần bấm xác nhận; thế giới tạm dừng trong cảnh nhận,
+Foxy vẫn có hoạt ảnh idle và âm thanh nhận ngọc.
+
+`tide_pearl_receive.tscn` trong `world/gimmick/progression/` chứa timeline và zoom
+(`zoom_ratio` mặc định 0,72). `TrialAltar.take_seconds` chỉnh thời gian ngọc bay vào
+nhân vật. VFX dùng lại icon Tide Pearl, khung tiêu đề phần thưởng và âm thanh nhận
+Charm hiện có; không thêm asset âm thanh mới.
+
+Vật phẩm và cờ bệ được ghi trong lượt chơi ngay khi thêm ngọc thành công, trước khi
+chạy hình ảnh, nên thoát scene giữa hiệu ứng không cấp trùng hay mất ngọc. Túi đầy thì
+không lấy ngọc và không chạy cảnh nhận. Hiệu ứng khôi phục camera, chế độ animation
+và pause khi hoàn tất hoặc bị hủy do node rời scene. Việc lưu ra đĩa vẫn qua lửa trại.
+
 - Mọi cờ nằm trong `GameManager.story_flags`: lưu cùng lượt chơi ở lửa trại, New Game xóa.
 - Ngọc trong túi đồ được lưu như mọi vật phẩm. Cờ của bệ ghi "đã lấy ngọc ở bệ này", nên bệ
   không cho ngọc lần hai.

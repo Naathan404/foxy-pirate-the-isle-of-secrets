@@ -1,8 +1,6 @@
 [gd_scene format=3 uid="uid://brgah10vnmb6k"]
 
 [ext_resource type="Shader" uid="uid://b11blnw20i5e" path="res://world/effects/vintage_overlay.gdshader" id="5_vmhto"]
-[ext_resource type="PackedScene" uid="uid://bqt066tkjp3c1" path="res://gameplay/inventory/item_pickup.tscn" id="12_oif73"]
-[ext_resource type="Resource" path="res://data/items/charms/kraken_march.tres" id="13_fhpye"]
 [ext_resource type="Shader" uid="uid://cql5r6tv66hni" path="res://world/components/arena_darkness.gdshader" id="49_fhpye"]
 [ext_resource type="Texture2D" uid="uid://cd023n6ompqld" path="res://assets/sprites/buildings/fire_pillar.png" id="art_fire_pillar"]
 [ext_resource type="Texture2D" uid="uid://b4ev5mhvibhbs" path="res://assets/sprites/buildings/forge.png" id="art_forge"]
@@ -59,7 +57,7 @@ size = Vector3(6, 1, 6)
 [sub_resource type="BoxShape3D" id="BoxShape3D_coral_trigger"]
 size = Vector3(1, 3, 15.185303)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_5q1gi"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_g2fdn"]
 resource_local_to_scene = true
 shader = ExtResource("5_vmhto")
 shader_parameter/exposure = 1.00000002375
@@ -166,7 +164,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68.73526, 0, 66)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70.724815, 0, -66)
 
 [node name="Vintage" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1766076537, 1300233738) index="0" unique_id=1611482802]
-material = SubResource("ShaderMaterial_5q1gi")
+material = SubResource("ShaderMaterial_g2fdn")
 
 [node name="WindAndLeaves" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1766076537, 1300233738) index="1" unique_id=1448896067]
 leaf_count = 40
@@ -242,11 +240,7 @@ shape = SubResource("BoxShape3D_silas_trigger")
 [node name="ExitPosition" parent="WestRoad/SilasTentEntrance" index="1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 3.5)
 
-[node name="ItemPickup" parent="." index="10" unique_id=1605440793 instance=ExtResource("12_oif73")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.255354, 0.783001, 1.0180311)
-item = ExtResource("13_fhpye")
-
-[node name="Landmarks" type="Node3D" parent="." index="11" unique_id=1764628372]
+[node name="Landmarks" type="Node3D" parent="." index="10" unique_id=1764628372]
 
 [node name="StoneTable" parent="Landmarks" index="0" unique_id=551200853 instance=ExtResource("placeholder")]
 title = "Thạch bàn"
@@ -367,7 +361,7 @@ pillar_art = ExtResource("art_water_pillar")
 region_name = "Coral Valley"
 trigger_id = &"tide_gate"
 
-[node name="Foliage" type="Node3D" parent="." index="12" unique_id=1508711106]
+[node name="Foliage" type="Node3D" parent="." index="11" unique_id=1508711106]
 
 [node name="PineTreeAsymmetric1" parent="Foliage" index="0" unique_id=2056741599 instance=ExtResource("pine_tree_asymmetric")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.68, 0, -58.24)
@@ -606,7 +600,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51.49, 0, -4.15)
 [node name="CoastalGrassShort014" parent="Foliage" index="78" unique_id=1565755100 instance=ExtResource("coastal_grass_short_01")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.9, 0, 4.7)
 
-[node name="RoomDarkness" type="MeshInstance3D" parent="." index="13" unique_id=1027393284]
+[node name="RoomDarkness" type="MeshInstance3D" parent="." index="12" unique_id=1027393284]
 editor_description = "Room_08 world-space darkness. Keeps the beach and log lesson clear; the northern pier fades into black mist before its visible end."
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -26.202038, -0.09624863, 10.861063)
 material_override = SubResource("ShaderMaterial_m0tmf")
@@ -614,7 +608,7 @@ cast_shadow = 0
 custom_aabb = AABB(-500, -500, -500, 1000, 1000, 1000)
 mesh = SubResource("QuadMesh_5q1gi")
 
-[node name="WreckPath" type="Node3D" parent="." index="14" unique_id=1928201821]
+[node name="WreckPath" type="Node3D" parent="." index="13" unique_id=1928201821]
 editor_description = "Pier path up from Wreckwake Shore. New Game players arrive here after Pico's first lessons."
 
 [node name="WreckLanding" parent="WreckPath" index="0" unique_id=75105929 instance=ExtResource("scene_trigger")]
@@ -647,13 +641,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.8, 0, 22)
 [node name="WreckPine" parent="WreckPath" index="5" unique_id=110534346 instance=ExtResource("pine_tree_wide")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.6, 0, 32.4)
 
-[node name="WreckGrass4" parent="WreckPath" index="6" instance=ExtResource("coastal_grass_tall_02")]
+[node name="WreckGrass4" parent="WreckPath" index="6" unique_id=1736380944 instance=ExtResource("coastal_grass_tall_02")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, 38)
 
-[node name="WreckGrass5" parent="WreckPath" index="7" instance=ExtResource("coastal_grass_small_03")]
+[node name="WreckGrass5" parent="WreckPath" index="7" unique_id=1209846048 instance=ExtResource("coastal_grass_small_03")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.8, 0, 36.5)
 
-[node name="GrovePathDressing" type="Node3D" parent="." index="15" unique_id=204209301]
+[node name="GrovePathDressing" type="Node3D" parent="." index="14" unique_id=204209301]
 
 [node name="GroveLantern" parent="GrovePathDressing" index="0" unique_id=839906393 instance=ExtResource("lantern")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.6, 0, 14.5)
@@ -665,7 +659,7 @@ flip_h = true
 [node name="GroveGrass1" parent="GrovePathDressing" index="1" unique_id=1536743620 instance=ExtResource("coastal_grass_tall_02")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 0, 13.5)
 
-[node name="PicoPerches" type="Node3D" parent="." index="16" unique_id=1891643228]
+[node name="PicoPerches" type="Node3D" parent="." index="15" unique_id=1891643228]
 editor_description = "Where Pico waits during the Cove lessons (PicoCoveGuide)."
 
 [node name="CampfirePerch" type="Marker3D" parent="PicoPerches" index="0" unique_id=1680316467]
@@ -683,11 +677,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.6, 0, -3.4)
 [node name="GrovePathPerch" type="Marker3D" parent="PicoPerches" index="4" unique_id=2132221605]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.2, 0, 5.6)
 
-[node name="Pico" parent="." index="17" unique_id=929552750 instance=ExtResource("pico")]
+[node name="Pico" parent="." index="16" unique_id=929552750 instance=ExtResource("pico")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 10, 50)
 start_airborne = true
 
-[node name="PicoCoveGuide" type="Node" parent="." index="18" unique_id=406057572 node_paths=PackedStringArray("pico", "campfire", "campfire_perch", "follow_stops", "gather_perch", "tour_stops")]
+[node name="PicoCoveGuide" type="Node" parent="." index="17" unique_id=406057572 node_paths=PackedStringArray("pico", "campfire", "campfire_perch", "follow_stops", "gather_perch", "tour_stops", "black_market_entrance")]
 script = ExtResource("cove_guide")
 tide_pillar = ExtResource("water_pillar")
 pico = NodePath("../Pico")
@@ -696,6 +690,7 @@ campfire_perch = NodePath("../PicoPerches/CampfirePerch")
 follow_stops = [NodePath("../PicoPerches/PlazaStop"), NodePath("../PicoPerches/RoadStop"), NodePath("../PicoPerches/PillarStop")]
 gather_perch = NodePath("../PicoPerches/GrovePathPerch")
 tour_stops = [NodePath("../Landmarks/Forge"), NodePath("../Landmarks/FirePillar"), NodePath("../Landmarks/GrassPillar"), NodePath("../Landmarks/HubTeleport"), NodePath("../Landmarks/WindPillar")]
+black_market_entrance = NodePath("../WestRoad/SilasTentEntrance")
 
 [editable path="Exits/RightPath"]
 [editable path="Exits/RightPath/SceneChangeTrigger"]

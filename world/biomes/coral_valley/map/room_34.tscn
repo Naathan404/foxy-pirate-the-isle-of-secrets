@@ -412,7 +412,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
 
 [node name="SlagFlagNorth" parent="Scenery" index="0" unique_id=1167586428 instance=ExtResource("pirate_flag")]
 editor_description = "Signature: Blubberbeard's flag over a slag yard scarred by vent burns in neat rows."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.101624, 0, 11.01258)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.101624, 0, 11.66)
 
 [node name="ChainPostWest" parent="Scenery" index="1" unique_id=1273785140 instance=ExtResource("chain_post")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6, 0, -9.6)

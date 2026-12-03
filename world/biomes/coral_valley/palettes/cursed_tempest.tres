@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SeaPalette" format=3]
+
+[ext_resource type="Script" uid="uid://b2i34yvw5vcoy" path="res://world/components/sea_palette.gd" id="1_palette"]
+
+[resource]
+script = ExtResource("1_palette")
+deep_color = Color(0.04, 0.005, 0.045, 1)
+lagoon_color = Color(0.16, 0.02, 0.14, 1)
+shallow_color = Color(0.4, 0.08, 0.28, 1)
+reef_color = Color(0.12, 0.02, 0.1, 1)
+caustic_color = Color(1, 0.45, 0.85, 1)
+foam_color = Color(0.95, 0.75, 0.95, 1)
+caustic_strength = 0.55
+background_color = Color(0.05, 0.008, 0.05, 1)
+ambient_color = Color(0.48, 0.34, 0.6, 1)
+ambient_energy = 0.52
+glow_intensity = 1.1
+sun_color = Color(0.82, 0.6, 1, 1)
+sun_energy = 0.62
+shadow_tint = Color(0.92, 0.8, 1.08, 1)
+highlight_tint = Color(1.1, 0.9, 1.06, 1)
+saturation = 0.98
+vignette_color = Color(0.07, 0, 0.08, 1)
+vignette_strength = 0.52

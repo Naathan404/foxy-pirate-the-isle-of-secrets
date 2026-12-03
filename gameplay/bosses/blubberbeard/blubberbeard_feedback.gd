@@ -138,6 +138,12 @@ func emit_skill_cue(
 	cue: StringName, at: Vector3, radius: float = 0.0, target_node: Node = null
 ) -> void:
 	match cue:
+		# `radius` carries the strength of the pulse, from 0 to 1.
+		&"power_up":
+			_cue_power_up(radius)
+		&"fight_camera":
+			# A cutscene took the camera back to normal; pull it out to fight distance again.
+			_begin_camera()
 		&"skydive_launch":
 			_cue_skydive_launch(at)
 		&"skydive_lock":
@@ -371,6 +377,24 @@ func hide_slam_warning() -> void:
 		_slam_warning.visible = false
 
 
+## One beat of the captain gathering power in a cutscene; `strength` goes from 0 to 1.
+func _cue_power_up(strength: float) -> void:
+	aura.emitting = true
+	_play(ROAR if strength >= 1.0 else CHARGE, boss.global_position, -8.0, 0.7 + strength * 0.4)
+	_shake(4.0 + strength * 8.0, 0.22)
+	EFFECTS.shockwave(
+		boss.get_parent(), boss.global_position, 3.0 + strength * 4.0, Color(1.0, 0.4, 0.12, 0.85)
+	)
+	EFFECTS.burst(
+		boss.get_parent(),
+		boss.global_position + Vector3.UP * 2.0,
+		Color(1.0, 0.55, 0.15),
+		24 + int(strength * 40.0),
+		1.6,
+		6.0
+	)
+
+
 func _cue_skydive_launch(at: Vector3) -> void:
 	_trail_timer = 0.0
 	_play(ROAR, at, -7.0, 1.12)
@@ -564,8 +588,9 @@ func _begin_camera() -> void:
 	var camera := boss.get_viewport().get_camera_3d()
 	if camera == null or camera.projection != Camera3D.PROJECTION_PERSPECTIVE:
 		return
+	if _camera != camera or _camera_fov <= 0.0:
+		_camera_fov = camera.fov
 	_camera = camera
-	_camera_fov = camera.fov
 	# Widening the field of view would bend the 2.5D view; the follow camera backs off instead.
 	if camera is BoundedFollowCamera3D:
 		(camera as BoundedFollowCamera3D).zoom_follow_distance(
