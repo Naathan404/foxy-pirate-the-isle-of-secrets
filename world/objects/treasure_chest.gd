@@ -4,7 +4,6 @@ extends DestructibleProp
 
 const ITEM_PICKUP: PackedScene = preload("res://gameplay/inventory/item_pickup.tscn")
 const CONSTRUCTION_STONE: BaseItem = preload("res://data/items/materials/curse_stone.tres")
-const STONES_PER_CHEST := Vector2i(1, 2)
 const LOOT_SPREAD_ANGLE := 2.39996323
 ## Special rewards leave after the gold has burst out, one beat apart.
 const SHOWCASE_DELAY_SECONDS := 0.55
@@ -56,6 +55,7 @@ const CAMERA_ZOOM_BASE_META := &"treasure_chest_zoom_base"
 @export_range(0.05, 3.0, 0.05, "suffix:s") var gold_flight_duration: float = 0.8
 
 @export_group("Item Drops")
+@export_range(1, 999, 1) var cursed_stone_count: int = 1
 ## Each entry rolls once independently. Empty arrays mean no item or note drops.
 @export var item_drops: Array[ChestItemDrop] = []
 @export var note_drops: Array[ChestNoteDrop] = []
@@ -232,8 +232,7 @@ func _drop_items_and_notes() -> void:
 	if not is_inside_tree() or get_parent() == null:
 		return
 	var angle := _random.randf_range(0.0, TAU)
-	var stones := _random.randi_range(STONES_PER_CHEST.x, STONES_PER_CHEST.y)
-	_spawn_pickup(CONSTRUCTION_STONE, null, stones, angle)
+	_spawn_pickup(CONSTRUCTION_STONE, null, cursed_stone_count, angle)
 	var index := 1
 	for drop in item_drops:
 		if drop == null or drop.item == null or drop.quantity <= 0 or not _roll_drop(drop.chance):

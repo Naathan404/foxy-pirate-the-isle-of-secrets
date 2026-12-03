@@ -311,8 +311,8 @@ ground_shadow = true
 [node name="TreasureChest" parent="." instance=ExtResource("treasure_chest")]
 editor_description = "Secret reward of the hidden reef."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.252, -1)
-gold_min = 30
-gold_max = 50
+gold_min = 20
+gold_max = 30
 
 [node name="EliteCrab" parent="." instance=ExtResource("enemy_elite_crab")]
 editor_description = "Guards the chest from the north."

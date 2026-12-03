@@ -407,8 +407,8 @@ ground_shadow = true
 [node name="TreasureChest" parent="." index="8" unique_id=789321807 instance=ExtResource("treasure_chest")]
 editor_description = "Secret reward of the hidden cove."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, -0.04040894, 0)
-gold_min = 30
-gold_max = 50
+gold_min = 20
+gold_max = 30
 item_drops = Array[ExtResource("item_drop")]([SubResource("HarpoonDrop")])
 
 [node name="RaidGateWest" parent="." index="9" unique_id=2114863301 instance=ExtResource("raid_gate")]

@@ -17,6 +17,7 @@ item = ExtResource("kraken_reward")
 script = ExtResource("2")
 gold_min = 10
 gold_max = 20
+cursed_stone_count = 2
 item_drops = Array[ExtResource("drop_type")]([SubResource("Drop_kraken_march")])
 rewards = Array[ExtResource("5")]([ExtResource("7_khbls")])
 reward_notes = Array[ExtResource("note_type")]([ExtResource("boss_note")])

@@ -244,8 +244,8 @@ tạm; luồng Tide Grapple đã triển khai trước đó lấy từ rương R
 | --- | --- | --- | --- |
 | Vàng | 10–20 vàng | 100% | Rương ngoài map |
 | Giấy ghi chú | Miêu tả quái; thu thập đủ như một dạng thành tựu | 100% | Rương ngoài map |
-| Đá bị nguyền rủa | 2 viên mỗi rương ngoài map; 3 viên mỗi rương thưởng đánh quái; dùng để xây dựng | 100% | Rương trên map và rương thưởng đánh quái |
+| Đá bị nguyền rủa | 1 viên mỗi rương đặt sẵn, 2 viên mỗi rương thưởng Raid hoặc boss. Dùng để xây dựng. | 100% | Rương Coral Valley |
 
-Lượng đá nguyền rủa này thay thế mốc cũ 1 viên mỗi rương. Stone/Pebble dùng
+Coral Valley có 7 rương đặt sẵn, 8 rương Raid và 1 rương boss, tổng cộng 25 viên. Stone/Pebble dùng
 `pebble`, gỗ/Wood Log dùng `wood_log`, rong biển/Fiber dùng `fiber`;
 đá nguyền rủa là nguyên liệu riêng, không phải Stone/Pebble.

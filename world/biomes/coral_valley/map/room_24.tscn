@@ -19,6 +19,12 @@
 [ext_resource type="Texture2D" uid="uid://b3pc2s1elykns" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_24_shore.png" id="shore_texture"]
 [ext_resource type="PackedScene" uid="uid://f5db4eqg3ocu" path="res://world/objects/treasure_chest.tscn" id="treasure_chest"]
 [ext_resource type="Shader" uid="uid://cql5r6tv66hni" path="res://world/components/arena_darkness.gdshader" id="arena_darkness_shader"]
+[ext_resource type="Script" path="res://world/objects/chest_item_drop.gd" id="chest_item_drop"]
+[ext_resource type="Resource" path="res://data/items/charms/kraken_march.tres" id="kraken_march"]
+
+[sub_resource type="Resource" id="Drop_kraken_march"]
+script = ExtResource("chest_item_drop")
+item = ExtResource("kraken_march")
 
 [sub_resource type="Environment" id="Environment_a1xlg"]
 resource_local_to_scene = true
@@ -265,8 +271,9 @@ ground_shadow = true
 [node name="TreasureChest" parent="." index="7" unique_id=1825000 instance=ExtResource("treasure_chest")]
 editor_description = "Secret reward on the east islet, reachable only with the Tide Grapple."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 0.252, -3.9404807)
-gold_min = 30
-gold_max = 50
+gold_min = 20
+gold_max = 30
+item_drops = Array[ExtResource("chest_item_drop")]([SubResource("Drop_kraken_march")])
 
 [node name="RoomAtmosphere" parent="." index="8" unique_id=1825100 instance=ExtResource("atmosphere")]
 
