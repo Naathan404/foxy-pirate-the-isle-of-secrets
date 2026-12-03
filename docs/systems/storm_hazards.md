@@ -38,6 +38,7 @@ Profile dùng chung trong `world/gimmick/storm/profiles/`:
 | `storm_lightning` | `27`, `30`, `31` | Vòng 1,9 m, báo 1,15 s |
 | `rod_lightning` | `27` (mở màn), `28` | Vòng 3,4 m, báo 2,2 s, **tia phụ** sang tối đa 3 quái trong 6,5 m (75% sát thương, không bao giờ nhảy sang Foxy) |
 | `raft_lightning` | `29` | Vòng 1,4 m cho sàn bè 5 × 5 m, không đẩy lùi |
+| `blubberbeard_lightning` | `08` | Boss phase 2–3, vòng 2 m, báo 1,2 s; do `BlubberbeardStormDirector` bật |
 | `slag_vent` | `34` | Cột lửa xỉ, vòng 1,6 m, báo 1,3 s |
 | `water_geyser` | `18` | Mạch nước phun, vòng 1,7 m, báo 1,3 s, sát thương nhẹ (0,5), hất mạnh |
 | `water_geyser_narrow` | `17` | Như trên, báo 1,2 s, không đẩy lùi vì doi cát hẹp |

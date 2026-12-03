@@ -10,10 +10,11 @@ extends Node3D
 ## never loses it.
 
 const ITEM_PICKUP: PackedScene = preload("res://gameplay/inventory/item_pickup.tscn")
+const PEARL_RECEIVE: PackedScene = preload(
+	"res://world/gimmick/progression/tide_pearl_receive.tscn"
+)
 const RISE_DEPTH_METERS := 2.5
 const RISE_SHAKE_PIXELS := 5.0
-const TAKE_SHAKE_PIXELS := 3.0
-const SHAKE_SECONDS := 0.25
 ## Where the Charm lies, in front of the altar towards the camera.
 const CHARM_OFFSET := Vector3(0.0, 0.0, 1.6)
 
@@ -91,17 +92,27 @@ func _lay_out_charm() -> void:
 
 
 func _on_body_entered(body: Node3D) -> void:
-	if not body is Player or is_pearl_taken():
+	if not body is Player or is_pearl_taken() or get_tree().paused:
 		return
 	var player := body as Player
+	if player.dead or player.is_gameplay_input_blocked() or player.is_charm_casting():
+		return
 	var inventory := player.get_node_or_null("Inventory") as Inventory
 	if inventory == null or inventory.add_item(pearl_item, 1) > 0:
 		return
 	get_node("/root/GameManager").set_story_flag(pearl_flag)
 	inventory.notify_item_picked_up(pearl_item, 1)
-	get_node("/root/ScreenShakeController").request(TAKE_SHAKE_PIXELS, SHAKE_SECONDS)
-	var tween := create_tween().set_parallel()
-	tween.tween_property(_pearl, "global_position", player.global_position, take_seconds)
-	tween.tween_property(_pearl, "scale", Vector3.ZERO, take_seconds)
-	tween.tween_property(_light, "light_energy", _light_energy * spent_light_ratio, take_seconds)
-	tween.chain().tween_callback(_pearl.hide)
+	_pearl.hide()
+	_light.light_energy = _light_energy * spent_light_ratio
+	_present_pearl.call_deferred(player.get_instance_id(), _pearl.global_position)
+
+
+func _present_pearl(player_id: int, start_world: Vector3) -> void:
+	var player := instance_from_id(player_id) as Player
+	if not is_instance_valid(player) or player.dead or get_tree().paused:
+		return
+	var presentation := PEARL_RECEIVE.instantiate()
+	presentation.absorb_seconds = take_seconds
+	add_child(presentation)
+	var count := player.get_node("Inventory").count_item(StringName(pearl_item.item_id)) as int
+	presentation.begin(player, start_world, pearl_item, count)

@@ -39,6 +39,7 @@ func begin_windup(ground_y: float) -> void:
 
 func begin_leap(
 	target_node: Node3D,
+	lead_offset: Vector3,
 	max_range: float,
 	peak_height: float,
 	leap_duration: float,
@@ -53,7 +54,7 @@ func begin_leap(
 	var dest := (
 		target_node.global_position if is_instance_valid(target_node) else _boss.global_position
 	)
-	var delta_xz := dest - _boss.global_position
+	var delta_xz := dest + lead_offset - _boss.global_position
 	delta_xz.y = 0.0
 	if delta_xz.length() > max_range:
 		delta_xz = delta_xz.normalized() * max_range

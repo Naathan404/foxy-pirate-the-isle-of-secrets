@@ -2,6 +2,9 @@ class_name BlubberbeardBoss
 extends BossBase
 ## Điều khiển hành vi chiến đấu, bộ kỹ năng và AI động của Captain Blubberbeard.
 
+signal channel_started
+signal channel_ended
+
 enum State {
 	WAIT,
 	WINDUP,
@@ -11,6 +14,8 @@ enum State {
 	COUNTER_SHOCK,
 	STAGGERED,
 	RECOVERY,
+	CHANNEL,
+	CUTSCENE,
 }
 
 const AI_CLASS = preload("res://gameplay/bosses/blubberbeard/blubberbeard_ai.gd")
@@ -20,12 +25,19 @@ const HAZARD = preload("res://gameplay/bosses/blubberbeard/boss_hazard.gd")
 const VENOM_HAZARD = preload("res://gameplay/bosses/blubberbeard/blubberbeard_venom_hazard.gd")
 const WHIRLWIND_RIG = preload("res://gameplay/bosses/blubberbeard/anchor_whirlwind_rig.gd")
 const EFFECTS = preload("res://gameplay/bosses/boss_effects.gd")
+const LOCOMOTION = preload("res://gameplay/bosses/blubberbeard/blubberbeard_locomotion.gd")
+const AREA_ATTACKS = preload("res://gameplay/bosses/blubberbeard/blubberbeard_area_attacks.gd")
+const BARRAGE = preload("res://gameplay/bosses/blubberbeard/blubberbeard_barrage.gd")
+const THUNDER_RINGS = preload("res://gameplay/bosses/blubberbeard/blubberbeard_thunder_rings.gd")
 
 const COUNTER_SHOCK_DURATION := 0.22
 const DEATH_CINEMATIC_CAMERA_HOLD := 2.75
 const COUNTER_SHOCK_RECOIL_SPEED := 4.2
 const COUNTER_PUFF_WINDUP := 0.68
 const SPIKY_THORN_BODY_RADIUS := 2.15
+const FINAL_PHASE_INDEX := 2
+const FOLLOW_UP_WAIT_SECONDS := 0.35
+const CUTSCENE_RELEASE_WAIT_SECONDS := 1.0
 
 @export_group("Movement & AI")
 @export_range(0.5, 2.0, 0.05) var boss_size_scale: float = 1.0:
@@ -39,7 +51,11 @@ const SPIKY_THORN_BODY_RADIUS := 2.15
 @export_range(3.0, 20.0, 0.5, "suffix:m") var circle_outer_distance: float = 7.4
 @export_range(0.0, 0.5, 0.02) var wait_jitter: float = 0.22
 @export var smart_skill_selection: bool = true
-@export_range(0.0, 1.0, 0.05) var phase2_chain_chance: float = 0.22
+@export_range(0.0, 1.0, 0.05) var phase1_chain_chance: float = 0.12
+@export_range(0.0, 1.0, 0.05) var phase2_chain_chance: float = 0.3
+@export_range(0.0, 1.0, 0.05) var final_phase_chain_chance: float = 0.55
+## Share of a leap's flight time the boss aims ahead of Foxy's movement, from phase two on.
+@export_range(0.0, 1.0, 0.05) var leap_lead_ratio: float = 0.7
 @export_range(2.0, 8.0, 0.1, "suffix:m") var ai_close_range: float = 4.5
 @export_range(5.0, 15.0, 0.5, "suffix:m") var ai_mid_range: float = 9.5
 @export_range(1.0, 8.0, 0.2, "suffix:m") var ai_boundary_margin: float = 3.6
@@ -60,9 +76,14 @@ const SPIKY_THORN_BODY_RADIUS := 2.15
 @export_range(0.5, 20.0, 0.5) var anchor_slam_damage: float = 2.5
 @export_range(0.5, 20.0, 0.5) var anchor_slam_enraged_damage: float = 3.5
 @export_range(0.2, 3.0, 0.05, "suffix:s") var anchor_slam_windup: float = 0.65
-@export_range(0.2, 3.0, 0.05, "suffix:s") var anchor_slam_enraged_windup: float = 0.52
+@export_range(0.2, 3.0, 0.05, "suffix:s") var anchor_slam_enraged_windup: float = 0.57
 @export_range(0.1, 3.0, 0.05, "suffix:s") var anchor_slam_recovery: float = 0.55
 @export_range(0.5, 15.0, 0.1, "suffix:s") var anchor_slam_cooldown: float = 7.5
+
+@export_group("Final Phase")
+## Reach of the anchor slam and spike body in the final phase (data skills carry their own).
+@export_range(1.0, 2.0, 0.01) var final_reach_scale: float = 1.15
+@export_range(0.0, 1.0, 0.01, "suffix:s") var final_slam_windup_bonus: float = 0.05
 
 var state: State = State.WAIT
 var timer: float = 0.85
@@ -73,32 +94,26 @@ var aim_direction: Vector3 = Vector3.BACK
 var visual: BlubberbeardVisual
 var feedback: BlubberbeardFeedback
 var charge_hitbox: HitBox
+var barrage: BlubberbeardBarrage
+## Set while a cutscene owns the boss: he neither attacks nor takes damage.
+var held: bool = false
 var sound: AudioStreamPlayer3D
 var dust: CPUParticles3D
 
 var _ai: BlubberbeardAI
 var _skydive: BlubberbeardSkydiveController
 var _whirlwind_rig: BlubberbeardWhirlwindRig
-var _barrel_pending_hazards: Array[Node3D] = []
-var _barrel_wave_queue: Array[int] = []
-var _barrel_wave_index: int = 0
-var _barrel_released: bool = false
-var _barrel_step_duration: float = 0.56
-var _barrel_step_elapsed: float = 0.0
-var _barrel_gap_remaining: float = 0.0
-var _barrel_used_spots: Array[Vector3] = []
 var _hits_since_counter: int = 0
 var _counter_cooldown_left: float = 0.0
 var _counter_shock_velocity: Vector3 = Vector3.ZERO
 var _pending_counter_burst: bool = false
 var _hurt_remaining: float = 0.0
 var _hurt_flinch_cooldown_left: float = 0.0
-var _walk_dust_timer: float = 0.0
-var _walk_dust_side: float = 1.0
-var _strafe_sign: float = 1.0
-var _strafe_flip_timer: float = 1.4
-var _aoe_hitbox: HitBox
-var _aoe_shape: SphereShape3D
+var _locomotion: BlubberbeardLocomotion
+var _area_attacks: BlubberbeardAreaAttacks
+var _thunder_rings: BlubberbeardThunderRings
+var _queued_follow_up: int = -1
+var _chaining: bool = false
 var _slam_impact_position: Vector3 = Vector3.ZERO
 var _anchor_slam_active: bool = false
 var _anchor_slam_cooldown_left: float = 0.0
@@ -126,7 +141,18 @@ func _on_boss_setup() -> void:
 	_skydive.name = "SkydiveController"
 	add_child(_skydive)
 	_skydive.setup(self, visual)
-	_create_aoe_hitbox()
+	barrage = BARRAGE.new()
+	barrage.setup(self)
+	_locomotion = LOCOMOTION.new()
+	_locomotion.setup(self)
+	_area_attacks = AREA_ATTACKS.new()
+	_area_attacks.name = "AreaAttacks"
+	add_child(_area_attacks)
+	_area_attacks.setup(self, anchor_slam_radius, _on_attack_damage_applied)
+	_thunder_rings = THUNDER_RINGS.new()
+	_thunder_rings.name = "ThunderRings"
+	add_child(_thunder_rings)
+	_thunder_rings.setup(self)
 	feedback.create_slam_warning(anchor_slam_radius)
 	_create_whirlwind_rig()
 	dust = feedback.create_dust_emitter()
@@ -142,6 +168,8 @@ func _on_fight_started() -> void:
 
 
 func _on_can_receive_damage(_damage: DamageContext) -> bool:
+	if held:
+		return false
 	return not (state == State.SKYDIVE_LEAP and _skydive.is_high_airborne)
 
 
@@ -157,6 +185,11 @@ func fight_tick(delta: float) -> void:
 	_counter_cooldown_left = maxf(0.0, _counter_cooldown_left - step)
 	_anchor_slam_cooldown_left = maxf(0.0, _anchor_slam_cooldown_left - step)
 	_apply_gravity_to_floor(step)
+	if held:
+		_halt_locomotion()
+		move_and_slide()
+		return
+	_observe_target(step)
 	if state == State.STAGGERED:
 		_update_staggered(step)
 		return
@@ -179,24 +212,27 @@ func fight_tick(delta: float) -> void:
 		State.WHIRLWIND:
 			_update_whirlwind_spin(step)
 			return
+		State.CHANNEL:
+			_update_channel(step)
+			return
 	if state == State.WINDUP:
 		_halt_locomotion()
 		move_and_slide()
 		if _anchor_slam_active:
 			_update_anchor_slam_windup()
 		elif skill != null and skill.kind == BlubberbeardSkillData.Kind.POWDER_BARREL:
-			_update_barrel_barrage(step)
+			barrage.update(step)
 		else:
 			_update_standard_windup()
 		return
 	if timer > 0.0:
 		if state == State.WAIT:
-			_update_patrol_movement(step)
+			_locomotion.patrol(step)
 		else:
 			_halt_locomotion()
 		move_and_slide()
 		if state == State.WAIT and is_on_wall():
-			_strafe_sign = -_strafe_sign
+			_locomotion.reverse_strafe()
 		return
 	if state == State.RECOVERY:
 		_enter_wait()
@@ -210,6 +246,73 @@ func current_phase() -> BossPhaseData:
 	return boss_data.phases[mini(phase_index, boss_data.phases.size() - 1)]
 
 
+func get_ground_y() -> float:
+	return _ground_y
+
+
+## Ends the running attack and opens the recovery window.
+func finish_attack() -> void:
+	_enter_recovery()
+
+
+func play_voice(pitch: float) -> void:
+	_play_sound(pitch)
+
+
+func is_final_phase() -> bool:
+	return phase_index >= FINAL_PHASE_INDEX
+
+
+## Freezes the boss for a cutscene: attacks and hazards are withdrawn and nothing can hurt
+## either side until `release_from_cutscene()`.
+func hold_for_cutscene() -> void:
+	held = true
+	_cancel_active_attacks_for_interrupt()
+	if is_inside_tree():
+		get_tree().call_group(VENOM_HAZARD.HAZARD_GROUP, "queue_free")
+		get_tree().call_group(HAZARD.HAZARD_GROUP, "queue_free")
+	_hurt_remaining = 0.0
+	_hits_since_counter = 0
+	_pending_counter_burst = false
+	_queued_follow_up = -1
+	state = State.CUTSCENE
+	skill = null
+	_halt_locomotion()
+	velocity = Vector3.ZERO
+	visual.airborne_height = 0.0
+	visual.begin_recovery(BlubberbeardSkillData.Kind.POWDER_BARREL)
+
+
+## `opening_kind` forces the first skill after the cutscene when the phase has it.
+func release_from_cutscene(opening_kind: int = -1) -> void:
+	if not held:
+		return
+	held = false
+	_enter_wait()
+	timer = CUTSCENE_RELEASE_WAIT_SECONDS
+	forced_skill_index = _find_skill_slot(opening_kind)
+	visual.begin_recovery(BlubberbeardSkillData.Kind.POWDER_BARREL)
+	_size_rig.sync(boss_size_scale)
+
+
+## Pose of a held boss gathering power; `progress` goes from 0 to 1.
+func show_power_up(progress: float) -> void:
+	if not held:
+		return
+	if visual.pose != BlubberbeardVisual.Pose.WINDUP:
+		visual.begin_windup(BlubberbeardSkillData.Kind.SPIKY_INFLATION)
+	visual.windup_progress = progress
+
+
+func restore_fight_camera() -> void:
+	feedback.emit_skill_cue(&"fight_camera", global_position)
+
+
+func face_point(world_point: Vector3) -> void:
+	aim_direction = _flat_direction_to(world_point)
+	visual.face_direction(aim_direction)
+
+
 func get_debug_combat_summary() -> String:
 	var armor := "ON" if _has_super_armor() else "OFF"
 	return (
@@ -218,18 +321,8 @@ func get_debug_combat_summary() -> String:
 	)
 
 
-func roll_barrel_throw_count() -> int:
-	if skill == null:
-		return 1
-	if not skill.randomize_barrel_throws:
-		return clampi(skill.barrel_throw_count, 1, 8)
-	var low := mini(skill.barrel_throw_min, skill.barrel_throw_max)
-	var high := maxi(skill.barrel_throw_min, skill.barrel_throw_max)
-	return randi_range(clampi(low, 1, 8), clampi(high, 1, 8))
-
-
 func _choose_next_action() -> void:
-	if _should_trigger_anchor_slam():
+	if forced_skill_index < 0 and _should_trigger_anchor_slam():
 		_begin_anchor_slam()
 		return
 	_choose_skill()
@@ -255,12 +348,11 @@ func _choose_skill() -> void:
 	feedback.hide_slam_warning()
 	state = State.WINDUP
 	timer = skill.windup
-	aim_direction = _flat_direction_to(target.global_position)
-	visual.face_direction(aim_direction)
+	face_point(target.global_position)
 	visual.begin_windup(skill.kind)
 	match skill.kind:
 		BlubberbeardSkillData.Kind.POWDER_BARREL:
-			_begin_barrel_barrage()
+			barrage.begin()
 		BlubberbeardSkillData.Kind.SKY_DIVE:
 			_skydive.begin_windup(_ground_y)
 			_play_sound(1.0)
@@ -279,6 +371,8 @@ func _choose_skill() -> void:
 			feedback.emit_skill_cue(&"whirlwind_windup", global_position)
 		BlubberbeardSkillData.Kind.VENOM_SPIT:
 			_play_sound(1.25)
+		BlubberbeardSkillData.Kind.THUNDER_RINGS:
+			feedback.emit_skill_cue(&"whirlwind_windup", global_position)
 
 
 func _pick_skill_slot(phase: BossPhaseData) -> int:
@@ -314,136 +408,10 @@ func _execute_skill() -> void:
 			_enter_whirlwind_spin()
 		BlubberbeardSkillData.Kind.VENOM_SPIT:
 			_execute_venom_spit()
+		BlubberbeardSkillData.Kind.THUNDER_RINGS:
+			_enter_channel()
 		_:
 			_enter_recovery()
-
-
-func _begin_barrel_barrage() -> void:
-	_clear_pending_barrels()
-	_barrel_used_spots.clear()
-	_barrel_gap_remaining = 0.0
-	_barrel_wave_index = 0
-	_barrel_wave_queue = _build_barrel_wave_queue()
-	_start_next_barrel_wave()
-
-
-func _build_barrel_wave_queue() -> Array[int]:
-	if skill != null and skill.barrel_escalating_burst:
-		var fmin := clampi(mini(skill.barrel_final_burst_min, skill.barrel_final_burst_max), 1, 8)
-		var fmax := clampi(maxi(skill.barrel_final_burst_min, skill.barrel_final_burst_max), 1, 8)
-		return [1, 2, randi_range(fmin, fmax)]
-	var count := roll_barrel_throw_count()
-	var queue: Array[int] = []
-	for _i in count:
-		queue.append(1)
-	return queue
-
-
-func _start_next_barrel_wave() -> void:
-	if not is_instance_valid(target) or _barrel_wave_index >= _barrel_wave_queue.size():
-		_enter_recovery()
-		return
-	_clear_pending_barrels()
-	var spots := _pick_barrel_wave_spots(_barrel_wave_queue[_barrel_wave_index])
-	for spot in spots:
-		_barrel_used_spots.append(spot)
-	aim_direction = _flat_direction_to(spots[0])
-	visual.face_direction(aim_direction)
-	_barrel_released = false
-	_barrel_step_elapsed = 0.0
-	_barrel_step_duration = maxf(0.25, skill.barrel_throw_duration if skill != null else 0.56)
-	visual.begin_windup(BlubberbeardSkillData.Kind.POWDER_BARREL)
-	_play_sound(1.15 + float(_barrel_wave_index) * 0.08)
-	for spot in spots:
-		var barrel := _spawn_barrel(spot, true)
-		if is_instance_valid(barrel):
-			_barrel_pending_hazards.append(barrel)
-
-
-func _pick_barrel_wave_spots(count: int) -> Array[Vector3]:
-	if not is_instance_valid(target):
-		return [global_position]
-	var track_player_directly := (
-		_barrel_wave_index <= 1
-		if (skill == null or skill.barrel_escalating_burst)
-		else _barrel_wave_index == 0
-	)
-	var barrel_rad := (skill.radius if skill != null else 2.5) * boss_size_scale
-	var r_min := maxf(0.8, skill.barrel_spread_min_radius if skill != null else 2.0)
-	var r_max := maxf(r_min + 0.4, skill.barrel_spread_max_radius if skill != null else 4.6)
-	var min_boss_dist := maxf(0.0, skill.barrel_min_boss_distance if skill != null else 4.0)
-	return HAZARD.pick_wave_spots(
-		self,
-		target.global_position,
-		_ground_y,
-		count,
-		barrel_rad,
-		r_min,
-		r_max,
-		min_boss_dist,
-		track_player_directly
-	)
-
-
-func _update_barrel_barrage(delta: float) -> void:
-	if _barrel_gap_remaining > 0.0:
-		_barrel_gap_remaining = maxf(0.0, _barrel_gap_remaining - delta)
-		if _barrel_gap_remaining <= 0.0:
-			_start_next_barrel_wave()
-		return
-	_barrel_step_elapsed += delta
-	visual.windup_progress = clampf(
-		_barrel_step_elapsed / maxf(0.05, _barrel_step_duration), 0.0, 1.0
-	)
-	if not _barrel_released and visual.windup_progress >= visual.THROW_RELEASE_PROGRESS:
-		_release_pending_barrels()
-	if _barrel_step_elapsed >= _barrel_step_duration:
-		_barrel_wave_index += 1
-		if _barrel_wave_index < _barrel_wave_queue.size():
-			var g_min := minf(skill.barrel_throw_gap_min, skill.barrel_throw_gap_max)
-			var g_max := maxf(skill.barrel_throw_gap_min, skill.barrel_throw_gap_max)
-			_barrel_gap_remaining = randf_range(g_min, g_max)
-			visual.begin_recovery(BlubberbeardSkillData.Kind.POWDER_BARREL)
-			if _barrel_gap_remaining <= 0.0:
-				_start_next_barrel_wave()
-		else:
-			_enter_recovery()
-
-
-func _spawn_barrel(at: Vector3, hold_until_release: bool = false) -> Node3D:
-	if not is_instance_valid(get_parent()) or skill == null:
-		return null
-	var hazard := HAZARD.new()
-	hazard.source = self
-	hazard.damage = skill.damage
-	hazard.radius = skill.radius * boss_size_scale
-	hazard.remaining = maxf(0.55, skill.windup)
-	hazard.detonated.connect(_on_barrel_detonated.bind(hazard, hazard.radius))
-	get_parent().add_child(hazard)
-	hazard.global_position = Vector3(at.x, _ground_y + 0.08, at.z)
-	if hold_until_release:
-		hazard.hold_barrel_for_throw()
-	else:
-		hazard.animate_barrel(global_position + Vector3.UP * 0.6)
-	return hazard
-
-
-func _release_pending_barrels() -> void:
-	_barrel_released = true
-	var hand_pos := visual.get_barrel_release_world_position()
-	for barrel in _barrel_pending_hazards:
-		if is_instance_valid(barrel):
-			barrel.release_barrel_from(hand_pos)
-	_barrel_pending_hazards.clear()
-	visual.impact(0.14, 0.14)
-	_play_sound(1.38)
-
-
-func _clear_pending_barrels() -> void:
-	for barrel in _barrel_pending_hazards:
-		if is_instance_valid(barrel):
-			barrel.queue_free()
-	_barrel_pending_hazards.clear()
 
 
 func _update_standard_windup() -> void:
@@ -464,11 +432,13 @@ func _update_standard_windup() -> void:
 func _enter_skydive_leap() -> void:
 	state = State.SKYDIVE_LEAP
 	var rad := (skill.radius if skill != null else 2.5) * _current_damage_size_scale()
+	var duration := skill.skydive_leap_duration if skill != null else 0.88
 	var leap_pos := _skydive.begin_leap(
 		target,
+		predicted_lead(duration * leap_lead_ratio),
 		skill.skydive_max_range if skill != null else 13.5,
 		skill.skydive_peak_height if skill != null else 4.2,
-		skill.skydive_leap_duration if skill != null else 0.88,
+		duration,
 		rad,
 		_current_damage_size_scale()
 	)
@@ -485,7 +455,7 @@ func _update_skydive_leap(delta: float) -> void:
 		var dmg := skill.damage if skill != null else 3.0
 		var rad := (skill.radius if skill != null else 2.5) * _current_damage_size_scale()
 		var impact_pos := _skydive.target_position
-		_trigger_aoe_hit(impact_pos, rad, dmg, &"boss_skydive", 1.75)
+		_area_attacks.burst(impact_pos, rad, dmg, &"boss_skydive", 1.75)
 		visual.impact(0.34, 0.34)
 		feedback.emit_skill_cue(&"skydive_slam", impact_pos, rad)
 		_enter_recovery()
@@ -531,9 +501,9 @@ func _execute_spiky_burst() -> void:
 	var dmg := skill.damage if skill != null else (3.5 if phase_index > 0 else 2.5)
 	var rad := _current_spike_burst_radius()
 	var hold_dur := _current_spiky_hold_duration()
-	var thorn_rad := SPIKY_THORN_BODY_RADIUS * _current_damage_size_scale()
-	_trigger_aoe_hit(global_position, rad, dmg, &"boss_spiky_burst", 1.8)
-	_begin_spiky_thorn_hitbox(dmg, thorn_rad)
+	var thorn_rad := SPIKY_THORN_BODY_RADIUS * _current_damage_size_scale() * _reach_scale()
+	_area_attacks.burst(global_position, rad, dmg, &"boss_spiky_burst", 1.8)
+	_area_attacks.begin_thorns(dmg, thorn_rad)
 	state = State.SPIKY_HOLD
 	timer = hold_dur
 	visual.begin_spike_burst(hold_dur)
@@ -550,26 +520,9 @@ func _update_spiky_hold() -> void:
 	var pulse := 0.18 + absf(sin((1.0 - clampf(timer / hold_dur, 0.0, 1.0)) * TAU)) * 0.14
 	feedback.update_slam_warning_alpha(pulse)
 	if timer <= 0.0:
-		if is_instance_valid(_aoe_hitbox):
-			_aoe_hitbox.end_attack()
+		_area_attacks.stop()
 		feedback.hide_slam_warning()
 		_enter_recovery()
-
-
-func _begin_spiky_thorn_hitbox(dmg: float, thorn_rad: float) -> void:
-	if not is_instance_valid(_aoe_hitbox) or _aoe_shape == null:
-		return
-	_aoe_hitbox.global_position = global_position
-	_aoe_shape.radius = thorn_rad
-	var context := DamageContext.new()
-	context.source = self
-	context.source_team = CombatTeams.ENEMY
-	context.base_amount_hp = dmg * 0.65
-	context.amount_hp = dmg * 0.65
-	context.tag = &"boss_spiky_burst"
-	context.origin = global_position
-	context.knockback_multiplier = 1.6
-	_aoe_hitbox.begin_attack_with_context(context, HitBox.RehitPolicy.ONCE_PER_CONTACT)
 
 
 func _execute_venom_spit() -> void:
@@ -621,18 +574,44 @@ func _enter_recovery() -> void:
 	var is_slam := prev_kind == BlubberbeardSkillData.Kind.ANCHOR_SLAM
 	timer = anchor_slam_recovery if is_slam else (skill.recovery if skill != null else 0.55)
 	visual.begin_recovery(prev_kind, timer)
+	_plan_follow_up(prev_kind)
+
+
+func _plan_follow_up(finished_kind: int) -> void:
+	_queued_follow_up = -1
+	# One link per chain, so every pair of attacks still ends in a punish window.
+	if _chaining or not smart_skill_selection or not is_instance_valid(target):
+		_chaining = false
+		return
+	var chance := phase1_chain_chance
+	if is_final_phase():
+		chance = final_phase_chain_chance
+	elif phase_index > 0:
+		chance = phase2_chain_chance
+	if randf() >= chance:
+		return
+	_queued_follow_up = _ai.pick_follow_up(
+		current_phase(),
+		phase_index,
+		finished_kind,
+		_flat_distance_to_target(),
+		_is_position_near_boundary(target.global_position, ai_boundary_margin)
+	)
 
 
 func _enter_wait() -> void:
 	state = State.WAIT
 	var phase := current_phase()
 	var base_wait := phase.skill_interval if phase != null else 1.5
-	var wait_time := randf_range(base_wait * (1.0 - wait_jitter), base_wait * (1.0 + wait_jitter))
-	if phase_index > 0 and randf() < phase2_chain_chance:
-		wait_time *= 0.5
-	timer = maxf(0.55, wait_time)
-	_strafe_sign = -1.0 if randf() < 0.5 else 1.0
-	_strafe_flip_timer = randf_range(1.1, 2.0)
+	timer = maxf(
+		0.55, randf_range(base_wait * (1.0 - wait_jitter), base_wait * (1.0 + wait_jitter))
+	)
+	if _queued_follow_up >= 0:
+		forced_skill_index = _queued_follow_up
+		_queued_follow_up = -1
+		_chaining = true
+		timer = FOLLOW_UP_WAIT_SECONDS
+	_locomotion.reset_strafe()
 
 
 func _has_super_armor() -> bool:
@@ -646,11 +625,18 @@ func _has_super_armor() -> bool:
 			State.SPIKY_HOLD,
 			State.WHIRLWIND,
 			State.COUNTER_SHOCK,
+			State.CHANNEL,
 		]
 	)
 
 
+func _on_can_accumulate_stagger(_amount: float) -> bool:
+	return not held
+
+
 func _on_can_stagger_break() -> bool:
+	if held:
+		return false
 	return not (state == State.SKYDIVE_LEAP and position.y > _ground_y + 0.35)
 
 
@@ -659,6 +645,7 @@ func _on_stagger_broken(duration_seconds: float) -> void:
 	_hits_since_counter = 0
 	_hurt_remaining = 0.0
 	_pending_counter_burst = false
+	_queued_follow_up = -1
 	state = State.STAGGERED
 	timer = duration_seconds
 	_halt_locomotion()
@@ -681,21 +668,24 @@ func _update_staggered(delta: float) -> void:
 
 func _cancel_active_attacks_for_interrupt(clear_barrels: bool = true) -> void:
 	charge_hitbox.end_attack()
-	if is_instance_valid(_aoe_hitbox):
-		_aoe_hitbox.end_attack()
+	_area_attacks.stop()
+	if _thunder_rings.is_running():
+		_thunder_rings.cancel()
+		channel_ended.emit()
 	if is_instance_valid(_whirlwind_rig):
 		_whirlwind_rig.hide_all()
 	if is_instance_valid(_skydive):
 		_skydive.hide_all()
 	if clear_barrels:
-		_clear_pending_barrels()
+		barrage.clear_pending()
 	_anchor_slam_active = false
 	feedback.hide_slam_warning()
 	dust.emitting = false
 
 
 func _hit_feedback(_amount: float) -> void:
-	if dead:
+	# The blow that opens a cutscene must not start a counter or flinch inside it.
+	if dead or held:
 		return
 	visual.flash_hit()
 	if state == State.STAGGERED:
@@ -713,6 +703,8 @@ func _hit_feedback(_amount: float) -> void:
 
 
 func _on_phase_entered(index: int) -> void:
+	_queued_follow_up = -1
+	visual.final_form = index >= FINAL_PHASE_INDEX
 	visual.set_enraged(index > 0)
 	_size_rig.sync(boss_size_scale)
 	feedback.phase_changed()
@@ -751,6 +743,50 @@ func _finish_death_sequence() -> void:
 	queue_free()
 
 
+func _enter_channel() -> void:
+	state = State.CHANNEL
+	_thunder_rings.begin(Vector3(global_position.x, _ground_y, global_position.z), skill)
+	visual.begin_windup(BlubberbeardSkillData.Kind.THUNDER_RINGS)
+	channel_started.emit()
+
+
+func _update_channel(delta: float) -> void:
+	_halt_locomotion()
+	move_and_slide()
+	visual.windup_progress = 0.5 + 0.5 * absf(sin(Time.get_ticks_msec() * 0.006))
+	if _thunder_rings.tick(delta):
+		channel_ended.emit()
+		visual.impact(0.3, 0.3)
+		_enter_recovery()
+
+
+func _observe_target(delta: float) -> void:
+	if is_instance_valid(target):
+		_ai.reading.observe(
+			delta, global_position, target.global_position, ai_close_range, ai_mid_range
+		)
+
+
+## Where Foxy is heading, once the boss is angry enough to aim ahead of her.
+func predicted_lead(seconds: float) -> Vector3:
+	return _ai.reading.lead_offset(seconds) if phase_index > 0 else Vector3.ZERO
+
+
+func _find_skill_slot(kind: int) -> int:
+	var phase := current_phase()
+	if phase == null or kind < 0:
+		return -1
+	for index in phase.skills.size():
+		var candidate := phase.skills[index] as BlubberbeardSkillData
+		if candidate != null and candidate.kind == kind:
+			return index
+	return -1
+
+
+func _reach_scale() -> float:
+	return final_reach_scale if is_final_phase() else 1.0
+
+
 func _apply_gravity_to_floor(delta: float) -> void:
 	if state == State.SKYDIVE_LEAP:
 		velocity.y = 0.0
@@ -769,49 +805,8 @@ func _set_horizontal_velocity(horizontal: Vector3) -> void:
 func _halt_locomotion() -> void:
 	visual.moving = false
 	dust.emitting = false
-	_walk_dust_timer = 0.0
+	_locomotion.stop()
 	_set_horizontal_velocity(Vector3.ZERO)
-
-
-func _update_patrol_movement(delta: float) -> void:
-	if not is_instance_valid(target):
-		_halt_locomotion()
-		return
-	_strafe_flip_timer -= delta
-	if _strafe_flip_timer <= 0.0:
-		_strafe_flip_timer = randf_range(1.2, 2.2)
-		_strafe_sign = -_strafe_sign
-	var delta_pos := target.global_position - global_position
-	delta_pos.y = 0.0
-	var dist := delta_pos.length()
-	if delta_pos.is_zero_approx():
-		_halt_locomotion()
-		return
-	var to_target := delta_pos / dist
-	var tangent := Vector3(-to_target.z, 0.0, to_target.x) * _strafe_sign
-	var move_dir := to_target
-	var speed_scale := 0.85
-	if dist > circle_outer_distance:
-		move_dir = (to_target * 0.9 + tangent * 0.35).normalized()
-		speed_scale = 1.0
-	elif dist >= preferred_distance:
-		# Trong tầm trung/gần: đi bộ vòng vòng quanh Player để giữ nhịp đấu và mở góc ra chiêu.
-		move_dir = (tangent * 0.9 + to_target * 0.2).normalized()
-		speed_scale = 0.72
-	else:
-		# Quá sát người chơi: lách ngang và lùi nhẹ ra rìa cận chiến.
-		move_dir = (tangent * 0.85 - to_target * 0.35).normalized()
-		speed_scale = 0.65
-	_set_horizontal_velocity(move_dir * move_speed * speed_scale)
-	visual.moving = true
-	visual.face_direction(to_target)
-	dust.emitting = true
-	_walk_dust_timer -= delta
-	if _walk_dust_timer <= 0.0:
-		_walk_dust_timer = 0.28
-		_walk_dust_side = -_walk_dust_side
-		var perp := Vector3(-move_dir.z, 0.0, move_dir.x) * (_walk_dust_side * 0.55)
-		feedback.spawn_move_dust(global_position + perp, move_dir, false)
 
 
 func _should_trigger_anchor_slam() -> bool:
@@ -827,7 +822,7 @@ func _should_trigger_anchor_slam() -> bool:
 func _begin_anchor_slam() -> void:
 	_anchor_slam_active = true
 	state = State.WINDUP
-	timer = anchor_slam_enraged_windup if phase_index > 0 else anchor_slam_windup
+	timer = _current_slam_windup()
 	visual.moving = false
 	aim_direction = _flat_direction_to(
 		target.global_position if is_instance_valid(target) else global_position + Vector3.BACK
@@ -843,7 +838,7 @@ func _begin_anchor_slam() -> void:
 
 
 func _update_anchor_slam_windup() -> void:
-	var windup := maxf(0.05, anchor_slam_enraged_windup if phase_index > 0 else anchor_slam_windup)
+	var windup := maxf(0.05, _current_slam_windup())
 	var progress := 1.0 - clampf(timer / windup, 0.0, 1.0)
 	visual.windup_progress = progress
 	feedback.update_slam_warning_alpha(0.16 + progress * 0.34)
@@ -852,10 +847,15 @@ func _update_anchor_slam_windup() -> void:
 		_anchor_slam_cooldown_left = anchor_slam_cooldown
 		var dmg := anchor_slam_enraged_damage if phase_index > 0 else anchor_slam_damage
 		var slam_rad := _current_anchor_slam_radius()
-		_trigger_aoe_hit(_slam_impact_position, slam_rad, dmg, &"boss_anchor_slam", 1.35)
+		_area_attacks.burst(_slam_impact_position, slam_rad, dmg, &"boss_anchor_slam", 1.35)
 		visual.impact(0.3, 0.3)
 		feedback.anchor_slam(_slam_impact_position, slam_rad)
 		_enter_recovery()
+
+
+func _current_slam_windup() -> float:
+	var windup := anchor_slam_enraged_windup if phase_index > 0 else anchor_slam_windup
+	return windup + (final_slam_windup_bonus if is_final_phase() else 0.0)
 
 
 func _find_spike_skill() -> BlubberbeardSkillData:
@@ -887,32 +887,12 @@ func _current_spike_burst_radius() -> float:
 
 
 func _current_anchor_slam_radius() -> float:
-	return anchor_slam_radius * _current_damage_size_scale()
+	return anchor_slam_radius * _current_damage_size_scale() * _reach_scale()
 
 
 func _current_spiky_hold_duration() -> float:
 	var is_spiky := skill != null and skill.kind == BlubberbeardSkillData.Kind.SPIKY_INFLATION
 	return maxf(0.4, skill.spiky_hold_duration) if is_spiky else spiky_hold_duration
-
-
-func _trigger_aoe_hit(
-	at: Vector3, radius: float, amount: float, tag: StringName, knockback: float = 1.4
-) -> void:
-	if not is_instance_valid(_aoe_hitbox) or _aoe_shape == null or amount <= 0.0:
-		return
-	_aoe_hitbox.global_position = at
-	_aoe_shape.radius = maxf(0.1, radius)
-	var context := DamageContext.new()
-	context.source = self
-	context.source_team = CombatTeams.ENEMY
-	context.base_amount_hp = amount
-	context.amount_hp = amount
-	context.tag = tag
-	context.origin = at
-	context.knockback_multiplier = knockback
-	_aoe_hitbox.begin_attack_with_context(context, HitBox.RehitPolicy.ONCE_PER_ATTACK)
-	_aoe_hitbox.sample_shape()
-	_aoe_hitbox.end_attack()
 
 
 func _flat_distance_to_target() -> float:
@@ -934,6 +914,14 @@ func _is_position_near_boundary(pos: Vector3, margin_meters: float) -> bool:
 	return AI_CLASS.is_position_near_boundary(space, pos, _ground_y, margin_meters, _ray_excludes())
 
 
+## True when walking from here to `candidate` would leave the island or hit its boundary.
+func crosses_boundary(candidate: Vector3) -> bool:
+	var space := get_world_3d().direct_space_state if is_inside_tree() and get_world_3d() else null
+	return AI_CLASS.spot_crosses_boundary(
+		space, global_position, candidate, _ground_y, _ray_excludes()
+	)
+
+
 func _ray_excludes() -> Array[RID]:
 	var excluded: Array[RID] = [get_rid()]
 	if is_instance_valid(target) and target is CollisionObject3D:
@@ -941,7 +929,7 @@ func _ray_excludes() -> Array[RID]:
 	return excluded
 
 
-func _on_barrel_detonated(hazard: Node3D, radius: float) -> void:
+func on_barrel_detonated(hazard: Node3D, radius: float) -> void:
 	if is_instance_valid(hazard) and not dead:
 		feedback.barrel_explosion(hazard.global_position, radius)
 
@@ -974,23 +962,6 @@ func _create_whirlwind_rig() -> void:
 	add_child(_whirlwind_rig)
 	_whirlwind_rig.setup(self)
 	_whirlwind_rig.whirlwind_hit.connect(_on_whirlwind_hit)
-
-
-func _create_aoe_hitbox() -> void:
-	_aoe_hitbox = HitBox.new()
-	_aoe_hitbox.name = "AoeHitBox"
-	_aoe_hitbox.top_level = true
-	_aoe_hitbox.actor = self
-	_aoe_hitbox.team = CombatTeams.ENEMY
-	_aoe_hitbox.collision_layer = CombatLayers.ENEMY_ATTACK
-	_aoe_hitbox.collision_mask = CombatLayers.PLAYER_HURTBOX
-	_aoe_hitbox.damage_applied.connect(_on_attack_damage_applied)
-	var collider := CollisionShape3D.new()
-	_aoe_shape = SphereShape3D.new()
-	_aoe_shape.radius = anchor_slam_radius
-	collider.shape = _aoe_shape
-	_aoe_hitbox.add_child(collider)
-	add_child(_aoe_hitbox)
 
 
 func _show_aoe_warning(at: Vector3, radius: float, ring_color: Color) -> void:

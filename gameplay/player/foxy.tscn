@@ -25,7 +25,6 @@
 [ext_resource type="Resource" uid="uid://c7pbeev7mghjm" path="res://data/items/consumables/healing_potion.tres" id="18_7war0"]
 [ext_resource type="PackedScene" uid="uid://c5qllhbgd1hnk" path="res://gameplay/player/effects/dash_effect.tscn" id="18_mqob0"]
 [ext_resource type="PackedScene" uid="uid://dgx5c1qlu0dls" path="res://gameplay/player/effects/run_dust_effect.tscn" id="19_lqbvs"]
-[ext_resource type="Resource" uid="uid://ch2ttumamq7po" path="res://data/items/consumables/small_healing_potion.tres" id="19_ycog6"]
 [ext_resource type="Resource" uid="uid://55f3a575p2bm" path="res://data/items/consumables/small_stamina_potion.tres" id="20_a64i1"]
 [ext_resource type="Script" uid="uid://c4fmspxxv4ifk" path="res://gameplay/charms/socket/charm_loadout.gd" id="20_ehmwb"]
 [ext_resource type="PackedScene" uid="uid://xdoo8a6qp5po" path="res://gameplay/player/hud/player_hud.tscn" id="20_pt1je"]
@@ -776,13 +775,7 @@ metadata/_custom_type_script = "uid://0vpaeibrfouv"
 [sub_resource type="Resource" id="Resource_tst5e"]
 script = ExtResource("16_n85vt")
 item = ExtResource("18_7war0")
-quantity = 1
-metadata/_custom_type_script = "uid://0vpaeibrfouv"
-
-[sub_resource type="Resource" id="Resource_8yxsm"]
-script = ExtResource("16_n85vt")
-item = ExtResource("19_ycog6")
-quantity = 2
+quantity = 3
 metadata/_custom_type_script = "uid://0vpaeibrfouv"
 
 [sub_resource type="Resource" id="Resource_itkg2"]
@@ -805,7 +798,7 @@ quantity = 99
 [sub_resource type="Resource" id="Resource_khbku"]
 script = ExtResource("16_n85vt")
 item = ExtResource("25_21pkc")
-quantity = 2
+quantity = 3
 metadata/_custom_type_script = "uid://0vpaeibrfouv"
 
 [sub_resource type="Resource" id="Resource_84vxo"]
@@ -1050,7 +1043,7 @@ shape = SubResource("BoxShape3D_jpyye")
 
 [node name="Inventory" type="Node" parent="." unique_id=1718891682]
 script = ExtResource("15_lycwo")
-starting_items = Array[ExtResource("16_n85vt")]([SubResource("Resource_vt6mg"), SubResource("Resource_tst5e"), SubResource("Resource_8yxsm"), SubResource("Resource_itkg2"), SubResource("Resource_le4ue"), SubResource("Slot_wooden_arrow"), SubResource("Resource_khbku"), SubResource("Resource_84vxo"), SubResource("Resource_m7vl3")])
+starting_items = Array[ExtResource("16_n85vt")]([SubResource("Resource_vt6mg"), SubResource("Resource_tst5e"), SubResource("Resource_itkg2"), SubResource("Resource_le4ue"), SubResource("Slot_wooden_arrow"), SubResource("Resource_khbku"), SubResource("Resource_84vxo"), SubResource("Resource_m7vl3")])
 capacity = 30
 
 [node name="WeaponController" type="Node" parent="." unique_id=1607748033]

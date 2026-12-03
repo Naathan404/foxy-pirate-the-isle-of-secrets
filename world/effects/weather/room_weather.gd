@@ -44,6 +44,15 @@ func _process(delta: float) -> void:
 
 
 func _on_strike_landed(_position: Vector3, _hit_player: bool, _hit_enemies: int) -> void:
+	flash()
+
+
+## Lights up the sky, for strikes that are not scheduled by `storm`.
+func flash() -> void:
+	# A room that changes its mood at runtime moves the sun; flash from where it is now.
+	if _flash <= 0.0 and is_instance_valid(sun):
+		_sun_energy = sun.light_energy
+		_sun_color = sun.light_color
 	_flash = 1.0
 	_apply_flash(1.0)
 

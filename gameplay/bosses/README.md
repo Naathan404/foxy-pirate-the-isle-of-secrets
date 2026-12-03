@@ -14,6 +14,10 @@ fight signals and optional reward scene. Set `boss_data` to a `BossData` resourc
 phases ordered from highest to lowest HP threshold. HP is shared between phases. A lethal
 hit ends the fight directly instead of entering any skipped phases.
 
+A room that stages its own introduction clears `activation_enabled`, shows the filling bar with
+`play_health_intro(seconds)` and then calls `start_fight()`. `BossEncounter.player_entered` fires
+when the arena is sealed; turn off `starts_fight_on_entry` to handle the start yourself.
+
 `BossEncounter` can be added to a room to keep the defeat, chest and outstanding item
 pickups in `GameManager` while changing scenes during a session. Set a unique encounter ID
 and assign its boss. It does not yet provide disk persistence. Bosses respect the room's

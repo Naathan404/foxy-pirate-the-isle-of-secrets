@@ -22,6 +22,8 @@ const CHEST_ARRIVAL := preload("res://world/objects/chest_arrival.gd")
 var phase_index: int = 0
 var dead: bool = false
 var fighting: bool = false
+## Cleared by a room that starts the fight itself (after an introduction cutscene).
+var activation_enabled: bool = true
 var target: Node3D
 var stagger_amount: float = 0.0
 
@@ -60,14 +62,14 @@ func _physics_process(delta: float) -> void:
 	var hitstop := get_node_or_null("/root/HitstopController")
 	if dead or (hitstop != null and hitstop.is_frozen(self)):
 		return
-	if not fighting:
+	if not fighting and activation_enabled:
 		var player := get_tree().get_first_node_in_group("player") as Node3D
 		if (
 			is_instance_valid(player)
 			and global_position.distance_to(player.global_position) <= activation_range
 		):
 			start_fight(player)
-	elif not is_instance_valid(target):
+	elif fighting and not is_instance_valid(target):
 		target = get_tree().get_first_node_in_group("player") as Node3D
 	if fighting and is_instance_valid(target):
 		_on_fight_tick(delta)
@@ -107,6 +109,13 @@ func start_fight(player: Node3D) -> void:
 	if is_instance_valid(behavior):
 		behavior.fight_started()
 	fight_started.emit()
+
+
+## Fills the health bar from empty over `seconds`, ahead of `start_fight()`.
+func play_health_intro(seconds: float) -> void:
+	var health_ui := get_node_or_null("BossHealthUI")
+	if health_ui != null:
+		health_ui.call("play_fill_intro", seconds)
 
 
 func is_defeated() -> bool:
@@ -182,18 +191,26 @@ func update_stagger(delta: float) -> void:
 
 
 func debug_trigger_phase_two() -> bool:
-	if not OS.is_debug_build() or dead or boss_data == null or boss_data.phases.size() < 2:
+	return debug_trigger_phase(1)
+
+
+## Drop HP to the threshold of phase `index` in debug builds.
+func debug_trigger_phase(index: int) -> bool:
+	if not OS.is_debug_build() or dead or boss_data == null:
+		return false
+	if index < 1 or index >= boss_data.phases.size():
 		return false
 	if not fighting:
 		var player := get_tree().get_first_node_in_group("player") as Node3D
 		if is_instance_valid(player):
 			start_fight(player)
-	if phase_index >= 1:
+	if phase_index >= index:
 		return false
-	var threshold_hp := boss_data.max_hp * boss_data.phases[1].hp_threshold
+	# Just under the threshold, so float residue cannot leave the boss a hair above it.
+	var threshold_hp := boss_data.max_hp * boss_data.phases[index].hp_threshold - 0.001
 	if hp.current_hp > threshold_hp:
 		hp.take_damage(hp.current_hp - threshold_hp)
-	return phase_index >= 1
+	return phase_index >= index
 
 
 ## Defeat an active boss through the normal health and death signals in debug builds.

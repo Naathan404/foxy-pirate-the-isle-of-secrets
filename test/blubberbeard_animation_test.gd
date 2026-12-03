@@ -92,8 +92,8 @@ func _run() -> void:
 	behavior.forced_skill_index = 0
 	behavior._choose_skill()
 	var hazard: Node3D = (
-		behavior._barrel_pending_hazards[0]
-		if not behavior._barrel_pending_hazards.is_empty()
+		behavior.barrage.pending_hazards[0]
+		if not behavior.barrage.pending_hazards.is_empty()
 		else null
 	)
 	_check(is_instance_valid(hazard), "Barrel windup did not allocate wave 1 barrel hazard")
@@ -104,7 +104,7 @@ func _run() -> void:
 		"Barrel warning does not match damage radius"
 	)
 	_check(
-		behavior._barrel_wave_queue == [1, 2, 3] and behavior._barrel_used_spots.size() == 1,
+		behavior.barrage.wave_queue == [1, 2, 3] and behavior.barrage.used_spots.size() == 1,
 		"Escalating barrage did not start wave 1 with 1 barrel queued"
 	)
 	_check(
@@ -136,9 +136,9 @@ func _run() -> void:
 	)
 
 	# Advance into throw release moment (windup_progress >= THROW_RELEASE_PROGRESS).
-	var step_to_release := behavior._barrel_step_duration * 0.40
+	var step_to_release := behavior.barrage.step_duration * 0.40
 	behavior.fight_tick(step_to_release)
-	_check(behavior._barrel_released, "Barrel was not released at throw frame threshold")
+	_check(behavior.barrage.released, "Barrel was not released at throw frame threshold")
 	_check(
 		visual.frame == 2 or visual.frame == 3,
 		"Boss sprite did not switch to empty-handed throw release frame"
@@ -193,12 +193,12 @@ func _run() -> void:
 	_check(
 		(
 			behavior.state == BlubberbeardBoss.State.RECOVERY
-			and behavior._barrel_used_spots.size() == 6
+			and behavior.barrage.used_spots.size() == 6
 		),
 		"Escalating 1->2->3 barrel barrage did not place 6 total spots into recovery"
 	)
-	if behavior._barrel_used_spots.size() >= 2:
-		var wave2_lead := behavior._barrel_used_spots[1]
+	if behavior.barrage.used_spots.size() >= 2:
+		var wave2_lead := behavior.barrage.used_spots[1]
 		_check(
 			(
 				Vector2(wave2_lead.x - player.position.x, wave2_lead.z - player.position.z).length()
