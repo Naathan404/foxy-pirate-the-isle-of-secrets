@@ -27,7 +27,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_26_shore.png" id="shore_texture"]
 [ext_resource type="PackedScene" path="res://world/effects/weather/drizzle_weather.tscn" id="weather"]
 [ext_resource type="Script" uid="uid://b0ax222xqtdu7" path="res://world/objects/moving_platform.gd" id="platform_movement"]
-[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/storm/storm_raft.png" id="raft_texture"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/moving_platform.png" id="raft_texture"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/wood_log.tscn" id="lm_wood_log"]
 [ext_resource type="PackedScene" uid="uid://d0ygcokpmdb3n" path="res://world/biomes/coral_valley/objects/beach_palm_01.tscn" id="fixed_palm_01"]
 [ext_resource type="PackedScene" uid="uid://dlo41ppcw1e4o" path="res://world/biomes/coral_valley/objects/beach_palm_03.tscn" id="fixed_palm_03"]
@@ -339,7 +339,7 @@ route_autoplay = true
 
 [node name="Sprite3D" type="Sprite3D" parent="FangNorth/Platform"]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.02, 0)
-pixel_size = 0.0078
+pixel_size = 0.003980861
 shaded = true
 alpha_cut = 1
 texture = ExtResource("raft_texture")
@@ -373,7 +373,7 @@ route_autoplay = true
 
 [node name="Sprite3D" type="Sprite3D" parent="FangSouth/Platform"]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.02, 0)
-pixel_size = 0.0078
+pixel_size = 0.003980861
 shaded = true
 alpha_cut = 1
 texture = ExtResource("raft_texture")
@@ -431,7 +431,7 @@ ground_shadow = true
 [node name="WreckedRaftWest" type="Sprite3D" parent="Scenery" index="2"]
 editor_description = "Signature: two broken rafts washed up on the south beaches - earlier crossings that missed the hop."
 transform = Transform3D(0.72, -0.42, 0, 0, 0, 0.84, -0.42, -0.72, 0, -5.6, 0.03, 10.4)
-pixel_size = 0.0068
+pixel_size = 0.003470494
 shaded = true
 alpha_cut = 1
 texture = ExtResource("raft_texture")
@@ -442,7 +442,7 @@ ground_shadow = true
 
 [node name="WreckedRaftEast" type="Sprite3D" parent="Scenery" index="4"]
 transform = Transform3D(0.78, 0.3, 0, 0, 0, 0.84, 0.3, -0.78, 0, 59.0, 0.03, 10.8)
-pixel_size = 0.0068
+pixel_size = 0.003470494
 shaded = true
 alpha_cut = 1
 texture = ExtResource("raft_texture")
