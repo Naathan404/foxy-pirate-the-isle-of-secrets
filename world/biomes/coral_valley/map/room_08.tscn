@@ -351,7 +351,7 @@ flip_h = true
 
 [node name="GrapplePostPier" parent="." index="11" unique_id=1830601 instance=ExtResource("grapple_post")]
 editor_description = "Tide Grapple anchor on the pier side of the broken bridge."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.73152, 0.136, -1.4355867)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.935844, 0.136, -1.4355867)
 
 [node name="Backdrop" type="Node3D" parent="." index="12" unique_id=1830700]
 

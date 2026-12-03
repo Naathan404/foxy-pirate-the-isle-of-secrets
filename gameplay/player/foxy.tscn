@@ -1153,9 +1153,9 @@ horizontal_alignment = 2
 
 [node name="Scene" type="Label" parent="TestHUD" unique_id=1938274651]
 offset_left = 524.0
-offset_top = 691.0
+offset_top = 674.0
 offset_right = 784.0
-offset_bottom = 714.0
+offset_bottom = 697.0
 text = "Debug scene: -"
 horizontal_alignment = 1
 

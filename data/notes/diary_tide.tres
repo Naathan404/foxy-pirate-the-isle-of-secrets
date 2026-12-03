@@ -1,11 +1,29 @@
-[gd_resource type="Resource" script_class="MonsterNote" format=3]
+[gd_resource type="Resource" script_class="MonsterNote" format=3 uid="uid://ctkssqoqv417h"]
 
-[ext_resource type="Script" path="res://data/notes/monster_note.gd" id="script"]
-[ext_resource type="Resource" path="res://data/items/quest/diary_tide.tres" id="diary"]
+[ext_resource type="Resource" uid="uid://bkwlri8auissx" path="res://data/items/quest/diary_tide.tres" id="diary"]
+[ext_resource type="Script" uid="uid://bpof457qldrr3" path="res://data/notes/monster_note.gd" id="script"]
+[ext_resource type="Texture2D" uid="uid://cx651ku6k270v" path="res://assets/sprites/bosses/blubberbeard/blubberbeard_idle_4dir.png" id="sheet"]
+
+[sub_resource type="AtlasTexture" id="portrait"]
+atlas = ExtResource("sheet")
+region = Rect2(0, 0, 400, 400)
 
 [resource]
 script = ExtResource("script")
 note_id = &"diary_tide"
-display_name = "Diary of Tide"
+display_name = "Captain Blubberbeard"
 layout = 1
 pickup_item = ExtResource("diary")
+portrait = SubResource("portrait")
+description = "A giant cursed pufferfish in a pirate captain's coat, keeper of the Ancient Key of Tides. He waits on an island in Coral Valley, and the bridge behind his challengers does not survive the meeting."
+story = "Blubberbeard was once a pirate captain who set foot on The Isle of Secrets in search of its legendary treasure.
+
+He never left. Under the Mist Curse his body swelled and changed until the captain was a giant pufferfish, and the treasure hunter became a guardian: the keeper of the Ancient Key of Tides.
+
+The curse made him huge and somewhat clumsy, but it did not take his pirate's temper. He still fights with gunpowder and anchor, and now with his own body too."
+behavior = "Throws waves of powder barrels, leaps onto where you stand, slams his anchor up close and puffs into a ball of spines, especially after taking several hits.
+
+Wounded, he calls a downpour: lightning hunts you, and he adds a spinning anchor chain and a venom spit that leaves poison pools.
+
+Near the end the Mist floods into him. He stops spitting venom and instead calls three rings of lightning, striking from the inside out."
+strategy = "Leave the marked ground before a barrel or leap lands. Back away when his spines swell, and strike while he recovers. During the three rings, step back into the ring that has just struck."

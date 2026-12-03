@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="StormStrikeProfile" format=3]
+[gd_resource type="Resource" script_class="StormStrikeProfile" format=3 uid="uid://cuwd3slt6uqi6"]
 
-[ext_resource type="Script" path="res://world/gimmick/storm/storm_strike_profile.gd" id="1_profile"]
-[ext_resource type="AudioStream" path="res://assets/audio/world/thunder_crack.wav" id="2_sound"]
+[ext_resource type="Script" uid="uid://b6n2bacft2s85" path="res://world/gimmick/storm/storm_strike_profile.gd" id="1_profile"]
+[ext_resource type="AudioStream" uid="uid://dvc5fclm3o0t8" path="res://assets/audio/world/thunder_crack.wav" id="2_sound"]
 
 [resource]
 script = ExtResource("1_profile")
@@ -9,7 +9,6 @@ telegraph_seconds = 1.2
 scorch_seconds = 1.8
 radius_meters = 2.0
 breaks_cargo = false
-player_damage_hp = 1.5
 player_knockback_multiplier = 0.6
 enemy_damage_hp = 0.0
 enemy_stun_seconds = 0.0

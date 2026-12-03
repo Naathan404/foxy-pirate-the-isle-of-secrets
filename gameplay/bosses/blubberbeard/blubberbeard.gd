@@ -73,8 +73,8 @@ const CUTSCENE_RELEASE_WAIT_SECONDS := 1.0
 @export_range(1.0, 12.0, 0.1, "suffix:m") var anchor_slam_trigger_range: float = 2.8
 @export_range(1.0, 10.0, 0.1, "suffix:m") var anchor_slam_radius: float = 2.6
 @export_range(0.0, 5.0, 0.1, "suffix:m") var anchor_slam_forward_offset: float = 1.25
-@export_range(0.5, 20.0, 0.5) var anchor_slam_damage: float = 2.5
-@export_range(0.5, 20.0, 0.5) var anchor_slam_enraged_damage: float = 3.5
+@export_range(0.5, 20.0, 0.5) var anchor_slam_damage: float = 1.5
+@export_range(0.5, 20.0, 0.5) var anchor_slam_enraged_damage: float = 2.0
 @export_range(0.2, 3.0, 0.05, "suffix:s") var anchor_slam_windup: float = 0.65
 @export_range(0.2, 3.0, 0.05, "suffix:s") var anchor_slam_enraged_windup: float = 0.57
 @export_range(0.1, 3.0, 0.05, "suffix:s") var anchor_slam_recovery: float = 0.55
@@ -452,7 +452,7 @@ func _update_skydive_leap(delta: float) -> void:
 	feedback.skydive_flight_tick(delta, visual.airborne_height, aim_direction)
 	if _skydive.tick_leap(delta):
 		feedback.hide_slam_warning()
-		var dmg := skill.damage if skill != null else 3.0
+		var dmg := skill.damage if skill != null else 2.0
 		var rad := (skill.radius if skill != null else 2.5) * _current_damage_size_scale()
 		var impact_pos := _skydive.target_position
 		_area_attacks.burst(impact_pos, rad, dmg, &"boss_skydive", 1.75)
@@ -498,7 +498,7 @@ func _execute_spiky_burst() -> void:
 	feedback.spikes_release()
 	visual.impact(0.28, 0.30)
 	_play_sound(1.55)
-	var dmg := skill.damage if skill != null else (3.5 if phase_index > 0 else 2.5)
+	var dmg := skill.damage if skill != null else (2.0 if phase_index > 0 else 1.5)
 	var rad := _current_spike_burst_radius()
 	var hold_dur := _current_spiky_hold_duration()
 	var thorn_rad := SPIKY_THORN_BODY_RADIUS * _current_damage_size_scale() * _reach_scale()
@@ -867,7 +867,7 @@ func _find_spike_skill() -> BlubberbeardSkillData:
 				return data
 	var fallback := BlubberbeardSkillData.new()
 	fallback.kind = BlubberbeardSkillData.Kind.SPIKY_INFLATION
-	fallback.damage = 3.5 if phase_index > 0 else 2.5
+	fallback.damage = 2.0 if phase_index > 0 else 1.5
 	fallback.radius = spiky_close_burst_radius
 	fallback.spiky_hold_duration = spiky_hold_duration
 	return fallback
