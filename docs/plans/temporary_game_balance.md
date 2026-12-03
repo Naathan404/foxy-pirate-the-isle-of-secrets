@@ -144,13 +144,24 @@ thu thập Fiber; Fiber cũng có thể thu thập từ cỏ ở các map khác.
 
 ## Nguyên liệu và phần thưởng trên map
 
+### Giá bán nguyên liệu
+
+Cập nhật theo bảng thiết kế ngày 03/12/2026. Nguyên liệu rơi từ quái và object
+trong các bảng dưới bán được **5 vàng/món**, riêng **càng cua biển 3 vàng/món**.
+Giá này là số vàng người chơi nhận khi bán, không phải giá mua từ thương nhân.
+Gỗ, Fiber và Stone vẫn là nguyên liệu chung ở cả bốn map; gỗ từ cây đước
+ở Misty Swamp cũng dùng cùng item Wood Log.
+
+Các tỉ lệ và giá bán trong mục này là cấu hình thiết kế được ghi nhận;
+chưa đồng bộ vào resource drop và catalog thương nhân trong game.
+
 ### Nguyên liệu chung ở cả bốn map
 
 | Vật phẩm | Nguồn rơi | Tỉ lệ drop | Địa điểm thu thập |
 | --- | --- | --- | --- |
-| Gỗ cây (Wood Log) | Chặt cây hoặc khúc gỗ | 25% | Object ngoài map ở cả bốn map |
-| Fiber | Chặt cỏ hoặc rong biển | 10% | Object ngoài map ở cả bốn map |
-| Stone (Pebble) | Phá đá | 25% | Object ngoài map ở cả bốn map |
+| Gỗ cây (Wood Log) | Chặt cây hoặc khúc gỗ | 50% | Object ngoài map ở cả bốn map |
+| Fiber | Chặt cỏ hoặc rong biển | 25% | Object ngoài map ở cả bốn map |
+| Stone (Pebble) | Phá đá | 50% | Object ngoài map ở cả bốn map |
 
 Ba loại này bổ sung cho các bảng riêng từng vùng bên dưới. Tỉ lệ ở đây là cấu
 hình cân bằng tạm, không thay đổi tỉ lệ runtime hiện hành của gathering props.
@@ -159,47 +170,47 @@ hình cân bằng tạm, không thay đổi tỉ lệ runtime hiện hành của
 
 | Vật phẩm | Nguồn rơi | Tỉ lệ drop | Địa điểm thu thập |
 | --- | --- | --- | --- |
-| Vỏ ốc | Tiêu diệt ốc mượn hồn | 25% | Thương nhân, quái |
-| Càng của cua biển | Tiêu diệt cua biển | 25% | Thương nhân, quái |
-| Đạn thuốc súng | Tiêu diệt thùng thuốc súng | 25% | Thương nhân, quái |
-| Xương của skeleton | Tiêu diệt skeleton | 25% | Thương nhân, quái |
-| Quả dừa | Chặt cây dừa | 25% | Object ngoài map |
-| San hô | Chặt san hô | 25% | Object ngoài map |
+| Vỏ ốc | Tiêu diệt ốc mượn hồn | 50% | Thương nhân, quái |
+| Càng của cua biển | Tiêu diệt cua biển | 50% | Thương nhân, quái |
+| Đạn thuốc súng | Tiêu diệt thùng thuốc súng | 50% | Thương nhân, quái |
+| Xương của skeleton | Tiêu diệt skeleton | 50% | Thương nhân, quái |
+| Quả dừa | Chặt cây dừa | 50% | Object ngoài map |
+| San hô | Chặt san hô | 50% | Object ngoài map |
 
 ### Đầm lầy sương mù
 
 | Vật phẩm | Nguồn rơi | Tỉ lệ drop | Địa điểm thu thập |
 | --- | --- | --- | --- |
-| Đuôi của đom đóm | Tiêu diệt đom đóm | 25% | Thương nhân, quái |
-| Dây leo | Tiêu diệt dây leo | 25% | Thương nhân, quái |
-| Đầu nấm | Tiêu diệt nấm | 25% | Thương nhân, quái |
-| Xương của skeleton | Tiêu diệt skeleton | 25% | Thương nhân, quái |
-| Cỏ dại | Chặt bụi cây cỏ dại | 25% | Object ngoài map |
-| Nhựa cây | Chặt cây đước | 25% | Object ngoài map |
+| Đuôi của đom đóm | Tiêu diệt đom đóm | 50% | Thương nhân, quái |
+| Dây leo | Tiêu diệt dây leo | 50% | Thương nhân, quái |
+| Đầu nấm | Tiêu diệt nấm | 50% | Thương nhân, quái |
+| Xương của skeleton | Tiêu diệt skeleton | 50% | Thương nhân, quái |
+| Cỏ dại | Chặt bụi cây cỏ dại | 50% | Object ngoài map |
+| Nhựa cây | Chặt cây đước | 50% | Object ngoài map |
 
 ### Núi của thợ rèn
 
 | Vật phẩm | Nguồn rơi | Tỉ lệ drop | Địa điểm thu thập |
 | --- | --- | --- | --- |
-| Lửa của song sinh | Tiêu diệt song sinh hỏa | 25% | Thương nhân, quái |
-| Đạn pháo | Tiêu diệt hỏa pháo | 25% | Thương nhân, quái |
-| Dịch slime hỏa | Tiêu diệt slime hỏa | 25% | Thương nhân, quái |
-| Xương của skeleton | Tiêu diệt skeleton | 25% | Thương nhân, quái |
-| Đất đỏ | Phá khối đất đỏ | 25% | Object ngoài map |
-| Đất đen | Phá khối đất đen | 25% | Object ngoài map |
-| Quặng sắt | Phá quặng sắt | 25% | Object ngoài map |
+| Lửa của song sinh | Tiêu diệt song sinh hỏa | 50% | Thương nhân, quái |
+| Đạn pháo | Tiêu diệt hỏa pháo | 50% | Thương nhân, quái |
+| Dịch slime hỏa | Tiêu diệt slime hỏa | 50% | Thương nhân, quái |
+| Xương của skeleton | Tiêu diệt skeleton | 50% | Thương nhân, quái |
+| Đất đỏ | Phá khối đất đỏ | 50% | Object ngoài map |
+| Đất đen | Phá khối đất đen | 50% | Object ngoài map |
+| Quặng sắt | Phá quặng sắt | 50% | Object ngoài map |
 
 ### Nghĩa địa băng giá
 
 | Vật phẩm | Nguồn rơi | Tỉ lệ drop | Địa điểm thu thập |
 | --- | --- | --- | --- |
-| Bóng tuyết của snowman | Tiêu diệt người tuyết | 25% | Thương nhân, quái |
-| Đá của golem | Tiêu diệt golem tuyết | 25% | Thương nhân, quái |
-| Áo choàng của ghost | Tiêu diệt bóng ma tuyết | 25% | Thương nhân, quái |
-| Xương của skeleton | Tiêu diệt skeleton | 25% | Thương nhân, quái |
-| Băng vĩnh cửu | Phá khối băng | 25% | Object ngoài map |
-| Hoa tuyết | Chặt bông hoa tuyết | 25% | Object ngoài map |
-| Rêu mộ | Phá bia mộ | 25% | Object ngoài map |
+| Bóng tuyết của snowman | Tiêu diệt người tuyết | 50% | Thương nhân, quái |
+| Đá của golem | Tiêu diệt golem tuyết | 50% | Thương nhân, quái |
+| Áo choàng của ghost | Tiêu diệt bóng ma tuyết | 50% | Thương nhân, quái |
+| Xương của skeleton | Tiêu diệt skeleton | 50% | Thương nhân, quái |
+| Băng vĩnh cửu | Phá khối băng | 50% | Object ngoài map |
+| Hoa tuyết | Chặt bông hoa tuyết | 50% | Object ngoài map |
+| Rêu mộ | Phá bia mộ | 50% | Object ngoài map |
 
 ### Vàng từ quái
 
@@ -208,7 +219,7 @@ thương nhân và quái; tỉ lệ dưới đây mô tả rơi từ quái.
 
 | Loại quái | Lượng vàng mỗi lần rơi | Tỉ lệ drop |
 | --- | --- | --- |
-| Quái thường | 2–5 | 40% |
+| Quái thường | 2–5 | 50% |
 | Quái tinh anh | 9–12 | 100% |
 
 ### Phần thưởng boss
