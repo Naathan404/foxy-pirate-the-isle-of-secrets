@@ -44,13 +44,13 @@ func _test_purchase_rejections() -> void:
 	_assert_equal(wallet.get_balance(), 0, "failed purchase keeps gold")
 
 	inventory.add_item(HERMIT_SHELL, 1)
-	wallet.add_gold(2)
+	wallet.add_gold(5)
 	_assert_equal(
 		service.purchase(&"wooden_arrow", inventory, wallet, null),
 		MerchantTransactionService.Result.INVENTORY_FULL,
 		"purchase rejects a full inventory"
 	)
-	_assert_equal(wallet.get_balance(), 2, "full inventory keeps gold")
+	_assert_equal(wallet.get_balance(), 5, "full inventory keeps gold")
 
 	var potion_inventory := _make_inventory(3)
 	potion_inventory.default_potion_capacity = 0
@@ -81,8 +81,8 @@ func _test_successful_item_trade() -> void:
 		MerchantTransactionService.Result.SUCCESS,
 		"arrow purchase succeeds"
 	)
-	_assert_equal(inventory.count_item(ARROW.item_id), 1, "purchased arrow enters inventory")
-	_assert_equal(wallet.get_balance(), 10, "purchase spends configured price")
+	_assert_equal(inventory.count_item(ARROW.item_id), 4, "purchased arrow bundle enters inventory")
+	_assert_equal(wallet.get_balance(), 7, "purchase spends configured price")
 	_assert_equal(
 		service.sell(&"hermit_shell", inventory, wallet),
 		MerchantTransactionService.Result.NOT_OWNED,
@@ -95,7 +95,7 @@ func _test_successful_item_trade() -> void:
 		"enemy drop sells successfully"
 	)
 	_assert_equal(inventory.count_item(HERMIT_SHELL.item_id), 0, "sold item is removed")
-	_assert_equal(wallet.get_balance(), 15, "sale adds configured gold")
+	_assert_equal(wallet.get_balance(), 12, "sale adds configured gold")
 	inventory.free()
 
 
@@ -140,28 +140,29 @@ func _test_multiple_trade_quantities() -> void:
 	var service := MerchantTransactionService.new(CATALOG)
 	var inventory := _make_inventory(4)
 	var wallet := _make_empty_wallet()
-	wallet.add_gold(10)
+	wallet.add_gold(20)
 	_assert_equal(
 		service.purchase(&"wooden_arrow", inventory, wallet, null, 3),
 		MerchantTransactionService.Result.SUCCESS,
-		"buying three arrows succeeds"
+		"buying three arrow bundles succeeds"
 	)
-	_assert_equal(inventory.count_item(ARROW.item_id), 3, "quantity purchase adds three arrows")
-	_assert_equal(wallet.get_balance(), 4, "quantity purchase spends six gold")
+	_assert_equal(inventory.count_item(ARROW.item_id), 12, "quantity purchase adds twelve arrows")
+	_assert_equal(wallet.get_balance(), 5, "quantity purchase spends fifteen gold")
+	inventory.add_item(HERMIT_SHELL, 3)
 	_assert_equal(
-		service.sell(&"wooden_arrow", inventory, wallet, 2),
+		service.sell(&"hermit_shell", inventory, wallet, 2),
 		MerchantTransactionService.Result.SUCCESS,
-		"selling two arrows succeeds"
+		"selling two shells succeeds"
 	)
-	_assert_equal(inventory.count_item(ARROW.item_id), 1, "quantity sale removes two arrows")
-	_assert_equal(wallet.get_balance(), 6, "quantity sale adds two gold")
+	_assert_equal(inventory.count_item(HERMIT_SHELL.item_id), 1, "quantity sale removes two shells")
+	_assert_equal(wallet.get_balance(), 15, "quantity sale adds ten gold")
 	_assert_equal(
-		service.sell(&"wooden_arrow", inventory, wallet, 2),
+		service.sell(&"hermit_shell", inventory, wallet, 2),
 		MerchantTransactionService.Result.NOT_OWNED,
 		"quantity sale rejects insufficient stock"
 	)
-	_assert_equal(inventory.count_item(ARROW.item_id), 1, "failed sale preserves stock")
-	_assert_equal(wallet.get_balance(), 6, "failed sale preserves gold")
+	_assert_equal(inventory.count_item(HERMIT_SHELL.item_id), 1, "failed sale preserves stock")
+	_assert_equal(wallet.get_balance(), 15, "failed sale preserves gold")
 	inventory.free()
 
 

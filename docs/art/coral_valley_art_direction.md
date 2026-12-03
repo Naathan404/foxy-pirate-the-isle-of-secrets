@@ -77,6 +77,19 @@ Coral Valley là bãi cát san hô giữa đầm phá, cùng thế giới với 
 ### Va chạm của prop
 
 11. Đi xuyên được: rong biển, san hô (mềm, thấp).
+
+    San hô dùng sáu scene `beach_coral_*` trong `world/biomes/coral_valley/objects/`.
+    Ba biến thể thêm từ bộ beach là `gum_pastel`, `pipe_cyan`, `reel_cyan`: cùng 3 HP,
+    rơi vật liệu Coral, phản ứng trúng đòn, vỡ mảnh, gió và fade như san hô cũ.
+    Cả sáu mẫu lấy chân ảnh làm điểm neo (Sprite3D y −0,05, offset theo alpha) để bóng
+    chiếu bám gốc; HurtBox nằm trên phần hình thấy được, không chặn đi.
+    Chúng được xen kẽ ở các cụm có sẵn trong phòng `00`, `05`, `14`, `16`, `21`, `23`,
+    giãn khoảng cách theo kích thước hình để các tán không đè nhau ở góc camera gameplay.
+    Giữ nguyên scale và tên node để bảo toàn khóa trạng thái phòng.
+    Cả sáu scene bật sẵn `ground_shadow`; san hô đặt trên đá phải tắt (bóng phẳng sẽ lơ lửng).
+    `random_props.gd` tránh vị trí làm tán đè lên san hô khi còn vị trí ứng viên khác.
+    Pool `RandomProps.include_coral` cũng chứa đủ sáu mẫu khi một phòng bật tùy chọn này.
+
 12. Chặn: cọ (trụ nhỏ ở gốc thân, không chặn tán), đá, gỗ trôi, vỏ sò, lửa trại.
 13. Khối chặn phải nằm đúng chỗ người chơi thấy chân vật, đo từ texture, không theo tâm sprite.
     Mép đảo và mép cầu bị tường vô hình chặn thì hiện rào cọc dây thừng: thêm node `RoomEdgeFence`

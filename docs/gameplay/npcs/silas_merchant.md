@@ -17,8 +17,8 @@ interaction, physics/FSM, and Dialogic lifecycle.
 `SilasNpcData` sets `move_speed = 0.0`. Silas does not move or change locations
 when the player interacts with him.
 
-Gathering materials Fiber, Pebble and Wood Log have a base buy price of 30 coins and
-a sell price of 1 coin per item. They participate in the normal rotating buy stock;
+Fiber and Pebble keep their existing base buy/sell prices of 30/1. Wood Log and the
+other materials listed in the balance sheet cost 20/5 each, except Crab Claw at 10/3. They participate in the normal rotating buy stock;
 Silas accepts their sale even when they are not in the current buy selection.
 
 ## 2. Interaction flow
@@ -232,3 +232,16 @@ nên gọi API reset rõ ràng của SaveManager, không truy cập field privat
   stationary placement, and interaction after closing.
 - Visual smoke in `world/hub/scenes/hub.tscn`: Silas placement, dialogue,
   and shop flow.
+
+
+### Balance sheet prices
+
+Wooden Arrows are sold only as a bundle of **4 for 5 Gold**, without buyback; the old
+single-arrow and 5/10/20-arrow offers have been replaced. Small/large Health Potions
+cost 25/50 and sell for 2/5, Stamina Potions cost 20/35 and sell for 2/5, and Dual
+Essence Potions cost 30/60 and sell for 3/6. These are base catalog prices; the
+existing restored merchant tent still discounts purchases by 10%.
+
+The sheet's unavailable content is recorded in `data/forge/pending_economy.json`;
+no placeholder items or charms are registered. “Cỏ dại” maps to Misty Swamp Weed,
+and “Dây leo” maps to Venom Vine (`venom_vibe.tres`).

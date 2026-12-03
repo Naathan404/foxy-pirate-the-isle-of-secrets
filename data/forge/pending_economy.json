@@ -1,0 +1,91 @@
+{
+  "status": "configuration_only_not_loaded_at_runtime",
+  "materials": {
+    "melaleuca_resin": {
+      "name_vi": "Nhựa cây tràm",
+      "buy_price": 20,
+      "sell_price": 5,
+      "trade_amount": 1
+    },
+    "iron_ore": {
+      "name_vi": "Quặng sắt",
+      "buy_price": 20,
+      "sell_price": 5,
+      "trade_amount": 1
+    },
+    "grave_moss": {
+      "name_vi": "Rêu mộ",
+      "buy_price": 20,
+      "sell_price": 5,
+      "trade_amount": 1
+    }
+  },
+  "charms": {
+    "adrenaline_surge": {
+      "buy_price": 140,
+      "sell_price": 0,
+      "trade_amount": 1
+    },
+    "second_wind": {
+      "buy_price": 100,
+      "sell_price": 0,
+      "trade_amount": 1
+    },
+    "iron_frame": {
+      "buy_price": 140,
+      "sell_price": 0,
+      "trade_amount": 1
+    },
+    "hawks_eyes": {
+      "buy_price": 100,
+      "sell_price": 0,
+      "trade_amount": 1
+    },
+    "pirates_greed": {
+      "buy_price": 140,
+      "sell_price": 0,
+      "trade_amount": 1
+    },
+    "scavenger": {
+      "buy_price": 140,
+      "sell_price": 0,
+      "trade_amount": 1
+    },
+    "bloodlust_beacon": {
+      "buy_price": 140,
+      "sell_price": 0,
+      "trade_amount": 1
+    },
+    "lava_shield": {
+      "buy_price": 75,
+      "sell_price": 0,
+      "trade_amount": 1
+    }
+  },
+  "ammo": {
+    "shotgun_ammo": {
+      "buy_price": 5,
+      "sell_price": 0,
+      "trade_amount": 2
+    }
+  },
+  "forge_material_options": {
+    "greatsword": [
+      "hard_stone",
+      "flame"
+    ],
+    "shotgun": [
+      "fireflies_tail",
+      "cannonball"
+    ],
+    "frost_staff": [
+      "fireflies_tail",
+      "snowball"
+    ],
+    "blood_staff": [
+      "mushroom_cap",
+      "fire_slime"
+    ]
+  },
+  "forge_note": "Randomly roll one material per attempt, with equal probability. Use TortugaCatalog level arrays for gold and material quantity; no new items, weapons or upgrade UI are registered."
+}

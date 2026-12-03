@@ -31,6 +31,8 @@
 [ext_resource type="PackedScene" uid="uid://6gqnx2rlvdh8" path="res://world/gimmick/progression/tide_pearl_gate.tscn" id="tide_pearl_gate"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/wood_log.tscn" id="wood_log"]
 
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/beach_coral_gum_pastel.tscn" id="coral_gum_pastel"]
+
 [sub_resource type="Environment" id="Environment_1h5m5"]
 resource_local_to_scene = true
 background_mode = 1
@@ -327,11 +329,11 @@ ground_shadow = true
 transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 8.6, 0, 7.2)
 ground_shadow = true
 
-[node name="CoralOrangeSouthEast" parent="Scenery" index="9" unique_id=1245720534 instance=ExtResource("beach_coral_orange")]
-transform = Transform3D(0.95, 0, 0, 0, 0.95, 0, 0, 0, 0.95, 7, 0, 8.5)
+[node name="CoralOrangeSouthEast" parent="Scenery" index="9" unique_id=1245720534 instance=ExtResource("coral_gum_pastel")]
+transform = Transform3D(0.95, 0, 0, 0, 0.95, 0, 0, 0, 0.95, 5.4, 0, 8.5)
 
 [node name="CoralTurquoiseSouthEast" parent="Scenery" index="10" unique_id=1484186223 instance=ExtResource("beach_coral_turquoise")]
-transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, 8.2, 0, 9.8)
+transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, 9, 0, 12.3)
 
 [node name="StoneSouthWest" parent="Scenery" index="11" unique_id=852317735 instance=ExtResource("stone")]
 transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, -8, 0, 8.6)

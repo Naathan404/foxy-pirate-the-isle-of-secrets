@@ -13,6 +13,48 @@
 [ext_resource type="Resource" uid="uid://bjm73rcy0l6vt" path="res://data/items/materials/fireflies_tail.tres" id="fireflies"]
 [ext_resource type="Resource" uid="uid://i1gxkya5r3py" path="res://data/weapon/weapon_meteor_staff.tres" id="meteor_staff"]
 
+[ext_resource type="Resource" path="res://data/items/materials/skeleton_bone.tres" id="skeleton_bone"]
+
+[ext_resource type="Resource" path="res://data/items/materials/gunpowder_bag.tres" id="gunpowder_bag"]
+
+[ext_resource type="Resource" path="res://data/items/materials/venom_vibe.tres" id="venom_vine"]
+
+[ext_resource type="Resource" path="res://data/items/materials/snow_ghost_cloak.tres" id="snow_ghost_cloak"]
+
+[ext_resource type="Resource" path="res://data/items/materials/hard_stone.tres" id="hard_stone"]
+
+[ext_resource type="Resource" path="res://data/items/materials/fire_slime.tres" id="fire_slime"]
+
+[sub_resource type="Resource" id="ReforgeBone"]
+script = ExtResource("3_ingredient")
+item = ExtResource("skeleton_bone")
+amount = 2
+
+[sub_resource type="Resource" id="ReforgeGunpowder"]
+script = ExtResource("3_ingredient")
+item = ExtResource("gunpowder_bag")
+amount = 2
+
+[sub_resource type="Resource" id="ReforgeVine"]
+script = ExtResource("3_ingredient")
+item = ExtResource("venom_vine")
+amount = 2
+
+[sub_resource type="Resource" id="ReforgeCloak"]
+script = ExtResource("3_ingredient")
+item = ExtResource("snow_ghost_cloak")
+amount = 2
+
+[sub_resource type="Resource" id="ReforgeStone"]
+script = ExtResource("3_ingredient")
+item = ExtResource("hard_stone")
+amount = 2
+
+[sub_resource type="Resource" id="ReforgeSlime"]
+script = ExtResource("3_ingredient")
+item = ExtResource("fire_slime")
+amount = 2
+
 [sub_resource type="Resource" id="ForgeCrab"]
 script = ExtResource("3_ingredient")
 item = ExtResource("7_crab")
@@ -21,10 +63,12 @@ amount = 2
 [sub_resource type="Resource" id="ForgeHermitShell"]
 script = ExtResource("3_ingredient")
 item = ExtResource("6_hermit_shell")
+amount = 2
 
 [sub_resource type="Resource" id="DaggerRecipe"]
 script = ExtResource("2_recipe")
 weapon = ExtResource("dagger")
+forge_material_options = Array[ExtResource("3_ingredient")]([SubResource("ReforgeBone"), SubResource("ForgeCrab")])
 
 [sub_resource type="Resource" id="BowHermitShell"]
 script = ExtResource("3_ingredient")
@@ -41,6 +85,7 @@ script = ExtResource("2_recipe")
 weapon = ExtResource("4_bow")
 gold_cost = 100
 ingredients = Array[ExtResource("3_ingredient")]([SubResource("BowHermitShell"), SubResource("BowCrab")])
+forge_material_options = Array[ExtResource("3_ingredient")]([SubResource("ReforgeGunpowder"), SubResource("ForgeHermitShell")])
 
 [sub_resource type="Resource" id="HarpoonCrab"]
 script = ExtResource("3_ingredient")
@@ -61,6 +106,7 @@ script = ExtResource("2_recipe")
 weapon = ExtResource("5_harpoon")
 gold_cost = 250
 ingredients = Array[ExtResource("3_ingredient")]([SubResource("HarpoonCrab"), SubResource("HarpoonHermitShell"), SubResource("HarpoonCoral")])
+forge_material_options = Array[ExtResource("3_ingredient")]([SubResource("ReforgeVine"), SubResource("ReforgeCloak")])
 
 [sub_resource type="Resource" id="StaffFireflies"]
 script = ExtResource("3_ingredient")
@@ -77,9 +123,11 @@ script = ExtResource("2_recipe")
 weapon = ExtResource("meteor_staff")
 gold_cost = 250
 ingredients = Array[ExtResource("3_ingredient")]([SubResource("StaffFireflies"), SubResource("StaffCoral")])
+forge_material_options = Array[ExtResource("3_ingredient")]([SubResource("ReforgeStone"), SubResource("ReforgeSlime")])
 
 [resource]
 script = ExtResource("1_catalog")
 recipes = Array[ExtResource("2_recipe")]([SubResource("DaggerRecipe"), SubResource("BowRecipe"), SubResource("HarpoonRecipe"), SubResource("StaffRecipe")])
+forge_gold_cost = 20
 forge_ingredients = Array[ExtResource("3_ingredient")]([SubResource("ForgeCrab"), SubResource("ForgeHermitShell")])
 forge_pool = ExtResource("9_pool")
