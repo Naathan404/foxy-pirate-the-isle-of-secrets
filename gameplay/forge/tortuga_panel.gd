@@ -10,6 +10,8 @@ signal panel_closed
 
 enum Tab { CRAFT, FORGE }
 
+const DEVELOPMENT_TOOLS = preload("res://core/debug/development_tools.gd")
+
 const COST_SCENE: PackedScene = preload("res://gameplay/forge/tortuga_cost_chip.tscn")
 const SLOT_SCENE: PackedScene = preload("res://gameplay/inventory/menu/catalog_slot.tscn")
 const GOLD_ICON: Texture2D = preload("res://assets/ui/silas_shop/PNG/26_small_currency_coin.png")
@@ -155,8 +157,9 @@ func _ready() -> void:
 			InventoryMenuFormat.action_key(CANCEL_ACTION),
 		]
 	)
-	_debug_supplies.visible = OS.has_feature("debug")
+	_debug_supplies.visible = DEVELOPMENT_TOOLS.available()
 	_debug_supplies.pressed.connect(_on_debug_supplies)
+	DEVELOPMENT_TOOLS.mount(self, "Tortuga forge", _debug_supplies, func() -> bool: return visible)
 	InventoryHoverFeedback.attach(action)
 	InventoryHoverFeedback.attach(_back_button, null, back_button_lift)
 	_frame.resized.connect(_update_frame_pivot)
@@ -621,7 +624,7 @@ func _on_balance_changed(_balance: int, _change: int) -> void:
 func _on_debug_supplies() -> void:
 	if _work_in_progress:
 		return
-	if not OS.has_feature("debug") or _inventory == null or _wallet == null:
+	if not DEVELOPMENT_TOOLS.available() or _inventory == null or _wallet == null:
 		return
 	var items: Dictionary[String, BaseItem] = {}
 	for recipe: TortugaRecipe in _visit_catalog.recipes:

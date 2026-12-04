@@ -9,14 +9,15 @@ const BOLT_SHADER := preload("res://world/gimmick/storm/storm_bolt.gdshader")
 ## The quad is wider than the band so the rim is not clipped.
 const QUAD_MARGIN := 1.08
 const LIFT_METERS := 0.07
-const BOLT_SPACING_METERS := 3.6
+## Sparse enough that the outer band stays cheap on weak GPUs: every bolt is a tall additive quad.
+const BOLT_SPACING_METERS := 5.5
 const BOLT_WIDTH_METERS := 3.0
 const BOLT_HEIGHT_METERS := 18.0
 const FADE_SECONDS := 0.45
-const LIGHT_COUNT := 4
-const LIGHT_HEIGHT_METERS := 2.4
-const LIGHT_ENERGY := 6.0
-const LIGHT_RANGE_METERS := 9.0
+## One light per band: every extra dynamic light is another full pass in the Compatibility renderer.
+const LIGHT_HEIGHT_METERS := 3.0
+const LIGHT_ENERGY := 7.0
+const LIGHT_REACH_MARGIN_METERS := 3.0
 const RING_COLOR := Color(0.72, 0.38, 1.0)
 const CORE_COLOR := Color(0.95, 0.9, 1.0)
 
@@ -25,7 +26,7 @@ var outer_radius_meters: float = 5.0
 
 var _material: ShaderMaterial
 var _bolt_materials: Array[ShaderMaterial] = []
-var _lights: Array[OmniLight3D] = []
+var _light: OmniLight3D
 var _since_strike := -1.0
 
 
@@ -57,8 +58,8 @@ func _process(delta: float) -> void:
 	_material.set_shader_parameter("fade", fade)
 	for material: ShaderMaterial in _bolt_materials:
 		material.set_shader_parameter("fade", fade)
-	for light: OmniLight3D in _lights:
-		light.light_energy = LIGHT_ENERGY * fade * fade
+	if is_instance_valid(_light):
+		_light.light_energy = LIGHT_ENERGY * fade * fade
 	if fade <= 0.0:
 		queue_free()
 
@@ -80,15 +81,13 @@ func strike() -> void:
 	for index: int in count:
 		var angle := offset + TAU * float(index) / float(count)
 		_add_bolt(Vector3(cos(angle), 0.0, sin(angle)) * middle)
-	for index: int in LIGHT_COUNT:
-		var angle := offset + TAU * float(index) / float(LIGHT_COUNT)
-		var light := OmniLight3D.new()
-		light.light_color = RING_COLOR
-		light.light_energy = LIGHT_ENERGY
-		light.omni_range = LIGHT_RANGE_METERS
-		light.position = Vector3(cos(angle) * middle, LIGHT_HEIGHT_METERS, sin(angle) * middle)
-		add_child(light)
-		_lights.append(light)
+	_light = OmniLight3D.new()
+	_light.light_color = RING_COLOR
+	_light.light_energy = LIGHT_ENERGY
+	_light.omni_range = outer_radius_meters + LIGHT_REACH_MARGIN_METERS
+	_light.shadow_enabled = false
+	_light.position = Vector3.UP * LIGHT_HEIGHT_METERS
+	add_child(_light)
 
 
 func contains(world_point: Vector3) -> bool:

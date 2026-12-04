@@ -4,6 +4,25 @@ Player nhận thao tác của người chơi, còn state quyết định nhân v
 từng thời điểm. Khi đang chạy, nhân vật có thể dash hoặc đánh. Khi bị trúng đòn,
 thao tác bị tạm ngắt để xử lý phản ứng Hit.
 
+## Debug Editor dành cho phát triển
+
+- Nhấn **F2** khi chạy bằng Godot Editor để bật/tắt bảng công cụ bên phải. Bảng chạy
+  được cả khi game tạm dừng, không tự dừng trận đấu và tự dọn nhóm khi đổi scene.
+- Nhóm Player chứa `Grant All Charms`, `Grant All Weapons` đặt cạnh nhau và tên scene.
+  Nhóm Boss chứa chuyển phase, stagger, defeat và thông tin combat.
+- Mục Inventory cho tìm item bằng tên/ID, chọn số lượng và `Add Item`; `Clear Inventory`
+  làm rỗng túi. Các thao tác tuân theo giới hạn stack, số ô và dung lượng bình thuốc,
+  cập nhật inventory ngay, không kích hoạt reward của pickup và không tự ghi save.
+  Nếu lưu ở lửa trại sau đó, nội dung túi đã chỉnh sẽ được lưu như bình thường.
+- Nút reroll Silas, cấp supplies Tortuga và tăng tiến độ quest được gom vào nhóm riêng,
+  chỉ hiện khi mở giao diện tương ứng. Pause menu giữ nguyên nút debug của nó.
+- Vũ khí được cấp bằng nút debug là instance tạm, không mở blueprint, không đổi ownership
+  thật hoặc vũ khí trang bị được ghi vào save. Bấm `Clear Debug Weapons` trả về vũ khí thật.
+  Chuyển phòng giữ vũ khí tạm trong RAM; Continue/load không khôi phục quyền cấp debug.
+- Bridge tại `core/debug/development_tools.gd` chỉ nạp bảng khi có feature `editor`.
+  `tools/debug/*` bị loại khỏi cả preset Windows và Web, kể cả khi xuất debug build.
+  Các thao tác debug cũ như supplies/quest vẫn có tác dụng lên tiến trình theo luật cũ.
+
 ## Code nằm ở đâu?
 
 | File | Phần việc chính |
@@ -193,6 +212,11 @@ hoặc đã hết cooldown.
 ### Contract các phần hiển thị HUD
 
 `player_hud.tscn` giữ layout, sprite và các node chỉ số. Logic được chia như sau:
+
+Phím **F1** bật/tắt Player HUD khi game đang nhận input. Ẩn cả các CanvasLayer con
+(Chaos Ready và toast), rồi khôi phục đúng trạng thái hiển thị trước đó khi bấm lại.
+Giữ phím không bật/tắt liên tục. Chỉ số vẫn cập nhật khi HUD ẩn; TestHUD và thanh
+boss giữ nguyên. Trạng thái ẩn chỉ áp dụng cho Player HUD hiện tại, không ghi vào save.
 
 | Script / node | Trách nhiệm và API |
 | --- | --- |

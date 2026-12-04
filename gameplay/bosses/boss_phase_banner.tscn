@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/bosses/boss_phase_banner.gd" id="script"]
+[ext_resource type="Shader" path="res://gameplay/bosses/boss_phase_mist.gdshader" id="mist"]
+[ext_resource type="Script" path="res://gameplay/bosses/boss_curse_lettering.gd" id="lettering"]
+[ext_resource type="FontFile" uid="uid://dvdkbccyi8o35" path="res://assets/fonts/ShadowsIntoLight-Regular.ttf" id="font"]
+[ext_resource type="FontFile" uid="uid://co2370bmnxwcc" path="res://assets/fonts/PatrickHand-Regular.ttf" id="body_font"]
+
+[sub_resource type="ShaderMaterial" id="Mist"]
+resource_local_to_scene = true
+shader = ExtResource("mist")
+
+[sub_resource type="FontVariation" id="HeavyFont"]
+fallbacks = Array[Font]([ExtResource("body_font")])
+base_font = ExtResource("font")
+variation_embolden = 1.2
+spacing_glyph = 3
+spacing_space = 8
+
+[node name="BossPhaseBanner" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Flash" type="ColorRect" parent="."]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Panel" type="Control" parent="."]
+offset_right = 1000.0
+offset_bottom = 200.0
+mouse_filter = 2
+
+[node name="Mist" type="ColorRect" parent="Panel"]
+offset_left = -60.0
+offset_top = -30.0
+offset_right = 1060.0
+offset_bottom = 230.0
+mouse_filter = 2
+material = SubResource("Mist")
+
+[node name="Lettering" type="Control" parent="Panel"]
+offset_right = 1000.0
+offset_bottom = 200.0
+mouse_filter = 2
+script = ExtResource("lettering")
+font = SubResource("HeavyFont")
+font_size = 76

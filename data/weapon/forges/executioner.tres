@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WeaponForge" format=3]
+[gd_resource type="Resource" script_class="WeaponForge" format=3 uid="uid://0f7obljjotph"]
 
 [ext_resource type="Script" uid="uid://cf5bfu8lcd30s" path="res://data/weapon/weapon_affix.gd" id="1_forge"]
 
@@ -6,10 +6,9 @@
 script = ExtResource("1_forge")
 forge_id = &"executioner"
 display_name = "Executioner"
-description = "Critical Rate +5 pp, Critical Damage +40 pp, Attack Speed -5%"
-forge_group = 0
+description = "Critical Rate +5%, Critical Damage +40%, Attack Speed -5%"
 acquisition_source = &"blacksmith"
 drop_weight = 4.0
 critical_rate_bonus = 0.05
-attack_speed_multiplier = 0.95
 critical_damage_bonus = 0.4
+attack_speed_multiplier = 0.95

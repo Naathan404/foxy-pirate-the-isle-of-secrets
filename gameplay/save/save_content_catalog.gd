@@ -19,6 +19,14 @@ static func find_item(item_id: String) -> BaseItem:
 	return _items.get(RENAMED_ITEM_IDS.get(item_id, item_id)) as BaseItem
 
 
+## Snapshot of registered definitions; callers cannot change the catalog's membership.
+static func get_items() -> Array[BaseItem]:
+	_ensure_scanned()
+	var items: Array[BaseItem] = []
+	items.assign(_items.values())
+	return items
+
+
 static func find_forge(forge_id: StringName) -> WeaponForge:
 	_ensure_scanned()
 	return _forges.get(forge_id) as WeaponForge

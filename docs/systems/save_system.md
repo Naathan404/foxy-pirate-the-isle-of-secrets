@@ -34,6 +34,9 @@ chơi hiện tại. Menu chính có **Continue** và **New Game**, cả hai đ�
      trại đã lưu. Slot hỏng hiện lý do.
    - New Game: focus ở slot trống đầu tiên. Chọn slot đã có save phải xác nhận; file cũ
      chỉ bị thay khi người chơi Rest and save lần đầu.
+     Chuyển scene của New Game không sao chép tiến trình từ Player cũ còn trong tree:
+     blueprint, vũ khí, inventory và Charm đều lấy cấu hình khởi đầu của Player mới.
+     Đi qua phòng và hồi sinh vẫn giữ tiến trình; Continue khôi phục từ slot đã chọn.
    - Nút **X** xóa hẳn một slot sau khi xác nhận (focus mặc định ở Cancel).
 
 Điều kiện save chỉ đọc cờ `safe_room` của room (`BaseRoom`) chứa lửa trại. Checkpoint,
@@ -77,8 +80,10 @@ safe location của Charm, metadata, tên scene hay tên node không cấp quy�
 - Slot: `user://saves/slot_1.json` … `slot_3.json` (`GameManager.SAVE_DIRECTORY`,
   `SAVE_SLOT_COUNT`). Save một slot của bản trước chính là Slot 1. Trên Windows là
   `%APPDATA%/Godot/app_userdata/foxy-pirate-the-isle-of-secret/saves/`.
-- JSON, `format = "foxy_pirate_save"`, `version = 4` (`GameSaveSnapshot.VERSION`).
-  Khi đọc save cũ, migration thêm trạng thái phòng cho v1, bảng nhiệm vụ chưa sửa cho v1/v2,
+- JSON, `format = "foxy_pirate_save"`, `version = 5` (`GameSaveSnapshot.VERSION`).
+- `world.death_recovery` lưu túi vàng chưa thu hồi và bài học Pico còn chờ; save v1–v4
+  được migrate với túi rỗng. Xem [cơ chế mất và thu hồi vàng](../gameplay/economy/death_gold_recovery.md).
+- Khi đọc save cũ, migration thêm trạng thái phòng cho v1, bảng nhiệm vụ chưa sửa cho v1/v2,
   và cờ `built.water_pillar` + `pico_cove_completed` cho v1–v3: trước v4 Tide Pillar có sẵn,
   nên người chơi cũ giữ đường sang Coral Valley và bỏ qua hướng dẫn phần 2 của Pico.
 - Chỉ lưu ID ổn định và giá trị thuần; không lưu node, resource hay instance ID.

@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const TOGGLE_HUD_KEY := KEY_F1
+
 @export_group("Stat Components")
 @export var health: HealthComponent
 @export var stamina: StaminaComponent
@@ -15,6 +17,7 @@ extends CanvasLayer
 var _displayed_ammo_id: StringName = &""
 var _player: Player
 var _poison_displayed: bool = false
+var _hidden_layers: Dictionary[CanvasLayer, bool] = {}
 
 @onready var health_arc: HudStatArc = $Stats/HealthArc
 @onready var stamina_arc: HudStatArc = $Stats/StaminaArc
@@ -73,6 +76,28 @@ func _ready() -> void:
 		equipment.set_potion_quantity(0)
 		equipment.set_secondary_potion_icon(null)
 		equipment.set_secondary_potion_quantity(0)
+
+
+## F1 hides the presentation only; HUD signals and gameplay keep updating underneath.
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not event is InputEventKey:
+		return
+	if not event.pressed or event.echo or event.keycode != TOGGLE_HUD_KEY:
+		return
+	if _hidden_layers.is_empty():
+		var layers: Array[CanvasLayer] = [self]
+		for node: Node in find_children("*", "CanvasLayer", true, false):
+			layers.append(node as CanvasLayer)
+		# Nested CanvasLayers do not inherit their parent's canvas visibility.
+		for layer: CanvasLayer in layers:
+			_hidden_layers[layer] = layer.visible
+			layer.hide()
+	else:
+		for layer: CanvasLayer in _hidden_layers:
+			if is_instance_valid(layer):
+				layer.visible = _hidden_layers[layer]
+		_hidden_layers.clear()
+	get_viewport().set_input_as_handled()
 
 
 func _sync_weapon() -> void:

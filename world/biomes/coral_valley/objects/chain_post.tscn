@@ -10,7 +10,7 @@ radius = 0.35
 editor_description = "Prisoner's post: chain, open shackle and iron ball. Blocks at the post."
 
 [node name="Sprite3D" type="Sprite3D" parent="." unique_id=968534110]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5047727, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3439393, 0)
 pixel_size = 0.0035
 billboard = 1
 shaded = true

@@ -1,5 +1,10 @@
 # Pico — mở đầu New Game
 
+Pico cũng có một bài học sau lần chết đầu tiên ngoài tutorial: bay tới Foxy ở lửa
+trại và giải thích mất 50% vàng, thu hồi túi vàng, cùng nguy cơ mất túi cũ khi chết
+tiếp. Bài học dùng cờ save `pico_death_taught`; xem
+[chết và thu hồi túi vàng](../economy/death_gold_recovery.md).
+
 New Game từ menu đi tới `res://world/biomes/tutorial/wake_shore.tscn`
 (Wreckwake Shore), không đi thẳng tới Castaway Cove. Continue vẫn dùng save
 hiện tại. Scene này dùng nền, cầu tàu, cây, đá, thuyền và gỗ cùng bộ Coral Valley,
@@ -244,6 +249,9 @@ tối và ký hiệu đỏ; chữ trong SVG được vẽ bằng path để Godo
 Khi thêm lời thoại có token, giữ cách viết hoa/thường như các ví dụ trên.
 
 ## Tư thế, nói chuyện và bay của Pico
+
+Hình Pico dựng thẳng đứng, xoay theo camera và kéo cao bù góc nghiêng, để đầu không ngả ra sau
+rồi xuyên vào công trình dựng thẳng. Ở Cove, Pico đáp hơi phía trước Foxy (`PLAYER_PERCH_OFFSET`).
 
 `pico_ground_sheet.png` gồm hai ô bằng nhau: đậu gấp cánh/mỏ đóng và đậu/mỏ mở.
 `pico_wing_sheet.png` gồm cánh lên/cánh xuống với chân co. UI phát

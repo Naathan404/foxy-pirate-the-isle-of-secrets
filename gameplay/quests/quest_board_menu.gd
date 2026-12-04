@@ -4,6 +4,8 @@ extends CanvasLayer
 signal closed
 signal repair_requested
 
+const DEVELOPMENT_TOOLS = preload("res://core/debug/development_tools.gd")
+
 var _board: QuestBoardProgress
 var _wallet: GoldWallet
 var _inventory: Inventory
@@ -21,6 +23,7 @@ func _ready() -> void:
 	_second.action_requested.connect(_choose)
 	_back.pressed.connect(close)
 	_advance_quest.pressed.connect(_debug_advance)
+	DEVELOPMENT_TOOLS.mount(self, "Quest board", _advance_quest, func() -> bool: return visible)
 
 
 func _input(event: InputEvent) -> void:
@@ -64,7 +67,7 @@ func _refresh() -> void:
 	var offers := _board.get_offers()
 	_second.visible = not offers.is_empty()
 	_advance_quest.visible = (
-		OS.is_debug_build() and _board.active != null and not _board.is_complete()
+		DEVELOPMENT_TOOLS.available() and _board.active != null and not _board.is_complete()
 	)
 	if not _board.is_repaired():
 		_subtitle.text = "The noticeboard has fallen into disrepair."

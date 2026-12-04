@@ -599,6 +599,7 @@ func is_charm_casting() -> bool:
 func is_gameplay_input_blocked() -> bool:
 	return (
 		blocked
+		or _debug_hud.captures_player_input()
 		or falling_into_void
 		or potion_selection_active
 		or (is_instance_valid(inventory_ui) and inventory_ui.is_open())
@@ -882,6 +883,7 @@ func die() -> void:
 	if dead:
 		return
 	dead = true
+	get_node("/root/GameManager").death_recovery.record_death(self)
 	poison_remaining = 0.0
 	dizzy_remaining = 0.0
 	snare_remaining = 0.0

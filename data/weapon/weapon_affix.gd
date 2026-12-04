@@ -13,10 +13,10 @@ enum ForgeGroup { UNIVERSAL, WILDCARD }
 @export_range(0.0, 1000.0, 0.01) var drop_weight: float = 1.0
 @export_range(0.01, 5.0, 0.01) var damage_multiplier: float = 1.0
 @export var flat_damage: float = 0.0
-## Additive probability: 0.15 means +15 percentage points.
+## Adds directly to critical chance: 0.15 changes 10% to 25%.
 @export_range(-1.0, 1.0, 0.01) var critical_rate_bonus: float = 0.0
 @export_range(0.01, 5.0, 0.01) var critical_damage_multiplier: float = 1.0
-## Percentage points on the critical multiplier, after its relative modifier.
+## Adds to the critical multiplier after scaling: 0.4 changes x1.5 (150%) to x1.9 (190%).
 @export_range(-4.0, 4.0, 0.01) var critical_damage_bonus: float = 0.0
 @export_range(0.0, 5.0, 0.01) var stagger_multiplier: float = 1.0
 @export_range(0.0, 5.0, 0.01) var chaos_gain_multiplier: float = 1.0

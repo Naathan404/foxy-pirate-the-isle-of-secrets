@@ -9,14 +9,11 @@ signal dialogue_finished
 
 const DIALOGUE_STYLE_PATH := "res://dialog/ui/pirate_dialogue_style.tres"
 const DIALOGUE_LAYOUT_KEEP_HIDDEN := 1
-const TITLE_FONT := preload("res://dialog/ui/dialogue_title_font.tres")
+const PHASE_BANNER := preload("res://gameplay/bosses/boss_phase_banner.tscn")
 const BAR_HEIGHT_RATIO := 0.09
 const BAR_SECONDS := 0.4
 const WALK_ARRIVAL_METERS := 0.35
 const WALK_SPEED_SCALE := 0.6
-const BANNER_FADE_SECONDS := 0.45
-const TITLE_FONT_SIZE := 54
-const SUBTITLE_FONT_SIZE := 24
 
 var _player: Player
 var _was_blocked := false
@@ -136,32 +133,10 @@ func show_banner(title: String, subtitle: String, color: Color, hold_seconds: fl
 	_banner_layer = CanvasLayer.new()
 	_banner_layer.layer = 12
 	add_child(_banner_layer)
-	var column := VBoxContainer.new()
-	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	column.anchor_bottom = 0.5
-	column.alignment = BoxContainer.ALIGNMENT_CENTER
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.modulate.a = 0.0
-	_banner_layer.add_child(column)
-	column.add_child(_banner_label(title, TITLE_FONT_SIZE, color))
-	column.add_child(_banner_label(subtitle, SUBTITLE_FONT_SIZE, Color(0.96, 0.92, 0.84)))
-	var tween := _banner_layer.create_tween()
-	tween.tween_property(column, "modulate:a", 1.0, BANNER_FADE_SECONDS)
-	tween.tween_interval(hold_seconds)
-	tween.tween_property(column, "modulate:a", 0.0, BANNER_FADE_SECONDS)
-	tween.tween_callback(_banner_layer.queue_free)
-
-
-func _banner_label(text: String, size: int, color: Color) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_override("font", TITLE_FONT)
-	label.add_theme_font_size_override("font_size", size)
-	label.add_theme_color_override("font_color", color)
-	label.add_theme_color_override("font_outline_color", Color(0.02, 0.01, 0.04, 0.95))
-	label.add_theme_constant_override("outline_size", 10)
-	return label
+	var banner := PHASE_BANNER.instantiate()
+	_banner_layer.add_child(banner)
+	banner.finished.connect(_banner_layer.queue_free, CONNECT_ONE_SHOT)
+	banner.play(title, subtitle, color, hold_seconds)
 
 
 func _stop_walk() -> void:

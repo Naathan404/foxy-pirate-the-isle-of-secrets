@@ -75,8 +75,13 @@ shader.
 
 ## Quy tắc nhận và vòng đời
 
-- Chỉ Blueprint chưa mở mới chạy chuỗi. Blueprint trùng dùng hút và popup item
-  thông thường; không cấp vũ khí hoặc phát lại cinematic.
+- Blueprint chưa mở hoặc chưa hoàn tất chuỗi nhận trong run sẽ chạy chuỗi. Hoàn tất
+  ghi story flag `blueprint_received.<weapon_id>`; quyền rèn trong save cũ không tự
+  đánh dấu đã xem. Blueprint đã mở và có flag dùng hút/popup thông thường.
+- Flag đi theo save ở lửa trại, không tự lưu lúc nhặt. Continue từ trước lần nhận
+  sẽ phát lại chuỗi. Không xóa quyền rèn/vũ khí của save cũ.
+- Rương đã mở đặt lại các Blueprint bảo đảm chưa nhận, tương tự Charm chưa sở hữu,
+  để đổi phòng hoặc tải save sau khi mở rương không làm mất phần thưởng.
 - Không chiếm ô túi và không cần túi còn trống. Nhặt Blueprint không cấp hoặc
   trang bị vũ khí; người chơi vẫn phải đến Master Tortuga để trả nguyên liệu/vàng.
 - Chỉ ghi nhận quyền rèn khi giấy chạm Player sau xác nhận. Space trước khi
@@ -90,10 +95,15 @@ shader.
   xóa pickup sau khi presentation kết thúc (`finish_blueprint_presentation` giữ lại
   làm alias). Các pickup không bắt đầu hút khi
   SceneTree đã pause, tránh hai cinematic cùng giữ camera/pause.
-- Không thay đổi save hoặc nguồn drop. Quyền Blueprint tiếp tục theo state
-  chuyển scene hiện có; chưa bổ sung lưu xuống đĩa.
+- Quyền Blueprint và flag nhận đi theo state chuyển scene và snapshot save hiện có;
+  không tự lưu xuống đĩa và không đổi phiên bản định dạng save.
 
 ## Kiểm tra
+
+Chạy `test/blueprint_receipt_save_test.gd` để kiểm tra nhận lại sau Continue trước
+lần nhận, giữ dấu nhận sau khi lưu, và save cũ có quyền rèn nhưng chưa có dấu nhận.
+Test dùng save riêng, kiểm tra bốn blueprint, Charm và dữ liệu rương thật của
+room_09, room_12, Tide Grapple, Blubberbeard; không sửa save người chơi.
 
 Đã xem bố cục trên viewport 1280×720, 1920×1080, 1024×768 và 960×540 trong scene
 beach, gồm cả tên và mô tả rất dài lẫn Blueprint thiếu icon. Kiểm tra runtime (harness

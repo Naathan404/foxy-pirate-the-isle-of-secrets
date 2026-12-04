@@ -2,7 +2,7 @@ class_name TreasureChest
 extends DestructibleProp
 ## Rương giữ nguyên sau khi mở; dùng chung máu, hurtbox và flash với vật thể phá được.
 
-const ITEM_PICKUP: PackedScene = preload("res://gameplay/inventory/item_pickup.tscn")
+const ITEM_PICKUP_PATH := "res://gameplay/inventory/item_pickup.tscn"
 const CONSTRUCTION_STONE: BaseItem = preload("res://data/items/materials/curse_stone.tres")
 const STONES_PER_CHEST := Vector2i(1, 2)
 const LOOT_SPREAD_ANGLE := 2.39996323
@@ -130,12 +130,12 @@ func restore_opened() -> void:
 	_hurtbox.set_deferred("monitorable", false)
 	if visual_root is Sprite3D and depleted_texture != null:
 		(visual_root as Sprite3D).texture = depleted_texture
-	_lay_out_unclaimed_charms.call_deferred()
+	_lay_out_unclaimed_rewards.call_deferred()
 
 
-## A Charm is an unlock, not one-off loot: dropped loot vanishes when Foxy leaves the room, so
-## an opened chest lays its guaranteed Charms out again on each visit until Foxy owns them.
-func _lay_out_unclaimed_charms() -> void:
+## Unique loot vanishes on departure. Keep guaranteed unlocks recoverable from opened chests
+## until their receipt, including a blueprint whose forge permission came from an older save.
+func _lay_out_unclaimed_rewards() -> void:
 	var game_manager := get_node("/root/GameManager")
 	# Progress carried into a new room is restored only after the room is built.
 	if game_manager.state == game_manager.State.TRANSITION:
@@ -148,9 +148,15 @@ func _lay_out_unclaimed_charms() -> void:
 	var index := 0
 	var angle := _random.randf_range(0.0, TAU)
 	for drop in item_drops:
-		if drop == null or drop.item == null or drop.item.charm == null or drop.chance < 1.0:
+		if drop == null or drop.item == null or drop.quantity <= 0 or drop.chance < 1.0:
 			continue
-		if player.charm_registry.is_owned(drop.item.charm.charm_id):
+		if drop.item.charm != null:
+			if player.charm_registry.is_owned(drop.item.charm.charm_id):
+				continue
+		elif drop.item.weapon_blueprint != null:
+			if not ItemPickup.needs_blueprint_presentation(drop.item.weapon_blueprint, player):
+				continue
+		else:
 			continue
 		_spawn_pickup(drop.item, null, 1, angle + index * LOOT_SPREAD_ANGLE)
 		index += 1
@@ -257,7 +263,9 @@ func _roll_drop(chance: float) -> bool:
 
 
 func _spawn_pickup(item: BaseItem, note: MonsterNote, quantity: int, angle: float) -> void:
-	var pickup := ITEM_PICKUP.instantiate() as ItemPickup
+	# ItemPickup also uses the reward/Player scripts. Resolve its scene after loading has
+	# finished, instead of caching an empty PackedScene from a circular preload.
+	var pickup := (load(ITEM_PICKUP_PATH) as PackedScene).instantiate() as ItemPickup
 	pickup.item = item
 	pickup.note = note
 	pickup.quantity = quantity

@@ -47,6 +47,8 @@ const KEY_TEXTURES := {
 ## Set before adding the UI. Only the New Game wake-up starts behind closed eyelids, which
 ## stay black until `open_eyes()`; later lessons start with the screen visible.
 var starts_with_closed_eyes := true
+## A dedicated lesson may own the gameplay pause while this UI continues accepting input.
+var allow_paused_dialogue := false
 ## Foxy, so the tracker can fade when she walks under it. Optional.
 var watched_node: Node3D
 var talking := false
@@ -104,7 +106,7 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not talking or get_tree().paused:
+	if not talking or (get_tree().paused and not allow_paused_dialogue):
 		return
 	var clicked: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT
 	if not event.is_pressed() or event.is_echo():
