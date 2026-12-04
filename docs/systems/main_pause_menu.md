@@ -2,7 +2,25 @@
 
 ## Menu chính
 
-`ui/main_menu/main_menu.tscn` là `run/main_scene`. Ba nút:
+`ui/main_menu/main_menu.tscn` là `run/main_scene`.
+
+### Landing page đầu game
+
+Lần đầu mở menu sau khi khởi động game, `ui/main_menu/landing_page.tscn`
+(`MainMenuLanding`) phủ lên menu: dùng chung nền biển (làm tối) và logo, logo phóng 120%
+ở giữa màn hình, các nút ẩn và tắt focus. Dưới cùng là dải tối, câu giới thiệu và dòng
+**Click any button to continue** nhấp nháy giữa hai ngôi sao.
+
+- Phím, nút chuột (trừ cuộn), nút tay cầm hoặc chạm đều tiếp tục. Di chuột không tính.
+  Landing nuốt input; trong 0,6 giây đầu thao tác bị bỏ qua để không lỡ tay skip intro.
+- Khi bấm: gợn sóng tại điểm bấm (phím/tay cầm: tại dòng chữ), flash nhẹ, biển sáng lại,
+  logo trượt về cột trái và ba nút trượt vào; nút mặc định nhận focus khi trượt xong. Landing phát `continue_requested` rồi tự giải phóng.
+- Chỉ hiện một lần mỗi lần chạy game (biến static); Quit to menu vào thẳng menu.
+- Sửa câu chữ ở node `Tagline`/`Prompt` trong `landing_page.tscn`.
+
+### Các nút
+
+Ba nút:
 
 - **Continue** và **New Game** mở bước chọn file save (`SaveSlotPanel`, ba
   `SaveSlotCard`). Continue chỉ bật khi có slot hợp lệ; `SaveStatus` ghi save mới nhất

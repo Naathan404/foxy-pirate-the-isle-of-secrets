@@ -3,7 +3,9 @@ extends Resource
 
 @export var recipes: Array[TortugaRecipe] = []
 @export_group("Reforge cost")
-@export_range(0, 1000000, 1) var forge_gold_cost := 75
+@export_range(0, 1000000, 1) var forge_gold_cost := 20
+@export var forge_gold_by_level := PackedInt32Array([20, 15, 15])
+@export var forge_material_amount_by_level := PackedInt32Array([2, 2, 1])
 @export var forge_ingredients: Array[TortugaIngredient] = []
 @export var forge_pool: WeaponForgePool
 
@@ -18,7 +20,9 @@ func get_recipe(weapon_id: StringName) -> TortugaRecipe:
 func with_forge_discount() -> TortugaCatalog:
 	var priced := TortugaCatalog.new()
 	priced.forge_pool = forge_pool
-	priced.forge_gold_cost = BuildingDefinition.discounted_price(forge_gold_cost)
+	priced.forge_gold_cost = forge_gold_by_level[1]
+	priced.forge_gold_by_level = forge_gold_by_level
+	priced.forge_material_amount_by_level = forge_material_amount_by_level
 	priced.forge_ingredients = _discounted_ingredients(forge_ingredients)
 	for recipe in recipes:
 		var entry := recipe.duplicate() as TortugaRecipe
@@ -26,6 +30,16 @@ func with_forge_discount() -> TortugaCatalog:
 		entry.ingredients = _discounted_ingredients(recipe.ingredients)
 		priced.recipes.append(entry)
 	return priced
+
+
+func roll_forge_ingredients(
+	weapon_id: StringName, random: RandomNumberGenerator
+) -> Array[TortugaIngredient]:
+	var recipe := get_recipe(weapon_id)
+	if recipe == null or recipe.forge_material_options.is_empty():
+		return forge_ingredients
+	var option_index := random.randi_range(0, recipe.forge_material_options.size() - 1)
+	return [recipe.forge_material_options[option_index]]
 
 
 func _discounted_ingredients(source: Array[TortugaIngredient]) -> Array[TortugaIngredient]:

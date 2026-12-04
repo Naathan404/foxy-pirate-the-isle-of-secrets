@@ -84,6 +84,20 @@ mỗi scene tự đọc flag để biết mình đang ở bước nào.
 - Save v3 trở về trước (trước khi Tide Pillar phải sửa) được migration cấp `built.water_pillar`
   và `pico_cove_completed`, nên người chơi cũ không bị khóa khỏi Coral Valley.
 
+### Mũi tên chỉ đường
+
+`PathGuideArrow` (`gameplay/npcs/pico/path_guide_arrow.gd`) vẽ ba chữ V phát sáng nằm
+trên đất, sáng lần lượt theo hướng cần đi (trục -Z của node). Hai mũi tên ở
+`GuideArrows` trong `castaway_cove.tscn`:
+
+- `GrovePathArrow`: trên lối xuống Castaway Grove, chỉ hiện ở bước 11 (Gather materials).
+  `PicoCoveGuide` bật/tắt qua export `grove_arrow`.
+- `CoralValleyArrow`: trên đường Đông, hiện khi có cờ `pico_cove_completed` và tắt hẳn
+  sau lần đầu vào `coral_valley/map/room_00.tscn` (đọc `map_progress`, nên đúng cả sau
+  Continue). Cấu hình bằng `unlock_flag` và `destination_scene`.
+
+Dời hoặc xoay node để đổi vị trí và hướng; màu, nhịp nhấp nháy là hằng số trong script.
+
 ### Bài bản đồ sau trận đầu Coral Valley
 
 `gameplay/npcs/pico/pico_valley_guide.gd` gắn ở `PicoValleyGuide` trong

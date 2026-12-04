@@ -61,7 +61,7 @@ The source for the prototype recipes is the [Weapons tab of the balance sheet](h
 | Bow | 100 | Hermit Shell ×5, Crab Claw ×5 |
 | Harpoon | 250 | Crab Claw ×2, Hermit Shell ×1, Coral ×5 |
 
-Storm Bow, Harpoon and Meteor Staff are implemented as craftable non-starter weapons. Dagger is the starter and normally appears as already owned. Their blueprint items unlock the corresponding Craft recipes when collected; see [weapon blueprints](../weapons/weapon_collection.md#blueprint-pickups). Meteor Staff currently costs 250 gold, 5 Fireflies Tails and 5 Coral. The debug-only **Debug: Supplies** button gives sample materials and gold for testing.
+Storm Bow, Harpoon, Meteor Staff and Shotgun are implemented as craftable non-starter weapons. Dagger is the starter and normally appears as already owned. Their blueprint items unlock the corresponding Craft recipes when collected; see [weapon blueprints](../weapons/weapon_collection.md#blueprint-pickups). Meteor Staff currently costs 250 gold, 5 Fireflies Tails and 5 Coral. Shotgun costs 300 gold, 4 Gunpowder Bags and 2 Cannonballs. The debug-only **Debug: Supplies** button gives sample materials and gold for testing.
 
 ## Forge
 
@@ -69,7 +69,19 @@ The Forge tab lists owned weapons. Pressing **Forge** pays once and draws two di
 
 `close_panel(true)` (used when the NPC leaves the tree, for example on a scene change) cannot wait for a choice. If a paid roll is still open, it calls `TortugaService.refund_forge_roll()` to return that roll's gold and materials before closing, so the payment is never lost.
 
-The GDD specifies gold and materials for each Forge but the balance sheet does not specify their amounts. The temporary values are **75 Gold, 2 Crab Claws, 1 Hermit Shell** per roll, editable on `TortugaCatalog` in the Inspector. Payment occurs when the pair is rolled.
+Each Forge roll costs **20 Gold + 2 units of one randomly rolled material**. The game rolls a requirement for each weapon and shows it before payment. Refreshing inventory, changing tabs or selecting another weapon keeps that requirement stable for the visit. Completing a Forge rolls a fresh requirement for the next attempt; each material has equal probability, so consecutive rolls can match.
+
+| Weapon | Random material pool |
+| --- | --- |
+| Dagger | Skeleton Bone or Crab Claw |
+| Bow | Gunpowder Bag or Hermit Shell |
+| Harpoon | Venom Vine or Ghost Cloak |
+| Meteor Staff | Hard Stone or Fire Slime |
+| Shotgun | Gunpowder Bag or Hard Stone |
+
+`TortugaRecipe.forge_material_options` holds these alternatives. Craft recipes keep their existing costs. Restoring the existing forge uses the level-2 reforge price, **15 Gold + 2 units**, while Craft keeps its 10% repair discount. `TortugaCatalog.forge_gold_by_level` and `forge_material_amount_by_level` also record level 3 (**15 Gold + 1 unit**) for future progression; there is no new level-3 upgrade UI. Payment occurs when the pair is rolled, and forced-close refunds return exactly the material rolled for that attempt.
+
+`data/forge/pending_economy.json` records the sheet's currently unavailable materials, charms, Shotgun ammunition and Forge material options for Greatsword, Shotgun, Frost Staff and Blood Staff. It is configuration only, not runtime content. Future weapons randomly roll one listed material and use the catalog's level quantities.
 
 Blueprint/weapon ownership, inventory and Forge changes are runtime state. The project still needs its general save system to retain them between launches. Blueprint item resources are available for pickup or drop configuration; their world locations and drop rates are not configured here.
 

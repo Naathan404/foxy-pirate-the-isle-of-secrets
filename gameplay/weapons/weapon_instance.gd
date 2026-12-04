@@ -12,6 +12,14 @@ extends Resource
 var unavailable_seconds: float = 0.0
 # thời gian cooldown cho đòn đánh thường và đòn phụ
 var cooldowns: Dictionary[StringName, float] = {}
+## Rounds chambered in the normal attack's magazine; -1 means a fresh, full magazine.
+## WeaponController owns reload rules; the inventory still holds the actual ammo items.
+var loaded_rounds: int = -1
+## Seconds left on the running reload; 0 when not reloading.
+var reload_remaining: float = 0.0
+var reload_duration: float = 0.0
+## Seconds since the last shot, for idle top-up reloads.
+var seconds_since_shot: float = 0.0
 
 
 func get_attack_speed_multiplier() -> float:
@@ -19,6 +27,26 @@ func get_attack_speed_multiplier() -> float:
 	if forge != null:
 		speed *= forge.attack_speed_multiplier
 	return maxf(0.01, speed)
+
+
+func get_magazine_capacity() -> int:
+	if definition == null or definition.normal_attack == null:
+		return 0
+	return definition.normal_attack.magazine_capacity
+
+
+## Chambered rounds, before clamping to the ammo actually left in the inventory.
+func get_chambered_rounds() -> int:
+	var capacity := get_magazine_capacity()
+	if capacity <= 0:
+		return 0
+	if loaded_rounds < 0 or loaded_rounds > capacity:
+		loaded_rounds = capacity
+	return loaded_rounds
+
+
+func is_reloading() -> bool:
+	return reload_remaining > 0.0
 
 
 func get_chaos_gain() -> float:

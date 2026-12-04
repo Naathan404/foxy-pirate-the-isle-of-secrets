@@ -2,6 +2,7 @@ class_name MainMenu
 extends Control
 ## Entry scene: Continue and New Game lead to the save-file step, where the chosen slot is
 ## loaded or becomes the slot of a fresh run through GameManager. Quit closes the game.
+## The first visit of a run starts on the landing page, with the logo centered and no buttons.
 ## Title feedback and particles stay separate from the layered sea backdrop and gameplay.
 
 const SWEEP_PARAM := &"sweep"
@@ -12,6 +13,14 @@ const NO_SLOT := -1
 const SLOT_STEP_TITLE_SCALE := 0.68
 const SLOT_STEP_TITLE_LIFT_PIXELS := 62.0
 const TITLE_MOVE_SECONDS := 0.45
+const LANDING_SCENE := preload("res://ui/main_menu/landing_page.tscn")
+const LANDING_TITLE_SCALE := 1.2
+## Height of the centered logo on the landing page, as a share of the screen.
+const LANDING_TITLE_CENTER_RATIO := 0.4
+const LANDING_TITLE_MOVE_SECONDS := 0.7
+const LANDING_BUTTONS_DELAY_SECONDS := 0.35
+## Dims the painted sea so the centered logo reads over the pale sails.
+const LANDING_SEA_TINT := Color(0.5, 0.45, 0.52)
 
 ## First gameplay scene of a new run. Continue starts at the saved campfire instead.
 @export_file("*.tscn") var gameplay_scene: String = "res://world/biomes/tutorial/wake_shore.tscn"
@@ -37,8 +46,10 @@ var _has_valid_save: bool = false
 var _loading_slot: int = NO_SLOT
 var _ready_for_feedback: bool = false
 var _glint_clock: float = 0.0
+var _landing: MainMenuLanding
 
 @onready var _background: Control = %Background
+@onready var _center: Control = $Center
 @onready var _title_block: Control = %TitleBlock
 @onready var _title: Label = %Title
 @onready var _embers: CPUParticles2D = %Embers
@@ -74,7 +85,10 @@ func _ready() -> void:
 	_update_pivots()
 	_refresh_save_summary()
 	_play_intro()
-	_focus_default_button()
+	if MainMenuLanding.is_pending():
+		_show_landing()
+	else:
+		_focus_default_button()
 
 
 func _process(delta: float) -> void:
@@ -100,8 +114,58 @@ func _play_intro() -> void:
 	_intro_tween.tween_callback(_pop_in_buttons).set_delay(buttons_delay_seconds)
 
 
+## The landing page covers the menu: buttons wait offstage while the logo takes the middle.
+func _show_landing() -> void:
+	_landing = LANDING_SCENE.instantiate() as MainMenuLanding
+	_landing.continue_requested.connect(_on_landing_continue_requested)
+	add_child(_landing)
+	# Below the build badge and effect layers, above the menu itself.
+	move_child(_landing, _save_slots.get_index() + 1)
+	_background.modulate = LANDING_SEA_TINT
+	_set_main_buttons_focusable(false)
+	for control: Control in _get_main_controls():
+		control.modulate.a = 0.0
+		control.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_center.sort_children.connect(_place_landing_title)
+	get_viewport().size_changed.connect(_place_landing_title)
+	_place_landing_title.call_deferred()
+
+
+func _place_landing_title() -> void:
+	if _landing == null:
+		return
+	var screen := get_viewport_rect().size
+	var origin := _center.position + _title_block.position
+	var scaled_size := _title_block.size * LANDING_TITLE_SCALE
+	# The offset transform scales around the top center of the logo.
+	var target := Vector2(
+		screen.x * HALF_RATIO - _title_block.size.x * HALF_RATIO,
+		screen.y * LANDING_TITLE_CENTER_RATIO - scaled_size.y * HALF_RATIO
+	)
+	_title_block.offset_transform_scale = Vector2.ONE * LANDING_TITLE_SCALE
+	_title_block.offset_transform_position = target - origin
+
+
+func _on_landing_continue_requested() -> void:
+	_landing = null
+	_play_flash()
+	_move_title(1.0, Vector2.ZERO, LANDING_TITLE_MOVE_SECONDS)
+	# The sea lights up again while the logo glides back to its column.
+	_title_tween.tween_property(_background, "modulate", Color.WHITE, LANDING_TITLE_MOVE_SECONDS)
+	_set_main_buttons_focusable(true)
+	var settle_seconds := MenuSlide.enter(_get_main_controls(), LANDING_BUTTONS_DELAY_SECONDS)
+	# Focus waits for the buttons to arrive, so its sparkle lands on them.
+	var focus_tween := create_tween().set_ignore_time_scale(true)
+	focus_tween.tween_callback(_focus_after_landing).set_delay(settle_seconds)
+
+
+func _focus_after_landing() -> void:
+	if not _starting and not _save_slots.is_open() and get_viewport().gui_get_focus_owner() == null:
+		_focus_default_button()
+
+
 func _pop_in_buttons() -> void:
-	if not _save_slots.is_open():
+	if _landing == null and not _save_slots.is_open():
 		InventoryMenuFx.stagger_in(_get_buttons())
 
 
@@ -158,7 +222,7 @@ func _on_new_game_pressed() -> void:
 func _open_save_slots(mode: SaveSlotPanel.Mode) -> void:
 	_set_main_buttons_focusable(false)
 	var leave_seconds := MenuSlide.leave(_get_main_controls())
-	_move_title(SLOT_STEP_TITLE_SCALE, -SLOT_STEP_TITLE_LIFT_PIXELS)
+	_move_title(SLOT_STEP_TITLE_SCALE, Vector2(0.0, -SLOT_STEP_TITLE_LIFT_PIXELS))
 	_loading_slot = NO_SLOT
 	_save_slots.open(mode, _read_saves(), leave_seconds)
 
@@ -168,23 +232,24 @@ func _close_save_slots() -> void:
 		return
 	var leave_seconds := _save_slots.close()
 	_refresh_save_summary()
-	_move_title(1.0, 0.0)
+	_move_title(1.0, Vector2.ZERO)
 	_set_main_buttons_focusable(true)
 	MenuSlide.enter(_get_main_controls(), leave_seconds)
 	_focus_default_button()
 
 
-func _move_title(title_scale: float, offset_pixels: float) -> void:
+func _move_title(
+	title_scale: float, offset_pixels: Vector2, seconds: float = TITLE_MOVE_SECONDS
+) -> void:
 	if _title_tween != null and _title_tween.is_valid():
 		_title_tween.kill()
+		_background.modulate = Color.WHITE
 	_title_tween = create_tween().set_parallel().set_ignore_time_scale(true)
 	_title_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	_title_tween.tween_property(
-		_title_block, "offset_transform_scale", Vector2.ONE * title_scale, TITLE_MOVE_SECONDS
+		_title_block, "offset_transform_scale", Vector2.ONE * title_scale, seconds
 	)
-	_title_tween.tween_property(
-		_title_block, "offset_transform_position:y", offset_pixels, TITLE_MOVE_SECONDS
-	)
+	_title_tween.tween_property(_title_block, "offset_transform_position", offset_pixels, seconds)
 
 
 func _on_slot_chosen(index: int) -> void:

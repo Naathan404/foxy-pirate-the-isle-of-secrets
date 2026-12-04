@@ -1,21 +1,21 @@
-[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3 uid="uid://b530how7tsfvn"]
 
-[ext_resource type="Script" path="res://gameplay/buildings/building_definition.gd" id="building"]
-[ext_resource type="Script" path="res://gameplay/inventory/base_item.gd" id="base_item"]
-[ext_resource type="Resource" path="res://data/items/materials/coconut.tres" id="coconut"]
-[ext_resource type="Resource" path="res://data/items/materials/coral.tres" id="coral"]
-[ext_resource type="Resource" path="res://data/items/materials/wood_log.tres" id="wood_log"]
-[ext_resource type="Resource" path="res://data/items/materials/misty_swamp_weed.tres" id="misty_swamp_weed"]
-[ext_resource type="Resource" path="res://data/items/materials/black_volcanic_soil.tres" id="black_volcanic_soil"]
-[ext_resource type="Resource" path="res://data/items/materials/red_volcanic_soil.tres" id="red_volcanic_soil"]
-[ext_resource type="Resource" path="res://data/items/materials/eternal_ice.tres" id="eternal_ice"]
-[ext_resource type="Resource" path="res://data/items/materials/snowflake.tres" id="snowflake"]
+[ext_resource type="Script" uid="uid://ctgfs8oma6tdq" path="res://gameplay/inventory/base_item.gd" id="base_item"]
+[ext_resource type="Resource" uid="uid://7fidgq5qktgt" path="res://data/items/materials/black_volcanic_soil.tres" id="black_volcanic_soil"]
+[ext_resource type="Script" uid="uid://m5exxsub7qum" path="res://gameplay/buildings/building_definition.gd" id="building"]
+[ext_resource type="Resource" uid="uid://os3iull80808" path="res://data/items/materials/coconut.tres" id="coconut"]
+[ext_resource type="Resource" uid="uid://ngxkp0j5jl2b" path="res://data/items/materials/coral.tres" id="coral"]
+[ext_resource type="Resource" uid="uid://bf8plhgkwh3xm" path="res://data/items/materials/eternal_ice.tres" id="eternal_ice"]
+[ext_resource type="Resource" uid="uid://3av06idqqvw5" path="res://data/items/materials/misty_swamp_weed.tres" id="misty_swamp_weed"]
+[ext_resource type="Resource" uid="uid://drubq7hdupci8" path="res://data/items/materials/red_volcanic_soil.tres" id="red_volcanic_soil"]
+[ext_resource type="Resource" uid="uid://dh7x2cv5sulr7" path="res://data/items/materials/snowflake.tres" id="snowflake"]
+[ext_resource type="Resource" uid="uid://b6yc1p7wcjts" path="res://data/items/materials/wood_log.tres" id="wood_log"]
 
 [resource]
 script = ExtResource("building")
 flag = &"built.forge"
 title = "Tortuga's Forge"
-benefit = "Restoring the forge reduces Tortuga's crafting and reforging costs by 10%."
+benefit = "Restoring the forge reduces crafting costs by 10% and Forge rolls to 15 gold plus 2 units of one randomly required material."
 materials = Dictionary[ExtResource("base_item"), int]({
 ExtResource("coconut"): 10,
 ExtResource("coral"): 10,

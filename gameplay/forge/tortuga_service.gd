@@ -6,6 +6,10 @@ var inventory: Inventory
 var wallet: GoldWallet
 var weapons: WeaponController
 var random := RandomNumberGenerator.new()
+var _forge_material_rolls: Dictionary[StringName, Array] = {}
+var _paid_forge_ingredients: Array[TortugaIngredient] = []
+var _paid_weapon_id: StringName = &""
+var _has_paid_roll := false
 
 
 func _init(
@@ -47,12 +51,26 @@ func craft(weapon_id: StringName) -> String:
 	return ""
 
 
-## Payment happens when the pair is rolled. One of these two options can then be applied.
+## Keep the quoted random material stable through UI refreshes and payment failures.
+func get_forge_ingredients(weapon_id: StringName) -> Array[TortugaIngredient]:
+	if catalog == null:
+		return []
+	if not _forge_material_rolls.has(weapon_id):
+		_forge_material_rolls[weapon_id] = catalog.roll_forge_ingredients(weapon_id, random)
+	return _forge_material_rolls[weapon_id]
+
+
+## Payment happens when the pair is rolled. One of these two results can then be applied.
 func roll_forges(weapon_id: StringName) -> Array[WeaponForge]:
 	var result: Array[WeaponForge] = []
 	if catalog == null or not catalog.is_valid() or weapons == null:
 		return result
 	if not weapons.is_weapon_owned(weapon_id):
+		return result
+	if _has_paid_roll:
+		return result
+	var ingredients := get_forge_ingredients(weapon_id)
+	if ingredients.is_empty():
 		return result
 	var pool := catalog.forge_pool
 	var first := pool.roll(random)
@@ -62,10 +80,13 @@ func roll_forges(weapon_id: StringName) -> Array[WeaponForge]:
 	for forge in pool.forges:
 		if forge != null and forge != first:
 			total += forge.drop_weight
-	if total <= 0.0 or not can_pay(catalog.forge_gold_cost, catalog.forge_ingredients):
+	if total <= 0.0 or not can_pay(catalog.forge_gold_cost, ingredients):
 		return result
-	if not _pay(catalog.forge_gold_cost, catalog.forge_ingredients):
+	if not _pay(catalog.forge_gold_cost, ingredients):
 		return result
+	_paid_forge_ingredients = ingredients.duplicate()
+	_paid_weapon_id = weapon_id
+	_has_paid_roll = true
 	var roll := random.randf() * total
 	for forge in pool.forges:
 		if forge == null or forge == first or forge.drop_weight <= 0.0:
@@ -79,19 +100,33 @@ func roll_forges(weapon_id: StringName) -> Array[WeaponForge]:
 		if forge != null and forge != first and forge.drop_weight > 0.0:
 			result.assign([first, forge])
 			return result
-	_refund(catalog.forge_gold_cost, catalog.forge_ingredients)
+	refund_forge_roll()
 	return result
 
 
 func apply_forge(weapon_id: StringName, chosen: WeaponForge) -> bool:
-	return chosen != null and weapons != null and weapons.set_weapon_forge(weapon_id, chosen)
+	if chosen == null or weapons == null or not weapons.set_weapon_forge(weapon_id, chosen):
+		return false
+	_has_paid_roll = false
+	_paid_forge_ingredients.clear()
+	_forge_material_rolls.erase(_paid_weapon_id)
+	_paid_weapon_id = &""
+	return true
 
 
 ## Returns one Forge roll's payment. Only for a paid roll that can no longer be chosen, such as
 ## the panel being torn down with the choice still open; a normal close keeps the choice modal.
 func refund_forge_roll() -> void:
-	if catalog != null and is_instance_valid(wallet) and is_instance_valid(inventory):
-		_refund(catalog.forge_gold_cost, catalog.forge_ingredients)
+	if (
+		_has_paid_roll
+		and catalog != null
+		and is_instance_valid(wallet)
+		and is_instance_valid(inventory)
+	):
+		_refund(catalog.forge_gold_cost, _paid_forge_ingredients)
+		_has_paid_roll = false
+		_paid_forge_ingredients.clear()
+		_paid_weapon_id = &""
 
 
 func _pay(gold_cost: int, ingredients: Array[TortugaIngredient]) -> bool:
