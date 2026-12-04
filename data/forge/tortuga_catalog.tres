@@ -24,7 +24,7 @@
 [sub_resource type="Resource" id="ForgeCrab"]
 script = ExtResource("3_ingredient")
 item = ExtResource("7_crab")
-amount = 2
+amount = 4
 
 [sub_resource type="Resource" id="ForgeHermitShell"]
 script = ExtResource("3_ingredient")

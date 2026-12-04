@@ -10,6 +10,10 @@ thao tác bị tạm ngắt để xử lý phản ứng Hit.
   được cả khi game tạm dừng, không tự dừng trận đấu và tự dọn nhóm khi đổi scene.
 - Nhóm Player chứa `Grant All Charms`, `Grant All Weapons` đặt cạnh nhau và tên scene.
   Nhóm Boss chứa chuyển phase, stagger, defeat và thông tin combat.
+- Mục Inventory cho tìm item bằng tên/ID, chọn số lượng và `Add Item`; `Clear Inventory`
+  làm rỗng túi. Các thao tác tuân theo giới hạn stack, số ô và dung lượng bình thuốc,
+  cập nhật inventory ngay, không kích hoạt reward của pickup và không tự ghi save.
+  Nếu lưu ở lửa trại sau đó, nội dung túi đã chỉnh sẽ được lưu như bình thường.
 - Nút reroll Silas, cấp supplies Tortuga và tăng tiến độ quest được gom vào nhóm riêng,
   chỉ hiện khi mở giao diện tương ứng. Pause menu giữ nguyên nút debug của nó.
 - Vũ khí được cấp bằng nút debug là instance tạm, không mở blueprint, không đổi ownership

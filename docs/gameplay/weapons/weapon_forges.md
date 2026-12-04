@@ -12,13 +12,13 @@ Shared pool: 22 Universal + 6 Wildcard. All weapon categories can roll any entry
 | Universal | Close Quarters | Damage +20%, Attack Range -20%, Stagger +15% | 5.0 |
 | Universal | Quickdraw | Startup -25%, Recovery +15% | 5.0 |
 | Universal | Measured Strike | Startup +15%, Recovery -25% | 5.0 |
-| Universal | Keen Edge | Critical Rate +10 pp, Damage -5% | 5.0 |
-| Universal | Precision Edge | Critical Rate +12 pp, Critical Damage -20 pp | 4.0 |
-| Universal | Executioner | Critical Rate +5 pp, Critical Damage +40 pp, Attack Speed -5% | 4.0 |
-| Universal | Blunt Impact | Damage +15%, Critical Rate -5 pp, Knockback +20%, Stagger +20% | 5.0 |
+| Universal | Keen Edge | Critical Rate +10%, Damage -5% | 5.0 |
+| Universal | Precision Edge | Critical Rate +12%, Critical Damage -20% | 4.0 |
+| Universal | Executioner | Critical Rate +5%, Critical Damage +40%, Attack Speed -5% | 4.0 |
+| Universal | Blunt Impact | Damage +15%, Critical Rate -5%, Knockback +20%, Stagger +20% | 5.0 |
 | Universal | Concussive Edge | Stagger +45%, Damage -10% | 4.0 |
 | Universal | Anchor Breaker | Knockback +45%, Stagger +20%, Attack Speed -15% | 3.0 |
-| Universal | Shattering Blow | Critical Damage +35 pp, Stagger +25%, Damage -5% | 3.0 |
+| Universal | Shattering Blow | Critical Damage +35%, Stagger +25%, Damage -5% | 3.0 |
 | Universal | Relentless | Recovery -25%, Damage -10% | 4.0 |
 | Universal | Crippling Weight | Damage +45%, Attack Speed -30%, Recovery +15%, Stagger +40% | 2.0 |
 | Universal | Frenzied Steel | Attack Speed +50%, Damage -30%, Stagger -40%, Chaos Gain -30% | 2.0 |
@@ -26,7 +26,7 @@ Shared pool: 22 Universal + 6 Wildcard. All weapon categories can roll any entry
 | Wildcard | Titan Sweep | Melee Hitbox +25%, Attack Speed -10% | 3.0 |
 | Wildcard | Crusher Arc | Melee Hitbox +15%, Stagger +30%, Damage -12% | 3.0 |
 | Wildcard | True Flight | Projectile Range +25%, Projectile Speed +15%, Damage -10% | 3.0 |
-| Wildcard | Sniper Sight | Projectile Range +25%, Critical Rate +7 pp, Attack Speed -15% | 2.0 |
+| Wildcard | Sniper Sight | Projectile Range +25%, Critical Rate +7%, Attack Speed -15% | 2.0 |
 | Wildcard | Overcharge | Skill Damage +25%, SP Cost +30% | 2.0 |
 | Wildcard | Arcane Efficiency | SP Cost -25%, Skill Damage -10% | 2.0 |
 | Universal | Chaos Resonance | Chaos Gain +40%, Damage -15% | 4.0 |
@@ -37,7 +37,7 @@ Shared pool: 22 Universal + 6 Wildcard. All weapon categories can roll any entry
 
 - HP damage = max(0, attack damage * combo damage * forge damage multiplier + flat damage). Secondary weapon skills additionally multiply by `skill_damage_multiplier`, regardless of SP, CP or ammo cost. Existing charm modifiers apply afterward.
 - Overcharge grants +25% skill damage and +30% SP cost. Arcane Efficiency grants -25% SP cost and -10% skill damage. Neither skill modifier affects normal attacks; CP and ammo costs stay unchanged.
-- Critical rate bonuses add percentage points, clamped to 0-100%. Critical damage = max(1, weapon critical multiplier * forge critical multiplier + forge critical bonus). At base x1.5: Precision Edge gives x1.3, Executioner x1.9, Shattering Blow x1.85. Critical hits do not increase stagger.
+- UI and descriptions use % for all percentage changes. Critical Rate and Critical Damage bonuses add directly: +5% Crit Rate changes 10% to 15%; +40% Crit Damage changes x1.5 (150%) to x1.9 (190%). Critical rate is clamped to 0-100%. Critical damage = max(1, weapon critical multiplier * forge critical multiplier + forge critical bonus). At base x1.5: Precision Edge gives x1.3, Executioner x1.9, Shattering Blow x1.85. Critical hits do not increase stagger.
 - CP per confirmed enemy hit = `WeaponData.chaos_per_hit` (default 5) * `WeaponForge.chaos_gain_multiplier` (default 1). Each weapon can tune its own base gain. CP does not scale with damage/critical hits. The gain is snapshotted when the attack starts.
 - Successful changes of weapon instance (including unequipping) reset CP to zero. Re-equipping the same instance or rejecting an equip does not reset CP. Projectiles from an earlier equip revision still deal damage but award no CP, even if the player switches back before impact.
 - Stagger per hit = WeaponData.stagger_damage * AttackData.stagger_multiplier * combo stagger multiplier * forge stagger multiplier. The combo factor applies only to normal combo attacks. HP damage, knockback, critical damage and stagger are independent.
@@ -74,7 +74,9 @@ CI membership stays fixed in `.github/godot-tests.txt`; no new test cases are ad
 ## Bảng so sánh khi chọn kết quả rèn
 
 `TortugaForgePopup` chia chỉ số thành ba nhóm: **BETTER**, **WORSE**, **NO CHANGE**. Dòng đổi
-ghi giá trị cũ → mới và ô mức thay đổi; dòng không đổi chỉ ghi một giá trị. Hệ số được hiển thị
+ghi giá trị cũ → mới và ô mức thay đổi; dòng không đổi chỉ ghi một giá trị. Mỗi dòng mang icon
+chỉ số và vạch gạch dưới của trang Weapon trong Inventory (`WeaponStat.png`); chỉ số mới thì thêm
+vào `STAT_ICONS` của popup. Hệ số được hiển thị
 theo phần trăm của vũ khí chưa rèn (1.20x → 120%), mức đổi của giá trị phần trăm tính theo điểm
 phần trăm, của số thường tính theo tỉ lệ. Với Wind-up time, Recovery time và Stamina cost, giảm
 là tốt: ô có dấu trừ nhưng nằm ở nhóm BETTER. Khác biệt nhỏ hơn mức làm tròn không tính là đổi.

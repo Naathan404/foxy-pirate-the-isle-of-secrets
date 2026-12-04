@@ -19,6 +19,26 @@ const BETTER_HEADING := "▲ BETTER (%d)"
 const WORSE_HEADING := "▼ WORSE (%d)"
 const SAME_HEADING := "NO CHANGE"
 const SECTION_FONT_SIZE := 15
+## Icon of the Inventory weapon page each comparison line borrows; related stats share one.
+const STAT_ICONS := {
+	"Hit damage": InventoryWeaponsTab.Stat.DAMAGE,
+	"Skill damage": InventoryWeaponsTab.Stat.DAMAGE,
+	"Attack speed": InventoryWeaponsTab.Stat.ATTACK_SPEED,
+	"Wind-up time": InventoryWeaponsTab.Stat.ATTACK_SPEED,
+	"Recovery time": InventoryWeaponsTab.Stat.ATTACK_SPEED,
+	"Shot speed": InventoryWeaponsTab.Stat.ATTACK_SPEED,
+	"Crit chance": InventoryWeaponsTab.Stat.CRIT_RATE,
+	"Crit damage": InventoryWeaponsTab.Stat.CRIT_DAMAGE,
+	"Chaos gain": InventoryWeaponsTab.Stat.CHAOS_GAIN,
+	"Stamina cost": InventoryWeaponsTab.Stat.CHAOS_GAIN,
+	"Range": InventoryWeaponsTab.Stat.RANGE,
+	"Hit area": InventoryWeaponsTab.Stat.RANGE,
+	"Melee area": InventoryWeaponsTab.Stat.RANGE,
+	"Knockback": InventoryWeaponsTab.Stat.KNOCKBACK,
+	"Shot knockback": InventoryWeaponsTab.Stat.KNOCKBACK,
+	"Stagger": InventoryWeaponsTab.Stat.STAGGER,
+	"Stamina power": InventoryWeaponsTab.Stat.STAGGER,
+}
 const CARD_STAGGER_SECONDS := 0.08
 
 @export var notice_color: Color = Color(0.95, 0.56, 0.5)
@@ -132,6 +152,7 @@ func _add_section(
 		var row := ROW_SCENE.instantiate() as TortugaStatRow
 		rows.add_child(row)
 		row.set_comparison(value.title, value.before, value.after, value.change, value.trend)
+		row.set_icon(STAT_ICONS.get(value.title, InventoryWeaponsTab.Stat.DAMAGE))
 
 
 func _choose_button(card: Control) -> Button:

@@ -1,21 +1,22 @@
 [gd_scene format=3 uid="uid://cwcjm2qq8066b"]
 
-[ext_resource type="PackedScene" path="res://world/objects/destructible_prop.tscn" id="1_base"]
-[ext_resource type="Script" path="res://world/biomes/hub/objects/training_dummy.gd" id="dummy_script"]
+[ext_resource type="PackedScene" uid="uid://c0y1euj63gk4x" path="res://world/objects/destructible_prop.tscn" id="1_base"]
 [ext_resource type="Texture2D" uid="uid://ccxyb1sog0m28" path="res://assets/sprites/biomes/hub/training_dummy.png" id="2_texture"]
+[ext_resource type="Script" uid="uid://d05tahv7tsgrx" path="res://world/biomes/hub/objects/training_dummy.gd" id="dummy_script"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_jgtnm"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_0dyr4"]
 resource_local_to_scene = true
 size = Vector3(1.75, 2.4, 0.85)
 
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_0dyr4"]
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_52bjw"]
 resource_local_to_scene = true
-height = 0.8
-radius = 0.45
+height = 0.6909668
+radius = 0.59472656
 
 [node name="TrainingDummy" unique_id=1284245929 node_paths=PackedStringArray("visual_root", "fragment_source") instance=ExtResource("1_base")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
 script = ExtResource("dummy_script")
-scale = Vector3(1.5, 1.5, 1.5)
+damage_popup_height = 3.0
 max_hp = 100000.0
 visual_root = NodePath("Visual/Sprite3D")
 hit_scale = 1.15
@@ -23,7 +24,7 @@ hitstop_scale = 1.0
 fragment_source = NodePath("Visual/Sprite3D")
 drop_chance = 0.0
 
-[node name="Sprite3D" type="Sprite3D" parent="Visual" index="0" unique_id=1950536306]
+[node name="Sprite3D" type="Sprite3D" parent="Visual" parent_id_path=PackedInt32Array(881353462) index="0" unique_id=1950536306]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.212, 0)
 pixel_size = 0.003
 billboard = 1
@@ -32,11 +33,11 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("2_texture")
 
-[node name="CollisionShape3D" parent="HurtBox" index="0"]
+[node name="CollisionShape3D" parent="HurtBox" parent_id_path=PackedInt32Array(9422287) index="0" unique_id=137273012]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
-shape = SubResource("BoxShape3D_jgtnm")
+shape = SubResource("BoxShape3D_0dyr4")
 
-[node name="CollisionShape3D" parent="MovementBody" index="0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
-shape = SubResource("CylinderShape3D_0dyr4")
+[node name="CollisionShape3D" parent="MovementBody" parent_id_path=PackedInt32Array(1343867957) index="0" unique_id=1194784799]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34548342, 0)
+shape = SubResource("CylinderShape3D_52bjw")
 disabled = false

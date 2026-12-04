@@ -3,6 +3,7 @@ extends CanvasLayer
 ## original callbacks, while each section follows the lifetime of its gameplay owner.
 
 const TOGGLE_KEY := KEY_F2
+const INVENTORY_TOOLS = preload("res://tools/debug/debug_inventory_tools.gd")
 const DOCK_WIDTH := 424.0
 const MARGIN := 16.0
 const BUTTON_SIZE := Vector2(172, 32)
@@ -86,7 +87,13 @@ func _process(_delta: float) -> void:
 
 
 func captures_player_input() -> bool:
-	return _panel.visible and _panel.get_global_rect().has_point(_panel.get_global_mouse_position())
+	if not _panel.visible:
+		return false
+	var focused := get_viewport().gui_get_focus_owner()
+	return (
+		_panel.get_global_rect().has_point(_panel.get_global_mouse_position())
+		or (focused != null and _panel.is_ancestor_of(focused))
+	)
 
 
 func mount_control(context: Node, heading: String, control: Control, active: Callable) -> void:
@@ -110,6 +117,10 @@ func mount_control(context: Node, heading: String, control: Control, active: Cal
 			"active": active,
 		}
 		context.tree_exiting.connect(_remove_context.bind(key), CONNECT_ONE_SHOT)
+		if context is Player:
+			var inventory_tools := INVENTORY_TOOLS.new()
+			section.add_child(inventory_tools)
+			inventory_tools.setup(context)
 	var container: Container = (
 		_contexts[key].actions if control is Button else _contexts[key].section
 	)

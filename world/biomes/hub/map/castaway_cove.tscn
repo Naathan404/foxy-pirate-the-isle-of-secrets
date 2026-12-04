@@ -79,7 +79,7 @@ size = Vector3(6, 1, 6)
 [sub_resource type="BoxShape3D" id="BoxShape3D_coral_trigger"]
 size = Vector3(1, 3, 15.185303)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_fwifg"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_8b1x4"]
 resource_local_to_scene = true
 shader = ExtResource("5_vmhto")
 shader_parameter/exposure = 1.00000002375
@@ -202,7 +202,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68.73526, 0, 66)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70.724815, 0, -66)
 
 [node name="Vintage" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1766076537, 1300233738) index="0" unique_id=1611482802]
-material = SubResource("ShaderMaterial_fwifg")
+material = SubResource("ShaderMaterial_8b1x4")
 
 [node name="WindAndLeaves" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1766076537, 1300233738) index="1" unique_id=1448896067]
 leaf_count = 40
@@ -665,7 +665,7 @@ disabled = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -1.5)
 
 [node name="LandingLantern" parent="WreckPath" index="1" unique_id=426721101 instance=ExtResource("lantern")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.6, 0, 27)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.6, 0.25075865, 27)
 
 [node name="WreckGrass1" parent="WreckPath" index="2" unique_id=241789987 instance=ExtResource("coastal_grass_tall_01")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 0, 22.5)
@@ -688,7 +688,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.8, 0, 36.5)
 [node name="GrovePathDressing" type="Node3D" parent="." index="14" unique_id=204209301]
 
 [node name="GroveLantern" parent="GrovePathDressing" index="0" unique_id=839906393 instance=ExtResource("lantern")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.6, 0, 14.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.6, 0.5521705, 14.5)
 
 [node name="Sprite3D" parent="GrovePathDressing/GroveLantern" index="0" unique_id=1097238905]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.83439255, 0, 0)

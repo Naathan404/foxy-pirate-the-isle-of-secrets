@@ -2,15 +2,29 @@
 
 [ext_resource type="Script" uid="uid://304t2blp8wf8" path="res://gameplay/forge/tortuga_stat_row.gd" id="1_script"]
 
-[node name="StatRow" type="HBoxContainer"]
-custom_minimum_size = Vector2(0, 24)
+[node name="StatRow" type="VBoxContainer"]
 offset_right = 332.0
-offset_bottom = 24.0
+offset_bottom = 28.0
 mouse_filter = 1
-theme_override_constants/separation = 5
+theme_override_constants/separation = 0
 script = ExtResource("1_script")
 
-[node name="Title" type="Label" parent="."]
+[node name="Content" type="HBoxContainer" parent="."]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Icon" type="TextureRect" parent="Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Content"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -20,16 +34,16 @@ clip_text = true
 text_overrun_behavior = 3
 vertical_alignment = 1
 
-[node name="Before" type="Label" parent="."]
+[node name="Before" type="Label" parent="Content"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(50, 0)
+custom_minimum_size = Vector2(46, 0)
 theme_type_variation = &"MutedLabel"
 theme_override_font_sizes/font_size = 19
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="Arrow" type="Label" parent="."]
+[node name="Arrow" type="Label" parent="Content"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
@@ -37,20 +51,27 @@ theme_override_font_sizes/font_size = 19
 text = "→"
 vertical_alignment = 1
 
-[node name="After" type="Label" parent="."]
+[node name="After" type="Label" parent="Content"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(54, 0)
+custom_minimum_size = Vector2(52, 0)
 theme_type_variation = &"BodyLabel"
 theme_override_font_sizes/font_size = 20
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="Change" type="Label" parent="."]
+[node name="Change" type="Label" parent="Content"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(60, 0)
+custom_minimum_size = Vector2(54, 0)
 theme_type_variation = &"BodyLabel"
 theme_override_font_sizes/font_size = 17
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Line" type="TextureRect" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
