@@ -15,6 +15,7 @@ enum State { PLAYING, INVENTORY, TRANSITION, PAUSE_MENU, WORLD_MAP, REST_MENU, F
 const TRANSITION_OVERLAY := preload("res://ui/scene_transition.tscn")
 const PLAYER_SCENE_STATE := preload("res://core/autoload/player_scene_state.gd")
 const DEATH_RECOVERY := preload("res://gameplay/economy/death_gold_recovery.gd")
+const VFX_WARMUP := preload("res://gameplay/weapons/vfx_warmup.gd")
 ## Loaded at runtime: its quest resources name classes that in turn name this autoload.
 const STORY_QUEST_TRACKER_PATH := "res://gameplay/quests/story/story_quest_tracker.gd"
 const SAVE_DIRECTORY := "user://saves"
@@ -441,6 +442,8 @@ func _transition_scene(
 		_loading_screen.prepare_arrival()
 		# Present the chart before scene instantiation / _ready work on the main thread.
 		await _prepare_arrival_render()
+		if scene_path.begins_with(BIOMES_ROOT):
+			await VFX_WARMUP.prepare(self)
 		if not load_payload.is_empty():
 			error = _prepare_saved_world(destination, load_payload)
 		if error == OK:
