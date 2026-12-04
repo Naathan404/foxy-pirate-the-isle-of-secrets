@@ -58,8 +58,7 @@
 [ext_resource type="Resource" uid="uid://bcjxa7s3n5qkl" path="res://data/weapon/weapon_dagger.tres" id="collection_dagger"]
 [ext_resource type="Resource" uid="uid://7d2l7h8n02vv" path="res://data/weapon/weapon_harpoon.tres" id="collection_harpoon"]
 [ext_resource type="Resource" uid="uid://i1gxkya5r3py" path="res://data/weapon/weapon_meteor_staff.tres" id="collection_meteor_staff"]
-[ext_resource type="Resource" path="res://data/weapon/weapon_shotgun.tres" id="collection_shotgun"]
-[ext_resource type="Resource" path="res://data/items/consumables/shotgun_shell.tres" id="Item_shotgun_shell"]
+[ext_resource type="Resource" uid="uid://dv4qf7hldb1oq" path="res://data/weapon/weapon_shotgun.tres" id="collection_shotgun"]
 [ext_resource type="PackedScene" path="res://gameplay/player/effects/combat_screen_flash.tscn" id="combat_screen_flash"]
 [ext_resource type="Resource" uid="uid://b4o5sihmlck" path="res://gameplay/charms/charm_data/crimson_band.tres" id="crimson_band"]
 [ext_resource type="Resource" uid="uid://b8nkec7v7g5x" path="res://gameplay/charms/charm_data/death_bloom.tres" id="death_bloom"]
@@ -69,6 +68,7 @@
 [ext_resource type="Resource" uid="uid://da8dd510kdfi7" path="res://gameplay/charms/charm_data/glacial_spikes.tres" id="glacial_spikes"]
 [ext_resource type="AnimationLibrary" uid="uid://cxepldwk3cva0" path="res://gameplay/player/harpoon_animations.tres" id="harpoon_animations"]
 [ext_resource type="Script" uid="uid://bxgsdpej4ktl2" path="res://gameplay/player/effects/player_hit_effect.gd" id="hit_feedback"]
+[ext_resource type="Resource" path="res://data/items/consumables/shotgun_shell.tres" id="Item_shotgun_shell"]
 [ext_resource type="Resource" uid="uid://dcji1edjmvej" path="res://data/items/consumables/wooden_arrow.tres" id="Item_wooden_arrow"]
 [ext_resource type="Resource" uid="uid://crlgoiny50cqh" path="res://gameplay/charms/charm_data/kraken_march.tres" id="kraken_march"]
 [ext_resource type="Script" uid="uid://dgl3y0vqmhfra" path="res://gameplay/player/effects/low_health_vignette.gd" id="low_health_vignette"]
@@ -834,27 +834,19 @@ metadata/_custom_type_script = "uid://b0u5ln7tkfogr"
 [sub_resource type="Resource" id="Resource_34wtv"]
 script = ExtResource("weapon_collection_entry")
 definition = ExtResource("27_86838")
-blueprint_unlocked = true
-owned = true
 metadata/_custom_type_script = "uid://b0u5ln7tkfogr"
 
 [sub_resource type="Resource" id="Collection_harpoon"]
 script = ExtResource("weapon_collection_entry")
 definition = ExtResource("collection_harpoon")
-blueprint_unlocked = true
-owned = true
 
 [sub_resource type="Resource" id="Collection_meteor_staff"]
 script = ExtResource("weapon_collection_entry")
 definition = ExtResource("collection_meteor_staff")
-blueprint_unlocked = true
-owned = true
 
 [sub_resource type="Resource" id="Collection_shotgun"]
 script = ExtResource("weapon_collection_entry")
 definition = ExtResource("collection_shotgun")
-blueprint_unlocked = true
-owned = true
 
 [sub_resource type="Resource" id="Resource_ieged"]
 script = ExtResource("20_ehmwb")

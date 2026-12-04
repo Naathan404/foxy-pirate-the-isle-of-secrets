@@ -25,6 +25,7 @@
 [ext_resource type="Resource" path="res://data/buildings/coral_shore_waystone.tres" id="coral_shore_waystone"]
 [ext_resource type="Script" uid="uid://47sa3y17fv5i" path="res://gameplay/npcs/pico/pico_cove_guide.gd" id="cove_guide"]
 [ext_resource type="PackedScene" path="res://world/effects/cursed_wisps.tscn" id="cursed_wisps"]
+[ext_resource type="Script" path="res://gameplay/npcs/pico/path_guide_arrow.gd" id="guide_arrow"]
 [ext_resource type="PackedScene" uid="uid://cwcjm2qq8066b" path="res://world/biomes/hub/objects/training_dummy.tscn" id="dummy"]
 [ext_resource type="Resource" path="res://data/buildings/fire_pillar.tres" id="fire_pillar"]
 [ext_resource type="Resource" path="res://data/buildings/forge.tres" id="forge"]
@@ -677,11 +678,26 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.6, 0, -3.4)
 [node name="GrovePathPerch" type="Marker3D" parent="PicoPerches" index="4" unique_id=2132221605]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.2, 0, 5.6)
 
+[node name="GuideArrows" type="Node3D" parent="."]
+editor_description = "Blinking ground arrows for the first trips: Castaway Grove, then Coral Valley."
+
+[node name="GrovePathArrow" type="Node3D" parent="GuideArrows"]
+position = Vector3(46, 0.2, 11.5)
+rotation = Vector3(0, 3.1415927, 0)
+script = ExtResource("guide_arrow")
+
+[node name="CoralValleyArrow" type="Node3D" parent="GuideArrows"]
+position = Vector3(55.5, 0.2, 0)
+rotation = Vector3(0, -1.5707964, 0)
+script = ExtResource("guide_arrow")
+unlock_flag = &"pico_cove_completed"
+destination_scene = "res://world/biomes/coral_valley/map/room_00.tscn"
+
 [node name="Pico" parent="." index="16" unique_id=929552750 instance=ExtResource("pico")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 10, 50)
 start_airborne = true
 
-[node name="PicoCoveGuide" type="Node" parent="." index="17" unique_id=406057572 node_paths=PackedStringArray("pico", "campfire", "campfire_perch", "follow_stops", "gather_perch", "tour_stops", "black_market_entrance")]
+[node name="PicoCoveGuide" type="Node" parent="." index="17" unique_id=406057572 node_paths=PackedStringArray("pico", "campfire", "campfire_perch", "follow_stops", "gather_perch", "tour_stops", "black_market_entrance", "grove_arrow")]
 script = ExtResource("cove_guide")
 tide_pillar = ExtResource("water_pillar")
 pico = NodePath("../Pico")
@@ -691,6 +707,7 @@ follow_stops = [NodePath("../PicoPerches/PlazaStop"), NodePath("../PicoPerches/R
 gather_perch = NodePath("../PicoPerches/GrovePathPerch")
 tour_stops = [NodePath("../Landmarks/Forge"), NodePath("../Landmarks/FirePillar"), NodePath("../Landmarks/GrassPillar"), NodePath("../Landmarks/HubTeleport"), NodePath("../Landmarks/WindPillar")]
 black_market_entrance = NodePath("../WestRoad/SilasTentEntrance")
+grove_arrow = NodePath("../GuideArrows/GrovePathArrow")
 
 [editable path="Exits/RightPath"]
 [editable path="Exits/RightPath/SceneChangeTrigger"]
