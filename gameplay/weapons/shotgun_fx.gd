@@ -45,11 +45,15 @@ const SHELL_LIFETIME_SECONDS := 1.6
 const LIGHT_ENERGY := 6.0
 ## Distances of the broadside's explosion rows, as fractions of its range.
 const CHAIN_ROWS: Array[float] = [0.34, 0.63, 0.93]
+## Explosions in each of those rows.
+const CHAIN_COUNTS: Array[int] = [1, 2, 2]
 const CHAIN_START_SECONDS := 0.05
 const CHAIN_STEP_SECONDS := 0.085
-const SECOND_WAVE_SECONDS := 0.13
 const BURN_HEIGHT_UNITS := 0.7
-const FOLLOW_INTERVAL_SECONDS := 0.045
+const FOLLOW_INTERVAL_SECONDS := 0.11
+
+## Every quad in every burst draws this one mesh; size comes from the node's transform.
+static var shared_quad := QuadMesh.new()
 
 var _sprites: Array[Dictionary] = []
 var _shells: Array[Dictionary] = []
@@ -71,45 +75,31 @@ static func muzzle_blast(
 		return null
 	var forward := _flat(direction)
 	var size := strength
-	var front := muzzle + forward * 0.15
 	fx.set_cover(
-		fx.add_quad(Shape.STAR, Orient.BILLBOARD, front, 0.13, 1.3 * size, 2.3 * size), FIRE_COVER
-	)
-	fx.add_quad(
-		Shape.STAR, Orient.BILLBOARD, front, 0.08, 0.6 * size, 1.1 * size, Vector3.ZERO, HOT_CORE
+		fx.add_quad(
+			Shape.STAR, Orient.BILLBOARD, muzzle + forward * 0.15, 0.12, 1.2 * size, 2.1 * size
+		),
+		FIRE_COVER
 	)
 	var flame := fx.add_quad(
 		Shape.FLAME,
 		Orient.AXIS,
 		muzzle + forward * 0.95 * size,
-		0.16,
+		0.15,
 		Vector2(2.1, 1.0) * size,
-		Vector2(2.8, 1.45) * size,
+		Vector2(2.7, 1.4) * size,
 		forward
 	)
 	fx.set_cover(flame, 0.65)
-	fx.add_quad(
-		Shape.GLOW, Orient.BILLBOARD, muzzle, 0.2, 1.7 * size, 2.6 * size, Vector3.ZERO, FIRE
-	)
-	fx.add_ring(muzzle + forward * 0.35, 0.2, 0.8 * size, 2.1 * size, 0.35)
 	fx.add_blast(muzzle + forward * 0.45 * size, 1.15 * size, 0.2)
-	for index in 14:
+	for index in 5:
 		var spread := (forward + _random_side(forward) * randf_range(-0.6, 0.6)).normalized()
-		fx.add_spark(muzzle, spread * randf_range(8.0, 17.0) * size, randf_range(0.15, 0.28))
-	for index in 6:
-		var rise := forward * randf_range(1.0, 3.0) + Vector3.UP * randf_range(0.8, 2.2)
-		fx.add_ember(muzzle, rise, randf_range(0.35, 0.7))
-	for index in 4:
-		var drift := forward * randf_range(0.9, 2.2) + Vector3.UP * randf_range(0.3, 0.8)
-		fx.add_fireball(
-			muzzle + forward * randf_range(0.35, 0.85), drift, randf_range(0.55, 0.85) * size
-		)
+		fx.add_spark(muzzle, spread * randf_range(8.0, 16.0) * size, randf_range(0.14, 0.24))
 	fx.add_smoke(
 		Vector3(muzzle.x, floor_y + 0.25, muzzle.z) - forward * 0.8,
 		-forward * 1.2 + Vector3.UP * 0.3,
-		0.55 * size
+		0.5 * size
 	)
-	fx.flash_light(muzzle, FIRE, LIGHT_ENERGY * 1.5 * size, 0.12)
 	fx.eject_shell(muzzle - forward * 0.45, forward)
 	return fx
 
@@ -139,47 +129,49 @@ static func broadside_blast(
 	return fx
 
 
-## A ball bursting: pop, ground ring, fire, sparks and grit. `size` 1 is a medium burst.
+## A ball bursting: blast cloud, ground ring and a few sparks. `size` 1 is a medium burst.
 static func explosion(parent: Node, at: Vector3, floor_y: float, size: float) -> void:
 	var fx := _create(parent, at, floor_y)
 	if fx != null:
 		fx.add_burst(at, size)
 
 
-## Pellet impact: a hot pop, a shock ring and sparks thrown along the shot.
+## The cheapest burst, one blast cloud, for the many balls that end in mid-air.
+static func pop(parent: Node, at: Vector3, size: float) -> void:
+	var fx := _create(parent, at, at.y - 1.0)
+	if fx != null:
+		fx.add_blast(at, size, 0.26)
+
+
+## Impact on a target: a hot star, a blast cloud and a few sparks thrown along the shot.
 static func impact(parent: Node, at: Vector3, direction: Vector3, strength: float = 1.0) -> void:
 	var fx := _create(parent, at, at.y - 1.0)
 	if fx == null:
 		return
 	var forward := _flat(direction)
 	fx.set_cover(
-		fx.add_quad(Shape.STAR, Orient.BILLBOARD, at, 0.12, 0.7 * strength, 1.35 * strength),
+		fx.add_quad(Shape.STAR, Orient.BILLBOARD, at, 0.12, 0.8 * strength, 1.5 * strength),
 		FIRE_COVER
 	)
-	fx.add_quad(Shape.GLOW, Orient.BILLBOARD, at, 0.16, 0.7 * strength, 1.4 * strength)
-	fx.add_ring(at, 0.22, 0.4 * strength, 1.5 * strength, 0.4)
-	fx.add_blast(at, 1.05 * strength, 0.28)
-	fx.add_fireball(at, forward * 1.1 + Vector3.UP * 0.6, 0.42 * strength)
-	for index in 8:
+	fx.add_blast(at, 1.15 * strength, 0.28)
+	for index in 3:
 		var bounce := forward + _random_side(forward) * randf_range(-1.1, 1.1) + Vector3.UP * 0.5
 		fx.add_spark(
-			at, bounce.normalized() * randf_range(4.0, 10.0) * strength, randf_range(0.12, 0.26)
+			at, bounce.normalized() * randf_range(4.0, 10.0) * strength, randf_range(0.12, 0.24)
 		)
 
 
-## Ball stopped by a wall: a pop, a dusty puff and ricochet sparks.
+## Ball stopped by a wall: a dusty puff and a ricochet spark.
 static func wall_puff(parent: Node, at: Vector3, normal: Vector3) -> void:
 	var fx := _create(parent, at, at.y - 1.0)
 	if fx == null:
 		return
 	var away := normal if not normal.is_zero_approx() else Vector3.UP
-	fx.add_quad(Shape.STAR, Orient.BILLBOARD, at + away * 0.1, 0.1, 0.45, 0.9)
 	fx.add_smoke(
-		at + away * 0.05, away * 0.8 + Vector3.UP * 0.35, 0.45, Color(0.62, 0.55, 0.45, 0.8)
+		at + away * 0.05, away * 0.8 + Vector3.UP * 0.35, 0.42, Color(0.62, 0.55, 0.45, 0.8)
 	)
-	for index in 5:
-		var bounce := (away + _random_side(away) * randf_range(-1.2, 1.2)).normalized()
-		fx.add_spark(at, bounce * randf_range(4.0, 7.0), randf_range(0.1, 0.2))
+	var bounce := (away + _random_side(away) * randf_range(-1.2, 1.2)).normalized()
+	fx.add_spark(at, bounce * randf_range(4.0, 7.0), randf_range(0.1, 0.2))
 
 
 ## Keeps flames licking off `target` while it is thrown back; `dusty` kicks up sand instead.
@@ -189,13 +181,9 @@ static func trail_behind(parent: Node, target: Node3D, seconds: float, dusty: bo
 	var fx := _create(parent, target.global_position, target.global_position.y)
 	if fx == null:
 		return
-	var follower := {
-		&"target": weakref(target), &"age": 0.0, &"life": seconds, &"timer": 0.0, &"dusty": dusty
-	}
-	if not dusty:
-		var start := target.global_position + Vector3.UP * BURN_HEIGHT_UNITS
-		follower[&"trail"] = ShotgunPelletVisual.make_trail(parent, start, 0.8, 0.22)
-	fx._followers.append(follower)
+	fx._followers.append(
+		{&"target": weakref(target), &"age": 0.0, &"life": seconds, &"timer": 0.0, &"dusty": dusty}
+	)
 
 
 ## Comic shout that punches in over the blast and drifts up, timed in real seconds.
@@ -281,19 +269,11 @@ func add_ground_ring(at: Vector3, life: float, from: float, to: float, cover: fl
 
 func add_burst(at: Vector3, size: float) -> void:
 	var ground := Vector3(at.x, _floor_y + GROUND_LIFT_UNITS, at.z)
-	add_blast(at, 1.9 * size, 0.46)
-	set_cover(add_quad(Shape.STAR, Orient.BILLBOARD, at, 0.12, 1.1 * size, 2.4 * size), 0.55)
-	add_quad(Shape.GLOW, Orient.BILLBOARD, at, 0.22, 1.1 * size, 2.0 * size)
-	add_ground_ring(ground, 0.32, 0.8 * size, 2.8 * size, 0.75)
-	for index in 2:
-		var drift := Vector3(randf_range(-1.0, 1.0), randf_range(0.8, 1.8), randf_range(-1.0, 1.0))
-		add_fireball(at + drift * 0.15, drift, randf_range(0.55, 0.8) * size)
-	for index in 6:
+	add_blast(at, 2.0 * size, 0.44)
+	add_ground_ring(ground, 0.3, 0.8 * size, 2.8 * size, 0.75)
+	for index in 3:
 		var out := Vector3(randf_range(-1.0, 1.0), randf_range(0.1, 1.0), randf_range(-1.0, 1.0))
-		add_spark(at, out.normalized() * randf_range(5.0, 11.0), randf_range(0.15, 0.3))
-	for index in 2:
-		var toss := Vector3(randf_range(-2.0, 2.0), randf_range(2.5, 5.0), randf_range(-2.0, 2.0))
-		add_debris(ground, toss)
+		add_spark(at, out.normalized() * randf_range(5.0, 11.0), randf_range(0.15, 0.28))
 
 
 ## Inked cartoon explosion that blooms, cools to soot and tears apart.
@@ -308,22 +288,12 @@ func add_blast(at: Vector3, size: float, life_seconds: float) -> Dictionary:
 	return record
 
 
-## A column of fire bursting out of the ground: a tall blast over a rising flame.
+## A column of fire bursting out of the ground: a blast cloud stretched upwards.
 func add_pillar(ground: Vector3, height: float, width: float, life_seconds: float) -> void:
 	var column := add_blast(ground + Vector3.UP * height * 0.42, width, life_seconds)
 	column[&"from"] = Vector2(width * 0.8, height * 0.35)
 	column[&"to"] = Vector2(width, height)
 	(column[&"material"] as ShaderMaterial).set_shader_parameter("rotation", 0.0)
-	var flame := add_quad(
-		Shape.FLAME,
-		Orient.AXIS,
-		ground + Vector3.UP * height * 0.6,
-		life_seconds * 0.6,
-		Vector2(height * 0.5, width * 1.2),
-		Vector2(height * 1.2, width * 0.8),
-		Vector3.UP
-	)
-	set_cover(flame, 0.7)
 
 
 ## Dark fissures that open glowing and cool where they lie.
@@ -346,53 +316,35 @@ func add_cracks(ground: Vector3, size: float, life_seconds: float) -> void:
 	record[&"hold"] = 0.7
 
 
-## 1. Point-blank nova: layered stars, three flame tongues, a hot glow and double rings.
+## 1. Point-blank nova: a star flash, one great flame tongue, a blast cloud and a ring.
 func _add_muzzle_nova(muzzle: Vector3, forward: Vector3) -> void:
 	var front := muzzle + forward * 0.35
-	set_cover(add_quad(Shape.STAR, Orient.BILLBOARD, front, 0.32, 3.4, 6.8), 0.6)
-	add_quad(Shape.STAR, Orient.BILLBOARD, front, 0.18, 1.8, 3.8, Vector3.ZERO, HOT_CORE)
-	var heart := add_quad(
-		Shape.GLOW, Orient.BILLBOARD, front, 0.12, 2.2, 3.4, Vector3.ZERO, HOT_CORE
+	set_cover(add_quad(Shape.STAR, Orient.BILLBOARD, front, 0.28, 3.2, 6.2), 0.6)
+	var flame := add_quad(
+		Shape.FLAME,
+		Orient.AXIS,
+		muzzle + forward * 2.8,
+		0.36,
+		Vector2(5.0, 2.3),
+		Vector2(6.6, 3.3),
+		forward
 	)
-	set_cover(heart, 0.8)
-	for tongue: float in [-0.42, 0.0, 0.42]:
-		var axis := forward.rotated(Vector3.UP, tongue)
-		var reach := 3.0 if is_zero_approx(tongue) else 2.1
-		var flame := add_quad(
-			Shape.FLAME,
-			Orient.AXIS,
-			muzzle + axis * reach,
-			0.4,
-			Vector2(reach * 1.7, reach * 0.75),
-			Vector2(reach * 2.3, reach * 1.1),
-			axis
-		)
-		set_cover(flame, 0.75)
-	add_quad(Shape.GLOW, Orient.BILLBOARD, muzzle, 0.5, 3.4, 6.5, Vector3.ZERO, FIRE)
-	add_ring(muzzle, 0.4, 2.2, 6.5, 0.2)
-	add_ring(muzzle, 0.62, 1.2, 8.5, 0.35)
-	add_blast(muzzle + forward * 0.9, 3.4, 0.45)
-	for side: float in [-1.0, 1.0]:
-		var lane := forward.rotated(Vector3.UP, side * 0.45)
-		add_blast(muzzle + lane * 1.5, 2.1, 0.4)
+	set_cover(flame, 0.75)
+	add_blast(muzzle + forward * 0.9, 3.8, 0.45)
+	add_ring(muzzle, 0.45, 1.6, 7.0, 0.3)
 
 
-## 2. On the ground: two burning fronts sweep the cone over cracked, scorched sand.
+## 2. On the ground: a burning front sweeps the cone over cracked, scorched sand.
 func _add_ground_shock(
 	ground: Vector3, forward: Vector3, range_units: float, half_angle: float
 ) -> void:
 	var front := add_ground_cone(
-		Shape.CONE_WAVE, ground, forward, range_units * 1.12, half_angle, 0.55
+		Shape.CONE_WAVE, ground, forward, range_units * 1.15, half_angle, 0.55
 	)
 	_deepen(front, 0.9)
-	schedule(
-		SECOND_WAVE_SECONDS,
-		_add_echo_wave.bind(ground + Vector3.UP * 0.02, forward, range_units, half_angle)
-	)
-	add_ground_cone(Shape.SCORCH, ground, forward, range_units * 0.7, half_angle, 3.0)
-	add_cracks(ground + Vector3.UP * 0.01, 3.4, 1.4)
-	add_ground_ring(ground, 0.45, 1.0, range_units * 1.15, 0.55)
-	add_ground_ring(ground, 0.7, 1.0, range_units * 1.6, 0.4)
+	add_ground_cone(Shape.SCORCH, ground, forward, range_units * 0.7, half_angle, 2.0)
+	add_cracks(ground + Vector3.UP * 0.01, 3.4, 1.1)
+	add_ground_ring(ground, 0.5, 1.0, range_units * 1.3, 0.55)
 
 
 func _deepen(record: Dictionary, cover: float) -> void:
@@ -401,72 +353,62 @@ func _deepen(record: Dictionary, cover: float) -> void:
 	set_cover(record, cover)
 
 
-func _add_echo_wave(
-	ground: Vector3, forward: Vector3, range_units: float, half_angle: float
-) -> void:
-	var wave := add_ground_cone(
-		Shape.CONE_WAVE, ground, forward, range_units * 1.3, half_angle * 1.15, 0.5
-	)
-	_deepen(wave, 0.75)
-
-
-## 3. Fire, sparks, embers, grit and the dust thrown behind Foxy's heels.
+## 3. A handful of fire, sparks, embers, grit and the dust thrown behind Foxy's heels.
 func _add_blast_debris(
 	muzzle: Vector3, forward: Vector3, range_units: float, half_angle: float
 ) -> void:
-	for index in 10:
-		var lane := forward.rotated(Vector3.UP, randf_range(-0.85, 0.85) * half_angle)
-		var drift := lane * randf_range(2.5, 5.5) + Vector3.UP * randf_range(0.4, 1.1)
+	for index in 3:
+		var lane := forward.rotated(Vector3.UP, (index - 1) * 0.6 * half_angle)
+		var drift := lane * randf_range(2.5, 5.0) + Vector3.UP * randf_range(0.4, 1.0)
 		add_fireball(
-			muzzle + lane * randf_range(0.4, range_units * 0.5), drift, randf_range(1.0, 1.6)
+			muzzle + lane * randf_range(0.6, range_units * 0.45), drift, randf_range(1.1, 1.5)
 		)
-	for index in 54:
+	for index in 16:
 		var spread := forward.rotated(Vector3.UP, randf_range(-1.1, 1.1) * half_angle)
 		spread += Vector3.UP * randf_range(0.0, 0.45)
-		add_spark(muzzle, spread.normalized() * randf_range(11.0, 28.0), randf_range(0.24, 0.5))
-	for index in 30:
+		add_spark(muzzle, spread.normalized() * randf_range(12.0, 28.0), randf_range(0.24, 0.46))
+	for index in 8:
 		var rise := forward.rotated(Vector3.UP, randf_range(-1.2, 1.2) * half_angle)
 		rise += Vector3.UP * randf_range(0.4, 1.3)
-		add_ember(muzzle, rise * randf_range(2.0, 7.0), randf_range(0.8, 1.8))
-	for index in 22:
+		add_ember(muzzle, rise * randf_range(2.0, 7.0), randf_range(0.7, 1.3))
+	for index in 7:
 		var lane := forward.rotated(Vector3.UP, randf_range(-1.0, 1.0) * half_angle)
 		var at := Vector3(muzzle.x, _floor_y + 0.1, muzzle.z)
 		at += lane * randf_range(0.5, range_units * 0.8)
-		add_debris(at, lane * randf_range(1.5, 4.5) + Vector3.UP * randf_range(3.0, 6.5))
-	for index in 8:
-		var side := _random_side(forward) * randf_range(-0.9, 0.9)
+		add_debris(at, lane * randf_range(1.5, 4.5) + Vector3.UP * randf_range(3.0, 6.0))
+	for index in 3:
+		var side := _random_side(forward) * (index - 1) * 0.7
 		add_smoke(
 			Vector3(muzzle.x, _floor_y + 0.3, muzzle.z) - forward * 0.7 + side,
-			-forward * randf_range(1.2, 2.8) + Vector3.UP * 0.4,
-			randf_range(0.8, 1.2),
+			-forward * randf_range(1.2, 2.6) + Vector3.UP * 0.4,
+			randf_range(0.8, 1.1),
 			SMOKE
 		)
 
 
-## 4. Rows of ground explosions roll outwards, each with a pillar of flame.
+## 4. Rows of ground explosions roll outwards, each a pillar of fire.
 func _add_explosion_chain(
 	ground: Vector3, forward: Vector3, range_units: float, half_angle: float
 ) -> void:
 	for row in CHAIN_ROWS.size():
-		var count := row + 1
+		var count := CHAIN_COUNTS[row]
 		for index in count:
 			var across := 0.0
 			if count > 1:
-				across = lerpf(-0.72, 0.72, float(index) / float(count - 1))
+				across = lerpf(-0.6, 0.6, float(index) / float(count - 1))
 			across += randf_range(-0.1, 0.1)
 			var lane := forward.rotated(Vector3.UP, across * half_angle)
 			var at := ground + lane * range_units * CHAIN_ROWS[row]
 			var delay := CHAIN_START_SECONDS + row * CHAIN_STEP_SECONDS + randf_range(0.0, 0.03)
-			schedule(delay, _erupt.bind(at, 1.2 - row * 0.1))
+			schedule(delay, _erupt.bind(at, 1.25 - row * 0.1))
 
 
 func _erupt(ground: Vector3, size: float) -> void:
-	add_burst(ground + Vector3.UP * 0.45, size)
-	add_pillar(ground, 3.2 * size, 1.5 * size, 0.55)
-	add_cracks(ground, 1.8 * size, 0.9)
-	for index in 4:
+	add_pillar(ground, 3.4 * size, 1.9 * size, 0.52)
+	add_ground_ring(ground, 0.3, 0.8 * size, 2.8 * size, 0.75)
+	for index in 2:
 		var rise := Vector3(randf_range(-0.8, 0.8), randf_range(2.5, 5.5), randf_range(-0.8, 0.8))
-		add_ember(ground + Vector3.UP * 0.3, rise, randf_range(0.7, 1.3))
+		add_ember(ground + Vector3.UP * 0.3, rise, randf_range(0.6, 1.0))
 
 
 ## Adds one animated quad. `size` is uniform for billboards and (length, width) for axis
@@ -483,8 +425,7 @@ func add_quad(
 	flat_basis: Basis = Basis.IDENTITY
 ) -> Dictionary:
 	var mesh := MeshInstance3D.new()
-	var quad := QuadMesh.new()
-	mesh.mesh = quad
+	mesh.mesh = shared_quad
 	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var material := ShaderMaterial.new()
 	material.shader = FX_SHADER
@@ -681,9 +622,6 @@ func _process(delta: float) -> void:
 
 
 func _exit_tree() -> void:
-	for follower in _followers:
-		if follower.has(&"trail"):
-			(follower[&"trail"] as ProjectileFireTrail).abandon()
 	_followers.clear()
 	_pending.clear()
 
@@ -708,30 +646,24 @@ func _update_followers(delta: float) -> void:
 ## Returns false once the follower has run out or lost its target.
 func _update_follower(follower: Dictionary, delta: float) -> bool:
 	var target := (follower[&"target"] as WeakRef).get_ref() as Node3D
-	var trail := follower.get(&"trail") as ProjectileFireTrail
-	if not is_instance_valid(target) or not target.is_inside_tree():
-		if trail != null:
-			trail.abandon()
-		return false
-	var dusty := bool(follower[&"dusty"])
-	var at := target.global_position + Vector3.UP * (0.15 if dusty else BURN_HEIGHT_UNITS)
 	follower[&"age"] = float(follower[&"age"]) + delta
-	if float(follower[&"age"]) >= float(follower[&"life"]):
-		if trail != null:
-			trail.release(at)
+	if (
+		not is_instance_valid(target)
+		or not target.is_inside_tree()
+		or float(follower[&"age"]) >= float(follower[&"life"])
+	):
 		return false
-	if trail != null:
-		trail.follow(at)
 	follower[&"timer"] = float(follower[&"timer"]) - delta
 	if float(follower[&"timer"]) > 0.0:
 		return true
 	follower[&"timer"] = FOLLOW_INTERVAL_SECONDS
-	var jitter := Vector3(randf_range(-0.2, 0.2), randf_range(0.0, 0.2), randf_range(-0.2, 0.2))
+	var dusty := bool(follower[&"dusty"])
+	var at := target.global_position + Vector3.UP * (0.15 if dusty else BURN_HEIGHT_UNITS)
+	at += Vector3(randf_range(-0.2, 0.2), randf_range(0.0, 0.2), randf_range(-0.2, 0.2))
 	if dusty:
-		add_smoke(at + jitter, Vector3.UP * 0.5 + jitter, randf_range(0.4, 0.65))
+		add_smoke(at, Vector3.UP * 0.5, randf_range(0.45, 0.65))
 	else:
-		add_ember(at + jitter, Vector3.UP * randf_range(1.0, 2.5) + jitter * 4.0, 0.5)
-		add_fireball(at + jitter, Vector3.UP * 0.8, randf_range(0.25, 0.4))
+		add_fireball(at, Vector3.UP * 1.2, randf_range(0.35, 0.5))
 	return true
 
 

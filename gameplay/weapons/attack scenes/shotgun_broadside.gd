@@ -28,13 +28,13 @@ const CHARGE_DIM_FADE_SECONDS := 0.9
 @export_range(0.0, 2.0, 0.05, "suffix:u") var muzzle_forward: float = 0.8
 
 @export_group("Recoil")
-@export_range(0.0, 30.0, 0.5, "suffix:u/s") var recoil_speed: float = 9.5
-@export_range(0.0, 1.0, 0.01, "suffix:s") var recoil_seconds: float = 0.24
+@export_range(0.0, 30.0, 0.5, "suffix:u/s") var recoil_speed: float = 22.0
+@export_range(0.0, 1.0, 0.01, "suffix:s") var recoil_seconds: float = 0.34
 
 @export_group("Shot Visuals")
 ## Small balls fanned across the whole cone.
-@export_range(0, 48, 1) var visual_pellet_count: int = 12
-## Cannon-sized balls leading the volley, trailing smoke as well as fire.
+@export_range(0, 48, 1) var visual_pellet_count: int = 7
+## Cannon-sized balls leading the volley; each ends in a full explosion.
 @export_range(0, 8, 1) var heavy_ball_count: int = 3
 @export_range(1.0, 120.0, 1.0, "suffix:u/s") var visual_pellet_speed: float = 17.0
 @export_range(0.05, 2.0, 0.01, "suffix:u") var pellet_size: float = 0.88
@@ -45,16 +45,16 @@ const CHARGE_DIM_FADE_SECONDS := 0.9
 
 @export_group("Charge")
 ## Flames that spiral into the muzzle during windup.
-@export_range(0, 12, 1) var charge_trail_count: int = 5
+@export_range(0, 12, 1) var charge_trail_count: int = 3
 @export_range(0.2, 5.0, 0.1, "suffix:u") var charge_orbit_radius: float = 2.1
 @export_range(0.0, 1.0, 0.01) var charge_dim_strength: float = 0.66
-@export_range(0.05, 1.0, 0.01, "suffix:s") var charge_ring_interval_seconds: float = 0.12
+@export_range(0.05, 1.0, 0.01, "suffix:s") var charge_ring_interval_seconds: float = 0.18
 
 @export_group("Windup")
 @export var telegraph_color: Color = Color(1.0, 0.42, 0.16, 0.9)
 ## 1 draws the telegraph as pure light; lower values also tint the ground beneath it.
 @export_range(0.0, 1.0, 0.01) var telegraph_glow: float = 0.45
-@export_range(0.0, 1.0, 0.01, "suffix:s") var spark_interval_seconds: float = 0.03
+@export_range(0.0, 1.0, 0.01, "suffix:s") var spark_interval_seconds: float = 0.07
 @export_range(0.0, 8.0, 0.1) var windup_shake_pixels: float = 1.4
 
 @export_group("Feel")
@@ -380,8 +380,7 @@ func _add_ball(muzzle: Vector3, direction: Vector3, heavy: bool) -> void:
 		direction,
 		heavy_ball_size if heavy else pellet_size * randf_range(0.8, 1.15),
 		heavy_trail_width if heavy else pellet_trail_width,
-		trail_time_scale,
-		heavy
+		trail_time_scale
 	)
 	(
 		_balls
@@ -393,7 +392,7 @@ func _add_ball(muzzle: Vector3, direction: Vector3, heavy: bool) -> void:
 				&"speed": visual_pellet_speed * (0.85 if heavy else randf_range(0.85, 1.25)),
 				&"limit": limit,
 				&"travelled": 0.0,
-				&"burst": 1.35 if heavy else 0.6,
+				&"heavy": heavy,
 			}
 		)
 	)
@@ -412,7 +411,10 @@ func _advance_ball(ball: Dictionary, delta: float) -> bool:
 	visual.place(at, direction)
 	if travelled < limit:
 		return true
-	ShotgunFx.explosion(get_parent(), at, _floor_y, float(ball[&"burst"]))
+	if bool(ball[&"heavy"]):
+		ShotgunFx.explosion(get_parent(), at, _floor_y, 1.35)
+	else:
+		ShotgunFx.pop(get_parent(), at, 1.15)
 	visual.retire()
 	return false
 
@@ -490,7 +492,6 @@ func _play_aftershocks(fx: ShotgunFx, muzzle: Vector3, forward: Vector3) -> void
 			func() -> void:
 				CharmFeel.shake(fx, fire_shake_pixels * (0.65 - step * 0.2), 0.18)
 				CharmFeel.sound(fx, boom_sound, at, fire_volume_db - 4.0, 0.62 + step * 0.1)
-				CharmFeel.shockwave(fx, at, flash_color, 200.0, shockwave_strength * 0.5, 0.35)
 		)
 
 
@@ -502,7 +503,7 @@ func _play_moment() -> void:
 
 func _make_quad(shape: ShotgunFx.Shape, orient: ShotgunFx.Orient, tint: Color) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
-	node.mesh = QuadMesh.new()
+	node.mesh = ShotgunFx.shared_quad
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var material := ShaderMaterial.new()
 	material.shader = FX_SHADER
@@ -528,7 +529,6 @@ func _on_damage_applied(damage: DamageContext, target: Node, applied_hp: float) 
 	if target is Node3D:
 		at = (target as Node3D).global_position + Vector3.UP * release_height
 	ShotgunFx.impact(get_parent(), at, damage.direction, 2.2)
-	ShotgunFx.explosion(get_parent(), at, _floor_y, 1.1)
 	if target is Node3D and burn_seconds > 0.0:
 		ShotgunFx.trail_behind(get_parent(), target as Node3D, burn_seconds, false)
 	if target is EnemyBase and is_instance_valid((target as EnemyBase).visual.sprite):

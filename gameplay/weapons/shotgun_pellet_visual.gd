@@ -6,18 +6,18 @@ extends Node3D
 
 const TRAIL_SCENE: PackedScene = preload("res://assets/vfx/fire_trails/Fire_Trail.tscn")
 const FX_SHADER: Shader = preload("res://gameplay/weapons/shotgun_fx.gdshader")
-## The swarm drops the screen distortion and the smoke ribbon; heavy balls keep both.
-const LIGHT_OMITTED_LAYERS: PackedStringArray = ["Distortion", "Trail 02"]
-const HEAVY_OMITTED_LAYERS: PackedStringArray = []
+## Only the flame body and its outline are kept: the asset's screen distortion and wide smoke
+## ribbons cost too much with a dozen balls in the air on weak GPUs.
+const OMITTED_LAYERS: PackedStringArray = ["Distortion", "Trail 02"]
+## The asset's pale yellow rim vanishes on bright sand; shot trails burn a deeper orange.
+const OUTLINE_LAYER := "Trail Outline"
+const OUTLINE_COLOR := Color(0.93, 0.24, 0.02)
+const OUTLINE_HOT_COLOR := Color(1.0, 0.5, 0.03)
 const BALL_COLOR := Color(1.0, 0.5, 0.1)
 const BALL_CORE := Color(1.0, 0.97, 0.8)
 const HALO_COLOR := Color(1.0, 0.45, 0.08)
 const HALO_SCALE := 2.0
 const PULSE_RADIANS_PER_SECOND := 38.0
-## The asset's pale yellow rim vanishes on bright sand; shot trails burn a deeper orange.
-const OUTLINE_LAYER := "Trail Outline"
-const OUTLINE_COLOR := Color(0.93, 0.24, 0.02)
-const OUTLINE_HOT_COLOR := Color(1.0, 0.5, 0.03)
 
 static var _outline_material: ShaderMaterial
 
@@ -36,8 +36,7 @@ static func create(
 	direction: Vector3,
 	size: float,
 	trail_width: float,
-	trail_time: float,
-	heavy: bool = false
+	trail_time: float
 ) -> ShotgunPelletVisual:
 	var visual := ShotgunPelletVisual.new()
 	visual.name = "ShotgunPellet"
@@ -47,20 +46,17 @@ static func create(
 	visual._ball = visual._make_quad(ShotgunFx.Shape.BALL, ShotgunFx.Orient.AXIS, BALL_COLOR)
 	visual.place(at, direction)
 	if trail_width > 0.0:
-		var omitted := HEAVY_OMITTED_LAYERS if heavy else LIGHT_OMITTED_LAYERS
-		visual._trail = make_trail(parent, at, trail_width, trail_time, omitted)
+		visual._trail = make_trail(parent, at, trail_width, trail_time)
 	return visual
 
 
-## A shotgun-coloured ribbon from the fire trail asset.
+## A shotgun-coloured flame from the fire trail asset.
 static func make_trail(
-	parent: Node,
-	at: Vector3,
-	trail_width: float,
-	trail_time: float,
-	omitted: PackedStringArray = LIGHT_OMITTED_LAYERS
+	parent: Node, at: Vector3, trail_width: float, trail_time: float
 ) -> ProjectileFireTrail:
-	var trail := ProjectileFireTrail.new(TRAIL_SCENE, parent, at, trail_width, trail_time, omitted)
+	var trail := ProjectileFireTrail.new(
+		TRAIL_SCENE, parent, at, trail_width, trail_time, OMITTED_LAYERS
+	)
 	if _outline_material == null:
 		var source := trail.get_layer_material(OUTLINE_LAYER) as ShaderMaterial
 		if source != null:
@@ -123,7 +119,7 @@ func _apply_transforms() -> void:
 
 func _make_quad(shape: ShotgunFx.Shape, orient: ShotgunFx.Orient, tint: Color) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
-	node.mesh = QuadMesh.new()
+	node.mesh = ShotgunFx.shared_quad
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var material := ShaderMaterial.new()
 	material.shader = FX_SHADER

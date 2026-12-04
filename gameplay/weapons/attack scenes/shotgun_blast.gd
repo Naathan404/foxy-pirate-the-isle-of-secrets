@@ -23,6 +23,11 @@ const LOW_TARGET_HEIGHT_UNITS := 0.25
 @export_range(0.0, 3.0, 0.05, "suffix:u") var release_height: float = 0.85
 @export_range(0.0, 2.0, 0.05, "suffix:u") var muzzle_forward: float = 0.75
 
+@export_group("Recoil")
+## A light kick backwards on every shot; 0 disables it.
+@export_range(0.0, 30.0, 0.5, "suffix:u/s") var recoil_speed: float = 5.0
+@export_range(0.0, 1.0, 0.01, "suffix:s") var recoil_seconds: float = 0.12
+
 @export_group("Damage Falloff")
 ## Pellets deal full damage up to this fraction of the range ...
 @export_range(0.0, 1.0, 0.01) var full_damage_fraction: float = 0.3
@@ -36,6 +41,8 @@ const LOW_TARGET_HEIGHT_UNITS := 0.25
 ## Width and lifetime multipliers of each ball's fire trail; 0 width draws no trail.
 @export_range(0.0, 2.0, 0.01) var trail_width_scale: float = 0.66
 @export_range(0.02, 1.0, 0.01) var trail_time_scale: float = 0.16
+## Every n-th ball drags a flame; raise it to save ribbons on weak hardware.
+@export_range(1, 8, 1) var trail_every_nth_ball: int = 2
 ## Size of the little burst where a ball runs out of range; 0 disables it.
 @export_range(0.0, 2.0, 0.05) var burnout_scale: float = 0.45
 
@@ -50,7 +57,6 @@ const LOW_TARGET_HEIGHT_UNITS := 0.25
 @export_range(-40.0, 6.0, 0.5, "suffix:dB") var fire_volume_db: float = -3.0
 @export var flash_color: Color = Color(1.0, 0.66, 0.28)
 @export_range(0.0, 1.0, 0.01) var flash_opacity: float = 0.09
-@export_range(0.0, 0.05, 0.001) var shockwave_strength: float = 0.008
 @export var hit_sound: AudioStream = preload("res://assets/audio/combat/bow_impact.wav")
 @export_range(-40.0, 6.0, 0.5, "suffix:dB") var hit_volume_db: float = -14.0
 
@@ -103,7 +109,7 @@ func activate() -> void:
 					&"travelled": 0.0,
 					&"limit": context.range_units * randf_range(min_range_fraction, 1.0),
 					&"alive": true,
-					&"visual": _make_ball(muzzle, direction),
+					&"visual": _make_ball(muzzle, direction, index % trail_every_nth_ball == 0),
 				}
 			)
 		)
@@ -111,7 +117,7 @@ func activate() -> void:
 	_play_sound(fire_sound, muzzle, fire_volume_db, randf_range(0.94, 1.06))
 	_request_shake(fire_shake_pixels, fire_shake_seconds)
 	CharmFeel.flash(self, flash_color, flash_opacity, 0.09)
-	CharmFeel.shockwave(self, muzzle, flash_color, 120.0, shockwave_strength, 0.25)
+	_recoil(actor, forward)
 	set_physics_process(true)
 
 
@@ -170,7 +176,7 @@ func _advance_pellet(pellet: Dictionary, delta: float) -> void:
 	pellet[&"travelled"] = float(pellet[&"travelled"]) + step
 	if float(pellet[&"travelled"]) >= float(pellet[&"limit"]) - 0.0001:
 		if burnout_scale > 0.0:
-			ShotgunFx.explosion(get_parent(), to, _floor_y, burnout_scale)
+			ShotgunFx.pop(get_parent(), to, burnout_scale * 1.8)
 		_end_pellet(pellet)
 
 
@@ -267,6 +273,13 @@ func _falloff(travelled: float) -> float:
 	return lerpf(1.0, far_damage_multiplier, t)
 
 
+## Replaced by any stronger push that starts afterwards.
+func _recoil(actor: Node3D, forward: Vector3) -> void:
+	if recoil_speed <= 0.0 or not actor.has_method("apply_environment_push"):
+		return
+	actor.call("apply_environment_push", -forward, recoil_speed, recoil_seconds)
+
+
 func _end_pellet(pellet: Dictionary) -> void:
 	pellet[&"alive"] = false
 	var visual := pellet[&"visual"] as ShotgunPelletVisual
@@ -276,13 +289,13 @@ func _end_pellet(pellet: Dictionary) -> void:
 
 
 ## The ball lives beside the shot so its flame can fade after the shot is freed.
-func _make_ball(muzzle: Vector3, direction: Vector3) -> ShotgunPelletVisual:
+func _make_ball(muzzle: Vector3, direction: Vector3, trailed: bool) -> ShotgunPelletVisual:
 	return ShotgunPelletVisual.create(
 		get_parent(),
 		muzzle,
 		direction,
 		ball_size * randf_range(0.85, 1.15),
-		trail_width_scale,
+		trail_width_scale if trailed else 0.0,
 		trail_time_scale
 	)
 
@@ -306,12 +319,12 @@ func _on_damage_applied(damage: DamageContext, target: Node, applied_hp: float) 
 	var at := global_position
 	if target is Node3D:
 		at = (target as Node3D).global_position + Vector3.UP * release_height
-	ShotgunFx.impact(get_parent(), at, damage.direction, damage.get_impact_scale())
 	var target_id := target.get_instance_id()
 	if _kicked_targets.has(target_id):
 		return
-	# One kick, hitstop and sound per target per shot; extra pellets only add sparks.
+	# One burst, kick, hitstop and sound per target per shot, however many balls land.
 	_kicked_targets[target_id] = true
+	ShotgunFx.impact(get_parent(), at, damage.direction, damage.get_impact_scale())
 	_kick_sprite(target, damage)
 	get_node("/root/HitstopController").request_local(null, target as Node3D, hit_hitstop_seconds)
 	_request_shake(hit_shake_pixels, fire_shake_seconds)

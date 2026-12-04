@@ -44,11 +44,12 @@ dù controller đã sang recovery.
 - Một `HitBox` không shape được re-arm cho từng viên để giữ đúng luồng
   `damage_prepared` / `damage_applied` (chí mạng, Charm, CP).
 - Mỗi viên là một quả đạn tròn nóng chảy viền mực (`ball_size = 0,82`) kéo đuôi lửa từ
-  `assets/vfx/fire_trails/Fire_Trail.tscn` (`trail_width_scale`, `trail_time_scale`), viền
-  đuôi được tô cam đậm để nổi trên cát. Viên hết tầm nổ lụp bụp (`burnout_scale`).
-- Feedback: lửa nòng, vụ nổ cartoon, tia lửa, khói, đèn chớp, vỏ đạn văng ra và nảy trên
-  sàn, flash và sóng khúc xạ nhẹ; mỗi mục tiêu chỉ bị kick sprite, hitstop cục bộ và âm
-  trúng một lần mỗi phát.
+  `assets/vfx/fire_trails/Fire_Trail.tscn` (`trail_width_scale`, `trail_time_scale`). Cứ 2
+  viên có 1 viên kéo đuôi (`trail_every_nth_ball`). Viên hết tầm nổ lụp bụp (`burnout_scale`).
+- Giật lùi nhẹ mỗi phát: Foxy bị đẩy lùi 5 u/s trong 0,12 giây (khoảng 0,4 đơn vị).
+- Feedback: lửa nòng, vụ nổ cartoon, tia lửa, khói, vỏ đạn văng ra và nảy trên sàn, flash
+  nhẹ; mỗi mục tiêu chỉ có một cụm nổ, một lần kick sprite, hitstop cục bộ và âm trúng
+  mỗi phát.
 
 ## Băng đạn và nạp đạn
 
@@ -104,21 +105,28 @@ script.
 | Damage | 7 HP mỗi mục tiêu ở gần, giảm còn 60% ở cuối tầm; popup nhấn mạnh |
 | Vùng | Nón 70°, tầm 5,5 (+0,45 cho bán kính hurtbox); tường chặn |
 | Stagger / knockback | Stagger × 4; knockback 3,4 × Forge, luôn đẩy ra xa Foxy |
-| Giật lùi | Foxy bị đẩy lùi 9,5 u/s trong 0,24 giây |
+| Giật lùi | Rất mạnh: Foxy bị đẩy lùi 22 u/s trong 0,34 giây (khoảng 5 đơn vị); tường chặn, mép vực thì không |
 | Windup / active / recovery / cooldown | 0,4 / 0,05 / 0,4 / 0,8 giây |
 
-- Windup: màn hình tối dần quanh viền, 5 đuôi lửa xoáy ốc hút vào nòng, quả đạn nén ở
+- Windup: màn hình tối dần quanh viền, 3 đuôi lửa xoáy ốc hút vào nòng, quả đạn nén ở
   nòng phình to, vòng sáng co về chân Foxy, tàn lửa bốc lên, hình nón cảnh báo trên mặt
   đất, tiếng ngòi nổ rít và rung màn hình tăng dần.
-- Nổ: nova nhiều lớp ở nòng, 2 sóng lửa quét theo nón trên mặt đất, nứt đất và vết cháy,
-  3 hàng vụ nổ cartoon kèm cột lửa lan dần ra xa, 3 quả đạn đại bác và 12 quả đạn nhỏ kéo
-  đuôi lửa rồi phát nổ ở cuối tầm, tia lửa, than hồng, cát văng, tường khói, chữ
-  **KA-BOOM!**, flash, 3 sóng khúc xạ, 3 nhịp rung và tiếng nổ dội.
+- Nổ: nova ở nòng, sóng lửa quét theo nón trên mặt đất, nứt đất và vết cháy, 5 cột lửa
+  cartoon lan dần ra xa, 3 quả đạn đại bác và 7 quả đạn nhỏ kéo đuôi lửa, chữ
+  **KA-BOOM!**, flash, 1 sóng khúc xạ, 3 nhịp rung và tiếng nổ dội.
 - Chiến đấu: slow motion + zoom nhẹ (preset `broadside` của `CombatMomentController`),
-  hitstop 0,13 giây khi trúng, kẻ địch trúng đạn nổ tung và bốc cháy kéo đuôi lửa khi bị
-  hất lùi (`burn_seconds`), Foxy trượt lùi tung bụi cát.
+  hitstop 0,13 giây khi trúng, kẻ địch trúng đạn bốc cháy khi bị hất lùi
+  (`burn_seconds`), Foxy trượt lùi tung bụi cát.
 - Mỗi kẻ địch chỉ trúng một lần; kiểm tra tầm nhìn bằng `HarpoonThrust.solid_hit`. Đạn và
   vụ nổ cuối tầm chỉ là hình ảnh.
+
+## Ngân sách hiệu ứng
+
+Để chạy được trên máy yếu: đuôi lửa chỉ giữ lớp thân và viền (bỏ distortion và khói của
+asset), đòn thường chỉ một nửa số đạn có đuôi, mọi quad dùng chung một mesh, đòn thường không tạo đèn động hay sóng
+khúc xạ, đạn nhỏ kết thúc bằng một đám nổ duy nhất. Khi cần giảm thêm: hạ
+`visual_pellet_count`, `charge_trail_count`, `burnout_scale` hoặc tăng
+`trail_every_nth_ball`.
 
 ## Hình ảnh, âm thanh
 
