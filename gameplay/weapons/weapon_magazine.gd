@@ -54,7 +54,7 @@ func blocks_attack(weapon: WeaponInstance) -> bool:
 
 
 ## Starts a reload when the magazine is not full and ammo remains. Returns true if started.
-## Attack speed shortens the reload like every other weapon timing.
+## Reload time scales with the rounds being added; attack speed shortens it as well.
 func request_reload(weapon: WeaponInstance) -> bool:
 	if get_capacity(weapon) <= 0 or weapon.is_reloading():
 		return false
@@ -62,7 +62,11 @@ func request_reload(weapon: WeaponInstance) -> bool:
 	if affordable <= 0 or get_loaded_rounds(weapon) >= mini(get_capacity(weapon), affordable):
 		return false
 	var attack := weapon.definition.normal_attack
-	weapon.reload_duration = attack.reload_seconds / weapon.get_attack_speed_multiplier()
+	var rounds_to_load := mini(get_capacity(weapon), affordable) - get_loaded_rounds(weapon)
+	var magazine_fraction := float(rounds_to_load) / get_capacity(weapon)
+	weapon.reload_duration = (
+		attack.reload_seconds * magazine_fraction / weapon.get_attack_speed_multiplier()
+	)
 	weapon.reload_remaining = weapon.reload_duration
 	reload_started.emit(weapon, weapon.reload_duration)
 	return true

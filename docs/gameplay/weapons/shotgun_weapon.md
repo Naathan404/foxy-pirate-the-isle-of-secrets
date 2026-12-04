@@ -19,7 +19,7 @@ trong Inspector.
 | Tốc đánh | x0,9; windup / active / recovery 0,1 / 0,04 / 0,42 giây |
 | Tầm | 6,5 đơn vị; hỗ trợ ngắm trong nón 60° phía trước |
 | Ammo | 1 `shotgun_shell` mỗi phát, 0 SP |
-| Băng đạn | `magazine_capacity = 4`, `reload_seconds = 1,35` (chia cho tốc đánh) |
+| Băng đạn | `magazine_capacity = 4`, `reload_seconds = 1,8`; chia tốc đánh gốc x0,9 thành 2 giây cho 4 viên |
 | Nạp khi rảnh | `idle_reload_seconds = 2,5`: băng còn thiếu tự nạp đầy sau 2,5 giây không bắn |
 | CP | 2,5 mỗi viên trúng (tối đa 17,5 mỗi phát) |
 | Stagger | 14 × 0,35 mỗi viên |
@@ -65,6 +65,9 @@ dù controller đã sang recovery.
 - Băng trống và túi còn Shell → nạp. Hết Shell → không nạp; nhặt/mua Shell là bắn được
   ngay số viên vừa có (tối đa 4).
 - Đổi sang vũ khí khác hủy lần nạp dở, giữ số viên đã nạp.
+- Thời gian nạp tỉ lệ với số viên thực sự nạp thêm (tính cả số Shell còn trong túi).
+  Shotgun chưa Forge (tốc đánh gốc x0,9): 1 viên mất 0,5 s; 2 viên 1 s;
+  3 viên 1,5 s; 4 viên 2 s. Forge tốc đánh tiếp tục chia thời gian này cho hệ số Forge.
 - Giữ chuột trái tiếp tục bắn liên tục; khi băng trống, Player chờ nạp xong rồi bắn tiếp.
 
 | API (`controller.magazine`) | Ý nghĩa |

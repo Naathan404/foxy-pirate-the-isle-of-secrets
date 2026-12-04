@@ -12,7 +12,11 @@ với ánh sáng bình minh lạnh và biển tối; không có quái hay sát t
 
 ## Luồng bài học
 
-1. Sau Voyage Loading Screen: màn đen, hai lần hé mắt/chớp mắt, hình mờ rồi rõ.
+1. Sau Voyage Loading Screen: mắt vẫn nhắm, Foxy tự thoại bốn câu về cái lạnh,
+   ký ức bão/đắm tàu và cát dưới tay. Chữ trắng hiện dần, căn giữa ở 28% chiều cao
+   màn hình, từng chữ dao động nhẹ trên nền mắt nhắm; không có khung thoại, tên hay
+   icon tiếp tục. Bấm chuột trái, Space hoặc Enter để đọc tiếp. Chỉ sau khi
+   kết thúc câu cuối mới bắt đầu hai lần hé mắt/chớp mắt, hình mờ rồi rõ.
    Foxy đứng yên, còn 1 HP, không có vàng/vật phẩm/vũ khí/Charm; hiệu ứng low-health
    là hiệu ứng HUD đang có của Player.
 2. Pico bay tới, hạ cánh xuống nền, tự giới thiệu và kể việc tìm thấy Foxy trong xác tàu dạt bờ.
@@ -150,6 +154,8 @@ Khi Foxy đi vào vùng bảng che trên màn hình, bảng mờ còn 30%. Thẻ
 
 - `gameplay/npcs/pico/pico_tutorial.gd`: tiến trình, tặng đồ, điều kiện hoàn tất,
   nhắc lại và dẫn đường. Chỉnh khoảng cách/thời gian ở các hằng đầu file.
+- `gameplay/ui/dialogue_typing_sound.gd`: tiếng gõ chữ khi lời Pico đang chạy, dùng cùng bộ
+  âm và âm lượng với textbox Dialogic của các NPC khác; bỏ qua câu thì ngừng kêu.
 - `gameplay/npcs/pico/pico_tutorial_ui.gd`: dùng theme Inventory, paper và
   nameplate của hội thoại hiện tại, cùng icon chuột trái của HUD.
 - `gameplay/npcs/pico/pico.tscn`: sprite Pico dùng lại được, có bay và idle.
@@ -250,8 +256,10 @@ Khi thêm lời thoại có token, giữ cách viết hoa/thường như các v�
 
 ## Tư thế, nói chuyện và bay của Pico
 
-Hình Pico dựng thẳng đứng, xoay theo camera và kéo cao bù góc nghiêng, để đầu không ngả ra sau
-rồi xuyên vào công trình dựng thẳng. Ở Cove, Pico đáp hơi phía trước Foxy (`PLAYER_PERCH_OFFSET`).
+Hình Pico xoay đủ theo góc camera, chân vẫn neo tại điểm đậu. Shader chung
+`world/effects/camera_facing_art.gdshader` tính depth theo mặt phẳng đứng qua chân,
+để hình nghiêng không xuyên hoặc cắt ngang công trình và nhân vật ở cạnh nhau.
+Ở Cove, Pico đáp hơi phía trước Foxy (`PLAYER_PERCH_OFFSET`).
 
 `pico_ground_sheet.png` gồm hai ô bằng nhau: đậu gấp cánh/mỏ đóng và đậu/mỏ mở.
 `pico_wing_sheet.png` gồm cánh lên/cánh xuống với chân co. UI phát

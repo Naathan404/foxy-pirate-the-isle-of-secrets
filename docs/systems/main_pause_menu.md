@@ -36,6 +36,10 @@ sau đó. Hiệu ứng chỉ đổi offset transform nên không làm container 
 khi đã bắt đầu vào game. Focus ban đầu ở Continue khi có save hợp lệ, nếu không ở New
 Game; phím mũi tên di chuyển, Enter/Space xác nhận, Escape lùi một bước.
 
+`InventoryHoverFeedback` chỉ tween các kênh RGB khi hover/focus. Alpha thuộc hiệu ứng
+hiện/ẩn (`InventoryMenuFx.pop`, `MenuSlide`), để di chuột hoặc đổi focus lúc nút đang
+hiện không giữ lại độ trong suốt cũ và làm nút bị mờ sau khi chuyển cảnh kết thúc.
+
 Khi menu chính nạp, `GameManager.reset_session()` bỏ ví vàng, trạng thái boss và cờ
 debug trong bộ nhớ; không file nào bị xóa hay ghi đè. Trạng thái Player (túi, charm,
 vũ khí) chỉ tồn tại trong scene Player và được bỏ cùng scene, trừ khi Continue khôi

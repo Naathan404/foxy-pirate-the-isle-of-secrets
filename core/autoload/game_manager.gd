@@ -15,6 +15,9 @@ enum State { PLAYING, INVENTORY, TRANSITION, PAUSE_MENU, WORLD_MAP, REST_MENU, F
 const TRANSITION_OVERLAY := preload("res://ui/scene_transition.tscn")
 const PLAYER_SCENE_STATE := preload("res://core/autoload/player_scene_state.gd")
 const DEATH_RECOVERY := preload("res://gameplay/economy/death_gold_recovery.gd")
+const VFX_WARMUP := preload("res://gameplay/weapons/vfx_warmup.gd")
+## Loaded at runtime: its quest resources name classes that in turn name this autoload.
+const STORY_QUEST_TRACKER_PATH := "res://gameplay/quests/story/story_quest_tracker.gd"
 const SAVE_DIRECTORY := "user://saves"
 const SAVE_SLOT_COUNT := 3
 const BIOMES_ROOT := "res://world/biomes/"
@@ -31,6 +34,8 @@ var inventory: Inventory
 var gold_wallet: GoldWallet = GoldWallet.new()
 var death_recovery: Node
 var quest_board := QuestBoardProgress.new()
+## Main objectives, side quests and rumors; see `story_quest_tracker.gd`.
+var story_quests: Node
 var map_progress: MapProgress = MapProgress.new()
 var state: State = State.PLAYING
 ## Encounter state survives scene changes for the current game session.
@@ -68,6 +73,9 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_transition_overlay = TRANSITION_OVERLAY.instantiate() as CanvasLayer
 	add_child(_transition_overlay)
+	story_quests = (load(STORY_QUEST_TRACKER_PATH) as GDScript).new() as Node
+	story_quests.name = "StoryQuests"
+	add_child(story_quests)
 	_fade_rect = _transition_overlay.get_node("Fade") as ColorRect
 	_loading_screen = _transition_overlay.get_node("LoadingScreen") as VoyageLoadingScreen
 	death_recovery = DEATH_RECOVERY.new()
@@ -223,6 +231,8 @@ func save_game(rest_point: CampfireRestPoint) -> Error:
 		return ERR_UNAVAILABLE
 	if room.scene_file_path.is_empty():
 		return ERR_UNCONFIGURED
+	# The save holds the quests as they stand now, not as of the last periodic check.
+	story_quests.refresh()
 	var location := rest_point.get_location()
 	var payload := GameSaveSnapshot.capture(
 		player, location, self, _get_merchant_progress(), _get_note_progress()
@@ -311,6 +321,8 @@ func reset_session() -> void:
 	map_progress = MapProgress.new()
 	room_states = RoomStateRegistry.new()
 	story_flags.clear()
+	if story_quests != null:
+		story_quests.reset()
 	boss_encounters.clear()
 	debug_all_charms_granted = false
 
@@ -430,6 +442,8 @@ func _transition_scene(
 		_loading_screen.prepare_arrival()
 		# Present the chart before scene instantiation / _ready work on the main thread.
 		await _prepare_arrival_render()
+		if scene_path.begins_with(BIOMES_ROOT):
+			await VFX_WARMUP.prepare(self)
 		if not load_payload.is_empty():
 			error = _prepare_saved_world(destination, load_payload)
 		if error == OK:

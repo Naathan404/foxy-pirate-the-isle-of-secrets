@@ -2,7 +2,7 @@
 
 Phòng Raid là phòng mà khi Foxy đi vào, cửa ra bị chặn và quái trồi từ dưới đất lên theo
 từng đợt có kịch bản. Dọn hết đợt cuối thì cửa mở lại và (tùy chọn) rương thưởng xuất hiện.
-Code nằm trong `world/gimmick/raid/`. Phòng Raid của Coral Valley: `room_01` (một hai đợt đều theo thủy triều, không thưởng), `room_02` (bốn đợt xen kẽ đất và sóng, không thưởng), `room_10` (Rừng Dừa, 2 đợt, không thưởng), `room_16` (Xác Tàu Neo, 4 đợt), `room_18` (hai đảo và phà), `room_22` (Đập Thủy Triều, có cần xả triều). Cả bốn dùng biển đỏ `red_tide` để báo trước "vào là bị nhốt". Phần thưởng là rương `raid_chest.tscn` (8–13 vàng) hoặc rương riêng của phòng; để trống `reward_chest_scene` thì dọn xong chỉ mở cửa (`room_10`).
+Code nằm trong `world/gimmick/raid/`. Phòng Raid của Coral Valley: `room_01` (một hai đợt đều theo thủy triều, không thưởng), `room_02` (ba đợt xen kẽ đất và sóng, rương `raid_chest_small.tscn` 5–8 vàng và 1 bình máu nhỏ), `room_10` (Rừng Dừa, 2 đợt, không thưởng), `room_16` (Xác Tàu Neo, 4 đợt), `room_18` (hai đảo và phà), `room_22` (Đập Thủy Triều, có cần xả triều). Cả bốn dùng biển đỏ `red_tide` để báo trước "vào là bị nhốt". Phần thưởng là rương `raid_chest.tscn` (8–13 vàng) hoặc rương riêng của phòng; để trống `reward_chest_scene` thì dọn xong chỉ mở cửa (`room_10`).
 
 ## Luồng chơi
 
@@ -31,10 +31,28 @@ tàu, còn cổng đá chặn đường ra và trigger chuyển phòng bị tắ
 lên cầu tàu vẫn đi ngược vào đảo được, không bị kẹt giữa cổng đá và biên mới ở bờ đảo.
 Mặc định tùy chọn này tắt; chỉ bật khi có cổng vật lý chặn đầy đủ các lối ra.
 
+## Sau khi dọn xong
+
+- `RaidLockdown` hiện thẻ chiến thắng (`victory_title`, mặc định "RAID CLEARED"; để trống thì
+  im lặng) kèm chớp vàng, sóng xung và rung.
+- `RaidCampfire` (`raid_campfire.gd`): lửa trại là node cố định trong scene, ẩn và tắt tới khi
+  mọi stage dọn xong, rồi phòng thành `safe_room`. Phòng mẫu: `room_28`.
+  Để bản đồ thế giới hiện icon lửa trại sau khi thắng, đặt `safe_after_flag` của phòng trong
+  `world/world_map/world_map.tres` bằng `stage_id` của stage.
+- `RaidAftermath` (`raid_aftermath.gd`): đặt vài quái thường vào phòng từ lần dựng phòng sau khi
+  thắng. Chúng hồi lại khi rest như quái đặt tay. Dùng `RaidSpawnSpec` (chỉ `scene` và
+  `offset_meters`); đặt chỗ theo luật E2–E4 của tài liệu đặt quái.
+
 Trạng thái được lưu theo lượt chơi:
 - Stage đã dọn thì không đánh lại. Vào lại phòng, rương vẫn ở đó, và rương đã mở thì vẫn mở.
 - Foxy chết giữa trận thì hồi sinh ở lửa trại như thường. Stage đó chưa ghi cờ nên lần sau
   đánh lại từ đợt 1.
+
+## Raid chờ một cờ cốt truyện
+
+Gán `RaidStage.required_flag` thì vùng kích hoạt chỉ có tác dụng sau khi cờ đó được đặt (`room_33`:
+mở cửa ngục). Cờ ở lại trong save, nên chết giữa trận thì đi vào lại là đánh từ đợt 1. Để trống
+thì stage hoạt động như cũ.
 
 ## Raid kích hoạt bằng rương
 

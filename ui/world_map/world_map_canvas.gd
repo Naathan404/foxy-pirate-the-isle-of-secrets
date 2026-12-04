@@ -11,6 +11,9 @@ signal biome_hovered(index: int)
 signal biome_pressed(index: int)
 signal back_pressed
 
+const QUEST_RING_RADIUS_CELLS := 0.55
+const QUEST_RING_PULSES_PER_SECOND := 0.8
+const QUEST_RING_POINTS := 40
 const NO_BIOME := -1
 const HALF := 0.5
 const UNCHARTED_NAME := "???"
@@ -110,6 +113,8 @@ const SMALL_FONT_RATIO := 0.86
 @export_range(8, 64, 1) var name_font_size: int = 26
 @export_range(8, 40, 1) var detail_font_size: int = 17
 
+## Room scene ringed as the place a quest points at; empty for none.
+var highlight_room: String = ""
 var focused_index: int = NO_BIOME:
 	set(value):
 		focused_index = value
@@ -339,6 +344,8 @@ func _draw_rooms(biome: BiomeMapData, grid: Transform2D, alpha: float) -> void:
 			current_rect = rect
 	for caption: Array in captions:
 		_draw_room_caption(caption[0], caption[1], alpha)
+	WorldMapQuests.draw(self, biome, _progress, grid, alpha, time)
+	_draw_quest_ring(biome, grid, alpha)
 	if current != null:
 		_draw_current(
 			current_rect,
@@ -347,6 +354,19 @@ func _draw_rooms(biome: BiomeMapData, grid: Transform2D, alpha: float) -> void:
 			current.marker,
 			_room_fill(biome, true) / room_fill_ratio
 		)
+
+
+## Pulsing rings around the room a quest points at, drawn even over uncharted water.
+func _draw_quest_ring(biome: BiomeMapData, grid: Transform2D, alpha: float) -> void:
+	var room := biome.find_room(highlight_room)
+	if room == null:
+		return
+	var center := grid * Vector2(room.cell)
+	var radius := grid.get_scale().x * QUEST_RING_RADIUS_CELLS
+	var pulse := fmod(_time() * QUEST_RING_PULSES_PER_SECOND, 1.0)
+	draw_arc(center, radius, 0.0, TAU, QUEST_RING_POINTS, _faded(highlight_color, alpha), 3.0, true)
+	var wave := _faded(Color(highlight_color, 1.0 - pulse), alpha)
+	draw_arc(center, radius * (1.0 + pulse), 0.0, TAU, QUEST_RING_POINTS, wave, 2.0, true)
 
 
 func _draw_visited_room(
@@ -358,7 +378,7 @@ func _draw_visited_room(
 	var room_size := minf(rect.size.x, rect.size.y) * room_fill_ratio / _room_fill(biome, true)
 	var time := _time()
 	var marked := room.marker != RoomMapData.Marker.NONE
-	if room.safe_room or marked:
+	if is_rest_room(room) or marked:
 		var warmth := (
 			MARKET_GLOW if room.marker == RoomMapData.Marker.BLACK_MARKET else safe_room_color
 		)
@@ -389,11 +409,23 @@ func _draw_visited_room(
 		)
 	else:
 		_draw_marker(room.marker, center, icon_size, alpha)
-	if room.safe_room and room.marker != RoomMapData.Marker.CHECKPOINT:
+	if is_rest_room(room) and room.marker != RoomMapData.Marker.CHECKPOINT:
 		var bob := Vector2(0.0, sin(time * 3.0 + center.x) * ROOM_BOB_PIXELS)
 		_draw_flame_badge(
 			center + BADGE_OFFSET_RATIO * rect.size + bob, icon_size * BADGE_RADIUS_RATIO, alpha
 		)
+
+
+## Whether the chart shows a campfire here: always safe, or safe since its flag was earned.
+func is_rest_room(room: RoomMapData) -> bool:
+	if room.safe_room:
+		return true
+	var session := get_node_or_null("/root/GameManager")
+	return (
+		not room.safe_after_flag.is_empty()
+		and session != null
+		and bool(session.story_flags.get(room.safe_after_flag, false))
+	)
 
 
 ## A room the player knows is there but has not entered: a shadow wrapped in rolling mist.

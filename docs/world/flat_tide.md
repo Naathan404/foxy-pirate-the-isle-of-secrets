@@ -97,7 +97,7 @@ Mục tiêu là biến cơn sóng từ một hình phạt thành một công c�
    - Kéo enemy vào đường đi của sóng.
 3. **Cưỡi sóng** (`Surge Ride`): nếu một cú dash xuôi dòng (`Ride Alignment`) bắt đầu trong vòng `Ride Window Seconds` (1,2 s) trước khi sóng đuổi kịp, Foxy không bị phản ứng trúng đòn mà được sóng mang theo (`Ride Speed` 15 m/s trong `Ride Duration` 0,9 s), kèm chấn động màu sáng. Dash ngược dòng vẫn bị đẩy như cũ. Signal `wave_ridden`.
 4. **Sóng cuốn enemy** (`Surge Sweep`): enemy (không phải boss) bị mép sóng đang dâng đi qua sẽ bị choáng `Enemy Sweep Stun Seconds` (1,2 s) và bị đẩy theo dòng, với lực bằng `Enemy Sweep Knockback Multiplier` × lực trúng đòn của chính enemy đó (nên kháng đẩy của enemy vẫn có tác dụng). Đây là khoảng trống để đánh. Không gây sát thương. Signal `enemy_swept`.
-5. **Kết thúc:** mỗi Player và mỗi enemy chỉ bị tác động một lần mỗi đợt dâng, kể cả khi các vùng chồng nhau. Triều cao không còn đẩy.
+5. **Kết thúc:** mỗi Player và mỗi enemy chỉ bị tác động một lần mỗi đợt dâng, kể cả khi các vùng chồng nhau. Vùng đạt `Full Coverage` không còn đẩy khi đi vào, kể cả khi controller chung vẫn ở pha dâng. Triều cao không còn đẩy.
 
 Tắt từng phần bằng `Ride Enabled` hoặc `Sweep Enemies` trên `FlatTide` của phòng. Hai cơ chế mặc định bật cho mọi phòng dùng `flat_tide.tscn`.
 

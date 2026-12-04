@@ -41,6 +41,11 @@ New Game đưa công trình về mặc định. Đổi scene, nghỉ và chết 
 ## Scene và hình ảnh
 
 `BuildingSite` ghép menu công trình, tương tác NPC, collider và `RepairEffect`.
+Art xoay đủ theo camera, neo chân tại gốc công trình; collider giữ nguyên trên mặt đất.
+Shader `world/effects/camera_facing_art.gdshader` dùng mặt phẳng đứng qua gốc để
+ghi depth, tránh hình nghiêng cắt ngang Pico hoặc nhân vật đi trước/sau công trình.
+Material tạo riêng cho từng công trình; đổi frame đổ nát/đã sửa và nhịp co giãn khi
+sửa vẫn dùng Sprite3D hiện có.
 Teleport dùng `SceneChangeTrigger` làm mốc đến; nhân vật xuất hiện cạnh công trình.
 `pillar_gate.tscn` bật trigger đi bộ và bỏ va chạm của màn chắn khi trụ tương ứng đã sửa.
 Art ở `assets/sprites/buildings/`: mỗi PNG có hai frame cùng đường chân, đổ nát bên trái

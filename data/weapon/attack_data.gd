@@ -64,7 +64,7 @@ enum DeliveryType { MELEE, PROJECTILE, AREA }
 ## Shots chambered before a reload; 0 draws every shot straight from the ammo supply.
 ## Each shot still consumes ammo_cost from the inventory; the magazine only gates timing.
 @export_range(0, 12, 1) var magazine_capacity: int = 0
-## Time to refill an empty magazine, before attack speed.
+## Time to refill a whole empty magazine, before attack speed; partial reloads scale by rounds.
 @export_range(0.05, 10.0, 0.05, "suffix:s") var reload_seconds: float = 1.2
 ## Tops up a partly spent magazine after this long without firing; 0 reloads only when empty.
 @export_range(0.0, 30.0, 0.1, "suffix:s") var idle_reload_seconds: float = 0.0

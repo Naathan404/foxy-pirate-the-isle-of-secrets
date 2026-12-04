@@ -43,6 +43,10 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/stone.tscn" id="lm_stone"]
 [ext_resource type="Shader" uid="uid://cql5r6tv66hni" path="res://world/components/arena_darkness.gdshader" id="arena_darkness_shader"]
 
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_aftermath.gd" id="aftermath"]
+
+[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
+
 [sub_resource type="Environment" id="Environment_wi8ks"]
 resource_local_to_scene = true
 background_mode = 1
@@ -270,6 +274,17 @@ shader_parameter/fade_curve = 0.8
 shader_parameter/max_darkness = 1.0
 
 [sub_resource type="QuadMesh" id="RoomDarknessQuad"]
+
+[sub_resource type="Resource" id="Aftermath_0"]
+script = ExtResource("ns")
+scene = ExtResource("new_h")
+offset_meters = Vector2(0, -5)
+
+[sub_resource type="Resource" id="Aftermath_1"]
+script = ExtResource("ns")
+scene = ExtResource("new_c")
+offset_meters = Vector2(5, 4)
+
 
 [node name="room_31" unique_id=1597771693 instance=ExtResource("1_base")]
 editor_description = "Eye of the Storm - the storm zone finale: one island, three waves, and more lightning with every wave."
@@ -561,6 +576,20 @@ material_override = SubResource("RoomDarknessMaterial")
 cast_shadow = 0
 custom_aabb = AABB(-500, -500, -500, 1000, 1000, 1000)
 mesh = SubResource("RoomDarknessQuad")
+
+[node name="Aftermath" type="Node3D" parent="." node_paths=PackedStringArray("lockdown")]
+editor_description = "Stragglers that move in once the raid is won, so the room is not empty on later visits."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
+script = ExtResource("aftermath")
+lockdown = NodePath("../IslandRaid/Lockdown")
+residents = Array[ExtResource("ns")]([SubResource("Aftermath_0"), SubResource("Aftermath_1")])
+
+[node name="Announcement" type="Node" parent="." node_paths=PackedStringArray("quiet_after")]
+script = ExtResource("announcement")
+title = "EYE OF THE STORM"
+subtitle = "Danger · the storm grows with every wave"
+accent = Color(1, 0.42, 0.3, 1)
+quiet_after = NodePath("../IslandRaid/Lockdown")
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

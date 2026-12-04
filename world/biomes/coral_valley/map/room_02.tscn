@@ -41,6 +41,10 @@
 
 [ext_resource type="PackedScene" uid="uid://bew4onillst0f" path="res://gameplay/enemies/crab/elite_crab.tscn" id="enemy_elite_crab"]
 
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/raid_chest_small.tscn" id="raid_chest_small"]
+
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_aftermath.gd" id="aftermath"]
+
 [sub_resource type="Environment" id="Environment_q6sa4"]
 resource_local_to_scene = true
 background_mode = 1
@@ -179,18 +183,11 @@ scene = ExtResource("enemy_crab")
 offset_meters = Vector2(-3, 5)
 delay_seconds = 0.4
 
-[sub_resource type="Resource" id="GroundWave1_3"]
-script = ExtResource("raid_spawn")
-scene = ExtResource("5_8k8c3")
-anchor = 1
-offset_meters = Vector2(-10, 0)
-delay_seconds = 1.0
-
 [sub_resource type="Resource" id="GroundWave1"]
 script = ExtResource("raid_wave")
-intent = "Opening, out of the ground at once: crabs north and south of Foxy, then a hermit crab to the west."
+intent = "Opening, out of the ground at once: a crab north and a crab south of Foxy."
 lead_in_seconds = 0.5
-spawns = Array[ExtResource("raid_spawn")]([SubResource("GroundWave1_1"), SubResource("GroundWave1_2"), SubResource("GroundWave1_3")])
+spawns = Array[ExtResource("raid_spawn")]([SubResource("GroundWave1_1"), SubResource("GroundWave1_2")])
 
 [sub_resource type="Resource" id="SurfWave1_1"]
 script = ExtResource("raid_spawn")
@@ -204,36 +201,12 @@ anchor = 1
 offset_meters = Vector2(0, -7)
 delay_seconds = 0.5
 
-[sub_resource type="Resource" id="SurfWave1_3"]
-script = ExtResource("raid_spawn")
-scene = ExtResource("enemy_crab")
-offset_meters = Vector2(0, 5.5)
-delay_seconds = 1.0
-
 [sub_resource type="Resource" id="SurfWave1"]
 script = ExtResource("raid_wave")
-intent = "Surf pincer: the tide leaves a crab on each side of Foxy and a hermit crab ahead."
+intent = "Surf: the tide leaves a crab beside Foxy and a hermit crab ahead."
 lead_in_seconds = 0.3
 arrives_on_ebb = true
-enemies_left_to_start = 1
-spawns = Array[ExtResource("raid_spawn")]([SubResource("SurfWave1_1"), SubResource("SurfWave1_2"), SubResource("SurfWave1_3")])
-
-[sub_resource type="Resource" id="GroundWave2_1"]
-script = ExtResource("raid_spawn")
-scene = ExtResource("5_8k8c3")
-offset_meters = Vector2(-5, -3)
-
-[sub_resource type="Resource" id="GroundWave2_2"]
-script = ExtResource("raid_spawn")
-scene = ExtResource("enemy_crab")
-offset_meters = Vector2(5, 3)
-delay_seconds = 0.4
-
-[sub_resource type="Resource" id="GroundWave2"]
-script = ExtResource("raid_wave")
-intent = "A breather out of the ground: a hermit crab and a crab from either side."
-lead_in_seconds = 0.6
-spawns = Array[ExtResource("raid_spawn")]([SubResource("GroundWave2_1"), SubResource("GroundWave2_2")])
+spawns = Array[ExtResource("raid_spawn")]([SubResource("SurfWave1_1"), SubResource("SurfWave1_2")])
 
 [sub_resource type="Resource" id="FinaleWave_1"]
 script = ExtResource("raid_spawn")
@@ -246,18 +219,28 @@ offset_meters = Vector2(0, 0)
 script = ExtResource("raid_spawn")
 scene = ExtResource("enemy_crab")
 offset_meters = Vector2(5, -3)
-delay_seconds = 1.5
+delay_seconds = 3.0
 
 [sub_resource type="Resource" id="FinaleWave"]
 script = ExtResource("raid_wave")
 intent = "Finale brought by the tide: it leaves an elite crab in the middle and one crab to back it up."
 lead_in_seconds = 1.0
 arrives_on_ebb = true
-enemies_left_to_start = 1
 spawns = Array[ExtResource("raid_spawn")]([SubResource("FinaleWave_1"), SubResource("FinaleWave_2")])
 
 [sub_resource type="BoxShape3D" id="RaidEntryArea"]
 size = Vector3(24, 5, 36)
+
+[sub_resource type="Resource" id="Aftermath_0"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("enemy_crab")
+offset_meters = Vector2(-5, -5)
+
+[sub_resource type="Resource" id="Aftermath_1"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("enemy_crab")
+offset_meters = Vector2(6, 2)
+
 
 [node name="room_02" unique_id=1362667654 instance=ExtResource("1_base")]
 locked_exit_paths_walkable = true
@@ -265,7 +248,7 @@ open_exits = 14
 right_destination_scene = "res://world/biomes/coral_valley/map/room_03.tscn"
 down_destination_scene = "res://world/biomes/coral_valley/map/room_17.tscn"
 left_destination_scene = "res://world/biomes/coral_valley/map/room_01.tscn"
-editor_description = "Tide Ambush (lockdown raid): on the first visit boulders shut all three piers for four waves, ground and surf in turn: ground opening, surf pincer, a short ground wave, then the tide brings the elite finale. Crab and Hermit Crab families only. Fixed rocks and logs are the cover."
+editor_description = "Tide Ambush (lockdown raid): on the first visit boulders shut all three piers for three waves: ground opening, surf, then the tide brings the elite finale. Crab and Hermit Crab families only. Fixed rocks and logs are the cover."
 
 [node name="WorldEnvironment" parent="General" parent_id_path=PackedInt32Array(461960862) index="0" unique_id=212262502]
 environment = SubResource("Environment_q6sa4")
@@ -467,8 +450,8 @@ activation_area = NodePath("EntryArea")
 spawner = NodePath("../Spawner")
 tide = NodePath("../../FlatTide")
 tide_speed_while_fighting = 1.7
-wave_pause_seconds = 0.8
-waves = Array[ExtResource("raid_wave")]([SubResource("GroundWave1"), SubResource("SurfWave1"), SubResource("GroundWave2"), SubResource("FinaleWave")])
+wave_pause_seconds = 1.5
+waves = Array[ExtResource("raid_wave")]([SubResource("GroundWave1"), SubResource("SurfWave1"), SubResource("FinaleWave")])
 
 [node name="EntryArea" type="Area3D" parent="Raid/Stage"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -2)
@@ -492,6 +475,8 @@ script = ExtResource("raid_lockdown")
 room = NodePath("../..")
 stages = [NodePath("../Stage")]
 gates = [NodePath("../../RaidGateWest"), NodePath("../../RaidGateEast"), NodePath("../../RaidGateSouth")]
+reward_chest_scene = ExtResource("raid_chest_small")
+reward_position = Vector3(0, 0.252, 2)
 
 [node name="Cover" type="Node3D" parent="."]
 editor_description = "Fixed rocks and logs, mostly on the east side."
@@ -512,6 +497,13 @@ ground_shadow = true
 [node name="LogSouthWest" parent="Cover" instance=ExtResource("prop_wood_log")]
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -6, 0, 8.5)
 ground_shadow = true
+
+[node name="Aftermath" type="Node3D" parent="." node_paths=PackedStringArray("lockdown")]
+editor_description = "Stragglers that move in once the raid is won, so the room is not empty on later visits."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
+script = ExtResource("aftermath")
+lockdown = NodePath("../Raid/Lockdown")
+residents = Array[ExtResource("raid_spawn")]([SubResource("Aftermath_0"), SubResource("Aftermath_1")])
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

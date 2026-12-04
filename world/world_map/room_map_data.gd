@@ -28,6 +28,9 @@ const DIRECTION_OFFSETS: Dictionary[Direction, Vector2i] = {
 @export var marker: Marker = Marker.NONE
 ## Mirrors the scene's `BaseRoom.safe_room`: a place to rest, shown with a campfire badge.
 @export var safe_room: bool = false
+## Authored, kept by sync: story flag that turns this room into a rest point during a run (a
+## campfire earned by a raid). Empty for rooms that never change.
+@export var safe_after_flag: StringName = &""
 ## Open exits of the scene: direction -> destination scene path.
 @export var exits: Dictionary[Direction, String] = {}
 

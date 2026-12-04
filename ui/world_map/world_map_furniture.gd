@@ -4,7 +4,7 @@ extends RefCounted
 ## What frames the chart of a `WorldMapCanvas`: border and compass, legend and the card
 ## shown for a hovered islet.
 
-enum LegendIcon { SAFE, CURRENT, EXPLORED, UNEXPLORED, BLACK_MARKET, BOSS }
+enum LegendIcon { SAFE, CURRENT, EXPLORED, UNEXPLORED, BLACK_MARKET, BOSS, RUMOR, OBJECTIVE }
 
 const COMPASS_RADIUS_PIXELS := 34.0
 const COMPASS_MARGIN_PIXELS := 54.0
@@ -32,6 +32,8 @@ const LEGEND: Dictionary[LegendIcon, String] = {
 	LegendIcon.UNEXPLORED: "Unexplored",
 	LegendIcon.BLACK_MARKET: "Black Market",
 	LegendIcon.BOSS: BOSS_TEXT,
+	LegendIcon.RUMOR: "Rumor",
+	LegendIcon.OBJECTIVE: "Objective",
 }
 
 
@@ -123,6 +125,10 @@ static func _legend_icon(
 			map._draw_market_icon(center, map.legend_icon_pixels, alpha)
 		LegendIcon.BOSS:
 			map._draw_map_icon(WorldMapCanvas.BOSS_ICON, center, map.legend_icon_pixels, alpha)
+		LegendIcon.RUMOR:
+			WorldMapQuests.draw_icon(map, WorldMapQuests.ICONS.RUMOR, center, half.x * 2.0, alpha)
+		LegendIcon.OBJECTIVE:
+			WorldMapQuests.draw_icon(map, WorldMapQuests.ICONS.TRACKED, center, half.x * 2.0, alpha)
 
 
 ## A card beside the hovered islet: its name, what is there and where its paths lead.
@@ -140,8 +146,9 @@ static func tooltip(
 			lines.append(MARKET_TEXT)
 		if room.marker == RoomMapData.Marker.BOSS:
 			lines.append(BOSS_TEXT)
-		if room.safe_room:
+		if map.is_rest_room(room):
 			lines.append(SAFE_TEXT)
+		lines.append_array(WorldMapQuests.room_lines(map, biome, map._progress, room.scene_path))
 		var paths := PackedStringArray()
 		for direction: RoomMapData.Direction in room.exits:
 			var other := map.world_map.find_room(room.exits[direction])
