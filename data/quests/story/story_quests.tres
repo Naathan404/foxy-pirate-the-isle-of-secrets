@@ -1,0 +1,766 @@
+[gd_resource type="Resource" script_class="StoryQuestCatalog" format=3]
+
+[ext_resource type="Script" path="res://gameplay/quests/story/story_quest_catalog.gd" id="catalog"]
+[ext_resource type="Script" path="res://gameplay/quests/story/story_quest.gd" id="quest"]
+[ext_resource type="Script" path="res://gameplay/quests/story/quest_condition.gd" id="cond"]
+[ext_resource type="Script" path="res://gameplay/quests/story/quest_step.gd" id="step"]
+
+[sub_resource type="Resource" id="R0"]
+script = ExtResource("cond")
+kind = 1
+ids = Array[String](["res://world/biomes/coral_valley/map/room_00.tscn", "res://world/biomes/coral_valley/map/room_05.tscn"])
+
+[sub_resource type="Resource" id="R1"]
+script = ExtResource("cond")
+kind = 1
+ids = Array[String](["res://world/biomes/coral_valley/map/room_05.tscn"])
+
+[sub_resource type="Resource" id="R2"]
+script = ExtResource("quest")
+id = &"main_explore"
+category = 0
+title = "Explore Coral Valley"
+description = "The shore stretches east. Find out what lies between you and the captain."
+map_room = "res://world/biomes/coral_valley/map/room_05.tscn"
+appears = SubResource("R0")
+completes = SubResource("R1")
+
+[sub_resource type="Resource" id="R3"]
+script = ExtResource("cond")
+kind = 1
+ids = Array[String](["res://world/biomes/coral_valley/map/room_05.tscn"])
+
+[sub_resource type="Resource" id="R4"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["coral_valley_pearl_courage", "coral_valley_pearl_deep", "coral_valley_pearl_wit", "coral_valley_pearl_wreckwash", "coral_valley_pearl_forge"])
+
+[sub_resource type="Resource" id="R5"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["coral_valley_pearl_gate_open"])
+
+[sub_resource type="Resource" id="R6"]
+script = ExtResource("cond")
+kind = 8
+children = Array[ExtResource("cond")]([SubResource("R4"), SubResource("R5")])
+
+[sub_resource type="Resource" id="R7"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["coral_valley_pearl_courage"])
+
+[sub_resource type="Resource" id="R8"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["coral_valley_pearl_deep"])
+
+[sub_resource type="Resource" id="R9"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["coral_valley_pearl_wit"])
+
+[sub_resource type="Resource" id="R10"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["coral_valley_pearl_wreckwash"])
+
+[sub_resource type="Resource" id="R11"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["coral_valley_pearl_forge"])
+
+[sub_resource type="Resource" id="R12"]
+script = ExtResource("quest")
+id = &"main_pearls"
+category = 0
+title = "Open the Tide Gate"
+description = "A stone gate bars the way east. Its shrine waits for five Tide Pearls."
+map_room = "res://world/biomes/coral_valley/map/room_05.tscn"
+appears = SubResource("R3")
+completes = SubResource("R6")
+counter = Array[ExtResource("cond")]([SubResource("R7"), SubResource("R8"), SubResource("R9"), SubResource("R10"), SubResource("R11")])
+
+[sub_resource type="Resource" id="R13"]
+script = ExtResource("cond")
+kind = 11
+ids = Array[String](["main_pearls"])
+
+[sub_resource type="Resource" id="R14"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["coral_valley_pearl_gate_open"])
+
+[sub_resource type="Resource" id="R15"]
+script = ExtResource("quest")
+id = &"main_return"
+category = 0
+title = "Return to the Tide Gate"
+description = "Five pearls in hand. Set them into the shrine."
+map_room = "res://world/biomes/coral_valley/map/room_05.tscn"
+appears = SubResource("R13")
+completes = SubResource("R14")
+
+[sub_resource type="Resource" id="R16"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["coral_valley_pearl_gate_open"])
+
+[sub_resource type="Resource" id="R17"]
+script = ExtResource("cond")
+kind = 1
+ids = Array[String](["res://world/biomes/coral_valley/map/room_08.tscn"])
+
+[sub_resource type="Resource" id="R18"]
+script = ExtResource("cond")
+kind = 2
+ids = Array[String](["captain_blubberbeard"])
+
+[sub_resource type="Resource" id="R19"]
+script = ExtResource("cond")
+kind = 8
+children = Array[ExtResource("cond")]([SubResource("R17"), SubResource("R18")])
+
+[sub_resource type="Resource" id="R20"]
+script = ExtResource("quest")
+id = &"main_lair"
+category = 0
+title = "Reach Blubberbeard's lair"
+description = "The gate is open. Cross the anchor strait to the captain's cove."
+map_room = "res://world/biomes/coral_valley/map/room_08.tscn"
+appears = SubResource("R16")
+completes = SubResource("R19")
+
+[sub_resource type="Resource" id="R21"]
+script = ExtResource("cond")
+kind = 1
+ids = Array[String](["res://world/biomes/coral_valley/map/room_08.tscn"])
+
+[sub_resource type="Resource" id="R22"]
+script = ExtResource("cond")
+kind = 2
+ids = Array[String](["captain_blubberbeard"])
+
+[sub_resource type="Resource" id="R23"]
+script = ExtResource("cond")
+kind = 8
+children = Array[ExtResource("cond")]([SubResource("R21"), SubResource("R22")])
+
+[sub_resource type="Resource" id="R24"]
+script = ExtResource("cond")
+kind = 2
+ids = Array[String](["captain_blubberbeard"])
+
+[sub_resource type="Resource" id="R25"]
+script = ExtResource("quest")
+id = &"main_captain"
+category = 0
+title = "Defeat Captain Blubberbeard"
+description = "End the captain's hold over Coral Valley."
+reward = "The Key of Tides"
+map_room = "res://world/biomes/coral_valley/map/room_08.tscn"
+appears = SubResource("R23")
+completes = SubResource("R24")
+
+[sub_resource type="Resource" id="R26"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["rumor_heard_courage"])
+
+[sub_resource type="Resource" id="R27"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["coral_valley_pearl_courage"])
+
+[sub_resource type="Resource" id="R28"]
+script = ExtResource("cond")
+kind = 10
+ids = Array[String](["main_pearls"])
+
+[sub_resource type="Resource" id="R29"]
+script = ExtResource("cond")
+kind = 1
+ids = Array[String](["res://world/biomes/coral_valley/map/room_13.tscn", "res://world/biomes/coral_valley/map/room_14.tscn"])
+
+[sub_resource type="Resource" id="R30"]
+script = ExtResource("cond")
+kind = 8
+children = Array[ExtResource("cond")]([SubResource("R29"), SubResource("R26"), SubResource("R27")])
+
+[sub_resource type="Resource" id="R31"]
+script = ExtResource("cond")
+kind = 7
+children = Array[ExtResource("cond")]([SubResource("R28"), SubResource("R30")])
+
+[sub_resource type="Resource" id="R32"]
+script = ExtResource("quest")
+id = &"rumor_courage"
+category = 2
+title = "Pearl of Courage"
+description = "Sailors say a wreck in the north still guards a pearl. Only the bold come back."
+reward = "A Tide Pearl"
+map_room = "res://world/biomes/coral_valley/map/room_16.tscn"
+appears = SubResource("R31")
+completes = SubResource("R27")
+
+[sub_resource type="Resource" id="R33"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["rumor_heard_deep"])
+
+[sub_resource type="Resource" id="R34"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["coral_valley_pearl_deep"])
+
+[sub_resource type="Resource" id="R35"]
+script = ExtResource("cond")
+kind = 10
+ids = Array[String](["main_pearls"])
+
+[sub_resource type="Resource" id="R36"]
+script = ExtResource("cond")
+kind = 1
+ids = Array[String](["res://world/biomes/coral_valley/map/room_13.tscn"])
+
+[sub_resource type="Resource" id="R37"]
+script = ExtResource("cond")
+kind = 8
+children = Array[ExtResource("cond")]([SubResource("R36"), SubResource("R33"), SubResource("R34")])
+
+[sub_resource type="Resource" id="R38"]
+script = ExtResource("cond")
+kind = 7
+children = Array[ExtResource("cond")]([SubResource("R35"), SubResource("R37")])
+
+[sub_resource type="Resource" id="R39"]
+script = ExtResource("quest")
+id = &"rumor_deep"
+category = 2
+title = "Pearl of the Deep"
+description = "A violet shrine glows across water no leg can leap."
+reward = "A Tide Pearl"
+map_room = "res://world/biomes/coral_valley/map/room_13.tscn"
+appears = SubResource("R38")
+completes = SubResource("R34")
+
+[sub_resource type="Resource" id="R40"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["rumor_heard_wit"])
+
+[sub_resource type="Resource" id="R41"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["coral_valley_pearl_wit"])
+
+[sub_resource type="Resource" id="R42"]
+script = ExtResource("cond")
+kind = 10
+ids = Array[String](["main_pearls"])
+
+[sub_resource type="Resource" id="R43"]
+script = ExtResource("cond")
+kind = 1
+ids = Array[String](["res://world/biomes/coral_valley/map/room_21.tscn"])
+
+[sub_resource type="Resource" id="R44"]
+script = ExtResource("cond")
+kind = 8
+children = Array[ExtResource("cond")]([SubResource("R43"), SubResource("R40"), SubResource("R41")])
+
+[sub_resource type="Resource" id="R45"]
+script = ExtResource("cond")
+kind = 7
+children = Array[ExtResource("cond")]([SubResource("R42"), SubResource("R44")])
+
+[sub_resource type="Resource" id="R46"]
+script = ExtResource("quest")
+id = &"rumor_wit"
+category = 2
+title = "Pearl of Wit"
+description = "Beyond the turning wheel of stone, a pearl waits for someone who can read its rhythm."
+reward = "A Tide Pearl"
+map_room = "res://world/biomes/coral_valley/map/room_23.tscn"
+appears = SubResource("R45")
+completes = SubResource("R41")
+
+[sub_resource type="Resource" id="R47"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["rumor_heard_wreckwash"])
+
+[sub_resource type="Resource" id="R48"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["coral_valley_pearl_wreckwash"])
+
+[sub_resource type="Resource" id="R49"]
+script = ExtResource("cond")
+kind = 10
+ids = Array[String](["main_pearls"])
+
+[sub_resource type="Resource" id="R50"]
+script = ExtResource("cond")
+kind = 1
+ids = Array[String](["res://world/biomes/coral_valley/map/room_18.tscn"])
+
+[sub_resource type="Resource" id="R51"]
+script = ExtResource("cond")
+kind = 8
+children = Array[ExtResource("cond")]([SubResource("R50"), SubResource("R47"), SubResource("R48")])
+
+[sub_resource type="Resource" id="R52"]
+script = ExtResource("cond")
+kind = 7
+children = Array[ExtResource("cond")]([SubResource("R49"), SubResource("R51")])
+
+[sub_resource type="Resource" id="R53"]
+script = ExtResource("quest")
+id = &"rumor_wreckwash"
+category = 2
+title = "Pearl of the Wreckwash"
+description = "Everything the sea steals washes up in the southern wreck bay."
+reward = "A Tide Pearl"
+map_room = "res://world/biomes/coral_valley/map/room_25.tscn"
+appears = SubResource("R52")
+completes = SubResource("R48")
+
+[sub_resource type="Resource" id="R54"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["rumor_heard_forge"])
+
+[sub_resource type="Resource" id="R55"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["coral_valley_pearl_forge"])
+
+[sub_resource type="Resource" id="R56"]
+script = ExtResource("cond")
+kind = 10
+ids = Array[String](["main_pearls"])
+
+[sub_resource type="Resource" id="R57"]
+script = ExtResource("cond")
+kind = 1
+ids = Array[String](["res://world/biomes/coral_valley/map/room_11.tscn", "res://world/biomes/coral_valley/map/room_32.tscn"])
+
+[sub_resource type="Resource" id="R58"]
+script = ExtResource("cond")
+kind = 8
+children = Array[ExtResource("cond")]([SubResource("R57"), SubResource("R54"), SubResource("R55")])
+
+[sub_resource type="Resource" id="R59"]
+script = ExtResource("cond")
+kind = 7
+children = Array[ExtResource("cond")]([SubResource("R56"), SubResource("R58")])
+
+[sub_resource type="Resource" id="R60"]
+script = ExtResource("quest")
+id = &"rumor_forge"
+category = 2
+title = "Pearl of the Forge"
+description = "Past the prison forge, something shines among the slag."
+reward = "A Tide Pearl"
+map_room = "res://world/biomes/coral_valley/map/room_34.tscn"
+appears = SubResource("R59")
+completes = SubResource("R55")
+
+[sub_resource type="Resource" id="R61"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["tortuga_cell_met"])
+
+[sub_resource type="Resource" id="R62"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["master_tortuga_recruited"])
+
+[sub_resource type="Resource" id="R63"]
+script = ExtResource("cond")
+kind = 8
+children = Array[ExtResource("cond")]([SubResource("R61"), SubResource("R62")])
+
+[sub_resource type="Resource" id="R64"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["coral_valley_room_34_siege_cleared"])
+
+[sub_resource type="Resource" id="R65"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["master_tortuga_recruited"])
+
+[sub_resource type="Resource" id="R66"]
+script = ExtResource("cond")
+kind = 8
+children = Array[ExtResource("cond")]([SubResource("R64"), SubResource("R65")])
+
+[sub_resource type="Resource" id="R67"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["tortuga_cell_met"])
+
+[sub_resource type="Resource" id="R68"]
+script = ExtResource("step")
+text = "Meet Master Tortuga"
+done = SubResource("R67")
+
+[sub_resource type="Resource" id="R69"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["coral_valley_room_34_siege_cleared"])
+
+[sub_resource type="Resource" id="R70"]
+script = ExtResource("step")
+text = "Take the key"
+done = SubResource("R69")
+
+[sub_resource type="Resource" id="R71"]
+script = ExtResource("quest")
+id = &"tortuga_key"
+category = 1
+title = "Find the cell key"
+description = "Master Tortuga is locked in the prison forge. The jailers of the slag yard hold the key."
+map_room = "res://world/biomes/coral_valley/map/room_34.tscn"
+appears = SubResource("R63")
+completes = SubResource("R66")
+steps = Array[ExtResource("step")]([SubResource("R68"), SubResource("R70")])
+
+[sub_resource type="Resource" id="R72"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["tortuga_cell_met"])
+
+[sub_resource type="Resource" id="R73"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["coral_valley_room_34_siege_cleared"])
+
+[sub_resource type="Resource" id="R74"]
+script = ExtResource("cond")
+kind = 7
+children = Array[ExtResource("cond")]([SubResource("R72"), SubResource("R73")])
+
+[sub_resource type="Resource" id="R75"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["master_tortuga_recruited"])
+
+[sub_resource type="Resource" id="R76"]
+script = ExtResource("cond")
+kind = 8
+children = Array[ExtResource("cond")]([SubResource("R74"), SubResource("R75")])
+
+[sub_resource type="Resource" id="R77"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["tortuga_cell_freed"])
+
+[sub_resource type="Resource" id="R78"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["master_tortuga_recruited"])
+
+[sub_resource type="Resource" id="R79"]
+script = ExtResource("cond")
+kind = 8
+children = Array[ExtResource("cond")]([SubResource("R77"), SubResource("R78")])
+
+[sub_resource type="Resource" id="R80"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["tortuga_cell_freed"])
+
+[sub_resource type="Resource" id="R81"]
+script = ExtResource("step")
+text = "Open the cell and hold the forge"
+done = SubResource("R80")
+
+[sub_resource type="Resource" id="R82"]
+script = ExtResource("quest")
+id = &"tortuga_cell"
+category = 1
+title = "Free Master Tortuga"
+description = "You hold the key. Open his cell, and be ready for the jailers."
+map_room = "res://world/biomes/coral_valley/map/room_33.tscn"
+appears = SubResource("R76")
+completes = SubResource("R79")
+steps = Array[ExtResource("step")]([SubResource("R81")])
+
+[sub_resource type="Resource" id="R83"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["tortuga_cell_freed"])
+
+[sub_resource type="Resource" id="R84"]
+script = ExtResource("cond")
+kind = 4
+
+[sub_resource type="Resource" id="R85"]
+script = ExtResource("cond")
+kind = 9
+children = Array[ExtResource("cond")]([SubResource("R84")])
+
+[sub_resource type="Resource" id="R86"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["tortuga_first_forge"])
+
+[sub_resource type="Resource" id="R87"]
+script = ExtResource("cond")
+kind = 9
+children = Array[ExtResource("cond")]([SubResource("R86")])
+
+[sub_resource type="Resource" id="R88"]
+script = ExtResource("cond")
+kind = 7
+children = Array[ExtResource("cond")]([SubResource("R83"), SubResource("R85"), SubResource("R87")])
+
+[sub_resource type="Resource" id="R89"]
+script = ExtResource("cond")
+kind = 4
+
+[sub_resource type="Resource" id="R90"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["tortuga_first_forge"])
+
+[sub_resource type="Resource" id="R91"]
+script = ExtResource("cond")
+kind = 8
+children = Array[ExtResource("cond")]([SubResource("R89"), SubResource("R90")])
+
+[sub_resource type="Resource" id="R92"]
+script = ExtResource("quest")
+id = &"tortuga_blueprint"
+category = 1
+title = "Find a blueprint"
+description = "Tortuga will forge your first weapon without a fee. Bring him any blueprint."
+appears = SubResource("R88")
+completes = SubResource("R91")
+
+[sub_resource type="Resource" id="R93"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["tortuga_cell_freed"])
+
+[sub_resource type="Resource" id="R94"]
+script = ExtResource("cond")
+kind = 4
+
+[sub_resource type="Resource" id="R95"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["tortuga_first_forge"])
+
+[sub_resource type="Resource" id="R96"]
+script = ExtResource("cond")
+kind = 8
+children = Array[ExtResource("cond")]([SubResource("R94"), SubResource("R95")])
+
+[sub_resource type="Resource" id="R97"]
+script = ExtResource("cond")
+kind = 7
+children = Array[ExtResource("cond")]([SubResource("R93"), SubResource("R96")])
+
+[sub_resource type="Resource" id="R98"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["master_tortuga_recruited"])
+
+[sub_resource type="Resource" id="R99"]
+script = ExtResource("cond")
+kind = 8
+children = Array[ExtResource("cond")]([SubResource("R97"), SubResource("R98")])
+
+[sub_resource type="Resource" id="R100"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["tortuga_first_forge"])
+
+[sub_resource type="Resource" id="R101"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["master_tortuga_recruited"])
+
+[sub_resource type="Resource" id="R102"]
+script = ExtResource("cond")
+kind = 8
+children = Array[ExtResource("cond")]([SubResource("R100"), SubResource("R101")])
+
+[sub_resource type="Resource" id="R103"]
+script = ExtResource("quest")
+id = &"tortuga_forge"
+category = 1
+title = "Forge your first weapon"
+description = "Take a blueprint and its materials to Tortuga. The labour is on him."
+reward = "No forging fee, once"
+map_room = "res://world/biomes/coral_valley/map/room_33.tscn"
+appears = SubResource("R99")
+completes = SubResource("R102")
+
+[sub_resource type="Resource" id="R104"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["tortuga_first_forge"])
+
+[sub_resource type="Resource" id="R105"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["master_tortuga_recruited"])
+
+[sub_resource type="Resource" id="R106"]
+script = ExtResource("cond")
+kind = 8
+children = Array[ExtResource("cond")]([SubResource("R104"), SubResource("R105")])
+
+[sub_resource type="Resource" id="R107"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["tortuga_met_at_hub"])
+
+[sub_resource type="Resource" id="R108"]
+script = ExtResource("quest")
+id = &"tortuga_hub"
+category = 1
+title = "Visit Tortuga in Castaway Cove"
+description = "He has set up his anvil on dry ground. Go and see him."
+map_room = "res://world/biomes/hub/map/castaway_cove.tscn"
+appears = SubResource("R106")
+completes = SubResource("R107")
+
+[sub_resource type="Resource" id="R109"]
+script = ExtResource("cond")
+kind = 3
+ids = Array[String](["tide_grapple"])
+
+[sub_resource type="Resource" id="R110"]
+script = ExtResource("cond")
+kind = 1
+ids = Array[String](["res://world/biomes/coral_valley/map/room_21.tscn"])
+
+[sub_resource type="Resource" id="R111"]
+script = ExtResource("cond")
+kind = 7
+children = Array[ExtResource("cond")]([SubResource("R109"), SubResource("R110")])
+
+[sub_resource type="Resource" id="R112"]
+script = ExtResource("cond")
+kind = 6
+ids = Array[String](["res://world/biomes/coral_valley/map/room_21.tscn", "TreasureChest"])
+
+[sub_resource type="Resource" id="R113"]
+script = ExtResource("quest")
+id = &"side_posts"
+category = 1
+title = "Return to the anchor posts"
+description = "The Tide Grapple can reach the post you saw off the stormy sandbanks."
+map_room = "res://world/biomes/coral_valley/map/room_21.tscn"
+appears = SubResource("R111")
+completes = SubResource("R112")
+
+[sub_resource type="Resource" id="R114"]
+script = ExtResource("cond")
+kind = 3
+ids = Array[String](["tide_grapple"])
+
+[sub_resource type="Resource" id="R115"]
+script = ExtResource("cond")
+kind = 1
+ids = Array[String](["res://world/biomes/coral_valley/map/room_23.tscn"])
+
+[sub_resource type="Resource" id="R116"]
+script = ExtResource("cond")
+kind = 7
+children = Array[ExtResource("cond")]([SubResource("R114"), SubResource("R115")])
+
+[sub_resource type="Resource" id="R117"]
+script = ExtResource("cond")
+kind = 1
+ids = Array[String](["res://world/biomes/coral_valley/map/room_24.tscn"])
+
+[sub_resource type="Resource" id="R118"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["coral_valley_pearl_wit"])
+
+[sub_resource type="Resource" id="R119"]
+script = ExtResource("cond")
+kind = 8
+children = Array[ExtResource("cond")]([SubResource("R117"), SubResource("R118")])
+
+[sub_resource type="Resource" id="R120"]
+script = ExtResource("quest")
+id = &"side_outcrop"
+category = 1
+title = "Cross at the turning wheel"
+description = "A lone rock stands off the wheel of stone, with a post to catch your hook."
+map_room = "res://world/biomes/coral_valley/map/room_23.tscn"
+appears = SubResource("R116")
+completes = SubResource("R119")
+
+[sub_resource type="Resource" id="R121"]
+script = ExtResource("cond")
+kind = 1
+ids = Array[String](["res://world/biomes/coral_valley/map/room_04.tscn"])
+
+[sub_resource type="Resource" id="R122"]
+script = ExtResource("cond")
+kind = 5
+
+[sub_resource type="Resource" id="R123"]
+script = ExtResource("cond")
+kind = 8
+children = Array[ExtResource("cond")]([SubResource("R121"), SubResource("R122")])
+
+[sub_resource type="Resource" id="R124"]
+script = ExtResource("cond")
+kind = 5
+
+[sub_resource type="Resource" id="R125"]
+script = ExtResource("quest")
+id = &"side_silas"
+category = 1
+title = "Meet Silas"
+description = "Someone is trading under a patched sail south of the second campfire."
+reward = "A place to trade"
+map_room = "res://world/biomes/coral_valley/map/room_19.tscn"
+appears = SubResource("R123")
+completes = SubResource("R124")
+
+[sub_resource type="Resource" id="R126"]
+script = ExtResource("cond")
+kind = 1
+ids = Array[String](["res://world/biomes/coral_valley/map/room_18.tscn", "res://world/biomes/coral_valley/map/room_26.tscn"])
+
+[sub_resource type="Resource" id="R127"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["coral_valley_room_28_siege_cleared"])
+
+[sub_resource type="Resource" id="R128"]
+script = ExtResource("cond")
+kind = 8
+children = Array[ExtResource("cond")]([SubResource("R126"), SubResource("R127")])
+
+[sub_resource type="Resource" id="R129"]
+script = ExtResource("cond")
+kind = 0
+ids = Array[String](["coral_valley_room_28_siege_cleared"])
+
+[sub_resource type="Resource" id="R130"]
+script = ExtResource("quest")
+id = &"side_campfire"
+category = 1
+title = "Light the southern campfire"
+description = "No fire burns in the south. The redoubt among the thunder rods could hold one."
+reward = "A new rest point"
+map_room = "res://world/biomes/coral_valley/map/room_28.tscn"
+appears = SubResource("R128")
+completes = SubResource("R129")
+
+[resource]
+script = ExtResource("catalog")
+quests = Array[ExtResource("quest")]([SubResource("R2"), SubResource("R12"), SubResource("R15"), SubResource("R20"), SubResource("R25"), SubResource("R32"), SubResource("R39"), SubResource("R46"), SubResource("R53"), SubResource("R60"), SubResource("R71"), SubResource("R82"), SubResource("R92"), SubResource("R103"), SubResource("R108"), SubResource("R113"), SubResource("R120"), SubResource("R125"), SubResource("R130")])

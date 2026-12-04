@@ -48,6 +48,12 @@ Trạng thái được lưu theo lượt chơi:
 - Foxy chết giữa trận thì hồi sinh ở lửa trại như thường. Stage đó chưa ghi cờ nên lần sau
   đánh lại từ đợt 1.
 
+## Raid chờ một cờ cốt truyện
+
+Gán `RaidStage.required_flag` thì vùng kích hoạt chỉ có tác dụng sau khi cờ đó được đặt (`room_33`:
+mở cửa ngục). Cờ ở lại trong save, nên chết giữa trận thì đi vào lại là đánh từ đợt 1. Để trống
+thì stage hoạt động như cũ.
+
 ## Raid kích hoạt bằng rương
 
 Gán `RaidStage.trigger_chest` (một `TreasureChest` của phòng) thì trận bắt đầu ngay khi

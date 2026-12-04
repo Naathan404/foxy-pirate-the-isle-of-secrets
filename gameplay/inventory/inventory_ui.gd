@@ -1,12 +1,12 @@
 class_name InventoryUI
 extends CanvasLayer
-## Pause menu with the Inventory, Weapon, Charms and Journey tabs.
+## Pause menu with the Inventory, Weapon, Charms, Journey and Voyage Log tabs.
 ##
 ## Owns the open/close lifecycle, the GameManager pause gate and the mouse mode. Each tab binds
 ## to the live data owners (Inventory, PotionComponent, WeaponController, CharmSocketManager,
 ## NoteProgress) and never duplicates their state.
 
-enum Tab { INVENTORY, WEAPONS, CHARMS, JOURNEY }
+enum Tab { INVENTORY, WEAPONS, CHARMS, JOURNEY, VOYAGE }
 
 ## Built-in UI actions (PageUp / PageDown) so no gameplay binding is reused while paused.
 const PREVIOUS_TAB_ACTION := &"ui_page_up"
@@ -47,18 +47,21 @@ var _current_tab: Tab = Tab.INVENTORY
 @onready var _items_tab: InventoryItemsTab = %ItemsTab
 @onready var _weapons_tab: InventoryWeaponsTab = %WeaponsTab
 @onready var _charms_tab: InventoryCharmsTab = %CharmsTab
+@onready var _voyage_tab: InventoryVoyageLogTab = %VoyageTab
 @onready var _gold_purse: InventoryGoldPurse = %GoldPurse
 @onready var _tab_buttons: Dictionary[Tab, InventoryMenuTabButton] = {
 	Tab.INVENTORY: %InventoryTabButton,
 	Tab.WEAPONS: %WeaponsTabButton,
 	Tab.CHARMS: %CharmsTabButton,
 	Tab.JOURNEY: %JourneyTabButton,
+	Tab.VOYAGE: %VoyageTabButton,
 }
 @onready var _pages: Dictionary[Tab, Control] = {
 	Tab.INVENTORY: %ItemsTab,
 	Tab.WEAPONS: %WeaponsTab,
 	Tab.CHARMS: %CharmsTab,
 	Tab.JOURNEY: %JourneyTab,
+	Tab.VOYAGE: %VoyageTab,
 }
 
 
@@ -68,6 +71,7 @@ func _ready() -> void:
 	for tab: Tab in _tab_buttons:
 		_tab_buttons[tab].pressed.connect(select_tab.bind(tab))
 	_back_button.pressed.connect(close_inventory)
+	_voyage_tab.map_requested.connect(_show_on_map)
 	_back_button.tooltip_text = "Close (%s)" % InventoryMenuFormat.action_key(CANCEL_ACTION)
 	InventoryHoverFeedback.attach(_back_button, null, back_button_lift)
 	_frame.resized.connect(_update_frame_pivot)
@@ -206,6 +210,16 @@ func toggle_inventory() -> void:
 
 func is_open() -> bool:
 	return _is_open
+
+
+func _show_on_map(scene_path: String) -> void:
+	var player := get_parent() as Player
+	if player == null:
+		return
+	close_inventory(true)
+	var chart := player.get_node_or_null("WorldMap")
+	if chart != null:
+		chart.call("show_room", scene_path)
 
 
 func _bind_components() -> void:

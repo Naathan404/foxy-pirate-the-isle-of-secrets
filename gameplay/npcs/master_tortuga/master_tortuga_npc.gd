@@ -5,16 +5,22 @@ extends BaseNpc
 enum Presentation { FORGING, OPENING, TALKING, CLOSING }
 
 const RECRUITED_FLAG := &"master_tortuga_recruited"
+const FIRST_FORGE_FLAG := &"tortuga_first_forge"
+## Greeting at the prison forge, once Foxy has freed him and before he moves to the hub.
 const FIRST_MEETING_TIMELINE := "res://dialog/npcs/master_tortuga/first_meeting.dtl"
+const FIRST_FORGE_FAREWELL := "res://dialog/npcs/master_tortuga/forge_farewell.dtl"
 
 @export var data: NpcData
 @export_file("*.dtl") var farewell_timeline: String
-## The expedition encounter recruits him; the hub instance waits for that encounter.
+## The prison forge instance: forging the first weapon there recruits him; the hub instance
+## waits for that.
 @export var first_meeting: bool = false
 @export var requires_recruitment: bool = false
+## Optional. He cannot be spoken to until this story flag is set (see `allow_service`).
+@export var serves_after_flag: StringName = &""
 
 var _active_interactor: Player
-var _recruiting := false
+var _just_forged_first := false
 var _is_farewell_dialogue := false
 var _presentation := Presentation.FORGING
 var _exiting_tree := false
@@ -39,6 +45,15 @@ func _ready() -> void:
 	dialogue_started.connect(_on_dialogue_started)
 	dialogue_finished.connect(_on_dialogue_finished)
 	forge_panel.panel_closed.connect(_on_panel_closed)
+	forge_panel.weapon_crafted.connect(_on_weapon_crafted)
+	if not serves_after_flag.is_empty() and not GameManager.has_story_flag(serves_after_flag):
+		interaction_area.set_interaction_enabled(false)
+
+
+## Opens the service once the story that held him back is over.
+func allow_service() -> void:
+	if _presentation == Presentation.FORGING and not is_talking:
+		interaction_area.set_interaction_enabled(true)
 
 
 func get_npc_data() -> NpcData:
@@ -46,7 +61,7 @@ func get_npc_data() -> NpcData:
 
 
 func _get_dialogue_preload_paths() -> Array[String]:
-	return [data.dialogue_timeline, farewell_timeline, FIRST_MEETING_TIMELINE]
+	return [data.dialogue_timeline, farewell_timeline, FIRST_MEETING_TIMELINE, FIRST_FORGE_FAREWELL]
 
 
 func _focus_dialogue_camera(interactor: Player) -> void:
@@ -75,10 +90,8 @@ func _on_interaction_requested(interactor: Player) -> void:
 	_presentation = Presentation.OPENING
 	spine_visual.play_clip(TortugaSpineVisual.OPEN_CLIP)
 	# The visual transition runs alongside the greeting, never in front of it.
-	_recruiting = first_meeting and not GameManager.has_story_flag(RECRUITED_FLAG)
-	var timeline := FIRST_MEETING_TIMELINE if _recruiting else data.dialogue_timeline
+	var timeline := FIRST_MEETING_TIMELINE if _owes_first_forge() else data.dialogue_timeline
 	if not _start_dialogue(interactor, timeline):
-		_recruiting = false
 		_begin_return_to_forge()
 
 
@@ -101,10 +114,6 @@ func _on_dialogue_started(_interactor: Player) -> void:
 
 
 func _on_dialogue_finished(interactor: Player) -> void:
-	if _recruiting:
-		_recruiting = false
-		GameManager.set_story_flag(RECRUITED_FLAG)
-		# Leave him in place for this visit; his departure happens on the next room load.
 	if _presentation == Presentation.OPENING:
 		_presentation = Presentation.TALKING
 		spine_visual.play_clip(TortugaSpineVisual.TALK_CLIP, true)
@@ -116,7 +125,21 @@ func _on_dialogue_finished(interactor: Player) -> void:
 	_open_panel.call_deferred(interactor)
 
 
+func _owes_first_forge() -> bool:
+	return first_meeting and not GameManager.has_story_flag(FIRST_FORGE_FLAG)
+
+
+func _on_weapon_crafted(_weapon_id: StringName) -> void:
+	if not _owes_first_forge():
+		return
+	_just_forged_first = true
+	GameManager.set_story_flag(FIRST_FORGE_FLAG)
+	# He stays for this visit; the prison forge is empty on the next room load.
+	GameManager.set_story_flag(RECRUITED_FLAG)
+
+
 func _open_panel(interactor: Player) -> void:
+	forge_panel.waive_craft_fee = _owes_first_forge()
 	if not is_instance_valid(interactor) or interactor.dead or not forge_panel.open_for(interactor):
 		_begin_return_to_forge()
 
@@ -129,7 +152,9 @@ func _on_panel_closed() -> void:
 		return
 	interaction_area.set_interaction_enabled(false)
 	_is_farewell_dialogue = true
-	if not _start_dialogue(_active_interactor, farewell_timeline):
+	var farewell := FIRST_FORGE_FAREWELL if _just_forged_first else farewell_timeline
+	_just_forged_first = false
+	if not _start_dialogue(_active_interactor, farewell):
 		_begin_return_to_forge()
 
 

@@ -1,0 +1,219 @@
+extends CanvasLayer
+## The objective card at the top right. News (a new or finished quest, another pearl, a rest
+## or a loaded game) opens it for a few seconds, then it folds to one line naming the quest
+## being followed. It waits out title cards, dialogue and menus, so it never stacks on them.
+
+const PAPER := preload("res://dialog/ui/dialogue_paper.tres")
+const MENU_THEME := preload("res://gameplay/inventory/menu/inventory_menu_theme.tres")
+const KEY_ICON := preload("res://assets/ui/HUD_Fox/Keys/key_tab.svg")
+## Title cards and Pico's own objective tracker share these groups.
+const BUSY_GROUPS: Array[StringName] = [&"room_banner", &"pico_objective"]
+const LAYER := 11
+const OPEN_SECONDS := 5.0
+const FADE_PER_SECOND := 5.0
+const MAX_QUEUED := 3
+const WIDTH_PIXELS := 280.0
+const MARGIN_PIXELS := 18.0
+const PADDING_PIXELS := Vector2(24.0, 14.0)
+const KEY_HEIGHT_PIXELS := 24.0
+const HEADER_FONT_SIZE := 16
+const TITLE_FONT_SIZE := 21
+const DETAIL_FONT_SIZE := 16
+const HEADER_COLOR := Color(0.91, 0.75, 0.48)
+const DONE_COLOR := Color(0.62, 0.78, 0.5)
+const NEW_HEADER := "NEW OBJECTIVE"
+const SIDE_HEADER := "NEW SIDE QUEST"
+const RUMOR_HEADER := "NEW RUMOR"
+const DONE_HEADER := "COMPLETED"
+const PROGRESS_HEADER := "PROGRESS"
+const REMINDER_HEADER := "CURRENT OBJECTIVE"
+
+## Pending news, oldest first: {"header": String, "quest": StoryQuest, "done": bool}.
+var _news: Array[Dictionary] = []
+var _open_seconds := 0.0
+## World cycle last seen, as "registry:cycle"; a load brings a new registry.
+var _world := ""
+var _panel: PanelContainer
+var _header: Label
+var _title: Label
+var _detail: Label
+var _hint: HBoxContainer
+
+@onready var _quests: Node = get_parent()
+
+
+func _ready() -> void:
+	layer = LAYER
+	_build()
+	_quests.quest_revealed.connect(_on_revealed)
+	_quests.quest_completed.connect(_on_completed)
+	_quests.quest_progressed.connect(_on_progressed)
+	_quests.quests_reset.connect(_on_reset)
+
+
+func _process(delta: float) -> void:
+	var session := get_node("/root/GameManager")
+	var visible_now := _can_show(session)
+	_panel.modulate.a = move_toward(
+		_panel.modulate.a, 1.0 if visible_now else 0.0, FADE_PER_SECOND * delta
+	)
+	_panel.visible = _panel.modulate.a > 0.0
+	if not visible_now:
+		return
+	# A rest, a death and a loaded game all start a new world cycle: say where we were.
+	var states: RoomStateRegistry = session.room_states
+	var world := "%d:%d" % [states.get_instance_id(), states.cycle]
+	if world != _world:
+		_world = world
+		_open_seconds = 0.0
+		# A reveal already queued says more than a reminder would.
+		if _news.is_empty():
+			_add_news(REMINDER_HEADER, _quests.get_tracked(), false)
+	if _open_seconds > 0.0:
+		_open_seconds -= delta
+		if _open_seconds <= 0.0:
+			_show_folded()
+		return
+	if not _news.is_empty():
+		_show_news(_news.pop_front())
+		return
+	_show_folded()
+
+
+func _can_show(session: Node) -> bool:
+	if session.state != session.State.PLAYING:
+		return false
+	var player := session.player as Player
+	if not is_instance_valid(player) or player.dead or player.is_gameplay_input_blocked():
+		return false
+	for group: StringName in BUSY_GROUPS:
+		if not get_tree().get_nodes_in_group(group).is_empty():
+			return false
+	return _quests.get_tracked() != null or not _news.is_empty() or _open_seconds > 0.0
+
+
+func _on_reset() -> void:
+	_news.clear()
+	_open_seconds = 0.0
+
+
+func _on_revealed(quest: StoryQuest) -> void:
+	var header := NEW_HEADER
+	if quest.category == StoryQuest.Category.SIDE:
+		header = SIDE_HEADER
+	elif quest.category == StoryQuest.Category.RUMOR:
+		header = RUMOR_HEADER
+	_add_news(header, quest, false)
+
+
+func _on_completed(quest: StoryQuest) -> void:
+	# A quest revealed and finished at once only needs the second card.
+	_news = _news.filter(func(entry: Dictionary) -> bool: return entry.quest != quest)
+	_add_news(DONE_HEADER, quest, true)
+
+
+func _on_progressed(quest: StoryQuest) -> void:
+	_add_news(PROGRESS_HEADER, quest, false)
+
+
+func _add_news(header: String, quest: StoryQuest, done: bool) -> void:
+	if quest == null:
+		return
+	_news.append({"header": header, "quest": quest, "done": done})
+	while _news.size() > MAX_QUEUED:
+		_news.pop_front()
+
+
+func _show_news(entry: Dictionary) -> void:
+	_open_seconds = OPEN_SECONDS
+	var quest: StoryQuest = entry.quest
+	_header.text = entry.header
+	_header.add_theme_color_override("font_color", DONE_COLOR if entry.done else HEADER_COLOR)
+	_title.text = _title_of(quest)
+	_detail.text = quest.description if not entry.done else ""
+	if not entry.done:
+		for step: QuestStep in quest.steps:
+			if not _quests.is_step_done(quest, step):
+				_detail.text = step.text
+				break
+	for node: Control in [_header, _hint]:
+		node.show()
+	_detail.visible = not _detail.text.is_empty()
+	_panel.reset_size()
+
+
+func _show_folded() -> void:
+	var quest: StoryQuest = _quests.get_tracked()
+	if quest == null:
+		_panel.hide()
+		return
+	var title := _title_of(quest)
+	if not _header.visible and _title.text == title:
+		return
+	_title.text = title
+	for node: Control in [_header, _detail, _hint]:
+		node.hide()
+	_panel.reset_size()
+
+
+func _title_of(quest: StoryQuest) -> String:
+	var tally: Vector2i = _quests.get_count(quest)
+	if tally.y == 0:
+		return quest.title
+	return "%s  %d/%d" % [quest.title, tally.x, tally.y]
+
+
+func _build() -> void:
+	var root := Control.new()
+	add_child(root)
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.theme = MENU_THEME
+	_panel = PanelContainer.new()
+	root.add_child(_panel)
+	_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_panel.offset_left = -MARGIN_PIXELS
+	_panel.offset_right = -MARGIN_PIXELS
+	_panel.offset_top = MARGIN_PIXELS
+	var paper := PAPER.duplicate() as StyleBox
+	paper.content_margin_left = PADDING_PIXELS.x
+	paper.content_margin_right = PADDING_PIXELS.x
+	paper.content_margin_top = PADDING_PIXELS.y
+	paper.content_margin_bottom = PADDING_PIXELS.y
+	_panel.add_theme_stylebox_override("panel", paper)
+	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.modulate.a = 0.0
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 2)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.add_child(column)
+	_header = _label(column, &"MutedLabel", HEADER_FONT_SIZE)
+	_title = _label(column, &"BannerLabel", TITLE_FONT_SIZE)
+	_detail = _label(column, &"BodyLabel", DETAIL_FONT_SIZE)
+	_hint = HBoxContainer.new()
+	_hint.alignment = BoxContainer.ALIGNMENT_END
+	column.add_child(_hint)
+	var key := TextureRect.new()
+	key.texture = KEY_ICON
+	key.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	key.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	key.custom_minimum_size = Vector2(
+		KEY_HEIGHT_PIXELS * KEY_ICON.get_width() / KEY_ICON.get_height(), KEY_HEIGHT_PIXELS
+	)
+	_hint.add_child(key)
+	var hint_text := _label(_hint, &"MutedLabel", DETAIL_FONT_SIZE)
+	hint_text.autowrap_mode = TextServer.AUTOWRAP_OFF
+	hint_text.custom_minimum_size.x = 0.0
+	hint_text.text = "Voyage Log"
+
+
+func _label(parent: Control, variation: StringName, font_size: int) -> Label:
+	var label := Label.new()
+	label.theme_type_variation = variation
+	label.add_theme_font_size_override("font_size", font_size)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size.x = WIDTH_PIXELS
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(label)
+	return label

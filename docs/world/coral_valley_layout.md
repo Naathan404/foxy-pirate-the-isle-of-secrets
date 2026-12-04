@@ -108,7 +108,7 @@ và Raid hai đảo); `04`–`19` (cửa hàng Silas); `04`–`11` (đấu elite
 - Bắc: `13` (đi qua phần đảo trước) → `14` → `15` → **`16` Raid Xác Tàu Neo**: Ngọc Dũng Khí và
   Charm **Tide Grapple**.
 - Có Tide Grapple, quay lại **`13` Đền Vực Tím**: đu qua chuỗi đảo lấy Ngọc Vực Sâu.
-- Nam: `21` → **`22` Raid Đập Thủy Triều** → **`23` Vòng Thời Gian**: Ngọc Trí Tuệ.
+- Nam: `21` → **`22` Raid Đập Thủy Triều** → **`23` Vòng Thời Gian** → phòng ẩn `24`: Ngọc Trí Tuệ.
 
 Tide Grapple mở thêm: đảo rương của `21`, mỏm đá cầu tàu của `23` (lối ẩn sang `24`).
 
@@ -157,7 +157,7 @@ cuối: móc + triều + quái) → `07` Trại Cuối Bờ (lửa trại và Si
 | `room_20` | Medium, tím | Rạn Đá Ngầm (ẩn) | Kho báu canh bởi elite | trái `19` |
 | `room_21` | Small, chia mảnh | Bãi Cọc Neo | Ốc phục kích khi qua giữa bãi; đảo rương chỉ móc tới được. Trời bão; sét thưa quanh Foxy trong lúc phục kích. | trên `05`, phải `22`, dưới `29` |
 | `room_22` | Medium, đỏ | Raid Đập Thủy Triều | Nhốt; người chơi gạt cần xả triều cuốn quái. Trời bão; từ đợt 3 sét đánh ba cột thu lôi. | trái `21`, phải `23` |
-| `room_23` | 2 đảo | Vòng Thời Gian | Bệ quay tự động, dừng đúng lúc để nhảy sang bệ ngọc; Ngọc Trí Tuệ | trái `22`, phải `24` (móc), dưới `31` |
+| `room_23` | 2 đảo | Vòng Thời Gian | Bệ quay tự động, dừng đúng lúc để nhảy sang bệ phía bắc; lối móc sang `24`, nơi giữ Ngọc Trí Tuệ | trái `22`, phải `24` (móc), dưới `31` |
 | `room_24` | Medium, chia mảnh | Đảo Vỡ (ẩn) | Một bãi chính; hai đảo nhỏ chỉ móc tới | trái `23` |
 | `room_25` | Medium, đỏ, mưa phùn | **Đồn Hàng Dạt** (Raid) | Ba đợt đổ bộ bằng bè ở ba bãi (`RaftLanding`), vòng đồn thùng hàng giữa đảo; dọn xong bệ **Ngọc Hàng Dạt** trồi lên | Trái `18`, phải `26` |
 | `room_26` | 2 đảo, mưa phùn | **Phà Nanh Đôi** | Hai bè chạy vòng không dừng; canh nhịp nhảy lên/xuống ở mép đảo, Barrel bắn người đi bè | Trái `25`, phải `28`, trên `27` ở đảo tây |
@@ -167,7 +167,7 @@ cuối: móc + triều + quái) → `07` Trại Cuối Bờ (lửa trại và Si
 | `room_30` | Small, bão | **Bãi Hàng Kẹp Lửa** | Phục kích không khóa; thùng hàng làm chỗ nấp bị sét phá dần | Trái `29`, phải `31` |
 | `room_31` | Small, đỏ, bão | **Mắt Bão** (Raid) | Trận cuối vùng bão, một đảo; bão leo thang 1 → 2 → 3 vòng theo đợt; Elite Crab giữa mắt bão | Trái `30`, trên `23` |
 | `room_32` | Small, khói than | **Sân Ngục** (Raid) | Hai dãy song sắt, mỗi dãy một đoạn gỉ phá được; lính canh trồi lên thì khóa cửa, song sắt chặn đạn; rương vàng | Dưới `11`, phải `33` |
-| `room_33` | Phòng NPC, khói than | **Lò Rèn Ngục** | Master Tortuga bị xích ở lò rèn của Blubberbeard; không quái; giải cứu đưa Tortuga về hub | Trái `32`, phải `34` |
+| `room_33` | Phòng NPC, khói than | **Lò Rèn Ngục** | Master Tortuga bị nhốt sau song; cần chìa của Chief Jailer ở `34`, mở ngục thì bị phục kích 3 đợt; rèn món đầu rồi ông về hub ([chuỗi giải cứu](coral_valley_expansion.md#tuyển-master-tortuga)) | Trái `32`, phải `34` |
 | `room_34` | Medium, đỏ, khói than | **Bãi Xỉ** (Raid) | Khe xỉ phun theo hàng, nhịp cố định học được; Elite Hermit chặn đường về vườn; dọn xong bệ **Ngọc Lò Rèn** trồi lên | Trái `33`, dưới `14` |
 
 ## Cơ chế dùng chung
@@ -469,7 +469,7 @@ Dọn xong: rương 8–13 vàng.
 
 Giữ bệ giữa cố định, bệ quay tự động 8 điểm dừng và cần gạt dừng/chạy trên bệ giữa. Thêm **bệ
 ngọc** (bệ gỗ cố định) cách điểm dừng N 4 m về phía bắc: dừng vòng quay đúng ở N (hoặc NW/NE, nhảy
-chéo) rồi dash sang. Trên bệ ngọc có bệ thờ Ngọc Trí Tuệ và một cần gạt dừng/chạy thứ hai để quay
+chéo) rồi dash sang. Bệ thờ Ngọc Trí Tuệ nằm ở phòng ẩn `24`. Trên bệ phía bắc có một cần gạt dừng/chạy thứ hai để quay
 về. Rương và hai Barrel thường ở đảo phải (Barrel lùi vào 3,5 m). Cầu tàu phải đứng trên
 một mỏm đá tách khỏi đảo phải bởi một vực 4,5 m, có cọc neo hai bờ: lối sang phòng ẩn `24`.
 

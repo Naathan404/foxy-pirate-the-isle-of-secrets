@@ -133,16 +133,22 @@ func _covers_player(sprite: Sprite3D, camera: Camera3D, probes: PackedVector3Arr
 		right = sprite.global_basis.x
 		up = sprite.global_basis.y
 	var center := sprite.global_position
-	var sprite_depth := -camera.to_local(center).z
+	var plane := Plane(right.cross(up).normalized(), center)
+	if sprite.billboard == BaseMaterial3D.BILLBOARD_DISABLED:
+		# Tilted character art can cross an upright fence even with its feet in front.
+		# Only fade that fence when the actor actually stands on its far side.
+		var camera_side := signf(plane.distance_to(camera.global_position))
+		if plane.distance_to(actor.global_position) * camera_side >= -DEPTH_MARGIN_METERS:
+			return false
 	for probe in probes:
-		if -camera.to_local(probe).z <= sprite_depth + DEPTH_MARGIN_METERS:
-			continue
 		var pixel := camera.unproject_position(probe)
 		var ray_origin := camera.project_ray_origin(pixel)
 		var ray_direction := camera.project_ray_normal(pixel)
-		var plane := Plane(right.cross(up).normalized(), center)
 		var intersection: Variant = plane.intersects_ray(ray_origin, ray_direction)
 		if intersection == null:
+			continue
+		# An upright or rotated card's center is not its depth at this screen pixel.
+		if -camera.to_local(probe).z <= -camera.to_local(intersection).z + DEPTH_MARGIN_METERS:
 			continue
 		var relative: Vector3 = intersection - center
 		var image_point := (

@@ -11,6 +11,9 @@ signal biome_hovered(index: int)
 signal biome_pressed(index: int)
 signal back_pressed
 
+const QUEST_RING_RADIUS_CELLS := 0.55
+const QUEST_RING_PULSES_PER_SECOND := 0.8
+const QUEST_RING_POINTS := 40
 const NO_BIOME := -1
 const HALF := 0.5
 const UNCHARTED_NAME := "???"
@@ -110,6 +113,8 @@ const SMALL_FONT_RATIO := 0.86
 @export_range(8, 64, 1) var name_font_size: int = 26
 @export_range(8, 40, 1) var detail_font_size: int = 17
 
+## Room scene ringed as the place a quest points at; empty for none.
+var highlight_room: String = ""
 var focused_index: int = NO_BIOME:
 	set(value):
 		focused_index = value
@@ -339,6 +344,7 @@ func _draw_rooms(biome: BiomeMapData, grid: Transform2D, alpha: float) -> void:
 			current_rect = rect
 	for caption: Array in captions:
 		_draw_room_caption(caption[0], caption[1], alpha)
+	_draw_quest_ring(biome, grid, alpha)
 	if current != null:
 		_draw_current(
 			current_rect,
@@ -347,6 +353,19 @@ func _draw_rooms(biome: BiomeMapData, grid: Transform2D, alpha: float) -> void:
 			current.marker,
 			_room_fill(biome, true) / room_fill_ratio
 		)
+
+
+## Pulsing rings around the room a quest points at, drawn even over uncharted water.
+func _draw_quest_ring(biome: BiomeMapData, grid: Transform2D, alpha: float) -> void:
+	var room := biome.find_room(highlight_room)
+	if room == null:
+		return
+	var center := grid * Vector2(room.cell)
+	var radius := grid.get_scale().x * QUEST_RING_RADIUS_CELLS
+	var pulse := fmod(_time() * QUEST_RING_PULSES_PER_SECOND, 1.0)
+	draw_arc(center, radius, 0.0, TAU, QUEST_RING_POINTS, _faded(highlight_color, alpha), 3.0, true)
+	var wave := _faded(Color(highlight_color, 1.0 - pulse), alpha)
+	draw_arc(center, radius * (1.0 + pulse), 0.0, TAU, QUEST_RING_POINTS, wave, 2.0, true)
 
 
 func _draw_visited_room(

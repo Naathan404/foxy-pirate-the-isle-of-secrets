@@ -17,7 +17,7 @@ phía boss bị **Cổng Ngọc Triều** chặn tới khi người chơi đặt
 | Bệ thờ | Phòng | Cờ | Cách tới |
 | --- | --- | --- | --- |
 | Ngọc Dũng Khí | `room_16` | `coral_valley_pearl_courage` | Bệ trồi lên khi Raid của phòng được dọn. Charm Tide Grapple nằm trong rương thưởng Raid. |
-| Ngọc Trí Tuệ | `room_23` | `coral_valley_pearl_wit` | Dừng bệ quay đúng chỗ rồi nhảy sang bệ ngọc |
+| Ngọc Trí Tuệ | `room_24` (ẩn) | `coral_valley_pearl_wit` | Dừng bệ quay của `23` đúng chỗ, móc qua mỏm đá cầu tàu sang `24` |
 | Ngọc Vực Sâu | `room_13` | `coral_valley_pearl_deep` | Ba cú Tide Grapple qua chuỗi đảo |
 | Ngọc Hàng Dạt | `room_25` | `coral_valley_pearl_wreckwash` | Góc tây nam xa nhất (`18 → 25`): bệ trồi lên khi Raid Đồn Hàng Dạt được dọn |
 | Ngọc Lò Rèn | `room_34` | `coral_valley_pearl_forge` | Góc bắc xa nhất (`11 → 32 → 33 → 34`): bệ trồi lên khi Raid Bãi Xỉ được dọn |

@@ -85,6 +85,18 @@ func is_open() -> bool:
 	return _phase != Phase.CLOSED
 
 
+## Opens the chart, dives into the room's biome and rings the room.
+func show_room(scene_path: String) -> bool:
+	if _phase != Phase.CLOSED or not _open():
+		return false
+	for index in _canvas.world_map.biomes.size():
+		if _canvas.world_map.biomes[index].find_room(scene_path) != null:
+			_canvas.highlight_room = scene_path
+			_tween.chain().tween_callback(_enter_biome.bind(index))
+			break
+	return true
+
+
 func _handle_open_input(event: InputEvent) -> bool:
 	if event.is_action_pressed(TOGGLE_ACTION):
 		_close()
@@ -146,6 +158,7 @@ func _close() -> void:
 
 func _finish_close() -> void:
 	_root.hide()
+	_canvas.highlight_room = ""
 	_phase = Phase.CLOSED
 	Input.mouse_mode = _previous_mouse_mode
 	get_node("/root/GameManager").exit_world_map()

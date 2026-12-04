@@ -28,6 +28,8 @@ const OBJECTIVE_FADE_PER_SECOND := 4.0
 ## Screen area above Foxy's feet that counts as her body when testing what the tracker covers.
 const WATCHED_HALF_EXTENTS_PIXELS := Vector2(40.0, 90.0)
 const TITLE_COLOR := "e8c07a"
+## The quest card stays out of the way while this tracker is on screen.
+const OBJECTIVE_GROUP := &"pico_objective"
 const DONE_COLOR := "8fae7a"
 const KEY_HEIGHT_PIXELS := 30
 const KEY_TEXTURES := {
@@ -236,6 +238,10 @@ func _render_objective() -> void:
 		lines.append(_objective_progress)
 	_objective.text = _with_key_images("\n".join(lines))
 	_objective_panel.visible = not lines.is_empty()
+	if _objective_panel.visible:
+		add_to_group(OBJECTIVE_GROUP)
+	elif is_in_group(OBJECTIVE_GROUP):
+		remove_from_group(OBJECTIVE_GROUP)
 
 
 func _is_watched_node_covered() -> bool:

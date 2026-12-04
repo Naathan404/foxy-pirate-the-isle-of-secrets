@@ -156,6 +156,7 @@ static func restore_world(
 		)
 	merchant.apply_save_data(payload.merchant)
 	notes.apply_save_data(payload.notes)
+	session.story_quests.restore(world.get("story_quests", {}))
 
 
 ## Applies saved progression to a freshly built Player. Order matters: weapons and
@@ -254,6 +255,7 @@ static func _capture_world(session: Node) -> Dictionary:
 		"gold": session.gold_wallet.get_balance(),
 		"death_recovery": session.death_recovery.get_save_data(),
 		"quest_board": session.quest_board.get_save_data(),
+		"story_quests": session.story_quests.get_save_data(),
 		"visited_rooms": Array(session.map_progress.get_visited_rooms()),
 		"current_room": session.map_progress.current_room,
 		"story_flags": flags,
@@ -523,6 +525,17 @@ static func _validate_world(value: Variant) -> String:
 				or not _is_vector(item.get("position"))
 			):
 				return "A boss reward is invalid."
+	# Saves written before quests existed have no record of them.
+	if world.has("story_quests"):
+		var quests: Variant = world.story_quests
+		if (
+			not quests is Dictionary
+			or not _is_text_array(quests.get("revealed"))
+			or not _is_text_array(quests.get("completed"))
+			or not quests.get("tracked", "") is String
+			or not _is_text_array(quests.get("unread", []))
+		):
+			return "Quest progress is invalid."
 	return _validate_quest_board(world.get("quest_board"))
 
 

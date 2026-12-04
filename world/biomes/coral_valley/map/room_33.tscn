@@ -27,6 +27,22 @@
 
 [ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
 
+[ext_resource type="Script" path="res://world/biomes/coral_valley/prison_forge/tortuga_cell_story.gd" id="cell_story"]
+[ext_resource type="Script" path="res://world/biomes/coral_valley/boss_arena/boss_cutscene_stage.gd" id="cutscene_stage"]
+[ext_resource type="Script" path="res://gameplay/npcs/base/npc_interaction_area.gd" id="door_area"]
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_stage.gd" id="esc_stage"]
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_ground_spawner.gd" id="esc_spawner"]
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_wave.gd" id="esc_wave"]
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_spawn_spec.gd" id="esc_spawn"]
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_lockdown.gd" id="esc_lock"]
+[ext_resource type="PackedScene" path="res://world/gimmick/raid/raid_boulder_gate.tscn" id="esc_gate"]
+[ext_resource type="PackedScene" path="res://world/gimmick/raid/ground_burst_effect.tscn" id="esc_burst"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/crab/crab.tscn" id="esc_crab"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/crab/elite_crab.tscn" id="esc_elite_crab"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/hermit_crab/hermit_crab.tscn" id="esc_hermit"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/coral_skeleton/coral_skeleton.tscn" id="esc_skeleton"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/barrel/barrel.tscn" id="esc_barrel"]
+
 [sub_resource type="Environment" id="Environment_bavan"]
 resource_local_to_scene = true
 background_mode = 1
@@ -173,6 +189,91 @@ shader_parameter/corridor_feather = 12.0
 shader_parameter/corridor_darkness = 0.18
 
 [sub_resource type="QuadMesh" id="RoomDarknessQuad"]
+
+[sub_resource type="BoxShape3D" id="PierBlockShape"]
+size = Vector3(11, 2.4, 0.4)
+
+[sub_resource type="BoxShape3D" id="DoorReach"]
+size = Vector3(7, 3, 2.4)
+
+[sub_resource type="BoxShape3D" id="EscapeArea"]
+size = Vector3(18, 5, 22)
+
+[sub_resource type="Resource" id="Escape_0_0"]
+script = ExtResource("esc_spawn")
+scene = ExtResource("esc_crab")
+anchor = 1
+offset_meters = Vector2(-6, 2)
+delay_seconds = 0
+
+[sub_resource type="Resource" id="Escape_0_1"]
+script = ExtResource("esc_spawn")
+scene = ExtResource("esc_crab")
+anchor = 1
+offset_meters = Vector2(6, 2)
+delay_seconds = 0.4
+
+[sub_resource type="Resource" id="Escape_0"]
+script = ExtResource("esc_wave")
+intent = "The jailers hear the lock: two crabs come in from the south corners."
+lead_in_seconds = 1.4
+spawns = Array[ExtResource("esc_spawn")]([SubResource("Escape_0_0"), SubResource("Escape_0_1")])
+
+[sub_resource type="Resource" id="Escape_1_0"]
+script = ExtResource("esc_spawn")
+scene = ExtResource("esc_barrel")
+anchor = 1
+offset_meters = Vector2(7, 5)
+delay_seconds = 0
+
+[sub_resource type="Resource" id="Escape_1_1"]
+script = ExtResource("esc_spawn")
+scene = ExtResource("esc_hermit")
+anchor = 1
+offset_meters = Vector2(-6, 0)
+delay_seconds = 0.5
+
+[sub_resource type="Resource" id="Escape_1_2"]
+script = ExtResource("esc_spawn")
+scene = ExtResource("esc_skeleton")
+anchor = 1
+offset_meters = Vector2(0, 3)
+delay_seconds = 1.0
+
+[sub_resource type="Resource" id="Escape_1"]
+script = ExtResource("esc_wave")
+intent = "Gunner and rushers: a barrel by the south rim covers a hermit crab and a skeleton."
+lead_in_seconds = 0.8
+spawns = Array[ExtResource("esc_spawn")]([SubResource("Escape_1_0"), SubResource("Escape_1_1"), SubResource("Escape_1_2")])
+
+[sub_resource type="Resource" id="Escape_2_0"]
+script = ExtResource("esc_spawn")
+scene = ExtResource("esc_elite_crab")
+is_elite = true
+anchor = 1
+offset_meters = Vector2(0, 2)
+delay_seconds = 0
+
+[sub_resource type="Resource" id="Escape_2_1"]
+script = ExtResource("esc_spawn")
+scene = ExtResource("esc_crab")
+anchor = 1
+offset_meters = Vector2(-5, -1)
+delay_seconds = 1.8
+
+[sub_resource type="Resource" id="Escape_2_2"]
+script = ExtResource("esc_spawn")
+scene = ExtResource("esc_skeleton")
+anchor = 1
+offset_meters = Vector2(5, 1)
+delay_seconds = 2.4
+
+[sub_resource type="Resource" id="Escape_2"]
+script = ExtResource("esc_wave")
+intent = "The turnkey captain: an elite crab in the middle of the yard with a crab beside Foxy."
+lead_in_seconds = 1.4
+spawns = Array[ExtResource("esc_spawn")]([SubResource("Escape_2_0"), SubResource("Escape_2_1"), SubResource("Escape_2_2")])
+
 
 [node name="room_33" unique_id=282791786 instance=ExtResource("1_base")]
 editor_description = "Prison Forge - Blubberbeard keeps Master Tortuga chained to this forge, hammering out weapons for his crew."
@@ -348,6 +449,7 @@ transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 4.4272814, -0.51122874,
 [node name="MasterTortuga" parent="." index="7" unique_id=638267606 instance=ExtResource("tortuga")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, -5)
 first_meeting = true
+serves_after_flag = &"tortuga_thanked"
 
 [node name="ForgeLight" type="OmniLight3D" parent="." index="8" unique_id=1953153279]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -6.4)
@@ -413,6 +515,106 @@ script = ExtResource("announcement")
 title = "THE PRISON FORGE"
 subtitle = "Special room · someone is chained to the anvil"
 accent = Color(1, 0.6, 0.28, 1)
+
+[node name="CellDoor" type="Node3D" parent="."]
+editor_description = "Closes the gap between the side bars until Foxy unlocks it with the jailer's key. Cannot be broken."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, -1.8)
+
+[node name="West" parent="CellDoor" instance=ExtResource("bars")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 0, 0)
+
+[node name="East" parent="CellDoor" instance=ExtResource("bars")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 0, 0)
+
+[node name="EndWest" parent="CellDoor" instance=ExtResource("bars")]
+editor_description = "Closes the way round the end of the old bars from the west pier."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.1, 0, 0)
+
+[node name="EndEast" parent="CellDoor" instance=ExtResource("bars")]
+editor_description = "Closes the way round the end of the old bars from the east pier."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.1, 0, 0)
+
+[node name="PierBlock" type="StaticBody3D" parent="CellDoor"]
+editor_description = "Keeps the north edge of both piers from leading round the cell while it is shut."
+collision_mask = 0
+
+[node name="West" type="CollisionShape3D" parent="CellDoor/PierBlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 1.2, 0)
+shape = SubResource("PierBlockShape")
+
+[node name="East" type="CollisionShape3D" parent="CellDoor/PierBlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 1.2, 0)
+shape = SubResource("PierBlockShape")
+
+[node name="CellLock" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, -0.7)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("door_area")
+prompt_height = 2.6
+prompt_text = "Locked"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CellLock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("DoorReach")
+
+[node name="TalkMark" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0.6)
+
+[node name="CutsceneStage" type="Node" parent="."]
+script = ExtResource("cutscene_stage")
+
+[node name="EscapeGateWest" parent="." instance=ExtResource("esc_gate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.7, 0.1, 0)
+
+[node name="EscapeGateEast" parent="." instance=ExtResource("esc_gate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.7, 0.1, 0)
+
+[node name="Escape" type="Node3D" parent="."]
+
+[node name="Stage" type="Node3D" parent="Escape" node_paths=PackedStringArray("activation_area", "spawner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 3)
+script = ExtResource("esc_stage")
+stage_id = &"tortuga_cell_freed"
+required_flag = &"tortuga_cell_opened"
+activation_area = NodePath("EntryArea")
+spawner = NodePath("../Spawner")
+waves = Array[ExtResource("esc_wave")]([SubResource("Escape_0"), SubResource("Escape_1"), SubResource("Escape_2")])
+
+[node name="EntryArea" type="Area3D" parent="Escape/Stage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Escape/Stage/EntryArea"]
+shape = SubResource("EscapeArea")
+
+[node name="Spawner" type="Node3D" parent="Escape" node_paths=PackedStringArray("spawn_ground")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 4)
+script = ExtResource("esc_spawner")
+spawn_effect_scene = ExtResource("esc_burst")
+spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")
+minimum_spacing = 3.0
+minimum_player_distance = 4.0
+spawn_extents_meters = Vector2(20, 14)
+wake_sleeping_enemies = true
+
+[node name="Lockdown" type="Node" parent="Escape" node_paths=PackedStringArray("room", "stages", "gates")]
+script = ExtResource("esc_lock")
+room = NodePath("../..")
+stages = [NodePath("../Stage")]
+gates = [NodePath("../../EscapeGateWest"), NodePath("../../EscapeGateEast")]
+victory_subtitle = "The forge is quiet."
+
+[node name="CellStory" type="Node" parent="." node_paths=PackedStringArray("tortuga", "door", "lock", "stage", "talk_mark", "raid")]
+script = ExtResource("cell_story")
+tortuga = NodePath("../MasterTortuga")
+door = NodePath("../CellDoor")
+lock = NodePath("../CellLock")
+stage = NodePath("../CutsceneStage")
+talk_mark = NodePath("../TalkMark")
+raid = NodePath("../Escape/Lockdown")
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

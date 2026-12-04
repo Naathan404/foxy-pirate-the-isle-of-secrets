@@ -44,6 +44,8 @@
 
 [ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
 
+[ext_resource type="Script" path="res://world/biomes/coral_valley/prison_forge/chief_jailer.gd" id="chief_jailer"]
+
 [sub_resource type="Environment" id="Environment_apk84"]
 resource_local_to_scene = true
 background_mode = 1
@@ -233,6 +235,7 @@ enemies_left_to_start = 1
 [sub_resource type="Resource" id="Siege_2_0"]
 script = ExtResource("ns")
 scene = ExtResource("new_H")
+is_elite = true
 anchor = 1
 offset_meters = Vector2(0, 11)
 
@@ -630,6 +633,13 @@ title = "SLAG BEACH"
 subtitle = "Danger · mind the vents between the waves"
 accent = Color(1, 0.42, 0.3, 1)
 quiet_after = NodePath("../Siege/Lockdown")
+
+[node name="ChiefJailer" type="Node" parent="." node_paths=PackedStringArray("room", "stage", "spawner")]
+editor_description = "The elite of the last wave carries the key to Tortuga's cell."
+script = ExtResource("chief_jailer")
+room = NodePath("..")
+stage = NodePath("../Siege/Stage")
+spawner = NodePath("../Siege/Spawner")
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

@@ -38,6 +38,11 @@ directories/dch_directory={
 "silas": "res://dialog/npcs/silas/silas.dch"
 }
 directories/dtl_directory={
+"cell_locked": "res://dialog/npcs/master_tortuga/cell_locked.dtl",
+"cell_meeting": "res://dialog/npcs/master_tortuga/cell_meeting.dtl",
+"cell_meeting_with_key": "res://dialog/npcs/master_tortuga/cell_meeting_with_key.dtl",
+"cell_thanks": "res://dialog/npcs/master_tortuga/cell_thanks.dtl",
+"cell_thanks_with_blueprint": "res://dialog/npcs/master_tortuga/cell_thanks_with_blueprint.dtl",
 "farewell": "res://dialog/npcs/silas/timelines/farewell.dtl",
 "farewell_charms": "res://dialog/npcs/silas/timelines/farewell_charms.dtl",
 "farewell_curses": "res://dialog/npcs/silas/timelines/farewell_curses.dtl",
@@ -45,6 +50,7 @@ directories/dtl_directory={
 "farewell_purse": "res://dialog/npcs/silas/timelines/farewell_purse.dtl",
 "farewell_return": "res://dialog/npcs/silas/timelines/farewell_return.dtl",
 "first_meeting": "res://dialog/npcs/silas/timelines/first_meeting.dtl",
+"forge_farewell": "res://dialog/npcs/master_tortuga/forge_farewell.dtl",
 "greeting": "res://dialog/npcs/mushroom/timelines/greeting.dtl",
 "greeting_bottles": "res://dialog/npcs/silas/timelines/greeting_bottles.dtl",
 "greeting_charms": "res://dialog/npcs/silas/timelines/greeting_charms.dtl",
