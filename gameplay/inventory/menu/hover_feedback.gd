@@ -105,11 +105,13 @@ func _settle(seconds: float) -> void:
 	_kill()
 	var lifted := _hovered and not _is_disabled()
 	var tint := hover_tint if lifted else Color.WHITE
-	tint.a = target.modulate.a
 	_tween = create_tween().set_parallel()
 	_tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_tween.tween_property(target, "scale", Vector2.ONE * (hover_scale if lifted else 1.0), seconds)
-	_tween.tween_property(target, "modulate", tint, seconds)
+	# Reveal and slide effects own alpha; hover must not restore an earlier fade value.
+	_tween.tween_property(target, "modulate:r", tint.r, seconds)
+	_tween.tween_property(target, "modulate:g", tint.g, seconds)
+	_tween.tween_property(target, "modulate:b", tint.b, seconds)
 
 
 func _update_pivot() -> void:
