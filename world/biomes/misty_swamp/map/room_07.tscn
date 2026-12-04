@@ -1,15 +1,14 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/base_scenes/base_vertical_room.tscn" id="1_base"]
-[ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/misty_swamp_vertical_ground_variant_01.tres" id="ground_variant"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/base_scenes/base_medium_room.tscn" id="1_base"]
+[ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/misty_swamp_medium_ground_variant_01.tres" id="ground_variant"]
 
 [node name="room_07" instance=ExtResource("1_base")]
-editor_description = "07 — Hành Lang Đước | Trung gian"
-open_exits = 5
+editor_description = "07 — Hốc Đước Phát Sáng | Secret"
+metadata/room_role = "Secret"
+open_exits = 1
 up_destination_scene = "res://world/biomes/misty_swamp/map/room_06.tscn"
 up_destination_trigger_id = &"down"
-down_destination_scene = "res://world/biomes/misty_swamp/map/room_08.tscn"
-down_destination_trigger_id = &"up"
 
 [node name="Sprite3D" parent="Environment/BaseGround"]
 material_override = ExtResource("ground_variant")

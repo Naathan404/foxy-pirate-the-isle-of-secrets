@@ -5,11 +5,11 @@
 
 [node name="room_21" instance=ExtResource("1_base")]
 editor_description = "21 — Lều Ếch Phù Thủy | NPC / Shop"
-open_exits = 9
-up_destination_scene = "res://world/biomes/misty_swamp/map/room_13.tscn"
-up_destination_trigger_id = &"down"
-left_destination_scene = "res://world/biomes/misty_swamp/map/room_22.tscn"
-left_destination_trigger_id = &"right"
+open_exits = 6
+right_destination_scene = "res://world/biomes/misty_swamp/map/room_38.tscn"
+right_destination_trigger_id = &"left"
+down_destination_scene = "res://world/biomes/misty_swamp/map/room_41.tscn"
+down_destination_trigger_id = &"up"
 
 [node name="Sprite3D" parent="Environment/BaseGround"]
 material_override = ExtResource("ground_variant")

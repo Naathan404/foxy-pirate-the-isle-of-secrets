@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/base_scenes/base_large_room.tscn" id="1_base"]
+[ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/misty_swamp_large_ground_variant_02.tres" id="ground_variant"]
+
+[node name="room_37" instance=ExtResource("1_base")]
+editor_description = "37 — Raid Bến Nấm Độc | Raid"
+open_exits = 12
+left_destination_scene = "res://world/biomes/misty_swamp/map/room_13.tscn"
+left_destination_trigger_id = &"right"
+down_destination_scene = "res://world/biomes/misty_swamp/map/room_38.tscn"
+down_destination_trigger_id = &"up"
+metadata/room_role = "Raid"
+
+[node name="Sprite3D" parent="Environment/BaseGround"]
+material_override = ExtResource("ground_variant")
+
+[editable path="Environment/BaseGround"]

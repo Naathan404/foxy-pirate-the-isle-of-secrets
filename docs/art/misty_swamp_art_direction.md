@@ -6,7 +6,7 @@ dụng gameplay và mép đất trong điều kiện sương mù.
 
 Ground Misty đã được gắn vào cả Large, Medium, phòng dọc và phòng ngang.
 Mốc bố cục để dựng art là [layout Misty hiện tại](../world/misty_swamp_layout.md):
-35 phòng, 14 trung gian, 4 Gimmick ở 02, 14, 24, 28 và 17 phòng đặc thù còn lại.
+45 phòng, 17 trung gian, 4 Gimmick ở 02, 14, 24, 28 và 24 phòng đặc thù còn lại.
 Giữ nguyên các kết nối, hướng từ phải sang trái, checkpoint đầu và tuyến boss
 ngoằn nghèo khi dựng art.
 
@@ -184,19 +184,20 @@ xuất hiện có sàn đỡ, đóng mở cửa hoạt động.
 Đã xáo một lần khi dựng map rồi lưu material trực tiếp trong scene; không có
 random texture lúc chạy game, đổi phòng, tải save hoặc New Game. Các phòng dùng
 bản gốc kế thừa material mặc định của base. Phân bổ này chỉ áp dụng Large/Medium;
-bốn phòng ngang/dọc dùng bộ riêng trong bảng bên dưới.
+hai phòng ngang/dọc còn lại dùng bộ riêng trong bảng bên dưới.
 
-25 Large dùng mỗi mẫu 5 lần; 6 Medium dùng bản gốc 2 lần và mỗi mẫu mới 1 lần.
+Sau triển khai layout V2 có 36 Large và 7 Medium. Các mẫu được gán cố định,
+bao gồm 07 đổi từ dọc sang Medium, 09 đổi từ ngang sang Large và 10 phòng mới.
 Hai phòng Large/Medium nối trực tiếp không dùng cùng texture. Material biến thể
 dùng chung shader, mask, bóng mây và giữ đúng tỉ lệ UV của từng kích thước;
 va chạm, cửa nối, camera và vị trí object không thay đổi.
 
 | Mẫu | Texture trong `assets/sprites/biomes/misty_swamp/ground/` | Phòng Large/Medium |
 | --- | --- | --- |
-| Gốc v3 | `misty_swamp_large_ground_v3.png` | 02, 08, 11, 19, 25, 27, 32 |
-| Mẫu 1 | `misty_swamp_ground_variant_01.png` | 03, 18, 20, 23, 28, 31 |
-| Mẫu 2 | `misty_swamp_ground_variant_02.png` | 00, 04, 12, 14, 26, 34 |
-| Mẫu 3 | `misty_swamp_ground_variant_03.png` | 05, 13, 17, 22, 30, 33 |
+| Gốc v3 | `misty_swamp_large_ground_v3.png` | 02, 08, 11, 19, 25, 27, 32, 38 |
+| Mẫu 1 | `misty_swamp_ground_variant_01.png` | 03, 07, 18, 20, 23, 28, 31, 36, 40, 43 |
+| Mẫu 2 | `misty_swamp_ground_variant_02.png` | 00, 04, 09, 12, 14, 26, 34, 37, 39, 41, 44 |
+| Mẫu 3 | `misty_swamp_ground_variant_03.png` | 05, 13, 17, 22, 30, 33, 35, 42 |
 | Mẫu 4 | `misty_swamp_ground_variant_04.png` | 06, 10, 16, 21, 24, 29 |
 
 Đã chạy tám phòng đại diện 03, 00, 05, 06 (Large) và 23, 34, 33, 10 (Medium)
@@ -207,14 +208,15 @@ khi thoát editor như trước; không coi bước import là kiểm tra hoàn 
 
 ### Texture cố định cho phòng ngang và dọc
 
-Bốn ảnh được tạo bằng ImageGen theo cùng bảng màu nền v3; mỗi phòng dùng một
-material riêng, lưu cố định trong scene, không random khi load map.
+Bốn ảnh được tạo bằng ImageGen theo cùng bảng màu nền v3. Trong layout V2 chỉ
+01 còn dùng ground ngang và 15 dùng ground dọc; 07 / 09 đã chuyển sang Medium / Large.
+Các ảnh ngang 2 và dọc 1 vẫn giữ làm asset dự phòng. Ground gán cố định, không random khi load map.
 
 | Phòng | Mẫu | Texture trong `assets/sprites/biomes/misty_swamp/ground/` |
 | --- | --- | --- |
 | 01 | Ngang 1, hai vũng dài hai bên | `misty_swamp_horizontal_ground_variant_01.png` |
-| 09 | Ngang 2, vũng cong và vũng bầu dục lệch nhau | `misty_swamp_horizontal_ground_variant_02.png` |
-| 07 | Dọc 1, hai vũng dài lệch hai bên | `misty_swamp_vertical_ground_variant_01.png` |
+| Dự phòng (09 cũ) | Ngang 2, vũng cong và vũng bầu dục lệch nhau | `misty_swamp_horizontal_ground_variant_02.png` |
+| Dự phòng (07 cũ) | Dọc 1, hai vũng dài lệch hai bên | `misty_swamp_vertical_ground_variant_01.png` |
 | 15 | Dọc 2, vũng bầu dục trên và vũng cong dưới | `misty_swamp_vertical_ground_variant_02.png` |
 
 Ảnh ngang có kích thước 1774 × 887; ảnh dọc 887 × 1774. Material cùng tên nằm ở

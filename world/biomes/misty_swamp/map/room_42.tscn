@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/base_scenes/base_large_room.tscn" id="1_base"]
+[ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/misty_swamp_large_ground_variant_03.tres" id="ground_variant"]
+
+[node name="room_42" instance=ExtResource("1_base")]
+editor_description = "42 — Lều Người Hái Thuốc | NPC / Shop"
+open_exits = 6
+right_destination_scene = "res://world/biomes/misty_swamp/map/room_39.tscn"
+right_destination_trigger_id = &"left"
+down_destination_scene = "res://world/biomes/misty_swamp/map/room_16.tscn"
+down_destination_trigger_id = &"up"
+metadata/room_role = "NPC / Shop"
+
+[node name="Sprite3D" parent="Environment/BaseGround"]
+material_override = ExtResource("ground_variant")
+
+[editable path="Environment/BaseGround"]

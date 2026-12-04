@@ -5,9 +5,9 @@
 
 [node name="room_20" instance=ExtResource("1_base")]
 editor_description = "20 — Vườn Dược Đầm Lầy | Tài nguyên"
-open_exits = 12
-left_destination_scene = "res://world/biomes/misty_swamp/map/room_16.tscn"
-left_destination_trigger_id = &"right"
+open_exits = 5
+up_destination_scene = "res://world/biomes/misty_swamp/map/room_39.tscn"
+up_destination_trigger_id = &"down"
 down_destination_scene = "res://world/biomes/misty_swamp/map/room_12.tscn"
 down_destination_trigger_id = &"up"
 

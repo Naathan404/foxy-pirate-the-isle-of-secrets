@@ -5,11 +5,11 @@
 
 [node name="room_16" instance=ExtResource("1_base")]
 editor_description = "16 — Ngã Ba Đom Đóm | Trung gian"
-open_exits = 14
+open_exits = 13
 down_destination_scene = "res://world/biomes/misty_swamp/map/room_15.tscn"
 down_destination_trigger_id = &"up"
-right_destination_scene = "res://world/biomes/misty_swamp/map/room_20.tscn"
-right_destination_trigger_id = &"left"
+up_destination_scene = "res://world/biomes/misty_swamp/map/room_42.tscn"
+up_destination_trigger_id = &"down"
 left_destination_scene = "res://world/biomes/misty_swamp/map/room_17.tscn"
 left_destination_trigger_id = &"right"
 
