@@ -287,9 +287,12 @@ func _prewarm_effects(hidden_at: Vector3, size: float) -> void:
 	_spawn_ground_decal("PrewarmCrater", PROPS_SHEET, hidden_at, size, 0.0, 6)
 	spawn_move_dust(hidden_at + Vector3.DOWN, Vector3.BACK)
 	var dust := create_dust_emitter()
-	var warning := create_slam_warning(size)
+	# Copies only: create_slam_warning() would take over the boss's live warning circle.
+	var warning := _slam_warning.duplicate() as Node3D
+	boss.add_child(warning)
 	var embers := aura.duplicate() as CPUParticles3D
 	boss.add_child(embers)
+	warning.scale = Vector3.ONE * size
 	for node: Node3D in [dust, warning, embers]:
 		node.top_level = true
 		node.global_position = hidden_at
