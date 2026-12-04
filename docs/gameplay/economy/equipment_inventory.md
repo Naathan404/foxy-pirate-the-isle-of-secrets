@@ -23,6 +23,11 @@ mục 28 px. Các nhãn có override trong scene (giá, nguyên liệu, mô tả
 so sánh Forge) cũng tăng tương ứng; phần mô tả dài và chỉ số giữ vùng cuộn.
 Nút mua nhanh Silas dùng chữ 21 px trong hàng cao tối thiểu 32 px.
 
+Khung chi tiết Silas tách họa tiết la bàn và nền giấy để nâng ảnh item lên trên,
+mở rộng nền thông tin từ y=170 đến y=642. Vùng mô tả/hiệu ứng cao 176 px và vẫn
+cuộn với nội dung dài; tên và hai nhãn nằm phía trên. Cụm mua/bán, chọn số lượng,
+giá và thông báo giao dịch giữ nguyên vị trí, tách khỏi vùng cuộn.
+
 Các cụm chữ sát nhau dùng `VBoxContainer` để tính chiều cao từ font thật:
 `Summary`, `SkillContent` ở Weapon và `Detail/Footer`
 ở Inventory, cùng `DetailHeading` trong `journal_detail.tscn` của Journal. Tên/trạng thái cách nhau 6–8 px;

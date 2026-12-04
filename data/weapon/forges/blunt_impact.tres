@@ -6,11 +6,10 @@
 script = ExtResource("1_forge")
 forge_id = &"blunt_impact"
 display_name = "Blunt Impact"
-description = "Damage +15%, Critical Rate -5 pp, Knockback +20%, Stagger +20%"
-forge_group = 0
+description = "Damage +15%, Critical Rate -5%, Knockback +20%, Stagger +20%"
 acquisition_source = &"blacksmith"
 drop_weight = 5.0
 damage_multiplier = 1.15
 critical_rate_bonus = -0.05
-knockback_multiplier = 1.2
 stagger_multiplier = 1.2
+knockback_multiplier = 1.2

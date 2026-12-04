@@ -377,10 +377,7 @@ func _show_forge(forge: WeaponForge) -> void:
 		var effect := (
 			InventoryMenuFormat.signed(value)
 			if field == "flat_damage"
-			else (
-				InventoryMenuFormat.signed((value - neutral) * PERCENT_SCALE)
-				+ (" pp" if additive else "%")
-			)
+			else (InventoryMenuFormat.signed((value - neutral) * PERCENT_SCALE) + "%")
 		)
 		var benefit := value - neutral
 		if field in COST_FORGE_FIELDS:

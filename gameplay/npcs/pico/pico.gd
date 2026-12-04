@@ -10,6 +10,8 @@ const SHEET_FRAMES := 2
 const GROUND_ART_BOUNDS := Rect2i(183, 18, 558, 854)
 const WING_ART_BOUNDS := Rect2i(72, 56, 765, 767)
 const FLIGHT_ARC_METERS := 2.8
+## Caps the height compensation of the upright art under a very steep camera.
+const MIN_UPRIGHT_FACING := 0.5
 const GROUND_CLEARANCE_METERS := 0.04
 const GROUND_RAY_UP_METERS := 8.0
 const GROUND_RAY_DOWN_METERS := 24.0
@@ -151,7 +153,7 @@ func _update_art() -> void:
 	if camera == null:
 		return
 	_sprite.basis = (
-		camera.global_basis
+		_get_upright_basis(camera)
 		* Basis(Vector3.BACK, angle)
 		* Basis.from_scale(Vector3(1.0, vertical_scale, 1.0))
 	)
@@ -167,6 +169,18 @@ func _update_art() -> void:
 		_sprite.position.y += (
 			sin(_clock * WING_BEATS_PER_SECOND * TAU) * HOVER_BOB_METERS * bob_weight
 		)
+
+
+## Stands the art on the ground, turned to the camera. A card leaning back with the camera
+## would push Pico's head into upright scenery behind him; the stretch keeps the same height
+## on screen.
+func _get_upright_basis(camera: Camera3D) -> Basis:
+	var right := camera.global_basis.x
+	right.y = 0.0
+	right = right.normalized()
+	var facing := right.cross(Vector3.UP)
+	var stretch := 1.0 / maxf(camera.global_basis.y.dot(Vector3.UP), MIN_UPRIGHT_FACING)
+	return Basis(right, Vector3.UP * stretch, facing)
 
 
 func _fly_step(progress: float, origin: Vector3, destination: Vector3) -> void:

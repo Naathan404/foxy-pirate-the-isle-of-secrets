@@ -1121,11 +1121,20 @@ text = "DEBUG:"
 [node name="DebugGrantAllCharms" type="Button" parent="TestHUD" unique_id=2141078827]
 offset_left = 813.99994
 offset_top = 692.0
-offset_right = 953.99994
+offset_right = 983.99994
 offset_bottom = 723.0
 scale = Vector2(0.7, 0.7)
 mouse_default_cursor_shape = 2
 text = "Grant All Charms"
+
+[node name="DebugGrantAllWeapons" type="Button" parent="TestHUD"]
+offset_left = 941.0
+offset_top = 692.0
+offset_right = 1111.0
+offset_bottom = 723.0
+scale = Vector2(0.7, 0.7)
+mouse_default_cursor_shape = 2
+text = "Grant All Weapons"
 
 [node name="HP" type="Label" parent="TestHUD" unique_id=700755012]
 visible = false

@@ -16,7 +16,7 @@
 [ext_resource type="Resource" uid="uid://c8qmnr7cm6o2u" path="res://data/items/materials/gunpowder_bag.tres" id="gunpowder_bag"]
 [ext_resource type="Resource" uid="uid://bsy5osltvxael" path="res://data/items/materials/hard_stone.tres" id="hard_stone"]
 [ext_resource type="Resource" uid="uid://i1gxkya5r3py" path="res://data/weapon/weapon_meteor_staff.tres" id="meteor_staff"]
-[ext_resource type="Resource" path="res://data/weapon/weapon_shotgun.tres" id="shotgun"]
+[ext_resource type="Resource" uid="uid://dv4qf7hldb1oq" path="res://data/weapon/weapon_shotgun.tres" id="shotgun"]
 [ext_resource type="Resource" uid="uid://mhr3jnw8jpft" path="res://data/items/materials/skeleton_bone.tres" id="skeleton_bone"]
 [ext_resource type="Resource" uid="uid://btgw3svx2w1ro" path="res://data/items/materials/snow_ghost_cloak.tres" id="snow_ghost_cloak"]
 [ext_resource type="Resource" uid="uid://bt21m2gguymn5" path="res://data/items/materials/venom_vibe.tres" id="venom_vine"]
@@ -24,7 +24,7 @@
 [sub_resource type="Resource" id="ForgeCrab"]
 script = ExtResource("3_ingredient")
 item = ExtResource("7_crab")
-amount = 2
+amount = 4
 
 [sub_resource type="Resource" id="ForgeHermitShell"]
 script = ExtResource("3_ingredient")

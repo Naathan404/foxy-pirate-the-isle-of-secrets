@@ -290,7 +290,7 @@ Bộ nguyên liệu có sẵn để ghép dấu ấn:
 | room_09 | Quiz, `tide_flats` | Bãi sao biển: 12 sao biển vẽ trên nền quanh một hồ ở đảo phải (phòng không có quái sao biển) |
 | room_18 | Raid (hai đảo), `coral_rubble`, nước rạn chìm | Rừng rong khổng lồ: 4 rong scale 1,4–1,6 ở góc tây bắc đảo trái |
 | room_23 | Quiz, `ripple` + `wrack_line` | Tảng đá phủ san hô: đá lớn không phá được, hai khóm san hô mọc trên đỉnh |
-| room_07 | Trại Cuối Bờ (lửa trại 3, Silas), `ripple` + `wrack_line` | Đường đèn lồng từ cầu tàu tây sang đông, sân lửa trại, hai xác thuyền mắc cạn phía bắc, quầy Silas, ánh hoàng hôn |
+| room_07 | Trại Cuối Bờ (lửa trại 3, Silas), `ripple` + `wrack_line` | Chợ đen dưới trăng: ba lều lái buôn, thùng hàng lậu, giá Charm, đống lều sập, dây đèn lồng nhiều màu, thảm trải trước quầy, vũng sáng vàng/ngọc/tím, đom đóm và sương thấp; vẫn giữ đường đèn lồng, sân lửa trại và hai xác thuyền phía bắc. Dựng trong `objects/last_camp_market.tscn` + `effects/night_market_dressing.gd` (thùng chỉ để trang trí, không đập được) |
 | room_08 | Boss, Bãi thường, `rock_shelf` + `wrack_line` | Đấu trường giữa biển: hai vòng cột đá, tảng đá và rêu khổng lồ vẽ tay đứng dưới nước bao quanh đảo, cầu gãy khi vào trận, biển đổi màu theo phase |
 | room_19 | NPC, Rừng dừa, `dunes` | Lùm cọ che chỗ Silas đứng, lá cọ và dừa rụng quanh quầy |
 | room_10 | Raid (2 đợt, không thưởng) giữ tài nguyên dừa, Rừng dừa, `ripple`, biển đỏ | Đống dừa rụng bên hai khúc gỗ ở góc đông bắc |

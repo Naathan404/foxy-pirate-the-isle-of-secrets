@@ -95,7 +95,6 @@ script = ExtResource("1_epx0i")
 icon = ExtResource("1_tjtgk")
 description = "A balanced starter blade with close-range combos and frequent critical hits. Chain three cuts into a heavy finisher. Stand still to aim its returning throw."
 critical_rate = 0.18
-critical_damage_multiplier = 1.75
 stagger_damage = 16.0
 normal_attack = SubResource("Resource_nasaw")
 secondary_attack = SubResource("Resource_throw")

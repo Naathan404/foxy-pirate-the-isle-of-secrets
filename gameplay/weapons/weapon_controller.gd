@@ -1,4 +1,4 @@
-# gdlint: disable=max-public-methods
+# gdlint: disable=max-public-methods,max-file-lines
 # Public combat and collection entrypoints remain compatible with existing gameplay callers.
 class_name WeaponController
 extends Node
@@ -40,6 +40,7 @@ var chaos: ChaosComponent
 var magazine := WeaponMagazine.new()
 # Giảm cooldown cả những vũ khí không được trang bị
 var _owned: Array[WeaponInstance] = []
+var _debug_collection = preload("res://gameplay/weapons/debug_weapon_collection.gd").new()
 # Hiệu ứng vũ khí đang trang bị
 var _effect: WeaponEffect
 # Scene đòn đánh hiện tại
@@ -146,9 +147,11 @@ func equip(weapon: WeaponInstance) -> bool:
 	if weapon_changed_now:
 		_reset_weapon_chaos()
 	reset_combo()
-	if not _owned.has(weapon):
-		_owned.append(weapon)
-	_mark_weapon_owned(weapon)
+	if not _debug_collection.weapons.has(weapon):
+		if not _owned.has(weapon):
+			_owned.append(weapon)
+		_mark_weapon_owned(weapon)
+		_debug_collection.persistent_equipped = weapon
 	if is_instance_valid(_effect):
 		_effect.actor = actor
 		_effect.weapon = weapon
@@ -180,7 +183,22 @@ func get_aim_mode(action: StringName = &"normal") -> AttackData.AimMode:
 
 ## Return a snapshot of the owned collection, without exposing its mutable array.
 func get_owned_weapons() -> Array[WeaponInstance]:
-	return _owned.duplicate()
+	return _debug_collection.available_weapons(_owned)
+
+
+## Temporary instances never change collection ownership or blueprint progression.
+func debug_set_all_weapons(granted: bool) -> void:
+	_debug_collection.set_granted(self, granted)
+
+
+func debug_all_weapons_granted() -> bool:
+	return _debug_collection.enabled
+
+
+func get_persistent_equipped_weapon() -> WeaponInstance:
+	if not _debug_collection.weapons.has(equipped):
+		return equipped
+	return _debug_collection.get_persistent_equipped(_owned)
 
 
 func is_blueprint_unlocked(weapon_id: StringName) -> bool:
@@ -801,6 +819,8 @@ func _physics_process(delta: float) -> void:
 	if get_node("/root/HitstopController").is_frozen(actor):
 		return
 	for weapon: WeaponInstance in _owned:
+		weapon.advance(delta)
+	for weapon: WeaponInstance in _debug_collection.weapons:
 		weapon.advance(delta)
 	if equipped != null:
 		magazine.tick(equipped, delta, busy)

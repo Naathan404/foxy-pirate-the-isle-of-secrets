@@ -14,6 +14,7 @@ enum State { PLAYING, INVENTORY, TRANSITION, PAUSE_MENU, WORLD_MAP, REST_MENU, F
 
 const TRANSITION_OVERLAY := preload("res://ui/scene_transition.tscn")
 const PLAYER_SCENE_STATE := preload("res://core/autoload/player_scene_state.gd")
+const DEATH_RECOVERY := preload("res://gameplay/economy/death_gold_recovery.gd")
 const SAVE_DIRECTORY := "user://saves"
 const SAVE_SLOT_COUNT := 3
 const BIOMES_ROOT := "res://world/biomes/"
@@ -28,6 +29,7 @@ var fallback_rest_scene: String = "res://world/biomes/hub/map/castaway_cove.tscn
 var player: Player
 var inventory: Inventory
 var gold_wallet: GoldWallet = GoldWallet.new()
+var death_recovery: Node
 var quest_board := QuestBoardProgress.new()
 var map_progress: MapProgress = MapProgress.new()
 var state: State = State.PLAYING
@@ -68,6 +70,10 @@ func _ready() -> void:
 	add_child(_transition_overlay)
 	_fade_rect = _transition_overlay.get_node("Fade") as ColorRect
 	_loading_screen = _transition_overlay.get_node("LoadingScreen") as VoyageLoadingScreen
+	death_recovery = DEATH_RECOVERY.new()
+	death_recovery.name = "DeathGoldRecovery"
+	add_child(death_recovery)
+	death_recovery.setup(self)
 	set_process(false)
 
 
@@ -254,7 +260,9 @@ func start_new_game(scene_path: String) -> bool:
 	reset_session()
 	_get_merchant_progress().reset_progress()
 	_get_note_progress().reset_progress()
-	return change_scene(scene_path)
+	# The outgoing Player may still exist, but none of its progress belongs to the new run.
+	_request_scene_transition(scene_path, false, &"", false)
+	return true
 
 
 func has_story_flag(flag: StringName) -> bool:
@@ -297,6 +305,7 @@ func return_to_main_menu() -> bool:
 ## Forgets the in-memory run (wallet, explored rooms, room changes, latest rest, story
 ## flags, boss encounters, debug grants). Saved files are untouched.
 func reset_session() -> void:
+	death_recovery.reset()
 	gold_wallet = GoldWallet.new()
 	quest_board.restore(QuestBoardProgress.UNREPAIRED)
 	map_progress = MapProgress.new()
@@ -337,15 +346,23 @@ func change_scene(scene_path: String, destination_trigger_id: StringName = &"") 
 
 ## `respawn` restores progress but starts the new Player at full health and stamina.
 func _request_scene_transition(
-	scene_path: String, respawn: bool, destination_trigger_id: StringName = &""
+	scene_path: String,
+	respawn: bool,
+	destination_trigger_id: StringName = &"",
+	carry_player_progress: bool = true
 ) -> void:
 	_transition_pending = true
 	# Leave the current physics/animation callback before pausing or freeing its scene.
-	_transition_scene.call_deferred(scene_path, respawn, destination_trigger_id)
+	_transition_scene.call_deferred(
+		scene_path, respawn, destination_trigger_id, carry_player_progress
+	)
 
 
 func _transition_scene(
-	scene_path: String, respawn: bool, destination_trigger_id: StringName
+	scene_path: String,
+	respawn: bool,
+	destination_trigger_id: StringName,
+	carry_player_progress: bool
 ) -> void:
 	var load_payload := _pending_load
 	_pending_load = {}
@@ -389,8 +406,8 @@ func _transition_scene(
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 	var player_state: RefCounted
-	# A loaded game replaces the whole run, so nothing is carried over from this Player.
-	if is_instance_valid(player) and load_payload.is_empty():
+	# New Game and Continue replace progress; ordinary travel and respawn carry it over.
+	if carry_player_progress and is_instance_valid(player) and load_payload.is_empty():
 		player_state = PLAYER_SCENE_STATE.new()
 		player_state.capture(player)
 	var error: Error = load_error

@@ -1,0 +1,4 @@
+Tool: built-in image_gen; transparent_background=true.
+Output: assets/sprites/items/death_gold_bag.png
+
+Create a single production game sprite on a genuinely transparent background: a small fallen pirate coin pouch, stout burgundy-brown leather drawstring bag resting on its flat base, a loose rope neck, three gold coins peeking out and two gold coins nestled against its front. Hand painted storybook pirate action RPG art, thick irregular warm near-black ink outlines, broad readable shapes, warm ochre gold highlights, muted wine brown shadows, slightly elevated three-quarter front view matching a 2.5D island game. Compact cohesive silhouette, full object centered with generous transparent margins. No ground, no cast shadow, no environment, no UI, no text, no border, no sparkles, no skull logo. Readable as a recoverable bag of lost gold at 64 pixels. Save a clean RGBA sprite.

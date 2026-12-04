@@ -77,6 +77,16 @@ func _ready() -> void:
 	if is_instance_valid(ground) and ground.material_override is ShaderMaterial:
 		_ground_material = ground.material_override.duplicate() as ShaderMaterial
 		ground.material_override = _ground_material
+	_prewarm_effects()
+
+
+## Builds the later phases' effects while the arena is still loading.
+func _prewarm_effects() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var prewarm := BlubberbeardEffectPrewarm.new()
+	prewarm.setup(boss, WEATHER_SCENE, final_subtitle)
+	add_child(prewarm)
 
 
 func _on_phase_changed(index: int) -> void:

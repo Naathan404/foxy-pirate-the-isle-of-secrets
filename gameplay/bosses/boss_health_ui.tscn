@@ -1,113 +1,199 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://gameplay/bosses/boss_health_ui.gd" id="1"]
+[ext_resource type="Script" path="res://gameplay/bosses/boss_health_ui.gd" id="script"]
+[ext_resource type="Theme" path="res://gameplay/inventory/menu/inventory_menu_theme.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Inventory/Inventory_ButtonSelected.png" id="brush"]
+[ext_resource type="Shader" path="res://gameplay/bosses/boss_ink_mask.gdshader" id="ink_shader"]
 
-[sub_resource type="StyleBoxFlat" id="Background"]
-bg_color = Color(0.08, 0.07, 0.08, 0.92)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.76, 0.65, 0.39, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+[sub_resource type="AtlasTexture" id="Brush"]
+atlas = ExtResource("brush")
+region = Rect2(66, 0, 381, 108)
+
+[sub_resource type="ShaderMaterial" id="Ink"]
+shader = ExtResource("ink_shader")
+
+[sub_resource type="ShaderMaterial" id="BarInk"]
+shader = ExtResource("ink_shader")
+shader_parameter/sheen_strength = 0.32
+
+[sub_resource type="ShaderMaterial" id="StaggerInk"]
+shader = ExtResource("ink_shader")
+shader_parameter/sheen_strength = 0.18
+
+[sub_resource type="StyleBoxEmpty" id="Empty"]
+
+[sub_resource type="StyleBoxTexture" id="HealthFill"]
+texture = SubResource("Brush")
+texture_margin_left = 10.0
+texture_margin_right = 10.0
+modulate_color = Color(0.71, 0.19, 0.25, 1)
+
+[sub_resource type="StyleBoxTexture" id="DamageFill"]
+texture = SubResource("Brush")
+texture_margin_left = 10.0
+texture_margin_right = 10.0
+modulate_color = Color(0.86, 0.69, 0.47, 1)
+
+[sub_resource type="StyleBoxTexture" id="ResolveFill"]
+texture = SubResource("Brush")
+texture_margin_left = 4.0
+texture_margin_right = 4.0
+modulate_color = Color(0.79, 0.64, 0.42, 1)
+
+[sub_resource type="Theme" id="DebugTheme"]
+default_font_size = 16
 
 [node name="BossHealthUI" type="CanvasLayer"]
 layer = 10
-script = ExtResource("1")
+script = ExtResource("script")
 
 [node name="Root" type="Control" parent="."]
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 14.0
-offset_bottom = 126.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 720.0
+offset_bottom = 90.0
 mouse_filter = 2
+theme = ExtResource("theme")
 
 [node name="Title" type="Label" parent="Root"]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_bottom = 25.0
-theme_override_font_sizes/font_size = 18
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 720.0
+offset_bottom = 42.0
+mouse_filter = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 28
+text = "Captain Blubberbeard"
+vertical_alignment = 1
+
 horizontal_alignment = 1
+theme_override_colors/font_outline_color = Color(0.10, 0.05, 0.08, 0.95)
+theme_override_constants/outline_size = 4
+
+[node name="BarTrack" type="TextureRect" parent="Root"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 49.0
+offset_right = 720.0
+offset_bottom = 65.0
+mouse_filter = 2
+texture = SubResource("Brush")
+expand_mode = 1
+stretch_mode = 0
+material = SubResource("Ink")
+modulate = Color(0.10, 0.05, 0.07, 0.75)
+
+[node name="DamageBar" type="ProgressBar" parent="Root"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 50.0
+offset_right = 719.0
+offset_bottom = 64.0
+mouse_filter = 2
+material = SubResource("Ink")
+theme_override_styles/background = SubResource("Empty")
+theme_override_styles/fill = SubResource("DamageFill")
+show_percentage = false
+step = 0.0
+theme_override_font_sizes/font_size = 1
 
 [node name="Bar" type="ProgressBar" parent="Root"]
-layout_mode = 1
-anchors_preset = 10
-anchor_left = 0.2
-anchor_right = 0.8
-offset_top = 29.0
-offset_bottom = 50.0
-theme_override_styles/background = SubResource("Background")
+layout_mode = 0
+offset_left = 1.0
+offset_top = 50.0
+offset_right = 719.0
+offset_bottom = 64.0
+mouse_filter = 2
+material = SubResource("BarInk")
+theme_override_styles/background = SubResource("Empty")
+theme_override_styles/fill = SubResource("HealthFill")
 show_percentage = false
+step = 0.0
+theme_override_font_sizes/font_size = 1
+
+[node name="StaggerTrack" type="TextureRect" parent="Root"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 71.0
+offset_right = 719.0
+offset_bottom = 74.0
+mouse_filter = 2
+texture = SubResource("Brush")
+expand_mode = 1
+stretch_mode = 0
+material = SubResource("Ink")
+modulate = Color(0.43, 0.31, 0.32, 0.85)
 
 [node name="StaggerBar" type="ProgressBar" parent="Root"]
-layout_mode = 1
-anchors_preset = 10
-anchor_left = 0.2
-anchor_right = 0.8
-offset_top = 53.0
-offset_bottom = 61.0
-theme_override_styles/background = SubResource("Background")
+layout_mode = 0
+offset_left = 1.0
+offset_top = 71.0
+offset_right = 719.0
+offset_bottom = 74.0
+mouse_filter = 2
+material = SubResource("StaggerInk")
+theme_override_styles/background = SubResource("Empty")
+theme_override_styles/fill = SubResource("ResolveFill")
 show_percentage = false
+step = 0.0
+theme_override_font_sizes/font_size = 1
 
-[node name="DebugPhase2Button" type="Button" parent="Root"]
-visible = false
-layout_mode = 1
-anchors_preset = 5
+[node name="Debug" type="Control" parent="."]
+anchors_preset = 7
 anchor_left = 0.5
+anchor_top = 1.0
 anchor_right = 0.5
-offset_left = -265.0
-offset_top = 67.0
-offset_right = -95.0
-offset_bottom = 93.0
+anchor_bottom = 1.0
+offset_left = -360.0
+offset_top = -128.0
+offset_right = 360.0
+offset_bottom = -50.0
 grow_horizontal = 2
+grow_vertical = 0
+pivot_offset = Vector2(360, 78)
+mouse_filter = 2
+visible = false
+theme = SubResource("DebugTheme")
+
+[node name="Buttons" type="HBoxContainer" parent="Debug"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 715.0
+offset_bottom = 34.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="DebugPhase2Button" type="Button" parent="Debug/Buttons"]
+custom_minimum_size = Vector2(140, 31)
+layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
 text = "Debug: Phase 2"
 
-[node name="DebugStaggerButton" type="Button" parent="Root"]
-visible = false
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -85.0
-offset_top = 67.0
-offset_right = 85.0
-offset_bottom = 93.0
-grow_horizontal = 2
+[node name="DebugStaggerButton" type="Button" parent="Debug/Buttons"]
+custom_minimum_size = Vector2(140, 31)
+layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
 text = "Debug: Stagger"
 
-[node name="DebugDefeatButton" type="Button" parent="Root"]
-visible = false
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = 95.0
-offset_top = 67.0
-offset_right = 265.0
-offset_bottom = 93.0
-grow_horizontal = 2
+[node name="DebugDefeatButton" type="Button" parent="Debug/Buttons"]
+custom_minimum_size = Vector2(140, 31)
+layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
 text = "Debug: Defeat"
 
-[node name="DebugStaggerLabel" type="Label" parent="Root"]
-visible = false
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 97.0
-offset_bottom = 122.0
-theme_override_colors/font_color = Color(1, 0.94, 0.7, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.92)
-theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 13
+[node name="DebugStaggerLabel" type="Label" parent="Debug"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 38.0
+offset_right = 715.0
+offset_bottom = 63.0
+mouse_filter = 2
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 14
 horizontal_alignment = 1
-text = "[DEBUG] Stagger"

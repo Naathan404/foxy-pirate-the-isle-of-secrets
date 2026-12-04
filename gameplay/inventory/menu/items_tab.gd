@@ -12,6 +12,10 @@ const MIN_VISIBLE_ROWS := 4
 const MAIN_TAG := "MAIN"
 const SECONDARY_TAG := "2ND"
 const EMPTY_LOADOUT_NAME := "empty"
+const POTION_LIMIT_FULL_COLOR := Color("d98b86")
+const POTION_LIMIT_COUNT_WIDTH := 62.0
+const POTION_LIMIT_FONT_SIZE := 22
+const POTION_LIMIT_MIN_FONT_SIZE := 12
 const POTION_KIND_NAMES := {
 	Potion.Kind.HEALTH: "health",
 	Potion.Kind.STAMINA: "stamina",
@@ -67,6 +71,17 @@ var _dirty: bool = true
 @onready var _secondary_loadout_count: Label = %SecondaryLoadoutCount
 @onready var _main_caption: Label = %MainCaption
 @onready var _secondary_caption: Label = %SecondaryCaption
+@onready var _potion_limits: Control = $PotionLimits
+@onready var _potion_limit_cells: Dictionary[Potion.Kind, Control] = {
+	Potion.Kind.HEALTH: $PotionLimits/Health,
+	Potion.Kind.STAMINA: $PotionLimits/Stamina,
+	Potion.Kind.DUAL_ESSENCE: $PotionLimits/DualEssence,
+}
+@onready var _potion_limit_counts: Dictionary[Potion.Kind, Label] = {
+	Potion.Kind.HEALTH: $PotionLimits/Health/Count,
+	Potion.Kind.STAMINA: $PotionLimits/Stamina/Count,
+	Potion.Kind.DUAL_ESSENCE: $PotionLimits/DualEssence/Count,
+}
 @onready var _filter_chips: Dictionary[Filter, InventoryFilterChip] = {
 	Filter.ALL: %FilterAll,
 	Filter.CONSUMABLE: %FilterConsumable,
@@ -125,6 +140,7 @@ func setup(bag: Inventory, potions: PotionComponent, weapon_controller: WeaponCo
 
 func refresh() -> void:
 	_dirty = false
+	_refresh_potion_limits()
 	if not is_instance_valid(inventory):
 		_show_unavailable()
 		return
@@ -149,6 +165,36 @@ func refresh() -> void:
 	_counter_label.text = "%d/%d" % [used, inventory.slots.size()]
 	_refresh_details()
 	_refresh_loadout()
+
+
+## Always visible, independently of the selected item or active bag filter.
+func _refresh_potion_limits() -> void:
+	_potion_limits.visible = is_instance_valid(inventory)
+	if not is_instance_valid(inventory):
+		return
+	for kind: Potion.Kind in _potion_limit_cells:
+		var cell := _potion_limit_cells[kind]
+		var count := _potion_limit_counts[kind]
+		var carried := inventory.count_potions(kind)
+		var limit := inventory.get_potion_capacity(kind)
+		var full := carried >= limit
+		count.text = "%d/%d" % [carried, limit]
+		if full:
+			count.add_theme_color_override("font_color", POTION_LIMIT_FULL_COLOR)
+		else:
+			count.remove_theme_color_override("font_color")
+		InventoryMenuFormat.fit_font_size(
+			count, POTION_LIMIT_COUNT_WIDTH, POTION_LIMIT_FONT_SIZE, POTION_LIMIT_MIN_FONT_SIZE
+		)
+		cell.tooltip_text = (
+			"%s potions: %d/%d carried.\nSmall and large bottles share this limit.\n%s"
+			% [
+				String(POTION_KIND_NAMES[kind]).capitalize(),
+				carried,
+				limit,
+				"Carry limit reached." if full else "Room for %d more." % (limit - carried),
+			]
+		)
 
 
 func set_filter(filter: Filter) -> void:
@@ -538,6 +584,7 @@ func _select_loadout_potion(main: bool) -> void:
 
 
 func _show_unavailable() -> void:
+	_potion_limits.hide()
 	_counter_label.text = ""
 	_empty_label.visible = true
 	_empty_label.text = "Inventory is unavailable."

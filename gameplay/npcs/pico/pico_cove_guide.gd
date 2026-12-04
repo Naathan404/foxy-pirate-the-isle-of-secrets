@@ -34,7 +34,8 @@ const ENTRY_WALK_METERS := 8.5
 ## Safety net in case something blocks the path.
 const ENTRY_WALK_MAX_SECONDS := 6.0
 const ENTRY_REVEAL_SECONDS := 2.6
-const PLAYER_PERCH_OFFSET := Vector3(2.4, 0.0, -1.0)
+## Slightly in front of Foxy, so Pico never lands behind what Foxy is standing at.
+const PLAYER_PERCH_OFFSET := Vector3(2.4, 0.0, 0.8)
 ## Pico lands this far in front of (south of) a ruin while the camera looks at it.
 const TOUR_PERCH_OFFSET := Vector3(1.2, 0.0, 2.6)
 const TOUR_PAN_SECONDS := 1.6

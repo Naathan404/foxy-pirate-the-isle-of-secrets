@@ -10,6 +10,7 @@ signal close_requested
 
 const CANCEL_ACTION := &"ui_cancel"
 const SLIDE_PIXELS := 90.0
+const TOAST_SLIDE_PIXELS := 12.0
 
 @export_range(1.0, 1.3, 0.01) var button_lift: float = 1.03
 @export_group("Sheet")
@@ -60,6 +61,7 @@ func _ready() -> void:
 	_fade.hide()
 	_glow.hide()
 	_toast.hide()
+	_toast.offset_transform_enabled = true
 	_sheet.offset_transform_enabled = true
 	_rest_button.pressed.connect(rest_requested.emit)
 	_rest_and_save_button.pressed.connect(rest_and_save_requested.emit)
@@ -159,9 +161,14 @@ func show_toast(text: String) -> void:
 		_toast_tween.kill()
 	_toast_label.text = text
 	_toast.modulate.a = 0.0
+	_toast.offset_transform_position.y = TOAST_SLIDE_PIXELS
 	_toast.show()
 	_toast_tween = create_tween().set_ignore_time_scale(true)
+	_toast_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	_toast_tween.tween_property(_toast, "modulate:a", 1.0, toast_fade_seconds)
+	_toast_tween.parallel().tween_property(
+		_toast, "offset_transform_position:y", 0.0, toast_fade_seconds
+	)
 	_toast_tween.tween_interval(toast_hold_seconds)
 	_toast_tween.tween_property(_toast, "modulate:a", 0.0, toast_fade_seconds)
 	_toast_tween.tween_callback(_toast.hide)
