@@ -10,7 +10,8 @@
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/coastal_grass_tall_02.tscn" id="coastal_grass_tall_02"]
 [ext_resource type="Script" uid="uid://47sa3y17fv5i" path="res://gameplay/npcs/pico/pico_cove_guide.gd" id="cove_guide"]
 [ext_resource type="PackedScene" path="res://world/effects/cursed_wisps.tscn" id="cursed_wisps"]
-[ext_resource type="Shader" uid="uid://cql5r6tv66hni" path="res://world/components/arena_darkness.gdshader" id="darkness"]
+[ext_resource type="Shader" path="res://world/biomes/hub/ground/hub_edge_darkness.gdshader" id="darkness"]
+[ext_resource type="Script" path="res://world/biomes/hub/ground/hub_forest_rim.gd" id="edge_outline"]
 [ext_resource type="Material" uid="uid://b05eemsvxvbvq" path="res://world/biomes/hub/ground/hub_grass_terrain.tres" id="grass_terrain"]
 [ext_resource type="PackedScene" uid="uid://bqdk2i44s10bf" path="res://world/biomes/hub/base_scenes/hub_room.tscn" id="hub_room"]
 [ext_resource type="PackedScene" path="res://gameplay/npcs/pico/pico.tscn" id="pico"]
@@ -38,17 +39,16 @@ shader_parameter/tint = Color(1, 0.94, 0.83, 1)
 shader_parameter/vignette_strength = 0.15
 
 [sub_resource type="ShaderMaterial" id="GroveDarknessMaterial"]
+resource_local_to_scene = true
 render_priority = 100
 shader = ExtResource("darkness")
 shader_parameter/darkness_color = Color(0.004, 0.009, 0.015, 1)
-shader_parameter/center = Vector2(0, 1)
-shader_parameter/inner_radii = Vector2(19, 13)
-shader_parameter/fade_meters = 10.0
-shader_parameter/fade_curve = 0.8
+shader_parameter/start_meters = 0.2
+shader_parameter/fade_meters = 7.5
+shader_parameter/fade_curve = 0.85
 shader_parameter/max_darkness = 1.0
-shader_parameter/clear_corridor = Vector4(-4, -30, 4, -14)
-shader_parameter/corridor_feather = 5.0
-shader_parameter/corridor_darkness = 0.18
+shader_parameter/height_correction = 1.0
+shader_parameter/wobble_meters = 1.4
 
 [sub_resource type="QuadMesh" id="GroveDarknessQuad"]
 
@@ -118,7 +118,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -19)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -1.5)
 
 [node name="CornerA" parent="CameraBounds" parent_id_path=PackedInt32Array(1592807299) index="0" unique_id=477795238]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.832474, 0, 22)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.3253, 0, 22)
 
 [node name="CornerB" parent="CameraBounds" parent_id_path=PackedInt32Array(1592807299) index="1" unique_id=258800514]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.396194, 0, -28)
@@ -533,6 +533,12 @@ place = 1
 tide_pillar = ExtResource("water_pillar")
 pico = NodePath("../Pico")
 gather_perch = NodePath("../PicoPerches/GrovePerch")
+
+[node name="DarknessOutline" type="Node3D" parent="." node_paths=PackedStringArray("terrain", "darkness")]
+editor_description = "Feeds the ground outline to GroveDarkness. No textures: the Grove keeps its hand-placed ForestRim."
+script = ExtResource("edge_outline")
+terrain = NodePath("../Environment/BaseGroundTerrain")
+darkness = NodePath("../GroveDarkness")
 
 [node name="GroveDarkness" type="MeshInstance3D" parent="." index="11" unique_id=1377515609]
 editor_description = "World-space darkness: the forest rim sinks into the dark; the path back to the Cove stays dimly lit."

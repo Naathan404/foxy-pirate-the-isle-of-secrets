@@ -15,8 +15,10 @@ const STRAY_SECONDS := 0.45
 const RISE_SECONDS := 0.5
 const RISE_STAGGER_SECONDS := 0.14
 const CRACKLE_SECONDS := 0.09
-const LIGHT_ENERGY := 3.2
-const LIGHT_RANGE_METERS := 11.0
+const LIGHT_ENERGY := 3.6
+const LIGHT_RANGE_METERS := 14.0
+## Only every n-th pillar carries a light: each dynamic light is another full pass on weak GPUs.
+const PILLARS_PER_LIGHT := 2
 const CALM_SECONDS := 1.2
 const THUNDER_VOLUME_DB := -8.0
 
@@ -26,6 +28,7 @@ const THUNDER_VOLUME_DB := -8.0
 @export var stray_interval_seconds := Vector2(0.9, 2.0)
 
 var _pillars: Array[ShaderMaterial] = []
+## Null for pillars without a light.
 var _lights: Array[OmniLight3D] = []
 var _strength: Array[float] = []
 var _weather: RoomWeather
@@ -46,7 +49,8 @@ func _process(delta: float) -> void:
 			var flicker := _strength[index] * randf_range(0.6, 1.0)
 			_pillars[index].set_shader_parameter("seed", randf() * 100.0)
 			_pillars[index].set_shader_parameter("fade", flicker)
-			_lights[index].light_energy = LIGHT_ENERGY * flicker
+			if _lights[index] != null:
+				_lights[index].light_energy = LIGHT_ENERGY * flicker
 	if not _active:
 		return
 	_stray_left -= delta
@@ -88,12 +92,14 @@ func _add_pillar(index: int, at: Vector3) -> void:
 	var bolt := _bolt_mesh(material, PILLAR_WIDTH_METERS, PILLAR_HEIGHT_METERS)
 	bolt.position = at
 	add_child(bolt)
-	var light := OmniLight3D.new()
-	light.light_color = GLOW_COLOR
-	light.light_energy = 0.0
-	light.omni_range = LIGHT_RANGE_METERS
-	light.position = at + Vector3.UP * 2.0
-	add_child(light)
+	var light: OmniLight3D = null
+	if index % PILLARS_PER_LIGHT == 0:
+		light = OmniLight3D.new()
+		light.light_color = GLOW_COLOR
+		light.light_energy = 0.0
+		light.omni_range = LIGHT_RANGE_METERS
+		light.position = at + Vector3.UP * 2.0
+		add_child(light)
 	_pillars.append(material)
 	_lights.append(light)
 	_strength.append(0.0)

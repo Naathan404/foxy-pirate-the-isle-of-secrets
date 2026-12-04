@@ -72,6 +72,28 @@ của vùng khi người chơi sửa trụ tương ứng. Cửa Nam của mỗi 
 bên trong đúng cổng Hub. Các phòng mới có lửa trại và điểm tele có thể xây lại.
 Xem [cấu hình và luồng sửa công trình](../systems/base_building.md).
 
+## Viền rừng và bóng tối của Castaway Cove
+
+- `ForestRim` (`ground/hub_forest_rim.gd`) đọc các chữ nhật đất của `BaseGroundTerrain` và tự
+  mọc cỏ cao cùng hai hàng thông ngay ngoài mép, bằng MultiMesh. Chỉ là cảnh: không va chạm,
+  không vỡ, không lưu node vào scene. Đổi đất thì viền tự theo. Cây có đất ngay phía bắc mọc
+  thấp để không che nhân vật; cây càng xa mép càng tối.
+- `clearings` (x, z, bán kính) giữ trống trước cổng, cửa chuyển scene và cầu tàu; thêm lối mới
+  thì thêm một mục. `generation_seed` đổi cách rải.
+- `RoomDarkness` dùng `ground/hub_edge_darkness.gdshader`: tối dần theo khoảng cách tới mép đất
+  (`start_meters`, `fade_meters`, `wobble_meters`). Danh sách chữ nhật do `ForestRim` nạp lúc
+  chạy, tối đa 40.
+
+### Sương chân cây
+
+`hub_edge_darkness.gdshader` còn phủ một lớp sương đen bám đất: phần thấp hơn khoảng
+`base_mist_height_meters` của mọi thứ đứng ngoài mép đất chìm vào sương, ngọn cây vẫn rõ, và
+thứ thấp hơn mặt sàn tan vào void (`void_depth_meters`, `void_strength`). Màu và nhịp trôi:
+`mist_color`, `mist_world_size_meters`, `mist_speed`.
+
+Castaway Grove dùng chung shader này cho `GroveDarkness`; node `DarknessOutline`
+(`HubForestRim` không gán texture) chỉ nạp viền đất, hàng `ForestRim` đặt tay giữ nguyên.
+
 ## Chức năng thực sự hoạt động
 
 - Safe room cho toàn Hub, lều Silas và Castaway Grove (`safe_room = true`): đổi Charm ở mọi nơi trong Hub.

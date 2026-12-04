@@ -11,6 +11,7 @@ const BOOM = preload("res://gameplay/bosses/blubberbeard/boss_explosion.wav")
 const CHARGE = preload("res://gameplay/bosses/blubberbeard/boss_charge.wav")
 const ROAR = preload("res://gameplay/bosses/blubberbeard/boss_roar.wav")
 
+const PREWARM_SECONDS := 0.25
 const WALL_SHOCKWAVE_DURATION := 0.4
 const WALL_SHOCKWAVE_STRENGTH := 0.016
 const WALL_SHOCKWAVE_COLOR := Color("ff9c46")
@@ -138,6 +139,9 @@ func emit_skill_cue(
 	cue: StringName, at: Vector3, radius: float = 0.0, target_node: Node = null
 ) -> void:
 	match cue:
+		# `radius` carries the size of the hidden copies.
+		&"prewarm":
+			_prewarm_effects(at, radius)
 		# `radius` carries the strength of the pulse, from 0 to 1.
 		&"power_up":
 			_cue_power_up(radius)
@@ -273,6 +277,27 @@ func spawn_move_dust(at: Vector3, heading: Vector3, heavy: bool = false) -> void
 		life
 	)
 	tween.chain().tween_callback(puff.queue_free)
+
+
+## Draws one tiny copy of each skill effect at `hidden_at`, so a skill's first use does not
+## stall on new shaders and textures. Silent: no sound, shake or screen flash.
+func _prewarm_effects(hidden_at: Vector3, size: float) -> void:
+	_spawn_explosion(hidden_at, size)
+	_spawn_ground_decal("PrewarmAsh", ASH_SCORCH_TEXTURE, hidden_at, size, 0.0, -1)
+	_spawn_ground_decal("PrewarmCrater", PROPS_SHEET, hidden_at, size, 0.0, 6)
+	spawn_move_dust(hidden_at + Vector3.DOWN, Vector3.BACK)
+	var dust := create_dust_emitter()
+	var warning := create_slam_warning(size)
+	var embers := aura.duplicate() as CPUParticles3D
+	boss.add_child(embers)
+	for node: Node3D in [dust, warning, embers]:
+		node.top_level = true
+		node.global_position = hidden_at
+		node.visible = true
+		node.reset_physics_interpolation()
+		get_tree().create_timer(PREWARM_SECONDS).timeout.connect(node.queue_free)
+	dust.emitting = true
+	embers.emitting = true
 
 
 func spawn_barrel_ash(at: Vector3, radius: float) -> void:

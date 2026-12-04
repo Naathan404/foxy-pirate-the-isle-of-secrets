@@ -13,6 +13,14 @@ on the ground, retries after space becomes available, and supports partial picku
 Starting items also respect the limit. Moving stacks does not change carried totals.
 The player scene starts with 2 small + 1 large bottle for health and stamina.
 
+The Inventory tab always shows a compact **Potion capacity** summary below the category
+filters: health, stamina and Dual Essence icons with `carried/limit` counts. Small and large
+bottles share each count. A full kind turns muted red; hovering explains the shared limit
+and remaining space. Counts refresh through `Inventory.changed`, including upgrades, use,
+pickups and save restoration. The summary is independent of the selected item and filter.
+The existing item detail's `xquantity/max_stack` ribbon still describes its individual stack.
+The summary occupies unused sidebar space without moving the filters, grid, details or loadout.
+
 Dual Essence restores both HP and SP in one use. Small restores 2 HP / 200 SP;
 large restores 5 HP / 500 SP, as configured in their resources. Both components
 are required. A living player can consume it if either bar gains anything; when

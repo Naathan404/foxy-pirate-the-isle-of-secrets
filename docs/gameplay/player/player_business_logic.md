@@ -194,6 +194,11 @@ hoặc đã hết cooldown.
 
 `player_hud.tscn` giữ layout, sprite và các node chỉ số. Logic được chia như sau:
 
+Phím **F1** bật/tắt Player HUD khi game đang nhận input. Ẩn cả các CanvasLayer con
+(Chaos Ready và toast), rồi khôi phục đúng trạng thái hiển thị trước đó khi bấm lại.
+Giữ phím không bật/tắt liên tục. Chỉ số vẫn cập nhật khi HUD ẩn; TestHUD và thanh
+boss giữ nguyên. Trạng thái ẩn chỉ áp dụng cho Player HUD hiện tại, không ghi vào save.
+
 | Script / node | Trách nhiệm và API |
 | --- | --- |
 | [player_hud.gd](../../../gameplay/player/hud/player_hud.gd), root `PlayerHUD` | Nhận `health`, `stamina`, `chaos`; nối signal và sync cuối frame để chờ Player khởi tạo chỉ số |

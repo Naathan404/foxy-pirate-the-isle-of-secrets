@@ -1,22 +1,54 @@
 extends CanvasLayer
 
-@export var normal_color := Color(0.78, 0.12, 0.10)
-@export var final_phase_color := Color(0.72, 0.16, 0.85)
+const HUD_WIDTH := 720.0
+const SCREEN_MARGIN := 24.0
+const DEBUG_SCALE := 0.7
+const DAMAGE_DELAY_SECONDS := 0.35
+const DAMAGE_DRAIN_SECONDS := 0.65
+const APPEAR_SECONDS := 0.45
+const APPEAR_DROP_PIXELS := 14.0
+const SHAKE_SECONDS := 0.22
+const SHAKE_PIXELS := 5.0
+const SHAKE_STEPS := 4
+const FLASH_DECAY_PER_SECOND := 4.5
+const LOW_HP_RATIO := 0.25
+const LOW_HP_PULSE_SPEED := 6.0
+const LOW_HP_PULSE_STRENGTH := 0.2
+const STUN_PULSE_SPEED := 10.0
+const STUN_PULSE_STRENGTH := 0.45
+const FLASH_PARAM := &"flash"
+
+@export var normal_color := Color("b63141")
+@export var final_phase_color := Color("92619f")
 @export var stagger_color := Color(0.95, 0.76, 0.18)
 @export var stagger_break_color := Color(1.0, 0.94, 0.55)
 @export var stagger_immune_color := Color(0.45, 0.50, 0.56)
+## Visible at the bottom in debug builds; F8 can temporarily hide the tools.
+@export var show_debug_controls := true
 
-var _stagger_fill: StyleBoxFlat
+var _stagger_fill: StyleBoxTexture
 var _fill_tween: Tween
+var _damage_tween: Tween
+var _shake_tween: Tween
+var _appear_tween: Tween
+var _root_base := Vector2.ZERO
+var _clock_seconds := 0.0
+var _hp_flash := 0.0
+var _stagger_flash := 0.0
 
 @onready var boss: BossBase = get_parent() as BossBase
 @onready var title: Label = $Root/Title
 @onready var bar: ProgressBar = $Root/Bar
 @onready var stagger_bar: ProgressBar = get_node_or_null("Root/StaggerBar")
-@onready var debug_phase2_button: Button = get_node_or_null("Root/DebugPhase2Button")
-@onready var debug_stagger_button: Button = get_node_or_null("Root/DebugStaggerButton")
-@onready var debug_defeat_button: Button = get_node_or_null("Root/DebugDefeatButton")
-@onready var debug_stagger_label: Label = get_node_or_null("Root/DebugStaggerLabel")
+@onready var debug_phase2_button: Button = $Debug/Buttons/DebugPhase2Button
+@onready var debug_stagger_button: Button = $Debug/Buttons/DebugStaggerButton
+@onready var debug_defeat_button: Button = $Debug/Buttons/DebugDefeatButton
+@onready var debug_stagger_label: Label = $Debug/DebugStaggerLabel
+@onready var _root: Control = $Root
+@onready var _damage_bar: ProgressBar = $Root/DamageBar
+@onready var _debug: Control = $Debug
+@onready var _bar_ink: ShaderMaterial = bar.material as ShaderMaterial
+@onready var _stagger_ink: ShaderMaterial = stagger_bar.material as ShaderMaterial
 
 
 func _ready() -> void:
@@ -34,11 +66,33 @@ func _ready() -> void:
 	_setup_debug_defeat_button()
 	_setup_debug_label()
 	_set_color(normal_color)
-	set_process(OS.is_debug_build())
+	_damage_bar.max_value = boss.boss_data.max_hp
+	_update_phase(boss.phase_index)
+	_debug.visible = OS.is_debug_build() and show_debug_controls
+	get_viewport().size_changed.connect(_resize_hud)
+	_resize_hud()
 
 
-func _process(_delta: float) -> void:
-	if not visible or not is_instance_valid(boss) or not is_instance_valid(debug_stagger_label):
+func _unhandled_key_input(event: InputEvent) -> void:
+	if OS.is_debug_build() and event is InputEventKey:
+		if event.pressed and not event.echo and event.keycode == KEY_F8:
+			show_debug_controls = not show_debug_controls
+			_debug.visible = show_debug_controls
+			get_viewport().set_input_as_handled()
+
+
+func _resize_hud() -> void:
+	var width := get_viewport().get_visible_rect().size.x
+	var factor := minf(1.0, (width - SCREEN_MARGIN * 2.0) / HUD_WIDTH)
+	_root.scale = Vector2.ONE * factor
+	_debug.scale = Vector2.ONE * factor * DEBUG_SCALE
+	_root_base = Vector2((width - HUD_WIDTH * factor) * 0.5, SCREEN_MARGIN * 0.5)
+	_root.position = _root_base
+
+
+func _process(delta: float) -> void:
+	_update_effects(delta)
+	if not visible or not _debug.visible or not is_instance_valid(boss):
 		return
 	if not OS.is_debug_build():
 		return
@@ -61,14 +115,16 @@ func _process(_delta: float) -> void:
 ## Shows the bar empty and fills it up to the current HP, as the boss powers up.
 func play_fill_intro(seconds: float) -> void:
 	_stop_fill()
-	visible = true
+	_appear()
 	bar.max_value = boss.boss_data.max_hp
 	bar.value = 0.0
+	_damage_bar.value = 0.0
 	if is_instance_valid(stagger_bar):
 		stagger_bar.value = 0.0
 	_fill_tween = create_tween()
 	_fill_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_fill_tween.tween_property(bar, "value", boss.hp.current_hp, seconds)
+	_fill_tween.parallel().tween_property(_damage_bar, "value", boss.hp.current_hp, seconds)
 
 
 func _stop_fill() -> void:
@@ -79,20 +135,72 @@ func _stop_fill() -> void:
 
 func _on_fight_started() -> void:
 	_stop_fill()
+	bar.max_value = boss.boss_data.max_hp
 	bar.value = boss.hp.current_hp
-	visible = true
+	_damage_bar.max_value = bar.max_value
+	_damage_bar.value = bar.value
+	_appear()
 	if is_instance_valid(boss):
 		_update_stagger(
 			boss.stagger_amount, boss.get_stagger_threshold(), boss.get_stagger_immunity_remaining()
 		)
 
 
+## Slides the HUD in from above the first time it shows during a fight.
+func _appear() -> void:
+	if visible:
+		return
+	visible = true
+	if _appear_tween != null and _appear_tween.is_valid():
+		_appear_tween.kill()
+	_root.modulate.a = 0.0
+	_root.position = _root_base - Vector2(0.0, APPEAR_DROP_PIXELS)
+	_appear_tween = create_tween().set_parallel()
+	_appear_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_appear_tween.tween_property(_root, "modulate:a", 1.0, APPEAR_SECONDS)
+	_appear_tween.tween_property(_root, "position", _root_base, APPEAR_SECONDS)
+
+
+## Hit flash, a soft pulse at low health and a throbbing stagger bar while stunned.
+func _update_effects(delta: float) -> void:
+	if not visible or not is_instance_valid(boss):
+		return
+	_clock_seconds += delta
+	_hp_flash = maxf(0.0, _hp_flash - delta * FLASH_DECAY_PER_SECOND)
+	_stagger_flash = maxf(0.0, _stagger_flash - delta * FLASH_DECAY_PER_SECOND)
+	var hp_glow := _hp_flash
+	if bar.value > 0.0 and bar.ratio <= LOW_HP_RATIO:
+		var beat := 0.5 + 0.5 * sin(_clock_seconds * LOW_HP_PULSE_SPEED)
+		hp_glow = maxf(hp_glow, beat * LOW_HP_PULSE_STRENGTH)
+	_bar_ink.set_shader_parameter(FLASH_PARAM, hp_glow)
+	var stun_glow := _stagger_flash
+	if boss.is_staggered():
+		var beat := 0.5 + 0.5 * sin(_clock_seconds * STUN_PULSE_SPEED)
+		stun_glow = maxf(stun_glow, beat * STUN_PULSE_STRENGTH)
+	_stagger_ink.set_shader_parameter(FLASH_PARAM, stun_glow)
+
+
+func _shake() -> void:
+	if _appear_tween != null and _appear_tween.is_running():
+		return
+	if _shake_tween != null and _shake_tween.is_valid():
+		_shake_tween.kill()
+	_root.position = _root_base
+	_shake_tween = create_tween()
+	var step_seconds := SHAKE_SECONDS / (SHAKE_STEPS + 1)
+	for step: int in SHAKE_STEPS:
+		var power := SHAKE_PIXELS * (1.0 - float(step) / SHAKE_STEPS)
+		var side := 1.0 if step % 2 == 0 else -1.0
+		var offset := Vector2(side * power, power * 0.4)
+		_shake_tween.tween_property(_root, "position", _root_base + offset, step_seconds)
+	_shake_tween.tween_property(_root, "position", _root_base, step_seconds)
+
+
 func _setup_stagger_bar() -> void:
 	if not is_instance_valid(stagger_bar):
 		return
-	_stagger_fill = StyleBoxFlat.new()
-	_stagger_fill.bg_color = stagger_color
-	_stagger_fill.set_corner_radius_all(3)
+	_stagger_fill = stagger_bar.get_theme_stylebox("fill").duplicate() as StyleBoxTexture
+	_stagger_fill.modulate_color = stagger_color
 	stagger_bar.add_theme_stylebox_override("fill", _stagger_fill)
 	stagger_bar.max_value = boss.get_stagger_threshold()
 	stagger_bar.value = 0.0
@@ -166,8 +274,20 @@ func _refresh_debug_button() -> void:
 
 func _update_hp(current: float, maximum: float) -> void:
 	_stop_fill()
+	if _damage_tween != null and _damage_tween.is_valid():
+		_damage_tween.kill()
+	if current < bar.value:
+		_hp_flash = 1.0
+		_shake()
 	bar.max_value = maximum
 	bar.value = current
+	_damage_bar.max_value = maximum
+	if current >= _damage_bar.value:
+		_damage_bar.value = current
+		return
+	_damage_tween = create_tween()
+	_damage_tween.tween_interval(DAMAGE_DELAY_SECONDS)
+	_damage_tween.tween_property(_damage_bar, "value", current, DAMAGE_DRAIN_SECONDS)
 
 
 func _update_stagger(current: float, threshold: float, immunity: float) -> void:
@@ -190,6 +310,8 @@ func _update_stagger(current: float, threshold: float, immunity: float) -> void:
 
 
 func _on_stagger_broken(_duration_seconds: float) -> void:
+	_stagger_flash = 1.0
+	_shake()
 	if is_instance_valid(boss):
 		_update_stagger(
 			boss.stagger_amount, boss.get_stagger_threshold(), boss.get_stagger_immunity_remaining()
@@ -197,18 +319,17 @@ func _on_stagger_broken(_duration_seconds: float) -> void:
 
 
 func _update_phase(index: int) -> void:
-	if index == boss.boss_data.phases.size() - 1:
-		_set_color(final_phase_color)
+	var final := index > 0 and index == boss.boss_data.phases.size() - 1
+	_set_color(final_phase_color if final else normal_color)
 	_refresh_debug_button()
 
 
 func _set_color(color: Color) -> void:
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = color
-	fill.set_corner_radius_all(4)
+	var fill := bar.get_theme_stylebox("fill").duplicate() as StyleBoxTexture
+	fill.modulate_color = color
 	bar.add_theme_stylebox_override("fill", fill)
 
 
 func _set_stagger_fill_color(color: Color) -> void:
 	if _stagger_fill != null:
-		_stagger_fill.bg_color = color
+		_stagger_fill.modulate_color = color

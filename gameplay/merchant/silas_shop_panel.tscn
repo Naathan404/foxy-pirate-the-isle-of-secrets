@@ -25,6 +25,14 @@
 [ext_resource type="Script" uid="uid://dxb1jupvgnepc" path="res://gameplay/merchant/trade_quantity_presets.gd" id="quantity_presets"]
 [ext_resource type="Script" path="res://gameplay/merchant/silas_shipment_stamp.gd" id="shipment_stamp"]
 
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Rewards/Reward_Card_Paper.png" id="detail_paper"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Charms/TypeCharm.png" id="detail_type"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Charms/RarityCharm.png" id="detail_owned"]
+
+[sub_resource type="AtlasTexture" id="detail_crest"]
+atlas = ExtResource("19_detail")
+region = Rect2(0, 0, 772, 426)
+
 [sub_resource type="FastNoiseLite" id="ink_noise_source"]
 frequency = 0.012
 fractal_octaves = 4
@@ -555,14 +563,24 @@ horizontal_alignment = 1
 vertical_alignment = 1
 text_overrun_behavior = 3
 
+[node name="DetailCrest" type="TextureRect" parent="Root/Frame/Page"]
+layout_mode = 0
+offset_left = 886.0
+offset_top = 4.0
+offset_right = 1214.0
+offset_bottom = 180.0
+mouse_filter = 2
+texture = SubResource("detail_crest")
+expand_mode = 1
+
 [node name="DetailArt" type="TextureRect" parent="Root/Frame/Page" unique_id=116878994]
 layout_mode = 0
 offset_left = 838.0
-offset_top = 74.0
+offset_top = 170.0
 offset_right = 1263.0
 offset_bottom = 642.0
 mouse_filter = 2
-texture = ExtResource("19_detail")
+texture = ExtResource("detail_paper")
 expand_mode = 1
 
 [node name="Detail" type="Control" parent="Root/Frame/Page" unique_id=845851417]
@@ -577,18 +595,18 @@ mouse_filter = 2
 material = SubResource("glow_material")
 layout_mode = 0
 offset_left = 80.0
-offset_top = 46.0
+offset_top = -68.0
 offset_right = 300.0
-offset_bottom = 266.0
+offset_bottom = 116.0
 mouse_filter = 2
 
 [node name="BigIcon" type="TextureRect" parent="Root/Frame/Page/Detail" unique_id=1902230465]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 120.0
-offset_top = 86.0
+offset_top = -46.0
 offset_right = 260.0
-offset_bottom = 226.0
+offset_bottom = 94.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
@@ -597,9 +615,9 @@ stretch_mode = 5
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 30.0
-offset_top = 244.0
+offset_top = 100.0
 offset_right = 394.0
-offset_bottom = 298.0
+offset_bottom = 154.0
 mouse_filter = 1
 theme_type_variation = &"NameLabel"
 theme_override_font_sizes/font_size = 33
@@ -607,13 +625,33 @@ horizontal_alignment = 1
 vertical_alignment = 1
 text_overrun_behavior = 3
 
+[node name="TypeArt" type="TextureRect" parent="Root/Frame/Page/Detail"]
+layout_mode = 0
+offset_left = 68.0
+offset_top = 160.0
+offset_right = 222.0
+offset_bottom = 198.0
+mouse_filter = 2
+texture = ExtResource("detail_type")
+expand_mode = 1
+
+[node name="OwnedArt" type="TextureRect" parent="Root/Frame/Page/Detail"]
+layout_mode = 0
+offset_left = 238.0
+offset_top = 160.0
+offset_right = 346.0
+offset_bottom = 198.0
+mouse_filter = 2
+texture = ExtResource("detail_owned")
+expand_mode = 1
+
 [node name="TypeBanner" type="Label" parent="Root/Frame/Page/Detail" unique_id=140026533]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 68.0
-offset_top = 305.0
+offset_top = 160.0
 offset_right = 222.0
-offset_bottom = 343.0
+offset_bottom = 198.0
 theme_type_variation = &"BannerLabel"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -623,9 +661,9 @@ text_overrun_behavior = 3
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 238.0
-offset_top = 305.0
+offset_top = 160.0
 offset_right = 346.0
-offset_bottom = 343.0
+offset_bottom = 198.0
 tooltip_text = "How many you carry"
 mouse_filter = 1
 theme_type_variation = &"BannerLabel"
@@ -637,9 +675,9 @@ text_overrun_behavior = 3
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 30.0
-offset_top = 348.0
+offset_top = 208.0
 offset_right = 396.0
-offset_bottom = 396.0
+offset_bottom = 384.0
 horizontal_scroll_mode = 0
 
 [node name="DescriptionBox" type="VBoxContainer" parent="Root/Frame/Page/Detail/DescriptionScroll" unique_id=1872870631]
@@ -665,14 +703,14 @@ theme_type_variation = &"MutedLabel"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="TradeDividerCover" type="ColorRect" parent="Root/Frame/Page/Detail"]
+[node name="TradeDivider" type="ColorRect" parent="Root/Frame/Page/Detail"]
 layout_mode = 0
 offset_left = 30.0
-offset_top = 414.0
+offset_top = 390.0
 offset_right = 394.0
-offset_bottom = 456.0
+offset_bottom = 391.0
 mouse_filter = 2
-color = Color(0.18039216, 0.12156863, 0.16078432, 1)
+color = Color(0.61, 0.43, 0.39, 0.65)
 
 [node name="TradeFooter" type="PanelContainer" parent="Root/Frame/Page/Detail" unique_id=9215270]
 layout_mode = 0
