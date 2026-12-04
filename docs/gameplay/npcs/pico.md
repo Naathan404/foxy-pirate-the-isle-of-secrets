@@ -12,7 +12,11 @@ với ánh sáng bình minh lạnh và biển tối; không có quái hay sát t
 
 ## Luồng bài học
 
-1. Sau Voyage Loading Screen: màn đen, hai lần hé mắt/chớp mắt, hình mờ rồi rõ.
+1. Sau Voyage Loading Screen: mắt vẫn nhắm, Foxy tự thoại bốn câu về cái lạnh,
+   ký ức bão/đắm tàu và cát dưới tay. Chữ trắng hiện dần, căn giữa ở 28% chiều cao
+   màn hình, từng chữ dao động nhẹ trên nền mắt nhắm; không có khung thoại, tên hay
+   icon tiếp tục. Bấm chuột trái, Space hoặc Enter để đọc tiếp. Chỉ sau khi
+   kết thúc câu cuối mới bắt đầu hai lần hé mắt/chớp mắt, hình mờ rồi rõ.
    Foxy đứng yên, còn 1 HP, không có vàng/vật phẩm/vũ khí/Charm; hiệu ứng low-health
    là hiệu ứng HUD đang có của Player.
 2. Pico bay tới, hạ cánh xuống nền, tự giới thiệu và kể việc tìm thấy Foxy trong xác tàu dạt bờ.

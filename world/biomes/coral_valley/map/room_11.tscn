@@ -336,7 +336,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.21, 3)
 [node name="Announcement" type="Node" parent="."]
 script = ExtResource("announcement")
 title = "CRAB KINGDOM"
-subtitle = "Special room · only the crab clan rules here"
+subtitle = "Only the crab clan rules here."
 accent = Color(1, 0.78, 0.32, 1)
 
 [editable path="Exits/DownPath"]

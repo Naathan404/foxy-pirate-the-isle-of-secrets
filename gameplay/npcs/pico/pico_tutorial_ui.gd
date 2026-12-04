@@ -15,6 +15,10 @@ const CONTINUE_FADE_SECONDS := 0.6
 const CONTINUE_DIM_ALPHA := 0.55
 const EYES := preload("res://gameplay/npcs/pico/waking_eyes.gdshader")
 const TYPE_SPEED := 42.0
+const FLOATING_FONT_SIZE := 32
+const FLOATING_TEXT_TOP := 0.28
+const FLOATING_TEXT_SIDE_MARGIN := 0.16
+const FLOATING_WAVE := "[center][wave amp=12.0 freq=1.2]%s[/wave][/center]"
 const TYPING_SOUND := preload("res://gameplay/ui/dialogue_typing_sound.gd")
 const OBJECTIVE_FONT_SIZE := 17
 const REMINDER_FONT_SIZE := 15
@@ -60,6 +64,9 @@ var _line_index := 0
 var _letters := 0.0
 var _dialogue: PanelContainer
 var _body: RichTextLabel
+var _dialogue_body: RichTextLabel
+var _floating_body: RichTextLabel
+var _floating := false
 var _continue_hint: TextureRect
 var _objective_panel: PanelContainer
 var _objective: RichTextLabel
@@ -86,6 +93,7 @@ func _ready() -> void:
 	_root.theme = MENU_THEME
 	_build_objective()
 	_build_dialogue()
+	_build_floating_text()
 	_typing_sound = TYPING_SOUND.new()
 	add_child(_typing_sound)
 	if not starts_with_closed_eyes:
@@ -134,6 +142,7 @@ func _input(event: InputEvent) -> void:
 		talking = false
 		_set_speech_active(false)
 		_dialogue.hide()
+		_floating_body.hide()
 		dialogue_finished.emit()
 
 
@@ -180,13 +189,17 @@ func _set_eye_haze(value: float) -> void:
 	(_eyes.material as ShaderMaterial).set_shader_parameter("haze", value)
 
 
-func say(lines: PackedStringArray) -> void:
+## Floating text is reserved for Foxy's thoughts before she opens her eyes.
+func say(lines: PackedStringArray, floating: bool = false) -> void:
 	_lines = lines
 	_line_index = 0
+	_floating = floating
+	_body = _floating_body if floating else _dialogue_body
 	talking = true
 	_reminder.text = ""
 	_reminder_speech_seconds = 0.0
-	_dialogue.show()
+	_dialogue.visible = not floating
+	_floating_body.visible = floating
 	_show_line()
 
 
@@ -259,7 +272,8 @@ func _is_watched_node_covered() -> bool:
 
 
 func _show_line() -> void:
-	_body.text = _with_key_images(_lines[_line_index])
+	var text := _with_key_images(_lines[_line_index])
+	_body.text = FLOATING_WAVE % text if _floating else text
 	_letters = 0.0
 	_body.visible_characters = 0
 	_typing_sound.restart()
@@ -327,6 +341,7 @@ func _build_dialogue() -> void:
 	speaker.text = "Captain Pico"
 	name_panel.add_child(speaker)
 	_body = _rich_label(24)
+	_dialogue_body = _body
 	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(_body)
 	var advance := HBoxContainer.new()
@@ -344,6 +359,19 @@ func _build_dialogue() -> void:
 	pulse.tween_property(_continue_hint, "modulate:a", CONTINUE_DIM_ALPHA, CONTINUE_FADE_SECONDS)
 	pulse.tween_property(_continue_hint, "modulate:a", 1.0, CONTINUE_FADE_SECONDS)
 	_dialogue.hide()
+
+
+func _build_floating_text() -> void:
+	_floating_body = _rich_label(FLOATING_FONT_SIZE)
+	_root.add_child(_floating_body)
+	_floating_body.anchor_left = FLOATING_TEXT_SIDE_MARGIN
+	_floating_body.anchor_right = 1.0 - FLOATING_TEXT_SIDE_MARGIN
+	_floating_body.anchor_top = FLOATING_TEXT_TOP
+	_floating_body.anchor_bottom = FLOATING_TEXT_TOP
+	_floating_body.add_theme_color_override("default_color", Color.WHITE)
+	# Above the eyelids; no paper, nameplate or continue icon in the waking thoughts.
+	_floating_body.z_index = 1
+	_floating_body.hide()
 
 
 func _label(font_size: int) -> Label:

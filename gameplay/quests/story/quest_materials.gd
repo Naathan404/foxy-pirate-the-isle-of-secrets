@@ -1,7 +1,9 @@
 extends RefCounted
 ## What Foxy still needs to craft each blueprint waiting in her pack, and where to look.
 
-const CATALOG: TortugaCatalog = preload("res://data/forge/tortuga_catalog.tres")
+## Recipes reference weapon scenes, which reference Player and this Inventory helper.
+## Load only when displaying materials, after the scripts and imports are ready.
+const CATALOG_PATH := "res://data/forge/tortuga_catalog.tres"
 ## Item id -> where to look. Keep in step with enemy drops and Silas's stock.
 const SOURCES := {
 	"crab_claw": "Crabs, thick in the Crab Kingdom",
@@ -21,7 +23,8 @@ static func describe(player: Player) -> PackedStringArray:
 		return lines
 	var weapons := player.weapon_controller
 	var bag := player.get_node_or_null("Inventory") as Inventory
-	for recipe: TortugaRecipe in CATALOG.recipes:
+	var catalog := load(CATALOG_PATH) as TortugaCatalog
+	for recipe: TortugaRecipe in catalog.recipes:
 		var id := recipe.weapon.weapon_id
 		if not weapons.is_blueprint_unlocked(id) or weapons.is_weapon_owned(id):
 			continue

@@ -68,13 +68,16 @@ func is_met(session: Node, merchant: SilasProgressStore) -> bool:
 func _is_combination_met(session: Node, merchant: SilasProgressStore) -> bool:
 	match kind:
 		Kind.ALL:
-			return children.all(
-				func(child: QuestCondition) -> bool: return child.is_met(session, merchant)
-			)
+			# Self-typed lambdas retain this script at editor shutdown in Godot 4.7.2.
+			for child: QuestCondition in children:
+				if not child.is_met(session, merchant):
+					return false
+			return true
 		Kind.ANY:
-			return children.any(
-				func(child: QuestCondition) -> bool: return child.is_met(session, merchant)
-			)
+			for child: QuestCondition in children:
+				if child.is_met(session, merchant):
+					return true
+			return false
 		Kind.NOT:
 			return not children.is_empty() and not children[0].is_met(session, merchant)
 		Kind.QUEST_SEEN:

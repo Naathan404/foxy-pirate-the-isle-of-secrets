@@ -407,7 +407,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.252, 5)
 [node name="Announcement" type="Node" parent="."]
 script = ExtResource("announcement")
 title = "DROWNED GRAVEYARD"
-subtitle = "Special room · the coral dead do not share"
+subtitle = "The coral dead guard their shrine."
 accent = Color(0.74, 0.56, 1, 1)
 
 [editable path="Exits/DownPath"]

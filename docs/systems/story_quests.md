@@ -29,6 +29,9 @@ Game xóa sạch, và `GameManager.save_game` cập nhật bản ghi ngay trư�
   (`quest_materials.gd`, sửa `SOURCES` khi đổi nguồn rơi). Chấm đỏ cho mục chưa xem. **Track**
   ghim lên HUD (không ghim thì theo mục tiêu chính). **Show on map** mở bản đồ và khoanh vòng
   quanh phòng (`WorldMap.show_room`).
+- `quest_materials.gd` chỉ tải catalog rèn khi hiển thị nguyên liệu. Không preload catalog
+  ở cấp script: recipe tham chiếu scene vũ khí và quay về Player/Inventory, tạo vòng phụ
+  thuộc khi import project sạch.
 - Mục ghim và mục chưa xem được lưu cùng `world.story_quests` (`tracked`, `unread`).
 - Signal thêm: `quest_progressed` khi bộ đếm tăng.
 - Icon ở `assets/ui/quests/quest_icon/` (nạp qua `quest_icons.gd`): tab, loại nhiệm vụ, bước đã /

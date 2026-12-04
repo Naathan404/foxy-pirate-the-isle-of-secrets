@@ -513,7 +513,7 @@ mesh = SubResource("RoomDarknessQuad")
 [node name="Announcement" type="Node" parent="."]
 script = ExtResource("announcement")
 title = "THE PRISON FORGE"
-subtitle = "Special room · someone is chained to the anvil"
+subtitle = "A smith is caged beside his own forge."
 accent = Color(1, 0.6, 0.28, 1)
 
 [node name="CellDoor" type="Node3D" parent="."]
