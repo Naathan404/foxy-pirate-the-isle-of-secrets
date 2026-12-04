@@ -38,6 +38,7 @@
 [ext_resource type="Theme" uid="uid://d2vl1l5pwxt3x" path="res://gameplay/inventory/menu/inventory_menu_theme.tres" id="tooltip_theme"]
 
 [ext_resource type="Script" path="res://gameplay/player/hud/chaos_ready_aura.gd" id="chaos_aura"]
+[ext_resource type="Script" path="res://gameplay/player/hud/magazine_display.gd" id="magazine_display"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_flash"]
 shader = ExtResource("flash_shader")
@@ -483,6 +484,16 @@ theme_override_font_sizes/font_size = 26
 text = "999"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="MagazineDisplay" type="Control" parent="ChaosControl"]
+visible = false
+layout_mode = 0
+offset_left = -154.0
+offset_top = 46.0
+offset_right = -14.0
+offset_bottom = 95.0
+mouse_filter = 2
+script = ExtResource("magazine_display")
 
 [node name="ReadyPrompt" type="PanelContainer" parent="ChaosControl" unique_id=1177354883]
 visible = false

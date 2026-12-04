@@ -31,6 +31,8 @@
 [ext_resource type="PackedScene" path="res://world/effects/weather/storm_weather.tscn" id="gx_weather"]
 [ext_resource type="Shader" uid="uid://cql5r6tv66hni" path="res://world/components/arena_darkness.gdshader" id="gx_dark"]
 
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/beach_coral_reel_cyan.tscn" id="coral_reel_cyan"]
+
 [sub_resource type="Environment" id="Environment_2g4hw"]
 resource_local_to_scene = true
 background_mode = 1
@@ -373,11 +375,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
 transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, -3, 0, 11)
 ground_shadow = true
 
-[node name="PoolCoralTurquoise" parent="Scenery" index="1" unique_id=1233565337 instance=ExtResource("lm_beach_coral_turquoise")]
+[node name="PoolCoralTurquoise" parent="Scenery" index="1" unique_id=1233565337 instance=ExtResource("coral_reel_cyan")]
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 3.2, 0, 11)
 
 [node name="PoolCoralOrange" parent="Scenery" index="2" unique_id=1987341112 instance=ExtResource("lm_beach_coral_orange")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0, 13.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0, 13.4)
 
 [node name="GrapplePostBeach" parent="Scenery" index="3" unique_id=997147017 instance=ExtResource("grapple_post")]
 editor_description = "Beach side of the grapple gap, in line with the islet post (north-south)."

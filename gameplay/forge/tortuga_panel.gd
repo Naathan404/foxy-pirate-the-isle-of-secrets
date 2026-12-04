@@ -442,11 +442,15 @@ func _refresh_details() -> void:
 		action.disabled = not missing.is_empty()
 		_show_hint(missing, "Paid now. The weapon arrives unequipped.")
 		return
-	_fill_cost_grid(_visit_catalog.forge_gold_cost, _visit_catalog.forge_ingredients)
+	_fill_cost_grid(_visit_catalog.forge_gold_cost, _forge_ingredients())
 	action.text = "Forge"
-	var shortfall := _missing_text(_visit_catalog.forge_gold_cost, _visit_catalog.forge_ingredients)
+	var shortfall := _missing_text(_visit_catalog.forge_gold_cost, _forge_ingredients())
 	action.disabled = not shortfall.is_empty()
 	_show_hint(shortfall, "Pay once, then keep one of two results.")
+
+
+func _forge_ingredients() -> Array[TortugaIngredient]:
+	return _service.get_forge_ingredients(_selected_id)
 
 
 func _status_text(data: WeaponData, owned: WeaponInstance) -> String:
@@ -511,7 +515,7 @@ func _on_action() -> void:
 	if _is_closing or not _pending_options.is_empty():
 		return
 	var gold_cost := _visit_catalog.forge_gold_cost
-	var ingredients := _visit_catalog.forge_ingredients
+	var ingredients := _forge_ingredients()
 	if _tab == Tab.CRAFT:
 		var recipe := _visit_catalog.get_recipe(_selected_id)
 		if recipe == null:
@@ -605,7 +609,7 @@ func _payment_text() -> String:
 	var parts: PackedStringArray = [
 		"%s gold" % InventoryMenuFormat.grouped(_visit_catalog.forge_gold_cost)
 	]
-	for ingredient: TortugaIngredient in _visit_catalog.forge_ingredients:
+	for ingredient: TortugaIngredient in _forge_ingredients():
 		parts.append("%d %s" % [ingredient.amount, ingredient.item.display_name])
 	return ", ".join(parts)
 
@@ -621,6 +625,8 @@ func _on_debug_supplies() -> void:
 		return
 	var items: Dictionary[String, BaseItem] = {}
 	for recipe: TortugaRecipe in _visit_catalog.recipes:
+		for ingredient: TortugaIngredient in recipe.forge_material_options:
+			items[ingredient.item.item_id] = ingredient.item
 		for ingredient: TortugaIngredient in recipe.ingredients:
 			items[ingredient.item.item_id] = ingredient.item
 	for ingredient: TortugaIngredient in _visit_catalog.forge_ingredients:

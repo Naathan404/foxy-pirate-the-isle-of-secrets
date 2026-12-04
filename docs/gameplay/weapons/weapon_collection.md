@@ -8,7 +8,7 @@ Open `gameplay/player/foxy.tscn`, select **WeaponController → Weapon Collectio
 
 Both flags are independent: a looted weapon can be owned without knowing its recipe. Inventory continues to show owned instances only. The selected weapon's detail footer shows blueprint status.
 
-Foxy starts with Dagger owned, equipped and its blueprint unlocked. Storm Bow, Harpoon and Meteor Staff start unowned with their blueprints locked. Edit checkboxes before running, or edit the controller's per-player collection resources at runtime. Setup copies resources and the collection array, so edits do not alter other players or shared WeaponData.
+Foxy starts with Dagger owned, equipped and its blueprint unlocked. Storm Bow, Harpoon, Meteor Staff and Shotgun start unowned with their blueprints locked. Edit checkboxes before running, or edit the controller's per-player collection resources at runtime. Setup copies resources and the collection array, so edits do not alter other players or shared WeaponData.
 
 `default_weapon` is the preferred starting equipment. An explicit unowned collection entry prevents it from granting that weapon. If there is no explicit entry, the old starter behavior is retained. Granting a weapon later does not force equip; the user selects Equip in inventory. Existing `equip(instance)` callers can still grant loot directly, without unlocking its blueprint.
 
@@ -25,7 +25,7 @@ Setters reject unknown weapon IDs. To configure another weapon, add a WeaponColl
 
 ## Blueprint pickups
 
-`data/items/blueprints/` contains item resources for Storm Bow, Harpoon and Meteor Staff.
+`data/items/blueprints/` contains item resources for Storm Bow, Harpoon, Meteor Staff and Shotgun.
 Each uses `BaseItem.weapon_blueprint` to reference the corresponding `WeaponData` and
 can be assigned to an existing item pickup or chest drop. On collection, the pickup
 plays the [blueprint discovery presentation](../economy/blueprint_unlock_presentation.md)

@@ -26,6 +26,7 @@ var _poison_displayed: bool = false
 @onready var chaos_indicator: ChaosIndicatorFeedback = $ChaosControl/TextureRect
 @onready var chaos_ready_prompt: ChaosReadyPrompt = $ChaosControl/ReadyPrompt
 @onready var chaos_ready_aura: ChaosReadyAura = $ChaosReadyLayer/ChaosReadyAura
+@onready var magazine_display: MagazineDisplay = $ChaosControl/MagazineDisplay
 
 
 func _ready() -> void:
@@ -51,6 +52,7 @@ func _ready() -> void:
 	chaos_indicator.bind_components(chaos, weapon_controller, _player)
 	chaos_ready_aura.bind_components(chaos, chaos_ready_prompt, _player)
 	chaos_ready_prompt.bind_components(chaos, weapon_controller, _player)
+	magazine_display.setup(weapon_controller, ammo, _player)
 	# Player khởi tạo chỉ số sau khi các node con ready, nên sync ở cuối frame.
 	_sync_stats.call_deferred()
 	equipment.bind_manager.call_deferred(charm_socket_manager)

@@ -10,7 +10,7 @@
 [ext_resource type="Script" uid="uid://3rsp6bolleng" path="res://world/components/backdrop_sprite.gd" id="backdrop_sprite"]
 [ext_resource type="PackedScene" uid="uid://c60eka7xvsqh8" path="res://gameplay/bosses/blubberbeard/blubberbeard.tscn" id="boss"]
 [ext_resource type="Script" uid="uid://t35p4modmvrv" path="res://gameplay/bosses/boss_encounter.gd" id="boss_encounter"]
-[ext_resource type="Resource" path="res://world/gimmick/storm/profiles/blubberbeard_lightning.tres" id="boss_lightning"]
+[ext_resource type="Resource" uid="uid://cuwd3slt6uqi6" path="res://world/gimmick/storm/profiles/blubberbeard_lightning.tres" id="boss_lightning"]
 [ext_resource type="PackedScene" uid="uid://bw3d3kbijk4sj" path="res://world/biomes/coral_valley/objects/campfire.tscn" id="campfire"]
 [ext_resource type="PackedScene" path="res://world/effects/campfire_embers.tscn" id="campfire_embers"]
 [ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]

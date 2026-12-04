@@ -113,6 +113,8 @@ const REMINDERS := {
 @export var tour_stops: Array[BuildingSite] = []
 ## The actual scene entrance, so the camera points to the path Foxy can use.
 @export var black_market_entrance: Node3D
+## Lights the way into Castaway Grove while Foxy still has to gather. Empty in the Grove.
+@export var grove_arrow: PathGuideArrow
 
 var step := Step.IDLE
 var _teaching := false
@@ -532,6 +534,8 @@ func _on_pico_landed() -> void:
 
 func _show_objective() -> void:
 	_reminder_seconds = 0.0
+	if is_instance_valid(grove_arrow):
+		grove_arrow.shown = step == Step.GATHER
 	if not OBJECTIVE_TITLES.has(step):
 		return
 	var instruction := ""

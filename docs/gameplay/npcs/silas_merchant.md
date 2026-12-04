@@ -17,8 +17,8 @@ interaction, physics/FSM, and Dialogic lifecycle.
 `SilasNpcData` sets `move_speed = 0.0`. Silas does not move or change locations
 when the player interacts with him.
 
-Gathering materials Fiber, Pebble and Wood Log have a base buy price of 30 coins and
-a sell price of 1 coin per item. They participate in the normal rotating buy stock;
+Fiber and Pebble keep their existing base buy/sell prices of 30/1. Wood Log and the
+other materials listed in the balance sheet cost 20/5 each, except Crab Claw at 10/3. They participate in the normal rotating buy stock;
 Silas accepts their sale even when they are not in the current buy selection.
 
 ## 2. Interaction flow
@@ -117,8 +117,8 @@ Xem thêm [item_data.md](../economy/item_data.md) cho contract đầy đủ.
 eligible for the Buy tab. `guaranteed_buy_offer_ids` lists offers that appear on
 every visit. `random_buy_offer_count` draws that many distinct offers from the
 remaining pool at each restock; a value of `0` keeps the old behavior and
-shows every buy offer. The current setup always shows Wooden Arrow and the two small
-potions, then draws 9 other offers. The pool includes the 11 sellable Passive Charms
+shows every buy offer. The current setup always shows Wooden Arrow, Shotgun Shell and the two
+small potions, then draws 9 other offers. The pool includes the 11 sellable Passive Charms
 (Gale Pace, Turtle Shell, Endurance Vessel, Life Steal, Double Strike, Chaos Collector,
 Backstabber, Crimson Band, Skull Cracker, Momentum Strike, Fortune Leaf), priced 100–200 G.
 
@@ -232,3 +232,17 @@ nên gọi API reset rõ ràng của SaveManager, không truy cập field privat
   stationary placement, and interaction after closing.
 - Visual smoke in `world/hub/scenes/hub.tscn`: Silas placement, dialogue,
   and shop flow.
+
+
+### Balance sheet prices
+
+Wooden Arrows are sold only as a bundle of **4 for 5 Gold**, without buyback; the old
+single-arrow and 5/10/20-arrow offers have been replaced. Shotgun Shells are sold as a
+bundle of **4 for 8 Gold**, also without buyback. Small/large Health Potions
+cost 25/50 and sell for 2/5, Stamina Potions cost 20/35 and sell for 2/5, and Dual
+Essence Potions cost 30/60 and sell for 3/6. These are base catalog prices; the
+existing restored merchant tent still discounts purchases by 10%.
+
+The sheet's unavailable content is recorded in `data/forge/pending_economy.json`;
+no placeholder items or charms are registered. “Cỏ dại” maps to Misty Swamp Weed,
+and “Dây leo” maps to Venom Vine (`venom_vibe.tres`).
