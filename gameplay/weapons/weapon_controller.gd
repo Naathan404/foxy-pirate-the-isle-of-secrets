@@ -36,6 +36,8 @@ var actor: Node3D
 var stamina: StaminaComponent
 var ammo: AmmoComponent
 var chaos: ChaosComponent
+## Reload rules and signals for magazine weapons; read by HUD and Player input.
+var magazine := WeaponMagazine.new()
 # Giảm cooldown cả những vũ khí không được trang bị
 var _owned: Array[WeaponInstance] = []
 # Hiệu ứng vũ khí đang trang bị
@@ -79,6 +81,7 @@ func setup(
 	actor = owner_actor
 	stamina = stamina_component
 	ammo = ammo_component
+	magazine.ammo = ammo_component
 	if actor.has_signal("dash_started"):
 		actor.connect("dash_started", _on_dash_started)
 	if actor.has_signal("dash_finished"):
@@ -137,6 +140,8 @@ func equip(weapon: WeaponInstance) -> bool:
 		_effect.queue_free()
 	_effect = next_effect
 	var weapon_changed_now: bool = equipped != weapon
+	if weapon_changed_now:
+		magazine.cancel_reload(equipped)
 	equipped = weapon
 	if weapon_changed_now:
 		_reset_weapon_chaos()
@@ -416,6 +421,8 @@ func release_aim() -> bool:
 		return false
 	if not is_aiming() or _context != current:
 		return false
+	if cost <= 0.0 and attack.ammo_cost > 0 and current.action == &"normal":
+		magazine.spend_round(current.weapon)
 	equipped.cooldowns[current.action] = attack.cooldown_seconds / speed
 	_begin_aimed_release()
 	return true
@@ -550,7 +557,11 @@ func try_attack(request: AttackContext) -> bool:
 		return false
 	if request.action == &"secondary" and (not is_instance_valid(chaos) or not chaos.is_full()):
 		return false
-	if equipped.unavailable_seconds > 0.0 or equipped.cooldowns.get(request.action, 0.0) > 0.0:
+	if (
+		equipped.unavailable_seconds > 0.0
+		or equipped.cooldowns.get(request.action, 0.0) > 0.0
+		or (request.action == &"normal" and magazine.blocks_attack(equipped))
+	):
 		return false
 	if request.action != &"normal" or _combo_remaining <= 0.0:
 		_combo_index = 0
@@ -625,6 +636,8 @@ func try_attack(request: AttackContext) -> bool:
 	if not paid:
 		cancel()
 		return false
+	if attack.ammo_cost > 0 and not aiming and cost <= 0.0 and snapshot.action == &"normal":
+		magazine.spend_round(snapshot.weapon)
 	if snapshot.action == &"secondary" and not aiming and not chaos.try_consume_full():
 		cancel()
 		return false
@@ -686,6 +699,7 @@ func _make_context(request: AttackContext, attack: AttackData) -> AttackContext:
 				return null
 		result.damage_hp = maxf(0.0, attack.damage_hp * result.combo_step.damage_multiplier)
 	result.range_units = attack.range_units
+	result.projectile_count = attack.pellet_count
 	if equipped.forge != null:
 		var damage_multiplier := equipped.forge.damage_multiplier
 		if attack.stamina_cost > 0.0 and equipped.forge.stamina_cost_multiplier > 0.0:
@@ -788,6 +802,8 @@ func _physics_process(delta: float) -> void:
 		return
 	for weapon: WeaponInstance in _owned:
 		weapon.advance(delta)
+	if equipped != null:
+		magazine.tick(equipped, delta, busy)
 	if not busy:
 		_combo_remaining = maxf(0.0, _combo_remaining - delta)
 		return

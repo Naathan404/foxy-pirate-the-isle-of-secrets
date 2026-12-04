@@ -80,6 +80,8 @@ func _set_stats(data: WeaponData, forge: WeaponForge, owned: WeaponInstance) -> 
 		if attack.delivery_type == AttackData.DeliveryType.PROJECTILE:
 			reach *= forge.projectile_range_multiplier
 			knockback *= forge.projectile_knockback_multiplier
+	# Spread shots list the damage of every pellet connecting at point-blank range.
+	damage *= attack.pellet_count
 	if owned != null:
 		chaos_gain = owned.get_chaos_gain()
 	_stat_values[STAT.DAMAGE].text = InventoryMenuFormat.number(damage)

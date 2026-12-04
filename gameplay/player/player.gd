@@ -543,7 +543,9 @@ func _read_input() -> void:
 	elif attack_held and is_instance_valid(weapon_controller):
 		var weapon := weapon_controller.equipped
 		if weapon != null and weapon.definition.normal_attack.repeat_while_held:
-			if not weapon_controller.busy and not attack_requested:
+			# A reloading magazine resumes the held volley once it is ready again.
+			var reloading := weapon_controller.magazine.is_reloading(weapon)
+			if not weapon_controller.busy and not attack_requested and not reloading:
 				request_attack()
 
 

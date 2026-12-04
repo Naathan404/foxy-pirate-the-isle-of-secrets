@@ -117,8 +117,8 @@ Xem thêm [item_data.md](../economy/item_data.md) cho contract đầy đủ.
 eligible for the Buy tab. `guaranteed_buy_offer_ids` lists offers that appear on
 every visit. `random_buy_offer_count` draws that many distinct offers from the
 remaining pool at each restock; a value of `0` keeps the old behavior and
-shows every buy offer. The current setup always shows Wooden Arrow and the two small
-potions, then draws 9 other offers. The pool includes the 11 sellable Passive Charms
+shows every buy offer. The current setup always shows Wooden Arrow, Shotgun Shell and the two
+small potions, then draws 9 other offers. The pool includes the 11 sellable Passive Charms
 (Gale Pace, Turtle Shell, Endurance Vessel, Life Steal, Double Strike, Chaos Collector,
 Backstabber, Crimson Band, Skull Cracker, Momentum Strike, Fortune Leaf), priced 100–200 G.
 
@@ -237,7 +237,8 @@ nên gọi API reset rõ ràng của SaveManager, không truy cập field privat
 ### Balance sheet prices
 
 Wooden Arrows are sold only as a bundle of **4 for 5 Gold**, without buyback; the old
-single-arrow and 5/10/20-arrow offers have been replaced. Small/large Health Potions
+single-arrow and 5/10/20-arrow offers have been replaced. Shotgun Shells are sold as a
+bundle of **4 for 8 Gold**, also without buyback. Small/large Health Potions
 cost 25/50 and sell for 2/5, Stamina Potions cost 20/35 and sell for 2/5, and Dual
 Essence Potions cost 30/60 and sell for 3/6. These are base catalog prices; the
 existing restored merchant tent still discounts purchases by 10%.

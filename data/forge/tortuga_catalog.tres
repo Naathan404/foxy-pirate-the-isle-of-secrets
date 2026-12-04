@@ -25,6 +25,10 @@
 
 [ext_resource type="Resource" path="res://data/items/materials/fire_slime.tres" id="fire_slime"]
 
+[ext_resource type="Resource" path="res://data/weapon/weapon_shotgun.tres" id="shotgun"]
+
+[ext_resource type="Resource" path="res://data/items/materials/cannonball.tres" id="cannonball"]
+
 [sub_resource type="Resource" id="ReforgeBone"]
 script = ExtResource("3_ingredient")
 item = ExtResource("skeleton_bone")
@@ -125,9 +129,26 @@ gold_cost = 250
 ingredients = Array[ExtResource("3_ingredient")]([SubResource("StaffFireflies"), SubResource("StaffCoral")])
 forge_material_options = Array[ExtResource("3_ingredient")]([SubResource("ReforgeStone"), SubResource("ReforgeSlime")])
 
+[sub_resource type="Resource" id="ShotgunGunpowder"]
+script = ExtResource("3_ingredient")
+item = ExtResource("gunpowder_bag")
+amount = 4
+
+[sub_resource type="Resource" id="ShotgunCannonball"]
+script = ExtResource("3_ingredient")
+item = ExtResource("cannonball")
+amount = 2
+
+[sub_resource type="Resource" id="ShotgunRecipe"]
+script = ExtResource("2_recipe")
+weapon = ExtResource("shotgun")
+gold_cost = 300
+ingredients = Array[ExtResource("3_ingredient")]([SubResource("ShotgunGunpowder"), SubResource("ShotgunCannonball")])
+forge_material_options = Array[ExtResource("3_ingredient")]([SubResource("ReforgeGunpowder"), SubResource("ReforgeStone")])
+
 [resource]
 script = ExtResource("1_catalog")
-recipes = Array[ExtResource("2_recipe")]([SubResource("DaggerRecipe"), SubResource("BowRecipe"), SubResource("HarpoonRecipe"), SubResource("StaffRecipe")])
+recipes = Array[ExtResource("2_recipe")]([SubResource("DaggerRecipe"), SubResource("BowRecipe"), SubResource("HarpoonRecipe"), SubResource("StaffRecipe"), SubResource("ShotgunRecipe")])
 forge_gold_cost = 20
 forge_ingredients = Array[ExtResource("3_ingredient")]([SubResource("ForgeCrab"), SubResource("ForgeHermitShell")])
 forge_pool = ExtResource("9_pool")

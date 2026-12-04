@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" uid="uid://dnv8otqkgp6v5" path="res://data/weapon/weapon_data.gd" id="1_weapon"]
+[ext_resource type="Script" uid="uid://bl3xskt8h6bl7" path="res://data/weapon/attack_data.gd" id="2_attack"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/equipment/Shotgun.png" id="3_icon"]
+[ext_resource type="PackedScene" path="res://gameplay/weapons/attack scenes/shotgun_blast.tscn" id="4_blast"]
+[ext_resource type="PackedScene" path="res://gameplay/weapons/attack scenes/shotgun_broadside.tscn" id="5_broadside"]
+[ext_resource type="Texture2D" path="res://assets/ui/player_hud/weapon_skills/Broadside_Blast.png" id="6_skill_icon"]
+
+[sub_resource type="Resource" id="Attack_shotgun"]
+script = ExtResource("2_attack")
+animation_prefix = "attack_bow"
+attack_scene = ExtResource("4_blast")
+aim_mode = 1
+delivery_type = 1
+release_to_fire = false
+phase_driven_animation = true
+repeat_while_held = true
+auto_target_cone_degrees = 60.0
+damage_hp = 0.85
+stagger_multiplier = 0.35
+windup_seconds = 0.1
+active_seconds = 0.04
+recovery_seconds = 0.42
+range_units = 6.5
+ammo_id = &"shotgun_shell"
+ammo_cost = 1
+magazine_capacity = 4
+reload_seconds = 1.35
+idle_reload_seconds = 2.5
+pellet_count = 7
+
+[sub_resource type="Resource" id="Attack_broadside"]
+script = ExtResource("2_attack")
+animation_prefix = "attack_bow"
+skill_icon = ExtResource("6_skill_icon")
+display_name = "Broadside Blast"
+description = "Pack both barrels with powder and fire one devastating cone blast that hurls enemies back. The kick shoves Foxy backwards."
+attack_scene = ExtResource("5_broadside")
+aim_mode = 1
+delivery_type = 2
+release_to_fire = false
+phase_driven_animation = true
+damage_hp = 7.0
+stagger_multiplier = 4.0
+windup_seconds = 0.4
+active_seconds = 0.05
+recovery_seconds = 0.4
+cooldown_seconds = 0.8
+range_units = 5.5
+
+[resource]
+script = ExtResource("1_weapon")
+weapon_id = &"shotgun"
+display_name = "Shotgun"
+icon = ExtResource("3_icon")
+description = "A pirate double-barrel with an antique brass revolving breech. Each blast sprays 7 pellets in a cone: the closer the enemy, the more pellets land. Loads 4 Shotgun Shells, then pauses to reload."
+category = 1
+attack_speed_multiplier = 0.9
+critical_rate = 0.08
+critical_damage_multiplier = 1.5
+stagger_damage = 14.0
+chaos_per_hit = 2.5
+normal_attack = SubResource("Attack_shotgun")
+secondary_attack = SubResource("Attack_broadside")

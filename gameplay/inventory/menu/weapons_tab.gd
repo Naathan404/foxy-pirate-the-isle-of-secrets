@@ -333,6 +333,8 @@ func _stat_numbers(weapon: WeaponInstance) -> Dictionary[Stat, float]:
 		if attack.delivery_type == AttackData.DeliveryType.PROJECTILE:
 			reach *= forge.projectile_range_multiplier
 			knockback *= forge.projectile_knockback_multiplier
+	# Spread shots list the damage of every pellet connecting at point-blank range.
+	damage *= attack.pellet_count
 	result[Stat.DAMAGE] = damage
 	result[Stat.ATTACK_SPEED] = data.get_normal_attacks_per_second(forge)
 	result[Stat.CRIT_RATE] = clampf(crit_rate, 0.0, 1.0) * PERCENT_SCALE
