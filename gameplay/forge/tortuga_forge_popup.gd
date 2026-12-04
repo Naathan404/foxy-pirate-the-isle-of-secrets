@@ -1,8 +1,8 @@
 class_name TortugaForgePopup
 extends Control
 ## Modal shown after a Forge roll has been paid: two different results side by side, each with
-## its description and a now -> new comparison of every affected stat. The panel decides what
-## happens with the choice; this popup only reports which card was picked.
+## its description and a now -> new comparison grouped into better, worse and unchanged stats.
+## The panel decides what happens with the choice; this popup only reports which card was picked.
 
 signal option_chosen(index: int)
 
@@ -11,10 +11,20 @@ const OPTION_COUNT := 2
 const OPTION_NAMES := ["Option I", "Option II"]
 const BASE_MULTIPLIER := 1.0
 const PERCENT_SCALE := 100.0
+const PERCENT_FORMAT := "%.0f%%"
+## Multipliers are shown as percentages of the unforged value.
+const MULTIPLIER_FORMAT := "multiplier"
+const CHANGE_FORMAT := "%+.0f%%"
+const BETTER_HEADING := "▲ BETTER (%d)"
+const WORSE_HEADING := "▼ WORSE (%d)"
+const SAME_HEADING := "NO CHANGE"
+const SECTION_FONT_SIZE := 15
 const CARD_STAGGER_SECONDS := 0.08
 
 @export var notice_color: Color = Color(0.95, 0.56, 0.5)
 @export var subtitle_color: Color = Color(0.77, 0.61, 0.53)
+@export var better_color: Color = Color(0.66, 0.85, 0.58)
+@export var worse_color: Color = Color(0.95, 0.56, 0.5)
 
 var _choosing: bool = false
 
@@ -85,29 +95,43 @@ func _fill_card(card: Control, index: int, weapon: WeaponInstance, forge: Weapon
 	for child in rows.get_children():
 		rows.remove_child(child)
 		child.queue_free()
-	var values := _comparison_rows(weapon, forge)
-	# Changed stats first; unchanged ones stay listed afterwards for reference.
-	var ordered: Array[Dictionary] = []
-	for value: Dictionary in values:
-		if value.trend != 0:
-			ordered.append(value)
-	for value: Dictionary in values:
-		if value.trend == 0:
-			ordered.append(value)
-	var better := 0
-	var worse := 0
-	for value: Dictionary in ordered:
-		var row := ROW_SCENE.instantiate() as TortugaStatRow
-		rows.add_child(row)
-		row.set_comparison(value.title, value.before, value.after, value.trend)
+	var better: Array[Dictionary] = []
+	var worse: Array[Dictionary] = []
+	var same: Array[Dictionary] = []
+	for value: Dictionary in _comparison_rows(weapon, forge):
 		if value.trend > 0:
-			better += 1
+			better.append(value)
 		elif value.trend < 0:
-			worse += 1
+			worse.append(value)
+		else:
+			same.append(value)
+	_add_section(rows, BETTER_HEADING % better.size(), better_color, better)
+	_add_section(rows, WORSE_HEADING % worse.size(), worse_color, worse)
+	_add_section(rows, SAME_HEADING, subtitle_color, same)
 	(card.get_node("StatsScroll") as ScrollContainer).scroll_vertical = 0
 	(card.get_node("Summary") as Label).text = (
-		"▲ %d better  ·  ▼ %d worse" % [better, worse] if better + worse > 0 else "No stat changes"
+		"%d better  ·  %d worse" % [better.size(), worse.size()]
+		if better.size() + worse.size() > 0
+		else "No stat changes"
 	)
+
+
+## One titled block of rows; empty blocks are left out entirely.
+func _add_section(
+	rows: VBoxContainer, heading: String, color: Color, values: Array[Dictionary]
+) -> void:
+	if values.is_empty():
+		return
+	var title := Label.new()
+	title.theme_type_variation = &"BodyLabel"
+	title.add_theme_font_size_override("font_size", SECTION_FONT_SIZE)
+	title.add_theme_color_override("font_color", color)
+	title.text = heading
+	rows.add_child(title)
+	for value: Dictionary in values:
+		var row := ROW_SCENE.instantiate() as TortugaStatRow
+		rows.add_child(row)
+		row.set_comparison(value.title, value.before, value.after, value.change, value.trend)
 
 
 func _choose_button(card: Control) -> Button:
@@ -137,11 +161,7 @@ func _comparison_rows(weapon: WeaponInstance, chosen: WeaponForge) -> Array[Dict
 	var attack := data.normal_attack
 	var old := weapon.forge
 	_add_metric(
-		result,
-		"Base hit damage",
-		_normal_damage(attack, old),
-		_normal_damage(attack, chosen),
-		"%.1f"
+		result, "Hit damage", _normal_damage(attack, old), _normal_damage(attack, chosen), "%.1f"
 	)
 	_add_metric(
 		result,
@@ -155,7 +175,7 @@ func _comparison_rows(weapon: WeaponInstance, chosen: WeaponForge) -> Array[Dict
 		"Crit chance",
 		clampf(data.critical_rate + _bonus(old, "critical_rate_bonus"), 0.0, 1.0) * PERCENT_SCALE,
 		clampf(data.critical_rate + chosen.critical_rate_bonus, 0.0, 1.0) * PERCENT_SCALE,
-		"%.0f%%"
+		PERCENT_FORMAT
 	)
 	_add_metric(
 		result,
@@ -174,7 +194,7 @@ func _comparison_rows(weapon: WeaponInstance, chosen: WeaponForge) -> Array[Dict
 				+ chosen.critical_damage_bonus
 			)
 		),
-		"%.2fx"
+		MULTIPLIER_FORMAT
 	)
 	var old_range := attack.range_units * _value(old, "range_multiplier")
 	var new_range := attack.range_units * chosen.range_multiplier
@@ -215,7 +235,7 @@ func _comparison_rows(weapon: WeaponInstance, chosen: WeaponForge) -> Array[Dict
 				else 1.0
 			)
 		),
-		"%.2fx"
+		MULTIPLIER_FORMAT
 	)
 	if data.secondary_attack != null:
 		_add_metric(
@@ -223,51 +243,60 @@ func _comparison_rows(weapon: WeaponInstance, chosen: WeaponForge) -> Array[Dict
 			"Skill damage",
 			_value(old, "skill_damage_multiplier"),
 			chosen.skill_damage_multiplier,
-			"%.2fx"
+			MULTIPLIER_FORMAT
 		)
 	elif chosen.skill_damage_multiplier != BASE_MULTIPLIER:
 		_add_na(result, "Skill damage")
 	_add_metric(
-		result, "Windup", _value(old, "windup_multiplier"), chosen.windup_multiplier, "%.2fx", true
-	)
-	_add_metric(
 		result,
-		"Recovery",
-		_value(old, "recovery_multiplier"),
-		chosen.recovery_multiplier,
-		"%.2fx",
+		"Wind-up time",
+		_value(old, "windup_multiplier"),
+		chosen.windup_multiplier,
+		MULTIPLIER_FORMAT,
 		true
 	)
 	_add_metric(
-		result, "Hitbox", _value(old, "hitbox_multiplier"), chosen.hitbox_multiplier, "%.2fx"
+		result,
+		"Recovery time",
+		_value(old, "recovery_multiplier"),
+		chosen.recovery_multiplier,
+		MULTIPLIER_FORMAT,
+		true
+	)
+	_add_metric(
+		result,
+		"Hit area",
+		_value(old, "hitbox_multiplier"),
+		chosen.hitbox_multiplier,
+		MULTIPLIER_FORMAT
 	)
 	if attack.delivery_type == AttackData.DeliveryType.MELEE:
 		_add_metric(
 			result,
-			"Melee hitbox",
+			"Melee area",
 			_value(old, "melee_hitbox_multiplier"),
 			chosen.melee_hitbox_multiplier,
-			"%.2fx"
+			MULTIPLIER_FORMAT
 		)
 	elif chosen.melee_hitbox_multiplier != BASE_MULTIPLIER:
-		_add_na(result, "Melee hitbox")
+		_add_na(result, "Melee area")
 	if attack.delivery_type == AttackData.DeliveryType.PROJECTILE:
 		_add_metric(
 			result,
-			"Projectile speed",
+			"Shot speed",
 			_value(old, "projectile_speed_multiplier"),
 			chosen.projectile_speed_multiplier,
-			"%.2fx"
+			MULTIPLIER_FORMAT
 		)
 		_add_metric(
 			result,
-			"Proj. knockback",
+			"Shot knockback",
 			_value(old, "projectile_knockback_multiplier"),
 			chosen.projectile_knockback_multiplier,
-			"%.2fx"
+			MULTIPLIER_FORMAT
 		)
 	elif chosen.projectile_speed_multiplier != BASE_MULTIPLIER:
-		_add_na(result, "Projectile speed")
+		_add_na(result, "Shot speed")
 	if attack.stamina_cost > 0.0:
 		_add_metric(
 			result,
@@ -279,13 +308,13 @@ func _comparison_rows(weapon: WeaponInstance, chosen: WeaponForge) -> Array[Dict
 		)
 		_add_metric(
 			result,
-			"Stamina damage",
+			"Stamina power",
 			_value(old, "stamina_damage_multiplier"),
 			chosen.stamina_damage_multiplier,
-			"%.2fx"
+			MULTIPLIER_FORMAT
 		)
 	elif chosen.stamina_damage_multiplier != BASE_MULTIPLIER:
-		_add_na(result, "Stamina damage")
+		_add_na(result, "Stamina power")
 	return result
 
 
@@ -298,7 +327,8 @@ func _normal_damage(attack: AttackData, forge: WeaponForge) -> float:
 	return maxf(0.0, attack.damage_hp * multiplier + forge.flat_damage)
 
 
-## Lower values are better for windup, recovery and Stamina cost.
+## Lower values are better for wind-up, recovery and Stamina cost. Percentages report how many
+## points they move; plain numbers report their relative change.
 func _add_metric(
 	rows: Array[Dictionary],
 	title: String,
@@ -307,16 +337,39 @@ func _add_metric(
 	format: String,
 	lower_is_better := false
 ) -> void:
+	var is_percent := format == PERCENT_FORMAT
+	if format == MULTIPLIER_FORMAT:
+		format = PERCENT_FORMAT
+		before *= PERCENT_SCALE
+		after *= PERCENT_SCALE
+		is_percent = true
+	var before_text := format % before
+	var after_text := format % after
 	var trend := 0
-	if not is_equal_approx(before, after):
+	var change := ""
+	# A difference too small to show is not worth calling better or worse.
+	if before_text != after_text:
 		trend = 1 if (after < before if lower_is_better else after > before) else -1
-	rows.append(
-		{"title": title, "before": format % before, "after": format % after, "trend": trend}
+		if is_percent:
+			change = CHANGE_FORMAT % (after - before)
+		elif not is_zero_approx(before):
+			change = CHANGE_FORMAT % ((after - before) / before * PERCENT_SCALE)
+	(
+		rows
+		. append(
+			{
+				"title": title,
+				"before": before_text,
+				"after": after_text,
+				"change": change,
+				"trend": trend,
+			}
+		)
 	)
 
 
 func _add_na(rows: Array[Dictionary], title: String) -> void:
-	rows.append({"title": title, "before": "-", "after": "N/A", "trend": 0})
+	rows.append({"title": title, "before": "-", "after": "-", "change": "", "trend": 0})
 
 
 func _value(forge: WeaponForge, property: String) -> float:

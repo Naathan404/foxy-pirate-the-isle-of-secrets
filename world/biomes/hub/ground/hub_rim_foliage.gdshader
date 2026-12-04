@@ -1,5 +1,7 @@
 shader_type spatial;
-// Camera-facing foliage for MultiMesh rims: alpha-cut art whose top sways in the wind.
+// Camera-facing foliage for MultiMesh rims: alpha-cut art whose top sways in the wind. Cards
+// lean back with the camera for depth; their feet must stay at ground level, or the lean carries
+// the lower part under the floor and the ground slices it.
 // INSTANCE_CUSTOM.r is the sway phase, .g mirrors the art when above 0.5.
 render_mode cull_disabled, specular_disabled;
 

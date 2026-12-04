@@ -599,6 +599,7 @@ func is_charm_casting() -> bool:
 func is_gameplay_input_blocked() -> bool:
 	return (
 		blocked
+		or _debug_hud.captures_player_input()
 		or falling_into_void
 		or potion_selection_active
 		or (is_instance_valid(inventory_ui) and inventory_ui.is_open())

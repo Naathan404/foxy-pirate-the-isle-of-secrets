@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://gameplay/save/rest_vital_row.gd" id="vital"]
 [ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Keys/key_space.svg" id="key_space"]
 [ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Keys/key_escape.svg" id="key_escape"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Weapons/Deco_2.png" id="toast_diamond"]
 
 [sub_resource type="ShaderMaterial" id="RestReverie"]
 shader = ExtResource("reverie")
@@ -28,6 +29,17 @@ corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxTexture" id="ToastPaper"]
+content_margin_left = 24.0
+content_margin_top = 14.0
+content_margin_right = 24.0
+content_margin_bottom = 14.0
+texture = ExtResource("paper_texture")
+texture_margin_left = 24.0
+texture_margin_top = 18.0
+texture_margin_right = 24.0
+texture_margin_bottom = 18.0
 
 [sub_resource type="StyleBoxEmpty" id="BarClear"]
 
@@ -489,21 +501,46 @@ visible = false
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -190.0
-offset_top = 92.0
-offset_right = 190.0
-offset_bottom = 140.0
+offset_left = -228.0
+offset_top = 88.0
+offset_right = 228.0
+offset_bottom = 156.0
 grow_horizontal = 2
 mouse_filter = 2
 theme = ExtResource("2_theme")
-theme_override_styles/panel = SubResource("SlotStyle")
+theme_override_styles/panel = SubResource("ToastPaper")
 
-[node name="ToastLabel" type="Label" parent="Toast"]
-unique_name_in_owner = true
+[node name="Content" type="HBoxContainer" parent="Toast"]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"NameLabel"
-theme_override_colors/font_color = Color(1, 0.88, 0.66, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="LeftDiamond" type="TextureRect" parent="Toast/Content"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("toast_diamond")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ToastLabel" type="Label" parent="Toast/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 22
 horizontal_alignment = 1
 vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="RightDiamond" type="TextureRect" parent="Toast/Content"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("toast_diamond")
+expand_mode = 1
+stretch_mode = 5

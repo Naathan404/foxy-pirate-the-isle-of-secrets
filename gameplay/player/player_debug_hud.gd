@@ -1,8 +1,11 @@
 class_name PlayerDebugHud
 extends RefCounted
-## Manages debug-only TestHUD controls (charm grant toggle and active scene label) for Player.
+## Manages debug-only TestHUD grants and the active scene label for Player.
+
+const DEVELOPMENT_TOOLS = preload("res://core/debug/development_tools.gd")
 
 var _player: Player
+var _weapon_button: Button
 
 
 func _init(player: Player) -> void:
@@ -11,6 +14,7 @@ func _init(player: Player) -> void:
 
 func setup() -> void:
 	_setup_charm_button()
+	_setup_weapon_button()
 	_setup_scene_label()
 
 
@@ -22,21 +26,29 @@ func cleanup() -> void:
 		tree.scene_changed.disconnect(_update_scene_label)
 
 
+func captures_player_input() -> bool:
+	return DEVELOPMENT_TOOLS.captures_player_input(_player)
+
+
 func _setup_charm_button() -> void:
 	if not is_instance_valid(_player):
 		return
 	var button := _player.debug_grant_charms_button
 	if not is_instance_valid(button):
 		return
-	button.visible = OS.is_debug_build()
+	button.visible = DEVELOPMENT_TOOLS.available()
 	var charms := _player.charm_socket_manager
 	button.text = (
 		"Clear All Charms"
 		if is_instance_valid(charms) and charms.debug_all_charms_owned()
 		else "Grant All Charms"
 	)
-	if OS.is_debug_build() and not button.pressed.is_connected(_on_grant_all_charms_pressed):
+	if (
+		DEVELOPMENT_TOOLS.available()
+		and not button.pressed.is_connected(_on_grant_all_charms_pressed)
+	):
 		button.pressed.connect(_on_grant_all_charms_pressed)
+	DEVELOPMENT_TOOLS.mount(_player, "Player", button)
 
 
 func _setup_scene_label() -> void:
@@ -45,14 +57,41 @@ func _setup_scene_label() -> void:
 	var label := _player.debug_scene_label
 	if not is_instance_valid(label):
 		return
-	label.visible = OS.is_debug_build()
-	if not OS.is_debug_build():
+	label.visible = DEVELOPMENT_TOOLS.available()
+	if not DEVELOPMENT_TOOLS.available():
 		return
 	var tree := _player.get_tree()
 	if tree != null and not tree.scene_changed.is_connected(_update_scene_label):
 		tree.scene_changed.connect(_update_scene_label)
 	# current_scene is assigned after the new room's _ready, so read it on the next idle step.
+	DEVELOPMENT_TOOLS.mount(_player, "Player", label)
 	_update_scene_label.call_deferred()
+
+
+func _setup_weapon_button() -> void:
+	_weapon_button = _player.get_node_or_null("TestHUD/DebugGrantAllWeapons") as Button
+	if not is_instance_valid(_weapon_button):
+		return
+	_weapon_button.visible = DEVELOPMENT_TOOLS.available()
+	if not DEVELOPMENT_TOOLS.available():
+		return
+	_weapon_button.pressed.connect(_on_grant_all_weapons_pressed)
+	_player.weapon_controller.collection_changed.connect(_update_weapon_button)
+	_update_weapon_button()
+	DEVELOPMENT_TOOLS.mount(_player, "Player", _weapon_button)
+
+
+func _update_weapon_button() -> void:
+	_weapon_button.text = (
+		"Clear Debug Weapons"
+		if _player.weapon_controller.debug_all_weapons_granted()
+		else "Grant All Weapons"
+	)
+
+
+func _on_grant_all_weapons_pressed() -> void:
+	var weapons := _player.weapon_controller
+	weapons.debug_set_all_weapons(not weapons.debug_all_weapons_granted())
 
 
 func _update_scene_label() -> void:

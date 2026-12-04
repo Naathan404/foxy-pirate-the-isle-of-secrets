@@ -13,6 +13,8 @@ var secondary_potion: Potion
 var mist_vision_remaining: float = 0.0
 var weapon_entries: Array[WeaponCollectionEntry] = []
 var equipped_weapon_id: StringName = &""
+var debug_weapons_granted: bool = false
+var persistent_equipped_weapon_id: StringName = &""
 var owned_charms: Array[StringName] = []
 var unlocked_sockets: int = 0
 var equipped_charms: Dictionary[int, StringName] = {}
@@ -31,6 +33,10 @@ func capture(player: Player) -> void:
 	primary_potion = player.potion.equipped_potion
 	secondary_potion = player.potion.secondary_potion
 	mist_vision_remaining = player.mist_vision_remaining
+	debug_weapons_granted = player.weapon_controller.debug_all_weapons_granted()
+	var persistent_weapon := player.weapon_controller.get_persistent_equipped_weapon()
+	if persistent_weapon != null:
+		persistent_equipped_weapon_id = persistent_weapon.definition.weapon_id
 	for entry: WeaponCollectionEntry in player.weapon_controller.collection:
 		weapon_entries.append(entry.duplicate(true) as WeaponCollectionEntry)
 	if player.weapon_controller.equipped != null:
@@ -60,6 +66,12 @@ func restore(player: Player, restore_vitals: bool = true) -> void:
 		weapons.set_weapon_owned(weapon_id, source.owned)
 		if source.owned:
 			weapons.set_weapon_forge(weapon_id, source.forge)
+	if debug_weapons_granted:
+		for weapon: WeaponInstance in weapons.get_owned_weapons():
+			if weapon.definition.weapon_id == persistent_equipped_weapon_id:
+				weapons.equip(weapon)
+				break
+	weapons.debug_set_all_weapons(debug_weapons_granted)
 	if not equipped_weapon_id.is_empty():
 		for weapon: WeaponInstance in weapons.get_owned_weapons():
 			if weapon.definition.weapon_id == equipped_weapon_id:

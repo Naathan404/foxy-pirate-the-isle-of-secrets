@@ -24,7 +24,7 @@ const SCALE_MAX := 1.12
 const SCREEN_REACH_METERS := 8
 const SCREEN_HALF_WIDTH_METERS := 1.5
 const SCREEN_SCALE := 0.48
-const SCREEN_SINK_METERS := 1.3
+const SCREEN_SINK_METERS := 0.15
 ## Plants fade into the dark with the distance of their foot from the ground.
 const SHADE_START_METERS := 0.3
 const SHADE_FULL_METERS := 7.5
@@ -43,6 +43,8 @@ const TINT_VARIATION := 0.14
 ## Gaps kept open for gates, exits and paths: x, z, radius in metres.
 @export var clearings: Array[Vector3] = []
 @export var generation_seed := 7
+## South-facing edges sit between the ground and the camera; plants there crowd the view.
+@export var plant_south_edges := false
 ## Full-screen quad using hub_edge_darkness.gdshader.
 @export var darkness: MeshInstance3D
 
@@ -104,6 +106,8 @@ func _walk_outline(
 	]
 	var normals: Array[Vector2] = [Vector2.UP, Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT]
 	for side: int in corners.size():
+		if normals[side] == Vector2.DOWN and not plant_south_edges:
+			continue
 		var from := corners[side]
 		var to := corners[(side + 1) % corners.size()]
 		var steps := ceili(from.distance_to(to) / ROW_SPACING_METERS[row])

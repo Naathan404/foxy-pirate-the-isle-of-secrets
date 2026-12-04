@@ -250,6 +250,9 @@ Khi thêm lời thoại có token, giữ cách viết hoa/thường như các v�
 
 ## Tư thế, nói chuyện và bay của Pico
 
+Hình Pico dựng thẳng đứng, xoay theo camera và kéo cao bù góc nghiêng, để đầu không ngả ra sau
+rồi xuyên vào công trình dựng thẳng. Ở Cove, Pico đáp hơi phía trước Foxy (`PLAYER_PERCH_OFFSET`).
+
 `pico_ground_sheet.png` gồm hai ô bằng nhau: đậu gấp cánh/mỏ đóng và đậu/mỏ mở.
 `pico_wing_sheet.png` gồm cánh lên/cánh xuống với chân co. UI phát
 `speech_changed(active)` theo lúc chữ đang chạy và trong lời nhắc; Pico ngậm mỏ

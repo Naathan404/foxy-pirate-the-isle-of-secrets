@@ -3,11 +3,11 @@
 [ext_resource type="Script" uid="uid://304t2blp8wf8" path="res://gameplay/forge/tortuga_stat_row.gd" id="1_script"]
 
 [node name="StatRow" type="HBoxContainer"]
-custom_minimum_size = Vector2(0, 25)
-offset_right = 356.0
-offset_bottom = 25.0
+custom_minimum_size = Vector2(0, 24)
+offset_right = 332.0
+offset_bottom = 24.0
 mouse_filter = 1
-theme_override_constants/separation = 6
+theme_override_constants/separation = 5
 script = ExtResource("1_script")
 
 [node name="Title" type="Label" parent="."]
@@ -15,16 +15,17 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"MutedLabel"
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 19
+clip_text = true
+text_overrun_behavior = 3
 vertical_alignment = 1
-autowrap_mode = 3
 
 [node name="Before" type="Label" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(54, 0)
 layout_mode = 2
+custom_minimum_size = Vector2(50, 0)
 theme_type_variation = &"MutedLabel"
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 19
 horizontal_alignment = 2
 vertical_alignment = 1
 
@@ -32,22 +33,24 @@ vertical_alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 19
 text = "→"
 vertical_alignment = 1
 
 [node name="After" type="Label" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(54, 0)
 layout_mode = 2
+custom_minimum_size = Vector2(54, 0)
 theme_type_variation = &"BodyLabel"
 theme_override_font_sizes/font_size = 20
+horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="Trend" type="Label" parent="."]
+[node name="Change" type="Label" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(72, 0)
 layout_mode = 2
+custom_minimum_size = Vector2(60, 0)
 theme_type_variation = &"BodyLabel"
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
+horizontal_alignment = 1
 vertical_alignment = 1

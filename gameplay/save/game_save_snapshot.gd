@@ -162,6 +162,7 @@ static func restore_world(
 ## inventory first, then Charms (which may change max HP/SP), then vitals.
 static func restore_player(payload: Dictionary, player: Player) -> void:
 	var data: Dictionary = payload.player
+	player.weapon_controller.debug_set_all_weapons(false)
 	_restore_weapons(data.weapons, player.weapon_controller)
 	var inventory := player.get_node("Inventory") as Inventory
 	_restore_inventory(data.inventory, inventory)
@@ -194,7 +195,9 @@ static func _capture_player(player: Player) -> Dictionary:
 	var entries: Array = []
 	for entry: WeaponCollectionEntry in weapons.collection:
 		var forge_id := &""
-		var owned_weapon := _find_owned_weapon(weapons, entry.definition.weapon_id)
+		var owned_weapon := (
+			_find_owned_weapon(weapons, entry.definition.weapon_id) if entry.owned else null
+		)
 		var forge: WeaponForge = entry.forge
 		if owned_weapon != null:
 			forge = owned_weapon.forge
@@ -212,8 +215,9 @@ static func _capture_player(player: Player) -> Dictionary:
 			)
 		)
 	var equipped_id := ""
-	if weapons.equipped != null and weapons.equipped.definition != null:
-		equipped_id = String(weapons.equipped.definition.weapon_id)
+	var persistent_weapon := weapons.get_persistent_equipped_weapon()
+	if persistent_weapon != null and persistent_weapon.definition != null:
+		equipped_id = String(persistent_weapon.definition.weapon_id)
 	var charms := {}
 	if is_instance_valid(player.charm_socket_manager):
 		charms = CharmProgressionSnapshot.capture(

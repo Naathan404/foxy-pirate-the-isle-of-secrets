@@ -70,3 +70,13 @@ Shared pool: 22 Universal + 6 Wildcard. All weapon categories can roll any entry
 Assign `WeaponController.default_forge` for a fixed initial forge. `WeaponInstance.reforge(pool, rng)` replaces its forge using the weighted shared pool; it never mutates shared WeaponData. Equipment displays the forged base stagger and critical multiplier.
 
 CI membership stays fixed in `.github/godot-tests.txt`; no new test cases are added for this change.
+
+## Bảng so sánh khi chọn kết quả rèn
+
+`TortugaForgePopup` chia chỉ số thành ba nhóm: **BETTER**, **WORSE**, **NO CHANGE**. Dòng đổi
+ghi giá trị cũ → mới và ô mức thay đổi; dòng không đổi chỉ ghi một giá trị. Hệ số được hiển thị
+theo phần trăm của vũ khí chưa rèn (1.20x → 120%), mức đổi của giá trị phần trăm tính theo điểm
+phần trăm, của số thường tính theo tỉ lệ. Với Wind-up time, Recovery time và Stamina cost, giảm
+là tốt: ô có dấu trừ nhưng nằm ở nhóm BETTER. Khác biệt nhỏ hơn mức làm tròn không tính là đổi.
+Mô tả chữ của kiểu rèn nằm dưới bảng, cuộn xuống để đọc.
+

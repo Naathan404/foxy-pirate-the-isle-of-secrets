@@ -3,7 +3,6 @@
 [ext_resource type="Texture2D" uid="uid://dykjpemlwo885" path="res://assets/sprites/biomes/hub/foliage/pine_tree_asymmetric.png" id="art_pine_asymmetric"]
 [ext_resource type="Texture2D" uid="uid://d2ky0stf760ig" path="res://assets/sprites/biomes/hub/foliage/pine_tree_tall.png" id="art_pine_tall"]
 [ext_resource type="Texture2D" uid="uid://cm6q312twv4uj" path="res://assets/sprites/biomes/hub/foliage/pine_tree_wide.png" id="art_pine_wide"]
-[ext_resource type="Script" uid="uid://3rsp6bolleng" path="res://world/components/backdrop_sprite.gd" id="backdrop"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/coastal_grass_large_01.tscn" id="coastal_grass_large_01"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/coastal_grass_large_02.tscn" id="coastal_grass_large_02"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/coastal_grass_tall_01.tscn" id="coastal_grass_tall_01"]
@@ -12,6 +11,10 @@
 [ext_resource type="PackedScene" path="res://world/effects/cursed_wisps.tscn" id="cursed_wisps"]
 [ext_resource type="Shader" path="res://world/biomes/hub/ground/hub_edge_darkness.gdshader" id="darkness"]
 [ext_resource type="Script" path="res://world/biomes/hub/ground/hub_forest_rim.gd" id="edge_outline"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/hub/foliage/coastal_grass_large_01.png" id="rim_grass_large_01"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/hub/foliage/coastal_grass_large_02.png" id="rim_grass_large_02"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/hub/foliage/coastal_grass_tall_01.png" id="rim_grass_tall_01"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/hub/foliage/coastal_grass_tall_02.png" id="rim_grass_tall_02"]
 [ext_resource type="Material" uid="uid://b05eemsvxvbvq" path="res://world/biomes/hub/ground/hub_grass_terrain.tres" id="grass_terrain"]
 [ext_resource type="PackedScene" uid="uid://bqdk2i44s10bf" path="res://world/biomes/hub/base_scenes/hub_room.tscn" id="hub_room"]
 [ext_resource type="PackedScene" path="res://gameplay/npcs/pico/pico.tscn" id="pico"]
@@ -40,7 +43,7 @@ shader_parameter/vignette_strength = 0.15
 
 [sub_resource type="ShaderMaterial" id="GroveDarknessMaterial"]
 resource_local_to_scene = true
-render_priority = 100
+render_priority = -1
 shader = ExtResource("darkness")
 shader_parameter/darkness_color = Color(0.004, 0.009, 0.015, 1)
 shader_parameter/start_meters = 0.2
@@ -228,296 +231,6 @@ drop_chance = 1.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 5)
 drop_chance = 1.0
 
-[node name="ForestRim" type="Node3D" parent="." index="7" unique_id=301225060]
-editor_description = "Backdrop pines on the clearing's edge: scenery only, no collision, never breaks."
-
-[node name="RimPine1" type="Sprite3D" parent="ForestRim" index="0" unique_id=1686214984]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -14.6)
-flip_h = true
-pixel_size = 0.0068
-billboard = 1
-shaded = true
-alpha_cut = 1
-texture = ExtResource("art_pine_wide")
-script = ExtResource("backdrop")
-sway = true
-sway_amplitude = 0.04
-
-[node name="RimPine2" type="Sprite3D" parent="ForestRim" index="1" unique_id=280614829]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, -14.6)
-pixel_size = 0.0068
-billboard = 1
-shaded = true
-alpha_cut = 1
-texture = ExtResource("art_pine_asymmetric")
-script = ExtResource("backdrop")
-sway = true
-sway_amplitude = 0.04
-
-[node name="RimPine3" type="Sprite3D" parent="ForestRim" index="2" unique_id=463653665]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -14.6)
-flip_h = true
-pixel_size = 0.0068
-billboard = 1
-shaded = true
-alpha_cut = 1
-texture = ExtResource("art_pine_tall")
-script = ExtResource("backdrop")
-sway = true
-sway_amplitude = 0.04
-
-[node name="RimPine4" type="Sprite3D" parent="ForestRim" index="3" unique_id=113309027]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -14.6)
-pixel_size = 0.0068
-billboard = 1
-shaded = true
-alpha_cut = 1
-texture = ExtResource("art_pine_wide")
-script = ExtResource("backdrop")
-sway = true
-sway_amplitude = 0.04
-
-[node name="RimPine5" type="Sprite3D" parent="ForestRim" index="4" unique_id=1177618594]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.138316, 0, -14.6)
-flip_h = true
-pixel_size = 0.0068
-billboard = 1
-shaded = true
-alpha_cut = 1
-texture = ExtResource("art_pine_asymmetric")
-script = ExtResource("backdrop")
-sway = true
-sway_amplitude = 0.04
-
-[node name="RimPine6" type="Sprite3D" parent="ForestRim" index="5" unique_id=445885663]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -14.6)
-pixel_size = 0.0068
-billboard = 1
-shaded = true
-alpha_cut = 1
-texture = ExtResource("art_pine_tall")
-script = ExtResource("backdrop")
-sway = true
-sway_amplitude = 0.04
-
-[node name="RimPine7" type="Sprite3D" parent="ForestRim" index="6" unique_id=2088252365]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, -14.6)
-flip_h = true
-pixel_size = 0.0068
-billboard = 1
-shaded = true
-alpha_cut = 1
-texture = ExtResource("art_pine_wide")
-script = ExtResource("backdrop")
-sway = true
-sway_amplitude = 0.04
-
-[node name="RimPine8" type="Sprite3D" parent="ForestRim" index="7" unique_id=547558857]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -14.6)
-pixel_size = 0.0068
-billboard = 1
-shaded = true
-alpha_cut = 1
-texture = ExtResource("art_pine_asymmetric")
-script = ExtResource("backdrop")
-sway = true
-sway_amplitude = 0.04
-
-[node name="RimPine9" type="Sprite3D" parent="ForestRim" index="8" unique_id=1629663147]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, -18.5)
-flip_h = true
-pixel_size = 0.0068
-billboard = 1
-shaded = true
-alpha_cut = 1
-texture = ExtResource("art_pine_tall")
-script = ExtResource("backdrop")
-sway = true
-sway_amplitude = 0.04
-
-[node name="RimPine10" type="Sprite3D" parent="ForestRim" index="9" unique_id=1858871039]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -16.043055)
-pixel_size = 0.0068
-billboard = 1
-shaded = true
-alpha_cut = 1
-texture = ExtResource("art_pine_wide")
-script = ExtResource("backdrop")
-sway = true
-sway_amplitude = 0.04
-
-[node name="RimPine25" type="Sprite3D" parent="ForestRim" index="10" unique_id=259823091]
-transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, -9.801755, 2.3813806, -19.88426)
-pixel_size = 0.0068
-billboard = 1
-shaded = true
-alpha_cut = 1
-texture = ExtResource("art_pine_wide")
-script = ExtResource("backdrop")
-sway = true
-sway_amplitude = 0.04
-
-[node name="RimPine11" type="Sprite3D" parent="ForestRim" index="11" unique_id=509365632]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -18.5)
-flip_h = true
-pixel_size = 0.0068
-billboard = 1
-shaded = true
-alpha_cut = 1
-texture = ExtResource("art_pine_asymmetric")
-script = ExtResource("backdrop")
-sway = true
-sway_amplitude = 0.04
-
-[node name="RimPine12" type="Sprite3D" parent="ForestRim" index="12" unique_id=583879297]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, -18.5)
-pixel_size = 0.0068
-billboard = 1
-shaded = true
-alpha_cut = 1
-texture = ExtResource("art_pine_tall")
-script = ExtResource("backdrop")
-sway = true
-sway_amplitude = 0.04
-
-[node name="RimPine13" type="Sprite3D" parent="ForestRim" index="13" unique_id=887014227]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.6, 0, -9)
-flip_h = true
-pixel_size = 0.0068
-billboard = 1
-shaded = true
-alpha_cut = 1
-texture = ExtResource("art_pine_wide")
-script = ExtResource("backdrop")
-sway = true
-sway_amplitude = 0.04
-
-[node name="RimPine14" type="Sprite3D" parent="ForestRim" index="14" unique_id=169118218]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.859364, 0, -9)
-pixel_size = 0.0068
-billboard = 1
-shaded = true
-alpha_cut = 1
-texture = ExtResource("art_pine_asymmetric")
-script = ExtResource("backdrop")
-sway = true
-sway_amplitude = 0.04
-
-[node name="RimPine15" type="Sprite3D" parent="ForestRim" index="15" unique_id=1389895361]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.6, 0, -3)
-flip_h = true
-pixel_size = 0.0068
-billboard = 1
-shaded = true
-alpha_cut = 1
-texture = ExtResource("art_pine_tall")
-script = ExtResource("backdrop")
-sway = true
-sway_amplitude = 0.04
-
-[node name="RimPine16" type="Sprite3D" parent="ForestRim" index="16" unique_id=1815741222]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.166235, 0, -3)
-pixel_size = 0.0068
-billboard = 1
-shaded = true
-alpha_cut = 1
-texture = ExtResource("art_pine_wide")
-script = ExtResource("backdrop")
-sway = true
-sway_amplitude = 0.04
-
-[node name="RimPine17" type="Sprite3D" parent="ForestRim" index="17" unique_id=1752451216]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.6, 0, 3)
-flip_h = true
-pixel_size = 0.0068
-billboard = 1
-shaded = true
-alpha_cut = 1
-texture = ExtResource("art_pine_asymmetric")
-script = ExtResource("backdrop")
-sway = true
-sway_amplitude = 0.04
-
-[node name="RimPine18" type="Sprite3D" parent="ForestRim" index="18" unique_id=1390693955]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.6, 0, 3)
-pixel_size = 0.0068
-billboard = 1
-shaded = true
-alpha_cut = 1
-texture = ExtResource("art_pine_tall")
-script = ExtResource("backdrop")
-sway = true
-sway_amplitude = 0.04
-
-[node name="RimPine19" type="Sprite3D" parent="ForestRim" index="19" unique_id=1107974364]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.6, 0, 9)
-flip_h = true
-pixel_size = 0.0068
-billboard = 1
-shaded = true
-alpha_cut = 1
-texture = ExtResource("art_pine_wide")
-script = ExtResource("backdrop")
-sway = true
-sway_amplitude = 0.04
-
-[node name="RimPine20" type="Sprite3D" parent="ForestRim" index="20" unique_id=1942913567]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.6, 0, 9)
-pixel_size = 0.0068
-billboard = 1
-shaded = true
-alpha_cut = 1
-texture = ExtResource("art_pine_asymmetric")
-script = ExtResource("backdrop")
-sway = true
-sway_amplitude = 0.04
-
-[node name="RimPine21" type="Sprite3D" parent="ForestRim" index="21" unique_id=103030258]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.6, 0, 14)
-flip_h = true
-pixel_size = 0.0068
-billboard = 1
-shaded = true
-alpha_cut = 1
-texture = ExtResource("art_pine_tall")
-script = ExtResource("backdrop")
-sway = true
-sway_amplitude = 0.04
-
-[node name="RimPine22" type="Sprite3D" parent="ForestRim" index="22" unique_id=114590838]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.6, 0, 14)
-pixel_size = 0.0068
-billboard = 1
-shaded = true
-alpha_cut = 1
-texture = ExtResource("art_pine_wide")
-script = ExtResource("backdrop")
-sway = true
-sway_amplitude = 0.04
-
-[node name="RimPine23" type="Sprite3D" parent="ForestRim" index="23" unique_id=56876308]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, 16.6)
-flip_h = true
-pixel_size = 0.0068
-billboard = 1
-shaded = true
-alpha_cut = 1
-texture = ExtResource("art_pine_asymmetric")
-script = ExtResource("backdrop")
-sway = true
-sway_amplitude = 0.04
-
-[node name="RimPine24" type="Sprite3D" parent="ForestRim" index="24" unique_id=347298263]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 16.6)
-pixel_size = 0.0068
-billboard = 1
-shaded = true
-alpha_cut = 1
-texture = ExtResource("art_pine_tall")
-script = ExtResource("backdrop")
-sway = true
-sway_amplitude = 0.04
-
 [node name="PicoPerches" type="Node3D" parent="." index="8" unique_id=1743720161]
 
 [node name="GrovePerch" type="Marker3D" parent="PicoPerches" index="0" unique_id=1949317144]
@@ -534,10 +247,14 @@ tide_pillar = ExtResource("water_pillar")
 pico = NodePath("../Pico")
 gather_perch = NodePath("../PicoPerches/GrovePerch")
 
-[node name="DarknessOutline" type="Node3D" parent="." node_paths=PackedStringArray("terrain", "darkness")]
-editor_description = "Feeds the ground outline to GroveDarkness. No textures: the Grove keeps its hand-placed ForestRim."
+[node name="ForestRim" type="Node3D" parent="." node_paths=PackedStringArray("terrain", "darkness")]
+editor_description = "Dense pines and grass grown around the ground outline, same as Castaway Cove: scenery only. Also feeds the edge darkness."
 script = ExtResource("edge_outline")
 terrain = NodePath("../Environment/BaseGroundTerrain")
+tree_textures = Array[Texture2D]([ExtResource("art_pine_asymmetric"), ExtResource("art_pine_tall"), ExtResource("art_pine_wide")])
+grass_textures = Array[Texture2D]([ExtResource("rim_grass_large_01"), ExtResource("rim_grass_large_02"), ExtResource("rim_grass_tall_01"), ExtResource("rim_grass_tall_02")])
+clearings = Array[Vector3]([Vector3(0, -27, 5)])
+generation_seed = 23
 darkness = NodePath("../GroveDarkness")
 
 [node name="GroveDarkness" type="MeshInstance3D" parent="." index="11" unique_id=1377515609]

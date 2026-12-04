@@ -62,8 +62,8 @@ Tide Pillar, mỗi vật rơi chắc chắn một món (`drop_chance = 1.0`, ph�
 | `Materials/Grass` (cỏ Hub cao/lớn) | 10 | 1 Fiber |
 | `Materials/Trees` (thông Hub, scale 1,3) | 5 | 1 Wood Log |
 
-Ngoài 20 vật này, Grove không có vật phá được nào khác. Hàng thông ở mép (`ForestRim`) là
-`BackdropSprite`: chỉ là cảnh, không va chạm, không vỡ. Nghỉ ở lửa trại hoặc chết làm tài nguyên
+Ngoài 20 vật này, Grove không có vật phá được nào khác. Viền rừng (`ForestRim`) tự mọc như ở
+Cove (xem dưới): chỉ là cảnh, không va chạm, không vỡ. Nghỉ ở lửa trại hoặc chết làm tài nguyên
 mọc lại như mọi vật phá được, nên người chơi không thể bị kẹt thiếu nguyên liệu. Công dụng khác
 của Grove sẽ được thiết kế sau.
 
@@ -79,20 +79,24 @@ Xem [cấu hình và luồng sửa công trình](../systems/base_building.md).
   không vỡ, không lưu node vào scene. Đổi đất thì viền tự theo. Cây có đất ngay phía bắc mọc
   thấp để không che nhân vật; cây càng xa mép càng tối.
 - `clearings` (x, z, bán kính) giữ trống trước cổng, cửa chuyển scene và cầu tàu; thêm lối mới
-  thì thêm một mục. `generation_seed` đổi cách rải.
+  thì thêm một mục. `generation_seed` đổi cách rải. Mép quay về phía nam (giữa đất và camera)
+  để trống, trừ khi bật `plant_south_edges`.
 - `RoomDarkness` dùng `ground/hub_edge_darkness.gdshader`: tối dần theo khoảng cách tới mép đất
   (`start_meters`, `fade_meters`, `wobble_meters`). Danh sách chữ nhật do `ForestRim` nạp lúc
   chạy, tối đa 40.
 
 ### Sương chân cây
 
+Material tối phải giữ `render_priority = -1`: nhân vật Spine không có trong depth texture, nên
+lớp tối phải vẽ trước mọi vật trong suốt, nếu không nó tô lên Foxy theo cảnh phía sau.
+
 `hub_edge_darkness.gdshader` còn phủ một lớp sương đen bám đất: phần thấp hơn khoảng
 `base_mist_height_meters` của mọi thứ đứng ngoài mép đất chìm vào sương, ngọn cây vẫn rõ, và
 thứ thấp hơn mặt sàn tan vào void (`void_depth_meters`, `void_strength`). Màu và nhịp trôi:
 `mist_color`, `mist_world_size_meters`, `mist_speed`.
 
-Castaway Grove dùng chung shader này cho `GroveDarkness`; node `DarknessOutline`
-(`HubForestRim` không gán texture) chỉ nạp viền đất, hàng `ForestRim` đặt tay giữ nguyên.
+Castaway Grove dùng chung `HubForestRim` và shader này (`ForestRim`, `GroveDarkness`); lối Bắc
+về Cove được chừa trống bằng `clearings`.
 
 ## Chức năng thực sự hoạt động
 

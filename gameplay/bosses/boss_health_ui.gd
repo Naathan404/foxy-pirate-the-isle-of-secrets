@@ -1,8 +1,9 @@
 extends CanvasLayer
 
+const DEVELOPMENT_TOOLS = preload("res://core/debug/development_tools.gd")
+
 const HUD_WIDTH := 720.0
 const SCREEN_MARGIN := 24.0
-const DEBUG_SCALE := 0.7
 const DAMAGE_DELAY_SECONDS := 0.35
 const DAMAGE_DRAIN_SECONDS := 0.65
 const APPEAR_SECONDS := 0.45
@@ -23,7 +24,7 @@ const FLASH_PARAM := &"flash"
 @export var stagger_color := Color(0.95, 0.76, 0.18)
 @export var stagger_break_color := Color(1.0, 0.94, 0.55)
 @export var stagger_immune_color := Color(0.45, 0.50, 0.56)
-## Visible at the bottom in debug builds; F8 can temporarily hide the tools.
+## Makes boss tools available inside the development Debug Editor (F2).
 @export var show_debug_controls := true
 
 var _stagger_fill: StyleBoxTexture
@@ -68,33 +69,31 @@ func _ready() -> void:
 	_set_color(normal_color)
 	_damage_bar.max_value = boss.boss_data.max_hp
 	_update_phase(boss.phase_index)
-	_debug.visible = OS.is_debug_build() and show_debug_controls
+	_debug.hide()
+	for control: Control in [
+		debug_phase2_button,
+		debug_stagger_button,
+		debug_defeat_button,
+		debug_stagger_label,
+	]:
+		DEVELOPMENT_TOOLS.mount(self, "Boss", control, func() -> bool: return visible)
 	get_viewport().size_changed.connect(_resize_hud)
 	_resize_hud()
-
-
-func _unhandled_key_input(event: InputEvent) -> void:
-	if OS.is_debug_build() and event is InputEventKey:
-		if event.pressed and not event.echo and event.keycode == KEY_F8:
-			show_debug_controls = not show_debug_controls
-			_debug.visible = show_debug_controls
-			get_viewport().set_input_as_handled()
 
 
 func _resize_hud() -> void:
 	var width := get_viewport().get_visible_rect().size.x
 	var factor := minf(1.0, (width - SCREEN_MARGIN * 2.0) / HUD_WIDTH)
 	_root.scale = Vector2.ONE * factor
-	_debug.scale = Vector2.ONE * factor * DEBUG_SCALE
 	_root_base = Vector2((width - HUD_WIDTH * factor) * 0.5, SCREEN_MARGIN * 0.5)
 	_root.position = _root_base
 
 
 func _process(delta: float) -> void:
 	_update_effects(delta)
-	if not visible or not _debug.visible or not is_instance_valid(boss):
+	if not visible or not is_instance_valid(boss):
 		return
-	if not OS.is_debug_build():
+	if not DEVELOPMENT_TOOLS.available() or not show_debug_controls:
 		return
 	var summary := boss.get_debug_combat_summary()
 	var threshold := boss.get_stagger_threshold()
@@ -210,7 +209,10 @@ func _setup_debug_button() -> void:
 	if not is_instance_valid(debug_phase2_button):
 		return
 	var can_show := (
-		OS.is_debug_build() and boss.boss_data != null and boss.boss_data.phases.size() > 1
+		DEVELOPMENT_TOOLS.available()
+		and show_debug_controls
+		and boss.boss_data != null
+		and boss.boss_data.phases.size() > 1
 	)
 	debug_phase2_button.visible = can_show
 	if not can_show:
@@ -229,7 +231,7 @@ func _on_debug_phase2_pressed() -> void:
 func _setup_debug_stagger_button() -> void:
 	if not is_instance_valid(debug_stagger_button):
 		return
-	debug_stagger_button.visible = OS.is_debug_build()
+	debug_stagger_button.visible = DEVELOPMENT_TOOLS.available() and show_debug_controls
 	if (
 		debug_stagger_button.visible
 		and not debug_stagger_button.pressed.is_connected(_on_debug_stagger_pressed)
@@ -245,7 +247,7 @@ func _on_debug_stagger_pressed() -> void:
 func _setup_debug_defeat_button() -> void:
 	if not is_instance_valid(debug_defeat_button):
 		return
-	debug_defeat_button.visible = OS.is_debug_build()
+	debug_defeat_button.visible = DEVELOPMENT_TOOLS.available() and show_debug_controls
 	if debug_defeat_button.visible:
 		debug_defeat_button.pressed.connect(_on_debug_defeat_pressed)
 
@@ -257,7 +259,7 @@ func _on_debug_defeat_pressed() -> void:
 
 func _setup_debug_label() -> void:
 	if is_instance_valid(debug_stagger_label):
-		debug_stagger_label.visible = OS.is_debug_build()
+		debug_stagger_label.visible = DEVELOPMENT_TOOLS.available() and show_debug_controls
 
 
 func _refresh_debug_button() -> void:

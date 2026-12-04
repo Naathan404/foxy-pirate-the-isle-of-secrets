@@ -11,6 +11,8 @@ signal stock_reroll_requested
 
 enum Tab { BUY, SELL }
 
+const DEVELOPMENT_TOOLS = preload("res://core/debug/development_tools.gd")
+
 const SLOT_SCENE: PackedScene = preload("res://gameplay/merchant/silas_shop_slot.tscn")
 ## Matches the per-trade limit enforced by MerchantTransactionService.
 const MAX_TRADE_QUANTITY := 99
@@ -148,8 +150,9 @@ func _ready() -> void:
 	action_button.pressed.connect(_on_action_pressed)
 	_back_button.pressed.connect(close_shop)
 	_back_button.tooltip_text = "Leave (%s)" % InventoryMenuFormat.action_key(CANCEL_ACTION)
-	reroll_button.visible = OS.has_feature("debug")
+	reroll_button.visible = DEVELOPMENT_TOOLS.available()
 	reroll_button.pressed.connect(_on_debug_reroll_pressed)
+	DEVELOPMENT_TOOLS.mount(self, "Silas shop", reroll_button, func() -> bool: return visible)
 	for button: Button in [_minus_button, _plus_button, action_button]:
 		InventoryHoverFeedback.attach(button)
 	InventoryHoverFeedback.attach(_back_button, null, back_button_lift)
@@ -266,7 +269,7 @@ func _visit_prices(stock: MerchantCatalog) -> MerchantCatalog:
 
 
 func _on_debug_reroll_pressed() -> void:
-	if OS.has_feature("debug"):
+	if DEVELOPMENT_TOOLS.available():
 		stock_reroll_requested.emit()
 
 
