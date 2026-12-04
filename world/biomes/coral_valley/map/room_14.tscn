@@ -17,6 +17,8 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
 [ext_resource type="Texture2D" uid="uid://dgpv773weosnd" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_14_shore.png" id="shore_texture"]
 
+[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
+
 [sub_resource type="Environment" id="Environment_3cfxo"]
 resource_local_to_scene = true
 background_mode = 1
@@ -308,6 +310,15 @@ ground_shadow = true
 
 [node name="CoralGateSouthPink" parent="Scenery" index="4" unique_id=2047070235 instance=ExtResource("coral_reel_cyan")]
 transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, -6.8979597, 0, 14.303806)
+
+[node name="HermitElder" parent="." instance=ExtResource("enemy_hermit_crab")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.21, 4.5)
+
+[node name="Announcement" type="Node" parent="."]
+script = ExtResource("announcement")
+title = "HERMIT HOLLOW"
+subtitle = "Every shell here has a tenant."
+accent = Color(0.45, 0.92, 0.82, 1)
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

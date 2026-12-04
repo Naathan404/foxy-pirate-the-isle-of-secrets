@@ -9,6 +9,7 @@
 script = ExtResource("script")
 
 [node name="Art" type="Sprite3D" parent="."]
+billboard = 1
 hframes = 2
 shaded = true
 alpha_cut = 1

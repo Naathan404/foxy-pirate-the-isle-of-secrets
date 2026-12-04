@@ -201,6 +201,10 @@ func _get_projectile_parent() -> Node:
 	return parent if is_instance_valid(parent) else get_tree().root
 
 
+func _get_bullet_damage_hp() -> float:
+	return data.attack_damage
+
+
 func _spawn_bullet(direction: Vector3, spawn_position: Vector3) -> void:
 	var bullet := BULLET_SCENE.instantiate() as BarrelBullet
 	if bullet == null:
@@ -210,7 +214,7 @@ func _spawn_bullet(direction: Vector3, spawn_position: Vector3) -> void:
 	bullet.ground_bounce = bullet_ground_bounce
 	bullet.visual_scale = bullet_visual_scale
 	bullet.ink_hit = ink_hit
-	bullet.launch(self, team, direction, bullet_speed, data.attack_damage)
+	bullet.launch(self, team, direction, bullet_speed, _get_bullet_damage_hp())
 	_get_projectile_parent().add_child(bullet)
 	bullet.global_position = spawn_position
 	_projectiles.append(bullet)

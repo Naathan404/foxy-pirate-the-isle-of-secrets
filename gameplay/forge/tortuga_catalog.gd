@@ -32,6 +32,18 @@ func with_forge_discount() -> TortugaCatalog:
 	return priced
 
 
+## A copy whose crafting costs materials only; reforging keeps its price.
+func without_craft_fee() -> TortugaCatalog:
+	var priced := duplicate() as TortugaCatalog
+	var free_recipes: Array[TortugaRecipe] = []
+	for recipe in recipes:
+		var entry := recipe.duplicate() as TortugaRecipe
+		entry.gold_cost = 0
+		free_recipes.append(entry)
+	priced.recipes = free_recipes
+	return priced
+
+
 func roll_forge_ingredients(
 	weapon_id: StringName, random: RandomNumberGenerator
 ) -> Array[TortugaIngredient]:

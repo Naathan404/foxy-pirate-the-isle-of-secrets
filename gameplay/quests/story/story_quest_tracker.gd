@@ -1,0 +1,215 @@
+extends Node
+## Watches the run and records which quests have been revealed and finished. Owned by
+## GameManager; the record is saved with the run (`world.story_quests`) and kept apart from
+## the story flags, which only hold what happened in the game.
+##
+## The first check of a run (New Game, or a save from before quests existed) records what is
+## already true without announcing it.
+
+signal quest_revealed(quest: StoryQuest)
+signal quest_completed(quest: StoryQuest)
+## The tally of an unfinished quest went up (another pearl).
+signal quest_progressed(quest: StoryQuest)
+## Anything a quest list shows may have changed.
+signal quests_changed
+## The record was wiped for a New Game or a load; anything queued about it is stale.
+signal quests_reset
+
+enum Status { HIDDEN, ACTIVE, COMPLETED }
+
+const CATALOG: StoryQuestCatalog = preload("res://data/quests/story/story_quests.tres")
+## Raids, chests, bosses and blueprints change state without a signal of their own.
+const CHECK_SECONDS := 0.5
+const QUEST_HUD := preload("res://gameplay/quests/story/quest_hud.gd")
+
+var _elapsed_seconds := 0.0
+var _statuses: Dictionary[StringName, Status] = {}
+## False until the first check of a run, which records without announcing.
+var _synced := false
+## The quest the player pinned to the HUD; empty follows the main line.
+var _tracked: StringName = &""
+## Revealed quests the player has not looked at in the Voyage Log yet.
+var _unread: Dictionary[StringName, bool] = {}
+## Last seen tally of each counting quest, to notice it going up. Not saved.
+var _counts: Dictionary[StringName, int] = {}
+
+@onready var _session: Node = get_parent()
+
+
+func _ready() -> void:
+	var hud := QUEST_HUD.new()
+	hud.name = "Hud"
+	add_child(hud)
+
+
+func _process(delta: float) -> void:
+	_elapsed_seconds += delta
+	if _elapsed_seconds < CHECK_SECONDS:
+		return
+	_elapsed_seconds = 0.0
+	# Mid-transition and in menus the saved Player may not be restored yet.
+	if _session.state == _session.State.PLAYING and is_instance_valid(_session.player):
+		refresh()
+
+
+## Records every quest that has become visible or finished since the last check.
+func refresh() -> void:
+	var announce := _synced
+	var merchant := get_node_or_null("/root/SilasProgress") as SilasProgressStore
+	var changed := false
+	# One quest finishing can reveal or finish another, so repeat until nothing moves.
+	var moved := true
+	while moved:
+		moved = false
+		for quest: StoryQuest in CATALOG.quests:
+			var status := get_status(quest)
+			if status == Status.HIDDEN and quest.appears.is_met(_session, merchant):
+				_statuses[quest.id] = Status.ACTIVE
+				status = Status.ACTIVE
+				moved = true
+				if announce:
+					_unread[quest.id] = true
+					quest_revealed.emit(quest)
+			if status == Status.ACTIVE and quest.completes.is_met(_session, merchant):
+				_statuses[quest.id] = Status.COMPLETED
+				moved = true
+				if announce:
+					quest_completed.emit(quest)
+		changed = changed or moved
+	changed = _check_tallies(announce) or changed
+	_synced = true
+	if changed:
+		quests_changed.emit()
+
+
+func get_status(quest: StoryQuest) -> Status:
+	return get_status_of(quest.id)
+
+
+func get_status_of(id: StringName) -> Status:
+	return _statuses.get(id, Status.HIDDEN)
+
+
+## The quest the HUD follows: the pinned one while it is active, else the main objective.
+## Null when there is nothing to follow.
+func get_tracked() -> StoryQuest:
+	var pinned := CATALOG.find(_tracked)
+	if pinned != null and get_status(pinned) == Status.ACTIVE:
+		return pinned
+	for category: StoryQuest.Category in [StoryQuest.Category.MAIN, StoryQuest.Category.SIDE]:
+		var active := get_quests(category, Status.ACTIVE)
+		if not active.is_empty():
+			return active[0]
+	return null
+
+
+## Pins an active quest to the HUD; pinning the pinned one lets go of it.
+func toggle_tracked(quest: StoryQuest) -> void:
+	_tracked = &"" if _tracked == quest.id else quest.id
+	quests_changed.emit()
+
+
+func is_pinned(quest: StoryQuest) -> bool:
+	return _tracked == quest.id
+
+
+func is_unread(quest: StoryQuest) -> bool:
+	return _unread.has(quest.id)
+
+
+func mark_read(quest: StoryQuest) -> void:
+	if _unread.erase(quest.id):
+		quests_changed.emit()
+
+
+## Forgets the run, for New Game and before a load.
+func reset() -> void:
+	quests_reset.emit()
+	_statuses.clear()
+	_tracked = &""
+	_unread.clear()
+	_counts.clear()
+	_synced = false
+	quests_changed.emit()
+
+
+func get_save_data() -> Dictionary:
+	var revealed: Array[String] = []
+	var completed: Array[String] = []
+	for id: StringName in _statuses:
+		if _statuses[id] == Status.COMPLETED:
+			completed.append(String(id))
+		else:
+			revealed.append(String(id))
+	revealed.sort()
+	completed.sort()
+	var unread: Array[String] = []
+	for id: StringName in _unread:
+		unread.append(String(id))
+	unread.sort()
+	return {
+		"revealed": revealed,
+		"completed": completed,
+		"tracked": String(_tracked),
+		"unread": unread,
+	}
+
+
+## Expects data already checked by GameSaveSnapshot. A save from before quests existed has
+## none, and its first check stays silent.
+func restore(saved: Dictionary) -> void:
+	reset()
+	if saved.is_empty():
+		return
+	for id: Variant in saved.revealed:
+		_statuses[StringName(String(id))] = Status.ACTIVE
+	for id: Variant in saved.completed:
+		_statuses[StringName(String(id))] = Status.COMPLETED
+	# Saves from the first quest build have neither of these.
+	_tracked = StringName(String(saved.get("tracked", "")))
+	for id: Variant in saved.get("unread", []):
+		_unread[StringName(String(id))] = true
+	_synced = true
+	quests_changed.emit()
+
+
+func get_quests(category: StoryQuest.Category, status: Status) -> Array[StoryQuest]:
+	var found: Array[StoryQuest] = []
+	for quest: StoryQuest in CATALOG.quests:
+		if quest.category == category and get_status(quest) == status:
+			found.append(quest)
+	return found
+
+
+## Met and total of a quest's tally; zero total when it has none.
+func get_count(quest: StoryQuest) -> Vector2i:
+	var merchant := get_node_or_null("/root/SilasProgress") as SilasProgressStore
+	var met := 0
+	for condition: QuestCondition in quest.counter:
+		if condition.is_met(_session, merchant):
+			met += 1
+	return Vector2i(met, quest.counter.size())
+
+
+## A finished quest has every step ticked, even one whose fact has since gone away (a
+## blueprint no longer waiting once the weapon is forged).
+func is_step_done(quest: StoryQuest, step: QuestStep) -> bool:
+	if get_status(quest) == Status.COMPLETED:
+		return true
+	var merchant := get_node_or_null("/root/SilasProgress") as SilasProgressStore
+	return step.done != null and step.done.is_met(_session, merchant)
+
+
+func _check_tallies(announce: bool) -> bool:
+	var rose := false
+	for quest: StoryQuest in CATALOG.quests:
+		if quest.counter.is_empty():
+			continue
+		var met := get_count(quest).x
+		var before: int = _counts.get(quest.id, -1)
+		_counts[quest.id] = met
+		if before >= 0 and met > before and get_status(quest) == Status.ACTIVE:
+			rose = true
+			if announce:
+				quest_progressed.emit(quest)
+	return rose

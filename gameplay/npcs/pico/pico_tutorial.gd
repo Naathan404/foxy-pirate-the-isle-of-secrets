@@ -22,6 +22,12 @@ const SHATTER_PAUSE_SECONDS := 1.0
 const GIFT_SECONDS := 0.85
 const GIFT_ARC_METERS := 2.2
 const START_HP := 1.0
+const WAKING_LINES: PackedStringArray = [
+	"Cold... Why is everything so cold?",
+	"The storm... wood breaking... then the water.",
+	"Sand beneath my fingers...? The sea washed me ashore.",
+	"Come on, Foxy. Breathe. Just... open your eyes.",
+]
 const FLIGHT_SECONDS := 2.0
 const GUIDE_FLIGHT_SECONDS := 1.8
 const GUIDE_WAIT_DISTANCE := 6.0
@@ -125,7 +131,6 @@ func _ready() -> void:
 	_ui = UI.new()
 	_ui.watched_node = _player
 	add_child(_ui)
-	_ui.speech_changed.connect(_pico.set_speaking)
 	_pico.landed.connect(_on_pico_landed)
 	_room.set_exits_locked(true)
 	_player.tutorial_active = true
@@ -213,6 +218,10 @@ func _prepare_shipwrecked_player() -> void:
 
 
 func _wake() -> void:
+	_ui.say(WAKING_LINES, true)
+	await _ui.dialogue_finished
+	# Pico's speaking animation only follows her own dialogue after Foxy's monologue.
+	_ui.speech_changed.connect(_pico.set_speaking)
 	await _ui.open_eyes()
 	var perch := _player.global_position + WAKE_PERCH_OFFSET
 	perch.y = 0.2

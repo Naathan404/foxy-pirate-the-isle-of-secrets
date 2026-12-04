@@ -10,6 +10,8 @@ const SHOP_PANEL_SCENE: PackedScene = preload("res://gameplay/merchant/silas_sho
 const GREETING_CHANNEL := &"greeting"
 const SHIPMENT_CHANNEL := &"shipment"
 const FAREWELL_CHANNEL := &"farewell"
+const RUMOR_TELLER := preload("res://gameplay/quests/story/rumor_teller.gd")
+const RUMOR_DIRECTORY := "res://dialog/npcs/silas/rumors"
 
 @export_group("Silas Merchant")
 @export var data: SilasNpcData
@@ -26,6 +28,8 @@ var _pending_timeline := ""
 var _stock_random := RandomNumberGenerator.new()
 var _visit_stock: MerchantCatalog
 var _visit_new_shipment := false
+## The pearl rumor being told as this visit's goodbye; empty for an ordinary farewell.
+var _telling_rumor := ""
 @onready var spine_visual: SilasSpineVisual = $Visual
 
 
@@ -171,6 +175,9 @@ func _on_dialogue_finished(interactor: Player) -> void:
 			interaction_area.set_interaction_enabled(false)
 			_open_shop.call_deferred(interactor)
 		DialogueIntent.CLOSE:
+			if not _telling_rumor.is_empty():
+				RUMOR_TELLER.mark_heard(get_node("/root/GameManager"), _telling_rumor)
+				_telling_rumor = ""
 			_begin_close()
 
 
@@ -236,8 +243,21 @@ func _on_shop_closed() -> void:
 	var farewell := data.farewell_timeline
 	if progress != null:
 		farewell = progress.next_dialogue_path(FAREWELL_CHANNEL, data.farewell_timelines, farewell)
+	farewell = _with_rumor(farewell)
 	if not _start_dialogue(_active_interactor, farewell):
 		_handle_unavailable_dialogue(_active_interactor)
+
+
+## Swaps the goodbye for a pearl rumor Foxy has not heard, when there is one.
+func _with_rumor(farewell: String) -> String:
+	_telling_rumor = RUMOR_TELLER.next_untold(get_node("/root/GameManager"))
+	if _telling_rumor.is_empty():
+		return farewell
+	var timeline := RUMOR_TELLER.timeline(RUMOR_DIRECTORY, _telling_rumor)
+	if not ResourceLoader.exists(timeline):
+		_telling_rumor = ""
+		return farewell
+	return timeline
 
 
 func _begin_close() -> void:

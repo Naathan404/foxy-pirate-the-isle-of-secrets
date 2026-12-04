@@ -7,6 +7,8 @@ extends CanvasLayer
 ## explain costs. A paid Forge roll opens a modal choice that a normal close cannot dismiss.
 
 signal panel_closed
+## A new weapon left the anvil during this visit.
+signal weapon_crafted(weapon_id: StringName)
 
 enum Tab { CRAFT, FORGE }
 
@@ -81,10 +83,14 @@ const EMPTY_TEXTS := {
 @export_range(1, 99, 1) var debug_ingredient_amount: int = 10
 @export_range(1, 9999, 1) var debug_gold_amount: int = 500
 
+## Set before opening: the next crafted weapon costs materials only.
+var waive_craft_fee := false
 var _player: Player
 var _inventory: Inventory
 var _wallet: GoldWallet
 var _weapons: WeaponController
+## The visit prices that apply once the waived craft has been used.
+var _catalog_after_waiver: TortugaCatalog
 var _service: TortugaService
 var _visit_catalog: TortugaCatalog
 var _tab: Tab = Tab.CRAFT
@@ -214,6 +220,10 @@ func open_for(player: Player) -> bool:
 	_visit_catalog = catalog
 	if manager.has_story_flag(BuildingDefinition.FORGE_FLAG):
 		_visit_catalog = catalog.with_forge_discount()
+	var priced_catalog := _visit_catalog
+	if waive_craft_fee:
+		_visit_catalog = _visit_catalog.without_craft_fee()
+	_catalog_after_waiver = priced_catalog
 	_service = TortugaService.new(_visit_catalog, bag, gold, _weapons)
 	_inventory.changed.connect(_refresh)
 	_wallet.balance_changed.connect(_on_balance_changed)
@@ -443,7 +453,10 @@ func _refresh_details() -> void:
 		action.text = "Craft"
 		var missing := _missing_text(recipe.gold_cost, recipe.ingredients)
 		action.disabled = not missing.is_empty()
-		_show_hint(missing, "Paid now. The weapon arrives unequipped.")
+		var promise := "Paid now. The weapon arrives unequipped."
+		if waive_craft_fee:
+			promise = "Tortuga waives his fee: bring the materials."
+		_show_hint(missing, promise)
 		return
 	_fill_cost_grid(_visit_catalog.forge_gold_cost, _forge_ingredients())
 	action.text = "Forge"
@@ -538,6 +551,14 @@ func _on_action() -> void:
 		_refresh()
 
 
+func _end_fee_waiver() -> void:
+	if not waive_craft_fee:
+		return
+	waive_craft_fee = false
+	_visit_catalog = _catalog_after_waiver
+	_service.catalog = _visit_catalog
+
+
 func _set_work_in_progress(value: bool) -> void:
 	_work_in_progress = value
 	craft_tab.disabled = value
@@ -567,8 +588,10 @@ func _complete_action() -> void:
 				SUCCESS_MARK + "%s crafted. Equip it from the Inventory." % crafted_name,
 				success_color
 			)
+			_end_fee_waiver()
 			_refresh()
 			_play_strike(_big_icon)
+			weapon_crafted.emit(_work_weapon_id)
 		else:
 			_set_feedback(REFUSAL_MARK + error, refusal_color)
 			_refresh()

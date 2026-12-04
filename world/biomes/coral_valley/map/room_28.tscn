@@ -39,6 +39,12 @@
 [ext_resource type="Script" uid="uid://c78nvnoj0c1u1" path="res://world/gimmick/storm/storm_director.gd" id="storm_director"]
 [ext_resource type="PackedScene" path="res://world/effects/weather/storm_weather.tscn" id="weather"]
 
+[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/campfire.tscn" id="redoubt_campfire"]
+
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_campfire.gd" id="raid_campfire"]
+
 [sub_resource type="Environment" id="Environment_c7t3r"]
 resource_local_to_scene = true
 background_mode = 1
@@ -522,6 +528,26 @@ material_override = SubResource("ShaderMaterial_ipb5l")
 cast_shadow = 0
 custom_aabb = AABB(-500, -500, -500, 1000, 1000, 1000)
 mesh = SubResource("QuadMesh_7yyww")
+
+[node name="Announcement" type="Node" parent="." node_paths=PackedStringArray("quiet_after")]
+script = ExtResource("announcement")
+title = "THUNDERROD REDOUBT"
+subtitle = "Danger · the storm strikes friend and foe"
+accent = Color(1, 0.42, 0.3, 1)
+quiet_after = NodePath("../Siege/Lockdown")
+
+[node name="RedoubtCamp" type="Node3D" parent="."]
+editor_description = "Hidden until the raid is won; then room_28 is a safe room and this campfire flares up."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, -3.5)
+
+[node name="Campfire" parent="RedoubtCamp" instance=ExtResource("redoubt_campfire")]
+ground_shadow = true
+
+[node name="RaidCampfire" type="Node" parent="." node_paths=PackedStringArray("room", "lockdown", "campfire")]
+script = ExtResource("raid_campfire")
+room = NodePath("..")
+lockdown = NodePath("../Siege/Lockdown")
+campfire = NodePath("../RedoubtCamp")
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

@@ -5,13 +5,12 @@ signal landed
 
 const GROUND_SHEET := preload("res://assets/sprites/npcs/pico/pico_ground_sheet.png")
 const WING_SHEET := preload("res://assets/sprites/npcs/pico/pico_wing_sheet.png")
+const ART_SHADER: Shader = preload("res://world/effects/camera_facing_art.gdshader")
 const SHEET_FRAMES := 2
 ## Opaque artwork bounds, measured once from these sheets; ignore faint export pixels.
 const GROUND_ART_BOUNDS := Rect2i(183, 18, 558, 854)
 const WING_ART_BOUNDS := Rect2i(72, 56, 765, 767)
 const FLIGHT_ARC_METERS := 2.8
-## Caps the height compensation of the upright art under a very steep camera.
-const MIN_UPRIGHT_FACING := 0.5
 const GROUND_CLEARANCE_METERS := 0.04
 const GROUND_RAY_UP_METERS := 8.0
 const GROUND_RAY_DOWN_METERS := 24.0
@@ -46,6 +45,7 @@ var _ground_point := Vector3.ZERO
 var _has_ground := false
 var _can_land := false
 var _flight_progress := 0.0
+var _art_material: ShaderMaterial
 
 @onready var _sprite: Sprite3D = $Sprite3D
 @onready var _shadow: MeshInstance3D = $GroundShadow
@@ -55,6 +55,10 @@ var _flight_progress := 0.0
 
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_art_material = ShaderMaterial.new()
+	_art_material.shader = ART_SHADER
+	_art_material.set_shader_parameter("unshaded", true)
+	_sprite.material_override = _art_material
 	_ground_frames = _sheet_frames(GROUND_SHEET)
 	_wing_frames = _sheet_frames(WING_SHEET)
 	_ground_rect = GROUND_ART_BOUNDS
@@ -153,7 +157,8 @@ func _update_art() -> void:
 	if camera == null:
 		return
 	_sprite.basis = (
-		_get_upright_basis(camera)
+		global_basis.inverse()
+		* camera.global_basis.orthonormalized()
 		* Basis(Vector3.BACK, angle)
 		* Basis.from_scale(Vector3(1.0, vertical_scale, 1.0))
 	)
@@ -162,6 +167,8 @@ func _update_art() -> void:
 		0.0, (frames[frame].get_height() * 0.5 - rect.end.y) * _sprite.pixel_size, 0.0
 	)
 	_sprite.position = -(_sprite.basis * foot)
+	_art_material.set_shader_parameter("foot_local", foot)
+	_art_material.set_shader_parameter("sprite_texture", WING_SHEET if _airborne else GROUND_SHEET)
 	if _airborne:
 		var bob_weight := 1.0
 		if _flying and _can_land:
@@ -169,18 +176,6 @@ func _update_art() -> void:
 		_sprite.position.y += (
 			sin(_clock * WING_BEATS_PER_SECOND * TAU) * HOVER_BOB_METERS * bob_weight
 		)
-
-
-## Stands the art on the ground, turned to the camera. A card leaning back with the camera
-## would push Pico's head into upright scenery behind him; the stretch keeps the same height
-## on screen.
-func _get_upright_basis(camera: Camera3D) -> Basis:
-	var right := camera.global_basis.x
-	right.y = 0.0
-	right = right.normalized()
-	var facing := right.cross(Vector3.UP)
-	var stretch := 1.0 / maxf(camera.global_basis.y.dot(Vector3.UP), MIN_UPRIGHT_FACING)
-	return Basis(right, Vector3.UP * stretch, facing)
 
 
 func _fly_step(progress: float, origin: Vector3, destination: Vector3) -> void:

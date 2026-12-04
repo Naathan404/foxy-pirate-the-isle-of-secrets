@@ -46,6 +46,10 @@ const ROPE_TEXTURE: Texture2D = preload("res://assets/sprites/biomes/coral_valle
 @export var rope_ink_color: Color = Color(0.21, 0.13, 0.15)
 @export_range(0.0, 0.05, 0.002, "suffix:m") var rope_outline_meters: float = 0.018
 
+var _rope_spans: Array[PackedVector3Array] = []
+var _rope_mesh: MeshInstance3D
+var _rope_up := Vector3.ZERO
+
 
 func _ready() -> void:
 	if room == null:
@@ -54,10 +58,17 @@ func _ready() -> void:
 	room.player_boundaries_rebuilt.connect(_rebuild)
 
 
+func _process(_delta: float) -> void:
+	if is_instance_valid(_rope_mesh) and not _rope_up.is_equal_approx(_billboard_up()):
+		_add_ropes(_rope_spans)
+
+
 func _rebuild(walls: StaticBody3D) -> void:
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
+	_rope_mesh = null
+	_rope_spans.clear()
 	var posts: Array[Vector3] = []
 	var spans: Array[PackedVector3Array] = []
 	for run: PackedVector3Array in _collect_runs(walls):
@@ -195,19 +206,23 @@ func _stake_material(texture: Texture2D) -> StandardMaterial3D:
 	return material
 
 
-## A camera-facing sprite point at height h reads like a world point at h / cos(pitch).
-func _tie_height() -> float:
+## Match the stakes' actual billboard geometry, including its depth away from the camera.
+func _billboard_up() -> Vector3:
 	var pitch := deg_to_rad(DEFAULT_CAMERA_PITCH_DEGREES)
 	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
+	var up := Vector3(0.0, cos(pitch), -sin(pitch))
 	if is_instance_valid(camera):
-		# The camera looks along -Z, so its +Z axis rises by the pitch.
-		pitch = asin(clampf(camera.global_basis.z.y, 0.1, 0.99))
-	var lashing := post_height_meters * LASHING_RATIO - post_sink_meters
-	return lashing / maxf(cos(pitch), 0.2)
+		up = camera.global_basis.y.normalized()
+	return (global_basis.inverse() * up).normalized() if is_inside_tree() else up
 
 
 func _add_ropes(spans: Array[PackedVector3Array]) -> void:
-	var tie := Vector3.UP * _tie_height()
+	if is_instance_valid(_rope_mesh):
+		remove_child(_rope_mesh)
+		_rope_mesh.queue_free()
+	_rope_spans = spans
+	_rope_up = _billboard_up()
+	var tie := _rope_up * (post_height_meters * LASHING_RATIO - post_sink_meters)
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var uvs := PackedVector2Array()
@@ -215,15 +230,17 @@ func _add_ropes(spans: Array[PackedVector3Array]) -> void:
 	for span: PackedVector3Array in spans:
 		var from := span[0] + tie
 		var to := span[1] + tie
-		var side := (to - from).cross(Vector3.UP).normalized()
+		var direction := (to - from).normalized()
+		var side := direction.cross(_rope_up).normalized()
+		var radial_up := side.cross(direction).normalized()
 		var length := from.distance_to(to)
 		var base := vertices.size()
 		for i in ROPE_SEGMENTS + 1:
 			var t := float(i) / ROPE_SEGMENTS
-			var center := from.lerp(to, t) + Vector3.DOWN * rope_sag_meters * 4.0 * t * (1.0 - t)
+			var center := from.lerp(to, t) - _rope_up * rope_sag_meters * 4.0 * t * (1.0 - t)
 			for k in ROPE_SIDES + 1:
 				var angle := TAU * k / ROPE_SIDES
-				var normal := side * cos(angle) + Vector3.UP * sin(angle)
+				var normal := side * cos(angle) + radial_up * sin(angle)
 				vertices.append(center + normal * rope_radius_meters)
 				normals.append(normal)
 				uvs.append(Vector2(t * length / 0.6, float(k) / ROPE_SIDES))
@@ -231,7 +248,8 @@ func _add_ropes(spans: Array[PackedVector3Array]) -> void:
 			for k in ROPE_SIDES:
 				var a := base + i * (ROPE_SIDES + 1) + k
 				var b := a + ROPE_SIDES + 1
-				indices.append_array(PackedInt32Array([a, b, a + 1, a + 1, b, b + 1]))
+				# Godot uses clockwise front faces; the ink pass must draw the back shell.
+				indices.append_array(PackedInt32Array([a, a + 1, b, a + 1, b + 1, b]))
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = vertices
@@ -252,9 +270,9 @@ func _add_ropes(spans: Array[PackedVector3Array]) -> void:
 	ink.grow = true
 	ink.grow_amount = rope_outline_meters
 	material.next_pass = ink
-	var rope_mesh := MeshInstance3D.new()
-	rope_mesh.name = "Ropes"
-	rope_mesh.mesh = mesh
-	rope_mesh.material_override = material
-	rope_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(rope_mesh)
+	_rope_mesh = MeshInstance3D.new()
+	_rope_mesh.name = "Ropes"
+	_rope_mesh.mesh = mesh
+	_rope_mesh.material_override = material
+	_rope_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_rope_mesh)
