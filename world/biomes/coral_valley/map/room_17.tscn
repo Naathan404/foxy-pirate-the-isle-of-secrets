@@ -372,33 +372,15 @@ spawn_positions = PackedVector3Array(-10.73, 0, -12.17, -8.31, 0, -13.5, -5.46, 
 fixed_spawn_count = 10
 prop_scenes = Array[PackedScene]([ExtResource("seaweed_1"), ExtResource("seaweed_2"), ExtResource("seaweed_3")])
 
-[node name="Geysers" type="Node3D" parent="."]
-editor_description = "Sea geysers. Each child group erupts together, in this order."
-
-[node name="North" type="Node3D" parent="Geysers"]
-
-[node name="Geyser0" type="Marker3D" parent="Geysers/North"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.21, -5.0)
-
-[node name="Middle" type="Node3D" parent="Geysers"]
-
-[node name="Geyser0" type="Marker3D" parent="Geysers/Middle"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.21, -1.8)
-
-[node name="South" type="Node3D" parent="Geysers"]
-
-[node name="Geyser0" type="Marker3D" parent="Geysers/South"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.21, 1.5)
-
-[node name="GeyserDirector" type="Node3D" parent="." node_paths=PackedStringArray("pattern_groups")]
-editor_description = "Teaches geysers: three vents on the sandbar erupt north to south."
+[node name="GeyserDirector" type="Node3D" parent="."]
+editor_description = "Sea geysers erupt in Foxy's footsteps: keep moving, standing still gets hit."
 script = ExtResource("gx_director")
 profile = ExtResource("gx_profile")
-targeting = 2
-initial_delay_seconds = 1.5
-min_interval_seconds = 1.5
-max_interval_seconds = 1.5
-pattern_groups = [NodePath("../Geysers/North"), NodePath("../Geysers/Middle"), NodePath("../Geysers/South")]
+initial_delay_seconds = 2.5
+min_interval_seconds = 2.5
+max_interval_seconds = 2.5
+strikes_per_volley = 1
+lead_fraction = 0.0
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

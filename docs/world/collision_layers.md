@@ -31,6 +31,10 @@ Vách `PlayerBoundary` và `EnemyBoundary` do `BaseRoom` dựng cao 6 m (trướ
 3 m), đáy vẫn lấn xuống mặt nền 0,05 m để không hở chân vách. Các cửa mở và
 đường bao X/Z giữ nguyên. `RoomEdgeFence` dùng chung độ lệch tâm vách từ
 `BaseRoom` để hàng rào trang trí vẫn bám mặt nền khi tăng chiều cao collision.
+Ống dây nối đúng vị trí buộc trên cọc billboard, với độ võng theo trục lên của camera;
+đổi góc camera sẽ dựng lại riêng dây. Nhờ vậy dây không cắt ngang Foxy khi nhân vật
+đứng phía trước hàng rào. Mặt ống dùng winding theo chiều kim đồng hồ để lớp viền
+mực chỉ vẽ vỏ sau, giữ texture dây ở mặt trước. Va chạm vẫn do `BaseRoom` quản lý.
 
 `treasure_chest.tscn` supplies a shared `MovementBody` on World (layer 1),
 with mask 0 and an enabled 1.5 × 1.5 × 0.6 box. The body is narrower than

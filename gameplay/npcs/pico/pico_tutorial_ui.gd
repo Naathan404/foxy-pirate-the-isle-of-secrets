@@ -15,6 +15,7 @@ const CONTINUE_FADE_SECONDS := 0.6
 const CONTINUE_DIM_ALPHA := 0.55
 const EYES := preload("res://gameplay/npcs/pico/waking_eyes.gdshader")
 const TYPE_SPEED := 42.0
+const TYPING_SOUND := preload("res://gameplay/ui/dialogue_typing_sound.gd")
 const OBJECTIVE_FONT_SIZE := 17
 const REMINDER_FONT_SIZE := 15
 const OBJECTIVE_WIDTH_PIXELS := 250.0
@@ -69,6 +70,7 @@ var _eyes: ColorRect
 var _veil: ColorRect
 var _root: Control
 var _speech_active := false
+var _typing_sound: TYPING_SOUND
 var _reminder_speech_seconds := 0.0
 
 
@@ -82,6 +84,8 @@ func _ready() -> void:
 	_root.theme = MENU_THEME
 	_build_objective()
 	_build_dialogue()
+	_typing_sound = TYPING_SOUND.new()
+	add_child(_typing_sound)
 	if not starts_with_closed_eyes:
 		return
 	_eyes = ColorRect.new()
@@ -98,6 +102,8 @@ func _process(delta: float) -> void:
 	if talking:
 		_letters += delta * TYPE_SPEED
 		_body.visible_characters = int(_letters)
+		if _speech_active:
+			_typing_sound.reveal(_body.get_parsed_text(), int(_letters))
 		_set_speech_active(_letters < _body.get_total_character_count())
 		_continue_hint.visible = _letters >= _body.get_total_character_count()
 	elif _reminder_speech_seconds > 0.0:
@@ -250,6 +256,7 @@ func _show_line() -> void:
 	_body.text = _with_key_images(_lines[_line_index])
 	_letters = 0.0
 	_body.visible_characters = 0
+	_typing_sound.restart()
 	_continue_hint.hide()
 	_set_speech_active(true)
 

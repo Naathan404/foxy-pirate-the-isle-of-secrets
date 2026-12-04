@@ -42,6 +42,8 @@
 [ext_resource type="PackedScene" uid="uid://cmp8k4pnenasl" path="res://world/biomes/coral_valley/objects/beach_palm_02.tscn" id="fixed_palm_02"]
 [ext_resource type="PackedScene" path="res://world/gimmick/progression/trial_altar.tscn" id="pearl_altar"]
 
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_aftermath.gd" id="aftermath"]
+
 [sub_resource type="Environment" id="Environment_o6nbv"]
 resource_local_to_scene = true
 background_mode = 1
@@ -256,6 +258,17 @@ spawns = Array[ExtResource("ns")]([SubResource("Siege_2_0"), SubResource("Siege_
 
 [sub_resource type="BoxShape3D" id="SiegeArea"]
 size = Vector3(20, 5, 22)
+
+[sub_resource type="Resource" id="Aftermath_0"]
+script = ExtResource("ns")
+scene = ExtResource("new_c")
+offset_meters = Vector2(-4.62, -3.08)
+
+[sub_resource type="Resource" id="Aftermath_1"]
+script = ExtResource("ns")
+scene = ExtResource("new_s")
+offset_meters = Vector2(6.5, 5)
+
 
 [node name="room_25" unique_id=1965940268 instance=ExtResource("1_base")]
 editor_description = "Wreckwash Stockade - raid waves come ashore by raft at three beaches around a cargo stockade."
@@ -597,6 +610,13 @@ editor_description = "Rises when the stockade is held: Pearl of the Wreckwash."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, -10.5)
 pearl_flag = &"coral_valley_pearl_wreckwash"
 raid = NodePath("../Siege/Lockdown")
+
+[node name="Aftermath" type="Node3D" parent="." node_paths=PackedStringArray("lockdown")]
+editor_description = "Stragglers that move in once the raid is won, so the room is not empty on later visits."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
+script = ExtResource("aftermath")
+lockdown = NodePath("../Siege/Lockdown")
+residents = Array[ExtResource("ns")]([SubResource("Aftermath_0"), SubResource("Aftermath_1")])
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

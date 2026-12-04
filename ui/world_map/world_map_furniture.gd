@@ -140,7 +140,7 @@ static func tooltip(
 			lines.append(MARKET_TEXT)
 		if room.marker == RoomMapData.Marker.BOSS:
 			lines.append(BOSS_TEXT)
-		if room.safe_room:
+		if map.is_rest_room(room):
 			lines.append(SAFE_TEXT)
 		var paths := PackedStringArray()
 		for direction: RoomMapData.Direction in room.exits:

@@ -25,6 +25,8 @@
 [ext_resource type="PackedScene" path="res://world/effects/weather/ember_weather.tscn" id="weather"]
 [ext_resource type="PackedScene" uid="uid://beyw5jqr26w8v" path="res://world/biomes/coral_valley/objects/camp_lantern.tscn" id="workshop0"]
 
+[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
+
 [sub_resource type="Environment" id="Environment_bavan"]
 resource_local_to_scene = true
 background_mode = 1
@@ -405,6 +407,12 @@ material_override = SubResource("RoomDarknessMaterial")
 cast_shadow = 0
 custom_aabb = AABB(-500, -500, -500, 1000, 1000, 1000)
 mesh = SubResource("RoomDarknessQuad")
+
+[node name="Announcement" type="Node" parent="."]
+script = ExtResource("announcement")
+title = "THE PRISON FORGE"
+subtitle = "Special room · someone is chained to the anvil"
+accent = Color(1, 0.6, 0.28, 1)
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

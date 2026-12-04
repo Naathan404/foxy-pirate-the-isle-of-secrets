@@ -40,6 +40,10 @@
 [ext_resource type="PackedScene" path="res://world/effects/fire_light.tscn" id="torch_light"]
 [ext_resource type="PackedScene" path="res://world/effects/weather/ember_weather.tscn" id="weather"]
 
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_aftermath.gd" id="aftermath"]
+
+[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
+
 [sub_resource type="Environment" id="Environment_apk84"]
 resource_local_to_scene = true
 background_mode = 1
@@ -267,6 +271,17 @@ shader_parameter/corridor_feather = 3.0
 shader_parameter/corridor_darkness = 0.3
 
 [sub_resource type="QuadMesh" id="RoomDarknessQuad"]
+
+[sub_resource type="Resource" id="Aftermath_0"]
+script = ExtResource("ns")
+scene = ExtResource("new_s")
+offset_meters = Vector2(-5, -3)
+
+[sub_resource type="Resource" id="Aftermath_1"]
+script = ExtResource("ns")
+scene = ExtResource("new_c")
+offset_meters = Vector2(4, 4)
+
 
 [node name="room_34" unique_id=1366100942 instance=ExtResource("1_base")]
 editor_description = "Slag Yard - the prison forge dumps its slag here; vents erupt in fixed rows on a steady beat during the raid."
@@ -601,6 +616,20 @@ editor_description = "Rises when the slag yard is cleared: Pearl of the Forge."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, -11.5)
 pearl_flag = &"coral_valley_pearl_forge"
 raid = NodePath("../Siege/Lockdown")
+
+[node name="Aftermath" type="Node3D" parent="." node_paths=PackedStringArray("lockdown")]
+editor_description = "Stragglers that move in once the raid is won, so the room is not empty on later visits."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
+script = ExtResource("aftermath")
+lockdown = NodePath("../Siege/Lockdown")
+residents = Array[ExtResource("ns")]([SubResource("Aftermath_0"), SubResource("Aftermath_1")])
+
+[node name="Announcement" type="Node" parent="." node_paths=PackedStringArray("quiet_after")]
+script = ExtResource("announcement")
+title = "SLAG BEACH"
+subtitle = "Danger · mind the vents between the waves"
+accent = Color(1, 0.42, 0.3, 1)
+quiet_after = NodePath("../Siege/Lockdown")
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

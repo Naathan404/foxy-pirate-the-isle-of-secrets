@@ -5,6 +5,7 @@ extends Barrel
 ## A burst only reaches targets standing on roughly the same ground.
 const BURST_HEIGHT_METERS := 2.5
 const WALL_PROBE_HEIGHT_METERS := 1.0
+const BULLET_DAMAGE_HP := 1.0
 
 @export_group("Elite Normal Attack")
 ## Một lượt gồm nhiều đợt; mỗi đợt bắn hình quạt hướng về player.
@@ -94,6 +95,10 @@ func _validate_property(property: Dictionary) -> void:
 		]
 	):
 		property.usage &= ~PROPERTY_USAGE_EDITOR
+
+
+func _get_bullet_damage_hp() -> float:
+	return BULLET_DAMAGE_HP
 
 
 func update_slam_cooldown(delta: float) -> void:

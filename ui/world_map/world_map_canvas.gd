@@ -358,7 +358,7 @@ func _draw_visited_room(
 	var room_size := minf(rect.size.x, rect.size.y) * room_fill_ratio / _room_fill(biome, true)
 	var time := _time()
 	var marked := room.marker != RoomMapData.Marker.NONE
-	if room.safe_room or marked:
+	if is_rest_room(room) or marked:
 		var warmth := (
 			MARKET_GLOW if room.marker == RoomMapData.Marker.BLACK_MARKET else safe_room_color
 		)
@@ -389,11 +389,23 @@ func _draw_visited_room(
 		)
 	else:
 		_draw_marker(room.marker, center, icon_size, alpha)
-	if room.safe_room and room.marker != RoomMapData.Marker.CHECKPOINT:
+	if is_rest_room(room) and room.marker != RoomMapData.Marker.CHECKPOINT:
 		var bob := Vector2(0.0, sin(time * 3.0 + center.x) * ROOM_BOB_PIXELS)
 		_draw_flame_badge(
 			center + BADGE_OFFSET_RATIO * rect.size + bob, icon_size * BADGE_RADIUS_RATIO, alpha
 		)
+
+
+## Whether the chart shows a campfire here: always safe, or safe since its flag was earned.
+func is_rest_room(room: RoomMapData) -> bool:
+	if room.safe_room:
+		return true
+	var session := get_node_or_null("/root/GameManager")
+	return (
+		not room.safe_after_flag.is_empty()
+		and session != null
+		and bool(session.story_flags.get(room.safe_after_flag, false))
+	)
 
 
 ## A room the player knows is there but has not entered: a shadow wrapped in rolling mist.

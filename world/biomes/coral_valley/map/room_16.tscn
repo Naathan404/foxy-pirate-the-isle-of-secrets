@@ -61,6 +61,10 @@
 
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/beach_coral_pipe_cyan.tscn" id="coral_pipe_cyan"]
 
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_aftermath.gd" id="aftermath"]
+
+[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
+
 [sub_resource type="Environment" id="Environment_pr0q3"]
 resource_local_to_scene = true
 background_mode = 1
@@ -330,6 +334,17 @@ shader_parameter/corridor_darkness = 0.18
 
 [sub_resource type="QuadMesh" id="RoomDarknessQuad"]
 
+[sub_resource type="Resource" id="Aftermath_0"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("enemy_coral_skeleton")
+offset_meters = Vector2(-6, -4)
+
+[sub_resource type="Resource" id="Aftermath_1"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("4_tide_enemy")
+offset_meters = Vector2(5, 4)
+
+
 [node name="room_16" unique_id=2133176597 instance=ExtResource("1_base")]
 open_exits = 8
 left_destination_scene = "res://world/biomes/coral_valley/map/room_15.tscn"
@@ -552,6 +567,20 @@ room = NodePath("..")
 player = NodePath("../Foxy")
 charm = ExtResource("charm_guide_charm")
 pico_scene = ExtResource("charm_guide_pico")
+
+[node name="Aftermath" type="Node3D" parent="." node_paths=PackedStringArray("lockdown")]
+editor_description = "Stragglers that move in once the raid is won, so the room is not empty on later visits."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
+script = ExtResource("aftermath")
+lockdown = NodePath("../Raid/Lockdown")
+residents = Array[ExtResource("raid_spawn")]([SubResource("Aftermath_0"), SubResource("Aftermath_1")])
+
+[node name="Announcement" type="Node" parent="." node_paths=PackedStringArray("quiet_after")]
+script = ExtResource("announcement")
+title = "ANCHOR WRECK"
+subtitle = "Danger · four waves guard the Pearl of Courage"
+accent = Color(1, 0.42, 0.3, 1)
+quiet_after = NodePath("../Raid/Lockdown")
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

@@ -308,6 +308,13 @@ func track_object(node: Node) -> void:
 			enemy.died.connect(registry.mark_cleared.bind(scene_file_path, key, _state_cycle))
 
 
+## Turns this room into a safe room while Foxy is already inside, for a campfire earned by a
+## fight. A room that is safe from the start only needs `safe_room`.
+func become_safe() -> void:
+	safe_room = true
+	_grant_safe_room()
+
+
 ## Disable transitions and close the island boundary unless locked paths remain walkable.
 func set_exits_locked(locked: bool) -> void:
 	if _exits_locked == locked:

@@ -328,6 +328,7 @@ exits = Dictionary[int, String]({
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_28.tscn"
 cell = Vector2i(9, 3)
+safe_after_flag = &"coral_valley_room_28_siege_cleared"
 exits = Dictionary[int, String]({
 1: "res://world/biomes/coral_valley/map/room_29.tscn",
 3: "res://world/biomes/coral_valley/map/room_26.tscn"

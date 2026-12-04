@@ -1,0 +1,48 @@
+extends Node
+## A rest point earned by a raid: the campfire stays hidden until every stage of the room is
+## cleared, then flares up and the room becomes a safe room. The campfire must be a fixed node
+## of the scene, so a save made beside it can be loaded again.
+
+const ROOM_BANNER := preload("res://ui/room_banner/room_banner.gd")
+const KINDLE_DELAY_SECONDS := 1.6
+const FLARE_SECONDS := 0.7
+const FLARE_START_SCALE := 0.1
+const FLARE_SHAKE_PIXELS := 4.0
+const BANNER_ACCENT := Color(1.0, 0.6, 0.24)
+
+@export var room: BaseRoom
+@export var lockdown: RaidLockdown
+@export var campfire: Node3D
+@export var title: String = "A CAMPFIRE IS LIT"
+@export var subtitle: String = "Rest here. The shore remembers."
+
+
+func _ready() -> void:
+	if room == null or lockdown == null or campfire == null:
+		push_error("RaidCampfire: assign the room, its lockdown and the campfire.")
+		return
+	if lockdown.is_cleared():
+		# Set before the room is ready, so it grants the safe-room permission itself.
+		room.safe_room = true
+		_set_lit(true)
+		return
+	_set_lit(false)
+	lockdown.raid_cleared.connect(_kindle, CONNECT_ONE_SHOT)
+
+
+func _kindle() -> void:
+	await create_tween().tween_interval(KINDLE_DELAY_SECONDS).finished
+	room.become_safe()
+	_set_lit(true)
+	var rest_scale := campfire.scale
+	campfire.scale = rest_scale * FLARE_START_SCALE
+	var flare := create_tween().tween_property(campfire, "scale", rest_scale, FLARE_SECONDS)
+	flare.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	get_node("/root/ScreenShakeController").request(FLARE_SHAKE_PIXELS, FLARE_SECONDS)
+	ROOM_BANNER.announce(room, title, subtitle, BANNER_ACCENT)
+
+
+func _set_lit(lit: bool) -> void:
+	campfire.visible = lit
+	# Disabled nodes leave the physics space, so the hidden fire blocks and offers nothing.
+	campfire.process_mode = Node.PROCESS_MODE_INHERIT if lit else Node.PROCESS_MODE_DISABLED

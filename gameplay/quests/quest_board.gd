@@ -1,6 +1,10 @@
 extends Node3D
 
+const ART_SHADER: Shader = preload("res://world/effects/camera_facing_art.gdshader")
+const NOTICE_DEPTH_OFFSET_METERS := 0.005
+
 var _repairing := false
+var _art_center: Vector3
 
 @onready var _interaction: NpcInteractionArea = $InteractionArea
 @onready var _menu: QuestBoardMenu = $Menu
@@ -12,11 +16,33 @@ var _repairing := false
 
 
 func _ready() -> void:
+	_art_center = _board_art.position
+	for sprite: Sprite3D in [_board_art, _first_notice, _second_notice]:
+		var material := ShaderMaterial.new()
+		material.shader = ART_SHADER
+		material.set_shader_parameter("sprite_texture", sprite.texture)
+		if sprite != _board_art:
+			material.set_shader_parameter("depth_offset_meters", NOTICE_DEPTH_OFFSET_METERS)
+		sprite.material_override = material
 	_interaction.interaction_requested.connect(_inspect)
 	_progress.board_changed.connect(_on_board_changed)
 	_menu.repair_requested.connect(_repair)
 	_menu.closed.connect(_interaction.set_interaction_enabled.bind(true))
 	_refresh()
+
+
+func _process(_delta: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	# Rotate the notices with the board, retaining the repair animation's scale.
+	_board_art.quaternion = Quaternion(
+		global_basis.inverse() * camera.global_basis.orthonormalized()
+	)
+	_board_art.position = _board_art.basis * _art_center
+	for sprite: Sprite3D in [_board_art, _first_notice, _second_notice]:
+		var material := sprite.material_override as ShaderMaterial
+		material.set_shader_parameter("foot_local", sprite.to_local(global_position))
 
 
 func _inspect(player: Player) -> void:

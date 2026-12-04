@@ -19,6 +19,8 @@
 [ext_resource type="Texture2D" uid="uid://b76ndc2sufohe" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_13_shore.png" id="shore_texture"]
 [ext_resource type="PackedScene" uid="uid://dx1ldxngraxhr" path="res://world/gimmick/progression/trial_altar.tscn" id="trial_altar"]
 
+[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
+
 [sub_resource type="Environment" id="Environment_cbkl5"]
 resource_local_to_scene = true
 background_mode = 1
@@ -395,6 +397,18 @@ material_override = SubResource("RoomDarknessMaterial")
 cast_shadow = 0
 custom_aabb = AABB(-500, -500, -500, 1000, 1000, 1000)
 mesh = SubResource("RoomDarknessQuad")
+
+[node name="SkeletonMourner" parent="." instance=ExtResource("enemy_coral_skeleton")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 0.252, 2.77)
+
+[node name="SkeletonDigger" parent="." instance=ExtResource("enemy_coral_skeleton")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.252, 5)
+
+[node name="Announcement" type="Node" parent="."]
+script = ExtResource("announcement")
+title = "DROWNED GRAVEYARD"
+subtitle = "Special room · the coral dead do not share"
+accent = Color(0.74, 0.56, 1, 1)
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

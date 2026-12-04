@@ -77,6 +77,8 @@ và pause khi hoàn tất hoặc bị hủy do node rời scene. Việc lưu ra 
 ## Phòng an toàn
 
 Chỉ phòng có lửa trại là phòng an toàn: `room_00`, `room_05`, `room_07` (Trại Cuối Bờ, có Silas).
+`room_28` thành phòng an toàn khi raid của nó đã dọn: `RaidCampfire` bật lửa trại
+`RedoubtCamp/Campfire` (node cố định trong scene, nên save cạnh nó tải lại được).
 Phòng boss `room_08` (`BlubberbeardArenaRoom`) trở thành phòng an toàn khi boss đã bị hạ: lửa
 trại `VictoryCamp/Campfire` bùng lên ở giữa đảo và quyền đổi Charm bật ngay. Trước đó lửa trại ẩn
 và tắt hẳn (không va chạm, không tương tác). Thưởng boss giờ là 10–20 vàng, Chìa khóa Thủy Triều

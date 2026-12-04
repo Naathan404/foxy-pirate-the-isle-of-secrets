@@ -16,7 +16,8 @@
 
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/stone.tscn" id="stone"]
 
-[ext_resource type="PackedScene" uid="uid://bvsrg4nhhl11v" path="res://assets/spine/enemies/Enemy_Barrel/elite_barrel.tscn" id="enemy_elite_barrel"]
+
+[ext_resource type="PackedScene" uid="uid://rp5mbciko3vn" path="res://gameplay/enemies/barrel/barrel.tscn" id="plain_barrel"]
 
 [sub_resource type="Environment" id="Environment_void"]
 resource_local_to_scene = true
@@ -300,11 +301,11 @@ ground_shadow = true
 transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -10, 0, -4.5)
 ground_shadow = true
 
-[node name="EliteBarrelNorth" parent="." instance=ExtResource("enemy_elite_barrel")]
+[node name="EliteBarrelNorth" parent="." instance=ExtResource("plain_barrel")]
 editor_description = "Fires across the isthmus from the east half."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0.21, -5.5)
 
-[node name="EliteBarrelSouth" parent="." instance=ExtResource("enemy_elite_barrel")]
+[node name="EliteBarrelSouth" parent="." instance=ExtResource("plain_barrel")]
 editor_description = "Fires across the isthmus from the east half."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0.21, 6)
 
