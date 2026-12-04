@@ -29,8 +29,9 @@ enum Kind {
 
 @export var kind: Kind = Kind.FLAGS
 @export var ids: Array[String] = []
-## Only for ALL, ANY and NOT (which negates its first child).
-@export var children: Array[QuestCondition] = []
+## QuestCondition resources for ALL, ANY and NOT (which negates its first child).
+## A self-typed default array retains its owning script in Godot 4.7.2.
+@export var children: Array[Resource] = []
 
 
 ## `session` is GameManager; `merchant` is Silas's progress store.
@@ -68,16 +69,13 @@ func is_met(session: Node, merchant: SilasProgressStore) -> bool:
 func _is_combination_met(session: Node, merchant: SilasProgressStore) -> bool:
 	match kind:
 		Kind.ALL:
-			# Self-typed lambdas retain this script at editor shutdown in Godot 4.7.2.
-			for child: QuestCondition in children:
-				if not child.is_met(session, merchant):
-					return false
-			return true
+			return children.all(
+				func(child: QuestCondition) -> bool: return child.is_met(session, merchant)
+			)
 		Kind.ANY:
-			for child: QuestCondition in children:
-				if child.is_met(session, merchant):
-					return true
-			return false
+			return children.any(
+				func(child: QuestCondition) -> bool: return child.is_met(session, merchant)
+			)
 		Kind.NOT:
 			return not children.is_empty() and not children[0].is_met(session, merchant)
 		Kind.QUEST_SEEN:

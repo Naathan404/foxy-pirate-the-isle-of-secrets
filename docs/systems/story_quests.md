@@ -32,6 +32,9 @@ Game xóa sạch, và `GameManager.save_game` cập nhật bản ghi ngay trư�
 - `quest_materials.gd` chỉ tải catalog rèn khi hiển thị nguyên liệu. Không preload catalog
   ở cấp script: recipe tham chiếu scene vũ khí và quay về Player/Inventory, tạo vòng phụ
   thuộc khi import project sạch.
+- `QuestCondition.children` dùng `Array[Resource]`, các phần tử vẫn phải là
+  `QuestCondition`. Tránh mảng mặc định tự định kiểu `Array[QuestCondition]`: trên
+  Godot 4.7.2 nó giữ lại chính script khi thoát editor, gây lỗi resource trong CI.
 - Mục ghim và mục chưa xem được lưu cùng `world.story_quests` (`tracked`, `unread`).
 - Signal thêm: `quest_progressed` khi bộ đếm tăng.
 - Icon ở `assets/ui/quests/quest_icon/` (nạp qua `quest_icons.gd`): tab, loại nhiệm vụ, bước đã /

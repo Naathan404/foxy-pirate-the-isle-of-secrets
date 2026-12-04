@@ -57,6 +57,8 @@ trên runner sạch dù máy phát triển vẫn chạy nhờ cache cũ.
 Workflow gọi Godot trực tiếp qua Bash: thất bại khi engine trả mã khác 0,
 log có `SCRIPT ERROR:` / `ERROR:`, hoặc vượt timeout. Import có giới hạn
 300 giây; mỗi test được liệt kê có giới hạn 60 giây.
+Khi xác minh cục bộ phải thu cả stdout và stderr đến khi tiến trình thoát;
+file từ `--log-file` có thể thiếu lỗi giải phóng resource ở giai đoạn shutdown.
 Chạy ở máy cá nhân bằng PowerShell:
 
 ~~~powershell
