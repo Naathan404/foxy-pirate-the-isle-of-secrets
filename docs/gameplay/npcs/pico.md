@@ -1,5 +1,10 @@
 # Pico — mở đầu New Game
 
+Pico cũng có một bài học sau lần chết đầu tiên ngoài tutorial: bay tới Foxy ở lửa
+trại và giải thích mất 50% vàng, thu hồi túi vàng, cùng nguy cơ mất túi cũ khi chết
+tiếp. Bài học dùng cờ save `pico_death_taught`; xem
+[chết và thu hồi túi vàng](../economy/death_gold_recovery.md).
+
 New Game từ menu đi tới `res://world/biomes/tutorial/wake_shore.tscn`
 (Wreckwake Shore), không đi thẳng tới Castaway Cove. Continue vẫn dùng save
 hiện tại. Scene này dùng nền, cầu tàu, cây, đá, thuyền và gỗ cùng bộ Coral Valley,

@@ -11,7 +11,9 @@ const FORMAT_ID := "foxy_pirate_save"
 ## 2: world.rooms (cycle seed and permanent room changes such as opened chests).
 ## 3: world.quest_board (posted offers or the single accepted quest).
 ## 4: the Tide Pillar to Coral Valley starts broken and Pico teaches its repair.
-const VERSION := 4
+## 5: world.death_recovery holds the one recoverable purse and pending Pico lesson.
+const VERSION := 5
+const VERSION_WITHOUT_DEATH_RECOVERY := 4
 const VERSION_FREE_TIDE_PILLAR := 3
 const VERSION_WITHOUT_BOARD := 2
 ## Older runs crossed to Coral Valley without repairing the Tide Pillar, so they keep the
@@ -70,6 +72,20 @@ static func migrate(payload: Dictionary) -> void:
 			for flag: String in FREE_TIDE_PILLAR_FLAGS:
 				if not flags.has(flag):
 					flags.append(flag)
+		payload["version"] = VERSION_WITHOUT_DEATH_RECOVERY
+	if (
+		_is_integer(
+			payload.get("version"), VERSION_WITHOUT_DEATH_RECOVERY, VERSION_WITHOUT_DEATH_RECOVERY
+		)
+		and world is Dictionary
+	):
+		world["death_recovery"] = {
+			"gold": 0,
+			"scene": "",
+			"position": [0.0, 0.0, 0.0],
+			"lesson_pending": false,
+			"last_lost_gold": 0,
+		}
 		payload["version"] = VERSION
 
 
@@ -123,6 +139,7 @@ static func restore_world(
 	var world: Dictionary = payload.world
 	session.reset_session()
 	session.gold_wallet.restore_balance(int(world.gold))
+	session.death_recovery.restore(world.death_recovery)
 	session.quest_board.restore(world.quest_board)
 	var visited: Array[String] = []
 	for scene_path: Variant in world.visited_rooms:
@@ -231,6 +248,7 @@ static func _capture_world(session: Node) -> Dictionary:
 			encounters[String(encounter_id)] = _write_boss_encounter(state)
 	return {
 		"gold": session.gold_wallet.get_balance(),
+		"death_recovery": session.death_recovery.get_save_data(),
 		"quest_board": session.quest_board.get_save_data(),
 		"visited_rooms": Array(session.map_progress.get_visited_rooms()),
 		"current_room": session.map_progress.current_room,
@@ -451,6 +469,18 @@ static func _validate_world(value: Variant) -> String:
 	var world: Dictionary = value
 	if not _is_integer(world.get("gold"), 0, MAX_JSON_INTEGER):
 		return "Gold is invalid."
+	var recovery: Variant = world.get("death_recovery")
+	if (
+		not recovery is Dictionary
+		or not _is_integer(recovery.get("gold"), 0, MAX_JSON_INTEGER)
+		or not recovery.get("scene") is String
+		or not _is_vector(recovery.get("position"))
+		or not recovery.get("lesson_pending") is bool
+		or not _is_integer(recovery.get("last_lost_gold"), 0, MAX_JSON_INTEGER)
+	):
+		return "Death recovery data is invalid."
+	if int(recovery.gold) > 0 and not String(recovery.scene).begins_with("res://"):
+		return "The lost gold location is invalid."
 	if (
 		not _is_text_array(world.get("visited_rooms"))
 		or not world.get("current_room") is String

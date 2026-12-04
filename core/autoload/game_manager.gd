@@ -14,6 +14,7 @@ enum State { PLAYING, INVENTORY, TRANSITION, PAUSE_MENU, WORLD_MAP, REST_MENU, F
 
 const TRANSITION_OVERLAY := preload("res://ui/scene_transition.tscn")
 const PLAYER_SCENE_STATE := preload("res://core/autoload/player_scene_state.gd")
+const DEATH_RECOVERY := preload("res://gameplay/economy/death_gold_recovery.gd")
 const SAVE_DIRECTORY := "user://saves"
 const SAVE_SLOT_COUNT := 3
 const BIOMES_ROOT := "res://world/biomes/"
@@ -28,6 +29,7 @@ var fallback_rest_scene: String = "res://world/biomes/hub/map/castaway_cove.tscn
 var player: Player
 var inventory: Inventory
 var gold_wallet: GoldWallet = GoldWallet.new()
+var death_recovery: Node
 var quest_board := QuestBoardProgress.new()
 var map_progress: MapProgress = MapProgress.new()
 var state: State = State.PLAYING
@@ -68,6 +70,10 @@ func _ready() -> void:
 	add_child(_transition_overlay)
 	_fade_rect = _transition_overlay.get_node("Fade") as ColorRect
 	_loading_screen = _transition_overlay.get_node("LoadingScreen") as VoyageLoadingScreen
+	death_recovery = DEATH_RECOVERY.new()
+	death_recovery.name = "DeathGoldRecovery"
+	add_child(death_recovery)
+	death_recovery.setup(self)
 	set_process(false)
 
 
@@ -299,6 +305,7 @@ func return_to_main_menu() -> bool:
 ## Forgets the in-memory run (wallet, explored rooms, room changes, latest rest, story
 ## flags, boss encounters, debug grants). Saved files are untouched.
 func reset_session() -> void:
+	death_recovery.reset()
 	gold_wallet = GoldWallet.new()
 	quest_board.restore(QuestBoardProgress.UNREPAIRED)
 	map_progress = MapProgress.new()

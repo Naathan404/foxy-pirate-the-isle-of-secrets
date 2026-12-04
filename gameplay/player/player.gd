@@ -882,6 +882,7 @@ func die() -> void:
 	if dead:
 		return
 	dead = true
+	get_node("/root/GameManager").death_recovery.record_death(self)
 	poison_remaining = 0.0
 	dizzy_remaining = 0.0
 	snare_remaining = 0.0
