@@ -5,6 +5,7 @@ extends CanvasLayer
 
 const PAPER := preload("res://dialog/ui/dialogue_paper.tres")
 const MENU_THEME := preload("res://gameplay/inventory/menu/inventory_menu_theme.tres")
+const ICONS := preload("res://gameplay/quests/story/quest_icons.gd")
 const KEY_ICON := preload("res://assets/ui/HUD_Fox/Keys/key_tab.svg")
 ## Title cards and Pico's own objective tracker share these groups.
 const BUSY_GROUPS: Array[StringName] = [&"room_banner", &"pico_objective"]
@@ -16,6 +17,7 @@ const WIDTH_PIXELS := 280.0
 const MARGIN_PIXELS := 18.0
 const PADDING_PIXELS := Vector2(24.0, 14.0)
 const KEY_HEIGHT_PIXELS := 24.0
+const ICON_PIXELS := 32.0
 const HEADER_FONT_SIZE := 16
 const TITLE_FONT_SIZE := 21
 const DETAIL_FONT_SIZE := 16
@@ -36,6 +38,7 @@ var _world := ""
 var _panel: PanelContainer
 var _header: Label
 var _title: Label
+var _icon: TextureRect
 var _detail: Label
 var _hint: HBoxContainer
 
@@ -130,6 +133,7 @@ func _show_news(entry: Dictionary) -> void:
 	_header.text = entry.header
 	_header.add_theme_color_override("font_color", DONE_COLOR if entry.done else HEADER_COLOR)
 	_title.text = _title_of(quest)
+	_icon.texture = ICONS.of_quest(quest, entry.done)
 	_detail.text = quest.description if not entry.done else ""
 	if not entry.done:
 		for step: QuestStep in quest.steps:
@@ -151,6 +155,7 @@ func _show_folded() -> void:
 	if not _header.visible and _title.text == title:
 		return
 	_title.text = title
+	_icon.texture = ICONS.of_quest(quest, false)
 	for node: Control in [_header, _detail, _hint]:
 		node.hide()
 	_panel.reset_size()
@@ -189,7 +194,14 @@ func _build() -> void:
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel.add_child(column)
 	_header = _label(column, &"MutedLabel", HEADER_FONT_SIZE)
-	_title = _label(column, &"BannerLabel", TITLE_FONT_SIZE)
+	var title_row := HBoxContainer.new()
+	title_row.add_theme_constant_override("separation", 6)
+	title_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(title_row)
+	_icon = ICONS.picture(ICONS.MAIN, ICON_PIXELS)
+	title_row.add_child(_icon)
+	_title = _label(title_row, &"BannerLabel", TITLE_FONT_SIZE)
+	_title.custom_minimum_size.x = WIDTH_PIXELS - ICON_PIXELS
 	_detail = _label(column, &"BodyLabel", DETAIL_FONT_SIZE)
 	_hint = HBoxContainer.new()
 	_hint.alignment = BoxContainer.ALIGNMENT_END

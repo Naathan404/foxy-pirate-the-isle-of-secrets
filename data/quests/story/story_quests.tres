@@ -5,30 +5,33 @@
 [ext_resource type="Script" path="res://gameplay/quests/story/quest_condition.gd" id="cond"]
 [ext_resource type="Script" path="res://gameplay/quests/story/quest_step.gd" id="step"]
 
+[sub_resource type="Resource" id="GateSeen"]
+script = ExtResource("cond")
+ids = Array[String](["coral_valley_pearl_gate_seen"])
+
+[sub_resource type="Resource" id="GateOpen"]
+script = ExtResource("cond")
+ids = Array[String](["coral_valley_pearl_gate_open"])
+
+[sub_resource type="Resource" id="GateExamined"]
+script = ExtResource("cond")
+kind = 8
+children = Array[ExtResource("cond")]([SubResource("GateSeen"), SubResource("GateOpen")])
+
 [sub_resource type="Resource" id="R0"]
 script = ExtResource("cond")
 kind = 1
 ids = Array[String](["res://world/biomes/coral_valley/map/room_00.tscn", "res://world/biomes/coral_valley/map/room_05.tscn"])
-
-[sub_resource type="Resource" id="R1"]
-script = ExtResource("cond")
-kind = 1
-ids = Array[String](["res://world/biomes/coral_valley/map/room_05.tscn"])
 
 [sub_resource type="Resource" id="R2"]
 script = ExtResource("quest")
 id = &"main_explore"
 category = 0
 title = "Explore Coral Valley"
-description = "The shore stretches east. Find out what lies between you and the captain."
+description = "The shore stretches east. Find what bars the way to the captain, and take a closer look."
 map_room = "res://world/biomes/coral_valley/map/room_05.tscn"
 appears = SubResource("R0")
-completes = SubResource("R1")
-
-[sub_resource type="Resource" id="R3"]
-script = ExtResource("cond")
-kind = 1
-ids = Array[String](["res://world/biomes/coral_valley/map/room_05.tscn"])
+completes = SubResource("GateExamined")
 
 [sub_resource type="Resource" id="R4"]
 script = ExtResource("cond")
@@ -77,7 +80,7 @@ category = 0
 title = "Open the Tide Gate"
 description = "A stone gate bars the way east. Its shrine waits for five Tide Pearls."
 map_room = "res://world/biomes/coral_valley/map/room_05.tscn"
-appears = SubResource("R3")
+appears = SubResource("GateExamined")
 completes = SubResource("R6")
 counter = Array[ExtResource("cond")]([SubResource("R7"), SubResource("R8"), SubResource("R9"), SubResource("R10"), SubResource("R11")])
 
@@ -277,6 +280,7 @@ children = Array[ExtResource("cond")]([SubResource("R42"), SubResource("R44")])
 [sub_resource type="Resource" id="R46"]
 script = ExtResource("quest")
 id = &"rumor_wit"
+exact_room = "res://world/biomes/coral_valley/map/room_24.tscn"
 category = 2
 title = "Pearl of Wit"
 description = "Beyond the turning wheel of stone, a pearl waits for someone who can read its rhythm."
@@ -661,46 +665,6 @@ map_room = "res://world/biomes/coral_valley/map/room_21.tscn"
 appears = SubResource("R111")
 completes = SubResource("R112")
 
-[sub_resource type="Resource" id="R114"]
-script = ExtResource("cond")
-kind = 3
-ids = Array[String](["tide_grapple"])
-
-[sub_resource type="Resource" id="R115"]
-script = ExtResource("cond")
-kind = 1
-ids = Array[String](["res://world/biomes/coral_valley/map/room_23.tscn"])
-
-[sub_resource type="Resource" id="R116"]
-script = ExtResource("cond")
-kind = 7
-children = Array[ExtResource("cond")]([SubResource("R114"), SubResource("R115")])
-
-[sub_resource type="Resource" id="R117"]
-script = ExtResource("cond")
-kind = 1
-ids = Array[String](["res://world/biomes/coral_valley/map/room_24.tscn"])
-
-[sub_resource type="Resource" id="R118"]
-script = ExtResource("cond")
-kind = 0
-ids = Array[String](["coral_valley_pearl_wit"])
-
-[sub_resource type="Resource" id="R119"]
-script = ExtResource("cond")
-kind = 8
-children = Array[ExtResource("cond")]([SubResource("R117"), SubResource("R118")])
-
-[sub_resource type="Resource" id="R120"]
-script = ExtResource("quest")
-id = &"side_outcrop"
-category = 1
-title = "Cross at the turning wheel"
-description = "A lone rock stands off the wheel of stone, with a post to catch your hook."
-map_room = "res://world/biomes/coral_valley/map/room_23.tscn"
-appears = SubResource("R116")
-completes = SubResource("R119")
-
 [sub_resource type="Resource" id="R121"]
 script = ExtResource("cond")
 kind = 1
@@ -763,4 +727,4 @@ completes = SubResource("R129")
 
 [resource]
 script = ExtResource("catalog")
-quests = Array[ExtResource("quest")]([SubResource("R2"), SubResource("R12"), SubResource("R15"), SubResource("R20"), SubResource("R25"), SubResource("R32"), SubResource("R39"), SubResource("R46"), SubResource("R53"), SubResource("R60"), SubResource("R71"), SubResource("R82"), SubResource("R92"), SubResource("R103"), SubResource("R108"), SubResource("R113"), SubResource("R120"), SubResource("R125"), SubResource("R130")])
+quests = Array[ExtResource("quest")]([SubResource("R2"), SubResource("R12"), SubResource("R15"), SubResource("R20"), SubResource("R25"), SubResource("R32"), SubResource("R39"), SubResource("R46"), SubResource("R53"), SubResource("R60"), SubResource("R71"), SubResource("R82"), SubResource("R92"), SubResource("R103"), SubResource("R108"), SubResource("R113"), SubResource("R125"), SubResource("R130")])

@@ -6,6 +6,7 @@ extends CanvasLayer
 
 enum Phase { CLOSED, OPENING, WORLD, ZOOMING, BIOME, CLOSING }
 
+const OBJECTIVE_NOTE := preload("res://ui/world_map/world_map_objectives.gd")
 const TOGGLE_ACTION := &"open_world_map"
 const CANCEL_ACTION := &"ui_cancel"
 const ACCEPT_ACTION := &"ui_accept"
@@ -38,6 +39,7 @@ var _phase: Phase = Phase.CLOSED
 var _previous_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _tween: Tween
 var _shake_tween: Tween
+var _objective_note: OBJECTIVE_NOTE
 
 @onready var _root: Control = %Root
 @onready var _background: TextureRect = %Background
@@ -54,6 +56,8 @@ func _ready() -> void:
 	_canvas.biome_hovered.connect(_on_biome_hovered)
 	_canvas.biome_pressed.connect(_on_biome_pressed)
 	_canvas.back_pressed.connect(_go_back)
+	_objective_note = OBJECTIVE_NOTE.new()
+	_content.add_child(_objective_note)
 
 
 # Unhandled, like the pause menu: panels that consume a key first keep it.
@@ -125,6 +129,7 @@ func _open() -> bool:
 		return false
 	_previous_mouse_mode = Input.mouse_mode
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_objective_note.refresh()
 	_canvas.show_progress(manager.map_progress, _unlocked_biomes(manager))
 	_canvas.zoom_progress = 0.0
 	_canvas.zoom_index = WorldMapCanvas.NO_BIOME

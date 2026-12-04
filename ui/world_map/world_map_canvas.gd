@@ -344,6 +344,7 @@ func _draw_rooms(biome: BiomeMapData, grid: Transform2D, alpha: float) -> void:
 			current_rect = rect
 	for caption: Array in captions:
 		_draw_room_caption(caption[0], caption[1], alpha)
+	WorldMapQuests.draw(self, biome, _progress, grid, alpha, time)
 	_draw_quest_ring(biome, grid, alpha)
 	if current != null:
 		_draw_current(

@@ -8,6 +8,7 @@ extends Control
 signal map_requested(scene_path: String)
 
 const QUEST_MATERIALS := preload("res://gameplay/quests/story/quest_materials.gd")
+const ICONS := preload("res://gameplay/quests/story/quest_icons.gd")
 const DECO := preload("res://assets/ui/HUD_Fox/Weapons/Deco_2.png")
 const FIRST_FORGE_ID := &"tortuga_forge"
 const ACTIVE := 1
@@ -25,12 +26,13 @@ const SECTION_FONT_SIZE := 28
 const ENTRY_FONT_SIZE := 22
 const STEP_FONT_SIZE := 21
 const BUTTON_SIZE := Vector2(230.0, 52.0)
-const NEW_MARK := "  •"
+const ENTRY_ICON_PIXELS := 36
+const STEP_ICON_PIXELS := 34.0
+const TITLE_ICON_PIXELS := 52.0
+const NEW_DOT_PIXELS := 22.0
 const NEW_COLOR := Color(0.93, 0.27, 0.29)
 const SELECTED_MARK := "> "
-const DONE_MARK := "[x]  "
-const TODO_MARK := "[  ]  "
-const PINNED_MARK := "  (tracked)"
+const COMPLETED_TEXT := "Completed."
 const TRACK_TEXT := "Track"
 const UNTRACK_TEXT := "Stop tracking"
 const EMPTY_TEXT := "Nothing in the log yet. Walk the shore and listen."
@@ -39,8 +41,10 @@ var _selected: StoryQuest
 var _list: VBoxContainer
 var _detail: VBoxContainer
 var _title: Label
+var _title_icon: TextureRect
+var _pin_icon: TextureRect
 var _description: Label
-var _steps: Label
+var _steps: VBoxContainer
 var _reward: Label
 var _materials: Label
 var _empty: Label
@@ -129,15 +133,24 @@ func _add_section(heading: String, quests: Array[StoryQuest]) -> void:
 		entry.set_meta(&"quest", quest)
 		entry.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		entry.add_theme_font_size_override("font_size", ENTRY_FONT_SIZE)
-		var mark := SELECTED_MARK if quest == _selected else "    "
+		var completed: bool = _quests.get_status(quest) == COMPLETED
+		var mark := SELECTED_MARK if quest == _selected else "   "
 		entry.text = mark + _title_of(quest)
+		entry.icon = ICONS.of_quest(quest, completed)
+		entry.add_theme_constant_override("icon_max_width", ENTRY_ICON_PIXELS)
+		entry.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		if _quests.is_unread(quest):
-			entry.text += NEW_MARK
 			entry.add_theme_color_override("font_color", NEW_COLOR)
-		elif _quests.get_status(quest) == COMPLETED:
+		elif completed:
 			entry.modulate.a = 0.6
 		entry.pressed.connect(select.bind(quest))
-		_list.add_child(entry)
+		var row := HBoxContainer.new()
+		_list.add_child(row)
+		row.add_child(entry)
+		if _quests.is_pinned(quest):
+			row.add_child(ICONS.picture(ICONS.TRACKED, STEP_ICON_PIXELS))
+		if _quests.is_unread(quest):
+			row.add_child(ICONS.picture(ICONS.NEW_DOT, NEW_DOT_PIXELS))
 		InventoryHoverFeedback.attach(entry)
 		_entries.append(entry)
 
@@ -149,25 +162,40 @@ func _render_detail() -> void:
 	_show_map.visible = quest != null and not quest.map_room.is_empty()
 	if quest == null:
 		return
+	var completed: bool = _quests.get_status(quest) == COMPLETED
 	_title.text = _title_of(quest)
-	if _quests.is_pinned(quest):
-		_title.text += PINNED_MARK
+	_title_icon.texture = ICONS.of_quest(quest, completed)
+	_pin_icon.visible = _quests.is_pinned(quest)
 	_description.text = quest.description
-	var steps := PackedStringArray()
-	for step: QuestStep in quest.steps:
-		var mark := DONE_MARK if _quests.is_step_done(quest, step) else TODO_MARK
-		steps.append(mark + step.text)
-	if _quests.get_status(quest) == COMPLETED:
-		steps.append("Completed.")
-	_steps.text = "\n".join(steps)
+	_render_steps(quest, completed)
 	_reward.text = "" if quest.reward.is_empty() else "Reward: " + quest.reward
 	var materials := PackedStringArray()
 	if quest.id == FIRST_FORGE_ID and _quests.get_status(quest) == ACTIVE:
 		materials = QUEST_MATERIALS.describe(get_node("/root/GameManager").player as Player)
 	_materials.text = "\n".join(materials)
-	for label: Label in [_steps, _reward, _materials]:
+	for label: Label in [_reward, _materials]:
 		label.visible = not label.text.is_empty()
 	_track.text = UNTRACK_TEXT if _quests.is_pinned(quest) else TRACK_TEXT
+
+
+func _render_steps(quest: StoryQuest, completed: bool) -> void:
+	for child: Node in _steps.get_children():
+		_steps.remove_child(child)
+		child.queue_free()
+	for step: QuestStep in quest.steps:
+		var done: bool = _quests.is_step_done(quest, step)
+		_add_step(ICONS.STEP_DONE if done else ICONS.STEP_TODO, step.text)
+	if completed:
+		_add_step(ICONS.COMPLETED, COMPLETED_TEXT)
+	_steps.visible = _steps.get_child_count() > 0
+
+
+func _add_step(icon: Texture2D, text: String) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	_steps.add_child(row)
+	row.add_child(ICONS.picture(icon, STEP_ICON_PIXELS))
+	_label(row, &"BodyLabel", STEP_FONT_SIZE).text = text
 
 
 func _title_of(quest: StoryQuest) -> String:
@@ -206,9 +234,18 @@ func _build() -> void:
 	_detail = VBoxContainer.new()
 	_place(_detail, DETAIL_RECT)
 	_detail.add_theme_constant_override("separation", 14)
-	_title = _wrapped(_detail, &"NameLabel", 0)
+	var title_row := HBoxContainer.new()
+	title_row.add_theme_constant_override("separation", 10)
+	_detail.add_child(title_row)
+	_title_icon = ICONS.picture(ICONS.MAIN, TITLE_ICON_PIXELS)
+	title_row.add_child(_title_icon)
+	_title = _label(title_row, &"NameLabel", 0)
+	_pin_icon = ICONS.picture(ICONS.TRACKED, TITLE_ICON_PIXELS)
+	title_row.add_child(_pin_icon)
 	_description = _wrapped(_detail, &"BodyLabel", 0)
-	_steps = _wrapped(_detail, &"BodyLabel", STEP_FONT_SIZE)
+	_steps = VBoxContainer.new()
+	_steps.add_theme_constant_override("separation", 4)
+	_detail.add_child(_steps)
 	_reward = _wrapped(_detail, &"MutedLabel", 0)
 	_materials = _wrapped(_detail, &"MutedLabel", 0)
 	_empty = Label.new()

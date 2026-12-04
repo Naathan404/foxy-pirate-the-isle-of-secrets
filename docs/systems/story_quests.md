@@ -1,8 +1,7 @@
 # Nhiệm vụ cốt truyện
 
 Mục tiêu chính, nhiệm vụ phụ và lời đồn về Ngọc Triều của một lượt chơi. Hệ này chỉ **nhắc**
-người chơi đang theo đuổi gì, không dẫn đường. Dấu đầu mối thường trực trên bản đồ chưa làm.
-Khác với bảng nhiệm vụ lặp lại ở hub (`quest_board.gd`).
+người chơi đang theo đuổi gì, không dẫn đường. Khác với bảng nhiệm vụ lặp lại ở hub (`quest_board.gd`).
 
 ## Cách hoạt động
 
@@ -32,8 +31,29 @@ Game xóa sạch, và `GameManager.save_game` cập nhật bản ghi ngay trư�
   quanh phòng (`WorldMap.show_room`).
 - Mục ghim và mục chưa xem được lưu cùng `world.story_quests` (`tracked`, `unread`).
 - Signal thêm: `quest_progressed` khi bộ đếm tăng.
-- Icon đề xuất ở `assets/ui/quests/proposals/`, **chưa gắn**: tab đang dùng tạm icon Journal,
-  checklist và chấm mới đang dùng ký tự.
+- Icon ở `assets/ui/quests/quest_icon/` (nạp qua `quest_icons.gd`): tab, loại nhiệm vụ, bước đã /
+  chưa làm, cờ đang theo dõi, chấm mới. Ảnh gốc lớn nên import với `size_limit=192` và mipmap;
+  thay ảnh mới cùng tên thì giữ hai thiết lập đó. Chìa ngục là `assets/ui/quests/cell_key.png`.
+
+## Bản đồ (`ui/world_map/world_map_quests.gd`)
+
+| Tình trạng đầu mối | Dấu trên bản đồ |
+| --- | --- |
+| Đang mở, chưa đứng ở đúng phòng | Vòng đứt nét rộng 1,25 ô, tâm lệch khỏi phòng thật 0,6 ô, có chai thư |
+| Đang mở, đã đứng ở đúng phòng | Chai thư ghim trên phòng |
+| Đã lấy ngọc | Dấu tích ở góc phòng |
+
+- Mục đang theo dõi (không phải đầu mối) cắm cờ trên `map_room`. Không có mũi tên hay đường đi.
+- `exact_room` dành cho ngọc nằm trong phòng ẩn: `rumor_wit` khoanh quanh `23`, chỉ ghim vào
+  `24` sau khi đã tới đó.
+- Chú giải có thêm "Rumor" và "Objective"; thẻ khi rê chuột vào phòng liệt kê đầu mối / mục tiêu.
+- Góc dưới trái (`world_map_objectives.gd`): mục tiêu đang theo dõi, bộ đếm ngọc, các đầu mối mở.
+
+## Lời đồn từ NPC
+
+Sau khi đã thấy Cổng Ngọc Triều, mỗi lần đóng quầy Silas thay lời tạm biệt bằng một lời đồn chưa
+biết (`dialog/npcs/silas/rumors/rumor_<tên>.dtl`), thứ tự: courage, deep, wit, wreckwash, forge.
+Nghe xong mới đặt `rumor_heard_<tên>`. Code dùng chung cho NPC khác: `rumor_teller.gd`.
 
 ## Thành phần
 
@@ -52,8 +72,8 @@ save: không đổi sau khi phát hành.
 
 | id | Hiện khi | Xong khi |
 | --- | --- | --- |
-| `main_explore` | Vào `00` (hoặc `05`) | Vào `05` |
-| `main_pearls` (x/5) | Vào `05` | Đủ 5 cờ ngọc, hoặc cổng đã mở |
+| `main_explore` | Vào `00` (hoặc `05`) | Đã xem bệ ngọc ở `05` (`coral_valley_pearl_gate_seen`), hoặc cổng đã mở |
+| `main_pearls` (x/5) | Đã xem bệ ngọc ở `05`, hoặc cổng đã mở | Đủ 5 cờ ngọc, hoặc cổng đã mở |
 | `main_return` | Xong `main_pearls` | Cổng mở |
 | `main_lair` | Cổng mở | Vào `08` |
 | `main_captain` | Vào `08` | Hạ Blubberbeard |
@@ -64,7 +84,6 @@ save: không đổi sau khi phát hành.
 | `tortuga_forge` | Đã giải cứu và có blueprint | `tortuga_first_forge` |
 | `tortuga_hub` | Đã rèn món đầu | `tortuga_met_at_hub` |
 | `side_posts` | Có Tide Grapple, đã vào `21` | Mở rương đảo của `21` |
-| `side_outcrop` | Có Tide Grapple, đã vào `23` | Vào `24` hoặc đã lấy Ngọc Trí Tuệ |
 | `side_silas` | Vào `04` | Gặp Silas |
 | `side_campfire` | Vào `18` hoặc `26` | Dọn raid `28` |
 
@@ -74,7 +93,7 @@ Save đã có `master_tortuga_recruited` được tính là đã xong `tortuga_k
 ## Cờ do các đợt sau đặt
 
 `tortuga_cell_met`, `tortuga_cell_freed`, `tortuga_first_forge` do chuỗi giải cứu đặt
-([chi tiết](../world/coral_valley_expansion.md#tuyển-master-tortuga)). `tortuga_met_at_hub` và
-`rumor_heard_<tên>` (lời kể của NPC) chưa có code đặt.
+([chi tiết](../world/coral_valley_expansion.md#tuyển-master-tortuga)). `rumor_heard_<tên>` do Silas đặt
+khi kể xong lời đồn. `tortuga_met_at_hub` do Tortuga ở Castaway Cove đặt sau lời chào đầu.
 
 Ngọc Trí Tuệ (`coral_valley_pearl_wit`) nằm ở bệ trong `room_24`, tới từ mỏm đá của `room_23`.

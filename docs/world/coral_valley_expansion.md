@@ -94,6 +94,7 @@ hắn. `32` là sân ngục, `33` là lò rèn nơi ông bị nhốt, `34` là b
 | 5 | Tortuga cảm ơn, hứa rèn món đầu không lấy công (thoại khác nếu Foxy đã có blueprint chờ rèn), rồi bắt đầu nhận việc | `tortuga_thanked` |
 | 6 | Món vũ khí mới đầu tiên: **miễn vàng, vẫn tốn nguyên liệu**. Rèn lại (Forge) giữ giá | `tortuga_first_forge`, `master_tortuga_recruited` |
 | 7 | Đóng quầy thì ông chào tạm biệt; lần dựng phòng sau ông đã ở Castaway Cove | |
+| 8 | Lần nói chuyện đầu ở Castaway Cove có lời chào riêng (`hub_welcome.dtl`) | `tortuga_met_at_hub` |
 
 - Cửa ngục (`CellDoor`) gồm song không phá được và hai tường chắn mép bắc cầu tàu, để không đi
   vòng được. `MasterTortugaNpc.serves_after_flag` khóa tương tác tới sau lời cảm ơn.
@@ -103,7 +104,7 @@ hắn. `32` là sân ngục, `33` là lò rèn nơi ông bị nhốt, `34` là b
   Chief Jailer.
 - Thoại ở `dialog/npcs/master_tortuga/`: `cell_*.dtl`, `first_meeting.dtl` (lời chào ở lò rèn
   ngục trước món đầu) và `forge_farewell.dtl`.
-- Icon chìa: `assets/ui/quests/cell_key.png`, vẽ bằng PIL theo nét mực.
+- Icon chìa: `assets/ui/quests/cell_key.png`.
 
 ## Kiểm tra thủ công
 

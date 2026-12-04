@@ -9,6 +9,9 @@ const FIRST_FORGE_FLAG := &"tortuga_first_forge"
 ## Greeting at the prison forge, once Foxy has freed him and before he moves to the hub.
 const FIRST_MEETING_TIMELINE := "res://dialog/npcs/master_tortuga/first_meeting.dtl"
 const FIRST_FORGE_FAREWELL := "res://dialog/npcs/master_tortuga/forge_farewell.dtl"
+## The first talk at the hub, after he has moved there.
+const HUB_MET_FLAG := &"tortuga_met_at_hub"
+const HUB_WELCOME_TIMELINE := "res://dialog/npcs/master_tortuga/hub_welcome.dtl"
 
 @export var data: NpcData
 @export_file("*.dtl") var farewell_timeline: String
@@ -61,7 +64,13 @@ func get_npc_data() -> NpcData:
 
 
 func _get_dialogue_preload_paths() -> Array[String]:
-	return [data.dialogue_timeline, farewell_timeline, FIRST_MEETING_TIMELINE, FIRST_FORGE_FAREWELL]
+	return [
+		data.dialogue_timeline,
+		farewell_timeline,
+		FIRST_MEETING_TIMELINE,
+		FIRST_FORGE_FAREWELL,
+		HUB_WELCOME_TIMELINE,
+	]
 
 
 func _focus_dialogue_camera(interactor: Player) -> void:
@@ -90,7 +99,7 @@ func _on_interaction_requested(interactor: Player) -> void:
 	_presentation = Presentation.OPENING
 	spine_visual.play_clip(TortugaSpineVisual.OPEN_CLIP)
 	# The visual transition runs alongside the greeting, never in front of it.
-	var timeline := FIRST_MEETING_TIMELINE if _owes_first_forge() else data.dialogue_timeline
+	var timeline := _greeting_timeline()
 	if not _start_dialogue(interactor, timeline):
 		_begin_return_to_forge()
 
@@ -120,9 +129,19 @@ func _on_dialogue_finished(interactor: Player) -> void:
 	if _is_farewell_dialogue:
 		_begin_return_to_forge()
 		return
+	if requires_recruitment:
+		GameManager.set_story_flag(HUB_MET_FLAG)
 	_active_interactor = interactor
 	interaction_area.set_interaction_enabled(false)
 	_open_panel.call_deferred(interactor)
+
+
+func _greeting_timeline() -> String:
+	if _owes_first_forge():
+		return FIRST_MEETING_TIMELINE
+	if requires_recruitment and not GameManager.has_story_flag(HUB_MET_FLAG):
+		return HUB_WELCOME_TIMELINE
+	return data.dialogue_timeline
 
 
 func _owes_first_forge() -> bool:

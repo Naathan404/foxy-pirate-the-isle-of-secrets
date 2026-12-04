@@ -1,0 +1,33 @@
+extends RefCounted
+## Pearl rumors an NPC can pass on. A rumor is worth telling once Foxy has seen the Tide
+## Gate and has not found that lead on her own; hearing it sets a story flag the quest reads.
+
+const PEARL_QUEST := &"main_pearls"
+const QUEST_PREFIX := "rumor_"
+const HEARD_PREFIX := "rumor_heard_"
+## Told in this order.
+const NAMES: Array[String] = ["courage", "deep", "wit", "wreckwash", "forge"]
+const HIDDEN := 0
+const ACTIVE := 1
+
+
+## The next rumor to tell, or "" when there is none. `session` is GameManager.
+static func next_untold(session: Node) -> String:
+	var quests: Node = session.story_quests
+	quests.refresh()
+	if quests.get_status_of(PEARL_QUEST) != ACTIVE:
+		return ""
+	for rumor: String in NAMES:
+		if quests.get_status_of(StringName(QUEST_PREFIX + rumor)) == HIDDEN:
+			return rumor
+	return ""
+
+
+## The speaker's timeline for a rumor, in `directory`.
+static func timeline(directory: String, rumor: String) -> String:
+	return directory.path_join("rumor_%s.dtl" % rumor)
+
+
+static func mark_heard(session: Node, rumor: String) -> void:
+	session.set_story_flag(StringName(HEARD_PREFIX + rumor))
+	session.story_quests.refresh()

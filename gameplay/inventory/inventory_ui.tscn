@@ -24,6 +24,9 @@
 
 [ext_resource type="Script" path="res://gameplay/inventory/menu/voyage_log_tab.gd" id="30_voyage"]
 
+[ext_resource type="Texture2D" path="res://assets/ui/quests/quest_icon/tab_voyage_idle.png" id="31_voyage_idle"]
+[ext_resource type="Texture2D" path="res://assets/ui/quests/quest_icon/tab_voyage_active.png" id="32_voyage_active"]
+
 [sub_resource type="FastNoiseLite" id="ink_noise_source"]
 frequency = 0.012
 fractal_octaves = 4
@@ -63,6 +66,17 @@ colors = PackedColorArray(1, 0.55, 0.45, 0, 1, 0.55, 0.45, 0.55, 1, 0.85, 0.72, 
 [sub_resource type="AtlasTexture" id="tab_line"]
 atlas = ExtResource("14_lines")
 region = Rect2(480, 0, 663, 50)
+
+[sub_resource type="AtlasTexture" id="VoyageIdle"]
+atlas = ExtResource("31_voyage_idle")
+region = Rect2(22, 40, 146, 122)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="VoyageActive"]
+atlas = ExtResource("32_voyage_active")
+region = Rect2(22, 40, 146, 122)
+filter_clip = true
+
 
 [node name="InventoryUI" type="CanvasLayer" unique_id=333365260]
 layer = 15
@@ -261,8 +275,9 @@ stretch_mode = 5
 [node name="VoyageTabButton" parent="Root/Frame/TabBar" instance=ExtResource("4_tab")]
 unique_name_in_owner = true
 layout_mode = 2
-idle_icon = ExtResource("11_journey_idle")
-active_icon = ExtResource("12_journey_active")
+texture_filter = 4
+idle_icon = SubResource("VoyageIdle")
+active_icon = SubResource("VoyageActive")
 title = "Voyage"
 
 [node name="Separator6" type="TextureRect" parent="Root/Frame/TabBar"]

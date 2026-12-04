@@ -12,6 +12,9 @@ enum Category { MAIN, SIDE, RUMOR }
 @export var reward: String = ""
 ## Room scene the chart points at for this quest; empty when it has no single place.
 @export_file("*.tscn") var map_room: String = ""
+## Only for rumors whose pearl is not in `map_room` (a secret room): the chart pins this one
+## once Foxy has stood there, and never before. Empty means `map_room`.
+@export_file("*.tscn") var exact_room: String = ""
 ## The quest is revealed once this holds.
 @export var appears: QuestCondition
 ## A revealed quest is finished once this holds.
