@@ -124,6 +124,16 @@ func _run() -> void:
 	await sandbox.wait_transition()
 	_check_fresh_run("New Game after a save starts fresh")
 	_check(sandbox.read_slot_text() == slot_before, "New Game keeps the save slot unchanged")
+	var previous_player: Player = sandbox.manager.player
+	previous_player.weapon_controller.set_blueprint_unlocked(TEST_BLUEPRINT, true)
+	previous_player.weapon_controller.set_weapon_owned(TEST_WEAPON, true)
+	_check(
+		sandbox.manager.start_new_game(INTRO_SCENE),
+		"New Game accepts a still-active previous Player"
+	)
+	await sandbox.wait_transition()
+	_check_fresh_run("New Game does not carry progress from a live Player")
+	_check(sandbox.read_slot_text() == slot_before, "live-player New Game keeps the save unchanged")
 
 	_check(sandbox.teardown(), "real user saves are untouched")
 	print("Save/load flow failures: ", failures)
@@ -159,6 +169,7 @@ func _check_fresh_run(label: String) -> void:
 	_check(not registry.is_owned(TEST_CHARM), label + ": no saved Charm")
 	var weapons: WeaponController = sandbox.manager.player.weapon_controller
 	_check(not weapons.is_weapon_owned(TEST_WEAPON), label + ": no saved weapon")
+	_check(not weapons.is_blueprint_unlocked(TEST_BLUEPRINT), label + ": no saved blueprint")
 
 
 func _make_progress() -> void:

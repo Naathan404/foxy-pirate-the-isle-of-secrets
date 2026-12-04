@@ -34,6 +34,9 @@ chơi hiện tại. Menu chính có **Continue** và **New Game**, cả hai đ�
      trại đã lưu. Slot hỏng hiện lý do.
    - New Game: focus ở slot trống đầu tiên. Chọn slot đã có save phải xác nhận; file cũ
      chỉ bị thay khi người chơi Rest and save lần đầu.
+     Chuyển scene của New Game không sao chép tiến trình từ Player cũ còn trong tree:
+     blueprint, vũ khí, inventory và Charm đều lấy cấu hình khởi đầu của Player mới.
+     Đi qua phòng và hồi sinh vẫn giữ tiến trình; Continue khôi phục từ slot đã chọn.
    - Nút **X** xóa hẳn một slot sau khi xác nhận (focus mặc định ở Cancel).
 
 Điều kiện save chỉ đọc cờ `safe_room` của room (`BaseRoom`) chứa lửa trại. Checkpoint,

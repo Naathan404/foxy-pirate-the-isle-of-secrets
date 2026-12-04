@@ -254,7 +254,9 @@ func start_new_game(scene_path: String) -> bool:
 	reset_session()
 	_get_merchant_progress().reset_progress()
 	_get_note_progress().reset_progress()
-	return change_scene(scene_path)
+	# The outgoing Player may still exist, but none of its progress belongs to the new run.
+	_request_scene_transition(scene_path, false, &"", false)
+	return true
 
 
 func has_story_flag(flag: StringName) -> bool:
@@ -337,15 +339,23 @@ func change_scene(scene_path: String, destination_trigger_id: StringName = &"") 
 
 ## `respawn` restores progress but starts the new Player at full health and stamina.
 func _request_scene_transition(
-	scene_path: String, respawn: bool, destination_trigger_id: StringName = &""
+	scene_path: String,
+	respawn: bool,
+	destination_trigger_id: StringName = &"",
+	carry_player_progress: bool = true
 ) -> void:
 	_transition_pending = true
 	# Leave the current physics/animation callback before pausing or freeing its scene.
-	_transition_scene.call_deferred(scene_path, respawn, destination_trigger_id)
+	_transition_scene.call_deferred(
+		scene_path, respawn, destination_trigger_id, carry_player_progress
+	)
 
 
 func _transition_scene(
-	scene_path: String, respawn: bool, destination_trigger_id: StringName
+	scene_path: String,
+	respawn: bool,
+	destination_trigger_id: StringName,
+	carry_player_progress: bool
 ) -> void:
 	var load_payload := _pending_load
 	_pending_load = {}
@@ -389,8 +399,8 @@ func _transition_scene(
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 	var player_state: RefCounted
-	# A loaded game replaces the whole run, so nothing is carried over from this Player.
-	if is_instance_valid(player) and load_payload.is_empty():
+	# New Game and Continue replace progress; ordinary travel and respawn carry it over.
+	if carry_player_progress and is_instance_valid(player) and load_payload.is_empty():
 		player_state = PLAYER_SCENE_STATE.new()
 		player_state.capture(player)
 	var error: Error = load_error
