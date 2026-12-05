@@ -342,6 +342,20 @@ func is_exit_sealed(direction: int) -> bool:
 	return bool(_sealed_exits & direction)
 
 
+## Destinations of the exits this room is built with, whether or not they are shut now.
+func get_exit_destinations() -> Array[String]:
+	var destinations: Array[String] = []
+	for entry: Array in [
+		[UP, up_destination_scene],
+		[RIGHT, right_destination_scene],
+		[DOWN, down_destination_scene],
+		[LEFT, left_destination_scene],
+	]:
+		if open_exits & entry[0]:
+			destinations.append(entry[1])
+	return destinations
+
+
 ## Foxy is a child of the room, so it has registered with GameManager before the room is
 ## ready. The room is the safe source: leaving the room frees it and ends the permission.
 func _grant_safe_room() -> void:

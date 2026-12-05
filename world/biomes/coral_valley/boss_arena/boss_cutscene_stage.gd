@@ -7,7 +7,7 @@ extends Node
 signal walk_finished
 signal dialogue_finished
 
-const DIALOGUE_STYLE_PATH := "res://dialog/ui/pirate_dialogue_style.tres"
+const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
 const DIALOGUE_LAYOUT_KEEP_HIDDEN := 1
 const PHASE_BANNER := preload("res://gameplay/bosses/boss_phase_banner.tscn")
 const BAR_HEIGHT_RATIO := 0.09
@@ -102,11 +102,11 @@ func play_dialogue(timeline_path: String) -> bool:
 	):
 		push_warning("BossCutsceneStage: cannot play dialogue %s" % timeline_path)
 		return false
-	ProjectSettings.set_setting("dialogic/layout/default_style", DIALOGUE_STYLE_PATH)
+	ProjectSettings.set_setting("dialogic/layout/default_style", UI_STYLES.DIALOGUE_STYLE_PATH)
 	ProjectSettings.set_setting("dialogic/layout/end_behaviour", DIALOGUE_LAYOUT_KEEP_HIDDEN)
 	var styles: Node = dialogic.call(&"get_subsystem", "Styles")
 	if is_instance_valid(styles):
-		styles.call(&"change_style", DIALOGUE_STYLE_PATH)
+		styles.call(&"change_style", UI_STYLES.DIALOGUE_STYLE_PATH)
 	_talking = true
 	dialogic.connect(&"timeline_ended", _on_timeline_ended, CONNECT_ONE_SHOT)
 	dialogic.call(&"start", timeline_path)

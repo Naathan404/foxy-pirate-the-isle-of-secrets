@@ -545,11 +545,18 @@ func reset_combo() -> void:
 func can_dash_cancel() -> bool:
 	if not busy or _context == null:
 		return false
-	if _context.combo_step == null:
-		return _context.action == &"normal" and _phase == Phase.RECOVERY
+	var step := _context.combo_step
+	if step == null:
+		if _phase != Phase.RECOVERY:
+			return false
+		return (
+			_context.action == &"normal"
+			or not _context.weapon.get_attack(_context.action).lock_input_during_cast
+		)
+	if _phase == Phase.WINDUP:
+		return _windup - _remaining < _windup * step.windup_cancel_fraction
 	return (
-		_phase == Phase.RECOVERY
-		and (_recovery - _remaining >= _recovery * _context.combo_step.dash_cancel_fraction)
+		_phase == Phase.RECOVERY and _recovery - _remaining >= _recovery * step.dash_cancel_fraction
 	)
 
 

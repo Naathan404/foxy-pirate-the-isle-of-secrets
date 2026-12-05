@@ -6,6 +6,7 @@ extends ScrollContainer
 ## An uncrafted blueprint shows base values; an owned weapon shows its active Forge. Stat
 ## names, icons and Forge field labels come from InventoryWeaponsTab so both screens agree.
 
+const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const STAT := InventoryWeaponsTab.Stat
 const PERCENT_SCALE := 100.0
 const BASE_MULTIPLIER := 1.0
@@ -163,7 +164,7 @@ func _set_skill(skill: AttackData) -> void:
 
 func _build_stat_rows() -> void:
 	var line := AtlasTexture.new()
-	line.atlas = InventoryWeaponsTab.STAT_SHEET
+	line.atlas = UI_ICONS.WEAPON_STAT_SHEET
 	line.region = InventoryWeaponsTab.STAT_LINE_REGION
 	for stat: int in InventoryWeaponsTab.STAT_ICON_REGIONS:
 		var row := VBoxContainer.new()
@@ -176,7 +177,7 @@ func _build_stat_rows() -> void:
 		row.add_child(content)
 		var icon := TextureRect.new()
 		var region := AtlasTexture.new()
-		region.atlas = InventoryWeaponsTab.STAT_SHEET
+		region.atlas = UI_ICONS.WEAPON_STAT_SHEET
 		region.region = InventoryWeaponsTab.STAT_ICON_REGIONS[stat]
 		icon.texture = region
 		icon.custom_minimum_size = Vector2.ONE * stat_icon_size

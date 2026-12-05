@@ -3,6 +3,7 @@ extends Node3D
 ## Presentation of the Harpoon's star skill. It lives in the world, so the finale can fade out
 ## after the attack itself is gone. The attack drives it and owns all damage.
 
+const UI_FONTS := preload("res://ui/shared/ui_fonts.gd")
 const GROUND_SHADER: Shader = preload("res://gameplay/weapons/harpoon_star_ground.gdshader")
 const BOLT_SHADER: Shader = preload("res://gameplay/weapons/harpoon_star_bolt.gdshader")
 const FLASH_VFX: PackedScene = preload("res://gameplay/weapons/bow_impact_vfx.tscn")
@@ -11,7 +12,6 @@ const SPEED_SHADER: Shader = preload("res://gameplay/weapons/harpoon_speed_lines
 const TRAIL: PackedScene = preload("res://gameplay/weapons/bow_energy_trail.tscn")
 const BLADE_SHADER: Shader = preload("res://gameplay/weapons/harpoon_star_blade.gdshader")
 const DOME_SHADER: Shader = preload("res://gameplay/weapons/harpoon_star_dome.gdshader")
-const COMBO_FONT: Font = preload("res://assets/fonts/ShadowsIntoLight-Regular.ttf")
 const GOLD := Color(1.0, 0.62, 0.07)
 const PALE := Color(1.0, 0.95, 0.68)
 const GROUND_MARGIN := 1.35
@@ -273,7 +273,7 @@ func slash_mark(at: Vector3, direction: Vector3, power: float = 1.0) -> void:
 func show_combo(count: int, final: bool) -> void:
 	if _combo_label == null:
 		_combo_label = Label3D.new()
-		_combo_label.font = COMBO_FONT
+		_combo_label.font = UI_FONTS.HANDWRITTEN_TITLE
 		_combo_label.font_size = COMBO_FONT_SIZE
 		_combo_label.outline_size = 22
 		_combo_label.modulate = PALE

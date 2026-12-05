@@ -3,9 +3,9 @@ extends Node
 ## its head, and announces the key once the raid is won. The key itself is the stage's cleared
 ## flag, so a raid won before this story existed already counts.
 
+const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
+const UI_FONTS := preload("res://ui/shared/ui_fonts.gd")
 const ROOM_BANNER := preload("res://ui/room_banner/room_banner.gd")
-const KEY_TEXTURE := preload("res://assets/ui/quests/cell_key.png")
-const NAME_FONT := preload("res://dialog/ui/dialogue_title_font.tres")
 const RECRUITED_FLAG := &"master_tortuga_recruited"
 const KEY_HEIGHT_METERS := 6.6
 const NAME_HEIGHT_METERS := 7.9
@@ -41,8 +41,8 @@ func _on_enemy_spawned(enemy: EnemyBase, is_elite: bool) -> void:
 		return
 	var key := Sprite3D.new()
 	key.name = "CellKey"
-	key.texture = KEY_TEXTURE
-	key.pixel_size = KEY_SIZE_METERS / KEY_TEXTURE.get_height()
+	key.texture = UI_ICONS.CELL_KEY
+	key.pixel_size = KEY_SIZE_METERS / UI_ICONS.CELL_KEY.get_height()
 	key.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	key.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	key.no_depth_test = true
@@ -53,7 +53,7 @@ func _on_enemy_spawned(enemy: EnemyBase, is_elite: bool) -> void:
 	bob.tween_property(key, "position:y", KEY_HEIGHT_METERS, KEY_BOB_SECONDS)
 	var label := Label3D.new()
 	label.text = jailer_name
-	label.font = NAME_FONT
+	label.font = UI_FONTS.TITLE
 	label.font_size = NAME_FONT_SIZE
 	label.outline_size = NAME_OUTLINE_PIXELS
 	label.pixel_size = NAME_PIXEL_SIZE

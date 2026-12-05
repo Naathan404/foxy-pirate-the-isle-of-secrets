@@ -9,6 +9,7 @@ const RESOURCE_PROGRESS_END := 0.78
 const ARRIVAL_PROGRESS := 0.86
 const LANDING_PROGRESS := 0.95
 const TIP_FADE_SECONDS := 0.35
+const REVEAL_FADE_SECONDS := 0.25
 const MAX_ANIMATION_DELTA := 0.1
 
 @export_range(0.0, 40.0, 1.0, "suffix:px") var parallax_pixels: float = 18.0
@@ -120,6 +121,21 @@ func begin(scene_path: String, show_full_screen: bool) -> void:
 	_progress_tip.position.x = _progress_bar.position.x - _progress_tip.size.x * 0.5
 	visible = show_full_screen
 	set_process(show_full_screen)
+
+
+## Brings the chart up over the black fade when a trip begun without it turns out long.
+func reveal() -> void:
+	if visible:
+		return
+	_elapsed_seconds = 0.0
+	_last_tick_usec = Time.get_ticks_usec()
+	modulate.a = 0.0
+	show()
+	set_process(true)
+	var tween := create_tween()
+	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tween.set_ignore_time_scale(true)
+	tween.tween_property(self, "modulate:a", 1.0, REVEAL_FADE_SECONDS)
 
 
 func report_resources(ratio: float) -> void:

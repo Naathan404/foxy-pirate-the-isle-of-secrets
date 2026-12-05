@@ -12,6 +12,8 @@ extends Resource
 @export_range(0.02, 0.5, 0.01) var step_duration: float = 0.12
 ## Fraction of recovery that must finish before dash can cancel.
 @export_range(0.0, 1.0, 0.05) var dash_cancel_fraction: float = 0.45
+## Opening fraction of windup during which dash can still abandon the swing; zero disables.
+@export_range(0.0, 1.0, 0.05) var windup_cancel_fraction: float = 0.0
 @export_range(-160.0, 160.0, 1.0) var swing_start_degrees: float = -65.0
 @export_range(-160.0, 160.0, 1.0) var swing_end_degrees: float = 65.0
 @export_range(0.5, 2.0, 0.05) var reach_multiplier: float = 1.0

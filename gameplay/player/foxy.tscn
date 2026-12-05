@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://bug5ypktngs38"]
 
-[ext_resource type="Script" path="res://gameplay/player/player_foley.gd" id="player_foley"]
 [ext_resource type="Texture2D" uid="uid://dyu4bcfy7diu8" path="res://assets/sprites/foxy/foxy_gameplay.png" id="1_0rjvg"]
 [ext_resource type="Script" uid="uid://digp88v0glq0y" path="res://gameplay/player/player.gd" id="1_rvh5s"]
 [ext_resource type="Script" uid="uid://y2cqem8ifvo3" path="res://core/state_machine/fsm.gd" id="2_6gmdq"]
@@ -77,6 +76,7 @@
 [ext_resource type="Resource" uid="uid://b6b1pik4jtxjk" path="res://gameplay/charms/charm_data/momentum_strike.tres" id="momentum_strike"]
 [ext_resource type="PackedScene" uid="uid://cxhym1kc300ul" path="res://ui/pause_menu/pause_menu.tscn" id="pause_menu"]
 [ext_resource type="PackedScene" uid="uid://vbvptqbcgi1u" path="res://gameplay/inventory/item_pickup_popup.tscn" id="pickup_popup"]
+[ext_resource type="Script" uid="uid://bku2r4qjks6lk" path="res://gameplay/player/player_foley.gd" id="player_foley"]
 [ext_resource type="PackedScene" uid="uid://dlalbyjl0ra0y" path="res://gameplay/inventory/potion_quick_select.tscn" id="potion_quick_select"]
 [ext_resource type="Script" uid="uid://d3qpxhufst7lg" path="res://gameplay/player/effects/scenery_visibility.gd" id="scenery_visibility"]
 [ext_resource type="Script" uid="uid://bg3hf1gcwrp1a" path="res://gameplay/combat/ammo_component.gd" id="Script_ammo_inventory"]
@@ -919,7 +919,7 @@ player = NodePath("../..")
 visual = NodePath("../../Visual")
 health = NodePath("../../HealthComponent")
 
-[node name="PlayerFoley" type="Node" parent="Effects" node_paths=PackedStringArray("player")]
+[node name="PlayerFoley" type="Node" parent="Effects" unique_id=1263028308 node_paths=PackedStringArray("player")]
 script = ExtResource("player_foley")
 player = NodePath("../..")
 
@@ -1132,7 +1132,7 @@ scale = Vector2(0.7, 0.7)
 mouse_default_cursor_shape = 2
 text = "Grant All Charms"
 
-[node name="DebugGrantAllWeapons" type="Button" parent="TestHUD"]
+[node name="DebugGrantAllWeapons" type="Button" parent="TestHUD" unique_id=889965927]
 offset_left = 941.0
 offset_top = 692.0
 offset_right = 1111.0

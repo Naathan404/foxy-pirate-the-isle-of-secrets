@@ -4,10 +4,10 @@ extends Control
 ## and call-out over Foxy when the bar fills, then a heartbeat glow in the screen corner and a
 ## flaming halo for as long as the skill stays ready. ChaosReadyPrompt decides what "ready" means.
 
+const UI_FONTS := preload("res://ui/shared/ui_fonts.gd")
 const CORNER_SHADER := preload("res://gameplay/player/hud/chaos_corner_glow.gdshader")
 const HALO_SHADER := preload("res://gameplay/player/hud/chaos_halo.gdshader")
 const READY_SOUND: AudioStream = preload("res://assets/audio/ui/chaos_ready.wav")
-const CALLOUT_FONT: FontFile = preload("res://assets/fonts/MarkoftheBeastBB.ttf")
 const CALLOUT_TEXT := "CHAOS READY!"
 const CALLOUT_COLOR := Color(1.0, 0.84, 1.0)
 const CALLOUT_OUTLINE := Color(0.22, 0.03, 0.34)
@@ -232,7 +232,7 @@ func _make_callout() -> Label:
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_theme_font_override("font", CALLOUT_FONT)
+	label.add_theme_font_override("font", UI_FONTS.BEAST_CALLOUT)
 	label.add_theme_font_size_override("font_size", CALLOUT_FONT_SIZE)
 	label.add_theme_color_override("font_color", CALLOUT_COLOR)
 	label.add_theme_color_override("font_outline_color", CALLOUT_OUTLINE)

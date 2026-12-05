@@ -5,6 +5,7 @@ signal repair_requested
 signal close_requested
 signal travel_requested(destination: BuildingDefinition)
 
+const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const COST_ICON_SIZE := Vector2(28, 28)
 const MISSING_COLOR := Color("#f59183")
 
@@ -55,10 +56,7 @@ func present(
 	if not restored:
 		if building.gold_cost > 0:
 			_add_cost(
-				"Gold",
-				session.gold_wallet.get_balance(),
-				building.gold_cost,
-				preload("res://assets/ui/silas_shop/PNG/26_small_currency_coin.png")
+				"Gold", session.gold_wallet.get_balance(), building.gold_cost, UI_ICONS.GOLD_COIN
 			)
 		for item: BaseItem in building.materials:
 			_add_cost(

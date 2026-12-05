@@ -4,15 +4,13 @@ extends CanvasLayer
 
 enum Phase { INTRO, WAITING, OUTRO }
 
+const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const CONFIRM_KEY := KEY_SPACE
 const CONFIRM_PROMPT := "to absorb"
 const CONFIRM_KEY_PREFIX := "SPACE"
 const EQUIP_HINT := "Equip it from the Charms tab of your Inventory."
 const HEADING_TEXT := "Charm Awakened"
 const HEADING_EYEBROW := "A new power answers you"
-const COST_ICON: Texture2D = preload("res://assets/ui/HUD_Fox/Charms/Charm_Cost_Icon.png")
-const COOLDOWN_ICON: Texture2D = preload("res://assets/ui/HUD_Fox/Charms/Charm_Cooldown_Icon.png")
-const CHANCE_ICON: Texture2D = preload("res://assets/ui/HUD_Fox/Charms/Charm_Chance_Icon.png")
 const SP_PER_SECOND_PARAM := &"sp_cost_per_second"
 const MIN_TIME_SCALE := 0.01
 const TIME_EPSILON := 0.0001
@@ -349,15 +347,17 @@ func _card_stats() -> Array[Dictionary]:
 	var stats: Array[Dictionary] = []
 	if charm.effect_params.has(SP_PER_SECOND_PARAM):
 		var rate := charm.get_param_float(SP_PER_SECOND_PARAM)
-		stats.append(_stat(COST_ICON, "Cost", "%s SP/s" % _short_number(rate)))
+		stats.append(_stat(UI_ICONS.CHARM_COST, "Cost", "%s SP/s" % _short_number(rate)))
 	elif charm.resource_cost > 0.0:
-		stats.append(_stat(COST_ICON, "Cost", "%s SP" % _short_number(charm.resource_cost)))
+		var cost := "%s SP" % _short_number(charm.resource_cost)
+		stats.append(_stat(UI_ICONS.CHARM_COST, "Cost", cost))
 	if charm.is_active() and charm.cooldown_seconds > 0.0:
-		stats.append(
-			_stat(COOLDOWN_ICON, "Cooldown", "%ss" % _short_number(charm.cooldown_seconds))
-		)
+		var cooldown := "%ss" % _short_number(charm.cooldown_seconds)
+		stats.append(_stat(UI_ICONS.CHARM_COOLDOWN, "Cooldown", cooldown))
 	if charm.proc_chance < 1.0 - TIME_EPSILON:
-		stats.append(_stat(CHANCE_ICON, "Chance", "%d%%" % roundi(charm.proc_chance * 100.0)))
+		stats.append(
+			_stat(UI_ICONS.CHARM_CHANCE, "Chance", "%d%%" % roundi(charm.proc_chance * 100.0))
+		)
 	return stats
 
 

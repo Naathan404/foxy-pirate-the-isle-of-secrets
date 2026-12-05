@@ -3,12 +3,10 @@ extends Control
 ## Small "new knowledge unlocked" card for Journey entries, in a screen corner. Several
 ## discoveries made together take turns. It only presents; NoteProgress owns what is unlocked.
 
-const CREATURE_ICON: Texture2D = preload("res://assets/ui/HUD_Fox/Journey/Creature_Icon.png")
-const ELITE_ICON: Texture2D = preload("res://assets/ui/HUD_Fox/Journey/Elite_Icon.png")
-const BOSS_ICON: Texture2D = preload("res://assets/ui/HUD_Fox/Journey/Boss_Icon.png")
+const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
+const UI_SOUNDS := preload("res://ui/shared/ui_sounds.gd")
 const NOTE_ICON: Texture2D = preload("res://assets/sprites/items/Monster_Notes.png")
 const DIARY_ICON: Texture2D = preload("res://assets/sprites/items/Boss_Diary.png")
-const CHIME: AudioStream = preload("res://assets/audio/ui/blueprint_reveal.wav")
 ## Portraits at most this wide are pixel art.
 const PIXEL_ART_MAX_PIXELS := 300
 const CREATURE_CAPTION := "Creature added to your Journal"
@@ -67,7 +65,7 @@ func _show_next() -> void:
 	_animate()
 	var audio := get_node_or_null("/root/AudioManager")
 	if audio != null:
-		audio.play_ui(CHIME, chime_volume_db)
+		audio.play_ui(UI_SOUNDS.BLUEPRINT_REVEAL, chime_volume_db)
 
 
 func _present(note: MonsterNote) -> void:
@@ -87,13 +85,13 @@ func _present(note: MonsterNote) -> void:
 	_elite_badge.visible = note.is_elite and not boss
 	if boss:
 		_caption.text = BOSS_CAPTION
-		_kind_icon.texture = BOSS_ICON
+		_kind_icon.texture = UI_ICONS.BOSS
 	elif note.is_elite:
 		_caption.text = ELITE_CAPTION
-		_kind_icon.texture = ELITE_ICON
+		_kind_icon.texture = UI_ICONS.ELITE
 	else:
 		_caption.text = CREATURE_CAPTION
-		_kind_icon.texture = CREATURE_ICON
+		_kind_icon.texture = UI_ICONS.CREATURE
 
 
 ## Runs on real time, so a hitstop on the killing blow does not stall the banner.

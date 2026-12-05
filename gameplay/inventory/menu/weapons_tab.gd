@@ -6,11 +6,10 @@ extends Control
 
 enum Stat { DAMAGE, ATTACK_SPEED, CRIT_RATE, CRIT_DAMAGE, CHAOS_GAIN, RANGE, KNOCKBACK, STAGGER }
 
+const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const SLOT_SCENE: PackedScene = preload("res://gameplay/inventory/menu/catalog_slot.tscn")
 const EQUIP_SOUND: AudioStream = preload("res://assets/audio/ui/weapon_equip.wav")
 const EQUIP_VOLUME_DB := -12.0
-const STAT_SHEET: Texture2D = preload("res://assets/ui/HUD_Fox/Weapons/WeaponStat.png")
-const EQUIPPED_BADGE: Texture2D = preload("res://assets/ui/HUD_Fox/Weapons/Deco_4.png")
 const GRID_COLUMNS := 4
 ## Two rows hold the whole collection today and leave the skill panel room for its text.
 const MIN_VISIBLE_ROWS := 2
@@ -202,7 +201,7 @@ func _refresh_grid() -> void:
 			continue
 		var weapon := _owned[index]
 		var equipped := _is_equipped(weapon)
-		slot.present(_icon(weapon), true, false, EQUIPPED_BADGE if equipped else null)
+		slot.present(_icon(weapon), true, false, UI_ICONS.EQUIPPED_BADGE if equipped else null)
 		slot.set_selected(weapon == _selection)
 		slot.tooltip_text = _name(weapon) + (" (equipped)" if equipped else "")
 
@@ -474,7 +473,7 @@ func _build_stat_cells() -> void:
 		cell.mouse_filter = Control.MOUSE_FILTER_PASS
 		var icon := TextureRect.new()
 		var region := AtlasTexture.new()
-		region.atlas = STAT_SHEET
+		region.atlas = UI_ICONS.WEAPON_STAT_SHEET
 		region.region = STAT_ICON_REGIONS[stat]
 		icon.texture = region
 		icon.custom_minimum_size = Vector2.ONE * stat_icon_size

@@ -2,8 +2,7 @@ extends PanelContainer
 ## The chart's note in its lower left corner: the followed objective, the pearl tally and the
 ## open rumors, so the map always answers "what was I doing?".
 
-const PAPER := preload("res://dialog/ui/dialogue_paper.tres")
-const MENU_THEME := preload("res://gameplay/inventory/menu/inventory_menu_theme.tres")
+const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
 const ICONS := preload("res://gameplay/quests/story/quest_icons.gd")
 const PEARL_QUEST := &"main_pearls"
 const PADDING_PIXELS := Vector2(20.0, 12.0)
@@ -23,8 +22,8 @@ var _column: VBoxContainer
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	theme = MENU_THEME
-	var paper := PAPER.duplicate() as StyleBox
+	theme = UI_STYLES.MENU_THEME
+	var paper := UI_STYLES.DIALOGUE_PAPER.duplicate() as StyleBox
 	paper.content_margin_left = PADDING_PIXELS.x
 	paper.content_margin_right = PADDING_PIXELS.x
 	paper.content_margin_top = PADDING_PIXELS.y

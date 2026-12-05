@@ -1,12 +1,12 @@
 class_name ItemPickup
 extends Area3D
 
+const UI_SOUNDS := preload("res://ui/shared/ui_sounds.gd")
 const NOTE_ITEM: BaseItem = preload("res://data/items/quest/note.tres")
 const BOSS_DIARY_ITEM: BaseItem = preload("res://data/items/quest/boss_diary.tres")
 const CHARM_UNLOCK := preload("res://gameplay/charms/progression/charm_unlock.tscn")
 const BLUEPRINT_UNLOCK_PATH := "res://gameplay/weapons/blueprints/blueprint_unlock.tscn"
 const BLUEPRINT_RECEIVED_FLAG_PREFIX := "blueprint_received."
-const SHOWCASE_SOUND: AudioStream = preload("res://assets/audio/ui/charm_reveal.wav")
 const SHOWCASE_SOUND_DB := -10.0
 const CHARM_HIGHLIGHT := Color("ff4d6d")
 const UNIQUE_HIGHLIGHT := Color("ffc23d")
@@ -235,7 +235,7 @@ func _on_scatter_landed() -> void:
 		show_highlight()
 		var audio := get_node_or_null("/root/AudioManager")
 		if audio != null:
-			audio.play_sfx_3d(SHOWCASE_SOUND, global_position, SHOWCASE_SOUND_DB)
+			audio.play_sfx_3d(UI_SOUNDS.CHARM_REVEAL, global_position, SHOWCASE_SOUND_DB)
 		_drop_tween.tween_callback(_start_idle_animation)
 		_drop_tween.tween_interval(showcase_hold_seconds)
 		_drop_tween.tween_callback(_enable_pickup)

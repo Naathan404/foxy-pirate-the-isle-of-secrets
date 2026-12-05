@@ -5,19 +5,17 @@ extends Control
 
 enum Filter { ALL, ACTIVE, PASSIVE }
 
+const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
+const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const SLOT_SCENE: PackedScene = preload("res://gameplay/inventory/menu/catalog_slot.tscn")
 const EQUIP_SOUND: AudioStream = preload("res://assets/audio/ui/charm_equip.wav")
 const EQUIP_VOLUME_DB := -14.0
-const EQUIPPED_BADGE: Texture2D = preload("res://assets/ui/HUD_Fox/Weapons/Deco_4.png")
 const GRID_COLUMNS := 4
 const MIN_VISIBLE_ROWS := 3
 const PERCENT_SCALE := 100.0
 const NO_VALUE := "—"
 const LOCKED_NAME := "???"
 const LOCKED_EFFECT := "Find this charm to learn what it does."
-const SILHOUETTE_MATERIAL: ShaderMaterial = preload(
-	"res://gameplay/inventory/menu/silhouette_material.tres"
-)
 const SP_PER_SECOND_PARAM := &"sp_per_second"
 const SOCKET_ACTIONS := {
 	CharmConstants.SocketId.Q: &"charm_slot_q",
@@ -221,7 +219,9 @@ func _refresh_grid() -> void:
 		var definition := _entries[index]
 		var owned := charms.registry.is_owned(definition.charm_id)
 		var socket_id := _equipped_socket(definition.charm_id)
-		slot.present(definition.sprite, true, not owned, EQUIPPED_BADGE if socket_id >= 0 else null)
+		slot.present(
+			definition.sprite, true, not owned, UI_ICONS.EQUIPPED_BADGE if socket_id >= 0 else null
+		)
 		slot.set_selected(definition.charm_id == _selected_id)
 		slot.tooltip_text = (
 			definition.display_name + _state_suffix(owned, socket_id)
@@ -304,7 +304,7 @@ func _refresh_details() -> void:
 	var owned := charms.registry.is_owned(definition.charm_id)
 	var socket_id := _equipped_socket(definition.charm_id)
 	_big_icon.texture = definition.sprite
-	_big_icon.material = null if owned else SILHOUETTE_MATERIAL
+	_big_icon.material = null if owned else UI_STYLES.SILHOUETTE_MATERIAL
 	if not owned:
 		_show_locked_details()
 		_refresh_action(owned, socket_id)

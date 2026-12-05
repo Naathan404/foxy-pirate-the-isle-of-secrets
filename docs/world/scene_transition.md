@@ -22,16 +22,20 @@ Thời gian mặc định: fade out 0,3 giây, fade in 0,35 giây. Chỉnh
 Sau mỗi lần vào phòng, GameManager tải nền các scene mà trigger của phòng hiện tại dẫn tới
 (phòng kề, kể cả phòng vừa rời) và giữ chúng tới lần chuyển sau; phòng không còn kề bị bỏ.
 Bước qua cửa tới phòng đã tải xong thì không phải chờ đọc đĩa; nếu đang tải dở, transition
-chờ chính lượt tải đó thay vì mở lượt mới. Khi thoát game, các lượt tải nền được chờ xong
+chờ chính lượt tải đó thay vì mở lượt mới. Với phòng `BaseRoom`, mọi cửa được khai trong
+`open_exits` đều được tải trước, kể cả cửa đang bị khóa (Pico, trận boss) hoặc bị niêm phong,
+để lúc cửa mở không phải đọc đĩa từ đầu. Khi thoát game, các lượt tải nền được chờ xong
 để không sinh lỗi parse. Tween chạy khi pause và
 không phụ thuộc `Engine.time_scale`. Overlay nằm trong autoload nên tồn tại qua scene.
 
 ## Loading Screen: hải trình trên bản đồ
 
 `ui/scene_transition.tscn` chứa `ui/loading/loading_screen.tscn`, dùng theme, nền,
-phông chữ và các mảng giấy/mực của Inventory và shop. Màn tải đầy đủ hiện khi New Game,
-Continue, hồi sinh, đổi biome hoặc đi tới phòng chưa tải xong. Phòng kề đã tải sẵn trong
-cùng biome chỉ dùng fade nhanh, không bắt người chơi xem lại màn tải.
+phông chữ và các mảng giấy/mực của Inventory và shop. Màn tải đầy đủ hiện ngay khi New Game,
+Continue, hồi sinh hoặc đổi biome. Đi trong cùng biome chỉ dùng fade đen; nếu phòng đích
+tải chưa xong sau `chart_delay_seconds` (mặc định 1,5 giây, tính từ lúc bắt đầu chuyển) thì
+màn tải mới hiện dần lên, để lần chờ ngắn không bị kéo dài thêm bởi thời gian hiển thị
+tối thiểu của nó.
 
 `GameManager` gọi `begin`, `report_resources`, `prepare_arrival`, `prepare_render`,
 `finish` và `end` trên `VoyageLoadingScreen`; màn hình này không đổi scene hay giữ pause.

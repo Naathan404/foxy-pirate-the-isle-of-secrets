@@ -152,6 +152,11 @@ Khi Foxy đi vào vùng bảng che trên màn hình, bảng mờ còn 30%. Thẻ
 
 ## Cấu trúc và giới hạn
 
+Ảnh phím/chuột và đổi tag `[key=...]` nằm ở `ui/shared/input_icons.gd`.
+`pico_tutorial_ui.gd` gọi `with_key_images()` với chiều cao 30 px; theme, giấy thoại,
+bảng tên và icon tiếp tục lấy từ `ui/shared/ui_styles.gd`. Các bài hướng dẫn tiếp
+tục dùng chung UI này, không cần khai báo lại tài nguyên.
+
 - `gameplay/npcs/pico/pico_tutorial.gd`: tiến trình, tặng đồ, điều kiện hoàn tất,
   nhắc lại và dẫn đường. Chỉnh khoảng cách/thời gian ở các hằng đầu file.
 - `gameplay/ui/dialogue_typing_sound.gd`: tiếng gõ chữ khi lời Pico đang chạy, dùng cùng bộ
