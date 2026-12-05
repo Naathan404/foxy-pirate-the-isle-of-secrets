@@ -9,6 +9,9 @@ enum Category { MAIN, SIDE, RUMOR }
 @export var category: Category = Category.MAIN
 @export var title: String = ""
 @export_multiline var description: String = ""
+## Rumors only: where Foxy picks up this trail by exploring, completing "Foxy picked up this
+## trail at ...". Empty records no source for the quest.
+@export var place: String = ""
 @export var reward: String = ""
 ## Room scene the chart points at for this quest; empty when it has no single place.
 @export_file("*.tscn") var map_room: String = ""

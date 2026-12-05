@@ -534,6 +534,7 @@ static func _validate_world(value: Variant) -> String:
 			or not _is_text_array(quests.get("completed"))
 			or not quests.get("tracked", "") is String
 			or not _is_text_array(quests.get("unread", []))
+			or not quests.get("sources", {}) is Dictionary
 		):
 			return "Quest progress is invalid."
 	return _validate_quest_board(world.get("quest_board"))

@@ -120,7 +120,7 @@ Dời hoặc xoay node để đổi vị trí và hướng; màu, nhịp nhấp 
 2. Pico bay tới, đáp bên Foxy và giải thích bản đồ: phím M (icon cùng bộ phím hướng dẫn),
    chọn Coral Valley, xem vị trí/phòng đã khám phá, zoom bằng con lăn và kéo để xem.
    Chờ người chơi thực sự mở rồi đóng bản đồ; trong bước này chỉ cho phép thao tác bản đồ.
-3. Pico ném lần lượt **3 Small Healing Potion và 1 Small Stamina Potion**. Bình được thêm
+3. Pico ném lần lượt **3 Healing Potion và 1 Stamina Potion**. Bình được thêm
    vào túi và hiện thông báo nhặt đồ; phần vượt sức chứa trở thành pickup trên cát cạnh
    Foxy, không tự tăng sức chứa bình.
 4. Pico gợi ý một sinh vật lớn đang ẩn mình thống trị Coral Valley, nhắc chuẩn bị tiếp tế

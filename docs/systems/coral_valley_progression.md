@@ -76,6 +76,10 @@ và pause khi hoàn tất hoặc bị hủy do node rời scene. Việc lưu ra 
 
 ## Phòng an toàn
 
+Ở `room_00`, node `CampfireBeacon` (`gameplay/save/campfire_beacon.gd`) chỉ vào lửa trại bằng mũi
+tên nhún, vòng sáng trên đất và chữ "Rest by the fire". Lại gần thì mũi tên ẩn để nhường nút
+"Rest". Chọn nghỉ lần đầu đặt cờ `coral_valley_campfire_pointed_out` và gỡ hẳn dấu chỉ.
+
 Chỉ phòng có lửa trại là phòng an toàn: `room_00`, `room_05`, `room_07` (Trại Cuối Bờ, có Silas).
 `room_28` thành phòng an toàn khi raid của nó đã dọn: `RaidCampfire` bật lửa trại
 `RedoubtCamp/Campfire` (node cố định trong scene, nên save cạnh nó tải lại được).

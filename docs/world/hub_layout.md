@@ -116,11 +116,35 @@ về Cove được chừa trống bằng `clearings`.
   `drop_chance = 0` như cỏ Hub cũ, không rơi đồ; cây đã phá vẫn mất khi quay lại phòng và
   mọc lại sau lần nghỉ hoặc chết ([Trạng thái phòng](../systems/room_state.md)).
 
+## Biển chỉ đường
+
+Hub dùng chung `hub_wayfinding_sign.tscn`: cọc gỗ nâu đậm, tấm đầu nhọn hơi lệch và
+văn tự cổ hư cấu vẽ sẵn trong `assets/sprites/biomes/hub/signs/`. Không có icon ngôi sao
+hay tên địa điểm viết đè lên mặt gỗ. Biển hướng camera, có depth test và không có collision.
+
+Tên địa điểm hiện trên một tấm giấy tối phía trên biển (vẽ ở lớp giao diện nên chữ luôn nét
+và cùng cỡ), mỗi dòng gồm một mũi tên vàng (`assets/ui/tutorial/guide_arrow_down.png` xoay theo
+hướng) rồi tên. Tấm giấy chỉ hiện khi Foxy ở trong bán kính 8 m, trượt nhẹ và mờ dần trong 0,2 s;
+ngưỡng ẩn rộng thêm 1,5 m để tránh chớp. Nó ẩn khi hội thoại, menu hoặc cutscene đang khóa điều
+khiển. Chỉnh `show_radius_meters`, `hide_margin_meters`, `hint_gap_pixels` và
+`hint_fade_seconds` trong Inspector. Hướng lấy từ ký tự mũi tên ở cuối dòng chữ (`↑ ↓ ← → ↗ ↘
+↙ ↖`).
+
+- Hai biển Silas/Coral trong `Landmarks` thay hoàn toàn cột placeholder cũ.
+- `Wayfinding` bổ sung 10 biển ở lối đến quảng trường, bốn ngã rẽ, nhánh nhà rèn/Grove
+  và trước ba cổng Lava/Swamp/Ice; các biển cuối tuyến cũng chỉ đường về quảng trường.
+- Sửa `primary_text` / `secondary_text` trong Inspector để đổi lời chỉ dẫn. Để trống
+  dòng phụ thì tự dùng tranh một tấm. `height_meters` chỉnh kích thước cả biển.
+- Prompt và ảnh tham chiếu được ghi tại `assets/sprites/biomes/hub/signs/PROMPTS.json`.
+- Nhãn chỉ đường dùng tiếng Anh: `Silas's Black Market`, `Tortuga's Forge`, `Plaza`,
+  `Training Yard`, `Campfire`; tên vùng theo lời Pico là `Smithy Mountain`, `Misty Swamp`,
+  `Frostwind Graveyard`, cùng `Coral Valley` và `Castaway Grove`.
+
 ## Chỉ dành chỗ (placeholder)
 
 `HubLandmarkPlaceholder` (`world/biomes/hub/objects/hub_landmark_placeholder.tscn`) là khối màu
 bán trong suốt kèm nhãn trạng thái. Các vị trí còn dùng placeholder là Thạch bàn bốn chìa,
-khu Madam Croak và biển chỉ hướng.
+khu Madam Croak.
 
 ## Nền và cây cỏ
 

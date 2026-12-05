@@ -8,6 +8,7 @@ signal walk_finished
 signal dialogue_finished
 
 const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
+const DIALOGUE_LAYOUT_WARMUP := preload("res://gameplay/ui/dialogue_layout_warmup.gd")
 const DIALOGUE_LAYOUT_KEEP_HIDDEN := 1
 const PHASE_BANNER := preload("res://gameplay/bosses/boss_phase_banner.tscn")
 const BAR_HEIGHT_RATIO := 0.09
@@ -27,6 +28,11 @@ var _talking := false
 var _bar_layer: CanvasLayer
 var _bars: Array[ColorRect] = []
 var _banner_layer: CanvasLayer
+
+
+func _ready() -> void:
+	# Build the dialogue box while the room loads, not on the first line of the cutscene.
+	DIALOGUE_LAYOUT_WARMUP.prepare.call_deferred(get_node_or_null("/root/Dialogic"))
 
 
 func _physics_process(delta: float) -> void:

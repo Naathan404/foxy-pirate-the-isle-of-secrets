@@ -3,6 +3,8 @@ extends Node
 ## GameManager; the record is saved with the run (`world.story_quests`) and kept apart from
 ## the story flags, which only hold what happened in the game.
 ##
+## It also keeps how Foxy came by each rumor, so the log can say why it is there.
+##
 ## The first check of a run (New Game, or a save from before quests existed) records what is
 ## already true without announcing it.
 
@@ -21,6 +23,20 @@ const CATALOG: StoryQuestCatalog = preload("res://data/quests/story/story_quests
 ## Raids, chests, bosses and blueprints change state without a signal of their own.
 const CHECK_SECONDS := 0.5
 const QUEST_HUD := preload("res://gameplay/quests/story/quest_hud.gd")
+const RUMOR_TELLER := preload("res://gameplay/quests/story/rumor_teller.gd")
+## How a rumor was come by. The keys are saved with the run.
+const SOURCE_SIGHTED := "sighted"
+## Foxy had been there before the Tide Gate gave the place a meaning.
+const SOURCE_REMEMBERED := "remembered"
+const SOURCE_HEARD := "heard"
+const SOURCE_FOUND := "found"
+## "%s" is the quest's `place`.
+const SOURCE_NOTES: Dictionary[String, String] = {
+	SOURCE_SIGHTED: "Foxy picked up this trail at %s.",
+	SOURCE_REMEMBERED: "Foxy remembers passing %s.",
+	SOURCE_HEARD: "Silas told Foxy about it.",
+	SOURCE_FOUND: "Foxy got hold of the pearl before hearing of it.",
+}
 
 var _elapsed_seconds := 0.0
 var _statuses: Dictionary[StringName, Status] = {}
@@ -30,6 +46,8 @@ var _synced := false
 var _tracked: StringName = &""
 ## Revealed quests the player has not looked at in the Voyage Log yet.
 var _unread: Dictionary[StringName, bool] = {}
+## How each rumor was revealed; none for one recorded silently or by an older save.
+var _sources: Dictionary[StringName, String] = {}
 ## Last seen tally of each counting quest, to notice it going up. Not saved.
 var _counts: Dictionary[StringName, int] = {}
 
@@ -57,6 +75,8 @@ func refresh() -> void:
 	var announce := _synced
 	var merchant := get_node_or_null("/root/SilasProgress") as SilasProgressStore
 	var changed := false
+	# Rumors that open together with the pearl hunt come from places Foxy already passed.
+	var hunt_just_began := false
 	# One quest finishing can reveal or finish another, so repeat until nothing moves.
 	var moved := true
 	while moved:
@@ -67,7 +87,9 @@ func refresh() -> void:
 				_statuses[quest.id] = Status.ACTIVE
 				status = Status.ACTIVE
 				moved = true
+				hunt_just_began = hunt_just_began or quest.id == RUMOR_TELLER.PEARL_QUEST
 				if announce:
+					_record_source(quest, hunt_just_began, merchant)
 					_unread[quest.id] = true
 					quest_revealed.emit(quest)
 			if status == Status.ACTIVE and quest.completes.is_met(_session, merchant):
@@ -122,12 +144,19 @@ func mark_read(quest: StoryQuest) -> void:
 		quests_changed.emit()
 
 
+## Why this rumor is in the log, as a sentence; empty when that was never recorded.
+func get_source_note(quest: StoryQuest) -> String:
+	var note: String = SOURCE_NOTES.get(_sources.get(quest.id, ""), "")
+	return note % quest.place if note.contains("%s") else note
+
+
 ## Forgets the run, for New Game and before a load.
 func reset() -> void:
 	quests_reset.emit()
 	_statuses.clear()
 	_tracked = &""
 	_unread.clear()
+	_sources.clear()
 	_counts.clear()
 	_synced = false
 	quests_changed.emit()
@@ -147,11 +176,15 @@ func get_save_data() -> Dictionary:
 	for id: StringName in _unread:
 		unread.append(String(id))
 	unread.sort()
+	var sources := {}
+	for id: StringName in _sources:
+		sources[String(id)] = _sources[id]
 	return {
 		"revealed": revealed,
 		"completed": completed,
 		"tracked": String(_tracked),
 		"unread": unread,
+		"sources": sources,
 	}
 
 
@@ -169,6 +202,9 @@ func restore(saved: Dictionary) -> void:
 	_tracked = StringName(String(saved.get("tracked", "")))
 	for id: Variant in saved.get("unread", []):
 		_unread[StringName(String(id))] = true
+	var sources: Dictionary = saved.get("sources", {})
+	for id: Variant in sources:
+		_sources[StringName(String(id))] = String(sources[id])
 	_synced = true
 	quests_changed.emit()
 
@@ -198,6 +234,17 @@ func is_step_done(quest: StoryQuest, step: QuestStep) -> bool:
 		return true
 	var merchant := get_node_or_null("/root/SilasProgress") as SilasProgressStore
 	return step.done != null and step.done.is_met(_session, merchant)
+
+
+func _record_source(quest: StoryQuest, hunt_just_began: bool, merchant: SilasProgressStore) -> void:
+	if quest.place.is_empty():
+		return
+	var source := SOURCE_REMEMBERED if hunt_just_began else SOURCE_SIGHTED
+	if quest.completes.is_met(_session, merchant):
+		source = SOURCE_FOUND
+	elif RUMOR_TELLER.was_heard(_session, quest.id):
+		source = SOURCE_HEARD
+	_sources[quest.id] = source
 
 
 func _check_tallies(announce: bool) -> bool:
