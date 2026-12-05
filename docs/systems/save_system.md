@@ -66,10 +66,10 @@ Thạch bàn dùng bốn cờ `stone_table.ember`, `stone_table.tide`, `stone_ta
 với key còn trong Inventory. `GameManager.set_stone_table_key(key_id, placed)` nhận bốn
 `item_id` tương ứng (`key_ember`, `key_tide`, `key_flora`, `key_gale`). Cờ được ghi khi người
 chơi chọn **Rest and save**, khôi phục trước khi scene HUB vào tree và xóa khi New Game.
-Bảng tick F2 của thạch bàn chỉ có khi chạy từ editor, dùng cùng trạng thái này.
 Khi nạp bằng Space, thạch bàn chỉ nhận key tương ứng đang có trong Inventory: key bị lấy khỏi
-túi và cờ đã nạp được bật. Bảng F2 còn có bốn ô "Carried keys" để thêm hoặc gỡ key trong
-Inventory thật khi thử luồng nạp. Nếu túi đầy, không thể thêm key bằng ô debug. Key Biển
+túi và cờ đã nạp được bật. Bảng F2 (chỉ trong editor) có bốn ô "Carried keys" để thêm
+hoặc gỡ key trong Inventory thật khi thử luồng nạp. Nếu túi đầy, không thể thêm key
+bằng ô debug. Key Biển
 `key_tide` nằm trong rương thưởng của Blubberbeard; cần mở rương và nhặt vật phẩm để key
 vào Inventory.
 

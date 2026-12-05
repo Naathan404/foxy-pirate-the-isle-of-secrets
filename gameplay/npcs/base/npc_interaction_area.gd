@@ -90,6 +90,16 @@ func set_interaction_enabled(value: bool) -> void:
 	_refresh_input()
 
 
+## Used by short cinematics that must remove the prompt before pausing gameplay.
+func hide_prompt_immediately() -> void:
+	set_interaction_enabled(false)
+	if _prompt_tween != null and _prompt_tween.is_valid():
+		_prompt_tween.kill()
+	_presented = false
+	if _prompt != null:
+		_prompt.hide()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not _enabled or not event.is_action_pressed(INTERACT_ACTION) or event.is_echo():
 		return

@@ -2,8 +2,17 @@ extends Node3D
 ## Places carried keys and shows their persistent state on the table.
 
 const DEVELOPMENT_TOOLS = preload("res://core/debug/development_tools.gd")
+const PLACEMENT_VFX = preload("res://world/biomes/hub/objects/stone_table_placement_vfx.gd")
 const KEY_IDS: Array[StringName] = [&"key_ember", &"key_tide", &"key_flora", &"key_gale"]
 const KEY_LABELS := ["Ember / Lava", "Tide / Sea", "Flora / Swamp", "Gale / Ice"]
+const PLACEMENT_VFX_LAYER := 40
+const SOCKET_SURFACE_OFFSET := 0.05
+const RING_APPEAR_SCALE := 0.65
+const RING_OVERSHOOT_SCALE := 1.12
+const RING_GROW_SECONDS := 0.18
+const RING_SETTLE_SECONDS := 0.25
+const SURFACE_START_TRANSPARENCY := 0.4
+const SURFACE_REVEAL_SECONDS := 0.35
 const KEY_ITEMS := {
 	&"key_ember": preload("res://data/items/quest/key_ember.tres"),
 	&"key_tide": preload("res://data/items/quest/key_tide.tres"),
@@ -16,10 +25,12 @@ const KEY_ITEMS := {
 
 var _elapsed_seconds: float = 0.0
 var _ring_rest_heights: Array[float] = []
-var _debug_checks: Dictionary[StringName, CheckBox] = {}
 var _debug_inventory_checks: Dictionary[StringName, CheckBox] = {}
 var _inventory: Inventory
+var _placing_key: StringName = &""
+var _presentation_active := false
 
+@onready var _art: MeshInstance3D = $Art
 @onready var _surface_glows: Array[MeshInstance3D] = [
 	$EmberSurfaceGlow,
 	$TideSurfaceGlow,
@@ -78,13 +89,15 @@ func _refresh_state() -> void:
 	for index: int in KEY_IDS.size():
 		var key_id := KEY_IDS[index]
 		var placed := GameManager.has_stone_table_key(key_id)
-		_rings[index].visible = placed
-		_veins[index].visible = placed
-		_surface_glows[index].visible = placed
+		var showing := placed and key_id != _placing_key
+		_rings[index].visible = showing
+		_veins[index].visible = showing
+		_surface_glows[index].visible = showing
 		var carried := _inventory != null and _inventory.has_item(key_id)
-		_interactions[index].set_interaction_enabled(not placed and carried)
-		if _debug_checks.has(key_id):
-			_debug_checks[key_id].set_pressed_no_signal(placed)
+		if _presentation_active:
+			_interactions[index].hide_prompt_immediately()
+		else:
+			_interactions[index].set_interaction_enabled(not placed and carried)
 		if _debug_inventory_checks.has(key_id):
 			_debug_inventory_checks[key_id].set_pressed_no_signal(carried)
 
@@ -92,17 +105,6 @@ func _refresh_state() -> void:
 func _mount_debug_controls() -> void:
 	var controls := VBoxContainer.new()
 	add_child(controls)
-	var hint := Label.new()
-	hint.text = "Placed keys (saved at the next campfire save)"
-	controls.add_child(hint)
-	for index: int in KEY_IDS.size():
-		var key_id := KEY_IDS[index]
-		var check := CheckBox.new()
-		check.text = KEY_LABELS[index]
-		check.button_pressed = GameManager.has_stone_table_key(key_id)
-		check.toggled.connect(_on_debug_toggled.bind(key_id))
-		controls.add_child(check)
-		_debug_checks[key_id] = check
 	var inventory_hint := Label.new()
 	inventory_hint.text = "Carried keys (actual Inventory)"
 	controls.add_child(inventory_hint)
@@ -138,19 +140,68 @@ func _bind_inventory(inventory: Inventory) -> void:
 
 
 func _on_interaction_requested(interactor: Player, key_id: StringName) -> void:
-	if GameManager.has_stone_table_key(key_id):
+	if _presentation_active or GameManager.has_stone_table_key(key_id):
 		return
 	var inventory := interactor.get_node_or_null("Inventory") as Inventory
 	if inventory == null or not inventory.has_item(key_id):
 		return
+	_placing_key = key_id
+	_presentation_active = true
 	if inventory.remove_item(key_id, 1) != 1:
+		_placing_key = &""
+		_presentation_active = false
+		_refresh_state()
 		return
 	if not GameManager.set_stone_table_key(key_id, true):
 		inventory.add_item(KEY_ITEMS[key_id] as BaseItem, 1)
+		_placing_key = &""
+		_presentation_active = false
+		_refresh_state()
+		return
+	_play_placement(interactor, key_id)
 
 
-func _on_debug_toggled(placed: bool, key_id: StringName) -> void:
-	GameManager.set_stone_table_key(key_id, placed)
+func _play_placement(interactor: Player, key_id: StringName) -> void:
+	var index := KEY_IDS.find(key_id)
+	var ring := _rings[index]
+	var target := to_global(
+		Vector3(ring.position.x, _art.position.y + SOCKET_SURFACE_OFFSET, ring.position.z)
+	)
+	var material := _veins[index].material_override as ShaderMaterial
+	var accent: Color = material.get_shader_parameter("light_tint")
+	var item := KEY_ITEMS[key_id] as BaseItem
+	var layer := CanvasLayer.new()
+	layer.layer = PLACEMENT_VFX_LAYER
+	add_child(layer)
+	var effect := PLACEMENT_VFX.new() as Control
+	layer.add_child(effect)
+	effect.impact_reached.connect(_on_placement_impact.bind(key_id))
+	effect.finished.connect(_on_placement_finished)
+	if not effect.begin(interactor, target, item.icon, accent):
+		layer.queue_free()
+		_on_placement_impact(key_id)
+		_on_placement_finished()
+
+
+func _on_placement_impact(key_id: StringName) -> void:
+	if _placing_key != key_id:
+		return
+	_placing_key = &""
+	_refresh_state()
+	var index := KEY_IDS.find(key_id)
+	var ring := _rings[index]
+	ring.scale = Vector3.ONE * RING_APPEAR_SCALE
+	var reveal := create_tween()
+	reveal.set_parallel(true)
+	reveal.tween_property(ring, "scale", Vector3.ONE * RING_OVERSHOOT_SCALE, RING_GROW_SECONDS)
+	_surface_glows[index].transparency = SURFACE_START_TRANSPARENCY
+	reveal.tween_property(_surface_glows[index], "transparency", 0.0, SURFACE_REVEAL_SECONDS)
+	reveal.chain().tween_property(ring, "scale", Vector3.ONE, RING_SETTLE_SECONDS)
+
+
+func _on_placement_finished() -> void:
+	_presentation_active = false
+	_refresh_state()
 
 
 func _on_debug_inventory_toggled(carried: bool, key_id: StringName) -> void:
