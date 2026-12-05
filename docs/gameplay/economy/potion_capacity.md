@@ -1,8 +1,10 @@
 # Potion carrying capacity
 
-`Inventory` owns one carrying limit per `Potion.Kind`, defaulting to 3 each for
-HP, SP, and Dual Essence. Small and large bottles count together: 2 small HP +
-1 large HP fills the HP limit, without affecting SP or Dual Essence capacity.
+`Inventory` owns a separate carrying limit per `Potion.Kind`: HP defaults to 3,
+SP to 5 and Dual Essence to 3 (`default_healing_potion_capacity`,
+`default_stamina_potion_capacity`, `default_dual_essence_potion_capacity`).
+Small and large bottles of one kind count together: 2 small HP + 1 large HP fills
+the HP limit, without affecting SP or Dual Essence capacity.
 Each kind/size combination keeps its own item ID and separate stack, up to its
 resource's `max_stack`. Carrying limits do not merge stacks.
 
@@ -11,7 +13,8 @@ All additions use `Inventory.add_item()`, which returns unaccepted quantities.
 potion limit. The existing pickup attraction therefore leaves full-kind potions
 on the ground, retries after space becomes available, and supports partial pickup.
 Starting items also respect the limit. Moving stacks does not change carried totals.
-The player scene starts with 2 small + 1 large bottle for health and stamina.
+The player scene starts with 3 Healing, 2 Small Stamina, 1 Stamina and
+3 Dual Essence potions; New Game's prologue empties the bag first.
 
 The Inventory tab always shows a compact **Potion capacity** summary below the category
 filters: health, stamina and Dual Essence icons with `carried/limit` counts. Small and large

@@ -12,6 +12,7 @@
 [ext_resource type="Script" uid="uid://m5exxsub7qum" path="res://gameplay/buildings/building_definition.gd" id="building_type"]
 [ext_resource type="PackedScene" uid="uid://bw3d3kbijk4sj" path="res://world/biomes/coral_valley/objects/campfire.tscn" id="campfire"]
 [ext_resource type="PackedScene" path="res://world/effects/campfire_embers.tscn" id="campfire_embers"]
+[ext_resource type="Script" path="res://gameplay/save/campfire_beacon.gd" id="campfire_beacon"]
 [ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/beach_coral_gum_pastel.tscn" id="coral_gum_pastel"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/beach_coral_pipe_cyan.tscn" id="coral_pipe_cyan"]
@@ -380,6 +381,13 @@ height_meters = 2.8
 footprint_meters = Vector2(2.8, 1.5)
 destinations = Array[ExtResource("building_type")]([ExtResource("hub_waystone")])
 return_to_hub = true
+
+[node name="CampfireBeacon" type="Node3D" parent="." node_paths=PackedStringArray("rest_point")]
+editor_description = "First visit: points at the campfire until Foxy rests there."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
+script = ExtResource("campfire_beacon")
+rest_point = NodePath("../Campfire/RestPoint")
+seen_flag = &"coral_valley_campfire_pointed_out"
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

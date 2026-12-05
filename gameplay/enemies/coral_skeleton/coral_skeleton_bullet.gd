@@ -13,7 +13,7 @@ var direction := Vector3.FORWARD
 var speed := 0.0
 var damage := 0.0
 var remaining := 0.0
-var trail: GPUParticles3D
+var trail: CoralTrail
 var _dying := false
 var _death_remaining := 0.0
 var _mesh_material: StandardMaterial3D
@@ -155,7 +155,7 @@ func _finish(impact: bool) -> void:
 	hitbox.end_attack()
 	sweep.enabled = false
 	if is_instance_valid(trail):
-		trail.emitting = false
+		trail.stop()
 	if impact:
 		_spawn_effect(&"impact")
 	_spawn_effect(&"smoke")
@@ -170,41 +170,11 @@ func _finish(impact: bool) -> void:
 func _finalize_death() -> void:
 	var parent := get_parent()
 	if is_instance_valid(parent) and not parent.is_queued_for_deletion() and is_instance_valid(trail):
-		var remaining_trail := maxf(0.0, trail.lifetime - death_duration) + 0.1
-		trail.reparent(parent, true)
-		get_tree().create_timer(remaining_trail).timeout.connect(trail.queue_free)
+		trail.release(parent, death_duration)
 	queue_free()
 
 
 func _create_trail() -> void:
-	trail = GPUParticles3D.new()
+	trail = CoralTrail.new()
 	trail.name = "Trail"
-	trail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	trail.amount = 16
-	trail.lifetime = 0.18
-	trail.local_coords = false
-	trail.visibility_aabb = AABB(Vector3(-3, -3, -3), Vector3(6, 6, 6))
-	var process := ParticleProcessMaterial.new()
-	process.direction = Vector3.ZERO
-	process.spread = 180.0
-	process.gravity = Vector3.ZERO
-	process.initial_velocity_min = 0.0
-	process.initial_velocity_max = 0.2
-	var gradient := Gradient.new()
-	gradient.set_color(0, Color(0.45, 0.63, 0.3, 0.85))
-	gradient.set_color(1, Color(0.2, 0.33, 0.14, 0.0))
-	var ramp := GradientTexture1D.new()
-	ramp.gradient = gradient
-	process.color_ramp = ramp
-	trail.process_material = process
-	var material := StandardMaterial3D.new()
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.vertex_color_use_as_albedo = true
-	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	var quad := QuadMesh.new()
-	quad.material = material
-	quad.size = Vector2(0.2, 0.2)
-	trail.draw_pass_1 = quad
 	add_child(trail)
-	trail.emitting = true

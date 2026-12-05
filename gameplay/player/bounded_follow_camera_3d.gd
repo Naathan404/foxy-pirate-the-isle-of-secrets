@@ -34,6 +34,11 @@ var _cinematic_tween: Tween
 var _distance_tween: Tween
 var _skill_framing_owner: WeakRef
 var _skill_framing_point := Vector3.ZERO
+var _area_framing_owner: WeakRef
+var _area_framing_point := Vector3.ZERO
+var _area_distance_scale := 1.0
+var _area_blend := 0.0
+var _area_blend_seconds := 0.0
 
 
 func _ready() -> void:
@@ -66,8 +71,35 @@ func _process(delta: float) -> void:
 			_follow_offset * follow_distance_scale + _get_movement_bob(delta)
 		)
 		var follow_position := _update_dash_follow(desired, delta)
-		global_position = follow_position + combat_focus_offset
+		set_bounded_global_position(follow_position + combat_focus_offset)
+		# After the clamp: an authored overview may see past the room's follow bounds, which
+		# would otherwise drag it off centre.
+		global_position = _apply_area_framing(global_position, delta)
+		return
 	set_bounded_global_position(global_position)
+
+
+## Area framing leaves follow zoom/FOV intact and yields to dialogue and skill shots.
+func begin_area_framing(
+	owner_node: Node, world_point: Vector3, distance_scale: float, blend_seconds: float
+) -> void:
+	_area_framing_owner = weakref(owner_node)
+	_area_framing_point = world_point
+	_area_distance_scale = maxf(1.0, distance_scale)
+	_area_blend_seconds = maxf(0.0, blend_seconds)
+	if _area_blend_seconds <= 0.0:
+		_area_blend = 1.0
+	_reset_dash_follow()
+
+
+func end_area_framing(owner_node: Node, blend_seconds: float) -> void:
+	if _area_framing_owner == null or _area_framing_owner.get_ref() != owner_node:
+		return
+	_area_framing_owner = null
+	_area_blend_seconds = maxf(0.0, blend_seconds)
+	if _area_blend_seconds <= 0.0:
+		_area_blend = 0.0
+	_reset_dash_follow()
 
 
 ## A new skill takes ownership once; fading effects may only update their own framing.
@@ -269,3 +301,19 @@ func set_bounded_global_position(desired_position: Vector3) -> void:
 		global_position = _bounds.clamp_camera_position(self, desired_position)
 	else:
 		global_position = desired_position
+
+
+func _apply_area_framing(follow_position: Vector3, delta: float) -> Vector3:
+	var active := _area_framing_owner != null and is_instance_valid(_area_framing_owner.get_ref())
+	var target_weight := 1.0 if active else 0.0
+	_area_blend = (
+		move_toward(_area_blend, target_weight, delta / _area_blend_seconds)
+		if _area_blend_seconds > 0.0
+		else target_weight
+	)
+	var weight := smoothstep(0.0, 1.0, _area_blend)
+	# Backing off along the view axis puts the point in mid screen; the follow offset aims
+	# above Foxy, which at this range would push the whole area into the top half.
+	var distance := _follow_offset.length() * _area_distance_scale
+	var overview := _area_framing_point + global_basis.z.normalized() * distance
+	return follow_position.lerp(overview, weight)

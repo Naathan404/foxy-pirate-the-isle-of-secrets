@@ -26,6 +26,9 @@ var _route_markers: Array[Marker3D] = []
 var _route_index := 0
 var _route_step_queue: Array[int] = []
 var _route_looping := false
+var _first_position := Vector3.ZERO
+## A body that syncs to physics only takes its first stop after one physics step.
+var _settled := false
 
 @onready var platform: AnimatableBody3D = $Platform
 @onready var start_marker: Marker3D = get_node_or_null("Start") as Marker3D
@@ -63,7 +66,8 @@ func _ready() -> void:
 		push_error("MovingPlatform: starting or stopping at Center requires a Center marker.")
 		set_physics_process(false)
 		return
-	platform.position = _target_marker.position
+	_first_position = _target_marker.position
+	platform.position = _first_position
 	if route_autoplay and not _route_markers.is_empty():
 		_route_looping = true
 		request_route_steps(1)
@@ -78,6 +82,11 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if not _settled:
+		# Moving now would read the position the scene saved and travel from there.
+		_settled = true
+		platform.position = _first_position
+		return
 	if not _moving:
 		return
 	if not _route_markers.is_empty():

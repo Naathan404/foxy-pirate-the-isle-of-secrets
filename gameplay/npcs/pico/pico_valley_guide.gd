@@ -156,7 +156,7 @@ func _begin() -> void:
 	await _say(
 		[
 			"There. A captain reads the chart before charging into the fog.",
-			"Catch! Three small healing potions and one small stamina potion. Try to make them last.",
+			"Catch! Three healing potions and one stamina potion. Try to make them last.",
 		]
 	)
 	await _give_once(healing_potion, HEALTH_COUNT, HEALTH_GIVEN, OVERFLOW_OFFSET)

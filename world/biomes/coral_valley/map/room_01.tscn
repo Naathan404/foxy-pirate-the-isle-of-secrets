@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://c80l22yeqcc67"]
 
 [ext_resource type="PackedScene" uid="uid://2jqhf2ew8c63" path="res://world/biomes/coral_valley/base_scenes/base_small_room.tscn" id="1_base"]
-[ext_resource type="Script" uid="uid://qonqlr0vwppf" path="res://data/items/consumables/healing_potion.gd" id="29_e08jo"]
-[ext_resource type="Script" uid="uid://doeun5epnj8ch" path="res://data/items/consumables/stamina_potion.gd" id="30_t1pqw"]
+[ext_resource type="Resource" uid="uid://c7pbeev7mghjm" path="res://data/items/consumables/healing_potion.tres" id="pico_health"]
+[ext_resource type="Resource" uid="uid://dnigjwvge146m" path="res://data/items/consumables/stamina_potion.tres" id="pico_stamina"]
 [ext_resource type="PackedScene" uid="uid://d2iseqdcsafil" path="res://world/effects/room_atmosphere.tscn" id="atmosphere"]
 [ext_resource type="PackedScene" path="res://world/gimmick/raid/ground_burst_effect.tscn" id="burst_effect"]
 [ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]
@@ -128,10 +128,9 @@ delay_seconds = 0.25
 
 [sub_resource type="Resource" id="TideWave1"]
 script = ExtResource("raid_wave")
-intent = "First catch: the exits shut, the tide floods in and leaves two crabs on the wet sand, one each side of the path."
+intent = "First catch: the exits shut and two crabs break out of the sand at once, one each side of the path, while the tide starts to run."
 lead_in_seconds = 0.2
 spawns = Array[ExtResource("raid_spawn")]([SubResource("TideWave1_1"), SubResource("TideWave1_2")])
-arrives_on_ebb = true
 
 [sub_resource type="Resource" id="TideWave2_1"]
 script = ExtResource("raid_spawn")
@@ -155,25 +154,16 @@ metadata/_custom_type_script = "uid://dqrqag8qre3v0"
 
 [sub_resource type="Resource" id="TideWave2"]
 script = ExtResource("raid_wave")
-intent = "A new kind: the next tide is already coming while the last crab is up. It leaves a hermit crab up the beach and a crab beside the path."
+intent = "Reinforcements: they rise while the last crab of the first wave is still up, up the beach, beside the path and behind Foxy."
 lead_in_seconds = 0.2
 spawns = Array[ExtResource("raid_spawn")]([SubResource("TideWave2_1"), SubResource("TideWave2_2"), SubResource("Resource_xarjo")])
-arrives_on_ebb = true
 enemies_left_to_start = 1
 
 [sub_resource type="BoxShape3D" id="RaidEntryArea"]
 size = Vector3(19, 5, 31)
 
-[sub_resource type="Resource" id="Resource_tcfgp"]
-script = ExtResource("29_e08jo")
-metadata/_custom_type_script = "uid://qonqlr0vwppf"
-
-[sub_resource type="Resource" id="Resource_vjwgg"]
-script = ExtResource("30_t1pqw")
-metadata/_custom_type_script = "uid://doeun5epnj8ch"
-
 [node name="room_01" unique_id=1826943073 instance=ExtResource("1_base")]
-editor_description = "First Surf (tide tutorial and first lockdown): one lane of tide floods across the path from the north shore. On the first visit boulders shut every pier and the tide runs fast: each of its two retreats leaves a wave on the wet sand, the second one called while one enemy is still alive. Beating both opens the room for the rest of the run."
+editor_description = "First Surf (tide tutorial and first lockdown): one lane of tide floods across the path from the north shore. On the first visit boulders shut every pier, the tide runs fast and two waves rise from the sand without waiting for it, the second called while one enemy is still alive. Beating both opens the room for the rest of the run."
 open_exits = 11
 up_destination_scene = "res://world/biomes/coral_valley/map/room_09.tscn"
 right_destination_scene = "res://world/biomes/coral_valley/map/room_02.tscn"
@@ -363,8 +353,8 @@ tide = NodePath("../FlatTide")
 safe_spot = NodePath("../PicoSafeSpot")
 pico_scene = ExtResource("pico")
 pickup_scene = ExtResource("pico_pickup")
-healing_potion = SubResource("Resource_tcfgp")
-stamina_potion = SubResource("Resource_vjwgg")
+healing_potion = ExtResource("pico_health")
+stamina_potion = ExtResource("pico_stamina")
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

@@ -146,11 +146,11 @@ xem [raid_room.md](../systems/raid_room.md#thiết-kế-đợt-quái).
   sau. Rời phòng giữa chừng thì lần sau làm lại từ đợt 1.
 - Tắt bộ sinh ngẫu nhiên cũ của phòng: `FlatTide/EnemySpawner.enemies_per_tide = 0`.
 
-Hiện chưa phòng nào dùng: `room_01` và `room_02` đã chuyển sang trận khóa cửa bên dưới.
+Hiện chưa phòng nào dùng: `room_01` và `room_02` đã chuyển sang trận khóa cửa.
 
 Muốn sóng chở quái trong một trận **khóa cửa** thì không dùng `TideWaveDirector` mà dùng đợt
 Raid có `arrives_on_ebb` ([raid_room.md](../systems/raid_room.md#đợt-tới-theo-thủy-triều),
-phòng mẫu `room_01`, `room_02`). Raid kéo con nước kế tiếp tới sớm bằng
+phòng mẫu `room_02`). Raid kéo con nước kế tiếp tới sớm bằng
 `FlatTideController.hurry_next_tide()` và có thể tăng tốc triều trong trận bằng
 `FlatTideController.cycle_speed`.
 

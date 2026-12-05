@@ -11,7 +11,8 @@ const BUSY_GROUPS: Array[StringName] = [&"room_banner", &"pico_objective"]
 const LAYER := 11
 const OPEN_SECONDS := 5.0
 const FADE_PER_SECOND := 5.0
-const MAX_QUEUED := 3
+## Room for every rumor opening at once behind the gate's own two cards.
+const MAX_QUEUED := 8
 const WIDTH_PIXELS := 280.0
 const MARGIN_PIXELS := 18.0
 const PADDING_PIXELS := Vector2(24.0, 14.0)
@@ -134,6 +135,9 @@ func _show_news(entry: Dictionary) -> void:
 	_title.text = _title_of(quest)
 	_icon.texture = ICONS.of_quest(quest, entry.done)
 	_detail.text = quest.description if not entry.done else ""
+	# A new rumor says what put it in the log; its description waits there.
+	if entry.header == RUMOR_HEADER and not _quests.get_source_note(quest).is_empty():
+		_detail.text = _quests.get_source_note(quest)
 	if not entry.done:
 		for step: QuestStep in quest.steps:
 			if not _quests.is_step_done(quest, step):

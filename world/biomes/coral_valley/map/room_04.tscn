@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" uid="uid://d0ygcokpmdb3n" path="res://world/biomes/coral_valley/objects/beach_palm_01.tscn" id="lm_beach_palm_01"]
 [ext_resource type="PackedScene" uid="uid://rj0sfun7stqd" path="res://world/objects/platform_puzzle_lever.tscn" id="orbit_lever"]
 [ext_resource type="PackedScene" uid="uid://6tqubbc0642b" path="res://world/biomes/coral_valley/objects/quiz_orbit_platform.tscn" id="orbit_platform"]
+[ext_resource type="PackedScene" uid="uid://rp5mbciko3vn" path="res://gameplay/enemies/barrel/barrel.tscn" id="plain_barrel"]
 [ext_resource type="Texture2D" uid="uid://bhw6tgjqy1eqh" path="res://assets/sprites/objects/moving_platform.png" id="platform_texture"]
 [ext_resource type="Script" uid="uid://8qmlqprmf5fg" path="res://world/biomes/coral_valley/objects/random_props.gd" id="random_props"]
 [ext_resource type="PackedScene" uid="uid://f5db4eqg3ocu" path="res://world/objects/treasure_chest.tscn" id="reward_chest"]
@@ -24,8 +25,10 @@
 [ext_resource type="Texture2D" uid="uid://wllsghjfdjm4" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_04_shore.png" id="shore_texture"]
 [ext_resource type="Texture2D" uid="uid://cp3ju46q82dq8" path="res://assets/sprites/biomes/coral_valley/lever_sign_minus2.png" id="sign_minus2"]
 [ext_resource type="Texture2D" uid="uid://cdavtnd87g06f" path="res://assets/sprites/biomes/coral_valley/lever_sign_plus3.png" id="sign_plus3"]
+[ext_resource type="Script" path="res://world/components/puzzle_camera_area.gd" id="puzzle_camera"]
 
-[ext_resource type="PackedScene" uid="uid://rp5mbciko3vn" path="res://gameplay/enemies/barrel/barrel.tscn" id="plain_barrel"]
+[sub_resource type="BoxShape3D" id="PuzzleCameraShape"]
+size = Vector3(46, 14, 30)
 
 [sub_resource type="Environment" id="Environment_oriex"]
 resource_local_to_scene = true
@@ -398,21 +401,14 @@ ground_shadow = true
 transform = Transform3D(2.8, 0, 0, 0, 2.8, 0, 0, 0, 2.8, 9, 0, -9.4)
 ground_shadow = true
 
-[node name="CenterUpperLever" parent="." index="17" unique_id=1024651274 node_paths=PackedStringArray("target_platforms") instance=ExtResource("orbit_lever")]
-editor_description = "On the fixed center platform: +3 stops clockwise, so a melee Foxy standing on the center can bring the orbit platform round."
-transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 26.03209, 0.8671057, -1.79552)
-target_platforms = [NodePath("../MovingPlatform")]
-destination_mode = 3
-route_step_count = 3
-
-[node name="CenterLowerLever" parent="." index="18" unique_id=148330351 node_paths=PackedStringArray("target_platforms") instance=ExtResource("orbit_lever")]
+[node name="CenterLowerLever" parent="." index="17" unique_id=148330351 node_paths=PackedStringArray("target_platforms") instance=ExtResource("orbit_lever")]
 editor_description = "On the fixed center platform: -2 stops counterclockwise."
-transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 29.065105, 0.99347305, 0.7567656)
+transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 27.582756, 0.99347305, -1.5004408)
 target_platforms = [NodePath("../MovingPlatform")]
 destination_mode = 3
 route_step_count = -2
 
-[node name="LeverSigns" type="Node3D" parent="." index="19" unique_id=504957761]
+[node name="LeverSigns" type="Node3D" parent="." index="18" unique_id=504957761]
 editor_description = "Plank signs above each orbit lever: +3 clockwise (orange) or -2 counterclockwise (teal)."
 
 [node name="LeftUpperLeverSign" type="Sprite3D" parent="LeverSigns" index="0" unique_id=1923421201]
@@ -443,24 +439,31 @@ billboard = 1
 alpha_cut = 1
 texture = ExtResource("sign_minus2")
 
-[node name="CenterUpperLeverSign" type="Sprite3D" parent="LeverSigns" index="4" unique_id=542225133]
-transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 26.03778, 2.9248111, -1.79552)
-pixel_size = 0.007
-billboard = 1
-alpha_cut = 1
-texture = ExtResource("sign_plus3")
-
-[node name="CenterLowerLeverSign" type="Sprite3D" parent="LeverSigns" index="5" unique_id=350141743]
-transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 28.896374, 3.5541327, 0.90448)
+[node name="CenterLowerLeverSign" type="Sprite3D" parent="LeverSigns" index="4" unique_id=350141743]
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 27.414024, 3.5541327, -1.3527265)
 pixel_size = 0.007
 billboard = 1
 alpha_cut = 1
 texture = ExtResource("sign_minus2")
 
-[node name="EdgeFence" type="Node3D" parent="." index="20" unique_id=1631293167 node_paths=PackedStringArray("room")]
+[node name="EdgeFence" type="Node3D" parent="." index="19" unique_id=1631293167 node_paths=PackedStringArray("room")]
 editor_description = "Driftwood rope fence drawn along the invisible player walls; follows boundary_openings."
 script = ExtResource("edge_fence")
 room = NodePath("..")
+
+[node name="PuzzleCameraArea" type="Area3D" parent="." index="20" node_paths=PackedStringArray("focus")]
+position = Vector3(27.612848, 2, -0.4455203)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("puzzle_camera")
+focus = NodePath("Focus")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PuzzleCameraArea"]
+shape = SubResource("PuzzleCameraShape")
+
+[node name="Focus" type="Marker3D" parent="PuzzleCameraArea"]
+position = Vector3(0, -2, 0)
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

@@ -65,6 +65,9 @@ func _ready() -> void:
 	interaction.set_interaction_enabled(not open_now)
 	interaction.body_entered.connect(_on_body_entered)
 	interaction.interaction_requested.connect(_on_interaction_requested)
+	if not open_now:
+		# The stage warms the dialogue box as it enters the tree, during the room load.
+		_ensure_stage()
 	if not open_now and not is_examined():
 		interaction.set_prompt_text(INSPECT_PROMPT)
 		set_physics_process(true)
@@ -207,10 +210,14 @@ func _inspect(player: Player) -> void:
 func _begin_look(player: Player) -> void:
 	_inspecting = true
 	interaction.set_interaction_enabled(false)
+	_ensure_stage()
+	_stage.begin(player)
+
+
+func _ensure_stage() -> void:
 	if _stage == null:
 		_stage = CUTSCENE_STAGE.new()
 		add_child(_stage)
-	_stage.begin(player)
 
 
 func _read_carving(player: Player) -> void:

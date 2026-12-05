@@ -55,6 +55,22 @@ Game xóa sạch, và `GameManager.save_game` cập nhật bản ghi ngay trư�
 - Chú giải có thêm "Rumor" và "Objective"; thẻ khi rê chuột vào phòng liệt kê đầu mối / mục tiêu.
 - Góc dưới trái (`world_map_objectives.gd`): mục tiêu đang theo dõi, bộ đếm ngọc, các đầu mối mở.
 
+## Nguồn của lời đồn
+
+Khi một lời đồn mở ra, tracker ghi lại Foxy biết nó bằng cách nào; thẻ HUD "NEW RUMOR" và tab
+Voyage (dòng "Source:") hiện câu tương ứng. Ghi cùng save ở `world.story_quests.sources`.
+
+| Khóa | Khi nào | Câu hiển thị |
+| --- | --- | --- |
+| `found` | Đã có ngọc lúc lời đồn mở | Foxy got hold of the pearl before hearing of it. |
+| `heard` | Silas kể | Silas told Foxy about it. |
+| `remembered` | Mở cùng lúc với `main_pearls` (đã đi qua từ trước) | Foxy remembers passing ... |
+| `sighted` | Vào phòng sau khi đã xem bệ ngọc | Foxy picked up this trail at ... |
+
+Phần `...` là `StoryQuest.place` trong `story_quests.tres`. Save cũ, hoặc lời đồn được ghi im
+lặng ở lần kiểm tra đầu, không có nguồn và không hiện dòng này. HUD xếp hàng tối đa 8 thẻ để
+nhiều lời đồn mở cùng lúc vẫn lần lượt hiện đủ.
+
 ## Lời đồn từ NPC
 
 Sau khi đã thấy Cổng Ngọc Triều, mỗi lần đóng quầy Silas thay lời tạm biệt bằng một lời đồn chưa

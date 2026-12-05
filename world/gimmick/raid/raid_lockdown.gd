@@ -27,6 +27,11 @@ const VICTORY_SHAKE_SECONDS := 0.3
 @export var reward_chest_scene: PackedScene
 ## Spawn position of the reward chest in room-local coordinates.
 @export var reward_position: Vector3 = Vector3.ZERO
+@export_group("Start Card")
+## Shown as the exits shut, for a raid the player does not see coming. Empty shows nothing.
+@export var start_title: String = ""
+@export var start_subtitle: String = ""
+@export var start_accent: Color = Color(1.0, 0.42, 0.32)
 @export_group("Victory Card")
 ## Shown once, right after the raid is won. Leave the title empty for a silent finish.
 @export var victory_title: String = "RAID CLEARED"
@@ -55,6 +60,7 @@ func _on_stage_started(stage: RaidStage) -> void:
 		room.set_exits_locked(true)
 		for gate in gates:
 			gate.raise()
+		ROOM_BANNER.announce(room, start_title, start_subtitle, start_accent)
 	_locking_stages[stage] = true
 
 

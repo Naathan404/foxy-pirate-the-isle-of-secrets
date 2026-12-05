@@ -1,0 +1,9 @@
+{
+  "tool": "built-in image_gen",
+  "asset": "guide_arrow_down.png",
+  "references": [
+    "res://assets/ui/quests/cell_key.png",
+    "res://assets/ui/HUD_Fox/Inventory/QuestItem_Icon_Inven.png"
+  ],
+  "prompt": "Use case: style-transfer. Asset type: reusable downward tutorial pointer icon for a hand-painted pirate game's Inventory visual system. Reference1 gold cell key gives the exact golden paint, dark burgundy-brown edge and worn brushwork. Reference2 parchment inventory icon gives restrained hand-drawn simplicity. Create ONE down-pointing guidance arrow on a genuinely transparent background, 1024x1024 canvas. Shape: broad straight vertical shaft at top, broad triangular arrowhead at bottom, clear single downward tip, slightly irregular hand-inked silhouette. Center the icon; fit roughly x220..804 y100..910 with comfortable transparent padding. Warm old-gold/ochre fill, a few creamy pale yellow dry-brush highlight strokes on upper-left edges, subtle terracotta shadow planes lower-right, dark brown/maroon thick outline. Match reference1's handmade painted texture, but use only a few large color shapes and light surface wear so arrow remains extremely legible at 48-64 pixels. Nearly flat front-facing 2D icon, minimal bevel. Small worn nicks are welcome, no tiny details. This points down at a campfire as a UI tutorial indicator; the arrow itself must remain the entire subject. No text, no campfire, no signboard, no wood plank, no compass, no anchor, no skull, no rope, no gems, no scene, no UI panel. No outer glow, no halo, no cast shadow outside silhouette, no vignette or background color. Preserve alpha transparency."
+}
