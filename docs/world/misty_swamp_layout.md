@@ -164,8 +164,8 @@ Raid 28 nằm trên tuyến cuối; phòng 03 là điểm nghỉ và lưu trư�
 | 21 | Raid Gốc Cây Rỗng | Raid | (7, 0) | Nam: 31 | Sương nền và bùn phủ khoảng 80% nền. Ba Bông Bật Gió nằm ở các khoảng trống nhỏ, hai trên đất khô và một dưới nước nông. Mỗi cây cho 6 giây di chuyển qua bùn với tốc độ đi đất khô. | 10 |
 | 22 | Raid Ao Độc | Raid | (3, 3) | Bắc: 36 | Raid ngõ cụt của khu giữa; quay lại Ngã Rẽ Sương Đặc khi hoàn thành. | 23 |
 | 23 | Raid Cổ Thụ Độc | Raid | (2, 0) | Nam: 37 | Raid ngõ cụt của khu tây; phần thưởng khám phá tùy chọn. | 33 |
-| 24 | Raid Bãi Lau Ngập | Raid | (8, 4) | Bắc: 11; Tây: 41 | Raid đi xuyên hai cửa; dự kiến đánh hết quái để nhận một rương thưởng, theo kiểu Coral Valley. Chưa dựng gameplay. | 35 |
-| 25 | Raid Bến Nấm Độc | Raid | (6, 4) | Tây: 34; Nam: 42 | Raid đi xuyên hai cửa; dự kiến đánh hết quái để nhận một rương thưởng, theo kiểu Coral Valley. Chưa dựng gameplay. | 37 |
+| 24 | Raid Bãi Lau Ngập | Raid | (8, 4) | Bắc: 11; Tây: 41 | Sương nền, bốn mảng bùn phủ khoảng 35% nền và lối khô nối hai cửa. Dọn quái để nhận rương thưởng là phần giao tranh dự kiến. | 35 |
+| 25 | Raid Bến Nấm Độc | Raid | (6, 4) | Tây: 34; Nam: 42 | Sương dày ở khu giao tranh, ba Đèn Soi Sương cách đều và một Hạt Soi Sáng ở giữa. Dọn quái để nhận rương thưởng là phần giao tranh dự kiến. | 37 |
 | 26 | Raid Vườn Rễ Siết | Raid | (5, 1) | Nam: 04; Tây: 07 | Raid đi xuyên hai cửa; nối tài nguyên 04 với NPC 07. Dự kiến dọn hết quái nhận một rương thưởng, chưa dựng gameplay. | 39 |
 | 27 | Raid Đầm Rêu Cổ | Raid | (5, 6) | Bắc: 06; Tây: 43 | Raid đi xuyên hai cửa; dự kiến đánh hết quái để nhận một rương thưởng, theo kiểu Coral Valley. Chưa dựng gameplay. | 41 |
 | 28 | Raid Bãi Đước Đổ | Raid | (-1, 3) | Đông: 39; Nam: 44 | Raid đi xuyên hai cửa; dự kiến đánh hết quái để nhận một rương thưởng, theo kiểu Coral Valley. Chưa dựng gameplay. | 43 |
