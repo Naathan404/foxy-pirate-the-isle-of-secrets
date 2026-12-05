@@ -14,19 +14,20 @@ Lần đầu mở menu sau khi khởi động game, `ui/main_menu/landing_page.t
 - Phím, nút chuột (trừ cuộn), nút tay cầm hoặc chạm đều tiếp tục. Di chuột không tính.
   Landing nuốt input; trong 0,6 giây đầu thao tác bị bỏ qua để không lỡ tay skip intro.
 - Khi bấm: gợn sóng tại điểm bấm (phím/tay cầm: tại dòng chữ), flash nhẹ, biển sáng lại,
-  logo trượt về cột trái và ba nút trượt vào; nút mặc định nhận focus khi trượt xong. Landing phát `continue_requested` rồi tự giải phóng.
+logo trượt về cột trái và các nút trượt vào; nút mặc định nhận focus khi trượt xong. Landing phát `continue_requested` rồi tự giải phóng.
 - Chỉ hiện một lần mỗi lần chạy game (biến static); Quit to menu vào thẳng menu.
 - Sửa câu chữ ở node `Tagline`/`Prompt` trong `landing_page.tscn`.
 
 ### Các nút
 
-Ba nút:
+Bốn nút:
 
 - **Continue** và **New Game** mở bước chọn file save (`SaveSlotPanel`, ba
   `SaveSlotCard`). Continue chỉ bật khi có slot hợp lệ; `SaveStatus` ghi save mới nhất
   hoặc lý do không tải được. Chọn slot xong, `MainMenu` gọi
   `GameManager.select_save_slot()` rồi `load_saved_game()` hoặc
   `start_new_game(gameplay_scene)`. Xem [Save/Load](save_system.md).
+- **Settings** mở cùng trang tùy chọn như menu tạm dừng.
 - **Quit** gọi `get_tree().quit()`.
 
 Chuyển bước dùng `MenuSlide`: các nút trượt trái, mờ dần lần lượt; nhóm mới trượt vào
@@ -102,7 +103,10 @@ vệt mực lan từ mép trái (`ink_reveal.gdshader`, uniform `from_left`; Inv
 lan từ giữa). Đóng chạy ngược lại: mực thu về trái, trang trượt ra.
 
 - **Resume** hoặc Escape: đóng menu, trả chế độ chuột cũ, `exit_pause_menu()`.
-- **Quit to menu**: `GameManager.return_to_main_menu()`. Nếu transition bị từ chối
+- **Settings** mở trang tùy chọn trong khi game vẫn tạm dừng. Back hoặc Escape
+  trở về Pause và đưa focus lại nút Settings.
+- **Quit to menu** yêu cầu xác nhận vì tiến độ từ lần lưu gần nhất sẽ mất.
+  Sau khi xác nhận, menu gọi `GameManager.return_to_main_menu()`. Nếu transition bị từ chối
   hoặc thất bại, menu vẫn mở và các nút dùng lại được (`state` trở về `PAUSE_MENU`).
 - Pause thuộc `GameManager` (`State.PAUSE_MENU`, `enter_pause_menu()`/`exit_pause_menu()`),
   giống Inventory. Không mở khi: chết, `is_gameplay_input_blocked()` (hội thoại,
@@ -113,6 +117,25 @@ lan từ giữa). Đóng chạy ngược lại: mực thu về trái, trang trư
   hoặc rời, Escape bị nuốt.
 - Menu, tween và input chạy khi pause (`PROCESS_MODE_ALWAYS`, tween bỏ qua time scale).
   `_exit_tree` khôi phục chuột và không tự bỏ pause khi GameManager đang transition.
+
+## Game Settings
+
+Hai menu mở `ui/settings/settings_menu.tscn`. Trang dùng theme Inventory, hiệu ứng
+mực lan, nét khắc la bàn và hạt lóe sáng. Tab, các tùy chọn và nút Back hỗ trợ
+điều hướng bàn phím. Restore defaults đặt lại tab hiện tại.
+
+- **Audio** điều chỉnh trực tiếp năm bus Master, Music, SFX, UI và Ambience.
+- **Graphics** chỉnh fullscreen, VSync, giới hạn FPS và MSAA 3D. Trên Web,
+  chế độ cửa sổ và VSync do trình duyệt quản lý.
+- **Controls** bấm vào binding rồi nhấn phím mới. Hai thao tác tấn công cũng nhận
+  nút chuột. Escape hủy khi đang nhận phím. Các phím điều hướng menu được giữ riêng.
+  Binding trùng bị từ chối, riêng Space mặc định có thể dùng cho cả Interact và Charm slot 3.
+  Hướng dẫn Pico dùng các tag `[action=...]` để hiển thị binding hiện tại.
+
+Autoload `GameSettings` đọc `user://game_settings.cfg` khi khởi động, áp dụng
+AudioServer, thiết lập cửa sổ/viewport và InputMap. Các chỉnh sửa có hiệu lực ngay
+và được lưu tự động. Kéo slider âm lượng lưu khi thả chuột. Tùy chọn dùng chung giữa
+các slot save và có hiệu lực khi mở thẳng scene gameplay từ editor.
 
 ## Thay đổi contract
 

@@ -41,6 +41,8 @@ var _title: Label
 var _icon: TextureRect
 var _detail: Label
 var _hint: HBoxContainer
+var _inventory_icon: TextureRect
+var _inventory_key: Label
 
 @onready var _quests: Node = get_parent()
 
@@ -48,6 +50,7 @@ var _hint: HBoxContainer
 func _ready() -> void:
 	layer = LAYER
 	_build()
+	get_node("/root/GameSettings").bindings_changed.connect(_refresh_inventory_binding)
 	_quests.quest_revealed.connect(_on_revealed)
 	_quests.quest_completed.connect(_on_completed)
 	_quests.quest_progressed.connect(_on_progressed)
@@ -209,19 +212,30 @@ func _build() -> void:
 	_hint = HBoxContainer.new()
 	_hint.alignment = BoxContainer.ALIGNMENT_END
 	column.add_child(_hint)
-	var key := TextureRect.new()
-	key.texture = INPUT_ICONS.KEY_TAB
-	key.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	key.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	key.custom_minimum_size = Vector2(
-		KEY_HEIGHT_PIXELS * INPUT_ICONS.KEY_TAB.get_width() / INPUT_ICONS.KEY_TAB.get_height(),
-		KEY_HEIGHT_PIXELS
-	)
-	_hint.add_child(key)
+	_inventory_icon = TextureRect.new()
+	_inventory_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_inventory_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_hint.add_child(_inventory_icon)
+	_inventory_key = _label(_hint, &"BodyLabel", DETAIL_FONT_SIZE)
+	_inventory_key.custom_minimum_size.x = 0.0
+	_refresh_inventory_binding()
 	var hint_text := _label(_hint, &"MutedLabel", DETAIL_FONT_SIZE)
 	hint_text.autowrap_mode = TextServer.AUTOWRAP_OFF
 	hint_text.custom_minimum_size.x = 0.0
 	hint_text.text = "Voyage Log"
+
+
+func _refresh_inventory_binding() -> void:
+	var key := InventoryMenuFormat.action_key(&"inventory")
+	var icon := INPUT_ICONS.binding_image(key)
+	_inventory_icon.texture = icon
+	_inventory_icon.visible = icon != null
+	_inventory_key.visible = icon == null
+	_inventory_key.text = "[%s]" % key
+	if icon != null:
+		_inventory_icon.custom_minimum_size = Vector2(
+			KEY_HEIGHT_PIXELS * icon.get_width() / icon.get_height(), KEY_HEIGHT_PIXELS
+		)
 
 
 func _label(parent: Control, variation: StringName, font_size: int) -> Label:

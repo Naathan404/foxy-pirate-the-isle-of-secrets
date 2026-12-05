@@ -103,9 +103,14 @@ func _ready() -> void:
 		InventoryHoverFeedback.attach(button)
 	for button: Button in [_main_loadout, _secondary_loadout]:
 		InventoryHoverFeedback.attach(button, null, loadout_slot_lift)
+	get_node("/root/GameSettings").bindings_changed.connect(_refresh_binding_captions)
+	_refresh_binding_captions()
+	_update_filter_chips()
+
+
+func _refresh_binding_captions() -> void:
 	_main_caption.text = "Main  ·  %s" % InventoryMenuFormat.action_key(potion_action)
 	_secondary_caption.text = "Secondary  ·  %s" % InventoryMenuFormat.action_key(swap_action)
-	_update_filter_chips()
 
 
 ## Binds the live data owners once. Slot UIs map 1:1 to real inventory indices.

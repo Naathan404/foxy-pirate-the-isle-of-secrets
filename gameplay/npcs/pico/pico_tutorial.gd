@@ -38,21 +38,31 @@ const EXIT_PERCH := Vector3(-2.0, 0.2, -27.0)
 const PROGRESS_FORMAT := "%s  %d / %d"
 const OBJECTIVES := {
 	Step.WAKING: ["WRECKWAKE SHORE", "The storm has passed..."],
-	Step.MOVE: ["01  /  Find your feet", "[key=w][key=a][key=s][key=d]  -  walk along the shore"],
-	Step.DASH: ["02  /  A quick escape", "Move + tap [key=shift]  -  dash"],
+	Step.MOVE:
+	[
+		"01  /  Find your feet",
+		"[action=up][action=left][action=down][action=right]  -  walk along the shore"
+	],
+	Step.DASH: ["02  /  A quick escape", "Move + tap [action=dash]  -  dash"],
 	Step.SELECT:
-	["03  /  Catch your breath", "Hold [key=r], point at the Healing Potion, release [key=r]"],
-	Step.DRINK: ["04  /  Drink up", "[key=f]  -  drink your ready potion"],
+	[
+		"03  /  Catch your breath",
+		"Hold [action=swap_potion], point at the Healing Potion, release [action=swap_potion]"
+	],
+	Step.DRINK: ["04  /  Drink up", "[action=potion]  -  drink your ready potion"],
 	Step.EQUIP:
-	["05  /  Your old blade", "[key=tab] > Weapons > Dagger > Equip, then close with [key=tab]"],
+	[
+		"05  /  Your old blade",
+		"[action=inventory] > Weapons > Dagger > Equip, then close with [action=inventory]"
+	],
 	Step.AIM:
-	["06  /  Strike true", "Walk up close, cursor on the scarecrow, [key=mouse_left] to cut"],
+	["06  /  Strike true", "Walk up close, cursor on the scarecrow, [action=normal_attack] to cut"],
 	Step.COMBO:
 	[
 		"07  /  Find the rhythm",
 		(
-			"[key=mouse_left] [key=mouse_left] [key=mouse_left] [key=mouse_left]  -  "
-			+ "click again before each cut ends"
+			"[action=normal_attack] [action=normal_attack] [action=normal_attack] "
+			+ "[action=normal_attack]  -  strike again before each cut ends"
 		),
 	],
 	Step.LEAVE:
@@ -60,41 +70,48 @@ const OBJECTIVES := {
 		"CASTAWAY COVE",
 		(
 			"Head north up the pier. Pico will meet you there.\n"
-			+ "[key=w][key=a][key=s][key=d]  Walk\n"
-			+ "[key=shift]  Dash\n"
-			+ "[key=mouse_left]  Attack, click in rhythm\n"
-			+ "Hold [key=r]  Ready a potion\n"
-			+ "[key=f]  Drink\n"
-			+ "[key=tab]  Pack and weapons"
+			+ "[action=up][action=left][action=down][action=right]  Walk\n"
+			+ "[action=dash]  Dash\n"
+			+ "[action=normal_attack]  Attack, strike in rhythm\n"
+			+ "Hold [action=swap_potion]  Ready a potion\n"
+			+ "[action=potion]  Drink\n"
+			+ "[action=inventory]  Pack and weapons"
 		),
 	],
 }
 const REMINDERS := {
 	Step.MOVE:
-	"Those legs survived the sea. [key=w][key=a][key=s][key=d], rookie. One foot, then the other.",
-	Step.DASH: "Hold a direction and tap [key=shift]. Nothing? Your stamina needs a breather.",
+	(
+		"Those legs survived the sea. [action=up][action=left][action=down][action=right], "
+		+ "rookie. One foot, then the other."
+	),
+	Step.DASH: "Hold a direction and tap [action=dash]. Nothing? Your stamina needs a breather.",
 	Step.SELECT:
-	"Hold [key=r], hover over the red bottle, then RELEASE [key=r]. Don't just tap it!",
-	Step.DRINK: "[key=f], rookie. The medicine belongs in you, not in your pocket.",
-	Step.EQUIP: "[key=tab] opens your pack. Weapons, Dagger, Equip. Then [key=tab] to close it.",
-	Step.AIM: "Walk right up to the scarecrow. Cursor on the straw, then [key=mouse_left].",
+	(
+		"Hold [action=swap_potion], hover over the red bottle, then RELEASE [action=swap_potion]. "
+		+ "Don't just tap it!"
+	),
+	Step.DRINK: "[action=potion], rookie. The medicine belongs in you, not in your pocket.",
+	Step.EQUIP:
+	"[action=inventory] opens your pack. Weapons, Dagger, Equip. Then [action=inventory] to close it.",
+	Step.AIM: "Walk right up to the scarecrow. Cursor on the straw, then [action=normal_attack].",
 	Step.COMBO:
-	"Don't wait for the swing to end! Click [key=mouse_left] again while the blade still moves.",
+	"Don't wait for the swing to end! Press [action=normal_attack] again while the blade still moves.",
 	Step.LEAVE: "North, rookie. Up the pier to Castaway Cove. I'll be waiting!",
 }
 const AIM_CHEERS: PackedStringArray = [
 	"That's it! Feel that? Two more.",
-	"Again! Cursor on the straw, then click. One more!",
+	"Again! Cursor on the straw, then attack. One more!",
 ]
 ## One call per chained cut before the finisher; the finisher itself ends the lesson.
 const COMBO_CALLOUTS: PackedStringArray = [
 	"One!",
-	"Two! Keep clicking!",
+	"Two! Keep swinging!",
 	"Three! Now the FINISHER!",
 ]
 const WHIFF_TOO_FAR := "Too far! A dagger only reaches an arm's length. Walk closer."
-const WHIFF_OFF_TARGET := "Missed! Put your cursor right on the scarecrow before you click."
-const CHAIN_RESET := "Too slow, the chain started over! Click again before the cut finishes."
+const WHIFF_OFF_TARGET := "Missed! Put your cursor right on the scarecrow before you swing."
+const CHAIN_RESET := "Too slow, the chain started over! Strike again before the cut finishes."
 
 var step: Step = Step.WAKING
 var _teaching := false
@@ -186,7 +203,10 @@ func _process(delta: float) -> void:
 							"Walk up close and put your cursor on it. Your blade follows the "
 							+ "cursor, not your nose."
 						),
-						"Then click [key=mouse_left] to cut. Land three clean hits. It won't hit back. Probably.",
+						(
+							"Then press [action=normal_attack] to cut. Land three clean hits. "
+							+ "It won't hit back. Probably."
+						),
 					]
 				)
 		Step.CLEAR:
@@ -238,7 +258,7 @@ func _wake() -> void:
 			),
 			(
 				"The tide stole your gear and you can barely stand. So, small steps first. "
-				+ "Walk with [key=w][key=a][key=s][key=d]."
+				+ "Walk with [action=up][action=left][action=down][action=right]."
 			),
 		]
 	)
@@ -312,7 +332,7 @@ func _track_walking() -> void:
 		Step.DASH,
 		[
 			"Wobbly, but walking! Now, this island bites. When something lunges, you don't stroll away.",
-			"Move and tap [key=shift] to dash. Twice, so I know it wasn't luck.",
+			"Move and tap [action=dash] to dash. Twice, so I know it wasn't luck.",
 			"Each dash spends stamina. Let it refill between bursts, or you'll be stuck mid-stumble.",
 		]
 	)
@@ -364,8 +384,8 @@ func _on_dash_finished(interrupted: bool) -> void:
 				"Quick feet! But you're white as sea foam, and one more scratch would finish you.",
 				"Here, a Healing Potion. Catch!",
 				(
-					"Hold [key=r] to open your Quick Potions. Point at the bottle, then let go of "
-					+ "[key=r] to ready it."
+					"Hold [action=swap_potion] to open your Quick Potions. Point at the bottle, then let go of "
+					+ "[action=swap_potion] to ready it."
 				),
 			]
 		)
@@ -375,7 +395,8 @@ func _on_dash_finished(interrupted: bool) -> void:
 func _on_potion_selected(potion: Potion) -> void:
 	if step == Step.SELECT and potion == POTION and not _teaching:
 		_teach.call_deferred(
-			Step.DRINK, ["That's the one, ready in your hand. Now press [key=f] to drink it."]
+			Step.DRINK,
+			["That's the one, ready in your hand. Now press [action=potion] to drink it."]
 		)
 
 
@@ -392,11 +413,14 @@ func _on_potion_feedback(kind: int, potion: Potion, restored: Vector2) -> void:
 						"Colour in your cheeks again! Mind the bottle count, though. Medicine "
 						+ "doesn't grow on parrots."
 					),
-					"Remember: hold [key=r] to ready a potion, [key=f] to drink it. Say it back in your sleep.",
+					(
+						"Remember: hold [action=swap_potion] to ready a potion, "
+						+ "[action=potion] to drink it. Say it back in your sleep."
+					),
 					"Now, this washed up beside you. Familiar weight, eh? Catch!",
 					(
-						"Open your pack with [key=tab], go to Weapons, choose the Dagger and "
-						+ "Equip it. [key=tab] again closes the pack."
+						"Open your pack with [action=inventory], go to Weapons, choose the Dagger and "
+						+ "Equip it. [action=inventory] again closes the pack."
 					),
 				]
 			)
@@ -446,7 +470,7 @@ func _on_damage_dealt(_damage: DamageContext, target: Node, _applied_hp: float) 
 							"Ha! Now you're remembering. But single pokes won't scare anything on this island.",
 							"Your Dagger chains: three quick cuts, then a heavy finisher. The trick is rhythm.",
 							(
-								"Click [key=mouse_left] again while the last cut is still swinging. "
+								"Press [action=normal_attack] again while the last cut is still swinging. "
 								+ "Wait too long and the chain starts over."
 							),
 							"Land the whole chain on the scarecrow. Cut, cut, cut, FINISHER!",
@@ -484,18 +508,18 @@ func _finish_combo_lesson() -> void:
 		[
 			"HA! Straw everywhere! THAT is a finisher, rookie.",
 			(
-				"Remember the beat. Click, click, click, and commit to the last one. It hits "
+				"Remember the beat. Strike, strike, strike, and commit to the last one. It hits "
 				+ "hardest, but it needs a heartbeat to wind up."
 			),
 			"Before we go on, let's run through everything I taught you. Eyes up, rookie.",
 			(
-				"[key=w][key=a][key=s][key=d] to walk, and [key=shift] to dash out of "
-				+ "trouble. [key=mouse_left] to attack, clicking again before each cut ends "
+				"[action=up][action=left][action=down][action=right] to walk, and [action=dash] to dash out of "
+				+ "trouble. [action=normal_attack] to attack, striking again before each cut ends "
 				+ "to chain the combo."
 			),
 			(
-				"Hold [key=r] to ready a potion, release it on the bottle you want, then "
-				+ "[key=f] to drink. [key=tab] opens your pack and your weapons."
+				"Hold [action=swap_potion] to ready a potion, release it on the bottle you want, then "
+				+ "[action=potion] to drink. [action=inventory] opens your pack and your weapons."
 			),
 			"I scribbled it all in the corner of your screen, in case that bump on your head wins.",
 			(

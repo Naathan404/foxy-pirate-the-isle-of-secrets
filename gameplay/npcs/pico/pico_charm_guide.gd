@@ -23,16 +23,28 @@ const HINT_ACCENT_COLOR := Color(0.91, 0.75, 0.48)
 const HINT_BACKGROUND := Color(0.12, 0.08, 0.1, 0.94)
 ## Pico's line about sockets, by how many Foxy has open.
 const SOCKET_LINES := {
-	1: "You've got one socket open, on Q. More can open later: E first, then [key=space].",
-	2: "You've got two sockets open, Q and E. A third, [key=space], can open later.",
-	3: "You've got three sockets: Q, E and [key=space]. One Charm each, each on its own key.",
+	1:
+	(
+		"You've got one socket open, on [action=charm_slot_q]. More can open later: "
+		+ "[action=charm_slot_e] first, then [action=charm_slot_space]."
+	),
+	2:
+	(
+		"You've got two sockets open, [action=charm_slot_q] and [action=charm_slot_e]. "
+		+ "A third, [action=charm_slot_space], can open later."
+	),
+	3:
+	(
+		"You've got three sockets: [action=charm_slot_q], [action=charm_slot_e] "
+		+ "and [action=charm_slot_space]. One Charm each, each on its own key."
+	),
 }
-const HINT_EQUIP := 'PICO:  Click the %s, then press "Equip to Q".'
-const HINT_CLOSE := "PICO:  That's it! Press Tab to close your bag."
+const HINT_EQUIP := 'PICO:  Click the %s, then press "Equip to %s".'
+const HINT_CLOSE := "PICO:  That's it! Press %s to close your bag."
 const OBJECTIVE_TITLE := "FIRST CHARM"
 const OBJECTIVE_TEXT := "Open your bag, go to Charms and equip the %s. Then close the bag."
-const OBJECTIVE_KEY := "[key=tab] Open / close bag"
-const REMINDER := "Press [key=tab], rookie. Charms page, pick the %s, then Equip. I'll wait."
+const OBJECTIVE_KEY := "[action=inventory] Open / close bag"
+const REMINDER := "Press [action=inventory], rookie. Pick the %s in Charms, then Equip."
 
 @export var room: BaseRoom
 @export var player: Player
@@ -164,8 +176,8 @@ func _explain_charms() -> void:
 			),
 			(
 				(
-					"Open your bag with [key=tab], flip to the Charms page, pick the %s and equip "
-					+ "it to Q. Then close the bag."
+					"Open your bag with [action=inventory], flip to the Charms page, pick the %s and equip "
+					+ "it to [action=charm_slot_q]. Then close the bag."
 				)
 				% charm.display_name
 			),
@@ -197,9 +209,9 @@ func _wait_for_equip() -> void:
 func _explain_grapple() -> void:
 	await _say(
 		[
-			"Snug as a barnacle! See it down in the corner of your eye? That's your Q socket.",
+			"Snug as a barnacle! See the [action=charm_slot_q] socket in the corner?",
 			(
-				"Press Q to hurl the anchor where your cursor points. Small foes get reeled in "
+				"Press [action=charm_slot_q] to hurl the anchor. Small foes get reeled in "
 				+ "and stunned. Against big ones, or solid rock, it pulls YOU."
 			),
 			(
@@ -229,7 +241,10 @@ func _on_state_changed(state: int) -> void:
 
 
 func _on_loadout_changed(_socket_id: int, _charm_id: StringName) -> void:
-	_show_hint(HINT_CLOSE if _is_equipped() else HINT_EQUIP % charm.display_name)
+	if _is_equipped():
+		_show_hint(HINT_CLOSE % InventoryMenuFormat.action_key(&"inventory"))
+	else:
+		_show_equip_hint()
 
 
 ## One line over the open bag; Pico's own panel sits underneath the menu.
@@ -254,7 +269,11 @@ func _build_hint() -> void:
 	_hint.add_theme_font_size_override("font_size", HINT_FONT_SIZE)
 	_hint.add_theme_color_override("font_color", HINT_TEXT_COLOR)
 	_hint_layer.add_child(_hint)
-	_show_hint(HINT_EQUIP % charm.display_name)
+	_show_equip_hint()
+
+
+func _show_equip_hint() -> void:
+	_show_hint(HINT_EQUIP % [charm.display_name, InventoryMenuFormat.action_key(&"charm_slot_q")])
 
 
 ## Re-centres the line along the bottom edge, sized to its new text.
