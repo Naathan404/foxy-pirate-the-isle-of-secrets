@@ -30,11 +30,21 @@ var _debug_checks: Dictionary[StringName, CheckBox] = {}
 	$FloraVein,
 	$GaleVein,
 ]
+@onready var _interactions: Array[NpcInteractionArea] = [
+	$EmberInteraction,
+	$TideInteraction,
+	$FloraInteraction,
+	$GaleInteraction,
+]
 
 
 func _ready() -> void:
 	for ring: Sprite3D in _rings:
 		_ring_rest_heights.append(ring.position.y)
+	for index: int in KEY_IDS.size():
+		_interactions[index].interaction_requested.connect(
+			_on_interaction_requested.bind(KEY_IDS[index])
+		)
 	GameManager.stone_table_key_changed.connect(_on_key_changed)
 	_refresh_state()
 	if DEVELOPMENT_TOOLS.available():
@@ -61,6 +71,7 @@ func _refresh_state() -> void:
 		_rings[index].visible = placed
 		_veins[index].visible = placed
 		_surface_glows[index].visible = placed
+		_interactions[index].set_interaction_enabled(not placed)
 		if _debug_checks.has(key_id):
 			_debug_checks[key_id].set_pressed_no_signal(placed)
 
@@ -85,6 +96,11 @@ func _mount_debug_controls() -> void:
 func _on_key_changed(key_id: StringName, _placed: bool) -> void:
 	if KEY_IDS.has(key_id):
 		_refresh_state()
+
+
+func _on_interaction_requested(_interactor: Player, key_id: StringName) -> void:
+	if not GameManager.has_stone_table_key(key_id):
+		GameManager.set_stone_table_key(key_id, true)
 
 
 func _on_debug_toggled(placed: bool, key_id: StringName) -> void:

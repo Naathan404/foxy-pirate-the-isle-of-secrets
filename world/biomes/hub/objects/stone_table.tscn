@@ -15,6 +15,7 @@
 [ext_resource type="Texture2D" uid="uid://cor0qx2nov0yf" path="res://assets/sprites/biomes/hub/stone_table/surface_glow_tide.png" id="13_tide_surface"]
 [ext_resource type="Texture2D" uid="uid://tspluu2i2sj1" path="res://assets/sprites/biomes/hub/stone_table/surface_glow_flora.png" id="14_flora_surface"]
 [ext_resource type="Texture2D" uid="uid://bieq26alt8b5b" path="res://assets/sprites/biomes/hub/stone_table/surface_glow_gale.png" id="15_gale_surface"]
+[ext_resource type="Script" path="res://gameplay/npcs/base/npc_interaction_area.gd" id="16_interaction"]
 
 [sub_resource type="StandardMaterial3D" id="Material_base"]
 albedo_color = Color(0.3, 0.29, 0.28, 1)
@@ -133,6 +134,10 @@ size = Vector2(1.693, 1.693)
 height = 1.0
 radius = 3.5
 
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_key_interaction"]
+height = 2.2
+radius = 1.35
+
 [node name="StoneTable" type="Node3D" unique_id=121863810]
 transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 0, 0, 0)
 script = ExtResource("2_script")
@@ -229,6 +234,54 @@ billboard = 1
 no_depth_test = true
 render_priority = 3
 texture = ExtResource("7_gale_ring")
+
+[node name="EmberInteraction" type="Area3D" parent="."]
+position = Vector3(0, 0, -3.9)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("16_interaction")
+prompt_text = "Place Ember Key"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EmberInteraction"]
+position = Vector3(0, 1.1, 0)
+shape = SubResource("CylinderShape3D_key_interaction")
+
+[node name="TideInteraction" type="Area3D" parent="."]
+position = Vector3(3.9, 0, -0.2)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("16_interaction")
+prompt_text = "Place Tide Key"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TideInteraction"]
+position = Vector3(0, 1.1, 0)
+shape = SubResource("CylinderShape3D_key_interaction")
+
+[node name="FloraInteraction" type="Area3D" parent="."]
+position = Vector3(-3.9, 0, -0.2)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("16_interaction")
+prompt_text = "Place Flora Key"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FloraInteraction"]
+position = Vector3(0, 1.1, 0)
+shape = SubResource("CylinderShape3D_key_interaction")
+
+[node name="GaleInteraction" type="Area3D" parent="."]
+position = Vector3(0, 0, 3.9)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("16_interaction")
+prompt_text = "Place Gale Key"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GaleInteraction"]
+position = Vector3(0, 1.1, 0)
+shape = SubResource("CylinderShape3D_key_interaction")
 
 [node name="MovementBody" type="StaticBody3D" parent="." unique_id=1629129095]
 collision_mask = 0
