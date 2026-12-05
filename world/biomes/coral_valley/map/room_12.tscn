@@ -25,6 +25,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
 [ext_resource type="Texture2D" uid="uid://d2a1nxpi3fbfd" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_12_shore.png" id="shore_texture"]
 [ext_resource type="PackedScene" path="res://gameplay/enemies/coral_skeleton/elite_coral_skeleton.tscn" id="tide_elite_skeleton"]
+[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
 [ext_resource type="PackedScene" uid="uid://cc1ru3vys4du" path="res://gameplay/enemies/coral_skeleton/coral_skeleton.tscn" id="tide_skeleton"]
 [ext_resource type="PackedScene" uid="uid://f5db4eqg3ocu" path="res://world/objects/treasure_chest.tscn" id="treasure_chest"]
 
@@ -449,6 +450,8 @@ script = ExtResource("raid_lockdown")
 room = NodePath("../..")
 stages = [NodePath("../Stage")]
 gates = [NodePath("../../RaidGateWest")]
+start_title = "THE HOARD WAKES"
+start_subtitle = "The gate slams shut. Its keepers rise."
 
 [node name="RoomDarkness" type="MeshInstance3D" parent="." index="11" unique_id=1321087645]
 editor_description = "Hidden treasure cave: the violet dark closes in around the chest island. World-space darkness: a full-screen pass that darkens each pixel by its distance from the island (arena_darkness.gdshader). Tune inner_radii, fade_meters, max_darkness on the material."
@@ -456,6 +459,12 @@ material_override = SubResource("RoomDarknessMaterial")
 cast_shadow = 0
 custom_aabb = AABB(-500, -500, -500, 1000, 1000, 1000)
 mesh = SubResource("RoomDarknessQuad")
+
+[node name="Announcement" type="Node" parent="."]
+script = ExtResource("announcement")
+title = "BONE HOARD"
+subtitle = "The dead still guard their gold."
+accent = Color(0.74, 0.56, 1, 1)
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

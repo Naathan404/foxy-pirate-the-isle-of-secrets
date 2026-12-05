@@ -28,6 +28,12 @@ static func timeline(directory: String, rumor: String) -> String:
 	return directory.path_join("rumor_%s.dtl" % rumor)
 
 
+## Whether the rumor quest `quest_id` was passed on by an NPC.
+static func was_heard(session: Node, quest_id: StringName) -> bool:
+	var rumor := String(quest_id).trim_prefix(QUEST_PREFIX)
+	return session.has_story_flag(StringName(HEARD_PREFIX + rumor))
+
+
 static func mark_heard(session: Node, rumor: String) -> void:
 	session.set_story_flag(StringName(HEARD_PREFIX + rumor))
 	session.story_quests.refresh()

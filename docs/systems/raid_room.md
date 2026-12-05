@@ -2,7 +2,7 @@
 
 Phòng Raid là phòng mà khi Foxy đi vào, cửa ra bị chặn và quái trồi từ dưới đất lên theo
 từng đợt có kịch bản. Dọn hết đợt cuối thì cửa mở lại và (tùy chọn) rương thưởng xuất hiện.
-Code nằm trong `world/gimmick/raid/`. Phòng Raid của Coral Valley: `room_01` (một hai đợt đều theo thủy triều, không thưởng), `room_02` (ba đợt xen kẽ đất và sóng, rương `raid_chest_small.tscn` 5–8 vàng và 1 bình máu nhỏ), `room_10` (Rừng Dừa, 2 đợt, không thưởng), `room_16` (Xác Tàu Neo, 4 đợt), `room_18` (hai đảo và phà), `room_22` (Đập Thủy Triều, có cần xả triều). Cả bốn dùng biển đỏ `red_tide` để báo trước "vào là bị nhốt". Phần thưởng là rương `raid_chest.tscn` (8–13 vàng) hoặc rương riêng của phòng; để trống `reward_chest_scene` thì dọn xong chỉ mở cửa (`room_10`).
+Code nằm trong `world/gimmick/raid/`. Phòng Raid của Coral Valley: `room_01` (hai đợt trồi lên ngay trong lúc triều chạy, không thưởng), `room_02` (ba đợt xen kẽ đất và sóng, rương `raid_chest_small.tscn` 5–8 vàng và 1 bình máu nhỏ), `room_10` (Rừng Dừa, 2 đợt, không thưởng), `room_16` (Xác Tàu Neo, 4 đợt), `room_18` (hai đảo và phà), `room_22` (Đập Thủy Triều, có cần xả triều). Cả bốn dùng biển đỏ `red_tide` để báo trước "vào là bị nhốt". Phần thưởng là rương `raid_chest.tscn` (8–13 vàng) hoặc rương riêng của phòng; để trống `reward_chest_scene` thì dọn xong chỉ mở cửa (`room_10`).
 
 ## Luồng chơi
 
@@ -75,7 +75,7 @@ nước dâng; nếu triều đang chạy thì đợt tới cùng lần rút đ�
 Mặc định tắt. Thời gian chờ bằng cảnh báo + dâng + đầy + rút của triều trong phòng, chia cho
 `tide_speed_while_fighting`. Khác với `TideWaveDirector`, trận này không đánh lại sau khi nghỉ.
 Triều chạy lần lượt (`sequential_zones`) thì làn nào rút trước mang đợt đó tới.
-Phòng mẫu: `room_01` (chỉ sóng), `room_02` (sóng xen đất).
+Phòng mẫu: `room_02` (sóng xen đất).
 
 ## Nhịp trận
 
@@ -97,7 +97,7 @@ Phòng mẫu: `room_01` (chỉ sóng), `room_02` (sóng xen đất).
 | `RaidGroundSpawner` | `raid_ground_spawner.gd` | Chạy một `RaidWave` trên một mặt đất: rung, nứt, trồi lên. Kế thừa `FlatTideEnemySpawner` để dùng lại kiểm tra mặt đất, mép đảo và chồng lấn. |
 | `RaidWave` | `raid_wave.gd` | Resource: `intent` (ghi chú thiết kế), `lead_in_seconds`, `spawns`. |
 | `RaidSpawnSpec` | `raid_spawn_spec.gd` | Resource cho một con quái: `scene`, `is_elite`, `anchor` (`PLAYER` / `ISLAND_CENTER`), `offset_meters` (x = đông, y = nam), `delay_seconds`. |
-| `RaidLockdown` | `raid_lockdown.gd` | Luật của phòng: khóa cửa và dựng cổng khi stage có `locks_room` đang đánh; mở lại khi dọn xong; sinh rương khi mọi stage đã dọn. Phát `raid_cleared`. |
+| `RaidLockdown` | `raid_lockdown.gd` | Luật của phòng: khóa cửa và dựng cổng khi stage có `locks_room` đang đánh; mở lại khi dọn xong; sinh rương khi mọi stage đã dọn. Phát `raid_cleared`. `start_title` (để trống thì không hiện) là thẻ cảnh báo lúc cửa đóng. |
 | `RaidBoulderGate` | `raid_boulder_gate.tscn` | Ba tảng đá trồi lên/chìm xuống, kèm khối chặn (layer World). Đặt ở chỗ cầu tàu gặp đảo. |
 | `GroundBurstEffect` | `ground_burst_effect.tscn` | Hiệu ứng nứt đất (shader `ground_crack.gdshader`), sỏi nảy, đất phun, vòng sóng. Gán vào `spawn_effect_scene` của spawner. |
 

@@ -44,6 +44,7 @@ var _title: Label
 var _title_icon: TextureRect
 var _pin_icon: TextureRect
 var _description: Label
+var _source: Label
 var _steps: VBoxContainer
 var _reward: Label
 var _materials: Label
@@ -167,13 +168,15 @@ func _render_detail() -> void:
 	_title_icon.texture = ICONS.of_quest(quest, completed)
 	_pin_icon.visible = _quests.is_pinned(quest)
 	_description.text = quest.description
+	var source_note: String = _quests.get_source_note(quest)
+	_source.text = "" if source_note.is_empty() else "Source: " + source_note
 	_render_steps(quest, completed)
 	_reward.text = "" if quest.reward.is_empty() else "Reward: " + quest.reward
 	var materials := PackedStringArray()
 	if quest.id == FIRST_FORGE_ID and _quests.get_status(quest) == ACTIVE:
 		materials = QUEST_MATERIALS.describe(get_node("/root/GameManager").player as Player)
 	_materials.text = "\n".join(materials)
-	for label: Label in [_reward, _materials]:
+	for label: Label in [_source, _reward, _materials]:
 		label.visible = not label.text.is_empty()
 	_track.text = UNTRACK_TEXT if _quests.is_pinned(quest) else TRACK_TEXT
 
@@ -243,6 +246,7 @@ func _build() -> void:
 	_pin_icon = ICONS.picture(ICONS.TRACKED, TITLE_ICON_PIXELS)
 	title_row.add_child(_pin_icon)
 	_description = _wrapped(_detail, &"BodyLabel", 0)
+	_source = _wrapped(_detail, &"MutedLabel", STEP_FONT_SIZE)
 	_steps = VBoxContainer.new()
 	_steps.add_theme_constant_override("separation", 4)
 	_detail.add_child(_steps)

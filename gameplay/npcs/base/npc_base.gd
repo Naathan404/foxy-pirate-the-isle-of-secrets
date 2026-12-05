@@ -16,6 +16,7 @@ enum InitialFacing {
 }
 
 const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
+const DIALOGUE_LAYOUT_WARMUP := preload("res://gameplay/ui/dialogue_layout_warmup.gd")
 const DIALOGUE_LAYOUT_KEEP_HIDDEN := 1
 
 @export_group("Initial State")
@@ -66,18 +67,10 @@ func _prepare_dialogue_resources() -> void:
 	var dialogic := _get_dialogic()
 	if dialogic == null or not is_instance_valid(get_npc_data()):
 		return
-	ProjectSettings.set_setting("dialogic/layout/default_style", UI_STYLES.DIALOGUE_STYLE_PATH)
-	ProjectSettings.set_setting("dialogic/layout/end_behaviour", DIALOGUE_LAYOUT_KEEP_HIDDEN)
 	for timeline_path in _get_dialogue_preload_paths():
 		if not timeline_path.is_empty() and ResourceLoader.exists(timeline_path):
 			ResourceLoader.load_threaded_request(timeline_path)
-	var styles: Node = dialogic.call(&"get_subsystem", "Styles")
-	if not is_instance_valid(styles) or dialogic.get("current_timeline") != null:
-		return
-	styles.call(&"preload_style", UI_STYLES.DIALOGUE_STYLE_PATH)
-	var layout := styles.call(&"change_style", UI_STYLES.DIALOGUE_STYLE_PATH) as Node
-	if is_instance_valid(layout) and layout.has_method(&"hide"):
-		layout.call(&"hide")
+	DIALOGUE_LAYOUT_WARMUP.prepare(dialogic)
 
 
 func _get_dialogue_preload_paths() -> Array[String]:

@@ -15,6 +15,8 @@ extends MeshInstance3D
 ## The vertices are stored in this node's space and recomputed every frame, so the node's own scale
 ## does not change the width (Unity trails ignore the transform scale too).
 
+const EDITOR_INTERFACE_SINGLETON := "EditorInterface"
+
 ## Seconds a point lives (Unity Time).
 @export var time := 5.0
 ## Distance the node must travel before a new point is recorded (Unity Min Vertex Distance).
@@ -82,8 +84,11 @@ func _sample_c(arr: PackedColorArray, t: float) -> Color:
 
 
 func _camera() -> Camera3D:
-	if Engine.is_editor_hint():
-		var vp = EditorInterface.get_editor_viewport_3d(0)
+	# EditorInterface is absent from exported builds, so a direct reference fails to parse
+	# there; look the editor singleton up by name instead.
+	if Engine.is_editor_hint() and Engine.has_singleton(EDITOR_INTERFACE_SINGLETON):
+		var editor_interface := Engine.get_singleton(EDITOR_INTERFACE_SINGLETON)
+		var vp: SubViewport = editor_interface.call("get_editor_viewport_3d", 0)
 		return vp.get_camera_3d() if vp else null
 	return get_viewport().get_camera_3d()
 

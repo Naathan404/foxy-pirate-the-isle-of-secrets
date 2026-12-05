@@ -59,6 +59,7 @@
 [ext_resource type="Script" uid="uid://cbnq43pyx4xi2" path="res://world/biomes/hub/ground/hub_terrain.gd" id="terrain_script"]
 [ext_resource type="PackedScene" uid="uid://bt18ui53kscd7" path="res://gameplay/npcs/master_tortuga/master_tortuga_npc.tscn" id="tortuga"]
 [ext_resource type="Resource" uid="uid://bvoqa3jh1wods" path="res://data/buildings/water_pillar.tres" id="water_pillar"]
+[ext_resource type="PackedScene" path="res://world/biomes/hub/objects/hub_wayfinding_sign.tscn" id="wayfinding_sign"]
 [ext_resource type="Resource" path="res://data/buildings/wind_pillar.tres" id="wind_pillar"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_kxsbu"]
@@ -79,7 +80,7 @@ size = Vector3(6, 1, 6)
 [sub_resource type="BoxShape3D" id="BoxShape3D_coral_trigger"]
 size = Vector3(1, 3, 15.185303)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_8b1x4"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hkxpt"]
 resource_local_to_scene = true
 shader = ExtResource("5_vmhto")
 shader_parameter/exposure = 1.00000002375
@@ -202,7 +203,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68.73526, 0, 66)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70.724815, 0, -66)
 
 [node name="Vintage" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1766076537, 1300233738) index="0" unique_id=1611482802]
-material = SubResource("ShaderMaterial_8b1x4")
+material = SubResource("ShaderMaterial_hkxpt")
 
 [node name="WindAndLeaves" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1766076537, 1300233738) index="1" unique_id=1448896067]
 leaf_count = 40
@@ -222,27 +223,21 @@ emitting = false
 
 [node name="TrainingDummy1" parent="TrainingYard" index="0" unique_id=1584775080 instance=ExtResource("dummy")]
 transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -6, 0, -25)
-damage_popup_height = 3.0
 
 [node name="TrainingDummy2" parent="TrainingYard" index="1" unique_id=516338446 instance=ExtResource("dummy")]
 transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 6, 0, -25)
-damage_popup_height = 3.0
 
 [node name="TrainingDummy3" parent="TrainingYard" index="2" unique_id=313804058 instance=ExtResource("dummy")]
 transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -10, 0, -30)
-damage_popup_height = 3.0
 
 [node name="TrainingDummy4" parent="TrainingYard" index="3" unique_id=1859718616 instance=ExtResource("dummy")]
 transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 10, 0, -30)
-damage_popup_height = 3.0
 
 [node name="TrainingDummy5" parent="TrainingYard" index="4" unique_id=178197188 instance=ExtResource("dummy")]
 transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -6, 0, -35)
-damage_popup_height = 3.0
 
 [node name="TrainingDummy6" parent="TrainingYard" index="5" unique_id=2085656867 instance=ExtResource("dummy")]
 transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 6, 0, -35)
-damage_popup_height = 3.0
 
 [node name="EastRoad" type="Node3D" parent="." index="8" unique_id=1224205489]
 
@@ -334,21 +329,15 @@ light_color = Color(0.35, 0.65, 1, 1)
 light_energy = 5.0
 omni_range = 8.0
 
-[node name="CoralSign" parent="Landmarks" index="7" unique_id=1723657408 instance=ExtResource("placeholder")]
+[node name="CoralSign" parent="Landmarks" index="7" unique_id=1723657408 instance=ExtResource("wayfinding_sign")]
+process_priority = 150
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.5, 0, -5.5)
-title = "→ Coral Valley"
-footprint_meters = Vector2(0.4, 0.4)
-height_meters = 1.2
-tint = Color(0.86, 0.72, 0.5, 1)
-blocks_movement = false
+primary_text = "Coral Valley →"
 
-[node name="SilasSign" parent="Landmarks" index="8" unique_id=1900780862 instance=ExtResource("placeholder")]
+[node name="SilasSign" parent="Landmarks" index="8" unique_id=1900780862 instance=ExtResource("wayfinding_sign")]
+process_priority = 150
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.5, 0, -11)
-title = "Lều Silas ↑"
-footprint_meters = Vector2(0.4, 0.4)
-height_meters = 1.2
-tint = Color(0.86, 0.72, 0.5, 1)
-blocks_movement = false
+primary_text = "Silas's Black Market ↑"
 
 [node name="GrassPillar" parent="Landmarks" index="9" unique_id=1639269448 instance=ExtResource("site")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, 0, -4.5)
@@ -665,7 +654,7 @@ disabled = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -1.5)
 
 [node name="LandingLantern" parent="WreckPath" index="1" unique_id=426721101 instance=ExtResource("lantern")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.6, 0.25075865, 27)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.530087, 0.25075865, 33.826317)
 
 [node name="WreckGrass1" parent="WreckPath" index="2" unique_id=241789987 instance=ExtResource("coastal_grass_tall_01")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 0, 22.5)
@@ -677,7 +666,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, 29)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.8, 0, 22)
 
 [node name="WreckPine" parent="WreckPath" index="5" unique_id=110534346 instance=ExtResource("pine_tree_wide")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.6, 0, 32.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.625498, 0, 26.2626)
 
 [node name="WreckGrass4" parent="WreckPath" index="6" unique_id=1736380944 instance=ExtResource("coastal_grass_tall_02")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, 38)
@@ -752,6 +741,68 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 55.5
 script = ExtResource("guide_arrow")
 unlock_flag = &"pico_cove_completed"
 destination_scene = "res://world/biomes/coral_valley/map/room_00.tscn"
+
+[node name="Wayfinding" type="Node3D" parent="." index="20" unique_id=533729170]
+editor_description = "Shared wooden signs at junctions. Visual only; keep entrances unobstructed."
+
+[node name="Arrival" parent="Wayfinding" index="0" unique_id=1164323930 instance=ExtResource("wayfinding_sign")]
+process_priority = 150
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.847093, 0, 20.775415)
+primary_text = "Plaza ↑"
+secondary_text = "Campfire ↗"
+
+[node name="NorthJunction" parent="Wayfinding" index="1" unique_id=356477522 instance=ExtResource("wayfinding_sign")]
+process_priority = 150
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.7340202, 0, -14.122536)
+primary_text = "Training Yard ↑"
+secondary_text = "Smithy Mountain ↑"
+
+[node name="WestJunction" parent="Wayfinding" index="2" unique_id=1564102520 instance=ExtResource("wayfinding_sign")]
+process_priority = 150
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.7700815, 0, -4.1349573)
+primary_text = "Silas's Black Market ←"
+secondary_text = "Misty Swamp ←"
+
+[node name="EastJunction" parent="Wayfinding" index="3" unique_id=738483919 instance=ExtResource("wayfinding_sign")]
+process_priority = 150
+transform = Transform3D(0.99998415, 0.0020415273, -0.005247018, -0.0020408446, 0.9999979, 0.00013548652, 0.0052472833, -0.00012477823, 0.99998623, 16.067226, 0, -4.818701)
+primary_text = "Tortuga's Forge →"
+secondary_text = "Coral Valley →"
+
+[node name="SouthJunction" parent="Wayfinding" index="4" unique_id=756962584 instance=ExtResource("wayfinding_sign")]
+process_priority = 150
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.16658, 0, 14.163641)
+primary_text = "Madam Croak ↓"
+secondary_text = "Frostwind Graveyard ↓"
+
+[node name="ForgeBranch" parent="Wayfinding" index="5" unique_id=296314511 instance=ExtResource("wayfinding_sign")]
+process_priority = 150
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.505463, 0, -5)
+primary_text = "Tortuga's Forge ↑"
+
+[node name="GroveBranch" parent="Wayfinding" index="6" unique_id=1129389276 instance=ExtResource("wayfinding_sign")]
+process_priority = 150
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.64231, 0, 3.767292)
+primary_text = "Castaway Grove ↓"
+secondary_text = "Coral Valley →"
+
+[node name="LavaApproach" parent="Wayfinding" index="7" unique_id=2063709257 instance=ExtResource("wayfinding_sign")]
+process_priority = 150
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0446866, 0, -46.507008)
+primary_text = "Smithy Mountain ↑"
+secondary_text = "Plaza ↓"
+
+[node name="SwampApproach" parent="Wayfinding" index="8" unique_id=440101294 instance=ExtResource("wayfinding_sign")]
+process_priority = 150
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.92221, 0, 4.5)
+primary_text = "Misty Swamp ←"
+secondary_text = "Plaza →"
+
+[node name="IceApproach" parent="Wayfinding" index="9" unique_id=64140692 instance=ExtResource("wayfinding_sign")]
+process_priority = 150
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, 45.965412)
+primary_text = "Frostwind Graveyard ↓"
+secondary_text = "Plaza ↑"
 
 [editable path="Exits/RightPath"]
 [editable path="Exits/RightPath/SceneChangeTrigger"]

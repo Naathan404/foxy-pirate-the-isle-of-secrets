@@ -135,7 +135,7 @@ cuối: móc + triều + quái) → `07` Trại Cuối Bờ (lửa trại và Si
 | Phòng | Kiểu nền | Vai trò | Ý đồ chính | Cửa |
 | --- | --- | --- | --- | --- |
 | `room_00` | Medium | Lửa trại 1 | Điểm vào từ Hub, an toàn | trái: Hub, phải: `01` |
-| `room_01` | Small | Dạy thủy triều, raid đầu tiên | Lần đầu vào bị đá chặn; hai đợt do triều rút gọi ra | trái `00`, phải `02`, trên `09` |
+| `room_01` | Small | Dạy thủy triều, raid đầu tiên | Lần đầu vào bị đá chặn; hai đợt trồi lên ngay, không chờ triều | trái `00`, phải `02`, trên `09` |
 | `room_02` | Medium | Phục kích theo triều, raid | Lần đầu vào bị nhốt, 3 đợt xen kẽ đất và sóng | trái `01`, phải `03`, dưới `17` |
 | `room_03` | Small, 2 mảnh | Dạy cần gạt | Hai bệ ghép thành cầu qua lạch; cần trên bệ gọi bệ kia; Barrel bắn vào đường cầu | trái `02`, phải `04`, trên `10` |
 | `room_04` | 2 đảo | Câu đố bệ xoay | +3 / −2 bước trên vòng 8 điểm dừng; cặp cần trên bệ giữa | trái `03`, phải `05`, trên `11`, dưới `19` |
@@ -233,13 +233,14 @@ ngang đường mòn trái–phải. Nhịp ngắn (nghỉ 6 s, dâng 4 s, đầ
 cả vòng ngay khi bước vào: viền đỏ báo, sóng tới đẩy lùi, triều rút.
 
 **Lần đầu vào phòng bị nhốt** (Raid, `coral_valley_room_01_cleared`). Khi Foxy đi sâu vào đảo, đá
-chặn cả ba cầu tàu (tây, đông, bắc; đặt ở đoạn cầu hẹp 6 m). Mọi quái đều do **triều rút gọi
-ra**. Trong trận triều chạy nhanh ×2,2, và đợt 2 được gọi khi đợt 1 còn 1 con.
+chặn cả ba cầu tàu (tây, đông, bắc; đặt ở đoạn cầu hẹp 6 m). Quái **trồi từ cát ngay khi trận
+bắt đầu** (khoảng 1 giây), không chờ triều rút để người chơi không bị hụt nhịp. Trong trận triều
+vẫn chạy nhanh ×2,2, và đợt 2 được gọi khi đợt 1 còn 1 con.
 
-| Đợt (theo sóng) | Ý đồ | Quái |
+| Đợt | Ý đồ | Quái |
 | --- | --- | --- |
-| 1 | Làm quen: hai con cua yếu trên cát vừa lộ | Crab (tâm, −5/−3, 0 s), Crab (tâm, 5/−3, 0,25 s) |
-| 2 | Thêm loại mới | Hermit Crab (tâm, 0/−6, 0 s), Crab (tâm, 4/−1, 0,3 s) |
+| 1 | Làm quen: hai con cua, mỗi bên đường mòn một con | Crab (tâm, −5/−3, 0 s), Crab (tâm, 5/−3, 0,25 s) |
+| 2 | Tiếp viện, một con sau lưng | Crab (tâm, 0/−6, 0 s), Crab (tâm, 4/−1, 0,3 s), Crab (Foxy, 0/6, 0,6 s) |
 
 Dọn xong thì cầu mở, không có rương, trận không lặp lại trong lượt chơi và triều trở về tốc độ
 thường. Chết giữa trận thì lần sau đánh lại từ đợt 1.
@@ -248,7 +249,7 @@ thường. Chết giữa trận thì lần sau đánh lại từ đợt 1.
 
 Hai làn triều trái và phải lần lượt dâng. **Lần đầu vào phòng bị nhốt** (Raid,
 `coral_valley_room_02_cleared`): đá chặn ba cầu tàu (tây, đông, nam). Ba đợt xen kẽ quái chui
-từ đất và quái do triều rút gọi ra, khó hơn `room_01` (6 quái, 1 elite, so với 4 quái
+từ đất và quái do triều rút gọi ra, khó hơn `room_01` (6 quái, 1 elite, so với 5 quái
 thường). Chỉ dùng hai họ **Crab và Hermit Crab**. Trong trận triều chạy nhanh ×1,7. Đợt
 từ đất chỉ ra khi đã dọn sạch; đợt theo sóng được gọi khi còn 1 quái. Làn nào rút trước thì
 mang quái tới. Triều của phòng dâng 4,5 s, đầy 3 s, rút 4,5 s ở tốc độ
@@ -290,6 +291,10 @@ Rương và hai Barrel thường ở đảo phải.
 
 Cơ chế (đã chạy thử bằng Foxy thật):
 
+- Khi Foxy vào vùng cần gạt và quỹ đạo bệ, camera chuyển trong 0,8 s sang toàn cảnh
+  quanh bệ giữa, với khoảng cách bằng 1,4 lần bình thường, bệ giữa nằm giữa màn hình; rời vùng thì trở lại theo Foxy.
+  `PuzzleCameraArea` trong scene giữ vùng kích hoạt, điểm nhìn và thông số chuyển cảnh.
+  Toàn cảnh không bị `CameraBounds` kéo lệch. Góc camera/FOV không đổi; camera hội thoại và kỹ năng được ưu tiên hơn toàn cảnh này.
 - Bệ xoay đi vòng 8 điểm dừng quanh bệ giữa theo chiều kim đồng hồ nhìn từ camera:
   Đông (0, chỗ bắt đầu), Đông Nam, Nam, Tây Nam, Tây (4), Tây Bắc, Bắc, Đông Bắc. Đứng trên bệ
   thì được chở theo.
@@ -357,6 +362,9 @@ san hô nứt có vệt sáng (`DestructibleProp`, nhiều máu) chắn cầu t�
 tàu lộ ra và lối sang phòng ẩn `12` mở, nhớ suốt lượt chơi.
 
 ### room_12 Hang Kho Báu (ẩn)
+
+Vào phòng hiện thẻ tên **BONE HOARD** ("The dead still guard their gold."); phá rương thì hiện thẻ
+đỏ **THE HOARD WAKES** đúng lúc cổng đá dựng lên (`RaidLockdown.start_title`).
 
 Biển tím (không dùng biển đỏ vì vào phòng chưa bị nhốt). Rương lớn ở cuối bãi là phần thưởng
 (bản vẽ Harpoon, 30–50 vàng). **Phá rương** thì đất rung, cổng đá chặn cầu tàu tây và trận

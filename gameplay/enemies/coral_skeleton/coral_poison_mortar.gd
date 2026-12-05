@@ -5,7 +5,11 @@ const VFX := preload("res://gameplay/enemies/coral_skeleton/coral_skeleton_vfx.t
 const POISON_CLOUD_SCRIPT := preload(
 	"res://gameplay/enemies/coral_skeleton/coral_poison_cloud.gd"
 )
+const GLOW := preload("res://gameplay/enemies/coral_skeleton/coral_glow.tres")
 const SHADOW_OFFSET := 0.025
+## The lobbed bomb is bigger than a straight shot, and so are its tail and glow.
+const TRAIL_WIDTH_SCALE := 1.4
+const GLOW_SCALE := 1.5
 
 var _source: Node
 var _source_team: int = CombatTeams.ENEMY
@@ -24,7 +28,7 @@ var _detonated: bool = false
 var _mesh: MeshInstance3D
 var _shadow: MeshInstance3D
 var _landing_ring: MeshInstance3D
-var _trail: GPUParticles3D
+var _trail: CoralTrail
 var _hitbox: HitBox
 
 
@@ -77,16 +81,23 @@ func _physics_process(delta: float) -> void:
 func _build_visuals() -> void:
 	var sphere_mat := StandardMaterial3D.new()
 	sphere_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	sphere_mat.albedo_color = Color(0.42, 0.72, 0.24, 1.0)
+	sphere_mat.albedo_color = Color(0.86, 1.0, 0.55, 1.0)
 	var sphere := SphereMesh.new()
-	sphere.radius = 0.28
-	sphere.height = 0.56
+	sphere.radius = 0.24
+	sphere.height = 0.48
 	sphere.material = sphere_mat
 	_mesh = MeshInstance3D.new()
 	_mesh.name = "Mesh"
 	_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_mesh.mesh = sphere
 	add_child(_mesh)
+
+	var glow := MeshInstance3D.new()
+	glow.name = "Halo"
+	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	glow.mesh = GLOW
+	glow.scale = Vector3.ONE * GLOW_SCALE
+	_mesh.add_child(glow)
 
 	var shadow_mat := StandardMaterial3D.new()
 	shadow_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -122,37 +133,12 @@ func _build_visuals() -> void:
 	add_child(_landing_ring)
 	_landing_ring.global_position = _target + Vector3.UP * 0.04
 
-	_trail = GPUParticles3D.new()
+	_trail = CoralTrail.new()
 	_trail.name = "Trail"
-	_trail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_trail.amount = 20
-	_trail.lifetime = 0.26
-	_trail.local_coords = false
-	_trail.visibility_aabb = AABB(Vector3(-4, -4, -4), Vector3(8, 8, 8))
-	var process := ParticleProcessMaterial.new()
-	process.direction = Vector3.ZERO
-	process.spread = 180.0
-	process.gravity = Vector3(0.0, 0.4, 0.0)
-	process.initial_velocity_min = 0.05
-	process.initial_velocity_max = 0.35
-	var gradient := Gradient.new()
-	gradient.set_color(0, Color(0.48, 0.76, 0.28, 0.9))
-	gradient.set_color(1, Color(0.22, 0.38, 0.14, 0.0))
-	var ramp := GradientTexture1D.new()
-	ramp.gradient = gradient
-	process.color_ramp = ramp
-	_trail.process_material = process
-	var trail_mat := StandardMaterial3D.new()
-	trail_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	trail_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	trail_mat.vertex_color_use_as_albedo = true
-	trail_mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	var quad := QuadMesh.new()
-	quad.material = trail_mat
-	quad.size = Vector2(0.24, 0.24)
-	_trail.draw_pass_1 = quad
+	_trail.width_scale = TRAIL_WIDTH_SCALE
+	# A whole ring of bombs flies at once.
+	_trail.distorts = false
 	add_child(_trail)
-	_trail.emitting = true
 
 
 func _build_hitbox() -> void:
@@ -203,9 +189,7 @@ func _detonate() -> void:
 		parent.add_child(cloud)
 		cloud.global_position = _target
 		if is_instance_valid(_trail):
-			_trail.emitting = false
-			_trail.reparent(parent, true)
-			get_tree().create_timer(_trail.lifetime + 0.1).timeout.connect(_trail.queue_free)
+			_trail.release(parent)
 	queue_free()
 
 

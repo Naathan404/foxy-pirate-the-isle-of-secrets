@@ -53,7 +53,7 @@ func _test_purchase_rejections() -> void:
 	_assert_equal(wallet.get_balance(), 5, "full inventory keeps gold")
 
 	var potion_inventory := _make_inventory(3)
-	potion_inventory.default_potion_capacity = 0
+	potion_inventory.default_healing_potion_capacity = 0
 	_assert_equal(
 		service.purchase(&"small_healing_potion", potion_inventory, _make_empty_wallet(), null),
 		MerchantTransactionService.Result.INSUFFICIENT_GOLD,
