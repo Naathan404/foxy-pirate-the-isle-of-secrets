@@ -30,6 +30,7 @@ func _ready() -> void:
 	hide()
 	set_process(false)
 	resized.connect(_update_pivot)
+	GameSettings.bindings_changed.connect(_refresh_key)
 	_update_pivot()
 
 

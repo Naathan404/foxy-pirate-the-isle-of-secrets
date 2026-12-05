@@ -75,6 +75,7 @@ func _ready() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.theme = UI_STYLES.MENU_THEME
 	_build_objective()
+	GameSettings.bindings_changed.connect(_render_objective)
 	_build_dialogue()
 	_build_floating_text()
 	if not starts_with_closed_eyes:
@@ -203,7 +204,7 @@ func set_objective(title: String, instruction: String, progress: String = "") ->
 
 
 func remind(text: String) -> void:
-	_reminder.text = INPUT_ICONS.with_key_images("Pico: " + text, KEY_HEIGHT_PIXELS)
+	_reminder.text = _format_input_hints("Pico: " + text)
 	_reminder_speech_seconds = _reminder.get_total_character_count() / TYPE_SPEED
 	_set_speech_active(not text.is_empty())
 
@@ -233,7 +234,7 @@ func _render_objective() -> void:
 		lines.append(_objective_detail)
 	if not _objective_progress.is_empty():
 		lines.append(_objective_progress)
-	_objective.text = INPUT_ICONS.with_key_images("\n".join(lines), KEY_HEIGHT_PIXELS)
+	_objective.text = _format_input_hints("\n".join(lines))
 	_objective_panel.visible = not lines.is_empty()
 	if _objective_panel.visible:
 		add_to_group(OBJECTIVE_GROUP)
@@ -256,12 +257,21 @@ func _is_watched_node_covered() -> bool:
 
 
 func _show_line() -> void:
-	var text := INPUT_ICONS.with_key_images(_lines[_line_index], KEY_HEIGHT_PIXELS)
+	var text := _format_input_hints(_lines[_line_index])
 	_body.text = FLOATING_WAVE % text if _floating else text
 	_letters = 0.0
 	_body.visible_characters = 0
 	_continue_hint.hide()
 	_set_speech_active(true)
+
+
+func _format_input_hints(text: String) -> String:
+	for action: StringName in GameSettings.ACTIONS:
+		var tag := "[action=%s]" % action
+		if tag in text:
+			var binding := InventoryMenuFormat.action_key(action)
+			text = text.replace(tag, INPUT_ICONS.binding_hint(binding, KEY_HEIGHT_PIXELS))
+	return INPUT_ICONS.with_key_images(text, KEY_HEIGHT_PIXELS)
 
 
 func _set_speech_active(active: bool) -> void:

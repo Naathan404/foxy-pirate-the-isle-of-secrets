@@ -1,0 +1,298 @@
+class_name SettingsMenu
+extends Control
+## Shared settings overlay. The caller retains ownership of the main or paused menu.
+
+signal closed
+
+enum Page { AUDIO, GRAPHICS, CONTROLS }
+
+const REVEAL_SECONDS := 0.32
+const PANEL_LIFT_PIXELS := 22.0
+const ROW_HEIGHT_PIXELS := 44.0
+const CONTROL_WIDTH_PIXELS := 208.0
+const SLIDER_WIDTH_PIXELS := 280.0
+const CAPTURING_TEXT := "Press an input  /  Esc to cancel"
+const DEFAULT_INFO := "Select a binding to change it. Escape returns to the menu."
+const DISPLAY_INFO := "Window mode and VSync are managed by your browser."
+const POP_SCALE := 0.97
+
+var _page := Page.AUDIO
+var _capture_action := &""
+var _binding_buttons: Dictionary[StringName, Button] = {}
+var _dragging_volume := false
+var _reveal: Tween
+
+@onready var _tabs: Array[Button] = [%Audio, %Graphics, %Controls]
+@onready var _paper: Control = %Paper
+@onready var _scroll: ScrollContainer = %Scroll
+@onready var _rows: VBoxContainer = %Rows
+@onready var _status: Label = %Status
+@onready var _back: Button = %Back
+@onready var _defaults: Button = %Defaults
+@onready var _ink: TextureRect = %Ink
+@onready var _heading: Label = %Heading
+@onready var _effects: Control = %Effects
+
+
+func _ready() -> void:
+	for index in _tabs.size():
+		var tab := _tabs[index]
+		_decorate_button(tab)
+		tab.pressed.connect(_show_page.bind(index))
+	_decorate_button(_back)
+	_decorate_button(_defaults)
+	_back.pressed.connect(close)
+	_defaults.pressed.connect(_reset_page)
+	hide()
+
+
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or not event.is_pressed() or event.is_echo():
+		return
+	if event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		if _capture_action != &"":
+			_cancel_capture()
+		else:
+			close()
+	elif _capture_action != &"" and (event is InputEventKey or event is InputEventMouseButton):
+		get_viewport().set_input_as_handled()
+		_capture(event)
+
+
+func open() -> void:
+	show()
+	_show_page(Page.AUDIO)
+	_tabs[Page.AUDIO].grab_focus()
+	_paper.pivot_offset = _paper.size * Vector2(0.5, 0.0)
+	_paper.scale = Vector2.ONE * POP_SCALE
+	_paper.offset_transform_position.y = PANEL_LIFT_PIXELS
+	_paper.modulate.a = 0.0
+	_set_ink(0.0)
+	_reveal = create_tween().set_parallel().set_ignore_time_scale(true)
+	_reveal.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_reveal.tween_method(_set_ink, 0.0, 1.0, REVEAL_SECONDS)
+	_reveal.tween_property(_paper, "offset_transform_position:y", 0.0, REVEAL_SECONDS)
+	_reveal.tween_property(_paper, "scale", Vector2.ONE, REVEAL_SECONDS)
+	_reveal.tween_property(_paper, "modulate:a", 1.0, REVEAL_SECONDS)
+	_reveal.chain().tween_callback(InventoryMenuFx.burst.bind(_heading, _effects))
+
+
+func close() -> void:
+	if not visible:
+		return
+	if _dragging_volume:
+		_dragging_volume = false
+		if not _save_preferences():
+			return
+	if _reveal != null:
+		_reveal.kill()
+	_capture_action = &""
+	AudioManager.play_menu_cue(AudioManager.MenuCue.BACK)
+	hide()
+	closed.emit()
+
+
+func _show_page(page: Page) -> void:
+	_page = page
+	_capture_action = &""
+	_binding_buttons.clear()
+	for row in _rows.get_children():
+		_rows.remove_child(row)
+		row.queue_free()
+	for index in _tabs.size():
+		_tabs[index].set_pressed_no_signal(index == page)
+	_status.text = ""
+	match page:
+		Page.AUDIO:
+			for bus in GameSettings.BUSES:
+				_add_volume(bus)
+		Page.GRAPHICS:
+			_add_graphics()
+		Page.CONTROLS:
+			_status.text = DEFAULT_INFO
+			for action: StringName in GameSettings.ACTIONS:
+				_add_binding(action)
+	_scroll.set_deferred("scroll_vertical", 0)
+
+
+func _add_volume(bus: StringName) -> void:
+	var row := _make_row(String(bus))
+	var slider := HSlider.new()
+	slider.custom_minimum_size.x = SLIDER_WIDTH_PIXELS
+	slider.max_value = 100.0
+	slider.step = 1.0
+	slider.value = GameSettings.get_volume(bus)
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(slider)
+	var readout := Label.new()
+	readout.theme_type_variation = &"BodyLabel"
+	readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	readout.custom_minimum_size.x = 64.0
+	readout.text = "%d%%" % slider.value
+	row.add_child(readout)
+	slider.drag_started.connect(_begin_volume_drag)
+	slider.drag_ended.connect(_end_volume_drag)
+	slider.value_changed.connect(_change_volume.bind(bus, readout))
+
+
+func _add_graphics() -> void:
+	var web := OS.has_feature("web")
+	_add_options(
+		"Window mode",
+		["Windowed", "Fullscreen"],
+		int(GameSettings.get_fullscreen()),
+		func(index: int) -> void: GameSettings.set_fullscreen(index == 1),
+		web
+	)
+	_add_options(
+		"VSync",
+		["Off", "On"],
+		int(GameSettings.get_vsync()),
+		func(index: int) -> void: GameSettings.set_vsync(index == 1),
+		web
+	)
+	var limits: Array[String] = []
+	for limit in GameSettings.FRAME_LIMITS:
+		limits.append("Unlimited" if limit == 0 else "%d FPS" % limit)
+	_add_options(
+		"Frame limit",
+		limits,
+		GameSettings.FRAME_LIMITS.find(GameSettings.get_frame_limit()),
+		_set_frame_limit
+	)
+	_add_options(
+		"3D anti-aliasing",
+		["Off", "MSAA 2×", "MSAA 4×", "MSAA 8×"],
+		GameSettings.get_msaa(),
+		GameSettings.set_msaa
+	)
+	if web:
+		_status.text = DISPLAY_INFO
+
+
+func _add_options(
+	title: String, choices: Array[String], selected: int, apply: Callable, disabled := false
+) -> void:
+	var row := _make_row(title)
+	var options := OptionButton.new()
+	options.custom_minimum_size.x = CONTROL_WIDTH_PIXELS
+	for style in [&"normal", &"hover", &"pressed", &"disabled", &"focus"]:
+		options.add_theme_stylebox_override(style, get_theme_stylebox(style, &"CardButton"))
+	for choice in choices:
+		options.add_item(choice)
+	options.select(selected)
+	options.disabled = disabled
+	options.item_selected.connect(_change_option.bind(apply))
+	row.add_child(options)
+	AudioManager.bind_menu_focus(options)
+
+
+func _add_binding(action: StringName) -> void:
+	var row := _make_row(GameSettings.ACTIONS[action])
+	var button := Button.new()
+	button.custom_minimum_size.x = CONTROL_WIDTH_PIXELS
+	button.theme_type_variation = &"CardButton"
+	button.text = InventoryMenuFormat.action_key(action)
+	button.pressed.connect(_begin_capture.bind(action))
+	row.add_child(button)
+	_binding_buttons[action] = button
+	AudioManager.bind_menu_focus(button)
+
+
+func _make_row(title: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.custom_minimum_size.y = ROW_HEIGHT_PIXELS
+	row.add_theme_constant_override("separation", 12)
+	_rows.add_child(row)
+	var label := Label.new()
+	label.text = title
+	label.theme_type_variation = &"BodyLabel"
+	label.add_theme_font_size_override("font_size", 24)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label)
+	return row
+
+
+func _decorate_button(button: Button) -> void:
+	InventoryHoverFeedback.attach(button)
+	AudioManager.bind_menu_focus(button)
+
+
+func _begin_volume_drag() -> void:
+	_dragging_volume = true
+
+
+func _end_volume_drag(changed: bool) -> void:
+	_dragging_volume = false
+	if changed:
+		_save_preferences()
+
+
+func _change_volume(value: float, bus: StringName, readout: Label) -> void:
+	GameSettings.set_volume(bus, roundi(value))
+	readout.text = "%d%%" % value
+	if not _dragging_volume:
+		_save_preferences()
+
+
+func _change_option(index: int, apply: Callable) -> void:
+	apply.call(index)
+	_save_preferences()
+
+
+func _set_frame_limit(index: int) -> void:
+	GameSettings.set_frame_limit(GameSettings.FRAME_LIMITS[index])
+
+
+func _begin_capture(action: StringName) -> void:
+	_capture_action = action
+	_binding_buttons[action].text = "Listening…"
+	_status.text = CAPTURING_TEXT
+
+
+func _cancel_capture() -> void:
+	_binding_buttons[_capture_action].text = InventoryMenuFormat.action_key(_capture_action)
+	_capture_action = &""
+	_status.text = DEFAULT_INFO
+
+
+func _capture(event: InputEvent) -> void:
+	var issue := GameSettings.rebind(_capture_action, event)
+	if not issue.is_empty():
+		_status.text = "%s  Esc to cancel." % issue
+		AudioManager.play_menu_cue(AudioManager.MenuCue.ERROR)
+		return
+	var button := _binding_buttons[_capture_action]
+	_cancel_capture()
+	if _save_preferences():
+		AudioManager.play_menu_cue(AudioManager.MenuCue.CONFIRM)
+		InventoryMenuFx.burst(button, _effects)
+
+
+func _reset_page() -> void:
+	match _page:
+		Page.AUDIO:
+			GameSettings.reset_audio()
+		Page.GRAPHICS:
+			GameSettings.reset_graphics()
+		Page.CONTROLS:
+			GameSettings.reset_bindings()
+	_show_page(_page)
+	if _save_preferences():
+		_status.text = "Defaults restored."
+		AudioManager.play_menu_cue(AudioManager.MenuCue.CONFIRM)
+		InventoryMenuFx.burst(_defaults, _effects)
+
+
+func _save_preferences() -> bool:
+	var error := GameSettings.save_preferences()
+	if error == OK:
+		return true
+	_status.text = "Could not save settings (%s)." % error_string(error)
+	AudioManager.play_menu_cue(AudioManager.MenuCue.ERROR)
+	return false
+
+
+func _set_ink(progress: float) -> void:
+	(_ink.material as ShaderMaterial).set_shader_parameter(&"progress", progress)

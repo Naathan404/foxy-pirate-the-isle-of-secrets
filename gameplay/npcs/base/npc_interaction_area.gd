@@ -42,6 +42,7 @@ var _enter_offset := 0.0
 
 func _ready() -> void:
 	_prompt = _create_prompt()
+	GameSettings.bindings_changed.connect(_refresh_prompt_key)
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 	for body in get_overlapping_bodies():
@@ -136,8 +137,7 @@ func _set_presented(value: bool) -> void:
 	if _prompt_tween != null and _prompt_tween.is_valid():
 		_prompt_tween.kill()
 	if value:
-		_show_action_key()
-		_prompt.reset_size()
+		_refresh_prompt_key()
 		if not _prompt.visible:
 			_prompt.modulate.a = 0.0
 			_enter_offset = ENTER_OFFSET_PIXELS
@@ -151,7 +151,7 @@ func _set_presented(value: bool) -> void:
 
 
 ## Shows the drawn icon of the bound key or mouse button, else its name in a keycap.
-func _show_action_key() -> void:
+func _refresh_prompt_key() -> void:
 	var icon: Texture2D = null
 	for event: InputEvent in InputMap.action_get_events(INTERACT_ACTION):
 		var key := event as InputEventKey
@@ -171,6 +171,7 @@ func _show_action_key() -> void:
 		)
 	else:
 		_key_label.text = InventoryMenuFormat.action_key(INTERACT_ACTION)
+	_prompt.reset_size()
 
 
 func _on_body_entered(body: Node3D) -> void:

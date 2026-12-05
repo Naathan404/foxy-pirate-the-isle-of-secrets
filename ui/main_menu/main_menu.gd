@@ -58,7 +58,9 @@ var _landing: MainMenuLanding
 @onready var _flash: ColorRect = %Flash
 @onready var _continue_button: Button = %ContinueButton
 @onready var _new_game_button: Button = %NewGameButton
+@onready var _settings_button: Button = %SettingsButton
 @onready var _quit_button: Button = %QuitButton
+@onready var _settings: SettingsMenu = %SettingsMenu
 @onready var _save_status: Label = %SaveStatus
 @onready var _save_slots: SaveSlotPanel = %SaveSlots
 
@@ -70,6 +72,8 @@ func _ready() -> void:
 	manager.saved_game_loaded.connect(_on_saved_game_loaded)
 	_continue_button.pressed.connect(_on_continue_pressed)
 	_new_game_button.pressed.connect(_on_new_game_pressed)
+	_settings_button.pressed.connect(_open_settings)
+	_settings.closed.connect(_close_settings)
 	_quit_button.pressed.connect(_on_quit_pressed)
 	_save_slots.slot_chosen.connect(_on_slot_chosen)
 	_save_slots.erase_confirmed.connect(_on_erase_confirmed)
@@ -210,15 +214,28 @@ func _on_button_highlighted(button: Button) -> void:
 
 
 func _on_continue_pressed() -> void:
-	if _starting or _save_slots.is_open() or not _has_valid_save:
+	if _starting or _settings.visible or _save_slots.is_open() or not _has_valid_save:
 		return
 	_open_save_slots(SaveSlotPanel.Mode.CONTINUE)
 
 
 func _on_new_game_pressed() -> void:
-	if _starting or _save_slots.is_open():
+	if _starting or _settings.visible or _save_slots.is_open():
 		return
 	_open_save_slots(SaveSlotPanel.Mode.NEW_GAME)
+
+
+func _open_settings() -> void:
+	if _starting or _landing != null or _save_slots.is_open() or _settings.visible:
+		return
+	_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
+	_set_main_buttons_focusable(false)
+	_settings.open()
+
+
+func _close_settings() -> void:
+	_set_main_buttons_focusable(true)
+	_settings_button.grab_focus()
 
 
 ## The main buttons leave to the left, then the save files arrive the same way.
@@ -345,11 +362,11 @@ func _focus_default_button() -> void:
 
 
 func _get_buttons() -> Array[Button]:
-	return [_continue_button, _new_game_button, _quit_button]
+	return [_continue_button, _new_game_button, _settings_button, _quit_button]
 
 
 func _get_main_controls() -> Array[Control]:
-	return [_continue_button, _new_game_button, _quit_button, _save_status]
+	return [_continue_button, _new_game_button, _settings_button, _quit_button, _save_status]
 
 
 ## Hidden buttons stay in the layout, so they must also drop out of keyboard navigation.
@@ -368,7 +385,7 @@ func _play_flash() -> void:
 
 
 func _on_quit_pressed() -> void:
-	if _starting or _save_slots.is_open():
+	if _starting or _settings.visible or _save_slots.is_open():
 		return
 	_starting = true
 	get_tree().quit()
