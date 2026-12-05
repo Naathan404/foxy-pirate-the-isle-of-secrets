@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://dhrwhkxevtyu6"]
 
 [ext_resource type="PackedScene" uid="uid://p0q25uhsjrb3" path="res://world/biomes/coral_valley/base_scenes/base_medium_room.tscn" id="1_base"]
-[ext_resource type="Texture2D" uid="uid://8g2cvw2i6s36" path="res://assets/sprites/buildings/waystone.png" id="art_waystone"]
 [ext_resource type="PackedScene" uid="uid://d2iseqdcsafil" path="res://world/effects/room_atmosphere.tscn" id="atmosphere"]
 [ext_resource type="PackedScene" uid="uid://dsu48w1p442g" path="res://world/biomes/coral_valley/objects/beach_coral_orange.tscn" id="beach_coral_orange"]
 [ext_resource type="PackedScene" uid="uid://ktoiqjrku7u8" path="res://world/biomes/coral_valley/objects/beach_coral_pink.tscn" id="beach_coral_pink"]
@@ -9,7 +8,6 @@
 [ext_resource type="PackedScene" uid="uid://d0ygcokpmdb3n" path="res://world/biomes/coral_valley/objects/beach_palm_01.tscn" id="beach_palm_01"]
 [ext_resource type="PackedScene" uid="uid://cmp8k4pnenasl" path="res://world/biomes/coral_valley/objects/beach_palm_02.tscn" id="beach_palm_02"]
 [ext_resource type="PackedScene" uid="uid://dlo41ppcw1e4o" path="res://world/biomes/coral_valley/objects/beach_palm_03.tscn" id="beach_palm_03"]
-[ext_resource type="Script" uid="uid://m5exxsub7qum" path="res://gameplay/buildings/building_definition.gd" id="building_type"]
 [ext_resource type="PackedScene" uid="uid://bw3d3kbijk4sj" path="res://world/biomes/coral_valley/objects/campfire.tscn" id="campfire"]
 [ext_resource type="PackedScene" path="res://world/effects/campfire_embers.tscn" id="campfire_embers"]
 [ext_resource type="Script" path="res://gameplay/save/campfire_beacon.gd" id="campfire_beacon"]
@@ -17,9 +15,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/beach_coral_gum_pastel.tscn" id="coral_gum_pastel"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/beach_coral_pipe_cyan.tscn" id="coral_pipe_cyan"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/beach_coral_reel_cyan.tscn" id="coral_reel_cyan"]
-[ext_resource type="Resource" path="res://data/buildings/coral_shore_waystone.tres" id="coral_shore_waystone"]
 [ext_resource type="Shader" uid="uid://xgawwnrr4b35" path="res://world/biomes/coral_valley/effects/coral_grade.gdshader" id="grade_shader"]
-[ext_resource type="Resource" path="res://data/buildings/hub_waystone.tres" id="hub_waystone"]
 [ext_resource type="Shader" uid="uid://btxo4dd57xuff" path="res://world/biomes/coral_valley/ground/coral_lagoon.gdshader" id="lagoon_shader"]
 [ext_resource type="Shader" uid="uid://corjgk1dfjdvh" path="res://world/biomes/coral_valley/ground/coral_sand_ground.gdshader" id="sand_shader"]
 [ext_resource type="Texture2D" uid="uid://qif5leekjnwi" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_00_ground.png" id="sand_texture"]
@@ -29,7 +25,6 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/shell.tscn" id="shell"]
 [ext_resource type="Texture2D" uid="uid://be2u533p60kpn" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_00_shore.png" id="shore_texture"]
-[ext_resource type="PackedScene" path="res://gameplay/buildings/building_site.tscn" id="site"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/stone.tscn" id="stone"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/wood_log.tscn" id="wood_log"]
 
@@ -372,15 +367,6 @@ ground_shadow = true
 [node name="StoneSouth" parent="Scenery" index="22" unique_id=1771022315 instance=ExtResource("stone")]
 transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 7, 0, 10.2)
 ground_shadow = true
-
-[node name="CheckpointWaystone" parent="." index="9" unique_id=472711876 instance=ExtResource("site")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.252, -3.5)
-definition = ExtResource("coral_shore_waystone")
-artwork = ExtResource("art_waystone")
-height_meters = 2.8
-footprint_meters = Vector2(2.8, 1.5)
-destinations = Array[ExtResource("building_type")]([ExtResource("hub_waystone")])
-return_to_hub = true
 
 [node name="CampfireBeacon" type="Node3D" parent="." node_paths=PackedStringArray("rest_point")]
 editor_description = "First visit: points at the campfire until Foxy rests there."

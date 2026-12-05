@@ -23,7 +23,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/coastal_grass_tall_01.tscn" id="coastal_grass_tall_01"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/coastal_grass_tall_02.tscn" id="coastal_grass_tall_02"]
 [ext_resource type="Resource" path="res://data/buildings/coral_crossroads_waystone.tres" id="coral_crossroads_waystone"]
-[ext_resource type="Resource" path="res://data/buildings/coral_shore_waystone.tres" id="coral_shore_waystone"]
+[ext_resource type="Resource" path="res://data/buildings/coral_last_camp_waystone.tres" id="coral_last_camp_waystone"]
 [ext_resource type="Script" uid="uid://47sa3y17fv5i" path="res://gameplay/npcs/pico/pico_cove_guide.gd" id="cove_guide"]
 [ext_resource type="PackedScene" path="res://world/effects/cursed_wisps.tscn" id="cursed_wisps"]
 [ext_resource type="PackedScene" uid="uid://cwcjm2qq8066b" path="res://world/biomes/hub/objects/training_dummy.tscn" id="dummy"]
@@ -36,9 +36,7 @@
 [ext_resource type="Script" uid="uid://b8i12m8j5dyxr" path="res://gameplay/npcs/pico/path_guide_arrow.gd" id="guide_arrow"]
 [ext_resource type="PackedScene" uid="uid://bqdk2i44s10bf" path="res://world/biomes/hub/base_scenes/hub_room.tscn" id="hub_room"]
 [ext_resource type="Resource" path="res://data/buildings/hub_waystone.tres" id="hub_waystone"]
-[ext_resource type="Resource" path="res://data/buildings/ice_waystone.tres" id="ice_waystone"]
 [ext_resource type="PackedScene" uid="uid://beyw5jqr26w8v" path="res://world/biomes/coral_valley/objects/camp_lantern.tscn" id="lantern"]
-[ext_resource type="Resource" path="res://data/buildings/lava_waystone.tres" id="lava_waystone"]
 [ext_resource type="PackedScene" path="res://gameplay/npcs/pico/pico.tscn" id="pico"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/pine_tree_asymmetric.tscn" id="pine_tree_asymmetric"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/pine_tree_tall.tscn" id="pine_tree_tall"]
@@ -55,7 +53,6 @@
 [ext_resource type="PackedScene" uid="uid://dmaoemr3iesre" path="res://world/components/scene_change_trigger.tscn" id="scene_trigger"]
 [ext_resource type="PackedScene" path="res://gameplay/buildings/building_site.tscn" id="site"]
 [ext_resource type="Material" uid="uid://gfbrcpcs6dvp" path="res://world/biomes/hub/ground/hub_stone_terrain.tres" id="stone_terrain"]
-[ext_resource type="Resource" path="res://data/buildings/swamp_waystone.tres" id="swamp_waystone"]
 [ext_resource type="Script" uid="uid://cbnq43pyx4xi2" path="res://world/biomes/hub/ground/hub_terrain.gd" id="terrain_script"]
 [ext_resource type="PackedScene" uid="uid://bt18ui53kscd7" path="res://gameplay/npcs/master_tortuga/master_tortuga_npc.tscn" id="tortuga"]
 [ext_resource type="Resource" uid="uid://bvoqa3jh1wods" path="res://data/buildings/water_pillar.tres" id="water_pillar"]
@@ -288,7 +285,7 @@ definition = ExtResource("hub_waystone")
 artwork = ExtResource("art_waystone")
 height_meters = 2.8
 footprint_meters = Vector2(2.8, 1.5)
-destinations = Array[ExtResource("building_type")]([ExtResource("coral_shore_waystone"), ExtResource("coral_crossroads_waystone"), ExtResource("swamp_waystone"), ExtResource("lava_waystone"), ExtResource("ice_waystone")])
+destinations = Array[ExtResource("building_type")]([ExtResource("coral_crossroads_waystone"), ExtResource("coral_last_camp_waystone")])
 
 [node name="QuestBoard" parent="Landmarks" index="2" unique_id=788777266 instance=ExtResource("quest_board")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6551476, 0, -12.325011)

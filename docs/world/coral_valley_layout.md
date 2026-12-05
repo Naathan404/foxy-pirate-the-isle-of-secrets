@@ -134,14 +134,14 @@ cuối: móc + triều + quái) → `07` Trại Cuối Bờ (lửa trại và Si
 
 | Phòng | Kiểu nền | Vai trò | Ý đồ chính | Cửa |
 | --- | --- | --- | --- | --- |
-| `room_00` | Medium | Lửa trại 1 | Điểm vào từ Hub, an toàn | trái: Hub, phải: `01` |
+| `room_00` | Medium | Lửa trại 1 | Điểm vào từ Hub, an toàn, về Hub qua cửa đi bộ | trái: Hub, phải: `01` |
 | `room_01` | Small | Dạy thủy triều, raid đầu tiên | Lần đầu vào bị đá chặn; hai đợt trồi lên ngay, không chờ triều | trái `00`, phải `02`, trên `09` |
 | `room_02` | Medium | Phục kích theo triều, raid | Lần đầu vào bị nhốt, 3 đợt xen kẽ đất và sóng | trái `01`, phải `03`, dưới `17` |
 | `room_03` | Small, 2 mảnh | Dạy cần gạt | Hai bệ ghép thành cầu qua lạch; cần trên bệ gọi bệ kia; Barrel bắn vào đường cầu | trái `02`, phải `04`, trên `10` |
 | `room_04` | 2 đảo | Câu đố bệ xoay | +3 / −2 bước trên vòng 8 điểm dừng; cặp cần trên bệ giữa | trái `03`, phải `05`, trên `11`, dưới `19` |
-| `room_05` | Medium | Lửa trại 2 + Cổng Ngọc Triều | Ngã tư; cổng chặn lối phải | trái `04`, trên `13`, phải `06` (cổng), dưới `21` |
+| `room_05` | Medium | Lửa trại 2 + Cổng Ngọc Triều | Ngã tư có Waystone; cổng chặn lối phải | trái `04`, trên `13`, phải `06` (cổng), dưới `21` |
 | `room_06` | Small, 3 mảnh | Eo Biển Neo | Bài thi cuối: hai vực móc, đảo giữa có triều quét, elite canh | trái `05`, phải `07` |
-| `room_07` | Medium | Trại Cuối Bờ (lửa trại 3) | Trại của Silas trước boss, bố cục riêng | trái `06`, phải `08` |
+| `room_07` | Medium | Trại Cuối Bờ (lửa trại 3) | Trại của Silas và Waystone trước boss | trái `06`, phải `08` |
 | `room_08` | Đấu trường | Boss | Blubberbeard; an toàn sau khi thắng | trái `07` |
 | `room_09` | 2 đảo | Phà ẩn | Phà hai điểm, cần gạt giấu trong rong; rương | dưới `01`, phải `10` |
 | `room_10` | Small, đỏ | Raid Rừng Dừa | Nhốt, 2 đợt quái, không thưởng; cọ dừa tài nguyên giữ nguyên | trái `09`, dưới `03` |
