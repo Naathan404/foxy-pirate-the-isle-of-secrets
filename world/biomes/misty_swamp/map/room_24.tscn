@@ -7,12 +7,13 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_large.tscn" id="forest_melaleuca_large"]
 
 [node name="room_24" instance=ExtResource("1_base")]
-editor_description = "24 — Dốc Rễ Quanh Co | Gimmick"
+editor_description = "24 — Raid Bãi Lau Ngập | Raid"
 open_exits = 9
-up_destination_scene = "res://world/biomes/misty_swamp/map/room_19.tscn"
+up_destination_scene = "res://world/biomes/misty_swamp/map/room_11.tscn"
 up_destination_trigger_id = &"down"
-left_destination_scene = "res://world/biomes/misty_swamp/map/room_25.tscn"
+left_destination_scene = "res://world/biomes/misty_swamp/map/room_41.tscn"
 left_destination_trigger_id = &"right"
+metadata/room_role = "Raid"
 
 [node name="Sprite3D" parent="Environment/BaseGround"]
 material_override = ExtResource("ground_variant")

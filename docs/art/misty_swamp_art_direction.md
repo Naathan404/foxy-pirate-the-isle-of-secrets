@@ -6,7 +6,7 @@ dụng gameplay và mép đất trong điều kiện sương mù.
 
 Ground Misty đã được gắn vào cả Large, Medium, phòng dọc và phòng ngang.
 Mốc bố cục để dựng art là [layout Misty hiện tại](../world/misty_swamp_layout.md):
-45 phòng, 17 trung gian, 4 Gimmick ở 02, 14, 24, 28 và 24 phòng đặc thù còn lại.
+45 phòng, 16 trung gian, 4 Gimmick ở 11–14 và 25 phòng đặc thù còn lại.
 Giữ nguyên các kết nối, hướng từ phải sang trái, checkpoint đầu và tuyến boss
 ngoằn nghèo khi dựng art.
 
@@ -38,7 +38,7 @@ trang trí rời rạc rồi để người chơi luồn qua giữa các cụm.
   Đước dùng scale mặc định 1,5 (75% kích thước cũ), khung ảnh cao 5,76 m;
   hình và va chạm được thu nhỏ đồng đều ngay trong scene cây đước dùng chung.
 - Mỗi cây có hurtbox và collision thân riêng; đước có chân va chạm rộng hơn tràm.
-  Tán không chặn di chuyển. Bản bố trí thử room 02 đã được dọn để vẽ lại.
+  Tán không chặn di chuyển. Bản bố trí thử room 11 đã được dọn để vẽ lại.
 - `max_hp = 100000`, mức cao nhất trong Inspector của DestructibleProp.
   Script riêng `misty_swamp_tree.gd` chặn trừ máu và phá bằng impact skill
   tại `_apply_damage()`, nên cây không bị phá dù người chơi đánh nhiều lần.
@@ -61,12 +61,12 @@ Mục tiêu art khoảng 40% nước / 60% đất; chưa đo tỉ lệ chính x�
 Texture được tạo bằng imagegen built-in; [prompt bộ ground hiện tại](prompts/misty_swamp_wetland_set.txt).
 Đã import và xem render phối cảnh trong Godot 4.7.2, không lỗi script/resource.
 
-### Trạng thái room 02
+### Trạng thái room 11
 
 Đã xóa toàn bộ cây thử nghiệm, nhóm `Scenery` và `ForestBoundary` theo yêu cầu
 để chuẩn bị vẽ lại vùng cây trực tiếp trong Godot. Phòng còn nền Large và
 ba cửa bắc / đông / nam theo layout V2. Các scene và asset cây dùng chung vẫn giữ.
-Ảnh chụp room 02 xuất trước lần dọn này không còn phản ánh trạng thái hiện tại.
+Ảnh chụp room 11 xuất trước lần dọn này không còn phản ánh trạng thái hiện tại.
 
 Dùng [Forest Painter](forest_painter.md) để tô/tẩy vùng rừng trực tiếp trong viewport 3D,
 lưu vùng theo từng scene trước khi bố trí cây lại.
@@ -188,56 +188,19 @@ xuất hiện có sàn đỡ, đóng mở cửa hoạt động.
 - Bản v3 đã chạy riêng `room_00` bằng Godot 4.7.2 Compatibility, chụp camera
   gameplay; tiến trình thoát mã 0 và log không có lỗi script hoặc resource.
 
-### Phân bổ texture cố định cho Large và Medium
+### Phân bổ ground theo phòng
 
-Đã xáo một lần khi dựng map rồi lưu material trực tiếp trong scene; không có
-random texture lúc chạy game, đổi phòng, tải save hoặc New Game. Các phòng dùng
-bản gốc kế thừa material mặc định của base. Phân bổ này chỉ áp dụng Large/Medium;
-hai phòng ngang/dọc còn lại dùng bộ riêng trong bảng bên dưới.
+Layout V2 có 36 Large, 7 Medium, 1 ngang và 1 dọc. Material ground được gán cố định
+trong từng scene. Tra mẫu đang dùng theo [bảng phân bổ ground](misty_swamp_ground_assignments.md).
 
-Sau triển khai layout V2 có 36 Large và 7 Medium. Các mẫu được gán cố định,
-bao gồm 07 đổi từ dọc sang Medium, 09 đổi từ ngang sang Large và 10 phòng mới.
-Hai phòng Large/Medium nối trực tiếp không dùng cùng texture. Material biến thể
-dùng chung shader, mask, bóng mây và giữ đúng tỉ lệ UV của từng kích thước;
-va chạm, cửa nối, camera và vị trí object không thay đổi.
+- Room 29 dùng texture ngang `misty_swamp_wetland_horizontal_01.png`.
+- Room 38 dùng texture dọc `misty_swamp_wetland_vertical_01.png`.
 
-| Mẫu | Texture trong `assets/sprites/biomes/misty_swamp/ground/` | Phòng Large/Medium |
-| --- | --- | --- |
-| Gốc v3 | `misty_swamp_large_ground_v3.png` | 02, 08, 11, 19, 25, 27, 32, 38 |
-| Mẫu 1 | `misty_swamp_ground_variant_01.png` | 03, 07, 18, 20, 23, 28, 31, 36, 40, 43 |
-| Mẫu 2 | `misty_swamp_ground_variant_02.png` | 04, 09, 12, 14, 26, 34, 37, 39, 41, 44 |
-| Mẫu 3 | `misty_swamp_ground_variant_03.png` | 05, 13, 17, 22, 30, 33, 35, 42 |
-| Mẫu 4 | `misty_swamp_ground_variant_04.png` | 06, 10, 16, 21, 24, 29 |
+Khi đổi mẫu, chỉ override `material_override` ở Sprite3D. Giữ texture kích thước quad,
+transform, footprint, collision, camera, cầu và cửa nối của base. Các material cùng định
+dạng ground dùng chung shader, mask và bóng mây; UV scale theo loại phòng.
 
-Đã chạy tám phòng đại diện 03, 00, 05, 06 (Large) và 23, 34, 33, 10 (Medium)
-bằng Godot 4.7.2 Compatibility: cả tám thoát mã 0, không có lỗi script/resource.
-Đã xem ảnh gameplay của 03 và 10; kiểm tra file xác nhận các phòng ngang/dọc,
-cửa nối và vị trí object giữ nguyên. Import vẫn báo lỗi resource còn được dùng
-khi thoát editor như trước; không coi bước import là kiểm tra hoàn toàn đạt.
-
-### Texture cố định cho phòng ngang và dọc
-
-Bốn ảnh được tạo bằng ImageGen theo cùng bảng màu nền v3. Trong layout V2 chỉ
-01 còn dùng ground ngang và 15 dùng ground dọc; 07 / 09 đã chuyển sang Medium / Large.
-Các ảnh ngang 2 và dọc 1 vẫn giữ làm asset dự phòng. Ground gán cố định, không random khi load map.
-
-| Phòng | Mẫu | Texture trong `assets/sprites/biomes/misty_swamp/ground/` |
-| --- | --- | --- |
-| 01 | Ngang 1, hai vũng dài hai bên | `misty_swamp_horizontal_ground_variant_01.png` |
-| Dự phòng (09 cũ) | Ngang 2, vũng cong và vũng bầu dục lệch nhau | `misty_swamp_horizontal_ground_variant_02.png` |
-| Dự phòng (07 cũ) | Dọc 1, hai vũng dài lệch hai bên | `misty_swamp_vertical_ground_variant_01.png` |
-| 15 | Dọc 2, vũng bầu dục trên và vũng cong dưới | `misty_swamp_vertical_ground_variant_02.png` |
-
-Ảnh ngang có kích thước 1774 × 887; ảnh dọc 887 × 1774. Material cùng tên nằm ở
-`world/biomes/misty_swamp/ground/`, dùng UV (1; 1) để lấy toàn bộ bố cục riêng.
-Chỉ override `material_override`: giữ texture kích thước quad của Sprite3D,
-transform, mask cắt nền, collision, camera, cầu và cửa nối hiện có. Các base và
-material dự phòng vẫn dùng ảnh vuông để tránh ảnh hưởng phòng kế thừa khác.
-
-Đã chạy và xem ảnh gameplay của 01, 09, 07, 15 bằng Godot 4.7.2 Compatibility:
-cả bốn thoát mã 0, không có lỗi script/resource. Kiểm tra hash xác nhận toàn bộ
-phòng Large/Medium và các base/material có sẵn giữ nguyên; cửa nối cũng không
-đổi. Import vẫn báo lỗi resource còn được dùng lúc thoát editor như trước.
+Các texture nền v3 và biến thể cũ vẫn lưu trong thư mục ground để dùng làm phương án dự phòng.
 
 ## Tham chiếu Hub và Coral
 
@@ -315,7 +278,7 @@ màu trích chính xác từ texture tham chiếu. Cần kiểm tra lại dướ
 | Rễ sát đất | Rễ thấp vẽ phẳng, đất nén xen rêu | Các đoạn ngoặt hoặc bìa rừng; rễ nổi cao chuyển thành prop. |
 | Bờ ướt | Đất sẫm gần mép, rêu sát nước, hốc nước nhỏ | Tạo cảm giác gần đầm; dùng dấu hiệu riêng để phân biệt bùn có tác dụng. |
 | Đá cũ phủ rêu | Phiến đá nứt và sứt theo cách vẽ Hub, rêu lấn theo cụm | Mốc cảnh quan và một số sân thử thách. |
-| Sân trại | Đất nén sáng hơn, vòng đá quanh lửa, khoảng trống dễ đọc | Checkpoint 00, 08, 26; mỗi sân theo các cửa của chính phòng đó. |
+| Sân trại | Đất nén sáng hơn, vòng đá quanh lửa, khoảng trống dễ đọc | Checkpoint 00–03; mỗi sân theo các cửa của chính phòng đó. |
 
 Biến thể nền không tự quyết định loại phòng. Phòng trung gian có thể thay hình
 dạng và chất mặt đất để tạo nhịp khám phá, vẫn không có content riêng bắt buộc.
@@ -332,10 +295,10 @@ có thể điều chỉnh mức che; minimap và HUD vẫn đọc được.
 
 | Phòng | Trọng tâm art |
 | --- | --- |
-| 02 | Lau sậy làm mốc cho hai nhánh, đường mòn dễ đọc trong sương nhẹ. |
-| 14 | Phân rõ bùn hoạt động, dải rễ và bờ khô giữa ba cửa. |
-| 24 | Rễ và mép đường dẫn qua khúc ngoặt khi sương dày hơn. |
-| 28 | Dấu hiệu bùn vẫn nhận ra được trong sương; bờ khô tạo tuyến qua khúc ngoặt. |
+| 11 | Lau sậy làm mốc cho hai nhánh, đường mòn dễ đọc trong sương nhẹ. |
+| 12 | Phân rõ bùn hoạt động, dải rễ và bờ khô giữa ba cửa. |
+| 13 | Rễ và mép đường dẫn qua khúc ngoặt khi sương dày hơn. |
+| 14 | Dấu hiệu bùn vẫn nhận ra được trong sương; bờ khô tạo tuyến qua khúc ngoặt. |
 
 ## Nước nông trong Misty Swamp
 
@@ -345,7 +308,7 @@ có thể điều chỉnh mức che; minimap và HUD vẫn đọc được.
   Room 00 giữ `water_cells` gốc. Room 01–44 lưu cùng loại mặt nạ qua
   `water_cell_runs` với từng bộ ba `z, x_đầu, x_cuối` (tính cả hai đầu).
   Mặt nạ được lấy từ art, giới hạn bởi footprint và collision nền, có chừa
-  vùng cầu gỗ ở lối đang mở và vùng bùn nhập môn của room 02.
+  vùng cầu gỗ ở lối đang mở và vùng bùn nhập môn của room 11.
   Nếu đổi art, transform nền, collision hoặc vị trí cầu, cập nhật mặt nạ của room đó.
 - Component cung cấp `contains_world_point()`, `is_player_inside()` và signal
   `player_entered` / `player_exited`. Nó không sửa tốc độ, Dash hay collision.

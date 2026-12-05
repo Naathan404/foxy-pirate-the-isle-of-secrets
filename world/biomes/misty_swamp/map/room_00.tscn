@@ -19,7 +19,7 @@ safe_room = true
 open_exits = 10
 right_destination_scene = "res://world/biomes/hub/map/castaway_cove.tscn"
 right_destination_trigger_id = &"gate_swamp"
-left_destination_scene = "res://world/biomes/misty_swamp/map/room_01.tscn"
+left_destination_scene = "res://world/biomes/misty_swamp/map/room_29.tscn"
 metadata/room_role = "Checkpoint"
 
 [node name="DownPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="0" unique_id=872527392]
@@ -62,7 +62,7 @@ destination_trigger_id = &"gate_swamp"
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -32.38701, -0.0542326, 10)
 
 [node name="SceneChangeTrigger" parent="Exits/LeftPath" index="2" unique_id=219025603]
-destination_scene = "res://world/biomes/misty_swamp/map/room_01.tscn"
+destination_scene = "res://world/biomes/misty_swamp/map/room_29.tscn"
 
 [node name="Sprite3D" parent="Environment/BaseGround" parent_id_path=PackedInt32Array(858705461) index="0" unique_id=516185212]
 material_override = ExtResource("ground_variant")

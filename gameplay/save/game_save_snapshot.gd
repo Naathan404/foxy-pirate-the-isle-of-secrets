@@ -11,7 +11,17 @@ const FORMAT_ID := "foxy_pirate_save"
 ## 2: world.rooms (cycle seed and permanent room changes such as opened chests).
 ## 3: world.quest_board (posted offers or the single accepted quest).
 ## 4: the Tide Pillar to Coral Valley starts broken and Pico teaches its repair.
-const VERSION := 4
+## 5: Misty Swamp room files are numbered by role.
+const VERSION := 5
+const VERSION_MISTY_ROOMS_BEFORE_RENUMBER := 4
+const MISTY_ROOM_DIRECTORY := "res://world/biomes/misty_swamp/map/"
+const MISTY_ROOM_FILE_PATTERN := "room_%02d.tscn"
+## Indexed by the room number used in versions 1–4.
+const MISTY_ROOM_IDS: PackedInt32Array = [
+	0, 29, 11, 30, 19, 31, 15, 8, 1, 32, 21, 9, 33, 34, 12,
+	16, 35, 36, 20, 37, 4, 6, 38, 22, 13, 17, 2, 39, 14, 18,
+	40, 3, 10, 23, 5, 24, 41, 25, 42, 26, 43, 27, 7, 28, 44,
+]
 const VERSION_FREE_TIDE_PILLAR := 3
 const VERSION_WITHOUT_BOARD := 2
 ## Older runs crossed to Coral Valley without repairing the Tide Pillar, so they keep the
@@ -70,6 +80,16 @@ static func migrate(payload: Dictionary) -> void:
 			for flag: String in FREE_TIDE_PILLAR_FLAGS:
 				if not flags.has(flag):
 					flags.append(flag)
+		payload["version"] = VERSION_MISTY_ROOMS_BEFORE_RENUMBER
+	if (
+		_is_integer(
+			payload.get("version"),
+			VERSION_MISTY_ROOMS_BEFORE_RENUMBER,
+			VERSION_MISTY_ROOMS_BEFORE_RENUMBER,
+		)
+		and world is Dictionary
+	):
+		_migrate_misty_room_paths(payload, world)
 		payload["version"] = VERSION
 
 
@@ -113,6 +133,43 @@ static func get_scene_path(payload: Dictionary) -> String:
 
 static func get_rest_point_path(payload: Dictionary) -> NodePath:
 	return NodePath(String(payload.location.rest_point))
+
+
+static func _migrate_misty_room_paths(payload: Dictionary, world: Dictionary) -> void:
+	var location: Variant = payload.get("location")
+	if location is Dictionary and location.has("scene"):
+		location["scene"] = _renumber_misty_room_path(location["scene"])
+	if world.has("current_room"):
+		world["current_room"] = _renumber_misty_room_path(world["current_room"])
+	var visited: Variant = world.get("visited_rooms")
+	if visited is Array:
+		for index in range(visited.size()):
+			visited[index] = _renumber_misty_room_path(visited[index])
+	var rooms: Variant = world.get("rooms")
+	if rooms is Dictionary and rooms.get("permanent") is Dictionary:
+		var permanent := {}
+		# Some old and new paths are identical strings for different rooms.
+		# Re-key a fresh dictionary so the original values cannot overwrite one another.
+		for old_path: Variant in rooms["permanent"]:
+			permanent[_renumber_misty_room_path(old_path)] = rooms["permanent"][old_path]
+		rooms["permanent"] = permanent
+
+
+static func _renumber_misty_room_path(scene_path: Variant) -> Variant:
+	if not scene_path is String or not scene_path.begins_with(MISTY_ROOM_DIRECTORY):
+		return scene_path
+	var file_name: String = scene_path.trim_prefix(MISTY_ROOM_DIRECTORY)
+	var room_number := file_name.get_basename().trim_prefix("room_")
+	if not room_number.is_valid_int():
+		return scene_path
+	var old_id := room_number.to_int()
+	if (
+		old_id < 0
+		or old_id >= MISTY_ROOM_IDS.size()
+		or file_name != MISTY_ROOM_FILE_PATTERN % old_id
+	):
+		return scene_path
+	return MISTY_ROOM_DIRECTORY + MISTY_ROOM_FILE_PATTERN % MISTY_ROOM_IDS[old_id]
 
 
 ## Session state lives on autoloads and must be restored before the saved room is built,

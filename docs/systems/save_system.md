@@ -77,7 +77,8 @@ safe location của Charm, metadata, tên scene hay tên node không cấp quy�
 - Slot: `user://saves/slot_1.json` … `slot_3.json` (`GameManager.SAVE_DIRECTORY`,
   `SAVE_SLOT_COUNT`). Save một slot của bản trước chính là Slot 1. Trên Windows là
   `%APPDATA%/Godot/app_userdata/foxy-pirate-the-isle-of-secret/saves/`.
-- JSON, `format = "foxy_pirate_save"`, `version = 4` (`GameSaveSnapshot.VERSION`).
+- JSON, `format = "foxy_pirate_save"`, `version = 5` (`GameSaveSnapshot.VERSION`).
+  Bản 5 quy đổi đường dẫn phòng Misty Swamp trong save cũ theo số phòng mới.
   Khi đọc save cũ, migration thêm trạng thái phòng cho v1, bảng nhiệm vụ chưa sửa cho v1/v2,
   và cờ `built.water_pillar` + `pico_cove_completed` cho v1–v3: trước v4 Tide Pillar có sẵn,
   nên người chơi cũ giữ đường sang Coral Valley và bỏ qua hướng dẫn phần 2 của Pico.

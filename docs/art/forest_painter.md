@@ -6,7 +6,7 @@ giữ được góc nhìn nghiêng. Bản này đánh dấu vùng; chưa tự si
 
 ## Sử dụng
 
-1. Mở scene phòng, ví dụ `world/biomes/misty_swamp/map/room_02.tscn`, vào workspace 3D.
+1. Mở scene phòng, ví dụ `world/biomes/misty_swamp/map/room_11.tscn`, vào workspace 3D.
 2. Bật **Vẽ rừng** trên thanh công cụ 3D. Công cụ tự thêm hoặc chọn node `ForestPaint`.
    Bảng **Forest Paint** bên phải có nút **Tạo / chọn vùng vẽ** và chỉnh bán kính cọ.
 3. Kéo chuột trái trên nền để tô vùng xanh. Chỉnh **Bán kính cọ (m)** từ 0,5 đến 10 m.

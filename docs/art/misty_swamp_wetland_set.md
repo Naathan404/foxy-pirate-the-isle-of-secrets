@@ -7,7 +7,7 @@ Các vùng nước có kích thước khác nhau, có nước vào phần bên t
 
 Room00 dùng mẫu 05 theo ảnh người dùng chọn để dành phần đất giữa cho lửa trại.
 Bộ 10 mẫu đã được phân ngẫu nhiên cố định vào 42 phòng Large/Medium còn lại;
-không random lại khi chạy game. Phòng ngang 01 và phòng dọc 22 dùng hai ground riêng theo tỉ lệ phòng.
+không random lại khi chạy game. Phòng ngang 29 và phòng dọc 38 dùng hai ground riêng theo tỉ lệ phòng.
 Dùng material riêng cho Large/Medium, giữ shader, footprint và UV scale theo loại phòng.
 Bảng gán thực tế: [Ground theo phòng](misty_swamp_ground_assignments.md).
 
@@ -30,10 +30,10 @@ Bảng gán thực tế: [Ground theo phòng](misty_swamp_ground_assignments.md)
 
 Ngoài bộ 10 mẫu trên, có thêm hai texture theo tỉ lệ phòng:
 
-- Room01 ngang: `misty_swamp_wetland_horizontal_01.png`, 1536 × 1024.
-- Room22 dọc: `misty_swamp_wetland_vertical_01.png`, 793 × 1983.
+- Room29 ngang: `misty_swamp_wetland_horizontal_01.png`, 1536 × 1024.
+- Room38 dọc: `misty_swamp_wetland_vertical_01.png`, 793 × 1983.
 
-Hai material hiện có của room01/22 trỏ tới các texture mới trong thư mục
+Hai material hiện có của room29/38 trỏ tới các texture mới trong thư mục
 `assets/sprites/biomes/misty_swamp/ground/wetland_set/`. Giữ shader, footprint,
 collision, transform nền và đường nối. Mục tiêu khoảng 40% nước / 60% đất,
 chưa đo phân vùng chính xác trên từng ảnh.

@@ -9,9 +9,9 @@
 [node name="room_44" instance=ExtResource("1_base")]
 editor_description = "44 — Bờ Đước Ngoài | Trung gian"
 open_exits = 3
-up_destination_scene = "res://world/biomes/misty_swamp/map/room_43.tscn"
+up_destination_scene = "res://world/biomes/misty_swamp/map/room_28.tscn"
 up_destination_trigger_id = &"down"
-right_destination_scene = "res://world/biomes/misty_swamp/map/room_28.tscn"
+right_destination_scene = "res://world/biomes/misty_swamp/map/room_14.tscn"
 right_destination_trigger_id = &"left"
 metadata/room_role = "Trung gian"
 
