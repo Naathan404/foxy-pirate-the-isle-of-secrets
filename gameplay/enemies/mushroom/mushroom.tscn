@@ -7,12 +7,15 @@
 [ext_resource type="AnimationLibrary" uid="uid://w4rvji1tcuqg" path="res://gameplay/enemies/mushroom/mushroom_anims.tres" id="5_anims"]
 [ext_resource type="Script" uid="uid://fcbgcng11mgk" path="res://gameplay/enemies/mushroom/mushroom_patrol.gd" id="6_patrol"]
 
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/mushroom_cue.wav" id="audio_mushroom_cue"]
+
 [sub_resource type="CylinderShape3D" id="detector"]
 height = 3.0
 radius = 6.0
 
 [node name="Mushroom" unique_id=2089905783 instance=ExtResource("1_base")]
 script = ExtResource("2_script")
+alert_sound = ExtResource("audio_mushroom_cue")
 detection_radius = 6.0
 ambush_wake_distance = 4.2
 ambush_delay_min_seconds = 0.35

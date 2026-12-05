@@ -14,6 +14,8 @@
 [ext_resource type="Script" uid="uid://dy1mk1bgm18ej" path="res://gameplay/enemies/firefly/states/firefly_counter.gd" id="12_counter"]
 [ext_resource type="Script" path="res://gameplay/enemies/firefly/states/firefly_gentle_land.gd" id="13_gentle_land"]
 
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/firefly_cue.wav" id="audio_firefly_cue"]
+
 [sub_resource type="SphereShape3D" id="SphereShape3D_hurtbox"]
 radius = 0.72
 
@@ -101,21 +103,25 @@ script = ExtResource("6_rest")
 
 [node name="Takeoff" type="Node" parent="States" parent_id_path=PackedInt32Array(1797154631) index="4" unique_id=1354296900]
 script = ExtResource("7_takeoff")
+enter_sound = ExtResource("audio_firefly_cue")
 
 [node name="HoverOrbit" type="Node" parent="States" parent_id_path=PackedInt32Array(1797154631) index="5" unique_id=835142057]
 script = ExtResource("8_hover")
 
 [node name="ChargeBurst" type="Node" parent="States" parent_id_path=PackedInt32Array(1797154631) index="6" unique_id=801391379]
 script = ExtResource("9_charge")
+enter_sound = ExtResource("audio_firefly_cue")
 
 [node name="DetonateDrop" type="Node" parent="States" parent_id_path=PackedInt32Array(1797154631) index="7" unique_id=605465161]
 script = ExtResource("10_detonate")
+enter_sound = ExtResource("audio_firefly_cue")
 
 [node name="ExhaustedLand" type="Node" parent="States" parent_id_path=PackedInt32Array(1797154631) index="8" unique_id=2033289516]
 script = ExtResource("11_exhausted")
 
 [node name="CounterFlash" type="Node" parent="States" parent_id_path=PackedInt32Array(1797154631) index="9" unique_id=1894321045]
 script = ExtResource("12_counter")
+enter_sound = ExtResource("audio_firefly_cue")
 
 [node name="GentleLand" type="Node" parent="States" parent_id_path=PackedInt32Array(1797154631) index="10" unique_id=1954321088]
 script = ExtResource("13_gentle_land")

@@ -7,6 +7,8 @@ extends Control
 enum Stat { DAMAGE, ATTACK_SPEED, CRIT_RATE, CRIT_DAMAGE, CHAOS_GAIN, RANGE, KNOCKBACK, STAGGER }
 
 const SLOT_SCENE: PackedScene = preload("res://gameplay/inventory/menu/catalog_slot.tscn")
+const EQUIP_SOUND: AudioStream = preload("res://assets/audio/ui/weapon_equip.wav")
+const EQUIP_VOLUME_DB := -12.0
 const STAT_SHEET: Texture2D = preload("res://assets/ui/HUD_Fox/Weapons/WeaponStat.png")
 const EQUIPPED_BADGE: Texture2D = preload("res://assets/ui/HUD_Fox/Weapons/Deco_4.png")
 const GRID_COLUMNS := 4
@@ -419,6 +421,7 @@ func _on_equip_pressed() -> void:
 	var equipped := weapons.equip(_selection)
 	refresh()
 	if equipped:
+		get_node("/root/AudioManager").play_ui(EQUIP_SOUND, EQUIP_VOLUME_DB)
 		_action_hint.text = "%s equipped." % _name(_selection)
 		_play_equip_feedback()
 	else:

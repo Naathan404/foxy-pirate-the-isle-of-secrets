@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://gameplay/enemies/coral_skeleton/states/elite_coral_revive.gd" id="5_revive"]
 [ext_resource type="Resource" path="res://data/notes/elite_coral_skeleton.tres" id="journal_entry"]
 
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/coral_cue.wav" id="audio_coral_cue"]
+
 [sub_resource type="CapsuleShape3D" id="HurtShape"]
 radius = 0.975
 height = 3.75
@@ -70,6 +72,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 1.55)
 
 [node name="Revive" type="Node" parent="States" parent_id_path=PackedInt32Array(1797154631) index="9"]
 script = ExtResource("5_revive")
+enter_sound = ExtResource("audio_coral_cue")
 
 [node name="CollisionShape3D" parent="TargetDetector" parent_id_path=PackedInt32Array(1293323255) index="0" unique_id=502862166]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)

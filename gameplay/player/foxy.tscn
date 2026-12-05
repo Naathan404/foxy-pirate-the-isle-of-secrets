@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://bug5ypktngs38"]
 
+[ext_resource type="Script" path="res://gameplay/player/player_foley.gd" id="player_foley"]
 [ext_resource type="Texture2D" uid="uid://dyu4bcfy7diu8" path="res://assets/sprites/foxy/foxy_gameplay.png" id="1_0rjvg"]
 [ext_resource type="Script" uid="uid://digp88v0glq0y" path="res://gameplay/player/player.gd" id="1_rvh5s"]
 [ext_resource type="Script" uid="uid://y2cqem8ifvo3" path="res://core/state_machine/fsm.gd" id="2_6gmdq"]
@@ -917,6 +918,10 @@ script = ExtResource("swamp_flora_feedback")
 player = NodePath("../..")
 visual = NodePath("../../Visual")
 health = NodePath("../../HealthComponent")
+
+[node name="PlayerFoley" type="Node" parent="Effects" node_paths=PackedStringArray("player")]
+script = ExtResource("player_foley")
+player = NodePath("../..")
 
 [node name="Visual" type="Node3D" parent="." unique_id=1468628045 node_paths=PackedStringArray("sprite", "animation_player", "charm_cast_animator")]
 script = ExtResource("3_nu5xt")

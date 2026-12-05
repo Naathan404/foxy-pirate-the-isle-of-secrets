@@ -250,7 +250,7 @@ shape = SubResource("IslandApse")
 
 [node name="BaseGroundBridge" type="Node3D" parent="Environment" parent_id_path=PackedInt32Array(1568171175) index="1" unique_id=1830200]
 
-[node name="StaticBody3D" type="StaticBody3D" parent="Environment/BaseGroundBridge" index="0" unique_id=1830201]
+[node name="StaticBody3D" type="StaticBody3D" parent="Environment/BaseGroundBridge" index="0" unique_id=1830201 groups=["footstep_wood"]]
 collision_mask = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Environment/BaseGroundBridge/StaticBody3D" index="0" unique_id=1830202]

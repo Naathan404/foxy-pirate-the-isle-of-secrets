@@ -71,6 +71,8 @@ var _root: Control
 var _speech_active := false
 var _reminder_speech_seconds := 0.0
 
+@onready var _audio := get_node("/root/AudioManager")
+
 
 func _ready() -> void:
 	# Below Inventory (15) and Quick Potions (20); above the ordinary world HUD.
@@ -127,6 +129,11 @@ func _input(event: InputEvent) -> void:
 		_set_speech_active(false)
 		_dialogue.hide()
 		dialogue_finished.emit()
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_audio):
+		_audio.stop_dialogue_cue(self)
 
 
 func open_eyes() -> void:
@@ -258,6 +265,10 @@ func _set_speech_active(active: bool) -> void:
 	if active == _speech_active:
 		return
 	_speech_active = active
+	if active:
+		_audio.play_pico_line(self)
+	else:
+		_audio.stop_dialogue_cue(self)
 	speech_changed.emit(active)
 
 

@@ -5,7 +5,7 @@ extends WeaponAttack
 const SPRITE_FEEDBACK: Script = preload("res://gameplay/weapons/dagger_sprite_feedback.gd")
 const HIT_VFX: PackedScene = preload("res://gameplay/weapons/bow_impact_vfx.tscn")
 const PIERCE_HIT_VFX: PackedScene = preload("res://gameplay/weapons/harpoon_pierce_impact.tscn")
-const SWING_SOUND: AudioStream = preload("res://assets/audio/combat/dagger_throw.wav")
+const SWING_SOUND: AudioStream = preload("res://assets/audio/combat/cutlass.wav")
 const HIT_SOUND: AudioStream = preload("res://assets/audio/combat/dagger_hit.wav")
 const SKILL_HIT_SOUND: AudioStream = preload("res://assets/audio/combat/bow_impact.wav")
 ## Breakable objects a sight ray may pass before it is simply treated as blocked.

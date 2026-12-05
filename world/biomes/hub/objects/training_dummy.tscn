@@ -23,6 +23,7 @@ hit_scale = 1.15
 hitstop_scale = 1.0
 fragment_source = NodePath("Visual/Sprite3D")
 drop_chance = 0.0
+sound_material = 2
 
 [node name="Sprite3D" type="Sprite3D" parent="Visual" parent_id_path=PackedInt32Array(881353462) index="0" unique_id=1950536306]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.212, 0)

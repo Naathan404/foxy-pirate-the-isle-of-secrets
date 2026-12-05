@@ -24,6 +24,7 @@ var _phase: Phase = Phase.CLOSED
 var _previous_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _tween: Tween
 
+@onready var _audio := get_node("/root/AudioManager")
 @onready var _root: Control = %Root
 @onready var _background: TextureRect = %Background
 @onready var _slide: Control = %Slide
@@ -41,6 +42,7 @@ func _ready() -> void:
 	_fix_buildings_button.pressed.connect(_debug_fix_all_buildings)
 	for button: Button in [_resume_button, _quit_button, _fix_buildings_button]:
 		InventoryHoverFeedback.attach(button, null, button_lift)
+		_audio.bind_menu_focus(button)
 	get_node("/root/GameManager").scene_transition_finished.connect(_on_transition_finished)
 
 
@@ -80,6 +82,7 @@ func _open() -> bool:
 		return false
 	if not get_node("/root/GameManager").enter_pause_menu():
 		return false
+	_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
 	_previous_mouse_mode = Input.mouse_mode
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_phase = Phase.OPENING
@@ -109,6 +112,7 @@ func _on_opened() -> void:
 func _request_close() -> void:
 	if _phase != Phase.OPEN:
 		return
+	_audio.play_menu_cue(_audio.MenuCue.BACK)
 	_phase = Phase.CLOSING
 	_set_buttons_disabled(true)
 	_kill_tween()
@@ -139,7 +143,10 @@ func _request_leave() -> void:
 	_phase = Phase.LEAVING
 	_set_buttons_disabled(true)
 	if not get_node("/root/GameManager").return_to_main_menu():
+		_audio.play_menu_cue(_audio.MenuCue.ERROR)
 		_restore_after_failed_leave()
+	else:
+		_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
 
 
 ## GameManager emits this after every transition, including a failed one that left this scene.

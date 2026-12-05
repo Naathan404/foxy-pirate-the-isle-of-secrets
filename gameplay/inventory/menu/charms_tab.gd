@@ -6,6 +6,8 @@ extends Control
 enum Filter { ALL, ACTIVE, PASSIVE }
 
 const SLOT_SCENE: PackedScene = preload("res://gameplay/inventory/menu/catalog_slot.tscn")
+const EQUIP_SOUND: AudioStream = preload("res://assets/audio/ui/charm_equip.wav")
+const EQUIP_VOLUME_DB := -14.0
 const EQUIPPED_BADGE: Texture2D = preload("res://assets/ui/HUD_Fox/Weapons/Deco_4.png")
 const GRID_COLUMNS := 4
 const MIN_VISIBLE_ROWS := 3
@@ -399,6 +401,8 @@ func _on_action_pressed() -> void:
 	_awaiting_result = false
 	refresh()
 	if changed:
+		if not unequip:
+			get_node("/root/AudioManager").play_ui(EQUIP_SOUND, EQUIP_VOLUME_DB)
 		_action_hint.text = (
 			("%s removed from %s." if unequip else "%s equipped to %s.")
 			% [definition.display_name, _socket_name(_target_socket)]

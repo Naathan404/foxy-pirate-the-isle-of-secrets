@@ -24,6 +24,7 @@ ground_shadow = true
 fragment_count = 14
 fragment_min_size = 0.14
 fragment_max_size = 0.32
+sound_material = 2
 
 [node name="Sprite3D" type="Sprite3D" parent="Visual" index="0"]
 offset = Vector2(0, 474.5)

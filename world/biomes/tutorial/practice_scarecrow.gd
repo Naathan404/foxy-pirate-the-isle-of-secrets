@@ -20,6 +20,7 @@ func receive_damage(damage: DamageContext) -> float:
 		return 0.0
 	var amount := damage.amount_hp
 	damaged.emit(amount)
+	_play_material_sound(false)
 	_play_hit_feedback()
 	_spawn_smoke(hit_smoke_amount)
 	DAMAGE_POPUP.show_damage(

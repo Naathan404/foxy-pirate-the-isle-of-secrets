@@ -1,7 +1,7 @@
 # AudioManager — ghi chú triển khai
 
 
-## 
+## Cơ chế phát
 
 - Tạo sẵn ba pool: 12 tiếng SFX thường, 16 tiếng SFX 3D và 4 tiếng UI.
 - Ưu tiên slot rảnh; khi pool đầy, thay một tiếng theo thứ tự vòng tròn.
@@ -9,10 +9,12 @@
 - Tiếng phát hết tự nhả tham chiếu stream; node được giữ lại để tái sử dụng.
 - SFX gameplay tạm dừng cùng SceneTree khi mở inventory. Lệnh phát SFX mới
   trong lúc pause bị bỏ qua. Tiếng UI vẫn phát và kết thúc bình thường.
+- Cue thoại có một player riêng trên bus `UI`. Câu mới thay cue cũ để tránh
+  chồng tiếng khi người chơi bấm qua hội thoại nhanh.
 - Audio thuộc autoload, nên có thể phát hết dù item, projectile hoặc VFX gọi nó
   đã bị xóa. SFX đang phát cũng có thể kéo dài sang scene kế tiếp; gọi
   `stop_all_sfx()` trước khi đổi scene nếu muốn cắt toàn bộ.
-- Tạo `default_bus_layout.tres`: `SFX`, `UI`, `Music` gửi về `Master`.
+- Dùng `default_bus_layout.tres` với bốn bus `SFX`, `UI`, `Music` và `Ambience` gửi về `Master`.
   Godot tự nạp file bus mặc định này khi khởi động.
 - Chuyển tiếng phóng dao và trúng đòn sang manager; bỏ pool 4 node audio riêng
   khỏi `dagger_throw_vfx.gd`. Giữ hai file tiếng và volume đã chỉnh ở `ThrowVFX`.
@@ -52,15 +54,68 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
 
 - Chỉnh từng tiếng ở tham số `volume_db`; dagger vẫn có `Throw Volume Db` và
   `Hit Volume Db` trên node `ThrowVFX`.
-- Chỉnh cả nhóm ở Audio dock: `Master`, `SFX`, `UI`, `Music`.
+- Chỉnh cả nhóm ở Audio dock bằng các bus `Master`, `SFX`, `UI`, `Music` và `Ambience`.
 - Chỉnh số slot / phạm vi 3D bằng các export ở `audio_manager.gd`; thay số lượng
   pool trước khi `_ready()` chạy, rồi khởi động lại game để tạo lại pool.
 
-## Kiểm tra và phần để sau
+## Kiểm tra trong Godot
 
-`test/audio_manager_test.gd` kiểm tra giới hạn pool, bus, vị trí, việc caller bị
-xóa, pause/resume, UI lúc pause và nhả stream sau khi phát hết.
-`test/dagger_gamefeel_test.gd` đã cập nhật để kiểm tra dagger gọi pool chung.
+- Từ Landing sang Main Menu, nghe track tiếp tục từ vị trí đang phát.
+- Chạy, dash và nhận đòn trong Coral Valley. Thử pause và mở inventory để
+  kiểm tra cue UI khi gameplay đang tạm dừng.
+- Đổi phòng trong Coral Valley, sang Misty Swamp và vào trận Blubberbeard để
+  kiểm tra track, loop và crossfade.
 
-Chưa có trình phát nhạc nền, crossfade, lưu âm lượng hay tự gắn tiếng cho các nút
-inventory. Bus `Music` được dành sẵn cho bước tiếp theo.
+## Nhạc nền và ambience
+
+- Landing và Main Menu dùng cùng track `title_menu.ogg`. Castaway Cove và các
+  phòng trong HUB dùng `castaway_cove.ogg` với loop gió nhẹ. Wreckwake Shore
+  có track mở đầu riêng. Mưa thuộc scene `ShoreRain` và dừng khi rời cảnh.
+- Coral Valley dùng nhạc nhịp 6/8 với marimba, sáo và trống khung. Misty Swamp
+  có nhạc và ambience đầm lầy riêng. Smithy Mountain dùng trống trầm và nhịp
+  gõ kiểu đe rèn. Frostwind Graveyard dùng chuông mảnh trên nền kéo dài.
+- Đi giữa các phòng cùng khu vực giữ vị trí phát. Khi đổi khu vực, các track
+  chuyển âm lượng trong 0,85 giây. Nhạc và ambience tiếp tục khi mở inventory
+  hoặc pause menu.
+- Nhạc Blubberbeard bắt đầu cùng `fight_started` và trở về nhạc Coral Valley
+  khi `fight_finished`. Ambience bờ biển vẫn phát trong trận.
+- Import nhạc và ambience với tùy chọn `Loop` của Ogg. SFX và UI phát one-shot.
+
+## Điểm phát SFX
+
+- Foxy phát dash khi state đã chấp nhận dash. Dagger, Harpoon và Crescent Cleave
+  phát tiếng vung khi đòn bắt đầu. SFX trúng đòn chỉ phát khi đã áp dụng sát thương.
+- Bước chân chạy theo quãng đường thực sự đi được trên sàn, luân phiên ba biến thể.
+  Nước nông lấy từ trạng thái ngập, bùn lấy từ trạng thái địa hình, và collider
+  cầu gỗ được đánh dấu bằng group `footstep_wood`. Mặt đất mặc định dùng tiếng cát.
+- Các state của quái có thể gán `enter_sound` trong Inspector để đánh dấu lúc
+  thức dậy hoặc chuẩn bị tấn công. `alert_sound` phát khi quái mới bắt được mục
+  tiêu. Cue trúng đòn và chết nằm ở `EnemyBase`.
+- Landing, Main Menu, save slots, pause menu và inventory dùng bốn cue UI qua
+  `AudioManager.play_menu_cue()`.
+- Pico phát cue khi bắt đầu hiện câu hoặc lời nhắc. Silas, Master Tortuga,
+  Mushroom và Blubberbeard phát cue theo nhân vật của dòng thoại Dialogic.
+- Potion phát tiếng uống sau khi trừ một chai. Gắn hoặc đổi slot potion, gắn
+  charm và đổi vũ khí có cue riêng sau khi thay đổi thành công.
+- `DestructibleProp.sound_material` chọn cặp cue va chạm và vỡ theo gỗ, đá,
+  san hô hoặc vỏ sò, cây lá và kim loại. Đòn kết liễu vật thể phát cue vỡ.
+- `GameManager` phát cue rời cảnh với fade-out và cue đến cảnh với fade-in.
+  Campfire phát tiếng than và lửa ở gần Foxy, tăng theo cường độ hình ảnh,
+  cùng cue riêng khi hoàn thành nghỉ.
+
+## Nguồn asset
+
+Các file sau được tạo với **ElevenLabs Sound Effects v3** trên gói Free, sau đó
+cắt khoảng lặng, chuyển mono và chuẩn hóa mức đỉnh cho bản thử trong Godot.
+
+- `combat/cutlass.wav`, `combat/foxy_hurt.wav`, `combat/enemy_hit.wav`
+- `foley/foot_mud_1.wav`, `foley/foot_mud_2.wav`, `foley/foot_mud_3.wav`
+- `dialogue/pico_1.wav`, `dialogue/pico_2.wav`, `dialogue/silas_1.wav` và
+  `dialogue/silas_2.wav`
+
+Nhạc, ambience và các SFX mới còn lại được sáng tác hoặc tổng hợp cục bộ cho
+Foxy. Bản build dùng các SFX trên gói Free phải tuân theo điều khoản phi thương
+mại và ghi công ElevenLabs. Kiểm tra quyền sử dụng hoặc thay các SFX đó trước
+khi dùng cho bản thương mại.
+[ElevenCreative Terms](https://elevenlabs.io/creative-terms) ·
+[ElevenLabs Terms of Service](https://elevenlabs.io/terms)

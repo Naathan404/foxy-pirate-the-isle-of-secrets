@@ -385,6 +385,9 @@ func _resolve_animation_action(action: StringName) -> StringName:
 
 
 func begin_charge_animation(duration_seconds: float = -1.0) -> void:
+	const CUE: AudioStream = preload("res://assets/audio/enemies/mushroom_cue.wav")
+	const VOLUME_DB := -15.0
+	get_node("/root/AudioManager").play_sfx_3d(CUE, global_position, VOLUME_DB)
 	var target_duration := duration_seconds if duration_seconds > 0.0 else charge_duration_seconds
 	if is_instance_valid(visual) and is_instance_valid(visual.sprite):
 		if not _charge_feedback_active:

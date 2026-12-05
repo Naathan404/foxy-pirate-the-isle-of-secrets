@@ -13,6 +13,8 @@
 [ext_resource type="Script" uid="uid://0rt1ob4uwdkc" path="res://gameplay/enemies/coral_skeleton/states/coral_wake.gd" id="11"]
 [ext_resource type="Resource" path="res://data/notes/coral_skeleton.tres" id="journal_entry"]
 
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/coral_cue.wav" id="audio_coral_cue"]
+
 [sub_resource type="CapsuleShape3D" id="Hurtbox"]
 radius = 0.65
 height = 2.5
@@ -108,12 +110,14 @@ script = ExtResource("8")
 
 [node name="Shoot" type="Node" parent="States" parent_id_path=PackedInt32Array(1797154631) index="6" unique_id=512998563]
 script = ExtResource("9")
+enter_sound = ExtResource("audio_coral_cue")
 
 [node name="Sleep" type="Node" parent="States" parent_id_path=PackedInt32Array(1797154631) index="7" unique_id=1389455567]
 script = ExtResource("10")
 
 [node name="Wake" type="Node" parent="States" parent_id_path=PackedInt32Array(1797154631) index="8" unique_id=1946598366]
 script = ExtResource("11")
+enter_sound = ExtResource("audio_coral_cue")
 
 [node name="TargetDetector" type="Area3D" parent="." index="4" unique_id=1293323255]
 
