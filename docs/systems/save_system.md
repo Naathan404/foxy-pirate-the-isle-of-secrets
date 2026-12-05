@@ -61,6 +61,13 @@ safe location của Charm, metadata, tên scene hay tên node không cấp quy�
 | Monster Notes | `NoteProgress` | trạng thái mở theo `note_id` |
 | Phòng | `GameManager.room_states` | `world.rooms`: seed của chu kỳ và đối tượng giữ vĩnh viễn (rương đã mở) theo scene + NodePath; lửa trại đã lưu cũng là điểm hồi sinh |
 
+Thạch bàn dùng bốn cờ `stone_table.ember`, `stone_table.tide`, `stone_table.flora`,
+`stone_table.gale` trong `world.story_flags`. Mỗi cờ ghi một key **đã đặt lên bàn**, độc lập
+với key còn trong Inventory. `GameManager.set_stone_table_key(key_id, placed)` nhận bốn
+`item_id` tương ứng (`key_ember`, `key_tide`, `key_flora`, `key_gale`). Cờ được ghi khi người
+chơi chọn **Rest and save**, khôi phục trước khi scene HUB vào tree và xóa khi New Game.
+Bảng tick F2 của thạch bàn chỉ có khi chạy từ editor, dùng cùng trạng thái này.
+
 ### Chưa hỗ trợ (hệ thống chưa tồn tại hoặc chưa có trạng thái bền)
 
 - Quái đã giết và vật đã vỡ: chỉ nhớ trong chu kỳ hiện tại, mà save luôn ghi ngay sau khi
