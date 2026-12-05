@@ -4,6 +4,7 @@
 [ext_resource type="Shader" path="res://gameplay/save/campfire_flame.gdshader" id="flame"]
 [ext_resource type="Shader" path="res://gameplay/save/campfire_warmth.gdshader" id="warmth"]
 [ext_resource type="PackedScene" path="res://world/effects/campfire_embers.tscn" id="embers"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/campfire_crackle.ogg" id="crackle"]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/campfire_flame.png" id="flame_texture"]
 [ext_resource type="Texture2D" path="res://assets/sprites/effects/smoke/smoke_04.png" id="smoke_texture"]
@@ -91,3 +92,10 @@ local_coords = false
 visibility_aabb = AABB(-2, -1, -2, 4, 6, 4)
 process_material = SubResource("SmokeProcess")
 draw_pass_1 = SubResource("SmokeMesh")
+
+[node name="Crackle" type="AudioStreamPlayer3D" parent="."]
+position = Vector3(0, 0.55, 0)
+stream = ExtResource("crackle")
+unit_size = 32.0
+max_distance = 80.0
+bus = &"Ambience"

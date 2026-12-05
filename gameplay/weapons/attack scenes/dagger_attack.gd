@@ -2,7 +2,7 @@ class_name DaggerAttack
 extends WeaponAttack
 
 const SPRITE_FEEDBACK: Script = preload("res://gameplay/weapons/dagger_sprite_feedback.gd")
-const SWING_SOUND: AudioStream = preload("res://assets/audio/combat/dagger_throw.wav")
+const SWING_SOUND: AudioStream = preload("res://assets/audio/combat/cutlass.wav")
 const HIT_SOUND: AudioStream = preload("res://assets/audio/combat/dagger_hit.wav")
 
 const SHOCKWAVE_DURATION := 0.24

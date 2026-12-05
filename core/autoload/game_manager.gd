@@ -21,6 +21,10 @@ const STORY_QUEST_TRACKER_PATH := "res://gameplay/quests/story/story_quest_track
 const SAVE_DIRECTORY := "user://saves"
 const SAVE_SLOT_COUNT := 3
 const BIOMES_ROOT := "res://world/biomes/"
+const TRANSITION_DEPART: AudioStream = preload("res://assets/audio/ui/scene_depart.wav")
+const TRANSITION_ARRIVE: AudioStream = preload("res://assets/audio/ui/scene_arrive.wav")
+const TRANSITION_DEPART_VOLUME_DB := -16.0
+const TRANSITION_ARRIVE_VOLUME_DB := -19.0
 
 @export_file("*.tscn") var main_menu_scene: String = "res://ui/main_menu/main_menu.tscn"
 ## Where Foxy respawns before resting at any campfire: its first campfire.
@@ -414,6 +418,7 @@ func _transition_scene(
 		load_error = ResourceLoader.load_threaded_request(scene_path, "PackedScene")
 	# A neighbour load still in flight is finished here instead of by _process.
 	_neighbor_requests.erase(scene_path)
+	get_node("/root/AudioManager").play_ui(TRANSITION_DEPART, TRANSITION_DEPART_VOLUME_DB)
 	await _fade_to(1.0, fade_out_seconds)
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
@@ -475,6 +480,8 @@ func _transition_scene(
 	# The first active physics/animation tick can also upload new visual resources.
 	# Finish that tick behind black instead of letting it stall the visible fade.
 	await _prepare_arrival_render(6)
+	if error == OK:
+		get_node("/root/AudioManager").play_ui(TRANSITION_ARRIVE, TRANSITION_ARRIVE_VOLUME_DB)
 	await _fade_to(0.0, fade_in_seconds)
 	_transition_overlay.hide()
 	_loading_screen.end()

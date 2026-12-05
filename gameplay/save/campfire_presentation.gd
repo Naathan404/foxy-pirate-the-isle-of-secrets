@@ -9,6 +9,10 @@ const FLICKER_PRIMARY_SPEED := 4.7
 const FLICKER_SECONDARY_SPEED := 7.3
 const FLICKER_PRIMARY_STRENGTH := 0.08
 const FLICKER_SECONDARY_STRENGTH := 0.04
+const CRACKLE_NEAR_METERS := 3.0
+const CRACKLE_FAR_METERS := 12.0
+const EMBER_CRACKLE_GAIN := 0.046
+const FLAME_CRACKLE_GAIN := 0.26
 
 @export var rest_point: CampfireRestPoint
 @export_range(0.1, 2.0, 0.05, "suffix:s") var ignition_seconds := 0.65
@@ -27,6 +31,8 @@ var _ignition: Tween
 @onready var _light: OmniLight3D = $Light
 @onready var _embers: GPUParticles3D = $Embers
 @onready var _smoke: GPUParticles3D = $Smoke
+@onready var _crackle: AudioStreamPlayer3D = $Crackle
+@onready var _game := get_node("/root/GameManager")
 
 
 func _ready() -> void:
@@ -34,6 +40,7 @@ func _ready() -> void:
 	_flame.material_override = _flame.material_override.duplicate()
 	_warmth.material_override = _warmth.material_override.duplicate()
 	rest_point.rest_started.connect(_on_rest_started)
+	visibility_changed.connect(_update_crackle)
 
 
 func _process(delta: float) -> void:
@@ -53,6 +60,7 @@ func _process(delta: float) -> void:
 	_embers.amount_ratio = lerpf(EMBER_IDLE_RATIO, 1.0, _intensity)
 	_smoke.amount_ratio = lerpf(SMOKE_IDLE_RATIO, SMOKE_BURNING_RATIO, _intensity)
 	_flame.visible = _intensity > FLAME_VISIBILITY_THRESHOLD
+	_update_crackle()
 
 
 func _on_rest_started(_player: Player) -> void:
@@ -62,3 +70,19 @@ func _on_rest_started(_player: Player) -> void:
 	_ignition = create_tween().set_ignore_time_scale(true)
 	_ignition.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_ignition.tween_property(self, "_intensity", 1.0, ignition_seconds)
+
+
+func _update_crackle() -> void:
+	var player: Player = _game.player
+	if not is_visible_in_tree() or not is_instance_valid(player):
+		_crackle.stop()
+		return
+	var distance := global_position.distance_to(player.global_position)
+	var proximity := 1.0 - smoothstep(CRACKLE_NEAR_METERS, CRACKLE_FAR_METERS, distance)
+	if is_zero_approx(proximity):
+		if _crackle.playing:
+			_crackle.stop()
+		return
+	_crackle.volume_linear = proximity * lerpf(EMBER_CRACKLE_GAIN, FLAME_CRACKLE_GAIN, _intensity)
+	if not _crackle.playing:
+		_crackle.play()

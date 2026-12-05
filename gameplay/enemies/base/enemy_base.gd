@@ -26,6 +26,12 @@ const LOOT_SPREAD_ANGLE: float = 2.39996323  # Golden angle separates successive
 ## Loot of an enemy lost to the void lands this far back from where it last stood, away from
 ## the edge it went over.
 const VOID_LOOT_INSET_METERS: float = 0.8
+const HIT_SOUND: AudioStream = preload("res://assets/audio/combat/enemy_hit.wav")
+const DEATH_SOUND: AudioStream = preload("res://assets/audio/enemies/death_cue.wav")
+const HIT_VOLUME_DB := -21.0
+const DEATH_VOLUME_DB := -16.0
+const TELEGRAPH_VOLUME_DB := -13.0
+const ALERT_VOLUME_DB := -22.0
 
 @export var data: EnemyData
 @export var charm_loot: Array[BaseItem] = []
@@ -33,6 +39,7 @@ const VOID_LOOT_INSET_METERS: float = 0.8
 @export var initial_facing: InitialFacing = InitialFacing.DOWN
 @export var destroy_on_death: bool = false
 @export var charm_grapple_large: bool = false
+@export var alert_sound: AudioStream
 
 @export_group("Journal")
 ## Bestiary entry learned the first time one of these dies. Boss entries are ignored here:
@@ -107,6 +114,8 @@ func _ready() -> void:
 	var state_parent := initial_state.get_parent()
 	if not fsm.setup(self, state_parent, initial_state):
 		set_physics_process(false)
+		return
+	fsm.state_changed.connect(_on_audio_state_changed)
 
 
 func _physics_process(delta: float) -> void:
@@ -324,6 +333,10 @@ func receive_damage(damage: DamageContext) -> float:
 	pending_knockback_multiplier = maxf(0.0, damage.knockback_multiplier)
 	var applied_hp := hp.take_damage(damage.amount_hp)
 	if applied_hp > 0.0:
+		if not dead and hp.is_alive():
+			get_node("/root/AudioManager").play_sfx_3d(
+				HIT_SOUND, global_position, HIT_VOLUME_DB, randf_range(0.95, 1.05)
+			)
 		if is_instance_valid(damage.source) and damage.source.has_signal("combat_activity"):
 			damage.source.emit_signal("combat_activity")
 		if not dead and hp.is_alive():
@@ -466,6 +479,7 @@ func die() -> void:
 	if dead:
 		return
 	dead = true
+	get_node("/root/AudioManager").play_sfx_3d(DEATH_SOUND, global_position, DEATH_VOLUME_DB)
 	_resume_stunned_animation()
 	_loot_direction_angle = randf() * TAU
 	_loot_drop_index = 0
@@ -512,8 +526,24 @@ func request_state(state_name: StringName, priority: int = 0) -> bool:
 func set_target(next_target: Node3D) -> void:
 	if target == next_target:
 		return
+	if (
+		not dead
+		and not is_instance_valid(target)
+		and is_instance_valid(next_target)
+		and alert_sound != null
+	):
+		get_node("/root/AudioManager").play_sfx_3d(alert_sound, global_position, ALERT_VOLUME_DB, 1.15)
 	target = next_target
 	target_changed.emit(target)
+
+
+func _on_audio_state_changed(_previous: FsmState, next: FsmState) -> void:
+	var state := next as EnemyState
+	if dead or state == null or state.enter_sound == null or state != fsm.next_state:
+		return
+	get_node("/root/AudioManager").play_sfx_3d(
+		state.enter_sound, global_position, TELEGRAPH_VOLUME_DB, randf_range(0.93, 1.07)
+	)
 
 
 func _validate_components() -> bool:

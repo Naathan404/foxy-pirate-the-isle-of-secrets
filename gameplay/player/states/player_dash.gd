@@ -1,5 +1,8 @@
 extends PlayerState
 
+const DASH_SOUND: AudioStream = preload("res://assets/audio/combat/dash.wav")
+const DASH_VOLUME_DB := -13.0
+
 var direction: Vector3 = Vector3.ZERO
 var active: bool = false
 var completed: bool = false
@@ -46,6 +49,7 @@ func _enter() -> void:
 	player.play_directional_animation("dash", true)
 	if is_instance_valid(player.visual):
 		player.visual.fit_dash_duration(timer)
+	get_node("/root/AudioManager").play_sfx(DASH_SOUND, DASH_VOLUME_DB)
 	player.dash_started.emit()
 
 

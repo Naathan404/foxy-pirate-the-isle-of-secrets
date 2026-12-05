@@ -40,6 +40,7 @@ var _transition_tween: Tween
 var _page_tween: Tween
 var _current_tab: Tab = Tab.INVENTORY
 
+@onready var _audio := get_node("/root/AudioManager")
 @onready var _background: TextureRect = %Background
 @onready var _frame: Control = %Frame
 @onready var _embers: CPUParticles2D = %Embers
@@ -70,7 +71,9 @@ func _ready() -> void:
 	hide()
 	for tab: Tab in _tab_buttons:
 		_tab_buttons[tab].pressed.connect(select_tab.bind(tab))
+		_audio.bind_menu_focus(_tab_buttons[tab])
 	_back_button.pressed.connect(close_inventory)
+	_audio.bind_menu_focus(_back_button)
 	_voyage_tab.map_requested.connect(_show_on_map)
 	_back_button.tooltip_text = "Close (%s)" % InventoryMenuFormat.action_key(CANCEL_ACTION)
 	InventoryHoverFeedback.attach(_back_button, null, back_button_lift)
@@ -133,6 +136,7 @@ func select_tab(tab: Tab) -> void:
 	_show_page(tab, animate)
 	if tab != previous and _is_open:
 		if animate:
+			_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
 			_slide_page_in(tab, signi(tab - previous))
 			InventoryMenuFx.burst(_tab_buttons[tab])
 		_focus_page()
@@ -150,6 +154,7 @@ func open_inventory() -> void:
 	if fresh_open:
 		if not get_node("/root/GameManager").enter_inventory():
 			return
+		_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
 		_previous_mouse_mode = Input.mouse_mode
 	_kill_transition()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -187,6 +192,7 @@ func close_inventory(immediate: bool = false) -> void:
 	if immediate:
 		_finish_close()
 		return
+	_audio.play_menu_cue(_audio.MenuCue.BACK)
 	_is_closing = true
 	_embers.emitting = false
 	_transition_tween = create_tween().set_parallel()

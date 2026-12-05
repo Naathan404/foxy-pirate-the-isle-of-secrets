@@ -13,6 +13,8 @@ signal rest_started(player: Player)
 
 const REST_CAMERA_SCALE := 0.87
 const CAMERA_BLEND_SECONDS := 0.85
+const RESTED_SOUND: AudioStream = preload("res://assets/audio/ui/campfire_rested.wav")
+const RESTED_VOLUME_DB := -15.0
 
 @export var choice_message: String = "Rest by the fire to restore HP and stamina."
 @export var unsafe_message: String = "This fire is too exposed. You cannot rest or save here."
@@ -141,6 +143,7 @@ func _restore_while_dark(player: Player, save: bool) -> void:
 func _on_rest_finished(player: Player) -> void:
 	if is_instance_valid(_rest_camera):
 		_rest_camera.zoom_follow_distance(_camera_distance_scale, CAMERA_BLEND_SECONDS)
+	get_node("/root/AudioManager").play_ui(RESTED_SOUND, RESTED_VOLUME_DB)
 	rested.emit(player)
 	if not _saved_requested:
 		close_menu()

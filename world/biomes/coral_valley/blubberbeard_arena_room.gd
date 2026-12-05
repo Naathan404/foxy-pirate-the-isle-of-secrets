@@ -132,11 +132,13 @@ func _on_player_entered_arena(_player: Player) -> void:
 
 func _on_fight_started() -> void:
 	_fight_active = true
+	get_node("/root/AudioManager").set_boss_music(self, true)
 	seal_arena()
 
 
 func _on_fight_finished() -> void:
 	_fight_active = false
+	get_node("/root/AudioManager").set_boss_music(self, false)
 	if is_instance_valid(boss) and boss.dead:
 		_set_grapple_posts_enabled(true)
 		_become_safe()

@@ -12,6 +12,8 @@
 [ext_resource type="Script" uid="uid://rmcljolly8hd" path="res://gameplay/enemies/venom_vine/states/venom_vine_vigilant.gd" id="10_vigilant"]
 [ext_resource type="Script" path="res://gameplay/enemies/venom_vine/states/venom_vine_burrow.gd" id="11_burrow"]
 
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/vine_cue.wav" id="audio_vine_cue"]
+
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_hurtbox"]
 height = 2.5
 radius = 0.9
@@ -101,12 +103,14 @@ script = ExtResource("6_dormant")
 
 [node name="Wake" type="Node" parent="States" parent_id_path=PackedInt32Array(1797154631) index="4" unique_id=1826856114]
 script = ExtResource("7_wake")
+enter_sound = ExtResource("audio_vine_cue")
 
 [node name="Stalk" type="Node" parent="States" parent_id_path=PackedInt32Array(1797154631) index="5" unique_id=905805931]
 script = ExtResource("8_stalk")
 
 [node name="Attack" type="Node" parent="States" parent_id_path=PackedInt32Array(1797154631) index="6" unique_id=54381927]
 script = ExtResource("9_attack")
+enter_sound = ExtResource("audio_vine_cue")
 
 [node name="Vigilant" type="Node" parent="States" parent_id_path=PackedInt32Array(1797154631) index="7" unique_id=1534181809]
 script = ExtResource("10_vigilant")

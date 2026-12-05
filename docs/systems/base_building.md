@@ -3,6 +3,8 @@
 Tương tác tại công trình để xem hình sau khi sửa, công dụng và số nguyên liệu đang có
 so với số cần. Khi đủ chi phí, **Repair** trừ vàng và vật liệu một lần. Menu tạm ẩn để
 người chơi nhìn thấy các nhịp gõ, mảnh vụn, thay hình và tia sáng ngay trên công trình.
+Tiếng búa phát theo ba nhịp gõ. Âm báo hoàn tất phát khi công trình hiện hình mới
+cùng tia sáng. Bảng nhiệm vụ dùng cùng hiệu ứng âm thanh khi sửa thành công.
 Cửa sổ mở lại để dùng chức năng vừa khôi phục.
 
 Trong bản debug, nhấn **Esc → Debug: Fix All Buildings** ở bất kỳ phòng nào.
