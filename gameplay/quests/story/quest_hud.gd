@@ -50,7 +50,7 @@ var _inventory_key: Label
 func _ready() -> void:
 	layer = LAYER
 	_build()
-	GameSettings.bindings_changed.connect(_refresh_inventory_binding)
+	get_node("/root/GameSettings").bindings_changed.connect(_refresh_inventory_binding)
 	_quests.quest_revealed.connect(_on_revealed)
 	_quests.quest_completed.connect(_on_completed)
 	_quests.quest_progressed.connect(_on_progressed)

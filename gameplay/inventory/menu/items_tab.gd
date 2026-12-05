@@ -103,7 +103,7 @@ func _ready() -> void:
 		InventoryHoverFeedback.attach(button)
 	for button: Button in [_main_loadout, _secondary_loadout]:
 		InventoryHoverFeedback.attach(button, null, loadout_slot_lift)
-	GameSettings.bindings_changed.connect(_refresh_binding_captions)
+	get_node("/root/GameSettings").bindings_changed.connect(_refresh_binding_captions)
 	_refresh_binding_captions()
 	_update_filter_chips()
 

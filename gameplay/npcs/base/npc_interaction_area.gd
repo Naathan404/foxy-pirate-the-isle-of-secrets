@@ -42,7 +42,7 @@ var _enter_offset := 0.0
 
 func _ready() -> void:
 	_prompt = _create_prompt()
-	GameSettings.bindings_changed.connect(_refresh_prompt_key)
+	get_node("/root/GameSettings").bindings_changed.connect(_refresh_prompt_key)
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 	for body in get_overlapping_bodies():

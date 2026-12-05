@@ -6,6 +6,7 @@ signal closed
 
 enum Page { AUDIO, GRAPHICS, CONTROLS }
 
+const SETTINGS_SCRIPT := preload("res://core/autoload/game_settings.gd")
 const REVEAL_SECONDS := 0.32
 const PANEL_LIFT_PIXELS := 22.0
 const ROW_HEIGHT_PIXELS := 44.0
@@ -22,6 +23,8 @@ var _binding_buttons: Dictionary[StringName, Button] = {}
 var _dragging_volume := false
 var _reveal: Tween
 
+@onready var _preferences: SETTINGS_SCRIPT = get_node("/root/GameSettings")
+@onready var _audio := get_node("/root/AudioManager")
 @onready var _tabs: Array[Button] = [%Audio, %Graphics, %Controls]
 @onready var _paper: Control = %Paper
 @onready var _scroll: ScrollContainer = %Scroll
@@ -88,7 +91,7 @@ func close() -> void:
 	if _reveal != null:
 		_reveal.kill()
 	_capture_action = &""
-	AudioManager.play_menu_cue(AudioManager.MenuCue.BACK)
+	_audio.play_menu_cue(_audio.MenuCue.BACK)
 	hide()
 	closed.emit()
 
@@ -105,13 +108,13 @@ func _show_page(page: Page) -> void:
 	_status.text = ""
 	match page:
 		Page.AUDIO:
-			for bus in GameSettings.BUSES:
+			for bus in SETTINGS_SCRIPT.BUSES:
 				_add_volume(bus)
 		Page.GRAPHICS:
 			_add_graphics()
 		Page.CONTROLS:
 			_status.text = DEFAULT_INFO
-			for action: StringName in GameSettings.ACTIONS:
+			for action: StringName in SETTINGS_SCRIPT.ACTIONS:
 				_add_binding(action)
 	_scroll.set_deferred("scroll_vertical", 0)
 
@@ -122,7 +125,7 @@ func _add_volume(bus: StringName) -> void:
 	slider.custom_minimum_size.x = SLIDER_WIDTH_PIXELS
 	slider.max_value = 100.0
 	slider.step = 1.0
-	slider.value = GameSettings.get_volume(bus)
+	slider.value = _preferences.get_volume(bus)
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(slider)
 	var readout := Label.new()
@@ -141,31 +144,31 @@ func _add_graphics() -> void:
 	_add_options(
 		"Window mode",
 		["Windowed", "Fullscreen"],
-		int(GameSettings.get_fullscreen()),
-		func(index: int) -> void: GameSettings.set_fullscreen(index == 1),
+		int(_preferences.get_fullscreen()),
+		func(index: int) -> void: _preferences.set_fullscreen(index == 1),
 		web
 	)
 	_add_options(
 		"VSync",
 		["Off", "On"],
-		int(GameSettings.get_vsync()),
-		func(index: int) -> void: GameSettings.set_vsync(index == 1),
+		int(_preferences.get_vsync()),
+		func(index: int) -> void: _preferences.set_vsync(index == 1),
 		web
 	)
 	var limits: Array[String] = []
-	for limit in GameSettings.FRAME_LIMITS:
+	for limit in SETTINGS_SCRIPT.FRAME_LIMITS:
 		limits.append("Unlimited" if limit == 0 else "%d FPS" % limit)
 	_add_options(
 		"Frame limit",
 		limits,
-		GameSettings.FRAME_LIMITS.find(GameSettings.get_frame_limit()),
+		SETTINGS_SCRIPT.FRAME_LIMITS.find(_preferences.get_frame_limit()),
 		_set_frame_limit
 	)
 	_add_options(
 		"3D anti-aliasing",
 		["Off", "MSAA 2×", "MSAA 4×", "MSAA 8×"],
-		GameSettings.get_msaa(),
-		GameSettings.set_msaa
+		_preferences.get_msaa(),
+		_preferences.set_msaa
 	)
 	if web:
 		_status.text = DISPLAY_INFO
@@ -185,11 +188,11 @@ func _add_options(
 	options.disabled = disabled
 	options.item_selected.connect(_change_option.bind(apply))
 	row.add_child(options)
-	AudioManager.bind_menu_focus(options)
+	_audio.bind_menu_focus(options)
 
 
 func _add_binding(action: StringName) -> void:
-	var row := _make_row(GameSettings.ACTIONS[action])
+	var row := _make_row(SETTINGS_SCRIPT.ACTIONS[action])
 	var button := Button.new()
 	button.custom_minimum_size.x = CONTROL_WIDTH_PIXELS
 	button.theme_type_variation = &"CardButton"
@@ -197,7 +200,7 @@ func _add_binding(action: StringName) -> void:
 	button.pressed.connect(_begin_capture.bind(action))
 	row.add_child(button)
 	_binding_buttons[action] = button
-	AudioManager.bind_menu_focus(button)
+	_audio.bind_menu_focus(button)
 
 
 func _make_row(title: String) -> HBoxContainer:
@@ -216,7 +219,7 @@ func _make_row(title: String) -> HBoxContainer:
 
 func _decorate_button(button: Button) -> void:
 	InventoryHoverFeedback.attach(button)
-	AudioManager.bind_menu_focus(button)
+	_audio.bind_menu_focus(button)
 
 
 func _begin_volume_drag() -> void:
@@ -230,7 +233,7 @@ func _end_volume_drag(changed: bool) -> void:
 
 
 func _change_volume(value: float, bus: StringName, readout: Label) -> void:
-	GameSettings.set_volume(bus, roundi(value))
+	_preferences.set_volume(bus, roundi(value))
 	readout.text = "%d%%" % value
 	if not _dragging_volume:
 		_save_preferences()
@@ -242,7 +245,7 @@ func _change_option(index: int, apply: Callable) -> void:
 
 
 func _set_frame_limit(index: int) -> void:
-	GameSettings.set_frame_limit(GameSettings.FRAME_LIMITS[index])
+	_preferences.set_frame_limit(SETTINGS_SCRIPT.FRAME_LIMITS[index])
 
 
 func _begin_capture(action: StringName) -> void:
@@ -258,39 +261,39 @@ func _cancel_capture() -> void:
 
 
 func _capture(event: InputEvent) -> void:
-	var issue := GameSettings.rebind(_capture_action, event)
+	var issue := _preferences.rebind(_capture_action, event)
 	if not issue.is_empty():
 		_status.text = "%s  Esc to cancel." % issue
-		AudioManager.play_menu_cue(AudioManager.MenuCue.ERROR)
+		_audio.play_menu_cue(_audio.MenuCue.ERROR)
 		return
 	var button := _binding_buttons[_capture_action]
 	_cancel_capture()
 	if _save_preferences():
-		AudioManager.play_menu_cue(AudioManager.MenuCue.CONFIRM)
+		_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
 		InventoryMenuFx.burst(button, _effects)
 
 
 func _reset_page() -> void:
 	match _page:
 		Page.AUDIO:
-			GameSettings.reset_audio()
+			_preferences.reset_audio()
 		Page.GRAPHICS:
-			GameSettings.reset_graphics()
+			_preferences.reset_graphics()
 		Page.CONTROLS:
-			GameSettings.reset_bindings()
+			_preferences.reset_bindings()
 	_show_page(_page)
 	if _save_preferences():
 		_status.text = "Defaults restored."
-		AudioManager.play_menu_cue(AudioManager.MenuCue.CONFIRM)
+		_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
 		InventoryMenuFx.burst(_defaults, _effects)
 
 
 func _save_preferences() -> bool:
-	var error := GameSettings.save_preferences()
+	var error := _preferences.save_preferences()
 	if error == OK:
 		return true
 	_status.text = "Could not save settings (%s)." % error_string(error)
-	AudioManager.play_menu_cue(AudioManager.MenuCue.ERROR)
+	_audio.play_menu_cue(_audio.MenuCue.ERROR)
 	return false
 
 

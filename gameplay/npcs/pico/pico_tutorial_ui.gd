@@ -4,6 +4,7 @@ extends CanvasLayer
 signal dialogue_finished
 signal speech_changed(active: bool)
 
+const SETTINGS_SCRIPT := preload("res://core/autoload/game_settings.gd")
 const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
 const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
 const TRACKER_MARGIN_PIXELS := Vector2(18.0, 12.0)
@@ -75,7 +76,7 @@ func _ready() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.theme = UI_STYLES.MENU_THEME
 	_build_objective()
-	GameSettings.bindings_changed.connect(_render_objective)
+	get_node("/root/GameSettings").bindings_changed.connect(_render_objective)
 	_build_dialogue()
 	_build_floating_text()
 	if not starts_with_closed_eyes:
@@ -266,7 +267,7 @@ func _show_line() -> void:
 
 
 func _format_input_hints(text: String) -> String:
-	for action: StringName in GameSettings.ACTIONS:
+	for action: StringName in SETTINGS_SCRIPT.ACTIONS:
 		var tag := "[action=%s]" % action
 		if tag in text:
 			var binding := InventoryMenuFormat.action_key(action)
