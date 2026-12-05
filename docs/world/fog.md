@@ -15,6 +15,10 @@ Tài liệu mô tả kiến trúc, đặc điểm hiển thị, business logic v
 
 ---
 
+## Đèn Soi Sương
+
+Đòn của Foxy đổi trạng thái bật/tắt của đèn. Đòn quái dập đèn đang sáng. Khi đèn tắt, chỉ còn đốm cam đỏ và sương bắt đầu phủ lại vùng quanh đèn.
+
 ## Gợn nước trong sương
 
 `ShallowWaterRegion` tạo gợn xanh cho Foxy và gợn đỏ cho quái di chuyển trên mặt nước. Quái thường tạo một vòng, quái trong nhóm `elite_enemy` tạo hai vòng đồng tâm với bán kính vòng ngoài lớn hơn 25%. Đom đóm và Venom Vine đang chui đất không để lại gợn. Gợn đỏ có viền tương phản và được vẽ trên các lớp sương 3D, nên người chơi có thể lần theo dấu nước trong khi sương vẫn che thân quái. Chỉnh khoảng cách giữa các gợn qua `step_stride_meters` trên vùng nước.

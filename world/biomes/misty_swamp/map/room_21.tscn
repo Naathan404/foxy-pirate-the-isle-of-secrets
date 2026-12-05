@@ -5,6 +5,9 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_medium.tscn" id="forest_melaleuca_medium"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_small.tscn" id="forest_melaleuca_small"]
 [ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/wetland_set/misty_swamp_wetland_medium_07.tres" id="ground_variant"]
+[ext_resource type="PackedScene" path="res://world/gimmick/fog/ambient_fog_cloud.tscn" id="ambient_fog"]
+[ext_resource type="PackedScene" path="res://world/gimmick/mud/mud_zone.tscn" id="mud_zone"]
+[ext_resource type="PackedScene" path="res://world/gimmick/swamp_flora/gale_bulb.tscn" id="gale_bulb"]
 
 [node name="room_21" unique_id=85449717 instance=ExtResource("1_base")]
 editor_description = "21 — Raid Gốc Cây Rỗng | Raid"
@@ -190,6 +193,35 @@ position = Vector3(-14.76743, 0.25, -9.0645)
 
 [node name="Tree40" parent="Forest" instance=ExtResource("forest_melaleuca_small")]
 position = Vector3(-11.76743, 0.25, 15.9355)
+
+[node name="AmbientFog" parent="." index="7" instance=ExtResource("ambient_fog")]
+fog_density = 0.65
+blind_only_inside_fog_zone = false
+
+[node name="Mudfield" parent="." index="8" instance=ExtResource("mud_zone")]
+editor_description = "Authored pools around three walkable pockets and the south approach."
+position = Vector3(0, 0.25, 0)
+size = Vector2(2, 2)
+terrain_style = 1
+metaball_smoothness_meters = 0.65
+extra_circles = PackedVector3Array(-2, -13, 4.9, 5, -12, 5.4, 10, -8, 4.7, 12.5, -4, 3.2, 11.5, 5, 3.5, 8, 8, 5.1, 7, 13, 4.3, 3, 14, 2.7, -10.5, 11, 3.7, -11, 5, 4.8, -11, -1.5, 4.3, -12.5, -6, 2.7, -10.5, -13, 3, -1.4, -3, 4.7, 0.15, 4, 4, -5, 2, 2.7, 4, 3, 2.85, -7, -4.5, 1.55, -7.5, 15.25, 3.5, 12, 2.5, 4, -4.5, 5.5, 4.5, 1.5, -4.25, 4.5, 11.25, 10, 4.5, 3, 13.75, 4.25, -6, -14, 4)
+
+[node name="SpeedPlants" type="Node3D" parent="." index="9"]
+
+[node name="SouthDryGaleBulb" parent="SpeedPlants" instance=ExtResource("gale_bulb")]
+position = Vector3(-3, 0.25, 11.75)
+speed_boost_duration_seconds = 6.0
+speed_boost_multiplier = 1.0
+
+[node name="EastDryGaleBulb" parent="SpeedPlants" instance=ExtResource("gale_bulb")]
+position = Vector3(7, 0.25, -1)
+speed_boost_duration_seconds = 6.0
+speed_boost_multiplier = 1.0
+
+[node name="NorthwestShallowGaleBulb" parent="SpeedPlants" instance=ExtResource("gale_bulb")]
+position = Vector3(-7, 0.25, -8)
+speed_boost_duration_seconds = 6.0
+speed_boost_multiplier = 1.0
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

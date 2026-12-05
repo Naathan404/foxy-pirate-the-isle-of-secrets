@@ -239,6 +239,12 @@ func set_fixed_reveal(source: Node3D, radius: float) -> void:
 	_fixed_reveal_sources[source] = radius
 
 
+func clear_fixed_reveal(source: Node3D) -> void:
+	if not _fixed_reveal_sources.erase(source) or not is_instance_valid(source):
+		return
+	source.tree_exiting.disconnect(_remove_fixed_reveal.bind(source))
+
+
 func _remove_fixed_reveal(source: Node3D) -> void:
 	_fixed_reveal_sources.erase(source)
 
