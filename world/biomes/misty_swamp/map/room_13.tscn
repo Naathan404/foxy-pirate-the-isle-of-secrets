@@ -2,6 +2,9 @@
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/base_scenes/base_large_room.tscn" id="1_base"]
 [ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/wetland_set/misty_swamp_wetland_large_04.tres" id="ground_variant"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_small.tscn" id="forest_melaleuca_small"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_medium.tscn" id="forest_melaleuca_medium"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_large.tscn" id="forest_melaleuca_large"]
 
 [node name="room_13" instance=ExtResource("1_base")]
 editor_description = "13 — Bờ Đầm Phía Nam | Trung gian"
@@ -19,5 +22,148 @@ material_override = ExtResource("ground_variant")
 [node name="ShallowWater" parent="."]
 position = Vector3(0, 0.2941122, 0)
 water_cell_runs = PackedInt32Array(-85, -36, -36, -85, -34, -17, -84, -37, -19, -84, -17, -17, -83, -38, -17, -82, -40, -18, -81, -42, -42, -81, -40, -17, -80, -43, -17, -79, -44, -15, -78, -45, -11, -78, -9, -7, -78, 15, 16, -77, -46, -5, -77, 12, 14, -77, 16, 19, -76, -47, -3, -76, 8, 8, -76, 11, 20, -75, -48, -1, -75, 6, 6, -75, 9, 21, -74, -48, 2, -74, 4, 22, -73, -49, 2, -73, 4, 23, -72, -50, 22, -72, 24, 24, -71, -51, 24, -70, -51, 24, -69, -52, 22, -68, -53, 22, -67, -54, 22, -66, -54, 21, -65, -54, 20, -64, -55, 19, -64, 21, 21, -63, -55, 12, -63, 16, 16, -63, 18, 18, -63, 20, 20, -62, -56, 12, -61, -58, 5, -61, 7, 9, -60, -59, 6, -59, -60, -18, -59, -16, -13, -59, -11, -10, -59, -6, -4, -59, -2, 7, -59, 44, 46, -59, 48, 49, -58, -60, -20, -58, -17, -17, -58, -5, -1, -58, 43, 47, -58, 49, 50, -58, 52, 52, -57, -61, -21, -57, -19, -19, -57, 0, 0, -57, 4, 5, -57, 41, 52, -56, -62, -21, -56, 38, 55, -55, -63, -25, -55, 38, 53, -54, -63, -24, -54, 35, 56, -53, -64, -25, -53, -23, -23, -53, 35, 56, -53, 58, 58, -52, -65, -26, -52, 34, 57, -51, -66, -26, -51, 33, 34, -51, 36, 56, -51, 58, 58, -50, -67, -26, -50, 33, 59, -49, -67, -25, -49, 33, 57, -48, -68, -27, -48, -25, -25, -48, 34, 58, -47, -68, -25, -47, 32, 55, -46, -69, -27, -46, -25, -25, -46, 32, 55, -46, 57, 57, -45, -70, -27, -45, 31, 53, -45, 55, 55, -44, -71, -28, -44, -26, -26, -44, 29, 52, -44, 54, 55, -43, -72, -31, -43, -29, -28, -43, 26, 26, -43, 29, 53, -42, -73, -30, -42, 21, 21, -42, 26, 52, -42, 54, 54, -41, -73, -36, -41, 9, 12, -41, 20, 21, -41, 23, 23, -41, 25, 53, -40, -72, -67, -40, -64, -37, -40, -35, -34, -40, 5, 19, -40, 21, 51, -40, 53, 53, -39, -72, -68, -39, -65, -65, -39, -60, -59, -39, -57, -38, -39, 6, 53, -38, -60, -37, -38, 1, 52, -37, -57, -57, -37, -55, -38, -37, 0, 0, -37, 2, 53, -36, -56, -39, -36, -37, -37, -36, 0, 53, -35, -53, -38, -35, -1, 55, -34, -54, -54, -34, -52, -39, -34, -2, 56, -33, -54, -53, -33, -51, -38, -33, -3, 60, -33, 63, 65, -32, -53, -53, -32, -51, -50, -32, -46, -44, -32, -42, -40, -32, -5, 62, -32, 64, 68, -31, -49, -46, -31, -43, -39, -31, -5, 67, -30, -49, -49, -30, -6, -6, -30, -4, 67, -30, 69, 69, -29, -5, 69, -28, -5, 70, -27, -6, 69, -26, -7, -7, -26, -4, 69, -25, -4, 69, -24, -4, -4, -24, -2, 69, -23, -4, 70, -22, -3, 69, -21, -2, 70, -20, -4, -4, -20, -2, 71, -20, 73, 73, -19, -5, -5, -19, -3, 72, -19, 76, 76, -18, -5, 74, -17, -4, 76, -16, -6, 76, -15, -6, 70, -14, -9, 70, -13, -13, 70, -12, -15, -15, -12, -13, 70, -11, -18, -18, -11, -16, 70, -10, -19, 70, -9, -21, 70, -8, -20, 70, -7, -22, 70, -6, -24, 70, -5, -24, 70, -4, -65, -65, -4, -25, 70, -3, -69, -64, -3, -26, 70, -2, -70, -64, -2, -26, 70, -1, -71, -64, -1, -27, 70, 0, -71, -63, 0, -27, -27, 0, -25, 70, 1, -71, -62, 1, -27, 70, 2, -71, -60, 2, -27, 70, 3, -71, -59, 3, -28, -28, 3, -25, 70, 4, -71, -59, 4, -57, -57, 4, -27, -27, 4, -25, 70, 5, -70, -58, 5, -28, -28, 5, -26, 70, 6, -70, -70, 6, -68, -57, 6, -27, -27, 6, -25, -22, 6, -20, 70, 7, -69, -60, 7, -58, -58, 7, -27, -27, 7, -25, -24, 7, -21, 70, 8, -69, -62, 8, -60, -60, 8, -22, 70, 9, -67, -64, 9, -62, -62, 9, -22, -5, 9, -3, 70, 10, -68, -68, 10, -65, -63, 10, -17, -16, 10, -14, -10, 10, -8, -6, 10, -1, 70, 11, -67, -66, 11, -16, -14, 11, -10, -9, 11, 4, 70, 12, -17, -16, 12, -14, -11, 12, 5, 70, 13, -19, -19, 13, -15, -15, 13, 5, 70, 14, 6, 70, 15, 7, 7, 15, 10, 70, 16, 9, 9, 16, 11, 70, 17, 10, 76, 18, 10, 10, 18, 12, 76, 19, 10, 10, 19, 12, 76, 20, 10, 74, 20, 76, 76, 21, 11, 72, 21, 74, 75, 22, 11, 69, 22, 71, 72, 22, 76, 76, 23, 9, 66, 23, 68, 71, 23, 73, 73, 24, 10, 64, 24, 67, 71, 25, 9, 60, 25, 63, 63, 25, 66, 66, 25, 70, 70, 26, 9, 56, 26, 59, 59, 27, 10, 55, 28, 11, 54, 29, 12, 12, 29, 15, 53, 30, 10, 10, 30, 15, 17, 30, 20, 20, 30, 27, 27, 30, 29, 52, 31, 15, 16, 31, 20, 21, 31, 30, 52, 32, 32, 52, 33, 30, 31, 33, 34, 51, 34, 34, 52, 35, 35, 52, 36, -31, -30, 36, 35, 35, 36, 37, 52, 37, -34, -27, 37, 34, 34, 37, 36, 50, 37, 52, 52, 38, -36, -22, 38, 35, 35, 38, 37, 50, 39, -37, -23, 39, -21, -21, 39, 36, 36, 39, 39, 48, 40, -37, -19, 40, 39, 39, 40, 41, 47, 40, 49, 49, 41, -37, -20, 41, 38, 38, 41, 40, 41, 41, 43, 44, 41, 47, 48, 42, -36, -17, 43, -35, -17, 44, -37, -16, 45, -37, -37, 45, -35, -15, 46, -38, -38, 46, -36, -14, 47, -37, -14, 48, -38, -16, 48, -14, -13, 49, -41, -41, 49, -39, -14, 50, -42, -14, 50, -12, -12, 51, -45, -13, 52, -44, -12, 52, 8, 9, 53, -47, -12, 53, -9, -9, 53, 4, 9, 53, 11, 11, 54, -50, -50, 54, -48, -10, 54, 3, 13, 55, -50, -5, 55, -3, -2, 55, 2, 13, 56, -51, -4, 56, -1, 14, 57, -52, 16, 58, -53, 17, 59, -53, 17, 60, -54, 16, 60, 18, 18, 61, -54, 17, 62, -53, 17, 63, -54, -54, 63, -51, 17, 64, -54, 15, 64, 17, 17, 65, -53, -52, 65, -50, 13, 66, -50, -48, 66, -46, 11, 66, 14, 14, 67, -51, -45, 67, -43, 11, 67, 15, 15, 68, -47, 7, 69, -43, 5, 69, 7, 8, 70, -46, -46, 70, -44, 7, 71, -43, 5, 72, -44, 4, 73, -44, -44, 73, -42, 4, 74, -44, 5, 75, -43, -15, 75, -13, -13, 75, -11, 4, 76, -43, -19, 76, -15, -14, 76, -10, 4, 77, -44, -44, 77, -42, -25, 77, -23, -22, 77, -10, -10, 77, -8, 3, 78, -44, -26, 78, -24, -24, 78, -10, -8, 78, -5, 2, 78, 4, 4, 78, 6, 6, 79, -42, -27, 79, -25, -25, 79, -7, -2, 79, 5, 5, 80, -43, -43, 80, -41, -29, 80, -27, -27, 80, 2, 2, 81, -43, -42, 81, -40, -36, 81, -34, -29, 82, -42, -30, 83, -38, -36, 83, -33, -31, 83, -29, -29, 83, 50, 50, 84, -35, -33, 84, -31, -30, 84, 48, 48, 85, -31, -29, 85, 46, 47, 86, -33, -33, 86, 46, 46)
+
+[node name="Forest" type="Node3D" parent="."]
+
+[node name="Tree01" parent="Forest" index="0" instance=ExtResource("forest_melaleuca_large")]
+position = Vector3(-8.75, 0.3, -18.25)
+
+[node name="Tree02" parent="Forest" index="1" instance=ExtResource("forest_melaleuca_medium")]
+position = Vector3(-3.75, 0.3, -12.75)
+
+[node name="Tree03" parent="Forest" index="2" instance=ExtResource("forest_melaleuca_large")]
+position = Vector3(-9.75, 0.3, -13.25)
+
+[node name="Tree04" parent="Forest" index="3" instance=ExtResource("forest_melaleuca_medium")]
+position = Vector3(0.75, 0.3, -13.25)
+
+[node name="Tree05" parent="Forest" index="4" instance=ExtResource("forest_melaleuca_large")]
+position = Vector3(-14.25, 0.3, -9.25)
+
+[node name="Tree06" parent="Forest" index="5" instance=ExtResource("forest_melaleuca_small")]
+position = Vector3(2.75, 0.3, -17.25)
+
+[node name="Tree07" parent="Forest" index="6" instance=ExtResource("forest_melaleuca_large")]
+position = Vector3(-9.25, 0.3, -8.25)
+
+[node name="Tree08" parent="Forest" index="7" instance=ExtResource("forest_melaleuca_large")]
+position = Vector3(-12.75, 0.3, -16.75)
+
+[node name="Tree09" parent="Forest" index="8" instance=ExtResource("forest_melaleuca_large")]
+position = Vector3(6.75, 0.3, -18.25)
+
+[node name="Tree10" parent="Forest" index="9" instance=ExtResource("forest_melaleuca_medium")]
+position = Vector3(-4.75, 0.3, -16.75)
+
+[node name="Tree11" parent="Forest" index="10" instance=ExtResource("forest_melaleuca_medium")]
+position = Vector3(-17.75, 0.3, -10.25)
+
+[node name="Tree12" parent="Forest" index="11" instance=ExtResource("forest_melaleuca_large")]
+position = Vector3(-5.75, 0.3, -20.25)
+
+[node name="Tree13" parent="Forest" index="12" instance=ExtResource("forest_melaleuca_large")]
+position = Vector3(-13.75, 0.3, -12.75)
+
+[node name="Tree14" parent="Forest" index="13" instance=ExtResource("forest_melaleuca_large")]
+position = Vector3(-7.25, 0.3, -11.25)
+
+[node name="Tree15" parent="Forest" index="14" instance=ExtResource("forest_melaleuca_medium")]
+position = Vector3(3.75, 0.3, -14.25)
+
+[node name="Tree16" parent="Forest" index="15" instance=ExtResource("forest_melaleuca_medium")]
+position = Vector3(-12.25, 0.3, -7.25)
+
+[node name="Tree17" parent="Forest" index="16" instance=ExtResource("forest_melaleuca_large")]
+position = Vector3(17.25, 0.3, -8.25)
+
+[node name="Tree18" parent="Forest" index="17" instance=ExtResource("forest_melaleuca_medium")]
+position = Vector3(13.75, 0.3, 7.25)
+
+[node name="Tree19" parent="Forest" index="18" instance=ExtResource("forest_melaleuca_small")]
+position = Vector3(8.25, 0.3, 8.75)
+
+[node name="Tree20" parent="Forest" index="19" instance=ExtResource("forest_melaleuca_medium")]
+position = Vector3(18.25, 0.3, 6.75)
+
+[node name="Tree21" parent="Forest" index="20" instance=ExtResource("forest_melaleuca_small")]
+position = Vector3(17.25, 0.3, -0.25)
+
+[node name="Tree22" parent="Forest" index="21" instance=ExtResource("forest_melaleuca_medium")]
+position = Vector3(13.75, 0.3, 2.25)
+
+[node name="Tree23" parent="Forest" index="22" instance=ExtResource("forest_melaleuca_large")]
+position = Vector3(14.75, 0.3, -12.75)
+
+[node name="Tree24" parent="Forest" index="23" instance=ExtResource("forest_melaleuca_medium")]
+position = Vector3(13.75, 0.3, -2.75)
+
+[node name="Tree25" parent="Forest" index="24" instance=ExtResource("forest_melaleuca_medium")]
+position = Vector3(10.25, 0.3, 5.25)
+
+[node name="Tree26" parent="Forest" index="25" instance=ExtResource("forest_melaleuca_medium")]
+position = Vector3(18.25, 0.3, -4.75)
+
+[node name="Tree27" parent="Forest" index="26" instance=ExtResource("forest_melaleuca_medium")]
+position = Vector3(13.75, 0.3, -8.25)
+
+[node name="Tree28" parent="Forest" index="27" instance=ExtResource("forest_melaleuca_medium")]
+position = Vector3(15.75, 0.3, 4.75)
+
+[node name="Tree29" parent="Forest" index="28" instance=ExtResource("forest_melaleuca_small")]
+position = Vector3(11.75, 0.3, 10.25)
+
+[node name="Tree30" parent="Forest" index="29" instance=ExtResource("forest_melaleuca_medium")]
+position = Vector3(-15.25, 0.3, 9.25)
+
+[node name="Tree31" parent="Forest" index="30" instance=ExtResource("forest_melaleuca_medium")]
+position = Vector3(-10.25, 0.3, 13.75)
+
+[node name="Tree32" parent="Forest" index="31" instance=ExtResource("forest_melaleuca_small")]
+position = Vector3(-5.75, 0.3, 21.75)
+
+[node name="Tree33" parent="Forest" index="32" instance=ExtResource("forest_melaleuca_small")]
+position = Vector3(-6.25, 0.3, 15.75)
+
+[node name="Tree34" parent="Forest" index="33" instance=ExtResource("forest_melaleuca_small")]
+position = Vector3(-14.75, 0.3, 15.75)
+
+[node name="Tree35" parent="Forest" index="34" instance=ExtResource("forest_melaleuca_small")]
+position = Vector3(-10.75, 0.3, 18.25)
+
+[node name="Tree36" parent="Forest" index="35" instance=ExtResource("forest_melaleuca_medium")]
+position = Vector3(-16.75, 0.3, 4.75)
+
+[node name="Tree37" parent="Forest" index="36" instance=ExtResource("forest_melaleuca_medium")]
+position = Vector3(-3.25, 0.3, 18.25)
+
+[node name="Tree38" parent="Forest" index="37" instance=ExtResource("forest_melaleuca_small")]
+position = Vector3(-10.75, 0.3, 21.75)
+
+[node name="Tree39" parent="Forest" index="38" instance=ExtResource("forest_melaleuca_small")]
+position = Vector3(-17.75, 0.3, 13.25)
+
+[node name="Tree40" parent="Forest" index="39" instance=ExtResource("forest_melaleuca_medium")]
+position = Vector3(-12.75, 0.3, 11.75)
+
+[node name="Tree41" parent="Forest" index="40" instance=ExtResource("forest_melaleuca_small")]
+position = Vector3(-6.25, 0.3, 18.75)
+
+[node name="Tree42" parent="Forest" index="41" instance=ExtResource("forest_melaleuca_small")]
+position = Vector3(1.75, 0.3, 5.25)
+
+[node name="Tree43" parent="Forest" index="42" instance=ExtResource("forest_melaleuca_medium")]
+position = Vector3(-5.25, 0.3, 5.25)
+
+[node name="Tree44" parent="Forest" index="43" instance=ExtResource("forest_melaleuca_small")]
+position = Vector3(-1.75, 0.3, 8.75)
+
+[node name="Tree45" parent="Forest" index="44" instance=ExtResource("forest_melaleuca_medium")]
+position = Vector3(-3.25, 0.3, 0.75)
+
+[node name="Tree46" parent="Forest" index="45" instance=ExtResource("forest_melaleuca_medium")]
+position = Vector3(-1.75, 0.3, 4.75)
+
+[node name="Tree47" parent="Forest" index="46" instance=ExtResource("forest_melaleuca_medium")]
+position = Vector3(-6.25, 0.3, 1.75)
 
 [editable path="Environment/BaseGround"]

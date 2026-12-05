@@ -16,126 +16,112 @@ left_destination_scene = "res://world/biomes/misty_swamp/map/room_02.tscn"
 [node name="Sprite3D" parent="Environment/BaseGround"]
 material_override = ExtResource("ground_variant")
 
-[node name="ForestClusters" type="Node3D" parent="."]
+[node name="Forest" type="Node3D" parent="."]
 editor_description = "Staggered interior melaleuca pockets and sparse pairs along both ground edges; keep exits and the central route clear."
 
-[node name="WestPocket" type="Node3D" parent="ForestClusters"]
-
-[node name="Tree01" parent="ForestClusters/WestPocket" instance=ExtResource("forest_melaleuca_medium")]
+[node name="Tree01" parent="Forest" index="0" instance=ExtResource("forest_melaleuca_medium")]
 position = Vector3(-18.2, 0.255, 1.5)
 
-[node name="Tree02" parent="ForestClusters/WestPocket" instance=ExtResource("forest_melaleuca_small")]
+[node name="Tree02" parent="Forest" index="1" instance=ExtResource("forest_melaleuca_small")]
 position = Vector3(-15.5, 0.255, 2.8)
 
-[node name="Tree03" parent="ForestClusters/WestPocket" instance=ExtResource("forest_melaleuca_large")]
+[node name="Tree03" parent="Forest" index="2" instance=ExtResource("forest_melaleuca_large")]
 position = Vector3(-17.5, 0.255, 4.4)
 
-[node name="MiddleSouthPocket" type="Node3D" parent="ForestClusters"]
-
-[node name="Tree01" parent="ForestClusters/MiddleSouthPocket" instance=ExtResource("forest_melaleuca_medium")]
+[node name="Tree04" parent="Forest" index="3" instance=ExtResource("forest_melaleuca_medium")]
 position = Vector3(-6.7, 0.255, 7.4)
 
-[node name="Tree02" parent="ForestClusters/MiddleSouthPocket" instance=ExtResource("forest_melaleuca_small")]
+[node name="Tree05" parent="Forest" index="4" instance=ExtResource("forest_melaleuca_small")]
 position = Vector3(-4.0, 0.255, 8.5)
 
-[node name="Tree03" parent="ForestClusters/MiddleSouthPocket" instance=ExtResource("forest_melaleuca_medium")]
+[node name="Tree06" parent="Forest" index="5" instance=ExtResource("forest_melaleuca_medium")]
 position = Vector3(-5.9, 0.255, 10.3)
 
-[node name="MiddleNorthPocket" type="Node3D" parent="ForestClusters"]
-
-[node name="Tree01" parent="ForestClusters/MiddleNorthPocket" instance=ExtResource("forest_melaleuca_large")]
+[node name="Tree07" parent="Forest" index="6" instance=ExtResource("forest_melaleuca_large")]
 position = Vector3(5.8, 0.255, -1.6)
 
-[node name="Tree02" parent="ForestClusters/MiddleNorthPocket" instance=ExtResource("forest_melaleuca_small")]
+[node name="Tree08" parent="Forest" index="7" instance=ExtResource("forest_melaleuca_small")]
 position = Vector3(8.5, 0.255, -0.4)
 
-[node name="Tree03" parent="ForestClusters/MiddleNorthPocket" instance=ExtResource("forest_melaleuca_medium")]
+[node name="Tree09" parent="Forest" index="8" instance=ExtResource("forest_melaleuca_medium")]
 position = Vector3(6.3, 0.255, 1.4)
 
-[node name="EastPocket" type="Node3D" parent="ForestClusters"]
-
-[node name="Tree01" parent="ForestClusters/EastPocket" instance=ExtResource("forest_melaleuca_medium")]
+[node name="Tree10" parent="Forest" index="9" instance=ExtResource("forest_melaleuca_medium")]
 position = Vector3(17.4, 0.255, 6.1)
 
-[node name="Tree02" parent="ForestClusters/EastPocket" instance=ExtResource("forest_melaleuca_small")]
+[node name="Tree11" parent="Forest" index="10" instance=ExtResource("forest_melaleuca_small")]
 position = Vector3(19.8, 0.255, 4.2)
 
-[node name="EdgeAccents" type="Node3D" parent="ForestClusters"]
-
-[node name="Tree01" parent="ForestClusters/EdgeAccents" instance=ExtResource("forest_melaleuca_medium")]
+[node name="Tree12" parent="Forest" index="11" instance=ExtResource("forest_melaleuca_medium")]
 position = Vector3(-10.4, 0.255, -11.6)
 
-[node name="Tree02" parent="ForestClusters/EdgeAccents" instance=ExtResource("forest_melaleuca_small")]
+[node name="Tree13" parent="Forest" index="12" instance=ExtResource("forest_melaleuca_small")]
 position = Vector3(11.9, 0.255, 12.1)
 
-[node name="Tree03" parent="ForestClusters/EastPocket" instance=ExtResource("forest_melaleuca_medium")]
+[node name="Tree14" parent="Forest" index="13" instance=ExtResource("forest_melaleuca_medium")]
 position = Vector3(19.8, 0.255, 7.4)
 
-[node name="WestInnerPocket" type="Node3D" parent="ForestClusters"]
-
-[node name="Tree01" parent="ForestClusters/WestInnerPocket" instance=ExtResource("forest_melaleuca_medium")]
+[node name="Tree15" parent="Forest" index="14" instance=ExtResource("forest_melaleuca_medium")]
 position = Vector3(-12.3, 0.255, -1)
 
-[node name="Tree02" parent="ForestClusters/WestInnerPocket" instance=ExtResource("forest_melaleuca_small")]
+[node name="Tree16" parent="Forest" index="15" instance=ExtResource("forest_melaleuca_small")]
 position = Vector3(-9.6, 0.255, 0.3)
 
-[node name="Tree03" parent="ForestClusters/WestInnerPocket" instance=ExtResource("forest_melaleuca_large")]
+[node name="Tree17" parent="Forest" index="16" instance=ExtResource("forest_melaleuca_large")]
 position = Vector3(-12, 0.255, 2)
 
-[node name="EastInnerPocket" type="Node3D" parent="ForestClusters"]
-
-[node name="Tree01" parent="ForestClusters/EastInnerPocket" instance=ExtResource("forest_melaleuca_medium")]
+[node name="Tree18" parent="Forest" index="17" instance=ExtResource("forest_melaleuca_medium")]
 position = Vector3(13.2, 0.255, -1.8)
 
-[node name="Tree02" parent="ForestClusters/EastInnerPocket" instance=ExtResource("forest_melaleuca_small")]
+[node name="Tree19" parent="Forest" index="18" instance=ExtResource("forest_melaleuca_small")]
 position = Vector3(15.6, 0.255, -0.5)
 
-[node name="Tree03" parent="ForestClusters/EastInnerPocket" instance=ExtResource("forest_melaleuca_medium")]
+[node name="Tree20" parent="Forest" index="19" instance=ExtResource("forest_melaleuca_medium")]
 position = Vector3(13.7, 0.255, 1.1)
 
-[node name="Tree03" parent="ForestClusters/EdgeAccents" instance=ExtResource("forest_melaleuca_medium")]
+[node name="Tree21" parent="Forest" index="20" instance=ExtResource("forest_melaleuca_medium")]
 position = Vector3(-13.2, 0.255, -10)
 
-[node name="Tree04" parent="ForestClusters/EdgeAccents" instance=ExtResource("forest_melaleuca_small")]
+[node name="Tree22" parent="Forest" index="21" instance=ExtResource("forest_melaleuca_small")]
 position = Vector3(-7.6, 0.255, -11.8)
 
-[node name="Tree05" parent="ForestClusters/EdgeAccents" instance=ExtResource("forest_melaleuca_large")]
+[node name="Tree23" parent="Forest" index="22" instance=ExtResource("forest_melaleuca_large")]
 position = Vector3(5.5, 0.255, -11.5)
 
-[node name="Tree06" parent="ForestClusters/EdgeAccents" instance=ExtResource("forest_melaleuca_medium")]
+[node name="Tree24" parent="Forest" index="23" instance=ExtResource("forest_melaleuca_medium")]
 position = Vector3(8.3, 0.255, -10.8)
 
-[node name="Tree07" parent="ForestClusters/EdgeAccents" instance=ExtResource("forest_melaleuca_medium")]
+[node name="Tree25" parent="Forest" index="24" instance=ExtResource("forest_melaleuca_medium")]
 position = Vector3(-14.8, 0.255, 10.4)
 
-[node name="Tree08" parent="ForestClusters/EdgeAccents" instance=ExtResource("forest_melaleuca_small")]
+[node name="Tree26" parent="Forest" index="25" instance=ExtResource("forest_melaleuca_small")]
 position = Vector3(-12, 0.255, 11.5)
 
-[node name="Tree09" parent="ForestClusters/EdgeAccents" instance=ExtResource("forest_melaleuca_medium")]
+[node name="Tree27" parent="Forest" index="26" instance=ExtResource("forest_melaleuca_medium")]
 position = Vector3(1, 0.255, 13)
 
-[node name="Tree10" parent="ForestClusters/EdgeAccents" instance=ExtResource("forest_melaleuca_small")]
+[node name="Tree28" parent="Forest" index="27" instance=ExtResource("forest_melaleuca_small")]
 position = Vector3(3.8, 0.255, 12.4)
 
-[node name="Tree11" parent="ForestClusters/EdgeAccents" instance=ExtResource("forest_melaleuca_medium")]
+[node name="Tree29" parent="Forest" index="28" instance=ExtResource("forest_melaleuca_medium")]
 position = Vector3(-3.5, 0.255, -11.7)
 
-[node name="Tree12" parent="ForestClusters/EdgeAccents" instance=ExtResource("forest_melaleuca_small")]
+[node name="Tree30" parent="Forest" index="29" instance=ExtResource("forest_melaleuca_small")]
 position = Vector3(0, 0.255, -11.4)
 
-[node name="Tree13" parent="ForestClusters/EdgeAccents" instance=ExtResource("forest_melaleuca_medium")]
+[node name="Tree31" parent="Forest" index="30" instance=ExtResource("forest_melaleuca_medium")]
 position = Vector3(12, 0.255, -10.4)
 
-[node name="Tree14" parent="ForestClusters/EdgeAccents" instance=ExtResource("forest_melaleuca_small")]
+[node name="Tree32" parent="Forest" index="31" instance=ExtResource("forest_melaleuca_small")]
 position = Vector3(-8.5, 0.255, 12.4)
 
-[node name="Tree15" parent="ForestClusters/EdgeAccents" instance=ExtResource("forest_melaleuca_medium")]
+[node name="Tree33" parent="Forest" index="32" instance=ExtResource("forest_melaleuca_medium")]
 position = Vector3(-2.4, 0.255, 12.7)
 
-[node name="Tree16" parent="ForestClusters/EdgeAccents" instance=ExtResource("forest_melaleuca_small")]
+[node name="Tree34" parent="Forest" index="33" instance=ExtResource("forest_melaleuca_small")]
 position = Vector3(8.4, 0.255, 12.7)
 
-[node name="Tree17" parent="ForestClusters/EdgeAccents" instance=ExtResource("forest_melaleuca_medium")]
+[node name="Tree35" parent="Forest" index="34" instance=ExtResource("forest_melaleuca_medium")]
 position = Vector3(-20, 0.255, 7)
 
 [node name="ShallowWater" parent="."]
