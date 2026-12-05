@@ -16,6 +16,11 @@ const TRANSITION_OVERLAY := preload("res://ui/scene_transition.tscn")
 const PLAYER_SCENE_STATE := preload("res://core/autoload/player_scene_state.gd")
 const DEATH_RECOVERY := preload("res://gameplay/economy/death_gold_recovery.gd")
 const VFX_WARMUP := preload("res://gameplay/weapons/vfx_warmup.gd")
+const EXIT_CATALOG := preload("res://world/components/scene_exit_catalog.gd")
+const WAYSTONE_FX := preload("res://gameplay/buildings/waystone_travel_fx.tscn")
+const WAYSTONE_FADE := Color(0.023, 0.12, 0.14)
+const WAYSTONE_DEPART := preload("res://assets/audio/ui/charm_absorb.wav")
+const WAYSTONE_ARRIVE := preload("res://assets/audio/ui/charm_reveal.wav")
 ## Loaded at runtime: its quest resources name classes that in turn name this autoload.
 const STORY_QUEST_TRACKER_PATH := "res://gameplay/quests/story/story_quest_tracker.gd"
 const SAVE_DIRECTORY := "user://saves"
@@ -362,17 +367,38 @@ func change_scene(scene_path: String, destination_trigger_id: StringName = &"") 
 	return true
 
 
+## The facility menu owns the pause until the waystone takes over. Invalid destinations
+## re-open that same menu after the cover lifts, with the current Player still in place.
+func travel_by_waystone(scene_path: String, destination_trigger_id: StringName) -> bool:
+	var current := get_tree().current_scene as BaseRoom
+	if (
+		_transition_pending
+		or state != State.FACILITY_MENU
+		or not is_instance_valid(player)
+		or player.dead
+		or current == null
+		or not current.safe_room
+		or current.scene_file_path == scene_path
+		or destination_trigger_id.is_empty()
+		or not ResourceLoader.exists(scene_path, "PackedScene")
+	):
+		return false
+	_request_scene_transition(scene_path, false, destination_trigger_id, true, true)
+	return true
+
+
 ## `respawn` restores progress but starts the new Player at full health and stamina.
 func _request_scene_transition(
 	scene_path: String,
 	respawn: bool,
 	destination_trigger_id: StringName = &"",
-	carry_player_progress: bool = true
+	carry_player_progress: bool = true,
+	waystone: bool = false
 ) -> void:
 	_transition_pending = true
 	# Leave the current physics/animation callback before pausing or freeing its scene.
 	_transition_scene.call_deferred(
-		scene_path, respawn, destination_trigger_id, carry_player_progress
+		scene_path, respawn, destination_trigger_id, carry_player_progress, waystone
 	)
 
 
@@ -380,7 +406,8 @@ func _transition_scene(
 	scene_path: String,
 	respawn: bool,
 	destination_trigger_id: StringName,
-	carry_player_progress: bool
+	carry_player_progress: bool,
+	waystone: bool
 ) -> void:
 	var load_payload := _pending_load
 	_pending_load = {}
@@ -407,10 +434,13 @@ func _transition_scene(
 	var current_scene := get_tree().current_scene
 	var current_path := current_scene.scene_file_path if current_scene != null else ""
 	var show_loading := (
-		respawn
-		or not load_payload.is_empty()
-		or not is_instance_valid(player)
-		or _get_area_id(current_path) != _get_area_id(scene_path)
+		not waystone
+		and (
+			respawn
+			or not load_payload.is_empty()
+			or not is_instance_valid(player)
+			or _get_area_id(current_path) != _get_area_id(scene_path)
+		)
 	)
 	_loading_screen.begin(scene_path, show_loading)
 	if destination != null:
@@ -420,8 +450,11 @@ func _transition_scene(
 		load_error = ResourceLoader.load_threaded_request(scene_path, "PackedScene")
 	# A neighbour load still in flight is finished here instead of by _process.
 	_neighbor_requests.erase(scene_path)
-	get_node("/root/AudioManager").play_ui(TRANSITION_DEPART, TRANSITION_DEPART_VOLUME_DB)
-	await _fade_to(1.0, fade_out_seconds)
+	if waystone:
+		await _play_waystone_departure()
+	else:
+		get_node("/root/AudioManager").play_ui(TRANSITION_DEPART, TRANSITION_DEPART_VOLUME_DB)
+		await _fade_to(1.0, fade_out_seconds)
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 	var player_state: RefCounted
@@ -447,6 +480,9 @@ func _transition_scene(
 			destination = ResourceLoader.load_threaded_get(scene_path) as PackedScene
 		if destination == null:
 			error = ERR_CANT_OPEN
+	if error == OK and waystone:
+		if not EXIT_CATALOG.has_waystone_arrival(destination, destination_trigger_id):
+			error = ERR_INVALID_DATA
 	if error == OK:
 		_loading_screen.report_resources(1.0)
 		_loading_screen.prepare_arrival()
@@ -476,7 +512,11 @@ func _transition_scene(
 		_loading_screen.prepare_render()
 		await _prepare_arrival_render()
 	await _loading_screen.finish(error == OK)
-	# Resume before revealing the room so held movement continues during fade-in.
+	var show_waystone_arrival := waystone and error == OK and is_instance_valid(player)
+	if show_waystone_arrival:
+		await _play_waystone_arrival()
+	# Walking and loading resume before their fade-in. A waystone lands before handing
+	# control back so a held key cannot walk Foxy out of the sigil in the middle of it.
 	if is_instance_valid(player):
 		player.clear_gameplay_input()
 	state = previous_state if error != OK else State.PLAYING
@@ -484,11 +524,13 @@ func _transition_scene(
 	state_changed.emit(state)
 	# The first active physics/animation tick can also upload new visual resources.
 	# Finish that tick behind black instead of letting it stall the visible fade.
-	await _prepare_arrival_render(6)
-	if error == OK:
-		get_node("/root/AudioManager").play_ui(TRANSITION_ARRIVE, TRANSITION_ARRIVE_VOLUME_DB)
-	await _fade_to(0.0, fade_in_seconds)
+	if not show_waystone_arrival:
+		await _prepare_arrival_render(6)
+		if error == OK:
+			get_node("/root/AudioManager").play_ui(TRANSITION_ARRIVE, TRANSITION_ARRIVE_VOLUME_DB)
+		await _fade_to(0.0, fade_in_seconds)
 	_transition_overlay.hide()
+	_fade_rect.color = Color(0, 0, 0, 0)
 	_loading_screen.end()
 	_transition_pending = false
 	if error == OK:
@@ -501,7 +543,36 @@ func _transition_scene(
 			push_warning("GameManager: không thể tải save: %s" % error_string(error))
 		saved_game_loaded.emit(error)
 	elif error != OK:
-		push_error("GameManager: chuyển scene thất bại: %s" % error_string(error))
+		if waystone:
+			push_warning(
+				(
+					"GameManager: lỗi waystone '%s' trong '%s': %s"
+					% [destination_trigger_id, scene_path, error_string(error)]
+				)
+			)
+		else:
+			push_error("GameManager: chuyển scene thất bại: %s" % error_string(error))
+
+
+func _play_waystone_departure() -> void:
+	var fx := WAYSTONE_FX.instantiate() as WaystoneTravelFx
+	get_tree().current_scene.add_child(fx)
+	get_node("/root/AudioManager").play_ui(WAYSTONE_DEPART, TRANSITION_DEPART_VOLUME_DB)
+	await fx.charge(player).finished
+	_fade_rect.color = Color(WAYSTONE_FADE, 0.0)
+	await _fade_to(1.0, WaystoneTravelFx.COVER_SECONDS)
+	fx.release()
+
+
+func _play_waystone_arrival() -> void:
+	var fx := WAYSTONE_FX.instantiate() as WaystoneTravelFx
+	get_tree().current_scene.add_child(fx)
+	get_node("/root/AudioManager").play_ui(WAYSTONE_ARRIVE, TRANSITION_ARRIVE_VOLUME_DB)
+	var landing := fx.land(player)
+	await _fade_to(0.0, WaystoneTravelFx.REVEAL_SECONDS)
+	if landing.is_running():
+		await landing.finished
+	fx.release()
 
 
 ## Runs behind the black fade, before the saved room replaces the current scene. The saved
