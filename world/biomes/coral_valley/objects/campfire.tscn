@@ -20,6 +20,7 @@ hit_scale = 1.15
 swingable = false
 wind_root_height = 0.45
 fragment_source = NodePath("Visual/Sprite3D")
+sound_material = 3
 
 [node name="Sprite3D" type="Sprite3D" parent="Visual" index="0" unique_id=1338637953]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)

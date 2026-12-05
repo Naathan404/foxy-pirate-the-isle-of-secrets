@@ -12,12 +12,11 @@ signal weapon_crafted(weapon_id: StringName)
 
 enum Tab { CRAFT, FORGE }
 
+const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const DEVELOPMENT_TOOLS = preload("res://core/debug/development_tools.gd")
 
 const COST_SCENE: PackedScene = preload("res://gameplay/forge/tortuga_cost_chip.tscn")
 const SLOT_SCENE: PackedScene = preload("res://gameplay/inventory/menu/catalog_slot.tscn")
-const GOLD_ICON: Texture2D = preload("res://assets/ui/silas_shop/PNG/26_small_currency_coin.png")
-const CRAFTED_BADGE: Texture2D = preload("res://assets/ui/HUD_Fox/Shop/Craft_Icon.png")
 const FORGE_OPTION_COUNT := 2
 const MIN_VISIBLE_ROWS := 2
 const PREVIOUS_TAB_ACTION := &"ui_page_up"
@@ -368,9 +367,9 @@ func _refresh_grid() -> void:
 		var equipped := _is_equipped(data.weapon_id)
 		var badge: Texture2D = null
 		if equipped:
-			badge = InventoryWeaponsTab.EQUIPPED_BADGE
+			badge = UI_ICONS.EQUIPPED_BADGE
 		elif _tab == Tab.CRAFT and owned:
-			badge = CRAFTED_BADGE
+			badge = UI_ICONS.CRAFTED_BADGE
 		slot.present(data.icon, true, false, badge)
 		slot.set_selected(data.weapon_id == _selected_id)
 		slot.tooltip_text = data.display_name + _state_suffix(data.weapon_id)
@@ -503,7 +502,7 @@ func _fill_cost_grid(gold_cost: int, ingredients: Array[TortugaIngredient]) -> v
 		_cost_grid.add_child(free)
 		return
 	if gold_cost > 0:
-		_add_cost_chip(GOLD_ICON, "Gold", _wallet.get_balance(), gold_cost)
+		_add_cost_chip(UI_ICONS.GOLD_COIN, "Gold", _wallet.get_balance(), gold_cost)
 	for ingredient: TortugaIngredient in ingredients:
 		_add_cost_chip(
 			ingredient.item.icon,

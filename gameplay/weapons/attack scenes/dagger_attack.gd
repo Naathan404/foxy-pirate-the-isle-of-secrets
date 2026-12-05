@@ -2,8 +2,14 @@ class_name DaggerAttack
 extends WeaponAttack
 
 const SPRITE_FEEDBACK: Script = preload("res://gameplay/weapons/dagger_sprite_feedback.gd")
-const SWING_SOUND: AudioStream = preload("res://assets/audio/combat/dagger_throw.wav")
-const HIT_SOUND: AudioStream = preload("res://assets/audio/combat/dagger_hit.wav")
+const SWING_SOUND := preload("res://assets/audio/combat/dagger_slash.wav")
+const FINISHER_SWING_SOUND := preload("res://assets/audio/combat/dagger_finisher_slash.wav")
+const HIT_SOUND := preload("res://assets/audio/combat/dagger_contact.wav")
+const FINISHER_HIT_SOUND := preload("res://assets/audio/combat/dagger_finisher_hit.wav")
+const SWING_VOLUME_DB := -11.0
+const FINISHER_SWING_VOLUME_DB := -8.0
+const HIT_VOLUME_DB := -7.0
+const FINISHER_HIT_VOLUME_DB := -4.0
 
 const SHOCKWAVE_DURATION := 0.24
 const SHOCKWAVE_STRENGTH := 0.003
@@ -57,10 +63,13 @@ func activate() -> void:
 
 	hitbox.begin_attack_with_context(context.create_damage_context())
 	if context.combo_step != null:
-		_sample_swing(0.0)
-		get_node("/root/AudioManager").play_sfx_3d(
-			SWING_SOUND, global_position, -15.0, context.combo_step.audio_pitch
+		var step := context.combo_step
+		get_node("/root/AudioManager").play_sfx(
+			FINISHER_SWING_SOUND if step.heavy_impact else SWING_SOUND,
+			FINISHER_SWING_VOLUME_DB if step.heavy_impact else SWING_VOLUME_DB,
+			step.audio_pitch
 		)
+		_sample_swing(0.0)
 
 
 func tick_active(delta: float) -> void:
@@ -178,5 +187,8 @@ func _on_damage_applied(damage: DamageContext, target: Node, applied_hp: float) 
 			step.shake_seconds
 		)
 		get_node("/root/AudioManager").play_sfx_3d(
-			HIT_SOUND, at, (-8.0 if heavy else -13.0) + linear_to_db(impact_scale), step.audio_pitch
+			FINISHER_HIT_SOUND if heavy else HIT_SOUND,
+			at,
+			(FINISHER_HIT_VOLUME_DB if heavy else HIT_VOLUME_DB) + linear_to_db(impact_scale),
+			step.audio_pitch
 		)

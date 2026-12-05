@@ -21,6 +21,10 @@ const STORY_QUEST_TRACKER_PATH := "res://gameplay/quests/story/story_quest_track
 const SAVE_DIRECTORY := "user://saves"
 const SAVE_SLOT_COUNT := 3
 const BIOMES_ROOT := "res://world/biomes/"
+const TRANSITION_DEPART: AudioStream = preload("res://assets/audio/ui/scene_depart.wav")
+const TRANSITION_ARRIVE: AudioStream = preload("res://assets/audio/ui/scene_arrive.wav")
+const TRANSITION_DEPART_VOLUME_DB := -16.0
+const TRANSITION_ARRIVE_VOLUME_DB := -19.0
 
 @export_file("*.tscn") var main_menu_scene: String = "res://ui/main_menu/main_menu.tscn"
 ## Where Foxy respawns before resting at any campfire: its first campfire.
@@ -28,6 +32,8 @@ const BIOMES_ROOT := "res://world/biomes/"
 var fallback_rest_scene: String = "res://world/biomes/hub/map/castaway_cove.tscn"
 @export_range(0.01, 2.0, 0.01) var fade_out_seconds: float = 0.3
 @export_range(0.01, 2.0, 0.01) var fade_in_seconds: float = 0.35
+## Travel within one area shows the loading chart only if the room takes longer than this.
+@export_range(0.0, 5.0, 0.1, "suffix:s") var chart_delay_seconds: float = 1.5
 
 var player: Player
 var inventory: Inventory
@@ -394,6 +400,7 @@ func _transition_scene(
 	get_node("/root/ScreenShakeController").cancel()
 	_transition_overlay.show()
 	state_changed.emit(state)
+	var started_msec := Time.get_ticks_msec()
 	# A neighbour preloaded after the last arrival is ready at once. Otherwise read the
 	# destination in parallel with fade-out, without blocking a frame.
 	var destination: PackedScene = _neighbor_scenes.get(scene_path)
@@ -403,7 +410,6 @@ func _transition_scene(
 		respawn
 		or not load_payload.is_empty()
 		or not is_instance_valid(player)
-		or destination == null
 		or _get_area_id(current_path) != _get_area_id(scene_path)
 	)
 	_loading_screen.begin(scene_path, show_loading)
@@ -414,6 +420,7 @@ func _transition_scene(
 		load_error = ResourceLoader.load_threaded_request(scene_path, "PackedScene")
 	# A neighbour load still in flight is finished here instead of by _process.
 	_neighbor_requests.erase(scene_path)
+	get_node("/root/AudioManager").play_ui(TRANSITION_DEPART, TRANSITION_DEPART_VOLUME_DB)
 	await _fade_to(1.0, fade_out_seconds)
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
@@ -432,6 +439,9 @@ func _transition_scene(
 			ResourceLoader.load_threaded_get_status(scene_path, progress)
 			if not progress.is_empty():
 				_loading_screen.report_resources(float(progress[0]))
+			# A short wait inside one area stays a plain fade; a long one needs the chart.
+			if Time.get_ticks_msec() - started_msec >= int(chart_delay_seconds * 1000.0):
+				_loading_screen.reveal()
 			await get_tree().process_frame
 		if ResourceLoader.load_threaded_get_status(scene_path) == ResourceLoader.THREAD_LOAD_LOADED:
 			destination = ResourceLoader.load_threaded_get(scene_path) as PackedScene
@@ -475,6 +485,8 @@ func _transition_scene(
 	# The first active physics/animation tick can also upload new visual resources.
 	# Finish that tick behind black instead of letting it stall the visible fade.
 	await _prepare_arrival_render(6)
+	if error == OK:
+		get_node("/root/AudioManager").play_ui(TRANSITION_ARRIVE, TRANSITION_ARRIVE_VOLUME_DB)
 	await _fade_to(0.0, fade_in_seconds)
 	_transition_overlay.hide()
 	_loading_screen.end()
@@ -572,14 +584,7 @@ func _get_note_progress() -> Node:
 func _preload_neighbors() -> void:
 	var scene := get_tree().current_scene
 	var wanted: Array[String] = []
-	for node: Node in get_tree().get_nodes_in_group("scene_change_triggers"):
-		var trigger := node as SceneChangeTrigger
-		if trigger == null or scene == null or not scene.is_ancestor_of(trigger):
-			continue
-		# Locked pillars have real destinations, but only open passages need preloading.
-		if not trigger.enabled:
-			continue
-		var path := trigger.destination_scene
+	for path: String in _get_neighbor_paths(scene):
 		if path.is_empty() or wanted.has(path) or path == scene.scene_file_path:
 			continue
 		if ResourceLoader.exists(path, "PackedScene"):
@@ -593,6 +598,21 @@ func _preload_neighbors() -> void:
 		if ResourceLoader.load_threaded_request(path, "PackedScene") == OK:
 			_neighbor_requests.append(path)
 	set_process(not _neighbor_requests.is_empty())
+
+
+## A room lists every exit it was built with, so one that is locked or sealed on arrival is
+## already loaded when it opens. Other triggers count only while enabled.
+func _get_neighbor_paths(scene: Node) -> Array[String]:
+	var paths: Array[String] = []
+	if scene == null:
+		return paths
+	if scene.has_method(&"get_exit_destinations"):
+		paths.append_array(scene.get_exit_destinations())
+	for node: Node in get_tree().get_nodes_in_group("scene_change_triggers"):
+		var trigger := node as SceneChangeTrigger
+		if trigger != null and trigger.enabled and scene.is_ancestor_of(trigger):
+			paths.append(trigger.destination_scene)
+	return paths
 
 
 func _prepare_arrival_render(frame_count: int = 2) -> void:

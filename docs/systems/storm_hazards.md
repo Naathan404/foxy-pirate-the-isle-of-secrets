@@ -40,8 +40,8 @@ Profile dùng chung trong `world/gimmick/storm/profiles/`:
 | `raft_lightning` | `29` | Vòng 1,4 m cho sàn bè 5 × 5 m, không đẩy lùi |
 | `blubberbeard_lightning` | `08` | Boss phase 2–3, vòng 2 m, báo 1,2 s; do `BlubberbeardStormDirector` bật |
 | `slag_vent` | `34` | Cột lửa xỉ, vòng 1,6 m, báo 1,3 s |
-| `water_geyser` | `18` | Mạch nước phun, vòng 1,7 m, báo 1,3 s, sát thương nhẹ (0,5), hất mạnh |
-| `water_geyser_narrow` | `17` | Như trên, báo 1,2 s, không đẩy lùi vì doi cát hẹp |
+| `water_geyser` | `18`, `25` | Mạch nước phun, vòng 1,7 m, báo 1,3 s, sát thương nhẹ (0,5), hất mạnh |
+| `water_geyser_narrow` | `06`, `15`, `17` | Như trên, báo 1,2 s, không đẩy lùi vì doi cát hẹp |
 
 ## Hình ảnh mạch nước phun
 
@@ -59,9 +59,9 @@ cột, số hạt và thời lượng là hằng số trong `water_geyser_vfx.gd
 
 | Chế độ (`targeting`) | Cách chọn chỗ | Phòng |
 | --- | --- | --- |
-| `AROUND_PLAYER` | Cú đầu đón đầu hướng chạy của Foxy (`lead_fraction`; 0 là ngay dưới chân), các cú sau rải quanh trong `scatter_radius_meters`, cách nhau `min_separation_meters`. Chỉ đặt trên nền đi được | `17`, `21`, `27`, `29`, `30`, `31` |
+| `AROUND_PLAYER` | Cú đầu đón đầu hướng chạy của Foxy (`lead_fraction`; 0 là ngay dưới chân), các cú sau rải quanh trong `scatter_radius_meters`, cách nhau `min_separation_meters`. Chỉ đặt trên nền đi được | `06`, `17`, `21`, `27`, `29`, `30`, `31` |
 | `RODS` | Mỗi lượt một cột khác cột trước | `22`, `28` |
-| `PATTERN` | Mỗi nhóm `Marker3D` trong `pattern_groups` phun cùng lúc, lần lượt theo thứ tự | `18`, `34` |
+| `PATTERN` | Mỗi nhóm `Marker3D` trong `pattern_groups` phun cùng lúc, lần lượt theo thứ tự | `15`, `18`, `25`, `34` |
 
 Tùy chọn:
 

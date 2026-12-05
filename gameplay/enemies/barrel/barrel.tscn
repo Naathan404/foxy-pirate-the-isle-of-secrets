@@ -11,6 +11,8 @@
 [ext_resource type="Resource" path="res://gameplay/enemies/barrel/barrel_ink_hit.tres" id="ink_hit"]
 [ext_resource type="Resource" path="res://data/notes/barrel.tres" id="journal_entry"]
 
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/barrel_cue.wav" id="audio_barrel_cue"]
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_hurtbox"]
 size = Vector3(2, 2, 2)
 
@@ -23,6 +25,7 @@ radius = 1.0
 
 [node name="Barrel" unique_id=1050350307 instance=ExtResource("1_base")]
 script = ExtResource("2_barrel")
+alert_sound = ExtResource("audio_barrel_cue")
 bullet_speed = 8.0
 bullet_visual_scale = 1.0
 ink_hit = ExtResource("ink_hit")
@@ -83,6 +86,7 @@ script = ExtResource("6_idle")
 
 [node name="Shoot" type="Node" parent="States" parent_id_path=PackedInt32Array(1797154631) index="3" unique_id=1159447923]
 script = ExtResource("7_shoot")
+enter_sound = ExtResource("audio_barrel_cue")
 fire_delay = 0.7
 charge_scale = 1.15
 shake_distance = 0.05

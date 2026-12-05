@@ -7,6 +7,9 @@ extends CanvasLayer
 enum Phase { CLOSED, OPENING, WORLD, ZOOMING, BIOME, CLOSING }
 
 const OBJECTIVE_NOTE := preload("res://ui/world_map/world_map_objectives.gd")
+const OPEN_SOUND := preload("res://assets/audio/ui/map_open.wav")
+const CLOSE_SOUND := preload("res://assets/audio/ui/map_close.wav")
+const PAPER_VOLUME_DB := -12.0
 const TOGGLE_ACTION := &"open_world_map"
 const CANCEL_ACTION := &"ui_cancel"
 const ACCEPT_ACTION := &"ui_accept"
@@ -48,6 +51,7 @@ var _objective_note: OBJECTIVE_NOTE
 @onready var _title: Label = %Title
 @onready var _subtitle: Label = %Subtitle
 @onready var _hint: HFlowContainer = %Hint
+@onready var _audio := get_node("/root/AudioManager")
 
 
 func _ready() -> void:
@@ -127,6 +131,7 @@ func _open() -> bool:
 	var manager := get_node("/root/GameManager")
 	if _canvas.world_map == null or not manager.enter_world_map():
 		return false
+	_audio.play_ui(OPEN_SOUND, PAPER_VOLUME_DB)
 	_previous_mouse_mode = Input.mouse_mode
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_objective_note.refresh()
@@ -151,6 +156,7 @@ func _open() -> bool:
 
 func _close() -> void:
 	_phase = Phase.CLOSING
+	_audio.play_ui(CLOSE_SOUND, PAPER_VOLUME_DB)
 	_kill_tweens()
 	_tween = _create_tween()
 	var ink := _tween.tween_method(
@@ -173,6 +179,7 @@ func _finish_close() -> void:
 func _go_back() -> void:
 	match _phase:
 		Phase.BIOME:
+			_audio.play_menu_cue(_audio.MenuCue.BACK)
 			_zoom_to(0.0, Phase.WORLD)
 			_show_world_header()
 		Phase.WORLD:
@@ -188,6 +195,7 @@ func _enter_biome(index: int) -> void:
 		return
 	_canvas.focused_index = index
 	_canvas.zoom_index = index
+	_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
 	_zoom_to(1.0, Phase.BIOME)
 	_show_biome_header(index)
 
@@ -227,6 +235,7 @@ func _focus(index: int) -> void:
 	if index == _canvas.focused_index:
 		return
 	_canvas.focused_index = index
+	_audio.play_menu_cue(_audio.MenuCue.FOCUS)
 	InventoryMenuFx.pop(_title)
 	_show_world_header()
 
@@ -287,6 +296,7 @@ func _unlocked_biomes(manager: Node) -> Dictionary[StringName, bool]:
 func _shake_denied() -> void:
 	if _shake_tween != null and _shake_tween.is_valid():
 		return
+	_audio.play_menu_cue(_audio.MenuCue.ERROR)
 	_shake_tween = _create_tween()
 	_shake_tween.tween_method(_apply_shake, 0.0, 1.0, denied_shake_seconds)
 

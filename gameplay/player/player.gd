@@ -1,4 +1,4 @@
-# gdlint: disable=max-public-methods
+# gdlint: disable=max-public-methods,max-file-lines
 # Player remains the gameplay API for locomotion, combat, inventory and dialogue callers.
 class_name Player
 extends CharacterBody3D
@@ -62,6 +62,8 @@ var move_direction: Vector3 = Vector3.ZERO
 var last_facing_direction: Vector3 = Vector3.BACK
 # nuffer nút dash
 var dash_buffer_remaining: float = 0.0
+# Hướng giữ lúc bấm dash, dùng khi lệnh phải chờ và người chơi đã nhả phím
+var buffered_dash_direction: Vector3 = Vector3.ZERO
 var attack_requested: bool = false
 var attack_held: bool = false
 var secondary_attack_held: bool = false
@@ -432,12 +434,12 @@ func _physics_process(delta: float) -> void:
 	if snare_remaining <= 0.0:
 		_snare_move_speed_multiplier = 1.0
 	_swamp.step_timers(self, delta)
-	dash_buffer_remaining = maxf(0.0, dash_buffer_remaining - delta)
-	attack_buffer_remaining = maxf(0.0, attack_buffer_remaining - delta)
-	if attack_buffer_remaining <= 0.0:
-		attack_requested = false
+	var hitstop_frozen: bool = get_node("/root/HitstopController").is_frozen(self)
+	# Hitstop không được ăn mất lệnh người chơi vừa bấm.
+	if not hitstop_frozen:
+		_advance_input_buffers(delta)
 	_read_input()
-	if get_node("/root/HitstopController").is_frozen(self):
+	if hitstop_frozen:
 		return
 
 	if blocked and scripted_move_direction.is_zero_approx():
@@ -478,6 +480,13 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 	_apply_environment_push(delta)
 	move_and_slide()
+
+
+func _advance_input_buffers(delta: float) -> void:
+	dash_buffer_remaining = maxf(0.0, dash_buffer_remaining - delta)
+	attack_buffer_remaining = maxf(0.0, attack_buffer_remaining - delta)
+	if attack_buffer_remaining <= 0.0:
+		attack_requested = false
 
 
 func _read_input() -> void:
@@ -621,7 +630,14 @@ func request_dash() -> void:
 		dash_buffer_remaining = 0.0
 		action_rejected.emit(&"dash")
 		return
-	dash_buffer_remaining = data.dash_buffer_duration
+	buffered_dash_direction = move_direction
+	dash_buffer_remaining = (
+		data.dash_attack_buffer_duration if _is_in_attack_state() else data.dash_buffer_duration
+	)
+
+
+func _is_in_attack_state() -> bool:
+	return is_instance_valid(fsm) and fsm.current_state == fsm.states.get("attack")
 
 
 func request_attack(action: StringName = &"normal") -> void:

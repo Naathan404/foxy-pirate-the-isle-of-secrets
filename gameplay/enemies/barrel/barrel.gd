@@ -14,6 +14,8 @@ enum DirectionMode {
 
 const BULLET_SCENE := preload("res://gameplay/enemies/barrel/barrel_bullet.tscn")
 const MUZZLE_INK_SCENE := preload("res://gameplay/enemies/barrel/barrel_muzzle_ink.tscn")
+const SHOT_SOUND := preload("res://assets/audio/enemies/cannon_attack.wav")
+const SHOT_VOLUME_DB := -13.0
 
 @export_range(0.1, 100.0, 0.1) var bullet_speed: float = 8.0
 ## Size of the ink blob artwork only; the hit radius is set by the bullet scene.
@@ -192,6 +194,9 @@ func _spit_muzzle_ink(direction: Vector3) -> void:
 	var ink := MUZZLE_INK_SCENE.instantiate() as BarrelMuzzleInk
 	parent.add_child(ink)
 	ink.global_position = bullet_spawn.global_position
+	get_node("/root/AudioManager").play_sfx_3d(
+		SHOT_SOUND, ink.global_position, SHOT_VOLUME_DB, randf_range(0.93, 1.08)
+	)
 	var size := visual.scale.x if is_instance_valid(visual) else 1.0
 	ink.play(direction, size)
 

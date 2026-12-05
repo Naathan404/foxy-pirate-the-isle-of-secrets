@@ -152,3 +152,33 @@ func take_damage(amount: int) -> void:
 - Mọi thay đổi signal/API, autoload, Input Map, collision layer hoặc project.godot phải được nêu trong PR vì có thể ảnh hưởng nhiều người.
 
 Kiểm tra tự động: [Lint và kiểm thử](testing.md). Quản lý va chạm: [Collision layer](../world/collision_layers.md).
+
+## Tài nguyên UI dùng chung
+
+Các script tại `ui/shared/` giữ tài nguyên được nhiều UI dùng lại:
+
+- `input_icons.gd`: ảnh phím/chuột và `with_key_images(text, height_pixels)` để đổi
+  tag `[key=w]` thành ảnh BBCode đúng tỉ lệ.
+- `ui_fonts.gd`: font body/title, font viết tay gốc và font chữ hiệu ứng chiến đấu.
+- `ui_styles.gd`: theme menu, giấy thoại, bảng tên, icon tiếp tục, material silhouette
+  và đường dẫn style Dialogic (giữ thời điểm nạp do nơi gọi quyết định).
+- `ui_icons.gd`: khung ô Inventory, huy hiệu, icon vàng, Shell, chỉ số Charm/vũ khí,
+  ribbon thưởng, icon Journal/bản đồ và chân dung Foxy.
+- `ui_sounds.gd`: âm thông báo dùng chung; âm lượng, bus và thời điểm phát vẫn do nơi gọi giữ.
+
+Ví dụ trong script dùng icon:
+
+~~~gdscript
+const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
+
+
+func update_hint() -> void:
+	$KeyIcon.texture = INPUT_ICONS.KEY_SPACE
+	$Description.text = INPUT_ICONS.with_key_images("Move with [key=w]", 30)
+~~~
+
+Giữ kích thước, màu, binding và trạng thái ở UI sở hữu chúng. Các catalog này chỉ
+phụ thuộc asset, không preload scene hoặc script gameplay để tránh vòng phụ thuộc.
+Khi cần sửa StyleBox/Material cho riêng một instance, gọi `duplicate()` trước.
+Tài nguyên riêng của một hiệu ứng hoặc một màn hình vẫn đặt cạnh nơi sử dụng;
+icon nhiệm vụ tiếp tục do `quest_icons.gd` sở hữu.

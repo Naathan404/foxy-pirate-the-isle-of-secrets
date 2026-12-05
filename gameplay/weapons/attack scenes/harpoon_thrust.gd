@@ -5,9 +5,12 @@ extends WeaponAttack
 const SPRITE_FEEDBACK: Script = preload("res://gameplay/weapons/dagger_sprite_feedback.gd")
 const HIT_VFX: PackedScene = preload("res://gameplay/weapons/bow_impact_vfx.tscn")
 const PIERCE_HIT_VFX: PackedScene = preload("res://gameplay/weapons/harpoon_pierce_impact.tscn")
-const SWING_SOUND: AudioStream = preload("res://assets/audio/combat/dagger_throw.wav")
+const SWING_SOUND: AudioStream = preload("res://assets/audio/combat/cutlass.wav")
 const HIT_SOUND: AudioStream = preload("res://assets/audio/combat/dagger_hit.wav")
 const SKILL_HIT_SOUND: AudioStream = preload("res://assets/audio/combat/bow_impact.wav")
+const DASH_THRUST_SOUND := preload("res://assets/audio/combat/harpoon_skill.wav")
+const THRUST_VOLUME_DB := -11.0
+const DASH_THRUST_VOLUME_DB := -8.0
 ## Breakable objects a sight ray may pass before it is simply treated as blocked.
 const MAX_SCENERY_PER_RAY := 8
 
@@ -94,8 +97,11 @@ func activate() -> void:
 	)
 	_vfx.call("strike", reach * context.hitbox_multiplier, thrust_width * context.hitbox_multiplier)
 	hitbox.sample_shape()
-	if not dash_attack:
-		get_node("/root/AudioManager").play_sfx_3d(SWING_SOUND, global_position, -17.0, 1.5)
+	get_node("/root/AudioManager").play_sfx(
+		DASH_THRUST_SOUND if dash_attack else SWING_SOUND,
+		DASH_THRUST_VOLUME_DB if dash_attack else THRUST_VOLUME_DB,
+		1.0 if dash_attack else 1.24
+	)
 
 
 func tick_active(delta: float) -> void:

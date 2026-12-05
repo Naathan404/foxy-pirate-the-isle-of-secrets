@@ -48,6 +48,7 @@ var _ready_for_feedback: bool = false
 var _glint_clock: float = 0.0
 var _landing: MainMenuLanding
 
+@onready var _audio := get_node("/root/AudioManager")
 @onready var _background: Control = %Background
 @onready var _center: Control = $Center
 @onready var _title_block: Control = %TitleBlock
@@ -148,6 +149,7 @@ func _place_landing_title() -> void:
 
 func _on_landing_continue_requested() -> void:
 	_landing = null
+	_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
 	_play_flash()
 	_move_title(1.0, Vector2.ZERO, LANDING_TITLE_MOVE_SECONDS)
 	# The sea lights up again while the logo glides back to its column.
@@ -203,6 +205,7 @@ func _layout_particles() -> void:
 
 func _on_button_highlighted(button: Button) -> void:
 	if _ready_for_feedback and not _starting and not button.disabled:
+		_audio.play_menu_cue(_audio.MenuCue.FOCUS)
 		InventoryMenuFx.burst(button)
 
 
@@ -220,6 +223,7 @@ func _on_new_game_pressed() -> void:
 
 ## The main buttons leave to the left, then the save files arrive the same way.
 func _open_save_slots(mode: SaveSlotPanel.Mode) -> void:
+	_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
 	_set_main_buttons_focusable(false)
 	var leave_seconds := MenuSlide.leave(_get_main_controls())
 	_move_title(SLOT_STEP_TITLE_SCALE, Vector2(0.0, -SLOT_STEP_TITLE_LIFT_PIXELS))
@@ -230,6 +234,7 @@ func _open_save_slots(mode: SaveSlotPanel.Mode) -> void:
 func _close_save_slots() -> void:
 	if _starting or not _save_slots.is_open():
 		return
+	_audio.play_menu_cue(_audio.MenuCue.BACK)
 	var leave_seconds := _save_slots.close()
 	_refresh_save_summary()
 	_move_title(1.0, Vector2.ZERO)
@@ -256,6 +261,7 @@ func _on_slot_chosen(index: int) -> void:
 	var manager := get_node("/root/GameManager")
 	if _starting or not manager.select_save_slot(index):
 		return
+	_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
 	var continuing := _save_slots.get_mode() == SaveSlotPanel.Mode.CONTINUE
 	_begin_start(_save_slots.get_card(index).select_button)
 	if continuing:
@@ -275,6 +281,7 @@ func _on_erase_confirmed(index: int) -> void:
 	_save_slots.refresh(_read_saves())
 	_refresh_save_summary()
 	if error != OK:
+		_audio.play_menu_cue(_audio.MenuCue.ERROR)
 		_save_slots.show_failure(index, "Could not erase (%s)." % error_string(error))
 
 
@@ -285,6 +292,7 @@ func _on_saved_game_loaded(error: Error) -> void:
 
 
 func _show_load_failure(error: Error) -> void:
+	_audio.play_menu_cue(_audio.MenuCue.ERROR)
 	_end_start()
 	var reason := "Could not continue (%s). Your save file was not changed." % error_string(error)
 	_save_status.text = reason

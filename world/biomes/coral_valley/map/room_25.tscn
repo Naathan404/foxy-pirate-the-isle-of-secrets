@@ -41,6 +41,9 @@
 [ext_resource type="Texture2D" uid="uid://dfdg3mgqy168t" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_25_shore.png" id="shore_texture"]
 [ext_resource type="PackedScene" path="res://world/effects/weather/drizzle_weather.tscn" id="weather"]
 
+[ext_resource type="Script" path="res://world/gimmick/storm/storm_director.gd" id="gx_director"]
+[ext_resource type="Resource" path="res://world/gimmick/storm/profiles/water_geyser.tres" id="gx_profile"]
+
 [sub_resource type="Environment" id="Environment_k3tsv"]
 resource_local_to_scene = true
 background_mode = 1
@@ -611,6 +614,44 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
 script = ExtResource("aftermath")
 lockdown = NodePath("../Siege/Lockdown")
 residents = Array[ExtResource("ns")]([SubResource("Aftermath_0"), SubResource("Aftermath_1")])
+
+[node name="Geysers" type="Node3D" parent="."]
+editor_description = "Sea geyser vents. Each child group erupts together, in this order."
+
+[node name="Diagonal" type="Node3D" parent="Geysers"]
+
+[node name="Geyser0" type="Marker3D" parent="Geysers/Diagonal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0.22, -5.0)
+
+[node name="Geyser1" type="Marker3D" parent="Geysers/Diagonal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.22, 5.5)
+
+[node name="CounterDiagonal" type="Node3D" parent="Geysers"]
+
+[node name="Geyser0" type="Marker3D" parent="Geysers/CounterDiagonal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.22, -5.0)
+
+[node name="Geyser1" type="Marker3D" parent="Geysers/CounterDiagonal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0.22, 5.5)
+
+[node name="Spine" type="Node3D" parent="Geysers"]
+
+[node name="Geyser0" type="Marker3D" parent="Geysers/Spine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.22, -4.5)
+
+[node name="Geyser1" type="Marker3D" parent="Geysers/Spine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.22, 8.0)
+
+[node name="GeyserDirector" type="Node3D" parent="." node_paths=PackedStringArray("stage", "pattern_groups")]
+editor_description = "While the stockade is held, the bay spouts in a fixed pattern that scalds the boarders too."
+script = ExtResource("gx_director")
+profile = ExtResource("gx_profile")
+targeting = 2
+stage = NodePath("../Siege/Stage")
+initial_delay_seconds = 3.0
+min_interval_seconds = 3.0
+max_interval_seconds = 3.0
+pattern_groups = [NodePath("../Geysers/Diagonal"), NodePath("../Geysers/CounterDiagonal"), NodePath("../Geysers/Spine")]
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

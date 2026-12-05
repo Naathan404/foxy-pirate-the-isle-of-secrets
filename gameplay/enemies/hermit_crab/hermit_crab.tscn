@@ -11,6 +11,8 @@
 [ext_resource type="Script" uid="uid://jvd33wftr8gv" path="res://gameplay/enemies/base/enemy_spine_visual.gd" id="9_spine_visual"]
 [ext_resource type="Resource" path="res://data/notes/hermit_crab.tres" id="journal_entry"]
 
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/crab_cue.wav" id="audio_crab_cue"]
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_hurtbox"]
 size = Vector3(2, 2, 1.6)
 
@@ -26,6 +28,7 @@ height = 1.1
 
 [node name="HermitCrab" unique_id=1294052233 instance=ExtResource("1_base")]
 script = ExtResource("8_hermit_crab")
+alert_sound = ExtResource("audio_crab_cue")
 player_detection_radius = 9.0
 unreachable_target_ignore_duration = 2.0
 data = ExtResource("2_data")
@@ -81,6 +84,7 @@ shape = SubResource("BoxShape3D_contact")
 
 [node name="Attack" type="Node" parent="States" parent_id_path=PackedInt32Array(1797154631) index="3" unique_id=370124643]
 script = ExtResource("7_attack")
+enter_sound = ExtResource("audio_crab_cue")
 
 [node name="Patrol" type="Node" parent="States" parent_id_path=PackedInt32Array(1797154631) index="4" unique_id=1138144002]
 script = ExtResource("7_patrol")

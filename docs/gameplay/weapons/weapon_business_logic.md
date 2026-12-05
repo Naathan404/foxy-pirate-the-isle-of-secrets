@@ -34,8 +34,10 @@ chịu slow/charm và gia tốc hiện tại. Giá trị 0 giữ hành vi đứn
 đòn không cấu hình. `forward_step_enabled = false` bỏ bước lao tới của melee,
 dùng cho Harpoon đâm tại chỗ. `repeat_while_held` chỉ nối đòn thường khi còn giữ
 input và còn đủ tài nguyên. Nhả input, bị ngắt, mở UI hoặc hết tên sẽ dừng chuỗi.
-Đòn thường cũng nhận một input buffer để click sớm không bị mất; có thể dash
-trong recovery, còn combo dao giữ mốc dash-cancel riêng từng nhát.
+Đòn thường cũng nhận một input buffer để click sớm không bị mất. Đòn không có combo
+cho dash huỷ trong recovery, kể cả đòn phụ, trừ khi bật `lock_input_during_cast`.
+Combo dùng `dash_cancel_fraction` và `windup_cancel_fraction` riêng từng nhát. Lệnh
+dash bấm giữa đòn được giữ tới khi cửa sổ huỷ mở.
 
 Cung thường bỏ release-to-fire, khớp animation theo phase, tốn một Wooden Arrow
 mỗi phát và bay 26 đơn vị/giây. `auto_target_cone_degrees = 110` hỗ trợ mục tiêu

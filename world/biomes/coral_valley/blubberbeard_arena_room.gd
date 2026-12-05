@@ -18,6 +18,8 @@ extends BaseRoom
 ## `BlubberbeardStormDirector` stage the cutscenes and weather.
 
 const COLLAPSE_SOUND := preload("res://gameplay/bosses/blubberbeard/boss_explosion.wav")
+const STORM_REVEAL_SOUND := preload("res://assets/audio/world/blubberbeard_storm.wav")
+const VICTORY_SOUND := preload("res://assets/audio/world/blubberbeard_victory.wav")
 const COLLAPSE_SHAKE := 8.5
 const COLLAPSE_SHAKE_SECONDS := 0.3
 const CAMPFIRE_FLARE_SECONDS := 0.8
@@ -31,6 +33,7 @@ const FURY_STATES: Array[BlubberbeardBoss.State] = [
 @export_group("Fight")
 @export var boss: BlubberbeardBoss
 @export var encounter: BossEncounter
+@export var intro: BlubberbeardIntroCutscene
 
 ## Hidden until the boss is beaten; then the arena is a safe room with this campfire.
 @export var victory_campfire: Node3D
@@ -79,9 +82,13 @@ func _ready() -> void:
 		return
 	if encounter != null:
 		encounter.player_entered.connect(_on_player_entered_arena)
+	if intro != null:
+		intro.approach_started.connect(_silence_music)
 	if is_instance_valid(boss):
 		boss.fight_started.connect(_on_fight_started)
+		boss.phase_changed.connect(_on_boss_phase_changed)
 		boss.fight_finished.connect(_on_fight_finished)
+		boss.reward_spawned.connect(_on_boss_reward_spawned)
 
 
 func _physics_process(delta: float) -> void:
@@ -96,6 +103,9 @@ func _physics_process(delta: float) -> void:
 ## Called by the final phase cutscene at the moment the sea turns.
 func reveal_final_tempest() -> void:
 	_tempest_revealed = true
+	var audio := get_node("/root/AudioManager")
+	audio.play_sfx(STORM_REVEAL_SOUND, -5.0)
+	audio.set_boss_music(self, audio.BOSS_MUSIC.PHASE_THREE)
 
 
 ## Breaks the bridge and grounds the grapple: from here there is no way back until the fight ends.
@@ -132,14 +142,36 @@ func _on_player_entered_arena(_player: Player) -> void:
 
 func _on_fight_started() -> void:
 	_fight_active = true
+	var audio := get_node("/root/AudioManager")
+	audio.set_boss_music(self, audio.BOSS_MUSIC.PHASE_ONE)
 	seal_arena()
+
+
+func _on_boss_phase_changed(index: int) -> void:
+	var audio := get_node("/root/AudioManager")
+	if index >= BlubberbeardBoss.FINAL_PHASE_INDEX:
+		_silence_music()
+	else:
+		audio.set_boss_music(self, audio.BOSS_MUSIC.PHASE_TWO)
+
+
+func _silence_music() -> void:
+	var audio := get_node("/root/AudioManager")
+	audio.set_boss_music(self, audio.BOSS_MUSIC.SILENCE)
 
 
 func _on_fight_finished() -> void:
 	_fight_active = false
+	_silence_music()
 	if is_instance_valid(boss) and boss.dead:
 		_set_grapple_posts_enabled(true)
 		_become_safe()
+
+
+func _on_boss_reward_spawned(_chest: Node3D) -> void:
+	var audio := get_node("/root/AudioManager")
+	audio.play_sfx(VICTORY_SOUND, -7.0)
+	audio.set_boss_music(self, audio.BOSS_MUSIC.EXPLORATION)
 
 
 func _become_safe() -> void:

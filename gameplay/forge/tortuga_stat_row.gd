@@ -4,6 +4,7 @@ extends VBoxContainer
 ## arrow, forged value and a tinted chip with the size of the change, over a ruled line.
 ## Unchanged stats show only their current value.
 
+const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const CHIP_FILL_ALPHA := 0.2
 const UNCHANGED_ICON_ALPHA := 0.6
 
@@ -24,7 +25,7 @@ const UNCHANGED_ICON_ALPHA := 0.6
 
 func _ready() -> void:
 	var line := AtlasTexture.new()
-	line.atlas = InventoryWeaponsTab.STAT_SHEET
+	line.atlas = UI_ICONS.WEAPON_STAT_SHEET
 	line.region = InventoryWeaponsTab.STAT_LINE_REGION
 	_line.texture = line
 
@@ -32,7 +33,7 @@ func _ready() -> void:
 ## Call after `set_comparison`, which decides how strongly the icon shows.
 func set_icon(stat: InventoryWeaponsTab.Stat) -> void:
 	var art := AtlasTexture.new()
-	art.atlas = InventoryWeaponsTab.STAT_SHEET
+	art.atlas = UI_ICONS.WEAPON_STAT_SHEET
 	art.region = InventoryWeaponsTab.STAT_ICON_REGIONS[stat]
 	_icon.texture = art
 

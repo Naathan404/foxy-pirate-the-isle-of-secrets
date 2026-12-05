@@ -1,0 +1,189 @@
+extends Node
+## Crossfades regional music and ambience, with breaks between Coral Valley cues.
+
+enum BossMusic { EXPLORATION, SILENCE, PHASE_ONE, PHASE_TWO, PHASE_THREE }
+
+const MENU_SCENE := "res://ui/main_menu/main_menu.tscn"
+const CORAL_DIRECTORY := "res://world/biomes/coral_valley/map/"
+const SWAMP_DIRECTORY := "res://world/biomes/swamp/map/"
+const LAVA_DIRECTORY := "res://world/biomes/lava/map/"
+const ICE_DIRECTORY := "res://world/biomes/ice/map/"
+const HUB_DIRECTORY := "res://world/biomes/hub/map/"
+const TUTORIAL_DIRECTORY := "res://world/biomes/tutorial/"
+const MENU_MUSIC: AudioStream = preload("res://assets/audio/music/title_menu.ogg")
+const CORAL_TRACKS: Array[AudioStream] = [
+	preload("res://assets/audio/music/coral_valley.ogg"),
+	preload("res://assets/audio/music/coral_smugglers_run.ogg"),
+	preload("res://assets/audio/music/coral_low_tide.ogg"),
+]
+const SWAMP_MUSIC: AudioStream = preload("res://assets/audio/music/misty_swamp.ogg")
+const LAVA_MUSIC: AudioStream = preload("res://assets/audio/music/smithy_mountain.ogg")
+const ICE_MUSIC: AudioStream = preload("res://assets/audio/music/frostwind_graveyard.ogg")
+const TUTORIAL_MUSIC: AudioStream = preload("res://assets/audio/music/wreckwake_shore.ogg")
+const BOSS_MUSIC: AudioStream = preload("res://assets/audio/music/blubberbeard.ogg")
+const BOSS_STORM: AudioStream = preload("res://assets/audio/music/blubberbeard_storm.ogg")
+const BOSS_TEMPEST: AudioStream = preload("res://assets/audio/music/blubberbeard_tempest.ogg")
+const HUB_MUSIC: AudioStream = preload("res://assets/audio/music/castaway_cove.ogg")
+const CORAL_AMBIENCE: AudioStream = preload("res://assets/audio/ambience/coral_valley.ogg")
+const SWAMP_AMBIENCE: AudioStream = preload("res://assets/audio/ambience/misty_swamp.ogg")
+const HUB_AMBIENCE: AudioStream = preload("res://assets/audio/ambience/castaway_wind.ogg")
+const FADE_SECONDS := 0.85
+const BOSS_SILENCE_FADE_SECONDS := 0.35
+const MUSIC_GAIN := 0.13
+const BOSS_GAIN := 0.17
+const TEMPEST_GAIN := 0.20
+const AMBIENCE_GAIN := 0.20
+const CORAL_BREAK_MIN_SECONDS := 18.0
+const CORAL_BREAK_MAX_SECONDS := 32.0
+
+var _music: Array[AudioStreamPlayer] = []
+var _ambience: Array[AudioStreamPlayer] = []
+var _music_fade: Tween
+var _ambience_fade: Tween
+var _boss_music := BossMusic.EXPLORATION
+var _is_coral := false
+var _coral_track: AudioStream
+var _next_coral_index := 0
+var _coral_break_seconds := 0.0
+
+
+func _ready() -> void:
+	for index in 2:
+		var player := _make_player("Music%d" % index, &"Music")
+		player.finished.connect(_on_music_finished.bind(player))
+		_music.append(player)
+		_ambience.append(_make_player("Ambience%d" % index, &"Ambience"))
+	get_tree().scene_changed.connect(_on_scene_changed)
+	_on_scene_changed.call_deferred()
+
+
+func _process(delta: float) -> void:
+	if _coral_break_seconds <= 0.0 or get_tree().paused:
+		return
+	_coral_break_seconds -= delta
+	if _coral_break_seconds <= 0.0 and _is_coral and _boss_music == BossMusic.EXPLORATION:
+		_start_coral_track()
+		_music_fade = _set_track(_music, _coral_track, MUSIC_GAIN, FADE_SECONDS, _music_fade)
+
+
+func set_boss_music(room: Node, mode: BossMusic) -> void:
+	if room != get_tree().current_scene or not _is_coral or _boss_music == mode:
+		return
+	_boss_music = mode
+	_coral_track = null
+	_coral_break_seconds = (
+		randf_range(CORAL_BREAK_MIN_SECONDS, CORAL_BREAK_MAX_SECONDS)
+		if mode == BossMusic.EXPLORATION else 0.0
+	)
+	_sync_tracks(room.scene_file_path)
+
+
+func _on_scene_changed() -> void:
+	var scene := get_tree().current_scene
+	var path := scene.scene_file_path if scene != null else ""
+	var entering_coral := path.begins_with(CORAL_DIRECTORY)
+	if not entering_coral:
+		_coral_track = null
+		_next_coral_index = 0
+		_coral_break_seconds = 0.0
+	elif not _is_coral:
+		_start_coral_track()
+	elif _boss_music != BossMusic.EXPLORATION:
+		_coral_break_seconds = randf_range(CORAL_BREAK_MIN_SECONDS, CORAL_BREAK_MAX_SECONDS)
+	_is_coral = entering_coral
+	_boss_music = BossMusic.EXPLORATION
+	_sync_tracks(path)
+
+
+func _sync_tracks(path: String) -> void:
+	var music: AudioStream
+	var ambience: AudioStream
+	var music_gain := MUSIC_GAIN
+	var music_fade_seconds := FADE_SECONDS
+	if path == MENU_SCENE:
+		music = MENU_MUSIC
+	elif path.begins_with(CORAL_DIRECTORY):
+		ambience = CORAL_AMBIENCE
+		match _boss_music:
+			BossMusic.EXPLORATION:
+				music = _coral_track
+			BossMusic.SILENCE:
+				music_fade_seconds = BOSS_SILENCE_FADE_SECONDS
+			BossMusic.PHASE_ONE:
+				music = BOSS_MUSIC
+				music_gain = BOSS_GAIN
+			BossMusic.PHASE_TWO:
+				music = BOSS_STORM
+				music_gain = BOSS_GAIN
+			BossMusic.PHASE_THREE:
+				music = BOSS_TEMPEST
+				music_gain = TEMPEST_GAIN
+	elif path.begins_with(SWAMP_DIRECTORY):
+		music = SWAMP_MUSIC
+		ambience = SWAMP_AMBIENCE
+	elif path.begins_with(LAVA_DIRECTORY):
+		music = LAVA_MUSIC
+	elif path.begins_with(ICE_DIRECTORY):
+		music = ICE_MUSIC
+	elif path.begins_with(HUB_DIRECTORY):
+		music = HUB_MUSIC
+		ambience = HUB_AMBIENCE
+	elif path.begins_with(TUTORIAL_DIRECTORY):
+		music = TUTORIAL_MUSIC
+	_music_fade = _set_track(_music, music, music_gain, music_fade_seconds, _music_fade)
+	_ambience_fade = _set_track(_ambience, ambience, AMBIENCE_GAIN, FADE_SECONDS, _ambience_fade)
+
+
+func _start_coral_track() -> void:
+	_coral_track = CORAL_TRACKS[_next_coral_index]
+	_next_coral_index = (_next_coral_index + 1) % CORAL_TRACKS.size()
+
+
+func _on_music_finished(player: AudioStreamPlayer) -> void:
+	if player != _music[0] or _coral_track == null or player.stream != _coral_track:
+		return
+	player.stream = null
+	_coral_track = null
+	_coral_break_seconds = randf_range(CORAL_BREAK_MIN_SECONDS, CORAL_BREAK_MAX_SECONDS)
+
+
+func _make_player(player_name: String, bus: StringName) -> AudioStreamPlayer:
+	var player := AudioStreamPlayer.new()
+	player.name = player_name
+	player.bus = bus
+	player.volume_linear = 0.0
+	add_child(player)
+	return player
+
+
+func _set_track(
+	players: Array[AudioStreamPlayer], stream: AudioStream, gain: float, seconds: float, fade: Tween
+) -> Tween:
+	if players[0].stream == stream:
+		return fade
+	if fade != null and fade.is_valid():
+		fade.kill()
+	fade = create_tween().set_parallel().set_ignore_time_scale(true)
+	fade.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	players.reverse()
+	var incoming := players[0]
+	if incoming.stream != stream or not incoming.playing:
+		incoming.stop()
+		incoming.stream = stream
+		incoming.volume_linear = 0.0
+		if stream != null:
+			incoming.play()
+	if stream != null:
+		fade.tween_property(incoming, "volume_linear", gain, seconds)
+	var outgoing := players[1]
+	if outgoing.playing:
+		fade.tween_property(outgoing, "volume_linear", 0.0, seconds)
+		fade.tween_callback(_stop_track.bind(outgoing)).set_delay(seconds)
+	else:
+		_stop_track(outgoing)
+	return fade
+
+
+func _stop_track(player: AudioStreamPlayer) -> void:
+	player.stop()
+	player.stream = null

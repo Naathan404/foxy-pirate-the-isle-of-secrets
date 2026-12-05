@@ -62,7 +62,7 @@ chạy thẳng. Khi thả phím, nhân vật giảm tốc dần. Hướng nhìn 
 | Thao tác | Cách xử lý |
 | --- | --- |
 | WASD | Cập nhật hướng di chuyển; state quyết định có cho di chuyển hay không |
-| Shift | Ghi nhớ yêu cầu dash trong 0,1 giây |
+| Shift | Ghi nhớ yêu cầu dash trong 0,1 giây; khi đang Attack là 0,8 giây. Không đếm trong hitstop |
 | Chuột trái | Yêu cầu đánh thường trong tick hiện tại |
 | Chuột phải | Input Map `secondary_attack` → `request_attack(&"secondary")`; controller yêu cầu đầy CP |
 | T | Nút debug: gây 1 damage sau bước cập nhật FSM |

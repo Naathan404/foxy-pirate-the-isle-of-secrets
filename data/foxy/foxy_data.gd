@@ -48,6 +48,8 @@ const ANIM = {
 @export_range(0.0, 1000.0) var dash_cost: float = 50
 # Nho nut dash trong mot khoang ngan de tranh mat lenh giua hai lan cap nhat.
 @export_range(0.0, 1.0) var dash_buffer_duration: float = 0.1
+## A dash pressed mid-attack is remembered this long, until the attack allows cancelling.
+@export_range(0.0, 2.0, 0.05, "suffix:s") var dash_attack_buffer_duration: float = 0.8
 
 @export_group("Hit Reaction")
 @export_range(0.01, 5.0) var hit_duration: float = 0.6

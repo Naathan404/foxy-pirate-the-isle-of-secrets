@@ -4,9 +4,8 @@ extends Control
 
 enum Filter { ALL, CREATURES, BOSSES }
 
+const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const SLOT_SCENE: PackedScene = preload("res://gameplay/inventory/menu/catalog_slot.tscn")
-const BOSS_BADGE: Texture2D = preload("res://assets/ui/HUD_Fox/Journey/Boss_Icon.png")
-const ELITE_BADGE: Texture2D = preload("res://assets/ui/HUD_Fox/Journey/Elite_Icon.png")
 ## Portraits at most this wide are pixel art.
 const PIXEL_ART_MAX_PIXELS := 300
 ## Item art for notes/diaries without a portrait, matching the pickup that unlocks them.
@@ -150,9 +149,9 @@ func _refresh_grid() -> void:
 		var note := _entries[index]
 		var unlocked := is_note_unlocked(note)
 		var boss := note.layout == MonsterNote.Layout.BOSS
-		var badge: Texture2D = BOSS_BADGE if boss else null
+		var badge: Texture2D = UI_ICONS.BOSS if boss else null
 		if not boss and note.is_elite and unlocked:
-			badge = ELITE_BADGE
+			badge = UI_ICONS.ELITE
 		slot.set_icon_filter(_filter_for(_portrait_of(note)))
 		slot.present(_portrait_of(note) if unlocked else null, unlocked, not unlocked, badge)
 		slot.set_selected(note.note_id == _selected_id)

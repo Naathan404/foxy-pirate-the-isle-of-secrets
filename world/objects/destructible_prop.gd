@@ -4,6 +4,8 @@ extends Node3D
 signal damaged(applied_hp: float)
 signal destroyed
 
+enum SoundMaterial { SILENT, FOLIAGE, WOOD, STONE, CORAL, METAL }
+
 const HIT_FLASH_SHADER: Shader = preload("res://world/objects/destructible_hit_flash.gdshader")
 const WIND_SHADER: Shader = preload("res://world/objects/destructible_wind.gdshader")
 const WIND_UPRIGHT_SHADER: Shader = preload(
@@ -16,6 +18,24 @@ const DEFAULT_FRAGMENTS_SCENE: PackedScene = preload(
 	"res://world/objects/destructible_fragments.tscn"
 )
 const FragmentSettings = preload("res://world/objects/destructible_fragment_settings.gd")
+const HIT_SOUNDS: Array[AudioStream] = [
+	null,
+	preload("res://assets/audio/world/foliage_hit.wav"),
+	preload("res://assets/audio/world/wood_hit.wav"),
+	preload("res://assets/audio/world/stone_hit.wav"),
+	preload("res://assets/audio/world/coral_hit.wav"),
+	preload("res://assets/audio/world/metal_hit.wav"),
+]
+const BREAK_SOUNDS: Array[AudioStream] = [
+	null,
+	preload("res://assets/audio/world/foliage_break.wav"),
+	preload("res://assets/audio/world/wood_break.wav"),
+	preload("res://assets/audio/world/stone_break.wav"),
+	preload("res://assets/audio/world/coral_break.wav"),
+	preload("res://assets/audio/world/metal_break.wav"),
+]
+const MATERIAL_HIT_VOLUME_DB := -19.0
+const MATERIAL_BREAK_VOLUME_DB := -12.0
 
 @export_group("Durability")
 @export_range(0.01, 100000.0, 0.01) var max_hp: float = 1.0
@@ -24,6 +44,7 @@ const FragmentSettings = preload("res://world/objects/destructible_fragment_sett
 @export var receives_enemy_attacks: bool = false
 
 @export_group("Hit Feedback")
+@export var sound_material: SoundMaterial = SoundMaterial.FOLIAGE
 @export var visual_root: Node3D
 @export_range(1.0, 2.0, 0.01) var hit_scale: float = 1.12
 @export_range(0.01, 1.0, 0.01) var hit_recover_duration: float = 0.16
@@ -240,10 +261,12 @@ func _apply_damage(amount_hp: float, damage: DamageContext = null) -> float:
 		return 0.0
 	damaged.emit(applied_hp)
 	if _health.is_alive():
+		_play_material_sound(false)
 		_play_hit_feedback()
 		_spawn_smoke(hit_smoke_amount)
 	else:
 		_destroyed = true
+		_play_material_sound(true)
 		_hurtbox.enabled = false
 		_hurtbox.set_deferred("monitorable", false)
 		if is_instance_valid(_movement_shape):
@@ -260,6 +283,15 @@ func _apply_damage(amount_hp: float, damage: DamageContext = null) -> float:
 
 func _on_broken(_damage: DamageContext) -> void:
 	pass
+
+
+func _play_material_sound(broken: bool) -> void:
+	var stream := BREAK_SOUNDS[sound_material] if broken else HIT_SOUNDS[sound_material]
+	var volume := MATERIAL_BREAK_VOLUME_DB if broken else MATERIAL_HIT_VOLUME_DB
+	if stream != null:
+		get_node("/root/AudioManager").play_sfx_3d(
+			stream, global_position, volume, randf_range(0.94, 1.06)
+		)
 
 
 func _finish_destroy() -> void:

@@ -5,12 +5,8 @@ extends Button
 ## Selection uses the picked frame, equipped/boss state a corner badge and locked state a lock
 ## glyph, so no state is communicated by color alone.
 
-const FILLED_FRAME: Texture2D = preload("res://assets/ui/HUD_Fox/Weapons/Unpick_Slot.png")
-const SILHOUETTE_MATERIAL: ShaderMaterial = preload(
-	"res://gameplay/inventory/menu/silhouette_material.tres"
-)
-const EMPTY_FRAME: Texture2D = preload("res://assets/ui/HUD_Fox/Weapons/NotUnlock_Slot.png")
-
+const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
+const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 @export_range(0.0, 1.0, 0.01) var hover_selection_alpha: float = 0.45
 @export_range(1.0, 1.2, 0.01) var hover_scale: float = 1.07
 ## Pixel-art portraits (bestiary sprites) use nearest filtering; painted icons stay smooth.
@@ -45,10 +41,10 @@ func present(
 	disabled = false
 	focus_mode = Control.FOCUS_ALL
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_frame.texture = FILLED_FRAME if filled else EMPTY_FRAME
+	_frame.texture = UI_ICONS.SLOT_FILLED if filled else UI_ICONS.SLOT_LOCKED
 	_icon.texture = entry_icon
 	# Locked entries show only their shape, never the artwork.
-	_icon.material = SILHOUETTE_MATERIAL if locked else null
+	_icon.material = UI_STYLES.SILHOUETTE_MATERIAL if locked else null
 	_lock.visible = locked
 	_badge.texture = badge
 	_badge.visible = badge != null

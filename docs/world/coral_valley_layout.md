@@ -184,7 +184,7 @@ cuối: móc + triều + quái) → `07` Trại Cuối Bờ (lửa trại và Si
 | Phục kích không nhốt (`RaidStage.locks_room = false`) | `21`, `29`, `30` | [raid_room.md](../systems/raid_room.md) |
 | Bệ di chuyển, cần gạt | `03`, `04`, `09`, `18`, `23` | `world/objects/moving_platform.gd` |
 | Bè (route, gọi bè về bến, chạy vòng) | `25`, `26`, `29` | [storm_hazards.md](../systems/storm_hazards.md#bè) |
-| Sét, cột thu lôi, khe xỉ, mạch nước phun (`StormDirector`) | `17`, `18`, `21`, `22`, `27`, `28`, `29`, `30`, `31`, `34` | [storm_hazards.md](../systems/storm_hazards.md) |
+| Sét, cột thu lôi, khe xỉ, mạch nước phun (`StormDirector`) | `06`, `15`, `25`, `17`, `18`, `21`, `22`, `27`, `28`, `29`, `30`, `31`, `34` | [storm_hazards.md](../systems/storm_hazards.md) |
 | Thời tiết theo vùng (`RoomWeather`) | `21`, `22`, `25`–`34` | [storm_hazards.md](../systems/storm_hazards.md#thời-tiết) |
 | Song sắt, đoạn gỉ phá được | `32`, `33` | `world/biomes/coral_valley/objects/prison_bars*.tscn` |
 | Cọc neo Tide Grapple | `06`, `08`, `13`, `21`, `23`, `24` | [wonder rooms](coral_valley_wonder_rooms.md#đất-chia-mảnh) |
@@ -313,6 +313,8 @@ tác để đặt ngọc: năm hốc sáng lần lượt, đá chìm xuống, c�
 
 ### room_06 Eo Biển Neo
 
+Mạch nước phun dưới chân Foxy, cứ 3 s một cái, sau khi vào phòng 4 s.
+
 Bài thi cuối trước boss, cần cả ba kỹ năng. Ba mảnh: đảo tây (từ `05`), đảo giữa (dải 6 × 24 m),
 đảo đông (tới `07`). Hai vực rộng 4 m chỉ qua bằng Tide Grapple, cọc neo ở hai bờ mỗi vực (vực tây
 trên đường z = −3, vực đông trên z = 4). Đảo giữa có một làn triều quét từ bắc xuống (nghỉ 6 s,
@@ -384,6 +386,9 @@ thờ, mỗi bước một vực 4–4,5 m chỉ móc qua được. Bệ thờ t
 Phòng đặc biệt **Hermit Hollow**. Giữ: tài nguyên san hô ngẫu nhiên, 4 ốc mượn hồn đặt tay.
 
 ### room_15 Bãi Chướng Ngại
+
+Mạch nước phun theo nhịp cố định 2,4 s ngang eo đất (tây-đông chéo, giữa, rồi chéo ngược): canh
+nhịp mà qua.
 
 Đảo chia hai nửa, nối nhau bằng một eo đất rộng khoảng 6 m; hai bên eo là nước sâu. Ba khúc gỗ
 (phá được) chắn ngang eo. Hai Barrel đứng ở nửa đông bắn sang; ba tảng đá ở nửa tây làm chỗ

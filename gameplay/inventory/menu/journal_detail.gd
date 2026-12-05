@@ -6,8 +6,8 @@ extends Control
 ## `offset` is -1 for the previous entry and 1 for the next one.
 signal step_requested(offset: int)
 
+const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const LOCKED_NAME := "???"
-const GOLD_ICON: Texture2D = preload("res://assets/ui/HUD_Fox/Shop/Buy_Icon.png")
 const EMPTY_NAME := "Journal"
 const CREATURE_TINT := Color(0.77, 0.61, 0.53)
 const ELITE_TINT := Color(0.96, 0.76, 0.36)
@@ -216,7 +216,7 @@ func _add_loot(icon: Texture2D, text: String, chance: float) -> void:
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	picture.texture = icon if icon != null else GOLD_ICON
+	picture.texture = icon if icon != null else UI_ICONS.SHOP_BUY
 	row.add_child(picture)
 	var label := _add_body(row, text)
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL

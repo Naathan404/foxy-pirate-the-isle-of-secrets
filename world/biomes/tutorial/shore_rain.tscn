@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Shader" path="res://world/biomes/tutorial/shore_rain.gdshader" id="rain"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/wreckwake_rain.ogg" id="sound"]
 
 [sub_resource type="Gradient" id="Fade"]
 offsets = PackedFloat32Array(0, 0.08, 0.8, 1)
@@ -38,3 +39,10 @@ local_coords = false
 visibility_aabb = AABB(-23, -14, -37, 46, 16, 74)
 process_material = SubResource("RainProcess")
 draw_pass_1 = SubResource("RainStreak")
+
+[node name="RainAudio" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+stream = ExtResource("sound")
+volume_db = -17.0
+autoplay = true
+bus = &"Ambience"

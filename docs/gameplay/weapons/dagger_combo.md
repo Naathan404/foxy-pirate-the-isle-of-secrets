@@ -29,9 +29,11 @@ The continuation window is 0.22 seconds **after recovery**; input buffer is 0.32
 Stages 1 and 3 share the first step resource. The finisher uses a longer forward step
 and a straight thrust. Steps use the existing `move_and_slide()` path so walls block them.
 
-Dash can cancel after 45% of recovery for stages 1–3, and 75% for stage 4.
-Windup and active cannot be cancelled by ordinary dash input. Attack never interrupts
-dash; a recent buffered attack can begin after dash finishes. Dash, damage, death,
+Dash can cancel stages 1–3 as soon as recovery starts. Stage 4 can be abandoned during
+the first 45% of windup (`windup_cancel_fraction`), or cancelled after 75% of recovery.
+Active frames cannot be cancelled. A dash pressed while attacking is remembered for
+`PlayerData.dash_attack_buffer_duration` (0.8 s) and fires when a window opens; input
+buffers do not drain during local hitstop. Attack never interrupts dash; a recent buffered attack can begin after dash finishes. Dash, damage, death,
 fall interruption and weapon changes reset combo state. Inventory pauses an ongoing
 swing and clears queued gameplay input.
 
@@ -108,7 +110,9 @@ The combo order and finisher animation are checked by `test/dagger_combo_order_t
 - Hit two close enemies in one swing: each loses HP once; feedback stays restrained.
 - Miss: slash/whoosh appear, but no hit sound, impact shake or hitstop.
 - Compare finisher damage, recoil, sparks and recovery against the first two swings.
-- Press Shift during windup/active, then during late recovery; only the latter cancels.
+- Press Shift during an active cut: the dash fires by itself when recovery starts.
+- Press Shift early in the finisher windup: it cancels at once. Press it later: the thrust
+  lands first, then Foxy dashes.
 - Press LMB during dash; dash completes before a buffered attack starts.
 - Attack into the wall: no teleport through collision or delayed forward surge.
 - Open inventory mid-combo and resume: no frozen animation or stale queued attack.

@@ -3,6 +3,8 @@ extends WeaponAttack
 
 const ARROW: PackedScene = preload("res://gameplay/weapons/attack scenes/bow_arrow.tscn")
 const RELEASE_BURST: PackedScene = preload("res://gameplay/weapons/stormstring_burst.tscn")
+const SKILL_RELEASE_SOUND := preload("res://assets/audio/combat/bow_skill.wav")
+const SKILL_RELEASE_BONUS_DB := 4.0
 
 @export_group("Arrow Fan")
 ## Maximum sideways Bezier control offset at full charge. Retains existing scene overrides.
@@ -141,12 +143,11 @@ func activate() -> void:
 		get_node("/root/HitstopController").request_local(
 			context.actor, null, release_hitstop_seconds * strength
 		)
-		get_node("/root/AudioManager").play_sfx_3d(
-			release_sound,
-			context.actor.global_position,
-			release_volume_db,
-			release_pitch_base + strength * release_pitch_charge_bonus
-		)
+	get_node("/root/AudioManager").play_sfx(
+		SKILL_RELEASE_SOUND if count > 1 else release_sound,
+		release_volume_db + (SKILL_RELEASE_BONUS_DB if count > 1 else 0.0),
+		release_pitch_base + strength * release_pitch_charge_bonus
+	)
 
 
 func _exit_tree() -> void:

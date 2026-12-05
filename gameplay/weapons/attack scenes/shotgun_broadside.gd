@@ -71,7 +71,7 @@ const CHARGE_DIM_FADE_SECONDS := 0.9
 @export var blast_text: String = "KA-BOOM!"
 @export var boom_sound: AudioStream = preload("res://assets/audio/combat/shotgun_fire.wav")
 @export var fire_sound: AudioStream = preload("res://assets/audio/combat/shotgun_broadside.wav")
-@export_range(-40.0, 6.0, 0.5, "suffix:dB") var fire_volume_db: float = 0.0
+@export_range(-40.0, 6.0, 0.5, "suffix:dB") var fire_volume_db: float = 1.0
 @export var charge_sound: AudioStream = preload("res://assets/audio/combat/shotgun_fuse.wav")
 @export_range(-40.0, 6.0, 0.5, "suffix:dB") var charge_volume_db: float = -6.0
 

@@ -11,6 +11,7 @@ signal biome_hovered(index: int)
 signal biome_pressed(index: int)
 signal back_pressed
 
+const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const QUEST_RING_RADIUS_CELLS := 0.55
 const QUEST_RING_PULSES_PER_SECOND := 0.8
 const QUEST_RING_POINTS := 40
@@ -22,10 +23,6 @@ const MS_PER_SECOND := 1000.0
 const NAME_FONT_TYPE := &"NameLabel"
 const DETAIL_FONT_TYPE := &"MutedLabel"
 const FONT_NAME := &"font"
-const MARKET_ICON := preload("res://assets/ui/map/black_market_icon.tres")
-const CHECKPOINT_ICON := preload("res://assets/ui/map/checkpoint_icon.tres")
-const BOSS_ICON := preload("res://assets/ui/HUD_Fox/Journey/Boss_Icon.png")
-const SPARK := preload("res://assets/ui/HUD_Fox/Weapons/Deco_2.png")
 const CHECKPOINT_ICON_SIZE_RATIO := 0.72
 const MARKET_ICON_SIZE_RATIO := 0.68
 const BOSS_ICON_SIZE_RATIO := 0.78
@@ -509,7 +506,7 @@ func _draw_room_caption(text: String, room_rect: Rect2, alpha: float) -> void:
 
 ## Reuse the Inventory flame for rest points, with an ink edge instead of a geometric badge.
 func _draw_flame_badge(center: Vector2, radius: float, alpha: float) -> void:
-	_draw_map_icon(CHECKPOINT_ICON, center, radius * 2.0, alpha)
+	_draw_map_icon(UI_ICONS.MAP_CHECKPOINT, center, radius * 2.0, alpha)
 
 
 ## Piers join rooms Foxy has walked between; a creeping dashed line leads into the unknown.
@@ -606,18 +603,20 @@ func _draw_marker(
 ) -> void:
 	match marker:
 		RoomMapData.Marker.CHECKPOINT:
-			_draw_map_icon(CHECKPOINT_ICON, center, room_size * CHECKPOINT_ICON_SIZE_RATIO, alpha)
+			_draw_map_icon(
+				UI_ICONS.MAP_CHECKPOINT, center, room_size * CHECKPOINT_ICON_SIZE_RATIO, alpha
+			)
 		RoomMapData.Marker.NPC:
 			draw_circle(center, room_size * NPC_RADIUS_RATIO + 2.0, _faded(ink_color, alpha))
 			draw_circle(center, room_size * NPC_RADIUS_RATIO, _faded(highlight_color, alpha))
 		RoomMapData.Marker.BLACK_MARKET:
 			_draw_market_icon(center, room_size * MARKET_ICON_SIZE_RATIO, alpha)
 		RoomMapData.Marker.BOSS:
-			_draw_map_icon(BOSS_ICON, center, room_size * BOSS_ICON_SIZE_RATIO, alpha)
+			_draw_map_icon(UI_ICONS.BOSS, center, room_size * BOSS_ICON_SIZE_RATIO, alpha)
 
 
 func _draw_market_icon(center: Vector2, size_pixels: float, alpha: float) -> void:
-	_draw_map_icon(MARKET_ICON, center, size_pixels, alpha)
+	_draw_map_icon(UI_ICONS.MAP_MARKET, center, size_pixels, alpha)
 
 
 func _draw_map_icon(texture: Texture2D, center: Vector2, size_pixels: float, alpha: float) -> void:
@@ -659,9 +658,9 @@ func _is_link_visible(room: RoomMapData, other: RoomMapData) -> bool:
 
 
 func _draw_spark(center: Vector2, size_pixels: float, alpha: float) -> void:
-	var extent := SPARK.get_size() * (size_pixels / SPARK.get_size().y)
+	var extent := UI_ICONS.SPARK.get_size() * (size_pixels / UI_ICONS.SPARK.get_size().y)
 	draw_texture_rect(
-		SPARK, Rect2(center - extent * HALF, extent), false, Color(1.0, 0.86, 0.62, alpha)
+		UI_ICONS.SPARK, Rect2(center - extent * HALF, extent), false, Color(1.0, 0.86, 0.62, alpha)
 	)
 
 
