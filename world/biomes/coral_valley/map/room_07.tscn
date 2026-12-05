@@ -19,6 +19,11 @@
 [ext_resource type="Texture2D" uid="uid://c1jmw47rhx24n" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_07_shore.png" id="shore_texture"]
 [ext_resource type="PackedScene" uid="uid://dx0oj3lwunb0t" path="res://gameplay/npcs/silas/silas_npc.tscn" id="silas"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/wood_log.tscn" id="wood_log"]
+[ext_resource type="PackedScene" path="res://gameplay/buildings/building_site.tscn" id="site"]
+[ext_resource type="Script" path="res://gameplay/buildings/building_definition.gd" id="building_type"]
+[ext_resource type="Resource" path="res://data/buildings/coral_last_camp_waystone.tres" id="last_camp_waystone"]
+[ext_resource type="Resource" path="res://data/buildings/hub_waystone.tres" id="hub_waystone"]
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/waystone.png" id="art_waystone"]
 
 [sub_resource type="Environment" id="Environment_41kbq"]
 resource_local_to_scene = true
@@ -276,6 +281,15 @@ ground_shadow = true
 
 [node name="Market" parent="." index="10" unique_id=1327849364 instance=ExtResource("night_market")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
+
+[node name="CheckpointWaystone" parent="." index="11" instance=ExtResource("site")]
+position = Vector3(-7, 0.252, 3.8)
+definition = ExtResource("last_camp_waystone")
+artwork = ExtResource("art_waystone")
+height_meters = 2.8
+footprint_meters = Vector2(2.8, 1.5)
+destinations = Array[ExtResource("building_type")]([ExtResource("hub_waystone")])
+return_to_hub = true
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

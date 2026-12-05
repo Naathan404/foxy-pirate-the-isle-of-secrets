@@ -19,6 +19,11 @@ chuyển phòng tiếp theo vẫn bị chặn cho đến khi fade in kết thúc
 Thời gian mặc định: fade out 0,3 giây, fade in 0,35 giây. Chỉnh
 `fade_out_seconds` / `fade_in_seconds` trên GameManager.
 
+`GameManager.travel_by_waystone(scene_path, flag)` dùng cùng đường tải và giữ tiến
+độ, với một nhịp tụ ánh sáng trước khi che màn hình và một nhịp đáp tại bệ đích.
+Game chỉ trả điều khiển sau khi Foxy đáp. Hải đồ hiện nếu phòng đích tải lâu.
+Xem cách đặt bệ và mở tuyến tại [Waystone](../systems/base_building.md#waystone).
+
 Sau mỗi lần vào phòng, GameManager tải nền các scene mà trigger của phòng hiện tại dẫn tới
 (phòng kề, kể cả phòng vừa rời) và giữ chúng tới lần chuyển sau; phòng không còn kề bị bỏ.
 Bước qua cửa tới phòng đã tải xong thì không phải chờ đọc đĩa; nếu đang tải dở, transition
