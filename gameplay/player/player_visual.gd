@@ -220,12 +220,20 @@ func get_camera_art_basis(active_camera: Camera3D) -> Basis:
 	)
 
 
+## Stable artwork foot anchor, shared by scenery probes and ground contact effects.
+func get_foot_world_position() -> Vector3:
+	var foot_height := 0.0
+	if is_instance_valid(_idle_preview):
+		foot_height = _idle_preview.get_reference_body_metrics().y
+	return global_transform * Vector3(0.0, foot_height, 0.0)
+
+
 ## Stable upper-body samples; low grass over the feet does not fade whole scenery.
 func get_occlusion_probes(active_camera: Camera3D) -> PackedVector3Array:
 	var metrics := Vector2(2.0, 0.0)
 	if is_instance_valid(_idle_preview):
 		metrics = _idle_preview.get_reference_body_metrics()
-	var foot := global_transform * Vector3(0.0, metrics.y, 0.0)
+	var foot := get_foot_world_position()
 	var art_basis := global_basis * get_camera_art_basis(active_camera)
 	var height := art_basis.y * metrics.x
 	var shoulder := art_basis.x * metrics.x * 0.18

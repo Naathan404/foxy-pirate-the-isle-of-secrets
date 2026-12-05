@@ -8,6 +8,7 @@
 [ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/misty_boardwalk_vertical.tres" id="misty_wood_vertical"]
 
 [ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/misty_boardwalk_horizontal.tres" id="misty_wood_horizontal"]
+[ext_resource type="PackedScene" path="res://world/gimmick/shallow_water/shallow_water_region.tscn" id="misty_water"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_MistyUp"]
 size = Vector3(5, 0.3, 3.82540512084961)
@@ -179,6 +180,10 @@ mesh = SubResource("PlaneMesh_MistyDown")
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 4.052437782, 0.175172403, 0.198302269)
 cast_shadow = 0
 mesh = SubResource("PlaneMesh_MistyLeft")
+
+[node name="ShallowWater" parent="." node_paths=PackedStringArray("player") instance=ExtResource("misty_water")]
+position = Vector3(0, 0.29411221, 0)
+player = NodePath("../Foxy")
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

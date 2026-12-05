@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree.tscn" id="1_tree"]
+[ext_resource type="Script" path="res://world/biomes/misty_swamp/objects/melaleuca_height_variant.gd" id="2_height"]
+[ext_resource type="Shader" path="res://world/objects/destructible_wind_upright.gdshader" id="3_wind"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/foliage/melaleuca_tree_01.png" id="4_texture"]
+
+[sub_resource type="ShaderMaterial" id="HeightPreview"]
+shader = ExtResource("3_wind")
+shader_parameter/sprite_texture = ExtResource("4_texture")
+shader_parameter/sprite_width = 2.56
+shader_parameter/sprite_bottom_meters = -0.065
+shader_parameter/trunk_height_ratio = 0.65
+shader_parameter/trunk_fraction = 0.34
+shader_parameter/wind_amplitude = 0.06
+shader_parameter/wind_speed = 1.4
+shader_parameter/gust_strength = 0.3
+shader_parameter/root_height = 0.4
+shader_parameter/bend_power = 2.0
+
+[node name="MelaleucaTreeMedium" instance=ExtResource("1_tree")]
+editor_description = "Medium melaleuca: unchanged crown and width; bare trunk length ratio 0.65."
+script = ExtResource("2_height")
+trunk_height_ratio = 0.65
+
+[node name="Sprite3D" parent="Visual" index="0"]
+material_override = SubResource("HeightPreview")

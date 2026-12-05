@@ -36,6 +36,12 @@ giao diện mới. Không cần thay đổi autoload hay Input Map.
   Cọ chưa tự phát hiện nền, cầu hoặc vùng nước; có thể tô ra ngoài mép đất nếu muốn.
 - Khi fill, đọc vùng đã lưu để đặt cây có seed cố định; kiểm tra nền và khoảng chừa
   trước khi tạo node. Các scene cây chung vẫn là `melaleuca_tree.tscn` và `mangrove_tree.tscn`.
+- Room 00 dùng riêng cây tràm với ba scene destructible kéo thả được trong
+  `world/biomes/misty_swamp/objects/`: `melaleuca_tree_small.tscn` (thân trơ còn 35%),
+  `melaleuca_tree_medium.tscn` (thân trơ còn 65%) và `melaleuca_tree_large.tscn` (cây gốc).
+  Ba scene kế thừa `melaleuca_tree.tscn`, giữ chung hành vi cây, hình ảnh và collision;
+  tán lá và bề ngang thân giữ nguyên. Shader chỉ rút ngắn đoạn thân trơ, đồng thời
+  cập nhật bóng cây; không scale riêng tại phòng.
 
 Mesh xanh là child nội bộ không có owner, không được lưu vào scene và không được tạo
 khi chạy game. Dữ liệu vùng vẽ vẫn được lưu để có thể chỉnh hoặc fill lại sau này.

@@ -337,6 +337,38 @@ có thể điều chỉnh mức che; minimap và HUD vẫn đọc được.
 | 24 | Rễ và mép đường dẫn qua khúc ngoặt khi sương dày hơn. |
 | 28 | Dấu hiệu bùn vẫn nhận ra được trong sương; bờ khô tạo tuyến qua khúc ngoặt. |
 
+## Nước nông trong Misty Swamp
+
+- Base Large và Medium gắn sẵn `ShallowWater` và nối tới `Foxy`.
+  Base Horizontal và Vertical kế thừa node này từ Medium.
+- Từng room lưu mặt nạ ô 0,25 m theo tọa độ local X/Z của `ShallowWater`.
+  Room 00 giữ `water_cells` gốc. Room 01–44 lưu cùng loại mặt nạ qua
+  `water_cell_runs` với từng bộ ba `z, x_đầu, x_cuối` (tính cả hai đầu).
+  Mặt nạ được lấy từ art, giới hạn bởi footprint và collision nền, có chừa
+  vùng cầu gỗ ở lối đang mở và vùng bùn nhập môn của room 02.
+  Nếu đổi art, transform nền, collision hoặc vị trí cầu, cập nhật mặt nạ của room đó.
+- Component cung cấp `contains_world_point()`, `is_player_inside()` và signal
+  `player_entered` / `player_exited`. Nó không sửa tốc độ, Dash hay collision.
+- Room 00 đã tắt `show_player_state`. Có thể bật lại để kiểm tra ranh giới bằng
+  nhãn **Trên nước** / **Trên đất** trên màn hình.
+- Child `StepEffects` vẽ một vòng sóng mỗi bước trên nước, dùng pool
+  cố định để tái sử dụng hiệu ứng. Đã bỏ nước bắn; không có âm thanh.
+  Bán kính vòng sóng là 0,975 m (gấp 1,5 lần bản đầu); sóng được cắt theo mặt nạ nước.
+- `footsteps_enabled`, `step_stride_meters`, `minimum_step_interval_seconds` và
+  `foot_offset_meters` chỉnh nhịp bước. Child `StepEffects` cho chỉnh bán kính sóng
+  và thời gian tan của sóng. Đứng yên, đi trên đất, ở trên không và
+  teleport không phát thêm hiệu ứng; chạy và Dash vẫn giữ hành vi cũ.
+- Vị trí sóng dùng API `PlayerVisual.get_foot_world_position()` chiếu chân artwork
+  xuống mặt nước, tránh lệch vì gốc collider và chân nhìn thấy không cùng cao độ.
+- Bật `water_motion_enabled` trong các material ground của base và material
+  ground ghi đè ở từng room. Khi thay material, kiểm tra cờ này trên material mới.
+  Shader ground giữ mặt nạ nước theo màu art gốc, làm trôi nhẹ chi tiết và ánh
+  phản chiếu bên trong nước; bờ đất, footprint và collision không đổi.
+- Chỉnh dòng trôi bằng `water_flow_velocity_meters_per_second`, độ rộng gợn bằng
+  `water_wave_scale_meters`, độ xê dịch chi tiết bằng `water_distortion_uv` và độ
+  sáng gợn bằng `water_sheen_strength`. Mặt nạ theo bảng màu xanh của ground Misty;
+  cần kiểm tra lại nếu đổi sang art có bảng màu khác.
+
 ## Mốc dựng ground đầu tiên
 
 Ưu tiên dựng **room 00** làm mẫu chung: cửa phải từ Hub, cửa trái vào Misty,

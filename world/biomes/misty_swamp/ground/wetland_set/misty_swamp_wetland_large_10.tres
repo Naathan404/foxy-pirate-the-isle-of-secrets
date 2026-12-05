@@ -8,5 +8,6 @@
 [resource]
 shader = ExtResource("shader")
 shader_parameter/surface_texture = ExtResource("surface")
+shader_parameter/water_motion_enabled = true
 shader_parameter/footprint_texture = ExtResource("footprint")
 shader_parameter/cloud_noise = ExtResource("cloud_noise")
