@@ -27,7 +27,7 @@ range_units = 6.5
 ammo_id = &"shotgun_shell"
 ammo_cost = 1
 magazine_capacity = 4
-reload_seconds = 1.35
+reload_seconds = 1.8
 idle_reload_seconds = 2.5
 pellet_count = 7
 

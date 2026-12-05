@@ -59,9 +59,9 @@ cột, số hạt và thời lượng là hằng số trong `water_geyser_vfx.gd
 
 | Chế độ (`targeting`) | Cách chọn chỗ | Phòng |
 | --- | --- | --- |
-| `AROUND_PLAYER` | Cú đầu đón đầu hướng chạy của Foxy (`lead_fraction`), các cú sau rải quanh trong `scatter_radius_meters`, cách nhau `min_separation_meters`. Chỉ đặt trên nền đi được | `21`, `27`, `29`, `30`, `31` |
+| `AROUND_PLAYER` | Cú đầu đón đầu hướng chạy của Foxy (`lead_fraction`; 0 là ngay dưới chân), các cú sau rải quanh trong `scatter_radius_meters`, cách nhau `min_separation_meters`. Chỉ đặt trên nền đi được | `17`, `21`, `27`, `29`, `30`, `31` |
 | `RODS` | Mỗi lượt một cột khác cột trước | `22`, `28` |
-| `PATTERN` | Mỗi nhóm `Marker3D` trong `pattern_groups` phun cùng lúc, lần lượt theo thứ tự | `17`, `18`, `34` |
+| `PATTERN` | Mỗi nhóm `Marker3D` trong `pattern_groups` phun cùng lúc, lần lượt theo thứ tự | `18`, `34` |
 
 Tùy chọn:
 

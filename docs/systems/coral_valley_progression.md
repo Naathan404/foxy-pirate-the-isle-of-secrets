@@ -10,14 +10,14 @@ phía boss bị **Cổng Ngọc Triều** chặn tới khi người chơi đặt
 
 | Bước | Điều xảy ra |
 | --- | --- |
-| 1 | Tới `room_05`, người chơi thấy cổng đá trên cầu tàu phía đông và bệ đá năm hốc ngọc. Lại gần bệ, chữ nổi cho biết số ngọc đang mang ("Tide Pearls 1/5"). |
+| 1 | Tới `room_05`, người chơi thấy cổng đá trên cầu tàu phía đông và bệ đá năm hốc ngọc. Lần đầu tương tác ("Inspect"): camera tiến gần, Foxy đọc chữ khắc (`dialog/world/tide_gate/`), đặt cờ `coral_valley_pearl_gate_seen` và mở nhiệm vụ ngọc. Từ đó lại gần bệ, chữ nổi cho biết số ngọc đang mang ("Tide Pearls 1/5"). |
 | 2 | Mỗi thử thách kết thúc ở một bệ thờ. Đi vào bệ thì lấy ngọc: ngọc vào túi đồ (vật phẩm nhiệm vụ "Tide Pearl", xếp chồng tới 5), có thông báo nhặt đồ, bệ tối đi. |
 | 3 | Có đủ 5 viên, tương tác với bệ ở `room_05`: năm hốc sáng lần lượt, đá chìm, cửa mở cho cả lượt chơi. Ngọc rời túi đồ (đã đặt vào cổng). Thiếu ngọc thì màn hình rung nhẹ, không mất gì. |
 
 | Bệ thờ | Phòng | Cờ | Cách tới |
 | --- | --- | --- | --- |
 | Ngọc Dũng Khí | `room_16` | `coral_valley_pearl_courage` | Bệ trồi lên khi Raid của phòng được dọn. Charm Tide Grapple nằm trong rương thưởng Raid. |
-| Ngọc Trí Tuệ | `room_23` | `coral_valley_pearl_wit` | Dừng bệ quay đúng chỗ rồi nhảy sang bệ ngọc |
+| Ngọc Trí Tuệ | `room_24` (ẩn) | `coral_valley_pearl_wit` | Dừng bệ quay của `23` đúng chỗ, móc qua mỏm đá cầu tàu sang `24` |
 | Ngọc Vực Sâu | `room_13` | `coral_valley_pearl_deep` | Ba cú Tide Grapple qua chuỗi đảo |
 | Ngọc Hàng Dạt | `room_25` | `coral_valley_pearl_wreckwash` | Góc tây nam xa nhất (`18 → 25`): bệ trồi lên khi Raid Đồn Hàng Dạt được dọn |
 | Ngọc Lò Rèn | `room_34` | `coral_valley_pearl_forge` | Góc bắc xa nhất (`11 → 32 → 33 → 34`): bệ trồi lên khi Raid Bãi Xỉ được dọn |
@@ -77,6 +77,8 @@ và pause khi hoàn tất hoặc bị hủy do node rời scene. Việc lưu ra 
 ## Phòng an toàn
 
 Chỉ phòng có lửa trại là phòng an toàn: `room_00`, `room_05`, `room_07` (Trại Cuối Bờ, có Silas).
+`room_28` thành phòng an toàn khi raid của nó đã dọn: `RaidCampfire` bật lửa trại
+`RedoubtCamp/Campfire` (node cố định trong scene, nên save cạnh nó tải lại được).
 Phòng boss `room_08` (`BlubberbeardArenaRoom`) trở thành phòng an toàn khi boss đã bị hạ: lửa
 trại `VictoryCamp/Campfire` bùng lên ở giữa đảo và quyền đổi Charm bật ngay. Trước đó lửa trại ẩn
 và tắt hẳn (không va chạm, không tương tác). Thưởng boss giờ là 10–20 vàng, Chìa khóa Thủy Triều

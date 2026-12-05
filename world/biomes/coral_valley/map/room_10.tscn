@@ -25,6 +25,8 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
 [ext_resource type="Texture2D" uid="uid://dkywqsdkobef0" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_10_shore.png" id="shore_texture"]
 
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_aftermath.gd" id="aftermath"]
+
 [sub_resource type="Environment" id="Environment_3056o"]
 resource_local_to_scene = true
 background_mode = 1
@@ -206,6 +208,17 @@ shader_parameter/highlight_tint = Color(1.1, 0.95, 0.86, 1)
 shader_parameter/vignette_color = Color(0.14, 0.02, 0.03, 1)
 shader_parameter/vignette_strength = 0.36
 
+[sub_resource type="Resource" id="Aftermath_0"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("enemy_crab")
+offset_meters = Vector2(0, -4)
+
+[sub_resource type="Resource" id="Aftermath_1"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("enemy_hermit_crab")
+offset_meters = Vector2(4, 3)
+
+
 [node name="room_10" unique_id=1104197973 instance=ExtResource("1_base")]
 open_exits = 12
 down_destination_scene = "res://world/biomes/coral_valley/map/room_03.tscn"
@@ -379,6 +392,13 @@ ground_shadow = true
 [node name="CoconutPileLogBack" parent="Scenery" index="1" unique_id=1444434035 instance=ExtResource("lm_wood_log")]
 transform = Transform3D(0.65, 0, 0, 0, 0.65, 0, 0, 0, 0.65, 7.4, 0, -11.9)
 ground_shadow = true
+
+[node name="Aftermath" type="Node3D" parent="." node_paths=PackedStringArray("lockdown")]
+editor_description = "Stragglers that move in once the raid is won, so the room is not empty on later visits."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
+script = ExtResource("aftermath")
+lockdown = NodePath("../Raid/Lockdown")
+residents = Array[ExtResource("raid_spawn")]([SubResource("Aftermath_0"), SubResource("Aftermath_1")])
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

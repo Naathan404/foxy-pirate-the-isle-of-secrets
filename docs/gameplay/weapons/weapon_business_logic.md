@@ -27,7 +27,7 @@ bao gồm cả thay đổi Startup/Recovery, thay vì chỉ so hệ số Attack 
 | Storm Bow | 1 | -16,91% | 10%, x1,6 | Giữ chuột bắn khoảng 2,97 phát/giây; đứng yên khi bắn hoặc tụ lực |
 | Harpoon | 1 mỗi mục tiêu | +25% | 8%, x1,8 | Đứng chắc chân, đâm nhanh xuyên hàng; vùng đâm dài 4,2, rộng 1,25, cao 1,6 |
 | Meteor Staff | 3 mỗi mục tiêu | -20% | 5%, x2 | Đứng yên vận chiêu thường và skill; nổ bán kính 2,3 |
-| Shotgun | 0,85 mỗi viên × 7 viên, giảm theo khoảng cách | -10% | 8%, x1,5 | Đứng yên bắn chùm nón tầm 6,5; băng đạn 4 viên, nạp lại 1,35 giây ([chi tiết](shotgun_weapon.md)) |
+| Shotgun | 0,85 mỗi viên × 7 viên, giảm theo khoảng cách | -10% | 8%, x1,5 | Đứng yên bắn chùm nón tầm 6,5; băng đạn 4 viên, nạp 0,5 giây mỗi viên khi chưa Forge ([chi tiết](shotgun_weapon.md)) |
 
 `AttackData.movement_speed_multiplier` giữ locomotion trong state Attack, vẫn
 chịu slow/charm và gia tốc hiện tại. Giá trị 0 giữ hành vi đứng tại chỗ của các

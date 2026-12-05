@@ -20,6 +20,9 @@ signal cleared
 ## only counts once the chest is already open: an opened chest stays open, so a Foxy who died
 ## or left mid-fight restarts the raid by walking back to it.
 @export var trigger_chest: TreasureChest
+## Optional. The activation area only counts once this story flag is set (a cell has been
+## unlocked). The flag stays, so a Foxy who died mid-fight restarts by walking back in.
+@export var required_flag: StringName = &""
 @export var spawner: RaidGroundSpawner
 ## Only for waves with `arrives_on_ebb`: the room's tide that brings them.
 @export var tide: FlatTideController
@@ -61,6 +64,8 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if is_instance_valid(trigger_chest) and not trigger_chest.is_opened():
 		return
+	if _is_waiting_for_flag():
+		return
 	var player := get_node("/root/GameManager").player as Player
 	if not is_instance_valid(player) or player.dead or not activation_area.overlaps_body(player):
 		_dwell_elapsed_seconds = 0.0
@@ -72,6 +77,13 @@ func _physics_process(delta: float) -> void:
 
 func is_cleared() -> bool:
 	return get_node("/root/GameManager").story_flags.get(stage_id, false)
+
+
+func _is_waiting_for_flag() -> bool:
+	return (
+		not required_flag.is_empty()
+		and not get_node("/root/GameManager").has_story_flag(required_flag)
+	)
 
 
 func _is_configured() -> bool:

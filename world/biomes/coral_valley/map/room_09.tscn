@@ -27,6 +27,8 @@
 [ext_resource type="PackedScene" uid="uid://rj0sfun7stqd" path="res://world/objects/platform_puzzle_lever.tscn" id="shore_lever"]
 [ext_resource type="Texture2D" uid="uid://plnq1drkf6ol" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_09_shore.png" id="shore_texture"]
 
+[ext_resource type="PackedScene" uid="uid://rp5mbciko3vn" path="res://gameplay/enemies/barrel/barrel.tscn" id="plain_barrel"]
+
 [sub_resource type="Environment" id="Environment_wru0y"]
 resource_local_to_scene = true
 background_mode = 1
@@ -387,23 +389,11 @@ slam_radius = 4.9
 slam_cooldown = 4.5
 slam_push_multiplier = 2.0
 
-[node name="BottomLeft" parent="ChestBarrels" index="1" unique_id=280874998 instance=ExtResource("chest_barrel")]
+[node name="BottomLeft" parent="ChestBarrels" index="1" unique_id=280874998 instance=ExtResource("plain_barrel")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.9314537, 0.050000012, 6.92111)
-point_blank_radius = 4.8
-point_blank_arc_degrees = 110.0
-slam_trigger_radius = 3.6
-slam_radius = 4.9
-slam_cooldown = 4.5
-slam_push_multiplier = 2.0
 
-[node name="BottomRight" parent="ChestBarrels" index="2" unique_id=992655334 instance=ExtResource("chest_barrel")]
+[node name="BottomRight" parent="ChestBarrels" index="2" unique_id=992655334 instance=ExtResource("plain_barrel")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0330496, 0.050000012, 7.213732)
-point_blank_radius = 4.8
-point_blank_arc_degrees = 110.0
-slam_trigger_radius = 3.6
-slam_radius = 4.9
-slam_cooldown = 4.5
-slam_push_multiplier = 2.0
 
 [node name="RoomAtmosphere" parent="." index="16" unique_id=976876278 instance=ExtResource("atmosphere")]
 

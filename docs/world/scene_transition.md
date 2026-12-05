@@ -60,6 +60,21 @@ process. Tên biome lấy từ `world_map.tres`, lều Silas và Main Menu có t
 Tham chiếu scene dạng `uid://` được đổi về đường dẫn trước khi tra tên; đích chưa
 có tên hoặc UID không tồn tại hiện `Uncharted Waters`, không hiện mã tài nguyên.
 
+## Chuẩn bị shader VFX
+
+Lần chuyển đầu tiên vào biome gọi `gameplay/weapons/vfx_warmup.gd` khi màn chuyển
+phòng vẫn che gameplay. Shader VFX vũ khí và Charm được render lần lượt vào
+SubViewport riêng 64×64, không khởi tạo script đòn đánh, collision hoặc âm thanh.
+Material được giữ trong phiên chơi; các lần chuyển tiếp theo không chạy lại.
+Headless bỏ qua bước render này. Lần tải phòng đầu có thể lâu hơn, tùy GPU và
+shader cache; phần chuẩn bị được dời vào lúc tải thay vì lúc tung hiệu ứng.
+
+Đây là chuẩn bị các shader được liệt kê trong `SHADERS`, không bảo đảm bao phủ mọi
+biến thể pipeline, particle hoặc VFX mới thêm. Khi thêm shader VFX spatial, bổ sung
+vào danh sách nếu hiệu ứng bị giật ở lần xuất hiện đầu. Không giảm số hạt, chất lượng
+hay thay đổi thời gian hiệu ứng. Pellet shotgun dùng chung material bất biến;
+material hiệu ứng có màu/tiến trình riêng vẫn giữ riêng từng instance.
+
 ## Trigger chuyển map
 
 1. Kéo `world/components/scene_change_trigger.tscn` vào map, đặt ở cửa/lối ra.

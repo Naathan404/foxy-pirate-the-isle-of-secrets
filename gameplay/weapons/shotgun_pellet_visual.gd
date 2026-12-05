@@ -20,6 +20,8 @@ const HALO_SCALE := 2.0
 const PULSE_RADIANS_PER_SECOND := 38.0
 
 static var _outline_material: ShaderMaterial
+## Pellet materials are immutable: motion, size and pulse live on each node's transform.
+static var _quad_materials: Dictionary[int, ShaderMaterial] = {}
 
 var _size := 0.3
 var _ball: MeshInstance3D
@@ -121,16 +123,18 @@ func _make_quad(shape: ShotgunFx.Shape, orient: ShotgunFx.Orient, tint: Color) -
 	var node := MeshInstance3D.new()
 	node.mesh = ShotgunFx.shared_quad
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var material := ShaderMaterial.new()
-	material.shader = FX_SHADER
-	material.set_shader_parameter("shape", shape)
-	material.set_shader_parameter("orient", orient)
-	material.set_shader_parameter("color", tint)
-	material.set_shader_parameter("core_color", BALL_CORE)
-	material.set_shader_parameter("brightness", 1.05)
-	if shape == ShotgunFx.Shape.GLOW:
-		material.set_shader_parameter("additive", 0.55)
-		material.set_shader_parameter("opacity", 0.6)
-	node.material_override = material
+	if not _quad_materials.has(shape):
+		var material := ShaderMaterial.new()
+		material.shader = FX_SHADER
+		material.set_shader_parameter("shape", shape)
+		material.set_shader_parameter("orient", orient)
+		material.set_shader_parameter("color", tint)
+		material.set_shader_parameter("core_color", BALL_CORE)
+		material.set_shader_parameter("brightness", 1.05)
+		if shape == ShotgunFx.Shape.GLOW:
+			material.set_shader_parameter("additive", 0.55)
+			material.set_shader_parameter("opacity", 0.6)
+		_quad_materials[shape] = material
+	node.material_override = _quad_materials[shape]
 	add_child(node)
 	return node
