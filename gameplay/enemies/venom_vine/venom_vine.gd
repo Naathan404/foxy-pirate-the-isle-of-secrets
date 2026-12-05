@@ -493,6 +493,10 @@ func consume_pending_counter() -> bool:
 	return true
 
 
+func can_leave_water_steps() -> bool:
+	return super() and not is_burrowed
+
+
 func is_flinching() -> bool:
 	return _flinch_remaining_seconds > 0.0 and not dead
 

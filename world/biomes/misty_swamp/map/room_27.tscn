@@ -53,6 +53,7 @@ disabled = true
 destination_scene = "res://world/biomes/misty_swamp/map/room_43.tscn"
 
 [node name="Sprite3D" parent="Environment/BaseGround" parent_id_path=PackedInt32Array(858705461) index="0" unique_id=516185212]
+transform = Transform3D(0.9954551, 0, 0, 0, 0, 1, 0, -1.265182, 0, 0.034864, 0.08403208, 0.653265)
 material_override = ExtResource("ground_variant")
 
 [node name="ShallowWater" parent="." index="5"]
@@ -193,50 +194,41 @@ transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 11.25, 0.3, 6.25)
 [node name="Tree44" parent="Forest" index="43" unique_id=869723849 instance=ExtResource("forest_melaleuca_medium")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -11.25, 0.3, 6.25)
 
-[node name="Tree45" parent="Forest" index="44" unique_id=74414953 instance=ExtResource("forest_melaleuca_medium")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.25, 0.3, 3.75)
-
-[node name="Tree46" parent="Forest" index="45" unique_id=233355023 instance=ExtResource("forest_melaleuca_medium")]
+[node name="Tree46" parent="Forest" index="44" unique_id=233355023 instance=ExtResource("forest_melaleuca_medium")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -10.75, 0.3, 1.25)
 
-[node name="Tree47" parent="Forest" index="46" unique_id=347006421 instance=ExtResource("forest_melaleuca_medium")]
+[node name="Tree47" parent="Forest" index="45" unique_id=347006421 instance=ExtResource("forest_melaleuca_medium")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -15.75, 0.3, 5.75)
 
-[node name="Tree48" parent="Forest" index="47" unique_id=543434954 instance=ExtResource("forest_melaleuca_medium")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.75, 0.3, 7.75)
+[node name="Tree50" parent="Forest" index="46" unique_id=345385139 instance=ExtResource("forest_melaleuca_small")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -14.25, 0.3, 2.25)
 
-[node name="Tree49" parent="Forest" index="48" unique_id=1898664303 instance=ExtResource("forest_melaleuca_medium")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.75, 0.3, -0.25)
+[node name="Tree51" parent="Forest" index="47" unique_id=1490732488 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 9.75, 0.3, 18.25)
 
-[node name="Tree50" parent="Forest" instance=ExtResource("forest_melaleuca_small")]
-position = Vector3(-14.25, 0.3, 2.25)
+[node name="Tree52" parent="Forest" index="48" unique_id=1822210367 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 7.75, 0.3, -16.25)
 
-[node name="Tree51" parent="Forest" instance=ExtResource("forest_melaleuca_medium")]
-position = Vector3(9.75, 0.3, 18.25)
+[node name="Tree53" parent="Forest" index="49" unique_id=2072081929 instance=ExtResource("forest_melaleuca_small")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 13.75, 0.3, 10.75)
 
-[node name="Tree52" parent="Forest" instance=ExtResource("forest_melaleuca_medium")]
-position = Vector3(7.75, 0.3, -16.25)
+[node name="Tree54" parent="Forest" index="50" unique_id=1813654727 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 18.25, 0.3, 5.25)
 
-[node name="Tree53" parent="Forest" instance=ExtResource("forest_melaleuca_small")]
-position = Vector3(13.75, 0.3, 10.75)
+[node name="Tree55" parent="Forest" index="51" unique_id=1299296696 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -17.75, 0.3, -8.25)
 
-[node name="Tree54" parent="Forest" instance=ExtResource("forest_melaleuca_medium")]
-position = Vector3(18.25, 0.3, 5.25)
+[node name="Tree56" parent="Forest" index="52" unique_id=476407233 instance=ExtResource("forest_melaleuca_small")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 13.75, 0.3, -9.75)
 
-[node name="Tree55" parent="Forest" instance=ExtResource("forest_melaleuca_medium")]
-position = Vector3(-17.75, 0.3, -8.25)
+[node name="Tree57" parent="Forest" index="53" unique_id=1801079312 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -12.25, 0.3, -13.25)
 
-[node name="Tree56" parent="Forest" instance=ExtResource("forest_melaleuca_small")]
-position = Vector3(13.75, 0.3, -9.75)
+[node name="Tree58" parent="Forest" index="54" unique_id=1352437877 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 8.25, 0.3, 21.75)
 
-[node name="Tree57" parent="Forest" instance=ExtResource("forest_melaleuca_medium")]
-position = Vector3(-12.25, 0.3, -13.25)
-
-[node name="Tree58" parent="Forest" instance=ExtResource("forest_melaleuca_medium")]
-position = Vector3(8.25, 0.3, 21.75)
-
-[node name="Tree59" parent="Forest" instance=ExtResource("forest_melaleuca_small")]
-position = Vector3(-0.75, 0.3, 21.75)
+[node name="Tree59" parent="Forest" index="55" unique_id=1802368106 instance=ExtResource("forest_melaleuca_small")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -0.75, 0.3, 21.75)
 
 [node name="ForestPaint" type="Node3D" parent="." index="7" unique_id=779710283]
 script = ExtResource("6_qebuw")

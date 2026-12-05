@@ -143,6 +143,10 @@ func _physics_process(delta: float) -> void:
 		)
 
 
+func can_leave_water_steps() -> bool:
+	return not dead and is_on_floor()
+
+
 func _apply_external_push(push_velocity: Vector3) -> void:
 	apply_external_push(push_velocity)
 

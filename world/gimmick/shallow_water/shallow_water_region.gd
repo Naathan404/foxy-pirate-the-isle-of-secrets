@@ -14,6 +14,7 @@ const STEP_EFFECTS_SCRIPT := preload(
 )
 const TELEPORT_DISTANCE_METERS := 3.0
 const WATER_CELL_RUN_STRIDE := 3
+const ELITE_ENEMY_GROUP := &"elite_enemy"
 
 @export var enabled: bool = true
 @export var player: Player
@@ -33,11 +34,8 @@ const WATER_CELL_RUN_STRIDE := 3
 var _water_lookup: Dictionary[Vector2i, bool] = {}
 var _player_inside: bool = false
 var _debug_label: Label
-var _has_previous_position: bool = false
-var _previous_player_position := Vector3.ZERO
-var _distance_since_step_meters: float = 0.0
-var _seconds_since_step: float = 0.0
-var _foot_side: float = 1.0
+var _player_steps := FootstepTravel.new()
+var _enemy_steps: Dictionary[int, FootstepTravel] = {}
 
 
 func _ready() -> void:
@@ -66,7 +64,13 @@ func _physics_process(delta: float) -> void:
 			player_entered.emit(player)
 		else:
 			player_exited.emit(player)
-	_update_footsteps(delta, inside)
+	if not enabled or not footsteps_enabled or not is_instance_valid(step_effects):
+		_player_steps.has_previous_position = false
+		_player_steps.distance_meters = 0.0
+		_enemy_steps.clear()
+		return
+	_update_footsteps(player, _player_steps, delta, inside, STEP_EFFECTS_SCRIPT.StepKind.PLAYER)
+	_update_enemy_footsteps(delta)
 
 
 func _exit_tree() -> void:
@@ -103,42 +107,70 @@ func _expand_water_cell_runs() -> PackedVector2Array:
 	return cells
 
 
-func _update_footsteps(delta: float, inside: bool) -> void:
-	_seconds_since_step += delta
-	if not is_instance_valid(player):
-		_has_previous_position = false
-		_distance_since_step_meters = 0.0
+func _update_enemy_footsteps(delta: float) -> void:
+	if _water_lookup.is_empty():
 		return
-	var current_position := player.global_position
-	var displacement := current_position - _previous_player_position
-	_previous_player_position = current_position
-	if not _has_previous_position:
-		_has_previous_position = true
+	var wet_enemies: Dictionary[int, FootstepTravel] = {}
+	for node: Node in get_tree().get_nodes_in_group(&"enemy"):
+		var enemy := node as EnemyBase
+		if (
+			enemy == null or not enemy.can_leave_water_steps()
+			or not contains_world_point(enemy.global_position)
+		):
+			continue
+		var actor_id := enemy.get_instance_id()
+		var travel: FootstepTravel = _enemy_steps.get(actor_id)
+		if travel == null:
+			travel = FootstepTravel.new()
+		wet_enemies[actor_id] = travel
+		var kind := STEP_EFFECTS_SCRIPT.StepKind.ENEMY
+		if enemy.is_in_group(ELITE_ENEMY_GROUP):
+			kind = STEP_EFFECTS_SCRIPT.StepKind.ELITE
+		_update_footsteps(enemy, travel, delta, true, kind)
+	_enemy_steps = wet_enemies
+
+
+func _update_footsteps(
+	actor: CharacterBody3D,
+	travel: FootstepTravel,
+	delta: float,
+	inside: bool,
+	kind: STEP_EFFECTS_SCRIPT.StepKind,
+) -> void:
+	travel.seconds_since_step += delta
+	if not is_instance_valid(actor):
+		travel.has_previous_position = false
+		travel.distance_meters = 0.0
+		return
+	var current_position := actor.global_position
+	var displacement := current_position - travel.previous_position
+	travel.previous_position = current_position
+	if not travel.has_previous_position:
+		travel.has_previous_position = true
 		return
 	displacement.y = 0.0
 	var distance_meters := displacement.length()
-	if (
-		not inside or not footsteps_enabled or not player.is_on_floor()
-		or not is_instance_valid(step_effects) or distance_meters > TELEPORT_DISTANCE_METERS
-	):
-		_distance_since_step_meters = 0.0
+	if not inside or not actor.is_on_floor() or distance_meters > TELEPORT_DISTANCE_METERS:
+		travel.distance_meters = 0.0
 		return
-	_distance_since_step_meters += distance_meters
+	travel.distance_meters += distance_meters
 	if (
-		distance_meters <= 0.0 or _distance_since_step_meters < step_stride_meters
-		or _seconds_since_step < minimum_step_interval_seconds
+		distance_meters <= 0.0 or travel.distance_meters < step_stride_meters
+		or travel.seconds_since_step < minimum_step_interval_seconds
 	):
 		return
-	_distance_since_step_meters = fmod(_distance_since_step_meters, step_stride_meters)
-	_seconds_since_step = 0.0
+	travel.distance_meters = fmod(travel.distance_meters, step_stride_meters)
+	travel.seconds_since_step = 0.0
 	var direction := displacement / distance_meters
-	var step_position := _project_visual_foot_to_surface()
-	step_position += direction.cross(Vector3.UP) * foot_offset_meters * _foot_side
-	_foot_side = -_foot_side
+	var step_position := current_position
+	if kind == STEP_EFFECTS_SCRIPT.StepKind.PLAYER:
+		step_position = _project_visual_foot_to_surface()
+	step_position += direction.cross(Vector3.UP) * foot_offset_meters * travel.foot_side
+	travel.foot_side = -travel.foot_side
 	if not contains_world_point(step_position):
 		step_position = current_position
 	step_position.y = global_position.y
-	step_effects.spawn_step(step_position)
+	step_effects.spawn_step(step_position, kind)
 
 
 func _project_visual_foot_to_surface() -> Vector3:
@@ -177,3 +209,11 @@ func _update_debug_label() -> void:
 		return
 	_debug_label.visible = show_player_state
 	_debug_label.text = DEBUG_WATER_TEXT if _player_inside else DEBUG_GROUND_TEXT
+
+
+class FootstepTravel:
+	var has_previous_position: bool = false
+	var previous_position := Vector3.ZERO
+	var distance_meters: float = 0.0
+	var seconds_since_step: float = 0.0
+	var foot_side: float = 1.0

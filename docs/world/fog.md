@@ -15,6 +15,10 @@ Tài liệu mô tả kiến trúc, đặc điểm hiển thị, business logic v
 
 ---
 
+## Gợn nước trong sương
+
+`ShallowWaterRegion` tạo gợn xanh cho Foxy và gợn đỏ cho quái di chuyển trên mặt nước. Quái thường tạo một vòng, quái trong nhóm `elite_enemy` tạo hai vòng đồng tâm với bán kính vòng ngoài lớn hơn 25%. Đom đóm và Venom Vine đang chui đất không để lại gợn. Gợn đỏ có viền tương phản và được vẽ trên các lớp sương 3D, nên người chơi có thể lần theo dấu nước trong khi sương vẫn che thân quái. Chỉnh khoảng cách giữa các gợn qua `step_stride_meters` trên vùng nước.
+
 ## Hệ thống Thực vật Đầm lầy (`SwampFloraPlant` — 3 loại)
 
 Kế thừa [destructible_prop.gd](../../world/objects/destructible_prop.gd), mỗi cây có **collider vật lý chặn di chuyển (`MovementBody` lớp `256`)** cho tới khi bị đánh vỡ sau **3 lần đánh** (`hits_required = 3`, lắc qua lại ngang theo gió, vỡ vụn thành mảnh lá + chớp tắt sụp xuống khi bị tiêu diệt rồi mọc lại sau `respawn_seconds`), **không làm nhân vật bị đánh văng ra** và **tác động trực tiếp lên `Player`**. Toàn bộ phản hồi được thể hiện **thuần túy bằng hiệu ứng gắn trực tiếp trên `Foxy`** ([swamp_flora_feedback.gd](../../gameplay/player/effects/swamp_flora_feedback.gd)) — **không vẽ vòng tròn mặt đất và không hiện chữ hay badge mô tả trạng thái lên màn hình**:

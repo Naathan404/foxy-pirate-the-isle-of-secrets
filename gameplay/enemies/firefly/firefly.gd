@@ -237,6 +237,10 @@ func reset_ground_hit_counter() -> void:
 	_counter_windup_active = false
 
 
+func can_leave_water_steps() -> bool:
+	return false
+
+
 func is_airborne() -> bool:
 	return altitude_meters > airborne_hurt_threshold_meters and not dead
 

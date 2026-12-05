@@ -20,7 +20,7 @@ radius = 14.4
 height = 3.6
 radius = 1.9
 
-[node name="EliteBarrel" unique_id=63146857 instance=ExtResource("1_base")]
+[node name="EliteBarrel" unique_id=63146857 groups=["elite_enemy"] instance=ExtResource("1_base")]
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
 script = ExtResource("6_elite_barrel")
 normal_volley_count = 2

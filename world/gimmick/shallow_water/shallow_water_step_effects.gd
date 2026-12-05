@@ -1,23 +1,24 @@
 extends Node3D
 ## Reuses a bounded pool of silent surface ripples.
 
+enum StepKind { PLAYER, ENEMY, ELITE }
+
 const RIPPLE_SHADER := preload("res://world/gimmick/shallow_water/shallow_water_ripple.gdshader")
-const POOL_SIZE := 10
+const PLAYER_POOL_SIZE := 10
+const ENEMY_POOL_SIZE := 24
 const SURFACE_LIFT_METERS := 0.035
+const ENEMY_RIPPLE_COLOR := Color(1.0, 0.24, 0.20, 0.96)
+const ELITE_OUTER_RING_SCALE := 1.25
+## Dense fog caps its canopy and mote priorities below this layer.
+const ENEMY_RIPPLE_RENDER_PRIORITY := 125
 
 @export_range(0.2, 1.5, 0.025, "suffix:m") var ripple_radius_meters: float = 0.975
 @export_range(0.2, 1.5, 0.05, "suffix:s") var ripple_lifetime_seconds: float = 0.65
 
 var _slots: Array[Dictionary] = []
-var _next_slot: int = 0
+var _next_player_slot: int = 0
+var _next_enemy_slot: int = 0
 var _surface_configured: bool = false
-
-
-func _ready() -> void:
-	var ripple_mesh := PlaneMesh.new()
-	ripple_mesh.size = Vector2.ONE * ripple_radius_meters * 2.0
-	for index in range(POOL_SIZE):
-		_create_slot(index, ripple_mesh)
 
 
 func _process(delta: float) -> void:
@@ -43,6 +44,11 @@ func configure_surface(
 	_surface_configured = false
 	if cells.is_empty():
 		return
+	if _slots.is_empty():
+		var ripple_mesh := PlaneMesh.new()
+		ripple_mesh.size = Vector2.ONE * ripple_radius_meters * 2.0
+		for index in range(PLAYER_POOL_SIZE + ENEMY_POOL_SIZE):
+			_create_slot(index, ripple_mesh)
 	var minimum := Vector2i(cells[0])
 	var maximum := minimum
 	for cell: Vector2 in cells:
@@ -64,20 +70,28 @@ func configure_surface(
 		material.set_shader_parameter("water_from_world", water_transform.affine_inverse())
 
 
-func spawn_step(world_position: Vector3) -> void:
+func spawn_step(world_position: Vector3, kind: StepKind = StepKind.PLAYER) -> void:
 	if _slots.is_empty() or not _surface_configured:
 		return
-	var slot: Dictionary = _slots[_next_slot]
-	_next_slot = (_next_slot + 1) % _slots.size()
+	var slot: Dictionary
+	if kind != StepKind.PLAYER:
+		slot = _slots[PLAYER_POOL_SIZE + _next_enemy_slot]
+		_next_enemy_slot = (_next_enemy_slot + 1) % ENEMY_POOL_SIZE
+	else:
+		slot = _slots[_next_player_slot]
+		_next_player_slot = (_next_player_slot + 1) % PLAYER_POOL_SIZE
 	slot["active"] = true
 	slot["age"] = 0.0
+	var outer_scale := ELITE_OUTER_RING_SCALE if kind == StepKind.ELITE else 1.0
 	var effect_root: Node3D = slot["root"]
 	effect_root.global_transform = Transform3D(
-		Basis.IDENTITY, world_position + Vector3.UP * SURFACE_LIFT_METERS
+		Basis.from_scale(Vector3(outer_scale, 1.0, outer_scale)),
+		world_position + Vector3.UP * SURFACE_LIFT_METERS
 	)
 	effect_root.visible = true
 	var material: ShaderMaterial = slot["ripple_material"]
 	material.set_shader_parameter("progress", 0.0)
+	material.set_shader_parameter("outer_ring_scale", outer_scale)
 
 
 func get_active_step_count() -> int:
@@ -98,6 +112,10 @@ func _create_slot(index: int, ripple_mesh: PlaneMesh) -> void:
 	ripple.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var ripple_material := ShaderMaterial.new()
 	ripple_material.shader = RIPPLE_SHADER
+	if index >= PLAYER_POOL_SIZE:
+		ripple_material.render_priority = ENEMY_RIPPLE_RENDER_PRIORITY
+		ripple_material.set_shader_parameter("ripple_color", ENEMY_RIPPLE_COLOR)
+		ripple_material.set_shader_parameter("outlined", true)
 	ripple.material_override = ripple_material
 	effect_root.add_child(ripple)
 	_slots.append({
