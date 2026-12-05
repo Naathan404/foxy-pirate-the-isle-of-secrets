@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/objects/destructible_prop.tscn" id="base"]
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_fog_lantern.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/fog_lantern_states.png" id="art"]
+
+[sub_resource type="Gradient" id="EmberGradient"]
+offsets = PackedFloat32Array(0, 0.3, 1)
+colors = PackedColorArray(1, 0.66, 0.28, 1, 1, 0.27, 0.045, 0.8, 0.8, 0.07, 0.01, 0)
+
+[sub_resource type="GradientTexture2D" id="EmberTexture"]
+gradient = SubResource("EmberGradient")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="MistyFogLantern" node_paths=PackedStringArray("visual_root", "fragment_source") instance=ExtResource("base")]
+script = ExtResource("script")
+max_hp = 100000.0
+visual_root = NodePath("Visual/Sprite3D")
+fragment_source = NodePath("Visual/Sprite3D")
+drop_chance = 0.0
+hit_flash_color = Color(1, 0.34, 0.12, 1)
+
+[node name="Sprite3D" type="Sprite3D" parent="Visual"]
+position = Vector3(0, 1.22, 0)
+texture = ExtResource("art")
+pixel_size = 0.0035
+billboard = 1
+alpha_cut = 1
+hframes = 2
+
+[node name="Ember" type="Sprite3D" parent="."]
+position = Vector3(-0.09, 1.04, 0.03)
+texture = SubResource("EmberTexture")
+pixel_size = 0.0035
+billboard = 1
+render_priority = 127
+
+[node name="LanternLight" type="OmniLight3D" parent="."]
+position = Vector3(0.37, 1.24, 0)
+visible = false
+light_color = Color(1, 0.35, 0.1, 1)
+light_energy = 2.3
+omni_range = 5.0
+
+[node name="FlameGlow" type="Sprite3D" parent="LanternLight"]
+position = Vector3(0, 0, 0.04)
+modulate = Color(1, 1, 1, 0.72)
+texture = SubResource("EmberTexture")
+pixel_size = 0.077
+billboard = 1
+render_priority = 28

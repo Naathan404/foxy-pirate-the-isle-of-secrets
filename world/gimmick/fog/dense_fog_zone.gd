@@ -177,6 +177,7 @@ var _field_bytes: PackedByteArray = PackedByteArray()
 var _field_image: Image
 var _field_texture: ImageTexture
 var _active_bursts: Array[Dictionary] = []
+var _fixed_reveal_sources: Dictionary[Node3D, float] = {}
 
 
 func _ready() -> void:
@@ -226,6 +227,32 @@ func _process(delta: float) -> void:
 
 func set_fog_size(next_size: Vector2) -> void:
 	size = next_size
+
+
+func set_fixed_reveal(source: Node3D, radius: float) -> void:
+	if not is_instance_valid(source):
+		return
+	if get_horizontal_distance_to_zone(source.global_position) >= radius:
+		return
+	if not _fixed_reveal_sources.has(source):
+		source.tree_exiting.connect(_remove_fixed_reveal.bind(source), CONNECT_ONE_SHOT)
+	_fixed_reveal_sources[source] = radius
+
+
+func _remove_fixed_reveal(source: Node3D) -> void:
+	_fixed_reveal_sources.erase(source)
+
+
+func is_inside_fixed_reveal(world_point: Vector3) -> bool:
+	if not is_world_point_inside_entry(world_point):
+		return false
+	for source: Node3D in _fixed_reveal_sources:
+		if is_instance_valid(source):
+			var offset := world_point - source.global_position
+			var radius := _fixed_reveal_sources[source]
+			if Vector2(offset.x, offset.z).length_squared() < radius * radius:
+				return true
+	return false
 
 
 func set_player(target_player: Player) -> void:
@@ -720,6 +747,11 @@ func _step_field_substep(
 	var inv_diag := 1.0 / maxf(diag_step, 0.05)
 	var changed := false
 	var max_after := 0.0
+	var fixed_reveals: Array[Vector3] = []
+	for source: Node3D in _fixed_reveal_sources:
+		if is_instance_valid(source):
+			var local := to_local(source.global_position)
+			fixed_reveals.append(Vector3(local.x, local.z, _fixed_reveal_sources[source]))
 
 	for row in range(_field_rows):
 		var cz := ((float(row) + 0.5) / float(_field_rows) - 0.5) * _field_span.y
@@ -772,6 +804,12 @@ func _step_field_substep(
 					d = minf(target_d, d + fog_regrow_speed * 0.45 * dt)
 
 			var next_d := clampf(d, 0.0, 1.0)
+			for reveal: Vector3 in fixed_reveals:
+				var fixed_dist := Vector2(cx - reveal.x, cz - reveal.y).length()
+				if fixed_dist < reveal.z:
+					next_d = minf(
+						next_d, _compute_radial_target(fixed_dist, reveal.z * 0.75, reveal.z)
+					)
 			_field_next[idx] = next_d
 			if absf(next_d - _field_density[idx]) > 0.0005:
 				changed = true

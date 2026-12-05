@@ -592,7 +592,9 @@ func _update_veil_vision_multiplier(delta: float, snap_immediately: bool) -> voi
 	var inside_fog := (
 		not blind_only_inside_fog_zone or _is_player_inside_any_fog_zone(active_player)
 	)
-	var has_mist := is_instance_valid(active_player) and active_player.has_mist_vision()
+	var has_mist := is_instance_valid(active_player) and (
+		active_player.has_mist_vision() or _is_player_inside_fixed_reveal(active_player)
+	)
 
 	var veil_target := 1.0
 	if not inside_fog:
@@ -640,6 +642,16 @@ func _is_player_inside_any_fog_zone(active_player: Player) -> bool:
 		if not is_instance_valid(zone) or not zone.visible:
 			continue
 		if zone.is_world_point_inside_entry(player_pos):
+			return true
+	return false
+
+
+func _is_player_inside_fixed_reveal(active_player: Player) -> bool:
+	for node: Node in get_tree().get_nodes_in_group(DenseFogZone.FOG_ZONE_GROUP):
+		var zone := node as DenseFogZone
+		if is_instance_valid(zone) and zone.visible and zone.is_inside_fixed_reveal(
+			active_player.global_position
+		):
 			return true
 	return false
 

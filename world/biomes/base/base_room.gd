@@ -296,6 +296,8 @@ func track_object(node: Node) -> void:
 			chest.destroyed.connect(registry.mark_permanent.bind(scene_file_path, key))
 	elif node is DestructibleProp:
 		var prop := node as DestructibleProp
+		if not prop.should_record_destruction():
+			return
 		if registry.is_cleared(scene_file_path, key):
 			_remove_cleared(prop)
 		else:

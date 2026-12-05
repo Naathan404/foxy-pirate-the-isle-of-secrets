@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/objects/destructible_prop.tscn" id="base"]
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_sustain_pillar.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/sustain_pillar_states.png" id="art"]
+
+[node name="MistySustainPillar" node_paths=PackedStringArray("visual_root", "fragment_source") instance=ExtResource("base")]
+script = ExtResource("script")
+max_hp = 100000.0
+receives_enemy_attacks = true
+visual_root = NodePath("Visual/Sprite3D")
+fragment_source = NodePath("Visual/Sprite3D")
+drop_chance = 0.0
+
+[node name="Sprite3D" type="Sprite3D" parent="Visual"]
+position = Vector3(0, 1.14, 0)
+texture = ExtResource("art")
+pixel_size = 0.0035
+billboard = 1
+alpha_cut = 1
+hframes = 2
+
+[node name="Status" type="Label3D" parent="."]
+position = Vector3(0, 2.75, 0)
+visible = false
+billboard = 1
+font_size = 44
+outline_size = 8
+pixel_size = 0.006
+text = "Đánh để duy trì"
