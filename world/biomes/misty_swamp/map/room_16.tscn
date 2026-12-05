@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/base_scenes/base_large_room.tscn" id="1_base"]
-[ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/misty_swamp_large_ground_variant_04.tres" id="ground_variant"]
+[ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/wetland_set/misty_swamp_wetland_large_09.tres" id="ground_variant"]
 
 [node name="room_16" instance=ExtResource("1_base")]
 editor_description = "16 — Ngã Ba Đom Đóm | Trung gian"

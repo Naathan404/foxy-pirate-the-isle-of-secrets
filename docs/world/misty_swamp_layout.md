@@ -224,15 +224,15 @@ Phòng mới và Secret 07 có thêm metadata `room_role` để tra trong Inspec
 | --- | --- | --- |
 | Medium | 07, 10, 11, 23, 32, 33, 34 | Bảy phòng cuối nhánh: Secret, Raid hoặc Boss. |
 | Ngang | 01 | Hai cửa đông / tây. |
-| Dọc | 15 | Hai cửa bắc / nam. |
-| Large | 00, 02, 03, 04, 05, 06, 08, 09, 12, 13, 14, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 29, 30, 31, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44 | Phòng nhiều cửa, đi xuyên hoặc lối ngoặt. |
+| Dọc | 22 | Hai cửa bắc / nam. |
+| Large | 00, 02, 03, 04, 05, 06, 08, 09, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 24, 25, 26, 27, 28, 29, 30, 31, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44 | Phòng nhiều cửa, đi xuyên hoặc lối ngoặt. |
 
 Tổng cộng **7 Medium, 1 ngang, 1 dọc và 36 Large**.
+Phòng ngang là 01, phòng dọc là 22; Quiz 15 dùng Large.
 Các checkpoint 00 / 08 / 26 tiếp tục bật `safe_room`.
 Phòng 00 giữ nguyên lửa trại, điểm tele và kết nối Hub; 08 / 26 còn chờ đặt lửa trại.
-Phòng 02 giữ cụm cây và va chạm rừng, xoay cả cụm Scenery 90° để mở hành lang
-bắc / đông / nam, đóng phía tây theo layout mới; bỏ override cửa đã lưu từ V1
-để `BaseRoom` cập nhật trạng thái cửa theo `open_exits`.
+Phòng 02 đã dọn toàn bộ cây, nhóm Scenery và va chạm rừng thử nghiệm để vẽ lại vùng cây.
+Giữ nền Large và ba cửa bắc / đông / nam; `BaseRoom` cập nhật cửa theo `open_exits`.
 
 Ground của 07 dùng bản Medium mẫu 1; 09 dùng Large mẫu 2.
 Mười phòng mới dùng ground Large có biến thể cố định, không random khi vào phòng.

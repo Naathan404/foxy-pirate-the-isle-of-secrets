@@ -12,7 +12,7 @@ height = 0.8
 radius = 0.65
 
 [node name="MangroveTree" node_paths=PackedStringArray("visual_root", "fragment_source") instance=ExtResource("1_base")]
-scale = Vector3(2, 2, 2)
+scale = Vector3(1.5, 1.5, 1.5)
 script = ExtResource("2_tree")
 max_hp = 100000.0
 visual_root = NodePath("Visual/Sprite3D")

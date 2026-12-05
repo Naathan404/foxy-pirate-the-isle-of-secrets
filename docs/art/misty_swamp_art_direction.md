@@ -34,33 +34,42 @@ trang trí rời rạc rồi để người chơi luồn qua giữa các cụm.
   `mangrove_tree.tscn` (đước) kế thừa `world/objects/destructible_prop.tscn`.
 - Dùng hai PNG riêng trong `assets/sprites/biomes/misty_swamp/foliage/`,
   Sprite3D billboard, gió nhẹ, upright depth và bóng sprite như cây Coral.
-  Scale mặc định 2, `pixel_size` 0,0025; khung ảnh cao 7,68 m trước khi trừ lề alpha.
+  `pixel_size` 0,0025; tràm có scale mặc định 2, khung ảnh cao 7,68 m trước khi trừ lề alpha.
+  Đước dùng scale mặc định 1,5 (75% kích thước cũ), khung ảnh cao 5,76 m;
+  hình và va chạm được thu nhỏ đồng đều ngay trong scene cây đước dùng chung.
 - Mỗi cây có hurtbox và collision thân riêng; đước có chân va chạm rộng hơn tràm.
-  Tán không chặn di chuyển. Room 02 đã có bản bố trí thử bên dưới.
+  Tán không chặn di chuyển. Bản bố trí thử room 02 đã được dọn để vẽ lại.
 - `max_hp = 100000`, mức cao nhất trong Inspector của DestructibleProp.
   Script riêng `misty_swamp_tree.gd` chặn trừ máu và phá bằng impact skill
   tại `_apply_damage()`, nên cây không bị phá dù người chơi đánh nhiều lần.
   Giữ phản hồi rung/flash khi bị đánh; không rơi vật phẩm.
 
-### Bố trí thử cây ở room 02
+### Ground thử đầm lầy ở room 00
 
-- 150 cây đặt cố định dưới `Scenery/NorthWest`, `NorthEast` và `South`,
-  thành ba mảng rừng dày nhiều hàng. Hai mảng bắc ưu tiên đước;
-  mảng nam ưu tiên tràm thấp hơn nhưng vẫn kín, không chừa lỗ ở mép nam.
-- `Scenery/ForestBoundary` dùng ba CollisionPolygon3D trên World (layer 1),
-  mask 0, cao 12 m, phủ kín vùng rừng. Va chạm liên tục độc lập với khoảng
-  cách thân cây để người chơi không lọt khe; không đổi collision layer chung.
-- Chỉ mở ba hành lang đông, tây và bắc rộng 7 m; rừng ăn vào hai bên
-  hành lang để tạo bìa tự nhiên. Giữ sân giữa trống ít nhất 16 × 10 m
-  (X từ -8 tới 8; Z từ -3 tới 7). Chưa vẽ texture đường.
-- Tán chồng nhau, scale và pha gió khác nhau. Chân cây ở Y = 0,294 m.
-  Khoảng một phần ba cây giữ bóng sprite để giảm lớp bóng khi trồng dày.
-- Giữ nguyên ground, base, kết nối cửa và vai trò Gimmick của phòng.
-  Đã xem render toàn phòng và camera gameplay bằng Godot 4.7.2 Compatibility.
-- Kiểm tra physics bằng probe bán kính 0,4 m: quét từ tâm tới cả ba cửa
-  không vướng vật cản; 1.811 điểm mẫu trong vùng rừng đều có va chạm,
-  không phát hiện lỗ lọt. Lượt headless thoát mã 0, không lỗi trong log;
-  lượt render vẫn có lỗi ghi shader cache `_save_to_cache`.
+Room00 hiện dùng mẫu 05 trong [bộ ground 10 mẫu](misty_swamp_wetland_set.md),
+theo ảnh người dùng chọn để có bãi đất bên trong cho lửa trại. Material riêng
+`world/biomes/misty_swamp/ground/misty_swamp_room_00_wet_ground.tres`
+trỏ tới `assets/sprites/biomes/misty_swamp/ground/wetland_set/misty_swamp_wetland_05.png`.
+42 phòng Large/Medium còn lại đã được gán ngẫu nhiên cố định từ bộ 10 mẫu.
+Phòng ngang 01 và phòng dọc 22 dùng hai texture đầm lầy riêng theo tỉ lệ phòng;
+xem [bảng gán](misty_swamp_ground_assignments.md).
+Giữ footprint, collision và các cửa/công trình. Nước vẫn chỉ là hình vẽ trên nền.
+Mục tiêu art khoảng 40% nước / 60% đất; chưa đo tỉ lệ chính xác cho từng mẫu mới.
+
+Đã xóa 80 cây tràm để duyệt ground trước. Giữ nguyên 3.815 ô ForestPaint (ô 0,5 m),
+ẩn lớp xanh, để sau này bố trí cây lại. Scene cây dùng chung vẫn giữ.
+Texture được tạo bằng imagegen built-in; [prompt bộ ground hiện tại](prompts/misty_swamp_wetland_set.txt).
+Đã import và xem render phối cảnh trong Godot 4.7.2, không lỗi script/resource.
+
+### Trạng thái room 02
+
+Đã xóa toàn bộ cây thử nghiệm, nhóm `Scenery` và `ForestBoundary` theo yêu cầu
+để chuẩn bị vẽ lại vùng cây trực tiếp trong Godot. Phòng còn nền Large và
+ba cửa bắc / đông / nam theo layout V2. Các scene và asset cây dùng chung vẫn giữ.
+Ảnh chụp room 02 xuất trước lần dọn này không còn phản ánh trạng thái hiện tại.
+
+Dùng [Forest Painter](forest_painter.md) để tô/tẩy vùng rừng trực tiếp trong viewport 3D,
+lưu vùng theo từng scene trước khi bố trí cây lại.
 
 ## Bốn mẫu hình dạng phòng
 
@@ -196,7 +205,7 @@ va chạm, cửa nối, camera và vị trí object không thay đổi.
 | --- | --- | --- |
 | Gốc v3 | `misty_swamp_large_ground_v3.png` | 02, 08, 11, 19, 25, 27, 32, 38 |
 | Mẫu 1 | `misty_swamp_ground_variant_01.png` | 03, 07, 18, 20, 23, 28, 31, 36, 40, 43 |
-| Mẫu 2 | `misty_swamp_ground_variant_02.png` | 00, 04, 09, 12, 14, 26, 34, 37, 39, 41, 44 |
+| Mẫu 2 | `misty_swamp_ground_variant_02.png` | 04, 09, 12, 14, 26, 34, 37, 39, 41, 44 |
 | Mẫu 3 | `misty_swamp_ground_variant_03.png` | 05, 13, 17, 22, 30, 33, 35, 42 |
 | Mẫu 4 | `misty_swamp_ground_variant_04.png` | 06, 10, 16, 21, 24, 29 |
 

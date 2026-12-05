@@ -33,7 +33,11 @@ Lint và formatter không thay thế kiểm tra Godot hoặc review. Ý nghĩa t
 ## Kiểm thử Godot
 
 - `addons/dialogic/` được commit cùng dự án, gồm cả file `.uid`, asset và cấu hình import. Dialogic được bật trong `project.godot`, autoload hiện trỏ tới UID; chạy import trước khi kiểm thử để Godot dựng lại ánh xạ UID.
-- Các addon khác (ví dụ `godot_ai`) là công cụ cục bộ và vẫn bị Git bỏ qua. Không commit cấu hình bật plugin hay autoload của các công cụ này; CI phải chạy được khi không có chúng.
+- `addons/forest_painter/` là công cụ thiết kế thuộc project, được commit và bật trong
+  `project.godot`. Dữ liệu vùng rừng dùng script `ForestPaintLayer` và lưu cùng scene;
+  mesh xem trước chỉ được tạo trong editor. Xem [hướng dẫn cọ vẽ](../art/forest_painter.md).
+- Các addon cục bộ khác (ví dụ `godot_ai`) vẫn bị Git bỏ qua. Không commit cấu hình bật
+  plugin hay autoload của các công cụ này; CI phải chạy được khi không có chúng.
 - Plugin Godot AI tự thêm lại `_mcp_game_helper` trỏ tới `res://addons/godot_ai/runtime/game_helper.gd` khi bật plugin. Trước khi commit, nên bỏ autoload này và mục `res://addons/godot_ai/plugin.cfg` khỏi diff. CI cũng loại đúng hai mục đó sau checkout, trước khi chạy Godot, để cấu hình cục bộ không làm fail import hoặc báo thiếu plugin.
 - Bước chuẩn bị trên chỉ bỏ autoload và mục bật plugin Godot AI có đúng tên và đường dẫn đã biết. Không bỏ các autoload hay plugin khác, không tắt Dialogic và không lọc lỗi engine khỏi log. Thiếu script/resource gameplay vẫn làm CI fail như trước.
 - Chạy game hoặc scene liên quan đến thay đổi.
