@@ -2,12 +2,9 @@ class_name PotionQuickSelect
 extends Control
 ## Owns tap/hold selection and its overlay; PotionComponent remains the equipment authority.
 
+const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
+const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const SLOT_SCENE: PackedScene = preload("res://gameplay/inventory/potion_wheel_slot.tscn")
-const FILLED_FRAME: Texture2D = preload("res://assets/ui/HUD_Fox/Weapons/Unpick_Slot.png")
-const EMPTY_FRAME: Texture2D = preload("res://assets/ui/HUD_Fox/Weapons/NotUnlock_Slot.png")
-const MAIN_KEY := preload("res://assets/ui/HUD_Fox/Keys/key_r.svg")
-const BACKUP_MOUSE := preload("res://assets/ui/HUD_Fox/mouse_right.svg")
-const CANCEL_KEY := preload("res://assets/ui/HUD_Fox/Keys/key_escape.svg")
 const HINT_ICON_HEIGHT_PIXELS := 30
 const SECTOR_START_ANGLE := -PI * 0.5
 const MILLIS_PER_SECOND := 1000.0
@@ -257,7 +254,7 @@ func _refresh_slots() -> void:
 		var quantity: int = _potions.inventory.count_item(potion.item_id)
 		var slot: Control = _slots[index]
 		(slot.get_node("Frame") as TextureRect).texture = (
-			FILLED_FRAME if quantity > 0 else EMPTY_FRAME
+			UI_ICONS.SLOT_FILLED if quantity > 0 else UI_ICONS.SLOT_LOCKED
 		)
 		var selection := slot.get_node("Selection") as TextureRect
 		selection.visible = (
@@ -337,10 +334,10 @@ func _swap_key_name() -> String:
 func _refresh_hint() -> void:
 	var key_name := _swap_key_name()
 	# Keep custom bindings accurate instead of showing R after a rebind.
-	var main_key := _hint_icon(MAIN_KEY) if key_name == "R" else key_name
+	var main_key := _hint_icon(INPUT_ICONS.KEY_R) if key_name == "R" else key_name
 	_hint.text = (
 		"Release %s  Main     /     %s  Backup\n%s  Cancel"
-		% [main_key, _hint_icon(BACKUP_MOUSE), _hint_icon(CANCEL_KEY)]
+		% [main_key, _hint_icon(INPUT_ICONS.MOUSE_RIGHT), _hint_icon(INPUT_ICONS.KEY_ESCAPE)]
 	)
 
 

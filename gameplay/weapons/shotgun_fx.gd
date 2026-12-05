@@ -21,9 +21,9 @@ enum Shape {
 }
 enum Orient { BILLBOARD, AXIS, FLAT }
 
+const UI_FONTS := preload("res://ui/shared/ui_fonts.gd")
+const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const FX_SHADER: Shader = preload("res://gameplay/weapons/shotgun_fx.gdshader")
-const SHELL_TEXTURE: Texture2D = preload("res://assets/ui/player_hud/shotgun/shell_loaded.png")
-const SHOUT_FONT: Font = preload("res://assets/fonts/PatrickHand-Regular.ttf")
 const FIRE := Color(1.0, 0.52, 0.14)
 const HOT_CORE := Color(1.0, 0.95, 0.78)
 const POWDER_GOLD := Color(1.0, 0.78, 0.3)
@@ -192,7 +192,7 @@ static func shout(parent: Node, at: Vector3, text: String) -> void:
 		return
 	var label := Label3D.new()
 	label.text = text
-	label.font = SHOUT_FONT
+	label.font = UI_FONTS.HANDWRITING
 	label.font_size = 150
 	label.outline_size = 44
 	label.pixel_size = 0.01
@@ -572,12 +572,12 @@ func flash_light(at: Vector3, tint: Color, energy: float, seconds: float) -> voi
 ## A spent shell flips out of the breech, bounces on the floor and fades.
 func eject_shell(at: Vector3, forward: Vector3) -> void:
 	var shell := Sprite3D.new()
-	shell.texture = SHELL_TEXTURE
+	shell.texture = UI_ICONS.SHOTGUN_SHELL_LOADED
 	shell.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	shell.shaded = false
 	shell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	shell.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	shell.pixel_size = SHELL_HEIGHT_UNITS / float(SHELL_TEXTURE.get_height())
+	shell.pixel_size = SHELL_HEIGHT_UNITS / float(UI_ICONS.SHOTGUN_SHELL_LOADED.get_height())
 	add_child(shell)
 	shell.global_position = at + Vector3.UP * 0.1
 	var side := _random_side(forward) * (1.0 if randf() < 0.5 else -1.0)

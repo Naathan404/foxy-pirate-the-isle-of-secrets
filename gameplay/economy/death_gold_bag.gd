@@ -1,6 +1,7 @@
 extends ItemPickup
 ## Uses the existing pickup presentation and attraction, but returns currency, never an item.
 
+const UI_FONTS := preload("res://ui/shared/ui_fonts.gd")
 const TEXTURE := preload("res://assets/sprites/items/death_gold_bag.png")
 
 var recovery: Node
@@ -14,6 +15,7 @@ func _ready() -> void:
 	super()
 	show_highlight()
 	var value := Label3D.new()
+	value.font = UI_FONTS.BODY
 	value.text = "%d Gold" % gold_amount
 	value.position.y = 1.7
 	value.billboard = BaseMaterial3D.BILLBOARD_ENABLED

@@ -6,9 +6,8 @@ extends Control
 ## the player is looking. Shells are only ever scaled uniformly, never stretched to a slot.
 ## Shown only while the equipped weapon's normal attack has a magazine.
 
-const LABEL_FONT: Font = preload("res://assets/fonts/PatrickHand-Regular.ttf")
-const SHELL_LOADED: Texture2D = preload("res://assets/ui/player_hud/shotgun/shell_loaded.png")
-const SHELL_SPENT: Texture2D = preload("res://assets/ui/player_hud/shotgun/shell_spent.png")
+const UI_FONTS := preload("res://ui/shared/ui_fonts.gd")
+const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const INSERT_SOUND: AudioStream = preload("res://assets/audio/combat/shotgun_shell_insert.wav")
 const INK := Color(0.16, 0.06, 0.08, 0.95)
 const CREAM := Color(1.0, 0.89, 0.61)
@@ -33,9 +32,9 @@ const REJECT_SOUND_COOLDOWN_SECONDS := 0.35
 @export_range(8, 40, 1) var label_font_size: int = 17
 
 @export_group("Art")
-@export var shell_texture: Texture2D = SHELL_LOADED
+@export var shell_texture: Texture2D = UI_ICONS.SHOTGUN_SHELL_LOADED
 ## The same shell drawn grey, shown in every slot whose round has been fired.
-@export var spent_shell_texture: Texture2D = SHELL_SPENT
+@export var spent_shell_texture: Texture2D = UI_ICONS.SHOTGUN_SHELL_SPENT
 
 @export_group("Reload Ring")
 ## Ring drawn above Foxy while reloading; 0 radius hides it.
@@ -309,8 +308,12 @@ func _draw_reload_bar(shake_offset: Vector2, empty: bool) -> void:
 		return
 	var at := bar.position + Vector2(0.0, bar_height + label_font_size * 0.95)
 	var font_size := label_font_size - 3
-	draw_string_outline(LABEL_FONT, at, text, HORIZONTAL_ALIGNMENT_CENTER, width, font_size, 4, INK)
-	draw_string(LABEL_FONT, at, text, HORIZONTAL_ALIGNMENT_CENTER, width, font_size, text_color)
+	draw_string_outline(
+		UI_FONTS.HANDWRITING, at, text, HORIZONTAL_ALIGNMENT_CENTER, width, font_size, 4, INK
+	)
+	draw_string(
+		UI_FONTS.HANDWRITING, at, text, HORIZONTAL_ALIGNMENT_CENTER, width, font_size, text_color
+	)
 
 
 func _row_width() -> float:

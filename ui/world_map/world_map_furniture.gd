@@ -6,6 +6,7 @@ extends RefCounted
 
 enum LegendIcon { SAFE, CURRENT, EXPLORED, UNEXPLORED, BLACK_MARKET, BOSS, RUMOR, OBJECTIVE }
 
+const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const COMPASS_RADIUS_PIXELS := 34.0
 const COMPASS_MARGIN_PIXELS := 54.0
 const FRAME_CORNER_PIXELS := 18
@@ -124,7 +125,7 @@ static func _legend_icon(
 		LegendIcon.BLACK_MARKET:
 			map._draw_market_icon(center, map.legend_icon_pixels, alpha)
 		LegendIcon.BOSS:
-			map._draw_map_icon(WorldMapCanvas.BOSS_ICON, center, map.legend_icon_pixels, alpha)
+			map._draw_map_icon(UI_ICONS.BOSS, center, map.legend_icon_pixels, alpha)
 		LegendIcon.RUMOR:
 			WorldMapQuests.draw_icon(map, WorldMapQuests.ICONS.RUMOR, center, half.x * 2.0, alpha)
 		LegendIcon.OBJECTIVE:

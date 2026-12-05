@@ -9,10 +9,9 @@ extends Node3D
 
 signal landed
 
+const UI_SOUNDS := preload("res://ui/shared/ui_sounds.gd")
 const RIPPLE_SHADER: Shader = preload("res://gameplay/charms/active/tide_ripple.gdshader")
-const OMEN_SOUND: AudioStream = preload("res://assets/audio/ui/blueprint_reveal.wav")
 const THUD_SOUND: AudioStream = preload("res://assets/audio/combat/bow_impact.wav")
-const REVEAL_SOUND: AudioStream = preload("res://assets/audio/ui/charm_reveal.wav")
 
 const GOLD := Color(1.0, 0.76, 0.24)
 const PALE_GOLD := Color(1.0, 0.95, 0.74)
@@ -111,7 +110,7 @@ func _show_omen() -> void:
 	add_child(_light)
 	create_tween().tween_property(_light, "light_energy", LIGHT_ENERGY * 0.5, OMEN_SECONDS)
 	CharmFeel.shake(self, OMEN_SHAKE_PIXELS, OMEN_SECONDS)
-	CharmFeel.sound(self, OMEN_SOUND, global_position, -5.0, 1.05)
+	CharmFeel.sound(self, UI_SOUNDS.BLUEPRINT_REVEAL, global_position, -5.0, 1.05)
 
 
 func _start_fall() -> void:
@@ -141,7 +140,7 @@ func _land() -> void:
 	CharmFeel.flash(self, GOLD, 0.14, 0.2)
 	CharmFeel.shockwave(self, feel_at, GOLD, 260.0, 0.018, 0.5)
 	CharmFeel.sound(self, THUD_SOUND, global_position, -1.0, 0.55)
-	CharmFeel.sound(self, REVEAL_SOUND, global_position, -4.0, 1.12)
+	CharmFeel.sound(self, UI_SOUNDS.CHARM_REVEAL, global_position, -4.0, 1.12)
 	_light.light_energy = LIGHT_ENERGY * 1.8
 	create_tween().tween_property(_light, "light_energy", LIGHT_ENERGY * 0.3, 0.7)
 	_halo.burst()

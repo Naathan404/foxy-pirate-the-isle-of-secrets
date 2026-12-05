@@ -3,10 +3,9 @@ extends CanvasLayer
 ## or a loaded game) opens it for a few seconds, then it folds to one line naming the quest
 ## being followed. It waits out title cards, dialogue and menus, so it never stacks on them.
 
-const PAPER := preload("res://dialog/ui/dialogue_paper.tres")
-const MENU_THEME := preload("res://gameplay/inventory/menu/inventory_menu_theme.tres")
+const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
+const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
 const ICONS := preload("res://gameplay/quests/story/quest_icons.gd")
-const KEY_ICON := preload("res://assets/ui/HUD_Fox/Keys/key_tab.svg")
 ## Title cards and Pico's own objective tracker share these groups.
 const BUSY_GROUPS: Array[StringName] = [&"room_banner", &"pico_objective"]
 const LAYER := 11
@@ -173,7 +172,7 @@ func _build() -> void:
 	add_child(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.theme = MENU_THEME
+	root.theme = UI_STYLES.MENU_THEME
 	_panel = PanelContainer.new()
 	root.add_child(_panel)
 	_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
@@ -181,7 +180,7 @@ func _build() -> void:
 	_panel.offset_left = -MARGIN_PIXELS
 	_panel.offset_right = -MARGIN_PIXELS
 	_panel.offset_top = MARGIN_PIXELS
-	var paper := PAPER.duplicate() as StyleBox
+	var paper := UI_STYLES.DIALOGUE_PAPER.duplicate() as StyleBox
 	paper.content_margin_left = PADDING_PIXELS.x
 	paper.content_margin_right = PADDING_PIXELS.x
 	paper.content_margin_top = PADDING_PIXELS.y
@@ -207,11 +206,12 @@ func _build() -> void:
 	_hint.alignment = BoxContainer.ALIGNMENT_END
 	column.add_child(_hint)
 	var key := TextureRect.new()
-	key.texture = KEY_ICON
+	key.texture = INPUT_ICONS.KEY_TAB
 	key.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	key.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	key.custom_minimum_size = Vector2(
-		KEY_HEIGHT_PIXELS * KEY_ICON.get_width() / KEY_ICON.get_height(), KEY_HEIGHT_PIXELS
+		KEY_HEIGHT_PIXELS * INPUT_ICONS.KEY_TAB.get_width() / INPUT_ICONS.KEY_TAB.get_height(),
+		KEY_HEIGHT_PIXELS
 	)
 	_hint.add_child(key)
 	var hint_text := _label(_hint, &"MutedLabel", DETAIL_FONT_SIZE)

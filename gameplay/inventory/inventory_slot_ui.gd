@@ -4,9 +4,7 @@ extends PanelContainer
 signal clicked
 signal item_dropped(from_index: int, to_index: int)
 
-const FILLED_FRAME: Texture2D = preload("res://assets/ui/HUD_Fox/Weapons/Unpick_Slot.png")
-const EMPTY_FRAME: Texture2D = preload("res://assets/ui/HUD_Fox/Weapons/NotUnlock_Slot.png")
-
+const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 @export_group("Interaction Feedback")
 @export_range(1.0, 1.2, 0.01) var hover_scale: float = 1.05
 @export_range(0.8, 1.0, 0.01) var pressed_scale: float = 0.94
@@ -218,14 +216,14 @@ func _drop_data(at_position: Vector2, data: Variant) -> void:
 
 func refresh(slot: InventorySlot) -> void:
 	if slot == null or slot.is_empty():
-		background.texture = EMPTY_FRAME
+		background.texture = UI_ICONS.SLOT_LOCKED
 		icon.texture = null
 		quantity_label.hide()
 		set_potion_assignment("")
 		tooltip_text = ""
 		return
 
-	background.texture = FILLED_FRAME
+	background.texture = UI_ICONS.SLOT_FILLED
 	icon.texture = slot.item.icon
 	quantity_label.text = "x%d" % slot.quantity
 	tooltip_text = slot.item.display_name

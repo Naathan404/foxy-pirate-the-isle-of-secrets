@@ -1,17 +1,11 @@
 extends HFlowContainer
 ## Icon legends wrap as complete groups, so a key never separates from its action.
 
+const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
 const ICON_HEIGHT_PIXELS := 38.0
 const GROUP_GAP_PIXELS := 24
 const CONTENT_GAP_PIXELS := 5
 const FONT_SIZE := 22
-const ARROWS := preload("res://assets/ui/HUD_Fox/Keys/key_arrows.svg")
-const ENTER := preload("res://assets/ui/HUD_Fox/Keys/key_space.svg")
-const MAP_KEY := preload("res://assets/ui/HUD_Fox/Keys/key_m.svg")
-const LEFT_MOUSE := preload("res://assets/ui/HUD_Fox/mouse_left.svg")
-const RIGHT_MOUSE := preload("res://assets/ui/HUD_Fox/mouse_right.svg")
-const WHEEL := preload("res://assets/ui/HUD_Fox/mouse_wheel.svg")
-const DRAG := preload("res://assets/ui/HUD_Fox/mouse_drag.svg")
 
 
 func _ready() -> void:
@@ -24,17 +18,17 @@ func _ready() -> void:
 
 func show_world() -> void:
 	_clear()
-	_add_hint([ARROWS], "Select")
-	_add_hint([LEFT_MOUSE, ENTER], "Explore")
-	_add_hint([MAP_KEY, RIGHT_MOUSE], "Close")
+	_add_hint([INPUT_ICONS.KEY_ARROWS], "Select")
+	_add_hint([INPUT_ICONS.MOUSE_LEFT, INPUT_ICONS.KEY_SPACE], "Explore")
+	_add_hint([INPUT_ICONS.KEY_M, INPUT_ICONS.MOUSE_RIGHT], "Close")
 
 
 func show_biome() -> void:
 	_clear()
-	_add_hint([WHEEL], "Zoom")
-	_add_hint([DRAG], "Pan")
-	_add_hint([RIGHT_MOUSE], "Back")
-	_add_hint([MAP_KEY], "Close")
+	_add_hint([INPUT_ICONS.MOUSE_WHEEL], "Zoom")
+	_add_hint([INPUT_ICONS.MOUSE_DRAG], "Pan")
+	_add_hint([INPUT_ICONS.MOUSE_RIGHT], "Back")
+	_add_hint([INPUT_ICONS.KEY_M], "Close")
 
 
 func _clear() -> void:

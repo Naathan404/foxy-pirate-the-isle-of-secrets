@@ -424,6 +424,8 @@ func _on_story_flag_set(flag: StringName) -> void:
 	if flag != tide_pillar.flag or step == Step.TOUR or step == Step.IDLE:
 		return
 	step = Step.TOUR
+	# Paying the materials just looked like a return to gathering and lit the arrow again.
+	_sync_grove_arrow()
 	if place == Place.COVE:
 		_wait_and_tour()
 	else:
@@ -535,8 +537,7 @@ func _on_pico_landed() -> void:
 
 func _show_objective() -> void:
 	_reminder_seconds = 0.0
-	if is_instance_valid(grove_arrow):
-		grove_arrow.shown = step == Step.GATHER
+	_sync_grove_arrow()
 	if not OBJECTIVE_TITLES.has(step):
 		return
 	var instruction := ""
@@ -553,6 +554,11 @@ func _show_objective() -> void:
 			instruction = REPAIR_INSTRUCTION
 			progress = _material_progress()
 	_ui.set_objective(OBJECTIVE_TITLES[step], instruction, progress)
+
+
+func _sync_grove_arrow() -> void:
+	if is_instance_valid(grove_arrow):
+		grove_arrow.shown = step == Step.GATHER
 
 
 func _material_progress() -> String:

@@ -4,6 +4,7 @@ extends RefCounted
 ## Chart drawing helpers: authored terrain illustrations, rope piers, mist and Foxy's pin.
 ## Procedural shapes remain available for veiled rooms and chart decorations.
 
+const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const INK := Color(0.1, 0.06, 0.07)
 const SAND := Color(0.93, 0.81, 0.57)
 const FOAM := Color(0.9, 0.98, 0.96)
@@ -19,7 +20,6 @@ const LAVA := Color(1.0, 0.48, 0.16)
 const SNOW := Color(0.92, 0.96, 1.0)
 const SWAMP_GLOW := Color(0.72, 0.9, 0.4)
 const MIST := Color(0.62, 0.66, 0.74)
-const PORTRAIT := preload("res://assets/ui/player_hud/portrait.png")
 
 const BLOB_POINTS := 40
 const MIN_POLYGON_PIXELS := 1.6
@@ -329,9 +329,12 @@ static func fox_pin(
 	item.draw_circle(head, radius + 3.5, Color(INK, alpha))
 	item.draw_circle(head, radius + 1.5, Color(PARCHMENT, alpha))
 	item.draw_circle(head, radius - 1.5, Color(0.22, 0.1, 0.12, alpha))
-	var extent := PORTRAIT.get_size() * (radius * 1.85 / PORTRAIT.get_size().y)
+	var extent := (
+		UI_ICONS.PLAYER_PORTRAIT.get_size()
+		* (radius * 1.85 / UI_ICONS.PLAYER_PORTRAIT.get_size().y)
+	)
 	item.draw_texture_rect(
-		PORTRAIT, Rect2(head - extent * 0.5, extent), false, Color(1, 1, 1, alpha)
+		UI_ICONS.PLAYER_PORTRAIT, Rect2(head - extent * 0.5, extent), false, Color(1, 1, 1, alpha)
 	)
 
 

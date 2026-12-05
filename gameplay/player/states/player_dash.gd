@@ -19,6 +19,8 @@ func _enter() -> void:
 	var free_dash = player.pending_free_dash
 	var free_direction = player.pending_free_dash_direction
 	player.pending_free_dash = false
+	var buffered_direction := player.buffered_dash_direction
+	player.buffered_dash_direction = Vector3.ZERO
 
 	if player.dead:
 		return
@@ -35,11 +37,12 @@ func _enter() -> void:
 		return_to_locomotion()
 		return
 
+	if free_dash:
+		player.last_facing_direction = free_direction
+	elif player.move_direction.is_zero_approx() and not buffered_direction.is_zero_approx():
+		player.last_facing_direction = buffered_direction
 	direction = free_direction if free_dash else player.last_facing_direction.normalized()
 	_dash_distance = player.data.dash_distance * player.environment_dash_distance_multiplier
-
-	if free_dash:
-		player.last_facing_direction = direction
 	timer = player.data.dash_duration
 	active = true
 	_saved_floor_snap_length = player.floor_snap_length

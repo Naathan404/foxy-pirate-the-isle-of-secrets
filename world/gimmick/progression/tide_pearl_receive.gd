@@ -1,8 +1,7 @@
 extends CanvasLayer
 ## A short, automatic reward shot. The altar owns the grant; this node only presents it.
 
-const DISCOVERY: AudioStream = preload("res://assets/audio/ui/charm_awaken.wav")
-const REVEAL: AudioStream = preload("res://assets/audio/ui/charm_reveal.wav")
+const UI_SOUNDS := preload("res://ui/shared/ui_sounds.gd")
 const ABSORB: AudioStream = preload("res://assets/audio/ui/charm_absorb.wav")
 const PEARL_EFFECTS := preload("res://world/gimmick/progression/tide_pearl_vfx.gd")
 const PLAYER_FOCUS_OFFSET := Vector3.UP
@@ -82,7 +81,7 @@ func begin(player: Player, start_world: Vector3, item: BaseItem, count: int) -> 
 	_prepare_idle()
 	_player.tree_exiting.connect(_finish, CONNECT_ONE_SHOT)
 	get_tree().paused = true
-	AudioManager.play_ui(DISCOVERY, -8.0)
+	AudioManager.play_ui(UI_SOUNDS.CHARM_AWAKEN, -8.0)
 	_update_presentation()
 
 
@@ -101,7 +100,7 @@ func _process(delta: float) -> void:
 		return
 	if not _revealed and _elapsed >= focus_seconds + lift_seconds:
 		_revealed = true
-		AudioManager.play_ui(REVEAL, -9.0)
+		AudioManager.play_ui(UI_SOUNDS.CHARM_REVEAL, -9.0)
 	if not _absorbed and _elapsed >= _return_start():
 		_absorbed = true
 		AudioManager.play_ui(ABSORB, -8.0)

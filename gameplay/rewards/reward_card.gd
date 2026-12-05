@@ -4,11 +4,11 @@ extends PanelContainer
 ## plum paper under the compass crest, brush ribbons for the tags, icon stat rows and the cream
 ## anchor button for the confirm key. Owners position it and drive its modulate.
 
-const CREST: Texture2D = preload("res://assets/ui/HUD_Fox/Weapons/Deco_1.png")
+const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 ## Ribbons in the order the tags use them: the red type banner, then the plum one.
 const RIBBONS: Array[Texture2D] = [
-	preload("res://assets/ui/HUD_Fox/Charms/TypeCharm.png"),
-	preload("res://assets/ui/HUD_Fox/Charms/RarityCharm.png"),
+	UI_ICONS.CHARM_TYPE_RIBBON,
+	UI_ICONS.CHARM_RARITY_RIBBON,
 ]
 const CREST_SIZE_PIXELS := Vector2(210.0, 135.0)
 ## How far the foot of the crest tucks under the top edge of the paper.
@@ -37,7 +37,7 @@ func _ready() -> void:
 
 ## The crest rises above the card, where a container child could not sit.
 func _draw() -> void:
-	draw_texture_rect(CREST, get_crest_rect(), false)
+	draw_texture_rect(UI_ICONS.REWARD_CREST, get_crest_rect(), false)
 
 
 ## Local bounds let reward presentations align their animated icon with the crest.

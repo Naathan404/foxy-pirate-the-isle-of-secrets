@@ -3,11 +3,9 @@ extends CanvasLayer
 ## title that settles into place and a smaller line under it. It fades and frees itself.
 ## Banners of the same room queue up instead of overlapping.
 
+const UI_FONTS := preload("res://ui/shared/ui_fonts.gd")
+const UI_SOUNDS := preload("res://ui/shared/ui_sounds.gd")
 const GROUP := &"room_banner"
-const TITLE_FONT := preload("res://dialog/ui/dialogue_title_font.tres")
-const BODY_FONT := preload("res://dialog/ui/dialogue_body_font.tres")
-const ARRIVAL_SOUND := preload("res://assets/audio/ui/charm_awaken.wav")
-const VICTORY_SOUND := preload("res://assets/audio/ui/charm_reveal.wav")
 const SOUND_BUS := &"UI"
 const SOUND_VOLUME_DB := -9.0
 ## Above the HUD and Pico's tutorial (12), below Inventory (15).
@@ -76,10 +74,10 @@ func _build() -> void:
 	add_child(_card)
 	_card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_card.draw.connect(_draw_card)
-	_title = _label(title, TITLE_FONT, TITLE_FONT_SIZE, accent.lightened(0.45))
-	_subtitle = _label(subtitle, BODY_FONT, SUBTITLE_FONT_SIZE, Color(0.96, 0.9, 0.8))
+	_title = _label(title, UI_FONTS.TITLE, TITLE_FONT_SIZE, accent.lightened(0.45))
+	_subtitle = _label(subtitle, UI_FONTS.BODY, SUBTITLE_FONT_SIZE, Color(0.96, 0.9, 0.8))
 	var sound := AudioStreamPlayer.new()
-	sound.stream = VICTORY_SOUND if celebrates else ARRIVAL_SOUND
+	sound.stream = UI_SOUNDS.CHARM_REVEAL if celebrates else UI_SOUNDS.CHARM_AWAKEN
 	sound.bus = SOUND_BUS
 	sound.volume_db = SOUND_VOLUME_DB
 	add_child(sound)

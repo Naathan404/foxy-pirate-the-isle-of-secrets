@@ -7,9 +7,9 @@ extends Control
 ## Asks the menu to close and show this room on the world chart.
 signal map_requested(scene_path: String)
 
+const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const QUEST_MATERIALS := preload("res://gameplay/quests/story/quest_materials.gd")
 const ICONS := preload("res://gameplay/quests/story/quest_icons.gd")
-const DECO := preload("res://assets/ui/HUD_Fox/Weapons/Deco_2.png")
 const FIRST_FORGE_ID := &"tortuga_forge"
 const ACTIVE := 1
 const COMPLETED := 2
@@ -268,7 +268,7 @@ func _place(control: Control, rect: Rect2) -> void:
 
 func _deco(parent: Control) -> void:
 	var deco := TextureRect.new()
-	deco.texture = DECO
+	deco.texture = UI_ICONS.SPARK
 	deco.custom_minimum_size = Vector2(26.0, 26.0)
 	deco.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	deco.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
