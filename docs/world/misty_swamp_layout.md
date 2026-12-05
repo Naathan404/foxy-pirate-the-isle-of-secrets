@@ -148,14 +148,14 @@ Raid 28 nằm trên tuyến cuối; phòng 03 là điểm nghỉ và lưu trư�
 | 05 | Tâm Đầm Cổ Thụ | Boss | (0, 6) | Bắc: 03 | Boss cuối vùng; phòng cuối nhánh ở góc tây nam, tên boss chưa chốt. | 34 |
 | 06 | Lều Ếch Phù Thủy | NPC / Shop | (5, 5) | Đông: 42; Nam: 27 | NPC / Shop khu phía nam; đi đông qua 42 về 34 hoặc nam qua Raid 27, đoạn nối 43 về 38. Đã đổi hướng hai cửa. | 21 |
 | 07 | Lều Người Hái Thuốc | NPC / Shop | (4, 1) | Đông: 26; Nam: 35 | NPC thứ hai ở cụm phía bắc, giữa Raid 26 và ngã ba 35; cách NPC 06 ít nhất 7 lần chuyển phòng. Nhân vật và chức năng chưa chốt. | 42 |
-| 08 | Hốc Đước Phát Sáng | Secret | (6, 2) | Bắc: 15 | Nhánh ẩn từ Quiz 15, khám phá rồi quay lại. Cơ chế phát hiện và phần thưởng chưa chốt. | 07 |
-| 09 | Hốc Rễ Bí Mật | Secret | (9, 2) | Tây: 30 | Kho báu ẩn cuối nhánh; quay lại Bờ Rễ Nổi sau khi khám phá. | 11 |
+| 08 | Hốc Đước Phát Sáng | Secret | (6, 2) | Bắc: 15 | Rương Blueprint Shotgun, 20–30 vàng và 1 đá nguyền. Đi vào từ Quiz 15. | 07 |
+| 09 | Hốc Rễ Bí Mật | Secret | (9, 2) | Tây: 30 | Rương Blueprint Blood Staff, 20–30 vàng và 1 đá nguyền. Quay lại Bờ Rễ Nổi sau khi khám phá. | 11 |
 | 10 | Kho Báu Đầm Sâu | Secret | (2, 5) | Tây: 40 | Kho báu ẩn cuối nhánh phía đông của 40; quay lại để đi tới boss. | 32 |
 | 11 | Ngã Ba Lau Sậy | Gimmick | (8, 3) | Bắc: 30; Đông: 29; Nam: 24 | Sương mù nhẹ che hai hướng rẽ; đi bắc tới 30 hoặc nam qua Raid 24 và tuyến vòng về checkpoint 01. | 02 |
 | 12 | Bìa Rừng Rễ Chằng | Gimmick | (4, 4) | Đông: 34; Bắc: 16; Nam: 38 | Các dải bùn xen rễ và bờ khô giữa ba cửa; chọn tuyến vượt bùn. Dùng `MudZone` làm chậm và khóa Dash. | 14 |
 | 13 | Dốc Rễ Quanh Co | Gimmick | (2, 2) | Bắc: 37; Tây: 17 | Sương dày che khúc ngoặt và đường ra phía tây; lần theo rễ cây làm mốc, đối chiếu minimap để tìm đường đi tiếp. | 24 |
 | 14 | Khúc Quanh Đước Đen | Gimmick | (0, 4) | Tây: 44; Đông: 18 | Sương và bùn ở khúc ngoặt cuối; từ đoạn nối 44 đi đông tới Quiz 18. Đã đổi cửa bắc thành cửa tây. | 28 |
-| 15 | Cầu Rễ Đứt | Quiz | (6, 1) | Đông: 31; Nam: 08 | Thử thách mở đường qua cầu rễ; dẫn tới Secret 08. Không còn nối qua 08 tới checkpoint 01. | 06 |
+| 15 | Cầu Rễ Đứt | Quiz | (6, 1) | Đông: 31; Nam: 08 | Đường nam ban đầu ẩn. Đòn của Foxy và đòn quái đều làm Trụ Duy Trì sáng trong 1,5 giây. Khi cả bốn trụ cùng sáng, Trụ Đồng Bộ mở đường tới Secret 08. | 06 |
 | 16 | Lối Bùn Đổi Nhịp | Quiz | (4, 3) | Nam: 12; Bắc: 35 | Thử thách chọn thời điểm và đường vượt bùn; nội dung cơ chế còn ở mức đề xuất. | 15 |
 | 17 | Cầu Gỗ Lạc Hướng | Quiz | (1, 2) | Đông: 13; Nam: 02 | Quiz mở đường qua đầm tới checkpoint 02. | 25 |
 | 18 | Mê Lộ Rễ Cây | Quiz | (1, 4) | Tây: 14; Nam: 40 | Quiz cuối về tìm lối qua rễ và sương; lối tiếp tục nằm phía nam. | 29 |
@@ -170,7 +170,7 @@ Raid 28 nằm trên tuyến cuối; phòng 03 là điểm nghỉ và lưu trư�
 | 27 | Raid Đầm Rêu Cổ | Raid | (5, 6) | Bắc: 06; Tây: 43 | Raid đi xuyên hai cửa; dự kiến đánh hết quái để nhận một rương thưởng, theo kiểu Coral Valley. Chưa dựng gameplay. | 41 |
 | 28 | Raid Bãi Đước Đổ | Raid | (-1, 3) | Đông: 39; Nam: 44 | Raid đi xuyên hai cửa; dự kiến đánh hết quái để nhận một rương thưởng, theo kiểu Coral Valley. Chưa dựng gameplay. | 43 |
 | 29 | Lối Rừng Ướt | Trung gian | (9, 3) | Đông: 00; Tây: 11 | Đường ngang làm quen không khí đầm lầy; gặp sương nhẹ. | 01 |
-| 30 | Bờ Rễ Nổi | Trung gian | (8, 2) | Nam: 11; Bắc: 19; Đông: 09 | Đường dọc; nhánh đông tới kho báu ẩn đầu tiên. | 03 |
+| 30 | Bờ Rễ Nổi | Trung gian | (8, 2) | Nam: 11; Bắc: 19; Đông: 09 | Đường nam ban đầu ẩn. Gây 15 sát thương vào Trụ Dồn Lực trong 1 giây để Trụ Đồng Bộ mở đường tới 11. Nhánh đông vẫn dẫn tới Secret 09. | 03 |
 | 31 | Ngã Rẽ Cây Mục | Trung gian | (7, 1) | Đông: 19; Tây: 15; Bắc: 21 | Đường ngang; nhánh bắc kết thúc ở Raid 21. | 05 |
 | 32 | Đường Ven Đầm | Trung gian | (7, 3) | Tây: 01; Nam: 41 | Đoạn ngoặt nối checkpoint 01 với đoạn nối 41; tuyến này có Raid đi xuyên 24. Đã đổi cửa đông thành cửa nam. | 09 |
 | 33 | Ngã Ba Bùn Nâu | Trung gian | (5, 3) | Đông: 01; Nam: 34; Bắc: 04 | Chia đường lên bãi tài nguyên hoặc xuống khu shop và vòng bùn. | 12 |

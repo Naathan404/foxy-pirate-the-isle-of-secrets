@@ -152,12 +152,18 @@ func _damage_target(
 	return target.call("receive_damage", damage)
 
 
-func _targets_in_radius(center: Vector3, radius: float) -> Array[Node3D]:
+func _targets_in_radius(
+	center: Vector3, radius: float, additional_group: StringName = &""
+) -> Array[Node3D]:
 	var tree := actor.get_tree()
 	var candidates := tree.get_nodes_in_group(&"enemy")
 	for dummy in tree.get_nodes_in_group(&"training_dummy"):
 		if not dummy.is_in_group(&"enemy"):
 			candidates.append(dummy)
+	if not additional_group.is_empty():
+		for candidate in tree.get_nodes_in_group(additional_group):
+			if not candidate.is_in_group(&"enemy") and not candidate.is_in_group(&"training_dummy"):
+				candidates.append(candidate)
 	var targets: Array[Node3D] = []
 	var radius_squared := radius * radius
 	for candidate in candidates:

@@ -115,6 +115,7 @@ func _reset_defense() -> void:
 	_destroyed = false
 	_hurtbox.enabled = true
 	_hurtbox.set_deferred("monitorable", true)
+	_movement_shape.set_deferred("disabled", false)
 	_state = DefenseState.READY
 	_status.text = "Đánh để bảo vệ"
 

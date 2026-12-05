@@ -59,6 +59,8 @@
 [ext_resource type="Resource" uid="uid://bcjxa7s3n5qkl" path="res://data/weapon/weapon_dagger.tres" id="collection_dagger"]
 [ext_resource type="Resource" uid="uid://7d2l7h8n02vv" path="res://data/weapon/weapon_harpoon.tres" id="collection_harpoon"]
 [ext_resource type="Resource" uid="uid://i1gxkya5r3py" path="res://data/weapon/weapon_meteor_staff.tres" id="collection_meteor_staff"]
+[ext_resource type="Resource" path="res://data/weapon/weapon_shotgun.tres" id="collection_shotgun"]
+[ext_resource type="Resource" path="res://data/weapon/weapon_blood_staff.tres" id="collection_blood_staff"]
 [ext_resource type="PackedScene" path="res://gameplay/player/effects/combat_screen_flash.tscn" id="combat_screen_flash"]
 [ext_resource type="Resource" uid="uid://b4o5sihmlck" path="res://gameplay/charms/charm_data/crimson_band.tres" id="crimson_band"]
 [ext_resource type="Resource" uid="uid://b8nkec7v7g5x" path="res://gameplay/charms/charm_data/death_bloom.tres" id="death_bloom"]
@@ -850,6 +852,14 @@ definition = ExtResource("collection_meteor_staff")
 blueprint_unlocked = true
 owned = true
 
+[sub_resource type="Resource" id="Collection_shotgun"]
+script = ExtResource("weapon_collection_entry")
+definition = ExtResource("collection_shotgun")
+
+[sub_resource type="Resource" id="Collection_blood_staff"]
+script = ExtResource("weapon_collection_entry")
+definition = ExtResource("collection_blood_staff")
+
 [sub_resource type="Resource" id="Resource_ieged"]
 script = ExtResource("20_ehmwb")
 unlocked_socket_count = 3
@@ -1057,7 +1067,7 @@ capacity = 30
 script = ExtResource("16_use70")
 default_weapon = ExtResource("collection_dagger")
 default_forge = SubResource("Resource_orua6")
-collection = Array[ExtResource("weapon_collection_entry")]([SubResource("Resource_o88mx"), SubResource("Resource_34wtv"), SubResource("Collection_harpoon"), SubResource("Collection_meteor_staff")])
+collection = Array[ExtResource("weapon_collection_entry")]([SubResource("Resource_o88mx"), SubResource("Resource_34wtv"), SubResource("Collection_harpoon"), SubResource("Collection_meteor_staff"), SubResource("Collection_shotgun"), SubResource("Collection_blood_staff")])
 metadata/_custom_type_script = "uid://dvaslfpi4s3pd"
 
 [node name="AmmoComponent" type="Node" parent="." unique_id=1115070351 node_paths=PackedStringArray("inventory")]

@@ -30,13 +30,13 @@ func is_lit() -> bool:
 
 
 ## Once a sync pillar accepts the overlap, this pillar stays lit.
-func confirm_activation() -> void:
+func confirm_activation(flash: bool = true) -> void:
 	if _activation_confirmed:
 		return
 	_activation_confirmed = true
 	_remaining = 0.0
 	_status.text = "Đã kích hoạt"
-	_show_completion(COMPLETION_COLOR)
+	_show_completion(COMPLETION_COLOR, flash)
 
 
 func receive_damage(damage: DamageContext) -> float:

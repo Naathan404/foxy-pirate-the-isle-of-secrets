@@ -77,9 +77,13 @@ func _finish(flash: bool = true) -> void:
 	_completed = true
 	_show_completion(COMPLETION_COLOR, flash)
 	_status.text = "Đã đồng bộ"
-	if not completion_flag.is_empty():
-		_game_manager.set_story_flag(completion_flag)
+	if not flash:
+		for pillar: MistySustainPillar in sustain_pillars:
+			if is_instance_valid(pillar):
+				pillar.confirm_activation(false)
 	if is_instance_valid(exit_seal):
 		exit_seal.open()
+	if not completion_flag.is_empty():
+		_game_manager.set_story_flag(completion_flag)
 	_spawn_reward(chest_scene, chest_marker)
 	completed.emit()
