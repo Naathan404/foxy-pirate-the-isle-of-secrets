@@ -174,9 +174,9 @@ func count_potions(kind: Potion.Kind) -> int:
 func get_potion_capacity(kind: Potion.Kind) -> int:
 	if kind == Potion.Kind.HEALTH:
 		return _potion_capacities.get(kind, default_healing_potion_capacity)
-	elif kind == Potion.Kind.STAMINA:
+	if kind == Potion.Kind.STAMINA:
 		return _potion_capacities.get(kind, default_stamina_potion_capacity)
-	elif kind == Potion.Kind.DUAL_ESSENCE:
+	if kind == Potion.Kind.DUAL_ESSENCE:
 		return _potion_capacities.get(kind, default_dual_essence_potion_capacity)
 	return _potion_capacities.get(kind, default_potion_capacity)
 
