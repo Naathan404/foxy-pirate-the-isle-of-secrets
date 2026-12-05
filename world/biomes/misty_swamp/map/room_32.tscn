@@ -212,6 +212,36 @@ position = Vector3(-1.75, 0.3, 4.75)
 [node name="Tree49" parent="Forest" index="48" instance=ExtResource("forest_melaleuca_medium")]
 position = Vector3(-6.25, 0.3, 1.75)
 
+[node name="Tree50" parent="Forest" instance=ExtResource("forest_melaleuca_medium")]
+position = Vector3(-18.25, 0.3, 8.75)
+
+[node name="Tree51" parent="Forest" instance=ExtResource("forest_melaleuca_small")]
+position = Vector3(2.25, 0.3, -20.25)
+
+[node name="Tree52" parent="Forest" instance=ExtResource("forest_melaleuca_medium")]
+position = Vector3(-11.25, 0.3, -10.25)
+
+[node name="Tree53" parent="Forest" instance=ExtResource("forest_melaleuca_medium")]
+position = Vector3(-13.75, 0.3, 18.75)
+
+[node name="Tree54" parent="Forest" instance=ExtResource("forest_melaleuca_small")]
+position = Vector3(-7.75, 0.3, -15.25)
+
+[node name="Tree55" parent="Forest" instance=ExtResource("forest_melaleuca_medium")]
+position = Vector3(18.25, 0.3, 2.25)
+
+[node name="Tree56" parent="Forest" instance=ExtResource("forest_melaleuca_medium")]
+position = Vector3(6.25, 0.3, -15.75)
+
+[node name="Tree57" parent="Forest" instance=ExtResource("forest_melaleuca_small")]
+position = Vector3(-11.25, 0.3, -18.75)
+
+[node name="Tree58" parent="Forest" instance=ExtResource("forest_melaleuca_medium")]
+position = Vector3(14.25, 0.3, -5.75)
+
+[node name="Tree59" parent="Forest" instance=ExtResource("forest_melaleuca_medium")]
+position = Vector3(-3.25, 0.3, 21.75)
+
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]
 [editable path="Exits/UpPath"]
