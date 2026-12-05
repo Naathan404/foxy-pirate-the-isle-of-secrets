@@ -7,6 +7,8 @@ extends Node3D
 ## Place it under a BaseRoom's `Environment` with a name starting with "BaseGround" so the
 ## room builds edge walls from these floors. Keep the node unrotated and unscaled.
 
+enum FootstepSurface { GRASS, STONE }
+
 ## Matches MAX_RECTS in hub_terrain.gdshader.
 const MAX_RECTS_PER_SURFACE := 32
 const FLOOR_THICKNESS_METERS := 1.0
@@ -52,6 +54,15 @@ func has_floor_at(local_point: Vector2) -> bool:
 		if rect.has_point(local_point):
 			return true
 	return false
+
+
+func footstep_surface_at(world_point: Vector3) -> FootstepSurface:
+	var local := to_local(world_point)
+	var point := Vector2(local.x, local.z)
+	for rect in stone_rects:
+		if rect.has_point(point):
+			return FootstepSurface.STONE
+	return FootstepSurface.GRASS
 
 
 func _queue_rebuild() -> void:

@@ -10,6 +10,7 @@
 [ext_resource type="Resource" uid="uid://qk8dftmqxf77" path="res://data/notes/elite_crab.tres" id="journal_entry"]
 
 [ext_resource type="AudioStream" path="res://assets/audio/enemies/crab_cue.wav" id="audio_crab_cue"]
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/crab_attack.wav" id="audio_crab_attack"]
 
 [sub_resource type="BoxShape3D" id="HurtShape"]
 size = Vector3(4, 2.8, 4)
@@ -28,6 +29,7 @@ radius = 1.2
 radius = 10.0
 
 [node name="EliteCrab" unique_id=1976613988 instance=ExtResource("1_base")]
+attack_sound = ExtResource("audio_crab_attack")
 script = ExtResource("7_elite_crab")
 egg_launch_stagger_seconds = 0.16
 egg_count_min = 3

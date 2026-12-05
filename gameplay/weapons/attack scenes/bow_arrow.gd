@@ -51,7 +51,7 @@ var hit_particles_scene: PackedScene = preload("res://gameplay/weapons/bow_hit_p
 
 @export_group("Hit Audio")
 @export var hit_sound: AudioStream = IMPACT_SOUND
-@export_range(-80.0, 6.0, 1.0) var hit_volume_db: float = -12.0
+@export_range(-80.0, 6.0, 1.0) var hit_volume_db: float = -9.0
 @export var hit_charge_volume_bonus_db: float = 2.0
 @export var hit_pitch_base: float = 1.15
 @export var hit_charge_pitch_offset: float = -0.1

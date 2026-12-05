@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/coral_valley.ogg-f6ecc212cfb0ad18518bf58764ee
 
 [params]
 
-loop=true
+loop=false
 loop_offset=0
 bpm=0
 beat_count=0

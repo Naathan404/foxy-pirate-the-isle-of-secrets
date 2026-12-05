@@ -425,8 +425,13 @@ func get_attack_cadence() -> Dictionary:
 
 
 func release_cloud() -> bool:
+	const SPORE_SOUND := preload("res://assets/audio/enemies/pollen_attack.wav")
+	const SPORE_VOLUME_DB := -12.0
 	var spawned := _spawn_cloud_at(global_position)
 	if spawned:
+		get_node("/root/AudioManager").play_sfx_3d(
+			SPORE_SOUND, global_position, SPORE_VOLUME_DB, 0.79
+		)
 		attack_cooldown_remaining = float(
 			get_attack_cadence().get("cooldown", spore_cooldown_seconds)
 		)

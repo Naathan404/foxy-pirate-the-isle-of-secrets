@@ -5,6 +5,8 @@ enum ShotMode { FAN, SEQUENTIAL }
 
 const BULLET := preload("res://gameplay/enemies/coral_skeleton/coral_skeleton_bullet.tscn")
 const VFX := preload("res://gameplay/enemies/coral_skeleton/coral_skeleton_vfx.tscn")
+const BONES_ATTACK_SOUND := preload("res://assets/audio/enemies/bones_attack.wav")
+const SHOT_VOLUME_DB := -10.0
 
 @export_group("Detection and sleep")
 @export var can_sleep := true
@@ -204,6 +206,9 @@ func fire_fan() -> void:
 
 
 func _show_muzzle_effect() -> void:
+	get_node("/root/AudioManager").play_sfx_3d(
+		BONES_ATTACK_SOUND, muzzle.global_position, SHOT_VOLUME_DB, randf_range(0.91, 1.05)
+	)
 	_spawn_vfx(&"muzzle", muzzle.global_position)
 	if is_instance_valid(visual) and visual.has_method("show_fire"):
 		visual.call("show_fire")

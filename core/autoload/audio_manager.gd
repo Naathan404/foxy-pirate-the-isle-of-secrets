@@ -4,6 +4,7 @@ extends Node
 enum MenuCue { FOCUS, CONFIRM, BACK, ERROR }
 
 const SOUNDSCAPE := preload("res://core/autoload/scene_soundscape.gd")
+const BOSS_MUSIC := SOUNDSCAPE.BossMusic
 const MENU_SOUNDS: Array[AudioStream] = [
 	preload("res://assets/audio/ui/menu_focus.wav"),
 	preload("res://assets/audio/ui/menu_confirm.wav"),
@@ -13,6 +14,8 @@ const MENU_SOUNDS: Array[AudioStream] = [
 const MENU_VOLUME_DB: Array[float] = [-22.0, -15.0, -17.0, -15.0]
 const MENU_FOCUS_INTERVAL_MSEC := 85
 const DIALOGUE_VOLUME_DB := -15.0
+const PICO_VOLUME_DB := -23.0
+const PICO_INTERVAL_MSEC := 650
 const DIALOGUE_SOUNDS: Dictionary[StringName, Array] = {
 	&"pico": [
 		preload("res://assets/audio/dialogue/pico_1.wav"),
@@ -45,6 +48,7 @@ var _next_focus_sound_msec: int = 0
 var _speech := AudioStreamPlayer.new()
 var _speech_owner: Node
 var _last_speech_take: AudioStream
+var _next_pico_sound_msec: int = 0
 
 
 func _ready() -> void:
@@ -146,8 +150,8 @@ func bind_menu_focus(button: BaseButton) -> void:
 	button.mouse_entered.connect(play_focus)
 
 
-func set_boss_music(room: Node, active: bool) -> void:
-	_soundscape.set_boss_music(room, active)
+func set_boss_music(room: Node, mode: SOUNDSCAPE.BossMusic) -> void:
+	_soundscape.set_boss_music(room, mode)
 
 
 func play_pico_line(source: Node) -> void:
@@ -185,6 +189,12 @@ func _play_dialogue_cue(speaker_id: StringName, source: Node) -> void:
 	if takes.is_empty():
 		stop_dialogue_cue(source)
 		return
+	var is_pico := speaker_id == &"pico"
+	if is_pico:
+		var now := Time.get_ticks_msec()
+		if now < _next_pico_sound_msec:
+			return
+		_next_pico_sound_msec = now + PICO_INTERVAL_MSEC
 	var take := takes.pick_random() as AudioStream
 	if takes.size() > 1 and take == _last_speech_take:
 		take = takes[(takes.find(take) + 1) % takes.size()]
@@ -192,7 +202,8 @@ func _play_dialogue_cue(speaker_id: StringName, source: Node) -> void:
 	_speech.stop()
 	_speech_owner = source
 	_speech.stream = take
-	_speech.pitch_scale = randf_range(0.96, 1.04)
+	_speech.volume_db = PICO_VOLUME_DB if is_pico else DIALOGUE_VOLUME_DB
+	_speech.pitch_scale = randf_range(0.89, 0.96) if is_pico else randf_range(0.96, 1.04)
 	_speech.play()
 
 

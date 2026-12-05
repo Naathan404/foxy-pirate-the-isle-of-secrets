@@ -38,6 +38,8 @@ func _ready() -> void:
 	mouse_exited.connect(_set_hovered.bind(false))
 	focus_entered.connect(_set_hovered.bind(true))
 	focus_exited.connect(_set_hovered.bind(false))
+	var audio := get_node("/root/AudioManager")
+	pressed.connect(audio.play_menu_cue.bind(audio.MenuCue.CONFIRM))
 	_apply()
 
 
