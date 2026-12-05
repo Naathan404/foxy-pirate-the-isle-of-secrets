@@ -42,6 +42,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/pine_tree_tall.tscn" id="pine_tree_tall"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/pine_tree_wide.tscn" id="pine_tree_wide"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/hub_landmark_placeholder.tscn" id="placeholder"]
+[ext_resource type="PackedScene" path="res://world/biomes/hub/objects/stone_table.tscn" id="stone_table"]
 [ext_resource type="PackedScene" path="res://gameplay/quests/quest_board.tscn" id="quest_board"]
 [ext_resource type="Texture2D" uid="uid://cdi5dynta1ork" path="res://assets/sprites/biomes/hub/foliage/coastal_grass_large_01.png" id="rim_grass_large_01"]
 [ext_resource type="Texture2D" uid="uid://b25lyspfd4g5e" path="res://assets/sprites/biomes/hub/foliage/coastal_grass_large_02.png" id="rim_grass_large_02"]
@@ -272,12 +273,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 3.5)
 
 [node name="Landmarks" type="Node3D" parent="." index="10" unique_id=1764628372]
 
-[node name="StoneTable" parent="Landmarks" index="0" unique_id=551200853 instance=ExtResource("placeholder")]
-title = "Thạch bàn"
-status_note = "4 ô chìa · chưa có hệ thống đặt chìa"
-footprint_meters = Vector2(4, 4)
-height_meters = 1.2
-tint = Color(0.62, 0.6, 0.66, 1)
+[node name="StoneTable" parent="Landmarks" index="0" unique_id=551200853 instance=ExtResource("stone_table")]
 
 [node name="HubTeleport" parent="Landmarks" index="1" unique_id=1603078919 instance=ExtResource("site")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.002472, 0, 4.7980356)

@@ -5,6 +5,7 @@ extends Node
 signal player_changed(active_player: Player)
 signal state_changed(new_state: State)
 signal story_flag_set(flag: StringName)
+signal stone_table_key_changed(key_id: StringName, placed: bool)
 signal scene_transition_finished
 ## Emitted after a Continue transition settles; `error` is OK only when the saved room,
 ## campfire and progress were all restored.
@@ -25,6 +26,12 @@ const WAYSTONE_ARRIVE := preload("res://assets/audio/ui/charm_reveal.wav")
 const STORY_QUEST_TRACKER_PATH := "res://gameplay/quests/story/story_quest_tracker.gd"
 const SAVE_DIRECTORY := "user://saves"
 const SAVE_SLOT_COUNT := 3
+const STONE_TABLE_FLAGS := {
+	&"key_ember": &"stone_table.ember",
+	&"key_tide": &"stone_table.tide",
+	&"key_flora": &"stone_table.flora",
+	&"key_gale": &"stone_table.gale",
+}
 const BIOMES_ROOT := "res://world/biomes/"
 const TRANSITION_DEPART: AudioStream = preload("res://assets/audio/ui/scene_depart.wav")
 const TRANSITION_ARRIVE: AudioStream = preload("res://assets/audio/ui/scene_arrive.wav")
@@ -294,6 +301,27 @@ func set_story_flag(flag: StringName) -> void:
 	if not flag.is_empty() and not has_story_flag(flag):
 		story_flags[flag] = true
 		story_flag_set.emit(flag)
+
+
+func has_stone_table_key(key_id: StringName) -> bool:
+	var flag: StringName = STONE_TABLE_FLAGS.get(key_id, &"")
+	return not flag.is_empty() and has_story_flag(flag)
+
+
+## This records a key already placed on the table, independent of the inventory item.
+func set_stone_table_key(key_id: StringName, placed: bool) -> bool:
+	var flag: StringName = STONE_TABLE_FLAGS.get(key_id, &"")
+	if flag.is_empty():
+		push_error("GameManager: unknown stone table key '%s'" % key_id)
+		return false
+	if has_story_flag(flag) == placed:
+		return true
+	if placed:
+		set_story_flag(flag)
+	else:
+		story_flags.erase(flag)
+	stone_table_key_changed.emit(key_id, placed)
+	return true
 
 
 ## Full-screen menus pause the tree only when nothing else owns it.
