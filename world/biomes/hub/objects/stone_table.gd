@@ -9,10 +9,10 @@ const PLACEMENT_VFX_LAYER := 40
 const SOCKET_SURFACE_OFFSET := 0.05
 const RING_APPEAR_SCALE := 0.65
 const RING_OVERSHOOT_SCALE := 1.12
-const RING_GROW_SECONDS := 0.18
-const RING_SETTLE_SECONDS := 0.25
+const RING_GROW_SECONDS := 0.36
+const RING_SETTLE_SECONDS := 0.5
 const SURFACE_START_TRANSPARENCY := 0.4
-const SURFACE_REVEAL_SECONDS := 0.35
+const SURFACE_REVEAL_SECONDS := 0.7
 const KEY_ITEMS := {
 	&"key_ember": preload("res://data/items/quest/key_ember.tres"),
 	&"key_tide": preload("res://data/items/quest/key_tide.tres"),
