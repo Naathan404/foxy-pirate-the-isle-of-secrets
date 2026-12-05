@@ -19,7 +19,6 @@ const FLOATING_FONT_SIZE := 32
 const FLOATING_TEXT_TOP := 0.28
 const FLOATING_TEXT_SIDE_MARGIN := 0.16
 const FLOATING_WAVE := "[center][wave amp=12.0 freq=1.2]%s[/wave][/center]"
-const TYPING_SOUND := preload("res://gameplay/ui/dialogue_typing_sound.gd")
 const OBJECTIVE_FONT_SIZE := 17
 const REMINDER_FONT_SIZE := 15
 const OBJECTIVE_WIDTH_PIXELS := 250.0
@@ -79,7 +78,6 @@ var _eyes: ColorRect
 var _veil: ColorRect
 var _root: Control
 var _speech_active := false
-var _typing_sound: TYPING_SOUND
 var _reminder_speech_seconds := 0.0
 
 @onready var _audio := get_node("/root/AudioManager")
@@ -96,8 +94,6 @@ func _ready() -> void:
 	_build_objective()
 	_build_dialogue()
 	_build_floating_text()
-	_typing_sound = TYPING_SOUND.new()
-	add_child(_typing_sound)
 	if not starts_with_closed_eyes:
 		return
 	_eyes = ColorRect.new()
@@ -114,8 +110,6 @@ func _process(delta: float) -> void:
 	if talking:
 		_letters += delta * TYPE_SPEED
 		_body.visible_characters = int(_letters)
-		if _speech_active:
-			_typing_sound.reveal(_body.get_parsed_text(), int(_letters))
 		_set_speech_active(_letters < _body.get_total_character_count())
 		_continue_hint.visible = _letters >= _body.get_total_character_count()
 	elif _reminder_speech_seconds > 0.0:
@@ -283,7 +277,6 @@ func _show_line() -> void:
 	_body.text = FLOATING_WAVE % text if _floating else text
 	_letters = 0.0
 	_body.visible_characters = 0
-	_typing_sound.restart()
 	_continue_hint.hide()
 	_set_speech_active(true)
 

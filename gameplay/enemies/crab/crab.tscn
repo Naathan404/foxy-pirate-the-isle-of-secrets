@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://data/notes/crab.tres" id="journal_entry"]
 
 [ext_resource type="AudioStream" path="res://assets/audio/enemies/crab_cue.wav" id="audio_crab_cue"]
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/crab_attack.wav" id="audio_crab_attack"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hurtbox"]
 size = Vector3(2.6, 2, 2.4)
@@ -29,6 +30,7 @@ radius = 0.7998047
 [node name="Crab" unique_id=1674830806 instance=ExtResource("1_base")]
 script = ExtResource("7_crab")
 alert_sound = ExtResource("audio_crab_cue")
+attack_sound = ExtResource("audio_crab_attack")
 patrol_contact_damage = false
 patrol_speed_scale = 1.0
 chase_speed_scale = 1.5

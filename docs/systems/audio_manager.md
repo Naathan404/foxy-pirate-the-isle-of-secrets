@@ -10,14 +10,15 @@
 - SFX gameplay tạm dừng cùng SceneTree khi mở inventory. Lệnh phát SFX mới
   trong lúc pause bị bỏ qua. Tiếng UI vẫn phát và kết thúc bình thường.
 - Cue thoại có một player riêng trên bus `UI`. Câu mới thay cue cũ để tránh
-  chồng tiếng khi người chơi bấm qua hội thoại nhanh.
+  chồng tiếng khi người chơi bấm qua hội thoại nhanh. Pico dùng mức riêng và
+  chỉ có thể phát lại sau 650 ms. Câu được bỏ qua sẽ dừng tiếng hiện tại.
 - Audio thuộc autoload, nên có thể phát hết dù item, projectile hoặc VFX gọi nó
   đã bị xóa. SFX đang phát cũng có thể kéo dài sang scene kế tiếp; gọi
   `stop_all_sfx()` trước khi đổi scene nếu muốn cắt toàn bộ.
 - Dùng `default_bus_layout.tres` với bốn bus `SFX`, `UI`, `Music` và `Ambience` gửi về `Master`.
   Godot tự nạp file bus mặc định này khi khởi động.
-- Chuyển tiếng phóng dao và trúng đòn sang manager; bỏ pool 4 node audio riêng
-  khỏi `dagger_throw_vfx.gd`. Giữ hai file tiếng và volume đã chỉnh ở `ThrowVFX`.
+- Tiếng phóng dao và trúng đòn dùng pool của manager. Node `ThrowVFX` giữ mức
+  âm lượng riêng cho hai cue.
 - Giữ phạm vi nghe 3D phù hợp camera Foxy: `unit_size = 32`, `max_distance = 80`.
 
 ## Cách sử dụng
@@ -55,6 +56,8 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
 - Chỉnh từng tiếng ở tham số `volume_db`; dagger vẫn có `Throw Volume Db` và
   `Hit Volume Db` trên node `ThrowVFX`.
 - Chỉnh cả nhóm ở Audio dock bằng các bus `Master`, `SFX`, `UI`, `Music` và `Ambience`.
+- Bus `SFX` có gain +2,5 dB. Master giới hạn đỉnh ở −1 dB khi nhiều tiếng
+  phát cùng lúc. Nhạc khám phá dùng hệ số 0,13; nhạc boss có mức riêng.
 - Chỉnh số slot / phạm vi 3D bằng các export ở `audio_manager.gd`; thay số lượng
   pool trước khi `_ready()` chạy, rồi khởi động lại game để tạo lại pool.
 
@@ -71,28 +74,40 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
 - Landing và Main Menu dùng cùng track `title_menu.ogg`. Castaway Cove và các
   phòng trong HUB dùng `castaway_cove.ogg` với loop gió nhẹ. Wreckwake Shore
   có track mở đầu riêng. Mưa thuộc scene `ShoreRain` và dừng khi rời cảnh.
-- Coral Valley dùng nhạc nhịp 6/8 với marimba, sáo và trống khung. Misty Swamp
-  có nhạc và ambience đầm lầy riêng. Smithy Mountain dùng trống trầm và nhịp
-  gõ kiểu đe rèn. Frostwind Graveyard dùng chuông mảnh trên nền kéo dài.
-- Đi giữa các phòng cùng khu vực giữ vị trí phát. Khi đổi khu vực, các track
+- Coral Valley lần lượt phát `coral_valley.ogg` (sáo và marimba),
+  `coral_smugglers_run.ogg` (dây gảy và bộ gõ) và `coral_low_tide.ogg` (dây
+  kéo và kèn). Giữa hai bài nghỉ 18–32 giây chơi, trong lúc sóng và SFX vẫn
+  phát bình thường. Misty Swamp, Smithy Mountain và Frostwind Graveyard có
+  track riêng.
+- Đi giữa các phòng cùng khu vực giữ vị trí phát hoặc thời gian nghỉ còn lại.
+  Khi đổi khu vực, các track
   chuyển âm lượng trong 0,85 giây. Nhạc và ambience tiếp tục khi mở inventory
   hoặc pause menu.
-- Nhạc Blubberbeard bắt đầu cùng `fight_started` và trở về nhạc Coral Valley
-  khi `fight_finished`. Ambience bờ biển vẫn phát trong trận.
-- Import nhạc và ambience với tùy chọn `Loop` của Ogg. SFX và UI phát one-shot.
+- Arena Blubberbeard tắt nhạc khi bước vào phần thoại mở màn. Mỗi phase có
+  track chiến đấu riêng. Phase 3 tắt nhạc lúc cắt cảnh bắt đầu và vào track
+  mới khi cơn bão lộ diện. Nhạc dừng lúc boss gục, rồi phát cue chiến thắng
+  khi rương xuất hiện. Ambience bờ biển vẫn phát trong trận.
+- Ba track khám phá Coral Valley có `Loop` tắt để phát tín hiệu kết thúc.
+  Nhạc các khu vực khác, nhạc boss và ambience dùng loop. SFX và UI phát one-shot.
 
 ## Điểm phát SFX
 
 - Foxy phát dash khi state đã chấp nhận dash. Dagger, Harpoon và Crescent Cleave
   phát tiếng vung khi đòn bắt đầu. SFX trúng đòn chỉ phát khi đã áp dụng sát thương.
-- Bước chân chạy theo quãng đường thực sự đi được trên sàn, luân phiên ba biến thể.
-  Nước nông lấy từ trạng thái ngập, bùn lấy từ trạng thái địa hình, và collider
-  cầu gỗ được đánh dấu bằng group `footstep_wood`. Mặt đất mặc định dùng tiếng cát.
+- Dagger có cue riêng cho chém thường, đòn kết combo và phóng dao. Harpoon,
+  Bow và Shotgun có tiếng riêng lúc tung skill.
+- Bước chân chạy theo quãng đường thực sự đi được trên sàn, cách nhau ít nhất
+  0,30 giây và dùng ba biến thể mỗi bề mặt. HUB lấy tiếng cỏ hoặc đá từ vùng
+  nền của `HubTerrain`. Nước và bùn lấy từ trạng thái nhân vật, gỗ từ group
+  `footstep_wood` trên collider, còn nền mặc định dùng tiếng cát.
 - Các state của quái có thể gán `enter_sound` trong Inspector để đánh dấu lúc
   thức dậy hoặc chuẩn bị tấn công. `alert_sound` phát khi quái mới bắt được mục
-  tiêu. Cue trúng đòn và chết nằm ở `EnemyBase`.
-- Landing, Main Menu, save slots, pause menu và inventory dùng bốn cue UI qua
-  `AudioManager.play_menu_cue()`.
+  tiêu. Cue trúng đòn và chết nằm ở `EnemyBase`. Cua phát tiếng kẹp lúc mở
+  hitbox; cua ẩn sĩ, bộ xương san hô, thùng, dây leo, đom đóm và nấm có cue
+  theo lúc lao, bắn hoặc xả đòn.
+- Landing, Main Menu, save slots, pause menu, inventory và World Map dùng cue
+  UI qua `AudioManager.play_menu_cue()`. World Map có tiếng giấy riêng lúc mở
+  và đóng.
 - Pico phát cue khi bắt đầu hiện câu hoặc lời nhắc. Silas, Master Tortuga,
   Mushroom và Blubberbeard phát cue theo nhân vật của dòng thoại Dialogic.
 - Potion phát tiếng uống sau khi trừ một chai. Gắn hoặc đổi slot potion, gắn

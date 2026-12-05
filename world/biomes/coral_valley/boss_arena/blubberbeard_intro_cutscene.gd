@@ -5,6 +5,7 @@ extends Node
 ## while his health bar fills. Neither side can be hurt until the bar is full.
 ## The talk plays once per run; a retry skips straight from the approach to the power-up.
 
+signal approach_started
 signal intro_finished
 
 enum Step { WAITING, ARMED, APPROACH, TALK, CHARGE, DONE }
@@ -74,6 +75,7 @@ func _on_player_entered(player: Player) -> void:
 
 func _begin_approach(from_boss: Vector3) -> void:
 	step = Step.APPROACH
+	approach_started.emit()
 	set_physics_process(false)
 	var away := from_boss.normalized() if not from_boss.is_zero_approx() else Vector3.LEFT
 	var mark := boss.global_position + away * talk_distance_meters

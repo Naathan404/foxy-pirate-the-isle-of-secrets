@@ -4,16 +4,16 @@ extends Node3D
 const ENERGY_SHADER: Shader = preload("res://gameplay/weapons/dagger_energy.gdshader")
 const POOL_SIZE: int = 8
 const SPARK_COUNT: int = 24
-const THROW_SOUND: AudioStream = preload("res://assets/audio/combat/dagger_throw.wav")
-const HIT_SOUND: AudioStream = preload("res://assets/audio/combat/dagger_hit.wav")
+const THROW_SOUND: AudioStream = preload("res://assets/audio/combat/dagger_skill.wav")
+const HIT_SOUND: AudioStream = preload("res://assets/audio/combat/dagger_finisher_hit.wav")
 
 @export var outbound_color: Color = Color(1.0, 0.52, 0.12)
 @export var return_color: Color = Color(0.25, 0.85, 1.0)
 @export_range(0.05, 0.5, 0.01) var trail_lifetime: float = 0.19
 @export_range(0.02, 0.5, 0.01) var trail_width: float = 0.19
 @export_range(0.05, 0.4, 0.01) var ghost_lifetime: float = 0.14
-@export_range(-40.0, 0.0, 1.0) var throw_volume_db: float = -9.0
-@export_range(-40.0, 0.0, 1.0) var hit_volume_db: float = -6.0
+@export_range(-40.0, 0.0, 1.0) var throw_volume_db: float = -6.0
+@export_range(-40.0, 0.0, 1.0) var hit_volume_db: float = -5.0
 
 var _source: AnimatedSprite3D
 var _flying: bool = false

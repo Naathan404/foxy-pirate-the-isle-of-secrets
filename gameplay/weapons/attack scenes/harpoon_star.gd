@@ -9,7 +9,8 @@ const CHARGE_VFX: PackedScene = preload("res://gameplay/weapons/bow_charge_vfx.t
 const DASH_SOUND: AudioStream = preload("res://assets/audio/combat/dash.wav")
 const CUT_SOUND: AudioStream = preload("res://assets/audio/combat/cutlass.wav")
 const HIT_SOUND: AudioStream = preload("res://assets/audio/combat/dagger_hit.wav")
-const BURST_SOUND: AudioStream = preload("res://assets/audio/combat/bow_impact.wav")
+const BURST_SOUND: AudioStream = preload("res://assets/audio/combat/harpoon_skill.wav")
+const BURST_VOLUME_DB := -3.0
 const RISER_SOUND: AudioStream = preload("res://assets/audio/combat/bow_charge_tick.wav")
 ## Visiting every second corner of a regular polygon draws the star; five corners suit 2.
 const CORNER_STRIDE := 2
@@ -499,9 +500,7 @@ func _burst() -> void:
 		if first == null:
 			first = target
 	get_node("/root/ScreenShakeController").request(12.0, 0.42)
-	_play_sound(BURST_SOUND, _center, 0.0, 0.45)
-	_play_sound(BURST_SOUND, _center, -6.0, 0.95)
-	_play_sound(HIT_SOUND, _center, -5.0, 0.65)
+	_play_sound(BURST_SOUND, _center, BURST_VOLUME_DB, 0.88)
 	CharmFeel.flash(_body, CHARGE_CORE_COLOR, 0.16, 0.22)
 	CharmFeel.shockwave(_body, _center + Vector3.UP * 0.5, CHARGE_COLOR, 380.0, 0.028, 0.6)
 	if first != null:

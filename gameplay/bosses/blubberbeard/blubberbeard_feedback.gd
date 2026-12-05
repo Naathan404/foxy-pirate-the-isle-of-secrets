@@ -10,6 +10,8 @@ const PROPS_SHEET = preload("res://assets/sprites/bosses/blubberbeard/anchor_whi
 const BOOM = preload("res://gameplay/bosses/blubberbeard/boss_explosion.wav")
 const CHARGE = preload("res://gameplay/bosses/blubberbeard/boss_charge.wav")
 const ROAR = preload("res://gameplay/bosses/blubberbeard/boss_roar.wav")
+const CHAIN = preload("res://assets/audio/world/blubberbeard_chain.wav")
+const ANCHOR_WINDUP_VOLUME_DB := -8.0
 
 const PREWARM_SECONDS := 0.25
 const WALL_SHOCKWAVE_DURATION := 0.4
@@ -155,8 +157,10 @@ func emit_skill_cue(
 			_shake(4.0, 0.12)
 		&"skydive_slam":
 			_cue_skydive_slam(at, radius)
+		&"anchor_windup":
+			_play(CHAIN, at, ANCHOR_WINDUP_VOLUME_DB, 0.84)
 		&"whirlwind_windup":
-			_play(ROAR, at, -8.0, 0.85)
+			_play(CHAIN, at, ANCHOR_WINDUP_VOLUME_DB, 1.08)
 			_shake(5.0, 0.14)
 		&"whirlwind_hit":
 			_cue_whirlwind_hit(target_node)

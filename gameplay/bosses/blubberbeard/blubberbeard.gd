@@ -834,7 +834,7 @@ func _begin_anchor_slam() -> void:
 	_slam_impact_position = global_position + aim_direction * forward_dist
 	_slam_impact_position.y = _ground_y + 0.05
 	_show_aoe_warning(_slam_impact_position, slam_rad, Color(1.0, 0.22, 0.04))
-	_play_sound(0.95)
+	feedback.emit_skill_cue(&"anchor_windup", global_position)
 
 
 func _update_anchor_slam_windup() -> void:
