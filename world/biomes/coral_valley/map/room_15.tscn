@@ -19,6 +19,9 @@
 
 [ext_resource type="PackedScene" uid="uid://rp5mbciko3vn" path="res://gameplay/enemies/barrel/barrel.tscn" id="plain_barrel"]
 
+[ext_resource type="Script" path="res://world/gimmick/storm/storm_director.gd" id="gx_director"]
+[ext_resource type="Resource" path="res://world/gimmick/storm/profiles/water_geyser_narrow.tres" id="gx_profile"]
+
 [sub_resource type="Environment" id="Environment_void"]
 resource_local_to_scene = true
 background_mode = 1
@@ -308,6 +311,40 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0.21, -5.5)
 [node name="EliteBarrelSouth" parent="." instance=ExtResource("plain_barrel")]
 editor_description = "Fires across the isthmus from the east half."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0.21, 6)
+
+[node name="Geysers" type="Node3D" parent="."]
+editor_description = "Sea geyser vents. Each child group erupts together, in this order."
+
+[node name="West" type="Node3D" parent="Geysers"]
+
+[node name="Geyser0" type="Marker3D" parent="Geysers/West"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.22, -1.4)
+
+[node name="Geyser1" type="Marker3D" parent="Geysers/West"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.22, 1.4)
+
+[node name="Middle" type="Node3D" parent="Geysers"]
+
+[node name="Geyser0" type="Marker3D" parent="Geysers/Middle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.22, 0.0)
+
+[node name="East" type="Node3D" parent="Geysers"]
+
+[node name="Geyser0" type="Marker3D" parent="Geysers/East"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.22, 1.4)
+
+[node name="Geyser1" type="Marker3D" parent="Geysers/East"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.22, -1.4)
+
+[node name="GeyserDirector" type="Node3D" parent="." node_paths=PackedStringArray("pattern_groups")]
+editor_description = "Vents across the isthmus erupt in a fixed beat while the barrels fire: time the crossing."
+script = ExtResource("gx_director")
+profile = ExtResource("gx_profile")
+targeting = 2
+initial_delay_seconds = 2.5
+min_interval_seconds = 2.4
+max_interval_seconds = 2.4
+pattern_groups = [NodePath("../Geysers/West"), NodePath("../Geysers/Middle"), NodePath("../Geysers/East")]
 
 [editable path="Environment/BaseGround"]
 [editable path="RoomAtmosphere"]
