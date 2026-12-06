@@ -58,7 +58,9 @@ trong `main_menu.tscn`; đây là mốc phát triển, không phải phần tră
 Title là ảnh vẽ tay `assets/spine/main_menu/TitleTextGame_1.png` (logo Fox Pirate) và
 `TitleTextGame_2.png` (dòng "The Isle of Secret"), đã nén về bảng 256 màu và thu còn
 1000 px / 800 px chiều rộng để giảm dung lượng (từ khoảng 530 KB xuống 62 KB). Hai ảnh là
-`TextureRect` trong `TitleBlock`. `title_shimmer.gdshader` (với `patina_amount = 0` để giữ
+`TextureRect` trong `TitleBlock`, hoạt ảnh riêng từng phần: logo rơi từ trên xuống rồi nảy
+vào chỗ (`logo_drop_pixels`), dòng phụ hiện sau (`tagline_delay_seconds`), mở rộng sang hai bên
+và trồi lên; xong cả hai thì trôi nhẹ lên xuống lệch pha nhau. `title_shimmer.gdshader` (với `patina_amount = 0` để giữ
 nguyên màu tranh) cho ánh sáng lướt theo chu kỳ trên logo; hiệu ứng không bắt chuột và được
 giải phóng cùng menu; không thay đổi luồng save.
 

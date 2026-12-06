@@ -22,5 +22,5 @@ script = ExtResource("2_drop")
 item = ExtResource("3_tide_grapple")
 
 [node name="RaidChestTideGrapple" instance=ExtResource("1_chest")]
-editor_description = "room_16 raid reward: the usual raid gold plus the Tide Grapple Charm. Until Foxy owns the Charm, the opened chest lays it out again on every visit."
+editor_description = "room_13 raid reward: the usual raid gold plus the Tide Grapple Charm. Until Foxy owns the Charm, the opened chest lays it out again on every visit."
 item_drops = Array[ExtResource("2_drop")]([SubResource("Drop_tide_grapple"), SubResource("Drop_small_healing"), SubResource("Drop_large_healing")])

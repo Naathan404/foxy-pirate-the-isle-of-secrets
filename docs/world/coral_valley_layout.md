@@ -123,9 +123,9 @@ và Raid hai đảo); `04`–`19` (cửa hàng Silas); `04`–`11` (đấu elite
 `12`).
 
 **Hồi 2, Ba thử thách (tự chọn thứ tự):** từ lửa trại `05`:
-- Bắc: `13` (đi qua phần đảo trước) → `14` → `15` → **`16` Raid Xác Tàu Neo**: Ngọc Dũng Khí và
-  Charm **Tide Grapple**.
-- Có Tide Grapple, quay lại **`13` Đền Vực Tím**: đu qua chuỗi đảo lấy Ngọc Vực Sâu.
+- Bắc: **`13` Đền Vực Tím** (Raid dễ: thưởng Charm **Tide Grapple**; Pico dạy gắn Charm và móc
+  thử một cọc ngay trên bãi) → đu qua chuỗi đảo lấy Ngọc Vực Sâu → `14` → `15` → **`16` Raid Xác
+  Tàu Neo**: Ngọc Dũng Khí và Charm **Abyssal Whirlpool**.
 - Nam: `21` → **`22` Raid Đập Thủy Triều** → **`23` Vòng Thời Gian** → phòng ẩn `24`: Ngọc Trí Tuệ.
 
 Tide Grapple mở thêm: đảo rương của `21`, mỏm đá cầu tàu của `23` (lối ẩn sang `24`).
@@ -168,7 +168,7 @@ cuối: móc + triều + quái) → `07` Trại Cuối Bờ (lửa trại và Si
 | `room_13` | Medium, tím, chia mảnh | Đền Vực Tím | Đường đi bộ nối `05`–`14`; chuỗi đảo chỉ móc tới được có Ngọc Vực Sâu | dưới `05`, phải `14` |
 | `room_14` | Small | Vườn San Hô | Tài nguyên san hô, 3 ốc mượn hồn đặt tay | trái `13`, phải `15`, trên `34` |
 | `room_15` | Small, 3 mảnh | Bãi Chướng Ngại | Eo đất duy nhất bị rào gỗ chặn, hai Barrel bắn, đá làm chỗ nấp | trái `14`, phải `16` |
-| `room_16` | Medium, đỏ | Raid Xác Tàu Neo | 4 đợt; Ngọc Dũng Khí + Tide Grapple | trái `15` |
+| `room_16` | Medium, đỏ | Raid Xác Tàu Neo | 4 đợt; Ngọc Dũng Khí + Abyssal Whirlpool | trái `15` |
 | `room_17` | Small, chia mảnh | Doi Cát Ngầm | Doi cát chỉ đi được khi triều rút. Mạch nước phun bám theo bước chân Foxy khắp phòng. | trên `35`, phải `18` |
 | `room_18` | 2 đảo, đỏ | Raid Hai Đảo | Raid hai đảo nối bằng phà (giữ nguyên). Đảo đông có mạch nước phun trong lúc đánh. | trái `17`, phải `25` |
 | `room_19` | Small, 3 mảnh | Lều Silas | Cửa hàng; doi cát lúc triều rút dẫn tới lối ẩn | trên `04`, phải `20` (bí mật), dưới `27` |
@@ -227,8 +227,8 @@ cuối: móc + triều + quái) → `07` Trại Cuối Bờ (lửa trại và Si
 | Rương đảo móc `21` | 8–13 vàng và 1 bình hồi máu |
 | Phòng ẩn `12` | 30–50 vàng và bản vẽ Harpoon |
 | Phòng ẩn `20` | 30–50 vàng và ghi chép Elite Crab |
-| Phòng ẩn `24` | 30–50 vàng (rương trên đảo móc, giữ nguyên) |
-| Bệ thử thách | 1 Ngọc Triều mỗi bệ; Charm Tide Grapple ở rương thưởng Raid `16` |
+| Phòng ẩn `24` | 20–25 vàng và Charm Arrow Rain (rương trên đảo móc) |
+| Bệ thử thách | 1 Ngọc Triều mỗi bệ; Charm Tide Grapple ở rương thưởng Raid `13`, Abyssal Whirlpool ở rương thưởng Raid `16` |
 | Boss `08` | 10–20 vàng, Chìa khóa Thủy Triều, Nhật ký Thủy Triều |
 
 Tide Grapple không còn là thưởng boss: nó là chìa khóa giữa map, nên các phòng móc nằm trong
@@ -432,9 +432,29 @@ quay lại gần rương đã mở để đánh lại từ đợt 1. Coral Skele
 
 ### room_13 Đền Vực Tím
 
-Phòng đặc biệt **Drowned Graveyard** (chỉ có Coral Skeleton, 4 con). Biển tím. Năm mảnh: đảo nam (cầu tàu dưới về `05`) và đảo đông nối liền nhau, có đường mòn đi bộ
-sang cầu tàu phải (tới `14`); phía tây bắc là chuỗi đảo nhỏ trên vực nước: đảo A → đảo B → đảo bệ
-thờ, mỗi bước một vực 4–4,5 m chỉ móc qua được. Bệ thờ trên đảo cuối giữ **Ngọc Vực Sâu**.
+Phòng đặc biệt **Drowned Graveyard**, nay là **Raid dễ** cho Charm đầu tiên. Biển tím. Năm mảnh:
+bãi nam và bãi đông nối liền nhau (cầu tàu dưới về `05`, cầu tàu phải tới `14`); phía tây bắc
+là chuỗi đảo nhỏ trên vực nước: đảo A → đảo B → đảo bệ thờ, mỗi bước một vực 4–4,5 m chỉ móc
+qua được. Bệ thờ trên đảo cuối giữ **Ngọc Vực Sâu**.
+
+**Raid (`coral_valley_room_13_raid_cleared`).** Hai cổng đá chặn cầu tàu dưới và phải. Vùng kích
+hoạt ở giữa bãi nam (vào sâu khoảng 5–10 m từ hai cầu tàu). Quái chỉ trồi trên bãi (không bao giờ
+trên đảo móc). Không có elite, 3 đợt:
+
+| Đợt | Ý đồ | Quái |
+| --- | --- | --- |
+| 1 Phục kích | Ba Crab quanh Foxy | Crab (Foxy, 0/−5, 0 s), Crab (Foxy, −4,5/3, 0,35 s), Crab (Foxy, 4,5/3, 0,7 s) |
+| 2 Nghĩa địa | Hai xương từ hai bên, ốc áp sát | Coral Skeleton (Foxy, −6/−4, 0 s), Coral Skeleton (Foxy, 6/−4, 0,5 s), Hermit Crab (Foxy, 0/4,5, 1 s) |
+| 3 Lễ cuối | Vòng quái thưa của cả hai họ | Coral Skeleton (Foxy, −5/−3, 0 s), Crab (Foxy, 5/−3, 0,3 s), Hermit Crab (Foxy, 0/5, 0,6 s), Coral Skeleton (Foxy, 0/−7, 1 s) |
+
+Dọn xong: rương `raid_chest_tide_grapple.tscn` (vàng, bình máu và Charm **Tide Grapple**, đặt lại
+mỗi lần vào phòng tới khi Foxy sở hữu) hiện ở giữa bãi. Coral Skeleton thức ngay khi trồi lên.
+Hai Coral Skeleton đặt tay cũ ở bãi (`Mourner`, `Digger`) đã bỏ; hai xương canh chuỗi đảo (canh
+bệ thờ, bắn từ bờ đông) giữ nguyên vì thuộc thử thách Ngọc Vực Sâu.
+
+**Bài học Pico.** Nhận Charm xong, Pico bay tới (`pico_charm_guide.gd`): giải thích Charm, bắt
+Foxy gắn Tide Grapple vào socket Q, dạy dùng, rồi cho Foxy **móc thử cọc luyện tập** `PostPractice`
+đứng ngay trên bãi (không ảnh hưởng gì sau đó). Móc xong, Pico nhắc tới chuỗi đảo tím và bay đi.
 
 - Ba cú móc tốn 450 SP, hơn mức tối đa 350, nên phải đứng chờ hồi SP trên đảo A hoặc B. Một Coral
   Skeleton trên bờ đông bắn sang chuỗi đảo trong lúc chờ; một con nữa canh bệ thờ.
@@ -459,7 +479,8 @@ triều.
 ### room_16 Raid Xác Tàu Neo
 
 Biển đỏ. Raid hệ mới, khóa cửa trái bằng cổng đá. Dọn xong: rương thưởng và **bệ thờ** có Ngọc
-Dũng Khí cùng Charm Tide Grapple. Charm chỉ gắn được ở lửa trại, gần nhất là `05`.
+Dũng Khí; rương thưởng Raid giữ Charm **Abyssal Whirlpool** (cố định, đặt lại mỗi lần vào phòng
+tới khi Foxy sở hữu). Charm chỉ gắn được ở lửa trại, gần nhất là `05`.
 
 | Đợt | Ý đồ | Quái |
 | --- | --- | --- |
@@ -541,7 +562,9 @@ một mỏm đá tách khỏi đảo phải bởi một vực 4,5 m, có cọc n
 
 ### room_24 Đảo Vỡ (ẩn)
 
-Giữ phòng chia mảnh cũ: một bãi chính liền đất (không còn lạch nước), hai đảo nhỏ chỉ móc tới, rương bí mật 30–50 vàng.
+Giữ phòng chia mảnh cũ: một bãi chính liền đất (không còn lạch nước), hai đảo nhỏ chỉ móc tới. Rương
+bí mật trên đảo phía đông có 20–25 vàng và Charm **Arrow Rain** (cố định, đặt lại mỗi lần vào
+phòng tới khi Foxy sở hữu). Arrow Rain không còn bán ở Silas và không rơi từ quái.
 
 ## Định danh scene
 

@@ -20,6 +20,97 @@
 [ext_resource type="PackedScene" uid="uid://dx1ldxngraxhr" path="res://world/gimmick/progression/trial_altar.tscn" id="trial_altar"]
 
 [ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
+[ext_resource type="PackedScene" uid="uid://b0cb0x0phm3f4" path="res://gameplay/enemies/crab/crab.tscn" id="enemy_crab"]
+[ext_resource type="PackedScene" uid="uid://dxap5702u8brd" path="res://gameplay/enemies/hermit_crab/hermit_crab.tscn" id="enemy_hermit_crab"]
+[ext_resource type="PackedScene" path="res://world/gimmick/raid/raid_boulder_gate.tscn" id="boulder_gate"]
+[ext_resource type="PackedScene" path="res://world/gimmick/raid/ground_burst_effect.tscn" id="burst_effect"]
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_stage.gd" id="raid_stage"]
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_ground_spawner.gd" id="ground_spawner"]
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_lockdown.gd" id="raid_lockdown"]
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_spawn_spec.gd" id="raid_spawn"]
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_wave.gd" id="raid_wave"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/raid_chest_tide_grapple.tscn" id="raid_chest"]
+[ext_resource type="Script" path="res://gameplay/npcs/pico/pico_charm_guide.gd" id="charm_guide"]
+[ext_resource type="Resource" path="res://gameplay/charms/charm_data/tide_grapple.tres" id="charm_guide_charm"]
+[ext_resource type="PackedScene" path="res://gameplay/npcs/pico/pico.tscn" id="charm_guide_pico"]
+
+[sub_resource type="BoxShape3D" id="RaidEntryArea"]
+size = Vector3(12, 5, 12)
+
+[sub_resource type="Resource" id="RaidW1_1"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("enemy_crab")
+offset_meters = Vector2(0, -5)
+
+[sub_resource type="Resource" id="RaidW1_2"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("enemy_crab")
+offset_meters = Vector2(-4.5, 3)
+delay_seconds = 0.35
+
+[sub_resource type="Resource" id="RaidW1_3"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("enemy_crab")
+offset_meters = Vector2(4.5, 3)
+delay_seconds = 0.7
+
+[sub_resource type="Resource" id="RaidWave1"]
+script = ExtResource("raid_wave")
+intent = "Ambush: three crabs around Foxy, one by one, so the room shows it attacks from the ground. Easy opener."
+lead_in_seconds = 0.8
+spawns = [SubResource("RaidW1_1"), SubResource("RaidW1_2"), SubResource("RaidW1_3")]
+
+[sub_resource type="Resource" id="RaidW2_1"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("enemy_coral_skeleton")
+offset_meters = Vector2(-6, -4)
+
+[sub_resource type="Resource" id="RaidW2_2"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("enemy_coral_skeleton")
+offset_meters = Vector2(6, -4)
+delay_seconds = 0.5
+
+[sub_resource type="Resource" id="RaidW2_3"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("enemy_hermit_crab")
+offset_meters = Vector2(0, 4.5)
+delay_seconds = 1.0
+
+[sub_resource type="Resource" id="RaidWave2"]
+script = ExtResource("raid_wave")
+intent = "Graveyard: two Coral Skeletons rise from the flanks while a Hermit Crab closes in. Still easy: the skeletons are few and far apart."
+lead_in_seconds = 0.8
+spawns = [SubResource("RaidW2_1"), SubResource("RaidW2_2"), SubResource("RaidW2_3")]
+
+[sub_resource type="Resource" id="RaidW3_1"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("enemy_coral_skeleton")
+offset_meters = Vector2(-5, -3)
+
+[sub_resource type="Resource" id="RaidW3_2"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("enemy_crab")
+offset_meters = Vector2(5, -3)
+delay_seconds = 0.3
+
+[sub_resource type="Resource" id="RaidW3_3"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("enemy_hermit_crab")
+offset_meters = Vector2(0, 5)
+delay_seconds = 0.6
+
+[sub_resource type="Resource" id="RaidW3_4"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("enemy_coral_skeleton")
+offset_meters = Vector2(0, -7)
+delay_seconds = 1.0
+
+[sub_resource type="Resource" id="RaidWave3"]
+script = ExtResource("raid_wave")
+intent = "Last rites: a loose ring of both families so Foxy keeps moving. No elites; this raid only hands out the first Charm."
+lead_in_seconds = 0.8
+spawns = [SubResource("RaidW3_1"), SubResource("RaidW3_2"), SubResource("RaidW3_3"), SubResource("RaidW3_4")]
 
 [sub_resource type="Environment" id="Environment_cbkl5"]
 resource_local_to_scene = true
@@ -355,6 +446,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, -14)
 editor_description = "East shore only: the altar islet has no post on this line, so the hop goes back but never out."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -12)
 
+[node name="PostPractice" parent="Scenery" index="7" instance=ExtResource("grapple_post")]
+editor_description = "Practice anchor on the beach: Pico has Foxy hook it right after the Tide Grapple is equipped. Nothing depends on it afterwards."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, 12.5)
+
 [node name="TrialAltar" parent="." index="7" unique_id=59312538 instance=ExtResource("trial_altar")]
 editor_description = "Pearl of the Deep, at the end of the grapple chain."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.67402196, 0.252, -15.4)
@@ -398,17 +493,67 @@ cast_shadow = 0
 custom_aabb = AABB(-500, -500, -500, 1000, 1000, 1000)
 mesh = SubResource("RoomDarknessQuad")
 
-[node name="SkeletonMourner" parent="." instance=ExtResource("enemy_coral_skeleton")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 0.252, 2.77)
+[node name="RaidGateDown" parent="." instance=ExtResource("boulder_gate")]
+editor_description = "Shuts the south pier (to room_05) while the raid is fought."
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.5, 0.1, 20.2)
 
-[node name="SkeletonDigger" parent="." instance=ExtResource("enemy_coral_skeleton")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.252, 5)
+[node name="RaidGateRight" parent="." instance=ExtResource("boulder_gate")]
+editor_description = "Shuts the east pier (to room_14) while the raid is fought."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.2, 0.1, 0.1)
 
-[node name="Announcement" type="Node" parent="."]
+[node name="Raid" type="Node3D" parent="."]
+editor_description = "Easy raid on the walkable beach (south and east shore). The raid chest holds the Tide Grapple Charm."
+
+[node name="Stage" type="Node3D" parent="Raid" node_paths=PackedStringArray("activation_area", "spawner")]
+script = ExtResource("raid_stage")
+stage_id = &"coral_valley_room_13_raid_cleared"
+activation_area = NodePath("EntryArea")
+spawner = NodePath("../Spawner")
+waves = [SubResource("RaidWave1"), SubResource("RaidWave2"), SubResource("RaidWave3")]
+
+[node name="EntryArea" type="Area3D" parent="Raid/Stage"]
+editor_description = "Middle of the beach: the fight starts once Foxy is well inside, from either pier."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 8)
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Raid/Stage/EntryArea"]
+shape = SubResource("RaidEntryArea")
+
+[node name="Spawner" type="Node3D" parent="Raid" node_paths=PackedStringArray("spawn_ground")]
+editor_description = "Searches only the beach (z 0 to 18), so nothing rises on the grapple-only islets."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 9)
+script = ExtResource("ground_spawner")
+spawn_extents_meters = Vector2(26, 18)
+spawn_effect_scene = ExtResource("burst_effect")
+spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")
+minimum_spacing = 3.5
+minimum_player_distance = 4.0
+wake_sleeping_enemies = true
+
+[node name="Lockdown" type="Node" parent="Raid" node_paths=PackedStringArray("room", "stages", "gates")]
+script = ExtResource("raid_lockdown")
+room = NodePath("../..")
+stages = [NodePath("../Stage")]
+gates = [NodePath("../../RaidGateDown"), NodePath("../../RaidGateRight")]
+reward_chest_scene = ExtResource("raid_chest")
+reward_position = Vector3(0, 0.252, 8)
+
+[node name="PicoCharmGuide" type="Node" parent="." node_paths=PackedStringArray("room", "player", "practice_post")]
+editor_description = "First Charm lesson: once the Tide Grapple is owned, Pico flies in, has Foxy equip it, explains Charms and has her hook the practice post."
+script = ExtResource("charm_guide")
+room = NodePath("..")
+player = NodePath("../Foxy")
+charm = ExtResource("charm_guide_charm")
+pico_scene = ExtResource("charm_guide_pico")
+practice_post = NodePath("../Scenery/PostPractice")
+
+[node name="Announcement" type="Node" parent="." node_paths=PackedStringArray("quiet_after")]
 script = ExtResource("announcement")
 title = "DROWNED GRAVEYARD"
-subtitle = "The coral dead guard their shrine."
+subtitle = "The coral dead rise · three waves guard an old anchor"
 accent = Color(0.74, 0.56, 1, 1)
+quiet_after = NodePath("../Raid/Lockdown")
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

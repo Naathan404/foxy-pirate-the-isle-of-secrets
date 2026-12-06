@@ -285,18 +285,21 @@ kích thước theo từng tư thế. Nếu thay sheet, cập nhật bounds và 
 trong `pico.tscn`. Texture dùng mipmap/linear filtering để ổn định khi thu nhỏ.
 Trước một đoạn thoại, tutorial chờ Pico hoàn tất chặng bay đang diễn ra.
 
-## Bài học Charm đầu tiên (`room_16`)
+## Bài học Charm đầu tiên (`room_13`)
 
-Script `gameplay/npcs/pico/pico_charm_guide.gd`, node `PicoCharmGuide` trong `room_16`.
+Script `gameplay/npcs/pico/pico_charm_guide.gd`, node `PicoCharmGuide` trong `room_13` (thưởng Raid dễ của phòng là Tide Grapple).
 
 1. Chờ Foxy sở hữu Tide Grapple và màn trình diễn mở khóa Charm kết thúc.
 2. Khóa cửa và điều khiển; Pico bay tới, giải thích Charm chủ động / bị động, socket (câu thoại
    theo số socket đang mở) và luật chỉ đổi Charm ở nơi an toàn.
 3. Chỉ cho phím mở túi (Tab). Guide tạm cấp quyền safe location. Mở túi thì tự chuyển sang
    trang Charms, có một dòng nhắc nổi trên menu. Đóng túi khi chưa trang bị thì vẫn chờ.
-4. Trang bị xong và đóng túi: Pico giải thích cách dùng Tide Grapple (Q), bay đi, trả điều
-   khiển, mở cửa và thu lại quyền safe location.
+4. Trang bị xong và đóng túi: Pico giải thích cách dùng Tide Grapple (Q) và cọc neo.
+5. Có `practice_post` (`GrapplePost` `PostPractice` trên bãi): Pico bảo Foxy móc thử. Trả lại
+   quyền đi lại và phím Q (`PRACTICE_ACTIONS`), mục tiêu "HOOK THE POST", nhắc sau 18 s. Chờ
+   tín hiệu `GrapplePost.hooked` (phát khi cú móc kéo Foxy tới cọc), đợi cú kéo xong, rồi giữ Foxy lại.
+6. Pico nhắc tới chuỗi đảo tím, bay đi, trả điều khiển, mở cửa và thu lại quyền safe location.
 
-Cờ `pico_charm_taught` ghi khi xong. Thoát game giữa chừng thì lần sau vào `room_16` học lại;
+Cờ `pico_charm_taught` ghi khi xong. Thoát game giữa chừng thì lần sau vào `room_13` học lại;
 save đã trang bị Tide Grapple từ trước được ghi cờ luôn, không hiện bài học.
 

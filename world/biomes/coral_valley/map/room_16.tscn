@@ -31,7 +31,7 @@
 
 [ext_resource type="Script" uid="uid://272oomdwm4lc" path="res://world/gimmick/raid/raid_lockdown.gd" id="raid_lockdown"]
 
-[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/raid_chest_tide_grapple.tscn" id="raid_chest"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/raid_chest_abyssal_whirlpool.tscn" id="raid_chest"]
 
 [ext_resource type="PackedScene" path="res://world/gimmick/progression/trial_altar.tscn" id="trial_altar"]
 
@@ -53,9 +53,6 @@
 
 [ext_resource type="PackedScene" uid="uid://bvsrg4nhhl11v" path="res://assets/spine/enemies/Enemy_Barrel/elite_barrel.tscn" id="enemy_elite_barrel"]
 [ext_resource type="Shader" uid="uid://cql5r6tv66hni" path="res://world/components/arena_darkness.gdshader" id="arena_darkness_shader"]
-[ext_resource type="Script" path="res://gameplay/npcs/pico/pico_charm_guide.gd" id="charm_guide"]
-[ext_resource type="Resource" path="res://gameplay/charms/charm_data/tide_grapple.tres" id="charm_guide_charm"]
-[ext_resource type="PackedScene" path="res://gameplay/npcs/pico/pico.tscn" id="charm_guide_pico"]
 
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/beach_coral_gum_pastel.tscn" id="coral_gum_pastel"]
 
@@ -352,7 +349,7 @@ offset_meters = Vector2(5, 4)
 [node name="room_16" unique_id=2133176597 instance=ExtResource("1_base")]
 open_exits = 8
 left_destination_scene = "res://world/biomes/coral_valley/map/room_15.tscn"
-editor_description = "Raid Xac Tau Neo (red): four scripted waves rise from the ground while the boulders shut the west pier. Clearing it raises the trial altar (Pearl of Courage and the Tide Grapple Charm) and the raid chest."
+editor_description = "Raid Xac Tau Neo (red): four scripted waves rise from the ground while the boulders shut the west pier. Clearing it raises the trial altar (Pearl of Courage) and the raid chest with the Abyssal Whirlpool Charm."
 
 [node name="WorldEnvironment" parent="General" parent_id_path=PackedInt32Array(461960862) index="0" unique_id=212262502]
 environment = SubResource("Environment_pr0q3")
@@ -536,7 +533,7 @@ reward_chest_scene = ExtResource("raid_chest")
 reward_position = Vector3(0, 0.252, 3)
 
 [node name="TrialAltar" parent="." node_paths=PackedStringArray("raid") instance=ExtResource("trial_altar")]
-editor_description = "Rises when the raid is cleared: Pearl of Courage. The Tide Grapple comes from the raid reward chest."
+editor_description = "Rises when the raid is cleared: Pearl of Courage. The Abyssal Whirlpool comes from the raid reward chest."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, -9)
 pearl_flag = &"coral_valley_pearl_courage"
 raid = NodePath("../Raid/Lockdown")
@@ -563,14 +560,6 @@ material_override = SubResource("RoomDarknessMaterial")
 cast_shadow = 0
 custom_aabb = AABB(-500, -500, -500, 1000, 1000, 1000)
 mesh = SubResource("RoomDarknessQuad")
-
-[node name="PicoCharmGuide" type="Node" parent="." node_paths=PackedStringArray("room", "player")]
-editor_description = "First Charm lesson: once the Tide Grapple is owned, Pico flies in, has Foxy equip it and explains Charms."
-script = ExtResource("charm_guide")
-room = NodePath("..")
-player = NodePath("../Foxy")
-charm = ExtResource("charm_guide_charm")
-pico_scene = ExtResource("charm_guide_pico")
 
 [node name="Aftermath" type="Node3D" parent="." node_paths=PackedStringArray("lockdown")]
 editor_description = "Stragglers that move in once the raid is won, so the room is not empty on later visits."

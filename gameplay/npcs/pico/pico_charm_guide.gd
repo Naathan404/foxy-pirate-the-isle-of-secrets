@@ -1,7 +1,8 @@
 extends Node
 ## Foxy's first Charm: once the Tide Grapple is theirs, Pico flies in, explains Charms and has
-## Foxy put it in a socket. Pico then leaves and play resumes. The room is not a safe location,
-## so the guide vouches for one only while the lesson runs.
+## Foxy put it in a socket. With a practice post assigned he then has Foxy hook it, so the first
+## use is a safe one. Pico then leaves and play resumes. The room is not a safe location, so the
+## guide vouches for one only while the lesson runs.
 
 const UI := preload("res://gameplay/npcs/pico/pico_tutorial_ui.gd")
 const COMPLETED := &"pico_charm_taught"
@@ -13,6 +14,10 @@ const DEPARTURE_OFFSET := Vector3(14.0, 16.0, -24.0)
 ## A breath between the end of the Charm presentation and Pico showing up.
 const SETTLE_SECONDS := 0.6
 const REMINDER_SECONDS := 18.0
+## Foxy may only walk and use the Charm's socket key while she practises.
+const PRACTICE_ACTIONS: PackedStringArray = ["move", "charm_slot_q"]
+## Lets the pull toward the post play out before Pico speaks again.
+const PULL_SETTLE_SECONDS := 1.4
 ## Above the inventory menu (layer 15), so the step stays readable while the bag is open.
 const HINT_LAYER := 16
 const HINT_FONT_SIZE := 22
@@ -45,12 +50,17 @@ const OBJECTIVE_TITLE := "FIRST CHARM"
 const OBJECTIVE_TEXT := "Open your bag, go to Charms and equip the %s. Then close the bag."
 const OBJECTIVE_KEY := "[action=inventory] Open / close bag"
 const REMINDER := "Press [action=inventory], rookie. Pick the %s in Charms, then Equip."
+const PRACTICE_TITLE := "HOOK THE POST"
+const PRACTICE_TEXT := "Face the anchor post and press [action=charm_slot_q] to hook it."
+const PRACTICE_REMINDER := "Aim at the anchor post and press [action=charm_slot_q], rookie."
 
 @export var room: BaseRoom
 @export var player: Player
 ## The Charm this lesson is about.
 @export var charm: CharmData
 @export var pico_scene: PackedScene
+## Optional post Foxy hooks to try the Charm. Leave empty to skip the practice.
+@export var practice_post: GrapplePost
 
 var _manager: Node
 var _ui: CanvasLayer
@@ -60,6 +70,7 @@ var _hint: Label
 var _running := false
 var _owns_control := false
 var _waiting_for_equip := false
+var _waiting_for_hook := false
 var _reminder_seconds := 0.0
 var _old_tutorial_active := false
 var _old_tutorial_actions := PackedStringArray()
@@ -83,12 +94,12 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if not _waiting_for_equip or _manager.state != _manager.State.PLAYING:
+	if not (_waiting_for_equip or _waiting_for_hook) or _manager.state != _manager.State.PLAYING:
 		return
 	_reminder_seconds += delta
 	if _reminder_seconds >= REMINDER_SECONDS:
 		_reminder_seconds = 0.0
-		_ui.remind(REMINDER % charm.display_name)
+		_ui.remind(PRACTICE_REMINDER if _waiting_for_hook else REMINDER % charm.display_name)
 
 
 func _exit_tree() -> void:
@@ -124,6 +135,9 @@ func _begin() -> void:
 	await _explain_charms()
 	await _wait_for_equip()
 	await _explain_grapple()
+	if is_instance_valid(practice_post):
+		await _practice_hook()
+	await _farewell()
 	_manager.set_story_flag(COMPLETED)
 	_restore_control()
 	_ui.hide()
@@ -218,6 +232,38 @@ func _explain_grapple() -> void:
 				"Crates and clutter shatter on contact. And those anchor posts across the water? "
 				+ "Hook one and you'll fly right over the gap."
 			),
+		]
+	)
+
+
+## Hands Foxy back for a moment to hook the practice post; the lesson goes on once it works.
+func _practice_hook() -> void:
+	await _say(
+		[
+			"There's a post standing right here on the sand. Hook it, so you know how it feels.",
+			"Mind your stamina: every throw drinks a good gulp of it.",
+		]
+	)
+	player.clear_gameplay_input()
+	player.blocked = false
+	player.tutorial_actions = PRACTICE_ACTIONS
+	_ui.set_objective(PRACTICE_TITLE, PRACTICE_TEXT)
+	_reminder_seconds = 0.0
+	_waiting_for_hook = true
+	await practice_post.hooked
+	_waiting_for_hook = false
+	_ui.set_objective("", "")
+	# Foxy is mid-flight: let the pull finish, then hold her again for Pico's last words.
+	await get_tree().create_timer(PULL_SETTLE_SECONDS, false).timeout
+	player.tutorial_actions = PackedStringArray()
+	player.hold_for_dialogue()
+	player.blocked = true
+
+
+func _farewell() -> void:
+	await _say(
+		[
+			"That's the way! Posts are scattered over the whole valley, so keep an eye out.",
 			(
 				"Remember the islets you couldn't reach? That temple on the violet water has "
 				+ "something waiting for a fox with an anchor."
@@ -295,6 +341,7 @@ func _restore_control() -> void:
 		return
 	_owns_control = false
 	_waiting_for_equip = false
+	_waiting_for_hook = false
 	_running = false
 	if is_instance_valid(player):
 		if is_instance_valid(player.charm_socket_manager):
