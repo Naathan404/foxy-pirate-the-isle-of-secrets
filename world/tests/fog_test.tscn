@@ -5,7 +5,6 @@
 [ext_resource type="PackedScene" path="res://world/gimmick/fog/dense_fog_zone.tscn" id="3_dense_fog"]
 [ext_resource type="PackedScene" uid="uid://cs3ghcsvlo13v" path="res://gameplay/enemies/venom_vine/venom_vine.tscn" id="5_venom_vine"]
 [ext_resource type="PackedScene" uid="uid://f5db4eqg3ocu" path="res://world/objects/treasure_chest.tscn" id="6_chest"]
-[ext_resource type="PackedScene" uid="uid://c0nu47ksokiuu" path="res://world/biomes/forest/oak_tree.tscn" id="7_oak"]
 [ext_resource type="PackedScene" path="res://world/gimmick/swamp_flora/luminous_bloom.tscn" id="8_bloom"]
 [ext_resource type="PackedScene" path="res://world/gimmick/swamp_flora/gale_bulb.tscn" id="9_gale"]
 [ext_resource type="PackedScene" path="res://world/gimmick/swamp_flora/mire_spore_pod.tscn" id="10_spore"]
@@ -13,7 +12,6 @@
 
 [node name="FogTestRoom" unique_id=1014222140 instance=ExtResource("1_base")]
 open_exits = 2
-right_destination_scene = "res://world/biomes/forest/forest_01.tscn"
 
 [node name="DownPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="0" unique_id=872527392]
 visible = false
@@ -23,12 +21,6 @@ visible = false
 
 [node name="LeftPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="3" unique_id=192273160]
 visible = false
-
-[node name="OakTreeLeft" parent="Environment" parent_id_path=PackedInt32Array(1568171175) index="1" unique_id=260804232 instance=ExtResource("7_oak")]
-transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, -9.5, 0, -7.5)
-
-[node name="OakTreeRight" parent="Environment" parent_id_path=PackedInt32Array(1568171175) index="2" unique_id=2104838597 instance=ExtResource("7_oak")]
-transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.75, 9.5, 0, -7)
 
 [node name="Foxy" parent="." index="3" unique_id=1350175917]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 8.5)

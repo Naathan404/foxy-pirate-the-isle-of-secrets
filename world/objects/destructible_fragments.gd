@@ -6,7 +6,13 @@ extends Node3D
 const MIN_SIDES: int = 5
 const MAX_SIDES: int = 8
 const CENTER_ATTEMPTS: int = 48
+## Opaque pixels remembered per sprite frame; each burst picks its pieces from them.
+const CENTER_SAMPLES: int = 192
 const FragmentSettings = preload("res://world/objects/destructible_fragment_settings.gd")
+
+## Reading a sprite's alpha means decompressing its whole texture, which costs about 10 ms
+## for a 1536x1024 image, so each frame's opaque pixels are sampled once and kept.
+static var _centers_by_frame: Dictionary[String, PackedVector2Array] = {}
 
 var _pieces: Array[MeshInstance3D] = []
 var _origins: Array[Vector3] = []
@@ -23,27 +29,32 @@ func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 
 
+static func is_prepared(source: Sprite3D, alpha_threshold: float) -> bool:
+	return (
+		source != null
+		and source.texture != null
+		and _centers_by_frame.has(_frame_key(source, alpha_threshold))
+	)
+
+
+## Reads the sprite's alpha ahead of time, so the first break does not stall to decompress it.
+static func prepare_source(source: Sprite3D, alpha_threshold: float) -> void:
+	if source != null and source.texture != null:
+		_get_centers(source, alpha_threshold)
+
+
 func burst_from_sprite(source: Sprite3D, settings: FragmentSettings) -> void:
 	if source == null or source.texture == null:
 		queue_free()
 		return
-	# AtlasTexture.get_image() crops before decompressing and fails on VRAM imports.
+	var centers := _get_centers(source, settings.alpha_threshold)
+	if centers.is_empty():
+		queue_free()
+		return
+	var image_size := _get_image_size(source)
 	var atlas := source.texture as AtlasTexture
-	var image := atlas.atlas.get_image() if atlas != null else source.texture.get_image()
-	if image == null or image.is_empty():
-		queue_free()
-		return
-	if image.is_compressed() and image.decompress() != OK:
-		push_warning("DestructibleFragments: cannot read the source texture's alpha")
-		queue_free()
-		return
-	if atlas != null:
-		var region := atlas.region
-		if region.size == Vector2.ZERO:
-			region.size = image.get_size()
-		image = image.get_region(Rect2i(region))
 	var frame_size := Vector2i(
-		image.get_width() / maxi(1, source.hframes), image.get_height() / maxi(1, source.vframes)
+		image_size.x / maxi(1, source.hframes), image_size.y / maxi(1, source.vframes)
 	)
 	var frame_origin := Vector2i(
 		(source.frame % maxi(1, source.hframes)) * frame_size.x,
@@ -68,9 +79,7 @@ func burst_from_sprite(source: Sprite3D, settings: FragmentSettings) -> void:
 	var texture_size := Vector2i(material.albedo_texture.get_size())
 	material.albedo_color = source.modulate
 	for index in settings.count:
-		var center := _pick_opaque_center(image, frame_origin, frame_size, settings.alpha_threshold)
-		if center.x < 0.0:
-			continue
+		var center := centers[randi() % centers.size()]
 		var diameter := (
 			float(mini(frame_size.x, frame_size.y))
 			* randf_range(settings.min_size, settings.max_size)
@@ -112,7 +121,68 @@ func burst_from_sprite(source: Sprite3D, settings: FragmentSettings) -> void:
 		queue_free()
 
 
-func _pick_opaque_center(
+static func _get_centers(source: Sprite3D, alpha_threshold: float) -> PackedVector2Array:
+	var key := _frame_key(source, alpha_threshold)
+	if _centers_by_frame.has(key):
+		return _centers_by_frame[key]
+	var centers := _sample_centers(source, alpha_threshold)
+	_centers_by_frame[key] = centers
+	return centers
+
+
+static func _frame_key(source: Sprite3D, alpha_threshold: float) -> String:
+	var atlas := source.texture as AtlasTexture
+	var base: Texture2D = atlas.atlas if atlas != null else source.texture
+	var region := atlas.region if atlas != null else Rect2()
+	var texture_id := (
+		base.resource_path if not base.resource_path.is_empty() else str(base.get_instance_id())
+	)
+	return (
+		"%s|%s|%d,%d,%d|%.3f"
+		% [texture_id, region, source.hframes, source.vframes, source.frame, alpha_threshold]
+	)
+
+
+static func _get_image_size(source: Sprite3D) -> Vector2i:
+	var atlas := source.texture as AtlasTexture
+	if atlas == null:
+		return Vector2i(source.texture.get_size())
+	if atlas.region.size == Vector2.ZERO:
+		return Vector2i(atlas.atlas.get_size())
+	return Vector2i(atlas.region.size)
+
+
+## Pixel positions inside the sprite's frame that are opaque enough to start a piece.
+static func _sample_centers(source: Sprite3D, alpha_threshold: float) -> PackedVector2Array:
+	var centers := PackedVector2Array()
+	# AtlasTexture.get_image() crops before decompressing and fails on VRAM imports.
+	var atlas := source.texture as AtlasTexture
+	var image := atlas.atlas.get_image() if atlas != null else source.texture.get_image()
+	if image == null or image.is_empty():
+		return centers
+	if image.is_compressed() and image.decompress() != OK:
+		push_warning("DestructibleFragments: cannot read the source texture's alpha")
+		return centers
+	if atlas != null:
+		var region := atlas.region
+		if region.size == Vector2.ZERO:
+			region.size = image.get_size()
+		image = image.get_region(Rect2i(region))
+	var frame_size := Vector2i(
+		image.get_width() / maxi(1, source.hframes), image.get_height() / maxi(1, source.vframes)
+	)
+	var frame_origin := Vector2i(
+		(source.frame % maxi(1, source.hframes)) * frame_size.x,
+		(source.frame / maxi(1, source.hframes)) * frame_size.y
+	)
+	for sample in CENTER_SAMPLES:
+		var center := _pick_opaque_center(image, frame_origin, frame_size, alpha_threshold)
+		if center.x >= 0.0:
+			centers.append(center)
+	return centers
+
+
+static func _pick_opaque_center(
 	image: Image, frame_origin: Vector2i, frame_size: Vector2i, threshold: float
 ) -> Vector2:
 	for attempt in CENTER_ATTEMPTS:

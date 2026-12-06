@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://world/objects/destructible_prop.tscn" id="base"]
 [ext_resource type="Resource" path="res://data/items/materials/coral.tres" id="coral"]
-[ext_resource type="Texture2D" path="res://assets/sprites/biomes/beach/coral_reel_cyan.png" id="texture"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/props/coral_reel_cyan.png" id="texture"]
 
 [sub_resource type="BoxShape3D" id="HitShape"]
 size = Vector3(2.5, 2.7, 0.8)

@@ -1,13 +1,14 @@
 extends RefCounted
-## Draws Foxy's dormant particles and the effects of a room's enemies once, behind the loading
-## screen, so their shaders are compiled before a fight. WebGL otherwise freezes for seconds
+## Draws Foxy's dormant particles, the effects of a room's enemies and the break effects of its
+## destructible props once, behind the loading screen, so their shaders are compiled before a
+## fight. WebGL otherwise freezes for seconds
 ## when such an effect first shows.
 ##
 ## Only presentation nodes are drawn: effect scripts are removed before anything enters the
 ## room, so nothing deals damage, plays sound or shakes the screen. Loaded at runtime by
 ## GameManager, because the effect classes name its autoload.
 
-enum Effect { CRAB_SLAM, BARREL_INK, VENOM_SHOT, MUSHROOM_SPORES, PLAYER }
+enum Effect { CRAB_SLAM, BARREL_INK, VENOM_SHOT, MUSHROOM_SPORES, PLAYER, DESTRUCTIBLES }
 
 const ENEMY_EFFECTS: Dictionary[String, Effect] = {
 	"res://gameplay/enemies/crab/crab.tscn": Effect.CRAB_SLAM,
@@ -20,6 +21,7 @@ const ENEMY_EFFECTS: Dictionary[String, Effect] = {
 }
 const EFFECT_SCENES: Dictionary[Effect, Array] = {
 	Effect.CRAB_SLAM: ["res://gameplay/enemies/crab/crab_slam_impact.tscn"],
+	Effect.DESTRUCTIBLES: ["res://world/objects/destructible_smoke.tscn"],
 	Effect.BARREL_INK:
 	[
 		"res://gameplay/enemies/barrel/barrel_muzzle_ink.tscn",
@@ -34,17 +36,21 @@ const HEIGHT_ABOVE_PLAYER_METERS := 0.5
 const DRAWN_FRAMES := 4
 
 static var _warmed: Dictionary[Effect, bool] = {}
+static var _fragments_drawn := false
 ## Keeps compiled shaders alive: the renderer drops one when its last material is freed.
 static var _materials: Dictionary[Material, bool] = {}
 
 
-## Foxy's effects and those of enemies the scene refers to (later raid waves too) not yet drawn.
-static func find_pending(scene_path: String) -> Array[Effect]:
+## Foxy's effects, those of enemies the scene refers to (later raid waves too) and those of its
+## destructible props that are not ready yet. `room` is the scene already in the tree.
+static func find_pending(scene_path: String, room: Node) -> Array[Effect]:
 	var pending: Array[Effect] = []
 	if DisplayServer.get_name() == "headless":
 		return pending
 	if not _warmed.has(Effect.PLAYER):
 		pending.append(Effect.PLAYER)
+	if not _warmed.has(Effect.DESTRUCTIBLES) or _has_unprepared_props(room):
+		pending.append(Effect.DESTRUCTIBLES)
 	var visited: Dictionary[String, bool] = {}
 	var queue: Array[String] = [scene_path]
 	while not queue.is_empty():
@@ -74,6 +80,9 @@ static func prepare(room: Node, effects: Array[Effect], player: Node3D) -> void:
 	holder.process_mode = Node.PROCESS_MODE_ALWAYS
 	room.add_child(holder)
 	holder.global_position = player.global_position + Vector3.UP * HEIGHT_ABOVE_PLAYER_METERS
+	if effects.has(Effect.DESTRUCTIBLES):
+		for prop: DestructibleProp in _find_props(room):
+			prop.prepare_break_effects()
 	for effect: Effect in effects:
 		_warmed[effect] = true
 		var nodes := (
@@ -115,7 +124,48 @@ static func _build(effect: Effect, holder: Node3D) -> Array[Node]:
 			great_spore.build_warmup_visuals()
 			_strip_scripts(great_spore)
 			nodes.append(great_spore)
+		Effect.DESTRUCTIBLES:
+			nodes.append_array(_build_destructible_extras(holder))
 	return nodes
+
+
+## The fragment burst and the hit flash of one prop, drawn once to compile their materials.
+static func _build_destructible_extras(holder: Node3D) -> Array[Node]:
+	var nodes: Array[Node] = []
+	if _fragments_drawn:
+		return nodes
+	for prop: DestructibleProp in _find_props(holder.get_parent()):
+		var source := prop.fragment_source
+		if not is_instance_valid(source):
+			continue
+		_fragments_drawn = true
+		prop.preview_fragments(holder)
+		var flash := source.duplicate(0) as Sprite3D
+		flash.transform = Transform3D.IDENTITY
+		flash.material_override = null
+		var flash_material := ShaderMaterial.new()
+		flash_material.shader = DestructibleProp.HIT_FLASH_SHADER
+		flash_material.set_shader_parameter("sprite_texture", source.texture)
+		flash_material.set_shader_parameter("strength", 1.0)
+		flash.material_overlay = flash_material
+		nodes.append(flash)
+		break
+	return nodes
+
+
+static func _find_props(room: Node) -> Array[DestructibleProp]:
+	var props: Array[DestructibleProp] = []
+	for node: Node in room.find_children("*", "", true, false):
+		if node is DestructibleProp:
+			props.append(node as DestructibleProp)
+	return props
+
+
+static func _has_unprepared_props(room: Node) -> bool:
+	for prop: DestructibleProp in _find_props(room):
+		if prop.needs_break_preparation():
+			return true
+	return false
 
 
 ## Particles waiting for their first use, such as the sparks and dust of Foxy being hit.
@@ -155,6 +205,7 @@ static func _show_and_retain(node: Node) -> void:
 		_retain_mesh((node as MeshInstance3D).mesh)
 	if node is GeometryInstance3D:
 		_retain((node as GeometryInstance3D).material_override)
+		_retain((node as GeometryInstance3D).material_overlay)
 	for child: Node in node.get_children():
 		_show_and_retain(child)
 

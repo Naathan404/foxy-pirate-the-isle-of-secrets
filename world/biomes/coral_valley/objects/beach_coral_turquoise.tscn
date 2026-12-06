@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://world/objects/destructible_prop.tscn" id="1_lcsc5"]
 [ext_resource type="Resource" uid="uid://ngxkp0j5jl2b" path="res://data/items/materials/coral.tres" id="2_qkoc5"]
-[ext_resource type="Texture2D" uid="uid://c0ib7dcswoc0q" path="res://assets/sprites/biomes/beach/coral_fan_turquoise.png" id="3_fa8bj"]
+[ext_resource type="Texture2D" uid="uid://c0ib7dcswoc0q" path="res://assets/sprites/biomes/coral_valley/props/coral_fan_turquoise.png" id="3_fa8bj"]
 
 [sub_resource type="BoxShape3D" id="MovementShape"]
 size = Vector3(1, 0.8, 0.8)

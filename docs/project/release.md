@@ -68,9 +68,17 @@ chỉ vẽ một lần mỗi phiên chơi. Khi thêm quái có particle hoặc m
 quái trong `ENEMY_EFFECTS` và hiệu ứng của nó trong file này, nếu không lần đầu giao chiến
 trên Web sẽ khựng. Warmup gỡ script của hiệu ứng trước khi đưa vào phòng.
 
-Preset `Web` còn loại khỏi bản export thư mục `test/`, `scripts/` và những asset không còn
-được tham chiếu (`exclude_filter`). Khi bắt đầu dùng một file trong danh sách đó, hãy bỏ nó
-khỏi filter, nếu không bản Web sẽ thiếu resource.
+Với vật phá được (`DestructibleProp`), warmup còn vẽ sẵn khói, mảnh vỡ và hiệu ứng nháy
+trắng, và đọc trước alpha của sprite để lần phá đầu không phải giải nén ảnh (kết quả được
+nhớ trong `DestructibleFragments`). Prop mới cần có `fragment_source` là Sprite3D; prop dùng
+scene khói hoặc shader riêng thì đăng ký thêm trong `Effect.DESTRUCTIBLES`.
+
+Cả hai preset `Windows Desktop` và `Web` dùng chung một `exclude_filter` để loại khỏi bản
+export `test/`, `scripts/`, `world/tests/`, asset không còn được tham chiếu và nội dung
+legacy từ bản prototype không nằm trong luồng chơi chính (phòng mẫu cũ, gimmick bùn và
+cây đầm lầy chưa dùng, ảnh bàn đá hub chưa dùng). Giữ hai preset
+cùng danh sách. Khi bắt đầu dùng một file trong danh sách đó, hãy bỏ nó khỏi filter, nếu
+không bản build sẽ thiếu resource.
 
 Repo và bản Windows giữ thiết lập gốc. Muốn tự build Web ở máy, chạy script trên một
 bản sao project, không chạy trên repo đang làm việc. File `foxy_pirate_web.zip` trong
