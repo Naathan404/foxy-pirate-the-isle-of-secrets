@@ -444,8 +444,8 @@ trên đảo móc). Không có elite, 3 đợt:
 | Đợt | Ý đồ | Quái |
 | --- | --- | --- |
 | 1 Phục kích | Ba Crab quanh Foxy | Crab (Foxy, 0/−5, 0 s), Crab (Foxy, −4,5/3, 0,35 s), Crab (Foxy, 4,5/3, 0,7 s) |
-| 2 Nghĩa địa | Hai xương từ hai bên, ốc áp sát | Coral Skeleton (Foxy, −6/−4, 0 s), Coral Skeleton (Foxy, 6/−4, 0,5 s), Hermit Crab (Foxy, 0/4,5, 1 s) |
-| 3 Lễ cuối | Vòng quái thưa của cả hai họ | Coral Skeleton (Foxy, −5/−3, 0 s), Crab (Foxy, 5/−3, 0,3 s), Hermit Crab (Foxy, 0/5, 0,6 s), Coral Skeleton (Foxy, 0/−7, 1 s) |
+| 2 Vỏ ốc | Ba Hermit Crab áp sát từ hai bên và phía trước | Hermit Crab (Foxy, −6/−3, 0 s), Hermit Crab (Foxy, 6/−3, 0,5 s), Hermit Crab (Foxy, 0/4,5, 1 s) |
+| 3 Lễ cuối | Hai xương ở góc sau, một ốc áp sát | Coral Skeleton (Foxy, −5/−3, 0 s), Coral Skeleton (Foxy, 5/−3, 0,4 s), Hermit Crab (Foxy, 0/5, 0,8 s) |
 
 Dọn xong: rương `raid_chest_tide_grapple.tscn` (vàng, bình máu và Charm **Tide Grapple**, đặt lại
 mỗi lần vào phòng tới khi Foxy sở hữu) hiện ở giữa bãi. Coral Skeleton thức ngay khi trồi lên.
