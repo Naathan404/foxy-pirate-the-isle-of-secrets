@@ -26,6 +26,11 @@ const STORY_QUEST_TRACKER_PATH := "res://gameplay/quests/story/story_quest_track
 const SAVE_DIRECTORY := "user://saves"
 const SAVE_SLOT_COUNT := 3
 const BIOMES_ROOT := "res://world/biomes/"
+## Loaded at runtime: the effect classes it draws name this autoload.
+const EFFECT_WARMUP_PATH := "res://gameplay/enemies/enemy_effect_warmup.gd"
+## Absent from the single-threaded Web build, where a "threaded" load blocks its caller.
+const THREADS_FEATURE := "threads"
+const WEB_FEATURE := "web"
 const TRANSITION_DEPART: AudioStream = preload("res://assets/audio/ui/scene_depart.wav")
 const TRANSITION_ARRIVE: AudioStream = preload("res://assets/audio/ui/scene_arrive.wav")
 const TRANSITION_DEPART_VOLUME_DB := -16.0
@@ -39,6 +44,9 @@ var fallback_rest_scene: String = "res://world/biomes/hub/map/castaway_cove.tscn
 @export_range(0.01, 2.0, 0.01) var fade_in_seconds: float = 0.35
 ## Travel within one area shows the loading chart only if the room takes longer than this.
 @export_range(0.0, 5.0, 0.1, "suffix:s") var chart_delay_seconds: float = 1.5
+## A background load whose progress has not moved for this long is finished on the main
+## thread: a threaded load has been seen to stay in progress forever.
+@export_range(2.0, 120.0, 1.0, "suffix:s") var load_stall_seconds: float = 15.0
 
 var player: Player
 var inventory: Inventory
@@ -445,8 +453,10 @@ func _transition_scene(
 	_loading_screen.begin(scene_path, show_loading)
 	if destination != null:
 		_loading_screen.report_resources(1.0)
+	var needs_request := destination == null and not _neighbor_requests.has(scene_path)
+	var load_in_background := _can_load_in_background()
 	var load_error := OK
-	if destination == null and not _neighbor_requests.has(scene_path):
+	if needs_request and load_in_background:
 		load_error = ResourceLoader.load_threaded_request(scene_path, "PackedScene")
 	# A neighbour load still in flight is finished here instead of by _process.
 	_neighbor_requests.erase(scene_path)
@@ -457,6 +467,9 @@ func _transition_scene(
 		await _fade_to(1.0, fade_out_seconds)
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
+	# Without threads the request stalls the game, so it waits until the screen is covered.
+	if needs_request and not load_in_background:
+		load_error = ResourceLoader.load_threaded_request(scene_path, "PackedScene")
 	var player_state: RefCounted
 	# New Game and Continue replace progress; ordinary travel and respawn carry it over.
 	if carry_player_progress and is_instance_valid(player) and load_payload.is_empty():
@@ -464,19 +477,31 @@ func _transition_scene(
 		player_state.capture(player)
 	var error: Error = load_error
 	if error == OK and destination == null:
+		var last_progress := -1.0
+		var progress_moved_msec := Time.get_ticks_msec()
 		while (
 			ResourceLoader.load_threaded_get_status(scene_path)
 			== ResourceLoader.THREAD_LOAD_IN_PROGRESS
 		):
 			var progress: Array = []
 			ResourceLoader.load_threaded_get_status(scene_path, progress)
-			if not progress.is_empty():
-				_loading_screen.report_resources(float(progress[0]))
+			if not progress.is_empty() and float(progress[0]) > last_progress:
+				last_progress = float(progress[0])
+				progress_moved_msec = Time.get_ticks_msec()
+				_loading_screen.report_resources(last_progress)
 			# A short wait inside one area stays a plain fade; a long one needs the chart.
 			if Time.get_ticks_msec() - started_msec >= int(chart_delay_seconds * 1000.0):
 				_loading_screen.reveal()
+			if Time.get_ticks_msec() - progress_moved_msec >= int(load_stall_seconds * 1000.0):
+				push_warning("GameManager: tải nền '%s' đứng yên, tải nốt." % scene_path)
+				break
 			await get_tree().process_frame
-		if ResourceLoader.load_threaded_get_status(scene_path) == ResourceLoader.THREAD_LOAD_LOADED:
+		var status := ResourceLoader.load_threaded_get_status(scene_path)
+		# Blocks until a stalled load completes; the main thread helps the worker pool finish it.
+		if (
+			status == ResourceLoader.THREAD_LOAD_LOADED
+			or status == ResourceLoader.THREAD_LOAD_IN_PROGRESS
+		):
 			destination = ResourceLoader.load_threaded_get(scene_path) as PackedScene
 		if destination == null:
 			error = ERR_CANT_OPEN
@@ -509,6 +534,8 @@ func _transition_scene(
 		# _ready/process_frame do not mean rendering has finished. Keep the first
 		# draw and its resource/pipeline setup behind black, including deferred UI.
 		_settle_arrival_camera()
+		if scene_path.begins_with(BIOMES_ROOT):
+			await _warm_up_enemy_effects(scene_path)
 		_loading_screen.prepare_render()
 		await _prepare_arrival_render()
 	await _loading_screen.finish(error == OK)
@@ -652,7 +679,10 @@ func _get_note_progress() -> Node:
 
 
 ## Starts background loads of the scenes this room's exits lead to and forgets the rest.
+## Skipped without threads: the loads would freeze the room Foxy has just entered.
 func _preload_neighbors() -> void:
+	if not _can_load_in_background():
+		return
 	var scene := get_tree().current_scene
 	var wanted: Array[String] = []
 	for path: String in _get_neighbor_paths(scene):
@@ -669,6 +699,26 @@ func _preload_neighbors() -> void:
 		if ResourceLoader.load_threaded_request(path, "PackedScene") == OK:
 			_neighbor_requests.append(path)
 	set_process(not _neighbor_requests.is_empty())
+
+
+## Compiles the shaders of Foxy's and this room's enemy effects while the screen is covered.
+func _warm_up_enemy_effects(scene_path: String) -> void:
+	var warmup := load(EFFECT_WARMUP_PATH) as GDScript
+	var pending: Array = warmup.find_pending(scene_path)
+	if pending.is_empty() or not is_instance_valid(player):
+		return
+	# Compiling can take long even within one area, so say that the game is loading.
+	if OS.has_feature(WEB_FEATURE):
+		_loading_screen.reveal()
+		var fade := get_tree().create_timer(
+			VoyageLoadingScreen.REVEAL_FADE_SECONDS, true, false, true
+		)
+		await fade.timeout
+	await warmup.prepare(get_tree().current_scene, pending, player)
+
+
+func _can_load_in_background() -> bool:
+	return OS.has_feature(THREADS_FEATURE)
 
 
 ## A room lists every exit it was built with, so one that is locked or sealed on arrival is

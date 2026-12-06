@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://world/effects/web_turbulence_particles.gd" id="web_turbulence"]
+
 [sub_resource type="Gradient" id="dot_gradient"]
 offsets = PackedFloat32Array(0, 0.25, 1)
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.55, 1, 1, 1, 0)
@@ -62,6 +64,7 @@ material = SubResource("ember_material")
 size = Vector2(0.14, 0.14)
 
 [node name="CampfireEmbers" type="GPUParticles3D"]
+script = ExtResource("web_turbulence")
 cast_shadow = 0
 amount = 22
 lifetime = 2.4
