@@ -24,9 +24,12 @@ right_destination_scene = "res://world/biomes/misty_swamp/map/room_09.tscn"
 down_destination_scene = "res://world/biomes/misty_swamp/map/room_11.tscn"
 
 [node name="DownPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="0" unique_id=872527392]
+visible = false
 transform = Transform3D(-2, 0, -3.019916e-07, 0, 2, 0, 3.019916e-07, 0, -2, -8.367836, 0.06355, 31.490707)
 
 [node name="SceneChangeTrigger" parent="Exits/DownPath" index="2" unique_id=219025603]
+monitoring = false
+enabled = false
 destination_scene = "res://world/biomes/misty_swamp/map/room_11.tscn"
 
 [node name="ExitPosition" parent="Exits/DownPath/SceneChangeTrigger" index="1"]

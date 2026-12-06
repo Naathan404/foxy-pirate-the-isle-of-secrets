@@ -283,6 +283,15 @@ position = Vector3(9.25, 0.2941122, 7.75)
 [node name="MireSporePod" parent="." instance=ExtResource("mire_spore_pod")]
 position = Vector3(-11, 0.2941122, -0.25)
 
+[node name="NorthwestGaleBulb" parent="." instance=ExtResource("gale_bulb")]
+position = Vector3(-6, 0.2941122, -8)
+
+[node name="NortheastMireSporePod" parent="." instance=ExtResource("mire_spore_pod")]
+position = Vector3(9, 0.2941122, -8)
+
+[node name="SoutheastMireSporePod" parent="." instance=ExtResource("mire_spore_pod")]
+position = Vector3(6, 0.2941122, 12)
+
 [node name="Harvestables" type="Node3D" parent="."]
 
 [node name="Sonneratia01" parent="Harvestables" instance=ExtResource("harvest_sonneratia")]

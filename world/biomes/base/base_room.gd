@@ -640,12 +640,13 @@ func _apply_exit(
 	if path == null:
 		return
 	var is_open := bool(open_exits & direction)
-	path.visible = is_open and not (_hidden_exits & direction)
+	var path_present := is_open and not (_hidden_exits & direction)
+	path.visible = path_present
 	var body := path.get_node_or_null("StaticBody3D") as StaticBody3D
 	if body != null:
 		for child in body.get_children():
 			if child is CollisionShape3D:
-				child.disabled = not is_open
+				child.disabled = not path_present
 	var trigger := path.get_node_or_null("SceneChangeTrigger") as Area3D
 	if trigger == null:
 		return

@@ -148,8 +148,8 @@ Raid 28 nằm trên tuyến cuối; phòng 03 là điểm nghỉ và lưu trư�
 | 05 | Tâm Đầm Cổ Thụ | Boss | (0, 6) | Bắc: 03 | Boss cuối vùng; phòng cuối nhánh ở góc tây nam, tên boss chưa chốt. | 34 |
 | 06 | Lều Ếch Phù Thủy | NPC / Shop | (5, 5) | Đông: 42; Nam: 27 | Tạm đặt NPC Nấm đứng ở khoảng đất trống lệch phải trung tâm. | 21 |
 | 07 | Lều Người Hái Thuốc | NPC / Shop | (4, 1) | Đông: 26; Nam: 35 | NPC thứ hai ở cụm phía bắc, giữa Raid 26 và ngã ba 35; cách NPC 06 ít nhất 7 lần chuyển phòng. Nhân vật và chức năng chưa chốt. | 42 |
-| 08 | Hốc Đước Phát Sáng | Secret | (6, 2) | Bắc: 15 | Rương Blueprint Shotgun, 20–30 vàng và 1 đá nguyền. Đi vào từ Quiz 15. | 07 |
-| 09 | Hốc Rễ Bí Mật | Secret | (9, 2) | Tây: 30 | Rương Blueprint Blood Staff, 20–30 vàng và 1 đá nguyền. Quay lại Bờ Rễ Nổi sau khi khám phá. | 11 |
+| 08 | Hốc Đước Phát Sáng | Secret | (6, 2) | Bắc: 15 | Hạ 2 Nấm tinh anh để hiện rương Blueprint Shotgun, 20–30 vàng và 1 đá nguyền. | 07 |
+| 09 | Hốc Rễ Bí Mật | Secret | (9, 2) | Tây: 30 | Hạ 2 Dây Leo để hiện rương Blueprint Blood Staff, 20–30 vàng và 1 đá nguyền. | 11 |
 | 10 | Kho Báu Đầm Sâu | Secret | (2, 5) | Tây: 40 | Kho báu ẩn cuối nhánh phía đông của 40; quay lại để đi tới boss. | 32 |
 | 11 | Ngã Ba Lau Sậy | Gimmick | (8, 3) | Bắc: 30; Đông: 29; Nam: 24 | Sương mù nhẹ che hai hướng rẽ; đi bắc tới 30 hoặc nam qua Raid 24 và tuyến vòng về checkpoint 01. | 02 |
 | 12 | Bìa Rừng Rễ Chằng | Gimmick | (4, 4) | Đông: 34; Bắc: 16; Nam: 38 | Các dải bùn xen rễ và bờ khô giữa ba cửa; chọn tuyến vượt bùn. Dùng `MudZone` làm chậm và khóa Dash. | 14 |
@@ -159,7 +159,7 @@ Raid 28 nằm trên tuyến cuối; phòng 03 là điểm nghỉ và lưu trư�
 | 16 | Lối Bùn Đổi Nhịp | Quiz | (4, 3) | Nam: 12; Bắc: 35 | Thử thách chọn thời điểm và đường vượt bùn; nội dung cơ chế còn ở mức đề xuất. | 15 |
 | 17 | Cầu Gỗ Lạc Hướng | Quiz | (1, 2) | Đông: 13; Nam: 02 | Quiz mở đường qua đầm tới checkpoint 02. | 25 |
 | 18 | Mê Lộ Rễ Cây | Quiz | (1, 4) | Tây: 14; Nam: 40 | Quiz cuối về tìm lối qua rễ và sương; lối tiếp tục nằm phía nam. | 29 |
-| 19 | Bãi Phục Kích | Mobs | (8, 1) | Nam: 30; Tây: 31 | Ba vũng bùn nhỏ, một Bông Bật Gió và một Túi Bào Tử Độc. Chưa đặt đội hình quái. | 04 |
+| 19 | Bãi Phục Kích | Mobs | (8, 1) | Nam: 30; Tây: 31 | Ba vũng bùn nhỏ, hai Bông Bật Gió và ba Túi Bào Tử Độc. Chưa đặt đội hình quái. | 04 |
 | 20 | Bãi Săn Trong Sương | Mobs | (3, 1) | Nam: 36; Tây: 37 | Phòng chiến đấu thường thứ hai; tập trung vào quan sát quái trong sương. | 18 |
 | 21 | Raid Gốc Cây Rỗng | Raid | (7, 0) | Nam: 31 | Sương nền và bùn phủ khoảng 80% nền. Ba Bông Bật Gió nằm ở các khoảng trống nhỏ, hai trên đất khô và một dưới nước nông. Mỗi cây cho 6 giây di chuyển qua bùn với tốc độ đi đất khô. | 10 |
 | 22 | Raid Ao Độc | Raid | (3, 3) | Bắc: 36 | Raid ngõ cụt của khu giữa; quay lại Ngã Rẽ Sương Đặc khi hoàn thành. | 23 |

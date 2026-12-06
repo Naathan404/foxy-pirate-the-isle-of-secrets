@@ -8,6 +8,9 @@ const CHEST_ARRIVAL := preload("res://world/objects/chest_arrival.gd")
 @export var sustain_pillars: Array[MistySustainPillar] = []
 @export var exit_seal: ExitSeal
 @export var completion_flag: StringName
+@export var chest_name: StringName = &"ChallengeChest"
+@export var chest_gold_range := Vector2i(10, 20)
+@export var chest_item_drops: Array[ChestItemDrop] = []
 
 var _reward_spawned := false
 
@@ -59,7 +62,10 @@ func _check_completion() -> void:
 
 func _spawn_reward(earned_now: bool) -> void:
 	var chest := REWARD_CHEST.instantiate() as TreasureChest
-	chest.name = &"ChallengeChest"
+	chest.name = chest_name
+	chest.gold_min = chest_gold_range.x
+	chest.gold_max = chest_gold_range.y
+	chest.item_drops = chest_item_drops
 	chest.transform = transform
 	_room.add_child(chest)
 	_room.track_object(chest)

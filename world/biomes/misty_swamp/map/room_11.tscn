@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_small.tscn" id="forest_melaleuca_small"]
 [ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/wetland_set/misty_swamp_wetland_large_02.tres" id="ground_variant"]
 [ext_resource type="PackedScene" path="res://world/gimmick/mud/mud_zone.tscn" id="mud_zone"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/mushroom/mushroom.tscn" id="gimmick_mushroom"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/sonneratia_tree.tscn" id="harvest_sonneratia"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/avicennia_tree.tscn" id="harvest_avicennia"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/swamp_fern.tscn" id="harvest_fern"]
@@ -304,6 +305,17 @@ position = Vector3(-13.5, 0.3, -13.5)
 
 [node name="Stone01" parent="Harvestables" instance=ExtResource("harvest_stone")]
 position = Vector3(3.5, 0.3, -9)
+
+[node name="RoomEnemies" type="Node3D" parent="."]
+
+[node name="Mushroom1" parent="RoomEnemies" instance=ExtResource("gimmick_mushroom")]
+position = Vector3(-4.5, 0.2941122, -4.5)
+
+[node name="Mushroom2" parent="RoomEnemies" instance=ExtResource("gimmick_mushroom")]
+position = Vector3(-5, 0.2941122, 6)
+
+[node name="Mushroom3" parent="RoomEnemies" instance=ExtResource("gimmick_mushroom")]
+position = Vector3(7, 0.2941122, 11.5)
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

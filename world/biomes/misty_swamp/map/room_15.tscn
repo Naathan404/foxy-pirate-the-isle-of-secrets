@@ -7,10 +7,10 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_medium.tscn" id="forest_melaleuca_medium"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_small.tscn" id="forest_melaleuca_small"]
 [ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/wetland_set/misty_swamp_wetland_large_10.tres" id="ground_variant"]
-[ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_sustain_pillar.tscn" id="sustain"]
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/lumnitzera_tree.tscn" id="harvest_lumnitzera"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/swamp_fern.tscn" id="harvest_fern"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/lumnitzera_tree.tscn" id="harvest_lumnitzera"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/stone.tscn" id="harvest_stone"]
+[ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_sustain_pillar.tscn" id="sustain"]
 
 [node name="room_15" unique_id=244464824 instance=ExtResource("1_base")]
 editor_description = "15 — Cầu Rễ Đứt | Quiz"
@@ -20,9 +20,21 @@ down_destination_scene = "res://world/biomes/misty_swamp/map/room_08.tscn"
 
 [node name="DownPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="0" unique_id=872527392]
 transform = Transform3D(-2, 0, -3.019916e-07, 0, 2, 0, 3.019916e-07, 0, -2, 1.466981, 0.06355, 31.356865)
+visible = false
+
+[node name="CollisionShape3D" parent="Exits/DownPath/StaticBody3D" parent_id_path=PackedInt32Array(872527392, 2124921856) index="0" unique_id=1059153531]
+disabled = true
+
+[node name="CollisionShape3D2" parent="Exits/DownPath/StaticBody3D" parent_id_path=PackedInt32Array(872527392, 2124921856) index="1" unique_id=2046027508]
+disabled = true
 
 [node name="SceneChangeTrigger" parent="Exits/DownPath" index="2" unique_id=219025603]
+monitoring = false
 destination_scene = "res://world/biomes/misty_swamp/map/room_08.tscn"
+enabled = false
+
+[node name="CollisionShape3D" parent="Exits/DownPath/SceneChangeTrigger" index="0" unique_id=482012259]
+disabled = true
 
 [node name="UpPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="1" unique_id=505451922]
 visible = false
@@ -237,7 +249,7 @@ transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 15.25, 0.3, -4.25)
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 7.75, 0.3, -18.25)
 
 [node name="MistySyncPillar" parent="." index="7" unique_id=328512511 node_paths=PackedStringArray("sustain_pillars", "burst_pillars", "guardian_pillars", "exit_seal") instance=ExtResource("7_g5a1w")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1, 19)
 sustain_pillars = [NodePath("../SustainPillar1"), NodePath("../SustainPillar2"), NodePath("../SustainPillar3"), NodePath("../SustainPillar4")]
 burst_pillars = []
 guardian_pillars = []
@@ -248,23 +260,27 @@ completion_flag = &"misty_room_15_south_path_open"
 show_status = false
 
 [node name="SustainPillar1" parent="." index="8" unique_id=1658651510 groups=["dead_mans_salute_target"] instance=ExtResource("sustain")]
-transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 3.355222, 1, 9.792063)
-light_seconds = 1.5
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 3.355222, 1, 8.792063)
+light_seconds = 2.0
+required_weapon = null
 show_status = false
 
 [node name="SustainPillar2" parent="." index="9" unique_id=1913500792 groups=["dead_mans_salute_target"] instance=ExtResource("sustain")]
-transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -4.7920623, 1, 8.355221)
-light_seconds = 1.5
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -3.7920623, 1, 8.355221)
+light_seconds = 2.0
+required_weapon = null
 show_status = false
 
 [node name="SustainPillar3" parent="." index="10" unique_id=1673120743 groups=["dead_mans_salute_target"] instance=ExtResource("sustain")]
 transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -5.3552217, 1, -3.7920628)
-light_seconds = 1.5
+light_seconds = 2.0
+required_weapon = null
 show_status = false
 
 [node name="SustainPillar4" parent="." index="11" unique_id=534720947 groups=["dead_mans_salute_target"] instance=ExtResource("sustain")]
 transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 4.7920628, 1, 1.6447783)
-light_seconds = 1.5
+light_seconds = 2.0
+required_weapon = null
 show_status = false
 
 [node name="SouthPathSeal" type="Node3D" parent="." index="12" unique_id=1172203433 node_paths=PackedStringArray("room")]
@@ -274,16 +290,16 @@ exit = 4
 open_flag = &"misty_room_15_south_path_open"
 hide_path_while_sealed = true
 
-[node name="Harvestables" type="Node3D" parent="."]
+[node name="Harvestables" type="Node3D" parent="." index="13" unique_id=420534098]
 
-[node name="Lumnitzera01" parent="Harvestables" instance=ExtResource("harvest_lumnitzera")]
-position = Vector3(-8, 0.3, 16)
+[node name="Lumnitzera01" parent="Harvestables" index="0" unique_id=828479623 instance=ExtResource("harvest_lumnitzera")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.3, 16)
 
-[node name="Fern01" parent="Harvestables" instance=ExtResource("harvest_fern")]
-position = Vector3(2, 0.3, -7.5)
+[node name="Fern01" parent="Harvestables" index="1" unique_id=424760736 instance=ExtResource("harvest_fern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.3, -7.5)
 
-[node name="Stone01" parent="Harvestables" instance=ExtResource("harvest_stone")]
-position = Vector3(-14.5, 0.3, -7.5)
+[node name="Stone01" parent="Harvestables" index="2" unique_id=438190177 instance=ExtResource("harvest_stone")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -14.5, 0.3, -7.5)
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

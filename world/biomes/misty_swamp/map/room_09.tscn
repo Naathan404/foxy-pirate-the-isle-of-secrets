@@ -9,7 +9,8 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/swamp_fern.tscn" id="harvest_fern"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/stone.tscn" id="harvest_stone"]
 
-[ext_resource type="PackedScene" uid="uid://f5db4eqg3ocu" path="res://world/objects/treasure_chest.tscn" id="treasure_chest"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/venom_vine.tscn" id="secret_guard"]
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_room_reward.gd" id="room_reward"]
 [ext_resource type="Script" path="res://world/objects/chest_item_drop.gd" id="chest_item_drop"]
 [ext_resource type="Resource" path="res://data/items/blueprints/blood_staff_blueprint.tres" id="blueprint"]
 
@@ -152,11 +153,22 @@ position = Vector3(-1.76743, 0.25, -15.5645)
 [node name="Tree40" parent="Forest" instance=ExtResource("forest_melaleuca_medium")]
 position = Vector3(-6.76743, 0.25, 18.4355)
 
-[node name="TreasureChest" parent="." instance=ExtResource("treasure_chest")]
+[node name="RoomEnemies" type="Node3D" parent="."]
+
+[node name="VenomVine1" parent="RoomEnemies" instance=ExtResource("secret_guard")]
+position = Vector3(-6, 0.2520962, 6)
+
+[node name="VenomVine2" parent="RoomEnemies" instance=ExtResource("secret_guard")]
+position = Vector3(4, 0.2520962, -5)
+
+[node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("enemies")]
 position = Vector3(7, 0.25, 0)
-gold_min = 20
-gold_max = 30
-item_drops = Array[ExtResource("chest_item_drop")]([SubResource("BlueprintDrop")])
+script = ExtResource("room_reward")
+enemies = [NodePath("../RoomEnemies/VenomVine1"), NodePath("../RoomEnemies/VenomVine2")]
+completion_flag = &"misty_room_09_reward_earned"
+chest_name = &"TreasureChest"
+chest_gold_range = Vector2i(20, 30)
+chest_item_drops = Array[ExtResource("chest_item_drop")]([SubResource("BlueprintDrop")])
 
 [node name="Harvestables" type="Node3D" parent="."]
 
