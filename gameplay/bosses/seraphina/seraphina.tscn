@@ -1,0 +1,81 @@
+[gd_scene format=3 uid="uid://b4tees44dhem0"]
+
+[ext_resource type="Script" uid="uid://rb776jp630h5" path="res://gameplay/bosses/seraphina/seraphina.gd" id="1"]
+[ext_resource type="Resource" uid="uid://cybvprb0fi3fu" path="res://data/bosses/seraphina_data.tres" id="2"]
+[ext_resource type="Texture2D" uid="uid://jplytq13xagc" path="res://assets/sprites/bosses/seraphina/seraphina_idle_rooted_4frame.png" id="3"]
+[ext_resource type="Script" uid="uid://dsiiopnlfqio7" path="res://core/components/health_component.gd" id="4"]
+[ext_resource type="Script" uid="uid://bsdpq5t5mpp25" path="res://core/components/hurtbox_component.gd" id="5"]
+[ext_resource type="Script" uid="uid://b6kyhsgmsd2p4" path="res://gameplay/bosses/seraphina/seraphina_visual.gd" id="6"]
+[ext_resource type="PackedScene" path="res://gameplay/bosses/boss_health_ui.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://gameplay/bosses/seraphina/reward_chest.tscn" id="8"]
+
+[sub_resource type="CylinderMesh" id="root_barrier"]
+top_radius = 0.18
+bottom_radius = 0.32
+height = 2.8
+radial_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="root_barrier_material"]
+albedo_color = Color(0.33, 0.24, 0.13, 1)
+
+[sub_resource type="CylinderShape3D" id="body"]
+height = 3.7253907
+radius = 4.0
+
+[sub_resource type="CapsuleShape3D" id="hurt"]
+radius = 1.8
+height = 4.6
+
+[node name="QueenSeraphina" type="CharacterBody3D" unique_id=650076789]
+script = ExtResource("1")
+boss_data = ExtResource("2")
+activation_range = 17.0
+reward_chest = ExtResource("8")
+grapple_stop_distance = 2.5
+
+[node name="Visual" type="Node3D" parent="." unique_id=1065510087]
+script = ExtResource("6")
+
+[node name="Sprite3D" type="Sprite3D" parent="Visual" unique_id=240056642]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 5.6853347, 0)
+pixel_size = 0.012
+billboard = 1
+alpha_cut = 1
+texture_filter = 2
+texture = ExtResource("3")
+hframes = 2
+vframes = 2
+
+[node name="RootMantle" type="Node3D" parent="Visual" unique_id=781716086]
+visible = false
+
+[node name="RootLeft" type="MeshInstance3D" parent="Visual/RootMantle" unique_id=508486604]
+transform = Transform3D(0.9800666, 0.19866933, 0, -0.19866933, 0.9800666, 0, 0, 0, 1, -1.1, 1.35, 0)
+mesh = SubResource("root_barrier")
+surface_material_override/0 = SubResource("root_barrier_material")
+
+[node name="RootCenter" type="MeshInstance3D" parent="Visual/RootMantle" unique_id=566314012]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
+mesh = SubResource("root_barrier")
+surface_material_override/0 = SubResource("root_barrier_material")
+
+[node name="RootRight" type="MeshInstance3D" parent="Visual/RootMantle" unique_id=578095314]
+transform = Transform3D(0.9800666, -0.19866933, 0, 0.19866933, 0.9800666, 0, 0, 0, 1, 1.1, 1.35, 0)
+mesh = SubResource("root_barrier")
+surface_material_override/0 = SubResource("root_barrier_material")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1907662936]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8626953, 0)
+shape = SubResource("body")
+
+[node name="HurtBox" type="Area3D" parent="." unique_id=1733619650]
+script = ExtResource("5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HurtBox" unique_id=287177916]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
+shape = SubResource("hurt")
+
+[node name="HealthComponent" type="Node" parent="." unique_id=1168627463]
+script = ExtResource("4")
+
+[node name="BossHealthUI" parent="." unique_id=2115198064 instance=ExtResource("7")]

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BossData" format=3 uid="uid://cybvprb0fi3fu"]
+
+[ext_resource type="Script" uid="uid://b38rl0v51fnmd" path="res://data/bosses/boss_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://bqy3urmrghxp0" path="res://data/bosses/boss_phase_data.gd" id="2"]
+[ext_resource type="Script" uid="uid://cw1wqq7vfdfso" path="res://data/bosses/boss_skill_data.gd" id="2_0km3o"]
+
+[sub_resource type="Resource" id="phase_one"]
+script = ExtResource("2")
+skill_interval = 1.35
+
+[sub_resource type="Resource" id="phase_two"]
+script = ExtResource("2")
+hp_threshold = 0.6
+skill_interval = 1.2
+
+[sub_resource type="Resource" id="phase_three"]
+script = ExtResource("2")
+hp_threshold = 0.3
+skill_interval = 1.05
+
+[resource]
+script = ExtResource("1")
+display_name = "Queen Seraphina"
+max_hp = 650.0
+phases = Array[ExtResource("2")]([SubResource("phase_one"), SubResource("phase_two"), SubResource("phase_three")])
+stagger_threshold = 290.0
