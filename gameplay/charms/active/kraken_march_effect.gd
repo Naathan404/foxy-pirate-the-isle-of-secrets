@@ -5,6 +5,8 @@ extends CharmEffect
 ## line then guards its ground. The effect owns damage and all summon lifetimes.
 
 const TENTACLE := preload("res://gameplay/charms/active/kraken_tentacle.tscn")
+const AIM_TELEGRAPH := preload("res://assets/vfx/aim_telegraph/Aim_Telegraph.tscn")
+const AIM_GROUND_CLEARANCE_METERS := 0.04
 const CRIMSON := Color("f7122f")
 const WINE := Color("63041c")
 const GROUND_PROBE_UP := 1.5
@@ -48,7 +50,7 @@ var _next_site := 0
 var _spawn_clock := 0.0
 var _direction := Vector3.BACK
 var _damage := 0.0
-var _aim_indicator: CharmDirectionIndicator
+var _aim_telegraph: AimTelegraph
 var _is_aiming: bool = false
 
 
@@ -79,15 +81,22 @@ func on_input_pressed(context: CharmActivationContext) -> bool:
 	var parent := actor.get_parent() as Node3D
 	if not is_instance_valid(parent):
 		return false
-	_aim_indicator = CharmDirectionIndicator.spawn(parent, actor, CRIMSON, _aim_direction(context))
+	_aim_telegraph = AIM_TELEGRAPH.instantiate() as AimTelegraph
+	if not is_instance_valid(_aim_telegraph):
+		return false
+	_aim_telegraph.length_scale = 1.0
+	_aim_telegraph.ground_height = AIM_GROUND_CLEARANCE_METERS
+	parent.add_child(_aim_telegraph)
+	_aim_telegraph.setup(actor, _aim_direction(context), definition.get_param_float(&"range_units"))
+	_aim_telegraph.set_aim(_aim_direction(context), 1.0)
 	_is_aiming = true
 	return true
 
 
 func on_input_held(context: CharmActivationContext, _delta: float) -> bool:
-	if not _is_aiming or not is_instance_valid(_aim_indicator):
+	if not _is_aiming or not is_instance_valid(_aim_telegraph):
 		return false
-	_aim_indicator.set_aim(_aim_direction(context))
+	_aim_telegraph.set_aim(_aim_direction(context), 1.0)
 	return true
 
 
@@ -133,10 +142,9 @@ func _aim_direction(context: CharmActivationContext) -> Vector3:
 
 func _stop_aiming() -> void:
 	_is_aiming = false
-	if is_instance_valid(_aim_indicator):
-		_aim_indicator.hide()
-		_aim_indicator.queue_free()
-	_aim_indicator = null
+	if is_instance_valid(_aim_telegraph):
+		_aim_telegraph.queue_free()
+	_aim_telegraph = null
 
 
 func _build_sites(context: CharmActivationContext) -> Array[Vector3]:
