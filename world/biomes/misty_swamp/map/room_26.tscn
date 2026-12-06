@@ -10,6 +10,96 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/sonneratia_tree.tscn" id="harvest_sonneratia"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/avicennia_tree.tscn" id="harvest_avicennia"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/lumnitzera_tree.tscn" id="harvest_lumnitzera"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/mushroom/elite_mushroom.tscn" id="elite_mushroom"]
+[ext_resource type="PackedScene" path="res://world/gimmick/raid/ground_burst_effect.tscn" id="raid_burst"]
+[ext_resource type="PackedScene" path="res://world/objects/treasure_chest.tscn" id="raid_chest"]
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_dry_raid_spawner.gd" id="raid_ground_spawner"]
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_lockdown.gd" id="raid_lockdown"]
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_raid_pillar.gd" id="raid_pillar"]
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_spawn_spec.gd" id="raid_spawn_spec"]
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_stage.gd" id="raid_stage"]
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_wave.gd" id="raid_wave"]
+[ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_sync_pillar.tscn" id="sync_pillar"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/venom_vine.tscn" id="venom_vine"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/elite_venom_vine.tscn" id="elite_vine"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/mushroom/mushroom.tscn" id="mushroom"]
+
+[sub_resource type="Resource" id="Spawn_MushroomWest"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mushroom")
+anchor = 1
+offset_meters = Vector2(-5, 1)
+
+[sub_resource type="Resource" id="Spawn_MushroomEast"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mushroom")
+anchor = 1
+offset_meters = Vector2(5, 1)
+
+[sub_resource type="Resource" id="Spawn_MushroomSouth"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mushroom")
+anchor = 1
+offset_meters = Vector2(0, 4)
+
+[sub_resource type="Resource" id="Spawn_VineWest"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("venom_vine")
+anchor = 1
+offset_meters = Vector2(-5, 1)
+
+[sub_resource type="Resource" id="Spawn_VineEast"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("venom_vine")
+anchor = 1
+offset_meters = Vector2(5, 1)
+
+[sub_resource type="Resource" id="Spawn_VineSouth"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("venom_vine")
+anchor = 1
+offset_meters = Vector2(0, 4)
+
+[sub_resource type="Resource" id="Spawn_EliteMushroom"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("elite_mushroom")
+is_elite = true
+anchor = 1
+offset_meters = Vector2(0, 4)
+
+[sub_resource type="Resource" id="Spawn_EliteVineWest"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("elite_vine")
+is_elite = true
+anchor = 1
+offset_meters = Vector2(-5, 1)
+
+[sub_resource type="Resource" id="Spawn_EliteVineEast"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("elite_vine")
+is_elite = true
+anchor = 1
+offset_meters = Vector2(5, 1)
+
+[sub_resource type="Resource" id="Wave_1"]
+script = ExtResource("raid_wave")
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_MushroomWest"), SubResource("Spawn_MushroomEast"), SubResource("Spawn_VineSouth")])
+
+[sub_resource type="Resource" id="Wave_2"]
+script = ExtResource("raid_wave")
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_VineWest"), SubResource("Spawn_VineEast"), SubResource("Spawn_MushroomSouth")])
+
+[sub_resource type="Resource" id="Wave_3"]
+script = ExtResource("raid_wave")
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_VineWest"), SubResource("Spawn_VineEast"), SubResource("Spawn_VineSouth")])
+
+[sub_resource type="Resource" id="Wave_4"]
+script = ExtResource("raid_wave")
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_EliteMushroom")])
+
+[sub_resource type="Resource" id="Wave_5"]
+script = ExtResource("raid_wave")
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_EliteVineWest"), SubResource("Spawn_EliteVineEast")])
 
 [node name="room_26" instance=ExtResource("1_base")]
 editor_description = "26 — Raid Vườn Rễ Siết | Raid"
@@ -230,5 +320,38 @@ position = Vector3(7, 0.3, 6.5)
 
 [node name="Mangrove02" parent="Harvestables" instance=ExtResource("harvest_mangrove")]
 position = Vector3(8, 0.3, -16.5)
+
+[node name="SyncPillar" parent="." node_paths=PackedStringArray("stage") instance=ExtResource("sync_pillar")]
+position = Vector3(0, 0.3, 8.5)
+script = ExtResource("raid_pillar")
+stage = NodePath("../Raid/Stage")
+show_status = true
+
+[node name="Raid" type="Node3D" parent="."]
+
+[node name="Stage" type="Node3D" parent="Raid" node_paths=PackedStringArray("spawner")]
+script = ExtResource("raid_stage")
+stage_id = &"misty_room_26_raid_cleared"
+locks_room = true
+manual_activation = true
+spawner = NodePath("../Spawner")
+waves = Array[ExtResource("raid_wave")]([SubResource("Wave_1"), SubResource("Wave_2"), SubResource("Wave_3"), SubResource("Wave_4"), SubResource("Wave_5")])
+
+[node name="Spawner" type="Node3D" parent="Raid" node_paths=PackedStringArray("spawn_ground", "mud_zone", "shallow_water")]
+position = Vector3(0, 0, 10)
+script = ExtResource("raid_ground_spawner")
+mud_zone = NodePath("../../NorthMudfield")
+shallow_water = NodePath("../../ShallowWater")
+spawn_effect_scene = ExtResource("raid_burst")
+spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")
+ground_clearance = 0.2
+
+[node name="Reward" type="Node" parent="Raid" node_paths=PackedStringArray("room", "stages")]
+script = ExtResource("raid_lockdown")
+room = NodePath("../..")
+stages = [NodePath("../Stage")]
+reward_chest_scene = ExtResource("raid_chest")
+reward_position = Vector3(0, 0.3, 12)
+victory_title = ""
 
 [editable path="Environment/BaseGround"]

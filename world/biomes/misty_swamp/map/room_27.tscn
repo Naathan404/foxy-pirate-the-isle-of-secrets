@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/avicennia_tree.tscn" id="harvest_avicennia"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/lumnitzera_tree.tscn" id="harvest_lumnitzera"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/harvestable_mangrove_tree.tscn" id="harvest_mangrove"]
+[ext_resource type="PackedScene" path="res://world/objects/treasure_chest.tscn" id="raid_chest"]
 
 [sub_resource type="Resource" id="Spawn_WestMushroom"]
 script = ExtResource("raid_spawn")
@@ -349,7 +350,7 @@ transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 8.25, 0.3, 21.75)
 [node name="Tree59" parent="Forest" index="55" unique_id=1802368106 instance=ExtResource("forest_melaleuca_small")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -0.75, 0.3, 21.75)
 
-[node name="GuardianPillar" parent="." index="7" unique_id=1226397955 instance=ExtResource("guardian_pillar")]
+[node name="GuardianPillar" parent="." index="7" unique_id=1226397955 node_paths=PackedStringArray("reward_marker", "lockdown_room") instance=ExtResource("guardian_pillar")]
 editor_description = "Survive nine timed waves approaching from the four cardinal directions."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2941122, 0)
 defense_seconds = 60.0
@@ -359,7 +360,10 @@ spawn_offsets = null
 spawn_interval_seconds = 6.0
 acquire_player_seconds = 0.25
 release_player_seconds = 0.25
-reward_scene = null
+reward_scene = ExtResource("raid_chest")
+reward_marker = NodePath("../RaidRewardPoint")
+lockdown_room = NodePath("..")
+completion_flag = &"misty_room_27_raid_cleared"
 show_status = true
 max_hp = 20.0
 
@@ -410,6 +414,9 @@ position = Vector3(7, 0.3, 17.5)
 
 [node name="Sonneratia02" parent="Harvestables" instance=ExtResource("harvest_sonneratia")]
 position = Vector3(-5.5, 0.3, 15)
+
+[node name="RaidRewardPoint" type="Marker3D" parent="."]
+position = Vector3(0, 0.3, -3)
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

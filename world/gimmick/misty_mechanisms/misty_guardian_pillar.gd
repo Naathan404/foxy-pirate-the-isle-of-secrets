@@ -23,6 +23,8 @@ const COMPLETION_COLOR := Color(1.0, 0.84, 0.30)
 @export_range(0.0, 2.0, 0.05, "suffix:s") var release_player_seconds: float = 0.25
 @export var reward_scene: PackedScene
 @export var reward_marker: Marker3D
+@export var lockdown_room: BaseRoom
+@export var completion_flag: StringName
 
 var _state: DefenseState = DefenseState.READY
 var _remaining: float = 0.0
@@ -31,6 +33,13 @@ var _spawn_index: int = 0
 var _attackers: Node3D
 
 @onready var _status: Label3D = $Status
+@onready var _game_manager := get_node("/root/GameManager")
+
+
+func _ready() -> void:
+	super()
+	if not completion_flag.is_empty() and _game_manager.has_story_flag(completion_flag):
+		_complete_defense.call_deferred(false)
 
 
 func _physics_process(delta: float) -> void:
@@ -77,11 +86,15 @@ func _finish_destroy() -> void:
 	_set_art_active(false)
 	_status.text = "Trụ vỡ — thử lại"
 	_clear_attackers()
+	if lockdown_room != null:
+		lockdown_room.set_exits_locked(false)
 	defense_failed.emit()
 
 
 func _start_defense() -> void:
 	_state = DefenseState.DEFENDING
+	if lockdown_room != null:
+		lockdown_room.set_exits_locked(true)
 	_remaining = defense_seconds
 	_spawn_clock = 0.0
 	_spawn_index = 0
@@ -142,13 +155,18 @@ func _reset_defense() -> void:
 	_status.text = "Đánh để bảo vệ"
 
 
-func _complete_defense() -> void:
+func _complete_defense(earned_now: bool = true) -> void:
 	_state = DefenseState.COMPLETED
-	_show_completion(COMPLETION_COLOR)
+	_show_completion(COMPLETION_COLOR, earned_now)
 	_clear_attackers()
 	_status.text = "Đã bảo vệ"
 	_spawn_reward(reward_scene, reward_marker)
-	defense_completed.emit()
+	if earned_now:
+		if not completion_flag.is_empty():
+			_game_manager.set_story_flag(completion_flag)
+		if lockdown_room != null:
+			lockdown_room.set_exits_locked(false)
+		defense_completed.emit()
 
 
 func _show_defense_status() -> void:

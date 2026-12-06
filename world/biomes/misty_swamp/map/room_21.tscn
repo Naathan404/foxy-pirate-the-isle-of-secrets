@@ -1,31 +1,30 @@
 [gd_scene format=3 uid="uid://dtykg3r3p641a"]
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/base_scenes/base_medium_room.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://world/gimmick/fog/ambient_fog_cloud.tscn" id="ambient_fog"]
+[ext_resource type="PackedScene" uid="uid://7np7lhniajm5" path="res://gameplay/enemies/mushroom/elite_mushroom.tscn" id="elite_mushroom"]
+[ext_resource type="PackedScene" uid="uid://dsdij5n1mx7mt" path="res://gameplay/enemies/firefly/firefly.tscn" id="firefly"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_large.tscn" id="forest_melaleuca_large"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_medium.tscn" id="forest_melaleuca_medium"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_small.tscn" id="forest_melaleuca_small"]
-[ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/wetland_set/misty_swamp_wetland_medium_07.tres" id="ground_variant"]
-[ext_resource type="PackedScene" path="res://world/gimmick/fog/ambient_fog_cloud.tscn" id="ambient_fog"]
-[ext_resource type="PackedScene" path="res://world/gimmick/mud/mud_zone.tscn" id="mud_zone"]
 [ext_resource type="PackedScene" path="res://world/gimmick/swamp_flora/gale_bulb.tscn" id="gale_bulb"]
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/sonneratia_tree.tscn" id="harvest_sonneratia"]
+[ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/wetland_set/misty_swamp_wetland_medium_07.tres" id="ground_variant"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/avicennia_tree.tscn" id="harvest_avicennia"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/lumnitzera_tree.tscn" id="harvest_lumnitzera"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/harvestable_mangrove_tree.tscn" id="harvest_mangrove"]
-
-[ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_sync_pillar.tscn" id="sync_pillar"]
-[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_raid_pillar.gd" id="raid_pillar"]
-[ext_resource type="Script" path="res://world/gimmick/raid/raid_stage.gd" id="raid_stage"]
-[ext_resource type="Script" path="res://world/gimmick/raid/raid_wave.gd" id="raid_wave"]
-[ext_resource type="Script" path="res://world/gimmick/raid/raid_spawn_spec.gd" id="raid_spawn_spec"]
-[ext_resource type="Script" path="res://world/gimmick/raid/raid_ground_spawner.gd" id="raid_ground_spawner"]
-[ext_resource type="Script" path="res://world/gimmick/raid/raid_lockdown.gd" id="raid_lockdown"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/sonneratia_tree.tscn" id="harvest_sonneratia"]
+[ext_resource type="PackedScene" path="res://world/gimmick/mud/mud_zone.tscn" id="mud_zone"]
+[ext_resource type="PackedScene" uid="uid://b5kdbd2ynvi15" path="res://gameplay/enemies/mushroom/mushroom.tscn" id="mushroom"]
 [ext_resource type="PackedScene" path="res://world/gimmick/raid/ground_burst_effect.tscn" id="raid_burst"]
-[ext_resource type="PackedScene" path="res://world/objects/treasure_chest.tscn" id="raid_chest"]
-[ext_resource type="PackedScene" path="res://gameplay/enemies/mushroom/mushroom.tscn" id="mushroom"]
-[ext_resource type="PackedScene" path="res://gameplay/enemies/mushroom/elite_mushroom.tscn" id="elite_mushroom"]
-[ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/venom_vine.tscn" id="venom_vine"]
-[ext_resource type="PackedScene" path="res://gameplay/enemies/firefly/firefly.tscn" id="firefly"]
+[ext_resource type="PackedScene" uid="uid://f5db4eqg3ocu" path="res://world/objects/treasure_chest.tscn" id="raid_chest"]
+[ext_resource type="Script" uid="uid://hmtwwikk5suy" path="res://world/gimmick/raid/raid_ground_spawner.gd" id="raid_ground_spawner"]
+[ext_resource type="Script" uid="uid://272oomdwm4lc" path="res://world/gimmick/raid/raid_lockdown.gd" id="raid_lockdown"]
+[ext_resource type="Script" uid="uid://vj56t7rsguwl" path="res://world/gimmick/misty_mechanisms/misty_raid_pillar.gd" id="raid_pillar"]
+[ext_resource type="Script" uid="uid://dqrqag8qre3v0" path="res://world/gimmick/raid/raid_spawn_spec.gd" id="raid_spawn_spec"]
+[ext_resource type="Script" uid="uid://c2clcd6fo53vh" path="res://world/gimmick/raid/raid_stage.gd" id="raid_stage"]
+[ext_resource type="Script" uid="uid://cr1twsj1rn8nt" path="res://world/gimmick/raid/raid_wave.gd" id="raid_wave"]
+[ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_sync_pillar.tscn" id="sync_pillar"]
+[ext_resource type="PackedScene" uid="uid://cs3ghcsvlo13v" path="res://gameplay/enemies/venom_vine/venom_vine.tscn" id="venom_vine"]
 
 [sub_resource type="Resource" id="Spawn_1_1"]
 script = ExtResource("raid_spawn_spec")
@@ -255,114 +254,114 @@ transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -1.2674, 0.25, -4.0645)
 [node name="Tree21" parent="Forest" index="26" unique_id=651795933 instance=ExtResource("forest_melaleuca_medium")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -7.2674, 0.25, 1.9355)
 
-[node name="Tree28" parent="Forest" instance=ExtResource("forest_melaleuca_small")]
-position = Vector3(-15.76743, 0.25, 9.93551)
+[node name="Tree28" parent="Forest" index="27" unique_id=1486338111 instance=ExtResource("forest_melaleuca_small")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -15.76743, 0.25, 9.93551)
 
-[node name="Tree29" parent="Forest" instance=ExtResource("forest_melaleuca_medium")]
-position = Vector3(-12.26743, 0.25, -11.5645)
+[node name="Tree29" parent="Forest" index="28" unique_id=1764019218 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -12.26743, 0.25, -11.5645)
 
-[node name="Tree30" parent="Forest" instance=ExtResource("forest_melaleuca_medium")]
-position = Vector3(-12.76743, 0.25, 8.4355)
+[node name="Tree30" parent="Forest" index="29" unique_id=899012479 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -12.76743, 0.25, 8.4355)
 
-[node name="Tree31" parent="Forest" instance=ExtResource("forest_melaleuca_large")]
-position = Vector3(12.23257, 0.25, -12.5645)
+[node name="Tree31" parent="Forest" index="30" unique_id=1170204170 instance=ExtResource("forest_melaleuca_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 12.23257, 0.25, -12.5645)
 
-[node name="Tree32" parent="Forest" instance=ExtResource("forest_melaleuca_medium")]
-position = Vector3(14.73257, 0.25, -9.0645)
+[node name="Tree32" parent="Forest" index="31" unique_id=1773316244 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 14.73257, 0.25, -9.0645)
 
-[node name="Tree33" parent="Forest" instance=ExtResource("forest_melaleuca_medium")]
-position = Vector3(4.73257, 0.25, 18.4355)
+[node name="Tree33" parent="Forest" index="32" unique_id=35850536 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 4.73257, 0.25, 18.4355)
 
-[node name="Tree34" parent="Forest" instance=ExtResource("forest_melaleuca_small")]
-position = Vector3(10.23257, 0.25, 14.9355)
+[node name="Tree34" parent="Forest" index="33" unique_id=540964439 instance=ExtResource("forest_melaleuca_small")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 10.23257, 0.25, 14.9355)
 
-[node name="Tree35" parent="Forest" instance=ExtResource("forest_melaleuca_medium")]
-position = Vector3(-8.26743, 0.25, 12.9355)
+[node name="Tree35" parent="Forest" index="34" unique_id=248815393 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -8.26743, 0.25, 12.9355)
 
-[node name="Tree36" parent="Forest" instance=ExtResource("forest_melaleuca_medium")]
-position = Vector3(13.73256, 0.25, -6.5645)
+[node name="Tree36" parent="Forest" index="35" unique_id=1281815323 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 13.73256, 0.25, -6.5645)
 
-[node name="Tree37" parent="Forest" instance=ExtResource("forest_melaleuca_small")]
-position = Vector3(-13.76743, 0.25, 11.4355)
+[node name="Tree37" parent="Forest" index="36" unique_id=395031825 instance=ExtResource("forest_melaleuca_small")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -13.76743, 0.25, 11.4355)
 
-[node name="Tree38" parent="Forest" instance=ExtResource("forest_melaleuca_medium")]
-position = Vector3(-8.76743, 0.25, 18.4355)
+[node name="Tree38" parent="Forest" index="37" unique_id=1949857474 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -8.76743, 0.25, 18.4355)
 
-[node name="Tree39" parent="Forest" instance=ExtResource("forest_melaleuca_medium")]
-position = Vector3(-14.76743, 0.25, -9.0645)
+[node name="Tree39" parent="Forest" index="38" unique_id=468402926 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -14.76743, 0.25, -9.0645)
 
-[node name="Tree40" parent="Forest" instance=ExtResource("forest_melaleuca_small")]
-position = Vector3(-11.76743, 0.25, 15.9355)
+[node name="Tree40" parent="Forest" index="39" unique_id=1855228628 instance=ExtResource("forest_melaleuca_small")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -11.76743, 0.25, 15.9355)
 
-[node name="AmbientFog" parent="." index="7" instance=ExtResource("ambient_fog")]
+[node name="AmbientFog" parent="." index="7" unique_id=2064889093 instance=ExtResource("ambient_fog")]
 fog_density = 0.65
 blind_only_inside_fog_zone = false
 
-[node name="Mudfield" parent="." index="8" instance=ExtResource("mud_zone")]
+[node name="Mudfield" parent="." index="8" unique_id=2111294302 instance=ExtResource("mud_zone")]
 editor_description = "Authored pools around three walkable pockets and the south approach."
-position = Vector3(0, 0.25, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 size = Vector2(2, 2)
-terrain_style = 1
 metaball_smoothness_meters = 0.65
 extra_circles = PackedVector3Array(-2, -13, 4.9, 5, -12, 5.4, 10, -8, 4.7, 12.5, -4, 3.2, 11.5, 5, 3.5, 8, 8, 5.1, 7, 13, 4.3, 3, 14, 2.7, -10.5, 11, 3.7, -11, 5, 4.8, -11, -1.5, 4.3, -12.5, -6, 2.7, -10.5, -13, 3, -1.4, -3, 4.7, 0.15, 4, 4, -5, 2, 2.7, 4, 3, 2.85, -7, -4.5, 1.55, -7.5, 15.25, 3.5, 12, 2.5, 4, -4.5, 5.5, 4.5, 1.5, -4.25, 4.5, 11.25, 10, 4.5, 3, 13.75, 4.25, -6, -14, 4)
+terrain_style = 1
 
-[node name="SpeedPlants" type="Node3D" parent="." index="9"]
+[node name="SpeedPlants" type="Node3D" parent="." index="9" unique_id=1908525545]
 
-[node name="SouthDryGaleBulb" parent="SpeedPlants" instance=ExtResource("gale_bulb")]
-position = Vector3(-3, 0.25, 11.75)
-speed_boost_duration_seconds = 6.0
+[node name="SouthDryGaleBulb" parent="SpeedPlants" index="0" unique_id=548073864 instance=ExtResource("gale_bulb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.25, 11.75)
+speed_boost_duration_seconds = 10.0
 speed_boost_multiplier = 1.0
 
-[node name="EastDryGaleBulb" parent="SpeedPlants" instance=ExtResource("gale_bulb")]
-position = Vector3(7, 0.25, -1)
-speed_boost_duration_seconds = 6.0
+[node name="EastDryGaleBulb" parent="SpeedPlants" index="1" unique_id=1059101293 instance=ExtResource("gale_bulb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.25, -1)
+speed_boost_duration_seconds = 10.0
 speed_boost_multiplier = 1.0
 
-[node name="NorthwestShallowGaleBulb" parent="SpeedPlants" instance=ExtResource("gale_bulb")]
-position = Vector3(-7, 0.25, -8)
-speed_boost_duration_seconds = 6.0
+[node name="NorthwestShallowGaleBulb" parent="SpeedPlants" index="2" unique_id=1235980023 instance=ExtResource("gale_bulb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.25, -8)
+speed_boost_duration_seconds = 10.0
 speed_boost_multiplier = 1.0
 
-[node name="Harvestables" type="Node3D" parent="."]
+[node name="Harvestables" type="Node3D" parent="." index="10" unique_id=1873520809]
 
-[node name="Sonneratia01" parent="Harvestables" instance=ExtResource("harvest_sonneratia")]
-position = Vector3(7, 0.3, -13)
+[node name="Sonneratia01" parent="Harvestables" index="0" unique_id=2065116795 instance=ExtResource("harvest_sonneratia")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.3, -13)
 
-[node name="Avicennia01" parent="Harvestables" instance=ExtResource("harvest_avicennia")]
-position = Vector3(-10, 0.3, 7.5)
+[node name="Avicennia01" parent="Harvestables" index="1" unique_id=1172778209 instance=ExtResource("harvest_avicennia")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.3, 7.5)
 
-[node name="Lumnitzera01" parent="Harvestables" instance=ExtResource("harvest_lumnitzera")]
-position = Vector3(8, 0.3, -4.5)
+[node name="Lumnitzera01" parent="Harvestables" index="2" unique_id=847323825 instance=ExtResource("harvest_lumnitzera")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.3, -4.5)
 
-[node name="Mangrove01" parent="Harvestables" instance=ExtResource("harvest_mangrove")]
-position = Vector3(-5.5, 0.3, 14.5)
+[node name="Mangrove01" parent="Harvestables" index="3" unique_id=2114993739 instance=ExtResource("harvest_mangrove")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -5.5, 0.3, 14.5)
 
-[node name="Sonneratia02" parent="Harvestables" instance=ExtResource("harvest_sonneratia")]
-position = Vector3(8.5, 0.3, -8)
+[node name="Sonneratia02" parent="Harvestables" index="4" unique_id=378572707 instance=ExtResource("harvest_sonneratia")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0.3, -8)
 
-[node name="SyncPillar" parent="." node_paths=PackedStringArray("stage") instance=ExtResource("sync_pillar")]
-position = Vector3(0, 0.25, 0)
+[node name="SyncPillar" parent="." index="11" unique_id=2045690968 node_paths=PackedStringArray("stage") instance=ExtResource("sync_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 script = ExtResource("raid_pillar")
-show_status = true
 stage = NodePath("../Raid/Stage")
+show_status = true
 
-[node name="Raid" type="Node3D" parent="."]
+[node name="Raid" type="Node3D" parent="." index="12" unique_id=2111452968]
 
-[node name="Stage" type="Node3D" parent="Raid" node_paths=PackedStringArray("spawner")]
+[node name="Stage" type="Node3D" parent="Raid" index="0" unique_id=1786461232 node_paths=PackedStringArray("spawner")]
 script = ExtResource("raid_stage")
 stage_id = &"misty_room_21_raid_cleared"
-locks_room = false
+locks_room = true
 manual_activation = true
 spawner = NodePath("../Spawner")
 waves = Array[ExtResource("raid_wave")]([SubResource("Wave_1"), SubResource("Wave_2")])
 
-[node name="Spawner" type="Node3D" parent="Raid" node_paths=PackedStringArray("spawn_ground")]
+[node name="Spawner" type="Node3D" parent="Raid" index="1" unique_id=459605518 node_paths=PackedStringArray("spawn_ground")]
 script = ExtResource("raid_ground_spawner")
 spawn_effect_scene = ExtResource("raid_burst")
 spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")
 ground_clearance = 0.2
 
-[node name="Reward" type="Node" parent="Raid" node_paths=PackedStringArray("room", "stages")]
+[node name="Reward" type="Node" parent="Raid" index="2" unique_id=180239374 node_paths=PackedStringArray("room", "stages")]
 script = ExtResource("raid_lockdown")
 room = NodePath("../..")
 stages = [NodePath("../Stage")]

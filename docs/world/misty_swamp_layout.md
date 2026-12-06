@@ -55,12 +55,16 @@ Chỉ các phòng có đường nối trên sơ đồ mới thông nhau, kể c�
 | Phòng | Cơ chế hiện tại |
 | --- | --- |
 | 21 — Gốc Cây Rỗng | Chém Trụ Đồng Bộ giữa phòng để gọi đợt đầu gồm 4 Nấm và 2 Dây Leo. Dọn hết để gọi đợt hai gồm 2 Nấm, 2 Nấm tinh anh, 1 Dây Leo và 1 Đom Đóm. Rương xuất hiện khi dọn xong đợt hai. Bùn phủ khoảng 80% sàn và ba Bông Bật Gió cho phép lội bùn, lướt bình thường trong 6 giây. |
-| 24 — Bãi Lau Ngập | Sương nền và bốn mảng bùn phủ khoảng 35% sàn. Giữa phòng và lối nối cửa bắc với cửa tây vẫn khô. |
-| 25 — Bến Nấm Độc | Sương dày phủ khu giao tranh. Ba Đèn Soi Sương tạo vùng nhìn quanh đèn. Chém Hạt Soi Sáng ở giữa để tạm thời nhìn xuyên sương tốt hơn. |
-| 26 — Vườn Rễ Siết | Bùn phủ khoảng 65% sàn, tập trung ở phía bắc. Khoảng đất khô phía nam nối đường tiếp cận hai cửa. |
+| 24 — Bãi Lau Ngập | Chém Trụ Đồng Bộ giữa phòng để bắt đầu bốn đợt quái. Đợt 1 có 2 Nấm và 1 Dây Leo. Đợt 2 có 2 Nấm và 1 Đom Đóm. Đợt 3 có 2 Nấm, 1 Dây Leo và 1 Đom Đóm. Đợt 4 có 1 Nấm tinh anh, 2 Đom Đóm và 1 Dây Leo. Dọn sạch từng đợt để sang đợt kế và nhận rương sau đợt cuối. Bốn mảng bùn chừa lối khô giữa cửa bắc và cửa tây. |
+| 25 — Bến Nấm Độc | Chém Trụ Đồng Bộ để gọi đợt đầu gồm 1 Nấm tinh anh và 2 Dây Leo. Dọn sạch để gọi đợt hai gồm 1 Nấm tinh anh, 1 Dây Leo tinh anh và 2 Đom Đóm. Rương xuất hiện sau đợt cuối. Ba Đèn Soi Sương và Hạt Soi Sáng giúp nhìn trong sương dày. |
+| 26 — Vườn Rễ Siết | Chém Trụ Đồng Bộ ở khoảng đất khô phía nam để bắt đầu năm đợt. Đợt 1 có 2 Nấm và 1 Dây Leo. Đợt 2 có 1 Nấm và 2 Dây Leo. Đợt 3 có 3 Dây Leo. Đợt 4 có 1 Nấm tinh anh. Đợt 5 có 2 Dây Leo tinh anh. Quái sinh trên đất khô, đợt sau chờ dọn hết đợt trước và rương xuất hiện sau đợt cuối. |
 | 27 — Đầm Rêu Cổ | Bảo vệ Trụ Hộ Mệnh 20 HP trong 60 giây. Chín đợt Nấm, Đom Đóm và Dây Leo tiến vào từ bốn hướng. Đợt đầu xuất hiện khi bật trụ, các đợt sau cách nhau 6 giây. Bốn đèn soi lối quái tiến vào và một đèn soi khu vực gần trụ. |
 
-Phòng 21 và 27 đã có đợt quái. Phòng 24, 25 và 26 đã dựng cơ chế địa hình hoặc tầm nhìn.
+Phòng 21 và 24–27 đã có đợt quái.
+
+Trong năm phòng này, chém trụ sẽ khóa mọi lối ra. Cửa mở khi rương thưởng xuất hiện.
+Nếu Foxy chết, lượt raid kết thúc theo luồng hồi sinh ở lửa trại. Ở phòng 27, nếu trụ vỡ
+trong khi Foxy còn sống, cửa mở lại. Khi trụ hồi, chém trụ để thử tiếp sẽ khóa cửa lần nữa.
 
 ## Phòng trung gian
 
@@ -176,9 +180,9 @@ Raid 28 nằm trên tuyến cuối; phòng 03 là điểm nghỉ và lưu trư�
 | 21 | Raid Gốc Cây Rỗng | Raid | (7, 0) | Nam: 31 | Sương nền và bùn phủ khoảng 80% nền. Ba Bông Bật Gió nằm ở các khoảng trống nhỏ, hai trên đất khô và một dưới nước nông. Mỗi cây cho 6 giây di chuyển qua bùn với tốc độ đi đất khô. | 10 |
 | 22 | Raid Ao Độc | Raid | (3, 3) | Bắc: 36 | Raid ngõ cụt của khu giữa; quay lại Ngã Rẽ Sương Đặc khi hoàn thành. | 23 |
 | 23 | Raid Cổ Thụ Độc | Raid | (2, 0) | Nam: 37 | Raid ngõ cụt của khu tây; phần thưởng khám phá tùy chọn. | 33 |
-| 24 | Raid Bãi Lau Ngập | Raid | (8, 4) | Bắc: 11; Tây: 41 | Sương nền, bốn mảng bùn phủ khoảng 35% nền và lối khô nối hai cửa. Dọn quái để nhận rương thưởng là phần giao tranh dự kiến. | 35 |
-| 25 | Raid Bến Nấm Độc | Raid | (6, 4) | Tây: 34; Nam: 42 | Sương dày ở khu giao tranh, ba Đèn Soi Sương cách đều và một Hạt Soi Sáng ở giữa. Dọn quái để nhận rương thưởng là phần giao tranh dự kiến. | 37 |
-| 26 | Raid Vườn Rễ Siết | Raid | (5, 1) | Nam: 04; Tây: 07 | Bùn phủ khoảng 65% nền, tập trung ở phía Bắc và lấn xuống theo các vạt cong. Khoảng đất trống phía Nam nối lối tiếp cận hai cửa. Dọn quái để nhận rương thưởng là phần giao tranh dự kiến. | 39 |
+| 24 | Raid Bãi Lau Ngập | Raid | (8, 4) | Bắc: 11; Tây: 41 | Sương nền, bốn mảng bùn phủ khoảng 35% nền và lối khô nối hai cửa. Chém Trụ Đồng Bộ để đấu bốn đợt quái và nhận rương sau đợt cuối. | 35 |
+| 25 | Raid Bến Nấm Độc | Raid | (6, 4) | Tây: 34; Nam: 42 | Sương dày ở khu giao tranh, ba Đèn Soi Sương và một Hạt Soi Sáng ở giữa. Chém Trụ Đồng Bộ để đấu hai đợt quái và nhận rương sau đợt cuối. | 37 |
+| 26 | Raid Vườn Rễ Siết | Raid | (5, 1) | Nam: 04; Tây: 07 | Bùn phủ khoảng 65% nền, tập trung ở phía bắc. Chém Trụ Đồng Bộ ở khoảng đất khô phía nam để đấu năm đợt quái và nhận rương sau đợt cuối. | 39 |
 | 27 | Raid Đầm Rêu Cổ | Raid | (5, 6) | Bắc: 06; Tây: 43 | Bảo vệ Trụ Hộ Mệnh 20 HP trong 60 giây. Chín đợt Nấm, Đom Đóm và Dây Leo xuất hiện cách nhau 6 giây, bắt đầu ngay khi bật trụ. Trong lượt thủ, trụ chỉ mất máu khi quái đánh. Bốn đèn soi các lối tiến quân. Đèn thứ năm ở tây bắc, cách trụ khoảng 5 m, soi riêng khu vực bảo vệ. | 41 |
 | 28 | Raid Bãi Đước Đổ | Raid | (-1, 3) | Đông: 39; Nam: 44 | Raid đi xuyên hai cửa; dự kiến đánh hết quái để nhận một rương thưởng, theo kiểu Coral Valley. Chưa dựng gameplay. | 43 |
 | 29 | Lối Rừng Ướt | Trung gian | (9, 3) | Đông: 00; Tây: 11 | Đoạn đường ngang qua rừng đầm lầy. | 01 |
