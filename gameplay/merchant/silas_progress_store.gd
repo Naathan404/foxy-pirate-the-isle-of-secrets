@@ -16,6 +16,7 @@ const SAVE_VERSION := 1
 
 var _met_silas := false
 var _bow_purchased := false
+var _welcome_charm_claimed := false
 var _shop_stock: MerchantCatalog
 var _stock_source: MerchantCatalog
 var _stock_random := RandomNumberGenerator.new()
@@ -117,6 +118,17 @@ func mark_met_silas() -> bool:
 	return save_progress()
 
 
+func has_claimed_welcome_charm() -> bool:
+	return _welcome_charm_claimed
+
+
+func mark_welcome_charm_claimed() -> bool:
+	if _welcome_charm_claimed:
+		return true
+	_welcome_charm_claimed = true
+	return save_progress()
+
+
 func mark_bow_purchased() -> bool:
 	if _bow_purchased:
 		return true
@@ -125,13 +137,18 @@ func mark_bow_purchased() -> bool:
 
 
 func get_save_data() -> Dictionary:
-	return {"met_silas": _met_silas, "bow_purchased": _bow_purchased}
+	return {
+		"met_silas": _met_silas,
+		"bow_purchased": _bow_purchased,
+		"welcome_charm_claimed": _welcome_charm_claimed,
+	}
 
 
 ## Expects data already checked by GameSaveSnapshot. Stock is rerolled on the next visit.
 func apply_save_data(saved: Dictionary) -> bool:
 	_met_silas = bool(saved.get("met_silas", false))
 	_bow_purchased = bool(saved.get("bow_purchased", false))
+	_welcome_charm_claimed = bool(saved.get("welcome_charm_claimed", false))
 	_clear_shop_stock()
 	return save_progress()
 
@@ -143,6 +160,7 @@ func reset_progress() -> bool:
 func load_progress() -> bool:
 	_met_silas = false
 	_bow_purchased = false
+	_welcome_charm_claimed = false
 	if not FileAccess.file_exists(save_path):
 		return true
 	var file := FileAccess.open(save_path, FileAccess.READ)
@@ -155,6 +173,7 @@ func load_progress() -> bool:
 		return false
 	_met_silas = bool(values.get(&"met_silas", false))
 	_bow_purchased = bool(values.get(&"bow_purchased", false))
+	_welcome_charm_claimed = bool(values.get(&"welcome_charm_claimed", false))
 	return true
 
 
@@ -168,6 +187,7 @@ func save_progress() -> bool:
 			&"version": SAVE_VERSION,
 			&"met_silas": _met_silas,
 			&"bow_purchased": _bow_purchased,
+			&"welcome_charm_claimed": _welcome_charm_claimed,
 		},
 		false
 	)

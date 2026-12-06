@@ -172,6 +172,8 @@ transform = Transform3D(0.995455, 0, 0, 0, 0, 1, 0, -1.265182, 0, 0.034864, 0, 0
 material_override = SubResource("ShaderMaterial_Ground")
 texture = ExtResource("6_8m7ht")
 
+[node name="StaticBody3D" parent="Environment/BaseGround" index="1" unique_id=822018133 groups=["footstep_grass"]]
+
 [node name="CollisionShape3D" parent="Environment/BaseGround/StaticBody3D" parent_id_path=PackedInt32Array(858705461, 822018133) index="0" unique_id=87426523]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.41596794, 0.753676)
 shape = ExtResource("7_ground_shape")

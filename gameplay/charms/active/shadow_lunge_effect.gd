@@ -29,16 +29,51 @@ var _struck: Dictionary[int, bool] = {}
 var _ghost_clock := 0.0
 var _saved_mask := 0
 var _hit_radius := 1.0
+var _aim_indicator: CharmDirectionIndicator
+var _is_aiming: bool = false
+
+
+func _ready() -> void:
+	set_physics_process(false)
+
+
+func activates_on_release() -> bool:
+	return true
+
+
+func on_input_pressed(context: CharmActivationContext) -> bool:
+	if _is_aiming:
+		return true
+	if not actor is CharacterBody3D:
+		return false
+	var parent := actor.get_parent() as Node3D
+	if not is_instance_valid(parent):
+		return false
+	_aim_indicator = CharmDirectionIndicator.spawn(
+		parent, actor, CharmVfx.SHADOW, _aim_direction(context)
+	)
+	_is_aiming = true
+	return true
+
+
+func on_input_held(context: CharmActivationContext, _delta: float) -> bool:
+	if not _is_aiming or not is_instance_valid(_aim_indicator):
+		return false
+	_aim_indicator.set_aim(_aim_direction(context))
+	return true
+
+
+func on_input_released(_context: CharmActivationContext) -> bool:
+	var should_activate := _is_aiming
+	_stop_aiming()
+	return should_activate
 
 
 func activate(context: CharmActivationContext) -> bool:
 	if not context.is_valid() or not actor is CharacterBody3D or not _begin_cast_lock():
 		return false
-	_direction = (
-		context.target_position - actor.global_position if context.has_target else context.direction
-	)
-	_direction.y = 0.0
-	_direction = _direction.normalized() if not _direction.is_zero_approx() else Vector3.BACK
+	_stop_aiming()
+	_direction = _aim_direction(context)
 	_remaining = definition.get_param_float(&"dash_distance_units")
 	var seconds := definition.get_param_float(&"travel_seconds")
 	_speed = _remaining / seconds
@@ -116,8 +151,12 @@ func _strike(target: Node3D) -> void:
 	var at := target.global_position + HEIGHT
 	var across := _direction.cross(Vector3.UP).normalized() * CUT_LENGTH_METERS * 0.5
 	CharmVfx.streak(
-		actor.get_parent(), at - across + _direction * 0.3, at + across - _direction * 0.3,
-		CharmVfx.SHADOW, CUT_WIDTH_METERS, 0.22
+		actor.get_parent(),
+		at - across + _direction * 0.3,
+		at + across - _direction * 0.3,
+		CharmVfx.SHADOW,
+		CUT_WIDTH_METERS,
+		0.22
 	)
 	CharmVfx.spawn(actor.get_parent(), at, CharmVfx.SHADOW, 0.9)
 	CharmFeel.local_hitstop(actor, null, target, 0.07)
@@ -153,6 +192,22 @@ func _camera_right() -> Vector3:
 	return camera.global_basis.x if is_instance_valid(camera) else Vector3.RIGHT
 
 
+func _aim_direction(context: CharmActivationContext) -> Vector3:
+	var direction := (
+		context.target_position - actor.global_position if context.has_target else context.direction
+	)
+	direction.y = 0.0
+	return direction.normalized() if not direction.is_zero_approx() else Vector3.BACK
+
+
+func _stop_aiming() -> void:
+	_is_aiming = false
+	if is_instance_valid(_aim_indicator):
+		_aim_indicator.hide()
+		_aim_indicator.queue_free()
+	_aim_indicator = null
+
+
 func _finish() -> void:
 	_remaining = 0.0
 	set_physics_process(false)
@@ -178,6 +233,7 @@ func _restore_mask() -> void:
 
 
 func cancel_active() -> void:
+	_stop_aiming()
 	_remaining = 0.0
 	set_physics_process(false)
 	_restore_mask()

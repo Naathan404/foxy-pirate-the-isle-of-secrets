@@ -465,6 +465,9 @@ Foxy gắn Tide Grapple vào socket Q, dạy dùng, rồi cho Foxy **móc thử 
 ### room_14 Vườn San Hô
 
 Phòng đặc biệt **Hermit Hollow**. Giữ: tài nguyên san hô ngẫu nhiên, 4 ốc mượn hồn đặt tay.
+Mỗi 2,5 s, ba mạch nước (`water_geyser`) xuất hiện đồng thời: một dưới chân Foxy, hai quanh
+Foxy trên nền đi được. Mỗi mạch báo trước 1,3 s trong vòng bán kính 1,7 m.
+Có thể dụ ốc vào vòng để geyser gây sát thương và choáng chúng.
 
 ### room_15 Bãi Chướng Ngại
 
@@ -540,6 +543,8 @@ Biển đỏ. Raid khóa cửa, nhưng người chơi có vũ khí: ba làn tri�
 một cần xả triều (`TideLever`) ở mép đảo. Đánh cần thì làn đó dâng ngay, sóng cuốn và làm choáng
 mọi quái trong làn, kể cả Foxy nếu đứng đó. Mỗi cần nạp lại sau một vòng triều. Đợt quái được
 đặt để dồn quái vào các làn.
+`FlatTide/EnemySpawner` tắt (`enemies_per_tide = 0`, `wave_chance = 0`): xả triều không sinh
+thêm quái. Toàn bộ quái của trận đến từ ba đợt `Raid/Spawner` bên dưới.
 
 | Đợt | Ý đồ | Quái |
 | --- | --- | --- |

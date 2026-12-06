@@ -159,6 +159,8 @@ Các script tại `ui/shared/` giữ tài nguyên được nhiều UI dùng lạ
 
 - `input_icons.gd`: ảnh phím/chuột và `with_key_images(text, height_pixels)` để đổi
   tag `[key=w]` thành ảnh BBCode đúng tỉ lệ.
+  Phím Q/E dùng `KEY_Q` / `KEY_E`, tag `[key=q]` / `[key=e]`; hiển thị binding thực tế
+  qua `binding_image()` hoặc `binding_hint()` để hỗ trợ đổi phím và fallback chữ.
 - `ui_fonts.gd`: font body/title, font viết tay gốc và font chữ hiệu ứng chiến đấu.
 - `ui_styles.gd`: theme menu, giấy thoại, bảng tên, icon tiếp tục, material silhouette
   và đường dẫn style Dialogic (giữ thời điểm nạp do nơi gọi quyết định).

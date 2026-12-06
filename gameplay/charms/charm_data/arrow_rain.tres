@@ -23,7 +23,7 @@ effect_params = {
 "flight_height_units": 5.0,
 "impact_activation_progress": 0.52,
 "impact_lifetime_seconds": 0.18,
-"impact_radius_units": 2.0,
+"impact_radius_units": 1.5,
 "projectile_count": 8,
 "projectile_length_units": 0.6,
 "projectile_speed": 12.0,

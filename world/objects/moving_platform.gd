@@ -8,6 +8,11 @@ signal destination_reached(at_end: bool)
 ## The platform came to rest at its Center marker (see `request_center`).
 signal center_reached
 
+const LEVER_SOUND := preload("res://assets/audio/world/lever_pull.wav")
+const LEVER_VOLUME_DB := -13.0
+const DOCK_SOUND := preload("res://assets/audio/world/platform_dock.wav")
+const DOCK_VOLUME_DB := -17.0
+
 @export_range(0.1, 30.0, 0.1, "suffix:m/s") var move_speed := 3.0
 ## Start at Center; each lever hit advances the four-step route.
 @export var center_stop_enabled: bool = false
@@ -97,6 +102,7 @@ func _physics_process(delta: float) -> void:
 	if platform.position.is_equal_approx(destination):
 		platform.position = destination
 		_moving = false
+		get_node("/root/AudioManager").play_sfx_3d(DOCK_SOUND, platform.global_position, DOCK_VOLUME_DB)
 		if _target_marker == _center_marker:
 			center_reached.emit()
 		else:
@@ -118,6 +124,9 @@ func receive_damage(damage: DamageContext) -> float:
 	if _lever_sprite != null:
 		_lever_sprite.stop()
 		_lever_sprite.play(&"active")
+		get_node("/root/AudioManager").play_sfx_3d(
+			LEVER_SOUND, _lever_sprite.global_position, LEVER_VOLUME_DB
+		)
 	return damage.amount_hp
 
 
@@ -249,3 +258,4 @@ func _advance_route_movement(distance_remaining: float) -> void:
 			if distance_remaining <= 0.0:
 				return
 	_moving = false
+	get_node("/root/AudioManager").play_sfx_3d(DOCK_SOUND, platform.global_position, DOCK_VOLUME_DB)

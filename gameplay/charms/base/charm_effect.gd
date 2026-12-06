@@ -82,6 +82,14 @@ func activate(_context: CharmActivationContext) -> bool:
 	return false
 
 
+func activates_on_release() -> bool:
+	return false
+
+
+func on_input_pressed(_context: CharmActivationContext) -> bool:
+	return false
+
+
 func on_input_held(_context: CharmActivationContext, _delta: float) -> bool:
 	return false
 

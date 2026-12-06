@@ -6,6 +6,9 @@ extends Node3D
 signal raised
 signal lowered
 
+const MOVE_SOUND := preload("res://assets/audio/world/boulder_gate.wav")
+const MOVE_VOLUME_DB := -15.0
+
 @export_range(0.5, 6.0, 0.1, "suffix:m") var buried_depth_meters: float = 3.0
 @export_range(0.1, 3.0, 0.05, "suffix:s") var travel_seconds: float = 0.6
 ## Delay between neighbouring boulders, so the gate closes as a ripple, not one block.
@@ -57,6 +60,7 @@ func set_open_immediately() -> void:
 
 func _travel(target_y: float, easing: Tween.EaseType, finished: Signal) -> void:
 	_kill_tween()
+	get_node("/root/AudioManager").play_sfx_3d(MOVE_SOUND, global_position, MOVE_VOLUME_DB)
 	_tween = create_tween().set_parallel()
 	for index in _boulders.size():
 		var step := _tween.tween_property(_boulders[index], "position:y", target_y, travel_seconds)

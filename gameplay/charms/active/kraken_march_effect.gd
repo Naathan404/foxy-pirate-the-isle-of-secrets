@@ -5,6 +5,8 @@ extends CharmEffect
 ## line then guards its ground. The effect owns damage and all summon lifetimes.
 
 const TENTACLE := preload("res://gameplay/charms/active/kraken_tentacle.tscn")
+const AIM_TELEGRAPH := preload("res://assets/vfx/aim_telegraph/Aim_Telegraph.tscn")
+const AIM_GROUND_CLEARANCE_METERS := 0.04
 const CRIMSON := Color("f7122f")
 const WINE := Color("63041c")
 const GROUND_PROBE_UP := 1.5
@@ -48,6 +50,12 @@ var _next_site := 0
 var _spawn_clock := 0.0
 var _direction := Vector3.BACK
 var _damage := 0.0
+var _aim_telegraph: AimTelegraph
+var _is_aiming: bool = false
+
+
+func _ready() -> void:
+	set_physics_process(false)
 
 
 func can_activate(context: CharmActivationContext) -> bool:
@@ -63,12 +71,48 @@ func can_activate(context: CharmActivationContext) -> bool:
 	)
 
 
+func activates_on_release() -> bool:
+	return true
+
+
+func on_input_pressed(context: CharmActivationContext) -> bool:
+	if _is_aiming:
+		return true
+	var parent := actor.get_parent() as Node3D
+	if not is_instance_valid(parent):
+		return false
+	_aim_telegraph = AIM_TELEGRAPH.instantiate() as AimTelegraph
+	if not is_instance_valid(_aim_telegraph):
+		return false
+	_aim_telegraph.length_scale = 1.0
+	_aim_telegraph.ground_height = AIM_GROUND_CLEARANCE_METERS
+	parent.add_child(_aim_telegraph)
+	_aim_telegraph.setup(actor, _aim_direction(context), definition.get_param_float(&"range_units"))
+	_aim_telegraph.set_aim(_aim_direction(context), 1.0)
+	_is_aiming = true
+	return true
+
+
+func on_input_held(context: CharmActivationContext, _delta: float) -> bool:
+	if not _is_aiming or not is_instance_valid(_aim_telegraph):
+		return false
+	_aim_telegraph.set_aim(_aim_direction(context), 1.0)
+	return true
+
+
+func on_input_released(_context: CharmActivationContext) -> bool:
+	var should_activate := _is_aiming
+	_stop_aiming()
+	return should_activate
+
+
 func activate(context: CharmActivationContext) -> bool:
 	if not can_activate(context):
 		return false
 	var sites := _build_sites(context)
 	if sites.is_empty() or not _begin_cast_lock():
 		return false
+	_stop_aiming()
 	_sites = sites
 	_direction = actor.global_position.direction_to(_sites.back())
 	_direction.y = 0.0
@@ -86,6 +130,21 @@ func activate(context: CharmActivationContext) -> bool:
 	CharmFeel.sound(actor, CharmFeel.WHOOSH_SOUND, actor.global_position, -8.0, 0.65)
 	set_physics_process(true)
 	return true
+
+
+func _aim_direction(context: CharmActivationContext) -> Vector3:
+	var direction := (
+		context.target_position - actor.global_position if context.has_target else context.direction
+	)
+	direction.y = 0.0
+	return direction.normalized() if not direction.is_zero_approx() else Vector3.BACK
+
+
+func _stop_aiming() -> void:
+	_is_aiming = false
+	if is_instance_valid(_aim_telegraph):
+		_aim_telegraph.queue_free()
+	_aim_telegraph = null
 
 
 func _build_sites(context: CharmActivationContext) -> Array[Vector3]:
@@ -392,11 +451,12 @@ func _shatter_props(at: Vector3, radius: float) -> void:
 
 func on_input_cancelled() -> void:
 	# Once released, the summons keep fighting while Foxy moves or dodges.
-	if _next_site == 0:
+	if _is_aiming or _next_site == 0:
 		cancel_active()
 
 
 func cancel_active() -> void:
+	_stop_aiming()
 	_stop_cast_animation()
 	set_physics_process(false)
 	if is_instance_valid(_fissure):

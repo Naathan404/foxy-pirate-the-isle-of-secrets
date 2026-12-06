@@ -105,7 +105,7 @@ script.
 
 | Thông số | Giá trị |
 | --- | --- |
-| Damage | 7 HP mỗi mục tiêu ở gần, giảm còn 60% ở cuối tầm; popup nhấn mạnh |
+| Damage | 12 HP mỗi mục tiêu ở gần, giảm còn 60% (7,2 HP) ở cuối tầm; popup nhấn mạnh |
 | Vùng | Nón 70°, tầm 5,5 (+0,45 cho bán kính hurtbox); tường chặn |
 | Stagger / knockback | Stagger × 4; knockback 3,4 × Forge, luôn đẩy ra xa Foxy |
 | Giật lùi | Rất mạnh: Foxy bị đẩy lùi 22 u/s trong 0,34 giây (khoảng 5 đơn vị); tường chặn, mép vực thì không |

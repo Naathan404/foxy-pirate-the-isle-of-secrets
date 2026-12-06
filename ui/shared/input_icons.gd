@@ -5,6 +5,8 @@ const KEY_W := preload("res://assets/ui/HUD_Fox/Keys/key_w.svg")
 const KEY_A := preload("res://assets/ui/HUD_Fox/Keys/key_a.svg")
 const KEY_S := preload("res://assets/ui/HUD_Fox/Keys/key_s.svg")
 const KEY_D := preload("res://assets/ui/HUD_Fox/Keys/key_d.svg")
+const KEY_Q := preload("res://assets/ui/HUD_Fox/Keys/key_q.svg")
+const KEY_E := preload("res://assets/ui/HUD_Fox/Keys/key_e.svg")
 const KEY_R := preload("res://assets/ui/HUD_Fox/Keys/key_r.svg")
 const KEY_M := preload("res://assets/ui/HUD_Fox/Keys/key_m.svg")
 const KEY_F := preload("res://assets/ui/HUD_Fox/Keys/key_f.svg")
@@ -23,6 +25,8 @@ const KEY_TEXTURES := {
 	"a": KEY_A,
 	"s": KEY_S,
 	"d": KEY_D,
+	"q": KEY_Q,
+	"e": KEY_E,
 	"r": KEY_R,
 	"m": KEY_M,
 	"f": KEY_F,

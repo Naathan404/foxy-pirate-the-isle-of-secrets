@@ -338,6 +338,8 @@ transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0
 shaded = true
 texture = ExtResource("pier_up")
 
+[node name="StaticBody3D" parent="Exits/UpPath" parent_id_path=PackedInt32Array(505451922) index="1" unique_id=2124921856 groups=["footstep_wood"]]
+
 [node name="CollisionShape3D" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="0" unique_id=1059153531]
 shape = SubResource("BoxShape3D_r1kgb")
 
@@ -381,6 +383,8 @@ transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -26.634293, -0.13826466, 0)
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 1, 0.116, 0)
 shaded = true
 texture = ExtResource("pier_left")
+
+[node name="StaticBody3D" parent="Exits/LeftPath" parent_id_path=PackedInt32Array(192273160) index="1" unique_id=2124921856 groups=["footstep_wood"]]
 
 [node name="CollisionShape3D" parent="Exits/LeftPath/StaticBody3D" parent_id_path=PackedInt32Array(192273160, 2124921856) index="0" unique_id=1059153531]
 shape = SubResource("BoxShape3D_5sriv")

@@ -8,6 +8,8 @@ const CHARM_ATTACK_SCENE = preload("res://gameplay/charms/active/tide_grapple_at
 
 var _execution: TideGrappleAttack
 var _cast_direction: Vector3 = Vector3.BACK
+var _aim_indicator: CharmDirectionIndicator
+var _is_aiming: bool = false
 
 
 func can_activate(context: CharmActivationContext) -> bool:
@@ -35,9 +37,38 @@ func can_activate(context: CharmActivationContext) -> bool:
 	return is_valid
 
 
+func activates_on_release() -> bool:
+	return true
+
+
+func on_input_pressed(context: CharmActivationContext) -> bool:
+	if _is_aiming:
+		return true
+	var parent := actor.get_parent() as Node3D
+	if not is_instance_valid(parent):
+		return false
+	_aim_indicator = CharmDirectionIndicator.spawn(parent, actor, CharmVfx.TIDE, context.direction)
+	_is_aiming = true
+	return true
+
+
+func on_input_held(context: CharmActivationContext, _delta: float) -> bool:
+	if not _is_aiming or not is_instance_valid(_aim_indicator):
+		return false
+	_aim_indicator.set_aim(context.direction)
+	return true
+
+
+func on_input_released(_context: CharmActivationContext) -> bool:
+	var should_activate := _is_aiming
+	_stop_aiming()
+	return should_activate
+
+
 func activate(context: CharmActivationContext) -> bool:
 	if not can_activate(context):
 		return false
+	_stop_aiming()
 	var execution := CHARM_ATTACK_SCENE.instantiate() as TideGrappleAttack
 	var parent := actor.get_parent()
 	if execution == null or not is_instance_valid(parent):
@@ -74,10 +105,19 @@ func on_unequipped() -> void:
 
 
 func cancel_active() -> void:
+	_stop_aiming()
 	_stop_cast_animation()
 	if is_instance_valid(_execution):
 		_execution.cancel()
 	_execution = null
+
+
+func _stop_aiming() -> void:
+	_is_aiming = false
+	if is_instance_valid(_aim_indicator):
+		_aim_indicator.hide()
+		_aim_indicator.queue_free()
+	_aim_indicator = null
 
 
 func _on_flight_phase_changed(phase: StringName, seconds: float) -> void:
