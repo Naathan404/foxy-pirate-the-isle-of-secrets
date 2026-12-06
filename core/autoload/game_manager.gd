@@ -732,7 +732,7 @@ func _preload_neighbors() -> void:
 ## Compiles the shaders of Foxy's and this room's enemy effects while the screen is covered.
 func _warm_up_enemy_effects(scene_path: String) -> void:
 	var warmup := load(EFFECT_WARMUP_PATH) as GDScript
-	var pending: Array = warmup.find_pending(scene_path)
+	var pending: Array = warmup.find_pending(scene_path, get_tree().current_scene)
 	if pending.is_empty() or not is_instance_valid(player):
 		return
 	# Compiling can take long even within one area, so say that the game is loading.

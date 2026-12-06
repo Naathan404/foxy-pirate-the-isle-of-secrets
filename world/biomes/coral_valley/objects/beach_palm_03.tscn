@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://c0y1euj63gk4x" path="res://world/objects/destructible_prop.tscn" id="1_gyuar"]
 [ext_resource type="Resource" uid="uid://os3iull80808" path="res://data/items/materials/coconut.tres" id="2_gyuar"]
-[ext_resource type="Texture2D" uid="uid://bhft4bg206q26" path="res://assets/sprites/biomes/beach/Coconut_Tree_Tall.png" id="3_gyuar"]
+[ext_resource type="Texture2D" uid="uid://bhft4bg206q26" path="res://assets/sprites/biomes/coral_valley/props/Coconut_Tree_Tall.png" id="3_gyuar"]
 [ext_resource type="Resource" path="res://data/items/materials/wood_log.tres" id="loot_material"]
 
 [ext_resource type="Script" path="res://gameplay/inventory/base_item.gd" id="loot_item_script"]

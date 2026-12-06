@@ -361,14 +361,40 @@ func _spawn_smoke(amount: int) -> void:
 
 
 func _spawn_fragments() -> void:
-	if not is_instance_valid(fragment_source) or fragments_scene == null or get_parent() == null:
+	if not is_instance_valid(fragment_source) or get_parent() == null:
+		return
+	_burst_fragments(get_parent(), fragment_source.global_position)
+
+
+func needs_break_preparation() -> bool:
+	return (
+		is_instance_valid(fragment_source)
+		and not DestructibleFragments.is_prepared(fragment_source, fragment_alpha_threshold)
+	)
+
+
+## Reads this prop's sprite alpha now, so breaking it later does not stall on decompression.
+func prepare_break_effects() -> void:
+	if is_instance_valid(fragment_source):
+		DestructibleFragments.prepare_source(fragment_source, fragment_alpha_threshold)
+
+
+## Draws this prop's fragment burst once under `parent`, without breaking the prop.
+## Used behind the loading screen to compile the fragment material.
+func preview_fragments(parent: Node3D) -> void:
+	if is_instance_valid(fragment_source):
+		_burst_fragments(parent, parent.global_position)
+
+
+func _burst_fragments(parent: Node, at: Vector3) -> void:
+	if fragments_scene == null:
 		return
 	var fragments := fragments_scene.instantiate() as DestructibleFragments
 	if fragments == null:
 		push_warning("DestructibleProp: fragments_scene must have a DestructibleFragments root")
 		return
-	get_parent().add_child(fragments)
-	fragments.global_position = fragment_source.global_position
+	parent.add_child(fragments)
+	fragments.global_position = at
 	var settings := FragmentSettings.new()
 	settings.count = fragment_count
 	settings.min_size = fragment_min_size
