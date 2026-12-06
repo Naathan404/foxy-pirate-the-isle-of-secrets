@@ -84,7 +84,31 @@ func _test_arrow_rain(
 	actor.aim_target = Vector3.RIGHT * 8.0
 	actor.has_aim_target = true
 	var expected_sp := actor.stamina.get_current_sp() - ARROW_RAIN.resource_cost
-	_assert_true(manager.activate_socket(CharmConstants.SocketId.Q), "activate Arrow Rain")
+	var aim_context := CharmActivationContext.new()
+	aim_context.actor = actor
+	aim_context.socket_id = CharmConstants.SocketId.Q
+	aim_context.target_position = actor.aim_target
+	aim_context.has_target = true
+	_assert_true(registry.input_pressed(CharmConstants.SocketId.Q, aim_context), "start Arrow aim")
+	_assert_near(
+		actor.stamina.get_current_sp(),
+		expected_sp + ARROW_RAIN.resource_cost,
+		"Arrow aim does not consume SP"
+	)
+	_assert_near(runtime.cooldown_remaining, 0.0, "Arrow aim does not start cooldown")
+	var indicator := effect.get("_aim_indicator") as CharmTargetIndicator
+	_assert_true(is_instance_valid(indicator), "Arrow aim displays target circle")
+	var surface := indicator.get_node("Surface") as MeshInstance3D
+	_assert_true(surface.global_basis.y.dot(Vector3.UP) > 0.99, "Arrow circle lies on ground")
+	aim_context.target_position = Vector3.RIGHT * 10.0
+	_assert_true(
+		registry.input_held(CharmConstants.SocketId.Q, aim_context, 0.016),
+		"Arrow aim tracks target"
+	)
+	_assert_near(indicator.global_position.x, 10.0, "Arrow circle follows aim point")
+	_assert_true(
+		registry.input_released(CharmConstants.SocketId.Q, aim_context), "release casts Arrow Rain"
+	)
 	_assert_near(actor.stamina.get_current_sp(), expected_sp, "Arrow cost consumed")
 	_assert_true(runtime.cooldown_remaining > 5.9, "Arrow cooldown started")
 	_assert_false(manager.activate_socket(CharmConstants.SocketId.Q), "Arrow cooldown rejects")

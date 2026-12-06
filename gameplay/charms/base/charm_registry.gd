@@ -189,11 +189,19 @@ func get_equipped(socket_id: int) -> CharmRuntime:
 
 
 func activate_socket(socket_id: int, context: CharmActivationContext) -> bool:
-	return input_pressed(socket_id, context)
+	return _activate_runtime(get_equipped(socket_id), context)
 
 
 func input_pressed(socket_id: int, context: CharmActivationContext) -> bool:
 	var runtime := get_equipped(socket_id)
+	if runtime != null and runtime.can_receive_input() and runtime.effect.activates_on_release():
+		if not _can_activate_runtime(runtime, context):
+			return false
+		return runtime.effect.on_input_pressed(context)
+	return _activate_runtime(runtime, context)
+
+
+func _can_activate_runtime(runtime: CharmRuntime, context: CharmActivationContext) -> bool:
 	if runtime == null or context == null or not runtime.can_receive_input():
 		return false
 	if context.actor is Player and (context.actor as Player).is_charm_casting():
@@ -209,6 +217,13 @@ func input_pressed(socket_id: int, context: CharmActivationContext) -> bool:
 	if cost > 0.0 and not _can_consume_resource(context.actor, cost):
 		_reject(runtime, CharmRuntime.REJECTED_COST)
 		return false
+	return true
+
+
+func _activate_runtime(runtime: CharmRuntime, context: CharmActivationContext) -> bool:
+	if not _can_activate_runtime(runtime, context):
+		return false
+	var cost := maxf(0.0, runtime.effect.get_activation_cost(context))
 	if not runtime.effect.activate(context):
 		return false
 	if cost > 0.0 and not _consume_resource(context.actor, cost):
@@ -238,7 +253,10 @@ func input_released(socket_id: int, context: CharmActivationContext) -> bool:
 	var runtime := get_equipped(socket_id)
 	if runtime == null or context == null or not runtime.can_receive_input():
 		return false
-	return runtime.effect.on_input_released(context)
+	var ready := runtime.effect.on_input_released(context)
+	if runtime.effect.activates_on_release() and ready:
+		return _activate_runtime(runtime, context)
+	return ready
 
 
 func input_cancelled() -> void:
