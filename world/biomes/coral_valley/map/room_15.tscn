@@ -223,8 +223,15 @@ transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -1, 
 shaded = true
 texture = ExtResource("pier_right")
 
+<<<<<<< HEAD
 [node name="CollisionShape3D" parent="Exits/RightPath/StaticBody3D" parent_id_path=PackedInt32Array(1048204863, 2124921856) index="0" unique_id=1059153531]
 shape = SubResource("BoxShape3D_u63ku")
+=======
+[node name="StaticBody3D" parent="Exits/RightPath" parent_id_path=PackedInt32Array(1048204863) index="1" unique_id=2124921856 groups=["footstep_wood"]]
+
+[node name="CollisionShape3D" parent="Exits/RightPath/StaticBody3D" index="0" unique_id=1059153531 parent_id_path=PackedInt32Array(1048204863, 2124921856)]
+shape = SubResource("BoxShape3D_right_floor")
+>>>>>>> 057d624d04faf83ac5137bd15eae4eaba12f7a96
 
 [node name="CollisionShape3D2" parent="Exits/RightPath/StaticBody3D" parent_id_path=PackedInt32Array(1048204863, 2124921856) index="1" unique_id=2046027508]
 shape = SubResource("BoxShape3D_r04f7")
@@ -240,8 +247,15 @@ transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 1, 0
 shaded = true
 texture = ExtResource("pier_left")
 
+<<<<<<< HEAD
 [node name="CollisionShape3D" parent="Exits/LeftPath/StaticBody3D" parent_id_path=PackedInt32Array(192273160, 2124921856) index="0" unique_id=1059153531]
 shape = SubResource("BoxShape3D_4dlp6")
+=======
+[node name="StaticBody3D" parent="Exits/LeftPath" parent_id_path=PackedInt32Array(192273160) index="1" unique_id=2124921856 groups=["footstep_wood"]]
+
+[node name="CollisionShape3D" parent="Exits/LeftPath/StaticBody3D" index="0" unique_id=1059153531 parent_id_path=PackedInt32Array(192273160, 2124921856)]
+shape = SubResource("BoxShape3D_left_floor")
+>>>>>>> 057d624d04faf83ac5137bd15eae4eaba12f7a96
 
 [node name="CollisionShape3D2" parent="Exits/LeftPath/StaticBody3D" parent_id_path=PackedInt32Array(192273160, 2124921856) index="1" unique_id=2046027508]
 shape = SubResource("BoxShape3D_oiife")

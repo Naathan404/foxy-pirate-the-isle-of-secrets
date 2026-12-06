@@ -167,7 +167,7 @@ points = PackedVector3Array(-1.750, 0.210, -4.975, -1.750, -0.600, -4.975, -1.75
 
 [node name="room_17" unique_id=301432710 instance=ExtResource("1_base")]
 open_exits = 3
-up_destination_scene = "res://world/biomes/coral_valley/map/room_02.tscn"
+up_destination_scene = "res://world/biomes/coral_valley/map/room_35.tscn"
 right_destination_scene = "res://world/biomes/coral_valley/map/room_18.tscn"
 editor_description = "Sunken Sandbar: a wide channel splits the island. At low tide a sandbar joins the halves; when the tide comes in the water covers it, the way closes and anyone still on it is washed ashore. Two crabs wait on the south half."
 
@@ -210,6 +210,8 @@ transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0
 shaded = true
 texture = ExtResource("pier_up")
 
+[node name="StaticBody3D" parent="Exits/UpPath" parent_id_path=PackedInt32Array(505451922) index="1" unique_id=2124921856 groups=["footstep_wood"]]
+
 [node name="CollisionShape3D" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="0" unique_id=1059153531]
 shape = SubResource("BoxShape3D_cdy5w")
 
@@ -217,7 +219,7 @@ shape = SubResource("BoxShape3D_cdy5w")
 shape = SubResource("BoxShape3D_jxb60")
 
 [node name="SceneChangeTrigger" parent="Exits/UpPath" parent_id_path=PackedInt32Array(505451922) index="2" unique_id=219025603]
-destination_scene = "res://world/biomes/coral_valley/map/room_02.tscn"
+destination_scene = "res://world/biomes/coral_valley/map/room_35.tscn"
 
 [node name="CollisionShape3D" parent="Exits/UpPath/SceneChangeTrigger" index="0" unique_id=482012259]
 shape = SubResource("BoxShape3D_2l20m")
@@ -226,6 +228,8 @@ shape = SubResource("BoxShape3D_2l20m")
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -1, 0.116, 0)
 shaded = true
 texture = ExtResource("pier_right")
+
+[node name="StaticBody3D" parent="Exits/RightPath" parent_id_path=PackedInt32Array(1048204863) index="1" unique_id=2124921856 groups=["footstep_wood"]]
 
 [node name="CollisionShape3D" parent="Exits/RightPath/StaticBody3D" parent_id_path=PackedInt32Array(1048204863, 2124921856) index="0" unique_id=1059153531]
 shape = SubResource("BoxShape3D_i6ria")

@@ -16,22 +16,36 @@ phía boss bị **Cổng Ngọc Triều** chặn tới khi người chơi đặt
 
 | Bệ thờ | Phòng | Cờ | Cách tới |
 | --- | --- | --- | --- |
-| Ngọc Dũng Khí | `room_16` | `coral_valley_pearl_courage` | Bệ trồi lên khi Raid của phòng được dọn. Charm Tide Grapple nằm trong rương thưởng Raid. |
+| Ngọc Dũng Khí | `room_16` | `coral_valley_pearl_courage` | Bệ trồi lên khi Raid của phòng được dọn. Charm Abyssal Whirlpool nằm trong rương thưởng Raid. |
 | Ngọc Trí Tuệ | `room_24` (ẩn) | `coral_valley_pearl_wit` | Dừng bệ quay của `23` đúng chỗ, móc qua mỏm đá cầu tàu sang `24` |
-| Ngọc Vực Sâu | `room_13` | `coral_valley_pearl_deep` | Ba cú Tide Grapple qua chuỗi đảo |
+| Ngọc Vực Sâu | `room_13` | `coral_valley_pearl_deep` | Dọn Raid dễ của phòng (nhận Tide Grapple), rồi ba cú Tide Grapple qua chuỗi đảo |
 | Ngọc Hàng Dạt | `room_25` | `coral_valley_pearl_wreckwash` | Góc tây nam xa nhất (`18 → 25`): bệ trồi lên khi Raid Đồn Hàng Dạt được dọn |
 | Ngọc Lò Rèn | `room_34` | `coral_valley_pearl_forge` | Góc bắc xa nhất (`11 → 32 → 33 → 34`): bệ trồi lên khi Raid Bãi Xỉ được dọn |
 
 Cả hai bệ mới đều tới được mà không cần qua cổng. Save đã mở cổng thì cổng vẫn mở; save đã dọn
 Raid `25` hoặc `34` từ trước sẽ thấy bệ đứng sẵn khi quay lại.
 
-Tide Grapple là chìa khóa giữa map: chỉ có trong rương thưởng Raid `room_16`
-(`raid_chest_tide_grapple.tscn`; nguồn dữ liệu `fixed_trial_reward`,
-không phải thưởng boss; đường tới `room_16` là `05 → 13 → 14 → 15`, đi bộ được hết), và cần cho `room_13`, `room_06` (đường
-tới boss), đảo rương `room_21` và lối ẩn `room_23` → `room_24`. Charm chỉ gắn được ở phòng an toàn,
+Tide Grapple là chìa khóa giữa map: chỉ có trong rương thưởng Raid dễ `room_13`
+(`raid_chest_tide_grapple.tscn`; nguồn dữ liệu `fixed_trial_reward`, không phải thưởng boss;
+`room_13` nằm ngay trên `05` nên người chơi nhận nó sớm), và cần cho chuỗi đảo của `room_13`,
+`room_06` (đường tới boss), đảo rương `room_21` và lối ẩn `room_23` → `room_24`. Các Charm cố
+định khác cũng theo nguồn `fixed_trial_reward`: Abyssal Whirlpool ở rương Raid `room_16`
+(`raid_chest_abyssal_whirlpool.tscn`) và Arrow Rain ở rương bí mật `room_24`; `room_16` đi bộ tới
+được qua `05 → 13 → 14 → 15`. Charm chỉ gắn được ở phòng an toàn,
 gần nhất là `room_05`.
 
 ## Trạng thái
+
+### Camera báo ngọc xuất hiện sau raid
+
+Ở room `16`, `25`, `34`, khi vừa dọn xong raid và bệ ngọc nổi lên, camera lia tới
+Tide Pearl. Camera chỉ bắt đầu sau khi bệ nổi xong hẳn: lia và zoom (thu FOV còn
+`0,68` lần) tới ngọc trong `0,7` giây, giữ `1` giây, rồi quay về vị trí theo Foxy và
+FOV cũ trong `0,65` giây. Các tham số nằm ở nhóm `Pearl Reveal Camera` trên `TrialAltar`.
+
+Chỉ tín hiệu thắng raid mới chạy nhịp camera này; load save hoặc quay lại phòng đã
+dọn không phát lại. Nhặt ngọc trong lúc camera đang lia sẽ kết thúc nhịp báo ngọc
+trước khi chuyển sang cảnh nhận ngọc. Rời scene cũng trả camera về chế độ theo Foxy.
 
 ### Nhận Ngọc Triều
 
@@ -54,8 +68,8 @@ và pause khi hoàn tất hoặc bị hủy do node rời scene. Việc lưu ra 
 - Mọi cờ nằm trong `GameManager.story_flags`: lưu cùng lượt chơi ở lửa trại, New Game xóa.
 - Ngọc trong túi đồ được lưu như mọi vật phẩm. Cờ của bệ ghi "đã lấy ngọc ở bệ này", nên bệ
   không cho ngọc lần hai.
-- Charm trong rương `room_16` không phải loot rơi một lần: loot rơi biến mất khi rời phòng, nên
-  chừng nào Foxy chưa sở hữu Tide Grapple, rương đã mở lại đặt nó ra mỗi lần vào phòng
+- Charm trong rương Raid `room_13`, `room_16` và rương `room_24` không phải loot rơi một lần: loot rơi biến mất khi rời phòng, nên
+  chừng nào Foxy chưa sở hữu Charm đó, rương đã mở lại đặt nó ra mỗi lần vào phòng
   (`TreasureChest` làm vậy với mọi charm có `chance = 1`). Rời phòng mà chưa nhặt cũng không mất.
 - Cổng mở rồi thì ở mọi lần vào sau, cửa đã mở sẵn.
 
@@ -99,5 +113,5 @@ và Nhật ký Thủy Triều.
 
 ## Kiểm tra
 
-Không có test tự động riêng. Khi sửa, chạy lại `check_raid.gd` cho `room_16`, và thử trong game:
+Không có test tự động riêng. Khi sửa, chạy lại `check_raid.gd` cho `room_13` và `room_16`, và thử trong game:
 lấy ngọc ở bệ, đặt ngọc ở `room_05` với 2 rồi 3 viên, phá vách `room_11`, vào lại các phòng đó.

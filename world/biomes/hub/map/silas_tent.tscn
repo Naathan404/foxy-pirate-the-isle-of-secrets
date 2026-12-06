@@ -2,8 +2,6 @@
 
 [ext_resource type="PackedScene" uid="uid://d28ts6bee173j" path="res://world/biomes/hub/base_scenes/base_medium_room.tscn" id="1_base"]
 [ext_resource type="PackedScene" uid="uid://dx0oj3lwunb0t" path="res://gameplay/npcs/silas/silas_npc.tscn" id="2_silas"]
-[ext_resource type="Resource" uid="uid://ch2ttumamq7po" path="res://data/items/consumables/small_healing_potion.tres" id="17_mr8ep"]
-[ext_resource type="Resource" uid="uid://55f3a575p2bm" path="res://data/items/consumables/small_stamina_potion.tres" id="18_vchrh"]
 [ext_resource type="Texture2D" uid="uid://dnghlsoigxclx" path="res://assets/sprites/buildings/merchant_tent.png" id="art_merchant_tent"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_1.tscn" id="cargo_1"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_2.tscn" id="cargo_2"]
@@ -251,53 +249,28 @@ flip_h = true
 
 [node name="SmuggledCargo1" parent="MarketDressing" index="33" unique_id=1306111320 instance=ExtResource("cargo_1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -6)
-gold_drop_chance = 0.03
 gold_min = 2
 gold_max = 3
-healing_drop_chance = 0.03
-stamina_drop_chance = 0.03
-healing_item = ExtResource("17_mr8ep")
-stamina_item = ExtResource("18_vchrh")
 
 [node name="SmuggledCargo2" parent="MarketDressing" index="34" unique_id=1931026395 instance=ExtResource("cargo_2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -5)
-gold_drop_chance = 0.03
 gold_min = 2
 gold_max = 3
-healing_drop_chance = 0.03
-stamina_drop_chance = 0.03
-healing_item = ExtResource("17_mr8ep")
-stamina_item = ExtResource("18_vchrh")
 
 [node name="SmuggledCargo3" parent="MarketDressing" index="35" unique_id=1674740370 instance=ExtResource("cargo_3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -8)
-gold_drop_chance = 0.03
 gold_min = 2
 gold_max = 3
-healing_drop_chance = 0.03
-stamina_drop_chance = 0.03
-healing_item = ExtResource("17_mr8ep")
-stamina_item = ExtResource("18_vchrh")
 
 [node name="SmuggledCargo4" parent="MarketDressing" index="36" unique_id=1566480766 instance=ExtResource("cargo_1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -8)
-gold_drop_chance = 0.03
 gold_min = 2
 gold_max = 3
-healing_drop_chance = 0.03
-stamina_drop_chance = 0.03
-healing_item = ExtResource("17_mr8ep")
-stamina_item = ExtResource("18_vchrh")
 
 [node name="SmuggledCargo5" parent="MarketDressing" index="37" unique_id=1955607332 instance=ExtResource("cargo_2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -6)
-gold_drop_chance = 0.03
 gold_min = 2
 gold_max = 3
-healing_drop_chance = 0.03
-stamina_drop_chance = 0.03
-healing_item = ExtResource("17_mr8ep")
-stamina_item = ExtResource("18_vchrh")
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

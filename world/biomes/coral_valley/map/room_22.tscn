@@ -20,7 +20,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/stone.tscn" id="lm_stone"]
 [ext_resource type="Texture2D" uid="uid://gy64enjv88tx" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_left.png" id="pier_left"]
 [ext_resource type="Texture2D" uid="uid://cvcfgrq3fwe6v" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_right.png" id="pier_right"]
-[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/raid_chest.tscn" id="raid_chest"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/raid_chest_healing.tscn" id="raid_chest"]
 [ext_resource type="Script" uid="uid://272oomdwm4lc" path="res://world/gimmick/raid/raid_lockdown.gd" id="raid_lockdown"]
 [ext_resource type="Script" uid="uid://dqrqag8qre3v0" path="res://world/gimmick/raid/raid_spawn_spec.gd" id="raid_spawn"]
 [ext_resource type="Script" uid="uid://c2clcd6fo53vh" path="res://world/gimmick/raid/raid_stage.gd" id="raid_stage"]
@@ -43,6 +43,10 @@
 [ext_resource type="PackedScene" path="res://world/effects/weather/storm_weather.tscn" id="gx_weather"]
 
 [ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_1.tscn" id="raid_supply_1"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_2.tscn" id="raid_supply_2"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_3.tscn" id="raid_supply_3"]
 
 [sub_resource type="Environment" id="Environment_gkaja"]
 resource_local_to_scene = true
@@ -427,6 +431,8 @@ transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -1, 
 shaded = true
 texture = ExtResource("pier_right")
 
+[node name="StaticBody3D" parent="Exits/RightPath" parent_id_path=PackedInt32Array(1048204863) index="1" unique_id=2124921856 groups=["footstep_wood"]]
+
 [node name="CollisionShape3D" parent="Exits/RightPath/StaticBody3D" parent_id_path=PackedInt32Array(1048204863, 2124921856) index="0" unique_id=1059153531]
 shape = SubResource("BoxShape3D_xuknt")
 
@@ -443,6 +449,8 @@ shape = SubResource("BoxShape3D_qi86q")
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 1, 0.116, 0)
 shaded = true
 texture = ExtResource("pier_left")
+
+[node name="StaticBody3D" parent="Exits/LeftPath" parent_id_path=PackedInt32Array(192273160) index="1" unique_id=2124921856 groups=["footstep_wood"]]
 
 [node name="CollisionShape3D" parent="Exits/LeftPath/StaticBody3D" parent_id_path=PackedInt32Array(192273160, 2124921856) index="0" unique_id=1059153531]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07182312, -0.38388157, -0.9540329)
@@ -680,3 +688,12 @@ quiet_after = NodePath("../Raid/Lockdown")
 [editable path="Environment/BaseGround"]
 [editable path="FlatTide"]
 [editable path="RoomAtmosphere"]
+
+[node name="RaidSupplies" type="Node3D" parent="."]
+editor_description = "Breakable supplies spread around the arena; keep exits, reward centre and spawn anchors clear."
+
+[node name="Crate1" parent="RaidSupplies" instance=ExtResource("raid_supply_1")]
+position = Vector3(-7, 0.252, 7)
+
+[node name="Crate2" parent="RaidSupplies" instance=ExtResource("raid_supply_2")]
+position = Vector3(7, 0.252, 7)

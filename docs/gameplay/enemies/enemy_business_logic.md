@@ -202,7 +202,9 @@ Crab thường được tạo khi khởi tạo. Hermit Crab và Barrel đồng b
 | `venom_vine/elite_venom_vine.gd` | Khởi đầu `Dormant` trên mặt đất, tắt hào quang Elite khi chui đất, **Bramble Pod Split**, **Thorny Snare** tím + hạt sáng tím (`0.28×`), **Smart Keep-Away Tunnel Relocate** không mô trượt trên đất (ẩn thân `1.25s + 2.65s`, nhảy xa `5.4–10.6m` qua `venom_vine_relocate_helper.gd`, đụn chấm & mô nhử chỉ trồi lên/tụt xuống theo `3` nấc HP `> 75%` / `40–75%` / `<= 40%`, trồi thật thấy Player phun độc ngay) và **Lightning Thorn Tendril** (`<= 50% HP`). |
 
 Elite Hermit Crab dùng hitbox gây damage 2,1 × 1,6 × 2,7 m, tâm cao 0,9 m
-và nhô về trước 0,45 m; hurtbox 3 × 2,1 × 2,7 m bám phần thân/vỏ. Query quét
+và nhô về trước 0,45 m; hurtbox 4,2 × 3 × 3,6 m, tâm cao 1,5 m, mở rộng vùng
+nhận sát thương quanh thân/vỏ. Elite stun 2,4 giây sau chuỗi lao (override
+`dash_stun_duration_seconds` trong scene elite); bản thường vẫn là 1,6 giây. Query quét
 cả bước di chuyển tiếp theo để tránh bỏ sót props khi lao nhanh. Lực hất dùng
 `EnemyBase.apply_external_push()` và không đổi HP/state của enemy bị hất.
 `DestructibleProp.break_from_impact()` dùng chung luồng vỡ, loot và signal

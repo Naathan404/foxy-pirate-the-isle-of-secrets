@@ -3,8 +3,6 @@
 [ext_resource type="PackedScene" uid="uid://2jqhf2ew8c63" path="res://world/biomes/coral_valley/base_scenes/base_small_room.tscn" id="1_base"]
 [ext_resource type="PackedScene" uid="uid://qo4omuklhuq2" path="res://world/biomes/base/base_ground.tscn" id="2_ground"]
 [ext_resource type="PackedScene" uid="uid://3r8ucw3r0gce" path="res://world/biomes/coral_valley/objects/pirate_flag.tscn" id="4_hny16"]
-[ext_resource type="Resource" uid="uid://ch2ttumamq7po" path="res://data/items/consumables/small_healing_potion.tres" id="38_ogn0v"]
-[ext_resource type="Resource" uid="uid://55f3a575p2bm" path="res://data/items/consumables/small_stamina_potion.tres" id="39_wfk51"]
 [ext_resource type="PackedScene" uid="uid://d2iseqdcsafil" path="res://world/effects/room_atmosphere.tscn" id="atmosphere"]
 [ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_1.tscn" id="dec0"]
@@ -332,7 +330,7 @@ script = ExtResource("platform_movement")
 route_marker_paths = Array[NodePath]([NodePath("Route/WestNorth"), NodePath("Route/EastNorth"), NodePath("Route/EastSouth"), NodePath("Route/WestSouth")])
 route_autoplay = true
 
-[node name="Platform" type="AnimatableBody3D" parent="FangNorth" index="0" unique_id=428806587]
+[node name="Platform" type="AnimatableBody3D" parent="FangNorth" index="0" unique_id=428806587 groups=["footstep_wood"]]
 
 [node name="Sprite3D" type="Sprite3D" parent="FangNorth/Platform" index="0" unique_id=1281327887]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.02, 0)
@@ -365,7 +363,7 @@ script = ExtResource("platform_movement")
 route_marker_paths = Array[NodePath]([NodePath("Route/EastSouth"), NodePath("Route/WestSouth"), NodePath("Route/WestNorth"), NodePath("Route/EastNorth")])
 route_autoplay = true
 
-[node name="Platform" type="AnimatableBody3D" parent="FangSouth" index="0" unique_id=1766307541]
+[node name="Platform" type="AnimatableBody3D" parent="FangSouth" index="0" unique_id=1766307541 groups=["footstep_wood"]]
 
 [node name="Sprite3D" type="Sprite3D" parent="FangSouth/Platform" index="0" unique_id=426293404]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.02, 0)
@@ -452,53 +450,28 @@ room = NodePath("..")
 
 [node name="Prop0" parent="ExpeditionProps" index="0" unique_id=1740169957 instance=ExtResource("dec0")]
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -9, 0.25, 8)
-gold_drop_chance = 0.4
 gold_min = 2
 gold_max = 3
-healing_drop_chance = 0.1
-stamina_drop_chance = 0.1
-healing_item = ExtResource("38_ogn0v")
-stamina_item = ExtResource("39_wfk51")
 
 [node name="Prop1" parent="ExpeditionProps" index="1" unique_id=177022416 instance=ExtResource("dec3")]
 transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, -11, 0.25, 7)
-gold_drop_chance = 0.4
 gold_min = 2
 gold_max = 3
-healing_drop_chance = 0.1
-stamina_drop_chance = 0.1
-healing_item = ExtResource("38_ogn0v")
-stamina_item = ExtResource("39_wfk51")
 
 [node name="Prop2" parent="ExpeditionProps" index="2" unique_id=1630051821 instance=ExtResource("dec4")]
 transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, 9, 0.25, -8)
-gold_drop_chance = 0.4
 gold_min = 2
 gold_max = 3
-healing_drop_chance = 0.1
-stamina_drop_chance = 0.1
-healing_item = ExtResource("38_ogn0v")
-stamina_item = ExtResource("39_wfk51")
 
 [node name="Prop3" parent="ExpeditionProps" index="3" unique_id=1983462159 instance=ExtResource("dec3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 0.25, 9)
-gold_drop_chance = 0.4
 gold_min = 2
 gold_max = 3
-healing_drop_chance = 0.1
-stamina_drop_chance = 0.1
-healing_item = ExtResource("38_ogn0v")
-stamina_item = ExtResource("39_wfk51")
 
 [node name="Prop4" parent="ExpeditionProps" index="4" unique_id=526865338 instance=ExtResource("dec4")]
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 48, 0.25, -10)
-gold_drop_chance = 0.4
 gold_min = 2
 gold_max = 3
-healing_drop_chance = 0.1
-stamina_drop_chance = 0.1
-healing_item = ExtResource("38_ogn0v")
-stamina_item = ExtResource("39_wfk51")
 
 [node name="FlatTide" parent="." index="15" unique_id=1040926578 node_paths=PackedStringArray("player", "zones") instance=ExtResource("ntide")]
 player = NodePath("../Foxy")

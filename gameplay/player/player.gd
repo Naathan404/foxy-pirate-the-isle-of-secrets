@@ -458,9 +458,6 @@ func _physics_process(delta: float) -> void:
 	):
 		chaos.advance(delta)
 
-	if OS.is_debug_build() and Input.is_action_just_pressed("test_hit"):
-		take_damage(1)
-
 	# State chọn vận tốc, Player chỉ di chuyển vật lý 1 lần mỗi frame
 	if dead:
 		set_horizontal_velocity(Vector3.ZERO)

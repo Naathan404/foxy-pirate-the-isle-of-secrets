@@ -2,8 +2,6 @@
 
 [ext_resource type="PackedScene" uid="uid://p0q25uhsjrb3" path="res://world/biomes/coral_valley/base_scenes/base_medium_room.tscn" id="1_base"]
 [ext_resource type="Shader" uid="uid://cql5r6tv66hni" path="res://world/components/arena_darkness.gdshader" id="4_c7t3r"]
-[ext_resource type="Resource" uid="uid://ch2ttumamq7po" path="res://data/items/consumables/small_healing_potion.tres" id="38_rx25n"]
-[ext_resource type="Resource" uid="uid://55f3a575p2bm" path="res://data/items/consumables/small_stamina_potion.tres" id="39_1de24"]
 [ext_resource type="PackedScene" uid="uid://d2iseqdcsafil" path="res://world/effects/room_atmosphere.tscn" id="atmosphere"]
 [ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_1.tscn" id="dec0"]
@@ -44,6 +42,10 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/campfire.tscn" id="redoubt_campfire"]
 
 [ext_resource type="Script" path="res://world/gimmick/raid/raid_campfire.gd" id="raid_campfire"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_1.tscn" id="raid_supply_1"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_2.tscn" id="raid_supply_2"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_3.tscn" id="raid_supply_3"]
 
 [sub_resource type="Environment" id="Environment_c7t3r"]
 resource_local_to_scene = true
@@ -500,23 +502,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.4, 0.1, 0)
 [node name="Prop0" parent="ExpeditionProps" index="0" unique_id=832724632 instance=ExtResource("dec0")]
 editor_description = "Beside the east rod: a strike there bursts it and scatters the supplies."
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 10.2, 0.25, 6.4)
-gold_drop_chance = 0.4
 gold_min = 2
 gold_max = 3
-healing_drop_chance = 0.25
-stamina_drop_chance = 0.1
-healing_item = ExtResource("38_rx25n")
-stamina_item = ExtResource("39_1de24")
 
 [node name="Prop2" parent="ExpeditionProps" index="1" unique_id=738556171 instance=ExtResource("dec2")]
 transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, -11.6, 0.25, -7.6)
-gold_drop_chance = 0.4
 gold_min = 2
 gold_max = 3
-healing_drop_chance = 0.15
-stamina_drop_chance = 0.1
-healing_item = ExtResource("38_rx25n")
-stamina_item = ExtResource("39_1de24")
 
 [node name="Weather" parent="." index="16" unique_id=1119004722 node_paths=PackedStringArray("storm", "sun") instance=ExtResource("weather")]
 storm = NodePath("../Storm")
@@ -559,3 +551,12 @@ campfire = NodePath("../RedoubtCamp")
 [editable path="Exits/LeftPath/SceneChangeTrigger"]
 [editable path="Environment/BaseGround"]
 [editable path="RoomAtmosphere"]
+
+[node name="RaidSupplies" type="Node3D" parent="."]
+editor_description = "Breakable supplies spread around the arena; keep exits, reward centre and spawn anchors clear."
+
+[node name="Crate1" parent="RaidSupplies" instance=ExtResource("raid_supply_1")]
+position = Vector3(-7, 0.252, 7)
+
+[node name="Crate2" parent="RaidSupplies" instance=ExtResource("raid_supply_2")]
+position = Vector3(7, 0.252, -7)

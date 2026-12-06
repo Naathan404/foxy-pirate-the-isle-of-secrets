@@ -21,6 +21,20 @@
 [ext_resource type="Texture2D" uid="uid://bn506p7vvxv1s" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_20_shore.png" id="shore_texture"]
 [ext_resource type="PackedScene" uid="uid://f5db4eqg3ocu" path="res://world/objects/treasure_chest.tscn" id="treasure_chest"]
 
+[ext_resource type="Script" path="res://world/objects/chest_item_drop.gd" id="healing_drop_type"]
+[ext_resource type="Resource" path="res://data/items/consumables/small_healing_potion.tres" id="healing_reward"]
+
+[ext_resource type="Resource" path="res://data/items/consumables/healing_potion.tres" id="large_healing_reward"]
+
+[sub_resource type="Resource" id="Drop_large_healing"]
+script = ExtResource("healing_drop_type")
+item = ExtResource("large_healing_reward")
+chance = 0.1
+
+[sub_resource type="Resource" id="Drop_small_healing"]
+script = ExtResource("healing_drop_type")
+item = ExtResource("healing_reward")
+
 [sub_resource type="Environment" id="Environment_tfdkb"]
 resource_local_to_scene = true
 background_mode = 1
@@ -330,6 +344,7 @@ editor_description = "Secret reward of the hidden reef."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -0.22071037, -1)
 gold_min = 20
 gold_max = 25
+item_drops = Array[ExtResource("healing_drop_type")]([SubResource("Drop_small_healing"), SubResource("Drop_large_healing")])
 
 [node name="EliteCrab" parent="." index="10" unique_id=87121919 instance=ExtResource("enemy_elite_crab")]
 editor_description = "Guards the chest from the north."

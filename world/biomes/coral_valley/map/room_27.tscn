@@ -1,8 +1,6 @@
 [gd_scene format=3 uid="uid://c78w8ft346lfg"]
 
 [ext_resource type="PackedScene" uid="uid://2jqhf2ew8c63" path="res://world/biomes/coral_valley/base_scenes/base_small_room.tscn" id="1_base"]
-[ext_resource type="Resource" uid="uid://ch2ttumamq7po" path="res://data/items/consumables/small_healing_potion.tres" id="31_iuc8a"]
-[ext_resource type="Resource" uid="uid://55f3a575p2bm" path="res://data/items/consumables/small_stamina_potion.tres" id="32_f7kjf"]
 [ext_resource type="PackedScene" uid="uid://d2iseqdcsafil" path="res://world/effects/room_atmosphere.tscn" id="atmosphere"]
 [ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_1.tscn" id="dec0"]
@@ -368,13 +366,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, 0.21, 8.6)
 [node name="Prop0" parent="ExpeditionProps" index="0" unique_id=500757066 instance=ExtResource("dec0")]
 editor_description = "Inside the rod's ring: the opening strike bursts it, previewing storm-broken cover."
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 6.8, 0.21, -4.2)
-gold_drop_chance = 0.6
 gold_min = 2
 gold_max = 4
-healing_drop_chance = 0.35
-stamina_drop_chance = 0.1
-healing_item = ExtResource("31_iuc8a")
-stamina_item = ExtResource("32_f7kjf")
 
 [node name="Storm" type="Node3D" parent="." index="13" unique_id=1682685303 node_paths=PackedStringArray("opening_rod")]
 script = ExtResource("storm_director")

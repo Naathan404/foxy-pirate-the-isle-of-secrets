@@ -14,8 +14,8 @@ charm_type = 0
 effect_scene = ExtResource("2_effect")
 resource_cost = 100.0
 cooldown_seconds = 6.0
-acquisition_source = &"merchant_or_enemy_drop"
-drop_chance = 0.05
+acquisition_source = &"fixed_trial_reward"
+drop_chance = 1.0
 tags = Array[StringName]([&"active", &"projectile"])
 effect_params = {
 "damage_percent": 2.0,
@@ -23,7 +23,7 @@ effect_params = {
 "flight_height_units": 5.0,
 "impact_activation_progress": 0.52,
 "impact_lifetime_seconds": 0.18,
-"impact_radius_units": 2.0,
+"impact_radius_units": 1.5,
 "projectile_count": 8,
 "projectile_length_units": 0.6,
 "projectile_speed": 12.0,

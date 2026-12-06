@@ -18,6 +18,7 @@ const EYE_RADIUS_METERS := 0.7
 ## A dragged prop only moves where there is ground this far below its next spot.
 const GROUND_PROBE_METERS := 3.0
 const RUMBLE_EVERY_SECONDS := 0.28
+const AIM_RADIUS_UNITS := 1.5
 
 var _zone: Area3D
 var _pull_vfx: CharmBlastVfx
@@ -28,6 +29,46 @@ var _rumble_clock: float = 0.0
 var _exploded: bool = false
 var _dragged_props: Array[DestructibleProp] = []
 var _cast_direction: Vector3 = Vector3.BACK
+var _aim_indicator: CharmTargetIndicator
+var _is_aiming: bool = false
+
+
+func _ready() -> void:
+	set_physics_process(false)
+
+
+func activates_on_release() -> bool:
+	return true
+
+
+func on_input_pressed(context: CharmActivationContext) -> bool:
+	if _is_aiming:
+		return true
+	if not context.has_target:
+		return false
+	var parent := actor.get_parent() as Node3D
+	if not is_instance_valid(parent):
+		return false
+	_aim_indicator = CharmTargetIndicator.spawn(parent, AIM_RADIUS_UNITS, WATER)
+	_aim_indicator.set_target_position(context.target_position)
+	_is_aiming = true
+	return true
+
+
+func on_input_held(context: CharmActivationContext, _delta: float) -> bool:
+	if not _is_aiming or not is_instance_valid(_aim_indicator):
+		return false
+	if context.has_target:
+		_aim_indicator.set_target_position(context.target_position)
+	else:
+		_aim_indicator.hide()
+	return true
+
+
+func on_input_released(context: CharmActivationContext) -> bool:
+	var should_activate := _is_aiming and context.has_target
+	_stop_aiming()
+	return should_activate
 
 
 func activate(context: CharmActivationContext) -> bool:
@@ -35,6 +76,7 @@ func activate(context: CharmActivationContext) -> bool:
 		return false
 	if not _begin_cast_lock():
 		return false
+	_stop_aiming()
 	var pull_radius := _pull_radius()
 	_zone = Area3D.new()
 	var shape := CollisionShape3D.new()
@@ -210,8 +252,16 @@ func _pull_radius() -> float:
 
 
 func cancel_active() -> void:
+	_stop_aiming()
 	_stop_cast_animation()
 	_clear_zone()
+
+
+func _stop_aiming() -> void:
+	_is_aiming = false
+	if is_instance_valid(_aim_indicator):
+		_aim_indicator.queue_free()
+	_aim_indicator = null
 
 
 func _clear_zone() -> void:

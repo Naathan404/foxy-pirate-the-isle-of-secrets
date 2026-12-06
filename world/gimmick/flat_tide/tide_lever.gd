@@ -7,6 +7,8 @@ extends StaticBody3D
 signal pulled
 
 const SPENT_TINT := Color(0.45, 0.5, 0.55, 1.0)
+const PULL_SOUND := preload("res://assets/audio/world/lever_pull.wav")
+const PULL_VOLUME_DB := -13.0
 
 @export var controller: FlatTideController
 ## The lane this lever floods; must be one of the controller's zones.
@@ -37,6 +39,9 @@ func receive_damage(damage: DamageContext) -> float:
 		return 0.0
 	_lever_sprite.stop()
 	_lever_sprite.play(&"active")
+	get_node("/root/AudioManager").play_sfx_3d(
+		PULL_SOUND, _lever_sprite.global_position, PULL_VOLUME_DB
+	)
 	pulled.emit()
 	return damage.amount_hp
 

@@ -21,6 +21,12 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
 [ext_resource type="Texture2D" uid="uid://b3pc2s1elykns" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_24_shore.png" id="shore_texture"]
 [ext_resource type="PackedScene" uid="uid://f5db4eqg3ocu" path="res://world/objects/treasure_chest.tscn" id="treasure_chest"]
+[ext_resource type="Script" path="res://world/objects/chest_item_drop.gd" id="chest_drop"]
+[ext_resource type="Resource" path="res://data/items/charms/arrow_rain.tres" id="arrow_rain_item"]
+
+[sub_resource type="Resource" id="Drop_arrow_rain"]
+script = ExtResource("chest_drop")
+item = ExtResource("arrow_rain_item")
 
 [sub_resource type="Environment" id="Environment_2tj51"]
 resource_local_to_scene = true
@@ -271,11 +277,16 @@ transform = Transform3D(2.2, 0, 0, 0, 2.2, 0, 0, 0, 2.2, 4.735551, 0.073829174, 
 ground_shadow = true
 
 [node name="TreasureChest" parent="." index="7" unique_id=1825000 instance=ExtResource("treasure_chest")]
-editor_description = "Secret reward on the east islet, reachable only with the Tide Grapple."
+editor_description = "Secret reward on the east islet, reachable only with the Tide Grapple: gold and the Arrow Rain Charm (laid out again on every visit until Foxy owns it)."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 0.252, -3.9404807)
 gold_min = 20
+<<<<<<< HEAD
 gold_max = 30
 item_drops = Array[ExtResource("chest_item_drop")]([SubResource("Drop_kraken_march")])
+=======
+gold_max = 25
+item_drops = Array[ExtResource("chest_drop")]([SubResource("Drop_arrow_rain")])
+>>>>>>> 057d624d04faf83ac5137bd15eae4eaba12f7a96
 
 [node name="RoomAtmosphere" parent="." index="8" unique_id=1825100 instance=ExtResource("atmosphere")]
 

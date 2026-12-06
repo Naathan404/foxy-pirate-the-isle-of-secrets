@@ -5,6 +5,41 @@ chơi của các phòng cũ. Mỗi phòng có nền cát bake riêng (`.claude/s
 scripts/layouts/room_XX.json`), dấu ấn riêng và một ý đồ chơi chưa phòng nào dùng. Cơ chế dùng
 chung (sét, khe xỉ, thời tiết, bè) mô tả ở [Sét, khe xỉ, thời tiết và bè](../systems/storm_hazards.md).
 
+## Crate tiếp tế và loot
+
+`CargoProp` (các scene `cargo_1`, `cargo_2`, `cargo_3`) chọn đúng một kết quả mỗi
+lần bị phá, thay cho các lượt roll độc lập trước đây. `loot_weights` trong
+`world/objects/cargo_prop.gd` là cấu hình chung; mặc định tổng trọng số bằng 100:
+
+| Phần thưởng | Tỉ lệ |
+| --- | --- |
+| Healing Potion lớn | 5% |
+| Small Healing Potion | 10% |
+| Stamina Potion lớn | 3% |
+| Small Stamina Potion | 7% |
+| Wooden Arrow | 15% |
+| Shotgun Shell | 10% |
+| Vàng | 35% |
+| Không có loot | 15% |
+
+Mỗi loại vật phẩm rơi 1 món theo `drop_quantity` mặc định. Vàng dùng `gold_min` và
+`gold_max` của từng crate (mặc định 2–3). Đổi bảng crate không đổi loot rương thưởng.
+Các crate có sẵn, kể cả tại Silas Tent/chợ đen, đều dùng bảng chung này.
+
+Bổ sung nhóm `RaidSupplies` ở các raid khó, đặt quanh đấu trường thay vì giữa
+đường ra vào, điểm thưởng hoặc tọa độ quái trồi lên:
+
+| Room | Crate bổ sung |
+| --- | --- |
+| `16` | 4 |
+| `22` | 2 |
+| `25` | 2 |
+| `28` | 2 |
+| `31` | 3 |
+| `34` | 2 |
+
+Crate mới dùng cơ chế phá và ghi nhớ trạng thái đồ vật hiện có của phòng.
+
 ## Kết nối
 
 Mọi mũi tên dưới đây đều đi hai chiều. Tuyến mới có sáu điểm nối vào map cũ:

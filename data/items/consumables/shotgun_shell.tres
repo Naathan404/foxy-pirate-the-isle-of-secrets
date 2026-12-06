@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="BaseItem" format=3]
+[gd_resource type="Resource" script_class="BaseItem" format=3 uid="uid://dd5bk4tojrjr3"]
 
 [ext_resource type="Script" uid="uid://ctgfs8oma6tdq" path="res://gameplay/inventory/base_item.gd" id="1_item"]
-[ext_resource type="Texture2D" path="res://assets/sprites/items/shotgun_shells.png" id="2_icon"]
+[ext_resource type="Texture2D" uid="uid://ba6o8l7y727hs" path="res://assets/sprites/items/shotgun_shells.png" id="2_icon"]
 
 [resource]
 script = ExtResource("1_item")
@@ -9,4 +9,4 @@ item_id = "shotgun_shell"
 display_name = "Shotgun Shell"
 icon = ExtResource("2_icon")
 description = "Red paper shell packed with black powder and lead shot. The Shotgun loads four at a time and spends one per blast."
-max_stack = 99
+max_stack = 20

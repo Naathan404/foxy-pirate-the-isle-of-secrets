@@ -13,6 +13,9 @@ const MENU_SOUNDS: Array[AudioStream] = [
 ]
 const MENU_VOLUME_DB: Array[float] = [-22.0, -15.0, -17.0, -15.0]
 const MENU_FOCUS_INTERVAL_MSEC := 85
+const COIN_PICKUP_SOUND := preload("res://assets/audio/foley/coin_pickup.wav")
+const COIN_PICKUP_VOLUME_DB := -16.0
+const COIN_PICKUP_INTERVAL_MSEC := 160
 const DIALOGUE_VOLUME_DB := -15.0
 const PICO_VOLUME_DB := -23.0
 const PICO_INTERVAL_MSEC := 650
@@ -45,6 +48,7 @@ var _next_spatial: int = 0
 var _next_ui: int = 0
 var _soundscape := SOUNDSCAPE.new()
 var _next_focus_sound_msec: int = 0
+var _next_coin_pickup_msec: int = 0
 var _speech := AudioStreamPlayer.new()
 var _speech_owner: Node
 var _last_speech_take: AudioStream
@@ -132,6 +136,7 @@ func stop_all_sfx() -> void:
 	_next_sfx = 0
 	_next_spatial = 0
 	_next_ui = 0
+	_next_coin_pickup_msec = 0
 	_clear_dialogue_cue()
 
 
@@ -142,6 +147,15 @@ func play_menu_cue(cue: MenuCue) -> void:
 			return
 		_next_focus_sound_msec = now + MENU_FOCUS_INTERVAL_MSEC
 	play_ui(MENU_SOUNDS[cue], MENU_VOLUME_DB[cue])
+
+
+func play_coin_pickup() -> void:
+	var now := Time.get_ticks_msec()
+	if get_tree().paused or now < _next_coin_pickup_msec:
+		return
+	# One chest can send a whole group of coins to Foxy in the same physics tick.
+	_next_coin_pickup_msec = now + COIN_PICKUP_INTERVAL_MSEC
+	play_sfx(COIN_PICKUP_SOUND, COIN_PICKUP_VOLUME_DB, randf_range(0.96, 1.06))
 
 
 func bind_menu_focus(button: BaseButton) -> void:

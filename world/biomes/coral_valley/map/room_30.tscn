@@ -1,8 +1,6 @@
 [gd_scene format=3 uid="uid://q4f41uitjcrk"]
 
 [ext_resource type="PackedScene" uid="uid://2jqhf2ew8c63" path="res://world/biomes/coral_valley/base_scenes/base_small_room.tscn" id="1_base"]
-[ext_resource type="Resource" uid="uid://ch2ttumamq7po" path="res://data/items/consumables/small_healing_potion.tres" id="26_wkgop"]
-[ext_resource type="Resource" uid="uid://55f3a575p2bm" path="res://data/items/consumables/small_stamina_potion.tres" id="27_06jx2"]
 [ext_resource type="PackedScene" uid="uid://d2iseqdcsafil" path="res://world/effects/room_atmosphere.tscn" id="atmosphere"]
 [ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_1.tscn" id="dec0"]
@@ -404,75 +402,40 @@ minimum_player_distance = 4.0
 [node name="Crate0" parent="ExpeditionProps" index="0" unique_id=1318823337 instance=ExtResource("dec0")]
 editor_description = "North-west cover pair."
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -6.2, 0.25, -3.8)
-gold_drop_chance = 0.35
 gold_min = 1
 gold_max = 3
-healing_drop_chance = 0.12
-stamina_drop_chance = 0.08
-healing_item = ExtResource("26_wkgop")
-stamina_item = ExtResource("27_06jx2")
 
 [node name="Crate1" parent="ExpeditionProps" index="1" unique_id=335288956 instance=ExtResource("dec1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.25, -4.8)
-gold_drop_chance = 0.35
 gold_min = 1
 gold_max = 3
-healing_drop_chance = 0.12
-stamina_drop_chance = 0.08
-healing_item = ExtResource("26_wkgop")
-stamina_item = ExtResource("27_06jx2")
 
 [node name="Crate2" parent="ExpeditionProps" index="2" unique_id=1208797679 instance=ExtResource("dec2")]
 editor_description = "North-east cover pair."
 transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, 5, 0.25, -3.6)
-gold_drop_chance = 0.35
 gold_min = 1
 gold_max = 3
-healing_drop_chance = 0.12
-stamina_drop_chance = 0.08
-healing_item = ExtResource("26_wkgop")
-stamina_item = ExtResource("27_06jx2")
 
 [node name="Crate3" parent="ExpeditionProps" index="3" unique_id=1852168414 instance=ExtResource("dec0")]
 transform = Transform3D(0.95, 0, 0, 0, 0.95, 0, 0, 0, 0.95, 6.9, 0.25, -4.6)
-gold_drop_chance = 0.35
 gold_min = 1
 gold_max = 3
-healing_drop_chance = 0.12
-stamina_drop_chance = 0.08
-healing_item = ExtResource("26_wkgop")
-stamina_item = ExtResource("27_06jx2")
 
 [node name="Crate4" parent="ExpeditionProps" index="4" unique_id=1358980105 instance=ExtResource("dec1")]
 editor_description = "Southern cover line facing the second wave."
 transform = Transform3D(0.95, 0, 0, 0, 0.95, 0, 0, 0, 0.95, -3.6, 0.25, 4.2)
-gold_drop_chance = 0.35
 gold_min = 1
 gold_max = 3
-healing_drop_chance = 0.12
-stamina_drop_chance = 0.08
-healing_item = ExtResource("26_wkgop")
-stamina_item = ExtResource("27_06jx2")
 
 [node name="Crate5" parent="ExpeditionProps" index="5" unique_id=524922413 instance=ExtResource("dec2")]
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0.2, 0.25, 4.8)
-gold_drop_chance = 0.35
 gold_min = 1
 gold_max = 3
-healing_drop_chance = 0.12
-stamina_drop_chance = 0.08
-healing_item = ExtResource("26_wkgop")
-stamina_item = ExtResource("27_06jx2")
 
 [node name="Crate6" parent="ExpeditionProps" index="6" unique_id=1744207596 instance=ExtResource("dec0")]
 transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, 3.8, 0.25, 4)
-gold_drop_chance = 0.35
 gold_min = 1
 gold_max = 3
-healing_drop_chance = 0.12
-stamina_drop_chance = 0.08
-healing_item = ExtResource("26_wkgop")
-stamina_item = ExtResource("27_06jx2")
 
 [node name="Storm" type="Node3D" parent="." index="9" unique_id=287363283 node_paths=PackedStringArray("stage")]
 editor_description = "Runs while the ambush fights: pairs of rings around Foxy that burst any crate inside them."
