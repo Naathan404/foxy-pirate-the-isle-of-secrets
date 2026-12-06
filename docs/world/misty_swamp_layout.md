@@ -50,6 +50,18 @@ Chỉ các phòng có đường nối trên sơ đồ mới thông nhau, kể c�
 | 27 | 06 ↔ **27 Raid** ↔ **43 Trung gian** ↔ 38 |
 | 28 | 39 ↔ **28 Raid** ↔ **44 Trung gian** ↔ 14 |
 
+### Cơ chế của năm phòng Raid đã dựng
+
+| Phòng | Cơ chế hiện tại |
+| --- | --- |
+| 21 — Gốc Cây Rỗng | Chém Trụ Đồng Bộ giữa phòng để gọi đợt đầu gồm 4 Nấm và 2 Dây Leo. Dọn hết để gọi đợt hai gồm 2 Nấm, 2 Nấm tinh anh, 1 Dây Leo và 1 Đom Đóm. Rương xuất hiện khi dọn xong đợt hai. Bùn phủ khoảng 80% sàn và ba Bông Bật Gió cho phép lội bùn, lướt bình thường trong 6 giây. |
+| 24 — Bãi Lau Ngập | Sương nền và bốn mảng bùn phủ khoảng 35% sàn. Giữa phòng và lối nối cửa bắc với cửa tây vẫn khô. |
+| 25 — Bến Nấm Độc | Sương dày phủ khu giao tranh. Ba Đèn Soi Sương tạo vùng nhìn quanh đèn. Chém Hạt Soi Sáng ở giữa để tạm thời nhìn xuyên sương tốt hơn. |
+| 26 — Vườn Rễ Siết | Bùn phủ khoảng 65% sàn, tập trung ở phía bắc. Khoảng đất khô phía nam nối đường tiếp cận hai cửa. |
+| 27 — Đầm Rêu Cổ | Bảo vệ Trụ Hộ Mệnh 20 HP trong 60 giây. Chín đợt Nấm, Đom Đóm và Dây Leo tiến vào từ bốn hướng. Đợt đầu xuất hiện khi bật trụ, các đợt sau cách nhau 6 giây. Bốn đèn soi lối quái tiến vào và một đèn soi khu vực gần trụ. |
+
+Phòng 21 và 27 đã có đợt quái. Phòng 24, 25 và 26 đã dựng cơ chế địa hình hoặc tầm nhìn.
+
 ## Phòng trung gian
 
 Phòng trung gian **không có một nội dung gameplay riêng bắt buộc** như Raid,
