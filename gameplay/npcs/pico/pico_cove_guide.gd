@@ -260,8 +260,8 @@ func _welcome() -> void:
 		[
 			"Made it! Welcome to Castaway Cove, rookie. Or what the curse left of it.",
 			(
-				"This was the beating heart of the island once. Forges, merchants, waystones. "
-				+ "Then the cursed fog rolled in and broke it all."
+				"Dry ground and a fire. Better lodgings than that beach, eh? "
+				+ "Mind the ruins. The Cove needs a fair bit of work."
 			),
 			(
 				"First thing any sailor learns: find a fire. See the campfire on the plaza? "
@@ -466,12 +466,12 @@ func _wait_and_tour() -> void:
 	pico.face_toward(_player.global_position)
 	await _say_while_teaching(
 		[
-			"The cursed fog broke this island one piece at a time. We'll mend it the same way.",
+			"One sound pillar. That's a start. Don't expect the rest to mend itself, rookie.",
 			(
 				"Gather what you find out there, come home and rebuild. Every pillar you raise "
 				+ "pushes the fog back and opens a new road."
 			),
-			"Coral Valley first. Go find what you came for, and bring this island back to life.",
+			"Coral Valley first. Chase your treasure, but keep this Cove fit to come home to.",
 			"I'll be around, rookie. Someone has to keep you from becoming driftwood again!",
 		]
 	)

@@ -3,10 +3,19 @@ extends BaseNpc
 
 ## A stationary merchant who opens for dialogue and closes after the shop farewell.
 
-enum DialogueIntent { NONE, OPEN_FIRST_SHOP, OPEN_RETURNING_SHOP, CLOSE }
+enum DialogueIntent {
+	NONE,
+	OPEN_FIRST_SHOP,
+	OPEN_RETURNING_SHOP,
+	OFFER_WELCOME_CHARM,
+	EXPLAIN_WELCOME_CHARM,
+	CLOSE,
+}
 enum PresentationState { CLOSED, OPENING, OPEN, CLOSING }
 
 const SHOP_PANEL_SCENE: PackedScene = preload("res://gameplay/merchant/silas_shop_panel.tscn")
+const CHARM_GIFT_CHOICE := preload("res://gameplay/charms/progression/charm_gift_choice.gd")
+const EQUIP_GUIDE := preload("res://gameplay/npcs/silas/silas_charm_equip_guide.gd")
 const GREETING_CHANNEL := &"greeting"
 const SHIPMENT_CHANNEL := &"shipment"
 const FAREWELL_CHANNEL := &"farewell"
@@ -32,6 +41,8 @@ var _visit_stock: MerchantCatalog
 var _visit_new_shipment := false
 ## The pearl rumor being told as this visit's goodbye; empty for an ordinary farewell.
 var _telling_rumor := ""
+## The Charm Foxy picked as a gift this visit, until the equip lesson has started.
+var _welcome_charm: CharmData
 @onready var spine_visual: SilasSpineVisual = $Visual
 
 
@@ -86,6 +97,8 @@ func _get_dialogue_preload_paths() -> Array[String]:
 		data.greeting_timeline,
 		data.farewell_timeline,
 		data.first_farewell_timeline,
+		data.welcome_charm_timeline,
+		data.welcome_charm_equip_timeline,
 	]
 	paths.append_array(data.returning_timelines)
 	paths.append_array(data.shipment_timelines)
@@ -100,9 +113,20 @@ func _get_dialogue_preload_paths() -> Array[String]:
 func _focus_dialogue_camera(interactor: Player) -> void:
 	# The greeting already focused the camera. Farewell must not focus it again
 	# while the greeting's restore tween may still be running.
-	if _dialogue_intent == DialogueIntent.CLOSE:
+	if _dialogue_intent in [DialogueIntent.CLOSE, DialogueIntent.EXPLAIN_WELCOME_CHARM]:
 		return
 	super(interactor)
+
+
+## The gift scene is one long shot: the card screen pauses the game and a restore tween would
+## freeze half-way, so the camera is only released once the goodbye is over.
+func _restore_dialogue_camera(immediate := false) -> void:
+	var gift_unfinished := _dialogue_intent in [
+		DialogueIntent.OFFER_WELCOME_CHARM, DialogueIntent.EXPLAIN_WELCOME_CHARM
+	]
+	if gift_unfinished and not immediate:
+		return
+	super(immediate)
 
 
 func play_directional_animation(action: StringName, _restart: bool = false) -> bool:
@@ -195,11 +219,16 @@ func _on_dialogue_finished(interactor: Player) -> void:
 		DialogueIntent.OPEN_RETURNING_SHOP:
 			interaction_area.set_interaction_enabled(false)
 			_open_shop.call_deferred(interactor)
+		DialogueIntent.OFFER_WELCOME_CHARM:
+			_present_welcome_charms(interactor)
+		DialogueIntent.EXPLAIN_WELCOME_CHARM:
+			_say_farewell(interactor)
 		DialogueIntent.CLOSE:
 			if not _telling_rumor.is_empty():
 				RUMOR_TELLER.mark_heard(get_node("/root/GameManager"), _telling_rumor)
 				_telling_rumor = ""
 			_begin_close()
+			_start_equip_lesson(interactor)
 
 
 func _handle_unavailable_dialogue(interactor: Player) -> void:
@@ -259,8 +288,70 @@ func _on_shop_closed() -> void:
 		_begin_close()
 		return
 	interaction_area.set_interaction_enabled(false)
-	_dialogue_intent = DialogueIntent.CLOSE
 	_hold_player_idle(_active_interactor)
+	if _should_offer_welcome_charm():
+		_dialogue_intent = DialogueIntent.OFFER_WELCOME_CHARM
+		if not _start_dialogue(_active_interactor, data.welcome_charm_timeline):
+			_present_welcome_charms(_active_interactor)
+		return
+	_say_farewell(_active_interactor)
+
+
+## The first-meeting gift is offered once, and only on the very first shop visit.
+func _should_offer_welcome_charm() -> bool:
+	var progress := get_node_or_null("/root/SilasProgress") as SilasProgressStore
+	return (
+		_first_visit
+		and not data.welcome_charms.is_empty()
+		and progress != null
+		and not progress.has_claimed_welcome_charm()
+	)
+
+
+func _present_welcome_charms(interactor: Player) -> void:
+	_dialogue_intent = DialogueIntent.NONE
+	if not is_instance_valid(interactor) or interactor.dead:
+		_restore_dialogue_camera()
+		_begin_close()
+		return
+	var choice := CHARM_GIFT_CHOICE.new(data.welcome_charms)
+	get_tree().root.add_child(choice)
+	choice.charm_chosen.connect(_on_welcome_charm_chosen.bind(interactor), CONNECT_ONE_SHOT)
+
+
+func _on_welcome_charm_chosen(charm: CharmData, interactor: Player) -> void:
+	if not is_instance_valid(interactor) or interactor.dead:
+		_dialogue_intent = DialogueIntent.NONE
+		_restore_dialogue_camera()
+		_begin_close()
+		return
+	if not interactor.charm_registry.set_owned(charm.charm_id, true):
+		push_error("SilasNpc: could not give the welcome Charm %s" % charm.charm_id)
+		_say_farewell(interactor)
+		return
+	var progress := get_node_or_null("/root/SilasProgress") as SilasProgressStore
+	progress.mark_welcome_charm_claimed()
+	_welcome_charm = charm
+	_dialogue_intent = DialogueIntent.EXPLAIN_WELCOME_CHARM
+	_hold_player_idle(interactor)
+	if not _start_dialogue(interactor, data.welcome_charm_equip_timeline):
+		_say_farewell(interactor)
+
+
+## Once the goodbye is over Foxy socketing the gift herself is the next step.
+func _start_equip_lesson(interactor: Player) -> void:
+	var gift := _welcome_charm
+	_welcome_charm = null
+	var room := BaseRoom.find_room(self)
+	if gift == null or room == null or not is_instance_valid(interactor) or interactor.dead:
+		return
+	var guide := EQUIP_GUIDE.new()
+	room.add_child(guide)
+	guide.begin(interactor, room, gift)
+
+
+func _say_farewell(interactor: Player) -> void:
+	_dialogue_intent = DialogueIntent.CLOSE
 	var progress := get_node_or_null("/root/SilasProgress") as SilasProgressStore
 	var farewell := data.farewell_timeline
 	if _first_visit and not data.first_farewell_timeline.is_empty():
@@ -271,8 +362,8 @@ func _on_shop_closed() -> void:
 				FAREWELL_CHANNEL, data.farewell_timelines, farewell
 			)
 		farewell = _with_rumor(farewell)
-	if not _start_dialogue(_active_interactor, farewell):
-		_handle_unavailable_dialogue(_active_interactor)
+	if not _start_dialogue(interactor, farewell):
+		_handle_unavailable_dialogue(interactor)
 
 
 ## Swaps the goodbye for a pearl rumor Foxy has not heard, when there is one.

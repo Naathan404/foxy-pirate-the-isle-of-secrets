@@ -251,7 +251,7 @@ func _wake() -> void:
 		Step.MOVE,
 		[
 			"Oi! OI! ...Ha, there's breath in you after all. Thought the storm had kept you.",
-			"Fished you out of that wreck myself, I did. You're welcome. Captain Pico, at your service.",
+			"Found you face-down in the sand. Fine landing, rookie. Captain Pico, at your service.",
 			(
 				"Yes, CAPTAIN. Don't let the feathers fool you. This island's curse has a rotten "
 				+ "sense of humour."
@@ -521,7 +521,7 @@ func _finish_combo_lesson() -> void:
 				"Hold [action=swap_potion] to ready a potion, release it on the bottle you want, then "
 				+ "[action=potion] to drink. [action=inventory] opens your pack and your weapons."
 			),
-			"I scribbled it all in the corner of your screen, in case that bump on your head wins.",
+			"Remember it, rookie. I won't always be here to squawk directions at you.",
 			(
 				"Castaway Cove lies north, up that pier. I'll fly ahead. Come along when "
 				+ "you're ready, rookie."

@@ -50,7 +50,8 @@ mực màu hổ phách và bụi vàng bay lên.
 
 - **Trái:** chân dung, lời thì thầm theo tab và số vàng đang có.
 - **Giữa:** lưới hàng (`silas_shop_slot.tscn`) và số ô túi đang dùng. Mỗi ô có
-  giá dưới icon. Trạng thái luôn có chữ hoặc dấu, không chỉ dựa vào màu:
+  giá dưới icon; vùng hàng cao 444 px, hiện đủ 3 hàng (12 món mua) mà không cuộn.
+  Trạng thái luôn có chữ hoặc dấu, không chỉ dựa vào màu:
   `✕ 50` là không đủ tiền, `Owned` là vũ khí đã có, `No deal` là món Silas
   không mua.
 - **Phải:** chi tiết món, bộ chọn số lượng, tổng giá, nút Buy/Sell và một dòng
@@ -188,6 +189,7 @@ binary Godot tại `user://silas_progress.save`:
 | --- | --- |
 | `met_silas` | Đã hoàn thành `first_meeting`; lần sau dùng `greeting`. |
 | `bow_purchased` | Không cho mua weapon Bow lần hai. |
+| `welcome_charm_claimed` | Foxy đã chọn quà Charm lần gặp đầu; không tặng lại. Save cũ thiếu key này đọc là `false`. |
 
 Mặc định cả hai là `false`. Sau first meeting, `mark_met_silas()` ghi file; sau
 khi mua Bow, `mark_bow_purchased()` ghi file. Lưu không bao gồm vàng, inventory,
@@ -258,6 +260,15 @@ Phần code dùng chung nằm ở `SilasNpc`:
 - `wake_for_cutscene()` / `sleep_after_cutscene()` cho cảnh kịch bản cần Silas thức mà không mở shop.
 - `SilasNpcData.first_farewell_timeline`: lời chia tay của lần mở cửa hàng đầu tiên (thay cho
   nhóm chia tay thường và lời đồn ngọc).
+
+Quà gặp mặt: sau khi đóng cửa hàng lần đầu, Silas nói `welcome_charm_timeline`, rồi `charm_gift_choice.gd`
+(`gameplay/charms/progression/charm_gift_choice.gd`) hiện ba thẻ `RewardCard` từ
+`SilasNpcData.welcome_charms` (Skull Cracker, Momentum Strike, Shadow Renment). Game tạm dừng tới khi
+Foxy chọn bằng A/D, chuột hoặc Space. Charm được cấp qua `charm_registry.set_owned`, Silas nói
+`welcome_charm_equip_timeline` (cách gắn vào socket, nhìn feedback trên HUD) rồi mới chào tạm biệt.
+Camera giữ nguyên góc zoom suốt cảnh quà (chỉ trả lại khi chào tạm biệt xong). Sau lời chào,
+`silas_charm_equip_guide.gd` hiện thẻ nhiệm vụ "EQUIP YOUR CHARM" (dùng tracker của Pico), khóa lối
+ra của phòng và tạm coi phòng là safe location cho tới khi Foxy tự gắn Charm vào socket.
 
 `first_meeting.dtl` là bài hướng dẫn cửa hàng; lời tự giới thiệu của Silas nằm ở
 `black_market_intro.dtl`. Flag `silas_black_market_intro_seen` ghi lại cutscene đã xem. Ba timeline

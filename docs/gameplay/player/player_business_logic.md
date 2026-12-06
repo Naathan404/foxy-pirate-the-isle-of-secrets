@@ -313,8 +313,12 @@ knockback, cú nhấc lên hay animation. Hit không có khoảng miễn nhiễm
 
 Đòn làm HP về 0 đi thẳng vào luồng chết. `die()` lập tức đặt `dead`, tắt HurtBox,
 xóa yêu cầu hành động, ngừng hồi SP, hủy đòn và dừng vận tốc ngang. Death được áp
-dụng ở lần cập nhật FSM tiếp theo. Nhân vật vẫn chịu gravity. Sau ít nhất
-`reload_delay` và đủ thời lượng animation, Death gọi
+dụng ở lần cập nhật FSM tiếp theo. Nhân vật vẫn chịu gravity. Khi Death bắt đầu, filter
+`death_grayscale.tscn` (CanvasLayer 100, trên cảnh và HUD, dưới chuyển cảnh) giảm dần màu
+toàn màn hình về xám trong `grayscale_fade_seconds` (1,2 giây), rồi giữ xám.
+Filter thuộc state Death và được giải phóng theo Player cũ dưới lớp fade đen, nên
+nhân vật hồi sinh có màu bình thường; hiệu ứng không thay đổi màu tài nguyên của phòng.
+Sau ít nhất `reload_delay` (4 giây), đủ thời lượng animation và thời gian mất màu, Death gọi
 `GameManager.respawn_at_last_rest()`: Foxy hồi sinh cạnh lửa trại nghỉ gần nhất, đầy HP/SP,
 giữ tiến trình, và các phòng bắt đầu chu kỳ mới. Rơi xuống void không gọi `die()`:
 `Player.begin_void_fall()` khóa điều khiển và hurtbox trong lúc rơi, rồi

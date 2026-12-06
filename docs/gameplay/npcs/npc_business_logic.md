@@ -7,6 +7,25 @@ state đặc thù của nhân vật đó.
 
 Ví dụ hiện có là `MushroomNpc` tại `gameplay/npcs/mushroom/`.
 
+## Giọng thoại và tính nhất quán cốt truyện
+
+Đối chiếu với [Narrative Context](../../lore/FOXY_PIRATE_NARRATIVE_CONTEXT.md), mục 3
+và 13.3. Lời thoại là phần biên tập cho tiến trình đang chạy, không bổ sung tiểu sử mới:
+
+- Pico càu nhàu, khoe danh thuyền trưởng nhưng quan tâm Foxy; hướng dẫn ngắn, rõ cách
+  làm. Sau quà Charm của Silas, Pico nhận ra Tide Grapple thay vì coi đó là lần đầu
+  Foxy thấy Charm. Gợi ý dùng móc theo phần thưởng Raid room_13 hiện tại.
+- Silas thực dụng, coi quà đầu tiên là khoản đầu tư vào khách quay lại. Chỉ tặng một
+  trong ba Charm; không hứa mua mọi vật phẩm hoặc giải thích cách ông tránh lời nguyền.
+  Chỉ dẫn Inventory và socket giữ lại khi dạy trang bị, tránh kể dài về giao diện.
+- Tortuga nói ít, cộc, dùng hình ảnh nghề rèn; món vũ khí chế tạo đầu sau giải cứu được
+  miễn phí công, vẫn cần blueprint và nguyên liệu. Các lần sau theo giá của cửa hàng.
+- Nấm giữ vai trò NPC thân thiện đi dạo của prototype; không tự nhận giữ rừng hay cung
+  cấp dịch vụ chỉ đường chưa triển khai. Giữ ngôn ngữ Việt sẵn có của nhân vật.
+
+Không đổi speaker ID, timeline path, cờ tiến trình, điều kiện nhiệm vụ hay input tag khi
+biên tập câu chữ. Những chi tiết chưa chốt về Pico, Kraken và hồi kết vẫn để ngỏ.
+
 > [!IMPORTANT]
 > NPC không tạo Input Map action và không gán phím trong code. Mọi tương tác qua
 > `NpcInteractionArea` (NPC, lửa trại, công trình, bảng nhiệm vụ, cổng ngọc) dùng action

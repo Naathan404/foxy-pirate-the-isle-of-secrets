@@ -7,6 +7,8 @@ signal closed
 enum Page { AUDIO, GRAPHICS, CONTROLS }
 
 const SETTINGS_SCRIPT := preload("res://core/autoload/game_settings.gd")
+const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
+const KEY_ICON_SIZE_PIXELS := 32
 const REVEAL_SECONDS := 0.32
 const PANEL_LIFT_PIXELS := 22.0
 const ROW_HEIGHT_PIXELS := 44.0
@@ -199,11 +201,20 @@ func _add_binding(action: StringName) -> void:
 	var button := Button.new()
 	button.custom_minimum_size.x = CONTROL_WIDTH_PIXELS
 	button.theme_type_variation = &"CardButton"
-	button.text = InventoryMenuFormat.action_key(action)
+	_present_binding(button, action)
 	button.pressed.connect(_begin_capture.bind(action))
 	row.add_child(button)
 	_binding_buttons[action] = button
 	_audio.bind_menu_focus(button)
+
+
+func _present_binding(button: Button, action: StringName) -> void:
+	var key := InventoryMenuFormat.action_key(action)
+	button.icon = INPUT_ICONS.binding_image(key)
+	button.text = key if button.icon == null else ""
+	button.expand_icon = true
+	button.add_theme_constant_override("icon_max_width", KEY_ICON_SIZE_PIXELS)
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
 func _make_row(title: String) -> HBoxContainer:
@@ -252,12 +263,13 @@ func _set_frame_limit(index: int) -> void:
 
 func _begin_capture(action: StringName) -> void:
 	_capture_action = action
+	_binding_buttons[action].icon = null
 	_binding_buttons[action].text = "Listening…"
 	_status.text = CAPTURING_TEXT
 
 
 func _cancel_capture() -> void:
-	_binding_buttons[_capture_action].text = InventoryMenuFormat.action_key(_capture_action)
+	_present_binding(_binding_buttons[_capture_action], _capture_action)
 	_capture_action = &""
 	_status.text = DEFAULT_INFO
 
