@@ -10,6 +10,11 @@
 [ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/wetland_set/misty_swamp_wetland_large_09.tres" id="ground_variant"]
 [ext_resource type="PackedScene" path="res://gameplay/enemies/firefly/firefly.tscn" id="transition_firefly"]
 [ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_room_reward.gd" id="room_reward"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/lumnitzera_tree.tscn" id="harvest_lumnitzera"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/harvestable_mangrove_tree.tscn" id="harvest_mangrove"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/sonneratia_tree.tscn" id="harvest_sonneratia"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/swamp_fern.tscn" id="harvest_fern"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/stone.tscn" id="harvest_stone"]
 
 [node name="room_30" unique_id=886973126 instance=ExtResource("1_base")]
 editor_description = "30 — Bờ Rễ Nổi | Trung gian"
@@ -279,6 +284,29 @@ script = ExtResource("room_reward")
 enemies = [NodePath("../RoomEnemies/Firefly1"), NodePath("../RoomEnemies/Firefly2")]
 exit_seal = NodePath("../SouthPathSeal")
 completion_flag = &"misty_room_30_reward_earned"
+
+[node name="Harvestables" type="Node3D" parent="."]
+
+[node name="Lumnitzera01" parent="Harvestables" instance=ExtResource("harvest_lumnitzera")]
+position = Vector3(3.5, 0.3, -18)
+
+[node name="Mangrove01" parent="Harvestables" instance=ExtResource("harvest_mangrove")]
+position = Vector3(16, 0.3, -5)
+
+[node name="Sonneratia01" parent="Harvestables" instance=ExtResource("harvest_sonneratia")]
+position = Vector3(-5, 0.3, 16.5)
+
+[node name="Fern01" parent="Harvestables" instance=ExtResource("harvest_fern")]
+position = Vector3(-6.5, 0.3, -1.5)
+
+[node name="Fern02" parent="Harvestables" instance=ExtResource("harvest_fern")]
+position = Vector3(5, 0.3, -4.5)
+
+[node name="Stone01" parent="Harvestables" instance=ExtResource("harvest_stone")]
+position = Vector3(2.5, 0.3, 7.5)
+
+[node name="Stone02" parent="Harvestables" instance=ExtResource("harvest_stone")]
+position = Vector3(-1.5, 0.3, -6)
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

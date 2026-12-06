@@ -8,6 +8,9 @@
 [ext_resource type="PackedScene" path="res://world/gimmick/mud/mud_zone.tscn" id="mud_zone"]
 [ext_resource type="PackedScene" path="res://world/gimmick/swamp_flora/gale_bulb.tscn" id="gale_bulb"]
 [ext_resource type="PackedScene" path="res://world/gimmick/swamp_flora/mire_spore_pod.tscn" id="mire_spore_pod"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/sonneratia_tree.tscn" id="harvest_sonneratia"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/avicennia_tree.tscn" id="harvest_avicennia"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/lumnitzera_tree.tscn" id="harvest_lumnitzera"]
 
 [node name="room_19" unique_id=4935560 instance=ExtResource("1_base")]
 editor_description = "19 — Bãi Phục Kích | Mobs"
@@ -279,6 +282,17 @@ position = Vector3(9.25, 0.2941122, 7.75)
 
 [node name="MireSporePod" parent="." instance=ExtResource("mire_spore_pod")]
 position = Vector3(-11, 0.2941122, -0.25)
+
+[node name="Harvestables" type="Node3D" parent="."]
+
+[node name="Sonneratia01" parent="Harvestables" instance=ExtResource("harvest_sonneratia")]
+position = Vector3(-14, 0.3, 12)
+
+[node name="Avicennia01" parent="Harvestables" instance=ExtResource("harvest_avicennia")]
+position = Vector3(15, 0.3, -4)
+
+[node name="Lumnitzera01" parent="Harvestables" instance=ExtResource("harvest_lumnitzera")]
+position = Vector3(3.5, 0.3, -16)
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

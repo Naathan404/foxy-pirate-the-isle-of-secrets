@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://data/buildings/hub_waystone.tres" id="hub_waystone"]
 [ext_resource type="PackedScene" path="res://gameplay/buildings/building_site.tscn" id="waystone"]
 [ext_resource type="Resource" path="res://data/buildings/swamp_waystone.tres" id="swamp_waystone"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/avicennia_tree.tscn" id="harvest_avicennia"]
 
 [node name="room_01" unique_id=261952643 instance=ExtResource("1_base")]
 editor_description = "01 — Trại Đước Già | Checkpoint"
@@ -254,6 +255,11 @@ height_meters = 2.8
 footprint_meters = Vector2(2.8, 1.5)
 destinations = Array[ExtResource("building_type")]([ExtResource("hub_waystone")])
 return_to_hub = true
+
+[node name="Harvestables" type="Node3D" parent="."]
+
+[node name="Avicennia01" parent="Harvestables" instance=ExtResource("harvest_avicennia")]
+position = Vector3(4, 0.3, 18.5)
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

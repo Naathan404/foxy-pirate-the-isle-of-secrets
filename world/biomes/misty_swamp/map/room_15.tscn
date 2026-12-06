@@ -8,6 +8,9 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_small.tscn" id="forest_melaleuca_small"]
 [ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/wetland_set/misty_swamp_wetland_large_10.tres" id="ground_variant"]
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_sustain_pillar.tscn" id="sustain"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/lumnitzera_tree.tscn" id="harvest_lumnitzera"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/swamp_fern.tscn" id="harvest_fern"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/stone.tscn" id="harvest_stone"]
 
 [node name="room_15" unique_id=244464824 instance=ExtResource("1_base")]
 editor_description = "15 — Cầu Rễ Đứt | Quiz"
@@ -270,6 +273,17 @@ room = NodePath("..")
 exit = 4
 open_flag = &"misty_room_15_south_path_open"
 hide_path_while_sealed = true
+
+[node name="Harvestables" type="Node3D" parent="."]
+
+[node name="Lumnitzera01" parent="Harvestables" instance=ExtResource("harvest_lumnitzera")]
+position = Vector3(-8, 0.3, 16)
+
+[node name="Fern01" parent="Harvestables" instance=ExtResource("harvest_fern")]
+position = Vector3(2, 0.3, -7.5)
+
+[node name="Stone01" parent="Harvestables" instance=ExtResource("harvest_stone")]
+position = Vector3(-14.5, 0.3, -7.5)
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

@@ -8,6 +8,10 @@
 [ext_resource type="PackedScene" path="res://world/gimmick/fog/ambient_fog_cloud.tscn" id="ambient_fog"]
 [ext_resource type="PackedScene" path="res://world/gimmick/mud/mud_zone.tscn" id="mud_zone"]
 [ext_resource type="PackedScene" path="res://world/gimmick/swamp_flora/gale_bulb.tscn" id="gale_bulb"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/sonneratia_tree.tscn" id="harvest_sonneratia"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/avicennia_tree.tscn" id="harvest_avicennia"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/lumnitzera_tree.tscn" id="harvest_lumnitzera"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/harvestable_mangrove_tree.tscn" id="harvest_mangrove"]
 
 [node name="room_21" unique_id=85449717 instance=ExtResource("1_base")]
 editor_description = "21 — Raid Gốc Cây Rỗng | Raid"
@@ -222,6 +226,23 @@ speed_boost_multiplier = 1.0
 position = Vector3(-7, 0.25, -8)
 speed_boost_duration_seconds = 6.0
 speed_boost_multiplier = 1.0
+
+[node name="Harvestables" type="Node3D" parent="."]
+
+[node name="Sonneratia01" parent="Harvestables" instance=ExtResource("harvest_sonneratia")]
+position = Vector3(7, 0.3, -13)
+
+[node name="Avicennia01" parent="Harvestables" instance=ExtResource("harvest_avicennia")]
+position = Vector3(-10, 0.3, 7.5)
+
+[node name="Lumnitzera01" parent="Harvestables" instance=ExtResource("harvest_lumnitzera")]
+position = Vector3(8, 0.3, -4.5)
+
+[node name="Mangrove01" parent="Harvestables" instance=ExtResource("harvest_mangrove")]
+position = Vector3(-5.5, 0.3, 14.5)
+
+[node name="Sonneratia02" parent="Harvestables" instance=ExtResource("harvest_sonneratia")]
+position = Vector3(8.5, 0.3, -8)
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

@@ -8,6 +8,11 @@
 [ext_resource type="PackedScene" path="res://gameplay/enemies/mushroom/mushroom.tscn" id="transition_mushroom"]
 [ext_resource type="PackedScene" path="res://gameplay/enemies/mushroom/elite_mushroom.tscn" id="transition_elite_mushroom"]
 [ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_room_reward.gd" id="room_reward"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/avicennia_tree.tscn" id="harvest_avicennia"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/lumnitzera_tree.tscn" id="harvest_lumnitzera"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/harvestable_mangrove_tree.tscn" id="harvest_mangrove"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/swamp_fern.tscn" id="harvest_fern"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/stone.tscn" id="harvest_stone"]
 
 [node name="room_31" unique_id=7943599 instance=ExtResource("1_base")]
 editor_description = "31 — Ngã Rẽ Cây Mục | Trung gian"
@@ -249,6 +254,29 @@ position = Vector3(2.5, 0.2941122, 6)
 script = ExtResource("room_reward")
 enemies = [NodePath("../RoomEnemies/Mushroom1"), NodePath("../RoomEnemies/Mushroom2"), NodePath("../RoomEnemies/Mushroom3"), NodePath("../RoomEnemies/EliteMushroom4")]
 completion_flag = &"misty_room_31_reward_earned"
+
+[node name="Harvestables" type="Node3D" parent="."]
+
+[node name="Avicennia01" parent="Harvestables" instance=ExtResource("harvest_avicennia")]
+position = Vector3(-14, 0.3, 10)
+
+[node name="Lumnitzera01" parent="Harvestables" instance=ExtResource("harvest_lumnitzera")]
+position = Vector3(9.5, 0.3, -9)
+
+[node name="Mangrove01" parent="Harvestables" instance=ExtResource("harvest_mangrove")]
+position = Vector3(2, 0.3, 10)
+
+[node name="Fern01" parent="Harvestables" instance=ExtResource("harvest_fern")]
+position = Vector3(-6, 0.3, -4)
+
+[node name="Fern02" parent="Harvestables" instance=ExtResource("harvest_fern")]
+position = Vector3(17.5, 0.3, 3.5)
+
+[node name="Stone01" parent="Harvestables" instance=ExtResource("harvest_stone")]
+position = Vector3(4.5, 0.3, -19)
+
+[node name="Stone02" parent="Harvestables" instance=ExtResource("harvest_stone")]
+position = Vector3(-6, 0.3, 19)
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

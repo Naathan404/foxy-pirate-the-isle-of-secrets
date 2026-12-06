@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_large.tscn" id="forest_melaleuca_large"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/harvestable_mangrove_tree.tscn" id="harvestable_mangrove"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/stone.tscn" id="stone"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/swamp_fern.tscn" id="harvest_fern"]
 
 [node name="room_04" instance=ExtResource("1_base")]
 editor_description = "04 — Vườn Dược Đầm Lầy | Tài nguyên"
@@ -204,21 +205,6 @@ position = Vector3(-12.75, 0.3, 12.75)
 
 [node name="Harvestables" type="Node3D" parent="."]
 
-[node name="Mangrove01" parent="Harvestables" instance=ExtResource("harvestable_mangrove")]
-position = Vector3(-6, 0.2941122, 4.5)
-
-[node name="Mangrove02" parent="Harvestables" instance=ExtResource("harvestable_mangrove")]
-position = Vector3(-4, 0.2941122, 9)
-
-[node name="Mangrove03" parent="Harvestables" instance=ExtResource("harvestable_mangrove")]
-position = Vector3(4.5, 0.2941122, 6.75)
-
-[node name="Mangrove04" parent="Harvestables" instance=ExtResource("harvestable_mangrove")]
-position = Vector3(7.5, 0.2941122, -5.5)
-
-[node name="Mangrove05" parent="Harvestables" instance=ExtResource("harvestable_mangrove")]
-position = Vector3(-6, 0.2941122, -3)
-
 [node name="Stone01" parent="Harvestables" instance=ExtResource("stone")]
 position = Vector3(-9.5, 0.2941122, 4)
 
@@ -239,5 +225,38 @@ position = Vector3(10, 0.2941122, -4)
 
 [node name="Stone07" parent="Harvestables" instance=ExtResource("stone")]
 position = Vector3(10, 0.2941122, 2.5)
+
+[node name="Mangrove01" parent="Harvestables" instance=ExtResource("harvestable_mangrove")]
+position = Vector3(-16.5, 0.3, 10)
+
+[node name="Mangrove02" parent="Harvestables" instance=ExtResource("harvestable_mangrove")]
+position = Vector3(9.5, 0.3, -13.5)
+
+[node name="Mangrove03" parent="Harvestables" instance=ExtResource("harvestable_mangrove")]
+position = Vector3(1.5, 0.3, 11.5)
+
+[node name="Mangrove04" parent="Harvestables" instance=ExtResource("harvestable_mangrove")]
+position = Vector3(-7.5, 0.3, 14.5)
+
+[node name="Mangrove05" parent="Harvestables" instance=ExtResource("harvestable_mangrove")]
+position = Vector3(14, 0.3, -3.5)
+
+[node name="Fern01" parent="Harvestables" instance=ExtResource("harvest_fern")]
+position = Vector3(-6.5, 0.3, -3.5)
+
+[node name="Fern02" parent="Harvestables" instance=ExtResource("harvest_fern")]
+position = Vector3(-4.5, 0.3, 7.5)
+
+[node name="Fern03" parent="Harvestables" instance=ExtResource("harvest_fern")]
+position = Vector3(3.5, 0.3, -18.5)
+
+[node name="Fern04" parent="Harvestables" instance=ExtResource("harvest_fern")]
+position = Vector3(2.5, 0.3, -7)
+
+[node name="Fern05" parent="Harvestables" instance=ExtResource("harvest_fern")]
+position = Vector3(0.5, 0.3, 6.5)
+
+[node name="Fern06" parent="Harvestables" instance=ExtResource("harvest_fern")]
+position = Vector3(17.5, 0.3, 4)
 
 [editable path="Environment/BaseGround"]

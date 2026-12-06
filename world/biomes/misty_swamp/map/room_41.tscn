@@ -8,6 +8,9 @@
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_sustain_pillar.tscn" id="bow_pillar"]
 [ext_resource type="Resource" path="res://data/weapon/weapon_bow.tres" id="bow"]
 [ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_room_reward.gd" id="room_reward"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/harvestable_mangrove_tree.tscn" id="harvest_mangrove"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/swamp_fern.tscn" id="harvest_fern"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/stone.tscn" id="harvest_stone"]
 
 [node name="room_41" instance=ExtResource("1_base")]
 editor_description = "41 — Lối Bờ Lau | Trung gian"
@@ -227,5 +230,16 @@ position = Vector3(0, 0.2941122, 11)
 script = ExtResource("room_reward")
 sustain_pillars = [NodePath("../SustainPillar1"), NodePath("../SustainPillar2"), NodePath("../SustainPillar3")]
 completion_flag = &"misty_room_41_reward_earned"
+
+[node name="Harvestables" type="Node3D" parent="."]
+
+[node name="Mangrove01" parent="Harvestables" instance=ExtResource("harvest_mangrove")]
+position = Vector3(-17, 0.3, 10)
+
+[node name="Fern01" parent="Harvestables" instance=ExtResource("harvest_fern")]
+position = Vector3(-0.5, 0.3, 5)
+
+[node name="Stone01" parent="Harvestables" instance=ExtResource("harvest_stone")]
+position = Vector3(6.5, 0.3, -10)
 
 [editable path="Environment/BaseGround"]

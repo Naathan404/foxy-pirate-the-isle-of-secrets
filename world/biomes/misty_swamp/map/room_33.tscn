@@ -6,6 +6,10 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_medium.tscn" id="forest_melaleuca_medium"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_large.tscn" id="forest_melaleuca_large"]
 [ext_resource type="PackedScene" path="res://world/gimmick/mud/mud_zone.tscn" id="transition_mud"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/lumnitzera_tree.tscn" id="harvest_lumnitzera"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/harvestable_mangrove_tree.tscn" id="harvest_mangrove"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/swamp_fern.tscn" id="harvest_fern"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/stone.tscn" id="harvest_stone"]
 
 [node name="room_33" instance=ExtResource("1_base")]
 editor_description = "33 — Ngã Ba Bùn Nâu | Trung gian"
@@ -244,5 +248,25 @@ size = Vector2(4.8, 3.3)
 auto_merge_nearby = false
 terrain_style = 1
 player = NodePath("../../Foxy")
+
+[node name="Harvestables" type="Node3D" parent="."]
+
+[node name="Lumnitzera01" parent="Harvestables" instance=ExtResource("harvest_lumnitzera")]
+position = Vector3(7, 0.3, 11.5)
+
+[node name="Mangrove01" parent="Harvestables" instance=ExtResource("harvest_mangrove")]
+position = Vector3(-9, 0.3, 5.5)
+
+[node name="Fern01" parent="Harvestables" instance=ExtResource("harvest_fern")]
+position = Vector3(-14.5, 0.3, -10.5)
+
+[node name="Fern02" parent="Harvestables" instance=ExtResource("harvest_fern")]
+position = Vector3(3.5, 0.3, -4.5)
+
+[node name="Stone01" parent="Harvestables" instance=ExtResource("harvest_stone")]
+position = Vector3(0.5, 0.3, 5)
+
+[node name="Stone02" parent="Harvestables" instance=ExtResource("harvest_stone")]
+position = Vector3(17.5, 0.3, 3.5)
 
 [editable path="Environment/BaseGround"]

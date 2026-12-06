@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_medium.tscn" id="forest_melaleuca_medium"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_large.tscn" id="forest_melaleuca_large"]
 [ext_resource type="PackedScene" path="res://gameplay/npcs/mushroom/mushroom_npc.tscn" id="mushroom_npc"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/lumnitzera_tree.tscn" id="harvest_lumnitzera"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/sonneratia_tree.tscn" id="harvest_sonneratia"]
 
 [node name="room_06" unique_id=2030443350 instance=ExtResource("1_base")]
 editor_description = "06 — Lều Ếch Phù Thủy | NPC / Shop"
@@ -240,6 +242,14 @@ position = Vector3(3.75, 0.3, -20.75)
 [node name="MushroomNpc" parent="." instance=ExtResource("mushroom_npc")]
 position = Vector3(4, 0.2941122, -2.5)
 initial_state_name = &"Idle"
+
+[node name="Harvestables" type="Node3D" parent="."]
+
+[node name="Lumnitzera01" parent="Harvestables" instance=ExtResource("harvest_lumnitzera")]
+position = Vector3(-7.5, 0.3, 18)
+
+[node name="Sonneratia01" parent="Harvestables" instance=ExtResource("harvest_sonneratia")]
+position = Vector3(15.5, 0.3, -8)
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]
