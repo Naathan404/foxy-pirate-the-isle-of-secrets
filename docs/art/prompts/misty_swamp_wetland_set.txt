@@ -1,6 +1,6 @@
 Tool: built-in imagegen; nine separate reference-based image calls.
-Style reference: misty_swamp_room_00_wet_ground_v7.png.
-Sample 01 is a byte-for-byte copy of the approved room00 v7 asset.
+Style reference: assets/sprites/biomes/misty_swamp/ground/wetland_set/misty_swamp_wetland_01.png.
+Sample 01 retains the approved Room 00 v7 art.
 
 SAMPLE 02 — Hai vũng lớn chéo nhau
 Asset: assets/sprites/biomes/misty_swamp/ground/wetland_set/misty_swamp_wetland_02.png

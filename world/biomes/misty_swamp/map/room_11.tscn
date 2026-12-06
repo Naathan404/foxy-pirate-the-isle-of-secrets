@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://4g2jwq1ufsjy"]
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/base_scenes/base_large_room.tscn" id="1_base"]
-[ext_resource type="Script" uid="uid://ddu25xhn8k7x3" path="res://world/biomes/misty_swamp/objects/forest_paint_layer.gd" id="3_46y7h"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_large.tscn" id="forest_melaleuca_large"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_medium.tscn" id="forest_melaleuca_medium"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_small.tscn" id="forest_melaleuca_small"]
@@ -49,12 +48,8 @@ disabled = true
 [node name="Sprite3D" parent="Environment/BaseGround" parent_id_path=PackedInt32Array(858705461) index="0" unique_id=516185212]
 material_override = ExtResource("ground_variant")
 
-[node name="ForestPaint" type="Node3D" parent="." index="5" unique_id=1656417642]
-script = ExtResource("3_46y7h")
-painted_cells = PackedVector2Array()
-
-[node name="Forest" type="Node3D" parent="." index="6" unique_id=2046116720]
-editor_description = "Melaleuca placed inside the updated ForestPaint mask; three trunk heights; ground and exits checked."
+[node name="Forest" type="Node3D" parent="." index="5" unique_id=2046116720]
+editor_description = "Melaleuca forest with three trunk heights."
 
 [node name="Tree01" parent="Forest" index="0" unique_id=69540330 instance=ExtResource("forest_melaleuca_large")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.69, 0.3, -8.222)
@@ -245,7 +240,7 @@ transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 15.158, 0.3, 14.148)
 [node name="Tree63" parent="Forest" index="62" unique_id=1544127441 instance=ExtResource("forest_melaleuca_large")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 17.341, 0.3, 9.102)
 
-[node name="MudZones" type="Node3D" parent="." index="7" unique_id=794328717]
+[node name="MudZones" type="Node3D" parent="." index="6" unique_id=794328717]
 editor_description = "Three separate introductory mud patches; water artwork remains walkable and all exits retain dry approaches."
 
 [node name="MudNorthApproach" parent="MudZones" index="0" unique_id=1325457864 node_paths=PackedStringArray("player") instance=ExtResource("mud_zone")]

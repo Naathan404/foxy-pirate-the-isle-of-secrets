@@ -56,20 +56,14 @@ xem [bảng gán](misty_swamp_ground_assignments.md).
 Giữ footprint, collision và các cửa/công trình. Nước vẫn chỉ là hình vẽ trên nền.
 Mục tiêu art khoảng 40% nước / 60% đất; chưa đo tỉ lệ chính xác cho từng mẫu mới.
 
-Đã xóa 80 cây tràm để duyệt ground trước. Giữ nguyên 3.815 ô ForestPaint (ô 0,5 m),
-ẩn lớp xanh, để sau này bố trí cây lại. Scene cây dùng chung vẫn giữ.
+Các cây tràm trong room 00 được đặt trực tiếp dưới node `Forest` trong scene.
 Texture được tạo bằng imagegen built-in; [prompt bộ ground hiện tại](prompts/misty_swamp_wetland_set.txt).
 Đã import và xem render phối cảnh trong Godot 4.7.2, không lỗi script/resource.
 
 ### Trạng thái room 11
 
-Đã xóa toàn bộ cây thử nghiệm, nhóm `Scenery` và `ForestBoundary` theo yêu cầu
-để chuẩn bị vẽ lại vùng cây trực tiếp trong Godot. Phòng còn nền Large và
-ba cửa bắc / đông / nam theo layout V2. Các scene và asset cây dùng chung vẫn giữ.
-Ảnh chụp room 11 xuất trước lần dọn này không còn phản ánh trạng thái hiện tại.
-
-Dùng [Forest Painter](forest_painter.md) để tô/tẩy vùng rừng trực tiếp trong viewport 3D,
-lưu vùng theo từng scene trước khi bố trí cây lại.
+Room 11 có nền Large, ba cửa Bắc / Đông / Nam theo layout V2 và các cây dưới node
+`Forest`. Các scene và asset cây được dùng chung giữa các phòng.
 
 ## Bốn mẫu hình dạng phòng
 
