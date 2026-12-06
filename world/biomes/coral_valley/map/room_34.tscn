@@ -1,8 +1,6 @@
 [gd_scene format=3 uid="uid://cs03x2ativml1"]
 
 [ext_resource type="PackedScene" uid="uid://p0q25uhsjrb3" path="res://world/biomes/coral_valley/base_scenes/base_medium_room.tscn" id="1_base"]
-[ext_resource type="Resource" uid="uid://ch2ttumamq7po" path="res://data/items/consumables/small_healing_potion.tres" id="39_k6lok"]
-[ext_resource type="Resource" uid="uid://55f3a575p2bm" path="res://data/items/consumables/small_stamina_potion.tres" id="40_xladc"]
 [ext_resource type="Shader" uid="uid://cql5r6tv66hni" path="res://world/components/arena_darkness.gdshader" id="arena_darkness_shader"]
 [ext_resource type="PackedScene" uid="uid://d2iseqdcsafil" path="res://world/effects/room_atmosphere.tscn" id="atmosphere"]
 [ext_resource type="PackedScene" uid="uid://unyevmugnwbv" path="res://world/biomes/coral_valley/objects/chain_post.tscn" id="chain_post"]
@@ -45,6 +43,10 @@
 [ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
 
 [ext_resource type="Script" path="res://world/biomes/coral_valley/prison_forge/chief_jailer.gd" id="chief_jailer"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_1.tscn" id="raid_supply_1"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_2.tscn" id="raid_supply_2"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_3.tscn" id="raid_supply_3"]
 
 [sub_resource type="Environment" id="Environment_apk84"]
 resource_local_to_scene = true
@@ -498,33 +500,18 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.53, 0.1, 22.498747)
 
 [node name="Prop0" parent="ExpeditionProps" index="0" unique_id=59013567 instance=ExtResource("dec0")]
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -9, 0.25, 8)
-gold_drop_chance = 0.4
 gold_min = 2
 gold_max = 3
-healing_drop_chance = 0.1
-stamina_drop_chance = 0.1
-healing_item = ExtResource("39_k6lok")
-stamina_item = ExtResource("40_xladc")
 
 [node name="Prop1" parent="ExpeditionProps" index="1" unique_id=1061945141 instance=ExtResource("dec1")]
 transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, -11, 0.25, 7)
-gold_drop_chance = 0.4
 gold_min = 2
 gold_max = 3
-healing_drop_chance = 0.1
-stamina_drop_chance = 0.1
-healing_item = ExtResource("39_k6lok")
-stamina_item = ExtResource("40_xladc")
 
 [node name="Prop2" parent="ExpeditionProps" index="2" unique_id=1459784671 instance=ExtResource("dec2")]
 transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, 9, 0.25, -8)
-gold_drop_chance = 0.4
 gold_min = 2
 gold_max = 3
-healing_drop_chance = 0.1
-stamina_drop_chance = 0.1
-healing_item = ExtResource("39_k6lok")
-stamina_item = ExtResource("40_xladc")
 
 [node name="Vents" type="Node3D" parent="." index="12" unique_id=28484355]
 editor_description = "Slag vents. Each child group erupts together, in this order, on the storm director's beat; their scars are baked into the ground."
@@ -651,3 +638,12 @@ spawner = NodePath("../Siege/Spawner")
 [editable path="Exits/LeftPath/SceneChangeTrigger"]
 [editable path="Environment/BaseGround"]
 [editable path="RoomAtmosphere"]
+
+[node name="RaidSupplies" type="Node3D" parent="."]
+editor_description = "Breakable supplies spread around the arena; keep exits, reward centre and spawn anchors clear."
+
+[node name="Crate1" parent="RaidSupplies" instance=ExtResource("raid_supply_1")]
+position = Vector3(-8, 0.252, -6)
+
+[node name="Crate2" parent="RaidSupplies" instance=ExtResource("raid_supply_2")]
+position = Vector3(8, 0.252, 6)

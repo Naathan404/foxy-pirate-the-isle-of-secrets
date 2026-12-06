@@ -191,7 +191,6 @@ Các nút chọn vùng dùng để xem bản đồ, không phải lệnh dịch 
 | Phím | Chức năng | Điều kiện |
 | --- | --- | --- |
 | **F2** | Bật / tắt Debug Editor; thao tác công cụ bằng các nút trên panel. | Chạy bằng Godot editor binary ở debug build; công cụ bị loại khỏi bản export. |
-| **T** | Gọi nhận 1 sát thương để thử phản ứng trúng đòn. | Chỉ chạy khi `OS.is_debug_build()` là true. |
 
 Các phím riêng của scene thử nghiệm không thuộc bộ điều khiển gameplay trong tài liệu này.
 

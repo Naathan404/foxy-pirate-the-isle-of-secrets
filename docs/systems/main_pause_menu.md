@@ -55,15 +55,12 @@ trong `main_menu.tscn`; đây là mốc phát triển, không phải phần tră
 
 ### Logo và hiệu ứng title
 
-Title xếp hai tầng **FOXY / PIRATE**, dùng Shadows Into Light tăng độ dày và
-khoảng cách chữ; viền mực mảnh cùng bóng lệch, không dùng lớp `TitleGlow` sao chép
-chữ với outline lớn. Subtitle dùng Patrick Hand 25 px, màu giấy sáng để dễ đọc.
-
-`TitleBlock` dùng `title_ornaments.gd`: la bàn khắc màu đồng, dải cờ đỏ sẫm,
-hạt bụi và điểm sáng hình sao. Intro thu nhẹ về kích thước thật; cờ mở từ tâm
-trong 0,2–0,9 giây, tên phụ hiện ở 0,7–1,4 giây. `title_shimmer.gdshader` tạo
-sắc giấy và ánh sáng lướt theo chu kỳ, chỉ tác động mặt chữ để giữ viền mực tối.
-Hiệu ứng không bắt chuột và được giải phóng cùng menu; không thay đổi luồng save.
+Title là ảnh vẽ tay `assets/spine/main_menu/TitleTextGame_1.png` (logo Fox Pirate) và
+`TitleTextGame_2.png` (dòng "The Isle of Secret"), đã nén về bảng 256 màu và thu còn
+1000 px / 800 px chiều rộng để giảm dung lượng (từ khoảng 530 KB xuống 62 KB). Hai ảnh là
+`TextureRect` trong `TitleBlock`. `title_shimmer.gdshader` (với `patina_amount = 0` để giữ
+nguyên màu tranh) cho ánh sáng lướt theo chu kỳ trên logo; hiệu ứng không bắt chuột và được
+giải phóng cùng menu; không thay đổi luồng save.
 
 ### Nền biển nhiều lớp
 

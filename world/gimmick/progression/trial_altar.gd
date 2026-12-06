@@ -28,8 +28,18 @@ const CHARM_OFFSET := Vector3(0.0, 0.0, 1.6)
 @export_range(0.1, 3.0, 0.05, "suffix:s") var rise_seconds: float = 1.2
 @export_range(0.1, 2.0, 0.05, "suffix:s") var take_seconds: float = 0.5
 @export_range(0.0, 1.0, 0.01) var spent_light_ratio: float = 0.25
+@export_group("Pearl Reveal Camera")
+## Field of view multiplier at the pearl; lower zooms in closer.
+@export_range(0.4, 1.0, 0.01) var reveal_zoom_ratio: float = 0.68
+@export_range(0.1, 2.0, 0.05, "suffix:s") var reveal_pan_seconds: float = 0.7
+@export_range(0.1, 3.0, 0.05, "suffix:s") var reveal_hold_seconds: float = 1.0
+@export_range(0.1, 2.0, 0.05, "suffix:s") var reveal_return_seconds: float = 0.65
 
 var _charm_pickup: ItemPickup
+var _reveal_camera: BoundedFollowCamera3D
+var _reveal_tween: Tween
+var _reveal_restore_fov: float
+var _reveal_shot_playing := false
 
 @onready var _visual: Node3D = $Visual
 @onready var _pearl: Node3D = $Visual/Pearl
@@ -48,6 +58,10 @@ func _ready() -> void:
 		raid.raid_cleared.connect(_rise, CONNECT_ONE_SHOT)
 		return
 	_set_active(true)
+
+
+func _exit_tree() -> void:
+	_finish_reveal_camera()
 
 
 func is_pearl_taken() -> bool:
@@ -72,6 +86,48 @@ func _rise() -> void:
 	var rise := create_tween().tween_property(_visual, "position:y", 0.0, rise_seconds)
 	rise.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	get_node("/root/ScreenShakeController").request(RISE_SHAKE_PIXELS, rise_seconds)
+	_reveal_pearl()
+
+
+func _reveal_pearl() -> void:
+	var player := get_node("/root/GameManager").player as Player
+	if not is_instance_valid(player) or player.dead or is_pearl_taken():
+		return
+	_reveal_camera = player.camera as BoundedFollowCamera3D
+	if not is_instance_valid(_reveal_camera):
+		return
+	# The shot starts only once the altar has finished rising, so the pearl is fully shown.
+	_reveal_tween = create_tween()
+	_reveal_tween.tween_interval(rise_seconds)
+	_reveal_tween.tween_callback(_play_reveal_shot)
+	_reveal_tween.tween_interval(reveal_pan_seconds + reveal_hold_seconds + reveal_return_seconds)
+	_reveal_tween.tween_callback(_finish_reveal_camera)
+
+
+func _play_reveal_shot() -> void:
+	if not is_instance_valid(_reveal_camera):
+		return
+	_reveal_restore_fov = _reveal_camera.fov
+	_reveal_shot_playing = true
+	_reveal_camera.play_focus_cinematic(
+		_pearl.global_position,
+		_reveal_restore_fov * reveal_zoom_ratio,
+		_reveal_restore_fov,
+		reveal_pan_seconds,
+		reveal_hold_seconds,
+		reveal_return_seconds
+	)
+
+
+func _finish_reveal_camera() -> void:
+	if _reveal_tween != null and _reveal_tween.is_valid():
+		_reveal_tween.kill()
+	_reveal_tween = null
+	# An interrupted shot snaps back; a finished one has already restored itself.
+	if _reveal_shot_playing and is_instance_valid(_reveal_camera):
+		_reveal_camera.restore_cinematic(_reveal_restore_fov, 0.0)
+	_reveal_shot_playing = false
+	_reveal_camera = null
 
 
 func _lay_out_charm() -> void:
@@ -101,6 +157,7 @@ func _on_body_entered(body: Node3D) -> void:
 	if inventory == null or inventory.add_item(pearl_item, 1) > 0:
 		return
 	get_node("/root/GameManager").set_story_flag(pearl_flag)
+	_finish_reveal_camera()
 	inventory.notify_item_picked_up(pearl_item, 1)
 	_pearl.hide()
 	_light.light_energy = _light_energy * spent_light_ratio

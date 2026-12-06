@@ -41,7 +41,7 @@
 [ext_resource type="Resource" path="res://data/items/materials/pebble.tres" id="item_pebble"]
 [ext_resource type="Resource" uid="uid://drubq7hdupci8" path="res://data/items/materials/red_volcanic_soil.tres" id="item_red_volcanic_soil"]
 [ext_resource type="Resource" path="res://data/items/charms/shadow_lunge.tres" id="item_shadow_lunge"]
-[ext_resource type="Resource" path="res://data/items/consumables/shotgun_shell.tres" id="item_shotgun_shell"]
+[ext_resource type="Resource" uid="uid://dd5bk4tojrjr3" path="res://data/items/consumables/shotgun_shell.tres" id="item_shotgun_shell"]
 [ext_resource type="Resource" uid="uid://mhr3jnw8jpft" path="res://data/items/materials/skeleton_bone.tres" id="item_skeleton_bone"]
 [ext_resource type="Resource" uid="uid://0lutefxrittx" path="res://data/items/charms/skull_cracker.tres" id="item_skull_cracker"]
 [ext_resource type="Resource" uid="uid://cvr2hcko42lkb" path="res://data/items/materials/snowball.tres" id="item_snowball"]

@@ -52,7 +52,7 @@ var _landing: MainMenuLanding
 @onready var _background: Control = %Background
 @onready var _center: Control = $Center
 @onready var _title_block: Control = %TitleBlock
-@onready var _title: Label = %Title
+@onready var _title: TextureRect = %Title
 @onready var _embers: CPUParticles2D = %Embers
 @onready var _dust: CPUParticles2D = %Dust
 @onready var _flash: ColorRect = %Flash

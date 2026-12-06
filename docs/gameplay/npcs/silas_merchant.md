@@ -246,3 +246,33 @@ existing restored merchant tent still discounts purchases by 10%.
 The sheet's unavailable content is recorded in `data/forge/pending_economy.json`;
 no placeholder items or charms are registered. “Cỏ dại” maps to Misty Swamp Weed,
 and “Dây leo” maps to Venom Vine (`venom_vibe.tres`).
+
+## 8. Chợ đen đầu tiên (`room_35`)
+
+Lần gặp đầu tiên diễn ra ở `room_35`, nằm trên đường chính giữa `room_02` và `room_03`/`room_17`.
+Chi tiết luồng cutscene, hướng dẫn cửa hàng và việc giữ cửa: xem mục `room_35` trong
+[coral_valley_layout.md](../../world/coral_valley_layout.md).
+
+Phần code dùng chung nằm ở `SilasNpc`:
+
+- `wake_for_cutscene()` / `sleep_after_cutscene()` cho cảnh kịch bản cần Silas thức mà không mở shop.
+- `SilasNpcData.first_farewell_timeline`: lời chia tay của lần mở cửa hàng đầu tiên (thay cho
+  nhóm chia tay thường và lời đồn ngọc).
+
+`first_meeting.dtl` là bài hướng dẫn cửa hàng; lời tự giới thiệu của Silas nằm ở
+`black_market_intro.dtl`. Flag `silas_black_market_intro_seen` ghi lại cutscene đã xem. Ba timeline
+mới được đăng ký trong `project.godot` (`dialogic/directories/dtl_directory`).
+
+### Lều Silas ở Hub khi ông đi buôn
+
+`HubSilasTentGate` (`world/biomes/hub/objects/hub_silas_tent_gate.gd`, node `SilasTentGate` trong
+`castaway_cove.tscn`) điều khiển lối vào lều:
+
+| Trạng thái | Điều kiện | Hành vi |
+| --- | --- | --- |
+| Đóng | Chưa gặp Silas ở `room_35` (kể cả trong lúc Pico hướng dẫn) | Lối vào tắt; chạm vào thì Foxy đọc mảnh vải ghim trên lều: Silas đang đi buôn ở Coral Valley (`silas_tent_closed.dtl`) |
+| Mở lại | Đã gặp Silas (`has_met_silas`) | Lối vào mở. Lần đầu về Hub sau đó, camera lia và zoom tới lối vào lều, Foxy nói có người vừa trở về từ chuyến đi buôn (`silas_tent_returned.dtl`), đặt cờ `silas_tent_return_seen` |
+
+Save cũ đã gặp Silas sẽ xem cảnh mở lại một
+lần khi vào Hub. Hai timeline nằm ở `dialog/world/silas_tent/` và được đăng ký trong
+`project.godot`.

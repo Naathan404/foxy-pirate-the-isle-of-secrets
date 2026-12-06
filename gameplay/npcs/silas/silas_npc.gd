@@ -25,6 +25,8 @@ var _presentation_state := PresentationState.CLOSED
 var _active_interactor: Player
 var _opening_player_was_blocked := false
 var _pending_timeline := ""
+## The shop was opened for the very first time this visit, so the goodbye sends Foxy exploring.
+var _first_visit := false
 var _stock_random := RandomNumberGenerator.new()
 var _visit_stock: MerchantCatalog
 var _visit_new_shipment := false
@@ -80,7 +82,10 @@ func get_npc_data() -> NpcData:
 
 func _get_dialogue_preload_paths() -> Array[String]:
 	var paths: Array[String] = [
-		data.dialogue_timeline, data.greeting_timeline, data.farewell_timeline
+		data.dialogue_timeline,
+		data.greeting_timeline,
+		data.farewell_timeline,
+		data.first_farewell_timeline,
 	]
 	paths.append_array(data.returning_timelines)
 	paths.append_array(data.shipment_timelines)
@@ -103,6 +108,21 @@ func _focus_dialogue_camera(interactor: Player) -> void:
 func play_directional_animation(action: StringName, _restart: bool = false) -> bool:
 	# Sleep/wake presentation owns its clips independently of the Idle/Talk FSM.
 	return action == &"idle" or action == &"walk"
+
+
+## Wakes Silas for a scripted scene that talks without opening the shop.
+func wake_for_cutscene() -> void:
+	if _presentation_state != PresentationState.CLOSED:
+		return
+	_presentation_state = PresentationState.OPEN
+	interaction_area.set_interaction_enabled(false)
+	spine_visual.play_transition(SilasSpineVisual.OPEN_CLIP, SilasSpineVisual.TALK_CLIP)
+
+
+## Puts Silas back to sleep once a scripted scene is over.
+func sleep_after_cutscene() -> void:
+	if _presentation_state == PresentationState.OPEN and _active_interactor == null:
+		_begin_close()
 
 
 func _on_interaction_requested(interactor: Player) -> void:
@@ -166,6 +186,7 @@ func _on_dialogue_finished(interactor: Player) -> void:
 	_dialogue_intent = DialogueIntent.NONE
 	match intent:
 		DialogueIntent.OPEN_FIRST_SHOP:
+			_first_visit = true
 			interaction_area.set_interaction_enabled(false)
 			var progress := get_node_or_null("/root/SilasProgress") as SilasProgressStore
 			if progress != null:
@@ -185,6 +206,7 @@ func _handle_unavailable_dialogue(interactor: Player) -> void:
 	var intent := _dialogue_intent
 	_dialogue_intent = DialogueIntent.NONE
 	if intent == DialogueIntent.OPEN_FIRST_SHOP:
+		_first_visit = true
 		var progress := get_node_or_null("/root/SilasProgress") as SilasProgressStore
 		if progress != null:
 			progress.mark_met_silas()
@@ -241,9 +263,14 @@ func _on_shop_closed() -> void:
 	_hold_player_idle(_active_interactor)
 	var progress := get_node_or_null("/root/SilasProgress") as SilasProgressStore
 	var farewell := data.farewell_timeline
-	if progress != null:
-		farewell = progress.next_dialogue_path(FAREWELL_CHANNEL, data.farewell_timelines, farewell)
-	farewell = _with_rumor(farewell)
+	if _first_visit and not data.first_farewell_timeline.is_empty():
+		farewell = data.first_farewell_timeline
+	else:
+		if progress != null:
+			farewell = progress.next_dialogue_path(
+				FAREWELL_CHANNEL, data.farewell_timelines, farewell
+			)
+		farewell = _with_rumor(farewell)
 	if not _start_dialogue(_active_interactor, farewell):
 		_handle_unavailable_dialogue(_active_interactor)
 
@@ -272,6 +299,7 @@ func _finish_closing() -> void:
 	_active_interactor = null
 	_visit_stock = null
 	_visit_new_shipment = false
+	_first_visit = false
 	interaction_area.set_interaction_enabled(true)
 
 

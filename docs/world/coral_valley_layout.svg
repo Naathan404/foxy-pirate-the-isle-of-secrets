@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="2330" height="1190" viewBox="0 0 2330 1190" role="img" aria-labelledby="title desc">
-<title id="title">Coral Valley — sơ đồ đầy đủ 35 phòng</title>
-<desc id="desc">Kết nối hai chiều của room_00 đến room_34, gồm bốn vòng mở rộng, Silas, Master Tortuga, năm Ngọc Triều và cổng tới boss. Tọa độ lấy từ world_map.tres.</desc>
+<title id="title">Coral Valley — sơ đồ đầy đủ 36 phòng</title>
+<desc id="desc">Kết nối hai chiều của room_00 đến room_35, gồm bốn vòng mở rộng, Silas, Master Tortuga, năm Ngọc Triều và cổng tới boss. Tọa độ lấy từ world_map.tres.</desc>
 <rect width="2330" height="1190" fill="#14232c"/>
 <g font-family="Segoe UI, Arial, sans-serif">
-<text x="45" y="48" fill="#fff3dc" font-size="28" font-weight="700">CORAL VALLEY · 35 PHÒNG</text>
+<text x="45" y="48" fill="#fff3dc" font-size="28" font-weight="700">CORAL VALLEY · 36 PHÒNG</text>
 <text x="45" y="78" fill="#b7cbd1" font-size="16">Kết nối hai chiều · Vị trí theo world_map.tres · room_25–34: các tuyến mở rộng</text>
 <text x="22" y="185" fill="#79929d" font-size="13">y=-2</text>
 <path d="M 75 180 H 2280" stroke="#263b45" stroke-width="1"/>
@@ -20,10 +20,11 @@
 <path data-connection="00-01" d="M 125 510 L 385 510" fill="none" stroke="#8cabb5" stroke-width="3" stroke-linejoin="round"/>
 <path data-connection="01-02" d="M 385 510 L 645 510" fill="none" stroke="#8cabb5" stroke-width="3" stroke-linejoin="round"/>
 <path data-connection="01-09" d="M 385 510 L 385 345" fill="none" stroke="#8cabb5" stroke-width="3" stroke-linejoin="round"/>
-<path data-connection="02-03" d="M 645 510 L 905 510" fill="none" stroke="#8cabb5" stroke-width="3" stroke-linejoin="round"/>
-<path data-connection="02-17" d="M 645 510 L 645 675" fill="none" stroke="#8cabb5" stroke-width="3" stroke-linejoin="round"/>
+<path data-connection="02-35" d="M 645 510 L 775 510" fill="none" stroke="#8cabb5" stroke-width="3" stroke-linejoin="round"/>
+<path data-connection="03-35" d="M 905 510 L 775 510" fill="none" stroke="#8cabb5" stroke-width="3" stroke-linejoin="round"/>
+<path data-connection="17-35" d="M 775 510 V 592 H 645 V 675" fill="none" stroke="#8cabb5" stroke-width="3" stroke-linejoin="round"/>
 <path data-connection="03-04" d="M 905 510 L 1165 510" fill="none" stroke="#8cabb5" stroke-width="3" stroke-linejoin="round"/>
-<path data-connection="03-10" d="M 905 510 L 905 345" fill="none" stroke="#8cabb5" stroke-width="3" stroke-linejoin="round"/>
+<path data-connection="02-10" d="M 645 510 L 645 345" fill="none" stroke="#8cabb5" stroke-width="3" stroke-linejoin="round"/>
 <path data-connection="04-05" d="M 1165 510 L 1425 510" fill="none" stroke="#8cabb5" stroke-width="3" stroke-linejoin="round"/>
 <path data-connection="04-11" d="M 1165 510 L 1165 345" fill="none" stroke="#8cabb5" stroke-width="3" stroke-linejoin="round"/>
 <path data-connection="04-19" d="M 1165 510 L 1165 675" fill="none" stroke="#8cabb5" stroke-width="3" stroke-linejoin="round"/>
@@ -32,7 +33,7 @@
 <path data-connection="05-21" d="M 1425 510 L 1425 675" fill="none" stroke="#8cabb5" stroke-width="3" stroke-linejoin="round"/>
 <path data-connection="06-07" d="M 1685 510 L 1945 510" fill="none" stroke="#8cabb5" stroke-width="3" stroke-linejoin="round"/>
 <path data-connection="07-08" d="M 1945 510 L 2205 510" fill="none" stroke="#8cabb5" stroke-width="3" stroke-linejoin="round"/>
-<path data-connection="09-10" d="M 385 345 L 905 345" fill="none" stroke="#8cabb5" stroke-width="3" stroke-linejoin="round"/>
+<path data-connection="09-10" d="M 385 345 L 645 345" fill="none" stroke="#8cabb5" stroke-width="3" stroke-linejoin="round"/>
 <path data-connection="11-12" d="M 1165 345 L 1295 345" fill="none" stroke="#b698d7" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 7"/>
 <path data-connection="11-32" d="M 1165 345 L 1165 180" fill="none" stroke="#72d4ca" stroke-width="3" stroke-linejoin="round"/>
 <path data-connection="13-14" d="M 1425 345 L 1685 345" fill="none" stroke="#8cabb5" stroke-width="3" stroke-linejoin="round"/>
@@ -73,6 +74,11 @@
 <text x="645" y="496" text-anchor="middle" fill="#fff3dc" font-size="20" font-weight="700">02</text>
 <text x="645" y="517" text-anchor="middle" fill="#fff3dc" font-size="11">Bãi Phục Kích</text>
 <text x="645" y="535" text-anchor="middle" fill="#d2e0df" font-size="10">Raid theo triều</text></g>
+<g data-room="35"><title>room_35 — Chợ Đen Silas; ô (5, 0)</title>
+<rect x="718" y="472" width="114" height="76" rx="10" fill="#604a36" stroke="#c8a77d" stroke-width="2"/>
+<text x="775" y="496" text-anchor="middle" fill="#fff3dc" font-size="20" font-weight="700">35</text>
+<text x="775" y="517" text-anchor="middle" fill="#fff3dc" font-size="11">Chợ Đen Silas</text>
+<text x="775" y="535" text-anchor="middle" fill="#d2e0df" font-size="10">Gặp Silas lần đầu</text></g>
 <g data-room="03"><title>room_03 — Bến Cầu Ghép; ô (6, 0)</title>
 <rect x="848" y="472" width="114" height="76" rx="10" fill="#30555b" stroke="#66818c" stroke-width="2"/>
 <text x="905" y="496" text-anchor="middle" fill="#fff3dc" font-size="20" font-weight="700">03</text>
@@ -108,11 +114,11 @@
 <text x="385" y="331" text-anchor="middle" fill="#fff3dc" font-size="20" font-weight="700">09</text>
 <text x="385" y="352" text-anchor="middle" fill="#fff3dc" font-size="11">Bến Phà Ẩn</text>
 <text x="385" y="370" text-anchor="middle" fill="#d2e0df" font-size="10">Phà + rương</text></g>
-<g data-room="10"><title>room_10 — Raid Rừng Dừa; ô (6, -1)</title>
-<rect x="848" y="307" width="114" height="76" rx="10" fill="#7a413d" stroke="#66818c" stroke-width="2"/>
-<text x="905" y="331" text-anchor="middle" fill="#fff3dc" font-size="20" font-weight="700">10</text>
-<text x="905" y="352" text-anchor="middle" fill="#fff3dc" font-size="11">Raid Rừng Dừa</text>
-<text x="905" y="370" text-anchor="middle" fill="#d2e0df" font-size="10">2 đợt quái</text></g>
+<g data-room="10"><title>room_10 — Raid Rừng Dừa; ô (4, -1)</title>
+<rect x="588" y="307" width="114" height="76" rx="10" fill="#7a413d" stroke="#66818c" stroke-width="2"/>
+<text x="645" y="331" text-anchor="middle" fill="#fff3dc" font-size="20" font-weight="700">10</text>
+<text x="645" y="352" text-anchor="middle" fill="#fff3dc" font-size="11">Raid Rừng Dừa</text>
+<text x="645" y="370" text-anchor="middle" fill="#d2e0df" font-size="10">2 đợt quái</text></g>
 <g data-room="11"><title>room_11 — Vách San Hô; ô (8, -1)</title>
 <rect x="1108" y="307" width="114" height="76" rx="10" fill="#30555b" stroke="#66818c" stroke-width="2"/>
 <text x="1165" y="331" text-anchor="middle" fill="#fff3dc" font-size="20" font-weight="700">11</text>

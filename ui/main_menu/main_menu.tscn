@@ -3,10 +3,10 @@
 [ext_resource type="Script" uid="uid://bbi6cwtgfjmdu" path="res://ui/main_menu/main_menu.gd" id="1_script"]
 [ext_resource type="Theme" uid="uid://d2vl1l5pwxt3x" path="res://gameplay/inventory/menu/inventory_menu_theme.tres" id="2_theme"]
 [ext_resource type="Script" uid="uid://co1n500t81tth" path="res://ui/main_menu/main_menu_backdrop.gd" id="3_backdrop"]
-[ext_resource type="Script" uid="uid://dic4w55t25dyv" path="res://ui/main_menu/title_ornaments.gd" id="6_ornaments"]
 [ext_resource type="Shader" uid="uid://ditcjo80i8n0l" path="res://ui/main_menu/title_shimmer.gdshader" id="7_shimmer"]
 [ext_resource type="Shader" uid="uid://bpwop3iaag4tf" path="res://ui/main_menu/vignette.gdshader" id="8_vignette"]
-[ext_resource type="FontFile" uid="uid://dvdkbccyi8o35" path="res://assets/fonts/ShadowsIntoLight-Regular.ttf" id="9_title_font"]
+[ext_resource type="Texture2D" uid="uid://djixb3arwaulb" path="res://assets/spine/main_menu/TitleTextGame_1.png" id="title_logo"]
+[ext_resource type="Texture2D" uid="uid://jrlao4wmg24x" path="res://assets/spine/main_menu/TitleTextGame_2.png" id="title_subtitle"]
 
 [ext_resource type="PackedScene" path="res://ui/main_menu/save_slot_panel.tscn" id="10_slots"]
 [ext_resource type="PackedScene" path="res://ui/settings/settings_menu.tscn" id="11_settings"]
@@ -50,11 +50,7 @@ shader_parameter/glint_color = Color(1, 0.86, 0.78, 1)
 shader_parameter/band_width = 0.07
 shader_parameter/slant = 0.35
 shader_parameter/strength = 0.4
-
-[sub_resource type="FontVariation" id="logo_font"]
-base_font = ExtResource("9_title_font")
-variation_embolden = 1.2
-spacing_glyph = 3
+shader_parameter/patina_amount = 0.0
 
 [sub_resource type="StyleBoxFlat" id="build_badge_panel"]
 content_margin_left = 18.0
@@ -156,63 +152,31 @@ alignment = 1
 
 [node name="TitleBlock" type="Control" parent="Center" unique_id=630528205]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(420, 264)
+custom_minimum_size = Vector2(448, 194)
 layout_mode = 2
 mouse_filter = 2
-script = ExtResource("6_ornaments")
 
-[node name="Title" type="Label" parent="Center/TitleBlock" unique_id=1117343435]
+[node name="Title" type="TextureRect" parent="Center/TitleBlock" unique_id=1117343435]
 unique_name_in_owner = true
 material = SubResource("shimmer_material")
 layout_mode = 0
-offset_top = 26.0
-offset_right = 420.0
-offset_bottom = 149.0
-theme_type_variation = &"TitleLabel"
-theme_override_colors/font_color = Color(0.98, 0.9, 0.73, 1)
-theme_override_colors/font_shadow_color = Color(0.37, 0.09, 0.12, 1)
-theme_override_colors/font_outline_color = Color(0.12, 0.045, 0.06, 1)
-theme_override_constants/shadow_offset_x = 3
-theme_override_constants/shadow_offset_y = 5
-theme_override_constants/outline_size = 4
-theme_override_constants/shadow_outline_size = 2
-theme_override_fonts/font = SubResource("logo_font")
-theme_override_font_sizes/font_size = 100
-text = "FOXY"
-horizontal_alignment = 1
-vertical_alignment = 1
+offset_right = 448.0
+offset_bottom = 170.0
+mouse_filter = 2
+texture = ExtResource("title_logo")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Pirate" type="Label" parent="Center/TitleBlock" unique_id=1472007373]
-unique_name_in_owner = true
-material = SubResource("shimmer_material")
+[node name="Subtitle" type="TextureRect" parent="Center/TitleBlock" unique_id=1706813736]
 layout_mode = 0
-offset_left = 20.0
-offset_top = 136.0
-offset_right = 400.0
-offset_bottom = 218.0
-theme_type_variation = &"TitleLabel"
-theme_override_colors/font_color = Color(1, 0.91, 0.76, 1)
-theme_override_colors/font_outline_color = Color(0.15, 0.04, 0.055, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = SubResource("logo_font")
-theme_override_font_sizes/font_size = 60
-text = "PIRATE"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Subtitle" type="Label" parent="Center/TitleBlock" unique_id=1706813736]
-layout_mode = 0
-offset_top = 226.0
-offset_right = 420.0
-offset_bottom = 261.0
-theme_type_variation = &"BodyLabel"
-theme_override_colors/font_color = Color(0.93, 0.81, 0.65, 1)
-theme_override_colors/font_outline_color = Color(0.08, 0.025, 0.04, 1)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 25
-text = "The Isle of Secrets"
-horizontal_alignment = 1
-vertical_alignment = 1
+offset_left = 45.0
+offset_top = 176.0
+offset_right = 403.0
+offset_bottom = 194.0
+mouse_filter = 2
+texture = ExtResource("title_subtitle")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Buttons" type="VBoxContainer" parent="Center" unique_id=767483593]
 layout_mode = 2

@@ -65,6 +65,10 @@
 
 [ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
 
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_1.tscn" id="raid_supply_1"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_2.tscn" id="raid_supply_2"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_3.tscn" id="raid_supply_3"]
+
 [sub_resource type="Environment" id="Environment_pr0q3"]
 resource_local_to_scene = true
 background_mode = 1
@@ -592,3 +596,18 @@ quiet_after = NodePath("../Raid/Lockdown")
 [editable path="Exits/LeftPath/SceneChangeTrigger"]
 [editable path="Environment/BaseGround"]
 [editable path="RoomAtmosphere"]
+
+[node name="RaidSupplies" type="Node3D" parent="."]
+editor_description = "Breakable supplies spread around the arena; keep exits, reward centre and spawn anchors clear."
+
+[node name="Crate1" parent="RaidSupplies" instance=ExtResource("raid_supply_1")]
+position = Vector3(-10, 0.252, 5)
+
+[node name="Crate2" parent="RaidSupplies" instance=ExtResource("raid_supply_2")]
+position = Vector3(9, 0.252, 6)
+
+[node name="Crate3" parent="RaidSupplies" instance=ExtResource("raid_supply_3")]
+position = Vector3(-9, 0.252, -5)
+
+[node name="Crate4" parent="RaidSupplies" instance=ExtResource("raid_supply_1")]
+position = Vector3(7, 0.252, -5)

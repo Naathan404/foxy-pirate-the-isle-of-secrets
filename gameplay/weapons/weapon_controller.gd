@@ -19,6 +19,7 @@ const Teams := preload("res://gameplay/combat/combat_teams.gd")
 const AIM_TELEGRAPH: PackedScene = preload("res://assets/vfx/aim_telegraph/Aim_Telegraph.tscn")
 const NORMAL_TARGET_HEIGHT_UNITS := 0.9
 const NORMAL_TARGET_DISTANCE_WEIGHT := 0.25
+const INTERRUPTED_SKILL_CHAOS_RATIO := 0.5
 
 @export var default_weapon: WeaponData
 ## Optional initial forge; null preserves the unmodified starting weapon.
@@ -940,9 +941,23 @@ func _finish(interrupted: bool) -> void:
 			execution.cancel()
 		else:
 			execution.release()
+	if interrupted and completed_context.action == &"secondary":
+		_settle_interrupted_skill_chaos()
 	if queued != null and try_attack(queued):
 		return
 	attack_finished.emit()
+
+
+## A cancelled skill leaves half a bar, including charges that paid only part of their CP.
+func _settle_interrupted_skill_chaos() -> void:
+	if not is_instance_valid(chaos):
+		return
+	var retained := chaos.maximum * INTERRUPTED_SKILL_CHAOS_RATIO
+	chaos.notify_combat_activity()
+	if chaos.current > retained:
+		chaos.consume(chaos.current - retained)
+	else:
+		chaos.gain(retained - chaos.current)
 
 
 # Xử lý phòng thủ trước khi trừ máu

@@ -7,8 +7,8 @@ trong phòng theo [enemy placement](coral_valley_enemy_placement.md); hình ản
 
 ![Sơ đồ phòng](coral_valley_layout.svg)
 
-> Bản đồ hiện có **35 phòng (`room_00`–`room_34`)**. Sơ đồ trên bao gồm toàn bộ
-> các tuyến mới, phòng gặp Master Tortuga (`33`), Silas (`19`) và cổng ba Ngọc Triều.
+> Bản đồ hiện có **36 phòng (`room_00`–`room_35`)**. Sơ đồ trên bao gồm toàn bộ
+> các tuyến mới, phòng gặp Master Tortuga (`33`), Silas (`19`, `35`) và cổng ba Ngọc Triều.
 > Vị trí và kết nối được đối chiếu với `world/world_map/world_map.tres` và các scene.
 > Nội dung chi tiết của mười phòng mới: [các tuyến mở rộng](coral_valley_expansion.md).
 
@@ -72,11 +72,11 @@ nào khác là phòng an toàn, kể cả phòng Silas `room_19`.
                                                              |                           |
                                                              |                           |
                                                              |                           |
--1               [09]------------------------[10]          [11]###[12]   [13]----------[14]---[15]---[16]
-                   |                           |             |             |
-                   |                           |             |             |
-                   |                           |             |             |
- 0 [00]----------[01]----------[02]----------[03]----------[04]----------[05]##########[06]----------[07]----------[08]
+-1               [09]----------[10]                        [11]###[12]   [13]----------[14]---[15]---[16]
+                   |             |                           |             |
+                   |             |                           |             |
+                   |             |                           |             |
+ 0 [00]----------[01]----------[02]---[35]---[03]----------[04]----------[05]##########[06]----------[07]----------[08]
                                  |                           |             |
                                  |                           |             |
                                  |                           |             |
@@ -105,7 +105,8 @@ Số đầu hàng là tọa độ y; các đường nối đều đi hai chiều
 | (14, 0) | `room_07` | (8, 1) | `room_19` | (12, 3) | `room_31` |
 | (16, 0) | `room_08` | (9, 1) | `room_20` | (8, -2) | `room_32` |
 | (2, -1) | `room_09` | (10, 1) | `room_21` | (10, -2) | `room_33` |
-| (6, -1) | `room_10` | (11, 1) | `room_22` | (12, -2) | `room_34` |
+| (4, -1) | `room_10` | (11, 1) | `room_22` | (12, -2) | `room_34` |
+| `room_35` | Medium | **Chợ Đen Silas** (gặp Silas lần đầu) | Cutscene giới thiệu khi bước vào; mọi cửa bị giữ cho tới khi mở cửa hàng một lần; không quái | trái `02`, phải `03`, dưới `17` |
 | (8, -1) | `room_11` | (12, 1) | `room_23` |  |  |
 
 Phòng ẩn (`hidden = true` trên bản đồ, không hiện tới khi đã vào): `room_12`, `room_20`,
@@ -114,9 +115,10 @@ Phòng ẩn (`hidden = true` trên bản đồ, không hiện tới khi đã và
 ### Luồng chơi
 
 **Hồi 1, Bờ Biển (dạy):** `00` → `01` dạy thủy triều → `02` dạy quái theo triều và sóng cuốn
-→ `03` dạy cần gạt và bệ → `04` câu đố bệ xoay để tới lửa trại thứ hai. Lối `03` → `10` nằm ở
-bờ tây của `03`, nên vòng `01`–`09`–`10`–`03` là đường thay cho `02` mà không cần qua cầu. Nhánh phụ: vòng
-`01`–`09`–`10`–`03` (phà ẩn, rừng dừa, rương) là đường thay cho `02`; `02`–`17`–`18` (doi cát
+→ `35` chợ đen của Silas (gặp Silas, học cửa hàng) → `03` dạy cần gạt và bệ → `04` câu đố bệ
+xoay để tới lửa trại thứ hai. Lối `02` → `10` nằm ở
+bờ bắc của `02`, và vòng `01`–`09`–`10`–`02` (phà ẩn, rừng dừa, rương) chỉ quay lại `02`, nên
+không có đường vòng nào bỏ qua `35`. Nhánh phụ: vòng `01`–`09`–`10`–`02`; `35`–`17`–`18` (doi cát
 và Raid hai đảo); `04`–`19` (cửa hàng Silas); `04`–`11` (đấu elite, vách san hô giấu phòng ẩn
 `12`).
 
@@ -152,22 +154,22 @@ cuối: móc + triều + quái) → `07` Trại Cuối Bờ (lửa trại và Si
 | --- | --- | --- | --- | --- |
 | `room_00` | Medium | Lửa trại 1 | Điểm vào từ Hub, an toàn, về Hub qua cửa đi bộ | trái: Hub, phải: `01` |
 | `room_01` | Small | Dạy thủy triều, raid đầu tiên | Lần đầu vào bị đá chặn; hai đợt trồi lên ngay, không chờ triều | trái `00`, phải `02`, trên `09` |
-| `room_02` | Medium | Phục kích theo triều, raid | Lần đầu vào bị nhốt, 3 đợt xen kẽ đất và sóng | trái `01`, phải `03`, dưới `17` |
-| `room_03` | Small, 2 mảnh | Dạy cần gạt | Hai bệ ghép thành cầu qua lạch; cần trên bệ gọi bệ kia; Barrel bắn vào đường cầu | trái `02`, phải `04`, trên `10` |
+| `room_02` | Medium | Phục kích theo triều, raid | Lần đầu vào bị nhốt, 3 đợt xen kẽ đất và sóng | trái `01`, phải `35`, trên `10` |
+| `room_03` | Small, 2 mảnh | Dạy cần gạt | Hai bệ ghép thành cầu qua lạch; cần trên bệ gọi bệ kia; Barrel bắn vào đường cầu | trái `35`, phải `04` |
 | `room_04` | 2 đảo | Câu đố bệ xoay | +3 / −2 bước trên vòng 8 điểm dừng; cặp cần trên bệ giữa | trái `03`, phải `05`, trên `11`, dưới `19` |
 | `room_05` | Medium | Lửa trại 2 + Cổng Ngọc Triều | Ngã tư có Waystone; cổng chặn lối phải | trái `04`, trên `13`, phải `06` (cổng), dưới `21` |
 | `room_06` | Small, 3 mảnh | Eo Biển Neo | Bài thi cuối: hai vực móc, đảo giữa có triều quét, elite canh | trái `05`, phải `07` |
 | `room_07` | Medium | Trại Cuối Bờ (lửa trại 3) | Trại của Silas và Waystone trước boss | trái `06`, phải `08` |
 | `room_08` | Đấu trường | Boss | Blubberbeard; an toàn sau khi thắng | trái `07` |
 | `room_09` | 2 đảo | Phà ẩn | Phà hai điểm, cần gạt giấu trong rong; rương | dưới `01`, phải `10` |
-| `room_10` | Small, đỏ | Raid Rừng Dừa | Nhốt, 2 đợt quái, không thưởng; cọ dừa tài nguyên giữ nguyên | trái `09`, dưới `03` |
+| `room_10` | Small, đỏ | Raid Rừng Dừa | Nhốt, 2 đợt quái, không thưởng; cọ dừa tài nguyên giữ nguyên | trái `09`, dưới `02` |
 | `room_11` | Small | Vách San Hô | Đấu Elite Crab đầu tiên; vách san hô nứt giấu lối ẩn | dưới `04`, phải `12` (bí mật), trên `32` |
 | `room_12` | Medium, tím | Hang Kho Báu (ẩn) | Rương lớn; phá rương thì bị nhốt, 3 đợt xương | trái `11` |
 | `room_13` | Medium, tím, chia mảnh | Đền Vực Tím | Đường đi bộ nối `05`–`14`; chuỗi đảo chỉ móc tới được có Ngọc Vực Sâu | dưới `05`, phải `14` |
 | `room_14` | Small | Vườn San Hô | Tài nguyên san hô, 3 ốc mượn hồn đặt tay | trái `13`, phải `15`, trên `34` |
 | `room_15` | Small, 3 mảnh | Bãi Chướng Ngại | Eo đất duy nhất bị rào gỗ chặn, hai Barrel bắn, đá làm chỗ nấp | trái `14`, phải `16` |
 | `room_16` | Medium, đỏ | Raid Xác Tàu Neo | 4 đợt; Ngọc Dũng Khí + Tide Grapple | trái `15` |
-| `room_17` | Small, chia mảnh | Doi Cát Ngầm | Doi cát chỉ đi được khi triều rút. Mạch nước phun bám theo bước chân Foxy khắp phòng. | trên `02`, phải `18` |
+| `room_17` | Small, chia mảnh | Doi Cát Ngầm | Doi cát chỉ đi được khi triều rút. Mạch nước phun bám theo bước chân Foxy khắp phòng. | trên `35`, phải `18` |
 | `room_18` | 2 đảo, đỏ | Raid Hai Đảo | Raid hai đảo nối bằng phà (giữ nguyên). Đảo đông có mạch nước phun trong lúc đánh. | trái `17`, phải `25` |
 | `room_19` | Small, 3 mảnh | Lều Silas | Cửa hàng; doi cát lúc triều rút dẫn tới lối ẩn | trên `04`, phải `20` (bí mật), dưới `27` |
 | `room_20` | Medium, tím | Rạn Đá Ngầm (ẩn) | Kho báu canh bởi elite | trái `19` |
@@ -264,7 +266,7 @@ thường. Chết giữa trận thì lần sau đánh lại từ đợt 1.
 ### room_02 Bãi Phục Kích
 
 Hai làn triều trái và phải lần lượt dâng. **Lần đầu vào phòng bị nhốt** (Raid,
-`coral_valley_room_02_cleared`): đá chặn ba cầu tàu (tây, đông, nam). Ba đợt xen kẽ quái chui
+`coral_valley_room_02_cleared`): đá chặn ba cầu tàu (tây về `01`, đông sang `35`, bắc sang `10`); phòng không còn cầu tàu nam. Ba đợt xen kẽ quái chui
 từ đất và quái do triều rút gọi ra, khó hơn `room_01` (6 quái, 1 elite, so với 5 quái
 thường). Chỉ dùng hai họ **Crab và Hermit Crab**. Trong trận triều chạy nhanh ×1,7. Đợt
 từ đất chỉ ra khi đã dọn sạch; đợt theo sóng được gọi khi còn 1 quái. Làn nào rút trước thì
@@ -284,10 +286,45 @@ xuống giữa đảo, và trận không lặp lại trong lượt chơi. Chết
 lần sau đánh lại từ đợt 1. Vật cản là vài tảng đá và khúc gỗ đặt tay làm chỗ nấp,
 không còn ngẫu nhiên.
 
+### room_35 Chợ Đen Silas
+
+Phòng đệm giữa `02` và `03`/`17`: lần đầu người chơi chỉ vào được từ cầu tàu trái (từ `02`; `10`
+nối về `02`, không có đường vòng), nên chắc chắn gặp Silas trước khi tới lửa trại thứ hai. Vùng
+chặn nào Foxy xuất hiện bên trong (cầu tàu trái) chỉ hoạt động sau khi cô bước ra khỏi nó một lần. Không quái, không thủy triều, không lửa trại. Dùng khung và
+khung của `room_02` nhưng có nền riêng (`ripple`, layout `room_35.json`, ba đường mòn trái,
+phải, dưới) và không khí đêm trăng như `room_07`: môi trường, ánh sáng tím lam, grade và biển
+chàm; ba đèn lồng đặt ở đầu cầu và đường nam. Quầy chợ đen là `objects/silas_black_market.tscn`
+dời 3,5 m về phía đông để giá Charm không chắn cầu tàu nam. Silas đứng trước quầy, lệch khỏi
+đường mòn. Bản đồ thế giới ghi phòng này ở ô (5, 0) với biểu tượng chợ đen.
+
+Luồng giới thiệu do `black_market/silas_market_intro.gd` điều khiển, đọc lại từ flag và
+`SilasProgress` nên chết hay nạp save vẫn tiếp tục đúng chỗ:
+
+1. **Cutscene mở đầu** (story flag `silas_black_market_intro_seen`): khi Foxy vào phòng, dải đen
+   hiện lên, Foxy bước tới `TalkMark` cạnh Silas, Silas thức dậy và nói
+   (`black_market_intro.dtl`): ông là dân bản địa tránh được Lời Nguyền, buôn chợ đen trái phép
+   khắp Isle of Secret, sẽ xuất hiện ở bất cứ nơi nào có người sẵn lòng kiếm tiền cho ông, và
+   những nơi đó là các điểm đặc biệt trên bản đồ. Cuối cùng ông bảo Foxy bấm Space để xem
+   cửa hàng. Xong cutscene, game trở lại bình thường và Silas ngủ lại.
+2. **Mở cửa hàng lần đầu:** bấm Space cạnh Silas phát `first_meeting.dtl`, nay là bài hướng dẫn
+   cửa hàng: mua (chọn món, số gói, Charm chỉ mua một lần), bán (đồ quái rơi, món ông không nhận
+   ghi "No deal"), và hàng mới sau một quãng Foxy đi phiêu lưu (vùng mới hoặc đủ thời gian chơi).
+   Sau đó cửa hàng mở như thường.
+3. **Chưa mở mà bỏ đi:** cả ba cầu tàu (về `02`, sang `03`, xuống `17`) bị đóng cho tới khi
+   Foxy gặp Silas xong. Ngay khi Foxy vừa rời đất của đảo (vào `GuardZones` ở đầu mỗi cầu,
+   không chờ chạm trigger chuyển cảnh), Silas gọi lại bằng một cutscene ngắn
+   (`black_market_leaving.dtl`: giọng đểu đểu, "chưa xem hàng của ta mà"). Hết thoại, Foxy quay lại và tự đi lùi khoảng 5 m về phía Silas để ra khỏi
+   đầu cầu. Cutscene không mở
+   cửa hàng: Foxy phải tự quay lại và bấm Space cạnh Silas. Vậy người chơi buộc phải qua giao
+   diện cửa hàng để nghe hướng dẫn.
+4. **Lời chia tay đầu tiên:** đóng cửa hàng lần đầu phát `first_farewell.dtl`: Silas bảo Foxy cứ
+   đi khám phá hòn đảo, kiểu gì cũng gặp ông ở đâu đó. Các lần sau dùng lời chia tay thường.
+
+Người chơi đã gặp Silas ở save cũ vẫn xem cutscene mở đầu một lần nhưng không bị giữ cửa.
+
 ### room_03 Bến Cầu Ghép
 
-Tên cũ "Bến Cầu Gạt". Một lạch rộng 8 m tách bãi chính (phía tây, có cầu tàu trái và cầu tàu
-trên sang `room_10`) khỏi bến đông (một doi đá nhỏ có cầu tàu phải). Hai bệ (`MovingPlatform`,
+Tên cũ "Bến Cầu Gạt". Một lạch rộng 8 m tách bãi chính (phía tây, có cầu tàu trái) khỏi bến đông (một doi đá nhỏ có cầu tàu phải). Hai bệ (`MovingPlatform`,
 hai điểm dừng) phải trượt vào đường cầu thì mới đi qua được:
 
 - Bệ A nghỉ phía bắc lạch, bệ B nghỉ phía nam.
@@ -361,7 +398,7 @@ Giữ câu đố phà hai điểm với cần gạt giấu trong rong, rương, 
 
 ### room_10 Raid Rừng Dừa
 
-Biển đỏ. Raid khóa cả hai cửa (trái về `09`, dưới về `03`) bằng cổng đá; vào sâu khoảng 7 m
+Biển đỏ. Raid khóa cả hai cửa (trái về `09`, dưới về `02`) bằng cổng đá; vào sâu khoảng 7 m
 qua cầu tàu thì trận bắt đầu. Dọn hết quái thì cửa mở lại. **Không có rương thưởng.** Giữ tài
 nguyên cọ dừa ngẫu nhiên; 3 Crab đặt tay cũ được thay bằng các đợt dưới đây.
 
@@ -433,7 +470,7 @@ Dũng Khí cùng Charm Tide Grapple. Charm chỉ gắn được ở lửa trại
 
 ### room_17 Doi Cát Ngầm
 
-Một lạch chéo rộng khoảng 5 m chia đảo: mảnh bắc có cầu tàu trên (về `02`), mảnh nam có cầu tàu
+Một lạch chéo rộng khoảng 5 m chia đảo: mảnh bắc có cầu tàu trên (về `35`), mảnh nam có cầu tàu
 phải (tới `18`). Lúc triều rút, một doi cát rộng 4 m nối hai mảnh (`TideSandbar`). Khi nước dâng
 quá 55% vùng, doi đóng: tường biên khép lại, và ai còn đứng trên doi bị sóng đẩy về bờ gần nhất
 (có phản ứng trúng đòn, không mất máu). Doi mở lại khi nước rút dưới 10%. Nhịp: nghỉ 7 s, dâng

@@ -7,6 +7,8 @@ uniform vec4 glint_color : source_color = vec4(1.0, 0.86, 0.78, 1.0);
 uniform float band_width = 0.07;
 uniform float slant = 0.35;
 uniform float strength = 0.85;
+// 0 leaves artwork colours untouched; 1 shades the lower part of text glyphs.
+uniform float patina_amount : hint_range(0.0, 1.0) = 1.0;
 
 varying float letter_y;
 
@@ -22,7 +24,7 @@ void fragment() {
 	// Keep ink outlines dark; only the parchment face catches the travelling light.
 	float face = smoothstep(0.3, 0.75, max(glyph.r, max(glyph.g, glyph.b)));
 	float patina = mix(1.06, 0.86, smoothstep(20.0, 120.0, letter_y));
-	glyph.rgb *= mix(1.0, patina, face);
+	glyph.rgb *= mix(1.0, patina, face * patina_amount);
 	glyph.rgb += glint_color.rgb * band * strength * glyph.a * face;
 	COLOR = glyph;
 }

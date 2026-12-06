@@ -33,6 +33,17 @@ gần nhất là `room_05`.
 
 ## Trạng thái
 
+### Camera báo ngọc xuất hiện sau raid
+
+Ở room `16`, `25`, `34`, khi vừa dọn xong raid và bệ ngọc nổi lên, camera lia tới
+Tide Pearl. Camera chỉ bắt đầu sau khi bệ nổi xong hẳn: lia và zoom (thu FOV còn
+`0,68` lần) tới ngọc trong `0,7` giây, giữ `1` giây, rồi quay về vị trí theo Foxy và
+FOV cũ trong `0,65` giây. Các tham số nằm ở nhóm `Pearl Reveal Camera` trên `TrialAltar`.
+
+Chỉ tín hiệu thắng raid mới chạy nhịp camera này; load save hoặc quay lại phòng đã
+dọn không phát lại. Nhặt ngọc trong lúc camera đang lia sẽ kết thúc nhịp báo ngọc
+trước khi chuyển sang cảnh nhận ngọc. Rời scene cũng trả camera về chế độ theo Foxy.
+
 ### Nhận Ngọc Triều
 
 Chạm bệ có ngọc chạy một chuỗi tự động khoảng 3,5 giây: camera tiến gần và lấy nét
