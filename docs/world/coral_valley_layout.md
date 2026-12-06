@@ -12,6 +12,22 @@ trong phòng theo [enemy placement](coral_valley_enemy_placement.md); hình ản
 > Vị trí và kết nối được đối chiếu với `world/world_map/world_map.tres` và các scene.
 > Nội dung chi tiết của mười phòng mới: [các tuyến mở rộng](coral_valley_expansion.md).
 
+## Bình hồi máu trong rương
+
+Phân bố theo các chặng chiến đấu và phần thưởng khám phá, tránh cấp bình liên tục
+ở những phòng liền nhau:
+
+| Room | Bình hồi máu trong rương |
+| --- | --- |
+| `02`, `16`, `20`, `22`, `25`, `31`, `34` | 1 Small Healing Potion chắc chắn; 10% rơi thêm 1 Healing Potion, roll độc lập. |
+| `21` | 1 Healing Potion chắc chắn ở rương trên đảo cần Tide Grapple. |
+| Các rương còn lại, gồm rương boss | Không chứa bình hồi máu; giữ phần thưởng riêng. |
+
+Cụm `22`–`23`–`24` chỉ cấp bình ở `22`; nhánh `18`–`25` chỉ cấp ở `25`.
+Rương raid mặc định không chứa bình. Các raid `22`, `25`, `31`, `34` dùng biến thể
+`raid_chest_healing.tscn`; `02` và `16` dùng rương thưởng riêng. `28` có lửa trại sau
+raid nên không cấp thêm bình qua rương. Loot bình từ đồ vật phá được không đổi.
+
 ## Mục tiêu thiết kế
 
 Bản cũ là một đường thẳng từ lửa trại đầu tới boss. Người chơi bỏ qua được mọi nhánh, nhánh
