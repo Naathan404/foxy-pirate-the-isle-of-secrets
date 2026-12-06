@@ -18,8 +18,6 @@ const CUT_LENGTH_METERS := 2.4
 const CUT_WIDTH_METERS := 0.55
 ## Enemies this far above or below Foxy's path are still struck (a lunge off a pier or step).
 const STRIKE_HEIGHT_SLACK_METERS := 2.0
-const AIM_TELEGRAPH = preload("res://assets/vfx/aim_telegraph/Aim_Telegraph.tscn")
-const AIM_GROUND_CLEARANCE_METERS := 0.04
 
 var _remaining := 0.0
 var _speed := 0.0
@@ -31,7 +29,7 @@ var _struck: Dictionary[int, bool] = {}
 var _ghost_clock := 0.0
 var _saved_mask := 0
 var _hit_radius := 1.0
-var _aim_telegraph: AimTelegraph
+var _aim_indicator: CharmDirectionIndicator
 var _is_aiming: bool = false
 
 
@@ -51,25 +49,17 @@ func on_input_pressed(context: CharmActivationContext) -> bool:
 	var parent := actor.get_parent() as Node3D
 	if not is_instance_valid(parent):
 		return false
-	_aim_telegraph = AIM_TELEGRAPH.instantiate() as AimTelegraph
-	if not is_instance_valid(_aim_telegraph):
-		return false
-	_aim_telegraph.length_scale = 1.0
-	_aim_telegraph.ground_height = AIM_GROUND_CLEARANCE_METERS
-	parent.add_child(_aim_telegraph)
-	_aim_telegraph.setup(
-		actor, _aim_direction(context), definition.get_param_float(&"dash_distance_units")
+	_aim_indicator = CharmDirectionIndicator.spawn(
+		parent, actor, CharmVfx.SHADOW, _aim_direction(context)
 	)
-	_aim_telegraph.set_palette(CharmVfx.SHADOW)
-	_aim_telegraph.set_aim(_aim_direction(context), 1.0)
 	_is_aiming = true
 	return true
 
 
 func on_input_held(context: CharmActivationContext, _delta: float) -> bool:
-	if not _is_aiming or not is_instance_valid(_aim_telegraph):
+	if not _is_aiming or not is_instance_valid(_aim_indicator):
 		return false
-	_aim_telegraph.set_aim(_aim_direction(context), 1.0)
+	_aim_indicator.set_aim(_aim_direction(context))
 	return true
 
 
@@ -212,9 +202,10 @@ func _aim_direction(context: CharmActivationContext) -> Vector3:
 
 func _stop_aiming() -> void:
 	_is_aiming = false
-	if is_instance_valid(_aim_telegraph):
-		_aim_telegraph.queue_free()
-	_aim_telegraph = null
+	if is_instance_valid(_aim_indicator):
+		_aim_indicator.hide()
+		_aim_indicator.queue_free()
+	_aim_indicator = null
 
 
 func _finish() -> void:

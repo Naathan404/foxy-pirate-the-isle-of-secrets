@@ -193,15 +193,16 @@ func _test_tide_grapple(
 	_assert_near(actor.stamina.get_current_sp(), TIDE_GRAPPLE.resource_cost, "Tide aim is free")
 	var runtime := registry.get_equipped(CharmConstants.SocketId.Q)
 	var effect := runtime.effect as TideGrappleEffect
-	var telegraph := effect.get("_aim_telegraph") as AimTelegraph
-	_assert_true(is_instance_valid(telegraph), "Tide aim displays arrow")
-	_assert_near(telegraph.arrow_length_units, 10.0, "Tide arrow shows full range")
+	var indicator := effect.get("_aim_indicator") as CharmDirectionIndicator
+	_assert_true(is_instance_valid(indicator), "Tide aim displays arrow")
+	var surface := indicator.get_node("Surface") as MeshInstance3D
+	_assert_true(surface.global_basis.y.dot(Vector3.UP) > 0.99, "Tide arrow lies on ground")
 	aim_context.direction = Vector3.RIGHT
 	_assert_true(
 		registry.input_held(CharmConstants.SocketId.Q, aim_context, 0.016),
 		"Tide aim tracks direction"
 	)
-	_assert_true(telegraph.global_basis.x.dot(Vector3.RIGHT) > 0.99, "Tide arrow points toward aim")
+	_assert_true(indicator.global_basis.x.dot(Vector3.RIGHT) > 0.99, "Tide arrow points toward aim")
 	_assert_true(
 		registry.input_released(CharmConstants.SocketId.Q, aim_context),
 		"release casts Tide Grapple"

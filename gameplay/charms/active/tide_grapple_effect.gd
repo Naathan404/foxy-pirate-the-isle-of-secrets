@@ -5,12 +5,10 @@ extends CharmEffect
 signal grapple_resolved(result: StringName, target: Node)
 
 const CHARM_ATTACK_SCENE = preload("res://gameplay/charms/active/tide_grapple_attack.tscn")
-const AIM_TELEGRAPH = preload("res://assets/vfx/aim_telegraph/Aim_Telegraph.tscn")
-const AIM_GROUND_CLEARANCE_METERS := 0.04
 
 var _execution: TideGrappleAttack
 var _cast_direction: Vector3 = Vector3.BACK
-var _aim_telegraph: AimTelegraph
+var _aim_indicator: CharmDirectionIndicator
 var _is_aiming: bool = false
 
 
@@ -49,23 +47,15 @@ func on_input_pressed(context: CharmActivationContext) -> bool:
 	var parent := actor.get_parent() as Node3D
 	if not is_instance_valid(parent):
 		return false
-	_aim_telegraph = AIM_TELEGRAPH.instantiate() as AimTelegraph
-	if not is_instance_valid(_aim_telegraph):
-		return false
-	_aim_telegraph.length_scale = 1.0
-	_aim_telegraph.ground_height = AIM_GROUND_CLEARANCE_METERS
-	parent.add_child(_aim_telegraph)
-	_aim_telegraph.setup(actor, context.direction, definition.get_param_float(&"range_units"))
-	_aim_telegraph.set_palette(CharmVfx.TIDE)
-	_aim_telegraph.set_aim(context.direction, 1.0)
+	_aim_indicator = CharmDirectionIndicator.spawn(parent, actor, CharmVfx.TIDE, context.direction)
 	_is_aiming = true
 	return true
 
 
 func on_input_held(context: CharmActivationContext, _delta: float) -> bool:
-	if not _is_aiming or not is_instance_valid(_aim_telegraph):
+	if not _is_aiming or not is_instance_valid(_aim_indicator):
 		return false
-	_aim_telegraph.set_aim(context.direction, 1.0)
+	_aim_indicator.set_aim(context.direction)
 	return true
 
 
@@ -124,9 +114,10 @@ func cancel_active() -> void:
 
 func _stop_aiming() -> void:
 	_is_aiming = false
-	if is_instance_valid(_aim_telegraph):
-		_aim_telegraph.queue_free()
-	_aim_telegraph = null
+	if is_instance_valid(_aim_indicator):
+		_aim_indicator.hide()
+		_aim_indicator.queue_free()
+	_aim_indicator = null
 
 
 func _on_flight_phase_changed(phase: StringName, seconds: float) -> void:
