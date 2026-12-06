@@ -94,12 +94,14 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
 
 - Foxy phát dash khi state đã chấp nhận dash. Dagger, Harpoon và Crescent Cleave
   phát tiếng vung khi đòn bắt đầu. SFX trúng đòn chỉ phát khi đã áp dụng sát thương.
-- Dagger có cue riêng cho chém thường, đòn kết combo và phóng dao. Harpoon,
-  Bow và Shotgun có tiếng riêng lúc tung skill.
+- Dagger có cue riêng cho chém thường và đòn kết combo. Harpoon có âm đâm và
+  âm trúng riêng. Đòn vào vật thể dùng cue của vật liệu, còn bia tập phát thêm
+  âm trúng của vũ khí. Meteor Staff có tiếng đá va riêng lúc thiên thạch chạm đất.
 - Bước chân chạy theo quãng đường thực sự đi được trên sàn, cách nhau ít nhất
-  0,30 giây và dùng ba biến thể mỗi bề mặt. HUB lấy tiếng cỏ hoặc đá từ vùng
-  nền của `HubTerrain`. Nước và bùn lấy từ trạng thái nhân vật, gỗ từ group
-  `footstep_wood` trên collider, còn nền mặc định dùng tiếng cát.
+  0,22 giây và dùng ba biến thể mỗi bề mặt. Âm bùn và nước theo trạng thái của
+  Foxy. `HubTerrain` cung cấp vùng cỏ và đá. Với sàn có một vật liệu, gán group
+  `footstep_wood`, `footstep_stone` hoặc `footstep_grass` trên thân va chạm.
+  Nền mặc định dùng tiếng cát. Foxy cũng phát cue tiếp đất và dẫm vào nước.
 - Các state của quái có thể gán `enter_sound` trong Inspector để đánh dấu lúc
   thức dậy hoặc chuẩn bị tấn công. `alert_sound` phát khi quái mới bắt được mục
   tiêu. Cue trúng đòn và chết nằm ở `EnemyBase`. Cua phát tiếng kẹp lúc mở
@@ -117,20 +119,39 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
 - `GameManager` phát cue rời cảnh với fade-out và cue đến cảnh với fade-in.
   Campfire phát tiếng than và lửa ở gần Foxy, tăng theo cường độ hình ảnh,
   cùng cue riêng khi hoàn thành nghỉ.
+- Rương phát tiếng chốt và bản lề khi mở. Cue nhặt đồ phát khi nhận được ít
+  nhất một vật phẩm. Các đồng xu nhận liên tiếp dùng chung giới hạn 160 ms.
+- Cần gạt phát âm khi thao tác được chấp nhận. Sàn gỗ phát tiếng khi dừng tại
+  điểm đến. Triều dâng, quái trồi lên, cổng đá và bàn thờ trồi lên có cue
+  theo sự kiện. Tải lại trạng thái rương hoặc cổng dùng đường phục hồi riêng.
 
 ## Nguồn asset
 
 Các file sau được tạo với **ElevenLabs Sound Effects v3** trên gói Free, sau đó
 cắt khoảng lặng, chuyển mono và chuẩn hóa mức đỉnh cho bản thử trong Godot.
 
-- `combat/cutlass.wav`, `combat/foxy_hurt.wav`, `combat/enemy_hit.wav`
-- `foley/foot_mud_1.wav`, `foley/foot_mud_2.wav`, `foley/foot_mud_3.wav`
+- `combat/foxy_hurt.wav` và `combat/enemy_hit.wav`
+- `foley/foot_{sand,grass,stone,wood,mud,water}_{1,2,3}.wav`. Mỗi bề mặt có hai
+  take độc lập và một biến thể phối từ hai take.
 - `dialogue/pico_1.wav`, `dialogue/pico_2.wav`, `dialogue/silas_1.wav` và
   `dialogue/silas_2.wav`
 
-Nhạc, ambience và các SFX mới còn lại được sáng tác hoặc tổng hợp cục bộ cho
-Foxy. Bản build dùng các SFX trên gói Free phải tuân theo điều khoản phi thương
-mại và ghi công ElevenLabs. Kiểm tra quyền sử dụng hoặc thay các SFX đó trước
-khi dùng cho bản thương mại.
+Bản build phi thương mại có sử dụng các SFX tạo từ gói Free cần ghi công
+**elevenlabs.io**. Bản thương mại cần các bản thu có quyền sử dụng tương ứng.
 [ElevenCreative Terms](https://elevenlabs.io/creative-terms) ·
 [ElevenLabs Terms of Service](https://elevenlabs.io/terms)
+
+Các cue sau phối từ nguồn CC0 1.0, đã cắt và chuyển sang WAV mono.
+
+- Âm lưỡi vũ khí dùng cả hai bộ thu. RPG Audio cũng cung cấp âm thanh cho
+  rương, cần gạt, sàn cập bến, xu và vật phẩm.
+  [Swishes Sound Pack của artisticdude](https://opengameart.org/content/swishes-sound-pack) ·
+  [RPG Audio của Kenney](https://kenney.nl/assets/rpg-audio)
+- Âm tiếp đất và lớp trầm trong đòn mạnh.
+  [Jump Landing Sound của MentalSanityOff](https://opengameart.org/content/jump-landing-sound)
+- Âm triều dâng.
+  [Water Waves của transitking](https://opengameart.org/content/water-waves)
+- Âm Foxy xuống nước và quái xuất hiện trong nước.
+  [Ocean splash của Thimras](https://opengameart.org/content/ocean-splash)
+- Âm cổng đá, bàn thờ và lớp đá vỡ của Meteor Staff.
+  [Moving Boulder của themightyglider](https://opengameart.org/content/moving-boulder)

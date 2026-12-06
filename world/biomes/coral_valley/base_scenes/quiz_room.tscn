@@ -9,7 +9,7 @@ size = Vector3(4, 0.5, 4)
 [node name="QuizRoom" unique_id=525086743 instance=ExtResource("1_xrbjm")]
 boundary_openings = Array[Rect2]([Rect2(12.7, -2.33552031, 29.58614925, 5.78)])
 
-[node name="Platform" type="AnimatableBody3D" parent="."]
+[node name="Platform" type="AnimatableBody3D" parent="." groups=["footstep_wood"]]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 20.03284825, -0.03991985, 0.55447969)
 editor_description = "Platform 1 of 3; yaw 90 degrees. Four 4-unit visual gaps between the islands and platforms total 16 empty units."
 
@@ -21,7 +21,7 @@ texture = ExtResource("2_platform")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Platform"]
 shape = SubResource("PlatformShape")
 
-[node name="Platform2" type="AnimatableBody3D" parent="."]
+[node name="Platform2" type="AnimatableBody3D" parent="." groups=["footstep_wood"]]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 27.61284825, -0.03991985, 0.55447969)
 editor_description = "Platform 2 of 3; yaw 90 degrees. Four 4-unit visual gaps between the islands and platforms total 16 empty units."
 
@@ -33,7 +33,7 @@ texture = ExtResource("2_platform")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Platform2"]
 shape = SubResource("PlatformShape")
 
-[node name="Platform3" type="AnimatableBody3D" parent="."]
+[node name="Platform3" type="AnimatableBody3D" parent="." groups=["footstep_wood"]]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 35.19284825, -0.03991985, 0.55447969)
 editor_description = "Platform 3 of 3; yaw 90 degrees. Four 4-unit visual gaps between the islands and platforms total 16 empty units."
 

@@ -141,6 +141,7 @@ func _collect(target: Node3D) -> void:
 		_collected = false
 		_attraction.retry()
 		return
+	get_node("/root/AudioManager").play_coin_pickup()
 	var gold_display := target.get_node_or_null("PlayerHUD/GoldDisplay")
 	if gold_display != null and gold_display.has_method("play_pickup_fly"):
 		gold_display.call("play_pickup_fly", global_position)

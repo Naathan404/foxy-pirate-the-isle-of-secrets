@@ -512,7 +512,7 @@ script = ExtResource("platform_movement")
 move_speed = 6.5
 route_marker_paths = Array[NodePath]([NodePath("Offshore"), NodePath("Landing")])
 
-[node name="Platform" type="AnimatableBody3D" parent="Landings/NorthRaft" index="0" unique_id=1734315058]
+[node name="Platform" type="AnimatableBody3D" parent="Landings/NorthRaft" index="0" unique_id=1734315058 groups=["footstep_wood"]]
 
 [node name="Sprite3D" type="Sprite3D" parent="Landings/NorthRaft/Platform" index="0" unique_id=1766895323]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.02, 0)
@@ -534,7 +534,7 @@ script = ExtResource("platform_movement")
 move_speed = 6.5
 route_marker_paths = Array[NodePath]([NodePath("Offshore"), NodePath("Landing")])
 
-[node name="Platform" type="AnimatableBody3D" parent="Landings/SouthEastRaft" index="0" unique_id=1447443592]
+[node name="Platform" type="AnimatableBody3D" parent="Landings/SouthEastRaft" index="0" unique_id=1447443592 groups=["footstep_wood"]]
 
 [node name="Sprite3D" type="Sprite3D" parent="Landings/SouthEastRaft/Platform" index="0" unique_id=2083514283]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.02, 0)
@@ -556,7 +556,7 @@ script = ExtResource("platform_movement")
 move_speed = 6.5
 route_marker_paths = Array[NodePath]([NodePath("Offshore"), NodePath("Landing")])
 
-[node name="Platform" type="AnimatableBody3D" parent="Landings/WestRaft" index="0" unique_id=231176957]
+[node name="Platform" type="AnimatableBody3D" parent="Landings/WestRaft" index="0" unique_id=231176957 groups=["footstep_wood"]]
 
 [node name="Sprite3D" type="Sprite3D" parent="Landings/WestRaft/Platform" index="0" unique_id=681063707]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.02, 0)

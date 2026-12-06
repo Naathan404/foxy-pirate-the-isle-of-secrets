@@ -14,6 +14,8 @@ signal enemy_swept(enemy: EnemyBase)
 
 enum State { LOW, RISING, HIGH, FALLING }
 
+const SURGE_SOUND := preload("res://assets/audio/world/tide_surge.wav")
+const SURGE_VOLUME_DB := -13.0
 const SHOCKWAVE_DURATION := 0.3
 const SHOCKWAVE_STRENGTH := 0.005
 const SHOCKWAVE_COLOR := Color("78dfff")
@@ -153,6 +155,8 @@ func _ready() -> void:
 		_warning_overlay.configure(warning_color, warning_edge_width)
 	_apply_coverage()
 	_update_player()
+	if state == State.RISING:
+		_play_surge()
 
 
 func _physics_process(delta: float) -> void:
@@ -278,7 +282,16 @@ func _enter_state(next_state: State) -> void:
 		_wave_hit_player = false
 		_wave_previous_wet.clear()
 		_swept_enemies.clear()
+		_play_surge()
 	state_changed.emit(state)
+
+
+func _play_surge() -> void:
+	var zone := get_active_zone()
+	if is_instance_valid(zone):
+		get_node("/root/AudioManager").play_sfx_3d(SURGE_SOUND, zone.global_position, SURGE_VOLUME_DB)
+	elif not zones.is_empty():
+		get_node("/root/AudioManager").play_sfx(SURGE_SOUND, SURGE_VOLUME_DB)
 
 
 func _apply_coverage() -> void:

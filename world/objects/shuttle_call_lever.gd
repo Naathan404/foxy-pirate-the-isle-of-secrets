@@ -29,8 +29,7 @@ func receive_damage(damage: DamageContext) -> float:
 	if damage.amount_hp <= 0.0:
 		return 0.0
 	called.emit()
-	_lever_sprite.stop()
-	_lever_sprite.play(&"active")
+	_play_pull_feedback()
 	return damage.amount_hp
 
 

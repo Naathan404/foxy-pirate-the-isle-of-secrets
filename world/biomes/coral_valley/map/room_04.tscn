@@ -316,7 +316,7 @@ spawn_positions = PackedVector3Array(44.62415, 0, -5.42, 48.38215, 0, -9.688, 49
 fixed_spawn_count = 10
 prop_scenes = Array[PackedScene]([ExtResource("seaweed_1"), ExtResource("seaweed_2"), ExtResource("seaweed_3")])
 
-[node name="Platform2" type="AnimatableBody3D" parent="." index="7" unique_id=802091905]
+[node name="Platform2" type="AnimatableBody3D" parent="." index="7" unique_id=802091905 groups=["footstep_wood"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.612848, -0.03991985, -0.4455203)
 
 [node name="Sprite3D" type="Sprite3D" parent="Platform2" index="0" unique_id=1350902778]
