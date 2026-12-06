@@ -213,6 +213,11 @@ func _physics_process(delta: float) -> void:
 		_detonate()
 
 
+## Builds only the visuals, to be drawn once behind the loading screen.
+func build_warmup_visuals() -> void:
+	_build_flight_visuals()
+
+
 func cancel() -> void:
 	if _detonated:
 		return
