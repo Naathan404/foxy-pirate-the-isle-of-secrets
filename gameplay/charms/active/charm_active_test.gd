@@ -185,9 +185,28 @@ func _test_tide_grapple(
 		manager.equip_charm(TIDE_GRAPPLE.charm_id, CharmConstants.SocketId.Q), "equip Tide Grapple"
 	)
 	actor.has_aim_target = false
-	_assert_true(manager.activate_socket(CharmConstants.SocketId.Q), "activate Tide Grapple")
-	_assert_near(actor.stamina.get_current_sp(), 0.0, "Tide cost consumed")
+	var aim_context := CharmActivationContext.new()
+	aim_context.actor = actor
+	aim_context.socket_id = CharmConstants.SocketId.Q
+	aim_context.direction = Vector3.BACK
+	_assert_true(registry.input_pressed(CharmConstants.SocketId.Q, aim_context), "start Tide aim")
+	_assert_near(actor.stamina.get_current_sp(), TIDE_GRAPPLE.resource_cost, "Tide aim is free")
 	var runtime := registry.get_equipped(CharmConstants.SocketId.Q)
+	var effect := runtime.effect as TideGrappleEffect
+	var telegraph := effect.get("_aim_telegraph") as AimTelegraph
+	_assert_true(is_instance_valid(telegraph), "Tide aim displays arrow")
+	_assert_near(telegraph.arrow_length_units, 10.0, "Tide arrow shows full range")
+	aim_context.direction = Vector3.RIGHT
+	_assert_true(
+		registry.input_held(CharmConstants.SocketId.Q, aim_context, 0.016),
+		"Tide aim tracks direction"
+	)
+	_assert_true(telegraph.global_basis.x.dot(Vector3.RIGHT) > 0.99, "Tide arrow points toward aim")
+	_assert_true(
+		registry.input_released(CharmConstants.SocketId.Q, aim_context),
+		"release casts Tide Grapple"
+	)
+	_assert_near(actor.stamina.get_current_sp(), 0.0, "Tide cost consumed")
 	_assert_true(runtime.cooldown_remaining > 4.9, "Tide cooldown started")
 	runtime.reset_cooldown()
 	_assert_false(manager.activate_socket(CharmConstants.SocketId.Q), "Tide rejects low SP")

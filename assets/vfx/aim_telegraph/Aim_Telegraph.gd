@@ -9,6 +9,11 @@ const PARAM_ARROW_WIDTH := &"arrow_width"
 const PARAM_PAD := &"pad"
 const PARAM_FILL := &"fill"
 const PARAM_SLAB_GROW := &"slab_grow"
+const PARAM_CORE_COLOR := &"core_color"
+const PARAM_HALO_COLOR := &"halo_color"
+const PARAM_DARK_COLOR := &"dark_color"
+const PARAM_RED_COLOR := &"red_color"
+const PARAM_RIM_COLOR := &"rim_color"
 
 @export_range(-0.5, 0.3, 0.01, "suffix:m") var ground_height: float = -0.1
 ## Length shown before setup() supplies the attack's range.
@@ -62,6 +67,19 @@ func set_fill(fill: float) -> void:
 		part.set_instance_shader_parameter(
 			PARAM_SLAB_GROW, lerpf(slab_grow_when_empty, 1.0, clamped)
 		)
+
+
+func set_palette(color: Color) -> void:
+	var arrow_material := _arrow.material_override.duplicate() as ShaderMaterial
+	_arrow.material_override = arrow_material
+	arrow_material.set_shader_parameter(PARAM_CORE_COLOR, color.lightened(0.65))
+	arrow_material.set_shader_parameter(PARAM_HALO_COLOR, color)
+
+	var slab_material := _slab.material_override.duplicate() as ShaderMaterial
+	_slab.material_override = slab_material
+	slab_material.set_shader_parameter(PARAM_DARK_COLOR, color.darkened(0.85))
+	slab_material.set_shader_parameter(PARAM_RED_COLOR, color.darkened(0.25))
+	slab_material.set_shader_parameter(PARAM_RIM_COLOR, color.lightened(0.25))
 
 
 # Each instance gets its own quad so ranges never leak between telegraphs.

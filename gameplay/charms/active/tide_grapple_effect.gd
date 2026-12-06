@@ -5,9 +5,13 @@ extends CharmEffect
 signal grapple_resolved(result: StringName, target: Node)
 
 const CHARM_ATTACK_SCENE = preload("res://gameplay/charms/active/tide_grapple_attack.tscn")
+const AIM_TELEGRAPH = preload("res://assets/vfx/aim_telegraph/Aim_Telegraph.tscn")
+const AIM_GROUND_CLEARANCE_METERS := 0.04
 
 var _execution: TideGrappleAttack
 var _cast_direction: Vector3 = Vector3.BACK
+var _aim_telegraph: AimTelegraph
+var _is_aiming: bool = false
 
 
 func can_activate(context: CharmActivationContext) -> bool:
@@ -35,9 +39,46 @@ func can_activate(context: CharmActivationContext) -> bool:
 	return is_valid
 
 
+func activates_on_release() -> bool:
+	return true
+
+
+func on_input_pressed(context: CharmActivationContext) -> bool:
+	if _is_aiming:
+		return true
+	var parent := actor.get_parent() as Node3D
+	if not is_instance_valid(parent):
+		return false
+	_aim_telegraph = AIM_TELEGRAPH.instantiate() as AimTelegraph
+	if not is_instance_valid(_aim_telegraph):
+		return false
+	_aim_telegraph.length_scale = 1.0
+	_aim_telegraph.ground_height = AIM_GROUND_CLEARANCE_METERS
+	parent.add_child(_aim_telegraph)
+	_aim_telegraph.setup(actor, context.direction, definition.get_param_float(&"range_units"))
+	_aim_telegraph.set_palette(CharmVfx.TIDE)
+	_aim_telegraph.set_aim(context.direction, 1.0)
+	_is_aiming = true
+	return true
+
+
+func on_input_held(context: CharmActivationContext, _delta: float) -> bool:
+	if not _is_aiming or not is_instance_valid(_aim_telegraph):
+		return false
+	_aim_telegraph.set_aim(context.direction, 1.0)
+	return true
+
+
+func on_input_released(_context: CharmActivationContext) -> bool:
+	var should_activate := _is_aiming
+	_stop_aiming()
+	return should_activate
+
+
 func activate(context: CharmActivationContext) -> bool:
 	if not can_activate(context):
 		return false
+	_stop_aiming()
 	var execution := CHARM_ATTACK_SCENE.instantiate() as TideGrappleAttack
 	var parent := actor.get_parent()
 	if execution == null or not is_instance_valid(parent):
@@ -74,10 +115,18 @@ func on_unequipped() -> void:
 
 
 func cancel_active() -> void:
+	_stop_aiming()
 	_stop_cast_animation()
 	if is_instance_valid(_execution):
 		_execution.cancel()
 	_execution = null
+
+
+func _stop_aiming() -> void:
+	_is_aiming = false
+	if is_instance_valid(_aim_telegraph):
+		_aim_telegraph.queue_free()
+	_aim_telegraph = null
 
 
 func _on_flight_phase_changed(phase: StringName, seconds: float) -> void:
