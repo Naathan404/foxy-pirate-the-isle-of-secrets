@@ -162,5 +162,5 @@ chọn sheet theo `weapon_id == &"shotgun"` với prefix `attack_bow`.
 
 ## Chơi thử
 
-Chạy `world/tests/beach_test.tscn`, mở túi đồ → Weapons → Equip Shotgun. Chuột trái bắn,
+Chạy `world/biomes/coral_valley/map/room_01.tscn`, mở túi đồ → Weapons → Equip Shotgun. Chuột trái bắn,
 giữ để bắn liên tục; chuột phải khi đầy CP để dùng Broadside Blast.

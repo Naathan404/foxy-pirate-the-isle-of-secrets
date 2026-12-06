@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://eem166evm5fi"]
 
-[ext_resource type="Texture2D" uid="uid://d4fjthdm8gstj" path="res://assets/sprites/biomes/forest/forest_right.png" id="1_1u7h5"]
+[ext_resource type="Texture2D" uid="uid://cvcfgrq3fwe6v" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_right.png" id="1_1u7h5"]
 [ext_resource type="PackedScene" uid="uid://dmaoemr3iesre" path="res://world/components/scene_change_trigger.tscn" id="2_3t1ag"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_jpyye"]

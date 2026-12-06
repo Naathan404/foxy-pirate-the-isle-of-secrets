@@ -315,7 +315,6 @@ func _draw_rooms(biome: BiomeMapData, grid: Transform2D, alpha: float) -> void:
 	var settled := _grid_transform(biome, _chart_area()).get_scale().x / _view_scale
 	var current: RoomMapData
 	var current_rect := Rect2()
-	var captions: Array[Array] = []
 	for room: RoomMapData in biome.rooms:
 		var visited := _progress.has_visited(room.scene_path)
 		if not visited and not _frontier.has(room.scene_path):
@@ -332,15 +331,11 @@ func _draw_rooms(biome: BiomeMapData, grid: Transform2D, alpha: float) -> void:
 		var rect := Rect2(center - extent * HALF, extent)
 		if visited:
 			_draw_visited_room(biome, room, rect, settled, alpha)
-			if not room.display_name.is_empty():
-				captions.append([room.display_name, rect])
 		else:
 			_draw_veiled_room(room, rect, settled, alpha, phase)
 		if room.scene_path == _progress.current_room:
 			current = room
 			current_rect = rect
-	for caption: Array in captions:
-		_draw_room_caption(caption[0], caption[1], alpha)
 	WorldMapQuests.draw(self, biome, _progress, grid, alpha, time)
 	_draw_quest_ring(biome, grid, alpha)
 	if current != null:
@@ -483,24 +478,6 @@ func _draw_glyph(center: Vector2, reach: float, alpha: float) -> void:
 		NAME_FONT_TYPE,
 		font_size,
 		_faded(Color(text_color, 0.75), alpha)
-	)
-
-
-func _draw_room_caption(text: String, room_rect: Rect2, alpha: float) -> void:
-	var font := get_theme_font(FONT_NAME, DETAIL_FONT_TYPE)
-	var extent := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, detail_font_size)
-	# Below the islet, so the name never covers its marker.
-	var center := Vector2(room_rect.get_center().x, room_rect.end.y + extent.y * 0.42)
-	var panel := Rect2(center - extent * HALF, extent).grow_individual(10.0, 1.0, 10.0, 1.0)
-	_draw_box(panel, Color(ink_color, 0.94), Color(muted_color, 0.6), 1, 8, alpha)
-	_draw_centered_text(
-		text,
-		panel.position.x,
-		center.y,
-		panel.size.x,
-		DETAIL_FONT_TYPE,
-		detail_font_size,
-		_faded(text_color, alpha)
 	)
 
 
