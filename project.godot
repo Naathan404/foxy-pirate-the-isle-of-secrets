@@ -58,6 +58,8 @@ directories/dtl_directory={
 "farewell_return": "res://dialog/npcs/silas/timelines/farewell_return.dtl",
 "first_farewell": "res://dialog/npcs/silas/timelines/first_farewell.dtl",
 "first_meeting": "res://dialog/npcs/silas/timelines/first_meeting.dtl",
+"first_welcome_charm": "res://dialog/npcs/silas/timelines/first_welcome_charm.dtl",
+"first_welcome_charm_equip": "res://dialog/npcs/silas/timelines/first_welcome_charm_equip.dtl",
 "forge_farewell": "res://dialog/npcs/master_tortuga/forge_farewell.dtl",
 "greeting": "res://dialog/npcs/mushroom/timelines/greeting.dtl",
 "greeting_bottles": "res://dialog/npcs/silas/timelines/greeting_bottles.dtl",

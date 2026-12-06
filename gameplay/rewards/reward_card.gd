@@ -67,6 +67,11 @@ func set_prompt(key_text: String, verb: String) -> void:
 	_prompt_label.text = verb
 
 
+## Lets a row of cards show the confirm key only on the one the player is pointing at.
+func set_prompt_visible(shown: bool) -> void:
+	_prompt_row.visible = shown
+
+
 ## Gentle pulse that keeps the waiting state alive without moving the layout.
 func pulse_prompt(clock_seconds: float) -> void:
 	_prompt_row.modulate.a = lerpf(

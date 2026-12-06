@@ -1,12 +1,19 @@
 [gd_resource type="Resource" script_class="SilasNpcData" format=3 uid="uid://cncgbdimr7r6x"]
 
 [ext_resource type="Script" uid="uid://chc4or5pntyow" path="res://data/npcs/silas_npc_data.gd" id="1_data"]
+[ext_resource type="Script" uid="uid://dau3jm440ijo5" path="res://gameplay/charms/base/charm_data.gd" id="2_charm"]
+[ext_resource type="Resource" uid="uid://b28d2n48fbjsd" path="res://gameplay/charms/charm_data/skull_cracker.tres" id="3_skull"]
+[ext_resource type="Resource" uid="uid://b6b1pik4jtxjk" path="res://gameplay/charms/charm_data/momentum_strike.tres" id="4_momentum"]
+[ext_resource type="Resource" uid="uid://bqe6cwkugb6ao" path="res://gameplay/charms/charm_data/shadow_renment.tres" id="5_shadow"]
 
 [resource]
 script = ExtResource("1_data")
 greeting_timeline = "res://dialog/npcs/silas/timelines/greeting.dtl"
 farewell_timeline = "res://dialog/npcs/silas/timelines/farewell.dtl"
 first_farewell_timeline = "res://dialog/npcs/silas/timelines/first_farewell.dtl"
+welcome_charm_timeline = "res://dialog/npcs/silas/timelines/first_welcome_charm.dtl"
+welcome_charm_equip_timeline = "res://dialog/npcs/silas/timelines/first_welcome_charm_equip.dtl"
+welcome_charms = Array[ExtResource("2_charm")]([ExtResource("3_skull"), ExtResource("4_momentum"), ExtResource("5_shadow")])
 returning_timelines = Array[String](["res://dialog/npcs/silas/timelines/greeting.dtl", "res://dialog/npcs/silas/timelines/greeting_native.dtl", "res://dialog/npcs/silas/timelines/greeting_mist.dtl", "res://dialog/npcs/silas/timelines/greeting_whispers.dtl", "res://dialog/npcs/silas/timelines/greeting_salvage.dtl", "res://dialog/npcs/silas/timelines/greeting_charms.dtl", "res://dialog/npcs/silas/timelines/greeting_shell.dtl", "res://dialog/npcs/silas/timelines/greeting_kraken.dtl", "res://dialog/npcs/silas/timelines/greeting_shores.dtl", "res://dialog/npcs/silas/timelines/greeting_patience.dtl", "res://dialog/npcs/silas/timelines/greeting_purse.dtl", "res://dialog/npcs/silas/timelines/greeting_bottles.dtl"])
 shipment_timelines = Array[String](["res://dialog/npcs/silas/timelines/shipment_salvage.dtl", "res://dialog/npcs/silas/timelines/shipment_charms.dtl", "res://dialog/npcs/silas/timelines/shipment_business.dtl"])
 farewell_timelines = Array[String](["res://dialog/npcs/silas/timelines/farewell.dtl", "res://dialog/npcs/silas/timelines/farewell_purse.dtl", "res://dialog/npcs/silas/timelines/farewell_gold.dtl", "res://dialog/npcs/silas/timelines/farewell_charms.dtl", "res://dialog/npcs/silas/timelines/farewell_curses.dtl", "res://dialog/npcs/silas/timelines/farewell_return.dtl"])

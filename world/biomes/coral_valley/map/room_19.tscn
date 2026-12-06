@@ -161,6 +161,7 @@ shader_parameter/vignette_color = Color(0.025, 0.017, 0.055, 1)
 shader_parameter/vignette_strength = 0.4
 
 [node name="room_19" unique_id=1748210357 instance=ExtResource("1_base")]
+safe_room = true
 editor_description = "Silas black market: moonlit salvage, warm lanterns and a recovered Charm rack; no enemies. East of the beach a sandbar runs to a small islet, but only while the tide is out; the islet holds the pier to the hidden reef room_20."
 open_exits = 7
 up_destination_scene = "res://world/biomes/coral_valley/map/room_04.tscn"
