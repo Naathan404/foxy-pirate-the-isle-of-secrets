@@ -423,6 +423,10 @@ func get_target_velocity() -> Vector3:
 	return _estimated_target_velocity
 
 
+func _defense_player_range_meters() -> float:
+	return minf(outer_detection_radius_meters, max_shot_distance_meters)
+
+
 func add_inner_agitation(delta: float) -> void:
 	agitation = minf(1.0, agitation + AGITATION_INNER_GAIN_PER_SECOND * maxf(0.0, delta))
 
@@ -439,6 +443,16 @@ func build_attack_plan() -> Dictionary:
 	var zone := get_current_zone()
 	if zone == VenomVineAI.Zone.OUT_OF_RANGE:
 		return {"mode": VenomVineAI.AttackMode.NONE, "aim_positions": [] as Array[Vector3]}
+
+	if is_targeting_defense_objective():
+		return {
+			"mode": VenomVineAI.AttackMode.ACID_SINGLE,
+			"aim_positions": [target.global_position] as Array[Vector3],
+			"cooldown_seconds": outer_cooldown_seconds,
+			"charge_seconds": charge_duration_seconds,
+			"recover_seconds": recover_duration_seconds,
+			"shot_interval_seconds": outer_shot_interval_seconds,
+		}
 
 	if can_use_special_attack():
 		var special_plan := build_special_attack_plan(_distance_to_target())

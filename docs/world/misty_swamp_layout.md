@@ -166,8 +166,8 @@ Raid 28 nằm trên tuyến cuối; phòng 03 là điểm nghỉ và lưu trư�
 | 23 | Raid Cổ Thụ Độc | Raid | (2, 0) | Nam: 37 | Raid ngõ cụt của khu tây; phần thưởng khám phá tùy chọn. | 33 |
 | 24 | Raid Bãi Lau Ngập | Raid | (8, 4) | Bắc: 11; Tây: 41 | Sương nền, bốn mảng bùn phủ khoảng 35% nền và lối khô nối hai cửa. Dọn quái để nhận rương thưởng là phần giao tranh dự kiến. | 35 |
 | 25 | Raid Bến Nấm Độc | Raid | (6, 4) | Tây: 34; Nam: 42 | Sương dày ở khu giao tranh, ba Đèn Soi Sương cách đều và một Hạt Soi Sáng ở giữa. Dọn quái để nhận rương thưởng là phần giao tranh dự kiến. | 37 |
-| 26 | Raid Vườn Rễ Siết | Raid | (5, 1) | Nam: 04; Tây: 07 | Raid đi xuyên hai cửa; nối tài nguyên 04 với NPC 07. Dự kiến dọn hết quái nhận một rương thưởng, chưa dựng gameplay. | 39 |
-| 27 | Raid Đầm Rêu Cổ | Raid | (5, 6) | Bắc: 06; Tây: 43 | Raid đi xuyên hai cửa; dự kiến đánh hết quái để nhận một rương thưởng, theo kiểu Coral Valley. Chưa dựng gameplay. | 41 |
+| 26 | Raid Vườn Rễ Siết | Raid | (5, 1) | Nam: 04; Tây: 07 | Bùn phủ khoảng 65% nền, tập trung ở phía Bắc và lấn xuống theo các vạt cong. Khoảng đất trống phía Nam nối lối tiếp cận hai cửa. Dọn quái để nhận rương thưởng là phần giao tranh dự kiến. | 39 |
+| 27 | Raid Đầm Rêu Cổ | Raid | (5, 6) | Bắc: 06; Tây: 43 | Bảo vệ Trụ Hộ Mệnh 20 HP trong 60 giây. Chín đợt Nấm, Đom Đóm và Dây Leo xuất hiện cách nhau 6 giây, bắt đầu ngay khi bật trụ. Trong lượt thủ, trụ chỉ mất máu khi quái đánh. Bốn đèn soi các lối tiến quân. Đèn thứ năm ở tây bắc, cách trụ khoảng 5 m, soi riêng khu vực bảo vệ. | 41 |
 | 28 | Raid Bãi Đước Đổ | Raid | (-1, 3) | Đông: 39; Nam: 44 | Raid đi xuyên hai cửa; dự kiến đánh hết quái để nhận một rương thưởng, theo kiểu Coral Valley. Chưa dựng gameplay. | 43 |
 | 29 | Lối Rừng Ướt | Trung gian | (9, 3) | Đông: 00; Tây: 11 | Đường ngang làm quen không khí đầm lầy; gặp sương nhẹ. | 01 |
 | 30 | Bờ Rễ Nổi | Trung gian | (8, 2) | Nam: 11; Bắc: 19; Đông: 09 | Đường nam ban đầu ẩn. Gây 15 sát thương vào Trụ Dồn Lực trong 1 giây để Trụ Đồng Bộ mở đường tới 11. Nhánh đông vẫn dẫn tới Secret 09. | 03 |

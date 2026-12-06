@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://gameplay/enemies/mushroom/elite_mushroom.tscn" id="mushroom"]
+
+[node name="GuardianAttackerEliteMushroom" instance=ExtResource("mushroom")]
+movement_radius = 24.0
+chase_speed_scale = 1.3
+chase_spore_chance = 0.0

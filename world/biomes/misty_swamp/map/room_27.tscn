@@ -2,10 +2,123 @@
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/base_scenes/base_large_room.tscn" id="1_base"]
 [ext_resource type="Script" uid="uid://ddu25xhn8k7x3" path="res://world/biomes/misty_swamp/objects/forest_paint_layer.gd" id="6_qebuw"]
+[ext_resource type="PackedScene" uid="uid://b5kdbd2ynvi15" path="res://gameplay/enemies/mushroom/mushroom.tscn" id="15_15jsi"]
+[ext_resource type="PackedScene" path="res://world/gimmick/fog/dense_fog_zone.tscn" id="dense_fog"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/guardian_attacker_elite_mushroom.tscn" id="elite_mushroom"]
+[ext_resource type="PackedScene" uid="uid://brbwmwi1i7d8n" path="res://gameplay/enemies/venom_vine/elite_venom_vine.tscn" id="elite_vine"]
+[ext_resource type="PackedScene" uid="uid://dsdij5n1mx7mt" path="res://gameplay/enemies/firefly/firefly.tscn" id="firefly"]
+[ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_fog_lantern.tscn" id="fog_lantern"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_large.tscn" id="forest_melaleuca_large"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_medium.tscn" id="forest_melaleuca_medium"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_small.tscn" id="forest_melaleuca_small"]
 [ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/wetland_set/misty_swamp_wetland_large_01.tres" id="ground_variant"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/guardian_attacker_mushroom.tscn" id="guardian_attacker"]
+[ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_guardian_pillar.tscn" id="guardian_pillar"]
+[ext_resource type="Script" uid="uid://dqrqag8qre3v0" path="res://world/gimmick/raid/raid_spawn_spec.gd" id="raid_spawn"]
+[ext_resource type="Script" uid="uid://cr1twsj1rn8nt" path="res://world/gimmick/raid/raid_wave.gd" id="raid_wave"]
+[ext_resource type="PackedScene" uid="uid://cs3ghcsvlo13v" path="res://gameplay/enemies/venom_vine/venom_vine.tscn" id="vine"]
+
+[sub_resource type="Resource" id="Spawn_WestMushroom"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("guardian_attacker")
+anchor = 1
+offset_meters = Vector2(-17, -2.5)
+
+[sub_resource type="Resource" id="Wave_1"]
+script = ExtResource("raid_wave")
+lead_in_seconds = 0.0
+spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_WestMushroom")])
+
+[sub_resource type="Resource" id="Spawn_EastMushroom"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("guardian_attacker")
+anchor = 1
+offset_meters = Vector2(17, -3)
+
+[sub_resource type="Resource" id="Wave_2"]
+script = ExtResource("raid_wave")
+lead_in_seconds = 0.0
+spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_EastMushroom")])
+
+[sub_resource type="Resource" id="Wave_3"]
+script = ExtResource("raid_wave")
+lead_in_seconds = 0.0
+spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_WestMushroom"), SubResource("Spawn_EastMushroom")])
+
+[sub_resource type="Resource" id="Spawn_SouthFirefly"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("firefly")
+anchor = 1
+offset_meters = Vector2(-1, 15)
+
+[sub_resource type="Resource" id="Wave_4"]
+script = ExtResource("raid_wave")
+lead_in_seconds = 0.0
+spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_SouthFirefly")])
+
+[sub_resource type="Resource" id="Spawn_NorthEliteMushroom"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("elite_mushroom")
+is_elite = true
+anchor = 1
+offset_meters = Vector2(2.5, -16)
+
+[sub_resource type="Resource" id="Wave_5"]
+script = ExtResource("raid_wave")
+lead_in_seconds = 0.0
+spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_NorthEliteMushroom")])
+
+[sub_resource type="Resource" id="Wave_6"]
+script = ExtResource("raid_wave")
+lead_in_seconds = 0.0
+spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_SouthFirefly")])
+
+[sub_resource type="Resource" id="Spawn_EastUpperVine"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("vine")
+anchor = 1
+offset_meters = Vector2(6, -1.562)
+
+[sub_resource type="Resource" id="Wave_7"]
+script = ExtResource("raid_wave")
+lead_in_seconds = 0.0
+spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_EastUpperVine")])
+
+[sub_resource type="Resource" id="Spawn_WestVine"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("vine")
+anchor = 1
+offset_meters = Vector2(-6.2, 0)
+
+[sub_resource type="Resource" id="Spawn_EastLowerVine"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("vine")
+anchor = 1
+offset_meters = Vector2(6, 1.562)
+
+[sub_resource type="Resource" id="Wave_8"]
+script = ExtResource("raid_wave")
+lead_in_seconds = 0.0
+spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_WestVine"), SubResource("Spawn_EastLowerVine")])
+
+[sub_resource type="Resource" id="Spawn_NorthEliteVine"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("elite_vine")
+is_elite = true
+anchor = 1
+offset_meters = Vector2(0, -9.2)
+
+[sub_resource type="Resource" id="Spawn_SouthEliteMushroom"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("elite_mushroom")
+is_elite = true
+anchor = 1
+offset_meters = Vector2(-1, 15)
+
+[sub_resource type="Resource" id="Wave_9"]
+script = ExtResource("raid_wave")
+lead_in_seconds = 0.0
+spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_NorthEliteVine"), SubResource("Spawn_SouthEliteMushroom")])
 
 [node name="room_27" unique_id=378238792 instance=ExtResource("1_base")]
 editor_description = "27 — Raid Đầm Rêu Cổ | Raid"
@@ -55,6 +168,9 @@ destination_scene = "res://world/biomes/misty_swamp/map/room_43.tscn"
 [node name="Sprite3D" parent="Environment/BaseGround" parent_id_path=PackedInt32Array(858705461) index="0" unique_id=516185212]
 transform = Transform3D(0.9954551, 0, 0, 0, 0, 1, 0, -1.265182, 0, 0.034864, 0.08403208, 0.653265)
 material_override = ExtResource("ground_variant")
+
+[node name="Foxy" parent="." index="3" unique_id=1350175917]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0626488, 2.6)
 
 [node name="ShallowWater" parent="." index="5"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2941122, 0)
@@ -233,6 +349,51 @@ transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -0.75, 0.3, 21.75)
 [node name="ForestPaint" type="Node3D" parent="." index="7" unique_id=779710283]
 script = ExtResource("6_qebuw")
 painted_cells = PackedVector2Array()
+
+[node name="GuardianPillar" parent="." index="8" unique_id=1226397955 instance=ExtResource("guardian_pillar")]
+editor_description = "Survive nine timed waves approaching from the four cardinal directions."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2941122, 0)
+defense_seconds = 60.0
+defense_waves = Array[ExtResource("raid_wave")]([SubResource("Wave_1"), SubResource("Wave_2"), SubResource("Wave_3"), SubResource("Wave_4"), SubResource("Wave_5"), SubResource("Wave_6"), SubResource("Wave_7"), SubResource("Wave_8"), SubResource("Wave_9")])
+attacker_scene = ExtResource("15_15jsi")
+spawn_offsets = null
+spawn_interval_seconds = 6.0
+acquire_player_seconds = 0.25
+release_player_seconds = 0.25
+reward_scene = null
+show_status = true
+max_hp = 20.0
+
+[node name="CombatFog" parent="." index="9" unique_id=340690194 instance=ExtResource("dense_fog")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2941122, 0)
+size = Vector2(40, 40)
+
+[node name="FogLanterns" type="Node3D" parent="." index="10" unique_id=1761034137]
+
+[node name="NorthLantern" parent="FogLanterns" index="0" unique_id=423353010 instance=ExtResource("fog_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0.2941122, -12.5)
+light_radius_meters = 10.5
+show_status = false
+
+[node name="EastLantern" parent="FogLanterns" index="1" unique_id=1618030467 instance=ExtResource("fog_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.75, 0.2941122, 0.5)
+light_radius_meters = 11.0
+show_status = false
+
+[node name="SouthLantern" parent="FogLanterns" index="2" unique_id=666091354 instance=ExtResource("fog_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.2941122, 14)
+light_radius_meters = 7.5
+show_status = false
+
+[node name="WestLantern" parent="FogLanterns" index="3" unique_id=209445577 instance=ExtResource("fog_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 0.2941122, 4)
+light_radius_meters = 9.75
+show_status = false
+
+[node name="GuardianLantern" parent="FogLanterns" index="4" unique_id=1990823751 instance=ExtResource("fog_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0.2941122, -4.5)
+light_radius_meters = 8.0
+show_status = false
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

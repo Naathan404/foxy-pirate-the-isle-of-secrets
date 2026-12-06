@@ -291,13 +291,21 @@ func play_directional_animation(action: StringName, restart: bool = false) -> bo
 func get_current_zone() -> FireflyAI.Zone:
 	if not has_target() or ai == null:
 		return FireflyAI.Zone.OUT_OF_RANGE
+	var target_distance := _distance_to_target()
+	var outer_radius := outer_detection_radius_meters
+	if is_targeting_defense_objective():
+		outer_radius = maxf(outer_radius, target_distance)
 	return ai.classify_zone(
-		_distance_to_target(),
-		outer_detection_radius_meters,
+		target_distance,
+		outer_radius,
 		inner_attack_radius_meters,
 		detection_hysteresis_meters,
 		is_airborne_alert
 	)
+
+
+func _defense_player_range_meters() -> float:
+	return outer_detection_radius_meters
 
 
 func compute_self_blast_center() -> Vector3:

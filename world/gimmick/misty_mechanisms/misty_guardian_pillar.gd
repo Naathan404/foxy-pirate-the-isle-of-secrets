@@ -12,6 +12,8 @@ const COMPLETION_COLOR := Color(1.0, 0.84, 0.30)
 
 @export_group("Defense")
 @export_range(1.0, 120.0, 0.5, "suffix:s") var defense_seconds: float = 30.0
+## All spawns in a wave fire together. Offsets are relative to the pillar.
+@export var defense_waves: Array[RaidWave] = []
 @export var attacker_scene: PackedScene = DEFAULT_ATTACKER
 @export var spawn_offsets := PackedVector3Array([
 	Vector3(4, 0, 0), Vector3(-3.5, 0, 1.5), Vector3(0, 0, -4), Vector3(3, 0, 2),
@@ -39,8 +41,8 @@ func _physics_process(delta: float) -> void:
 				_complete_defense()
 				return
 			_spawn_clock -= delta
-			if _spawn_index < spawn_offsets.size() and _spawn_clock <= 0.0:
-				_spawn_attacker()
+			while _spawn_index < _get_wave_count() and _spawn_clock <= 0.0:
+				_spawn_wave()
 			_show_defense_status()
 		DefenseState.RESETTING:
 			_remaining -= delta
@@ -57,11 +59,14 @@ func should_record_destruction() -> bool:
 
 
 func receive_damage(damage: DamageContext) -> float:
-	if _is_player_hit(damage):
-		if _state == DefenseState.READY:
-			_start_defense()
+	if _state == DefenseState.READY and _is_player_hit(damage):
+		_start_defense()
 		return _confirm_gimmick_hit(damage)
-	if _state == DefenseState.DEFENDING:
+	if (
+		_state == DefenseState.DEFENDING
+		and damage != null
+		and damage.source_team == CombatTeams.ENEMY
+	):
 		return super.receive_damage(damage)
 	return 0.0
 
@@ -87,21 +92,38 @@ func _start_defense() -> void:
 	_show_defense_status()
 
 
-func _spawn_attacker() -> void:
-	var offset := spawn_offsets[_spawn_index]
+func _get_wave_count() -> int:
+	return spawn_offsets.size() if defense_waves.is_empty() else defense_waves.size()
+
+
+func _spawn_wave() -> void:
+	var wave_index := _spawn_index
 	_spawn_index += 1
-	_spawn_clock = spawn_interval_seconds
-	if attacker_scene == null:
+	_spawn_clock += spawn_interval_seconds
+	if defense_waves.is_empty():
+		_spawn_attacker(attacker_scene, spawn_offsets[wave_index])
 		return
-	var candidate := attacker_scene.instantiate()
-	var mushroom := candidate as MushroomEnemy
-	if mushroom == null:
+	var wave := defense_waves[wave_index]
+	if wave == null:
+		return
+	for spawn: RaidSpawnSpec in wave.spawns:
+		if spawn != null:
+			var offset := Vector3(spawn.offset_meters.x, 0.0, spawn.offset_meters.y)
+			_spawn_attacker(spawn.scene, offset)
+
+
+func _spawn_attacker(scene: PackedScene, offset: Vector3) -> void:
+	if scene == null:
+		return
+	var candidate := scene.instantiate()
+	var attacker := candidate as EnemyBase
+	if attacker == null:
 		candidate.free()
-		push_warning("MistyGuardianPillar requires a MushroomEnemy attacker.")
+		push_warning("MistyGuardianPillar requires an EnemyBase attacker.")
 		return
-	mushroom.position = offset
-	_attackers.add_child(mushroom)
-	mushroom.follow_defense_objective(self, acquire_player_seconds, release_player_seconds)
+	attacker.position = offset
+	_attackers.add_child(attacker)
+	attacker.follow_defense_objective(self, acquire_player_seconds, release_player_seconds)
 
 
 func _clear_attackers() -> void:

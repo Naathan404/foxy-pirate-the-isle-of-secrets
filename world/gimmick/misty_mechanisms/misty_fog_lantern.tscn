@@ -4,6 +4,18 @@
 [ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_fog_lantern.gd" id="script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/fog_lantern_states.png" id="art"]
 
+[sub_resource type="Gradient" id="UnlitEmberGradient"]
+offsets = PackedFloat32Array(0, 0.22, 0.43, 1)
+colors = PackedColorArray(1, 0.44, 0.24, 1, 1, 0.095, 0.035, 1, 0.88, 0.018, 0.012, 0.5, 0.56, 0.006, 0.004, 0)
+
+[sub_resource type="GradientTexture2D" id="UnlitEmberTexture"]
+gradient = SubResource("UnlitEmberGradient")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
 [sub_resource type="Gradient" id="EmberGradient"]
 offsets = PackedFloat32Array(0, 0.3, 1)
 colors = PackedColorArray(1, 0.66, 0.28, 1, 1, 0.27, 0.045, 0.8, 0.8, 0.07, 0.01, 0)
@@ -46,10 +58,14 @@ shape = SubResource("LanternMovementShape")
 disabled = false
 
 [node name="Ember" type="Sprite3D" parent="."]
-position = Vector3(-0.09, 1.04, 0.03)
-texture = SubResource("EmberTexture")
-pixel_size = 0.0035
+editor_description = "Red locator drawn over the fog while the lantern is off."
+position = Vector3(0, 1.22, 0)
+texture = SubResource("UnlitEmberTexture")
+offset = Vector2(28, 0)
+pixel_size = 0.014
 billboard = 1
+cast_shadow = 0
+no_depth_test = true
 render_priority = 127
 
 [node name="LanternLight" type="OmniLight3D" parent="."]

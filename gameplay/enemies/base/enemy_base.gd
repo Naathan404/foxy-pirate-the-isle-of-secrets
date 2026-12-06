@@ -63,6 +63,10 @@ var pending_hit_direction: Vector3 = Vector3.ZERO
 var pending_knockback_multiplier: float = 1.0
 var pending_charm_stun_seconds: float = 0.0
 var stagger_amount: float = 0.0
+var _defense_objective: Node3D
+var _defense_acquire_seconds: float
+var _defense_release_seconds: float
+var _defense_switch_elapsed: float
 var _charm_stun_remaining := 0.0
 var _resume_animation := false
 var _stagger_decay_remaining: float = 0.0
@@ -126,6 +130,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			return
 	_update_stagger(delta)
+	_update_defense_target(delta)
 	fsm._update(delta)
 	if dead:
 		return
@@ -520,6 +525,56 @@ func set_target(next_target: Node3D) -> void:
 	target_changed.emit(target)
 
 
+func follow_defense_objective(
+	objective: Node3D, acquire_seconds: float, release_seconds: float
+) -> void:
+	_defense_objective = objective
+	_defense_acquire_seconds = acquire_seconds
+	_defense_release_seconds = release_seconds
+	_defense_switch_elapsed = 0.0
+	if is_instance_valid(target_detector):
+		target_detector.set_deferred("monitoring", false)
+	set_target(objective)
+
+
+func has_defense_objective() -> bool:
+	return is_instance_valid(_defense_objective)
+
+
+func is_targeting_defense_objective() -> bool:
+	return has_defense_objective() and target == _defense_objective
+
+
+func _defense_player_range_meters() -> float:
+	return 0.0
+
+
+func _can_switch_defense_target() -> bool:
+	return true
+
+
+func _update_defense_target(delta: float) -> void:
+	if dead or not has_defense_objective():
+		return
+	var player := get_tree().get_first_node_in_group(target_group) as Player
+	var player_in_range := false
+	if is_instance_valid(player) and not player.dead:
+		var offset := player.global_position - global_position
+		var chase_range := _defense_player_range_meters()
+		player_in_range = (
+			Vector2(offset.x, offset.z).length_squared() <= chase_range * chase_range
+		)
+	var next_target: Node3D = player if player_in_range else _defense_objective
+	if target == next_target:
+		_defense_switch_elapsed = 0.0
+		return
+	_defense_switch_elapsed += delta
+	var delay := _defense_acquire_seconds if player_in_range else _defense_release_seconds
+	if _defense_switch_elapsed >= delay and _can_switch_defense_target():
+		set_target(next_target)
+		_defense_switch_elapsed = 0.0
+
+
 func _validate_components() -> bool:
 	if data == null:
 		push_error("EnemyBase: EnemyData must be assigned")
@@ -633,7 +688,9 @@ func _refresh_direction_checks() -> void:
 
 func _refresh_target() -> void:
 	# Disabling the detector during death can still deliver a queued body_exited callback.
-	if dead or not is_instance_valid(target_detector) or not target_detector.monitoring:
+	if dead or has_defense_objective() or not is_instance_valid(target_detector):
+		return
+	if not target_detector.monitoring:
 		return
 	var nearest_target: Node3D = null
 	var nearest_distance := INF

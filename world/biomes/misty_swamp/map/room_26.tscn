@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_small.tscn" id="forest_melaleuca_small"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_medium.tscn" id="forest_melaleuca_medium"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_large.tscn" id="forest_melaleuca_large"]
+[ext_resource type="PackedScene" path="res://world/gimmick/mud/mud_zone.tscn" id="mud_zone"]
 
 [node name="room_26" instance=ExtResource("1_base")]
 editor_description = "26 — Raid Vườn Rễ Siết | Raid"
@@ -200,5 +201,13 @@ position = Vector3(5.25, 0.3, -17.25)
 
 [node name="Tree59" parent="Forest" instance=ExtResource("forest_melaleuca_medium")]
 position = Vector3(-16.25, 0.3, -8.25)
+
+[node name="NorthMudfield" parent="." instance=ExtResource("mud_zone")]
+editor_description = "Northern mudfield with an uneven bank across the southern clearing."
+position = Vector3(0, 0.2941122, -9)
+size = Vector2(2, 2)
+terrain_style = 1
+metaball_smoothness_meters = 0.65
+extra_circles = PackedVector3Array(0, 0, 8.45, -8.5, 0.5, 8, 8.5, 0.5, 8, -5.5, -4, 7.75, 6, -4.5, 7.25, -13.5, 3.5, 5, 13.5, 3.5, 5, -0.5, -5, 6.75, -16, 6, 2.5, 16, 6, 2.5, -11.5, 2, 6.5, 11.5, 2, 6.5, -3.5, 0.5, 8, 3.5, 0.5, 8, -7.5, -7.5, 4.25, -8.5, -0.5, 7.75, 9, -1, 7, 7.5, -7.5, 4.25, -7, 0.5, 8, -9, 9, 8, -7, 13.7, 5.5, 5, 9, 8.4, 8.5, 14, 6.5, 13.7, 10.2, 4.6)
 
 [editable path="Environment/BaseGround"]

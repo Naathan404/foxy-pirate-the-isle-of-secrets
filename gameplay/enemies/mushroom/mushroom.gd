@@ -178,10 +178,6 @@ var _approach_leap_direction: Vector3 = Vector3.ZERO
 var _approach_leap_remaining: float = 0.0
 var _approach_leap_speed: float = 0.0
 var _active_clouds: Array[MushroomSporeCloud] = []
-var _defense_objective: Node3D
-var _defense_acquire_seconds: float
-var _defense_release_seconds: float
-var _defense_switch_elapsed: float
 
 
 func _ready() -> void:
@@ -208,7 +204,6 @@ func _physics_process(delta: float) -> void:
 	if _evade_pending and not dead and not _is_in_hit_state() and can_start_defensive_hop():
 		_start_defensive_hop()
 	attack_cooldown_remaining = maxf(0.0, attack_cooldown_remaining - step)
-	_update_defense_target(step)
 	super(delta)
 	if dead:
 		_evade_remaining = 0.0
@@ -234,40 +229,12 @@ func _physics_process(delta: float) -> void:
 	_update_walk_hop(step)
 
 
-func follow_defense_objective(
-	objective: Node3D, acquire_seconds: float, release_seconds: float
-) -> void:
-	_defense_objective = objective
-	_defense_acquire_seconds = acquire_seconds
-	_defense_release_seconds = release_seconds
-	_defense_switch_elapsed = 0.0
-	target_detector.set_deferred("monitoring", false)
-	set_target(objective)
+func _defense_player_range_meters() -> float:
+	return detection_radius
 
 
-func has_defense_objective() -> bool:
-	return is_instance_valid(_defense_objective)
-
-
-func _update_defense_target(delta: float) -> void:
-	if dead or not is_instance_valid(_defense_objective):
-		return
-	var player := get_tree().get_first_node_in_group(target_group) as Player
-	var player_in_range := false
-	if is_instance_valid(player) and not player.dead:
-		var offset := player.global_position - global_position
-		player_in_range = Vector2(offset.x, offset.z).length_squared() <= (
-			detection_radius * detection_radius
-		)
-	var next_target: Node3D = player if player_in_range else _defense_objective
-	if target == next_target:
-		_defense_switch_elapsed = 0.0
-		return
-	_defense_switch_elapsed += delta
-	var delay := _defense_acquire_seconds if player_in_range else _defense_release_seconds
-	if _defense_switch_elapsed >= delay and not _charge_feedback_active:
-		set_target(next_target)
-		_defense_switch_elapsed = 0.0
+func _can_switch_defense_target() -> bool:
+	return not _charge_feedback_active
 
 
 func receive_damage(damage: DamageContext) -> float:
