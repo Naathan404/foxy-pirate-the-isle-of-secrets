@@ -39,7 +39,6 @@ directories/dch_directory={
 "blubberbeard": "res://dialog/bosses/blubberbeard/blubberbeard.dch",
 "foxy": "res://dialog/bosses/blubberbeard/foxy.dch",
 "master_tortuga": "res://dialog/npcs/master_tortuga/master_tortuga.dch",
-"mushroom": "res://dialog/npcs/mushroom/mushroom.dch",
 "silas": "res://dialog/npcs/silas/silas.dch"
 }
 directories/dtl_directory={
@@ -61,7 +60,6 @@ directories/dtl_directory={
 "first_welcome_charm": "res://dialog/npcs/silas/timelines/first_welcome_charm.dtl",
 "first_welcome_charm_equip": "res://dialog/npcs/silas/timelines/first_welcome_charm_equip.dtl",
 "forge_farewell": "res://dialog/npcs/master_tortuga/forge_farewell.dtl",
-"greeting": "res://dialog/npcs/mushroom/timelines/greeting.dtl",
 "greeting_bottles": "res://dialog/npcs/silas/timelines/greeting_bottles.dtl",
 "greeting_charms": "res://dialog/npcs/silas/timelines/greeting_charms.dtl",
 "greeting_kraken": "res://dialog/npcs/silas/timelines/greeting_kraken.dtl",
