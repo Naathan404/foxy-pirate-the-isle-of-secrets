@@ -5,7 +5,7 @@ cấp di chuyển, hướng nhìn, animation theo hướng, FSM, vùng tương t
 đời hội thoại. Scene con sở hữu hình ảnh, animation, collider, data và các
 state đặc thù của nhân vật đó.
 
-Ví dụ hiện có là `MushroomNpc` tại `gameplay/npcs/mushroom/`.
+NPC dùng khung này hiện gồm Silas và Master Tortuga.
 
 ## Giọng thoại và tính nhất quán cốt truyện
 
@@ -20,8 +20,6 @@ và 13.3. Lời thoại là phần biên tập cho tiến trình đang chạy, k
   Chỉ dẫn Inventory và socket giữ lại khi dạy trang bị, tránh kể dài về giao diện.
 - Tortuga nói ít, cộc, dùng hình ảnh nghề rèn; món vũ khí chế tạo đầu sau giải cứu được
   miễn phí công, vẫn cần blueprint và nguyên liệu. Các lần sau theo giá của cửa hàng.
-- Nấm giữ vai trò NPC thân thiện đi dạo của prototype; không tự nhận giữ rừng hay cung
-  cấp dịch vụ chỉ đường chưa triển khai. Giữ ngôn ngữ Việt sẵn có của nhân vật.
 
 Không đổi speaker ID, timeline path, cờ tiến trình, điều kiện nhiệm vụ hay input tag khi
 biên tập câu chữ. Những chi tiết chưa chốt về Pico, Kraken và hồi kết vẫn để ngỏ.
@@ -64,10 +62,7 @@ Pico dùng cùng asset trong UI hướng dẫn. Enter vẫn tiếp tục thoại
 | [npc_interaction_area.gd](../../../gameplay/npcs/base/npc_interaction_area.gd) | Phát hiện Player trong vùng gần, hiển thị prompt từ Input Map và phát signal yêu cầu tương tác. |
 | [npc_state.gd](../../../gameplay/npcs/base/states/npc_state.gd) | API state chung qua `npc`. |
 | `npc_idle.gd`, `npc_talk.gd` | State chung đứng yên và khóa movement khi hội thoại. |
-| [mushroom_npc.gd](../../../gameplay/npcs/mushroom/mushroom_npc.gd) | Contract runtime của Nấm: xác thực và trả về `MushroomNpcData` có kiểu đúng. |
-| [mushroom_wander.gd](../../../gameplay/npcs/mushroom/states/mushroom_wander.gd) | State tuần tra chỉ dành cho Nấm; đọc cấu hình từ `MushroomNpcData`. |
 | [npc_data.gd](../../../data/npcs/npc_data.gd) | Resource base cho các thuộc tính chung của NPC. |
-| [mushroom_npc_data.gd](../../../data/npcs/mushroom_npc_data.gd) | Resource kế thừa `NpcData`, chứa Wander settings chỉ của Nấm. |
 
 Nguyên tắc ownership: **Base** sở hữu cơ chế chung và là abstract, không export
 data; **script NPC cụ thể** export data có kiểu cụ thể; **state** quyết định
@@ -99,7 +94,7 @@ tuần tra dư thừa trong Inspector.
 ## 2. NpcData
 
 Mỗi loại NPC có một Resource riêng trong `data/npcs/`, ví dụ
-`mushroom_npc_data.tres`. `NpcData` gồm:
+`silas_npc_data.tres`. `NpcData` gồm:
 
 | Nhóm | Thông số |
 | --- | --- |
@@ -109,10 +104,8 @@ Mỗi loại NPC có một Resource riêng trong `data/npcs/`, ví dụ
 
 `NpcData` là resource dành riêng cho NPC. Enemy như Cua dùng `EnemyData` riêng,
 nên không mang `dialogue_timeline` hay bất kỳ cấu hình Dialogue nào.
-`MushroomNpc` export `data: MushroomNpcData` trên chính root của Nấm;
-`MushroomNpcData` kế thừa toàn bộ property base và bổ sung Wander. Vì vậy
-Inspector thể hiện rõ data nào thuộc Base và data nào thuộc Nấm. Resource
-`mushroom_npc_data.tres` là nơi chỉnh các giá trị này. Không đưa collider,
+`SilasNpc` export `data: SilasNpcData` trên root; `SilasNpcData` kế thừa các property
+base và bổ sung cấu hình hội thoại/thương nhân. Không đưa collider,
 texture, AnimationLibrary, vị trí spawn hoặc danh sách state vào data vì chúng
 thuộc scene và có thể khác nhau giữa các instance.
 
@@ -137,14 +130,8 @@ Mỗi physics tick, Base gọi FSM, áp dụng gravity khi không đứng sàn, 
 | `turn_around()` | Quay ngược hướng hiện tại. |
 | `play_directional_animation(action)` | Chọn clip `<action>_down`, `_up`, `_left`, `_right`; fallback về clip đúng tên action. |
 
-Wander không phải capability của `BaseNpc`. `MushroomNpcData` sở hữu các group
-`Mushroom Wander Bounds`, `Mushroom Wander Movement`, `Mushroom Wander Timing`;
-`MushroomWander` chỉ đọc chúng để thực thi. Khi `wander_radius` lớn hơn 0, mỗi
-pha đi chọn một điểm ngẫu nhiên trong hình tròn tâm ở vị trí spawn, rồi đi tới
-điểm đó. Điểm đích luôn ở trong bán kính nên đường thẳng giữa hai điểm hợp lệ
-cũng nằm trong vùng. Gặp tường/vực thì state chọn lại đích trong vùng, thay vì
-đi ra ngoài bán kính. Đặt `wander_radius` bằng 0 chỉ khi cần giữ hành vi tuần
-tra thẳng không giới hạn cũ.
+Wander không phải capability của `BaseNpc`. NPC cần di chuyển tự sở hữu state và
+cấu hình hành vi; Silas và Master Tortuga đứng tại vị trí được đặt trong scene.
 
 ## 4. Tương tác và hội thoại
 
@@ -245,10 +232,8 @@ chuyên biệt, thay vì sửa trực tiếp BaseNpc.
 4. Thay collider body và InteractionArea theo kích thước thực của NPC.
 5. Gắn state con trực tiếp dưới `States`; đặt `initial_state_name` đúng tên node.
 6. Nếu NPC có hành vi riêng, tạo class data kế thừa `NpcData` và state trong
-   folder NPC đó. Ví dụ Nấm dùng `MushroomNpcData` + `MushroomWander`, bật
-   raycast cần dùng và đặt `idle_*`/`walk_*`; mọi thông số tuần tra chỉnh trong
-   `mushroom_npc_data.tres`. NPC không Wander không cần subclass data hay state
-   Wander.
+   folder NPC đó. Chỉ bật raycast và thêm cấu hình tuần tra khi hành vi thực sự
+   cần chúng; NPC đứng yên không cần state Wander.
 7. Tạo character và timeline trong `dialog/npcs/<npc_id>/`, sau đó gán timeline
    mở đầu vào `NpcData.dialogue_timeline`.
 8. Test prompt, mở hội thoại, chuyển câu bằng action Dialogic hiện hành, kết thúc
