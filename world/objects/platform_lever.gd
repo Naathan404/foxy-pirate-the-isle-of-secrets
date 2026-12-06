@@ -8,6 +8,9 @@ extends StaticBody3D
 
 enum DestinationMode { START, END, TOGGLE, ADVANCE_ROUTE, TOGGLE_ROUTE_LOOP, CALL_ROUTE_MARKER }
 
+const PULL_SOUND := preload("res://assets/audio/world/lever_pull.wav")
+const PULL_VOLUME_DB := -13.0
+
 @export_group("Platform Targets")
 @export var target_platforms: Array[MovingPlatform] = []:
 	set(value):
@@ -115,9 +118,16 @@ func receive_damage(damage: DamageContext) -> float:
 				if moving_platform.request_route_marker(route_marker_index):
 					accepted = true
 	if accepted:
-		_lever_sprite.stop()
-		_lever_sprite.play(&"active")
+		_play_pull_feedback()
 	return damage.amount_hp
+
+
+func _play_pull_feedback() -> void:
+	_lever_sprite.stop()
+	_lever_sprite.play(&"active")
+	get_node("/root/AudioManager").play_sfx_3d(
+		PULL_SOUND, _lever_sprite.global_position, PULL_VOLUME_DB
+	)
 
 
 func _get_targets() -> Array[MovingPlatform]:

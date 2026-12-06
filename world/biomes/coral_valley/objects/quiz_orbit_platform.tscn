@@ -11,7 +11,7 @@ script = ExtResource("movement")
 move_speed = 6.0
 route_marker_paths = Array[NodePath]([NodePath("Route/SouthWest"), NodePath("Route/West"), NodePath("Route/NorthWest"), NodePath("Route/North"), NodePath("Route/NorthEast"), NodePath("Route/East"), NodePath("Route/SouthEast"), NodePath("Route/South")])
 
-[node name="Platform" type="AnimatableBody3D" parent="." unique_id=1307088057]
+[node name="Platform" type="AnimatableBody3D" parent="." unique_id=1307088057 groups=["footstep_wood"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.58, 0, 0)
 
 [node name="Sprite3D" type="Sprite3D" parent="Platform" unique_id=1446524975]

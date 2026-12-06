@@ -8,6 +8,8 @@ extends FlatTideEnemySpawner
 ## Emitted once every enemy of the current wave has appeared.
 signal wave_spawn_finished
 
+const BURROW_SOUND := preload("res://assets/audio/world/stone_break.wav")
+const BURROW_VOLUME_DB := -17.0
 const PULL_STEP_METERS := 1.5
 const SEARCH_RING_RADII_METERS: Array[float] = [1.5, 3.0]
 const SEARCH_RING_POINT_COUNT := 8
@@ -229,6 +231,9 @@ func _play_telegraph(point: Vector3, is_elite: bool, crack_seconds: float) -> Gr
 	add_child(effect)
 	effect.global_position = point
 	effect.play(is_elite, crack_seconds)
+	get_node("/root/AudioManager").play_sfx_3d(
+		BURROW_SOUND, point, BURROW_VOLUME_DB, 0.8 if is_elite else 1.0
+	)
 	return effect
 
 

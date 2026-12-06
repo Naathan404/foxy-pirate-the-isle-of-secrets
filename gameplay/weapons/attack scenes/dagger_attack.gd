@@ -186,9 +186,11 @@ func _on_damage_applied(damage: DamageContext, target: Node, applied_hp: float) 
 			* (destructible_shake_multiplier if target is DestructibleProp else 1.0),
 			step.shake_seconds
 		)
-		get_node("/root/AudioManager").play_sfx_3d(
-			FINISHER_HIT_SOUND if heavy else HIT_SOUND,
-			at,
-			(FINISHER_HIT_VOLUME_DB if heavy else HIT_VOLUME_DB) + linear_to_db(impact_scale),
-			step.audio_pitch
-		)
+		if not target is DestructibleProp or target.is_in_group(&"training_dummy"):
+			var impact_volume := FINISHER_HIT_VOLUME_DB if heavy else HIT_VOLUME_DB
+			get_node("/root/AudioManager").play_sfx_3d(
+				FINISHER_HIT_SOUND if heavy else HIT_SOUND,
+				at,
+				impact_volume + linear_to_db(impact_scale),
+				step.audio_pitch
+			)

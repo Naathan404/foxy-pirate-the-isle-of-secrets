@@ -2,6 +2,9 @@ class_name DrowningArea
 extends Area3D
 ## The water volume follows the surface; visual shader waves do not affect drowning.
 
+const SUBMERGE_SOUND := preload("res://assets/audio/foley/water_entry.wav")
+const SUBMERGE_VOLUME_DB := -9.0
+
 @export var water: Node3D
 @export var volume: CollisionShape3D
 @export var drown_point_path: NodePath = ^"DrownPoint"
@@ -25,6 +28,7 @@ func _physics_process(_delta: float) -> void:
 		# Overlap lists can lag behind teleports or a moving water surface by one tick.
 		if not _contains_point(point.global_position):
 			continue
+		get_node("/root/AudioManager").play_sfx(SUBMERGE_SOUND, SUBMERGE_VOLUME_DB, 0.85)
 		# Environmental death bypasses combat armor and dash invulnerability.
 		# Use HealthComponent so the HUD and existing death/reload flow stay in sync.
 		if is_instance_valid(player.hp) and player.hp.is_alive():
