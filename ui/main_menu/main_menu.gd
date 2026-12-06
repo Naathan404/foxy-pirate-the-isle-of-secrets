@@ -9,6 +9,11 @@ const SWEEP_PARAM := &"sweep"
 const HALF_RATIO := 0.5
 const EMBER_BAND_HEIGHT_PIXELS := 14.0
 const NO_SLOT := -1
+## The logo and the tagline float on their own slow rhythms once they have landed.
+const LOGO_BOB_PIXELS := 3.0
+const LOGO_BOB_SECONDS := 3.4
+const TAGLINE_BOB_PIXELS := 2.0
+const TAGLINE_BOB_SECONDS := 4.1
 ## The wordmark shrinks and rises to leave room for the three slots.
 const SLOT_STEP_TITLE_SCALE := 0.68
 const SLOT_STEP_TITLE_LIFT_PIXELS := 62.0
@@ -28,6 +33,13 @@ const LANDING_SEA_TINT := Color(0.5, 0.45, 0.52)
 @export_range(0.05, 1.0, 0.05, "suffix:s") var title_fade_seconds: float = 0.5
 @export_range(1.0, 1.6, 0.01) var title_slam_scale: float = 1.08
 @export_range(0.1, 1.5, 0.05, "suffix:s") var title_slam_seconds: float = 0.9
+## The logo drops in from this far above its place and bounces to rest.
+@export_range(0.0, 300.0, 5.0, "suffix:px") var logo_drop_pixels: float = 90.0
+@export_range(0.0, 2.0, 0.05, "suffix:s") var tagline_delay_seconds: float = 0.7
+@export_range(0.1, 2.0, 0.05, "suffix:s") var tagline_reveal_seconds: float = 0.75
+## The tagline opens out sideways from this share of its width.
+@export_range(0.1, 1.0, 0.05) var tagline_start_width_ratio: float = 0.45
+@export_range(0.0, 60.0, 1.0, "suffix:px") var tagline_rise_pixels: float = 14.0
 @export_range(0.0, 1.0, 0.05, "suffix:s") var buttons_delay_seconds: float = 0.45
 @export_range(1.0, 1.3, 0.01) var button_lift: float = 1.06
 @export_group("Ambient")
@@ -46,13 +58,18 @@ var _has_valid_save: bool = false
 var _loading_slot: int = NO_SLOT
 var _ready_for_feedback: bool = false
 var _glint_clock: float = 0.0
+var _float_clock_seconds: float = 0.0
+var _floating: bool = false
+var _logo_rest_y: float
+var _tagline_rest_y: float
 var _landing: MainMenuLanding
 
 @onready var _audio := get_node("/root/AudioManager")
 @onready var _background: Control = %Background
 @onready var _center: Control = $Center
 @onready var _title_block: Control = %TitleBlock
-@onready var _title: Label = %Title
+@onready var _title: TextureRect = %Title
+@onready var _tagline: TextureRect = %Subtitle
 @onready var _embers: CPUParticles2D = %Embers
 @onready var _dust: CPUParticles2D = %Dust
 @onready var _flash: ColorRect = %Flash
@@ -88,6 +105,8 @@ func _ready() -> void:
 	_layout_particles()
 	_background.resized.connect(_update_pivots)
 	_update_pivots()
+	_logo_rest_y = _title.position.y
+	_tagline_rest_y = _tagline.position.y
 	_refresh_save_summary()
 	_play_intro()
 	if MainMenuLanding.is_pending():
@@ -98,6 +117,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_update_glint(delta)
+	_float_title(delta)
 
 
 func _exit_tree() -> void:
@@ -107,16 +127,60 @@ func _exit_tree() -> void:
 
 
 func _play_intro() -> void:
-	_title_block.modulate.a = 0.0
-	_title_block.scale = Vector2.ONE * title_slam_scale
+	_title_block.modulate.a = 1.0
+	_title.modulate.a = 0.0
+	_title.scale = Vector2.ONE * title_slam_scale
+	_title.position.y = _logo_rest_y - logo_drop_pixels
+	_tagline.modulate.a = 0.0
+	_tagline.scale = Vector2(tagline_start_width_ratio, 1.0)
+	_tagline.position.y = _tagline_rest_y + tagline_rise_pixels
 	_set_glint(1.0)
 	_intro_tween = create_tween().set_parallel()
 	_intro_tween.set_ignore_time_scale(true)
-	_intro_tween.tween_property(_title_block, "modulate:a", 1.0, title_fade_seconds)
-	var slam := _intro_tween.tween_property(_title_block, "scale", Vector2.ONE, title_slam_seconds)
+	_intro_tween.tween_property(_title, "modulate:a", 1.0, title_fade_seconds)
+	var drop := _intro_tween.tween_property(_title, "position:y", _logo_rest_y, title_slam_seconds)
+	drop.set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	var slam := _intro_tween.tween_property(_title, "scale", Vector2.ONE, title_slam_seconds)
 	slam.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_intro_tween.tween_callback(_on_title_landed).set_delay(title_slam_seconds)
+	_play_tagline_reveal()
 	_intro_tween.tween_callback(_pop_in_buttons).set_delay(buttons_delay_seconds)
+
+
+## The tagline arrives after the logo has landed, opening out sideways while it rises.
+func _play_tagline_reveal() -> void:
+	var fade := _intro_tween.tween_property(
+		_tagline, "modulate:a", 1.0, tagline_reveal_seconds * 0.6
+	)
+	fade.set_delay(tagline_delay_seconds)
+	var widen := _intro_tween.tween_property(_tagline, "scale", Vector2.ONE, tagline_reveal_seconds)
+	widen.set_delay(tagline_delay_seconds).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var rise := _intro_tween.tween_property(
+		_tagline, "position:y", _tagline_rest_y, tagline_reveal_seconds
+	)
+	rise.set_delay(tagline_delay_seconds).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_intro_tween.tween_callback(_on_tagline_landed).set_delay(
+		tagline_delay_seconds + tagline_reveal_seconds
+	)
+
+
+func _on_tagline_landed() -> void:
+	_floating = true
+	InventoryMenuFx.burst(_tagline)
+
+
+## Once both parts have landed they drift apart a little, so the title never sits dead still.
+func _float_title(delta: float) -> void:
+	if not _floating:
+		return
+	_float_clock_seconds += delta
+	_title.position.y = (
+		_logo_rest_y + sin(TAU * _float_clock_seconds / LOGO_BOB_SECONDS) * (LOGO_BOB_PIXELS)
+	)
+	_tagline.position.y = (
+		_tagline_rest_y
+		+ sin(TAU * _float_clock_seconds / TAGLINE_BOB_SECONDS + PI) * TAGLINE_BOB_PIXELS
+	)
 
 
 ## The landing page covers the menu: buttons wait offstage while the logo takes the middle.

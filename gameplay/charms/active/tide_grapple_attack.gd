@@ -300,12 +300,23 @@ func resolve_hit(collider: Object, hit_position: Vector3) -> StringName:
 	var target := _get_damage_target(collider)
 	if target == null:
 		var terrain_result := _pull_actor(hit_position, RESULT_ACTOR_PULLED_TERRAIN)
+		_notify_post(collider, terrain_result)
 		grapple_resolved.emit(terrain_result, collider as Node)
 		return terrain_result
 	_apply_damage(collider, target)
 	var result := _resolve_target_pull(target)
 	grapple_resolved.emit(result, target)
 	return result
+
+
+## A post owns the body the hook lands on; tell it when the pull toward it has started.
+func _notify_post(collider: Object, result: StringName) -> void:
+	var body := collider as Node
+	if result != RESULT_ACTOR_PULLED_TERRAIN or body == null:
+		return
+	var post := body.get_parent() as GrapplePost
+	if post != null:
+		post.notify_hooked()
 
 
 func _get_damage_target(collider: Object) -> Node:

@@ -268,7 +268,12 @@ thời gian các pha của controller, không tự đổi tốc độ bay hay li
 
 Đòn hoàn tất thì controller gọi `release()`; bị ngắt thì gọi `cancel()`.
 Cả hai đều bỏ khóa busy và phát `attack_finished`. Signal này không có tham số
-để phân biệt hai trường hợp. Hủy đòn không hoàn SP, đạn, CP hoặc cooldown đã trả.
+để phân biệt hai trường hợp. Khi action `secondary` đang chạy bị hủy, CP được đưa
+về đúng 50% thanh tối đa và khởi động lại thời gian chờ decay. Quy tắc này áp dụng
+cả lúc đang ngắm/tụ lực lẫn thi triển: nếu đã tiêu hết CP thì hoàn về nửa thanh;
+nếu đang tụ lực và còn hơn nửa thanh thì giảm về nửa thanh. Gọi hủy lặp lại khi
+controller đã hết busy không hoàn thêm CP. Đòn thường không áp dụng quy tắc này.
+SP, đạn và cooldown đã trả không được hoàn; kỹ năng hoàn tất giữ luật tiêu CP hiện có.
 
 Player dùng signal để rời state Attack và trả tốc độ animation về bình thường.
 Khi bị Hit hoặc chết, Player hủy đòn ngay. Controller cũng hủy nếu actor hoặc scene

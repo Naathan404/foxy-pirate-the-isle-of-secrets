@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/raid_chest_small.tscn" id="healing_chest"]
+
+[node name="RaidChestHealing" instance=ExtResource("healing_chest")]
+editor_description = "Healing reward for spaced combat milestones in rooms 22, 25, 31 and 34."
+gold_min = 8
+gold_max = 13

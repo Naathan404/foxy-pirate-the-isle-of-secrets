@@ -35,9 +35,9 @@ Luật cho vực Tide Grapple (tầm móc 7 đơn vị, kéo Foxy tới cách v�
 - Rong biển và vật có HurtBox trên đường móc sẽ bắt móc trước cọc; giữ đường móc trống.
   Thiếu cọc ở bờ đảo nhỏ thì người chơi kẹt lại.
 - Muốn đường một chiều thì chỉ đặt cọc ở bờ đích (`room_13`).
-- Tide Grapple có từ Raid `room_16`, giữa map. Mảnh chỉ tới được bằng móc ở các phòng trước đó
-  (`room_21`, `room_23`) là nội dung **quay lại**: người chơi thấy nó từ sớm, nhớ, rồi quay lại.
-  Phòng sau `room_16` (`room_13`, `room_06`) được dùng móc làm đường chính.
+- Tide Grapple có từ Raid dễ `room_13`, ngay cửa ngõ phía bắc của `05`. Mảnh chỉ tới được bằng
+  móc ở các phòng khác (`room_21`, `room_23`) là nội dung **quay lại**: người chơi thấy nó từ sớm,
+  nhớ, rồi quay lại. Chuỗi đảo của `room_13` và `room_06` dùng móc làm đường chính.
 - Kiểm bằng `check_split_islands.gd` (đi bộ qua lạch, đi vào vực bị chặn, móc qua lại).
 
 Cọc neo: `world/biomes/coral_valley/objects/grapple_post.tscn`. Cọc gỗ bạc nắng có đai sắt và một

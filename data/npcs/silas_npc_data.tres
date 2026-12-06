@@ -6,6 +6,7 @@
 script = ExtResource("1_data")
 greeting_timeline = "res://dialog/npcs/silas/timelines/greeting.dtl"
 farewell_timeline = "res://dialog/npcs/silas/timelines/farewell.dtl"
+first_farewell_timeline = "res://dialog/npcs/silas/timelines/first_farewell.dtl"
 returning_timelines = Array[String](["res://dialog/npcs/silas/timelines/greeting.dtl", "res://dialog/npcs/silas/timelines/greeting_native.dtl", "res://dialog/npcs/silas/timelines/greeting_mist.dtl", "res://dialog/npcs/silas/timelines/greeting_whispers.dtl", "res://dialog/npcs/silas/timelines/greeting_salvage.dtl", "res://dialog/npcs/silas/timelines/greeting_charms.dtl", "res://dialog/npcs/silas/timelines/greeting_shell.dtl", "res://dialog/npcs/silas/timelines/greeting_kraken.dtl", "res://dialog/npcs/silas/timelines/greeting_shores.dtl", "res://dialog/npcs/silas/timelines/greeting_patience.dtl", "res://dialog/npcs/silas/timelines/greeting_purse.dtl", "res://dialog/npcs/silas/timelines/greeting_bottles.dtl"])
 shipment_timelines = Array[String](["res://dialog/npcs/silas/timelines/shipment_salvage.dtl", "res://dialog/npcs/silas/timelines/shipment_charms.dtl", "res://dialog/npcs/silas/timelines/shipment_business.dtl"])
 farewell_timelines = Array[String](["res://dialog/npcs/silas/timelines/farewell.dtl", "res://dialog/npcs/silas/timelines/farewell_purse.dtl", "res://dialog/npcs/silas/timelines/farewell_gold.dtl", "res://dialog/npcs/silas/timelines/farewell_charms.dtl", "res://dialog/npcs/silas/timelines/farewell_curses.dtl", "res://dialog/npcs/silas/timelines/farewell_return.dtl"])

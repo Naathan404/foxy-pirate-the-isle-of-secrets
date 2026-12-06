@@ -1,11 +1,11 @@
 extends Node
-## Foxy's first Charm: once the Tide Grapple is theirs, Pico flies in, explains Charms and has
-## Foxy put it in a socket. Pico then leaves and play resumes. The room is not a safe location,
-## so the guide vouches for one only while the lesson runs.
+## Foxy's first Charm: once the Tide Grapple is theirs, Pico flies in, slips it into a socket and
+## explains how to use it. With a practice post assigned he then has Foxy hook it, so the first
+## use is a safe one. Pico then leaves and play resumes. The room is not a safe location, so the
+## guide vouches for one only while the lesson runs.
 
 const UI := preload("res://gameplay/npcs/pico/pico_tutorial_ui.gd")
 const COMPLETED := &"pico_charm_taught"
-const INVENTORY_ACTION := &"inventory"
 const FLIGHT_SECONDS := 2.0
 const ARRIVAL_OFFSET := Vector3(-12.0, 8.0, 4.0)
 const PERCH_OFFSET := Vector3(-2.4, 0.0, -0.8)
@@ -13,53 +13,32 @@ const DEPARTURE_OFFSET := Vector3(14.0, 16.0, -24.0)
 ## A breath between the end of the Charm presentation and Pico showing up.
 const SETTLE_SECONDS := 0.6
 const REMINDER_SECONDS := 18.0
-## Above the inventory menu (layer 15), so the step stays readable while the bag is open.
-const HINT_LAYER := 16
-const HINT_FONT_SIZE := 22
-const HINT_MARGIN_PIXELS := 18.0
-const HINT_PADDING_PIXELS := Vector2(22.0, 10.0)
-const HINT_TEXT_COLOR := Color(0.96, 0.9, 0.76)
-const HINT_ACCENT_COLOR := Color(0.91, 0.75, 0.48)
-const HINT_BACKGROUND := Color(0.12, 0.08, 0.1, 0.94)
-## Pico's line about sockets, by how many Foxy has open.
-const SOCKET_LINES := {
-	1:
-	(
-		"You've got one socket open, on [action=charm_slot_q]. More can open later: "
-		+ "[action=charm_slot_e] first, then [action=charm_slot_space]."
-	),
-	2:
-	(
-		"You've got two sockets open, [action=charm_slot_q] and [action=charm_slot_e]. "
-		+ "A third, [action=charm_slot_space], can open later."
-	),
-	3:
-	(
-		"You've got three sockets: [action=charm_slot_q], [action=charm_slot_e] "
-		+ "and [action=charm_slot_space]. One Charm each, each on its own key."
-	),
+## Lets the pull toward the post play out before Pico speaks again.
+const PULL_SETTLE_SECONDS := 1.4
+const SOCKET_ACTIONS := {
+	CharmConstants.SocketId.Q: &"charm_slot_q",
+	CharmConstants.SocketId.E: &"charm_slot_e",
+	CharmConstants.SocketId.SPACE: &"charm_slot_space",
 }
-const HINT_EQUIP := 'PICO:  Click the %s, then press "Equip to %s".'
-const HINT_CLOSE := "PICO:  That's it! Press %s to close your bag."
-const OBJECTIVE_TITLE := "FIRST CHARM"
-const OBJECTIVE_TEXT := "Open your bag, go to Charms and equip the %s. Then close the bag."
-const OBJECTIVE_KEY := "[action=inventory] Open / close bag"
-const REMINDER := "Press [action=inventory], rookie. Pick the %s in Charms, then Equip."
+const PRACTICE_TITLE := "HOOK THE POST"
+const PRACTICE_TEXT := "Face the anchor post and press [action=%s] to hook it."
+const PRACTICE_REMINDER := "Aim at the anchor post and press [action=%s], rookie."
 
 @export var room: BaseRoom
 @export var player: Player
 ## The Charm this lesson is about.
 @export var charm: CharmData
 @export var pico_scene: PackedScene
+## Optional post Foxy hooks to try the Charm. Leave empty to skip the practice.
+@export var practice_post: GrapplePost
 
 var _manager: Node
 var _ui: CanvasLayer
 var _pico: Node3D
-var _hint_layer: CanvasLayer
-var _hint: Label
 var _running := false
 var _owns_control := false
-var _waiting_for_equip := false
+var _waiting_for_hook := false
+var _socket_action: StringName = &"charm_slot_q"
 var _reminder_seconds := 0.0
 var _old_tutorial_active := false
 var _old_tutorial_actions := PackedStringArray()
@@ -83,12 +62,12 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if not _waiting_for_equip or _manager.state != _manager.State.PLAYING:
+	if not _waiting_for_hook or _manager.state != _manager.State.PLAYING:
 		return
 	_reminder_seconds += delta
 	if _reminder_seconds >= REMINDER_SECONDS:
 		_reminder_seconds = 0.0
-		_ui.remind(REMINDER % charm.display_name)
+		_ui.remind(PRACTICE_REMINDER % _socket_action)
 
 
 func _exit_tree() -> void:
@@ -121,9 +100,11 @@ func _begin() -> void:
 	_take_control()
 	await get_tree().create_timer(SETTLE_SECONDS, false).timeout
 	await _fly_in()
-	await _explain_charms()
-	await _wait_for_equip()
+	_equip_charm()
 	await _explain_grapple()
+	if is_instance_valid(practice_post):
+		await _practice_hook()
+	await _farewell()
 	_manager.set_story_flag(COMPLETED)
 	_restore_control()
 	_ui.hide()
@@ -159,65 +140,72 @@ func _fly_in() -> void:
 	_pico.face_toward(player.global_position)
 
 
-func _explain_charms() -> void:
-	await _say(
-		[
-			"WAIT, wait! Is that a Charm? Rookie, you just hit the jackpot!",
-			(
-				"Charms are old sea magic. Active ones are tricks you fire yourself: they drink "
-				+ "stamina and need a moment before the next use."
-			),
-			"Passive ones just work, quietly, for as long as you wear them.",
-			"Owning one isn't enough, though. It has to sit in a socket.",
-			SOCKET_LINES[player.charm_socket_manager.get_unlocked_socket_count()],
-			(
-				"Normally you only swap Charms somewhere safe: a campfire room or home at the "
-				+ "Cove. Just this once, I'll keep watch for you."
-			),
-			(
-				(
-					"Open your bag with [action=inventory], flip to the Charms page, pick the %s and equip "
-					+ "it to [action=charm_slot_q]. Then close the bag."
-				)
-				% charm.display_name
-			),
-		]
-	)
-
-
-func _wait_for_equip() -> void:
-	player.charm_socket_manager.enter_safe_location(self)
-	_build_hint()
-	_manager.state_changed.connect(_on_state_changed)
-	player.charm_socket_manager.loadout_changed.connect(_on_loadout_changed)
-	player.tutorial_actions = PackedStringArray([String(INVENTORY_ACTION)])
-	_ui.set_objective(OBJECTIVE_TITLE, OBJECTIVE_TEXT % charm.display_name, OBJECTIVE_KEY)
-	_reminder_seconds = 0.0
-	_waiting_for_equip = true
-	while not (_is_equipped() and _manager.state == _manager.State.PLAYING):
-		await _manager.state_changed
-	_waiting_for_equip = false
-	_manager.state_changed.disconnect(_on_state_changed)
-	player.charm_socket_manager.loadout_changed.disconnect(_on_loadout_changed)
-	player.charm_socket_manager.exit_safe_location(self)
-	_hint_layer.queue_free()
-	player.tutorial_actions = PackedStringArray()
-	player.hold_for_dialogue()
-	_ui.set_objective("", "")
+## Puts the Charm in the first free socket so the lesson is only about using it. The room is
+## not a safe location, so the guide vouches for one for the moment it takes.
+func _equip_charm() -> void:
+	var sockets := player.charm_socket_manager
+	sockets.enter_safe_location(self)
+	if not _is_equipped():
+		for socket_id: int in CharmConstants.SOCKET_UNLOCK_ORDER:
+			if (
+				sockets.is_socket_unlocked(socket_id)
+				and sockets.equip_charm(charm.charm_id, socket_id)
+			):
+				break
+	sockets.exit_safe_location(self)
+	for socket_id: int in CharmConstants.SOCKET_UNLOCK_ORDER:
+		if sockets.get_equipped_charm(socket_id) == charm.charm_id:
+			_socket_action = SOCKET_ACTIONS[socket_id]
 
 
 func _explain_grapple() -> void:
 	await _say(
 		[
-			"Snug as a barnacle! See the [action=charm_slot_q] socket in the corner?",
+			"WAIT, wait! Is that a Charm? Rookie, you just hit the jackpot!",
 			(
-				"Press [action=charm_slot_q] to hurl the anchor. Small foes get reeled in "
+				"It's the Tide Grapple, and I've slipped it into the [action=%s] socket for you."
+				% _socket_action
+			),
+			(
+				"Press [action=%s] to hurl the anchor. Small foes get reeled in " % _socket_action
 				+ "and stunned. Against big ones, or solid rock, it pulls YOU."
 			),
 			(
-				"Crates and clutter shatter on contact. And those anchor posts across the water? "
-				+ "Hook one and you'll fly right over the gap."
+				"It drinks stamina and needs a moment before the next throw. Crates and clutter "
+				+ "shatter on contact, and anchor posts let you fly right over a gap."
 			),
+		]
+	)
+
+
+## Hands Foxy back for a moment to hook the practice post; the lesson goes on once it works.
+func _practice_hook() -> void:
+	await _say(
+		[
+			"There's a post standing right here on the sand. Hook it, so you know how it feels.",
+			"Mind your stamina: every throw drinks a good gulp of it.",
+		]
+	)
+	player.clear_gameplay_input()
+	player.blocked = false
+	player.tutorial_actions = PackedStringArray(["move", String(_socket_action)])
+	_ui.set_objective(PRACTICE_TITLE, PRACTICE_TEXT % _socket_action)
+	_reminder_seconds = 0.0
+	_waiting_for_hook = true
+	await practice_post.hooked
+	_waiting_for_hook = false
+	_ui.set_objective("", "")
+	# Foxy is mid-flight: let the pull finish, then hold her again for Pico's last words.
+	await get_tree().create_timer(PULL_SETTLE_SECONDS, false).timeout
+	player.tutorial_actions = PackedStringArray()
+	player.hold_for_dialogue()
+	player.blocked = true
+
+
+func _farewell() -> void:
+	await _say(
+		[
+			"That's the way! Posts are scattered over the whole valley, so keep an eye out.",
 			(
 				"Remember the islets you couldn't reach? That temple on the violet water has "
 				+ "something waiting for a fox with an anchor."
@@ -234,57 +222,6 @@ func _is_equipped() -> bool:
 	return false
 
 
-func _on_state_changed(state: int) -> void:
-	_hint_layer.visible = state == _manager.State.INVENTORY
-	if state == _manager.State.INVENTORY:
-		player.inventory_ui.select_tab(InventoryUI.Tab.CHARMS)
-
-
-func _on_loadout_changed(_socket_id: int, _charm_id: StringName) -> void:
-	if _is_equipped():
-		_show_hint(HINT_CLOSE % InventoryMenuFormat.action_key(&"inventory"))
-	else:
-		_show_equip_hint()
-
-
-## One line over the open bag; Pico's own panel sits underneath the menu.
-func _build_hint() -> void:
-	_hint_layer = CanvasLayer.new()
-	_hint_layer.layer = HINT_LAYER
-	_hint_layer.process_mode = Node.PROCESS_MODE_ALWAYS
-	_hint_layer.visible = false
-	add_child(_hint_layer)
-	var style := StyleBoxFlat.new()
-	style.bg_color = HINT_BACKGROUND
-	style.border_color = HINT_ACCENT_COLOR
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
-	style.content_margin_left = HINT_PADDING_PIXELS.x
-	style.content_margin_right = HINT_PADDING_PIXELS.x
-	style.content_margin_top = HINT_PADDING_PIXELS.y
-	style.content_margin_bottom = HINT_PADDING_PIXELS.y
-	_hint = Label.new()
-	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hint.add_theme_stylebox_override("normal", style)
-	_hint.add_theme_font_size_override("font_size", HINT_FONT_SIZE)
-	_hint.add_theme_color_override("font_color", HINT_TEXT_COLOR)
-	_hint_layer.add_child(_hint)
-	_show_equip_hint()
-
-
-func _show_equip_hint() -> void:
-	_show_hint(HINT_EQUIP % [charm.display_name, InventoryMenuFormat.action_key(&"charm_slot_q")])
-
-
-## Re-centres the line along the bottom edge, sized to its new text.
-func _show_hint(text: String) -> void:
-	_hint.text = text
-	_hint.reset_size()
-	_hint.set_anchors_and_offsets_preset(
-		Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, int(HINT_MARGIN_PIXELS)
-	)
-
-
 func _say(lines: PackedStringArray) -> void:
 	_ui.say(lines)
 	await _ui.dialogue_finished
@@ -294,7 +231,7 @@ func _restore_control() -> void:
 	if not _owns_control:
 		return
 	_owns_control = false
-	_waiting_for_equip = false
+	_waiting_for_hook = false
 	_running = false
 	if is_instance_valid(player):
 		if is_instance_valid(player.charm_socket_manager):

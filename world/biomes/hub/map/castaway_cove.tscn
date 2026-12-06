@@ -59,6 +59,8 @@
 [ext_resource type="Resource" uid="uid://bvoqa3jh1wods" path="res://data/buildings/water_pillar.tres" id="water_pillar"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/hub_wayfinding_sign.tscn" id="wayfinding_sign"]
 [ext_resource type="Resource" path="res://data/buildings/wind_pillar.tres" id="wind_pillar"]
+[ext_resource type="Script" path="res://world/biomes/hub/objects/hub_silas_tent_gate.gd" id="tent_gate"]
+[ext_resource type="Script" path="res://world/biomes/coral_valley/boss_arena/boss_cutscene_stage.gd" id="cutscene_stage"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_kxsbu"]
 render_priority = 0
@@ -796,6 +798,14 @@ process_priority = 150
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, 45.965412)
 primary_text = "Frostwind Graveyard ↓"
 secondary_text = "Plaza ↑"
+
+[node name="TentCutsceneStage" type="Node" parent="." index="90"]
+script = ExtResource("cutscene_stage")
+
+[node name="SilasTentGate" type="Node" parent="." index="91" node_paths=PackedStringArray("entrance", "stage")]
+script = ExtResource("tent_gate")
+entrance = NodePath("../WestRoad/SilasTentEntrance")
+stage = NodePath("../TentCutsceneStage")
 
 [editable path="Exits/RightPath"]
 [editable path="Exits/RightPath/SceneChangeTrigger"]

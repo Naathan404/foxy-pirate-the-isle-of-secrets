@@ -164,10 +164,9 @@ size = Vector3(4.8203125, 0.5, 4)
 [node name="room_03" unique_id=455104233 instance=ExtResource("1_base")]
 editor_description = "Bridge Dock (lever tutorial): an 8 m channel parts the beach from the east dock. Two platforms must slide into the bridge line: the west lever calls platform A, the lever riding on A calls platform B (and B calls A on the way back); the east lever calls B. Falling in the channel is a fall into the sea."
 boundary_openings = Array[Rect2]([Rect2(1.5, -1.6, 10, 3.5)])
-open_exits = 11
-up_destination_scene = "res://world/biomes/coral_valley/map/room_10.tscn"
+open_exits = 10
 right_destination_scene = "res://world/biomes/coral_valley/map/room_04.tscn"
-left_destination_scene = "res://world/biomes/coral_valley/map/room_02.tscn"
+left_destination_scene = "res://world/biomes/coral_valley/map/room_35.tscn"
 
 [node name="WorldEnvironment" parent="General" parent_id_path=PackedInt32Array(461960862) index="0" unique_id=212262502]
 environment = SubResource("Environment_n8y1p")
@@ -218,7 +217,6 @@ shape = SubResource("BoxShape3D_x1r3j")
 
 [node name="SceneChangeTrigger" parent="Exits/UpPath" index="2" unique_id=219025603]
 transform = Transform3D(1, 0, 2.842171e-14, 0, 1, 0, -2.842171e-14, 0, 1, 2.3841858e-07, 0, 4.403983)
-destination_scene = "res://world/biomes/coral_valley/map/room_10.tscn"
 
 [node name="CollisionShape3D" parent="Exits/UpPath/SceneChangeTrigger" index="0" unique_id=482012259]
 shape = SubResource("BoxShape3D_tes3q")
@@ -250,7 +248,7 @@ shape = SubResource("BoxShape3D_fiaog")
 shape = SubResource("BoxShape3D_x86ox")
 
 [node name="SceneChangeTrigger" parent="Exits/LeftPath" parent_id_path=PackedInt32Array(192273160) index="2" unique_id=219025603]
-destination_scene = "res://world/biomes/coral_valley/map/room_02.tscn"
+destination_scene = "res://world/biomes/coral_valley/map/room_35.tscn"
 
 [node name="CollisionShape3D" parent="Exits/LeftPath/SceneChangeTrigger" index="0" unique_id=482012259]
 shape = SubResource("BoxShape3D_u13j2")

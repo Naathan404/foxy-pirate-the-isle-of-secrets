@@ -8,7 +8,7 @@
 [ext_resource type="Resource" path="res://data/notes/elite_hermit_crab.tres" id="journal_entry"]
 
 [sub_resource type="BoxShape3D" id="HurtShape"]
-size = Vector3(3, 2.1, 2.7)
+size = Vector3(4.2, 3, 3.6)
 
 [sub_resource type="BoxShape3D" id="ContactShape"]
 size = Vector3(2.1, 1.6, 2.7)
@@ -23,6 +23,7 @@ height = 1.65
 
 [node name="EliteHermitCrab" unique_id=554202254 instance=ExtResource("1_base")]
 script = ExtResource("6_elite_hermit_crab")
+dash_stun_duration_seconds = 2.4
 use_random_axis_patrol = true
 axis_change_duration_min = 1.5
 axis_change_duration_max = 4.0
@@ -43,7 +44,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 1.35)
 target_position = Vector3(0, -2.25, 0)
 
 [node name="CollisionShape3D" parent="Direction/HurtBox" parent_id_path=PackedInt32Array(1648399047) index="0" unique_id=1991989425]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 shape = SubResource("HurtShape")
 
 [node name="CollisionShape3D" parent="Direction/ContactHitBox" parent_id_path=PackedInt32Array(896727614) index="0" unique_id=493349818]

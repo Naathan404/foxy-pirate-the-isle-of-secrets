@@ -2,8 +2,6 @@
 
 [ext_resource type="PackedScene" uid="uid://2jqhf2ew8c63" path="res://world/biomes/coral_valley/base_scenes/base_small_room.tscn" id="1_base"]
 [ext_resource type="PackedScene" uid="uid://cwcjm2qq8066b" path="res://world/biomes/hub/objects/training_dummy.tscn" id="15_bavan"]
-[ext_resource type="Resource" uid="uid://ch2ttumamq7po" path="res://data/items/consumables/small_healing_potion.tres" id="18_frr8v"]
-[ext_resource type="Resource" uid="uid://55f3a575p2bm" path="res://data/items/consumables/small_stamina_potion.tres" id="19_kac6r"]
 [ext_resource type="Shader" uid="uid://cql5r6tv66hni" path="res://world/components/arena_darkness.gdshader" id="arena_darkness_shader"]
 [ext_resource type="PackedScene" uid="uid://d2iseqdcsafil" path="res://world/effects/room_atmosphere.tscn" id="atmosphere"]
 [ext_resource type="PackedScene" uid="uid://b7bi85oe5lg0c" path="res://world/biomes/coral_valley/objects/prison_bars.tscn" id="bars"]
@@ -462,33 +460,18 @@ omni_range = 8.0
 [node name="Prop0" parent="ExpeditionProps" index="0" unique_id=2012634545 instance=ExtResource("dec0")]
 editor_description = "Forged blades crated for Blubberbeard's crew."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.4, 0.25, -6.6)
-gold_drop_chance = 0.4
 gold_min = 2
 gold_max = 3
-healing_drop_chance = 0.1
-stamina_drop_chance = 0.1
-healing_item = ExtResource("18_frr8v")
-stamina_item = ExtResource("19_kac6r")
 
 [node name="Prop1" parent="ExpeditionProps" index="1" unique_id=1301378966 instance=ExtResource("dec1")]
 transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -9.6, 0.25, -4.8)
-gold_drop_chance = 0.4
 gold_min = 2
 gold_max = 3
-healing_drop_chance = 0.1
-stamina_drop_chance = 0.1
-healing_item = ExtResource("18_frr8v")
-stamina_item = ExtResource("19_kac6r")
 
 [node name="Prop2" parent="ExpeditionProps" index="2" unique_id=1887018280 instance=ExtResource("dec2")]
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 8.6, 0.25, -6.4)
-gold_drop_chance = 0.4
 gold_min = 2
 gold_max = 3
-healing_drop_chance = 0.1
-stamina_drop_chance = 0.1
-healing_item = ExtResource("18_frr8v")
-stamina_item = ExtResource("19_kac6r")
 
 [node name="Workshop0" parent="ExpeditionProps" index="3" unique_id=907344771 instance=ExtResource("workshop0")]
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -3.8, 0.4615941, -3.4)
