@@ -301,7 +301,7 @@ prompt_text = "Place Gale Key"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
 shape = SubResource("CylinderShape3D_key_interaction")
 
-[node name="MovementBody" type="StaticBody3D" parent="." unique_id=1629129095]
+[node name="MovementBody" type="StaticBody3D" parent="." unique_id=1629129095 groups=["footstep_stone"]]
 collision_mask = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="MovementBody" unique_id=489515713]

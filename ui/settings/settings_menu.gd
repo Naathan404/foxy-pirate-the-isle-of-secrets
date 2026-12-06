@@ -68,6 +68,7 @@ func _input(event: InputEvent) -> void:
 func open() -> void:
 	show()
 	_show_page(Page.AUDIO)
+	_save_preferences()
 	_tabs[Page.AUDIO].grab_focus()
 	_paper.pivot_offset = _paper.size * Vector2(0.5, 0.0)
 	_paper.scale = Vector2.ONE * POP_SCALE
@@ -86,10 +87,8 @@ func open() -> void:
 func close() -> void:
 	if not visible:
 		return
-	if _dragging_volume:
-		_dragging_volume = false
-		if not _save_preferences():
-			return
+	_dragging_volume = false
+	_save_preferences()
 	if _reveal != null:
 		_reveal.kill()
 	_capture_action = &""
@@ -99,6 +98,8 @@ func close() -> void:
 
 
 func _show_page(page: Page) -> void:
+	var volume_drag_interrupted := _dragging_volume
+	_dragging_volume = false
 	_page = page
 	_capture_action = &""
 	_binding_buttons.clear()
@@ -119,13 +120,15 @@ func _show_page(page: Page) -> void:
 			for action: StringName in SETTINGS_SCRIPT.ACTIONS:
 				_add_binding(action)
 	_scroll.set_deferred("scroll_vertical", 0)
+	if volume_drag_interrupted:
+		_save_preferences()
 
 
 func _add_volume(bus: StringName) -> void:
 	var row := _make_row(String(bus))
 	var slider := HSlider.new()
 	slider.custom_minimum_size.x = SLIDER_WIDTH_PIXELS
-	slider.max_value = 100.0
+	slider.max_value = SETTINGS_SCRIPT.MAX_VOLUME_PERCENT
 	slider.step = 1.0
 	slider.value = _preferences.get_volume(bus)
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -237,10 +240,9 @@ func _begin_volume_drag() -> void:
 	_dragging_volume = true
 
 
-func _end_volume_drag(changed: bool) -> void:
+func _end_volume_drag(_changed: bool) -> void:
 	_dragging_volume = false
-	if changed:
-		_save_preferences()
+	_save_preferences()
 
 
 func _change_volume(value: float, bus: StringName, readout: Label) -> void:

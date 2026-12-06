@@ -133,8 +133,11 @@ mực lan, nét khắc la bàn và hạt lóe sáng. Tab, các tùy chọn và n
 
 Autoload `GameSettings` đọc `user://game_settings.cfg` khi khởi động, áp dụng
 AudioServer, thiết lập cửa sổ/viewport và InputMap. Các chỉnh sửa có hiệu lực ngay
-và được lưu tự động. Kéo slider âm lượng lưu khi thả chuột. Tùy chọn dùng chung giữa
-các slot save và có hiệu lực khi mở thẳng scene gameplay từ editor.
+và được lưu tự động. Khi kéo slider âm lượng, game lưu lúc thả chuột hoặc rời tab.
+Game ghi vào file tạm trước khi thay thế file tùy chọn và giữ thay đổi trong phiên
+để có thể thử lưu lại nếu ghi thất bại. Khi khởi động, binding đã lưu bị trùng
+trở về mặc định. Tùy chọn dùng chung giữa các slot save và có hiệu lực khi mở thẳng
+scene gameplay từ editor.
 
 ## Thay đổi contract
 

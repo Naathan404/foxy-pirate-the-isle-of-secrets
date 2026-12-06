@@ -23,6 +23,12 @@ var _executions: Array[CharmActiveAttack] = []
 var _launched_projectile_count: int = 0
 var _telegraph: Node3D
 var _volley_finished: bool = false
+var _aim_indicator: CharmTargetIndicator
+var _is_aiming: bool = false
+
+
+func _ready() -> void:
+	set_physics_process(false)
 
 
 func can_activate(context: CharmActivationContext) -> bool:
@@ -49,9 +55,46 @@ func can_activate(context: CharmActivationContext) -> bool:
 	return is_valid
 
 
+func activates_on_release() -> bool:
+	return true
+
+
+func on_input_pressed(context: CharmActivationContext) -> bool:
+	if _is_aiming:
+		return true
+	if not context.has_target:
+		return false
+	var parent := actor.get_parent() as Node3D
+	if not is_instance_valid(parent):
+		return false
+	_aim_indicator = CharmTargetIndicator.spawn(
+		parent, definition.get_param_float(&"impact_radius_units", 2.0), VOLLEY_COLOR
+	)
+	_aim_indicator.set_target_position(context.target_position)
+	_is_aiming = true
+	return true
+
+
+func on_input_held(context: CharmActivationContext, _delta: float) -> bool:
+	if not _is_aiming or not is_instance_valid(_aim_indicator):
+		return false
+	if context.has_target:
+		_aim_indicator.set_target_position(context.target_position)
+	else:
+		_aim_indicator.hide()
+	return true
+
+
+func on_input_released(context: CharmActivationContext) -> bool:
+	var should_activate := _is_aiming and context.has_target
+	_stop_aiming()
+	return should_activate
+
+
 func activate(context: CharmActivationContext) -> bool:
 	if not can_activate(context) or not _begin_cast_lock():
 		return false
+	_stop_aiming()
 	_remaining_projectiles = definition.get_param_int(&"projectile_count")
 	_projectile_timer = 0.0
 	_activation_direction = _get_aim_direction(context)
@@ -84,6 +127,7 @@ func on_unequipped() -> void:
 
 
 func cancel_active() -> void:
+	_stop_aiming()
 	_stop_cast_animation()
 	set_physics_process(false)
 	_remaining_projectiles = 0
@@ -221,6 +265,13 @@ func _play_release_feedback(direction: Vector3) -> void:
 func _get_projectile_interval() -> float:
 	var interval_count := maxi(1, definition.get_param_int(&"projectile_count") - 1)
 	return definition.get_param_float(&"volley_duration_seconds") / float(interval_count)
+
+
+func _stop_aiming() -> void:
+	_is_aiming = false
+	if is_instance_valid(_aim_indicator):
+		_aim_indicator.queue_free()
+	_aim_indicator = null
 
 
 func _get_aim_direction(context: CharmActivationContext) -> Vector3:

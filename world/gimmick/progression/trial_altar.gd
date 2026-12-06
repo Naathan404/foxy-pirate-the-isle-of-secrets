@@ -15,6 +15,8 @@ const PEARL_RECEIVE: PackedScene = preload(
 )
 const RISE_DEPTH_METERS := 2.5
 const RISE_SHAKE_PIXELS := 5.0
+const RISE_SOUND := preload("res://assets/audio/world/boulder_gate.wav")
+const RISE_VOLUME_DB := -12.0
 ## Where the Charm lies, in front of the altar towards the camera.
 const CHARM_OFFSET := Vector3(0.0, 0.0, 1.6)
 
@@ -85,6 +87,7 @@ func _rise() -> void:
 	_visual.position.y = -RISE_DEPTH_METERS
 	var rise := create_tween().tween_property(_visual, "position:y", 0.0, rise_seconds)
 	rise.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	get_node("/root/AudioManager").play_sfx_3d(RISE_SOUND, global_position, RISE_VOLUME_DB, 0.82)
 	get_node("/root/ScreenShakeController").request(RISE_SHAKE_PIXELS, rise_seconds)
 	_reveal_pearl()
 

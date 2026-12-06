@@ -330,7 +330,7 @@ script = ExtResource("platform_movement")
 route_marker_paths = Array[NodePath]([NodePath("Route/WestNorth"), NodePath("Route/EastNorth"), NodePath("Route/EastSouth"), NodePath("Route/WestSouth")])
 route_autoplay = true
 
-[node name="Platform" type="AnimatableBody3D" parent="FangNorth" index="0" unique_id=428806587]
+[node name="Platform" type="AnimatableBody3D" parent="FangNorth" index="0" unique_id=428806587 groups=["footstep_wood"]]
 
 [node name="Sprite3D" type="Sprite3D" parent="FangNorth/Platform" index="0" unique_id=1281327887]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.02, 0)
@@ -363,7 +363,7 @@ script = ExtResource("platform_movement")
 route_marker_paths = Array[NodePath]([NodePath("Route/EastSouth"), NodePath("Route/WestSouth"), NodePath("Route/WestNorth"), NodePath("Route/EastNorth")])
 route_autoplay = true
 
-[node name="Platform" type="AnimatableBody3D" parent="FangSouth" index="0" unique_id=1766307541]
+[node name="Platform" type="AnimatableBody3D" parent="FangSouth" index="0" unique_id=1766307541 groups=["footstep_wood"]]
 
 [node name="Sprite3D" type="Sprite3D" parent="FangSouth/Platform" index="0" unique_id=426293404]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.02, 0)
