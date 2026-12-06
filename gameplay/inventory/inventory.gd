@@ -9,7 +9,10 @@ signal potion_capacity_changed(kind: Potion.Kind, new_capacity: int)
 @export var starting_items: Array[InventorySlot] = []
 
 @export_range(20, 40, 1) var capacity: int = 20
-@export_range(0, 100000, 1) var default_potion_capacity: int = 3
+@export_range(0, 100000, 1) var default_healing_potion_capacity: int = 3
+@export_range(0, 100000, 1) var default_stamina_potion_capacity: int = 5
+@export_range(0, 100000, 1) var default_dual_essence_potion_capacity: int = 3
+
 var slots: Array[InventorySlot] = []
 var _potion_capacities: Dictionary[Potion.Kind, int] = {}
 
@@ -168,7 +171,18 @@ func count_potions(kind: Potion.Kind) -> int:
 
 
 func get_potion_capacity(kind: Potion.Kind) -> int:
-	return _potion_capacities.get(kind, default_potion_capacity)
+	return _potion_capacities.get(kind, _get_default_potion_capacity(kind))
+
+
+func _get_default_potion_capacity(kind: Potion.Kind) -> int:
+	match kind:
+		Potion.Kind.HEALTH:
+			return default_healing_potion_capacity
+		Potion.Kind.STAMINA:
+			return default_stamina_potion_capacity
+		Potion.Kind.DUAL_ESSENCE:
+			return default_dual_essence_potion_capacity
+	return 0
 
 
 ## Used by upgrades or restoring saved progression. Never discards carried bottles.

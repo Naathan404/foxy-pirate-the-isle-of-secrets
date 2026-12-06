@@ -1,0 +1,486 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" uid="uid://dnghlsoigxclx" path="res://assets/sprites/buildings/merchant_tent.png" id="merchant"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/props/cargo_1.png" id="crate"]
+[ext_resource type="Texture2D" uid="uid://cbrjowlg5x4kk" path="res://assets/sprites/charms/fortune_leaf.png" id="leaf"]
+[ext_resource type="Texture2D" uid="uid://bmv36ugf5ugny" path="res://assets/sprites/charms/devil_contract.png" id="contract"]
+[ext_resource type="Texture2D" uid="uid://blbe6bone5t32" path="res://assets/sprites/charms/chaos_collector.png" id="chaos"]
+[ext_resource type="Script" path="res://world/biomes/coral_valley/effects/night_market_dressing.gd" id="dressing"]
+
+[sub_resource type="BoxShape3D" id="TentShape"]
+size = Vector3(6.0, 2, 1.8)
+
+[sub_resource type="BoxShape3D" id="SmallTentShape"]
+size = Vector3(4.2, 2, 1.4)
+
+[sub_resource type="BoxShape3D" id="SalvageShape"]
+size = Vector3(5.4, 2, 1.4)
+
+[sub_resource type="BoxShape3D" id="CrateShape"]
+size = Vector3(1.5, 2, 1.1)
+
+[sub_resource type="BoxShape3D" id="PoleShape"]
+size = Vector3(0.35, 2, 0.35)
+
+[sub_resource type="StandardMaterial3D" id="CordMaterial"]
+albedo_color = Color(0.43, 0.3, 0.21, 1)
+
+[sub_resource type="CylinderMesh" id="RackPole"]
+material = SubResource("CordMaterial")
+top_radius = 0.045
+bottom_radius = 0.075
+height = 4.8
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CordMesh"]
+material = SubResource("CordMaterial")
+top_radius = 0.025
+bottom_radius = 0.025
+height = 1.0
+radial_segments = 6
+rings = 1
+
+[sub_resource type="Animation" id="MarketAmbience"]
+resource_name = "market_ambience"
+length = 4.8
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("CharmRack/FortuneLeaf:rotation:z")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1.2, 2.4, 3.6, 4.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [-0.07, 0.028, 0.07, -0.021, -0.07]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("CharmRack/DevilContract:rotation:z")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 1.2, 2.4, 3.6, 4.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.055, -0.022, -0.055, 0.0165, 0.055]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("CharmRack/ChaosCollector:rotation:z")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 1.2, 2.4, 3.6, 4.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [-0.045, 0.018, 0.045, -0.0135, -0.045]
+}
+
+[sub_resource type="AnimationLibrary" id="MarketAnimations"]
+_data = {
+&"market_ambience": SubResource("MarketAmbience")
+}
+
+[node name="LastCampMarket" type="Node3D"]
+editor_description = "Room 07 only: moonlit black market around Silas. Decoration only; no loot or interaction."
+
+[node name="Dressing" type="Node3D" parent="." node_paths=PackedStringArray("flicker_lights")]
+script = ExtResource("dressing")
+string_ends = PackedVector3Array(-11, 5.8, -11.2, -3.2, 6.4, -11.6, -3.2, 6.4, -11.6, 3.2, 6.4, -11.6, 3.2, 6.4, -11.6, 11, 5.8, -11.2, -3.4, 3.8, 12.6, 3.6, 4.2, 12.4)
+rugs = Array[Vector4]([Vector4(0, -6.6, 6.4, 2.8), Vector4(-8.6, -5.6, 4.6, 2.4), Vector4(8.8, -5.4, 4.2, 2.4), Vector4(6.6, 10.4, 4.6, 2.6)])
+light_pools = Array[Vector4]([Vector4(0, -7, 5.2, 0), Vector4(-8.6, -5.6, 4.4, 0), Vector4(8.8, -5.4, 4.2, 1), Vector4(6.6, 10, 4.6, 2), Vector4(-7, 11.8, 3.8, 2), Vector4(-12.4, -2.4, 2.6, 0), Vector4(-7, -2.3, 2.6, 0), Vector4(7.6, -2.3, 2.6, 0), Vector4(13.4, -2.4, 2.6, 0), Vector4(-9.6, 3.4, 2.4, 0), Vector4(11, 3.4, 2.4, 0), Vector4(0, 12, 3.4, 1)])
+coin_glint_center = Vector3(0, 1.1, -7.4)
+flicker_lights = [NodePath("../TentGlow"), NodePath("../SalvageGlow"), NodePath("../SilasGlow"), NodePath("../RackGlow")]
+
+[node name="TentGlow" type="OmniLight3D" parent="."]
+position = Vector3(-8.6, 3.2, -5.4)
+light_color = Color(1, 0.55, 0.24, 1)
+light_energy = 2.1
+omni_range = 8.5
+omni_attenuation = 1.4
+
+[node name="SalvageGlow" type="OmniLight3D" parent="."]
+position = Vector3(8.8, 3, -5.6)
+light_color = Color(0.25, 0.95, 0.76, 1)
+light_energy = 1.7
+omni_range = 8
+omni_attenuation = 1.4
+
+[node name="SilasGlow" type="OmniLight3D" parent="."]
+position = Vector3(1.4, 4.2, -6.8)
+light_color = Color(1, 0.74, 0.36, 1)
+light_energy = 1.5
+omni_range = 8
+omni_attenuation = 1.4
+
+[node name="RackGlow" type="OmniLight3D" parent="."]
+position = Vector3(6.8, 3.4, 10.2)
+light_color = Color(0.66, 0.36, 1, 1)
+light_energy = 1.8
+omni_range = 8.5
+omni_attenuation = 1.4
+
+[node name="MainTent" type="Sprite3D" parent="."]
+position = Vector3(-9.2, 0, -8.4)
+offset = Vector2(0, 345)
+pixel_size = 0.0092
+billboard = 1
+shaded = true
+alpha_cut = 1
+modulate = Color(0.95, 0.88, 0.95, 1)
+texture = ExtResource("merchant")
+region_enabled = true
+region_rect = Rect2(1086, 0, 1086, 724)
+
+[node name="Body" type="StaticBody3D" parent="MainTent"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MainTent/Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("TentShape")
+
+[node name="SalvageStall" type="Sprite3D" parent="."]
+position = Vector3(9.4, 0, -8.4)
+offset = Vector2(0, 345)
+pixel_size = 0.0086
+billboard = 1
+shaded = true
+flip_h = true
+alpha_cut = 1
+modulate = Color(0.78, 0.98, 0.98, 1)
+texture = ExtResource("merchant")
+region_enabled = true
+region_rect = Rect2(1086, 0, 1086, 724)
+
+[node name="Body" type="StaticBody3D" parent="SalvageStall"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SalvageStall/Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("SalvageShape")
+
+[node name="SouthTent" type="Sprite3D" parent="."]
+position = Vector3(-7.2, 0, 10.6)
+offset = Vector2(0, 345)
+pixel_size = 0.0068
+billboard = 1
+shaded = true
+flip_h = true
+alpha_cut = 1
+modulate = Color(0.82, 0.76, 0.96, 1)
+texture = ExtResource("merchant")
+region_enabled = true
+region_rect = Rect2(1086, 0, 1086, 724)
+
+[node name="Body" type="StaticBody3D" parent="SouthTent"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SouthTent/Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("SmallTentShape")
+
+[node name="CrateTentA" type="Sprite3D" parent="."]
+position = Vector3(-4.9, 0, -6.9)
+offset = Vector2(0, 474.5)
+pixel_size = 0.0022
+billboard = 1
+shaded = true
+alpha_cut = 1
+modulate = Color(0.86, 0.8, 0.9, 1)
+texture = ExtResource("crate")
+region_enabled = true
+region_rect = Rect2(167, 160, 919, 949)
+
+[node name="Body" type="StaticBody3D" parent="CrateTentA"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CrateTentA/Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("CrateShape")
+
+[node name="CrateTentB" type="Sprite3D" parent="."]
+position = Vector3(-3.9, 0, -8.2)
+offset = Vector2(0, 474.5)
+pixel_size = 0.0018
+billboard = 1
+shaded = true
+flip_h = true
+alpha_cut = 1
+modulate = Color(0.86, 0.8, 0.9, 1)
+texture = ExtResource("crate")
+region_enabled = true
+region_rect = Rect2(167, 160, 919, 949)
+
+[node name="Body" type="StaticBody3D" parent="CrateTentB"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CrateTentB/Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("CrateShape")
+
+[node name="CrateTentC" type="Sprite3D" parent="."]
+position = Vector3(-13.2, 0, -5.4)
+offset = Vector2(0, 474.5)
+pixel_size = 0.002
+billboard = 1
+shaded = true
+alpha_cut = 1
+modulate = Color(0.86, 0.8, 0.9, 1)
+texture = ExtResource("crate")
+region_enabled = true
+region_rect = Rect2(167, 160, 919, 949)
+
+[node name="Body" type="StaticBody3D" parent="CrateTentC"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CrateTentC/Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("CrateShape")
+
+[node name="CrateSalvageA" type="Sprite3D" parent="."]
+position = Vector3(5, 0, -7.2)
+offset = Vector2(0, 474.5)
+pixel_size = 0.0021
+billboard = 1
+shaded = true
+flip_h = true
+alpha_cut = 1
+modulate = Color(0.86, 0.8, 0.9, 1)
+texture = ExtResource("crate")
+region_enabled = true
+region_rect = Rect2(167, 160, 919, 949)
+
+[node name="Body" type="StaticBody3D" parent="CrateSalvageA"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CrateSalvageA/Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("CrateShape")
+
+[node name="CrateSalvageB" type="Sprite3D" parent="."]
+position = Vector3(12.8, 0, -5.9)
+offset = Vector2(0, 474.5)
+pixel_size = 0.0023
+billboard = 1
+shaded = true
+alpha_cut = 1
+modulate = Color(0.86, 0.8, 0.9, 1)
+texture = ExtResource("crate")
+region_enabled = true
+region_rect = Rect2(167, 160, 919, 949)
+
+[node name="Body" type="StaticBody3D" parent="CrateSalvageB"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CrateSalvageB/Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("CrateShape")
+
+[node name="CrateSalvageC" type="Sprite3D" parent="."]
+position = Vector3(13.6, 0, -4.7)
+offset = Vector2(0, 474.5)
+pixel_size = 0.0017
+billboard = 1
+shaded = true
+flip_h = true
+alpha_cut = 1
+modulate = Color(0.86, 0.8, 0.9, 1)
+texture = ExtResource("crate")
+region_enabled = true
+region_rect = Rect2(167, 160, 919, 949)
+
+[node name="Body" type="StaticBody3D" parent="CrateSalvageC"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CrateSalvageC/Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("CrateShape")
+
+[node name="CrateRackA" type="Sprite3D" parent="."]
+position = Vector3(10.4, 0, 8.8)
+offset = Vector2(0, 474.5)
+pixel_size = 0.0022
+billboard = 1
+shaded = true
+alpha_cut = 1
+modulate = Color(0.86, 0.8, 0.9, 1)
+texture = ExtResource("crate")
+region_enabled = true
+region_rect = Rect2(167, 160, 919, 949)
+
+[node name="Body" type="StaticBody3D" parent="CrateRackA"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CrateRackA/Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("CrateShape")
+
+[node name="CrateRackB" type="Sprite3D" parent="."]
+position = Vector3(12.2, 0, 8.4)
+offset = Vector2(0, 474.5)
+pixel_size = 0.0017
+billboard = 1
+shaded = true
+flip_h = true
+alpha_cut = 1
+modulate = Color(0.86, 0.8, 0.9, 1)
+texture = ExtResource("crate")
+region_enabled = true
+region_rect = Rect2(167, 160, 919, 949)
+
+[node name="Body" type="StaticBody3D" parent="CrateRackB"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CrateRackB/Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("CrateShape")
+
+[node name="CrateSouth" type="Sprite3D" parent="."]
+position = Vector3(-3.4, 0, 11.2)
+offset = Vector2(0, 474.5)
+pixel_size = 0.0019
+billboard = 1
+shaded = true
+alpha_cut = 1
+modulate = Color(0.86, 0.8, 0.9, 1)
+texture = ExtResource("crate")
+region_enabled = true
+region_rect = Rect2(167, 160, 919, 949)
+
+[node name="Body" type="StaticBody3D" parent="CrateSouth"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CrateSouth/Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("CrateShape")
+
+[node name="RackWestPole" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9996875, 0.024997396, 0, -0.024997396, 0.9996875, 0, 0, 0, 1, 5.1, 2.4, 9.6)
+mesh = SubResource("RackPole")
+
+[node name="RackEastPole" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9998, -0.019998666, 0, 0.019998666, 0.9998, 0, 0, 0, 1, 8.4, 2.4, 9.6)
+mesh = SubResource("RackPole")
+
+[node name="CharmRack" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 2.1, 9.6)
+
+[node name="LeftCord" type="MeshInstance3D" parent="CharmRack"]
+transform = Transform3D(-0.16439897, 1.5, 0, -0.9863939, -0.24999999, 0, 0, 0, 1, -0.75, 2.375, 0)
+cast_shadow = 0
+mesh = SubResource("CordMesh")
+
+[node name="RightCord" type="MeshInstance3D" parent="CharmRack"]
+transform = Transform3D(0.1375684, 1.8, 0, -0.9904923, 0.25000006, 0, 0, 0, 1, 0.9, 2.375, 0)
+cast_shadow = 0
+mesh = SubResource("CordMesh")
+
+[node name="LeafTie" type="MeshInstance3D" parent="CharmRack"]
+transform = Transform3D(-1, -4.1088704e-08, 0, 8.742278e-08, -0.47, 0, 0, 0, 1, -0.9, 2.165, 0)
+cast_shadow = 0
+mesh = SubResource("CordMesh")
+
+[node name="ContractTie" type="MeshInstance3D" parent="CharmRack"]
+transform = Transform3D(-1, -4.8956753e-08, 0, 8.742278e-08, -0.56, 0, 0, 0, 1, 0.1, 1.98, 0)
+cast_shadow = 0
+mesh = SubResource("CordMesh")
+
+[node name="ChaosTie" type="MeshInstance3D" parent="CharmRack"]
+transform = Transform3D(-1, -4.196293e-08, 0, 8.742278e-08, -0.48, 0, 0, 0, 1, 1.2, 2.18, 0)
+cast_shadow = 0
+mesh = SubResource("CordMesh")
+
+[node name="FortuneLeaf" type="Sprite3D" parent="CharmRack"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 1.65, 0.04)
+modulate = Color(0.8, 0.93, 0.87, 1)
+pixel_size = 0.014
+billboard = 1
+alpha_cut = 1
+texture = ExtResource("leaf")
+
+[node name="DevilContract" type="Sprite3D" parent="CharmRack"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 1.42, 0.04)
+modulate = Color(0.8, 0.93, 0.87, 1)
+pixel_size = 0.014
+billboard = 1
+alpha_cut = 1
+texture = ExtResource("contract")
+
+[node name="ChaosCollector" type="Sprite3D" parent="CharmRack"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 1.66, 0.04)
+modulate = Color(0.8, 0.93, 0.87, 1)
+pixel_size = 0.014
+billboard = 1
+alpha_cut = 1
+texture = ExtResource("chaos")
+
+[node name="RackBodyWest" type="StaticBody3D" parent="."]
+position = Vector3(5, 1, 9.6)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RackBodyWest"]
+shape = SubResource("PoleShape")
+
+[node name="RackBodyEast" type="StaticBody3D" parent="."]
+position = Vector3(8.5, 1, 9.6)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RackBodyEast"]
+shape = SubResource("PoleShape")
+
+[node name="SalvageHeap" type="Sprite3D" parent="."]
+position = Vector3(11.2, 0, 5.6)
+offset = Vector2(0, 345)
+pixel_size = 0.0048
+billboard = 1
+shaded = true
+alpha_cut = 1
+modulate = Color(0.95, 0.9, 1, 1)
+texture = ExtResource("merchant")
+region_enabled = true
+region_rect = Rect2(0, 0, 1086, 724)
+
+[node name="Body" type="StaticBody3D" parent="SalvageHeap"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SalvageHeap/Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("SmallTentShape")
+
+[node name="StringPoleBody0" type="StaticBody3D" parent="."]
+position = Vector3(-11, 1, -11.2)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StringPoleBody0"]
+shape = SubResource("PoleShape")
+
+[node name="StringPoleBody1" type="StaticBody3D" parent="."]
+position = Vector3(11, 1, -11.2)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StringPoleBody1"]
+shape = SubResource("PoleShape")
+
+[node name="StringPoleBody2" type="StaticBody3D" parent="."]
+position = Vector3(-3.4, 1, 12.6)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StringPoleBody2"]
+shape = SubResource("PoleShape")
+
+[node name="StringPoleBody3" type="StaticBody3D" parent="."]
+position = Vector3(3.6, 1, 12.4)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StringPoleBody3"]
+shape = SubResource("PoleShape")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("MarketAnimations")
+autoplay = &"market_ambience"

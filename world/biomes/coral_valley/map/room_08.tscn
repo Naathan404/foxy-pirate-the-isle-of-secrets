@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://cndkbfhqp65jb"]
 
 [ext_resource type="PackedScene" uid="uid://bbauj40amsqe3" path="res://world/biomes/coral_valley/base_scenes/boss_room.tscn" id="1_base"]
+[ext_resource type="Texture2D" uid="uid://w2xkqbcq360r" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_straight_left.png" id="9_kyofr"]
 [ext_resource type="Texture2D" uid="uid://juwn5uhu522c" path="res://assets/sprites/biomes/coral_valley/boss/boss_bridge_1.png" id="20_wvupq"]
 [ext_resource type="Texture2D" uid="uid://c1526agcxx516" path="res://assets/sprites/biomes/coral_valley/boss/boss_bridge_2.png" id="21_3v6ob"]
 [ext_resource type="Shader" uid="uid://cql5r6tv66hni" path="res://world/components/arena_darkness.gdshader" id="arena_darkness_shader"]
@@ -9,16 +10,19 @@
 [ext_resource type="Script" uid="uid://3rsp6bolleng" path="res://world/components/backdrop_sprite.gd" id="backdrop_sprite"]
 [ext_resource type="PackedScene" uid="uid://c60eka7xvsqh8" path="res://gameplay/bosses/blubberbeard/blubberbeard.tscn" id="boss"]
 [ext_resource type="Script" uid="uid://t35p4modmvrv" path="res://gameplay/bosses/boss_encounter.gd" id="boss_encounter"]
+[ext_resource type="Resource" uid="uid://cuwd3slt6uqi6" path="res://world/gimmick/storm/profiles/blubberbeard_lightning.tres" id="boss_lightning"]
 [ext_resource type="PackedScene" uid="uid://bw3d3kbijk4sj" path="res://world/biomes/coral_valley/objects/campfire.tscn" id="campfire"]
 [ext_resource type="PackedScene" path="res://world/effects/campfire_embers.tscn" id="campfire_embers"]
 [ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]
+[ext_resource type="Script" uid="uid://bt1jpjinsi36l" path="res://world/biomes/coral_valley/boss_arena/boss_cutscene_stage.gd" id="cutscene_stage"]
 [ext_resource type="Shader" uid="uid://xgawwnrr4b35" path="res://world/biomes/coral_valley/effects/coral_grade.gdshader" id="grade_shader"]
 [ext_resource type="PackedScene" uid="uid://d3nieqgwtt6j5" path="res://world/biomes/coral_valley/objects/grapple_post.tscn" id="grapple_post"]
+[ext_resource type="Script" uid="uid://dvgcocqk8uts" path="res://world/biomes/coral_valley/boss_arena/blubberbeard_intro_cutscene.gd" id="intro_cutscene"]
 [ext_resource type="Shader" uid="uid://btxo4dd57xuff" path="res://world/biomes/coral_valley/ground/coral_lagoon.gdshader" id="lagoon_shader"]
 [ext_resource type="Resource" path="res://world/biomes/coral_valley/palettes/calm.tres" id="palette_calm"]
 [ext_resource type="Resource" path="res://world/biomes/coral_valley/palettes/red_tide.tres" id="palette_red"]
-[ext_resource type="Resource" path="res://world/biomes/coral_valley/palettes/violet_glow.tres" id="palette_violet"]
-[ext_resource type="Texture2D" uid="uid://gy64enjv88tx" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_left.png" id="pier_left"]
+[ext_resource type="Resource" path="res://world/biomes/coral_valley/palettes/storm_overcast.tres" id="palette_storm"]
+[ext_resource type="Resource" path="res://world/biomes/coral_valley/palettes/cursed_tempest.tres" id="palette_tempest"]
 [ext_resource type="Script" uid="uid://8qmlqprmf5fg" path="res://world/biomes/coral_valley/objects/random_props.gd" id="random_props"]
 [ext_resource type="Texture2D" uid="uid://j11paf5xescd" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_08_rocks.png" id="reef_rocks"]
 [ext_resource type="Shader" uid="uid://corjgk1dfjdvh" path="res://world/biomes/coral_valley/ground/coral_sand_ground.gdshader" id="sand_shader"]
@@ -29,6 +33,9 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
 [ext_resource type="Script" uid="uid://dfbaxth50m3eq" path="res://world/components/sea_mood.gd" id="sea_mood"]
 [ext_resource type="Texture2D" uid="uid://b7v3d0r74ntfc" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_08_shore.png" id="shore_texture"]
+[ext_resource type="Script" uid="uid://c2t57i7rsil3m" path="res://world/biomes/coral_valley/boss_arena/blubberbeard_storm_crown.gd" id="storm_crown"]
+[ext_resource type="Script" uid="uid://c78nvnoj0c1u1" path="res://world/gimmick/storm/storm_director.gd" id="storm_director"]
+[ext_resource type="Script" uid="uid://c3magywdwft4n" path="res://world/biomes/coral_valley/boss_arena/blubberbeard_storm_director.gd" id="storm_director_boss"]
 [ext_resource type="Texture2D" uid="uid://0sy3y08me4e" path="res://assets/sprites/biomes/coral_valley/props/beach_stone_7.png" id="tex_moss_1"]
 [ext_resource type="Texture2D" uid="uid://dm3s56prnu4sk" path="res://assets/sprites/biomes/coral_valley/props/beach_stone_8.png" id="tex_moss_2"]
 [ext_resource type="Texture2D" uid="uid://dh60f05e7k2v6" path="res://assets/sprites/biomes/coral_valley/props/beach_stone_10.png" id="tex_moss_3"]
@@ -39,7 +46,7 @@
 [ext_resource type="Texture2D" uid="uid://cq6xymhhukdf5" path="res://assets/sprites/biomes/coral_valley/props/beach_stone_3.png" id="tex_rock_2"]
 [ext_resource type="Texture2D" uid="uid://byj65ay5nx1u5" path="res://assets/sprites/biomes/coral_valley/props/beach_stone_2.png" id="tex_rock_3"]
 
-[sub_resource type="Environment" id="Environment_bwvhn"]
+[sub_resource type="Environment" id="Environment_d7l3p"]
 resource_local_to_scene = true
 background_mode = 1
 background_color = Color(0.02, 0.07, 0.11, 1)
@@ -63,7 +70,7 @@ height = 256
 noise = SubResource("FastNoiseLite_water")
 seamless = true
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_do1tx"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_inak0"]
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("lagoon_shader")
@@ -95,9 +102,9 @@ shader_parameter/rock_color = Color(0.3, 0.27, 0.32, 1)
 shader_parameter/rock_light_color = Color(0.56, 0.5, 0.53, 1)
 shader_parameter/rock_ink_color = Color(0.21, 0.13, 0.15, 1)
 
-[sub_resource type="QuadMesh" id="QuadMesh_1qaxm"]
+[sub_resource type="QuadMesh" id="QuadMesh_oyxch"]
 resource_local_to_scene = true
-material = SubResource("ShaderMaterial_do1tx")
+material = SubResource("ShaderMaterial_inak0")
 size = Vector2(400, 400)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sand"]
@@ -139,7 +146,7 @@ size = Vector3(0.28, 0.22, 0.28)
 [sub_resource type="Gradient" id="SplashColors"]
 colors = PackedColorArray(0.85, 0.96, 1, 0.95, 0.62, 0.52, 0.42, 0)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_q4iel"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mqt60"]
 resource_local_to_scene = true
 shader = ExtResource("grade_shader")
 shader_parameter/exposure = 1.0
@@ -164,11 +171,12 @@ shader_parameter/corridor_darkness = 0.3
 
 [sub_resource type="QuadMesh" id="ArenaDarknessQuad"]
 
-[node name="room_08" unique_id=552203270 node_paths=PackedStringArray("boss", "encounter", "victory_campfire", "bridge_spans", "bridge_floor", "bridge_splash", "grapple_posts", "mood") instance=ExtResource("1_base")]
-editor_description = "Boss arena (wonder room). The bridge breaks when the fight starts and never comes back; after the win the arena becomes a safe room (VictoryCamp campfire) and Foxy leaves with the Tide Grapple won in room_16 (posts on both sides of the gap). The sea turns violet in phase two and red during Sky Dive and Anchor Whirlwind."
+[node name="room_08" unique_id=552203270 node_paths=PackedStringArray("boss", "encounter", "intro", "victory_campfire", "bridge_spans", "bridge_floor", "bridge_splash", "grapple_posts", "mood") instance=ExtResource("1_base")]
+editor_description = "Boss arena (wonder room). The bridge breaks when the fight starts and never comes back; after the win the arena becomes a safe room (VictoryCamp campfire) and Foxy leaves with the Tide Grapple won in room_16 (posts on both sides of the gap). Nearing the captain plays a talk and his power-up; phase two brings a downpour with lightning and a grey sea (red during Sky Dive and Anchor Whirlwind); phase three plays a cutscene and turns the arena into a cursed tempest."
 script = ExtResource("arena_script")
 boss = NodePath("CaptainBlubberbeard")
 encounter = NodePath("BossEncounter")
+intro = NodePath("IntroCutscene")
 victory_campfire = NodePath("VictoryCamp")
 bridge_spans = [NodePath("Bridge/SpanWest"), NodePath("Bridge/SpanEast")]
 bridge_floor = NodePath("Environment/BaseGroundBridge/StaticBody3D/CollisionShape3D")
@@ -179,8 +187,9 @@ collapse_tilt = 0.6
 grapple_posts = [NodePath("GrapplePostIsland"), NodePath("GrapplePostPier")]
 mood = NodePath("SeaMood")
 calm_palette = ExtResource("palette_calm")
-phase_two_palette = ExtResource("palette_violet")
+phase_two_palette = ExtResource("palette_storm")
 fury_palette = ExtResource("palette_red")
+final_phase_palette = ExtResource("palette_tempest")
 fury_skills = Array[int]([1, 4])
 fury_blend_seconds = 0.35
 mood_blend_seconds = 1.2
@@ -189,7 +198,7 @@ open_exits = 8
 left_destination_scene = "res://world/biomes/coral_valley/map/room_07.tscn"
 
 [node name="WorldEnvironment" parent="General" parent_id_path=PackedInt32Array(461960862) index="0" unique_id=212262502]
-environment = SubResource("Environment_bwvhn")
+environment = SubResource("Environment_d7l3p")
 
 [node name="DirectionalLight3D" parent="General" parent_id_path=PackedInt32Array(461960862) index="1" unique_id=1545493744]
 transform = Transform3D(0.38176, 0.569032, -0.728328, 0, 0.788011, 0.615661, 0.924261, -0.235035, 0.300831, 0, 14, 12)
@@ -202,15 +211,16 @@ directional_shadow_max_distance = 60.0
 
 [node name="VoidSmoke" parent="General" parent_id_path=PackedInt32Array(461960862) index="2" unique_id=593468596]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0.023241043, -1.2184002, 0.012901783)
-mesh = SubResource("QuadMesh_1qaxm")
+mesh = SubResource("QuadMesh_oyxch")
 
 [node name="LeftPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="3" unique_id=192273160]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -46.8032, -0.09624863, 0)
 
 [node name="Sprite3D" parent="Exits/LeftPath" index="0" unique_id=1887481611]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 1, 0.116, 0)
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -2.1813755, -0.03980273, 0)
+pixel_size = 0.008
 shaded = true
-texture = ExtResource("pier_left")
+texture = ExtResource("9_kyofr")
 
 [node name="SceneChangeTrigger" parent="Exits/LeftPath" index="2" unique_id=219025603]
 destination_scene = "res://world/biomes/coral_valley/map/room_07.tscn"
@@ -241,7 +251,7 @@ shape = SubResource("IslandApse")
 
 [node name="BaseGroundBridge" type="Node3D" parent="Environment" parent_id_path=PackedInt32Array(1568171175) index="1" unique_id=1830200]
 
-[node name="StaticBody3D" type="StaticBody3D" parent="Environment/BaseGroundBridge" index="0" unique_id=1830201]
+[node name="StaticBody3D" type="StaticBody3D" parent="Environment/BaseGroundBridge" index="0" unique_id=1830201 groups=["footstep_wood"]]
 collision_mask = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Environment/BaseGroundBridge/StaticBody3D" index="0" unique_id=1830202]
@@ -280,6 +290,7 @@ encounter_id = &"captain_blubberbeard"
 boss = NodePath("../CaptainBlubberbeard")
 room = NodePath("..")
 activation_area = NodePath("../BossEntryArea")
+starts_fight_on_entry = false
 
 [node name="BossEntryArea" type="Area3D" parent="." index="8" unique_id=1490596503]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
@@ -341,7 +352,7 @@ flip_h = true
 
 [node name="GrapplePostPier" parent="." index="11" unique_id=1830601 instance=ExtResource("grapple_post")]
 editor_description = "Tide Grapple anchor on the pier side of the broken bridge."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.6, 0.136, -2.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.935844, 0.136, -1.4355867)
 
 [node name="Backdrop" type="Node3D" parent="." index="12" unique_id=1830700]
 
@@ -1004,7 +1015,7 @@ start_palette = ExtResource("palette_calm")
 [node name="RoomAtmosphere" parent="." index="14" unique_id=1633403622 instance=ExtResource("atmosphere")]
 
 [node name="Vintage" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1633403622, 1300233738) index="0" unique_id=1611482802]
-material = SubResource("ShaderMaterial_q4iel")
+material = SubResource("ShaderMaterial_mqt60")
 
 [node name="WindAndLeaves" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1633403622, 1300233738) index="1" unique_id=1448896067]
 leaf_count = 14
@@ -1040,6 +1051,39 @@ ground_shadow = true
 [node name="CampfireEmbers" parent="VictoryCamp" index="1" unique_id=1939867304 instance=ExtResource("campfire_embers")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 1.4)
 emitting = false
+
+[node name="BossStorm" type="Node3D" parent="." index="18" unique_id=313185410]
+script = ExtResource("storm_director")
+profile = ExtResource("boss_lightning")
+autostart = false
+initial_delay_seconds = 1.8
+min_interval_seconds = 3.0
+max_interval_seconds = 4.2
+strikes_per_volley = 1
+
+[node name="StormCrown" type="Node3D" parent="." index="19" unique_id=2070430529]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
+script = ExtResource("storm_crown")
+
+[node name="CutsceneStage" type="Node" parent="." index="20" unique_id=1537189339]
+script = ExtResource("cutscene_stage")
+
+[node name="IntroCutscene" type="Node" parent="." index="21" unique_id=1712677520 node_paths=PackedStringArray("boss", "encounter", "stage")]
+script = ExtResource("intro_cutscene")
+boss = NodePath("../CaptainBlubberbeard")
+encounter = NodePath("../BossEncounter")
+stage = NodePath("../CutsceneStage")
+
+[node name="StormPhases" type="Node" parent="." index="22" unique_id=575559673 node_paths=PackedStringArray("room", "boss", "stage", "storm", "crown", "sun", "ground", "darkness")]
+script = ExtResource("storm_director_boss")
+room = NodePath("..")
+boss = NodePath("../CaptainBlubberbeard")
+stage = NodePath("../CutsceneStage")
+storm = NodePath("../BossStorm")
+crown = NodePath("../StormCrown")
+sun = NodePath("../General/DirectionalLight3D")
+ground = NodePath("../Environment/BaseGround/Sprite3D")
+darkness = NodePath("../ArenaDarkness")
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

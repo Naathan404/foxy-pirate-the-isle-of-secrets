@@ -77,6 +77,19 @@ Coral Valley là bãi cát san hô giữa đầm phá, cùng thế giới với 
 ### Va chạm của prop
 
 11. Đi xuyên được: rong biển, san hô (mềm, thấp).
+
+    San hô dùng sáu scene `beach_coral_*` trong `world/biomes/coral_valley/objects/`.
+    Ba biến thể thêm từ bộ beach là `gum_pastel`, `pipe_cyan`, `reel_cyan`: cùng 3 HP,
+    rơi vật liệu Coral, phản ứng trúng đòn, vỡ mảnh, gió và fade như san hô cũ.
+    Cả sáu mẫu lấy chân ảnh làm điểm neo (Sprite3D y −0,05, offset theo alpha) để bóng
+    chiếu bám gốc; HurtBox nằm trên phần hình thấy được, không chặn đi.
+    Chúng được xen kẽ ở các cụm có sẵn trong phòng `00`, `05`, `14`, `16`, `21`, `23`,
+    giãn khoảng cách theo kích thước hình để các tán không đè nhau ở góc camera gameplay.
+    Giữ nguyên scale và tên node để bảo toàn khóa trạng thái phòng.
+    Cả sáu scene bật sẵn `ground_shadow`; san hô đặt trên đá phải tắt (bóng phẳng sẽ lơ lửng).
+    `random_props.gd` tránh vị trí làm tán đè lên san hô khi còn vị trí ứng viên khác.
+    Pool `RandomProps.include_coral` cũng chứa đủ sáu mẫu khi một phòng bật tùy chọn này.
+
 12. Chặn: cọ (trụ nhỏ ở gốc thân, không chặn tán), đá, gỗ trôi, vỏ sò, lửa trại.
 13. Khối chặn phải nằm đúng chỗ người chơi thấy chân vật, đo từ texture, không theo tâm sprite.
     Mép đảo và mép cầu bị tường vô hình chặn thì hiện rào cọc dây thừng: thêm node `RoomEdgeFence`
@@ -277,7 +290,7 @@ Bộ nguyên liệu có sẵn để ghép dấu ấn:
 | room_09 | Quiz, `tide_flats` | Bãi sao biển: 12 sao biển vẽ trên nền quanh một hồ ở đảo phải (phòng không có quái sao biển) |
 | room_18 | Raid (hai đảo), `coral_rubble`, nước rạn chìm | Rừng rong khổng lồ: 4 rong scale 1,4–1,6 ở góc tây bắc đảo trái |
 | room_23 | Quiz, `ripple` + `wrack_line` | Tảng đá phủ san hô: đá lớn không phá được, hai khóm san hô mọc trên đỉnh |
-| room_07 | Trại Cuối Bờ (lửa trại 3, Silas), `ripple` + `wrack_line` | Đường đèn lồng từ cầu tàu tây sang đông, sân lửa trại, hai xác thuyền mắc cạn phía bắc, quầy Silas, ánh hoàng hôn |
+| room_07 | Trại Cuối Bờ (lửa trại 3, Silas), `ripple` + `wrack_line` | Chợ đen dưới trăng: ba lều lái buôn, thùng hàng lậu, giá Charm, đống lều sập, dây đèn lồng nhiều màu, thảm trải trước quầy, vũng sáng vàng/ngọc/tím, đom đóm và sương thấp; vẫn giữ đường đèn lồng, sân lửa trại và hai xác thuyền phía bắc. Dựng trong `objects/last_camp_market.tscn` + `effects/night_market_dressing.gd` (thùng chỉ để trang trí, không đập được) |
 | room_08 | Boss, Bãi thường, `rock_shelf` + `wrack_line` | Đấu trường giữa biển: hai vòng cột đá, tảng đá và rêu khổng lồ vẽ tay đứng dưới nước bao quanh đảo, cầu gãy khi vào trận, biển đổi màu theo phase |
 | room_19 | NPC, Rừng dừa, `dunes` | Lùm cọ che chỗ Silas đứng, lá cọ và dừa rụng quanh quầy |
 | room_10 | Raid (2 đợt, không thưởng) giữ tài nguyên dừa, Rừng dừa, `ripple`, biển đỏ | Đống dừa rụng bên hai khúc gỗ ở góc đông bắc |

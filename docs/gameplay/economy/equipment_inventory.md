@@ -18,10 +18,40 @@ Phím `inventory` (mặc định Tab) mở menu tạm dừng gồm bốn tab the
 Theme chỉ áp dụng cho menu. Font chính là Shadows Into Light (tiêu đề, tab, tên); Patrick Hand dùng cho nội dung dài và nhãn phụ; Reenie Beanie dùng cho tiêu đề mục kiểu viết tay. Shadows Into Light và Reenie Beanie thiếu glyph tiếng Việt nên fallback sang Patrick Hand rồi Unifont.
 
 Cỡ chữ menu dùng chung với shop Silas và Tortuga: nội dung mặc định 21 px,
-nhãn phụ 20 px, chỉ số vũ khí 22 px. Journal dùng nội dung 21 px và tiêu đề
+nhãn phụ 20 px, chỉ số vũ khí 26 px. Journal dùng nội dung 21 px và tiêu đề
 mục 28 px. Các nhãn có override trong scene (giá, nguyên liệu, mô tả, nút và
 so sánh Forge) cũng tăng tương ứng; phần mô tả dài và chỉ số giữ vùng cuộn.
 Nút mua nhanh Silas dùng chữ 21 px trong hàng cao tối thiểu 32 px.
+
+Khung chi tiết Silas tách họa tiết la bàn và nền giấy để nâng ảnh item lên trên,
+mở rộng nền thông tin từ y=170 đến y=642. Vùng mô tả/hiệu ứng cao 176 px và vẫn
+cuộn với nội dung dài; tên và hai nhãn nằm phía trên. Cụm mua/bán, chọn số lượng,
+giá và thông báo giao dịch giữ nguyên vị trí, tách khỏi vùng cuộn.
+
+Các cụm chữ sát nhau dùng `VBoxContainer` để tính chiều cao từ font thật:
+`Summary`, `SkillContent` ở Weapon và `Detail/Footer`
+ở Inventory, cùng `DetailHeading` trong `journal_detail.tscn` của Journal. Tên/trạng thái cách nhau 6–8 px;
+các dòng skill cách 4 px.
+Không gán lại vị trí cố định cho từng Label khi tăng font. Mô tả/chỉ số vẫn cuộn,
+tên dài dùng dấu lược để không lấn icon hoặc dòng kế tiếp.
+
+Bảng bên phải của Journal là component riêng `menu/journal_detail.tscn`
+(`JournalDetailPanel`): `notes_tab.gd` giữ danh sách, bộ lọc và lựa chọn rồi gọi
+`show_note()`, `show_locked()` hoặc `show_empty()`; nút `<` `>` phát
+`step_requested` để lật sang mục kề bên trong bộ lọc hiện tại (vòng ở hai đầu).
+Trang đã mở gồm tên, thẻ loại (Creature / Elite / Boss), HP và ATK, rồi vùng cuộn:
+mô tả, Behavior, thẻ Field Tip và Spoils. Spoils đọc vật rơi, số lượng, tỉ lệ và
+vàng gốc từ `EnemyData` của note (chưa tính Charm hay hệ số loot). Dải mờ dưới vùng
+cuộn báo còn nội dung. Trang khóa và nhật ký chưa viết chỉ hiện một câu ở giữa.
+Khung thẻ dùng kiểu `JournalTag` và `JournalTip` trong theme menu.
+
+Tab Weapon được xếp để đọc hết không cần cuộn: cột trái là ảnh, tên, loại và mô tả
+(22 px) của vũ khí đang chọn; cột giữa là lưới (tối thiểu 2 hàng) và khung Weapon
+Skill cao hơn; khung phải là 8 chỉ số dạng lưới 2 cột (tên 16 px, giá trị 22 px,
+icon 28 px) rồi Forge (tiêu đề 22 px, các dòng 18 px xếp nối tiếp) phía trên đường
+kẻ, nút Equip dưới đường kẻ. Forge dài nhất hiện có (5 dòng) vẫn vừa khung; vùng cuộn
+chỉ còn là dự phòng. Khung Weapon Skill ghép từ ba lát cắt của `Weapon Skill_Log.png`
+nên kéo cao mà không méo mép giấy.
 
 Asset tự tạo để bù phần còn thiếu, đều suy ra từ art có sẵn hoặc ảnh tham chiếu:
 
@@ -59,8 +89,8 @@ Asset tự tạo để bù phần còn thiếu, đều suy ra từ art có sẵn
 ## Tab Weapon
 
 - Danh sách lấy từ `WeaponController.get_owned_weapons()`, nhận diện theo instance. Bộ đếm là số vũ khí sở hữu / số mục trong collection. UI không cấp vũ khí, không đổi forge, blueprint vẫn độc lập.
-- Ô bên trái là vũ khí đang trang bị; ô có mỏ neo trong lưới là vũ khí đang trang bị, khung kem là vũ khí đang chọn.
-- Chỉ số tính từ đòn thường kèm forge: Damage, Attack Speed, Crit Rate, Crit Damage, Chaos Gain, Range, Knockback, Stagger. Mỗi chỉ số forge khác mặc định có một dòng (▲ lợi, ▼ bất lợi). Panel Weapon Skill đọc `secondary_attack` (phím, thời gian giữ, cooldown, SP, đạn).
+- Cột trái giới thiệu vũ khí đang chọn; dòng loại ghi thêm "Equipped" nếu đang trang bị. Ô có mỏ neo trong lưới là vũ khí đang trang bị, khung kem là vũ khí đang chọn.
+- Chỉ số tính từ đòn thường kèm forge: Damage, Attack Speed, Crit Rate, Crit Damage, Chaos Gain, Range, Knockback, Stagger. Khi vũ khí đang chọn chưa trang bị, mỗi chỉ số khác vũ khí đang trang bị hiện ▲/▼ kèm mức chênh (mọi chỉ số đều càng cao càng tốt); tooltip ghi rõ so với vũ khí nào. Mỗi chỉ số forge khác mặc định có một dòng (▲ lợi, ▼ bất lợi). Panel Weapon Skill đọc `secondary_attack` (phím, thời gian giữ, cooldown, SP, đạn).
 - Equip gọi `WeaponController.equip()`; nút bị vô hiệu khi đã trang bị, đang tấn công hoặc Player không ở trạng thái đổi vũ khí được, kèm lý do.
 
 ## Tab Charms

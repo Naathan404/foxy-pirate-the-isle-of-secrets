@@ -25,6 +25,7 @@ Code nằm ở `world/gimmick/storm/`, `world/effects/weather/` và `world/gimmi
 | --- | --- | --- |
 | `StormStrikeProfile` | `storm_strike_profile.gd` | Hình dạng (sét / khe xỉ), thời gian báo, bán kính, sát thương, choáng, tia phụ, màu, âm |
 | `StormStrike` | `storm_strike.gd` | Một cú đánh: vòng báo, tia/cột lửa, đèn chớp, sát thương, vết cháy. Tự giải phóng |
+| `WaterGeyserVfx` | `water_geyser_vfx.gd` | Toàn bộ hình ảnh khi `look = WATER_GEYSER`; `StormStrike` giữ thời gian và sát thương |
 | `StormDirector` | `storm_director.gd` | Lịch đánh của phòng (xem bên dưới) |
 | `LightningRod` | `lightning_rod.tscn` | Cột thu lôi; quả cầu và đèn sáng dần trong lúc báo |
 | `RoomWeather` | `world/effects/weather/*.tscn` | Lớp phủ màn hình dưới HUD, hạt mưa/tàn lửa đi theo Foxy, chớp mặt trời khi có cú đánh |
@@ -37,17 +38,30 @@ Profile dùng chung trong `world/gimmick/storm/profiles/`:
 | `storm_lightning` | `27`, `30`, `31` | Vòng 1,9 m, báo 1,15 s |
 | `rod_lightning` | `27` (mở màn), `28` | Vòng 3,4 m, báo 2,2 s, **tia phụ** sang tối đa 3 quái trong 6,5 m (75% sát thương, không bao giờ nhảy sang Foxy) |
 | `raft_lightning` | `29` | Vòng 1,4 m cho sàn bè 5 × 5 m, không đẩy lùi |
+| `blubberbeard_lightning` | `08` | Boss phase 2–3, vòng 2 m, báo 1,2 s; do `BlubberbeardStormDirector` bật |
 | `slag_vent` | `34` | Cột lửa xỉ, vòng 1,6 m, báo 1,3 s |
-| `water_geyser` | `18` | Mạch nước phun, vòng 1,7 m, báo 1,3 s, sát thương nhẹ (0,5), hất mạnh |
-| `water_geyser_narrow` | `17` | Như trên, báo 1,2 s, không đẩy lùi vì doi cát hẹp |
+| `water_geyser` | `18`, `25` | Mạch nước phun, vòng 1,7 m, báo 1,3 s, sát thương nhẹ (0,5), hất mạnh |
+| `water_geyser_narrow` | `06`, `15`, `17` | Như trên, báo 1,2 s, không đẩy lùi vì doi cát hẹp |
+
+## Hình ảnh mạch nước phun
+
+1. **Báo trước:** vòng viền mực bằng đúng vùng trúng; nước trào từ miệng khe ra đầy vòng khi
+   hết giờ, bọt khí sủi nhanh dần, khe phụt bọt trắng ở 30% cuối (`geyser_ground.gdshader`).
+2. **Phun:** một cột chính và hai tia phụ viền mực, đầu bọt phồng (`geyser_column.gdshader`),
+   vương miện nước ở chân (dùng lại `tide_splash.gdshader`), hạt nước và bụi nước.
+3. **Tan:** cột sụp và rách lỗ, nước rơi lại, hai vòng sóng lan và vũng ướt viền bọt mờ dần
+   trong `scorch_seconds`.
+
+Màu lấy từ profile (`telegraph_color`, `glow_color`, `core_color`, `scorch_color`); kích thước
+cột, số hạt và thời lượng là hằng số trong `water_geyser_vfx.gd`.
 
 ## StormDirector
 
 | Chế độ (`targeting`) | Cách chọn chỗ | Phòng |
 | --- | --- | --- |
-| `AROUND_PLAYER` | Cú đầu đón đầu hướng chạy của Foxy (`lead_fraction`), các cú sau rải quanh trong `scatter_radius_meters`, cách nhau `min_separation_meters`. Chỉ đặt trên nền đi được | `21`, `27`, `29`, `30`, `31` |
+| `AROUND_PLAYER` | Cú đầu đón đầu hướng chạy của Foxy (`lead_fraction`; 0 là ngay dưới chân), các cú sau rải quanh trong `scatter_radius_meters`, cách nhau `min_separation_meters`. Chỉ đặt trên nền đi được | `06`, `17`, `21`, `27`, `29`, `30`, `31` |
 | `RODS` | Mỗi lượt một cột khác cột trước | `22`, `28` |
-| `PATTERN` | Mỗi nhóm `Marker3D` trong `pattern_groups` phun cùng lúc, lần lượt theo thứ tự | `17`, `18`, `34` |
+| `PATTERN` | Mỗi nhóm `Marker3D` trong `pattern_groups` phun cùng lúc, lần lượt theo thứ tự | `15`, `18`, `25`, `34` |
 
 Tùy chọn:
 
@@ -74,7 +88,7 @@ màu nước và grade của từng vùng được chỉnh trực tiếp trong s
 
 ## Bè
 
-Bè là `MovingPlatform` chế độ route, sprite `assets/sprites/biomes/coral_valley/storm/storm_raft.png`.
+Bè là `MovingPlatform` chế độ route, sprite `assets/sprites/objects/moving_platform.png`.
 
 - `29`: một bè, route 8 marker. Hai bến là marker 0 và 4; cần trên boong (`ADVANCE_ROUTE` 4)
   chở qua bên kia, cần ở bến (`CALL_ROUTE_MARKER`) gọi bè về bến đó, từ chối nếu bè đang chạy

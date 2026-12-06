@@ -13,7 +13,7 @@ const ROUTE_BEND_PIXELS := 34.0
 const ROUTE_SAMPLES := 24
 const BOAT_PIXELS := 46.0
 const BOAT_SPEED := 0.09
-const BOAT := preload("res://assets/sprites/biomes/beach/harbor_boat.png")
+const BOAT := preload("res://assets/sprites/biomes/coral_valley/props/harbor_boat.png")
 
 
 static func draw(map: WorldMapCanvas, target: int, zoom: float) -> void:

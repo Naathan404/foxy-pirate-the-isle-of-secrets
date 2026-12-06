@@ -10,14 +10,14 @@ phía boss bị **Cổng Ngọc Triều** chặn tới khi người chơi đặt
 
 | Bước | Điều xảy ra |
 | --- | --- |
-| 1 | Tới `room_05`, người chơi thấy cổng đá trên cầu tàu phía đông và bệ đá năm hốc ngọc. Lại gần bệ, chữ nổi cho biết số ngọc đang mang ("Tide Pearls 1/5"). |
+| 1 | Tới `room_05`, người chơi thấy cổng đá trên cầu tàu phía đông và bệ đá năm hốc ngọc. Lần đầu vào phòng, cutscene tự chạy: camera lia tới bệ, màn hình chớp đen đưa Foxy tới gần (nếu đang ở xa), Foxy đi nốt tới bệ, camera tiến gần, Foxy đọc chữ khắc (`dialog/world/tide_gate/`), đặt cờ `coral_valley_pearl_gate_seen` và mở nhiệm vụ ngọc. Từ đó lại gần bệ, chữ nổi cho biết số ngọc đang mang ("Tide Pearls 1/5"). |
 | 2 | Mỗi thử thách kết thúc ở một bệ thờ. Đi vào bệ thì lấy ngọc: ngọc vào túi đồ (vật phẩm nhiệm vụ "Tide Pearl", xếp chồng tới 5), có thông báo nhặt đồ, bệ tối đi. |
 | 3 | Có đủ 5 viên, tương tác với bệ ở `room_05`: năm hốc sáng lần lượt, đá chìm, cửa mở cho cả lượt chơi. Ngọc rời túi đồ (đã đặt vào cổng). Thiếu ngọc thì màn hình rung nhẹ, không mất gì. |
 
 | Bệ thờ | Phòng | Cờ | Cách tới |
 | --- | --- | --- | --- |
 | Ngọc Dũng Khí | `room_16` | `coral_valley_pearl_courage` | Bệ trồi lên khi Raid của phòng được dọn. Charm Tide Grapple nằm trong rương thưởng Raid. |
-| Ngọc Trí Tuệ | `room_23` | `coral_valley_pearl_wit` | Dừng bệ quay đúng chỗ rồi nhảy sang bệ ngọc |
+| Ngọc Trí Tuệ | `room_24` (ẩn) | `coral_valley_pearl_wit` | Dừng bệ quay của `23` đúng chỗ, móc qua mỏm đá cầu tàu sang `24` |
 | Ngọc Vực Sâu | `room_13` | `coral_valley_pearl_deep` | Ba cú Tide Grapple qua chuỗi đảo |
 | Ngọc Hàng Dạt | `room_25` | `coral_valley_pearl_wreckwash` | Góc tây nam xa nhất (`18 → 25`): bệ trồi lên khi Raid Đồn Hàng Dạt được dọn |
 | Ngọc Lò Rèn | `room_34` | `coral_valley_pearl_forge` | Góc bắc xa nhất (`11 → 32 → 33 → 34`): bệ trồi lên khi Raid Bãi Xỉ được dọn |
@@ -32,6 +32,24 @@ tới boss), đảo rương `room_21` và lối ẩn `room_23` → `room_24`. Ch
 gần nhất là `room_05`.
 
 ## Trạng thái
+
+### Nhận Ngọc Triều
+
+Chạm bệ có ngọc chạy một chuỗi tự động khoảng 3,5 giây: camera tiến gần và lấy nét
+vào bệ/Foxy, ngọc nâng lên trong vòng sóng xanh ngọc và hạt sáng, hiện tên phần thưởng
+cùng số ngọc đang mang, rồi bay vào Foxy với vệt sáng và vòng lan tỏa. Camera trở về
+đúng vị trí/FOV trước đó. Không cần bấm xác nhận; thế giới tạm dừng trong cảnh nhận,
+Foxy vẫn có hoạt ảnh idle và âm thanh nhận ngọc.
+
+`tide_pearl_receive.tscn` trong `world/gimmick/progression/` chứa timeline và zoom
+(`zoom_ratio` mặc định 0,72). `TrialAltar.take_seconds` chỉnh thời gian ngọc bay vào
+nhân vật. VFX dùng lại icon Tide Pearl, khung tiêu đề phần thưởng và âm thanh nhận
+Charm hiện có; không thêm asset âm thanh mới.
+
+Vật phẩm và cờ bệ được ghi trong lượt chơi ngay khi thêm ngọc thành công, trước khi
+chạy hình ảnh, nên thoát scene giữa hiệu ứng không cấp trùng hay mất ngọc. Túi đầy thì
+không lấy ngọc và không chạy cảnh nhận. Hiệu ứng khôi phục camera, chế độ animation
+và pause khi hoàn tất hoặc bị hủy do node rời scene. Việc lưu ra đĩa vẫn qua lửa trại.
 
 - Mọi cờ nằm trong `GameManager.story_flags`: lưu cùng lượt chơi ở lửa trại, New Game xóa.
 - Ngọc trong túi đồ được lưu như mọi vật phẩm. Cờ của bệ ghi "đã lấy ngọc ở bệ này", nên bệ
@@ -58,7 +76,13 @@ gần nhất là `room_05`.
 
 ## Phòng an toàn
 
+Ở `room_00`, node `CampfireBeacon` (`gameplay/save/campfire_beacon.gd`) chỉ vào lửa trại bằng mũi
+tên nhún, vòng sáng trên đất và chữ "Rest by the fire". Lại gần thì mũi tên ẩn để nhường nút
+"Rest". Chọn nghỉ lần đầu đặt cờ `coral_valley_campfire_pointed_out` và gỡ hẳn dấu chỉ.
+
 Chỉ phòng có lửa trại là phòng an toàn: `room_00`, `room_05`, `room_07` (Trại Cuối Bờ, có Silas).
+`room_28` thành phòng an toàn khi raid của nó đã dọn: `RaidCampfire` bật lửa trại
+`RedoubtCamp/Campfire` (node cố định trong scene, nên save cạnh nó tải lại được).
 Phòng boss `room_08` (`BlubberbeardArenaRoom`) trở thành phòng an toàn khi boss đã bị hạ: lửa
 trại `VictoryCamp/Campfire` bùng lên ở giữa đảo và quyền đổi Charm bật ngay. Trước đó lửa trại ẩn
 và tắt hẳn (không va chạm, không tương tác). Thưởng boss giờ là 10–20 vàng, Chìa khóa Thủy Triều

@@ -4,9 +4,8 @@ extends Control
 
 enum Filter { ALL, CREATURES, BOSSES }
 
+const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const SLOT_SCENE: PackedScene = preload("res://gameplay/inventory/menu/catalog_slot.tscn")
-const BOSS_BADGE: Texture2D = preload("res://assets/ui/HUD_Fox/Journey/Boss_Icon.png")
-const ELITE_BADGE: Texture2D = preload("res://assets/ui/HUD_Fox/Journey/Elite_Icon.png")
 ## Portraits at most this wide are pixel art.
 const PIXEL_ART_MAX_PIXELS := 300
 ## Item art for notes/diaries without a portrait, matching the pickup that unlocks them.
@@ -14,7 +13,6 @@ const NOTE_ICON: Texture2D = preload("res://assets/sprites/items/Monster_Notes.p
 const DIARY_ICON: Texture2D = preload("res://assets/sprites/items/Boss_Diary.png")
 const GRID_COLUMNS := 4
 const MIN_VISIBLE_ROWS := 4
-const LOCKED_NAME := "???"
 const FILTER_NAMES := {
 	Filter.ALL: "entries",
 	Filter.CREATURES: "creature entries",
@@ -22,8 +20,6 @@ const FILTER_NAMES := {
 }
 
 @export var notes: Array[MonsterNote] = []
-@export_range(12, 40, 1) var section_heading_size: int = 28
-@export_range(12, 30, 1) var section_body_size: int = 21
 
 var _filter: Filter = Filter.ALL
 var _entries: Array[MonsterNote] = []
@@ -34,13 +30,8 @@ var _dirty: bool = true
 @onready var _grid: GridContainer = %Grid
 @onready var _counter_label: Label = %CounterLabel
 @onready var _empty_label: Label = %EmptyLabel
-@onready var _portrait: TextureRect = %Portrait
-@onready var _elite_badge: TextureRect = %EliteBadge
-@onready var _entry_name: Label = %EntryName
-@onready var _entry_kind: Label = %EntryKind
-@onready var _details_scroll: ScrollContainer = %DetailsScroll
-@onready var _sections: VBoxContainer = %Sections
-@onready var _footer: Label = %Footer
+@onready var _grid_scroll: ScrollContainer = %GridScroll
+@onready var _detail: JournalDetailPanel = %Detail
 @onready var _filter_chips: Dictionary[Filter, InventoryFilterChip] = {
 	Filter.ALL: %FilterAll,
 	Filter.CREATURES: %FilterCreatures,
@@ -51,6 +42,7 @@ var _dirty: bool = true
 func _ready() -> void:
 	for filter: Filter in _filter_chips:
 		_filter_chips[filter].pressed.connect(_set_filter.bind(filter))
+	_detail.step_requested.connect(_step_entry)
 	visibility_changed.connect(_on_visibility_changed)
 	get_node("/root/NoteProgress").changed.connect(_on_note_progress_changed)
 	refresh()
@@ -84,7 +76,7 @@ func refresh() -> void:
 ## Entrance animation played by the menu when this page appears.
 func play_intro() -> void:
 	InventoryMenuFx.stagger_in(_slots)
-	InventoryMenuFx.pop(_portrait, InventoryMenuFx.ICON_POP_FROM_SCALE)
+	_detail.play_turn()
 
 
 func focus_default() -> void:
@@ -157,9 +149,9 @@ func _refresh_grid() -> void:
 		var note := _entries[index]
 		var unlocked := is_note_unlocked(note)
 		var boss := note.layout == MonsterNote.Layout.BOSS
-		var badge: Texture2D = BOSS_BADGE if boss else null
+		var badge: Texture2D = UI_ICONS.BOSS if boss else null
 		if not boss and note.is_elite and unlocked:
-			badge = ELITE_BADGE
+			badge = UI_ICONS.ELITE
 		slot.set_icon_filter(_filter_for(_portrait_of(note)))
 		slot.present(_portrait_of(note) if unlocked else null, unlocked, not unlocked, badge)
 		slot.set_selected(note.note_id == _selected_id)
@@ -176,98 +168,29 @@ func _select_index(index: int) -> void:
 		_selected_id = _entries[index].note_id
 		refresh()
 		if changed:
-			InventoryMenuFx.pop(_portrait, InventoryMenuFx.ICON_POP_FROM_SCALE)
+			_detail.play_turn()
+
+
+## Turns to the neighbouring entry of the current filter, wrapping at both ends.
+func _step_entry(offset: int) -> void:
+	var index := _index_of(_selected_id)
+	if index < 0:
+		return
+	var next := wrapi(index + offset, 0, _entries.size())
+	_select_index(next)
+	_grid_scroll.ensure_control_visible(_slots[next])
 
 
 func _render_detail(note: MonsterNote) -> void:
-	_clear_sections()
-	_details_scroll.scroll_vertical = 0
-	_portrait.texture = null
-	_elite_badge.visible = false
 	if note == null:
-		_entry_name.text = "Journal"
-		_entry_kind.text = ""
-		_add_body("Creatures and bosses you learn about are recorded here.")
-		_footer.text = ""
+		_detail.show_empty()
 		return
-
-	var boss := note.layout == MonsterNote.Layout.BOSS
+	var number := _index_of(note.note_id) + 1
 	if not is_note_unlocked(note):
-		# Locked entries never reveal their name, portrait or text.
-		_entry_name.text = LOCKED_NAME
-		_entry_kind.text = "Undiscovered boss" if boss else "Undiscovered creature"
-		_add_body(
-			(
-				"Find this boss's diary to fill in this page."
-				if boss
-				else "Defeat this creature to fill in this page."
-			)
-		)
-		_footer.text = ""
+		_detail.show_locked(note, number, _entries.size())
 		return
-
-	_portrait.texture = _portrait_of(note)
-	_portrait.texture_filter = _filter_for(_portrait.texture)
-	_elite_badge.visible = note.is_elite and not boss
-	_entry_name.text = note.display_name
-	_entry_name.tooltip_text = note.display_name
-	_entry_kind.text = "Boss encounter" if boss else "Creature record"
-	if note.is_elite and not boss:
-		_entry_kind.text = "Elite creature record"
-	if note.enemy_data != null:
-		_add_stats_line(note.enemy_data)
-	if boss:
-		_add_section("The Encounter", note.description)
-		_add_section("The Story", note.story)
-		_add_section("Battle Notes", note.behavior)
-		_add_section("Pirate's Strategy", note.strategy)
-	else:
-		_add_section("Description", note.description)
-		_add_section("Behavior", note.behavior)
-		_add_section("Field Tip", note.strategy)
-	_footer.text = "Entry %d of %d" % [_index_of(note.note_id) + 1, _entries.size()]
-
-
-func _add_stats_line(data: EnemyData) -> void:
-	var label := _add_body(
-		(
-			"Health  %s     Attack  %s"
-			% [
-				InventoryMenuFormat.number(data.max_hp),
-				InventoryMenuFormat.number(data.attack_damage)
-			]
-		)
-	)
-	label.theme_type_variation = &"MutedLabel"
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-
-
-func _add_section(title: String, body: String) -> void:
-	if body.strip_edges().is_empty():
-		return
-	var heading := Label.new()
-	heading.text = title
-	heading.theme_type_variation = &"HeadingLabel"
-	heading.add_theme_font_size_override("font_size", section_heading_size)
-	_sections.add_child(heading)
-	_add_body(body.strip_edges())
-
-
-func _add_body(text: String) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.theme_type_variation = &"BodyLabel"
-	label.add_theme_font_size_override("font_size", section_body_size)
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_sections.add_child(label)
-	return label
-
-
-func _clear_sections() -> void:
-	_entry_name.tooltip_text = ""
-	for child in _sections.get_children():
-		_sections.remove_child(child)
-		child.queue_free()
+	var portrait := _portrait_of(note)
+	_detail.show_note(note, portrait, _filter_for(portrait), number, _entries.size())
 
 
 ## Small pixel sprites stay crisp; painted portraits are smoothed as they shrink.

@@ -45,6 +45,8 @@ var _telegraph_material: ShaderMaterial
 var _bolt_material: ShaderMaterial
 var _bolt: MeshInstance3D
 var _light: OmniLight3D
+## Replaces the ring and bolt when the profile is a sea geyser.
+var _geyser: WaterGeyserVfx
 
 
 ## Places a strike on the ground at `at` (its height is used as the ground height).
@@ -61,8 +63,14 @@ func _ready() -> void:
 		push_error("StormStrike: spawn it with a StormStrikeProfile.")
 		queue_free()
 		return
-	_build_telegraph()
-	_build_bolt()
+	_bolt_material = _make_bolt_material()
+	if profile.look == StormStrikeProfile.Look.WATER_GEYSER:
+		_geyser = WaterGeyserVfx.new()
+		_geyser.setup(profile)
+		add_child(_geyser)
+	else:
+		_build_telegraph()
+		_build_bolt()
 	_build_light()
 
 
@@ -70,16 +78,24 @@ func _process(delta: float) -> void:
 	_elapsed_seconds += delta
 	if not _has_struck:
 		var progress := clampf(_elapsed_seconds / profile.telegraph_seconds, 0.0, 1.0)
-		_telegraph_material.set_shader_parameter("progress", progress)
+		if _geyser != null:
+			_geyser.show_warning(progress)
+		else:
+			_telegraph_material.set_shader_parameter("progress", progress)
 		if _elapsed_seconds >= profile.telegraph_seconds:
 			_strike()
 		return
 	var since_strike := _elapsed_seconds - profile.telegraph_seconds
 	var burst_seconds := _burst_seconds()
 	var burst := clampf(1.0 - since_strike / burst_seconds, 0.0, 1.0)
+	_light.light_energy = profile.light_energy * burst * burst
+	if _geyser != null:
+		_geyser.show_aftermath(since_strike)
+		if since_strike >= _geyser.get_aftermath_seconds():
+			queue_free()
+		return
 	_bolt_material.set_shader_parameter("fade", burst)
 	_bolt.visible = burst > 0.0
-	_light.light_energy = profile.light_energy * burst * burst
 	var scorch := 0.0
 	if profile.scorch_seconds > 0.0:
 		scorch = clampf(1.0 - since_strike / profile.scorch_seconds, 0.0, 1.0)
@@ -96,10 +112,13 @@ func cancel() -> void:
 
 func _strike() -> void:
 	_has_struck = true
-	_telegraph_material.set_shader_parameter("progress", 1.0)
-	_telegraph_material.set_shader_parameter("struck", 1.0)
-	_bolt_material.set_shader_parameter("seed", randf() * 100.0)
-	_bolt.visible = true
+	if _geyser != null:
+		_geyser.erupt()
+	else:
+		_telegraph_material.set_shader_parameter("progress", 1.0)
+		_telegraph_material.set_shader_parameter("struck", 1.0)
+		_bolt_material.set_shader_parameter("seed", randf() * 100.0)
+		_bolt.visible = true
 	var hit_player := _hit_player()
 	var hit_enemies := _hit_enemies()
 	_break_cargo()
@@ -284,16 +303,11 @@ func _build_telegraph() -> void:
 
 
 func _build_bolt() -> void:
-	var ember := profile.look != StormStrikeProfile.Look.LIGHTNING
+	var ember := profile.look == StormStrikeProfile.Look.EMBER_VENT
 	var height := EMBER_COLUMN_HEIGHT_METERS if ember else BOLT_HEIGHT_METERS
 	var quad := QuadMesh.new()
 	quad.size = Vector2(EMBER_COLUMN_WIDTH_METERS if ember else BOLT_WIDTH_METERS, height)
 	quad.center_offset = Vector3(0.0, height * 0.5, 0.0)
-	_bolt_material = ShaderMaterial.new()
-	_bolt_material.shader = BOLT_SHADER
-	_bolt_material.set_shader_parameter("core_color", profile.core_color)
-	_bolt_material.set_shader_parameter("glow_color", profile.glow_color)
-	_bolt_material.set_shader_parameter("look", int(profile.look))
 	_bolt = MeshInstance3D.new()
 	_bolt.name = "Bolt"
 	_bolt.mesh = quad
@@ -301,6 +315,16 @@ func _build_bolt() -> void:
 	_bolt.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_bolt.visible = false
 	add_child(_bolt)
+
+
+## Also used by the side arcs, so every look has one.
+func _make_bolt_material() -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = BOLT_SHADER
+	material.set_shader_parameter("core_color", profile.core_color)
+	material.set_shader_parameter("glow_color", profile.glow_color)
+	material.set_shader_parameter("look", int(profile.look))
+	return material
 
 
 func _build_light() -> void:

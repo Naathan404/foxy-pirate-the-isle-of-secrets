@@ -1,18 +1,25 @@
 class_name InventoryWeaponsTab
 extends Control
-## Weapon page: the equipped weapon, owned weapon instances, the weapon skill and live stats.
-## Ownership, forging and equip validation remain in WeaponController.
+## Weapon page. Left: the selected weapon's picture, name and description. Middle: owned weapon
+## instances and the weapon skill. Right: live stats, compared with the equipped weapon, and the
+## Forge. Ownership, forging and equip validation remain in WeaponController.
 
 enum Stat { DAMAGE, ATTACK_SPEED, CRIT_RATE, CRIT_DAMAGE, CHAOS_GAIN, RANGE, KNOCKBACK, STAGGER }
 
+const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const SLOT_SCENE: PackedScene = preload("res://gameplay/inventory/menu/catalog_slot.tscn")
-const STAT_SHEET: Texture2D = preload("res://assets/ui/HUD_Fox/Weapons/WeaponStat.png")
-const EQUIPPED_BADGE: Texture2D = preload("res://assets/ui/HUD_Fox/Weapons/Deco_4.png")
+const EQUIP_SOUND: AudioStream = preload("res://assets/audio/ui/weapon_equip.wav")
+const EQUIP_VOLUME_DB := -12.0
 const GRID_COLUMNS := 4
-const MIN_VISIBLE_ROWS := 3
+## Two rows hold the whole collection today and leave the skill panel room for its text.
+const MIN_VISIBLE_ROWS := 2
 const PERCENT_SCALE := 100.0
 const BASE_MULTIPLIER := 1.0
 const NO_VALUE := "--"
+## Differences smaller than the two shown decimals do not count as a change.
+const STAT_EQUAL_EPSILON := 0.005
+const GAIN_MARK := "▲"
+const LOSS_MARK := "▼"
 ## Icon rows and the ruled line inside WeaponStat.png (source pixels).
 const STAT_ICON_REGIONS := {
 	Stat.DAMAGE: Rect2(0, 0, 72, 48),
@@ -76,14 +83,16 @@ const ADDITIVE_FORGE_FIELDS := ["flat_damage", "critical_rate_bonus", "critical_
 ## Lower is better for these multipliers.
 const COST_FORGE_FIELDS := ["windup_multiplier", "recovery_multiplier", "stamina_cost_multiplier"]
 
-@export_range(1.0, 1.3, 0.01) var current_weapon_lift: float = 1.03
-@export_range(0, 40, 1) var stat_icon_gap: int = 10
-@export_range(1, 8, 1) var stat_underline_height: int = 3
+@export_range(0, 40, 1) var stat_icon_gap: int = 8
 @export var skill_action: StringName = &"secondary_attack"
+## Gains and losses, used by Forge lines and by the comparison with the equipped weapon.
 @export var positive_forge_color: Color = Color(0.66, 0.85, 0.58)
 @export var negative_forge_color: Color = Color(0.95, 0.56, 0.5)
 @export_range(12, 30, 1) var stat_font_size: int = 22
-@export_range(16, 40, 1) var stat_icon_size: int = 24
+@export_range(10, 24, 1) var stat_name_font_size: int = 16
+@export_range(10, 24, 1) var stat_delta_font_size: int = 16
+@export_range(16, 40, 1) var stat_icon_size: int = 28
+@export_range(12, 30, 1) var forge_font_size: int = 18
 @export_range(1.0, 1.3, 0.01) var equip_feedback_scale: float = 1.1
 @export_range(0.05, 0.5, 0.01, "suffix:s") var equip_feedback_seconds: float = 0.2
 
@@ -93,23 +102,23 @@ var _selection: WeaponInstance
 var _owned: Array[WeaponInstance] = []
 var _slots: Array[InventoryCatalogSlot] = []
 var _stat_values: Dictionary[Stat, Label] = {}
+var _stat_deltas: Dictionary[Stat, Label] = {}
+var _stat_cells: Dictionary[Stat, Control] = {}
 var _dirty: bool = true
 var _feedback_tween: Tween
 
 @onready var _grid: GridContainer = %Grid
 @onready var _counter_label: Label = %CounterLabel
-@onready var _current_button: Button = %CurrentWeapon
-@onready var _current_icon: TextureRect = %CurrentIcon
-@onready var _current_name: Label = %CurrentName
-@onready var _current_state: Label = %CurrentState
-@onready var _big_icon: TextureRect = %BigIcon
+@onready var _showcase: Control = %Showcase
+@onready var _showcase_icon: TextureRect = %ShowcaseIcon
 @onready var _weapon_name: Label = %WeaponName
 @onready var _weapon_kind: Label = %WeaponKind
-@onready var _details_scroll: ScrollContainer = %DetailsScroll
+@onready var _description_scroll: ScrollContainer = %DescriptionScroll
 @onready var _description: Label = %Description
-@onready var _stats_list: VBoxContainer = %StatsList
+@onready var _details_scroll: ScrollContainer = %DetailsScroll
+@onready var _stats_grid: GridContainer = %StatsGrid
 @onready var _forge_heading: Label = %ForgeHeading
-@onready var _forge_rows: VBoxContainer = %ForgeRows
+@onready var _forge_rows: HFlowContainer = %ForgeRows
 @onready var _skill_icon: TextureRect = %SkillIcon
 @onready var _skill_name: Label = %SkillName
 @onready var _skill_meta: Label = %SkillMeta
@@ -120,12 +129,10 @@ var _feedback_tween: Tween
 
 
 func _ready() -> void:
-	_build_stat_rows()
+	_build_stat_cells()
 	_equip_button.pressed.connect(_on_equip_pressed)
-	_current_button.pressed.connect(_select_equipped)
 	visibility_changed.connect(_on_visibility_changed)
 	InventoryHoverFeedback.attach(_equip_button)
-	InventoryHoverFeedback.attach(_current_button, null, current_weapon_lift)
 
 
 func setup(controller: WeaponController) -> void:
@@ -148,21 +155,18 @@ func refresh() -> void:
 		elif not _owned.is_empty():
 			_selection = _owned[0]
 	_refresh_grid()
-	_refresh_equipped()
 	_refresh_details()
 
 
 ## Entrance animation played by the menu when this page appears.
 func play_intro() -> void:
 	InventoryMenuFx.stagger_in(_slots)
-	InventoryMenuFx.pop(_big_icon, InventoryMenuFx.ICON_POP_FROM_SCALE)
-	InventoryMenuFx.pop(_current_icon, InventoryMenuFx.ICON_POP_FROM_SCALE)
+	InventoryMenuFx.pop(_showcase_icon, InventoryMenuFx.ICON_POP_FROM_SCALE)
 
 
 func focus_default() -> void:
 	var index := _owned.find(_selection)
-	var target: Control = _slots[index] if index >= 0 else _current_button
-	target.grab_focus.call_deferred()
+	_slots[maxi(index, 0)].grab_focus.call_deferred()
 
 
 func _request_refresh() -> void:
@@ -197,7 +201,7 @@ func _refresh_grid() -> void:
 			continue
 		var weapon := _owned[index]
 		var equipped := _is_equipped(weapon)
-		slot.present(_icon(weapon), true, false, EQUIPPED_BADGE if equipped else null)
+		slot.present(_icon(weapon), true, false, UI_ICONS.EQUIPPED_BADGE if equipped else null)
 		slot.set_selected(weapon == _selection)
 		slot.tooltip_text = _name(weapon) + (" (equipped)" if equipped else "")
 
@@ -209,37 +213,19 @@ func _refresh_grid() -> void:
 	_counter_label.text = "%d/%d" % [_owned.size(), maxi(collection_size, _owned.size())]
 
 
-func _refresh_equipped() -> void:
-	var equipped := weapons.equipped if is_instance_valid(weapons) else null
-	_current_icon.texture = _icon(equipped)
-	_current_name.text = _name(equipped) if equipped != null else "No weapon"
-	_current_state.text = "Equipped" if equipped != null else "Nothing equipped"
-	_current_button.tooltip_text = (
-		"Show the equipped weapon" if equipped != null else "No weapon equipped"
-	)
-
-
 func _select_index(index: int) -> void:
 	if index < _owned.size():
 		var changed := _owned[index] != _selection
 		_selection = _owned[index]
 		refresh()
 		if changed:
-			InventoryMenuFx.pop(_big_icon, InventoryMenuFx.ICON_POP_FROM_SCALE)
-
-
-func _select_equipped() -> void:
-	if is_instance_valid(weapons) and _owned.has(weapons.equipped):
-		var changed := weapons.equipped != _selection
-		_selection = weapons.equipped
-		refresh()
-		if changed:
-			InventoryMenuFx.pop(_big_icon, InventoryMenuFx.ICON_POP_FROM_SCALE)
+			InventoryMenuFx.pop(_showcase_icon, InventoryMenuFx.ICON_POP_FROM_SCALE)
 
 
 func _refresh_details() -> void:
 	_action_hint.text = ""
 	_details_scroll.scroll_vertical = 0
+	_description_scroll.scroll_vertical = 0
 	_skill_scroll.scroll_vertical = 0
 	_clear_forge_rows()
 	if _selection == null or _selection.definition == null:
@@ -248,7 +234,7 @@ func _refresh_details() -> void:
 
 	var data := _selection.definition
 	var equipped := _is_equipped(_selection)
-	_big_icon.texture = data.icon
+	_showcase_icon.texture = data.icon
 	_weapon_name.text = _name(_selection)
 	_weapon_name.tooltip_text = _weapon_name.text
 	var category: String = WeaponData.WeaponCategory.keys()[data.category].capitalize()
@@ -258,7 +244,7 @@ func _refresh_details() -> void:
 		if not data.description.strip_edges().is_empty()
 		else "No description yet."
 	)
-	_show_stats(_selection)
+	_show_stats(_selection, weapons.equipped if not equipped else null)
 	_show_forge(_selection.forge)
 	_show_skill(data.secondary_attack)
 
@@ -271,26 +257,61 @@ func _refresh_details() -> void:
 
 
 func _show_empty_details() -> void:
-	_big_icon.texture = null
+	_showcase_icon.texture = null
 	_weapon_name.text = "No weapon selected"
 	_weapon_name.tooltip_text = ""
 	_weapon_kind.text = ""
 	_description.text = "Weapons you own appear in the list. Blueprints are crafted at the forge."
-	for stat: Stat in _stat_values:
-		_stat_values[stat].text = NO_VALUE
+	_show_stats(null, null)
 	_forge_heading.text = "Forge"
 	_show_skill(null)
 	_equip_button.text = "Equip"
 	_equip_button.disabled = true
 
 
-func _show_stats(weapon: WeaponInstance) -> void:
+## Shows `weapon`'s stats. With `compare_to`, each stat also shows its gain or loss against it.
+func _show_stats(weapon: WeaponInstance, compare_to: WeaponInstance) -> void:
+	var values := _stat_numbers(weapon)
+	var reference := _stat_numbers(compare_to)
+	for stat: Stat in _stat_values:
+		var delta_label := _stat_deltas[stat]
+		delta_label.hide()
+		_stat_cells[stat].tooltip_text = STAT_TOOLTIPS[stat]
+		if not values.has(stat):
+			_stat_values[stat].text = NO_VALUE
+			continue
+		_stat_values[stat].text = _format_stat(stat, values[stat])
+		if not reference.has(stat):
+			continue
+		var difference: float = values[stat] - reference[stat]
+		if absf(difference) < STAT_EQUAL_EPSILON:
+			continue
+		# Every listed stat is better when higher, so the sign alone tells gain from loss.
+		var gain := difference > 0.0
+		delta_label.text = (
+			(GAIN_MARK if gain else LOSS_MARK) + InventoryMenuFormat.number(absf(difference))
+		)
+		delta_label.add_theme_color_override(
+			"font_color", positive_forge_color if gain else negative_forge_color
+		)
+		delta_label.show()
+		_stat_cells[stat].tooltip_text += (
+			"\n%s%s compared with the equipped %s."
+			% [
+				GAIN_MARK if gain else LOSS_MARK,
+				InventoryMenuFormat.number(absf(difference)),
+				_name(compare_to),
+			]
+		)
+
+
+## Stat values as shown (crit rate in percent), forge included. Empty without a normal attack.
+func _stat_numbers(weapon: WeaponInstance) -> Dictionary[Stat, float]:
+	var result: Dictionary[Stat, float] = {}
+	if weapon == null or weapon.definition == null or weapon.definition.normal_attack == null:
+		return result
 	var data := weapon.definition
 	var attack := data.normal_attack
-	if attack == null:
-		for stat: Stat in _stat_values:
-			_stat_values[stat].text = NO_VALUE
-		return
 	var forge := weapon.forge
 	var damage := attack.damage_hp
 	var crit_rate := data.critical_rate
@@ -313,20 +334,31 @@ func _show_stats(weapon: WeaponInstance) -> void:
 		if attack.delivery_type == AttackData.DeliveryType.PROJECTILE:
 			reach *= forge.projectile_range_multiplier
 			knockback *= forge.projectile_knockback_multiplier
-	_stat_values[Stat.DAMAGE].text = InventoryMenuFormat.number(damage)
-	_stat_values[Stat.ATTACK_SPEED].text = (
-		InventoryMenuFormat.number(data.get_normal_attacks_per_second(forge)) + " / sec"
-	)
-	_stat_values[Stat.CRIT_RATE].text = (
-		InventoryMenuFormat.number(clampf(crit_rate, 0.0, 1.0) * PERCENT_SCALE) + "%"
-	)
-	_stat_values[Stat.CRIT_DAMAGE].text = "x" + InventoryMenuFormat.number(crit_damage)
-	_stat_values[Stat.CHAOS_GAIN].text = (
-		InventoryMenuFormat.number(weapon.get_chaos_gain()) + " / hit"
-	)
-	_stat_values[Stat.RANGE].text = InventoryMenuFormat.number(reach)
-	_stat_values[Stat.KNOCKBACK].text = "x" + InventoryMenuFormat.number(knockback)
-	_stat_values[Stat.STAGGER].text = InventoryMenuFormat.number(stagger)
+	# Spread shots list the damage of every pellet connecting at point-blank range.
+	damage *= attack.pellet_count
+	result[Stat.DAMAGE] = damage
+	result[Stat.ATTACK_SPEED] = data.get_normal_attacks_per_second(forge)
+	result[Stat.CRIT_RATE] = clampf(crit_rate, 0.0, 1.0) * PERCENT_SCALE
+	result[Stat.CRIT_DAMAGE] = crit_damage
+	result[Stat.CHAOS_GAIN] = weapon.get_chaos_gain()
+	result[Stat.RANGE] = reach
+	result[Stat.KNOCKBACK] = knockback
+	result[Stat.STAGGER] = stagger
+	return result
+
+
+func _format_stat(stat: Stat, value: float) -> String:
+	var text := InventoryMenuFormat.number(value)
+	match stat:
+		Stat.ATTACK_SPEED:
+			return text + " / sec"
+		Stat.CRIT_RATE:
+			return text + "%"
+		Stat.CRIT_DAMAGE, Stat.KNOCKBACK:
+			return "x" + text
+		Stat.CHAOS_GAIN:
+			return text + " / hit"
+	return text
 
 
 func _show_forge(forge: WeaponForge) -> void:
@@ -346,10 +378,7 @@ func _show_forge(forge: WeaponForge) -> void:
 		var effect := (
 			InventoryMenuFormat.signed(value)
 			if field == "flat_damage"
-			else (
-				InventoryMenuFormat.signed((value - neutral) * PERCENT_SCALE)
-				+ (" pp" if additive else "%")
-			)
+			else (InventoryMenuFormat.signed((value - neutral) * PERCENT_SCALE) + "%")
 		)
 		var benefit := value - neutral
 		if field in COST_FORGE_FIELDS:
@@ -391,6 +420,7 @@ func _on_equip_pressed() -> void:
 	var equipped := weapons.equip(_selection)
 	refresh()
 	if equipped:
+		get_node("/root/AudioManager").play_ui(EQUIP_SOUND, EQUIP_VOLUME_DB)
 		_action_hint.text = "%s equipped." % _name(_selection)
 		_play_equip_feedback()
 	else:
@@ -422,58 +452,65 @@ func _switch_block_reason() -> String:
 func _play_equip_feedback() -> void:
 	if _feedback_tween != null and _feedback_tween.is_valid():
 		_feedback_tween.kill()
-	_current_icon.pivot_offset = _current_icon.size * InventoryMenuFx.CENTER_RATIO
-	_current_icon.scale = Vector2.ONE * equip_feedback_scale
+	_showcase_icon.pivot_offset = _showcase_icon.size * InventoryMenuFx.CENTER_RATIO
+	_showcase_icon.scale = Vector2.ONE * equip_feedback_scale
 	_feedback_tween = create_tween()
 	_feedback_tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_feedback_tween.tween_property(_current_icon, "scale", Vector2.ONE, equip_feedback_seconds)
-	InventoryMenuFx.burst(_current_button)
-	InventoryMenuFx.burst(_big_icon)
+	_feedback_tween.tween_property(_showcase_icon, "scale", Vector2.ONE, equip_feedback_seconds)
+	InventoryMenuFx.burst(_showcase)
+	var index := _owned.find(_selection)
+	if index >= 0:
+		InventoryMenuFx.burst(_slots[index])
 
 
-func _build_stat_rows() -> void:
-	var line := AtlasTexture.new()
-	line.atlas = STAT_SHEET
-	line.region = STAT_LINE_REGION
+## Two columns of icon, name, value and the comparison mark, so all stats fit without scrolling.
+func _build_stat_cells() -> void:
 	for stat: Stat in STAT_ICON_REGIONS:
-		var row := VBoxContainer.new()
-		row.add_theme_constant_override("separation", 0)
-		row.tooltip_text = STAT_TOOLTIPS[stat]
-		row.mouse_filter = Control.MOUSE_FILTER_PASS
-		var content := HBoxContainer.new()
-		content.add_theme_constant_override("separation", stat_icon_gap)
-		content.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(content)
+		var cell := HBoxContainer.new()
+		cell.add_theme_constant_override("separation", stat_icon_gap)
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell.tooltip_text = STAT_TOOLTIPS[stat]
+		cell.mouse_filter = Control.MOUSE_FILTER_PASS
 		var icon := TextureRect.new()
 		var region := AtlasTexture.new()
-		region.atlas = STAT_SHEET
+		region.atlas = UI_ICONS.WEAPON_STAT_SHEET
 		region.region = STAT_ICON_REGIONS[stat]
 		icon.texture = region
 		icon.custom_minimum_size = Vector2.ONE * stat_icon_size
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		content.add_child(icon)
+		cell.add_child(icon)
+		var texts := VBoxContainer.new()
+		texts.add_theme_constant_override("separation", 0)
+		texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		texts.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cell.add_child(texts)
 		var name_label := Label.new()
 		name_label.text = STAT_NAMES[stat]
 		name_label.theme_type_variation = &"MutedLabel"
-		name_label.add_theme_font_size_override("font_size", stat_font_size)
-		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		content.add_child(name_label)
+		name_label.add_theme_font_size_override("font_size", stat_name_font_size)
+		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		texts.add_child(name_label)
+		var value_row := HBoxContainer.new()
+		value_row.add_theme_constant_override("separation", stat_icon_gap)
+		value_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		texts.add_child(value_row)
 		var value_label := Label.new()
 		value_label.text = NO_VALUE
 		value_label.theme_type_variation = &"BodyLabel"
 		value_label.add_theme_font_size_override("font_size", stat_font_size)
-		value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		content.add_child(value_label)
-		var underline := TextureRect.new()
-		underline.texture = line
-		underline.custom_minimum_size.y = stat_underline_height
-		underline.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		underline.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(underline)
-		_stats_list.add_child(row)
+		value_row.add_child(value_label)
+		var delta_label := Label.new()
+		delta_label.add_theme_font_size_override("font_size", stat_delta_font_size)
+		delta_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		delta_label.hide()
+		value_row.add_child(delta_label)
+		_stats_grid.add_child(cell)
 		_stat_values[stat] = value_label
+		_stat_deltas[stat] = delta_label
+		_stat_cells[stat] = cell
 
 
 func _add_forge_row(text: String, benefit: float) -> void:
@@ -481,8 +518,7 @@ func _add_forge_row(text: String, benefit: float) -> void:
 	# A leading sign keeps gains and penalties distinct without relying on color.
 	label.text = ("▲ " if benefit > 0.0 else "▼ " if benefit < 0.0 else "• ") + text
 	label.theme_type_variation = &"BodyLabel"
-	label.add_theme_font_size_override("font_size", stat_font_size - 1)
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_size_override("font_size", forge_font_size)
 	if benefit > 0.0:
 		label.add_theme_color_override("font_color", positive_forge_color)
 	elif benefit < 0.0:

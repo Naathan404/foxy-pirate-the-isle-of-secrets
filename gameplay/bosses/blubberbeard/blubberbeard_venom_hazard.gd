@@ -10,6 +10,19 @@ const VENOM_SHEET := preload("res://assets/sprites/bosses/blubberbeard/venom_glo
 const HAZARD_GROUP := &"blubberbeard_venom_hazards"
 const FLIGHT_ARC_HEIGHT := 2.4
 const PUDDLE_FRAME_FPS := 6.0
+## Share of the puddle sprite's radius that actually poisons; the landing warning shows the same.
+const POOL_HIT_RADIUS_RATIO := 0.92
+## Same danger red as the boss's other landing warnings.
+const WARNING_FILL_COLOR := Color(1.0, 0.14, 0.04, 0.24)
+const WARNING_RIM_COLOR := Color(1.0, 0.28, 0.05)
+const WARNING_RIM_METERS := 0.12
+## Globs stay in the air long enough to read the landing rings and walk out of them.
+const FLIGHT_BASE_SECONDS := 0.58
+const FLIGHT_SECONDS_PER_METER := 0.032
+const FLIGHT_MIN_SECONDS := 0.65
+const FLIGHT_MAX_SECONDS := 1.0
+const TARGET_LEAD_SECONDS := 0.22
+const MAX_TARGET_LEAD_METERS := 2.2
 
 var source: Node3D
 var direct_damage: float = 3.5
@@ -53,7 +66,7 @@ static func fire_fan_volley(
 	if target_node is CharacterBody3D:
 		var vel := (target_node as CharacterBody3D).velocity
 		vel.y = 0.0
-		lead = (vel * 0.35).limit_length(3.5)
+		lead = (vel * TARGET_LEAD_SECONDS).limit_length(MAX_TARGET_LEAD_METERS)
 	var target_pos := (
 		(target_node.global_position if is_instance_valid(target_node) else boss.global_position)
 		+ lead
@@ -235,7 +248,11 @@ func setup_shot(
 	var flat_dist := (
 		Vector2(landing_world.x - spawn_world.x, landing_world.z - spawn_world.z).length()
 	)
-	_flight_duration = clampf(0.28 + flat_dist * 0.032, 0.32, 0.72)
+	_flight_duration = clampf(
+		FLIGHT_BASE_SECONDS + flat_dist * FLIGHT_SECONDS_PER_METER,
+		FLIGHT_MIN_SECONDS,
+		FLIGHT_MAX_SECONDS
+	)
 
 
 func _ready() -> void:
@@ -372,17 +389,18 @@ func _build_flight_visuals() -> void:
 	warning_ring.name = "VenomLandingWarning"
 	warning_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var cyl := CylinderMesh.new()
-	cyl.top_radius = pool_radius * 0.65
-	cyl.bottom_radius = pool_radius * 0.65
+	cyl.top_radius = pool_radius * POOL_HIT_RADIUS_RATIO
+	cyl.bottom_radius = pool_radius * POOL_HIT_RADIUS_RATIO
 	cyl.height = 0.02
 	warning_ring.mesh = cyl
 	var warn_mat := StandardMaterial3D.new()
 	warn_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	warn_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	warn_mat.albedo_color = Color(0.45, 0.92, 0.25, 0.24)
+	warn_mat.albedo_color = WARNING_FILL_COLOR
 	warning_ring.material_override = warn_mat
 	warning_ring.position = Vector3(0.0, 0.03, 0.0)
 	add_child(warning_ring)
+	warning_ring.add_child(_build_warning_rim(pool_radius * POOL_HIT_RADIUS_RATIO))
 
 	glob_sprite = Sprite3D.new()
 	glob_sprite.name = "VenomGlobSprite"
@@ -419,6 +437,21 @@ func _build_flight_visuals() -> void:
 	mesh.material = mat
 	_trail_particles.mesh = mesh
 	add_child(_trail_particles)
+
+
+func _build_warning_rim(radius: float) -> MeshInstance3D:
+	var torus := TorusMesh.new()
+	torus.inner_radius = maxf(0.05, radius - WARNING_RIM_METERS)
+	torus.outer_radius = radius
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = WARNING_RIM_COLOR
+	var rim := MeshInstance3D.new()
+	rim.name = "VenomWarningRim"
+	rim.mesh = torus
+	rim.material_override = material
+	rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return rim
 
 
 func _build_pool_visuals() -> void:
@@ -489,7 +522,7 @@ func _build_pool_area() -> void:
 	_pool_area.monitorable = false
 	var col := CollisionShape3D.new()
 	var cyl := CylinderShape3D.new()
-	cyl.radius = pool_radius * 0.92
+	cyl.radius = pool_radius * POOL_HIT_RADIUS_RATIO
 	cyl.height = 1.6
 	col.shape = cyl
 	col.position = Vector3(0.0, 0.8, 0.0)

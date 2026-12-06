@@ -7,13 +7,16 @@ extends CanvasLayer
 ## explain costs. A paid Forge roll opens a modal choice that a normal close cannot dismiss.
 
 signal panel_closed
+## A new weapon left the anvil during this visit.
+signal weapon_crafted(weapon_id: StringName)
 
 enum Tab { CRAFT, FORGE }
 
+const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
+const DEVELOPMENT_TOOLS = preload("res://core/debug/development_tools.gd")
+
 const COST_SCENE: PackedScene = preload("res://gameplay/forge/tortuga_cost_chip.tscn")
 const SLOT_SCENE: PackedScene = preload("res://gameplay/inventory/menu/catalog_slot.tscn")
-const GOLD_ICON: Texture2D = preload("res://assets/ui/silas_shop/PNG/26_small_currency_coin.png")
-const CRAFTED_BADGE: Texture2D = preload("res://assets/ui/HUD_Fox/Shop/Craft_Icon.png")
 const FORGE_OPTION_COUNT := 2
 const MIN_VISIBLE_ROWS := 2
 const PREVIOUS_TAB_ACTION := &"ui_page_up"
@@ -79,10 +82,14 @@ const EMPTY_TEXTS := {
 @export_range(1, 99, 1) var debug_ingredient_amount: int = 10
 @export_range(1, 9999, 1) var debug_gold_amount: int = 500
 
+## Set before opening: the next crafted weapon costs materials only.
+var waive_craft_fee := false
 var _player: Player
 var _inventory: Inventory
 var _wallet: GoldWallet
 var _weapons: WeaponController
+## The visit prices that apply once the waived craft has been used.
+var _catalog_after_waiver: TortugaCatalog
 var _service: TortugaService
 var _visit_catalog: TortugaCatalog
 var _tab: Tab = Tab.CRAFT
@@ -155,8 +162,9 @@ func _ready() -> void:
 			InventoryMenuFormat.action_key(CANCEL_ACTION),
 		]
 	)
-	_debug_supplies.visible = OS.has_feature("debug")
+	_debug_supplies.visible = DEVELOPMENT_TOOLS.available()
 	_debug_supplies.pressed.connect(_on_debug_supplies)
+	DEVELOPMENT_TOOLS.mount(self, "Tortuga forge", _debug_supplies, func() -> bool: return visible)
 	InventoryHoverFeedback.attach(action)
 	InventoryHoverFeedback.attach(_back_button, null, back_button_lift)
 	_frame.resized.connect(_update_frame_pivot)
@@ -211,6 +219,10 @@ func open_for(player: Player) -> bool:
 	_visit_catalog = catalog
 	if manager.has_story_flag(BuildingDefinition.FORGE_FLAG):
 		_visit_catalog = catalog.with_forge_discount()
+	var priced_catalog := _visit_catalog
+	if waive_craft_fee:
+		_visit_catalog = _visit_catalog.without_craft_fee()
+	_catalog_after_waiver = priced_catalog
 	_service = TortugaService.new(_visit_catalog, bag, gold, _weapons)
 	_inventory.changed.connect(_refresh)
 	_wallet.balance_changed.connect(_on_balance_changed)
@@ -355,9 +367,9 @@ func _refresh_grid() -> void:
 		var equipped := _is_equipped(data.weapon_id)
 		var badge: Texture2D = null
 		if equipped:
-			badge = InventoryWeaponsTab.EQUIPPED_BADGE
+			badge = UI_ICONS.EQUIPPED_BADGE
 		elif _tab == Tab.CRAFT and owned:
-			badge = CRAFTED_BADGE
+			badge = UI_ICONS.CRAFTED_BADGE
 		slot.present(data.icon, true, false, badge)
 		slot.set_selected(data.weapon_id == _selected_id)
 		slot.tooltip_text = data.display_name + _state_suffix(data.weapon_id)
@@ -440,13 +452,20 @@ func _refresh_details() -> void:
 		action.text = "Craft"
 		var missing := _missing_text(recipe.gold_cost, recipe.ingredients)
 		action.disabled = not missing.is_empty()
-		_show_hint(missing, "Paid now. The weapon arrives unequipped.")
+		var promise := "Paid now. The weapon arrives unequipped."
+		if waive_craft_fee:
+			promise = "Tortuga waives his fee: bring the materials."
+		_show_hint(missing, promise)
 		return
-	_fill_cost_grid(_visit_catalog.forge_gold_cost, _visit_catalog.forge_ingredients)
+	_fill_cost_grid(_visit_catalog.forge_gold_cost, _forge_ingredients())
 	action.text = "Forge"
-	var shortfall := _missing_text(_visit_catalog.forge_gold_cost, _visit_catalog.forge_ingredients)
+	var shortfall := _missing_text(_visit_catalog.forge_gold_cost, _forge_ingredients())
 	action.disabled = not shortfall.is_empty()
 	_show_hint(shortfall, "Pay once, then keep one of two results.")
+
+
+func _forge_ingredients() -> Array[TortugaIngredient]:
+	return _service.get_forge_ingredients(_selected_id)
 
 
 func _status_text(data: WeaponData, owned: WeaponInstance) -> String:
@@ -483,7 +502,7 @@ func _fill_cost_grid(gold_cost: int, ingredients: Array[TortugaIngredient]) -> v
 		_cost_grid.add_child(free)
 		return
 	if gold_cost > 0:
-		_add_cost_chip(GOLD_ICON, "Gold", _wallet.get_balance(), gold_cost)
+		_add_cost_chip(UI_ICONS.GOLD_COIN, "Gold", _wallet.get_balance(), gold_cost)
 	for ingredient: TortugaIngredient in ingredients:
 		_add_cost_chip(
 			ingredient.item.icon,
@@ -511,7 +530,7 @@ func _on_action() -> void:
 	if _is_closing or not _pending_options.is_empty():
 		return
 	var gold_cost := _visit_catalog.forge_gold_cost
-	var ingredients := _visit_catalog.forge_ingredients
+	var ingredients := _forge_ingredients()
 	if _tab == Tab.CRAFT:
 		var recipe := _visit_catalog.get_recipe(_selected_id)
 		if recipe == null:
@@ -529,6 +548,14 @@ func _on_action() -> void:
 		_set_work_in_progress(false)
 		_set_feedback("Tortuga's animation is unavailable. Try again.", refusal_color)
 		_refresh()
+
+
+func _end_fee_waiver() -> void:
+	if not waive_craft_fee:
+		return
+	waive_craft_fee = false
+	_visit_catalog = _catalog_after_waiver
+	_service.catalog = _visit_catalog
 
 
 func _set_work_in_progress(value: bool) -> void:
@@ -560,8 +587,10 @@ func _complete_action() -> void:
 				SUCCESS_MARK + "%s crafted. Equip it from the Inventory." % crafted_name,
 				success_color
 			)
+			_end_fee_waiver()
 			_refresh()
 			_play_strike(_big_icon)
+			weapon_crafted.emit(_work_weapon_id)
 		else:
 			_set_feedback(REFUSAL_MARK + error, refusal_color)
 			_refresh()
@@ -605,7 +634,7 @@ func _payment_text() -> String:
 	var parts: PackedStringArray = [
 		"%s gold" % InventoryMenuFormat.grouped(_visit_catalog.forge_gold_cost)
 	]
-	for ingredient: TortugaIngredient in _visit_catalog.forge_ingredients:
+	for ingredient: TortugaIngredient in _forge_ingredients():
 		parts.append("%d %s" % [ingredient.amount, ingredient.item.display_name])
 	return ", ".join(parts)
 
@@ -617,10 +646,12 @@ func _on_balance_changed(_balance: int, _change: int) -> void:
 func _on_debug_supplies() -> void:
 	if _work_in_progress:
 		return
-	if not OS.has_feature("debug") or _inventory == null or _wallet == null:
+	if not DEVELOPMENT_TOOLS.available() or _inventory == null or _wallet == null:
 		return
 	var items: Dictionary[String, BaseItem] = {}
 	for recipe: TortugaRecipe in _visit_catalog.recipes:
+		for ingredient: TortugaIngredient in recipe.forge_material_options:
+			items[ingredient.item.item_id] = ingredient.item
 		for ingredient: TortugaIngredient in recipe.ingredients:
 			items[ingredient.item.item_id] = ingredient.item
 	for ingredient: TortugaIngredient in _visit_catalog.forge_ingredients:

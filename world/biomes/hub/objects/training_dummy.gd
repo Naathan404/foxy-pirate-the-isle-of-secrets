@@ -26,6 +26,7 @@ func receive_damage(damage: DamageContext) -> float:
 	if is_instance_valid(damage.source) and damage.source.has_signal("combat_activity"):
 		damage.source.emit_signal("combat_activity")
 	damaged.emit(amount)
+	_play_material_sound(false)
 	_play_hit_feedback()
 	_spawn_smoke(hit_smoke_amount)
 	DAMAGE_POPUP.show_damage(

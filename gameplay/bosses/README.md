@@ -14,6 +14,31 @@ fight signals and optional reward scene. Set `boss_data` to a `BossData` resourc
 phases ordered from highest to lowest HP threshold. HP is shared between phases. A lethal
 hit ends the fight directly instead of entering any skipped phases.
 
+A room that stages its own introduction clears `activation_enabled`, shows the filling bar with
+`play_health_intro(seconds)` and then calls `start_fight()`. `BossEncounter.player_entered` fires
+when the arena is sealed; turn off `starts_fight_on_entry` to handle the start yourself.
+
+`boss_health_ui.tscn` keeps only the boss name, a thin brush HP bar with a delayed damage
+trail, and the smaller stagger bar. It uses the Inventory fonts and palette without panels,
+icons, phase labels or HP numbers. Feedback stays on those bars: the HUD slides in when the
+fight starts, a hit flashes the HP bar and shakes the HUD, a light sweeps across both bars, the
+HP bar pulses softly below a quarter of its health, and the stagger bar flashes on a break and
+throbs while the boss is stunned (`boss_ink_mask.gdshader`). Encounter debug controls appear at
+the bottom by default in debug builds. F8 toggles them; `show_debug_controls` is also available
+in the Inspector.
+
+`BossCutsceneStage.show_banner()` uses `boss_phase_banner.tscn`: only its subtitle is shown, in
+the UI title font (Shadows Into Light, emboldened like the menu wordmark). A torn ink band opens, `BossCurseLettering` slams the letters in one
+by one, followed by a screen flash, shake, lightning, shockwave ring and drifting sparks, then
+the letters dissolve upward. The title argument remains compatible with existing callers but is
+not drawn. This effect does not own pause or change the stage's total announcement duration.
+
+`BlubberbeardEffectPrewarm` is added by the storm director when the arena loads. It draws the
+storm weather, a struck thunder ring, bursts, the boss's skill effects
+(the `prewarm` skill cue), the phase banner and the screen effects once,
+invisibly, so their shaders and glyphs are not built mid-fight. Add new later-phase effects
+there. It does nothing headless and is skipped once the boss is defeated.
+
 `BossEncounter` can be added to a room to keep the defeat, chest and outstanding item
 pickups in `GameManager` while changing scenes during a session. Set a unique encounter ID
 and assign its boss. It does not yet provide disk persistence. Bosses respect the room's

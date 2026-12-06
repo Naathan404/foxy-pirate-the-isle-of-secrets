@@ -17,6 +17,10 @@ const HARPOON_SKILL_SHEET: Texture2D = preload(
 const METEOR_SKILL_SHEET: Texture2D = preload(
 	"res://assets/sprites/foxy/weapon_casts/meteor_staff_skill.png"
 )
+const SHOTGUN_SHEET: Texture2D = preload("res://assets/sprites/foxy/weapon_casts/shotgun.png")
+const SHOTGUN_SKILL_SHEET: Texture2D = preload(
+	"res://assets/sprites/foxy/weapon_casts/shotgun_skill.png"
+)
 const WEAPON_BODY_HEIGHT_FRACTION: float = 0.52
 const WEAPON_FOOT_ANCHOR: Vector2 = Vector2(0.5, 230.0 / 256.0)
 
@@ -98,7 +102,9 @@ func _update_bow_sheet() -> void:
 	var frame_progress := _get_animation_progress()
 	if _held_progress >= 0.0:
 		frame_progress = _held_progress
-	if _action == &"attack_bow":
+	if _attack_weapon_id == &"shotgun" and _action == &"attack_bow":
+		sheet = SHOTGUN_SKILL_SHEET if _attack_action == &"secondary" else SHOTGUN_SHEET
+	elif _action == &"attack_bow":
 		sheet = BOW_SKILL_SHEET if _attack_action == &"secondary" else BOW_SHEET
 	elif _action in [&"harpoon/thrust", &"harpoon/pierce"]:
 		sheet = (

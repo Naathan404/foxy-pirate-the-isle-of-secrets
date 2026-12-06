@@ -1,0 +1,309 @@
+[gd_scene format=3 uid="uid://bn7b2v07gq0wn"]
+
+[ext_resource type="Texture2D" uid="uid://p1sfww44k1oi" path="res://assets/sprites/biomes/hub/stone_table/stone_table_top.png" id="1_art"]
+[ext_resource type="Script" uid="uid://b77e3mgmlvcc0" path="res://world/biomes/hub/objects/stone_table.gd" id="2_script"]
+[ext_resource type="Shader" uid="uid://3jvs0ydarcqe" path="res://world/biomes/hub/objects/stone_table_vein.gdshader" id="3_shader"]
+[ext_resource type="Texture2D" uid="uid://co5n0aof14bgf" path="res://assets/sprites/biomes/hub/stone_table/lava_ring.png" id="4_ember_ring"]
+[ext_resource type="Texture2D" uid="uid://u0oogcwrss0p" path="res://assets/sprites/biomes/hub/stone_table/tide_ring.png" id="5_tide_ring"]
+[ext_resource type="Texture2D" uid="uid://dlcx8q80win45" path="res://assets/sprites/biomes/hub/stone_table/swamp_ring.png" id="6_flora_ring"]
+[ext_resource type="Texture2D" uid="uid://c5a3jrghnto2" path="res://assets/sprites/biomes/hub/stone_table/ice_ring.png" id="7_gale_ring"]
+[ext_resource type="Texture2D" uid="uid://n55v3fj3vs0e" path="res://assets/sprites/biomes/hub/stone_table/lava_veins.png" id="8_ember_vein"]
+[ext_resource type="Texture2D" uid="uid://cqqaqv682dxtm" path="res://assets/sprites/biomes/hub/stone_table/tide_veins.png" id="9_tide_vein"]
+[ext_resource type="Texture2D" uid="uid://clofesm67wks8" path="res://assets/sprites/biomes/hub/stone_table/swamp_veins.png" id="10_flora_vein"]
+[ext_resource type="Texture2D" uid="uid://bn0gd4icagaw6" path="res://assets/sprites/biomes/hub/stone_table/ice_veins.png" id="11_gale_vein"]
+[ext_resource type="Texture2D" uid="uid://cdmppafxbkshy" path="res://assets/sprites/biomes/hub/stone_table/surface_glow_ember.png" id="12_ember_surface"]
+[ext_resource type="Texture2D" uid="uid://cor0qx2nov0yf" path="res://assets/sprites/biomes/hub/stone_table/surface_glow_tide.png" id="13_tide_surface"]
+[ext_resource type="Texture2D" uid="uid://tspluu2i2sj1" path="res://assets/sprites/biomes/hub/stone_table/surface_glow_flora.png" id="14_flora_surface"]
+[ext_resource type="Texture2D" uid="uid://bieq26alt8b5b" path="res://assets/sprites/biomes/hub/stone_table/surface_glow_gale.png" id="15_gale_surface"]
+[ext_resource type="Script" uid="uid://clierd32ld0n" path="res://gameplay/npcs/base/npc_interaction_area.gd" id="16_interaction"]
+[ext_resource type="Shader" uid="uid://c5r24ggxn25w7" path="res://world/biomes/hub/objects/stone_table_stone.gdshader" id="17_stone_shader"]
+[ext_resource type="Texture2D" uid="uid://bob2q33xyt3xq" path="res://assets/sprites/biomes/hub/stone_table/stone_table_side_stone.png" id="18_side_stone"]
+
+[sub_resource type="ShaderMaterial" id="Material_base_stone"]
+render_priority = 0
+shader = ExtResource("17_stone_shader")
+shader_parameter/stone_texture = ExtResource("18_side_stone")
+shader_parameter/stone_tint = Color(0.96, 0.95, 0.93, 1)
+shader_parameter/texture_blend = 1.0
+shader_parameter/texture_repeat_x = 5.0
+shader_parameter/bottom_edge_color = Color(0.1882353, 0.17254902, 0.15686275, 1)
+shader_parameter/bottom_edge_y = -0.37
+shader_parameter/bottom_edge_width = 0.12
+
+[sub_resource type="CylinderMesh" id="Mesh_base"]
+material = SubResource("Material_base_stone")
+top_radius = 3.2
+bottom_radius = 3.5
+height = 0.78
+radial_segments = 12
+
+[sub_resource type="ShaderMaterial" id="Material_rim_stone"]
+render_priority = 0
+shader = ExtResource("17_stone_shader")
+shader_parameter/stone_texture = ExtResource("18_side_stone")
+shader_parameter/stone_tint = Color(0.95, 0.93, 0.9, 1)
+shader_parameter/texture_blend = 0.1
+shader_parameter/texture_repeat_x = 4.0
+shader_parameter/bottom_edge_color = Color(0.14, 0.13, 0.11, 1)
+shader_parameter/bottom_edge_y = -100.0
+shader_parameter/bottom_edge_width = 0.12
+
+[sub_resource type="CylinderMesh" id="Mesh_rim"]
+material = SubResource("Material_rim_stone")
+top_radius = 3.06
+bottom_radius = 2.88
+height = 0.16
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="Material_top"]
+transparency = 1
+cull_mode = 2
+albedo_texture = ExtResource("1_art")
+
+[sub_resource type="PlaneMesh" id="Mesh_top"]
+material = SubResource("Material_top")
+size = Vector2(6.9, 6.9)
+
+[sub_resource type="StandardMaterial3D" id="Material_surface_ember"]
+render_priority = 2
+transparency = 1
+cull_mode = 2
+no_depth_test = true
+shading_mode = 0
+albedo_texture = ExtResource("12_ember_surface")
+
+[sub_resource type="StandardMaterial3D" id="Material_surface_tide"]
+render_priority = 2
+transparency = 1
+cull_mode = 2
+no_depth_test = true
+shading_mode = 0
+albedo_texture = ExtResource("13_tide_surface")
+
+[sub_resource type="StandardMaterial3D" id="Material_surface_flora"]
+render_priority = 2
+transparency = 1
+cull_mode = 2
+no_depth_test = true
+shading_mode = 0
+albedo_texture = ExtResource("14_flora_surface")
+
+[sub_resource type="StandardMaterial3D" id="Material_surface_gale"]
+render_priority = 2
+transparency = 1
+cull_mode = 2
+no_depth_test = true
+shading_mode = 0
+albedo_texture = ExtResource("15_gale_surface")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ember"]
+render_priority = 10
+shader = ExtResource("3_shader")
+shader_parameter/vein_texture = ExtResource("8_ember_vein")
+shader_parameter/light_tint = Color(1, 0.48, 0.18, 1)
+shader_parameter/horizontal = false
+shader_parameter/reverse_flow = false
+shader_parameter/phase = 0.0
+shader_parameter/waves_per_second = 0.45
+
+[sub_resource type="PlaneMesh" id="Mesh_ember_vein"]
+size = Vector2(1.693, 1.693)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tide"]
+render_priority = 10
+shader = ExtResource("3_shader")
+shader_parameter/vein_texture = ExtResource("9_tide_vein")
+shader_parameter/light_tint = Color(0.35, 0.78, 1, 1)
+shader_parameter/horizontal = true
+shader_parameter/reverse_flow = true
+shader_parameter/phase = 0.25
+shader_parameter/waves_per_second = 0.45
+
+[sub_resource type="PlaneMesh" id="Mesh_tide_vein"]
+size = Vector2(1.881, 1.881)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_flora"]
+render_priority = 10
+shader = ExtResource("3_shader")
+shader_parameter/vein_texture = ExtResource("10_flora_vein")
+shader_parameter/light_tint = Color(0.56, 0.86, 0.25, 1)
+shader_parameter/horizontal = true
+shader_parameter/reverse_flow = false
+shader_parameter/phase = 0.5
+shader_parameter/waves_per_second = 0.45
+
+[sub_resource type="PlaneMesh" id="Mesh_flora_vein"]
+size = Vector2(1.881, 1.881)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gale"]
+render_priority = 10
+shader = ExtResource("3_shader")
+shader_parameter/vein_texture = ExtResource("11_gale_vein")
+shader_parameter/light_tint = Color(0.67, 0.88, 1, 1)
+shader_parameter/horizontal = false
+shader_parameter/reverse_flow = true
+shader_parameter/phase = 0.75
+shader_parameter/waves_per_second = 0.45
+
+[sub_resource type="PlaneMesh" id="Mesh_gale_vein"]
+size = Vector2(1.693, 1.693)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_key_interaction"]
+height = 2.2
+radius = 1.35
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_47par"]
+height = 1.0
+radius = 3.5
+
+[node name="StoneTable" type="Node3D" unique_id=121863810]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 0, 0, 0)
+script = ExtResource("2_script")
+
+[node name="Base" type="MeshInstance3D" parent="." unique_id=972973531]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.39, 0)
+mesh = SubResource("Mesh_base")
+
+[node name="Rim" type="MeshInstance3D" parent="." unique_id=1037071000]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
+mesh = SubResource("Mesh_rim")
+
+[node name="Art" type="MeshInstance3D" parent="." unique_id=1101701298]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.87, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_top")
+
+[node name="EmberSurfaceGlow" type="MeshInstance3D" parent="." unique_id=121615209]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, 0)
+material_override = SubResource("Material_surface_ember")
+cast_shadow = 0
+mesh = SubResource("Mesh_top")
+
+[node name="TideSurfaceGlow" type="MeshInstance3D" parent="." unique_id=725320210]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, 0)
+material_override = SubResource("Material_surface_tide")
+cast_shadow = 0
+mesh = SubResource("Mesh_top")
+
+[node name="FloraSurfaceGlow" type="MeshInstance3D" parent="." unique_id=609702541]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, 0)
+material_override = SubResource("Material_surface_flora")
+cast_shadow = 0
+mesh = SubResource("Mesh_top")
+
+[node name="GaleSurfaceGlow" type="MeshInstance3D" parent="." unique_id=505426104]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, 0)
+material_override = SubResource("Material_surface_gale")
+cast_shadow = 0
+mesh = SubResource("Mesh_top")
+
+[node name="EmberVein" type="MeshInstance3D" parent="." unique_id=15957023]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -0.975)
+material_override = SubResource("ShaderMaterial_ember")
+cast_shadow = 0
+mesh = SubResource("Mesh_ember_vein")
+
+[node name="TideVein" type="MeshInstance3D" parent="." unique_id=1918387708]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.08, 0.9, -0.2)
+material_override = SubResource("ShaderMaterial_tide")
+cast_shadow = 0
+mesh = SubResource("Mesh_tide_vein")
+
+[node name="FloraVein" type="MeshInstance3D" parent="." unique_id=1733896491]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.08, 0.9, -0.2)
+material_override = SubResource("ShaderMaterial_flora")
+cast_shadow = 0
+mesh = SubResource("Mesh_flora_vein")
+
+[node name="GaleVein" type="MeshInstance3D" parent="." unique_id=282670341]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0.975)
+material_override = SubResource("ShaderMaterial_gale")
+cast_shadow = 0
+mesh = SubResource("Mesh_gale_vein")
+
+[node name="EmberRing" type="Sprite3D" parent="." unique_id=1450583379]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.48, -1.875)
+pixel_size = 0.0009
+billboard = 1
+no_depth_test = true
+render_priority = 3
+texture = ExtResource("4_ember_ring")
+
+[node name="TideRing" type="Sprite3D" parent="." unique_id=52154413]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 1.48, -0.2)
+pixel_size = 0.0009
+billboard = 1
+no_depth_test = true
+render_priority = 3
+texture = ExtResource("5_tide_ring")
+
+[node name="FloraRing" type="Sprite3D" parent="." unique_id=1704685159]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 1.48, -0.2)
+pixel_size = 0.0009
+billboard = 1
+no_depth_test = true
+render_priority = 3
+texture = ExtResource("6_flora_ring")
+
+[node name="GaleRing" type="Sprite3D" parent="." unique_id=1067219170]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.48, 2.1)
+pixel_size = 0.0009
+billboard = 1
+no_depth_test = true
+render_priority = 3
+texture = ExtResource("7_gale_ring")
+
+[node name="EmberInteraction" type="Area3D" parent="." unique_id=2006818030]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.9)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("16_interaction")
+prompt_text = "Place Ember Key"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EmberInteraction" unique_id=1946707358]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("CylinderShape3D_key_interaction")
+
+[node name="TideInteraction" type="Area3D" parent="." unique_id=785426315]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 0, -0.2)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("16_interaction")
+prompt_text = "Place Tide Key"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TideInteraction" unique_id=811549411]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("CylinderShape3D_key_interaction")
+
+[node name="FloraInteraction" type="Area3D" parent="." unique_id=1937892168]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 0, -0.2)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("16_interaction")
+prompt_text = "Place Flora Key"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FloraInteraction" unique_id=749261082]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("CylinderShape3D_key_interaction")
+
+[node name="GaleInteraction" type="Area3D" parent="." unique_id=1625225702]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.9)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("16_interaction")
+prompt_text = "Place Gale Key"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GaleInteraction" unique_id=880797571]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("CylinderShape3D_key_interaction")
+
+[node name="MovementBody" type="StaticBody3D" parent="." unique_id=1629129095]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MovementBody" unique_id=489515713]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("CylinderShape3D_47par")

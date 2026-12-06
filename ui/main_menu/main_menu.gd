@@ -2,6 +2,7 @@ class_name MainMenu
 extends Control
 ## Entry scene: Continue and New Game lead to the save-file step, where the chosen slot is
 ## loaded or becomes the slot of a fresh run through GameManager. Quit closes the game.
+## The first visit of a run starts on the landing page, with the logo centered and no buttons.
 ## Title feedback and particles stay separate from the layered sea backdrop and gameplay.
 
 const SWEEP_PARAM := &"sweep"
@@ -12,6 +13,14 @@ const NO_SLOT := -1
 const SLOT_STEP_TITLE_SCALE := 0.68
 const SLOT_STEP_TITLE_LIFT_PIXELS := 62.0
 const TITLE_MOVE_SECONDS := 0.45
+const LANDING_SCENE := preload("res://ui/main_menu/landing_page.tscn")
+const LANDING_TITLE_SCALE := 1.2
+## Height of the centered logo on the landing page, as a share of the screen.
+const LANDING_TITLE_CENTER_RATIO := 0.4
+const LANDING_TITLE_MOVE_SECONDS := 0.7
+const LANDING_BUTTONS_DELAY_SECONDS := 0.35
+## Dims the painted sea so the centered logo reads over the pale sails.
+const LANDING_SEA_TINT := Color(0.5, 0.45, 0.52)
 
 ## First gameplay scene of a new run. Continue starts at the saved campfire instead.
 @export_file("*.tscn") var gameplay_scene: String = "res://world/biomes/tutorial/wake_shore.tscn"
@@ -37,8 +46,11 @@ var _has_valid_save: bool = false
 var _loading_slot: int = NO_SLOT
 var _ready_for_feedback: bool = false
 var _glint_clock: float = 0.0
+var _landing: MainMenuLanding
 
+@onready var _audio := get_node("/root/AudioManager")
 @onready var _background: Control = %Background
+@onready var _center: Control = $Center
 @onready var _title_block: Control = %TitleBlock
 @onready var _title: Label = %Title
 @onready var _embers: CPUParticles2D = %Embers
@@ -46,7 +58,9 @@ var _glint_clock: float = 0.0
 @onready var _flash: ColorRect = %Flash
 @onready var _continue_button: Button = %ContinueButton
 @onready var _new_game_button: Button = %NewGameButton
+@onready var _settings_button: Button = %SettingsButton
 @onready var _quit_button: Button = %QuitButton
+@onready var _settings: SettingsMenu = %SettingsMenu
 @onready var _save_status: Label = %SaveStatus
 @onready var _save_slots: SaveSlotPanel = %SaveSlots
 
@@ -58,6 +72,8 @@ func _ready() -> void:
 	manager.saved_game_loaded.connect(_on_saved_game_loaded)
 	_continue_button.pressed.connect(_on_continue_pressed)
 	_new_game_button.pressed.connect(_on_new_game_pressed)
+	_settings_button.pressed.connect(_open_settings)
+	_settings.closed.connect(_close_settings)
 	_quit_button.pressed.connect(_on_quit_pressed)
 	_save_slots.slot_chosen.connect(_on_slot_chosen)
 	_save_slots.erase_confirmed.connect(_on_erase_confirmed)
@@ -74,7 +90,10 @@ func _ready() -> void:
 	_update_pivots()
 	_refresh_save_summary()
 	_play_intro()
-	_focus_default_button()
+	if MainMenuLanding.is_pending():
+		_show_landing()
+	else:
+		_focus_default_button()
 
 
 func _process(delta: float) -> void:
@@ -100,8 +119,59 @@ func _play_intro() -> void:
 	_intro_tween.tween_callback(_pop_in_buttons).set_delay(buttons_delay_seconds)
 
 
+## The landing page covers the menu: buttons wait offstage while the logo takes the middle.
+func _show_landing() -> void:
+	_landing = LANDING_SCENE.instantiate() as MainMenuLanding
+	_landing.continue_requested.connect(_on_landing_continue_requested)
+	add_child(_landing)
+	# Below the build badge and effect layers, above the menu itself.
+	move_child(_landing, _save_slots.get_index() + 1)
+	_background.modulate = LANDING_SEA_TINT
+	_set_main_buttons_focusable(false)
+	for control: Control in _get_main_controls():
+		control.modulate.a = 0.0
+		control.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_center.sort_children.connect(_place_landing_title)
+	get_viewport().size_changed.connect(_place_landing_title)
+	_place_landing_title.call_deferred()
+
+
+func _place_landing_title() -> void:
+	if _landing == null:
+		return
+	var screen := get_viewport_rect().size
+	var origin := _center.position + _title_block.position
+	var scaled_size := _title_block.size * LANDING_TITLE_SCALE
+	# The offset transform scales around the top center of the logo.
+	var target := Vector2(
+		screen.x * HALF_RATIO - _title_block.size.x * HALF_RATIO,
+		screen.y * LANDING_TITLE_CENTER_RATIO - scaled_size.y * HALF_RATIO
+	)
+	_title_block.offset_transform_scale = Vector2.ONE * LANDING_TITLE_SCALE
+	_title_block.offset_transform_position = target - origin
+
+
+func _on_landing_continue_requested() -> void:
+	_landing = null
+	_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
+	_play_flash()
+	_move_title(1.0, Vector2.ZERO, LANDING_TITLE_MOVE_SECONDS)
+	# The sea lights up again while the logo glides back to its column.
+	_title_tween.tween_property(_background, "modulate", Color.WHITE, LANDING_TITLE_MOVE_SECONDS)
+	_set_main_buttons_focusable(true)
+	var settle_seconds := MenuSlide.enter(_get_main_controls(), LANDING_BUTTONS_DELAY_SECONDS)
+	# Focus waits for the buttons to arrive, so its sparkle lands on them.
+	var focus_tween := create_tween().set_ignore_time_scale(true)
+	focus_tween.tween_callback(_focus_after_landing).set_delay(settle_seconds)
+
+
+func _focus_after_landing() -> void:
+	if not _starting and not _save_slots.is_open() and get_viewport().gui_get_focus_owner() == null:
+		_focus_default_button()
+
+
 func _pop_in_buttons() -> void:
-	if not _save_slots.is_open():
+	if _landing == null and not _save_slots.is_open():
 		InventoryMenuFx.stagger_in(_get_buttons())
 
 
@@ -139,26 +209,41 @@ func _layout_particles() -> void:
 
 func _on_button_highlighted(button: Button) -> void:
 	if _ready_for_feedback and not _starting and not button.disabled:
+		_audio.play_menu_cue(_audio.MenuCue.FOCUS)
 		InventoryMenuFx.burst(button)
 
 
 func _on_continue_pressed() -> void:
-	if _starting or _save_slots.is_open() or not _has_valid_save:
+	if _starting or _settings.visible or _save_slots.is_open() or not _has_valid_save:
 		return
 	_open_save_slots(SaveSlotPanel.Mode.CONTINUE)
 
 
 func _on_new_game_pressed() -> void:
-	if _starting or _save_slots.is_open():
+	if _starting or _settings.visible or _save_slots.is_open():
 		return
 	_open_save_slots(SaveSlotPanel.Mode.NEW_GAME)
 
 
+func _open_settings() -> void:
+	if _starting or _landing != null or _save_slots.is_open() or _settings.visible:
+		return
+	_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
+	_set_main_buttons_focusable(false)
+	_settings.open()
+
+
+func _close_settings() -> void:
+	_set_main_buttons_focusable(true)
+	_settings_button.grab_focus()
+
+
 ## The main buttons leave to the left, then the save files arrive the same way.
 func _open_save_slots(mode: SaveSlotPanel.Mode) -> void:
+	_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
 	_set_main_buttons_focusable(false)
 	var leave_seconds := MenuSlide.leave(_get_main_controls())
-	_move_title(SLOT_STEP_TITLE_SCALE, -SLOT_STEP_TITLE_LIFT_PIXELS)
+	_move_title(SLOT_STEP_TITLE_SCALE, Vector2(0.0, -SLOT_STEP_TITLE_LIFT_PIXELS))
 	_loading_slot = NO_SLOT
 	_save_slots.open(mode, _read_saves(), leave_seconds)
 
@@ -166,31 +251,34 @@ func _open_save_slots(mode: SaveSlotPanel.Mode) -> void:
 func _close_save_slots() -> void:
 	if _starting or not _save_slots.is_open():
 		return
+	_audio.play_menu_cue(_audio.MenuCue.BACK)
 	var leave_seconds := _save_slots.close()
 	_refresh_save_summary()
-	_move_title(1.0, 0.0)
+	_move_title(1.0, Vector2.ZERO)
 	_set_main_buttons_focusable(true)
 	MenuSlide.enter(_get_main_controls(), leave_seconds)
 	_focus_default_button()
 
 
-func _move_title(title_scale: float, offset_pixels: float) -> void:
+func _move_title(
+	title_scale: float, offset_pixels: Vector2, seconds: float = TITLE_MOVE_SECONDS
+) -> void:
 	if _title_tween != null and _title_tween.is_valid():
 		_title_tween.kill()
+		_background.modulate = Color.WHITE
 	_title_tween = create_tween().set_parallel().set_ignore_time_scale(true)
 	_title_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	_title_tween.tween_property(
-		_title_block, "offset_transform_scale", Vector2.ONE * title_scale, TITLE_MOVE_SECONDS
+		_title_block, "offset_transform_scale", Vector2.ONE * title_scale, seconds
 	)
-	_title_tween.tween_property(
-		_title_block, "offset_transform_position:y", offset_pixels, TITLE_MOVE_SECONDS
-	)
+	_title_tween.tween_property(_title_block, "offset_transform_position", offset_pixels, seconds)
 
 
 func _on_slot_chosen(index: int) -> void:
 	var manager := get_node("/root/GameManager")
 	if _starting or not manager.select_save_slot(index):
 		return
+	_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
 	var continuing := _save_slots.get_mode() == SaveSlotPanel.Mode.CONTINUE
 	_begin_start(_save_slots.get_card(index).select_button)
 	if continuing:
@@ -210,6 +298,7 @@ func _on_erase_confirmed(index: int) -> void:
 	_save_slots.refresh(_read_saves())
 	_refresh_save_summary()
 	if error != OK:
+		_audio.play_menu_cue(_audio.MenuCue.ERROR)
 		_save_slots.show_failure(index, "Could not erase (%s)." % error_string(error))
 
 
@@ -220,6 +309,7 @@ func _on_saved_game_loaded(error: Error) -> void:
 
 
 func _show_load_failure(error: Error) -> void:
+	_audio.play_menu_cue(_audio.MenuCue.ERROR)
 	_end_start()
 	var reason := "Could not continue (%s). Your save file was not changed." % error_string(error)
 	_save_status.text = reason
@@ -272,11 +362,11 @@ func _focus_default_button() -> void:
 
 
 func _get_buttons() -> Array[Button]:
-	return [_continue_button, _new_game_button, _quit_button]
+	return [_continue_button, _new_game_button, _settings_button, _quit_button]
 
 
 func _get_main_controls() -> Array[Control]:
-	return [_continue_button, _new_game_button, _quit_button, _save_status]
+	return [_continue_button, _new_game_button, _settings_button, _quit_button, _save_status]
 
 
 ## Hidden buttons stay in the layout, so they must also drop out of keyboard navigation.
@@ -295,7 +385,7 @@ func _play_flash() -> void:
 
 
 func _on_quit_pressed() -> void:
-	if _starting or _save_slots.is_open():
+	if _starting or _settings.visible or _save_slots.is_open():
 		return
 	_starting = true
 	get_tree().quit()

@@ -3,7 +3,6 @@
 [ext_resource type="PackedScene" uid="uid://p0q25uhsjrb3" path="res://world/biomes/coral_valley/base_scenes/base_medium_room.tscn" id="1_base"]
 [ext_resource type="PackedScene" uid="uid://dm08r13abppf3" path="res://world/gimmick/flat_tide/flat_tide.tscn" id="2_flat_tide"]
 [ext_resource type="PackedScene" uid="uid://rp5mbciko3vn" path="res://gameplay/enemies/barrel/barrel.tscn" id="4_tide_enemy"]
-[ext_resource type="PackedScene" uid="uid://bvsrg4nhhl11v" path="res://assets/spine/enemies/Enemy_Barrel/elite_barrel.tscn" id="5_6kymb"]
 [ext_resource type="Script" uid="uid://juar8i43t1me" path="res://world/gimmick/flat_tide/flat_tide_enemy_entry.gd" id="12_gkaja"]
 [ext_resource type="PackedScene" uid="uid://dxap5702u8brd" path="res://gameplay/enemies/hermit_crab/hermit_crab.tscn" id="14_8vt4m"]
 [ext_resource type="PackedScene" path="res://gameplay/enemies/coral_skeleton/elite_coral_skeleton.tscn" id="17_wkl33"]
@@ -42,6 +41,8 @@
 [ext_resource type="PackedScene" path="res://world/gimmick/storm/lightning_rod.tscn" id="gx_rod"]
 [ext_resource type="Shader" uid="uid://cql5r6tv66hni" path="res://world/components/arena_darkness.gdshader" id="gx_dark"]
 [ext_resource type="PackedScene" path="res://world/effects/weather/storm_weather.tscn" id="gx_weather"]
+
+[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
 
 [sub_resource type="Environment" id="Environment_gkaja"]
 resource_local_to_scene = true
@@ -318,8 +319,7 @@ offset_meters = Vector2(-11, 0)
 
 [sub_resource type="Resource" id="RaidW3_2"]
 script = ExtResource("raid_spawn")
-scene = ExtResource("5_6kymb")
-is_elite = true
+scene = ExtResource("4_tide_enemy")
 anchor = 1
 offset_meters = Vector2(0, -12)
 delay_seconds = 0.5
@@ -661,6 +661,13 @@ material_override = SubResource("gx_dark_material")
 cast_shadow = 0
 custom_aabb = AABB(-500, -500, -500, 1000, 1000, 1000)
 mesh = SubResource("gx_dark_quad")
+
+[node name="Announcement" type="Node" parent="." node_paths=PackedStringArray("quiet_after")]
+script = ExtResource("announcement")
+title = "TIDE DAM"
+subtitle = "Danger · turn the sea against them"
+accent = Color(1, 0.42, 0.3, 1)
+quiet_after = NodePath("../Raid/Lockdown")
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

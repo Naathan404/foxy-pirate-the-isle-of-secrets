@@ -15,6 +15,7 @@ hit_scale = 1.15
 fragment_source = NodePath("Visual/Sprite3D")
 drop_item = ExtResource("loot_material")
 drop_chance = 0.25
+sound_material = 3
 
 [node name="Sprite3D" type="Sprite3D" parent="Visual" index="0"]
 scale = Vector3(1.988372093, 2.235714286, 1)

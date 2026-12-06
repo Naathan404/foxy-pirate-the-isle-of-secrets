@@ -11,9 +11,11 @@ const FORMAT_ID := "foxy_pirate_save"
 ## 2: world.rooms (cycle seed and permanent room changes such as opened chests).
 ## 3: world.quest_board (posted offers or the single accepted quest).
 ## 4: the Tide Pillar to Coral Valley starts broken and Pico teaches its repair.
-## 5: Misty Swamp room files are numbered by role.
-const VERSION := 5
-const VERSION_MISTY_ROOMS_BEFORE_RENUMBER := 4
+## 5 diverged: Misty Swamp renumbered rooms, while the other branch added death recovery.
+## 6 combines the two formats.
+const VERSION := 6
+const VERSION_DIVERGED := 5
+const VERSION_BEFORE_DIVERGENCE := 4
 const MISTY_ROOM_DIRECTORY := "res://world/biomes/misty_swamp/map/"
 const MISTY_ROOM_FILE_PATTERN := "room_%02d.tscn"
 ## Indexed by the room number used in versions 1–4.
@@ -80,16 +82,22 @@ static func migrate(payload: Dictionary) -> void:
 			for flag: String in FREE_TIDE_PILLAR_FLAGS:
 				if not flags.has(flag):
 					flags.append(flag)
-		payload["version"] = VERSION_MISTY_ROOMS_BEFORE_RENUMBER
+		payload["version"] = VERSION_BEFORE_DIVERGENCE
+	var version: Variant = payload.get("version")
 	if (
-		_is_integer(
-			payload.get("version"),
-			VERSION_MISTY_ROOMS_BEFORE_RENUMBER,
-			VERSION_MISTY_ROOMS_BEFORE_RENUMBER,
-		)
+		_is_integer(version, VERSION_BEFORE_DIVERGENCE, VERSION_DIVERGED)
 		and world is Dictionary
 	):
-		_migrate_misty_room_paths(payload, world)
+		if int(version) == VERSION_BEFORE_DIVERGENCE:
+			_migrate_misty_room_paths(payload, world)
+		if not world.has("death_recovery"):
+			world["death_recovery"] = {
+				"gold": 0,
+				"scene": "",
+				"position": [0.0, 0.0, 0.0],
+				"lesson_pending": false,
+				"last_lost_gold": 0,
+			}
 		payload["version"] = VERSION
 
 
@@ -180,6 +188,7 @@ static func restore_world(
 	var world: Dictionary = payload.world
 	session.reset_session()
 	session.gold_wallet.restore_balance(int(world.gold))
+	session.death_recovery.restore(world.death_recovery)
 	session.quest_board.restore(world.quest_board)
 	var visited: Array[String] = []
 	for scene_path: Variant in world.visited_rooms:
@@ -196,12 +205,14 @@ static func restore_world(
 		)
 	merchant.apply_save_data(payload.merchant)
 	notes.apply_save_data(payload.notes)
+	session.story_quests.restore(world.get("story_quests", {}))
 
 
 ## Applies saved progression to a freshly built Player. Order matters: weapons and
 ## inventory first, then Charms (which may change max HP/SP), then vitals.
 static func restore_player(payload: Dictionary, player: Player) -> void:
 	var data: Dictionary = payload.player
+	player.weapon_controller.debug_set_all_weapons(false)
 	_restore_weapons(data.weapons, player.weapon_controller)
 	var inventory := player.get_node("Inventory") as Inventory
 	_restore_inventory(data.inventory, inventory)
@@ -234,7 +245,9 @@ static func _capture_player(player: Player) -> Dictionary:
 	var entries: Array = []
 	for entry: WeaponCollectionEntry in weapons.collection:
 		var forge_id := &""
-		var owned_weapon := _find_owned_weapon(weapons, entry.definition.weapon_id)
+		var owned_weapon := (
+			_find_owned_weapon(weapons, entry.definition.weapon_id) if entry.owned else null
+		)
 		var forge: WeaponForge = entry.forge
 		if owned_weapon != null:
 			forge = owned_weapon.forge
@@ -252,8 +265,9 @@ static func _capture_player(player: Player) -> Dictionary:
 			)
 		)
 	var equipped_id := ""
-	if weapons.equipped != null and weapons.equipped.definition != null:
-		equipped_id = String(weapons.equipped.definition.weapon_id)
+	var persistent_weapon := weapons.get_persistent_equipped_weapon()
+	if persistent_weapon != null and persistent_weapon.definition != null:
+		equipped_id = String(persistent_weapon.definition.weapon_id)
 	var charms := {}
 	if is_instance_valid(player.charm_socket_manager):
 		charms = CharmProgressionSnapshot.capture(
@@ -288,7 +302,9 @@ static func _capture_world(session: Node) -> Dictionary:
 			encounters[String(encounter_id)] = _write_boss_encounter(state)
 	return {
 		"gold": session.gold_wallet.get_balance(),
+		"death_recovery": session.death_recovery.get_save_data(),
 		"quest_board": session.quest_board.get_save_data(),
+		"story_quests": session.story_quests.get_save_data(),
 		"visited_rooms": Array(session.map_progress.get_visited_rooms()),
 		"current_room": session.map_progress.current_room,
 		"story_flags": flags,
@@ -508,6 +524,18 @@ static func _validate_world(value: Variant) -> String:
 	var world: Dictionary = value
 	if not _is_integer(world.get("gold"), 0, MAX_JSON_INTEGER):
 		return "Gold is invalid."
+	var recovery: Variant = world.get("death_recovery")
+	if (
+		not recovery is Dictionary
+		or not _is_integer(recovery.get("gold"), 0, MAX_JSON_INTEGER)
+		or not recovery.get("scene") is String
+		or not _is_vector(recovery.get("position"))
+		or not recovery.get("lesson_pending") is bool
+		or not _is_integer(recovery.get("last_lost_gold"), 0, MAX_JSON_INTEGER)
+	):
+		return "Death recovery data is invalid."
+	if int(recovery.gold) > 0 and not String(recovery.scene).begins_with("res://"):
+		return "The lost gold location is invalid."
 	if (
 		not _is_text_array(world.get("visited_rooms"))
 		or not world.get("current_room") is String
@@ -546,6 +574,18 @@ static func _validate_world(value: Variant) -> String:
 				or not _is_vector(item.get("position"))
 			):
 				return "A boss reward is invalid."
+	# Saves written before quests existed have no record of them.
+	if world.has("story_quests"):
+		var quests: Variant = world.story_quests
+		if (
+			not quests is Dictionary
+			or not _is_text_array(quests.get("revealed"))
+			or not _is_text_array(quests.get("completed"))
+			or not quests.get("tracked", "") is String
+			or not _is_text_array(quests.get("unread", []))
+			or not quests.get("sources", {}) is Dictionary
+		):
+			return "Quest progress is invalid."
 	return _validate_quest_board(world.get("quest_board"))
 
 

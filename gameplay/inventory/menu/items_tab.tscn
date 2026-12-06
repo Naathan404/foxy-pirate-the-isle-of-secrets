@@ -15,6 +15,10 @@
 [ext_resource type="Texture2D" uid="uid://d11vihjtu2o3o" path="res://assets/ui/HUD_Fox/Inventory/Items_Stat.png" id="13_panel"]
 [ext_resource type="Material" path="res://gameplay/inventory/menu/icon_glow_material.tres" id="14_glow"]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/items/potions/Healing_Potion.png" id="health_limit"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/potions/Stamina_Potion.png" id="stamina_limit"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/potions/Dual_Essence_Potion.png" id="dual_limit"]
+
 [sub_resource type="AtlasTexture" id="line_left"]
 atlas = ExtResource("9_lines")
 region = Rect2(240, 60, 40, 990)
@@ -459,25 +463,26 @@ theme_type_variation = &"BodyLabel"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="CarryInfo" type="Label" parent="Detail" unique_id=242452442]
-unique_name_in_owner = true
+[node name="Footer" type="VBoxContainer" parent="Detail"]
 layout_mode = 0
 offset_left = 28.0
-offset_top = 440.0
+offset_top = 438.0
 offset_right = 396.0
-offset_bottom = 462.0
+offset_bottom = 558.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="CarryInfo" type="Label" parent="Detail/Footer" unique_id=242452442]
+unique_name_in_owner = true
+layout_mode = 2
 theme_type_variation = &"MutedLabel"
 horizontal_alignment = 1
 vertical_alignment = 1
 text_overrun_behavior = 3
 
-[node name="ActionHint" type="Label" parent="Detail" unique_id=2112889211]
+[node name="ActionHint" type="Label" parent="Detail/Footer" unique_id=2112889211]
 unique_name_in_owner = true
-layout_mode = 0
-offset_left = 28.0
-offset_top = 462.0
-offset_right = 396.0
-offset_bottom = 484.0
+layout_mode = 2
 mouse_filter = 1
 theme_type_variation = &"MutedLabel"
 theme_override_font_sizes/font_size = 19
@@ -485,16 +490,12 @@ horizontal_alignment = 1
 vertical_alignment = 1
 text_overrun_behavior = 3
 
-[node name="Actions" type="HBoxContainer" parent="Detail" unique_id=2003808498]
-layout_mode = 0
-offset_left = 28.0
-offset_top = 488.0
-offset_right = 396.0
-offset_bottom = 533.0
+[node name="Actions" type="HBoxContainer" parent="Detail/Footer" unique_id=2003808498]
+layout_mode = 2
 theme_override_constants/separation = 10
 alignment = 1
 
-[node name="MainButton" type="Button" parent="Detail/Actions" unique_id=1218114992]
+[node name="MainButton" type="Button" parent="Detail/Footer/Actions" unique_id=1218114992]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(170, 45)
@@ -503,7 +504,7 @@ mouse_default_cursor_shape = 2
 theme_type_variation = &"ActionButton"
 text = "Set Main"
 
-[node name="SecondaryButton" type="Button" parent="Detail/Actions" unique_id=403905300]
+[node name="SecondaryButton" type="Button" parent="Detail/Footer/Actions" unique_id=403905300]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(170, 45)
@@ -511,3 +512,132 @@ layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_type_variation = &"ActionButton"
 text = "Set 2nd"
+
+[node name="PotionLimits" type="Control" parent="."]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 470.0
+offset_right = 236.0
+offset_bottom = 588.0
+mouse_filter = 2
+
+[node name="Heading" type="Label" parent="PotionLimits"]
+layout_mode = 0
+offset_right = 204.0
+offset_bottom = 30.0
+mouse_filter = 2
+theme_type_variation = &"BodyLabel"
+theme_override_colors/font_outline_color = Color(0.07, 0.035, 0.05, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 23
+text = "Potion capacity"
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="PotionLimits"]
+layout_mode = 0
+offset_top = 94.0
+offset_right = 204.0
+offset_bottom = 118.0
+mouse_filter = 2
+theme_type_variation = &"MutedLabel"
+theme_override_colors/font_outline_color = Color(0.07, 0.035, 0.05, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 16
+text = "Small + large share limits"
+horizontal_alignment = 1
+
+[node name="Health" type="Control" parent="PotionLimits"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 32.0
+offset_right = 62.0
+offset_bottom = 94.0
+mouse_filter = 1
+
+[node name="Icon" type="TextureRect" parent="PotionLimits/Health"]
+layout_mode = 0
+offset_left = 15.0
+offset_right = 47.0
+offset_bottom = 34.0
+mouse_filter = 2
+texture = ExtResource("health_limit")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Count" type="Label" parent="PotionLimits/Health"]
+layout_mode = 0
+offset_top = 34.0
+offset_right = 62.0
+offset_bottom = 62.0
+mouse_filter = 2
+theme_type_variation = &"BodyLabel"
+theme_override_colors/font_outline_color = Color(0.07, 0.035, 0.05, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 22
+text = "0/3"
+horizontal_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Stamina" type="Control" parent="PotionLimits"]
+layout_mode = 0
+offset_left = 71.0
+offset_top = 32.0
+offset_right = 133.0
+offset_bottom = 94.0
+mouse_filter = 1
+
+[node name="Icon" type="TextureRect" parent="PotionLimits/Stamina"]
+layout_mode = 0
+offset_left = 15.0
+offset_right = 47.0
+offset_bottom = 34.0
+mouse_filter = 2
+texture = ExtResource("stamina_limit")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Count" type="Label" parent="PotionLimits/Stamina"]
+layout_mode = 0
+offset_top = 34.0
+offset_right = 62.0
+offset_bottom = 62.0
+mouse_filter = 2
+theme_type_variation = &"BodyLabel"
+theme_override_colors/font_outline_color = Color(0.07, 0.035, 0.05, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 22
+text = "0/3"
+horizontal_alignment = 1
+text_overrun_behavior = 3
+
+[node name="DualEssence" type="Control" parent="PotionLimits"]
+layout_mode = 0
+offset_left = 142.0
+offset_top = 32.0
+offset_right = 204.0
+offset_bottom = 94.0
+mouse_filter = 1
+
+[node name="Icon" type="TextureRect" parent="PotionLimits/DualEssence"]
+layout_mode = 0
+offset_left = 15.0
+offset_right = 47.0
+offset_bottom = 34.0
+mouse_filter = 2
+texture = ExtResource("dual_limit")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Count" type="Label" parent="PotionLimits/DualEssence"]
+layout_mode = 0
+offset_top = 34.0
+offset_right = 62.0
+offset_bottom = 62.0
+mouse_filter = 2
+theme_type_variation = &"BodyLabel"
+theme_override_colors/font_outline_color = Color(0.07, 0.035, 0.05, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 22
+text = "0/3"
+horizontal_alignment = 1
+text_overrun_behavior = 3

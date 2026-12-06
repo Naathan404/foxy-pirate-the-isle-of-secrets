@@ -60,6 +60,19 @@ enum DeliveryType { MELEE, PROJECTILE, AREA }
 ## Legacy serialized field. Forged windup_seconds now determines held startup.
 @export_storage var tap_seconds: float = 0.12
 
+@export_group("Magazine")
+## Shots chambered before a reload; 0 draws every shot straight from the ammo supply.
+## Each shot still consumes ammo_cost from the inventory; the magazine only gates timing.
+@export_range(0, 12, 1) var magazine_capacity: int = 0
+## Time to refill a whole empty magazine, before attack speed; partial reloads scale by rounds.
+@export_range(0.05, 10.0, 0.05, "suffix:s") var reload_seconds: float = 1.2
+## Tops up a partly spent magazine after this long without firing; 0 reloads only when empty.
+@export_range(0.0, 30.0, 0.1, "suffix:s") var idle_reload_seconds: float = 0.0
+
+@export_group("Spread Shot")
+## Pellets fired by one shot; each pellet hits on its own, so close targets take more of them.
+@export_range(1, 32, 1) var pellet_count: int = 1
+
 @export_group("Melee Combo")
 @export var combo_steps: Array[MeleeComboStep] = []
 @export_range(0.0, 1.0, 0.01) var combo_reset_seconds: float = 0.22
@@ -97,4 +110,11 @@ func is_valid() -> bool:
 			not hold_to_charge
 			or (charge_seconds > 0.0 and max_projectiles > 0 and stamina_cost == 0.0)
 		)
+		and pellet_count > 0
+		and (magazine_capacity == 0 or (ammo_cost > 0 and reload_seconds > 0.0))
+		and idle_reload_seconds >= 0.0
 	)
+
+
+func uses_magazine() -> bool:
+	return magazine_capacity > 0

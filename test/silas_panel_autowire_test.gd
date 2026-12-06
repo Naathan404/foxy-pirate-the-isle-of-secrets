@@ -1,6 +1,6 @@
 extends SceneTree
 
-const FOREST := "res://world/biomes/forest/forest_silas_01.tscn"
+const ROOM := "res://world/tests/silas_autowire_test.tscn"
 const SILAS := preload("res://gameplay/npcs/silas/silas_npc.tscn")
 const PANEL := preload("res://gameplay/merchant/silas_shop_panel.tscn")
 const TEST_TIMEOUT_SECONDS := 45.0
@@ -18,11 +18,11 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	change_scene_to_file(FOREST)
+	change_scene_to_file(ROOM)
 	await scene_changed
 	var silas := current_scene.get_node("Silas") as SilasNpc
 	var panel := silas.get_node_or_null("SilasShopPanel") as SilasShopPanel
-	_check(panel != null, "Silas in forest_silas_01 creates its missing shop UI")
+	_check(panel != null, "Silas in the test room creates its missing shop UI")
 	_check(silas.get("_shop_panel") == panel, "Silas connects to the generated panel")
 	var player := current_scene.get_node("Foxy") as Player
 	if panel != null:

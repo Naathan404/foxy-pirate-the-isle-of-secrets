@@ -3,6 +3,7 @@ extends CanvasLayer
 
 enum Phase { REVEAL, WAITING, ABSORB, RETURN }
 
+const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const CONFIRM_KEY := KEY_SPACE
 const CONFIRM_KEY_TEXT := "SPACE"
 const CONFIRM_PROMPT := "to take the plan"
@@ -10,8 +11,6 @@ const FORGE_HINT := "Bring the materials to Master Tortuga to forge it."
 const HEADING_TEXT := "Blueprint Discovered"
 const HEADING_EYEBROW := "A craftsman's legacy"
 const BLUEPRINT_TAG := "Blueprint"
-const CLASS_ICON: Texture2D = preload("res://assets/ui/HUD_Fox/Charms/Charm_Type_Icon.png")
-const DAMAGE_ICON: Texture2D = preload("res://assets/ui/HUD_Fox/Charms/Charm_Flame_Icon.png")
 const FALLBACK_DESCRIPTION := "A new weapon design, drawn but not yet forged."
 const MUSIC_BUS := &"Music"
 const MUSIC_DUCK_DB := 8.0
@@ -373,12 +372,12 @@ func _fill_card() -> void:
 
 func _card_stats() -> Array[Dictionary]:
 	var stats: Array[Dictionary] = [
-		{"icon": CLASS_ICON, "label": "Class", "value": _category_name()}
+		{"icon": UI_ICONS.WEAPON_CLASS, "label": "Class", "value": _category_name()}
 	]
 	var attack := _weapon.normal_attack
 	if attack != null:
 		var damage := ("%.1f" % attack.damage_hp).trim_suffix(".0")
-		stats.append({"icon": DAMAGE_ICON, "label": "Damage", "value": damage})
+		stats.append({"icon": UI_ICONS.WEAPON_DAMAGE, "label": "Damage", "value": damage})
 	return stats
 
 

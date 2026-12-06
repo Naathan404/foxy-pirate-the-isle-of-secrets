@@ -3,8 +3,10 @@ extends Node
 
 const WIND_PATH := "res://world/objects/destructible_wind.gdshader"
 const UPRIGHT_PATH := "res://world/objects/destructible_wind_upright.gdshader"
+const FLAG_PATH := "res://world/biomes/coral_valley/objects/flag_wave.gdshader"
 const FADE_SHADER := preload("res://world/objects/scenery_fade.gdshader")
 const UPRIGHT_FADE_SHADER := preload("res://world/objects/scenery_fade_upright.gdshader")
+const FLAG_FADE_SHADER := preload("res://world/biomes/coral_valley/objects/flag_wave_fade.gdshader")
 const DEPTH_MARGIN_METERS := 0.05
 const RESTORE_EPSILON := 0.001
 const OCCLUSION_HOLD_MILLISECONDS := 120
@@ -38,7 +40,7 @@ func _process(delta: float) -> void:
 	var probes: PackedVector3Array = visual.get_occlusion_probes(camera)
 	for index in range(_sprites.size() - 1, -1, -1):
 		var sprite := _sprites[index]
-		if not is_instance_valid(sprite):
+		if not is_instance_valid(sprite) or not sprite.is_inside_tree():
 			_sprites.remove_at(index)
 			continue
 		var covers := sprite.is_visible_in_tree() and _covers_player(sprite, camera, probes)
@@ -77,10 +79,11 @@ func _register(node: Node) -> void:
 	if not is_instance_valid(node) or not node is Sprite3D or _sprites.has(node):
 		return
 	var sprite := node as Sprite3D
-	if sprite.billboard == BaseMaterial3D.BILLBOARD_DISABLED or sprite.texture == null:
+	if sprite.texture == null:
 		return
 	var ancestor: Node = sprite
 	var scenery := false
+	var explicit_fade := false
 	while ancestor != null:
 		if ancestor == actor or ancestor is BaseNpc or ancestor is EnemyBase:
 			return
@@ -89,12 +92,19 @@ func _register(node: Node) -> void:
 		if ancestor.is_in_group(&"keep_opaque"):
 			return
 		scenery = scenery or ancestor.scene_file_path.begins_with("res://world/")
+		explicit_fade = explicit_fade or ancestor.is_in_group(&"scenery_fade")
 		ancestor = ancestor.get_parent()
 	if not scenery:
 		return
+	if sprite.billboard == BaseMaterial3D.BILLBOARD_DISABLED and not explicit_fade:
+		return
 	var material := sprite.material_override as ShaderMaterial
 	if sprite.material_override != null:
-		if material == null or material.shader.resource_path not in [WIND_PATH, UPRIGHT_PATH]:
+		if (
+			material == null
+			or material.shader == null
+			or material.shader.resource_path not in [WIND_PATH, UPRIGHT_PATH, FLAG_PATH]
+		):
 			return
 	_sprites.append(sprite)
 	sprite.tree_exiting.connect(_unregister.bind(sprite))
@@ -119,17 +129,26 @@ func _covers_player(sprite: Sprite3D, camera: Camera3D, probes: PackedVector3Arr
 		return false
 	var right := camera.global_basis.x * scale_world.x
 	var up := camera.global_basis.y * scale_world.y
+	if sprite.billboard == BaseMaterial3D.BILLBOARD_DISABLED:
+		right = sprite.global_basis.x
+		up = sprite.global_basis.y
 	var center := sprite.global_position
-	var sprite_depth := -camera.to_local(center).z
+	var plane := Plane(right.cross(up).normalized(), center)
+	if sprite.billboard == BaseMaterial3D.BILLBOARD_DISABLED:
+		# Tilted character art can cross an upright fence even with its feet in front.
+		# Only fade that fence when the actor actually stands on its far side.
+		var camera_side := signf(plane.distance_to(camera.global_position))
+		if plane.distance_to(actor.global_position) * camera_side >= -DEPTH_MARGIN_METERS:
+			return false
 	for probe in probes:
-		if -camera.to_local(probe).z <= sprite_depth + DEPTH_MARGIN_METERS:
-			continue
 		var pixel := camera.unproject_position(probe)
 		var ray_origin := camera.project_ray_origin(pixel)
 		var ray_direction := camera.project_ray_normal(pixel)
-		var plane := Plane(camera.global_basis.z, center)
 		var intersection: Variant = plane.intersects_ray(ray_origin, ray_direction)
 		if intersection == null:
+			continue
+		# An upright or rotated card's center is not its depth at this screen pixel.
+		if -camera.to_local(probe).z <= -camera.to_local(intersection).z + DEPTH_MARGIN_METERS:
 			continue
 		var relative: Vector3 = intersection - center
 		var image_point := (
@@ -164,6 +183,8 @@ func _opaque_pixel(sprite: Sprite3D, uv: Vector2) -> bool:
 	var texture_point := Vector2i(
 		(frame + uv) * Vector2(texture.get_size()) / Vector2(sprite.hframes, sprite.vframes)
 	)
+	if sprite.region_enabled:
+		texture_point = Vector2i(sprite.region_rect.position + uv * sprite.region_rect.size)
 	var mask: BitMap = _alpha_masks[texture]
 	texture_point = texture_point.clamp(Vector2i.ZERO, mask.get_size() - Vector2i.ONE)
 	return mask.get_bitv(texture_point)
@@ -178,17 +199,26 @@ func _begin_fade(sprite: Sprite3D) -> void:
 		"last_occluded": Time.get_ticks_msec(),
 	}
 	if material != null:
-		state.shader = material.shader
-		material.shader = (
-			UPRIGHT_FADE_SHADER if material.shader.resource_path == UPRIGHT_PATH else FADE_SHADER
-		)
+		if material.shader.resource_path == FLAG_PATH:
+			# Flags can share their authored material; fade only this instance.
+			state.material = material
+			var faded_material := material.duplicate() as ShaderMaterial
+			faded_material.shader = FLAG_FADE_SHADER
+			sprite.material_override = faded_material
+		else:
+			state.shader = material.shader
+			material.shader = (
+				UPRIGHT_FADE_SHADER
+				if material.shader.resource_path == UPRIGHT_PATH
+				else FADE_SHADER
+			)
 	else:
 		sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
 	_fading[sprite] = state
 
 
 func _apply_opacity(sprite: Sprite3D, state: Dictionary) -> void:
-	if state.has("shader"):
+	if state.has("shader") or state.has("material"):
 		(sprite.material_override as ShaderMaterial).set_shader_parameter(
 			"scenery_opacity", state.opacity
 		)
@@ -199,7 +229,9 @@ func _apply_opacity(sprite: Sprite3D, state: Dictionary) -> void:
 
 
 func _restore(sprite: Sprite3D, state: Dictionary) -> void:
-	if state.has("shader"):
+	if state.has("material"):
+		sprite.material_override = state.material
+	elif state.has("shader"):
 		(sprite.material_override as ShaderMaterial).shader = state.shader
 	else:
 		sprite.modulate = state.color

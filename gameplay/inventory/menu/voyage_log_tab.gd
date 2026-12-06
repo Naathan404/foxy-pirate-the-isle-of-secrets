@@ -1,0 +1,308 @@
+class_name InventoryVoyageLogTab
+extends Control
+## Voyage Log page: every revealed quest on the left (main, side, rumors, completed), the
+## selected one on the right with its steps, reward and missing materials. It only reads the
+## quest tracker; pinning and "seen" marks go back through its API.
+
+## Asks the menu to close and show this room on the world chart.
+signal map_requested(scene_path: String)
+
+const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
+const QUEST_MATERIALS := preload("res://gameplay/quests/story/quest_materials.gd")
+const ICONS := preload("res://gameplay/quests/story/quest_icons.gd")
+const FIRST_FORGE_ID := &"tortuga_forge"
+const ACTIVE := 1
+const COMPLETED := 2
+const SECTIONS := {
+	StoryQuest.Category.MAIN: "Main",
+	StoryQuest.Category.SIDE: "Side",
+	StoryQuest.Category.RUMOR: "Rumors",
+}
+const TITLE_RECT := Rect2(30.0, 84.0, 440.0, 68.0)
+const LIST_RECT := Rect2(60.0, 166.0, 440.0, 452.0)
+const DETAIL_RECT := Rect2(550.0, 150.0, 670.0, 420.0)
+const BUTTONS_RECT := Rect2(550.0, 584.0, 670.0, 56.0)
+const SECTION_FONT_SIZE := 28
+const ENTRY_FONT_SIZE := 22
+const STEP_FONT_SIZE := 21
+const BUTTON_SIZE := Vector2(230.0, 52.0)
+const ENTRY_ICON_PIXELS := 36
+const STEP_ICON_PIXELS := 34.0
+const TITLE_ICON_PIXELS := 52.0
+const NEW_DOT_PIXELS := 22.0
+const NEW_COLOR := Color(0.93, 0.27, 0.29)
+const SELECTED_MARK := "> "
+const COMPLETED_TEXT := "Completed."
+const TRACK_TEXT := "Track"
+const UNTRACK_TEXT := "Stop tracking"
+const EMPTY_TEXT := "Nothing in the log yet. Walk the shore and listen."
+
+var _selected: StoryQuest
+var _list: VBoxContainer
+var _detail: VBoxContainer
+var _title: Label
+var _title_icon: TextureRect
+var _pin_icon: TextureRect
+var _description: Label
+var _source: Label
+var _steps: VBoxContainer
+var _reward: Label
+var _materials: Label
+var _empty: Label
+var _track: Button
+var _show_map: Button
+var _entries: Array[Button] = []
+
+@onready var _quests: Node = get_node("/root/GameManager").story_quests
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_build()
+	_quests.quests_changed.connect(_on_quests_changed)
+	visibility_changed.connect(_on_visibility_changed)
+
+
+func refresh() -> void:
+	if not is_node_ready():
+		return
+	_quests.refresh()
+	if _selected == null or _quests.get_status(_selected) == 0:
+		_selected = _quests.get_tracked()
+	_rebuild_list()
+	_render_detail()
+
+
+func play_intro() -> void:
+	InventoryMenuFx.stagger_in(_entries)
+
+
+func focus_default() -> void:
+	for entry: Button in _entries:
+		if entry.get_meta(&"quest") == _selected:
+			entry.grab_focus()
+			return
+	if not _entries.is_empty():
+		_entries[0].grab_focus()
+
+
+func select(quest: StoryQuest) -> void:
+	_selected = quest
+	_quests.mark_read(quest)
+	_rebuild_list()
+	_render_detail()
+
+
+func _on_visibility_changed() -> void:
+	if is_visible_in_tree():
+		refresh()
+
+
+func _on_quests_changed() -> void:
+	if is_visible_in_tree():
+		_rebuild_list.call_deferred()
+		_render_detail.call_deferred()
+
+
+func _rebuild_list() -> void:
+	var focused := get_viewport().gui_get_focus_owner()
+	var keep_focus := focused != null and _list.is_ancestor_of(focused)
+	for child: Node in _list.get_children():
+		_list.remove_child(child)
+		child.queue_free()
+	_entries.clear()
+	for category: StoryQuest.Category in SECTIONS:
+		_add_section(SECTIONS[category], _quests.get_quests(category, ACTIVE))
+	var completed: Array[StoryQuest] = []
+	for category: StoryQuest.Category in SECTIONS:
+		completed.append_array(_quests.get_quests(category, COMPLETED))
+	_add_section("Completed (%d)" % completed.size(), completed)
+	if _selected == null and not _entries.is_empty():
+		_selected = _entries[0].get_meta(&"quest")
+	_empty.visible = _entries.is_empty()
+	if keep_focus:
+		focus_default()
+
+
+func _add_section(heading: String, quests: Array[StoryQuest]) -> void:
+	if quests.is_empty():
+		return
+	var label := _label(_list, &"HeadingLabel", SECTION_FONT_SIZE)
+	label.text = heading
+	for quest: StoryQuest in quests:
+		var entry := Button.new()
+		entry.set_meta(&"quest", quest)
+		entry.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		entry.add_theme_font_size_override("font_size", ENTRY_FONT_SIZE)
+		var completed: bool = _quests.get_status(quest) == COMPLETED
+		var mark := SELECTED_MARK if quest == _selected else "   "
+		entry.text = mark + _title_of(quest)
+		entry.icon = ICONS.of_quest(quest, completed)
+		entry.add_theme_constant_override("icon_max_width", ENTRY_ICON_PIXELS)
+		entry.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		if _quests.is_unread(quest):
+			entry.add_theme_color_override("font_color", NEW_COLOR)
+		elif completed:
+			entry.modulate.a = 0.6
+		entry.pressed.connect(select.bind(quest))
+		var row := HBoxContainer.new()
+		_list.add_child(row)
+		row.add_child(entry)
+		if _quests.is_pinned(quest):
+			row.add_child(ICONS.picture(ICONS.TRACKED, STEP_ICON_PIXELS))
+		if _quests.is_unread(quest):
+			row.add_child(ICONS.picture(ICONS.NEW_DOT, NEW_DOT_PIXELS))
+		InventoryHoverFeedback.attach(entry)
+		_entries.append(entry)
+
+
+func _render_detail() -> void:
+	var quest := _selected
+	_detail.visible = quest != null
+	_track.visible = quest != null and _quests.get_status(quest) == ACTIVE
+	_show_map.visible = quest != null and not quest.map_room.is_empty()
+	if quest == null:
+		return
+	var completed: bool = _quests.get_status(quest) == COMPLETED
+	_title.text = _title_of(quest)
+	_title_icon.texture = ICONS.of_quest(quest, completed)
+	_pin_icon.visible = _quests.is_pinned(quest)
+	_description.text = quest.description
+	var source_note: String = _quests.get_source_note(quest)
+	_source.text = "" if source_note.is_empty() else "Source: " + source_note
+	_render_steps(quest, completed)
+	_reward.text = "" if quest.reward.is_empty() else "Reward: " + quest.reward
+	var materials := PackedStringArray()
+	if quest.id == FIRST_FORGE_ID and _quests.get_status(quest) == ACTIVE:
+		materials = QUEST_MATERIALS.describe(get_node("/root/GameManager").player as Player)
+	_materials.text = "\n".join(materials)
+	for label: Label in [_source, _reward, _materials]:
+		label.visible = not label.text.is_empty()
+	_track.text = UNTRACK_TEXT if _quests.is_pinned(quest) else TRACK_TEXT
+
+
+func _render_steps(quest: StoryQuest, completed: bool) -> void:
+	for child: Node in _steps.get_children():
+		_steps.remove_child(child)
+		child.queue_free()
+	for step: QuestStep in quest.steps:
+		var done: bool = _quests.is_step_done(quest, step)
+		_add_step(ICONS.STEP_DONE if done else ICONS.STEP_TODO, step.text)
+	if completed:
+		_add_step(ICONS.COMPLETED, COMPLETED_TEXT)
+	_steps.visible = _steps.get_child_count() > 0
+
+
+func _add_step(icon: Texture2D, text: String) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	_steps.add_child(row)
+	row.add_child(ICONS.picture(icon, STEP_ICON_PIXELS))
+	_label(row, &"BodyLabel", STEP_FONT_SIZE).text = text
+
+
+func _title_of(quest: StoryQuest) -> String:
+	var tally: Vector2i = _quests.get_count(quest)
+	if tally.y == 0:
+		return quest.title
+	return "%s  %d/%d" % [quest.title, tally.x, tally.y]
+
+
+func _on_track_pressed() -> void:
+	if _selected != null:
+		_quests.toggle_tracked(_selected)
+		_render_detail()
+
+
+func _on_map_pressed() -> void:
+	if _selected != null and not _selected.map_room.is_empty():
+		map_requested.emit(_selected.map_room)
+
+
+func _build() -> void:
+	var heading := HBoxContainer.new()
+	_place(heading, TITLE_RECT)
+	heading.alignment = BoxContainer.ALIGNMENT_CENTER
+	heading.add_theme_constant_override("separation", 14)
+	_deco(heading)
+	_label(heading, &"TitleLabel", 0).text = "Voyage Log"
+	_deco(heading)
+	var scroll := ScrollContainer.new()
+	_place(scroll, LIST_RECT)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	_list = VBoxContainer.new()
+	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(_list)
+	_detail = VBoxContainer.new()
+	_place(_detail, DETAIL_RECT)
+	_detail.add_theme_constant_override("separation", 14)
+	var title_row := HBoxContainer.new()
+	title_row.add_theme_constant_override("separation", 10)
+	_detail.add_child(title_row)
+	_title_icon = ICONS.picture(ICONS.MAIN, TITLE_ICON_PIXELS)
+	title_row.add_child(_title_icon)
+	_title = _label(title_row, &"NameLabel", 0)
+	_pin_icon = ICONS.picture(ICONS.TRACKED, TITLE_ICON_PIXELS)
+	title_row.add_child(_pin_icon)
+	_description = _wrapped(_detail, &"BodyLabel", 0)
+	_source = _wrapped(_detail, &"MutedLabel", STEP_FONT_SIZE)
+	_steps = VBoxContainer.new()
+	_steps.add_theme_constant_override("separation", 4)
+	_detail.add_child(_steps)
+	_reward = _wrapped(_detail, &"MutedLabel", 0)
+	_materials = _wrapped(_detail, &"MutedLabel", 0)
+	_empty = Label.new()
+	_empty.theme_type_variation = &"MutedLabel"
+	_empty.text = EMPTY_TEXT
+	_empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_place(_empty, DETAIL_RECT)
+	var buttons := HBoxContainer.new()
+	_place(buttons, BUTTONS_RECT)
+	buttons.add_theme_constant_override("separation", 24)
+	_track = _action(buttons, TRACK_TEXT, _on_track_pressed)
+	_show_map = _action(buttons, "Show on map", _on_map_pressed)
+
+
+func _place(control: Control, rect: Rect2) -> void:
+	add_child(control)
+	control.position = rect.position
+	control.size = rect.size
+
+
+func _deco(parent: Control) -> void:
+	var deco := TextureRect.new()
+	deco.texture = UI_ICONS.SPARK
+	deco.custom_minimum_size = Vector2(26.0, 26.0)
+	deco.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	deco.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	deco.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	parent.add_child(deco)
+
+
+## `font_size` 0 keeps the size of the theme variation.
+func _label(parent: Control, variation: StringName, font_size: int) -> Label:
+	var label := Label.new()
+	label.theme_type_variation = variation
+	if font_size > 0:
+		label.add_theme_font_size_override("font_size", font_size)
+	parent.add_child(label)
+	return label
+
+
+func _wrapped(parent: Control, variation: StringName, font_size: int) -> Label:
+	var label := _label(parent, variation, font_size)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size.x = DETAIL_RECT.size.x
+	return label
+
+
+func _action(parent: Control, text: String, handler: Callable) -> Button:
+	var button := Button.new()
+	button.theme_type_variation = &"ActionButton"
+	button.text = text
+	button.custom_minimum_size = BUTTON_SIZE
+	button.pressed.connect(handler)
+	parent.add_child(button)
+	InventoryHoverFeedback.attach(button)
+	return button

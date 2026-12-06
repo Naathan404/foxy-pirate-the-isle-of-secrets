@@ -5,6 +5,7 @@ extends Node
 signal player_changed(active_player: Player)
 signal state_changed(new_state: State)
 signal story_flag_set(flag: StringName)
+signal stone_table_key_changed(key_id: StringName, placed: bool)
 signal scene_transition_finished
 ## Emitted after a Continue transition settles; `error` is OK only when the saved room,
 ## campfire and progress were all restored.
@@ -14,9 +15,33 @@ enum State { PLAYING, INVENTORY, TRANSITION, PAUSE_MENU, WORLD_MAP, REST_MENU, F
 
 const TRANSITION_OVERLAY := preload("res://ui/scene_transition.tscn")
 const PLAYER_SCENE_STATE := preload("res://core/autoload/player_scene_state.gd")
+const DEATH_RECOVERY := preload("res://gameplay/economy/death_gold_recovery.gd")
+const VFX_WARMUP := preload("res://gameplay/weapons/vfx_warmup.gd")
+const EXIT_CATALOG := preload("res://world/components/scene_exit_catalog.gd")
+const WAYSTONE_FX := preload("res://gameplay/buildings/waystone_travel_fx.tscn")
+const WAYSTONE_FADE := Color(0.023, 0.12, 0.14)
+const WAYSTONE_DEPART := preload("res://assets/audio/ui/charm_absorb.wav")
+const WAYSTONE_ARRIVE := preload("res://assets/audio/ui/charm_reveal.wav")
+## Loaded at runtime: its quest resources name classes that in turn name this autoload.
+const STORY_QUEST_TRACKER_PATH := "res://gameplay/quests/story/story_quest_tracker.gd"
 const SAVE_DIRECTORY := "user://saves"
 const SAVE_SLOT_COUNT := 3
+const STONE_TABLE_FLAGS := {
+	&"key_ember": &"stone_table.ember",
+	&"key_tide": &"stone_table.tide",
+	&"key_flora": &"stone_table.flora",
+	&"key_gale": &"stone_table.gale",
+}
 const BIOMES_ROOT := "res://world/biomes/"
+## Loaded at runtime: the effect classes it draws name this autoload.
+const EFFECT_WARMUP_PATH := "res://gameplay/enemies/enemy_effect_warmup.gd"
+## Absent from the single-threaded Web build, where a "threaded" load blocks its caller.
+const THREADS_FEATURE := "threads"
+const WEB_FEATURE := "web"
+const TRANSITION_DEPART: AudioStream = preload("res://assets/audio/ui/scene_depart.wav")
+const TRANSITION_ARRIVE: AudioStream = preload("res://assets/audio/ui/scene_arrive.wav")
+const TRANSITION_DEPART_VOLUME_DB := -16.0
+const TRANSITION_ARRIVE_VOLUME_DB := -19.0
 
 @export_file("*.tscn") var main_menu_scene: String = "res://ui/main_menu/main_menu.tscn"
 ## Where Foxy respawns before resting at any campfire: its first campfire.
@@ -24,11 +49,19 @@ const BIOMES_ROOT := "res://world/biomes/"
 var fallback_rest_scene: String = "res://world/biomes/hub/map/castaway_cove.tscn"
 @export_range(0.01, 2.0, 0.01) var fade_out_seconds: float = 0.3
 @export_range(0.01, 2.0, 0.01) var fade_in_seconds: float = 0.35
+## Travel within one area shows the loading chart only if the room takes longer than this.
+@export_range(0.0, 5.0, 0.1, "suffix:s") var chart_delay_seconds: float = 1.5
+## A background load whose progress has not moved for this long is finished on the main
+## thread: a threaded load has been seen to stay in progress forever.
+@export_range(2.0, 120.0, 1.0, "suffix:s") var load_stall_seconds: float = 15.0
 
 var player: Player
 var inventory: Inventory
 var gold_wallet: GoldWallet = GoldWallet.new()
+var death_recovery: Node
 var quest_board := QuestBoardProgress.new()
+## Main objectives, side quests and rumors; see `story_quest_tracker.gd`.
+var story_quests: Node
 var map_progress: MapProgress = MapProgress.new()
 var state: State = State.PLAYING
 ## Encounter state survives scene changes for the current game session.
@@ -66,8 +99,15 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_transition_overlay = TRANSITION_OVERLAY.instantiate() as CanvasLayer
 	add_child(_transition_overlay)
+	story_quests = (load(STORY_QUEST_TRACKER_PATH) as GDScript).new() as Node
+	story_quests.name = "StoryQuests"
+	add_child(story_quests)
 	_fade_rect = _transition_overlay.get_node("Fade") as ColorRect
 	_loading_screen = _transition_overlay.get_node("LoadingScreen") as VoyageLoadingScreen
+	death_recovery = DEATH_RECOVERY.new()
+	death_recovery.name = "DeathGoldRecovery"
+	add_child(death_recovery)
+	death_recovery.setup(self)
 	set_process(false)
 
 
@@ -217,6 +257,8 @@ func save_game(rest_point: CampfireRestPoint) -> Error:
 		return ERR_UNAVAILABLE
 	if room.scene_file_path.is_empty():
 		return ERR_UNCONFIGURED
+	# The save holds the quests as they stand now, not as of the last periodic check.
+	story_quests.refresh()
 	var location := rest_point.get_location()
 	var payload := GameSaveSnapshot.capture(
 		player, location, self, _get_merchant_progress(), _get_note_progress()
@@ -254,7 +296,9 @@ func start_new_game(scene_path: String) -> bool:
 	reset_session()
 	_get_merchant_progress().reset_progress()
 	_get_note_progress().reset_progress()
-	return change_scene(scene_path)
+	# The outgoing Player may still exist, but none of its progress belongs to the new run.
+	_request_scene_transition(scene_path, false, &"", false)
+	return true
 
 
 func has_story_flag(flag: StringName) -> bool:
@@ -265,6 +309,27 @@ func set_story_flag(flag: StringName) -> void:
 	if not flag.is_empty() and not has_story_flag(flag):
 		story_flags[flag] = true
 		story_flag_set.emit(flag)
+
+
+func has_stone_table_key(key_id: StringName) -> bool:
+	var flag: StringName = STONE_TABLE_FLAGS.get(key_id, &"")
+	return not flag.is_empty() and has_story_flag(flag)
+
+
+## This records a key already placed on the table, independent of the inventory item.
+func set_stone_table_key(key_id: StringName, placed: bool) -> bool:
+	var flag: StringName = STONE_TABLE_FLAGS.get(key_id, &"")
+	if flag.is_empty():
+		push_error("GameManager: unknown stone table key '%s'" % key_id)
+		return false
+	if has_story_flag(flag) == placed:
+		return true
+	if placed:
+		set_story_flag(flag)
+	else:
+		story_flags.erase(flag)
+	stone_table_key_changed.emit(key_id, placed)
+	return true
 
 
 ## Full-screen menus pause the tree only when nothing else owns it.
@@ -297,11 +362,14 @@ func return_to_main_menu() -> bool:
 ## Forgets the in-memory run (wallet, explored rooms, room changes, latest rest, story
 ## flags, boss encounters, debug grants). Saved files are untouched.
 func reset_session() -> void:
+	death_recovery.reset()
 	gold_wallet = GoldWallet.new()
 	quest_board.restore(QuestBoardProgress.UNREPAIRED)
 	map_progress = MapProgress.new()
 	room_states = RoomStateRegistry.new()
 	story_flags.clear()
+	if story_quests != null:
+		story_quests.reset()
 	boss_encounters.clear()
 	debug_all_charms_granted = false
 
@@ -335,17 +403,47 @@ func change_scene(scene_path: String, destination_trigger_id: StringName = &"") 
 	return true
 
 
+## The facility menu owns the pause until the waystone takes over. Invalid destinations
+## re-open that same menu after the cover lifts, with the current Player still in place.
+func travel_by_waystone(scene_path: String, destination_trigger_id: StringName) -> bool:
+	var current := get_tree().current_scene as BaseRoom
+	if (
+		_transition_pending
+		or state != State.FACILITY_MENU
+		or not is_instance_valid(player)
+		or player.dead
+		or current == null
+		or not current.safe_room
+		or current.scene_file_path == scene_path
+		or destination_trigger_id.is_empty()
+		or not ResourceLoader.exists(scene_path, "PackedScene")
+	):
+		return false
+	_request_scene_transition(scene_path, false, destination_trigger_id, true, true)
+	return true
+
+
 ## `respawn` restores progress but starts the new Player at full health and stamina.
 func _request_scene_transition(
-	scene_path: String, respawn: bool, destination_trigger_id: StringName = &""
+	scene_path: String,
+	respawn: bool,
+	destination_trigger_id: StringName = &"",
+	carry_player_progress: bool = true,
+	waystone: bool = false
 ) -> void:
 	_transition_pending = true
 	# Leave the current physics/animation callback before pausing or freeing its scene.
-	_transition_scene.call_deferred(scene_path, respawn, destination_trigger_id)
+	_transition_scene.call_deferred(
+		scene_path, respawn, destination_trigger_id, carry_player_progress, waystone
+	)
 
 
 func _transition_scene(
-	scene_path: String, respawn: bool, destination_trigger_id: StringName
+	scene_path: String,
+	respawn: bool,
+	destination_trigger_id: StringName,
+	carry_player_progress: bool,
+	waystone: bool
 ) -> void:
 	var load_payload := _pending_load
 	_pending_load = {}
@@ -365,54 +463,86 @@ func _transition_scene(
 	get_node("/root/ScreenShakeController").cancel()
 	_transition_overlay.show()
 	state_changed.emit(state)
+	var started_msec := Time.get_ticks_msec()
 	# A neighbour preloaded after the last arrival is ready at once. Otherwise read the
 	# destination in parallel with fade-out, without blocking a frame.
 	var destination: PackedScene = _neighbor_scenes.get(scene_path)
 	var current_scene := get_tree().current_scene
 	var current_path := current_scene.scene_file_path if current_scene != null else ""
 	var show_loading := (
-		respawn
-		or not load_payload.is_empty()
-		or not is_instance_valid(player)
-		or destination == null
-		or _get_area_id(current_path) != _get_area_id(scene_path)
+		not waystone
+		and (
+			respawn
+			or not load_payload.is_empty()
+			or not is_instance_valid(player)
+			or _get_area_id(current_path) != _get_area_id(scene_path)
+		)
 	)
 	_loading_screen.begin(scene_path, show_loading)
 	if destination != null:
 		_loading_screen.report_resources(1.0)
+	var needs_request := destination == null and not _neighbor_requests.has(scene_path)
+	var load_in_background := _can_load_in_background()
 	var load_error := OK
-	if destination == null and not _neighbor_requests.has(scene_path):
+	if needs_request and load_in_background:
 		load_error = ResourceLoader.load_threaded_request(scene_path, "PackedScene")
 	# A neighbour load still in flight is finished here instead of by _process.
 	_neighbor_requests.erase(scene_path)
-	await _fade_to(1.0, fade_out_seconds)
+	if waystone:
+		await _play_waystone_departure()
+	else:
+		get_node("/root/AudioManager").play_ui(TRANSITION_DEPART, TRANSITION_DEPART_VOLUME_DB)
+		await _fade_to(1.0, fade_out_seconds)
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
+	# Without threads the request stalls the game, so it waits until the screen is covered.
+	if needs_request and not load_in_background:
+		load_error = ResourceLoader.load_threaded_request(scene_path, "PackedScene")
 	var player_state: RefCounted
-	# A loaded game replaces the whole run, so nothing is carried over from this Player.
-	if is_instance_valid(player) and load_payload.is_empty():
+	# New Game and Continue replace progress; ordinary travel and respawn carry it over.
+	if carry_player_progress and is_instance_valid(player) and load_payload.is_empty():
 		player_state = PLAYER_SCENE_STATE.new()
 		player_state.capture(player)
 	var error: Error = load_error
 	if error == OK and destination == null:
+		var last_progress := -1.0
+		var progress_moved_msec := Time.get_ticks_msec()
 		while (
 			ResourceLoader.load_threaded_get_status(scene_path)
 			== ResourceLoader.THREAD_LOAD_IN_PROGRESS
 		):
 			var progress: Array = []
 			ResourceLoader.load_threaded_get_status(scene_path, progress)
-			if not progress.is_empty():
-				_loading_screen.report_resources(float(progress[0]))
+			if not progress.is_empty() and float(progress[0]) > last_progress:
+				last_progress = float(progress[0])
+				progress_moved_msec = Time.get_ticks_msec()
+				_loading_screen.report_resources(last_progress)
+			# A short wait inside one area stays a plain fade; a long one needs the chart.
+			if Time.get_ticks_msec() - started_msec >= int(chart_delay_seconds * 1000.0):
+				_loading_screen.reveal()
+			if Time.get_ticks_msec() - progress_moved_msec >= int(load_stall_seconds * 1000.0):
+				push_warning("GameManager: tải nền '%s' đứng yên, tải nốt." % scene_path)
+				break
 			await get_tree().process_frame
-		if ResourceLoader.load_threaded_get_status(scene_path) == ResourceLoader.THREAD_LOAD_LOADED:
+		var status := ResourceLoader.load_threaded_get_status(scene_path)
+		# Blocks until a stalled load completes; the main thread helps the worker pool finish it.
+		if (
+			status == ResourceLoader.THREAD_LOAD_LOADED
+			or status == ResourceLoader.THREAD_LOAD_IN_PROGRESS
+		):
 			destination = ResourceLoader.load_threaded_get(scene_path) as PackedScene
 		if destination == null:
 			error = ERR_CANT_OPEN
+	if error == OK and waystone:
+		if not EXIT_CATALOG.has_waystone_arrival(destination, destination_trigger_id):
+			error = ERR_INVALID_DATA
 	if error == OK:
 		_loading_screen.report_resources(1.0)
 		_loading_screen.prepare_arrival()
 		# Present the chart before scene instantiation / _ready work on the main thread.
 		await _prepare_arrival_render()
+		if scene_path.begins_with(BIOMES_ROOT):
+			await VFX_WARMUP.prepare(self)
 		if not load_payload.is_empty():
 			error = _prepare_saved_world(destination, load_payload)
 		if error == OK:
@@ -432,10 +562,16 @@ func _transition_scene(
 		# _ready/process_frame do not mean rendering has finished. Keep the first
 		# draw and its resource/pipeline setup behind black, including deferred UI.
 		_settle_arrival_camera()
+		if scene_path.begins_with(BIOMES_ROOT):
+			await _warm_up_enemy_effects(scene_path)
 		_loading_screen.prepare_render()
 		await _prepare_arrival_render()
 	await _loading_screen.finish(error == OK)
-	# Resume before revealing the room so held movement continues during fade-in.
+	var show_waystone_arrival := waystone and error == OK and is_instance_valid(player)
+	if show_waystone_arrival:
+		await _play_waystone_arrival()
+	# Walking and loading resume before their fade-in. A waystone lands before handing
+	# control back so a held key cannot walk Foxy out of the sigil in the middle of it.
 	if is_instance_valid(player):
 		player.clear_gameplay_input()
 	state = previous_state if error != OK else State.PLAYING
@@ -443,9 +579,13 @@ func _transition_scene(
 	state_changed.emit(state)
 	# The first active physics/animation tick can also upload new visual resources.
 	# Finish that tick behind black instead of letting it stall the visible fade.
-	await _prepare_arrival_render(6)
-	await _fade_to(0.0, fade_in_seconds)
+	if not show_waystone_arrival:
+		await _prepare_arrival_render(6)
+		if error == OK:
+			get_node("/root/AudioManager").play_ui(TRANSITION_ARRIVE, TRANSITION_ARRIVE_VOLUME_DB)
+		await _fade_to(0.0, fade_in_seconds)
 	_transition_overlay.hide()
+	_fade_rect.color = Color(0, 0, 0, 0)
 	_loading_screen.end()
 	_transition_pending = false
 	if error == OK:
@@ -458,7 +598,36 @@ func _transition_scene(
 			push_warning("GameManager: không thể tải save: %s" % error_string(error))
 		saved_game_loaded.emit(error)
 	elif error != OK:
-		push_error("GameManager: chuyển scene thất bại: %s" % error_string(error))
+		if waystone:
+			push_warning(
+				(
+					"GameManager: lỗi waystone '%s' trong '%s': %s"
+					% [destination_trigger_id, scene_path, error_string(error)]
+				)
+			)
+		else:
+			push_error("GameManager: chuyển scene thất bại: %s" % error_string(error))
+
+
+func _play_waystone_departure() -> void:
+	var fx := WAYSTONE_FX.instantiate() as WaystoneTravelFx
+	get_tree().current_scene.add_child(fx)
+	get_node("/root/AudioManager").play_ui(WAYSTONE_DEPART, TRANSITION_DEPART_VOLUME_DB)
+	await fx.charge(player).finished
+	_fade_rect.color = Color(WAYSTONE_FADE, 0.0)
+	await _fade_to(1.0, WaystoneTravelFx.COVER_SECONDS)
+	fx.release()
+
+
+func _play_waystone_arrival() -> void:
+	var fx := WAYSTONE_FX.instantiate() as WaystoneTravelFx
+	get_tree().current_scene.add_child(fx)
+	get_node("/root/AudioManager").play_ui(WAYSTONE_ARRIVE, TRANSITION_ARRIVE_VOLUME_DB)
+	var landing := fx.land(player)
+	await _fade_to(0.0, WaystoneTravelFx.REVEAL_SECONDS)
+	if landing.is_running():
+		await landing.finished
+	fx.release()
 
 
 ## Runs behind the black fade, before the saved room replaces the current scene. The saved
@@ -538,17 +707,13 @@ func _get_note_progress() -> Node:
 
 
 ## Starts background loads of the scenes this room's exits lead to and forgets the rest.
+## Skipped without threads: the loads would freeze the room Foxy has just entered.
 func _preload_neighbors() -> void:
+	if not _can_load_in_background():
+		return
 	var scene := get_tree().current_scene
 	var wanted: Array[String] = []
-	for node: Node in get_tree().get_nodes_in_group("scene_change_triggers"):
-		var trigger := node as SceneChangeTrigger
-		if trigger == null or scene == null or not scene.is_ancestor_of(trigger):
-			continue
-		# Locked pillars have real destinations, but only open passages need preloading.
-		if not trigger.enabled:
-			continue
-		var path := trigger.destination_scene
+	for path: String in _get_neighbor_paths(scene):
 		if path.is_empty() or wanted.has(path) or path == scene.scene_file_path:
 			continue
 		if ResourceLoader.exists(path, "PackedScene"):
@@ -562,6 +727,41 @@ func _preload_neighbors() -> void:
 		if ResourceLoader.load_threaded_request(path, "PackedScene") == OK:
 			_neighbor_requests.append(path)
 	set_process(not _neighbor_requests.is_empty())
+
+
+## Compiles the shaders of Foxy's and this room's enemy effects while the screen is covered.
+func _warm_up_enemy_effects(scene_path: String) -> void:
+	var warmup := load(EFFECT_WARMUP_PATH) as GDScript
+	var pending: Array = warmup.find_pending(scene_path, get_tree().current_scene)
+	if pending.is_empty() or not is_instance_valid(player):
+		return
+	# Compiling can take long even within one area, so say that the game is loading.
+	if OS.has_feature(WEB_FEATURE):
+		_loading_screen.reveal()
+		var fade := get_tree().create_timer(
+			VoyageLoadingScreen.REVEAL_FADE_SECONDS, true, false, true
+		)
+		await fade.timeout
+	await warmup.prepare(get_tree().current_scene, pending, player)
+
+
+func _can_load_in_background() -> bool:
+	return OS.has_feature(THREADS_FEATURE)
+
+
+## A room lists every exit it was built with, so one that is locked or sealed on arrival is
+## already loaded when it opens. Other triggers count only while enabled.
+func _get_neighbor_paths(scene: Node) -> Array[String]:
+	var paths: Array[String] = []
+	if scene == null:
+		return paths
+	if scene.has_method(&"get_exit_destinations"):
+		paths.append_array(scene.get_exit_destinations())
+	for node: Node in get_tree().get_nodes_in_group("scene_change_triggers"):
+		var trigger := node as SceneChangeTrigger
+		if trigger != null and trigger.enabled and scene.is_ancestor_of(trigger):
+			paths.append(trigger.destination_scene)
+	return paths
 
 
 func _prepare_arrival_render(frame_count: int = 2) -> void:

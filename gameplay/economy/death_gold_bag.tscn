@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://gameplay/inventory/item_pickup.tscn" id="base"]
+[ext_resource type="Script" path="res://gameplay/economy/death_gold_bag.gd" id="script"]
+
+[node name="LostGoldBag" instance=ExtResource("base")]
+script = ExtResource("script")
+icon_size_meters = 1.4
+float_height = 0.05
+bob_height = 0.12

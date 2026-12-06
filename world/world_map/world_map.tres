@@ -59,6 +59,7 @@ rooms = Array[ExtResource("2_imd3g")]([SubResource("Resource_sv6s8"), SubResourc
 [sub_resource type="Resource" id="Resource_2wtv7"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_00.tscn"
+display_name = "Campfire Landing"
 safe_room = true
 exits = Dictionary[int, String]({
 1: "res://world/biomes/coral_valley/map/room_01.tscn",
@@ -68,6 +69,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_qj3ma"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_01.tscn"
+display_name = "First Tide Shore"
 cell = Vector2i(2, 0)
 exits = Dictionary[int, String]({
 0: "res://world/biomes/coral_valley/map/room_09.tscn",
@@ -78,6 +80,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_m8pfc"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_02.tscn"
+display_name = "Ambush Flats"
 cell = Vector2i(4, 0)
 exits = Dictionary[int, String]({
 1: "res://world/biomes/coral_valley/map/room_03.tscn",
@@ -88,6 +91,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_e7pjb"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_03.tscn"
+display_name = "Twin Dock Bridge"
 cell = Vector2i(6, 0)
 exits = Dictionary[int, String]({
 0: "res://world/biomes/coral_valley/map/room_10.tscn",
@@ -98,6 +102,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_x2dh2"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_04.tscn"
+display_name = "Turning Platforms"
 cell = Vector2i(8, 0)
 exits = Dictionary[int, String]({
 0: "res://world/biomes/coral_valley/map/room_11.tscn",
@@ -109,6 +114,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_2oa1e"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_05.tscn"
+display_name = "Waystone Crossroads"
 cell = Vector2i(10, 0)
 safe_room = true
 exits = Dictionary[int, String]({
@@ -121,6 +127,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_bdk1j"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_06.tscn"
+display_name = "Anchor Strait"
 cell = Vector2i(12, 0)
 exits = Dictionary[int, String]({
 1: "res://world/biomes/coral_valley/map/room_07.tscn",
@@ -130,6 +137,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_5uukc"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_07.tscn"
+display_name = "Last Shore Camp"
 cell = Vector2i(14, 0)
 marker = 1
 safe_room = true
@@ -141,6 +149,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_2nsfp"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_08.tscn"
+display_name = "Blubberbeard's Lair"
 cell = Vector2i(16, 0)
 marker = 4
 exits = Dictionary[int, String]({
@@ -150,6 +159,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_x7ush"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_09.tscn"
+display_name = "Hidden Ferry Cove"
 cell = Vector2i(2, -1)
 exits = Dictionary[int, String]({
 1: "res://world/biomes/coral_valley/map/room_10.tscn",
@@ -159,6 +169,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_w3m6v"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_10.tscn"
+display_name = "Palm Grove Siege"
 cell = Vector2i(6, -1)
 exits = Dictionary[int, String]({
 2: "res://world/biomes/coral_valley/map/room_03.tscn",
@@ -168,6 +179,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_5xr84"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_11.tscn"
+display_name = "Crab Kingdom"
 cell = Vector2i(8, -1)
 exits = Dictionary[int, String]({
 0: "res://world/biomes/coral_valley/map/room_32.tscn",
@@ -178,6 +190,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_ifktn"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_12.tscn"
+display_name = "Bone Hoard"
 cell = Vector2i(9, -1)
 hidden = true
 exits = Dictionary[int, String]({
@@ -187,6 +200,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_1lds4"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_13.tscn"
+display_name = "Drowned Graveyard"
 cell = Vector2i(10, -1)
 exits = Dictionary[int, String]({
 1: "res://world/biomes/coral_valley/map/room_14.tscn",
@@ -196,6 +210,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_7ojkx"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_14.tscn"
+display_name = "Hermit Hollow"
 cell = Vector2i(12, -1)
 exits = Dictionary[int, String]({
 0: "res://world/biomes/coral_valley/map/room_34.tscn",
@@ -206,6 +221,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_imd3g"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_15.tscn"
+display_name = "Obstacle Beach"
 cell = Vector2i(13, -1)
 exits = Dictionary[int, String]({
 1: "res://world/biomes/coral_valley/map/room_16.tscn",
@@ -215,6 +231,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_g0cow"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_16.tscn"
+display_name = "Anchor Wreck"
 cell = Vector2i(14, -1)
 exits = Dictionary[int, String]({
 3: "res://world/biomes/coral_valley/map/room_15.tscn"
@@ -223,6 +240,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_csbnn"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_17.tscn"
+display_name = "Sunken Sandbar"
 cell = Vector2i(4, 1)
 exits = Dictionary[int, String]({
 0: "res://world/biomes/coral_valley/map/room_02.tscn",
@@ -232,6 +250,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_iq32y"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_18.tscn"
+display_name = "Twin Isles"
 cell = Vector2i(5, 1)
 exits = Dictionary[int, String]({
 1: "res://world/biomes/coral_valley/map/room_25.tscn",
@@ -241,6 +260,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_sutvc"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_19.tscn"
+display_name = "Black Market"
 cell = Vector2i(8, 1)
 marker = 3
 exits = Dictionary[int, String]({
@@ -252,6 +272,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_fv0e8"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_20.tscn"
+display_name = "Sunken Reef"
 cell = Vector2i(9, 1)
 hidden = true
 exits = Dictionary[int, String]({
@@ -261,6 +282,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_okd46"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_21.tscn"
+display_name = "Mooring Post Beach"
 cell = Vector2i(10, 1)
 exits = Dictionary[int, String]({
 0: "res://world/biomes/coral_valley/map/room_05.tscn",
@@ -271,6 +293,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_sjb4i"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_22.tscn"
+display_name = "Tide Dam"
 cell = Vector2i(11, 1)
 exits = Dictionary[int, String]({
 1: "res://world/biomes/coral_valley/map/room_23.tscn",
@@ -280,6 +303,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_8yrdl"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_23.tscn"
+display_name = "Clockwork Tides"
 cell = Vector2i(12, 1)
 exits = Dictionary[int, String]({
 1: "res://world/biomes/coral_valley/map/room_24.tscn",
@@ -290,6 +314,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_7fk3r"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_24.tscn"
+display_name = "Shattered Isle"
 cell = Vector2i(14, 1)
 hidden = true
 exits = Dictionary[int, String]({
@@ -299,6 +324,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="expedition_25"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_25.tscn"
+display_name = "Flotsam Outpost"
 cell = Vector2i(6, 3)
 exits = Dictionary[int, String]({
 1: "res://world/biomes/coral_valley/map/room_26.tscn",
@@ -308,6 +334,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="expedition_26"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_26.tscn"
+display_name = "Twin Fang Ferry"
 cell = Vector2i(8, 3)
 exits = Dictionary[int, String]({
 0: "res://world/biomes/coral_valley/map/room_27.tscn",
@@ -318,6 +345,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="expedition_27"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_27.tscn"
+display_name = "First Strike Shore"
 cell = Vector2i(8, 2)
 exits = Dictionary[int, String]({
 0: "res://world/biomes/coral_valley/map/room_19.tscn",
@@ -327,7 +355,9 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="expedition_28"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_28.tscn"
+display_name = "Thunderrod Redoubt"
 cell = Vector2i(9, 3)
+safe_after_flag = &"coral_valley_room_28_siege_cleared"
 exits = Dictionary[int, String]({
 1: "res://world/biomes/coral_valley/map/room_29.tscn",
 3: "res://world/biomes/coral_valley/map/room_26.tscn"
@@ -336,6 +366,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="expedition_29"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_29.tscn"
+display_name = "Stormbound Raft"
 cell = Vector2i(10, 3)
 exits = Dictionary[int, String]({
 0: "res://world/biomes/coral_valley/map/room_21.tscn",
@@ -346,6 +377,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="expedition_30"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_30.tscn"
+display_name = "Crossfire Cargo Beach"
 cell = Vector2i(11, 3)
 exits = Dictionary[int, String]({
 1: "res://world/biomes/coral_valley/map/room_31.tscn",
@@ -355,6 +387,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="expedition_31"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_31.tscn"
+display_name = "Eye of the Storm"
 cell = Vector2i(12, 3)
 exits = Dictionary[int, String]({
 0: "res://world/biomes/coral_valley/map/room_23.tscn",
@@ -364,6 +397,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="expedition_32"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_32.tscn"
+display_name = "Prison Yard"
 cell = Vector2i(8, -2)
 exits = Dictionary[int, String]({
 1: "res://world/biomes/coral_valley/map/room_33.tscn",
@@ -373,6 +407,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="expedition_33"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_33.tscn"
+display_name = "The Prison Forge"
 cell = Vector2i(10, -2)
 marker = 2
 exits = Dictionary[int, String]({
@@ -383,6 +418,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="expedition_34"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_34.tscn"
+display_name = "Slag Beach"
 cell = Vector2i(12, -2)
 exits = Dictionary[int, String]({
 2: "res://world/biomes/coral_valley/map/room_14.tscn",

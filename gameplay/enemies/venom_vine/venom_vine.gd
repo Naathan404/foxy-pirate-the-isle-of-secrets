@@ -12,6 +12,8 @@ const ACTIVE_TEXTURE := preload(
 	"res://assets/sprites/enemies/venom_vine/venom_vine_active_sheet.png"
 )
 const BURROW_TEXTURE := preload("res://assets/sprites/enemies/venom_vine/venom_vine_burrow.png")
+const SPIT_SOUND := preload("res://assets/audio/enemies/venom_attack.wav")
+const SPIT_VOLUME_DB := -13.0
 
 const AGITATION_DECAY_PER_SECOND := 0.12
 const AGITATION_PER_HIT := 0.35
@@ -687,6 +689,9 @@ func fire_shot_at(landing_target: Vector3, custom_pool_config: Dictionary = {}) 
 	_active_projectiles = _active_projectiles.filter(func(p): return is_instance_valid(p))
 	_active_projectiles.append(proj)
 	parent.add_child(proj)
+	get_node("/root/AudioManager").play_sfx_3d(
+		SPIT_SOUND, spawn_pos, SPIT_VOLUME_DB, randf_range(0.94, 1.06)
+	)
 	_spawn_muzzle_flash()
 
 

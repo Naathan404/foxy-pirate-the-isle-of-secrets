@@ -1,5 +1,10 @@
 # Pico — mở đầu New Game
 
+Pico cũng có một bài học sau lần chết đầu tiên ngoài tutorial: bay tới Foxy ở lửa
+trại và giải thích mất 50% vàng, thu hồi túi vàng, cùng nguy cơ mất túi cũ khi chết
+tiếp. Bài học dùng cờ save `pico_death_taught`; xem
+[chết và thu hồi túi vàng](../economy/death_gold_recovery.md).
+
 New Game từ menu đi tới `res://world/biomes/tutorial/wake_shore.tscn`
 (Wreckwake Shore), không đi thẳng tới Castaway Cove. Continue vẫn dùng save
 hiện tại. Scene này dùng nền, cầu tàu, cây, đá, thuyền và gỗ cùng bộ Coral Valley,
@@ -7,7 +12,11 @@ với ánh sáng bình minh lạnh và biển tối; không có quái hay sát t
 
 ## Luồng bài học
 
-1. Sau Voyage Loading Screen: màn đen, hai lần hé mắt/chớp mắt, hình mờ rồi rõ.
+1. Sau Voyage Loading Screen: mắt vẫn nhắm, Foxy tự thoại bốn câu về cái lạnh,
+   ký ức bão/đắm tàu và cát dưới tay. Chữ trắng hiện dần, căn giữa ở 28% chiều cao
+   màn hình, từng chữ dao động nhẹ trên nền mắt nhắm; không có khung thoại, tên hay
+   icon tiếp tục. Bấm chuột trái, Space hoặc Enter để đọc tiếp. Chỉ sau khi
+   kết thúc câu cuối mới bắt đầu hai lần hé mắt/chớp mắt, hình mờ rồi rõ.
    Foxy đứng yên, còn 1 HP, không có vàng/vật phẩm/vũ khí/Charm; hiệu ứng low-health
    là hiệu ứng HUD đang có của Player.
 2. Pico bay tới, hạ cánh xuống nền, tự giới thiệu và kể việc tìm thấy Foxy trong xác tàu dạt bờ.
@@ -74,10 +83,29 @@ mỗi scene tự đọc flag để biết mình đang ở bước nào.
 - Grove chỉ có Pico ở bước 11–12. Sau `pico_cove_completed` cả hai scene bỏ Pico và guide.
 - Danh sách điểm dừng nằm ở `PicoPerches` trong mỗi scene; danh sách công trình và câu thoại
   của đoạn tour là `tour_stops` của `PicoCoveGuide` (các `BuildingSite`); câu thoại nằm trong hằng `TOUR_LINES` của script, tra theo cờ công trình.
+- Cuối tour công trình, Pico bay tới lối vào chợ đen ở đường Tây, camera lia theo;
+  Pico chỉ rõ đây là đường tới Silas, nơi bán nguyên liệu dư và mua vật tư/Charm bằng
+  vàng. Camera trở lại Foxy rồi mới chạy thoại kết thúc tour. Export
+  `black_market_entrance` trỏ trực tiếp tới `WestRoad/SilasTentEntrance`, nên điểm
+  giới thiệu đi theo vị trí cổng thật; không tự chuyển phòng hoặc bắt mua hàng.
 - Công thức trụ đọc thẳng từ `data/buildings/water_pillar.tres`; đổi công thức thì Grove phải
   đổi số tài nguyên tương ứng (xem [Bố cục Hub](../../world/hub_layout.md)).
 - Save v3 trở về trước (trước khi Tide Pillar phải sửa) được migration cấp `built.water_pillar`
   và `pico_cove_completed`, nên người chơi cũ không bị khóa khỏi Coral Valley.
+
+### Mũi tên chỉ đường
+
+`PathGuideArrow` (`gameplay/npcs/pico/path_guide_arrow.gd`) vẽ ba chữ V phát sáng nằm
+trên đất, sáng lần lượt theo hướng cần đi (trục -Z của node). Hai mũi tên ở
+`GuideArrows` trong `castaway_cove.tscn`:
+
+- `GrovePathArrow`: trên lối xuống Castaway Grove, chỉ hiện ở bước 11 (Gather materials).
+  `PicoCoveGuide` bật/tắt qua export `grove_arrow`.
+- `CoralValleyArrow`: trên đường Đông, hiện khi có cờ `pico_cove_completed` và tắt hẳn
+  sau lần đầu vào `coral_valley/map/room_00.tscn` (đọc `map_progress`, nên đúng cả sau
+  Continue). Cấu hình bằng `unlock_flag` và `destination_scene`.
+
+Dời hoặc xoay node để đổi vị trí và hướng; màu, nhịp nhấp nháy là hằng số trong script.
 
 ### Bài bản đồ sau trận đầu Coral Valley
 
@@ -92,7 +120,7 @@ mỗi scene tự đọc flag để biết mình đang ở bước nào.
 2. Pico bay tới, đáp bên Foxy và giải thích bản đồ: phím M (icon cùng bộ phím hướng dẫn),
    chọn Coral Valley, xem vị trí/phòng đã khám phá, zoom bằng con lăn và kéo để xem.
    Chờ người chơi thực sự mở rồi đóng bản đồ; trong bước này chỉ cho phép thao tác bản đồ.
-3. Pico ném lần lượt **3 Small Healing Potion và 1 Small Stamina Potion**. Bình được thêm
+3. Pico ném lần lượt **3 Healing Potion và 1 Stamina Potion**. Bình được thêm
    vào túi và hiện thông báo nhặt đồ; phần vượt sức chứa trở thành pickup trên cát cạnh
    Foxy, không tự tăng sức chứa bình.
 4. Pico gợi ý một sinh vật lớn đang ẩn mình thống trị Coral Valley, nhắc chuẩn bị tiếp tế
@@ -124,8 +152,15 @@ Khi Foxy đi vào vùng bảng che trên màn hình, bảng mờ còn 30%. Thẻ
 
 ## Cấu trúc và giới hạn
 
+Ảnh phím/chuột và đổi tag `[key=...]` nằm ở `ui/shared/input_icons.gd`.
+`pico_tutorial_ui.gd` gọi `with_key_images()` với chiều cao 30 px; theme, giấy thoại,
+bảng tên và icon tiếp tục lấy từ `ui/shared/ui_styles.gd`. Các bài hướng dẫn tiếp
+tục dùng chung UI này, không cần khai báo lại tài nguyên.
+
 - `gameplay/npcs/pico/pico_tutorial.gd`: tiến trình, tặng đồ, điều kiện hoàn tất,
   nhắc lại và dẫn đường. Chỉnh khoảng cách/thời gian ở các hằng đầu file.
+- `gameplay/ui/dialogue_typing_sound.gd`: tiếng gõ chữ khi lời Pico đang chạy, dùng cùng bộ
+  âm và âm lượng với textbox Dialogic của các NPC khác; bỏ qua câu thì ngừng kêu.
 - `gameplay/npcs/pico/pico_tutorial_ui.gd`: dùng theme Inventory, paper và
   nameplate của hội thoại hiện tại, cùng icon chuột trái của HUD.
 - `gameplay/npcs/pico/pico.tscn`: sprite Pico dùng lại được, có bay và idle.
@@ -225,6 +260,11 @@ tối và ký hiệu đỏ; chữ trong SVG được vẽ bằng path để Godo
 Khi thêm lời thoại có token, giữ cách viết hoa/thường như các ví dụ trên.
 
 ## Tư thế, nói chuyện và bay của Pico
+
+Hình Pico xoay đủ theo góc camera, chân vẫn neo tại điểm đậu. Shader chung
+`world/effects/camera_facing_art.gdshader` tính depth theo mặt phẳng đứng qua chân,
+để hình nghiêng không xuyên hoặc cắt ngang công trình và nhân vật ở cạnh nhau.
+Ở Cove, Pico đáp hơi phía trước Foxy (`PLAYER_PERCH_OFFSET`).
 
 `pico_ground_sheet.png` gồm hai ô bằng nhau: đậu gấp cánh/mỏ đóng và đậu/mỏ mở.
 `pico_wing_sheet.png` gồm cánh lên/cánh xuống với chân co. UI phát

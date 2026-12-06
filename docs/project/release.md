@@ -50,6 +50,35 @@ checkout của runner rồi import lại:
 
 - Ảnh lossless đổi sang WebP lossy (chất lượng 0,85), trừ distance field `*_shore.png`.
 - Ảnh Basis Universal bật RDO.
+- Icon lớn (item, vũ khí, bản vẽ, kỹ năng, một số charm) giới hạn cạnh dài 512 px để giảm
+  bộ nhớ GPU. Danh sách nằm trong `SIZE_LIMITED_PATHS`; chỉ thêm ảnh mà kích thước trên màn
+  hình không phụ thuộc số pixel của ảnh.
+
+Trên Web, WebGL mất 11–15 giây để biên dịch shader hạt có turbulence ở lần dùng đầu. Hạt
+dùng script [`WebTurbulenceParticles`](../../world/effects/web_turbulence_particles.gd)
+(hoặc gọi `use_cheap_motion_on_web()` khi tạo bằng code) sẽ thay turbulence bằng gia tốc
+tiếp tuyến ngẫu nhiên khi chạy trên Web; nền tảng khác giữ turbulence. Không dùng cho hiệu
+ứng mà turbulence giữ hình dạng có ý nghĩa gameplay, ví dụ luồng bào tử Mushroom.
+
+Khi vào phòng thuộc `world/biomes/`, `GameManager` vẽ sẵn các particle đang chờ trên Foxy và
+hiệu ứng của những quái mà
+scene phòng tham chiếu tới, sau màn loading, bằng
+[`enemy_effect_warmup.gd`](../../gameplay/enemies/enemy_effect_warmup.gd). Mỗi nhóm hiệu ứng
+chỉ vẽ một lần mỗi phiên chơi. Khi thêm quái có particle hoặc material mới, đăng ký scene
+quái trong `ENEMY_EFFECTS` và hiệu ứng của nó trong file này, nếu không lần đầu giao chiến
+trên Web sẽ khựng. Warmup gỡ script của hiệu ứng trước khi đưa vào phòng.
+
+Với vật phá được (`DestructibleProp`), warmup còn vẽ sẵn khói, mảnh vỡ và hiệu ứng nháy
+trắng, và đọc trước alpha của sprite để lần phá đầu không phải giải nén ảnh (kết quả được
+nhớ trong `DestructibleFragments`). Prop mới cần có `fragment_source` là Sprite3D; prop dùng
+scene khói hoặc shader riêng thì đăng ký thêm trong `Effect.DESTRUCTIBLES`.
+
+Cả hai preset `Windows Desktop` và `Web` dùng chung một `exclude_filter` để loại khỏi bản
+export `test/`, `scripts/`, `world/tests/`, asset không còn được tham chiếu và nội dung
+legacy từ bản prototype không nằm trong luồng chơi chính (phòng mẫu cũ, gimmick bùn và
+cây đầm lầy chưa dùng, ảnh bàn đá hub chưa dùng). Giữ hai preset
+cùng danh sách. Khi bắt đầu dùng một file trong danh sách đó, hãy bỏ nó khỏi filter, nếu
+không bản build sẽ thiếu resource.
 
 Repo và bản Windows giữ thiết lập gốc. Muốn tự build Web ở máy, chạy script trên một
 bản sao project, không chạy trên repo đang làm việc. File `foxy_pirate_web.zip` trong

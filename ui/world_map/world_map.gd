@@ -6,6 +6,10 @@ extends CanvasLayer
 
 enum Phase { CLOSED, OPENING, WORLD, ZOOMING, BIOME, CLOSING }
 
+const OBJECTIVE_NOTE := preload("res://ui/world_map/world_map_objectives.gd")
+const OPEN_SOUND := preload("res://assets/audio/ui/map_open.wav")
+const CLOSE_SOUND := preload("res://assets/audio/ui/map_close.wav")
+const PAPER_VOLUME_DB := -12.0
 const TOGGLE_ACTION := &"open_world_map"
 const CANCEL_ACTION := &"ui_cancel"
 const ACCEPT_ACTION := &"ui_accept"
@@ -38,6 +42,7 @@ var _phase: Phase = Phase.CLOSED
 var _previous_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _tween: Tween
 var _shake_tween: Tween
+var _objective_note: OBJECTIVE_NOTE
 
 @onready var _root: Control = %Root
 @onready var _background: TextureRect = %Background
@@ -46,6 +51,7 @@ var _shake_tween: Tween
 @onready var _title: Label = %Title
 @onready var _subtitle: Label = %Subtitle
 @onready var _hint: HFlowContainer = %Hint
+@onready var _audio := get_node("/root/AudioManager")
 
 
 func _ready() -> void:
@@ -54,6 +60,8 @@ func _ready() -> void:
 	_canvas.biome_hovered.connect(_on_biome_hovered)
 	_canvas.biome_pressed.connect(_on_biome_pressed)
 	_canvas.back_pressed.connect(_go_back)
+	_objective_note = OBJECTIVE_NOTE.new()
+	_content.add_child(_objective_note)
 
 
 # Unhandled, like the pause menu: panels that consume a key first keep it.
@@ -85,6 +93,18 @@ func is_open() -> bool:
 	return _phase != Phase.CLOSED
 
 
+## Opens the chart, dives into the room's biome and rings the room.
+func show_room(scene_path: String) -> bool:
+	if _phase != Phase.CLOSED or not _open():
+		return false
+	for index in _canvas.world_map.biomes.size():
+		if _canvas.world_map.biomes[index].find_room(scene_path) != null:
+			_canvas.highlight_room = scene_path
+			_tween.chain().tween_callback(_enter_biome.bind(index))
+			break
+	return true
+
+
 func _handle_open_input(event: InputEvent) -> bool:
 	if event.is_action_pressed(TOGGLE_ACTION):
 		_close()
@@ -111,8 +131,10 @@ func _open() -> bool:
 	var manager := get_node("/root/GameManager")
 	if _canvas.world_map == null or not manager.enter_world_map():
 		return false
+	_audio.play_ui(OPEN_SOUND, PAPER_VOLUME_DB)
 	_previous_mouse_mode = Input.mouse_mode
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_objective_note.refresh()
 	_canvas.show_progress(manager.map_progress, _unlocked_biomes(manager))
 	_canvas.zoom_progress = 0.0
 	_canvas.zoom_index = WorldMapCanvas.NO_BIOME
@@ -134,6 +156,7 @@ func _open() -> bool:
 
 func _close() -> void:
 	_phase = Phase.CLOSING
+	_audio.play_ui(CLOSE_SOUND, PAPER_VOLUME_DB)
 	_kill_tweens()
 	_tween = _create_tween()
 	var ink := _tween.tween_method(
@@ -146,6 +169,7 @@ func _close() -> void:
 
 func _finish_close() -> void:
 	_root.hide()
+	_canvas.highlight_room = ""
 	_phase = Phase.CLOSED
 	Input.mouse_mode = _previous_mouse_mode
 	get_node("/root/GameManager").exit_world_map()
@@ -155,6 +179,7 @@ func _finish_close() -> void:
 func _go_back() -> void:
 	match _phase:
 		Phase.BIOME:
+			_audio.play_menu_cue(_audio.MenuCue.BACK)
 			_zoom_to(0.0, Phase.WORLD)
 			_show_world_header()
 		Phase.WORLD:
@@ -170,6 +195,7 @@ func _enter_biome(index: int) -> void:
 		return
 	_canvas.focused_index = index
 	_canvas.zoom_index = index
+	_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
 	_zoom_to(1.0, Phase.BIOME)
 	_show_biome_header(index)
 
@@ -209,6 +235,7 @@ func _focus(index: int) -> void:
 	if index == _canvas.focused_index:
 		return
 	_canvas.focused_index = index
+	_audio.play_menu_cue(_audio.MenuCue.FOCUS)
 	InventoryMenuFx.pop(_title)
 	_show_world_header()
 
@@ -269,6 +296,7 @@ func _unlocked_biomes(manager: Node) -> Dictionary[StringName, bool]:
 func _shake_denied() -> void:
 	if _shake_tween != null and _shake_tween.is_valid():
 		return
+	_audio.play_menu_cue(_audio.MenuCue.ERROR)
 	_shake_tween = _create_tween()
 	_shake_tween.tween_method(_apply_shake, 0.0, 1.0, denied_shake_seconds)
 

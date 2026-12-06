@@ -8,13 +8,12 @@
 [ext_resource type="PackedScene" uid="uid://dm08r13abppf3" path="res://world/gimmick/flat_tide/flat_tide.tscn" id="flat_tide"]
 [ext_resource type="Shader" uid="uid://xgawwnrr4b35" path="res://world/biomes/coral_valley/effects/coral_grade.gdshader" id="grade_shader"]
 [ext_resource type="PackedScene" uid="uid://d3nieqgwtt6j5" path="res://world/biomes/coral_valley/objects/grapple_post.tscn" id="grapple_post"]
+[ext_resource type="Script" uid="uid://c78nvnoj0c1u1" path="res://world/gimmick/storm/storm_director.gd" id="gx_director"]
+[ext_resource type="Resource" path="res://world/gimmick/storm/profiles/water_geyser_narrow.tres" id="gx_profile"]
 [ext_resource type="Shader" uid="uid://btxo4dd57xuff" path="res://world/biomes/coral_valley/ground/coral_lagoon.gdshader" id="lagoon_shader"]
 [ext_resource type="PackedScene" uid="uid://ktoiqjrku7u8" path="res://world/biomes/coral_valley/objects/beach_coral_pink.tscn" id="lm_beach_coral_pink"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/shell.tscn" id="lm_shell"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/stone.tscn" id="lm_stone"]
-[ext_resource type="Texture2D" uid="uid://gy64enjv88tx" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_left.png" id="pier_left"]
-[ext_resource type="Texture2D" uid="uid://cvcfgrq3fwe6v" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_right.png" id="pier_right"]
-[ext_resource type="Texture2D" uid="uid://bngtxgnf4td5u" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_up.png" id="pier_up"]
 [ext_resource type="Script" uid="uid://8qmlqprmf5fg" path="res://world/biomes/coral_valley/objects/random_props.gd" id="random_props"]
 [ext_resource type="Shader" uid="uid://corjgk1dfjdvh" path="res://world/biomes/coral_valley/ground/coral_sand_ground.gdshader" id="sand_shader"]
 [ext_resource type="Texture2D" uid="uid://byukyvvacs75e" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_06_ground.png" id="sand_texture"]
@@ -24,7 +23,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
 [ext_resource type="Texture2D" uid="uid://3o573th8h104" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_06_shore.png" id="shore_texture"]
 
-[sub_resource type="Environment" id="Environment_7fokh"]
+[sub_resource type="Environment" id="Environment_8c67k"]
 resource_local_to_scene = true
 background_mode = 1
 background_color = Color(0.02, 0.07, 0.11, 1)
@@ -48,7 +47,7 @@ height = 256
 noise = SubResource("FastNoiseLite_water")
 seamless = true
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_f5d45"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7o1t4"]
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("lagoon_shader")
@@ -79,56 +78,56 @@ shader_parameter/rock_color = Color(0.3, 0.27, 0.32, 1)
 shader_parameter/rock_light_color = Color(0.56, 0.5, 0.53, 1)
 shader_parameter/rock_ink_color = Color(0.21, 0.13, 0.15, 1)
 
-[sub_resource type="QuadMesh" id="QuadMesh_bx1al"]
+[sub_resource type="QuadMesh" id="QuadMesh_7fokh"]
 resource_local_to_scene = true
-material = SubResource("ShaderMaterial_f5d45")
+material = SubResource("ShaderMaterial_7o1t4")
 size = Vector2(400, 400)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_f5d45"]
+resource_local_to_scene = true
+size = Vector3(3.1524658, 1, 12.923569)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bx1al"]
+resource_local_to_scene = true
+size = Vector3(9.011322, 1, 2.2593918)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_uhxcq"]
 resource_local_to_scene = true
-size = Vector3(3.1524658, 1, 12.923569)
+size = Vector3(4, 2, 0.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_rl2ss"]
 resource_local_to_scene = true
-size = Vector3(9.011322, 1, 2.2593918)
+size = Vector3(3.1524658, 1, 12.923569)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_47anr"]
 resource_local_to_scene = true
-size = Vector3(4, 2, 0.5)
+size = Vector3(9.011322, 1, 2.2593918)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_tiafh"]
 resource_local_to_scene = true
-size = Vector3(3.1524658, 1, 12.923569)
+size = Vector3(4, 2, 0.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_xy68u"]
 resource_local_to_scene = true
-size = Vector3(9.011322, 1, 2.2593918)
+size = Vector3(3.1524658, 1, 12.923569)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_akwt1"]
 resource_local_to_scene = true
-size = Vector3(4, 2, 0.5)
+size = Vector3(9.011322, 1, 2.2593918)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_kp7t3"]
 resource_local_to_scene = true
-size = Vector3(3.1524658, 1, 12.923569)
+size = Vector3(0.5, 2, 4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_7j0j5"]
 resource_local_to_scene = true
-size = Vector3(9.011322, 1, 2.2593918)
+size = Vector3(3.1524658, 1, 12.923569)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_spowk"]
 resource_local_to_scene = true
-size = Vector3(0.5, 2, 4)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_11jva"]
-resource_local_to_scene = true
-size = Vector3(3.1524658, 1, 12.923569)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_gdxge"]
-resource_local_to_scene = true
 size = Vector3(9.011322, 1, 2.2593918)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_v0nm0"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_11jva"]
 resource_local_to_scene = true
 size = Vector3(0.5, 2, 4)
 
@@ -153,7 +152,7 @@ points = PackedVector3Array(-2.65, 0.21, -11.375, -2.65, -0.6, -11.375, -2.65, 0
 [sub_resource type="ConvexPolygonShape3D" id="SplitIsland_East"]
 points = PackedVector3Array(6.95, 0.21, -14.375, 6.95, -0.6, -14.375, 6.95, 0.21, -14.584, 6.95, -0.6, -14.584, 6.981, 0.21, -14.677, 6.981, -0.6, -14.677, 7.023, 0.21, -14.72, 7.023, -0.6, -14.72, 7.115, 0.21, -14.75, 7.115, -0.6, -14.75, 7.325, 0.21, -14.75, 7.325, -0.6, -14.75, 7.625, 0.21, -14.75, 7.625, -0.6, -14.75, 7.975, 0.21, -14.75, 7.975, -0.6, -14.75, 8.375, 0.21, -14.75, 8.375, -0.6, -14.75, 8.825, 0.21, -14.75, 8.825, -0.6, -14.75, 9.225, 0.21, -14.75, 9.225, -0.6, -14.75, 9.575, 0.21, -14.75, 9.575, -0.6, -14.75, 9.875, 0.21, -14.75, 9.875, -0.6, -14.75, 10.098, 0.21, -14.75, 10.098, -0.6, -14.75, 10.271, 0.21, -14.713, 10.271, -0.6, -14.713, 10.42, 0.21, -14.642, 10.42, -0.6, -14.642, 10.555, 0.21, -14.53, 10.555, -0.6, -14.53, 10.696, 0.21, -14.356, 10.696, -0.6, -14.356, 10.935, 0.21, -14.057, 10.935, -0.6, -14.057, 11.257, 0.21, -13.655, 11.257, -0.6, -13.655, 11.661, 0.21, -13.149, 11.661, -0.6, -13.149, 12.149, 0.21, -12.539, 12.149, -0.6, -12.539, 12.553, 0.21, -12.033, 12.553, -0.6, -12.033, 12.875, 0.21, -11.631, 12.875, -0.6, -11.631, 13.114, 0.21, -11.332, 13.114, -0.6, -11.332, 13.258, 0.21, -11.153, 13.258, -0.6, -11.153, 13.354, 0.21, -10.981, 13.354, -0.6, -10.981, 13.418, 0.21, -10.799, 13.418, -0.6, -10.799, 13.45, 0.21, -10.604, 13.45, -0.6, -10.604, 13.45, 0.21, -10.375, 13.45, -0.6, -10.375, 13.45, 0.21, -8.875, 13.45, -0.6, -8.875, 13.45, 0.21, -6.125, 13.45, -0.6, -6.125, 13.45, 0.21, -2.125, 13.45, -0.6, -2.125, 13.45, 0.21, 3.125, 13.45, -0.6, 3.125, 13.45, 0.21, 7.125, 13.45, -0.6, 7.125, 13.45, 0.21, 9.875, 13.45, -0.6, 9.875, 13.45, 0.21, 11.375, 13.45, -0.6, 11.375, 13.45, 0.21, 11.602, 13.45, -0.6, 11.602, 13.416, 0.21, 11.789, 13.416, -0.6, 11.789, 13.349, 0.21, 11.959, 13.349, -0.6, 11.959, 13.245, 0.21, 12.118, 13.245, -0.6, 12.118, 13.09, 0.21, 12.284, 13.09, -0.6, 12.284, 12.847, 0.21, 12.542, 12.847, -0.6, 12.542, 12.533, 0.21, 12.876, 12.533, -0.6, 12.876, 12.147, 0.21, 13.286, 12.147, -0.6, 13.286, 11.689, 0.21, 13.772, 11.689, -0.6, 13.772, 11.303, 0.21, 14.182, 11.303, -0.6, 14.182, 10.989, 0.21, 14.516, 10.989, -0.6, 14.516, 10.746, 0.21, 14.774, 10.746, -0.6, 14.774, 10.592, 0.21, 14.938, 10.592, -0.6, 14.938, 10.442, 0.21, 15.044, 10.442, -0.6, 15.044, 10.28, 0.21, 15.115, 10.28, -0.6, 15.115, 10.101, 0.21, 15.15, 10.101, -0.6, 15.15, 9.875, 0.21, 15.15, 9.875, -0.6, 15.15, 9.575, 0.21, 15.15, 9.575, -0.6, 15.15, 9.225, 0.21, 15.15, 9.225, -0.6, 15.15, 8.825, 0.21, 15.15, 8.825, -0.6, 15.15, 8.375, 0.21, 15.15, 8.375, -0.6, 15.15, 7.975, 0.21, 15.15, 7.975, -0.6, 15.15, 7.625, 0.21, 15.15, 7.625, -0.6, 15.15, 7.325, 0.21, 15.15, 7.325, -0.6, 15.15, 7.115, 0.21, 15.15, 7.115, -0.6, 15.15, 7.023, 0.21, 15.119, 7.023, -0.6, 15.119, 6.981, 0.21, 15.078, 6.981, -0.6, 15.078, 6.95, 0.21, 14.984, 6.95, -0.6, 14.984, 6.95, 0.21, 14.775, 6.95, -0.6, 14.775, 6.95, 0.21, 12.812, 6.95, -0.6, 12.812, 6.95, 0.21, 9.138, 6.95, -0.6, 9.138, 6.95, 0.21, 3.75, 6.95, -0.6, 3.75, 6.95, 0.21, -3.35, 6.95, -0.6, -3.35, 6.95, 0.21, -8.738, 6.95, -0.6, -8.738, 6.95, 0.21, -12.412, 6.95, -0.6, -12.412)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_ftfgs"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gdxge"]
 resource_local_to_scene = true
 shader = ExtResource("grade_shader")
 shader_parameter/exposure = 1.0
@@ -170,7 +169,7 @@ right_destination_scene = "res://world/biomes/coral_valley/map/room_07.tscn"
 left_destination_scene = "res://world/biomes/coral_valley/map/room_05.tscn"
 
 [node name="WorldEnvironment" parent="General" parent_id_path=PackedInt32Array(461960862) index="0" unique_id=212262502]
-environment = SubResource("Environment_7fokh")
+environment = SubResource("Environment_8c67k")
 
 [node name="DirectionalLight3D" parent="General" parent_id_path=PackedInt32Array(461960862) index="1" unique_id=1545493744]
 transform = Transform3D(0.38176, 0.569032, -0.728328, 0, 0.788011, 0.615661, 0.924261, -0.235035, 0.300831, 0, 14, 12)
@@ -182,17 +181,17 @@ directional_shadow_mode = 0
 directional_shadow_max_distance = 45.0
 
 [node name="VoidSmoke" parent="General" parent_id_path=PackedInt32Array(461960862) index="2" unique_id=593468596]
-mesh = SubResource("QuadMesh_bx1al")
+mesh = SubResource("QuadMesh_7fokh")
 
 [node name="DownPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="0" unique_id=872527392]
 visible = false
 
 [node name="CollisionShape3D" parent="Exits/DownPath/StaticBody3D" parent_id_path=PackedInt32Array(872527392, 2124921856) index="0" unique_id=1059153531]
-shape = SubResource("BoxShape3D_uhxcq")
+shape = SubResource("BoxShape3D_f5d45")
 disabled = true
 
 [node name="CollisionShape3D2" parent="Exits/DownPath/StaticBody3D" parent_id_path=PackedInt32Array(872527392, 2124921856) index="1" unique_id=2046027508]
-shape = SubResource("BoxShape3D_rl2ss")
+shape = SubResource("BoxShape3D_bx1al")
 disabled = true
 
 [node name="SceneChangeTrigger" parent="Exits/DownPath" index="2" unique_id=219025603]
@@ -200,7 +199,7 @@ monitoring = false
 enabled = false
 
 [node name="CollisionShape3D" parent="Exits/DownPath/SceneChangeTrigger" index="0" unique_id=482012259]
-shape = SubResource("BoxShape3D_47anr")
+shape = SubResource("BoxShape3D_uhxcq")
 disabled = true
 
 [node name="UpPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="1" unique_id=505451922]
@@ -209,14 +208,13 @@ visible = false
 [node name="Sprite3D" parent="Exits/UpPath" index="0" unique_id=1887481611]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.116, -0.55)
 shaded = true
-texture = ExtResource("pier_up")
 
 [node name="CollisionShape3D" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="0" unique_id=1059153531]
-shape = SubResource("BoxShape3D_tiafh")
+shape = SubResource("BoxShape3D_rl2ss")
 disabled = true
 
 [node name="CollisionShape3D2" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="1" unique_id=2046027508]
-shape = SubResource("BoxShape3D_xy68u")
+shape = SubResource("BoxShape3D_47anr")
 disabled = true
 
 [node name="SceneChangeTrigger" parent="Exits/UpPath" index="2" unique_id=219025603]
@@ -224,42 +222,40 @@ monitoring = false
 enabled = false
 
 [node name="CollisionShape3D" parent="Exits/UpPath/SceneChangeTrigger" index="0" unique_id=482012259]
-shape = SubResource("BoxShape3D_akwt1")
+shape = SubResource("BoxShape3D_tiafh")
 disabled = true
 
 [node name="Sprite3D" parent="Exits/RightPath" parent_id_path=PackedInt32Array(1048204863) index="0" unique_id=1887481611]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -1, 0.116, 0)
 shaded = true
-texture = ExtResource("pier_right")
 
 [node name="CollisionShape3D" parent="Exits/RightPath/StaticBody3D" parent_id_path=PackedInt32Array(1048204863, 2124921856) index="0" unique_id=1059153531]
-shape = SubResource("BoxShape3D_kp7t3")
+shape = SubResource("BoxShape3D_xy68u")
 
 [node name="CollisionShape3D2" parent="Exits/RightPath/StaticBody3D" parent_id_path=PackedInt32Array(1048204863, 2124921856) index="1" unique_id=2046027508]
-shape = SubResource("BoxShape3D_7j0j5")
+shape = SubResource("BoxShape3D_akwt1")
 
 [node name="SceneChangeTrigger" parent="Exits/RightPath" parent_id_path=PackedInt32Array(1048204863) index="2" unique_id=219025603]
 destination_scene = "res://world/biomes/coral_valley/map/room_07.tscn"
 
 [node name="CollisionShape3D" parent="Exits/RightPath/SceneChangeTrigger" index="0" unique_id=482012259]
-shape = SubResource("BoxShape3D_spowk")
+shape = SubResource("BoxShape3D_kp7t3")
 
 [node name="Sprite3D" parent="Exits/LeftPath" parent_id_path=PackedInt32Array(192273160) index="0" unique_id=1887481611]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 1, 0.116, 0)
 shaded = true
-texture = ExtResource("pier_left")
 
 [node name="CollisionShape3D" parent="Exits/LeftPath/StaticBody3D" parent_id_path=PackedInt32Array(192273160, 2124921856) index="0" unique_id=1059153531]
-shape = SubResource("BoxShape3D_11jva")
+shape = SubResource("BoxShape3D_7j0j5")
 
 [node name="CollisionShape3D2" parent="Exits/LeftPath/StaticBody3D" parent_id_path=PackedInt32Array(192273160, 2124921856) index="1" unique_id=2046027508]
-shape = SubResource("BoxShape3D_gdxge")
+shape = SubResource("BoxShape3D_spowk")
 
 [node name="SceneChangeTrigger" parent="Exits/LeftPath" parent_id_path=PackedInt32Array(192273160) index="2" unique_id=219025603]
 destination_scene = "res://world/biomes/coral_valley/map/room_05.tscn"
 
 [node name="CollisionShape3D" parent="Exits/LeftPath/SceneChangeTrigger" index="0" unique_id=482012259]
-shape = SubResource("BoxShape3D_v0nm0")
+shape = SubResource("BoxShape3D_11jva")
 
 [node name="Sprite3D" parent="Environment/BaseGround" parent_id_path=PackedInt32Array(858705461) index="0" unique_id=516185212]
 transform = Transform3D(0.995455, 0, 0, 0, 0, 1, 0, -1.265182, 0, 0.034864, 0.084, 0.753676)
@@ -287,7 +283,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -1.5)
 [node name="RoomAtmosphere" parent="." index="5" unique_id=1938534569 instance=ExtResource("atmosphere")]
 
 [node name="Vintage" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1938534569, 1300233738) index="0" unique_id=1611482802]
-material = SubResource("ShaderMaterial_ftfgs")
+material = SubResource("ShaderMaterial_gdxge")
 
 [node name="WindAndLeaves" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1938534569, 1300233738) index="1" unique_id=1448896067]
 leaf_count = 14
@@ -327,7 +323,6 @@ ground_shadow = true
 
 [node name="ShellBedCoral" parent="Scenery" index="6" unique_id=1706440103 instance=ExtResource("lm_beach_coral_pink")]
 transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, 12.6, 0, 9.2)
-ground_shadow = true
 
 [node name="PostWest" parent="Scenery" index="7" unique_id=524854400 instance=ExtResource("grapple_post")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.9, 0, -7.812474)
@@ -399,6 +394,16 @@ dash_stun_duration_seconds = 1.6
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3889904, 0.48733616, -6.4284153)
 dash_impact_duration_seconds = 0.84
 dash_stun_duration_seconds = 1.6
+
+[node name="GeyserDirector" type="Node3D" parent="." index="13" unique_id=1734755771]
+editor_description = "The strait's last test: now and then a geyser erupts under Foxy's feet."
+script = ExtResource("gx_director")
+profile = ExtResource("gx_profile")
+initial_delay_seconds = 4.0
+min_interval_seconds = 3.0
+max_interval_seconds = 3.0
+strikes_per_volley = 1
+lead_fraction = 0.0
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

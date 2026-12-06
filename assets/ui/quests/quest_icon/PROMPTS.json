@@ -1,0 +1,55 @@
+{
+  "generator": "Built-in image_gen",
+  "assets": [
+    {
+      "name": "tab_voyage_idle",
+      "source": "C:\\Users\\ADMIN\\.codex\\generated_images\\01a24182-ced7-7860-8b70-0ce6d59db7ce\\exec-3e696c02-333e-480d-be4e-1971a8179ed1.png",
+      "prompt": "Create ONE production game UI inventory tab icon, square transparent PNG. References: image 1 is the existing Journal tab and is the exact style reference; image 2 is the Voyage Log map symbol whose meaning to keep, but redraw better. Draw a simple rolled pirate treasure chart: thick irregular brush-painted frame, slightly flared rolled ends, one small X upper right and 3 little path dots lower left. Single solid muted dusty brown ink #886965, no outlines of another color. Broad confident hand-painted strokes, tiny natural brush edge irregularities, clean negative spaces, same simple flat hand-drawn silhouette vocabulary as the Journal icon, NOT realistic, not shiny, no gold, no shadows, no paper rectangle fill. Center complete icon occupying 78% of square, generous transparent padding, readable at 48 pixels. No text, no labels, no background. Do not include other icons."
+    },
+    {
+      "name": "tab_voyage_active",
+      "source": "C:\\Users\\ADMIN\\.codex\\generated_images\\01a24182-ced7-7860-8b70-0ce6d59db7ce\\exec-15775b0e-2d53-4275-9481-adc6ea4880ce.png",
+      "prompt": "ONE isolated game UI icon on truly transparent background. Match the reference inventory glyph: flat broad hand-painted brush strokes with slight organic edge wear and clean negative spaces. Simple readable silhouette at 32-64px; no photorealism, no bevel, no gradients, no glow, no background, no labels, no text. Center complete symbol in square with 12% clear margin. Only the specified ink color; no colored edge fringes, no stray marks, no drop shadow. Edit the reference treasure-map tab glyph ONLY by changing its dusty brown ink to warm pale parchment #FFE7DF. Preserve identical silhouette, stroke thickness, interior X and three dots, position and transparent padding. This is the selected version of exactly the same icon. Preserve all transparency."
+    },
+    {
+      "name": "quest_main",
+      "source": "C:\\Users\\ADMIN\\.codex\\generated_images\\01a24182-ced7-7860-8b70-0ce6d59db7ce\\exec-8ec8f663-956f-4ff8-b490-b3161afc0aa4.png",
+      "prompt": "ONE isolated game UI icon on truly transparent background. Match the reference inventory glyph: flat broad hand-painted brush strokes with slight organic edge wear and clean negative spaces. Simple readable silhouette at 32-64px; no photorealism, no bevel, no gradients, no glow, no background, no labels, no text. Center complete symbol in square with 12% clear margin. Only the specified ink color; no colored edge fringes, no stray marks, no drop shadow. Draw a bold symmetrical nautical ANCHOR for MAIN QUEST: small circular eye with transparent hole, short crossbar, upright shank, thick curved arms and pointed flukes. Warm ochre gold #E9BC68. Same flat brush-painted icon style as reference treasure-map glyph. No map, only one anchor."
+    },
+    {
+      "name": "quest_side",
+      "source": "C:\\Users\\ADMIN\\.codex\\generated_images\\01a24182-ced7-7860-8b70-0ce6d59db7ce\\exec-de0753a3-2e7d-4e64-82ed-43050695f1e4.png",
+      "prompt": "ONE isolated game UI icon on truly transparent background. Match the reference inventory glyph: flat broad hand-painted brush strokes with slight organic edge wear and clean negative spaces. Simple readable silhouette at 32-64px; no photorealism, no bevel, no gradients, no glow, no background, no labels, no text. Center complete symbol in square with 12% clear margin. Only the specified ink color; no colored edge fringes, no stray marks, no drop shadow. Draw a vertical pirate parchment SCROLL glyph for SIDE QUEST: short rolled ends at top and bottom and three broad short ink bars in its center. Warm pale parchment ink #FFE7DF only. Use negative space to suggest the sheet, with broad flat hand-painted strokes. No filled page rectangle. Same glyph style as reference, only one scroll."
+    },
+    {
+      "name": "quest_rumor",
+      "source": "C:\\Users\\ADMIN\\.codex\\generated_images\\01a24182-ced7-7860-8b70-0ce6d59db7ce\\exec-d23dade6-237c-4556-ae7e-efa3b3477b2c.png",
+      "prompt": "ONE isolated game UI icon on truly transparent background. Match the reference inventory glyph: flat broad hand-painted brush strokes with slight organic edge wear and clean negative spaces. Simple readable silhouette at 32-64px; no photorealism, no bevel, no gradients, no glow, no background, no labels, no text. Center complete symbol in square with 12% clear margin. Only the specified ink color; no colored edge fringes, no stray marks, no drop shadow. Draw a single small corked MESSAGE BOTTLE tilted 22 degrees clockwise, for RUMOR QUEST. Simple sage green #9CBA79 brush-painted bottle outline, broad neck, square rounded body, visible short cork, a tiny curled paper note represented by two horizontal strokes inside. Negative space is transparent; NO liquid, no glass reflections, no lettering. One bold flat silhouette line icon."
+    },
+    {
+      "name": "quest_completed",
+      "source": "C:\\Users\\ADMIN\\.codex\\generated_images\\01a24182-ced7-7860-8b70-0ce6d59db7ce\\exec-9b8f07d0-17ee-40fc-95bc-425dc869526d.png",
+      "prompt": "ONE isolated game UI icon on truly transparent background. Match the reference inventory glyph: flat broad hand-painted brush strokes with slight organic edge wear and clean negative spaces. Simple readable silhouette at 32-64px; no photorealism, no bevel, no gradients, no glow, no background, no labels, no text. Center complete symbol in square with 12% clear margin. Only the specified ink color; no colored edge fringes, no stray marks, no drop shadow. Draw a single COMPLETED QUEST mark: thick slightly irregular circular ring enclosing one bold sweeping checkmark. Dusty muted brown #886965 only. Open negative space between checkmark and circle, check fits clearly inside ring, same broad hand-painted icon style as the reference."
+    },
+    {
+      "name": "step_todo",
+      "source": "C:\\Users\\ADMIN\\.codex\\generated_images\\01a24182-ced7-7860-8b70-0ce6d59db7ce\\exec-60cbca58-bae3-4146-9e83-5c997c4ca37c.png",
+      "prompt": "ONE isolated game UI icon on truly transparent background. Match the reference inventory glyph: flat broad hand-painted brush strokes with slight organic edge wear and clean negative spaces. Simple readable silhouette at 32-64px; no photorealism, no bevel, no gradients, no glow, no background, no labels, no text. Center complete symbol in square with 12% clear margin. Only the specified ink color; no colored edge fringes, no stray marks, no drop shadow. Draw a single EMPTY CHECKBOX for a quest objective still to do. Thick brush-painted imperfect rounded square outline with transparent empty center. Dusty muted brown #886965 only. Straight-on, bold compact stroke, subtle organic edges. No check mark, no other marks, no text."
+    },
+    {
+      "name": "step_done",
+      "source": "C:\\Users\\ADMIN\\.codex\\generated_images\\01a24182-ced7-7860-8b70-0ce6d59db7ce\\exec-1445ed5e-bec3-4b35-b6bd-cc4efe329101.png",
+      "prompt": "ONE isolated game UI icon on truly transparent background. Match the reference inventory glyph: flat broad hand-painted brush strokes with slight organic edge wear and clean negative spaces. Simple readable silhouette at 32-64px; no photorealism, no bevel, no gradients, no glow, no background, no labels, no text. Center complete symbol in square with 12% clear margin. Only the specified ink color; no colored edge fringes, no stray marks, no drop shadow. Draw a single COMPLETED CHECKBOX: thick rounded square outline with a bold sweeping checkmark rising out of its upper right. Sage green #9CBA79 only, broad flat hand-painted strokes, transparent square center and surroundings. Clearly a checkbox not a treasure map, no decorative corner knobs. Match reference brush style."
+    },
+    {
+      "name": "tracked",
+      "source": "C:\\Users\\ADMIN\\.codex\\generated_images\\01a24182-ced7-7860-8b70-0ce6d59db7ce\\exec-a74b8cd1-bb52-45ec-afb6-f36a9308a28f.png",
+      "prompt": "ONE isolated game UI icon on truly transparent background. Match the reference inventory glyph: flat broad hand-painted brush strokes with slight organic edge wear and clean negative spaces. Simple readable silhouette at 32-64px; no photorealism, no bevel, no gradients, no glow, no background, no labels, no text. Center complete symbol in square with 12% clear margin. Only the specified ink color; no colored edge fringes, no stray marks, no drop shadow. Draw a single TRACKED QUEST marker: a thick short vertical pole topped by a simple triangular pennant pointing right. Warm ochre gold #E9BC68 only. Slightly irregular brush-painted flat silhouette, one small notch on trailing flag edge allowed, no base, no skull, no letters. Center complete marker."
+    },
+    {
+      "name": "new_dot",
+      "source": "C:\\Users\\ADMIN\\.codex\\generated_images\\01a24182-ced7-7860-8b70-0ce6d59db7ce\\exec-1356cd3a-b322-49f1-9fdf-d4b8cfeb3e1c.png",
+      "prompt": "ONE isolated game UI icon on truly transparent background. Match the reference inventory glyph: flat broad hand-painted brush strokes with slight organic edge wear and clean negative spaces. Simple readable silhouette at 32-64px; no photorealism, no bevel, no gradients, no glow, no background, no labels, no text. Center complete symbol in square with 12% clear margin. Only the specified ink color; no colored edge fringes, no stray marks, no drop shadow. Draw a single NEW/UNREAD indicator badge: one compact solid vermilion red #E64749 round dot with a subtly irregular hand-painted edge. Fill is flat opaque red, silhouette clean and bold, only a round disk, no ring, no symbols, no highlights, no glow, no shadow, no other objects. Its circular disk should occupy 70% of square canvas; preserve fully transparent background."
+    }
+  ]
+}

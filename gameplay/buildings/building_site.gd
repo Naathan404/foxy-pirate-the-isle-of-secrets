@@ -2,6 +2,7 @@ class_name BuildingSite
 extends Node3D
 
 const MENU: PackedScene = preload("res://gameplay/buildings/building_menu.tscn")
+const ART_SHADER: Shader = preload("res://world/effects/camera_facing_art.gdshader")
 const BUILT_FRAME := 1
 const RUINED_FRAME := 0
 const REACH_MARGIN_METERS := Vector3(4.0, 1.0, 4.0)
@@ -32,6 +33,11 @@ func _ready() -> void:
 	_art.texture = artwork
 	_art.pixel_size = height_meters / artwork.get_height()
 	_art.offset.y = artwork.get_height() * 0.5
+	var material := ShaderMaterial.new()
+	material.shader = ART_SHADER
+	material.set_shader_parameter("sprite_texture", artwork)
+	material.set_shader_parameter("billboard", true)
+	_art.material_override = material
 	var body := BoxShape3D.new()
 	body.size = Vector3(footprint_meters.x, height_meters, footprint_meters.y)
 	_body_shape.shape = body
@@ -92,12 +98,26 @@ func _repair() -> void:
 
 
 func _travel(destination: BuildingDefinition) -> void:
-	if _busy or not definition.is_restored(_session) or not destinations.has(destination):
+	if _menu == null or _busy or not definition.is_restored(_session):
+		return
+	if not destinations.has(destination):
 		return
 	if not return_to_hub and not destination.is_restored(_session):
 		return
-	if _session.change_scene(destination.travel_scene, destination.flag):
-		_close()
+	if not _session.travel_by_waystone(destination.travel_scene, destination.flag):
+		_menu.show_travel_failure()
+		return
+	_busy = true
+	_menu.hide()
+	_session.scene_transition_finished.connect(_on_travel_finished, CONNECT_ONE_SHOT)
+
+
+func _on_travel_finished() -> void:
+	# A successful trip removes this site with its room before the signal is emitted.
+	_busy = false
+	_menu.show()
+	_present()
+	_menu.show_travel_failure()
 
 
 func _close() -> void:

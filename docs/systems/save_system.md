@@ -34,6 +34,9 @@ chơi hiện tại. Menu chính có **Continue** và **New Game**, cả hai đ�
      trại đã lưu. Slot hỏng hiện lý do.
    - New Game: focus ở slot trống đầu tiên. Chọn slot đã có save phải xác nhận; file cũ
      chỉ bị thay khi người chơi Rest and save lần đầu.
+     Chuyển scene của New Game không sao chép tiến trình từ Player cũ còn trong tree:
+     blueprint, vũ khí, inventory và Charm đều lấy cấu hình khởi đầu của Player mới.
+     Đi qua phòng và hồi sinh vẫn giữ tiến trình; Continue khôi phục từ slot đã chọn.
    - Nút **X** xóa hẳn một slot sau khi xác nhận (focus mặc định ở Cancel).
 
 Điều kiện save chỉ đọc cờ `safe_room` của room (`BaseRoom`) chứa lửa trại. Checkpoint,
@@ -58,6 +61,18 @@ safe location của Charm, metadata, tên scene hay tên node không cấp quy�
 | Monster Notes | `NoteProgress` | trạng thái mở theo `note_id` |
 | Phòng | `GameManager.room_states` | `world.rooms`: seed của chu kỳ và đối tượng giữ vĩnh viễn (rương đã mở) theo scene + NodePath; lửa trại đã lưu cũng là điểm hồi sinh |
 
+Thạch bàn dùng bốn cờ `stone_table.ember`, `stone_table.tide`, `stone_table.flora`,
+`stone_table.gale` trong `world.story_flags`. Mỗi cờ ghi một key **đã đặt lên bàn**, độc lập
+với key còn trong Inventory. `GameManager.set_stone_table_key(key_id, placed)` nhận bốn
+`item_id` tương ứng (`key_ember`, `key_tide`, `key_flora`, `key_gale`). Cờ được ghi khi người
+chơi chọn **Rest and save**, khôi phục trước khi scene HUB vào tree và xóa khi New Game.
+Khi nạp bằng Space, thạch bàn chỉ nhận key tương ứng đang có trong Inventory: key bị lấy khỏi
+túi và cờ đã nạp được bật. Bảng F2 (chỉ trong editor) có bốn ô "Carried keys" để thêm
+hoặc gỡ key trong Inventory thật khi thử luồng nạp. Nếu túi đầy, không thể thêm key
+bằng ô debug. Key Biển
+`key_tide` nằm trong rương thưởng của Blubberbeard; cần mở rương và nhặt vật phẩm để key
+vào Inventory.
+
 ### Chưa hỗ trợ (hệ thống chưa tồn tại hoặc chưa có trạng thái bền)
 
 - Quái đã giết và vật đã vỡ: chỉ nhớ trong chu kỳ hiện tại, mà save luôn ghi ngay sau khi
@@ -77,9 +92,13 @@ safe location của Charm, metadata, tên scene hay tên node không cấp quy�
 - Slot: `user://saves/slot_1.json` … `slot_3.json` (`GameManager.SAVE_DIRECTORY`,
   `SAVE_SLOT_COUNT`). Save một slot của bản trước chính là Slot 1. Trên Windows là
   `%APPDATA%/Godot/app_userdata/foxy-pirate-the-isle-of-secret/saves/`.
-- JSON, `format = "foxy_pirate_save"`, `version = 5` (`GameSaveSnapshot.VERSION`).
-  Bản 5 quy đổi đường dẫn phòng Misty Swamp trong save cũ theo số phòng mới.
-  Khi đọc save cũ, migration thêm trạng thái phòng cho v1, bảng nhiệm vụ chưa sửa cho v1/v2,
+- JSON, `format = "foxy_pirate_save"`, `version = 6` (`GameSaveSnapshot.VERSION`).
+- Save v1–v4 được chuyển sang số phòng Misty Swamp mới. Bản 6 đọc được cả hai
+  nhánh save v5 và giữ nguyên đường dẫn phòng Misty đã đánh số lại.
+- `world.death_recovery` lưu túi vàng chưa thu hồi và bài học Pico còn chờ. Khi
+  nâng save v1–v5, migration tạo túi rỗng nếu chưa có mục này. Xem
+  [cơ chế mất và thu hồi vàng](../gameplay/economy/death_gold_recovery.md).
+- Khi đọc save cũ, migration thêm trạng thái phòng cho v1, bảng nhiệm vụ chưa sửa cho v1/v2,
   và cờ `built.water_pillar` + `pico_cove_completed` cho v1–v3: trước v4 Tide Pillar có sẵn,
   nên người chơi cũ giữ đường sang Coral Valley và bỏ qua hướng dẫn phần 2 của Pico.
 - Chỉ lưu ID ổn định và giá trị thuần; không lưu node, resource hay instance ID.

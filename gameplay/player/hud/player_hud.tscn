@@ -37,6 +37,9 @@
 [ext_resource type="Texture2D" uid="uid://h4h35yu13740" path="res://assets/ui/hud/sub_potion_slot.png" id="sub_slot"]
 [ext_resource type="Theme" uid="uid://d2vl1l5pwxt3x" path="res://gameplay/inventory/menu/inventory_menu_theme.tres" id="tooltip_theme"]
 
+[ext_resource type="Script" path="res://gameplay/player/hud/chaos_ready_aura.gd" id="chaos_aura"]
+[ext_resource type="Script" path="res://gameplay/player/hud/magazine_display.gd" id="magazine_display"]
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_flash"]
 shader = ExtResource("flash_shader")
 shader_parameter/silhouette_color = Color(1, 1, 1, 1)
@@ -482,6 +485,16 @@ text = "999"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="MagazineDisplay" type="Control" parent="ChaosControl"]
+visible = false
+layout_mode = 0
+offset_left = -154.0
+offset_top = 46.0
+offset_right = -14.0
+offset_bottom = 95.0
+mouse_filter = 2
+script = ExtResource("magazine_display")
+
 [node name="ReadyPrompt" type="PanelContainer" parent="ChaosControl" unique_id=1177354883]
 visible = false
 layout_mode = 0
@@ -777,6 +790,23 @@ theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 14
 text = "R"
 horizontal_alignment = 1
+
+[node name="ChaosReadyLayer" type="CanvasLayer" parent="."]
+editor_description = "Under PlayerHUD so the gauge draws over its glow; unscaled."
+layer = 0
+
+[node name="ChaosReadyAura" type="Control" parent="ChaosReadyLayer" node_paths=PackedStringArray("gauge_fill", "gauge_frame", "gauge_icon")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("chaos_aura")
+gauge_fill = NodePath("../../ChaosControl/ChaosFill")
+gauge_frame = NodePath("../../ChaosControl/ChaosFrame")
+gauge_icon = NodePath("../../ChaosControl/WeaponFrame")
 
 [node name="JournalToastLayer" type="CanvasLayer" parent="." unique_id=1994971385]
 editor_description = "Own layer: corner anchors must not inherit the 1.25 scale of PlayerHUD."

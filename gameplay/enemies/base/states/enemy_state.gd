@@ -1,6 +1,8 @@
 class_name EnemyState
 extends FsmState
 
+@export var enter_sound: AudioStream
+
 var enemy: EnemyBase:
 	get:
 		return obj as EnemyBase

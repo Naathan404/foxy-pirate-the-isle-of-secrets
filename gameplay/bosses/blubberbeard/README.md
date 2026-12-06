@@ -94,6 +94,43 @@ See `res://gameplay/bosses/README.md` for the shared boss and behavior extension
 - **Anchor Chain Whirlwind & Spiral Knockback (`anchor_whirlwind_rig.gd`, `player_hit.gd`):** Phase 2 attack swinging an outward-facing horizontal anchor head on a 10-link iron chain (`tag = &"boss_whirlwind"`), sending `PlayerHit` into a brief tangential+radial spiral knockback (`~0.52s`) with an overhead dizzy star halo (`DizzyStarsHalo`).
 - **Locked Room & Collapsing Bridge (`blubberbeard_room.gd`, `blubberbeard_arena.gd`):** Entering `blubberbeard_room.tscn` while Blubberbeard is alive immediately locks `Exits/LeftPath/SceneChangeTrigger`, raises a collapse barrier (`ExitBridge/ExitCollapseBarrier`), and drops the wooden exit bridge (`ExitBridge`) into the sea. Defeating Blubberbeard (`fight_finished`) unlocks the exit and restores the bridge; re-entering the room after defeat keeps the bridge intact. Phase 2 also shifts the room `WorldEnvironment` to a darker storm tone.
 
+## Lore
+
+Blubberbeard was a pirate captain who came to The Isle of Secrets after a legendary treasure.
+The Mist Curse turned him into a giant pufferfish and made him the keeper of the Ancient Key of
+Tides. He is huge and somewhat clumsy but as aggressive as ever, fighting with gunpowder, his
+anchor and his own body. Keep dialogue in `dialog/bosses/blubberbeard/` consistent with this.
+
+## Room 08 Encounter: Cutscenes, Three Phases and Weather
+
+Phases share `max_hp = 138`: phase 1 covers 100–60%, phase 2 60–20%, phase 3 the last 20%.
+
+- **Intro (`blubberbeard_intro_cutscene.gd`):** entering the island only seals the arena (bridge,
+  exits, grapple posts). Within `trigger_radius_meters` of the captain Foxy walks up and talks
+  (`dialog/bosses/blubberbeard/intro.dtl`), then the captain powers up while the health bar fills
+  (`charge_seconds`). While held, neither side takes damage. The talk is skipped on retries once
+  the `blubberbeard_intro_seen` story flag is set. The node turns
+  `BossEncounter.starts_fight_on_entry` off itself; rooms without this node keep the old distance activation.
+- **Phase 2 (`blubberbeard_storm_director.gd`):** downpour, thicker cloud shadows, grey sea and a
+  `StormDirector` hunting Foxy with `profiles/blubberbeard_lightning.tres`.
+- **Phase 3:** the boss is held for a cutscene (`phase_three.dtl`), then the sea switches to
+  `palettes/cursed_tempest.tres`, darkness closes in, `BlubberbeardStormCrown` raises lightning
+  pillars (visual only), a title banner shows and the storm fires two strikes per volley. Old
+  skills use the `*3` sub-resources (about 15% more reach and duration); anchor slam and spike body
+  scale by `final_reach_scale`.
+- **Thunder Rings (`blubberbeard_thunder_rings.gd`):** phase 3 only. The boss stands still while
+  three nested bands strike from the inside out; step back into the band that has just struck. The
+  room storm pauses during the channel.
+- **AI:** `BlubberbeardPlayerReading` tracks Foxy's velocity and habits (crowding, kiting, standing
+  still, dash spam) to weight skills and, from phase 2, to aim leaps and barrels ahead.
+  `BlubberbeardAI.pick_follow_up` chains one follow-up attack (`phase1_chain_chance`,
+  `phase2_chain_chance`, `final_phase_chain_chance`).
+
+- **Venom Spit:** phase 2 only; the final phase drops it from its skill list. Globs fly 0.65–1 s
+  and each landing ring matches the poisoned area.
+
+In debug builds the first button under the health bar jumps to the next phase.
+
 ## Development Roadmap
 
 For remaining combat/presentation gaps (Boss BGM, replacing synthesized placeholder SFX, and dedicated Phase 2/anchor sprite art) and the full roadmap, see `res://docs/plans/blubberbeard_development_plan.md`.

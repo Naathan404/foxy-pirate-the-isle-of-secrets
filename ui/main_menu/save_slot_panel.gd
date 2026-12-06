@@ -21,6 +21,7 @@ var _question: Question = Question.NONE
 var _question_index: int = NOTHING
 var _active: bool = false
 
+@onready var _audio := get_node("/root/AudioManager")
 @onready var _heading: Label = %Heading
 @onready var _cards: Array[SaveSlotCard] = [%Slot1, %Slot2, %Slot3]
 @onready var _footer: Control = %Footer
@@ -41,6 +42,7 @@ func _ready() -> void:
 	_cancel_button.pressed.connect(_close_question)
 	for button: Button in [_back_button, _confirm_button, _cancel_button]:
 		InventoryHoverFeedback.attach(button)
+		_audio.bind_menu_focus(button)
 	hide()
 
 
@@ -159,6 +161,7 @@ func _on_card_chosen(index: int) -> void:
 func _ask(question: Question, index: int) -> void:
 	if _question != Question.NONE or _saves[index].is_empty():
 		return
+	_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
 	_question = question
 	_question_index = index
 	var number := _saves[index].slot_number
@@ -183,6 +186,7 @@ func _on_confirmed() -> void:
 	_question = Question.NONE
 	_present()
 	if question == Question.ERASE:
+		_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
 		erase_confirmed.emit(index)
 		_focus_default()
 	else:
@@ -192,6 +196,7 @@ func _on_confirmed() -> void:
 func _close_question() -> void:
 	if _question == Question.NONE:
 		return
+	_audio.play_menu_cue(_audio.MenuCue.BACK)
 	var card := _cards[_question_index]
 	_question = Question.NONE
 	_question_index = NOTHING

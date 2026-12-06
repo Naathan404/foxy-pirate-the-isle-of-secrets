@@ -9,6 +9,7 @@
 [ext_resource type="FontFile" uid="uid://dvdkbccyi8o35" path="res://assets/fonts/ShadowsIntoLight-Regular.ttf" id="9_title_font"]
 
 [ext_resource type="PackedScene" path="res://ui/main_menu/save_slot_panel.tscn" id="10_slots"]
+[ext_resource type="PackedScene" path="res://ui/settings/settings_menu.tscn" id="11_settings"]
 
 [sub_resource type="ShaderMaterial" id="vignette_material"]
 shader = ExtResource("8_vignette")
@@ -237,6 +238,15 @@ theme_type_variation = &"ActionButton"
 theme_override_font_sizes/font_size = 32
 text = "New Game"
 
+[node name="SettingsButton" type="Button" parent="Center/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 68)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"ActionButton"
+theme_override_font_sizes/font_size = 32
+text = "Settings"
+
 [node name="QuitButton" type="Button" parent="Center/Buttons" unique_id=1296569642]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 68)
@@ -324,3 +334,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(1, 0.93, 0.88, 1)
+
+[node name="SettingsMenu" parent="." instance=ExtResource("11_settings")]
+unique_name_in_owner = true
+layout_mode = 1

@@ -310,6 +310,13 @@ func track_object(node: Node) -> void:
 			enemy.died.connect(registry.mark_cleared.bind(scene_file_path, key, _state_cycle))
 
 
+## Turns this room into a safe room while Foxy is already inside, for a campfire earned by a
+## fight. A room that is safe from the start only needs `safe_room`.
+func become_safe() -> void:
+	safe_room = true
+	_grant_safe_room()
+
+
 ## Disable transitions and close the island boundary unless locked paths remain walkable.
 func set_exits_locked(locked: bool) -> void:
 	if _exits_locked == locked:
@@ -335,6 +342,20 @@ func set_exit_sealed(direction: int, sealed: bool, hide_path: bool = false) -> v
 
 func is_exit_sealed(direction: int) -> bool:
 	return bool(_sealed_exits & direction)
+
+
+## Destinations of the exits this room is built with, whether or not they are shut now.
+func get_exit_destinations() -> Array[String]:
+	var destinations: Array[String] = []
+	for entry: Array in [
+		[UP, up_destination_scene],
+		[RIGHT, right_destination_scene],
+		[DOWN, down_destination_scene],
+		[LEFT, left_destination_scene],
+	]:
+		if open_exits & entry[0]:
+			destinations.append(entry[1])
+	return destinations
 
 
 ## Foxy is a child of the room, so it has registered with GameManager before the room is

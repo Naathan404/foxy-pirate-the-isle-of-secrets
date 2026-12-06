@@ -5,6 +5,9 @@ extends Node3D
 signal target_hit(target: Node, applied_hp: float)
 signal completed
 
+const CLEAVE_SOUND: AudioStream = preload("res://assets/audio/combat/cutlass.wav")
+const CLEAVE_VOLUME_DB := -10.0
+
 @export var hit_area: Area3D
 
 var context: AttackContext
@@ -81,7 +84,7 @@ func activate() -> bool:
 	_slash.setup(step, radius_units / 1.15)
 	_remaining_seconds = maxf(0.01, active_seconds)
 	_active = true
-	CharmFeel.sound(self, CharmFeel.WHOOSH_SOUND, global_position, -4.0, 0.85)
+	CharmFeel.sound(self, CLEAVE_SOUND, global_position, CLEAVE_VOLUME_DB, 0.85)
 	CharmFeel.shake(self, 2.5, 0.1)
 	set_physics_process(true)
 	return true

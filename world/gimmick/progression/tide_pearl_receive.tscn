@@ -1,0 +1,77 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/progression/tide_pearl_receive.gd" id="script"]
+[ext_resource type="Script" path="res://world/gimmick/progression/tide_pearl_vfx.gd" id="vfx"]
+[ext_resource type="PackedScene" path="res://gameplay/rewards/reward_heading.tscn" id="heading"]
+[ext_resource type="Theme" path="res://gameplay/inventory/menu/inventory_menu_theme.tres" id="theme"]
+[ext_resource type="Shader" path="res://world/gimmick/progression/tide_pearl_veil.gdshader" id="veil"]
+
+[sub_resource type="ShaderMaterial" id="VeilMaterial"]
+resource_local_to_scene = true
+shader = ExtResource("veil")
+
+[sub_resource type="CanvasItemMaterial" id="Additive"]
+blend_mode = 1
+
+[node name="TidePearlReceive" type="CanvasLayer"]
+process_mode = 3
+layer = 100
+script = ExtResource("script")
+
+[node name="Surface" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("theme")
+
+[node name="Veil" type="ColorRect" parent="Surface"]
+material = SubResource("VeilMaterial")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Effects" type="Control" parent="Surface"]
+material = SubResource("Additive")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("vfx")
+
+[node name="Icon" type="TextureRect" parent="Surface"]
+layout_mode = 0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Heading" parent="Surface" instance=ExtResource("heading")]
+layout_mode = 1
+
+[node name="Caption" type="Label" parent="Surface"]
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -100.0
+offset_bottom = -46.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"BodyLabel"
+theme_override_colors/font_color = Color(0.78, 1, 0.94, 1)
+theme_override_colors/font_outline_color = Color(0.015, 0.04, 0.05, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+vertical_alignment = 1

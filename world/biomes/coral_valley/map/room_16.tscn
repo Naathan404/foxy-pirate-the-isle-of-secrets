@@ -57,6 +57,14 @@
 [ext_resource type="Resource" path="res://gameplay/charms/charm_data/tide_grapple.tres" id="charm_guide_charm"]
 [ext_resource type="PackedScene" path="res://gameplay/npcs/pico/pico.tscn" id="charm_guide_pico"]
 
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/beach_coral_gum_pastel.tscn" id="coral_gum_pastel"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/beach_coral_pipe_cyan.tscn" id="coral_pipe_cyan"]
+
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_aftermath.gd" id="aftermath"]
+
+[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
+
 [sub_resource type="Environment" id="Environment_pr0q3"]
 resource_local_to_scene = true
 background_mode = 1
@@ -326,6 +334,17 @@ shader_parameter/corridor_darkness = 0.18
 
 [sub_resource type="QuadMesh" id="RoomDarknessQuad"]
 
+[sub_resource type="Resource" id="Aftermath_0"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("enemy_coral_skeleton")
+offset_meters = Vector2(-6, -4)
+
+[sub_resource type="Resource" id="Aftermath_1"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("4_tide_enemy")
+offset_meters = Vector2(5, 4)
+
+
 [node name="room_16" unique_id=2133176597 instance=ExtResource("1_base")]
 open_exits = 8
 left_destination_scene = "res://world/biomes/coral_valley/map/room_15.tscn"
@@ -454,23 +473,23 @@ trail_color = Color(1, 0.72, 0.66, 0.35)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
 
 [node name="CoralWallPink" parent="Scenery" index="0" unique_id=1746053656 instance=ExtResource("lm_beach_coral_pink")]
-transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, -5.6, 0.0, -12.6)
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, -6.6, 0, -12.6)
 ground_shadow = true
 
-[node name="CoralWallOrange" parent="Scenery" index="1" unique_id=1165450384 instance=ExtResource("lm_beach_coral_orange")]
-transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -3.2, 0.0, -13.2)
+[node name="CoralWallOrange" parent="Scenery" index="1" unique_id=1165450384 instance=ExtResource("coral_gum_pastel")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -3.3, 0, -13.2)
 ground_shadow = true
 
 [node name="CoralWallTurquoise" parent="Scenery" index="2" unique_id=897014222 instance=ExtResource("lm_beach_coral_turquoise")]
-transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -0.8, 0.0, -13.4)
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 0, 0, -13.4)
 ground_shadow = true
 
-[node name="CoralWallPinkEast" parent="Scenery" index="3" unique_id=1446290672 instance=ExtResource("lm_beach_coral_pink")]
-transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 1.7, 0.0, -13.2)
+[node name="CoralWallPinkEast" parent="Scenery" index="3" unique_id=1446290672 instance=ExtResource("coral_pipe_cyan")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 3.4, 0, -13.2)
 ground_shadow = true
 
 [node name="CoralWallOrangeEast" parent="Scenery" index="4" unique_id=601030357 instance=ExtResource("lm_beach_coral_orange")]
-transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 4.2, 0.0, -12.6)
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 6.6, 0, -12.6)
 ground_shadow = true
 
 [node name="RaidGate" parent="." instance=ExtResource("boulder_gate")]
@@ -548,6 +567,20 @@ room = NodePath("..")
 player = NodePath("../Foxy")
 charm = ExtResource("charm_guide_charm")
 pico_scene = ExtResource("charm_guide_pico")
+
+[node name="Aftermath" type="Node3D" parent="." node_paths=PackedStringArray("lockdown")]
+editor_description = "Stragglers that move in once the raid is won, so the room is not empty on later visits."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
+script = ExtResource("aftermath")
+lockdown = NodePath("../Raid/Lockdown")
+residents = Array[ExtResource("raid_spawn")]([SubResource("Aftermath_0"), SubResource("Aftermath_1")])
+
+[node name="Announcement" type="Node" parent="." node_paths=PackedStringArray("quiet_after")]
+script = ExtResource("announcement")
+title = "ANCHOR WRECK"
+subtitle = "Danger · four waves guard the Pearl of Courage"
+accent = Color(1, 0.42, 0.3, 1)
+quiet_after = NodePath("../Raid/Lockdown")
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

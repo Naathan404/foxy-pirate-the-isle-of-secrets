@@ -4,17 +4,19 @@ extends CanvasLayer
 signal dialogue_finished
 signal speech_changed(active: bool)
 
-const MENU_THEME := preload("res://gameplay/inventory/menu/inventory_menu_theme.tres")
-const PAPER := preload("res://dialog/ui/dialogue_paper.tres")
-const NAMEPLATE := preload("res://dialog/ui/dialogue_nameplate.tres")
+const SETTINGS_SCRIPT := preload("res://core/autoload/game_settings.gd")
+const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
+const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
 const TRACKER_MARGIN_PIXELS := Vector2(18.0, 12.0)
-const MOUSE_LEFT := preload("res://assets/ui/HUD_Fox/mouse_left.svg")
-const CONTINUE_ICON := preload("res://dialog/ui/dialogue_continue.tres")
 const CONTINUE_ICON_SIZE_PIXELS := Vector2(104.0, 32.0)
 const CONTINUE_FADE_SECONDS := 0.6
 const CONTINUE_DIM_ALPHA := 0.55
 const EYES := preload("res://gameplay/npcs/pico/waking_eyes.gdshader")
 const TYPE_SPEED := 42.0
+const FLOATING_FONT_SIZE := 32
+const FLOATING_TEXT_TOP := 0.28
+const FLOATING_TEXT_SIDE_MARGIN := 0.16
+const FLOATING_WAVE := "[center][wave amp=12.0 freq=1.2]%s[/wave][/center]"
 const OBJECTIVE_FONT_SIZE := 17
 const REMINDER_FONT_SIZE := 15
 const OBJECTIVE_WIDTH_PIXELS := 250.0
@@ -27,26 +29,16 @@ const OBJECTIVE_FADE_PER_SECOND := 4.0
 ## Screen area above Foxy's feet that counts as her body when testing what the tracker covers.
 const WATCHED_HALF_EXTENTS_PIXELS := Vector2(40.0, 90.0)
 const TITLE_COLOR := "e8c07a"
+## The quest card stays out of the way while this tracker is on screen.
+const OBJECTIVE_GROUP := &"pico_objective"
 const DONE_COLOR := "8fae7a"
 const KEY_HEIGHT_PIXELS := 30
-const KEY_TEXTURES := {
-	"w": preload("res://assets/ui/HUD_Fox/Keys/key_w.svg"),
-	"a": preload("res://assets/ui/HUD_Fox/Keys/key_a.svg"),
-	"s": preload("res://assets/ui/HUD_Fox/Keys/key_s.svg"),
-	"d": preload("res://assets/ui/HUD_Fox/Keys/key_d.svg"),
-	"r": preload("res://assets/ui/HUD_Fox/Keys/key_r.svg"),
-	"m": preload("res://assets/ui/HUD_Fox/Keys/key_m.svg"),
-	"f": preload("res://assets/ui/HUD_Fox/Keys/key_f.svg"),
-	"shift": preload("res://assets/ui/HUD_Fox/Keys/key_shift.svg"),
-	"tab": preload("res://assets/ui/HUD_Fox/Keys/key_tab.svg"),
-	"enter": preload("res://assets/ui/HUD_Fox/Keys/key_enter.svg"),
-	"space": preload("res://assets/ui/HUD_Fox/Keys/key_space.svg"),
-	"mouse_left": MOUSE_LEFT,
-}
 
 ## Set before adding the UI. Only the New Game wake-up starts behind closed eyelids, which
 ## stay black until `open_eyes()`; later lessons start with the screen visible.
 var starts_with_closed_eyes := true
+## A dedicated lesson may own the gameplay pause while this UI continues accepting input.
+var allow_paused_dialogue := false
 ## Foxy, so the tracker can fade when she walks under it. Optional.
 var watched_node: Node3D
 var talking := false
@@ -55,6 +47,9 @@ var _line_index := 0
 var _letters := 0.0
 var _dialogue: PanelContainer
 var _body: RichTextLabel
+var _dialogue_body: RichTextLabel
+var _floating_body: RichTextLabel
+var _floating := false
 var _continue_hint: TextureRect
 var _objective_panel: PanelContainer
 var _objective: RichTextLabel
@@ -69,6 +64,8 @@ var _root: Control
 var _speech_active := false
 var _reminder_speech_seconds := 0.0
 
+@onready var _audio := get_node("/root/AudioManager")
+
 
 func _ready() -> void:
 	# Below Inventory (15) and Quick Potions (20); above the ordinary world HUD.
@@ -77,9 +74,11 @@ func _ready() -> void:
 	add_child(_root)
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_root.theme = MENU_THEME
+	_root.theme = UI_STYLES.MENU_THEME
 	_build_objective()
+	get_node("/root/GameSettings").bindings_changed.connect(_render_objective)
 	_build_dialogue()
+	_build_floating_text()
 	if not starts_with_closed_eyes:
 		return
 	_eyes = ColorRect.new()
@@ -104,7 +103,7 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not talking or get_tree().paused:
+	if not talking or (get_tree().paused and not allow_paused_dialogue):
 		return
 	var clicked: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT
 	if not event.is_pressed() or event.is_echo():
@@ -124,7 +123,13 @@ func _input(event: InputEvent) -> void:
 		talking = false
 		_set_speech_active(false)
 		_dialogue.hide()
+		_floating_body.hide()
 		dialogue_finished.emit()
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_audio):
+		_audio.stop_dialogue_cue(self)
 
 
 func open_eyes() -> void:
@@ -170,13 +175,17 @@ func _set_eye_haze(value: float) -> void:
 	(_eyes.material as ShaderMaterial).set_shader_parameter("haze", value)
 
 
-func say(lines: PackedStringArray) -> void:
+## Floating text is reserved for Foxy's thoughts before she opens her eyes.
+func say(lines: PackedStringArray, floating: bool = false) -> void:
 	_lines = lines
 	_line_index = 0
+	_floating = floating
+	_body = _floating_body if floating else _dialogue_body
 	talking = true
 	_reminder.text = ""
 	_reminder_speech_seconds = 0.0
-	_dialogue.show()
+	_dialogue.visible = not floating
+	_floating_body.visible = floating
 	_show_line()
 
 
@@ -196,7 +205,7 @@ func set_objective(title: String, instruction: String, progress: String = "") ->
 
 
 func remind(text: String) -> void:
-	_reminder.text = _with_key_images("Pico: " + text)
+	_reminder.text = _format_input_hints("Pico: " + text)
 	_reminder_speech_seconds = _reminder.get_total_character_count() / TYPE_SPEED
 	_set_speech_active(not text.is_empty())
 
@@ -226,8 +235,12 @@ func _render_objective() -> void:
 		lines.append(_objective_detail)
 	if not _objective_progress.is_empty():
 		lines.append(_objective_progress)
-	_objective.text = _with_key_images("\n".join(lines))
+	_objective.text = _format_input_hints("\n".join(lines))
 	_objective_panel.visible = not lines.is_empty()
+	if _objective_panel.visible:
+		add_to_group(OBJECTIVE_GROUP)
+	elif is_in_group(OBJECTIVE_GROUP):
+		remove_from_group(OBJECTIVE_GROUP)
 
 
 func _is_watched_node_covered() -> bool:
@@ -245,17 +258,31 @@ func _is_watched_node_covered() -> bool:
 
 
 func _show_line() -> void:
-	_body.text = _with_key_images(_lines[_line_index])
+	var text := _format_input_hints(_lines[_line_index])
+	_body.text = FLOATING_WAVE % text if _floating else text
 	_letters = 0.0
 	_body.visible_characters = 0
 	_continue_hint.hide()
 	_set_speech_active(true)
 
 
+func _format_input_hints(text: String) -> String:
+	for action: StringName in SETTINGS_SCRIPT.ACTIONS:
+		var tag := "[action=%s]" % action
+		if tag in text:
+			var binding := InventoryMenuFormat.action_key(action)
+			text = text.replace(tag, INPUT_ICONS.binding_hint(binding, KEY_HEIGHT_PIXELS))
+	return INPUT_ICONS.with_key_images(text, KEY_HEIGHT_PIXELS)
+
+
 func _set_speech_active(active: bool) -> void:
 	if active == _speech_active:
 		return
 	_speech_active = active
+	if active:
+		_audio.play_pico_line(self)
+	else:
+		_audio.stop_dialogue_cue(self)
 	speech_changed.emit(active)
 
 
@@ -283,7 +310,7 @@ func _build_objective() -> void:
 
 ## The dialogue paper's wide margins would make the tracker bulky.
 func _tracker_paper() -> StyleBox:
-	var paper := PAPER.duplicate() as StyleBox
+	var paper := UI_STYLES.DIALOGUE_PAPER.duplicate() as StyleBox
 	paper.content_margin_left = TRACKER_MARGIN_PIXELS.x
 	paper.content_margin_right = TRACKER_MARGIN_PIXELS.x
 	paper.content_margin_top = TRACKER_MARGIN_PIXELS.y
@@ -299,12 +326,12 @@ func _build_dialogue() -> void:
 	_dialogue.anchor_right = 0.84
 	_dialogue.offset_top = -230.0
 	_dialogue.offset_bottom = -24.0
-	_dialogue.add_theme_stylebox_override("panel", PAPER)
+	_dialogue.add_theme_stylebox_override("panel", UI_STYLES.DIALOGUE_PAPER)
 	var column := VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_dialogue.add_child(column)
 	var name_panel := PanelContainer.new()
-	name_panel.add_theme_stylebox_override("panel", NAMEPLATE)
+	name_panel.add_theme_stylebox_override("panel", UI_STYLES.DIALOGUE_NAMEPLATE)
 	name_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	column.add_child(name_panel)
 	var speaker := _label(24)
@@ -312,13 +339,14 @@ func _build_dialogue() -> void:
 	speaker.text = "Captain Pico"
 	name_panel.add_child(speaker)
 	_body = _rich_label(24)
+	_dialogue_body = _body
 	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(_body)
 	var advance := HBoxContainer.new()
 	advance.alignment = BoxContainer.ALIGNMENT_END
 	column.add_child(advance)
 	_continue_hint = TextureRect.new()
-	_continue_hint.texture = CONTINUE_ICON
+	_continue_hint.texture = UI_STYLES.DIALOGUE_CONTINUE
 	_continue_hint.custom_minimum_size = CONTINUE_ICON_SIZE_PIXELS
 	_continue_hint.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_continue_hint.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -329,6 +357,19 @@ func _build_dialogue() -> void:
 	pulse.tween_property(_continue_hint, "modulate:a", CONTINUE_DIM_ALPHA, CONTINUE_FADE_SECONDS)
 	pulse.tween_property(_continue_hint, "modulate:a", 1.0, CONTINUE_FADE_SECONDS)
 	_dialogue.hide()
+
+
+func _build_floating_text() -> void:
+	_floating_body = _rich_label(FLOATING_FONT_SIZE)
+	_root.add_child(_floating_body)
+	_floating_body.anchor_left = FLOATING_TEXT_SIDE_MARGIN
+	_floating_body.anchor_right = 1.0 - FLOATING_TEXT_SIDE_MARGIN
+	_floating_body.anchor_top = FLOATING_TEXT_TOP
+	_floating_body.anchor_bottom = FLOATING_TEXT_TOP
+	_floating_body.add_theme_color_override("default_color", Color.WHITE)
+	# Above the eyelids; no paper, nameplate or continue icon in the waking thoughts.
+	_floating_body.z_index = 1
+	_floating_body.hide()
 
 
 func _label(font_size: int) -> Label:
@@ -344,24 +385,10 @@ func _rich_label(font_size: int) -> RichTextLabel:
 	label.bbcode_enabled = true
 	label.fit_content = true
 	label.scroll_active = false
-	label.add_theme_font_override("normal_font", MENU_THEME.default_font)
+	label.add_theme_font_override("normal_font", UI_STYLES.MENU_THEME.default_font)
 	label.add_theme_font_size_override("normal_font_size", font_size)
-	label.add_theme_color_override("default_color", MENU_THEME.get_color("font_color", "Label"))
+	label.add_theme_color_override(
+		"default_color", UI_STYLES.MENU_THEME.get_color("font_color", "Label")
+	)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return label
-
-
-func _with_key_images(text: String) -> String:
-	for key: String in KEY_TEXTURES:
-		var texture: Texture2D = KEY_TEXTURES[key]
-		var width := roundi(KEY_HEIGHT_PIXELS * texture.get_width() / float(texture.get_height()))
-		var image_tag := (
-			"[img=%dx%d]%s[/img]"
-			% [
-				width,
-				KEY_HEIGHT_PIXELS,
-				texture.resource_path,
-			]
-		)
-		text = text.replace("[key=%s]" % key, image_tag)
-	return text

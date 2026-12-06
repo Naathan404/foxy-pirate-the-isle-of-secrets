@@ -3,7 +3,7 @@ extends CanvasLayer
 ## In-game pause menu. Escape opens a page that slides in from the left while ink spreads from the
 ## left edge. GameManager owns the tree pause (State.PAUSE_MENU); this node only asks for it.
 
-enum Phase { CLOSED, OPENING, OPEN, CLOSING, LEAVING }
+enum Phase { CLOSED, OPENING, OPEN, SETTINGS, CONFIRMING, CLOSING, LEAVING }
 
 const CANCEL_ACTION := &"ui_cancel"
 const INK_PROGRESS_PARAM := &"progress"
@@ -24,23 +24,44 @@ var _phase: Phase = Phase.CLOSED
 var _previous_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _tween: Tween
 
+@onready var _audio := get_node("/root/AudioManager")
 @onready var _root: Control = %Root
 @onready var _background: TextureRect = %Background
 @onready var _slide: Control = %Slide
+@onready var _title: Label = %Title
+@onready var _actions: Control = %Actions
+@onready var _confirmation: Control = %Confirmation
+@onready var _effects: Control = %Effects
 @onready var _resume_button: Button = %ResumeButton
+@onready var _settings_button: Button = %SettingsButton
 @onready var _quit_button: Button = %QuitButton
+@onready var _stay_button: Button = %StayButton
+@onready var _leave_button: Button = %LeaveButton
 @onready var _fix_buildings_button: Button = %FixBuildingsButton
+@onready var _settings: SettingsMenu = %SettingsMenu
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_root.hide()
 	_resume_button.pressed.connect(_request_close)
-	_quit_button.pressed.connect(_request_leave)
+	_settings_button.pressed.connect(_open_settings)
+	_settings.closed.connect(_close_settings)
+	_quit_button.pressed.connect(_confirm_leave)
+	_stay_button.pressed.connect(_cancel_leave)
+	_leave_button.pressed.connect(_request_leave)
 	_fix_buildings_button.visible = OS.is_debug_build()
 	_fix_buildings_button.pressed.connect(_debug_fix_all_buildings)
-	for button: Button in [_resume_button, _quit_button, _fix_buildings_button]:
+	for button: Button in [
+		_resume_button,
+		_settings_button,
+		_quit_button,
+		_fix_buildings_button,
+		_stay_button,
+		_leave_button,
+	]:
 		InventoryHoverFeedback.attach(button, null, button_lift)
+		_audio.bind_menu_focus(button)
 	get_node("/root/GameManager").scene_transition_finished.connect(_on_transition_finished)
 
 
@@ -55,6 +76,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 		Phase.OPEN:
 			_request_close()
+			get_viewport().set_input_as_handled()
+		Phase.CONFIRMING:
+			_cancel_leave()
 			get_viewport().set_input_as_handled()
 		_:
 			# Opening, closing or leaving: swallow the key so it cannot repeat the action.
@@ -80,6 +104,7 @@ func _open() -> bool:
 		return false
 	if not get_node("/root/GameManager").enter_pause_menu():
 		return false
+	_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
 	_previous_mouse_mode = Input.mouse_mode
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_phase = Phase.OPENING
@@ -104,11 +129,45 @@ func _on_opened() -> void:
 	_phase = Phase.OPEN
 	_set_buttons_disabled(false)
 	_resume_button.grab_focus()
+	InventoryMenuFx.burst(_title, _effects)
+
+
+func _open_settings() -> void:
+	if _phase != Phase.OPEN:
+		return
+	_phase = Phase.SETTINGS
+	_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
+	_slide.hide()
+	_settings.open()
+
+
+func _close_settings() -> void:
+	_phase = Phase.OPEN
+	_slide.show()
+	_settings_button.grab_focus()
+
+
+func _confirm_leave() -> void:
+	if _phase != Phase.OPEN:
+		return
+	_phase = Phase.CONFIRMING
+	_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
+	_actions.hide()
+	_confirmation.show()
+	_stay_button.grab_focus()
+
+
+func _cancel_leave() -> void:
+	if _phase != Phase.CONFIRMING:
+		return
+	_audio.play_menu_cue(_audio.MenuCue.BACK)
+	_restore_after_failed_leave()
 
 
 func _request_close() -> void:
 	if _phase != Phase.OPEN:
 		return
+	_audio.play_menu_cue(_audio.MenuCue.BACK)
 	_phase = Phase.CLOSING
 	_set_buttons_disabled(true)
 	_kill_tween()
@@ -134,12 +193,15 @@ func _finish_close() -> void:
 
 
 func _request_leave() -> void:
-	if _phase != Phase.OPEN:
+	if _phase != Phase.CONFIRMING:
 		return
 	_phase = Phase.LEAVING
 	_set_buttons_disabled(true)
 	if not get_node("/root/GameManager").return_to_main_menu():
+		_audio.play_menu_cue(_audio.MenuCue.ERROR)
 		_restore_after_failed_leave()
+	else:
+		_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
 
 
 ## GameManager emits this after every transition, including a failed one that left this scene.
@@ -150,14 +212,19 @@ func _on_transition_finished() -> void:
 
 func _restore_after_failed_leave() -> void:
 	_phase = Phase.OPEN
+	_confirmation.hide()
+	_actions.show()
 	_set_buttons_disabled(false)
 	_quit_button.grab_focus()
 
 
 func _set_buttons_disabled(disabled: bool) -> void:
 	_resume_button.disabled = disabled
+	_settings_button.disabled = disabled
 	_quit_button.disabled = disabled
 	_fix_buildings_button.disabled = disabled
+	_stay_button.disabled = disabled
+	_leave_button.disabled = disabled
 
 
 func _debug_fix_all_buildings() -> void:

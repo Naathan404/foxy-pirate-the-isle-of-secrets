@@ -1,11 +1,12 @@
 class_name ItemPickup
 extends Area3D
 
+const UI_SOUNDS := preload("res://ui/shared/ui_sounds.gd")
 const NOTE_ITEM: BaseItem = preload("res://data/items/quest/note.tres")
 const BOSS_DIARY_ITEM: BaseItem = preload("res://data/items/quest/boss_diary.tres")
 const CHARM_UNLOCK := preload("res://gameplay/charms/progression/charm_unlock.tscn")
 const BLUEPRINT_UNLOCK_PATH := "res://gameplay/weapons/blueprints/blueprint_unlock.tscn"
-const SHOWCASE_SOUND: AudioStream = preload("res://assets/audio/ui/charm_reveal.wav")
+const BLUEPRINT_RECEIVED_FLAG_PREFIX := "blueprint_received."
 const SHOWCASE_SOUND_DB := -10.0
 const CHARM_HIGHLIGHT := Color("ff4d6d")
 const UNIQUE_HIGHLIGHT := Color("ffc23d")
@@ -58,6 +59,19 @@ var _highlight: RewardHighlight
 @onready var sprite: Sprite3D = $Sprite3D
 @onready var _scatter: PickupScatter = $Scatter
 @onready var _attraction: PlayerAttraction = $Attraction
+
+
+## Older saves can allow forging without ever having presented the world reward.
+## Receipt flags belong to the saved run, so loading before a receipt replays its reveal.
+static func needs_blueprint_presentation(blueprint: WeaponData, player: Player) -> bool:
+	if not player.weapon_controller.is_blueprint_unlocked(blueprint.weapon_id):
+		return true
+	var manager := player.get_node("/root/GameManager")
+	return not manager.has_story_flag(_blueprint_received_flag(blueprint.weapon_id))
+
+
+static func _blueprint_received_flag(weapon_id: StringName) -> StringName:
+	return StringName(BLUEPRINT_RECEIVED_FLAG_PREFIX + String(weapon_id))
 
 
 func _ready() -> void:
@@ -221,7 +235,7 @@ func _on_scatter_landed() -> void:
 		show_highlight()
 		var audio := get_node_or_null("/root/AudioManager")
 		if audio != null:
-			audio.play_sfx_3d(SHOWCASE_SOUND, global_position, SHOWCASE_SOUND_DB)
+			audio.play_sfx_3d(UI_SOUNDS.CHARM_REVEAL, global_position, SHOWCASE_SOUND_DB)
 		_drop_tween.tween_callback(_start_idle_animation)
 		_drop_tween.tween_interval(showcase_hold_seconds)
 		_drop_tween.tween_callback(_enable_pickup)
@@ -299,7 +313,7 @@ func _on_attraction_started(target: Node3D) -> void:
 		presentation.begin(self, target as Player)
 	elif item != null and item.weapon_blueprint != null:
 		var player := target as Player
-		if player.weapon_controller.is_blueprint_unlocked(item.weapon_blueprint.weapon_id):
+		if not needs_blueprint_presentation(item.weapon_blueprint, player):
 			return
 		_attraction.reset()
 		_collecting = true
@@ -313,6 +327,10 @@ func _on_attraction_started(target: Node3D) -> void:
 ## A consumed pickup is removed; otherwise it reappears and can be collected again.
 func finish_reward_presentation(consumed: bool) -> void:
 	if consumed:
+		if item != null and item.weapon_blueprint != null:
+			get_node("/root/GameManager").set_story_flag(
+				_blueprint_received_flag(item.weapon_blueprint.weapon_id)
+			)
 		queue_free()
 		return
 	sprite.show()
@@ -356,6 +374,10 @@ func _collect(target: Node3D) -> void:
 		return
 	if item.weapon_blueprint != null:
 		var player := target as Player
+		if needs_blueprint_presentation(item.weapon_blueprint, player):
+			_collecting = false
+			_on_attraction_started(player)
+			return
 		if not player.weapon_controller.set_blueprint_unlocked(
 			item.weapon_blueprint.weapon_id, true
 		):

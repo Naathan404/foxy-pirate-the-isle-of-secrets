@@ -148,9 +148,73 @@ fallbacks = Array[Font]([ExtResource("fallback_file")])
 base_font = ExtResource("body_file")
 variation_embolden = 0.9
 
+[sub_resource type="Gradient" id="slider_brass"]
+offsets = PackedFloat32Array(0, 0.53, 0.73, 0.91, 1)
+colors = PackedColorArray(0.99, 0.9, 0.71, 1, 0.94, 0.76, 0.54, 1, 0.65, 0.36, 0.23, 1, 0.4, 0.17, 0.14, 1, 0.4, 0.17, 0.14, 0)
+
+[sub_resource type="GradientTexture2D" id="slider_knob"]
+gradient = SubResource("slider_brass")
+width = 24
+height = 24
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.99, 0.5)
+
+[sub_resource type="StyleBoxFlat" id="slider_fill"]
+bg_color = Color(0.7, 0.31, 0.25, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="slider_fill_highlight"]
+bg_color = Color(0.83, 0.46, 0.31, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="slider_track"]
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.23, 0.1, 0.13, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [sub_resource type="FontVariation" id="note_font"]
 fallbacks = Array[Font]([ExtResource("body_file"), ExtResource("fallback_file")])
 base_font = ExtResource("note_file")
+
+[sub_resource type="StyleBoxFlat" id="journal_tag"]
+content_margin_left = 10.0
+content_margin_top = 1.0
+content_margin_right = 10.0
+content_margin_bottom = 2.0
+bg_color = Color(0.1, 0.065, 0.09, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.33, 0.34, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="journal_tip"]
+content_margin_left = 14.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.1, 0.065, 0.09, 0.85)
+border_width_left = 4
+border_color = Color(0.85, 0.27, 0.29, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 4
 
 [sub_resource type="StyleBoxFlat" id="tooltip"]
 content_margin_left = 8.0
@@ -242,10 +306,19 @@ CountLabel/colors/font_outline_color = Color(0.1, 0.06, 0.08, 1)
 CountLabel/constants/outline_size = 5
 CountLabel/font_sizes/font_size = 20
 CountLabel/fonts/font = SubResource("count_font")
+HSlider/icons/grabber = SubResource("slider_knob")
+HSlider/icons/grabber_highlight = SubResource("slider_knob")
+HSlider/styles/grabber_area = SubResource("slider_fill")
+HSlider/styles/grabber_area_highlight = SubResource("slider_fill_highlight")
+HSlider/styles/slider = SubResource("slider_track")
 HeadingLabel/base_type = &"Label"
 HeadingLabel/colors/font_color = Color(0.85, 0.27, 0.29, 1)
 HeadingLabel/font_sizes/font_size = 32
 HeadingLabel/fonts/font = SubResource("note_font")
+JournalTag/base_type = &"PanelContainer"
+JournalTag/styles/panel = SubResource("journal_tag")
+JournalTip/base_type = &"PanelContainer"
+JournalTip/styles/panel = SubResource("journal_tip")
 Label/colors/font_color = Color(0.96, 0.89, 0.77, 1)
 MutedLabel/base_type = &"Label"
 MutedLabel/colors/font_color = Color(0.77, 0.61, 0.53, 1)

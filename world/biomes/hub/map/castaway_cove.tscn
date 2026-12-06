@@ -1,9 +1,8 @@
 [gd_scene format=3 uid="uid://brgah10vnmb6k"]
 
+[ext_resource type="Shader" uid="uid://dre6s5uyye8cg" path="res://world/biomes/base/void_smoke.gdshader" id="2_8b1x4"]
 [ext_resource type="Shader" uid="uid://b11blnw20i5e" path="res://world/effects/vintage_overlay.gdshader" id="5_vmhto"]
-[ext_resource type="PackedScene" uid="uid://bqt066tkjp3c1" path="res://gameplay/inventory/item_pickup.tscn" id="12_oif73"]
-[ext_resource type="Resource" path="res://data/items/charms/kraken_march.tres" id="13_fhpye"]
-[ext_resource type="Shader" uid="uid://cql5r6tv66hni" path="res://world/components/arena_darkness.gdshader" id="49_fhpye"]
+[ext_resource type="Shader" uid="uid://b7rslf3ngom4y" path="res://world/biomes/hub/ground/hub_edge_darkness.gdshader" id="49_fhpye"]
 [ext_resource type="Texture2D" uid="uid://cd023n6ompqld" path="res://assets/sprites/buildings/fire_pillar.png" id="art_fire_pillar"]
 [ext_resource type="Texture2D" uid="uid://b4ev5mhvibhbs" path="res://assets/sprites/buildings/forge.png" id="art_forge"]
 [ext_resource type="Texture2D" uid="uid://c5yteq8wtjm22" path="res://assets/sprites/buildings/grass_pillar.png" id="art_grass_pillar"]
@@ -24,34 +23,54 @@
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/coastal_grass_tall_01.tscn" id="coastal_grass_tall_01"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/coastal_grass_tall_02.tscn" id="coastal_grass_tall_02"]
 [ext_resource type="Resource" path="res://data/buildings/coral_crossroads_waystone.tres" id="coral_crossroads_waystone"]
-[ext_resource type="Resource" path="res://data/buildings/coral_shore_waystone.tres" id="coral_shore_waystone"]
+[ext_resource type="Resource" path="res://data/buildings/coral_last_camp_waystone.tres" id="coral_last_camp_waystone"]
 [ext_resource type="Script" uid="uid://47sa3y17fv5i" path="res://gameplay/npcs/pico/pico_cove_guide.gd" id="cove_guide"]
 [ext_resource type="PackedScene" path="res://world/effects/cursed_wisps.tscn" id="cursed_wisps"]
 [ext_resource type="PackedScene" uid="uid://cwcjm2qq8066b" path="res://world/biomes/hub/objects/training_dummy.tscn" id="dummy"]
 [ext_resource type="Resource" path="res://data/buildings/fire_pillar.tres" id="fire_pillar"]
-[ext_resource type="Resource" path="res://data/buildings/forge.tres" id="forge"]
+[ext_resource type="Script" uid="uid://bm0nw4hqcp0xo" path="res://world/biomes/hub/ground/hub_forest_rim.gd" id="forest_rim"]
+[ext_resource type="Resource" uid="uid://b530how7tsfvn" path="res://data/buildings/forge.tres" id="forge"]
 [ext_resource type="PackedScene" path="res://gameplay/buildings/pillar_gate.tscn" id="gate"]
 [ext_resource type="Resource" path="res://data/buildings/grass_pillar.tres" id="grass_pillar"]
 [ext_resource type="Material" uid="uid://b05eemsvxvbvq" path="res://world/biomes/hub/ground/hub_grass_terrain.tres" id="grass_terrain"]
+[ext_resource type="Script" uid="uid://b8i12m8j5dyxr" path="res://gameplay/npcs/pico/path_guide_arrow.gd" id="guide_arrow"]
 [ext_resource type="PackedScene" uid="uid://bqdk2i44s10bf" path="res://world/biomes/hub/base_scenes/hub_room.tscn" id="hub_room"]
 [ext_resource type="Resource" path="res://data/buildings/hub_waystone.tres" id="hub_waystone"]
-[ext_resource type="Resource" path="res://data/buildings/ice_waystone.tres" id="ice_waystone"]
 [ext_resource type="PackedScene" uid="uid://beyw5jqr26w8v" path="res://world/biomes/coral_valley/objects/camp_lantern.tscn" id="lantern"]
-[ext_resource type="Resource" path="res://data/buildings/lava_waystone.tres" id="lava_waystone"]
 [ext_resource type="PackedScene" path="res://gameplay/npcs/pico/pico.tscn" id="pico"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/pine_tree_asymmetric.tscn" id="pine_tree_asymmetric"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/pine_tree_tall.tscn" id="pine_tree_tall"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/pine_tree_wide.tscn" id="pine_tree_wide"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/hub_landmark_placeholder.tscn" id="placeholder"]
+[ext_resource type="PackedScene" path="res://world/biomes/hub/objects/stone_table.tscn" id="stone_table"]
 [ext_resource type="PackedScene" path="res://gameplay/quests/quest_board.tscn" id="quest_board"]
+[ext_resource type="Texture2D" uid="uid://cdi5dynta1ork" path="res://assets/sprites/biomes/hub/foliage/coastal_grass_large_01.png" id="rim_grass_large_01"]
+[ext_resource type="Texture2D" uid="uid://b25lyspfd4g5e" path="res://assets/sprites/biomes/hub/foliage/coastal_grass_large_02.png" id="rim_grass_large_02"]
+[ext_resource type="Texture2D" uid="uid://bber6khep2ari" path="res://assets/sprites/biomes/hub/foliage/coastal_grass_tall_01.png" id="rim_grass_tall_01"]
+[ext_resource type="Texture2D" uid="uid://r5tuhcnu5gk1" path="res://assets/sprites/biomes/hub/foliage/coastal_grass_tall_02.png" id="rim_grass_tall_02"]
+[ext_resource type="Texture2D" uid="uid://dykjpemlwo885" path="res://assets/sprites/biomes/hub/foliage/pine_tree_asymmetric.png" id="rim_pine_asymmetric"]
+[ext_resource type="Texture2D" uid="uid://d2ky0stf760ig" path="res://assets/sprites/biomes/hub/foliage/pine_tree_tall.png" id="rim_pine_tall"]
+[ext_resource type="Texture2D" uid="uid://cm6q312twv4uj" path="res://assets/sprites/biomes/hub/foliage/pine_tree_wide.png" id="rim_pine_wide"]
 [ext_resource type="PackedScene" uid="uid://dmaoemr3iesre" path="res://world/components/scene_change_trigger.tscn" id="scene_trigger"]
 [ext_resource type="PackedScene" path="res://gameplay/buildings/building_site.tscn" id="site"]
 [ext_resource type="Material" uid="uid://gfbrcpcs6dvp" path="res://world/biomes/hub/ground/hub_stone_terrain.tres" id="stone_terrain"]
-[ext_resource type="Resource" path="res://data/buildings/swamp_waystone.tres" id="swamp_waystone"]
 [ext_resource type="Script" uid="uid://cbnq43pyx4xi2" path="res://world/biomes/hub/ground/hub_terrain.gd" id="terrain_script"]
 [ext_resource type="PackedScene" uid="uid://bt18ui53kscd7" path="res://gameplay/npcs/master_tortuga/master_tortuga_npc.tscn" id="tortuga"]
 [ext_resource type="Resource" uid="uid://bvoqa3jh1wods" path="res://data/buildings/water_pillar.tres" id="water_pillar"]
+[ext_resource type="PackedScene" path="res://world/biomes/hub/objects/hub_wayfinding_sign.tscn" id="wayfinding_sign"]
 [ext_resource type="Resource" path="res://data/buildings/wind_pillar.tres" id="wind_pillar"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_kxsbu"]
+render_priority = 0
+shader = ExtResource("2_8b1x4")
+shader_parameter/void_color = Color(0.09299029, 0.07008519, 0.12797168, 1)
+shader_parameter/smoke_color = Color(0.49174643, 0.43153173, 0.56398463, 1)
+shader_parameter/smoke_strength = 0.48
+shader_parameter/rise_speed = 0.150000007125
+
+[sub_resource type="QuadMesh" id="QuadMesh_hkxpt"]
+material = SubResource("ShaderMaterial_kxsbu")
+size = Vector2(400, 400)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_coral_floor"]
 size = Vector3(6, 1, 6)
@@ -59,7 +78,7 @@ size = Vector3(6, 1, 6)
 [sub_resource type="BoxShape3D" id="BoxShape3D_coral_trigger"]
 size = Vector3(1, 3, 15.185303)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_5q1gi"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hkxpt"]
 resource_local_to_scene = true
 shader = ExtResource("5_vmhto")
 shader_parameter/exposure = 1.00000002375
@@ -74,17 +93,30 @@ size = Vector3(5, 3, 1)
 size = Vector3(9.9646, 3, 1)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_m0tmf"]
-render_priority = 100
+resource_local_to_scene = true
+render_priority = -1
 shader = ExtResource("49_fhpye")
 shader_parameter/darkness_color = Color(0.004, 0.009, 0.015, 1)
-shader_parameter/center = Vector2(0, 0)
-shader_parameter/inner_radii = Vector2(50, 45)
-shader_parameter/fade_meters = 20.0
-shader_parameter/fade_curve = 0.8
+shader_parameter/rects = Array[Vector4]([Vector4(0, 0, 18, 15), Vector4(0, -30, 14, 9), Vector4(0, -54.5, 7, 9.5), Vector4(44.5, 0, 20.5, 7), Vector4(36, -14, 8, 7), Vector4(-45, 0, 21, 7), Vector4(-33, -11, 5, 4), Vector4(0, 42.5, 7, 21.5), Vector4(15, 33, 8, 7), Vector4(-16, 30.5, 6, 10.5), Vector4(46, 15.5, 5, 3.5), Vector4(0, 0, 13, 11), Vector4(0, -13, 2, 2), Vector4(0, -18, 3, 3), Vector4(0, -30, 2, 9), Vector4(0, -42, 3, 3), Vector4(0, -54.5, 2, 9.5), Vector4(15.5, 0, 2.5, 2), Vector4(21, 0, 3, 3), Vector4(44.5, 0, 20.5, 2), Vector4(36, -7.5, 2, 5.5), Vector4(-15.5, 0, 2.5, 2), Vector4(-21, 0, 3, 3), Vector4(-45, 0, 21, 2), Vector4(-33, -8.5, 2, 6.5), Vector4(0, 13, 2, 2), Vector4(0, 18, 3, 3), Vector4(0, 42.5, 2, 21.5), Vector4(5.5, 33, 3.5, 2), Vector4(-13, 27, 2, 13), Vector4(46, 12, 2, 6)])
+shader_parameter/rect_count = 31
+shader_parameter/start_meters = 0.2
+shader_parameter/fade_meters = 7.5
+shader_parameter/fade_curve = 0.85
 shader_parameter/max_darkness = 1.0
-shader_parameter/clear_corridor = Vector4(-4.5, -24, 4.5, -11)
-shader_parameter/corridor_feather = 10.0
-shader_parameter/corridor_darkness = 0.18
+shader_parameter/height_correction = 1.0
+shader_parameter/wobble_meters = 1.4
+shader_parameter/wobble_world_size_meters = 7.0
+shader_parameter/wobble_speed = 0.05
+shader_parameter/mist_color = Color(0.075, 0.062, 0.12, 1)
+shader_parameter/base_mist_height_meters = 2.8
+shader_parameter/base_mist_wobble_meters = 0.9
+shader_parameter/base_mist_strength = 1.0
+shader_parameter/base_mist_inner_meters = -0.25
+shader_parameter/base_mist_outer_meters = 0.9
+shader_parameter/void_depth_meters = 0.8
+shader_parameter/void_strength = 0.97
+shader_parameter/mist_world_size_meters = 4.5
+shader_parameter/mist_speed = 0.09
 
 [sub_resource type="QuadMesh" id="QuadMesh_5q1gi"]
 
@@ -102,6 +134,9 @@ metadata/room_role = "Checkpoint"
 
 [node name="DirectionalLight3D" parent="General" parent_id_path=PackedInt32Array(461960862) index="1" unique_id=1545493744]
 light_energy = 1.2
+
+[node name="VoidSmoke" parent="General" parent_id_path=PackedInt32Array(461960862) index="2" unique_id=593468596]
+mesh = SubResource("QuadMesh_hkxpt")
 
 [node name="DownPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="0" unique_id=872527392]
 visible = false
@@ -194,7 +229,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68.73526, 0, 66)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70.724815, 0, -66)
 
 [node name="Vintage" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1766076537, 1300233738) index="0" unique_id=1611482802]
-material = SubResource("ShaderMaterial_5q1gi")
+material = SubResource("ShaderMaterial_hkxpt")
 
 [node name="WindAndLeaves" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1766076537, 1300233738) index="1" unique_id=1448896067]
 leaf_count = 40
@@ -214,27 +249,21 @@ emitting = false
 
 [node name="TrainingDummy1" parent="TrainingYard" index="0" unique_id=1584775080 instance=ExtResource("dummy")]
 transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -6, 0, -25)
-damage_popup_height = 3.0
 
 [node name="TrainingDummy2" parent="TrainingYard" index="1" unique_id=516338446 instance=ExtResource("dummy")]
 transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 6, 0, -25)
-damage_popup_height = 3.0
 
 [node name="TrainingDummy3" parent="TrainingYard" index="2" unique_id=313804058 instance=ExtResource("dummy")]
 transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -10, 0, -30)
-damage_popup_height = 3.0
 
 [node name="TrainingDummy4" parent="TrainingYard" index="3" unique_id=1859718616 instance=ExtResource("dummy")]
 transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 10, 0, -30)
-damage_popup_height = 3.0
 
 [node name="TrainingDummy5" parent="TrainingYard" index="4" unique_id=178197188 instance=ExtResource("dummy")]
 transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -6, 0, -35)
-damage_popup_height = 3.0
 
 [node name="TrainingDummy6" parent="TrainingYard" index="5" unique_id=2085656867 instance=ExtResource("dummy")]
 transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 6, 0, -35)
-damage_popup_height = 3.0
 
 [node name="EastRoad" type="Node3D" parent="." index="8" unique_id=1224205489]
 
@@ -249,7 +278,7 @@ destination_scene = "res://world/biomes/hub/map/castaway_grove.tscn"
 destination_trigger_id = &"up"
 
 [node name="CollisionShape3D" parent="EastRoad/GrovePathEntrance" index="0" unique_id=482012259]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 1.8591881)
 shape = SubResource("BoxShape3D_grove_trigger")
 
 [node name="ExitPosition" parent="EastRoad/GrovePathEntrance" index="1"]
@@ -270,18 +299,9 @@ shape = SubResource("BoxShape3D_silas_trigger")
 [node name="ExitPosition" parent="WestRoad/SilasTentEntrance" index="1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 3.5)
 
-[node name="ItemPickup" parent="." index="10" unique_id=1605440793 instance=ExtResource("12_oif73")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.255354, 0.783001, 1.0180311)
-item = ExtResource("13_fhpye")
+[node name="Landmarks" type="Node3D" parent="." index="10" unique_id=1764628372]
 
-[node name="Landmarks" type="Node3D" parent="." index="11" unique_id=1764628372]
-
-[node name="StoneTable" parent="Landmarks" index="0" unique_id=551200853 instance=ExtResource("placeholder")]
-title = "Thạch bàn"
-status_note = "4 ô chìa · chưa có hệ thống đặt chìa"
-footprint_meters = Vector2(4, 4)
-height_meters = 1.2
-tint = Color(0.62, 0.6, 0.66, 1)
+[node name="StoneTable" parent="Landmarks" index="0" unique_id=551200853 instance=ExtResource("stone_table")]
 
 [node name="HubTeleport" parent="Landmarks" index="1" unique_id=1603078919 instance=ExtResource("site")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.002472, 0, 4.7980356)
@@ -289,7 +309,7 @@ definition = ExtResource("hub_waystone")
 artwork = ExtResource("art_waystone")
 height_meters = 2.8
 footprint_meters = Vector2(2.8, 1.5)
-destinations = Array[ExtResource("building_type")]([ExtResource("coral_shore_waystone"), ExtResource("coral_crossroads_waystone"), ExtResource("swamp_waystone"), ExtResource("lava_waystone"), ExtResource("ice_waystone")])
+destinations = Array[ExtResource("building_type")]([ExtResource("coral_crossroads_waystone"), ExtResource("coral_last_camp_waystone")])
 
 [node name="QuestBoard" parent="Landmarks" index="2" unique_id=788777266 instance=ExtResource("quest_board")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6551476, 0, -12.325011)
@@ -330,21 +350,15 @@ light_color = Color(0.35, 0.65, 1, 1)
 light_energy = 5.0
 omni_range = 8.0
 
-[node name="CoralSign" parent="Landmarks" index="7" unique_id=1723657408 instance=ExtResource("placeholder")]
+[node name="CoralSign" parent="Landmarks" index="7" unique_id=1723657408 instance=ExtResource("wayfinding_sign")]
+process_priority = 150
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.5, 0, -5.5)
-title = "→ Coral Valley"
-footprint_meters = Vector2(0.4, 0.4)
-height_meters = 1.2
-tint = Color(0.86, 0.72, 0.5, 1)
-blocks_movement = false
+primary_text = "Coral Valley →"
 
-[node name="SilasSign" parent="Landmarks" index="8" unique_id=1900780862 instance=ExtResource("placeholder")]
+[node name="SilasSign" parent="Landmarks" index="8" unique_id=1900780862 instance=ExtResource("wayfinding_sign")]
+process_priority = 150
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.5, 0, -11)
-title = "Lều Silas ↑"
-footprint_meters = Vector2(0.4, 0.4)
-height_meters = 1.2
-tint = Color(0.86, 0.72, 0.5, 1)
-blocks_movement = false
+primary_text = "Silas's Black Market ↑"
 
 [node name="GrassPillar" parent="Landmarks" index="9" unique_id=1639269448 instance=ExtResource("site")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, 0, -4.5)
@@ -395,7 +409,7 @@ pillar_art = ExtResource("art_water_pillar")
 region_name = "Coral Valley"
 trigger_id = &"tide_gate"
 
-[node name="Foliage" type="Node3D" parent="." index="12" unique_id=1508711106]
+[node name="Foliage" type="Node3D" parent="." index="11" unique_id=1508711106]
 
 [node name="PineTreeAsymmetric1" parent="Foliage" index="0" unique_id=2056741599 instance=ExtResource("pine_tree_asymmetric")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.68, 0, -58.24)
@@ -634,7 +648,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51.49, 0, -4.15)
 [node name="CoastalGrassShort014" parent="Foliage" index="78" unique_id=1565755100 instance=ExtResource("coastal_grass_short_01")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.9, 0, 4.7)
 
-[node name="RoomDarkness" type="MeshInstance3D" parent="." index="13" unique_id=1027393284]
+[node name="RoomDarkness" type="MeshInstance3D" parent="." index="12" unique_id=1027393284]
 editor_description = "Room_08 world-space darkness. Keeps the beach and log lesson clear; the northern pier fades into black mist before its visible end."
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -26.202038, -0.09624863, 10.861063)
 material_override = SubResource("ShaderMaterial_m0tmf")
@@ -642,7 +656,7 @@ cast_shadow = 0
 custom_aabb = AABB(-500, -500, -500, 1000, 1000, 1000)
 mesh = SubResource("QuadMesh_5q1gi")
 
-[node name="WreckPath" type="Node3D" parent="." index="14" unique_id=1928201821]
+[node name="WreckPath" type="Node3D" parent="." index="13" unique_id=1928201821]
 editor_description = "Pier path up from Wreckwake Shore. New Game players arrive here after Pico's first lessons."
 
 [node name="WreckLanding" parent="WreckPath" index="0" unique_id=75105929 instance=ExtResource("scene_trigger")]
@@ -661,7 +675,7 @@ disabled = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -1.5)
 
 [node name="LandingLantern" parent="WreckPath" index="1" unique_id=426721101 instance=ExtResource("lantern")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.6, 0, 27)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.530087, 0.25075865, 33.826317)
 
 [node name="WreckGrass1" parent="WreckPath" index="2" unique_id=241789987 instance=ExtResource("coastal_grass_tall_01")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 0, 22.5)
@@ -673,18 +687,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, 29)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.8, 0, 22)
 
 [node name="WreckPine" parent="WreckPath" index="5" unique_id=110534346 instance=ExtResource("pine_tree_wide")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.6, 0, 32.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.625498, 0, 26.2626)
 
-[node name="WreckGrass4" parent="WreckPath" index="6" instance=ExtResource("coastal_grass_tall_02")]
+[node name="WreckGrass4" parent="WreckPath" index="6" unique_id=1736380944 instance=ExtResource("coastal_grass_tall_02")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, 38)
 
-[node name="WreckGrass5" parent="WreckPath" index="7" instance=ExtResource("coastal_grass_small_03")]
+[node name="WreckGrass5" parent="WreckPath" index="7" unique_id=1209846048 instance=ExtResource("coastal_grass_small_03")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.8, 0, 36.5)
 
-[node name="GrovePathDressing" type="Node3D" parent="." index="15" unique_id=204209301]
+[node name="GrovePathDressing" type="Node3D" parent="." index="14" unique_id=204209301]
 
 [node name="GroveLantern" parent="GrovePathDressing" index="0" unique_id=839906393 instance=ExtResource("lantern")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.6, 0, 14.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.6, 0.5521705, 14.5)
 
 [node name="Sprite3D" parent="GrovePathDressing/GroveLantern" index="0" unique_id=1097238905]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.83439255, 0, 0)
@@ -693,7 +707,7 @@ flip_h = true
 [node name="GroveGrass1" parent="GrovePathDressing" index="1" unique_id=1536743620 instance=ExtResource("coastal_grass_tall_02")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 0, 13.5)
 
-[node name="PicoPerches" type="Node3D" parent="." index="16" unique_id=1891643228]
+[node name="PicoPerches" type="Node3D" parent="." index="15" unique_id=1891643228]
 editor_description = "Where Pico waits during the Cove lessons (PicoCoveGuide)."
 
 [node name="CampfirePerch" type="Marker3D" parent="PicoPerches" index="0" unique_id=1680316467]
@@ -711,11 +725,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.6, 0, -3.4)
 [node name="GrovePathPerch" type="Marker3D" parent="PicoPerches" index="4" unique_id=2132221605]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.2, 0, 5.6)
 
-[node name="Pico" parent="." index="17" unique_id=929552750 instance=ExtResource("pico")]
+[node name="Pico" parent="." index="16" unique_id=929552750 instance=ExtResource("pico")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 10, 50)
 start_airborne = true
 
-[node name="PicoCoveGuide" type="Node" parent="." index="18" unique_id=406057572 node_paths=PackedStringArray("pico", "campfire", "campfire_perch", "follow_stops", "gather_perch", "tour_stops")]
+[node name="PicoCoveGuide" type="Node" parent="." index="17" unique_id=406057572 node_paths=PackedStringArray("pico", "campfire", "campfire_perch", "follow_stops", "gather_perch", "tour_stops", "black_market_entrance", "grove_arrow")]
 script = ExtResource("cove_guide")
 tide_pillar = ExtResource("water_pillar")
 pico = NodePath("../Pico")
@@ -724,6 +738,92 @@ campfire_perch = NodePath("../PicoPerches/CampfirePerch")
 follow_stops = [NodePath("../PicoPerches/PlazaStop"), NodePath("../PicoPerches/RoadStop"), NodePath("../PicoPerches/PillarStop")]
 gather_perch = NodePath("../PicoPerches/GrovePathPerch")
 tour_stops = [NodePath("../Landmarks/Forge"), NodePath("../Landmarks/FirePillar"), NodePath("../Landmarks/GrassPillar"), NodePath("../Landmarks/HubTeleport"), NodePath("../Landmarks/WindPillar")]
+black_market_entrance = NodePath("../WestRoad/SilasTentEntrance")
+grove_arrow = NodePath("../GuideArrows/GrovePathArrow")
+
+[node name="ForestRim" type="Node3D" parent="." index="18" unique_id=22573923 node_paths=PackedStringArray("terrain", "darkness")]
+editor_description = "Dense pines and grass grown around the ground outline: scenery only. Also feeds the edge darkness."
+script = ExtResource("forest_rim")
+terrain = NodePath("../Environment/BaseGroundTerrain")
+tree_textures = Array[Texture2D]([ExtResource("rim_pine_asymmetric"), ExtResource("rim_pine_tall"), ExtResource("rim_pine_wide")])
+grass_textures = Array[Texture2D]([ExtResource("rim_grass_large_01"), ExtResource("rim_grass_large_02"), ExtResource("rim_grass_tall_01"), ExtResource("rim_grass_tall_02")])
+clearings = Array[Vector3]([Vector3(0, -68, 8), Vector3(-68, 0, 8), Vector3(0, 68, 8), Vector3(68, 0, 11), Vector3(46, 21, 6), Vector3(-33, -17, 7), Vector3(-13, 45, 8)])
+darkness = NodePath("../RoomDarkness")
+
+[node name="GuideArrows" type="Node3D" parent="." index="19" unique_id=1385043243]
+editor_description = "Blinking ground arrows for the first trips: Castaway Grove, then Coral Valley."
+
+[node name="GrovePathArrow" type="Node3D" parent="GuideArrows" index="0" unique_id=1353239696]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 46, 0.2, 11.5)
+script = ExtResource("guide_arrow")
+
+[node name="CoralValleyArrow" type="Node3D" parent="GuideArrows" index="1" unique_id=1175203074]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 55.5, 0.2, 0)
+script = ExtResource("guide_arrow")
+unlock_flag = &"pico_cove_completed"
+destination_scene = "res://world/biomes/coral_valley/map/room_00.tscn"
+
+[node name="Wayfinding" type="Node3D" parent="." index="20" unique_id=533729170]
+editor_description = "Shared wooden signs at junctions. Visual only; keep entrances unobstructed."
+
+[node name="Arrival" parent="Wayfinding" index="0" unique_id=1164323930 instance=ExtResource("wayfinding_sign")]
+process_priority = 150
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.847093, 0, 20.775415)
+primary_text = "Plaza ↑"
+secondary_text = "Campfire ↗"
+
+[node name="NorthJunction" parent="Wayfinding" index="1" unique_id=356477522 instance=ExtResource("wayfinding_sign")]
+process_priority = 150
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.7340202, 0, -14.122536)
+primary_text = "Training Yard ↑"
+secondary_text = "Smithy Mountain ↑"
+
+[node name="WestJunction" parent="Wayfinding" index="2" unique_id=1564102520 instance=ExtResource("wayfinding_sign")]
+process_priority = 150
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.7700815, 0, -4.1349573)
+primary_text = "Silas's Black Market ←"
+secondary_text = "Misty Swamp ←"
+
+[node name="EastJunction" parent="Wayfinding" index="3" unique_id=738483919 instance=ExtResource("wayfinding_sign")]
+process_priority = 150
+transform = Transform3D(0.99998415, 0.0020415273, -0.005247018, -0.0020408446, 0.9999979, 0.00013548652, 0.0052472833, -0.00012477823, 0.99998623, 16.067226, 0, -4.818701)
+primary_text = "Tortuga's Forge →"
+secondary_text = "Coral Valley →"
+
+[node name="SouthJunction" parent="Wayfinding" index="4" unique_id=756962584 instance=ExtResource("wayfinding_sign")]
+process_priority = 150
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.16658, 0, 14.163641)
+primary_text = "Madam Croak ↓"
+secondary_text = "Frostwind Graveyard ↓"
+
+[node name="ForgeBranch" parent="Wayfinding" index="5" unique_id=296314511 instance=ExtResource("wayfinding_sign")]
+process_priority = 150
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.505463, 0, -5)
+primary_text = "Tortuga's Forge ↑"
+
+[node name="GroveBranch" parent="Wayfinding" index="6" unique_id=1129389276 instance=ExtResource("wayfinding_sign")]
+process_priority = 150
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.64231, 0, 3.767292)
+primary_text = "Castaway Grove ↓"
+secondary_text = "Coral Valley →"
+
+[node name="LavaApproach" parent="Wayfinding" index="7" unique_id=2063709257 instance=ExtResource("wayfinding_sign")]
+process_priority = 150
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0446866, 0, -46.507008)
+primary_text = "Smithy Mountain ↑"
+secondary_text = "Plaza ↓"
+
+[node name="SwampApproach" parent="Wayfinding" index="8" unique_id=440101294 instance=ExtResource("wayfinding_sign")]
+process_priority = 150
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.92221, 0, 4.5)
+primary_text = "Misty Swamp ←"
+secondary_text = "Plaza →"
+
+[node name="IceApproach" parent="Wayfinding" index="9" unique_id=64140692 instance=ExtResource("wayfinding_sign")]
+process_priority = 150
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, 45.965412)
+primary_text = "Frostwind Graveyard ↓"
+secondary_text = "Plaza ↑"
 
 [editable path="Exits/RightPath"]
 [editable path="Exits/RightPath/SceneChangeTrigger"]

@@ -67,7 +67,17 @@ upright depth; sprite thường tạm bỏ alpha cut. Material và alpha cut ban
 được phục hồi khi hết che hoặc khi node rời scene. Collision, loot, bóng dưới
 đất và animation không thay đổi. Nhân vật, NPC, quái và item/effect gameplay
 được loại khỏi danh sách; thêm group `keep_opaque` vào prop để chủ động bỏ qua.
-Shader tùy chỉnh khác ngoài hai shader gió chưa được tự động thay material.
+`pirate_flag` dùng biến thể fade của shader sóng cờ, giữ chuyển động vải và thông số
+đã chỉnh. Mỗi cờ đang fade có material riêng để không làm mờ các cờ khác dùng chung
+resource. Lò rèn dùng vùng cắt ảnh (`region_rect`) để kiểm tra đúng pixel che Foxy;
+cột xích, đèn và các prop billboard thường được nhận tự động như trước.
+
+Sprite dựng cố định, không billboard (như song sắt nguyên và gỉ), tham gia bằng group
+`scenery_fade` trên sprite hoặc node cha. Phép kiểm tra dùng mặt phẳng thật của sprite;
+chỉ fade khi vị trí đứng của Foxy nằm phía sau mặt phẳng đó so với camera. Độ sâu
+được so tại điểm giao tia nhìn với mặt sprite, không lấy độ sâu tâm ảnh.
+giữ mặt sprite theo trục Z như các song sắt hiện tại. Không thêm group này cho nền hoặc
+bóng. Shader tùy chỉnh khác ngoài hai shader gió và shader cờ vẫn được bỏ qua.
 
 ## Spine của Foxy: chạy và dash
 

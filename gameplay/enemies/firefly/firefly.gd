@@ -15,6 +15,8 @@ const POLLEN_FIELD_SCRIPT := preload("res://gameplay/enemies/firefly/firefly_pol
 const EMBER_MOTE_SCRIPT := preload("res://gameplay/enemies/firefly/firefly_ember_mote.gd")
 const GROUND_TEXTURE := preload("res://assets/sprites/enemies/firefly/firefly_ground_sheet.png")
 const AIR_TEXTURE := preload("res://assets/sprites/enemies/firefly/firefly_air_sheet.png")
+const BURST_SOUND := preload("res://assets/audio/enemies/pollen_attack.wav")
+const BURST_VOLUME_DB := -11.0
 
 const COUNTER_STATE_PRIORITY := 65
 const REACTION_PUSH_SPEED := 4.8
@@ -363,6 +365,7 @@ func spawn_glitter_mote() -> void:
 
 func execute_detonate_drop(blast_center: Vector3) -> void:
 	set_air_charge_telegraph(false, 0.0)
+	get_node("/root/AudioManager").play_sfx_3d(BURST_SOUND, blast_center, BURST_VOLUME_DB)
 	if data != null:
 		_apply_radial_shockwave(
 			blast_center, blast_radius_meters, data.attack_damage, &"blast", BLAST_KNOCKBACK_SPEED
@@ -384,6 +387,7 @@ func execute_counter_burst() -> void:
 	var center := compute_self_blast_center()
 	var parent := get_parent()
 
+	get_node("/root/AudioManager").play_sfx_3d(BURST_SOUND, center, BURST_VOLUME_DB, 1.15)
 	match current_reaction_kind:
 		GroundReactionKind.SWIFT_ESCAPE:
 			VFX_CLASS.spawn_swift_escape_vfx(parent, center)

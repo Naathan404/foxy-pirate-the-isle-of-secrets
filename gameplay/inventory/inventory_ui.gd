@@ -1,12 +1,12 @@
 class_name InventoryUI
 extends CanvasLayer
-## Pause menu with the Inventory, Weapon, Charms and Journey tabs.
+## Pause menu with the Inventory, Weapon, Charms, Journey and Voyage Log tabs.
 ##
 ## Owns the open/close lifecycle, the GameManager pause gate and the mouse mode. Each tab binds
 ## to the live data owners (Inventory, PotionComponent, WeaponController, CharmSocketManager,
 ## NoteProgress) and never duplicates their state.
 
-enum Tab { INVENTORY, WEAPONS, CHARMS, JOURNEY }
+enum Tab { INVENTORY, WEAPONS, CHARMS, JOURNEY, VOYAGE }
 
 ## Built-in UI actions (PageUp / PageDown) so no gameplay binding is reused while paused.
 const PREVIOUS_TAB_ACTION := &"ui_page_up"
@@ -40,6 +40,7 @@ var _transition_tween: Tween
 var _page_tween: Tween
 var _current_tab: Tab = Tab.INVENTORY
 
+@onready var _audio := get_node("/root/AudioManager")
 @onready var _background: TextureRect = %Background
 @onready var _frame: Control = %Frame
 @onready var _embers: CPUParticles2D = %Embers
@@ -47,18 +48,21 @@ var _current_tab: Tab = Tab.INVENTORY
 @onready var _items_tab: InventoryItemsTab = %ItemsTab
 @onready var _weapons_tab: InventoryWeaponsTab = %WeaponsTab
 @onready var _charms_tab: InventoryCharmsTab = %CharmsTab
+@onready var _voyage_tab: InventoryVoyageLogTab = %VoyageTab
 @onready var _gold_purse: InventoryGoldPurse = %GoldPurse
 @onready var _tab_buttons: Dictionary[Tab, InventoryMenuTabButton] = {
 	Tab.INVENTORY: %InventoryTabButton,
 	Tab.WEAPONS: %WeaponsTabButton,
 	Tab.CHARMS: %CharmsTabButton,
 	Tab.JOURNEY: %JourneyTabButton,
+	Tab.VOYAGE: %VoyageTabButton,
 }
 @onready var _pages: Dictionary[Tab, Control] = {
 	Tab.INVENTORY: %ItemsTab,
 	Tab.WEAPONS: %WeaponsTab,
 	Tab.CHARMS: %CharmsTab,
 	Tab.JOURNEY: %JourneyTab,
+	Tab.VOYAGE: %VoyageTab,
 }
 
 
@@ -67,7 +71,10 @@ func _ready() -> void:
 	hide()
 	for tab: Tab in _tab_buttons:
 		_tab_buttons[tab].pressed.connect(select_tab.bind(tab))
+		_audio.bind_menu_focus(_tab_buttons[tab])
 	_back_button.pressed.connect(close_inventory)
+	_audio.bind_menu_focus(_back_button)
+	_voyage_tab.map_requested.connect(_show_on_map)
 	_back_button.tooltip_text = "Close (%s)" % InventoryMenuFormat.action_key(CANCEL_ACTION)
 	InventoryHoverFeedback.attach(_back_button, null, back_button_lift)
 	_frame.resized.connect(_update_frame_pivot)
@@ -129,6 +136,7 @@ func select_tab(tab: Tab) -> void:
 	_show_page(tab, animate)
 	if tab != previous and _is_open:
 		if animate:
+			_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
 			_slide_page_in(tab, signi(tab - previous))
 			InventoryMenuFx.burst(_tab_buttons[tab])
 		_focus_page()
@@ -140,12 +148,13 @@ func open_inventory() -> void:
 	var player := get_parent() as Player
 	if player != null and not player.is_action_allowed(toggle_action):
 		return
-	if player != null and player.dead:
+	if player != null and (player.dead or player.is_gameplay_input_blocked()):
 		return
 	var fresh_open: bool = not _is_open
 	if fresh_open:
 		if not get_node("/root/GameManager").enter_inventory():
 			return
+		_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
 		_previous_mouse_mode = Input.mouse_mode
 	_kill_transition()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -183,6 +192,7 @@ func close_inventory(immediate: bool = false) -> void:
 	if immediate:
 		_finish_close()
 		return
+	_audio.play_menu_cue(_audio.MenuCue.BACK)
 	_is_closing = true
 	_embers.emitting = false
 	_transition_tween = create_tween().set_parallel()
@@ -206,6 +216,16 @@ func toggle_inventory() -> void:
 
 func is_open() -> bool:
 	return _is_open
+
+
+func _show_on_map(scene_path: String) -> void:
+	var player := get_parent() as Player
+	if player == null:
+		return
+	close_inventory(true)
+	var chart := player.get_node_or_null("WorldMap")
+	if chart != null:
+		chart.call("show_room", scene_path)
 
 
 func _bind_components() -> void:

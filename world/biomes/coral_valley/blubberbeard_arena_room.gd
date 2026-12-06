@@ -12,10 +12,14 @@ extends BaseRoom
 ## The grapple posts stop catching the hook while the fight is on, so the Tide Grapple cannot
 ## carry Foxy over the broken bridge before the boss is beaten.
 ##
-## The sea follows the fight: calm at first, violet from phase two, and red while the boss winds
-## up or performs one of its signature skills.
+## The sea follows the fight: calm at first, storm grey from phase two, and red while the boss
+## winds up or performs one of its signature skills. The final phase turns it into a cursed
+## tempest once its cutscene reveals it. `BlubberbeardIntroCutscene` and
+## `BlubberbeardStormDirector` stage the cutscenes and weather.
 
 const COLLAPSE_SOUND := preload("res://gameplay/bosses/blubberbeard/boss_explosion.wav")
+const STORM_REVEAL_SOUND := preload("res://assets/audio/world/blubberbeard_storm.wav")
+const VICTORY_SOUND := preload("res://assets/audio/world/blubberbeard_victory.wav")
 const COLLAPSE_SHAKE := 8.5
 const COLLAPSE_SHAKE_SECONDS := 0.3
 const CAMPFIRE_FLARE_SECONDS := 0.8
@@ -29,6 +33,7 @@ const FURY_STATES: Array[BlubberbeardBoss.State] = [
 @export_group("Fight")
 @export var boss: BlubberbeardBoss
 @export var encounter: BossEncounter
+@export var intro: BlubberbeardIntroCutscene
 
 ## Hidden until the boss is beaten; then the arena is a safe room with this campfire.
 @export var victory_campfire: Node3D
@@ -49,6 +54,7 @@ const FURY_STATES: Array[BlubberbeardBoss.State] = [
 @export var calm_palette: SeaPalette
 @export var phase_two_palette: SeaPalette
 @export var fury_palette: SeaPalette
+@export var final_phase_palette: SeaPalette
 ## Skills that turn the sea red while they wind up and play out.
 @export var fury_skills: Array[BlubberbeardSkillData.Kind] = [
 	BlubberbeardSkillData.Kind.SKY_DIVE,
@@ -58,6 +64,8 @@ const FURY_STATES: Array[BlubberbeardBoss.State] = [
 @export_range(0.05, 3.0, 0.05, "suffix:s") var mood_blend_seconds: float = 1.2
 
 var _fight_active := false
+var _sealed := false
+var _tempest_revealed := false
 
 
 func _ready() -> void:
@@ -72,9 +80,15 @@ func _ready() -> void:
 	if defeated:
 		_break_bridge(false)
 		return
+	if encounter != null:
+		encounter.player_entered.connect(_on_player_entered_arena)
+	if intro != null:
+		intro.approach_started.connect(_silence_music)
 	if is_instance_valid(boss):
 		boss.fight_started.connect(_on_fight_started)
+		boss.phase_changed.connect(_on_boss_phase_changed)
 		boss.fight_finished.connect(_on_fight_finished)
+		boss.reward_spawned.connect(_on_boss_reward_spawned)
 
 
 func _physics_process(delta: float) -> void:
@@ -86,9 +100,28 @@ func _physics_process(delta: float) -> void:
 		mood.blend_to(target, fury_blend_seconds if target == fury_palette else mood_blend_seconds)
 
 
+## Called by the final phase cutscene at the moment the sea turns.
+func reveal_final_tempest() -> void:
+	_tempest_revealed = true
+	var audio := get_node("/root/AudioManager")
+	audio.play_sfx(STORM_REVEAL_SOUND, -5.0)
+	audio.set_boss_music(self, audio.BOSS_MUSIC.PHASE_THREE)
+
+
+## Breaks the bridge and grounds the grapple: from here there is no way back until the fight ends.
+func seal_arena() -> void:
+	if _sealed:
+		return
+	_sealed = true
+	_set_grapple_posts_enabled(false)
+	_break_bridge(true)
+
+
 func _target_palette() -> SeaPalette:
 	if not _fight_active or not is_instance_valid(boss) or boss.dead:
 		return calm_palette
+	if _tempest_revealed and final_phase_palette != null:
+		return final_phase_palette
 	if boss.skill != null and fury_skills.has(boss.skill.kind) and FURY_STATES.has(boss.state):
 		return fury_palette
 	return phase_two_palette if boss.phase_index >= 1 else calm_palette
@@ -103,17 +136,42 @@ func _is_boss_defeated() -> bool:
 	return bool(state.get("defeated", false))
 
 
+func _on_player_entered_arena(_player: Player) -> void:
+	seal_arena()
+
+
 func _on_fight_started() -> void:
 	_fight_active = true
-	_set_grapple_posts_enabled(false)
-	_break_bridge(true)
+	var audio := get_node("/root/AudioManager")
+	audio.set_boss_music(self, audio.BOSS_MUSIC.PHASE_ONE)
+	seal_arena()
+
+
+func _on_boss_phase_changed(index: int) -> void:
+	var audio := get_node("/root/AudioManager")
+	if index >= BlubberbeardBoss.FINAL_PHASE_INDEX:
+		_silence_music()
+	else:
+		audio.set_boss_music(self, audio.BOSS_MUSIC.PHASE_TWO)
+
+
+func _silence_music() -> void:
+	var audio := get_node("/root/AudioManager")
+	audio.set_boss_music(self, audio.BOSS_MUSIC.SILENCE)
 
 
 func _on_fight_finished() -> void:
 	_fight_active = false
+	_silence_music()
 	if is_instance_valid(boss) and boss.dead:
 		_set_grapple_posts_enabled(true)
 		_become_safe()
+
+
+func _on_boss_reward_spawned(_chest: Node3D) -> void:
+	var audio := get_node("/root/AudioManager")
+	audio.play_sfx(VICTORY_SOUND, -7.0)
+	audio.set_boss_music(self, audio.BOSS_MUSIC.EXPLORATION)
 
 
 func _become_safe() -> void:

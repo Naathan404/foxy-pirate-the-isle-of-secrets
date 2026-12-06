@@ -12,28 +12,31 @@
 [ext_resource type="Shader" uid="uid://xgawwnrr4b35" path="res://world/biomes/coral_valley/effects/coral_grade.gdshader" id="grade_shader"]
 [ext_resource type="PackedScene" uid="uid://b87qv8ygshhkn" path="res://world/biomes/coral_valley/objects/harbor_boat.tscn" id="harbor_boat"]
 [ext_resource type="Shader" uid="uid://btxo4dd57xuff" path="res://world/biomes/coral_valley/ground/coral_lagoon.gdshader" id="lagoon_shader"]
-[ext_resource type="Texture2D" uid="uid://gy64enjv88tx" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_left.png" id="pier_left"]
-[ext_resource type="Texture2D" uid="uid://cvcfgrq3fwe6v" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_right.png" id="pier_right"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/last_camp_market.tscn" id="night_market"]
 [ext_resource type="Shader" uid="uid://corjgk1dfjdvh" path="res://world/biomes/coral_valley/ground/coral_sand_ground.gdshader" id="sand_shader"]
 [ext_resource type="Texture2D" uid="uid://cm3wjn7fioayj" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_07_ground.png" id="sand_texture"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
-[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/shell.tscn" id="shell"]
 [ext_resource type="Texture2D" uid="uid://c1jmw47rhx24n" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_07_shore.png" id="shore_texture"]
 [ext_resource type="PackedScene" uid="uid://dx0oj3lwunb0t" path="res://gameplay/npcs/silas/silas_npc.tscn" id="silas"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/wood_log.tscn" id="wood_log"]
+[ext_resource type="PackedScene" path="res://gameplay/buildings/building_site.tscn" id="site"]
+[ext_resource type="Script" path="res://gameplay/buildings/building_definition.gd" id="building_type"]
+[ext_resource type="Resource" path="res://data/buildings/coral_last_camp_waystone.tres" id="last_camp_waystone"]
+[ext_resource type="Resource" path="res://data/buildings/hub_waystone.tres" id="hub_waystone"]
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/waystone.png" id="art_waystone"]
 
-[sub_resource type="Environment" id="Environment_7s4be"]
+[sub_resource type="Environment" id="Environment_41kbq"]
 resource_local_to_scene = true
 background_mode = 1
-background_color = Color(0.08, 0.05, 0.08, 1)
+background_color = Color(0.028, 0.018, 0.06, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.66, 0.54, 0.52, 1)
+ambient_light_color = Color(0.46, 0.4, 0.7, 1)
 ambient_light_energy = 0.6
 tonemap_mode = 2
 tonemap_white = 6.0
 glow_enabled = true
-glow_intensity = 0.6
-glow_strength = 0.9
+glow_intensity = 0.85
+glow_bloom = 0.04
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_water"]
 seed = 77
@@ -46,7 +49,7 @@ height = 256
 noise = SubResource("FastNoiseLite_water")
 seamless = true
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_ncph4"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1ruro"]
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("lagoon_shader")
@@ -55,12 +58,12 @@ shader_parameter/shore_rect = Vector4(-26.6199, -30.0172, 53.449, 63.5962)
 shader_parameter/shore_reach_meters = 8.0
 shader_parameter/surface_height_meters = 0.252
 shader_parameter/water_noise = SubResource("NoiseTexture2D_water")
-shader_parameter/deep_color = Color(0.02, 0.07, 0.11, 1)
-shader_parameter/lagoon_color = Color(0.1, 0.22, 0.3, 1)
-shader_parameter/shallow_color = Color(0.32, 0.46, 0.46, 1)
-shader_parameter/reef_color = Color(0.28, 0.22, 0.32, 1)
-shader_parameter/caustic_color = Color(0.62, 0.95, 0.88, 1)
-shader_parameter/foam_color = Color(0.9, 0.95, 0.9, 1)
+shader_parameter/deep_color = Color(0.02, 0.025, 0.075, 1)
+shader_parameter/lagoon_color = Color(0.07, 0.11, 0.25, 1)
+shader_parameter/shallow_color = Color(0.17, 0.3, 0.42, 1)
+shader_parameter/reef_color = Color(0.22, 0.12, 0.34, 1)
+shader_parameter/caustic_color = Color(0.4, 0.95, 0.9, 1)
+shader_parameter/foam_color = Color(0.6, 0.72, 0.92, 1)
 shader_parameter/caustic_world_size_meters = 9.0
 shader_parameter/caustic_speed = 0.05
 shader_parameter/caustic_strength = 0.2
@@ -77,9 +80,9 @@ shader_parameter/rock_color = Color(0.3, 0.27, 0.32, 1)
 shader_parameter/rock_light_color = Color(0.56, 0.5, 0.53, 1)
 shader_parameter/rock_ink_color = Color(0.21, 0.13, 0.15, 1)
 
-[sub_resource type="QuadMesh" id="QuadMesh_6yyxv"]
+[sub_resource type="QuadMesh" id="QuadMesh_7s4be"]
 resource_local_to_scene = true
-material = SubResource("ShaderMaterial_ncph4")
+material = SubResource("ShaderMaterial_1ruro")
 size = Vector2(400, 400)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sand"]
@@ -94,18 +97,18 @@ shader_parameter/cloud_coverage = 0.45
 shader_parameter/cloud_softness = 0.18
 shader_parameter/cloud_shadow_strength = 0.35
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_y6cau"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ncph4"]
 resource_local_to_scene = true
 shader = ExtResource("grade_shader")
-shader_parameter/exposure = 1.0
-shader_parameter/saturation = 0.98
-shader_parameter/shadow_tint = Color(0.96, 0.9, 0.96, 1)
-shader_parameter/highlight_tint = Color(1.12, 0.96, 0.84, 1)
-shader_parameter/vignette_color = Color(0.12, 0.05, 0.04, 1)
-shader_parameter/vignette_strength = 0.38
+shader_parameter/exposure = 1.02
+shader_parameter/saturation = 1.04
+shader_parameter/shadow_tint = Color(0.86, 0.82, 1.12, 1)
+shader_parameter/highlight_tint = Color(1.12, 0.98, 0.88, 1)
+shader_parameter/vignette_color = Color(0.045, 0.015, 0.09, 1)
+shader_parameter/vignette_strength = 0.52
 
 [node name="room_07" unique_id=1757759230 instance=ExtResource("1_base")]
-editor_description = "Last Camp (checkpoint 3): the only safe room before the boss. A lantern-lit road runs from the west pier to the east pier past the campfire plaza; Silas keeps his stall by the road; two wrecked boats lie on the north beach. Golden-hour light, no enemies, no tide."
+editor_description = "Last Camp (checkpoint 3): the only safe room before the boss. A lantern-lit road runs from the west pier to the east pier past the campfire plaza; Silas keeps his stall by the road; two wrecked boats lie on the north beach. Moonlit black market: tents, lantern strings and contraband around Silas. No enemies, no tide."
 safe_room = true
 open_exits = 10
 right_destination_scene = "res://world/biomes/coral_valley/map/room_08.tscn"
@@ -113,19 +116,19 @@ left_destination_scene = "res://world/biomes/coral_valley/map/room_06.tscn"
 metadata/room_role = "Checkpoint"
 
 [node name="WorldEnvironment" parent="General" parent_id_path=PackedInt32Array(461960862) index="0" unique_id=212262502]
-environment = SubResource("Environment_7s4be")
+environment = SubResource("Environment_41kbq")
 
 [node name="DirectionalLight3D" parent="General" parent_id_path=PackedInt32Array(461960862) index="1" unique_id=1545493744]
 transform = Transform3D(0.38176, 0.569032, -0.728328, 0, 0.788011, 0.615661, 0.924261, -0.235035, 0.300831, 0, 14, 12)
-light_color = Color(1, 0.74, 0.52, 1)
-light_energy = 1.0
+light_color = Color(0.56, 0.62, 1, 1)
+light_energy = 0.55
 shadow_enabled = true
 shadow_opacity = 0.65
 directional_shadow_mode = 0
 directional_shadow_max_distance = 45.0
 
 [node name="VoidSmoke" parent="General" parent_id_path=PackedInt32Array(461960862) index="2" unique_id=593468596]
-mesh = SubResource("QuadMesh_6yyxv")
+mesh = SubResource("QuadMesh_7s4be")
 
 [node name="DownPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="0" unique_id=872527392]
 visible = false
@@ -162,7 +165,6 @@ disabled = true
 [node name="Sprite3D" parent="Exits/RightPath" parent_id_path=PackedInt32Array(1048204863) index="0" unique_id=1887481611]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -1, 0.116, 0)
 shaded = true
-texture = ExtResource("pier_right")
 
 [node name="SceneChangeTrigger" parent="Exits/RightPath" parent_id_path=PackedInt32Array(1048204863) index="2" unique_id=219025603]
 destination_scene = "res://world/biomes/coral_valley/map/room_08.tscn"
@@ -170,7 +172,6 @@ destination_scene = "res://world/biomes/coral_valley/map/room_08.tscn"
 [node name="Sprite3D" parent="Exits/LeftPath" parent_id_path=PackedInt32Array(192273160) index="0" unique_id=1887481611]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 1, 0.116, 0)
 shaded = true
-texture = ExtResource("pier_left")
 
 [node name="SceneChangeTrigger" parent="Exits/LeftPath" parent_id_path=PackedInt32Array(192273160) index="2" unique_id=219025603]
 destination_scene = "res://world/biomes/coral_valley/map/room_06.tscn"
@@ -186,16 +187,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -1.5)
 [node name="RoomAtmosphere" parent="." index="5" unique_id=1371893270 instance=ExtResource("atmosphere")]
 
 [node name="Vintage" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1371893270, 1300233738) index="0" unique_id=1611482802]
-material = SubResource("ShaderMaterial_y6cau")
+material = SubResource("ShaderMaterial_ncph4")
 
 [node name="WindAndLeaves" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1371893270, 1300233738) index="1" unique_id=1448896067]
 leaf_count = 14
-leaf_color = Color(0.95, 0.97, 0.94, 0.5)
+leaf_color = Color(0.75, 0.72, 1, 0.4)
 leaf_size = 7.0
 leaf_width_ratio = 0.85
 leaf_rotation_speed = 0.3
 trail_count = 6
-trail_color = Color(0.78, 0.95, 0.94, 0.4)
+trail_color = Color(0.6, 0.62, 0.95, 0.3)
 
 [node name="Campfire" parent="." index="6" unique_id=339291566 instance=ExtResource("campfire")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0.252, 0.3)
@@ -262,29 +263,33 @@ ground_shadow = true
 transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 3.7, 0, -3.4)
 ground_shadow = true
 
-[node name="StallLogs" parent="Scenery" index="10" unique_id=688517261 instance=ExtResource("wood_log")]
-transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 11, 0, -6.6)
+[node name="PalmTallNorthWest" parent="Scenery" index="10" unique_id=1151446676 instance=ExtResource("beach_palm_03")]
+transform = Transform3D(2.1, 0, 0, 0, 2.1, 0, 0, 0, 2.1, -13.4, 0.076086044, -10.2)
 ground_shadow = true
 
-[node name="StallShell" parent="Scenery" index="11" unique_id=1396324470 instance=ExtResource("shell")]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 6.6, 0, -6.8)
+[node name="PalmLeaningNorthEast" parent="Scenery" index="11" unique_id=1490072809 instance=ExtResource("beach_palm_01")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 13.4, 0.076086044, -11)
 ground_shadow = true
 
-[node name="PalmTallNorthWest" parent="Scenery" index="12" unique_id=1151446676 instance=ExtResource("beach_palm_03")]
-transform = Transform3D(2.1, 0, 0, 0, 2.1, 0, 0, 0, 2.1, -12.5, 0.076086044, -9.5)
+[node name="PalmShortSouthWest" parent="Scenery" index="12" unique_id=63907975 instance=ExtResource("beach_palm_02")]
+transform = Transform3D(2.8, 0, 0, 0, 2.8, 0, 0, 0, 2.8, -12.2, 0.076086044, 9.2)
 ground_shadow = true
 
-[node name="PalmLeaningNorthEast" parent="Scenery" index="13" unique_id=1490072809 instance=ExtResource("beach_palm_01")]
-transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 12.8, 0.076086044, -10.6)
+[node name="PalmShortSouthEast" parent="Scenery" index="13" unique_id=926605991 instance=ExtResource("beach_palm_02")]
+transform = Transform3D(2.8, 0, 0, 0, 2.8, 0, 0, 0, 2.8, 12.6, 0.076086044, 11)
 ground_shadow = true
 
-[node name="PalmShortSouthWest" parent="Scenery" index="14" unique_id=63907975 instance=ExtResource("beach_palm_02")]
-transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, -11.4, 0.076086044, 9)
-ground_shadow = true
+[node name="Market" parent="." index="10" unique_id=1327849364 instance=ExtResource("night_market")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
 
-[node name="PalmShortSouthEast" parent="Scenery" index="15" unique_id=926605991 instance=ExtResource("beach_palm_02")]
-transform = Transform3D(2.4, 0, 0, 0, 2.4, 0, 0, 0, 2.4, 11.6, 0.076086044, 9.6)
-ground_shadow = true
+[node name="CheckpointWaystone" parent="." index="11" instance=ExtResource("site")]
+position = Vector3(-7, 0.252, 3.8)
+definition = ExtResource("last_camp_waystone")
+artwork = ExtResource("art_waystone")
+height_meters = 2.8
+footprint_meters = Vector2(2.8, 1.5)
+destinations = Array[ExtResource("building_type")]([ExtResource("hub_waystone")])
+return_to_hub = true
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

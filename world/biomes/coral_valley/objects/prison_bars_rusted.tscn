@@ -19,8 +19,9 @@ hitstop_scale = 0.5
 fragment_source = NodePath("Visual/Sprite3D")
 fragment_count = 14
 drop_chance = 0.0
+sound_material = 5
 
-[node name="Sprite3D" type="Sprite3D" parent="Visual" parent_id_path=PackedInt32Array(881353462) index="0" unique_id=819649877]
+[node name="Sprite3D" type="Sprite3D" parent="Visual" parent_id_path=PackedInt32Array(881353462) index="0" unique_id=819649877 groups=["scenery_fade"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4070868, 0)
 pixel_size = 0.0035
 shaded = true

@@ -8,6 +8,7 @@ extends Area3D
 
 signal interaction_requested(interactor: Player)
 
+const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
 const PROMPT_SCENE := preload("res://gameplay/npcs/base/interaction_prompt.tscn")
 const PROMPT_GAP_PIXELS := 12.0
 const SCREEN_MARGIN_PIXELS := 12.0
@@ -17,10 +18,9 @@ const INTERACT_ACTION := &"interact"
 const ICON_HEIGHT_PIXELS := 32.0
 ## Drawn keycaps for bindings that have one; any other key falls back to a text keycap.
 const KEY_ICONS := {
-	KEY_SPACE: preload("res://assets/ui/HUD_Fox/Keys/key_space.svg"),
-	KEY_ENTER: preload("res://assets/ui/HUD_Fox/Keys/key_enter.svg"),
+	KEY_SPACE: INPUT_ICONS.KEY_SPACE,
+	KEY_ENTER: INPUT_ICONS.KEY_ENTER,
 }
-const MOUSE_LEFT_ICON := preload("res://assets/ui/HUD_Fox/mouse_left.svg")
 
 @export_range(0.0, 10.0, 0.1) var prompt_height: float = 2.2
 ## Word shown above the object, e.g. "Talk" for NPCs or "Rest" for a campfire.
@@ -42,6 +42,7 @@ var _enter_offset := 0.0
 
 func _ready() -> void:
 	_prompt = _create_prompt()
+	get_node("/root/GameSettings").bindings_changed.connect(_refresh_prompt_key)
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 	for body in get_overlapping_bodies():
@@ -87,6 +88,16 @@ func set_prompt_text(text: String) -> void:
 func set_interaction_enabled(value: bool) -> void:
 	_enabled = value
 	_refresh_input()
+
+
+## Used by short cinematics that must remove the prompt before pausing gameplay.
+func hide_prompt_immediately() -> void:
+	set_interaction_enabled(false)
+	if _prompt_tween != null and _prompt_tween.is_valid():
+		_prompt_tween.kill()
+	_presented = false
+	if _prompt != null:
+		_prompt.hide()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -136,8 +147,7 @@ func _set_presented(value: bool) -> void:
 	if _prompt_tween != null and _prompt_tween.is_valid():
 		_prompt_tween.kill()
 	if value:
-		_show_action_key()
-		_prompt.reset_size()
+		_refresh_prompt_key()
 		if not _prompt.visible:
 			_prompt.modulate.a = 0.0
 			_enter_offset = ENTER_OFFSET_PIXELS
@@ -151,7 +161,7 @@ func _set_presented(value: bool) -> void:
 
 
 ## Shows the drawn icon of the bound key or mouse button, else its name in a keycap.
-func _show_action_key() -> void:
+func _refresh_prompt_key() -> void:
 	var icon: Texture2D = null
 	for event: InputEvent in InputMap.action_get_events(INTERACT_ACTION):
 		var key := event as InputEventKey
@@ -160,7 +170,7 @@ func _show_action_key() -> void:
 			icon = KEY_ICONS.get(code)
 		elif event is InputEventMouseButton:
 			if (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
-				icon = MOUSE_LEFT_ICON
+				icon = INPUT_ICONS.MOUSE_LEFT
 		break
 	_key_icon.visible = icon != null
 	_keycap.visible = icon == null
@@ -171,6 +181,7 @@ func _show_action_key() -> void:
 		)
 	else:
 		_key_label.text = InventoryMenuFormat.action_key(INTERACT_ACTION)
+	_prompt.reset_size()
 
 
 func _on_body_entered(body: Node3D) -> void:

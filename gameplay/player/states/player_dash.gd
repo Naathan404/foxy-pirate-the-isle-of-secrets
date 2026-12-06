@@ -1,5 +1,8 @@
 extends PlayerState
 
+const DASH_SOUND: AudioStream = preload("res://assets/audio/combat/dash.wav")
+const DASH_VOLUME_DB := -13.0
+
 var direction: Vector3 = Vector3.ZERO
 var active: bool = false
 var completed: bool = false
@@ -16,6 +19,8 @@ func _enter() -> void:
 	var free_dash = player.pending_free_dash
 	var free_direction = player.pending_free_dash_direction
 	player.pending_free_dash = false
+	var buffered_direction := player.buffered_dash_direction
+	player.buffered_dash_direction = Vector3.ZERO
 
 	if player.dead:
 		return
@@ -32,11 +37,12 @@ func _enter() -> void:
 		return_to_locomotion()
 		return
 
+	if free_dash:
+		player.last_facing_direction = free_direction
+	elif player.move_direction.is_zero_approx() and not buffered_direction.is_zero_approx():
+		player.last_facing_direction = buffered_direction
 	direction = free_direction if free_dash else player.last_facing_direction.normalized()
 	_dash_distance = player.data.dash_distance * player.environment_dash_distance_multiplier
-
-	if free_dash:
-		player.last_facing_direction = direction
 	timer = player.data.dash_duration
 	active = true
 	_saved_floor_snap_length = player.floor_snap_length
@@ -46,6 +52,7 @@ func _enter() -> void:
 	player.play_directional_animation("dash", true)
 	if is_instance_valid(player.visual):
 		player.visual.fit_dash_duration(timer)
+	get_node("/root/AudioManager").play_sfx(DASH_SOUND, DASH_VOLUME_DB)
 	player.dash_started.emit()
 
 

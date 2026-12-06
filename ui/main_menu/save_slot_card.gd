@@ -14,6 +14,7 @@ const DIMMED_ALPHA := 0.35
 
 @onready var select_button: Button = %Select
 @onready var erase_button: Button = %Erase
+@onready var _audio := get_node("/root/AudioManager")
 @onready var _content: Control = $Select/Content
 @onready var _number: Label = %Number
 @onready var _title: Label = %Title
@@ -26,6 +27,8 @@ func _ready() -> void:
 	erase_button.pressed.connect(erase_requested.emit)
 	InventoryHoverFeedback.attach(select_button, null, hover_lift)
 	InventoryHoverFeedback.attach(erase_button, null, hover_lift)
+	_audio.bind_menu_focus(select_button)
+	_audio.bind_menu_focus(erase_button)
 
 
 ## `can_choose` says whether pressing the card does anything in the current mode.

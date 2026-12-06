@@ -19,19 +19,28 @@ chuyển phòng tiếp theo vẫn bị chặn cho đến khi fade in kết thúc
 Thời gian mặc định: fade out 0,3 giây, fade in 0,35 giây. Chỉnh
 `fade_out_seconds` / `fade_in_seconds` trên GameManager.
 
+`GameManager.travel_by_waystone(scene_path, flag)` dùng cùng đường tải và giữ tiến
+độ, với một nhịp tụ ánh sáng trước khi che màn hình và một nhịp đáp tại bệ đích.
+Game chỉ trả điều khiển sau khi Foxy đáp. Hải đồ hiện nếu phòng đích tải lâu.
+Xem cách đặt bệ và mở tuyến tại [Waystone](../systems/base_building.md#waystone).
+
 Sau mỗi lần vào phòng, GameManager tải nền các scene mà trigger của phòng hiện tại dẫn tới
 (phòng kề, kể cả phòng vừa rời) và giữ chúng tới lần chuyển sau; phòng không còn kề bị bỏ.
 Bước qua cửa tới phòng đã tải xong thì không phải chờ đọc đĩa; nếu đang tải dở, transition
-chờ chính lượt tải đó thay vì mở lượt mới. Khi thoát game, các lượt tải nền được chờ xong
+chờ chính lượt tải đó thay vì mở lượt mới. Với phòng `BaseRoom`, mọi cửa được khai trong
+`open_exits` đều được tải trước, kể cả cửa đang bị khóa (Pico, trận boss) hoặc bị niêm phong,
+để lúc cửa mở không phải đọc đĩa từ đầu. Khi thoát game, các lượt tải nền được chờ xong
 để không sinh lỗi parse. Tween chạy khi pause và
 không phụ thuộc `Engine.time_scale`. Overlay nằm trong autoload nên tồn tại qua scene.
 
 ## Loading Screen: hải trình trên bản đồ
 
 `ui/scene_transition.tscn` chứa `ui/loading/loading_screen.tscn`, dùng theme, nền,
-phông chữ và các mảng giấy/mực của Inventory và shop. Màn tải đầy đủ hiện khi New Game,
-Continue, hồi sinh, đổi biome hoặc đi tới phòng chưa tải xong. Phòng kề đã tải sẵn trong
-cùng biome chỉ dùng fade nhanh, không bắt người chơi xem lại màn tải.
+phông chữ và các mảng giấy/mực của Inventory và shop. Màn tải đầy đủ hiện ngay khi New Game,
+Continue, hồi sinh hoặc đổi biome. Đi trong cùng biome chỉ dùng fade đen; nếu phòng đích
+tải chưa xong sau `chart_delay_seconds` (mặc định 1,5 giây, tính từ lúc bắt đầu chuyển) thì
+màn tải mới hiện dần lên, để lần chờ ngắn không bị kéo dài thêm bởi thời gian hiển thị
+tối thiểu của nó.
 
 `GameManager` gọi `begin`, `report_resources`, `prepare_arrival`, `prepare_render`,
 `finish` và `end` trên `VoyageLoadingScreen`; màn hình này không đổi scene hay giữ pause.
@@ -59,6 +68,21 @@ Thời gian hoạt cảnh dùng đồng hồ thực, độc lập với pause/sl
 process. Tên biome lấy từ `world_map.tres`, lều Silas và Main Menu có tên riêng.
 Tham chiếu scene dạng `uid://` được đổi về đường dẫn trước khi tra tên; đích chưa
 có tên hoặc UID không tồn tại hiện `Uncharted Waters`, không hiện mã tài nguyên.
+
+## Chuẩn bị shader VFX
+
+Lần chuyển đầu tiên vào biome gọi `gameplay/weapons/vfx_warmup.gd` khi màn chuyển
+phòng vẫn che gameplay. Shader VFX vũ khí và Charm được render lần lượt vào
+SubViewport riêng 64×64, không khởi tạo script đòn đánh, collision hoặc âm thanh.
+Material được giữ trong phiên chơi; các lần chuyển tiếp theo không chạy lại.
+Headless bỏ qua bước render này. Lần tải phòng đầu có thể lâu hơn, tùy GPU và
+shader cache; phần chuẩn bị được dời vào lúc tải thay vì lúc tung hiệu ứng.
+
+Đây là chuẩn bị các shader được liệt kê trong `SHADERS`, không bảo đảm bao phủ mọi
+biến thể pipeline, particle hoặc VFX mới thêm. Khi thêm shader VFX spatial, bổ sung
+vào danh sách nếu hiệu ứng bị giật ở lần xuất hiện đầu. Không giảm số hạt, chất lượng
+hay thay đổi thời gian hiệu ứng. Pellet shotgun dùng chung material bất biến;
+material hiệu ứng có màu/tiến trình riêng vẫn giữ riêng từng instance.
 
 ## Trigger chuyển map
 

@@ -8,6 +8,11 @@ signal feedback_requested(kind: Feedback, potion: Potion, restored: Vector2)
 
 enum Feedback { SELECTED, BACKUP_SELECTED, SWAPPED, USED, EMPTY, NO_SELECTION, FULL, UNAVAILABLE }
 
+const EQUIP_SOUND: AudioStream = preload("res://assets/audio/ui/potion_equip.wav")
+const DRINK_SOUND: AudioStream = preload("res://assets/audio/foley/potion_drink.wav")
+const EQUIP_VOLUME_DB := -15.0
+const DRINK_VOLUME_DB := -10.0
+
 @export var inventory: Inventory
 @export var health: HealthComponent
 @export var stamina: StaminaComponent
@@ -28,6 +33,7 @@ func equip_potion(potion: Potion) -> bool:
 	var previous: Potion = equipped_potion
 	equipped_potion = potion
 	secondary_potion = previous
+	_play_equip_sound()
 	equipped_potion_changed.emit(potion)
 	secondary_potion_changed.emit(secondary_potion)
 	feedback_requested.emit(Feedback.SELECTED, potion, Vector2.ZERO)
@@ -39,7 +45,10 @@ func equip_secondary_potion(potion: Potion) -> bool:
 		return _reject(Feedback.UNAVAILABLE, potion)
 	if is_equipped(potion):
 		return swap_potions()
+	var changed := not is_secondary_equipped(potion)
 	secondary_potion = potion
+	if changed:
+		_play_equip_sound()
 	secondary_potion_changed.emit(potion)
 	feedback_requested.emit(Feedback.BACKUP_SELECTED, potion, Vector2.ZERO)
 	return true
@@ -83,6 +92,7 @@ func swap_potions() -> bool:
 	equipped_potion = secondary_potion
 	secondary_potion = previous
 	# Commit both slots before notifying consumers.
+	_play_equip_sound()
 	equipped_potion_changed.emit(equipped_potion)
 	secondary_potion_changed.emit(secondary_potion)
 	feedback_requested.emit(Feedback.SWAPPED, equipped_potion, Vector2.ZERO)
@@ -156,6 +166,8 @@ func use_equipped_potion() -> bool:
 		return _reject(Feedback.UNAVAILABLE, equipped_potion)
 
 	inventory.remove_item(equipped_potion.item_id, 1)
+	if is_inside_tree():
+		get_node("/root/AudioManager").play_sfx(DRINK_SOUND, DRINK_VOLUME_DB)
 	potion_used.emit()
 	feedback_requested.emit(Feedback.USED, equipped_potion, restored)
 	return true
@@ -164,6 +176,11 @@ func use_equipped_potion() -> bool:
 func _reject(kind: Feedback, potion: Potion = null) -> bool:
 	feedback_requested.emit(kind, potion, Vector2.ZERO)
 	return false
+
+
+func _play_equip_sound() -> void:
+	if is_inside_tree():
+		get_node("/root/AudioManager").play_ui(EQUIP_SOUND, EQUIP_VOLUME_DB)
 
 
 func _use_dual_essence(potion: DualEssencePotion) -> Vector2:

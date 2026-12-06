@@ -10,7 +10,10 @@ const PROPS_SHEET = preload("res://assets/sprites/bosses/blubberbeard/anchor_whi
 const BOOM = preload("res://gameplay/bosses/blubberbeard/boss_explosion.wav")
 const CHARGE = preload("res://gameplay/bosses/blubberbeard/boss_charge.wav")
 const ROAR = preload("res://gameplay/bosses/blubberbeard/boss_roar.wav")
+const CHAIN = preload("res://assets/audio/world/blubberbeard_chain.wav")
+const ANCHOR_WINDUP_VOLUME_DB := -8.0
 
+const PREWARM_SECONDS := 0.25
 const WALL_SHOCKWAVE_DURATION := 0.4
 const WALL_SHOCKWAVE_STRENGTH := 0.016
 const WALL_SHOCKWAVE_COLOR := Color("ff9c46")
@@ -138,6 +141,15 @@ func emit_skill_cue(
 	cue: StringName, at: Vector3, radius: float = 0.0, target_node: Node = null
 ) -> void:
 	match cue:
+		# `radius` carries the size of the hidden copies.
+		&"prewarm":
+			_prewarm_effects(at, radius)
+		# `radius` carries the strength of the pulse, from 0 to 1.
+		&"power_up":
+			_cue_power_up(radius)
+		&"fight_camera":
+			# A cutscene took the camera back to normal; pull it out to fight distance again.
+			_begin_camera()
 		&"skydive_launch":
 			_cue_skydive_launch(at)
 		&"skydive_lock":
@@ -145,8 +157,10 @@ func emit_skill_cue(
 			_shake(4.0, 0.12)
 		&"skydive_slam":
 			_cue_skydive_slam(at, radius)
+		&"anchor_windup":
+			_play(CHAIN, at, ANCHOR_WINDUP_VOLUME_DB, 0.84)
 		&"whirlwind_windup":
-			_play(ROAR, at, -8.0, 0.85)
+			_play(CHAIN, at, ANCHOR_WINDUP_VOLUME_DB, 1.08)
 			_shake(5.0, 0.14)
 		&"whirlwind_hit":
 			_cue_whirlwind_hit(target_node)
@@ -269,6 +283,30 @@ func spawn_move_dust(at: Vector3, heading: Vector3, heavy: bool = false) -> void
 	tween.chain().tween_callback(puff.queue_free)
 
 
+## Draws one tiny copy of each skill effect at `hidden_at`, so a skill's first use does not
+## stall on new shaders and textures. Silent: no sound, shake or screen flash.
+func _prewarm_effects(hidden_at: Vector3, size: float) -> void:
+	_spawn_explosion(hidden_at, size)
+	_spawn_ground_decal("PrewarmAsh", ASH_SCORCH_TEXTURE, hidden_at, size, 0.0, -1)
+	_spawn_ground_decal("PrewarmCrater", PROPS_SHEET, hidden_at, size, 0.0, 6)
+	spawn_move_dust(hidden_at + Vector3.DOWN, Vector3.BACK)
+	var dust := create_dust_emitter()
+	# Copies only: create_slam_warning() would take over the boss's live warning circle.
+	var warning := _slam_warning.duplicate() as Node3D
+	boss.add_child(warning)
+	var embers := aura.duplicate() as CPUParticles3D
+	boss.add_child(embers)
+	warning.scale = Vector3.ONE * size
+	for node: Node3D in [dust, warning, embers]:
+		node.top_level = true
+		node.global_position = hidden_at
+		node.visible = true
+		node.reset_physics_interpolation()
+		get_tree().create_timer(PREWARM_SECONDS).timeout.connect(node.queue_free)
+	dust.emitting = true
+	embers.emitting = true
+
+
 func spawn_barrel_ash(at: Vector3, radius: float) -> void:
 	_spawn_ground_decal("BarrelAshScorch", ASH_SCORCH_TEXTURE, at, radius * 2.3, 5.5, -1)
 
@@ -369,6 +407,24 @@ func update_slam_warning_alpha(alpha_val: float) -> void:
 func hide_slam_warning() -> void:
 	if is_instance_valid(_slam_warning):
 		_slam_warning.visible = false
+
+
+## One beat of the captain gathering power in a cutscene; `strength` goes from 0 to 1.
+func _cue_power_up(strength: float) -> void:
+	aura.emitting = true
+	_play(ROAR if strength >= 1.0 else CHARGE, boss.global_position, -8.0, 0.7 + strength * 0.4)
+	_shake(4.0 + strength * 8.0, 0.22)
+	EFFECTS.shockwave(
+		boss.get_parent(), boss.global_position, 3.0 + strength * 4.0, Color(1.0, 0.4, 0.12, 0.85)
+	)
+	EFFECTS.burst(
+		boss.get_parent(),
+		boss.global_position + Vector3.UP * 2.0,
+		Color(1.0, 0.55, 0.15),
+		24 + int(strength * 40.0),
+		1.6,
+		6.0
+	)
 
 
 func _cue_skydive_launch(at: Vector3) -> void:
@@ -564,8 +620,9 @@ func _begin_camera() -> void:
 	var camera := boss.get_viewport().get_camera_3d()
 	if camera == null or camera.projection != Camera3D.PROJECTION_PERSPECTIVE:
 		return
+	if _camera != camera or _camera_fov <= 0.0:
+		_camera_fov = camera.fov
 	_camera = camera
-	_camera_fov = camera.fov
 	# Widening the field of view would bend the 2.5D view; the follow camera backs off instead.
 	if camera is BoundedFollowCamera3D:
 		(camera as BoundedFollowCamera3D).zoom_follow_distance(

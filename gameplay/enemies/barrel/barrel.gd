@@ -14,6 +14,8 @@ enum DirectionMode {
 
 const BULLET_SCENE := preload("res://gameplay/enemies/barrel/barrel_bullet.tscn")
 const MUZZLE_INK_SCENE := preload("res://gameplay/enemies/barrel/barrel_muzzle_ink.tscn")
+const SHOT_SOUND := preload("res://assets/audio/enemies/cannon_attack.wav")
+const SHOT_VOLUME_DB := -13.0
 
 @export_range(0.1, 100.0, 0.1) var bullet_speed: float = 8.0
 ## Size of the ink blob artwork only; the hit radius is set by the bullet scene.
@@ -192,6 +194,9 @@ func _spit_muzzle_ink(direction: Vector3) -> void:
 	var ink := MUZZLE_INK_SCENE.instantiate() as BarrelMuzzleInk
 	parent.add_child(ink)
 	ink.global_position = bullet_spawn.global_position
+	get_node("/root/AudioManager").play_sfx_3d(
+		SHOT_SOUND, ink.global_position, SHOT_VOLUME_DB, randf_range(0.93, 1.08)
+	)
 	var size := visual.scale.x if is_instance_valid(visual) else 1.0
 	ink.play(direction, size)
 
@@ -199,6 +204,10 @@ func _spit_muzzle_ink(direction: Vector3) -> void:
 func _get_projectile_parent() -> Node:
 	var parent := get_tree().current_scene
 	return parent if is_instance_valid(parent) else get_tree().root
+
+
+func _get_bullet_damage_hp() -> float:
+	return data.attack_damage
 
 
 func _spawn_bullet(direction: Vector3, spawn_position: Vector3) -> void:
@@ -210,7 +219,7 @@ func _spawn_bullet(direction: Vector3, spawn_position: Vector3) -> void:
 	bullet.ground_bounce = bullet_ground_bounce
 	bullet.visual_scale = bullet_visual_scale
 	bullet.ink_hit = ink_hit
-	bullet.launch(self, team, direction, bullet_speed, data.attack_damage)
+	bullet.launch(self, team, direction, bullet_speed, _get_bullet_damage_hp())
 	_get_projectile_parent().add_child(bullet)
 	bullet.global_position = spawn_position
 	_projectiles.append(bullet)

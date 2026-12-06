@@ -25,7 +25,6 @@
 [ext_resource type="Resource" uid="uid://c7pbeev7mghjm" path="res://data/items/consumables/healing_potion.tres" id="18_7war0"]
 [ext_resource type="PackedScene" uid="uid://c5qllhbgd1hnk" path="res://gameplay/player/effects/dash_effect.tscn" id="18_mqob0"]
 [ext_resource type="PackedScene" uid="uid://dgx5c1qlu0dls" path="res://gameplay/player/effects/run_dust_effect.tscn" id="19_lqbvs"]
-[ext_resource type="Resource" uid="uid://ch2ttumamq7po" path="res://data/items/consumables/small_healing_potion.tres" id="19_ycog6"]
 [ext_resource type="Resource" uid="uid://55f3a575p2bm" path="res://data/items/consumables/small_stamina_potion.tres" id="20_a64i1"]
 [ext_resource type="Script" uid="uid://c4fmspxxv4ifk" path="res://gameplay/charms/socket/charm_loadout.gd" id="20_ehmwb"]
 [ext_resource type="PackedScene" uid="uid://xdoo8a6qp5po" path="res://gameplay/player/hud/player_hud.tscn" id="20_pt1je"]
@@ -59,7 +58,7 @@
 [ext_resource type="Resource" uid="uid://bcjxa7s3n5qkl" path="res://data/weapon/weapon_dagger.tres" id="collection_dagger"]
 [ext_resource type="Resource" uid="uid://7d2l7h8n02vv" path="res://data/weapon/weapon_harpoon.tres" id="collection_harpoon"]
 [ext_resource type="Resource" uid="uid://i1gxkya5r3py" path="res://data/weapon/weapon_meteor_staff.tres" id="collection_meteor_staff"]
-[ext_resource type="Resource" path="res://data/weapon/weapon_shotgun.tres" id="collection_shotgun"]
+[ext_resource type="Resource" uid="uid://dv4qf7hldb1oq" path="res://data/weapon/weapon_shotgun.tres" id="collection_shotgun"]
 [ext_resource type="Resource" path="res://data/weapon/weapon_blood_staff.tres" id="collection_blood_staff"]
 [ext_resource type="PackedScene" path="res://gameplay/player/effects/combat_screen_flash.tscn" id="combat_screen_flash"]
 [ext_resource type="Resource" uid="uid://b4o5sihmlck" path="res://gameplay/charms/charm_data/crimson_band.tres" id="crimson_band"]
@@ -70,6 +69,7 @@
 [ext_resource type="Resource" uid="uid://da8dd510kdfi7" path="res://gameplay/charms/charm_data/glacial_spikes.tres" id="glacial_spikes"]
 [ext_resource type="AnimationLibrary" uid="uid://cxepldwk3cva0" path="res://gameplay/player/harpoon_animations.tres" id="harpoon_animations"]
 [ext_resource type="Script" uid="uid://bxgsdpej4ktl2" path="res://gameplay/player/effects/player_hit_effect.gd" id="hit_feedback"]
+[ext_resource type="Resource" path="res://data/items/consumables/shotgun_shell.tres" id="Item_shotgun_shell"]
 [ext_resource type="Resource" uid="uid://dcji1edjmvej" path="res://data/items/consumables/wooden_arrow.tres" id="Item_wooden_arrow"]
 [ext_resource type="Resource" uid="uid://crlgoiny50cqh" path="res://gameplay/charms/charm_data/kraken_march.tres" id="kraken_march"]
 [ext_resource type="Script" uid="uid://dgl3y0vqmhfra" path="res://gameplay/player/effects/low_health_vignette.gd" id="low_health_vignette"]
@@ -77,6 +77,7 @@
 [ext_resource type="Resource" uid="uid://b6b1pik4jtxjk" path="res://gameplay/charms/charm_data/momentum_strike.tres" id="momentum_strike"]
 [ext_resource type="PackedScene" uid="uid://cxhym1kc300ul" path="res://ui/pause_menu/pause_menu.tscn" id="pause_menu"]
 [ext_resource type="PackedScene" uid="uid://vbvptqbcgi1u" path="res://gameplay/inventory/item_pickup_popup.tscn" id="pickup_popup"]
+[ext_resource type="Script" uid="uid://bku2r4qjks6lk" path="res://gameplay/player/player_foley.gd" id="player_foley"]
 [ext_resource type="PackedScene" uid="uid://dlalbyjl0ra0y" path="res://gameplay/inventory/potion_quick_select.tscn" id="potion_quick_select"]
 [ext_resource type="Script" uid="uid://d3qpxhufst7lg" path="res://gameplay/player/effects/scenery_visibility.gd" id="scenery_visibility"]
 [ext_resource type="Script" uid="uid://bg3hf1gcwrp1a" path="res://gameplay/combat/ammo_component.gd" id="Script_ammo_inventory"]
@@ -778,13 +779,7 @@ metadata/_custom_type_script = "uid://0vpaeibrfouv"
 [sub_resource type="Resource" id="Resource_tst5e"]
 script = ExtResource("16_n85vt")
 item = ExtResource("18_7war0")
-quantity = 1
-metadata/_custom_type_script = "uid://0vpaeibrfouv"
-
-[sub_resource type="Resource" id="Resource_8yxsm"]
-script = ExtResource("16_n85vt")
-item = ExtResource("19_ycog6")
-quantity = 2
+quantity = 3
 metadata/_custom_type_script = "uid://0vpaeibrfouv"
 
 [sub_resource type="Resource" id="Resource_itkg2"]
@@ -804,10 +799,15 @@ script = ExtResource("16_n85vt")
 item = ExtResource("Item_wooden_arrow")
 quantity = 99
 
+[sub_resource type="Resource" id="Slot_shotgun_shell"]
+script = ExtResource("16_n85vt")
+item = ExtResource("Item_shotgun_shell")
+quantity = 24
+
 [sub_resource type="Resource" id="Resource_khbku"]
 script = ExtResource("16_n85vt")
 item = ExtResource("25_21pkc")
-quantity = 2
+quantity = 3
 metadata/_custom_type_script = "uid://0vpaeibrfouv"
 
 [sub_resource type="Resource" id="Resource_84vxo"]
@@ -836,21 +836,15 @@ metadata/_custom_type_script = "uid://b0u5ln7tkfogr"
 [sub_resource type="Resource" id="Resource_34wtv"]
 script = ExtResource("weapon_collection_entry")
 definition = ExtResource("27_86838")
-blueprint_unlocked = true
-owned = true
 metadata/_custom_type_script = "uid://b0u5ln7tkfogr"
 
 [sub_resource type="Resource" id="Collection_harpoon"]
 script = ExtResource("weapon_collection_entry")
 definition = ExtResource("collection_harpoon")
-blueprint_unlocked = true
-owned = true
 
 [sub_resource type="Resource" id="Collection_meteor_staff"]
 script = ExtResource("weapon_collection_entry")
 definition = ExtResource("collection_meteor_staff")
-blueprint_unlocked = true
-owned = true
 
 [sub_resource type="Resource" id="Collection_shotgun"]
 script = ExtResource("weapon_collection_entry")
@@ -929,6 +923,10 @@ script = ExtResource("swamp_flora_feedback")
 player = NodePath("../..")
 visual = NodePath("../../Visual")
 health = NodePath("../../HealthComponent")
+
+[node name="PlayerFoley" type="Node" parent="Effects" unique_id=1263028308 node_paths=PackedStringArray("player")]
+script = ExtResource("player_foley")
+player = NodePath("../..")
 
 [node name="Visual" type="Node3D" parent="." unique_id=1468628045 node_paths=PackedStringArray("sprite", "animation_player", "charm_cast_animator")]
 script = ExtResource("3_nu5xt")
@@ -1060,7 +1058,7 @@ shape = SubResource("BoxShape3D_jpyye")
 
 [node name="Inventory" type="Node" parent="." unique_id=1718891682]
 script = ExtResource("15_lycwo")
-starting_items = Array[ExtResource("16_n85vt")]([SubResource("Resource_vt6mg"), SubResource("Resource_tst5e"), SubResource("Resource_8yxsm"), SubResource("Resource_itkg2"), SubResource("Resource_le4ue"), SubResource("Slot_wooden_arrow"), SubResource("Resource_khbku"), SubResource("Resource_84vxo"), SubResource("Resource_m7vl3")])
+starting_items = Array[ExtResource("16_n85vt")]([SubResource("Resource_vt6mg"), SubResource("Resource_tst5e"), SubResource("Resource_itkg2"), SubResource("Resource_le4ue"), SubResource("Slot_wooden_arrow"), SubResource("Slot_shotgun_shell"), SubResource("Resource_khbku"), SubResource("Resource_84vxo"), SubResource("Resource_m7vl3")])
 capacity = 30
 
 [node name="WeaponController" type="Node" parent="." unique_id=1607748033]
@@ -1133,11 +1131,20 @@ text = "DEBUG:"
 [node name="DebugGrantAllCharms" type="Button" parent="TestHUD" unique_id=2141078827]
 offset_left = 813.99994
 offset_top = 692.0
-offset_right = 953.99994
+offset_right = 983.99994
 offset_bottom = 723.0
 scale = Vector2(0.7, 0.7)
 mouse_default_cursor_shape = 2
 text = "Grant All Charms"
+
+[node name="DebugGrantAllWeapons" type="Button" parent="TestHUD" unique_id=889965927]
+offset_left = 941.0
+offset_top = 692.0
+offset_right = 1111.0
+offset_bottom = 723.0
+scale = Vector2(0.7, 0.7)
+mouse_default_cursor_shape = 2
+text = "Grant All Weapons"
 
 [node name="HP" type="Label" parent="TestHUD" unique_id=700755012]
 visible = false
@@ -1170,10 +1177,10 @@ horizontal_alignment = 2
 
 [node name="Scene" type="Label" parent="TestHUD" unique_id=1938274651]
 offset_left = 524.0
-offset_top = 691.0
+offset_top = 674.0
 offset_right = 784.0
-offset_bottom = 714.0
-text = "Debug scene: -"
+offset_bottom = 697.0
+text = "Debug Scene: -"
 horizontal_alignment = 1
 
 [node name="PotionQuickSelect" parent="." unique_id=622369222 instance=ExtResource("potion_quick_select")]

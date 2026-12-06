@@ -34,7 +34,8 @@ const ENTRY_WALK_METERS := 8.5
 ## Safety net in case something blocks the path.
 const ENTRY_WALK_MAX_SECONDS := 6.0
 const ENTRY_REVEAL_SECONDS := 2.6
-const PLAYER_PERCH_OFFSET := Vector3(2.4, 0.0, -1.0)
+## Slightly in front of Foxy, so Pico never lands behind what Foxy is standing at.
+const PLAYER_PERCH_OFFSET := Vector3(2.4, 0.0, 0.8)
 ## Pico lands this far in front of (south of) a ruin while the camera looks at it.
 const TOUR_PERCH_OFFSET := Vector3(1.2, 0.0, 2.6)
 const TOUR_PAN_SECONDS := 1.6
@@ -49,7 +50,7 @@ const OBJECTIVE_TITLES := {
 	Step.REPAIR: "12  /  Mend the pillar",
 }
 const REST_INSTRUCTION := (
-	"Walk to the campfire on the plaza and press [key=space].\n"
+	"Walk to the campfire on the plaza and press [action=interact].\n"
 	+ "Choose Rest and Save to keep your journey."
 )
 const FOLLOW_INSTRUCTION := "Follow Pico east along the road to the broken Tide Pillar."
@@ -57,6 +58,13 @@ const GATHER_INSTRUCTION := "Break boulders, grass and big trees in Castaway Gro
 const TOUR_TITLE := "CASTAWAY COVE"
 const WELCOME_INSTRUCTION := "Pico has caught up with you."
 const TOUR_INSTRUCTION := "The Tide Pillar stands again. The road to Coral Valley is open."
+const BLACK_MARKET_LINES := [
+	"See that path off the western road? That's the way into Silas's Black Market.",
+	(
+		"He buys spare materials and sells supplies and Charms. Bring gold, rookie. "
+		+ "That shell-backed miser doesn't trade in favours."
+	),
+]
 ## Pico's line for each ruin of the tour, by building flag.
 const TOUR_LINES := {
 	&"built.forge":
@@ -79,12 +87,13 @@ const TOUR_LINES := {
 		+ "the frozen Frostwind Graveyard stays sealed."
 	),
 }
-const REPAIR_INSTRUCTION := "Back to the Tide Pillar by the eastern gate. [key=space] to repair it."
+const REPAIR_INSTRUCTION := "Back to the Tide Pillar. Press [action=interact] to repair it."
 const REMINDERS := {
-	Step.REST: "The campfire's on the plaza, rookie. Walk up to it and press [key=space].",
+	Step.REST: "The campfire's on the plaza, rookie. Walk up to it and press [action=interact].",
 	Step.FOLLOW: "This way! East, toward the gate. Keep up!",
 	Step.GATHER: "Hit things! Boulders for Pebbles, grass for Fiber, big trees for Wood Logs.",
-	Step.REPAIR: "You've got it all. The Tide Pillar, by the eastern gate. [key=space] to repair!",
+	Step.REPAIR:
+	"You've got it all. The Tide Pillar, by the eastern gate. [action=interact] to repair!",
 }
 
 @export var place := Place.COVE
@@ -104,6 +113,10 @@ const REMINDERS := {
 ## Ruins the camera visits after the Tide Pillar stands, in order. Pico's line for each comes
 ## from TOUR_LINES by the building's flag.
 @export var tour_stops: Array[BuildingSite] = []
+## The actual scene entrance, so the camera points to the path Foxy can use.
+@export var black_market_entrance: Node3D
+## Lights the way into Castaway Grove while Foxy still has to gather. Empty in the Grove.
+@export var grove_arrow: PathGuideArrow
 
 var step := Step.IDLE
 var _teaching := false
@@ -252,7 +265,7 @@ func _welcome() -> void:
 			),
 			(
 				"First thing any sailor learns: find a fire. See the campfire on the plaza? "
-				+ "Walk up to it and press [key=space]."
+				+ "Walk up to it and press [action=interact]."
 			),
 			(
 				"Resting heals you and refills your stamina. Pick Rest and Save and your "
@@ -346,7 +359,7 @@ func _teach_gathering() -> void:
 				+ "trees for Wood Logs."
 			),
 			(
-				"Hit them just like the scarecrow, [key=mouse_left] in rhythm. Each one drops "
+				"Hit them just like the scarecrow, [action=normal_attack] in rhythm. Each one drops "
 				+ "a single piece. Walk over it to pick it up."
 			),
 			(
@@ -412,6 +425,8 @@ func _on_story_flag_set(flag: StringName) -> void:
 	if flag != tide_pillar.flag or step == Step.TOUR or step == Step.IDLE:
 		return
 	step = Step.TOUR
+	# Paying the materials just looked like a return to gathering and lit the arrow again.
+	_sync_grove_arrow()
 	if place == Place.COVE:
 		_wait_and_tour()
 	else:
@@ -440,17 +455,9 @@ func _wait_and_tour() -> void:
 		if not TOUR_LINES.has(site.definition.flag):
 			push_warning("PicoCoveGuide: no tour line for %s" % site.definition.flag)
 			continue
-		var ruin := site.global_position
-		pico.fly_to(ruin + TOUR_PERCH_OFFSET, TOUR_PAN_SECONDS)
-		var pan := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		pan.tween_method(
-			camera.set_bounded_global_position,
-			camera.global_position,
-			camera.get_target_follow_position(ruin),
-			TOUR_PAN_SECONDS
-		)
-		await pan.finished
-		await _say_while_teaching([TOUR_LINES[site.definition.flag]])
+		await _show_tour_stop(camera, site.global_position, [TOUR_LINES[site.definition.flag]])
+	if is_instance_valid(black_market_entrance):
+		await _show_tour_stop(camera, black_market_entrance.global_position, BLACK_MARKET_LINES)
 	pico.fly_to(_player.global_position + PLAYER_PERCH_OFFSET, TOUR_RETURN_SECONDS)
 	camera.restore_cinematic(restore_fov, TOUR_RETURN_SECONDS)
 	await get_tree().create_timer(TOUR_RETURN_SECONDS, false).timeout
@@ -477,6 +484,23 @@ func _wait_and_tour() -> void:
 	await pico.landed
 	pico.queue_free()
 	queue_free()
+
+
+## Camera and Pico visit the same landmark before its explanation starts.
+func _show_tour_stop(
+	camera: BoundedFollowCamera3D, point: Vector3, lines: PackedStringArray
+) -> void:
+	pico.fly_to(point + TOUR_PERCH_OFFSET, TOUR_PAN_SECONDS)
+	var pan := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	pan.tween_method(
+		camera.set_bounded_global_position,
+		camera.global_position,
+		camera.get_target_follow_position(point),
+		TOUR_PAN_SECONDS
+	)
+	await pan.finished
+	pico.face_toward(point)
+	await _say_while_teaching(lines)
 
 
 ## Blocks Foxy for a talk, then hands control back.
@@ -514,6 +538,7 @@ func _on_pico_landed() -> void:
 
 func _show_objective() -> void:
 	_reminder_seconds = 0.0
+	_sync_grove_arrow()
 	if not OBJECTIVE_TITLES.has(step):
 		return
 	var instruction := ""
@@ -530,6 +555,11 @@ func _show_objective() -> void:
 			instruction = REPAIR_INSTRUCTION
 			progress = _material_progress()
 	_ui.set_objective(OBJECTIVE_TITLES[step], instruction, progress)
+
+
+func _sync_grove_arrow() -> void:
+	if is_instance_valid(grove_arrow):
+		grove_arrow.shown = step == Step.GATHER
 
 
 func _material_progress() -> String:

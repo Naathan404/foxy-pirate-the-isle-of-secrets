@@ -96,6 +96,10 @@ func _update(delta: float) -> void:
 		return
 	if accepted and controller is WeaponController:
 		if not player.is_on_floor():
+			# Lệnh dash giữ trong đòn đánh không được nổ muộn sau khi rơi.
+			player.dash_buffer_remaining = minf(
+				player.dash_buffer_remaining, player.data.dash_buffer_duration
+			)
 			controller.cancel()
 			return_to_locomotion()
 			return
@@ -104,17 +108,8 @@ func _update(delta: float) -> void:
 			return
 		if _uses_aim_pose:
 			_sync_aim_pose()
-		if player.dash_buffer_remaining > 0.0 and controller.can_dash_cancel():
-			if player.is_dash_blocked():
-				player.dash_buffer_remaining = 0.0
-				player.action_rejected.emit(&"dash")
-			elif (
-				is_instance_valid(player.stamina)
-				and player.stamina.can_consume(player.data.dash_cost)
-			):
-				player.update_facing()
-				request_state("dash", 10)
-				return
+		if controller.can_dash_cancel() and _try_dash_cancel():
+			return
 		if player.attack_requested:
 			if not _lock_input_during_cast:
 				var request := player.build_attack_context()
@@ -164,15 +159,8 @@ func _exit() -> void:
 
 
 func _update_aiming() -> void:
-	if player.dash_buffer_remaining > 0.0:
-		if player.is_dash_blocked():
-			player.dash_buffer_remaining = 0.0
-			player.action_rejected.emit(&"dash")
-		elif (
-			is_instance_valid(player.stamina) and player.stamina.can_consume(player.data.dash_cost)
-		):
-			request_state("dash", 10)
-			return
+	if _try_dash_cancel():
+		return
 	var aim := player.build_attack_context()
 	aim.action = _held_action
 	controller.aim_charge(aim)
@@ -183,6 +171,22 @@ func _update_aiming() -> void:
 	var held := player.attack_held if _held_action == &"normal" else player.secondary_attack_held
 	if not held:
 		controller.release_aim()
+
+
+# Trả true khi lệnh dash đang chờ ngắt được đòn đánh
+func _try_dash_cancel() -> bool:
+	if player.dash_buffer_remaining <= 0.0:
+		return false
+	if (
+		player.is_dash_blocked()
+		or not is_instance_valid(player.stamina)
+		or not player.stamina.can_consume(player.data.dash_cost)
+	):
+		player.dash_buffer_remaining = 0.0
+		player.action_rejected.emit(&"dash")
+		return false
+	player.update_facing()
+	return request_state("dash", 10)
 
 
 func _on_attack_finished(_attack_id: int = 0, _interrupted: bool = false) -> void:

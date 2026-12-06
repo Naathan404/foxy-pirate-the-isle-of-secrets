@@ -4,6 +4,25 @@ Player nhận thao tác của người chơi, còn state quyết định nhân v
 từng thời điểm. Khi đang chạy, nhân vật có thể dash hoặc đánh. Khi bị trúng đòn,
 thao tác bị tạm ngắt để xử lý phản ứng Hit.
 
+## Debug Editor dành cho phát triển
+
+- Nhấn **F2** khi chạy bằng Godot Editor để bật/tắt bảng công cụ bên phải. Bảng chạy
+  được cả khi game tạm dừng, không tự dừng trận đấu và tự dọn nhóm khi đổi scene.
+- Nhóm Player chứa `Grant All Charms`, `Grant All Weapons` đặt cạnh nhau và tên scene.
+  Nhóm Boss chứa chuyển phase, stagger, defeat và thông tin combat.
+- Mục Inventory cho tìm item bằng tên/ID, chọn số lượng và `Add Item`; `Clear Inventory`
+  làm rỗng túi. Các thao tác tuân theo giới hạn stack, số ô và dung lượng bình thuốc,
+  cập nhật inventory ngay, không kích hoạt reward của pickup và không tự ghi save.
+  Nếu lưu ở lửa trại sau đó, nội dung túi đã chỉnh sẽ được lưu như bình thường.
+- Nút reroll Silas, cấp supplies Tortuga và tăng tiến độ quest được gom vào nhóm riêng,
+  chỉ hiện khi mở giao diện tương ứng. Pause menu giữ nguyên nút debug của nó.
+- Vũ khí được cấp bằng nút debug là instance tạm, không mở blueprint, không đổi ownership
+  thật hoặc vũ khí trang bị được ghi vào save. Bấm `Clear Debug Weapons` trả về vũ khí thật.
+  Chuyển phòng giữ vũ khí tạm trong RAM; Continue/load không khôi phục quyền cấp debug.
+- Bridge tại `core/debug/development_tools.gd` chỉ nạp bảng khi có feature `editor`.
+  `tools/debug/*` bị loại khỏi cả preset Windows và Web, kể cả khi xuất debug build.
+  Các thao tác debug cũ như supplies/quest vẫn có tác dụng lên tiến trình theo luật cũ.
+
 ## Code nằm ở đâu?
 
 | File | Phần việc chính |
@@ -43,7 +62,7 @@ chạy thẳng. Khi thả phím, nhân vật giảm tốc dần. Hướng nhìn 
 | Thao tác | Cách xử lý |
 | --- | --- |
 | WASD | Cập nhật hướng di chuyển; state quyết định có cho di chuyển hay không |
-| Shift | Ghi nhớ yêu cầu dash trong 0,1 giây |
+| Shift | Ghi nhớ yêu cầu dash trong 0,1 giây; khi đang Attack là 0,8 giây. Không đếm trong hitstop |
 | Chuột trái | Yêu cầu đánh thường trong tick hiện tại |
 | Chuột phải | Input Map `secondary_attack` → `request_attack(&"secondary")`; controller yêu cầu đầy CP |
 | T | Nút debug: gây 1 damage sau bước cập nhật FSM |
@@ -194,10 +213,16 @@ hoặc đã hết cooldown.
 
 `player_hud.tscn` giữ layout, sprite và các node chỉ số. Logic được chia như sau:
 
+Phím **F1** bật/tắt Player HUD khi game đang nhận input. Ẩn cả các CanvasLayer con
+(Chaos Ready và toast), rồi khôi phục đúng trạng thái hiển thị trước đó khi bấm lại.
+Giữ phím không bật/tắt liên tục. Chỉ số vẫn cập nhật khi HUD ẩn; TestHUD và thanh
+boss giữ nguyên. Trạng thái ẩn chỉ áp dụng cho Player HUD hiện tại, không ghi vào save.
+
 | Script / node | Trách nhiệm và API |
 | --- | --- |
 | [player_hud.gd](../../../gameplay/player/hud/player_hud.gd), root `PlayerHUD` | Nhận `health`, `stamina`, `chaos`; nối signal và sync cuối frame để chờ Player khởi tạo chỉ số |
 | [stat_arc.gd](../../../gameplay/player/hud/stat_arc.gd), `Stats/HealthArc`, `StaminaArc`, `ChaosArc` | Dùng chung `HudStatArc.set_stat(current: float, maximum: float)` để đồng bộ nền, fill và tooltip; `sync_preview()` hỗ trợ chạy riêng scene HUD |
+| [chaos_ready_aura.gd](../../../gameplay/player/hud/chaos_ready_aura.gd), `ChaosReadyLayer/ChaosReadyAura` | Nghe `ChaosReadyPrompt.readiness_changed`. Khi CP vừa đầy: một vòng xung kích từ góc, chữ "CHAOS READY!" trên đầu Foxy, âm `chaos_ready.wav`. Khi còn sẵn sàng: góc dưới phải hắt sáng tím theo nhịp tim, lửa quanh thanh, cung/khung/icon sáng theo nhịp. Lớp 0 nằm dưới HUD; nhịp, âm lượng, cường độ chỉnh bằng export |
 | [chaos_indicator_feedback.gd](../../../gameplay/player/hud/chaos_indicator_feedback.gd), `ChaosControl/TextureRect` | Nhận sự kiện CP, passive decay và weapon skill để chạy feedback riêng; không thay đổi layout hoặc icon skill |
 | [hud_portrait.gd](../../../gameplay/player/hud/hud_portrait.gd), `StatControl/Portrait` | `set_health(current: int, maximum: int)`, `play_hit_feedback(amount: int)`, `show_death()`; ưu tiên chết → hit → ít máu → khỏe |
 | [hud_tooltip.gd](../../../gameplay/player/hud/hud_tooltip.gd), `StatTooltip` | Nhận `hud_layer` và danh sách `bars`, xử lý hover có delay, đổi hệ tọa độ khi scale và giữ panel trong viewport |

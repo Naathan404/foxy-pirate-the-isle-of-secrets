@@ -13,6 +13,7 @@ const TEST_WEAPON := &"harpoon"
 const TEST_BLUEPRINT := &"bow"
 const TEST_FORGE := &"keen_edge"
 const TEST_FLAG := &"save_test_flag"
+const TEST_TABLE_KEY := &"key_ember"
 const TEST_NOTE := &"crab"
 const TEST_BOSS := &"save_test_boss"
 ## Fractions of the maximum, so the test never kills Foxy whatever his tuning.
@@ -98,6 +99,10 @@ func _run() -> void:
 		"the save holds the HP after resting"
 	)
 	_check(saved.location.scene == HUB_SCENE, "the save names the hub room")
+	_check(
+		saved.world.story_flags.has("stone_table.ember"),
+		"the save records the key placed on the stone table"
+	)
 	_quit_button(rest_point).pressed.emit()
 	await sandbox.frames(2)
 
@@ -124,6 +129,16 @@ func _run() -> void:
 	await sandbox.wait_transition()
 	_check_fresh_run("New Game after a save starts fresh")
 	_check(sandbox.read_slot_text() == slot_before, "New Game keeps the save slot unchanged")
+	var previous_player: Player = sandbox.manager.player
+	previous_player.weapon_controller.set_blueprint_unlocked(TEST_BLUEPRINT, true)
+	previous_player.weapon_controller.set_weapon_owned(TEST_WEAPON, true)
+	_check(
+		sandbox.manager.start_new_game(INTRO_SCENE),
+		"New Game accepts a still-active previous Player"
+	)
+	await sandbox.wait_transition()
+	_check_fresh_run("New Game does not carry progress from a live Player")
+	_check(sandbox.read_slot_text() == slot_before, "live-player New Game keeps the save unchanged")
 
 	_check(sandbox.teardown(), "real user saves are untouched")
 	print("Save/load flow failures: ", failures)
@@ -152,6 +167,7 @@ func _check_fresh_run(label: String) -> void:
 		sandbox.manager.gold_wallet.get_balance() == 0, label + ": shipwreck starts without gold"
 	)
 	_check(sandbox.manager.story_flags.is_empty(), label + ": no story flags")
+	_check(not sandbox.manager.has_stone_table_key(TEST_TABLE_KEY), label + ": no placed key")
 	_check(sandbox.manager.boss_encounters.is_empty(), label + ": no boss state")
 	_check(sandbox.notes.get_save_data().unlocked.is_empty(), label + ": no notes")
 	_check(not sandbox.merchant.has_met_silas(), label + ": merchant not met")
@@ -159,6 +175,7 @@ func _check_fresh_run(label: String) -> void:
 	_check(not registry.is_owned(TEST_CHARM), label + ": no saved Charm")
 	var weapons: WeaponController = sandbox.manager.player.weapon_controller
 	_check(not weapons.is_weapon_owned(TEST_WEAPON), label + ": no saved weapon")
+	_check(not weapons.is_blueprint_unlocked(TEST_BLUEPRINT), label + ": no saved blueprint")
 
 
 func _make_progress() -> void:
@@ -170,6 +187,11 @@ func _make_progress() -> void:
 	inventory.upgrade_potion_capacity(Potion.Kind.HEALTH, 2)
 	manager.gold_wallet.add_gold(EARNED_GOLD)
 	manager.set_story_flag(TEST_FLAG)
+	_check(manager.set_stone_table_key(TEST_TABLE_KEY, true), "place the table key")
+	_check(
+		manager.inventory.count_item(TEST_TABLE_KEY) == 0,
+		"table progress does not depend on a carried key"
+	)
 	manager.boss_encounters[TEST_BOSS] = {
 		"defeated": true,
 		"opened": true,
@@ -207,6 +229,7 @@ func _change_progress_after_save() -> void:
 	inventory.remove_item(StringName(CRAB_CLAW_ITEM), 1)
 	manager.gold_wallet.try_spend(EARNED_GOLD)
 	manager.set_story_flag(&"after_save_flag")
+	manager.set_stone_table_key(TEST_TABLE_KEY, false)
 	manager.boss_encounters.erase(TEST_BOSS)
 	sandbox.notes.set_unlocked(&"barrel", true)
 	sandbox.merchant.mark_bow_purchased()
@@ -232,6 +255,11 @@ func _continue_from_menu(expected: Dictionary, label: String) -> void:
 	await sandbox.frames(10)
 	_check(load_error == OK, label + ": load succeeds")
 	_check(current_scene.scene_file_path == HUB_SCENE, label + ": back in the saved room")
+	_check(sandbox.manager.has_stone_table_key(TEST_TABLE_KEY), label + ": placed key restored")
+	_check(
+		current_scene.get_node("Landmarks/StoneTable/EmberRing").visible,
+		label + ": placed ring restored in the hub"
+	)
 	var actual: Dictionary = sandbox.fingerprint()
 	_check(
 		actual == expected,

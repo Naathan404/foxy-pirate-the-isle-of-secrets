@@ -26,15 +26,23 @@ SilasProgress="*res://gameplay/merchant/silas_progress_store.gd"
 CombatMomentController="*res://core/autoload/combat_moment_controller.gd"
 NoteProgress="*res://gameplay/inventory/note_progress_store.gd"
 ShockwaveController="*res://core/autoload/shockwave_controller.gd"
+GameSettings="*res://core/autoload/game_settings.gd"
 
 [dialogic]
 
 directories/dch_directory={
+"blubberbeard": "res://dialog/bosses/blubberbeard/blubberbeard.dch",
+"foxy": "res://dialog/bosses/blubberbeard/foxy.dch",
 "master_tortuga": "res://dialog/npcs/master_tortuga/master_tortuga.dch",
 "mushroom": "res://dialog/npcs/mushroom/mushroom.dch",
 "silas": "res://dialog/npcs/silas/silas.dch"
 }
 directories/dtl_directory={
+"cell_locked": "res://dialog/npcs/master_tortuga/cell_locked.dtl",
+"cell_meeting": "res://dialog/npcs/master_tortuga/cell_meeting.dtl",
+"cell_meeting_with_key": "res://dialog/npcs/master_tortuga/cell_meeting_with_key.dtl",
+"cell_thanks": "res://dialog/npcs/master_tortuga/cell_thanks.dtl",
+"cell_thanks_with_blueprint": "res://dialog/npcs/master_tortuga/cell_thanks_with_blueprint.dtl",
 "farewell": "res://dialog/npcs/silas/timelines/farewell.dtl",
 "farewell_charms": "res://dialog/npcs/silas/timelines/farewell_charms.dtl",
 "farewell_curses": "res://dialog/npcs/silas/timelines/farewell_curses.dtl",
@@ -42,6 +50,7 @@ directories/dtl_directory={
 "farewell_purse": "res://dialog/npcs/silas/timelines/farewell_purse.dtl",
 "farewell_return": "res://dialog/npcs/silas/timelines/farewell_return.dtl",
 "first_meeting": "res://dialog/npcs/silas/timelines/first_meeting.dtl",
+"forge_farewell": "res://dialog/npcs/master_tortuga/forge_farewell.dtl",
 "greeting": "res://dialog/npcs/mushroom/timelines/greeting.dtl",
 "greeting_bottles": "res://dialog/npcs/silas/timelines/greeting_bottles.dtl",
 "greeting_charms": "res://dialog/npcs/silas/timelines/greeting_charms.dtl",
@@ -54,12 +63,22 @@ directories/dtl_directory={
 "greeting_shell": "res://dialog/npcs/silas/timelines/greeting_shell.dtl",
 "greeting_shores": "res://dialog/npcs/silas/timelines/greeting_shores.dtl",
 "greeting_whispers": "res://dialog/npcs/silas/timelines/greeting_whispers.dtl",
+"hub_welcome": "res://dialog/npcs/master_tortuga/hub_welcome.dtl",
+"intro": "res://dialog/bosses/blubberbeard/intro.dtl",
 "master_tortuga/farewell": "res://dialog/npcs/master_tortuga/farewell.dtl",
 "master_tortuga/first_meeting": "res://dialog/npcs/master_tortuga/first_meeting.dtl",
 "master_tortuga/greeting": "res://dialog/npcs/master_tortuga/greeting.dtl",
+"phase_three": "res://dialog/bosses/blubberbeard/phase_three.dtl",
+"rumor_courage": "res://dialog/npcs/silas/rumors/rumor_courage.dtl",
+"rumor_deep": "res://dialog/npcs/silas/rumors/rumor_deep.dtl",
+"rumor_forge": "res://dialog/npcs/silas/rumors/rumor_forge.dtl",
+"rumor_wit": "res://dialog/npcs/silas/rumors/rumor_wit.dtl",
+"rumor_wreckwash": "res://dialog/npcs/silas/rumors/rumor_wreckwash.dtl",
 "shipment_business": "res://dialog/npcs/silas/timelines/shipment_business.dtl",
 "shipment_charms": "res://dialog/npcs/silas/timelines/shipment_charms.dtl",
 "shipment_salvage": "res://dialog/npcs/silas/timelines/shipment_salvage.dtl",
+"tide_gate_inspect": "res://dialog/world/tide_gate/tide_gate_inspect.dtl",
+"tide_gate_inspect_with_pearls": "res://dialog/world/tide_gate/tide_gate_inspect_with_pearls.dtl",
 "timelines/greeting": "res://dialog/npcs/silas/timelines/greeting.dtl"
 }
 layout/style_directory={}

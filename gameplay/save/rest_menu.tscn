@@ -3,11 +3,25 @@
 [ext_resource type="Script" uid="uid://ceihgisrop34m" path="res://gameplay/save/rest_menu.gd" id="1_script"]
 [ext_resource type="Theme" uid="uid://d2vl1l5pwxt3x" path="res://gameplay/inventory/menu/inventory_menu_theme.tres" id="2_theme"]
 [ext_resource type="Shader" path="res://gameplay/save/rest_reverie.gdshader" id="reverie"]
-[ext_resource type="StyleBox" path="res://dialog/ui/dialogue_paper.tres" id="paper"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Journey/Knowledge_Toast_Paper.png" id="paper_texture"]
 [ext_resource type="Script" path="res://gameplay/save/rest_vital_row.gd" id="vital"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Keys/key_space.svg" id="key_space"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Keys/key_escape.svg" id="key_escape"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Weapons/Deco_2.png" id="toast_diamond"]
 
 [sub_resource type="ShaderMaterial" id="RestReverie"]
 shader = ExtResource("reverie")
+
+[sub_resource type="StyleBoxTexture" id="SheetPaper"]
+content_margin_left = 30.0
+content_margin_top = 24.0
+content_margin_right = 30.0
+content_margin_bottom = 24.0
+texture = ExtResource("paper_texture")
+texture_margin_left = 24.0
+texture_margin_top = 18.0
+texture_margin_right = 24.0
+texture_margin_bottom = 18.0
 
 [sub_resource type="StyleBoxFlat" id="BarBack"]
 bg_color = Color(0.05, 0.025, 0.035, 0.9)
@@ -15,6 +29,17 @@ corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxTexture" id="ToastPaper"]
+content_margin_left = 24.0
+content_margin_top = 14.0
+content_margin_right = 24.0
+content_margin_bottom = 14.0
+texture = ExtResource("paper_texture")
+texture_margin_left = 24.0
+texture_margin_top = 18.0
+texture_margin_right = 24.0
+texture_margin_bottom = 18.0
 
 [sub_resource type="StyleBoxEmpty" id="BarClear"]
 
@@ -38,10 +63,10 @@ corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
-content_margin_left = 14.0
-content_margin_top = 8.0
-content_margin_right = 14.0
-content_margin_bottom = 9.0
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
 
 [node name="RestMenu" type="CanvasLayer" unique_id=1556338765]
 process_mode = 3
@@ -74,27 +99,32 @@ anchor_left = 1.0
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_left = -494.0
-offset_top = -290.0
+offset_left = -546.0
+offset_top = -318.0
 offset_right = -26.0
-offset_bottom = 290.0
+offset_bottom = 318.0
 grow_horizontal = 0
 grow_vertical = 2
-theme_override_styles/panel = ExtResource("paper")
+theme_override_styles/panel = SubResource("SheetPaper")
 
 [node name="Content" type="VBoxContainer" parent="Root/Sheet"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 14
 alignment = 1
 
-[node name="Title" type="Label" parent="Root/Sheet/Content"]
+[node name="Header" type="VBoxContainer" parent="Root/Sheet/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Title" type="Label" parent="Root/Sheet/Content/Header"]
 layout_mode = 2
 theme_type_variation = &"HeadingLabel"
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 44
 text = "CAMPFIRE"
 horizontal_alignment = 1
 
-[node name="Place" type="Label" parent="Root/Sheet/Content"]
+[node name="Place" type="Label" parent="Root/Sheet/Content/Header"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
@@ -109,6 +139,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"BodyLabel"
 custom_minimum_size = Vector2(380, 0)
+theme_override_font_sizes/font_size = 19
 horizontal_alignment = 1
 autowrap_mode = 3
 text = "Message"
@@ -116,7 +147,7 @@ text = "Message"
 [node name="Vitals" type="VBoxContainer" parent="Root/Sheet/Content"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 6
 
 [node name="Health" type="HBoxContainer" parent="Root/Sheet/Content/Vitals"]
 unique_name_in_owner = true
@@ -179,7 +210,7 @@ show_percentage = false
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"BodyLabel"
-custom_minimum_size = Vector2(104, 0)
+custom_minimum_size = Vector2(84, 0)
 horizontal_alignment = 2
 theme_override_font_sizes/font_size = 18
 text = "8 · full"
@@ -245,7 +276,7 @@ show_percentage = false
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"BodyLabel"
-custom_minimum_size = Vector2(104, 0)
+custom_minimum_size = Vector2(84, 0)
 horizontal_alignment = 2
 theme_override_font_sizes/font_size = 18
 text = "8 · full"
@@ -262,18 +293,18 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"BodyLabel"
 custom_minimum_size = Vector2(350, 0)
-horizontal_alignment = 1
+horizontal_alignment = 0
 autowrap_mode = 3
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 16
 text = "Slot"
 
 [node name="Choices" type="VBoxContainer" parent="Root/Sheet/Content"]
 layout_mode = 2
-theme_override_constants/separation = 9
+theme_override_constants/separation = 10
 
 [node name="RestButton" type="Button" parent="Root/Sheet/Content/Choices"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 68)
+custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 theme_type_variation = &"CardButton"
 
@@ -283,11 +314,13 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 22.0
+offset_top = 8.0
 offset_right = -14.0
+offset_bottom = -8.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/separation = -3
+theme_override_constants/separation = 0
 alignment = 1
 
 [node name="Title" type="Label" parent="Root/Sheet/Content/Choices/RestButton/Copy"]
@@ -306,7 +339,7 @@ clip_text = true
 
 [node name="RestAndSaveButton" type="Button" parent="Root/Sheet/Content/Choices"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 68)
+custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 theme_type_variation = &"CardButton"
 
@@ -316,11 +349,13 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 22.0
+offset_top = 8.0
 offset_right = -14.0
+offset_bottom = -8.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/separation = -3
+theme_override_constants/separation = 0
 alignment = 1
 
 [node name="Title" type="Label" parent="Root/Sheet/Content/Choices/RestAndSaveButton/Copy"]
@@ -340,7 +375,7 @@ clip_text = true
 
 [node name="QuitButton" type="Button" parent="Root/Sheet/Content/Choices"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 68)
+custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 theme_type_variation = &"CardButton"
 
@@ -350,11 +385,13 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 22.0
+offset_top = 8.0
 offset_right = -14.0
+offset_bottom = -8.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/separation = -3
+theme_override_constants/separation = 0
 alignment = 1
 
 [node name="QuitTitle" type="Label" parent="Root/Sheet/Content/Choices/QuitButton/Copy"]
@@ -372,12 +409,56 @@ text = "Return to the island."
 text_overrun_behavior = 3
 clip_text = true
 
-[node name="Hint" type="Label" parent="Root/Sheet/Content"]
+[node name="Hint" type="HFlowContainer" parent="Root/Sheet/Content"]
 layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 32
+theme_override_constants/v_separation = 8
+alignment = 1
+
+[node name="Confirm" type="HBoxContainer" parent="Root/Sheet/Content/Hint"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Space" type="TextureRect" parent="Root/Sheet/Content/Hint/Confirm"]
+custom_minimum_size = Vector2(71, 38)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("key_space")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Action" type="Label" parent="Root/Sheet/Content/Hint/Confirm"]
+layout_mode = 2
+mouse_filter = 2
 theme_type_variation = &"MutedLabel"
-theme_override_font_sizes/font_size = 15
-text = "Arrows: choose   ·   Space / Enter: confirm   ·   Esc: leave"
-horizontal_alignment = 1
+theme_override_font_sizes/font_size = 18
+text = "confirm"
+vertical_alignment = 1
+
+[node name="Leave" type="HBoxContainer" parent="Root/Sheet/Content/Hint"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Escape" type="TextureRect" parent="Root/Sheet/Content/Hint/Leave"]
+custom_minimum_size = Vector2(45, 38)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("key_escape")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Action" type="Label" parent="Root/Sheet/Content/Hint/Leave"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 18
+text = "leave"
+vertical_alignment = 1
 
 [node name="RestGlow" type="ColorRect" parent="."]
 unique_name_in_owner = true
@@ -420,21 +501,46 @@ visible = false
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -190.0
-offset_top = 92.0
-offset_right = 190.0
-offset_bottom = 140.0
+offset_left = -228.0
+offset_top = 88.0
+offset_right = 228.0
+offset_bottom = 156.0
 grow_horizontal = 2
 mouse_filter = 2
 theme = ExtResource("2_theme")
-theme_override_styles/panel = SubResource("SlotStyle")
+theme_override_styles/panel = SubResource("ToastPaper")
 
-[node name="ToastLabel" type="Label" parent="Toast"]
-unique_name_in_owner = true
+[node name="Content" type="HBoxContainer" parent="Toast"]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"NameLabel"
-theme_override_colors/font_color = Color(1, 0.88, 0.66, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="LeftDiamond" type="TextureRect" parent="Toast/Content"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("toast_diamond")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ToastLabel" type="Label" parent="Toast/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 22
 horizontal_alignment = 1
 vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="RightDiamond" type="TextureRect" parent="Toast/Content"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("toast_diamond")
+expand_mode = 1
+stretch_mode = 5

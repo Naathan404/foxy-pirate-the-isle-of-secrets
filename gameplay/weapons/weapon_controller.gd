@@ -1,4 +1,4 @@
-# gdlint: disable=max-public-methods
+# gdlint: disable=max-public-methods,max-file-lines
 # Public combat and collection entrypoints remain compatible with existing gameplay callers.
 class_name WeaponController
 extends Node
@@ -36,8 +36,11 @@ var actor: Node3D
 var stamina: StaminaComponent
 var ammo: AmmoComponent
 var chaos: ChaosComponent
+## Reload rules and signals for magazine weapons; read by HUD and Player input.
+var magazine := WeaponMagazine.new()
 # Giảm cooldown cả những vũ khí không được trang bị
 var _owned: Array[WeaponInstance] = []
+var _debug_collection = preload("res://gameplay/weapons/debug_weapon_collection.gd").new()
 # Hiệu ứng vũ khí đang trang bị
 var _effect: WeaponEffect
 # Scene đòn đánh hiện tại
@@ -79,6 +82,7 @@ func setup(
 	actor = owner_actor
 	stamina = stamina_component
 	ammo = ammo_component
+	magazine.ammo = ammo_component
 	if actor.has_signal("dash_started"):
 		actor.connect("dash_started", _on_dash_started)
 	if actor.has_signal("dash_finished"):
@@ -137,13 +141,17 @@ func equip(weapon: WeaponInstance) -> bool:
 		_effect.queue_free()
 	_effect = next_effect
 	var weapon_changed_now: bool = equipped != weapon
+	if weapon_changed_now:
+		magazine.cancel_reload(equipped)
 	equipped = weapon
 	if weapon_changed_now:
 		_reset_weapon_chaos()
 	reset_combo()
-	if not _owned.has(weapon):
-		_owned.append(weapon)
-	_mark_weapon_owned(weapon)
+	if not _debug_collection.weapons.has(weapon):
+		if not _owned.has(weapon):
+			_owned.append(weapon)
+		_mark_weapon_owned(weapon)
+		_debug_collection.persistent_equipped = weapon
 	if is_instance_valid(_effect):
 		_effect.actor = actor
 		_effect.weapon = weapon
@@ -175,7 +183,22 @@ func get_aim_mode(action: StringName = &"normal") -> AttackData.AimMode:
 
 ## Return a snapshot of the owned collection, without exposing its mutable array.
 func get_owned_weapons() -> Array[WeaponInstance]:
-	return _owned.duplicate()
+	return _debug_collection.available_weapons(_owned)
+
+
+## Temporary instances never change collection ownership or blueprint progression.
+func debug_set_all_weapons(granted: bool) -> void:
+	_debug_collection.set_granted(self, granted)
+
+
+func debug_all_weapons_granted() -> bool:
+	return _debug_collection.enabled
+
+
+func get_persistent_equipped_weapon() -> WeaponInstance:
+	if not _debug_collection.weapons.has(equipped):
+		return equipped
+	return _debug_collection.get_persistent_equipped(_owned)
 
 
 func is_blueprint_unlocked(weapon_id: StringName) -> bool:
@@ -416,6 +439,8 @@ func release_aim() -> bool:
 		return false
 	if not is_aiming() or _context != current:
 		return false
+	if cost <= 0.0 and attack.ammo_cost > 0 and current.action == &"normal":
+		magazine.spend_round(current.weapon)
 	equipped.cooldowns[current.action] = attack.cooldown_seconds / speed
 	_begin_aimed_release()
 	return true
@@ -520,11 +545,18 @@ func reset_combo() -> void:
 func can_dash_cancel() -> bool:
 	if not busy or _context == null:
 		return false
-	if _context.combo_step == null:
-		return _context.action == &"normal" and _phase == Phase.RECOVERY
+	var step := _context.combo_step
+	if step == null:
+		if _phase != Phase.RECOVERY:
+			return false
+		return (
+			_context.action == &"normal"
+			or not _context.weapon.get_attack(_context.action).lock_input_during_cast
+		)
+	if _phase == Phase.WINDUP:
+		return _windup - _remaining < _windup * step.windup_cancel_fraction
 	return (
-		_phase == Phase.RECOVERY
-		and (_recovery - _remaining >= _recovery * _context.combo_step.dash_cancel_fraction)
+		_phase == Phase.RECOVERY and _recovery - _remaining >= _recovery * step.dash_cancel_fraction
 	)
 
 
@@ -550,7 +582,11 @@ func try_attack(request: AttackContext) -> bool:
 		return false
 	if request.action == &"secondary" and (not is_instance_valid(chaos) or not chaos.is_full()):
 		return false
-	if equipped.unavailable_seconds > 0.0 or equipped.cooldowns.get(request.action, 0.0) > 0.0:
+	if (
+		equipped.unavailable_seconds > 0.0
+		or equipped.cooldowns.get(request.action, 0.0) > 0.0
+		or (request.action == &"normal" and magazine.blocks_attack(equipped))
+	):
 		return false
 	if request.action != &"normal" or _combo_remaining <= 0.0:
 		_combo_index = 0
@@ -625,6 +661,8 @@ func try_attack(request: AttackContext) -> bool:
 	if not paid:
 		cancel()
 		return false
+	if attack.ammo_cost > 0 and not aiming and cost <= 0.0 and snapshot.action == &"normal":
+		magazine.spend_round(snapshot.weapon)
 	if snapshot.action == &"secondary" and not aiming and not chaos.try_consume_full():
 		cancel()
 		return false
@@ -686,6 +724,7 @@ func _make_context(request: AttackContext, attack: AttackData) -> AttackContext:
 				return null
 		result.damage_hp = maxf(0.0, attack.damage_hp * result.combo_step.damage_multiplier)
 	result.range_units = attack.range_units
+	result.projectile_count = attack.pellet_count
 	if equipped.forge != null:
 		var damage_multiplier := equipped.forge.damage_multiplier
 		if attack.stamina_cost > 0.0 and equipped.forge.stamina_cost_multiplier > 0.0:
@@ -788,6 +827,10 @@ func _physics_process(delta: float) -> void:
 		return
 	for weapon: WeaponInstance in _owned:
 		weapon.advance(delta)
+	for weapon: WeaponInstance in _debug_collection.weapons:
+		weapon.advance(delta)
+	if equipped != null:
+		magazine.tick(equipped, delta, busy)
 	if not busy:
 		_combo_remaining = maxf(0.0, _combo_remaining - delta)
 		return

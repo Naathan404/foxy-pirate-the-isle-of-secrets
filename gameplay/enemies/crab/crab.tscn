@@ -11,6 +11,9 @@
 [ext_resource type="Script" path="res://gameplay/enemies/crab/states/crab_attack.gd" id="9_attack"]
 [ext_resource type="Resource" path="res://data/notes/crab.tres" id="journal_entry"]
 
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/crab_cue.wav" id="audio_crab_cue"]
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/crab_attack.wav" id="audio_crab_attack"]
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_hurtbox"]
 size = Vector3(2.6, 2, 2.4)
 
@@ -26,6 +29,8 @@ radius = 0.7998047
 
 [node name="Crab" unique_id=1674830806 instance=ExtResource("1_base")]
 script = ExtResource("7_crab")
+alert_sound = ExtResource("audio_crab_cue")
+attack_sound = ExtResource("audio_crab_attack")
 patrol_contact_damage = false
 patrol_speed_scale = 1.0
 chase_speed_scale = 1.5
@@ -107,6 +112,7 @@ use_contact_damage = false
 
 [node name="Attack" type="Node" parent="States" parent_id_path=PackedInt32Array(1797154631) index="4" unique_id=1431257916]
 script = ExtResource("9_attack")
+enter_sound = ExtResource("audio_crab_cue")
 
 [node name="CollisionShape3D" parent="." index="4" unique_id=1677401448]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8612366, 0)

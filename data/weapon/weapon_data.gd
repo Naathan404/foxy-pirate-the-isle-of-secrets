@@ -51,4 +51,9 @@ func get_normal_attacks_per_second(forge: WeaponForge = null) -> float:
 			recovery = step.recovery_seconds
 		var duration := windup * windup_multiplier + active + recovery * recovery_multiplier
 		total_seconds += maxf(duration, normal_attack.cooldown_seconds) / speed
+	if normal_attack.uses_magazine() and total_seconds > 0.0:
+		# A magazine cycle is every chambered shot plus one reload.
+		var shots := float(normal_attack.magazine_capacity)
+		total_seconds = total_seconds / count * shots + normal_attack.reload_seconds / speed
+		return shots / total_seconds
 	return float(count) / total_seconds if total_seconds > 0.0 else 0.0

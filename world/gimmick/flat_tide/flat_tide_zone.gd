@@ -377,8 +377,9 @@ func contains_flooded_point(point: Vector3) -> bool:
 
 ## True while the tide is rising and this point is already behind the advancing waterline.
 ## The visible contact line is drawn exactly on `_shore_x`, so the push matches the visual.
+## A zone can fill before the shared rising phase ends; settled water no longer pushes.
 func is_point_in_advancing_wave(point: Vector3) -> bool:
-	return _rising and contains_flooded_point(point)
+	return _rising and _fill < 1.0 and contains_flooded_point(point)
 
 
 ## Horizontal distance from a world point to this zone's full floodable area; 0 when inside.

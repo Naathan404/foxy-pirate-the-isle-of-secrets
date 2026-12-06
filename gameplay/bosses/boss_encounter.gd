@@ -2,6 +2,9 @@ class_name BossEncounter
 extends Node
 ## Persist a defeated boss and its uncollected chest items across room transitions.
 
+## A living boss's arena was entered and its exits are locked.
+signal player_entered(player: Player)
+
 const ITEM_PICKUP := preload("res://gameplay/inventory/item_pickup.tscn")
 
 @export var encounter_id: StringName
@@ -9,6 +12,8 @@ const ITEM_PICKUP := preload("res://gameplay/inventory/item_pickup.tscn")
 ## Optional boundary lock for rooms using the shared BaseRoom implementation.
 @export var room: BaseRoom
 @export var activation_area: Area3D
+## Off when the room stages an introduction and starts the fight itself.
+@export var starts_fight_on_entry: bool = true
 
 var _state: Dictionary
 var _tracked: Dictionary[int, ItemPickup] = {}
@@ -52,7 +57,9 @@ func _on_player_entered(body: Node3D) -> void:
 	if not is_instance_valid(boss) or boss.dead or boss.is_queued_for_deletion():
 		return
 	room.set_exits_locked(true)
-	boss.start_fight(body)
+	player_entered.emit(body as Player)
+	if starts_fight_on_entry:
+		boss.start_fight(body)
 
 
 func _on_boss_defeated() -> void:

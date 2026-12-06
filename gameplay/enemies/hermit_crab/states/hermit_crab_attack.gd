@@ -9,6 +9,9 @@ enum AttackPhase {
 	STUN,
 }
 
+const DASH_SOUND := preload("res://assets/audio/enemies/crab_attack.wav")
+const DASH_VOLUME_DB := -10.0
+
 @export_group("Attack Cycle")
 @export_range(0.0, 10.0, 0.01, "suffix:s") var idle_duration: float = 0.6
 @export_range(0.0, 5.0, 0.01, "suffix:s") var wind_up: float = 0.3
@@ -90,6 +93,7 @@ func _update_charge(delta: float) -> void:
 	_phase = AttackPhase.DASH
 	enemy.play_directional_animation(&"attack", true)
 	enemy._start_contact_damage()
+	get_node("/root/AudioManager").play_sfx_3d(DASH_SOUND, enemy.global_position, DASH_VOLUME_DB, 0.8)
 
 
 func _update_dash(delta: float) -> void:

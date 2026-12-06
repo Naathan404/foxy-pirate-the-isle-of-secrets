@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/weapons/attack scenes/shotgun_blast.gd" id="1_blast"]
+[ext_resource type="Script" uid="uid://etrxpr68gxyd" path="res://core/components/hitbox_component.gd" id="2_hitbox"]
+
+[node name="ShotgunBlast" type="Node3D" node_paths=PackedStringArray("hitbox")]
+script = ExtResource("1_blast")
+hitbox = NodePath("HitBox")
+persist_after_release = true
+
+[node name="HitBox" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 0
+monitorable = false
+script = ExtResource("2_hitbox")

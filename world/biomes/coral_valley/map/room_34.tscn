@@ -40,6 +40,12 @@
 [ext_resource type="PackedScene" path="res://world/effects/fire_light.tscn" id="torch_light"]
 [ext_resource type="PackedScene" path="res://world/effects/weather/ember_weather.tscn" id="weather"]
 
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_aftermath.gd" id="aftermath"]
+
+[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
+
+[ext_resource type="Script" path="res://world/biomes/coral_valley/prison_forge/chief_jailer.gd" id="chief_jailer"]
+
 [sub_resource type="Environment" id="Environment_apk84"]
 resource_local_to_scene = true
 background_mode = 1
@@ -229,6 +235,7 @@ enemies_left_to_start = 1
 [sub_resource type="Resource" id="Siege_2_0"]
 script = ExtResource("ns")
 scene = ExtResource("new_H")
+is_elite = true
 anchor = 1
 offset_meters = Vector2(0, 11)
 
@@ -267,6 +274,17 @@ shader_parameter/corridor_feather = 3.0
 shader_parameter/corridor_darkness = 0.3
 
 [sub_resource type="QuadMesh" id="RoomDarknessQuad"]
+
+[sub_resource type="Resource" id="Aftermath_0"]
+script = ExtResource("ns")
+scene = ExtResource("new_s")
+offset_meters = Vector2(-5, -3)
+
+[sub_resource type="Resource" id="Aftermath_1"]
+script = ExtResource("ns")
+scene = ExtResource("new_c")
+offset_meters = Vector2(4, 4)
+
 
 [node name="room_34" unique_id=1366100942 instance=ExtResource("1_base")]
 editor_description = "Slag Yard - the prison forge dumps its slag here; vents erupt in fixed rows on a steady beat during the raid."
@@ -412,7 +430,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
 
 [node name="SlagFlagNorth" parent="Scenery" index="0" unique_id=1167586428 instance=ExtResource("pirate_flag")]
 editor_description = "Signature: Blubberbeard's flag over a slag yard scarred by vent burns in neat rows."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.101624, 0, 11.01258)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.101624, -0.041314602, 11.66)
 
 [node name="ChainPostWest" parent="Scenery" index="1" unique_id=1273785140 instance=ExtResource("chain_post")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6, 0, -9.6)
@@ -422,15 +440,15 @@ transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 12.4, 0, 9.6)
 
 [node name="SlagGlowNorth" parent="Scenery" index="3" unique_id=278429396 instance=ExtResource("torch_light")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -7)
-light_color = Color(1, 0.5896319, 0.23308796, 1)
-light_energy = 0.9087345
+light_color = Color(1, 0.5605621, 0.21370807, 1)
+light_energy = 0.8539171
 omni_range = 9.0
 base_energy = 0.9
 
 [node name="SlagGlowSouth" parent="Scenery" index="4" unique_id=1521701977 instance=ExtResource("torch_light")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 7)
-light_color = Color(1, 0.53982484, 0.19988322, 1)
-light_energy = 0.81481254
+light_color = Color(1, 0.63838464, 0.26558977, 1)
+light_energy = 1.0006682
 omni_range = 9.0
 base_energy = 0.9
 
@@ -601,6 +619,27 @@ editor_description = "Rises when the slag yard is cleared: Pearl of the Forge."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, -11.5)
 pearl_flag = &"coral_valley_pearl_forge"
 raid = NodePath("../Siege/Lockdown")
+
+[node name="Aftermath" type="Node3D" parent="." node_paths=PackedStringArray("lockdown")]
+editor_description = "Stragglers that move in once the raid is won, so the room is not empty on later visits."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
+script = ExtResource("aftermath")
+lockdown = NodePath("../Siege/Lockdown")
+residents = Array[ExtResource("ns")]([SubResource("Aftermath_0"), SubResource("Aftermath_1")])
+
+[node name="Announcement" type="Node" parent="." node_paths=PackedStringArray("quiet_after")]
+script = ExtResource("announcement")
+title = "SLAG BEACH"
+subtitle = "Danger · mind the vents between the waves"
+accent = Color(1, 0.42, 0.3, 1)
+quiet_after = NodePath("../Siege/Lockdown")
+
+[node name="ChiefJailer" type="Node" parent="." node_paths=PackedStringArray("room", "stage", "spawner")]
+editor_description = "The elite of the last wave carries the key to Tortuga's cell."
+script = ExtResource("chief_jailer")
+room = NodePath("..")
+stage = NodePath("../Siege/Stage")
+spawner = NodePath("../Siege/Spawner")
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

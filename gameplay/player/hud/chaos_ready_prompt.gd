@@ -2,6 +2,9 @@ class_name ChaosReadyPrompt
 extends PanelContainer
 ## A full-Chaos key hint beside the skill arc; its animation never moves the HUD layout.
 
+## Whether the weapon skill can be offered to the player right now.
+signal readiness_changed(is_ready: bool)
+
 const DEFAULT_ACTION := &"secondary_attack"
 const PUNCH_SECONDS := 0.42
 const PUNCH_SCALE := 1.18
@@ -27,6 +30,7 @@ func _ready() -> void:
 	hide()
 	set_process(false)
 	resized.connect(_update_pivot)
+	get_node("/root/GameSettings").bindings_changed.connect(_refresh_key)
 	_update_pivot()
 
 
@@ -74,6 +78,7 @@ func _sync_visibility() -> void:
 		return
 	_showing = ready
 	visible = ready
+	readiness_changed.emit(ready)
 	_elapsed = 0.0
 	scale = Vector2.ONE
 	modulate.a = 1.0

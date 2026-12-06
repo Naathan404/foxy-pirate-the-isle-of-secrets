@@ -4,6 +4,7 @@ extends RefCounted
 
 const ROOM_SCRIPT := "res://world/biomes/base/base_room.gd"
 const TRIGGER_SCRIPT := "res://world/components/scene_change_trigger.gd"
+const BUILDING_SITE_SCRIPT := "res://gameplay/buildings/building_site.gd"
 const DIRECTIONS := ["up", "right", "down", "left"]
 const PATH_NAMES := ["UpPath", "RightPath", "DownPath", "LeftPath"]
 const ALL_EXITS_OPEN := 15
@@ -64,6 +65,26 @@ static func get_room_role(scene_path: String) -> String:
 ## Whether a BaseRoom scene grants the safe-room rules (`BaseRoom.safe_room`).
 static func is_safe_room(scene_path: String) -> bool:
 	return bool(_room_properties(_read_nodes(scene_path)).get("safe_room", false))
+
+
+## A valid waystone route has exactly one matching pad in a permanent save room.
+static func has_waystone_arrival(scene: PackedScene, flag: StringName) -> bool:
+	var nodes: Dictionary = {}
+	_collect(scene.get_state(), "", nodes)
+	if not _room_properties(nodes).get("safe_room", false):
+		return false
+	var matches := 0
+	for properties: Dictionary in nodes.values():
+		if not _uses_script(properties.get("script"), BUILDING_SITE_SCRIPT):
+			continue
+		var building := properties.get("definition") as BuildingDefinition
+		if (
+			building != null
+			and building.flag == flag
+			and building.travel_scene == scene.resource_path
+		):
+			matches += 1
+	return matches == 1
 
 
 static func _read_nodes(scene_path: String) -> Dictionary:

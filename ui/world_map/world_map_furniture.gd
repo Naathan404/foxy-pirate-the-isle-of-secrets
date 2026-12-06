@@ -4,8 +4,9 @@ extends RefCounted
 ## What frames the chart of a `WorldMapCanvas`: border and compass, legend and the card
 ## shown for a hovered islet.
 
-enum LegendIcon { SAFE, CURRENT, EXPLORED, UNEXPLORED, BLACK_MARKET, BOSS }
+enum LegendIcon { SAFE, CURRENT, EXPLORED, UNEXPLORED, BLACK_MARKET, BOSS, RUMOR, OBJECTIVE }
 
+const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const COMPASS_RADIUS_PIXELS := 34.0
 const COMPASS_MARGIN_PIXELS := 54.0
 const FRAME_CORNER_PIXELS := 18
@@ -16,15 +17,10 @@ const SAFE_TEXT := "Campfire - safe to rest"
 const MARKET_TEXT := "Black Market"
 const BOSS_TEXT := "Boss"
 const UNEXPLORED_TEXT := "Unexplored shore"
-const PATHS_FORMAT := "Paths: %s"
 const ROOM_PREFIX := "room_"
 const ROOM_FORMAT := "Room %s"
-const DIRECTION_NAMES: Dictionary[RoomMapData.Direction, String] = {
-	RoomMapData.Direction.UP: "North",
-	RoomMapData.Direction.RIGHT: "East",
-	RoomMapData.Direction.DOWN: "South",
-	RoomMapData.Direction.LEFT: "West",
-}
+## The room number under a room's name is drawn smaller than the other detail lines.
+const NUMBER_LINE_SCALE := 0.8
 const LEGEND: Dictionary[LegendIcon, String] = {
 	LegendIcon.SAFE: "Safe room",
 	LegendIcon.CURRENT: "You are here",
@@ -32,6 +28,8 @@ const LEGEND: Dictionary[LegendIcon, String] = {
 	LegendIcon.UNEXPLORED: "Unexplored",
 	LegendIcon.BLACK_MARKET: "Black Market",
 	LegendIcon.BOSS: BOSS_TEXT,
+	LegendIcon.RUMOR: "Rumor",
+	LegendIcon.OBJECTIVE: "Objective",
 }
 
 
@@ -122,32 +120,36 @@ static func _legend_icon(
 		LegendIcon.BLACK_MARKET:
 			map._draw_market_icon(center, map.legend_icon_pixels, alpha)
 		LegendIcon.BOSS:
-			map._draw_map_icon(WorldMapCanvas.BOSS_ICON, center, map.legend_icon_pixels, alpha)
+			map._draw_map_icon(UI_ICONS.BOSS, center, map.legend_icon_pixels, alpha)
+		LegendIcon.RUMOR:
+			WorldMapQuests.draw_icon(map, WorldMapQuests.ICONS.RUMOR, center, half.x * 2.0, alpha)
+		LegendIcon.OBJECTIVE:
+			WorldMapQuests.draw_icon(map, WorldMapQuests.ICONS.TRACKED, center, half.x * 2.0, alpha)
 
 
-## A card beside the hovered islet: its name, what is there and where its paths lead.
+## A card beside the hovered islet: its name and what is there.
 static func tooltip(
 	map: WorldMapCanvas, biome: BiomeMapData, room: RoomMapData, alpha: float
 ) -> void:
 	var visited := map._progress.has_visited(room.scene_path)
 	var title := WorldMapCanvas.UNCHARTED_NAME
 	var lines := PackedStringArray()
+	var has_number_line := false
 	if visited:
 		title = room.display_name if not room.display_name.is_empty() else _room_number(room)
+		# A named room keeps its number as a small secondary line under the name.
+		if not room.display_name.is_empty() and _is_numbered_room(room):
+			lines.append(_room_number(room))
+			has_number_line = true
 		if room.scene_path == map._progress.current_room:
 			lines.append(CURRENT_TEXT)
 		if room.marker == RoomMapData.Marker.BLACK_MARKET:
 			lines.append(MARKET_TEXT)
 		if room.marker == RoomMapData.Marker.BOSS:
 			lines.append(BOSS_TEXT)
-		if room.safe_room:
+		if map.is_rest_room(room):
 			lines.append(SAFE_TEXT)
-		var paths := PackedStringArray()
-		for direction: RoomMapData.Direction in room.exits:
-			var other := map.world_map.find_room(room.exits[direction])
-			if other != null and (not other.hidden or map._progress.has_visited(other.scene_path)):
-				paths.append(DIRECTION_NAMES[direction])
-		lines.append(PATHS_FORMAT % ", ".join(paths))
+		lines.append_array(WorldMapQuests.room_lines(map, biome, map._progress, room.scene_path))
 	else:
 		lines.append(UNEXPLORED_TEXT)
 
@@ -191,17 +193,28 @@ static func tooltip(
 		map._faded(map.highlight_color, alpha)
 	)
 	y += title_height * WorldMapCanvas.HALF + line_height * WorldMapCanvas.HALF
-	for line in lines:
+	for index in lines.size():
+		var is_number_line := has_number_line and index == 0
+		var line_color := map.muted_color if is_number_line else map.text_color
+		var line_size := (
+			maxi(int(map.detail_font_size * NUMBER_LINE_SCALE), 1)
+			if is_number_line
+			else map.detail_font_size
+		)
 		map._draw_centered_text(
-			line,
+			lines[index],
 			left,
 			y,
 			width,
 			WorldMapCanvas.DETAIL_FONT_TYPE,
-			map.detail_font_size,
-			map._faded(map.text_color, alpha)
+			line_size,
+			map._faded(line_color, alpha)
 		)
 		y += line_height
+
+
+static func _is_numbered_room(room: RoomMapData) -> bool:
+	return room.scene_path.get_file().begins_with(ROOM_PREFIX)
 
 
 static func _room_number(room: RoomMapData) -> String:
