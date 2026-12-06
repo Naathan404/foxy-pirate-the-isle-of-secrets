@@ -391,11 +391,16 @@ func _debug_unequip_charm(socket_id: int) -> bool:
 
 
 func activate_socket(socket_id: int) -> bool:
-	return _dispatch_input(socket_id, true, false, false, 0.0)
+	return _dispatch_input(socket_id, true, false, false, 0.0, true)
 
 
 func _dispatch_input(
-	socket_id: int, just_pressed: bool, pressed: bool, just_released: bool, delta: float
+	socket_id: int,
+	just_pressed: bool,
+	pressed: bool,
+	just_released: bool,
+	delta: float,
+	immediate: bool = false
 ) -> bool:
 	var socket := _sockets.get(socket_id) as CharmSocket
 	if socket == null or not socket.unlocked or not socket.has_charm():
@@ -422,7 +427,11 @@ func _dispatch_input(
 		return false
 	var handled := false
 	if just_pressed:
-		handled = registry.input_pressed(socket_id, context)
+		handled = (
+			registry.activate_socket(socket_id, context)
+			if immediate
+			else registry.input_pressed(socket_id, context)
+		)
 	if pressed:
 		handled = registry.input_held(socket_id, context, delta) or handled
 	if just_released:

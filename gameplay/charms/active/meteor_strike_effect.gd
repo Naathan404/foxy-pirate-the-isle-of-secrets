@@ -3,6 +3,8 @@ extends CharmEffect
 
 const METEOR := preload("res://gameplay/weapons/meteor_impact.tscn")
 const FIRE := Color("ff652a")
+const AIM_COLOR := Color("ff3b3b")
+const AIM_RADIUS_UNITS := 1.5
 var _winding_up := false
 var _launch_delay := 0.0
 var _sites: Array[Vector3] = []
@@ -11,11 +13,52 @@ var _zones: Dictionary[CharmVfx, float] = {}
 var _tick_remaining := 0.0
 var _heavy_hit := false
 var _direction := Vector3.ZERO
+var _aim_indicator: CharmTargetIndicator
+var _is_aiming := false
+
+
+func _ready() -> void:
+	set_physics_process(false)
+
+
+func activates_on_release() -> bool:
+	return true
+
+
+func on_input_pressed(context: CharmActivationContext) -> bool:
+	if _is_aiming:
+		return true
+	if not context.has_target:
+		return false
+	var parent := actor.get_parent() as Node3D
+	if not is_instance_valid(parent):
+		return false
+	_aim_indicator = CharmTargetIndicator.spawn(parent, AIM_RADIUS_UNITS, AIM_COLOR)
+	_aim_indicator.set_target_position(context.target_position)
+	_is_aiming = true
+	return true
+
+
+func on_input_held(context: CharmActivationContext, _delta: float) -> bool:
+	if not _is_aiming or not is_instance_valid(_aim_indicator):
+		return false
+	if context.has_target:
+		_aim_indicator.set_target_position(context.target_position)
+	else:
+		_aim_indicator.hide()
+	return true
+
+
+func on_input_released(context: CharmActivationContext) -> bool:
+	var should_activate := _is_aiming and context.has_target
+	_stop_aiming()
+	return should_activate
 
 
 func activate(context: CharmActivationContext) -> bool:
 	if not context.has_target or not _begin_cast_lock():
 		return false
+	_stop_aiming()
 	var spread := definition.get_param_float(&"spread_units")
 	var axis := Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU)
 	_sites.assign(
@@ -135,11 +178,12 @@ func _burn() -> void:
 
 
 func on_input_cancelled() -> void:
-	if _winding_up:
+	if _is_aiming or _winding_up:
 		cancel_active()
 
 
 func cancel_active() -> void:
+	_stop_aiming()
 	set_physics_process(false)
 	_stop_cast_animation()
 	_sites.clear()
@@ -154,3 +198,10 @@ func cancel_active() -> void:
 			zone.queue_free()
 	_zones.clear()
 	_winding_up = false
+
+
+func _stop_aiming() -> void:
+	_is_aiming = false
+	if is_instance_valid(_aim_indicator):
+		_aim_indicator.queue_free()
+	_aim_indicator = null

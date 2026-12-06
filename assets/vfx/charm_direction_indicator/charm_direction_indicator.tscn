@@ -1,0 +1,19 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://assets/vfx/charm_direction_indicator/charm_direction_indicator.gd" id="1_script"]
+[ext_resource type="Shader" path="res://assets/vfx/charm_direction_indicator/charm_direction_indicator.gdshader" id="2_shader"]
+
+[sub_resource type="ShaderMaterial" id="Material_arrow"]
+shader = ExtResource("2_shader")
+
+[sub_resource type="PlaneMesh" id="Plane_arrow"]
+size = Vector2(2.8, 1.4)
+
+[node name="CharmDirectionIndicator" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Surface" type="MeshInstance3D" parent="."]
+position = Vector3(1.4, 0.02, 0)
+cast_shadow = 0
+mesh = SubResource("Plane_arrow")
+material_override = SubResource("Material_arrow")
