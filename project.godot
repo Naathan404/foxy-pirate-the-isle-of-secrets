@@ -27,6 +27,7 @@ _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 CombatMomentController="*res://core/autoload/combat_moment_controller.gd"
 NoteProgress="*res://gameplay/inventory/note_progress_store.gd"
 ShockwaveController="*res://core/autoload/shockwave_controller.gd"
+GameSettings="*res://core/autoload/game_settings.gd"
 
 [dialogic]
 
@@ -249,5 +250,4 @@ common/physics_interpolation=true
 
 [rendering]
 
-rendering_device/driver.windows="vulkan"
 renderer/rendering_method.mobile="gl_compatibility"

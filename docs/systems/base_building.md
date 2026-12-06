@@ -18,7 +18,7 @@ Bảng nhiệm vụ giữ nguyên lựa chọn và tiến độ hiện có. Lưu
 | Nhà rèn | Craft giảm 10%; Forge dùng giá cấp 2: 15 vàng + 2 nguyên liệu cùng loại do game roll ngẫu nhiên. |
 | Lều Silas | Giá mua mỗi sản phẩm giảm 10%, gồm cả hàng rút lại trong cùng lần ghé. Giá bán cho Silas giữ theo catalog. |
 | Tele Hub | Giá 200 vàng. Chọn một checkpoint đã sửa để đến cạnh điểm tele đó. |
-| Tele checkpoint | Mỗi điểm sửa riêng. Dùng được chiều về Hub ngay cả khi chưa xây tele ở Hub. Coral có hai điểm tại phòng 00 và 05. |
+| Tele checkpoint | Mỗi điểm sửa riêng. Dùng được chiều về Hub ngay cả khi chưa xây tele ở Hub. Coral có hai điểm tại Ngã Tư Lửa Trại (`room_05`) và Trại Cuối Bờ (`room_07`). |
 | Bảng nhiệm vụ | Sửa bằng 100 vàng và 5 Cursed Stone để mở tám nhiệm vụ lặp. |
 | Lửa trại | Có sẵn, dùng luồng Rest, hồi sinh và Save hiện hành. |
 
@@ -48,8 +48,29 @@ Shader `world/effects/camera_facing_art.gdshader` dùng mặt phẳng đứng qu
 ghi depth, tránh hình nghiêng cắt ngang Pico hoặc nhân vật đi trước/sau công trình.
 Material tạo riêng cho từng công trình; đổi frame đổ nát/đã sửa và nhịp co giãn khi
 sửa vẫn dùng Sprite3D hiện có.
-Teleport dùng `SceneChangeTrigger` làm mốc đến; nhân vật xuất hiện cạnh công trình.
 `pillar_gate.tscn` bật trigger đi bộ và bỏ va chạm của màn chắn khi trụ tương ứng đã sửa.
+## Waystone
+
+Chỉ đặt bệ ở phòng lưu có lửa trại và an toàn từ khi vào phòng. Mạng hiện có
+Castaway Cove, Ngã Tư Lửa Trại và Trại Cuối Bờ. Bến Lửa Trại (`room_00`) và
+các checkpoint mẫu của Swamp, Lava và Ice nối trực tiếp với Hub bằng cửa đi bộ.
+Lửa trại thưởng ở `room_28` và `room_08` tiếp tục phục vụ nghỉ và lưu.
+Cờ sửa của các bệ đã dời trong save cũ có thể vẫn còn trong dữ liệu.
+Trại Cuối Bờ có ID và tiến độ sửa riêng.
+
+Tương tác với bệ đã sửa, chọn đích và bấm **Travel**. Hub chỉ liệt kê các bệ
+checkpoint đã sửa. Bệ checkpoint cho quay về Hub kể cả khi bệ ở Hub còn đổ nát.
+Dịch chuyển mang theo người chơi và tiến độ như chuyển phòng, còn điểm hồi sinh
+vẫn theo lửa trại đã nghỉ gần nhất.
+
+`BuildingSite` dùng `SceneChangeTrigger` làm mốc đến cạnh công trình.
+`GameManager.travel_by_waystone()` kiểm tra mốc duy nhất trong phòng đích an toàn,
+zoom camera khi phù ấn sáng, phát cột sáng và hạt trước khi che cảnh cũ, rồi
+hiện Foxy cạnh bệ đích và trả camera về khoảng cách thường. Gameplay giữ pause
+suốt hai nhịp. Tải chậm vẫn hiện hải đồ. Đích lỗi đưa người chơi về menu của bệ gốc.
+
+## Art công trình
+
 Art ở `assets/sprites/buildings/`: mỗi PNG có hai frame cùng đường chân, đổ nát bên trái
 và đã sửa bên phải; các điểm tele dùng chung art la bàn. UI dùng theme của inventory.
 

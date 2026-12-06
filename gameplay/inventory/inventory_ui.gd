@@ -148,7 +148,7 @@ func open_inventory() -> void:
 	var player := get_parent() as Player
 	if player != null and not player.is_action_allowed(toggle_action):
 		return
-	if player != null and player.dead:
+	if player != null and (player.dead or player.is_gameplay_input_blocked()):
 		return
 	var fresh_open: bool = not _is_open
 	if fresh_open:

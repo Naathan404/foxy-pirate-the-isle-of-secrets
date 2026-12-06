@@ -83,6 +83,12 @@ func present(
 		_back.grab_focus()
 
 
+func show_travel_failure() -> void:
+	_status.text = "The destination waystone could not be reached."
+	var audio := get_node("/root/AudioManager")
+	audio.play_menu_cue(audio.MenuCue.ERROR)
+
+
 func _add_cost(label: String, held: int, required: int, icon: Texture2D) -> void:
 	var row := HBoxContainer.new()
 	var image := TextureRect.new()

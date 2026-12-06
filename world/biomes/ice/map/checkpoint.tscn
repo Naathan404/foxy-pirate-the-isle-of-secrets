@@ -2,11 +2,6 @@
 
 [ext_resource type="PackedScene" path="res://world/biomes/hub/base_scenes/base_small_room.tscn" id="base"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/campfire.tscn" id="fire"]
-[ext_resource type="PackedScene" path="res://gameplay/buildings/building_site.tscn" id="site"]
-[ext_resource type="Script" path="res://gameplay/buildings/building_definition.gd" id="building_type"]
-[ext_resource type="Resource" path="res://data/buildings/hub_waystone.tres" id="hub_waystone"]
-[ext_resource type="Resource" path="res://data/buildings/ice_waystone.tres" id="ice_waystone"]
-[ext_resource type="Texture2D" path="res://assets/sprites/buildings/waystone.png" id="art_waystone"]
 
 [node name="IceCheckpoint" instance=ExtResource("base")]
 editor_description = "Ice Reach checkpoint"
@@ -22,12 +17,3 @@ light_color = Color(0.69, 0.89, 1, 1)
 [node name="Campfire" parent="." instance=ExtResource("fire")]
 position = Vector3(4.5, 0.25, 0)
 scale = Vector3(2, 2, 2)
-
-[node name="CheckpointWaystone" parent="." instance=ExtResource("site")]
-position = Vector3(-4, 0.25, -1)
-definition = ExtResource("ice_waystone")
-artwork = ExtResource("art_waystone")
-height_meters = 2.8
-footprint_meters = Vector2(2.8, 1.5)
-return_to_hub = true
-destinations = Array[ExtResource("building_type")]([ExtResource("hub_waystone")])

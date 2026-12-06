@@ -30,6 +30,8 @@ const SHADERS: Array[Shader] = [
 	preload("res://gameplay/charms/active/tide_ribbon.gdshader"),
 	preload("res://gameplay/charms/active/tide_ripple.gdshader"),
 	preload("res://gameplay/charms/active/tide_splash.gdshader"),
+	preload("res://gameplay/buildings/waystone_seal.gdshader"),
+	preload("res://gameplay/buildings/waystone_column.gdshader"),
 ]
 
 static var _prepared := false

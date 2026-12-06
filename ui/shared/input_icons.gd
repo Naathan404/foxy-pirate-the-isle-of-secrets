@@ -38,12 +38,28 @@ const KEY_TEXTURES := {
 	"mouse_drag": MOUSE_DRAG,
 }
 
+const MOUSE_TAGS := {"LMB": "mouse_left", "RMB": "mouse_right"}
+
+
+## Returns the original artwork for a displayed key or mouse binding when one exists.
+static func binding_image(label: String) -> Texture2D:
+	return KEY_TEXTURES.get(MOUSE_TAGS.get(label, label.to_lower()))
+
 
 ## Converts tutorial-style [key=w] tags without changing the image's aspect ratio.
 static func with_key_images(text: String, height_pixels: int) -> String:
 	for key: String in KEY_TEXTURES:
-		var texture: Texture2D = KEY_TEXTURES[key]
-		var width := roundi(height_pixels * texture.get_width() / float(texture.get_height()))
-		var image_tag := "[img=%dx%d]%s[/img]" % [width, height_pixels, texture.resource_path]
-		text = text.replace("[key=%s]" % key, image_tag)
+		text = text.replace("[key=%s]" % key, _image_tag(KEY_TEXTURES[key], height_pixels))
 	return text
+
+
+static func binding_hint(label: String, height_pixels: int) -> String:
+	var texture := binding_image(label)
+	if texture != null:
+		return _image_tag(texture, height_pixels)
+	return "[color=#f5d59b][lb]%s[rb][/color]" % label
+
+
+static func _image_tag(texture: Texture2D, height_pixels: int) -> String:
+	var width := roundi(height_pixels * texture.get_width() / float(texture.get_height()))
+	return "[img=%dx%d]%s[/img]" % [width, height_pixels, texture.resource_path]

@@ -79,7 +79,12 @@ func _process(delta: float) -> void:
 	_reminder_seconds += delta
 	if _reminder_seconds >= REMINDER_SECONDS:
 		_reminder_seconds = 0.0
-		_ui.remind("[key=m] opens your map, rookie. Take a look, then close it to carry on.")
+		(
+			_ui
+			. remind(
+				"[action=open_world_map] opens your map, rookie. Take a look, then close it to carry on."
+			)
+		)
 
 
 func _exit_tree() -> void:
@@ -128,19 +133,19 @@ func _begin() -> void:
 		[
 			"Still in one piece! Good. Stay on this dry sand; the surf won't wait for a chat.",
 			(
-				"Coral Valley twists around on itself. Press [key=m] to open your map. "
+				"Coral Valley twists around on itself. Press [action=open_world_map] to open your map. "
 				+ "Pick Coral Valley to see the rooms you've explored and their connections."
 			),
 			(
 				"Your marker shows where you are. Use the wheel to zoom and drag to look around. "
-				+ "Press [key=m] again to fold it away. Go on, try it!"
+				+ "Press [action=open_world_map] again to fold it away. Go on, try it!"
 			),
 		]
 	)
 	_ui.set_objective(
 		"CHART YOUR COURSE",
 		"Look at Coral Valley, then fold the map away.",
-		"[key=m] Open / close map"
+		"[action=open_world_map] Open / close map"
 	)
 	_waiting_for_map = true
 	player.tutorial_active = true

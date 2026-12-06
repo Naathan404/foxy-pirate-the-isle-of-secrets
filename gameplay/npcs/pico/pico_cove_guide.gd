@@ -50,7 +50,7 @@ const OBJECTIVE_TITLES := {
 	Step.REPAIR: "12  /  Mend the pillar",
 }
 const REST_INSTRUCTION := (
-	"Walk to the campfire on the plaza and press [key=space].\n"
+	"Walk to the campfire on the plaza and press [action=interact].\n"
 	+ "Choose Rest and Save to keep your journey."
 )
 const FOLLOW_INSTRUCTION := "Follow Pico east along the road to the broken Tide Pillar."
@@ -87,12 +87,13 @@ const TOUR_LINES := {
 		+ "the frozen Frostwind Graveyard stays sealed."
 	),
 }
-const REPAIR_INSTRUCTION := "Back to the Tide Pillar by the eastern gate. [key=space] to repair it."
+const REPAIR_INSTRUCTION := "Back to the Tide Pillar. Press [action=interact] to repair it."
 const REMINDERS := {
-	Step.REST: "The campfire's on the plaza, rookie. Walk up to it and press [key=space].",
+	Step.REST: "The campfire's on the plaza, rookie. Walk up to it and press [action=interact].",
 	Step.FOLLOW: "This way! East, toward the gate. Keep up!",
 	Step.GATHER: "Hit things! Boulders for Pebbles, grass for Fiber, big trees for Wood Logs.",
-	Step.REPAIR: "You've got it all. The Tide Pillar, by the eastern gate. [key=space] to repair!",
+	Step.REPAIR:
+	"You've got it all. The Tide Pillar, by the eastern gate. [action=interact] to repair!",
 }
 
 @export var place := Place.COVE
@@ -264,7 +265,7 @@ func _welcome() -> void:
 			),
 			(
 				"First thing any sailor learns: find a fire. See the campfire on the plaza? "
-				+ "Walk up to it and press [key=space]."
+				+ "Walk up to it and press [action=interact]."
 			),
 			(
 				"Resting heals you and refills your stamina. Pick Rest and Save and your "
@@ -358,7 +359,7 @@ func _teach_gathering() -> void:
 				+ "trees for Wood Logs."
 			),
 			(
-				"Hit them just like the scarecrow, [key=mouse_left] in rhythm. Each one drops "
+				"Hit them just like the scarecrow, [action=normal_attack] in rhythm. Each one drops "
 				+ "a single piece. Walk over it to pick it up."
 			),
 			(

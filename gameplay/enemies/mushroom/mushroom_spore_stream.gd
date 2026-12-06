@@ -135,6 +135,11 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 
 
+## Builds only the visuals, to be drawn once behind the loading screen.
+func build_warmup_visuals() -> void:
+	_build_emitters()
+
+
 func stop_emitting() -> void:
 	if not _streaming:
 		return

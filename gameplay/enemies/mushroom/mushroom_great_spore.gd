@@ -123,6 +123,11 @@ func _physics_process(delta: float) -> void:
 	_update_visual_animation(step)
 
 
+## Builds only the visuals, to be drawn once behind the loading screen.
+func build_warmup_visuals() -> void:
+	_build_visuals()
+
+
 func is_finished() -> bool:
 	return _finished
 
@@ -568,6 +573,7 @@ func _create_particle_layer(cfg: Dictionary) -> GPUParticles3D:
 		process.scale_curve = cfg["scale_curve"] as CurveTexture
 	process.color_ramp = cfg["color_ramp"] as GradientTexture1D
 	particles.process_material = process
+	WebTurbulenceParticles.use_cheap_motion_on_web(particles)
 
 	var qmat := StandardMaterial3D.new()
 	qmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

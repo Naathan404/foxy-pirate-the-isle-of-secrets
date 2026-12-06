@@ -4,6 +4,7 @@
 [ext_resource type="Shader" path="res://world/effects/weather/weather_overlay.gdshader" id="overlay"]
 [ext_resource type="Texture2D" path="res://assets/sprites/effects/weather/ember_spark.png" id="ember"]
 [ext_resource type="Texture2D" path="res://assets/sprites/effects/weather/ash_flake.png" id="ash"]
+[ext_resource type="Script" path="res://world/effects/web_turbulence_particles.gd" id="web_turbulence"]
 
 [sub_resource type="ShaderMaterial" id="OverlayMaterial"]
 shader = ExtResource("overlay")
@@ -110,6 +111,7 @@ mouse_filter = 2
 [node name="FollowFoxy" type="Node3D" parent="."]
 
 [node name="Embers" type="GPUParticles3D" parent="FollowFoxy"]
+script = ExtResource("web_turbulence")
 position = Vector3(0, 0.3, -2)
 cast_shadow = 0
 amount = 70
@@ -122,6 +124,7 @@ process_material = SubResource("EmberProcess")
 draw_pass_1 = SubResource("EmberMesh")
 
 [node name="Ash" type="GPUParticles3D" parent="FollowFoxy"]
+script = ExtResource("web_turbulence")
 position = Vector3(0, 8, -2)
 cast_shadow = 0
 amount = 90

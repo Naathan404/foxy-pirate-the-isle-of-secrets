@@ -54,7 +54,11 @@ static func action_key(action: StringName) -> String:
 	for event: InputEvent in InputMap.action_get_events(action):
 		if event is InputEventKey:
 			var key := event as InputEventKey
-			var code := key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode
+			var code := key.keycode
+			if key.physical_keycode != KEY_NONE:
+				code = key.physical_keycode
+				if DisplayServer.get_name() != "headless":
+					code = DisplayServer.keyboard_get_keycode_from_physical(code)
 			if code != KEY_NONE:
 				return OS.get_keycode_string(code)
 		elif event is InputEventMouseButton:

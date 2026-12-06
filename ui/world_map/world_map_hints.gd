@@ -6,6 +6,7 @@ const ICON_HEIGHT_PIXELS := 38.0
 const GROUP_GAP_PIXELS := 24
 const CONTENT_GAP_PIXELS := 5
 const FONT_SIZE := 22
+const MAP_ACTION := &"open_world_map"
 
 
 func _ready() -> void:
@@ -20,7 +21,7 @@ func show_world() -> void:
 	_clear()
 	_add_hint([INPUT_ICONS.KEY_ARROWS], "Select")
 	_add_hint([INPUT_ICONS.MOUSE_LEFT, INPUT_ICONS.KEY_SPACE], "Explore")
-	_add_hint([INPUT_ICONS.KEY_M, INPUT_ICONS.MOUSE_RIGHT], "Close")
+	_add_hint([_map_binding(), INPUT_ICONS.MOUSE_RIGHT], "Close")
 
 
 func show_biome() -> void:
@@ -28,7 +29,13 @@ func show_biome() -> void:
 	_add_hint([INPUT_ICONS.MOUSE_WHEEL], "Zoom")
 	_add_hint([INPUT_ICONS.MOUSE_DRAG], "Pan")
 	_add_hint([INPUT_ICONS.MOUSE_RIGHT], "Back")
-	_add_hint([INPUT_ICONS.KEY_M], "Close")
+	_add_hint([_map_binding()], "Close")
+
+
+func _map_binding() -> Variant:
+	var key := InventoryMenuFormat.action_key(MAP_ACTION)
+	var icon := INPUT_ICONS.binding_image(key)
+	return icon if icon != null else key
 
 
 func _clear() -> void:
@@ -37,15 +44,18 @@ func _clear() -> void:
 		child.queue_free()
 
 
-func _add_hint(icons: Array[Texture2D], action: String) -> void:
+func _add_hint(bindings: Array, action: String) -> void:
 	var group := HBoxContainer.new()
 	group.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	group.add_theme_constant_override("separation", CONTENT_GAP_PIXELS)
 	add_child(group)
-	for index in icons.size():
+	for index in bindings.size():
 		if index > 0:
 			_add_label(group, "/")
-		var texture := icons[index]
+		if bindings[index] is String:
+			_add_label(group, bindings[index])
+			continue
+		var texture: Texture2D = bindings[index]
 		var icon := TextureRect.new()
 		icon.texture = texture
 		icon.custom_minimum_size = Vector2(
