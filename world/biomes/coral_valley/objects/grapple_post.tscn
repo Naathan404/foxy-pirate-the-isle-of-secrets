@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://d3nieqgwtt6j5"]
 
+[ext_resource type="Script" path="res://world/biomes/coral_valley/objects/grapple_post.gd" id="post_script"]
 [ext_resource type="Texture2D" uid="uid://cilyvswc0vlvq" path="res://assets/sprites/biomes/coral_valley/grapple_post_3.png" id="1_6eaed"]
 [ext_resource type="Shader" uid="uid://dxmh470sqqvqd" path="res://world/objects/destructible_ground_shadow.gdshader" id="2_shadow"]
 
@@ -24,6 +25,7 @@ shader_parameter/flip_v = false
 size = Vector3(1.2, 2.4, 1.2)
 
 [node name="GrapplePost" type="Node3D" unique_id=94444999]
+script = ExtResource("post_script")
 editor_description = "Tide Grapple anchor. The Charm's ray hits the World-layer body and pulls Foxy to 1 unit in front of it. Not a DestructibleProp: a HurtBox would make the hook treat it as a damage target instead of terrain."
 
 [node name="Sprite3D" type="Sprite3D" parent="." unique_id=2090673705]

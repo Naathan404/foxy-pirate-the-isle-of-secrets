@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/raid_chest.tscn" id="1_chest"]
+[ext_resource type="Script" path="res://world/objects/chest_item_drop.gd" id="2_drop"]
+[ext_resource type="Resource" path="res://data/items/charms/abyssal_whirlpool.tres" id="3_charm"]
+
+[ext_resource type="Resource" path="res://data/items/consumables/small_healing_potion.tres" id="healing_reward"]
+
+[ext_resource type="Resource" path="res://data/items/consumables/healing_potion.tres" id="large_healing_reward"]
+
+[sub_resource type="Resource" id="Drop_large_healing"]
+script = ExtResource("2_drop")
+item = ExtResource("large_healing_reward")
+chance = 0.1
+
+[sub_resource type="Resource" id="Drop_small_healing"]
+script = ExtResource("2_drop")
+item = ExtResource("healing_reward")
+
+[sub_resource type="Resource" id="Drop_charm"]
+script = ExtResource("2_drop")
+item = ExtResource("3_charm")
+
+[node name="RaidChestAbyssalWhirlpool" instance=ExtResource("1_chest")]
+editor_description = "room_16 raid reward: the usual raid gold plus the Abyssal Whirlpool Charm. Until Foxy owns the Charm, the opened chest lays it out again on every visit."
+item_drops = Array[ExtResource("2_drop")]([SubResource("Drop_charm"), SubResource("Drop_small_healing"), SubResource("Drop_large_healing")])

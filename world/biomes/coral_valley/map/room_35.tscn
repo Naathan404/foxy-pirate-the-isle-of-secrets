@@ -1,0 +1,372 @@
+[gd_scene format=3 uid="uid://bgdr7jh13m5cb"]
+
+[ext_resource type="PackedScene" uid="uid://p0q25uhsjrb3" path="res://world/biomes/coral_valley/base_scenes/base_medium_room.tscn" id="1_base"]
+[ext_resource type="PackedScene" uid="uid://d2iseqdcsafil" path="res://world/effects/room_atmosphere.tscn" id="atmosphere"]
+[ext_resource type="PackedScene" uid="uid://d0ygcokpmdb3n" path="res://world/biomes/coral_valley/objects/beach_palm_01.tscn" id="beach_palm_01"]
+[ext_resource type="PackedScene" uid="uid://cmp8k4pnenasl" path="res://world/biomes/coral_valley/objects/beach_palm_02.tscn" id="beach_palm_02"]
+[ext_resource type="PackedScene" uid="uid://dlo41ppcw1e4o" path="res://world/biomes/coral_valley/objects/beach_palm_03.tscn" id="beach_palm_03"]
+[ext_resource type="PackedScene" uid="uid://cbeuipxv6f5u7" path="res://world/biomes/coral_valley/objects/silas_black_market.tscn" id="black_market"]
+[ext_resource type="PackedScene" uid="uid://beyw5jqr26w8v" path="res://world/biomes/coral_valley/objects/camp_lantern.tscn" id="camp_lantern"]
+[ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]
+[ext_resource type="Script" uid="uid://bt1jpjinsi36l" path="res://world/biomes/coral_valley/boss_arena/boss_cutscene_stage.gd" id="cutscene_stage"]
+[ext_resource type="Shader" uid="uid://xgawwnrr4b35" path="res://world/biomes/coral_valley/effects/coral_grade.gdshader" id="grade_shader"]
+[ext_resource type="Shader" uid="uid://btxo4dd57xuff" path="res://world/biomes/coral_valley/ground/coral_lagoon.gdshader" id="lagoon_shader"]
+[ext_resource type="Script" uid="uid://s35fvv2sab00" path="res://world/biomes/coral_valley/black_market/silas_market_intro.gd" id="market_intro"]
+[ext_resource type="Script" uid="uid://8qmlqprmf5fg" path="res://world/biomes/coral_valley/objects/random_props.gd" id="random_props"]
+[ext_resource type="Shader" uid="uid://corjgk1dfjdvh" path="res://world/biomes/coral_valley/ground/coral_sand_ground.gdshader" id="sand_shader"]
+[ext_resource type="Texture2D" uid="uid://3lrd5hd1vi8y" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_35_ground.png" id="sand_texture"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_1.tscn" id="seaweed_1"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_2.tscn" id="seaweed_2"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_3.tscn" id="seaweed_3"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
+[ext_resource type="Texture2D" uid="uid://7dc5nxlefxeq" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_35_shore.png" id="shore_texture"]
+[ext_resource type="PackedScene" uid="uid://dx0oj3lwunb0t" path="res://gameplay/npcs/silas/silas_npc.tscn" id="silas"]
+
+[sub_resource type="Environment" id="Environment_7fa33"]
+resource_local_to_scene = true
+background_mode = 1
+background_color = Color(0.028, 0.018, 0.06, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.46, 0.4, 0.7, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 2
+tonemap_white = 6.0
+glow_enabled = true
+glow_intensity = 0.85
+glow_strength = 0.9
+glow_bloom = 0.04
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_water"]
+seed = 77
+frequency = 0.02
+fractal_octaves = 2
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_water"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_water")
+seamless = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_31jxl"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("lagoon_shader")
+shader_parameter/shore_distance = ExtResource("shore_texture")
+shader_parameter/shore_rect = Vector4(-26.6199, -30.0172, 53.449, 63.5962)
+shader_parameter/shore_reach_meters = 8.0
+shader_parameter/surface_height_meters = 0.252
+shader_parameter/water_noise = SubResource("NoiseTexture2D_water")
+shader_parameter/deep_color = Color(0.02, 0.025, 0.075, 1)
+shader_parameter/lagoon_color = Color(0.07, 0.11, 0.25, 1)
+shader_parameter/shallow_color = Color(0.17, 0.3, 0.42, 1)
+shader_parameter/reef_color = Color(0.22, 0.12, 0.34, 1)
+shader_parameter/caustic_color = Color(0.4, 0.95, 0.9, 1)
+shader_parameter/foam_color = Color(0.6, 0.72, 0.92, 1)
+shader_parameter/caustic_world_size_meters = 9.0
+shader_parameter/caustic_speed = 0.05
+shader_parameter/caustic_strength = 0.2
+shader_parameter/reef_world_size_meters = 26.0
+shader_parameter/reef_coverage = 0.32
+shader_parameter/reef_strength = 0.35
+shader_parameter/foam_width_meters = 0.3
+shader_parameter/swash_meters = 0.25
+shader_parameter/swash_speed = 0.9
+shader_parameter/ring_spacing_meters = 2.6
+shader_parameter/ring_speed_meters_per_second = 0.45
+shader_parameter/ring_strength = 0.22
+shader_parameter/rock_color = Color(0.3, 0.27, 0.32, 1)
+shader_parameter/rock_light_color = Color(0.56, 0.5, 0.53, 1)
+shader_parameter/rock_ink_color = Color(0.21, 0.13, 0.15, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_rmp64"]
+resource_local_to_scene = true
+material = SubResource("ShaderMaterial_31jxl")
+size = Vector2(400, 400)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_b7iox"]
+resource_local_to_scene = true
+size = Vector3(3.1524658, 1, 12.923569)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lsiec"]
+resource_local_to_scene = true
+size = Vector3(9.011322, 1, 2.2593918)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8jc8b"]
+resource_local_to_scene = true
+size = Vector3(4, 2, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_eoans"]
+resource_local_to_scene = true
+size = Vector3(3.1524658, 1, 12.923569)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4yhgj"]
+resource_local_to_scene = true
+size = Vector3(9.011322, 1, 2.2593918)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lvq47"]
+resource_local_to_scene = true
+size = Vector3(4, 2, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qiv3k"]
+resource_local_to_scene = true
+size = Vector3(3.1524658, 1, 14.923569)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a85jf"]
+resource_local_to_scene = true
+size = Vector3(9.011322, 1, 2.2593918)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nb617"]
+resource_local_to_scene = true
+size = Vector3(0.5, 2, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7068t"]
+resource_local_to_scene = true
+size = Vector3(3.1524658, 1, 14.923569)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_220xi"]
+resource_local_to_scene = true
+size = Vector3(9.011322, 1, 2.2593918)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yhch8"]
+resource_local_to_scene = true
+size = Vector3(0.5, 2, 4)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sand"]
+render_priority = 0
+shader = ExtResource("sand_shader")
+shader_parameter/sand_texture = ExtResource("sand_texture")
+shader_parameter/alpha_cutoff = 0.5
+shader_parameter/cloud_noise = ExtResource("cloud_noise")
+shader_parameter/cloud_world_size_meters = 48.0
+shader_parameter/cloud_velocity_meters_per_second = Vector2(0.9, 0.35)
+shader_parameter/cloud_coverage = 0.45
+shader_parameter/cloud_softness = 0.18
+shader_parameter/cloud_shadow_strength = 0.35
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6plfv"]
+resource_local_to_scene = true
+shader = ExtResource("grade_shader")
+shader_parameter/exposure = 1.02
+shader_parameter/saturation = 1.04
+shader_parameter/shadow_tint = Color(0.86, 0.82, 1.12, 1)
+shader_parameter/highlight_tint = Color(1.12, 0.98, 0.88, 1)
+shader_parameter/vignette_color = Color(0.045, 0.015, 0.09, 1)
+shader_parameter/vignette_strength = 0.52
+
+[sub_resource type="BoxShape3D" id="GuardZoneSide"]
+size = Vector3(3, 4, 7)
+
+[sub_resource type="BoxShape3D" id="GuardZoneSouth"]
+size = Vector3(7, 4, 3)
+
+[node name="room_35" unique_id=1362667654 instance=ExtResource("1_base")]
+editor_description = "Silas's black market (no enemies, no tide). Foxy meets Silas here: arriving plays the intro cutscene, and every exit stays guarded until the shop has been opened once. Sits between room_02 (west) and room_03 (east) / room_17 (south)."
+open_exits = 14
+right_destination_scene = "res://world/biomes/coral_valley/map/room_03.tscn"
+down_destination_scene = "res://world/biomes/coral_valley/map/room_17.tscn"
+left_destination_scene = "res://world/biomes/coral_valley/map/room_02.tscn"
+metadata/room_role = "NPCSilas"
+
+[node name="WorldEnvironment" parent="General" parent_id_path=PackedInt32Array(461960862) index="0" unique_id=212262502]
+environment = SubResource("Environment_7fa33")
+
+[node name="DirectionalLight3D" parent="General" parent_id_path=PackedInt32Array(461960862) index="1" unique_id=1545493744]
+transform = Transform3D(0.38176, 0.569032, -0.728328, 0, 0.788011, 0.615661, 0.924261, -0.235035, 0.300831, 0, 14, 12)
+light_color = Color(0.56, 0.62, 1, 1)
+light_energy = 0.55
+shadow_enabled = true
+shadow_opacity = 0.65
+directional_shadow_mode = 0
+directional_shadow_max_distance = 45.0
+
+[node name="VoidSmoke" parent="General" parent_id_path=PackedInt32Array(461960862) index="2" unique_id=593468596]
+mesh = SubResource("QuadMesh_rmp64")
+
+[node name="DownPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="0" unique_id=872527392]
+transform = Transform3D(-2, 0, -3.019916e-07, 0, 2, 0, 3.019916e-07, 0, -2, -0.53301895, 0.021534923, 25.488602)
+
+[node name="Sprite3D" parent="Exits/DownPath" index="0" unique_id=1887481611]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.09272176, -1.5146961)
+shaded = true
+
+[node name="CollisionShape3D" parent="Exits/DownPath/StaticBody3D" parent_id_path=PackedInt32Array(872527392, 2124921856) index="0" unique_id=1059153531]
+shape = SubResource("BoxShape3D_b7iox")
+
+[node name="CollisionShape3D2" parent="Exits/DownPath/StaticBody3D" parent_id_path=PackedInt32Array(872527392, 2124921856) index="1" unique_id=2046027508]
+shape = SubResource("BoxShape3D_lsiec")
+
+[node name="SceneChangeTrigger" parent="Exits/DownPath" index="2" unique_id=219025603]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.940697e-08, 0, 6.458267)
+destination_scene = "res://world/biomes/coral_valley/map/room_17.tscn"
+
+[node name="CollisionShape3D" parent="Exits/DownPath/SceneChangeTrigger" index="0" unique_id=482012259]
+shape = SubResource("BoxShape3D_8jc8b")
+
+[node name="UpPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="1" unique_id=505451922]
+visible = false
+
+[node name="CollisionShape3D" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="0" unique_id=1059153531]
+shape = SubResource("BoxShape3D_eoans")
+disabled = true
+
+[node name="CollisionShape3D2" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="1" unique_id=2046027508]
+shape = SubResource("BoxShape3D_4yhgj")
+disabled = true
+
+[node name="SceneChangeTrigger" parent="Exits/UpPath" index="2" unique_id=219025603]
+monitoring = false
+enabled = false
+
+[node name="CollisionShape3D" parent="Exits/UpPath/SceneChangeTrigger" index="0" unique_id=482012259]
+shape = SubResource("BoxShape3D_lvq47")
+disabled = true
+
+[node name="Sprite3D" parent="Exits/RightPath" parent_id_path=PackedInt32Array(1048204863) index="0" unique_id=1887481611]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -1, 0.116, 0)
+shaded = true
+
+[node name="CollisionShape3D" parent="Exits/RightPath/StaticBody3D" parent_id_path=PackedInt32Array(1048204863, 2124921856) index="0" unique_id=1059153531]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07182312, -0.38388157, -0.9540329)
+shape = SubResource("BoxShape3D_qiv3k")
+
+[node name="CollisionShape3D2" parent="Exits/RightPath/StaticBody3D" parent_id_path=PackedInt32Array(1048204863, 2124921856) index="1" unique_id=2046027508]
+shape = SubResource("BoxShape3D_a85jf")
+
+[node name="SceneChangeTrigger" parent="Exits/RightPath" parent_id_path=PackedInt32Array(1048204863) index="2" unique_id=219025603]
+destination_scene = "res://world/biomes/coral_valley/map/room_03.tscn"
+
+[node name="CollisionShape3D" parent="Exits/RightPath/SceneChangeTrigger" index="0" unique_id=482012259]
+shape = SubResource("BoxShape3D_nb617")
+
+[node name="Sprite3D" parent="Exits/LeftPath" parent_id_path=PackedInt32Array(192273160) index="0" unique_id=1887481611]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 1, 0.116, 0)
+shaded = true
+
+[node name="CollisionShape3D" parent="Exits/LeftPath/StaticBody3D" parent_id_path=PackedInt32Array(192273160, 2124921856) index="0" unique_id=1059153531]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07182312, -0.38388157, -0.9540329)
+shape = SubResource("BoxShape3D_7068t")
+
+[node name="CollisionShape3D2" parent="Exits/LeftPath/StaticBody3D" parent_id_path=PackedInt32Array(192273160, 2124921856) index="1" unique_id=2046027508]
+shape = SubResource("BoxShape3D_220xi")
+
+[node name="SceneChangeTrigger" parent="Exits/LeftPath" parent_id_path=PackedInt32Array(192273160) index="2" unique_id=219025603]
+destination_scene = "res://world/biomes/coral_valley/map/room_02.tscn"
+
+[node name="CollisionShape3D" parent="Exits/LeftPath/SceneChangeTrigger" index="0" unique_id=482012259]
+shape = SubResource("BoxShape3D_yhch8")
+
+[node name="Sprite3D" parent="Environment/BaseGround" parent_id_path=PackedInt32Array(858705461) index="0" unique_id=516185212]
+transform = Transform3D(0.995455, 0, 0, 0, 0, 1, 0, -1.265182, 0, 0.034864, 0.084, 0.65731)
+material_override = SubResource("ShaderMaterial_sand")
+texture = ExtResource("sand_texture")
+
+[node name="Foxy" parent="." index="3" unique_id=1350175917]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 2.0626488, 0)
+
+[node name="SeaGlints" parent="Foxy" index="23" unique_id=1606613890 instance=ExtResource("sea_glints")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -1.5)
+
+[node name="RandomSeaweed" type="Node3D" parent="." index="5" unique_id=1273164038]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
+script = ExtResource("random_props")
+spawn_positions = PackedVector3Array(-11.733, 0, -5.411, -12.865, 0, -7.209, -10.983, 0, -7.928, -10.825, 0, -10.146, -8.737, 0, -12.702, -6.91, 0, -13.557, -4.824, 0, -15.23, -2.179, 0, -14.166, 0.667, 0, -15.001, 2.379, 0, -13.82, 4.394, 0, -13.844, 6.761, 0, -14.171, 8.094, 0, -12.572, 10.733, 0, -10.067, 11.71, 0, -7.975, 12.823, 0, -6.309, 13.13, 0, 6.394, 11.989, 0, 8.528, 12.612, 0, 10.994, 10.853, 0, 11.955, 10.008, 0, 13.968, 7.985, 0, 15.196, 6.055, 0, 15.938, -5.005, 0, 15.264, -7.06, 0, 15.841, -8.324, 0, 14.065, -10.517, 0, 11.744, -11.923, 0, 10.023, -12.877, 0, 8.044, -12.234, 0, 6.103)
+fixed_spawn_count = 14
+prop_scenes = Array[PackedScene]([ExtResource("seaweed_1"), ExtResource("seaweed_2"), ExtResource("seaweed_3")])
+
+[node name="RoomAtmosphere" parent="." index="6" unique_id=1747213590 instance=ExtResource("atmosphere")]
+
+[node name="Vintage" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1747213590, 1300233738) index="0" unique_id=1611482802]
+material = SubResource("ShaderMaterial_6plfv")
+
+[node name="WindAndLeaves" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1747213590, 1300233738) index="1" unique_id=1448896067]
+leaf_count = 14
+leaf_color = Color(0.75, 0.72, 1, 0.4)
+leaf_size = 7.0
+leaf_width_ratio = 0.85
+leaf_rotation_speed = 0.3
+trail_count = 6
+trail_color = Color(0.6, 0.62, 0.95, 0.3)
+
+[node name="Scenery" type="Node3D" parent="." index="7" unique_id=1188402551]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
+
+[node name="PalmShortNorthWest" parent="Scenery" index="0" unique_id=1188402552 instance=ExtResource("beach_palm_02")]
+transform = Transform3D(2.7, 0, 0, 0, 2.7, 0, 0, 0, 2.7, -5, 0, -10.8)
+ground_shadow = true
+
+[node name="PalmTallNorth" parent="Scenery" index="1" unique_id=1188402553 instance=ExtResource("beach_palm_03")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 1.2, 0, -11.2)
+ground_shadow = true
+
+[node name="PalmLeaningNorthEast" parent="Scenery" index="2" unique_id=1188402554 instance=ExtResource("beach_palm_01")]
+transform = Transform3D(2.6, 0, 0, 0, 2.6, 0, 0, 0, 2.6, 5.6, 0, -10.6)
+ground_shadow = true
+
+[node name="LanternWestPier" parent="Scenery" index="3" unique_id=1935789779 instance=ExtResource("camp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.815754, 0.7189827, 3.9366345)
+
+[node name="LanternEastPier" parent="Scenery" index="4" unique_id=1151335414 instance=ExtResource("camp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0.7189827, -2.9)
+
+[node name="LanternSouthRoad" parent="Scenery" index="5" unique_id=632678610 instance=ExtResource("camp_lantern")]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -3.4, 0.7189827, 9.5)
+
+[node name="Silas" parent="." index="8" unique_id=2116198333 instance=ExtResource("silas")]
+editor_description = "Fixed stall keeper, off the road in front of the stall. The intro cutscene and the first visit both run through him."
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -0.2, 0.252, -4.8)
+
+[node name="SilasBlackMarket" parent="." index="9" unique_id=1497946256 instance=ExtResource("black_market")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.252, 0)
+
+[node name="TalkMark" type="Marker3D" parent="." index="10" unique_id=19890966]
+editor_description = "Where Foxy stands to talk to Silas."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0.252, -3.9)
+
+[node name="CutsceneStage" type="Node" parent="." index="11" unique_id=758400317]
+script = ExtResource("cutscene_stage")
+
+[node name="MarketIntro" type="Node" parent="." index="12" unique_id=294583001 node_paths=PackedStringArray("silas", "stage", "talk_mark", "guard_zones")]
+script = ExtResource("market_intro")
+silas = NodePath("../Silas")
+stage = NodePath("../CutsceneStage")
+talk_mark = NodePath("../TalkMark")
+guard_zones = [NodePath("../GuardZones/West"), NodePath("../GuardZones/East"), NodePath("../GuardZones/South")]
+
+[node name="GuardZones" type="Node3D" parent="." index="13" unique_id=280949275]
+editor_description = "Just past the island's edge at the start of each open pier. Stepping into one before the shop has been visited makes Silas call Foxy back."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="West" type="Area3D" parent="GuardZones" index="0" unique_id=1475960528]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.4, 0, 0.5)
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GuardZones/West" index="0" unique_id=1266641768]
+shape = SubResource("GuardZoneSide")
+
+[node name="East" type="Area3D" parent="GuardZones" index="1" unique_id=1681497347]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.4, 0, 0.5)
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GuardZones/East" index="0" unique_id=999873647]
+shape = SubResource("GuardZoneSide")
+
+[node name="South" type="Area3D" parent="GuardZones" index="2" unique_id=717116304]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, 20.4)
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GuardZones/South" index="0" unique_id=117496148]
+shape = SubResource("GuardZoneSouth")
+
+[editable path="Exits/DownPath"]
+[editable path="Exits/DownPath/SceneChangeTrigger"]
+[editable path="Exits/UpPath"]
+[editable path="Exits/UpPath/SceneChangeTrigger"]
+[editable path="Exits/RightPath"]
+[editable path="Exits/RightPath/SceneChangeTrigger"]
+[editable path="Exits/LeftPath"]
+[editable path="Exits/LeftPath/SceneChangeTrigger"]
+[editable path="Environment/BaseGround"]
+[editable path="RoomAtmosphere"]

@@ -221,7 +221,7 @@ offset_meters = Vector2(4, 3)
 
 [node name="room_10" unique_id=1104197973 instance=ExtResource("1_base")]
 open_exits = 12
-down_destination_scene = "res://world/biomes/coral_valley/map/room_03.tscn"
+down_destination_scene = "res://world/biomes/coral_valley/map/room_02.tscn"
 left_destination_scene = "res://world/biomes/coral_valley/map/room_09.tscn"
 
 [node name="WorldEnvironment" parent="General" parent_id_path=PackedInt32Array(461960862) index="0" unique_id=212262502]
@@ -250,7 +250,7 @@ shape = SubResource("BoxShape3D_7eyks")
 shape = SubResource("BoxShape3D_x8v4x")
 
 [node name="SceneChangeTrigger" parent="Exits/DownPath" parent_id_path=PackedInt32Array(872527392) index="2" unique_id=219025603]
-destination_scene = "res://world/biomes/coral_valley/map/room_03.tscn"
+destination_scene = "res://world/biomes/coral_valley/map/room_02.tscn"
 
 [node name="CollisionShape3D" parent="Exits/DownPath/SceneChangeTrigger" index="0" unique_id=482012259]
 shape = SubResource("BoxShape3D_q12xm")
@@ -330,7 +330,7 @@ editor_description = "Shuts the west pier (to room_09) while the raid is fought.
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.3, 0.1, 0.2)
 
 [node name="RaidGateSouth" parent="." index="7" unique_id=2052659937 instance=ExtResource("raid_gate")]
-editor_description = "Shuts the south pier (to room_03) while the raid is fought."
+editor_description = "Shuts the south pier (to room_02) while the raid is fought."
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.53, 0.1, 21.3)
 
 [node name="Raid" type="Node3D" parent="." index="8" unique_id=970326845]

@@ -15,6 +15,10 @@ run/main_scene="res://ui/main_menu/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
+[audio]
+
+buses/default_bus_layout="uid://v02r6563vw6l"
+
 [autoload]
 
 HitstopController="*res://core/autoload/hitstop_controller.gd"
@@ -39,6 +43,8 @@ directories/dch_directory={
 "silas": "res://dialog/npcs/silas/silas.dch"
 }
 directories/dtl_directory={
+"black_market_intro": "res://dialog/npcs/silas/timelines/black_market_intro.dtl",
+"black_market_leaving": "res://dialog/npcs/silas/timelines/black_market_leaving.dtl",
 "cell_locked": "res://dialog/npcs/master_tortuga/cell_locked.dtl",
 "cell_meeting": "res://dialog/npcs/master_tortuga/cell_meeting.dtl",
 "cell_meeting_with_key": "res://dialog/npcs/master_tortuga/cell_meeting_with_key.dtl",
@@ -50,6 +56,7 @@ directories/dtl_directory={
 "farewell_gold": "res://dialog/npcs/silas/timelines/farewell_gold.dtl",
 "farewell_purse": "res://dialog/npcs/silas/timelines/farewell_purse.dtl",
 "farewell_return": "res://dialog/npcs/silas/timelines/farewell_return.dtl",
+"first_farewell": "res://dialog/npcs/silas/timelines/first_farewell.dtl",
 "first_meeting": "res://dialog/npcs/silas/timelines/first_meeting.dtl",
 "forge_farewell": "res://dialog/npcs/master_tortuga/forge_farewell.dtl",
 "greeting": "res://dialog/npcs/mushroom/timelines/greeting.dtl",
@@ -78,6 +85,8 @@ directories/dtl_directory={
 "shipment_business": "res://dialog/npcs/silas/timelines/shipment_business.dtl",
 "shipment_charms": "res://dialog/npcs/silas/timelines/shipment_charms.dtl",
 "shipment_salvage": "res://dialog/npcs/silas/timelines/shipment_salvage.dtl",
+"silas_tent_closed": "res://dialog/world/silas_tent/silas_tent_closed.dtl",
+"silas_tent_returned": "res://dialog/world/silas_tent/silas_tent_returned.dtl",
 "tide_gate_inspect": "res://dialog/world/tide_gate/tide_gate_inspect.dtl",
 "tide_gate_inspect_with_pearls": "res://dialog/world/tide_gate/tide_gate_inspect_with_pearls.dtl",
 "timelines/greeting": "res://dialog/npcs/silas/timelines/greeting.dtl"
