@@ -5,6 +5,9 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_medium.tscn" id="forest_melaleuca_medium"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_small.tscn" id="forest_melaleuca_small"]
 [ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/wetland_set/misty_swamp_wetland_large_05.tres" id="ground_variant"]
+[ext_resource type="PackedScene" path="res://world/gimmick/mud/mud_zone.tscn" id="mud_zone"]
+[ext_resource type="PackedScene" path="res://world/gimmick/swamp_flora/gale_bulb.tscn" id="gale_bulb"]
+[ext_resource type="PackedScene" path="res://world/gimmick/swamp_flora/mire_spore_pod.tscn" id="mire_spore_pod"]
 
 [node name="room_19" unique_id=4935560 instance=ExtResource("1_base")]
 editor_description = "19 — Bãi Phục Kích | Mobs"
@@ -247,6 +250,35 @@ transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.2, 0.3, 9.6)
 
 [node name="Tree68" parent="Forest" index="62" unique_id=317519306 instance=ExtResource("forest_melaleuca_small")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -8.7, 0.3, 9.3)
+
+[node name="MudPatches" type="Node3D" parent="."]
+
+[node name="WestMud" parent="MudPatches" node_paths=PackedStringArray("player") instance=ExtResource("mud_zone")]
+position = Vector3(-11, 0.3, -4)
+size = Vector2(4.6, 3.4)
+auto_merge_nearby = false
+terrain_style = 1
+player = NodePath("../../Foxy")
+
+[node name="NortheastMud" parent="MudPatches" node_paths=PackedStringArray("player") instance=ExtResource("mud_zone")]
+position = Vector3(7, 0.3, -4.5)
+size = Vector2(4, 2.8)
+auto_merge_nearby = false
+terrain_style = 1
+player = NodePath("../../Foxy")
+
+[node name="SoutheastMud" parent="MudPatches" node_paths=PackedStringArray("player") instance=ExtResource("mud_zone")]
+position = Vector3(4.5, 0.3, 7)
+size = Vector2(4.7, 3.4)
+auto_merge_nearby = false
+terrain_style = 1
+player = NodePath("../../Foxy")
+
+[node name="GaleBulb" parent="." instance=ExtResource("gale_bulb")]
+position = Vector3(9.25, 0.2941122, 7.75)
+
+[node name="MireSporePod" parent="." instance=ExtResource("mire_spore_pod")]
+position = Vector3(-11, 0.2941122, -0.25)
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

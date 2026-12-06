@@ -5,6 +5,9 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_small.tscn" id="forest_melaleuca_small"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_medium.tscn" id="forest_melaleuca_medium"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_large.tscn" id="forest_melaleuca_large"]
+[ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_sustain_pillar.tscn" id="bow_pillar"]
+[ext_resource type="Resource" path="res://data/weapon/weapon_bow.tres" id="bow"]
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_room_reward.gd" id="room_reward"]
 
 [node name="room_41" instance=ExtResource("1_base")]
 editor_description = "41 — Lối Bờ Lau | Trung gian"
@@ -200,5 +203,29 @@ position = Vector3(-16.75, 0.3, -3.75)
 
 [node name="Tree59" parent="Forest" instance=ExtResource("forest_melaleuca_small")]
 position = Vector3(-12.25, 0.3, -13.75)
+
+[node name="SustainPillar1" parent="." instance=ExtResource("bow_pillar")]
+position = Vector3(-6, 0.2941122, 3.5)
+light_seconds = 1.5
+required_weapon = ExtResource("bow")
+show_status = true
+
+[node name="SustainPillar2" parent="." instance=ExtResource("bow_pillar")]
+position = Vector3(0, 0.2941122, -0.5)
+light_seconds = 1.5
+required_weapon = ExtResource("bow")
+show_status = true
+
+[node name="SustainPillar3" parent="." instance=ExtResource("bow_pillar")]
+position = Vector3(7, 0.2941122, 4.5)
+light_seconds = 1.5
+required_weapon = ExtResource("bow")
+show_status = true
+
+[node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("sustain_pillars")]
+position = Vector3(0, 0.2941122, 11)
+script = ExtResource("room_reward")
+sustain_pillars = [NodePath("../SustainPillar1"), NodePath("../SustainPillar2"), NodePath("../SustainPillar3")]
+completion_flag = &"misty_room_41_reward_earned"
 
 [editable path="Environment/BaseGround"]

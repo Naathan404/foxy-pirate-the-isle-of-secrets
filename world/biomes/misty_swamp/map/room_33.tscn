@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_small.tscn" id="forest_melaleuca_small"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_medium.tscn" id="forest_melaleuca_medium"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_large.tscn" id="forest_melaleuca_large"]
+[ext_resource type="PackedScene" path="res://world/gimmick/mud/mud_zone.tscn" id="transition_mud"]
 
 [node name="room_33" instance=ExtResource("1_base")]
 editor_description = "33 — Ngã Ba Bùn Nâu | Trung gian"
@@ -213,5 +214,35 @@ position = Vector3(-11.12, 0.3, 8.323)
 
 [node name="Tree63" parent="Forest" index="62" instance=ExtResource("forest_melaleuca_small")]
 position = Vector3(-6.374, 0.3, 11.12)
+
+[node name="MudPatches" type="Node3D" parent="."]
+
+[node name="MudPatch1" parent="MudPatches" node_paths=PackedStringArray("player") instance=ExtResource("transition_mud")]
+position = Vector3(-5, 0.2941122, -4)
+size = Vector2(4.7, 3.5)
+auto_merge_nearby = false
+terrain_style = 1
+player = NodePath("../../Foxy")
+
+[node name="MudPatch2" parent="MudPatches" node_paths=PackedStringArray("player") instance=ExtResource("transition_mud")]
+position = Vector3(-5, 0.2941122, 3)
+size = Vector2(4.5, 3.2)
+auto_merge_nearby = false
+terrain_style = 1
+player = NodePath("../../Foxy")
+
+[node name="MudPatch3" parent="MudPatches" node_paths=PackedStringArray("player") instance=ExtResource("transition_mud")]
+position = Vector3(5, 0.2941122, -2)
+size = Vector2(4.3, 3.2)
+auto_merge_nearby = false
+terrain_style = 1
+player = NodePath("../../Foxy")
+
+[node name="MudPatch4" parent="MudPatches" node_paths=PackedStringArray("player") instance=ExtResource("transition_mud")]
+position = Vector3(6, 0.2941122, 6)
+size = Vector2(4.8, 3.3)
+auto_merge_nearby = false
+terrain_style = 1
+player = NodePath("../../Foxy")
 
 [editable path="Environment/BaseGround"]

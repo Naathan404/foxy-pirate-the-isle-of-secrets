@@ -141,12 +141,12 @@ Raid 28 nằm trên tuyến cuối; phòng 03 là điểm nghỉ và lưu trư�
 | Phòng | Tên tạm | Loại | Ô (x, y) | Lối nối | Vai trò / ghi chú | Số cũ |
 | --- | --- | --- | --- | --- | --- | --- |
 | 00 | Bến Rừng Sương | Checkpoint | (10, 3) | Tây: 29; Đông: Hub | Checkpoint 1; lửa trại an toàn, không quái; cửa phải về Hub, cửa trái vào vùng. | 00 |
-| 01 | Trại Đước Già | Checkpoint | (6, 3) | Đông: 32; Tây: 33 | Checkpoint 2; nối tuyến Raid 24 qua 32 với khu giữa qua 33. V2 đã bỏ cửa bắc tới 08. | 08 |
+| 01 | Trại Đước Già | Checkpoint | (6, 3) | Đông: 32; Tây: 33 | Lửa trại gần giữa phòng và trạm dịch chuyển dùng chung cấu hình với checkpoint 00 để về Castaway Cove. | 08 |
 | 02 | Trại Rễ Cuối | Checkpoint | (1, 3) | Bắc: 17; Tây: 39 | Checkpoint 3; chuẩn bị cho cụm cuối, đường tới boss còn nhiều lần đổi hướng. | 26 |
 | 03 | Lối Vào Tâm Đầm | Checkpoint | (0, 5) | Đông: 40; Nam: 05 | Checkpoint 4; lửa trại an toàn để nghỉ và lưu ngay trước boss. | 31 |
-| 04 | Vườn Dược Đầm Lầy | Tài nguyên | (5, 2) | Bắc: 26; Nam: 33 | Bãi tài nguyên chính; đi nam về 33 hoặc bắc qua Raid 26, NPC 07 tới 35. Đã đổi cửa tây thành cửa bắc. | 20 |
+| 04 | Vườn Dược Đầm Lầy | Tài nguyên | (5, 2) | Bắc: 26; Nam: 33 | Bãi tài nguyên với 5 cây đước lấy gỗ và 7 cục đá. Đi nam về 33 hoặc bắc qua Raid 26. | 20 |
 | 05 | Tâm Đầm Cổ Thụ | Boss | (0, 6) | Bắc: 03 | Boss cuối vùng; phòng cuối nhánh ở góc tây nam, tên boss chưa chốt. | 34 |
-| 06 | Lều Ếch Phù Thủy | NPC / Shop | (5, 5) | Đông: 42; Nam: 27 | NPC / Shop khu phía nam; đi đông qua 42 về 34 hoặc nam qua Raid 27, đoạn nối 43 về 38. Đã đổi hướng hai cửa. | 21 |
+| 06 | Lều Ếch Phù Thủy | NPC / Shop | (5, 5) | Đông: 42; Nam: 27 | Tạm đặt NPC Nấm đứng ở khoảng đất trống lệch phải trung tâm. | 21 |
 | 07 | Lều Người Hái Thuốc | NPC / Shop | (4, 1) | Đông: 26; Nam: 35 | NPC thứ hai ở cụm phía bắc, giữa Raid 26 và ngã ba 35; cách NPC 06 ít nhất 7 lần chuyển phòng. Nhân vật và chức năng chưa chốt. | 42 |
 | 08 | Hốc Đước Phát Sáng | Secret | (6, 2) | Bắc: 15 | Rương Blueprint Shotgun, 20–30 vàng và 1 đá nguyền. Đi vào từ Quiz 15. | 07 |
 | 09 | Hốc Rễ Bí Mật | Secret | (9, 2) | Tây: 30 | Rương Blueprint Blood Staff, 20–30 vàng và 1 đá nguyền. Quay lại Bờ Rễ Nổi sau khi khám phá. | 11 |
@@ -159,7 +159,7 @@ Raid 28 nằm trên tuyến cuối; phòng 03 là điểm nghỉ và lưu trư�
 | 16 | Lối Bùn Đổi Nhịp | Quiz | (4, 3) | Nam: 12; Bắc: 35 | Thử thách chọn thời điểm và đường vượt bùn; nội dung cơ chế còn ở mức đề xuất. | 15 |
 | 17 | Cầu Gỗ Lạc Hướng | Quiz | (1, 2) | Đông: 13; Nam: 02 | Quiz mở đường qua đầm tới checkpoint 02. | 25 |
 | 18 | Mê Lộ Rễ Cây | Quiz | (1, 4) | Tây: 14; Nam: 40 | Quiz cuối về tìm lối qua rễ và sương; lối tiếp tục nằm phía nam. | 29 |
-| 19 | Bãi Phục Kích | Mobs | (8, 1) | Nam: 30; Tây: 31 | Phòng chiến đấu thường đầu vùng, có chỗ nấp và quái bố trí sẵn. | 04 |
+| 19 | Bãi Phục Kích | Mobs | (8, 1) | Nam: 30; Tây: 31 | Ba vũng bùn nhỏ, một Bông Bật Gió và một Túi Bào Tử Độc. Chưa đặt đội hình quái. | 04 |
 | 20 | Bãi Săn Trong Sương | Mobs | (3, 1) | Nam: 36; Tây: 37 | Phòng chiến đấu thường thứ hai; tập trung vào quan sát quái trong sương. | 18 |
 | 21 | Raid Gốc Cây Rỗng | Raid | (7, 0) | Nam: 31 | Sương nền và bùn phủ khoảng 80% nền. Ba Bông Bật Gió nằm ở các khoảng trống nhỏ, hai trên đất khô và một dưới nước nông. Mỗi cây cho 6 giây di chuyển qua bùn với tốc độ đi đất khô. | 10 |
 | 22 | Raid Ao Độc | Raid | (3, 3) | Bắc: 36 | Raid ngõ cụt của khu giữa; quay lại Ngã Rẽ Sương Đặc khi hoàn thành. | 23 |
@@ -169,20 +169,20 @@ Raid 28 nằm trên tuyến cuối; phòng 03 là điểm nghỉ và lưu trư�
 | 26 | Raid Vườn Rễ Siết | Raid | (5, 1) | Nam: 04; Tây: 07 | Bùn phủ khoảng 65% nền, tập trung ở phía Bắc và lấn xuống theo các vạt cong. Khoảng đất trống phía Nam nối lối tiếp cận hai cửa. Dọn quái để nhận rương thưởng là phần giao tranh dự kiến. | 39 |
 | 27 | Raid Đầm Rêu Cổ | Raid | (5, 6) | Bắc: 06; Tây: 43 | Bảo vệ Trụ Hộ Mệnh 20 HP trong 60 giây. Chín đợt Nấm, Đom Đóm và Dây Leo xuất hiện cách nhau 6 giây, bắt đầu ngay khi bật trụ. Trong lượt thủ, trụ chỉ mất máu khi quái đánh. Bốn đèn soi các lối tiến quân. Đèn thứ năm ở tây bắc, cách trụ khoảng 5 m, soi riêng khu vực bảo vệ. | 41 |
 | 28 | Raid Bãi Đước Đổ | Raid | (-1, 3) | Đông: 39; Nam: 44 | Raid đi xuyên hai cửa; dự kiến đánh hết quái để nhận một rương thưởng, theo kiểu Coral Valley. Chưa dựng gameplay. | 43 |
-| 29 | Lối Rừng Ướt | Trung gian | (9, 3) | Đông: 00; Tây: 11 | Đường ngang làm quen không khí đầm lầy; gặp sương nhẹ. | 01 |
-| 30 | Bờ Rễ Nổi | Trung gian | (8, 2) | Nam: 11; Bắc: 19; Đông: 09 | Đường nam ban đầu ẩn. Gây 15 sát thương vào Trụ Dồn Lực trong 1 giây để Trụ Đồng Bộ mở đường tới 11. Nhánh đông vẫn dẫn tới Secret 09. | 03 |
-| 31 | Ngã Rẽ Cây Mục | Trung gian | (7, 1) | Đông: 19; Tây: 15; Bắc: 21 | Đường ngang; nhánh bắc kết thúc ở Raid 21. | 05 |
-| 32 | Đường Ven Đầm | Trung gian | (7, 3) | Tây: 01; Nam: 41 | Đoạn ngoặt nối checkpoint 01 với đoạn nối 41; tuyến này có Raid đi xuyên 24. Đã đổi cửa đông thành cửa nam. | 09 |
-| 33 | Ngã Ba Bùn Nâu | Trung gian | (5, 3) | Đông: 01; Nam: 34; Bắc: 04 | Chia đường lên bãi tài nguyên hoặc xuống khu shop và vòng bùn. | 12 |
-| 34 | Bờ Đầm Phía Nam | Trung gian | (5, 4) | Bắc: 33; Tây: 12; Đông: 25 | Ngã rẽ giữa Gimmick 12 và Raid 25 dẫn tới khu NPC 06. Đã đổi cửa nam thành cửa đông. | 13 |
+| 29 | Lối Rừng Ướt | Trung gian | (9, 3) | Đông: 00; Tây: 11 | Đoạn đường ngang qua rừng đầm lầy. | 01 |
+| 30 | Bờ Rễ Nổi | Trung gian | (8, 2) | Nam: 11; Bắc: 19; Đông: 09 | Gây 15 sát thương vào Trụ Dồn Lực trong 1 giây để mở đường nam. Rương xuất hiện sau khi mở trụ và hạ cả hai Đom Đóm. | 03 |
+| 31 | Ngã Rẽ Cây Mục | Trung gian | (7, 1) | Đông: 19; Tây: 15; Bắc: 21 | Trời quang. Hạ 3 Nấm thường và 1 Nấm tinh anh để nhận rương. | 05 |
+| 32 | Đường Ven Đầm | Trung gian | (7, 3) | Tây: 01; Nam: 41 | Sương nhẹ trên lối nối từ checkpoint 01 đến 41. | 09 |
+| 33 | Ngã Ba Bùn Nâu | Trung gian | (5, 3) | Đông: 01; Nam: 34; Bắc: 04 | Bốn bãi bùn nhỏ xen giữa các lối rẽ. | 12 |
+| 34 | Bờ Đầm Phía Nam | Trung gian | (5, 4) | Bắc: 33; Tây: 12; Đông: 25 | Bùn lầy. Hạ 2 Đom Đóm và 3 Dây Leo để nhận rương. | 13 |
 | 35 | Ngã Ba Đom Đóm | Trung gian | (4, 2) | Nam: 16; Bắc: 07; Tây: 36 | Hội tuyến Quiz 16 và tuyến tài nguyên qua Raid 26, NPC 07; tiếp tục sang khu tây. Đã đổi cửa đông thành cửa bắc. | 16 |
 | 36 | Ngã Rẽ Sương Đặc | Trung gian | (3, 2) | Đông: 35; Bắc: 20; Nam: 22 | Chọn lên phía bắc để đi sâu hoặc xuống Raid 22 ngõ cụt. | 17 |
 | 37 | Ngã Ba Cổ Thụ | Trung gian | (2, 1) | Đông: 20; Nam: 13; Bắc: 23 | Nhánh bắc tới Raid 23; nhánh nam tiếp tục tuyến ngoằn nghèo tới boss. | 19 |
 | 38 | Đường Vòng Rêu Xanh | Trung gian | (4, 5) | Nam: 43; Bắc: 12 | Nối đoạn trung gian 43 về Gimmick 12, hoàn thành vòng phía nam. Đã đổi cửa đông thành cửa nam. | 22 |
 | 39 | Bờ Tây Sương Mù | Trung gian | (0, 3) | Đông: 02; Tây: 28 | Từ checkpoint 02 đi tây qua Raid 28; tuyến mới ngoặt xuống 44 rồi về Gimmick 14. Đã đổi cửa nam thành cửa tây. | 27 |
 | 40 | Ngã Ba Vũng Tĩnh | Trung gian | (1, 5) | Bắc: 18; Tây: 03; Đông: 10 | Rẽ tây tiến boss hoặc rẽ đông khám phá kho báu 10. | 30 |
-| 41 | Lối Bờ Lau | Trung gian | (7, 4) | Đông: 24; Bắc: 32 | Đoạn nối sau Raid 24, tạo khoảng di chuyển trước phòng tiếp theo. | 36 |
-| 42 | Bờ Nước Lặng | Trung gian | (6, 5) | Bắc: 25; Tây: 06 | Đoạn nối sau Raid 25, tạo khoảng di chuyển trước phòng tiếp theo. | 38 |
+| 41 | Lối Bờ Lau | Trung gian | (7, 4) | Đông: 24; Bắc: 32 | Bắn cung vào ba Trụ Duy Trì. Mỗi trụ sáng 1,5 giây. Khi cả ba cùng sáng, trụ khóa trạng thái và rương xuất hiện. | 36 |
+| 42 | Bờ Nước Lặng | Trung gian | (6, 5) | Bắc: 25; Tây: 06 | Sương nhẹ. Hạ 3 Dây Leo và 2 Nấm thường để nhận rương. | 38 |
 | 43 | Bờ Rêu Vòng | Trung gian | (4, 6) | Đông: 27; Bắc: 38 | Phòng trung gian đổi vị trí với NPC 07; nối Raid 27 về 38, giãn nhịp trong vòng phía nam. | 40 |
 | 44 | Bờ Đước Ngoài | Trung gian | (-1, 4) | Bắc: 28; Đông: 14 | Đoạn nối sau Raid 28, tạo khoảng di chuyển trước phòng tiếp theo. | 44 |
 

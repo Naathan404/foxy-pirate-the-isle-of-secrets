@@ -6,11 +6,17 @@ signal lit_changed(lit: bool)
 const COMPLETION_COLOR := Color(0.80, 0.52, 1.0)
 
 @export_range(0.05, 60.0, 0.05, "suffix:s") var light_seconds: float = 1.5
+@export var required_weapon: WeaponData
 
 var _remaining: float = 0.0
 var _activation_confirmed: bool = false
 
 @onready var _status: Label3D = $Status
+
+
+func _ready() -> void:
+	super()
+	_show_inactive_status()
 
 
 func _physics_process(delta: float) -> void:
@@ -19,7 +25,7 @@ func _physics_process(delta: float) -> void:
 	_remaining = maxf(_remaining - delta, 0.0)
 	if not is_lit():
 		_set_art_active(false)
-		_status.text = "Đánh để duy trì"
+		_show_inactive_status()
 		lit_changed.emit(false)
 	else:
 		_status.text = "%.1fs" % _remaining
@@ -44,6 +50,10 @@ func receive_damage(damage: DamageContext) -> float:
 		return 0.0
 	if damage.source_team != CombatTeams.PLAYER and damage.source_team != CombatTeams.ENEMY:
 		return 0.0
+	if required_weapon != null and (
+		damage.source_team != CombatTeams.PLAYER or damage.weapon_id != required_weapon.weapon_id
+	):
+		return 0.0
 	if _activation_confirmed:
 		return damage.amount_hp
 	var was_lit := is_lit()
@@ -55,3 +65,9 @@ func receive_damage(damage: DamageContext) -> float:
 		# Repeated poison ticks should keep the crystal lit without restarting its flash.
 		return damage.amount_hp
 	return _confirm_gimmick_hit(damage)
+
+
+func _show_inactive_status() -> void:
+	_status.text = (
+		"Đánh để duy trì" if required_weapon == null else "Bắn bằng %s" % required_weapon.display_name
+	)

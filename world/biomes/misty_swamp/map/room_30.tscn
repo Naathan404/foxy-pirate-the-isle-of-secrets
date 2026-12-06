@@ -9,6 +9,8 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_medium.tscn" id="forest_melaleuca_medium"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_small.tscn" id="forest_melaleuca_small"]
 [ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/wetland_set/misty_swamp_wetland_large_09.tres" id="ground_variant"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/firefly/firefly.tscn" id="transition_firefly"]
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_room_reward.gd" id="room_reward"]
 
 [node name="room_30" unique_id=886973126 instance=ExtResource("1_base")]
 editor_description = "30 — Bờ Rễ Nổi | Trung gian"
@@ -268,6 +270,21 @@ room = NodePath("..")
 exit = 4
 open_flag = &"misty_room_30_south_path_open"
 hide_path_while_sealed = true
+
+[node name="RoomEnemies" type="Node3D" parent="."]
+
+[node name="Firefly1" parent="RoomEnemies" instance=ExtResource("transition_firefly")]
+position = Vector3(-5.5, 0.2941122, -5.5)
+
+[node name="Firefly2" parent="RoomEnemies" instance=ExtResource("transition_firefly")]
+position = Vector3(7.5, 0.2941122, 4.75)
+
+[node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("enemies", "exit_seal")]
+position = Vector3(-3, 0.2941122, 8)
+script = ExtResource("room_reward")
+enemies = [NodePath("../RoomEnemies/Firefly1"), NodePath("../RoomEnemies/Firefly2")]
+exit_seal = NodePath("../SouthPathSeal")
+completion_flag = &"misty_room_30_reward_earned"
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]
