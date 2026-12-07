@@ -7,6 +7,19 @@ signal repair_requested
 const TEXT := preload("res://ui/localization/game_text.gd")
 const DEVELOPMENT_TOOLS := preload("res://core/debug/development_tools.gd")
 const POSTING_ICON_PIXELS := 36
+const INK_PROGRESS_PARAM := &"progress"
+const INK_HIDDEN := 0.0
+const INK_SHOWN := 1.0
+const CENTER_RATIO := 0.5
+const EMBER_SIDE_MARGIN_PIXELS := 20.0
+
+@export_group("Interaction Feedback")
+@export_range(0.05, 0.6, 0.01, "suffix:s") var open_duration_seconds := 0.3
+@export_range(0.05, 0.5, 0.01, "suffix:s") var close_duration_seconds := 0.22
+@export_range(0.5, 1.0, 0.01) var closed_frame_scale := 0.94
+@export_range(0.1, 1.5, 0.01, "suffix:s") var ink_open_seconds := 0.8
+@export_range(0.05, 1.0, 0.01, "suffix:s") var ink_close_seconds := 0.5
+@export_range(0.0, 0.4, 0.01, "suffix:s") var frame_open_delay_seconds := 0.16
 
 var _board: QuestBoardProgress
 var _wallet: GoldWallet
@@ -14,8 +27,14 @@ var _inventory: Inventory
 var _selected: BoardQuest
 var _previous_mouse_mode: Input.MouseMode
 var _posting_group: ButtonGroup
+var _is_closing := false
+var _transition_tween: Tween
 
 @onready var _audio := get_node("/root/AudioManager")
+@onready var _backdrop: TextureRect = %Backdrop
+@onready var _ink_material := _backdrop.material as ShaderMaterial
+@onready var _frame: Control = %Frame
+@onready var _embers: CPUParticles2D = %Embers
 @onready var _heading: Label = %Heading
 @onready var _postings: VBoxContainer = %Postings
 @onready var _hint: Label = %Hint
@@ -33,6 +52,8 @@ func _ready() -> void:
 	DEVELOPMENT_TOOLS.mount(
 		self, TEXT.text("GAME_TEXT_0633"), _advance_quest, func() -> bool: return visible
 	)
+	_frame.resized.connect(_update_frame_geometry)
+	_update_frame_geometry()
 
 
 func _input(event: InputEvent) -> void:
@@ -61,27 +82,106 @@ func open(board: QuestBoardProgress, wallet: GoldWallet, inventory: Inventory) -
 	_previous_mouse_mode = Input.mouse_mode
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
+	_set_frame_input(false)
 	show()
 	_refresh()
+	_play_open()
 
 
 func close() -> void:
-	if _board == null:
+	if _board == null or _is_closing:
 		return
-	hide()
-	_board = null
-	_wallet = null
-	_inventory = null
-	_selected = null
 	_audio.play_menu_cue(_audio.MenuCue.BACK)
-	Input.mouse_mode = _previous_mouse_mode
-	get_node("/root/GameManager").exit_facility_menu()
-	closed.emit()
+	_stop_transition()
+	if not visible:
+		_finish_close()
+		return
+
+	_is_closing = true
+	_set_frame_input(false)
+	_embers.emitting = false
+	_transition_tween = create_tween().set_parallel().set_ignore_time_scale(true)
+	_transition_tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_transition_tween.tween_property(_frame, "modulate:a", 0.0, close_duration_seconds)
+	_transition_tween.tween_property(
+		_frame, "scale", Vector2.ONE * closed_frame_scale, close_duration_seconds
+	)
+	var progress: float = _ink_material.get_shader_parameter(INK_PROGRESS_PARAM)
+	_transition_tween.tween_method(_set_ink_progress, progress, INK_HIDDEN, ink_close_seconds)
+	_transition_tween.chain().tween_callback(_finish_close)
+
+
+## The restoration effect owns the camera and needs an unobstructed view of the board.
+func hide_for_repair() -> void:
+	_stop_transition()
+	_embers.emitting = false
+	hide()
 
 
 func show_after_repair() -> void:
 	show()
 	_refresh(TEXT.text("BOARD_QUEST_REPAIR_UPDATED"))
+
+
+func _play_open() -> void:
+	_set_ink_progress(INK_HIDDEN)
+	_frame.modulate.a = 0.0
+	_frame.scale = Vector2.ONE * closed_frame_scale
+	_embers.emitting = true
+	_embers.restart()
+	_transition_tween = create_tween().set_parallel().set_ignore_time_scale(true)
+	_transition_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_transition_tween.tween_method(_set_ink_progress, INK_HIDDEN, INK_SHOWN, ink_open_seconds)
+	var fade := _transition_tween.tween_property(_frame, "modulate:a", 1.0, open_duration_seconds)
+	fade.set_delay(frame_open_delay_seconds)
+	var grow := _transition_tween.tween_property(
+		_frame, "scale", Vector2.ONE, open_duration_seconds
+	)
+	grow.set_delay(frame_open_delay_seconds).set_trans(Tween.TRANS_BACK)
+	var enable_input := _transition_tween.tween_callback(_finish_open)
+	enable_input.set_delay(frame_open_delay_seconds + open_duration_seconds)
+
+
+func _finish_open() -> void:
+	_set_frame_input(true)
+	_detail.get_focus_target(_back).grab_focus()
+
+
+func _finish_close() -> void:
+	_transition_tween = null
+	_is_closing = false
+	hide()
+	_board = null
+	_wallet = null
+	_inventory = null
+	_selected = null
+	Input.mouse_mode = _previous_mouse_mode
+	get_node("/root/GameManager").exit_facility_menu()
+	closed.emit()
+
+
+func _stop_transition() -> void:
+	if _transition_tween != null and _transition_tween.is_valid():
+		_transition_tween.kill()
+	_transition_tween = null
+
+
+func _set_ink_progress(progress: float) -> void:
+	_ink_material.set_shader_parameter(INK_PROGRESS_PARAM, progress)
+
+
+func _set_frame_input(enabled: bool) -> void:
+	_frame.mouse_behavior_recursive = (
+		Control.MOUSE_BEHAVIOR_INHERITED if enabled else Control.MOUSE_BEHAVIOR_DISABLED
+	)
+	_frame.focus_behavior_recursive = (
+		Control.FOCUS_BEHAVIOR_INHERITED if enabled else Control.FOCUS_BEHAVIOR_DISABLED
+	)
+
+
+func _update_frame_geometry() -> void:
+	_frame.pivot_offset = _frame.size * CENTER_RATIO
+	_embers.emission_rect_extents.x = _frame.pivot_offset.x + EMBER_SIDE_MARGIN_PIXELS
 
 
 func _refresh(feedback: String = "") -> void:
@@ -113,7 +213,9 @@ func _refresh(feedback: String = "") -> void:
 
 	_show_selection()
 	_detail.show_feedback(feedback)
-	_update_focus_links().grab_focus()
+	var focus_target := _update_focus_links()
+	if _frame.focus_behavior_recursive != Control.FOCUS_BEHAVIOR_DISABLED:
+		focus_target.grab_focus()
 
 
 func _add_posting(quest: BoardQuest) -> void:
@@ -163,7 +265,7 @@ func _show_selection() -> void:
 
 
 func _on_action_requested() -> void:
-	if not visible:
+	if not visible or _is_closing:
 		return
 	if _selected == null:
 		repair_requested.emit()
@@ -182,7 +284,7 @@ func _on_action_requested() -> void:
 
 
 func _debug_advance() -> void:
-	if not _advance_quest.is_visible_in_tree():
+	if not visible or _is_closing or not _advance_quest.is_visible_in_tree():
 		return
 	_board.debug_advance_one()
 	_refresh()
