@@ -161,7 +161,7 @@ func _equip_charm() -> void:
 func _explain_grapple() -> void:
 	await _say(
 		[
-			"WAIT, wait! Is that a Charm? Rookie, you just hit the jackpot!",
+			"Tide Grapple! Ha! Now there's something worth hauling out of the sand, rookie.",
 			(
 				"It's the Tide Grapple, and I've slipped it into the [action=%s] socket for you."
 				% _socket_action
@@ -182,7 +182,7 @@ func _explain_grapple() -> void:
 func _practice_hook() -> void:
 	await _say(
 		[
-			"There's a post standing right here on the sand. Hook it, so you know how it feels.",
+			"That post there. Hook it. I'd rather you learnt over sand than over open sea.",
 			"Mind your stamina: every throw drinks a good gulp of it.",
 		]
 	)
@@ -207,8 +207,8 @@ func _farewell() -> void:
 		[
 			"That's the way! Posts are scattered over the whole valley, so keep an eye out.",
 			(
-				"Remember the islets you couldn't reach? That temple on the violet water has "
-				+ "something waiting for a fox with an anchor."
+				"See those islets across the violet water? Now you can reach them. "
+				+ "Rest between throws, rookie. An empty stamina bar won't get you home."
 			),
 			"Off I go. Try not to hook anything bigger than your pride, rookie!",
 		]

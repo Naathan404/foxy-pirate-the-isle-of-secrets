@@ -6,8 +6,9 @@
 [ext_resource type="Script" uid="uid://juar8i43t1me" path="res://world/gimmick/flat_tide/flat_tide_enemy_entry.gd" id="12_gkaja"]
 [ext_resource type="PackedScene" uid="uid://dxap5702u8brd" path="res://gameplay/enemies/hermit_crab/hermit_crab.tscn" id="14_8vt4m"]
 [ext_resource type="PackedScene" path="res://gameplay/enemies/coral_skeleton/elite_coral_skeleton.tscn" id="17_wkl33"]
+[ext_resource type="Script" uid="uid://36b8twvj1ais" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
 [ext_resource type="PackedScene" uid="uid://d2iseqdcsafil" path="res://world/effects/room_atmosphere.tscn" id="atmosphere"]
-[ext_resource type="PackedScene" path="res://world/gimmick/raid/raid_boulder_gate.tscn" id="boulder_gate"]
+[ext_resource type="PackedScene" uid="uid://bjql7gq54456c" path="res://world/gimmick/raid/raid_boulder_gate.tscn" id="boulder_gate"]
 [ext_resource type="PackedScene" path="res://world/gimmick/raid/ground_burst_effect.tscn" id="burst_effect"]
 [ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]
 [ext_resource type="PackedScene" uid="uid://cc1ru3vys4du" path="res://gameplay/enemies/coral_skeleton/coral_skeleton.tscn" id="enemy_coral_skeleton"]
@@ -16,14 +17,19 @@
 [ext_resource type="PackedScene" uid="uid://dt27usr75pcn4" path="res://gameplay/enemies/hermit_crab/elite_hermit_crab.tscn" id="enemy_elite_hermit_crab"]
 [ext_resource type="Shader" uid="uid://xgawwnrr4b35" path="res://world/biomes/coral_valley/effects/coral_grade.gdshader" id="grade_shader"]
 [ext_resource type="Script" uid="uid://hmtwwikk5suy" path="res://world/gimmick/raid/raid_ground_spawner.gd" id="ground_spawner"]
+[ext_resource type="Shader" uid="uid://cql5r6tv66hni" path="res://world/components/arena_darkness.gdshader" id="gx_dark"]
+[ext_resource type="Script" uid="uid://c78nvnoj0c1u1" path="res://world/gimmick/storm/storm_director.gd" id="gx_director"]
+[ext_resource type="Resource" path="res://world/gimmick/storm/profiles/rod_lightning.tres" id="gx_profile"]
+[ext_resource type="PackedScene" uid="uid://b1tg2lin4bgpy" path="res://world/gimmick/storm/lightning_rod.tscn" id="gx_rod"]
+[ext_resource type="PackedScene" path="res://world/effects/weather/storm_weather.tscn" id="gx_weather"]
 [ext_resource type="Shader" uid="uid://btxo4dd57xuff" path="res://world/biomes/coral_valley/ground/coral_lagoon.gdshader" id="lagoon_shader"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/stone.tscn" id="lm_stone"]
-[ext_resource type="Texture2D" uid="uid://gy64enjv88tx" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_left.png" id="pier_left"]
-[ext_resource type="Texture2D" uid="uid://cvcfgrq3fwe6v" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_right.png" id="pier_right"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/raid_chest_healing.tscn" id="raid_chest"]
 [ext_resource type="Script" uid="uid://272oomdwm4lc" path="res://world/gimmick/raid/raid_lockdown.gd" id="raid_lockdown"]
 [ext_resource type="Script" uid="uid://dqrqag8qre3v0" path="res://world/gimmick/raid/raid_spawn_spec.gd" id="raid_spawn"]
 [ext_resource type="Script" uid="uid://c2clcd6fo53vh" path="res://world/gimmick/raid/raid_stage.gd" id="raid_stage"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_1.tscn" id="raid_supply_1"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_2.tscn" id="raid_supply_2"]
 [ext_resource type="Script" uid="uid://cr1twsj1rn8nt" path="res://world/gimmick/raid/raid_wave.gd" id="raid_wave"]
 [ext_resource type="Script" uid="uid://8qmlqprmf5fg" path="res://world/biomes/coral_valley/objects/random_props.gd" id="random_props"]
 [ext_resource type="Shader" uid="uid://corjgk1dfjdvh" path="res://world/biomes/coral_valley/ground/coral_sand_ground.gdshader" id="sand_shader"]
@@ -36,19 +42,8 @@
 [ext_resource type="PackedScene" path="res://world/gimmick/flat_tide/tide_lever.tscn" id="tide_lever"]
 [ext_resource type="Shader" uid="uid://ddkgna0vceam3" path="res://world/gimmick/flat_tide/flat_tide_volume.gdshader" id="tide_volume_shader"]
 [ext_resource type="Script" uid="uid://cfpb5jdg1myr3" path="res://world/gimmick/flat_tide/flat_tide_zone.gd" id="tide_zone_script"]
-[ext_resource type="Script" path="res://world/gimmick/storm/storm_director.gd" id="gx_director"]
-[ext_resource type="Resource" path="res://world/gimmick/storm/profiles/rod_lightning.tres" id="gx_profile"]
-[ext_resource type="PackedScene" path="res://world/gimmick/storm/lightning_rod.tscn" id="gx_rod"]
-[ext_resource type="Shader" uid="uid://cql5r6tv66hni" path="res://world/components/arena_darkness.gdshader" id="gx_dark"]
-[ext_resource type="PackedScene" path="res://world/effects/weather/storm_weather.tscn" id="gx_weather"]
 
-[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
-
-[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_1.tscn" id="raid_supply_1"]
-[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_2.tscn" id="raid_supply_2"]
-[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_3.tscn" id="raid_supply_3"]
-
-[sub_resource type="Environment" id="Environment_gkaja"]
+[sub_resource type="Environment" id="Environment_s2f8f"]
 resource_local_to_scene = true
 background_mode = 1
 background_color = Color(0.05, 0.012, 0.02, 1)
@@ -74,7 +69,7 @@ height = 256
 noise = SubResource("FastNoiseLite_water")
 seamless = true
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_8vt4m"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lclv5"]
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("lagoon_shader")
@@ -105,56 +100,56 @@ shader_parameter/rock_color = Color(0.3, 0.27, 0.32, 1)
 shader_parameter/rock_light_color = Color(0.56, 0.5, 0.53, 1)
 shader_parameter/rock_ink_color = Color(0.21, 0.13, 0.15, 1)
 
-[sub_resource type="QuadMesh" id="QuadMesh_wkl33"]
+[sub_resource type="QuadMesh" id="QuadMesh_phg65"]
 resource_local_to_scene = true
-material = SubResource("ShaderMaterial_8vt4m")
+material = SubResource("ShaderMaterial_lclv5")
 size = Vector2(400, 400)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_s7a0t"]
-resource_local_to_scene = true
-size = Vector3(3.1524658, 1, 12.923569)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_cwiyl"]
-resource_local_to_scene = true
-size = Vector3(9.011322, 1, 2.2593918)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_s2f8f"]
-resource_local_to_scene = true
-size = Vector3(4, 2, 0.5)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_lclv5"]
-resource_local_to_scene = true
-size = Vector3(3.1524658, 1, 12.923569)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_phg65"]
-resource_local_to_scene = true
-size = Vector3(9.011322, 1, 2.2593918)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hw2g5"]
 resource_local_to_scene = true
-size = Vector3(4, 2, 0.5)
+size = Vector3(3.1524658, 1, 12.923569)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_xuknt"]
 resource_local_to_scene = true
-size = Vector3(3.1524658, 1, 12.923569)
+size = Vector3(9.011322, 1, 2.2593918)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_h04do"]
 resource_local_to_scene = true
-size = Vector3(9.011322, 1, 2.2593918)
+size = Vector3(4, 2, 0.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_qi86q"]
 resource_local_to_scene = true
-size = Vector3(0.5, 2, 4)
+size = Vector3(3.1524658, 1, 12.923569)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_joeul"]
 resource_local_to_scene = true
-size = Vector3(3.1524658, 1, 14.923569)
+size = Vector3(9.011322, 1, 2.2593918)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_umtgw"]
 resource_local_to_scene = true
-size = Vector3(9.011322, 1, 2.2593918)
+size = Vector3(4, 2, 0.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_a1a56"]
+resource_local_to_scene = true
+size = Vector3(3.1524658, 1, 12.923569)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_oao01"]
+resource_local_to_scene = true
+size = Vector3(9.011322, 1, 2.2593918)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h8me1"]
+resource_local_to_scene = true
+size = Vector3(0.5, 2, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l3vhy"]
+resource_local_to_scene = true
+size = Vector3(3.1524658, 1, 14.923569)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_id44b"]
+resource_local_to_scene = true
+size = Vector3(9.011322, 1, 2.2593918)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kesua"]
 resource_local_to_scene = true
 size = Vector3(0.5, 2, 4)
 
@@ -245,7 +240,7 @@ normal_scene = ExtResource("enemy_coral_skeleton")
 elite_scene = ExtResource("17_wkl33")
 metadata/_custom_type_script = "uid://juar8i43t1me"
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_oao01"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tvtis"]
 resource_local_to_scene = true
 shader = ExtResource("grade_shader")
 shader_parameter/exposure = 0.88
@@ -356,7 +351,7 @@ render_priority = 100
 shader = ExtResource("gx_dark")
 shader_parameter/darkness_color = Color(0.004, 0.009, 0.015, 1)
 shader_parameter/center = Vector2(0.1, 0.6)
-shader_parameter/inner_radii = Vector2(17.5, 20.0)
+shader_parameter/inner_radii = Vector2(17.5, 20)
 shader_parameter/fade_meters = 20.0
 shader_parameter/fade_curve = 0.8
 shader_parameter/max_darkness = 1.0
@@ -373,7 +368,7 @@ right_destination_scene = "res://world/biomes/coral_valley/map/room_23.tscn"
 left_destination_scene = "res://world/biomes/coral_valley/map/room_21.tscn"
 
 [node name="WorldEnvironment" parent="General" parent_id_path=PackedInt32Array(461960862) index="0" unique_id=212262502]
-environment = SubResource("Environment_gkaja")
+environment = SubResource("Environment_s2f8f")
 
 [node name="DirectionalLight3D" parent="General" parent_id_path=PackedInt32Array(461960862) index="1" unique_id=1545493744]
 transform = Transform3D(0.38176, 0.569032, -0.728328, 0, 0.788011, 0.615661, 0.924261, -0.235035, 0.300831, 0, 14, 12)
@@ -386,17 +381,17 @@ directional_shadow_max_distance = 45.0
 
 [node name="VoidSmoke" parent="General" parent_id_path=PackedInt32Array(461960862) index="2" unique_id=593468596]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0.005104065, -1.2000535, 0.07036781)
-mesh = SubResource("QuadMesh_wkl33")
+mesh = SubResource("QuadMesh_phg65")
 
 [node name="DownPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="0" unique_id=872527392]
 visible = false
 
 [node name="CollisionShape3D" parent="Exits/DownPath/StaticBody3D" parent_id_path=PackedInt32Array(872527392, 2124921856) index="0" unique_id=1059153531]
-shape = SubResource("BoxShape3D_s7a0t")
+shape = SubResource("BoxShape3D_hw2g5")
 disabled = true
 
 [node name="CollisionShape3D2" parent="Exits/DownPath/StaticBody3D" parent_id_path=PackedInt32Array(872527392, 2124921856) index="1" unique_id=2046027508]
-shape = SubResource("BoxShape3D_cwiyl")
+shape = SubResource("BoxShape3D_xuknt")
 disabled = true
 
 [node name="SceneChangeTrigger" parent="Exits/DownPath" index="2" unique_id=219025603]
@@ -404,18 +399,18 @@ monitoring = false
 enabled = false
 
 [node name="CollisionShape3D" parent="Exits/DownPath/SceneChangeTrigger" index="0" unique_id=482012259]
-shape = SubResource("BoxShape3D_s2f8f")
+shape = SubResource("BoxShape3D_h04do")
 disabled = true
 
 [node name="UpPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="1" unique_id=505451922]
 visible = false
 
 [node name="CollisionShape3D" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="0" unique_id=1059153531]
-shape = SubResource("BoxShape3D_lclv5")
+shape = SubResource("BoxShape3D_qi86q")
 disabled = true
 
 [node name="CollisionShape3D2" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="1" unique_id=2046027508]
-shape = SubResource("BoxShape3D_phg65")
+shape = SubResource("BoxShape3D_joeul")
 disabled = true
 
 [node name="SceneChangeTrigger" parent="Exits/UpPath" index="2" unique_id=219025603]
@@ -423,47 +418,45 @@ monitoring = false
 enabled = false
 
 [node name="CollisionShape3D" parent="Exits/UpPath/SceneChangeTrigger" index="0" unique_id=482012259]
-shape = SubResource("BoxShape3D_hw2g5")
+shape = SubResource("BoxShape3D_umtgw")
 disabled = true
 
 [node name="Sprite3D" parent="Exits/RightPath" parent_id_path=PackedInt32Array(1048204863) index="0" unique_id=1887481611]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -1, 0.116, 0)
 shaded = true
-texture = ExtResource("pier_right")
 
 [node name="StaticBody3D" parent="Exits/RightPath" parent_id_path=PackedInt32Array(1048204863) index="1" unique_id=2124921856 groups=["footstep_wood"]]
 
 [node name="CollisionShape3D" parent="Exits/RightPath/StaticBody3D" parent_id_path=PackedInt32Array(1048204863, 2124921856) index="0" unique_id=1059153531]
-shape = SubResource("BoxShape3D_xuknt")
+shape = SubResource("BoxShape3D_a1a56")
 
 [node name="CollisionShape3D2" parent="Exits/RightPath/StaticBody3D" parent_id_path=PackedInt32Array(1048204863, 2124921856) index="1" unique_id=2046027508]
-shape = SubResource("BoxShape3D_h04do")
+shape = SubResource("BoxShape3D_oao01")
 
 [node name="SceneChangeTrigger" parent="Exits/RightPath" parent_id_path=PackedInt32Array(1048204863) index="2" unique_id=219025603]
 destination_scene = "res://world/biomes/coral_valley/map/room_23.tscn"
 
 [node name="CollisionShape3D" parent="Exits/RightPath/SceneChangeTrigger" index="0" unique_id=482012259]
-shape = SubResource("BoxShape3D_qi86q")
+shape = SubResource("BoxShape3D_h8me1")
 
 [node name="Sprite3D" parent="Exits/LeftPath" parent_id_path=PackedInt32Array(192273160) index="0" unique_id=1887481611]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 1, 0.116, 0)
 shaded = true
-texture = ExtResource("pier_left")
 
 [node name="StaticBody3D" parent="Exits/LeftPath" parent_id_path=PackedInt32Array(192273160) index="1" unique_id=2124921856 groups=["footstep_wood"]]
 
 [node name="CollisionShape3D" parent="Exits/LeftPath/StaticBody3D" parent_id_path=PackedInt32Array(192273160, 2124921856) index="0" unique_id=1059153531]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07182312, -0.38388157, -0.9540329)
-shape = SubResource("BoxShape3D_joeul")
+shape = SubResource("BoxShape3D_l3vhy")
 
 [node name="CollisionShape3D2" parent="Exits/LeftPath/StaticBody3D" parent_id_path=PackedInt32Array(192273160, 2124921856) index="1" unique_id=2046027508]
-shape = SubResource("BoxShape3D_umtgw")
+shape = SubResource("BoxShape3D_id44b")
 
 [node name="SceneChangeTrigger" parent="Exits/LeftPath" parent_id_path=PackedInt32Array(192273160) index="2" unique_id=219025603]
 destination_scene = "res://world/biomes/coral_valley/map/room_21.tscn"
 
 [node name="CollisionShape3D" parent="Exits/LeftPath/SceneChangeTrigger" index="0" unique_id=482012259]
-shape = SubResource("BoxShape3D_a1a56")
+shape = SubResource("BoxShape3D_kesua")
 
 [node name="Sprite3D" parent="Environment/BaseGround" parent_id_path=PackedInt32Array(858705461) index="0" unique_id=516185212]
 transform = Transform3D(0.995455, 0, 0, 0, 0, 1, 0, -1.265182, 0, 0.034864, 0.084, 0.65731)
@@ -500,10 +493,11 @@ water_material = SubResource("TideWonderMaterial")
 player = NodePath("../../Foxy")
 
 [node name="EnemySpawner" parent="FlatTide" index="2" unique_id=888280207 node_paths=PackedStringArray("spawn_ground")]
+editor_description = "Sluice tides are combat tools only. Raid/Spawner owns all enemy waves."
 spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")
 enemies = Array[ExtResource("12_gkaja")]([SubResource("Resource_flat_enemy_hermit_crab"), SubResource("Resource_f0ypn"), SubResource("Resource_7sxmq")])
-enemies_per_tide = 3
-wave_chance = 90.0
+enemies_per_tide = 0
+wave_chance = 0.0
 minimum_spacing = 5.0
 minimum_player_distance = 5.0
 
@@ -549,7 +543,7 @@ prop_scenes = Array[PackedScene]([ExtResource("seaweed_1"), ExtResource("seaweed
 [node name="RoomAtmosphere" parent="." index="7" unique_id=265208724 instance=ExtResource("atmosphere")]
 
 [node name="Vintage" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(265208724, 1300233738) index="0" unique_id=1611482802]
-material = SubResource("ShaderMaterial_oao01")
+material = SubResource("ShaderMaterial_tvtis")
 
 [node name="WindAndLeaves" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(265208724, 1300233738) index="1" unique_id=1448896067]
 leaf_count = 14
@@ -638,16 +632,16 @@ gates = [NodePath("../../WestGate"), NodePath("../../EastGate")]
 reward_chest_scene = ExtResource("raid_chest")
 reward_position = Vector3(0, 0.252, 2)
 
-[node name="RodWest" parent="." instance=ExtResource("gx_rod")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0.252, -4.5)
+[node name="RodWest" parent="." index="15" unique_id=1803334564 instance=ExtResource("gx_rod")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0.063244015, -4.5)
 
-[node name="RodNorth" parent="." instance=ExtResource("gx_rod")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0.252, -10.0)
+[node name="RodNorth" parent="." index="16" unique_id=647287289 instance=ExtResource("gx_rod")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0.063244015, -10)
 
-[node name="RodEast" parent="." instance=ExtResource("gx_rod")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0.252, -4.5)
+[node name="RodEast" parent="." index="17" unique_id=2138358899 instance=ExtResource("gx_rod")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0.063244015, -4.5)
 
-[node name="Storm" type="Node3D" parent="." node_paths=PackedStringArray("stage", "rods")]
+[node name="Storm" type="Node3D" parent="." index="18" unique_id=1863854770 node_paths=PackedStringArray("stage", "rods")]
 editor_description = "Joins on the last wave: sluice levers or lure elites to a rod."
 script = ExtResource("gx_director")
 profile = ExtResource("gx_profile")
@@ -659,23 +653,56 @@ min_interval_seconds = 6.0
 max_interval_seconds = 8.0
 rods = [NodePath("../RodWest"), NodePath("../RodNorth"), NodePath("../RodEast")]
 
-[node name="Weather" parent="." node_paths=PackedStringArray("storm", "sun") instance=ExtResource("gx_weather")]
+[node name="Weather" parent="." index="19" unique_id=1409626292 node_paths=PackedStringArray("storm", "sun") instance=ExtResource("gx_weather")]
 storm = NodePath("../Storm")
 sun = NodePath("../General/DirectionalLight3D")
 
-[node name="RoomDarkness" type="MeshInstance3D" parent="."]
+[node name="RoomDarkness" type="MeshInstance3D" parent="." index="20" unique_id=227870804]
 editor_description = "Storm dark around the dam; both piers stay dimly lit."
 material_override = SubResource("gx_dark_material")
 cast_shadow = 0
 custom_aabb = AABB(-500, -500, -500, 1000, 1000, 1000)
 mesh = SubResource("gx_dark_quad")
 
-[node name="Announcement" type="Node" parent="." node_paths=PackedStringArray("quiet_after")]
+[node name="Announcement" type="Node" parent="." index="21" unique_id=961840075 node_paths=PackedStringArray("quiet_after")]
 script = ExtResource("announcement")
 title = "TIDE DAM"
 subtitle = "Danger · turn the sea against them"
 accent = Color(1, 0.42, 0.3, 1)
 quiet_after = NodePath("../Raid/Lockdown")
+
+[node name="RaidSupplies" type="Node3D" parent="." index="22" unique_id=1258286914]
+editor_description = "Breakable supplies spread around the arena; keep exits, reward centre and spawn anchors clear."
+
+[node name="Crate1" parent="RaidSupplies" index="0" unique_id=646072398 instance=ExtResource("raid_supply_1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.252, 7)
+loot_weights = Dictionary[StringName, int]({
+&"gold": 35,
+&"healing_potion": 5,
+&"nothing": 15,
+&"shotgun_shell": 10,
+&"small_healing_potion": 10,
+&"small_stamina_potion": 7,
+&"stamina_potion": 3,
+&"wooden_arrow": 15
+})
+gold_min = 2
+gold_max = 3
+
+[node name="Crate2" parent="RaidSupplies" index="1" unique_id=1695478675 instance=ExtResource("raid_supply_2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.252, 7)
+loot_weights = Dictionary[StringName, int]({
+&"gold": 35,
+&"healing_potion": 5,
+&"nothing": 15,
+&"shotgun_shell": 10,
+&"small_healing_potion": 10,
+&"small_stamina_potion": 7,
+&"stamina_potion": 3,
+&"wooden_arrow": 15
+})
+gold_min = 2
+gold_max = 3
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]
@@ -688,12 +715,3 @@ quiet_after = NodePath("../Raid/Lockdown")
 [editable path="Environment/BaseGround"]
 [editable path="FlatTide"]
 [editable path="RoomAtmosphere"]
-
-[node name="RaidSupplies" type="Node3D" parent="."]
-editor_description = "Breakable supplies spread around the arena; keep exits, reward centre and spawn anchors clear."
-
-[node name="Crate1" parent="RaidSupplies" instance=ExtResource("raid_supply_1")]
-position = Vector3(-7, 0.252, 7)
-
-[node name="Crate2" parent="RaidSupplies" instance=ExtResource("raid_supply_2")]
-position = Vector3(7, 0.252, 7)

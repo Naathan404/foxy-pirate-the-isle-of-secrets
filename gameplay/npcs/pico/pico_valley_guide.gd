@@ -169,8 +169,8 @@ func _begin() -> void:
 	await _say(
 		[
 			(
-				"Something bigger rules this valley, rookie. Hidden beyond the reefs, "
-				+ "letting its brood and the tides do the hunting."
+				"Blubberbeard rules these waters, rookie. A captain with a belly like a cargo "
+				+ "hold and a temper to match. Don't let him corner you."
 			),
 			(
 				"Follow the paths, watch the water, and keep your supplies ready. "

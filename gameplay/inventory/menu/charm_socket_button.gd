@@ -3,6 +3,9 @@ extends Button
 ## One of the Q / SPACE / E charm sockets. The target socket gets a marker and the word "Target";
 ## locked sockets show a lock glyph and the word "Locked".
 
+const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
+const KEY_HEIGHT_PIXELS := 28
+
 @export_range(0.0, 1.0, 0.01) var locked_alpha: float = 0.4
 @export_range(1.0, 1.2, 0.01) var target_scale: float = 1.06
 @export_range(0.05, 0.3, 0.01, "suffix:s") var feedback_seconds: float = 0.12
@@ -15,7 +18,7 @@ var _tween: Tween
 @onready var _icon: TextureRect = %SocketIcon
 @onready var _lock: TextureRect = %SocketLock
 @onready var _marker: TextureRect = %TargetMarker
-@onready var _key_label: Label = %KeyLabel
+@onready var _key_label: RichTextLabel = %KeyLabel
 
 
 func _ready() -> void:
@@ -32,7 +35,14 @@ func present(
 	_frame.modulate.a = 1.0 if unlocked else locked_alpha
 	_marker.visible = is_target
 	var state := "Target" if is_target else ("Locked" if not unlocked else "")
-	_key_label.text = key if state.is_empty() else "%s  ·  %s" % [key, state]
+	var hint := INPUT_ICONS.binding_hint(key, KEY_HEIGHT_PIXELS)
+	_key_label.text = (
+		"[center]%s%s[/center]"
+		% [
+			hint,
+			"" if state.is_empty() else "  ·  %s" % state,
+		]
+	)
 	var target := Vector2.ONE * (target_scale if is_target else 1.0)
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
