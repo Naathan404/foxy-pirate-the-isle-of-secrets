@@ -4,6 +4,7 @@ extends Control
 ## discoveries made together take turns. It only presents; NoteProgress owns what is unlocked.
 
 const TEXT := preload("res://ui/localization/game_text.gd")
+const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const UI_SOUNDS := preload("res://ui/shared/ui_sounds.gd")
 const NOTE_ICON: Texture2D = preload("res://assets/sprites/items/Monster_Notes.png")
@@ -14,6 +15,9 @@ const CREATURE_CAPTION := "Creature added to your Journal"
 const ELITE_CAPTION := "Elite creature added to your Journal"
 const BOSS_CAPTION := "Boss lore added to your Journal"
 const TITLE_FORMAT := "%s unlocked"
+const VIEW_HINT := "JOURNAL_UNLOCK_VIEW_HINT"
+const INVENTORY_ACTION := &"inventory"
+const HINT_KEY_HEIGHT_PIXELS := 16
 
 @export_group("Timing")
 @export_range(0.05, 1.0, 0.01, "suffix:s") var enter_seconds: float = 0.35
@@ -30,6 +34,7 @@ const TITLE_FORMAT := "%s unlocked"
 var _queue: Array[MonsterNote] = []
 var _tween: Tween
 var _rest_x: float = 0.0
+var _current_note: MonsterNote
 
 @onready var _banner: Control = $Banner
 @onready var _portrait: TextureRect = %Portrait
@@ -38,6 +43,7 @@ var _rest_x: float = 0.0
 @onready var _caption: Label = %Caption
 @onready var _kind_icon: TextureRect = %KindIcon
 @onready var _sparkles: Control = %Sparkles
+@onready var _view_hint: RichTextLabel = %ViewHint
 
 
 func _ready() -> void:
@@ -46,6 +52,17 @@ func _ready() -> void:
 	var progress := get_node_or_null("/root/NoteProgress")
 	if progress != null:
 		progress.discovered.connect(enqueue)
+	var settings := get_node_or_null("/root/GameSettings")
+	if settings != null:
+		settings.bindings_changed.connect(_update_view_hint)
+	_update_view_hint()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_update_view_hint()
+		if _current_note != null:
+			_present(_current_note)
 
 
 func enqueue(note: MonsterNote) -> void:
@@ -61,6 +78,7 @@ func _show_next() -> void:
 	if _queue.is_empty():
 		_banner.hide()
 		_tween = null
+		_current_note = null
 		return
 	_present(_queue.pop_front())
 	_animate()
@@ -70,6 +88,8 @@ func _show_next() -> void:
 
 
 func _present(note: MonsterNote) -> void:
+	_current_note = note
+	_update_view_hint()
 	var boss := note.layout == MonsterNote.Layout.BOSS
 	var art := note.portrait
 	if art == null and note.pickup_item != null:
@@ -93,6 +113,11 @@ func _present(note: MonsterNote) -> void:
 	else:
 		_caption.text = TEXT.text(CREATURE_CAPTION)
 		_kind_icon.texture = UI_ICONS.CREATURE
+
+
+func _update_view_hint() -> void:
+	var key := InventoryMenuFormat.action_key(INVENTORY_ACTION)
+	_view_hint.text = TEXT.text(VIEW_HINT) % INPUT_ICONS.binding_hint(key, HINT_KEY_HEIGHT_PIXELS)
 
 
 ## Runs on real time, so a hitstop on the killing blow does not stall the banner.

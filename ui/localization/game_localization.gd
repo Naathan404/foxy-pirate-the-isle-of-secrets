@@ -8,10 +8,8 @@ const TRANSLATIONS: Array[Translation] = [
 const THEME := preload("res://gameplay/inventory/menu/inventory_menu_theme.tres")
 const BODY := preload("res://dialog/ui/dialogue_body_font.tres")
 const TITLE := preload("res://dialog/ui/dialogue_title_font.tres")
-## The English display fonts lack Vietnamese glyphs; these keep their hand-drawn character.
+## The English title font lacks Vietnamese glyphs; this one keeps its hand-drawn character.
 const TITLE_VIETNAMESE := preload("res://assets/fonts/Mansalva-Regular.ttf")
-const NOTE_VIETNAMESE := preload("res://assets/fonts/Mynerve-Regular.ttf")
-const NOTE_HEADING_TYPE := &"HeadingLabel"
 
 static var _english_fonts: Dictionary[StringName, Font] = {}
 static var _english_title: Font
@@ -32,5 +30,4 @@ static func apply_fonts(locale: String) -> void:
 	var title_font: FontVariation = TITLE
 	title_font.base_font = TITLE_VIETNAMESE if vietnamese else _english_title
 	for type: StringName in _english_fonts:
-		var replacement: Font = NOTE_VIETNAMESE if type == NOTE_HEADING_TYPE else BODY
-		THEME.set_font(&"font", type, replacement if vietnamese else _english_fonts[type])
+		THEME.set_font(&"font", type, BODY if vietnamese else _english_fonts[type])
