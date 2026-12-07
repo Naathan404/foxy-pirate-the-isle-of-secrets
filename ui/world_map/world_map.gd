@@ -95,7 +95,7 @@ func is_open() -> bool:
 
 ## Opens the chart, dives into the room's biome and rings the room.
 func show_room(scene_path: String) -> bool:
-	if _phase != Phase.CLOSED or not _open():
+	if _phase != Phase.CLOSED or not _open(false):
 		return false
 	for index in _canvas.world_map.biomes.size():
 		if _canvas.world_map.biomes[index].find_room(scene_path) != null:
@@ -124,7 +124,7 @@ func _handle_open_input(event: InputEvent) -> bool:
 	return false
 
 
-func _open() -> bool:
+func _open(restore_last_view: bool = true) -> bool:
 	var player := get_parent() as Player
 	if player != null and (player.dead or player.is_gameplay_input_blocked()):
 		return false
@@ -136,10 +136,22 @@ func _open() -> bool:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_objective_note.refresh()
 	_canvas.show_progress(manager.map_progress, _unlocked_biomes(manager))
-	_canvas.zoom_progress = 0.0
-	_canvas.zoom_index = WorldMapCanvas.NO_BIOME
 	_canvas.focused_index = _initial_focus()
-	_show_world_header()
+	var remembered_index := WorldMapCanvas.NO_BIOME
+	if restore_last_view and not manager.last_world_map_biome_id.is_empty():
+		var remembered_biome := _canvas.world_map.find_biome(manager.last_world_map_biome_id)
+		remembered_index = _canvas.world_map.biomes.find(remembered_biome)
+		if remembered_index != WorldMapCanvas.NO_BIOME:
+			var status := _canvas.get_status(remembered_index)
+			if status in [BiomeMapData.Status.UNCHARTED, BiomeMapData.Status.LOCKED]:
+				remembered_index = WorldMapCanvas.NO_BIOME
+	_canvas.zoom_index = remembered_index
+	_canvas.zoom_progress = 1.0 if remembered_index != WorldMapCanvas.NO_BIOME else 0.0
+	if remembered_index != WorldMapCanvas.NO_BIOME:
+		_canvas.focused_index = remembered_index
+		_show_biome_header(remembered_index)
+	else:
+		_show_world_header()
 
 	_phase = Phase.OPENING
 	_root.show()
@@ -150,11 +162,16 @@ func _open() -> bool:
 	var ink := _tween.tween_method(_set_ink_progress, INK_HIDDEN, INK_SHOWN, ink_open_seconds)
 	ink.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_tween.tween_property(_content, "modulate:a", 1.0, content_fade_seconds)
-	_tween.chain().tween_callback(_set_phase.bind(Phase.WORLD))
+	var arrival := Phase.BIOME if remembered_index != WorldMapCanvas.NO_BIOME else Phase.WORLD
+	_tween.chain().tween_callback(_set_phase.bind(arrival))
 	return true
 
 
 func _close() -> void:
+	var manager := get_node("/root/GameManager")
+	manager.last_world_map_biome_id = (
+		_canvas.world_map.biomes[_canvas.zoom_index].biome_id if _phase == Phase.BIOME else &""
+	)
 	_phase = Phase.CLOSING
 	_audio.play_ui(CLOSE_SOUND, PAPER_VOLUME_DB)
 	_kill_tweens()
