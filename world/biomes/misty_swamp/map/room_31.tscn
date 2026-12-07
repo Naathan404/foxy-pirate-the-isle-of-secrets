@@ -270,10 +270,10 @@ position = Vector3(2, 0.3, 10)
 position = Vector3(-6, 0.3, -4)
 
 [node name="Fern02" parent="Harvestables" instance=ExtResource("harvest_fern")]
-position = Vector3(17.5, 0.3, 3.5)
+position = Vector3(16, 0.3, 3.5)
 
 [node name="Stone01" parent="Harvestables" instance=ExtResource("harvest_stone")]
-position = Vector3(4.5, 0.3, -19)
+position = Vector3(4.5, 0.3, -18)
 
 [node name="Stone02" parent="Harvestables" instance=ExtResource("harvest_stone")]
 position = Vector3(-6, 0.3, 19)

@@ -44,6 +44,13 @@ trang trí rời rạc rồi để người chơi luồn qua giữa các cụm.
   tại `_apply_damage()`, nên cây không bị phá dù người chơi đánh nhiều lần.
   Giữ phản hồi rung/flash khi bị đánh; không rơi vật phẩm.
 
+### Vị trí tài nguyên thu hoạch
+
+Đặt cây lấy gỗ, dương xỉ và đá trong phần nền Foxy đi được. Tâm tài nguyên cách
+biên va chạm của nền ít nhất 3 m. Với tài nguyên có sprite rộng, chừa thêm đủ chỗ
+để tán hoặc hình của vật thể nằm trong mép nền khi nhìn bằng camera gameplay.
+Giữ khoảng trống quanh vật thể để Foxy tiếp cận và chừa lối qua cửa.
+
 ### Ground thử đầm lầy ở room 00
 
 Room00 hiện dùng mẫu 05 trong [bộ ground 10 mẫu](misty_swamp_wetland_set.md),

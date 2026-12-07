@@ -227,7 +227,7 @@ position = Vector3(10, 0.2941122, -4)
 position = Vector3(10, 0.2941122, 2.5)
 
 [node name="Mangrove01" parent="Harvestables" instance=ExtResource("harvestable_mangrove")]
-position = Vector3(-16.5, 0.3, 10)
+position = Vector3(-15.5, 0.3, 10)
 
 [node name="Mangrove02" parent="Harvestables" instance=ExtResource("harvestable_mangrove")]
 position = Vector3(9.5, 0.3, -13.5)
@@ -248,7 +248,7 @@ position = Vector3(-6.5, 0.3, -3.5)
 position = Vector3(-4.5, 0.3, 7.5)
 
 [node name="Fern03" parent="Harvestables" instance=ExtResource("harvest_fern")]
-position = Vector3(3.5, 0.3, -18.5)
+position = Vector3(3.5, 0.3, -18)
 
 [node name="Fern04" parent="Harvestables" instance=ExtResource("harvest_fern")]
 position = Vector3(2.5, 0.3, -7)
@@ -257,6 +257,6 @@ position = Vector3(2.5, 0.3, -7)
 position = Vector3(0.5, 0.3, 6.5)
 
 [node name="Fern06" parent="Harvestables" instance=ExtResource("harvest_fern")]
-position = Vector3(17.5, 0.3, 4)
+position = Vector3(16, 0.3, 3.5)
 
 [editable path="Environment/BaseGround"]
