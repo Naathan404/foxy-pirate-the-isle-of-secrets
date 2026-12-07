@@ -185,7 +185,7 @@ Raid 28 nằm trên tuyến cuối; phòng 03 là điểm nghỉ và lưu trư�
 | 26 | Raid Vườn Rễ Siết | Raid | (5, 1) | Nam: 04; Tây: 07 | Bùn phủ khoảng 65% nền, tập trung ở phía bắc. Chém Trụ Đồng Bộ ở khoảng đất khô phía nam để đấu năm đợt quái và nhận rương sau đợt cuối. | 39 |
 | 27 | Raid Đầm Rêu Cổ | Raid | (5, 6) | Bắc: 06; Tây: 43 | Bảo vệ Trụ Hộ Mệnh 20 HP trong 60 giây. Chín đợt Nấm, Đom Đóm và Dây Leo xuất hiện cách nhau 6 giây, bắt đầu ngay khi bật trụ. Trong lượt thủ, trụ chỉ mất máu khi quái đánh. Bốn đèn soi các lối tiến quân. Đèn thứ năm ở tây bắc, cách trụ khoảng 5 m, soi riêng khu vực bảo vệ. | 41 |
 | 28 | Raid Bãi Đước Đổ | Raid | (-1, 3) | Đông: 39; Nam: 44 | Raid đi xuyên hai cửa; dự kiến đánh hết quái để nhận một rương thưởng, theo kiểu Coral Valley. Chưa dựng gameplay. | 43 |
-| 29 | Lối Rừng Ướt | Trung gian | (9, 3) | Đông: 00; Tây: 11 | Đoạn đường ngang qua rừng đầm lầy. | 01 |
+| 29 | Lối Rừng Ướt | Trung gian | (9, 3) | Đông: 00; Tây: 11 | Bùn phủ khoảng 60% nền về phía tây. Một Bông Bật Gió nằm trên đất khô bên đông, gần mép bùn, để Foxy thử lội bùn và lướt trong 7 giây. Bông mọc lại sau 15 giây. | 01 |
 | 30 | Bờ Rễ Nổi | Trung gian | (8, 2) | Nam: 11; Bắc: 19; Đông: 09 | Gây 15 sát thương vào Trụ Dồn Lực trong 1 giây để mở đường nam. Rương xuất hiện sau khi mở trụ và hạ cả hai Đom Đóm. | 03 |
 | 31 | Ngã Rẽ Cây Mục | Trung gian | (7, 1) | Đông: 19; Tây: 15; Bắc: 21 | Trời quang. Hạ 3 Nấm thường và 1 Nấm tinh anh để nhận rương. | 05 |
 | 32 | Đường Ven Đầm | Trung gian | (7, 3) | Tây: 01; Nam: 41 | Sương nhẹ trên lối nối từ checkpoint 01 đến 41. | 09 |
