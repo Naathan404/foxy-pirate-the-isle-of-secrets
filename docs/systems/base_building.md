@@ -2,10 +2,17 @@
 
 Tương tác tại công trình để xem hình sau khi sửa, công dụng và số nguyên liệu đang có
 so với số cần. Khi đủ chi phí, **Repair** trừ vàng và vật liệu một lần. Menu tạm ẩn để
-người chơi nhìn thấy các nhịp gõ, mảnh vụn, thay hình và tia sáng ngay trên công trình.
-Tiếng búa phát theo ba nhịp gõ. Âm báo hoàn tất phát khi công trình hiện hình mới
-cùng tia sáng. Bảng nhiệm vụ dùng cùng hiệu ứng âm thanh khi sửa thành công.
-Cửa sổ mở lại để dùng chức năng vừa khôi phục.
+camera tiến lại và zoom vào công trình. Hình đổ nát tách thành các mảnh lệch cạnh, lần lượt
+bay lên và lơ lửng với viền sáng vàng; hình trên từng mảnh đổi dần sang bản phục hồi.
+Các mảnh ráp lại từ chân lên đỉnh, phát tiếng búa và bụi theo từng hàng.
+Nhịp ráp cách nhau 0,16 s, nghỉ thêm 0,12 s giữa các hàng và giữ 0,3 s trước mảnh cuối.
+Mỗi mảnh bay vào trong 0,25 s để thấy rõ từng lần khớp. Khi mảnh cuối khớp,
+công trình hiện nguyên vẹn với vòng sáng lan trên đất, ánh đèn và hạt vàng.
+Banner **RESTORATION COMPLETE** cùng tên công trình dùng đúng `RoomBanner` của các phòng
+đặc biệt, có âm và hạt ăn mừng. Camera trả về góc nhìn cũ; ngay khi camera về chỗ (banner vẫn đang hiện) menu đóng hẳn và
+người chơi di chuyển được, muốn dùng chức năng vừa khôi phục thì tương tác lại. Trong lúc xây Foxy giữ hoạt ảnh Idle
+dù game đang pause. Bảng nhiệm vụ dùng chung chuỗi này.
+Nút tương tác ẩn ngay khi mở menu, giữ ẩn suốt hoạt ảnh và chỉ được bật lại khi đóng menu.
 
 Trong bản debug, nhấn **Esc → Debug: Fix All Buildings** ở bất kỳ phòng nào.
 Game tiếp tục ngay với toàn bộ công trình và điểm dịch chuyển đã sửa miễn phí.
@@ -44,10 +51,62 @@ New Game đưa công trình về mặc định. Đổi scene, nghỉ và chết 
 
 `BuildingSite` ghép menu công trình, tương tác NPC, collider và `RepairEffect`.
 Art xoay đủ theo camera, neo chân tại gốc công trình; collider giữ nguyên trên mặt đất.
-Shader `world/effects/camera_facing_art.gdshader` dùng mặt phẳng đứng qua gốc để
-ghi depth, tránh hình nghiêng cắt ngang Pico hoặc nhân vật đi trước/sau công trình.
-Material tạo riêng cho từng công trình; đổi frame đổ nát/đã sửa và nhịp co giãn khi
-sửa vẫn dùng Sprite3D hiện có.
+Shader `world/effects/camera_facing_art.gdshader` bật `sort_at_foot` cho BuildingSite và
+bảng nhiệm vụ: ghi depth theo mặt phẳng song song màn hình qua chân công trình để hình Foxy
+nghiêng theo camera không bị cắt ngang khi đứng trước. Foxy đứng sau vẫn bị che bình thường.
+Mặc định shader giữ cách ghi depth mặt phẳng đứng cho các nơi dùng khác như Pico.
+Bóng công trình dùng `destructible_ground_shadow.gdshader` chiếu silhouette của frame hiện tại
+xuống mặt đất, thay cho shadow map của billboard. `shadow_offset_per_meter` và `shadow_color`
+chỉnh hướng/độ dài và màu bóng trong Inspector. Bóng ẩn cùng sprite trong giai đoạn bay mảnh,
+rồi hiện lại với frame phục hồi khi ráp xong.
+Các scene độc lập (bảng nhiệm vụ, lò rèn nhà tù, lều tại black market/last camp và hai
+trụ cổng) gắn `building_ground_shadow.tscn` làm con của Sprite3D. Component tắt shadow map,
+chiếu bóng xuống mặt đất với đúng frame, `region_rect`, AtlasTexture và `flip_h`/`flip_v`.
+Bảng bật `anchor_at_parent_origin` để neo bóng vào gốc dù hình xoay theo camera; các sprite
+khác lấy vị trí x/z của chính sprite. Component chỉ cập nhật material/bounds khi transform
+hoặc frame đổi, giữ nguyên bóng khi công trình đứng yên. Giấy dán trên bảng không đổ bóng riêng.
+Material tạo riêng cho từng công trình. `RepairFragments` cắt atlas theo frame hiện tại và
+frame phục hồi (1), dùng UV khớp nhau trên lưới 4 × 5 có cạnh lệch; không cần ảnh mảnh riêng.
+Các mảnh dùng `repair_fragment.gdshader` để đổi hình và làm sáng đường ghép. `RepairEffect`
+giữ quyền điều khiển camera trong lúc menu đã pause game, hỗ trợ perspective và orthographic;
+snapshot transform, zoom và process mode được phục hồi cả khi node bị gỡ giữa chừng.
+Sprite gốc chỉ ẩn trong giai đoạn ghép; callback đổi frame được gọi một lần sau khi ghép xong
+(hoặc khi dọn hiệu ứng bị ngắt). Thanh toán và save flag vẫn được chốt một lần trước VFX.
+
+Thông số zoom/thời gian nằm trong Inspector của `repair_effect.tscn`; node `Fragments` chỉnh
+số hàng/cột, độ cao bay, thời gian và độ trễ giữa mảnh. `RoomBanner.announce()` trả về banner
+để caller chờ `tree_exited`; banner chạy khi pause để các thông báo xếp hàng không mắc kẹt
+phía trước chuỗi xây dựng.
+
+### Hiệu năng mảnh ghép
+
+Toàn bộ mảnh dùng chung **một ArrayMesh, một material và một draw call**, thay vì một
+MeshInstance3D/material riêng cho mỗi mảnh. `CUSTOM0` lưu tâm xoay, thứ tự và thời điểm ráp
+của từng mảnh; vertex shader tính bay, lắc, xoay, co giãn và chuyển hình theo một uniform
+`clock_seconds`. CPU chỉ cập nhật thời gian và phát sự kiện hàng đã ghép theo mốc tính sẵn.
+Mảnh chưa đổi hình hoặc đã đổi xong chỉ lấy mẫu một frame texture. Culling bounds bao gồm
+cả quãng bay để các mảnh không bị cắt mất khi shader dịch chuyển đỉnh.
+
+Đo preview cục bộ 1280×720, Godot 4.7.2 Compatibility, Radeon 780M: 20 mảnh giảm từ
+20 node/draw call xuống 1; thời gian `sample()` trung bình trong vòng đo 5.000 lần giảm
+từ khoảng 102 µs xuống 0,9 µs. Tạo mesh trung bình 10 lần giảm từ khoảng 2,5 ms xuống
+1,4 ms. Đây là chi phí cục bộ của hiệu ứng, không phải mức tăng FPS toàn game.
+Nhịp ghép, tiếng búa, camera và thời lượng mảnh ghép 5,835 s giữ nguyên.
+
+### Hiệu ứng hoàn tất
+
+Khi mảnh cuối khớp, `RepairEffect` phát vòng rune lan trên đất, cột sáng đứng quay theo
+camera, hạt vàng bay lên và bụi nhẹ ở mỗi nhịp búa. Vòng và cột là hai quad dùng chung
+`completion_glow.gdshader` (cộng sáng, không đổ bóng); chuyển động chỉ phụ thuộc uniform
+`progress` theo từng instance, nên CPU mỗi khung chỉ ghi hai số thực. Hạt là `CPUParticles3D`
+(tổng 74 hạt, `one_shot`) dùng một texture chấm mềm sinh lúc nạp, không có file ảnh mới.
+Hai quad được hiện ở trạng thái mờ hẳn trong lúc camera tiến lại để shader biên dịch trước
+lúc bùng nổ. Màu, kích thước và số hạt chỉnh trong `repair_effect.tscn`.
+
+Đo trên preview cục bộ 1280×720 (Forward+, Radeon 780M, cửa sổ thật): ba lượt chạy liên tiếp
+không có khung nào trên 16,2 ms sau lượt đầu, kể cả lúc bùng nổ hoàn tất. Lượt đầu có một
+khung 100 ms ở đầu chuỗi (cũng có khi tắt phần hiện trước shader mới), không nằm ở lúc hoàn tất.
+Chưa đo trên web và Intel Arc.
 `pillar_gate.tscn` bật trigger đi bộ và bỏ va chạm của màn chắn khi trụ tương ứng đã sửa.
 ## Waystone
 
@@ -74,7 +133,159 @@ suốt hai nhịp. Tải chậm vẫn hiện hải đồ. Đích lỗi đưa ng�
 Art ở `assets/sprites/buildings/`: mỗi PNG có hai frame cùng đường chân, đổ nát bên trái
 và đã sửa bên phải; các điểm tele dùng chung art la bàn. UI dùng theme của inventory.
 
+Waystone ở Hub, Ngã Tư Lửa Trại (`room_05`) và Trại Cuối Bờ (`room_07`) dùng bộ mới
+`assets/sprites/buildings/waystone/checkpoint_waystone_v2.png`: bia đá biển với mặt la bàn đồng,
+đổ nát không sáng và phục hồi có lõi ngọc lam. Bộ này được thiết kế độc lập với các công trình
+tạm. Ảnh hai trạng thái và prompt xem [art Waystone](../art/checkpoint_waystone.md).
+
 ### Tạo lại art
+
+#### Bảng nhiệm vụ (2026-12-07)
+
+Thay trực tiếp `assets/sprites/buildings/quest_board.png`, giữ UID và đường dẫn; không giữ
+atlas cũ hay bản lớn trong assets. Bộ mới đồng bộ với công trình Castaway Cove/Coral Valley:
+gỗ dạt viền mực đậm, dây thừng, chân đá biển xám xanh, huy hiệu mỏ neo đồng và vải xanh trầm.
+Mặt bảng trống khi chưa nhận nhiệm vụ. Khi `QuestBoardProgress.active` có nhiệm vụ, một
+sprite `ActiveNotice` dùng `Monster_Notes.png` hiện giữa mặt bảng; giữ đến lúc nhận thưởng.
+`board_changed` cập nhật ngay khi nhận/trả nhiệm vụ hoặc restore save, không có state phụ.
+Đổ nát và đã sửa nhưng chưa nhận nhiệm vụ đều không dán giấy. Bỏ sprite giấy thứ hai.
+Đã xác minh runtime qua API thật: sửa bảng vẫn trống → nhận nhiệm vụ hiện giấy → restore
+trạng thái vẫn hiện → hoàn thành vẫn hiện → nhận thưởng thì gỡ giấy. Preview Forward+ kiểm
+tra vị trí giấy giữa bảng; lint và formatter của `quest_board.gd` đạt. Không ghi file save khi đo.
+
+Tạo bằng ImageGen tích hợp với tham chiếu `props/cargo_1.png` của Coral Valley và mẫu
+`buildings/water_pillar.png` mới. Output 1774 × 887 thu nhỏ một lần bằng Lanczos, PNG mức 9:
+atlas RGBA 1024 × 512, trái đổ nát và phải hoàn chỉnh, mỗi frame 512 × 512 cùng đường chân.
+Scene dùng `pixel_size=0.0054`, tâm art cao 1,3 m; giấy đặt giữa bảng, pixel size 0,001
+để khớp vùng dán mới. Collider, cơ chế nhận/trả nhiệm vụ, billboard và depth theo chân giữ nguyên.
+Không thêm node/draw call cho ảnh mới; bóng mặt đất và mảnh xây dựng dùng lại texture này.
+
+Import Basis Universal, UASTC level 2, RDO 1.0, mipmap bật, không giới hạn size ở importer.
+PNG nguồn giảm 1.391.923 → 524.500 byte; texture import đang dùng giảm
+2.102.532 → 294.634 byte (giảm khoảng 86%). Số đo `.ctex` không phải dung lượng toàn bản export.
+Không xóa giấy nhiệm vụ hoặc icon liên quan vì vẫn đang được dùng.
+Đã render bản đổ nát, bản có giấy và Foxy trước/sau bảng trên Compatibility/Forward+.
+Chuỗi xây bảng trên Forward+ hoàn tất ở frame 1, dọn hết mảnh, trả đúng camera/zoom và giữ
+pause cho caller. Texture runtime có mipmap, image payload nén 699.088 byte. Preview không
+báo lỗi runtime; import vẫn có lỗi UID audio bus/empty path và hai ObjectDB leak có sẵn.
+
+Prompt:
+
+```text
+Create a NEW production sprite atlas of a pirate QUEST NOTICEBOARD for the hand-painted Castaway Cove / Coral Valley adventure game. References: first image is wood/natural ink-paint MATERIAL/STYLE reference; second image is the approved architectural family for blue-gray stone, aged brass, warm beige highlights and dusty purple shadows. Do NOT copy the pillar object. Bold irregular warm-dark ink outlines, broad readable matte gouache shapes, sparse grain, muted nautical colors. Not photorealistic, not 3D rendered, no tiny intricate detail. Design: a freestanding wide rectangular noticeboard made from broad warm driftwood planks between two chunky rope-lashed timber posts, small rounded blue-gray sea-stone shoes under both posts, brass nails, and a shallow curved top rail with a small brass ANCHOR badge at center and a tiny muted dark turquoise cloth trim. No skull, no crossed weapons, no elaborate roof. The board's central wooden posting surface must be FLAT, EMPTY, BROAD, UNOBSTRUCTED: papers are added by the game as separate sprites. Leave a clean rectangular posting area in each restored cell roughly x=75..437, y=145..330. Make this an approachable readable civic quest board that matches the new coastal merchant and stone pillars. Canvas exactly 1024x512 transparent RGBA, TWO equal SQUARE cells 512x512. LEFT fully RUINED/unusable, RIGHT completely RESTORED. Same scale, camera, horizontal center and baseline y=486 in both cells. Restored full silhouette around x=35..477, top y=32, bottom y=486; two sturdy feet on same line. Front view with only a modest view of top planes as in the game, no isometric diamond. LEFT: posts snapped, empty posting planks collapsed into a low pile, rope loose, curved top rail and anchor badge tipped sideways, stone shoes still in their original left/right positions, broken planks lying between them. Highest ruin about y=290. Restored variant unbroken, no paper sheets, no posters, no scrolls, no books, NO letters/text/scribbles, NO labels, no characters. Entire objects isolated with transparent gaps; no terrain, no background, no floor platform, NO cast shadows, no glow, no particles. Match both states exactly as a coherent reconstruction pair.
+```
+
+#### Bộ bốn trụ đồng bộ (2026-12-07)
+
+`fire_pillar.png`, `water_pillar.png`, `grass_pillar.png`, `wind_pillar.png` được thay trực tiếp
+trong `assets/sprites/buildings/`; không giữ ảnh cũ hoặc bản độ phân giải cao trong asset game.
+Mỗi atlas RGBA 1024 × 512 có hai frame vuông 512 × 512: trái đổ nát, phải hoàn chỉnh.
+Cùng khối đá biển xám xanh, đế oval hai tầng, đai và huy hiệu đồng; chỉ khác biểu tượng/màu:
+lửa cam, nước ngọc lam, cỏ xanh lá và gió xanh nhạt/ngà. Hai trạng thái có cùng đường chân.
+
+Tạo bằng ImageGen tích hợp: trụ nước là mẫu kiến trúc, ba nguyên tố còn lại chỉnh từ chính
+atlas mẫu; tham chiếu nét vẽ/chất liệu là `props/beach_stone_2.png` của Coral Valley.
+Output 1774 × 887 được thu nhỏ một lần bằng Lanczos thành 1024 × 512 và nén PNG mức 9.
+Không cần sprite/icon/particle mới ở runtime; cùng texture được dùng lại cho BuildingSite,
+menu, mảnh xây dựng và các trụ cổng. Giữ nguyên UID, đường dẫn, billboard, collider và cờ save.
+Import dùng Basis Universal (`compress/mode=4`), UASTC level 2, RDO 1.0, mipmap bật;
+`detect_3d/compress_to=0` tránh tự đổi cơ chế nén. Không hạ size ở importer vì UV atlas
+và kích thước thiết kế đã được chuẩn hóa trong ảnh nguồn.
+
+Số đo cục bộ Godot 4.7.2, tổng cả bốn loại:
+
+| Hạng mục | Trước | Sau |
+| --- | ---: | ---: |
+| PNG nguồn | 3.650.744 byte | 1.554.812 byte (giảm 57,4%) |
+| Texture import `.ctex` được dùng | 2.572.472 byte | 902.167 byte (giảm 64,9%) |
+
+Runtime Compatibility trả về image nén có mipmap, 699.088 byte mỗi loại, tổng 2.796.352 byte
+payload texture (không bao gồm overhead/alignment của driver). Không suy diễn mức tăng FPS.
+Không thêm node, material hay draw call cho bộ ảnh mới; mỗi loại dùng chung resource qua UID.
+Đã render tám trạng thái trên Compatibility/Forward+, nạp cả bốn cổng và chạy xây trụ lửa:
+frame phục hồi đúng, mảnh được dọn hết, camera/zoom/process mode và pause phục hồi đúng.
+Import vẫn có lỗi UID audio bus/empty resource path và hai ObjectDB leak đã ghi nhận trước;
+preview không có lỗi runtime mới. Chưa kiểm tra bản Web.
+
+Prompt mẫu nước:
+
+```text
+Create a production-ready TWO-FRAME sprite atlas for a hand-painted pirate adventure game, matching Castaway Cove and Coral Valley. The reference image is ONLY a STYLE AND STONE MATERIAL reference. Bold organic warm dark ink outlines, broad blue-gray natural stone planes, warm ochre/beige upper-left edge highlights, deep dusty purple shadows, sparse muted moss, subtle matte gouache grain. Simple chunky shapes readable at 100 pixels tall. No photorealism, no 3D rendering, no fine noisy filigree. Design the MASTER WATER PILLAR for a unified family of four elemental pillars. A squat sturdy tall tapered stone monolith made from three chunky sea-worn boulder segments, rounded carved shoulders and flat beveled cap, two-tier oval stone plinth, small aged brass collar and a large round inset brass medallion with a simple CURLING WAVE icon. Restrained turquoise inset channels and glass accents, only gentle contained glow in repaired state. No floating magic, no external particles. Front-facing with modest view of top planes, not isometric. Canvas exactly 1024x512, transparent RGBA, two equal SQUARE 512x512 cells. LEFT completely RUINED unbuilt pillar, RIGHT fully RESTORED intact pillar of the SAME design. Both plinths identical size and shape, centered at x=256 and x=768, baseline y=484. Restored silhouette top at y=30, width about 300 pixels. Ruined upper monolith is snapped into low broad chunks lying on the SAME plinth, broken wave medallion, unlit inlays, highest ruin about y=260; transparent empty space above. Keep all content safely inside its own cell with at least 32px horizontal padding. No background, no terrain, no ground patch, NO cast shadow, no text, no labels, no characters. Preserve actual transparency including between stone chunks. This is the master architecture and will be reused unchanged for fire, wind and grass variants.
+```
+
+Prompt chung cho ba biến thể (input là atlas mẫu nước vừa tạo):
+
+```text
+Edit this NEW master pillar sprite atlas into another element of the SAME architectural family. Preserve EXACTLY canvas dimensions, true transparent alpha background, LEFT ruined and RIGHT restored arrangement, camera, object scale, centers, common baseline, oval two-tier plinths, silhouette, three boulder segments, cap shape, brass collar, round brass medallion shape/rivets, stone cracks, rubble placement, moss placement, outline thickness, stone blue-gray color, purple shadows and warm beige lighting. Change ONLY the carved icon within BOTH medallions and the colored inset channels/accents specified below. The left medallion stays broken in the exact same pieces; its accents must be dark/dull UNLIT, never luminous. Restored accents may have a restrained contained glow, NO outer glow, NO particles or extra floating objects. No text, no ground, NO cast shadow. Keep this visually identical to the master apart from element identification.
+```
+
+Biến thể `fire`:
+
+```text
+FIRE element: replace the curling wave symbol with a bold simple upright FLAME icon carved into red-orange ember glass; change turquoise channels to warm burnt orange/amber. Keep gray stone and muted moss unchanged, no flame floating above the cap.
+```
+
+Biến thể `grass`:
+
+```text
+GRASS / FLORA element: replace wave symbol with one bold sprouting LEAF icon, curved stem with two simple leaf lobes; inset colors muted jade/emerald green. Keep gray stone unchanged and exactly the same existing moss, no extra vines, flowers or foliage.
+```
+
+Biến thể `wind`:
+
+```text
+WIND / GALE element: replace wave symbol with a bold simple swirling WIND SPIRAL icon with two short sweeping tails; channels pale desaturated sky blue / cool ivory, distinct from the water turquoise. Keep gray stone and moss unchanged. No snowflake, no extra wings, no floating clouds.
+```
+
+#### Lều Silas và lò rèn Tortuga (2026-12-07)
+
+Hai atlas được thay trực tiếp bằng ImageGen tích hợp, có alpha thật, kích thước 2172 × 724;
+frame trái đổ nát, frame phải hoàn chỉnh (mỗi frame 1086 × 724). PNG được nén lại ở mức 9,
+loại RGB ẩn tại pixel alpha bằng 0; giữ nguyên mọi pixel nhìn thấy và toàn bộ kênh alpha.
+Dung lượng lò rèn giảm 1.849.399 → 1.770.739 byte; lều giảm 1.736.402 → 1.670.737 byte.
+Kích thước atlas và vùng cắt không đổi. Đây là giảm dung lượng file nguồn.
+
+Hai file `.png.import` chuyển từ VRAM Compressed sang **Basis Universal** (`compress/mode=4`),
+UASTC level 2, RDO quality loss 1.0; giữ mipmap, alpha border fix và không giới hạn kích thước.
+Không đổi cấu hình nén toàn project hay các texture khác. Theo
+[Godot 4.7](https://docs.godotengine.org/en/4.7/classes/class_resourceimportertexture.html),
+Basis hỗ trợ nén GPU với file nhỏ hơn, đổi lại mất chi tiết và có thêm chi phí encode/transcode;
+RDO giảm tiếp dung lượng trên đĩa. Không xem đây là mức giảm VRAM tương ứng.
+
+Đo cache import Godot 4.7.2 của hai atlas (không tính cache cũ không còn được tham chiếu):
+
+| Atlas | VRAM Compressed cũ | Basis Universal mới |
+| --- | ---: | ---: |
+| `forge.png` | 2.102.532 byte | 1.046.784 byte |
+| `merchant_tent.png` | 2.102.532 byte | 931.036 byte |
+| Tổng | 4.205.064 byte | 1.977.820 byte (giảm 53%) |
+
+Đây là dung lượng `.ctex` đang được remap sử dụng, không phải số đo toàn bộ bản export.
+Preview bốn trạng thái kiểm tra trực tiếp trên Compatibility và Forward+ ở 1280 × 720.
+Import vẫn báo lỗi UID `uid://v02r6563vw6l`/empty resource path có sẵn và hai ObjectDB leak
+khi tắt editor; không có lỗi mới của hai texture trong preview. Chưa xác minh trên trình duyệt.
+Nguồn tham chiếu phong cách là `beach_stone_2.png` và `cargo_1.png` trong
+`assets/sprites/biomes/coral_valley/props/`, không dùng các công trình tạm làm mẫu.
+Các nơi dùng chung tại Hub, black market và last camp nhận ảnh mới qua đường dẫn cũ.
+`prison_forge.tscn` lấy trọn frame phải thay cho vùng cắt hẹp của ảnh cũ.
+
+Prompt chung cho hai atlas:
+
+```text
+Production sprite atlas for a hand-painted pirate adventure game, Castaway Cove / Coral Valley. Reference images are STYLE AND MATERIAL references only, not objects to reproduce. Match their bold irregular warm dark ink outlines, broad readable shapes, subtle watercolor/gouache grain, muted blue-gray stone, warm ochre highlights, deep desaturated purple shadows. NOT photorealistic, NOT 3D render, no fine noisy detail. Wide landscape 3:1 canvas, TWO equal 1.5:1 cells, LEFT ruined, RIGHT fully restored of exactly the SAME structure. Camera front view slightly from above, see roof/top planes, almost no side perspective. Each structure isolated, whole silhouette inside its own half with clear transparent margins, identical scale and ground baseline at 92% canvas height. Intact structure fills about 85% height and 88% cell width. Ruins remain a low heap on SAME baseline. Actual transparent background, no terrain patch, no cast shadow, no background, no lettering, no captions, no people, no watermark. Create a NEW design independent of existing temporary buildings.
+```
+
+Subject lều Silas:
+
+```text
+Silas's coastal merchant tent: a sturdy small walk-in trading pavilion made from salvaged ship sailcloth in faded dark turquoise and warm ivory, muted burgundy trim, chunky crooked driftwood posts, heavy rope lashings, broad scalloped canopy, brass shell finial, rolled fabric at entrance, wooden counter with three simple jars and one closed chest. RIGHT: rebuilt, open shaded front and warm amber hanging lantern. LEFT: unusable collapsed tent, snapped posts, torn sagging cloth over broken counter, tipped chest, unlit lantern on ground; no functional standing canopy. Same scale and baseline.
+```
+
+Subject lò rèn Tortuga:
+
+```text
+Master Tortuga's coastal BOULDER BLACKSMITH FORGE. Huge irregular weathered blue-gray natural stone boulders, NOT brick courses. Massive boulder pillars and broad rough stone lintel arch around an open orange coal hearth, chunky tapering boulder chimney at rear-left, stepped stone foundation, iron anvil on stone pedestal at front-right, iron tongs and hammer, tiny ship-rope details and small muted burgundy sailcloth shade to one side. Stone occupies at least 80 percent of architecture; chipped rock planes, warm beige edges, muted teal moss. RIGHT: intact forge, restrained orange coal glow, no smoke plume. LEFT: severely collapsed low heap of cracked boulders, broken lintel and chimney, cold black hearth, tipped anvil and torn cloth, no fire/glow. Same baseline.
+```
 
 Sprite được tạo bằng ImageGen tích hợp, nền trong suốt. Ghép prompt chung dưới đây với
 `Subject: <mô tả>.` cho từng file.
@@ -83,16 +294,11 @@ Sprite được tạo bằng ImageGen tích hợp, nền trong suốt. Ghép pro
 
 | PNG | Mô tả |
 | --- | --- |
-| `fire_pillar.png` | a carved volcanic basalt pillar with an ember-vessel crown and a large flame sigil, garnet-red highlights |
-| `wind_pillar.png` | an ancient wind pillar with a spiral central rune, pale glacier-blue crystal blades and silver stone |
-| `grass_pillar.png` | an ancient forest pillar with leafy spiral sigil, emerald jade inset and moss-covered dark stone |
-| `water_pillar.png` | an ancient tidal pillar with a wave sigil, turquoise shell-shaped crown and sea-blue stone |
-| `forge.png` | a compact roofed pirate blacksmith forge, chimney, anvil, red canvas awning and glowing brick hearth |
-| `merchant_tent.png` | a small pirate merchant's striped teal and burgundy canvas tent with brass finial, rolled rugs, counter and a crate |
-| `waystone.png` | a low circular pirate fast-travel stone dais with three carved upright stones and a turquoise luminous compass rose |
-| `quest_board.png` | a pirate wooden noticeboard with two rope-lashed posts and skull-and-crossed-swords crest. No lettering or notices in either frame |
-
-Sprite đầu tiên ở nhánh nhiệm vụ nằm trong `assets/sprites/biomes/hub/quest_board.png`.
-Prompt ImageGen của sprite đơn này:
-
-> A freestanding pirate noticeboard, empty weathered planks on two short timber posts, rope lashings and iron nails. Front view with slight top-down perspective. Hand-painted game prop, bold dark ink outlines, warm desaturated driftwood, broad simple shapes legible at small scale. Center the complete board on transparent background. No notices, lettering, ground or cast shadow.
+| `fire_pillar.png` | trụ đá biển chuẩn, huy hiệu lửa và kênh khảm cam; sập thấp khi chưa sửa |
+| `wind_pillar.png` | cùng kiến trúc, huy hiệu gió xoáy và khảm xanh nhạt/ngà |
+| `grass_pillar.png` | cùng kiến trúc, huy hiệu mầm lá và khảm xanh ngọc |
+| `water_pillar.png` | mẫu kiến trúc chung, huy hiệu sóng và khảm ngọc lam |
+| `forge.png` | lò rèn đá tảng xám xanh, vòm đá và ống khói lớn, bệ đe đá, lò than cam; bản đổ nát lạnh và sập vòm |
+| `merchant_tent.png` | lều vải buồm xanh biển/ngà, viền đỏ trầm, cột gỗ dạt buộc dây, quầy và đèn đồng; bản đổ nát sập mái, rách vải |
+| `waystone/checkpoint_waystone_v2.png` | a sea-worn standing stone with a brass compass medallion; broken and unpowered on the left, restored with turquoise inlays on the right |
+| `quest_board.png` | bảng gỗ dạt buộc dây, chân đá biển và huy hiệu mỏ neo đồng, mặt bảng trống; bản đổ nát gãy cột, sập ván |

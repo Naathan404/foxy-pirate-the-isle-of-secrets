@@ -225,7 +225,7 @@ cuối: móc + triều + quái) → `07` Trại Cuối Bờ (lửa trại và Si
 | Rương Raid (`16`, `18`, `22`) | 8–13 vàng; `18` thêm ghi chép Hermit Crab |
 | Rương câu đố (`04`, `09`, `23`) | 10–20 vàng; `09` thêm bản vẽ Bow và ghi chép Coral Skeleton; `04`, `23` giữ ghi chép cũ |
 | Rương đảo móc `21` | 8–13 vàng và 1 bình hồi máu |
-| Phòng ẩn `12` | 30–50 vàng và bản vẽ Harpoon |
+| Phòng ẩn `12` | 30–50 vàng và bản vẽ Shotgun |
 | Phòng ẩn `20` | 30–50 vàng và ghi chép Elite Crab |
 | Phòng ẩn `24` | 20–25 vàng và Charm Arrow Rain (rương trên đảo móc) |
 | Bệ thử thách | 1 Ngọc Triều mỗi bệ; Charm Tide Grapple ở rương thưởng Raid `13`, Abyssal Whirlpool ở rương thưởng Raid `16` |
@@ -420,7 +420,7 @@ Vào phòng hiện thẻ tên **BONE HOARD** ("The dead still guard their gold."
 đỏ **THE HOARD WAKES** đúng lúc cổng đá dựng lên (`RaidLockdown.start_title`).
 
 Biển tím (không dùng biển đỏ vì vào phòng chưa bị nhốt). Rương lớn ở cuối bãi là phần thưởng
-(bản vẽ Harpoon, 30–50 vàng). **Phá rương** thì đất rung, cổng đá chặn cầu tàu tây và trận
+(bản vẽ Shotgun, 30–50 vàng). **Phá rương** thì đất rung, cổng đá chặn cầu tàu tây và trận
 Raid bắt đầu; dọn hết 3 đợt cổng mới chìm. Không sinh thêm rương thưởng. Chết giữa trận thì
 quay lại gần rương đã mở để đánh lại từ đợt 1. Coral Skeleton thức ngay khi trồi lên.
 

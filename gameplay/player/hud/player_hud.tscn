@@ -19,6 +19,7 @@
 [ext_resource type="FontFile" uid="uid://co2370bmnxwcc" path="res://assets/fonts/PatrickHand-Regular.ttf" id="24_u4mqk"]
 [ext_resource type="FontFile" uid="uid://dvdkbccyi8o35" path="res://assets/fonts/ShadowsIntoLight-Regular.ttf" id="25_recall_font"]
 [ext_resource type="Texture2D" uid="uid://bvmyu761o0x4t" path="res://assets/ui/hud/Avatar_.png" id="avatar_frame"]
+[ext_resource type="Script" uid="uid://cryxbfrdmbkkk" path="res://gameplay/player/hud/chaos_ready_aura.gd" id="chaos_aura"]
 [ext_resource type="Texture2D" uid="uid://b3r0nnr0h4fh4" path="res://assets/ui/hud/Chaos_Bar_Frame.png" id="chaos_frame"]
 [ext_resource type="Script" uid="uid://l383y3sp6xa1" path="res://gameplay/player/hud/chaos_indicator_feedback.gd" id="chaos_indicator"]
 [ext_resource type="Script" uid="uid://c4g36itempkdc" path="res://gameplay/player/hud/chaos_ready_prompt.gd" id="chaos_ready"]
@@ -26,6 +27,7 @@
 [ext_resource type="Shader" uid="uid://r4ecpw76mt6y" path="res://gameplay/inventory/menu/silhouette.gdshader" id="flash_shader"]
 [ext_resource type="Texture2D" uid="uid://dt2bg2ubhug60" path="res://assets/ui/hud/Health_Bar_Frame.png" id="health_frame"]
 [ext_resource type="PackedScene" uid="uid://cgwnjsfubpk7q" path="res://gameplay/player/hud/journal_unlock_toast.tscn" id="journal_toast"]
+[ext_resource type="Script" uid="uid://chijtww5rt43q" path="res://gameplay/player/hud/magazine_display.gd" id="magazine_display"]
 [ext_resource type="Texture2D" uid="uid://bc1fhm78dg1gq" path="res://assets/ui/player_hud/portraits/dead.png" id="portrait_dead"]
 [ext_resource type="Texture2D" uid="uid://dx4yc3vhg6qmu" path="res://assets/ui/player_hud/portraits/poisoned.png" id="portrait_poison"]
 [ext_resource type="Texture2D" uid="uid://qn7uhimpaovo" path="res://assets/ui/hud/main_potion_slot.png" id="potion_slot"]
@@ -36,9 +38,6 @@
 [ext_resource type="Texture2D" uid="uid://dtie15qcj2igq" path="res://assets/ui/hud/Stamina_Bar_Frame.png" id="stamina_frame"]
 [ext_resource type="Texture2D" uid="uid://h4h35yu13740" path="res://assets/ui/hud/sub_potion_slot.png" id="sub_slot"]
 [ext_resource type="Theme" uid="uid://d2vl1l5pwxt3x" path="res://gameplay/inventory/menu/inventory_menu_theme.tres" id="tooltip_theme"]
-
-[ext_resource type="Script" path="res://gameplay/player/hud/chaos_ready_aura.gd" id="chaos_aura"]
-[ext_resource type="Script" path="res://gameplay/player/hud/magazine_display.gd" id="magazine_display"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_flash"]
 shader = ExtResource("flash_shader")
@@ -485,9 +484,9 @@ text = "999"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="MagazineDisplay" type="Control" parent="ChaosControl"]
+[node name="MagazineDisplay" type="Control" parent="ChaosControl" unique_id=1943751672]
 visible = false
-layout_mode = 0
+anchors_preset = 0
 offset_left = -154.0
 offset_top = 46.0
 offset_right = -14.0
@@ -615,12 +614,12 @@ theme_override_font_sizes/font_size = 30
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="KeyIcon" type="RichTextLabel" parent="EquipmentControl/Q_socket"]
+[node name="KeyIcon" type="RichTextLabel" parent="EquipmentControl/Q_socket" unique_id=139915548]
 layout_mode = 0
-offset_left = -12.0
-offset_top = 40.0
-offset_right = 30.0
-offset_bottom = 72.0
+offset_left = -17.599998
+offset_top = 0.2916534
+offset_right = 24.400002
+offset_bottom = 32.291653
 mouse_filter = 2
 bbcode_enabled = true
 scroll_active = false
@@ -673,12 +672,12 @@ theme_override_font_sizes/font_size = 30
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="KeyIcon" type="RichTextLabel" parent="EquipmentControl/E_socket"]
+[node name="KeyIcon" type="RichTextLabel" parent="EquipmentControl/E_socket" unique_id=1638430768]
 layout_mode = 0
-offset_left = 44.0
-offset_top = 40.0
-offset_right = 86.0
-offset_bottom = 72.0
+offset_left = 52.355553
+offset_top = 0.2916534
+offset_right = 94.35555
+offset_bottom = 32.291653
 mouse_filter = 2
 bbcode_enabled = true
 scroll_active = false
@@ -727,6 +726,16 @@ offset_bottom = 100.9193
 mouse_filter = 2
 texture = SubResource("Atlas_space_slot")
 expand_mode = 1
+
+[node name="KeyIcon" type="RichTextLabel" parent="EquipmentControl/SPACE_socket" unique_id=155836113]
+layout_mode = 0
+offset_left = -6.179303
+offset_top = -22.31902
+offset_right = 84.820694
+offset_bottom = 5.6809807
+mouse_filter = 2
+bbcode_enabled = true
+scroll_active = false
 
 [node name="SPACE_icon" type="TextureRect" parent="EquipmentControl/SPACE_socket" unique_id=1004234284]
 texture_filter = 1
@@ -812,11 +821,11 @@ theme_override_font_sizes/font_size = 14
 text = "R"
 horizontal_alignment = 1
 
-[node name="ChaosReadyLayer" type="CanvasLayer" parent="."]
+[node name="ChaosReadyLayer" type="CanvasLayer" parent="." unique_id=1098744519]
 editor_description = "Under PlayerHUD so the gauge draws over its glow; unscaled."
 layer = 0
 
-[node name="ChaosReadyAura" type="Control" parent="ChaosReadyLayer" node_paths=PackedStringArray("gauge_fill", "gauge_frame", "gauge_icon")]
+[node name="ChaosReadyAura" type="Control" parent="ChaosReadyLayer" unique_id=1027811458 node_paths=PackedStringArray("gauge_fill", "gauge_frame", "gauge_icon")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="BaseItem" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="BaseItem" format=3 uid="uid://c3memet8u7sxs"]
 
-[ext_resource type="Script" path="res://gameplay/inventory/base_item.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/charms/arrow_rain.png" id="2_icon"]
-[ext_resource type="Resource" path="res://gameplay/charms/charm_data/arrow_rain.tres" id="3_charm"]
+[ext_resource type="Script" uid="uid://ctgfs8oma6tdq" path="res://gameplay/inventory/base_item.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://c5du0fpxyjba0" path="res://assets/sprites/charms/arrow_rain.png" id="2_icon"]
+[ext_resource type="Resource" uid="uid://du77cosi1w4r2" path="res://gameplay/charms/charm_data/arrow_rain.tres" id="3_charm"]
 
 [resource]
 script = ExtResource("1_script")

@@ -681,6 +681,89 @@ map_room = "res://world/biomes/coral_valley/map/room_28.tscn"
 appears = SubResource("R128")
 completes = SubResource("R129")
 
+[sub_resource type="Resource" id="BowPearls"]
+script = ExtResource("cond")
+kind = 10
+ids = Array[String](["main_pearls"])
+
+[sub_resource type="Resource" id="BowVisited"]
+script = ExtResource("cond")
+kind = 1
+ids = Array[String](["res://world/biomes/coral_valley/map/room_09.tscn"])
+
+[sub_resource type="Resource" id="BowHeard"]
+script = ExtResource("cond")
+ids = Array[String](["rumor_heard_bow"])
+
+[sub_resource type="Resource" id="BowOpened"]
+script = ExtResource("cond")
+kind = 6
+ids = Array[String](["res://world/biomes/coral_valley/map/room_09.tscn", "TreasureChest"])
+
+[sub_resource type="Resource" id="BowTrail"]
+script = ExtResource("cond")
+kind = 8
+children = Array[Resource]([SubResource("BowVisited"), SubResource("BowHeard"), SubResource("BowOpened")])
+
+[sub_resource type="Resource" id="BowAppears"]
+script = ExtResource("cond")
+kind = 7
+children = Array[Resource]([SubResource("BowPearls"), SubResource("BowTrail")])
+
+[sub_resource type="Resource" id="BowQuest"]
+script = ExtResource("quest")
+id = &"rumor_bow"
+category = 2
+title = "Plans of the Bowyer"
+description = "A ferry that answers only to a hidden lever, and four barrels guarding a chest on the far island."
+place = "the hidden ferry dock, south of the first shore"
+reward = "A weapon blueprint"
+map_room = "res://world/biomes/coral_valley/map/room_09.tscn"
+appears = SubResource("BowAppears")
+completes = SubResource("BowOpened")
+
+[sub_resource type="Resource" id="ShotgunPearls"]
+script = ExtResource("cond")
+kind = 10
+ids = Array[String](["main_pearls"])
+
+[sub_resource type="Resource" id="ShotgunVisited"]
+script = ExtResource("cond")
+kind = 1
+ids = Array[String](["res://world/biomes/coral_valley/map/room_11.tscn"])
+
+[sub_resource type="Resource" id="ShotgunHeard"]
+script = ExtResource("cond")
+ids = Array[String](["rumor_heard_shotgun"])
+
+[sub_resource type="Resource" id="ShotgunOpened"]
+script = ExtResource("cond")
+kind = 6
+ids = Array[String](["res://world/biomes/coral_valley/map/room_12.tscn", "TreasureChest"])
+
+[sub_resource type="Resource" id="ShotgunTrail"]
+script = ExtResource("cond")
+kind = 8
+children = Array[Resource]([SubResource("ShotgunVisited"), SubResource("ShotgunHeard"), SubResource("ShotgunOpened")])
+
+[sub_resource type="Resource" id="ShotgunAppears"]
+script = ExtResource("cond")
+kind = 7
+children = Array[Resource]([SubResource("ShotgunPearls"), SubResource("ShotgunTrail")])
+
+[sub_resource type="Resource" id="ShotgunQuest"]
+script = ExtResource("quest")
+id = &"rumor_shotgun"
+category = 2
+title = "The Bone Hoard"
+description = "Behind the glowing crack in the crab king's wall, a violet cove hides a chest the dead still guard."
+place = "the cracked reef wall past the crab king"
+reward = "A weapon blueprint"
+map_room = "res://world/biomes/coral_valley/map/room_11.tscn"
+exact_room = "res://world/biomes/coral_valley/map/room_12.tscn"
+appears = SubResource("ShotgunAppears")
+completes = SubResource("ShotgunOpened")
+
 [resource]
 script = ExtResource("catalog")
-quests = Array[ExtResource("quest")]([SubResource("R2"), SubResource("R12"), SubResource("R15"), SubResource("R20"), SubResource("R25"), SubResource("R32"), SubResource("R39"), SubResource("R46"), SubResource("R53"), SubResource("R60"), SubResource("R71"), SubResource("R82"), SubResource("R92"), SubResource("R103"), SubResource("R108"), SubResource("R113"), SubResource("R125"), SubResource("R130")])
+quests = Array[ExtResource("quest")]([SubResource("R2"), SubResource("R12"), SubResource("R15"), SubResource("R20"), SubResource("R25"), SubResource("R32"), SubResource("R39"), SubResource("R46"), SubResource("R53"), SubResource("R60"), SubResource("R71"), SubResource("R82"), SubResource("R92"), SubResource("R103"), SubResource("R108"), SubResource("R113"), SubResource("R125"), SubResource("R130"), SubResource("BowQuest"), SubResource("ShotgunQuest")])

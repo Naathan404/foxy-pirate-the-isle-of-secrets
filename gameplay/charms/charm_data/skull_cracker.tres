@@ -11,8 +11,7 @@ display_name = "Skull Cracker"
 description = "Every fourth normal hit on the same enemy stuns it for 0.6 seconds. Bosses resist."
 sprite = ExtResource("3")
 effect_scene = ExtResource("2")
-acquisition_source = &"merchant_or_enemy_drop"
-drop_chance = 0.1
+drop_chance = 0.0
 tags = Array[StringName]([&"passive"])
 effect_params = {
 "hit_threshold": 4,

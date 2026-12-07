@@ -63,6 +63,8 @@ var quest_board := QuestBoardProgress.new()
 ## Main objectives, side quests and rumors; see `story_quest_tracker.gd`.
 var story_quests: Node
 var map_progress: MapProgress = MapProgress.new()
+## Last map layer viewed in this run; empty means the world chart. Never saved to disk.
+var last_world_map_biome_id: StringName = &""
 var state: State = State.PLAYING
 ## Encounter state survives scene changes for the current game session.
 var boss_encounters: Dictionary[StringName, Dictionary] = {}
@@ -366,6 +368,7 @@ func reset_session() -> void:
 	gold_wallet = GoldWallet.new()
 	quest_board.restore(QuestBoardProgress.UNREPAIRED)
 	map_progress = MapProgress.new()
+	last_world_map_biome_id = &""
 	room_states = RoomStateRegistry.new()
 	story_flags.clear()
 	if story_quests != null:
@@ -521,7 +524,13 @@ func _transition_scene(
 			if Time.get_ticks_msec() - started_msec >= int(chart_delay_seconds * 1000.0):
 				_loading_screen.reveal()
 			if Time.get_ticks_msec() - progress_moved_msec >= int(load_stall_seconds * 1000.0):
-				push_warning("GameManager: tải nền '%s' đứng yên, tải nốt." % scene_path)
+				# Records what a tester's log needs to locate a stuck loader thread.
+				push_warning(
+					(
+						"GameManager: tải nền '%s' đứng yên ở %.0f%% sau %d ms, tải nốt."
+						% [scene_path, last_progress * 100.0, Time.get_ticks_msec() - started_msec]
+					)
+				)
 				break
 			await get_tree().process_frame
 		var status := ResourceLoader.load_threaded_get_status(scene_path)
@@ -552,6 +561,8 @@ func _transition_scene(
 		await get_tree().scene_changed
 		if not load_payload.is_empty():
 			error = _arrive_at_saved_rest_point(load_payload)
+			if error == OK:
+				last_world_map_biome_id = &""
 		elif player_state != null and is_instance_valid(player):
 			player_state.restore(player, not respawn)
 		if respawn_point != null:

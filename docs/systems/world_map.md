@@ -1,5 +1,10 @@
 # Bản đồ thế giới (Worldmap)
 
+Bản đồ nhớ tầng đang mở gần nhất trong phiên chơi: đóng khi đang xem một biome thì lần
+mở tiếp theo vào lại biome đó; đóng ở tầng thế giới thì lần sau mở bản đồ tổng. Chưa từng
+mở hoặc biome cũ không còn khả dụng thì mở bản đồ tổng. Lựa chọn này không ghi vào save
+và được xóa khi bắt đầu game mới hoặc tải game đã lưu.
+
 Nhấn **M** (`open_world_map`) để mở bản đồ. Tầng thế giới hiện 5 biome theo hình chữ
 thập; chọn một biome đã mở để zoom vào lưới phòng của nó.
 

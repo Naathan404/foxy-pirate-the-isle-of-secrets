@@ -32,6 +32,8 @@ const SHADERS: Array[Shader] = [
 	preload("res://gameplay/charms/active/tide_splash.gdshader"),
 	preload("res://gameplay/buildings/waystone_seal.gdshader"),
 	preload("res://gameplay/buildings/waystone_column.gdshader"),
+	preload("res://gameplay/enemies/elite_ember.gdshader"),
+	preload("res://gameplay/enemies/elite_sprite_glow.gdshader"),
 ]
 
 static var _prepared := false

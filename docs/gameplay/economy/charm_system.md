@@ -107,6 +107,11 @@ Mỗi Charm phải thỏa tất cả điều kiện sau:
 trường `Sprite` của từng `.tres` trong Inspector. Ảnh không tham gia validate hoặc
 logic hiệu ứng: chưa có ảnh vẫn trang bị và dùng Charm bình thường.
 
+HUD chỉ hiện keycap ở ô đang gắn Charm chủ động: Q/E ở hai bên và Space phía trên ô trên cùng,
+lấy từ binding thực tế nên đổi phím sẽ đổi nhãn tương ứng. Ô trống hoặc gắn Charm bị động
+không hiện phím. Keycap dùng cùng chiều cao 22 px; độ sáng ô giữ nguyên, ô khóa vẫn ẩn.
+Chỉ gán lại BBCode keycap khi binding thay đổi để tránh dựng lại RichTextLabel mỗi frame.
+
 `charm_id` là khóa dùng cho ownership, loadout, modifier source, proc result và save data.
 Không dùng tên hiển thị hoặc node path làm khóa persistence.
 
@@ -184,9 +189,10 @@ chối đều không được làm mất currency.
 ## 7. Active Charm
 
 `CharmData.content_status` phân biệt `PLAYABLE`, `PROTOTYPE` và `DISABLED`. Prototype chỉ được
-equip qua Runtime Charm Debug, không đi qua shop, enemy drop, fixed reward hoặc save production.
+equip qua Runtime Charm Debug, không đi qua shop, fixed reward hoặc save production.
 `drop_chance = -1` là giá trị chưa chốt, không phải tỷ lệ 0%. Charm playable bắt buộc có
-`drop_chance`; `0` nghĩa là không tự rơi từ quái, chỉ nhận qua pickup hoặc rương được đặt sẵn.
+`drop_chance`; charm bán ở shop dùng giá trị `0`. Quái thường và elite không rơi charm;
+charm nhận qua shop, quà tặng, pickup hoặc rương thưởng được đặt sẵn.
 
 Khi người chơi nhấn Q, Space hoặc E, activation đi qua transaction sau:
 
@@ -237,9 +243,9 @@ Khi max HP/SP giảm, current HP/SP bị clamp về max mới và component phá
 | Charm | Acquisition | SP | Cooldown | Business effect |
 | --- | --- | ---: | ---: | --- |
 | Arrow Rain | Rương bí mật `room_24` (Coral Valley) | 100 | 6 s | Đứng yên tới phát cuối. Bắn 8 mũi trong 1 s, mỗi mũi 1,5× sát thương cơ bản. |
-| Crescent Cleave | Merchant/enemy drop 5% | 100 | 4 s | Giữ chân qua cú quét 0,12 s, bán nguyệt 180°, bán kính 2,8. Mỗi mục tiêu nhận 3× một lần. |
-| Shadow Lunge | Merchant/enemy drop 5% | 125 | 6 s | Lướt tối đa 8 đơn vị trong 0,24 s, **xuyên qua quái** và đâm mỗi con trên đường 4,5× một lần (bán kính trúng 1 đơn vị quanh đường lướt). Chỉ tường và mép phòng chặn lại. Có thể bị ngắt khi nhận đòn. |
-| Buckshot Salvo | Merchant/enemy drop 5% | 150 | 7 s | Giữ chân 0,18 s rồi bắn 8 viên to theo 8 hướng, tốc độ 18, tầm 12 đơn vị, 0,75× mỗi viên. |
+| Crescent Cleave | Silas | 100 | 4 s | Giữ chân qua cú quét 0,12 s, bán nguyệt 180°, bán kính 2,8. Mỗi mục tiêu nhận 3× một lần. |
+| Shadow Lunge | Silas | 125 | 6 s | Lướt tối đa 8 đơn vị trong 0,24 s, **xuyên qua quái** và đâm mỗi con trên đường 4,5× một lần (bán kính trúng 1 đơn vị quanh đường lướt). Chỉ tường và mép phòng chặn lại. Có thể bị ngắt khi nhận đòn. |
+| Buckshot Salvo | Silas | 150 | 7 s | Giữ chân 0,18 s rồi bắn 8 viên to theo 8 hướng, tốc độ 18, tầm 12 đơn vị, 0,75× mỗi viên. |
 | Tide Grapple | Rương thưởng Raid `room_13` (Coral Valley) | 150 | 5 s | Tầm 10 đơn vị, 4,5× khi móc chạm. Kéo quái nhỏ và choáng 1 s. Kéo Foxy tới cách boss, địch lớn hoặc địa hình 1 đơn vị. Móc trúng vật phá được có tối đa `prop_break_max_hp` (10) HP (san hô, đá, gỗ, cọ, rương) thì vật vỡ ngay, không kéo; vật bền hơn như lửa trại, thuyền xử lý như trước. Cọc neo (`grapple_post.tscn`) là địa hình móc được, dùng để vượt vực ở các [phòng kỳ quan](../../world/coral_valley_wonder_rooms.md) và là chìa khóa giữa map Coral Valley ([tiến trình](../../systems/coral_valley_progression.md)). |
 | Glacial Spikes | Borelis | 125 | 7 s | Vận 0,28 s. Chốt hướng nhìn lúc nhấn, chông mọc từ gần ra xa theo ba hàng 1–2–3, cách nhau 0,12 s. Mỗi chông kiểm tra va chạm với hurtbox mục tiêu ngay lúc trồi lên. Mỗi mục tiêu nhận 2,25× một lần, quái thường choáng 1 s. |
 | Meteor Strike | Cinderclaw | 250 | 10 s | Vận 0,38 s, ba thiên thạch 3× mỗi viên. Vùng lửa tồn tại 3 s, mỗi giây gây Bleed bằng 3% HP tối đa. Các vùng giao nhau dùng chung một tick cho mỗi mục tiêu. |
@@ -251,22 +257,22 @@ Player sở hữu khóa vận theo effect để một effect kết thúc chỉ t
 
 | Charm | Acquisition | Business effect |
 | --- | --- | --- |
-| Gale Pace | Merchant/enemy drop 10% | Movement speed x1,2; max SP -100. |
-| Turtle Shell | Merchant/enemy drop 10% | Max HP +2; movement speed x0,85. |
-| Endurance Vessel | Merchant/enemy drop 10% | Max SP +150; max HP -2. |
+| Gale Pace | Silas | Movement speed x1,2; max SP -100. |
+| Turtle Shell | Silas | Max HP +2; movement speed x0,85. |
+| Endurance Vessel | Silas | Max SP +150; max HP -2. |
 
 ### 9.3 Passive event/condition
 
 | Charm | Acquisition | Business effect |
 | --- | --- | --- |
-| Life Steal | Merchant/enemy drop 10% | Hit normal attack hợp lệ thứ 12 hồi 1 HP; không vượt max HP. |
-| Double Strike | Merchant/enemy drop 10% | Hit normal attack hợp lệ thứ 4 roll 50% để nhân đôi damage. |
-| Chaos Collector | Merchant/enemy drop 25% | Mỗi normal attack gây damage thực tế cộng 2 CP. |
-| Backstabber | Merchant/enemy drop 10% | Melee normal attack từ nửa sau hướng nhìn của target gây 150% damage. Không áp dụng cho ranged hoặc skill. |
-| Crimson Band | Silas / quái 10% | Đòn thường lên quái hoặc boss gây Bleed 0,5 HP mỗi giây trong 3 nhịp; cỏ và vật phá được không chảy máu. Đánh tiếp làm mới số nhịp và giữ thời điểm tick kế tiếp. |
-| Skull Cracker | Silas / quái 10% | Đòn thường thứ tư gây sát thương lên cùng một quái giữ nguyên frame và choáng 0,6 s. Boss miễn choáng. |
-| Momentum Strike | Silas / quái 10% | Hoàn thành dash nạp ×1,5 cho toàn bộ đòn thường kế tiếp. Tiêu lượt khi phát đòn kể cả hụt. |
-| Fortune Leaf | Silas / quái tinh anh 25% | Nhân xác suất rơi vật phẩm của quái với 1,10, tối đa 100%. Vàng, ghi chú và thưởng boss giữ luật riêng. |
+| Life Steal | Silas | Hit normal attack hợp lệ thứ 12 hồi 1 HP; không vượt max HP. |
+| Double Strike | Silas | Hit normal attack hợp lệ thứ 4 roll 50% để nhân đôi damage. |
+| Chaos Collector | Silas | Mỗi normal attack gây damage thực tế cộng 2 CP. |
+| Backstabber | Silas | Melee normal attack từ nửa sau hướng nhìn của target gây 150% damage. Không áp dụng cho ranged hoặc skill. |
+| Crimson Band | Silas | Đòn thường lên quái hoặc boss gây Bleed 0,5 HP mỗi giây trong 3 nhịp; cỏ và vật phá được không chảy máu. Đánh tiếp làm mới số nhịp và giữ thời điểm tick kế tiếp. |
+| Skull Cracker | Silas | Đòn thường thứ tư gây sát thương lên cùng một quái giữ nguyên frame và choáng 0,6 s. Boss miễn choáng. |
+| Momentum Strike | Silas | Hoàn thành dash nạp ×1,5 cho toàn bộ đòn thường kế tiếp. Tiêu lượt khi phát đòn kể cả hụt. |
+| Fortune Leaf | Silas | Nhân xác suất rơi vật phẩm của quái với 1,10, tối đa 100%. Vàng, ghi chú và thưởng boss giữ luật riêng. |
 
 ## 10. Acquisition
 
@@ -276,7 +282,7 @@ Fixed reward dùng definition có nguồn `fixed_boss_reward`. Glacial Spikes, M
 
 Các prototype cũ chưa có nguồn nhận đã chốt (Abyssal Whirlpool nay đã có nguồn cố định ở `room_16`; Dead Man's Anchor chờ một phòng thưởng) là playable với `drop_chance = 0`: nhặt được từ
 pickup đặt sẵn, không tự rơi. Adrenaline Surge đã bị bỏ khỏi game (data, item, icon, effect).
-Anchor đặt ấn tốn 300 SP, HUD hiện phím gọi về trong 5 s. Hồi chiêu 8 s từ lúc gọi về hoặc hết hạn. Whirlpool vận 1,5 s, hút mọi quái thường trong bán kính 6 về tâm (3 → 9 đơn vị/s, mạnh dần, dừng cách tâm 0,7), rồi nổ 3,75× trong bán kính 3,5; tốn 300 SP, hồi 8 s. Vụ nổ phá thẳng vật phá được có tối đa `prop_break_max_hp` (10) HP trong bán kính nổ (san hô, đá, gỗ, cọ, rương); vật bền hơn (lửa trại, thuyền) chỉ nhận sát thương. Vật phá được có tối đa `prop_break_max_hp` HP cũng bị hút về tâm cùng quái (tạm tắt va chạm chắn đường, chỉ trượt trên mặt đất nên không rơi xuống biển); vật bền hơn đứng yên. Salute giữ chân và tiêu 100 SP/s, nhả phím hoặc cạn SP thì nổ 1,5× và bắt đầu hồi 6 s. Death Bloom nổ sau 0,32 s khi hạ quái bằng đòn thường, gây 1,5 HP cho địch trong bán kính 3; không gây sát thương cho Foxy. Shadow Renment để bóng ở điểm bắt đầu dash, nổ 2,25× sau 0,5 s trong bán kính 3. Cả hai hiện chữ `BLOOM` / `SHADOW` trên ô HUD khi đặt, và dùng `CharmBlastVfx` (`gameplay/charms/active/charm_blast_vfx.gd`): vòng trên đất đúng bằng bán kính nổ, lấp dần từ tâm theo thời gian chờ và nhấp nháy nhanh dần; Shadow có bóng Foxy run rẩy trên vũng khói tím rồi vỡ thành mảnh, Bloom có bông hoa nở dần rồi bung cánh. Phần sát thương vẫn ở `DelayedBlastCharm`. Hai passive này đã là Charm chính thức: nguồn `merchant_or_enemy_drop`, `drop_chance = 0,1`, rơi từ quái như các passive thường và bán ở Silas giá 150 (con số tạm, chưa có trên Sheet).
+Anchor đặt ấn tốn 300 SP, HUD hiện phím gọi về trong 5 s. Hồi chiêu 8 s từ lúc gọi về hoặc hết hạn. Whirlpool vận 1,5 s, hút mọi quái thường trong bán kính 6 về tâm (3 → 9 đơn vị/s, mạnh dần, dừng cách tâm 0,7), rồi nổ 3,75× trong bán kính 3,5; tốn 300 SP, hồi 8 s. Vụ nổ phá thẳng vật phá được có tối đa `prop_break_max_hp` (10) HP trong bán kính nổ (san hô, đá, gỗ, cọ, rương); vật bền hơn (lửa trại, thuyền) chỉ nhận sát thương. Vật phá được có tối đa `prop_break_max_hp` HP cũng bị hút về tâm cùng quái (tạm tắt va chạm chắn đường, chỉ trượt trên mặt đất nên không rơi xuống biển); vật bền hơn đứng yên. Salute giữ chân và tiêu 100 SP/s, nhả phím hoặc cạn SP thì nổ 1,5× và bắt đầu hồi 6 s. Death Bloom nổ sau 0,32 s khi hạ quái bằng đòn thường, gây 1,5 HP cho địch trong bán kính 3; không gây sát thương cho Foxy. Shadow Renment để bóng ở điểm bắt đầu dash, nổ 2,25× sau 0,5 s trong bán kính 3. Cả hai hiện chữ `BLOOM` / `SHADOW` trên ô HUD khi đặt, và dùng `CharmBlastVfx` (`gameplay/charms/active/charm_blast_vfx.gd`): vòng trên đất đúng bằng bán kính nổ, lấp dần từ tâm theo thời gian chờ và nhấp nháy nhanh dần; Shadow có bóng Foxy run rẩy trên vũng khói tím rồi vỡ thành mảnh, Bloom có bông hoa nở dần rồi bung cánh. Phần sát thương vẫn ở `DelayedBlastCharm`. Hai passive này đã là Charm chính thức: nguồn `shop`, `drop_chance = 0`; Silas: 150 (con số tạm, chưa có trên Sheet).
 
 **Vật phẩm đặc biệt từ rương** (Charm, bản vẽ vũ khí, vật phẩm nhiệm vụ như chìa khóa; không
 gồm ghi chú) có kiểu văng riêng, áp dụng cho mọi `TreasureChest`, kể cả rương boss. Chúng chờ
@@ -291,7 +297,7 @@ trong `treasure_chest.gd`.
 Shop pool hiện chỉ nhận Passive Charm thỏa tất cả điều kiện:
 
 - data hợp lệ và effect scene tồn tại;
-- acquisition source là `shop` hoặc `merchant_or_enemy_drop`;
+- acquisition source là `shop`;
 - chưa owned, trừ khi caller chủ động yêu cầu gồm cả owned.
 
 Placeholder, Active Charm và data invalid không được xuất hiện trong pool. Random offer sử dụng
@@ -368,10 +374,10 @@ Nó chỉ phục vụ gameplay verification, không phải flow sản phẩm.
 
 ## 14. Dependency và giới hạn hiện tại
 
-- Silas bán các passive mới bằng `MerchantTransactionService`. Mua charm mở ownership một lần. Fortune Leaf chỉ rơi từ quái tinh anh.
-- Quái không rơi charm trong phòng có `enemy_charm_drops = false` (`BaseRoom`, nhóm Loot). Ba
-  scene phòng gốc của Coral Valley tắt cờ này, nên quái Coral Valley không rơi charm; vật phẩm,
-  vàng, ghi chú và thưởng boss vẫn rơi như cũ.
+- Silas bán charm bằng `MerchantTransactionService`. Mua charm mở ownership một lần.
+  Fortune Leaf nhận qua Silas.
+- Quái thường và elite không rơi charm ở mọi map. EnemyBase không có charm loot và từ chối
+  item có charm trong loot thường. Nguyên liệu, vàng, ghi chú và rương thưởng boss giữ nguyên.
 - Snapshot lưu ownership và loadout của charm playable. Prototype chỉ dùng qua debug.
 - Khi chuyển scene, `PlayerSceneState` mang nguyên ownership và loadout sang Foxy mới. Ở bản
   debug, charm prototype đã cấp/equip bằng công cụ debug cũng được giữ lại

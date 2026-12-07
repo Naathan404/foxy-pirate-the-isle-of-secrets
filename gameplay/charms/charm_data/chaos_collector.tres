@@ -11,8 +11,7 @@ display_name = "Chaos Collector"
 description = "Confirmed normal attacks grant 2 Chaos."
 sprite = ExtResource("3_icon")
 effect_scene = ExtResource("2_effect")
-acquisition_source = &"merchant_or_enemy_drop"
-drop_chance = 0.25
+drop_chance = 0.0
 tags = Array[StringName]([&"passive", &"damage_dealt", &"normal_attack", &"chaos"])
 effect_params = {
 "chaos_per_hit": 2.0

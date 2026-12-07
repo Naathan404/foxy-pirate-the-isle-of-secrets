@@ -14,6 +14,10 @@ const CHARM_HIGHLIGHT := Color("ff4d6d")
 const UNIQUE_HIGHLIGHT := Color("ffc23d")
 ## Ignore faint export pixels that are also discarded by the pickup sprite's alpha cut.
 const ICON_BOUNDS_ALPHA_THRESHOLD := 0.5
+## The icon is shrunk by this factor before its outline is traced. Tracing a full 1254 px icon
+## took 100-200 ms the first time each item dropped; the box it yields is off by at most this
+## many pixels, which does not change how the icon is sized in the world.
+const ICON_BOUNDS_DOWNSCALE := 8
 
 static var _icon_bounds: Dictionary[Texture2D, Rect2i] = {}
 
@@ -126,18 +130,28 @@ func _measure_icon_bounds(texture: Texture2D) -> Rect2i:
 		return full_rect
 	if image.is_compressed():
 		image.decompress()
+	var small_size := Vector2i(
+		maxi(1, image.get_width() / ICON_BOUNDS_DOWNSCALE),
+		maxi(1, image.get_height() / ICON_BOUNDS_DOWNSCALE)
+	)
+	image.resize(small_size.x, small_size.y, Image.INTERPOLATE_NEAREST)
 	var mask := BitMap.new()
 	mask.create_from_image_alpha(image, ICON_BOUNDS_ALPHA_THRESHOLD)
 	var bounds := Rect2i()
 	var found := false
-	for polygon in mask.opaque_to_polygons(full_rect, 0.0):
+	for polygon in mask.opaque_to_polygons(Rect2i(Vector2i.ZERO, small_size), 0.0):
 		for point in polygon:
 			if not found:
 				bounds.position = Vector2i(point)
 				found = true
 			else:
 				bounds = bounds.expand(Vector2i(point))
-	return bounds if bounds.has_area() else full_rect
+	if not bounds.has_area():
+		return full_rect
+	var scaled := Rect2i(
+		bounds.position * ICON_BOUNDS_DOWNSCALE, bounds.size * ICON_BOUNDS_DOWNSCALE
+	)
+	return scaled.intersection(full_rect)
 
 
 func _start_idle_animation() -> void:

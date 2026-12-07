@@ -1,26 +1,116 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://gameplay/buildings/repair_effect.gd" id="script"]
+[ext_resource type="Script" path="res://gameplay/buildings/repair_fragments.gd" id="fragments"]
+[ext_resource type="Shader" path="res://gameplay/buildings/completion_glow.gdshader" id="glow_shader"]
 
 [sub_resource type="StandardMaterial3D" id="wood"]
 shading_mode = 0
 albedo_color = Color(0.55, 0.35, 0.18, 1)
 
-[sub_resource type="BoxMesh" id="wood_mesh"]
+[sub_resource type="PrismMesh" id="wood_mesh"]
 material = SubResource("wood")
-size = Vector3(0.09, 0.13, 0.05)
+size = Vector3(0.045, 0.08, 0.03)
 
-[sub_resource type="StandardMaterial3D" id="gold"]
+[sub_resource type="Gradient" id="soft_dot_gradient"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="soft_dot"]
+gradient = SubResource("soft_dot_gradient")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="spark_material"]
+transparency = 1
+blend_mode = 1
 shading_mode = 0
-albedo_color = Color(1.0, 0.78, 0.32, 1)
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("soft_dot")
+billboard_mode = 1
+billboard_keep_scale = true
 
-[sub_resource type="BoxMesh" id="gold_mesh"]
-material = SubResource("gold")
-size = Vector3(0.07, 0.16, 0.07)
+[sub_resource type="StandardMaterial3D" id="dust_material"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("soft_dot")
+billboard_mode = 1
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="particle_quad"]
+material = SubResource("spark_material")
+size = Vector2(0.14, 0.14)
+
+[sub_resource type="QuadMesh" id="dust_quad"]
+material = SubResource("dust_material")
+size = Vector2(0.45, 0.45)
+
+[sub_resource type="Gradient" id="spark_ramp"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(1, 0.95, 0.7, 1, 1, 0.72, 0.25, 0.85, 1, 0.5, 0.15, 0)
+
+[sub_resource type="Gradient" id="dust_ramp"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.82, 0.7, 0.52, 0.55, 0.7, 0.58, 0.42, 0)
+
+[sub_resource type="Curve" id="shrink_curve"]
+_limits = [0.0, 1.0, 0.0, 1.0]
+_data = [Vector2(0, 1), 0.0, -1.0, 0, 0, Vector2(1, 0), -1.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="puff_curve"]
+_limits = [0.0, 1.0, 0.0, 1.0]
+_data = [Vector2(0, 0.35), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="ShaderMaterial" id="ring_material"]
+shader = ExtResource("glow_shader")
+shader_parameter/glow_color = Color(1, 0.78, 0.32, 1)
+shader_parameter/intensity = 1.6
+shader_parameter/upright = false
+
+[sub_resource type="QuadMesh" id="ring_mesh"]
+size = Vector2(4.4, 4.4)
+orientation = 1
+
+[sub_resource type="ShaderMaterial" id="pillar_material"]
+shader = ExtResource("glow_shader")
+shader_parameter/glow_color = Color(1, 0.82, 0.4, 1)
+shader_parameter/intensity = 2.4
+shader_parameter/upright = true
+
+[sub_resource type="QuadMesh" id="pillar_mesh"]
+size = Vector2(1.8, 4.5)
 
 [node name="RepairEffect" type="Node3D"]
 process_mode = 3
 script = ExtResource("script")
+
+[node name="Fragments" type="Node3D" parent="."]
+script = ExtResource("fragments")
+
+[node name="Light" type="OmniLight3D" parent="."]
+position = Vector3(0, 1.2, 0.6)
+light_color = Color(1, 0.78, 0.32, 1)
+light_energy = 0.0
+omni_range = 7.0
+
+[node name="CompletionRing" type="MeshInstance3D" parent="."]
+visible = false
+position = Vector3(0, 0.08, 0)
+material_override = SubResource("ring_material")
+cast_shadow = 0
+mesh = SubResource("ring_mesh")
+
+[node name="LightPillar" type="MeshInstance3D" parent="."]
+visible = false
+position = Vector3(0, 2.25, 0)
+material_override = SubResource("pillar_material")
+cast_shadow = 0
+mesh = SubResource("pillar_mesh")
 
 [node name="Sound" type="AudioStreamPlayer3D" parent="."]
 position = Vector3(0, 0.7, 0.4)
@@ -45,13 +135,34 @@ initial_velocity_max = 3
 angular_velocity_max = 200.0
 mesh = SubResource("wood_mesh")
 
+[node name="Dust" type="CPUParticles3D" parent="."]
+position = Vector3(0, 0.12, 0.5)
+emitting = false
+amount = 12
+lifetime = 0.7
+one_shot = true
+explosiveness = 0.9
+mesh = SubResource("dust_quad")
+emission_shape = 3
+emission_box_extents = Vector3(0.9, 0.03, 0.2)
+direction = Vector3(0, 1, 0.4)
+spread = 40.0
+gravity = Vector3(0, 0.2, 0)
+initial_velocity_min = 0.3
+initial_velocity_max = 0.9
+damping_min = 1.0
+damping_max = 1.5
+scale_amount_curve = SubResource("puff_curve")
+color_ramp = SubResource("dust_ramp")
+
 [node name="Sparks" type="CPUParticles3D" parent="."]
 position = Vector3(0, 0.7, 0.4)
 emitting = false
-amount = 32
+amount = 24
 lifetime = 0.8
 one_shot = true
 explosiveness = 0.95
+mesh = SubResource("particle_quad")
 emission_shape = 3
 emission_box_extents = Vector3(0.8, 0.4, 0.3)
 direction = Vector3(0, 1, 0)
@@ -59,5 +170,24 @@ spread = 58.0
 gravity = Vector3(0, -7, 0)
 initial_velocity_min = 1.5
 initial_velocity_max = 4.8
-angular_velocity_max = 200.0
-mesh = SubResource("gold_mesh")
+scale_amount_curve = SubResource("shrink_curve")
+color_ramp = SubResource("spark_ramp")
+
+[node name="Motes" type="CPUParticles3D" parent="."]
+position = Vector3(0, 0.3, 0.4)
+emitting = false
+amount = 20
+lifetime = 1.6
+one_shot = true
+explosiveness = 0.35
+mesh = SubResource("particle_quad")
+emission_shape = 3
+emission_box_extents = Vector3(1.1, 0.1, 0.4)
+direction = Vector3(0, 1, 0)
+spread = 12.0
+gravity = Vector3(0, 0.6, 0)
+initial_velocity_min = 0.4
+initial_velocity_max = 1.1
+scale_amount_min = 0.5
+scale_amount_curve = SubResource("shrink_curve")
+color_ramp = SubResource("spark_ramp")
