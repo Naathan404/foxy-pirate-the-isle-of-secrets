@@ -22,6 +22,8 @@ var _gravity: float
 var _lifetime: float
 var _elapsed: float = 0.0
 var _fade_start: float
+var _material: StandardMaterial3D
+var _tint: Color
 
 
 func _ready() -> void:
@@ -78,6 +80,10 @@ func burst_from_sprite(source: Sprite3D, settings: FragmentSettings) -> void:
 	var texture_origin := atlas.region.position if atlas != null else Vector2.ZERO
 	var texture_size := Vector2i(material.albedo_texture.get_size())
 	material.albedo_color = source.modulate
+	# Pieces fade together, so the shared material carries the fade. A per-instance
+	# `transparency` would compile another shader variant the first time a piece fades.
+	_material = material
+	_tint = source.modulate
 	for index in settings.count:
 		var center := centers[randi() % centers.size()]
 		var diameter := (
@@ -246,4 +252,5 @@ func _process(delta: float) -> void:
 			- Vector3.UP * (0.5 * _gravity * _elapsed * _elapsed)
 		)
 		_pieces[index].rotation.z += _spins[index] * delta
-		_pieces[index].transparency = 1.0 - fade
+	if _material != null:
+		_material.albedo_color = Color(_tint, _tint.a * fade)

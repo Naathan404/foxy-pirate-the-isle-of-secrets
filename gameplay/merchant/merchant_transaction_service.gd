@@ -20,15 +20,19 @@ func _init(merchant_catalog: MerchantCatalog = null) -> void:
 	catalog = merchant_catalog
 
 
+## Zero quantity uses the offer's default. Explicit quantities count items for quantity-priced
+## offers, and bundles for all other offers.
 func purchase(
 	offer_id: StringName,
 	inventory: Inventory,
 	wallet: GoldWallet,
 	weapons: WeaponController,
-	quantity: int = 1,
+	quantity: int = 0,
 	charms: CharmRegistry = null
 ) -> Result:
 	var offer := _get_buy_offer(offer_id)
+	if offer != null and quantity == 0:
+		quantity = offer.get_default_buy_quantity()
 	if offer == null or wallet == null or quantity < 1 or quantity > 99:
 		return Result.INVALID_OFFER
 
@@ -73,8 +77,8 @@ func _purchase_item(
 ) -> Result:
 	if inventory == null or offer.item == null:
 		return Result.INVALID_OFFER
-	var price := offer.buy_price * quantity
-	var amount := offer.trade_amount * quantity
+	var price := offer.get_buy_price(quantity)
+	var amount := offer.get_buy_amount(quantity)
 	if not wallet.can_afford(price):
 		return Result.INSUFFICIENT_GOLD
 	if not inventory.can_add_item(offer.item, amount):

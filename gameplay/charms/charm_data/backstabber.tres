@@ -15,8 +15,7 @@ effect_scene = ExtResource("2_effect")
 resource_cost = null
 cooldown_seconds = null
 proc_chance = null
-acquisition_source = &"merchant_or_enemy_drop"
-drop_chance = 0.1
+drop_chance = 0.0
 tags = Array[StringName]([&"passive", &"outgoing_damage", &"normal_attack", &"melee", &"positional"])
 effect_params = {
 "behind_dot_threshold": 0.0,

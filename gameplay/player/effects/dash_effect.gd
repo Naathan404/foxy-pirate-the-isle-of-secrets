@@ -49,6 +49,14 @@ func _ready() -> void:
 	set_process(false)
 
 
+## Hidden meshes whose shaders only compile when first shown; the loading screen draws them once.
+func get_warmup_meshes() -> Array[MeshInstance3D]:
+	var meshes: Array[MeshInstance3D] = []
+	meshes.append_array(_rings)
+	meshes.append_array(_streaks)
+	return meshes
+
+
 func _create_burst_effects() -> void:
 	var mesh := TorusMesh.new()
 	mesh.inner_radius = 0.82

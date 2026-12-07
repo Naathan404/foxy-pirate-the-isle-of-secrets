@@ -8,7 +8,9 @@ thao tác bị tạm ngắt để xử lý phản ứng Hit.
 
 - Nhấn **F2** khi chạy bằng Godot Editor để bật/tắt bảng công cụ bên phải. Bảng chạy
   được cả khi game tạm dừng, không tự dừng trận đấu và tự dọn nhóm khi đổi scene.
-- Nhóm Player chứa `Grant All Charms`, `Grant All Weapons` đặt cạnh nhau và tên scene.
+- Nhóm Player chứa `Grant All Charms`, `Grant All Weapons`, `+1000 Gold` và tên scene.
+  Mỗi lần bấm `+1000 Gold` cộng 1000 vàng vào ví hiện tại, cập nhật HUD qua signal của ví;
+  không tự ghi save. Số vàng được lưu theo luồng lưu game thông thường.
   Nhóm Boss chứa chuyển phase, stagger, defeat và thông tin combat.
 - Mục Inventory cho tìm item bằng tên/ID, chọn số lượng và `Add Item`; `Clear Inventory`
   làm rỗng túi. Các thao tác tuân theo giới hạn stack, số ô và dung lượng bình thuốc,

@@ -35,7 +35,7 @@ const SOURCE_NOTES: Dictionary[String, String] = {
 	SOURCE_SIGHTED: "Foxy picked up this trail at %s.",
 	SOURCE_REMEMBERED: "Foxy remembers passing %s.",
 	SOURCE_HEARD: "Silas told Foxy about it.",
-	SOURCE_FOUND: "Foxy got hold of the pearl before hearing of it.",
+	SOURCE_FOUND: "Foxy got hold of it before hearing of it.",
 }
 
 var _elapsed_seconds := 0.0

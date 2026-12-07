@@ -2,6 +2,7 @@ extends CanvasLayer
 ## The objective card at the top right. News (a new or finished quest, another pearl, a rest
 ## or a loaded game) opens it for a few seconds, then it folds to one line naming the quest
 ## being followed. It waits out title cards, dialogue and menus, so it never stacks on them.
+## Hovering the card reopens the tracked objective without taking mouse input from gameplay.
 
 const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
 const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
@@ -33,6 +34,7 @@ const REMINDER_HEADER := "CURRENT OBJECTIVE"
 ## Pending news, oldest first: {"header": String, "quest": StoryQuest, "done": bool}.
 var _news: Array[Dictionary] = []
 var _open_seconds := 0.0
+var _hovered := false
 ## World cycle last seen, as "registry:cycle"; a load brings a new registry.
 var _world := ""
 var _panel: PanelContainer
@@ -65,6 +67,7 @@ func _process(delta: float) -> void:
 	)
 	_panel.visible = _panel.modulate.a > 0.0
 	if not visible_now:
+		_hovered = false
 		return
 	# A rest, a death and a loaded game all start a new world cycle: say where we were.
 	var states: RoomStateRegistry = session.room_states
@@ -75,6 +78,16 @@ func _process(delta: float) -> void:
 		# A reveal already queued says more than a reminder would.
 		if _news.is_empty():
 			_add_news(REMINDER_HEADER, _quests.get_tracked(), false)
+	var tracked: StoryQuest = _quests.get_tracked()
+	var hovered := (
+		tracked != null and _panel.get_global_rect().has_point(_panel.get_global_mouse_position())
+	)
+	if hovered:
+		if not _hovered:
+			_show_news({"header": REMINDER_HEADER, "quest": tracked, "done": false})
+		_hovered = true
+		return
+	_hovered = false
 	if _open_seconds > 0.0:
 		_open_seconds -= delta
 		if _open_seconds <= 0.0:
@@ -101,6 +114,7 @@ func _can_show(session: Node) -> bool:
 func _on_reset() -> void:
 	_news.clear()
 	_open_seconds = 0.0
+	_hovered = false
 
 
 func _on_revealed(quest: StoryQuest) -> void:

@@ -43,15 +43,17 @@ var _opening := 0.0
 ## Shows a card under `host`; it waits for a card already on screen to leave first.
 static func announce(
 	host: Node, card_title: String, card_subtitle: String, card_accent: Color, victory: bool = false
-) -> void:
+) -> CanvasLayer:
 	if not is_instance_valid(host) or not host.is_inside_tree() or card_title.is_empty():
-		return
+		return null
 	var banner := (load("res://ui/room_banner/room_banner.gd") as GDScript).new() as CanvasLayer
 	banner.title = card_title
 	banner.subtitle = card_subtitle
 	banner.accent = card_accent
 	banner.celebrates = victory
+	banner.process_mode = Node.PROCESS_MODE_ALWAYS
 	host.add_child(banner)
+	return banner
 
 
 func _ready() -> void:

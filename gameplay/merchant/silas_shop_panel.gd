@@ -81,7 +81,7 @@ var _wallet: GoldWallet
 var _current_tab: Tab = Tab.BUY
 var _selected_offer_id: StringName = &""
 var _selected_item_id: String = ""
-var _quantity: int = MIN_TRADE_QUANTITY
+var _quantity: int = 0
 var _sell_entries: Array[SellEntry] = []
 var _slot_uis: Array[SilasShopSlot] = []
 var _feedback_text: String = ""
@@ -216,7 +216,7 @@ func open_for(player: Player, catalog: MerchantCatalog) -> bool:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_selected_offer_id = &""
 	_selected_item_id = ""
-	_quantity = MIN_TRADE_QUANTITY
+	_quantity = 0
 	_next_trade_msec = 0
 	shipment_stamp.present(false)
 	_set_feedback("")
@@ -257,7 +257,7 @@ func update_stock(stock: MerchantCatalog) -> void:
 		return
 	_catalog = _visit_prices(stock)
 	_service = MerchantTransactionService.new(_catalog)
-	_quantity = MIN_TRADE_QUANTITY
+	_quantity = 0
 	_set_feedback("")
 	_set_tab(Tab.BUY)
 
@@ -280,7 +280,7 @@ func _set_tab(tab: Tab) -> void:
 	_current_tab = tab
 	if tab == Tab.SELL:
 		shipment_stamp.present(false)
-	_quantity = MIN_TRADE_QUANTITY
+	_quantity = 0
 	_set_feedback("")
 	_refresh_tabs(changed and visible and not _is_closing)
 	_refresh()
@@ -319,6 +319,7 @@ func _rebuild_grid() -> void:
 		var offers := _catalog.get_buy_offers()
 		if _find_buy_offer(_selected_offer_id) == null:
 			_selected_offer_id = offers[0].offer_id if not offers.is_empty() else &""
+			_quantity = 0
 		for offer: MerchantOffer in offers:
 			var slot := _add_slot()
 			slot.present(offer.get_icon(), offer.trade_amount, offer.buy_price, _buy_state(offer))
@@ -394,7 +395,7 @@ func _select_sell_item(item_id: String) -> void:
 
 
 func _on_selection_changed() -> void:
-	_quantity = MIN_TRADE_QUANTITY
+	_quantity = 0
 	_set_feedback("")
 	_update_slot_selection()
 	_refresh_details()
@@ -443,14 +444,15 @@ func _show_buy_details(offer: MerchantOffer) -> void:
 	_set_description(offer.weapon.description if is_weapon else _item_description(offer.item))
 	_set_effect(_offer_effect(offer))
 
+	_quantity = offer.get_default_buy_quantity() if _quantity == 0 else _quantity
 	var maximum := MIN_TRADE_QUANTITY if unique_purchase else _max_buy_quantity(offer)
 	_quantity = clampi(_quantity, MIN_TRADE_QUANTITY, maxi(MIN_TRADE_QUANTITY, maximum))
 	_trade_row.show()
 	_quantity_box.visible = not unique_purchase
 	_update_quantity_buttons(maximum)
-	var total := offer.buy_price * _quantity
+	var total := offer.get_buy_price(_quantity)
 	_total_label.text = InventoryMenuFormat.grouped(total)
-	_unit_label.text = _unit_text(offer.buy_price, offer.trade_amount)
+	_unit_label.text = _unit_text(offer.get_buy_price(1), offer.get_buy_amount(1))
 	_total_label.add_theme_color_override(
 		"font_color", unaffordable_total_color if not _wallet.can_afford(total) else total_color
 	)
@@ -571,20 +573,18 @@ func _change_quantity(change: int) -> void:
 func _max_buy_quantity(offer: MerchantOffer) -> int:
 	if offer.buy_price <= 0 or offer.item == null:
 		return MIN_TRADE_QUANTITY
-	var affordable := floori(float(_wallet.get_balance()) / float(offer.buy_price))
-	var room := floori(
-		float(_inventory.get_available_space(offer.item)) / float(offer.trade_amount)
+	return offer.get_max_buy_quantity(
+		_wallet.get_balance(), _inventory.get_available_space(offer.item), MAX_TRADE_QUANTITY
 	)
-	return clampi(mini(affordable, room), MIN_TRADE_QUANTITY, MAX_TRADE_QUANTITY)
 
 
 func _buy_block_reason(offer: MerchantOffer) -> String:
 	if (
 		not offer.is_unique_purchase()
-		and not _inventory.can_add_item(offer.item, offer.trade_amount * _quantity)
+		and not _inventory.can_add_item(offer.item, offer.get_buy_amount(_quantity))
 	):
 		return _no_room_reason(offer.item)
-	var price := offer.buy_price * _quantity
+	var price := offer.get_buy_price(_quantity)
 	if not _wallet.can_afford(price):
 		return "Need %s more gold." % InventoryMenuFormat.grouped(price - _wallet.get_balance())
 	return ""
@@ -646,14 +646,14 @@ func _finish_trade(
 	was_purchase: bool,
 	quantity: int
 ) -> void:
-	_quantity = MIN_TRADE_QUANTITY
+	_quantity = 0
 	if result != MerchantTransactionService.Result.SUCCESS:
 		_set_feedback(REFUSAL_MARK + _service.get_result_message(result), refusal_color)
 		_refresh()
 		InventoryMenuFx.shake(action_button)
 		return
-	var amount := offer.trade_amount * quantity
-	var gold := (offer.buy_price if was_purchase else offer.sell_price) * quantity
+	var amount := offer.get_buy_amount(quantity) if was_purchase else offer.trade_amount * quantity
+	var gold := offer.get_buy_price(quantity) if was_purchase else offer.sell_price * quantity
 	_set_feedback(
 		(
 			SUCCESS_MARK
@@ -723,7 +723,7 @@ func _receive_text(offer: MerchantOffer) -> String:
 		return "Goes to your weapons. Equip it from the Inventory."
 	if offer.item.charm != null:
 		return "Equip it from the Charms tab."
-	return "You receive %d %s." % [offer.trade_amount * _quantity, offer.get_display_name()]
+	return "You receive %d %s." % [offer.get_buy_amount(_quantity), offer.get_display_name()]
 
 
 func _unit_text(price: int, trade_amount: int) -> String:
@@ -959,7 +959,7 @@ func _finish_close() -> void:
 	_sell_entries.clear()
 	_selected_offer_id = &""
 	_selected_item_id = ""
-	_quantity = MIN_TRADE_QUANTITY
+	_quantity = 0
 	_set_feedback("")
 	shop_closed.emit()
 

@@ -3,10 +3,14 @@ extends Node3D
 
 const MENU: PackedScene = preload("res://gameplay/buildings/building_menu.tscn")
 const ART_SHADER: Shader = preload("res://world/effects/camera_facing_art.gdshader")
+const GROUND_SHADOW_SHADER: Shader = preload(
+	"res://world/objects/destructible_ground_shadow.gdshader"
+)
 const BUILT_FRAME := 1
 const RUINED_FRAME := 0
 const REACH_MARGIN_METERS := Vector3(4.0, 1.0, 4.0)
 const PROMPT_CLEARANCE_METERS := 0.45
+const SHADOW_BOUNDS_MARGIN_METERS := 0.1
 
 @export var definition: BuildingDefinition
 @export var artwork: Texture2D
@@ -15,10 +19,15 @@ const PROMPT_CLEARANCE_METERS := 0.45
 @export var destinations: Array[BuildingDefinition] = []
 ## A rebuilt checkpoint can always send the player home, including before the Hub pad is paid.
 @export var return_to_hub := false
+@export_group("Ground Shadow")
+@export var shadow_offset_per_meter := Vector2(0.8, -0.6)
+@export var shadow_color := Color(0.04, 0.05, 0.08, 0.6)
 
 var _menu: BuildingMenu
+var _player: Player
 var _busy := false
 var _previous_mouse_mode: Input.MouseMode
+var _shadow_material: ShaderMaterial
 
 @onready var _session := get_node("/root/GameManager")
 @onready var _art: Sprite3D = $Art
@@ -37,7 +46,9 @@ func _ready() -> void:
 	material.shader = ART_SHADER
 	material.set_shader_parameter("sprite_texture", artwork)
 	material.set_shader_parameter("billboard", true)
+	material.set_shader_parameter("sort_at_foot", true)
 	_art.material_override = material
+	_configure_ground_shadow()
 	var body := BoxShape3D.new()
 	body.size = Vector3(footprint_meters.x, height_meters, footprint_meters.y)
 	_body_shape.shape = body
@@ -65,9 +76,10 @@ func _inspect(player: Player) -> void:
 		return
 	if not _session.enter_facility_menu():
 		return
+	_player = player
 	_previous_mouse_mode = Input.mouse_mode
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	_reach.set_interaction_enabled(false)
+	_reach.hide_prompt_immediately()
 	_menu = MENU.instantiate() as BuildingMenu
 	add_child(_menu)
 	_menu.close_requested.connect(_close)
@@ -91,8 +103,11 @@ func _repair() -> void:
 	_busy = true
 	if definition.repair(_session):
 		_menu.hide()
-		await _fx.play(_art, _show_state)
-		_menu.show()
+		await _fx.play(_art, _show_state, definition.title, _player)
+		# The finished building is shown, not its menu: the player returns to the room.
+		_busy = false
+		_close()
+		return
 	_busy = false
 	_present()
 
@@ -126,6 +141,7 @@ func _close() -> void:
 	_menu.hide()
 	_menu.queue_free()
 	_menu = null
+	_player = null
 	Input.mouse_mode = _previous_mouse_mode
 	_reach.set_interaction_enabled(true)
 	_session.exit_facility_menu()
@@ -133,9 +149,42 @@ func _close() -> void:
 
 func _show_state() -> void:
 	_art.frame = BUILT_FRAME if definition.is_restored(_session) else RUINED_FRAME
+	_shadow_material.set_shader_parameter(
+		"frame_uv", Vector4(float(_art.frame) / _art.hframes, 0.0, 1.0 / _art.hframes, 1.0)
+	)
+
+
+func _configure_ground_shadow() -> void:
+	# Shadow maps billboard toward the light instead of the camera, detaching the silhouette.
+	_art.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var frame_pixels := Vector2(artwork.get_size()) / Vector2(_art.hframes, _art.vframes)
+	var size_meters := frame_pixels * _art.pixel_size
+	var corner := (_art.offset - frame_pixels * 0.5) * _art.pixel_size
+	_shadow_material = ShaderMaterial.new()
+	_shadow_material.shader = GROUND_SHADOW_SHADER
+	_shadow_material.set_shader_parameter("sprite_texture", artwork)
+	_shadow_material.set_shader_parameter(
+		"sprite_rect", Vector4(corner.x, corner.y, size_meters.x, size_meters.y)
+	)
+	_shadow_material.set_shader_parameter("shadow_offset_per_meter", shadow_offset_per_meter)
+	_shadow_material.set_shader_parameter("shadow_color", shadow_color)
+	var shadow := MeshInstance3D.new()
+	shadow.name = "GroundShadow"
+	shadow.mesh = QuadMesh.new()
+	shadow.material_override = _shadow_material
+	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var bounds := AABB(Vector3(corner.x, 0.0, 0.0), Vector3(size_meters.x, 0.0, 0.0))
+	for height: float in [corner.y, corner.y + size_meters.y]:
+		var shift := shadow_offset_per_meter * height
+		bounds = bounds.merge(
+			AABB(Vector3(corner.x + shift.x, 0.0, shift.y), Vector3(size_meters.x, 0.0, 0.0))
+		)
+	shadow.custom_aabb = bounds.grow(SHADOW_BOUNDS_MARGIN_METERS)
+	# Inherit source visibility so no intact shadow remains while fragments float in the air.
+	_art.add_child(shadow)
 
 
 func _on_story_flag_set(flag: StringName) -> void:
-	# A paid repair reveals the new art at the hammer beat.
+	# A paid repair reveals the new art only after all fragments have assembled.
 	if flag == definition.flag and not _busy:
 		_show_state()

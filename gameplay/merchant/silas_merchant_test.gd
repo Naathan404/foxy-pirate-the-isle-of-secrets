@@ -24,6 +24,15 @@ func _initialize() -> void:
 	_test_random_buy_stock()
 	_test_weapon_is_one_time_purchase()
 	await _test_shop_scene()
+	if OS.get_cmdline_user_args().has("--transactions-only"):
+		print(
+			(
+				"Silas transaction and shop scene tests: %s"
+				% ("passed" if _failures == 0 else "failed")
+			)
+		)
+		quit(0 if _failures == 0 else 1)
+		return
 	_test_persistence()
 	await _test_toast_queue()
 	await _test_gold_display_feedback()
@@ -44,13 +53,13 @@ func _test_purchase_rejections() -> void:
 	_assert_equal(wallet.get_balance(), 0, "failed purchase keeps gold")
 
 	inventory.add_item(HERMIT_SHELL, 1)
-	wallet.add_gold(5)
+	wallet.add_gold(8)
 	_assert_equal(
 		service.purchase(&"wooden_arrow", inventory, wallet, null),
 		MerchantTransactionService.Result.INVENTORY_FULL,
 		"purchase rejects a full inventory"
 	)
-	_assert_equal(wallet.get_balance(), 5, "full inventory keeps gold")
+	_assert_equal(wallet.get_balance(), 8, "full inventory keeps gold")
 
 	var potion_inventory := _make_inventory(3)
 	potion_inventory.default_healing_potion_capacity = 0
@@ -82,7 +91,7 @@ func _test_successful_item_trade() -> void:
 		"arrow purchase succeeds"
 	)
 	_assert_equal(inventory.count_item(ARROW.item_id), 4, "purchased arrow bundle enters inventory")
-	_assert_equal(wallet.get_balance(), 7, "purchase spends configured price")
+	_assert_equal(wallet.get_balance(), 4, "purchase spends configured price")
 	_assert_equal(
 		service.sell(&"hermit_shell", inventory, wallet),
 		MerchantTransactionService.Result.NOT_OWNED,
@@ -95,7 +104,7 @@ func _test_successful_item_trade() -> void:
 		"enemy drop sells successfully"
 	)
 	_assert_equal(inventory.count_item(HERMIT_SHELL.item_id), 0, "sold item is removed")
-	_assert_equal(wallet.get_balance(), 12, "sale adds configured gold")
+	_assert_equal(wallet.get_balance(), 9, "sale adds configured gold")
 	inventory.free()
 
 
@@ -142,12 +151,12 @@ func _test_multiple_trade_quantities() -> void:
 	var wallet := _make_empty_wallet()
 	wallet.add_gold(20)
 	_assert_equal(
-		service.purchase(&"wooden_arrow", inventory, wallet, null, 3),
+		service.purchase(&"wooden_arrow", inventory, wallet, null, 10),
 		MerchantTransactionService.Result.SUCCESS,
-		"buying three arrow bundles succeeds"
+		"buying ten individual arrows succeeds"
 	)
-	_assert_equal(inventory.count_item(ARROW.item_id), 12, "quantity purchase adds twelve arrows")
-	_assert_equal(wallet.get_balance(), 5, "quantity purchase spends fifteen gold")
+	_assert_equal(inventory.count_item(ARROW.item_id), 10, "quantity purchase adds ten arrows")
+	_assert_equal(wallet.get_balance(), 4, "quantity purchase spends sixteen gold")
 	inventory.add_item(HERMIT_SHELL, 3)
 	_assert_equal(
 		service.sell(&"hermit_shell", inventory, wallet, 2),
@@ -155,14 +164,14 @@ func _test_multiple_trade_quantities() -> void:
 		"selling two shells succeeds"
 	)
 	_assert_equal(inventory.count_item(HERMIT_SHELL.item_id), 1, "quantity sale removes two shells")
-	_assert_equal(wallet.get_balance(), 15, "quantity sale adds ten gold")
+	_assert_equal(wallet.get_balance(), 14, "quantity sale adds ten gold")
 	_assert_equal(
 		service.sell(&"hermit_shell", inventory, wallet, 2),
 		MerchantTransactionService.Result.NOT_OWNED,
 		"quantity sale rejects insufficient stock"
 	)
 	_assert_equal(inventory.count_item(HERMIT_SHELL.item_id), 1, "failed sale preserves stock")
-	_assert_equal(wallet.get_balance(), 15, "failed sale preserves gold")
+	_assert_equal(wallet.get_balance(), 14, "failed sale preserves gold")
 	inventory.free()
 
 
@@ -212,6 +221,57 @@ func _test_random_buy_stock() -> void:
 
 
 func _test_catalog_prices_and_sales() -> void:
+	var quantities := [1, 4, 5, 10, 20]
+	var expected_prices := {
+		&"wooden_arrow": [2, 8, 8, 16, 30],
+		&"shotgun_shell": [4, 16, 16, 32, 64],
+	}
+	var discounted := CATALOG.with_tent_discount()
+	_assert_true(discounted.validate().is_empty(), "discounted quantity prices stay valid")
+	for offer_id: StringName in expected_prices:
+		var ammo_offer := CATALOG.get_offer(offer_id)
+		_assert_equal(ammo_offer.get_default_buy_quantity(), 4, "ammo defaults to four items")
+		for index in quantities.size():
+			var ammo_inventory := _make_inventory(4)
+			var ammo_wallet := _make_empty_wallet()
+			var price: int = expected_prices[offer_id][index]
+			_assert_equal(
+				discounted.get_offer(offer_id).get_buy_price(quantities[index]),
+				BuildingDefinition.discounted_price(price),
+				"tent discount applies to the selected ammo tier"
+			)
+			ammo_wallet.add_gold(price)
+			_assert_equal(
+				MerchantTransactionService.new(CATALOG).purchase(
+					offer_id, ammo_inventory, ammo_wallet, null, quantities[index]
+				),
+				MerchantTransactionService.Result.SUCCESS,
+				"ammo tier purchase succeeds"
+			)
+			_assert_equal(ammo_wallet.get_balance(), 0, "ammo charges the exact tier price")
+			_assert_equal(
+				ammo_inventory.count_item(ammo_offer.item.item_id),
+				quantities[index],
+				"ammo tier grants the exact item count"
+			)
+			ammo_inventory.free()
+		var default_inventory := _make_inventory(4)
+		var default_wallet := _make_empty_wallet()
+		default_wallet.add_gold(ammo_offer.buy_price)
+		_assert_equal(
+			MerchantTransactionService.new(CATALOG).purchase(
+				offer_id, default_inventory, default_wallet, null
+			),
+			MerchantTransactionService.Result.SUCCESS,
+			"default ammo purchase succeeds"
+		)
+		_assert_equal(default_wallet.get_balance(), 0, "default ammo charges the four-item price")
+		_assert_equal(
+			default_inventory.count_item(ammo_offer.item.item_id),
+			4,
+			"default ammo grants four items"
+		)
+		default_inventory.free()
 	for offer: MerchantOffer in CATALOG.get_buy_offers():
 		_assert_true(offer.buy_price > 0, "buy offer has a price")
 	var potion_sell_offer := CATALOG.get_sell_offer_for_item(HEALING.item_id)

@@ -1,37 +1,36 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://xlpw6ywxnpnr"]
 
-[ext_resource type="Script" path="res://gameplay/buildings/building_site.gd" id="script"]
-[ext_resource type="Script" path="res://gameplay/npcs/base/npc_interaction_area.gd" id="interaction"]
-[ext_resource type="PackedScene" path="res://world/components/scene_change_trigger.tscn" id="arrival"]
+[ext_resource type="PackedScene" uid="uid://dmaoemr3iesre" path="res://world/components/scene_change_trigger.tscn" id="arrival"]
 [ext_resource type="PackedScene" path="res://gameplay/buildings/repair_effect.tscn" id="fx"]
+[ext_resource type="Script" uid="uid://clierd32ld0n" path="res://gameplay/npcs/base/npc_interaction_area.gd" id="interaction"]
+[ext_resource type="Script" uid="uid://bgopv664os3xl" path="res://gameplay/buildings/building_site.gd" id="script"]
 
-[node name="BuildingSite" type="Node3D"]
+[node name="BuildingSite" type="Node3D" unique_id=493389650]
 script = ExtResource("script")
 
-[node name="Art" type="Sprite3D" parent="."]
+[node name="Art" type="Sprite3D" parent="." unique_id=341854421]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.088519454, 0)
 billboard = 1
-hframes = 2
 shaded = true
 alpha_cut = 1
+hframes = 2
 
-[node name="MovementBody" type="StaticBody3D" parent="."]
+[node name="MovementBody" type="StaticBody3D" parent="." unique_id=1467609492]
 collision_mask = 0
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="MovementBody"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MovementBody" unique_id=372440197]
 
-
-[node name="InteractionArea" type="Area3D" parent="."]
+[node name="InteractionArea" type="Area3D" parent="." unique_id=1986430406]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
 script = ExtResource("interaction")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionArea"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionArea" unique_id=680882007]
 
-
-[node name="Arrival" parent="." instance=ExtResource("arrival")]
-position = Vector3(0, 0.6, 2.0)
+[node name="Arrival" parent="." unique_id=699228281 instance=ExtResource("arrival")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 2)
 monitoring = false
 enabled = false
 
-[node name="RepairEffect" parent="." instance=ExtResource("fx")]
+[node name="RepairEffect" parent="." unique_id=637711648 instance=ExtResource("fx")]
