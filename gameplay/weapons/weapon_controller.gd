@@ -419,7 +419,7 @@ func release_aim() -> bool:
 	var current := _context
 	var attack := _charging_attack
 	var cost := attack.stamina_cost
-	var speed := equipped.get_attack_speed_multiplier()
+	var speed := _get_attack_speed_multiplier()
 	if equipped.forge != null:
 		cost *= maxf(0.0, equipped.forge.stamina_cost_multiplier)
 	if not _can_pay_attack_cost(attack, cost):
@@ -497,7 +497,7 @@ func release_charge() -> bool:
 	if not is_charging() or _context != charging_context:
 		return false
 	_context.projectile_count = count
-	var speed := equipped.get_attack_speed_multiplier()
+	var speed := _get_attack_speed_multiplier()
 	equipped.cooldowns[_context.action] = attack.cooldown_seconds / maxf(0.01, speed)
 	_begin_aimed_release()
 	return true
@@ -595,7 +595,7 @@ func try_attack(request: AttackContext) -> bool:
 	if snapshot == null:
 		return false
 	var cost := attack.stamina_cost
-	var speed := equipped.get_attack_speed_multiplier()
+	var speed := _get_attack_speed_multiplier()
 	var cooldown := attack.cooldown_seconds
 	var aiming := (
 		attack.hold_to_charge
@@ -685,6 +685,16 @@ func try_attack(request: AttackContext) -> bool:
 
 
 # Kiểm tra chi phí đã tính sau forge trước khi tạo scene và trừ tài nguyên.
+func _get_attack_speed_multiplier() -> float:
+	var speed := equipped.get_attack_speed_multiplier()
+	var manager := actor.get("charm_socket_manager") as CharmSocketManager
+	if is_instance_valid(manager) and is_instance_valid(manager.registry):
+		var stats: Dictionary[StringName, float] = {}
+		manager.registry.modify_stats(stats)
+		speed *= stats.get(CharmConstants.ATTACK_SPEED_MULTIPLIER, 1.0)
+	return speed
+
+
 func _can_pay_attack_cost(attack: AttackData, stamina_cost: float) -> bool:
 	if (
 		stamina_cost > 0.0
@@ -727,12 +737,7 @@ func _make_context(request: AttackContext, attack: AttackData) -> AttackContext:
 	result.range_units = attack.range_units
 	result.projectile_count = attack.pellet_count
 	if equipped.forge != null:
-		var damage_multiplier := equipped.forge.damage_multiplier
-		if attack.stamina_cost > 0.0 and equipped.forge.stamina_cost_multiplier > 0.0:
-			damage_multiplier *= equipped.forge.stamina_damage_multiplier
-		result.damage_hp = maxf(
-			0.0, result.damage_hp * damage_multiplier + equipped.forge.flat_damage
-		)
+		result.damage_hp = equipped.get_forged_damage(result.damage_hp, attack)
 		if request.action == &"secondary":
 			result.damage_hp *= equipped.forge.skill_damage_multiplier
 		result.stagger_damage *= equipped.forge.stagger_multiplier

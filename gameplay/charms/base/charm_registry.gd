@@ -306,6 +306,22 @@ func modify_stats(stats: Dictionary[StringName, float]) -> void:
 			runtime.effect.modify_stats(stats)
 
 
+func modify_material_drop_quantity(quantity: int) -> int:
+	for runtime: CharmRuntime in _get_equipped_runtime_snapshot():
+		if _is_runtime_still_equipped(runtime):
+			quantity = runtime.effect.modify_material_drop_quantity(quantity)
+	return quantity
+
+
+## Resolve at death so each enemy keeps its own bonus when several drops spawn together.
+func reward_enemy_defeat() -> float:
+	var multiplier := 1.0
+	for runtime: CharmRuntime in _get_equipped_runtime_snapshot():
+		if _is_runtime_still_equipped(runtime):
+			multiplier = runtime.effect.modify_enemy_gold_multiplier(multiplier)
+	return multiplier
+
+
 func dispatch_event(event_name: StringName, payload: Array) -> void:
 	# Snapshot theo thứ tự socket; callback có thể unequip Charm khác giữa event.
 	for runtime: CharmRuntime in _get_equipped_runtime_snapshot():

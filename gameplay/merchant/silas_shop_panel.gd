@@ -1,9 +1,6 @@
 class_name SilasShopPanel
 extends CanvasLayer
-## Silas's black-market stall, built on the pause Inventory's visual system.
-## Buy lists the session stock catalog handed in by SilasNpc; Sell lists the player's carried
-## goods, one entry per item. Every trade goes through MerchantTransactionService, so this panel
-## only reads Inventory, GoldWallet and WeaponController to explain prices and limits.
+## Displays Silas's stock and delegates trades to MerchantTransactionService.
 
 signal shop_closed
 signal stock_reroll_requested
@@ -11,7 +8,6 @@ signal stock_reroll_requested
 enum Tab { BUY, SELL }
 
 const DEVELOPMENT_TOOLS = preload("res://core/debug/development_tools.gd")
-
 const SLOT_SCENE: PackedScene = preload("res://gameplay/merchant/silas_shop_slot.tscn")
 ## Matches the per-trade limit enforced by MerchantTransactionService.
 const MAX_TRADE_QUANTITY := 99
@@ -32,7 +28,7 @@ const GOLD_FONT_SIZE := 32
 const GOLD_MIN_FONT_SIZE := 16
 const SUCCESS_MARK := "✓ "
 const REFUSAL_MARK := "✕ "
-const SECTION_TITLES := {Tab.BUY: "Under the counter", Tab.SELL: "Your goods"}
+const SECTION_TITLES := {Tab.BUY: "SILAS_STOCK_HEADING", Tab.SELL: "Your goods"}
 const FOOTNOTES := {
 	Tab.BUY: "New shores. Fresh salvage. Check back after your travels.",
 	Tab.SELL: 'Goods marked "No deal" are not for Silas.',
@@ -176,6 +172,12 @@ func _input(event: InputEvent) -> void:
 		_set_tab(Tab.SELL if _current_tab == Tab.BUY else Tab.BUY)
 		_focus_default()
 		get_viewport().set_input_as_handled()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and visible:
+		_refresh_tabs.call_deferred(false)
+		_refresh.call_deferred()
 
 
 func _exit_tree() -> void:
@@ -781,8 +783,6 @@ func _is_ammunition(item: BaseItem) -> bool:
 	return false
 
 
-## A charm item's own text is a generic "Unlocks the X Charm"; what the charm does lives on
-## its CharmData, which is what a buyer needs to see.
 func _item_description(item: BaseItem) -> String:
 	if item.charm != null and not tr(item.charm.description).strip_edges().is_empty():
 		return tr(item.charm.description)
@@ -790,9 +790,9 @@ func _item_description(item: BaseItem) -> String:
 
 
 func _charm_effect(charm: CharmData) -> String:
-	if charm.is_passive():
-		return tr("GAME_TEXT_0960")
-	var effect := tr("✦ Active charm  ·  %s SP") % InventoryMenuFormat.number(charm.resource_cost)
+	var effect := tr("GAME_TEXT_0960")
+	if charm.is_active():
+		effect = tr("✦ Active charm  ·  %s SP") % InventoryMenuFormat.number(charm.resource_cost)
 	if charm.cooldown_seconds > 0.0:
 		effect += (tr("  ·  %s s cooldown") % InventoryMenuFormat.number(charm.cooldown_seconds))
 	return effect
