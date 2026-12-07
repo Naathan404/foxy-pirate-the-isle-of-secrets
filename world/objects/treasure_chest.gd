@@ -4,12 +4,8 @@ extends DestructibleProp
 
 const ITEM_PICKUP_PATH := "res://gameplay/inventory/item_pickup.tscn"
 const CONSTRUCTION_STONE: BaseItem = preload("res://data/items/materials/curse_stone.tres")
-<<<<<<< HEAD
-=======
 const OPEN_SOUND := preload("res://assets/audio/world/chest_open.wav")
 const OPEN_VOLUME_DB := -9.0
-const STONES_PER_CHEST := Vector2i(1, 2)
->>>>>>> 057d624d04faf83ac5137bd15eae4eaba12f7a96
 const LOOT_SPREAD_ANGLE := 2.39996323
 ## Special rewards leave after the gold has burst out, one beat apart.
 const SHOWCASE_DELAY_SECONDS := 0.55

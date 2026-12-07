@@ -375,7 +375,7 @@ func execute_detonate_drop(blast_center: Vector3) -> void:
 		blast_center, main_pool_radius_meters, main_pool_duration_seconds, pool_tick_damage_hp
 	)
 	_spawn_secondary_ember_motes(blast_center)
-	on_detonate_burst(blast_center)
+	_on_detonate_burst(blast_center)
 
 
 ## Thực thi pha kết thúc phản ứng thoát thân dưới đất (chỉ bay, xì phấn hoặc đẩy gió).
@@ -409,7 +409,7 @@ func execute_counter_burst() -> void:
 				REACTION_PUSH_SPEED
 			)
 			VFX_CLASS.spawn_gale_pulse_vfx(parent, center, counter_blast_radius_meters)
-	on_counter_burst()
+	_on_counter_burst()
 
 
 ## Trả về số phát nổ trong một lượt bay (1-2 phát ngẫu nhiên trước khi cạn lực rơi).
@@ -423,12 +423,12 @@ func can_continue_bombing_run() -> bool:
 
 
 ## Hook mở rộng cho EliteFirefly thêm hiệu ứng phụ khi phát nổ (vd: Solar Flashbang).
-func on_detonate_burst(_blast_center: Vector3) -> void:
+func _on_detonate_burst(_blast_center: Vector3) -> void:
 	pass
 
 
 ## Hook mở rộng cho EliteFirefly thêm hiệu ứng khi bung đòn phản công dưới đất.
-func on_counter_burst() -> void:
+func _on_counter_burst() -> void:
 	pass
 
 

@@ -168,11 +168,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_w3m6v"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_10.tscn"
-<<<<<<< HEAD
-cell = Vector2i(6, -1)
-=======
 cell = Vector2i(4, -1)
->>>>>>> 057d624d04faf83ac5137bd15eae4eaba12f7a96
 display_name = "Palm Grove Siege"
 exits = Dictionary[int, String]({
 2: "res://world/biomes/coral_valley/map/room_02.tscn",

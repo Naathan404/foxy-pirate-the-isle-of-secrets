@@ -9,7 +9,6 @@
 [ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]
 [ext_resource type="Shader" uid="uid://xgawwnrr4b35" path="res://world/biomes/coral_valley/effects/coral_grade.gdshader" id="grade_shader"]
 [ext_resource type="PackedScene" uid="uid://d3nieqgwtt6j5" path="res://world/biomes/coral_valley/objects/grapple_post.tscn" id="grapple_post"]
-[ext_resource type="Resource" path="res://data/items/charms/kraken_march.tres" id="kraken_march"]
 [ext_resource type="Shader" uid="uid://btxo4dd57xuff" path="res://world/biomes/coral_valley/ground/coral_lagoon.gdshader" id="lagoon_shader"]
 [ext_resource type="PackedScene" uid="uid://dlo41ppcw1e4o" path="res://world/biomes/coral_valley/objects/beach_palm_03.tscn" id="palm_tall"]
 [ext_resource type="Script" uid="uid://8qmlqprmf5fg" path="res://world/biomes/coral_valley/objects/random_props.gd" id="random_props"]
@@ -21,11 +20,10 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
 [ext_resource type="Texture2D" uid="uid://b3pc2s1elykns" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_24_shore.png" id="shore_texture"]
 [ext_resource type="PackedScene" uid="uid://f5db4eqg3ocu" path="res://world/objects/treasure_chest.tscn" id="treasure_chest"]
-[ext_resource type="Script" path="res://world/objects/chest_item_drop.gd" id="chest_drop"]
 [ext_resource type="Resource" path="res://data/items/charms/arrow_rain.tres" id="arrow_rain_item"]
 
 [sub_resource type="Resource" id="Drop_arrow_rain"]
-script = ExtResource("chest_drop")
+script = ExtResource("chest_item_drop")
 item = ExtResource("arrow_rain_item")
 
 [sub_resource type="Environment" id="Environment_2tj51"]
@@ -114,10 +112,6 @@ points = PackedVector3Array(12.423, 0.252, -9.561, 12.423, -0.6, -9.561, 13.275,
 
 [sub_resource type="ConvexPolygonShape3D" id="IslandN"]
 points = PackedVector3Array(-3.65, 0.252, -18.424, -3.65, -0.6, -18.424, -3.056, 0.252, -19.322, -3.056, -0.6, -19.322, -2.261, 0.252, -20.007, -2.261, -0.6, -20.007, -1.272, 0.252, -20.476, -1.272, -0.6, -20.476, -0.105, 0.252, -20.731, -0.105, -0.6, -20.731, 1.22, 0.252, -20.8, 1.22, -0.6, -20.8, 2.395, 0.252, -20.729, 2.395, -0.6, -20.729, 3.452, 0.252, -20.482, 3.452, -0.6, -20.482, 4.377, 0.252, -20.036, 4.377, -0.6, -20.036, 5.157, 0.252, -19.39, 5.157, -0.6, -19.39, 5.601, 0.252, -18.79, 5.601, -0.6, -18.79, 5.7, 0.252, -18.246, 5.7, -0.6, -18.246, 5.453, 0.252, -17.762, 5.453, -0.6, -17.762, 4.86, 0.252, -17.344, 4.86, -0.6, -17.344, 4.161, 0.252, -17.029, 4.161, -0.6, -17.029, 3.36, 0.252, -16.821, 3.36, -0.6, -16.821, 2.472, 0.252, -16.722, 2.472, -0.6, -16.722, 1.523, 0.252, -16.72, 1.523, -0.6, -16.72, 0.571, 0.252, -16.711, 0.571, -0.6, -16.711, -0.464, 0.252, -16.705, -0.464, -0.6, -16.705, -1.585, 0.252, -16.753, -1.585, -0.6, -16.753, -2.767, 0.252, -16.866, -2.767, -0.6, -16.866, -3.508, 0.252, -17.188, -3.508, -0.6, -17.188, -3.802, 0.252, -17.709, -3.802, -0.6, -17.709)
-
-[sub_resource type="Resource" id="Drop_kraken_march"]
-script = ExtResource("chest_item_drop")
-item = ExtResource("kraken_march")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_fmh1v"]
 resource_local_to_scene = true
@@ -280,13 +274,8 @@ ground_shadow = true
 editor_description = "Secret reward on the east islet, reachable only with the Tide Grapple: gold and the Arrow Rain Charm (laid out again on every visit until Foxy owns it)."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 0.252, -3.9404807)
 gold_min = 20
-<<<<<<< HEAD
-gold_max = 30
-item_drops = Array[ExtResource("chest_item_drop")]([SubResource("Drop_kraken_march")])
-=======
 gold_max = 25
-item_drops = Array[ExtResource("chest_drop")]([SubResource("Drop_arrow_rain")])
->>>>>>> 057d624d04faf83ac5137bd15eae4eaba12f7a96
+item_drops = Array[ExtResource("chest_item_drop")]([SubResource("Drop_arrow_rain")])
 
 [node name="RoomAtmosphere" parent="." index="8" unique_id=1825100 instance=ExtResource("atmosphere")]
 

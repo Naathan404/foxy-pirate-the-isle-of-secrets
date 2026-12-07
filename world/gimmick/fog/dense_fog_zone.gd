@@ -1,3 +1,5 @@
+# gdlint: disable=max-file-lines
+# The fog field simulation and its rendering share one lifecycle in this node.
 @tool
 class_name DenseFogZone
 extends Node3D

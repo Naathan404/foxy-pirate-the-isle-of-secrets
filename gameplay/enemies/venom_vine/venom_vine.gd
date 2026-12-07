@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# Keep the methods used by the vine states and elite variant.
 class_name VenomVine
 extends EnemyBase
 ## Cây dây leo bắn axit cố định cho vùng Forest: ngụy trang theo cự ly, AI đón đầu & tránh chồng.
