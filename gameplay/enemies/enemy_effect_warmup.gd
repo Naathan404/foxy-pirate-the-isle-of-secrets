@@ -18,6 +18,7 @@ enum Effect {
 	PLAYER_WEAPONS,
 	RAID_BURST,
 	FLAT_TIDE,
+	ELITE_FEEDBACK,
 }
 
 const ENEMY_EFFECTS: Dictionary[String, Effect] = {
@@ -31,6 +32,14 @@ const ENEMY_EFFECTS: Dictionary[String, Effect] = {
 	"res://world/gimmick/raid/ground_burst_effect.tscn": Effect.RAID_BURST,
 	"res://world/gimmick/flat_tide/flat_tide_spawn_effect.tscn": Effect.FLAT_TIDE,
 }
+## Elites also carry EliteFeedback, whose particles are built by script.
+const ELITE_SCENES: PackedStringArray = [
+	"res://gameplay/enemies/crab/elite_crab.tscn",
+	"res://gameplay/enemies/hermit_crab/elite_hermit_crab.tscn",
+	"res://assets/spine/enemies/Enemy_Barrel/elite_barrel.tscn",
+	"res://gameplay/enemies/coral_skeleton/elite_coral_skeleton.tscn",
+	"res://gameplay/enemies/mushroom/elite_mushroom.tscn",
+]
 const EFFECT_SCENES: Dictionary[Effect, Array] = {
 	Effect.CRAB_SLAM: ["res://gameplay/enemies/crab/crab_slam_impact.tscn"],
 	Effect.DESTRUCTIBLES: ["res://world/objects/destructible_smoke.tscn"],
@@ -83,6 +92,12 @@ static func find_pending(scene_path: String, room: Node) -> Array[Effect]:
 		if visited.has(path):
 			continue
 		visited[path] = true
+		if (
+			ELITE_SCENES.has(path)
+			and not _warmed.has(Effect.ELITE_FEEDBACK)
+			and not pending.has(Effect.ELITE_FEEDBACK)
+		):
+			pending.append(Effect.ELITE_FEEDBACK)
 		if ENEMY_EFFECTS.has(path):
 			var effect := ENEMY_EFFECTS[path]
 			if not _warmed.has(effect) and not pending.has(effect):
@@ -151,6 +166,11 @@ static func _build(effect: Effect, holder: Node3D) -> Array[Node]:
 			nodes.append(great_spore)
 		Effect.DESTRUCTIBLES:
 			nodes.append_array(_build_destructible_extras(holder))
+		Effect.ELITE_FEEDBACK:
+			var feedback := EliteFeedback.new()
+			feedback.build_warmup_visuals()
+			_strip_scripts(feedback)
+			nodes.append(feedback)
 	return nodes
 
 

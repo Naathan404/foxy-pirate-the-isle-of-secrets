@@ -15,6 +15,16 @@ const ELITE_EMBER_SHADER: Shader = preload("res://gameplay/enemies/elite_ember.g
 const AURA_PARTICLE_COUNT := 30
 const AURA_LIFETIME_SECONDS := 2.4
 const AURA_HEIGHT_METERS := 2.4
+const AURA_QUAD_SIZE := Vector2(0.32, 0.65)
+const DUST_QUAD_SIZE := Vector2(0.28, 0.28)
+
+## Parts that no elite ever changes are built once and shared. Process materials and the ring
+## material are rewritten every frame, so each elite keeps its own copy of those.
+static var _dust_ramp: GradientTexture1D
+static var _dust_mesh: QuadMesh
+static var _aura_ramp: GradientTexture1D
+static var _aura_meshes: Dictionary[Color, QuadMesh] = {}
+static var _ring_meshes: Dictionary[Vector2, TorusMesh] = {}
 
 @export_group("Elite Identity")
 @export_range(0.0, 1.0, 0.01) var elite_glow_strength: float = 0.9
@@ -65,6 +75,13 @@ func _process(delta: float) -> void:
 	_update_identity_aura()
 
 
+## Builds every particle and mesh without a parent enemy, for the loading-screen warmup.
+func build_warmup_visuals() -> void:
+	_create_telegraph_ring()
+	_create_movement_smoke()
+	_create_identity_aura()
+
+
 func _create_identity_aura() -> void:
 	var motion := ParticleProcessMaterial.new()
 	motion.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
@@ -76,20 +93,8 @@ func _create_identity_aura() -> void:
 	motion.gravity = Vector3.ZERO
 	motion.scale_min = 0.65
 	motion.scale_max = 1.35
-	var gradient := Gradient.new()
-	gradient.offsets = PackedFloat32Array([0.0, 0.22, 0.65, 1.0])
-	gradient.colors = PackedColorArray(
-		[Color(1, 1, 1, 0), Color.WHITE, Color(1, 1, 1, 0.6), Color(1, 1, 1, 0)]
-	)
-	var ramp := GradientTexture1D.new()
-	ramp.gradient = gradient
-	motion.color_ramp = ramp
-	var material := ShaderMaterial.new()
-	material.shader = ELITE_EMBER_SHADER
-	material.set_shader_parameter("tint", Color(aura_color, aura_strength))
-	var mesh := QuadMesh.new()
-	mesh.size = Vector2(0.32, 0.65)
-	mesh.material = material
+	motion.color_ramp = _get_aura_ramp()
+	var mesh := _get_aura_mesh()
 	_identity_aura = GPUParticles3D.new()
 	_identity_aura.name = "EliteIdentityAura"
 	_identity_aura.amount = AURA_PARTICLE_COUNT
@@ -100,6 +105,32 @@ func _create_identity_aura() -> void:
 	_identity_aura.visibility_aabb = AABB(Vector3(-5, -2, -5), Vector3(10, 10, 10))
 	_identity_aura.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_identity_aura)
+
+
+func _get_aura_ramp() -> GradientTexture1D:
+	if _aura_ramp == null:
+		var gradient := Gradient.new()
+		gradient.offsets = PackedFloat32Array([0.0, 0.22, 0.65, 1.0])
+		gradient.colors = PackedColorArray(
+			[Color(1, 1, 1, 0), Color.WHITE, Color(1, 1, 1, 0.6), Color(1, 1, 1, 0)]
+		)
+		_aura_ramp = GradientTexture1D.new()
+		_aura_ramp.gradient = gradient
+	return _aura_ramp
+
+
+## One quad and material per aura tint, shared by every elite wearing that tint.
+func _get_aura_mesh() -> QuadMesh:
+	var tint := Color(aura_color, aura_strength)
+	if not _aura_meshes.has(tint):
+		var material := ShaderMaterial.new()
+		material.shader = ELITE_EMBER_SHADER
+		material.set_shader_parameter("tint", tint)
+		var mesh := QuadMesh.new()
+		mesh.size = AURA_QUAD_SIZE
+		mesh.material = material
+		_aura_meshes[tint] = mesh
+	return _aura_meshes[tint]
 
 
 func _update_identity_aura() -> void:
@@ -173,11 +204,6 @@ func _setup_elite_sprite_glow() -> void:
 
 
 func _create_telegraph_ring() -> void:
-	var mesh := TorusMesh.new()
-	mesh.inner_radius = maxf(0.05, telegraph_ring_radius - telegraph_ring_thickness)
-	mesh.outer_radius = telegraph_ring_radius
-	mesh.rings = 32
-	mesh.ring_segments = 8
 	_telegraph_ring_material = StandardMaterial3D.new()
 	_telegraph_ring_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_telegraph_ring_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -185,13 +211,25 @@ func _create_telegraph_ring() -> void:
 	_telegraph_ring_material.emission_enabled = true
 	_telegraph_ring_material.emission = TELEGRAPH_RING_EMISSION
 	_telegraph_ring_material.emission_energy_multiplier = 1.6
-	mesh.material = _telegraph_ring_material
 	_telegraph_ring = MeshInstance3D.new()
 	_telegraph_ring.name = "EliteAttackTelegraphRing"
-	_telegraph_ring.mesh = mesh
+	_telegraph_ring.mesh = _get_ring_mesh()
+	_telegraph_ring.material_override = _telegraph_ring_material
 	_telegraph_ring.position.y = 0.045
 	_telegraph_ring.visible = false
 	add_child(_telegraph_ring)
+
+
+func _get_ring_mesh() -> TorusMesh:
+	var key := Vector2(telegraph_ring_radius, telegraph_ring_thickness)
+	if not _ring_meshes.has(key):
+		var mesh := TorusMesh.new()
+		mesh.inner_radius = maxf(0.05, telegraph_ring_radius - telegraph_ring_thickness)
+		mesh.outer_radius = telegraph_ring_radius
+		mesh.rings = 32
+		mesh.ring_segments = 8
+		_ring_meshes[key] = mesh
+	return _ring_meshes[key]
 
 
 func _create_movement_smoke() -> void:
@@ -205,7 +243,7 @@ func _create_movement_smoke() -> void:
 	_movement_smoke.visibility_aabb = AABB(Vector3(-4, -1, -4), Vector3(8, 4, 8))
 	_movement_smoke.process_material = _make_movement_smoke_material()
 	_movement_dust_material = _movement_smoke.process_material as ParticleProcessMaterial
-	_movement_smoke.draw_pass_1 = _make_movement_dust_mesh()
+	_movement_smoke.draw_pass_1 = _get_dust_mesh()
 	_movement_smoke.emitting = false
 	add_child(_movement_smoke)
 	_create_movement_dust_puffs()
@@ -246,33 +284,39 @@ func _make_movement_smoke_material() -> ParticleProcessMaterial:
 	material.damping_max = 2.5
 	material.scale_min = 0.68
 	material.scale_max = 1.18
-	material.color_ramp = _make_movement_dust_ramp()
+	material.color_ramp = _get_dust_ramp()
 	return material
 
 
-func _make_movement_dust_ramp() -> GradientTexture1D:
-	var gradient := Gradient.new()
-	gradient.offsets = PackedFloat32Array([0.0, 0.16, 1.0])
-	gradient.colors = PackedColorArray(
-		[Color(0.92, 0.95, 1.0, 0.0), Color(0.88, 0.91, 0.96, 0.42), Color(0.68, 0.72, 0.8, 0.0)]
-	)
-	var ramp := GradientTexture1D.new()
-	ramp.gradient = gradient
-	return ramp
+func _get_dust_ramp() -> GradientTexture1D:
+	if _dust_ramp == null:
+		var gradient := Gradient.new()
+		gradient.offsets = PackedFloat32Array([0.0, 0.16, 1.0])
+		gradient.colors = PackedColorArray(
+			[
+				Color(0.92, 0.95, 1.0, 0.0),
+				Color(0.88, 0.91, 0.96, 0.42),
+				Color(0.68, 0.72, 0.8, 0.0),
+			]
+		)
+		_dust_ramp = GradientTexture1D.new()
+		_dust_ramp.gradient = gradient
+	return _dust_ramp
 
 
-func _make_movement_dust_mesh() -> QuadMesh:
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.vertex_color_use_as_albedo = true
-	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	material.albedo_texture = DUST_TEXTURE
-	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	var mesh := QuadMesh.new()
-	mesh.size = Vector2(0.28, 0.28)
-	mesh.material = material
-	return mesh
+func _get_dust_mesh() -> QuadMesh:
+	if _dust_mesh == null:
+		var material := StandardMaterial3D.new()
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		material.vertex_color_use_as_albedo = true
+		material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		material.albedo_texture = DUST_TEXTURE
+		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		_dust_mesh = QuadMesh.new()
+		_dust_mesh.size = DUST_QUAD_SIZE
+		_dust_mesh.material = material
+	return _dust_mesh
 
 
 func _update_elite_sprite_glow() -> void:
