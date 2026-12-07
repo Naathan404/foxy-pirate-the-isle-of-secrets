@@ -83,6 +83,13 @@ nên lần đầu tốn ~37 ms. Phần cố định (mesh, gradient, shader) n�
 code chỉ đặt tham số cho từng con. `Effect.ELITE_FEEDBACK` gọi `build_warmup_visuals()` để dựng
 trước khi vào phòng có elite. Quy tắc cho hiệu ứng dựng bằng code mới: tài nguyên bất biến thì
 dùng chung, và phải có `build_warmup_visuals()` rồi đăng ký trong `enemy_effect_warmup.gd`.
+
+Đòn cận chiến cũng được vẽ sẵn trong `Effect.PLAYER_WEAPONS` (vệt chém, tia lửa, số sát thương,
+chớp trắng) và `Effect.PLAYER` (shader vệt chém Spine, dùng chung cho mọi Foxy). Mỗi phòng,
+`Effect.SCENERY` dựng sẵn mặt nạ alpha và vật liệu làm mờ cho cảnh vật che Foxy (đo được thêm
+~130-240 ms vào màn loading ở lần đầu của màn hướng dẫn). Lưu ý: shader chỉ được coi là đã
+chuẩn bị khi vẽ đúng loại lưới của nó; vẽ lên một tấm phẳng không thay được lưới dựng bằng
+code, và không tạo `Shader.new()` riêng cho từng node.
 Hiệu ứng particle mới đặt dưới `gameplay/weapons` hay `world/gimmick` cần được thêm vào danh
 sách này. Mỗi vật phẩm rơi ra (`ItemPickup`) đo khung icon bằng ảnh thu nhỏ 8 lần, thay cho
 việc dò viền ảnh gốc từng tốn 100-200 ms ở lần rơi đầu của mỗi loại vật phẩm.

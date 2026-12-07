@@ -2,6 +2,26 @@
 
 ## Menu chính
 
+### Bản thử ngôn ngữ English / Tiếng Việt
+
+Vào **Settings → General → Language** để đổi ngôn ngữ tức thì. Ngôn ngữ mặc định
+là English; lựa chọn được lưu ở `[general] locale` trong `user://game_settings.cfg`
+và áp dụng lại khi khởi động. **Restore defaults** trên tab General trở về English.
+
+Phạm vi hiện tại: landing page, menu chính, màn hình chọn/xóa/ghi đè save và toàn bộ
+Settings (dùng chung với menu tạm dừng). HUD, nhiệm vụ, hội thoại, shop và các nhãn
+của menu tạm dừng chưa được dịch. Logo và tên riêng của địa điểm được giữ nguyên.
+
+`ui/localization/menu_translations.gd` chứa các khóa `MENU_*` / `SETTINGS_*` với hai
+bản dịch theo thứ tự `en`, `vi`. `GameSettings` đăng ký chúng với `TranslationServer`
+trước khi menu được tạo. Chỉnh câu chữ trong bảng này; không đổi ID theo câu dịch.
+Text tĩnh trong scene dùng ID, text có tham số dùng `tr(ID)` trước khi định dạng.
+Không thay đổi dữ liệu hoặc định dạng save chuyến đi để dịch phần trình bày.
+
+Tiếng Việt dùng Patrick Hand sẵn có cho cả tiêu đề và nút trong phạm vi menu;
+font tiêu đề tiếng Anh Shadows Into Light thiếu nhiều dấu tiếng Việt. Theme được
+nhân bản một lần và dùng lại, không sửa theme chung của gameplay hoặc thêm font mới.
+
 `ui/main_menu/main_menu.tscn` là `run/main_scene`.
 
 ### Landing page đầu game
@@ -16,7 +36,7 @@ Lần đầu mở menu sau khi khởi động game, `ui/main_menu/landing_page.t
 - Khi bấm: gợn sóng tại điểm bấm (phím/tay cầm: tại dòng chữ), flash nhẹ, biển sáng lại,
 logo trượt về cột trái và các nút trượt vào; nút mặc định nhận focus khi trượt xong. Landing phát `continue_requested` rồi tự giải phóng.
 - Chỉ hiện một lần mỗi lần chạy game (biến static); Quit to menu vào thẳng menu.
-- Sửa câu chữ ở node `Tagline`/`Prompt` trong `landing_page.tscn`.
+- Sửa câu chữ bằng khóa `MENU_TAGLINE` / `MENU_PROMPT` trong bảng dịch menu.
 
 ### Các nút
 
@@ -48,10 +68,11 @@ phục nó từ save.
 
 ### Nhãn giai đoạn phát triển
 
-Góc dưới bên phải có `BuildBadge`: **ALPHA TEST 01** và dòng **Work in progress**.
+Góc dưới bên phải có `BuildBadge`: **ALPHA TEST 0.2** (giữ nguyên ở cả hai ngôn ngữ)
+và dòng **Work in progress** / **Đang phát triển**.
 Nhãn neo theo góc màn hình, dùng font Patrick Hand cùng màu giấy/đỏ sẫm của UI,
-không bắt input. Khi chuyển giai đoạn, sửa text ở `BuildBadge/Content/Stage`
-trong `main_menu.tscn`; đây là mốc phát triển, không phải phần trăm hoàn thành.
+không bắt input. Khi chuyển giai đoạn, sửa bản dịch `MENU_ALPHA` trong
+`ui/localization/menu_translations.gd`; đây là mốc phát triển, không phải phần trăm hoàn thành.
 
 ### Logo và hiệu ứng title
 

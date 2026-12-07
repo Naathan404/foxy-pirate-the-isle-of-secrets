@@ -19,6 +19,7 @@ enum Effect {
 	RAID_BURST,
 	FLAT_TIDE,
 	ELITE_FEEDBACK,
+	SCENERY,
 }
 
 const ENEMY_EFFECTS: Dictionary[String, Effect] = {
@@ -61,6 +62,10 @@ const EFFECT_SCENES: Dictionary[Effect, Array] = {
 		"res://gameplay/enemies/barrel/barrel_bullet.tscn",
 	],
 }
+const POPUP_CONFIG: DamagePopupConfig = preload("res://gameplay/combat/damage_popup_config.tres")
+const DAGGER_FLASH_SHADER: Shader = preload("res://gameplay/weapons/dagger_hit_flash.gdshader")
+## Every glyph a damage number can use, so none is rasterised in the middle of a fight.
+const POPUP_GLYPHS := "0123456789"
 ## Only these dependencies can lead to further enemy scenes.
 const WALKED_EXTENSIONS: PackedStringArray = ["tscn", "scn", "tres", "res"]
 const HEIGHT_ABOVE_PLAYER_METERS := 0.5
@@ -85,6 +90,9 @@ static func find_pending(scene_path: String, room: Node) -> Array[Effect]:
 		pending.append(Effect.PLAYER_WEAPONS)
 	if not _warmed.has(Effect.DESTRUCTIBLES) or _has_unprepared_props(room):
 		pending.append(Effect.DESTRUCTIBLES)
+	var scenery := room.get_tree().get_first_node_in_group(&"scenery_visibility")
+	if scenery != null and scenery.call(&"needs_preparation"):
+		pending.append(Effect.SCENERY)
 	var visited: Dictionary[String, bool] = {}
 	var queue: Array[String] = [scene_path]
 	while not queue.is_empty():
@@ -125,9 +133,18 @@ static func prepare(room: Node, effects: Array[Effect], player: Node3D) -> void:
 			prop.prepare_break_effects()
 	for effect: Effect in effects:
 		_warmed[effect] = true
-		var nodes := (
-			_copy_dormant_effects(player) if effect == Effect.PLAYER else _build(effect, holder)
-		)
+		var nodes: Array[Node] = []
+		match effect:
+			Effect.PLAYER:
+				nodes = _copy_dormant_effects(player)
+				for node: Node in player.find_children("*", "", true, false):
+					if node.has_method(&"draw_warmup_slash"):
+						node.call(&"draw_warmup_slash", holder)
+			Effect.SCENERY:
+				var scenery := room.get_tree().get_first_node_in_group(&"scenery_visibility")
+				nodes.assign(scenery.call(&"build_warmup_visuals"))
+			_:
+				nodes = _build(effect, holder)
 		for node: Node in nodes:
 			holder.add_child(node)
 	_show_and_retain(holder)
@@ -166,11 +183,36 @@ static func _build(effect: Effect, holder: Node3D) -> Array[Node]:
 			nodes.append(great_spore)
 		Effect.DESTRUCTIBLES:
 			nodes.append_array(_build_destructible_extras(holder))
+		Effect.PLAYER_WEAPONS:
+			nodes.append_array(_build_hit_feedback())
 		Effect.ELITE_FEEDBACK:
 			var feedback := EliteFeedback.new()
 			feedback.build_warmup_visuals()
 			_strip_scripts(feedback)
 			nodes.append(feedback)
+	return nodes
+
+
+## What a melee swing and its hit create from script: the trail, a spark, the damage numbers and
+## the white flash on the struck sprite.
+static func _build_hit_feedback() -> Array[Node]:
+	var slash := MeleeSlashVFX.new()
+	slash.build_warmup_visuals()
+	_strip_scripts(slash)
+	var nodes: Array[Node] = [slash]
+	for scene: PackedScene in [POPUP_CONFIG.normal_scene, POPUP_CONFIG.emphasized_scene]:
+		var popup := scene.instantiate() as Label3D
+		_strip_scripts(popup)
+		popup.text = POPUP_GLYPHS
+		nodes.append(popup)
+	var struck := Sprite3D.new()
+	struck.texture = GradientTexture2D.new()
+	var flash := ShaderMaterial.new()
+	flash.shader = DAGGER_FLASH_SHADER
+	flash.set_shader_parameter("sprite_texture", struck.texture)
+	flash.set_shader_parameter("strength", 1.0)
+	struck.material_overlay = flash
+	nodes.append(struck)
 	return nodes
 
 

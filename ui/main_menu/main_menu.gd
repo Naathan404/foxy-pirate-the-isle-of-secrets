@@ -6,6 +6,7 @@ extends Control
 ## Title feedback and particles stay separate from the layered sea backdrop and gameplay.
 
 const SWEEP_PARAM := &"sweep"
+const MENU_TRANSLATIONS := preload("res://ui/localization/menu_translations.gd")
 const HALF_RATIO := 0.5
 const EMBER_BAND_HEIGHT_PIXELS := 14.0
 const NO_SLOT := -1
@@ -83,6 +84,7 @@ var _landing: MainMenuLanding
 
 
 func _ready() -> void:
+	MENU_TRANSLATIONS.apply_theme(self)
 	# A fresh session starts at the menu; saved files are never touched.
 	var manager := get_node("/root/GameManager")
 	manager.reset_session()
@@ -113,6 +115,12 @@ func _ready() -> void:
 		_show_landing()
 	else:
 		_focus_default_button()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		MENU_TRANSLATIONS.apply_theme(self)
+		_refresh_save_summary()
 
 
 func _process(delta: float) -> void:
@@ -363,7 +371,7 @@ func _on_erase_confirmed(index: int) -> void:
 	_refresh_save_summary()
 	if error != OK:
 		_audio.play_menu_cue(_audio.MenuCue.ERROR)
-		_save_slots.show_failure(index, "Could not erase (%s)." % error_string(error))
+		_save_slots.show_failure(index, tr("MENU_ERASE_ERROR") % error_string(error))
 
 
 ## A rejected Continue leaves this menu in place; say why instead of failing silently.
@@ -375,7 +383,7 @@ func _on_saved_game_loaded(error: Error) -> void:
 func _show_load_failure(error: Error) -> void:
 	_audio.play_menu_cue(_audio.MenuCue.ERROR)
 	_end_start()
-	var reason := "Could not continue (%s). Your save file was not changed." % error_string(error)
+	var reason := tr("MENU_LOAD_ERROR") % error_string(error)
 	_save_status.text = reason
 	# The slot may still parse, but this run cannot reach it; the panel keeps it locked.
 	if _loading_slot != NO_SLOT:
@@ -403,7 +411,7 @@ func _refresh_save_summary() -> void:
 	_has_valid_save = newest != null
 	_continue_button.disabled = not _has_valid_save
 	var shown := newest if newest != null else damaged
-	_save_status.text = (shown if shown != null else saves[0]).describe()
+	_save_status.text = MENU_TRANSLATIONS.describe_save(shown if shown != null else saves[0])
 
 
 func _begin_start(button: Button) -> void:

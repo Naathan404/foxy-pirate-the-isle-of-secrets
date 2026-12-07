@@ -193,7 +193,7 @@ size_flags_horizontal = 4
 theme_type_variation = &"ActionButton"
 theme_override_font_sizes/font_size = 32
 disabled = true
-text = "Continue"
+text = "MENU_CONTINUE"
 
 [node name="NewGameButton" type="Button" parent="Center/Buttons" unique_id=727685548]
 unique_name_in_owner = true
@@ -202,7 +202,7 @@ layout_mode = 2
 size_flags_horizontal = 4
 theme_type_variation = &"ActionButton"
 theme_override_font_sizes/font_size = 32
-text = "New Game"
+text = "MENU_NEW_GAME"
 
 [node name="SettingsButton" type="Button" parent="Center/Buttons" unique_id=1926762701]
 unique_name_in_owner = true
@@ -211,7 +211,7 @@ layout_mode = 2
 size_flags_horizontal = 4
 theme_type_variation = &"ActionButton"
 theme_override_font_sizes/font_size = 32
-text = "Settings"
+text = "MENU_SETTINGS"
 
 [node name="QuitButton" type="Button" parent="Center/Buttons" unique_id=1296569642]
 unique_name_in_owner = true
@@ -220,7 +220,7 @@ layout_mode = 2
 size_flags_horizontal = 4
 theme_type_variation = &"ActionButton"
 theme_override_font_sizes/font_size = 32
-text = "Quit"
+text = "MENU_QUIT"
 
 [node name="SaveStatus" type="Label" parent="Center" unique_id=1669145604]
 unique_name_in_owner = true
@@ -272,14 +272,14 @@ layout_mode = 2
 theme_type_variation = &"BodyLabel"
 theme_override_colors/font_color = Color(0.96, 0.86, 0.7, 1)
 theme_override_font_sizes/font_size = 25
-text = "ALPHA TEST 01"
+text = "MENU_ALPHA"
 horizontal_alignment = 2
 
 [node name="Status" type="Label" parent="BuildBadge/Content" unique_id=1509386906]
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
 theme_override_font_sizes/font_size = 18
-text = "Work in progress"
+text = "MENU_WIP"
 horizontal_alignment = 2
 
 [node name="FxLayer" type="Control" parent="." unique_id=2047370408 groups=["inventory_menu_fx"]]

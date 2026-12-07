@@ -73,7 +73,7 @@ func open(mode: Mode, saves: Array[SaveGameFile.ReadResult], delay_seconds: floa
 	_mode = mode
 	_unloadable.clear()
 	_status.text = ""
-	_heading.text = "Continue which voyage?" if mode == Mode.CONTINUE else "Start a new voyage in"
+	_heading.text = tr("MENU_CONTINUE_WHICH") if mode == Mode.CONTINUE else tr("MENU_NEW_WHERE")
 	_active = true
 	show()
 	refresh(saves)
@@ -128,7 +128,7 @@ func _present() -> void:
 	if _saves.is_empty():
 		return
 	var empty_hint := (
-		"Nothing saved here yet." if _mode == Mode.CONTINUE else "A fresh voyage waits here."
+		tr("MENU_NOTHING_SAVED") if _mode == Mode.CONTINUE else tr("MENU_FRESH_VOYAGE")
 	)
 	var asking := _question != Question.NONE
 	for index: int in _cards.size():
@@ -166,13 +166,11 @@ func _ask(question: Question, index: int) -> void:
 	_question_index = index
 	var number := _saves[index].slot_number
 	if question == Question.ERASE:
-		_confirm_message.text = "Erase Slot %d forever? This cannot be undone." % number
-		_confirm_button.text = "Erase"
+		_confirm_message.text = tr("MENU_ERASE_QUESTION") % number
+		_confirm_button.text = tr("MENU_ERASE")
 	else:
-		_confirm_message.text = (
-			"Slot %d is in use. Its save is replaced the first time you Rest & Save." % number
-		)
-		_confirm_button.text = "Start"
+		_confirm_message.text = (tr("MENU_OVERWRITE_QUESTION") % number)
+		_confirm_button.text = tr("MENU_START")
 	_present()
 	# The safe answer holds focus.
 	_cancel_button.grab_focus()
