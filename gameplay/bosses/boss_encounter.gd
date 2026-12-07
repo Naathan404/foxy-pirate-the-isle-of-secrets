@@ -81,11 +81,16 @@ func _on_reward_spawned(node: Node3D) -> void:
 func _track_pickup(index: int, pickup: ItemPickup) -> void:
 	_tracked[index] = pickup
 	_save_pickup(index)
-	pickup.tree_exiting.connect(_save_pickup.bind(index))
+	pickup.tree_exiting.connect(_on_pickup_exiting.bind(index))
+
+
+func _on_pickup_exiting(index: int) -> void:
+	_save_pickup(index)
+	_tracked.erase(index)
 
 
 func _save_pickup(index: int) -> void:
-	var pickup := _tracked.get(index) as ItemPickup
+	var pickup: Variant = _tracked.get(index)
 	if not is_instance_valid(pickup) or _state.is_empty():
 		return
 	var items: Dictionary = _state.items
