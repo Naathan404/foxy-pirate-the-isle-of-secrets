@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/quests/board_quest_progress_display.gd" id="script"]
+
+[sub_resource type="StyleBoxFlat" id="track"]
+bg_color = Color(0.1, 0.065, 0.09, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.33, 0.34, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="fill"]
+bg_color = Color(0.84, 0.57, 0.36, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="BoardQuestProgressDisplay" type="VBoxContainer"]
+mouse_filter = 2
+theme_override_constants/separation = 4
+script = ExtResource("script")
+
+[node name="Tally" type="HBoxContainer" parent="."]
+mouse_filter = 2
+
+[node name="Status" type="Label" parent="Tally"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_type_variation = &"BodyLabel"
+text = "In progress"
+
+[node name="Count" type="Label" parent="Tally"]
+unique_name_in_owner = true
+theme_type_variation = &"BodyLabel"
+text = "0 / 1"
+
+[node name="Bar" type="ProgressBar" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 8)
+mouse_filter = 2
+show_percentage = false
+theme_override_styles/background = SubResource("track")
+theme_override_styles/fill = SubResource("fill")
