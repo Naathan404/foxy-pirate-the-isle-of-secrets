@@ -1,81 +1,119 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://gameplay/quests/quest_card.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/ui/silas_shop/PNG/35_detail_panel_blank_optional.png" id="paper"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Rewards/Reward_Card_Paper.png" id="paper"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Weapons/Unpick_Slot.png" id="slot"]
+[ext_resource type="PackedScene" path="res://gameplay/quests/board_quest_progress_display.tscn" id="progress"]
 
-[sub_resource type="StyleBoxTexture" id="paper"]
-texture = ExtResource("paper")
-texture_margin_left = 22.0
-content_margin_left = 22.0
-texture_margin_right = 22.0
-content_margin_right = 22.0
-texture_margin_top = 22.0
-content_margin_top = 16.0
-texture_margin_bottom = 22.0
-content_margin_bottom = 16.0
-
-[sub_resource type="StyleBoxFlat" id="track"]
-bg_color = Color(0.39, 0.27, 0.21, 0.5)
-
-[sub_resource type="StyleBoxFlat" id="fill"]
-bg_color = Color(0.54, 0.13, 0.14, 1)
-
-[node name="QuestCard" type="PanelContainer"]
-custom_minimum_size = Vector2(360, 0)
-theme_override_styles/panel = SubResource("paper")
+[node name="QuestCard" type="Control"]
+custom_minimum_size = Vector2(0, 448)
+mouse_filter = 2
 script = ExtResource("script")
 
-[node name="Content" type="VBoxContainer" parent="."]
-theme_override_constants/separation = 9
+[node name="Paper" type="TextureRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("paper")
+expand_mode = 1
 
-[node name="Illustration" type="TextureRect" parent="Content"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 110)
+[node name="Content" type="VBoxContainer" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 38.0
+offset_top = 26.0
+offset_right = -48.0
+offset_bottom = -56.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Content"]
+mouse_filter = 2
+theme_override_constants/separation = 20
+
+[node name="IconFrame" type="TextureRect" parent="Content/Header"]
+custom_minimum_size = Vector2(96, 90)
+mouse_filter = 2
+texture = ExtResource("slot")
 expand_mode = 1
 stretch_mode = 5
+
+[node name="Illustration" type="TextureRect" parent="Content/Header/IconFrame"]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 9.0
+offset_top = 9.0
+offset_right = -9.0
+offset_bottom = -9.0
 mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Name" type="Label" parent="Content"]
+[node name="Titles" type="VBoxContainer" parent="Content/Header"]
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Category" type="Label" parent="Content/Header/Titles"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 0)
+theme_type_variation = &"MutedLabel"
+
+[node name="Name" type="Label" parent="Content/Header/Titles"]
+unique_name_in_owner = true
 theme_type_variation = &"NameLabel"
-theme_override_colors/font_color = Color(0.22, 0.12, 0.13, 1)
-theme_override_font_sizes/font_size = 30
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-
-[node name="Objective" type="Label" parent="Content"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 61)
-theme_type_variation = &"BodyLabel"
-theme_override_colors/font_color = Color(0.22, 0.12, 0.13, 1)
-theme_override_font_sizes/font_size = 21
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-
-[node name="Progress" type="ProgressBar" parent="Content"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 9)
-show_percentage = false
-theme_override_styles/background = SubResource("track")
-theme_override_styles/fill = SubResource("fill")
+theme_override_font_sizes/font_size = 38
+text_overrun_behavior = 3
 
 [node name="Separator" type="ColorRect" parent="Content"]
 custom_minimum_size = Vector2(0, 1)
 mouse_filter = 2
-color = Color(0.39, 0.21, 0.17, 0.42)
+color = Color(0.72, 0.52, 0.43, 0.43)
 
-[node name="Reward" type="Label" parent="Content"]
+[node name="Objective" type="Label" parent="Content"]
 unique_name_in_owner = true
-theme_override_colors/font_color = Color(0.33, 0.17, 0.15, 1)
-theme_override_font_sizes/font_size = 20
-horizontal_alignment = 1
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 24
 autowrap_mode = 3
 
-[node name="Action" type="Button" parent="Content"]
+[node name="Progress" parent="Content" instance=ExtResource("progress")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(190, 46)
-size_flags_horizontal = 4
+visible = false
+
+[node name="RewardSection" type="VBoxContainer" parent="Content"]
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="RewardHeading" type="Label" parent="Content/RewardSection"]
+unique_name_in_owner = true
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 28
+
+[node name="Reward" type="Label" parent="Content/RewardSection"]
+unique_name_in_owner = true
+theme_type_variation = &"BodyLabel"
+autowrap_mode = 3
+
+[node name="Spacer" type="Control" parent="Content"]
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Actions" type="HBoxContainer" parent="Content"]
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Action" type="Button" parent="Content/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 48)
+mouse_default_cursor_shape = 2
 theme_type_variation = &"ActionButton"
+
+[node name="Feedback" type="Label" parent="Content/Actions"]
+unique_name_in_owner = true
+visible = false
+size_flags_horizontal = 3
+theme_type_variation = &"MutedLabel"
+autowrap_mode = 3

@@ -3,7 +3,15 @@
 [ext_resource type="Script" path="res://gameplay/quests/quest_board_menu.gd" id="script"]
 [ext_resource type="Theme" path="res://gameplay/inventory/menu/inventory_menu_theme.tres" id="theme"]
 [ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Background.png" id="backdrop"]
-[ext_resource type="PackedScene" path="res://gameplay/quests/quest_card.tscn" id="card"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Weapons/Deco_2.png" id="spark"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Weapons/Weapons_Line.png" id="rule"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Weapons/Back_Button.png" id="back"]
+[ext_resource type="PackedScene" path="res://gameplay/quests/quest_card.tscn" id="detail"]
+[ext_resource type="Script" path="res://ui/shared/localized_back_button.gd" id="localized_back"]
+
+[sub_resource type="AtlasTexture" id="title_rule"]
+atlas = ExtResource("rule")
+region = Rect2(480, 0, 663, 50)
 
 [node name="QuestBoardMenu" type="CanvasLayer"]
 process_mode = 3
@@ -35,41 +43,96 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Layout" type="VBoxContainer" parent="Root/Center"]
-theme_override_constants/separation = 15
+custom_minimum_size = Vector2(1030, 0)
+theme_override_constants/separation = 18
 
-[node name="Title" type="Label" parent="Root/Center/Layout"]
+[node name="Header" type="VBoxContainer" parent="Root/Center/Layout"]
+theme_override_constants/separation = 0
+
+[node name="Location" type="Label" parent="Root/Center/Layout/Header"]
+theme_type_variation = &"MutedLabel"
+text = "Castaway Cove"
+horizontal_alignment = 1
+
+[node name="Title" type="HBoxContainer" parent="Root/Center/Layout/Header"]
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="LeftSpark" type="TextureRect" parent="Root/Center/Layout/Header/Title"]
+custom_minimum_size = Vector2(26, 26)
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("spark")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TitleLabel" type="Label" parent="Root/Center/Layout/Header/Title"]
 theme_type_variation = &"TitleLabel"
 text = "Quest Board"
-horizontal_alignment = 1
 
-[node name="Subtitle" type="Label" parent="Root/Center/Layout"]
-unique_name_in_owner = true
-theme_type_variation = &"BodyLabel"
-theme_override_font_sizes/font_size = 23
-horizontal_alignment = 1
+[node name="RightSpark" type="TextureRect" parent="Root/Center/Layout/Header/Title"]
+custom_minimum_size = Vector2(26, 26)
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("spark")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Cards" type="HBoxContainer" parent="Root/Center/Layout"]
-theme_override_constants/separation = 28
-alignment = 1
-
-[node name="First" parent="Root/Center/Layout/Cards" instance=ExtResource("card")]
-unique_name_in_owner = true
-
-[node name="Second" parent="Root/Center/Layout/Cards" instance=ExtResource("card")]
-unique_name_in_owner = true
-
-[node name="Buttons" type="HBoxContainer" parent="Root/Center/Layout"]
-theme_override_constants/separation = 20
-alignment = 1
-
-[node name="Back" type="Button" parent="Root/Center/Layout/Buttons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(130, 44)
+[node name="Rule" type="TextureRect" parent="Root/Center/Layout/Header"]
+custom_minimum_size = Vector2(450, 24)
 size_flags_horizontal = 4
-text = "Back"
+mouse_filter = 2
+texture = SubResource("title_rule")
+expand_mode = 1
 
-[node name="AdvanceQuest" type="Button" parent="Root/Center/Layout/Buttons"]
+[node name="Columns" type="HBoxContainer" parent="Root/Center/Layout"]
+theme_override_constants/separation = 38
+
+[node name="List" type="MarginContainer" parent="Root/Center/Layout/Columns"]
+custom_minimum_size = Vector2(340, 0)
+theme_override_constants/margin_top = 20
+
+[node name="Column" type="VBoxContainer" parent="Root/Center/Layout/Columns/List"]
+theme_override_constants/separation = 14
+
+[node name="Heading" type="Label" parent="Root/Center/Layout/Columns/List/Column"]
+unique_name_in_owner = true
+theme_type_variation = &"HeadingLabel"
+
+[node name="Postings" type="VBoxContainer" parent="Root/Center/Layout/Columns/List/Column"]
+unique_name_in_owner = true
+theme_override_constants/separation = 12
+
+[node name="Hint" type="Label" parent="Root/Center/Layout/Columns/List/Column"]
+unique_name_in_owner = true
+theme_type_variation = &"MutedLabel"
+autowrap_mode = 3
+
+[node name="Detail" parent="Root/Center/Layout/Columns" instance=ExtResource("detail")]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+
+[node name="Footer" type="HBoxContainer" parent="Root/Center/Layout"]
+alignment = 2
+
+[node name="Back" type="Button" parent="Root/Center/Layout/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(106, 37)
+mouse_default_cursor_shape = 2
+tooltip_text = "Back"
+script = ExtResource("localized_back")
+
+[node name="BackArt" type="TextureRect" parent="Root/Center/Layout/Footer/Back"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("back")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="AdvanceQuest" type="Button" parent="Root"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(180, 44)
 text = "Debug: +1 Progress"

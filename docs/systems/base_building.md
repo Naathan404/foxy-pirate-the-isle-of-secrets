@@ -47,6 +47,18 @@ Ngoài bảng nhiệm vụ, công trình dùng cờ `built.*` trong `GameManager
 `world.quest_board` cho cả trạng thái sửa và nhiệm vụ. Save ở lửa trại giữ cả hai;
 New Game đưa công trình về mặc định. Đổi scene, nghỉ và chết đều giữ công trình.
 
+## Nhiệm vụ lặp tại Castaway Cove
+
+- Sau khi sửa bảng, chọn một trong hai tin và nhấn **Accept quest**. Mỗi thời điểm chỉ có
+  thể nhận một nhiệm vụ. Mục tiêu thu thập đếm vật phẩm mới nhặt kể từ lúc nhận nhiệm vụ.
+- Mở **Inventory → Voyage Log → Quests** để xem mục tiêu, bộ đếm và phần thưởng ở mọi phòng.
+  Cả bảng và nhật ký lấy tiến độ từ `GameManager.quest_board`. Mục **Quests** hiển thị cách
+  mở bảng hoặc nhận nhiệm vụ nếu chưa có tin đang làm.
+- Khi hiện **Ready to claim**, trở về bảng và nhấn **Claim reward**. Nhận thưởng thành công
+  sẽ rút hai tin mới và xóa tin vừa hoàn thành khỏi mục **Quests**.
+- Nội dung tin và chi phí sửa nằm trong `data/quests/castaway_board.tres`. ID của tin là một
+  phần của save ở lửa trại, nên giữ ID khi sửa tiêu đề, mục tiêu hoặc phần thưởng.
+
 ## Scene và hình ảnh
 
 `BuildingSite` ghép menu công trình, tương tác NPC, collider và `RepairEffect`.
