@@ -1,7 +1,9 @@
-blubberbeard: Har! Another treasure hunter washes up on The Isle of Secrets.
-foxy: Captain Blubberbeard? I heard you were a pirate, not a pufferfish.
-blubberbeard: I WAS a captain! I sailed here for the legendary treasure, same as you... and then the Mist rolled in.
-foxy: The Mist Curse. It did this to you.
-blubberbeard: It gave me spines, a belly like a cargo hold... and a duty. I guard the Ancient Key of Tides now.
-foxy: Then guard it well. I'm not leaving without it.
-blubberbeard: Har! I may trip over my own fins, but I've still got my powder, my anchor and plenty of ME to flatten you with!
+blubberbeard: Well, well. Another scavenger after my treasure. You've got some nerve coming in here, fox. #id:dialogue_bosses_blubberbeard_intro_01
+foxy: Captain Blubberbeard? Nobody mentioned you had quite so many spines. #id:dialogue_bosses_blubberbeard_intro_02
+blubberbeard: Watch your mouth! I crossed the ocean for what's under this island. You won't be taking my key. #id:dialogue_bosses_blubberbeard_intro_03
+foxy: I need it to open the seal. That's how I'll make my name. Nobody became a legend by staying home. #id:dialogue_bosses_blubberbeard_intro_04
+blubberbeard: A legend! Ha! I wanted them to remember me, too. You want their cheers, I wanted their riches. What's the difference? #id:dialogue_bosses_blubberbeard_intro_05
+foxy: I don't kill people for what I want. #id:dialogue_bosses_blubberbeard_intro_06
+blubberbeard: No? Then why have you got your blade out? I haven't offered you a thing. #id:dialogue_bosses_blubberbeard_intro_07
+foxy: You think I'll turn back now? I can get that key and break the curse. I'm not leaving without trying. #id:dialogue_bosses_blubberbeard_intro_08
+blubberbeard: Ha! I used to say that. Come on then, little legend. Let's see how badly you want it! #id:dialogue_bosses_blubberbeard_intro_09

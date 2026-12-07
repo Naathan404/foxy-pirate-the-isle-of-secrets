@@ -2,6 +2,7 @@ class_name EquipmentControl
 extends Control
 ## Hiển thị ô Charm và cooldown thật từ runtime; không quản lý trang bị hay tài nguyên
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const PROC_FEEDBACK_SCENE = preload("res://gameplay/player/hud/charm_proc_feedback.tscn")
 const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
 const RECALL_KEY_HEIGHT_PIXELS := 28
@@ -189,7 +190,7 @@ func _update_cooldown(socket_id: int, runtime: CharmRuntime) -> void:
 		_show_recall_border(socket_id, recall_fraction)
 		overlay.hide()
 		recall_hint.text = (
-			"%s RECALL"
+			TEXT.text("GAME_TEXT_0032")
 			% INPUT_ICONS.binding_hint(_binding_text(socket_id), RECALL_KEY_HEIGHT_PIXELS)
 		)
 		recall_hint.show()

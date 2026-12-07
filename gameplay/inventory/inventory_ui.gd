@@ -9,6 +9,7 @@ extends CanvasLayer
 enum Tab { INVENTORY, WEAPONS, CHARMS, JOURNEY, VOYAGE }
 
 ## Built-in UI actions (PageUp / PageDown) so no gameplay binding is reused while paused.
+const TEXT := preload("res://ui/localization/game_text.gd")
 const PREVIOUS_TAB_ACTION := &"ui_page_up"
 const NEXT_TAB_ACTION := &"ui_page_down"
 const CANCEL_ACTION := &"ui_cancel"
@@ -75,7 +76,9 @@ func _ready() -> void:
 	_back_button.pressed.connect(close_inventory)
 	_audio.bind_menu_focus(_back_button)
 	_voyage_tab.map_requested.connect(_show_on_map)
-	_back_button.tooltip_text = "Close (%s)" % InventoryMenuFormat.action_key(CANCEL_ACTION)
+	_back_button.tooltip_text = (
+		TEXT.text("GAME_TEXT_0231") % InventoryMenuFormat.action_key(CANCEL_ACTION)
+	)
 	InventoryHoverFeedback.attach(_back_button, null, back_button_lift)
 	_frame.resized.connect(_update_frame_pivot)
 	_update_frame_pivot()
@@ -111,6 +114,9 @@ func _input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _is_open:
 		_items_tab.cancel_drag()
+	elif what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		if _is_open:
+			refresh.call_deferred()
 
 
 func _exit_tree() -> void:

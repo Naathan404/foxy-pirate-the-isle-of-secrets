@@ -97,7 +97,7 @@ range_units = 10.0
 [resource]
 script = ExtResource("1_epx0i")
 icon = ExtResource("1_tjtgk")
-description = "A balanced starter blade with close-range combos and frequent critical hits. Chain three cuts into a heavy finisher. Stand still to aim its returning throw."
+description = "A balanced dagger for close combat, with a high critical chance. Chain three quick cuts into a heavy finisher. Stand still to aim its returning throw."
 critical_rate = 0.18
 stagger_damage = 16.0
 normal_attack = SubResource("Resource_nasaw")

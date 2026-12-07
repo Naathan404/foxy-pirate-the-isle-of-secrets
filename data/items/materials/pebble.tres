@@ -8,5 +8,5 @@ script = ExtResource("1_script")
 item_id = "pebble"
 display_name = "Pebble"
 icon = ExtResource("2_icon")
-description = "A small, smooth stone gathered by breaking rocks. Used for crafting."
+description = "A small, smooth stone found by breaking rocks. Used for crafting."
 max_stack = 10

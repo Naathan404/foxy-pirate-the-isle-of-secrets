@@ -9,6 +9,6 @@ script = ExtResource("1_script")
 item_id = "charm_chaos_collector"
 display_name = "Chaos Collector"
 icon = ExtResource("2_icon")
-description = "Unlocks the Chaos Collector Charm."
+description = "Unlocks the Chaos Collector charm."
 type = 3
 charm = ExtResource("3_charm")

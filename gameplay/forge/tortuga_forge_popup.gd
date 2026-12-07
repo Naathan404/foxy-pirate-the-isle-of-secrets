@@ -6,6 +6,7 @@ extends Control
 
 signal option_chosen(index: int)
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const ROW_SCENE: PackedScene = preload("res://gameplay/forge/tortuga_stat_row.tscn")
 const OPTION_COUNT := 2
 const OPTION_NAMES := ["Option I", "Option II"]
@@ -65,9 +66,9 @@ func show_choices(weapon: WeaponInstance, choices: Array[WeaponForge], payment: 
 	if weapon == null or weapon.definition == null or choices.size() != OPTION_COUNT:
 		return
 	_subtitle.text = (
-		"Paid %s. Keep one result; it replaces %s." % [payment, weapon.forge.display_name]
+		(TEXT.text("GAME_TEXT_0585") % [payment, TEXT.text(weapon.forge.display_name)])
 		if weapon.forge != null
-		else "Paid %s. Keep one result." % payment
+		else TEXT.text("GAME_TEXT_0584") % payment
 	)
 	_subtitle.add_theme_color_override("font_color", subtitle_color)
 	for index in range(OPTION_COUNT):
@@ -98,18 +99,18 @@ func close() -> void:
 func _fill_card(card: Control, index: int, weapon: WeaponInstance, forge: WeaponForge) -> void:
 	(card.get_node("Icon") as TextureRect).texture = weapon.definition.icon
 	var title := card.get_node("Name") as Label
-	title.text = forge.display_name
-	title.tooltip_text = forge.display_name
-	var current := weapon.forge.display_name if weapon.forge != null else ""
+	title.text = TEXT.text(forge.display_name)
+	title.tooltip_text = TEXT.text(forge.display_name)
+	var current := TEXT.text(weapon.forge.display_name) if weapon.forge != null else ""
 	(card.get_node("Kind") as Label).text = (
-		"%s  ·  replaces %s" % [OPTION_NAMES[index], current]
+		(TEXT.text("GAME_TEXT_0027") % [TEXT.text(OPTION_NAMES[index]), current])
 		if not current.is_empty()
-		else "%s  ·  first forge" % OPTION_NAMES[index]
+		else (TEXT.text("GAME_TEXT_0026") % TEXT.text(OPTION_NAMES[index]))
 	)
 	var body := card.get_node("StatsScroll/Margin/Body") as Control
-	var description := forge.description.strip_edges()
+	var description := TEXT.text(forge.description).strip_edges()
 	(body.get_node("Description") as Label).text = (
-		description if not description.is_empty() else "No description."
+		description if not description.is_empty() else TEXT.text("GAME_TEXT_0536")
 	)
 	var rows := body.get_node("Rows") as VBoxContainer
 	for child in rows.get_children():
@@ -125,14 +126,14 @@ func _fill_card(card: Control, index: int, weapon: WeaponInstance, forge: Weapon
 			worse.append(value)
 		else:
 			same.append(value)
-	_add_section(rows, BETTER_HEADING % better.size(), better_color, better)
-	_add_section(rows, WORSE_HEADING % worse.size(), worse_color, worse)
-	_add_section(rows, SAME_HEADING, subtitle_color, same)
+	_add_section(rows, TEXT.text(BETTER_HEADING) % better.size(), better_color, better)
+	_add_section(rows, TEXT.text(WORSE_HEADING) % worse.size(), worse_color, worse)
+	_add_section(rows, TEXT.text(SAME_HEADING), subtitle_color, same)
 	(card.get_node("StatsScroll") as ScrollContainer).scroll_vertical = 0
 	(card.get_node("Summary") as Label).text = (
-		"%d better  ·  %d worse" % [better.size(), worse.size()]
+		TEXT.text("GAME_TEXT_0022") % [better.size(), worse.size()]
 		if better.size() + worse.size() > 0
-		else "No stat changes"
+		else TEXT.text("GAME_TEXT_0546")
 	)
 
 
@@ -151,8 +152,10 @@ func _add_section(
 	for value: Dictionary in values:
 		var row := ROW_SCENE.instantiate() as TortugaStatRow
 		rows.add_child(row)
-		row.set_comparison(value.title, value.before, value.after, value.change, value.trend)
-		row.set_icon(STAT_ICONS.get(value.title, InventoryWeaponsTab.Stat.DAMAGE))
+		row.set_comparison(
+			TEXT.text(value.title), value.before, value.after, value.change, value.trend
+		)
+		row.set_icon(STAT_ICONS.get(TEXT.text(value.title), InventoryWeaponsTab.Stat.DAMAGE))
 
 
 func _choose_button(card: Control) -> Button:
@@ -182,25 +185,29 @@ func _comparison_rows(weapon: WeaponInstance, chosen: WeaponForge) -> Array[Dict
 	var attack := data.normal_attack
 	var old := weapon.forge
 	_add_metric(
-		result, "Hit damage", _normal_damage(attack, old), _normal_damage(attack, chosen), "%.1f"
+		result,
+		TEXT.text("GAME_TEXT_0428"),
+		_normal_damage(attack, old),
+		_normal_damage(attack, chosen),
+		"%.1f"
 	)
 	_add_metric(
 		result,
-		"Attack speed",
+		TEXT.text("GAME_TEXT_0139"),
 		data.get_normal_attacks_per_second(old),
 		data.get_normal_attacks_per_second(chosen),
 		"%.2f/s"
 	)
 	_add_metric(
 		result,
-		"Crit chance",
+		TEXT.text("GAME_TEXT_0269"),
 		clampf(data.critical_rate + _bonus(old, "critical_rate_bonus"), 0.0, 1.0) * PERCENT_SCALE,
 		clampf(data.critical_rate + chosen.critical_rate_bonus, 0.0, 1.0) * PERCENT_SCALE,
 		PERCENT_FORMAT
 	)
 	_add_metric(
 		result,
-		"Crit damage",
+		TEXT.text("GAME_TEXT_0270"),
 		maxf(
 			1.0,
 			(
@@ -222,24 +229,24 @@ func _comparison_rows(weapon: WeaponInstance, chosen: WeaponForge) -> Array[Dict
 	if attack.delivery_type == AttackData.DeliveryType.PROJECTILE:
 		old_range *= _value(old, "projectile_range_multiplier")
 		new_range *= chosen.projectile_range_multiplier
-	_add_metric(result, "Range", old_range, new_range, "%.2f")
+	_add_metric(result, TEXT.text("GAME_TEXT_0639"), old_range, new_range, "%.2f")
 	_add_metric(
 		result,
-		"Stagger",
+		TEXT.text("GAME_TEXT_0766"),
 		data.stagger_damage * attack.stagger_multiplier * _value(old, "stagger_multiplier"),
 		data.stagger_damage * attack.stagger_multiplier * chosen.stagger_multiplier,
 		"%.1f"
 	)
 	_add_metric(
 		result,
-		"Chaos gain",
+		TEXT.text("GAME_TEXT_0205"),
 		data.chaos_per_hit * _value(old, "chaos_gain_multiplier"),
 		data.chaos_per_hit * chosen.chaos_gain_multiplier,
 		"%.1f"
 	)
 	_add_metric(
 		result,
-		"Knockback",
+		TEXT.text("GAME_TEXT_0455"),
 		(
 			_value(old, "knockback_multiplier")
 			* (
@@ -261,16 +268,16 @@ func _comparison_rows(weapon: WeaponInstance, chosen: WeaponForge) -> Array[Dict
 	if data.secondary_attack != null:
 		_add_metric(
 			result,
-			"Skill damage",
+			TEXT.text("GAME_TEXT_0744"),
 			_value(old, "skill_damage_multiplier"),
 			chosen.skill_damage_multiplier,
 			MULTIPLIER_FORMAT
 		)
 	elif chosen.skill_damage_multiplier != BASE_MULTIPLIER:
-		_add_na(result, "Skill damage")
+		_add_na(result, TEXT.text("GAME_TEXT_0744"))
 	_add_metric(
 		result,
-		"Wind-up time",
+		TEXT.text("GAME_TEXT_0926"),
 		_value(old, "windup_multiplier"),
 		chosen.windup_multiplier,
 		MULTIPLIER_FORMAT,
@@ -278,7 +285,7 @@ func _comparison_rows(weapon: WeaponInstance, chosen: WeaponForge) -> Array[Dict
 	)
 	_add_metric(
 		result,
-		"Recovery time",
+		TEXT.text("GAME_TEXT_0647"),
 		_value(old, "recovery_multiplier"),
 		chosen.recovery_multiplier,
 		MULTIPLIER_FORMAT,
@@ -286,7 +293,7 @@ func _comparison_rows(weapon: WeaponInstance, chosen: WeaponForge) -> Array[Dict
 	)
 	_add_metric(
 		result,
-		"Hit area",
+		TEXT.text("GAME_TEXT_0427"),
 		_value(old, "hitbox_multiplier"),
 		chosen.hitbox_multiplier,
 		MULTIPLIER_FORMAT
@@ -294,34 +301,34 @@ func _comparison_rows(weapon: WeaponInstance, chosen: WeaponForge) -> Array[Dict
 	if attack.delivery_type == AttackData.DeliveryType.MELEE:
 		_add_metric(
 			result,
-			"Melee area",
+			TEXT.text("GAME_TEXT_0496"),
 			_value(old, "melee_hitbox_multiplier"),
 			chosen.melee_hitbox_multiplier,
 			MULTIPLIER_FORMAT
 		)
 	elif chosen.melee_hitbox_multiplier != BASE_MULTIPLIER:
-		_add_na(result, "Melee area")
+		_add_na(result, TEXT.text("GAME_TEXT_0496"))
 	if attack.delivery_type == AttackData.DeliveryType.PROJECTILE:
 		_add_metric(
 			result,
-			"Shot speed",
+			TEXT.text("GAME_TEXT_0721"),
 			_value(old, "projectile_speed_multiplier"),
 			chosen.projectile_speed_multiplier,
 			MULTIPLIER_FORMAT
 		)
 		_add_metric(
 			result,
-			"Shot knockback",
+			TEXT.text("GAME_TEXT_0720"),
 			_value(old, "projectile_knockback_multiplier"),
 			chosen.projectile_knockback_multiplier,
 			MULTIPLIER_FORMAT
 		)
 	elif chosen.projectile_speed_multiplier != BASE_MULTIPLIER:
-		_add_na(result, "Shot speed")
+		_add_na(result, TEXT.text("GAME_TEXT_0721"))
 	if attack.stamina_cost > 0.0:
 		_add_metric(
 			result,
-			"Stamina cost",
+			TEXT.text("GAME_TEXT_0770"),
 			attack.stamina_cost * _value(old, "stamina_cost_multiplier"),
 			attack.stamina_cost * chosen.stamina_cost_multiplier,
 			"%.1f",
@@ -329,13 +336,13 @@ func _comparison_rows(weapon: WeaponInstance, chosen: WeaponForge) -> Array[Dict
 		)
 		_add_metric(
 			result,
-			"Stamina power",
+			TEXT.text("GAME_TEXT_0771"),
 			_value(old, "stamina_damage_multiplier"),
 			chosen.stamina_damage_multiplier,
 			MULTIPLIER_FORMAT
 		)
 	elif chosen.stamina_damage_multiplier != BASE_MULTIPLIER:
-		_add_na(result, "Stamina power")
+		_add_na(result, TEXT.text("GAME_TEXT_0771"))
 	return result
 
 

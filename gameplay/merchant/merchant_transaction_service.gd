@@ -13,6 +13,7 @@ enum Result {
 	GRANT_FAILED,
 }
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 var catalog: MerchantCatalog
 
 
@@ -121,21 +122,21 @@ func sell(
 func get_result_message(result: Result) -> String:
 	match result:
 		Result.SUCCESS:
-			return "Trade complete."
+			return TEXT.text("GAME_TEXT_0853")
 		Result.INSUFFICIENT_GOLD:
-			return "Not enough gold."
+			return TEXT.text("GAME_TEXT_0559")
 		Result.INVENTORY_FULL:
-			return "No room for that item."
+			return TEXT.text("GAME_TEXT_0543")
 		Result.ALREADY_OWNED:
-			return "You already own this."
+			return TEXT.text("GAME_TEXT_0931")
 		Result.NOT_OWNED:
-			return "You do not have that item."
+			return TEXT.text("GAME_TEXT_0933")
 		Result.GOLD_CAP_REACHED:
-			return "Your gold pouch is full."
+			return TEXT.text("GAME_TEXT_0941")
 		Result.GRANT_FAILED:
-			return "Unable to grant that equipment."
+			return TEXT.text("GAME_TEXT_0861")
 		_:
-			return "This trade is unavailable."
+			return TEXT.text("GAME_TEXT_0827")
 
 
 func _get_buy_offer(offer_id: StringName) -> MerchantOffer:

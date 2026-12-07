@@ -8,5 +8,5 @@ script = ExtResource("1_item")
 item_id = "wooden_arrow"
 display_name = "Wooden Arrow"
 icon = ExtResource("1_hh87h")
-description = "A simple arrow crafted from wood. Lightweight and reliable, ideal for basic ranged attacks."
+description = "A light wooden arrow for ranged attacks."
 max_stack = 99

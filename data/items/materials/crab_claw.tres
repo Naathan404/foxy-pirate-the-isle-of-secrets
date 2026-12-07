@@ -8,6 +8,6 @@ script = ExtResource("1_e5qyu")
 item_id = "crab_claw"
 display_name = "Crab Claw"
 icon = ExtResource("1_n2n28")
-description = "A sturdy claw obtained by defeating a crab."
+description = "A tough crab claw. Used for forging."
 max_stack = 10
 metadata/_custom_type_script = "uid://ctgfs8oma6tdq"

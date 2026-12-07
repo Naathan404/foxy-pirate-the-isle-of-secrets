@@ -9,6 +9,6 @@ script = ExtResource("1_script")
 item_id = "charm_turtle_shell"
 display_name = "Turtle Shell"
 icon = ExtResource("2_icon")
-description = "Unlocks the Turtle Shell Charm."
+description = "Unlocks the Turtle Shell charm."
 type = 3
 charm = ExtResource("3_charm")

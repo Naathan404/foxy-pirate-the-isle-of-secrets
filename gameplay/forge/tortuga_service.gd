@@ -1,6 +1,7 @@
 class_name TortugaService
 extends RefCounted
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 var catalog: TortugaCatalog
 var inventory: Inventory
 var wallet: GoldWallet
@@ -36,18 +37,18 @@ func can_pay(gold_cost: int, ingredients: Array[TortugaIngredient]) -> bool:
 func craft(weapon_id: StringName) -> String:
 	var recipe := catalog.get_recipe(weapon_id) if catalog != null else null
 	if recipe == null or not recipe.is_valid() or weapons == null:
-		return "No crafting recipe for this weapon."
+		return TEXT.text("GAME_TEXT_0533")
 	if weapons.is_weapon_owned(weapon_id):
-		return "Weapon already owned."
+		return TEXT.text("GAME_TEXT_0920")
 	if not weapons.is_blueprint_unlocked(weapon_id):
-		return "Blueprint not unlocked."
+		return TEXT.text("GAME_TEXT_0162")
 	if not can_pay(recipe.gold_cost, recipe.ingredients):
-		return "Not enough gold or materials."
+		return TEXT.text("GAME_TEXT_0558")
 	if not _pay(recipe.gold_cost, recipe.ingredients):
-		return "Payment failed."
+		return TEXT.text("GAME_TEXT_0594")
 	if not weapons.grant_unforged_weapon(weapon_id):
 		_refund(recipe.gold_cost, recipe.ingredients)
-		return "Unable to grant weapon."
+		return TEXT.text("GAME_TEXT_0862")
 	return ""
 
 

@@ -4,6 +4,7 @@ extends RefCounted
 ## The world layer of a `WorldMapCanvas`: one island per biome, the sea lanes between
 ## them and their name plates.
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const LOCKED_TEXT := "Locked"
 const FOCUS_GROW := 1.07
 const PLATE_DROP_RATIO := 0.34
@@ -109,7 +110,7 @@ static func _name_plate(map: WorldMapCanvas, index: int, alpha: float) -> void:
 	var title := (
 		WorldMapCanvas.UNCHARTED_NAME
 		if status == BiomeMapData.Status.UNCHARTED
-		else biome.display_name
+		else TEXT.text(biome.display_name)
 	)
 	var font := map.get_theme_font(WorldMapCanvas.FONT_NAME, WorldMapCanvas.NAME_FONT_TYPE)
 	var extent := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, map.name_font_size)
@@ -146,7 +147,7 @@ static func _name_plate(map: WorldMapCanvas, index: int, alpha: float) -> void:
 	if status == BiomeMapData.Status.LOCKED:
 		var under := Vector2(middle.x, plate.end.y + LOCKED_DROP_PIXELS)
 		map._draw_centered_text(
-			LOCKED_TEXT,
+			TEXT.text(LOCKED_TEXT),
 			plate.position.x,
 			under.y,
 			plate.size.x,

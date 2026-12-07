@@ -329,15 +329,15 @@ func _build_ui() -> void:
 	move_child(_icon_surface, -1)
 	_heading = ui.get_node("%Heading") as RewardHeading
 	_card = ui.get_node("%Card") as RewardCard
-	_heading.setup(HEADING_EYEBROW, HEADING_TEXT)
+	_heading.setup(tr(HEADING_EYEBROW), tr(HEADING_TEXT))
 	_card.setup(
-		charm.display_name,
-		charm.description,
-		EQUIP_HINT,
-		PackedStringArray(["Active" if charm.is_active() else "Passive", "Charm"]),
+		tr(charm.display_name),
+		tr(charm.description),
+		tr(EQUIP_HINT),
+		PackedStringArray([tr("Active") if charm.is_active() else tr("Passive"), tr("Charm")]),
 		_card_stats()
 	)
-	_card.set_prompt(CONFIRM_KEY_PREFIX, CONFIRM_PROMPT)
+	_card.set_prompt(CONFIRM_KEY_PREFIX, tr(CONFIRM_PROMPT))
 	_name_label = _card.title_label
 	_card.modulate.a = 0.0
 	_heading.modulate.a = 0.0
@@ -347,16 +347,16 @@ func _card_stats() -> Array[Dictionary]:
 	var stats: Array[Dictionary] = []
 	if charm.effect_params.has(SP_PER_SECOND_PARAM):
 		var rate := charm.get_param_float(SP_PER_SECOND_PARAM)
-		stats.append(_stat(UI_ICONS.CHARM_COST, "Cost", "%s SP/s" % _short_number(rate)))
+		stats.append(_stat(UI_ICONS.CHARM_COST, tr("Cost"), tr("%s SP/s") % _short_number(rate)))
 	elif charm.resource_cost > 0.0:
-		var cost := "%s SP" % _short_number(charm.resource_cost)
-		stats.append(_stat(UI_ICONS.CHARM_COST, "Cost", cost))
+		var cost := tr("%s SP") % _short_number(charm.resource_cost)
+		stats.append(_stat(UI_ICONS.CHARM_COST, tr("Cost"), cost))
 	if charm.is_active() and charm.cooldown_seconds > 0.0:
 		var cooldown := "%ss" % _short_number(charm.cooldown_seconds)
-		stats.append(_stat(UI_ICONS.CHARM_COOLDOWN, "Cooldown", cooldown))
+		stats.append(_stat(UI_ICONS.CHARM_COOLDOWN, tr("Cooldown"), cooldown))
 	if charm.proc_chance < 1.0 - TIME_EPSILON:
 		stats.append(
-			_stat(UI_ICONS.CHARM_CHANCE, "Chance", "%d%%" % roundi(charm.proc_chance * 100.0))
+			_stat(UI_ICONS.CHARM_CHANCE, tr("Chance"), "%d%%" % roundi(charm.proc_chance * 100.0))
 		)
 	return stats
 

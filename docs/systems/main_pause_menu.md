@@ -2,15 +2,20 @@
 
 ## Menu chính
 
-### Bản thử ngôn ngữ English / Tiếng Việt
+### Ngôn ngữ English / Tiếng Việt
 
 Vào **Settings → General → Language** để đổi ngôn ngữ tức thì. Ngôn ngữ mặc định
 là English; lựa chọn được lưu ở `[general] locale` trong `user://game_settings.cfg`
 và áp dụng lại khi khởi động. **Restore defaults** trên tab General trở về English.
 
 Phạm vi hiện tại: landing page, menu chính, màn hình chọn/xóa/ghi đè save và toàn bộ
-Settings (dùng chung với menu tạm dừng). HUD, nhiệm vụ, hội thoại, shop và các nhãn
-của menu tạm dừng chưa được dịch. Logo và tên riêng của địa điểm được giữ nguyên.
+Settings (dùng chung với menu tạm dừng), cùng toàn bộ hội thoại hiện có và các mục
+tiêu/lời nhắc tutorial Pico. Bản dịch gameplay còn bao gồm loading (kể cả caption
+vẽ trên hải đồ), inventory, trang bị, Charm, nhật ký, nhiệm vụ, shop, lò rèn,
+lửa trại, công trình, bản đồ và thông báo HUD.
+Logo và tên riêng nhân vật được giữ nguyên; tên địa danh có nghĩa được Việt hóa.
+Chi tiết bản dịch hội thoại ở
+[Business logic NPC](../gameplay/npcs/npc_business_logic.md#localization-hội-thoại-anhviệt).
 
 `ui/localization/menu_translations.gd` chứa các khóa `MENU_*` / `SETTINGS_*` với hai
 bản dịch theo thứ tự `en`, `vi`. `GameSettings` đăng ký chúng với `TranslationServer`
@@ -20,9 +25,50 @@ Không thay đổi dữ liệu hoặc định dạng save chuyến đi để d�
 
 Tiếng Việt dùng Patrick Hand sẵn có cho cả tiêu đề và nút trong phạm vi menu;
 font tiêu đề tiếng Anh Shadows Into Light thiếu nhiều dấu tiếng Việt. Theme được
-nhân bản một lần và dùng lại, không sửa theme chung của gameplay hoặc thêm font mới.
+nhân bản một lần và dùng lại. Font/theme nguồn trên đĩa được giữ nguyên.
 
-`ui/main_menu/main_menu.tscn` là `run/main_scene`.
+`ui/localization/game_localization.gd` đăng ký `gameplay_en.tres` / `gameplay_vi.tres`
+và chọn font tiếng Việt cho theme gameplay cùng tài nguyên tiêu đề. Khi trở lại
+English, font gốc được khôi phục. Các node có font callout riêng dùng lựa chọn
+font hỗ trợ tiếng Việt trong `ui_fonts.gd`. Không thêm font hoặc autoload mới.
+
+`game_text.gd` cung cấp `TEXT.text(message)` trả về `String`, dùng được cả trong
+formatter static. Catalog gameplay chứa khóa `GAME_TEXT_*` và các alias câu tiếng
+Anh cho Label tĩnh, export trong scene và resource cũ. Giữ ID ổn định; khi sửa
+câu nguồn, cập nhật cả alias và hai bản dịch. Các bản dịch mới phải tuân theo
+mục Localization trong [conventions](../project/conventions.md#localization).
+
+Nội dung UI và mô tả được biên tập độc lập ở cả VI/EN theo lore LOCALIZED, ưu tiên
+hiểu ngay thao tác và tác dụng. **Chế tạo** tạo vũ khí mới từ bản thiết kế;
+**Cường hóa** thay hiệu ứng/chỉ số của vũ khí đã có. **Lấy đà** là thời gian trước
+khi đánh, **Thu đòn** là thời gian kết thúc động tác, khác **Hồi chiêu** của kỹ năng.
+**Phá thế** tích lũy theo đòn trúng đến ngưỡng khiến địch khựng lại, khác hiệu ứng
+**Choáng**. Tên bùa/vật phẩm theo glossary; các dòng ngắn có thể giữ HP/SP/CP,
+còn mô tả đầy đủ dùng máu, thể lực và điểm Hỗn Mang khi dễ hiểu hơn.
+Hai nhãn bộ lọc **Tiêu hao**, **Nhiệm vụ** vẫn giữ ngắn; mô tả giải thích tác dụng
+không được đổi thông số, thời gian hoặc điều kiện để rút câu. Bản Việt không để
+các từ như Chaos, waystone, checkpoint hoặc tên enum lọt vào câu đã dịch.
+
+Nút Back của inventory/shop/forge có chữ tiếng Anh nằm trong ảnh cũ. Bản Việt dùng
+`localized_back_button.gd` để vẽ icon phím và chữ thật; bản Anh giữ hình gốc.
+
+Nhãn bộ lọc túi đồ dùng khóa riêng `INVENTORY_FILTER_CONSUMABLE` và
+`INVENTORY_FILTER_QUEST`: **Tiêu hao**, **Nhiệm vụ**. Tên loại đầy đủ trong mô tả
+vật phẩm vẫn theo glossary. `InventoryFilterChip` đo chữ đã dịch và giảm cỡ font
+trong phạm vi cấu hình khi cần; đổi locale cũng cập nhật lại phép đo. Câu túi
+trống dùng `INVENTORY_EMPTY_*` theo từng nhóm, không ghép tên enum tiếng Anh.
+
+Tên phụ ngoài glossary lore hiện có bản dịch trong catalog gameplay, gồm
+Castaway Grove → **Rừng Lưu Lạc**, Wreckwake Shore → **Bờ Biển Đắm Tàu**,
+Crab Kingdom → **Vương Quốc Cua**, Bone Hoard → **Kho Xương** và các phòng
+Coral Valley trên bản đồ. Đây là tên hiển thị UI, không bổ sung sự kiện canon.
+Banner dùng alias chữ hoa; loading, bản đồ và biển chỉ đường dùng cùng bản dịch.
+Biển tách mũi tên khỏi tên địa danh trước khi dịch và dựng lại thẻ khi đổi locale.
+Giữ nguyên scene path, ID phòng, quest và save. Khi thêm phòng hoặc địa danh mới,
+thêm cả tên thường và alias chữ hoa nếu được dùng trên banner.
+
+`ui/splash/studio_splash.tscn` là `run/main_scene`: logo MEOWGABYTE chạy một lần khi mở game
+(phím, chuột hoặc nút tay cầm để bỏ qua) rồi chuyển sang `ui/main_menu/main_menu.tscn`.
 
 ### Landing page đầu game
 
@@ -170,4 +216,4 @@ scene gameplay từ editor.
   `GameManager.State` thêm `REST_MENU` cho menu lửa trại, dùng chung
   `_enter_menu_state()`.
 - `ink_reveal.gdshader` thêm `from_left` (mặc định `false`).
-- `project.godot`: `run/main_scene` trỏ tới menu chính.
+- `project.godot`: `run/main_scene` trỏ tới màn logo studio; `boot_splash` là nền đen, không ảnh.

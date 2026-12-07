@@ -63,11 +63,7 @@ func _physics_process(delta: float) -> void:
 			actor.add_child(_particles)
 			_play_cast_animation(&"release", _direction, RELEASE_SECONDS, true)
 			CharmBlastVfx.burst(
-				actor.get_parent(),
-				actor.global_position,
-				CharmBlastVfx.Kind.SPARK,
-				2.6,
-				AURA_COLOR
+				actor.get_parent(), actor.global_position, CharmBlastVfx.Kind.SPARK, 2.6, AURA_COLOR
 			)
 			CharmFeel.shake(actor, 6.0, 0.2)
 			CharmFeel.flash(actor, AURA_COLOR, 0.14, 0.2)
@@ -82,7 +78,7 @@ func _physics_process(delta: float) -> void:
 				(definition.get_param_float(&"move_speed_multiplier") - 1.0) * 100
 			)
 			runtime.proc_triggered.emit(
-				"+%d%% ATK\n+%d%% SPD" % [attack_bonus, speed_bonus], AURA_COLOR
+				tr("+%d%% ATK\n+%d%% SPD") % [attack_bonus, speed_bonus], AURA_COLOR
 			)
 		return
 	_remaining = maxf(0.0, _remaining - delta)

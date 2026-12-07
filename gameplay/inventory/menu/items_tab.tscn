@@ -96,7 +96,7 @@ chip_text = "All"
 unique_name_in_owner = true
 layout_mode = 2
 chip_icon = ExtResource("5_consumable")
-chip_text = "Consumable"
+chip_text = "INVENTORY_FILTER_CONSUMABLE"
 
 [node name="FilterAmmunition" parent="Filters" unique_id=1624039412 instance=ExtResource("2_chip")]
 unique_name_in_owner = true
@@ -115,7 +115,7 @@ chip_text = "Material"
 unique_name_in_owner = true
 layout_mode = 2
 chip_icon = ExtResource("8_quest")
-chip_text = "Quest Item"
+chip_text = "INVENTORY_FILTER_QUEST"
 
 [node name="LineLeft" type="TextureRect" parent="." unique_id=1783987177]
 layout_mode = 0

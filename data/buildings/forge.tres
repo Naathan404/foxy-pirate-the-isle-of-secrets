@@ -15,7 +15,7 @@
 script = ExtResource("building")
 flag = &"built.forge"
 title = "Tortuga's Forge"
-benefit = "Restoring the forge reduces crafting costs by 10% and Forge rolls to 15 gold plus 2 units of one randomly required material."
+benefit = "Repair the forge to reduce crafting costs by 10%. Each Forge roll then costs 15 gold and 2 units of one randomly chosen required material."
 materials = Dictionary[ExtResource("base_item"), int]({
 ExtResource("coconut"): 10,
 ExtResource("coral"): 10,

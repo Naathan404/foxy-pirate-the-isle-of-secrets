@@ -3,6 +3,7 @@ extends PanelContainer
 
 signal action_requested(quest: BoardQuest)
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 var _quest: BoardQuest
 
 @onready var _art: TextureRect = %Illustration
@@ -21,27 +22,27 @@ func show_repair(board: QuestBoardProgress, wallet: GoldWallet, inventory: Inven
 	var pool := board.POOL
 	_quest = null
 	_art.texture = pool.repair_item.icon
-	_title.text = "Rebuild the board"
-	_description.text = "Open treasure chests to find Cursed Stone."
+	_title.text = TEXT.text("GAME_TEXT_0644")
+	_description.text = TEXT.text("GAME_TEXT_0572")
 	_reward.text = (
-		"%d / %d gold   ·   %d / %d %s"
+		TEXT.text("GAME_TEXT_0019")
 		% [
 			wallet.get_balance(),
 			pool.repair_gold,
 			inventory.count_item(pool.repair_item.item_id),
 			pool.repair_item_count,
-			pool.repair_item.display_name,
+			TEXT.text(pool.repair_item.display_name),
 		]
 	)
 	_progress.hide()
-	_action.text = "Repair"
+	_action.text = TEXT.text("GAME_TEXT_0656")
 	_action.disabled = not board.can_repair(wallet, inventory)
 
 
 func show_posting(quest: BoardQuest, board: QuestBoardProgress) -> void:
 	_quest = quest
 	_art.texture = quest.get_illustration()
-	_title.text = quest.title
+	_title.text = TEXT.text(quest.title)
 	_description.text = quest.get_objective_text()
 	_reward.text = quest.get_reward_text()
 	var accepted := board.active == quest
@@ -51,9 +52,11 @@ func show_posting(quest: BoardQuest, board: QuestBoardProgress) -> void:
 		_progress.max_value = quest.target_amount
 		_progress.value = board.progress
 		_description.text += "  (%d / %d)" % [board.progress, quest.target_amount]
-		_action.text = "Claim reward" if board.is_complete() else "In progress"
+		_action.text = (
+			TEXT.text("GAME_TEXT_0225") if board.is_complete() else TEXT.text("GAME_TEXT_0436")
+		)
 	else:
-		_action.text = "Accept quest"
+		_action.text = TEXT.text("GAME_TEXT_0111")
 
 
 func focus_action(fallback: Button) -> void:

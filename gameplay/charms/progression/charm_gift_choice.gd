@@ -4,6 +4,7 @@ extends CanvasLayer
 
 signal charm_chosen(charm: CharmData)
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const UI_THEME := preload("res://gameplay/inventory/menu/inventory_menu_theme.tres")
 const CARD_SCENE := preload("res://gameplay/rewards/reward_card.tscn")
 const HEADING_SCENE := preload("res://gameplay/rewards/reward_heading.tscn")
@@ -98,7 +99,7 @@ func _build_ui() -> void:
 	_root.add_child(veil)
 	var heading := HEADING_SCENE.instantiate() as RewardHeading
 	_root.add_child(heading)
-	heading.setup(HEADING_EYEBROW, HEADING_TEXT)
+	heading.setup(TEXT.text(HEADING_EYEBROW), TEXT.text(HEADING_TEXT))
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	center.offset_top = HEADING_ROOM_PIXELS
@@ -135,13 +136,13 @@ func _add_slot(row: HBoxContainer, index: int) -> void:
 	card.size = Vector2(CARD_WIDTH_PIXELS, 0.0)
 	holder.add_child(card)
 	card.setup(
-		charm.display_name,
-		charm.description,
+		TEXT.text(charm.display_name),
+		TEXT.text(charm.description),
 		FEEDBACK_HINT_BY_CHARM.get(charm.charm_id, ""),
 		PackedStringArray(TAGS),
 		[] as Array[Dictionary]
 	)
-	card.set_prompt(CONFIRM_KEY_PREFIX, CONFIRM_PROMPT)
+	card.set_prompt(CONFIRM_KEY_PREFIX, TEXT.text(CONFIRM_PROMPT))
 	var icon := TextureRect.new()
 	icon.texture = charm.sprite
 	icon.size = Vector2.ONE * ICON_SIZE_PIXELS
@@ -156,7 +157,7 @@ func _add_slot(row: HBoxContainer, index: int) -> void:
 
 func _browse_hint() -> Label:
 	var label := Label.new()
-	label.text = BROWSE_HINT
+	label.text = TEXT.text(BROWSE_HINT)
 	label.theme_type_variation = &"MutedLabel"
 	label.add_theme_font_size_override(&"font_size", BROWSE_HINT_FONT_SIZE)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

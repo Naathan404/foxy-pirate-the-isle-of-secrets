@@ -65,6 +65,11 @@ func _ready() -> void:
 	_refresh()
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_refresh()
+
+
 func _process(delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if is_instance_valid(camera):
@@ -146,7 +151,7 @@ func _build_row(line: String) -> HBoxContainer:
 		place = line.left(-1).strip_edges()
 		row.add_child(_build_arrow(ARROW_DEGREES[mark]))
 	var label := Label.new()
-	label.text = place
+	label.text = tr(place)
 	label.add_theme_font_override("font", UI_FONTS.BODY)
 	label.add_theme_font_size_override("font_size", FONT_SIZE)
 	label.add_theme_color_override("font_color", LETTER_COLOR)

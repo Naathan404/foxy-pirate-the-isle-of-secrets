@@ -6,6 +6,7 @@ extends Control
 
 enum Stat { DAMAGE, ATTACK_SPEED, CRIT_RATE, CRIT_DAMAGE, CHAOS_GAIN, RANGE, KNOCKBACK, STAGGER }
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const SLOT_SCENE: PackedScene = preload("res://gameplay/inventory/menu/catalog_slot.tscn")
 const EQUIP_SOUND: AudioStream = preload("res://assets/audio/ui/weapon_equip.wav")
@@ -78,6 +79,11 @@ const FORGE_FIELDS := {
 	"stamina_cost_multiplier": "SP Cost",
 	"stamina_damage_multiplier": "SP Attack Damage",
 	"hitbox_multiplier": "Hitbox",
+}
+const CATEGORY_NAMES := {
+	WeaponData.WeaponCategory.MELEE: "WEAPON_CATEGORY_MELEE",
+	WeaponData.WeaponCategory.RANGED: "WEAPON_CATEGORY_RANGED",
+	WeaponData.WeaponCategory.STAFF: "WEAPON_CATEGORY_STAFF",
 }
 const ADDITIVE_FORGE_FIELDS := ["flat_damage", "critical_rate_bonus", "critical_damage_bonus"]
 ## Lower is better for these multipliers.
@@ -203,7 +209,7 @@ func _refresh_grid() -> void:
 		var equipped := _is_equipped(weapon)
 		slot.present(_icon(weapon), true, false, UI_ICONS.EQUIPPED_BADGE if equipped else null)
 		slot.set_selected(weapon == _selection)
-		slot.tooltip_text = _name(weapon) + (" (equipped)" if equipped else "")
+		slot.tooltip_text = (_name(weapon) + (TEXT.text("GAME_TEXT_0009") if equipped else ""))
 
 	var collection_size: int = 0
 	if is_instance_valid(weapons):
@@ -237,35 +243,36 @@ func _refresh_details() -> void:
 	_showcase_icon.texture = data.icon
 	_weapon_name.text = _name(_selection)
 	_weapon_name.tooltip_text = _weapon_name.text
-	var category: String = WeaponData.WeaponCategory.keys()[data.category].capitalize()
-	_weapon_kind.text = category + (" weapon  ·  Equipped" if equipped else " weapon")
+	_weapon_kind.text = (
+		TEXT.text(CATEGORY_NAMES[data.category]) + (TEXT.text("  ·  equipped") if equipped else "")
+	)
 	_description.text = (
-		data.description.strip_edges()
-		if not data.description.strip_edges().is_empty()
-		else "No description yet."
+		TEXT.text(data.description).strip_edges()
+		if not TEXT.text(data.description).strip_edges().is_empty()
+		else TEXT.text("GAME_TEXT_0535")
 	)
 	_show_stats(_selection, weapons.equipped if not equipped else null)
 	_show_forge(_selection.forge)
 	_show_skill(data.secondary_attack)
 
-	_equip_button.text = "Equipped" if equipped else "Equip"
+	_equip_button.text = (TEXT.text("GAME_TEXT_0343") if equipped else TEXT.text("GAME_TEXT_0337"))
 	_equip_button.disabled = equipped or not _can_switch_weapons()
 	if equipped:
-		_action_hint.text = "This weapon is already equipped."
+		_action_hint.text = TEXT.text("GAME_TEXT_0829")
 	elif not _can_switch_weapons():
 		_action_hint.text = _switch_block_reason()
 
 
 func _show_empty_details() -> void:
 	_showcase_icon.texture = null
-	_weapon_name.text = "No weapon selected"
+	_weapon_name.text = TEXT.text("GAME_TEXT_0548")
 	_weapon_name.tooltip_text = ""
 	_weapon_kind.text = ""
-	_description.text = "Weapons you own appear in the list. Blueprints are crafted at the forge."
+	_description.text = TEXT.text("GAME_TEXT_0924")
 	_show_stats(null, null)
-	_forge_heading.text = "Forge"
+	_forge_heading.text = TEXT.text("GAME_TEXT_0380")
 	_show_skill(null)
-	_equip_button.text = "Equip"
+	_equip_button.text = TEXT.text("GAME_TEXT_0337")
 	_equip_button.disabled = true
 
 
@@ -276,7 +283,7 @@ func _show_stats(weapon: WeaponInstance, compare_to: WeaponInstance) -> void:
 	for stat: Stat in _stat_values:
 		var delta_label := _stat_deltas[stat]
 		delta_label.hide()
-		_stat_cells[stat].tooltip_text = STAT_TOOLTIPS[stat]
+		_stat_cells[stat].tooltip_text = TEXT.text(STAT_TOOLTIPS[stat])
 		if not values.has(stat):
 			_stat_values[stat].text = NO_VALUE
 			continue
@@ -296,7 +303,7 @@ func _show_stats(weapon: WeaponInstance, compare_to: WeaponInstance) -> void:
 		)
 		delta_label.show()
 		_stat_cells[stat].tooltip_text += (
-			"\n%s%s compared with the equipped %s."
+			TEXT.text("GAME_TEXT_0000")
 			% [
 				GAIN_MARK if gain else LOSS_MARK,
 				InventoryMenuFormat.number(absf(difference)),
@@ -351,23 +358,23 @@ func _format_stat(stat: Stat, value: float) -> String:
 	var text := InventoryMenuFormat.number(value)
 	match stat:
 		Stat.ATTACK_SPEED:
-			return text + " / sec"
+			return text + TEXT.text("GAME_TEXT_0014")
 		Stat.CRIT_RATE:
 			return text + "%"
 		Stat.CRIT_DAMAGE, Stat.KNOCKBACK:
 			return "x" + text
 		Stat.CHAOS_GAIN:
-			return text + " / hit"
+			return text + TEXT.text("GAME_TEXT_0013")
 	return text
 
 
 func _show_forge(forge: WeaponForge) -> void:
 	if forge == null:
-		_forge_heading.text = "Forge"
-		_add_forge_row("No forge applied.", 0.0)
+		_forge_heading.text = TEXT.text("GAME_TEXT_0380")
+		_add_forge_row(TEXT.text("GAME_TEXT_0539"), 0.0)
 		return
-	_forge_heading.text = "Forge  ·  " + forge.display_name
-	_forge_heading.tooltip_text = forge.description
+	_forge_heading.text = (TEXT.text("GAME_TEXT_0381") + TEXT.text(forge.display_name))
+	_forge_heading.tooltip_text = TEXT.text(forge.description)
 	var count: int = 0
 	for field: String in FORGE_FIELDS:
 		var value := float(forge.get(field))
@@ -383,35 +390,43 @@ func _show_forge(forge: WeaponForge) -> void:
 		var benefit := value - neutral
 		if field in COST_FORGE_FIELDS:
 			benefit = -benefit
-		_add_forge_row("%s %s" % [effect, FORGE_FIELDS[field]], benefit)
+		_add_forge_row("%s %s" % [effect, TEXT.text(FORGE_FIELDS[field])], benefit)
 		count += 1
 	if count == 0:
-		_add_forge_row("No stat changes.", 0.0)
+		_add_forge_row(TEXT.text("GAME_TEXT_0547"), 0.0)
 
 
 func _show_skill(skill: AttackData) -> void:
 	if skill == null:
 		_skill_icon.texture = null
-		_skill_name.text = "No weapon skill"
+		_skill_name.text = TEXT.text("GAME_TEXT_0550")
 		_skill_meta.text = ""
 		_skill_description.text = ""
 		return
 	_skill_icon.texture = skill.skill_icon
-	_skill_name.text = skill.display_name if not skill.display_name.is_empty() else "Weapon Skill"
+	_skill_name.text = (
+		TEXT.text(skill.display_name)
+		if not TEXT.text(skill.display_name).is_empty()
+		else TEXT.text("GAME_TEXT_0919")
+	)
 	_skill_name.tooltip_text = _skill_name.text
-	var parts: PackedStringArray = ["Use: %s" % InventoryMenuFormat.action_key(skill_action)]
+	var parts: PackedStringArray = [
+		TEXT.text("GAME_TEXT_0909") % InventoryMenuFormat.action_key(skill_action)
+	]
 	if skill.hold_to_charge:
-		parts.append("Hold %ss" % InventoryMenuFormat.number(skill.charge_seconds))
+		parts.append(TEXT.text("GAME_TEXT_0431") % InventoryMenuFormat.number(skill.charge_seconds))
 	if skill.cooldown_seconds > 0.0:
-		parts.append("CD %ss" % InventoryMenuFormat.number(skill.cooldown_seconds))
+		parts.append(
+			TEXT.text("GAME_TEXT_0184") % InventoryMenuFormat.number(skill.cooldown_seconds)
+		)
 	if skill.stamina_cost > 0.0:
-		parts.append("%s SP" % InventoryMenuFormat.number(skill.stamina_cost))
+		parts.append(TEXT.text("GAME_TEXT_0033") % InventoryMenuFormat.number(skill.stamina_cost))
 	if skill.ammo_cost > 0 and not skill.ammo_id.is_empty():
 		parts.append(
 			"%d %s" % [skill.ammo_cost, InventoryMenuFormat.humanize_id(String(skill.ammo_id))]
 		)
 	_skill_meta.text = "  ·  ".join(parts)
-	_skill_description.text = skill.description.strip_edges()
+	_skill_description.text = TEXT.text(skill.description).strip_edges()
 
 
 func _on_equip_pressed() -> void:
@@ -421,13 +436,11 @@ func _on_equip_pressed() -> void:
 	refresh()
 	if equipped:
 		get_node("/root/AudioManager").play_ui(EQUIP_SOUND, EQUIP_VOLUME_DB)
-		_action_hint.text = "%s equipped." % _name(_selection)
+		_action_hint.text = TEXT.text("GAME_TEXT_0037") % _name(_selection)
 		_play_equip_feedback()
 	else:
 		_action_hint.text = (
-			_switch_block_reason()
-			if not _can_switch_weapons()
-			else "This weapon cannot be equipped right now."
+			_switch_block_reason() if not _can_switch_weapons() else TEXT.text("GAME_TEXT_0828")
 		)
 		InventoryMenuFx.shake(_equip_button)
 
@@ -443,10 +456,10 @@ func _can_switch_weapons() -> bool:
 
 func _switch_block_reason() -> String:
 	if not is_instance_valid(weapons):
-		return "Weapons are unavailable."
+		return TEXT.text("GAME_TEXT_0921")
 	if weapons.busy:
-		return "Finish the current attack before switching."
-	return "Switch weapons while standing, running or falling."
+		return TEXT.text("GAME_TEXT_0363")
+	return TEXT.text("GAME_TEXT_0791")
 
 
 func _play_equip_feedback() -> void:
@@ -469,7 +482,7 @@ func _build_stat_cells() -> void:
 		var cell := HBoxContainer.new()
 		cell.add_theme_constant_override("separation", stat_icon_gap)
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		cell.tooltip_text = STAT_TOOLTIPS[stat]
+		cell.tooltip_text = TEXT.text(STAT_TOOLTIPS[stat])
 		cell.mouse_filter = Control.MOUSE_FILTER_PASS
 		var icon := TextureRect.new()
 		var region := AtlasTexture.new()
@@ -488,7 +501,7 @@ func _build_stat_cells() -> void:
 		texts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cell.add_child(texts)
 		var name_label := Label.new()
-		name_label.text = STAT_NAMES[stat]
+		name_label.text = TEXT.text(STAT_NAMES[stat])
 		name_label.theme_type_variation = &"MutedLabel"
 		name_label.add_theme_font_size_override("font_size", stat_name_font_size)
 		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -543,5 +556,5 @@ func _icon(weapon: WeaponInstance) -> Texture2D:
 
 func _name(weapon: WeaponInstance) -> String:
 	if weapon == null or weapon.definition == null:
-		return "Unknown weapon"
-	return weapon.definition.display_name
+		return TEXT.text("GAME_TEXT_0875")
+	return TEXT.text(weapon.definition.display_name)

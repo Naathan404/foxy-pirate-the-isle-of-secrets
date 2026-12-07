@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("script")
 item_id = "diary_tide"
-display_name = "Blubberbeard's Diary"
+display_name = "Blubberbeard's Journal"
 icon = ExtResource("icon")
-description = "A waterlogged diary holding the story of Captain Blubberbeard."
+description = "A waterlogged journal that tells Captain Blubberbeard's story."
 type = 3
 opens_note = true

@@ -8,6 +8,6 @@ script = ExtResource("2_script")
 item_id = "tide_pearl"
 display_name = "Tide Pearl"
 icon = ExtResource("1_icon")
-description = "A pearl that hums with the pull of the tide. Five of them open the Pearl Gate of Coral Valley."
+description = "A pearl that pulses with the tide. Place five in Coral Valley's Pearl Gate to open it."
 max_stack = 5
 type = 3

@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## A short, automatic reward shot. The altar owns the grant; this node only presents it.
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const UI_SOUNDS := preload("res://ui/shared/ui_sounds.gd")
 const ABSORB: AudioStream = preload("res://assets/audio/ui/charm_absorb.wav")
 const PEARL_EFFECTS := preload("res://world/gimmick/progression/tide_pearl_vfx.gd")
@@ -69,14 +70,8 @@ func begin(player: Player, start_world: Vector3, item: BaseItem, count: int) -> 
 			+ _camera.global_basis.y * local_target.y
 		)
 	_icon.texture = item.icon
-	_heading.setup("A trial conquered", "Tide Pearl received")
-	_caption.text = (
-		"%d Tide Pearl%s carried · Five open the Pearl Gate"
-		% [
-			count,
-			"" if count == 1 else "s",
-		]
-	)
+	_heading.setup(TEXT.text("GAME_TEXT_0104"), TEXT.text("GAME_TEXT_0836"))
+	_caption.text = TEXT.text("TIDE_PEARL_COUNT") % count
 	_player.clear_gameplay_input()
 	_prepare_idle()
 	_player.tree_exiting.connect(_finish, CONNECT_ONE_SHOT)

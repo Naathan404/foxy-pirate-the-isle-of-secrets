@@ -9,6 +9,6 @@ script = ExtResource("1")
 item_id = "charm_momentum_strike"
 display_name = "Momentum Strike"
 icon = ExtResource("2")
-description = "Unlocks the Momentum Strike Charm."
+description = "Unlocks the Momentum Strike charm."
 type = 3
 charm = ExtResource("3")

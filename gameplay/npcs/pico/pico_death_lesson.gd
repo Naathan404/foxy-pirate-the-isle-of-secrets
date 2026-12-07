@@ -45,21 +45,21 @@ func begin(session: Node, actor: Player, lost_gold: int, lost_scene: String) -> 
 	_pico.face_toward(actor.global_position)
 	var location := lost_scene.get_file().get_basename().replace("_", " ").capitalize()
 	var loss_line := (
-		"You dropped %d gold in %s. Half your purse, rookie!" % [lost_gold, location]
+		tr("PICO_DEATH_LESSON_001") % [lost_gold, location]
 		if lost_gold > 0
-		else "Your purse was too light to lose gold this time. Next time, half drops where you fall."
+		else "PICO_DEATH_LESSON_002"
 	)
 	(
 		_ui
 		. say(
 			PackedStringArray(
 				[
-					"Back by the fire! Take a breath. You're still in one piece.",
+					"PICO_DEATH_LESSON_003",
 					loss_line,
-					"Your weapons, blueprints, Charms and materials are safe. Only half your carried gold drops.",
-					"Find the glowing gold bag where you fell. Walk up to it to reclaim every coin inside.",
-					"Fall again before you recover it, and that old bag is gone. Only your newest bag remains.",
-					"If the void gets you, look on safe ground near the edge. Now go get your gold back!",
+					"PICO_DEATH_LESSON_004",
+					"PICO_DEATH_LESSON_005",
+					"PICO_DEATH_LESSON_006",
+					"PICO_DEATH_LESSON_007",
 				]
 			)
 		)

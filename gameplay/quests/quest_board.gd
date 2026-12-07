@@ -1,5 +1,6 @@
 extends Node3D
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const ART_SHADER: Shader = preload("res://world/effects/camera_facing_art.gdshader")
 const NOTICE_DEPTH_OFFSET_METERS := 0.005
 
@@ -60,8 +61,8 @@ func _refresh() -> void:
 	var repaired := _progress.is_repaired()
 	_board_art.frame = 1 if repaired else 0
 	_active_notice.visible = repaired and _progress.active != null
-	var prompt := "Quest board" if repaired else "Repair quest board"
-	_interaction.set_prompt_text("Claim quest reward" if _progress.is_complete() else prompt)
+	var prompt := TEXT.text("GAME_TEXT_0633") if repaired else TEXT.text("GAME_TEXT_0657")
+	_interaction.set_prompt_text(TEXT.text("GAME_TEXT_0224") if _progress.is_complete() else prompt)
 
 
 func _on_board_changed() -> void:
@@ -76,7 +77,7 @@ func _repair() -> void:
 	var manager := get_node("/root/GameManager")
 	if _progress.repair(manager.gold_wallet, manager.inventory):
 		_menu.hide()
-		await _fx.play(_board_art, _refresh, "Quest Board", _player)
+		await _fx.play(_board_art, _refresh, TEXT.text("GAME_TEXT_0631"), _player)
 		# The repaired board is shown, not its menu: the player returns to the room.
 		_repairing = false
 		_menu.close()

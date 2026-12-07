@@ -6,6 +6,7 @@ extends Control
 ## the player is looking. Shells are only ever scaled uniformly, never stretched to a slot.
 ## Shown only while the equipped weapon's normal attack has a magazine.
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const UI_FONTS := preload("res://ui/shared/ui_fonts.gd")
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const INSERT_SOUND: AudioStream = preload("res://assets/audio/combat/shotgun_shell_insert.wav")
@@ -298,9 +299,9 @@ func _draw_reload_bar(shake_offset: Vector2, empty: bool) -> void:
 		draw_rect(
 			Rect2(fill.position, Vector2(fill.size.x, bar_height * 0.4)), Color(1, 0.9, 0.6, 0.6)
 		)
-		text = "RELOADING"
+		text = TEXT.text("GAME_TEXT_0636")
 	elif empty:
-		text = "NO SHELLS"
+		text = TEXT.text("GAME_TEXT_0517")
 		text_color = DANGER
 	elif _ready_flash > 0.0:
 		draw_rect(bar, Color(1.0, 0.86, 0.5, _ready_flash / READY_FLASH_SECONDS))

@@ -8,6 +8,7 @@ extends RefCounted
 
 enum Kind { REGION, PIN, DONE, OBJECTIVE }
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const ICONS := preload("res://gameplay/quests/story/quest_icons.gd")
 const ACTIVE := 1
 const COMPLETED := 2
@@ -99,12 +100,12 @@ static func room_lines(
 	for mark: Dictionary in marks(map, biome, progress):
 		if mark.room != scene_path or mark.kind == Kind.REGION:
 			continue
-		var format := OBJECTIVE_LINE
+		var format := TEXT.text(OBJECTIVE_LINE)
 		if mark.kind == Kind.PIN:
-			format = RUMOR_LINE
+			format = TEXT.text(RUMOR_LINE)
 		elif mark.kind == Kind.DONE:
-			format = FOUND_LINE
-		lines.append(format % mark.quest.title)
+			format = TEXT.text(FOUND_LINE)
+		lines.append(format % TEXT.text(mark.quest.title))
 	return lines
 
 

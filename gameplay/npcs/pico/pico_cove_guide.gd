@@ -44,56 +44,35 @@ const TOUR_RETURN_SECONDS := 1.4
 const DEPARTURE_OFFSET := Vector3(10.0, 14.0, -22.0)
 const REMINDER_SECONDS := 25.0
 const OBJECTIVE_TITLES := {
-	Step.REST: "09  /  A safe fire",
-	Step.FOLLOW: "10  /  The Tide Pillar",
-	Step.GATHER: "11  /  Gather materials",
-	Step.REPAIR: "12  /  Mend the pillar",
+	Step.REST: "PICO_COVE_GUIDE_001",
+	Step.FOLLOW: "PICO_COVE_GUIDE_002",
+	Step.GATHER: "PICO_COVE_GUIDE_003",
+	Step.REPAIR: "PICO_COVE_GUIDE_004",
 }
-const REST_INSTRUCTION := (
-	"Walk to the campfire on the plaza and press [action=interact].\n"
-	+ "Choose Rest and Save to keep your journey."
-)
-const FOLLOW_INSTRUCTION := "Follow Pico east along the road to the broken Tide Pillar."
-const GATHER_INSTRUCTION := "Break boulders, grass and big trees in Castaway Grove."
-const TOUR_TITLE := "CASTAWAY COVE"
-const WELCOME_INSTRUCTION := "Pico has caught up with you."
-const TOUR_INSTRUCTION := "The Tide Pillar stands again. The road to Coral Valley is open."
+const REST_INSTRUCTION := "PICO_COVE_GUIDE_005"
+const FOLLOW_INSTRUCTION := "PICO_COVE_GUIDE_006"
+const GATHER_INSTRUCTION := "PICO_COVE_GUIDE_007"
+const TOUR_TITLE := "PICO_COVE_GUIDE_008"
+const WELCOME_INSTRUCTION := "PICO_COVE_GUIDE_009"
+const TOUR_INSTRUCTION := "PICO_COVE_GUIDE_010"
 const BLACK_MARKET_LINES := [
-	"See that path off the western road? That's the way into Silas's Black Market.",
-	(
-		"He buys spare materials and sells supplies and Charms. Bring gold, rookie. "
-		+ "That shell-backed miser doesn't trade in favours."
-	),
+	"PICO_COVE_GUIDE_011",
+	"PICO_COVE_GUIDE_012",
 ]
 ## Pico's line for each ruin of the tour, by building flag.
 const TOUR_LINES := {
-	&"built.forge":
-	(
-		"That cold forge? A smith's fire roared there once. Mend it and every blade you "
-		+ "craft gets cheaper."
-	),
-	&"built.fire_pillar":
-	(
-		"North, the Fire Pillar. Broken, just like the Tide one. Behind it sleeps the road "
-		+ "to Smithy Mountain."
-	),
-	&"built.grass_pillar":
-	"West, the Grove Pillar. It used to keep the fog out of the Misty Swamp.",
-	&"built.hub_waystone":
-	"That old waystone could carry you across the whole island in a blink. If it still worked.",
-	&"built.wind_pillar":
-	(
-		"And south, the Wind Pillar. While it lies in pieces, "
-		+ "the frozen Frostwind Graveyard stays sealed."
-	),
+	&"built.forge": "PICO_COVE_GUIDE_013",
+	&"built.fire_pillar": "PICO_COVE_GUIDE_014",
+	&"built.grass_pillar": "PICO_COVE_GUIDE_015",
+	&"built.hub_waystone": "PICO_COVE_GUIDE_016",
+	&"built.wind_pillar": "PICO_COVE_GUIDE_017",
 }
-const REPAIR_INSTRUCTION := "Back to the Tide Pillar. Press [action=interact] to repair it."
+const REPAIR_INSTRUCTION := "PICO_COVE_GUIDE_018"
 const REMINDERS := {
-	Step.REST: "The campfire's on the plaza, rookie. Walk up to it and press [action=interact].",
-	Step.FOLLOW: "This way! East, toward the gate. Keep up!",
-	Step.GATHER: "Hit things! Boulders for Pebbles, grass for Fiber, big trees for Wood Logs.",
-	Step.REPAIR:
-	"You've got it all. The Tide Pillar, by the eastern gate. [action=interact] to repair!",
+	Step.REST: "PICO_COVE_GUIDE_019",
+	Step.FOLLOW: "PICO_COVE_GUIDE_020",
+	Step.GATHER: "PICO_COVE_GUIDE_021",
+	Step.REPAIR: "PICO_COVE_GUIDE_022",
 }
 
 @export var place := Place.COVE
@@ -258,19 +237,10 @@ func _welcome() -> void:
 	pico.face_toward(_player.global_position)
 	await _say(
 		[
-			"Made it! Welcome to Castaway Cove, rookie. Or what the curse left of it.",
-			(
-				"Dry ground and a fire. Better lodgings than that beach, eh? "
-				+ "Mind the ruins. The Cove needs a fair bit of work."
-			),
-			(
-				"First thing any sailor learns: find a fire. See the campfire on the plaza? "
-				+ "Walk up to it and press [action=interact]."
-			),
-			(
-				"Resting heals you and refills your stamina. Pick Rest and Save and your "
-				+ "journey is written down, safe from the sea."
-			),
+			"PICO_COVE_GUIDE_023",
+			"PICO_COVE_GUIDE_024",
+			"PICO_COVE_GUIDE_025",
+			"PICO_COVE_GUIDE_026",
 		]
 	)
 	pico.fly_to(campfire_perch.global_position, FLIGHT_SECONDS)
@@ -292,16 +262,10 @@ func _on_rested(_resting: Player) -> void:
 	await _wait_until_playing()
 	await _say(
 		[
-			"Feel that? Warm bones, full lungs. That's what a campfire does.",
-			(
-				"Mind this, though: resting wakes the island back up. Monsters return and "
-				+ "whatever you broke grows back."
-			),
-			(
-				"And if the sea ever claims you, you'll wake at the last fire you rested by. "
-				+ "Rest often, rookie."
-			),
-			"Now, east. There's something you need to see. Follow me!",
+			"PICO_COVE_GUIDE_027",
+			"PICO_COVE_GUIDE_028",
+			"PICO_COVE_GUIDE_029",
+			"PICO_COVE_GUIDE_030",
 		]
 	)
 	_follow_stop = -1
@@ -325,20 +289,13 @@ func _show_the_gate() -> void:
 	pico.face_toward(_player.global_position)
 	await _say(
 		[
-			"There. The Tide Pillar, smashed to rubble.",
-			(
-				"It held the fog off the eastern passage. Now the mist has swallowed the road "
-				+ "to Coral Valley, the land to the east."
-			),
-			(
-				"Whatever you came to this island for, my feathers say it waits somewhere "
-				+ "out there, past that fog."
-			),
-			"So that's our heading, rookie: explore Coral Valley. But first, this pillar.",
-			(
-				"It needs 5 Pebbles, 10 Fiber and 5 Wood Logs. Castaway Grove, down the path "
-				+ "south of this road, has every last one."
-			),
+			"PICO_COVE_GUIDE_031",
+			"PICO_COVE_GUIDE_032",
+			"FOXY_COVE_GUIDE_001",
+			"PICO_COVE_GUIDE_033",
+			"FOXY_COVE_GUIDE_002",
+			"PICO_COVE_GUIDE_034",
+			"PICO_COVE_GUIDE_035",
 		]
 	)
 	_manager.set_story_flag(GATE_SHOWN)
@@ -353,19 +310,10 @@ func _teach_gathering() -> void:
 	pico.face_toward(_player.global_position)
 	await _say(
 		[
-			"Castaway Grove! The storm left plenty lying around here.",
-			(
-				"Smash the boulders for Pebbles. Cut the tall grass for Fiber. Chop the big "
-				+ "trees for Wood Logs."
-			),
-			(
-				"Hit them just like the scarecrow, [action=normal_attack] in rhythm. Each one drops "
-				+ "a single piece. Walk over it to pick it up."
-			),
-			(
-				"Five boulders, ten tufts of grass, five big trees. Exactly what the pillar "
-				+ "needs, so break them all!"
-			),
+			"PICO_COVE_GUIDE_036",
+			"PICO_COVE_GUIDE_037",
+			"PICO_COVE_GUIDE_038",
+			"PICO_COVE_GUIDE_039",
 		]
 	)
 	_manager.set_story_flag(GROVE_TAUGHT)
@@ -388,7 +336,7 @@ func _on_item_picked_up(item: BaseItem, _quantity: int) -> void:
 		return
 	var missing := tide_pillar.materials[item] - _inventory.count_item(item.item_id)
 	if missing > 0:
-		_ui.remind("%s! %d more to go." % [item.display_name, missing])
+		_ui.remind(tr("PICO_COVE_GUIDE_040") % [_ui.item_name(item.display_name), missing])
 
 
 func _on_inventory_changed() -> void:
@@ -401,8 +349,8 @@ func _on_inventory_changed() -> void:
 func _announce_materials_ready() -> void:
 	await _say(
 		[
-			"That's everything! Pebbles, Fiber, Wood. The pillar's as good as new.",
-			"Well, it will be once you fix it. Back to the Tide Pillar, rookie. I'll meet you there.",
+			"PICO_COVE_GUIDE_041",
+			"PICO_COVE_GUIDE_042",
 		]
 	)
 	if place == Place.COVE:
@@ -444,8 +392,8 @@ func _wait_and_tour() -> void:
 		await pico.landed
 	await _say_while_teaching(
 		[
-			"LOOK at that! The Tide Pillar stands again, and the fog over the eastern road is lifting!",
-			"But don't puff your chest out yet. Have a look around the Cove.",
+			"PICO_COVE_GUIDE_043",
+			"PICO_COVE_GUIDE_044",
 		]
 	)
 	var camera := _player.camera as BoundedFollowCamera3D
@@ -466,13 +414,10 @@ func _wait_and_tour() -> void:
 	pico.face_toward(_player.global_position)
 	await _say_while_teaching(
 		[
-			"One sound pillar. That's a start. Don't expect the rest to mend itself, rookie.",
-			(
-				"Gather what you find out there, come home and rebuild. Every pillar you raise "
-				+ "pushes the fog back and opens a new road."
-			),
-			"Coral Valley first. Chase your treasure, but keep this Cove fit to come home to.",
-			"I'll be around, rookie. Someone has to keep you from becoming driftwood again!",
+			"PICO_COVE_GUIDE_046",
+			"PICO_COVE_GUIDE_047",
+			"PICO_COVE_GUIDE_048",
+			"PICO_COVE_GUIDE_049",
 		]
 	)
 	_manager.set_story_flag(COMPLETED)

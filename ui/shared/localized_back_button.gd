@@ -1,0 +1,37 @@
+extends Button
+## The legacy Back art contains English lettering. Render a key and text in Vietnamese.
+
+const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
+const BODY_FONT := preload("res://dialog/ui/dialogue_body_font.tres")
+const FONT_SIZE := 18
+const KEY_SIZE_PIXELS := 24
+
+@onready var _art: TextureRect = $BackArt
+
+
+func _ready() -> void:
+	get_node("/root/GameSettings").bindings_changed.connect(_refresh)
+	_refresh()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_refresh()
+
+
+func _refresh() -> void:
+	var vietnamese := TranslationServer.get_locale().begins_with("vi")
+	_art.visible = not vietnamese
+	text = tr("Back") if vietnamese else ""
+	icon = (
+		INPUT_ICONS.binding_image(InventoryMenuFormat.action_key(&"ui_cancel"))
+		if vietnamese
+		else null
+	)
+	if vietnamese:
+		add_theme_font_override(&"font", BODY_FONT)
+		add_theme_font_size_override(&"font_size", FONT_SIZE)
+		add_theme_constant_override(&"icon_max_width", KEY_SIZE_PIXELS)
+	else:
+		remove_theme_font_override(&"font")
+		remove_theme_font_size_override(&"font_size")

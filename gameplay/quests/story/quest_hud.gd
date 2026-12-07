@@ -4,6 +4,7 @@ extends CanvasLayer
 ## being followed. It waits out title cards, dialogue and menus, so it never stacks on them.
 ## Hovering the card reopens the tracked objective without taking mouse input from gameplay.
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
 const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
 const ICONS := preload("res://gameplay/quests/story/quest_icons.gd")
@@ -77,14 +78,14 @@ func _process(delta: float) -> void:
 		_open_seconds = 0.0
 		# A reveal already queued says more than a reminder would.
 		if _news.is_empty():
-			_add_news(REMINDER_HEADER, _quests.get_tracked(), false)
+			_add_news(TEXT.text(REMINDER_HEADER), _quests.get_tracked(), false)
 	var tracked: StoryQuest = _quests.get_tracked()
 	var hovered := (
 		tracked != null and _panel.get_global_rect().has_point(_panel.get_global_mouse_position())
 	)
 	if hovered:
 		if not _hovered:
-			_show_news({"header": REMINDER_HEADER, "quest": tracked, "done": false})
+			_show_news({"header": TEXT.text(REMINDER_HEADER), "quest": tracked, "done": false})
 		_hovered = true
 		return
 	_hovered = false
@@ -118,22 +119,22 @@ func _on_reset() -> void:
 
 
 func _on_revealed(quest: StoryQuest) -> void:
-	var header := NEW_HEADER
+	var header := TEXT.text(NEW_HEADER)
 	if quest.category == StoryQuest.Category.SIDE:
-		header = SIDE_HEADER
+		header = TEXT.text(SIDE_HEADER)
 	elif quest.category == StoryQuest.Category.RUMOR:
-		header = RUMOR_HEADER
+		header = TEXT.text(RUMOR_HEADER)
 	_add_news(header, quest, false)
 
 
 func _on_completed(quest: StoryQuest) -> void:
 	# A quest revealed and finished at once only needs the second card.
 	_news = _news.filter(func(entry: Dictionary) -> bool: return entry.quest != quest)
-	_add_news(DONE_HEADER, quest, true)
+	_add_news(TEXT.text(DONE_HEADER), quest, true)
 
 
 func _on_progressed(quest: StoryQuest) -> void:
-	_add_news(PROGRESS_HEADER, quest, false)
+	_add_news(TEXT.text(PROGRESS_HEADER), quest, false)
 
 
 func _add_news(header: String, quest: StoryQuest, done: bool) -> void:
@@ -151,9 +152,9 @@ func _show_news(entry: Dictionary) -> void:
 	_header.add_theme_color_override("font_color", DONE_COLOR if entry.done else HEADER_COLOR)
 	_title.text = _title_of(quest)
 	_icon.texture = ICONS.of_quest(quest, entry.done)
-	_detail.text = quest.description if not entry.done else ""
+	_detail.text = TEXT.text(quest.description) if not entry.done else ""
 	# A new rumor says what put it in the log; its description waits there.
-	if entry.header == RUMOR_HEADER and not _quests.get_source_note(quest).is_empty():
+	if entry.header == TEXT.text(RUMOR_HEADER) and not _quests.get_source_note(quest).is_empty():
 		_detail.text = _quests.get_source_note(quest)
 	if not entry.done:
 		for step: QuestStep in quest.steps:
@@ -184,8 +185,8 @@ func _show_folded() -> void:
 func _title_of(quest: StoryQuest) -> String:
 	var tally: Vector2i = _quests.get_count(quest)
 	if tally.y == 0:
-		return quest.title
-	return "%s  %d/%d" % [quest.title, tally.x, tally.y]
+		return TEXT.text(quest.title)
+	return "%s  %d/%d" % [TEXT.text(quest.title), tally.x, tally.y]
 
 
 func _build() -> void:
@@ -236,7 +237,7 @@ func _build() -> void:
 	var hint_text := _label(_hint, &"MutedLabel", DETAIL_FONT_SIZE)
 	hint_text.autowrap_mode = TextServer.AUTOWRAP_OFF
 	hint_text.custom_minimum_size.x = 0.0
-	hint_text.text = "Voyage Log"
+	hint_text.text = TEXT.text("GAME_TEXT_0913")
 
 
 func _refresh_inventory_binding() -> void:

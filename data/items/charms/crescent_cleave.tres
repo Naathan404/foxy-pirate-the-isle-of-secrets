@@ -9,6 +9,6 @@ script = ExtResource("1_script")
 item_id = "charm_crescent_cleave"
 display_name = "Crescent Cleave"
 icon = ExtResource("2_icon")
-description = "Unlocks the Crescent Cleave Charm."
+description = "Unlocks the Crescent Cleave charm."
 type = 3
 charm = ExtResource("3_charm")

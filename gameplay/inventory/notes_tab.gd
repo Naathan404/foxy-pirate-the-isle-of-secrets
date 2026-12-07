@@ -4,6 +4,7 @@ extends Control
 
 enum Filter { ALL, CREATURES, BOSSES }
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const SLOT_SCENE: PackedScene = preload("res://gameplay/inventory/menu/catalog_slot.tscn")
 ## Portraits at most this wide are pixel art.
@@ -156,10 +157,12 @@ func _refresh_grid() -> void:
 		slot.present(_portrait_of(note) if unlocked else null, unlocked, not unlocked, badge)
 		slot.set_selected(note.note_id == _selected_id)
 		slot.tooltip_text = (
-			note.display_name if unlocked else "Undiscovered %s" % ("boss" if boss else "creature")
+			TEXT.text(note.display_name)
+			if unlocked
+			else TEXT.text("GAME_TEXT_0866") % TEXT.text("boss" if boss else "creature")
 		)
 	_empty_label.visible = _entries.is_empty()
-	_empty_label.text = "No %s in this journey yet." % FILTER_NAMES[_filter]
+	_empty_label.text = (TEXT.text("GAME_TEXT_0525") % TEXT.text(FILTER_NAMES[_filter]))
 
 
 func _select_index(index: int) -> void:
