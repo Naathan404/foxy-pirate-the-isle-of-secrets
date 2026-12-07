@@ -29,6 +29,15 @@ func get_attack_speed_multiplier() -> float:
 	return maxf(0.01, speed)
 
 
+func get_forged_damage(amount_hp: float, attack: AttackData) -> float:
+	if forge == null:
+		return amount_hp
+	var multiplier := forge.damage_multiplier
+	if attack.stamina_cost > 0.0 and forge.stamina_cost_multiplier > 0.0:
+		multiplier *= forge.stamina_damage_multiplier
+	return maxf(0.0, amount_hp * multiplier + forge.flat_damage)
+
+
 func get_magazine_capacity() -> int:
 	if definition == null or definition.normal_attack == null:
 		return 0

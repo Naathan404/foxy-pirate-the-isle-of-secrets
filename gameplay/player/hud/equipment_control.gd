@@ -178,7 +178,7 @@ func _update_icon(socket_id: int, runtime: CharmRuntime) -> void:
 func _update_cooldown(socket_id: int, runtime: CharmRuntime) -> void:
 	var remaining := 0.0
 	var duration := 0.0
-	if runtime != null and runtime.definition != null and runtime.definition.is_active():
+	if runtime != null and runtime.definition != null:
 		remaining = maxf(0.0, runtime.cooldown_remaining)
 		duration = maxf(0.0, runtime.definition.cooldown_seconds)
 	var cooling_down := remaining > 0.0 and duration > 0.0

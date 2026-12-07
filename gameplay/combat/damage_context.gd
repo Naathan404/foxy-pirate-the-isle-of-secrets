@@ -6,6 +6,8 @@ const Teams := preload("res://gameplay/combat/combat_teams.gd")
 ## Keep hit confirmation visible at zero knockback and cap presentation independently of physics.
 const MIN_IMPACT_SCALE: float = 0.45
 const MAX_IMPACT_SCALE: float = 2.0
+const INDIRECT_DAMAGE_TAGS := [&"poison", &"bleed", &"heatstroke", &"storm"]
+const POISON_CONTACT_TAG := &"boss_venom_hit"
 
 # Soure gây daamge
 var source: Node
@@ -32,8 +34,12 @@ var tag: StringName = &"normal"
 var weapon_category: int = -1
 var delivery_type: int = -1
 var origin: Vector3 = Vector3.ZERO
+## Effective weapon range after forge modifiers, in world units.
+var weapon_range_units: float = 0.0
 var direction: Vector3 = Vector3.BACK
 var target_defeated: bool = false
+## Set by incoming defenses for direct strikes that also apply poison.
+var suppresses_poison: bool = false
 var charm_push: bool = false
 var knockback_multiplier: float = 1.0
 
@@ -61,6 +67,7 @@ func create_hit_copy(hit_target: Node = null) -> DamageContext:
 	result.weapon_category = weapon_category
 	result.delivery_type = delivery_type
 	result.origin = origin
+	result.weapon_range_units = weapon_range_units
 	result.direction = direction
 	result.charm_push = charm_push
 	result.knockback_multiplier = knockback_multiplier
@@ -79,6 +86,10 @@ func resolve_critical() -> void:
 
 func is_normal_attack() -> bool:
 	return tag == &"normal"
+
+
+func is_indirect_damage() -> bool:
+	return tag in INDIRECT_DAMAGE_TAGS
 
 
 ## Attack strength before target resistance; bosses still receive readable hit confirmation.

@@ -1,7 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://gameplay/player/hud/charm_proc_feedback.gd" id="1_script"]
 [ext_resource type="Theme" uid="uid://d2vl1l5pwxt3x" path="res://gameplay/inventory/menu/inventory_menu_theme.tres" id="2_theme"]
+[ext_resource type="Font" path="res://dialog/ui/dialogue_body_font.tres" id="3_font"]
 
 [sub_resource type="StyleBoxFlat" id="RingStyle"]
 draw_center = false
@@ -14,6 +15,13 @@ corner_radius_top_left = 5
 corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="CounterStyle"]
+bg_color = Color(0.085, 0.07, 0.08, 0.94)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [node name="ProcFeedback" type="Control"]
 z_index = 20
@@ -61,5 +69,21 @@ mouse_filter = 2
 theme_override_colors/font_outline_color = Color(0.09, 0.05, 0.06, 1)
 theme_override_constants/outline_size = 9
 theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Counter" type="Label" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 21.0
+offset_top = 43.0
+offset_right = 43.0
+offset_bottom = 63.0
+pivot_offset = Vector2(11, 10)
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.97, 0.88, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("CounterStyle")
 horizontal_alignment = 1
 vertical_alignment = 1

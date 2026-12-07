@@ -379,7 +379,7 @@ func receive_damage(damage: DamageContext) -> float:
 	if applied_hp <= 0.0:
 		_post_hit_invulnerability_remaining = 0.0
 	if applied_hp > 0:
-		if damage.tag == &"boss_venom_hit":
+		if damage.tag == DamageContext.POISON_CONTACT_TAG and not damage.suppresses_poison:
 			_apply_poison_status(true, damage)
 		if is_instance_valid(charm_socket_manager):
 			charm_socket_manager.dispatch_event(&"damage_received", [damage, applied_hp])
