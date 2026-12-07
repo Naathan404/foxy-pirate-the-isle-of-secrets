@@ -10,6 +10,13 @@ const FLAG_FADE_SHADER := preload("res://world/biomes/coral_valley/objects/flag_
 const DEPTH_MARGIN_METERS := 0.05
 const RESTORE_EPSILON := 0.001
 const OCCLUSION_HOLD_MILLISECONDS := 120
+const GROUP := &"scenery_visibility"
+const MASK_ALPHA_THRESHOLD := 0.5
+const WARMUP_OPACITY := 0.5
+
+## Kept across rooms: reading a texture back and decompressing it costs tens of milliseconds.
+static var _alpha_masks: Dictionary[Texture2D, BitMap] = {}
+static var _warmed_variants: Dictionary[String, bool] = {}
 
 @export var actor: Node3D
 @export var visual: Node3D
@@ -18,11 +25,11 @@ const OCCLUSION_HOLD_MILLISECONDS := 120
 
 var _sprites: Array[Sprite3D] = []
 var _fading: Dictionary[Sprite3D, Dictionary] = {}
-var _alpha_masks: Dictionary[Texture2D, BitMap] = {}
 
 
 func _ready() -> void:
 	process_priority = 110
+	add_to_group(GROUP)
 	get_tree().node_added.connect(_on_node_added)
 	_scan.call_deferred(get_tree().current_scene)
 
@@ -59,6 +66,48 @@ func _process(delta: float) -> void:
 		if not covers and state.opacity >= 1.0 - RESTORE_EPSILON:
 			_restore(sprite, state)
 			_fading.erase(sprite)
+
+
+func needs_preparation() -> bool:
+	# The loading screen asks before the deferred registration of a new room has run.
+	_scan(get_tree().current_scene)
+	return _sprites.any(
+		func(sprite: Sprite3D) -> bool:
+			return is_instance_valid(sprite) and not _alpha_masks.has(sprite.texture)
+	)
+
+
+## Builds this room's alpha masks and returns one faded copy per new kind of scenery material.
+## Call behind the loading screen; the copies only need to be drawn once.
+func build_warmup_visuals() -> Array[Node]:
+	var copies: Array[Node] = []
+	for sprite in _sprites:
+		if not is_instance_valid(sprite) or sprite.texture == null:
+			continue
+		_get_alpha_mask(sprite.texture)
+		var material := sprite.material_override as ShaderMaterial
+		var variant := (
+			material.shader.resource_path
+			if material != null
+			else (
+				"sprite/%d/%s/%s/%d"
+				% [sprite.billboard, sprite.shaded, sprite.double_sided, sprite.texture_filter]
+			)
+		)
+		if _warmed_variants.has(variant):
+			continue
+		_warmed_variants[variant] = true
+		var copy := sprite.duplicate(0) as Sprite3D
+		for child: Node in copy.get_children():
+			child.free()
+		copy.transform = Transform3D.IDENTITY
+		if material != null:
+			copy.material_override = material.duplicate()
+		var state := _fade_in_place(copy)
+		state.opacity = WARMUP_OPACITY
+		_apply_opacity(copy, state)
+		copies.append(copy)
+	return copies
 
 
 func _on_node_added(node: Node) -> void:
@@ -168,13 +217,7 @@ func _covers_player(sprite: Sprite3D, camera: Camera3D, probes: PackedVector3Arr
 
 func _opaque_pixel(sprite: Sprite3D, uv: Vector2) -> bool:
 	var texture := sprite.texture
-	if not _alpha_masks.has(texture):
-		var image := texture.get_image()
-		if image.is_compressed():
-			image.decompress()
-		var mask := BitMap.new()
-		mask.create_from_image_alpha(image, 0.5)
-		_alpha_masks[texture] = mask
+	var mask := _get_alpha_mask(texture)
 	if sprite.flip_h:
 		uv.x = 1.0 - uv.x
 	if sprite.flip_v:
@@ -185,12 +228,27 @@ func _opaque_pixel(sprite: Sprite3D, uv: Vector2) -> bool:
 	)
 	if sprite.region_enabled:
 		texture_point = Vector2i(sprite.region_rect.position + uv * sprite.region_rect.size)
-	var mask: BitMap = _alpha_masks[texture]
 	texture_point = texture_point.clamp(Vector2i.ZERO, mask.get_size() - Vector2i.ONE)
 	return mask.get_bitv(texture_point)
 
 
+func _get_alpha_mask(texture: Texture2D) -> BitMap:
+	if not _alpha_masks.has(texture):
+		var image := texture.get_image()
+		if image.is_compressed():
+			image.decompress()
+		var mask := BitMap.new()
+		mask.create_from_image_alpha(image, MASK_ALPHA_THRESHOLD)
+		_alpha_masks[texture] = mask
+	return _alpha_masks[texture]
+
+
 func _begin_fade(sprite: Sprite3D) -> void:
+	_fading[sprite] = _fade_in_place(sprite)
+
+
+## Switches `sprite` to its fadeable look and returns what is needed to restore it.
+func _fade_in_place(sprite: Sprite3D) -> Dictionary:
 	var material := sprite.material_override as ShaderMaterial
 	var state := {
 		"opacity": 1.0,
@@ -214,7 +272,7 @@ func _begin_fade(sprite: Sprite3D) -> void:
 			)
 	else:
 		sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
-	_fading[sprite] = state
+	return state
 
 
 func _apply_opacity(sprite: Sprite3D, state: Dictionary) -> void:
