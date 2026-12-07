@@ -106,7 +106,7 @@ mà không rà soát và cập nhật các nơi sử dụng trong phạm vi côn
 - Dùng font có đủ glyph tiếng Việt và theme localization chung. Không chấp nhận
   chữ `?`, ô vuông, dấu bị mất, chữ tràn hoặc icon phím bị thay bằng tag thô.
 - Font trang trí tiếng Anh không có dấu tiếng Việt; bản `vi` dùng font thay thế: Mansalva cho
-  tiêu đề, banner (`dialogue_title_font.tres`), Mynerve cho `HeadingLabel`, Protest Revolution
+  tiêu đề, banner (`dialogue_title_font.tres`), PatrickHand cho `HeadingLabel`, Protest Revolution
   cho chữ Chaos (`ui_fonts.gd`). Chữ tự vẽ (`draw_char`, `Label3D` ghép chuỗi) phải gọi `tr()`.
 - Lưu UTF-8 không BOM. Khi kiểm tra, xem cả `en` và `vi`, chuỗi dài, số liệu động
   và đường fallback; báo rõ phần chưa kiểm tra. Không thêm test/CI mới nếu chưa

@@ -130,6 +130,7 @@ static func apply_theme(control: Control) -> void:
 			&"ActionButton",
 			&"BannerLabel",
 			&"Button",
+			&"HeadingLabel",
 			&"NameLabel",
 			&"TabLabel",
 			&"TitleLabel",

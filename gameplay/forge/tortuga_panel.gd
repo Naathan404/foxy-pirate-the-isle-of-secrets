@@ -485,16 +485,22 @@ func _forge_ingredients() -> Array[TortugaIngredient]:
 
 
 func _status_text(data: WeaponData, owned: WeaponInstance) -> String:
-	var parts: PackedStringArray = [
-		WeaponData.WeaponCategory.keys()[data.category].capitalize() + TEXT.text("GAME_TEXT_0017")
-	]
+	var parts: PackedStringArray = []
+	# The Forge tab leaves out the class so the effect name fits on one line.
 	if _tab == Tab.CRAFT:
+		parts.append(
+			TEXT.text("WEAPON_CATEGORY_%s" % WeaponData.WeaponCategory.keys()[data.category])
+		)
 		parts.append(TEXT.text("GAME_TEXT_0256") if owned != null else TEXT.text("GAME_TEXT_0161"))
 	elif owned != null:
 		parts.append(
 			(
 				TEXT.text("GAME_TEXT_0386")
-				+ (TEXT.text(owned.forge.display_name) if owned.forge != null else "none")
+				+ (
+					TEXT.text(owned.forge.display_name)
+					if owned.forge != null
+					else TEXT.text("None")
+				)
 			)
 		)
 	if _is_equipped(data.weapon_id):

@@ -19,30 +19,37 @@ const float SMEAR_STRENGTH = 0.55;
 const float INK_BLACK = 0.06;
 const float INK_WHITE = 0.94;
 
-float ink(sampler2D art, vec2 uv) {
+// Return the blink-adjusted UV and visibility; sample TEXTURE in fragment() so
+// headless compilation does not need to forward a built-in sampler to a helper.
+vec3 ink_sample_uv(vec2 uv) {
 	vec2 eye = abs(uv.x - LEFT_EYE.x) < EYE_HALF_BOX.x ? LEFT_EYE : RIGHT_EYE;
 	vec2 away = uv - eye;
 	if (abs(away.x) < EYE_HALF_BOX.x && abs(away.y) < EYE_HALF_BOX.y) {
 		float squashed = away.y / max(eye_open, EYE_MIN_OPEN);
 		if (abs(squashed) > EYE_HALF_BOX.y) {
-			return 0.0;
+			return vec3(uv, 0.0);
 		}
 		uv.y = eye.y + squashed;
 	}
-	return smoothstep(INK_BLACK, INK_WHITE, texture(art, uv).r);
+	return vec3(uv, 1.0);
 }
 
 void fragment() {
-	vec3 color = vec3(
-		ink(TEXTURE, UV + vec2(split, 0.0)),
-		ink(TEXTURE, UV),
-		ink(TEXTURE, UV - vec2(split, 0.0))
-	);
+	vec3 red_sample = ink_sample_uv(UV + vec2(split, 0.0));
+	vec3 green_sample = ink_sample_uv(UV);
+	vec3 blue_sample = ink_sample_uv(UV - vec2(split, 0.0));
+	vec3 color = smoothstep(vec3(INK_BLACK), vec3(INK_WHITE), vec3(
+		texture(TEXTURE, red_sample.xy).r,
+		texture(TEXTURE, green_sample.xy).r,
+		texture(TEXTURE, blue_sample.xy).r
+	)) * vec3(red_sample.z, green_sample.z, blue_sample.z);
 	if (smear > 0.0) {
 		float trail = 0.0;
 		for (int i = 1; i <= SMEAR_SAMPLES; i++) {
 			float t = float(i) / float(SMEAR_SAMPLES);
-			trail = max(trail, ink(TEXTURE, UV + vec2(smear * t, 0.0)) * (1.0 - t));
+			vec3 trail_sample = ink_sample_uv(UV + vec2(smear * t, 0.0));
+			float ink = smoothstep(INK_BLACK, INK_WHITE, texture(TEXTURE, trail_sample.xy).r);
+			trail = max(trail, ink * trail_sample.z * (1.0 - t));
 		}
 		color = max(color, vec3(trail * SMEAR_STRENGTH));
 	}
