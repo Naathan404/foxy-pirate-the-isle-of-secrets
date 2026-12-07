@@ -12,6 +12,7 @@ signal weapon_crafted(weapon_id: StringName)
 
 enum Tab { CRAFT, FORGE }
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const DEVELOPMENT_TOOLS = preload("res://core/debug/development_tools.gd")
 
@@ -156,7 +157,7 @@ func _ready() -> void:
 	forge_popup.option_chosen.connect(_choose_option)
 	_back_button.pressed.connect(close_panel)
 	_back_button.tooltip_text = (
-		"Leave (%s / %s)"
+		TEXT.text("GAME_TEXT_0463")
 		% [
 			InventoryMenuFormat.action_key(TOGGLE_ACTION),
 			InventoryMenuFormat.action_key(CANCEL_ACTION),
@@ -164,7 +165,9 @@ func _ready() -> void:
 	)
 	_debug_supplies.visible = DEVELOPMENT_TOOLS.available()
 	_debug_supplies.pressed.connect(_on_debug_supplies)
-	DEVELOPMENT_TOOLS.mount(self, "Tortuga forge", _debug_supplies, func() -> bool: return visible)
+	DEVELOPMENT_TOOLS.mount(
+		self, TEXT.text("GAME_TEXT_0842"), _debug_supplies, func() -> bool: return visible
+	)
 	InventoryHoverFeedback.attach(action)
 	InventoryHoverFeedback.attach(_back_button, null, back_button_lift)
 	_frame.resized.connect(_update_frame_pivot)
@@ -185,7 +188,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(PREVIOUS_TAB_ACTION) or event.is_action_pressed(NEXT_TAB_ACTION):
 		if not _pending_options.is_empty():
-			forge_popup.show_notice("Choose one result first.")
+			forge_popup.show_notice(TEXT.text("GAME_TEXT_0221"))
 		else:
 			_set_tab(Tab.FORGE if _tab == Tab.CRAFT else Tab.CRAFT)
 			_focus_default()
@@ -250,14 +253,14 @@ func close_panel(force := false) -> void:
 	if not visible:
 		return
 	if _work_in_progress and not force:
-		_set_feedback("Tortuga is working. Just a moment.", hint_color)
+		_set_feedback(TEXT.text("GAME_TEXT_0843"), hint_color)
 		return
 	if force:
 		_portrait.cancel_forge()
 		_set_work_in_progress(false)
 	if not _pending_options.is_empty():
 		if not force:
-			forge_popup.show_notice("Choose one result before leaving. It has been paid for.")
+			forge_popup.show_notice(TEXT.text("GAME_TEXT_0220"))
 			return
 		if _service != null:
 			_service.refund_forge_roll()
@@ -300,12 +303,12 @@ func _refresh_tabs(animate: bool) -> void:
 	(craft_tab as InventoryMenuTabButton).set_active(_tab == Tab.CRAFT, animate)
 	(forge_tab as InventoryMenuTabButton).set_active(_tab == Tab.FORGE, animate)
 	_quote.text = craft_quote if _tab == Tab.CRAFT else forge_quote
-	_section_title.text = SECTION_TITLES[_tab]
-	_cost_title.text = COST_TITLES[_tab]
-	_footnote.text = FOOTNOTES[_tab]
+	_section_title.text = TEXT.text(SECTION_TITLES[_tab])
+	_cost_title.text = TEXT.text(COST_TITLES[_tab])
+	_footnote.text = TEXT.text(FOOTNOTES[_tab])
 	var active_tab := (craft_tab if _tab == Tab.CRAFT else forge_tab) as InventoryMenuTabButton
 	_counter_icon.texture = active_tab.idle_icon
-	_counter.tooltip_text = COUNTER_TOOLTIPS[_tab]
+	_counter.tooltip_text = TEXT.text(COUNTER_TOOLTIPS[_tab])
 	if animate:
 		InventoryMenuFx.burst(craft_tab if _tab == Tab.CRAFT else forge_tab)
 
@@ -317,7 +320,9 @@ func _refresh() -> void:
 	InventoryMenuFormat.fit_font_size(
 		_gold_label, PURSE_TEXT_WIDTH_PIXELS, GOLD_FONT_SIZE, GOLD_MIN_FONT_SIZE
 	)
-	_gold_label.tooltip_text = "%s gold" % InventoryMenuFormat.grouped(_wallet.get_balance())
+	_gold_label.tooltip_text = (
+		TEXT.text("GAME_TEXT_0038") % InventoryMenuFormat.grouped(_wallet.get_balance())
+	)
 	if _work_in_progress:
 		return
 	_collect_entries()
@@ -372,18 +377,29 @@ func _refresh_grid() -> void:
 			badge = UI_ICONS.CRAFTED_BADGE
 		slot.present(data.icon, true, false, badge)
 		slot.set_selected(data.weapon_id == _selected_id)
-		slot.tooltip_text = data.display_name + _state_suffix(data.weapon_id)
-	_empty_label.text = EMPTY_TEXTS[_tab]
+		slot.tooltip_text = (TEXT.text(data.display_name) + _state_suffix(data.weapon_id))
+	_empty_label.text = TEXT.text(EMPTY_TEXTS[_tab])
 	_empty_label.visible = _entries.is_empty()
 
 
 func _state_suffix(weapon_id: StringName) -> String:
 	if _is_equipped(weapon_id):
-		return "  ·  equipped"
+		return TEXT.text("GAME_TEXT_0007")
 	if _tab == Tab.CRAFT:
-		return "  ·  crafted" if _weapons.is_weapon_owned(weapon_id) else "  ·  blueprint"
+		return (
+			TEXT.text("GAME_TEXT_0006")
+			if _weapons.is_weapon_owned(weapon_id)
+			else TEXT.text("GAME_TEXT_0004")
+		)
 	var owned := _owned_instance(weapon_id)
-	return "  ·  " + (owned.forge.display_name if owned.forge != null else "no forge")
+	return (
+		"  ·  "
+		+ (
+			TEXT.text(owned.forge.display_name)
+			if owned.forge != null
+			else TEXT.text("GAME_TEXT_0951")
+		)
+	)
 
 
 func _select_index(index: int) -> void:
@@ -409,59 +425,59 @@ func _refresh_details() -> void:
 	_clear_cost_grid()
 	_cost_scroll.show()
 	_crafted_summary.hide()
-	_cost_title.text = COST_TITLES[_tab]
-	_footnote.text = FOOTNOTES[_tab]
+	_cost_title.text = TEXT.text(COST_TITLES[_tab])
+	_footnote.text = TEXT.text(FOOTNOTES[_tab])
 	var data := _selected_data()
 	if data == null:
 		_big_icon.texture = null
-		_weapon_name.text = "Nothing selected"
+		_weapon_name.text = TEXT.text("GAME_TEXT_0563")
 		_status_line.text = ""
 		_details.set_weapon(null, null)
-		action.text = "Craft" if _tab == Tab.CRAFT else "Forge"
+		action.text = (
+			TEXT.text("GAME_TEXT_0253") if _tab == Tab.CRAFT else TEXT.text("GAME_TEXT_0380")
+		)
 		action.disabled = true
-		_show_hint("", EMPTY_TEXTS[_tab])
+		_show_hint("", TEXT.text(EMPTY_TEXTS[_tab]))
 		return
 	var owned := _owned_instance(data.weapon_id)
 	_big_icon.texture = data.icon
-	_weapon_name.text = data.display_name
-	_weapon_name.tooltip_text = data.display_name
+	_weapon_name.text = TEXT.text(data.display_name)
+	_weapon_name.tooltip_text = TEXT.text(data.display_name)
 	_status_line.text = _status_text(data, owned)
 	_details.set_weapon(data, owned)
 	if _tab == Tab.CRAFT:
 		if owned != null:
 			_cost_scroll.hide()
 			_crafted_summary.show()
-			_cost_title.text = "Already crafted"
+			_cost_title.text = TEXT.text("GAME_TEXT_0117")
 			var equipped := _is_equipped(data.weapon_id)
-			_crafted_status.text = "Currently equipped" if equipped else "Ready to equip"
-			_crafted_guidance.text = (
-				(
-					"This weapon is equipped and ready."
-					if equipped
-					else "Equip this weapon from Inventory."
-				)
-				+ "\nUse Forge to enhance it."
+			_crafted_status.text = (
+				TEXT.text("GAME_TEXT_0280") if equipped else TEXT.text("GAME_TEXT_0643")
 			)
-			_footnote.text = "Crafting complete. No more materials needed."
-			action.text = "Crafted"
+			_crafted_guidance.text = (
+				(TEXT.text("GAME_TEXT_0830") if equipped else TEXT.text("GAME_TEXT_0340"))
+				+ TEXT.text("GAME_TEXT_0001")
+			)
+			_footnote.text = TEXT.text("GAME_TEXT_0259")
+			action.text = TEXT.text("GAME_TEXT_0256")
 			action.disabled = true
-			_show_hint("", "Already in your arsenal. Use Forge to enhance it.")
+			_show_hint("", TEXT.text("GAME_TEXT_0119"))
 			return
 		var recipe := _visit_catalog.get_recipe(data.weapon_id)
 		_fill_cost_grid(recipe.gold_cost, recipe.ingredients)
-		action.text = "Craft"
+		action.text = TEXT.text("GAME_TEXT_0253")
 		var missing := _missing_text(recipe.gold_cost, recipe.ingredients)
 		action.disabled = not missing.is_empty()
-		var promise := "Paid now. The weapon arrives unequipped."
+		var promise := TEXT.text("GAME_TEXT_0586")
 		if waive_craft_fee:
-			promise = "Tortuga waives his fee: bring the materials."
+			promise = TEXT.text("GAME_TEXT_0845")
 		_show_hint(missing, promise)
 		return
 	_fill_cost_grid(_visit_catalog.forge_gold_cost, _forge_ingredients())
-	action.text = "Forge"
+	action.text = TEXT.text("GAME_TEXT_0380")
 	var shortfall := _missing_text(_visit_catalog.forge_gold_cost, _forge_ingredients())
 	action.disabled = not shortfall.is_empty()
-	_show_hint(shortfall, "Pay once, then keep one of two results.")
+	_show_hint(shortfall, TEXT.text("GAME_TEXT_0593"))
 
 
 func _forge_ingredients() -> Array[TortugaIngredient]:
@@ -470,14 +486,19 @@ func _forge_ingredients() -> Array[TortugaIngredient]:
 
 func _status_text(data: WeaponData, owned: WeaponInstance) -> String:
 	var parts: PackedStringArray = [
-		WeaponData.WeaponCategory.keys()[data.category].capitalize() + " weapon"
+		WeaponData.WeaponCategory.keys()[data.category].capitalize() + TEXT.text("GAME_TEXT_0017")
 	]
 	if _tab == Tab.CRAFT:
-		parts.append("Crafted" if owned != null else "Blueprint")
+		parts.append(TEXT.text("GAME_TEXT_0256") if owned != null else TEXT.text("GAME_TEXT_0161"))
 	elif owned != null:
-		parts.append("Forge: " + (owned.forge.display_name if owned.forge != null else "none"))
+		parts.append(
+			(
+				TEXT.text("GAME_TEXT_0386")
+				+ (TEXT.text(owned.forge.display_name) if owned.forge != null else "none")
+			)
+		)
 	if _is_equipped(data.weapon_id):
-		parts.append("Equipped")
+		parts.append(TEXT.text("GAME_TEXT_0343"))
 	return "  ·  ".join(parts)
 
 
@@ -486,12 +507,14 @@ func _missing_text(gold_cost: int, ingredients: Array[TortugaIngredient]) -> Str
 	var parts: PackedStringArray = []
 	var gold_short := gold_cost - _wallet.get_balance()
 	if gold_short > 0:
-		parts.append("%s gold" % InventoryMenuFormat.grouped(gold_short))
+		parts.append(TEXT.text("GAME_TEXT_0038") % InventoryMenuFormat.grouped(gold_short))
 	for ingredient: TortugaIngredient in ingredients:
 		var have := _inventory.count_item(StringName(ingredient.item.item_id))
 		if have < ingredient.amount:
-			parts.append("%d %s" % [ingredient.amount - have, ingredient.item.display_name])
-	return "" if parts.is_empty() else "Missing " + ", ".join(parts)
+			parts.append(
+				"%d %s" % [ingredient.amount - have, TEXT.text(ingredient.item.display_name)]
+			)
+	return "" if parts.is_empty() else TEXT.text("GAME_TEXT_0504").join(parts)
 
 
 func _fill_cost_grid(gold_cost: int, ingredients: Array[TortugaIngredient]) -> void:
@@ -502,11 +525,13 @@ func _fill_cost_grid(gold_cost: int, ingredients: Array[TortugaIngredient]) -> v
 		_cost_grid.add_child(free)
 		return
 	if gold_cost > 0:
-		_add_cost_chip(UI_ICONS.GOLD_COIN, "Gold", _wallet.get_balance(), gold_cost)
+		_add_cost_chip(
+			UI_ICONS.GOLD_COIN, TEXT.text("GAME_TEXT_0401"), _wallet.get_balance(), gold_cost
+		)
 	for ingredient: TortugaIngredient in ingredients:
 		_add_cost_chip(
 			ingredient.item.icon,
-			ingredient.item.display_name,
+			TEXT.text(ingredient.item.display_name),
 			_inventory.count_item(StringName(ingredient.item.item_id)),
 			ingredient.amount
 		)
@@ -538,15 +563,15 @@ func _on_action() -> void:
 		gold_cost = recipe.gold_cost
 		ingredients = recipe.ingredients
 	if not _service.can_pay(gold_cost, ingredients):
-		_set_feedback(REFUSAL_MARK + "Not enough gold or materials.", refusal_color)
+		_set_feedback(REFUSAL_MARK + TEXT.text("GAME_TEXT_0558"), refusal_color)
 		_refresh_details()
 		return
 	_work_weapon_id = _selected_id
 	_set_work_in_progress(true)
-	_set_feedback("Tortuga is working...", hint_color)
+	_set_feedback(TEXT.text("GAME_TEXT_0844"), hint_color)
 	if not _portrait.play_forge():
 		_set_work_in_progress(false)
-		_set_feedback("Tortuga's animation is unavailable. Try again.", refusal_color)
+		_set_feedback(TEXT.text("GAME_TEXT_0848"), refusal_color)
 		_refresh()
 
 
@@ -583,10 +608,7 @@ func _complete_action() -> void:
 		var crafted_name := _selected_data().display_name
 		var error := _service.craft(_work_weapon_id)
 		if error.is_empty():
-			_set_feedback(
-				SUCCESS_MARK + "%s crafted. Equip it from the Inventory." % crafted_name,
-				success_color
-			)
+			_set_feedback(SUCCESS_MARK + TEXT.text("GAME_TEXT_0035") % crafted_name, success_color)
 			_end_fee_waiver()
 			_refresh()
 			_play_strike(_big_icon)
@@ -605,7 +627,7 @@ func _complete_action() -> void:
 		_play_strike()
 		return
 	_pending_options.clear()
-	_set_feedback(REFUSAL_MARK + "Not enough gold or materials.", refusal_color)
+	_set_feedback(REFUSAL_MARK + TEXT.text("GAME_TEXT_0558"), refusal_color)
 	_refresh()
 	InventoryMenuFx.shake(action)
 
@@ -615,14 +637,20 @@ func _choose_option(index: int) -> void:
 		return
 	var chosen := _pending_options[index]
 	if not _service.apply_forge(_selected_id, chosen):
-		forge_popup.show_notice("Could not apply that forge. Choose again.")
+		forge_popup.show_notice(TEXT.text("GAME_TEXT_0248"))
 		forge_popup.allow_retry()
 		return
 	_pending_options.clear()
 	forge_popup.close()
 	_frame.show()
 	_set_feedback(
-		SUCCESS_MARK + "%s now carries %s." % [_selected_data().display_name, chosen.display_name],
+		(
+			SUCCESS_MARK
+			+ (
+				TEXT.text("GAME_TEXT_0041")
+				% [_selected_data().display_name, TEXT.text(chosen.display_name)]
+			)
+		),
 		success_color
 	)
 	_refresh()
@@ -632,10 +660,10 @@ func _choose_option(index: int) -> void:
 
 func _payment_text() -> String:
 	var parts: PackedStringArray = [
-		"%s gold" % InventoryMenuFormat.grouped(_visit_catalog.forge_gold_cost)
+		TEXT.text("GAME_TEXT_0038") % InventoryMenuFormat.grouped(_visit_catalog.forge_gold_cost)
 	]
 	for ingredient: TortugaIngredient in _forge_ingredients():
-		parts.append("%d %s" % [ingredient.amount, ingredient.item.display_name])
+		parts.append("%d %s" % [ingredient.amount, TEXT.text(ingredient.item.display_name)])
 	return ", ".join(parts)
 
 
@@ -659,7 +687,7 @@ func _on_debug_supplies() -> void:
 	for item: BaseItem in items.values():
 		_inventory.add_item(item, debug_ingredient_amount)
 	_wallet.add_gold(debug_gold_amount)
-	_set_feedback("Debug supplies added.", hint_color)
+	_set_feedback(TEXT.text("GAME_TEXT_0299"), hint_color)
 	_refresh()
 
 

@@ -43,6 +43,11 @@ func _ready() -> void:
 	_apply()
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_apply()
+
+
 func _apply() -> void:
 	if not is_node_ready():
 		return
@@ -56,7 +61,7 @@ func _apply() -> void:
 	_body_mesh.mesh = box
 	_body_mesh.position.y = height_meters * 0.5
 
-	_label.text = title if status_note.is_empty() else "%s\n%s" % [title, status_note]
+	_label.text = tr(title) if status_note.is_empty() else "%s\n%s" % [tr(title), tr(status_note)]
 	_label.position.y = height_meters + LABEL_GAP_METERS
 
 	var shape := BoxShape3D.new()

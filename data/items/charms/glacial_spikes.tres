@@ -9,6 +9,6 @@ script = ExtResource("1")
 item_id = "charm_glacial_spikes"
 display_name = "Glacial Spikes"
 icon = ExtResource("2")
-description = "Unlocks the Glacial Spikes Charm."
+description = "Unlocks the Glacial Spikes charm."
 type = 3
 charm = ExtResource("3")

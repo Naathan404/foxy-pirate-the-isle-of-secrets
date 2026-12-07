@@ -2,6 +2,7 @@ class_name InventoryMenuFormat
 extends RefCounted
 ## Text helpers shared by the inventory menu pages.
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const MAX_DECIMALS_FORMAT := "%.2f"
 const UNBOUND_TEXT := "?"
 const THOUSANDS_GROUP := 3
@@ -63,10 +64,10 @@ static func action_key(action: StringName) -> String:
 				return OS.get_keycode_string(code)
 		elif event is InputEventMouseButton:
 			var button := (event as InputEventMouseButton).button_index
-			return MOUSE_BUTTON_NAMES.get(button, "Mouse %d" % button)
+			return MOUSE_BUTTON_NAMES.get(button, TEXT.text("GAME_TEXT_0507") % button)
 	return UNBOUND_TEXT
 
 
 ## "wooden_arrow" -> "Wooden Arrow" for IDs that have no display resource at hand.
 static func humanize_id(id: String) -> String:
-	return id.replace("_", " ").capitalize()
+	return TEXT.text(id.replace("_", " ").capitalize())

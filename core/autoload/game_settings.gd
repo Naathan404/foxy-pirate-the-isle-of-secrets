@@ -6,6 +6,11 @@ signal bindings_changed
 const PATH := "user://game_settings.cfg"
 const TEMP_PATH := "user://game_settings.cfg.tmp"
 const MENU_TRANSLATIONS := preload("res://ui/localization/menu_translations.gd")
+const GAME_LOCALIZATION := preload("res://ui/localization/game_localization.gd")
+const DIALOGUE_TRANSLATIONS: Array[Translation] = [
+	preload("res://dialog/localization/dialogue_en.tres"),
+	preload("res://dialog/localization/dialogue_vi.tres"),
+]
 const GENERAL_SECTION := "general"
 const LOCALE_KEY := "locale"
 const DEFAULT_LOCALE := "en"
@@ -73,6 +78,10 @@ func _ready() -> void:
 		push_warning("Could not load game settings: %s." % error_string(error))
 		_config.clear()
 	MENU_TRANSLATIONS.register()
+	GAME_LOCALIZATION.register()
+	for translation in DIALOGUE_TRANSLATIONS:
+		TranslationServer.add_translation(translation)
+	GAME_LOCALIZATION.apply_fonts(get_locale())
 	TranslationServer.set_locale(get_locale())
 	_apply_audio()
 	_apply_graphics()
@@ -106,6 +115,7 @@ func set_locale(locale: String) -> void:
 	if locale not in MENU_TRANSLATIONS.LOCALES:
 		return
 	_store_preference(GENERAL_SECTION, LOCALE_KEY, locale)
+	GAME_LOCALIZATION.apply_fonts(locale)
 	TranslationServer.set_locale(locale)
 
 

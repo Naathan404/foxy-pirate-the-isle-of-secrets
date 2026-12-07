@@ -156,5 +156,8 @@ Các lần sau butler chỉ tải phần thay đổi; cấu hình trên itch.io 
 - `docs/` bị loại khỏi mọi bản export; không đặt resource game trong thư mục này.
 - Khi thêm preset mới (Linux, macOS…), cần thêm bước export và channel butler
   tương ứng.
+- Godot editor tự đổi `buses/default_bus_layout` trong `project.godot` thành `uid://…`;
+  checkout sạch chưa phân giải được uid đó nên in `ERROR:`. Cả `ci.yml` và workflow này đặt lại
+  đường dẫn `res://` trước mỗi lần chạy Godot, không cần sửa tay trong `project.godot`.
 - Build lỗi khi Godot trả mã khác 0, log có `ERROR:`/`SCRIPT ERROR:` hoặc không
   tạo ra file `.exe`, giống quy tắc của job CI.

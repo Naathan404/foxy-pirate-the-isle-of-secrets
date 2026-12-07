@@ -7,6 +7,7 @@ extends Control
 ## Asks the menu to close and show this room on the world chart.
 signal map_requested(scene_path: String)
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const QUEST_MATERIALS := preload("res://gameplay/quests/story/quest_materials.gd")
 const ICONS := preload("res://gameplay/quests/story/quest_icons.gd")
@@ -112,11 +113,11 @@ func _rebuild_list() -> void:
 		child.queue_free()
 	_entries.clear()
 	for category: StoryQuest.Category in SECTIONS:
-		_add_section(SECTIONS[category], _quests.get_quests(category, ACTIVE))
+		_add_section(TEXT.text(SECTIONS[category]), _quests.get_quests(category, ACTIVE))
 	var completed: Array[StoryQuest] = []
 	for category: StoryQuest.Category in SECTIONS:
 		completed.append_array(_quests.get_quests(category, COMPLETED))
-	_add_section("Completed (%d)" % completed.size(), completed)
+	_add_section(TEXT.text("GAME_TEXT_0236") % completed.size(), completed)
 	if _selected == null and not _entries.is_empty():
 		_selected = _entries[0].get_meta(&"quest")
 	_empty.visible = _entries.is_empty()
@@ -167,18 +168,22 @@ func _render_detail() -> void:
 	_title.text = _title_of(quest)
 	_title_icon.texture = ICONS.of_quest(quest, completed)
 	_pin_icon.visible = _quests.is_pinned(quest)
-	_description.text = quest.description
+	_description.text = TEXT.text(quest.description)
 	var source_note: String = _quests.get_source_note(quest)
-	_source.text = "" if source_note.is_empty() else "Source: " + source_note
+	_source.text = ("" if source_note.is_empty() else TEXT.text("GAME_TEXT_0764") + source_note)
 	_render_steps(quest, completed)
-	_reward.text = "" if quest.reward.is_empty() else "Reward: " + quest.reward
+	_reward.text = (
+		""
+		if TEXT.text(quest.reward).is_empty()
+		else TEXT.text("GAME_TEXT_0679") + TEXT.text(quest.reward)
+	)
 	var materials := PackedStringArray()
 	if quest.id == FIRST_FORGE_ID and _quests.get_status(quest) == ACTIVE:
 		materials = QUEST_MATERIALS.describe(get_node("/root/GameManager").player as Player)
 	_materials.text = "\n".join(materials)
 	for label: Label in [_source, _reward, _materials]:
 		label.visible = not label.text.is_empty()
-	_track.text = UNTRACK_TEXT if _quests.is_pinned(quest) else TRACK_TEXT
+	_track.text = (TEXT.text(UNTRACK_TEXT) if _quests.is_pinned(quest) else TEXT.text(TRACK_TEXT))
 
 
 func _render_steps(quest: StoryQuest, completed: bool) -> void:
@@ -189,7 +194,7 @@ func _render_steps(quest: StoryQuest, completed: bool) -> void:
 		var done: bool = _quests.is_step_done(quest, step)
 		_add_step(ICONS.STEP_DONE if done else ICONS.STEP_TODO, step.text)
 	if completed:
-		_add_step(ICONS.COMPLETED, COMPLETED_TEXT)
+		_add_step(ICONS.COMPLETED, TEXT.text(COMPLETED_TEXT))
 	_steps.visible = _steps.get_child_count() > 0
 
 
@@ -204,8 +209,8 @@ func _add_step(icon: Texture2D, text: String) -> void:
 func _title_of(quest: StoryQuest) -> String:
 	var tally: Vector2i = _quests.get_count(quest)
 	if tally.y == 0:
-		return quest.title
-	return "%s  %d/%d" % [quest.title, tally.x, tally.y]
+		return TEXT.text(quest.title)
+	return "%s  %d/%d" % [TEXT.text(quest.title), tally.x, tally.y]
 
 
 func _on_track_pressed() -> void:
@@ -225,7 +230,7 @@ func _build() -> void:
 	heading.alignment = BoxContainer.ALIGNMENT_CENTER
 	heading.add_theme_constant_override("separation", 14)
 	_deco(heading)
-	_label(heading, &"TitleLabel", 0).text = "Voyage Log"
+	_label(heading, &"TitleLabel", 0).text = TEXT.text("GAME_TEXT_0913")
 	_deco(heading)
 	var scroll := ScrollContainer.new()
 	_place(scroll, LIST_RECT)
@@ -254,14 +259,14 @@ func _build() -> void:
 	_materials = _wrapped(_detail, &"MutedLabel", 0)
 	_empty = Label.new()
 	_empty.theme_type_variation = &"MutedLabel"
-	_empty.text = EMPTY_TEXT
+	_empty.text = TEXT.text(EMPTY_TEXT)
 	_empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_place(_empty, DETAIL_RECT)
 	var buttons := HBoxContainer.new()
 	_place(buttons, BUTTONS_RECT)
 	buttons.add_theme_constant_override("separation", 24)
-	_track = _action(buttons, TRACK_TEXT, _on_track_pressed)
-	_show_map = _action(buttons, "Show on map", _on_map_pressed)
+	_track = _action(buttons, TEXT.text(TRACK_TEXT), _on_track_pressed)
+	_show_map = _action(buttons, TEXT.text("GAME_TEXT_0725"), _on_map_pressed)
 
 
 func _place(control: Control, rect: Rect2) -> void:

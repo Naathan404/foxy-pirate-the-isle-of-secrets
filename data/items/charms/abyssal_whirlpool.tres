@@ -9,6 +9,6 @@ script = ExtResource("1_script")
 item_id = "charm_abyssal_whirlpool"
 display_name = "Abyssal Whirlpool"
 icon = ExtResource("2_icon")
-description = "Unlocks the Abyssal Whirlpool Charm."
+description = "Unlocks the Abyssal Whirlpool charm."
 type = 3
 charm = ExtResource("3_charm")

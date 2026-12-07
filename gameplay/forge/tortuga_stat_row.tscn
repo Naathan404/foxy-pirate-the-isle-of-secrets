@@ -30,8 +30,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"MutedLabel"
 theme_override_font_sizes/font_size = 19
-clip_text = true
-text_overrun_behavior = 3
+autowrap_mode = 3
 vertical_alignment = 1
 
 [node name="Before" type="Label" parent="Content"]

@@ -9,6 +9,6 @@ script = ExtResource("1_script")
 item_id = "charm_endurance_vessel"
 display_name = "Endurance Vessel"
 icon = ExtResource("2_icon")
-description = "Unlocks the Endurance Vessel Charm."
+description = "Unlocks the Endurance Vessel charm."
 type = 3
 charm = ExtResource("3_charm")

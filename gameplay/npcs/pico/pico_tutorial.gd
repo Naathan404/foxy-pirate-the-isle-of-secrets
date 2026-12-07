@@ -23,10 +23,10 @@ const GIFT_SECONDS := 0.85
 const GIFT_ARC_METERS := 2.2
 const START_HP := 1.0
 const WAKING_LINES: PackedStringArray = [
-	"Cold... Why is everything so cold?",
-	"The storm... wood breaking... then the water.",
-	"Sand beneath my fingers...? The sea washed me ashore.",
-	"Come on, Foxy. Breathe. Just... open your eyes.",
+	"PICO_TUTORIAL_001",
+	"PICO_TUTORIAL_002",
+	"PICO_TUTORIAL_003",
+	"PICO_TUTORIAL_004",
 ]
 const FLIGHT_SECONDS := 2.0
 const GUIDE_FLIGHT_SECONDS := 1.8
@@ -37,81 +37,47 @@ const GUIDE_STOPS := [Vector3(2.5, 0.2, -10.0), Vector3(-3.0, 0.2, -17.0)]
 const EXIT_PERCH := Vector3(-2.0, 0.2, -27.0)
 const PROGRESS_FORMAT := "%s  %d / %d"
 const OBJECTIVES := {
-	Step.WAKING: ["WRECKWAKE SHORE", "The storm has passed..."],
-	Step.MOVE:
-	[
-		"01  /  Find your feet",
-		"[action=up][action=left][action=down][action=right]  -  walk along the shore"
-	],
-	Step.DASH: ["02  /  A quick escape", "Move + tap [action=dash]  -  dash"],
-	Step.SELECT:
-	[
-		"03  /  Catch your breath",
-		"Hold [action=swap_potion], point at the Healing Potion, release [action=swap_potion]"
-	],
-	Step.DRINK: ["04  /  Drink up", "[action=potion]  -  drink your ready potion"],
-	Step.EQUIP:
-	[
-		"05  /  Your old blade",
-		"[action=inventory] > Weapons > Dagger > Equip, then close with [action=inventory]"
-	],
-	Step.AIM:
-	["06  /  Strike true", "Walk up close, cursor on the scarecrow, [action=normal_attack] to cut"],
+	Step.WAKING: ["PICO_TUTORIAL_006", "PICO_TUTORIAL_007"],
+	Step.MOVE: ["PICO_TUTORIAL_008", "PICO_TUTORIAL_009"],
+	Step.DASH: ["PICO_TUTORIAL_010", "PICO_TUTORIAL_011"],
+	Step.SELECT: ["PICO_TUTORIAL_012", "PICO_TUTORIAL_013"],
+	Step.DRINK: ["PICO_TUTORIAL_014", "PICO_TUTORIAL_015"],
+	Step.EQUIP: ["PICO_TUTORIAL_016", "PICO_TUTORIAL_017"],
+	Step.AIM: ["PICO_TUTORIAL_018", "PICO_TUTORIAL_019"],
 	Step.COMBO:
 	[
-		"07  /  Find the rhythm",
-		(
-			"[action=normal_attack] [action=normal_attack] [action=normal_attack] "
-			+ "[action=normal_attack]  -  strike again before each cut ends"
-		),
+		"PICO_TUTORIAL_020",
+		"PICO_TUTORIAL_021",
 	],
 	Step.LEAVE:
 	[
-		"CASTAWAY COVE",
-		(
-			"Head north up the pier. Pico will meet you there.\n"
-			+ "[action=up][action=left][action=down][action=right]  Walk\n"
-			+ "[action=dash]  Dash\n"
-			+ "[action=normal_attack]  Attack, strike in rhythm\n"
-			+ "Hold [action=swap_potion]  Ready a potion\n"
-			+ "[action=potion]  Drink\n"
-			+ "[action=inventory]  Pack and weapons"
-		),
+		"PICO_TUTORIAL_022",
+		"PICO_TUTORIAL_023",
 	],
 }
 const REMINDERS := {
-	Step.MOVE:
-	(
-		"Those legs survived the sea. [action=up][action=left][action=down][action=right], "
-		+ "rookie. One foot, then the other."
-	),
-	Step.DASH: "Hold a direction and tap [action=dash]. Nothing? Your stamina needs a breather.",
-	Step.SELECT:
-	(
-		"Hold [action=swap_potion], hover over the red bottle, then RELEASE [action=swap_potion]. "
-		+ "Don't just tap it!"
-	),
-	Step.DRINK: "[action=potion], rookie. The medicine belongs in you, not in your pocket.",
-	Step.EQUIP:
-	"[action=inventory] opens your pack. Weapons, Dagger, Equip. Then [action=inventory] to close it.",
-	Step.AIM: "Walk right up to the scarecrow. Cursor on the straw, then [action=normal_attack].",
-	Step.COMBO:
-	"Don't wait for the swing to end! Press [action=normal_attack] again while the blade still moves.",
-	Step.LEAVE: "North, rookie. Up the pier to Castaway Cove. I'll be waiting!",
+	Step.MOVE: "PICO_TUTORIAL_024",
+	Step.DASH: "PICO_TUTORIAL_025",
+	Step.SELECT: "PICO_TUTORIAL_026",
+	Step.DRINK: "PICO_TUTORIAL_027",
+	Step.EQUIP: "PICO_TUTORIAL_028",
+	Step.AIM: "PICO_TUTORIAL_029",
+	Step.COMBO: "PICO_TUTORIAL_030",
+	Step.LEAVE: "PICO_TUTORIAL_031",
 }
 const AIM_CHEERS: PackedStringArray = [
-	"That's it! Feel that? Two more.",
-	"Again! Cursor on the straw, then attack. One more!",
+	"PICO_TUTORIAL_032",
+	"PICO_TUTORIAL_033",
 ]
 ## One call per chained cut before the finisher; the finisher itself ends the lesson.
 const COMBO_CALLOUTS: PackedStringArray = [
-	"One!",
-	"Two! Keep swinging!",
-	"Three! Now the FINISHER!",
+	"PICO_COMBO_ONE",
+	"PICO_TUTORIAL_034",
+	"PICO_TUTORIAL_035",
 ]
-const WHIFF_TOO_FAR := "Too far! A dagger only reaches an arm's length. Walk closer."
-const WHIFF_OFF_TARGET := "Missed! Put your cursor right on the scarecrow before you swing."
-const CHAIN_RESET := "Too slow, the chain started over! Strike again before the cut finishes."
+const WHIFF_TOO_FAR := "PICO_TUTORIAL_036"
+const WHIFF_OFF_TARGET := "PICO_TUTORIAL_037"
+const CHAIN_RESET := "PICO_TUTORIAL_038"
 
 var step: Step = Step.WAKING
 var _teaching := false
@@ -194,19 +160,10 @@ func _process(delta: float) -> void:
 				_teach(
 					Step.AIM,
 					[
-						"There she is. A blade does nobody any good at the bottom of a pack.",
-						(
-							"See that scarecrow? I rigged it from storm junk while you were "
-							+ "snoring. Meet your sparring partner."
-						),
-						(
-							"Walk up close and put your cursor on it. Your blade follows the "
-							+ "cursor, not your nose."
-						),
-						(
-							"Then press [action=normal_attack] to cut. Land three clean hits. "
-							+ "It won't hit back. Probably."
-						),
+						"PICO_TUTORIAL_039",
+						"PICO_TUTORIAL_040",
+						"PICO_TUTORIAL_041",
+						"PICO_TUTORIAL_042",
 					]
 				)
 		Step.CLEAR:
@@ -240,7 +197,7 @@ func _prepare_shipwrecked_player() -> void:
 func _wake() -> void:
 	_ui.say(WAKING_LINES, true)
 	await _ui.dialogue_finished
-	# Pico's speaking animation only follows her own dialogue after Foxy's monologue.
+	# Only Pico's lines drive the bird's speaking animation, including during exchanges.
 	_ui.speech_changed.connect(_pico.set_speaking)
 	await _ui.open_eyes()
 	var perch := _player.global_position + WAKE_PERCH_OFFSET
@@ -250,16 +207,12 @@ func _wake() -> void:
 	_teach(
 		Step.MOVE,
 		[
-			"Oi! OI! ...Ha, there's breath in you after all. Thought the storm had kept you.",
-			"Found you face-down in the sand. Fine landing, rookie. Captain Pico, at your service.",
-			(
-				"Yes, CAPTAIN. Don't let the feathers fool you. This island's curse has a rotten "
-				+ "sense of humour."
-			),
-			(
-				"The tide stole your gear and you can barely stand. So, small steps first. "
-				+ "Walk with [action=up][action=left][action=down][action=right]."
-			),
+			"PICO_TUTORIAL_043",
+			"FOXY_TUTORIAL_001",
+			"PICO_TUTORIAL_044",
+			"FOXY_TUTORIAL_002",
+			"PICO_TUTORIAL_045",
+			"PICO_TUTORIAL_046",
 		]
 	)
 
@@ -331,9 +284,9 @@ func _track_walking() -> void:
 	_teach(
 		Step.DASH,
 		[
-			"Wobbly, but walking! Now, this island bites. When something lunges, you don't stroll away.",
-			"Move and tap [action=dash] to dash. Twice, so I know it wasn't luck.",
-			"Each dash spends stamina. Let it refill between bursts, or you'll be stuck mid-stumble.",
+			"PICO_TUTORIAL_047",
+			"PICO_TUTORIAL_048",
+			"PICO_TUTORIAL_049",
 		]
 	)
 
@@ -374,19 +327,16 @@ func _on_dash_finished(interrupted: bool) -> void:
 	_set_objective(_progress_text())
 	if _dashes < DASH_COUNT:
 		_reminder_seconds = 0.0
-		_ui.remind("Ha! Once more. Mind the stamina!")
+		_ui.remind("PICO_TUTORIAL_050")
 		return
 	(
 		_teach
 		. call_deferred(
 			Step.SELECT,
 			[
-				"Quick feet! But you're white as sea foam, and one more scratch would finish you.",
-				"Here, a Healing Potion. Catch!",
-				(
-					"Hold [action=swap_potion] to open your Quick Potions. Point at the bottle, then let go of "
-					+ "[action=swap_potion] to ready it."
-				),
+				"PICO_TUTORIAL_051",
+				"PICO_TUTORIAL_052",
+				"PICO_TUTORIAL_053",
 			]
 		)
 	)
@@ -394,10 +344,7 @@ func _on_dash_finished(interrupted: bool) -> void:
 
 func _on_potion_selected(potion: Potion) -> void:
 	if step == Step.SELECT and potion == POTION and not _teaching:
-		_teach.call_deferred(
-			Step.DRINK,
-			["That's the one, ready in your hand. Now press [action=potion] to drink it."]
-		)
+		_teach.call_deferred(Step.DRINK, ["PICO_TUTORIAL_054"])
 
 
 func _on_potion_feedback(kind: int, potion: Potion, restored: Vector2) -> void:
@@ -409,19 +356,11 @@ func _on_potion_feedback(kind: int, potion: Potion, restored: Vector2) -> void:
 			. call_deferred(
 				Step.EQUIP,
 				[
-					(
-						"Colour in your cheeks again! Mind the bottle count, though. Medicine "
-						+ "doesn't grow on parrots."
-					),
-					(
-						"Remember: hold [action=swap_potion] to ready a potion, "
-						+ "[action=potion] to drink it. Say it back in your sleep."
-					),
-					"Now, this washed up beside you. Familiar weight, eh? Catch!",
-					(
-						"Open your pack with [action=inventory], go to Weapons, choose the Dagger and "
-						+ "Equip it. [action=inventory] again closes the pack."
-					),
+					"PICO_TUTORIAL_055",
+					"PICO_TUTORIAL_056",
+					"PICO_TUTORIAL_057",
+					"FOXY_TUTORIAL_003",
+					"PICO_TUTORIAL_058",
 				]
 			)
 		)
@@ -467,13 +406,10 @@ func _on_damage_dealt(_damage: DamageContext, target: Node, _applied_hp: float) 
 					. call_deferred(
 						Step.COMBO,
 						[
-							"Ha! Now you're remembering. But single pokes won't scare anything on this island.",
-							"Your Dagger chains: three quick cuts, then a heavy finisher. The trick is rhythm.",
-							(
-								"Press [action=normal_attack] again while the last cut is still swinging. "
-								+ "Wait too long and the chain starts over."
-							),
-							"Land the whole chain on the scarecrow. Cut, cut, cut, FINISHER!",
+							"PICO_TUTORIAL_059",
+							"PICO_TUTORIAL_060",
+							"PICO_TUTORIAL_061",
+							"PICO_TUTORIAL_062",
 						]
 					)
 				)
@@ -490,7 +426,7 @@ func _land_combo_hit(combo_index: int) -> void:
 		_finish_combo_lesson()
 		return
 	var callout: String = COMBO_CALLOUTS[mini(combo_index, COMBO_CALLOUTS.size() - 1)]
-	# The first cut of a restarted chain keeps the timing advice on screen instead of "One!".
+	# The first cut of a restarted chain keeps the timing advice on screen instead of "PICO_COMBO_ONE".
 	if _chain_restarted and combo_index == 0:
 		callout = CHAIN_RESET
 	_chain_restarted = false
@@ -506,26 +442,15 @@ func _finish_combo_lesson() -> void:
 	_teach(
 		Step.CLEAR,
 		[
-			"HA! Straw everywhere! THAT is a finisher, rookie.",
-			(
-				"Remember the beat. Strike, strike, strike, and commit to the last one. It hits "
-				+ "hardest, but it needs a heartbeat to wind up."
-			),
-			"Before we go on, let's run through everything I taught you. Eyes up, rookie.",
-			(
-				"[action=up][action=left][action=down][action=right] to walk, and [action=dash] to dash out of "
-				+ "trouble. [action=normal_attack] to attack, striking again before each cut ends "
-				+ "to chain the combo."
-			),
-			(
-				"Hold [action=swap_potion] to ready a potion, release it on the bottle you want, then "
-				+ "[action=potion] to drink. [action=inventory] opens your pack and your weapons."
-			),
-			"Remember it, rookie. I won't always be here to squawk directions at you.",
-			(
-				"Castaway Cove lies north, up that pier. I'll fly ahead. Come along when "
-				+ "you're ready, rookie."
-			),
+			"PICO_TUTORIAL_063",
+			"FOXY_TUTORIAL_004",
+			"PICO_TUTORIAL_064",
+			"PICO_TUTORIAL_065",
+			"PICO_TUTORIAL_066",
+			"PICO_TUTORIAL_067",
+			"PICO_TUTORIAL_068",
+			"FOXY_TUTORIAL_005",
+			"PICO_TUTORIAL_069",
 		]
 	)
 
@@ -565,18 +490,18 @@ func _on_game_state_changed(state: int) -> void:
 func _progress_text() -> String:
 	match step:
 		Step.DASH:
-			return PROGRESS_FORMAT % ["Dashes", _dashes, DASH_COUNT]
+			return PROGRESS_FORMAT % [tr("PICO_TUTORIAL_070"), _dashes, DASH_COUNT]
 		Step.AIM:
-			return PROGRESS_FORMAT % ["Hits landed", _aim_hits, AIM_HIT_COUNT]
+			return PROGRESS_FORMAT % [tr("PICO_TUTORIAL_071"), _aim_hits, AIM_HIT_COUNT]
 		Step.COMBO:
-			return PROGRESS_FORMAT % ["Chain", _combo_hits, _finisher_index + 1]
+			return PROGRESS_FORMAT % [tr("PICO_TUTORIAL_072"), _combo_hits, _finisher_index + 1]
 	return ""
 
 
 func _set_objective(progress: String = "") -> void:
 	var display_step := Step.LEAVE if step == Step.CLEAR else step
 	var text: Array = OBJECTIVES[display_step]
-	var instruction: String = text[1]
+	var instruction: String = tr(text[1])
 	# The control summary is the card Pico "scribbled in the corner": it never folds away.
 	if display_step == Step.LEAVE:
 		var card := instruction if progress.is_empty() else instruction + "\n" + progress

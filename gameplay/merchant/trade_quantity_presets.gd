@@ -4,6 +4,7 @@ extends HBoxContainer
 
 signal quantity_selected(quantity: int)
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const PRESET_QUANTITIES: Array[int] = [1, 10, 50]
 const BUTTON_STATES: Array[StringName] = [&"normal", &"hover", &"pressed", &"disabled", &"focus"]
 const FONT_SIZE := 21
@@ -24,10 +25,10 @@ func _ready() -> void:
 	add_child(label)
 	for quantity in PRESET_QUANTITIES:
 		var button := _make_button(str(quantity))
-		button.tooltip_text = "Select quantity %d." % quantity
+		button.tooltip_text = TEXT.text("GAME_TEXT_0706") % quantity
 		button.pressed.connect(_select_quantity.bind(quantity))
 		_presets[quantity] = button
-	_max_button = _make_button("MAX")
+	_max_button = _make_button(TEXT.text("GAME_TEXT_0477"))
 	_max_button.pressed.connect(_select_maximum)
 	set_maximum(0)
 
@@ -37,7 +38,7 @@ func set_maximum(maximum: int) -> void:
 	for quantity: int in _presets:
 		_presets[quantity].disabled = quantity > _maximum
 	_max_button.disabled = _maximum <= 1
-	_max_button.tooltip_text = "Select the maximum available quantity: %d." % _maximum
+	_max_button.tooltip_text = TEXT.text("GAME_TEXT_0707") % _maximum
 
 
 func _make_button(text: String) -> Button:

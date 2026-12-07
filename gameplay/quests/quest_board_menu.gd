@@ -4,6 +4,7 @@ extends CanvasLayer
 signal closed
 signal repair_requested
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const DEVELOPMENT_TOOLS = preload("res://core/debug/development_tools.gd")
 
 var _board: QuestBoardProgress
@@ -23,7 +24,9 @@ func _ready() -> void:
 	_second.action_requested.connect(_choose)
 	_back.pressed.connect(close)
 	_advance_quest.pressed.connect(_debug_advance)
-	DEVELOPMENT_TOOLS.mount(self, "Quest board", _advance_quest, func() -> bool: return visible)
+	DEVELOPMENT_TOOLS.mount(
+		self, TEXT.text("GAME_TEXT_0633"), _advance_quest, func() -> bool: return visible
+	)
 
 
 func _input(event: InputEvent) -> void:
@@ -70,13 +73,15 @@ func _refresh() -> void:
 		DEVELOPMENT_TOOLS.available() and _board.active != null and not _board.is_complete()
 	)
 	if not _board.is_repaired():
-		_subtitle.text = "The noticeboard has fallen into disrepair."
+		_subtitle.text = TEXT.text("GAME_TEXT_0816")
 		_first.show_repair(_board, _wallet, _inventory)
 	elif _board.active != null:
-		_subtitle.text = "Reward ready to collect" if _board.is_complete() else "Current quest"
+		_subtitle.text = (
+			TEXT.text("GAME_TEXT_0678") if _board.is_complete() else TEXT.text("GAME_TEXT_0279")
+		)
 		_first.show_posting(_board.active, _board)
 	else:
-		_subtitle.text = "Choose one posting"
+		_subtitle.text = TEXT.text("GAME_TEXT_0219")
 		_first.show_posting(offers[0], _board)
 		_second.show_posting(offers[1], _board)
 	_first.focus_action(_back)
@@ -91,9 +96,9 @@ func _choose(quest: BoardQuest) -> void:
 		return
 	if quest == _board.active:
 		if _board.claim(_wallet, _inventory):
-			feedback = "Collected %s. Choose a new posting." % quest.get_reward_text()
+			feedback = TEXT.text("GAME_TEXT_0235") % quest.get_reward_text()
 		else:
-			feedback = "Make room for the reward in your bag and purse."
+			feedback = TEXT.text("GAME_TEXT_0484")
 	else:
 		_board.accept(quest)
 	_refresh()

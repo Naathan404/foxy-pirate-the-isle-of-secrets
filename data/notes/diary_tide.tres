@@ -15,15 +15,7 @@ display_name = "Captain Blubberbeard"
 layout = 1
 pickup_item = ExtResource("diary")
 portrait = SubResource("portrait")
-description = "A giant cursed pufferfish in a pirate captain's coat, keeper of the Ancient Key of Tides. He waits on an island in Coral Valley, and the bridge behind his challengers does not survive the meeting."
-story = "Blubberbeard was once a pirate captain who set foot on The Isle of Secrets in search of its legendary treasure.
-
-He never left. Under the Mist Curse his body swelled and changed until the captain was a giant pufferfish, and the treasure hunter became a guardian: the keeper of the Ancient Key of Tides.
-
-The curse made him huge and somewhat clumsy, but it did not take his pirate's temper. He still fights with gunpowder and anchor, and now with his own body too."
-behavior = "Throws waves of powder barrels, leaps onto where you stand, slams his anchor up close and puffs into a ball of spines, especially after taking several hits.
-
-Wounded, he calls a downpour: lightning hunts you, and he adds a spinning anchor chain and a venom spit that leaves poison pools.
-
-Near the end the Mist floods into him. He stops spitting venom and instead calls three rings of lightning, striking from the inside out."
-strategy = "Leave the marked ground before a barrel or leap lands. Back away when his spines swell, and strike while he recovers. During the three rings, step back into the ring that has just struck."
+description = "A giant cursed pufferfish dressed as a pirate captain. He guards the Ancient Key of Tides on an island in Coral Valley. The bridge behind you breaks when you challenge him."
+story = "Blubberbeard brought his pirates to the Isle of Secrets to seize the source of its miracles. His raids and massacres pushed the island's corrupted energy past its limit, unleashing the Mist Curse.\n\nHis crew fled and left him in the mist. Transformed into a giant pufferfish, he clings to the Ancient Key of Tides as his last treasure. He still believes it will give him the power he came for.\n\nHis ships, crew and riches are gone. Yet he won't let go of the key, defending it with gunpowder, anchor and spines."
+behavior = "He throws powder barrels, leaps at your position and slams his anchor at close range. After several hits, he often inflates and attacks with his spines.\n\nWhen wounded, he calls a downpour. Lightning follows you, while he swings a spinning anchor chain and spits venom that leaves poison pools.\n\nNear defeat, the mist pours into him. He stops spitting venom and calls three lightning rings that strike from the center outward."
+strategy = "Leave the marked area before a barrel or leap lands. Back away when his spines swell, then attack while he recovers. For the three lightning rings, move into a ring after it strikes."

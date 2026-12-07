@@ -16,6 +16,7 @@ extends Control
 ## neither the word nor the grown icon is hidden behind the neighbouring slots.
 
 ## Events closer together than this replay nothing; they would only restart the same pop.
+const TEXT := preload("res://ui/localization/game_text.gd")
 const MIN_REPLAY_MSEC := 120
 ## Draw order of the slot while it animates, just above its neighbours.
 const LIFTED_SLOT_Z := 1
@@ -223,11 +224,11 @@ func _start_tween() -> void:
 
 
 func _on_activated() -> void:
-	play_cast(_runtime.definition.display_name.to_upper(), _accent_color())
+	play_cast(TEXT.text(_runtime.definition.display_name).to_upper(), _accent_color())
 
 
 func _on_activation_rejected(reason: StringName) -> void:
-	play_rejected(REJECT_WORDS.get(reason, "NOT READY"))
+	play_rejected(REJECT_WORDS.get(reason, TEXT.text("GAME_TEXT_0519")))
 
 
 func _on_cooldown_ready() -> void:
@@ -314,6 +315,7 @@ func _spread_ring(ring: Panel, color: Color, delay: float) -> void:
 
 
 func _pop_word(message: String, color: Color, word_scale: float) -> void:
+	message = tr(message)
 	_label.text = message
 	_label.add_theme_color_override("font_color", color.lightened(0.25))
 	var origin := _label_origin + Vector2(_screen_overhang(message, word_scale), 0.0)
@@ -342,11 +344,7 @@ func _pop_word(message: String, color: Color, word_scale: float) -> void:
 		. set_trans(Tween.TRANS_QUAD)
 		. set_ease(Tween.EASE_OUT)
 	)
-	(
-		_tween
-		. tween_property(_label, "modulate:a", 0.0, word_fade_seconds)
-		. set_delay(word_hold_seconds)
-	)
+	_tween.tween_property(_label, "modulate:a", 0.0, word_fade_seconds).set_delay(word_hold_seconds)
 
 
 ## Sideways shift, in this node's pixels, that keeps the centred word inside the screen.

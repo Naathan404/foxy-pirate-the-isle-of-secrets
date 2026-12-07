@@ -6,6 +6,6 @@
 [resource]
 script = ExtResource("script")
 note_id = &"diary_ember"
-display_name = "Diary of Ember"
+display_name = "Diary of Embers"
 layout = 1
 pickup_item = ExtResource("diary")

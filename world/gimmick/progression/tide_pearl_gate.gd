@@ -7,10 +7,9 @@ extends ExitSeal
 ## the sockets one by one, takes them from the inventory and opens the exit for good.
 
 ## Set once Foxy has examined the shrine; the pearl objective and its rumors wait for it.
+const TEXT := preload("res://ui/localization/game_text.gd")
 const SEEN_FLAG := &"coral_valley_pearl_gate_seen"
-const CUTSCENE_STAGE := preload(
-	"res://world/biomes/coral_valley/boss_arena/boss_cutscene_stage.gd"
-)
+const CUTSCENE_STAGE := preload("res://world/biomes/coral_valley/boss_arena/boss_cutscene_stage.gd")
 const INSPECT_DIRECTORY := "res://dialog/world/tide_gate/"
 const INSPECT_TIMELINE := "tide_gate_inspect.dtl"
 const INSPECT_TIMELINE_WITH_PEARLS := "tide_gate_inspect_with_pearls.dtl"
@@ -69,7 +68,7 @@ func _ready() -> void:
 		# The stage warms the dialogue box as it enters the tree, during the room load.
 		_ensure_stage()
 	if not open_now and not is_examined():
-		interaction.set_prompt_text(INSPECT_PROMPT)
+		interaction.set_prompt_text(TEXT.text(INSPECT_PROMPT))
 		set_physics_process(true)
 
 
@@ -98,13 +97,13 @@ func _on_body_entered(body: Node3D) -> void:
 
 func _refresh_prompt(player: Player) -> void:
 	if not is_examined():
-		interaction.set_prompt_text(INSPECT_PROMPT)
+		interaction.set_prompt_text(TEXT.text(INSPECT_PROMPT))
 		return
 	var carried := mini(_count_pearls(player), pearls_required)
 	if carried >= pearls_required:
-		interaction.set_prompt_text("Place the Tide Pearls")
+		interaction.set_prompt_text(TEXT.text("GAME_TEXT_0608"))
 	else:
-		interaction.set_prompt_text("Tide Pearls %d/%d" % [carried, pearls_required])
+		interaction.set_prompt_text(TEXT.text("GAME_TEXT_0838") % [carried, pearls_required])
 
 
 func _on_interaction_requested(player: Player) -> void:

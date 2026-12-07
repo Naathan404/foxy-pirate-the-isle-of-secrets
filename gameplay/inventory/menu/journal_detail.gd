@@ -6,6 +6,7 @@ extends Control
 ## `offset` is -1 for the previous entry and 1 for the next one.
 signal step_requested(offset: int)
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const LOCKED_NAME := "???"
 const EMPTY_NAME := "Journal"
@@ -54,24 +55,18 @@ func _ready() -> void:
 
 ## Shown while the filter has no entry to select.
 func show_empty() -> void:
-	_reset(EMPTY_NAME)
+	_reset(TEXT.text(EMPTY_NAME))
 	_entry_kind.text = ""
 	_pager.hide()
-	_show_notice("Creatures and bosses you learn about are recorded here.")
+	_show_notice(TEXT.text("GAME_TEXT_0263"))
 
 
 ## A locked page never reveals its name, portrait, numbers or text.
 func show_locked(note: MonsterNote, number: int, total: int) -> void:
 	var boss := note.layout == MonsterNote.Layout.BOSS
 	_reset(LOCKED_NAME)
-	_set_kind("Undiscovered boss" if boss else "Undiscovered creature", CREATURE_TINT)
-	_show_notice(
-		(
-			"Find this boss's diary to fill in this page."
-			if boss
-			else "Defeat this creature to fill in this page."
-		)
-	)
+	_set_kind(TEXT.text("GAME_TEXT_0867") if boss else TEXT.text("GAME_TEXT_0869"), CREATURE_TINT)
+	_show_notice(TEXT.text("GAME_TEXT_0361") if boss else TEXT.text("GAME_TEXT_0305"))
 	_show_position(number, total)
 
 
@@ -84,35 +79,35 @@ func show_note(
 ) -> void:
 	var boss := note.layout == MonsterNote.Layout.BOSS
 	var elite := note.is_elite and not boss
-	_reset(note.display_name)
+	_reset(TEXT.text(note.display_name))
 	_portrait.texture = portrait
 	_portrait.texture_filter = portrait_filter
 	_elite_badge.visible = elite
 	if boss:
-		_set_kind("Boss encounter", BOSS_TINT)
+		_set_kind(TEXT.text("GAME_TEXT_0168"), BOSS_TINT)
 	elif elite:
-		_set_kind("Elite creature", ELITE_TINT)
+		_set_kind(TEXT.text("GAME_TEXT_0326"), ELITE_TINT)
 	else:
-		_set_kind("Creature", CREATURE_TINT)
+		_set_kind(TEXT.text("GAME_TEXT_0260"), CREATURE_TINT)
 	if note.enemy_data != null:
 		_show_stats(
 			InventoryMenuFormat.number(note.enemy_data.max_hp),
 			InventoryMenuFormat.number(note.enemy_data.attack_damage)
 		)
 	if boss:
-		_add_section("The Encounter", note.description)
-		_add_section("The Story", note.story)
-		_add_section("Battle Notes", note.behavior)
-		_add_tip("Pirate's Strategy", note.strategy)
+		_add_section(TEXT.text("GAME_TEXT_0803"), TEXT.text(note.description))
+		_add_section(TEXT.text("GAME_TEXT_0810"), TEXT.text(note.story))
+		_add_section(TEXT.text("GAME_TEXT_0151"), TEXT.text(note.behavior))
+		_add_tip(TEXT.text("GAME_TEXT_0606"), TEXT.text(note.strategy))
 	else:
 		# The description opens the page on its own; a heading above it only costs height.
-		_add_body(_sections, note.description)
-		_add_section("Behavior", note.behavior)
-		_add_tip("Field Tip", note.strategy)
+		_add_body(_sections, TEXT.text(note.description))
+		_add_section(TEXT.text("GAME_TEXT_0152"), TEXT.text(note.behavior))
+		_add_tip(TEXT.text("GAME_TEXT_0357"), TEXT.text(note.strategy))
 	if note.enemy_data != null:
 		_add_spoils(note.enemy_data)
 	if _sections.get_child_count() == 0:
-		_show_notice("The pages of this record are still blank.")
+		_show_notice(TEXT.text("GAME_TEXT_0817"))
 	_show_position(number, total)
 
 
@@ -157,7 +152,7 @@ func _show_notice(text: String) -> void:
 
 
 func _show_position(number: int, total: int) -> void:
-	_position_label.text = "Entry %d of %d" % [number, total]
+	_position_label.text = TEXT.text("GAME_TEXT_0335") % [number, total]
 	_previous_button.disabled = total < 2
 	_next_button.disabled = total < 2
 	_pager.show()
@@ -193,18 +188,18 @@ func _add_spoils(data: EnemyData) -> void:
 	var drops_gold := data.max_gold_amount > 0 and data.gold_drop_chance > 0.0
 	if not drops_item and not drops_gold:
 		return
-	_add_heading(_sections, "Spoils")
+	_add_heading(_sections, TEXT.text("GAME_TEXT_0765"))
 	if drops_item:
 		_add_loot(
 			data.drop_item.icon,
-			"%s ×%d" % [data.drop_item.display_name, data.drop_quantity],
+			"%s ×%d" % [TEXT.text(data.drop_item.display_name), data.drop_quantity],
 			data.drop_chance
 		)
 	if drops_gold:
 		var amount := str(data.min_gold_amount)
 		if data.max_gold_amount > data.min_gold_amount:
 			amount = "%d–%d" % [data.min_gold_amount, data.max_gold_amount]
-		_add_loot(null, "%s Gold" % amount, data.gold_drop_chance)
+		_add_loot(null, TEXT.text("GAME_TEXT_0030") % amount, data.gold_drop_chance)
 
 
 func _add_loot(icon: Texture2D, text: String, chance: float) -> void:
@@ -223,7 +218,9 @@ func _add_loot(icon: Texture2D, text: String, chance: float) -> void:
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	var odds := Label.new()
 	odds.theme_type_variation = &"MutedLabel"
-	odds.text = "Always" if chance >= CERTAIN else "%d%%" % roundi(chance * PERCENT)
+	odds.text = (
+		TEXT.text("GAME_TEXT_0121") if chance >= CERTAIN else "%d%%" % roundi(chance * PERCENT)
+	)
 	row.add_child(odds)
 	_sections.add_child(row)
 

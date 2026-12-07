@@ -382,7 +382,7 @@ mouse_filter = 1
 theme_type_variation = &"HeadingLabel"
 theme_override_font_sizes/font_size = 22
 text = "Forge"
-text_overrun_behavior = 3
+autowrap_mode = 3
 
 [node name="ForgeRows" type="HFlowContainer" parent="DetailsScroll/DetailsMargin/Details"]
 unique_name_in_owner = true

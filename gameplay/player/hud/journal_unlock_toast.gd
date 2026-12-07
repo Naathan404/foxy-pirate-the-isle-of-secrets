@@ -3,6 +3,7 @@ extends Control
 ## Small "new knowledge unlocked" card for Journey entries, in a screen corner. Several
 ## discoveries made together take turns. It only presents; NoteProgress owns what is unlocked.
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const UI_SOUNDS := preload("res://ui/shared/ui_sounds.gd")
 const NOTE_ICON: Texture2D = preload("res://assets/sprites/items/Monster_Notes.png")
@@ -81,16 +82,16 @@ func _present(note: MonsterNote) -> void:
 		if art.get_width() > PIXEL_ART_MAX_PIXELS
 		else CanvasItem.TEXTURE_FILTER_NEAREST
 	)
-	_title.text = TITLE_FORMAT % note.display_name
+	_title.text = (TEXT.text(TITLE_FORMAT) % TEXT.text(note.display_name))
 	_elite_badge.visible = note.is_elite and not boss
 	if boss:
-		_caption.text = BOSS_CAPTION
+		_caption.text = TEXT.text(BOSS_CAPTION)
 		_kind_icon.texture = UI_ICONS.BOSS
 	elif note.is_elite:
-		_caption.text = ELITE_CAPTION
+		_caption.text = TEXT.text(ELITE_CAPTION)
 		_kind_icon.texture = UI_ICONS.ELITE
 	else:
-		_caption.text = CREATURE_CAPTION
+		_caption.text = TEXT.text(CREATURE_CAPTION)
 		_kind_icon.texture = UI_ICONS.CREATURE
 
 

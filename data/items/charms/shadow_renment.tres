@@ -7,8 +7,8 @@
 [resource]
 script = ExtResource("1")
 item_id = "charm_shadow_renment"
-display_name = "Shadow Renment"
+display_name = "Shadow Remnant"
 icon = ExtResource("2")
-description = "Unlocks the Shadow Renment Charm."
+description = "Unlocks the Shadow Remnant charm."
 type = 3
 charm = ExtResource("3")

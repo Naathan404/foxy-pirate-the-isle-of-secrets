@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("2_script")
 item_id = "key_tide"
-display_name = "Ancient Key of Tide"
+display_name = "Ancient Key of Tides"
 icon = ExtResource("1_icon")
 description = "A key bearing the mark of the tides."
 type = 3

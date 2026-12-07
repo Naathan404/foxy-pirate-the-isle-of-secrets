@@ -4,6 +4,7 @@ extends RefCounted
 ## checked, and only then replaces the slot, so a failed or interrupted write never
 ## destroys the previous good save.
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const TEMP_SUFFIX := ".tmp"
 const JSON_INDENT := "\t"
 const SLOT_FILE_PATTERN := "slot_%d.json"
@@ -45,7 +46,7 @@ func read() -> ReadResult:
 	var result := (
 		_read_file(path)
 		if FileAccess.file_exists(path)
-		else ReadResult.failed(ERR_FILE_NOT_FOUND, "No saved game.")
+		else ReadResult.failed(ERR_FILE_NOT_FOUND, TEXT.text("GAME_TEXT_0544"))
 	)
 	result.slot_number = number
 	return result
@@ -110,15 +111,15 @@ func _recover_interrupted_write() -> void:
 func _read_file(file_path: String) -> ReadResult:
 	var file := FileAccess.open(file_path, FileAccess.READ)
 	if file == null:
-		return ReadResult.failed(FileAccess.get_open_error(), "The save file cannot be opened.")
+		return ReadResult.failed(FileAccess.get_open_error(), TEXT.text("GAME_TEXT_0819"))
 	var text := file.get_as_text()
 	var read_error := file.get_error()
 	file.close()
 	if read_error != OK and read_error != ERR_FILE_EOF:
-		return ReadResult.failed(read_error, "The save file cannot be read.")
+		return ReadResult.failed(read_error, TEXT.text("GAME_TEXT_0820"))
 	var json := JSON.new()
 	if json.parse(text) != OK or not json.data is Dictionary:
-		return ReadResult.failed(ERR_PARSE_ERROR, "The save file is damaged.")
+		return ReadResult.failed(ERR_PARSE_ERROR, TEXT.text("GAME_TEXT_0821"))
 	var payload := json.data as Dictionary
 	GameSaveSnapshot.migrate(payload)
 	var problem := GameSaveSnapshot.validate(payload)
@@ -157,23 +158,23 @@ class ReadResult:
 	## One line for the main menu, e.g. "Slot 1 · Castaway Cove · 2026-11-23 14:05".
 	func describe() -> String:
 		if is_empty():
-			return "No saved game. Rest at a campfire in a safe room to save."
+			return TEXT.text("GAME_TEXT_0545")
 		if error != OK:
-			return "Slot %d cannot be loaded: %s" % [slot_number, message]
-		return "Slot %d · %s · %s" % [slot_number, place_name(), local_time()]
+			return TEXT.text("GAME_TEXT_0748") % [slot_number, message]
+		return TEXT.text("GAME_TEXT_0749") % [slot_number, place_name(), local_time()]
 
 	## Tells the player which save a campfire Save will replace.
 	func describe_for_overwrite() -> String:
 		if is_empty():
-			return "Saving will use the empty Slot %d." % slot_number
+			return TEXT.text("GAME_TEXT_0698") % slot_number
 		if error != OK:
-			return "Saving will replace the unreadable save in Slot %d." % slot_number
-		return "Saving will overwrite Slot %d (%s, %s)." % [slot_number, place_name(), local_time()]
+			return TEXT.text("GAME_TEXT_0697") % slot_number
+		return TEXT.text("GAME_TEXT_0696") % [slot_number, place_name(), local_time()]
 
 	## Progress at a glance; only for a readable save.
 	func describe_progress() -> String:
 		return (
-			"HP %s · %d gold · Places explored: %d"
+			TEXT.text("GAME_TEXT_0406")
 			% [
 				InventoryMenuFormat.number(float(payload.player.hp)),
 				int(payload.world.gold),

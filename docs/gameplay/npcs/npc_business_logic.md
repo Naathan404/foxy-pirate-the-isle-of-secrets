@@ -9,9 +9,12 @@ NPC dùng khung này hiện gồm Silas và Master Tortuga.
 
 ## Giọng thoại và tính nhất quán cốt truyện
 
-Đối chiếu với [Narrative Context](../../lore/FOXY_PIRATE_NARRATIVE_CONTEXT.md), mục 3
-và 13.3. Lời thoại là phần biên tập cho tiến trình đang chạy, không bổ sung tiểu sử mới:
+Đối chiếu với [Narrative Context LOCALIZED](../../lore/FOXY_PIRATE_NARRATIVE_CONTEXT_2026-12-07_LOCALIZED.md),
+mục 5 (hồ sơ NPC), 11 (kiểm soát tiết lộ), 13 (glossary) và 14.1–14.5 (thoại VI/EN).
+Lời thoại là phần biên tập cho tiến trình đang chạy, không bổ sung tiểu sử mới:
 
+- Pico cứu Foxy dạt bờ sau vụ đắm tàu. Họ giới thiệu và đáp lời nhau, chưa phải
+  bạn thân ngay khi gặp. Foxy còn hoang mang nhưng vẫn ham khám phá, muốn lập danh.
 - Pico càu nhàu, khoe danh thuyền trưởng nhưng quan tâm Foxy; hướng dẫn ngắn, rõ cách
   làm. Sau quà Charm của Silas, Pico nhận ra Tide Grapple thay vì coi đó là lần đầu
   Foxy thấy Charm. Gợi ý dùng móc theo phần thưởng Raid room_13 hiện tại.
@@ -20,9 +23,65 @@ và 13.3. Lời thoại là phần biên tập cho tiến trình đang chạy, k
   Chỉ dẫn Inventory và socket giữ lại khi dạy trang bị, tránh kể dài về giao diện.
 - Tortuga nói ít, cộc, dùng hình ảnh nghề rèn; món vũ khí chế tạo đầu sau giải cứu được
   miễn phí công, vẫn cần blueprint và nguyên liệu. Các lần sau theo giá của cửa hàng.
+- Pico nhắc thủy thủ đoàn cũ, tìm cớ chờ và lo cho Foxy nhưng vẫn khoác lác, càu nhàu.
+  Bốn chìa khóa là mục tiêu hợp tác; chưa hé lộ sự thật về Kraken ở tutorial.
+- Silas thừa nhận vẫn chịu lời nguyền và tích vàng dù không có nơi tiêu; không biết
+  twist. Lời đồn Kraken được kể như lời đồn, không như sự thật khách quan.
+- Tortuga vẫn thấy khuyết điểm ở món vũ khí vừa rèn; sự tự do không lập tức chữa được
+  chấp niệm hoàn hảo. Blubberbeard giữ chìa khóa vì chiếm hữu, không vì bổn phận
+  được lời nguyền giao; trước trận hắn soi danh vọng của Foxy vào lòng tham của mình.
 
 Không đổi speaker ID, timeline path, cờ tiến trình, điều kiện nhiệm vụ hay input tag khi
-biên tập câu chữ. Những chi tiết chưa chốt về Pico, Kraken và hồi kết vẫn để ngỏ.
+biên tập câu chữ. Cốt truyện về Pico, Kraken và hồi kết theo bản ngày 07/12/2026;
+chỉ giữ để ngỏ các chi tiết được đánh dấu `TBD` hoặc `CONFLICT` trong bản LOCALIZED.
+VI và EN được viết theo ý cảnh và giọng nhân vật, không dịch từng chữ. Xưng hô
+Foxy–Pico ở phần mở đầu: Foxy nói tôi/ông, Pico nói ta/cậu, thỉnh thoảng gọi tân binh.
+Silas nói tôi/cậu; Tortuga nói ta/cậu; Blubberbeard nói ta/mi. Hai bản giữ cùng
+chỉ dẫn và mức tiết lộ, nhưng không cần cùng cú pháp, thành ngữ hoặc cách đùa.
+
+## Localization hội thoại Anh–Việt
+
+Toàn bộ 50 timeline hiện có trong `dialog/**/*.dtl` và thoại của 5 controller Pico
+(tutorial, Cove, Valley, Tide Grapple, chết lần đầu) có bản Anh–Việt. Phạm vi gồm
+độc thoại Foxy, tin đồn Silas, khám xét lều/cổng, lời nhắc và mục tiêu tutorial.
+Không tạo thêm các trận Boss, NPC hoặc hồi kết chưa có trong game. Các màn hình
+inventory, shop và mô tả item dùng catalog gameplay riêng, cùng lựa chọn Language.
+
+- `dialog/localization/dialogue_en.tres` / `dialogue_vi.tres`: hai resource
+  `Translation` chuẩn Godot, được `GameSettings` đăng ký một lần khi khởi động.
+  Dùng chung lựa chọn Language và file cài đặt với menu. Không thêm autoload mới.
+- `project.godot` bật `dialogic/translation/enabled`. Timeline giữ tiếng Anh để đọc
+  và dự phòng; mỗi câu có `#id:dialogue_...`. Dialogic tra khóa
+  `Text/<id>/text` trong resource bản dịch, không hiển thị ID cho người chơi.
+- Thêm câu timeline: đặt một ID mới, duy nhất và giữ ổn định; thêm cùng khóa vào
+  cả hai resource. Khi sửa tiếng Anh, sửa cả timeline và `dialogue_en.tres`.
+  Có thể sửa resource bằng Inspector của Godot. Không đánh số lại ID cũ khi chèn câu.
+- Script Pico giữ khóa `PICO_*` và `FOXY_*` trong các mảng thoại. `FOXY_*` chọn
+  bảng tên Foxy và không kích hoạt giọng/animation của Pico. Lời nhắc ngoài hội thoại
+  vẫn do Pico nói. Thêm cùng khóa vào cả hai
+  resource. UI dịch từng câu/title/detail trước khi ghép BBCode; chuỗi có `%s` hoặc
+  `%d` phải gọi `tr(template)` trước khi chèn dữ liệu. Giữ đúng tham số ở cả hai bản.
+- `[action=interact]`, `[action=inventory]`... được `dialogue_text_format.gd` đổi
+  thành icon binding thực tế sau bước dịch. Pico và parser Dialogic dùng chung
+  formatter; không viết cứng Space khi câu đang hướng dẫn một action có thể đổi phím.
+- Tên riêng được giữ nguyên. Thoại, lựa chọn Dialogic và UI Pico dùng font body
+  Patrick Hand có đủ glyph tiếng Việt. Không sửa addon Dialogic để thêm bản dịch.
+
+Hướng dẫn Việt dùng cùng thuật ngữ với giao diện đích: Vũ khí, Dao găm, Trang bị,
+Bùa, Nghỉ và lưu. Tên hiển thị và danh hiệu theo glossary §13; ID giữ nguyên.
+Khi đổi nhãn UI, cập nhật cả các câu hướng dẫn liên quan.
+Không dùng các ID bản dịch làm story flag hoặc thay đổi cấu trúc save.
+
+Phạm vi biên tập: 50 timeline với 104 text event cùng thoại và mục tiêu Pico/Foxy; kiểm tra
+khóa, câu tiếng Anh dự phòng, tham số định dạng, action tag và render Pico/Dialogic.
+Lượt biên tập theo bản LOCALIZED gồm 270 khóa song ngữ (có bảng tên), kiểm tra
+304 lượt hiển thị Pico/Foxy ở hai locale, tên người nói, animation, độc thoại và
+lời nhắc. Kiểm tra UI độc lập đạt và engine thoát `0`. Kiểm tra 50 timeline/104
+text event cùng render Dialogic không báo sai dữ liệu, nhưng tiến trình vẫn gặp
+crash native khi thoát; không coi lần chạy Dialogic này là đạt trọn vẹn.
+Lint và formatter trên các script thuộc thay đổi đạt. Bản xem thử còn gặp lỗi
+shutdown Windows `0xC0000005` sau khi chạy Dialogic; tái hiện với translation tắt,
+warmup cũ và không có parser mới. Xem [lỗi shutdown đang theo dõi](../../project/testing.md#lỗi-shutdown-đang-theo-dõi-trên-windows).
 
 > [!IMPORTANT]
 > NPC không tạo Input Map action và không gán phím trong code. Mọi tương tác qua

@@ -4,6 +4,7 @@ extends PanelContainer
 signal clicked
 signal item_dropped(from_index: int, to_index: int)
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 @export_group("Interaction Feedback")
 @export_range(1.0, 1.2, 0.01) var hover_scale: float = 1.05
@@ -169,7 +170,9 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 	label.label_settings = quantity_label.label_settings
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.position = Vector2(-size.x / 2.0, size.y / 2.0)
-	label.text = "x%d" % slot.quantity if slot.item.icon != null else slot.item.display_name
+	label.text = (
+		"x%d" % slot.quantity if slot.item.icon != null else TEXT.text(slot.item.display_name)
+	)
 	preview.add_child(label)
 	set_drag_preview(preview)
 
@@ -226,7 +229,7 @@ func refresh(slot: InventorySlot) -> void:
 	background.texture = UI_ICONS.SLOT_FILLED
 	icon.texture = slot.item.icon
 	quantity_label.text = "x%d" % slot.quantity
-	tooltip_text = slot.item.display_name
+	tooltip_text = TEXT.text(slot.item.display_name)
 
 	quantity_label.visible = slot.quantity >= 1
 

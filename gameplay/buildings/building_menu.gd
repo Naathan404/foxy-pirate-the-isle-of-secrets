@@ -5,6 +5,7 @@ signal repair_requested
 signal close_requested
 signal travel_requested(destination: BuildingDefinition)
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const COST_ICON_SIZE := Vector2(28, 28)
 const MISSING_COLOR := Color("#f59183")
@@ -41,14 +42,14 @@ func present(
 	routes: Array[BuildingDefinition]
 ) -> void:
 	var restored := building.is_restored(session)
-	_title.text = building.title
-	_benefit.text = building.benefit
+	_title.text = TEXT.text(building.title)
+	_benefit.text = TEXT.text(building.benefit)
 	var preview := AtlasTexture.new()
 	preview.atlas = artwork
 	var frame_size := Vector2(artwork.get_width() * 0.5, artwork.get_height())
 	preview.region = Rect2(Vector2(frame_size.x, 0), frame_size)
 	_image.texture = preview
-	_status.text = "Restored" if restored else "Materials needed"
+	_status.text = (TEXT.text("GAME_TEXT_0667") if restored else TEXT.text("GAME_TEXT_0488"))
 	_costs.visible = not restored
 	for row in _costs.get_children():
 		_costs.remove_child(row)
@@ -56,11 +57,14 @@ func present(
 	if not restored:
 		if building.gold_cost > 0:
 			_add_cost(
-				"Gold", session.gold_wallet.get_balance(), building.gold_cost, UI_ICONS.GOLD_COIN
+				TEXT.text("GAME_TEXT_0401"),
+				session.gold_wallet.get_balance(),
+				building.gold_cost,
+				UI_ICONS.GOLD_COIN
 			)
 		for item: BaseItem in building.materials:
 			_add_cost(
-				item.display_name,
+				TEXT.text(item.display_name),
 				session.inventory.count_item(item.item_id),
 				building.materials[item],
 				item.icon
@@ -70,11 +74,11 @@ func present(
 	_routes = routes
 	_destinations.clear()
 	for destination in routes:
-		_destinations.add_item(destination.title)
+		_destinations.add_item(TEXT.text(destination.title))
 	_destinations.visible = not routes.is_empty()
 	_travel.visible = not routes.is_empty()
 	if routes.is_empty() and restored and not building.travel_scene.is_empty():
-		_status.text = "Restore a checkpoint waystone to travel there."
+		_status.text = TEXT.text("GAME_TEXT_0666")
 	if not _repair.disabled:
 		_repair.grab_focus()
 	elif _travel.visible:
@@ -84,7 +88,7 @@ func present(
 
 
 func show_travel_failure() -> void:
-	_status.text = "The destination waystone could not be reached."
+	_status.text = TEXT.text("GAME_TEXT_0813")
 	var audio := get_node("/root/AudioManager")
 	audio.play_menu_cue(audio.MenuCue.ERROR)
 

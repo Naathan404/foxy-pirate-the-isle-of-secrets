@@ -4,6 +4,7 @@ extends Resource
 ## One data-driven line item sold or bought by a merchant.
 enum Kind { ITEM, WEAPON }
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 @export var offer_id: StringName
 @export var kind: Kind = Kind.ITEM
 @export var item: BaseItem
@@ -50,8 +51,8 @@ func get_max_buy_quantity(gold: int, space: int, limit: int) -> int:
 
 func get_display_name() -> String:
 	if kind == Kind.WEAPON:
-		return weapon.display_name if weapon != null else "Unknown weapon"
-	return item.display_name if item != null else "Unknown item"
+		return TEXT.text(weapon.display_name) if weapon != null else TEXT.text("GAME_TEXT_0875")
+	return TEXT.text(item.display_name) if item != null else TEXT.text("GAME_TEXT_0874")
 
 
 func get_icon() -> Texture2D:

@@ -8,6 +8,6 @@ script = ExtResource("1_base")
 item_id = "venom_vine"
 display_name = "Venom Vine"
 icon = ExtResource("2_icon")
-description = "A thorny tendril dripping with venom."
+description = "A thorn-covered vine that drips venom."
 max_stack = 10
 metadata/_custom_type_script = "uid://ctgfs8oma6tdq"

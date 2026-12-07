@@ -5,6 +5,7 @@ extends Control
 
 enum Filter { ALL, ACTIVE, PASSIVE }
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const SLOT_SCENE: PackedScene = preload("res://gameplay/inventory/menu/catalog_slot.tscn")
@@ -224,9 +225,9 @@ func _refresh_grid() -> void:
 		)
 		slot.set_selected(definition.charm_id == _selected_id)
 		slot.tooltip_text = (
-			definition.display_name + _state_suffix(owned, socket_id)
+			TEXT.text(definition.display_name) + _state_suffix(owned, socket_id)
 			if owned
-			else "Undiscovered charm"
+			else TEXT.text("GAME_TEXT_0868")
 		)
 	_empty_label.visible = _entries.is_empty()
 
@@ -242,20 +243,22 @@ func _refresh_sockets(animate: bool) -> void:
 		var icon := definition.sprite if definition != null else null
 		button.present(key, icon, unlocked, socket_id == _target_socket, animate)
 		button.tooltip_text = (
-			"%s socket: %s" % [key, definition.display_name if definition != null else "empty"]
+			(
+				TEXT.text("GAME_TEXT_0046")
+				% [
+					key,
+					TEXT.text(definition.display_name) if definition != null else TEXT.text("empty")
+				]
+			)
 			if unlocked
-			else "%s socket is locked. Sockets open in the order Q, E, Space." % key
+			else TEXT.text("GAME_TEXT_0045") % key
 		)
 	var safe := is_instance_valid(charms) and charms.can_change_loadout()
-	_safe_label.text = (
-		"Safe location: charms can be changed here."
-		if safe
-		else "Not a safe location: go to a campfire room or the hub to change charms."
-	)
+	_safe_label.text = (TEXT.text("GAME_TEXT_0692") if safe else TEXT.text("GAME_TEXT_0557"))
 	if not safe and is_instance_valid(charms) and charms.can_debug_change_loadout():
-		_safe_label.text = "Debug: owned charms can be equipped here."
+		_safe_label.text = TEXT.text("GAME_TEXT_0303")
 	_socket_count_label.text = (
-		"Sockets open: %d/%d" % [unlocked_count, CharmConstants.MAX_SOCKET_COUNT]
+		TEXT.text("GAME_TEXT_0760") % [unlocked_count, CharmConstants.MAX_SOCKET_COUNT]
 	)
 
 
@@ -287,7 +290,7 @@ func _refresh_details() -> void:
 		_big_icon.texture = null
 		_big_icon.material = null
 		_type_banner_art.visible = false
-		_charm_name.text = "No charm selected"
+		_charm_name.text = TEXT.text("GAME_TEXT_0530")
 		_charm_name.tooltip_text = ""
 		_type_banner.text = ""
 		_status_banner.text = ""
@@ -295,8 +298,8 @@ func _refresh_details() -> void:
 			_cost_value, _type_value, _socket_value, _cooldown_value, _chance_value, _owned_value
 		]:
 			label.text = NO_VALUE
-		_effect_text.text = "Charms you discover appear in the list."
-		_action_button.text = "Equip"
+		_effect_text.text = TEXT.text("GAME_TEXT_0213")
+		_action_button.text = TEXT.text("GAME_TEXT_0337")
 		_action_button.disabled = true
 		_action_hint.text = ""
 		return
@@ -309,25 +312,29 @@ func _refresh_details() -> void:
 		_show_locked_details()
 		_refresh_action(owned, socket_id)
 		return
-	_charm_name.text = definition.display_name
-	_charm_name.tooltip_text = definition.display_name
+	_charm_name.text = TEXT.text(definition.display_name)
+	_charm_name.tooltip_text = TEXT.text(definition.display_name)
 	_type_banner_art.visible = true
-	_type_banner.text = "Active" if definition.is_active() else "Passive"
+	_type_banner.text = (
+		TEXT.text("GAME_TEXT_0112") if definition.is_active() else TEXT.text("GAME_TEXT_0588")
+	)
 	_status_banner.text = _status_text(definition, owned)
 	_cost_value.text = _cost_text(definition)
 	_type_value.text = _type_banner.text
-	_socket_value.text = _socket_name(socket_id) if socket_id >= 0 else "None"
+	_socket_value.text = (
+		_socket_name(socket_id) if socket_id >= 0 else TEXT.text("GAME_TEXT_0551")
+	)
 	_cooldown_value.text = (
 		InventoryMenuFormat.number(definition.cooldown_seconds) + "s"
 		if definition.cooldown_seconds > 0.0
 		else NO_VALUE
 	)
 	_chance_value.text = InventoryMenuFormat.number(definition.proc_chance * PERCENT_SCALE) + "%"
-	_owned_value.text = "Owned" if owned else "Not owned"
+	_owned_value.text = TEXT.text("CHARM_OWNED_YES" if owned else "CHARM_OWNED_NO")
 	_effect_text.text = (
-		definition.description.strip_edges()
-		if not definition.description.strip_edges().is_empty()
-		else "No effect description yet."
+		TEXT.text(definition.description).strip_edges()
+		if not TEXT.text(definition.description).strip_edges().is_empty()
+		else TEXT.text("GAME_TEXT_0537")
 	)
 	_refresh_action(owned, socket_id)
 
@@ -338,44 +345,53 @@ func _show_locked_details() -> void:
 	_charm_name.tooltip_text = ""
 	_type_banner.text = ""
 	_type_banner_art.visible = false
-	_status_banner.text = "Not owned"
+	_status_banner.text = TEXT.text("GAME_TEXT_0560")
 	for label: Label in [
 		_cost_value, _type_value, _socket_value, _cooldown_value, _chance_value, _owned_value
 	]:
 		label.text = NO_VALUE
-	_effect_text.text = LOCKED_EFFECT
+	_effect_text.text = TEXT.text(LOCKED_EFFECT)
 
 
 func _refresh_action(owned: bool, equipped_socket: int) -> void:
 	var target_name := _socket_name(_target_socket)
 	var in_target := equipped_socket == _target_socket
 	var debug_loadout := charms.can_debug_change_loadout(_selected_id)
-	_action_button.text = "Unequip" if in_target else "Equip to %s" % target_name
+	_action_button.text = (
+		TEXT.text("GAME_TEXT_0870") if in_target else TEXT.text("GAME_TEXT_0341") % target_name
+	)
 	var reason := ""
 	if not owned:
-		reason = "You have not acquired this charm yet."
+		reason = TEXT.text("GAME_TEXT_0934")
 	elif not charms.is_socket_unlocked(_target_socket) and not debug_loadout:
-		reason = "The %s socket is locked." % target_name
+		reason = TEXT.text("GAME_TEXT_0800") % target_name
 	elif not in_target and equipped_socket >= 0:
-		reason = "Already in %s. Unequip it there first." % _socket_name(equipped_socket)
+		reason = TEXT.text("GAME_TEXT_0118") % _socket_name(equipped_socket)
 	elif not in_target and not charms.get_equipped_charm(_target_socket).is_empty():
 		var occupant := _equipped_definition(_target_socket)
 		reason = (
-			"%s holds %s. Unequip it first."
-			% [target_name, occupant.display_name if occupant != null else "a charm"]
+			TEXT.text("GAME_TEXT_0039")
+			% [
+				target_name,
+				(
+					TEXT.text(occupant.display_name)
+					if occupant != null
+					else TEXT.text("GAME_TEXT_0947")
+				)
+			]
 		)
 	# Safe location is checked by the manager on press so the player sees its rejection.
 	_action_button.disabled = not reason.is_empty()
 	if not reason.is_empty():
 		_action_hint.text = reason
 	elif debug_loadout and not charms.is_socket_unlocked(_target_socket):
-		_action_hint.text = "Equipping this charm will unlock %s in debug." % target_name
+		_action_hint.text = TEXT.text("GAME_TEXT_0344") % target_name
 	elif debug_loadout and not charms.can_change_loadout():
-		_action_hint.text = "Debug: equip or remove an owned charm on this map."
+		_action_hint.text = TEXT.text("GAME_TEXT_0302")
 	elif not charms.can_change_loadout():
-		_action_hint.text = "Not a safe location: changes will be refused."
+		_action_hint.text = TEXT.text("GAME_TEXT_0556")
 	else:
-		_action_hint.text = "Target: %s socket. Click a socket to change it." % target_name
+		_action_hint.text = TEXT.text("GAME_TEXT_0796") % target_name
 
 
 func _on_action_pressed() -> void:
@@ -404,12 +420,12 @@ func _on_action_pressed() -> void:
 		if not unequip:
 			get_node("/root/AudioManager").play_ui(EQUIP_SOUND, EQUIP_VOLUME_DB)
 		_action_hint.text = (
-			("%s removed from %s." if unequip else "%s equipped to %s.")
-			% [definition.display_name, _socket_name(_target_socket)]
+			(TEXT.text("GAME_TEXT_0043") if unequip else TEXT.text("GAME_TEXT_0036"))
+			% [TEXT.text(definition.display_name), _socket_name(_target_socket)]
 		)
 		_socket_buttons[_target_socket].play_change_feedback()
 	else:
-		_action_hint.text = REJECTION_TEXT.get(_last_rejection, "The charm loadout did not change.")
+		_action_hint.text = REJECTION_TEXT.get(_last_rejection, TEXT.text("GAME_TEXT_0812"))
 		InventoryMenuFx.shake(_action_button)
 
 
@@ -462,20 +478,23 @@ func _socket_name(socket_id: int) -> String:
 func _status_text(definition: CharmData, owned: bool) -> String:
 	if definition.is_prototype():
 		return "Prototype"
-	return "Owned" if owned else "Not owned"
+	return TEXT.text("GAME_TEXT_0580") if owned else TEXT.text("GAME_TEXT_0560")
 
 
 func _state_suffix(owned: bool, socket_id: int) -> String:
 	if not owned:
-		return " (not acquired)"
+		return TEXT.text("GAME_TEXT_0012")
 	if socket_id >= 0:
-		return " (equipped: %s)" % _socket_name(socket_id)
+		return TEXT.text("GAME_TEXT_0010") % _socket_name(socket_id)
 	return ""
 
 
 func _cost_text(definition: CharmData) -> String:
 	if definition.effect_params.has(SP_PER_SECOND_PARAM):
-		return InventoryMenuFormat.number(definition.get_param_float(SP_PER_SECOND_PARAM)) + " SP/s"
+		return (
+			InventoryMenuFormat.number(definition.get_param_float(SP_PER_SECOND_PARAM))
+			+ TEXT.text("GAME_TEXT_0016")
+		)
 	if definition.resource_cost > 0.0:
-		return InventoryMenuFormat.number(definition.resource_cost) + " SP"
+		return InventoryMenuFormat.number(definition.resource_cost) + TEXT.text("GAME_TEXT_0015")
 	return NO_VALUE
