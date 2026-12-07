@@ -9,6 +9,8 @@
 [ext_resource type="Texture2D" uid="uid://cbrjowlg5x4kk" path="res://assets/sprites/charms/fortune_leaf.png" id="leaf"]
 [ext_resource type="Texture2D" uid="uid://dnghlsoigxclx" path="res://assets/sprites/buildings/merchant_tent.png" id="merchant"]
 
+[ext_resource type="PackedScene" path="res://gameplay/buildings/building_ground_shadow.tscn" id="ground_shadow"]
+
 [sub_resource type="AtlasTexture" id="StallArt"]
 atlas = ExtResource("merchant")
 region = Rect2(1086, 0, 1086, 724)
@@ -353,3 +355,7 @@ libraries/ = SubResource("MarketAnimations")
 autoplay = &"market_ambience"
 
 [editable path="LandingLantern"]
+
+[node name="GroundShadow" parent="SalvageStall" instance=ExtResource("ground_shadow")]
+
+[node name="GroundShadow" parent="RecoveredSails" instance=ExtResource("ground_shadow")]

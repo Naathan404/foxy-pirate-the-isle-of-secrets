@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://gameplay/buildings/pillar_gate.gd" id="gate"]
 
+[ext_resource type="PackedScene" path="res://gameplay/buildings/building_ground_shadow.tscn" id="ground_shadow"]
+
 [sub_resource type="BoxShape3D" id="passage"]
 size = Vector3(13, 3, 2)
 
@@ -58,3 +60,7 @@ billboard = 1
 font_size = 44
 outline_size = 10
 pixel_size = 0.008
+
+[node name="GroundShadow" parent="LeftPost" instance=ExtResource("ground_shadow")]
+
+[node name="GroundShadow" parent="RightPost" instance=ExtResource("ground_shadow")]

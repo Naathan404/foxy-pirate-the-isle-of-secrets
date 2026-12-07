@@ -73,6 +73,14 @@ trắng, và đọc trước alpha của sprite để lần phá đầu không p
 nhớ trong `DestructibleFragments`). Prop mới cần có `fragment_source` là Sprite3D; prop dùng
 scene khói hoặc shader riêng thì đăng ký thêm trong `Effect.DESTRUCTIBLES`.
 
+Hiệu ứng vũ khí dạng particle của Foxy (`Effect.PLAYER_WEAPONS`), vụ nổ đất của phòng Raid
+(`Effect.RAID_BURST`) và hạt nước của gimmick thủy triều (`Effect.FLAT_TIDE`) cũng được vẽ sẵn.
+Đo trên cache shader trống: lần đầu dùng mỗi hiệu ứng này khựng 60-80 ms trên Forward+ và tới
+0,7-1,6 s trên Compatibility (nền Web); sau warmup không còn khung nào quá 6 ms trên Forward+.
+Hiệu ứng particle mới đặt dưới `gameplay/weapons` hay `world/gimmick` cần được thêm vào danh
+sách này. Mỗi vật phẩm rơi ra (`ItemPickup`) đo khung icon bằng ảnh thu nhỏ 8 lần, thay cho
+việc dò viền ảnh gốc từng tốn 100-200 ms ở lần rơi đầu của mỗi loại vật phẩm.
+
 Cả hai preset `Windows Desktop` và `Web` dùng chung một `exclude_filter` để loại khỏi bản
 export `test/`, `scripts/`, `world/tests/`, asset không còn được tham chiếu và nội dung
 legacy từ bản prototype không nằm trong luồng chơi chính (phòng mẫu cũ, gimmick bùn và

@@ -8,6 +8,7 @@ const DOCK_WIDTH := 424.0
 const MARGIN := 16.0
 const BUTTON_SIZE := Vector2(172, 32)
 const EDITOR_LAYER := 200
+const GOLD_GRANT_AMOUNT := 1000
 
 var _panel: PanelContainer
 var _sections: VBoxContainer
@@ -118,6 +119,12 @@ func mount_control(context: Node, heading: String, control: Control, active: Cal
 		}
 		context.tree_exiting.connect(_remove_context.bind(key), CONNECT_ONE_SHOT)
 		if context is Player:
+			var add_gold := Button.new()
+			add_gold.text = "+%d Gold" % GOLD_GRANT_AMOUNT
+			add_gold.custom_minimum_size = BUTTON_SIZE
+			add_gold.focus_mode = Control.FOCUS_NONE
+			add_gold.pressed.connect(_grant_gold)
+			actions.add_child(add_gold)
 			var inventory_tools := INVENTORY_TOOLS.new()
 			section.add_child(inventory_tools)
 			inventory_tools.setup(context)
@@ -139,6 +146,13 @@ func mount_control(context: Node, heading: String, control: Control, active: Cal
 			control.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			control.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	control.reset_size()
+
+
+func _grant_gold() -> void:
+	if not OS.has_feature("editor") or not OS.is_debug_build():
+		return
+	var manager := get_node("/root/GameManager")
+	manager.gold_wallet.add_gold(GOLD_GRANT_AMOUNT)
 
 
 func _remove_context(key: int) -> void:

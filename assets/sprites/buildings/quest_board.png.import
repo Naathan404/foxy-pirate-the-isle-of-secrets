@@ -3,24 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://des6q4bxwmo5k"
-path.s3tc="res://.godot/imported/quest_board.png-5483a8e75a4cf5c87a61e37b3d899a9b.s3tc.ctex"
+path="res://.godot/imported/quest_board.png-5483a8e75a4cf5c87a61e37b3d899a9b.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/sprites/buildings/quest_board.png"
-dest_files=["res://.godot/imported/quest_board.png-5483a8e75a4cf5c87a61e37b3d899a9b.s3tc.ctex"]
+dest_files=["res://.godot/imported/quest_board.png-5483a8e75a4cf5c87a61e37b3d899a9b.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=2
+compress/rdo_quality_loss=1.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

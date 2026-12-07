@@ -107,6 +107,11 @@ Mỗi Charm phải thỏa tất cả điều kiện sau:
 trường `Sprite` của từng `.tres` trong Inspector. Ảnh không tham gia validate hoặc
 logic hiệu ứng: chưa có ảnh vẫn trang bị và dùng Charm bình thường.
 
+HUD chỉ hiện keycap ở ô đang gắn Charm chủ động: Q/E ở hai bên và Space phía trên ô trên cùng,
+lấy từ binding thực tế nên đổi phím sẽ đổi nhãn tương ứng. Ô trống hoặc gắn Charm bị động
+không hiện phím. Keycap dùng cùng chiều cao 22 px; độ sáng ô giữ nguyên, ô khóa vẫn ẩn.
+Chỉ gán lại BBCode keycap khi binding thay đổi để tránh dựng lại RichTextLabel mỗi frame.
+
 `charm_id` là khóa dùng cho ownership, loadout, modifier source, proc result và save data.
 Không dùng tên hiển thị hoặc node path làm khóa persistence.
 
