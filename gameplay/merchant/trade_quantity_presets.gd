@@ -24,7 +24,7 @@ func _ready() -> void:
 	add_child(label)
 	for quantity in PRESET_QUANTITIES:
 		var button := _make_button(str(quantity))
-		button.tooltip_text = "Select %d bundles." % quantity
+		button.tooltip_text = "Select quantity %d." % quantity
 		button.pressed.connect(_select_quantity.bind(quantity))
 		_presets[quantity] = button
 	_max_button = _make_button("MAX")
@@ -37,7 +37,7 @@ func set_maximum(maximum: int) -> void:
 	for quantity: int in _presets:
 		_presets[quantity].disabled = quantity > _maximum
 	_max_button.disabled = _maximum <= 1
-	_max_button.tooltip_text = "Select the maximum available: %d bundles." % _maximum
+	_max_button.tooltip_text = "Select the maximum available quantity: %d." % _maximum
 
 
 func _make_button(text: String) -> Button:

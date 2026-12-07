@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://b0wde4aq7pi6q"]
 
 [ext_resource type="Script" uid="uid://bh64oflsqtaty" path="res://data/enemies/enemy_data.gd" id="1_data"]
-[ext_resource type="Resource" uid="uid://ngxkp0j5jl2b" path="res://data/items/materials/coral.tres" id="2_drop"]
+[ext_resource type="Resource" uid="uid://mhr3jnw8jpft" path="res://data/items/materials/skeleton_bone.tres" id="2_drop"]
 
 [resource]
 script = ExtResource("1_data")
@@ -14,7 +14,6 @@ hit_recovery_duration = 0.35
 knockback_resistance = 0.5
 hit_deceleration = 20.0
 stagger_threshold = 120.0
-elite_charm_drops = true
 drop_item = ExtResource("2_drop")
 drop_quantity = 3
 drop_chance = 1.0

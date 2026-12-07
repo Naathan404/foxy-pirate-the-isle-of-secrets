@@ -88,14 +88,16 @@ script = ExtResource("2_offer")
 offer_id = &"wooden_arrow"
 item = ExtResource("4_arrow")
 trade_amount = 4
-buy_price = 5
+buy_price = 8
+buy_quantity_prices = {1: 2, 4: 8, 5: 8, 10: 16, 20: 30}
 
 [sub_resource type="Resource" id="Offer_shotgun_shell"]
 script = ExtResource("2_offer")
 offer_id = &"shotgun_shell"
 item = ExtResource("item_shotgun_shell")
 trade_amount = 4
-buy_price = 8
+buy_price = 16
+buy_quantity_prices = {1: 4, 4: 16, 5: 16, 10: 32, 20: 64}
 
 [sub_resource type="Resource" id="Offer_healing"]
 script = ExtResource("2_offer")

@@ -35,7 +35,6 @@ const ALERT_VOLUME_DB := -19.0
 const ATTACK_VOLUME_DB := -10.0
 
 @export var data: EnemyData
-@export var charm_loot: Array[BaseItem] = []
 @export var initial_state_name: StringName = &"Idle"
 @export var initial_facing: InitialFacing = InitialFacing.DOWN
 @export var destroy_on_death: bool = false
@@ -491,7 +490,6 @@ func die() -> void:
 	_loot_direction_angle = randf() * TAU
 	_loot_drop_index = 0
 	_drop_loot.call_deferred()
-	_drop_charms.call_deferred()
 	_drop_gold.call_deferred()
 	_record_in_journal()
 	get_node("/root/GameManager").quest_board.record_enemy_defeated(journal_entry)
@@ -760,35 +758,6 @@ func _drop_loot() -> void:
 	)
 
 
-func _drop_charms() -> void:
-	if data == null or not is_inside_tree() or charm_loot.is_empty():
-		return
-	var room := _find_room()
-	if room != null and not room.enemy_charm_drops:
-		return
-	var player := get_tree().get_first_node_in_group(&"player") as Player
-	if not is_instance_valid(player) or not is_instance_valid(player.charm_registry):
-		return
-	var multiplier := _loot_multiplier(player)
-	for item in charm_loot:
-		if item == null or item.charm == null:
-			continue
-		var charm := item.charm
-		if not charm.is_playable() or player.charm_registry.is_owned(charm.charm_id):
-			continue
-		if charm.tags.has(&"elite_drop") and not data.elite_charm_drops:
-			continue
-		_roll_item_pickup(item, 1, charm.drop_chance, multiplier)
-
-
-## The room this enemy belongs to, also when it is spawned under an encounter or spawner node.
-func _find_room() -> BaseRoom:
-	var node := get_parent()
-	while node != null and not node is BaseRoom:
-		node = node.get_parent()
-	return node as BaseRoom
-
-
 func _loot_multiplier(player: Player) -> float:
 	var stats: Dictionary[StringName, float] = {}
 	if is_instance_valid(player) and is_instance_valid(player.charm_registry):
@@ -797,6 +766,9 @@ func _loot_multiplier(player: Player) -> float:
 
 
 func _roll_item_pickup(item: BaseItem, quantity: int, chance: float, multiplier: float) -> void:
+	# Charms are acquired through shops, gifts and fixed rewards only.
+	if item == null or item.charm != null:
+		return
 	var loot_parent := get_parent()
 	if chance <= 0.0 or loot_parent == null or loot_parent.is_queued_for_deletion():
 		return
