@@ -114,11 +114,20 @@ size_flags_horizontal = 0
 theme_type_variation = &"TitleLabel"
 theme_override_colors/font_color = Color(0.99, 0.89, 0.73, 1)
 theme_override_font_sizes/font_size = 58
-text = "Settings"
+text = "MENU_SETTINGS"
 
 [node name="Tabs" type="HBoxContainer" parent="Paper/Content"]
 layout_mode = 2
 theme_override_constants/separation = 12
+
+[node name="General" type="Button" parent="Paper/Content/Tabs"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 45)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"CardButton"
+toggle_mode = true
+text = "SETTINGS_GENERAL"
 
 [node name="Audio" type="Button" parent="Paper/Content/Tabs"]
 unique_name_in_owner = true
@@ -127,7 +136,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"CardButton"
 toggle_mode = true
-text = "Audio"
+text = "SETTINGS_AUDIO"
 
 [node name="Graphics" type="Button" parent="Paper/Content/Tabs"]
 unique_name_in_owner = true
@@ -136,7 +145,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"CardButton"
 toggle_mode = true
-text = "Graphics"
+text = "SETTINGS_GRAPHICS"
 
 [node name="Controls" type="Button" parent="Paper/Content/Tabs"]
 unique_name_in_owner = true
@@ -145,7 +154,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"CardButton"
 toggle_mode = true
-text = "Controls"
+text = "SETTINGS_CONTROLS"
 
 [node name="Rule" type="HSeparator" parent="Paper/Content"]
 layout_mode = 2
@@ -179,7 +188,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(150, 48)
 layout_mode = 2
 theme_type_variation = &"ActionButton"
-text = "Back"
+text = "MENU_BACK"
 
 [node name="Spacer" type="Control" parent="Paper/Content/Footer"]
 layout_mode = 2
@@ -191,7 +200,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(192, 48)
 layout_mode = 2
 theme_type_variation = &"CardButton"
-text = "Restore defaults"
+text = "SETTINGS_DEFAULTS"
 
 [node name="Effects" type="Control" parent="."]
 unique_name_in_owner = true

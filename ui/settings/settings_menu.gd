@@ -4,7 +4,7 @@ extends Control
 
 signal closed
 
-enum Page { AUDIO, GRAPHICS, CONTROLS }
+enum Page { GENERAL, AUDIO, GRAPHICS, CONTROLS }
 
 const SETTINGS_SCRIPT := preload("res://core/autoload/game_settings.gd")
 const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
@@ -14,12 +14,12 @@ const PANEL_LIFT_PIXELS := 22.0
 const ROW_HEIGHT_PIXELS := 44.0
 const CONTROL_WIDTH_PIXELS := 208.0
 const SLIDER_WIDTH_PIXELS := 280.0
-const CAPTURING_TEXT := "Press an input  /  Esc to cancel"
-const DEFAULT_INFO := "Select a binding to change it. Escape returns to the menu."
-const DISPLAY_INFO := "Window mode and VSync are managed by your browser."
+const CAPTURING_TEXT := "SETTINGS_CAPTURE"
+const DEFAULT_INFO := "SETTINGS_BIND_INFO"
+const DISPLAY_INFO := "SETTINGS_BROWSER"
 const POP_SCALE := 0.97
 
-var _page := Page.AUDIO
+var _page := Page.GENERAL
 var _capture_action := &""
 var _binding_buttons: Dictionary[StringName, Button] = {}
 var _dragging_volume := false
@@ -27,7 +27,7 @@ var _reveal: Tween
 
 @onready var _preferences: SETTINGS_SCRIPT = get_node("/root/GameSettings")
 @onready var _audio := get_node("/root/AudioManager")
-@onready var _tabs: Array[Button] = [%Audio, %Graphics, %Controls]
+@onready var _tabs: Array[Button] = [%General, %Audio, %Graphics, %Controls]
 @onready var _paper: Control = %Paper
 @onready var _scroll: ScrollContainer = %Scroll
 @onready var _rows: VBoxContainer = %Rows
@@ -40,6 +40,7 @@ var _reveal: Tween
 
 
 func _ready() -> void:
+	SETTINGS_SCRIPT.MENU_TRANSLATIONS.apply_theme(self)
 	for index in _tabs.size():
 		var tab := _tabs[index]
 		_decorate_button(tab)
@@ -49,6 +50,20 @@ func _ready() -> void:
 	_back.pressed.connect(close)
 	_defaults.pressed.connect(_reset_page)
 	hide()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		SETTINGS_SCRIPT.MENU_TRANSLATIONS.apply_theme(self)
+		if visible:
+			_refresh_language.call_deferred()
+
+
+func _refresh_language() -> void:
+	if not visible:
+		return
+	_show_page(_page)
+	_tabs[_page].grab_focus()
 
 
 func _input(event: InputEvent) -> void:
@@ -67,9 +82,9 @@ func _input(event: InputEvent) -> void:
 
 func open() -> void:
 	show()
-	_show_page(Page.AUDIO)
+	_show_page(Page.GENERAL)
 	_save_preferences()
-	_tabs[Page.AUDIO].grab_focus()
+	_tabs[Page.GENERAL].grab_focus()
 	_paper.pivot_offset = _paper.size * Vector2(0.5, 0.0)
 	_paper.scale = Vector2.ONE * POP_SCALE
 	_paper.offset_transform_position.y = PANEL_LIFT_PIXELS
@@ -110,13 +125,15 @@ func _show_page(page: Page) -> void:
 		_tabs[index].set_pressed_no_signal(index == page)
 	_status.text = ""
 	match page:
+		Page.GENERAL:
+			_add_language()
 		Page.AUDIO:
 			for bus in SETTINGS_SCRIPT.BUSES:
 				_add_volume(bus)
 		Page.GRAPHICS:
 			_add_graphics()
 		Page.CONTROLS:
-			_status.text = DEFAULT_INFO
+			_status.text = tr(DEFAULT_INFO)
 			for action: StringName in SETTINGS_SCRIPT.ACTIONS:
 				_add_binding(action)
 	_scroll.set_deferred("scroll_vertical", 0)
@@ -124,8 +141,19 @@ func _show_page(page: Page) -> void:
 		_save_preferences()
 
 
+func _add_language() -> void:
+	_add_options(
+		"SETTINGS_LANGUAGE",
+		["English", "Tiếng Việt"],
+		SETTINGS_SCRIPT.MENU_TRANSLATIONS.LOCALES.find(_preferences.get_locale()),
+		func(index: int) -> void:
+			_preferences.set_locale(SETTINGS_SCRIPT.MENU_TRANSLATIONS.LOCALES[index])
+	)
+	_status.text = "SETTINGS_PILOT"
+
+
 func _add_volume(bus: StringName) -> void:
-	var row := _make_row(String(bus))
+	var row := _make_row("SETTINGS_BUS_" + String(bus).to_upper())
 	var slider := HSlider.new()
 	slider.custom_minimum_size.x = SLIDER_WIDTH_PIXELS
 	slider.max_value = SETTINGS_SCRIPT.MAX_VOLUME_PERCENT
@@ -147,36 +175,36 @@ func _add_volume(bus: StringName) -> void:
 func _add_graphics() -> void:
 	var web := OS.has_feature("web")
 	_add_options(
-		"Window mode",
-		["Windowed", "Fullscreen"],
+		"SETTINGS_WINDOW",
+		["SETTINGS_WINDOWED", "SETTINGS_FULLSCREEN"],
 		int(_preferences.get_fullscreen()),
 		func(index: int) -> void: _preferences.set_fullscreen(index == 1),
 		web
 	)
 	_add_options(
-		"VSync",
-		["Off", "On"],
+		"SETTINGS_VSYNC",
+		["SETTINGS_OFF", "SETTINGS_ON"],
 		int(_preferences.get_vsync()),
 		func(index: int) -> void: _preferences.set_vsync(index == 1),
 		web
 	)
 	var limits: Array[String] = []
 	for limit in SETTINGS_SCRIPT.FRAME_LIMITS:
-		limits.append("Unlimited" if limit == 0 else "%d FPS" % limit)
+		limits.append("SETTINGS_UNLIMITED" if limit == 0 else "%d FPS" % limit)
 	_add_options(
-		"Frame limit",
+		"SETTINGS_FRAME_LIMIT",
 		limits,
 		SETTINGS_SCRIPT.FRAME_LIMITS.find(_preferences.get_frame_limit()),
 		_set_frame_limit
 	)
 	_add_options(
-		"3D anti-aliasing",
-		["Off", "MSAA 2×", "MSAA 4×", "MSAA 8×"],
+		"SETTINGS_MSAA",
+		["SETTINGS_OFF", "MSAA 2×", "MSAA 4×", "MSAA 8×"],
 		_preferences.get_msaa(),
 		_preferences.set_msaa
 	)
 	if web:
-		_status.text = DISPLAY_INFO
+		_status.text = tr(DISPLAY_INFO)
 
 
 func _add_options(
@@ -188,7 +216,7 @@ func _add_options(
 	for style in [&"normal", &"hover", &"pressed", &"disabled", &"focus"]:
 		options.add_theme_stylebox_override(style, get_theme_stylebox(style, &"CardButton"))
 	for choice in choices:
-		options.add_item(choice)
+		options.add_item(tr(choice))
 	options.select(selected)
 	options.disabled = disabled
 	options.item_selected.connect(_change_option.bind(apply))
@@ -197,7 +225,7 @@ func _add_options(
 
 
 func _add_binding(action: StringName) -> void:
-	var row := _make_row(SETTINGS_SCRIPT.ACTIONS[action])
+	var row := _make_row("SETTINGS_ACTION_" + String(action).to_upper())
 	var button := Button.new()
 	button.custom_minimum_size.x = CONTROL_WIDTH_PIXELS
 	button.theme_type_variation = &"CardButton"
@@ -223,7 +251,7 @@ func _make_row(title: String) -> HBoxContainer:
 	row.add_theme_constant_override("separation", 12)
 	_rows.add_child(row)
 	var label := Label.new()
-	label.text = title
+	label.text = tr(title)
 	label.theme_type_variation = &"BodyLabel"
 	label.add_theme_font_size_override("font_size", 24)
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -264,20 +292,20 @@ func _set_frame_limit(index: int) -> void:
 func _begin_capture(action: StringName) -> void:
 	_capture_action = action
 	_binding_buttons[action].icon = null
-	_binding_buttons[action].text = "Listening…"
-	_status.text = CAPTURING_TEXT
+	_binding_buttons[action].text = tr("SETTINGS_LISTENING")
+	_status.text = tr(CAPTURING_TEXT)
 
 
 func _cancel_capture() -> void:
 	_present_binding(_binding_buttons[_capture_action], _capture_action)
 	_capture_action = &""
-	_status.text = DEFAULT_INFO
+	_status.text = tr(DEFAULT_INFO)
 
 
 func _capture(event: InputEvent) -> void:
 	var issue := _preferences.rebind(_capture_action, event)
 	if not issue.is_empty():
-		_status.text = "%s  Esc to cancel." % issue
+		_status.text = tr("SETTINGS_CANCEL_CAPTURE") % issue
 		_audio.play_menu_cue(_audio.MenuCue.ERROR)
 		return
 	var button := _binding_buttons[_capture_action]
@@ -289,6 +317,8 @@ func _capture(event: InputEvent) -> void:
 
 func _reset_page() -> void:
 	match _page:
+		Page.GENERAL:
+			_preferences.set_locale(SETTINGS_SCRIPT.DEFAULT_LOCALE)
 		Page.AUDIO:
 			_preferences.reset_audio()
 		Page.GRAPHICS:
@@ -297,7 +327,7 @@ func _reset_page() -> void:
 			_preferences.reset_bindings()
 	_show_page(_page)
 	if _save_preferences():
-		_status.text = "Defaults restored."
+		_status.text = "SETTINGS_RESTORED"
 		_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
 		InventoryMenuFx.burst(_defaults, _effects)
 
@@ -306,7 +336,7 @@ func _save_preferences() -> bool:
 	var error := _preferences.save_preferences()
 	if error == OK:
 		return true
-	_status.text = "Could not save settings (%s)." % error_string(error)
+	_status.text = tr("SETTINGS_SAVE_ERROR") % error_string(error)
 	_audio.play_menu_cue(_audio.MenuCue.ERROR)
 	return false
 

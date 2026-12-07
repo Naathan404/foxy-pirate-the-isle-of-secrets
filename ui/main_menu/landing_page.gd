@@ -141,7 +141,9 @@ func _draw_ornaments() -> void:
 	var alpha := _prompt.modulate.a
 	var font := _prompt.get_theme_font(&"font")
 	var font_size := _prompt.get_theme_font_size(&"font_size")
-	var text_width := font.get_string_size(_prompt.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var text_width := (
+		font.get_string_size(tr(_prompt.text), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	)
 	var center := _prompt.position + _prompt.size * HALF
 	var reach := text_width * HALF + STAR_GAP_PIXELS + STAR_DRIFT_PIXELS * _get_pulse()
 	for side: float in [-1.0, 1.0]:

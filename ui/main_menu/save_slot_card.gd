@@ -42,17 +42,24 @@ func present(saved: SaveGameFile.ReadResult, can_choose: bool, empty_hint: Strin
 	_title.self_modulate = Color.WHITE
 	_progress.text = ""
 	if saved.is_empty():
-		_title.text = "Empty slot"
+		_title.text = "MENU_EMPTY"
 		_title.self_modulate = EMPTY_TINT
 		_detail.text = empty_hint
 	elif saved.error != OK:
-		_title.text = "Damaged save"
+		_title.text = "MENU_DAMAGED"
 		_title.self_modulate = DAMAGED_TINT
-		_detail.text = saved.message
+		_detail.text = tr("MENU_READ_ERROR") % error_string(saved.error)
 	else:
 		_title.text = saved.place_name()
-		_detail.text = "Saved %s" % saved.local_time()
-		_progress.text = saved.describe_progress()
+		_detail.text = tr("MENU_SAVED_AT") % saved.local_time()
+		_progress.text = (
+			tr("MENU_SAVE_PROGRESS")
+			% [
+				InventoryMenuFormat.number(float(saved.payload.player.hp)),
+				int(saved.payload.world.gold),
+				(saved.payload.world.visited_rooms as Array).size(),
+			]
+		)
 	_progress.visible = not _progress.text.is_empty()
 
 
