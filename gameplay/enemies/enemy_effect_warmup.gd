@@ -8,7 +8,19 @@ extends RefCounted
 ## room, so nothing deals damage, plays sound or shakes the screen. Loaded at runtime by
 ## GameManager, because the effect classes name its autoload.
 
-enum Effect { CRAB_SLAM, BARREL_INK, VENOM_SHOT, MUSHROOM_SPORES, PLAYER, DESTRUCTIBLES }
+enum Effect {
+	CRAB_SLAM,
+	BARREL_INK,
+	VENOM_SHOT,
+	MUSHROOM_SPORES,
+	PLAYER,
+	DESTRUCTIBLES,
+	PLAYER_WEAPONS,
+	RAID_BURST,
+	FLAT_TIDE,
+	ELITE_FEEDBACK,
+	SCENERY,
+}
 
 const ENEMY_EFFECTS: Dictionary[String, Effect] = {
 	"res://gameplay/enemies/crab/crab.tscn": Effect.CRAB_SLAM,
@@ -18,10 +30,31 @@ const ENEMY_EFFECTS: Dictionary[String, Effect] = {
 	"res://gameplay/enemies/venom_vine/venom_vine.tscn": Effect.VENOM_SHOT,
 	"res://gameplay/enemies/venom_vine/elite_venom_vine.tscn": Effect.VENOM_SHOT,
 	"res://gameplay/enemies/mushroom/elite_mushroom.tscn": Effect.MUSHROOM_SPORES,
+	"res://world/gimmick/raid/ground_burst_effect.tscn": Effect.RAID_BURST,
+	"res://world/gimmick/flat_tide/flat_tide_spawn_effect.tscn": Effect.FLAT_TIDE,
 }
+## Elites also carry EliteFeedback, whose particles are built by script.
+const ELITE_SCENES: PackedStringArray = [
+	"res://gameplay/enemies/crab/elite_crab.tscn",
+	"res://gameplay/enemies/hermit_crab/elite_hermit_crab.tscn",
+	"res://assets/spine/enemies/Enemy_Barrel/elite_barrel.tscn",
+	"res://gameplay/enemies/coral_skeleton/elite_coral_skeleton.tscn",
+	"res://gameplay/enemies/mushroom/elite_mushroom.tscn",
+]
 const EFFECT_SCENES: Dictionary[Effect, Array] = {
 	Effect.CRAB_SLAM: ["res://gameplay/enemies/crab/crab_slam_impact.tscn"],
 	Effect.DESTRUCTIBLES: ["res://world/objects/destructible_smoke.tscn"],
+	Effect.PLAYER_WEAPONS:
+	[
+		"res://gameplay/weapons/bow_hit_particles.tscn",
+		"res://gameplay/weapons/bow_wall_hit_particles.tscn",
+		"res://gameplay/weapons/bow_impact_vfx.tscn",
+		"res://gameplay/weapons/harpoon_thrust_vfx.tscn",
+		"res://gameplay/weapons/stormstring_burst.tscn",
+		"res://gameplay/weapons/stormstring_flight_particles.tscn",
+	],
+	Effect.RAID_BURST: ["res://world/gimmick/raid/ground_burst_effect.tscn"],
+	Effect.FLAT_TIDE: ["res://world/gimmick/flat_tide/flat_tide_spawn_effect.tscn"],
 	Effect.BARREL_INK:
 	[
 		"res://gameplay/enemies/barrel/barrel_muzzle_ink.tscn",
@@ -29,6 +62,10 @@ const EFFECT_SCENES: Dictionary[Effect, Array] = {
 		"res://gameplay/enemies/barrel/barrel_bullet.tscn",
 	],
 }
+const POPUP_CONFIG: DamagePopupConfig = preload("res://gameplay/combat/damage_popup_config.tres")
+const DAGGER_FLASH_SHADER: Shader = preload("res://gameplay/weapons/dagger_hit_flash.gdshader")
+## Every glyph a damage number can use, so none is rasterised in the middle of a fight.
+const POPUP_GLYPHS := "0123456789"
 ## Only these dependencies can lead to further enemy scenes.
 const WALKED_EXTENSIONS: PackedStringArray = ["tscn", "scn", "tres", "res"]
 const HEIGHT_ABOVE_PLAYER_METERS := 0.5
@@ -49,8 +86,13 @@ static func find_pending(scene_path: String, room: Node) -> Array[Effect]:
 		return pending
 	if not _warmed.has(Effect.PLAYER):
 		pending.append(Effect.PLAYER)
+	if not _warmed.has(Effect.PLAYER_WEAPONS):
+		pending.append(Effect.PLAYER_WEAPONS)
 	if not _warmed.has(Effect.DESTRUCTIBLES) or _has_unprepared_props(room):
 		pending.append(Effect.DESTRUCTIBLES)
+	var scenery := room.get_tree().get_first_node_in_group(&"scenery_visibility")
+	if scenery != null and scenery.call(&"needs_preparation"):
+		pending.append(Effect.SCENERY)
 	var visited: Dictionary[String, bool] = {}
 	var queue: Array[String] = [scene_path]
 	while not queue.is_empty():
@@ -58,6 +100,12 @@ static func find_pending(scene_path: String, room: Node) -> Array[Effect]:
 		if visited.has(path):
 			continue
 		visited[path] = true
+		if (
+			ELITE_SCENES.has(path)
+			and not _warmed.has(Effect.ELITE_FEEDBACK)
+			and not pending.has(Effect.ELITE_FEEDBACK)
+		):
+			pending.append(Effect.ELITE_FEEDBACK)
 		if ENEMY_EFFECTS.has(path):
 			var effect := ENEMY_EFFECTS[path]
 			if not _warmed.has(effect) and not pending.has(effect):
@@ -85,9 +133,18 @@ static func prepare(room: Node, effects: Array[Effect], player: Node3D) -> void:
 			prop.prepare_break_effects()
 	for effect: Effect in effects:
 		_warmed[effect] = true
-		var nodes := (
-			_copy_dormant_particles(player) if effect == Effect.PLAYER else _build(effect, holder)
-		)
+		var nodes: Array[Node] = []
+		match effect:
+			Effect.PLAYER:
+				nodes = _copy_dormant_effects(player)
+				for node: Node in player.find_children("*", "", true, false):
+					if node.has_method(&"draw_warmup_slash"):
+						node.call(&"draw_warmup_slash", holder)
+			Effect.SCENERY:
+				var scenery := room.get_tree().get_first_node_in_group(&"scenery_visibility")
+				nodes.assign(scenery.call(&"build_warmup_visuals"))
+			_:
+				nodes = _build(effect, holder)
 		for node: Node in nodes:
 			holder.add_child(node)
 	_show_and_retain(holder)
@@ -126,6 +183,36 @@ static func _build(effect: Effect, holder: Node3D) -> Array[Node]:
 			nodes.append(great_spore)
 		Effect.DESTRUCTIBLES:
 			nodes.append_array(_build_destructible_extras(holder))
+		Effect.PLAYER_WEAPONS:
+			nodes.append_array(_build_hit_feedback())
+		Effect.ELITE_FEEDBACK:
+			var feedback := EliteFeedback.new()
+			feedback.build_warmup_visuals()
+			_strip_scripts(feedback)
+			nodes.append(feedback)
+	return nodes
+
+
+## What a melee swing and its hit create from script: the trail, a spark, the damage numbers and
+## the white flash on the struck sprite.
+static func _build_hit_feedback() -> Array[Node]:
+	var slash := MeleeSlashVFX.new()
+	slash.build_warmup_visuals()
+	_strip_scripts(slash)
+	var nodes: Array[Node] = [slash]
+	for scene: PackedScene in [POPUP_CONFIG.normal_scene, POPUP_CONFIG.emphasized_scene]:
+		var popup := scene.instantiate() as Label3D
+		_strip_scripts(popup)
+		popup.text = POPUP_GLYPHS
+		nodes.append(popup)
+	var struck := Sprite3D.new()
+	struck.texture = GradientTexture2D.new()
+	var flash := ShaderMaterial.new()
+	flash.shader = DAGGER_FLASH_SHADER
+	flash.set_shader_parameter("sprite_texture", struck.texture)
+	flash.set_shader_parameter("strength", 1.0)
+	struck.material_overlay = flash
+	nodes.append(struck)
 	return nodes
 
 
@@ -168,19 +255,29 @@ static func _has_unprepared_props(room: Node) -> bool:
 	return false
 
 
-## Particles waiting for their first use, such as the sparks and dust of Foxy being hit.
-static func _copy_dormant_particles(player: Node3D) -> Array[Node]:
+## Particles and hidden meshes waiting for their first use, such as the sparks and dust of Foxy
+## being hit or the rings and speed lines of her dash.
+static func _copy_dormant_effects(player: Node3D) -> Array[Node]:
 	var copies: Array[Node] = []
 	for node: Node in player.find_children("*", "GPUParticles3D", true, false):
 		var particles := node as GPUParticles3D
 		if particles.emitting:
 			continue
-		# No flags: a copy without scripts, signals or groups.
-		var copy := particles.duplicate(0) as GPUParticles3D
-		copy.top_level = false
-		copy.transform = Transform3D.IDENTITY
-		copies.append(copy)
+		copies.append(_copy_detached(particles))
+	for node: Node in player.find_children("*", "", true, false):
+		if not node.has_method(&"get_warmup_meshes"):
+			continue
+		for mesh: MeshInstance3D in node.call(&"get_warmup_meshes"):
+			copies.append(_copy_detached(mesh))
 	return copies
+
+
+static func _copy_detached(source: Node3D) -> Node3D:
+	# No flags: a copy without scripts, signals or groups.
+	var copy := source.duplicate(0) as Node3D
+	copy.top_level = false
+	copy.transform = Transform3D.IDENTITY
+	return copy
 
 
 static func _strip_scripts(node: Node) -> void:

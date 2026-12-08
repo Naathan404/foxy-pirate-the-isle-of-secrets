@@ -15,6 +15,10 @@ run/main_scene="res://ui/main_menu/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
+[audio]
+
+buses/default_bus_layout="res://default_bus_layout.tres"
+
 [autoload]
 
 HitstopController="*res://core/autoload/hitstop_controller.gd"
@@ -74,9 +78,11 @@ directories/dtl_directory={
 "master_tortuga/first_meeting": "res://dialog/npcs/master_tortuga/first_meeting.dtl",
 "master_tortuga/greeting": "res://dialog/npcs/master_tortuga/greeting.dtl",
 "phase_three": "res://dialog/bosses/blubberbeard/phase_three.dtl",
+"rumor_bow": "res://dialog/npcs/silas/rumors/rumor_bow.dtl",
 "rumor_courage": "res://dialog/npcs/silas/rumors/rumor_courage.dtl",
 "rumor_deep": "res://dialog/npcs/silas/rumors/rumor_deep.dtl",
 "rumor_forge": "res://dialog/npcs/silas/rumors/rumor_forge.dtl",
+"rumor_shotgun": "res://dialog/npcs/silas/rumors/rumor_shotgun.dtl",
 "rumor_wit": "res://dialog/npcs/silas/rumors/rumor_wit.dtl",
 "rumor_wreckwash": "res://dialog/npcs/silas/rumors/rumor_wreckwash.dtl",
 "shipment_business": "res://dialog/npcs/silas/timelines/shipment_business.dtl",
@@ -125,6 +131,7 @@ audio/channel_defaults={
 }
 variables={}
 glossary/default_case_sensitive=true
+translation/enabled=true
 
 [display]
 

@@ -124,6 +124,7 @@ Không suy ra rằng X có thể dùng cho mọi menu: X được gán cho hành
 
 - Chọn mục trong danh sách để xem chi tiết.
 - Trong **Voyage Log**, dùng nút theo dõi / bỏ theo dõi để quản lý nhiệm vụ được ghim.
+- Chọn tin trong mục **Quests** để xem tiến độ của nhiệm vụ đã nhận tại bảng Castaway Cove.
 - Dùng nút xem trên bản đồ của mục có hỗ trợ để chuyển tới bản đồ liên quan.
 
 ## 7. Bản đồ
@@ -163,7 +164,7 @@ Các nút chọn vùng dùng để xem bản đồ, không phải lệnh dịch 
 | --- | --- |
 | Lửa trại | Tương tác theo lời nhắc; nhấn nút nghỉ hoặc nghỉ và lưu. **Esc** để rời menu khi không đang chạy hiệu ứng nghỉ. |
 | Công trình | Chọn nút sửa chữa khi đủ tài nguyên; với công trình hỗ trợ di chuyển, chọn đích rồi nhấn nút di chuyển. **Esc** để quay lại. |
-| Bảng nhiệm vụ | Chọn nút nhận nhiệm vụ, nhận thưởng hoặc sửa bảng tùy trạng thái. **Esc** để đóng. |
+| Bảng nhiệm vụ | Chọn tin để xem mục tiêu và phần thưởng, rồi nhấn **Accept quest**. Khi đủ tiến độ, trở về bảng và nhấn **Claim reward**. Nếu bảng hỏng, chọn **Repair** khi đủ tài nguyên. **Esc / Tab** hoặc nút quay lại để đóng. |
 
 ## 11. Menu chính, tạm dừng và Settings
 

@@ -11,8 +11,7 @@ display_name = "Crimson Band"
 description = "Normal hits bleed for 0.5 HP per second for three ticks. Further hits refresh the bleed."
 sprite = ExtResource("3")
 effect_scene = ExtResource("2")
-acquisition_source = &"merchant_or_enemy_drop"
-drop_chance = 0.1
+drop_chance = 0.0
 tags = Array[StringName]([&"passive"])
 effect_params = {
 "tick_count": 3,

@@ -37,6 +37,8 @@ const SPINE_SHADOW_DOUBLE_SIDED := 2
 ## Multiplied into the skeleton colour at full hit tint (red flash).
 const HIT_TINT_COLOR := Color(1.0, 0.25, 0.25)
 const SPINE_SLOT_NODE_CLASS := "SpineSlotNode3D"
+## A clip that shows the slash slots from its first frame, drawn once by the loading screen.
+const WARMUP_SLASH_ANIMATION := "Attack_1"
 ## Skeleton.update_world_transform(physics): Foxy has no physics constraints.
 const SPINE_PHYSICS_NONE := 0
 ## Slash slot material: spine-godot's generated normal-blend shader, drawn without depth testing.
@@ -74,6 +76,8 @@ void fragment() {
 ## Skeleton data by path, kept across rooms. Every room instances a new Foxy; loading the data
 ## again meant decoding and uploading all twelve atlas pages, a ~0.4 s stall on each arrival.
 static var _skeleton_data_cache: Dictionary[String, Resource] = {}
+## Shared by every Foxy: a new Shader per room recompiled on that room's first slash.
+static var _slash_material: ShaderMaterial
 ## Per run clip: Vector3(sum of bounds centre x, lowest bounds bottom, sample count). Shared by
 ## every Foxy so the anchor is settled after the first stride of the session.
 static var _run_anchors: Dictionary[String, Vector3] = {}
@@ -473,7 +477,7 @@ func _ensure_spine() -> bool:
 		return false
 	_spine.world_transforms_changed.connect(_clear_stray_eye)
 	_spine.before_world_transforms_change.connect(_on_spine_pose_applied)
-	_add_slash_overlays()
+	_add_slash_overlays(_spine)
 	return true
 
 
@@ -540,20 +544,40 @@ func _pose_spine_now() -> void:
 	skeleton.update_world_transform(SPINE_PHYSICS_NONE)
 
 
+## Adds a slashing copy of Foxy to the loading screen's `holder`, so the slash shader is compiled
+## before the first swing.
+func draw_warmup_slash(holder: Node3D) -> void:
+	if not _ensure_spine():
+		return
+	var copy := ClassDB.instantiate(SPINE_SPRITE_CLASS) as Node3D
+	holder.add_child(copy)
+	copy.set("skeleton_data_res", _skeleton_data_cache[skeleton_data_path])
+	var skeleton = copy.get_skeleton()
+	var skin = skeleton.get_data().find_skin(spine_skin)
+	if skin != null:
+		skeleton.set_skin(skin)
+		skeleton.set_slots_to_setup_pose()
+	_add_slash_overlays(copy)
+	copy.get_animation_state().set_animation(WARMUP_SLASH_ANIMATION, true, 0)
+
+
 ## Draws the slash slots over the terrain, as the dagger trail did with SpineBridge: the trail
 ## lies in the sprite's tilted plane and would otherwise sink into the ground.
-func _add_slash_overlays() -> void:
-	var material := ShaderMaterial.new()
-	material.shader = Shader.new()
-	material.shader.code = SLASH_SHADER_HEAD + _spine.get_depth_shader_code() + SLASH_SHADER_BODY
-	for slot in _spine.get_skeleton().get_slots():
+func _add_slash_overlays(spine: Node3D) -> void:
+	if _slash_material == null:
+		_slash_material = ShaderMaterial.new()
+		_slash_material.shader = Shader.new()
+		_slash_material.shader.code = (
+			SLASH_SHADER_HEAD + spine.get_depth_shader_code() + SLASH_SHADER_BODY
+		)
+	for slot in spine.get_skeleton().get_slots():
 		var slot_name: String = slot.get_data().get_name()
 		if not slot_name.to_lower().contains("slash"):
 			continue
 		var overlay := ClassDB.instantiate(SPINE_SLOT_NODE_CLASS) as Node3D
 		overlay.set("slot_name", slot_name)
-		overlay.set("normal_material", material)
-		_spine.add_child(overlay)
+		overlay.set("normal_material", _slash_material)
+		spine.add_child(overlay)
 
 
 func _fit_to_sprite() -> void:

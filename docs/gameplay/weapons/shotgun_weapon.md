@@ -153,8 +153,11 @@ chọn sheet theo `weapon_id == &"shotgun"` với prefix `attack_bow`.
 ## Kinh tế và mở khóa
 
 - Item `data/items/consumables/shotgun_shell.tres`, stack 99. Silas luôn bán bó
-  4 Shell giá 8 Gold, không mua lại.
-- Blueprint `data/items/blueprints/shotgun_blueprint.tres`; chưa đặt vào phòng nào.
+  gói mặc định 4 Shell giá 16 Gold, không mua lại. Mua theo số viên: 1/4/5/10/20 viên
+  lần lượt giá 4/16/16/32/64 Gold (giá gốc trước ưu đãi lều Silas).
+- Blueprint `data/items/blueprints/shotgun_blueprint.tres` nằm trong rương phòng ẩn
+  `room_12` của Coral Valley, thay cho bản vẽ Harpoon. Phá rương nhận bản vẽ và bắt đầu
+  trận phục kích Coral Skeleton; nhặt bản vẽ mở công thức Shotgun tại Master Tortuga.
 - Tortuga: 300 Gold + 4 Gunpowder Bag + 2 Cannonball. Forge material: Gunpowder Bag hoặc
   Hard Stone.
 - Foxy trong `foxy.tscn` sở hữu sẵn Shotgun (giống các vũ khí khác hiện đang mở để

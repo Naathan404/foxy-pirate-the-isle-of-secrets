@@ -3,21 +3,23 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/buildings/forge.png" id="1_forge"]
 [ext_resource type="PackedScene" path="res://world/effects/fire_light.tscn" id="2_fire"]
 
+[ext_resource type="PackedScene" path="res://gameplay/buildings/building_ground_shadow.tscn" id="ground_shadow"]
+
 [sub_resource type="BoxShape3D" id="ForgeShape"]
 size = Vector3(6.6, 2.4, 2.2)
 
 [node name="PrisonForge" type="Node3D"]
-editor_description = "Blubberbeard's forge where Master Tortuga is made to work: the intact pirate forge from forge.png (the half under the skull flag), with a flickering hearth."
+editor_description = "Blubberbeard's forge where Master Tortuga is made to work: the restored boulder forge from the right half of forge.png, with a flickering hearth."
 
 [node name="Sprite3D" type="Sprite3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, 0)
+offset = Vector2(0, 362)
 pixel_size = 0.0095
 billboard = 1
 shaded = true
 alpha_cut = 1
 texture = ExtResource("1_forge")
 region_enabled = true
-region_rect = Rect2(1196, 0, 876, 724)
+region_rect = Rect2(1086, 0, 1086, 724)
 
 [node name="Hearth" parent="." instance=ExtResource("2_fire")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 1.6, 1.4)
@@ -32,3 +34,5 @@ collision_mask = 0
 [node name="CollisionShape3D" type="CollisionShape3D" parent="MovementBody"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
 shape = SubResource("ForgeShape")
+
+[node name="GroundShadow" parent="Sprite3D" instance=ExtResource("ground_shadow")]

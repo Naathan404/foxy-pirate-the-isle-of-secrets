@@ -11,8 +11,7 @@ display_name = "Death Bloom"
 description = "Enemies slain by normal attacks bloom and explode after a brief warning, damaging nearby foes."
 sprite = ExtResource("3")
 effect_scene = ExtResource("2")
-acquisition_source = &"merchant_or_enemy_drop"
-drop_chance = 0.1
+drop_chance = 0.0
 tags = Array[StringName]([&"passive"])
 effect_params = {
 "blast_hp": 2.0,

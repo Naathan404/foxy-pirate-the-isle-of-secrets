@@ -1,4 +1,4 @@
-foxy: A shrine, and a wall of boulders sunk across the pier. This is no rockfall.
-Words are carved into the pillar: "Five tears of the tide, returned together, and the road to the captain shall open."
-foxy: Tears of the tide... the pearls in my pack. So that is what they are for.
-foxy: Five hollows. Whatever I am still missing, I had better go and find it.
+foxy: Boulders across the pier... Nobody's getting past those. What's that shrine doing here? #id:dialogue_world_tide_gate_tide_gate_inspect_with_pearls_01
+There's an inscription: "Return five tears of the tide, and the path to the captain shall open." #id:dialogue_world_tide_gate_tide_gate_inspect_with_pearls_02
+foxy: Tears of the tide... I've got Tide Pearls. That must be what it means. #id:dialogue_world_tide_gate_tide_gate_inspect_with_pearls_03
+foxy: Five sockets. Let's see how many I've got before I go looking for more. #id:dialogue_world_tide_gate_tide_gate_inspect_with_pearls_04

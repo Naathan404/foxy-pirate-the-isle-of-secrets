@@ -4,6 +4,7 @@ extends Control
 
 signal finished
 
+const UI_FONTS := preload("res://ui/shared/ui_fonts.gd")
 const DESIGN_SIZE := Vector2(1000.0, 200.0)
 const SCREEN_MARGIN := 30.0
 const SCREEN_Y_RATIO := 0.7
@@ -77,7 +78,7 @@ func _draw() -> void:
 
 func play(_phase_title: String, subtitle: String, accent: Color, hold_seconds: float) -> void:
 	_accent = Color("c77dff").lerp(accent, 0.35)
-	_lettering.text = subtitle
+	_prepare_lettering(subtitle)
 	_lettering.accent = _accent
 	(_mist.material as ShaderMaterial).set_shader_parameter("mist_color", _accent)
 	_flash.color = _accent.lightened(0.4)
@@ -203,7 +204,7 @@ func _draw_diamond(center: Vector2, radius: float, color: Color) -> void:
 ## Holds the fully revealed banner at a barely visible alpha, so its shader and heavy glyphs
 ## are built before the fight needs them.
 func prewarm(subtitle: String, alpha: float) -> void:
-	_lettering.text = subtitle
+	_prepare_lettering(subtitle)
 	_reveal = 1.0
 	_open = 1.0
 	modulate.a = alpha
@@ -217,3 +218,10 @@ func _resize_banner() -> void:
 		(viewport.x - DESIGN_SIZE.x * factor) * 0.5,
 		viewport.y * SCREEN_Y_RATIO - DESIGN_SIZE.y * factor * 0.5
 	)
+
+
+## The letters are drawn by hand, so both the translation and its font are applied here.
+func _prepare_lettering(subtitle: String) -> void:
+	var heavy := _lettering.font as FontVariation
+	heavy.base_font = UI_FONTS.TITLE.base_font
+	_lettering.text = tr(subtitle)

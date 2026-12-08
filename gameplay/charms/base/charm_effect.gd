@@ -48,6 +48,8 @@ func on_target_defeated(_target: Node, _damage: DamageContext) -> void:
 
 func on_actor_died() -> void:
 	cancel_active()
+	if definition.is_passive() and runtime.cooldown_remaining > 0.0:
+		runtime.reset_cooldown()
 
 
 func on_dash_started() -> void:
@@ -72,6 +74,14 @@ func modify_incoming_damage(amount_hp: float, _damage: DamageContext) -> float:
 
 func modify_stats(_stats: Dictionary[StringName, float]) -> void:
 	pass
+
+
+func modify_material_drop_quantity(quantity: int) -> int:
+	return quantity
+
+
+func modify_enemy_gold_multiplier(multiplier: float) -> float:
+	return multiplier
 
 
 func can_activate(_context: CharmActivationContext) -> bool:

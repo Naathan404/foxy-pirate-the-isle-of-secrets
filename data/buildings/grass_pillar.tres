@@ -14,7 +14,7 @@
 script = ExtResource("building")
 flag = &"built.grass_pillar"
 title = "Grove Pillar"
-benefit = "Opens the western passage to the Swamp checkpoint."
+benefit = "Opens the western route to the Misty Swamp checkpoint."
 materials = Dictionary[ExtResource("base_item"), int]({
 ExtResource("fireflies_tail"): 10,
 ExtResource("venom_vibe"): 10,

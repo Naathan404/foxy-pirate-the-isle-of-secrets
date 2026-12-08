@@ -4,8 +4,7 @@ extends CanvasLayer
 signal dialogue_finished
 signal speech_changed(active: bool)
 
-const SETTINGS_SCRIPT := preload("res://core/autoload/game_settings.gd")
-const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
+const TEXT_FORMAT := preload("res://gameplay/ui/dialogue_text_format.gd")
 const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
 const TRACKER_MARGIN_PIXELS := Vector2(18.0, 12.0)
 const CONTINUE_ICON_SIZE_PIXELS := Vector2(104.0, 32.0)
@@ -14,7 +13,6 @@ const CONTINUE_DIM_ALPHA := 0.55
 const EYES := preload("res://gameplay/npcs/pico/waking_eyes.gdshader")
 const TYPE_SPEED := 42.0
 const FLOATING_FONT_SIZE := 32
-const FLOATING_TEXT_TOP := 0.28
 const FLOATING_TEXT_SIDE_MARGIN := 0.16
 const FLOATING_WAVE := "[center][wave amp=12.0 freq=1.2]%s[/wave][/center]"
 const OBJECTIVE_FONT_SIZE := 17
@@ -32,7 +30,11 @@ const TITLE_COLOR := "e8c07a"
 ## The quest card stays out of the way while this tracker is on screen.
 const OBJECTIVE_GROUP := &"pico_objective"
 const DONE_COLOR := "8fae7a"
-const KEY_HEIGHT_PIXELS := 30
+const MATERIAL_KEYS := {
+	"Pebble": "DIALOGUE_PEBBLE",
+	"Fiber": "DIALOGUE_FIBER",
+	"Wood Log": "DIALOGUE_WOOD_LOG",
+}
 
 ## Set before adding the UI. Only the New Game wake-up starts behind closed eyelids, which
 ## stay black until `open_eyes()`; later lessons start with the screen visible.
@@ -46,6 +48,7 @@ var _lines: PackedStringArray = []
 var _line_index := 0
 var _letters := 0.0
 var _dialogue: PanelContainer
+var _speaker: Label
 var _body: RichTextLabel
 var _dialogue_body: RichTextLabel
 var _floating_body: RichTextLabel
@@ -88,6 +91,16 @@ func _ready() -> void:
 	var material := ShaderMaterial.new()
 	material.shader = EYES
 	_eyes.material = material
+
+
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_TRANSLATION_CHANGED or not is_node_ready():
+		return
+	_render_objective()
+	if talking:
+		var text := _format_input_hints(_lines[_line_index])
+		_body.text = FLOATING_WAVE % text if _floating else text
+		_body.visible_characters = int(_letters)
 
 
 func _process(delta: float) -> void:
@@ -205,14 +218,18 @@ func set_objective(title: String, instruction: String, progress: String = "") ->
 
 
 func remind(text: String) -> void:
-	_reminder.text = _format_input_hints("Pico: " + text)
+	_reminder.text = "Pico: " + _format_input_hints(text)
 	_reminder_speech_seconds = _reminder.get_total_character_count() / TYPE_SPEED
 	_set_speech_active(not text.is_empty())
 
 
 ## Counter line for the tracker, ticked and green once `held` reaches `needed`.
+func item_name(display_name: String) -> String:
+	return tr(MATERIAL_KEYS.get(display_name, display_name))
+
+
 func format_progress(label: String, held: int, needed: int) -> String:
-	var text := "%s  %d / %d" % [label, mini(held, needed), needed]
+	var text := "%s  %d / %d" % [item_name(label), mini(held, needed), needed]
 	return "[color=#%s]✓ %s[/color]" % [DONE_COLOR, text] if held >= needed else text
 
 
@@ -230,11 +247,11 @@ func _update_objective(delta: float) -> void:
 func _render_objective() -> void:
 	var lines := PackedStringArray()
 	if not _objective_title.is_empty():
-		lines.append("[color=#%s]%s[/color]" % [TITLE_COLOR, _objective_title])
+		lines.append("[color=#%s]%s[/color]" % [TITLE_COLOR, tr(_objective_title)])
 	if _detail_seconds > 0.0 and not _objective_detail.is_empty():
-		lines.append(_objective_detail)
+		lines.append(tr(_objective_detail))
 	if not _objective_progress.is_empty():
-		lines.append(_objective_progress)
+		lines.append(tr(_objective_progress))
 	_objective.text = _format_input_hints("\n".join(lines))
 	_objective_panel.visible = not lines.is_empty()
 	if _objective_panel.visible:
@@ -258,6 +275,7 @@ func _is_watched_node_covered() -> bool:
 
 
 func _show_line() -> void:
+	_speaker.text = "DIALOGUE_NAME_PICO" if _is_pico_line() else "DIALOGUE_NAME_FOXY"
 	var text := _format_input_hints(_lines[_line_index])
 	_body.text = FLOATING_WAVE % text if _floating else text
 	_letters = 0.0
@@ -267,15 +285,11 @@ func _show_line() -> void:
 
 
 func _format_input_hints(text: String) -> String:
-	for action: StringName in SETTINGS_SCRIPT.ACTIONS:
-		var tag := "[action=%s]" % action
-		if tag in text:
-			var binding := InventoryMenuFormat.action_key(action)
-			text = text.replace(tag, INPUT_ICONS.binding_hint(binding, KEY_HEIGHT_PIXELS))
-	return INPUT_ICONS.with_key_images(text, KEY_HEIGHT_PIXELS)
+	return TEXT_FORMAT.format(tr(text))
 
 
 func _set_speech_active(active: bool) -> void:
+	active = active and _is_pico_line()
 	if active == _speech_active:
 		return
 	_speech_active = active
@@ -284,6 +298,10 @@ func _set_speech_active(active: bool) -> void:
 	else:
 		_audio.stop_dialogue_cue(self)
 	speech_changed.emit(active)
+
+
+func _is_pico_line() -> bool:
+	return not talking or (not _floating and not _lines[_line_index].begins_with("FOXY_"))
 
 
 func _build_objective() -> void:
@@ -334,10 +352,10 @@ func _build_dialogue() -> void:
 	name_panel.add_theme_stylebox_override("panel", UI_STYLES.DIALOGUE_NAMEPLATE)
 	name_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	column.add_child(name_panel)
-	var speaker := _label(24)
-	speaker.autowrap_mode = TextServer.AUTOWRAP_OFF
-	speaker.text = "Captain Pico"
-	name_panel.add_child(speaker)
+	_speaker = _label(24)
+	_speaker.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_speaker.text = "DIALOGUE_NAME_PICO"
+	name_panel.add_child(_speaker)
 	_body = _rich_label(24)
 	_dialogue_body = _body
 	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -360,15 +378,18 @@ func _build_dialogue() -> void:
 
 
 func _build_floating_text() -> void:
-	_floating_body = _rich_label(FLOATING_FONT_SIZE)
-	_root.add_child(_floating_body)
-	_floating_body.anchor_left = FLOATING_TEXT_SIDE_MARGIN
-	_floating_body.anchor_right = 1.0 - FLOATING_TEXT_SIDE_MARGIN
-	_floating_body.anchor_top = FLOATING_TEXT_TOP
-	_floating_body.anchor_bottom = FLOATING_TEXT_TOP
-	_floating_body.add_theme_color_override("default_color", Color.WHITE)
+	var center := VBoxContainer.new()
+	_root.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.anchor_left = FLOATING_TEXT_SIDE_MARGIN
+	center.anchor_right = 1.0 - FLOATING_TEXT_SIDE_MARGIN
+	center.alignment = BoxContainer.ALIGNMENT_CENTER
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Above the eyelids; no paper, nameplate or continue icon in the waking thoughts.
-	_floating_body.z_index = 1
+	center.z_index = 1
+	_floating_body = _rich_label(FLOATING_FONT_SIZE)
+	center.add_child(_floating_body)
+	_floating_body.add_theme_color_override("default_color", Color.WHITE)
 	_floating_body.hide()
 
 

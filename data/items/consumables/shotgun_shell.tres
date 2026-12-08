@@ -8,5 +8,5 @@ script = ExtResource("1_item")
 item_id = "shotgun_shell"
 display_name = "Shotgun Shell"
 icon = ExtResource("2_icon")
-description = "Red paper shell packed with black powder and lead shot. The Shotgun loads four at a time and spends one per blast."
+description = "A red paper shell filled with gunpowder and lead pellets. The Shotgun loads four at a time and uses one per shot."
 max_stack = 20

@@ -10,6 +10,6 @@ potion_size = 0
 item_id = "small_healing_potion"
 display_name = "Small Healing Potion"
 icon = ExtResource("1_kdfoy")
-description = "Heals 3 HP."
+description = "Restores 3 HP."
 max_stack = 10
 type = 2

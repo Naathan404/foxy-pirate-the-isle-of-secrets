@@ -8,5 +8,5 @@ script = ExtResource("2_script")
 item_id = "key_flora"
 display_name = "Ancient Key of Flora"
 icon = ExtResource("1_icon")
-description = "A key bearing the mark of flora."
+description = "A key marked with growing plants."
 type = 3

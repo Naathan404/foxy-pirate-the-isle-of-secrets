@@ -84,7 +84,11 @@ func _test_life_steal(actor: MockActor, registry: CharmRegistry) -> void:
 		damage.has_proc_result(LIFE_STEAL.charm_id), "Life Steal uses counter without proc roll"
 	)
 	registry.dispatch_event(&"damage_dealt", [damage, actor, 1])
+	_assert_equal(actor.hp.get_current_hp(), 9, "Life Steal does not heal during cooldown")
+	registry.advance(LIFE_STEAL.cooldown_seconds)
+	registry.dispatch_event(&"damage_dealt", [damage, actor, 1])
 	_assert_equal(actor.hp.get_current_hp(), 10, "Life Steal clamps at max HP")
+	effect.definition.effect_params[&"hit_threshold"] = 12
 
 	var failed_damage := _make_damage(actor, &"normal", WeaponData.WeaponCategory.MELEE)
 	registry.dispatch_event(&"damage_dealt", [failed_damage, actor, 1])

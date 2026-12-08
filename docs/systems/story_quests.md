@@ -1,7 +1,8 @@
 # Nhiệm vụ cốt truyện
 
 Mục tiêu chính, nhiệm vụ phụ và lời đồn về Ngọc Triều của một lượt chơi. Hệ này chỉ **nhắc**
-người chơi đang theo đuổi gì, không dẫn đường. Khác với bảng nhiệm vụ lặp lại ở hub (`quest_board.gd`).
+người chơi đang theo đuổi gì, không dẫn đường. Nhiệm vụ lặp của Castaway Cove có mục
+[Quests](base_building.md#nhiệm-vụ-lặp-tại-castaway-cove) riêng trong Voyage Log.
 
 ## Cách hoạt động
 
@@ -24,6 +25,8 @@ Game xóa sạch, và `GameManager.save_game` cập nhật bản ghi ngay trư�
 - **HUD** (`quest_hud.gd`, góc trên phải, layer 11): mở 5 s khi có nhiệm vụ mới, nhiệm vụ xong,
   thêm ngọc, sau rest / chết / tải save; rồi thu còn một dòng tên nhiệm vụ đang theo dõi. Ẩn khi
   có thẻ thông báo, khung mục tiêu của Pico, hội thoại, menu.
+  Hover chuột lên thẻ để mở lại chi tiết mục tiêu đang theo dõi; giữ chi tiết trong lúc hover
+  và thu gọn sau 5 s khi rời chuột. Không cần mở tab Voyage và không chặn input chuột chơi game.
 - **Tab Voyage** trong Inventory (`voyage_log_tab.gd`): Main, Side, Rumors, Completed; mô tả,
   checklist, thưởng, và với "Forge your first weapon" là nguyên liệu còn thiếu cùng nơi kiếm
   (`quest_materials.gd`, sửa `SOURCES` khi đổi nguồn rơi). Chấm đỏ cho mục chưa xem. **Track**
@@ -74,7 +77,9 @@ nhiều lời đồn mở cùng lúc vẫn lần lượt hiện đủ.
 ## Lời đồn từ NPC
 
 Sau khi đã thấy Cổng Ngọc Triều, mỗi lần đóng quầy Silas thay lời tạm biệt bằng một lời đồn chưa
-biết (`dialog/npcs/silas/rumors/rumor_<tên>.dtl`), thứ tự: courage, deep, wit, wreckwash, forge.
+biết (`dialog/npcs/silas/rumors/rumor_<tên>.dtl`), thứ tự: courage, deep, wit, wreckwash, forge, bow, shotgun. `rumor_bow` chỉ tới rương `room_09`
+(blueprint Storm Bow), `rumor_shotgun` chỉ tới rương `room_12` (blueprint Shotgun); mở rương trước khi nghe
+thì lời đồn tự hoàn thành ("found") và Silas không kể nữa.
 Nghe xong mới đặt `rumor_heard_<tên>`. Code dùng chung cho NPC khác: `rumor_teller.gd`.
 
 ## Thành phần

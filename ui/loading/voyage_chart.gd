@@ -2,6 +2,7 @@ class_name VoyageChart
 extends Control
 ## Painted miniature voyage: PNG shores and ship; chart ink tracks real loading progress.
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const DEPARTURE := preload("res://assets/ui/loading/departure_island.png")
 const LANDFALL := preload("res://assets/ui/loading/landfall_island.png")
 const SHIP := preload("res://assets/ui/loading/voyage_ship.png")
@@ -70,8 +71,8 @@ func _draw() -> void:
 	draw_texture_rect(LANDFALL, _art_rect(LANDFALL, LANDFALL_CENTER, LANDFALL_BOX), false)
 	_draw_route()
 	_draw_boat()
-	_draw_caption(DEPARTURE_CENTER + Vector2(0, 93), "DEPARTURE", 18, PAPER)
-	_draw_caption(LANDFALL_CENTER + Vector2(0, 108), "LANDFALL", 18, PAPER)
+	_draw_caption(DEPARTURE_CENTER + Vector2(0, 93), TEXT.text("GAME_TEXT_0283"), 18, PAPER)
+	_draw_caption(LANDFALL_CENTER + Vector2(0, 108), TEXT.text("GAME_TEXT_0458"), 18, PAPER)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -173,6 +174,7 @@ func _route_point(ratio: float) -> Vector2:
 
 
 func _draw_caption(at: Vector2, text: String, font_size: int, color: Color) -> void:
+	text = tr(text)
 	var font := get_theme_font("font")
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	draw_string(

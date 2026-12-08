@@ -524,7 +524,13 @@ func _transition_scene(
 			if Time.get_ticks_msec() - started_msec >= int(chart_delay_seconds * 1000.0):
 				_loading_screen.reveal()
 			if Time.get_ticks_msec() - progress_moved_msec >= int(load_stall_seconds * 1000.0):
-				push_warning("GameManager: tải nền '%s' đứng yên, tải nốt." % scene_path)
+				# Records what a tester's log needs to locate a stuck loader thread.
+				push_warning(
+					(
+						"GameManager: tải nền '%s' đứng yên ở %.0f%% sau %d ms, tải nốt."
+						% [scene_path, last_progress * 100.0, Time.get_ticks_msec() - started_msec]
+					)
+				)
 				break
 			await get_tree().process_frame
 		var status := ResourceLoader.load_threaded_get_status(scene_path)

@@ -3,6 +3,7 @@ extends Button
 ## One of the Q / SPACE / E charm sockets. The target socket gets a marker and the word "Target";
 ## locked sockets show a lock glyph and the word "Locked".
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
 const KEY_HEIGHT_PIXELS := 28
 
@@ -34,7 +35,11 @@ func present(
 	_lock.visible = not unlocked
 	_frame.modulate.a = 1.0 if unlocked else locked_alpha
 	_marker.visible = is_target
-	var state := "Target" if is_target else ("Locked" if not unlocked else "")
+	var state := (
+		TEXT.text("GAME_TEXT_0795")
+		if is_target
+		else (TEXT.text("GAME_TEXT_0472") if not unlocked else "")
+	)
 	var hint := INPUT_ICONS.binding_hint(key, KEY_HEIGHT_PIXELS)
 	_key_label.text = (
 		"[center]%s%s[/center]"

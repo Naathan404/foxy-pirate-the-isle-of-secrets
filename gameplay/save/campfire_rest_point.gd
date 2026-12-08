@@ -11,6 +11,7 @@ signal rested(player: Player)
 signal save_finished(error: Error)
 signal rest_started(player: Player)
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const REST_CAMERA_SCALE := 0.87
 const CAMERA_BLEND_SECONDS := 0.85
 const RESTED_SOUND: AudioStream = preload("res://assets/audio/ui/campfire_rested.wav")
@@ -153,7 +154,7 @@ func _on_rest_finished(player: Player) -> void:
 	var message := saved_message
 	var slot_text: String = _read_slot().describe()
 	if _save_error != OK:
-		message = "Save failed (%s). Your previous save is unchanged." % error_string(_save_error)
+		message = TEXT.text("GAME_TEXT_0695") % error_string(_save_error)
 		slot_text = _read_slot().describe_for_overwrite()
 	_menu.show_save_result(message, slot_text)
 	save_finished.emit(_save_error)

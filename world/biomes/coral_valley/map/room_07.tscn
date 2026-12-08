@@ -23,7 +23,7 @@
 [ext_resource type="Script" path="res://gameplay/buildings/building_definition.gd" id="building_type"]
 [ext_resource type="Resource" path="res://data/buildings/coral_last_camp_waystone.tres" id="last_camp_waystone"]
 [ext_resource type="Resource" path="res://data/buildings/hub_waystone.tres" id="hub_waystone"]
-[ext_resource type="Texture2D" path="res://assets/sprites/buildings/waystone.png" id="art_waystone"]
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/waystone/checkpoint_waystone_v2.png" id="art_waystone"]
 
 [sub_resource type="Environment" id="Environment_41kbq"]
 resource_local_to_scene = true

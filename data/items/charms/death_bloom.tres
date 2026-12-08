@@ -9,6 +9,6 @@ script = ExtResource("1")
 item_id = "charm_death_bloom"
 display_name = "Death Bloom"
 icon = ExtResource("2")
-description = "Unlocks the Death Bloom Charm."
+description = "Unlocks the Death Bloom charm."
 type = 3
 charm = ExtResource("3")

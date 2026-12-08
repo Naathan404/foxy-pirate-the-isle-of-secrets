@@ -9,6 +9,6 @@ script = ExtResource("1_script")
 item_id = "charm_backstabber"
 display_name = "Backstabber"
 icon = ExtResource("2_icon")
-description = "Unlocks the Backstabber Charm."
+description = "Unlocks the Backstabber charm."
 type = 3
 charm = ExtResource("3_charm")

@@ -5,6 +5,15 @@ signal bindings_changed
 
 const PATH := "user://game_settings.cfg"
 const TEMP_PATH := "user://game_settings.cfg.tmp"
+const MENU_TRANSLATIONS := preload("res://ui/localization/menu_translations.gd")
+const GAME_LOCALIZATION := preload("res://ui/localization/game_localization.gd")
+const DIALOGUE_TRANSLATIONS: Array[Translation] = [
+	preload("res://dialog/localization/dialogue_en.tres"),
+	preload("res://dialog/localization/dialogue_vi.tres"),
+]
+const GENERAL_SECTION := "general"
+const LOCALE_KEY := "locale"
+const DEFAULT_LOCALE := "en"
 const AUDIO_SECTION := "audio"
 const GRAPHICS_SECTION := "graphics"
 const CONTROLS_SECTION := "controls"
@@ -68,6 +77,12 @@ func _ready() -> void:
 	if error != OK and error != ERR_FILE_NOT_FOUND:
 		push_warning("Could not load game settings: %s." % error_string(error))
 		_config.clear()
+	MENU_TRANSLATIONS.register()
+	GAME_LOCALIZATION.register()
+	for translation in DIALOGUE_TRANSLATIONS:
+		TranslationServer.add_translation(translation)
+	GAME_LOCALIZATION.apply_fonts(get_locale())
+	TranslationServer.set_locale(get_locale())
 	_apply_audio()
 	_apply_graphics()
 	_restore_saved_bindings()
@@ -89,6 +104,19 @@ func save_preferences() -> Error:
 		return error
 	_needs_save = false
 	return OK
+
+
+func get_locale() -> String:
+	var locale: Variant = _config.get_value(GENERAL_SECTION, LOCALE_KEY, DEFAULT_LOCALE)
+	return locale if locale is String and locale in MENU_TRANSLATIONS.LOCALES else DEFAULT_LOCALE
+
+
+func set_locale(locale: String) -> void:
+	if locale not in MENU_TRANSLATIONS.LOCALES:
+		return
+	_store_preference(GENERAL_SECTION, LOCALE_KEY, locale)
+	GAME_LOCALIZATION.apply_fonts(locale)
+	TranslationServer.set_locale(locale)
 
 
 func get_volume(bus: StringName) -> int:
@@ -149,14 +177,15 @@ func rebind(action: StringName, event: InputEvent) -> String:
 	var binding := _normalized_binding(action, event)
 	if binding == null:
 		return (
-			"Choose an available %s."
-			% ("key or mouse button" if action in MOUSE_ACTIONS else "key")
+			tr("SETTINGS_AVAILABLE_INPUT")
+			if action in MOUSE_ACTIONS
+			else tr("SETTINGS_AVAILABLE_KEY")
 		)
 	if _uses_binding(action, binding):
 		return ""
 	var conflict := _find_binding_conflict(action, binding)
 	if conflict != &"":
-		return "%s already uses that input." % ACTIONS[conflict]
+		return tr("SETTINGS_CONFLICT") % tr("SETTINGS_ACTION_" + String(conflict).to_upper())
 	_store_preference(CONTROLS_SECTION, action, binding)
 	_replace_binding(action, binding)
 	bindings_changed.emit()

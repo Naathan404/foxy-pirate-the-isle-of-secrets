@@ -9,6 +9,6 @@ script = ExtResource("1")
 item_id = "charm_devil_contract"
 display_name = "Devil Contract"
 icon = ExtResource("2")
-description = "Unlocks the Devil Contract Charm."
+description = "Unlocks the Devil Contract charm."
 type = 3
 charm = ExtResource("3")

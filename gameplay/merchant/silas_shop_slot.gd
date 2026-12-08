@@ -6,6 +6,7 @@ extends Button
 
 enum PriceState { NORMAL, UNAFFORDABLE, OWNED, REFUSED }
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const UNAFFORDABLE_MARK := "✕ "
 const OWNED_TEXT := "Owned"
 const REFUSED_TEXT := "No deal"
@@ -48,9 +49,9 @@ func present(item_icon: Texture2D, count: int, price: int, state: PriceState) ->
 	_coin.visible = shows_price
 	match state:
 		PriceState.OWNED:
-			_price.text = OWNED_TEXT
+			_price.text = TEXT.text(OWNED_TEXT)
 		PriceState.REFUSED:
-			_price.text = REFUSED_TEXT
+			_price.text = TEXT.text(REFUSED_TEXT)
 		PriceState.UNAFFORDABLE:
 			_price.text = UNAFFORDABLE_MARK + str(price)
 		_:

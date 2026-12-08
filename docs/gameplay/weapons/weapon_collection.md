@@ -38,4 +38,8 @@ state follows the existing player scene-transition state; a general disk save re
 outside the current implementation. Item resources do not themselves specify drop
 locations or rates.
 
+In Coral Valley, the hidden treasure chest in `room_12` awards the Shotgun Blueprint
+(replacing Harpoon) alongside 30–50 gold. Collecting it unlocks Shotgun crafting at
+Master Tortuga. Harpoon's blueprint currently has no authored map reward location.
+
 Run `test/weapon_collection_test.gd` for the two independent flags, idempotent grants, revoking equipped items, resource isolation and live inventory updates.

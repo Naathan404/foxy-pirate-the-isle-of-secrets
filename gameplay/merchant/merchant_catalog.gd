@@ -23,6 +23,11 @@ func with_tent_discount() -> MerchantCatalog:
 	for offer in offers:
 		var entry := offer.duplicate() as MerchantOffer
 		entry.buy_price = BuildingDefinition.discounted_price(offer.buy_price)
+		entry.buy_quantity_prices = offer.buy_quantity_prices.duplicate()
+		for quantity: int in entry.buy_quantity_prices:
+			entry.buy_quantity_prices[quantity] = BuildingDefinition.discounted_price(
+				offer.buy_quantity_prices[quantity]
+			)
 		priced.offers.append(entry)
 	return priced
 
@@ -73,14 +78,18 @@ func roll_buy_stock(
 		var same_selection := true
 		for offer: MerchantOffer in get_buy_offers():
 			var previous_offer := previous_stock.get_offer(offer.offer_id)
-			if (previous_offer != null and previous_offer.buy_price > 0) != selected.has(
-				offer.offer_id
+			if (
+				(previous_offer != null and previous_offer.buy_price > 0)
+				!= selected.has(offer.offer_id)
 			):
 				same_selection = false
 				break
 		if same_selection:
 			for offer: MerchantOffer in get_buy_offers():
-				if selected.has(offer.offer_id) and not guaranteed_buy_offer_ids.has(offer.offer_id):
+				if (
+					selected.has(offer.offer_id)
+					and not guaranteed_buy_offer_ids.has(offer.offer_id)
+				):
 					selected.erase(offer.offer_id)
 					selected[pool.front().offer_id] = true
 					break

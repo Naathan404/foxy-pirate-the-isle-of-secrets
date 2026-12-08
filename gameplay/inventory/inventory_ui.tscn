@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://dqmnkxuwherpm"]
 
+[ext_resource type="Script" path="res://ui/shared/localized_back_button.gd" id="localized_back"]
 [ext_resource type="Script" uid="uid://by2le7hjaf5sv" path="res://gameplay/inventory/inventory_ui.gd" id="1_e0l88"]
 [ext_resource type="Theme" uid="uid://d2vl1l5pwxt3x" path="res://gameplay/inventory/menu/inventory_menu_theme.tres" id="2_theme"]
 [ext_resource type="Texture2D" uid="uid://n8cij43hta0r" path="res://assets/ui/HUD_Fox/Background.png" id="3_background"]
@@ -290,6 +291,7 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="BackButton" type="Button" parent="Root/Frame" unique_id=564098843]
+script = ExtResource("localized_back")
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 1160.0

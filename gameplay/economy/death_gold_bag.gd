@@ -16,7 +16,7 @@ func _ready() -> void:
 	show_highlight()
 	var value := Label3D.new()
 	value.font = UI_FONTS.BODY
-	value.text = "%d Gold" % gold_amount
+	value.text = tr("%d Gold") % gold_amount
 	value.position.y = 1.7
 	value.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	value.font_size = 48

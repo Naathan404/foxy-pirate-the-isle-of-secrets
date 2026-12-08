@@ -13,6 +13,7 @@ enum Result {
 	GRANT_FAILED,
 }
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 var catalog: MerchantCatalog
 
 
@@ -20,15 +21,19 @@ func _init(merchant_catalog: MerchantCatalog = null) -> void:
 	catalog = merchant_catalog
 
 
+## Zero quantity uses the offer's default. Explicit quantities count items for quantity-priced
+## offers, and bundles for all other offers.
 func purchase(
 	offer_id: StringName,
 	inventory: Inventory,
 	wallet: GoldWallet,
 	weapons: WeaponController,
-	quantity: int = 1,
+	quantity: int = 0,
 	charms: CharmRegistry = null
 ) -> Result:
 	var offer := _get_buy_offer(offer_id)
+	if offer != null and quantity == 0:
+		quantity = offer.get_default_buy_quantity()
 	if offer == null or wallet == null or quantity < 1 or quantity > 99:
 		return Result.INVALID_OFFER
 
@@ -73,8 +78,8 @@ func _purchase_item(
 ) -> Result:
 	if inventory == null or offer.item == null:
 		return Result.INVALID_OFFER
-	var price := offer.buy_price * quantity
-	var amount := offer.trade_amount * quantity
+	var price := offer.get_buy_price(quantity)
+	var amount := offer.get_buy_amount(quantity)
 	if not wallet.can_afford(price):
 		return Result.INSUFFICIENT_GOLD
 	if not inventory.can_add_item(offer.item, amount):
@@ -117,21 +122,21 @@ func sell(
 func get_result_message(result: Result) -> String:
 	match result:
 		Result.SUCCESS:
-			return "Trade complete."
+			return TEXT.text("GAME_TEXT_0853")
 		Result.INSUFFICIENT_GOLD:
-			return "Not enough gold."
+			return TEXT.text("GAME_TEXT_0559")
 		Result.INVENTORY_FULL:
-			return "No room for that item."
+			return TEXT.text("GAME_TEXT_0543")
 		Result.ALREADY_OWNED:
-			return "You already own this."
+			return TEXT.text("GAME_TEXT_0931")
 		Result.NOT_OWNED:
-			return "You do not have that item."
+			return TEXT.text("GAME_TEXT_0933")
 		Result.GOLD_CAP_REACHED:
-			return "Your gold pouch is full."
+			return TEXT.text("GAME_TEXT_0941")
 		Result.GRANT_FAILED:
-			return "Unable to grant that equipment."
+			return TEXT.text("GAME_TEXT_0861")
 		_:
-			return "This trade is unavailable."
+			return TEXT.text("GAME_TEXT_0827")
 
 
 func _get_buy_offer(offer_id: StringName) -> MerchantOffer:

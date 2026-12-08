@@ -62,6 +62,7 @@ func create_damage_context() -> DamageContext:
 	damage.weapon_category = weapon_category
 	damage.delivery_type = delivery_type
 	damage.origin = origin
+	damage.weapon_range_units = range_units
 	damage.direction = direction
 	damage.charm_push = charm_push
 	damage.knockback_multiplier = knockback_multiplier

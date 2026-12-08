@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CharmData" format=3]
+
+[ext_resource type="Script" path="res://gameplay/charms/base/charm_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://gameplay/charms/passive/hawk_eyes_effect.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/charms/hawk_eyes.png" id="3"]
+
+[resource]
+script = ExtResource("1")
+charm_id = &"hawk_eyes"
+display_name = "CHARM_HAWK_EYES_NAME"
+description = "CHARM_HAWK_EYES_DESCRIPTION"
+sprite = ExtResource("3")
+effect_scene = ExtResource("2")
+drop_chance = 0.0
+tags = Array[StringName]([&"passive"])
+effect_params = {
+"range_fraction": 0.75,
+"mark_seconds": 4.0,
+"damage_multiplier": 1.5
+}

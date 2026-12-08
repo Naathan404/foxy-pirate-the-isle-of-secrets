@@ -138,6 +138,9 @@ jobs:
           run_godot() {
             local limit="$1"
             shift
+            # The editor rewrites this path to a uid:// that a clean checkout cannot resolve yet,
+            # so put the res:// path back before every Godot run.
+            sed -i 's|^buses/default_bus_layout=.*|buses/default_bus_layout="res://default_bus_layout.tres"|' project.godot
             timeout "$limit" godot --headless --path . "$@" 2>&1 | tee "$RUNNER_TEMP/godot.log"
             # Ignored: debugger shutdown noise
             # (https://github.com/godotengine/godot/issues/117243) and the

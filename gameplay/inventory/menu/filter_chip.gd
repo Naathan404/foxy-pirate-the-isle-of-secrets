@@ -3,6 +3,8 @@ extends Button
 ## Filter entry drawn on the artist's red ribbon when active. The ribbon shape and marker make the
 ## active filter readable without relying on color.
 
+const MIN_TEXT_SIZE := 14
+
 @export var chip_icon: Texture2D
 @export var chip_text: String = ""
 @export_range(12, 40, 1) var text_size: int = 26
@@ -28,9 +30,9 @@ func _ready() -> void:
 	_icon.texture = chip_icon
 	_icon.custom_minimum_size = icon_size
 	_content.offset_left = content_inset
-	_label.text = chip_text
 	_label.visible = not chip_text.is_empty()
-	_label.add_theme_font_size_override("font_size", text_size)
+	_label.resized.connect(_fit_label)
+	_refresh_label()
 	if tooltip_text.is_empty():
 		tooltip_text = chip_text
 	InventoryHoverFeedback.attach(self, null, hover_scale)
@@ -41,6 +43,21 @@ func _ready() -> void:
 	var audio := get_node("/root/AudioManager")
 	pressed.connect(audio.play_menu_cue.bind(audio.MenuCue.CONFIRM))
 	_apply()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_refresh_label()
+
+
+func _refresh_label() -> void:
+	_label.text = tr(chip_text)
+	_fit_label.call_deferred()
+
+
+func _fit_label() -> void:
+	if _label.size.x > 0.0:
+		InventoryMenuFormat.fit_font_size(_label, _label.size.x, text_size, MIN_TEXT_SIZE)
 
 
 func set_active(active: bool) -> void:

@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 display_name = "Master Tortuga"
-description = "A taciturn turtle blacksmith who crafts weapons and replaces their forge."
+description = "A quiet, gruff turtle smith who crafts weapons and changes their forge effects."
 move_speed = 0.0
 acceleration = 20.0
 deceleration = 20.0

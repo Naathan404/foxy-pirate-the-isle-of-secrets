@@ -9,6 +9,6 @@ script = ExtResource("1_item")
 item_id = "blueprint_bow"
 display_name = "Storm Bow Blueprint"
 icon = ExtResource("2_icon")
-description = "Unlocks the Storm Bow recipe at Master Tortuga."
+description = "Lets Tortuga craft the Storm Bow."
 type = 3
 weapon_blueprint = ExtResource("3_weapon")

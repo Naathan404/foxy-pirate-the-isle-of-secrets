@@ -6,6 +6,7 @@ extends RefCounted
 
 enum LegendIcon { SAFE, CURRENT, EXPLORED, UNEXPLORED, BLACK_MARKET, BOSS, RUMOR, OBJECTIVE }
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const COMPASS_RADIUS_PIXELS := 34.0
 const COMPASS_MARGIN_PIXELS := 54.0
@@ -64,7 +65,9 @@ static func legend(map: WorldMapCanvas, accent: Color, alpha: float) -> void:
 	for icon: LegendIcon in LEGEND:
 		widths[icon] = (
 			font
-			. get_string_size(LEGEND[icon], HORIZONTAL_ALIGNMENT_LEFT, -1, map.detail_font_size)
+			. get_string_size(
+				TEXT.text(LEGEND[icon]), HORIZONTAL_ALIGNMENT_LEFT, -1, map.detail_font_size
+			)
 			. x
 		)
 		total += map.legend_icon_pixels + 8.0 + widths[icon] + map.legend_gap_pixels
@@ -82,7 +85,7 @@ static func legend(map: WorldMapCanvas, accent: Color, alpha: float) -> void:
 		)
 		var text_left := x + map.legend_icon_pixels + 8.0
 		map._draw_centered_text(
-			LEGEND[icon],
+			TEXT.text(LEGEND[icon]),
 			text_left,
 			middle_y,
 			widths[icon],
@@ -136,22 +139,26 @@ static func tooltip(
 	var lines := PackedStringArray()
 	var has_number_line := false
 	if visited:
-		title = room.display_name if not room.display_name.is_empty() else _room_number(room)
+		title = (
+			TEXT.text(room.display_name)
+			if not TEXT.text(room.display_name).is_empty()
+			else _room_number(room)
+		)
 		# A named room keeps its number as a small secondary line under the name.
-		if not room.display_name.is_empty() and _is_numbered_room(room):
+		if not TEXT.text(room.display_name).is_empty() and _is_numbered_room(room):
 			lines.append(_room_number(room))
 			has_number_line = true
 		if room.scene_path == map._progress.current_room:
-			lines.append(CURRENT_TEXT)
+			lines.append(TEXT.text(CURRENT_TEXT))
 		if room.marker == RoomMapData.Marker.BLACK_MARKET:
-			lines.append(MARKET_TEXT)
+			lines.append(TEXT.text(MARKET_TEXT))
 		if room.marker == RoomMapData.Marker.BOSS:
-			lines.append(BOSS_TEXT)
+			lines.append(TEXT.text(BOSS_TEXT))
 		if map.is_rest_room(room):
-			lines.append(SAFE_TEXT)
+			lines.append(TEXT.text(SAFE_TEXT))
 		lines.append_array(WorldMapQuests.room_lines(map, biome, map._progress, room.scene_path))
 	else:
-		lines.append(UNEXPLORED_TEXT)
+		lines.append(TEXT.text(UNEXPLORED_TEXT))
 
 	var title_font := map.get_theme_font(WorldMapCanvas.FONT_NAME, WorldMapCanvas.NAME_FONT_TYPE)
 	var font := map.get_theme_font(WorldMapCanvas.FONT_NAME, WorldMapCanvas.DETAIL_FONT_TYPE)
@@ -220,5 +227,5 @@ static func _is_numbered_room(room: RoomMapData) -> bool:
 static func _room_number(room: RoomMapData) -> String:
 	var file := room.scene_path.get_file().get_basename()
 	if file.begins_with(ROOM_PREFIX):
-		return ROOM_FORMAT % file.trim_prefix(ROOM_PREFIX)
-	return file.capitalize()
+		return TEXT.text(ROOM_FORMAT) % file.trim_prefix(ROOM_PREFIX)
+	return TEXT.text(file.capitalize())

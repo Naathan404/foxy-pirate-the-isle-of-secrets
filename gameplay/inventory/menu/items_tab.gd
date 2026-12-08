@@ -5,6 +5,7 @@ extends Control
 
 enum Filter { ALL, CONSUMABLE, AMMUNITION, MATERIAL, QUEST }
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const SLOT_SCENE: PackedScene = preload("res://gameplay/inventory/inventory_slot_ui.tscn")
 const PLACEHOLDER_SCENE: PackedScene = preload("res://gameplay/inventory/menu/catalog_slot.tscn")
 const GRID_COLUMNS := 5
@@ -21,12 +22,12 @@ const POTION_KIND_NAMES := {
 	Potion.Kind.STAMINA: "stamina",
 	Potion.Kind.DUAL_ESSENCE: "dual essence",
 }
-const FILTER_NAMES := {
-	Filter.ALL: "items",
-	Filter.CONSUMABLE: "consumables",
-	Filter.AMMUNITION: "ammunition",
-	Filter.MATERIAL: "materials",
-	Filter.QUEST: "quest items",
+const EMPTY_FILTER_MESSAGES := {
+	Filter.ALL: "INVENTORY_EMPTY_ALL",
+	Filter.CONSUMABLE: "INVENTORY_EMPTY_CONSUMABLES",
+	Filter.AMMUNITION: "INVENTORY_EMPTY_AMMUNITION",
+	Filter.MATERIAL: "INVENTORY_EMPTY_MATERIALS",
+	Filter.QUEST: "INVENTORY_EMPTY_QUEST",
 }
 
 @export_range(1.0, 1.3, 0.01) var loadout_slot_lift: float = 1.08
@@ -109,8 +110,18 @@ func _ready() -> void:
 
 
 func _refresh_binding_captions() -> void:
-	_main_caption.text = "Main  ·  %s" % InventoryMenuFormat.action_key(potion_action)
-	_secondary_caption.text = "Secondary  ·  %s" % InventoryMenuFormat.action_key(swap_action)
+	_main_caption.text = (
+		TEXT.text("GAME_TEXT_0479") % InventoryMenuFormat.action_key(potion_action)
+	)
+	_secondary_caption.text = (
+		TEXT.text("GAME_TEXT_0701") % InventoryMenuFormat.action_key(swap_action)
+	)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_refresh_binding_captions()
+		_request_refresh()
 
 
 ## Binds the live data owners once. Slot UIs map 1:1 to real inventory indices.
@@ -161,7 +172,7 @@ func refresh() -> void:
 			visible_count += 1
 	_update_placeholders(visible_count)
 	_empty_label.visible = visible_count == 0
-	_empty_label.text = "No %s in your bag yet." % FILTER_NAMES[_filter]
+	_empty_label.text = TEXT.text(EMPTY_FILTER_MESSAGES[_filter])
 
 	if not _is_selectable(selected_slot_index):
 		selected_slot_index = -1
@@ -192,12 +203,16 @@ func _refresh_potion_limits() -> void:
 			count, POTION_LIMIT_COUNT_WIDTH, POTION_LIMIT_FONT_SIZE, POTION_LIMIT_MIN_FONT_SIZE
 		)
 		cell.tooltip_text = (
-			"%s potions: %d/%d carried.\nSmall and large bottles share this limit.\n%s"
+			TEXT.text("GAME_TEXT_0042")
 			% [
-				String(POTION_KIND_NAMES[kind]).capitalize(),
+				String(TEXT.text(POTION_KIND_NAMES[kind])).capitalize(),
 				carried,
 				limit,
-				"Carry limit reached." if full else "Room for %d more." % (limit - carried),
+				(
+					TEXT.text("GAME_TEXT_0193")
+					if full
+					else TEXT.text("GAME_TEXT_0682") % (limit - carried)
+				),
 			]
 		)
 
@@ -296,14 +311,14 @@ func _category(item: BaseItem) -> int:
 func _category_name(item: BaseItem) -> String:
 	match _category(item):
 		Filter.AMMUNITION:
-			return "Ammunition"
+			return TEXT.text("GAME_TEXT_0122")
 		Filter.CONSUMABLE:
-			return "Consumable"
+			return TEXT.text("GAME_TEXT_0241")
 		Filter.MATERIAL:
-			return "Material"
+			return TEXT.text("GAME_TEXT_0487")
 		Filter.QUEST:
-			return "Quest Item"
-	return "Equipment"
+			return TEXT.text("GAME_TEXT_0632")
+	return TEXT.text("GAME_TEXT_0342")
 
 
 func _matches(item: BaseItem) -> bool:
@@ -340,9 +355,9 @@ func _apply_assignment_tag(slot_ui: InventorySlotUI, slot: InventorySlot) -> voi
 		return
 	var potion := slot.item as Potion
 	if potion_component.is_equipped(potion):
-		slot_ui.set_potion_assignment(MAIN_TAG, true)
+		slot_ui.set_potion_assignment(TEXT.text(MAIN_TAG), true)
 	elif potion_component.is_secondary_equipped(potion):
-		slot_ui.set_potion_assignment(SECONDARY_TAG, false)
+		slot_ui.set_potion_assignment(TEXT.text(SECONDARY_TAG), false)
 	else:
 		slot_ui.set_potion_assignment("")
 
@@ -387,11 +402,11 @@ func _refresh_details() -> void:
 	var slot := inventory.get_slot(selected_slot_index)
 	if slot == null or slot.is_empty():
 		_big_icon.texture = null
-		_item_name.text = "No item selected"
+		_item_name.text = TEXT.text("GAME_TEXT_0540")
 		_item_name.tooltip_text = ""
 		_type_banner.text = ""
 		_stack_banner.text = ""
-		_description.text = "Select an item in your bag to read its details."
+		_description.text = TEXT.text("GAME_TEXT_0704")
 		_carry_info.text = ""
 		_main_button.hide()
 		_secondary_button.hide()
@@ -399,30 +414,34 @@ func _refresh_details() -> void:
 
 	var item := slot.item
 	_big_icon.texture = item.icon
-	_item_name.text = item.display_name if not item.display_name.is_empty() else item.item_id
+	_item_name.text = (
+		TEXT.text(item.display_name)
+		if not TEXT.text(item.display_name).is_empty()
+		else item.item_id
+	)
 	_item_name.tooltip_text = _item_name.text
 	_type_banner.text = _category_name(item)
 	_stack_banner.text = "x%d/%d" % [slot.quantity, item.max_stack]
-	_stack_banner.tooltip_text = "This stack holds %d of %d." % [slot.quantity, item.max_stack]
+	_stack_banner.tooltip_text = (TEXT.text("GAME_TEXT_0826") % [slot.quantity, item.max_stack])
 	_description.text = (
-		item.description.strip_edges()
-		if not item.description.strip_edges().is_empty()
-		else "No description yet."
+		TEXT.text(item.description).strip_edges()
+		if not TEXT.text(item.description).strip_edges().is_empty()
+		else TEXT.text("GAME_TEXT_0535")
 	)
 	if item is Potion:
 		_show_potion_details(item as Potion)
 	else:
-		_carry_info.text = "Total carried: %d" % inventory.count_item(item.item_id)
+		_carry_info.text = (TEXT.text("GAME_TEXT_0849") % inventory.count_item(item.item_id))
 		_main_button.hide()
 		_secondary_button.hide()
-		_action_hint.text = "Only potions can go in the Potion Loadout."
+		_action_hint.text = TEXT.text("GAME_TEXT_0569")
 
 
 func _show_potion_details(potion: Potion) -> void:
 	var kind_name: String = POTION_KIND_NAMES.get(potion.potion_kind, "")
 	# Small and large bottles share one carrying limit per kind.
 	_carry_info.text = (
-		"Carrying %d/%d %s potions (small + large)"
+		TEXT.text("GAME_TEXT_0194")
 		% [
 			inventory.count_potions(potion.potion_kind),
 			inventory.get_potion_capacity(potion.potion_kind),
@@ -434,7 +453,7 @@ func _show_potion_details(potion: Potion) -> void:
 	if not is_instance_valid(potion_component):
 		_main_button.disabled = true
 		_secondary_button.disabled = true
-		_action_hint.text = "Potion loadout is unavailable."
+		_action_hint.text = TEXT.text("GAME_TEXT_0614")
 		return
 
 	var is_main := potion_component.is_equipped(potion)
@@ -443,28 +462,30 @@ func _show_potion_details(potion: Potion) -> void:
 	var secondary := potion_component.secondary_potion
 	_main_button.disabled = false
 	_secondary_button.disabled = false
-	_main_button.text = "Remove Main" if is_main else "Set Main"
-	_secondary_button.text = "Remove 2nd" if is_secondary else "Set 2nd"
+	_main_button.text = (TEXT.text("GAME_TEXT_0655") if is_main else TEXT.text("GAME_TEXT_0711"))
+	_secondary_button.text = (
+		TEXT.text("GAME_TEXT_0654") if is_secondary else TEXT.text("GAME_TEXT_0710")
+	)
 	if is_main:
 		_main_button.tooltip_text = (
-			"Clear Main. %s moves up to Main." % _potion_name(secondary)
+			TEXT.text("GAME_TEXT_0226") % _potion_name(secondary)
 			if secondary != null
-			else "Clear the Main slot."
+			else TEXT.text("GAME_TEXT_0227")
 		)
-		_secondary_button.tooltip_text = "Swap Main and Secondary."
+		_secondary_button.tooltip_text = TEXT.text("GAME_TEXT_0789")
 	elif is_secondary:
-		_main_button.tooltip_text = "Swap Main and Secondary."
-		_secondary_button.tooltip_text = "Clear the Secondary slot."
+		_main_button.tooltip_text = TEXT.text("GAME_TEXT_0789")
+		_secondary_button.tooltip_text = TEXT.text("GAME_TEXT_0228")
 	else:
 		_main_button.tooltip_text = (
-			"Use as Main (F). %s moves to Secondary." % _potion_name(main)
+			TEXT.text("GAME_TEXT_0907") % _potion_name(main)
 			if main != null
-			else "Use as Main (F)."
+			else TEXT.text("GAME_TEXT_0906")
 		)
 		_secondary_button.tooltip_text = (
-			"Replace %s in Secondary." % _potion_name(secondary)
+			TEXT.text("GAME_TEXT_0658") % _potion_name(secondary)
 			if secondary != null
-			else "Use as Secondary."
+			else TEXT.text("GAME_TEXT_0908")
 		)
 	_action_hint.text = _loadout_summary()
 
@@ -498,7 +519,7 @@ func _on_secondary_button_pressed() -> void:
 func _show_action_result(applied: bool, source: Button, before: Array[Potion]) -> void:
 	refresh()
 	if not applied:
-		_action_hint.text = "This potion cannot be assigned right now."
+		_action_hint.text = TEXT.text("GAME_TEXT_0825")
 		InventoryMenuFx.shake(source)
 		return
 	_action_hint.text = _loadout_summary()
@@ -522,7 +543,7 @@ func _celebrate_loadout(button: Button, icon: TextureRect, changed: bool) -> voi
 
 func _loadout_summary() -> String:
 	return (
-		"Main: %s  |  2nd: %s"
+		TEXT.text("GAME_TEXT_0483")
 		% [
 			_potion_name(potion_component.equipped_potion),
 			_potion_name(potion_component.secondary_potion),
@@ -538,7 +559,7 @@ func _selected_potion() -> Potion:
 
 
 func _potion_name(potion: Potion) -> String:
-	return potion.display_name if potion != null else EMPTY_LOADOUT_NAME
+	return TEXT.text(potion.display_name) if potion != null else TEXT.text(EMPTY_LOADOUT_NAME)
 
 
 func _refresh_loadout() -> void:
@@ -547,9 +568,15 @@ func _refresh_loadout() -> void:
 	if is_instance_valid(potion_component):
 		main = potion_component.equipped_potion
 		secondary = potion_component.secondary_potion
-	_present_loadout_slot(_main_loadout, _main_loadout_icon, _main_loadout_count, main, "Main")
 	_present_loadout_slot(
-		_secondary_loadout, _secondary_loadout_icon, _secondary_loadout_count, secondary, "2nd"
+		_main_loadout, _main_loadout_icon, _main_loadout_count, main, TEXT.text("GAME_TEXT_0478")
+	)
+	_present_loadout_slot(
+		_secondary_loadout,
+		_secondary_loadout_icon,
+		_secondary_loadout_count,
+		secondary,
+		TEXT.text("2nd")
 	)
 
 
@@ -559,16 +586,16 @@ func _present_loadout_slot(
 	if potion == null:
 		icon.texture = null
 		count_label.hide()
-		button.tooltip_text = (
-			"%s slot is empty. Select a potion and press Set %s." % [slot_name, slot_name]
-		)
+		button.tooltip_text = (TEXT.text("GAME_TEXT_0044") % [slot_name, slot_name])
 		return
 	var count: int = inventory.count_item(potion.item_id)
 	icon.texture = potion.icon
 	icon.modulate.a = 1.0 if count > 0 else depleted_loadout_alpha
 	count_label.text = str(count)
 	count_label.show()
-	button.tooltip_text = "%s: %s (%d left)" % [slot_name, potion.display_name, count]
+	button.tooltip_text = (
+		TEXT.text("GAME_TEXT_0052") % [slot_name, TEXT.text(potion.display_name), count]
+	)
 
 
 func _select_loadout_potion(main: bool) -> void:
@@ -585,20 +612,20 @@ func _select_loadout_potion(main: bool) -> void:
 			set_filter(Filter.ALL)
 		_on_slot_clicked(index)
 		return
-	_action_hint.text = "No %s left in your bag." % potion.display_name
+	_action_hint.text = (TEXT.text("GAME_TEXT_0527") % TEXT.text(potion.display_name))
 
 
 func _show_unavailable() -> void:
 	_potion_limits.hide()
 	_counter_label.text = ""
 	_empty_label.visible = true
-	_empty_label.text = "Inventory is unavailable."
+	_empty_label.text = TEXT.text("GAME_TEXT_0442")
 	_refresh_details_unbound()
 
 
 func _refresh_details_unbound() -> void:
 	_big_icon.texture = null
-	_item_name.text = "No item selected"
+	_item_name.text = TEXT.text("GAME_TEXT_0540")
 	_type_banner.text = ""
 	_stack_banner.text = ""
 	_description.text = ""

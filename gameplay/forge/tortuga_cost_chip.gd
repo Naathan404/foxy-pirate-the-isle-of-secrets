@@ -3,6 +3,7 @@ extends PanelContainer
 ## One cost line for Craft or Forge: icon, name and carried / required amount. A check or cross
 ## mark and the frame color both tell whether this part of the cost is covered.
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const MET_MARK := "✓"
 const MISSING_MARK := "✕"
 const THOUSAND := 1000
@@ -31,8 +32,8 @@ func set_cost(icon: Texture2D, title: String, current: int, required: int) -> vo
 	_mark.text = MET_MARK if met else MISSING_MARK
 	_mark.add_theme_color_override("font_color", affordable_color if met else missing_color)
 	tooltip_text = (
-		"%s: you have %d, need %d" % [title, current, required]
-		+ ("" if met else " (missing %d)" % (required - current))
+		TEXT.text("GAME_TEXT_0053") % [title, current, required]
+		+ ("" if met else TEXT.text("GAME_TEXT_0011") % (required - current))
 	)
 	var style := get_theme_stylebox("panel").duplicate() as StyleBoxFlat
 	if style != null:

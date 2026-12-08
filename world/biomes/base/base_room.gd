@@ -56,9 +56,6 @@ const ENEMY_VOID_PROBE_METERS := 8.0
 @export var safe_room: bool = false
 
 @export_group("Loot")
-## Enemies killed in this room may drop their charm loot. Item, gold and note drops are not
-## affected.
-@export var enemy_charm_drops: bool = true
 ## Limits each destructible's loot roll in resource-scarce locations such as the hub.
 @export_range(0.0, 1.0, 0.01) var destructible_drop_chance_cap: float = 1.0
 

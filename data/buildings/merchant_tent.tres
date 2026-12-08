@@ -15,7 +15,7 @@
 script = ExtResource("building")
 flag = &"built.merchant_tent"
 title = "Silas's Tent"
-benefit = "Restoring the tent reduces Silas's purchase prices by 10%."
+benefit = "Repair Silas's tent to reduce shop prices by 10%."
 materials = Dictionary[ExtResource("base_item"), int]({
 ExtResource("coconut"): 10,
 ExtResource("coral"): 10,

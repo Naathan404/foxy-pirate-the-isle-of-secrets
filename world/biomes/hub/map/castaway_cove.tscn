@@ -7,7 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://b4ev5mhvibhbs" path="res://assets/sprites/buildings/forge.png" id="art_forge"]
 [ext_resource type="Texture2D" uid="uid://c5yteq8wtjm22" path="res://assets/sprites/buildings/grass_pillar.png" id="art_grass_pillar"]
 [ext_resource type="Texture2D" uid="uid://cda6m0e7lldio" path="res://assets/sprites/buildings/water_pillar.png" id="art_water_pillar"]
-[ext_resource type="Texture2D" uid="uid://8g2cvw2i6s36" path="res://assets/sprites/buildings/waystone.png" id="art_waystone"]
+[ext_resource type="Texture2D" uid="uid://cqux7a42crr8" path="res://assets/sprites/buildings/waystone/checkpoint_waystone_v2.png" id="art_waystone"]
 [ext_resource type="Texture2D" uid="uid://48dwhg2hpcfe" path="res://assets/sprites/buildings/wind_pillar.png" id="art_wind_pillar"]
 [ext_resource type="Script" uid="uid://m5exxsub7qum" path="res://gameplay/buildings/building_definition.gd" id="building_type"]
 [ext_resource type="PackedScene" uid="uid://bw3d3kbijk4sj" path="res://world/biomes/coral_valley/objects/campfire.tscn" id="campfire"]
@@ -26,6 +26,7 @@
 [ext_resource type="Resource" path="res://data/buildings/coral_last_camp_waystone.tres" id="coral_last_camp_waystone"]
 [ext_resource type="Script" uid="uid://47sa3y17fv5i" path="res://gameplay/npcs/pico/pico_cove_guide.gd" id="cove_guide"]
 [ext_resource type="PackedScene" path="res://world/effects/cursed_wisps.tscn" id="cursed_wisps"]
+[ext_resource type="Script" uid="uid://bt1jpjinsi36l" path="res://world/biomes/coral_valley/boss_arena/boss_cutscene_stage.gd" id="cutscene_stage"]
 [ext_resource type="PackedScene" uid="uid://cwcjm2qq8066b" path="res://world/biomes/hub/objects/training_dummy.tscn" id="dummy"]
 [ext_resource type="Resource" path="res://data/buildings/fire_pillar.tres" id="fire_pillar"]
 [ext_resource type="Script" uid="uid://bm0nw4hqcp0xo" path="res://world/biomes/hub/ground/hub_forest_rim.gd" id="forest_rim"]
@@ -42,7 +43,6 @@
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/pine_tree_tall.tscn" id="pine_tree_tall"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/pine_tree_wide.tscn" id="pine_tree_wide"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/hub_landmark_placeholder.tscn" id="placeholder"]
-[ext_resource type="PackedScene" path="res://world/biomes/hub/objects/stone_table.tscn" id="stone_table"]
 [ext_resource type="PackedScene" path="res://gameplay/quests/quest_board.tscn" id="quest_board"]
 [ext_resource type="Texture2D" uid="uid://cdi5dynta1ork" path="res://assets/sprites/biomes/hub/foliage/coastal_grass_large_01.png" id="rim_grass_large_01"]
 [ext_resource type="Texture2D" uid="uid://b25lyspfd4g5e" path="res://assets/sprites/biomes/hub/foliage/coastal_grass_large_02.png" id="rim_grass_large_02"]
@@ -52,15 +52,15 @@
 [ext_resource type="Texture2D" uid="uid://d2ky0stf760ig" path="res://assets/sprites/biomes/hub/foliage/pine_tree_tall.png" id="rim_pine_tall"]
 [ext_resource type="Texture2D" uid="uid://cm6q312twv4uj" path="res://assets/sprites/biomes/hub/foliage/pine_tree_wide.png" id="rim_pine_wide"]
 [ext_resource type="PackedScene" uid="uid://dmaoemr3iesre" path="res://world/components/scene_change_trigger.tscn" id="scene_trigger"]
-[ext_resource type="PackedScene" path="res://gameplay/buildings/building_site.tscn" id="site"]
+[ext_resource type="PackedScene" uid="uid://xlpw6ywxnpnr" path="res://gameplay/buildings/building_site.tscn" id="site"]
+[ext_resource type="PackedScene" uid="uid://bn7b2v07gq0wn" path="res://world/biomes/hub/objects/stone_table.tscn" id="stone_table"]
 [ext_resource type="Material" uid="uid://gfbrcpcs6dvp" path="res://world/biomes/hub/ground/hub_stone_terrain.tres" id="stone_terrain"]
+[ext_resource type="Script" uid="uid://rodk0om2brts" path="res://world/biomes/hub/objects/hub_silas_tent_gate.gd" id="tent_gate"]
 [ext_resource type="Script" uid="uid://cbnq43pyx4xi2" path="res://world/biomes/hub/ground/hub_terrain.gd" id="terrain_script"]
 [ext_resource type="PackedScene" uid="uid://bt18ui53kscd7" path="res://gameplay/npcs/master_tortuga/master_tortuga_npc.tscn" id="tortuga"]
 [ext_resource type="Resource" uid="uid://bvoqa3jh1wods" path="res://data/buildings/water_pillar.tres" id="water_pillar"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/hub_wayfinding_sign.tscn" id="wayfinding_sign"]
 [ext_resource type="Resource" path="res://data/buildings/wind_pillar.tres" id="wind_pillar"]
-[ext_resource type="Script" path="res://world/biomes/hub/objects/hub_silas_tent_gate.gd" id="tent_gate"]
-[ext_resource type="Script" path="res://world/biomes/coral_valley/boss_arena/boss_cutscene_stage.gd" id="cutscene_stage"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_kxsbu"]
 render_priority = 0
@@ -306,7 +306,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 3.5)
 [node name="StoneTable" parent="Landmarks" index="0" unique_id=551200853 instance=ExtResource("stone_table")]
 
 [node name="HubTeleport" parent="Landmarks" index="1" unique_id=1603078919 instance=ExtResource("site")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.002472, 0, 4.7980356)
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -15.193214, 0, 3.8956947)
 definition = ExtResource("hub_waystone")
 artwork = ExtResource("art_waystone")
 height_meters = 2.8
@@ -432,7 +432,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.91, 0, 25.16)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.34, 0, 27.14)
 
 [node name="PineTreeAsymmetric3" parent="Foliage" index="6" unique_id=1190522796 instance=ExtResource("pine_tree_asymmetric")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.1, 0, 5.83)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.102993, 0, 5.83)
 
 [node name="PineTreeAsymmetric4" parent="Foliage" index="7" unique_id=1473389141 instance=ExtResource("pine_tree_asymmetric")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.74, 0, -23.37)
@@ -510,7 +510,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.64, 0, 4.06)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63.06, 0, -5.98)
 
 [node name="CoastalGrassSmall023" parent="Foliage" index="32" unique_id=40730529 instance=ExtResource("coastal_grass_small_02")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.86, 0, 4.07)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.092987, 0, 4.07)
 
 [node name="CoastalGrassSmall034" parent="Foliage" index="33" unique_id=549570411 instance=ExtResource("coastal_grass_small_03")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -59.01, 0, -4.99)
@@ -528,7 +528,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.38, 0, 5.83)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.74, 0, 4.16)
 
 [node name="CoastalGrassSmall037" parent="Foliage" index="38" unique_id=136597939 instance=ExtResource("coastal_grass_small_03")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.55, 0, 4.08)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.782986, 0, 4.08)
 
 [node name="CoastalGrassSmall038" parent="Foliage" index="39" unique_id=368573851 instance=ExtResource("coastal_grass_small_03")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.63, 0, -5.81)
@@ -788,7 +788,7 @@ secondary_text = "Misty Swamp ←"
 
 [node name="EastJunction" parent="Wayfinding" index="3" unique_id=738483919 instance=ExtResource("wayfinding_sign")]
 process_priority = 150
-transform = Transform3D(0.99998415, 0.0020415273, -0.005247018, -0.0020408446, 0.9999979, 0.00013548652, 0.0052472833, -0.00012477823, 0.99998623, 16.067226, 0, -4.818701)
+transform = Transform3D(0.99998415, 0.0020415273, -0.005247018, -0.0020408446, 0.9999979, 0.00013548652, 0.0052472833, -0.00012477823, 0.99998623, 15.298897, 0, -6.0046177)
 primary_text = "Tortuga's Forge →"
 secondary_text = "Coral Valley →"
 
@@ -805,7 +805,7 @@ primary_text = "Tortuga's Forge ↑"
 
 [node name="GroveBranch" parent="Wayfinding" index="6" unique_id=1129389276 instance=ExtResource("wayfinding_sign")]
 process_priority = 150
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.64231, 0, 3.767292)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.57627, 0, 4.0664215)
 primary_text = "Castaway Grove ↓"
 secondary_text = "Coral Valley →"
 
@@ -827,10 +827,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, 45.965412)
 primary_text = "Frostwind Graveyard ↓"
 secondary_text = "Plaza ↑"
 
-[node name="TentCutsceneStage" type="Node" parent="." index="90"]
+[node name="TentCutsceneStage" type="Node" parent="." index="21" unique_id=1436127715]
 script = ExtResource("cutscene_stage")
 
-[node name="SilasTentGate" type="Node" parent="." index="91" node_paths=PackedStringArray("entrance", "stage")]
+[node name="SilasTentGate" type="Node" parent="." index="22" unique_id=1666876381 node_paths=PackedStringArray("entrance", "stage")]
 script = ExtResource("tent_gate")
 entrance = NodePath("../WestRoad/SilasTentEntrance")
 stage = NodePath("../TentCutsceneStage")

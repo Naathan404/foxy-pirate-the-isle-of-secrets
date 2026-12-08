@@ -2,10 +2,11 @@ class_name EquipmentControl
 extends Control
 ## Hiển thị ô Charm và cooldown thật từ runtime; không quản lý trang bị hay tài nguyên
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const PROC_FEEDBACK_SCENE = preload("res://gameplay/player/hud/charm_proc_feedback.tscn")
 const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
 const RECALL_KEY_HEIGHT_PIXELS := 28
-const SOCKET_KEY_HEIGHT_PIXELS := 26
+const SOCKET_KEY_HEIGHT_PIXELS := 22
 const RECALL_OUTLINE_SIZE := Vector2(64.0, 64.0)
 ## Khung recall bao quanh mặt đá của ô, rộng hơn icon một chút.
 const RECALL_SIZE_PER_ICON := 1.25
@@ -54,6 +55,7 @@ func _ready() -> void:
 	_binding_hints = {
 		CharmConstants.SocketId.Q: $Q_socket/KeyIcon,
 		CharmConstants.SocketId.E: $E_socket/KeyIcon,
+		CharmConstants.SocketId.SPACE: $SPACE_socket/KeyIcon,
 	}
 	_recall_outline = _recall_rim.points
 	for i in range(1, _recall_outline.size()):
@@ -135,14 +137,20 @@ func refresh() -> void:
 	for socket_id: int in _slots:
 		var unlocked := manager_valid and _manager.is_socket_unlocked(socket_id)
 		_slots[socket_id].visible = unlocked
-		if unlocked and _binding_hints.has(socket_id):
-			var key := _binding_text(socket_id)
-			_binding_hints[socket_id].text = (
-				"[center]%s[/center]" % INPUT_ICONS.binding_hint(key, SOCKET_KEY_HEIGHT_PIXELS)
-			)
 		var runtime: CharmRuntime
 		if unlocked and is_instance_valid(_manager.registry):
 			runtime = _manager.registry.get_equipped(socket_id)
+		var active := (
+			runtime != null and runtime.definition != null and runtime.definition.is_active()
+		)
+		_binding_hints[socket_id].visible = active
+		if active:
+			var key := _binding_text(socket_id)
+			var hint_text := (
+				"[center]%s[/center]" % INPUT_ICONS.binding_hint(key, SOCKET_KEY_HEIGHT_PIXELS)
+			)
+			if _binding_hints[socket_id].text != hint_text:
+				_binding_hints[socket_id].text = hint_text
 		_bind_charm_feedback(socket_id, runtime)
 		_update_icon(socket_id, runtime)
 		_update_cooldown(socket_id, runtime)
@@ -170,7 +178,7 @@ func _update_icon(socket_id: int, runtime: CharmRuntime) -> void:
 func _update_cooldown(socket_id: int, runtime: CharmRuntime) -> void:
 	var remaining := 0.0
 	var duration := 0.0
-	if runtime != null and runtime.definition != null and runtime.definition.is_active():
+	if runtime != null and runtime.definition != null:
 		remaining = maxf(0.0, runtime.cooldown_remaining)
 		duration = maxf(0.0, runtime.definition.cooldown_seconds)
 	var cooling_down := remaining > 0.0 and duration > 0.0
@@ -182,7 +190,7 @@ func _update_cooldown(socket_id: int, runtime: CharmRuntime) -> void:
 		_show_recall_border(socket_id, recall_fraction)
 		overlay.hide()
 		recall_hint.text = (
-			"%s RECALL"
+			TEXT.text("GAME_TEXT_0032")
 			% INPUT_ICONS.binding_hint(_binding_text(socket_id), RECALL_KEY_HEIGHT_PIXELS)
 		)
 		recall_hint.show()

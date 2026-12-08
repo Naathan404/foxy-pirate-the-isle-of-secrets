@@ -1,5 +1,12 @@
 # Pico — mở đầu New Game
 
+Thoại hiện hành theo [Narrative Context LOCALIZED](../../lore/FOXY_PIRATE_NARRATIVE_CONTEXT_2026-12-07_LOCALIZED.md):
+Pico che nỗi sợ cô độc bằng vẻ khoác lác và những lời càu nhàu; Foxy ban đầu vẫn theo
+đuổi danh vọng. Câu chữ trong các ví dụ dưới đây mô tả luồng bài học, không phải
+bản thoại nguyên văn. Khóa `PICO_*`, các câu đáp `FOXY_*` và bản dịch Anh–Việt nằm trong
+`dialog/localization/dialogue_en.tres` / `dialogue_vi.tres`; xem
+[localization hội thoại](npc_business_logic.md#localization-hội-thoại-anhviệt).
+
 Pico cũng có một bài học sau lần chết đầu tiên ngoài tutorial: bay tới Foxy ở lửa
 trại và giải thích mất 50% vàng, thu hồi túi vàng, cùng nguy cơ mất túi cũ khi chết
 tiếp. Bài học dùng cờ save `pico_death_taught`; xem
@@ -13,13 +20,18 @@ với ánh sáng bình minh lạnh và biển tối; không có quái hay sát t
 ## Luồng bài học
 
 1. Sau Voyage Loading Screen: mắt vẫn nhắm, Foxy tự thoại bốn câu về cái lạnh,
-   ký ức bão/đắm tàu và cát dưới tay. Chữ trắng hiện dần, căn giữa ở 28% chiều cao
+   ký ức bão/đắm tàu và cát dưới tay. Chữ trắng hiện dần, căn giữa theo cả hai chiều
    màn hình, từng chữ dao động nhẹ trên nền mắt nhắm; không có khung thoại, tên hay
    icon tiếp tục. Bấm chuột trái, Space hoặc Enter để đọc tiếp. Chỉ sau khi
    kết thúc câu cuối mới bắt đầu hai lần hé mắt/chớp mắt, hình mờ rồi rõ.
    Foxy đứng yên, còn 1 HP, không có vàng/vật phẩm/vũ khí/Charm; hiệu ứng low-health
    là hiệu ứng HUD đang có của Player.
-2. Pico bay tới, hạ cánh xuống nền, tự giới thiệu và kể việc tìm thấy Foxy trong xác tàu dạt bờ.
+2. Pico bay tới, hạ cánh rồi hỏi thăm Foxy. Foxy cảm ơn, tự giới thiệu và hỏi về tàu.
+   Pico giới thiệu mình là thuyền trưởng, kể đã kéo Foxy khỏi mép nước giữa đống
+   gỗ dạt bờ. Foxy biết tàu đã đắm, nhưng chưa từ bỏ ý định khám phá. Hai người
+   bắt đầu làm quen trước khi Pico bảo Foxy thử đứng dậy đi lại.
+   Bảng tên đổi đúng Foxy/Pico theo từng câu; chỉ câu Pico mới phát giọng và
+   điều khiển animation nói của vẹt. Độc thoại trước khi mở mắt không phát giọng Pico.
    Bấm chuột trái hoặc Space (Enter vẫn dùng được) để tiếp tục từng câu; bấm khi chữ đang chạy
    sẽ hiện hết câu trước.
 3. WASD: cần thực sự đi được tổng cộng 6 m trên đất.
@@ -33,13 +45,13 @@ với ánh sáng bình minh lạnh và biển tối; không có quái hay sát t
 7. Pico ném Dagger, trao vũ khí chưa Forge, chưa tự trang bị. Người chơi mở
    Inventory bằng Tab: ở bước này túi mở sẵn tab Weapon; chọn Dagger/Equip
    rồi đóng Inventory. Mỗi lần mở lại trong bài trang bị đều vào Weapon.
-8. **Strike true** — Pico bay tới cạnh bù nhìn `PracticeScarecrow`, hạ cánh rồi
+8. **Tập ngắm đánh / Aim your strikes** — Pico bay tới cạnh bù nhìn `PracticeScarecrow`, hạ cánh rồi
    quay mặt về bù nhìn trong hai bài hướng dẫn chiến đấu. Người chơi
    đi lại gần, đặt con trỏ lên bù nhìn và bấm chuột trái; cần **3 nhát trúng
    thật** (đếm `Hits landed`). Nhát chém hụt được nhận xét ngay: đứng xa hơn
    `DAGGER_REACH_METERS` thì Pico nhắc lại gần, đứng gần thì nhắc đặt con trỏ
    lên mục tiêu. Mỗi nhát trúng có lời cổ vũ ngắn.
-9. **Find the rhythm** — chuỗi Dagger 3 nhát + 1 finisher. Khung mục tiêu đếm
+9. **Đánh liên hoàn / Chain your attacks** — chuỗi Dagger 3 nhát + 1 finisher. Khung mục tiêu đếm
    `Chain x / 4`, Pico hô "One! / Two! / Three! Now the FINISHER!". Nếu click
    trễ khiến chuỗi quay về nhát đầu, Pico nói "Too slow, the chain started
    over" và bộ đếm về 0. Finisher trúng bù nhìn sẽ làm nó vỡ tung (mảnh vỡ

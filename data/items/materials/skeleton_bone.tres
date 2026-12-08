@@ -8,5 +8,5 @@ script = ExtResource("2_script")
 item_id = "skeleton_bone"
 display_name = "Skeleton Bone"
 icon = ExtResource("1_icon")
-description = "A bone left behind by a skeleton."
+description = "A bone left by a fallen skeleton."
 max_stack = 10

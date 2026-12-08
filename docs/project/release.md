@@ -73,6 +73,27 @@ trắng, và đọc trước alpha của sprite để lần phá đầu không p
 nhớ trong `DestructibleFragments`). Prop mới cần có `fragment_source` là Sprite3D; prop dùng
 scene khói hoặc shader riêng thì đăng ký thêm trong `Effect.DESTRUCTIBLES`.
 
+Hiệu ứng vũ khí dạng particle của Foxy (`Effect.PLAYER_WEAPONS`), vụ nổ đất của phòng Raid
+(`Effect.RAID_BURST`) và hạt nước của gimmick thủy triều (`Effect.FLAT_TIDE`) cũng được vẽ sẵn.
+Đo trên cache shader trống: lần đầu dùng mỗi hiệu ứng này khựng 60-80 ms trên Forward+ và tới
+0,7-1,6 s trên Compatibility (nền Web); sau warmup không còn khung nào quá 6 ms trên Forward+.
+
+Phản hồi elite (`EliteFeedback`: hào quang, vòng báo đòn, khói di chuyển) dựng hình bằng code
+nên lần đầu tốn ~37 ms. Phần cố định (mesh, gradient, shader) nằm trong biến `static` dùng chung;
+code chỉ đặt tham số cho từng con. `Effect.ELITE_FEEDBACK` gọi `build_warmup_visuals()` để dựng
+trước khi vào phòng có elite. Quy tắc cho hiệu ứng dựng bằng code mới: tài nguyên bất biến thì
+dùng chung, và phải có `build_warmup_visuals()` rồi đăng ký trong `enemy_effect_warmup.gd`.
+
+Đòn cận chiến cũng được vẽ sẵn trong `Effect.PLAYER_WEAPONS` (vệt chém, tia lửa, số sát thương,
+chớp trắng) và `Effect.PLAYER` (shader vệt chém Spine, dùng chung cho mọi Foxy). Mỗi phòng,
+`Effect.SCENERY` dựng sẵn mặt nạ alpha và vật liệu làm mờ cho cảnh vật che Foxy (đo được thêm
+~130-240 ms vào màn loading ở lần đầu của màn hướng dẫn). Lưu ý: shader chỉ được coi là đã
+chuẩn bị khi vẽ đúng loại lưới của nó; vẽ lên một tấm phẳng không thay được lưới dựng bằng
+code, và không tạo `Shader.new()` riêng cho từng node.
+Hiệu ứng particle mới đặt dưới `gameplay/weapons` hay `world/gimmick` cần được thêm vào danh
+sách này. Mỗi vật phẩm rơi ra (`ItemPickup`) đo khung icon bằng ảnh thu nhỏ 8 lần, thay cho
+việc dò viền ảnh gốc từng tốn 100-200 ms ở lần rơi đầu của mỗi loại vật phẩm.
+
 Cả hai preset `Windows Desktop` và `Web` dùng chung một `exclude_filter` để loại khỏi bản
 export `test/`, `scripts/`, `world/tests/`, asset không còn được tham chiếu và nội dung
 legacy từ bản prototype không nằm trong luồng chơi chính (phòng mẫu cũ và ảnh bàn
@@ -136,5 +157,8 @@ Các lần sau butler chỉ tải phần thay đổi; cấu hình trên itch.io 
 - `docs/` bị loại khỏi mọi bản export; không đặt resource game trong thư mục này.
 - Khi thêm preset mới (Linux, macOS…), cần thêm bước export và channel butler
   tương ứng.
+- Godot editor tự đổi `buses/default_bus_layout` trong `project.godot` thành `uid://…`;
+  checkout sạch chưa phân giải được uid đó nên in `ERROR:`. Cả `ci.yml` và workflow này đặt lại
+  đường dẫn `res://` trước mỗi lần chạy Godot, không cần sửa tay trong `project.godot`.
 - Build lỗi khi Godot trả mã khác 0, log có `ERROR:`/`SCRIPT ERROR:` hoặc không
   tạo ra file `.exe`, giống quy tắc của job CI.

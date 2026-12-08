@@ -68,7 +68,7 @@ layout_mode = 2
 size_flags_horizontal = 4
 theme_type_variation = &"ActionButton"
 theme_override_font_sizes/font_size = 28
-text = "Back"
+text = "MENU_BACK"
 
 [node name="ConfirmBox" type="VBoxContainer" parent="Column/Footer"]
 unique_name_in_owner = true
@@ -101,11 +101,11 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(190, 52)
 layout_mode = 2
 theme_type_variation = &"ActionButton"
-text = "Start"
+text = "MENU_START"
 
 [node name="CancelButton" type="Button" parent="Column/Footer/ConfirmBox/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(190, 52)
 layout_mode = 2
 theme_type_variation = &"ActionButton"
-text = "Cancel"
+text = "MENU_CANCEL"

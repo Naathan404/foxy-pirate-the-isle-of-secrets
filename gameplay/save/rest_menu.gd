@@ -8,6 +8,7 @@ signal rest_requested
 signal rest_and_save_requested
 signal close_requested
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const CANCEL_ACTION := &"ui_cancel"
 const SLIDE_PIXELS := 90.0
 const TOAST_SLIDE_PIXELS := 12.0
@@ -96,7 +97,7 @@ func is_fading() -> bool:
 ## Fills the header and vitals; the pale part of each bar is what resting gives back.
 func present_traveller(place: String, slot_number: int, player: Player) -> void:
 	_place.text = place
-	_save_detail.text = "Rest, then record this voyage in Slot %d." % slot_number
+	_save_detail.text = TEXT.text("GAME_TEXT_0663") % slot_number
 	if is_instance_valid(player):
 		_health.present(player.hp.get_current_hp(), player.hp.get_max_hp())
 		_stamina.present(player.stamina.get_current_sp(), player.stamina.get_max_sp())
@@ -129,7 +130,7 @@ func play_rest_fade(on_dark: Callable, on_finished: Callable, caption: String = 
 
 ## The three choices. `slot_text` names the save that Rest and save will overwrite.
 func open_choices(message: String, slot_text: String) -> void:
-	_show(message, "Leave")
+	_show(message, TEXT.text("GAME_TEXT_0462"))
 	_show_slot(slot_text)
 	_vitals.show()
 	_show_choices(true)
@@ -138,7 +139,7 @@ func open_choices(message: String, slot_text: String) -> void:
 
 ## A campfire that cannot be used offers only Leave.
 func open_unavailable(message: String) -> void:
-	_show(message, "Leave")
+	_show(message, TEXT.text("GAME_TEXT_0462"))
 	_slot_card.hide()
 	_vitals.hide()
 	_show_choices(false)
@@ -147,7 +148,7 @@ func open_unavailable(message: String) -> void:
 
 ## Shown after a rest that included a save; the player then leaves.
 func show_save_result(message: String, slot_text: String) -> void:
-	_show(message, "Back to the adventure")
+	_show(message, TEXT.text("GAME_TEXT_0144"))
 	_show_slot(slot_text)
 	_vitals.show()
 	_show_choices(false)

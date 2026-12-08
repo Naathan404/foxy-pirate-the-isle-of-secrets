@@ -16,6 +16,7 @@ extends Control
 ## neither the word nor the grown icon is hidden behind the neighbouring slots.
 
 ## Events closer together than this replay nothing; they would only restart the same pop.
+const TEXT := preload("res://ui/localization/game_text.gd")
 const MIN_REPLAY_MSEC := 120
 ## Draw order of the slot while it animates, just above its neighbours.
 const LIFTED_SLOT_Z := 1
@@ -29,6 +30,10 @@ const SCREEN_MARGIN_PIXELS := 6.0
 ## Used when a charm icon has no clear colour of its own.
 const FALLBACK_ACCENT := Color(1.0, 0.82, 0.4)
 const REJECT_COLOR := Color(1.0, 0.36, 0.3)
+const COUNTER_GAIN_COLOR := Color(1.0, 0.77, 0.33)
+const COUNTER_LOSS_COLOR := Color(0.67, 0.83, 1.0)
+const COUNTER_PEAK_SCALE := Vector2(1.25, 1.25)
+const COUNTER_SETTLE_SECONDS := 0.22
 const REJECT_WORDS := {
 	CharmRuntime.REJECTED_COOLDOWN: "NOT READY",
 	CharmRuntime.REJECTED_COST: "NO SP",
@@ -86,6 +91,8 @@ var _slot_rest_position: Vector2 = Vector2.ZERO
 var _slot_rest_z: int = 0
 var _tween: Tween
 var _shake_tween: Tween
+var _counter_tween: Tween
+var _counter_value := CharmRuntime.COUNTER_HIDDEN
 var _last_event_msec: int = -1000
 ## Sum shown by the running gain word, and when it was last added to.
 var _tick_total: float = 0.0
@@ -95,6 +102,7 @@ var _last_tick_msec: int = -100000
 @onready var _ring_2: Panel = $Ring2
 @onready var _label: Label = $Label
 @onready var _label_origin: Vector2 = _label.position
+@onready var _counter: Label = $Counter
 
 
 func _exit_tree() -> void:
@@ -121,6 +129,7 @@ func bind_runtime(runtime: CharmRuntime) -> void:
 		_runtime.activated.disconnect(_on_activated)
 		_runtime.activation_rejected.disconnect(_on_activation_rejected)
 		_runtime.cooldown_ready.disconnect(_on_cooldown_ready)
+		_runtime.counter_changed.disconnect(_on_counter_changed)
 	_runtime = runtime
 	_last_tick_msec = -100000
 	if _runtime != null:
@@ -129,6 +138,9 @@ func bind_runtime(runtime: CharmRuntime) -> void:
 		_runtime.activated.connect(_on_activated)
 		_runtime.activation_rejected.connect(_on_activation_rejected)
 		_runtime.cooldown_ready.connect(_on_cooldown_ready)
+		_runtime.counter_changed.connect(_on_counter_changed)
+	var counter_value := _runtime.counter if _runtime != null else CharmRuntime.COUNTER_HIDDEN
+	_set_counter(counter_value, false)
 	if is_inside_tree():
 		reset()
 
@@ -223,15 +235,44 @@ func _start_tween() -> void:
 
 
 func _on_activated() -> void:
-	play_cast(_runtime.definition.display_name.to_upper(), _accent_color())
+	play_cast(TEXT.text(_runtime.definition.display_name).to_upper(), _accent_color())
 
 
 func _on_activation_rejected(reason: StringName) -> void:
-	play_rejected(REJECT_WORDS.get(reason, "NOT READY"))
+	play_rejected(REJECT_WORDS.get(reason, TEXT.text("GAME_TEXT_0519")))
 
 
 func _on_cooldown_ready() -> void:
 	play_ready(_accent_color())
+
+
+func _on_counter_changed(value: int) -> void:
+	_set_counter(value, true)
+
+
+func _set_counter(value: int, animate: bool) -> void:
+	var old_value := _counter_value
+	_counter_value = value
+	if _counter_tween != null and _counter_tween.is_valid():
+		_counter_tween.kill()
+	_counter.scale = Vector2.ONE
+	_counter.self_modulate = Color.WHITE
+	_counter.visible = value != CharmRuntime.COUNTER_HIDDEN
+	if not _counter.visible:
+		return
+	_counter.text = str(value)
+	if not animate:
+		return
+	_counter.scale = COUNTER_PEAK_SCALE
+	_counter.self_modulate = COUNTER_GAIN_COLOR if value > old_value else COUNTER_LOSS_COLOR
+	_counter_tween = create_tween().set_ignore_time_scale(true).set_parallel()
+	(
+		_counter_tween
+		. tween_property(_counter, "scale", Vector2.ONE, COUNTER_SETTLE_SECONDS)
+		. set_trans(Tween.TRANS_BACK)
+		. set_ease(Tween.EASE_OUT)
+	)
+	_counter_tween.tween_property(_counter, "self_modulate", Color.WHITE, COUNTER_SETTLE_SECONDS)
 
 
 func _punch_icon(color: Color, peak_scale: float) -> void:
@@ -314,6 +355,7 @@ func _spread_ring(ring: Panel, color: Color, delay: float) -> void:
 
 
 func _pop_word(message: String, color: Color, word_scale: float) -> void:
+	message = tr(message)
 	_label.text = message
 	_label.add_theme_color_override("font_color", color.lightened(0.25))
 	var origin := _label_origin + Vector2(_screen_overhang(message, word_scale), 0.0)
@@ -342,11 +384,7 @@ func _pop_word(message: String, color: Color, word_scale: float) -> void:
 		. set_trans(Tween.TRANS_QUAD)
 		. set_ease(Tween.EASE_OUT)
 	)
-	(
-		_tween
-		. tween_property(_label, "modulate:a", 0.0, word_fade_seconds)
-		. set_delay(word_hold_seconds)
-	)
+	_tween.tween_property(_label, "modulate:a", 0.0, word_fade_seconds).set_delay(word_hold_seconds)
 
 
 ## Sideways shift, in this node's pixels, that keeps the centred word inside the screen.

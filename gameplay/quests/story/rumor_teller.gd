@@ -1,12 +1,13 @@
 extends RefCounted
-## Pearl rumors an NPC can pass on. A rumor is worth telling once Foxy has seen the Tide
+## Rumors an NPC can pass on: the Tide Pearls, then the Bow and Shotgun blueprints.
+## A rumor is worth telling once Foxy has seen the Tide
 ## Gate and has not found that lead on her own; hearing it sets a story flag the quest reads.
 
 const PEARL_QUEST := &"main_pearls"
 const QUEST_PREFIX := "rumor_"
 const HEARD_PREFIX := "rumor_heard_"
 ## Told in this order.
-const NAMES: Array[String] = ["courage", "deep", "wit", "wreckwash", "forge"]
+const NAMES: Array[String] = ["courage", "deep", "wit", "wreckwash", "forge", "bow", "shotgun"]
 const HIDDEN := 0
 const ACTIVE := 1
 

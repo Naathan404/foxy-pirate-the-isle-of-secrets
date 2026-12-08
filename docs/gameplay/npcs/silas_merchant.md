@@ -59,12 +59,15 @@ mực màu hổ phách và bụi vàng bay lên.
 
 Luật hiển thị:
 
-- **Số lượng là số gói.** Một gói là `trade_amount` món: giá đơn vị ghi "8 G per 5",
+- **Mũi tên và đạn Shotgun chọn theo số món**, mặc định 4; tổng tiền dùng bảng giá
+  số lượng trong catalog. Các hàng khác vẫn chọn số gói. Một gói là `trade_amount` món:
+  giá đơn vị ghi "8 G per 5",
   còn dòng gợi ý dưới nút ghi số món thực nhận hoặc giao ("You receive 15 Wooden
   Arrow."). Nút `+` dừng ở mức tối đa
   mà ví, chỗ trong túi hoặc giới hạn mang potion cho phép.
-- **Chọn nhanh số lượng:** hàng `Quick: 1 / 10 / 50 / MAX` đặt số gói ngay lập tức;
-  `− / +` vẫn chỉnh từng gói. Các mức vượt giới hạn hiện tại bị vô hiệu hóa.
+- **Chọn nhanh số lượng:** hàng `Quick: 1 / 10 / 50 / MAX` đặt số lượng ngay lập tức;
+  `− / +` chỉnh từng món với tên/đạn, từng gói với hàng khác. Các mức vượt giới hạn
+  hiện tại bị vô hiệu hóa.
   MAX dùng giới hạn tiền, chỗ trong túi và mức tối đa 99 gói mỗi giao dịch;
   ở tab Sell dùng số gói đang mang. Tổng giá/gợi ý cập nhật ngay, chỉ nút Buy/Sell
   mới thực hiện giao dịch. Hàng chọn nhanh ẩn với món độc nhất hoặc hàng không giao dịch.
@@ -230,6 +233,10 @@ nên gọi API reset rõ ràng của SaveManager, không truy cập field privat
 
 ## 7. Tests to keep
 
+Run `godot --headless --path . --script gameplay/merchant/silas_merchant_test.gd -- --transactions-only`
+to check transactions and shop scene loading separately from NPC visuals. This covers
+both ammunition price tables, four-item defaults, exact granted counts and tent discounts.
+
 - `gameplay/merchant/silas_merchant_test.gd`: trading, catalog UI, farewell,
   stationary placement, and interaction after closing.
 - Visual smoke in `world/hub/scenes/hub.tscn`: Silas placement, dialogue,
@@ -238,9 +245,23 @@ nên gọi API reset rõ ràng của SaveManager, không truy cập field privat
 
 ### Balance sheet prices
 
-Wooden Arrows are sold only as a bundle of **4 for 5 Gold**, without buyback; the old
-single-arrow and 5/10/20-arrow offers have been replaced. Shotgun Shells are sold as a
-bundle of **4 for 8 Gold**, also without buyback. Small/large Health Potions
+Wooden Arrows and Shotgun Shells use individual item counts in the buy selector,
+defaulting to **4 items** when selected. Both remain guaranteed stock with no buyback.
+
+| Item count | Wooden Arrows (Gold) | Shotgun Shells (Gold) |
+| ---: | ---: | ---: |
+| 1 | 2 | 4 |
+| 4 (default) | 8 | 16 |
+| 5 | 8 | 16 |
+| 10 | 16 | 32 |
+| 20 | 30 | 64 |
+
+`MerchantOffer.buy_quantity_prices` defines these pack prices. For other counts,
+combine the largest configured packs first, then single items (6 arrows cost 10 Gold).
+The transaction service, total, bag capacity checks and purchase feedback use the
+same item count and price calculation. Other goods retain bundle-based quantities.
+
+Small/large Health Potions
 cost 25/50 and sell for 2/5, Stamina Potions cost 20/35 and sell for 2/5, and Dual
 Essence Potions cost 30/60 and sell for 3/6. These are base catalog prices; the
 existing restored merchant tent still discounts purchases by 10%.

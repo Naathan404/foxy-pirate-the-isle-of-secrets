@@ -11,6 +11,7 @@ signal biome_hovered(index: int)
 signal biome_pressed(index: int)
 signal back_pressed
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const QUEST_RING_RADIUS_CELLS := 0.55
 const QUEST_RING_PULSES_PER_SECOND := 0.8
@@ -558,14 +559,14 @@ func _draw_exits(
 		)
 		WorldMapArt.fill(self, arrow, _faded(destination.accent, alpha))
 		WorldMapArt.outline(self, arrow, _faded(ink_color, alpha), 2.0)
-		if not destination.display_name.is_empty():
+		if not TEXT.text(destination.display_name).is_empty():
 			var under := base + Vector2(0.0, exit_arrow_pixels * 1.7)
 			if forward.y != 0.0:
 				under = tip + forward * exit_arrow_pixels
 			# Keep the name inside the chart even for a door on its very edge.
 			under.x = clampf(under.x, EXIT_LABEL_HALF_PIXELS, size.x - EXIT_LABEL_HALF_PIXELS)
 			_draw_centered_text(
-				destination.display_name,
+				TEXT.text(destination.display_name),
 				under.x - EXIT_LABEL_HALF_PIXELS,
 				under.y,
 				EXIT_LABEL_HALF_PIXELS * 2.0,
@@ -839,7 +840,7 @@ func _sync_rooms(relayout_all: bool) -> void:
 	if error != OK:
 		push_error("WorldMapCanvas: cannot save %s (%s)." % [world_map.resource_path, error])
 		return
-	print("World map synced: %s" % world_map.resource_path)
+	print(TEXT.text("GAME_TEXT_0930") % world_map.resource_path)
 	for line: String in report:
 		print("  - " + line)
 	world_map.emit_changed()

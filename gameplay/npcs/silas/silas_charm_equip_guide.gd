@@ -35,7 +35,8 @@ func begin(actor: Player, source_room: BaseRoom, gift: CharmData) -> void:
 	_ui.starts_with_closed_eyes = false
 	_ui.watched_node = _player
 	add_child(_ui)
-	_ui.set_objective(OBJECTIVE_TITLE, OBJECTIVE_TEXT % _charm.display_name)
+	# Translated before formatting: the finished sentence is not a catalog key.
+	_ui.set_objective(OBJECTIVE_TITLE, tr(OBJECTIVE_TEXT) % tr(_charm.display_name))
 
 
 func _exit_tree() -> void:

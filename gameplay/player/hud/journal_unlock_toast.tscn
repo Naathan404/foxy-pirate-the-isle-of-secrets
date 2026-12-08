@@ -44,13 +44,13 @@ anchors_preset = 0
 offset_left = -426.0
 offset_top = 524.0
 offset_right = -56.0
-offset_bottom = 616.0
+offset_bottom = 640.0
 mouse_filter = 2
 
 [node name="Paper" type="TextureRect" parent="Banner" unique_id=1682104193]
 layout_mode = 0
 offset_right = 370.0
-offset_bottom = 92.0
+offset_bottom = 116.0
 mouse_filter = 2
 texture = ExtResource("3_paper")
 expand_mode = 1
@@ -168,6 +168,20 @@ theme_override_font_sizes/font_size = 13
 text = "Creature added to your Journal"
 vertical_alignment = 1
 
+[node name="ViewHint" type="RichTextLabel" parent="Banner"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 90.0
+offset_top = 85.0
+offset_right = 356.0
+offset_bottom = 107.0
+mouse_filter = 2
+theme_override_colors/default_color = Color(0.96, 0.89, 0.77, 1)
+theme_override_font_sizes/normal_font_size = 13
+bbcode_enabled = true
+scroll_active = false
+autowrap_mode = 0
+
 [node name="Sparkles" type="Control" parent="Banner" unique_id=1054279933]
 unique_name_in_owner = true
 anchors_preset = 0
@@ -187,9 +201,9 @@ stretch_mode = 5
 [node name="SparkRight" type="TextureRect" parent="Banner/Sparkles" unique_id=1354447363]
 layout_mode = 0
 offset_left = 348.0
-offset_top = 73.0
+offset_top = 97.0
 offset_right = 366.0
-offset_bottom = 90.0
+offset_bottom = 114.0
 mouse_filter = 2
 texture = ExtResource("9_spark")
 expand_mode = 1
@@ -209,9 +223,9 @@ stretch_mode = 5
 [node name="GlintBottom" type="TextureRect" parent="Banner/Sparkles" unique_id=999310487]
 layout_mode = 0
 offset_left = 70.0
-offset_top = 70.0
+offset_top = 94.0
 offset_right = 82.0
-offset_bottom = 82.0
+offset_bottom = 106.0
 mouse_filter = 2
 texture = ExtResource("10_glint")
 expand_mode = 1

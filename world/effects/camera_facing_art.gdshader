@@ -4,6 +4,7 @@ render_mode blend_mix, depth_draw_opaque, cull_disabled;
 uniform sampler2D sprite_texture : source_color, filter_linear_mipmap, repeat_disable;
 uniform bool billboard = false;
 uniform bool unshaded = false;
+uniform bool sort_at_foot = false;
 uniform vec3 foot_local = vec3(0.0);
 uniform float depth_offset_meters = 0.0;
 
@@ -25,6 +26,10 @@ void vertex() {
 		toward_camera = vec3(0.0, 0.0, 1.0);
 	}
 	upright_normal_view = (VIEW_MATRIX * vec4(normalize(toward_camera), 0.0)).xyz;
+	if (sort_at_foot) {
+		// Screen-parallel actors must sort as whole cards, not intersect an upright plane.
+		upright_normal_view = vec3(0.0, 0.0, 1.0);
+	}
 }
 
 void fragment() {
@@ -35,8 +40,7 @@ void fragment() {
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
 	NORMAL = vec3(0.0, 0.0, 1.0);
 
-	// Display the tilted card, but occlude at a vertical plane through its feet.
-	// This prevents tall cards from slicing actors standing beside or behind them.
+	// Use the selected depth plane through the feet: upright scenery or whole-card sorting.
 	bool orthographic = PROJECTION_MATRIX[3][3] > 0.5;
 	vec3 ray_origin = orthographic ? vec3(VERTEX.xy, 0.0) : vec3(0.0);
 	vec3 ray = orthographic ? vec3(0.0, 0.0, -1.0) : normalize(VERTEX);

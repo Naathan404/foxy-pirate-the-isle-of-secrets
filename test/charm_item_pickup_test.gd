@@ -2,6 +2,7 @@ extends SceneTree
 
 const PICKUP := preload("res://gameplay/inventory/item_pickup.tscn")
 const MATERIAL := preload("res://data/items/consumables/wooden_arrow.tres")
+const TEXT := preload("res://ui/localization/game_text.gd")
 var failures := 0
 
 
@@ -97,7 +98,7 @@ func run_tests() -> void:
 		)
 		check(high.is_equal_approx(crest_center), "Charm floats at the center of the card crest")
 		check(
-			presentation._name_label.text == item.charm.display_name,
+			presentation._name_label.text == TEXT.text(item.charm.display_name),
 			"Editable UI displays the Charm name"
 		)
 		check(
@@ -146,7 +147,7 @@ func run_tests() -> void:
 		)
 		check(inventory.count_item(StringName(item.item_id)) == 0, "Charm uses no inventory slot")
 		count += 1
-	check(count == 25, "All playable Charm items are covered")
+	check(count == 32, "All playable Charm items are covered")
 	var duplicate := PICKUP.instantiate() as ItemPickup
 	duplicate.item = load("res://data/items/charms/arrow_rain.tres")
 	holder.add_child(duplicate)

@@ -6,6 +6,7 @@ extends ScrollContainer
 ## An uncrafted blueprint shows base values; an owned weapon shows its active Forge. Stat
 ## names, icons and Forge field labels come from InventoryWeaponsTab so both screens agree.
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const STAT := InventoryWeaponsTab.Stat
 const PERCENT_SCALE := 100.0
@@ -41,16 +42,16 @@ func set_weapon(data: WeaponData, owned: WeaponInstance) -> void:
 	scroll_vertical = 0
 	_clear_forge_rows()
 	if data == null or data.normal_attack == null:
-		_description.text = "Select a weapon to view its details."
+		_description.text = TEXT.text("GAME_TEXT_0703")
 		for label: Label in _stat_values.values():
 			label.text = NO_VALUE
-		_forge_heading.text = "Forge"
-		_add_forge_row("No weapon selected.", 0.0)
+		_forge_heading.text = TEXT.text("GAME_TEXT_0380")
+		_add_forge_row(TEXT.text("GAME_TEXT_0549"), 0.0)
 		_set_skill(null)
 		return
 	var forge := owned.forge if owned != null else null
-	var text := data.description.strip_edges()
-	_description.text = text if not text.is_empty() else "No description yet."
+	var text := TEXT.text(data.description).strip_edges()
+	_description.text = (text if not text.is_empty() else TEXT.text("GAME_TEXT_0535"))
 	_set_stats(data, forge, owned)
 	_set_forge(data, forge, owned != null)
 	_set_skill(data.secondary_attack)
@@ -87,13 +88,16 @@ func _set_stats(data: WeaponData, forge: WeaponForge, owned: WeaponInstance) -> 
 		chaos_gain = owned.get_chaos_gain()
 	_stat_values[STAT.DAMAGE].text = InventoryMenuFormat.number(damage)
 	_stat_values[STAT.ATTACK_SPEED].text = (
-		InventoryMenuFormat.number(data.get_normal_attacks_per_second(forge)) + " / sec"
+		InventoryMenuFormat.number(data.get_normal_attacks_per_second(forge))
+		+ TEXT.text("GAME_TEXT_0014")
 	)
 	_stat_values[STAT.CRIT_RATE].text = (
 		InventoryMenuFormat.number(clampf(crit_rate, 0.0, 1.0) * PERCENT_SCALE) + "%"
 	)
 	_stat_values[STAT.CRIT_DAMAGE].text = "x" + InventoryMenuFormat.number(crit_damage)
-	_stat_values[STAT.CHAOS_GAIN].text = InventoryMenuFormat.number(chaos_gain) + " / hit"
+	_stat_values[STAT.CHAOS_GAIN].text = (
+		InventoryMenuFormat.number(chaos_gain) + TEXT.text("GAME_TEXT_0013")
+	)
 	_stat_values[STAT.RANGE].text = InventoryMenuFormat.number(reach)
 	_stat_values[STAT.KNOCKBACK].text = "x" + InventoryMenuFormat.number(knockback)
 	_stat_values[STAT.STAGGER].text = InventoryMenuFormat.number(stagger)
@@ -102,13 +106,13 @@ func _set_stats(data: WeaponData, forge: WeaponForge, owned: WeaponInstance) -> 
 func _set_forge(data: WeaponData, forge: WeaponForge, is_owned: bool) -> void:
 	_forge_heading.tooltip_text = ""
 	if forge == null:
-		_forge_heading.text = "Forge"
+		_forge_heading.text = TEXT.text("GAME_TEXT_0380")
 		_add_forge_row(
-			"No forge applied." if is_owned else "Craft the weapon before forging it.", 0.0
+			TEXT.text("GAME_TEXT_0539") if is_owned else TEXT.text("GAME_TEXT_0255"), 0.0
 		)
 		return
-	_forge_heading.text = "Forge  ·  " + forge.display_name
-	_forge_heading.tooltip_text = forge.description
+	_forge_heading.text = (TEXT.text("GAME_TEXT_0381") + TEXT.text(forge.display_name))
+	_forge_heading.tooltip_text = TEXT.text(forge.description)
 	var count := 0
 	for field: String in InventoryWeaponsTab.FORGE_FIELDS:
 		if not _forge_field_applies(field, data.normal_attack):
@@ -126,10 +130,12 @@ func _set_forge(data: WeaponData, forge: WeaponForge, is_owned: bool) -> void:
 		var benefit := value - neutral
 		if field in InventoryWeaponsTab.COST_FORGE_FIELDS:
 			benefit = -benefit
-		_add_forge_row("%s %s" % [effect, InventoryWeaponsTab.FORGE_FIELDS[field]], benefit)
+		_add_forge_row(
+			"%s %s" % [effect, TEXT.text(InventoryWeaponsTab.FORGE_FIELDS[field])], benefit
+		)
 		count += 1
 	if count == 0:
-		_add_forge_row("No stat changes.", 0.0)
+		_add_forge_row(TEXT.text("GAME_TEXT_0547"), 0.0)
 
 
 func _forge_field_applies(field: String, attack: AttackData) -> bool:
@@ -144,22 +150,30 @@ func _forge_field_applies(field: String, attack: AttackData) -> bool:
 func _set_skill(skill: AttackData) -> void:
 	if skill == null:
 		_skill_icon.texture = null
-		_skill_name.text = "No weapon skill"
+		_skill_name.text = TEXT.text("GAME_TEXT_0550")
 		_skill_meta.text = ""
 		_skill_description.text = ""
 		return
 	_skill_icon.texture = skill.skill_icon
-	_skill_name.text = skill.display_name if not skill.display_name.is_empty() else "Weapon Skill"
+	_skill_name.text = (
+		TEXT.text(skill.display_name)
+		if not TEXT.text(skill.display_name).is_empty()
+		else TEXT.text("GAME_TEXT_0919")
+	)
 	_skill_name.tooltip_text = _skill_name.text
-	var parts: PackedStringArray = ["Use: %s" % InventoryMenuFormat.action_key(skill_action)]
+	var parts: PackedStringArray = [
+		TEXT.text("GAME_TEXT_0909") % InventoryMenuFormat.action_key(skill_action)
+	]
 	if skill.hold_to_charge:
-		parts.append("Hold %ss" % InventoryMenuFormat.number(skill.charge_seconds))
+		parts.append(TEXT.text("GAME_TEXT_0431") % InventoryMenuFormat.number(skill.charge_seconds))
 	if skill.cooldown_seconds > 0.0:
-		parts.append("CD %ss" % InventoryMenuFormat.number(skill.cooldown_seconds))
+		parts.append(
+			TEXT.text("GAME_TEXT_0184") % InventoryMenuFormat.number(skill.cooldown_seconds)
+		)
 	if skill.stamina_cost > 0.0:
-		parts.append("%s SP" % InventoryMenuFormat.number(skill.stamina_cost))
+		parts.append(TEXT.text("GAME_TEXT_0033") % InventoryMenuFormat.number(skill.stamina_cost))
 	_skill_meta.text = "  ·  ".join(parts)
-	_skill_description.text = skill.description.strip_edges()
+	_skill_description.text = TEXT.text(skill.description).strip_edges()
 
 
 func _build_stat_rows() -> void:
