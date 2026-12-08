@@ -17,6 +17,8 @@ var _pico: Node3D
 var _ui: CanvasLayer
 var _owns_lock := false
 var _was_blocked := false
+var _visual_held := false
+var _visual_mode := Node.PROCESS_MODE_INHERIT
 
 
 func begin(session: Node, actor: Player, lost_gold: int, lost_scene: String) -> void:
@@ -30,6 +32,7 @@ func begin(session: Node, actor: Player, lost_gold: int, lost_scene: String) -> 
 	_was_blocked = actor.blocked
 	actor.hold_for_dialogue()
 	actor.blocked = true
+	_keep_player_animating()
 	_pico = PICO.instantiate()
 	_pico.process_mode = Node.PROCESS_MODE_ALWAYS
 	_pico.start_airborne = true
@@ -78,6 +81,17 @@ func _exit_tree() -> void:
 	_release_player()
 
 
+## The lesson pauses the game, which would freeze Foxy mid-pose; her idle keeps playing instead.
+func _keep_player_animating() -> void:
+	if not is_instance_valid(_player.visual):
+		return
+	_visual_held = true
+	_visual_mode = _player.visual.process_mode
+	_player.visual.process_mode = Node.PROCESS_MODE_ALWAYS
+	_player.visual.reset_animation_speed()
+	_player.play_directional_animation("idle")
+
+
 func _release_player() -> void:
 	if not _owns_lock:
 		return
@@ -85,5 +99,8 @@ func _release_player() -> void:
 	if is_instance_valid(_player):
 		_player.clear_gameplay_input()
 		_player.blocked = _was_blocked
+		if _visual_held and is_instance_valid(_player.visual):
+			_player.visual.process_mode = _visual_mode
+	_visual_held = false
 	if is_instance_valid(_session) and _session.state == _session.State.FACILITY_MENU:
 		_session.exit_facility_menu()

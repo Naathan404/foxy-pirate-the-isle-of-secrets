@@ -11,9 +11,6 @@ const WALK_SPEED_SCALE := 0.55
 const ARRIVAL_DISTANCE_METERS := 0.45
 const WALK_TIMEOUT_SECONDS := 20.0
 const FLIGHT_SECONDS := 2.0
-const ARRIVAL_OFFSET := Vector3(-12.0, 8.0, 4.0)
-const PERCH_OFFSET := Vector3(-2.4, 0.0, -0.8)
-const DEPARTURE_OFFSET := Vector3(14.0, 16.0, -24.0)
 const REMINDER_SECONDS := 20.0
 const GIFT_SECONDS := 0.65
 const GIFT_ARC_METERS := 2.0
@@ -117,11 +114,10 @@ func _begin() -> void:
 	_ui.watched_node = player
 	add_child(_ui)
 	_pico = pico_scene.instantiate()
-	_pico.start_airborne = true
+	_pico.set("start_airborne", true)
 	room.add_child(_pico)
-	_pico.global_position = player.global_position + ARRIVAL_OFFSET
 	_ui.speech_changed.connect(_pico.set_speaking)
-	_pico.fly_to(player.global_position + PERCH_OFFSET, FLIGHT_SECONDS)
+	_pico.arrive_beside(player.global_position, FLIGHT_SECONDS)
 	await _pico.landed
 	_pico.face_toward(player.global_position)
 	await _say(
@@ -167,8 +163,7 @@ func _begin() -> void:
 	_manager.set_story_flag(COMPLETED)
 	_restore_control()
 	_ui.hide()
-	_pico.fly_to(_pico.global_position + DEPARTURE_OFFSET, FLIGHT_SECONDS)
-	await _pico.landed
+	await _pico.depart_from(player.global_position, FLIGHT_SECONDS)
 	_pico.queue_free()
 	queue_free()
 

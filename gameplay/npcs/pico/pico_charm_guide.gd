@@ -8,9 +8,6 @@ const UI := preload("res://gameplay/npcs/pico/pico_tutorial_ui.gd")
 const TEXT := preload("res://ui/localization/game_text.gd")
 const COMPLETED := &"pico_charm_taught"
 const FLIGHT_SECONDS := 2.0
-const ARRIVAL_OFFSET := Vector3(-12.0, 8.0, 4.0)
-const PERCH_OFFSET := Vector3(-2.4, 0.0, -0.8)
-const DEPARTURE_OFFSET := Vector3(14.0, 16.0, -24.0)
 ## A breath between the end of the Charm presentation and Pico showing up.
 const SETTLE_SECONDS := 0.6
 const REMINDER_SECONDS := 18.0
@@ -106,6 +103,10 @@ func _begin() -> void:
 	_take_control()
 	await get_tree().create_timer(SETTLE_SECONDS, false).timeout
 	await _fly_in()
+	# The pickup greeting leads straight into the explanation below.
+	await _say(
+		PackedStringArray(["PICO_CHARM_GUIDE_005", "FOXY_TIDE_PICKUP_002", "PICO_TIDE_PICKUP_003"])
+	)
 	_equip_charm()
 	await _explain_grapple()
 	# Without the Charm on a key the post can never be hooked and the lesson would not end.
@@ -115,8 +116,7 @@ func _begin() -> void:
 	_manager.set_story_flag(COMPLETED)
 	_restore_control()
 	_ui.hide()
-	_pico.fly_to(_pico.global_position + DEPARTURE_OFFSET, FLIGHT_SECONDS)
-	await _pico.landed
+	await _pico.depart_from(player.global_position, FLIGHT_SECONDS)
 	_pico.queue_free()
 	queue_free()
 
@@ -138,11 +138,10 @@ func _fly_in() -> void:
 	_ui.watched_node = player
 	add_child(_ui)
 	_pico = pico_scene.instantiate()
-	_pico.start_airborne = true
+	_pico.set("start_airborne", true)
 	room.add_child(_pico)
-	_pico.global_position = player.global_position + ARRIVAL_OFFSET
 	_ui.speech_changed.connect(_pico.set_speaking)
-	_pico.fly_to(player.global_position + PERCH_OFFSET, FLIGHT_SECONDS)
+	_pico.arrive_beside(player.global_position, FLIGHT_SECONDS)
 	await _pico.landed
 	_pico.face_toward(player.global_position)
 
@@ -187,7 +186,7 @@ func _swap_into(socket_id: int) -> void:
 
 
 func _explain_grapple() -> void:
-	var lines := PackedStringArray(["PICO_CHARM_GUIDE_005"])
+	var lines := PackedStringArray()
 	if not _replaced_charm_name.is_empty():
 		lines.append(tr(REPLACED_TEXT) % TEXT.text(_replaced_charm_name))
 	lines.append("FOXY_NEW_C06_001")

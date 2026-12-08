@@ -371,7 +371,7 @@ thực hiện lại yêu cầu chuyển phòng.
 
 | Cảnh | Điều kiện |
 | --- | --- |
-| P05a / P05b | Trong phòng Silas: hết lời chào đầu rồi mới mở quầy; kết thúc lượt ghé quầy có giao dịch thành công |
+| P05a / P05b | Trong phòng Silas: hết lời chào đầu rồi mới mở quầy; sau lượt ghé đầu tiên, khi đã nhận quà Charm và xong hướng dẫn gắn |
 | P06 | Nghỉ ở lửa trại `room_05` sau khi xem bệ Ngọc Triều và trước khi mở cổng |
 | P08a / P08b | Trong ngục `room_33`: hết lời gặp đầu qua song sắt; hết lời cảm ơn sau khi giải cứu |
 | P09 | Đặt đủ năm Ngọc Triều và mở cổng ở `room_05` |

@@ -121,7 +121,7 @@ P09 và P10 có tùy chọn giữ phòng tới hết thoại, độc lập với
 | Cảnh | Bắt đầu khi | Vị trí |
 | --- | --- | --- |
 | P05a | Lần đầu nói chuyện với Silas xong; sau Pico mới mở quầy | Ngay phòng Silas |
-| P05b | Mua/bán thành công, đóng quầy và kết thúc lượt giao dịch | Ngay phòng Silas |
+| P05b | Lượt ghé đầu tiên: đóng quầy, nhận quà Charm và xong hướng dẫn gắn | Ngay phòng Silas |
 | P06 | Nghỉ khi đã thấy bệ Ngọc Triều nhưng chưa mở cổng | `room_05` |
 | P08a | Nói chuyện lần đầu với Tortuga qua song sắt xong | `room_33` |
 | P08b | Giải cứu và nghe lời cảm ơn của Tortuga xong | `room_33` |

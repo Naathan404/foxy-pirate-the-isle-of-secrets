@@ -96,13 +96,6 @@ offer_id = &"wooden_arrow"
 item = ExtResource("4_arrow")
 trade_amount = 4
 buy_price = 8
-buy_quantity_prices = Dictionary[int, int]({
-1: 2,
-4: 8,
-5: 8,
-10: 16,
-20: 30
-})
 
 [sub_resource type="Resource" id="Offer_shotgun_shell"]
 script = ExtResource("2_offer")
