@@ -1,12 +1,18 @@
 extends CanvasLayer
-## Tutorial reuses inventory fonts and the existing dialogue paper/nameplate.
+## Tutorial keeps its tracker and waking thoughts alongside the NPC dialogue layout.
 
 signal dialogue_finished
 signal speech_changed(active: bool)
 
 const TEXT_FORMAT := preload("res://gameplay/ui/dialogue_text_format.gd")
 const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
+const UI_FONTS := preload("res://ui/shared/ui_fonts.gd")
 const TRACKER_MARGIN_PIXELS := Vector2(18.0, 12.0)
+## Match pirate_dialogue_style.tres, including the nameplate above the paper.
+const DIALOGUE_SIZE_PIXELS := Vector2(900.0, 196.0)
+const DIALOGUE_BOTTOM_MARGIN_PIXELS := 22.0
+const NAMEPLATE_OFFSET_PIXELS := Vector2(24.0, -40.0)
+const CONTINUE_OFFSET_PIXELS := Vector2(-137.0, -44.0)
 const CONTINUE_ICON_SIZE_PIXELS := Vector2(104.0, 32.0)
 const CONTINUE_FADE_SECONDS := 0.6
 const CONTINUE_DIM_ALPHA := 0.55
@@ -339,37 +345,52 @@ func _tracker_paper() -> StyleBox:
 func _build_dialogue() -> void:
 	_dialogue = PanelContainer.new()
 	_root.add_child(_dialogue)
-	_dialogue.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	_dialogue.anchor_left = 0.16
-	_dialogue.anchor_right = 0.84
-	_dialogue.offset_top = -230.0
-	_dialogue.offset_bottom = -24.0
+	_dialogue.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_dialogue.offset_left = -DIALOGUE_SIZE_PIXELS.x / 2.0
+	_dialogue.offset_right = DIALOGUE_SIZE_PIXELS.x / 2.0
+	_dialogue.offset_top = -DIALOGUE_SIZE_PIXELS.y - DIALOGUE_BOTTOM_MARGIN_PIXELS
+	_dialogue.offset_bottom = -DIALOGUE_BOTTOM_MARGIN_PIXELS
 	_dialogue.add_theme_stylebox_override("panel", UI_STYLES.DIALOGUE_PAPER)
-	var column := VBoxContainer.new()
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_dialogue.add_child(column)
+	var content := Control.new()
+	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dialogue.add_child(content)
 	var name_panel := PanelContainer.new()
 	name_panel.add_theme_stylebox_override("panel", UI_STYLES.DIALOGUE_NAMEPLATE)
-	name_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	column.add_child(name_panel)
-	_speaker = _label(24)
+	content.add_child(name_panel)
+	name_panel.position = (
+		NAMEPLATE_OFFSET_PIXELS
+		- Vector2(
+			UI_STYLES.DIALOGUE_PAPER.content_margin_left,
+			UI_STYLES.DIALOGUE_PAPER.content_margin_top
+		)
+	)
+	_speaker = _label(30)
+	_speaker.add_theme_font_override("font", UI_FONTS.TITLE)
+	_speaker.add_theme_color_override("font_color", Color(0.98, 0.93, 0.86))
 	_speaker.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_speaker.text = "DIALOGUE_NAME_PICO"
 	name_panel.add_child(_speaker)
-	_body = _rich_label(24)
+	_body = _rich_label(26)
 	_dialogue_body = _body
-	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(_body)
-	var advance := HBoxContainer.new()
-	advance.alignment = BoxContainer.ALIGNMENT_END
-	column.add_child(advance)
+	_body.fit_content = false
+	for variation in ["normal", "bold", "italics", "bold_italics"]:
+		_body.add_theme_font_override(variation + "_font", UI_FONTS.BODY)
+		_body.add_theme_font_size_override(variation + "_font_size", 26)
+	_body.add_theme_color_override("default_color", Color(0.96, 0.89, 0.77))
+	content.add_child(_body)
+	_body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_continue_hint = TextureRect.new()
 	_continue_hint.texture = UI_STYLES.DIALOGUE_CONTINUE
 	_continue_hint.custom_minimum_size = CONTINUE_ICON_SIZE_PIXELS
 	_continue_hint.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_continue_hint.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_continue_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	advance.add_child(_continue_hint)
+	content.add_child(_continue_hint)
+	_continue_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_continue_hint.offset_left = CONTINUE_OFFSET_PIXELS.x
+	_continue_hint.offset_top = CONTINUE_OFFSET_PIXELS.y
+	_continue_hint.offset_right = CONTINUE_OFFSET_PIXELS.x + CONTINUE_ICON_SIZE_PIXELS.x
+	_continue_hint.offset_bottom = CONTINUE_OFFSET_PIXELS.y + CONTINUE_ICON_SIZE_PIXELS.y
 	var pulse := create_tween().set_loops().set_trans(Tween.TRANS_SINE)
 	pulse.set_ease(Tween.EASE_IN_OUT)
 	pulse.tween_property(_continue_hint, "modulate:a", CONTINUE_DIM_ALPHA, CONTINUE_FADE_SECONDS)

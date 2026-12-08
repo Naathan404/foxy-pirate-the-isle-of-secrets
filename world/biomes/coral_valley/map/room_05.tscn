@@ -32,6 +32,8 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/wood_log.tscn" id="wood_log"]
 
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/beach_coral_gum_pastel.tscn" id="coral_gum_pastel"]
+[ext_resource type="PackedScene" path="res://gameplay/npcs/pico/pico.tscn" id="story_pico"]
+[ext_resource type="Script" path="res://gameplay/npcs/pico/pico_story_meeting.gd" id="story_meeting"]
 
 [sub_resource type="Environment" id="Environment_1h5m5"]
 resource_local_to_scene = true
@@ -362,6 +364,16 @@ height_meters = 2.8
 footprint_meters = Vector2(2.8, 1.5)
 destinations = Array[ExtResource("building_type")]([ExtResource("hub_waystone")])
 return_to_hub = true
+
+[node name="PicoGateWarning" type="Node" parent="." node_paths=PackedStringArray("room", "seal")]
+editor_description = "Pico warns Foxy about Blubberbeard once the Pearl Gate opens."
+script = ExtResource("story_meeting")
+room = NodePath("..")
+pico_scene = ExtResource("story_pico")
+done_flag = &"pico_gate_warning_done"
+lines = PackedStringArray("PICO_GATE_001", "FOXY_GATE_001", "PICO_GATE_002", "PICO_GATE_003", "FOXY_GATE_002", "PICO_GATE_004", "PICO_GATE_005", "FOXY_GATE_003", "PICO_GATE_006", "FOXY_GATE_004", "PICO_GATE_007")
+seal = NodePath("../TidePearlGate")
+skip_after_boss = &"captain_blubberbeard"
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

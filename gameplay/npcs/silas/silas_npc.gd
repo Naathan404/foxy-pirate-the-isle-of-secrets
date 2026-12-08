@@ -21,6 +21,8 @@ const SHIPMENT_CHANNEL := &"shipment"
 const FAREWELL_CHANNEL := &"farewell"
 const RUMOR_TELLER := preload("res://gameplay/quests/story/rumor_teller.gd")
 const RUMOR_DIRECTORY := "res://dialog/npcs/silas/rumors"
+const CAPTAIN_ID := &"captain_blubberbeard"
+const CAPTAIN_TALK_FLAG := &"silas_heard_captain_fall"
 
 @export_group("Silas Merchant")
 @export var data: SilasNpcData
@@ -43,6 +45,8 @@ var _visit_new_shipment := false
 var _telling_rumor := ""
 ## The Charm Foxy picked as a gift this visit, until the equip lesson has started.
 var _welcome_charm: CharmData
+## This visit opens with the news about the captain.
+var _telling_captain := false
 @onready var spine_visual: SilasSpineVisual = $Visual
 
 
@@ -99,6 +103,7 @@ func _get_dialogue_preload_paths() -> Array[String]:
 		data.first_farewell_timeline,
 		data.welcome_charm_timeline,
 		data.welcome_charm_equip_timeline,
+		data.captain_fallen_timeline,
 	]
 	paths.append_array(data.returning_timelines)
 	paths.append_array(data.shipment_timelines)
@@ -172,6 +177,9 @@ func _on_interaction_requested(interactor: Player) -> void:
 			data.shipment_timelines if _visit_new_shipment else data.returning_timelines,
 			data.greeting_timeline
 		)
+	_telling_captain = not first_meeting and _owes_captain_talk()
+	if _telling_captain:
+		_pending_timeline = data.captain_fallen_timeline
 	_opening_player_was_blocked = interactor.blocked
 	interactor.blocked = true
 	_hold_player_idle(interactor)
@@ -217,6 +225,9 @@ func _on_dialogue_finished(interactor: Player) -> void:
 				progress.mark_met_silas()
 			_open_shop.call_deferred(interactor)
 		DialogueIntent.OPEN_RETURNING_SHOP:
+			if _telling_captain:
+				_telling_captain = false
+				get_node("/root/GameManager").set_story_flag(CAPTAIN_TALK_FLAG)
 			interaction_area.set_interaction_enabled(false)
 			_open_shop.call_deferred(interactor)
 		DialogueIntent.OFFER_WELCOME_CHARM:
@@ -244,6 +255,13 @@ func _handle_unavailable_dialogue(interactor: Player) -> void:
 		_open_shop(interactor)
 	else:
 		_begin_close()
+
+
+func _owes_captain_talk() -> bool:
+	var session := get_node("/root/GameManager")
+	if data.captain_fallen_timeline.is_empty() or session.has_story_flag(CAPTAIN_TALK_FLAG):
+		return false
+	return bool(session.boss_encounters.get(CAPTAIN_ID, {}).get("defeated", false))
 
 
 func _prepare_visit_stock(interactor: Player, progress: SilasProgressStore) -> void:

@@ -21,9 +21,10 @@ Game xóa sạch, và `GameManager.save_game` cập nhật bản ghi ngay trư�
 
 ## Giao diện
 
-- **HUD** (`quest_hud.gd`, góc trên phải, layer 11): mở 5 s khi có nhiệm vụ mới, nhiệm vụ xong,
-  thêm ngọc, sau rest / chết / tải save; rồi thu còn một dòng tên nhiệm vụ đang theo dõi. Ẩn khi
-  có thẻ thông báo, khung mục tiêu của Pico, hội thoại, menu.
+- **HUD** (`quest_hud.gd`, góc trên phải, layer 11): mở 9 s khi có nhiệm vụ mới, nhiệm vụ xong,
+  thêm ngọc, sau rest / chết / tải save (thẻ gồm mô tả và bước kế tiếp); rồi thu còn một dòng tên nhiệm vụ đang theo dõi.
+  Ẩn khi
+  có thẻ thông báo, khung mục tiêu của Pico, thanh máu boss, hội thoại, menu.
   Hover chuột lên thẻ để mở lại chi tiết mục tiêu đang theo dõi; giữ chi tiết trong lúc hover
   và thu gọn sau 5 s khi rời chuột. Không cần mở tab Voyage và không chặn input chuột chơi game.
 - **Tab Voyage** trong Inventory (`voyage_log_tab.gd`): Main, Side, Rumors, Completed; mô tả,
@@ -103,6 +104,8 @@ save: không đổi sau khi phát hành.
 | `main_return` | Xong `main_pearls` | Cổng mở |
 | `main_lair` | Cổng mở | Vào `08` |
 | `main_captain` | Vào `08` | Hạ Blubberbeard |
+| `main_homecoming` | Đã hạ Blubberbeard | Đã đặt Chìa khóa Thủy Triều vào Thạch bàn cổ đại |
+| `main_keys` | Đã đặt Chìa khóa Thủy Triều | Đã sửa đủ Trụ Lửa, Trụ Thảo Mộc, Trụ Gió |
 | `rumor_courage` / `deep` / `wit` / `wreckwash` / `forge` | Đã hiện `main_pearls` **và** vào `13`·`14` / `13` / `21` / `18` / `11`·`32`, hoặc nghe kể (`rumor_heard_<tên>`), hoặc đã lấy ngọc | Cờ ngọc tương ứng |
 | `tortuga_key` | `tortuga_cell_met` | Dọn raid `34` |
 | `tortuga_cell` | Đã gặp và có chìa | `tortuga_cell_freed` |

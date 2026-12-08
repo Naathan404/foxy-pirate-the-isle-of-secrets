@@ -3,4 +3,6 @@ foxy: You're locked in a cage and you're worried about my dagger? #id:dialogue_n
 master_tortuga: Blubberbeard needed a smith. Locked me up and put me to work. Still here. #id:dialogue_npcs_master_tortuga_cell_meeting_03
 master_tortuga: Tortuga. Blacksmith. This place could do with less rust. #id:dialogue_npcs_master_tortuga_cell_meeting_04
 foxy: Foxy. Let's get you somewhere with a better view. #id:dialogue_npcs_master_tortuga_cell_meeting_05
+foxy: How long have you been in there? #id:dialogue_npcs_master_tortuga_cell_meeting_07
+master_tortuga: Counted blades. Not days. #id:dialogue_npcs_master_tortuga_cell_meeting_08
 master_tortuga: Chief jailer's got the key. Slag yard, east. Leave the lock alone. Your dagger won't take it. #id:dialogue_npcs_master_tortuga_cell_meeting_06

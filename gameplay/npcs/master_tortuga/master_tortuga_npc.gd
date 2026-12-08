@@ -12,6 +12,16 @@ const FIRST_FORGE_FAREWELL := "res://dialog/npcs/master_tortuga/forge_farewell.d
 ## The first talk at the hub, after he has moved there.
 const HUB_MET_FLAG := &"tortuga_met_at_hub"
 const HUB_WELCOME_TIMELINE := "res://dialog/npcs/master_tortuga/hub_welcome.dtl"
+const CAPTAIN_ID := &"captain_blubberbeard"
+const CAPTAIN_TALK_FLAG := &"tortuga_heard_captain_fall"
+## Said once, on the first visit after Captain Blubberbeard has fallen.
+const CAPTAIN_FALLEN_TIMELINE := "res://dialog/npcs/master_tortuga/captain_fallen.dtl"
+## Later visits take turns between the shop greeting and these.
+const SMALL_TALK_TIMELINES: Array[String] = [
+	"res://dialog/npcs/master_tortuga/greeting_flaw.dtl",
+	"res://dialog/npcs/master_tortuga/greeting_legend.dtl",
+	"res://dialog/npcs/master_tortuga/greeting_sleep.dtl",
+]
 
 @export var data: NpcData
 @export_file("*.dtl") var farewell_timeline: String
@@ -24,6 +34,8 @@ const HUB_WELCOME_TIMELINE := "res://dialog/npcs/master_tortuga/hub_welcome.dtl"
 
 var _active_interactor: Player
 var _just_forged_first := false
+var _telling_captain := false
+var _visits := 0
 var _is_farewell_dialogue := false
 var _presentation := Presentation.FORGING
 var _exiting_tree := false
@@ -64,13 +76,16 @@ func get_npc_data() -> NpcData:
 
 
 func _get_dialogue_preload_paths() -> Array[String]:
-	return [
+	var paths: Array[String] = [
 		data.dialogue_timeline,
 		farewell_timeline,
 		FIRST_MEETING_TIMELINE,
 		FIRST_FORGE_FAREWELL,
 		HUB_WELCOME_TIMELINE,
+		CAPTAIN_FALLEN_TIMELINE,
 	]
+	paths.append_array(SMALL_TALK_TIMELINES)
+	return paths
 
 
 func _focus_dialogue_camera(interactor: Player) -> void:
@@ -131,6 +146,9 @@ func _on_dialogue_finished(interactor: Player) -> void:
 		return
 	if requires_recruitment:
 		GameManager.set_story_flag(HUB_MET_FLAG)
+	if _telling_captain:
+		_telling_captain = false
+		GameManager.set_story_flag(CAPTAIN_TALK_FLAG)
 	_active_interactor = interactor
 	interaction_area.set_interaction_enabled(false)
 	_open_panel.call_deferred(interactor)
@@ -141,7 +159,19 @@ func _greeting_timeline() -> String:
 		return FIRST_MEETING_TIMELINE
 	if requires_recruitment and not GameManager.has_story_flag(HUB_MET_FLAG):
 		return HUB_WELCOME_TIMELINE
-	return data.dialogue_timeline
+	_telling_captain = _owes_captain_talk()
+	if _telling_captain:
+		return CAPTAIN_FALLEN_TIMELINE
+	var pool: Array[String] = [data.dialogue_timeline]
+	pool.append_array(SMALL_TALK_TIMELINES)
+	_visits += 1
+	return pool[(_visits - 1) % pool.size()]
+
+
+func _owes_captain_talk() -> bool:
+	if GameManager.has_story_flag(CAPTAIN_TALK_FLAG):
+		return false
+	return bool(GameManager.boss_encounters.get(CAPTAIN_ID, {}).get("defeated", false))
 
 
 func _owes_first_forge() -> bool:

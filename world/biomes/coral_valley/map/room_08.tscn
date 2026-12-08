@@ -45,6 +45,8 @@
 [ext_resource type="Texture2D" uid="uid://478m52utxkq0" path="res://assets/sprites/biomes/coral_valley/props/beach_stone_1.png" id="tex_rock_1"]
 [ext_resource type="Texture2D" uid="uid://cq6xymhhukdf5" path="res://assets/sprites/biomes/coral_valley/props/beach_stone_3.png" id="tex_rock_2"]
 [ext_resource type="Texture2D" uid="uid://byj65ay5nx1u5" path="res://assets/sprites/biomes/coral_valley/props/beach_stone_2.png" id="tex_rock_3"]
+[ext_resource type="PackedScene" path="res://gameplay/npcs/pico/pico.tscn" id="story_pico"]
+[ext_resource type="Script" path="res://gameplay/npcs/pico/pico_victory_meeting.gd" id="victory_meeting"]
 
 [sub_resource type="Environment" id="Environment_d7l3p"]
 resource_local_to_scene = true
@@ -171,13 +173,15 @@ shader_parameter/corridor_darkness = 0.3
 
 [sub_resource type="QuadMesh" id="ArenaDarknessQuad"]
 
-[node name="room_08" unique_id=552203270 node_paths=PackedStringArray("boss", "encounter", "intro", "victory_campfire", "bridge_spans", "bridge_floor", "bridge_splash", "grapple_posts", "mood") instance=ExtResource("1_base")]
+[node name="room_08" unique_id=552203270 node_paths=PackedStringArray("boss", "encounter", "intro", "victory_campfire", "victory_rest_point", "victory_meeting", "bridge_spans", "bridge_floor", "bridge_splash", "grapple_posts", "mood") instance=ExtResource("1_base")]
 editor_description = "Boss arena (wonder room). The bridge breaks when the fight starts and never comes back; after the win the arena becomes a safe room (VictoryCamp campfire) and Foxy leaves with the Tide Grapple won in room_16 (posts on both sides of the gap). Nearing the captain plays a talk and his power-up; phase two brings a downpour with lightning and a grey sea (red during Sky Dive and Anchor Whirlwind); phase three plays a cutscene and turns the arena into a cursed tempest."
 script = ExtResource("arena_script")
 boss = NodePath("CaptainBlubberbeard")
 encounter = NodePath("BossEncounter")
 intro = NodePath("IntroCutscene")
 victory_campfire = NodePath("VictoryCamp")
+victory_rest_point = NodePath("VictoryCamp/Campfire/RestPoint")
+victory_meeting = NodePath("PicoVictoryMeeting")
 bridge_spans = [NodePath("Bridge/SpanWest"), NodePath("Bridge/SpanEast")]
 bridge_floor = NodePath("Environment/BaseGroundBridge/StaticBody3D/CollisionShape3D")
 bridge_splash = NodePath("Bridge/Splash")
@@ -1086,6 +1090,15 @@ crown = NodePath("../StormCrown")
 sun = NodePath("../General/DirectionalLight3D")
 ground = NodePath("../Environment/BaseGround/Sprite3D")
 darkness = NodePath("../ArenaDarkness")
+
+[node name="PicoVictoryMeeting" type="Node" parent="." node_paths=PackedStringArray("room")]
+editor_description = "Pico flies in after Foxy rests at the victory campfire."
+script = ExtResource("victory_meeting")
+room = NodePath("..")
+pico_scene = ExtResource("story_pico")
+done_flag = &"pico_victory_talk_done"
+lines = PackedStringArray("PICO_VICTORY_001", "FOXY_VICTORY_001", "FOXY_VICTORY_002", "PICO_VICTORY_002", "PICO_VICTORY_003", "FOXY_VICTORY_003", "PICO_VICTORY_004", "FOXY_VICTORY_004", "PICO_VICTORY_005", "PICO_VICTORY_006", "PICO_VICTORY_007", "FOXY_VICTORY_005", "PICO_VICTORY_008")
+settle_seconds = 1.2
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]
