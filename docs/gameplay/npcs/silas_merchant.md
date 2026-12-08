@@ -158,7 +158,7 @@ Silas is a stationary native giant hermit crab who escaped the Mist Curse throug
 His chest-shell contains salvage from dead pirates; he values paying customers over their
 uniform, allegiance or curses. Dialogue stays in English to match the current game UI.
 
-`silas_npc_data.tres` configures the first-meeting timeline and three pools: 12 returning
+`silas_npc_data.tres` configures the first-meeting timeline and three pools: 10 returning
 greetings, 3 fresh-shipment greetings and 6 farewells. The first meeting introduces Silas,
 his salvage trade and the suggestion to explore and check back. Returning lines cover the
 Mist Curse, his shell, dead pirates' Charms, gold and the changing stock. He never claims
