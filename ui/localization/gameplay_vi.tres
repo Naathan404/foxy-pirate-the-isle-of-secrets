@@ -2,6 +2,7 @@
 
 [resource]
 messages = {
+[&"", &"SAVE_DIFFICULTY_INVALID"]: [&"Độ khó trong bản lưu không hợp lệ."],
 [&"", &"materials"]: [&"nguyên liệu"],
 [&"", &"NPC_NOTE_SILAS_OLD_LEDGER_TITLE"]: [&"Sổ ghi chép cũ của Silas"],
 [&"", &"NPC_NOTE_SILAS_OLD_LEDGER_BODY"]: [&"Hôm nay lại có tàu cập bến.\n\nNhững vị khách mang theo nhiều món đồ mà mình chưa từng thấy. Họ kể đủ thứ chuyện về thế giới bên ngoài hòn đảo.\n\nBuôn bán với họ cũng thú vị thật.\n\n---\n\nMột thủy thủ đoàn vừa gặp bão. Họ chẳng còn đủ tiền mua tiếp tế.\n\nĐã cho họ mua chịu. Vị thuyền trưởng hứa sẽ thanh toán vào lần ghé đảo tiếp theo.\n\nHy vọng họ có một chuyến đi thuận lợi.\n\n---\n\nKhách đến ngày càng đông.\n\nNếu cứ thế này, chẳng bao lâu nữa mình sẽ dành dụm đủ vàng để sửa sang lại chỗ ở. Có lẽ nên mua một chiếc vỏ rộng hơn.\n\n---\n\nDạo gần đây, người ta thường xuyên tranh cãi về nơi linh thiêng.\n\nCó kẻ sẵn sàng trả gấp đôi chỉ để được chỉ đường đến đó trước những người khác.\n\nChẳng hiểu họ còn muốn gì nữa.\n\n---\n\nMàn sương xuất hiện.\n\nKhông còn tàu cập bến. Những vị khách quen cũng biến mất.\n\nVẫn còn nhiều khoản nợ chưa được thanh toán.\n\n---\n\nĐã tìm thấy vài món hàng của những vị khách cũ.\n\nKhông tìm thấy họ.\n\nCó thể đem bán lại.\n\n---\n\nChỗ cất vàng đã đầy.\n\nĐã vứt bỏ một số đồ đạc trong vỏ. Bây giờ có thể chứa thêm được một ít.\n\nKhông cần mua vỏ mới nữa.\n\n---\n\nĐã đếm lại toàn bộ số vàng.\n\nKhông thiếu một đồng nào.\n\nVẫn chưa đủ."],

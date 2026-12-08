@@ -56,6 +56,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		back_requested.emit()
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_refresh_heading()
+		if _question != Question.NONE:
+			_refresh_question()
+		_present()
+
+
 func is_open() -> bool:
 	return _active
 
@@ -73,7 +81,7 @@ func open(mode: Mode, saves: Array[SaveGameFile.ReadResult], delay_seconds: floa
 	_mode = mode
 	_unloadable.clear()
 	_status.text = ""
-	_heading.text = tr("MENU_CONTINUE_WHICH") if mode == Mode.CONTINUE else tr("MENU_NEW_WHERE")
+	_refresh_heading()
 	_active = true
 	show()
 	refresh(saves)
@@ -164,16 +172,24 @@ func _ask(question: Question, index: int) -> void:
 	_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
 	_question = question
 	_question_index = index
-	var number := _saves[index].slot_number
-	if question == Question.ERASE:
+	_refresh_question()
+	_present()
+	# The safe answer holds focus.
+	_cancel_button.grab_focus()
+
+
+func _refresh_heading() -> void:
+	_heading.text = tr("MENU_CONTINUE_WHICH") if _mode == Mode.CONTINUE else tr("MENU_NEW_WHERE")
+
+
+func _refresh_question() -> void:
+	var number := _saves[_question_index].slot_number
+	if _question == Question.ERASE:
 		_confirm_message.text = tr("MENU_ERASE_QUESTION") % number
 		_confirm_button.text = tr("MENU_ERASE")
 	else:
 		_confirm_message.text = (tr("MENU_OVERWRITE_QUESTION") % number)
 		_confirm_button.text = tr("MENU_START")
-	_present()
-	# The safe answer holds focus.
-	_cancel_button.grab_focus()
 
 
 func _on_confirmed() -> void:

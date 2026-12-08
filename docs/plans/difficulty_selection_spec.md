@@ -47,7 +47,8 @@ tỉ lệ rơi đồ hoặc giá cả.
 ## 3. Save
 
 - Thêm độ khó vào payload trong `gameplay/save/game_save_snapshot.gd`.
-- Tăng `VERSION` (đang là 5) và thêm bước `migrate()`: save cũ nhận `adventure`.
+- Dùng `VERSION = 7` (bản 6 đã gộp hai nhánh save v5) và thêm bước `migrate()`:
+  save v1–v6 nhận `adventure`, giữ nguyên migration Misty Swamp và death recovery.
 - `validate()` từ chối giá trị lạ theo đúng cách đang làm với dữ liệu sai.
 - `GameManager.reset_session()` đưa độ khó về mặc định, để save này không lây sang save khác.
 - **New Game:** áp dụng mức đã xác nhận sau khi reset phiên và trước khi tạo scene đầu tiên.

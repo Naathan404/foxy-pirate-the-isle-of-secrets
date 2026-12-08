@@ -8,6 +8,7 @@ enum Place { COVE, GROVE }
 enum Step { IDLE, REST, FOLLOW, GATHER, REPAIR, TOUR }
 
 const UI := preload("res://gameplay/npcs/pico/pico_tutorial_ui.gd")
+const INTRO_SKIP := preload("res://gameplay/npcs/pico/pico_intro_skip.gd")
 ## Set by Wreckwake Shore when Foxy leaves for the Cove.
 const INTRO_COMPLETED := &"pico_intro_completed"
 ## Set as the first rest starts, so the save it writes already counts the lesson.
@@ -106,6 +107,9 @@ const REMINDERS := {
 
 var step := Step.IDLE
 var _teaching := false
+var _skipping := false
+var _skip: Node
+var _teaching_before_skip := false
 var _follow_stop := -1
 ## Set once Pico has cheered the full set of materials, or when Foxy already held it.
 var _materials_announced := false
@@ -124,6 +128,7 @@ func _ready() -> void:
 		pico.queue_free()
 		queue_free()
 		return
+	add_to_group(&"skippable_tutorial")
 	var room := BaseRoom.find_room(self)
 	_player = room.get_node("Foxy") as Player
 	_inventory = _manager.inventory
@@ -163,6 +168,35 @@ func _process(delta: float) -> void:
 func _exit_tree() -> void:
 	if _teaching and is_instance_valid(_player):
 		_player.blocked = false
+
+
+func can_skip_tutorial() -> bool:
+	return not _skipping and not _manager.has_story_flag(COMPLETED)
+
+
+func skip_tutorial() -> bool:
+	if not can_skip_tutorial():
+		return false
+	_skipping = true
+	_teaching_before_skip = _teaching
+	_teaching = true
+	_skip = INTRO_SKIP.new()
+	_manager.add_child(_skip)
+	_skip.failed.connect(_restore_after_failed_skip)
+	if not _skip.request(_player, _manager):
+		_skip.queue_free()
+		_restore_after_failed_skip()
+		return false
+	_ui.hide()
+	set_process(false)
+	return true
+
+
+func _restore_after_failed_skip() -> void:
+	_skipping = false
+	_teaching = _teaching_before_skip
+	_ui.show()
+	set_process(true)
 
 
 func _resolve_step() -> Step:
@@ -404,7 +438,7 @@ func _has_materials() -> bool:
 
 
 func _on_story_flag_set(flag: StringName) -> void:
-	if flag != tide_pillar.flag or step == Step.TOUR or step == Step.IDLE:
+	if _skipping or flag != tide_pillar.flag or step == Step.TOUR or step == Step.IDLE:
 		return
 	step = Step.TOUR
 	# Paying the materials just looked like a return to gathering and lit the arrow again.

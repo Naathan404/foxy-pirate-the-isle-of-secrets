@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/main_menu/save_slot_card.gd" id="script"]
+[ext_resource type="Script" path="res://ui/shared/difficulty_badge.gd" id="difficulty"]
 
 [node name="SaveSlotCard" type="HBoxContainer"]
 custom_minimum_size = Vector2(0, 100)
@@ -43,13 +44,25 @@ mouse_filter = 2
 theme_override_constants/separation = -2
 alignment = 1
 
-[node name="Title" type="Label" parent="Select/Content/Copy"]
+[node name="Heading" type="HBoxContainer" parent="Select/Content/Copy"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Select/Content/Copy/Heading"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"NameLabel"
 theme_override_font_sizes/font_size = 24
 text = "Empty slot"
 text_overrun_behavior = 3
+
+[node name="Difficulty" type="Control" parent="Select/Content/Copy/Heading"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+script = ExtResource("difficulty")
 
 [node name="Detail" type="Label" parent="Select/Content/Copy"]
 unique_name_in_owner = true

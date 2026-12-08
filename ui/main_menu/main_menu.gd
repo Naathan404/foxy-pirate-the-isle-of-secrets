@@ -7,6 +7,7 @@ extends Control
 
 const SWEEP_PARAM := &"sweep"
 const MENU_TRANSLATIONS := preload("res://ui/localization/menu_translations.gd")
+const DIFFICULTY_PANEL := preload("res://ui/main_menu/difficulty_panel.gd")
 const HALF_RATIO := 0.5
 const EMBER_BAND_HEIGHT_PIXELS := 14.0
 const NO_SLOT := -1
@@ -61,6 +62,8 @@ var _has_valid_save: bool = false
 var _newest_save_scene := ""
 ## Slot the running Continue request is loading.
 var _loading_slot: int = NO_SLOT
+var _new_game_slot: int = NO_SLOT
+var _difficulty: DifficultyPanel
 var _ready_for_feedback: bool = false
 var _glint_clock: float = 0.0
 var _float_clock_seconds: float = 0.0
@@ -101,6 +104,11 @@ func _ready() -> void:
 	_save_slots.slot_chosen.connect(_on_slot_chosen)
 	_save_slots.erase_confirmed.connect(_on_erase_confirmed)
 	_save_slots.back_requested.connect(_close_save_slots)
+	_difficulty = DIFFICULTY_PANEL.new()
+	_difficulty.name = "DifficultyPanel"
+	add_child(_difficulty)
+	_difficulty.confirmed.connect(_on_difficulty_confirmed)
+	_difficulty.back_requested.connect(_back_from_difficulty)
 	_title_block.offset_transform_enabled = true
 	_title_block.offset_transform_pivot_ratio = Vector2(HALF_RATIO, 0.0)
 	for button: Button in _get_buttons():
@@ -356,19 +364,48 @@ func _move_title(
 
 func _on_slot_chosen(index: int) -> void:
 	var manager := get_node("/root/GameManager")
-	if _starting or not manager.select_save_slot(index):
+	if _starting or _difficulty.visible:
 		return
 	_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
 	var continuing := _save_slots.get_mode() == SaveSlotPanel.Mode.CONTINUE
+	if not continuing:
+		_new_game_slot = index
+		_save_slots.set_locked(true)
+		_save_slots.hide()
+		_difficulty.open()
+		return
+	if not manager.select_save_slot(index):
+		return
 	_begin_start(_save_slots.get_card(index).select_button)
 	if continuing:
 		_loading_slot = index
 		var error: Error = manager.load_saved_game()
 		if error != OK:
 			_show_load_failure(error)
-	elif not manager.start_new_game(gameplay_scene):
-		push_error("MainMenu: cannot start %s" % gameplay_scene)
+
+
+func _on_difficulty_confirmed(id: StringName) -> void:
+	var manager := get_node("/root/GameManager")
+	if _starting or not _difficulty.visible or not manager.select_save_slot(_new_game_slot):
+		return
+	_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
+	_difficulty.set_locked(true)
+	_begin_start(_difficulty.start_button)
+	if not manager.start_new_game(gameplay_scene, id):
+		_audio.play_menu_cue(_audio.MenuCue.ERROR)
 		_end_start()
+		_difficulty.set_locked(false)
+
+
+func _back_from_difficulty() -> void:
+	if _starting:
+		return
+	_audio.play_menu_cue(_audio.MenuCue.BACK)
+	_difficulty.hide()
+	_save_slots.show()
+	_save_slots.set_locked(false)
+	_save_slots.get_card(_new_game_slot).select_button.grab_focus()
+	_new_game_slot = NO_SLOT
 
 
 func _on_erase_confirmed(index: int) -> void:

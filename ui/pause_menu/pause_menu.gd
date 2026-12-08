@@ -41,6 +41,7 @@ var _tween: Tween
 @onready var _fix_buildings_button: Button = %FixBuildingsButton
 @onready var _skip_tutorial_button: Button = %SkipTutorialButton
 @onready var _settings: SettingsMenu = %SettingsMenu
+@onready var _difficulty: DifficultyBadge = %Difficulty
 
 
 func _ready() -> void:
@@ -120,6 +121,7 @@ func _open() -> bool:
 	_phase = Phase.OPENING
 	_skip_tutorial_button.visible = tutorial != null
 	_root.show()
+	_difficulty.show_difficulty(get_node("/root/GameManager").get_difficulty_id())
 	_set_buttons_disabled(true)
 	_set_ink_progress(INK_HIDDEN)
 	_slide.position.x = -slide_distance_pixels

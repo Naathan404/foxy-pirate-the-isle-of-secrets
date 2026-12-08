@@ -366,6 +366,7 @@ func receive_damage(damage: DamageContext) -> float:
 		if is_instance_valid(weapon_controller) and weapon_controller.is_attack_invulnerable():
 			return 0
 	var amount := damage.amount_hp
+	amount *= get_node("/root/GameManager").get_difficulty_profile().received_damage_multiplier
 	if is_instance_valid(weapon_controller):
 		if weapon_controller.has_method("modify_incoming_damage"):
 			amount = float(weapon_controller.call("modify_incoming_damage", amount, damage))

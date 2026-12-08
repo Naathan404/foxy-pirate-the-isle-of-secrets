@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://ui/shared/menu_compass.gd" id="7_compass"]
 [ext_resource type="PackedScene" path="res://ui/settings/settings_menu.tscn" id="8_settings"]
 [ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Weapons/Deco_2.png" id="9_deco"]
+[ext_resource type="Script" path="res://ui/shared/difficulty_badge.gd" id="difficulty"]
 
 [sub_resource type="ShaderMaterial" id="ink_material"]
 resource_local_to_scene = true
@@ -122,6 +123,19 @@ theme_type_variation = &"TitleLabel"
 theme_override_colors/font_color = Color(0.99, 0.89, 0.73, 1)
 theme_override_font_sizes/font_size = 67
 text = "Paused"
+
+[node name="Difficulty" type="Control" parent="Root/Slide/Page"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -74.0
+offset_top = 22.0
+offset_right = -24.0
+offset_bottom = 72.0
+grow_horizontal = 0
+script = ExtResource("difficulty")
+icon_size_pixels = 50.0
 
 [node name="Actions" type="VBoxContainer" parent="Root/Slide/Page/Content"]
 unique_name_in_owner = true

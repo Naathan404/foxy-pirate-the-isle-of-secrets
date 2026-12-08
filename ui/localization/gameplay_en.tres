@@ -2,6 +2,7 @@
 
 [resource]
 messages = {
+[&"", &"SAVE_DIFFICULTY_INVALID"]: [&"The save difficulty is invalid."],
 [&"", &"materials"]: [&"materials"],
 [&"", &"NPC_NOTE_SILAS_OLD_LEDGER_TITLE"]: [&"Silas's Old Ledger"],
 [&"", &"NPC_NOTE_SILAS_OLD_LEDGER_BODY"]: [&"Another ship docked today.\n\nThe visitors brought things I've never seen before. Told all sorts of stories about the world beyond the island.\n\nTrading with them is quite enjoyable.\n\n---\n\nA crew just came through a storm. Not enough money left for supplies.\n\nLet them buy on credit. Their captain promised to settle up next time they visit.\n\nHope they have a good voyage.\n\n---\n\nMore customers every day.\n\nAt this rate, I'll soon have enough gold to fix up my home. Perhaps I should buy a bigger shell.\n\n---\n\nPeople keep arguing over the sacred place lately.\n\nSome will pay double just to be shown the way before anyone else.\n\nWhat more could they want?\n\n---\n\nThe mist came.\n\nNo more ships. The regulars have vanished too.\n\nStill plenty of unpaid debts.\n\n---\n\nFound some goods belonging to old customers.\n\nDidn't find them.\n\nCould sell the goods on.\n\n---\n\nNo room left for gold.\n\nThrew out a few things from the shell. Can fit a little more now.\n\nNo need to buy a new shell.\n\n---\n\nCounted all the gold again.\n\nNot a coin missing.\n\nStill not enough."],

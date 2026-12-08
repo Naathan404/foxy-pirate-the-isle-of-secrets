@@ -316,7 +316,6 @@ sell_price = 5
 script = ExtResource("2_offer")
 offer_id = &"curse_stone"
 item = ExtResource("item_curse_stone")
-sell_price = 0
 
 [sub_resource type="Resource" id="Offer_gale_pace"]
 script = ExtResource("2_offer")

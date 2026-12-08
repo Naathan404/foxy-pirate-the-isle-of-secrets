@@ -22,6 +22,12 @@ const SPENT_SP_RATIO := 0.3
 const EARNED_GOLD := 250
 const SPAWN_TOLERANCE := 0.75
 const REPEAT_CYCLES := 3
+const DIFFICULTY_ROOM := "res://world/biomes/coral_valley/map/room_00.tscn"
+const CRAB := preload("res://gameplay/enemies/crab/crab.tscn")
+const ELITE_CRAB := preload("res://gameplay/enemies/crab/elite_crab.tscn")
+const BOSS := preload("res://gameplay/bosses/blubberbeard/blubberbeard.tscn")
+const DAMAGE_MULTIPLIERS := [0.6, 1.0, 1.4]
+const HEALTH_MULTIPLIERS := [0.75, 1.0, 1.2]
 
 var sandbox := SANDBOX.new()
 var failures := 0
@@ -33,6 +39,17 @@ func _initialize() -> void:
 
 func _run() -> void:
 	sandbox.setup(self, "flow")
+	if OS.get_cmdline_user_args().has("--difficulty-ui"):
+		await _capture_difficulty_ui()
+		_check(sandbox.teardown(), "UI preview keeps real saves untouched")
+		quit(1 if failures > 0 else 0)
+		return
+	if OS.get_cmdline_user_args().has("--difficulty-only"):
+		await _check_difficulty_modes()
+		_check(sandbox.teardown(), "difficulty checks keep real saves untouched")
+		print("Difficulty failures: ", failures)
+		quit(1 if failures > 0 else 0)
+		return
 	var menu := await _open_main_menu()
 	_check(_continue_button(menu).disabled, "no save: Continue is disabled")
 	await _dirty_previous_run()
@@ -40,14 +57,27 @@ func _run() -> void:
 	await sandbox.wait_transition()
 	_check(current_scene.scene_file_path == INTRO_SCENE, "New Game enters Pico's shore")
 	_check_fresh_run("New Game ignores the previous run")
-	# This suite exercises campfire persistence, not the interactive tutorial lessons.
-	_check(sandbox.manager.change_scene(HUB_SCENE), "enter the campfire fixture")
+	# Reach the campfire through the real skip button and its starter kit.
+	await sandbox.press_action(&"ui_cancel")
+	await sandbox.frames(50)
+	var intro_pause := sandbox.manager.player.find_child("PauseMenu", true, false) as PauseMenu
+	var skip_button := intro_pause.get_node("%SkipTutorialButton") as Button
+	_check(skip_button.visible and not skip_button.disabled, "shore offers tutorial skip")
+	skip_button.pressed.emit()
 	await sandbox.wait_transition()
-	sandbox.manager.player.hp.set_current_hp(sandbox.manager.player.hp.get_max_hp())
-	sandbox.manager.player.weapon_controller.grant_unforged_weapon(&"dagger")
+	_check(current_scene.scene_file_path == HUB_SCENE, "skip reaches the Cove")
+	_check(sandbox.manager.has_story_flag(&"pico_cove_completed"), "skip completes Cove lessons")
+	_check(sandbox.manager.has_story_flag(&"built.water_pillar"), "skip opens Coral Valley")
+	_check(sandbox.manager.inventory.count_item(&"healing_potion") == 1, "skip grants one potion")
+	_check(get_first_node_in_group(&"skippable_tutorial") == null, "skip stops the prologue")
+	_check(
+		sandbox.manager.room_states.rest_location == _hub_rest_point().get_location(),
+		"skip sets the real Cove campfire as checkpoint"
+	)
 	var starter: WeaponController = sandbox.manager.player.weapon_controller
 	_check(
-		starter.equip(starter.get_owned_weapons()[0]), "equip the tutorial reward in the fixture"
+		starter.equipped != null and starter.equipped.definition.weapon_id == &"dagger",
+		"skip equips the starter dagger"
 	)
 
 	await sandbox.frames(30)
@@ -140,6 +170,7 @@ func _run() -> void:
 	_check_fresh_run("New Game does not carry progress from a live Player")
 	_check(sandbox.read_slot_text() == slot_before, "live-player New Game keeps the save unchanged")
 
+	await _check_difficulty_modes()
 	_check(sandbox.teardown(), "real user saves are untouched")
 	print("Save/load flow failures: ", failures)
 	quit(1 if failures > 0 else 0)
@@ -151,6 +182,218 @@ func _open_main_menu() -> Control:
 	current_scene = menu
 	await sandbox.frames(3)
 	return menu
+
+
+func _check_difficulty_modes() -> void:
+	var manager := sandbox.manager
+	for index in DifficultyCatalog.IDS.size():
+		var id := DifficultyCatalog.IDS[index]
+		if not current_scene is MainMenu:
+			_check(manager.return_to_main_menu(), "open New Game difficulty flow")
+			await sandbox.wait_transition()
+		var menu := current_scene as MainMenu
+		menu.gameplay_scene = DIFFICULTY_ROOM
+		sandbox.new_game_from_menu(menu, index, id)
+		await sandbox.wait_transition()
+		_check(manager.get_difficulty_id() == id, "New Game applies mode after resetting")
+		var player: Player = manager.player
+		player.set_physics_process(false)
+		await _check_combat_multipliers(index, player)
+		player.hp.set_current_hp(player.hp.get_max_hp())
+		var rest: CampfireRestPoint = sandbox.find_rest_points(current_scene)[0]
+		_check(manager.save_game(rest) == OK, "save mode: " + String(id))
+		_check(manager.save_slot.read().payload.difficulty == String(id), "slot stores mode")
+		await _check_difficulty_back(index)
+	for index in DifficultyCatalog.IDS.size():
+		var id := DifficultyCatalog.IDS[index]
+		var file := manager.save_slots[index] as SaveGameFile
+		var before := FileAccess.get_file_as_string(file.path)
+		_check(manager.select_save_slot(index), "select Continue slot")
+		_check(manager.get_difficulty_id() == DifficultyCatalog.DEFAULT_ID, "viewing slot is inert")
+		var verify_before_ready := func(node: Node) -> void:
+			if node is Player:
+				_check(manager.get_difficulty_id() == id, "mode applied before Player enters tree")
+		node_added.connect(verify_before_ready)
+		_check(manager.load_saved_game() == OK, "Continue accepts difficulty save")
+		var error: Error = await manager.saved_game_loaded
+		node_added.disconnect(verify_before_ready)
+		_check(error == OK and manager.get_difficulty_id() == id, "Continue restores saved mode")
+		_check(FileAccess.get_file_as_string(file.path) == before, "Continue does not rewrite slot")
+		await _check_combat_multipliers(index, manager.player)
+		var pause := manager.player.get_node("PauseMenu") as PauseMenu
+		manager.player.blocked = false
+		pause._open()
+		_check(pause.get_node("%Difficulty")._id == id, "pause shows active save difficulty")
+		pause._finish_close()
+		# A different difficulty with an invalid rest target cannot replace the live run.
+		var payload: Dictionary = file.read().payload.duplicate(true)
+		payload.difficulty = "challenge" if id != &"challenge" else "relaxed"
+		payload.location.rest_point = "MissingCampfire"
+		var previous_gold: int = manager.gold_wallet.get_balance()
+		var old_scene := current_scene
+		_check(file.write(payload) == OK, "write isolated invalid target fixture")
+		_check(manager.load_saved_game() == OK, "invalid target starts validation")
+		error = await manager.saved_game_loaded
+		_check(error != OK and current_scene == old_scene, "failed Continue keeps room")
+		_check(manager.get_difficulty_id() == id, "failed Continue restores difficulty")
+		_check(manager.gold_wallet.get_balance() == previous_gold, "failed Continue keeps wallet")
+		var output := FileAccess.open(file.path, FileAccess.WRITE)
+		output.store_string(before)
+		output.close()
+		_check(manager.return_to_main_menu(), "return between difficulty slots")
+		await sandbox.wait_transition()
+		_check(manager.get_difficulty_id() == DifficultyCatalog.DEFAULT_ID, "menu resets mode")
+	_check(not manager.start_new_game(DIFFICULTY_ROOM, &"invalid"), "invalid New Game mode refused")
+
+
+## Optional rendered review of the real UI, with disposable saves only.
+func _capture_difficulty_ui() -> void:
+	MainMenuLanding._dismissed_this_run = true
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	DisplayServer.window_set_size(Vector2i(1280, 720))
+	var manager := sandbox.manager
+	for index in DifficultyCatalog.IDS.size():
+		manager.select_save_slot(index)
+		manager.start_new_game(DIFFICULTY_ROOM, DifficultyCatalog.IDS[index])
+		await sandbox.wait_transition()
+		manager.save_game(sandbox.find_rest_points(current_scene)[0])
+	var pause := manager.player.get_node("PauseMenu") as PauseMenu
+	for locale: String in ["vi", "en"]:
+		TranslationServer.set_locale(locale)
+		pause._open()
+		await create_timer(0.8, true).timeout
+		await _save_ui_preview("pause_" + locale)
+		pause._finish_close()
+	manager.return_to_main_menu()
+	await sandbox.wait_transition()
+	var menu := current_scene as MainMenu
+	(menu.get_node("%NewGameButton") as Button).pressed.emit()
+	var slots := menu.get_node("%SaveSlots") as SaveSlotPanel
+	for locale: String in ["vi", "en"]:
+		TranslationServer.set_locale(locale)
+		slots.refresh(
+			[
+				manager.save_slots[0].read(),
+				manager.save_slots[1].read(),
+				manager.save_slots[2].read()
+			]
+		)
+		await create_timer(1.0).timeout
+		await _save_ui_preview("slots_" + locale)
+	slots.get_card(0).select_button.pressed.emit()
+	await _save_ui_preview("overwrite")
+	(slots.get_node("%ConfirmButton") as Button).pressed.emit()
+	var panel := menu.get_node("DifficultyPanel") as DifficultyPanel
+	await sandbox.frames(2)
+	await sandbox.press_action(&"ui_up")
+	await sandbox.press_action(&"ui_accept")
+	_check(panel._selected == &"relaxed", "keyboard chooses difficulty")
+	panel._choose(&"adventure")
+	for locale: String in ["vi", "en"]:
+		TranslationServer.set_locale(locale)
+		await create_timer(0.3).timeout
+		await _save_ui_preview("selection_" + locale)
+	panel.back_requested.emit()
+	_check(slots.is_open(), "preview Back restores slot controls")
+
+
+func _save_ui_preview(name: String) -> void:
+	await RenderingServer.frame_post_draw
+	var image := root.get_texture().get_image()
+	var path := OS.get_environment("TEMP").path_join("foxy_difficulty_" + name + ".png")
+	_check(image.save_png(path) == OK, "captured UI: " + name)
+
+
+func _check_difficulty_back(index: int) -> void:
+	var manager := sandbox.manager
+	_check(manager.return_to_main_menu(), "open difficulty menu fixture")
+	await sandbox.wait_transition()
+	var menu := current_scene as MainMenu
+	var file := manager.save_slots[index] as SaveGameFile
+	var before := FileAccess.get_file_as_string(file.path)
+	(menu.get_node("%NewGameButton") as Button).pressed.emit()
+	var slots := menu.get_node("%SaveSlots") as SaveSlotPanel
+	slots.get_card(index).select_button.pressed.emit()
+	_check(not menu.get_node("DifficultyPanel").visible, "overwrite confirmation comes first")
+	(slots.get_node("%ConfirmButton") as Button).pressed.emit()
+	var panel := menu.get_node("DifficultyPanel") as DifficultyPanel
+	_check(panel.visible and panel._selected == &"adventure", "difficulty defaults to Adventure")
+	panel._choose(&"challenge")
+	_check(manager.get_difficulty_id() == &"adventure", "preview does not change session")
+	panel.back_requested.emit()
+	_check(
+		FileAccess.get_file_as_string(file.path) == before, "Back leaves save byte-for-byte intact"
+	)
+	_check(slots.is_open(), "Back returns to save slots")
+	for locale: String in ["vi", "en"]:
+		TranslationServer.set_locale(locale)
+		slots.refresh(
+			[
+				manager.save_slots[0].read(),
+				manager.save_slots[1].read(),
+				manager.save_slots[2].read()
+			]
+		)
+		var badge := slots.get_card(index).get_node("%Difficulty") as DifficultyBadge
+		_check(
+			badge.visible and badge._id == DifficultyCatalog.IDS[index],
+			"slot badge uses saved mode"
+		)
+		_check(not badge.tooltip_text.contains("DIFFICULTY_"), "badge is translated: " + locale)
+
+
+func _check_combat_multipliers(index: int, player: Player) -> void:
+	var damage_multiplier: float = DAMAGE_MULTIPLIERS[index]
+	var health_multiplier: float = HEALTH_MULTIPLIERS[index]
+	player.blocked = false
+	player.hp.set_current_hp(player.hp.get_max_hp())
+	player._post_hit_invulnerability_remaining = 0.0
+	_check(is_equal_approx(player.take_damage(1.0), damage_multiplier), "trap damage scales once")
+	var poison := DamageContext.new()
+	poison.tag = &"poison"
+	poison.amount_hp = 0.25
+	_check(
+		is_equal_approx(player.receive_damage(poison), 0.25 * damage_multiplier),
+		"poison damage scales once despite post-hit invulnerability"
+	)
+	player.hp.set_current_hp(player.hp.get_max_hp())
+	player.falling_into_void = true
+	var before := player.hp.get_current_hp()
+	player.finish_void_fall(player.global_position, 1.0)
+	_check(is_equal_approx(before - player.hp.get_current_hp(), 1.0), "void cost stays fixed")
+	for scene: PackedScene in [CRAB, ELITE_CRAB]:
+		var enemy := scene.instantiate() as EnemyBase
+		var base_hp := enemy.data.max_hp
+		enemy.position = Vector3(100.0, 0.0, 100.0)
+		current_scene.add_child(enemy)
+		enemy.set_physics_process(false)
+		_check(
+			is_equal_approx(enemy.hp.get_max_hp(), base_hp * health_multiplier),
+			"spawn HP scales once"
+		)
+		_check(is_equal_approx(enemy.data.max_hp, base_hp), "shared EnemyData stays unchanged")
+		await process_frame
+		enemy.queue_free()
+	var boss := BOSS.instantiate() as BossBase
+	boss.activation_enabled = false
+	boss.position = Vector3(120.0, 0.0, 120.0)
+	current_scene.add_child(boss)
+	boss.set_physics_process(false)
+	_check(
+		is_equal_approx(boss.hp.get_max_hp(), boss.boss_data.max_hp * health_multiplier),
+		"boss HP scales once"
+	)
+	var phase := boss.boss_data.phases[1]
+	boss.hp.take_damage(boss.hp.get_max_hp() * (1.0 - phase.hp_threshold) - 0.01)
+	_check(boss.phase_index == 0, "boss stays in phase above scaled threshold")
+	boss.hp.take_damage(0.02)
+	_check(boss.phase_index == 1, "boss changes phase at scaled threshold")
+	_check(boss.debug_trigger_phase(2), "debug phase uses scaled maximum")
+	var bar := boss.get_node("BossHealthUI/Root/Bar") as ProgressBar
+	_check(is_equal_approx(bar.max_value, boss.hp.get_max_hp()), "boss HUD uses actual maximum")
+	await process_frame
+	boss.queue_free()
+	await process_frame
 
 
 ## Progress left in memory and in the merchant/note files by an earlier run.
@@ -247,7 +490,9 @@ func _continue_from_menu(expected: Dictionary, label: String) -> void:
 	var menu := current_scene
 	_check(not _continue_button(menu).disabled, label + ": Continue is enabled")
 	_check(
-		String(menu.get_node("%SaveStatus").text).begins_with("Slot 1"),
+		String(menu.get_node("%SaveStatus").text).begins_with(
+			tr("MENU_SAVE_SUMMARY").get_slice("%d", 0) + "1"
+		),
 		label + ": menu names the save slot"
 	)
 	sandbox.continue_from_menu(menu)

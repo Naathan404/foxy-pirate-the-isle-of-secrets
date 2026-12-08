@@ -131,7 +131,6 @@ destructible_drop_chance_cap = 0.03
 open_exits = 10
 right_destination_scene = "res://world/biomes/coral_valley/map/room_00.tscn"
 left_destination_scene = "res://world/biomes/misty_swamp/map/room_00.tscn"
-left_destination_trigger_id = &"right"
 metadata/room_role = "Checkpoint"
 
 [node name="DirectionalLight3D" parent="General" parent_id_path=PackedInt32Array(461960862) index="1" unique_id=1545493744]
@@ -179,26 +178,28 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.7, 0)
 [node name="LeftPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="3" unique_id=192273160]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63, 0, 0)
 
-[node name="Sprite3D" parent="Exits/LeftPath" index="0"]
+[node name="Sprite3D" parent="Exits/LeftPath" index="0" unique_id=1887481611]
 visible = false
 
-[node name="StaticBody3D" parent="Exits/LeftPath" index="1"]
+[node name="StaticBody3D" parent="Exits/LeftPath" index="1" unique_id=2124921856]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="CollisionShape3D" parent="Exits/LeftPath/StaticBody3D" index="0"]
+[node name="CollisionShape3D" parent="Exits/LeftPath/StaticBody3D" index="0" unique_id=1059153531]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 shape = SubResource("BoxShape3D_coral_floor")
 
-[node name="CollisionShape3D2" parent="Exits/LeftPath/StaticBody3D" index="1"]
+[node name="CollisionShape3D2" parent="Exits/LeftPath/StaticBody3D" index="1" unique_id=2046027508]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 shape = SubResource("BoxShape3D_coral_floor")
 
-[node name="SceneChangeTrigger" parent="Exits/LeftPath" index="2"]
+[node name="SceneChangeTrigger" parent="Exits/LeftPath" index="2" unique_id=219025603]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, 0)
 collision_mask = 0
 trigger_id = &"left"
+destination_scene = "res://world/biomes/misty_swamp/map/room_00.tscn"
+destination_trigger_id = &"right"
 
-[node name="CollisionShape3D" parent="Exits/LeftPath/SceneChangeTrigger" index="0"]
+[node name="CollisionShape3D" parent="Exits/LeftPath/SceneChangeTrigger" index="0" unique_id=482012259]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 shape = SubResource("BoxShape3D_coral_trigger")
 
@@ -326,7 +327,6 @@ footprint_meters = Vector2(2, 1.3)
 [node name="LavaGate" parent="Landmarks" index="4" unique_id=242201260 instance=ExtResource("gate")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -63)
 pillar = ExtResource("fire_pillar")
-mist_front_meters = 6.0
 trigger_id = &"gate_lava"
 destination_scene = "res://world/biomes/lava/map/checkpoint.tscn"
 destination_trigger_id = &"down"
