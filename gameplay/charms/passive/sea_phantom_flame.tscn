@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/charms/passive/sea_phantom_flame.gd" id="1"]
+[ext_resource type="Shader" path="res://gameplay/charms/passive/sea_phantom_flame.gdshader" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/weather/ember_spark.png" id="3"]
+
+[sub_resource type="ShaderMaterial" id="FlameMaterial"]
+render_priority = 1
+shader = ExtResource("2")
+
+[sub_resource type="QuadMesh" id="FlameQuad"]
+size = Vector2(2.5, 1.4)
+center_offset = Vector3(-0.475, 0, 0)
+
+[sub_resource type="Gradient" id="EmberColors"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(0.79, 1, 0.93, 0.95, 0.14, 0.91, 0.83, 0.8, 0, 0.55, 0.72, 0)
+
+[sub_resource type="StandardMaterial3D" id="EmberMaterial"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("3")
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="EmberQuad"]
+material = SubResource("EmberMaterial")
+size = Vector2(0.18, 0.18)
+
+[node name="SeaPhantomFlame" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Flame" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+material_override = SubResource("FlameMaterial")
+mesh = SubResource("FlameQuad")
+
+[node name="Embers" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+amount = 28
+lifetime = 0.32
+randomness = 0.45
+local_coords = false
+emission_shape = 1
+emission_sphere_radius = 0.13
+direction = Vector3(0, 1, 0)
+spread = 70.0
+gravity = Vector3(0, 0.55, 0)
+initial_velocity_min = 0.35
+initial_velocity_max = 1.0
+scale_amount_min = 0.45
+scale_amount_max = 1.3
+color_ramp = SubResource("EmberColors")
+mesh = SubResource("EmberQuad")
