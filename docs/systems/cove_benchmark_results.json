@@ -1,0 +1,410 @@
+{
+  "renderer": "Compatibility/OpenGL",
+  "gpu": "AMD Radeon 780M",
+  "warmup_seconds_per_position": 4,
+  "sample_seconds_per_position": 8,
+  "before_commit": "7141233c",
+  "after_commit": "3bcb546e",
+  "runs": [
+    {
+      "before": false,
+      "resolution": "(1280, 720)",
+      "results": [
+        {
+          "draw_calls": {
+            "mean": 85.1018600531444,
+            "p50": 85.0,
+            "p95": 86.0,
+            "samples": 1129
+          },
+          "fading": 0,
+          "frame_ms": {
+            "mean": 7.08875819309123,
+            "p50": 6.403,
+            "p95": 12.2,
+            "samples": 1129
+          },
+          "position": "(0.0, 0.2, 0.0)",
+          "scenery_ms": {
+            "mean": 0.547394154118689,
+            "p50": 0.531,
+            "p95": 0.774,
+            "samples": 1129
+          },
+          "sprites": 99
+        },
+        {
+          "draw_calls": {
+            "mean": 88.0,
+            "p50": 88.0,
+            "p95": 88.0,
+            "samples": 777
+          },
+          "fading": 0,
+          "frame_ms": {
+            "mean": 10.3035572715573,
+            "p50": 8.054,
+            "p95": 21.21,
+            "samples": 777
+          },
+          "position": "(10.0, 0.2, -10.0)",
+          "scenery_ms": {
+            "mean": 0.601117117117117,
+            "p50": 0.581,
+            "p95": 0.833,
+            "samples": 777
+          },
+          "sprites": 99
+        },
+        {
+          "draw_calls": {
+            "mean": 88.1459143968872,
+            "p50": 88.0,
+            "p95": 90.0,
+            "samples": 1028
+          },
+          "fading": 0,
+          "frame_ms": {
+            "mean": 7.78133657587548,
+            "p50": 7.061,
+            "p95": 13.213,
+            "samples": 1028
+          },
+          "position": "(32.0, 0.2, 0.0)",
+          "scenery_ms": {
+            "mean": 0.540867704280155,
+            "p50": 0.51,
+            "p95": 0.771,
+            "samples": 1028
+          },
+          "sprites": 99
+        },
+        {
+          "draw_calls": {
+            "mean": 94.2231503579952,
+            "p50": 94.0,
+            "p95": 96.0,
+            "samples": 838
+          },
+          "fading": 1,
+          "frame_ms": {
+            "mean": 9.54990572792363,
+            "p50": 8.77,
+            "p95": 15.758,
+            "samples": 838
+          },
+          "position": "(-5.91, 0.2, 24.16)",
+          "scenery_ms": {
+            "mean": 0.701642004773269,
+            "p50": 0.671,
+            "p95": 0.999,
+            "samples": 838
+          },
+          "sprites": 99
+        }
+      ],
+      "saves_untouched": true,
+      "run": "after1"
+    },
+    {
+      "before": true,
+      "resolution": "(1280, 720)",
+      "results": [
+        {
+          "draw_calls": {
+            "mean": 85.8967527060783,
+            "p50": 86.0,
+            "p95": 88.0,
+            "samples": 1201
+          },
+          "fading": 0,
+          "frame_ms": {
+            "mean": 6.65982348043298,
+            "p50": 5.996,
+            "p95": 11.557,
+            "samples": 1201
+          },
+          "position": "(0.0, 0.2, 0.0)",
+          "scenery_ms": {
+            "mean": 0.532170691090758,
+            "p50": 0.523,
+            "p95": 0.701,
+            "samples": 1201
+          },
+          "sprites": 99
+        },
+        {
+          "draw_calls": {
+            "mean": 88.3136403127715,
+            "p50": 88.0,
+            "p95": 89.0,
+            "samples": 1151
+          },
+          "fading": 0,
+          "frame_ms": {
+            "mean": 6.95180625543007,
+            "p50": 6.456,
+            "p95": 11.774,
+            "samples": 1151
+          },
+          "position": "(10.0, 0.2, -10.0)",
+          "scenery_ms": {
+            "mean": 0.541118158123371,
+            "p50": 0.534,
+            "p95": 0.699,
+            "samples": 1151
+          },
+          "sprites": 99
+        },
+        {
+          "draw_calls": {
+            "mean": 88.0,
+            "p50": 88.0,
+            "p95": 88.0,
+            "samples": 1148
+          },
+          "fading": 0,
+          "frame_ms": {
+            "mean": 6.97100522648084,
+            "p50": 6.366,
+            "p95": 11.786,
+            "samples": 1148
+          },
+          "position": "(32.0, 0.2, 0.0)",
+          "scenery_ms": {
+            "mean": 0.524198606271777,
+            "p50": 0.513,
+            "p95": 0.671,
+            "samples": 1148
+          },
+          "sprites": 99
+        },
+        {
+          "draw_calls": {
+            "mean": 93.261673151751,
+            "p50": 93.0,
+            "p95": 95.0,
+            "samples": 1028
+          },
+          "fading": 1,
+          "frame_ms": {
+            "mean": 7.78719747081712,
+            "p50": 7.188,
+            "p95": 12.896,
+            "samples": 1028
+          },
+          "position": "(-5.91, 0.2, 24.16)",
+          "scenery_ms": {
+            "mean": 0.645354085603113,
+            "p50": 0.634,
+            "p95": 0.855,
+            "samples": 1028
+          },
+          "sprites": 99
+        }
+      ],
+      "saves_untouched": true,
+      "run": "before2"
+    },
+    {
+      "before": false,
+      "resolution": "(1280, 720)",
+      "results": [
+        {
+          "draw_calls": {
+            "mean": 85.0421686746988,
+            "p50": 84.0,
+            "p95": 87.0,
+            "samples": 830
+          },
+          "fading": 0,
+          "frame_ms": {
+            "mean": 9.64746867469879,
+            "p50": 8.422,
+            "p95": 17.419,
+            "samples": 830
+          },
+          "position": "(0.0, 0.2, 0.0)",
+          "scenery_ms": {
+            "mean": 0.62259156626506,
+            "p50": 0.571,
+            "p95": 0.937,
+            "samples": 830
+          },
+          "sprites": 99
+        },
+        {
+          "draw_calls": {
+            "mean": 88.0,
+            "p50": 88.0,
+            "p95": 88.0,
+            "samples": 670
+          },
+          "fading": 0,
+          "frame_ms": {
+            "mean": 11.9421462686567,
+            "p50": 10.847,
+            "p95": 20.768,
+            "samples": 670
+          },
+          "position": "(10.0, 0.2, -10.0)",
+          "scenery_ms": {
+            "mean": 0.775767164179105,
+            "p50": 0.703,
+            "p95": 1.351,
+            "samples": 670
+          },
+          "sprites": 99
+        },
+        {
+          "draw_calls": {
+            "mean": 88.0,
+            "p50": 88.0,
+            "p95": 88.0,
+            "samples": 725
+          },
+          "fading": 0,
+          "frame_ms": {
+            "mean": 11.0335462068966,
+            "p50": 9.645,
+            "p95": 19.87,
+            "samples": 725
+          },
+          "position": "(32.0, 0.2, 0.0)",
+          "scenery_ms": {
+            "mean": 0.610575172413793,
+            "p50": 0.562,
+            "p95": 0.908,
+            "samples": 725
+          },
+          "sprites": 99
+        },
+        {
+          "draw_calls": {
+            "mean": 93.1725394896719,
+            "p50": 93.0,
+            "p95": 94.0,
+            "samples": 823
+          },
+          "fading": 1,
+          "frame_ms": {
+            "mean": 9.71943620899149,
+            "p50": 8.789,
+            "p95": 16.094,
+            "samples": 823
+          },
+          "position": "(-5.91, 0.2, 24.16)",
+          "scenery_ms": {
+            "mean": 0.699753341433778,
+            "p50": 0.663,
+            "p95": 0.989,
+            "samples": 823
+          },
+          "sprites": 99
+        }
+      ],
+      "saves_untouched": true,
+      "run": "after2"
+    },
+    {
+      "before": true,
+      "resolution": "(1280, 720)",
+      "results": [
+        {
+          "draw_calls": {
+            "mean": 85.5635103926097,
+            "p50": 86.0,
+            "p95": 87.0,
+            "samples": 866
+          },
+          "fading": 0,
+          "frame_ms": {
+            "mean": 9.23655311778291,
+            "p50": 8.396,
+            "p95": 15.601,
+            "samples": 866
+          },
+          "position": "(0.0, 0.2, 0.0)",
+          "scenery_ms": {
+            "mean": 0.595926096997691,
+            "p50": 0.549,
+            "p95": 0.91,
+            "samples": 866
+          },
+          "sprites": 99
+        },
+        {
+          "draw_calls": {
+            "mean": 88.0,
+            "p50": 88.0,
+            "p95": 88.0,
+            "samples": 1144
+          },
+          "fading": 0,
+          "frame_ms": {
+            "mean": 6.99280594405595,
+            "p50": 6.579,
+            "p95": 11.193,
+            "samples": 1144
+          },
+          "position": "(10.0, 0.2, -10.0)",
+          "scenery_ms": {
+            "mean": 0.539690559440559,
+            "p50": 0.526,
+            "p95": 0.715,
+            "samples": 1144
+          },
+          "sprites": 99
+        },
+        {
+          "draw_calls": {
+            "mean": 88.0246062992126,
+            "p50": 88.0,
+            "p95": 88.0,
+            "samples": 1016
+          },
+          "fading": 0,
+          "frame_ms": {
+            "mean": 7.88032972440945,
+            "p50": 7.03,
+            "p95": 13.464,
+            "samples": 1016
+          },
+          "position": "(32.0, 0.2, 0.0)",
+          "scenery_ms": {
+            "mean": 0.548045275590551,
+            "p50": 0.516,
+            "p95": 0.787,
+            "samples": 1016
+          },
+          "sprites": 99
+        },
+        {
+          "draw_calls": {
+            "mean": 93.2644295302013,
+            "p50": 93.0,
+            "p95": 94.0,
+            "samples": 745
+          },
+          "fading": 1,
+          "frame_ms": {
+            "mean": 10.7728510067114,
+            "p50": 9.437,
+            "p95": 19.269,
+            "samples": 745
+          },
+          "position": "(-5.91, 0.2, 24.16)",
+          "scenery_ms": {
+            "mean": 0.706628187919463,
+            "p50": 0.664,
+            "p95": 1.019,
+            "samples": 745
+          },
+          "sprites": 99
+        }
+      ],
+      "saves_untouched": true,
+      "run": "before3"
+    }
+  ]
+}
