@@ -2748,6 +2748,24 @@ messages = {
 [&"", &"CHARM_OWNED_LABEL"]: [&"Sở hữu"],
 [&"", &"NPC_NOTE_PICO_CAPTAIN_LOG_BODY"]: [&"Hôm nay lại có thêm một thành viên gia nhập thủy thủ đoàn.\n\nTên ngốc ấy chẳng biết gì về biển cả, đến thắt dây thừng cũng không xong. Vậy mà cứ khăng khăng muốn trở thành một hải tặc vĩ đại.\n\nHa ha! Xem ra ta còn nhiều thứ phải dạy hắn.\n\n---\n\nChúng ta đã tìm thấy hòn đảo được nhắc đến trong những câu chuyện truyền miệng.\n\nNghe nói nơi này có thể ban điều ước.\n\nTa đã hỏi cả đoàn xem họ muốn ước điều gì. Có tên muốn vàng, có tên muốn một con tàu lớn hơn, lại có tên chỉ muốn một bữa ăn ngon.\n\nCòn ta thì chưa nghĩ ra.\n\nCó lẽ cứ tiếp tục lênh đênh cùng lũ ngốc này cũng đủ rồi.\n\n---\n\nMọi chuyện trên đảo đang trở nên tồi tệ.\n\nNhững thủy thủ từng ngồi uống rượu cùng nhau giờ lại rút kiếm chĩa vào nhau.\n\nTa đã ra lệnh cho cả đoàn chuẩn bị rời đảo vào sáng mai.\n\nChúng ta không cần bất cứ điều ước nào nữa.\n\n---\n\nTa không tìm thấy họ.\n\nĐã quay lại con tàu, bờ biển và tất cả những nơi chúng ta từng ghé qua.\n\nKhông có ai trả lời.\n\nMột thuyền trưởng không được phép bỏ lại thủy thủ đoàn của mình.\n\nPhải tiếp tục tìm.\n\n---\n\nHôm nay ta lại trở về bờ biển.\n\nVẫn không có con tàu nào cập bến.\n\nTa đã thử kể lại câu chuyện về thùng cá và lũ chim biển. Ngày trước, lần nào kể đến đoạn đó cả bọn cũng cười.\n\nLần này chẳng có ai cười cả.\n\n---\n\nKhông nhớ đã bao lâu rồi.\n\nChỉ mong có ai đó đến đây.\n\nBất kỳ ai cũng được."],
 [&"", &"NPC_NOTE_PICO_CAPTAIN_LOG_TITLE"]: [&"Nhật ký thuyền trưởng Pico"],
+[&"", &"NPC_NOTE_MADAME_CROAK_FORMULAS_BODY"]: [&"Rêu đầm lầy trộn nước mưa, thử thì thấy ngứa. Chưa rõ vì rêu hay vì nước. Thử lại.
+
+---
+
+Lần này thêm hoa sen sương. Không ngứa nữa, nhưng lá chuyển sang màu tím. Ghi lại ngay!
+
+---
+
+Một công thức dẫn sang ba công thức khác, mỗi cái lại mở thêm hai cái nữa. Hay quá. Vui quá.
+
+---
+
+Sáng nay đọc lại trang đầu mà không nhớ mình đang tìm thuốc gì. Chắc cũng không quan trọng lắm. Công thức tiếp theo đang đợi.
+
+---
+
+Được một người lạ đem về bến đảo. Ở đây nhiều loại cỏ lạ lắm. Phải hỏi xem chỗ nào còn đất trống để trồng."],
+[&"", &"NPC_NOTE_MADAME_CROAK_FORMULAS_TITLE"]: [&"Sổ công thức của Bà Croak"],
 [&"", &"NPC_NOTE_TORTUGA_FORGE_JOURNAL_BODY"]: [&"Một vị thuyền trưởng đến đặt rèn kiếm. Muốn có thứ đủ bền để bảo vệ thủy thủ đoàn của mình.\n\nMất ba tuần. Hắn hài lòng với thành phẩm.\n\nLần sau có thể làm tốt hơn.\n\n---\n\nTàu gặp bão. Dạt vào một hòn đảo xa lạ.\n\nNghe nói nơi này có thể ban điều ước.\n\nNếu chỉ cần cầu xin là có được một thanh kiếm hoàn hảo, vậy bao nhiêu năm cầm búa của ta có nghĩa lý gì?\n\n---\n\nBlubberbeard bắt ta về rèn vũ khí cho hắn.\n\nKhông thích tên này. Cũng chẳng có lựa chọn khác.\n\nPhải tìm cách rời khỏi đây.\n\n---\n\nBọn chúng bắt đầu chém giết lẫn nhau.\n\nNhìn qua song sắt, nhận ra những thanh kiếm do chính tay mình rèn.\n\nTa đã làm ra chúng để làm gì thế này?\n\n---\n\nMàn sương bao phủ hòn đảo.\n\nTên cai ngục không còn nói chuyện. Hình dạng của hắn cũng khác trước.\n\nThanh kiếm của hắn vẫn chưa hỏng.\n\n---\n\nKhông nhớ đã ở đây bao lâu.\n\nThử thay đổi tỷ lệ hợp kim. Lưỡi kiếm bền hơn, nhưng chưa đủ sắc.\n\nPhải làm lại.\n\n---\n\nKhông còn ai đặt rèn vũ khí.\n\nKhông sao.\n\nVẫn chưa hoàn hảo.\n\nThử thêm một lần nữa."],
 [&"", &"NPC_NOTE_SILAS_OLD_LEDGER_BODY"]: [&"Hôm nay lại có tàu cập bến.\n\nNhững vị khách mang theo nhiều món đồ mà mình chưa từng thấy. Họ kể đủ thứ chuyện về thế giới bên ngoài hòn đảo.\n\nBuôn bán với họ cũng thú vị thật.\n\n---\n\nMột thủy thủ đoàn vừa gặp bão. Họ chẳng còn đủ tiền mua tiếp tế.\n\nĐã cho họ mua chịu. Vị thuyền trưởng hứa sẽ thanh toán vào lần ghé đảo tiếp theo.\n\nHy vọng họ có một chuyến đi thuận lợi.\n\n---\n\nKhách đến ngày càng đông.\n\nNếu cứ thế này, chẳng bao lâu nữa mình sẽ dành dụm đủ vàng để sửa sang lại chỗ ở. Có lẽ nên mua một chiếc vỏ rộng hơn.\n\n---\n\nDạo gần đây, người ta thường xuyên tranh cãi về nơi linh thiêng.\n\nCó kẻ sẵn sàng trả gấp đôi chỉ để được chỉ đường đến đó trước những người khác.\n\nChẳng hiểu họ còn muốn gì nữa.\n\n---\n\nMàn sương xuất hiện.\n\nKhông còn tàu cập bến. Những vị khách quen cũng biến mất.\n\nVẫn còn nhiều khoản nợ chưa được thanh toán.\n\n---\n\nĐã tìm thấy vài món hàng của những vị khách cũ.\n\nKhông tìm thấy họ.\n\nCó thể đem bán lại.\n\n---\n\nChỗ cất vàng đã đầy.\n\nĐã vứt bỏ một số đồ đạc trong vỏ. Bây giờ có thể chứa thêm được một ít.\n\nKhông cần mua vỏ mới nữa.\n\n---\n\nĐã đếm lại toàn bộ số vàng.\n\nKhông thiếu một đồng nào.\n\nVẫn chưa đủ."],
 [&"", &"NPC_NOTE_TORTUGA_FORGE_JOURNAL_TITLE"]: [&"Sổ tay thợ rèn của Tortuga"],

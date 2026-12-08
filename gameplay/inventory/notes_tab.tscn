@@ -19,9 +19,10 @@
 [ext_resource type="Resource" uid="uid://cqcekbwcw20uy" path="res://data/notes/elite_hermit_crab.tres" id="elite_hermit_crab"]
 [ext_resource type="Resource" uid="uid://c8p2d5sfb87ah" path="res://data/notes/hermit_crab.tres" id="hermit_crab"]
 [ext_resource type="Texture2D" uid="uid://ccb43mtdg7dti" path="res://assets/ui/HUD_Fox/Weapons/Journal_Icon.png" id="journal_icon"]
-[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Weapons/Charms_Icon.png" id="charms_icon"]
-[ext_resource type="Texture2D" path="res://assets/sprites/npcs/pico/pico_ground_sheet.png" id="pico_sheet"]
+[ext_resource type="Texture2D" uid="uid://6q52vuyfh65r" path="res://assets/ui/HUD_Fox/Journey/Charm_Icon.png" id="charms_icon"]
+[ext_resource type="Texture2D" uid="uid://m8ub8ebn4uti" path="res://assets/ui/HUD_Fox/Journey/Companion_Icon.png" id="companion_icon"]
 [ext_resource type="Resource" path="res://data/notes/pico_captain_log.tres" id="pico_log"]
+[ext_resource type="Resource" path="res://data/notes/madame_croak_formulas.tres" id="madame_log"]
 [ext_resource type="Resource" path="res://data/notes/silas_old_ledger.tres" id="silas_ledger"]
 [ext_resource type="Resource" path="res://data/notes/tortuga_forge_journal.tres" id="tortuga_journal"]
 [ext_resource type="Resource" path="res://data/notes/charm_arrow_rain.tres" id="note_charm_arrow_rain"]
@@ -60,10 +61,6 @@
 [ext_resource type="Script" uid="uid://bpof457qldrr3" path="res://data/notes/monster_note.gd" id="note_type"]
 [ext_resource type="Script" uid="uid://e1whya78g8bs" path="res://gameplay/inventory/notes_tab.gd" id="script"]
 
-[sub_resource type="AtlasTexture" id="pico_icon"]
-atlas = ExtResource("pico_sheet")
-region = Rect2(183, 18, 558, 854)
-
 [sub_resource type="AtlasTexture" id="line_left"]
 atlas = ExtResource("lines")
 region = Rect2(240, 60, 40, 990)
@@ -81,7 +78,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("script")
-notes = Array[ExtResource("note_type")]([ExtResource("crab"), ExtResource("elite_crab"), ExtResource("hermit_crab"), ExtResource("elite_hermit_crab"), ExtResource("barrel"), ExtResource("elite_barrel"), ExtResource("coral_skeleton"), ExtResource("elite_coral_skeleton"), ExtResource("diary_tide"), ExtResource("diary_ember"), ExtResource("diary_flora"), ExtResource("diary_gale"), ExtResource("pico_log"), ExtResource("silas_ledger"), ExtResource("tortuga_journal"), ExtResource("note_charm_arrow_rain"), ExtResource("note_charm_crescent_cleave"), ExtResource("note_charm_tide_grapple"), ExtResource("note_charm_gale_pace"), ExtResource("note_charm_turtle_shell"), ExtResource("note_charm_endurance_vessel"), ExtResource("note_charm_life_steal"), ExtResource("note_charm_double_strike"), ExtResource("note_charm_backstabber"), ExtResource("note_charm_shadow_lunge"), ExtResource("note_charm_buckshot_salvo"), ExtResource("note_charm_chaos_collector"), ExtResource("note_charm_dead_mans_anchor"), ExtResource("note_charm_abyssal_whirlpool"), ExtResource("note_charm_dead_mans_salute"), ExtResource("note_charm_glacial_spikes"), ExtResource("note_charm_kraken_march"), ExtResource("note_charm_meteor_strike"), ExtResource("note_charm_devil_contract"), ExtResource("note_charm_crimson_band"), ExtResource("note_charm_death_bloom"), ExtResource("note_charm_shadow_renment"), ExtResource("note_charm_skull_cracker"), ExtResource("note_charm_momentum_strike"), ExtResource("note_charm_fortune_leaf"), ExtResource("note_charm_hawk_eyes"), ExtResource("note_charm_pirates_greed"), ExtResource("note_charm_lava_shield"), ExtResource("note_charm_berserker"), ExtResource("note_charm_flawless_prowess"), ExtResource("note_charm_midas_hand"), ExtResource("note_charm_sea_phantom")])
+notes = Array[ExtResource("note_type")]([ExtResource("crab"), ExtResource("elite_crab"), ExtResource("hermit_crab"), ExtResource("elite_hermit_crab"), ExtResource("barrel"), ExtResource("elite_barrel"), ExtResource("coral_skeleton"), ExtResource("elite_coral_skeleton"), ExtResource("diary_tide"), ExtResource("diary_ember"), ExtResource("diary_flora"), ExtResource("diary_gale"), ExtResource("pico_log"), ExtResource("silas_ledger"), ExtResource("tortuga_journal"), ExtResource("madame_log"), ExtResource("note_charm_arrow_rain"), ExtResource("note_charm_crescent_cleave"), ExtResource("note_charm_tide_grapple"), ExtResource("note_charm_gale_pace"), ExtResource("note_charm_turtle_shell"), ExtResource("note_charm_endurance_vessel"), ExtResource("note_charm_life_steal"), ExtResource("note_charm_double_strike"), ExtResource("note_charm_backstabber"), ExtResource("note_charm_shadow_lunge"), ExtResource("note_charm_buckshot_salvo"), ExtResource("note_charm_chaos_collector"), ExtResource("note_charm_dead_mans_anchor"), ExtResource("note_charm_abyssal_whirlpool"), ExtResource("note_charm_dead_mans_salute"), ExtResource("note_charm_glacial_spikes"), ExtResource("note_charm_kraken_march"), ExtResource("note_charm_meteor_strike"), ExtResource("note_charm_devil_contract"), ExtResource("note_charm_crimson_band"), ExtResource("note_charm_death_bloom"), ExtResource("note_charm_shadow_renment"), ExtResource("note_charm_skull_cracker"), ExtResource("note_charm_momentum_strike"), ExtResource("note_charm_fortune_leaf"), ExtResource("note_charm_hawk_eyes"), ExtResource("note_charm_pirates_greed"), ExtResource("note_charm_lava_shield"), ExtResource("note_charm_berserker"), ExtResource("note_charm_flawless_prowess"), ExtResource("note_charm_midas_hand"), ExtResource("note_charm_sea_phantom")])
 
 [node name="Title" type="HBoxContainer" parent="." unique_id=806938362]
 layout_mode = 0
@@ -149,7 +146,7 @@ chip_text = "Bosses"
 unique_name_in_owner = true
 layout_mode = 2
 tooltip_text = "JOURNAL_FILTER_COMPANIONS_TIP"
-chip_icon = SubResource("pico_icon")
+chip_icon = ExtResource("companion_icon")
 chip_text = "JOURNAL_FILTER_COMPANIONS"
 
 [node name="FilterCharms" parent="Filters" instance=ExtResource("chip")]
