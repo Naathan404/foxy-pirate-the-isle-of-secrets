@@ -17,6 +17,26 @@ New Game từ menu đi tới `res://world/biomes/tutorial/wake_shore.tscn`
 hiện tại. Scene này dùng nền, cầu tàu, cây, đá, thuyền và gỗ cùng bộ Coral Valley,
 với ánh sáng bình minh lạnh và biển tối; không có quái hay sát thương rơi vực.
 
+## Cốt truyện và tiến trình tâm lý hiện hành
+
+Theo GDD chủ dự án gửi ngày 08/12/2026, §2.2.2 và §9.4: Pico từng là thuyền trưởng,
+mất toàn bộ thủy thủ đoàn khi lời nguyền bùng phát và mắc kẹt trong hình dạng vẹt.
+Ông giữ ý thức cùng phần lớn ký ức, nhưng nỗi sợ cô độc khiến ông muốn giữ người đồng hành.
+Ban đầu ông giúp Foxy vì vui mừng có người bầu bạn, khoe chiến tích và gọi Foxy là thủy thủ.
+Ông né tránh, đánh trống lảng hoặc nói dối về những điều đáng sợ trên đảo để Foxy không bỏ đi.
+
+Qua hành trình, Pico thực sự quan tâm tới an toàn, cảm xúc và tương lai của Foxy.
+Khi Foxy muốn đưa ông cùng ra khơi, ông cảm thấy có lỗi. **Sau ba Ancient Key**, ông
+chủ động thú nhận chuyện che giấu, kể điều mình biết về đảo, các cư dân và thủy thủ đoàn.
+Foxy vẫn chọn đồng hành; quan hệ chuyển từ phụ thuộc sang lòng tin. Cuối game Pico
+chấp nhận chia tay, mong Foxy tiếp tục phiêu lưu và siêu thoát cùng các linh hồn.
+Ông có thể vượt qua chấp niệm trước khi lời nguyền chấm dứt, không chỉ bị động chờ cứu.
+
+Đây là tuyến truyện toàn game. Các cảnh Coral Valley bên dưới đang chạy trong code;
+cảnh thú nhận sau ba chìa và hồi kết chưa có trigger trong `PicoCoralEncounter`.
+Không thêm lời thú nhận sớm vào tutorial hoặc P05–P10b. Chi tiết GDD trao Swift Tail
+để mở Dash khác code: tutorial hiện có Dash sẵn và không trao bùa này.
+
 ## Luồng bài học
 
 1. Sau Voyage Loading Screen: mắt vẫn nhắm, Foxy tự thoại bốn câu về cái lạnh,

@@ -102,29 +102,40 @@ trại `VictoryCamp/Campfire` bùng lên ở giữa đảo và quyền đổi Ch
 và tắt hẳn (không va chạm, không tương tác). Thưởng boss giờ là 10–20 vàng, Chìa khóa Thủy Triều
 và Nhật ký Thủy Triều.
 
-Hai cột móc bắc qua cầu gãy của `room_08` (`grapple_posts`) ẩn và tắt từ lúc trận đấu bắt đầu.
-Nghỉ ở lửa trại chiến thắng thì chúng trồi lên và đặt cờ `coral_valley_victory_rested` (đặt khi
-bắt đầu nghỉ nên được lưu cùng Rest & Save). Ngoại lệ chống kẹt: vào phòng đã thắng mà Foxy đứng
-phía cầu tàu (save cũ chưa có cờ) thì cột hiện sẵn.
+Hai cột móc bắc qua cầu gãy của `room_08` (`grapple_posts`) tắt tương tác khi trận
+đấu bắt đầu và bật lại khi boss chết. Code hiện tại không yêu cầu nghỉ lửa trại để
+làm cột trồi lên; không dùng cờ `coral_valley_victory_rested`.
 
 ## Gặp Pico trên đường
 
-`PicoStoryMeeting` (`gameplay/npcs/pico/pico_story_meeting.gd`) chờ Foxy rảnh tay, khóa cửa,
-đưa camera lại gần, cho Pico đáp xuống, nói lần lượt `lines` (khóa bắt đầu bằng `FOXY_` là lời
-Foxy) rồi đặt `done_flag`. Mỗi cuộc gặp chỉ diễn ra một lần trong một lượt chơi; nếu chưa nghe
-hết (thoát game, tải save) thì lần sau diễn lại.
+Cốt truyện theo [Narrative Context](../lore/FOXY_PIRATE_NARRATIVE_CONTEXT_2026-12-07_LOCALIZED.md),
+đã đồng bộ GDD gửi ngày 08/12/2026. Foxy tìm danh vọng và bí mật; cuộc đối đầu với
+Blubberbeard chỉ mở đầu sự hoài nghi, không khiến cậu lập tức hiểu toàn bộ lời nguyền.
+Pico giúp đỡ nhưng còn né tránh vì sợ bị bỏ lại. Mốc thú nhận sau ba Ancient Key thuộc
+các vùng tiếp theo, chưa được nối trong tiến trình Coral hiện tại.
 
-| Node | Phòng | Bắt đầu khi | Cờ |
-| --- | --- | --- | --- |
-| `PicoGateWarning` | `room_05` | Cổng Ngọc Triều mở (`seal`); bỏ qua nếu đã hạ Blubberbeard | `pico_gate_warning_done` |
-| `PicoVictoryMeeting` | `room_08` | Nghỉ xong ở lửa trại chiến thắng | `pico_victory_talk_done` |
+`gameplay/npcs/pico/pico_coral_encounter.gd` là luồng đang được nối vào GameManager.
+Các cảnh thuần trò chuyện cho Foxy đi lại khi bật **Allow Movement**, Pico bay theo.
+P09 và P10 có tùy chọn giữ phòng tới hết thoại, độc lập với quyền đi lại.
 
-`pico_victory_meeting.gd` thêm câu nhắc nếu chưa lấy Chìa khóa Thủy Triều trong rương, và nếu
-Tide Grapple chưa gắn vào ô Charm.
+| Cảnh | Bắt đầu khi | Vị trí |
+| --- | --- | --- |
+| P05a | Lần đầu nói chuyện với Silas xong; sau Pico mới mở quầy | Ngay phòng Silas |
+| P05b | Mua/bán thành công, đóng quầy và kết thúc lượt giao dịch | Ngay phòng Silas |
+| P06 | Nghỉ khi đã thấy bệ Ngọc Triều nhưng chưa mở cổng | `room_05` |
+| P08a | Nói chuyện lần đầu với Tortuga qua song sắt xong | `room_33` |
+| P08b | Giải cứu và nghe lời cảm ơn của Tortuga xong | `room_33` |
+| P09 | Đặt đủ năm Ngọc Triều, mở cổng | `room_05` |
+| P10 | Hạ boss rồi rời `room_08` bằng chuyển phòng | Phòng vừa đến |
+| P10b | Trở về HUB sau khi hạ boss | Castaway Cove |
 
-Sau khi boss ngã, Silas (`captain_fallen_timeline`, cờ `silas_heard_captain_fall`) và Tortuga
-(`captain_fallen.dtl`, cờ `tortuga_heard_captain_fall`) mỗi người có một đoạn nói chuyện riêng,
-nghe một lần.
+P10 có câu thay thế nếu chưa lấy chìa khóa. Mỗi cảnh được đánh dấu khi nói xong;
+thoát game hoặc chuyển phòng trước khi bắt đầu không có nghĩa đã nghe cảnh đó.
+Bài bản đồ, Tide Grapple và mất vàng vẫn theo guide riêng, xem [Pico](../gameplay/npcs/pico.md).
+
+Sau boss, Silas có `after_blubberbeard.dtl`, cờ `silas_after_blubberbeard_heard`.
+Luồng Pico song song từ nhánh merge và các timeline NPC không được sử dụng đã được dọn.
+Các cảnh trong bảng dùng `PicoCoralEncounter`; không có cảnh Pico riêng tại lửa trại boss.
 
 ## Thêm một cửa bí mật hoặc một bệ thử thách
 

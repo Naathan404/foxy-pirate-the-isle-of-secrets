@@ -1,5 +1,15 @@
   # LEVEL DESIGN
 
+## Cốt truyện theo tiến trình
+
+Cốt truyện theo [Narrative Context](../lore/FOXY_PIRATE_NARRATIVE_CONTEXT_2026-12-07_LOCALIZED.md),
+đồng bộ GDD gửi ngày 08/12/2026. Coral đi đầu: Blubberbeard khiến Foxy bắt đầu tự vấn,
+chưa chuyển ngay thành người biết hết sự thật. Ba vùng sau cho phép thứ tự tùy ý;
+nhịp tâm lý chung và lời thú nhận của Pico dựa trên số Ancient Key. Sau ba chìa,
+Pico chủ động nhận đã giấu sự thật vì sợ bị bỏ lại, Foxy vẫn chọn tiếp tục cùng ông.
+Cảnh này thuộc tuyến toàn game, chưa có trigger trong Coral hiện tại.
+Không dùng một khu vực cụ thể làm điều kiện bắt buộc cho lời thú nhận nếu nó phá thứ tự tự do.
+
 ## 1. Luồng tổng & Quy tắc chung
 
 - **Cấu trúc:** Hub & Spoke (1 Hub + 4 Map nguyên tố).

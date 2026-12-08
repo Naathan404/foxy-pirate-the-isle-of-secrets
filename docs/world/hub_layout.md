@@ -3,6 +3,16 @@
 Yêu cầu gốc: [hub_restructure_claude_prompt.md](../plans/hub_restructure_claude_prompt.md).
 Ánh sáng và overlay: [hub_atmosphere.md](hub_atmosphere.md).
 
+## NPC tại HUB và ý nghĩa cốt truyện
+
+Theo [Narrative Context](../lore/FOXY_PIRATE_NARRATIVE_CONTEXT_2026-12-07_LOCALIZED.md),
+GDD gửi ngày 08/12/2026: HUB là nơi người chơi thấy rõ quan hệ giữa Foxy và các cư dân.
+Silas giữ lý trí nhưng mắc kẹt trong tích vàng; Tortuga được giải cứu vẫn theo đuổi sự
+hoàn hảo; Pico vừa muốn đồng hành vừa sợ bị bỏ lại. Mở được cửa hàng hoặc đưa NPC về
+HUB không đồng nghĩa đã chữa xong chấp niệm. Lời thú nhận của Pico sau ba Ancient Key
+và chia tay cuối game là tuyến truyện toàn game, chưa phải cảnh HUB đã nối.
+Các vị trí, điều kiện công trình và NPC trong phần kỹ thuật bên dưới vẫn theo code hiện tại.
+
 ## Scene
 
 | Scene | Vai trò |

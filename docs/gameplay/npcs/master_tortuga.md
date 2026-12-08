@@ -2,6 +2,26 @@
 
 `gameplay/npcs/master_tortuga/master_tortuga_npc.tscn` contains the stationary NPC and its `TortugaPanel`. The NPC puts down his tools, says his Dialogic greeting, then opens the panel. Closing it starts the farewell before he returns to work. The scene is placed beside the forge in `world/biomes/hub/map/castaway_cove.tscn`.
 
+## Cốt truyện và luồng gặp hiện hành
+
+Theo [Narrative Context](../../lore/FOXY_PIRATE_NARRATIVE_CONTEXT_2026-12-07_LOCALIZED.md),
+GDD ngày 08/12/2026 §2.2 và §9.6: Tortuga từng rèn vũ khí cho những người cần chúng,
+là thợ rèn trứ danh nhưng luôn muốn làm tốt hơn. Ông đắm tàu, bị Blubberbeard bắt giam
+và ép rèn vũ khí. Lời nguyền giữ lại lý trí và tay nghề, biến đam mê thành chấp niệm hoàn hảo.
+Ông tiếp tục rèn ngay khi kẻ giam giữ đã tha hóa, dần quên mình đang rèn cho ai.
+Được cứu không lập tức chữa được chấp niệm. Giọng ông ngắn, cộc, nghiêm túc với chất lượng.
+
+GDD vẫn viết giải cứu sau boss; **code hiện tại cho cứu trong quá trình khám phá Coral**.
+Tại `room_33`, `tortuga_cell_story.gd` xử lý gặp qua song sắt (biến thể có/chưa có chìa),
+mở ngục và lời cảm ơn (biến thể có/chưa có bản thiết kế). Pico P08a nối sau cuộc gặp đầu,
+P08b nối sau giải cứu và lời cảm ơn, đều trong phòng ngục. Các biến thể không phải cảnh
+bổ sung bắt buộc. Khi đủ điều kiện tuyển mộ và công trình, Tortuga phục vụ tại HUB.
+
+Lò rèn có lời chào ngẫu nhiên và lời kết theo lượt ghé. Những câu nhận xét chất lượng
+sau công việc chỉ được chọn nếu đã chế tạo/cường hóa thành công; không nói như vừa làm
+xong khi người chơi chỉ mở rồi đóng quầy. Chưa có hội thoại Tortuga riêng sau boss trong luồng NPC hiện tại.
+Note riêng là `data/notes/tortuga_forge_journal.tres`, giữ dấu `---` chia các giai đoạn.
+
 ## Spine presentation
 
 The NPC and shop portrait share `assets/spine/master_tortuga/tortuga_skeleton.tres`.
@@ -83,6 +103,6 @@ Each Forge roll costs **20 Gold + 2 units of one randomly rolled material**. The
 
 `data/forge/pending_economy.json` records the sheet's currently unavailable materials, charms, Shotgun ammunition and Forge material options for Greatsword, Shotgun, Frost Staff and Blood Staff. It is configuration only, not runtime content. Future weapons randomly roll one listed material and use the catalog's level quantities.
 
-Blueprint/weapon ownership, inventory and Forge changes are runtime state. The project still needs its general save system to retain them between launches. Blueprint item resources are available for pickup or drop configuration; their world locations and drop rates are not configured here.
+Blueprint/weapon ownership, inventory and Forge changes participate in the existing save system; see [Save/Load](../../systems/save_system.md). Blueprint pickup locations are documented in [weapon collection](../weapons/weapon_collection.md).
 
 `test/tortuga_test.gd` is no longer in the repository. Check Tortuga by playing `world/biomes/hub/map/castaway_cove.tscn` (he stands by the forge on the east road): greeting, Craft with and without materials, Forge, the choice popup, leaving with Esc or Back, and talking to him again.
