@@ -13,6 +13,7 @@ const GUST_SHAKE_PIXELS: float = 2.6
 @export_range(0.0, 25.0, 0.25, "suffix:m/s") var push_speed_mps: float = 0.0
 @export_range(0.0, 1.5, 0.02, "suffix:s") var push_duration_seconds: float = 0.44
 @export_range(0.0, 20.0, 0.5, "suffix:s") var speed_boost_duration_seconds: float = 5.0
+## A multiplier of 1.0 cancels mud slowdown at Foxy's normal movement speed.
 @export_range(1.0, 2.5, 0.05) var speed_boost_multiplier: float = 1.5
 
 
@@ -20,7 +21,7 @@ func _apply_flora_effect(target_player: Player, damage: DamageContext) -> void:
 	var dir := _resolve_launch_direction(target_player, damage)
 	if push_speed_mps > 0.0 and push_duration_seconds > 0.0:
 		target_player.apply_environment_push(dir, push_speed_mps, push_duration_seconds)
-	if speed_boost_duration_seconds > 0.0 and speed_boost_multiplier > 1.0:
+	if speed_boost_duration_seconds > 0.0:
 		target_player.apply_speed_boost(speed_boost_duration_seconds, speed_boost_multiplier)
 	var shake := get_node_or_null("/root/ScreenShakeController")
 	if shake != null and shake.has_method("request"):

@@ -1,6 +1,6 @@
 class_name RaidStage
 extends Node3D
-## One island of an island raid. Starts when Foxy steps into the activation area, plays its
+## One stage of a raid. Starts from an activation area or a scripted trigger, plays its
 ## scripted waves out of the ground one after another, and reports when the last enemy is
 ## gone. Completion is kept in `GameManager.story_flags` for the run, so a cleared island
 ## never fights again; dying mid-fight restarts the island from its first wave.
@@ -16,6 +16,8 @@ signal cleared
 ## off for a stage that is only reachable from inside an already cleared area.
 @export var locks_room: bool = true
 @export var activation_area: Area3D
+## External triggers call start_manually() when the player activates them.
+@export var manual_activation: bool = false
 ## Optional. When set, breaking this chest open starts the fight. The activation area then
 ## only counts once the chest is already open: an opened chest stays open, so a Foxy who died
 ## or left mid-fight restarts the raid by walking back to it.
@@ -51,10 +53,12 @@ func _ready() -> void:
 	if not _is_configured():
 		return
 	if is_cleared():
-		activation_area.set_deferred("monitoring", false)
+		_disable_activation_area()
 		return
 	spawner.enemy_spawned.connect(_on_enemy_spawned)
 	spawner.wave_spawn_finished.connect(_on_spawn_finished)
+	if manual_activation:
+		return
 	if trigger_chest != null:
 		# Deferred: the chest breaks inside a physics callback, and starting locks doors.
 		trigger_chest.destroyed.connect(_start, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
@@ -79,6 +83,11 @@ func is_cleared() -> bool:
 	return get_node("/root/GameManager").story_flags.get(stage_id, false)
 
 
+func start_manually() -> void:
+	if manual_activation and _is_configured():
+		_start()
+
+
 func _is_waiting_for_flag() -> bool:
 	return (
 		not required_flag.is_empty()
@@ -89,12 +98,12 @@ func _is_waiting_for_flag() -> bool:
 func _is_configured() -> bool:
 	if (
 		stage_id.is_empty()
-		or activation_area == null
+		or (not manual_activation and activation_area == null)
 		or spawner == null
 		or waves.is_empty()
 		or waves.has(null)
 	):
-		push_error("RaidStage: assign an id, area, spawner and at least one wave.")
+		push_error("RaidStage: assign an id, activation method, spawner and at least one wave.")
 		return false
 	if tide == null and waves.any(func(wave: RaidWave) -> bool: return wave.arrives_on_ebb):
 		push_error("RaidStage: a wave that arrives on the ebb needs a tide.")
@@ -180,5 +189,10 @@ func _try_advance() -> void:
 	_active = false
 	_set_tide_speed(1.0)
 	get_node("/root/GameManager").story_flags[stage_id] = true
-	activation_area.set_deferred("monitoring", false)
+	_disable_activation_area()
 	cleared.emit()
+
+
+func _disable_activation_area() -> void:
+	if activation_area != null:
+		activation_area.set_deferred("monitoring", false)

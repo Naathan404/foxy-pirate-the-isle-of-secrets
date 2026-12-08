@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/biomes/misty_swamp/ground/misty_swamp_ground.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/ground/wetland_set/misty_swamp_wetland_07.png" id="surface"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/coral_valley_ground.png" id="footprint"]
+[ext_resource type="Texture2D" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]
+
+[resource]
+shader = ExtResource("shader")
+shader_parameter/surface_texture = ExtResource("surface")
+shader_parameter/water_motion_enabled = true
+shader_parameter/footprint_texture = ExtResource("footprint")
+shader_parameter/cloud_noise = ExtResource("cloud_noise")
+shader_parameter/surface_uv_scale = Vector2(0.85714287, 0.85714287)

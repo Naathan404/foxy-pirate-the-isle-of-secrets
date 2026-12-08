@@ -14,6 +14,7 @@ visual_root = NodePath("Visual/Sprite3D")
 hit_scale = 1.15
 fragment_source = NodePath("Visual/Sprite3D")
 drop_item = ExtResource("loot_material")
+drop_chance = 0.25
 sound_material = 3
 
 [node name="Sprite3D" type="Sprite3D" parent="Visual" index="0"]

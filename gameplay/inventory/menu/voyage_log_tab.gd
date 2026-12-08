@@ -10,6 +10,7 @@ const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const QUEST_MATERIALS := preload("res://gameplay/quests/story/quest_materials.gd")
 const ICONS := preload("res://gameplay/quests/story/quest_icons.gd")
 const BOARD_PROGRESS_DISPLAY := preload("res://gameplay/quests/board_quest_progress_display.tscn")
+const BOARD_PROGRESS_SCRIPT := preload("res://gameplay/quests/board_quest_progress_display.gd")
 const FIRST_FORGE_ID := &"tortuga_forge"
 const ACTIVE := 1
 const COMPLETED := 2
@@ -41,7 +42,7 @@ const BOARD_TITLE := "Quest Board"
 var _selected: StoryQuest
 var _board_selected := false
 var _board_entry: Button
-var _board_progress: BoardQuestProgressDisplay
+var _board_progress: BOARD_PROGRESS_SCRIPT
 var _list: VBoxContainer
 var _detail: VBoxContainer
 var _title: Label
@@ -323,7 +324,7 @@ func _build() -> void:
 	_steps = VBoxContainer.new()
 	_steps.add_theme_constant_override("separation", 4)
 	_detail.add_child(_steps)
-	_board_progress = BOARD_PROGRESS_DISPLAY.instantiate() as BoardQuestProgressDisplay
+	_board_progress = BOARD_PROGRESS_DISPLAY.instantiate() as BOARD_PROGRESS_SCRIPT
 	_detail.add_child(_board_progress)
 	_reward = _wrapped(_detail, &"MutedLabel", 0)
 	_materials = _wrapped(_detail, &"MutedLabel", 0)

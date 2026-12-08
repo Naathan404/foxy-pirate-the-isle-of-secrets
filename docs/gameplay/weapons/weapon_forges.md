@@ -81,4 +81,3 @@ theo phần trăm của vũ khí chưa rèn (1.20x → 120%), mức đổi của
 phần trăm, của số thường tính theo tỉ lệ. Với Wind-up time, Recovery time và Stamina cost, giảm
 là tốt: ô có dấu trừ nhưng nằm ở nhóm BETTER. Khác biệt nhỏ hơn mức làm tròn không tính là đổi.
 Mô tả chữ của kiểu rèn nằm dưới bảng, cuộn xuống để đọc.
-

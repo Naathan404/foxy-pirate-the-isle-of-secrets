@@ -8,12 +8,23 @@
 [ext_resource type="Texture2D" uid="uid://rn2f4o8hpvby" path="res://assets/sprites/biomes/coral_valley/coral_valley_ground.png" id="6_n48ku"]
 [ext_resource type="Shape3D" path="res://world/biomes/coral_valley/base_scenes/coral_valley_ground_collision.tres" id="7_ground_shape"]
 [ext_resource type="PackedScene" uid="uid://b87qv8ygshhkn" path="res://world/biomes/coral_valley/objects/harbor_boat.tscn" id="8_boat"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/beach/Coconut_Tree_Leaning.png" id="trial_palm_1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/beach/Coconut_Tree_Short.png" id="trial_palm_2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/beach/Coconut_Tree_Tall.png" id="trial_palm_3"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/mushroom/mushroom.tscn" id="trial_mushroom"]
+
+[sub_resource type="ConvexPolygonShape3D" id="WestGroveShape"]
+points = PackedVector3Array(-7, 0, -3, -5, 0, -7, 0, 0, -8, 5, 0, -6, 6, 0, 0, 4, 0, 7, -1, 0, 9, -5, 0, 6, -7, 4, -3, -5, 4, -7, 0, 4, -8, 5, 4, -6, 6, 4, 0, 4, 4, 7, -1, 4, 9, -5, 4, 6)
+
+[sub_resource type="ConvexPolygonShape3D" id="EastGroveShape"]
+points = PackedVector3Array(-5, 0, -9, 1, 0, -11, 5, 0, -8, 7, 0, -2, 7, 0, 3, 4, 0, 6, -1, 0, 6.5, -5, 0, 1, -5, 4, -9, 1, 4, -11, 5, 4, -8, 7, 4, -2, 7, 4, 3, 4, 4, 6, -1, 4, 6.5, -5, 4, 1)
+
 
 [node name="BaseLargeRoom" unique_id=1672893012 instance=ExtResource("1_5rjr3")]
 enemy_boundary_enabled = true
 
 [node name="DownPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="0" unique_id=872527392]
-transform = Transform3D(-2, 0, -3.019916e-07, 0, 2, 0, 3.019916e-07, 0, -2, -0.53301895, 0.06355, 30.356865)
+transform = Transform3D(-2, 0, -3.019916e-07, 0, 2, 0, 3.019916e-07, 0, -2, -9, 0.06355, 28.5)
 
 [node name="Sprite3D" parent="Exits/DownPath" index="0" unique_id=1887481611]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 6.6839185e-08, -1.5291023)
@@ -37,7 +48,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6731589, -6.5109596)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, -0.18, 1.15)
 
 [node name="UpPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="1" unique_id=505451922]
-transform = Transform3D(-2, 0, -3.019916e-07, 0, 2, 0, 3.019916e-07, 0, -2, -1.509958e-06, 0.05484534, -33.48908)
+transform = Transform3D(-2, 0, -3.019916e-07, 0, 2, 0, 3.019916e-07, 0, -2, 9, 0.05484534, -30.5)
 
 [node name="Sprite3D" parent="Exits/UpPath" index="0" unique_id=1887481611]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 4.371139e-08, -1)
@@ -61,7 +72,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6731589, -6.112198)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.25, -0.18, -5)
 
 [node name="RightPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="2" unique_id=1048204863]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 34.071114, 0.03122998, 0)
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 29, 0.03122998, 10)
 
 [node name="Sprite3D" parent="Exits/RightPath" index="0" unique_id=1887481611]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -1, 0, 0)
@@ -88,7 +99,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6915741, 0.6731589, -4.897
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.62, -0.18, 3.45)
 
 [node name="LeftPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="3" unique_id=192273160]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -32.38701, -0.0542326, 0)
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -29, -0.0542326, -10)
 
 [node name="Sprite3D" parent="Exits/LeftPath" index="0" unique_id=1887481611]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 1, 0, 0)
@@ -130,6 +141,747 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.889, -6.9159203, 30.97371
 
 [node name="CornerB" parent="CameraBounds" parent_id_path=PackedInt32Array(1592807299) index="1" unique_id=258800514]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.955147, 0, -39.962414)
+
+[node name="ForestLayoutTrial" type="Node3D" parent="."]
+
+[node name="WestGrove" type="StaticBody3D" parent="ForestLayoutTrial"]
+position = Vector3(-11.5, 0.3, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="ForestBlocker" type="CollisionShape3D" parent="ForestLayoutTrial/WestGrove"]
+shape = SubResource("WestGroveShape")
+
+[node name="Palm01" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(-3.833, 0, -5.482)
+pixel_size = 0.005375
+offset = Vector2(11.5, 748)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_3")
+
+[node name="Palm02" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(-2.263, 0, -5.607)
+pixel_size = 0.006275
+offset = Vector2(-231, 622)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_1")
+
+[node name="Palm03" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(-0.070, 0, -5.865)
+pixel_size = 0.005675
+offset = Vector2(27, 563.5)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_2")
+
+[node name="Palm04" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(1.435, 0, -5.887)
+pixel_size = 0.006575
+offset = Vector2(11.5, 748)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_3")
+
+[node name="Palm05" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(3.571, 0, -5.641)
+pixel_size = 0.005975
+offset = Vector2(-231, 622)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_1")
+
+[node name="Palm06" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(-5.076, 0, -3.671)
+pixel_size = 0.006275
+offset = Vector2(-231, 622)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_1")
+
+[node name="Palm07" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(-3.435, 0, -3.408)
+pixel_size = 0.005675
+offset = Vector2(27, 563.5)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_2")
+
+[node name="Palm08" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(-1.278, 0, -3.349)
+pixel_size = 0.006575
+offset = Vector2(11.5, 748)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_3")
+
+[node name="Palm09" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(0.221, 0, -3.578)
+pixel_size = 0.005975
+offset = Vector2(-231, 622)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_1")
+
+[node name="Palm10" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(2.403, 0, -3.767)
+pixel_size = 0.005375
+offset = Vector2(27, 563.5)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_2")
+
+[node name="Palm11" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(3.999, 0, -3.645)
+pixel_size = 0.006275
+offset = Vector2(11.5, 748)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_3")
+
+[node name="Palm12" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(-5.897, 0, -1.612)
+pixel_size = 0.006575
+offset = Vector2(11.5, 748)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_3")
+
+[node name="Palm13" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(-3.799, 0, -1.403)
+pixel_size = 0.005975
+offset = Vector2(-231, 622)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_1")
+
+[node name="Palm14" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(-2.278, 0, -1.190)
+pixel_size = 0.005375
+offset = Vector2(27, 563.5)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_2")
+
+[node name="Palm15" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(-0.077, 0, -1.278)
+pixel_size = 0.006275
+offset = Vector2(11.5, 748)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_3")
+
+[node name="Palm16" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(1.462, 0, -1.541)
+pixel_size = 0.005675
+offset = Vector2(-231, 622)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_1")
+
+[node name="Palm17" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(3.529, 0, -1.602)
+pixel_size = 0.006575
+offset = Vector2(27, 563.5)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_2")
+
+[node name="Palm18" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(-5.033, 0, 0.551)
+pixel_size = 0.005375
+offset = Vector2(27, 563.5)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_2")
+
+[node name="Palm19" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(-3.463, 0, 0.603)
+pixel_size = 0.006275
+offset = Vector2(11.5, 748)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_3")
+
+[node name="Palm20" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(-1.270, 0, 0.866)
+pixel_size = 0.005675
+offset = Vector2(-231, 622)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_1")
+
+[node name="Palm21" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(0.235, 0, 0.962)
+pixel_size = 0.006575
+offset = Vector2(27, 563.5)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_2")
+
+[node name="Palm22" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(2.371, 0, 0.755)
+pixel_size = 0.005975
+offset = Vector2(11.5, 748)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_3")
+
+[node name="Palm23" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(4.045, 0, 0.540)
+pixel_size = 0.005375
+offset = Vector2(-231, 622)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_1")
+
+[node name="Palm24" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(-3.778, 0, 2.682)
+pixel_size = 0.006575
+offset = Vector2(27, 563.5)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_2")
+
+[node name="Palm25" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(-2.279, 0, 2.864)
+pixel_size = 0.005975
+offset = Vector2(11.5, 748)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_3")
+
+[node name="Palm26" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(-0.097, 0, 3.098)
+pixel_size = 0.005375
+offset = Vector2(-231, 622)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_1")
+
+[node name="Palm27" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(1.499, 0, 3.048)
+pixel_size = 0.006275
+offset = Vector2(27, 563.5)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_2")
+
+[node name="Palm28" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(3.480, 0, 2.786)
+pixel_size = 0.005675
+offset = Vector2(11.5, 748)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_3")
+
+[node name="Palm29" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(-3.478, 0, 4.868)
+pixel_size = 0.005375
+offset = Vector2(-231, 622)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_1")
+
+[node name="Palm30" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(-1.277, 0, 4.880)
+pixel_size = 0.006275
+offset = Vector2(27, 563.5)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_2")
+
+[node name="Palm31" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(0.262, 0, 5.136)
+pixel_size = 0.005675
+offset = Vector2(11.5, 748)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_3")
+
+[node name="Palm32" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(2.329, 0, 5.269)
+pixel_size = 0.006575
+offset = Vector2(-231, 622)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_1")
+
+[node name="Palm33" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(-2.265, 0, 6.980)
+pixel_size = 0.006575
+offset = Vector2(-231, 622)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_1")
+
+[node name="Palm34" type="Sprite3D" parent="ForestLayoutTrial/WestGrove"]
+position = Vector3(-0.129, 0, 7.132)
+pixel_size = 0.005975
+offset = Vector2(27, 563.5)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_2")
+
+[node name="EastGrove" type="StaticBody3D" parent="ForestLayoutTrial"]
+position = Vector3(11, 0.3, -2.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="ForestBlocker" type="CollisionShape3D" parent="ForestLayoutTrial/EastGrove"]
+shape = SubResource("EastGroveShape")
+
+[node name="Palm01" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(-3.224, 0, -7.650)
+pixel_size = 0.005375
+offset = Vector2(27, 563.5)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_2")
+
+[node name="Palm02" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(-1.452, 0, -7.705)
+pixel_size = 0.006275
+offset = Vector2(11.5, 748)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_3")
+
+[node name="Palm03" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(0.327, 0, -7.967)
+pixel_size = 0.005675
+offset = Vector2(-231, 622)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_1")
+
+[node name="Palm04" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(2.384, 0, -8.062)
+pixel_size = 0.006575
+offset = Vector2(27, 563.5)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_2")
+
+[node name="Palm05" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(3.928, 0, -7.853)
+pixel_size = 0.005975
+offset = Vector2(11.5, 748)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_3")
+
+[node name="Palm06" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(-4.002, 0, -5.610)
+pixel_size = 0.005675
+offset = Vector2(-231, 622)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_1")
+
+[node name="Palm07" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(-2.124, 0, -5.482)
+pixel_size = 0.006575
+offset = Vector2(27, 563.5)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_2")
+
+[node name="Palm08" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(-0.155, 0, -5.666)
+pixel_size = 0.005975
+offset = Vector2(11.5, 748)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_3")
+
+[node name="Palm09" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(1.450, 0, -5.899)
+pixel_size = 0.005375
+offset = Vector2(-231, 622)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_1")
+
+[node name="Palm10" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(3.628, 0, -5.847)
+pixel_size = 0.006275
+offset = Vector2(27, 563.5)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_2")
+
+[node name="Palm11" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(5.126, 0, -5.584)
+pixel_size = 0.005675
+offset = Vector2(11.5, 748)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_3")
+
+[node name="Palm12" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(-3.273, 0, -3.614)
+pixel_size = 0.005975
+offset = Vector2(11.5, 748)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_3")
+
+[node name="Palm13" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(-1.401, 0, -3.366)
+pixel_size = 0.005375
+offset = Vector2(-231, 622)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_1")
+
+[node name="Palm14" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(0.284, 0, -3.382)
+pixel_size = 0.006275
+offset = Vector2(27, 563.5)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_2")
+
+[node name="Palm15" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(2.412, 0, -3.638)
+pixel_size = 0.005675
+offset = Vector2(11.5, 748)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_3")
+
+[node name="Palm16" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(3.920, 0, -3.768)
+pixel_size = 0.006575
+offset = Vector2(-231, 622)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_1")
+
+[node name="Palm17" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(-3.952, 0, -1.587)
+pixel_size = 0.006275
+offset = Vector2(27, 563.5)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_2")
+
+[node name="Palm18" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(-2.173, 0, -1.341)
+pixel_size = 0.005675
+offset = Vector2(11.5, 748)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_3")
+
+[node name="Palm19" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(-0.116, 0, -1.180)
+pixel_size = 0.006575
+offset = Vector2(-231, 622)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_1")
+
+[node name="Palm20" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(1.428, 0, -1.334)
+pixel_size = 0.005975
+offset = Vector2(27, 563.5)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_2")
+
+[node name="Palm21" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(3.629, 0, -1.582)
+pixel_size = 0.005375
+offset = Vector2(11.5, 748)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_3")
+
+[node name="Palm22" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(5.146, 0, -1.570)
+pixel_size = 0.006275
+offset = Vector2(-231, 622)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_1")
+
+[node name="Palm23" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(-3.324, 0, 0.533)
+pixel_size = 0.006575
+offset = Vector2(-231, 622)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_1")
+
+[node name="Palm24" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(-1.355, 0, 0.655)
+pixel_size = 0.005975
+offset = Vector2(27, 563.5)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_2")
+
+[node name="Palm25" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(0.250, 0, 0.913)
+pixel_size = 0.005375
+offset = Vector2(11.5, 748)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_3")
+
+[node name="Palm26" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(2.428, 0, 0.938)
+pixel_size = 0.006275
+offset = Vector2(-231, 622)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_1")
+
+[node name="Palm27" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(3.926, 0, 0.693)
+pixel_size = 0.005675
+offset = Vector2(27, 563.5)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_2")
+
+[node name="Palm28" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(6.089, 0, 0.530)
+pixel_size = 0.006575
+offset = Vector2(11.5, 748)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_3")
+
+[node name="Palm29" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(-2.216, 0, 2.698)
+pixel_size = 0.006275
+offset = Vector2(-231, 622)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_1")
+
+[node name="Palm30" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(-0.088, 0, 2.926)
+pixel_size = 0.005675
+offset = Vector2(27, 563.5)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_2")
+
+[node name="Palm31" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(1.420, 0, 3.117)
+pixel_size = 0.006575
+offset = Vector2(11.5, 748)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_3")
+
+[node name="Palm32" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(3.616, 0, 2.997)
+pixel_size = 0.005975
+offset = Vector2(-231, 622)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_1")
+
+[node name="Palm33" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(5.178, 0, 2.738)
+pixel_size = 0.005375
+offset = Vector2(27, 563.5)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_2")
+
+[node name="Palm34" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(-1.316, 0, 4.840)
+pixel_size = 0.006575
+offset = Vector2(11.5, 748)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_3")
+
+[node name="Palm35" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(0.228, 0, 4.926)
+pixel_size = 0.005975
+offset = Vector2(-231, 622)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_1")
+
+[node name="Palm36" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(2.429, 0, 5.189)
+pixel_size = 0.005375
+offset = Vector2(27, 563.5)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_2")
+
+[node name="Palm37" type="Sprite3D" parent="ForestLayoutTrial/EastGrove"]
+position = Vector3(3.946, 0, 5.253)
+pixel_size = 0.006275
+offset = Vector2(11.5, 748)
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("trial_palm_3")
+
+[node name="Enemies" type="Node3D" parent="ForestLayoutTrial"]
+
+[node name="WestMushroom" parent="ForestLayoutTrial/Enemies" instance=ExtResource("trial_mushroom")]
+position = Vector3(-2, 1, -7)
+movement_radius = 3.5
+
+[node name="EastMushroom" parent="ForestLayoutTrial/Enemies" instance=ExtResource("trial_mushroom")]
+position = Vector3(2, 1, 6)
+movement_radius = 3.5
+
+[node name="Foxy" parent="." index="3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 2.0626488, 18)
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

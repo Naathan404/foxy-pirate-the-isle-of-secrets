@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/objects/destructible_prop.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/foliage/swamp_fern.png" id="art"]
+[ext_resource type="Resource" path="res://data/items/materials/misty_swamp_weed.tres" id="loot"]
+
+[sub_resource type="BoxShape3D" id="HitShape"]
+size = Vector3(2.3, 1.35, 1.55)
+
+[node name="SwampFern" node_paths=PackedStringArray("visual_root", "fragment_source") instance=ExtResource("base")]
+max_hp = 3.0
+sound_material = 1
+visual_root = NodePath("Visual/Sprite3D")
+fragment_source = NodePath("Visual/Sprite3D")
+swingable = true
+wind_amplitude = 0.16
+wind_root_height = 0.08
+drop_item = ExtResource("loot")
+drop_chance = 0.25
+
+[node name="Sprite3D" type="Sprite3D" parent="Visual" index="0"]
+offset = Vector2(0, 163.5)
+pixel_size = 0.00412844
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("art")
+
+[node name="CollisionShape3D" parent="HurtBox" index="0"]
+position = Vector3(0, 0.675, 0)
+shape = SubResource("HitShape")
+
+[node name="MovementBody" parent="." index="3"]
+collision_layer = 0
+

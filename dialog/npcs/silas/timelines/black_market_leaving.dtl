@@ -1,3 +1,3 @@
-Silas: Leaving already? You survived a shipwreck; don't let a shortage of supplies finish the job. #id:dialogue_npcs_silas_timelines_black_market_leaving_01
-Silas: I've picked up enough belongings from people who didn't come back. I'd rather keep you as a customer. #id:dialogue_npcs_silas_timelines_black_market_leaving_02
-Silas: Come to the counter and press [action=interact]. One look won't hurt. #id:dialogue_npcs_silas_timelines_black_market_leaving_03
+silas: Hey, hey! What's the hurry? You haven't even looked at my stock! #id:dialogue_npcs_silas_timelines_black_market_leaving_01
+silas: Planning to take all that gold to your grave? Better spend a few coins on supplies! #id:dialogue_npcs_silas_timelines_black_market_leaving_02
+silas: Come up to the counter and press [action=interact]. I guarantee you'll find something you need! #id:dialogue_npcs_silas_timelines_black_market_leaving_03

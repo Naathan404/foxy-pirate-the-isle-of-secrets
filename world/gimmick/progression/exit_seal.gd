@@ -1,3 +1,4 @@
+@tool
 class_name ExitSeal
 extends Node3D
 ## Keeps one exit of its room shut until something opens it, then remembers that for the run
@@ -25,6 +26,10 @@ enum Exit { UP = 1, RIGHT = 2, DOWN = 4, LEFT = 8 }
 
 
 func _ready() -> void:
+	if Engine.is_editor_hint():
+		if room != null and hide_path_while_sealed:
+			room.set_exit_sealed(exit, true, true)
+		return
 	if room == null or open_flag.is_empty():
 		push_error("ExitSeal: assign the room and an open flag.")
 		return

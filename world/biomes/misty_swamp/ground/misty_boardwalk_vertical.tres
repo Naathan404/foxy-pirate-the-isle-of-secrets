@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/biomes/misty_swamp/ground/misty_boardwalk.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/paths/misty_boardwalk_organic.png" id="2_wood"]
+[ext_resource type="Texture2D" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="3_cloud"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/plank_texture = ExtResource("2_wood")
+shader_parameter/plank_uv_min = Vector2(0.065, 0.02)
+shader_parameter/plank_uv_max = Vector2(0.92, 0.995)
+shader_parameter/cloud_noise = ExtResource("3_cloud")

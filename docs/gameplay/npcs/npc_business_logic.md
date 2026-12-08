@@ -24,6 +24,9 @@ Lời thoại là phần biên tập cho tiến trình đang chạy, không bổ
 - Tortuga nói ít, cộc, dùng hình ảnh nghề rèn; món vũ khí chế tạo đầu sau giải cứu được
   miễn phí công, vẫn cần blueprint và nguyên liệu. Các lần sau theo giá của cửa hàng.
 - Pico nhắc thủy thủ đoàn cũ, tìm cớ chờ và lo cho Foxy nhưng vẫn khoác lác, càu nhàu.
+  Ban đầu ông cố tình che giấu điều đáng sợ vì sợ Foxy bỏ đi. Sau ba Ancient Key,
+  ông chủ động thú nhận; Foxy vẫn chọn đồng hành. Mốc này thuộc tuyến toàn game,
+  chưa phải một cảnh đã nối trong Coral Valley.
   Bốn chìa khóa là mục tiêu hợp tác; chưa hé lộ sự thật về Kraken ở tutorial.
 - Silas thừa nhận vẫn chịu lời nguyền và tích vàng dù không có nơi tiêu; không biết
   twist. Lời đồn Kraken được kể như lời đồn, không như sự thật khách quan.
@@ -32,11 +35,11 @@ Lời thoại là phần biên tập cho tiến trình đang chạy, không bổ
   được lời nguyền giao; trước trận hắn soi danh vọng của Foxy vào lòng tham của mình.
 
 Không đổi speaker ID, timeline path, cờ tiến trình, điều kiện nhiệm vụ hay input tag khi
-biên tập câu chữ. Cốt truyện về Pico, Kraken và hồi kết theo bản ngày 07/12/2026;
+biên tập câu chữ. Cốt truyện về Foxy, Pico, Silas, Tortuga, Kraken và hồi kết theo GDD gửi ngày 08/12/2026;
 chỉ giữ để ngỏ các chi tiết được đánh dấu `TBD` hoặc `CONFLICT` trong bản LOCALIZED.
 VI và EN được viết theo ý cảnh và giọng nhân vật, không dịch từng chữ. Xưng hô
 Foxy–Pico ở phần mở đầu: Foxy nói tôi/ông, Pico nói ta/cậu, thỉnh thoảng gọi tân binh.
-Silas nói tôi/cậu; Tortuga nói ta/cậu; Blubberbeard nói ta/mi. Hai bản giữ cùng
+Silas nói ta/cậu; Tortuga nói ta/cậu; Blubberbeard nói ta/mi. Hai bản giữ cùng
 chỉ dẫn và mức tiết lộ, nhưng không cần cùng cú pháp, thành ngữ hoặc cách đùa.
 
 ## Localization hội thoại Anh–Việt

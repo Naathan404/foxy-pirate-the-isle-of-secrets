@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree.tscn" id="1_tree"]
+
+[node name="MelaleucaTreeLarge" instance=ExtResource("1_tree")]
+editor_description = "Large melaleuca: 100% of the original tree size."

@@ -139,6 +139,9 @@ hắn. `32` là sân ngục, `33` là lò rèn nơi ông bị nhốt, `34` là b
   Chief Jailer.
 - Thoại ở `dialog/npcs/master_tortuga/`: `cell_*.dtl`, `first_meeting.dtl` (lời chào ở lò rèn
   ngục trước món đầu) và `forge_farewell.dtl`.
+- Sau lời chào cốt truyện, các lần ghé lò rèn chọn ngẫu nhiên lời chào thường và lời ra về.
+  Hai lời ra về nhắc dùng thử hoặc sửa thêm chỉ xuất hiện nếu lượt ghé đã chế tạo hoặc rèn lại
+  thành công. Lời tạm biệt khi chế tạo món đầu vẫn ưu tiên `forge_farewell.dtl`.
 - Icon chìa: `assets/ui/quests/cell_key.png`.
 
 ## Kiểm tra thủ công

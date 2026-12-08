@@ -396,5 +396,7 @@ func _distance_to_target_xz(mushroom: MushroomEnemy) -> float:
 func _target_is_detected(mushroom: MushroomEnemy) -> bool:
 	if not mushroom.has_target():
 		return false
+	if mushroom.has_defense_objective():
+		return true
 	var offset := _horizontal(mushroom.target.global_position - mushroom.global_position)
 	return offset.length_squared() <= mushroom.detection_radius * mushroom.detection_radius

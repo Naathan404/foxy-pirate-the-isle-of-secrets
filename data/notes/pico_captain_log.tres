@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MonsterNote" format=3]
+
+[ext_resource type="Script" path="res://data/notes/monster_note.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+note_id = &"pico_captain_log"
+display_name = "NPC_NOTE_PICO_CAPTAIN_LOG_TITLE"
+unlocked = false
+description = "NPC_NOTE_PICO_CAPTAIN_LOG_BODY"
