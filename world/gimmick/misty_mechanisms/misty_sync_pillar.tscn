@@ -1,46 +1,53 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dt6g3c652xttw"]
 
-[ext_resource type="PackedScene" path="res://world/objects/destructible_prop.tscn" id="base"]
-[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_sync_pillar.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/sync_pillar_states.png" id="art"]
+[ext_resource type="Texture2D" uid="uid://dgp0q7xkdwfbb" path="res://assets/sprites/biomes/misty_swamp/props/sync_pillar_states.png" id="art"]
+[ext_resource type="PackedScene" uid="uid://c0y1euj63gk4x" path="res://world/objects/destructible_prop.tscn" id="base"]
 [ext_resource type="Shape3D" path="res://world/gimmick/misty_mechanisms/pillar_hit_shape.tres" id="hit_shape"]
 [ext_resource type="Shape3D" path="res://world/gimmick/misty_mechanisms/pillar_movement_shape.tres" id="movement_shape"]
+[ext_resource type="Script" uid="uid://b8m5hmv0uuvns" path="res://world/gimmick/misty_mechanisms/misty_sync_pillar.gd" id="script"]
 
-[node name="MistySyncPillar" node_paths=PackedStringArray("visual_root", "fragment_source") instance=ExtResource("base")]
+[node name="MistySyncPillar" unique_id=1354581661 node_paths=PackedStringArray("sustain_pillars", "burst_pillars", "guardian_pillars", "visual_root", "fragment_source") instance=ExtResource("base")]
 script = ExtResource("script")
+sustain_pillars = []
+burst_pillars = []
+guardian_pillars = []
+sustain_overlap_seconds = 0.5
+chest_scene = null
+completion_flag = &""
+show_status = false
 max_hp = 100000.0
 visual_root = NodePath("Visual/Sprite3D")
 fragment_source = NodePath("Visual/Sprite3D")
 drop_chance = 0.0
 
-[node name="Visual" parent="." index="0"]
-scale = Vector3(1.5, 1.5, 1.5)
+[node name="Visual" parent="." index="0" unique_id=881353462]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
 
-[node name="Sprite3D" type="Sprite3D" parent="Visual"]
-position = Vector3(0, 1.14, 0)
-texture = ExtResource("art")
+[node name="Sprite3D" type="Sprite3D" parent="Visual" index="0" unique_id=34201943]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.14, 0)
 pixel_size = 0.0035
 billboard = 1
 alpha_cut = 1
+texture = ExtResource("art")
 hframes = 2
 
-[node name="CollisionShape3D" parent="HurtBox" index="0"]
-position = Vector3(0, 1.5, 0)
+[node name="CollisionShape3D" parent="HurtBox" parent_id_path=PackedInt32Array(9422287) index="0" unique_id=137273012]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 shape = ExtResource("hit_shape")
 
-[node name="MovementBody" parent="." index="3"]
+[node name="MovementBody" parent="." index="3" unique_id=1343867957]
 collision_layer = 256
 
-[node name="CollisionShape3D" parent="MovementBody" index="0"]
-position = Vector3(0, 0.5, 0)
+[node name="CollisionShape3D" parent="MovementBody" index="0" unique_id=1194784799]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 shape = ExtResource("movement_shape")
 disabled = false
 
-[node name="Status" type="Label3D" parent="."]
-position = Vector3(0, 4.125, 0)
+[node name="Status" type="Label3D" parent="." index="4" unique_id=341440228]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.125, 0)
 visible = false
+pixel_size = 0.006
 billboard = 1
+text = "Đồng bộ"
 font_size = 44
 outline_size = 8
-pixel_size = 0.006
-text = "Đồng bộ"

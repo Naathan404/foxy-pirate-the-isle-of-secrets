@@ -81,6 +81,11 @@ Script `gameplay/npcs/pico/pico_cove_guide.gd` gắn vào node `PicoCoveGuide`
 `place = GROVE`). Tiến độ nằm trong story flag nên giữ qua đổi scene, nghỉ, chết và save;
 mỗi scene tự đọc flag để biết mình đang ở bước nào.
 
+Trong Inspector của hai node guide, nhóm **Allow Movement During Dialogue** có checkbox
+riêng cho các đoạn chào ở Cove, sau khi nghỉ, cạnh Trụ Thủy Triều, hướng dẫn gom đồ và
+báo đủ nguyên liệu. Các ô mặc định tắt. Khi bật, Foxy đi được, Space qua thoại và
+click trái vẫn điều khiển gameplay. Đoạn đi vào Cove và tour lia camera vẫn khóa di chuyển.
+
 | Bước | Ở đâu | Người chơi làm | Xong khi | Flag |
 | --- | --- | --- | --- | --- |
 | 09 A safe fire | Cove | Mở cảnh: Foxy xuất hiện ở đầu nam Lối Xác Tàu trong màn đen, tự đi lên phía bắc 8,5 m (55% tốc độ chạy) trong khi màn hình sáng dần 2,6 s, người chơi chưa điều khiển được. Sau đó Pico bay theo, đáp cạnh Foxy, kể về Cove và dạy lửa trại; Pico bay tới cạnh lửa trại chờ | Bắt đầu nghỉ ở lửa trại (Rest hoặc Rest and Save) | `pico_cove_rested` (đặt trước khi ghi save) |
@@ -315,4 +320,3 @@ Script `gameplay/npcs/pico/pico_charm_guide.gd`, node `PicoCharmGuide` trong `ro
 
 Cờ `pico_charm_taught` ghi khi xong. Thoát game giữa chừng thì lần sau vào `room_13` học lại;
 save đã trang bị Tide Grapple từ trước được ghi cờ luôn, không hiện bài học.
-

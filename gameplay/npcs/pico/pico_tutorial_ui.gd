@@ -6,6 +6,7 @@ signal speech_changed(active: bool)
 
 const TEXT_FORMAT := preload("res://gameplay/ui/dialogue_text_format.gd")
 const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
+const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
 const TRACKER_MARGIN_PIXELS := Vector2(18.0, 12.0)
 const CONTINUE_ICON_SIZE_PIXELS := Vector2(104.0, 32.0)
 const CONTINUE_FADE_SECONDS := 0.6
@@ -53,6 +54,7 @@ var _body: RichTextLabel
 var _dialogue_body: RichTextLabel
 var _floating_body: RichTextLabel
 var _floating := false
+var _allow_movement := false
 var _continue_hint: TextureRect
 var _objective_panel: PanelContainer
 var _objective: RichTextLabel
@@ -118,10 +120,19 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if not talking or (get_tree().paused and not allow_paused_dialogue):
 		return
-	var clicked: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT
-	if not event.is_pressed() or event.is_echo():
+	var clicked: bool = (
+		not _allow_movement
+		and event is InputEventMouseButton
+		and event.button_index == MOUSE_BUTTON_LEFT
+	)
+	if not event.is_pressed():
 		return
-	if not clicked and not event.is_action_pressed("ui_accept"):
+	if not clicked and not event.is_action_pressed("ui_accept", true):
+		return
+	# Charm sockets poll Input, so consuming the event alone does not reserve Space.
+	if _allow_movement and InputMap.event_is_action(event, &"charm_slot_space"):
+		Input.action_release(&"charm_slot_space")
+	if event.is_echo():
 		return
 	get_viewport().set_input_as_handled()
 	if _letters < _body.get_total_character_count():
@@ -189,10 +200,16 @@ func _set_eye_haze(value: float) -> void:
 
 
 ## Floating text is reserved for Foxy's thoughts before she opens her eyes.
-func say(lines: PackedStringArray, floating: bool = false) -> void:
+func say(
+	lines: PackedStringArray, floating: bool = false, allow_movement: bool = false
+) -> void:
 	_lines = lines
 	_line_index = 0
 	_floating = floating
+	_allow_movement = allow_movement
+	_continue_hint.texture = (
+		INPUT_ICONS.KEY_SPACE if allow_movement else UI_STYLES.DIALOGUE_CONTINUE
+	)
 	_body = _floating_body if floating else _dialogue_body
 	talking = true
 	_reminder.text = ""
