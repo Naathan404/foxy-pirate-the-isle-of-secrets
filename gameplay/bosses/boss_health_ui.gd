@@ -18,6 +18,8 @@ const LOW_HP_PULSE_STRENGTH := 0.2
 const STUN_PULSE_SPEED := 10.0
 const STUN_PULSE_STRENGTH := 0.45
 const FLASH_PARAM := &"flash"
+## Joined only while the bar is on screen, so other top-of-screen HUD can step aside.
+const SHOWN_GROUP := &"boss_health_shown"
 
 @export var normal_color := Color("b63141")
 @export var final_phase_color := Color("92619f")
@@ -53,6 +55,7 @@ var _stagger_flash := 0.0
 
 
 func _ready() -> void:
+	visibility_changed.connect(_on_visibility_changed)
 	visible = false
 	title.text = boss.boss_data.display_name
 	(boss.get_node("HealthComponent") as HealthComponent).hp_changed.connect(_update_hp)
@@ -79,6 +82,13 @@ func _ready() -> void:
 		DEVELOPMENT_TOOLS.mount(self, "Boss", control, func() -> bool: return visible)
 	get_viewport().size_changed.connect(_resize_hud)
 	_resize_hud()
+
+
+func _on_visibility_changed() -> void:
+	if visible:
+		add_to_group(SHOWN_GROUP)
+	elif is_in_group(SHOWN_GROUP):
+		remove_from_group(SHOWN_GROUP)
 
 
 func _resize_hud() -> void:

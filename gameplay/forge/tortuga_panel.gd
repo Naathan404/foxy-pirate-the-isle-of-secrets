@@ -52,8 +52,8 @@ const EMPTY_TEXTS := {
 
 @export var catalog: TortugaCatalog
 @export_range(1, 8, 1) var grid_columns: int = 4
-@export_multiline var craft_quote: String = '"Bring me plans and parts.\nI\'ll bring the fire."'
-@export_multiline var forge_quote: String = '"Every edge can burn hotter.\nPay, then pick one."'
+@export_multiline var craft_quote: String = '"Bring plans and materials.\nI\'ll do the forging."'
+@export_multiline var forge_quote: String = '"Never quite perfect.\nPay, then choose."'
 
 @export_group("Feedback Colors")
 @export var success_color: Color = Color(0.66, 0.85, 0.58)

@@ -14,7 +14,7 @@ const BANNER_ACCENT := Color(1.0, 0.6, 0.24)
 @export var lockdown: RaidLockdown
 @export var campfire: Node3D
 @export var title: String = "A CAMPFIRE IS LIT"
-@export var subtitle: String = "Rest here. The shore remembers."
+@export var subtitle: String = "Rest here to recover your health and stamina."
 
 
 func _ready() -> void:

@@ -15,5 +15,6 @@ drop_chance = 0.0
 tags = Array[StringName]([&"passive"])
 effect_params = {
 "hit_threshold": 4,
+"stack_timeout_seconds": 5.0,
 "stun_seconds": 0.5
 }

@@ -15,6 +15,10 @@ run/main_scene="res://ui/main_menu/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
+[audio]
+
+buses/default_bus_layout="uid://v02r6563vw6l"
+
 [autoload]
 
 HitstopController="*res://core/autoload/hitstop_controller.gd"
@@ -41,6 +45,7 @@ directories/dtl_directory={
 "after_blubberbeard": "res://dialog/npcs/silas/timelines/after_blubberbeard.dtl",
 "black_market_intro": "res://dialog/npcs/silas/timelines/black_market_intro.dtl",
 "black_market_leaving": "res://dialog/npcs/silas/timelines/black_market_leaving.dtl",
+"captain_fallen": "res://dialog/npcs/master_tortuga/captain_fallen.dtl",
 "cell_locked": "res://dialog/npcs/master_tortuga/cell_locked.dtl",
 "cell_meeting": "res://dialog/npcs/master_tortuga/cell_meeting.dtl",
 "cell_meeting_with_key": "res://dialog/npcs/master_tortuga/cell_meeting_with_key.dtl",
@@ -62,7 +67,10 @@ directories/dtl_directory={
 "forge_farewell": "res://dialog/npcs/master_tortuga/forge_farewell.dtl",
 "greeting": "res://dialog/npcs/mushroom/timelines/greeting.dtl",
 "greeting_blade": "res://dialog/npcs/master_tortuga/greeting_blade.dtl",
+"greeting_captain_fallen": "res://dialog/npcs/silas/timelines/greeting_captain_fallen.dtl",
 "greeting_charms": "res://dialog/npcs/silas/timelines/greeting_charms.dtl",
+"greeting_flaw": "res://dialog/npcs/master_tortuga/greeting_flaw.dtl",
+"greeting_legend": "res://dialog/npcs/master_tortuga/greeting_legend.dtl",
 "greeting_memory": "res://dialog/npcs/master_tortuga/greeting_memory.dtl",
 "greeting_mist": "res://dialog/npcs/silas/timelines/greeting_mist.dtl",
 "greeting_monsters": "res://dialog/npcs/master_tortuga/greeting_monsters.dtl",
@@ -76,6 +84,7 @@ directories/dtl_directory={
 "greeting_salvage": "res://dialog/npcs/silas/timelines/greeting_salvage.dtl",
 "greeting_shell": "res://dialog/npcs/silas/timelines/greeting_shell.dtl",
 "greeting_shores": "res://dialog/npcs/silas/timelines/greeting_shores.dtl",
+"greeting_sleep": "res://dialog/npcs/master_tortuga/greeting_sleep.dtl",
 "greeting_whispers": "res://dialog/npcs/silas/timelines/greeting_whispers.dtl",
 "greeting_wish": "res://dialog/npcs/master_tortuga/greeting_wish.dtl",
 "greeting_work": "res://dialog/npcs/master_tortuga/greeting_work.dtl",

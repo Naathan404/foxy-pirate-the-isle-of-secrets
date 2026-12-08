@@ -9,6 +9,8 @@ extends CharacterBody3D
 
 signal target_changed(target: Node3D)
 signal damaged(applied_hp: float)
+## Fired for accepted DamageContexts, including damage outside weapon attacks.
+signal damage_received(damage: DamageContext)
 signal died
 
 enum InitialFacing {
@@ -365,6 +367,7 @@ func receive_damage(damage: DamageContext) -> float:
 		DAMAGE_POPUP.show_damage(
 			get_parent(), _damage_popup_position(), damage, applied_hp, damage_popup_size_multiplier
 		)
+		damage_received.emit(damage)
 	return applied_hp
 
 

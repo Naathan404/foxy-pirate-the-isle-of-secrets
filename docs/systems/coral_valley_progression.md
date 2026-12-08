@@ -102,6 +102,30 @@ trại `VictoryCamp/Campfire` bùng lên ở giữa đảo và quyền đổi Ch
 và tắt hẳn (không va chạm, không tương tác). Thưởng boss giờ là 10–20 vàng, Chìa khóa Thủy Triều
 và Nhật ký Thủy Triều.
 
+Hai cột móc bắc qua cầu gãy của `room_08` (`grapple_posts`) ẩn và tắt từ lúc trận đấu bắt đầu.
+Nghỉ ở lửa trại chiến thắng thì chúng trồi lên và đặt cờ `coral_valley_victory_rested` (đặt khi
+bắt đầu nghỉ nên được lưu cùng Rest & Save). Ngoại lệ chống kẹt: vào phòng đã thắng mà Foxy đứng
+phía cầu tàu (save cũ chưa có cờ) thì cột hiện sẵn.
+
+## Gặp Pico trên đường
+
+`PicoStoryMeeting` (`gameplay/npcs/pico/pico_story_meeting.gd`) chờ Foxy rảnh tay, khóa cửa,
+đưa camera lại gần, cho Pico đáp xuống, nói lần lượt `lines` (khóa bắt đầu bằng `FOXY_` là lời
+Foxy) rồi đặt `done_flag`. Mỗi cuộc gặp chỉ diễn ra một lần trong một lượt chơi; nếu chưa nghe
+hết (thoát game, tải save) thì lần sau diễn lại.
+
+| Node | Phòng | Bắt đầu khi | Cờ |
+| --- | --- | --- | --- |
+| `PicoGateWarning` | `room_05` | Cổng Ngọc Triều mở (`seal`); bỏ qua nếu đã hạ Blubberbeard | `pico_gate_warning_done` |
+| `PicoVictoryMeeting` | `room_08` | Nghỉ xong ở lửa trại chiến thắng | `pico_victory_talk_done` |
+
+`pico_victory_meeting.gd` thêm câu nhắc nếu chưa lấy Chìa khóa Thủy Triều trong rương, và nếu
+Tide Grapple chưa gắn vào ô Charm.
+
+Sau khi boss ngã, Silas (`captain_fallen_timeline`, cờ `silas_heard_captain_fall`) và Tortuga
+(`captain_fallen.dtl`, cờ `tortuga_heard_captain_fall`) mỗi người có một đoạn nói chuyện riêng,
+nghe một lần.
+
 ## Thêm một cửa bí mật hoặc một bệ thử thách
 
 1. Cửa bí mật: thêm node `ExitSeal` vào phòng, gán `room`, `exit`, một `open_flag` duy nhất

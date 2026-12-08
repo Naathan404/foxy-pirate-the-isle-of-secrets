@@ -10,7 +10,7 @@ const OBJECTIVE_TEXT := (
 	+ "pick %s and equip it."
 )
 const DONE_TITLE := "CHARM EQUIPPED"
-const DONE_TEXT := "Now fight, and watch its icon flash when it answers."
+const DONE_TEXT := "Fight, and watch its icon flash when the effect triggers."
 const DONE_SECONDS := 4.0
 
 var _player: Player
