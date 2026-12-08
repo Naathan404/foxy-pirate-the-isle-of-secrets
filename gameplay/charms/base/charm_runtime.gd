@@ -15,15 +15,22 @@ signal activated
 signal activation_rejected(reason: StringName)
 ## A running cooldown reached zero, so the charm can be used again.
 signal cooldown_ready
+signal counter_changed(value: int)
 
 const REJECTED_COOLDOWN := &"cooldown"
 const REJECTED_COST := &"cost"
+const COUNTER_HIDDEN := -1
 
 var definition: CharmData
 var socket_id: int = CharmConstants.SocketId.UNASSIGNED
 var effect: CharmEffect
 var cooldown_remaining: float = 0.0
 var equipped: bool = false
+var counter: int = COUNTER_HIDDEN:
+	set(value):
+		if counter != value:
+			counter = value
+			counter_changed.emit(counter)
 
 
 func setup(charm_definition: CharmData, assigned_socket_id: int) -> bool:

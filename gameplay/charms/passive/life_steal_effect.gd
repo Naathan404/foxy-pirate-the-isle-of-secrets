@@ -1,8 +1,6 @@
 class_name LifeStealEffect
-extends ProcCharmEffect
+extends CharmEffect
 ## Mỗi hit normal attack hợp lệ thứ 12 hồi HP sau khi damage thực sự được áp dụng.
-
-var _hit_count: int = 0
 
 
 func setup(owner_actor: Node3D, charm_definition: CharmData, charm_runtime: CharmRuntime) -> bool:
@@ -11,15 +9,20 @@ func setup(owner_actor: Node3D, charm_definition: CharmData, charm_runtime: Char
 	return is_instance_valid(_get_health_component()) and definition.get_param_float(&"heal_hp") > 0
 
 
+func on_equipped() -> void:
+	runtime.counter = 0
+
+
 func on_damage_dealt(damage: DamageContext, _target: Node, applied_hp: float) -> void:
-	if damage == null or definition == null or applied_hp <= 0:
+	if damage == null or applied_hp <= 0.0 or runtime.cooldown_remaining > 0.0:
 		return
 	if damage.source != actor or not damage.is_normal_attack():
 		return
-	_hit_count += 1
-	if _hit_count < definition.get_param_int(&"hit_threshold", 12):
+	if runtime.counter + 1 < definition.get_param_int(&"hit_threshold"):
+		runtime.counter += 1
 		return
-	_hit_count = 0
+	runtime.counter = 0
+	runtime.start_cooldown()
 	var healed := _get_health_component().heal(definition.get_param_float(&"heal_hp"))
 	if healed > 0.0:
 		var amount := str(int(healed)) if healed == roundf(healed) else String.num(healed, 2)
@@ -34,8 +37,7 @@ func on_damage_dealt(damage: DamageContext, _target: Node, applied_hp: float) ->
 
 
 func cancel_active() -> void:
-	_hit_count = 0
-	super.cancel_active()
+	runtime.counter = 0
 
 
 func _get_health_component() -> HealthComponent:

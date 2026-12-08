@@ -3,7 +3,53 @@
 [ext_resource type="Script" path="res://gameplay/quests/quest_board_menu.gd" id="script"]
 [ext_resource type="Theme" path="res://gameplay/inventory/menu/inventory_menu_theme.tres" id="theme"]
 [ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Background.png" id="backdrop"]
-[ext_resource type="PackedScene" path="res://gameplay/quests/quest_card.tscn" id="card"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Weapons/Deco_2.png" id="spark"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Weapons/Weapons_Line.png" id="rule"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Weapons/Back_Button.png" id="back"]
+[ext_resource type="PackedScene" path="res://gameplay/quests/quest_card.tscn" id="detail"]
+[ext_resource type="Script" path="res://ui/shared/localized_back_button.gd" id="localized_back"]
+[ext_resource type="Shader" path="res://gameplay/inventory/menu/ink_reveal.gdshader" id="ink"]
+
+[sub_resource type="AtlasTexture" id="title_rule"]
+atlas = ExtResource("rule")
+region = Rect2(480, 0, 663, 50)
+
+[sub_resource type="FastNoiseLite" id="ink_noise_source"]
+frequency = 0.012
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="ink_noise"]
+width = 256
+height = 256
+noise = SubResource("ink_noise_source")
+seamless = true
+
+[sub_resource type="ShaderMaterial" id="ink_material"]
+resource_local_to_scene = true
+shader = ExtResource("ink")
+shader_parameter/progress = 1.0
+shader_parameter/noise = SubResource("ink_noise")
+shader_parameter/rim_color = Color(0.85, 0.2, 0.24, 1)
+shader_parameter/rim_width = 0.05
+shader_parameter/softness = 0.06
+shader_parameter/noise_strength = 0.35
+shader_parameter/aspect = 1.7778
+shader_parameter/from_left = false
+
+[sub_resource type="Gradient" id="ember_shape"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="ember_texture"]
+gradient = SubResource("ember_shape")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="ember_fade"]
+offsets = PackedFloat32Array(0, 0.2, 0.7, 1)
+colors = PackedColorArray(1, 0.55, 0.45, 0, 1, 0.55, 0.45, 0.55, 1, 0.85, 0.72, 0.35, 1, 0.85, 0.72, 0)
 
 [node name="QuestBoardMenu" type="CanvasLayer"]
 process_mode = 3
@@ -19,6 +65,8 @@ grow_vertical = 2
 theme = ExtResource("theme")
 
 [node name="Backdrop" type="TextureRect" parent="Root"]
+unique_name_in_owner = true
+material = SubResource("ink_material")
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
@@ -28,48 +76,137 @@ texture = ExtResource("backdrop")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Center" type="CenterContainer" parent="Root"]
+[node name="Frame" type="Control" parent="Root"]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="EmberOrigin" type="Control" parent="Root/Frame"]
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Embers" type="CPUParticles2D" parent="Root/Frame/EmberOrigin"]
+unique_name_in_owner = true
+position = Vector2(0, 20)
+emitting = false
+amount = 40
+texture = SubResource("ember_texture")
+lifetime = 9.0
+preprocess = 6.0
+emission_shape = 3
+emission_rect_extents = Vector2(660, 12)
+direction = Vector2(0, -1)
+spread = 22.0
+gravity = Vector2(0, -6)
+initial_velocity_min = 18.0
+initial_velocity_max = 46.0
+scale_amount_min = 0.15
+scale_amount_max = 0.45
+color_ramp = SubResource("ember_fade")
+
+[node name="Center" type="CenterContainer" parent="Root/Frame"]
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Layout" type="VBoxContainer" parent="Root/Center"]
-theme_override_constants/separation = 15
+[node name="Layout" type="VBoxContainer" parent="Root/Frame/Center"]
+custom_minimum_size = Vector2(1030, 0)
+theme_override_constants/separation = 18
 
-[node name="Title" type="Label" parent="Root/Center/Layout"]
+[node name="Header" type="VBoxContainer" parent="Root/Frame/Center/Layout"]
+theme_override_constants/separation = 0
+
+[node name="Location" type="Label" parent="Root/Frame/Center/Layout/Header"]
+theme_type_variation = &"MutedLabel"
+text = "Castaway Cove"
+horizontal_alignment = 1
+
+[node name="Title" type="HBoxContainer" parent="Root/Frame/Center/Layout/Header"]
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="LeftSpark" type="TextureRect" parent="Root/Frame/Center/Layout/Header/Title"]
+custom_minimum_size = Vector2(26, 26)
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("spark")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TitleLabel" type="Label" parent="Root/Frame/Center/Layout/Header/Title"]
 theme_type_variation = &"TitleLabel"
 text = "Quest Board"
-horizontal_alignment = 1
 
-[node name="Subtitle" type="Label" parent="Root/Center/Layout"]
-unique_name_in_owner = true
-theme_type_variation = &"BodyLabel"
-theme_override_font_sizes/font_size = 23
-horizontal_alignment = 1
+[node name="RightSpark" type="TextureRect" parent="Root/Frame/Center/Layout/Header/Title"]
+custom_minimum_size = Vector2(26, 26)
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("spark")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Cards" type="HBoxContainer" parent="Root/Center/Layout"]
-theme_override_constants/separation = 28
-alignment = 1
-
-[node name="First" parent="Root/Center/Layout/Cards" instance=ExtResource("card")]
-unique_name_in_owner = true
-
-[node name="Second" parent="Root/Center/Layout/Cards" instance=ExtResource("card")]
-unique_name_in_owner = true
-
-[node name="Buttons" type="HBoxContainer" parent="Root/Center/Layout"]
-theme_override_constants/separation = 20
-alignment = 1
-
-[node name="Back" type="Button" parent="Root/Center/Layout/Buttons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(130, 44)
+[node name="Rule" type="TextureRect" parent="Root/Frame/Center/Layout/Header"]
+custom_minimum_size = Vector2(450, 24)
 size_flags_horizontal = 4
-text = "Back"
+mouse_filter = 2
+texture = SubResource("title_rule")
+expand_mode = 1
 
-[node name="AdvanceQuest" type="Button" parent="Root/Center/Layout/Buttons"]
+[node name="Columns" type="HBoxContainer" parent="Root/Frame/Center/Layout"]
+theme_override_constants/separation = 38
+
+[node name="List" type="MarginContainer" parent="Root/Frame/Center/Layout/Columns"]
+custom_minimum_size = Vector2(340, 0)
+theme_override_constants/margin_top = 20
+
+[node name="Column" type="VBoxContainer" parent="Root/Frame/Center/Layout/Columns/List"]
+theme_override_constants/separation = 14
+
+[node name="Heading" type="Label" parent="Root/Frame/Center/Layout/Columns/List/Column"]
+unique_name_in_owner = true
+theme_type_variation = &"HeadingLabel"
+
+[node name="Postings" type="VBoxContainer" parent="Root/Frame/Center/Layout/Columns/List/Column"]
+unique_name_in_owner = true
+theme_override_constants/separation = 12
+
+[node name="Hint" type="Label" parent="Root/Frame/Center/Layout/Columns/List/Column"]
+unique_name_in_owner = true
+theme_type_variation = &"MutedLabel"
+autowrap_mode = 3
+
+[node name="Detail" parent="Root/Frame/Center/Layout/Columns" instance=ExtResource("detail")]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+
+[node name="Footer" type="HBoxContainer" parent="Root/Frame/Center/Layout"]
+alignment = 2
+
+[node name="Back" type="Button" parent="Root/Frame/Center/Layout/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(106, 37)
+mouse_default_cursor_shape = 2
+tooltip_text = "Back"
+script = ExtResource("localized_back")
+
+[node name="BackArt" type="TextureRect" parent="Root/Frame/Center/Layout/Footer/Back"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("back")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="AdvanceQuest" type="Button" parent="Root"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(180, 44)
 text = "Debug: +1 Progress"

@@ -79,6 +79,7 @@ var _charm_grapple_tween: Tween
 var _external_push_velocity: Vector3 = Vector3.ZERO
 var _loot_direction_angle: float = 0.0
 var _loot_drop_index: int = 0
+var _damage_source: Node
 var _last_ground_position := Vector3.INF
 ## Where loot drops instead of at the body; INF means at the body.
 var _loot_origin_override := Vector3.INF
@@ -337,7 +338,10 @@ func receive_damage(damage: DamageContext) -> float:
 		if not direction.is_zero_approx():
 			pending_hit_direction = direction.normalized()
 	pending_knockback_multiplier = maxf(0.0, damage.knockback_multiplier)
+	var previous_source := _damage_source
+	_damage_source = damage.source
 	var applied_hp := hp.take_damage(damage.amount_hp)
+	_damage_source = previous_source
 	if applied_hp > 0.0:
 		if not dead and hp.is_alive():
 			get_node("/root/AudioManager").play_sfx_3d(
@@ -490,7 +494,12 @@ func die() -> void:
 	_loot_direction_angle = randf() * TAU
 	_loot_drop_index = 0
 	_drop_loot.call_deferred()
-	_drop_gold.call_deferred()
+	var gold_multiplier := 1.0
+	if is_instance_valid(_damage_source) and _damage_source is Player:
+		var player := _damage_source as Player
+		if not player.dead and is_instance_valid(player.charm_registry):
+			gold_multiplier = player.charm_registry.reward_enemy_defeat()
+	_drop_gold.call_deferred(gold_multiplier)
 	_record_in_journal()
 	get_node("/root/GameManager").quest_board.record_enemy_defeated(journal_entry)
 	if _charm_grapple_tween != null and _charm_grapple_tween.is_valid():
@@ -537,7 +546,9 @@ func set_target(next_target: Node3D) -> void:
 		and is_instance_valid(next_target)
 		and alert_sound != null
 	):
-		get_node("/root/AudioManager").play_sfx_3d(alert_sound, global_position, ALERT_VOLUME_DB, 1.15)
+		get_node("/root/AudioManager").play_sfx_3d(
+			alert_sound, global_position, ALERT_VOLUME_DB, 1.15
+		)
 	target = next_target
 	target_changed.emit(target)
 
@@ -712,7 +723,7 @@ func _on_charm_grapple_finished() -> void:
 	_charm_grapple_tween = null
 
 
-func _drop_gold() -> void:
+func _drop_gold(multiplier: float) -> void:
 	if (
 		data == null
 		or data.min_gold_amount < 0
@@ -731,6 +742,7 @@ func _drop_gold() -> void:
 	var pool := GoldPickupPool.for_scene(self)
 	if pool != null:
 		var amount: int = randi_range(data.min_gold_amount, data.max_gold_amount)
+		amount = roundi(amount * multiplier)
 		pool.spawn_gold(_loot_origin(), amount, _next_loot_direction())
 
 
@@ -779,6 +791,14 @@ func _roll_item_pickup(item: BaseItem, quantity: int, chance: float, multiplier:
 	var pickup_scene := load(ITEM_PICKUP_PATH) as PackedScene
 	var pickup := pickup_scene.instantiate() as ItemPickup
 	pickup.item = item
+	var player := get_tree().get_first_node_in_group(&"player") as Player
+	if (
+		item.type == GlobalConstants.ItemType.MATERIAL
+		and is_instance_valid(player)
+		and not player.dead
+		and is_instance_valid(player.charm_registry)
+	):
+		quantity = player.charm_registry.modify_material_drop_quantity(quantity)
 	pickup.quantity = quantity
 	loot_parent.add_child(pickup)
 	pickup.global_position = _loot_origin()

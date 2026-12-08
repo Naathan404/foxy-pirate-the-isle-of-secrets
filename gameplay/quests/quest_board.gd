@@ -76,7 +76,7 @@ func _repair() -> void:
 	_repairing = true
 	var manager := get_node("/root/GameManager")
 	if _progress.repair(manager.gold_wallet, manager.inventory):
-		_menu.hide()
+		_menu.hide_for_repair()
 		await _fx.play(_board_art, _refresh, TEXT.text("GAME_TEXT_0631"), _player)
 		# The repaired board is shown, not its menu: the player returns to the room.
 		_repairing = false

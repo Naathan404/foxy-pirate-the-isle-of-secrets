@@ -13,6 +13,8 @@ const EQUIP_SOUND: AudioStream = preload("res://assets/audio/ui/charm_equip.wav"
 const EQUIP_VOLUME_DB := -14.0
 const GRID_COLUMNS := 4
 const MIN_VISIBLE_ROWS := 3
+const CHARM_NAME_FONT_SIZE := 29
+const CHARM_NAME_MIN_FONT_SIZE := 18
 const PERCENT_SCALE := 100.0
 const NO_VALUE := "—"
 const LOCKED_NAME := "???"
@@ -291,6 +293,7 @@ func _refresh_details() -> void:
 		_big_icon.material = null
 		_type_banner_art.visible = false
 		_charm_name.text = TEXT.text("GAME_TEXT_0530")
+		_fit_charm_name()
 		_charm_name.tooltip_text = ""
 		_type_banner.text = ""
 		_status_banner.text = ""
@@ -313,6 +316,7 @@ func _refresh_details() -> void:
 		_refresh_action(owned, socket_id)
 		return
 	_charm_name.text = TEXT.text(definition.display_name)
+	_fit_charm_name()
 	_charm_name.tooltip_text = TEXT.text(definition.display_name)
 	_type_banner_art.visible = true
 	_type_banner.text = (
@@ -342,6 +346,7 @@ func _refresh_details() -> void:
 ## Undiscovered charms reveal nothing but their silhouette.
 func _show_locked_details() -> void:
 	_charm_name.text = LOCKED_NAME
+	_fit_charm_name()
 	_charm_name.tooltip_text = ""
 	_type_banner.text = ""
 	_type_banner_art.visible = false
@@ -351,6 +356,12 @@ func _show_locked_details() -> void:
 	]:
 		label.text = NO_VALUE
 	_effect_text.text = TEXT.text(LOCKED_EFFECT)
+
+
+func _fit_charm_name() -> void:
+	InventoryMenuFormat.fit_font_size(
+		_charm_name, _charm_name.size.x, CHARM_NAME_FONT_SIZE, CHARM_NAME_MIN_FONT_SIZE
+	)
 
 
 func _refresh_action(owned: bool, equipped_socket: int) -> void:

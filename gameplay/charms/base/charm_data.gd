@@ -77,6 +77,6 @@ func validate() -> PackedStringArray:
 		errors.append("prototype charms must leave drop_chance unset")
 	if is_active() and effect_scene == null:
 		errors.append("active charms must define an effect_scene")
-	if is_passive() and (resource_cost > 0.0 or cooldown_seconds > 0.0):
-		errors.append("passive charms must not define activation cost or cooldown")
+	if is_passive() and resource_cost > 0.0:
+		errors.append("passive charms must not define an activation cost")
 	return errors

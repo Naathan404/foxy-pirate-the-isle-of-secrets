@@ -8,9 +8,10 @@
 script = ExtResource("1")
 charm_id = &"fortune_leaf"
 display_name = "Fortune Leaf"
-description = "Multiply the chance of enemy item drops by 1.10."
+description = "CHARM_FORTUNE_LEAF_DESCRIPTION"
 sprite = ExtResource("3")
 effect_scene = ExtResource("2")
+proc_chance = 0.2
 drop_chance = 0.0
 tags = Array[StringName]([&"passive"])
 effect_params = {

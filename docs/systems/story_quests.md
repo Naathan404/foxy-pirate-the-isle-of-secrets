@@ -1,7 +1,8 @@
 # Nhiệm vụ cốt truyện
 
 Mục tiêu chính, nhiệm vụ phụ và lời đồn về Ngọc Triều của một lượt chơi. Hệ này chỉ **nhắc**
-người chơi đang theo đuổi gì, không dẫn đường. Khác với bảng nhiệm vụ lặp lại ở hub (`quest_board.gd`).
+người chơi đang theo đuổi gì, không dẫn đường. Nhiệm vụ lặp của Castaway Cove có mục
+[Quests](base_building.md#nhiệm-vụ-lặp-tại-castaway-cove) riêng trong Voyage Log.
 
 ## Cách hoạt động
 
