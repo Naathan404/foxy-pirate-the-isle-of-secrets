@@ -1,51 +1,54 @@
 extends CharmEffect
 
-var _hits: Dictionary[int, int] = {}
-var _displayed_target_id := 0
+const MARK_SCENE := preload("res://gameplay/charms/passive/skull_cracker_mark.tscn")
 
-
-func on_equipped() -> void:
-	runtime.counter = 0
+var _marks: Dictionary[int, SkullCrackerMark] = {}
 
 
 func on_damage_dealt(damage: DamageContext, target: Node, applied_hp: float) -> void:
 	if (
 		applied_hp <= 0.0
+		or damage == null
 		or damage.source != actor
 		or not damage.is_normal_attack()
 		or not target is EnemyBase
 	):
 		return
 	var enemy := target as EnemyBase
-	var id := enemy.get_instance_id()
-	if enemy.dead or enemy.is_in_group(&"boss"):
-		_forget(id)
+	if enemy.dead or enemy.is_queued_for_deletion() or enemy.is_in_group(&"boss"):
 		return
-	if not _hits.has(id):
-		var cleanup := _forget.bind(id)
-		if not enemy.tree_exiting.is_connected(cleanup):
-			enemy.tree_exiting.connect(cleanup, CONNECT_ONE_SHOT)
-	_displayed_target_id = id
-	var hits: int = _hits.get(id, 0) + 1
-	if hits < definition.get_param_int(&"hit_threshold"):
-		_hits[id] = hits
-		runtime.counter = hits
+	if not _get_or_create_mark(enemy).record_hit():
 		return
-	_hits[id] = 0
-	runtime.counter = 0
 	enemy.apply_charm_stun(definition.get_param_float(&"stun_seconds"))
 	CharmVfx.heavy_impact(actor.get_parent(), enemy.global_position, CharmVfx.GOLD)
 	runtime.proc_triggered.emit("STUN", CharmVfx.GOLD)
 
 
-func _forget(id: int) -> void:
-	_hits.erase(id)
-	if _displayed_target_id == id:
-		_displayed_target_id = 0
-		runtime.counter = 0
-
-
 func cancel_active() -> void:
-	_hits.clear()
-	_displayed_target_id = 0
-	runtime.counter = 0
+	for mark: SkullCrackerMark in _marks.values():
+		if is_instance_valid(mark):
+			mark.clear()
+	_marks.clear()
+
+
+func _get_or_create_mark(enemy: EnemyBase) -> SkullCrackerMark:
+	var id := enemy.get_instance_id()
+	var mark: SkullCrackerMark = _marks.get(id)
+	if is_instance_valid(mark) and not mark.is_queued_for_deletion():
+		return mark
+	mark = MARK_SCENE.instantiate() as SkullCrackerMark
+	mark.configure(
+		enemy,
+		actor,
+		definition.get_param_int(&"hit_threshold"),
+		definition.get_param_float(&"stack_timeout_seconds")
+	)
+	_marks[id] = mark
+	mark.tree_exiting.connect(_on_mark_exited.bind(id, mark), CONNECT_ONE_SHOT)
+	enemy.add_child(mark)
+	return mark
+
+
+func _on_mark_exited(id: int, mark: SkullCrackerMark) -> void:
+	if _marks.get(id) == mark:
+		_marks.erase(id)

@@ -271,7 +271,7 @@ Player sở hữu khóa vận theo effect để một effect kết thúc chỉ t
 | Chaos Collector | Silas | Mỗi normal attack gây damage thực tế cộng 2 CP. |
 | Backstabber | Silas | Melee normal attack từ nửa sau hướng nhìn của target gây 150% damage. Không áp dụng cho ranged hoặc skill. |
 | Crimson Band | Silas | Đòn thường lên quái hoặc boss gây Bleed 0,5 HP mỗi giây trong 3 nhịp; cỏ và vật phá được không chảy máu. Đánh tiếp làm mới số nhịp và giữ thời điểm tick kế tiếp. |
-| Skull Cracker | Silas | Đòn thường thứ tư gây sát thương lên cùng một quái làm nó choáng 0,5 giây. Boss miễn choáng. |
+| Skull Cracker | Silas | Mỗi địch có dấu Toái Cốt riêng. Đòn thường gây sát thương thứ tư xóa dấu và gây choáng 0,5 giây. Dấu mất sau 5 giây nếu Foxy không gây thêm sát thương lên địch đó. Boss miễn choáng. |
 | Momentum Strike | Silas | Hoàn thành dash nạp ×1,5 cho toàn bộ đòn thường kế tiếp. Tiêu lượt khi phát đòn kể cả hụt. |
 | Fortune Leaf | Silas | Nhân xác suất rơi vật phẩm của quái với 1,10, tối đa 100%. Khi đã rơi một nguyên liệu thường, có thêm một lượt roll độc lập 20% để nhân đôi số lượng. |
 | Hawk's Eyes | Silas, 100 vàng | Hit thường bằng vũ khí tầm xa ở ít nhất 75% tầm của phát bắn đặt dấu 4 giây. Hit đủ tầm tiếp theo lên cùng mục tiêu gây thêm 50% sát thương và xóa dấu. |
@@ -510,9 +510,11 @@ Charm Chủ động có thêm phản hồi riêng. Ba signal trình bày của `
 `CharmProcFeedback.bind_runtime` tự nối và ngắt các signal này theo charm đang ở ô.
 HUD dùng chung lớp hồi chiêu cho cả hai loại bùa. `counter_changed` cập nhật số ở
 góc ô, đổi màu và nảy khi tăng, giảm hoặc về 0. Hút Sinh Lực, Đòn Kép, Cuồng Chiến,
-Tuyệt Kỹ Hoàn Mỹ, Lòng Tham Hải Tặc và Ma Trơi Biển dùng bộ đếm. Toái Cốt hiện số
-hit trên mục tiêu hợp lệ vừa đánh. Tháo bùa, chết và đổi phòng dọn trạng thái theo
-vòng đời runtime; snapshot giữ quyền sở hữu và loadout.
+Tuyệt Kỹ Hoàn Mỹ, Lòng Tham Hải Tặc và Ma Trơi Biển dùng bộ đếm trên ô bùa. Toái Cốt
+hiện đầu lâu và số `1/4` đến `3/4` cạnh từng mục tiêu. Đòn thường cộng số, mọi sát thương
+của Foxy trên mục tiêu đã có dấu làm mới thời hạn 5 giây. Dấu biến mất khi đủ bốn đòn,
+hết hạn hoặc mục tiêu chết. Tháo bùa, chết và đổi phòng dọn trạng thái theo vòng đời
+runtime. Snapshot giữ quyền sở hữu và loadout.
 
 Lớp phản hồi vẽ trên toàn HUD (`z_index = 20`). Ô đang kích hoạt được nâng lên trong lúc punch,
 nên nhãn và icon phồng không bị các ô bên cạnh che. Các thông số chỉnh trong nhóm Icon, Ring,
@@ -531,7 +533,7 @@ accent lúc mở khóa. Đốm có lõi lavender, viền tím đậm và quầng
 bay cong về Foxy và co nhỏ lúc hấp thụ. Đây chỉ là presentation; CP vẫn cộng ngay
 khi hit được xác nhận.
 
-Fortune Leaf chớp xanh ở pickup khi chính phần tăng xác suất tạo ra lượt rơi và làm nháy ô bùa khi nhân đôi nguyên liệu. Crimson Band chỉ báo BLEED khi bắt đầu chuỗi trên một mục tiêu. Momentum Strike và Skull Cracker báo lúc nạp và lúc gây choáng.
+Fortune Leaf chớp xanh ở pickup khi chính phần tăng xác suất tạo ra lượt rơi và làm nháy ô bùa khi nhân đôi nguyên liệu. Crimson Band chỉ báo BLEED khi bắt đầu chuỗi trên một mục tiêu. Momentum Strike báo lúc nạp đòn. Skull Cracker báo choáng trên ô bùa khi dấu trên địch đủ bốn đòn.
 
 Các file tích hợp của phần presentation:
 
