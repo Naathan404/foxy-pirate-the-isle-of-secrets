@@ -102,6 +102,7 @@ func show_note(
 	else:
 		# The description opens the page on its own; a heading above it only costs height.
 		_add_body(_sections, TEXT.text(note.description))
+		_add_section(TEXT.text("GAME_TEXT_0810"), TEXT.text(note.story))
 		_add_section(TEXT.text("GAME_TEXT_0152"), TEXT.text(note.behavior))
 		_add_tip(TEXT.text("GAME_TEXT_0357"), TEXT.text(note.strategy))
 	if note.enemy_data != null:
