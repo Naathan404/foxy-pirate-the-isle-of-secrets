@@ -1,15 +1,14 @@
 extends CharmEffect
 
-const MARK_RADIUS_UNITS := 0.65
-const MARK_HEIGHT_UNITS := 1.0
+const MARK_SCENE := preload("res://gameplay/charms/passive/hawk_eyes_mark.tscn")
 
-var _marks: Dictionary[int, CharmVfx] = {}
+var _marks: Dictionary[int, HawkEyesMark] = {}
 
 
 func modify_outgoing_damage(amount_hp: float, damage: DamageContext) -> float:
 	if amount_hp <= 0.0 or not _qualifies(damage):
 		return amount_hp
-	var mark := _marks.get(damage.target.get_instance_id()) as CharmVfx
+	var mark: HawkEyesMark = _marks.get(damage.target.get_instance_id())
 	if not is_instance_valid(mark) or mark.is_queued_for_deletion():
 		return amount_hp
 	var multiplier := definition.get_param_float(&"damage_multiplier")
@@ -24,18 +23,8 @@ func on_damage_dealt(damage: DamageContext, target: Node, applied_hp: float) -> 
 	if damage.has_proc_result(definition.charm_id):
 		_clear_mark(id)
 		runtime.proc_triggered.emit("CHARM_HAWK_EYES_PROC", CharmVfx.GOLD)
-	elif not damage.target_defeated:
-		var enemy := target as Node3D
-		var mark := CharmVfx.spawn(
-			enemy,
-			enemy.global_position + Vector3.UP * MARK_HEIGHT_UNITS,
-			CharmVfx.GOLD,
-			MARK_RADIUS_UNITS,
-			definition.get_param_float(&"mark_seconds"),
-			CharmVfx.Style.CHARGE
-		)
-		_marks[id] = mark
-		mark.tree_exiting.connect(_on_mark_exited.bind(id, mark), CONNECT_ONE_SHOT)
+	elif not damage.target_defeated and not target.is_queued_for_deletion():
+		_place_mark(target as Node3D)
 
 
 func on_target_defeated(target: Node, _damage: DamageContext) -> void:
@@ -45,6 +34,18 @@ func on_target_defeated(target: Node, _damage: DamageContext) -> void:
 func cancel_active() -> void:
 	for id: int in _marks.keys():
 		_clear_mark(id)
+
+
+func _place_mark(target: Node3D) -> void:
+	var id := target.get_instance_id()
+	var existing: HawkEyesMark = _marks.get(id)
+	if is_instance_valid(existing) and not existing.is_queued_for_deletion():
+		return
+	var mark := MARK_SCENE.instantiate() as HawkEyesMark
+	mark.configure(definition.get_param_float(&"mark_seconds"))
+	_marks[id] = mark
+	mark.tree_exiting.connect(_on_mark_exited.bind(id, mark), CONNECT_ONE_SHOT)
+	target.add_child(mark)
 
 
 func _qualifies(damage: DamageContext) -> bool:
@@ -69,12 +70,12 @@ func _qualifies(damage: DamageContext) -> bool:
 
 
 func _clear_mark(id: int) -> void:
-	var mark := _marks.get(id) as CharmVfx
+	var mark: HawkEyesMark = _marks.get(id)
 	_marks.erase(id)
 	if is_instance_valid(mark):
-		mark.queue_free()
+		mark.clear()
 
 
-func _on_mark_exited(id: int, mark: CharmVfx) -> void:
+func _on_mark_exited(id: int, mark: HawkEyesMark) -> void:
 	if _marks.get(id) == mark:
 		_marks.erase(id)
