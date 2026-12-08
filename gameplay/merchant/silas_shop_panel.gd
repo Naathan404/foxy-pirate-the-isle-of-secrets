@@ -3,6 +3,7 @@ extends CanvasLayer
 ## Displays Silas's stock and delegates trades to MerchantTransactionService.
 
 signal shop_closed
+signal trade_completed
 signal stock_reroll_requested
 
 enum Tab { BUY, SELL }
@@ -681,6 +682,7 @@ func _finish_trade(
 	_refresh()
 	InventoryMenuFx.burst(_big_icon)
 	InventoryMenuFx.pop(_purse_coin, InventoryMenuFx.BADGE_POP_FROM_SCALE)
+	trade_completed.emit()
 
 
 func _find_buy_offer(offer_id: StringName) -> MerchantOffer:

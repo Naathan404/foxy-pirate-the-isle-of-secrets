@@ -65,6 +65,7 @@ var player: Player
 var inventory: Inventory
 var gold_wallet: GoldWallet = GoldWallet.new()
 var death_recovery: Node
+var pico_coral_encounter: Node
 var quest_board := QuestBoardProgress.new()
 ## Main objectives, side quests and rumors; see `story_quest_tracker.gd`.
 var story_quests: Node
@@ -116,7 +117,8 @@ func _ready() -> void:
 	death_recovery.name = "DeathGoldRecovery"
 	add_child(death_recovery)
 	death_recovery.setup(self)
-	add_child((load(PICO_CORAL_ENCOUNTER_PATH) as PackedScene).instantiate())
+	pico_coral_encounter = (load(PICO_CORAL_ENCOUNTER_PATH) as PackedScene).instantiate()
+	add_child(pico_coral_encounter)
 	set_process(false)
 
 

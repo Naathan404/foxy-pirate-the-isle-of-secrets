@@ -7,15 +7,10 @@ const CORAL_MAP := "res://world/biomes/coral_valley/map/"
 const GATE_ROOM := CORAL_MAP + "room_05.tscn"
 const TORTUGA_ROOM := CORAL_MAP + "room_33.tscn"
 const BOSS_ROOM := CORAL_MAP + "room_08.tscn"
-const SILAS_ROOMS := [
-	"res://world/biomes/hub/map/silas_tent.tscn",
-	CORAL_MAP + "room_07.tscn",
-	CORAL_MAP + "room_19.tscn",
-	CORAL_MAP + "room_35.tscn",
-]
 const GATE_SEEN := &"coral_valley_pearl_gate_seen"
 const GATE_OPEN := &"coral_valley_pearl_gate_open"
 const TORTUGA_MET := &"tortuga_cell_met"
+const TORTUGA_THANKED := &"tortuga_thanked"
 const BOSS_ID := &"captain_blubberbeard"
 const TIDE_KEY := &"key_tide"
 const TORTUGA_EXIT_HEARD := &"pico_p08b_heard"
@@ -31,11 +26,11 @@ const FLIGHT_SECONDS := 1.0
 @export var keep_room_during_p09: bool = true
 @export var keep_room_during_p10: bool = true
 @export_group("Dialogue Keys")
-@export var p05a_silas_enter: PackedStringArray
-@export var p05b_silas_exit: PackedStringArray
+@export var p05a_silas_meeting: PackedStringArray
+@export var p05b_silas_trade: PackedStringArray
 @export var p06_campfire: PackedStringArray
-@export var p08a_tortuga_enter: PackedStringArray
-@export var p08b_tortuga_exit: PackedStringArray
+@export var p08a_tortuga_meeting: PackedStringArray
+@export var p08b_tortuga_thanks: PackedStringArray
 @export var p09_gate_opened: PackedStringArray
 @export var p10_boss_exit: PackedStringArray
 
@@ -69,10 +64,18 @@ func _physics_process(_delta: float) -> void:
 	while not _pending.is_empty():
 		var cue: Dictionary = _pending.pop_front()
 		if cue.room == room and not _session.has_story_flag(cue.flag):
-			_play(room, player, cue.flag, cue.lines, cue.travel_hold)
+			_play(room, player, cue.flag, cue.lines, cue.travel_hold, cue.after_dialogue)
 			break
 		_discard_hold(cue.travel_hold)
 	set_physics_process(not _pending.is_empty())
+
+
+func queue_silas_meeting(open_shop: Callable) -> bool:
+	return _queue(get_tree().current_scene, &"pico_p05a_heard", p05a_silas_meeting, open_shop)
+
+
+func queue_silas_trade() -> void:
+	_queue(get_tree().current_scene, &"pico_p05b_heard", p05b_silas_trade)
 
 
 func _on_arrival() -> void:
@@ -93,28 +96,24 @@ func _on_room_travel_finished(source: String) -> void:
 	var room := get_tree().current_scene
 	if room == null:
 		return
-	var destination := room.scene_file_path
-	var silas := get_node_or_null("/root/SilasProgress") as SilasProgressStore
-	var met_silas := silas != null and silas.has_met_silas()
-	var met_tortuga: bool = _session.has_story_flag(TORTUGA_MET)
-	if source in SILAS_ROOMS and met_silas and destination not in SILAS_ROOMS:
-		_queue(room, &"pico_p05b_heard", p05b_silas_exit)
-	if source == TORTUGA_ROOM and met_tortuga:
-		_queue(room, TORTUGA_EXIT_HEARD, p08b_tortuga_exit)
 	if source == BOSS_ROOM:
 		var encounter: Dictionary = _session.boss_encounters.get(BOSS_ID, {})
 		if encounter.get("defeated", false):
 			_queue(room, BOSS_EXIT_HEARD, p10_boss_exit)
-	if destination in SILAS_ROOMS and not met_silas:
-		_queue(room, &"pico_p05a_heard", p05a_silas_enter)
-	if destination == TORTUGA_ROOM and not met_tortuga:
-		_queue(room, &"pico_p08a_heard", p08a_tortuga_enter)
 
 
 func _on_story_flag_set(flag: StringName) -> void:
 	var room := get_tree().current_scene
-	if flag == GATE_OPEN and room != null and room.scene_file_path == GATE_ROOM:
+	if room == null:
+		return
+	if flag == GATE_OPEN and room.scene_file_path == GATE_ROOM:
 		_queue(room, GATE_HEARD, p09_gate_opened)
+	elif room.scene_file_path == TORTUGA_ROOM:
+		match flag:
+			TORTUGA_MET:
+				_queue(room, &"pico_p08a_heard", p08a_tortuga_meeting)
+			TORTUGA_THANKED:
+				_queue(room, TORTUGA_EXIT_HEARD, p08b_tortuga_thanks)
 
 
 func _on_campfire_rested(_player: Player) -> void:
@@ -122,12 +121,14 @@ func _on_campfire_rested(_player: Player) -> void:
 		_queue(get_tree().current_scene, &"pico_p06_heard", p06_campfire)
 
 
-func _queue(room: Node, flag: StringName, lines: PackedStringArray) -> void:
+func _queue(
+	room: Node, flag: StringName, lines: PackedStringArray, after_dialogue: Callable = Callable()
+) -> bool:
 	if room == null or lines.is_empty() or _session.has_story_flag(flag):
-		return
+		return false
 	for cue: Dictionary in _pending:
 		if cue.flag == flag:
-			return
+			return false
 	var travel_hold: Node
 	if (flag == GATE_HEARD and keep_room_during_p09) or (
 		flag == BOSS_EXIT_HEARD and keep_room_during_p10
@@ -135,12 +136,24 @@ func _queue(room: Node, flag: StringName, lines: PackedStringArray) -> void:
 		travel_hold = Node.new()
 		room.add_child(travel_hold)
 		travel_hold.add_to_group(_session.ROOM_TRAVEL_HOLD_GROUP)
-	_pending.append({"room": room, "flag": flag, "lines": lines, "travel_hold": travel_hold})
+	_pending.append({
+		"room": room,
+		"flag": flag,
+		"lines": lines,
+		"travel_hold": travel_hold,
+		"after_dialogue": after_dialogue,
+	})
 	set_physics_process(true)
+	return true
 
 
 func _play(
-	room: Node, player: Player, flag: StringName, lines: PackedStringArray, travel_hold: Node
+	room: Node,
+	player: Player,
+	flag: StringName,
+	lines: PackedStringArray,
+	travel_hold: Node,
+	after_dialogue: Callable
 ) -> void:
 	var pico := (load(PICO_PATH) as PackedScene).instantiate() as Node3D
 	var ui := (load(UI_PATH) as GDScript).new() as CanvasLayer
@@ -167,7 +180,7 @@ func _play(
 	)
 	ui.speech_changed.connect(pico.set_speaking)
 	ui.dialogue_finished.connect(
-		_on_dialogue_finished.bind(flag, pico, travel_hold), CONNECT_ONE_SHOT
+		_on_dialogue_finished.bind(flag, pico, travel_hold, after_dialogue), CONNECT_ONE_SHOT
 	)
 	ui.say(_resolve_lines(flag, lines), false, allow_movement)
 
@@ -180,10 +193,6 @@ func _resolve_lines(flag: StringName, lines: PackedStringArray) -> PackedStringA
 		if not has_key and not _session.has_stone_table_key(TIDE_KEY):
 			_replace_line(resolved, "FOXY_CORAL_P10_002", "FOXY_CORAL_P10_KEY_UNCLAIMED")
 			_replace_line(resolved, "FOXY_CORAL_P10_018", "FOXY_CORAL_P10_RETURN_FOR_KEY")
-	elif flag == TORTUGA_EXIT_HEARD:
-		var encounter: Dictionary = _session.boss_encounters.get(BOSS_ID, {})
-		if encounter.get("defeated", false):
-			_replace_line(resolved, "PICO_CORAL_P08B_012", "PICO_CORAL_P08B_BOSS_DEFEATED")
 	return resolved
 
 
@@ -193,7 +202,9 @@ func _replace_line(lines: PackedStringArray, original: String, replacement: Stri
 		lines[index] = replacement
 
 
-func _on_dialogue_finished(flag: StringName, pico: Node3D, travel_hold: Node) -> void:
+func _on_dialogue_finished(
+	flag: StringName, pico: Node3D, travel_hold: Node, after_dialogue: Callable
+) -> void:
 	_session.set_story_flag(flag)
 	_release_player()
 	var scene := _active
@@ -201,6 +212,8 @@ func _on_dialogue_finished(flag: StringName, pico: Node3D, travel_hold: Node) ->
 		_session.release_room_travel_hold(travel_hold)
 	pico.landed.connect(scene.queue_free, CONNECT_ONE_SHOT)
 	pico.fly_to(pico.global_position + DEPARTURE_OFFSET, FLIGHT_SECONDS)
+	if after_dialogue.is_valid():
+		after_dialogue.call_deferred()
 
 
 func _release_player() -> void:

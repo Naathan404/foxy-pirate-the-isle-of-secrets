@@ -333,11 +333,10 @@ thực hiện lại yêu cầu chuyển phòng.
 
 | Cảnh | Điều kiện |
 | --- | --- |
-| P05a / P05b | Tới một phòng có quầy Silas trước khi đã gặp ông; rời phòng Silas sau khi đã nói chuyện |
+| P05a / P05b | Trong phòng Silas: hết lời chào đầu rồi mới mở quầy; kết thúc lượt ghé quầy có giao dịch thành công |
 | P06 | Nghỉ ở lửa trại `room_05` sau khi xem bệ Ngọc Triều và trước khi mở cổng |
-| P08a / P08b | Tới phòng ngục `room_33` trước khi đã gặp Tortuga; rời phòng sau khi đã nói chuyện |
+| P08a / P08b | Trong ngục `room_33`: hết lời gặp đầu qua song sắt; hết lời cảm ơn sau khi giải cứu |
 | P09 | Đặt đủ năm Ngọc Triều và mở cổng ở `room_05` |
 | P10 | Rời hang `room_08` bằng chuyển phòng sau khi hạ Blubberbeard |
 
-P08b đổi câu chốt nếu Blubberbeard đã bị đánh bại. P10 dùng hai câu thay thế nếu Foxy
-rời hang mà chưa nhặt Chìa Thủy Triều.
+P10 dùng hai câu thay thế nếu Foxy rời hang mà chưa nhặt Chìa Thủy Triều.
