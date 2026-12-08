@@ -16,6 +16,10 @@ thao tác bị tạm ngắt để xử lý phản ứng Hit.
   làm rỗng túi. Các thao tác tuân theo giới hạn stack, số ô và dung lượng bình thuốc,
   cập nhật inventory ngay, không kích hoạt reward của pickup và không tự ghi save.
   Nếu lưu ở lửa trại sau đó, nội dung túi đã chỉnh sẽ được lưu như bình thường.
+- Mục Dịch chuyển phòng cho chọn khu vực và phòng từ `world_map.tres`, kể cả phòng
+  chưa khám phá hoặc khu vực chưa mở. Nhấn nút dịch chuyển để dùng luồng chuyển scene
+  thông thường, giữ túi đồ/trang bị và không tự mở khóa cờ cốt truyện hay ghi save.
+  Nút tạm khóa trong cutscene, tutorial, menu, pause hoặc khi đang ở chính phòng đó.
 - Nút reroll Silas, cấp supplies Tortuga và tăng tiến độ quest được gom vào nhóm riêng,
   chỉ hiện khi mở giao diện tương ứng. Pause menu giữ nguyên nút debug của nó.
 - Vũ khí được cấp bằng nút debug là instance tạm, không mở blueprint, không đổi ownership

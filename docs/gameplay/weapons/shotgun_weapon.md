@@ -144,7 +144,7 @@ khúc xạ, đạn nhỏ kết thúc bằng một đám nổ duy nhất. Khi c�
 | `gameplay/weapons/shotgun_fx.gd`, `.gdshader` | VFX procedural dùng chung (vụ nổ cartoon, đạn tròn, lửa, khói, sóng nón, nứt đất, vỏ đạn) |
 | `gameplay/weapons/shotgun_pellet_visual.gd` | Quả đạn tròn + đuôi lửa |
 | `gameplay/weapons/shotgun_screen_dim.gd` | Làm tối viền màn hình khi tụ lực |
-| `assets/audio/combat/shotgun_*.wav` | Âm tổng hợp sine/noise/envelope: bắn, skill, ngòi nổ, lắp đạn, kéo bơm, cò rỗng |
+| `assets/audio/combat/shotgun_*.wav` | Âm bắn, skill, ngòi nổ, lắp đạn, kéo bơm, cò rỗng (mono 32 kHz, nhập QOA). Tạo lại bằng `python tools/audio/make_shotgun_sounds.py` |
 
 Sprite Foxy được ghép từ sheet harpoon (tư thế cầm ngang hông bằng hai tay): cây lao
 được thay bằng khẩu súng theo cùng đường cầm, tay Foxy được giữ đè lên báng. PlayerVisual

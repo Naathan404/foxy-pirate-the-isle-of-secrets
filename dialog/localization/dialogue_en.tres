@@ -371,5 +371,14 @@ messages = {
 [&"", &"FOXY_VICTORY_005"]: [&"Anyone? Does that mean you too?"],
 [&"", &"PICO_VICTORY_008"]: [&"Oh look, the tide's dropped! Anchor posts, both sides. Hook your way across with Tide Grapple. Hop to it!"],
 [&"", &"PICO_VICTORY_GRAPPLE"]: [&"Not carrying it? Open your pack by the fire and equip it first."],
+[&"", &"PICO_CHARM_GUIDE_015"]: [&"No free socket, so I took out your %s to make room. It's still yours. Put it back when you're somewhere safe."],
+[&"", &"dialogue_world_pillar_gate_mist_blocked_01"]: [&"Whoa. I can't even see my own paws in there. I'm bold, not daft."],
+[&"", &"dialogue_world_pillar_gate_mist_blocked_02"]: [&"That broken pillar by the road, though... Maybe if I fix it up."],
+[&"", &"Text/dialogue_world_pillar_gate_mist_blocked_01/text"]: [&"Whoa. I can't even see my own paws in there. I'm bold, not daft."],
+[&"", &"Text/dialogue_world_pillar_gate_mist_blocked_02/text"]: [&"That broken pillar by the road, though... Maybe if I fix it up."],
+[&"", &"dialogue_room_02_elite_intro_01"]: [&"Now that's a big crab. An elite, by the look of it."],
+[&"", &"dialogue_room_02_elite_intro_02"]: [&"Those claws mean trouble. I'll watch its moves before I get close."],
+[&"", &"Text/dialogue_room_02_elite_intro_01/text"]: [&"Now that's a big crab. An elite, by the look of it."],
+[&"", &"Text/dialogue_room_02_elite_intro_02/text"]: [&"Those claws mean trouble. I'll watch its moves before I get close."],
 }
 locale = "en"

@@ -16,6 +16,7 @@ const WARMUP_OPACITY := 0.5
 
 ## Kept across rooms: reading a texture back and decompressing it costs tens of milliseconds.
 static var _alpha_masks: Dictionary[Texture2D, BitMap] = {}
+## Per room: OpenGL and WebGL build another program for the same shader under other lighting.
 static var _warmed_variants: Dictionary[String, bool] = {}
 
 @export var actor: Node3D
@@ -73,11 +74,18 @@ func needs_preparation() -> bool:
 	_scan(get_tree().current_scene)
 	return _sprites.any(
 		func(sprite: Sprite3D) -> bool:
-			return is_instance_valid(sprite) and not _alpha_masks.has(sprite.texture)
+			return (
+				is_instance_valid(sprite)
+				and sprite.texture != null
+				and (
+					not _alpha_masks.has(sprite.texture)
+					or not _warmed_variants.has(_variant_key(sprite))
+				)
+			)
 	)
 
 
-## Builds this room's alpha masks and returns one faded copy per new kind of scenery material.
+## Builds this room's alpha masks and returns one faded copy per kind of scenery material in it.
 ## Call behind the loading screen; the copies only need to be drawn once.
 func build_warmup_visuals() -> Array[Node]:
 	var copies: Array[Node] = []
@@ -85,18 +93,11 @@ func build_warmup_visuals() -> Array[Node]:
 		if not is_instance_valid(sprite) or sprite.texture == null:
 			continue
 		_get_alpha_mask(sprite.texture)
-		var material := sprite.material_override as ShaderMaterial
-		var variant := (
-			material.shader.resource_path
-			if material != null
-			else (
-				"sprite/%d/%s/%s/%d"
-				% [sprite.billboard, sprite.shaded, sprite.double_sided, sprite.texture_filter]
-			)
-		)
+		var variant := _variant_key(sprite)
 		if _warmed_variants.has(variant):
 			continue
 		_warmed_variants[variant] = true
+		var material := sprite.material_override as ShaderMaterial
 		var copy := sprite.duplicate(0) as Sprite3D
 		for child: Node in copy.get_children():
 			child.free()
@@ -108,6 +109,20 @@ func build_warmup_visuals() -> Array[Node]:
 		_apply_opacity(copy, state)
 		copies.append(copy)
 	return copies
+
+
+func _variant_key(sprite: Sprite3D) -> String:
+	var material := sprite.material_override as ShaderMaterial
+	var look := (
+		material.shader.resource_path
+		if material != null
+		else (
+			"sprite/%d/%s/%s/%d"
+			% [sprite.billboard, sprite.shaded, sprite.double_sided, sprite.texture_filter]
+		)
+	)
+	var room := get_tree().current_scene
+	return "%s|%s" % [room.scene_file_path if room != null else "", look]
 
 
 func _on_node_added(node: Node) -> void:

@@ -122,7 +122,23 @@ lúc bùng nổ. Màu, kích thước và số hạt chỉnh trong `repair_effec
 không có khung nào trên 16,2 ms sau lượt đầu, kể cả lúc bùng nổ hoàn tất. Lượt đầu có một
 khung 100 ms ở đầu chuỗi (cũng có khi tắt phần hiện trước shader mới), không nằm ở lúc hoàn tất.
 Chưa đo trên web và Intel Arc.
-`pillar_gate.tscn` bật trigger đi bộ và bỏ va chạm của màn chắn khi trụ tương ứng đã sửa.
+`pillar_gate.tscn` che lối chưa mở bằng một đám sương (`pillar_gate_mist.gdshader`):
+một `MultiMesh` 20 cụm mỗi cổng, một draw call, một lần đọc texture nhiễu. Cổng đã mở
+không dựng sương.
+
+- Trục +Z của mỗi cổng phải hướng vào trong Vịnh. `mist_front_meters` là vạch Foxy bị chặn,
+  nằm trước sương; đặt vạch này phía sau trụ tương ứng để vẫn sửa được trụ.
+- Đi tới sát vạch: camera zoom, Foxy nói đường bị che kín và định sửa trụ (VI/EN), rồi lùi
+  ra. Đi tới lần nữa thì phát lại.
+- Sửa trụ xong: camera quay sang lối đi, sương rút ra xa và tan trong 3,2 giây, sau đó mới
+  bỏ va chạm và bật trigger. Nếu cảnh khác đang giữ Foxy (Pico dẫn tham quan sau Trụ Thủy
+  Triều, đúng lúc nói sương đang tan), sương tan tại chỗ và không giành camera.
+- Save đã sửa trụ mở đường ngay khi tải phòng.
+
+`CameraBounds` của Vịnh được nới ở phía Bắc, Đông và Tây để nhìn thấy sương khi đứng sát.
+Stage của cổng đặt `constrain_camera_to_room = false`; các cutscene khác giữ mặc định.
+Chưa đo hiệu năng trên web và Intel Arc.
+
 ## Waystone
 
 Chỉ đặt bệ ở phòng lưu có lửa trại và an toàn từ khi vào phòng. Mạng hiện có

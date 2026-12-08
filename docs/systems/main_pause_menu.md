@@ -5,8 +5,8 @@
 ### Ngôn ngữ English / Tiếng Việt
 
 Vào **Settings → General → Language** để đổi ngôn ngữ tức thì. Ngôn ngữ mặc định
-là English; lựa chọn được lưu ở `[general] locale` trong `user://game_settings.cfg`
-và áp dụng lại khi khởi động. **Restore defaults** trên tab General trở về English.
+là Tiếng Việt; lựa chọn được lưu ở `[general] locale` trong `user://game_settings.cfg`
+và áp dụng lại khi khởi động. **Restore defaults** trên tab General trở về Tiếng Việt.
 
 Phạm vi hiện tại: landing page, menu chính, màn hình chọn/xóa/ghi đè save và toàn bộ
 Settings (dùng chung với menu tạm dừng), cùng toàn bộ hội thoại hiện có và các mục

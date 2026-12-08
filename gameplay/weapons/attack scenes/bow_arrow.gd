@@ -2,7 +2,9 @@ extends WeaponAttack
 ## One snapshotted arrow; swept collision prevents tunnelling through thin targets/walls.
 
 const SPRITE_FEEDBACK: Script = preload("res://gameplay/weapons/dagger_sprite_feedback.gd")
-const IMPACT_SOUND: AudioStream = preload("res://assets/audio/combat/bow_impact.wav")
+const IMPACT_SOUND: AudioStream = preload("res://assets/audio/combat/storm_bow_hit.wav")
+## Arrows of one volley landing closer together than this share one hit sound.
+const VOLLEY_HIT_SOUND_GAP_MSEC := 60
 const CURVE_SAMPLES: int = 32
 const SWEEP_CONTACT_MARGIN: float = 0.002
 const MAX_SWEEP_CONTACTS: int = 64
@@ -49,9 +51,14 @@ var hit_particles_scene: PackedScene = preload("res://gameplay/weapons/bow_hit_p
 @export_range(1, 64, 1) var hit_particle_count: int = 28
 @export_range(0, 32, 1) var hit_charge_particle_bonus: int = 12
 
+@export_group("Shot Audio")
+@export var shot_sound: AudioStream = preload("res://assets/audio/combat/storm_bow_release.wav")
+@export_range(-80.0, 6.0, 1.0) var shot_volume_db: float = -11.0
+@export_range(0.0, 0.3, 0.01) var shot_pitch_variation: float = 0.06
+
 @export_group("Hit Audio")
 @export var hit_sound: AudioStream = IMPACT_SOUND
-@export_range(-80.0, 6.0, 1.0) var hit_volume_db: float = -9.0
+@export_range(-80.0, 6.0, 1.0) var hit_volume_db: float = -12.0
 @export var hit_charge_volume_bonus_db: float = 2.0
 @export var hit_pitch_base: float = 1.15
 @export var hit_charge_pitch_offset: float = -0.1
@@ -77,7 +84,7 @@ var fire_trail_scene: PackedScene = preload("res://assets/vfx/fire_trails/Blue_F
 @export_range(0.05, 0.5, 0.01) var wall_fade_seconds: float = 0.22
 @export_range(0.0, 2.0, 0.01) var wall_tip_distance: float = 0.55
 @export var wall_hit_sound: AudioStream = IMPACT_SOUND
-@export_range(-80.0, 6.0, 1.0) var wall_hit_volume_db: float = -20.0
+@export_range(-80.0, 6.0, 1.0) var wall_hit_volume_db: float = -23.0
 @export var wall_particles_scene: PackedScene = preload(
 	"res://gameplay/weapons/bow_wall_hit_particles.tscn"
 )
@@ -88,6 +95,8 @@ var energy_strength: float = 0.0
 var converge_on_target: bool = false
 var arrival_seconds: float = 0.0
 var storm_burst_state: Dictionary = {}
+## Set by a volley, which plays one release sound for all of its arrows.
+var silent_release: bool = false
 var _start: Vector3
 var _control: Vector3
 var _control_end: Vector3
@@ -137,6 +146,12 @@ func activate() -> void:
 		return
 	super.activate()
 	speed *= context.projectile_speed_multiplier
+	if not silent_release:
+		get_node("/root/AudioManager").play_sfx(
+			shot_sound,
+			shot_volume_db,
+			1.0 + randf_range(-shot_pitch_variation, shot_pitch_variation)
+		)
 	show()
 	global_position = context.actor.global_position + Vector3.UP * release_height
 	_floor_height = context.actor.global_position.y - low_sweep_floor_margin
@@ -485,12 +500,13 @@ func _play_hit_feedback(target: Node, knockback_scale: float) -> void:
 	impact.call("burst", impact_base_strength + strength * impact_charge_strength_bonus)
 	_spawn_hit_particles(strength, knockback_scale)
 	_spawn_storm_burst()
-	get_node("/root/AudioManager").play_sfx_3d(
-		hit_sound,
-		global_position,
-		hit_volume_db + strength * hit_charge_volume_bonus_db + linear_to_db(knockback_scale),
-		hit_pitch_base + strength * hit_charge_pitch_offset
-	)
+	if _claim_hit_sound():
+		get_node("/root/AudioManager").play_sfx_3d(
+			hit_sound,
+			global_position,
+			hit_volume_db + strength * hit_charge_volume_bonus_db + linear_to_db(knockback_scale),
+			hit_pitch_base + strength * hit_charge_pitch_offset
+		)
 	# Ranged impacts briefly stop the target while the shooter remains responsive.
 	get_node("/root/HitstopController").request_local(
 		null,
@@ -501,6 +517,17 @@ func _play_hit_feedback(target: Node, knockback_scale: float) -> void:
 		hit_shake_pixels * (1.0 + strength * hit_charge_shake_bonus) * knockback_scale,
 		hit_shake_seconds
 	)
+
+
+func _claim_hit_sound() -> bool:
+	if energy_strength <= 0.0:
+		return true
+	var now := Time.get_ticks_msec()
+	var last := int(storm_burst_state.get("sound_msec", -VOLLEY_HIT_SOUND_GAP_MSEC))
+	if now - last < VOLLEY_HIT_SOUND_GAP_MSEC:
+		return false
+	storm_burst_state["sound_msec"] = now
+	return true
 
 
 func _spawn_hit_particles(strength: float, impact_multiplier: float) -> void:

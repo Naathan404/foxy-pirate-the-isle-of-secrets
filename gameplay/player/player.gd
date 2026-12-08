@@ -354,6 +354,9 @@ func receive_damage(damage: DamageContext) -> float:
 		return 0
 	if damage.source == self:
 		return 0
+	# Held for dialogue or a cutscene, Foxy cannot dodge, so nothing may hurt her.
+	if blocked:
+		return 0
 	if is_instance_valid(damage.source) and damage.source_team == team:
 		return 0
 	var is_poison_tick := damage.tag == &"poison"

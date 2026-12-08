@@ -102,6 +102,10 @@ Phòng Raid vùng nam và bãi xỉ (`25`, `28`, `31`, `34`) giữ biển đỏ 
 
 ## Nhịp và tính công bằng
 
+- `room_02`: cua tinh anh ở đợt cuối trồi lên rồi có cutscene giới thiệu VI/EN.
+  Camera zoom vào cua; Foxy và các quái còn sống giữ idle. Spawner tạm chờ,
+  cua không nhận đòn trong cảnh; chỉ thả AI và điều khiển sau khi camera trở về.
+  Dùng `elite_crab_intro_spawner.gd` riêng cho phòng này; phòng đã dọn không phát lại.
 - Mọi vòng sét và khe xỉ đều có báo trước; vòng là toàn bộ vùng trúng. Sét trên bè không đẩy
   lùi để không hất Foxy xuống biển.
 - Đợt Raid mới có thể bắt đầu khi còn 1 quái; nghỉ giữa đợt 0,5–0,6 giây. Không tăng sát thương
