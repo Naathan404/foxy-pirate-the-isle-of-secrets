@@ -103,7 +103,6 @@ func _refresh_destination() -> void:
 func _can_travel() -> bool:
 	var manager := get_node("/root/GameManager")
 	var player := manager.player as Player
-	var dialogic := get_node_or_null("/root/Dialogic")
 	return (
 		OS.has_feature("editor")
 		and OS.is_debug_build()
@@ -112,9 +111,6 @@ func _can_travel() -> bool:
 		and not get_tree().paused
 		and is_instance_valid(player)
 		and not player.dead
-		and not player.blocked
-		and not player.tutorial_active
-		and (dialogic == null or dialogic.current_timeline == null)
 		and get_tree().current_scene.scene_file_path != _room_data[_rooms.selected].scene_path
 	)
 
@@ -123,5 +119,16 @@ func _travel() -> void:
 	if not _can_travel():
 		return
 	var manager := get_node("/root/GameManager")
+	_clear_opening_state(manager.player as Player)
 	if not manager.change_scene(_room_data[_rooms.selected].scene_path):
 		_feedback.text = "DEBUG_ROOM_TRAVEL_FAILED"
+
+
+## The teleport works from the first frame, so it must also leave an unfinished opening
+## (tutorial, dialogue, input lock) behind instead of carrying it into the next room.
+func _clear_opening_state(player: Player) -> void:
+	player.tutorial_active = false
+	player.blocked = false
+	var dialogic := get_node_or_null("/root/Dialogic")
+	if dialogic != null and dialogic.current_timeline != null:
+		dialogic.end_timeline()
