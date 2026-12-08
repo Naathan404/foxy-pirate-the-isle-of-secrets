@@ -10,3 +10,6 @@ display_name = "Tide Grapple"
 layout = 3
 charm = ExtResource("2")
 story = "JOURNAL_CHARM_TIDE_GRAPPLE_MEMORY"
+imprint = "JOURNAL_CHARM_TIDE_GRAPPLE_IMPRINT"
+memory_title = "JOURNAL_CHARM_TIDE_GRAPPLE_MEMORY_TITLE"
+foxy_note = "JOURNAL_CHARM_TIDE_GRAPPLE_FOXY_NOTE"

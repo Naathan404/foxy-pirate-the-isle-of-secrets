@@ -9,3 +9,7 @@ note_id = &"charm_shadow_renment"
 display_name = "Shadow Renment"
 layout = 3
 charm = ExtResource("2")
+imprint = "JOURNAL_CHARM_SHADOW_RENMENT_IMPRINT"
+memory_title = "JOURNAL_CHARM_SHADOW_RENMENT_MEMORY_TITLE"
+story = "JOURNAL_CHARM_SHADOW_RENMENT_MEMORY"
+foxy_note = "JOURNAL_CHARM_SHADOW_RENMENT_FOXY_NOTE"

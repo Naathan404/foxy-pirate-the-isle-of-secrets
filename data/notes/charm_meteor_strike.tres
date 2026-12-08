@@ -9,3 +9,7 @@ note_id = &"charm_meteor_strike"
 display_name = "Meteor Strike"
 layout = 3
 charm = ExtResource("2")
+imprint = "JOURNAL_CHARM_METEOR_STRIKE_IMPRINT"
+memory_title = "JOURNAL_CHARM_METEOR_STRIKE_MEMORY_TITLE"
+story = "JOURNAL_CHARM_METEOR_STRIKE_MEMORY"
+foxy_note = "JOURNAL_CHARM_METEOR_STRIKE_FOXY_NOTE"

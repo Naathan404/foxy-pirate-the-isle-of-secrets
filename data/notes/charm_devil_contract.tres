@@ -9,3 +9,7 @@ note_id = &"charm_devil_contract"
 display_name = "Devil Contract"
 layout = 3
 charm = ExtResource("2")
+imprint = "JOURNAL_CHARM_DEVIL_CONTRACT_IMPRINT"
+memory_title = "JOURNAL_CHARM_DEVIL_CONTRACT_MEMORY_TITLE"
+story = "JOURNAL_CHARM_DEVIL_CONTRACT_MEMORY"
+foxy_note = "JOURNAL_CHARM_DEVIL_CONTRACT_FOXY_NOTE"

@@ -9,3 +9,7 @@ note_id = &"charm_endurance_vessel"
 display_name = "Endurance Vessel"
 layout = 3
 charm = ExtResource("2")
+imprint = "JOURNAL_CHARM_ENDURANCE_VESSEL_IMPRINT"
+memory_title = "JOURNAL_CHARM_ENDURANCE_VESSEL_MEMORY_TITLE"
+story = "JOURNAL_CHARM_ENDURANCE_VESSEL_MEMORY"
+foxy_note = "JOURNAL_CHARM_ENDURANCE_VESSEL_FOXY_NOTE"

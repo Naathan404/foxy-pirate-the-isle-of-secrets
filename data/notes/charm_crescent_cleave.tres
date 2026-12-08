@@ -9,3 +9,7 @@ note_id = &"charm_crescent_cleave"
 display_name = "Crescent Cleave"
 layout = 3
 charm = ExtResource("2")
+imprint = "JOURNAL_CHARM_CRESCENT_CLEAVE_IMPRINT"
+memory_title = "JOURNAL_CHARM_CRESCENT_CLEAVE_MEMORY_TITLE"
+story = "JOURNAL_CHARM_CRESCENT_CLEAVE_MEMORY"
+foxy_note = "JOURNAL_CHARM_CRESCENT_CLEAVE_FOXY_NOTE"

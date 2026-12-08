@@ -24,3 +24,9 @@ enum Layout { MONSTER, BOSS, COMPANION, CHARM }
 @export var charm: CharmData
 ## Companion entries: the story flag that unlocks the page once the player has met them.
 @export var unlock_flag: StringName = &""
+## Charm entries: one short line that lingers from the spirit's memory.
+@export_multiline var imprint: String = ""
+## Charm entries: title of the memory told in `story`.
+@export var memory_title: String = ""
+## Charm entries: Foxy's own thoughts, one to three sentences.
+@export_multiline var foxy_note: String = ""

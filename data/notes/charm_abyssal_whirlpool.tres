@@ -10,3 +10,6 @@ display_name = "Abyssal Whirlpool"
 layout = 3
 charm = ExtResource("2")
 story = "JOURNAL_CHARM_ABYSSAL_WHIRLPOOL_MEMORY"
+imprint = "JOURNAL_CHARM_ABYSSAL_WHIRLPOOL_IMPRINT"
+memory_title = "JOURNAL_CHARM_ABYSSAL_WHIRLPOOL_MEMORY_TITLE"
+foxy_note = "JOURNAL_CHARM_ABYSSAL_WHIRLPOOL_FOXY_NOTE"

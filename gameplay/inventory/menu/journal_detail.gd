@@ -112,9 +112,7 @@ func show_note(
 		_add_body(_sections, TEXT.text(note.description))
 		_add_section(TEXT.text("GAME_TEXT_0810"), TEXT.text(note.story))
 	elif note.layout == MonsterNote.Layout.CHARM:
-		_add_section(TEXT.text("JOURNAL_CHARM_MEMORY"), TEXT.text(note.story))
-		if note.charm != null:
-			_add_section(TEXT.text("JOURNAL_CHARM_EFFECT"), TEXT.text(note.charm.description))
+		_add_charm_page(note)
 	elif boss:
 		_add_section(TEXT.text("GAME_TEXT_0803"), TEXT.text(note.description))
 		_add_section(TEXT.text("GAME_TEXT_0810"), TEXT.text(note.story))
@@ -131,6 +129,23 @@ func show_note(
 	if _sections.get_child_count() == 0:
 		_show_notice(TEXT.text("GAME_TEXT_0817"))
 	_show_position(number, total)
+
+
+## Imprint, then the memory under its own title, then what Foxy makes of it.
+func _add_charm_page(note: MonsterNote) -> void:
+	_add_section(TEXT.text("JOURNAL_CHARM_IMPRINT"), _written(note.imprint))
+	var memory_heading := TEXT.text("JOURNAL_CHARM_MEMORY")
+	var memory_title := _written(note.memory_title)
+	if not memory_title.is_empty():
+		memory_heading += ": " + memory_title
+	_add_section(memory_heading, _written(note.story))
+	_add_section(TEXT.text("JOURNAL_CHARM_FOXY_NOTE"), _written(note.foxy_note))
+
+
+## Text still waiting to be written comes back from the translation as empty or as its key.
+func _written(key: String) -> String:
+	var value := TEXT.text(key)
+	return "" if value == key else value
 
 
 ## Entrance of the portrait and text after the selected entry changes.
