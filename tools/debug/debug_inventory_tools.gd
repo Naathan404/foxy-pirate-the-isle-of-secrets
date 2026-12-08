@@ -4,6 +4,8 @@ extends VBoxContainer
 const MAX_GRANT_QUANTITY := 9999
 const INPUT_HEIGHT := 32.0
 const ITEM_ICON_WIDTH := 24
+const TIDE_PEARL := preload("res://data/items/quest/tide_pearl.tres")
+const TIDE_PEARL_TARGET := 5
 
 var _inventory: Inventory
 var _items: Array[BaseItem] = []
@@ -13,6 +15,7 @@ var _picker: OptionButton
 var _quantity: SpinBox
 var _add: Button
 var _clear: Button
+var _fill_pearls: Button
 var _details: Label
 var _feedback: Label
 
@@ -61,6 +64,13 @@ func setup(player: Player) -> void:
 	_add.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_add.pressed.connect(_add_item)
 	row.add_child(_add)
+	_fill_pearls = Button.new()
+	_fill_pearls.name = "FillTidePearls"
+	_fill_pearls.text = "DEBUG_FILL_TIDE_PEARLS"
+	_fill_pearls.tooltip_text = "DEBUG_FILL_TIDE_PEARLS_HINT"
+	_fill_pearls.custom_minimum_size.y = INPUT_HEIGHT
+	_fill_pearls.pressed.connect(_fill_tide_pearls)
+	add_child(_fill_pearls)
 	_clear = Button.new()
 	_clear.text = "Clear Inventory"
 	_clear.custom_minimum_size.y = INPUT_HEIGHT
@@ -109,6 +119,7 @@ func _refresh() -> void:
 	_picker.disabled = _filtered.is_empty()
 	_add.disabled = item == null
 	_clear.disabled = _inventory.get_empty_slot_count() == _inventory.slots.size()
+	_fill_pearls.disabled = _inventory.count_item(TIDE_PEARL.item_id) >= TIDE_PEARL_TARGET
 	if item == null:
 		_details.text = "No matching items."
 	else:
@@ -134,6 +145,17 @@ func _add_item() -> void:
 	_feedback.text = "Added %d/%d %s." % [requested - leftover, requested, item.display_name]
 	if leftover > 0:
 		_feedback.text += " Bag space or potion limit reached."
+	_refresh()
+
+
+func _fill_tide_pearls() -> void:
+	if not OS.has_feature("editor") or not OS.is_debug_build():
+		return
+	var missing := maxi(0, TIDE_PEARL_TARGET - _inventory.count_item(TIDE_PEARL.item_id))
+	if missing == 0:
+		return
+	var leftover := _inventory.add_item(TIDE_PEARL, missing)
+	_feedback.text = "DEBUG_TIDE_PEARLS_READY" if leftover == 0 else "DEBUG_TIDE_PEARLS_NO_SPACE"
 	_refresh()
 
 

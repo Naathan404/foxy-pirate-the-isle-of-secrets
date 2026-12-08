@@ -1,17 +1,20 @@
 extends CanvasLayer
 ## The objective card at the top right. News (a new or finished quest, another pearl, a rest
 ## or a loaded game) opens it for a few seconds, then it folds to one line naming the quest
-## being followed. It waits out title cards, dialogue and menus, so it never stacks on them.
+## being followed. It waits out title cards, dialogue, menus and boss health bars, so it never
+## stacks on them.
 ## Hovering the card reopens the tracked objective without taking mouse input from gameplay.
 
 const TEXT := preload("res://ui/localization/game_text.gd")
 const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
 const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
 const ICONS := preload("res://gameplay/quests/story/quest_icons.gd")
-## Title cards and Pico's own objective tracker share these groups.
-const BUSY_GROUPS: Array[StringName] = [&"room_banner", &"pico_objective"]
+## Title cards, Pico's own objective tracker and a boss health bar on screen use these groups.
+const BUSY_GROUPS: Array[StringName] = [&"room_banner", &"pico_objective", &"boss_health_shown"]
 const LAYER := 11
-const OPEN_SECONDS := 5.0
+## Long enough to read a quest description, which carries part of the story.
+const OPEN_SECONDS := 9.0
+const NEXT_STEP_FORMAT := "\n• %s"
 const FADE_PER_SECOND := 5.0
 ## Room for every rumor opening at once behind the gate's own two cards.
 const MAX_QUEUED := 8
@@ -159,7 +162,8 @@ func _show_news(entry: Dictionary) -> void:
 	if not entry.done:
 		for step: QuestStep in quest.steps:
 			if not _quests.is_step_done(quest, step):
-				_detail.text = step.text
+				# The story first, then what to do next.
+				_detail.text += NEXT_STEP_FORMAT % TEXT.text(step.text)
 				break
 	for node: Control in [_header, _hint]:
 		node.show()

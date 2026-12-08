@@ -63,7 +63,7 @@ const MESSAGES := {
 	"SETTINGS_PILOT":
 	[
 		"Language applies to menus, dialogue and gameplay text.",
-		"Ngôn ngữ áp dụng cho menu, hội thoại và nội dung gameplay.",
+		"Ngôn ngữ áp dụng cho menu, hội thoại và chữ trong game.",
 	],
 	"SETTINGS_DEFAULTS": ["Restore defaults", "Khôi phục mặc định"],
 	"SETTINGS_RESTORED": ["Defaults restored.", "Đã khôi phục mặc định."],

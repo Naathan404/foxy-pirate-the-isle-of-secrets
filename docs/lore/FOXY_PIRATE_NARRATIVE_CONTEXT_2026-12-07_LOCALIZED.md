@@ -1045,7 +1045,7 @@ Phạm vi: mọi lời thoại nhân vật, cutscene, hội thoại trước/sau
 **Tiếng Việt (VI)**
 
 - Sử dụng tiếng Việt hội thoại tự nhiên, dễ hiểu; không sao chép cú pháp tiếng Anh. Tránh các câu kiểu “Ta ở đây để…”, “Điều đó không có ý nghĩa gì” nếu trong hoàn cảnh cụ thể có cách nói tự nhiên hơn.
-- Chọn đại từ/xưng hô theo vai vế, tính cách và giai đoạn quan hệ. Với Foxy–Pico, giữ sự thân mật, trêu chọc và có thể mềm đi theo tiến trình; không tự cố định một cặp xưng hô cho toàn bộ game nếu dữ liệu thoại đã có quy ước khác. Với NPC lớn tuổi, đối thủ và người lạ, kiểm tra thái độ trước khi chọn “ta/ngươi”, “tôi/cậu”, “ông/cháu”, “bà/cậu”… Không trộn tùy tiện các cặp xưng hô trong cùng ngữ cảnh.
+- `OWNER` Quy ước ngôi thứ nhất: **NPC xưng “ta”; Foxy xưng “tôi”**. Áp dụng nhất quán trong lời thoại và độc thoại tiếng Việt. Cách gọi người đối diện vẫn theo vai vế, tính cách và giai đoạn quan hệ; với Foxy–Pico, giữ sự thân mật, trêu chọc và có thể mềm đi theo tiến trình. Không thay máy móc các cụm “người ta”, “ông ta” hoặc cách dùng phản thân như “thứ mình muốn”. Bản tiếng Anh giữ cách xưng hô tự nhiên theo ngữ cảnh.
 - Dùng từ ngữ giàu sắc thái nhưng không sến súa. Cho phép lược chủ ngữ, dùng thán từ hoặc từ tình thái khi tự nhiên; không lạm dụng. Dùng toàn bộ tên hiển thị tiếng Việt theo §13, bao gồm địa danh, danh hiệu NPC/Boss, quái, vật phẩm, bùa, vũ khí và thuật ngữ. Giữ nguyên tên riêng; ưu tiên cách gọi ngắn tự nhiên trong thoại.
 
 **English (EN)**
