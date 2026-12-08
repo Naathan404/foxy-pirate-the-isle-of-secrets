@@ -1,31 +1,31 @@
 [gd_scene format=3 uid="uid://by018ln0kaoll"]
 
 [ext_resource type="PackedScene" uid="uid://dcwn2dbcin646" path="res://world/biomes/coral_valley/base_scenes/raid_room.tscn" id="1_base"]
+[ext_resource type="Texture2D" uid="uid://cqux7a42crr8" path="res://assets/sprites/buildings/waystone/checkpoint_waystone_v2.png" id="art_waystone"]
 [ext_resource type="PackedScene" uid="uid://d2iseqdcsafil" path="res://world/effects/room_atmosphere.tscn" id="atmosphere"]
 [ext_resource type="PackedScene" uid="uid://d0ygcokpmdb3n" path="res://world/biomes/coral_valley/objects/beach_palm_01.tscn" id="beach_palm_01"]
 [ext_resource type="PackedScene" uid="uid://cmp8k4pnenasl" path="res://world/biomes/coral_valley/objects/beach_palm_02.tscn" id="beach_palm_02"]
 [ext_resource type="PackedScene" uid="uid://dlo41ppcw1e4o" path="res://world/biomes/coral_valley/objects/beach_palm_03.tscn" id="beach_palm_03"]
+[ext_resource type="Script" uid="uid://m5exxsub7qum" path="res://gameplay/buildings/building_definition.gd" id="building_type"]
 [ext_resource type="PackedScene" uid="uid://bw3d3kbijk4sj" path="res://world/biomes/coral_valley/objects/campfire.tscn" id="campfire"]
 [ext_resource type="PackedScene" path="res://world/effects/campfire_embers.tscn" id="campfire_embers"]
 [ext_resource type="PackedScene" uid="uid://beyw5jqr26w8v" path="res://world/biomes/coral_valley/objects/camp_lantern.tscn" id="camp_lantern"]
 [ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]
 [ext_resource type="Shader" uid="uid://xgawwnrr4b35" path="res://world/biomes/coral_valley/effects/coral_grade.gdshader" id="grade_shader"]
 [ext_resource type="PackedScene" uid="uid://b87qv8ygshhkn" path="res://world/biomes/coral_valley/objects/harbor_boat.tscn" id="harbor_boat"]
+[ext_resource type="Resource" path="res://data/buildings/hub_waystone.tres" id="hub_waystone"]
 [ext_resource type="Shader" uid="uid://btxo4dd57xuff" path="res://world/biomes/coral_valley/ground/coral_lagoon.gdshader" id="lagoon_shader"]
+[ext_resource type="Resource" path="res://data/buildings/coral_last_camp_waystone.tres" id="last_camp_waystone"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/last_camp_market.tscn" id="night_market"]
 [ext_resource type="Shader" uid="uid://corjgk1dfjdvh" path="res://world/biomes/coral_valley/ground/coral_sand_ground.gdshader" id="sand_shader"]
 [ext_resource type="Texture2D" uid="uid://cm3wjn7fioayj" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_07_ground.png" id="sand_texture"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
 [ext_resource type="Texture2D" uid="uid://c1jmw47rhx24n" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_07_shore.png" id="shore_texture"]
 [ext_resource type="PackedScene" uid="uid://dx0oj3lwunb0t" path="res://gameplay/npcs/silas/silas_npc.tscn" id="silas"]
+[ext_resource type="PackedScene" uid="uid://xlpw6ywxnpnr" path="res://gameplay/buildings/building_site.tscn" id="site"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/wood_log.tscn" id="wood_log"]
-[ext_resource type="PackedScene" path="res://gameplay/buildings/building_site.tscn" id="site"]
-[ext_resource type="Script" path="res://gameplay/buildings/building_definition.gd" id="building_type"]
-[ext_resource type="Resource" path="res://data/buildings/coral_last_camp_waystone.tres" id="last_camp_waystone"]
-[ext_resource type="Resource" path="res://data/buildings/hub_waystone.tres" id="hub_waystone"]
-[ext_resource type="Texture2D" path="res://assets/sprites/buildings/waystone/checkpoint_waystone_v2.png" id="art_waystone"]
 
-[sub_resource type="Environment" id="Environment_41kbq"]
+[sub_resource type="Environment" id="Environment_y6cau"]
 resource_local_to_scene = true
 background_mode = 1
 background_color = Color(0.028, 0.018, 0.06, 1)
@@ -49,7 +49,7 @@ height = 256
 noise = SubResource("FastNoiseLite_water")
 seamless = true
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_1ruro"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_p13e0"]
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("lagoon_shader")
@@ -80,9 +80,9 @@ shader_parameter/rock_color = Color(0.3, 0.27, 0.32, 1)
 shader_parameter/rock_light_color = Color(0.56, 0.5, 0.53, 1)
 shader_parameter/rock_ink_color = Color(0.21, 0.13, 0.15, 1)
 
-[sub_resource type="QuadMesh" id="QuadMesh_7s4be"]
+[sub_resource type="QuadMesh" id="QuadMesh_04twe"]
 resource_local_to_scene = true
-material = SubResource("ShaderMaterial_1ruro")
+material = SubResource("ShaderMaterial_p13e0")
 size = Vector2(400, 400)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sand"]
@@ -97,7 +97,7 @@ shader_parameter/cloud_coverage = 0.45
 shader_parameter/cloud_softness = 0.18
 shader_parameter/cloud_shadow_strength = 0.35
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_ncph4"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_m5hcv"]
 resource_local_to_scene = true
 shader = ExtResource("grade_shader")
 shader_parameter/exposure = 1.02
@@ -116,7 +116,7 @@ left_destination_scene = "res://world/biomes/coral_valley/map/room_06.tscn"
 metadata/room_role = "Checkpoint"
 
 [node name="WorldEnvironment" parent="General" parent_id_path=PackedInt32Array(461960862) index="0" unique_id=212262502]
-environment = SubResource("Environment_41kbq")
+environment = SubResource("Environment_y6cau")
 
 [node name="DirectionalLight3D" parent="General" parent_id_path=PackedInt32Array(461960862) index="1" unique_id=1545493744]
 transform = Transform3D(0.38176, 0.569032, -0.728328, 0, 0.788011, 0.615661, 0.924261, -0.235035, 0.300831, 0, 14, 12)
@@ -128,7 +128,7 @@ directional_shadow_mode = 0
 directional_shadow_max_distance = 45.0
 
 [node name="VoidSmoke" parent="General" parent_id_path=PackedInt32Array(461960862) index="2" unique_id=593468596]
-mesh = SubResource("QuadMesh_7s4be")
+mesh = SubResource("QuadMesh_04twe")
 
 [node name="DownPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="0" unique_id=872527392]
 visible = false
@@ -187,7 +187,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -1.5)
 [node name="RoomAtmosphere" parent="." index="5" unique_id=1371893270 instance=ExtResource("atmosphere")]
 
 [node name="Vintage" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1371893270, 1300233738) index="0" unique_id=1611482802]
-material = SubResource("ShaderMaterial_ncph4")
+material = SubResource("ShaderMaterial_m5hcv")
 
 [node name="WindAndLeaves" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1371893270, 1300233738) index="1" unique_id=1448896067]
 leaf_count = 14
@@ -282,8 +282,8 @@ ground_shadow = true
 [node name="Market" parent="." index="10" unique_id=1327849364 instance=ExtResource("night_market")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
 
-[node name="CheckpointWaystone" parent="." index="11" instance=ExtResource("site")]
-position = Vector3(-7, 0.252, 3.8)
+[node name="CheckpointWaystone" parent="." index="11" unique_id=1700053362 instance=ExtResource("site")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.252, 3.8)
 definition = ExtResource("last_camp_waystone")
 artwork = ExtResource("art_waystone")
 height_meters = 2.8

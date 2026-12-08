@@ -14,7 +14,7 @@ Silas khôn lỏi, thực dụng, niềm nở khi thấy lợi nhuận; ông nh�
 để bán lại. Tương phản giữa sổ ghi chép cũ và cách buôn bán hiện tại cho thấy sự biến chất.
 
 Trong code, P05a của Pico nối sau lần đầu nói chuyện với Silas, trước mở quầy;
-P05b nối sau lượt mua/bán thành công và đóng quầy, ngay trong phòng Silas.
+P05b nối sau lượt ghé đầu tiên, khi quà Charm và hướng dẫn gắn đã xong; ngay trong phòng Silas.
 Sau Blubberbeard, Silas dùng `after_blubberbeard.dtl`, cờ `silas_after_blubberbeard_heard`.
 Chưa có tuyến SILAS_KEY_02/03/04 theo số chìa; không mô tả chúng là đã triển khai.
 Note riêng là `data/notes/silas_old_ledger.tres`; các đoạn `---` phân chia từng giai đoạn.
@@ -44,7 +44,7 @@ sleep_idle -> interaction -> wake_up + greeting -> talk_loop
   `-- returning greeting          -> open shop
 
 Close shop -> farewell -> wake_to_sleep -> sleep_idle
-  `-- successful trade this visit -> queue Pico P05b in the same room (once)
+  `-- first visit -> gift + equip lesson (if any) -> queue Pico P05b (once)
 ```
 
 Dialogue begins immediately while `wake_up` plays at authored speed. Native Spine
@@ -305,7 +305,7 @@ Phần code dùng chung nằm ở `SilasNpc`:
 - `SilasNpcData.first_farewell_timeline`: lời chia tay của lần mở cửa hàng đầu tiên (thay cho
   nhóm chia tay thường và lời đồn ngọc).
 
-Quà gặp mặt: sau khi đóng cửa hàng lần đầu, Silas nói `welcome_charm_timeline`, rồi `charm_gift_choice.gd`
+Quà gặp mặt: sau khi đóng cửa hàng lần đầu (dù có mua hay không), Silas nói `welcome_charm_timeline`, rồi `charm_gift_choice.gd`
 (`gameplay/charms/progression/charm_gift_choice.gd`) hiện ba thẻ `RewardCard` từ
 `SilasNpcData.welcome_charms` (Skull Cracker, Momentum Strike, Shadow Remnant): khống chế,
 tấn công và gây sát thương sau khi lướt. Hướng dẫn dưới thẻ dùng icon chuột trái và Space; quay lại bằng

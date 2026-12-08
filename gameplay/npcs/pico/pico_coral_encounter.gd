@@ -17,11 +17,17 @@ const TIDE_KEY := &"key_tide"
 const TORTUGA_EXIT_HEARD := &"pico_p08b_heard"
 const GATE_HEARD := &"pico_p09_heard"
 const BOSS_EXIT_HEARD := &"pico_p10_heard"
-const APPROACH_OFFSET := Vector3(-5.0, 3.0, -4.0)
-const PERCH_OFFSET := Vector3(1.8, 0.0, -1.2)
-const FOLLOW_OFFSET := Vector3(1.8, 1.8, -1.2)
-const DEPARTURE_OFFSET := Vector3(6.0, 6.0, -6.0)
-const FLIGHT_SECONDS := 1.0
+## Pico's greetings after Foxy picks up one of these Charms from a chest or a boss. Each plays once,
+## and Foxy stays in the room until it is over.
+const CHARM_HEARD_FLAGS := [
+	&"pico_charm_abyssal_heard",
+	&"pico_charm_arrow_heard",
+	&"pico_charm_kraken_heard",
+]
+const SILAS_MEETING_FLAG := &"pico_p05a_heard"
+## Foxy stays in the room from the first meeting with Silas until Pico's trade comment is over.
+const SILAS_HOLD_FLAGS := [&"pico_p05a_heard", &"pico_p05b_heard"]
+const FLIGHT_SECONDS := 2.0
 
 @export var allow_movement: bool = true
 @export var keep_room_during_p09: bool = true
@@ -35,11 +41,19 @@ const FLIGHT_SECONDS := 1.0
 @export var p09_gate_opened: PackedStringArray
 @export var p10_boss_exit: PackedStringArray
 @export var p10b_hub_return: PackedStringArray
+@export var charm_abyssal_whirlpool: PackedStringArray
+@export var charm_arrow_rain: PackedStringArray
+@export var charm_kraken_march: PackedStringArray
 
 var _session: Node
 var _pending: Array[Dictionary] = []
 var _active: Node3D
 var _locked_player: Player
+## Pico stays beside Foxy after greeting her at Silas's, until the trade comment (P05b) is due.
+var _waiting_scene: Node3D
+var _waiting_pico: Node3D
+var _waiting_ui: CanvasLayer
+var _waiting_hold: Node
 
 
 func _ready() -> void:
@@ -48,6 +62,7 @@ func _ready() -> void:
 	_session.story_flag_set.connect(_on_story_flag_set)
 	_session.scene_transition_finished.connect(_on_arrival)
 	_session.room_travel_finished.connect(_on_room_travel_finished)
+	_connect_charm_signal.call_deferred()
 	set_physics_process(false)
 
 
@@ -81,6 +96,7 @@ func queue_silas_trade() -> void:
 
 
 func _on_arrival() -> void:
+	_connect_charm_signal()
 	for cue: Dictionary in _pending:
 		_discard_hold(cue.travel_hold)
 	_pending.clear()
@@ -127,6 +143,25 @@ func _on_campfire_rested(_player: Player) -> void:
 		_queue(get_tree().current_scene, &"pico_p06_heard", p06_campfire)
 
 
+func _connect_charm_signal() -> void:
+	var player := _session.player as Player
+	if player == null or player.charm_registry == null:
+		return
+	if not player.charm_registry.charm_owned.is_connected(_on_charm_owned):
+		player.charm_registry.charm_owned.connect(_on_charm_owned)
+
+
+func _on_charm_owned(charm_id: StringName) -> void:
+	var room := get_tree().current_scene
+	match charm_id:
+		&"abyssal_whirlpool":
+			_queue(room, &"pico_charm_abyssal_heard", charm_abyssal_whirlpool)
+		&"arrow_rain":
+			_queue(room, &"pico_charm_arrow_heard", charm_arrow_rain)
+		&"kraken_march":
+			_queue(room, &"pico_charm_kraken_heard", charm_kraken_march)
+
+
 func _queue(
 	room: Node, flag: StringName, lines: PackedStringArray, after_dialogue: Callable = Callable()
 ) -> bool:
@@ -136,7 +171,9 @@ func _queue(
 		if cue.flag == flag:
 			return false
 	var travel_hold: Node
-	if (flag == GATE_HEARD and keep_room_during_p09) or (
+	if CHARM_HEARD_FLAGS.has(flag) or SILAS_HOLD_FLAGS.has(flag) or (
+		flag == GATE_HEARD and keep_room_during_p09
+	) or (
 		flag == BOSS_EXIT_HEARD and keep_room_during_p10
 	):
 		travel_hold = Node.new()
@@ -161,24 +198,30 @@ func _play(
 	travel_hold: Node,
 	after_dialogue: Callable
 ) -> void:
-	var pico := (load(PICO_PATH) as PackedScene).instantiate() as Node3D
-	var ui := (load(UI_PATH) as GDScript).new() as CanvasLayer
 	if not allow_movement:
 		_locked_player = player
 		player.hold_for_dialogue()
 		player.blocked = true
-	_active = Node3D.new()
-	room.add_child(_active)
-	_active.tree_exiting.connect(_release_player, CONNECT_ONE_SHOT)
+	var pico: Node3D
+	if is_instance_valid(_waiting_scene) and _waiting_scene.get_parent() == room:
+		# Pico has been waiting beside Foxy since the greeting; she only flies back in to talk.
+		_active = _waiting_scene
+		pico = _waiting_pico
+		if is_instance_valid(_waiting_ui):
+			_waiting_ui.queue_free()
+	else:
+		pico = (load(PICO_PATH) as PackedScene).instantiate() as Node3D
+		pico.set("start_airborne", true)
+		_active = Node3D.new()
+		room.add_child(_active)
+		_active.tree_exiting.connect(_release_player, CONNECT_ONE_SHOT)
+		_active.add_child(pico)
+	_waiting_scene = null
+	_waiting_pico = null
+	_waiting_ui = null
 	if is_instance_valid(travel_hold):
 		travel_hold.reparent(_active)
-	pico.start_airborne = true
-	_active.add_child(pico)
-	pico.global_position = player.global_position + APPROACH_OFFSET
-	if allow_movement:
-		pico.follow_in_flight(player, FOLLOW_OFFSET)
-	else:
-		pico.fly_to(player.global_position + PERCH_OFFSET, FLIGHT_SECONDS)
+	var ui := (load(UI_PATH) as GDScript).new() as CanvasLayer
 	ui.starts_with_closed_eyes = false
 	_active.add_child(ui)
 	_session.room_travel_held.connect(
@@ -186,8 +229,14 @@ func _play(
 	)
 	ui.speech_changed.connect(pico.set_speaking)
 	ui.dialogue_finished.connect(
-		_on_dialogue_finished.bind(flag, pico, travel_hold, after_dialogue), CONNECT_ONE_SHOT
+		_on_dialogue_finished.bind(flag, pico, ui, travel_hold, after_dialogue), CONNECT_ONE_SHOT
 	)
+	# Like the opening: Pico lands beside Foxy first, then speaks.
+	pico.arrive_beside(player.global_position, FLIGHT_SECONDS)
+	await pico.landed
+	if not is_instance_valid(ui):
+		return
+	pico.face_toward(player.global_position)
 	ui.say(_resolve_lines(flag, lines), false, allow_movement)
 
 
@@ -209,17 +258,59 @@ func _replace_line(lines: PackedStringArray, original: String, replacement: Stri
 
 
 func _on_dialogue_finished(
-	flag: StringName, pico: Node3D, travel_hold: Node, after_dialogue: Callable
+	flag: StringName,
+	pico: Node3D,
+	ui: CanvasLayer,
+	travel_hold: Node,
+	after_dialogue: Callable
 ) -> void:
 	_session.set_story_flag(flag)
 	_release_player()
 	var scene := _active
-	if is_instance_valid(travel_hold):
-		_session.release_room_travel_hold(travel_hold)
-	pico.landed.connect(scene.queue_free, CONNECT_ONE_SHOT)
-	pico.fly_to(pico.global_position + DEPARTURE_OFFSET, FLIGHT_SECONDS)
+	if flag == SILAS_MEETING_FLAG:
+		# Pico stays put while Foxy shops, gets the gift and equips it; P05b calls her back.
+		# The room stays locked the whole time, so the hold carries over to P05b.
+		ui.hide()
+		_waiting_scene = scene
+		_waiting_pico = pico
+		_waiting_ui = ui
+		_waiting_hold = travel_hold
+		_active = null
+	else:
+		if is_instance_valid(travel_hold):
+			_session.release_room_travel_hold(travel_hold)
+		if flag == &"pico_p05b_heard":
+			release_silas_hold(false)
+		_send_off(pico, scene)
 	if after_dialogue.is_valid():
 		after_dialogue.call_deferred()
+
+
+## Frees the room lock Silas's first visit set. With `send_pico_off`, Pico leaves too when no
+## trade comment is coming, instead of waiting for it.
+func release_silas_hold(send_pico_off := true) -> void:
+	if is_instance_valid(_waiting_hold):
+		_session.release_room_travel_hold(_waiting_hold)
+	_waiting_hold = null
+	if not send_pico_off or not is_instance_valid(_waiting_scene):
+		return
+	var pico := _waiting_pico
+	var scene := _waiting_scene
+	_waiting_scene = null
+	_waiting_pico = null
+	_waiting_ui = null
+	_send_off(pico, scene)
+
+
+## Pico leaves the opposite way she came in, off screen, then fades out.
+func _send_off(pico: Node3D, scene: Node) -> void:
+	var player := _session.player as Player
+	var origin := pico.global_position
+	if is_instance_valid(player):
+		origin = player.global_position
+	await pico.depart_from(origin, FLIGHT_SECONDS)
+	if is_instance_valid(scene):
+		scene.queue_free()
 
 
 func _release_player() -> void:
