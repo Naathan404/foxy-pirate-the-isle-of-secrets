@@ -23,9 +23,17 @@ messages = {
 [&"", &"DEPARTURE"]: [&"DEPARTURE"],
 [&"", &"LANDFALL"]: [&"LANDFALL"],
 [&"", &"stamina"]: [&"stamina"],
-[&"", &"JOURNAL_CHARM_LIFE_STEAL_MEMORY"]: [&""],
-[&"", &"JOURNAL_CHARM_DOUBLE_STRIKE_FOXY_NOTE"]: [&""],
-[&"", &"JOURNAL_CHARM_METEOR_STRIKE_MEMORY_TITLE"]: [&""],
+[&"", &"JOURNAL_CHARM_LIFE_STEAL_MEMORY"]: [&"An apprentice at an apothecary was left to treat a patient alone for the first time.
+
+It was a sailor who had just been pulled out of the sea.
+
+The apprentice did everything exactly as he had been taught, though his hands shook so badly he nearly dropped the medicine jar.
+
+When the sailor opened his eyes and coughed up water, the apprentice burst into tears right in front of him.
+
+He was the first patient the apprentice had ever saved on his own."],
+[&"", &"JOURNAL_CHARM_DOUBLE_STRIKE_FOXY_NOTE"]: [&"Thirty-one years together and they still have something to argue about. Those two really suit each other."],
+[&"", &"JOURNAL_CHARM_METEOR_STRIKE_MEMORY_TITLE"]: [&"The Night of Falling Stars"],
 [&"", &"Summary"]: [&"Summary"],
 [&"", &"SILAS_STOCK_HEADING"]: [&"Stock"],
 [&"", &"CHARM_SOCKET_LABEL"]: [&"Socket"],
@@ -2739,7 +2747,19 @@ messages = {
 [&"", &"JOURNAL_FILTER_CHARMS"]: [&"Charms"],
 [&"", &"JOURNAL_CHARM_EFFECT"]: [&"Effect"],
 [&"", &"JOURNAL_FILTER_COMPANIONS_TIP"]: [&"The people who travel with Foxy"],
-[&"", &"JOURNAL_CHARM_BERSERKER_MEMORY"]: [&""],
+[&"", &"JOURNAL_CHARM_BERSERKER_MEMORY"]: [&"A fighter often took part in the underground bouts at the harbor town.
+
+He did not care about the prize money. He just liked watching his opponents fall in front of him.
+
+One night he beat everyone who stepped into the ring.
+
+The crowd roared and chanted his name.
+
+Blood ran from the corner of his mouth, and his hands hurt too much to close.
+
+Yet he still raised both arms and laughed.
+
+He had never felt so alive."],
 [&"", &"JOURNAL_KIND_COMPANION"]: [&"Companion"],
 [&"", &"Captain Blubberbeard"]: [&"Captain Blubberbeard"],
 [&"", &"Master Tortuga"]: [&"Master Tortuga"],
@@ -2773,41 +2793,135 @@ messages = {
 [&"", &"Selection"]: [&"Selection"],
 [&"", &"Pico"]: [&"Pico"],
 [&"", &"Arrow"]: [&"Arrow"],
-[&"", &"JOURNAL_CHARM_MOMENTUM_STRIKE_MEMORY"]: [&""],
+[&"", &"JOURNAL_CHARM_MOMENTUM_STRIKE_MEMORY"]: [&"A young athlete always finished second in the town races.
+
+No matter how hard he trained, he could never beat his rival.
+
+In the biggest race of the year, with the finish line just ahead, he deliberately shoved the runner in front of him.
+
+He finished first.
+
+Amid the cheers of the crowd, he held up the trophy he had longed for over many years.
+
+That evening, his rival came to see him.
+
+“Congratulations. You finally beat me.”
+
+He never knew whether the other man understood what he had done.
+
+The trophy stayed in the most honored place in his house.
+
+But he never entered another race."],
 [&"", &"Type"]: [&"Type"],
 [&"", &"Status"]: [&"Status"],
 [&"", &"MAX"]: [&"MAX"],
 [&"", &"Side"]: [&"Side"],
-[&"", &"JOURNAL_CHARM_METEOR_STRIKE_MEMORY"]: [&""],
+[&"", &"JOURNAL_CHARM_METEOR_STRIKE_MEMORY"]: [&"A father took his son up the hill behind their house to watch the stars.
+
+He told him that if you see a shooting star, you can make a wish.
+
+That night, dozens of streaks of light crossed the sky.
+
+The boy squeezed his eyes shut and whispered one wish after another.
+
+“That's a lot of wishes.”
+
+“I'm wishing for your share too, Father!”
+
+The father smiled and pulled the blanket up over his son's shoulders.
+
+He did not wish for anything."],
 [&"", &"JOURNAL_CHARM_FOXY_NOTE"]: [&"Foxy\'s Notes"],
-[&"", &"JOURNAL_CHARM_TURTLE_SHELL_IMPRINT"]: [&""],
-[&"", &"JOURNAL_CHARM_TURTLE_SHELL_MEMORY"]: [&""],
+[&"", &"JOURNAL_CHARM_TURTLE_SHELL_IMPRINT"]: [&"“It doesn\'t matter how hard it rains.”"],
+[&"", &"JOURNAL_CHARM_TURTLE_SHELL_MEMORY"]: [&"A grandfather built a small wooden house for his grandson in the yard.
+
+It wasn't pretty. The roof sagged to one side, and the door was just big enough for a child to crawl through.
+
+On the first rainy day, the two of them sat inside, listening to the rain drum on the roof.
+
+The boy hugged a pillow and proudly declared it the strongest fortress in the world.
+
+His grandfather nodded.
+
+Even though he had to sit with his knees pulled up all afternoon."],
 [&"", &"JOURNAL_CHARM_IMPRINT"]: [&"Imprint"],
-[&"", &"JOURNAL_CHARM_TURTLE_SHELL_FOXY_NOTE"]: [&""],
-[&"", &"JOURNAL_CHARM_DEATH_BLOOM_FOXY_NOTE"]: [&""],
-[&"", &"JOURNAL_CHARM_DEAD_MANS_SALUTE_MEMORY_TITLE"]: [&""],
+[&"", &"JOURNAL_CHARM_TURTLE_SHELL_FOXY_NOTE"]: [&"A fortress that keeps out the rain without a single cannon. Not bad!"],
+[&"", &"JOURNAL_CHARM_DEATH_BLOOM_FOXY_NOTE"]: [&"Months of work just to grow one flower. He was far more patient than I am."],
+[&"", &"JOURNAL_CHARM_DEAD_MANS_SALUTE_MEMORY_TITLE"]: [&"The Last Voyage"],
 [&"", &"NPC_NOTE_MADAME_CROAK_FORMULAS_TITLE"]: [&"Madame Croak\'s Formula Book"],
 [&"", &"JOURNAL_FILTER_COMPANIONS"]: [&"Companions"],
 [&"", &"JOURNAL_LOCKED_CHARM"]: [&"Find this charm to unlock the memory inside."],
 [&"", &"JOURNAL_ENTRIES_COMPANIONS"]: [&"companion pages"],
 [&"", &"JOURNAL_TOOLTIP_CHARM_LOCKED"]: [&"Charm not found yet"],
 [&"", &"NPC_NOTE_MADAME_CROAK_FORMULAS_BODY"]: [&"Swamp moss mixed with rainwater. Tried it, got an itch. Moss or water? Try again.\n\n---\n\nAdded dewlotus this time. No more itch, but the leaves turned purple. Writing this down right now!\n\n---\n\nOne formula led to three more, and each of those opened two others. Wonderful. So much fun.\n\n---\n\nReread the first page this morning and could not remember what cure I was after. It probably was not that important. The next formula is waiting.\n\n---\n\nA stranger brought me to the island dock. So many strange herbs here. I should ask where there is spare soil to plant them."],
-[&"", &"JOURNAL_CHARM_ABYSSAL_WHIRLPOOL_MEMORY"]: [&"That night the fisherman pulled a ship out of the whirlpool. The sailors welcomed him like an old friend and poured him the first cup. Laughter filled the cabin until dawn."],
+[&"", &"JOURNAL_CHARM_ABYSSAL_WHIRLPOOL_MEMORY"]: [&"A fisherman spotted a great ship trapped in a whirlpool.
+
+He rowed his little boat out and led the ship through the dangerous water.
+
+Once they were safe, the captain offered to pay him in gold.
+
+The fisherman shook his head.
+
+“If there's room at your supper table, I'll sit with you. That's enough.”
+
+That night he ate and told stories with the crew, and he learned a sailors' song.
+
+Years later, whenever he rowed out alone, he still hummed that tune."],
 [&"", &"JOURNAL_CHARM_MEMORY"]: [&"Memory"],
-[&"", &"JOURNAL_CHARM_ARROW_RAIN_MEMORY"]: [&"She loosed a volley into the sky, and the arrows fell like rain, planting themselves in a ring across the yard. The children cheered and ran to collect them. For the first time, her arrows brought laughter instead of fear."],
-[&"", &"JOURNAL_CHARM_TIDE_GRAPPLE_MEMORY"]: [&"The boy tightened his grip on the rope and climbed the last stretch of the cliff. The sea wind hit his face. For the first time he saw the ocean roll out to the horizon, wider than anything he had imagined."],
-[&"", &"JOURNAL_CHARM_KRAKEN_MARCH_MEMORY"]: [&"The treasure sank to the seabed, every last coin. The captain counted heads on the deck: nobody was missing. He burst out laughing, and the whole crew laughed with him."],
+[&"", &"JOURNAL_CHARM_ARROW_RAIN_MEMORY"]: [&"At an island festival, an archer tied bright ribbons to her arrows and shot them into the sky.
+
+Children ran all over the square, cheering and trying to catch the ribbons as they fell.
+
+One little girl picked up a red ribbon and ran over to tie it around the archer's wrist.
+
+“Come back next year!”
+
+The archer smiled and nodded.
+
+She had won many battles, but she had never felt so happy drawing a bow.
+
+She had spent months on this island, and she still had not visited the place that grants wishes."],
+[&"", &"JOURNAL_CHARM_TIDE_GRAPPLE_MEMORY"]: [&"“What\'s on the other side of the reef wall?”
+
+“No idea. Why not go and see for yourself?”
+
+The young sailor spent a whole afternoon learning to use the grappling anchor. He fell into the water more times than he could count, and the old sailor laughed until he had to sit down.
+
+When he finally hauled himself up to the top of the cliff, he saw far-off islands and sails drifting along the horizon.
+
+He had never known the world was so big.
+
+One day, he told himself, he would go that far too."],
+[&"", &"JOURNAL_CHARM_KRAKEN_MARCH_MEMORY"]: [&"Blubberbeard\'s ship was caught in a terrible storm on the way home from a raid.
+
+The treasure chests made the ship too heavy, and the sea kept pouring over the deck.
+
+“Throw all the gold overboard!”
+
+The crew froze at their captain's order.
+
+“What are you waiting for?! Do you want to sink with that gold?”
+
+One by one, the chests vanished under the waves.
+
+When the storm passed, Blubberbeard counted his crew himself.
+
+Not one was missing.
+
+That night the whole crew held a feast.
+
+They had not a single coin left from the voyage, but laughter filled the ship."],
 [&"", &"JOURNAL_FILTER_CHARMS_TIP"]: [&"The memory kept inside each charm"],
-[&"", &"JOURNAL_CHARM_CHAOS_COLLECTOR_IMPRINT"]: [&""],
+[&"", &"JOURNAL_CHARM_CHAOS_COLLECTOR_IMPRINT"]: [&"“I can take this home too!”"],
 [&"", &"JOURNAL_KIND_CHARM"]: [&"Charm"],
 [&"", &"JOURNAL_ENTRIES_CHARMS"]: [&"charm pages"],
-[&"", &"JOURNAL_CHARM_ARROW_RAIN_IMPRINT"]: [&""],
+[&"", &"JOURNAL_CHARM_ARROW_RAIN_IMPRINT"]: [&"That day, the arrows carried laughter."],
 [&"", &"JOURNAL_LOCKED_COMPANION"]: [&"Meet this companion to unlock their journal page."],
 [&"", &"JOURNAL_HINT"]: [&"Defeat creatures, meet companions and find charms to unlock Journal pages."],
-[&"", &"JOURNAL_CHARM_BUCKSHOT_SALVO_IMPRINT"]: [&""],
+[&"", &"JOURNAL_CHARM_BUCKSHOT_SALVO_IMPRINT"]: [&"A thunderous bang, followed by a burst of laughter."],
 [&"", &"JOURNAL_TOOLTIP_COMPANION_LOCKED"]: [&"Companion not met yet"],
-[&"", &"JOURNAL_CHARM_DEATH_BLOOM_IMPRINT"]: [&""],
-[&"", &"JOURNAL_CHARM_DEVIL_CONTRACT_IMPRINT"]: [&""],
+[&"", &"JOURNAL_CHARM_DEATH_BLOOM_IMPRINT"]: [&"At last, a flower had bloomed."],
+[&"", &"JOURNAL_CHARM_DEVIL_CONTRACT_IMPRINT"]: [&"“As long as I get what I want.”"],
 [&"", &"INVENTORY_BLUEPRINT_COUNT"]: [&"Unlocked blueprints / crafting recipes"],
 [&"", &"INVENTORY_BLUEPRINT_EMPTY"]: [&"No blueprints yet. Find them while exploring to learn new weapon recipes."],
 [&"", &"INVENTORY_BLUEPRINT_LOCATION"]: [&"Craft this weapon at Tortuga\'s forge."],
@@ -2825,112 +2939,368 @@ messages = {
 [&"", &"CHARM_GIFT_CONFIRM_TITLE"]: [&"Take this Charm?"],
 [&"", &"CHARM_GIFT_CONFIRM_HINT"]: [&"[key=space] Take Charm"],
 [&"", &"DEBUG_ROOM_TELEPORT"]: [&"Teleport to selected room"],
-[&"", &"JOURNAL_CHARM_TURTLE_SHELL_MEMORY_TITLE"]: [&""],
-[&"", &"JOURNAL_CHARM_ABYSSAL_WHIRLPOOL_MEMORY_TITLE"]: [&""],
-[&"", &"JOURNAL_CHARM_LAVA_SHIELD_IMPRINT"]: [&""],
-[&"", &"JOURNAL_CHARM_ARROW_RAIN_FOXY_NOTE"]: [&""],
-[&"", &"JOURNAL_CHARM_ARROW_RAIN_MEMORY_TITLE"]: [&""],
-[&"", &"JOURNAL_CHARM_DEAD_MANS_SALUTE_IMPRINT"]: [&""],
-[&"", &"JOURNAL_CHARM_HAWK_EYES_MEMORY"]: [&""],
-[&"", &"JOURNAL_CHARM_BERSERKER_MEMORY_TITLE"]: [&""],
-[&"", &"JOURNAL_CHARM_BACKSTABBER_IMPRINT"]: [&""],
-[&"", &"JOURNAL_CHARM_CHAOS_COLLECTOR_MEMORY_TITLE"]: [&""],
-[&"", &"JOURNAL_CHARM_BUCKSHOT_SALVO_MEMORY_TITLE"]: [&""],
-[&"", &"JOURNAL_CHARM_GLACIAL_SPIKES_FOXY_NOTE"]: [&""],
-[&"", &"JOURNAL_CHARM_BERSERKER_IMPRINT"]: [&""],
-[&"", &"JOURNAL_CHARM_HAWK_EYES_IMPRINT"]: [&""],
-[&"", &"JOURNAL_CHARM_KRAKEN_MARCH_FOXY_NOTE"]: [&""],
-[&"", &"JOURNAL_CHARM_BERSERKER_FOXY_NOTE"]: [&""],
-[&"", &"JOURNAL_CHARM_BACKSTABBER_MEMORY_TITLE"]: [&""],
-[&"", &"JOURNAL_CHARM_HAWK_EYES_FOXY_NOTE"]: [&""],
-[&"", &"JOURNAL_CHARM_BUCKSHOT_SALVO_FOXY_NOTE"]: [&""],
-[&"", &"JOURNAL_CHARM_ABYSSAL_WHIRLPOOL_IMPRINT"]: [&""],
-[&"", &"JOURNAL_CHARM_ABYSSAL_WHIRLPOOL_FOXY_NOTE"]: [&""],
-[&"", &"JOURNAL_CHARM_DEATH_BLOOM_MEMORY"]: [&""],
-[&"", &"JOURNAL_CHARM_DEAD_MANS_SALUTE_FOXY_NOTE"]: [&""],
-[&"", &"JOURNAL_CHARM_DEAD_MANS_SALUTE_MEMORY"]: [&""],
-[&"", &"JOURNAL_CHARM_SKULL_CRACKER_MEMORY_TITLE"]: [&""],
-[&"", &"JOURNAL_CHARM_BUCKSHOT_SALVO_MEMORY"]: [&""],
-[&"", &"JOURNAL_CHARM_SKULL_CRACKER_MEMORY"]: [&""],
-[&"", &"JOURNAL_CHARM_DEAD_MANS_ANCHOR_MEMORY_TITLE"]: [&""],
-[&"", &"JOURNAL_CHARM_LAVA_SHIELD_MEMORY"]: [&""],
-[&"", &"JOURNAL_CHARM_TIDE_GRAPPLE_MEMORY_TITLE"]: [&""],
-[&"", &"JOURNAL_CHARM_TIDE_GRAPPLE_IMPRINT"]: [&""],
-[&"", &"JOURNAL_CHARM_SHADOW_RENMENT_FOXY_NOTE"]: [&""],
-[&"", &"JOURNAL_CHARM_PIRATES_GREED_MEMORY"]: [&""],
-[&"", &"JOURNAL_CHARM_SHADOW_LUNGE_IMPRINT"]: [&""],
-[&"", &"JOURNAL_CHARM_SHADOW_RENMENT_IMPRINT"]: [&""],
-[&"", &"JOURNAL_CHARM_SEA_PHANTOM_FOXY_NOTE"]: [&""],
-[&"", &"JOURNAL_CHARM_SKULL_CRACKER_IMPRINT"]: [&""],
-[&"", &"JOURNAL_CHARM_SHADOW_LUNGE_FOXY_NOTE"]: [&""],
-[&"", &"JOURNAL_CHARM_SEA_PHANTOM_MEMORY_TITLE"]: [&""],
-[&"", &"JOURNAL_CHARM_SHADOW_LUNGE_MEMORY"]: [&""],
-[&"", &"JOURNAL_CHARM_SHADOW_RENMENT_MEMORY_TITLE"]: [&""],
-[&"", &"JOURNAL_CHARM_MOMENTUM_STRIKE_MEMORY_TITLE"]: [&""],
-[&"", &"JOURNAL_CHARM_MOMENTUM_STRIKE_FOXY_NOTE"]: [&""],
-[&"", &"JOURNAL_CHARM_MOMENTUM_STRIKE_IMPRINT"]: [&""],
-[&"", &"JOURNAL_CHARM_PIRATES_GREED_IMPRINT"]: [&""],
-[&"", &"JOURNAL_CHARM_CRESCENT_CLEAVE_MEMORY"]: [&""],
-[&"", &"JOURNAL_CHARM_CRIMSON_BAND_MEMORY_TITLE"]: [&""],
-[&"", &"JOURNAL_CHARM_MIDAS_HAND_IMPRINT"]: [&""],
-[&"", &"JOURNAL_CHARM_DOUBLE_STRIKE_MEMORY"]: [&""],
-[&"", &"JOURNAL_CHARM_DOUBLE_STRIKE_MEMORY_TITLE"]: [&""],
-[&"", &"JOURNAL_CHARM_CRESCENT_CLEAVE_MEMORY_TITLE"]: [&""],
-[&"", &"JOURNAL_CHARM_CRIMSON_BAND_FOXY_NOTE"]: [&""],
-[&"", &"JOURNAL_CHARM_DEVIL_CONTRACT_MEMORY_TITLE"]: [&""],
-[&"", &"JOURNAL_CHARM_ENDURANCE_VESSEL_FOXY_NOTE"]: [&""],
-[&"", &"JOURNAL_CHARM_FLAWLESS_PROWESS_MEMORY"]: [&""],
-[&"", &"JOURNAL_CHARM_FORTUNE_LEAF_MEMORY_TITLE"]: [&""],
-[&"", &"JOURNAL_CHARM_FORTUNE_LEAF_IMPRINT"]: [&""],
-[&"", &"JOURNAL_CHARM_FLAWLESS_PROWESS_FOXY_NOTE"]: [&""],
-[&"", &"JOURNAL_CHARM_FLAWLESS_PROWESS_MEMORY_TITLE"]: [&""],
-[&"", &"JOURNAL_CHARM_ENDURANCE_VESSEL_IMPRINT"]: [&""],
-[&"", &"JOURNAL_CHARM_FLAWLESS_PROWESS_IMPRINT"]: [&""],
-[&"", &"JOURNAL_CHARM_DOUBLE_STRIKE_IMPRINT"]: [&""],
-[&"", &"JOURNAL_CHARM_DEVIL_CONTRACT_FOXY_NOTE"]: [&""],
-[&"", &"JOURNAL_CHARM_GALE_PACE_MEMORY"]: [&""],
-[&"", &"JOURNAL_CHARM_CRESCENT_CLEAVE_IMPRINT"]: [&""],
-[&"", &"JOURNAL_CHARM_TIDE_GRAPPLE_FOXY_NOTE"]: [&""],
-[&"", &"JOURNAL_CHARM_GALE_PACE_IMPRINT"]: [&""],
-[&"", &"JOURNAL_CHARM_METEOR_STRIKE_FOXY_NOTE"]: [&""],
-[&"", &"JOURNAL_CHARM_GALE_PACE_MEMORY_TITLE"]: [&""],
-[&"", &"JOURNAL_CHARM_FORTUNE_LEAF_MEMORY"]: [&""],
-[&"", &"JOURNAL_CHARM_GLACIAL_SPIKES_IMPRINT"]: [&""],
-[&"", &"JOURNAL_CHARM_FORTUNE_LEAF_FOXY_NOTE"]: [&""],
-[&"", &"JOURNAL_CHARM_HAWK_EYES_MEMORY_TITLE"]: [&""],
-[&"", &"JOURNAL_CHARM_GALE_PACE_FOXY_NOTE"]: [&""],
-[&"", &"JOURNAL_CHARM_MIDAS_HAND_MEMORY"]: [&""],
-[&"", &"JOURNAL_CHARM_KRAKEN_MARCH_MEMORY_TITLE"]: [&""],
-[&"", &"JOURNAL_CHARM_LIFE_STEAL_IMPRINT"]: [&""],
-[&"", &"JOURNAL_CHARM_LAVA_SHIELD_MEMORY_TITLE"]: [&""],
-[&"", &"JOURNAL_CHARM_SHADOW_LUNGE_MEMORY_TITLE"]: [&""],
-[&"", &"JOURNAL_CHARM_BACKSTABBER_MEMORY"]: [&""],
-[&"", &"JOURNAL_CHARM_PIRATES_GREED_MEMORY_TITLE"]: [&""],
-[&"", &"JOURNAL_CHARM_CHAOS_COLLECTOR_MEMORY"]: [&""],
-[&"", &"JOURNAL_CHARM_LAVA_SHIELD_FOXY_NOTE"]: [&""],
-[&"", &"JOURNAL_CHARM_SEA_PHANTOM_MEMORY"]: [&""],
-[&"", &"JOURNAL_CHARM_LIFE_STEAL_MEMORY_TITLE"]: [&""],
-[&"", &"JOURNAL_CHARM_DEAD_MANS_ANCHOR_MEMORY"]: [&""],
-[&"", &"JOURNAL_CHARM_METEOR_STRIKE_IMPRINT"]: [&""],
-[&"", &"JOURNAL_CHARM_GLACIAL_SPIKES_MEMORY"]: [&""],
-[&"", &"JOURNAL_CHARM_CHAOS_COLLECTOR_FOXY_NOTE"]: [&""],
-[&"", &"JOURNAL_CHARM_DEAD_MANS_ANCHOR_FOXY_NOTE"]: [&""],
-[&"", &"JOURNAL_CHARM_CRIMSON_BAND_MEMORY"]: [&""],
-[&"", &"JOURNAL_CHARM_SEA_PHANTOM_IMPRINT"]: [&""],
-[&"", &"JOURNAL_CHARM_MIDAS_HAND_FOXY_NOTE"]: [&""],
-[&"", &"JOURNAL_CHARM_DEATH_BLOOM_MEMORY_TITLE"]: [&""],
-[&"", &"JOURNAL_CHARM_SHADOW_RENMENT_MEMORY"]: [&""],
-[&"", &"JOURNAL_CHARM_ENDURANCE_VESSEL_MEMORY"]: [&""],
-[&"", &"JOURNAL_CHARM_MIDAS_HAND_MEMORY_TITLE"]: [&""],
-[&"", &"JOURNAL_CHARM_SKULL_CRACKER_FOXY_NOTE"]: [&""],
-[&"", &"JOURNAL_CHARM_DEVIL_CONTRACT_MEMORY"]: [&""],
-[&"", &"JOURNAL_CHARM_GLACIAL_SPIKES_MEMORY_TITLE"]: [&""],
-[&"", &"JOURNAL_CHARM_ENDURANCE_VESSEL_MEMORY_TITLE"]: [&""],
-[&"", &"JOURNAL_CHARM_KRAKEN_MARCH_IMPRINT"]: [&""],
-[&"", &"JOURNAL_CHARM_CRESCENT_CLEAVE_FOXY_NOTE"]: [&""],
-[&"", &"JOURNAL_CHARM_LIFE_STEAL_FOXY_NOTE"]: [&""],
-[&"", &"JOURNAL_CHARM_PIRATES_GREED_FOXY_NOTE"]: [&""],
-[&"", &"JOURNAL_CHARM_BACKSTABBER_FOXY_NOTE"]: [&""],
-[&"", &"JOURNAL_CHARM_CRIMSON_BAND_IMPRINT"]: [&""],
-[&"", &"JOURNAL_CHARM_DEAD_MANS_ANCHOR_IMPRINT"]: [&""]
+[&"", &"JOURNAL_CHARM_TURTLE_SHELL_MEMORY_TITLE"]: [&"The Little Roof"],
+[&"", &"JOURNAL_CHARM_ABYSSAL_WHIRLPOOL_MEMORY_TITLE"]: [&"Supper at Sea"],
+[&"", &"JOURNAL_CHARM_LAVA_SHIELD_IMPRINT"]: [&"“Stay behind me.”"],
+[&"", &"JOURNAL_CHARM_ARROW_RAIN_FOXY_NOTE"]: [&"An island festival... What a shame. I got here too late."],
+[&"", &"JOURNAL_CHARM_ARROW_RAIN_MEMORY_TITLE"]: [&"The Red Ribbon"],
+[&"", &"JOURNAL_CHARM_DEAD_MANS_SALUTE_IMPRINT"]: [&"A farewell the whole harbor could hear."],
+[&"", &"JOURNAL_CHARM_HAWK_EYES_MEMORY"]: [&"A bounty hunter spent months tracking a criminal.
+
+When he found him, he saw that the man was living under another name with his wife and child.
+
+The man begged for one more day to attend his daughter's birthday.
+
+The hunter refused.
+
+That afternoon he received the largest reward of his career.
+
+He bought a new gun, ate a fine dinner, and hung the wanted poster on his wall.
+
+He never forgot that day."],
+[&"", &"JOURNAL_CHARM_BERSERKER_MEMORY_TITLE"]: [&"The Last One Standing"],
+[&"", &"JOURNAL_CHARM_BACKSTABBER_IMPRINT"]: [&"“Share it equally? Who agreed to that?”"],
+[&"", &"JOURNAL_CHARM_CHAOS_COLLECTOR_MEMORY_TITLE"]: [&"The Box of Useless Things"],
+[&"", &"JOURNAL_CHARM_BUCKSHOT_SALVO_MEMORY_TITLE"]: [&"The Welcome Shot"],
+[&"", &"JOURNAL_CHARM_GLACIAL_SPIKES_FOXY_NOTE"]: [&"A kingdom that lasted until suppertime. Ha ha! Sounds pretty good to me."],
+[&"", &"JOURNAL_CHARM_BERSERKER_IMPRINT"]: [&"“Anyone else?”"],
+[&"", &"JOURNAL_CHARM_HAWK_EYES_IMPRINT"]: [&"“I have never mistaken a face.”"],
+[&"", &"JOURNAL_CHARM_KRAKEN_MARCH_FOXY_NOTE"]: [&"Did Blubberbeard really do this? Then why did he turn into the man he is now?"],
+[&"", &"JOURNAL_CHARM_BERSERKER_FOXY_NOTE"]: [&"I like facing strong opponents too. But fighting just to watch people fall isn\'t fun at all."],
+[&"", &"JOURNAL_CHARM_BACKSTABBER_MEMORY_TITLE"]: [&"The Survivor\'s Share"],
+[&"", &"JOURNAL_CHARM_HAWK_EYES_FOXY_NOTE"]: [&"What did that man actually do? What did that poster really say?"],
+[&"", &"JOURNAL_CHARM_BUCKSHOT_SALVO_FOXY_NOTE"]: [&"I bet the people who were asleep didn\'t find it funny at all."],
+[&"", &"JOURNAL_CHARM_ABYSSAL_WHIRLPOOL_IMPRINT"]: [&"Supper with new friends."],
+[&"", &"JOURNAL_CHARM_ABYSSAL_WHIRLPOOL_FOXY_NOTE"]: [&"He saved a whole ship and only asked for supper. I wonder how good the fish was on board."],
+[&"", &"JOURNAL_CHARM_DEATH_BLOOM_MEMORY"]: [&"A gardener spent months growing flowers in barren soil beside the sea.
+
+Passersby told him not to waste his time.
+
+One morning, the first flower bloomed.
+
+He ran to fetch his wife without even stopping to put on his shoes.
+
+The two of them sat side by side all morning, watching one small flower sway in the wind."],
+[&"", &"JOURNAL_CHARM_DEAD_MANS_SALUTE_FOXY_NOTE"]: [&"A captain who earned that much respect from his crew must have had some wonderful voyages."],
+[&"", &"JOURNAL_CHARM_DEAD_MANS_SALUTE_MEMORY"]: [&"An old captain decided to rest after decades at sea.
+
+He meant to leave the ship at dawn, so he would not have to say goodbye to everyone one by one.
+
+But as he stepped onto the pier, he heard cannons fire behind him.
+
+The whole crew stood in rows on deck, saluting him.
+
+The captain took off his hat and bowed his head for a long while.
+
+Then he put the hat back on and walked toward the town.
+
+For the first time in years, he did not have to hurry back to the ship before the tide came in."],
+[&"", &"JOURNAL_CHARM_SKULL_CRACKER_MEMORY_TITLE"]: [&"The Four-Hit Record"],
+[&"", &"JOURNAL_CHARM_BUCKSHOT_SALVO_MEMORY"]: [&"A young sailor was told to fire the welcome salute when the ship returned from its first voyage.
+
+He was so nervous that he pulled the trigger before the captain gave the signal.
+
+Birds scattered across the harbor. Men sleeping on deck jolted awake.
+
+He stood frozen, waiting to be scolded.
+
+But the captain burst out laughing.
+
+“Well! At least the whole town knows we're back!”"],
+[&"", &"JOURNAL_CHARM_SKULL_CRACKER_MEMORY"]: [&"In a tavern by the sea, a sailor was famous for cracking coconuts with his head.
+
+Nobody knew why he had learned that trick.
+
+Every time the ship came into port, the crew bet on how many hits it would take him to crack one.
+
+His record was four.
+
+The night he set it, he drank for free until morning and had to hold ice to his forehead the next day.
+
+He still insisted it was the finest day of his life."],
+[&"", &"JOURNAL_CHARM_DEAD_MANS_ANCHOR_MEMORY_TITLE"]: [&"The Familiar Harbor"],
+[&"", &"JOURNAL_CHARM_LAVA_SHIELD_MEMORY"]: [&"A fire broke out in the seaside market.
+
+In the crowd rushing to escape, a blacksmith heard a child crying in a nearby house.
+
+He ran inside.
+
+When he came out, he was carrying a child who clung tightly to his neck.
+
+A few days later, the child and his family came to the forge.
+
+They brought a basket of fruit and a new apron to replace the one that had burned.
+
+From then on, he wore that apron whenever he worked."],
+[&"", &"JOURNAL_CHARM_TIDE_GRAPPLE_MEMORY_TITLE"]: [&"The First Horizon"],
+[&"", &"JOURNAL_CHARM_TIDE_GRAPPLE_IMPRINT"]: [&"What else is waiting beyond the horizon?"],
+[&"", &"JOURNAL_CHARM_SHADOW_RENMENT_FOXY_NOTE"]: [&"Ha ha! I wonder if the little brother ever found out."],
+[&"", &"JOURNAL_CHARM_PIRATES_GREED_MEMORY"]: [&"A pirate spent years plundering the ships that sailed through his waters.
+
+The day he bought a mansion, he turned its largest room into a vault for his gold.
+
+He hired men to count every coin, then made them count again just because he loved the sound of gold clinking together.
+
+That night he brought his blankets into the room and slept right among the treasure chests.
+
+The next morning he woke up with a contented smile.
+
+It was the first time he had ever felt truly rich."],
+[&"", &"JOURNAL_CHARM_SHADOW_LUNGE_IMPRINT"]: [&"Nobody saw him leave."],
+[&"", &"JOURNAL_CHARM_SHADOW_RENMENT_IMPRINT"]: [&"“Got you!”"],
+[&"", &"JOURNAL_CHARM_SEA_PHANTOM_FOXY_NOTE"]: [&"Out of all those lamps, he still found the right one. He must have had good eyes."],
+[&"", &"JOURNAL_CHARM_SKULL_CRACKER_IMPRINT"]: [&"“One more coconut!”"],
+[&"", &"JOURNAL_CHARM_SHADOW_LUNGE_FOXY_NOTE"]: [&"Months of work just to prove he could take a stone? Hmm... that thief had a lot of free time."],
+[&"", &"JOURNAL_CHARM_SEA_PHANTOM_MEMORY_TITLE"]: [&"The Lamp by the Window"],
+[&"", &"JOURNAL_CHARM_SHADOW_LUNGE_MEMORY"]: [&"A thief spent months planning how to steal a gem from a nobleman\'s mansion.
+
+He did not need the money. What he had stolen before was enough to live well for years.
+
+He only wanted to prove that nothing in the world could stop him.
+
+On a moonless night, the gem disappeared.
+
+By morning, the whole town was talking about the theft.
+
+He sat in the tavern across from the mansion, listening to rumors about himself.
+
+The gem was still in his coat pocket.
+
+He had never meant to sell it."],
+[&"", &"JOURNAL_CHARM_SHADOW_RENMENT_MEMORY_TITLE"]: [&"The First Win"],
+[&"", &"JOURNAL_CHARM_MOMENTUM_STRIKE_MEMORY_TITLE"]: [&"The Trophy That Wasn\'t His"],
+[&"", &"JOURNAL_CHARM_MOMENTUM_STRIKE_FOXY_NOTE"]: [&"If he really wanted to beat that guy, why didn\'t he just race him again?"],
+[&"", &"JOURNAL_CHARM_MOMENTUM_STRIKE_IMPRINT"]: [&"Only one person left ahead."],
+[&"", &"JOURNAL_CHARM_PIRATES_GREED_IMPRINT"]: [&"“Count it again. I want to hear it once more.”"],
+[&"", &"JOURNAL_CHARM_CRESCENT_CLEAVE_MEMORY"]: [&"A blacksmith made his daughter a wooden sword for her birthday.
+
+She spent the whole summer trying to cut falling leaves in the yard. Most of the time, she only cut the air.
+
+One afternoon she ran into the house holding two halves of a leaf.
+
+“Father! Look!”
+
+The blacksmith put down his hammer and studied her work as if it were the finest blade he had ever forged."],
+[&"", &"JOURNAL_CHARM_CRIMSON_BAND_MEMORY_TITLE"]: [&"The Red Cloth"],
+[&"", &"JOURNAL_CHARM_MIDAS_HAND_IMPRINT"]: [&"“Take it. I still have enough.”"],
+[&"", &"JOURNAL_CHARM_DOUBLE_STRIKE_MEMORY"]: [&"Two blacksmiths had worked side by side for many years.
+
+They could take turns striking the same piece of steel without saying a word to each other.
+
+One day an apprentice asked how long they had practiced to work together so well.
+
+The first one answered:
+
+“Thirty years.”
+
+The second shook his head.
+
+“Thirty-one. You forgot again.”
+
+The hammers kept ringing, mixed with their usual bickering."],
+[&"", &"JOURNAL_CHARM_DOUBLE_STRIKE_MEMORY_TITLE"]: [&"Two Hammers"],
+[&"", &"JOURNAL_CHARM_CRESCENT_CLEAVE_MEMORY_TITLE"]: [&"The First Cut"],
+[&"", &"JOURNAL_CHARM_CRIMSON_BAND_FOXY_NOTE"]: [&"There\'s nothing wrong with carrying something old. I still keep my knife, after all."],
+[&"", &"JOURNAL_CHARM_DEVIL_CONTRACT_MEMORY_TITLE"]: [&"The Signature"],
+[&"", &"JOURNAL_CHARM_ENDURANCE_VESSEL_FOXY_NOTE"]: [&"I wonder where he went after that. I hope nobody ever found him."],
+[&"", &"JOURNAL_CHARM_FLAWLESS_PROWESS_MEMORY"]: [&"A young musician spent years learning a song her father loved.
+
+Every time she reached the hardest part, she made a mistake.
+
+On her father's birthday, she brought her instrument to the dinner table and began to play.
+
+This time, every note rang out just as she had imagined.
+
+When the song ended, her father applauded.
+
+He said he enjoyed hearing her play even when she got it wrong.
+
+She laughed, and played it once more."],
+[&"", &"JOURNAL_CHARM_FORTUNE_LEAF_MEMORY_TITLE"]: [&"The Fourth Leaf"],
+[&"", &"JOURNAL_CHARM_FORTUNE_LEAF_IMPRINT"]: [&"Sometimes luck is right under your feet."],
+[&"", &"JOURNAL_CHARM_FLAWLESS_PROWESS_FOXY_NOTE"]: [&"Years of practice for one song. If I tried, Pico would have to listen to wrong notes all day."],
+[&"", &"JOURNAL_CHARM_FLAWLESS_PROWESS_MEMORY_TITLE"]: [&"The Perfect Song"],
+[&"", &"JOURNAL_CHARM_ENDURANCE_VESSEL_IMPRINT"]: [&"“I can still walk.”"],
+[&"", &"JOURNAL_CHARM_FLAWLESS_PROWESS_IMPRINT"]: [&"“This time, not a single note out of place.”"],
+[&"", &"JOURNAL_CHARM_DOUBLE_STRIKE_IMPRINT"]: [&"“One, two! Right on the beat!”"],
+[&"", &"JOURNAL_CHARM_DEVIL_CONTRACT_FOXY_NOTE"]: [&"A ship of his own... I used to dream about that too. But never like this."],
+[&"", &"JOURNAL_CHARM_GALE_PACE_MEMORY"]: [&"A young woman worked as a letter carrier in the harbor town.
+
+She knew every alley, every staircase, and every shortcut across the rooftops by heart.
+
+One morning she received a letter saying a missing ship had come home.
+
+She ran across town so fast she nearly crashed into a fish cart.
+
+When the letter reached its owner, she stood outside the door, catching her breath and listening to the joyful cries within.
+
+It was the happiest delivery she ever made."],
+[&"", &"JOURNAL_CHARM_CRESCENT_CLEAVE_IMPRINT"]: [&"“One more time! I\'ll get it this time!”"],
+[&"", &"JOURNAL_CHARM_TIDE_GRAPPLE_FOXY_NOTE"]: [&"Ha! He sounds a bit like me. I wonder how far he got in the end."],
+[&"", &"JOURNAL_CHARM_GALE_PACE_IMPRINT"]: [&"That day, nobody could catch her."],
+[&"", &"JOURNAL_CHARM_METEOR_STRIKE_FOXY_NOTE"]: [&"With that many wishes, I wonder if the stars could remember them all."],
+[&"", &"JOURNAL_CHARM_GALE_PACE_MEMORY_TITLE"]: [&"The Letter Carrier"],
+[&"", &"JOURNAL_CHARM_FORTUNE_LEAF_MEMORY"]: [&"On her first day at sea with her father, a girl found a four-leaf clover by the road.
+
+She believed it would bring luck to them both.
+
+That day they caught more fish than ever before.
+
+Her father said it was just a good tide.
+
+The girl was sure it was all thanks to the leaf.
+
+Before going home, she placed it in her father's hand.
+
+“Take it with you tomorrow!”"],
+[&"", &"JOURNAL_CHARM_GLACIAL_SPIKES_IMPRINT"]: [&"That winter wasn\'t as cold as the others."],
+[&"", &"JOURNAL_CHARM_FORTUNE_LEAF_FOXY_NOTE"]: [&"One little leaf made the whole trip that much happier. Maybe I should keep one too, if I ever find it."],
+[&"", &"JOURNAL_CHARM_HAWK_EYES_MEMORY_TITLE"]: [&"The Last Poster"],
+[&"", &"JOURNAL_CHARM_GALE_PACE_FOXY_NOTE"]: [&"If the island had a letter carrier that fast, I wouldn\'t have to run back and forth so much."],
+[&"", &"JOURNAL_CHARM_MIDAS_HAND_MEMORY"]: [&"A merchant met a family who could not afford their tickets out of the harbor.
+
+He asked how much they were short, then took gold from his coat pocket and handed it to the ticket seller.
+
+The father kept thanking him and asked his name so he could repay him someday.
+
+The merchant only waved him off.
+
+Years later, passing through a strange town, he was invited to a free meal by a shopkeeper.
+
+He did not recognize the man.
+
+But the man still remembered him."],
+[&"", &"JOURNAL_CHARM_KRAKEN_MARCH_MEMORY_TITLE"]: [&"The Ship That Came Home Empty"],
+[&"", &"JOURNAL_CHARM_LIFE_STEAL_IMPRINT"]: [&"“He\'s breathing! He\'s breathing!”"],
+[&"", &"JOURNAL_CHARM_LAVA_SHIELD_MEMORY_TITLE"]: [&"The Night of Fire"],
+[&"", &"JOURNAL_CHARM_SHADOW_LUNGE_MEMORY_TITLE"]: [&"The Perfect Heist"],
+[&"", &"JOURNAL_CHARM_BACKSTABBER_MEMORY"]: [&"Three pirates found a treasure on a deserted island.
+
+They promised to split everything equally once they were back on the ship.
+
+That night, one of them quietly loaded the whole treasure onto a small boat and cut the rope.
+
+By the time the other two woke up, he was far out at sea.
+
+He still remembered how they looked, standing on the shore and screaming his name.
+
+Whenever he told the story in a tavern, he laughed until he cried."],
+[&"", &"JOURNAL_CHARM_PIRATES_GREED_MEMORY_TITLE"]: [&"The Room Full of Gold"],
+[&"", &"JOURNAL_CHARM_CHAOS_COLLECTOR_MEMORY"]: [&"A child liked to collect things the waves had washed up on the shore.
+
+Seashells, bits of glass, buttons, keys with no locks left to open.
+
+He kept them all in a wooden box under his bed.
+
+Whenever friends came over, he took out each item and made up an adventure for it.
+
+A bent spoon had once belonged to the pirate king. A round stone was a sea monster's egg.
+
+In that little room, he owned an entire world."],
+[&"", &"JOURNAL_CHARM_LAVA_SHIELD_FOXY_NOTE"]: [&"He ran into a burning house with no time to prepare. I\'m glad they both made it out."],
+[&"", &"JOURNAL_CHARM_SEA_PHANTOM_MEMORY"]: [&"A woman always lit a lamp by her window whenever her husband went out to sea.
+
+She kept it burning all night, though their house stood far from the harbor.
+
+One night, coming home in the dark, her husband told her he had seen that light from out on the water.
+
+She laughed and said he was exaggerating.
+
+From then on, whenever his ship neared the harbor, he searched for that one small lamp among the lights of the town.
+
+And she always lit it."],
+[&"", &"JOURNAL_CHARM_LIFE_STEAL_MEMORY_TITLE"]: [&"One Breath"],
+[&"", &"JOURNAL_CHARM_DEAD_MANS_ANCHOR_MEMORY"]: [&"A sailor made a habit of carving one small notch into his anchor after every voyage.
+
+Back in his home harbor, someone was always waiting for him.
+
+Every time his ship appeared on the horizon, she ran out onto the pier with a basket of warm bread.
+
+“You were gone so long this time!”
+
+“But I came back, didn't I?”
+
+As the years passed, the notches on the anchor multiplied.
+
+The basket of bread always waited for him in the same spot."],
+[&"", &"JOURNAL_CHARM_METEOR_STRIKE_IMPRINT"]: [&"“Wish quickly! The star is about to disappear!”"],
+[&"", &"JOURNAL_CHARM_GLACIAL_SPIKES_MEMORY"]: [&"Two children lived in a village covered in snow all year round.
+
+For days they built a castle out of ice, with tall towers and a little wall around it.
+
+When it was finished, they placed crowns made of twigs on each other's heads.
+
+One declared himself king, the other queen.
+
+By evening, their mother called them in for supper.
+
+The two monarchs left their kingdom behind at once and ran home."],
+[&"", &"JOURNAL_CHARM_CHAOS_COLLECTOR_FOXY_NOTE"]: [&"A sea monster\'s egg, huh? Hmm... I\'ve picked up a few pretty suspicious stones myself."],
+[&"", &"JOURNAL_CHARM_DEAD_MANS_ANCHOR_FOXY_NOTE"]: [&"Having a place to come back to after every voyage must be wonderful."],
+[&"", &"JOURNAL_CHARM_CRIMSON_BAND_MEMORY"]: [&"A boy often came home with scratches on his arms after climbing trees.
+
+His mother took a strip of red cloth and wrapped it around his wrist.
+
+“Be more careful next time.”
+
+“I'm grown up now, Mom!”
+
+Years later, as a sailor, he still wrapped that red cloth around his wrist before every voyage.
+
+It was so worn that its original color was hard to see.
+
+But every time he looked down at his wrist, he remembered his mother's voice."],
+[&"", &"JOURNAL_CHARM_SEA_PHANTOM_IMPRINT"]: [&"A small light in the night sea."],
+[&"", &"JOURNAL_CHARM_MIDAS_HAND_FOXY_NOTE"]: [&"He probably never expected a free meal for a few coins he gave away years ago."],
+[&"", &"JOURNAL_CHARM_DEATH_BLOOM_MEMORY_TITLE"]: [&"The Garden by the Sea"],
+[&"", &"JOURNAL_CHARM_SHADOW_RENMENT_MEMORY"]: [&"Two brothers used to play tag in the narrow alleys of the harbor town.
+
+The younger one had never caught his brother.
+
+“You cheat! You run too fast!”
+
+“Then practice running faster!”
+
+One day the younger brother finally caught up and grabbed his shirt.
+
+He whooped with joy.
+
+The older brother laughed. The little one never noticed that this time, he had slowed down on purpose."],
+[&"", &"JOURNAL_CHARM_ENDURANCE_VESSEL_MEMORY"]: [&"A slave escaped from his captors on a rainy night.
+
+He ran for hours through forests and muddy roads.
+
+By sunrise he was exhausted.
+
+He sat down beside a stream and pulled off the last piece of chain around his ankle.
+
+Nobody shouted. Nobody ordered him to get up.
+
+He lay down in the grass and watched the clouds drift by.
+
+For the first time in years, he could rest as long as he liked."],
+[&"", &"JOURNAL_CHARM_MIDAS_HAND_MEMORY_TITLE"]: [&"Coins in a Coat Pocket"],
+[&"", &"JOURNAL_CHARM_SKULL_CRACKER_FOXY_NOTE"]: [&"I think a knife would be much faster. But then, I guess nobody would buy me free drinks."],
+[&"", &"JOURNAL_CHARM_DEVIL_CONTRACT_MEMORY"]: [&"A young merchant was offered a place in a slave-trading ring.
+
+He knew exactly what those ships carried.
+
+He also knew how large his payment would be.
+
+After some thought, he signed the contract.
+
+A few months later, he bought his first ship.
+
+Standing on the new deck, he watched the sails go up and smiled.
+
+At last, he had what he had always wanted."],
+[&"", &"JOURNAL_CHARM_GLACIAL_SPIKES_MEMORY_TITLE"]: [&"The Ice Castle"],
+[&"", &"JOURNAL_CHARM_ENDURANCE_VESSEL_MEMORY_TITLE"]: [&"The Road Without Chains"],
+[&"", &"JOURNAL_CHARM_KRAKEN_MARCH_IMPRINT"]: [&"Treasure can be found again. A crew cannot."],
+[&"", &"JOURNAL_CHARM_CRESCENT_CLEAVE_FOXY_NOTE"]: [&"Cutting a falling leaf isn\'t easy at all. Maybe I should give it a try!"],
+[&"", &"JOURNAL_CHARM_LIFE_STEAL_FOXY_NOTE"]: [&"I always thought healers stayed calm no matter what. It turns out they have a first time too, like everyone else."],
+[&"", &"JOURNAL_CHARM_PIRATES_GREED_FOXY_NOTE"]: [&"He owned a whole mansion and slept on the floor. What a strange man."],
+[&"", &"JOURNAL_CHARM_BACKSTABBER_FOXY_NOTE"]: [&"That rat actually bragged about it? I would never let him join my crew."],
+[&"", &"JOURNAL_CHARM_CRIMSON_BAND_IMPRINT"]: [&"“Be more careful next time.”"],
+[&"", &"JOURNAL_CHARM_DEAD_MANS_ANCHOR_IMPRINT"]: [&"“Wherever I go, I will come back.”"]
 }
