@@ -36,6 +36,9 @@ const BOLT_REACH := 540.0
 const BOLT_JITTER := 24.0
 const RING_RADIUS := Vector2(520.0, 150.0)
 const RING_SEGMENTS := 72
+## Extra weight for the thin English title font. The Vietnamese one is already heavy, and
+## thickening it closes up the tone marks.
+const ENGLISH_EMBOLDEN := 1.2
 
 var _clock := 0.0
 var _accent := Color("c77dff")
@@ -223,5 +226,10 @@ func _resize_banner() -> void:
 ## The letters are drawn by hand, so both the translation and its font are applied here.
 func _prepare_lettering(subtitle: String) -> void:
 	var heavy := _lettering.font as FontVariation
-	heavy.base_font = UI_FONTS.TITLE.base_font
+	# Through a variable: GDScript folds `UI_FONTS.TITLE.base_font` when the script compiles,
+	# which keeps whichever language's font was set at that moment.
+	var title: FontVariation = UI_FONTS.TITLE
+	heavy.base_font = title.base_font
+	var vietnamese := TranslationServer.get_locale().begins_with("vi")
+	heavy.variation_embolden = 0.0 if vietnamese else ENGLISH_EMBOLDEN
 	_lettering.text = tr(subtitle)

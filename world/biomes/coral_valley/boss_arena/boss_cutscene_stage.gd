@@ -16,6 +16,9 @@ const BAR_SECONDS := 0.4
 const WALK_ARRIVAL_METERS := 0.35
 const WALK_SPEED_SCALE := 0.6
 
+## Edge-of-room reveals can show a road beyond the normal gameplay camera bounds.
+@export var constrain_camera_to_room := true
+
 var _player: Player
 var _was_blocked := false
 var _camera: BoundedFollowCamera3D
@@ -69,7 +72,7 @@ func begin(player: Player) -> void:
 	_camera = player.camera as BoundedFollowCamera3D
 	if is_instance_valid(_camera):
 		_camera_fov = _camera.fov
-		_camera.begin_dialogue_override()
+		_camera.begin_dialogue_override(constrain_camera_to_room)
 	_show_bars()
 
 

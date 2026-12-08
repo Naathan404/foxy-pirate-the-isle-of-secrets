@@ -363,7 +363,7 @@ func _fill_card() -> void:
 	_card.setup(
 		_weapon.display_name,
 		body,
-		FORGE_HINT,
+		FORGE_HINT if _weapon.normal_attack != null else "Recipe pending",
 		PackedStringArray(["Weapon", BLUEPRINT_TAG]),
 		_card_stats()
 	)

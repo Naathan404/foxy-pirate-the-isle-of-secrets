@@ -229,6 +229,14 @@ func _physics_process(delta: float) -> void:
 	_update_walk_hop(step)
 
 
+func _defense_player_range_meters() -> float:
+	return detection_radius
+
+
+func _can_switch_defense_target() -> bool:
+	return not _charge_feedback_active
+
+
 func receive_damage(damage: DamageContext) -> float:
 	var was_charging := _charge_feedback_active
 	var applied := super(damage)

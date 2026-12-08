@@ -8,6 +8,8 @@ extends Resource
 @export var guaranteed_buy_offer_ids: Array[StringName] = []
 ## Number of distinct offers drawn per stock roll. Zero keeps all offers.
 @export_range(0, 100, 1) var random_buy_offer_count := 0
+## Shared cap for active and passive Charms in a stock draw. Zero leaves them uncapped.
+@export_range(0, 100, 1) var max_random_charm_offers := 0
 
 
 func get_offer(offer_id: StringName) -> MerchantOffer:
@@ -71,9 +73,18 @@ func roll_buy_stock(
 	for index in range(pool.size() - 1, -1, -1):
 		if selected.has(pool[index].offer_id) or excluded_offer_ids.has(pool[index].offer_id):
 			pool.remove_at(index)
-	for _draw in range(mini(random_buy_offer_count, pool.size())):
+	var charm_count := 0
+	for _draw in range(random_buy_offer_count):
+		if pool.is_empty():
+			break
 		var picked: MerchantOffer = pool.pop_at(random.randi_range(0, pool.size() - 1))
 		selected[picked.offer_id] = true
+		if _is_charm_offer(picked):
+			charm_count += 1
+			if max_random_charm_offers > 0 and charm_count >= max_random_charm_offers:
+				for index in range(pool.size() - 1, -1, -1):
+					if _is_charm_offer(pool[index]):
+						pool.remove_at(index)
 	if previous_stock != null and not pool.is_empty():
 		var same_selection := true
 		for offer: MerchantOffer in get_buy_offers():
@@ -100,6 +111,10 @@ func roll_buy_stock(
 			copy.buy_price = 0
 		stock.offers.append(copy)
 	return stock
+
+
+func _is_charm_offer(offer: MerchantOffer) -> bool:
+	return offer.kind == MerchantOffer.Kind.ITEM and offer.item != null and offer.item.charm != null
 
 
 func validate() -> PackedStringArray:

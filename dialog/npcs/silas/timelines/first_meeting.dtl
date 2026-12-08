@@ -1,4 +1,4 @@
-Silas: Arrows, shotgun shells, potions, Charms. Going after a legend? Best take supplies. #id:dialogue_npcs_silas_timelines_first_meeting_01
-Silas: Check the price and how many you're getting. Already own a Charm? Spend your gold on something else. #id:dialogue_npcs_silas_timelines_first_meeting_02
-Silas: Spare materials? Bring them to the counter. If I turn something down, keep it. Can't buy everything. #id:dialogue_npcs_silas_timelines_first_meeting_03
-Silas: Come back after you've explored a bit; you might find something new in stock. Press Esc when you're done. #id:dialogue_npcs_silas_timelines_first_meeting_04
+silas: Arrows, shotgun shells, potions, Charms... What will it be? Everything's properly priced. #id:dialogue_npcs_silas_timelines_first_meeting_01
+silas: Check the price and quantity per pack. If you've already got a Charm, choose something else. No refunds for buying the wrong thing! #id:dialogue_npcs_silas_timelines_first_meeting_02
+silas: Short on gold? Bring me materials to sell. Don't ask for credit. I don't do that here. #id:dialogue_npcs_silas_timelines_first_meeting_03
+silas: Drop by now and then. I'm always finding new stock. Press [action=ui_cancel] when you're done to close the shop. #id:dialogue_npcs_silas_timelines_first_meeting_04

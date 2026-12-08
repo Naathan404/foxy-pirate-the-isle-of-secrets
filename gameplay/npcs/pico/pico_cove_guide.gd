@@ -8,6 +8,7 @@ enum Place { COVE, GROVE }
 enum Step { IDLE, REST, FOLLOW, GATHER, REPAIR, TOUR }
 
 const UI := preload("res://gameplay/npcs/pico/pico_tutorial_ui.gd")
+const INTRO_SKIP := preload("res://gameplay/npcs/pico/pico_intro_skip.gd")
 ## Set by Wreckwake Shore when Foxy leaves for the Cove.
 const INTRO_COMPLETED := &"pico_intro_completed"
 ## Set as the first rest starts, so the save it writes already counts the lesson.
@@ -97,8 +98,18 @@ const REMINDERS := {
 ## Lights the way into Castaway Grove while Foxy still has to gather. Empty in the Grove.
 @export var grove_arrow: PathGuideArrow
 
+@export_group("Allow Movement During Dialogue")
+@export var welcome: bool = false
+@export var after_rest: bool = false
+@export var at_tide_pillar: bool = false
+@export var gather_materials: bool = false
+@export var materials_ready: bool = false
+
 var step := Step.IDLE
 var _teaching := false
+var _skipping := false
+var _skip: Node
+var _teaching_before_skip := false
 var _follow_stop := -1
 ## Set once Pico has cheered the full set of materials, or when Foxy already held it.
 var _materials_announced := false
@@ -117,6 +128,7 @@ func _ready() -> void:
 		pico.queue_free()
 		queue_free()
 		return
+	add_to_group(&"skippable_tutorial")
 	var room := BaseRoom.find_room(self)
 	_player = room.get_node("Foxy") as Player
 	_inventory = _manager.inventory
@@ -156,6 +168,35 @@ func _process(delta: float) -> void:
 func _exit_tree() -> void:
 	if _teaching and is_instance_valid(_player):
 		_player.blocked = false
+
+
+func can_skip_tutorial() -> bool:
+	return not _skipping and not _manager.has_story_flag(COMPLETED)
+
+
+func skip_tutorial() -> bool:
+	if not can_skip_tutorial():
+		return false
+	_skipping = true
+	_teaching_before_skip = _teaching
+	_teaching = true
+	_skip = INTRO_SKIP.new()
+	_manager.add_child(_skip)
+	_skip.failed.connect(_restore_after_failed_skip)
+	if not _skip.request(_player, _manager):
+		_skip.queue_free()
+		_restore_after_failed_skip()
+		return false
+	_ui.hide()
+	set_process(false)
+	return true
+
+
+func _restore_after_failed_skip() -> void:
+	_skipping = false
+	_teaching = _teaching_before_skip
+	_ui.show()
+	set_process(true)
 
 
 func _resolve_step() -> Step:
@@ -238,10 +279,15 @@ func _welcome() -> void:
 	await _say(
 		[
 			"PICO_COVE_GUIDE_023",
-			"PICO_COVE_GUIDE_024",
-			"PICO_COVE_GUIDE_025",
+			"FOXY_NEW_B01_001",
+			"PICO_REV_P02_003",
+			"FOXY_NEW_B01_002",
+			"PICO_REV_P02_005",
+			"FOXY_REV_P02_006",
+			"PICO_REV_P02_007",
 			"PICO_COVE_GUIDE_026",
-		]
+		],
+		welcome
 	)
 	pico.fly_to(campfire_perch.global_position, FLIGHT_SECONDS)
 	_show_objective()
@@ -255,6 +301,10 @@ func _on_rest_started(_resting: Player) -> void:
 func _on_rested(_resting: Player) -> void:
 	if step != Step.REST:
 		return
+	while _teaching:
+		await get_tree().process_frame
+	if step != Step.REST:
+		return
 	step = Step.FOLLOW
 	# Pico waits for the talk below before he starts guiding.
 	_teaching = true
@@ -263,10 +313,14 @@ func _on_rested(_resting: Player) -> void:
 	await _say(
 		[
 			"PICO_COVE_GUIDE_027",
-			"PICO_COVE_GUIDE_028",
+			"FOXY_REV_P03A_002",
+			"PICO_REV_P03A_003",
+			"FOXY_REV_P03A_004",
+			"PICO_REV_P03A_005",
 			"PICO_COVE_GUIDE_029",
-			"PICO_COVE_GUIDE_030",
-		]
+			"PICO_REV_P03A_007",
+		],
+		after_rest
 	)
 	_follow_stop = -1
 	_show_objective()
@@ -290,13 +344,21 @@ func _show_the_gate() -> void:
 	await _say(
 		[
 			"PICO_COVE_GUIDE_031",
+			"FOXY_NEW_B03_001",
+			"PICO_NEW_B03_002",
+			"FOXY_NEW_B03_003",
 			"PICO_COVE_GUIDE_032",
-			"FOXY_COVE_GUIDE_001",
-			"PICO_COVE_GUIDE_033",
+			"FOXY_REV_P03B_006",
+			"PICO_REV_P03B_007",
+			"FOXY_REV_P03B_008",
+			"PICO_REV_P03B_009",
+			"FOXY_REV_P03B_010",
+			"PICO_REV_P03B_011",
 			"FOXY_COVE_GUIDE_002",
-			"PICO_COVE_GUIDE_034",
-			"PICO_COVE_GUIDE_035",
-		]
+			"PICO_REV_P03B_013",
+			"PICO_REV_P03B_014",
+		],
+		at_tide_pillar
 	)
 	_manager.set_story_flag(GATE_SHOWN)
 	step = Step.GATHER
@@ -310,11 +372,14 @@ func _teach_gathering() -> void:
 	pico.face_toward(_player.global_position)
 	await _say(
 		[
-			"PICO_COVE_GUIDE_036",
+			"PICO_REV_P03C_001",
 			"PICO_COVE_GUIDE_037",
 			"PICO_COVE_GUIDE_038",
 			"PICO_COVE_GUIDE_039",
-		]
+			"FOXY_NEW_B04_001",
+			"PICO_NEW_B04_002",
+		],
+		gather_materials
 	)
 	_manager.set_story_flag(GROVE_TAUGHT)
 	pico.fly_to(gather_perch.global_position, FLIGHT_SECONDS)
@@ -350,8 +415,10 @@ func _announce_materials_ready() -> void:
 	await _say(
 		[
 			"PICO_COVE_GUIDE_041",
+			"FOXY_NEW_B05_001",
 			"PICO_COVE_GUIDE_042",
-		]
+		],
+		materials_ready
 	)
 	if place == Place.COVE:
 		pico.fly_to(follow_stops[-1].global_position, FLIGHT_SECONDS)
@@ -359,7 +426,8 @@ func _announce_materials_ready() -> void:
 
 
 func _refresh_material_step() -> void:
-	step = Step.REPAIR if _has_materials() else Step.GATHER
+	if step != Step.TOUR:
+		step = Step.REPAIR if _has_materials() else Step.GATHER
 
 
 func _has_materials() -> bool:
@@ -370,7 +438,7 @@ func _has_materials() -> bool:
 
 
 func _on_story_flag_set(flag: StringName) -> void:
-	if flag != tide_pillar.flag or step == Step.TOUR or step == Step.IDLE:
+	if _skipping or flag != tide_pillar.flag or step == Step.TOUR or step == Step.IDLE:
 		return
 	step = Step.TOUR
 	# Paying the materials just looked like a return to gathering and lit the arrow again.
@@ -384,6 +452,8 @@ func _on_story_flag_set(flag: StringName) -> void:
 ## Waits for the repair menu to close, then shows the ruins still waiting for Foxy.
 func _wait_and_tour() -> void:
 	_ui.set_objective(TOUR_TITLE, TOUR_INSTRUCTION)
+	while _teaching:
+		await get_tree().process_frame
 	await _wait_until_playing()
 	_teaching = true
 	_player.hold_for_dialogue()
@@ -393,7 +463,9 @@ func _wait_and_tour() -> void:
 	await _say_while_teaching(
 		[
 			"PICO_COVE_GUIDE_043",
+			"FOXY_NEW_B06_001",
 			"PICO_COVE_GUIDE_044",
+			"FOXY_NEW_B06_002",
 		]
 	)
 	var camera := _player.camera as BoundedFollowCamera3D
@@ -416,8 +488,9 @@ func _wait_and_tour() -> void:
 		[
 			"PICO_COVE_GUIDE_046",
 			"PICO_COVE_GUIDE_047",
-			"PICO_COVE_GUIDE_048",
+			"PICO_REV_P03E_END_003",
 			"PICO_COVE_GUIDE_049",
+			"FOXY_NEW_B06_003",
 		]
 	)
 	_manager.set_story_flag(COMPLETED)
@@ -448,14 +521,16 @@ func _show_tour_stop(
 	await _say_while_teaching(lines)
 
 
-## Blocks Foxy for a talk, then hands control back.
-func _say(lines: PackedStringArray) -> void:
+func _say(lines: PackedStringArray, allow_movement: bool) -> void:
 	_teaching = true
-	_player.hold_for_dialogue()
-	_player.blocked = true
-	await _say_while_teaching(lines)
-	_player.clear_gameplay_input()
-	_player.blocked = false
+	if not allow_movement:
+		_player.hold_for_dialogue()
+	_player.blocked = not allow_movement
+	_ui.say(lines, false, allow_movement)
+	await _ui.dialogue_finished
+	if not allow_movement:
+		_player.clear_gameplay_input()
+		_player.blocked = false
 	_teaching = false
 	_reminder_seconds = 0.0
 

@@ -10,6 +10,8 @@
 [ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Weapons/Stat_Weapon_Log.png" id="8_panel"]
 [ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Weapons/Weapons_Icon.png" id="9_emblem"]
 [ext_resource type="Material" path="res://gameplay/inventory/menu/icon_glow_material.tres" id="glow_mat"]
+[ext_resource type="PackedScene" path="res://gameplay/inventory/menu/filter_chip.tscn" id="filter_chip"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Shop/Craft_Icon.png" id="blueprint_icon"]
 
 [sub_resource type="AtlasTexture" id="line_left"]
 atlas = ExtResource("5_lines")
@@ -174,18 +176,46 @@ mouse_filter = 2
 texture = SubResource("line_right")
 expand_mode = 1
 
+[node name="Filters" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 396.0
+offset_top = 118.0
+offset_right = 734.0
+offset_bottom = 162.0
+theme_override_constants/separation = 4
+
+[node name="FilterWeapons" parent="Filters" instance=ExtResource("filter_chip")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(126, 44)
+layout_mode = 2
+chip_icon = ExtResource("9_emblem")
+chip_text = "Weapon"
+text_size = 22
+icon_size = Vector2(24, 24)
+content_inset = 22.0
+
+[node name="FilterBlueprints" parent="Filters" instance=ExtResource("filter_chip")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(208, 44)
+layout_mode = 2
+chip_icon = ExtResource("blueprint_icon")
+chip_text = "INVENTORY_SHOW_BLUEPRINTS"
+text_size = 22
+icon_size = Vector2(24, 24)
+content_inset = 32.0
+
 [node name="Counter" type="HBoxContainer" parent="."]
 layout_mode = 0
-offset_left = 640.0
-offset_top = 124.0
-offset_right = 800.0
-offset_bottom = 160.0
+offset_left = 740.0
+offset_top = 118.0
+offset_right = 806.0
+offset_bottom = 154.0
 tooltip_text = "Weapons owned / weapons in the collection"
-theme_override_constants/separation = 10
+theme_override_constants/separation = 6
 alignment = 2
 
 [node name="BagIcon" type="TextureRect" parent="Counter"]
-custom_minimum_size = Vector2(30, 32)
+custom_minimum_size = Vector2(24, 26)
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("6_bag")
@@ -196,7 +226,7 @@ stretch_mode = 5
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 23
 text = "0/0"
 vertical_alignment = 1
 

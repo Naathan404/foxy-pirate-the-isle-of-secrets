@@ -11,6 +11,7 @@ const INK_HIDDEN := 0.0
 const INK_SHOWN := 1.0
 const PAGE_FADE_RATIO := 0.6
 const BUILDINGS_DIRECTORY := "res://data/buildings"
+const TUTORIAL_GROUP := &"skippable_tutorial"
 
 @export_group("Motion")
 @export_range(0.1, 1.5, 0.01, "suffix:s") var ink_open_seconds: float = 0.55
@@ -38,7 +39,9 @@ var _tween: Tween
 @onready var _stay_button: Button = %StayButton
 @onready var _leave_button: Button = %LeaveButton
 @onready var _fix_buildings_button: Button = %FixBuildingsButton
+@onready var _skip_tutorial_button: Button = %SkipTutorialButton
 @onready var _settings: SettingsMenu = %SettingsMenu
+@onready var _difficulty: DifficultyBadge = %Difficulty
 
 
 func _ready() -> void:
@@ -52,11 +55,13 @@ func _ready() -> void:
 	_leave_button.pressed.connect(_request_leave)
 	_fix_buildings_button.visible = OS.is_debug_build()
 	_fix_buildings_button.pressed.connect(_debug_fix_all_buildings)
+	_skip_tutorial_button.pressed.connect(_skip_tutorial)
 	for button: Button in [
 		_resume_button,
 		_settings_button,
 		_quit_button,
 		_fix_buildings_button,
+		_skip_tutorial_button,
 		_stay_button,
 		_leave_button,
 	]:
@@ -100,15 +105,23 @@ func is_open() -> bool:
 
 func _open() -> bool:
 	var player := get_parent() as Player
-	if player != null and (player.dead or player.is_gameplay_input_blocked()):
-		return false
+	var tutorial := _get_skippable_tutorial()
+	if player != null:
+		if player.dead or player.falling_into_void or player.potion_selection_active:
+			return false
+		if player.is_gameplay_input_blocked() and tutorial == null:
+			return false
+		if is_instance_valid(player.inventory_ui) and player.inventory_ui.is_open():
+			return false
 	if not get_node("/root/GameManager").enter_pause_menu():
 		return false
 	_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
 	_previous_mouse_mode = Input.mouse_mode
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_phase = Phase.OPENING
+	_skip_tutorial_button.visible = tutorial != null
 	_root.show()
+	_difficulty.show_difficulty(get_node("/root/GameManager").get_difficulty_id())
 	_set_buttons_disabled(true)
 	_set_ink_progress(INK_HIDDEN)
 	_slide.position.x = -slide_distance_pixels
@@ -223,8 +236,29 @@ func _set_buttons_disabled(disabled: bool) -> void:
 	_settings_button.disabled = disabled
 	_quit_button.disabled = disabled
 	_fix_buildings_button.disabled = disabled
+	_skip_tutorial_button.disabled = disabled
 	_stay_button.disabled = disabled
 	_leave_button.disabled = disabled
+
+
+func _get_skippable_tutorial() -> Node:
+	var tutorial := get_tree().get_first_node_in_group(TUTORIAL_GROUP)
+	return tutorial if is_instance_valid(tutorial) and tutorial.call(&"can_skip_tutorial") else null
+
+
+func _skip_tutorial() -> void:
+	if _phase != Phase.OPEN:
+		return
+	var tutorial := _get_skippable_tutorial()
+	if tutorial == null:
+		return
+	_phase = Phase.LEAVING
+	_set_buttons_disabled(true)
+	if tutorial.call(&"skip_tutorial"):
+		_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
+	else:
+		_audio.play_menu_cue(_audio.MenuCue.ERROR)
+		_restore_after_failed_leave()
 
 
 func _debug_fix_all_buildings() -> void:

@@ -5,6 +5,7 @@ extends Node
 ## guide vouches for one only while the lesson runs.
 
 const UI := preload("res://gameplay/npcs/pico/pico_tutorial_ui.gd")
+const TEXT := preload("res://ui/localization/game_text.gd")
 const COMPLETED := &"pico_charm_taught"
 const FLIGHT_SECONDS := 2.0
 const ARRIVAL_OFFSET := Vector3(-12.0, 8.0, 4.0)
@@ -23,6 +24,9 @@ const SOCKET_ACTIONS := {
 const PRACTICE_TITLE := "PICO_CHARM_GUIDE_001"
 const PRACTICE_TEXT := "PICO_CHARM_GUIDE_002"
 const PRACTICE_REMINDER := "PICO_CHARM_GUIDE_003"
+const REPLACED_TEXT := "PICO_CHARM_GUIDE_015"
+## Emptied for the lesson when every socket already holds a Charm. Always unlocked.
+const FALLBACK_SOCKET := CharmConstants.SocketId.Q
 
 @export var room: BaseRoom
 @export var player: Player
@@ -39,6 +43,8 @@ var _running := false
 var _owns_control := false
 var _waiting_for_hook := false
 var _socket_action: StringName = &"charm_slot_q"
+## Name of the Charm Pico had to take out, empty when a socket was free.
+var _replaced_charm_name := ""
 var _reminder_seconds := 0.0
 var _old_tutorial_active := false
 var _old_tutorial_actions := PackedStringArray()
@@ -102,7 +108,8 @@ func _begin() -> void:
 	await _fly_in()
 	_equip_charm()
 	await _explain_grapple()
-	if is_instance_valid(practice_post):
+	# Without the Charm on a key the post can never be hooked and the lesson would not end.
+	if is_instance_valid(practice_post) and _is_equipped():
 		await _practice_hook()
 	await _farewell()
 	_manager.set_story_flag(COMPLETED)
@@ -140,33 +147,55 @@ func _fly_in() -> void:
 	_pico.face_toward(player.global_position)
 
 
-## Puts the Charm in the first free socket so the lesson is only about using it. The room is
-## not a safe location, so the guide vouches for one for the moment it takes.
+## Puts the Charm in the first free socket so the lesson is only about using it, swapping out
+## the Charm on Q when none is free. The room is not a safe location, so the guide vouches for
+## one for the moment it takes.
 func _equip_charm() -> void:
 	var sockets := player.charm_socket_manager
 	sockets.enter_safe_location(self)
 	if not _is_equipped():
-		for socket_id: int in CharmConstants.SOCKET_UNLOCK_ORDER:
-			if (
-				sockets.is_socket_unlocked(socket_id)
-				and sockets.equip_charm(charm.charm_id, socket_id)
-			):
-				break
+		var free_socket := _find_free_socket()
+		if free_socket == CharmConstants.SocketId.UNASSIGNED:
+			_swap_into(FALLBACK_SOCKET)
+		else:
+			sockets.equip_charm(charm.charm_id, free_socket)
 	sockets.exit_safe_location(self)
 	for socket_id: int in CharmConstants.SOCKET_UNLOCK_ORDER:
 		if sockets.get_equipped_charm(socket_id) == charm.charm_id:
 			_socket_action = SOCKET_ACTIONS[socket_id]
 
 
+func _find_free_socket() -> int:
+	var sockets := player.charm_socket_manager
+	for socket_id: int in CharmConstants.SOCKET_UNLOCK_ORDER:
+		var is_free := sockets.get_equipped_charm(socket_id).is_empty()
+		if is_free and sockets.is_socket_unlocked(socket_id):
+			return socket_id
+	return CharmConstants.SocketId.UNASSIGNED
+
+
+## The old Charm stays owned; it goes back if the new one is refused.
+func _swap_into(socket_id: int) -> void:
+	var sockets := player.charm_socket_manager
+	var previous := sockets.get_equipped_charm(socket_id)
+	if not sockets.unequip_charm(socket_id):
+		return
+	if sockets.equip_charm(charm.charm_id, socket_id):
+		_replaced_charm_name = player.charm_registry.get_definition(previous).display_name
+	else:
+		sockets.equip_charm(previous, socket_id)
+
+
 func _explain_grapple() -> void:
-	await _say(
-		[
-			"PICO_CHARM_GUIDE_005",
-			tr("PICO_CHARM_GUIDE_006") % _socket_action,
-			tr("PICO_CHARM_GUIDE_007") % _socket_action,
-			"PICO_CHARM_GUIDE_009",
-		]
-	)
+	var lines := PackedStringArray(["PICO_CHARM_GUIDE_005"])
+	if not _replaced_charm_name.is_empty():
+		lines.append(tr(REPLACED_TEXT) % TEXT.text(_replaced_charm_name))
+	lines.append("FOXY_NEW_C06_001")
+	lines.append("PICO_NEW_C06_002")
+	lines.append(tr("PICO_CHARM_GUIDE_006") % _socket_action)
+	lines.append(tr("PICO_CHARM_GUIDE_007") % _socket_action)
+	lines.append("PICO_CHARM_GUIDE_009")
+	await _say(lines)
 
 
 ## Hands Foxy back for a moment to hook the practice post; the lesson goes on once it works.
@@ -197,8 +226,11 @@ func _farewell() -> void:
 	await _say(
 		[
 			"PICO_CHARM_GUIDE_012",
+			"FOXY_NEW_C06_003",
 			"PICO_CHARM_GUIDE_013",
 			"PICO_CHARM_GUIDE_014",
+			"FOXY_NEW_C06_004",
+			"PICO_NEW_C06_005",
 		]
 	)
 

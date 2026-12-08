@@ -16,7 +16,7 @@ func apply_mist_vision(player: Player, duration_seconds: float) -> void:
 
 
 func apply_speed_boost(player: Player, duration_seconds: float, multiplier: float) -> void:
-	if player.dead or duration_seconds <= 0.0 or multiplier <= 1.0:
+	if player.dead or duration_seconds <= 0.0 or multiplier < 1.0:
 		return
 	player.speed_boost_remaining = maxf(player.speed_boost_remaining, duration_seconds)
 	speed_boost_multiplier = maxf(speed_boost_multiplier, multiplier)
@@ -24,7 +24,7 @@ func apply_speed_boost(player: Player, duration_seconds: float, multiplier: floa
 
 
 func has_speed_boost(player: Player) -> bool:
-	return not player.dead and player.speed_boost_remaining > 0.0 and speed_boost_multiplier > 1.0
+	return not player.dead and player.speed_boost_remaining > 0.0
 
 
 func set_dash_blocked_by(player: Player, source_id: int, is_blocked: bool) -> void:

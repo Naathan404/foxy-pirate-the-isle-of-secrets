@@ -5,6 +5,7 @@ extends Node
 enum Step { WAKING, MOVE, DASH, SELECT, DRINK, EQUIP, AIM, COMBO, CLEAR, LEAVE }
 
 const UI := preload("res://gameplay/npcs/pico/pico_tutorial_ui.gd")
+const INTRO_SKIP := preload("res://gameplay/npcs/pico/pico_intro_skip.gd")
 const POTION: Potion = preload("res://data/items/consumables/healing_potion.tres")
 const DAGGER: WeaponData = preload("res://data/weapon/weapon_dagger.tres")
 const COMPLETED := &"pico_intro_completed"
@@ -81,6 +82,9 @@ const CHAIN_RESET := "PICO_TUTORIAL_038"
 
 var step: Step = Step.WAKING
 var _teaching := false
+var _skipping := false
+var _skip: Node
+var _teaching_before_skip := false
 var _distance := 0.0
 var _last_position := Vector3.ZERO
 var _reminder_seconds := 0.0
@@ -105,6 +109,7 @@ var _scarecrow: DestructibleProp
 
 
 func _ready() -> void:
+	add_to_group(&"skippable_tutorial")
 	_room = get_parent() as BaseRoom
 	_player = _room.get_node("Foxy") as Player
 	_pico = _room.get_node("Pico") as Node3D
@@ -160,11 +165,11 @@ func _process(delta: float) -> void:
 				_teach(
 					Step.AIM,
 					[
-						"PICO_TUTORIAL_039",
-						"PICO_TUTORIAL_040",
-						"PICO_TUTORIAL_041",
-						"PICO_TUTORIAL_042",
-					]
+			"PICO_TUTORIAL_039",
+			"PICO_TUTORIAL_040",
+			"PICO_TUTORIAL_041",
+			"PICO_TUTORIAL_042",
+		]
 				)
 		Step.CLEAR:
 			_guide_to_passage()
@@ -177,6 +182,35 @@ func _exit_tree() -> void:
 		_player.tutorial_active = false
 		_player.tutorial_actions = []
 		_player.blocked = false
+
+
+func can_skip_tutorial() -> bool:
+	return not _skipping and not _manager.has_story_flag(INTRO_SKIP.COMPLETED)
+
+
+func skip_tutorial() -> bool:
+	if not can_skip_tutorial():
+		return false
+	_skipping = true
+	_teaching_before_skip = _teaching
+	_teaching = true
+	_skip = INTRO_SKIP.new()
+	_manager.add_child(_skip)
+	_skip.failed.connect(_restore_after_failed_skip)
+	if not _skip.request(_player, _manager):
+		_skip.queue_free()
+		_restore_after_failed_skip()
+		return false
+	_ui.hide()
+	set_process(false)
+	return true
+
+
+func _restore_after_failed_skip() -> void:
+	_skipping = false
+	_teaching = _teaching_before_skip
+	_ui.show()
+	set_process(true)
 
 
 func _prepare_shipwrecked_player() -> void:
@@ -207,11 +241,21 @@ func _wake() -> void:
 	_teach(
 		Step.MOVE,
 		[
-			"PICO_TUTORIAL_043",
+			"PICO_REV_P01_001",
 			"FOXY_TUTORIAL_001",
 			"PICO_TUTORIAL_044",
+			"FOXY_NEW_A02_001",
+			"PICO_NEW_A02_002",
 			"FOXY_TUTORIAL_002",
 			"PICO_TUTORIAL_045",
+			"FOXY_REV_P01_008",
+			"PICO_REV_P01_009",
+			"FOXY_NEW_A02_005",
+			"PICO_REV_P01_011",
+			"FOXY_REV_P01_012",
+			"PICO_REV_P01_013",
+			"FOXY_REV_P01_014",
+			"PICO_REV_P01_015",
 			"PICO_TUTORIAL_046",
 		]
 	)
@@ -334,10 +378,10 @@ func _on_dash_finished(interrupted: bool) -> void:
 		. call_deferred(
 			Step.SELECT,
 			[
-				"PICO_TUTORIAL_051",
-				"PICO_TUTORIAL_052",
-				"PICO_TUTORIAL_053",
-			]
+			"PICO_TUTORIAL_051",
+			"PICO_TUTORIAL_052",
+			"PICO_TUTORIAL_053",
+		]
 		)
 	)
 
@@ -356,12 +400,12 @@ func _on_potion_feedback(kind: int, potion: Potion, restored: Vector2) -> void:
 			. call_deferred(
 				Step.EQUIP,
 				[
-					"PICO_TUTORIAL_055",
-					"PICO_TUTORIAL_056",
-					"PICO_TUTORIAL_057",
-					"FOXY_TUTORIAL_003",
-					"PICO_TUTORIAL_058",
-				]
+			"PICO_TUTORIAL_055",
+			"PICO_TUTORIAL_056",
+			"PICO_TUTORIAL_057",
+			"FOXY_TUTORIAL_003",
+			"PICO_TUTORIAL_058",
+		]
 			)
 		)
 
@@ -406,11 +450,11 @@ func _on_damage_dealt(_damage: DamageContext, target: Node, _applied_hp: float) 
 					. call_deferred(
 						Step.COMBO,
 						[
-							"PICO_TUTORIAL_059",
-							"PICO_TUTORIAL_060",
-							"PICO_TUTORIAL_061",
-							"PICO_TUTORIAL_062",
-						]
+			"PICO_TUTORIAL_059",
+			"PICO_TUTORIAL_060",
+			"PICO_TUTORIAL_061",
+			"PICO_TUTORIAL_062",
+		]
 					)
 				)
 				return
@@ -449,7 +493,7 @@ func _finish_combo_lesson() -> void:
 			"PICO_TUTORIAL_066",
 			"PICO_TUTORIAL_067",
 			"PICO_TUTORIAL_068",
-			"FOXY_TUTORIAL_005",
+			"FOXY_REV_A08_008",
 			"PICO_TUTORIAL_069",
 		]
 	)

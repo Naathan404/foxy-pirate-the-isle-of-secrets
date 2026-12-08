@@ -4,7 +4,11 @@ extends WeaponAttack
 const ARROW: PackedScene = preload("res://gameplay/weapons/attack scenes/bow_arrow.tscn")
 const RELEASE_BURST: PackedScene = preload("res://gameplay/weapons/stormstring_burst.tscn")
 const SKILL_RELEASE_SOUND := preload("res://assets/audio/combat/bow_skill.wav")
-const SKILL_RELEASE_BONUS_DB := 4.0
+const SKILL_RELEASE_BONUS_DB := 2.0
+## The charge effect is shared with other weapons, so the bow brings its own tick.
+const CHARGE_TICK_SOUND: AudioStream = preload(
+	"res://assets/audio/combat/storm_bow_charge_tick.wav"
+)
 
 @export_group("Arrow Fan")
 ## Maximum sideways Bezier control offset at full charge. Retains existing scene overrides.
@@ -25,10 +29,10 @@ const SKILL_RELEASE_BONUS_DB := 4.0
 @export_range(0.0, 0.3, 0.005) var release_hitstop_seconds: float = 0.035
 
 @export_group("Release Audio")
-@export var release_sound: AudioStream = preload("res://assets/audio/combat/bow_release.wav")
+@export var release_sound: AudioStream = preload("res://assets/audio/combat/storm_bow_release.wav")
 @export_range(-80.0, 6.0, 1.0) var release_volume_db: float = -10.0
-@export_range(0.1, 3.0, 0.05) var release_pitch_base: float = 0.7
-@export_range(0.0, 2.0, 0.05) var release_pitch_charge_bonus: float = 0.25
+@export_range(0.1, 3.0, 0.05) var release_pitch_base: float = 0.92
+@export_range(0.0, 2.0, 0.05) var release_pitch_charge_bonus: float = 0.1
 
 var _vfx: Node3D
 var _released: bool = false
@@ -41,6 +45,7 @@ func validate() -> bool:
 func update_charge(progress: float) -> void:
 	if not is_instance_valid(_vfx):
 		_vfx = charge_vfx_scene.instantiate() as Node3D
+		_vfx.set("tick_sound", CHARGE_TICK_SOUND)
 		get_parent().add_child(_vfx)
 	_vfx.global_position = context.actor.global_position + Vector3.UP * charge_vfx_height
 	_vfx.call("set_aim", context.direction)
@@ -101,6 +106,7 @@ func activate() -> void:
 		snapshot.damage_applied.connect(context.damage_applied.emit)
 		arrow.context = snapshot
 		arrow.set("storm_burst_state", storm_burst_state)
+		arrow.set("silent_release", true)
 		arrow.set(
 			"curve_offset",
 			spread * strength * (spread_factor + context.range_units * tan(spread_angle_radians))

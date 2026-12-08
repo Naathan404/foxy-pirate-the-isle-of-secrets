@@ -63,6 +63,9 @@ mà không rà soát và cập nhật các nơi sử dụng trong phạm vi côn
 3. Xử lý lifecycle, signal, pause, physics, tài nguyên dùng chung và các trường hợp biên liên quan.
 4. Chạy lint và kiểm tra phù hợp theo [testing.md](testing.md); không tạo test hoặc
    mở rộng CI trừ khi người dùng yêu cầu. Tôn trọng các test đã được chủ ý xóa.
+   Sau sửa GDScript hoặc giải quyết merge, chạy lint toàn bộ script tracked như CI
+   với `gdtoolkit==4.5.0`, không chỉ file vừa sửa. Mỗi script tối đa 1.000 dòng
+   (`max-file-lines` mặc định); Godot import thành công không thay thế bước lint.
 5. Cập nhật tài liệu khi thay đổi hợp đồng hoặc cách cấu hình. Báo rõ kiểm tra đã
    chạy, kết quả và phần chưa xác minh; không khẳng định đã test khi chưa thực hiện.
 

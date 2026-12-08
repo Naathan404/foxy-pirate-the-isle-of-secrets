@@ -200,6 +200,8 @@ func _on_vigilant_timeout() -> void:
 
 func _consume_relocate_target() -> Variant:
 	_pending_relocate_move = false
+	if has_defense_objective():
+		return null
 	var space := (
 		get_world_3d().direct_space_state if is_inside_tree() and get_world_3d() != null else null
 	)

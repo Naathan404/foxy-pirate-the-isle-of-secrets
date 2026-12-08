@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/mangrove_tree.tscn" id="mangrove"]
+[ext_resource type="Script" path="res://world/objects/destructible_prop.gd" id="destructible"]
+[ext_resource type="Resource" path="res://data/items/materials/wood_log.tres" id="wood_log"]
+
+[node name="HarvestableMangroveTree" instance=ExtResource("mangrove")]
+script = ExtResource("destructible")
+max_hp = 8.0
+drop_item = ExtResource("wood_log")
+drop_chance = 0.25

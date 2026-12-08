@@ -32,7 +32,10 @@ chơi hiện tại. Menu chính có **Continue** và **New Game**, cả hai đ�
    thu nhỏ, ba thẻ slot trượt vào cùng kiểu. **Back** hoặc Escape quay lại.
    - Continue: chỉ chọn được slot hợp lệ, focus ở save mới nhất. Foxy về cạnh đúng lửa
      trại đã lưu. Slot hỏng hiện lý do.
-   - New Game: focus ở slot trống đầu tiên. Chọn slot đã có save phải xác nhận; file cũ
+   - New Game: focus ở slot trống đầu tiên. Sau khi chọn slot (và xác nhận nếu ghi đè),
+     chọn Thư thả, Phiêu lưu hoặc Thử thách, rồi bấm Bắt đầu. Quay lại không đổi save.
+     Độ khó khóa theo bản lưu; ô có dữ liệu và menu tạm dừng hiển thị mức đó.
+     Chọn slot đã có save phải xác nhận; file cũ
      chỉ bị thay khi người chơi Rest and save lần đầu.
      Chuyển scene của New Game không sao chép tiến trình từ Player cũ còn trong tree:
      blueprint, vũ khí, inventory và Charm đều lấy cấu hình khởi đầu của Player mới.
@@ -47,6 +50,7 @@ safe location của Charm, metadata, tên scene hay tên node không cấp quy�
 | Nhóm | Nguồn sở hữu | Lưu bằng |
 | --- | --- | --- |
 | Vị trí | Room chứa lửa trại | `location.scene` (đường dẫn `.tscn`) + `location.rest_point` (NodePath từ gốc room tới `CampfireRestPoint`) |
+| Độ khó | `GameManager.get_difficulty_id()` | `difficulty`: `relaxed`, `adventure`, `challenge`; khóa theo lượt chơi |
 | HP, SP, hướng nhìn | `HealthComponent`, `StaminaComponent`, `Player` | số thực; HP/SP bị kẹp theo max sau khi Charm áp dụng |
 | Inventory | `Inventory` | từng ô theo thứ tự: `item_id` + số lượng; sức chứa potion theo tên `Potion.Kind` |
 | Potion gắn phím | `PotionComponent` | `item_id` (chỉ khôi phục khi túi còn loại đó) |
@@ -92,9 +96,15 @@ vào Inventory.
 - Slot: `user://saves/slot_1.json` … `slot_3.json` (`GameManager.SAVE_DIRECTORY`,
   `SAVE_SLOT_COUNT`). Save một slot của bản trước chính là Slot 1. Trên Windows là
   `%APPDATA%/Godot/app_userdata/foxy-pirate-the-isle-of-secret/saves/`.
-- JSON, `format = "foxy_pirate_save"`, `version = 5` (`GameSaveSnapshot.VERSION`).
-- `world.death_recovery` lưu túi vàng chưa thu hồi và bài học Pico còn chờ; save v1–v4
-  được migrate với túi rỗng. Xem [cơ chế mất và thu hồi vàng](../gameplay/economy/death_gold_recovery.md).
+- JSON, `format = "foxy_pirate_save"`, `version = 7` (`GameSaveSnapshot.VERSION`).
+- Save v1–v6 nhận `difficulty = "adventure"` khi đọc. Migration chỉ sửa payload trong
+  bộ nhớ, không ghi lại file cho tới lần người chơi chủ động lưu. Bản 7 thiếu độ khó,
+  sai kiểu hoặc dùng ID khác ba mức quy định bị từ chối trước khi thay đổi phiên.
+- Save v1–v4 được chuyển sang số phòng Misty Swamp mới. Bản 6 đọc được cả hai
+  nhánh save v5 và giữ nguyên đường dẫn phòng Misty đã đánh số lại.
+- `world.death_recovery` lưu túi vàng chưa thu hồi và bài học Pico còn chờ. Khi
+  nâng save v1–v5, migration tạo túi rỗng nếu chưa có mục này. Xem
+  [cơ chế mất và thu hồi vàng](../gameplay/economy/death_gold_recovery.md).
 - Khi đọc save cũ, migration thêm trạng thái phòng cho v1, bảng nhiệm vụ chưa sửa cho v1/v2,
   và cờ `built.water_pillar` + `pico_cove_completed` cho v1–v3: trước v4 Tide Pillar có sẵn,
   nên người chơi cũ giữ đường sang Coral Valley và bỏ qua hướng dẫn phần 2 của Pico.
@@ -129,7 +139,8 @@ cùng toàn bộ trạng thái hiện tại. Menu chính hiện lý do và khôn
 
 1. Đọc + kiểm tra file, kiểm tra scene tồn tại (trước transition).
 2. Sau màn đen: kiểm tra lửa trại và Player trong room đích.
-3. Khôi phục trạng thái phiên **trước** khi room vào tree (`reset_session()`, vàng,
+3. Kiểm tra cấu trúc PackedScene, không instantiate phòng tạm để kiểm tra. Khôi phục
+   trạng thái phiên và độ khó **trước khi instantiate room đích** (`reset_session()`, vàng,
    map, trạng thái phòng và điểm hồi sinh, cờ, boss, Silas, Notes) vì room đọc chúng trong
    `_ready` (ví dụ boss đã hạ, rương đã mở, seed bố cục).
 4. Sau `scene_changed`: vũ khí → inventory → potion → Charm (có thể đổi max HP/SP) →
@@ -148,6 +159,8 @@ vàng hay chỉ số Charm.
 | `GameManager.save_game(rest_point) -> Error` | Chỉ thành công khi lửa trại ở safe room và Foxy sống trong room đó; `ERR_UNAUTHORIZED` ngoài safe room |
 | `GameManager.load_saved_game() -> Error` | `OK` khi đã nhận yêu cầu; kết quả cuối qua signal `saved_game_loaded(error)` |
 | `GameManager.start_new_game(scene_path) -> bool` | Reset phiên, Silas, Notes rồi chuyển scene |
+| `GameManager.start_new_game(scene_path, difficulty) -> bool` | Nhận ID độ khó hợp lệ; reset rồi áp dụng trước khi dựng scene. Bỏ tham số dùng Phiêu lưu |
+| `GameManager.get_difficulty_id()`, `get_difficulty_profile()` | Đọc mức của lượt chơi; không có UI thay đổi giữa chừng |
 | `GameManager.enter_rest_menu()` / `exit_rest_menu()` | Pause của menu lửa trại (`State.REST_MENU`) |
 | `CampfireRestPoint.rest(player)` (mở menu), `choose_rest(save)`, `close_menu()`, `is_save_allowed()` | Cùng đường đi với phím tương tác và các nút menu |
 

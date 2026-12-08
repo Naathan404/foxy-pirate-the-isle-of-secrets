@@ -55,7 +55,9 @@ func _ready() -> void:
 	if is_instance_valid(behavior):
 		behavior.setup(self)
 	_on_boss_setup()
-	hp.init(boss_data.max_hp)
+	var profile: DifficultyProfile = get_node("/root/GameManager").get_difficulty_profile()
+	var multiplier := profile.enemy_health_multiplier
+	hp.init(boss_data.max_hp * multiplier)
 
 
 func _physics_process(delta: float) -> void:
@@ -207,7 +209,7 @@ func debug_trigger_phase(index: int) -> bool:
 	if phase_index >= index:
 		return false
 	# Just under the threshold, so float residue cannot leave the boss a hair above it.
-	var threshold_hp := boss_data.max_hp * boss_data.phases[index].hp_threshold - 0.001
+	var threshold_hp := hp.get_max_hp() * boss_data.phases[index].hp_threshold - 0.001
 	if hp.current_hp > threshold_hp:
 		hp.take_damage(hp.current_hp - threshold_hp)
 	return phase_index >= index

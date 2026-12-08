@@ -1,5 +1,3 @@
-master_tortuga: Hands free again. About time. Thank you, fox. #id:dialogue_npcs_master_tortuga_cell_thanks_with_blueprint_01
-foxy: You're free. Don't you want to just... go? #id:dialogue_npcs_master_tortuga_cell_thanks_with_blueprint_04
-master_tortuga: Go. And forge where? #id:dialogue_npcs_master_tortuga_cell_thanks_with_blueprint_05
-master_tortuga: You've got a blueprint? By the anvil. Need the materials too. #id:dialogue_npcs_master_tortuga_cell_thanks_with_blueprint_02
-master_tortuga: First weapon, no labour fee. Least I can do. #id:dialogue_npcs_master_tortuga_cell_thanks_with_blueprint_03
+master_tortuga: Well done, little fox. Been a long time since someone drew a weapon to save a life. They used to do nothing but kill each other with my blades. #id:dialogue_npcs_master_tortuga_cell_thanks_with_blueprint_01
+master_tortuga: Got a blueprint? By the anvil. I'll need the materials too. #id:dialogue_npcs_master_tortuga_cell_thanks_with_blueprint_02
+master_tortuga: No labour fee for the first one. Call it a thank-you. #id:dialogue_npcs_master_tortuga_cell_thanks_with_blueprint_03

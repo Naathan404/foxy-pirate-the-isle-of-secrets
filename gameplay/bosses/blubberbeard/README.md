@@ -120,7 +120,8 @@ Phases share `max_hp = 138`: phase 1 covers 100–60%, phase 2 60–20%, phase 3
   scale by `final_reach_scale`.
 - **Thunder Rings (`blubberbeard_thunder_rings.gd`):** phase 3 only. The boss stands still while
   three nested bands strike from the inside out; step back into the band that has just struck. The
-  room storm pauses during the channel.
+  room storm pauses during the channel. The boss cannot take damage during the lightning
+  windup or channel, including the pause after the final band; damage resumes in recovery.
 - **AI:** `BlubberbeardPlayerReading` tracks Foxy's velocity and habits (crowding, kiting, standing
   still, dash spam) to weight skills and, from phase 2, to aim leaps and barrels ahead.
   `BlubberbeardAI.pick_follow_up` chains one follow-up attack (`phase1_chain_chance`,

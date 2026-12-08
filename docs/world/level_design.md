@@ -1,5 +1,15 @@
   # LEVEL DESIGN
 
+## Cốt truyện theo tiến trình
+
+Cốt truyện theo [Narrative Context](../lore/FOXY_PIRATE_NARRATIVE_CONTEXT_2026-12-07_LOCALIZED.md),
+đồng bộ GDD gửi ngày 08/12/2026. Coral đi đầu: Blubberbeard khiến Foxy bắt đầu tự vấn,
+chưa chuyển ngay thành người biết hết sự thật. Ba vùng sau cho phép thứ tự tùy ý;
+nhịp tâm lý chung và lời thú nhận của Pico dựa trên số Ancient Key. Sau ba chìa,
+Pico chủ động nhận đã giấu sự thật vì sợ bị bỏ lại, Foxy vẫn chọn tiếp tục cùng ông.
+Cảnh này thuộc tuyến toàn game, chưa có trigger trong Coral hiện tại.
+Không dùng một khu vực cụ thể làm điều kiện bắt buộc cho lời thú nhận nếu nó phá thứ tự tự do.
+
 ## 1. Luồng tổng & Quy tắc chung
 
 - **Cấu trúc:** Hub & Spoke (1 Hub + 4 Map nguyên tố).
@@ -15,7 +25,7 @@
 | :--- | :--- | :--- | :--- |
 | **Castaway Cove** | Hub | Khu an toàn (không quái/bẫy). Chứa NPC, chỗ đổi Charm, Forge/Upgrade, `Ancient Stone Tablet`. | - |
 | **Coral Valley** | Nước | • **Thủy triều:** Vùng nước lan và rút trên nền phẳng.<br>• **Wooden Crates:** Thùng đẩy có nút Reset. | • `Ancient Key of Tides`<br>• Charm: `Tide Grapple`<br>• NPC: Thợ rèn<br>• Mở 3 map còn lại |
-| **Misty Swamp** | Mộc | • **Mud:** **-50% Speed**, **Cấm Dash**.<br>• **Fog:** Overlay che camera, giảm tầm nhìn. | • `Ancient Key of Flora`<br>• Charm: `Devil Contract`<br>• NPC: Ếch phù thủy |
+| **Misty Swamp** | Mộc | • **Mud:** Làm chậm, **Cấm Dash**.<br>• **Fog:** Che tầm nhìn. Cấu hình dùng chung [Fog, Mud & Swamp Flora](fog.md). | • `Ancient Key of Flora`<br>• Charm: `Devil Contract`<br>• NPC: Ếch phù thủy |
 | **Smithy Mountain** | Lửa | • **Heatstroke:** Mỗi **30s = -0.5 Tim** (Kháng bằng Charm `Lava Shield`).<br>• **Lava Pool:** **-1 HP/s** khi chạm. Có lava ẩn (lại gần mới bốc khói). | • `Ancient Key of Embers`<br>• Charm: `Meteor Strike` |
 | **Frostwind Graveyard** | Gió | • **Blizzard:** Chu kỳ **20–30s**. Giảm tầm nhìn, **-30% Speed**, **-30% hồi Stamina**, spawn quái riêng.<br>• **Ice Slide:** Trượt thẳng tới khi hết băng/chạm vật cản. **Khóa mọi input** khi trượt. | • `Ancient Key of Gale`<br>• Charm: `Glacial Spikes` |
 
@@ -55,10 +65,13 @@
 
 ### 3.3. Misty Swamp (Mộc)
 
+- **Bố cục phòng:** Dự tính 35 phòng; phân bổ loại phòng và quy tắc kết nối ở
+  [bố cục Misty Swamp](misty_swamp_layout.md).
 - **Theme & Địa hình:** Đầm lầy, sương mù, cây đước, u ám. Nhiều vùng đất nhỏ, rễ cây, vũng lầy.
 - **Cơ chế cần code:**
 
-  1. **Mud (Vũng lầy):** Khi Foxy dẫm lên bị **giảm 50% tốc độ chạy** và **khóa Dash**.
+  1. **Mud (Vũng lầy):** Dùng `MudZone` để làm chậm và **khóa Dash**; thông số và
+     tương tác thực vật theo [Fog, Mud & Swamp Flora](fog.md).
 
   2. **Fog (Sương mù):** Lớp Overlay trước camera che quái, đường đi và khu vực ẩn.
 

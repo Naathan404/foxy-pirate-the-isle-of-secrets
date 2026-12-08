@@ -17,6 +17,34 @@ New Game từ menu đi tới `res://world/biomes/tutorial/wake_shore.tscn`
 hiện tại. Scene này dùng nền, cầu tàu, cây, đá, thuyền và gỗ cùng bộ Coral Valley,
 với ánh sáng bình minh lạnh và biển tối; không có quái hay sát thương rơi vực.
 
+## Bỏ qua nhanh phần mở đầu
+
+Nút Bỏ qua hướng dẫn trong Esc dùng chung cho bờ biển và phần hướng dẫn ở Vịnh/rừng.
+Nút hoàn tất phần mở đầu, mở Trụ Thủy Triều, giữ/cấp dao găm, bảo đảm có một thuốc
+hồi máu, hồi đầy máu và thể lực, đặt điểm hồi sinh ở lửa trại Vịnh. Nếu đã có dao hoặc
+thuốc thì không cấp trùng. Không cấp nguyên liệu dư hay quà các chặng sau. Xem
+[quy tắc bỏ qua và lưu tiến trình](../../systems/main_pause_menu.md#menu-tạm-dừng).
+
+## Cốt truyện và tiến trình tâm lý hiện hành
+
+Theo GDD chủ dự án gửi ngày 08/12/2026, §2.2.2 và §9.4: Pico từng là thuyền trưởng,
+mất toàn bộ thủy thủ đoàn khi lời nguyền bùng phát và mắc kẹt trong hình dạng vẹt.
+Ông giữ ý thức cùng phần lớn ký ức, nhưng nỗi sợ cô độc khiến ông muốn giữ người đồng hành.
+Ban đầu ông giúp Foxy vì vui mừng có người bầu bạn, khoe chiến tích và gọi Foxy là thủy thủ.
+Ông né tránh, đánh trống lảng hoặc nói dối về những điều đáng sợ trên đảo để Foxy không bỏ đi.
+
+Qua hành trình, Pico thực sự quan tâm tới an toàn, cảm xúc và tương lai của Foxy.
+Khi Foxy muốn đưa ông cùng ra khơi, ông cảm thấy có lỗi. **Sau ba Ancient Key**, ông
+chủ động thú nhận chuyện che giấu, kể điều mình biết về đảo, các cư dân và thủy thủ đoàn.
+Foxy vẫn chọn đồng hành; quan hệ chuyển từ phụ thuộc sang lòng tin. Cuối game Pico
+chấp nhận chia tay, mong Foxy tiếp tục phiêu lưu và siêu thoát cùng các linh hồn.
+Ông có thể vượt qua chấp niệm trước khi lời nguyền chấm dứt, không chỉ bị động chờ cứu.
+
+Đây là tuyến truyện toàn game. Các cảnh Coral Valley bên dưới đang chạy trong code;
+cảnh thú nhận sau ba chìa và hồi kết chưa có trigger trong `PicoCoralEncounter`.
+Không thêm lời thú nhận sớm vào tutorial hoặc P05–P10b. Chi tiết GDD trao Swift Tail
+để mở Dash khác code: tutorial hiện có Dash sẵn và không trao bùa này.
+
 ## Luồng bài học
 
 1. Sau Voyage Loading Screen: mắt vẫn nhắm, Foxy tự thoại bốn câu về cái lạnh,
@@ -80,6 +108,11 @@ Script `gameplay/npcs/pico/pico_cove_guide.gd` gắn vào node `PicoCoveGuide`
 (`castaway_cove.tscn`, `place = COVE`) và `PicoGroveGuide` (`castaway_grove.tscn`,
 `place = GROVE`). Tiến độ nằm trong story flag nên giữ qua đổi scene, nghỉ, chết và save;
 mỗi scene tự đọc flag để biết mình đang ở bước nào.
+
+Trong Inspector của hai node guide, nhóm **Allow Movement During Dialogue** có checkbox
+riêng cho các đoạn chào ở Cove, sau khi nghỉ, cạnh Trụ Thủy Triều, hướng dẫn gom đồ và
+báo đủ nguyên liệu. Các ô mặc định tắt. Khi bật, Foxy đi được, Space qua thoại và
+click trái vẫn điều khiển gameplay. Đoạn đi vào Cove và tour lia camera vẫn khóa di chuyển.
 
 | Bước | Ở đâu | Người chơi làm | Xong khi | Flag |
 | --- | --- | --- | --- | --- |
@@ -168,6 +201,16 @@ Khi Foxy đi vào vùng bảng che trên màn hình, bảng mờ còn 30%. Thẻ
 `pico_tutorial_ui.gd` gọi `with_key_images()` với chiều cao 30 px; theme, giấy thoại,
 bảng tên và icon tiếp tục lấy từ `ui/shared/ui_styles.gd`. Các bài hướng dẫn tiếp
 tục dùng chung UI này, không cần khai báo lại tài nguyên.
+
+Khung thoại Pico dùng bố cục như Pirate Dialogue của các NPC: giấy 900×196 px,
+cách đáy 22 px, bảng tên nhô trên giấy tại `(24, -40)`, tên cỡ 30 với font tiêu đề
+chung, nội dung cỡ 26 với font hội thoại. Bảng tên tự thu/phình theo tên Pico/Foxy
+và ngôn ngữ. Icon tiếp tục 104×32 px ở góc dưới phải; không chiếm thêm hàng nội dung.
+Cửa sổ hẹp hơn sẽ thu chiều rộng khung, giữ lề hai bên. Chữ nổi lúc Foxy tỉnh dậy
+và bảng mục tiêu vẫn dùng bố cục riêng. Bản xem `save_load_flow_test.gd -- --pico-ui`
+chụp Pico/Foxy ở VI/EN và thoại dài trong cửa sổ nhỏ, không dùng save thật.
+Đã xem ảnh 1280×720 và 960×540 ở cả hai locale: tên dài/ngắn và icon phím hiển thị
+đủ; qua câu và kết thúc hội thoại hoạt động, lượt preview thoát mã 0, không có lỗi engine.
 
 - `gameplay/npcs/pico/pico_tutorial.gd`: tiến trình, tặng đồ, điều kiện hoàn tất,
   nhắc lại và dẫn đường. Chỉnh khoảng cách/thời gian ở các hằng đầu file.
@@ -316,3 +359,23 @@ Script `gameplay/npcs/pico/pico_charm_guide.gd`, node `PicoCharmGuide` trong `ro
 Cờ `pico_charm_taught` ghi khi xong. Thoát game giữa chừng thì lần sau vào `room_13` học lại;
 save đã trang bị Tide Grapple từ trước được ghi cờ luôn, không hiện bài học.
 
+## Các cảnh trò chuyện của Pico
+
+Mở `gameplay/npcs/pico/pico_coral_encounter.tscn` và xem nhóm **Dialogue Keys**.
+Mỗi danh sách chứa mã câu từ catalog hội thoại Việt và Anh. Các cảnh được xếp hàng
+theo phòng và ghi cờ hoàn tất khi nghe hết.
+Pico bay theo Foxy khi bật **Allow Movement**. Riêng P09 và P10 có thể giữ chuyển
+phòng tới hết thoại qua **Keep Room During P09** và **Keep Room During P10**.
+Space hiện hết câu hoặc qua câu. Nếu Foxy còn đứng tại cửa khi thoại hết, cửa
+thực hiện lại yêu cầu chuyển phòng.
+
+| Cảnh | Điều kiện |
+| --- | --- |
+| P05a / P05b | Trong phòng Silas: hết lời chào đầu rồi mới mở quầy; kết thúc lượt ghé quầy có giao dịch thành công |
+| P06 | Nghỉ ở lửa trại `room_05` sau khi xem bệ Ngọc Triều và trước khi mở cổng |
+| P08a / P08b | Trong ngục `room_33`: hết lời gặp đầu qua song sắt; hết lời cảm ơn sau khi giải cứu |
+| P09 | Đặt đủ năm Ngọc Triều và mở cổng ở `room_05` |
+| P10 | Rời hang `room_08` bằng chuyển phòng sau khi hạ Blubberbeard |
+| P10b | Về Vịnh Lưu Lạc sau khi hạ Blubberbeard, phát một lần |
+
+P10 dùng hai câu thay thế nếu Foxy rời hang mà chưa nhặt Chìa Thủy Triều.

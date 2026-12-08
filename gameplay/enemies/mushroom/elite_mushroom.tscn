@@ -21,7 +21,7 @@ height = 2.55
 height = 3.0
 radius = 9.0
 
-[node name="EliteMushroom" unique_id=223364778 instance=ExtResource("1_base")]
+[node name="EliteMushroom" unique_id=223364778 groups=["elite_enemy"] instance=ExtResource("1_base")]
 script = ExtResource("2_script")
 legged_chase_speed_scale = 1.65
 morph_duration_seconds = 0.42

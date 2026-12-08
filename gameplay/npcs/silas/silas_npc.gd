@@ -21,8 +21,6 @@ const SHIPMENT_CHANNEL := &"shipment"
 const FAREWELL_CHANNEL := &"farewell"
 const RUMOR_TELLER := preload("res://gameplay/quests/story/rumor_teller.gd")
 const RUMOR_DIRECTORY := "res://dialog/npcs/silas/rumors"
-const CAPTAIN_ID := &"captain_blubberbeard"
-const CAPTAIN_TALK_FLAG := &"silas_heard_captain_fall"
 
 @export_group("Silas Merchant")
 @export var data: SilasNpcData
@@ -36,8 +34,10 @@ var _presentation_state := PresentationState.CLOSED
 var _active_interactor: Player
 var _opening_player_was_blocked := false
 var _pending_timeline := ""
+var _pending_after_boss := false
 ## The shop was opened for the very first time this visit, so the goodbye sends Foxy exploring.
 var _first_visit := false
+var _traded_this_visit := false
 var _stock_random := RandomNumberGenerator.new()
 var _visit_stock: MerchantCatalog
 var _visit_new_shipment := false
@@ -45,8 +45,6 @@ var _visit_new_shipment := false
 var _telling_rumor := ""
 ## The Charm Foxy picked as a gift this visit, until the equip lesson has started.
 var _welcome_charm: CharmData
-## This visit opens with the news about the captain.
-var _telling_captain := false
 @onready var spine_visual: SilasSpineVisual = $Visual
 
 
@@ -68,6 +66,7 @@ func _ready() -> void:
 		return
 	spine_visual.clip_finished.connect(_on_spine_clip_finished)
 	_shop_panel.shop_closed.connect(_on_shop_closed)
+	_shop_panel.trade_completed.connect(_on_trade_completed)
 	_shop_panel.stock_reroll_requested.connect(reroll_shop_stock)
 	dialogue_finished.connect(_on_dialogue_finished)
 
@@ -103,7 +102,6 @@ func _get_dialogue_preload_paths() -> Array[String]:
 		data.first_farewell_timeline,
 		data.welcome_charm_timeline,
 		data.welcome_charm_equip_timeline,
-		data.captain_fallen_timeline,
 	]
 	paths.append_array(data.returning_timelines)
 	paths.append_array(data.shipment_timelines)
@@ -166,6 +164,7 @@ func _on_interaction_requested(interactor: Player) -> void:
 	_active_interactor = interactor
 	var progress := get_node_or_null("/root/SilasProgress") as SilasProgressStore
 	var first_meeting := progress == null or not progress.has_met_silas()
+	_pending_after_boss = false
 	_prepare_visit_stock(interactor, progress)
 	_dialogue_intent = (
 		DialogueIntent.OPEN_FIRST_SHOP if first_meeting else DialogueIntent.OPEN_RETURNING_SHOP
@@ -177,9 +176,14 @@ func _on_interaction_requested(interactor: Player) -> void:
 			data.shipment_timelines if _visit_new_shipment else data.returning_timelines,
 			data.greeting_timeline
 		)
-	_telling_captain = not first_meeting and _owes_captain_talk()
-	if _telling_captain:
-		_pending_timeline = data.captain_fallen_timeline
+	if not first_meeting:
+		var session := get_node("/root/GameManager")
+		var encounter: Dictionary = session.boss_encounters.get(&"captain_blubberbeard", {})
+		if encounter.get("defeated", false) and not session.has_story_flag(
+			&"silas_after_blubberbeard_heard"
+		):
+			_pending_timeline = "res://dialog/npcs/silas/timelines/after_blubberbeard.dtl"
+			_pending_after_boss = true
 	_opening_player_was_blocked = interactor.blocked
 	interactor.blocked = true
 	_hold_player_idle(interactor)
@@ -223,11 +227,11 @@ func _on_dialogue_finished(interactor: Player) -> void:
 			var progress := get_node_or_null("/root/SilasProgress") as SilasProgressStore
 			if progress != null:
 				progress.mark_met_silas()
-			_open_shop.call_deferred(interactor)
+			_open_after_pico_greeting.call_deferred(interactor)
 		DialogueIntent.OPEN_RETURNING_SHOP:
-			if _telling_captain:
-				_telling_captain = false
-				get_node("/root/GameManager").set_story_flag(CAPTAIN_TALK_FLAG)
+			if _pending_after_boss:
+				get_node("/root/GameManager").set_story_flag(&"silas_after_blubberbeard_heard")
+				_pending_after_boss = false
 			interaction_area.set_interaction_enabled(false)
 			_open_shop.call_deferred(interactor)
 		DialogueIntent.OFFER_WELCOME_CHARM:
@@ -257,13 +261,6 @@ func _handle_unavailable_dialogue(interactor: Player) -> void:
 		_begin_close()
 
 
-func _owes_captain_talk() -> bool:
-	var session := get_node("/root/GameManager")
-	if data.captain_fallen_timeline.is_empty() or session.has_story_flag(CAPTAIN_TALK_FLAG):
-		return false
-	return bool(session.boss_encounters.get(CAPTAIN_ID, {}).get("defeated", false))
-
-
 func _prepare_visit_stock(interactor: Player, progress: SilasProgressStore) -> void:
 	var excluded := _get_owned_charm_offer_ids(interactor)
 	_visit_stock = (
@@ -272,6 +269,22 @@ func _prepare_visit_stock(interactor: Player, progress: SilasProgressStore) -> v
 		else catalog.roll_buy_stock(_stock_random, null, excluded)
 	)
 	_visit_new_shipment = progress != null and progress.has_new_shipment()
+
+
+func _open_after_pico_greeting(interactor: Player) -> void:
+	var encounters: Node = get_node("/root/GameManager").pico_coral_encounter
+	if not encounters.queue_silas_meeting(_resume_first_shop.bind(interactor)):
+		_open_shop(interactor)
+
+
+func _resume_first_shop(interactor: Player) -> void:
+	if not is_instance_valid(interactor) or interactor.dead:
+		_begin_close()
+		return
+	if not interaction_area.overlaps_body(interactor):
+		_begin_close()
+		return
+	_open_shop(interactor)
 
 
 func _open_shop(interactor: Player) -> void:
@@ -313,6 +326,10 @@ func _on_shop_closed() -> void:
 			_present_welcome_charms(_active_interactor)
 		return
 	_say_farewell(_active_interactor)
+
+
+func _on_trade_completed() -> void:
+	_traded_this_visit = true
 
 
 ## The first-meeting gift is offered once, and only on the very first shop visit.
@@ -404,6 +421,10 @@ func _begin_close() -> void:
 
 
 func _finish_closing() -> void:
+	if _traded_this_visit and is_instance_valid(_active_interactor) and not _active_interactor.dead:
+		var encounters: Node = get_node("/root/GameManager").pico_coral_encounter
+		encounters.queue_silas_trade()
+	_traded_this_visit = false
 	_presentation_state = PresentationState.CLOSED
 	_active_interactor = null
 	_visit_stock = null

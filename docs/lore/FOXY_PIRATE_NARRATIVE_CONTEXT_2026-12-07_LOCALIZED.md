@@ -1,8 +1,9 @@
 # FOXY PIRATE: THE ISLE OF SECRETS — Narrative Bible & Agent Context
 
-> Bản tổng hợp lore mới từ GDD cập nhật ngày 07/12/2026. Thay thế Narrative Context cũ về mặt cốt truyện; không phải bản đặc tả toàn bộ gameplay.
+> Đồng bộ cốt truyện, Foxy và NPC theo bản GDD chủ dự án gửi ngày 08/12/2026 (Chapter II, §9.4–9.7). Thay thế Narrative Context cũ về mặt cốt truyện; không phải bản đặc tả toàn bộ gameplay.
 
-- Nguồn chính: [GDD_Foxy-Pirate-TIOS.docx](https://docs.google.com/document/d/1U8JDE5cNlH_ArttjAJrjS8Cbq7Ep3A1m/edit), lần sửa ghi nhận 2026-12-07 20:58:44 (UTC+7).
+- Nguồn cập nhật ưu tiên: bản GDD dán trong chat ngày 08/12/2026, attachment `7891415b-7e5b-4ce2-b0c1-88fbd2f34e6e`, các mục §2.2 và §9.4–9.7. Tên file hiện tại được giữ để bảo toàn liên kết trong repository.
+- Nguồn tổng hợp trước đó: [GDD_Foxy-Pirate-TIOS.docx](https://docs.google.com/document/d/1U8JDE5cNlH_ArttjAJrjS8Cbq7Ep3A1m/edit), lần sửa ghi nhận 2026-12-07 20:58:44 (UTC+7).
 - Phạm vi: Chapter I, II, IV (chỉ mối liên hệ với lore đã đọc), VI, VII, VIII, IX; ưu tiên Chapter II và các hồ sơ nhân vật mới ở VII, IX.
 - Nguồn bổ sung được phân biệt rõ: xác nhận trước đó của chủ dự án về địa lý và giải cứu Tortuga. Không sử dụng chúng để giả định mọi chi tiết gameplay đã đồng bộ với GDD.
 - Ngôn ngữ tài liệu: tiếng Việt; tên thực thể giữ tiếng Anh làm khóa tham chiếu. Tên hiển thị tiếng Việt của địa danh, NPC, Boss, Enemy, vật phẩm, Charm, vũ khí và thuật ngữ theo glossary song ngữ tại §13.
@@ -97,27 +98,41 @@ Một số thủy thủ Blubberbeard bỏ chạy về tàu, bỏ mặc thuyền 
 | Khát vọng | Trở thành hải tặc huyền thoại, được lịch sử ghi nhớ |
 | Điểm yếu nội tâm | Ban đầu coi chiến công và sự công nhận là thước đo giá trị chuyến đi; dễ tiến gần chấp niệm danh vọng |
 | Động cơ đầu game | Khám phá bí mật hòn đảo để thực hiện ước mơ cá nhân, không phải cứu người |
-| Vật phẩm đầu hành trình | Mảnh hải đồ cũ rách được truyền lại; sau đắm tàu chỉ còn mũ hải tặc và dao găm gia truyền |
+| Vật phẩm đầu hành trình | Mảnh hải đồ cũ rách được truyền lại; GDD mới nhấn mạnh chỉ còn dao găm gia truyền sau đắm tàu; mũ vẫn là tạo hình trong game |
 | Quan hệ trọng tâm | Pico, từ đồng hành vì mục tiêu khác nhau đến bạn bè chân thành |
 | Lựa chọn cuối | Trả Eye về đảo, chấp nhận không mang quyền năng hay bằng chứng; giải phóng các linh hồn |
 | Kết thúc | Tiếp tục ra khơi, vẫn hiếu kỳ và mơ thành huyền thoại, nhưng không còn xem danh vọng là thước đo duy nhất |
 
 ### 4.1. Tiểu sử và biến cố
 
-Từ nhỏ Foxy say mê chuyện hải tặc huyền thoại, khám phá vùng biển lạ, kho báu thất lạc và tên tuổi lưu danh. Mảnh hải đồ được truyền lại cùng lời đồn về phép màu, kho báu chưa tìm thấy và Tà thần canh giữ khiến cậu lên đường bất chấp cảnh báo. Một cơn bão bí ẩn và cột nước xoáy ma thuật phá hủy tàu gần đảo. Foxy thoát tàu chìm nhưng ngất giữa biển; tỉnh dậy trên bờ với mũ và dao găm. Cậu không từ bỏ; ban đầu còn xem nghịch cảnh là điều khiến chiến công tương lai vĩ đại hơn.
+Từ nhỏ Foxy say mê chuyện hải tặc huyền thoại, khám phá vùng biển lạ, kho báu thất lạc và tên tuổi lưu danh. Mảnh hải đồ được truyền lại cùng lời đồn về phép màu, kho báu chưa tìm thấy và Tà thần canh giữ khiến cậu lên đường bất chấp cảnh báo. Một cơn bão bí ẩn và cột nước xoáy ma thuật phá hủy tàu gần đảo. Foxy thoát tàu chìm nhưng ngất giữa biển; tỉnh dậy trên bờ gần như trắng tay, chỉ còn dao găm gia truyền theo bản GDD mới. Trong tutorial hiện tại, Pico trao lại dao sau bài uống thuốc. Cậu không từ bỏ; ban đầu còn xem nghịch cảnh là điều khiến chiến công tương lai vĩ đại hơn.
 
 ### 4.2. Character arc
 
 1. **Danh vọng**: muốn chứng minh bản thân và giải mã truyền thuyết.
-2. **Hợp tác**: Pico cần giải thoát; Foxy cần manh mối. Bốn chìa khóa phục vụ cả hai mục đích.
+2. **Hợp tác**: Foxy cần manh mối, Pico cần người đồng hành và hy vọng được giải thoát. Foxy ban đầu thấy chuyện khoe khoang của Pico phiền phức, thường ngắt lời và không muốn bị xem là thủy thủ dưới quyền.
 3. **Hoài nghi**: Blubberbeard chỉ ra điểm tương đồng giữa danh vọng của Foxy và lòng tham của hắn.
 4. **Đồng cảm và tự soi chiếu**: Seraphina cho thấy tình yêu cũng có thể thành xiềng xích; Cinderclaw là trách nhiệm hóa chấp niệm; Borealis là tự do thiếu trách nhiệm. Ba vùng này có thể được đi theo bất kỳ thứ tự nào.
 5. **Nhận ra sự thật**: ký ức, Charm, lời NPC và dấu vết Boss không chứng minh Kraken có thật trước thảm họa; những lựa chọn của các sinh linh mới là gốc rễ.
-6. **Chuyển mục đích**: muốn giải thoát linh hồn thay vì chỉ chứng minh bản thân.
+6. **Tin tưởng và chuyển mục đích**: Foxy dần chủ động nghe chuyện Pico, muốn đưa ông cùng ra khơi. Sau ba Ancient Key, Pico thú nhận đã che giấu sự thật vì sợ bị bỏ rơi. Foxy hiểu nỗi cô độc ấy, vẫn chọn đồng hành và muốn giải thoát Pico cùng các linh hồn; không chỉ chứng minh bản thân.
 7. **Thử thách cuối**: Eye có thể đem lại bằng chứng và danh tiếng nhưng chiếm hữu nó sẽ lặp lại vòng lặp cũ.
 8. **Trưởng thành**: buông nhu cầu đạt danh vọng bằng mọi giá, không buông ước mơ phiêu lưu.
 
 `GUIDANCE` Hội thoại Foxy nên nhanh, tò mò, có chút thách thức và dí dỏm. Đầu game tự tin, có phần bồng bột; sau Coral bắt đầu tự vấn; cuối game hành động dứt khoát, giàu đồng cảm mà không mất cá tính. Không viết Foxy thành vị cứu thế biết hết sự thật ngay đầu game.
+
+### 4.3. Foxy và Pico phát triển song song
+
+| Mốc | Foxy | Pico |
+| --- | --- | --- |
+| Gặp nhau | Tìm người chỉ đường, dễ mất kiên nhẫn khi nghe kể dài; muốn có chiến công | Vui vì hết cô độc, xem Foxy là thủy thủ mới; giấu điều đáng sợ để giữ cậu ở lại |
+| Sau Coral, một chìa | Chưa trả lời được câu hỏi của Blubberbeard về danh vọng và lòng tham | Dần quan tâm thật sự tới an toàn của Foxy nhưng còn né tránh |
+| Khám phá các vùng tiếp | Chủ động nghe chuyện cư dân, nhật ký và Pico; muốn đưa ông cùng ra khơi | Hiểu Foxy coi trọng mình, cảm thấy có lỗi vì những điều đã giấu |
+| Sau ba Ancient Key | Nghe lời thú nhận, hiểu nỗi cô độc và vẫn chọn đồng hành | Chủ động nói sự thật mình biết, thừa nhận đã nói dối vì sợ bị bỏ rơi |
+| Đủ bốn chìa, đối diện Eye | Muốn giải thoát các linh hồn; chọn trả lại quyền năng dù mất bằng chứng và danh vọng | Không giữ Foxy bằng sự phụ thuộc, tôn trọng quyền lựa chọn của cậu |
+| Kết thúc | Chấp nhận chia tay, tiếp tục mơ ước và ra khơi | Buông chấp niệm, từ biệt rồi siêu thoát; chuyến đi cùng Foxy là hải trình cuối |
+
+Mốc ba chìa là `CANON` mới. Nhịp diễn biến giữa các mốc là `GUIDANCE` cho biên kịch;
+không khóa thứ tự ba vùng sau Coral hoặc tự thêm một cảnh đã triển khai trong code.
 
 ## 5. NPC — hồ sơ nhân vật
 
@@ -127,8 +142,12 @@ Từ nhỏ Foxy say mê chuyện hải tặc huyền thoại, khám phá vùng b
 - Chấp niệm: khao khát sự bầu bạn, sợ bị bỏ lại. Vẻ khoe khoang và càu nhàu che giấu cô đơn. Cần Foxy không kém Foxy cần mình. Ban đầu giúp một phần vì muốn thoát cô độc; tình bạn dần chân thành.
 - Tính cách: tinh tướng, hoạt ngôn, thích khoe chuyện cũ, châm chọc, hay càu nhàu, quan tâm thật lòng; hiếm khi thừa nhận cô đơn; tìm lý do tiếp tục đồng hành.
 - Ngoại hình: con vẹt; thân phận trước đó là thuyền trưởng; chủng loài nguyên thủy chưa rõ.
-- Vai trò: NPC đầu tiên tiếp cận Foxy trên đảo; giải thích lời nguyền và bốn Kẻ gác đền, hướng dẫn, trao Swift Tail mở Dash, kiểm tra Ancient Key/Charm để gợi ý; có thể bay trước chờ Foxy; xuất hiện tại Hub/checkpoint/safe room.
-- Tiến trình hội thoại GDD §9.4.3: gợi ý đi Đông vì thủy triều và mùi cá; sau Tide Grapple gợi ý đu qua rễ đước vào đầm lầy; gợi ý núi lửa và nghĩa địa; khi đặt đủ key, đổi từ cợt nhả sang hoảng loạn. Cụ thể lời thoại endgame cần đồng bộ twist mới.
+- Vai trò: NPC đầu tiên giúp Foxy trên bờ biển; giải thích lời nguyền và bốn Kẻ gác đền, hướng dẫn, kiểm tra Ancient Key/Charm để gợi ý; có thể bay trước chờ Foxy; xuất hiện tại Hub/checkpoint/safe room.
+- `DESIGN` Tiến trình hội thoại cũ còn trong GDD §9.4.3, không thay thế mốc thú nhận sau ba chìa ở §9.4.1: gợi ý đi Đông vì thủy triều và mùi cá; sau Tide Grapple gợi ý đu qua rễ đước vào đầm lầy; gợi ý núi lửa và nghĩa địa; khi đặt đủ key, đổi từ cợt nhả sang hoảng loạn. Cụ thể lời thoại endgame cần đồng bộ twist mới.
+- `CANON` Che giấu: Pico là nhân chứng, cố tình né ký ức về sự sụp đổ của đảo, giải thích lảng hoặc nói dối để Foxy không hoảng sợ bỏ đi. Ông thường gọi Foxy là thủy thủ của mình. Đây là tác động của chấp niệm, không phải bằng chứng ông là người biết mọi bí mật.
+- `CANON` Sau ba Ancient Key: khi tình bạn và mong muốn đưa ông ra khơi của Foxy khiến ông cảm thấy có lỗi, Pico chủ động kể những gì mình biết về quá khứ đảo, các cư dân và sự mất mát thủy thủ đoàn; nhận đã nói dối vì sợ bị bỏ rơi. Ông đặt sự an toàn và quyền lựa chọn của Foxy lên trước nhu cầu của mình. Foxy vẫn ở lại; từ đây cả hai đồng hành bằng lòng tin.
+- `CANON` Pico có thể chủ động vượt qua chấp niệm trước khi lời nguyền được hóa giải; cuối game ông không níu giữ Foxy, mong cậu tiếp tục sống và phiêu lưu.
+- `DESIGN` GDD §9.4.2 còn ghi trao Swift Tail mở Dash; code hiện có Dash sẵn, không trao Swift Tail. Không đưa chi tiết này vào lời thoại như một cơ chế đã triển khai.
 - Mâu thuẫn nội tâm: muốn hóa giải lời nguyền nhưng sợ phải chia tay người bạn mới. Khi kết thúc, nói lời từ biệt rồi cùng linh hồn khác hóa thành đốm sáng bay lên trời.
 - `GUIDANCE` Giọng nói khoe khoang, trêu “tân binh ngốc nghếch”, quan tâm bằng hành động; ở cao trào có thể bộc lộ nỗi sợ mất bạn, không tự đặt một bí mật khác cho Pico.
 
@@ -150,6 +169,15 @@ Từ nhỏ Foxy say mê chuyện hải tặc huyền thoại, khám phá vùng b
 - Vai trò: khi về Castaway Cove mở chế tạo vũ khí từ Blueprint, nguyên liệu và Gold; Forge/Enchant thay đổi chỉ số vũ khí. Công việc là biểu hiện chấp niệm chứ không chỉ dịch vụ.
 - `OWNER` Chủ dự án trước đây nêu bị giam ở Coral Valley và sự kiện giải cứu diễn ra trên đường khám phá vùng này. Trong câu cuối chủ dự án nhắc nhầm tên Blubberbeard; trợ lý hiểu người được giải cứu là Tortuga. `CONFLICT`: GDD mới §9.6.1 và §6.3.5 vẫn ghi giải cứu sau khi đánh bại Boss. Không tự chốt điều kiện trigger trước/sau Boss; xem §12. Chắc chắn người bị bắt và cần được giải cứu là Tortuga, Blubberbeard là kẻ bắt.
 - `GUIDANCE` Giọng ngắn, khô, thẳng, thiên về chất lượng kim loại và tay nghề; đừng mặc định ông dễ hài lòng sau một lần nâng cấp.
+
+### 5.3.1. Đối chiếu GDD với gameplay đang có (08/12/2026)
+
+GDD mới vẫn ghi giải cứu Tortuga sau Blubberbeard. Chủ dự án trước đó đã yêu cầu
+luồng giải cứu trên đường khám phá, hiện được triển khai tại `room_33`; P08a phát sau
+cuộc gặp đầu, P08b sau giải cứu và lời cảm ơn trong cùng phòng. Tài liệu gameplay
+mô tả code này, không tự chuyển trigger sang sau boss khi chỉ cập nhật lore.
+Tương tự, Tide Grapple là thưởng Raid `room_13` trước boss, Dash có sẵn và không cần Swift Tail.
+Đây là chênh lệch đặc tả với triển khai, không thay đổi nguồn gốc hay chấp niệm của nhân vật.
 
 ### 5.4. Madame Croak — phù thủy, chấp niệm dược thuật
 
@@ -370,8 +398,8 @@ Mỗi spoke: Entrance → Exploration Area → Challenge Area → Checkpoint →
 | Ancient Stone Tablet | Công trình ở Hub, tháo phong ấn khi đặt đủ bốn key |
 | Eye of the Ocean | Nguồn năng lượng thật sự; không phải tiền, không mang đi ở kết thúc |
 | Charm | Ký ức/tài năng/tâm niệm thuần khiết, có thể dùng làm manh mối và sức mạnh gameplay |
-| Swift Tail | Pico trao, mở Dash |
-| Tide Grapple | Boss Coral; móc neo kéo mục tiêu nhỏ/kéo Foxy đến mục tiêu lớn hoặc địa hình; mở đường khám phá |
+| Swift Tail | Đặc tả GDD: Pico trao để mở Dash; code hiện tại không dùng cơ chế này |
+| Tide Grapple | GDD gắn với vùng/Boss Coral; code thưởng Raid `room_13` trước boss; móc neo kéo mục tiêu nhỏ/kéo Foxy đến mục tiêu lớn hoặc địa hình; mở đường khám phá |
 | Devil Contract | Boss Misty; sức mạnh đổi bằng Stamina theo mô tả kỹ năng trước đó; không mặc định là khế ước với Kraken hay quỷ có thật |
 | Meteor Strike | Boss Smithy; thiên thạch |
 | Glacial Spikes | Boss Frostwind; chông băng |
@@ -415,9 +443,10 @@ Sơ đồ biểu diễn điều kiện hội tụ: phải có cả ba key còn l
 | Giai đoạn | Người chơi biết/được phép hé lộ | Không tự tiết lộ sớm |
 |---|---|---|
 | Opening | Truyền thuyết đảo, kho báu, Kraken, ước mơ Foxy, đắm tàu | Kraken bịa đặt, lựa chọn cuối |
-| Gặp Pico | Lời nguyền, linh hồn, bốn key, mục tiêu mở phong ấn | Sự thật đầy đủ về tàn sát, hiện hình cuối |
+| Gặp Pico | Lời nguyền, linh hồn, bốn key, mục tiêu mở phong ấn; có dấu hiệu né tránh | Động cơ nói dối vì sợ bị bỏ lại, sự thật đầy đủ về tàn sát, hiện hình cuối |
 | Coral | Tham vọng Blubberbeard, tàn sát và sương qua nhật ký; Foxy bắt đầu nghi ngờ | Toàn bộ đáp án twist |
 | Ba vùng mở | Các câu chuyện riêng và bài học; manh mối từ Charm, NPC, Boss | Không bắt buộc thứ tự phát hiện cụ thể giữa ba vùng |
+| Sau ba Ancient Key | Pico chủ động thú nhận việc che giấu; kể điều mình biết về đảo, cư dân và thủy thủ đoàn; Foxy chọn tiếp tục đồng hành | Không tự suy ra Pico biết mọi bí mật hoặc tiết lộ hình hài Kraken cuối game |
 | Đủ key / Endgame | Sự thật về truyền thuyết; Eye; Kraken hiện hình từ sương; lựa chọn Foxy | — |
 | Ending | Giải thoát linh hồn, chia tay Pico, tiếp tục hành trình | Không hồi sinh Pico theo lore cũ |
 
@@ -428,7 +457,7 @@ Sơ đồ biểu diễn điều kiện hội tụ: phải có cả ba key còn l
 | Vấn đề | GDD/nguồn ghi gì | Hướng dùng trong Agent Context |
 |---|---|---|
 | Nguồn gốc lời nguyền | §7.1 còn gọi lời nguyền của Kraken | Ưu tiên §2.2: năng lượng ô nhiễm, Blubberbeard châm ngòi; Kraken là lời bịa rồi hiện thân cuối game |
-| Pico endgame | §9.4.3 còn ghi lối đi bí mật dẫn đến Tà thần Kraken | Giữ khả năng có lối đi và phản ứng hoảng loạn ở mức DESIGN; không biến nó thành nơi giam Tà thần cổ xưa |
+| Pico endgame | §9.4.3 còn ghi lối đi bí mật dẫn đến Tà thần Kraken | Ưu tiên §2.2 và §9.4.1 mới: Pico thú nhận sau ba Ancient Key; không còn coi đoạn bốn chìa là hội thoại nghiêm túc duy nhất. Lối đi/phản ứng ở Thạch bàn là DESIGN chưa đồng bộ; không có nơi giam Tà thần cổ xưa |
 | Tortuga | §9.6.1 và §6.3.5 ghi cứu sau Boss; chủ dự án từng nói cứu trên đường khám phá Coral | Tortuga là tù nhân, Blubberbeard là kẻ bắt; thời điểm giải cứu/mở shop cần xác nhận, không tự chốt cờ nhiệm vụ |
 | Seraphina | Tiểu sử mới là mẹ nghèo, giả nô lệ lên tàu; §7.3.3 còn gọi nữ thuyền trưởng và trang phục thuyền trưởng | Giữ tiểu sử mới; visual còn cần đồng bộ, chưa giải thích tước hiệu Queen |
 | Borealis | Tiểu sử mới là kẻ buôn nô lệ, hình thái chim băng do tha hóa | Không sử dụng nguồn gốc chim cổ đại trong bản cũ |
@@ -444,9 +473,9 @@ Sơ đồ biểu diễn điều kiện hội tụ: phải có cả ba key còn l
 ### 12.1. Các câu hỏi mở (TBD, không phải đề xuất canon)
 
 - Eye có nguồn gốc gì, ban điều ước theo cơ chế nào? Ai tạo phong ấn, Thạch bàn, bốn key? Vì sao bốn nguồn năng lượng bị ô nhiễm liên kết bốn cá thể?
-- Quy luật sương phân loại NPC, Enemy, Charm, Boss như thế nào? Linh hồn bị giam có thể thay đổi chấp niệm trước hồi kết không? Vì sao Foxy không bị tha hóa?
+- Quy luật sương phân loại NPC, Enemy, Charm, Boss như thế nào? Pico đã được xác nhận có thể vượt qua chấp niệm trước hồi kết; chưa suy rộng cho mọi linh hồn. Vì sao Foxy không bị tha hóa?
 - Nguyên nhân bão và cột nước xoáy đầu game là gì? Ai truyền hải đồ và dao găm cho Foxy?
-- Pico biết gì ở từng giai đoạn? Vì sao phản ứng hoảng loạn ở Thạch bàn? Thân phận và thủy thủ đoàn cũ có chi tiết nào được tiết lộ?
+- Pico thú nhận sau ba Ancient Key đã được chốt. Danh sách chi tiết ông thực sự biết, nội dung lời thú nhận và phản ứng cụ thể tại Thạch bàn còn cần kịch bản; không dời lời thú nhận tới bốn chìa theo mô tả §9.4.3 cũ.
 - Thời điểm Tortuga được cứu, điều kiện mở nhà giam, thời điểm về Hub và mở Forge? Madame Croak được đưa về bằng nhiệm vụ nào?
 - Danh hiệu Queen, trang phục của Seraphina, số phận con và nguồn gốc tàu chở bà? Không mặc định liên quan Borealis khi chưa có chứng cứ.
 - Nhật ký, lời thoại, manh mối và kết cục riêng của Cinderclaw/Borealis? Vị trí và phương thức thu từng ký ức?
@@ -999,6 +1028,11 @@ canon:
       obsession: escape
       key: Ancient Key of Gale
       charm: Glacial Spikes
+  pico_arc:
+    hides_truth_from_fear_of_abandonment: true
+    voluntary_confession_after_ancient_keys: 3
+    foxy_chooses_to_stay: true
+    can_overcome_obsession_before_curse_ends: true
   npcs:
     Pico: companionship
     Silas: wealth
@@ -1017,7 +1051,7 @@ geography:
   east: Coral Valley # GDD 9.4.3
   west: null # Misty Swamp inferred, not confirmed
 unresolved:
-  tortuga_rescue_trigger: conflict_between_gdd_and_owner_conversation
+  tortuga_rescue_trigger: gdd_after_boss_vs_current_code_during_exploration
   final_boss_combat: TBD
   seraphina_captain_visual: conflict_with_new_biography
   cinderclaw_diary_and_dialogue: TBD

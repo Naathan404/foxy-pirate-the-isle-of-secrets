@@ -1,6 +1,4 @@
-master_tortuga: Quiet at last. Good work, fox. #id:dialogue_npcs_master_tortuga_cell_thanks_01
-master_tortuga: I owe you. Bring a blueprint and materials. First weapon, no labour fee. #id:dialogue_npcs_master_tortuga_cell_thanks_02
-foxy: You're free. Don't you want to just... go? #id:dialogue_npcs_master_tortuga_cell_thanks_05
-master_tortuga: Go. And forge where? #id:dialogue_npcs_master_tortuga_cell_thanks_06
-foxy: Any chance you've got a blueprint on you? #id:dialogue_npcs_master_tortuga_cell_thanks_03
-master_tortuga: Heard there's one for a bow by a hidden ferry, far west. Go look. #id:dialogue_npcs_master_tortuga_cell_thanks_04
+master_tortuga: Well done, little fox. Been a long time since someone drew a weapon to save a life. #id:dialogue_npcs_master_tortuga_cell_thanks_01
+foxy: Before... What did the others do? #id:dialogue_npcs_master_tortuga_cell_thanks_02
+master_tortuga: Killed each other. With swords I made. #id:dialogue_npcs_master_tortuga_cell_thanks_03
+master_tortuga: Enough. I owe you. No labour fee on the first weapon. Find the bow blueprint by the hidden ferry south of the first beach, then bring the materials here. #id:dialogue_npcs_master_tortuga_cell_thanks_04

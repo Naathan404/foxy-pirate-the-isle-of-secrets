@@ -4,6 +4,7 @@ extends CanvasLayer
 
 const TOGGLE_KEY := KEY_F2
 const INVENTORY_TOOLS = preload("res://tools/debug/debug_inventory_tools.gd")
+const ROOM_TOOLS = preload("res://tools/debug/debug_room_tools.gd")
 const DOCK_WIDTH := 424.0
 const MARGIN := 16.0
 const BUTTON_SIZE := Vector2(172, 32)
@@ -125,6 +126,9 @@ func mount_control(context: Node, heading: String, control: Control, active: Cal
 			add_gold.focus_mode = Control.FOCUS_NONE
 			add_gold.pressed.connect(_grant_gold)
 			actions.add_child(add_gold)
+			var room_tools := ROOM_TOOLS.new()
+			section.add_child(room_tools)
+			room_tools.setup(context)
 			var inventory_tools := INVENTORY_TOOLS.new()
 			section.add_child(inventory_tools)
 			inventory_tools.setup(context)

@@ -318,6 +318,20 @@ ground_shadow = true
 transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 3.8, 0, -10.6)
 ground_shadow = true
 
+[node name="TreasureChest" parent="." instance=ExtResource("treasure_chest")]
+editor_description = "Secret reward of the hidden reef."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.252, -1)
+gold_min = 20
+gold_max = 30
+
+[node name="EliteCrab" parent="." instance=ExtResource("enemy_elite_crab")]
+editor_description = "Guards the chest from the north."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.252, -6.5)
+
+[node name="EliteHermitCrab" parent="." instance=ExtResource("enemy_elite_hermit_crab")]
+editor_description = "Guards the chest from the east."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0.252, 2.5)
+
 [node name="RoomDarkness" type="MeshInstance3D" parent="." index="8" unique_id=1742230749]
 editor_description = "Hidden reef: the violet dark closes in around the treasure island. World-space darkness: a full-screen pass that darkens each pixel by its distance from the island (arena_darkness.gdshader). Tune inner_radii, fade_meters, max_darkness on the material."
 material_override = SubResource("RoomDarknessMaterial")

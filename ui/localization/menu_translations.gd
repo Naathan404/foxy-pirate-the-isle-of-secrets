@@ -7,6 +7,20 @@ const VIETNAMESE_FONT := preload("res://dialog/ui/dialogue_body_font.tres")
 const MESSAGES := {
 	"MENU_CONTINUE": ["Continue", "Tiếp tục"],
 	"MENU_NEW_GAME": ["New Game", "Chơi mới"],
+	"MENU_SKIP_TUTORIAL": ["Skip Tutorial", "Bỏ qua hướng dẫn"],
+	"MENU_SKIP_TUTORIAL_HINT":
+	[
+		(
+			"Skip the shore and Cove lessons.\n"
+			+ "Start with a dagger and at least one healing potion.\n"
+			+ "Refill health and stamina, and open the path to Coral Valley."
+		),
+		(
+			"Bỏ qua hướng dẫn ở bờ biển và Vịnh.\n"
+			+ "Có sẵn dao găm và ít nhất 1 thuốc hồi máu.\n"
+			+ "Hồi đầy máu và thể lực, mở đường sang Thung Lũng San Hô."
+		),
+	],
 	"MENU_SETTINGS": ["Settings", "Cài đặt"],
 	"MENU_QUIT": ["Quit", "Thoát"],
 	"MENU_ALPHA": ["ALPHA TEST 0.2", "ALPHA TEST 0.2"],
@@ -20,6 +34,31 @@ const MESSAGES := {
 	"MENU_BACK": ["Back", "Quay lại"],
 	"MENU_CANCEL": ["Cancel", "Hủy"],
 	"MENU_START": ["Start", "Bắt đầu"],
+	"DIFFICULTY_TITLE": ["Choose your difficulty", "Chọn độ khó"],
+	"DIFFICULTY_RELAXED": ["Relaxed", "Thư giãn"],
+	"DIFFICULTY_ADVENTURE": ["Adventure", "Phiêu lưu"],
+	"DIFFICULTY_CHALLENGE": ["Challenge", "Thử thách"],
+	"DIFFICULTY_RELAXED_DESCRIPTION":
+	[
+		"Explore at your own pace.\nYou take less damage, and enemies are easier to defeat.",
+		"Thoải mái khám phá hòn đảo.\nBạn mất ít máu khi trúng đòn, kẻ địch cũng dễ hạ hơn.",
+	],
+	"DIFFICULTY_ADVENTURE_DESCRIPTION":
+	[
+		"For explorers who enjoy a good fight.\nWatch your enemies and pick your moment to strike.",
+		"Dành cho người thích khám phá lẫn chiến đấu.\nQuan sát kẻ địch và chọn lúc phản công.",
+	],
+	"DIFFICULTY_CHALLENGE_DESCRIPTION":
+	[
+		"Enemies have more health and deal more damage.\nEvery missed dodge comes at a cost.",
+		"Kẻ địch có nhiều máu hơn và đánh mạnh hơn.\nHãy né đòn thật cẩn thận.",
+	],
+	"DIFFICULTY_LOCK_WARNING":
+	[
+		"You won't be able to change the difficulty during this adventure.",
+		"Bạn không thể đổi độ khó sau khi bắt đầu chuyến đi.",
+	],
+	"DIFFICULTY_LABEL": ["Difficulty: %s", "Độ khó: %s"],
 	"MENU_ERASE": ["Erase", "Xóa"],
 	"MENU_ERASE_HINT": ["Erase this save", "Xóa bản lưu này"],
 	"MENU_CONTINUE_WHICH": ["Continue which voyage?", "Tiếp tục chuyến đi nào?"],

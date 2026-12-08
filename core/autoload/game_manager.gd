@@ -7,6 +7,10 @@ signal state_changed(new_state: State)
 signal story_flag_set(flag: StringName)
 signal stone_table_key_changed(key_id: StringName, placed: bool)
 signal scene_transition_finished
+## Successful travel between scenes, excluding Continue and respawn.
+signal room_travel_finished(source_scene: String)
+signal room_travel_held
+signal room_travel_released
 ## Emitted after a Continue transition settles; `error` is OK only when the saved room,
 ## campfire and progress were all restored.
 signal saved_game_loaded(error: Error)
@@ -15,6 +19,7 @@ enum State { PLAYING, INVENTORY, TRANSITION, PAUSE_MENU, WORLD_MAP, REST_MENU, F
 
 const TRANSITION_OVERLAY := preload("res://ui/scene_transition.tscn")
 const PLAYER_SCENE_STATE := preload("res://core/autoload/player_scene_state.gd")
+const SESSION_ROLLBACK := preload("res://core/autoload/session_rollback.gd")
 const DEATH_RECOVERY := preload("res://gameplay/economy/death_gold_recovery.gd")
 const VFX_WARMUP := preload("res://gameplay/weapons/vfx_warmup.gd")
 const EXIT_CATALOG := preload("res://world/components/scene_exit_catalog.gd")
@@ -24,6 +29,8 @@ const WAYSTONE_DEPART := preload("res://assets/audio/ui/charm_absorb.wav")
 const WAYSTONE_ARRIVE := preload("res://assets/audio/ui/charm_reveal.wav")
 ## Loaded at runtime: its quest resources name classes that in turn name this autoload.
 const STORY_QUEST_TRACKER_PATH := "res://gameplay/quests/story/story_quest_tracker.gd"
+const PICO_CORAL_ENCOUNTER_PATH := "res://gameplay/npcs/pico/pico_coral_encounter.tscn"
+const ROOM_TRAVEL_HOLD_GROUP := &"room_travel_hold"
 const SAVE_DIRECTORY := "user://saves"
 const SAVE_SLOT_COUNT := 3
 const STONE_TABLE_FLAGS := {
@@ -33,6 +40,8 @@ const STONE_TABLE_FLAGS := {
 	&"key_gale": &"stone_table.gale",
 }
 const BIOMES_ROOT := "res://world/biomes/"
+## A new room is drawn over this many frames, so the loading screen keeps moving.
+const REVEAL_SLICES := 12
 ## Loaded at runtime: the effect classes it draws name this autoload.
 const EFFECT_WARMUP_PATH := "res://gameplay/enemies/enemy_effect_warmup.gd"
 ## Absent from the single-threaded Web build, where a "threaded" load blocks its caller.
@@ -59,6 +68,7 @@ var player: Player
 var inventory: Inventory
 var gold_wallet: GoldWallet = GoldWallet.new()
 var death_recovery: Node
+var pico_coral_encounter: Node
 var quest_board := QuestBoardProgress.new()
 ## Main objectives, side quests and rumors; see `story_quest_tracker.gd`.
 var story_quests: Node
@@ -83,6 +93,7 @@ var room_states: RoomStateRegistry = RoomStateRegistry.new()
 ## new game. A fall into the void puts her back at this door.
 var arrival_trigger_id: StringName = &""
 var _transition_pending: bool = false
+var _difficulty_id: StringName = DifficultyCatalog.DEFAULT_ID
 ## Validated save payload consumed by the next scene transition (Continue).
 var _pending_load: Dictionary = {}
 ## Campfire the next transition places Foxy at after a death (empty path: first one).
@@ -110,6 +121,8 @@ func _ready() -> void:
 	death_recovery.name = "DeathGoldRecovery"
 	add_child(death_recovery)
 	death_recovery.setup(self)
+	pico_coral_encounter = (load(PICO_CORAL_ENCOUNTER_PATH) as PackedScene).instantiate()
+	add_child(pico_coral_encounter)
 	set_process(false)
 
 
@@ -292,10 +305,17 @@ func load_saved_game() -> Error:
 
 ## New Game never inherits the last run: session state and the merchant/note stores reset.
 ## The active slot's file is kept until the player saves into it.
-func start_new_game(scene_path: String) -> bool:
-	if _transition_pending or not ResourceLoader.exists(scene_path, "PackedScene"):
+func start_new_game(
+	scene_path: String, difficulty: StringName = DifficultyCatalog.DEFAULT_ID
+) -> bool:
+	if (
+		_transition_pending
+		or not DifficultyCatalog.is_valid(difficulty)
+		or not ResourceLoader.exists(scene_path, "PackedScene")
+	):
 		return false
 	reset_session()
+	_difficulty_id = difficulty
 	_get_merchant_progress().reset_progress()
 	_get_note_progress().reset_progress()
 	# The outgoing Player may still exist, but none of its progress belongs to the new run.
@@ -305,6 +325,14 @@ func start_new_game(scene_path: String) -> bool:
 
 func has_story_flag(flag: StringName) -> bool:
 	return story_flags.get(flag, false)
+
+
+func get_difficulty_id() -> StringName:
+	return _difficulty_id
+
+
+func get_difficulty_profile() -> DifficultyProfile:
+	return DifficultyCatalog.get_profile(_difficulty_id)
 
 
 func set_story_flag(flag: StringName) -> void:
@@ -364,6 +392,7 @@ func return_to_main_menu() -> bool:
 ## Forgets the in-memory run (wallet, explored rooms, room changes, latest rest, story
 ## flags, boss encounters, debug grants). Saved files are untouched.
 func reset_session() -> void:
+	_difficulty_id = DifficultyCatalog.DEFAULT_ID
 	death_recovery.reset()
 	gold_wallet = GoldWallet.new()
 	quest_board.restore(QuestBoardProgress.UNREPAIRED)
@@ -402,6 +431,9 @@ func respawn_at_last_rest() -> bool:
 func change_scene(scene_path: String, destination_trigger_id: StringName = &"") -> bool:
 	if _transition_pending or not ResourceLoader.exists(scene_path, "PackedScene"):
 		return false
+	if is_room_travel_held():
+		room_travel_held.emit()
+		return false
 	_request_scene_transition(scene_path, false, destination_trigger_id)
 	return true
 
@@ -422,8 +454,23 @@ func travel_by_waystone(scene_path: String, destination_trigger_id: StringName) 
 		or not ResourceLoader.exists(scene_path, "PackedScene")
 	):
 		return false
+	if is_room_travel_held():
+		room_travel_held.emit()
+		return false
 	_request_scene_transition(scene_path, false, destination_trigger_id, true, true)
 	return true
+
+
+func is_room_travel_held() -> bool:
+	return get_tree().get_first_node_in_group(ROOM_TRAVEL_HOLD_GROUP) != null
+
+
+func release_room_travel_hold(owner: Node) -> void:
+	if not owner.is_in_group(ROOM_TRAVEL_HOLD_GROUP):
+		return
+	owner.remove_from_group(ROOM_TRAVEL_HOLD_GROUP)
+	if not is_room_travel_held():
+		room_travel_released.emit()
 
 
 ## `respawn` restores progress but starts the new Player at full health and stamina.
@@ -471,6 +518,8 @@ func _transition_scene(
 	# destination in parallel with fade-out, without blocking a frame.
 	var destination: PackedScene = _neighbor_scenes.get(scene_path)
 	var current_scene := get_tree().current_scene
+	var previous_difficulty := _difficulty_id
+	var rollback: RefCounted
 	var current_path := current_scene.scene_file_path if current_scene != null else ""
 	var show_loading := (
 		not waystone
@@ -554,11 +603,24 @@ func _transition_scene(
 			await VFX_WARMUP.prepare(self)
 		if not load_payload.is_empty():
 			error = _prepare_saved_world(destination, load_payload)
+			if error == OK:
+				rollback = SESSION_ROLLBACK.new(self)
+				GameSaveSnapshot.restore_world(
+					load_payload, self, _get_merchant_progress(), _get_note_progress()
+				)
+				_difficulty_id = StringName(load_payload.difficulty)
 		if error == OK:
-			error = get_tree().change_scene_to_packed(destination)
+			# Creating the nodes and entering the tree each get their own frame.
+			var room := destination.instantiate()
+			await get_tree().process_frame
+			error = get_tree().change_scene_to_node(room)
+			if error != OK:
+				room.free()
 	if error == OK:
 		# SceneTree signals after the new scene has entered the tree and run _ready().
 		await get_tree().scene_changed
+		# Hidden before the first draw; restored a slice at a time once Foxy is placed.
+		var undrawn := _hide_visuals(get_tree().current_scene)
 		if not load_payload.is_empty():
 			error = _arrive_at_saved_rest_point(load_payload)
 			if error == OK:
@@ -573,10 +635,14 @@ func _transition_scene(
 		# _ready/process_frame do not mean rendering has finished. Keep the first
 		# draw and its resource/pipeline setup behind black, including deferred UI.
 		_settle_arrival_camera()
+		await _reveal_visuals(undrawn)
 		if scene_path.begins_with(BIOMES_ROOT):
 			await _warm_up_enemy_effects(scene_path)
 		_loading_screen.prepare_render()
 		await _prepare_arrival_render()
+	if error != OK and get_tree().current_scene == current_scene and rollback != null:
+		rollback.restore(self)
+		_difficulty_id = previous_difficulty
 	await _loading_screen.finish(error == OK)
 	var show_waystone_arrival := waystone and error == OK and is_instance_valid(player)
 	if show_waystone_arrival:
@@ -603,6 +669,8 @@ func _transition_scene(
 		_get_merchant_progress().note_area_entered(_get_area_id(scene_path))
 		_preload_neighbors()
 	scene_transition_finished.emit()
+	if error == OK and not respawn and load_payload.is_empty():
+		room_travel_finished.emit(current_path)
 	if not load_payload.is_empty():
 		# A rejected save is an expected outcome reported to the menu, not an engine fault.
 		if error != OK:
@@ -646,18 +714,9 @@ func _play_waystone_arrival() -> void:
 func _prepare_saved_world(destination: PackedScene, payload: Dictionary) -> Error:
 	if destination == null:
 		return ERR_CANT_OPEN
-	var room := destination.instantiate()
-	var has_rest_point := (
-		room.get_node_or_null(GameSaveSnapshot.get_rest_point_path(payload)) is CampfireRestPoint
+	return EXIT_CATALOG.validate_save_arrival(
+		destination, GameSaveSnapshot.get_rest_point_path(payload)
 	)
-	var has_player := _contains_player(room)
-	room.free()
-	if not has_rest_point:
-		return ERR_DOES_NOT_EXIST
-	if not has_player:
-		return ERR_UNCONFIGURED
-	GameSaveSnapshot.restore_world(payload, self, _get_merchant_progress(), _get_note_progress())
-	return OK
 
 
 func _arrive_at_saved_rest_point(payload: Dictionary) -> Error:
@@ -693,15 +752,6 @@ func _place_player_at_rest_point(rest_point: CampfireRestPoint) -> void:
 	player.reset_physics_interpolation()
 
 
-func _contains_player(node: Node) -> bool:
-	if node is Player:
-		return true
-	for child: Node in node.get_children():
-		if _contains_player(child):
-			return true
-	return false
-
-
 ## The biome folder of a room scene (`res://world/biomes/<area>/...`); empty for other scenes.
 func _get_area_id(scene_path: String) -> StringName:
 	if not scene_path.begins_with(BIOMES_ROOT):
@@ -715,6 +765,21 @@ func _get_merchant_progress() -> SilasProgressStore:
 
 func _get_note_progress() -> Node:
 	return get_node("/root/NoteProgress")
+
+
+## Reads scenes in the background before they are needed, such as while the main menu is open.
+## The next arrival keeps only its own neighbours, so these are released after it.
+func preload_scenes(paths: Array[String]) -> void:
+	if not _can_load_in_background():
+		return
+	for path: String in paths:
+		if _neighbor_scenes.has(path) or _neighbor_requests.has(path):
+			continue
+		if not ResourceLoader.exists(path, "PackedScene"):
+			continue
+		if ResourceLoader.load_threaded_request(path, "PackedScene") == OK:
+			_neighbor_requests.append(path)
+	set_process(not _neighbor_requests.is_empty())
 
 
 ## Starts background loads of the scenes this room's exits lead to and forgets the rest.
@@ -738,6 +803,26 @@ func _preload_neighbors() -> void:
 		if ResourceLoader.load_threaded_request(path, "PackedScene") == OK:
 			_neighbor_requests.append(path)
 	set_process(not _neighbor_requests.is_empty())
+
+
+## Takes the room off every camera layer. Unlike `visible`, no gameplay script writes layers.
+func _hide_visuals(room: Node) -> Array[Array]:
+	var hidden: Array[Array] = []
+	for node: Node in room.find_children("*", "VisualInstance3D", true, false):
+		var visual := node as VisualInstance3D
+		hidden.append([visual, visual.layers])
+		visual.layers = 0
+	return hidden
+
+
+## Spreads the first draw of a room, with its uploads and pipeline setup, across frames.
+func _reveal_visuals(hidden: Array[Array]) -> void:
+	var per_frame := ceili(hidden.size() / float(REVEAL_SLICES))
+	for index in hidden.size():
+		if is_instance_valid(hidden[index][0]):
+			(hidden[index][0] as VisualInstance3D).layers = hidden[index][1]
+		if (index + 1) % per_frame == 0:
+			await _prepare_arrival_render(1)
 
 
 ## Compiles the shaders of Foxy's and this room's enemy effects while the screen is covered.

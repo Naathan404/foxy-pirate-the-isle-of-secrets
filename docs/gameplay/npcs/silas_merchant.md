@@ -4,6 +4,21 @@ Silas is a merchant NPC fixed at the position authored in each map. His script h
 dialogue, the shop, and opening and closing animations. `BaseNpc` handles shared
 interaction, physics/FSM, and Dialogic lifecycle.
 
+## Cốt truyện hiện hành
+
+Nguồn: [Narrative Context](../../lore/FOXY_PIRATE_NARRATIVE_CONTEXT_2026-12-07_LOCALIZED.md),
+đồng bộ GDD ngày 08/12/2026, §2.2 và §9.5. Silas là cư dân bản địa từng buôn bán với
+người đến đảo cầu phép màu. Ông từng kiếm vàng để sống tốt hơn, nhưng lời nguyền khiến
+ông quên mục đích ấy và chỉ muốn tích thêm. Giữ được lý trí không có nghĩa miễn nhiễm lời nguyền.
+Silas khôn lỏi, thực dụng, niềm nở khi thấy lợi nhuận; ông nhặt hàng và bùa của người đã mất
+để bán lại. Tương phản giữa sổ ghi chép cũ và cách buôn bán hiện tại cho thấy sự biến chất.
+
+Trong code, P05a của Pico nối sau lần đầu nói chuyện với Silas, trước mở quầy;
+P05b nối sau lượt mua/bán thành công và đóng quầy, ngay trong phòng Silas.
+Sau Blubberbeard, Silas dùng `after_blubberbeard.dtl`, cờ `silas_after_blubberbeard_heard`.
+Chưa có tuyến SILAS_KEY_02/03/04 theo số chìa; không mô tả chúng là đã triển khai.
+Note riêng là `data/notes/silas_old_ledger.tres`; các đoạn `---` phân chia từng giai đoạn.
+
 ## 1. Ownership and data
 
 | Component | Responsibility |
@@ -25,10 +40,11 @@ Silas accepts their sale even when they are not in the current buy selection.
 
 ```text
 sleep_idle -> interaction -> wake_up + greeting -> talk_loop
-  |-- first meeting -> mark met_silas -> open shop
+  |-- first meeting -> mark met_silas -> Pico P05a -> open shop
   `-- returning greeting          -> open shop
 
 Close shop -> farewell -> wake_to_sleep -> sleep_idle
+  `-- successful trade this visit -> queue Pico P05b in the same room (once)
 ```
 
 Dialogue begins immediately while `wake_up` plays at authored speed. Native Spine
@@ -122,9 +138,10 @@ eligible for the Buy tab. `guaranteed_buy_offer_ids` lists offers that appear on
 every visit. `random_buy_offer_count` draws that many distinct offers from the
 remaining pool at each restock; a value of `0` keeps the old behavior and
 shows every buy offer. The current setup always shows Wooden Arrow, Shotgun Shell and the two
-small potions, then draws 9 other offers. The pool includes the 11 sellable Passive Charms
-(Gale Pace, Turtle Shell, Endurance Vessel, Life Steal, Double Strike, Chaos Collector,
-Backstabber, Crimson Band, Skull Cracker, Momentum Strike, Fortune Leaf), priced 100–200 G.
+small potions, then draws 8 other offers. `max_random_charm_offers = 3` caps the draw at three
+Charms total, with no separate quota for active or passive Charms. Remaining slots draw other
+goods; a stock may contain fewer than three Charms. The pool contains 3 active and 20 passive
+Charms, priced 75–150 G. A zero Charm cap disables this limit for other catalogs.
 
 The roll creates a temporary catalog. Hidden offers have `buy_price = 0` in that
 catalog, so the transaction service rejects purchases even if their IDs are
@@ -154,11 +171,12 @@ visited areas. `SilasNpc.reroll_shop_stock()` and the debug button still force a
 
 ### Dialogue and subtle restock feedback
 
-Silas is a stationary native giant hermit crab who escaped the Mist Curse through cunning.
-His chest-shell contains salvage from dead pirates; he values paying customers over their
-uniform, allegiance or curses. Dialogue stays in English to match the current game UI.
+Silas is a stationary native giant hermit crab. He retains reason and personality, but the
+Mist Curse has amplified his desire for wealth into endless hoarding. His chest-shell
+contains salvaged goods; paying customers matter more to him than their allegiance.
+Dialogue is localized in both English and Vietnamese.
 
-`silas_npc_data.tres` configures the first-meeting timeline and three pools: 12 returning
+`silas_npc_data.tres` configures the first-meeting timeline and three pools: 10 returning
 greetings, 3 fresh-shipment greetings and 6 farewells. The first meeting introduces Silas,
 his salvage trade and the suggestion to explore and check back. Returning lines cover the
 Mist Curse, his shell, dead pirates' Charms, gold and the changing stock. He never claims
@@ -250,11 +268,14 @@ defaulting to **4 items** when selected. Both remain guaranteed stock with no bu
 
 | Item count | Wooden Arrows (Gold) | Shotgun Shells (Gold) |
 | ---: | ---: | ---: |
-| 1 | 2 | 4 |
-| 4 (default) | 8 | 16 |
-| 5 | 8 | 16 |
-| 10 | 16 | 32 |
-| 20 | 30 | 64 |
+| 1 | 2 | 5 |
+| 4 (default) | 8 | 20 |
+| 5 | 8 | 24 |
+| 10 | 16 | 48 |
+| 20 | 30 | 92 |
+
+Shotgun shells cost 5 Gold individually; packs of 5 and 10 save 4%, and a pack of
+20 saves 8%, before the merchant tent discount.
 
 `MerchantOffer.buy_quantity_prices` defines these pack prices. For other counts,
 combine the largest configured packs first, then single items (6 arrows cost 10 Gold).
@@ -265,6 +286,8 @@ Small/large Health Potions
 cost 25/50 and sell for 2/5, Stamina Potions cost 20/35 and sell for 2/5, and Dual
 Essence Potions cost 30/60 and sell for 3/6. These are base catalog prices; the
 existing restored merchant tent still discounts purchases by 10%.
+
+Silas does not buy Cursed Stones from the player.
 
 The sheet's unavailable content is recorded in `data/forge/pending_economy.json`;
 no placeholder items or charms are registered. “Cỏ dại” maps to Misty Swamp Weed,
@@ -284,8 +307,13 @@ Phần code dùng chung nằm ở `SilasNpc`:
 
 Quà gặp mặt: sau khi đóng cửa hàng lần đầu, Silas nói `welcome_charm_timeline`, rồi `charm_gift_choice.gd`
 (`gameplay/charms/progression/charm_gift_choice.gd`) hiện ba thẻ `RewardCard` từ
-`SilasNpcData.welcome_charms` (Skull Cracker, Momentum Strike, Shadow Renment). Game tạm dừng tới khi
-Foxy chọn bằng A/D, chuột hoặc Space. Charm được cấp qua `charm_registry.set_owned`, Silas nói
+`SilasNpcData.welcome_charms` (Skull Cracker, Momentum Strike, Shadow Remnant): khống chế,
+tấn công và gây sát thương sau khi lướt. Hướng dẫn dưới thẻ dùng icon chuột trái và Space; quay lại bằng
+chuột phải hoặc Escape theo binding hủy, đều có icon trong màn hình xác nhận.
+Game tạm dừng khi chọn quà. Chọn một thẻ bằng chuột hoặc nhấn Space trên thẻ đang xem sẽ làm tối và mờ
+phần còn lại, giữ riêng thẻ đã chọn rõ nét và hỏi xác nhận. Người chơi có thể nhận hoặc
+quay lại chọn; nhấn Space hoặc nút nhận mới cấp quà, Enter không xác nhận.
+Charm được cấp qua `charm_registry.set_owned`, Silas nói
 `welcome_charm_equip_timeline` (cách gắn vào socket, nhìn feedback trên HUD) rồi mới chào tạm biệt.
 Camera giữ nguyên góc zoom suốt cảnh quà (chỉ trả lại khi chào tạm biệt xong). Sau lời chào,
 `silas_charm_equip_guide.gd` hiện thẻ nhiệm vụ "EQUIP YOUR CHARM" (dùng tracker của Pico), khóa lối

@@ -3,7 +3,10 @@
 // (vertical, like character sprites), so a character beside a tall prop is never cut through
 // by the tilted quad. It writes DEPTH, which costs early depth testing, so it is opt-in.
 
+#include "res://world/objects/destructible_trunk_height.gdshaderinc"
+
 uniform sampler2D sprite_texture : source_color, filter_nearest, repeat_disable;
+uniform float sprite_bottom_meters = 0.0;
 uniform vec4 frame_uv = vec4(0.0, 0.0, 1.0, 1.0);
 uniform float sprite_width = 1.0;
 uniform float wind_amplitude = 0.28;
@@ -27,6 +30,8 @@ varying vec3 upright_normal_view;
 #endif
 
 void vertex() {
+	VERTEX.y = sprite_bottom_meters
+		+ (VERTEX.y - sprite_bottom_meters) * compressed_height_ratio();
 	float expansion = 1.0 + 2.0 * wind_amplitude * (1.0 + gust_strength) / sprite_width;
 	VERTEX.x *= expansion;
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(
@@ -50,12 +55,15 @@ void fragment() {
 	float expansion = 1.0 + 2.0 * wind_amplitude * (1.0 + gust_strength) / sprite_width;
 	float vertical_fraction = (UV.y - frame_uv.y) / frame_uv.w;
 	float height = vertical_uv_direction > 0.0 ? 1.0 - vertical_fraction : vertical_fraction;
+	height = original_height_fraction(height * compressed_height_ratio());
 	float flex = pow(clamp((height - root_height) / (1.0 - root_height), 0.0, 1.0), bend_power);
 	float phase = TIME * wind_speed + wind_phase;
 	float gust = sin(phase * 1.73 + wind_phase * 0.37) * gust_strength;
 	float offset = (sin(phase) + gust) * wind_amplitude * flex;
 	float center_x = frame_uv.x + frame_uv.z * 0.5;
 	vec2 sample_uv = UV;
+	sample_uv.y = frame_uv.y + frame_uv.w
+		* (vertical_uv_direction > 0.0 ? 1.0 - height : height);
 	sample_uv.x = center_x + (UV.x - center_x) * expansion;
 	sample_uv.x -= offset / sprite_width * frame_uv.z * horizontal_uv_direction;
 	if (sample_uv.x < frame_uv.x || sample_uv.x > frame_uv.x + frame_uv.z) {

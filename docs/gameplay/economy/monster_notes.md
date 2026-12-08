@@ -87,3 +87,17 @@ Hàm trả `false` nếu ID rỗng hoặc không ghi được file. Nếu ghi fi
 ## Kiểm tra
 
 Chạy `godot --headless --path . --script res://test/chest_note_test.gd`. Kiểm tra thêm trong game bằng cách cấu hình rương có vàng, item và note; mở rương, nhặt note khi túi đầy, xem popup và entry trong sổ, rồi khởi động lại để xác nhận trạng thái lưu.
+
+## Nhật ký NPC và kiểm soát tiết lộ
+
+Cốt truyện NPC theo [Narrative Context](../../lore/FOXY_PIRATE_NARRATIVE_CONTEXT_2026-12-07_LOCALIZED.md),
+GDD gửi ngày 08/12/2026. Các nhật ký đối chiếu khát vọng ban đầu với chấp niệm hiện tại:
+Silas từ kiếm vàng cho cuộc sống tốt hơn sang tích trữ; Tortuga từ rèn cho người cần
+vũ khí sang tìm hoàn hảo; Pico từ vui cùng thủy thủ đoàn sang sợ bị bỏ lại.
+Giữ dấu `---` giữa các giai đoạn, không gộp chúng thành một mô tả liên tục.
+
+Đã có resource `silas_old_ledger.tres`, `tortuga_forge_journal.tres` và
+`pico_captain_log.tres` trong `data/notes/`, dùng khóa dịch VI/EN, khóa mặc định.
+Hiện chưa có tham chiếu từ scene/script trao nhận các resource này; việc có file không
+đồng nghĩa người chơi đã nhận được. Riêng nhật ký Pico được chủ dự án yêu cầu chưa cho nhận.
+Không tự mở khóa cả ba hoặc dùng nhật ký Pico để tiết lộ trước mốc ba Ancient Key.

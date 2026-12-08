@@ -4,6 +4,17 @@ Player nhận thao tác của người chơi, còn state quyết định nhân v
 từng thời điểm. Khi đang chạy, nhân vật có thể dash hoặc đánh. Khi bị trúng đòn,
 thao tác bị tạm ngắt để xử lý phản ứng Hit.
 
+## Nhân vật Foxy trong cốt truyện
+
+Theo [Narrative Context](../../lore/FOXY_PIRATE_NARRATIVE_CONTEXT_2026-12-07_LOCALIZED.md),
+GDD gửi ngày 08/12/2026: Foxy trẻ, láu cá, tò mò, tự tin và đôi lúc thiếu kiên nhẫn;
+cậu thích tự khám phá, không muốn bị sai khiến. Ban đầu muốn giải mã đảo để thành
+hải tặc huyền thoại. Blubberbeard khiến cậu nghi ngờ ranh giới giữa khát vọng và lòng tham.
+Foxy dần lắng nghe các cư dân, muốn đưa Pico cùng ra khơi; sau lời thú nhận ở mốc
+ba Ancient Key, cậu vẫn chọn đồng hành. Cuối game cậu trả Mắt Đại Dương cho đảo,
+chấp nhận chia tay Pico và tiếp tục ra khơi, không từ bỏ ước mơ nhưng không đạt nó bằng mọi giá.
+Đây là hướng phát triển tâm lý, không tạo thêm chỉ số hoặc khả năng điều khiển Player.
+
 ## Debug Editor dành cho phát triển
 
 - Nhấn **F2** khi chạy bằng Godot Editor để bật/tắt bảng công cụ bên phải. Bảng chạy
@@ -16,6 +27,10 @@ thao tác bị tạm ngắt để xử lý phản ứng Hit.
   làm rỗng túi. Các thao tác tuân theo giới hạn stack, số ô và dung lượng bình thuốc,
   cập nhật inventory ngay, không kích hoạt reward của pickup và không tự ghi save.
   Nếu lưu ở lửa trại sau đó, nội dung túi đã chỉnh sẽ được lưu như bình thường.
+- Mục Dịch chuyển phòng cho chọn khu vực và phòng từ `world_map.tres`, kể cả phòng
+  chưa khám phá hoặc khu vực chưa mở. Nhấn nút dịch chuyển để dùng luồng chuyển scene
+  thông thường, giữ túi đồ/trang bị và không tự mở khóa cờ cốt truyện hay ghi save.
+  Nút tạm khóa trong cutscene, tutorial, menu, pause hoặc khi đang ở chính phòng đó.
 - Nút reroll Silas, cấp supplies Tortuga và tăng tiến độ quest được gom vào nhóm riêng,
   chỉ hiện khi mở giao diện tương ứng. Pause menu giữ nguyên nút debug của nó.
 - Vũ khí được cấp bằng nút debug là instance tạm, không mở blueprint, không đổi ownership

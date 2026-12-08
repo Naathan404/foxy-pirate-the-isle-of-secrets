@@ -87,6 +87,9 @@ func _check_rejected_files(good: Dictionary) -> void:
 		"missing player": _without(good, ["player"]),
 		"missing world": _without(good, ["world"]),
 		"missing location": _without(good, ["location"]),
+		"missing difficulty": _without(good, ["difficulty"]),
+		"unknown difficulty": _with(good, ["difficulty"], "impossible"),
+		"numeric difficulty": _with(good, ["difficulty"], 1),
 		"HP zero": _with(good, ["player", "hp"], 0),
 		"HP text": _with(good, ["player", "hp"], "full"),
 		"negative quantity":
@@ -109,6 +112,16 @@ func _check_rejected_files(good: Dictionary) -> void:
 	await _expect_rejected(
 		"newer version", JSON.stringify(_with(good, ["version"], 999)), ERR_FILE_UNRECOGNIZED
 	)
+	sandbox.write_slot_text(good_text)
+	for version: int in [5, 6]:
+		var legacy := _without(good, ["difficulty"])
+		legacy.version = version
+		var original := JSON.stringify(legacy)
+		sandbox.write_slot_text(original)
+		var migrated: SaveGameFile.ReadResult = sandbox.manager.save_slot.read()
+		_check(migrated.error == OK, "legacy save migrates: v%d" % version)
+		_check(migrated.payload.get("difficulty") == "adventure", "legacy difficulty defaults")
+		_check(sandbox.read_slot_text() == original, "reading legacy save never rewrites it")
 	sandbox.write_slot_text(good_text)
 
 

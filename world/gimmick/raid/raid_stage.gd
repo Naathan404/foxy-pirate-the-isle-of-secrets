@@ -1,9 +1,10 @@
 class_name RaidStage
 extends Node3D
-## One island of an island raid. Starts when Foxy steps into the activation area, plays its
+## One stage of a raid. Starts from an activation area or a scripted trigger, plays its
 ## scripted waves out of the ground one after another, and reports when the last enemy is
-## gone. Completion is kept in `GameManager.story_flags` for the run, so a cleared island
-## never fights again; dying mid-fight restarts the island from its first wave.
+## gone, including the eggs and hatchlings an elite crab left behind. Completion is kept in
+## `GameManager.story_flags` for the run, so a cleared island never fights again; dying
+## mid-fight restarts the island from its first wave.
 
 signal started
 signal wave_started(number: int)
@@ -16,6 +17,8 @@ signal cleared
 ## off for a stage that is only reachable from inside an already cleared area.
 @export var locks_room: bool = true
 @export var activation_area: Area3D
+## External triggers call start_manually() when the player activates them.
+@export var manual_activation: bool = false
 ## Optional. When set, breaking this chest open starts the fight. The activation area then
 ## only counts once the chest is already open: an opened chest stays open, so a Foxy who died
 ## or left mid-fight restarts the raid by walking back to it.
@@ -37,13 +40,20 @@ signal cleared
 ## in a room spawns Foxy at the origin for a moment before moving them to the door, so
 ## a plain enter signal would start the raid while Foxy is still on the pier.
 @export_range(0.0, 2.0, 0.05, "suffix:s") var activation_dwell_seconds: float = 0.25
+## Safety net: once only an elite's brood is left and none of it has been hurt for this long,
+## it crumbles, so a crab stranded out of reach cannot keep the room locked.
+@export_range(5.0, 60.0, 1.0, "suffix:s") var stranded_brood_seconds: float = 20.0
 
 var _active: bool = false
 var _dwell_elapsed_seconds: float = 0.0
 var _wave_index: int = -1
 var _spawn_complete: bool = false
 var _advancing: bool = false
-var _living: Dictionary[int, EnemyBase] = {}
+## Enemies and unhatched eggs still to be dealt with, by instance id.
+var _living: Dictionary[int, Node] = {}
+var _brood: Dictionary[int, bool] = {}
+var _stalled_seconds: float = 0.0
+var _stalled_state := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -51,10 +61,12 @@ func _ready() -> void:
 	if not _is_configured():
 		return
 	if is_cleared():
-		activation_area.set_deferred("monitoring", false)
+		_disable_activation_area()
 		return
 	spawner.enemy_spawned.connect(_on_enemy_spawned)
 	spawner.wave_spawn_finished.connect(_on_spawn_finished)
+	if manual_activation:
+		return
 	if trigger_chest != null:
 		# Deferred: the chest breaks inside a physics callback, and starting locks doors.
 		trigger_chest.destroyed.connect(_start, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
@@ -62,6 +74,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _active:
+		_watch_stranded_brood(delta)
+		return
 	if is_instance_valid(trigger_chest) and not trigger_chest.is_opened():
 		return
 	if _is_waiting_for_flag():
@@ -79,6 +94,11 @@ func is_cleared() -> bool:
 	return get_node("/root/GameManager").story_flags.get(stage_id, false)
 
 
+func start_manually() -> void:
+	if manual_activation and _is_configured():
+		_start()
+
+
 func _is_waiting_for_flag() -> bool:
 	return (
 		not required_flag.is_empty()
@@ -89,12 +109,12 @@ func _is_waiting_for_flag() -> bool:
 func _is_configured() -> bool:
 	if (
 		stage_id.is_empty()
-		or activation_area == null
+		or (not manual_activation and activation_area == null)
 		or spawner == null
 		or waves.is_empty()
 		or waves.has(null)
 	):
-		push_error("RaidStage: assign an id, area, spawner and at least one wave.")
+		push_error("RaidStage: assign an id, activation method, spawner and at least one wave.")
 		return false
 	if tide == null and waves.any(func(wave: RaidWave) -> bool: return wave.arrives_on_ebb):
 		push_error("RaidStage: a wave that arrives on the ebb needs a tide.")
@@ -105,8 +125,8 @@ func _is_configured() -> bool:
 func _start() -> void:
 	if _active or is_cleared():
 		return
-	set_physics_process(false)
 	_active = true
+	set_physics_process(true)
 	_set_tide_speed(tide_speed_while_fighting)
 	started.emit()
 	_begin_next_wave()
@@ -143,11 +163,55 @@ func _set_tide_speed(speed: float) -> void:
 
 
 func _on_enemy_spawned(enemy: EnemyBase, _is_elite: bool) -> void:
-	var id := enemy.get_instance_id()
-	_living[id] = enemy
-	# A fall into the void frees the enemy without dying; both count as gone.
-	enemy.died.connect(_on_enemy_removed.bind(id), CONNECT_ONE_SHOT)
-	enemy.tree_exiting.connect(_on_enemy_removed.bind(id), CONNECT_ONE_SHOT)
+	_track_enemy(enemy)
+
+
+func _track_enemy(enemy: EnemyBase) -> void:
+	_track(enemy)
+	enemy.died.connect(_on_enemy_removed.bind(enemy.get_instance_id()), CONNECT_ONE_SHOT)
+	if enemy is EliteCrab:
+		(enemy as EliteCrab).egg_launched.connect(_on_egg_launched)
+
+
+# The hatchling is tracked before its egg leaves, so the count never dips in between.
+func _on_egg_launched(egg: CrabEgg) -> void:
+	_track(egg)
+	_brood[egg.get_instance_id()] = true
+	egg.hatched.connect(_on_egg_hatched)
+
+
+func _on_egg_hatched(crab: Crab) -> void:
+	_brood[crab.get_instance_id()] = true
+	_track_enemy(crab)
+
+
+# A fall into the void or a smashed egg frees the node without dying; both count as gone.
+func _track(node: Node) -> void:
+	var id := node.get_instance_id()
+	_living[id] = node
+	node.tree_exiting.connect(_on_enemy_removed.bind(id), CONNECT_ONE_SHOT)
+
+
+func _watch_stranded_brood(delta: float) -> void:
+	if _living.is_empty() or not _living.keys().all(func(id: int) -> bool: return _brood.has(id)):
+		_stalled_seconds = 0.0
+		return
+	# Count and total health: either changing means Foxy is still getting at them.
+	var state := Vector2(_living.size(), 0.0)
+	for node: Node in _living.values():
+		if node is EnemyBase:
+			state.y += (node as EnemyBase).hp.current_hp
+	if state != _stalled_state:
+		_stalled_state = state
+		_stalled_seconds = 0.0
+		return
+	_stalled_seconds += delta
+	if _stalled_seconds < stranded_brood_seconds:
+		return
+	_stalled_seconds = 0.0
+	for node: Node3D in _living.values():
+		CrabBroodVfx.burst(node.get_parent(), node.global_position, 1.2)
+		node.queue_free()
 
 
 func _on_enemy_removed(id: int) -> void:
@@ -178,7 +242,13 @@ func _try_advance() -> void:
 		_begin_next_wave()
 		return
 	_active = false
+	set_physics_process(false)
 	_set_tide_speed(1.0)
 	get_node("/root/GameManager").story_flags[stage_id] = true
-	activation_area.set_deferred("monitoring", false)
+	_disable_activation_area()
 	cleared.emit()
+
+
+func _disable_activation_area() -> void:
+	if activation_area != null:
+		activation_area.set_deferred("monitoring", false)

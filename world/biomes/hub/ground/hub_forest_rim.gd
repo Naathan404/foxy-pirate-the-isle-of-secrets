@@ -73,7 +73,17 @@ func _feed_darkness() -> void:
 		push_warning("HubForestRim: the darkness quad needs a ShaderMaterial.")
 		return
 	var packed: Array[Vector4] = []
-	for rect: Rect2 in _floors.slice(0, MAX_DARKNESS_RECTS):
+	var outline: Array[Rect2] = []
+	for rect in _floors:
+		# Paths inside lawns do not change the union's signed distance.
+		var contained := false
+		for other in _floors:
+			if other != rect and other.encloses(rect):
+				contained = true
+				break
+		if not contained and not outline.has(rect):
+			outline.append(rect)
+	for rect: Rect2 in outline.slice(0, MAX_DARKNESS_RECTS):
 		var center := rect.get_center()
 		packed.append(Vector4(center.x, center.y, rect.size.x * 0.5, rect.size.y * 0.5))
 	material.set_shader_parameter("rects", packed)

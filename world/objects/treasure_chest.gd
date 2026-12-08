@@ -6,7 +6,6 @@ const ITEM_PICKUP_PATH := "res://gameplay/inventory/item_pickup.tscn"
 const CONSTRUCTION_STONE: BaseItem = preload("res://data/items/materials/curse_stone.tres")
 const OPEN_SOUND := preload("res://assets/audio/world/chest_open.wav")
 const OPEN_VOLUME_DB := -9.0
-const STONES_PER_CHEST := Vector2i(1, 2)
 const LOOT_SPREAD_ANGLE := 2.39996323
 ## Special rewards leave after the gold has burst out, one beat apart.
 const SHOWCASE_DELAY_SECONDS := 0.55
@@ -58,6 +57,7 @@ const CAMERA_ZOOM_BASE_META := &"treasure_chest_zoom_base"
 @export_range(0.05, 3.0, 0.05, "suffix:s") var gold_flight_duration: float = 0.8
 
 @export_group("Item Drops")
+@export_range(1, 999, 1) var cursed_stone_count: int = 1
 ## Each entry rolls once independently. Empty arrays mean no item or note drops.
 @export var item_drops: Array[ChestItemDrop] = []
 @export var note_drops: Array[ChestNoteDrop] = []
@@ -148,7 +148,7 @@ func _lay_out_unclaimed_rewards() -> void:
 	if not is_inside_tree() or get_parent() == null:
 		return
 	var player := game_manager.player as Player
-	if not is_instance_valid(player) or not is_instance_valid(player.charm_registry):
+	if not is_instance_valid(player):
 		return
 	var index := 0
 	var angle := _random.randf_range(0.0, TAU)
@@ -156,10 +156,16 @@ func _lay_out_unclaimed_rewards() -> void:
 		if drop == null or drop.item == null or drop.quantity <= 0 or drop.chance < 1.0:
 			continue
 		if drop.item.charm != null:
-			if player.charm_registry.is_owned(drop.item.charm.charm_id):
+			if (
+				not is_instance_valid(player.charm_registry)
+				or player.charm_registry.is_owned(drop.item.charm.charm_id)
+			):
 				continue
 		elif drop.item.weapon_blueprint != null:
-			if not ItemPickup.needs_blueprint_presentation(drop.item.weapon_blueprint, player):
+			if (
+				not is_instance_valid(player.weapon_controller)
+				or not ItemPickup.needs_blueprint_presentation(drop.item.weapon_blueprint, player)
+			):
 				continue
 		else:
 			continue
@@ -243,8 +249,7 @@ func _drop_items_and_notes() -> void:
 	if not is_inside_tree() or get_parent() == null:
 		return
 	var angle := _random.randf_range(0.0, TAU)
-	var stones := _random.randi_range(STONES_PER_CHEST.x, STONES_PER_CHEST.y)
-	_spawn_pickup(CONSTRUCTION_STONE, null, stones, angle)
+	_spawn_pickup(CONSTRUCTION_STONE, null, cursed_stone_count, angle)
 	var index := 1
 	for drop in item_drops:
 		if drop == null or drop.item == null or drop.quantity <= 0 or not _roll_drop(drop.chance):
@@ -292,6 +297,9 @@ func _eject_pickup(pickup: ItemPickup, direction: Vector3) -> void:
 
 
 func _launch_showcase() -> void:
+	if not is_inside_tree():
+		_showcase_queue.clear()
+		return
 	var camera := get_viewport().get_camera_3d()
 	# In front of the chest on screen, where neither its sprite nor the coins cover them.
 	var front := camera.global_basis.z if camera != null else Vector3.BACK

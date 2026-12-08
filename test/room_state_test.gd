@@ -47,6 +47,12 @@ func _run() -> void:
 	await _check_raid_chest_stays_open()
 	_check_old_save_migrates()
 	await _check_prop_slots()
+	for id: StringName in [&"relaxed", &"challenge"]:
+		_check(manager.start_new_game(HUB, id), "void fixture mode: " + String(id))
+		await sandbox.wait_transition()
+		await _check_void_fall_returns_to_door()
+		await _check_lethal_void_fall_is_death()
+		_check(manager.get_difficulty_id() == id, "respawn preserves difficulty: " + String(id))
 	_check(sandbox.teardown(), "real user saves are untouched")
 	print("Room state failures: ", failures)
 	quit(1 if failures > 0 else 0)

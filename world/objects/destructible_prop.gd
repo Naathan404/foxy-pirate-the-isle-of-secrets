@@ -253,6 +253,10 @@ func break_from_impact() -> void:
 	_apply_damage(max_hp)
 
 
+func should_record_destruction() -> bool:
+	return true
+
+
 func _apply_damage(amount_hp: float, damage: DamageContext = null) -> float:
 	if _destroyed:
 		return 0.0
