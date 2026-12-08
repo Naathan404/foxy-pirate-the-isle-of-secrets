@@ -2,6 +2,18 @@
 
 [resource]
 messages = {
+[&"", &"Text/dialogue_npcs_master_tortuga_greeting_blade_01/text"]: [&"Not sharp enough. Back to the whetstone."],
+[&"", &"Text/dialogue_npcs_master_tortuga_greeting_perfection_01/text"]: [&"Perfect? Never seen it."],
+[&"", &"Text/dialogue_npcs_master_tortuga_greeting_past_01/text"]: [&"Pirates used to fight over who'd get my weapons."],
+[&"", &"Text/dialogue_npcs_master_tortuga_greeting_mist_01/text"]: [&"The mist swallowed everything. At least the forge is still lit."],
+[&"", &"Text/dialogue_npcs_master_tortuga_greeting_wish_01/text"]: [&"I thought about making a wish once. But a good weapon? That you forge yourself."],
+[&"", &"Text/dialogue_npcs_master_tortuga_greeting_prison_01/text"]: [&"Blubberbeard never complained about my weapons. I did."],
+[&"", &"Text/dialogue_npcs_master_tortuga_greeting_monsters_01/text"]: [&"Still carrying the swords I made back then... Never did learn to look after a blade."],
+[&"", &"Text/dialogue_npcs_master_tortuga_greeting_memory_01/text"]: [&"Hm... Who did I make one of these for? Can't remember."],
+[&"", &"Text/dialogue_npcs_master_tortuga_greeting_work_01/text"]: [&"Need something? Speak up. I'm in the middle of a job."],
+[&"", &"Text/dialogue_npcs_master_tortuga_farewell_quality_01/text"]: [&"Try it out. Bring it back if you find a flaw."],
+[&"", &"Text/dialogue_npcs_master_tortuga_farewell_unfinished_01/text"]: [&"Bring it back next time. I reckon I can still improve it."],
+[&"", &"Text/dialogue_npcs_master_tortuga_farewell_rest_01/text"]: [&"Rest? Not yet. Still got work to do."],
 [&"", &"FOXY_NEW_A02_001"]: [&"A parrot... as captain?"],
 [&"", &"PICO_NEW_A02_002"]: [&"Hey! Never judge a captain by his looks!"],
 [&"", &"FOXY_NEW_A02_003"]: [&"Wait... The Isle of Secrets? I actually found it!"],

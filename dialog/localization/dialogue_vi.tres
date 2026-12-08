@@ -2,6 +2,18 @@
 
 [resource]
 messages = {
+[&"", &"Text/dialogue_npcs_master_tortuga_greeting_blade_01/text"]: [&"Chưa đủ sắc. Phải làm lại."],
+[&"", &"Text/dialogue_npcs_master_tortuga_greeting_perfection_01/text"]: [&"Hoàn hảo à? Chưa từng thấy."],
+[&"", &"Text/dialogue_npcs_master_tortuga_greeting_past_01/text"]: [&"Ngày trước, đám hải tặc ngoài kia từng tranh nhau mua vũ khí của ta."],
+[&"", &"Text/dialogue_npcs_master_tortuga_greeting_mist_01/text"]: [&"Sương mù nuốt hết mọi thứ. May mà lửa trong lò vẫn cháy."],
+[&"", &"Text/dialogue_npcs_master_tortuga_greeting_wish_01/text"]: [&"Điều ước? Ta từng nghĩ đến chuyện đó. Nhưng vũ khí tốt phải do chính tay mình rèn."],
+[&"", &"Text/dialogue_npcs_master_tortuga_greeting_prison_01/text"]: [&"Blubberbeard chưa bao giờ phàn nàn về vũ khí của ta. Chỉ có ta là chưa hài lòng."],
+[&"", &"Text/dialogue_npcs_master_tortuga_greeting_monsters_01/text"]: [&"Vẫn dùng mấy thanh kiếm ta rèn năm đó à... Bọn chúng chẳng biết giữ gìn gì cả."],
+[&"", &"Text/dialogue_npcs_master_tortuga_greeting_memory_01/text"]: [&"Hừm... Từng rèn món này cho ai rồi nhỉ? Không nhớ nữa."],
+[&"", &"Text/dialogue_npcs_master_tortuga_greeting_work_01/text"]: [&"Có việc thì nói. Ta đang dở tay."],
+[&"", &"Text/dialogue_npcs_master_tortuga_farewell_quality_01/text"]: [&"Dùng thử đi. Có khuyết điểm thì mang lại."],
+[&"", &"Text/dialogue_npcs_master_tortuga_farewell_unfinished_01/text"]: [&"Lần sau mang lại đây. Ta nghĩ vẫn còn sửa được."],
+[&"", &"Text/dialogue_npcs_master_tortuga_farewell_rest_01/text"]: [&"Nghỉ ngơi? Chưa. Còn việc phải làm."],
 [&"", &"FOXY_NEW_A02_001"]: [&"Một con vẹt... làm thuyền trưởng?"],
 [&"", &"PICO_NEW_A02_002"]: [&"Này! Đừng đánh giá một thuyền trưởng qua vẻ ngoài của ông ta!"],
 [&"", &"FOXY_NEW_A02_003"]: [&"Khoan đã... Đảo Bí Mật? Vậy là ta thực sự tìm được nó rồi!"],

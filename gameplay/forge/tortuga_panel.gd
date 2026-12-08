@@ -85,6 +85,7 @@ const EMPTY_TEXTS := {
 
 ## Set before opening: the next crafted weapon costs materials only.
 var waive_craft_fee := false
+var completed_work_this_visit := false
 var _player: Player
 var _inventory: Inventory
 var _wallet: GoldWallet
@@ -216,6 +217,7 @@ func open_for(player: Player) -> bool:
 		manager.exit_inventory()
 		return false
 	_player = player
+	completed_work_this_visit = false
 	_inventory = bag
 	_wallet = gold
 	_weapons = player.weapon_controller
@@ -614,6 +616,7 @@ func _complete_action() -> void:
 		var crafted_name := _selected_data().display_name
 		var error := _service.craft(_work_weapon_id)
 		if error.is_empty():
+			completed_work_this_visit = true
 			_set_feedback(SUCCESS_MARK + TEXT.text("GAME_TEXT_0035") % crafted_name, success_color)
 			_end_fee_waiver()
 			_refresh()
@@ -646,6 +649,7 @@ func _choose_option(index: int) -> void:
 		forge_popup.show_notice(TEXT.text("GAME_TEXT_0248"))
 		forge_popup.allow_retry()
 		return
+	completed_work_this_visit = true
 	_pending_options.clear()
 	forge_popup.close()
 	_frame.show()
