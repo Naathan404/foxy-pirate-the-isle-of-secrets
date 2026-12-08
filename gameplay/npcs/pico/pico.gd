@@ -11,6 +11,7 @@ const SHEET_FRAMES := 2
 const GROUND_ART_BOUNDS := Rect2i(183, 18, 558, 854)
 const WING_ART_BOUNDS := Rect2i(72, 56, 765, 767)
 const FLIGHT_ARC_METERS := 2.8
+const FOLLOW_RESPONSE_PER_SECOND := 6.0
 const GROUND_CLEARANCE_METERS := 0.04
 const GROUND_RAY_UP_METERS := 8.0
 const GROUND_RAY_DOWN_METERS := 24.0
@@ -37,6 +38,8 @@ var _speaking := false
 var _airborne := false
 var _flying := false
 var _flight: Tween
+var _follow_target: Node3D
+var _follow_offset := Vector3.ZERO
 var _ground_frames: Array[Texture2D] = []
 var _wing_frames: Array[Texture2D] = []
 var _ground_rect: Rect2i
@@ -78,7 +81,13 @@ func _process(delta: float) -> void:
 	_update_shadow()
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	if is_instance_valid(_follow_target):
+		var position_goal := _follow_target.global_position + _follow_offset
+		global_position = global_position.lerp(
+			position_goal, 1.0 - exp(-FOLLOW_RESPONSE_PER_SECOND * delta)
+		)
+		face_toward(_follow_target.global_position)
 	if _airborne:
 		_refresh_ground(global_position)
 
@@ -99,7 +108,17 @@ func face_toward(target: Vector3) -> void:
 		_sprite.flip_h = horizontal > 0.0
 
 
+func follow_in_flight(target: Node3D, offset: Vector3) -> void:
+	if _flight != null and _flight.is_valid():
+		_flight.kill()
+	_follow_target = target
+	_follow_offset = offset
+	_flying = true
+	_set_airborne(true)
+
+
 func fly_to(destination: Vector3, seconds: float = 1.8) -> void:
+	_follow_target = null
 	if _flight != null and _flight.is_valid():
 		_flight.kill()
 	var ground := _ground_below(destination)

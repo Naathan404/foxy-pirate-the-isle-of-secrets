@@ -245,7 +245,9 @@ func _welcome() -> void:
 	await _say(
 		[
 			"PICO_COVE_GUIDE_023",
+			"FOXY_NEW_B01_001",
 			"PICO_COVE_GUIDE_024",
+			"FOXY_NEW_B01_002",
 			"PICO_COVE_GUIDE_025",
 			"PICO_COVE_GUIDE_026",
 		],
@@ -275,6 +277,7 @@ func _on_rested(_resting: Player) -> void:
 	await _say(
 		[
 			"PICO_COVE_GUIDE_027",
+			"FOXY_NEW_B02_001",
 			"PICO_COVE_GUIDE_028",
 			"PICO_COVE_GUIDE_029",
 			"PICO_COVE_GUIDE_030",
@@ -303,6 +306,9 @@ func _show_the_gate() -> void:
 	await _say(
 		[
 			"PICO_COVE_GUIDE_031",
+			"FOXY_NEW_B03_001",
+			"PICO_NEW_B03_002",
+			"FOXY_NEW_B03_003",
 			"PICO_COVE_GUIDE_032",
 			"FOXY_COVE_GUIDE_001",
 			"PICO_COVE_GUIDE_033",
@@ -328,6 +334,8 @@ func _teach_gathering() -> void:
 			"PICO_COVE_GUIDE_037",
 			"PICO_COVE_GUIDE_038",
 			"PICO_COVE_GUIDE_039",
+			"FOXY_NEW_B04_001",
+			"PICO_NEW_B04_002",
 		],
 		gather_materials
 	)
@@ -365,6 +373,7 @@ func _announce_materials_ready() -> void:
 	await _say(
 		[
 			"PICO_COVE_GUIDE_041",
+			"FOXY_NEW_B05_001",
 			"PICO_COVE_GUIDE_042",
 		],
 		materials_ready
@@ -412,7 +421,9 @@ func _wait_and_tour() -> void:
 	await _say_while_teaching(
 		[
 			"PICO_COVE_GUIDE_043",
+			"FOXY_NEW_B06_001",
 			"PICO_COVE_GUIDE_044",
+			"FOXY_NEW_B06_002",
 		]
 	)
 	var camera := _player.camera as BoundedFollowCamera3D
@@ -437,6 +448,7 @@ func _wait_and_tour() -> void:
 			"PICO_COVE_GUIDE_047",
 			"PICO_COVE_GUIDE_048",
 			"PICO_COVE_GUIDE_049",
+			"FOXY_NEW_B06_003",
 		]
 	)
 	_manager.set_story_flag(COMPLETED)

@@ -1,0 +1,216 @@
+extends Node
+## Optional story conversations. Empty line lists keep unfinished scenes dormant.
+
+const PICO_PATH := "res://gameplay/npcs/pico/pico.tscn"
+const UI_PATH := "res://gameplay/npcs/pico/pico_tutorial_ui.gd"
+const CORAL_MAP := "res://world/biomes/coral_valley/map/"
+const GATE_ROOM := CORAL_MAP + "room_05.tscn"
+const TORTUGA_ROOM := CORAL_MAP + "room_33.tscn"
+const BOSS_ROOM := CORAL_MAP + "room_08.tscn"
+const SILAS_ROOMS := [
+	"res://world/biomes/hub/map/silas_tent.tscn",
+	CORAL_MAP + "room_07.tscn",
+	CORAL_MAP + "room_19.tscn",
+	CORAL_MAP + "room_35.tscn",
+]
+const GATE_SEEN := &"coral_valley_pearl_gate_seen"
+const GATE_OPEN := &"coral_valley_pearl_gate_open"
+const TORTUGA_MET := &"tortuga_cell_met"
+const BOSS_ID := &"captain_blubberbeard"
+const TIDE_KEY := &"key_tide"
+const TORTUGA_EXIT_HEARD := &"pico_p08b_heard"
+const GATE_HEARD := &"pico_p09_heard"
+const BOSS_EXIT_HEARD := &"pico_p10_heard"
+const APPROACH_OFFSET := Vector3(-5.0, 3.0, -4.0)
+const PERCH_OFFSET := Vector3(1.8, 0.0, -1.2)
+const FOLLOW_OFFSET := Vector3(1.8, 1.8, -1.2)
+const DEPARTURE_OFFSET := Vector3(6.0, 6.0, -6.0)
+const FLIGHT_SECONDS := 1.0
+
+@export var allow_movement: bool = true
+@export var keep_room_during_p09: bool = true
+@export var keep_room_during_p10: bool = true
+@export_group("Dialogue Keys")
+@export var p05a_silas_enter: PackedStringArray
+@export var p05b_silas_exit: PackedStringArray
+@export var p06_campfire: PackedStringArray
+@export var p08a_tortuga_enter: PackedStringArray
+@export var p08b_tortuga_exit: PackedStringArray
+@export var p09_gate_opened: PackedStringArray
+@export var p10_boss_exit: PackedStringArray
+
+var _session: Node
+var _pending: Array[Dictionary] = []
+var _active: Node3D
+var _locked_player: Player
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_PAUSABLE
+	_session = get_parent()
+	_session.story_flag_set.connect(_on_story_flag_set)
+	_session.scene_transition_finished.connect(_on_arrival)
+	_session.room_travel_finished.connect(_on_room_travel_finished)
+	set_physics_process(false)
+
+
+func _physics_process(_delta: float) -> void:
+	if is_instance_valid(_active) or _session.state != _session.State.PLAYING:
+		return
+	var room := get_tree().current_scene
+	var player := _session.player as Player
+	if room == null or not is_instance_valid(player) or player.dead:
+		return
+	if player.is_gameplay_input_blocked() or not player.is_on_floor():
+		return
+	var dialogic := get_node_or_null("/root/Dialogic")
+	if dialogic != null and dialogic.get("current_timeline") != null:
+		return
+	while not _pending.is_empty():
+		var cue: Dictionary = _pending.pop_front()
+		if cue.room == room and not _session.has_story_flag(cue.flag):
+			_play(room, player, cue.flag, cue.lines, cue.travel_hold)
+			break
+		_discard_hold(cue.travel_hold)
+	set_physics_process(not _pending.is_empty())
+
+
+func _on_arrival() -> void:
+	for cue: Dictionary in _pending:
+		_discard_hold(cue.travel_hold)
+	_pending.clear()
+	set_physics_process(false)
+	var room := get_tree().current_scene
+	if room == null or room.scene_file_path != GATE_ROOM or p06_campfire.is_empty():
+		return
+	for point in room.find_children("*", "CampfireRestPoint", true, false):
+		var campfire := point as CampfireRestPoint
+		if not campfire.rested.is_connected(_on_campfire_rested):
+			campfire.rested.connect(_on_campfire_rested)
+
+
+func _on_room_travel_finished(source: String) -> void:
+	var room := get_tree().current_scene
+	if room == null:
+		return
+	var destination := room.scene_file_path
+	var silas := get_node_or_null("/root/SilasProgress") as SilasProgressStore
+	var met_silas := silas != null and silas.has_met_silas()
+	var met_tortuga: bool = _session.has_story_flag(TORTUGA_MET)
+	if source in SILAS_ROOMS and met_silas and destination not in SILAS_ROOMS:
+		_queue(room, &"pico_p05b_heard", p05b_silas_exit)
+	if source == TORTUGA_ROOM and met_tortuga:
+		_queue(room, TORTUGA_EXIT_HEARD, p08b_tortuga_exit)
+	if source == BOSS_ROOM:
+		var encounter: Dictionary = _session.boss_encounters.get(BOSS_ID, {})
+		if encounter.get("defeated", false):
+			_queue(room, BOSS_EXIT_HEARD, p10_boss_exit)
+	if destination in SILAS_ROOMS and not met_silas:
+		_queue(room, &"pico_p05a_heard", p05a_silas_enter)
+	if destination == TORTUGA_ROOM and not met_tortuga:
+		_queue(room, &"pico_p08a_heard", p08a_tortuga_enter)
+
+
+func _on_story_flag_set(flag: StringName) -> void:
+	var room := get_tree().current_scene
+	if flag == GATE_OPEN and room != null and room.scene_file_path == GATE_ROOM:
+		_queue(room, GATE_HEARD, p09_gate_opened)
+
+
+func _on_campfire_rested(_player: Player) -> void:
+	if _session.has_story_flag(GATE_SEEN) and not _session.has_story_flag(GATE_OPEN):
+		_queue(get_tree().current_scene, &"pico_p06_heard", p06_campfire)
+
+
+func _queue(room: Node, flag: StringName, lines: PackedStringArray) -> void:
+	if room == null or lines.is_empty() or _session.has_story_flag(flag):
+		return
+	for cue: Dictionary in _pending:
+		if cue.flag == flag:
+			return
+	var travel_hold: Node
+	if (flag == GATE_HEARD and keep_room_during_p09) or (
+		flag == BOSS_EXIT_HEARD and keep_room_during_p10
+	):
+		travel_hold = Node.new()
+		room.add_child(travel_hold)
+		travel_hold.add_to_group(_session.ROOM_TRAVEL_HOLD_GROUP)
+	_pending.append({"room": room, "flag": flag, "lines": lines, "travel_hold": travel_hold})
+	set_physics_process(true)
+
+
+func _play(
+	room: Node, player: Player, flag: StringName, lines: PackedStringArray, travel_hold: Node
+) -> void:
+	var pico := (load(PICO_PATH) as PackedScene).instantiate() as Node3D
+	var ui := (load(UI_PATH) as GDScript).new() as CanvasLayer
+	if not allow_movement:
+		_locked_player = player
+		player.hold_for_dialogue()
+		player.blocked = true
+	_active = Node3D.new()
+	room.add_child(_active)
+	_active.tree_exiting.connect(_release_player, CONNECT_ONE_SHOT)
+	if is_instance_valid(travel_hold):
+		travel_hold.reparent(_active)
+	pico.start_airborne = true
+	_active.add_child(pico)
+	pico.global_position = player.global_position + APPROACH_OFFSET
+	if allow_movement:
+		pico.follow_in_flight(player, FOLLOW_OFFSET)
+	else:
+		pico.fly_to(player.global_position + PERCH_OFFSET, FLIGHT_SECONDS)
+	ui.starts_with_closed_eyes = false
+	_active.add_child(ui)
+	_session.room_travel_held.connect(
+		ui.set_objective.bind("", "PICO_CORAL_FINISH_BEFORE_EXIT"), CONNECT_ONE_SHOT
+	)
+	ui.speech_changed.connect(pico.set_speaking)
+	ui.dialogue_finished.connect(
+		_on_dialogue_finished.bind(flag, pico, travel_hold), CONNECT_ONE_SHOT
+	)
+	ui.say(_resolve_lines(flag, lines), false, allow_movement)
+
+
+func _resolve_lines(flag: StringName, lines: PackedStringArray) -> PackedStringArray:
+	var resolved := lines.duplicate()
+	if flag == BOSS_EXIT_HEARD:
+		var inventory := _session.inventory as Inventory
+		var has_key := inventory != null and inventory.has_item(TIDE_KEY)
+		if not has_key and not _session.has_stone_table_key(TIDE_KEY):
+			_replace_line(resolved, "FOXY_CORAL_P10_002", "FOXY_CORAL_P10_KEY_UNCLAIMED")
+			_replace_line(resolved, "FOXY_CORAL_P10_018", "FOXY_CORAL_P10_RETURN_FOR_KEY")
+	elif flag == TORTUGA_EXIT_HEARD:
+		var encounter: Dictionary = _session.boss_encounters.get(BOSS_ID, {})
+		if encounter.get("defeated", false):
+			_replace_line(resolved, "PICO_CORAL_P08B_012", "PICO_CORAL_P08B_BOSS_DEFEATED")
+	return resolved
+
+
+func _replace_line(lines: PackedStringArray, original: String, replacement: String) -> void:
+	var index := lines.find(original)
+	if index >= 0:
+		lines[index] = replacement
+
+
+func _on_dialogue_finished(flag: StringName, pico: Node3D, travel_hold: Node) -> void:
+	_session.set_story_flag(flag)
+	_release_player()
+	var scene := _active
+	if is_instance_valid(travel_hold):
+		_session.release_room_travel_hold(travel_hold)
+	pico.landed.connect(scene.queue_free, CONNECT_ONE_SHOT)
+	pico.fly_to(pico.global_position + DEPARTURE_OFFSET, FLIGHT_SECONDS)
+
+
+func _release_player() -> void:
+	if is_instance_valid(_locked_player):
+		_locked_player.clear_gameplay_input()
+		_locked_player.blocked = false
+	_locked_player = null
+
+
+func _discard_hold(hold: Variant) -> void:
+	if is_instance_valid(hold):
+		hold.remove_from_group(_session.ROOM_TRAVEL_HOLD_GROUP)
+		hold.queue_free()

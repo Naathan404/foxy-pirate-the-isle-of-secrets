@@ -320,3 +320,24 @@ Script `gameplay/npcs/pico/pico_charm_guide.gd`, node `PicoCharmGuide` trong `ro
 
 Cờ `pico_charm_taught` ghi khi xong. Thoát game giữa chừng thì lần sau vào `room_13` học lại;
 save đã trang bị Tide Grapple từ trước được ghi cờ luôn, không hiện bài học.
+
+## Các cảnh trò chuyện của Pico
+
+Mở `gameplay/npcs/pico/pico_coral_encounter.tscn` và xem nhóm **Dialogue Keys**.
+Mỗi danh sách chứa mã câu từ catalog hội thoại Việt và Anh. Các cảnh được xếp hàng
+theo phòng và ghi cờ hoàn tất khi nghe hết.
+Pico bay theo Foxy khi bật **Allow Movement**. Riêng P09 và P10 có thể giữ chuyển
+phòng tới hết thoại qua **Keep Room During P09** và **Keep Room During P10**.
+Space hiện hết câu hoặc qua câu. Nếu Foxy còn đứng tại cửa khi thoại hết, cửa
+thực hiện lại yêu cầu chuyển phòng.
+
+| Cảnh | Điều kiện |
+| --- | --- |
+| P05a / P05b | Tới một phòng có quầy Silas trước khi đã gặp ông; rời phòng Silas sau khi đã nói chuyện |
+| P06 | Nghỉ ở lửa trại `room_05` sau khi xem bệ Ngọc Triều và trước khi mở cổng |
+| P08a / P08b | Tới phòng ngục `room_33` trước khi đã gặp Tortuga; rời phòng sau khi đã nói chuyện |
+| P09 | Đặt đủ năm Ngọc Triều và mở cổng ở `room_05` |
+| P10 | Rời hang `room_08` bằng chuyển phòng sau khi hạ Blubberbeard |
+
+P08b đổi câu chốt nếu Blubberbeard đã bị đánh bại. P10 dùng hai câu thay thế nếu Foxy
+rời hang mà chưa nhặt Chìa Thủy Triều.

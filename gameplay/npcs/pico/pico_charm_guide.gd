@@ -162,6 +162,8 @@ func _explain_grapple() -> void:
 	await _say(
 		[
 			"PICO_CHARM_GUIDE_005",
+			"FOXY_NEW_C06_001",
+			"PICO_NEW_C06_002",
 			tr("PICO_CHARM_GUIDE_006") % _socket_action,
 			tr("PICO_CHARM_GUIDE_007") % _socket_action,
 			"PICO_CHARM_GUIDE_009",
@@ -197,8 +199,11 @@ func _farewell() -> void:
 	await _say(
 		[
 			"PICO_CHARM_GUIDE_012",
+			"FOXY_NEW_C06_003",
 			"PICO_CHARM_GUIDE_013",
 			"PICO_CHARM_GUIDE_014",
+			"FOXY_NEW_C06_004",
+			"PICO_NEW_C06_005",
 		]
 	)
 
