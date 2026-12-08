@@ -1,4 +1,4 @@
-master_tortuga: Quiet at last. Good work, fox. #id:dialogue_npcs_master_tortuga_cell_thanks_01
-master_tortuga: I owe you. Bring a blueprint and materials. First weapon, no labour fee. #id:dialogue_npcs_master_tortuga_cell_thanks_02
-foxy: Any chance you've got a blueprint on you? #id:dialogue_npcs_master_tortuga_cell_thanks_03
-master_tortuga: Heard there's one for a bow by a hidden ferry, far west. Go look. #id:dialogue_npcs_master_tortuga_cell_thanks_04
+master_tortuga: Quiet at last. I've been locked up since before the mist came. #id:dialogue_npcs_master_tortuga_cell_thanks_01
+master_tortuga: I owe you. Bring a blueprint and the materials. First weapon, no labour fee. #id:dialogue_npcs_master_tortuga_cell_thanks_02
+foxy: Wait... You've been locked up since then? How long has it been? #id:dialogue_npcs_master_tortuga_cell_thanks_03
+master_tortuga: Can't remember. There's a bow blueprint by the hidden ferry, south of the first beach. Try there. #id:dialogue_npcs_master_tortuga_cell_thanks_04
