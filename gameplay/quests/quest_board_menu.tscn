@@ -195,6 +195,7 @@ custom_minimum_size = Vector2(106, 37)
 mouse_default_cursor_shape = 2
 tooltip_text = "Back"
 script = ExtResource("localized_back")
+key_icon_width_pixels = 30
 
 [node name="BackArt" type="TextureRect" parent="Root/Frame/Center/Layout/Footer/Back"]
 anchor_right = 1.0
