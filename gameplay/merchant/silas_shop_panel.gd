@@ -9,6 +9,7 @@ signal stock_reroll_requested
 enum Tab { BUY, SELL }
 
 const DEVELOPMENT_TOOLS = preload("res://core/debug/development_tools.gd")
+const ITEM_TEXT := preload("res://gameplay/merchant/silas_item_text.gd")
 const SLOT_SCENE: PackedScene = preload("res://gameplay/merchant/silas_shop_slot.tscn")
 ## Matches the per-trade limit enforced by MerchantTransactionService.
 const MAX_TRADE_QUANTITY := 99
@@ -442,7 +443,9 @@ func _show_buy_details(offer: MerchantOffer) -> void:
 		_owned_banner.text = (tr("Owned") if owned > 0 else tr("Not owned"))
 	else:
 		_owned_banner.text = tr("Have %d") % owned
-	_set_description(tr(offer.weapon.description) if is_weapon else _item_description(offer.item))
+	_set_description(
+		tr(offer.weapon.description) if is_weapon else ITEM_TEXT.description(offer.item)
+	)
 	_set_effect(_offer_effect(offer))
 
 	_quantity = offer.get_default_buy_quantity() if _quantity == 0 else _quantity
@@ -475,8 +478,8 @@ func _show_sell_details(entry: SellEntry) -> void:
 	_set_name(tr(entry.item.display_name))
 	_type_banner.text = _item_category(entry.item)
 	_owned_banner.text = tr("Have %d") % entry.count
-	_set_description(_item_description(entry.item))
-	_set_effect(_item_effect(entry.item))
+	_set_description(ITEM_TEXT.description(entry.item))
+	_set_effect(ITEM_TEXT.effect(entry.item, _is_ammunition(entry.item)))
 	if entry.offer == null:
 		_trade_row.hide()
 		action_button.show()
@@ -785,49 +788,6 @@ func _is_ammunition(item: BaseItem) -> bool:
 	return false
 
 
-func _item_description(item: BaseItem) -> String:
-	if item.charm != null and not tr(item.charm.description).strip_edges().is_empty():
-		return tr(item.charm.description)
-	return tr(item.description)
-
-
-func _charm_effect(charm: CharmData) -> String:
-	var effect := tr("GAME_TEXT_0960")
-	if charm.is_active():
-		effect = tr("✦ Active charm  ·  %s SP") % InventoryMenuFormat.number(charm.resource_cost)
-	if charm.cooldown_seconds > 0.0:
-		effect += (tr("  ·  %s s cooldown") % InventoryMenuFormat.number(charm.cooldown_seconds))
-	return effect
-
-
-func _item_effect(item: BaseItem) -> String:
-	if item.charm != null:
-		return _charm_effect(item.charm)
-	if item is DualEssencePotion:
-		var dual := item as DualEssencePotion
-		return (
-			tr("GAME_TEXT_0962")
-			% [
-				InventoryMenuFormat.number(dual.heal_amount),
-				InventoryMenuFormat.number(dual.stamina_amount),
-			]
-		)
-	if item is HealingPotion:
-		return (
-			tr("✦ Restores %s HP") % InventoryMenuFormat.number((item as HealingPotion).heal_amount)
-		)
-	if item is StaminaPotion:
-		return (
-			tr("✦ Restores %s stamina")
-			% InventoryMenuFormat.number((item as StaminaPotion).restore_amount)
-		)
-	if _is_ammunition(item):
-		return tr("GAME_TEXT_0964")
-	if item.type == GlobalConstants.ItemType.MATERIAL:
-		return tr("GAME_TEXT_0959")
-	return ""
-
-
 func _offer_effect(offer: MerchantOffer) -> String:
 	if offer.kind == MerchantOffer.Kind.WEAPON:
 		return (
@@ -837,7 +797,7 @@ func _offer_effect(offer: MerchantOffer) -> String:
 				InventoryMenuFormat.number(offer.weapon.chaos_per_hit),
 			]
 		)
-	return _item_effect(offer.item)
+	return ITEM_TEXT.effect(offer.item, _is_ammunition(offer.item))
 
 
 func _show_gold(balance: int, animate: bool) -> void:

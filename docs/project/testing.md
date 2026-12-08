@@ -3,6 +3,9 @@
 Dự án dùng **`gdtoolkit==4.5.0`**, cùng phiên bản với job `lint` trong [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml). Cấu hình lint nằm trong [`gdlintrc`](../../gdlintrc); các rule không khai báo dùng giá trị mặc định của phiên bản này.
 
 - `max-line-length: 100`: dòng dài tối đa 100 ký tự.
+- `max-file-lines: 1000` (mặc định của gdtoolkit): mỗi script tối đa 1.000 dòng.
+  Khi file gần giới hạn, tách trách nhiệm rõ ràng; không nâng giới hạn hoặc xóa dòng
+  trống để né lint. Sau merge cũng phải lint toàn bộ script tracked như CI.
 - `max-returns: 12`: mỗi hàm tối đa 12 câu `return`. Cho phép thoát sớm khi kiểm tra điều kiện độc lập; không cần lồng nhiều `if` chỉ để giảm số `return`.
 
 Chạy tại thư mục gốc với Python đang dùng:
