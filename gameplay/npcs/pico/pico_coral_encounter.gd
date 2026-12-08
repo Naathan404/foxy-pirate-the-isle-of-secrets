@@ -221,6 +221,11 @@ func _play(
 	_waiting_ui = null
 	if is_instance_valid(travel_hold):
 		travel_hold.reparent(_active)
+	else:
+		# Every Pico talk keeps the room closed while it lasts, so Foxy cannot walk off the path.
+		travel_hold = Node.new()
+		_active.add_child(travel_hold)
+		travel_hold.add_to_group(_session.ROOM_TRAVEL_HOLD_GROUP)
 	var ui := (load(UI_PATH) as GDScript).new() as CanvasLayer
 	ui.starts_with_closed_eyes = false
 	_active.add_child(ui)
