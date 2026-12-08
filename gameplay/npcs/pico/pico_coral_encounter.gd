@@ -200,9 +200,11 @@ func _play(
 	after_dialogue: Callable
 ) -> void:
 	var pico: Node3D
+	var was_waiting := false
 	if is_instance_valid(_waiting_scene) and _waiting_scene.get_parent() == room:
 		# Pico has been waiting beside Foxy since the greeting; she only flies back in to talk.
 		_active = _waiting_scene
+		was_waiting = true
 		pico = _waiting_pico
 		if is_instance_valid(_waiting_ui):
 			_waiting_ui.queue_free()
@@ -234,7 +236,10 @@ func _play(
 		_on_dialogue_finished.bind(flag, pico, ui, travel_hold, after_dialogue), CONNECT_ONE_SHOT
 	)
 	# Like the opening: Pico lands beside Foxy first, then speaks.
-	pico.arrive_beside(player.global_position, FLIGHT_SECONDS)
+	if was_waiting:
+		pico.fly_beside(player.global_position, FLIGHT_SECONDS)
+	else:
+		pico.arrive_beside(player.global_position, FLIGHT_SECONDS)
 	await pico.landed
 	if not is_instance_valid(ui):
 		return

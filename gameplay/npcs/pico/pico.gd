@@ -14,7 +14,8 @@ const FLIGHT_ARC_METERS := 2.8
 ## The Wreckwake opening flight, relative to Foxy: Pico enters from the first point, perches at
 ## the second, and leaves towards the third, the opposite way she came.
 const ARRIVAL_OFFSET := Vector3(-12.0, 9.0, 5.0)
-const PERCH_OFFSET := Vector3(-2.5, 0.0, -1.8)
+## In front of Foxy (toward the camera), never behind her where her sprite would cover Pico.
+const PERCH_OFFSET := Vector3(-2.5, 0.0, 1.8)
 const DEPARTURE_OFFSET := Vector3(12.0, 9.0, -5.0)
 const DEPARTURE_FADE_SECONDS := 0.5
 const FOLLOW_RESPONSE_PER_SECOND := 6.0
@@ -150,6 +151,11 @@ func fly_to(destination: Vector3, seconds: float = 1.8, allow_landing: bool = tr
 ## before adding Pico to the tree, then await `landed`.
 func arrive_beside(foxy_position: Vector3, seconds: float) -> void:
 	global_position = foxy_position + ARRIVAL_OFFSET
+	fly_to(find_clear_ground(foxy_position + PERCH_OFFSET, 0.0, 1.0), seconds)
+
+
+## From wherever she stands now, without starting again from the screen corner.
+func fly_beside(foxy_position: Vector3, seconds: float) -> void:
 	fly_to(find_clear_ground(foxy_position + PERCH_OFFSET, 0.0, 1.0), seconds)
 
 
