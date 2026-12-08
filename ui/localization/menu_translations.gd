@@ -11,12 +11,14 @@ const MESSAGES := {
 	"MENU_SKIP_TUTORIAL_HINT":
 	[
 		(
-			"Skip the shore and Cove lessons. Get a dagger and healing potion, "
-			+ "refill health and stamina, and open the path to Coral Valley."
+			"Skip the shore and Cove lessons.\n"
+			+ "Start with a dagger and at least one healing potion.\n"
+			+ "Refill health and stamina, and open the path to Coral Valley."
 		),
 		(
-			"Bỏ qua hướng dẫn ở bờ biển và Vịnh. Nhận dao găm, thuốc hồi máu, "
-			+ "hồi đầy máu và thể lực, mở đường sang Thung Lũng San Hô."
+			"Bỏ qua hướng dẫn ở bờ biển và Vịnh.\n"
+			+ "Có sẵn dao găm và ít nhất 1 thuốc hồi máu.\n"
+			+ "Hồi đầy máu và thể lực, mở đường sang Thung Lũng San Hô."
 		),
 	],
 	"MENU_SETTINGS": ["Settings", "Cài đặt"],
@@ -33,7 +35,7 @@ const MESSAGES := {
 	"MENU_CANCEL": ["Cancel", "Hủy"],
 	"MENU_START": ["Start", "Bắt đầu"],
 	"DIFFICULTY_TITLE": ["Choose your difficulty", "Chọn độ khó"],
-	"DIFFICULTY_RELAXED": ["Relaxed", "Thư thả"],
+	"DIFFICULTY_RELAXED": ["Relaxed", "Thư giãn"],
 	"DIFFICULTY_ADVENTURE": ["Adventure", "Phiêu lưu"],
 	"DIFFICULTY_CHALLENGE": ["Challenge", "Thử thách"],
 	"DIFFICULTY_RELAXED_DESCRIPTION":

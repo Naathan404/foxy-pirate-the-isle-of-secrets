@@ -39,6 +39,44 @@ func _initialize() -> void:
 
 func _run() -> void:
 	sandbox.setup(self, "flow")
+	if OS.get_cmdline_user_args().has("--pico-ui"):
+		const LOCALIZATION := preload("res://ui/localization/game_localization.gd")
+		var tutorial_ui := preload("res://gameplay/npcs/pico/pico_tutorial_ui.gd").new()
+		tutorial_ui.starts_with_closed_eyes = false
+		root.add_child(tutorial_ui)
+		for locale: String in ["vi", "en"]:
+			LOCALIZATION.apply_fonts(locale)
+			TranslationServer.set_locale(locale)
+			tutorial_ui.say(["PICO_REV_P02_007", "FOXY_NEW_B01_001"])
+			for speaker: String in ["pico", "foxy"]:
+				tutorial_ui._letters = tutorial_ui._body.get_total_character_count()
+				tutorial_ui._body.visible_characters = -1
+				await create_timer(0.2).timeout
+				_check(
+					tutorial_ui._continue_hint.size == tutorial_ui.CONTINUE_ICON_SIZE_PIXELS,
+					"Pico continue icon fits its bounds"
+				)
+				await _save_ui_preview("dialogue_" + speaker + "_" + locale)
+				var advance := InputEventAction.new()
+				advance.action = &"ui_accept"
+				advance.pressed = true
+				tutorial_ui._input(advance)
+			_check(not tutorial_ui.talking, "Pico dialogue finishes: " + locale)
+			DisplayServer.window_set_size(Vector2i(960, 540))
+			await process_frame
+			tutorial_ui.say(["PICO_COVE_GUIDE_026"], false, true)
+			tutorial_ui._letters = tutorial_ui._body.get_total_character_count()
+			tutorial_ui._body.visible_characters = -1
+			await create_timer(0.2).timeout
+			await _save_ui_preview("dialogue_small_" + locale)
+			DisplayServer.window_set_size(Vector2i(1280, 720))
+			await process_frame
+		LOCALIZATION.apply_fonts(root.get_node("GameSettings").get_locale())
+		tutorial_ui.queue_free()
+		await process_frame
+		_check(sandbox.teardown(), "Pico preview keeps real saves untouched")
+		quit(1 if failures > 0 else 0)
+		return
 	if OS.get_cmdline_user_args().has("--difficulty-ui"):
 		await _capture_difficulty_ui()
 		_check(sandbox.teardown(), "UI preview keeps real saves untouched")
@@ -63,6 +101,12 @@ func _run() -> void:
 	var intro_pause := sandbox.manager.player.find_child("PauseMenu", true, false) as PauseMenu
 	var skip_button := intro_pause.get_node("%SkipTutorialButton") as Button
 	_check(skip_button.visible and not skip_button.disabled, "shore offers tutorial skip")
+	if OS.get_cmdline_user_args().has("--intro-review"):
+		for locale: String in ["vi", "en"]:
+			TranslationServer.set_locale(locale)
+			root.warp_mouse(skip_button.get_global_rect().get_center())
+			await create_timer(1.0, true).timeout
+			await _save_ui_preview("intro_skip_" + locale)
 	skip_button.pressed.emit()
 	await sandbox.wait_transition()
 	_check(current_scene.scene_file_path == HUB_SCENE, "skip reaches the Cove")
@@ -169,6 +213,28 @@ func _run() -> void:
 	await sandbox.wait_transition()
 	_check_fresh_run("New Game does not carry progress from a live Player")
 	_check(sandbox.read_slot_text() == slot_before, "live-player New Game keeps the save unchanged")
+	# Skipping halfway through the Cove must keep earned supplies and an upgraded dagger.
+	var cove_weapons: WeaponController = sandbox.manager.player.weapon_controller
+	cove_weapons.grant_unforged_weapon(&"dagger")
+	cove_weapons.equip(cove_weapons.get_owned_weapons()[0])
+	cove_weapons.set_weapon_forge(&"dagger", SaveContentCatalog.find_forge(TEST_FORGE))
+	sandbox.manager.inventory.add_item(SaveContentCatalog.find_item(&"healing_potion"), 3)
+	sandbox.manager.set_story_flag(&"pico_intro_completed")
+	_check(sandbox.manager.change_scene(HUB_SCENE), "enter an unfinished Cove lesson")
+	await sandbox.wait_transition()
+	var cove_guide := get_first_node_in_group(&"skippable_tutorial")
+	_check(cove_guide != null, "unfinished Cove offers skip")
+	await sandbox.press_action(&"ui_cancel")
+	await create_timer(0.8, true).timeout
+	var cove_pause := sandbox.manager.player.get_node("PauseMenu") as PauseMenu
+	(cove_pause.get_node("%SkipTutorialButton") as Button).pressed.emit()
+	_check(not cove_guide.can_skip_tutorial(), "repeated skip is refused during transition")
+	await sandbox.wait_transition()
+	_check(sandbox.manager.inventory.count_item(&"healing_potion") == 3, "skip keeps earned potions")
+	var kept_weapon: WeaponInstance = sandbox.manager.player.weapon_controller.equipped
+	_check(kept_weapon.forge.forge_id == TEST_FORGE, "skip keeps dagger upgrades")
+	_check(sandbox.manager.has_story_flag(&"pico_cove_completed"), "Cove skip completes lessons")
+	_check(sandbox.read_slot_text() == slot_before, "Cove skip never overwrites the save")
 
 	await _check_difficulty_modes()
 	_check(sandbox.teardown(), "real user saves are untouched")

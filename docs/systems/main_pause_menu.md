@@ -163,11 +163,35 @@ luồng cũ. Khi rời menu, scene giải phóng các lớp; vào lại menu ch�
 
 ## Menu tạm dừng
 
-Trong tutorial ở Bờ Biển Đắm Tàu, menu Esc có nút nhỏ **Bỏ qua hướng dẫn / Skip Tutorial**.
-Menu mở được cả khi Pico đang nói hoặc Foxy đang tỉnh dậy. Bấm nút để tới Vịnh Lưu Lạc
-qua lối `wreck_path`, ghi nhận đã xong tutorial, giữ/cấp dao găm và hồi đầy máu để không
-mang mức 1 HP của bài học uống thuốc sang phòng mới. Không tự ghi save; các cảnh cốt truyện
-ở Vịnh vẫn tiếp tục bình thường. Nút ẩn sau khi rời tutorial hoặc hoàn thành bài học.
+Trong phần mở đầu ở Bờ Biển Đắm Tàu, Vịnh Lưu Lạc hoặc khu rừng thu thập,
+menu Esc có nút **Bỏ qua hướng dẫn / Skip Tutorial**. Menu mở được cả khi Pico
+đang nói hoặc Foxy đang tỉnh dậy. Bấm một lần để bỏ qua bài học bờ biển,
+lửa trại, thu thập và sửa Trụ Thủy Triều; tới Vịnh qua lối `wreck_path` với:
+
+- Dao găm đã sở hữu; chỉ tự trang bị nếu chưa cầm vũ khí, giữ vũ khí và cường hóa đã có.
+- Ít nhất 1 thuốc hồi máu; nếu đã có thuốc này thì không cộng thêm. Thuốc được chọn
+  sẵn nếu ô thuốc chính đang trống. Túi không đủ chỗ cho thuốc thì từ chối bỏ qua,
+  giữ nguyên tiến trình và vật phẩm, để người chơi dọn túi trước.
+- Máu và thể lực đầy; lửa trại thật trong Vịnh là điểm hồi sinh.
+- Các cờ `pico_intro_completed`, `pico_cove_rested`, `pico_cove_gate_shown`,
+  `pico_grove_taught`, `pico_cove_completed`, `built.water_pillar`: đường sang
+  Thung Lũng San Hô mở, Pico không chạy lại phần dẫn nhập.
+
+Không cấp dư nguyên liệu sửa trụ, không mở các trụ khác, không cấp trước quà của
+Silas hay các bài học sau này. Không tự ghi save hoặc đổi độ khó. Lần nghỉ và lưu
+tiếp theo ghi trang bị và story flag bằng định dạng save hiện có, không cần migration.
+Nút ẩn khi xong phần mở đầu. `pico_intro_skip.gd` tồn tại dưới GameManager trong lúc
+chuyển màn; nếu tải đích thất bại, trả lại cờ, túi đồ và trang bị cũ rồi mở lại bài học.
+
+Kiểm tra ngày 2026-12-08: luồng `save_load_flow_test.gd -- --intro-review` có 0 lỗi
+assertion, đi qua nút skip thật ở bờ biển và Vịnh, giữ thuốc/cường hóa, chặn bấm lặp,
+lưu/tải lại và xác minh fingerprint save thật không đổi. Đã xem ảnh menu VI/EN ở
+1280×720. Nhánh khôi phục khi riêng chuyến skip tải đích lỗi mới được rà code,
+chưa ép lỗi I/O trong lượt chạy này. Import toàn project vẫn báo UID audio cũ
+`uid://v02r6563vw6l` và lỗi lưu resource đường dẫn rỗng; không coi import là sạch.
+Lượt save/load đầu tiên thoát mã 0. Lượt mở rộng `--intro-review` báo 0 assertion lỗi
+nhưng kẹt khi thoát engine; đã dừng riêng tiến trình đó sau khi xác minh command line.
+Chưa xác định nguyên nhân kẹt ở giai đoạn shutdown, không tính lượt này là pass hoàn toàn.
 
 `ui/pause_menu/pause_menu.tscn` là con của `gameplay/player/foxy.tscn` (cạnh
 `InventoryUI`), layer 30. Escape (`ui_cancel`) mở trang trượt từ trái sang phải cùng

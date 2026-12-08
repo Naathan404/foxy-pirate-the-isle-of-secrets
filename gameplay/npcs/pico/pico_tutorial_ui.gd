@@ -6,9 +6,18 @@ signal speech_changed(active: bool)
 
 const TEXT_FORMAT := preload("res://gameplay/ui/dialogue_text_format.gd")
 const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
+const UI_FONTS := preload("res://ui/shared/ui_fonts.gd")
 const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
 const TRACKER_MARGIN_PIXELS := Vector2(18.0, 12.0)
 const CONTINUE_ICON_SIZE_PIXELS := Vector2(104.0, 32.0)
+## Match Pirate Dialogue's Dialogic textbox, including its overhanging nameplate.
+const DIALOGUE_SIZE_PIXELS := Vector2(900.0, 196.0)
+const DIALOGUE_BOTTOM_MARGIN_PIXELS := 22.0
+const DIALOGUE_SIDE_MARGIN_PIXELS := 24.0
+const NAMEPLATE_OFFSET_PIXELS := Vector2(24.0, -40.0)
+const SPEAKER_FONT_SIZE := 30
+const DIALOGUE_FONT_SIZE := 26
+const CONTINUE_OFFSET_PIXELS := Vector2(-137.0, -44.0)
 const CONTINUE_FADE_SECONDS := 0.6
 const CONTINUE_DIM_ALPHA := 0.55
 const EYES := preload("res://gameplay/npcs/pico/waking_eyes.gdshader")
@@ -48,7 +57,7 @@ var talking := false
 var _lines: PackedStringArray = []
 var _line_index := 0
 var _letters := 0.0
-var _dialogue: PanelContainer
+var _dialogue: Control
 var _speaker: Label
 var _body: RichTextLabel
 var _dialogue_body: RichTextLabel
@@ -354,37 +363,45 @@ func _tracker_paper() -> StyleBox:
 
 
 func _build_dialogue() -> void:
-	_dialogue = PanelContainer.new()
+	_dialogue = Control.new()
 	_root.add_child(_dialogue)
-	_dialogue.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	_dialogue.anchor_left = 0.16
-	_dialogue.anchor_right = 0.84
-	_dialogue.offset_top = -230.0
-	_dialogue.offset_bottom = -24.0
-	_dialogue.add_theme_stylebox_override("panel", UI_STYLES.DIALOGUE_PAPER)
-	var column := VBoxContainer.new()
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_dialogue.add_child(column)
+	_dialogue.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dialogue.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_layout_dialogue()
+	_root.resized.connect(_layout_dialogue)
+	var paper := PanelContainer.new()
+	_dialogue.add_child(paper)
+	paper.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	paper.add_theme_stylebox_override("panel", UI_STYLES.DIALOGUE_PAPER)
+	_dialogue_body = _rich_label(DIALOGUE_FONT_SIZE)
+	_dialogue_body.add_theme_font_override("normal_font", UI_FONTS.BODY)
+	_dialogue_body.add_theme_color_override("default_color", Color(0.96, 0.89, 0.77))
+	paper.add_child(_dialogue_body)
+	_body = _dialogue_body
 	var name_panel := PanelContainer.new()
 	name_panel.add_theme_stylebox_override("panel", UI_STYLES.DIALOGUE_NAMEPLATE)
-	name_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	column.add_child(name_panel)
-	_speaker = _label(24)
+	_dialogue.add_child(name_panel)
+	name_panel.position = NAMEPLATE_OFFSET_PIXELS
+	name_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_speaker = _label(SPEAKER_FONT_SIZE)
+	_speaker.add_theme_font_override("font", UI_FONTS.TITLE)
+	_speaker.add_theme_color_override("font_color", Color(0.98, 0.93, 0.86))
 	_speaker.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_speaker.text = "DIALOGUE_NAME_PICO"
 	name_panel.add_child(_speaker)
-	_body = _rich_label(24)
-	_dialogue_body = _body
-	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(_body)
-	var advance := HBoxContainer.new()
-	advance.alignment = BoxContainer.ALIGNMENT_END
-	column.add_child(advance)
+	_speaker.minimum_size_changed.connect(name_panel.reset_size)
+	var advance := Control.new()
+	advance.size_flags_horizontal = Control.SIZE_SHRINK_END
+	advance.size_flags_vertical = Control.SIZE_SHRINK_END
+	advance.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	paper.add_child(advance)
 	_continue_hint = TextureRect.new()
-	_continue_hint.texture = UI_STYLES.DIALOGUE_CONTINUE
-	_continue_hint.custom_minimum_size = CONTINUE_ICON_SIZE_PIXELS
 	_continue_hint.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_continue_hint.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_continue_hint.texture = UI_STYLES.DIALOGUE_CONTINUE
+	_continue_hint.position = CONTINUE_OFFSET_PIXELS
+	_continue_hint.size = CONTINUE_ICON_SIZE_PIXELS
 	_continue_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	advance.add_child(_continue_hint)
 	var pulse := create_tween().set_loops().set_trans(Tween.TRANS_SINE)
@@ -392,6 +409,14 @@ func _build_dialogue() -> void:
 	pulse.tween_property(_continue_hint, "modulate:a", CONTINUE_DIM_ALPHA, CONTINUE_FADE_SECONDS)
 	pulse.tween_property(_continue_hint, "modulate:a", 1.0, CONTINUE_FADE_SECONDS)
 	_dialogue.hide()
+
+
+func _layout_dialogue() -> void:
+	var width := minf(DIALOGUE_SIZE_PIXELS.x, _root.size.x - DIALOGUE_SIDE_MARGIN_PIXELS * 2.0)
+	_dialogue.offset_left = -width * 0.5
+	_dialogue.offset_right = width * 0.5
+	_dialogue.offset_top = -DIALOGUE_SIZE_PIXELS.y - DIALOGUE_BOTTOM_MARGIN_PIXELS
+	_dialogue.offset_bottom = -DIALOGUE_BOTTOM_MARGIN_PIXELS
 
 
 func _build_floating_text() -> void:
