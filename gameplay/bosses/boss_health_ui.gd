@@ -70,7 +70,7 @@ func _ready() -> void:
 	_setup_debug_defeat_button()
 	_setup_debug_label()
 	_set_color(normal_color)
-	_damage_bar.max_value = boss.boss_data.max_hp
+	# HealthComponent emits the scaled maximum when the parent boss initializes.
 	_update_phase(boss.phase_index)
 	_debug.hide()
 	for control: Control in [
@@ -125,7 +125,7 @@ func _process(delta: float) -> void:
 func play_fill_intro(seconds: float) -> void:
 	_stop_fill()
 	_appear()
-	bar.max_value = boss.boss_data.max_hp
+	bar.max_value = boss.hp.get_max_hp()
 	bar.value = 0.0
 	_damage_bar.value = 0.0
 	if is_instance_valid(stagger_bar):
@@ -144,7 +144,7 @@ func _stop_fill() -> void:
 
 func _on_fight_started() -> void:
 	_stop_fill()
-	bar.max_value = boss.boss_data.max_hp
+	bar.max_value = boss.hp.get_max_hp()
 	bar.value = boss.hp.current_hp
 	_damage_bar.max_value = bar.max_value
 	_damage_bar.value = bar.value

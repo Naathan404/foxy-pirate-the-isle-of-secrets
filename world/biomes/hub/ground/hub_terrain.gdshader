@@ -87,14 +87,17 @@ void fragment() {
 	}
 	vec3 color = texture(surface_texture, world_xz / texture_world_size_meters).rgb;
 	bool overgrown = false;
-	float underlay_distance = 1e6;
-	for (int i = 0; i < MAX_RECTS; i++) {
-		if (i >= underlay_count) {
-			break;
+	bool on_underlay = false;
+	if (overgrowth_coverage > 0.0) {
+		for (int i = 0; i < underlay_count; i++) {
+			vec2 gap = abs(local_xz - underlay_rects[i].xy) - underlay_rects[i].zw;
+			if (max(gap.x, gap.y) < 0.0) {
+				on_underlay = true;
+				break;
+			}
 		}
-		underlay_distance = min(underlay_distance, rect_distance(local_xz, underlay_rects[i]));
 	}
-	if (overgrowth_coverage > 0.0 && underlay_distance < 0.0) {
+	if (on_underlay) {
 		// Coarse noise sets where patches are; the edge noise roughens their outline.
 		float patch_value = texture(overgrowth_noise, world_xz / overgrowth_noise_world_size_meters).r;
 		patch_value += (noise - 0.5) * 0.12;

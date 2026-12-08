@@ -45,6 +45,9 @@ var _visit_new_shipment := false
 var _telling_rumor := ""
 ## The Charm Foxy picked as a gift this visit, until the equip lesson has started.
 var _welcome_charm: CharmData
+## The equip lesson started after the gift, and whether Pico's trade comment waits for it.
+var _equip_guide: Node
+var _trade_cue_waiting := false
 @onready var spine_visual: SilasSpineVisual = $Visual
 
 
@@ -332,7 +335,8 @@ func _on_trade_completed() -> void:
 	_traded_this_visit = true
 
 
-## The first-meeting gift is offered once, and only on the very first shop visit.
+## The first-meeting gift is offered once, on the very first shop visit, whether or not Foxy bought
+## anything. Pico's comment comes only after the gift and its equip lesson are over.
 func _should_offer_welcome_charm() -> bool:
 	var progress := get_node_or_null("/root/SilasProgress") as SilasProgressStore
 	return (
@@ -381,8 +385,23 @@ func _start_equip_lesson(interactor: Player) -> void:
 	if gift == null or room == null or not is_instance_valid(interactor) or interactor.dead:
 		return
 	var guide := EQUIP_GUIDE.new()
+	_equip_guide = guide
+	guide.tree_exiting.connect(_on_equip_lesson_ended)
 	room.add_child(guide)
 	guide.begin(interactor, room, gift)
+
+
+## Pico's trade comment waits until the equip lesson has finished, so the two never overlap.
+func _on_equip_lesson_ended() -> void:
+	_equip_guide = null
+	if _trade_cue_waiting:
+		_trade_cue_waiting = false
+		_queue_trade_cue()
+
+
+func _queue_trade_cue() -> void:
+	var encounters: Node = get_node("/root/GameManager").pico_coral_encounter
+	encounters.queue_silas_trade()
 
 
 func _say_farewell(interactor: Player) -> void:
@@ -421,9 +440,11 @@ func _begin_close() -> void:
 
 
 func _finish_closing() -> void:
-	if _traded_this_visit and is_instance_valid(_active_interactor) and not _active_interactor.dead:
-		var encounters: Node = get_node("/root/GameManager").pico_coral_encounter
-		encounters.queue_silas_trade()
+	if _first_visit and is_instance_valid(_active_interactor) and not _active_interactor.dead:
+		if _equip_guide != null and is_instance_valid(_equip_guide):
+			_trade_cue_waiting = true
+		else:
+			_queue_trade_cue()
 	_traded_this_visit = false
 	_presentation_state = PresentationState.CLOSED
 	_active_interactor = null

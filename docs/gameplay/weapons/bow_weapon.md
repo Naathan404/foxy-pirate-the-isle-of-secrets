@@ -75,6 +75,11 @@ override `ring_count = 5`. Các trường tuning cũ và API `set_progress/burst
 | `assets/audio/combat/bow_charge_tick.wav`, `bow_release.wav`, `bow_impact.wav` và các `.import` | Âm tổng hợp mới bằng sine/noise/envelope, không dùng audio bên thứ ba |
 | `docs/gameplay/weapons/bow_weapon.md` | Tuning, ownership và kiểm chứng |
 
+Storm Bow hiện dùng âm riêng: `storm_bow_release.wav` (bắn), `storm_bow_hit.wav`
+(trúng), `storm_bow_charge_tick.wav` (tụ lực), `bow_skill.wav` (Stormstring). Tạo lại
+bằng `python tools/audio/make_storm_bow_sounds.py`. Ba file `bow_*` trong bảng trên
+vẫn được bùa và hiệu ứng khác dùng chung.
+
 Không thêm manager/autoload, không sửa input/map/renderer hay thông số damage,
 CP, ammo, thời gian charge trong resource mà người dùng đã cân bằng. VFX giữ trách
 nhiệm trình bày, execution giữ vị trí vật lý và collision.

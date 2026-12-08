@@ -218,13 +218,25 @@ func _test_random_buy_stock() -> void:
 			break
 	_assert_true(changed, "manual reroll changes the stock")
 	store.free()
+	_assert_equal(CATALOG.max_random_charm_offers, 3, "Silas caps each stock at three Charms")
+	var excluded: Array[StringName] = [&"turtle_shell", &"shadow_lunge"]
+	for _roll in 128:
+		stock = CATALOG.roll_buy_stock(random, stock, excluded)
+		var charm_count := 0
+		for offer: MerchantOffer in stock.get_buy_offers():
+			if offer.item != null and offer.item.charm != null:
+				charm_count += 1
+			_assert_false(excluded.has(offer.offer_id), "owned Charms stay out of new stock")
+		_assert_true(charm_count <= 3, "rerolls respect the shared active/passive Charm cap")
+		_assert_equal(stock.get_buy_offers().size(), expected_count, "other goods fill the stock")
+		_assert_true(stock.validate().is_empty(), "capped stock remains valid")
 
 
 func _test_catalog_prices_and_sales() -> void:
 	var quantities := [1, 4, 5, 10, 20]
 	var expected_prices := {
 		&"wooden_arrow": [2, 8, 8, 16, 30],
-		&"shotgun_shell": [4, 16, 16, 32, 64],
+		&"shotgun_shell": [5, 20, 24, 48, 92],
 	}
 	var discounted := CATALOG.with_tent_discount()
 	_assert_true(discounted.validate().is_empty(), "discounted quantity prices stay valid")

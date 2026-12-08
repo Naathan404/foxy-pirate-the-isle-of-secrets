@@ -1,6 +1,8 @@
 class_name CrabEgg
 extends Node3D
 
+signal hatched(crab: Crab)
+
 const SMOKE_SCENE := preload("res://world/objects/destructible_smoke.tscn")
 const TRAIL_COLOR := Color(1.0, 0.43, 0.16, 0.9)
 const TRAIL_WIDTH_METERS := 0.18
@@ -199,6 +201,7 @@ func _hatch() -> void:
 			if is_instance_valid(source_crab) and source_crab.has_target():
 				crab.set_target(source_crab.target)
 			crab.home_position = _ground
+			hatched.emit(crab)
 		CrabBroodVfx.burst(parent, _ground, 1.4)
 		_spawn_smoke(_ground + Vector3.UP * 0.2)
 	queue_free()

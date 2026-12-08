@@ -20,6 +20,7 @@ const DIMMED_ALPHA := 0.35
 @onready var _title: Label = %Title
 @onready var _detail: Label = %Detail
 @onready var _progress: Label = %Progress
+@onready var _difficulty: DifficultyBadge = %Difficulty
 
 
 func _ready() -> void:
@@ -41,6 +42,7 @@ func present(saved: SaveGameFile.ReadResult, can_choose: bool, empty_hint: Strin
 	erase_button.focus_mode = Control.FOCUS_NONE if saved.is_empty() else Control.FOCUS_ALL
 	_title.self_modulate = Color.WHITE
 	_progress.text = ""
+	_difficulty.visible = saved.error == OK
 	if saved.is_empty():
 		_title.text = "MENU_EMPTY"
 		_title.self_modulate = EMPTY_TINT
@@ -50,6 +52,7 @@ func present(saved: SaveGameFile.ReadResult, can_choose: bool, empty_hint: Strin
 		_title.self_modulate = DAMAGED_TINT
 		_detail.text = tr("MENU_READ_ERROR") % error_string(saved.error)
 	else:
+		_difficulty.show_difficulty(StringName(saved.payload.difficulty))
 		_title.text = saved.place_name()
 		_detail.text = tr("MENU_SAVED_AT") % saved.local_time()
 		_progress.text = (

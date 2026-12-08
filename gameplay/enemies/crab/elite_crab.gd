@@ -1,10 +1,22 @@
 class_name EliteCrab
 extends Crab
 
+signal egg_launched(egg: CrabEgg)
+
 const EGG_SCENE := preload("res://gameplay/enemies/crab/crab_egg.tscn")
 const SPAWN_ATTEMPTS_PER_EGG := 20
 const HALF_HEALTH_RATIO := 0.5
 const EGG_MIN_SCATTER_METERS := 2.5
+## Rooms fence their ground with boundary layers that are not part of WORLD.
+const EGG_BARRIER_MASK := (
+	CombatLayers.WORLD | CombatLayers.ENEMY_BOUNDARY | CombatLayers.PLAYER_BOUNDARY
+)
+## The walk from the mother to a landing spot is sampled this often; a bigger rise or drop
+## between samples is a ledge or a gap Foxy cannot cross.
+const EGG_PATH_SAMPLE_METERS := 0.5
+const EGG_PATH_MAX_STEP_METERS := 0.4
+const EGG_PATH_PROBE_METERS := 1.5
+const EGG_PATH_WALL_CHECK_HEIGHT_METERS := 0.6
 
 @export_group("Elite Crab Eggs")
 @export_range(0.0, 0.5, 0.01, "suffix:s") var egg_launch_stagger_seconds: float = 0.16
@@ -83,7 +95,7 @@ func launch_eggs() -> int:
 			if existing.distance_to(ground) < egg_min_spacing:
 				too_close = true
 				break
-		if too_close or not _egg_landing_clear(ground):
+		if too_close or not _egg_landing_clear(ground) or not _egg_reachable(ground):
 			continue
 		positions.append(ground)
 	var parent := get_tree().current_scene
@@ -102,12 +114,50 @@ func launch_eggs() -> int:
 		egg.shake_distance = egg_shake_distance
 		egg.shake_frequency = egg_shake_frequency
 		parent.add_child(egg)
+		egg_launched.emit(egg)
 	return positions.size()
 
 
 func _find_egg_ground(position: Vector3) -> Dictionary:
 	var query := PhysicsRayQueryParameters3D.create(
 		position + Vector3.UP * 4.0, position - Vector3.UP * 6.0, CombatLayers.WORLD
+	)
+	query.exclude = [get_rid()]
+	return get_world_3d().direct_space_state.intersect_ray(query)
+
+
+## True when the spot can be walked to from the mother: no wall in the way and continuous
+## ground all the way, so an egg never lands outside the room or on top of the scenery.
+func _egg_reachable(ground: Vector3) -> bool:
+	var under := _find_floor(global_position)
+	if under.is_empty():
+		return false
+	var start: Vector3 = under.position
+	var lift := Vector3.UP * EGG_PATH_WALL_CHECK_HEIGHT_METERS
+	var wall := PhysicsRayQueryParameters3D.create(start + lift, ground + lift, EGG_BARRIER_MASK)
+	wall.exclude = [get_rid()]
+	if not get_world_3d().direct_space_state.intersect_ray(wall).is_empty():
+		return false
+	var samples := ceili(start.distance_to(ground) / EGG_PATH_SAMPLE_METERS)
+	var height := start.y
+	for index in range(1, samples + 1):
+		var point := start.lerp(ground, float(index) / samples)
+		point.y = height
+		var floor_hit := _find_floor(point)
+		if floor_hit.is_empty():
+			return false
+		var next: float = floor_hit.position.y
+		if absf(next - height) > EGG_PATH_MAX_STEP_METERS:
+			return false
+		height = next
+	# A probe that starts inside a rock sees the floor under it, not the top the egg is on.
+	return absf(ground.y - height) <= EGG_PATH_MAX_STEP_METERS
+
+
+func _find_floor(point: Vector3) -> Dictionary:
+	var reach := Vector3.UP * EGG_PATH_PROBE_METERS
+	var query := PhysicsRayQueryParameters3D.create(
+		point + reach, point - reach, CombatLayers.WORLD
 	)
 	query.exclude = [get_rid()]
 	return get_world_3d().direct_space_state.intersect_ray(query)
@@ -120,6 +170,6 @@ func _egg_landing_clear(ground: Vector3) -> bool:
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = shape
 	query.transform = Transform3D(Basis.IDENTITY, ground + Vector3.UP * 0.9)
-	query.collision_mask = CombatLayers.WORLD | CombatLayers.ENEMY_BODY | CombatLayers.PLAYER_BODY
+	query.collision_mask = EGG_BARRIER_MASK | CombatLayers.ENEMY_BODY | CombatLayers.PLAYER_BODY
 	query.exclude = [get_rid()]
 	return get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()

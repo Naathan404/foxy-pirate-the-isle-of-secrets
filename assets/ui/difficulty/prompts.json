@@ -1,0 +1,13 @@
+{
+  "mode": "built-in imagegen, reference edit, transparent_background=true",
+  "references": [
+    "assets/ui/HUD_Fox/Inventory/All_Icon_Inven.png",
+    "assets/ui/HUD_Fox/Journey/Boss_Icon.png"
+  ],
+  "common_prompt": "Edit the provided inventory icon artwork into ONE new difficulty icon for the same pirate adventure game. Reference 1 is the game's flat inventory silhouette style; reference 2 is its existing skull icon. Preserve their visual language: flat dusty copper/tan ink (#c79980), bold chunky silhouette, slightly uneven hand-cut/painted edges, transparent cutouts, very simple shapes legible at 36px. A single centered isolated icon on a genuinely transparent square canvas, large subject about 85% of canvas, consistent visual weight. No text, letters, numerals, dots, rating marks, gradients, glow, shadows, 3D, enclosing badge, background or ornate border. This is production UI artwork, not a mockup.",
+  "variants": {
+    "relaxed.png": "Replace the subject with a small friendly sailboat: one broad triangular sail, short mast, curved hull resting over two short calm wave strokes. Clear broad silhouette, relaxed exploration.",
+    "adventure.png": "Replace the subject with an eight-point nautical compass rose: four bold long points, four short diagonal points, a small hollow central diamond. No ring, no lettering; sturdy balanced silhouette for adventure.",
+    "challenge.png": "Replace the subject with a pirate skull over two crossed short cutlasses, broad skull, two large hollow eye sockets and simple nasal notch. Two bold curved sword blades angled upward either side, short visible hilts below. Strong compact silhouette, no tiny teeth details."
+  }
+}

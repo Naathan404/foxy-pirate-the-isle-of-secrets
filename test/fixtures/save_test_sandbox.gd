@@ -104,13 +104,18 @@ func continue_from_menu(menu: Node, slot_index: int = 0) -> void:
 
 
 ## Walks the real main menu: New Game, a slot, and the confirmation if it is in use.
-func new_game_from_menu(menu: Node, slot_index: int = 0) -> void:
+func new_game_from_menu(
+	menu: Node, slot_index: int = 0, difficulty: StringName = DifficultyCatalog.DEFAULT_ID
+) -> void:
 	(menu.get_node("%NewGameButton") as Button).pressed.emit()
 	var panel := menu.get_node("%SaveSlots") as SaveSlotPanel
 	var in_use: bool = manager.save_slots[slot_index].exists()
 	panel.get_card(slot_index).select_button.pressed.emit()
 	if in_use:
 		(panel.get_node("%ConfirmButton") as Button).pressed.emit()
+	var selection := menu.get_node("DifficultyPanel") as DifficultyPanel
+	selection._choose(difficulty)
+	selection.start_button.pressed.emit()
 
 
 ## Presses and releases an action through the root viewport, so it reaches GUI and
@@ -199,6 +204,7 @@ func fingerprint() -> Dictionary:
 		flags.append(String(flag))
 	flags.sort()
 	return {
+		"difficulty": manager.get_difficulty_id(),
 		"hp": player.hp.get_current_hp(),
 		"max_hp": player.hp.get_max_hp(),
 		"sp": player.stamina.get_current_sp(),

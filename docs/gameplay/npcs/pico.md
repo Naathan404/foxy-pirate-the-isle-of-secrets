@@ -17,6 +17,14 @@ New Game từ menu đi tới `res://world/biomes/tutorial/wake_shore.tscn`
 hiện tại. Scene này dùng nền, cầu tàu, cây, đá, thuyền và gỗ cùng bộ Coral Valley,
 với ánh sáng bình minh lạnh và biển tối; không có quái hay sát thương rơi vực.
 
+## Bỏ qua nhanh phần mở đầu
+
+Nút Bỏ qua hướng dẫn trong Esc dùng chung cho bờ biển và phần hướng dẫn ở Vịnh/rừng.
+Nút hoàn tất phần mở đầu, mở Trụ Thủy Triều, giữ/cấp dao găm, bảo đảm có một thuốc
+hồi máu, hồi đầy máu và thể lực, đặt điểm hồi sinh ở lửa trại Vịnh. Nếu đã có dao hoặc
+thuốc thì không cấp trùng. Không cấp nguyên liệu dư hay quà các chặng sau. Xem
+[quy tắc bỏ qua và lưu tiến trình](../../systems/main_pause_menu.md#menu-tạm-dừng).
+
 ## Cốt truyện và tiến trình tâm lý hiện hành
 
 Theo GDD chủ dự án gửi ngày 08/12/2026, §2.2.2 và §9.4: Pico từng là thuyền trưởng,
@@ -194,6 +202,16 @@ Khi Foxy đi vào vùng bảng che trên màn hình, bảng mờ còn 30%. Thẻ
 bảng tên và icon tiếp tục lấy từ `ui/shared/ui_styles.gd`. Các bài hướng dẫn tiếp
 tục dùng chung UI này, không cần khai báo lại tài nguyên.
 
+Khung thoại Pico dùng bố cục như Pirate Dialogue của các NPC: giấy 900×196 px,
+cách đáy 22 px, bảng tên nhô trên giấy tại `(24, -40)`, tên cỡ 30 với font tiêu đề
+chung, nội dung cỡ 26 với font hội thoại. Bảng tên tự thu/phình theo tên Pico/Foxy
+và ngôn ngữ. Icon tiếp tục 104×32 px ở góc dưới phải; không chiếm thêm hàng nội dung.
+Cửa sổ hẹp hơn sẽ thu chiều rộng khung, giữ lề hai bên. Chữ nổi lúc Foxy tỉnh dậy
+và bảng mục tiêu vẫn dùng bố cục riêng. Bản xem `save_load_flow_test.gd -- --pico-ui`
+chụp Pico/Foxy ở VI/EN và thoại dài trong cửa sổ nhỏ, không dùng save thật.
+Đã xem ảnh 1280×720 và 960×540 ở cả hai locale: tên dài/ngắn và icon phím hiển thị
+đủ; qua câu và kết thúc hội thoại hoạt động, lượt preview thoát mã 0, không có lỗi engine.
+
 - `gameplay/npcs/pico/pico_tutorial.gd`: tiến trình, tặng đồ, điều kiện hoàn tất,
   nhắc lại và dẫn đường. Chỉnh khoảng cách/thời gian ở các hằng đầu file.
 - `gameplay/ui/dialogue_typing_sound.gd`: tiếng gõ chữ khi lời Pico đang chạy, dùng cùng bộ
@@ -353,7 +371,7 @@ thực hiện lại yêu cầu chuyển phòng.
 
 | Cảnh | Điều kiện |
 | --- | --- |
-| P05a / P05b | Trong phòng Silas: hết lời chào đầu rồi mới mở quầy; kết thúc lượt ghé quầy có giao dịch thành công |
+| P05a / P05b | Trong phòng Silas: hết lời chào đầu rồi mới mở quầy; sau lượt ghé đầu tiên, khi đã nhận quà Charm và xong hướng dẫn gắn |
 | P06 | Nghỉ ở lửa trại `room_05` sau khi xem bệ Ngọc Triều và trước khi mở cổng |
 | P08a / P08b | Trong ngục `room_33`: hết lời gặp đầu qua song sắt; hết lời cảm ơn sau khi giải cứu |
 | P09 | Đặt đủ năm Ngọc Triều và mở cổng ở `room_05` |

@@ -613,6 +613,8 @@ func _update_defense_target(delta: float) -> void:
 	if _defense_switch_elapsed >= delay and _can_switch_defense_target():
 		set_target(next_target)
 		_defense_switch_elapsed = 0.0
+
+
 func _on_audio_state_changed(_previous: FsmState, next: FsmState) -> void:
 	var state := next as EnemyState
 	if dead or state == null or state.enter_sound == null or state != fsm.next_state:
@@ -679,7 +681,9 @@ func _validate_directional_node(node: Node, component_name: StringName) -> bool:
 func _setup_stats() -> void:
 	hp.damaged.connect(_on_damaged)
 	hp.died.connect(die)
-	hp.init(data.max_hp)
+	var profile: DifficultyProfile = get_node("/root/GameManager").get_difficulty_profile()
+	var multiplier := profile.enemy_health_multiplier
+	hp.init(data.max_hp * multiplier)
 
 
 func _setup_combat() -> void:

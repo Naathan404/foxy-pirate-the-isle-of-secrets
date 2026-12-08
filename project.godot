@@ -11,8 +11,10 @@ config_version=5
 [application]
 
 config/name="foxy-pirate-the-isle-of-secret"
-run/main_scene="res://ui/main_menu/main_menu.tscn"
+run/main_scene="res://ui/splash/studio_splash.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+boot_splash/bg_color=Color(0, 0, 0, 1)
+boot_splash/show_image=false
 config/icon="res://icon.svg"
 
 [audio]
@@ -31,6 +33,7 @@ CombatMomentController="*res://core/autoload/combat_moment_controller.gd"
 NoteProgress="*res://gameplay/inventory/note_progress_store.gd"
 ShockwaveController="*res://core/autoload/shockwave_controller.gd"
 GameSettings="*res://core/autoload/game_settings.gd"
+_mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 
 [dialogic]
 
@@ -50,6 +53,7 @@ directories/dtl_directory={
 "cell_meeting_with_key": "res://dialog/npcs/master_tortuga/cell_meeting_with_key.dtl",
 "cell_thanks": "res://dialog/npcs/master_tortuga/cell_thanks.dtl",
 "cell_thanks_with_blueprint": "res://dialog/npcs/master_tortuga/cell_thanks_with_blueprint.dtl",
+"elite_crab_intro": "res://dialog/world/room_02/elite_crab_intro.dtl",
 "farewell": "res://dialog/npcs/silas/timelines/farewell.dtl",
 "farewell_charms": "res://dialog/npcs/silas/timelines/farewell_charms.dtl",
 "farewell_curses": "res://dialog/npcs/silas/timelines/farewell_curses.dtl",
@@ -89,6 +93,7 @@ directories/dtl_directory={
 "master_tortuga/first_meeting": "res://dialog/npcs/master_tortuga/first_meeting.dtl",
 "master_tortuga/greeting": "res://dialog/npcs/master_tortuga/greeting.dtl",
 "master_tortuga/greeting_mist": "res://dialog/npcs/master_tortuga/greeting_mist.dtl",
+"mist_blocked": "res://dialog/world/pillar_gate/mist_blocked.dtl",
 "phase_three": "res://dialog/bosses/blubberbeard/phase_three.dtl",
 "rumor_bow": "res://dialog/npcs/silas/rumors/rumor_bow.dtl",
 "rumor_courage": "res://dialog/npcs/silas/rumors/rumor_courage.dtl",

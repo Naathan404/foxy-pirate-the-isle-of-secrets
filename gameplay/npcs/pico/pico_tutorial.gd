@@ -5,6 +5,7 @@ extends Node
 enum Step { WAKING, MOVE, DASH, SELECT, DRINK, EQUIP, AIM, COMBO, CLEAR, LEAVE }
 
 const UI := preload("res://gameplay/npcs/pico/pico_tutorial_ui.gd")
+const INTRO_SKIP := preload("res://gameplay/npcs/pico/pico_intro_skip.gd")
 const POTION: Potion = preload("res://data/items/consumables/healing_potion.tres")
 const DAGGER: WeaponData = preload("res://data/weapon/weapon_dagger.tres")
 const COMPLETED := &"pico_intro_completed"
@@ -81,6 +82,9 @@ const CHAIN_RESET := "PICO_TUTORIAL_038"
 
 var step: Step = Step.WAKING
 var _teaching := false
+var _skipping := false
+var _skip: Node
+var _teaching_before_skip := false
 var _distance := 0.0
 var _last_position := Vector3.ZERO
 var _reminder_seconds := 0.0
@@ -105,6 +109,7 @@ var _scarecrow: DestructibleProp
 
 
 func _ready() -> void:
+	add_to_group(&"skippable_tutorial")
 	_room = get_parent() as BaseRoom
 	_player = _room.get_node("Foxy") as Player
 	_pico = _room.get_node("Pico") as Node3D
@@ -177,6 +182,35 @@ func _exit_tree() -> void:
 		_player.tutorial_active = false
 		_player.tutorial_actions = []
 		_player.blocked = false
+
+
+func can_skip_tutorial() -> bool:
+	return not _skipping and not _manager.has_story_flag(INTRO_SKIP.COMPLETED)
+
+
+func skip_tutorial() -> bool:
+	if not can_skip_tutorial():
+		return false
+	_skipping = true
+	_teaching_before_skip = _teaching
+	_teaching = true
+	_skip = INTRO_SKIP.new()
+	_manager.add_child(_skip)
+	_skip.failed.connect(_restore_after_failed_skip)
+	if not _skip.request(_player, _manager):
+		_skip.queue_free()
+		_restore_after_failed_skip()
+		return false
+	_ui.hide()
+	set_process(false)
+	return true
+
+
+func _restore_after_failed_skip() -> void:
+	_skipping = false
+	_teaching = _teaching_before_skip
+	_ui.show()
+	set_process(true)
 
 
 func _prepare_shipwrecked_player() -> void:

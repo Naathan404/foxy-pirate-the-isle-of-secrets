@@ -5,14 +5,18 @@ extends CanvasLayer
 signal charm_chosen(charm: CharmData)
 
 const TEXT := preload("res://ui/localization/game_text.gd")
+const TEXT_FORMAT := preload("res://gameplay/ui/dialogue_text_format.gd")
+const FOCUS_SHADER := preload("res://gameplay/charms/progression/charm_gift_focus.gdshader")
 const UI_THEME := preload("res://gameplay/inventory/menu/inventory_menu_theme.tres")
 const CARD_SCENE := preload("res://gameplay/rewards/reward_card.tscn")
 const HEADING_SCENE := preload("res://gameplay/rewards/reward_heading.tscn")
 const HEADING_EYEBROW := "On the house"
 const HEADING_TEXT := "Choose a Charm"
-const CONFIRM_KEY_PREFIX := "SPACE"
-const CONFIRM_PROMPT := "to take it"
-const BROWSE_HINT := "A / D or click to browse"
+const BROWSE_HINT := "CHARM_GIFT_BROWSE_HINT"
+const CONFIRM_TITLE := "CHARM_GIFT_CONFIRM_TITLE"
+const CONFIRM_EYEBROW := "CHARM_GIFT_CONFIRM_EYEBROW"
+const CONFIRM_HINT := "CHARM_GIFT_CONFIRM_HINT"
+const BACK_HINT := "CHARM_GIFT_BACK_HINT"
 const TAGS := ["Passive", "Charm"]
 ## What the player sees when each Charm triggers.
 const FEEDBACK_HINT_BY_CHARM := {
@@ -31,6 +35,9 @@ const ICON_SIZE_PIXELS := 92.0
 const HEADING_ROOM_PIXELS := 90.0
 const BROWSE_HINT_FONT_SIZE := 20
 const BROWSE_HINT_BOTTOM_PIXELS := 40.0
+const HINT_HEIGHT_PIXELS := 44.0
+const CONFIRM_BUTTON_SIZE_PIXELS := Vector2(280.0, 52.0)
+const CONFIRM_BUTTON_GAP_PIXELS := 30
 const VEIL_COLOR := Color(0.04, 0.02, 0.05, 0.78)
 const DIM_COLOR := Color(0.62, 0.58, 0.66, 1.0)
 const SELECTED_SCALE := 1.05
@@ -44,9 +51,16 @@ var _slots: Array[Control] = []
 var _cards: Array[RewardCard] = []
 var _selected := -1
 var _decided := false
+var _confirming := false
+var _transitioning := false
 var _was_paused := false
 var _root: Control
 var _tween: Tween
+var _focus: ColorRect
+var _focus_material: ShaderMaterial
+var _heading: RewardHeading
+var _browse_label: RichTextLabel
+var _confirmation: HBoxContainer
 
 
 ## Add the node to the tree to open the choice; the game stays paused until Foxy decides.
@@ -63,20 +77,33 @@ func _ready() -> void:
 	_select(0)
 
 
-func _process(_delta: float) -> void:
-	if _selected >= 0:
-		_cards[_selected].pulse_prompt(Time.get_ticks_msec() / 1000.0)
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_refresh_text()
+
+
+## Handle right-click before the modal backdrop consumes mouse events in the GUI.
+func _input(event: InputEvent) -> void:
+	if not _confirming or _decided or _transitioning:
+		return
+	var click := event as InputEventMouseButton
+	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_RIGHT:
+		get_viewport().set_input_as_handled()
+		_set_confirmation(false)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _decided:
+	if _decided or _transitioning or event.is_echo():
 		return
-	if event.is_action_pressed(&"ui_left"):
-		_select(maxi(_selected - 1, 0))
-	elif event.is_action_pressed(&"ui_right"):
-		_select(mini(_selected + 1, _charms.size() - 1))
-	elif event.is_action_pressed(&"ui_accept") or _is_confirm_key(event):
-		_confirm()
+	if _confirming:
+		if event.is_action_pressed(&"ui_cancel"):
+			_set_confirmation(false)
+		elif _is_confirm_key(event):
+			_confirm()
+		else:
+			return
+	elif _is_confirm_key(event):
+		_set_confirmation(true)
 	else:
 		return
 	get_viewport().set_input_as_handled()
@@ -97,9 +124,9 @@ func _build_ui() -> void:
 	veil.mouse_filter = Control.MOUSE_FILTER_STOP
 	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(veil)
-	var heading := HEADING_SCENE.instantiate() as RewardHeading
-	_root.add_child(heading)
-	heading.setup(TEXT.text(HEADING_EYEBROW), TEXT.text(HEADING_TEXT))
+	_heading = HEADING_SCENE.instantiate() as RewardHeading
+	_heading.z_index = 3
+	_root.add_child(_heading)
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	center.offset_top = HEADING_ROOM_PIXELS
@@ -111,7 +138,10 @@ func _build_ui() -> void:
 	center.add_child(row)
 	for index in _charms.size():
 		_add_slot(row, index)
-	_root.add_child(_browse_hint())
+	_browse_label = _browse_hint()
+	_root.add_child(_browse_label)
+	_build_confirmation()
+	_refresh_text()
 
 
 func _add_slot(row: HBoxContainer, index: int) -> void:
@@ -135,14 +165,7 @@ func _add_slot(row: HBoxContainer, index: int) -> void:
 	card.position = Vector2(0.0, CREST_ROOM_PIXELS)
 	card.size = Vector2(CARD_WIDTH_PIXELS, 0.0)
 	holder.add_child(card)
-	card.setup(
-		TEXT.text(charm.display_name),
-		TEXT.text(charm.description),
-		TEXT.text(FEEDBACK_HINT_BY_CHARM.get(charm.charm_id, "")),
-		PackedStringArray(TAGS),
-		[] as Array[Dictionary]
-	)
-	card.set_prompt(CONFIRM_KEY_PREFIX, TEXT.text(CONFIRM_PROMPT))
+	card.set_prompt_visible(false)
 	var icon := TextureRect.new()
 	icon.texture = charm.sprite
 	icon.size = Vector2.ONE * ICON_SIZE_PIXELS
@@ -155,17 +178,114 @@ func _add_slot(row: HBoxContainer, index: int) -> void:
 	_cards.append(card)
 
 
-func _browse_hint() -> Label:
-	var label := Label.new()
-	label.text = TEXT.text(BROWSE_HINT)
-	label.theme_type_variation = &"MutedLabel"
-	label.add_theme_font_size_override(&"font_size", BROWSE_HINT_FONT_SIZE)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+func _browse_hint() -> RichTextLabel:
+	var label := RichTextLabel.new()
+	label.bbcode_enabled = true
+	label.scroll_active = false
+	label.add_theme_font_size_override(&"normal_font_size", BROWSE_HINT_FONT_SIZE)
 	label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	label.offset_top = -BROWSE_HINT_BOTTOM_PIXELS - BROWSE_HINT_FONT_SIZE
+	label.offset_top = -BROWSE_HINT_BOTTOM_PIXELS - HINT_HEIGHT_PIXELS
 	label.offset_bottom = -BROWSE_HINT_BOTTOM_PIXELS
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return label
+
+
+func _build_confirmation() -> void:
+	_focus = ColorRect.new()
+	_focus.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_focus.z_index = 1
+	_focus_material = ShaderMaterial.new()
+	_focus_material.shader = FOCUS_SHADER
+	_focus_material.set_shader_parameter(&"strength", 0.0)
+	_focus.material = _focus_material
+	_root.add_child(_focus)
+	_focus.hide()
+	_confirmation = HBoxContainer.new()
+	_confirmation.z_index = 3
+	_confirmation.add_theme_constant_override("separation", CONFIRM_BUTTON_GAP_PIXELS)
+	_root.add_child(_confirmation)
+	_confirmation.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	var width := CONFIRM_BUTTON_SIZE_PIXELS.x * 2.0 + CONFIRM_BUTTON_GAP_PIXELS
+	_confirmation.offset_left = -width / 2.0
+	_confirmation.offset_right = width / 2.0
+	_confirmation.offset_top = -BROWSE_HINT_BOTTOM_PIXELS - CONFIRM_BUTTON_SIZE_PIXELS.y
+	_confirmation.offset_bottom = -BROWSE_HINT_BOTTOM_PIXELS
+	for confirm in [true, false]:
+		var button := Button.new()
+		button.custom_minimum_size = CONFIRM_BUTTON_SIZE_PIXELS
+		button.focus_mode = Control.FOCUS_NONE
+		_confirmation.add_child(button)
+		var caption := RichTextLabel.new()
+		caption.bbcode_enabled = true
+		caption.scroll_active = false
+		caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		caption.add_theme_font_size_override("normal_font_size", BROWSE_HINT_FONT_SIZE)
+		button.add_child(caption)
+		caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		caption.offset_top = 8.0
+		if confirm:
+			button.pressed.connect(_confirm)
+		else:
+			button.pressed.connect(_set_confirmation.bind(false))
+	_confirmation.hide()
+
+
+func _refresh_text() -> void:
+	_heading.setup(
+		TEXT.text(CONFIRM_EYEBROW if _confirming else HEADING_EYEBROW),
+		TEXT.text(CONFIRM_TITLE if _confirming else HEADING_TEXT)
+	)
+	_browse_label.text = "[center]%s[/center]" % TEXT_FORMAT.format(TEXT.text(BROWSE_HINT))
+	for index in _cards.size():
+		var charm := _charms[index]
+		_cards[index].setup(
+			TEXT.text(charm.display_name),
+			TEXT.text(charm.description),
+			TEXT.text(FEEDBACK_HINT_BY_CHARM.get(charm.charm_id, "")),
+			PackedStringArray(TAGS),
+			[] as Array[Dictionary]
+		)
+	for index in _confirmation.get_child_count():
+		var caption := _confirmation.get_child(index).get_child(0) as RichTextLabel
+		var key := CONFIRM_HINT if index == 0 else BACK_HINT
+		caption.text = "[center]%s[/center]" % TEXT_FORMAT.format(TEXT.text(key))
+
+
+func _set_confirmation(shown: bool) -> void:
+	if _decided or _transitioning or _selected < 0:
+		return
+	_confirming = shown
+	_transitioning = true
+	if _tween != null:
+		_tween.kill()
+	_focus.show()
+	_browse_label.visible = not shown
+	_confirmation.visible = shown
+	_slots[_selected].z_index = 2
+	_refresh_text()
+	var fade := create_tween().set_parallel(true)
+	fade.tween_method(
+		_set_focus_strength,
+		float(_focus_material.get_shader_parameter(&"strength")),
+		float(shown),
+		FADE_SECONDS
+	)
+	for index in _slots.size():
+		var color := Color.WHITE if index == _selected else DIM_COLOR
+		fade.tween_property(_slots[index], "modulate", color, FADE_SECONDS)
+		var scale_factor := SELECTED_SCALE if index == _selected else UNSELECTED_SCALE
+		fade.tween_property(
+			_slots[index], "scale", Vector2.ONE * FIT_SCALE * scale_factor, FADE_SECONDS
+		)
+	await fade.finished
+	_transitioning = false
+	if not shown:
+		_focus.hide()
+		_slots[_selected].z_index = 0
+
+
+func _set_focus_strength(value: float) -> void:
+	_focus_material.set_shader_parameter(&"strength", value)
 
 
 func _select(index: int) -> void:
@@ -177,7 +297,6 @@ func _select(index: int) -> void:
 	_tween = create_tween().set_parallel(true)
 	for slot_index in _slots.size():
 		var chosen := slot_index == index
-		_cards[slot_index].set_prompt_visible(chosen)
 		_tween.tween_property(
 			_slots[slot_index],
 			"scale",
@@ -190,20 +309,23 @@ func _select(index: int) -> void:
 
 
 func _on_slot_hovered(index: int) -> void:
-	if not _decided:
+	if not _decided and not _confirming and not _transitioning:
 		_select(index)
 
 
 func _on_slot_input(event: InputEvent, index: int) -> void:
 	var button := event as InputEventMouseButton
-	if _decided or button == null or not button.pressed or button.button_index != MOUSE_BUTTON_LEFT:
+	if _decided or _confirming or _transitioning:
+		return
+	if button == null or not button.pressed or button.button_index != MOUSE_BUTTON_LEFT:
 		return
 	_select(index)
-	_confirm()
+	_slots[index].get_parent().accept_event()
+	_set_confirmation(true)
 
 
 func _confirm() -> void:
-	if _decided or _selected < 0:
+	if _decided or not _confirming or _transitioning or _selected < 0:
 		return
 	_decided = true
 	var charm := _charms[_selected]

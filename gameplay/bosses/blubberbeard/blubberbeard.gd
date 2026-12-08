@@ -168,7 +168,14 @@ func _on_fight_started() -> void:
 
 
 func _on_can_receive_damage(_damage: DamageContext) -> bool:
-	if held:
+	if held or state == State.CHANNEL:
+		return false
+	# Lightning stays protected from its windup until the channel enters recovery.
+	if (
+		state == State.WINDUP
+		and skill != null
+		and skill.kind == BlubberbeardSkillData.Kind.THUNDER_RINGS
+	):
 		return false
 	return not (state == State.SKYDIVE_LEAP and _skydive.is_high_airborne)
 

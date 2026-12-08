@@ -26,6 +26,8 @@ const FLIGHT_SECONDS := 1.0
 @export var allow_movement: bool = true
 @export var keep_room_during_p09: bool = true
 @export var keep_room_during_p10: bool = true
+## Where Pico hovers beside Foxy during the Silas meeting (P05a), so she does not cover Silas.
+@export var p05a_follow_offset: Vector3 = Vector3(-1.8, 1.8, 1.2)
 @export_group("Dialogue Keys")
 @export var p05a_silas_meeting: PackedStringArray
 @export var p05b_silas_trade: PackedStringArray
@@ -176,7 +178,9 @@ func _play(
 	_active.add_child(pico)
 	pico.global_position = player.global_position + APPROACH_OFFSET
 	if allow_movement:
-		pico.follow_in_flight(player, FOLLOW_OFFSET)
+		pico.follow_in_flight(
+			player, p05a_follow_offset if flag == &"pico_p05a_heard" else FOLLOW_OFFSET
+		)
 	else:
 		pico.fly_to(player.global_position + PERCH_OFFSET, FLIGHT_SECONDS)
 	ui.starts_with_closed_eyes = false

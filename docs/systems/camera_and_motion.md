@@ -62,6 +62,51 @@ vật phía trước che đầu/thân cáo, vật giảm opacity xuống 0,3 tro
 khôi phục sau khi hết che, với khoảng giữ 120 ms để tránh chớp ở mép cành lá.
 Vùng ảnh trong suốt và vật phía sau nhân vật không kích hoạt fade.
 
+Các tia nhìn và độ sâu của bốn điểm lấy mẫu được tính một lần mỗi frame rồi dùng
+chung cho các vật thể. Chỉ gửi opacity xuống renderer khi giá trị thay đổi. Mask
+alpha vẫn được cache giữa các phòng; với AtlasTexture, giải nén ảnh nguồn trước
+khi cắt vùng ảnh để tránh lỗi `blit_rect` trên texture nén.
+
+Tối ưu Cove: shader nền chỉ kiểm tra điểm có nằm trong lớp cỏ bên dưới hay không,
+không tính khoảng cách có căn bậc hai cho phép kiểm tra này. Lớp sương tối bỏ các
+hình chữ nhật nằm trọn trong hình khác (Cove: 31 còn 21), giữ nguyên đường biên.
+Đã chạy cảnh Cove 120 frame bằng Compatibility trên Godot 4.7.2: exit 0, không
+có lỗi script/shader; vẫn có cảnh báo ObjectDB khi thoát. Import editor còn lỗi UID tài nguyên
+cũ `uid://v02r6563vw6l`, không được xem là lượt import sạch.
+
+### Đo đối chứng Cove ngày 2026-12-08
+
+**Chưa đạt mục tiêu tăng hiệu năng:** trong mẫu đo này bản sau chậm hơn bản trước,
+đặc biệt tại vị trí (10, -10). Không suy ra FPS tăng từ việc giảm số phép tính.
+
+Godot 4.7.2, Compatibility/OpenGL, Radeon 780M, 1280×720, VSync tắt, không giới
+hạn FPS. Hai lượt mỗi bản, thứ tự sau/trước/sau/trước; mỗi vị trí làm nóng 4 giây
+rồi đo 8 giây. Lượt thăm dò ba vị trí ban đầu không đưa vào bảng. Có 99 sprite
+được theo dõi; vị trí sau cây có một sprite đang fade. FPS tính bằng tổng số frame
+chia tổng thời gian lấy mẫu, CPU tính trung bình theo số frame.
+
+| Vị trí X/Z | FPS trước | FPS sau | CPU nhìn xuyên trước → sau (ms/frame) |
+| --- | ---: | ---: | ---: |
+| 0 / 0 | 129,2 | 122,4 | 0,559 → 0,579 |
+| 10 / -10 | 143,4 | 90,4 | 0,540 → 0,682 |
+| 32 / 0 | 135,2 | 109,6 | 0,535 → 0,570 |
+| -5,91 / 24,16, sau cây | 110,6 | 103,8 | 0,671 → 0,701 |
+
+Đối chứng dùng script SceneryVisibility và shader nền từ `7141233c`, phục hồi
+31 rect cho sương tối; bản sau là `3bcb546e`. Thay thế sau khi tải cùng cảnh để
+chỉ đo steady-state, không đo tải map hay khởi tạo alpha mask. Foxy đứng yên, tắt
+physics của player; camera, animation và cảnh vẫn chạy. Gọi SceneryVisibility
+một lần mỗi frame và đo thời gian riêng bằng đồng hồ microsecond ở cả hai bản.
+
+Ảnh tại vị trí sau cây cho thấy hiệu ứng còn hoạt động tương đương. Các lượt
+thoát 0, không có lỗi script/shader, có cảnh báo ObjectDB lúc thoát; sandbox xác
+nhận save thật không đổi. Có dao động giữa các lượt và editor vẫn mở: đây là
+phép đo cục bộ, chưa tách được nguyên nhân CPU/GPU hoặc chứng minh quan hệ nhân
+quả của từng thay đổi. Cần profile riêng shader nền, sương và CPU trước khi
+coi bản tối ưu đã đạt. Chưa đo di chuyển, combat, Web hoặc thiết bị khác.
+
+Số liệu từng lượt, p50/p95 và draw call: [cove_benchmark_results.json](cove_benchmark_results.json).
+
 Material gió dùng biến thể blend alpha trong lúc fade, giữ sway, hit flash và
 upright depth; sprite thường tạm bỏ alpha cut. Material và alpha cut ban đầu
 được phục hồi khi hết che hoặc khi node rời scene. Collision, loot, bóng dưới
