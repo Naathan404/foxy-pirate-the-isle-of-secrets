@@ -34,6 +34,7 @@ var _presentation_state := PresentationState.CLOSED
 var _active_interactor: Player
 var _opening_player_was_blocked := false
 var _pending_timeline := ""
+var _pending_after_boss := false
 ## The shop was opened for the very first time this visit, so the goodbye sends Foxy exploring.
 var _first_visit := false
 var _traded_this_visit := false
@@ -163,6 +164,7 @@ func _on_interaction_requested(interactor: Player) -> void:
 	_active_interactor = interactor
 	var progress := get_node_or_null("/root/SilasProgress") as SilasProgressStore
 	var first_meeting := progress == null or not progress.has_met_silas()
+	_pending_after_boss = false
 	_prepare_visit_stock(interactor, progress)
 	_dialogue_intent = (
 		DialogueIntent.OPEN_FIRST_SHOP if first_meeting else DialogueIntent.OPEN_RETURNING_SHOP
@@ -174,6 +176,14 @@ func _on_interaction_requested(interactor: Player) -> void:
 			data.shipment_timelines if _visit_new_shipment else data.returning_timelines,
 			data.greeting_timeline
 		)
+	if not first_meeting:
+		var session := get_node("/root/GameManager")
+		var encounter: Dictionary = session.boss_encounters.get(&"captain_blubberbeard", {})
+		if encounter.get("defeated", false) and not session.has_story_flag(
+			&"silas_after_blubberbeard_heard"
+		):
+			_pending_timeline = "res://dialog/npcs/silas/timelines/after_blubberbeard.dtl"
+			_pending_after_boss = true
 	_opening_player_was_blocked = interactor.blocked
 	interactor.blocked = true
 	_hold_player_idle(interactor)
@@ -219,6 +229,9 @@ func _on_dialogue_finished(interactor: Player) -> void:
 				progress.mark_met_silas()
 			_open_after_pico_greeting.call_deferred(interactor)
 		DialogueIntent.OPEN_RETURNING_SHOP:
+			if _pending_after_boss:
+				get_node("/root/GameManager").set_story_flag(&"silas_after_blubberbeard_heard")
+				_pending_after_boss = false
 			interaction_area.set_interaction_enabled(false)
 			_open_shop.call_deferred(interactor)
 		DialogueIntent.OFFER_WELCOME_CHARM:

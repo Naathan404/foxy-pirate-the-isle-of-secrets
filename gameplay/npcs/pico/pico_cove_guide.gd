@@ -246,9 +246,11 @@ func _welcome() -> void:
 		[
 			"PICO_COVE_GUIDE_023",
 			"FOXY_NEW_B01_001",
-			"PICO_COVE_GUIDE_024",
+			"PICO_REV_P02_003",
 			"FOXY_NEW_B01_002",
-			"PICO_COVE_GUIDE_025",
+			"PICO_REV_P02_005",
+			"FOXY_REV_P02_006",
+			"PICO_REV_P02_007",
 			"PICO_COVE_GUIDE_026",
 		],
 		welcome
@@ -277,10 +279,12 @@ func _on_rested(_resting: Player) -> void:
 	await _say(
 		[
 			"PICO_COVE_GUIDE_027",
-			"FOXY_NEW_B02_001",
-			"PICO_COVE_GUIDE_028",
+			"FOXY_REV_P03A_002",
+			"PICO_REV_P03A_003",
+			"FOXY_REV_P03A_004",
+			"PICO_REV_P03A_005",
 			"PICO_COVE_GUIDE_029",
-			"PICO_COVE_GUIDE_030",
+			"PICO_REV_P03A_007",
 		],
 		after_rest
 	)
@@ -310,11 +314,15 @@ func _show_the_gate() -> void:
 			"PICO_NEW_B03_002",
 			"FOXY_NEW_B03_003",
 			"PICO_COVE_GUIDE_032",
-			"FOXY_COVE_GUIDE_001",
-			"PICO_COVE_GUIDE_033",
+			"FOXY_REV_P03B_006",
+			"PICO_REV_P03B_007",
+			"FOXY_REV_P03B_008",
+			"PICO_REV_P03B_009",
+			"FOXY_REV_P03B_010",
+			"PICO_REV_P03B_011",
 			"FOXY_COVE_GUIDE_002",
-			"PICO_COVE_GUIDE_034",
-			"PICO_COVE_GUIDE_035",
+			"PICO_REV_P03B_013",
+			"PICO_REV_P03B_014",
 		],
 		at_tide_pillar
 	)
@@ -330,7 +338,7 @@ func _teach_gathering() -> void:
 	pico.face_toward(_player.global_position)
 	await _say(
 		[
-			"PICO_COVE_GUIDE_036",
+			"PICO_REV_P03C_001",
 			"PICO_COVE_GUIDE_037",
 			"PICO_COVE_GUIDE_038",
 			"PICO_COVE_GUIDE_039",
@@ -446,7 +454,7 @@ func _wait_and_tour() -> void:
 		[
 			"PICO_COVE_GUIDE_046",
 			"PICO_COVE_GUIDE_047",
-			"PICO_COVE_GUIDE_048",
+			"PICO_REV_P03E_END_003",
 			"PICO_COVE_GUIDE_049",
 			"FOXY_NEW_B06_003",
 		]

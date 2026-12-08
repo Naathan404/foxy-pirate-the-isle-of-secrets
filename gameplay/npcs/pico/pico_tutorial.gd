@@ -160,11 +160,11 @@ func _process(delta: float) -> void:
 				_teach(
 					Step.AIM,
 					[
-						"PICO_TUTORIAL_039",
-						"PICO_TUTORIAL_040",
-						"PICO_TUTORIAL_041",
-						"PICO_TUTORIAL_042",
-					]
+			"PICO_TUTORIAL_039",
+			"PICO_TUTORIAL_040",
+			"PICO_TUTORIAL_041",
+			"PICO_TUTORIAL_042",
+		]
 				)
 		Step.CLEAR:
 			_guide_to_passage()
@@ -207,19 +207,21 @@ func _wake() -> void:
 	_teach(
 		Step.MOVE,
 		[
-			"PICO_TUTORIAL_043",
+			"PICO_REV_P01_001",
 			"FOXY_TUTORIAL_001",
 			"PICO_TUTORIAL_044",
 			"FOXY_NEW_A02_001",
 			"PICO_NEW_A02_002",
 			"FOXY_TUTORIAL_002",
 			"PICO_TUTORIAL_045",
-			"FOXY_NEW_A02_003",
-			"PICO_NEW_A02_004",
+			"FOXY_REV_P01_008",
+			"PICO_REV_P01_009",
 			"FOXY_NEW_A02_005",
-			"PICO_NEW_A02_006",
-			"FOXY_NEW_A02_007",
-			"PICO_NEW_A02_008",
+			"PICO_REV_P01_011",
+			"FOXY_REV_P01_012",
+			"PICO_REV_P01_013",
+			"FOXY_REV_P01_014",
+			"PICO_REV_P01_015",
 			"PICO_TUTORIAL_046",
 		]
 	)
@@ -342,10 +344,10 @@ func _on_dash_finished(interrupted: bool) -> void:
 		. call_deferred(
 			Step.SELECT,
 			[
-				"PICO_TUTORIAL_051",
-				"PICO_TUTORIAL_052",
-				"PICO_TUTORIAL_053",
-			]
+			"PICO_TUTORIAL_051",
+			"PICO_TUTORIAL_052",
+			"PICO_TUTORIAL_053",
+		]
 		)
 	)
 
@@ -364,12 +366,12 @@ func _on_potion_feedback(kind: int, potion: Potion, restored: Vector2) -> void:
 			. call_deferred(
 				Step.EQUIP,
 				[
-					"PICO_TUTORIAL_055",
-					"PICO_TUTORIAL_056",
-					"PICO_TUTORIAL_057",
-					"FOXY_TUTORIAL_003",
-					"PICO_TUTORIAL_058",
-				]
+			"PICO_TUTORIAL_055",
+			"PICO_TUTORIAL_056",
+			"PICO_TUTORIAL_057",
+			"FOXY_TUTORIAL_003",
+			"PICO_TUTORIAL_058",
+		]
 			)
 		)
 
@@ -414,11 +416,11 @@ func _on_damage_dealt(_damage: DamageContext, target: Node, _applied_hp: float) 
 					. call_deferred(
 						Step.COMBO,
 						[
-							"PICO_TUTORIAL_059",
-							"PICO_TUTORIAL_060",
-							"PICO_TUTORIAL_061",
-							"PICO_TUTORIAL_062",
-						]
+			"PICO_TUTORIAL_059",
+			"PICO_TUTORIAL_060",
+			"PICO_TUTORIAL_061",
+			"PICO_TUTORIAL_062",
+		]
 					)
 				)
 				return
@@ -457,7 +459,7 @@ func _finish_combo_lesson() -> void:
 			"PICO_TUTORIAL_066",
 			"PICO_TUTORIAL_067",
 			"PICO_TUTORIAL_068",
-			"FOXY_TUTORIAL_005",
+			"FOXY_REV_A08_008",
 			"PICO_TUTORIAL_069",
 		]
 	)

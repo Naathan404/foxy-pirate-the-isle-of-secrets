@@ -7,6 +7,7 @@ const CORAL_MAP := "res://world/biomes/coral_valley/map/"
 const GATE_ROOM := CORAL_MAP + "room_05.tscn"
 const TORTUGA_ROOM := CORAL_MAP + "room_33.tscn"
 const BOSS_ROOM := CORAL_MAP + "room_08.tscn"
+const HUB_ROOM := "res://world/biomes/hub/map/castaway_cove.tscn"
 const GATE_SEEN := &"coral_valley_pearl_gate_seen"
 const GATE_OPEN := &"coral_valley_pearl_gate_open"
 const TORTUGA_MET := &"tortuga_cell_met"
@@ -33,6 +34,7 @@ const FLIGHT_SECONDS := 1.0
 @export var p08b_tortuga_thanks: PackedStringArray
 @export var p09_gate_opened: PackedStringArray
 @export var p10_boss_exit: PackedStringArray
+@export var p10b_hub_return: PackedStringArray
 
 var _session: Node
 var _pending: Array[Dictionary] = []
@@ -84,6 +86,10 @@ func _on_arrival() -> void:
 	_pending.clear()
 	set_physics_process(false)
 	var room := get_tree().current_scene
+	if room != null and room.scene_file_path == HUB_ROOM:
+		var encounter: Dictionary = _session.boss_encounters.get(BOSS_ID, {})
+		if encounter.get("defeated", false):
+			_queue(room, &"pico_p10b_heard", p10b_hub_return)
 	if room == null or room.scene_file_path != GATE_ROOM or p06_campfire.is_empty():
 		return
 	for point in room.find_children("*", "CampfireRestPoint", true, false):

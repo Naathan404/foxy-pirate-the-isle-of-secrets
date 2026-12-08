@@ -338,5 +338,6 @@ thực hiện lại yêu cầu chuyển phòng.
 | P08a / P08b | Trong ngục `room_33`: hết lời gặp đầu qua song sắt; hết lời cảm ơn sau khi giải cứu |
 | P09 | Đặt đủ năm Ngọc Triều và mở cổng ở `room_05` |
 | P10 | Rời hang `room_08` bằng chuyển phòng sau khi hạ Blubberbeard |
+| P10b | Về Vịnh Lưu Lạc sau khi hạ Blubberbeard, phát một lần |
 
 P10 dùng hai câu thay thế nếu Foxy rời hang mà chưa nhặt Chìa Thủy Triều.

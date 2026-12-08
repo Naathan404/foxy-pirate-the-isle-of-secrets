@@ -1,4 +1,4 @@
-Silas: Oh, a new customer! Come on over. You did bring gold, didn't you? #id:dialogue_npcs_silas_timelines_black_market_intro_01
-Silas: Silas. Back when ships crowded the harbor, I sold to the people who came here looking for miracles. #id:dialogue_npcs_silas_timelines_black_market_intro_02
-Silas: Got a wish of your own? Keep it to yourself. If it's potions, Charms, or supplies you need, you've come to the right place. #id:dialogue_npcs_silas_timelines_black_market_intro_03
-Silas: Come closer and press [action=interact] to browse. Go on. I don't charge for looking. Yet. #id:dialogue_npcs_silas_timelines_black_market_intro_04
+silas: Oh! A new customer! Come closer, young fellow! You did bring gold? #id:dialogue_npcs_silas_timelines_black_market_intro_01
+silas: I'm Silas. I've been trading here since the first ships docked on this island. #id:dialogue_npcs_silas_timelines_black_market_intro_02
+silas: People used to bring whole chests of gold just to make a wish. What about you? Ah, never mind! It's no concern of my business. #id:dialogue_npcs_silas_timelines_black_market_intro_03
+silas: Potions, Charms, supplies... Come closer and press [action=interact] to browse. Ha! Looking won't cost you. Yet! #id:dialogue_npcs_silas_timelines_black_market_intro_04

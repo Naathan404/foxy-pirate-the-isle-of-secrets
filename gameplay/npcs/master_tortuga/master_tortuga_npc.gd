@@ -22,6 +22,7 @@ const RETURNING_GREETINGS: Array[String] = [
 	FORGE_DIALOGUE_DIR + "greeting_prison.dtl",
 	FORGE_DIALOGUE_DIR + "greeting_monsters.dtl",
 	FORGE_DIALOGUE_DIR + "greeting_memory.dtl",
+	FORGE_DIALOGUE_DIR + "greeting_rest.dtl",
 	FORGE_DIALOGUE_DIR + "greeting_work.dtl",
 ]
 const FAREWELL_REST := FORGE_DIALOGUE_DIR + "farewell_rest.dtl"
