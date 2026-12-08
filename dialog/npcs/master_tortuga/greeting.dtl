@@ -1,2 +1,2 @@
-master_tortuga: Hm. New weapon? Blueprint and materials. Check the fee.
-master_tortuga: Or bring your own steel for reforging. Costs gold and materials. Two results; you choose one.
+master_tortuga: New weapon? Blueprint, materials, gold. Price is there. Let me check the balance. #id:dialogue_npcs_master_tortuga_greeting_01
+master_tortuga: Reforging takes your weapon, materials and gold. Two results. Pick one. #id:dialogue_npcs_master_tortuga_greeting_02

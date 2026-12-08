@@ -147,7 +147,7 @@ func mark_read(quest: StoryQuest) -> void:
 ## Why this rumor is in the log, as a sentence; empty when that was never recorded.
 func get_source_note(quest: StoryQuest) -> String:
 	var note: String = SOURCE_NOTES.get(_sources.get(quest.id, ""), "")
-	return note % quest.place if note.contains("%s") else note
+	return tr(note) % tr(quest.place) if note.contains("%s") else tr(note)
 
 
 ## Forgets the run, for New Game and before a load.

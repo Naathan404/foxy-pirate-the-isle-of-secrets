@@ -3,6 +3,7 @@ extends RefCounted
 
 ## Recipes reference weapon scenes, which reference Player and this Inventory helper.
 ## Load only when displaying materials, after the scripts and imports are ready.
+const TEXT := preload("res://ui/localization/game_text.gd")
 const CATALOG_PATH := "res://data/forge/tortuga_catalog.tres"
 ## Item id -> where to look. Keep in step with enemy drops and Silas's stock.
 const SOURCES := {
@@ -28,13 +29,15 @@ static func describe(player: Player) -> PackedStringArray:
 		var id := recipe.weapon.weapon_id
 		if not weapons.is_blueprint_unlocked(id) or weapons.is_weapon_owned(id):
 			continue
-		lines.append(recipe.weapon.display_name)
+		lines.append(TEXT.text(recipe.weapon.display_name))
 		for part: TortugaIngredient in recipe.ingredients:
 			var item_id := StringName(part.item.item_id)
 			var held := _count(bag, item_id, part.amount)
-			var line := "  %s %d/%d" % [part.item.display_name, held, part.amount]
+			var line := "  %s %d/%d" % [TEXT.text(part.item.display_name), held, part.amount]
 			if held < part.amount:
-				line += "  -  " + String(SOURCES.get(part.item.item_id, UNKNOWN_SOURCE))
+				line += (
+					"  -  " + TEXT.text(String(SOURCES.get(part.item.item_id, UNKNOWN_SOURCE)))
+				)
 			lines.append(line)
 	return lines
 

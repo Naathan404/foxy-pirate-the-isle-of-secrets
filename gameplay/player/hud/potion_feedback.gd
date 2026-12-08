@@ -2,6 +2,7 @@ class_name PotionHudFeedback
 extends PanelContainer
 ## Reports committed potion actions; it never changes equipment, stock or restored stats.
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const READY_COLOR := Color(0.72, 0.86, 0.65)
 const SELECT_COLOR := Color(0.98, 0.93, 0.86)
 const ERROR_COLOR := Color(0.85, 0.27, 0.29)
@@ -81,54 +82,58 @@ func _on_feedback(kind: PotionComponent.Feedback, potion: Potion, restored: Vect
 	_last_potion = potion
 	_last_at = now
 	var amount := _potions.inventory.count_item(potion.item_id) if potion != null else 0
-	var name_text := potion.display_name if potion != null else "Empty slot"
-	var choose_hint := "Hold %s to choose a potion" % _action_key(&"swap_potion")
+	var name_text := (
+		TEXT.text(potion.display_name) if potion != null else TEXT.text("GAME_TEXT_0329")
+	)
+	var choose_hint := TEXT.text("GAME_TEXT_0430") % _action_key(&"swap_potion")
 	var color := SELECT_COLOR
-	_title.text = "Main potion ready"
-	_detail.text = "%s · %d left" % [name_text, amount]
+	_title.text = TEXT.text("GAME_TEXT_0481")
+	_detail.text = TEXT.text("GAME_TEXT_0048") % [name_text, amount]
 	match kind:
 		PotionComponent.Feedback.BACKUP_SELECTED:
-			_title.text = "Backup potion ready"
+			_title.text = TEXT.text("GAME_TEXT_0146")
 		PotionComponent.Feedback.SWAPPED:
-			_title.text = "Potions swapped"
+			_title.text = TEXT.text("GAME_TEXT_0617")
 			if potion == null:
-				_detail.text = "Main slot empty · %s" % choose_hint
+				_detail.text = TEXT.text("GAME_TEXT_0482") % choose_hint
 			elif amount == 0:
-				_detail.text = "%s is empty · %s" % [name_text, choose_hint]
+				_detail.text = (TEXT.text("GAME_TEXT_0040") % [name_text, choose_hint])
 		PotionComponent.Feedback.USED:
 			color = READY_COLOR if amount > 0 else SELECT_COLOR
-			_title.text = "Potion used" if amount > 0 else "Last bottle used"
+			_title.text = (
+				TEXT.text("GAME_TEXT_0616") if amount > 0 else TEXT.text("GAME_TEXT_0461")
+			)
 			var gains: PackedStringArray = []
 			if restored.x > 0.0:
-				gains.append("%s HP" % InventoryMenuFormat.signed(restored.x))
+				gains.append(TEXT.text("GAME_TEXT_0031") % InventoryMenuFormat.signed(restored.x))
 			if restored.y > 0.0:
-				gains.append("%s SP" % InventoryMenuFormat.signed(restored.y))
-			_detail.text = "%s · %d left" % [" / ".join(gains), amount]
+				gains.append(TEXT.text("GAME_TEXT_0033") % InventoryMenuFormat.signed(restored.y))
+			_detail.text = (TEXT.text("GAME_TEXT_0048") % [" / ".join(gains), amount])
 			if amount == 0:
 				_detail.text += "\n%s" % choose_hint
 		PotionComponent.Feedback.EMPTY:
 			color = ERROR_COLOR
-			_title.text = "Out of potions"
-			_detail.text = "%s is empty · %s" % [name_text, choose_hint]
+			_title.text = TEXT.text("GAME_TEXT_0578")
+			_detail.text = TEXT.text("GAME_TEXT_0040") % [name_text, choose_hint]
 		PotionComponent.Feedback.NO_SELECTION:
 			color = ERROR_COLOR
-			_title.text = "No potion selected"
+			_title.text = TEXT.text("GAME_TEXT_0542")
 			_detail.text = choose_hint
 		PotionComponent.Feedback.FULL:
 			color = ERROR_COLOR
-			_title.text = "HP / SP already full"
+			_title.text = TEXT.text("GAME_TEXT_0407")
 			if potion is HealingPotion:
-				_title.text = "HP already full"
+				_title.text = TEXT.text("GAME_TEXT_0408")
 			elif potion is StaminaPotion:
-				_title.text = "SP already full"
-			_detail.text = "No bottle consumed"
+				_title.text = TEXT.text("GAME_TEXT_0691")
+			_detail.text = TEXT.text("GAME_TEXT_0529")
 		PotionComponent.Feedback.UNAVAILABLE:
 			color = ERROR_COLOR
-			_title.text = "Potion unavailable"
+			_title.text = TEXT.text("GAME_TEXT_0615")
 			_detail.text = (
-				"%s · No bottles available" % name_text
+				TEXT.text("GAME_TEXT_0049") % name_text
 				if amount == 0
-				else "Cannot use this potion right now"
+				else TEXT.text("GAME_TEXT_0192")
 			)
 	_icon.texture = potion.icon if potion != null else null
 	_icon.visible = potion != null

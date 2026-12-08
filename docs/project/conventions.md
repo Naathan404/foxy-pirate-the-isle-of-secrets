@@ -66,6 +66,52 @@ mà không rà soát và cập nhật các nơi sử dụng trong phạm vi côn
 5. Cập nhật tài liệu khi thay đổi hợp đồng hoặc cách cấu hình. Báo rõ kiểm tra đã
    chạy, kết quả và phần chưa xác minh; không khẳng định đã test khi chưa thực hiện.
 
+## Localization
+
+- **Dễ hiểu và tự nhiên là điều kiện hoàn thành của mọi nội dung cho người chơi**,
+  gồm mô tả, nhiệm vụ, nhật ký, UI, tooltip, HUD, loading và thông báo; không chỉ
+  hội thoại. Dùng từ quen thuộc, câu ngắn, hành động cụ thể; không dịch từng chữ,
+  viết tối nghĩa, ví von gượng ép hoặc để thuật ngữ kỹ thuật thay cho lời giải thích.
+  VI và EN đều phải đọc như được viết trực tiếp bằng ngôn ngữ đó.
+- Với nội dung cơ chế, nói rõ điều kiện và tác dụng, giữ đúng số liệu, thời gian,
+  phạm vi và giới hạn. Với UI, làm rõ thao tác và kết quả; tên nút trong hướng dẫn
+  phải khớp nút thật. Bản dịch đúng từ nhưng khó hiểu hoặc không vừa UI chưa đạt.
+
+- Canon hiện hành: [Narrative Context LOCALIZED](../lore/FOXY_PIRATE_NARRATIVE_CONTEXT_2026-12-07_LOCALIZED.md).
+  Bản này thay thế các Narrative Context trước; khi sửa nội dung, bắt buộc đọc
+  hồ sơ nhân vật liên quan, §11–13 và tiêu chuẩn VI/EN §14.1–14.5. Không lấy ví dụ
+  minh họa làm canon hoặc tự giải quyết `TBD` / `CONFLICT` bằng lời thoại.
+- Viết hai bản VI/EN theo cùng ý cảnh, nhưng biên tập từng bản như lời nói độc lập.
+  Không dịch từng chữ, sao chép cú pháp hoặc ép cùng một lối đùa. Giữ thông tin,
+  sắc thái, quan hệ, chỉ dẫn gameplay và mức tiết lộ tương đương. Đọc lại cả cảnh
+  để kiểm tra lời đáp, nhịp nói và xưng hô; tránh nhân vật thay nhau đọc thuyết minh.
+
+- Mọi chữ người chơi nhìn thấy phải có bản English (`en`) và Tiếng Việt (`vi`):
+  loading, HUD, menu, tooltip, thông báo, nhiệm vụ, item, kỹ năng và hội thoại.
+  Tên riêng, thương hiệu, ký hiệu phím và mã debug có thể giữ nguyên có chủ đích.
+- Dùng khóa ổn định cho nội dung mới. Tái sử dụng catalog `Translation` và lựa chọn
+  Language của `GameSettings`; không thêm lựa chọn ngôn ngữ hoặc autoload riêng.
+  Các chuỗi cũ đang được dịch theo văn bản tiếng Anh phải cập nhật catalog đồng thời
+  khi sửa câu nguồn, không để khóa cũ làm bản dịch mới mất hiệu lực.
+  UI dùng `ui/localization/game_text.gd` và `gameplay_en.tres` / `gameplay_vi.tres`;
+  menu dùng `menu_translations.gd`, hội thoại dùng `dialog/localization/`.
+- Chuỗi động phải được dịch **trước** khi chèn `%s`, `%d`, `{count}` hoặc ghép
+  BBCode. Dịch từng thành phần có nghĩa; không tra bản dịch cho một câu đã chứa
+  số liệu thay đổi. Giữ đúng placeholder, action tag và BBCode ở hai bản.
+- Dữ liệu gameplay, ID vật phẩm, đường dẫn, save, enum và điều kiện nhiệm vụ phải
+  độc lập với ngôn ngữ. Dịch ở nơi trình bày; không dùng chữ đã dịch để so sánh logic.
+- Với Label/Button tĩnh, dùng cơ chế Auto Translate; với chữ vẽ bằng canvas,
+  tooltip và UI tạo trong code, gọi API dịch rõ ràng. UI đang mở cần xử lý đổi
+  locale nếu có thể đổi ngôn ngữ ngay khi nó hiển thị.
+- Dùng font có đủ glyph tiếng Việt và theme localization chung. Không chấp nhận
+  chữ `?`, ô vuông, dấu bị mất, chữ tràn hoặc icon phím bị thay bằng tag thô.
+- Font trang trí tiếng Anh không có dấu tiếng Việt; bản `vi` dùng font thay thế: Mansalva cho
+  tiêu đề, banner (`dialogue_title_font.tres`), PatrickHand cho `HeadingLabel`, Protest Revolution
+  cho chữ Chaos (`ui_fonts.gd`). Chữ tự vẽ (`draw_char`, `Label3D` ghép chuỗi) phải gọi `tr()`.
+- Lưu UTF-8 không BOM. Khi kiểm tra, xem cả `en` và `vi`, chuỗi dài, số liệu động
+  và đường fallback; báo rõ phần chưa kiểm tra. Không thêm test/CI mới nếu chưa
+  được yêu cầu. Hội thoại tiếp tục tuân theo narrative hiện hành và mức tiết lộ.
+
 ## Định dạng
 
 - Thụt lề bằng **tab**; không trộn tab và space.

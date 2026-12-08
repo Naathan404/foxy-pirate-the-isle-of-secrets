@@ -9,6 +9,6 @@ script = ExtResource("1")
 item_id = "charm_skull_cracker"
 display_name = "Skull Cracker"
 icon = ExtResource("2")
-description = "Unlocks the Skull Cracker Charm."
+description = "Unlocks the Skull Cracker charm."
 type = 3
 charm = ExtResource("3")

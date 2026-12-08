@@ -17,7 +17,7 @@
 [ext_resource type="Texture2D" uid="uid://brshjkejdibj0" path="res://assets/ui/hud/Chaos_Bar_Centered.png" id="17_khbku"]
 [ext_resource type="PackedScene" uid="uid://bulcvbok8qvje" path="res://gameplay/economy/gold_display.tscn" id="24_gold"]
 [ext_resource type="FontFile" uid="uid://co2370bmnxwcc" path="res://assets/fonts/PatrickHand-Regular.ttf" id="24_u4mqk"]
-[ext_resource type="FontFile" uid="uid://dvdkbccyi8o35" path="res://assets/fonts/ShadowsIntoLight-Regular.ttf" id="25_recall_font"]
+[ext_resource type="FontVariation" path="res://dialog/ui/dialogue_title_font.tres" id="25_recall_font"]
 [ext_resource type="Texture2D" uid="uid://bvmyu761o0x4t" path="res://assets/ui/hud/Avatar_.png" id="avatar_frame"]
 [ext_resource type="Script" uid="uid://cryxbfrdmbkkk" path="res://gameplay/player/hud/chaos_ready_aura.gd" id="chaos_aura"]
 [ext_resource type="Texture2D" uid="uid://b3r0nnr0h4fh4" path="res://assets/ui/hud/Chaos_Bar_Frame.png" id="chaos_frame"]

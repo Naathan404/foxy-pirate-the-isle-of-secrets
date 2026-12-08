@@ -2,6 +2,7 @@ class_name BoardQuest
 extends Resource
 ## A repeatable posting. Gather objectives count fresh pickups, even if later sold.
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 @export var quest_id: StringName
 @export var title: String
 @export var objective: String
@@ -18,11 +19,11 @@ extends Resource
 
 
 func get_objective_text() -> String:
-	return objective.format({"count": target_amount})
+	return tr(objective).format({"count": target_amount})
 
 
 func get_reward_text() -> String:
-	return "%d gold  +  %d × %s" % [gold, material_count, material.display_name]
+	return TEXT.text("GAME_TEXT_0023") % [gold, material_count, TEXT.text(material.display_name)]
 
 
 func get_illustration() -> Texture2D:

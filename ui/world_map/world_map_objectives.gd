@@ -2,6 +2,7 @@ extends PanelContainer
 ## The chart's note in its lower left corner: the followed objective, the pearl tally and the
 ## open rumors, so the map always answers "what was I doing?".
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
 const ICONS := preload("res://gameplay/quests/story/quest_icons.gd")
 const PEARL_QUEST := &"main_pearls"
@@ -49,17 +50,17 @@ func refresh() -> void:
 	quests.refresh()
 	var tracked: StoryQuest = quests.get_tracked()
 	if tracked != null:
-		_header(OBJECTIVE_HEADER)
-		_line(ICONS.of_quest(tracked, false), tracked.title)
+		_header(TEXT.text(OBJECTIVE_HEADER))
+		_line(ICONS.of_quest(tracked, false), TEXT.text(tracked.title))
 	var pearls: StoryQuest = quests.CATALOG.find(PEARL_QUEST)
 	if quests.get_status(pearls) == ACTIVE:
 		var tally: Vector2i = quests.get_count(pearls)
-		_line(null, PEARL_FORMAT % [tally.x, tally.y])
+		_line(null, TEXT.text(PEARL_FORMAT) % [tally.x, tally.y])
 	var rumors: Array[StoryQuest] = quests.get_quests(StoryQuest.Category.RUMOR, ACTIVE)
 	if not rumors.is_empty():
-		_header(RUMOR_HEADER)
+		_header(TEXT.text(RUMOR_HEADER))
 		for rumor: StoryQuest in rumors:
-			_line(ICONS.RUMOR, rumor.title)
+			_line(ICONS.RUMOR, TEXT.text(rumor.title))
 	visible = _column.get_child_count() > 0
 	reset_size()
 	_seat.call_deferred()

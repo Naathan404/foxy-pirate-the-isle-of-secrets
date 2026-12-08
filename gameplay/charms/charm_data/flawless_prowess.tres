@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CharmData" format=3]
+
+[ext_resource type="Script" path="res://gameplay/charms/base/charm_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://gameplay/charms/passive/flawless_prowess_effect.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/charms/flawless_prowess.png" id="3"]
+
+[resource]
+script = ExtResource("1")
+charm_id = &"flawless_prowess"
+display_name = "CHARM_FLAWLESS_PROWESS_NAME"
+description = "CHARM_FLAWLESS_PROWESS_DESCRIPTION"
+sprite = ExtResource("3")
+effect_scene = ExtResource("2")
+drop_chance = 0.0
+tags = Array[StringName]([&"passive"])
+effect_params = {
+"hp_fraction": 0.75,
+"max_focus": 3,
+"focus_seconds": 5.0,
+"damage_multiplier": 1.5,
+"restore_sp": 50.0
+}

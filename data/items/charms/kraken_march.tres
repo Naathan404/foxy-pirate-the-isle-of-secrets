@@ -9,6 +9,6 @@ script = ExtResource("1")
 item_id = "charm_kraken_march"
 display_name = "Kraken's March"
 icon = ExtResource("2")
-description = "Absorb Captain Blubberbeard's power to summon a marching line of kraken tentacles."
+description = "Unleash a wave of tentacles with Captain Blubberbeard's power."
 type = 3
 charm = ExtResource("3")

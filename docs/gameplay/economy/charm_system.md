@@ -1,6 +1,6 @@
 # Charm System - Business Logic
 
-Catalog ngày 28/11/2026 có 25 charm, tất cả đều playable.
+Catalog ngày 07/12/2026 có 32 charm, tất cả đều playable.
 [Bảng thông số và từng ô Sheet Config cần cập nhật](../../plans/charm-gamefeel-playtest.md).
 
 ## 1. Mục đích và phạm vi
@@ -100,7 +100,8 @@ Mỗi Charm phải thỏa tất cả điều kiện sau:
 3. `resource_cost` và `cooldown_seconds` không âm.
 4. `proc_chance` nằm trong khoảng `0.0` đến `1.0`.
 5. Active Charm phải có `effect_scene`.
-6. Passive Charm không được có activation cost hoặc cooldown.
+6. Passive Charm không có activation cost. Nếu hiệu ứng có hồi chiêu, đặt
+   `cooldown_seconds` trong resource và gọi `runtime.start_cooldown()` khi kích hoạt.
 7. Charm chỉ được xem là playable khi data hợp lệ và có effect scene hợp lệ.
 
 `CharmData.sprite: Texture2D` là ảnh tùy chọn dùng trong ô trang bị HUD. Gán ảnh ở
@@ -265,14 +266,27 @@ Player sở hữu khóa vận theo effect để một effect kết thúc chỉ t
 
 | Charm | Acquisition | Business effect |
 | --- | --- | --- |
-| Life Steal | Silas | Hit normal attack hợp lệ thứ 12 hồi 1 HP; không vượt max HP. |
+| Life Steal | Silas | Hit đánh thường gây sát thương thứ 12 hồi 1 HP và bắt đầu hồi chiêu 5 giây. Chỉ đếm hit khi bùa sẵn sàng. |
 | Double Strike | Silas | Hit normal attack hợp lệ thứ 4 roll 50% để nhân đôi damage. |
 | Chaos Collector | Silas | Mỗi normal attack gây damage thực tế cộng 2 CP. |
 | Backstabber | Silas | Melee normal attack từ nửa sau hướng nhìn của target gây 150% damage. Không áp dụng cho ranged hoặc skill. |
 | Crimson Band | Silas | Đòn thường lên quái hoặc boss gây Bleed 0,5 HP mỗi giây trong 3 nhịp; cỏ và vật phá được không chảy máu. Đánh tiếp làm mới số nhịp và giữ thời điểm tick kế tiếp. |
-| Skull Cracker | Silas | Đòn thường thứ tư gây sát thương lên cùng một quái giữ nguyên frame và choáng 0,6 s. Boss miễn choáng. |
+| Skull Cracker | Silas | Đòn thường thứ tư gây sát thương lên cùng một quái làm nó choáng 0,5 giây. Boss miễn choáng. |
 | Momentum Strike | Silas | Hoàn thành dash nạp ×1,5 cho toàn bộ đòn thường kế tiếp. Tiêu lượt khi phát đòn kể cả hụt. |
-| Fortune Leaf | Silas | Nhân xác suất rơi vật phẩm của quái với 1,10, tối đa 100%. Vàng, ghi chú và thưởng boss giữ luật riêng. |
+| Fortune Leaf | Silas | Nhân xác suất rơi vật phẩm của quái với 1,10, tối đa 100%. Khi đã rơi một nguyên liệu thường, có thêm một lượt roll độc lập 20% để nhân đôi số lượng. |
+| Hawk's Eyes | Silas, 100 vàng | Hit thường bằng vũ khí tầm xa ở ít nhất 75% tầm của phát bắn đặt dấu 4 giây. Hit đủ tầm tiếp theo lên cùng mục tiêu gây thêm 50% sát thương và xóa dấu. |
+| Pirate's Greed | Silas, 140 vàng | Mỗi quái do Foxy hạ cộng một tầng và tính vàng rơi của quái đó theo số tầng mới. Mỗi tầng cộng 15%, tối đa 5 tầng. Làm tròn vàng đến số nguyên gần nhất. Mất hết tầng sau 6 giây không hạ thêm quái. |
+| Lava Shield | Silas, 75 vàng | Chặn sát thương độc, chảy máu và sét bão. Cú chạm nọc độc của boss vẫn gây sát thương trực tiếp, bùa chặn phần trạng thái độc. Rơi vực và đuối nước dùng luật xử lý địa hình riêng. |
+| Berserker | Silas, tạm 100 vàng | Mỗi hit đánh thường gây sát thương cộng 1 tầng tốc độ đánh, mỗi tầng +5%, tối đa 5 tầng. Lướt trừ 2 tầng. Sau 3 giây không đánh trúng, tốc độ mất tầng là 1 tầng/giây. |
+| Flawless Prowess | Silas, tạm 100 vàng | Hit đánh thường gây sát thương khi trên 75% HP cộng 1 điểm, tối đa 3. Hit thường kế tiếp tiêu điểm, gây thêm 50% sát thương và hồi 50 SP. Mất hết điểm khi mất HP hoặc sau 5 giây không đánh trúng. |
+| Midas Hand | Silas, tạm 140 vàng | Khi nhận sát thương trực tiếp từ địch, chi 10 vàng chặn tối đa 1 HP. Hồi chiêu 20 giây khi thanh toán thành công. |
+| Sea Phantom | Silas, tạm 140 vàng | Mỗi 3 lần lướt phóng ma trơi theo địch gần nhất. Ma trơi bị địa hình chặn, di chuyển 15 đơn vị/giây, tồn tại tối đa 2 giây và gây 50% sát thương thường của vũ khí đang dùng lúc phóng, gồm chỉ số rèn. |
+
+Icon của bảy bùa mới nằm trong [assets/sprites/charms](../../../assets/sprites/charms).
+Dùng ImageGen tích hợp với prompt chung về icon vật phẩm cướp biển vẽ tay, một hình
+cân giữa trên nền trong suốt, viền tối, đổ bóng cel, đọc được ở 40 px và không có chữ.
+Lần lượt tạo mắt chim ưng, túi tiền với đồng vàng, khiên đá núi lửa, phù hiệu thú đỏ,
+kim cương sáng, bàn tay vàng cầm xu và đốm lửa ma quanh vỏ ốc.
 
 ## 10. Acquisition
 
@@ -282,7 +296,7 @@ Fixed reward dùng definition có nguồn `fixed_boss_reward`. Glacial Spikes, M
 
 Các prototype cũ chưa có nguồn nhận đã chốt (Abyssal Whirlpool nay đã có nguồn cố định ở `room_16`; Dead Man's Anchor chờ một phòng thưởng) là playable với `drop_chance = 0`: nhặt được từ
 pickup đặt sẵn, không tự rơi. Adrenaline Surge đã bị bỏ khỏi game (data, item, icon, effect).
-Anchor đặt ấn tốn 300 SP, HUD hiện phím gọi về trong 5 s. Hồi chiêu 8 s từ lúc gọi về hoặc hết hạn. Whirlpool vận 1,5 s, hút mọi quái thường trong bán kính 6 về tâm (3 → 9 đơn vị/s, mạnh dần, dừng cách tâm 0,7), rồi nổ 3,75× trong bán kính 3,5; tốn 300 SP, hồi 8 s. Vụ nổ phá thẳng vật phá được có tối đa `prop_break_max_hp` (10) HP trong bán kính nổ (san hô, đá, gỗ, cọ, rương); vật bền hơn (lửa trại, thuyền) chỉ nhận sát thương. Vật phá được có tối đa `prop_break_max_hp` HP cũng bị hút về tâm cùng quái (tạm tắt va chạm chắn đường, chỉ trượt trên mặt đất nên không rơi xuống biển); vật bền hơn đứng yên. Salute giữ chân và tiêu 100 SP/s, nhả phím hoặc cạn SP thì nổ 1,5× và bắt đầu hồi 6 s. Death Bloom nổ sau 0,32 s khi hạ quái bằng đòn thường, gây 1,5 HP cho địch trong bán kính 3; không gây sát thương cho Foxy. Shadow Renment để bóng ở điểm bắt đầu dash, nổ 2,25× sau 0,5 s trong bán kính 3. Cả hai hiện chữ `BLOOM` / `SHADOW` trên ô HUD khi đặt, và dùng `CharmBlastVfx` (`gameplay/charms/active/charm_blast_vfx.gd`): vòng trên đất đúng bằng bán kính nổ, lấp dần từ tâm theo thời gian chờ và nhấp nháy nhanh dần; Shadow có bóng Foxy run rẩy trên vũng khói tím rồi vỡ thành mảnh, Bloom có bông hoa nở dần rồi bung cánh. Phần sát thương vẫn ở `DelayedBlastCharm`. Hai passive này đã là Charm chính thức: nguồn `shop`, `drop_chance = 0`; Silas: 150 (con số tạm, chưa có trên Sheet).
+Anchor đặt ấn tốn 300 SP, HUD hiện phím gọi về trong 5 s. Hồi chiêu 8 s từ lúc gọi về hoặc hết hạn. Whirlpool vận 1,5 s, hút mọi quái thường trong bán kính 6 về tâm (3 → 9 đơn vị/s, mạnh dần, dừng cách tâm 0,7), rồi nổ 3,75× trong bán kính 3,5; tốn 300 SP, hồi 8 s. Vụ nổ phá thẳng vật phá được có tối đa `prop_break_max_hp` (10) HP trong bán kính nổ (san hô, đá, gỗ, cọ, rương); vật bền hơn (lửa trại, thuyền) chỉ nhận sát thương. Vật phá được có tối đa `prop_break_max_hp` HP cũng bị hút về tâm cùng quái (tạm tắt va chạm chắn đường, chỉ trượt trên mặt đất nên không rơi xuống biển); vật bền hơn đứng yên. Salute giữ chân và tiêu 100 SP/s, nhả phím hoặc cạn SP thì nổ 1,5× và bắt đầu hồi 6 s. Death Bloom nổ sau 0,32 s khi hạ quái bằng đòn thường, gây 1,5 HP cho địch trong bán kính 3; không gây sát thương cho Foxy. Shadow Renment để bóng ở điểm bắt đầu dash, nổ 2,5× sau 0,5 s trong bán kính 3, hồi chiêu 3 giây từ lúc tạo bóng. Cả hai hiện chữ `BLOOM` / `SHADOW` trên ô HUD khi đặt, và dùng `CharmBlastVfx` (`gameplay/charms/active/charm_blast_vfx.gd`): vòng trên đất đúng bằng bán kính nổ, lấp dần từ tâm theo thời gian chờ và nhấp nháy nhanh dần; Shadow có bóng Foxy run rẩy trên vũng khói tím rồi vỡ thành mảnh, Bloom có bông hoa nở dần rồi bung cánh. Phần sát thương vẫn ở `DelayedBlastCharm`. Hai passive này đã là Charm chính thức: nguồn `shop`, `drop_chance = 0`; Silas: 150 (con số tạm, chưa có trên Sheet).
 
 **Vật phẩm đặc biệt từ rương** (Charm, bản vẽ vũ khí, vật phẩm nhiệm vụ như chìa khóa; không
 gồm ghi chú) có kiểu văng riêng, áp dụng cho mọi `TreasureChest`, kể cả rương boss. Chúng chờ
@@ -494,6 +508,11 @@ Charm Chủ động có thêm phản hồi riêng. Ba signal trình bày của `
 | `cooldown_ready` | Hồi chiêu chạy về 0, hoặc bị reset | Icon nảy nhẹ 1,18 lần, chớp sáng và một viền mảnh; không có chữ. |
 
 `CharmProcFeedback.bind_runtime` tự nối và ngắt các signal này theo charm đang ở ô.
+HUD dùng chung lớp hồi chiêu cho cả hai loại bùa. `counter_changed` cập nhật số ở
+góc ô, đổi màu và nảy khi tăng, giảm hoặc về 0. Hút Sinh Lực, Đòn Kép, Cuồng Chiến,
+Tuyệt Kỹ Hoàn Mỹ, Lòng Tham Hải Tặc và Ma Trơi Biển dùng bộ đếm. Toái Cốt hiện số
+hit trên mục tiêu hợp lệ vừa đánh. Tháo bùa, chết và đổi phòng dọn trạng thái theo
+vòng đời runtime; snapshot giữ quyền sở hữu và loadout.
 
 Lớp phản hồi vẽ trên toàn HUD (`z_index = 20`). Ô đang kích hoạt được nâng lên trong lúc punch,
 nên nhãn và icon phồng không bị các ô bên cạnh che. Các thông số chỉnh trong nhóm Icon, Ring,
@@ -512,7 +531,7 @@ accent lúc mở khóa. Đốm có lõi lavender, viền tím đậm và quầng
 bay cong về Foxy và co nhỏ lúc hấp thụ. Đây chỉ là presentation; CP vẫn cộng ngay
 khi hit được xác nhận.
 
-Fortune Leaf chớp xanh ở pickup khi chính phần tăng xác suất tạo ra lượt rơi. Crimson Band chỉ báo BLEED khi bắt đầu chuỗi trên một mục tiêu. Momentum Strike và Skull Cracker báo lúc nạp và lúc gây choáng.
+Fortune Leaf chớp xanh ở pickup khi chính phần tăng xác suất tạo ra lượt rơi và làm nháy ô bùa khi nhân đôi nguyên liệu. Crimson Band chỉ báo BLEED khi bắt đầu chuỗi trên một mục tiêu. Momentum Strike và Skull Cracker báo lúc nạp và lúc gây choáng.
 
 Các file tích hợp của phần presentation:
 

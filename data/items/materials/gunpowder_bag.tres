@@ -8,6 +8,6 @@ script = ExtResource("1_shfvp")
 item_id = "gunpowder_bag"
 display_name = "Gunpowder Bag"
 icon = ExtResource("1_uwkqt")
-description = "A pouch of gunpowder obtained by defeating a powder barrel"
+description = "A bag of gunpowder left by a defeated powder barrel."
 max_stack = 10
 metadata/_custom_type_script = "uid://ctgfs8oma6tdq"

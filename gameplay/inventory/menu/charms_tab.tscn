@@ -157,36 +157,36 @@ theme_override_constants/separation = 6
 
 [node name="FilterAll" parent="Filters" instance=ExtResource("6_chip")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(90, 44)
+custom_minimum_size = Vector2(95, 44)
 layout_mode = 2
 tooltip_text = "All charms"
 chip_icon = ExtResource("7_all")
 chip_text = "All"
 text_size = 22
 icon_size = Vector2(24, 24)
-content_inset = 24.0
+content_inset = 12.0
 
 [node name="FilterActive" parent="Filters" instance=ExtResource("6_chip")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(116, 44)
+custom_minimum_size = Vector2(115, 44)
 layout_mode = 2
 tooltip_text = "Active charms: triggered with their socket key"
 chip_icon = ExtResource("8_active")
 chip_text = "Active"
 text_size = 22
 icon_size = Vector2(24, 24)
-content_inset = 24.0
+content_inset = 14.0
 
 [node name="FilterPassive" parent="Filters" instance=ExtResource("6_chip")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(124, 44)
+custom_minimum_size = Vector2(120, 44)
 layout_mode = 2
 tooltip_text = "Passive charms: always on while equipped"
 chip_icon = ExtResource("9_passive")
 chip_text = "Passive"
 text_size = 22
 icon_size = Vector2(24, 24)
-content_inset = 24.0
+content_inset = 14.0
 
 [node name="Counter" type="HBoxContainer" parent="."]
 layout_mode = 0
@@ -494,7 +494,7 @@ stretch_mode = 5
 [node name="Name" type="Label" parent="Stats/SocketRow"]
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
-text = "Socket"
+text = "CHARM_SOCKET_LABEL"
 
 [node name="SocketValue" type="Label" parent="Stats/SocketRow"]
 unique_name_in_owner = true
@@ -524,7 +524,7 @@ stretch_mode = 5
 [node name="Name" type="Label" parent="Stats/OwnedRow"]
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
-text = "Status"
+text = "CHARM_OWNED_LABEL"
 
 [node name="OwnedValue" type="Label" parent="Stats/OwnedRow"]
 unique_name_in_owner = true
@@ -552,7 +552,7 @@ layout_mode = 0
 offset_left = 878.0
 offset_top = 404.0
 offset_right = 1230.0
-offset_bottom = 524.0
+offset_bottom = 534.0
 horizontal_scroll_mode = 0
 
 [node name="EffectText" type="Label" parent="EffectScroll"]
@@ -561,6 +561,8 @@ custom_minimum_size = Vector2(336, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"BodyLabel"
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 19
 autowrap_mode = 3
 
 [node name="ActionHint" type="Label" parent="."]

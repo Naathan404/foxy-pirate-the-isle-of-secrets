@@ -6,6 +6,7 @@ extends CanvasLayer
 
 enum Phase { CLOSED, OPENING, WORLD, ZOOMING, BIOME, CLOSING }
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const OBJECTIVE_NOTE := preload("res://ui/world_map/world_map_objectives.gd")
 const OPEN_SOUND := preload("res://assets/audio/ui/map_open.wav")
 const CLOSE_SOUND := preload("res://assets/audio/ui/map_close.wav")
@@ -268,7 +269,7 @@ func _on_biome_pressed(index: int) -> void:
 
 
 func _show_world_header() -> void:
-	_title.text = WORLD_TITLE
+	_title.text = TEXT.text(WORLD_TITLE)
 	var index := _canvas.focused_index
 	_subtitle.text = (
 		"" if index == WorldMapCanvas.NO_BIOME else _status_text(_canvas.get_status(index))
@@ -287,9 +288,9 @@ func _show_biome_header(index: int) -> void:
 func _status_text(status: BiomeMapData.Status) -> String:
 	match status:
 		BiomeMapData.Status.UNCHARTED:
-			return UNCHARTED_TEXT
+			return TEXT.text(UNCHARTED_TEXT)
 		BiomeMapData.Status.LOCKED:
-			return LOCKED_TEXT
+			return TEXT.text(LOCKED_TEXT)
 	return ""
 
 

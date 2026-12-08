@@ -1,5 +1,5 @@
 extends Node
-## Foxy's first Charm: once the Tide Grapple is theirs, Pico flies in, slips it into a socket and
+## Foxy's first Tide Grapple: Pico flies in, slips it into a socket and
 ## explains how to use it. With a practice post assigned he then has Foxy hook it, so the first
 ## use is a safe one. Pico then leaves and play resumes. The room is not a safe location, so the
 ## guide vouches for one only while the lesson runs.
@@ -20,9 +20,9 @@ const SOCKET_ACTIONS := {
 	CharmConstants.SocketId.E: &"charm_slot_e",
 	CharmConstants.SocketId.SPACE: &"charm_slot_space",
 }
-const PRACTICE_TITLE := "HOOK THE POST"
-const PRACTICE_TEXT := "Face the anchor post and press [action=%s] to hook it."
-const PRACTICE_REMINDER := "Aim at the anchor post and press [action=%s], rookie."
+const PRACTICE_TITLE := "PICO_CHARM_GUIDE_001"
+const PRACTICE_TEXT := "PICO_CHARM_GUIDE_002"
+const PRACTICE_REMINDER := "PICO_CHARM_GUIDE_003"
 
 @export var room: BaseRoom
 @export var player: Player
@@ -67,7 +67,7 @@ func _process(delta: float) -> void:
 	_reminder_seconds += delta
 	if _reminder_seconds >= REMINDER_SECONDS:
 		_reminder_seconds = 0.0
-		_ui.remind(PRACTICE_REMINDER % _socket_action)
+		_ui.remind(tr(PRACTICE_REMINDER) % _socket_action)
 
 
 func _exit_tree() -> void:
@@ -161,19 +161,10 @@ func _equip_charm() -> void:
 func _explain_grapple() -> void:
 	await _say(
 		[
-			"Tide Grapple! Ha! Now there's something worth hauling out of the sand, rookie.",
-			(
-				"It's the Tide Grapple, and I've slipped it into the [action=%s] socket for you."
-				% _socket_action
-			),
-			(
-				"Press [action=%s] to hurl the anchor. Small foes get reeled in " % _socket_action
-				+ "and stunned. Against big ones, or solid rock, it pulls YOU."
-			),
-			(
-				"It drinks stamina and needs a moment before the next throw. Crates and clutter "
-				+ "shatter on contact, and anchor posts let you fly right over a gap."
-			),
+			"PICO_CHARM_GUIDE_005",
+			tr("PICO_CHARM_GUIDE_006") % _socket_action,
+			tr("PICO_CHARM_GUIDE_007") % _socket_action,
+			"PICO_CHARM_GUIDE_009",
 		]
 	)
 
@@ -182,14 +173,14 @@ func _explain_grapple() -> void:
 func _practice_hook() -> void:
 	await _say(
 		[
-			"That post there. Hook it. I'd rather you learnt over sand than over open sea.",
-			"Mind your stamina: every throw drinks a good gulp of it.",
+			"PICO_CHARM_GUIDE_010",
+			"PICO_CHARM_GUIDE_011",
 		]
 	)
 	player.clear_gameplay_input()
 	player.blocked = false
 	player.tutorial_actions = PackedStringArray(["move", String(_socket_action)])
-	_ui.set_objective(PRACTICE_TITLE, PRACTICE_TEXT % _socket_action)
+	_ui.set_objective(PRACTICE_TITLE, tr(PRACTICE_TEXT) % _socket_action)
 	_reminder_seconds = 0.0
 	_waiting_for_hook = true
 	await practice_post.hooked
@@ -205,12 +196,9 @@ func _practice_hook() -> void:
 func _farewell() -> void:
 	await _say(
 		[
-			"That's the way! Posts are scattered over the whole valley, so keep an eye out.",
-			(
-				"See those islets across the violet water? Now you can reach them. "
-				+ "Rest between throws, rookie. An empty stamina bar won't get you home."
-			),
-			"Off I go. Try not to hook anything bigger than your pride, rookie!",
+			"PICO_CHARM_GUIDE_012",
+			"PICO_CHARM_GUIDE_013",
+			"PICO_CHARM_GUIDE_014",
 		]
 	)
 

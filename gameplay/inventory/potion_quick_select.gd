@@ -2,6 +2,7 @@ class_name PotionQuickSelect
 extends Control
 ## Owns tap/hold selection and its overlay; PotionComponent remains the equipment authority.
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const SLOT_SCENE: PackedScene = preload("res://gameplay/inventory/potion_wheel_slot.tscn")
@@ -267,17 +268,19 @@ func _refresh_slots() -> void:
 		icon.modulate = Color.WHITE if quantity > 0 else unavailable_icon_tint
 		(slot.get_node("Count") as Label).text = str(quantity)
 		var assignment := slot.get_node("Assignment") as Label
-		assignment.text = "MAIN" if _potions.is_equipped(potion) else ""
+		assignment.text = (TEXT.text("GAME_TEXT_0476") if _potions.is_equipped(potion) else "")
 		if _potions.is_secondary_equipped(potion):
-			assignment.text = "BACKUP"
-	_center_name.text = "Select potion"
-	_center_count.text = "Keep current"
+			assignment.text = TEXT.text("GAME_TEXT_0142")
+	_center_name.text = TEXT.text("GAME_TEXT_0705")
+	_center_count.text = TEXT.text("GAME_TEXT_0450")
 	_center_count.modulate = Color.WHITE
 	if _hovered >= 0:
 		var potion: Potion = catalog[_hovered]
 		var quantity: int = _potions.inventory.count_item(potion.item_id)
-		_center_name.text = potion.display_name
-		_center_count.text = "%d available" % quantity if quantity > 0 else "Empty · cannot select"
+		_center_name.text = TEXT.text(potion.display_name)
+		_center_count.text = (
+			TEXT.text("GAME_TEXT_0021") % quantity if quantity > 0 else TEXT.text("GAME_TEXT_0330")
+		)
 		_center_count.modulate = selected_rim_color if quantity > 0 else EMPTY_COLOR
 	_center_content.reset_size.call_deferred()
 	queue_redraw()
@@ -336,7 +339,7 @@ func _refresh_hint() -> void:
 	# Keep custom bindings accurate instead of showing R after a rebind.
 	var main_key := _hint_icon(INPUT_ICONS.KEY_R) if key_name == "R" else key_name
 	_hint.text = (
-		"Release %s  Main     /     %s  Backup\n%s  Cancel"
+		TEXT.text("GAME_TEXT_0651")
 		% [main_key, _hint_icon(INPUT_ICONS.MOUSE_RIGHT), _hint_icon(INPUT_ICONS.KEY_ESCAPE)]
 	)
 

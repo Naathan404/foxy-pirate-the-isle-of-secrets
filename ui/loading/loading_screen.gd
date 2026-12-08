@@ -2,6 +2,7 @@ class_name VoyageLoadingScreen
 extends Control
 ## Presentation only. GameManager owns loading, pause, arrival and error recovery.
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const WORLD_MAP: WorldMapData = preload("res://world/world_map/world_map.tres")
 const DESIGN_SIZE := Vector2(1280, 720)
 const PARALLAX_SMOOTHING := 4.0
@@ -111,7 +112,7 @@ func begin(scene_path: String, show_full_screen: bool) -> void:
 	_percentage.text = "0%"
 	modulate.a = 0.0
 	_destination.text = _destination_name(scene_path)
-	_status.text = "Charting the waters..."
+	_status.text = TEXT.text("GAME_TEXT_0215")
 	if not tips.is_empty():
 		_tip_index = (_tip_index + 1) % tips.size()
 		_tip.text = tips[_tip_index]
@@ -144,22 +145,22 @@ func report_resources(ratio: float) -> void:
 
 func prepare_arrival() -> void:
 	_target_progress = maxf(_target_progress, ARRIVAL_PROGRESS)
-	_status.text = "Preparing the landing..."
+	_status.text = TEXT.text("GAME_TEXT_0619")
 
 
 func prepare_render() -> void:
 	_target_progress = maxf(_target_progress, LANDING_PROGRESS)
-	_status.text = "Dropping anchor..."
+	_status.text = TEXT.text("GAME_TEXT_0318")
 
 
 func finish(success: bool) -> void:
 	if not visible:
 		return
 	if not success:
-		_status.text = "The passage is closed. Returning..."
+		_status.text = TEXT.text("GAME_TEXT_0818")
 		return
 	_target_progress = 1.0
-	_status.text = "Land in sight"
+	_status.text = TEXT.text("GAME_TEXT_0459")
 	while _displayed_progress < 1.0 or _elapsed_seconds < minimum_display_seconds:
 		await get_tree().process_frame
 
@@ -199,18 +200,18 @@ func _destination_name(scene_path: String) -> String:
 	if scene_path.begins_with("uid://"):
 		var scene_uid := ResourceUID.text_to_id(scene_path)
 		if not ResourceUID.has_id(scene_uid):
-			return "Uncharted Waters"
+			return TEXT.text("GAME_TEXT_0863")
 		scene_path = ResourceUID.get_id_path(scene_uid)
 	match scene_path.get_file().get_basename():
 		"wake_shore":
-			return "Wreckwake Shore"
+			return TEXT.text("Wreckwake Shore")
 		"silas_tent":
-			return "Silas' Tent"
+			return TEXT.text("GAME_TEXT_0736")
 		"castaway_grove":
-			return "Castaway Grove"
+			return TEXT.text("Castaway Grove")
 		"main_menu":
-			return "Main Menu"
+			return TEXT.text("GAME_TEXT_0480")
 	var biome := WORLD_MAP.find_biome_of_room(scene_path)
 	if biome != null:
-		return biome.display_name
-	return "Uncharted Waters"
+		return TEXT.text(biome.display_name)
+	return TEXT.text("GAME_TEXT_0863")

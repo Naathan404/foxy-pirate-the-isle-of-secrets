@@ -1,4 +1,6 @@
-Silas: Easy, little pirate. Pirate or Navy, actually, I don't care. Gold spends the same.
-Silas: Silas. Born on this island. Those Charms? Salvaged from sailors who won't be coming back for them.
-Silas: I keep a counter wherever there's business. Find this shell at a quiet camp or cove, and we can trade. No flag, no questions.
-Silas: Come closer and press Space. Looking is free. Do try to move beyond looking.
+Silas: Pirate? Navy? Doesn't matter. You do have gold, don't you? #id:dialogue_npcs_silas_timelines_black_market_intro_01
+foxy: A little. What I'm really after is making a name for myself. #id:dialogue_npcs_silas_timelines_black_market_intro_05
+Silas: A name! Had plenty of those come through. I've still got some of their boots. #id:dialogue_npcs_silas_timelines_black_market_intro_06
+Silas: Silas. I've been trading here since people came looking for miracles. Not so many customers now, but plenty of stock. #id:dialogue_npcs_silas_timelines_black_market_intro_02
+Silas: Charms, potions... All salvaged. Their old owners won't be needing them. You, on the other hand, look like you might. #id:dialogue_npcs_silas_timelines_black_market_intro_03
+Silas: Come closer and press [action=interact]. No charge for a look. Not yet, anyway. #id:dialogue_npcs_silas_timelines_black_market_intro_04

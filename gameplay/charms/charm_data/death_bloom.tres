@@ -8,13 +8,13 @@
 script = ExtResource("1")
 charm_id = &"death_bloom"
 display_name = "Death Bloom"
-description = "Enemies slain by normal attacks bloom and explode after a brief warning, damaging nearby foes."
+description = "CHARM_DEATH_BLOOM_DESCRIPTION"
 sprite = ExtResource("3")
 effect_scene = ExtResource("2")
 drop_chance = 0.0
 tags = Array[StringName]([&"passive"])
 effect_params = {
 "blast_hp": 2.0,
-"delay_seconds": 0.32,
+"delay_seconds": 0.5,
 "radius_units": 3
 }

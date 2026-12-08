@@ -273,7 +273,7 @@ func slash_mark(at: Vector3, direction: Vector3, power: float = 1.0) -> void:
 func show_combo(count: int, final: bool) -> void:
 	if _combo_label == null:
 		_combo_label = Label3D.new()
-		_combo_label.font = UI_FONTS.HANDWRITTEN_TITLE
+		_combo_label.font = UI_FONTS.TITLE
 		_combo_label.font_size = COMBO_FONT_SIZE
 		_combo_label.outline_size = 22
 		_combo_label.modulate = PALE
@@ -285,7 +285,7 @@ func show_combo(count: int, final: bool) -> void:
 		_combo_label.outline_render_priority = 9
 		add_child(_combo_label)
 		_combo_label.position = Vector3.UP * COMBO_HEIGHT_METERS
-	_combo_label.text = COMBO_FORMAT % count
+	_combo_label.text = tr(COMBO_FORMAT) % count
 	if _combo_tween != null and _combo_tween.is_valid():
 		_combo_tween.kill()
 	var rest := Vector3.ONE * (COMBO_FINAL_SCALE if final else 1.0)

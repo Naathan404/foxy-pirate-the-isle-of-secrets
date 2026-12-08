@@ -9,6 +9,6 @@ script = ExtResource("1")
 item_id = "charm_crimson_band"
 display_name = "Crimson Band"
 icon = ExtResource("2")
-description = "Unlocks the Crimson Band Charm."
+description = "Unlocks the Crimson Band charm."
 type = 3
 charm = ExtResource("3")

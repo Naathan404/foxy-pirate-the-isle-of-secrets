@@ -1,6 +1,7 @@
 extends SceneChangeTrigger
 ## The barrier, caption and walk-through trigger follow the same persistent pillar flag.
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 @export var pillar: BuildingDefinition
 @export var pillar_art: Texture2D
 @export var region_name: String
@@ -33,4 +34,8 @@ func _show_gate(open: bool) -> void:
 	enabled = open
 	_wall.set_deferred("disabled", open)
 	_veil.visible = not open
-	_caption.text = region_name if open else "%s · Restore the %s" % [region_name, pillar.title]
+	_caption.text = (
+		region_name
+		if open
+		else (TEXT.text("GAME_TEXT_0050") % [TEXT.text(region_name), TEXT.text(pillar.title)])
+	)

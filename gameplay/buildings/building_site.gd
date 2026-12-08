@@ -1,6 +1,7 @@
 class_name BuildingSite
 extends Node3D
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const MENU: PackedScene = preload("res://gameplay/buildings/building_menu.tscn")
 const ART_SHADER: Shader = preload("res://world/effects/camera_facing_art.gdshader")
 const GROUND_SHADOW_SHADER: Shader = preload(
@@ -58,7 +59,7 @@ func _ready() -> void:
 	_reach_shape.shape = reach
 	_reach_shape.position.y = _body_shape.position.y
 	_arrival.trigger_id = definition.flag
-	_reach.set_prompt_text(definition.title)
+	_reach.set_prompt_text(TEXT.text(definition.title))
 	_reach.prompt_height = height_meters + PROMPT_CLEARANCE_METERS
 	_reach.interaction_requested.connect(_inspect)
 	_session.story_flag_set.connect(_on_story_flag_set)
@@ -103,7 +104,7 @@ func _repair() -> void:
 	_busy = true
 	if definition.repair(_session):
 		_menu.hide()
-		await _fx.play(_art, _show_state, definition.title, _player)
+		await _fx.play(_art, _show_state, TEXT.text(definition.title), _player)
 		# The finished building is shown, not its menu: the player returns to the room.
 		_busy = false
 		_close()

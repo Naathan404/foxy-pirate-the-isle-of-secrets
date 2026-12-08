@@ -1,10 +1,6 @@
 class_name SilasShopPanel
 extends CanvasLayer
-## Silas's black-market stall, built on the pause Inventory's visual system.
-##
-## Buy lists the session stock catalog handed in by SilasNpc; Sell lists the player's carried
-## goods, one entry per item. Every trade goes through MerchantTransactionService, so this panel
-## only reads Inventory, GoldWallet and WeaponController to explain prices and limits.
+## Displays Silas's stock and delegates trades to MerchantTransactionService.
 
 signal shop_closed
 signal stock_reroll_requested
@@ -12,7 +8,6 @@ signal stock_reroll_requested
 enum Tab { BUY, SELL }
 
 const DEVELOPMENT_TOOLS = preload("res://core/debug/development_tools.gd")
-
 const SLOT_SCENE: PackedScene = preload("res://gameplay/merchant/silas_shop_slot.tscn")
 ## Matches the per-trade limit enforced by MerchantTransactionService.
 const MAX_TRADE_QUANTITY := 99
@@ -33,7 +28,7 @@ const GOLD_FONT_SIZE := 32
 const GOLD_MIN_FONT_SIZE := 16
 const SUCCESS_MARK := "✓ "
 const REFUSAL_MARK := "✕ "
-const SECTION_TITLES := {Tab.BUY: "Under the counter", Tab.SELL: "Your goods"}
+const SECTION_TITLES := {Tab.BUY: "SILAS_STOCK_HEADING", Tab.SELL: "Your goods"}
 const FOOTNOTES := {
 	Tab.BUY: "New shores. Fresh salvage. Check back after your travels.",
 	Tab.SELL: 'Goods marked "No deal" are not for Silas.',
@@ -96,7 +91,6 @@ var _page_tween: Tween
 var _gold_tween: Tween
 
 @onready var gold_label: Label = %GoldLabel
-## Public tab references stay plain buttons; the Inventory tab look is an implementation detail.
 @onready var buy_tab: BaseButton = %BuyTab
 @onready var sell_tab: BaseButton = %SellTab
 @onready var item_scroll: ScrollContainer = %GridScroll
@@ -149,10 +143,10 @@ func _ready() -> void:
 	)
 	action_button.pressed.connect(_on_action_pressed)
 	_back_button.pressed.connect(close_shop)
-	_back_button.tooltip_text = "Leave (%s)" % InventoryMenuFormat.action_key(CANCEL_ACTION)
+	_back_button.tooltip_text = (tr("Leave (%s)") % InventoryMenuFormat.action_key(CANCEL_ACTION))
 	reroll_button.visible = DEVELOPMENT_TOOLS.available()
 	reroll_button.pressed.connect(_on_debug_reroll_pressed)
-	DEVELOPMENT_TOOLS.mount(self, "Silas shop", reroll_button, func() -> bool: return visible)
+	DEVELOPMENT_TOOLS.mount(self, tr("Silas shop"), reroll_button, func() -> bool: return visible)
 	for button: Button in [_minus_button, _plus_button, action_button]:
 		InventoryHoverFeedback.attach(button)
 	InventoryHoverFeedback.attach(_back_button, null, back_button_lift)
@@ -178,6 +172,12 @@ func _input(event: InputEvent) -> void:
 		_set_tab(Tab.SELL if _current_tab == Tab.BUY else Tab.BUY)
 		_focus_default()
 		get_viewport().set_input_as_handled()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and visible:
+		_refresh_tabs.call_deferred(false)
+		_refresh.call_deferred()
 
 
 func _exit_tree() -> void:
@@ -292,8 +292,8 @@ func _refresh_tabs(animate: bool) -> void:
 	(buy_tab as InventoryMenuTabButton).set_active(_current_tab == Tab.BUY, animate)
 	(sell_tab as InventoryMenuTabButton).set_active(_current_tab == Tab.SELL, animate)
 	_whisper.text = buy_whisper if _current_tab == Tab.BUY else sell_whisper
-	_section_title.text = SECTION_TITLES[_current_tab]
-	_footnote.text = FOOTNOTES[_current_tab]
+	_section_title.text = tr(SECTION_TITLES[_current_tab])
+	_footnote.text = tr(FOOTNOTES[_current_tab])
 	if animate:
 		InventoryMenuFx.burst(buy_tab if _current_tab == Tab.BUY else sell_tab)
 
@@ -341,12 +341,12 @@ func _rebuild_grid() -> void:
 			)
 			slot.present(entry.item.icon, entry.count, price, state)
 			slot.tooltip_text = (
-				"%s  ·  %d carried" % [entry.item.display_name, entry.count]
+				(tr("%s  ·  %d carried") % [tr(entry.item.display_name), entry.count])
 				if entry.offer != null
-				else "%s  ·  Silas won't buy this." % entry.item.display_name
+				else (tr("GAME_TEXT_0025") % tr(entry.item.display_name))
 			)
 			slot.pressed.connect(_select_sell_item.bind(entry.item.item_id))
-	_empty_label.text = EMPTY_TEXTS[_current_tab]
+	_empty_label.text = tr(EMPTY_TEXTS[_current_tab])
 	_empty_label.visible = _slot_uis.is_empty()
 	_update_slot_selection()
 	if had_grid_focus:
@@ -435,13 +435,13 @@ func _show_buy_details(offer: MerchantOffer) -> void:
 	var unique_purchase := offer.is_unique_purchase()
 	_big_icon.texture = offer.get_icon()
 	_set_name(offer.get_display_name())
-	_type_banner.text = "Weapon" if is_weapon else _item_category(offer.item)
+	_type_banner.text = (tr("Weapon") if is_weapon else _item_category(offer.item))
 	var owned := _owned_amount(offer)
 	if unique_purchase:
-		_owned_banner.text = "Owned" if owned > 0 else "Not owned"
+		_owned_banner.text = (tr("Owned") if owned > 0 else tr("Not owned"))
 	else:
-		_owned_banner.text = "Have %d" % owned
-	_set_description(offer.weapon.description if is_weapon else _item_description(offer.item))
+		_owned_banner.text = tr("Have %d") % owned
+	_set_description(tr(offer.weapon.description) if is_weapon else _item_description(offer.item))
 	_set_effect(_offer_effect(offer))
 
 	_quantity = offer.get_default_buy_quantity() if _quantity == 0 else _quantity
@@ -459,29 +459,29 @@ func _show_buy_details(offer: MerchantOffer) -> void:
 	action_button.show()
 	if unique_purchase and owned > 0:
 		# Owning it is a state, not a refusal: keep any purchase message visible.
-		action_button.text = "Owned"
+		action_button.text = tr("Owned")
 		action_button.disabled = true
-		_show_hint("", "Already yours. Equip it from the Inventory.")
+		_show_hint("", tr("GAME_TEXT_0120"))
 		return
 	var reason := _buy_block_reason(offer)
-	action_button.text = "Buy"
+	action_button.text = tr("Buy")
 	action_button.disabled = not reason.is_empty()
 	_show_hint(reason, _receive_text(offer))
 
 
 func _show_sell_details(entry: SellEntry) -> void:
 	_big_icon.texture = entry.item.icon
-	_set_name(entry.item.display_name)
+	_set_name(tr(entry.item.display_name))
 	_type_banner.text = _item_category(entry.item)
-	_owned_banner.text = "Have %d" % entry.count
+	_owned_banner.text = tr("Have %d") % entry.count
 	_set_description(_item_description(entry.item))
 	_set_effect(_item_effect(entry.item))
 	if entry.offer == null:
 		_trade_row.hide()
 		action_button.show()
-		action_button.text = "No deal"
+		action_button.text = tr("No deal")
 		action_button.disabled = true
-		_show_hint("Silas won't touch this.", "")
+		_show_hint(tr("Silas won't touch this."), "")
 		return
 	var bundles := floori(float(entry.count) / float(entry.offer.trade_amount))
 	var maximum := mini(MAX_TRADE_QUANTITY, bundles)
@@ -493,21 +493,22 @@ func _show_sell_details(entry: SellEntry) -> void:
 	_total_label.add_theme_color_override("font_color", total_color)
 	_unit_label.text = _unit_text(entry.offer.sell_price, entry.offer.trade_amount)
 	action_button.show()
-	action_button.text = "Sell"
+	action_button.text = tr("Sell")
 	var reason := _sell_block_reason(entry, bundles)
 	action_button.disabled = not reason.is_empty()
 	_show_hint(
-		reason, "Hand over %d %s." % [entry.offer.trade_amount * _quantity, entry.item.display_name]
+		reason,
+		tr("Hand over %d %s.") % [entry.offer.trade_amount * _quantity, tr(entry.item.display_name)]
 	)
 
 
 func _show_empty_details() -> void:
 	_big_icon.texture = null
-	_set_name("Nothing selected")
+	_set_name(tr("Nothing selected"))
 	_type_banner.text = ""
 	_owned_banner.text = ""
 	_set_description(
-		"Pick a ware to see its price." if _current_tab == Tab.BUY else "Pick something to sell."
+		tr("GAME_TEXT_0602") if _current_tab == Tab.BUY else tr("Pick something to sell.")
 	)
 	_set_effect("")
 	_trade_row.hide()
@@ -528,7 +529,7 @@ func _set_effect(text: String) -> void:
 
 func _set_description(text: String) -> void:
 	var clean := text.strip_edges()
-	_description.text = clean if not clean.is_empty() else "No description."
+	_description.text = (clean if not clean.is_empty() else tr("No description."))
 	_description_scroll.scroll_vertical = 0
 
 
@@ -558,7 +559,7 @@ func _update_quantity_buttons(maximum: int) -> void:
 	_minus_button.disabled = _quantity <= MIN_TRADE_QUANTITY
 	_plus_button.disabled = _quantity >= maximum
 	_plus_button.tooltip_text = (
-		"That's as many as you can trade right now." if _plus_button.disabled else "Trade one more"
+		tr("GAME_TEXT_0799") if _plus_button.disabled else tr("Trade one more")
 	)
 
 
@@ -586,7 +587,7 @@ func _buy_block_reason(offer: MerchantOffer) -> String:
 		return _no_room_reason(offer.item)
 	var price := offer.get_buy_price(_quantity)
 	if not _wallet.can_afford(price):
-		return "Need %s more gold." % InventoryMenuFormat.grouped(price - _wallet.get_balance())
+		return tr("Need %s more gold.") % InventoryMenuFormat.grouped(price - _wallet.get_balance())
 	return ""
 
 
@@ -595,16 +596,16 @@ func _no_room_reason(item: BaseItem) -> String:
 		var kind := (item as Potion).potion_kind
 		var limit := _inventory.get_potion_capacity(kind)
 		if _inventory.count_potions(kind) >= limit:
-			return "Your potion pouch is full (%d/%d)." % [limit, limit]
-	return "Your bag has no room for that."
+			return tr("GAME_TEXT_0943") % [limit, limit]
+	return tr("GAME_TEXT_0939")
 
 
 func _sell_block_reason(entry: SellEntry, bundles: int) -> String:
 	if bundles < MIN_TRADE_QUANTITY:
-		return "Silas buys these %d at a time." % entry.offer.trade_amount
+		return tr("GAME_TEXT_0729") % entry.offer.trade_amount
 	var price := entry.offer.sell_price * _quantity
 	if _wallet.get_balance() > GoldWallet.MAX_GOLD - price:
-		return "Your gold pouch is full."
+		return tr("Your gold pouch is full.")
 	return ""
 
 
@@ -657,7 +658,7 @@ func _finish_trade(
 	_set_feedback(
 		(
 			SUCCESS_MARK
-			+ ("Bought" if was_purchase else "Sold")
+			+ (tr("Bought") if was_purchase else tr("Sold"))
 			+ " %d %s." % [amount, offer.get_display_name()]
 		),
 		success_color
@@ -668,7 +669,7 @@ func _finish_trade(
 			(
 				"%s x%d %s  %s%s G"
 				% [
-					"Purchased" if was_purchase else "Sold",
+					tr("Purchased") if was_purchase else tr("Sold"),
 					amount,
 					offer.get_display_name(),
 					"-" if was_purchase else "+",
@@ -709,27 +710,27 @@ func _buy_state(offer: MerchantOffer) -> SilasShopSlot.PriceState:
 func _buy_tooltip(offer: MerchantOffer) -> String:
 	var text := offer.get_display_name()
 	if offer.trade_amount > 1:
-		text += "  ·  bundle of %d" % offer.trade_amount
+		text += tr("  ·  bundle of %d") % offer.trade_amount
 	match _buy_state(offer):
 		SilasShopSlot.PriceState.OWNED:
-			text += "  ·  already owned"
+			text += tr("  ·  already owned")
 		SilasShopSlot.PriceState.UNAFFORDABLE:
-			text += "  ·  not enough gold"
+			text += tr("  ·  not enough gold")
 	return text
 
 
 func _receive_text(offer: MerchantOffer) -> String:
 	if offer.kind == MerchantOffer.Kind.WEAPON:
-		return "Goes to your weapons. Equip it from the Inventory."
+		return tr("GAME_TEXT_0400")
 	if offer.item.charm != null:
-		return "Equip it from the Charms tab."
-	return "You receive %d %s." % [offer.get_buy_amount(_quantity), offer.get_display_name()]
+		return tr("GAME_TEXT_0339")
+	return tr("You receive %d %s.") % [offer.get_buy_amount(_quantity), offer.get_display_name()]
 
 
 func _unit_text(price: int, trade_amount: int) -> String:
 	if trade_amount > 1:
-		return "%s G per %d" % [InventoryMenuFormat.grouped(price), trade_amount]
-	return "%s G each" % InventoryMenuFormat.grouped(price)
+		return tr("%s G per %d") % [InventoryMenuFormat.grouped(price), trade_amount]
+	return tr("%s G each") % InventoryMenuFormat.grouped(price)
 
 
 func _owned_amount(offer: MerchantOffer) -> int:
@@ -754,17 +755,17 @@ func _item_category(item: BaseItem) -> String:
 	if item == null:
 		return ""
 	if item.charm != null:
-		return "Charm"
+		return tr("Charm")
 	if _is_ammunition(item):
-		return "Ammunition"
+		return tr("Ammunition")
 	match item.type:
 		GlobalConstants.ItemType.CONSUMABLE:
-			return "Consumable"
+			return tr("Consumable")
 		GlobalConstants.ItemType.EQUIPMENT:
-			return "Equipment"
+			return tr("Equipment")
 		GlobalConstants.ItemType.QUEST:
-			return "Quest Item"
-	return "Material"
+			return tr("Quest Item")
+	return tr("Material")
 
 
 func _is_ammunition(item: BaseItem) -> bool:
@@ -782,20 +783,18 @@ func _is_ammunition(item: BaseItem) -> bool:
 	return false
 
 
-## A charm item's own text is a generic "Unlocks the X Charm"; what the charm does lives on
-## its CharmData, which is what a buyer needs to see.
 func _item_description(item: BaseItem) -> String:
-	if item.charm != null and not item.charm.description.strip_edges().is_empty():
-		return item.charm.description
-	return item.description
+	if item.charm != null and not tr(item.charm.description).strip_edges().is_empty():
+		return tr(item.charm.description)
+	return tr(item.description)
 
 
 func _charm_effect(charm: CharmData) -> String:
-	if charm.is_passive():
-		return "✦ Passive charm: works while equipped"
-	var effect := "✦ Active charm  ·  %s SP" % InventoryMenuFormat.number(charm.resource_cost)
+	var effect := tr("GAME_TEXT_0960")
+	if charm.is_active():
+		effect = tr("✦ Active charm  ·  %s SP") % InventoryMenuFormat.number(charm.resource_cost)
 	if charm.cooldown_seconds > 0.0:
-		effect += "  ·  %s s cooldown" % InventoryMenuFormat.number(charm.cooldown_seconds)
+		effect += (tr("  ·  %s s cooldown") % InventoryMenuFormat.number(charm.cooldown_seconds))
 	return effect
 
 
@@ -805,30 +804,32 @@ func _item_effect(item: BaseItem) -> String:
 	if item is DualEssencePotion:
 		var dual := item as DualEssencePotion
 		return (
-			"✦ Restores %s HP and %s stamina"
+			tr("GAME_TEXT_0962")
 			% [
 				InventoryMenuFormat.number(dual.heal_amount),
 				InventoryMenuFormat.number(dual.stamina_amount),
 			]
 		)
 	if item is HealingPotion:
-		return "✦ Restores %s HP" % InventoryMenuFormat.number((item as HealingPotion).heal_amount)
+		return (
+			tr("✦ Restores %s HP") % InventoryMenuFormat.number((item as HealingPotion).heal_amount)
+		)
 	if item is StaminaPotion:
 		return (
-			"✦ Restores %s stamina"
+			tr("✦ Restores %s stamina")
 			% InventoryMenuFormat.number((item as StaminaPotion).restore_amount)
 		)
 	if _is_ammunition(item):
-		return "✦ Spent by weapon attacks"
+		return tr("GAME_TEXT_0964")
 	if item.type == GlobalConstants.ItemType.MATERIAL:
-		return "✦ Crafting and forging material"
+		return tr("GAME_TEXT_0959")
 	return ""
 
 
 func _offer_effect(offer: MerchantOffer) -> String:
 	if offer.kind == MerchantOffer.Kind.WEAPON:
 		return (
-			"✦ Stagger %s  ·  Chaos +%s per hit"
+			tr("GAME_TEXT_0965")
 			% [
 				InventoryMenuFormat.number(offer.weapon.stagger_damage),
 				InventoryMenuFormat.number(offer.weapon.chaos_per_hit),
@@ -839,7 +840,7 @@ func _offer_effect(offer: MerchantOffer) -> String:
 
 func _show_gold(balance: int, animate: bool) -> void:
 	_kill_tween(_gold_tween)
-	gold_label.tooltip_text = "%s gold" % InventoryMenuFormat.grouped(balance)
+	gold_label.tooltip_text = (tr("%s gold") % InventoryMenuFormat.grouped(balance))
 	if not animate or not visible:
 		_shown_gold = balance
 		_set_gold_text(balance)

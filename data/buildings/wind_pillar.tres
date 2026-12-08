@@ -14,7 +14,7 @@
 script = ExtResource("building")
 flag = &"built.wind_pillar"
 title = "Gale Pillar"
-benefit = "Opens the southern passage to the Ice checkpoint."
+benefit = "Opens the southern route to the Frostwind Graveyard checkpoint."
 materials = Dictionary[ExtResource("base_item"), int]({
 ExtResource("fireflies_tail"): 10,
 ExtResource("venom_vibe"): 10,

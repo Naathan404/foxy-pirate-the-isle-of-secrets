@@ -14,7 +14,7 @@
 script = ExtResource("building")
 flag = &"built.fire_pillar"
 title = "Ember Pillar"
-benefit = "Opens the northern passage to the Lava checkpoint."
+benefit = "Opens the northern route to the Smithy Mountain checkpoint."
 materials = Dictionary[ExtResource("base_item"), int]({
 ExtResource("flame"): 10,
 ExtResource("crab_claw"): 10,

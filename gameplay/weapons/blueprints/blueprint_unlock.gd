@@ -382,7 +382,7 @@ func _card_stats() -> Array[Dictionary]:
 
 
 func _category_name() -> String:
-	return String(WeaponData.WeaponCategory.keys()[_weapon.category]).capitalize()
+	return tr("WEAPON_CATEGORY_%s" % WeaponData.WeaponCategory.keys()[_weapon.category])
 
 
 func _finish() -> void:

@@ -4,6 +4,7 @@ extends Control
 ## and call-out over Foxy when the bar fills, then a heartbeat glow in the screen corner and a
 ## flaming halo for as long as the skill stays ready. ChaosReadyPrompt decides what "ready" means.
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const UI_FONTS := preload("res://ui/shared/ui_fonts.gd")
 const CORNER_SHADER := preload("res://gameplay/player/hud/chaos_corner_glow.gdshader")
 const HALO_SHADER := preload("res://gameplay/player/hud/chaos_halo.gdshader")
@@ -69,6 +70,12 @@ func _ready() -> void:
 	_halo = _make_rect("Halo", _halo_material)
 	_callout = _make_callout()
 	_rest()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_callout.text = tr(CALLOUT_TEXT)
+		_callout.add_theme_font_override("font", UI_FONTS.callout_font())
 
 
 func _process(delta: float) -> void:
@@ -226,13 +233,13 @@ func _make_rect(node_name: String, rect_material: ShaderMaterial) -> ColorRect:
 func _make_callout() -> Label:
 	var label := Label.new()
 	label.name = "Callout"
-	label.text = CALLOUT_TEXT
+	label.text = TEXT.text(CALLOUT_TEXT)
 	label.size = CALLOUT_SIZE_PIXELS
 	label.pivot_offset = CALLOUT_SIZE_PIXELS * 0.5
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_theme_font_override("font", UI_FONTS.BEAST_CALLOUT)
+	label.add_theme_font_override("font", UI_FONTS.callout_font())
 	label.add_theme_font_size_override("font_size", CALLOUT_FONT_SIZE)
 	label.add_theme_color_override("font_color", CALLOUT_COLOR)
 	label.add_theme_color_override("font_outline_color", CALLOUT_OUTLINE)

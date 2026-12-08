@@ -8,6 +8,6 @@ script = ExtResource("2_script")
 item_id = "boss_diary"
 display_name = "Boss Diary"
 icon = ExtResource("1_icon")
-description = "A diary containing the story and secrets of a boss."
+description = "A journal that reveals a boss's past and secrets."
 type = 3
 opens_note = true

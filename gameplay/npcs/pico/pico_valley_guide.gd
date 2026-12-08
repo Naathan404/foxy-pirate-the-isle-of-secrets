@@ -79,12 +79,7 @@ func _process(delta: float) -> void:
 	_reminder_seconds += delta
 	if _reminder_seconds >= REMINDER_SECONDS:
 		_reminder_seconds = 0.0
-		(
-			_ui
-			. remind(
-				"[action=open_world_map] opens your map, rookie. Take a look, then close it to carry on."
-			)
-		)
+		_ui.remind("PICO_VALLEY_GUIDE_002")
 
 
 func _exit_tree() -> void:
@@ -131,22 +126,12 @@ func _begin() -> void:
 	_pico.face_toward(player.global_position)
 	await _say(
 		[
-			"Still in one piece! Good. Stay on this dry sand; the surf won't wait for a chat.",
-			(
-				"Coral Valley twists around on itself. Press [action=open_world_map] to open your map. "
-				+ "Pick Coral Valley to see the rooms you've explored and their connections."
-			),
-			(
-				"Your marker shows where you are. Use the wheel to zoom and drag to look around. "
-				+ "Press [action=open_world_map] again to fold it away. Go on, try it!"
-			),
+			"PICO_VALLEY_GUIDE_004",
+			"PICO_VALLEY_GUIDE_005",
+			"PICO_VALLEY_GUIDE_006",
 		]
 	)
-	_ui.set_objective(
-		"CHART YOUR COURSE",
-		"Look at Coral Valley, then fold the map away.",
-		"[action=open_world_map] Open / close map"
-	)
+	_ui.set_objective("PICO_VALLEY_GUIDE_007", "PICO_VALLEY_GUIDE_008", "PICO_VALLEY_GUIDE_009")
 	_waiting_for_map = true
 	player.tutorial_active = true
 	player.tutorial_actions = PackedStringArray(["world_map"])
@@ -160,23 +145,17 @@ func _begin() -> void:
 	_ui.set_objective("", "")
 	await _say(
 		[
-			"There. A captain reads the chart before charging into the fog.",
-			"Catch! Three healing potions and one stamina potion. Try to make them last.",
+			"PICO_VALLEY_GUIDE_010",
+			"PICO_VALLEY_GUIDE_011",
 		]
 	)
 	await _give_once(healing_potion, HEALTH_COUNT, HEALTH_GIVEN, OVERFLOW_OFFSET)
 	await _give_once(stamina_potion, STAMINA_COUNT, STAMINA_GIVEN, -OVERFLOW_OFFSET)
 	await _say(
 		[
-			(
-				"Blubberbeard rules these waters, rookie. A captain with a belly like a cargo "
-				+ "hold and a temper to match. Don't let him corner you."
-			),
-			(
-				"Follow the paths, watch the water, and keep your supplies ready. "
-				+ "When you find its lair, don't mistake the silence for safety."
-			),
-			"Onward! I've got a coastline to scout. And you've got a habit of needing rescuing.",
+			"PICO_VALLEY_GUIDE_012",
+			"PICO_VALLEY_GUIDE_013",
+			"PICO_VALLEY_GUIDE_014",
 		]
 	)
 	_manager.set_story_flag(COMPLETED)
@@ -242,7 +221,7 @@ func _give_once(item: Potion, count: int, flag: StringName, offset: Vector3) -> 
 		pickup.quantity = leftover
 		room.add_child(pickup)
 		pickup.global_position = safe_spot.global_position + offset
-		_ui.remind("Pack full? The spare bottles are on the sand beside you.")
+		_ui.remind("PICO_VALLEY_GUIDE_015")
 	_manager.set_story_flag(flag)
 
 

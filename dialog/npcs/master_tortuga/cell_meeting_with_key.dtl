@@ -1,3 +1,3 @@
-master_tortuga: Mind the bars. ...That key. The chief jailer's?
-foxy: He was not using it well.
-master_tortuga: Tortuga. Blubberbeard's captive smith. Open it. Keep your blade up; they'll hear.
+master_tortuga: That key. Took it off the jailer? #id:dialogue_npcs_master_tortuga_cell_meeting_with_key_01
+foxy: He won't be needing it. Let's get you out of there. #id:dialogue_npcs_master_tortuga_cell_meeting_with_key_02
+master_tortuga: Tortuga. Blubberbeard's smith. Against my will. Open it, and be ready. They'll hear. #id:dialogue_npcs_master_tortuga_cell_meeting_with_key_03

@@ -3,6 +3,7 @@ extends PanelContainer
 
 signal expired(entry: Control)
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 @export_range(0.0, 10.0, 0.1) var hold_seconds: float = 2.0
 @export_range(0.0, 5.0, 0.05) var fade_seconds: float = 0.3
 @export var label_format: String = "%s  +%d"
@@ -18,7 +19,7 @@ var _tween: Tween
 
 func show_item(item: BaseItem, quantity: int) -> void:
 	item_id = item.item_id
-	_item_name = item.display_name
+	_item_name = TEXT.text(item.display_name)
 	_icon.texture = item.icon
 	add_quantity(quantity)
 

@@ -3,6 +3,7 @@ extends HBoxContainer
 ## One vital in the campfire sheet: the solid bar is what Foxy has, the breathing pale bar
 ## behind it is what resting restores.
 
+const TEXT := preload("res://ui/localization/game_text.gd")
 const PULSE_SECONDS := 0.9
 const PULSE_LOW_ALPHA := 0.25
 const PULSE_HIGH_ALPHA := 0.6
@@ -24,7 +25,7 @@ func present(current: float, maximum: float) -> void:
 	_value.text = (
 		"%s → %s" % [InventoryMenuFormat.number(current), full_text]
 		if missing
-		else "%s · full" % full_text
+		else TEXT.text("GAME_TEXT_0051") % full_text
 	)
 	if _pulse != null and _pulse.is_valid():
 		_pulse.kill()
