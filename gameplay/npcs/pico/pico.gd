@@ -11,10 +11,19 @@ const SHEET_FRAMES := 2
 const GROUND_ART_BOUNDS := Rect2i(183, 18, 558, 854)
 const WING_ART_BOUNDS := Rect2i(72, 56, 765, 767)
 const FLIGHT_ARC_METERS := 2.8
+## The Wreckwake opening flight, relative to Foxy: Pico enters from the first point, perches at
+## the second, and leaves towards the third, the opposite way she came.
+const ARRIVAL_OFFSET := Vector3(-12.0, 9.0, 5.0)
+const PERCH_OFFSET := Vector3(-2.5, 0.0, -1.8)
+const DEPARTURE_OFFSET := Vector3(12.0, 9.0, -5.0)
+const DEPARTURE_FADE_SECONDS := 0.5
 const FOLLOW_RESPONSE_PER_SECOND := 6.0
 const GROUND_CLEARANCE_METERS := 0.04
 const GROUND_RAY_UP_METERS := 8.0
 const GROUND_RAY_DOWN_METERS := 24.0
+## Radius of the probe that checks a landing spot is clear of props and NPCs.
+const CLEARANCE_RADIUS_METERS := 0.6
+const CLEARANCE_STEPS := 12
 const BREATH_SPEED := 2.6
 const BREATH_SCALE := 0.012
 const TALK_BEATS_PER_SECOND := 6.0
@@ -37,6 +46,7 @@ var _speech_clock := 0.0
 var _speaking := false
 var _airborne := false
 var _flying := false
+var _fading := false
 var _flight: Tween
 var _follow_target: Node3D
 var _follow_offset := Vector3.ZERO
@@ -117,11 +127,12 @@ func follow_in_flight(target: Node3D, offset: Vector3) -> void:
 	_set_airborne(true)
 
 
-func fly_to(destination: Vector3, seconds: float = 1.8) -> void:
+## With `allow_landing` false Pico stays in the air at `destination`, for flying out of sight.
+func fly_to(destination: Vector3, seconds: float = 1.8, allow_landing: bool = true) -> void:
 	_follow_target = null
 	if _flight != null and _flight.is_valid():
 		_flight.kill()
-	var ground := _ground_below(destination)
+	var ground := _ground_below(destination) if allow_landing else {}
 	_can_land = not ground.is_empty()
 	if _can_land:
 		destination.y = ground.position.y + GROUND_CLEARANCE_METERS
@@ -133,6 +144,21 @@ func fly_to(destination: Vector3, seconds: float = 1.8) -> void:
 	_flight = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_flight.tween_method(_fly_step.bind(origin, destination), 0.0, 1.0, seconds)
 	_flight.tween_callback(_finish_flight)
+
+
+## Flies in the way Pico does in the Wreckwake opening and lands beside Foxy. Set `start_airborne`
+## before adding Pico to the tree, then await `landed`.
+func arrive_beside(foxy_position: Vector3, seconds: float) -> void:
+	global_position = foxy_position + ARRIVAL_OFFSET
+	fly_to(find_clear_ground(foxy_position + PERCH_OFFSET, 0.0, 1.0), seconds)
+
+
+## Flies off the opposite way she came in, out of sight, then fades. Await it, then free Pico.
+func depart_from(foxy_position: Vector3, seconds: float) -> void:
+	fly_to(foxy_position + DEPARTURE_OFFSET, seconds, false)
+	await landed
+	fade_out(DEPARTURE_FADE_SECONDS)
+	await get_tree().create_timer(DEPARTURE_FADE_SECONDS).timeout
 
 
 func is_flying() -> bool:
@@ -213,12 +239,22 @@ func _finish_flight() -> void:
 
 
 func _settle_on_ground() -> void:
+	# A deferred landing from _ready must not cancel a flight that has already started.
+	if _flying:
+		return
 	_refresh_ground(global_position)
 	if _has_ground:
 		global_position.y = _ground_point.y + GROUND_CLEARANCE_METERS
 		_set_airborne(false)
 	else:
 		_set_airborne(true)
+
+
+## Fades the bird and its shadow out, so a departure leaves the screen instead of popping out.
+func fade_out(seconds: float) -> void:
+	_fading = true
+	var tween := create_tween()
+	tween.tween_property(_sprite, "modulate:a", 0.0, seconds)
 
 
 func _set_airborne(active: bool) -> void:
@@ -236,6 +272,30 @@ func _ground_below(point: Vector3) -> Dictionary:
 	return get_world_3d().direct_space_state.intersect_ray(query)
 
 
+## A ground point between `min_meters` and `max_meters` from `center` where Pico can stand without
+## sitting on a prop, a wall or an NPC. Falls back to `center` when no spot around it is clear.
+func find_clear_ground(center: Vector3, min_meters: float, max_meters: float) -> Vector3:
+	var space := get_world_3d().direct_space_state
+	var shape := SphereShape3D.new()
+	shape.radius = CLEARANCE_RADIUS_METERS
+	var mid := (min_meters + max_meters) * 0.5
+	for ring: float in [mid, min_meters, max_meters]:
+		for step: int in CLEARANCE_STEPS:
+			var angle := TAU * float(step) / float(CLEARANCE_STEPS)
+			var candidate := center + Vector3(cos(angle), 0.0, sin(angle)) * ring
+			var ground := _ground_below(candidate)
+			if ground.is_empty():
+				continue
+			var query := PhysicsShapeQueryParameters3D.new()
+			query.shape = shape
+			query.transform = Transform3D(Basis(), ground.position + Vector3.UP * CLEARANCE_RADIUS_METERS)
+			query.collision_mask = 0xFFFFFFFF
+			query.exclude = [_body.get_rid()]
+			if space.intersect_shape(query, 1).is_empty():
+				return ground.position
+	return center
+
+
 func _refresh_ground(point: Vector3) -> void:
 	var ground := _ground_below(point)
 	_has_ground = not ground.is_empty()
@@ -244,7 +304,7 @@ func _refresh_ground(point: Vector3) -> void:
 
 
 func _update_shadow() -> void:
-	_shadow.visible = _has_ground
+	_shadow.visible = _has_ground and not _fading
 	if not _has_ground:
 		return
 	_shadow.global_position = _ground_point + Vector3.UP * SHADOW_LIFT_METERS
