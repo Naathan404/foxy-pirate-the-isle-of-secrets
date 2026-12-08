@@ -441,7 +441,8 @@ func _begin_close() -> void:
 
 func _finish_closing() -> void:
 	# Pico's trade comment only follows the first-visit gift, never the bare greeting.
-	if _first_visit and _gift_given_this_visit and is_instance_valid(_active_interactor) and not _active_interactor.dead:
+	var player_present := is_instance_valid(_active_interactor) and not _active_interactor.dead
+	if _first_visit and _gift_given_this_visit and player_present:
 		if _equip_guide != null and is_instance_valid(_equip_guide):
 			_trade_cue_waiting = true
 		else:

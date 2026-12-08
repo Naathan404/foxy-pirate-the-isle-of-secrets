@@ -104,7 +104,9 @@ func _begin() -> void:
 	await get_tree().create_timer(SETTLE_SECONDS, false).timeout
 	await _fly_in()
 	# The pickup greeting leads straight into the explanation below.
-	await _say(PackedStringArray(["PICO_CHARM_GUIDE_005", "FOXY_TIDE_PICKUP_002", "PICO_TIDE_PICKUP_003"]))
+	await _say(
+		PackedStringArray(["PICO_CHARM_GUIDE_005", "FOXY_TIDE_PICKUP_002", "PICO_TIDE_PICKUP_003"])
+	)
 	_equip_charm()
 	await _explain_grapple()
 	# Without the Charm on a key the post can never be hooked and the lesson would not end.
