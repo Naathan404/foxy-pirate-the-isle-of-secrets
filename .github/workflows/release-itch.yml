@@ -143,11 +143,12 @@ jobs:
             sed -i 's|^buses/default_bus_layout=.*|buses/default_bus_layout="res://default_bus_layout.tres"|' project.godot
             timeout "$limit" godot --headless --path . "$@" 2>&1 | tee "$RUNNER_TEMP/godot.log"
             # Ignored: debugger shutdown noise
-            # (https://github.com/godotengine/godot/issues/117243) and the
-            # leak summary the headless editor prints when it exits after export.
+            # (https://github.com/godotengine/godot/issues/117243), and what the headless editor
+            # prints while exiting after export: its leak summary and a dialog opened twice.
             if grep -E 'SCRIPT ERROR:|ERROR:' "$RUNNER_TEMP/godot.log" \
               | grep -Ev '^ERROR: Plugin is not attached to debugger\.$' \
-              | grep -Ev '^ERROR: [0-9]+ (RID allocations of type .* were leaked|resources still in use) at exit'; then
+              | grep -Ev '^ERROR: [0-9]+ (RID allocations of type .* were leaked|resources still in use) at exit' \
+              | grep -Ev '^ERROR: Attempting to parent and popup a dialog that already has a parent\.'; then
               echo "::error::Godot reported an error; see the log above."
               exit 1
             fi
