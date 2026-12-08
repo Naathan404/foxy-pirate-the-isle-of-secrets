@@ -2769,5 +2769,11 @@ messages = {
 [&"", &"DEBUG_ROOM_TRAVEL"]: [&"Room teleport"],
 [&"", &"DEBUG_ROOM_TELEPORT"]: [&"Teleport to selected room"],
 [&"", &"DEBUG_ROOM_EMPTY"]: [&"This area has no rooms on the map yet."],
-[&"", &"DEBUG_ROOM_TRAVEL_FAILED"]: [&"Couldn't start travel. Try again after the current transition."]
+[&"", &"DEBUG_ROOM_TRAVEL_FAILED"]: [&"Couldn't start travel. Try again after the current transition."],
+[&"", &"INVENTORY_SHOW_BLUEPRINTS"]: [&"Blueprints"],
+[&"", &"INVENTORY_SHOW_WEAPONS"]: [&"Owned weapons"],
+[&"", &"INVENTORY_BLUEPRINT_MATERIALS"]: [&"Materials · Have / Need"],
+[&"", &"INVENTORY_BLUEPRINT_LOCATION"]: [&"Craft this weapon at Tortuga's forge."],
+[&"", &"INVENTORY_BLUEPRINT_COUNT"]: [&"Unlocked blueprints / crafting recipes"],
+[&"", &"INVENTORY_BLUEPRINT_EMPTY"]: [&"No blueprints yet. Find them while exploring to learn new weapon recipes."]
 }

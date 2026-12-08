@@ -2769,6 +2769,12 @@ messages = {
 [&"", &"DEBUG_ROOM_TRAVEL"]: [&"Dịch chuyển phòng"],
 [&"", &"DEBUG_ROOM_TELEPORT"]: [&"Dịch chuyển tới phòng đã chọn"],
 [&"", &"DEBUG_ROOM_EMPTY"]: [&"Khu vực này chưa có phòng trên bản đồ."],
-[&"", &"DEBUG_ROOM_TRAVEL_FAILED"]: [&"Chưa thể chuyển phòng. Hãy thử lại khi lần chuyển hiện tại kết thúc."]
+[&"", &"DEBUG_ROOM_TRAVEL_FAILED"]: [&"Chưa thể chuyển phòng. Hãy thử lại khi lần chuyển hiện tại kết thúc."],
+[&"", &"INVENTORY_SHOW_BLUEPRINTS"]: [&"Bản thiết kế"],
+[&"", &"INVENTORY_SHOW_WEAPONS"]: [&"Vũ khí đang có"],
+[&"", &"INVENTORY_BLUEPRINT_MATERIALS"]: [&"Nguyên liệu · Có / Cần"],
+[&"", &"INVENTORY_BLUEPRINT_LOCATION"]: [&"Chế tạo vũ khí này tại lò rèn của Tortuga."],
+[&"", &"INVENTORY_BLUEPRINT_COUNT"]: [&"Bản thiết kế đã mở / tổng số công thức"],
+[&"", &"INVENTORY_BLUEPRINT_EMPTY"]: [&"Bạn chưa có bản thiết kế nào. Hãy tìm thêm khi khám phá để học cách chế tạo vũ khí mới."]
 }
 locale = "vi"

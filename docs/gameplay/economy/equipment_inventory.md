@@ -88,6 +88,14 @@ Asset tự tạo để bù phần còn thiếu, đều suy ra từ art có sẵn
 
 ## Tab Weapon
 
+- Hai bộ lọc **Vũ khí / Weapon** và **Bản thiết kế / Blueprints** dùng cùng chip icon và
+  dải đỏ đánh dấu lựa chọn như tab Bùa. Chọn một mục để xem trang bị hoặc công thức đã mở;
+  bấm lại mục đang chọn giữ nguyên lựa chọn. Bản thiết kế vẫn xem được sau khi đã chế tạo
+  và không chiếm ô túi.
+- Chọn công thức để xem vũ khí, kỹ năng và icon nguyên liệu với số **Có / Cần**, dấu đủ/thiếu.
+  Nguyên liệu đọc từ `tortuga_catalog.tres`, áp dụng giảm giá khi lò rèn đã xây như quầy Tortuga;
+  cập nhật khi túi hoặc cờ công trình thay đổi. Đây là phần xem nguyên liệu, không thu tiền,
+  chế tạo hay trang bị vũ khí từ bản xem trước. Phí vàng được báo tại quầy chế tạo của Tortuga.
 - Danh sách lấy từ `WeaponController.get_owned_weapons()`, nhận diện theo instance. Bộ đếm là số vũ khí sở hữu / số mục trong collection. UI không cấp vũ khí, không đổi forge, blueprint vẫn độc lập.
 - Cột trái giới thiệu vũ khí đang chọn; dòng loại ghi thêm "Equipped" nếu đang trang bị. Ô có mỏ neo trong lưới là vũ khí đang trang bị, khung kem là vũ khí đang chọn.
 - Chỉ số tính từ đòn thường kèm forge: Damage, Attack Speed, Crit Rate, Crit Damage, Chaos Gain, Range, Knockback, Stagger. Khi vũ khí đang chọn chưa trang bị, mỗi chỉ số khác vũ khí đang trang bị hiện ▲/▼ kèm mức chênh (mọi chỉ số đều càng cao càng tốt); tooltip ghi rõ so với vũ khí nào. Mỗi chỉ số forge khác mặc định có một dòng (▲ lợi, ▼ bất lợi). Panel Weapon Skill đọc `secondary_attack` (phím, thời gian giữ, cooldown, SP, đạn).
