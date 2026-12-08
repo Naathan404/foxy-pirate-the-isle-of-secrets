@@ -38,7 +38,6 @@ func _get_or_create_mark(enemy: EnemyBase) -> SkullCrackerMark:
 		return mark
 	mark = MARK_SCENE.instantiate() as SkullCrackerMark
 	mark.configure(
-		enemy,
 		actor,
 		definition.get_param_int(&"hit_threshold"),
 		definition.get_param_float(&"stack_timeout_seconds")

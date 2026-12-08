@@ -1,51 +1,11 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://gameplay/charms/passive/skull_cracker_mark.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/sprites/charms/skull_cracker.png" id="2"]
-[ext_resource type="Font" path="res://dialog/ui/dialogue_body_font.tres" id="3"]
+[ext_resource type="PackedScene" path="res://gameplay/charms/passive/charm_target_mark.tscn" id="1"]
+[ext_resource type="Script" path="res://gameplay/charms/passive/skull_cracker_mark.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/charms/skull_cracker.png" id="3"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mark"]
-bg_color = Color(0.10, 0.07, 0.09, 0.95)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.65, 0.43, 0.26, 1)
-corner_radius_top_left = 7
-corner_radius_top_right = 7
-corner_radius_bottom_right = 7
-corner_radius_bottom_left = 7
+[node name="SkullCrackerMark" instance=ExtResource("1")]
+script = ExtResource("2")
 
-[node name="SkullCrackerMark" type="Panel"]
-visible = false
-z_index = 11
-offset_right = 51.0
-offset_bottom = 24.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_mark")
-script = ExtResource("1")
-
-[node name="Icon" type="TextureRect" parent="."]
-offset_left = 3.0
-offset_top = 2.0
-offset_right = 23.0
-offset_bottom = 22.0
-mouse_filter = 2
-texture = ExtResource("2")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Count" type="Label" parent="."]
-offset_left = 23.0
-offset_right = 49.0
-offset_bottom = 24.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.93, 0.77, 1)
-theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 16
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Expiry" type="Timer" parent="."]
-process_callback = 0
-one_shot = true
+[node name="Icon" parent="." index="0"]
+texture = ExtResource("3")

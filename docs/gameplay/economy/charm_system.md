@@ -516,6 +516,10 @@ của Foxy trên mục tiêu đã có dấu làm mới thời hạn 5 giây. D�
 hết hạn hoặc mục tiêu chết. Tháo bùa, chết và đổi phòng dọn trạng thái theo vòng đời
 runtime. Snapshot giữ quyền sở hữu và loadout.
 
+Mắt Diều Hâu hiện dấu hình mắt và số giây còn lại cạnh mục tiêu. Dấu biến mất khi
+hết 4 giây, đòn đánh đủ tầm kích hoạt sát thương cộng thêm hoặc mục tiêu bị hạ.
+Khi cùng trang bị hai bùa, Mắt Diều Hâu nằm bên trái và Toái Cốt nằm bên phải mục tiêu.
+
 Lớp phản hồi vẽ trên toàn HUD (`z_index = 20`). Ô đang kích hoạt được nâng lên trong lúc punch,
 nên nhãn và icon phồng không bị các ô bên cạnh che. Các thông số chỉnh trong nhóm Icon, Ring,
 Word và Rejection của scene. Tween dùng thời gian thực để vẫn rõ trong hitstop; các sự kiện
