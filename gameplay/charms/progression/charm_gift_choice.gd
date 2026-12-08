@@ -31,7 +31,7 @@ const FIT_SCALE := 0.8
 ## Space above the card for the crest that rises over its top edge.
 const CREST_ROOM_PIXELS := 130.0
 const SLOT_HEIGHT_PIXELS := 600.0
-const ICON_SIZE_PIXELS := 92.0
+const ICON_SIZE_PIXELS := 118.0
 const HEADING_ROOM_PIXELS := 90.0
 const BROWSE_HINT_FONT_SIZE := 20
 const BROWSE_HINT_BOTTOM_PIXELS := 40.0
@@ -168,8 +168,9 @@ func _add_slot(row: HBoxContainer, index: int) -> void:
 	card.set_prompt_visible(false)
 	var icon := TextureRect.new()
 	icon.texture = charm.sprite
-	icon.size = Vector2.ONE * ICON_SIZE_PIXELS
+	# Expand mode first: otherwise the texture's own size clamps the size set below.
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.size = Vector2.ONE * ICON_SIZE_PIXELS
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	icon.position = (card.position + card.get_crest_rect().get_center() - icon.size / 2.0)

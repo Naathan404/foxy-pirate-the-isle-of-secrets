@@ -24,6 +24,7 @@ const CHARM_HEARD_FLAGS := [
 	&"pico_charm_arrow_heard",
 	&"pico_charm_kraken_heard",
 ]
+const BUSY_POLL_SECONDS := 0.2
 const SILAS_MEETING_FLAG := &"pico_p05a_heard"
 ## Foxy stays in the room from the first meeting with Silas until Pico's trade comment is over.
 const SILAS_HOLD_FLAGS := [&"pico_p05a_heard", &"pico_p05b_heard"]
@@ -198,14 +199,12 @@ func _play(
 	travel_hold: Node,
 	after_dialogue: Callable
 ) -> void:
-	if not allow_movement:
-		_locked_player = player
-		player.hold_for_dialogue()
-		player.blocked = true
 	var pico: Node3D
+	var was_waiting := false
 	if is_instance_valid(_waiting_scene) and _waiting_scene.get_parent() == room:
 		# Pico has been waiting beside Foxy since the greeting; she only flies back in to talk.
 		_active = _waiting_scene
+		was_waiting = true
 		pico = _waiting_pico
 		if is_instance_valid(_waiting_ui):
 			_waiting_ui.queue_free()
@@ -221,6 +220,11 @@ func _play(
 	_waiting_ui = null
 	if is_instance_valid(travel_hold):
 		travel_hold.reparent(_active)
+	else:
+		# Every Pico talk keeps the room closed while it lasts, so Foxy cannot walk off the path.
+		travel_hold = Node.new()
+		_active.add_child(travel_hold)
+		travel_hold.add_to_group(_session.ROOM_TRAVEL_HOLD_GROUP)
 	var ui := (load(UI_PATH) as GDScript).new() as CanvasLayer
 	ui.starts_with_closed_eyes = false
 	_active.add_child(ui)
@@ -232,11 +236,22 @@ func _play(
 		_on_dialogue_finished.bind(flag, pico, ui, travel_hold, after_dialogue), CONNECT_ONE_SHOT
 	)
 	# Like the opening: Pico lands beside Foxy first, then speaks.
-	pico.arrive_beside(player.global_position, FLIGHT_SECONDS)
+	if was_waiting:
+		pico.fly_beside(player.global_position, FLIGHT_SECONDS)
+	else:
+		pico.arrive_beside(player.global_position, FLIGHT_SECONDS)
 	await pico.landed
 	if not is_instance_valid(ui):
 		return
+	# Foxy may have started talking to someone or opened a menu while Pico flew in: wait for her.
+	await _wait_until_player_free(player)
+	if not is_instance_valid(ui):
+		return
 	pico.face_toward(player.global_position)
+	if not allow_movement:
+		_locked_player = player
+		player.hold_for_dialogue()
+		player.blocked = true
 	ui.say(_resolve_lines(flag, lines), false, allow_movement)
 
 
@@ -324,3 +339,21 @@ func _discard_hold(hold: Variant) -> void:
 	if is_instance_valid(hold):
 		hold.remove_from_group(_session.ROOM_TRAVEL_HOLD_GROUP)
 		hold.queue_free()
+
+
+## Pico talks only once nobody else holds Foxy: another dialogue, a shop or any other menu.
+func _wait_until_player_free(player: Player) -> void:
+	while _player_busy(player):
+		await get_tree().create_timer(BUSY_POLL_SECONDS, true).timeout
+
+
+func _player_busy(player: Player) -> bool:
+	if not is_instance_valid(player) or player.dead:
+		return false
+	var dialogic := get_node_or_null("/root/Dialogic")
+	return (
+		player.is_gameplay_input_blocked()
+		or _session.state != _session.State.PLAYING
+		or get_tree().paused
+		or (dialogic != null and dialogic.get("current_timeline") != null)
+	)
