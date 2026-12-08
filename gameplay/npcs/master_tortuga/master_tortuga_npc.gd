@@ -12,15 +12,23 @@ const FIRST_FORGE_FAREWELL := "res://dialog/npcs/master_tortuga/forge_farewell.d
 ## The first talk at the hub, after he has moved there.
 const HUB_MET_FLAG := &"tortuga_met_at_hub"
 const HUB_WELCOME_TIMELINE := "res://dialog/npcs/master_tortuga/hub_welcome.dtl"
-const CAPTAIN_ID := &"captain_blubberbeard"
-const CAPTAIN_TALK_FLAG := &"tortuga_heard_captain_fall"
-## Said once, on the first visit after Captain Blubberbeard has fallen.
-const CAPTAIN_FALLEN_TIMELINE := "res://dialog/npcs/master_tortuga/captain_fallen.dtl"
-## Later visits take turns between the shop greeting and these.
-const SMALL_TALK_TIMELINES: Array[String] = [
-	"res://dialog/npcs/master_tortuga/greeting_flaw.dtl",
-	"res://dialog/npcs/master_tortuga/greeting_legend.dtl",
-	"res://dialog/npcs/master_tortuga/greeting_sleep.dtl",
+const FORGE_DIALOGUE_DIR := "res://dialog/npcs/master_tortuga/"
+const RETURNING_GREETINGS: Array[String] = [
+	FORGE_DIALOGUE_DIR + "greeting_blade.dtl",
+	FORGE_DIALOGUE_DIR + "greeting_perfection.dtl",
+	FORGE_DIALOGUE_DIR + "greeting_past.dtl",
+	FORGE_DIALOGUE_DIR + "greeting_mist.dtl",
+	FORGE_DIALOGUE_DIR + "greeting_wish.dtl",
+	FORGE_DIALOGUE_DIR + "greeting_prison.dtl",
+	FORGE_DIALOGUE_DIR + "greeting_monsters.dtl",
+	FORGE_DIALOGUE_DIR + "greeting_memory.dtl",
+	FORGE_DIALOGUE_DIR + "greeting_rest.dtl",
+	FORGE_DIALOGUE_DIR + "greeting_work.dtl",
+]
+const FAREWELL_REST := FORGE_DIALOGUE_DIR + "farewell_rest.dtl"
+const AFTER_WORK_FAREWELLS: Array[String] = [
+	FORGE_DIALOGUE_DIR + "farewell_quality.dtl",
+	FORGE_DIALOGUE_DIR + "farewell_unfinished.dtl",
 ]
 
 @export var data: NpcData
@@ -34,11 +42,11 @@ const SMALL_TALK_TIMELINES: Array[String] = [
 
 var _active_interactor: Player
 var _just_forged_first := false
-var _telling_captain := false
-var _visits := 0
 var _is_farewell_dialogue := false
 var _presentation := Presentation.FORGING
 var _exiting_tree := false
+var _last_greeting := ""
+var _last_farewell := ""
 
 @onready var spine_visual: TortugaSpineVisual = $Visual
 @onready var forge_panel: TortugaPanel = $TortugaPanel
@@ -82,9 +90,10 @@ func _get_dialogue_preload_paths() -> Array[String]:
 		FIRST_MEETING_TIMELINE,
 		FIRST_FORGE_FAREWELL,
 		HUB_WELCOME_TIMELINE,
-		CAPTAIN_FALLEN_TIMELINE,
+		FAREWELL_REST,
 	]
-	paths.append_array(SMALL_TALK_TIMELINES)
+	paths.append_array(RETURNING_GREETINGS)
+	paths.append_array(AFTER_WORK_FAREWELLS)
 	return paths
 
 
@@ -146,9 +155,6 @@ func _on_dialogue_finished(interactor: Player) -> void:
 		return
 	if requires_recruitment:
 		GameManager.set_story_flag(HUB_MET_FLAG)
-	if _telling_captain:
-		_telling_captain = false
-		GameManager.set_story_flag(CAPTAIN_TALK_FLAG)
 	_active_interactor = interactor
 	interaction_area.set_interaction_enabled(false)
 	_open_panel.call_deferred(interactor)
@@ -159,19 +165,29 @@ func _greeting_timeline() -> String:
 		return FIRST_MEETING_TIMELINE
 	if requires_recruitment and not GameManager.has_story_flag(HUB_MET_FLAG):
 		return HUB_WELCOME_TIMELINE
-	_telling_captain = _owes_captain_talk()
-	if _telling_captain:
-		return CAPTAIN_FALLEN_TIMELINE
-	var pool: Array[String] = [data.dialogue_timeline]
-	pool.append_array(SMALL_TALK_TIMELINES)
-	_visits += 1
-	return pool[(_visits - 1) % pool.size()]
+	var choices := RETURNING_GREETINGS.duplicate()
+	if not data.dialogue_timeline.is_empty():
+		choices.append(data.dialogue_timeline)
+	_last_greeting = _pick_dialogue(choices, _last_greeting)
+	return _last_greeting
 
 
-func _owes_captain_talk() -> bool:
-	if GameManager.has_story_flag(CAPTAIN_TALK_FLAG):
-		return false
-	return bool(GameManager.boss_encounters.get(CAPTAIN_ID, {}).get("defeated", false))
+func _farewell_timeline() -> String:
+	if _just_forged_first:
+		return FIRST_FORGE_FAREWELL
+	var choices: Array[String] = [FAREWELL_REST]
+	if not farewell_timeline.is_empty():
+		choices.append(farewell_timeline)
+	if forge_panel.completed_work_this_visit:
+		choices.append_array(AFTER_WORK_FAREWELLS)
+	_last_farewell = _pick_dialogue(choices, _last_farewell)
+	return _last_farewell
+
+
+func _pick_dialogue(choices: Array[String], previous: String) -> String:
+	if choices.size() > 1:
+		choices.erase(previous)
+	return choices.pick_random()
 
 
 func _owes_first_forge() -> bool:
@@ -201,7 +217,7 @@ func _on_panel_closed() -> void:
 		return
 	interaction_area.set_interaction_enabled(false)
 	_is_farewell_dialogue = true
-	var farewell := FIRST_FORGE_FAREWELL if _just_forged_first else farewell_timeline
+	var farewell := _farewell_timeline()
 	_just_forged_first = false
 	if not _start_dialogue(_active_interactor, farewell):
 		_begin_return_to_forge()

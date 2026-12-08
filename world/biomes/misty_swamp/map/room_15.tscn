@@ -1,0 +1,312 @@
+[gd_scene format=3 uid="uid://b1hjkqd22vejd"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/base_scenes/base_large_room.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_sync_pillar.tscn" id="7_g5a1w"]
+[ext_resource type="Script" uid="uid://df0h651y0rbki" path="res://world/gimmick/progression/exit_seal.gd" id="exit_seal"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_large.tscn" id="forest_melaleuca_large"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_medium.tscn" id="forest_melaleuca_medium"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_small.tscn" id="forest_melaleuca_small"]
+[ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/wetland_set/misty_swamp_wetland_large_10.tres" id="ground_variant"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/swamp_fern.tscn" id="harvest_fern"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/lumnitzera_tree.tscn" id="harvest_lumnitzera"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/stone.tscn" id="harvest_stone"]
+[ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_sustain_pillar.tscn" id="sustain"]
+
+[node name="room_15" unique_id=244464824 instance=ExtResource("1_base")]
+editor_description = "15 — Cầu Rễ Đứt | Quiz"
+open_exits = 6
+right_destination_scene = "res://world/biomes/misty_swamp/map/room_31.tscn"
+down_destination_scene = "res://world/biomes/misty_swamp/map/room_08.tscn"
+
+[node name="DownPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="0" unique_id=872527392]
+transform = Transform3D(-2, 0, -3.019916e-07, 0, 2, 0, 3.019916e-07, 0, -2, 1.466981, 0.06355, 31.356865)
+visible = false
+
+[node name="CollisionShape3D" parent="Exits/DownPath/StaticBody3D" parent_id_path=PackedInt32Array(872527392, 2124921856) index="0" unique_id=1059153531]
+disabled = true
+
+[node name="CollisionShape3D2" parent="Exits/DownPath/StaticBody3D" parent_id_path=PackedInt32Array(872527392, 2124921856) index="1" unique_id=2046027508]
+disabled = true
+
+[node name="SceneChangeTrigger" parent="Exits/DownPath" index="2" unique_id=219025603]
+monitoring = false
+destination_scene = "res://world/biomes/misty_swamp/map/room_08.tscn"
+enabled = false
+
+[node name="CollisionShape3D" parent="Exits/DownPath/SceneChangeTrigger" index="0" unique_id=482012259]
+disabled = true
+
+[node name="UpPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="1" unique_id=505451922]
+visible = false
+
+[node name="CollisionShape3D" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="0" unique_id=1059153531]
+disabled = true
+
+[node name="CollisionShape3D2" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="1" unique_id=2046027508]
+disabled = true
+
+[node name="SceneChangeTrigger" parent="Exits/UpPath" index="2" unique_id=219025603]
+monitoring = false
+enabled = false
+
+[node name="CollisionShape3D" parent="Exits/UpPath/SceneChangeTrigger" index="0" unique_id=482012259]
+disabled = true
+
+[node name="SceneChangeTrigger" parent="Exits/RightPath" parent_id_path=PackedInt32Array(1048204863) index="2" unique_id=219025603]
+destination_scene = "res://world/biomes/misty_swamp/map/room_31.tscn"
+
+[node name="LeftPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="3" unique_id=192273160]
+visible = false
+
+[node name="CollisionShape3D" parent="Exits/LeftPath/StaticBody3D" parent_id_path=PackedInt32Array(192273160, 2124921856) index="0" unique_id=1059153531]
+disabled = true
+
+[node name="CollisionShape3D2" parent="Exits/LeftPath/StaticBody3D" parent_id_path=PackedInt32Array(192273160, 2124921856) index="1" unique_id=2046027508]
+disabled = true
+
+[node name="SceneChangeTrigger" parent="Exits/LeftPath" index="2" unique_id=219025603]
+monitoring = false
+enabled = false
+
+[node name="CollisionShape3D" parent="Exits/LeftPath/SceneChangeTrigger" index="0" unique_id=482012259]
+disabled = true
+
+[node name="Sprite3D" parent="Environment/BaseGround" parent_id_path=PackedInt32Array(858705461) index="0" unique_id=516185212]
+material_override = ExtResource("ground_variant")
+
+[node name="ShallowWater" parent="." index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2941122, 0)
+water_cell_runs = PackedInt32Array(-83, 36, 37, -83, 40, 40, -82, 34, 34, -82, 36, 39, -81, 34, 42, -80, 30, 31, -80, 33, 43, -79, 27, 27, -79, 29, 29, -79, 31, 44, -78, 29, 44, -77, 29, 45, -76, 29, 46, -75, 27, 44, -75, 46, 46, -74, 27, 43, -74, 45, 46, -73, 8, 9, -73, 25, 44, -72, 9, 10, -72, 14, 15, -72, 23, 23, -72, 25, 42, -72, 44, 44, -71, 6, 13, -71, 19, 21, -71, 24, 42, -71, 44, 44, -70, 5, 43, -69, 4, 41, -68, 2, 3, -68, 5, 42, -67, 3, 42, -66, 2, 42, -65, 1, 1, -65, 3, 43, -64, -27, -27, -64, 0, 44, -63, 0, 43, -62, -32, -31, -62, -29, -24, -62, -2, 43, -61, -31, -21, -61, -9, -9, -61, -2, -2, -61, 0, 44, -60, -34, -34, -60, -32, -20, -60, -6, -6, -60, -4, 45, -59, -33, -18, -59, -15, -14, -59, -11, -9, -59, -6, -6, -59, -4, 46, -58, -35, -12, -58, -10, 47, -57, -37, -37, -57, -35, 47, -56, -36, 42, -56, 44, 45, -56, 47, 48, -55, -36, 40, -55, 44, 45, -54, -38, 22, -54, 28, 44, -53, -37, 14, -53, 17, 19, -53, 26, 26, -53, 29, 41, -52, -40, -40, -52, -37, 16, -52, 30, 38, -52, 41, 42, -51, -37, 11, -51, 31, 35, -51, 38, 38, -50, -39, 13, -50, 30, 30, -50, 33, 33, -50, 36, 37, -49, -40, -40, -49, -38, 11, -49, 32, 33, -49, 35, 35, -48, -40, -40, -48, -38, 12, -47, -37, -37, -47, -34, 11, -46, -33, 11, -45, -29, 10, -44, -35, -35, -44, -31, 10, -43, -31, -31, -43, -29, -28, -43, -26, 11, -42, -27, -10, -42, -3, -3, -42, -1, 9, -42, 11, 11, -41, -27, -12, -41, -10, -9, -41, -2, 0, -41, 2, 8, -41, 10, 10, -40, -68, -68, -40, -25, -13, -40, 0, 2, -40, 8, 9, -39, -68, -67, -39, -65, -65, -39, -26, -14, -39, 3, 8, -38, -70, -64, -38, -26, -26, -38, -24, -15, -37, -72, -64, -37, -26, -16, -37, -14, -14, -36, -74, -64, -36, -27, -27, -36, -25, -16, -35, -74, -64, -35, -27, -26, -35, -24, -17, -35, -15, -15, -34, -74, -64, -34, -25, -25, -34, -23, -19, -34, -17, -16, -33, -75, -64, -33, -27, -27, -33, -25, -24, -33, -22, -18, -32, -74, -63, -32, -25, -24, -32, -22, -20, -31, -75, -62, -30, -74, -60, -29, -75, -60, -28, -75, -58, -28, -53, -53, -28, 59, 59, -27, -74, -52, -27, -50, -50, -27, -48, -47, -27, 55, 55, -27, 57, 57, -27, 59, 59, -27, 61, 61, -26, -74, -48, -26, -46, -46, -26, 55, 63, -26, 66, 66, -26, 69, 69, -25, -74, -46, -25, 53, 65, -25, 67, 67, -24, -74, -45, -24, 51, 68, -23, -74, -44, -23, -41, -41, -23, 44, 44, -23, 47, 47, -23, 49, 69, -22, -74, -41, -22, 46, 68, -21, -75, -41, -21, 47, 70, -20, -77, -37, -20, 45, 69, -19, -77, -38, -19, 44, 70, -18, -77, -36, -18, 44, 70, -17, -77, -36, -17, 43, 70, -16, -77, -36, -16, 43, 69, -15, -77, -40, -15, -38, -37, -15, 44, 69, -14, -77, -39, -14, -37, -36, -14, 44, 68, -13, -77, -41, -13, -39, -39, -13, 42, 42, -13, 44, 69, -12, -77, -42, -12, 44, 69, -11, -77, -45, -11, -43, -42, -11, 45, 67, -10, -77, -44, -10, 45, 68, -9, -77, -45, -9, 44, 67, -8, -77, -46, -8, -44, -44, -8, 45, 67, -8, 69, 69, -7, -77, -45, -7, 45, 68, -6, -77, -45, -6, 45, 68, -5, -76, -47, -5, 44, 69, -4, -77, -76, -4, -74, -47, -4, 43, 70, -3, -77, -46, -3, -2, 0, -3, 44, 69, -2, -74, -46, -2, 41, 70, -1, -76, -76, -1, -74, -45, -1, -6, -5, -1, -3, 5, -1, 41, 70, 0, -76, -44, 0, -5, 5, 0, 38, 38, 0, 40, 70, 1, -76, -47, 1, -45, -45, 1, -6, 6, 1, 38, 39, 1, 41, 70, 2, -76, -56, 2, -53, -53, 2, -47, -45, 2, -7, 7, 2, 39, 70, 3, -76, -54, 3, -48, -48, 3, -9, 9, 3, 11, 11, 3, 36, 70, 4, -77, -62, 4, -60, -59, 4, -57, -57, 4, -10, -9, 4, -6, 11, 4, 37, 70, 5, -77, -60, 5, -9, 13, 5, 37, 70, 6, -77, -61, 6, -8, -8, 6, -6, 15, 6, 35, 70, 7, -77, -62, 7, -6, 16, 7, 35, 70, 8, -77, -63, 8, -8, -6, 8, -4, 16, 8, 36, 70, 9, -75, -63, 9, -6, -6, 9, -4, -4, 9, -2, 18, 9, 34, 70, 10, -76, -76, 10, -71, -64, 10, -3, 19, 10, 29, 29, 10, 31, 31, 10, 33, 33, 10, 35, 70, 11, -71, -71, 11, -69, -65, 11, -4, 20, 11, 26, 26, 11, 31, 70, 12, -72, -67, 12, -64, -64, 12, -2, 21, 12, 26, 28, 12, 32, 70, 13, -66, -65, 13, -1, 23, 13, 26, 26, 13, 29, 70, 14, -69, -68, 14, -2, 70, 15, -2, -2, 15, 0, 70, 16, 0, 70, 17, 0, 76, 18, -1, 75, 19, -2, -2, 19, 0, 76, 20, -3, -3, 20, -1, 74, 20, 76, 76, 21, -3, 75, 22, -4, -2, 22, 0, 76, 23, -3, 76, 24, -6, 76, 25, -6, 76, 26, -10, -10, 26, -7, 65, 26, 68, 68, 26, 70, 76, 27, -16, -12, 27, -9, 62, 27, 64, 64, 27, 66, 66, 27, 71, 76, 28, -21, -21, 28, -19, -17, 28, -15, 63, 29, -20, -16, 29, -14, 60, 29, 62, 63, 30, -24, 59, 30, 61, 61, 31, -26, 58, 31, 60, 60, 32, -26, 58, 33, -27, 57, 33, 59, 59, 34, -27, 56, 34, 58, 58, 35, -55, -55, 35, -27, 57, 36, -56, -56, 36, -30, -30, 36, -27, 57, 37, -58, -53, 37, -28, 57, 38, -57, -52, 38, -28, 56, 39, -59, -51, 39, -27, 55, 39, 57, 58, 40, -59, -52, 40, -50, -50, 40, -26, 59, 41, -61, -51, 41, -27, 60, 42, -61, -52, 42, -26, -26, 42, -24, -23, 42, -21, 59, 43, -63, -52, 43, -22, 60, 44, -68, -68, 44, -64, -52, 44, -21, 60, 45, -68, -52, 45, -22, -22, 45, -20, 61, 46, -70, -54, 46, -52, -52, 46, -20, 63, 47, -70, -53, 47, -20, 62, 47, 64, 64, 48, -71, -53, 48, -19, -17, 48, -15, 63, 49, -71, -55, 49, -17, 65, 50, -71, -65, 50, -63, -56, 50, -54, -54, 50, -15, -15, 50, -13, 66, 51, -69, -66, 51, -64, -55, 51, -15, -12, 51, -10, -9, 51, -6, 69, 52, -70, -70, 52, -61, -55, 52, -5, 68, 53, -62, -56, 53, -2, 68, 53, 70, 70, 54, -60, -55, 54, 0, 70, 55, -61, -56, 55, -2, -1, 55, 2, 70, 56, -62, -62, 56, -60, -55, 56, -1, 72, 57, -61, -61, 57, -58, -58, 57, -56, -56, 57, -1, -1, 57, 1, 71, 58, -60, -57, 58, -1, 71, 59, 1, 70, 60, -1, -1, 60, 1, 69, 61, 2, 69, 62, -1, 67, 63, 0, 1, 63, 3, 66, 64, 0, 65, 65, -2, -2, 65, 1, 65, 66, 0, 65, 67, 0, 1, 67, 4, 64, 68, -39, -39, 68, -35, -35, 68, 3, 4, 68, 6, 7, 68, 9, 9, 68, 11, 63, 69, -38, -36, 69, 5, 5, 69, 7, 8, 69, 10, 12, 69, 15, 61, 69, 63, 63, 70, -41, -34, 70, 16, 59, 70, 61, 62, 71, -42, -33, 71, 13, 16, 71, 18, 56, 71, 59, 59, 71, 61, 61, 72, -43, -32, 72, 15, 15, 72, 17, 17, 72, 19, 55, 72, 57, 58, 73, -44, -30, 73, 14, 15, 73, 17, 17, 73, 19, 54, 73, 56, 57, 74, -44, -31, 74, 18, 19, 74, 21, 56, 75, -44, -44, 75, -42, -29, 75, 15, 17, 75, 19, 20, 75, 22, 55, 76, -42, -28, 76, 18, 18, 76, 20, 53, 77, -42, -26, 77, 19, 19, 77, 22, 54, 78, -44, -44, 78, -40, -25, 78, 21, 53, 79, -37, -26, 79, -24, -23, 79, 20, 20, 79, 22, 50, 80, -38, -37, 80, -35, -26, 80, -24, -24, 80, 21, 50, 81, -37, -37, 81, -35, -27, 81, -25, -25, 81, 21, 21, 81, 23, 51, 82, -36, -28, 82, -26, -26, 82, 21, 22, 82, 24, 47, 82, 49, 49, 83, -36, -27, 83, 21, 48, 83, 50, 50, 84, -35, -29, 84, 21, 48, 85, -36, -35, 85, -31, -30, 85, 23, 46, 86, -35, -32, 86, 23, 23, 86, 26, 43, 86, 46, 46, 87, 28, 28, 87, 30, 42, 88, 28, 30, 88, 32, 41)
+
+[node name="Forest" type="Node3D" parent="." index="6" unique_id=247611410]
+
+[node name="Tree01" parent="Forest" index="0" unique_id=323936822 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -8.75, 0.3, -17.25)
+
+[node name="Tree02" parent="Forest" index="1" unique_id=149300602 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 9.75, 0.3, -15.25)
+
+[node name="Tree03" parent="Forest" index="2" unique_id=900328935 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 5.25, 0.3, -16.25)
+
+[node name="Tree04" parent="Forest" index="3" unique_id=1642646947 instance=ExtResource("forest_melaleuca_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -4.25, 0.3, -14.25)
+
+[node name="Tree05" parent="Forest" index="4" unique_id=237818487 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -16.25, 0.3, -10.25)
+
+[node name="Tree06" parent="Forest" index="5" unique_id=421231456 instance=ExtResource("forest_melaleuca_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0.25, 0.3, -20.25)
+
+[node name="Tree07" parent="Forest" index="6" unique_id=178881502 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -13.25, 0.3, -13.75)
+
+[node name="Tree08" parent="Forest" index="7" unique_id=1935273393 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 9.75, 0.3, -20.25)
+
+[node name="Tree09" parent="Forest" index="8" unique_id=623518438 instance=ExtResource("forest_melaleuca_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -5.75, 0.3, -20.75)
+
+[node name="Tree10" parent="Forest" index="9" unique_id=112082206 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -9.25, 0.3, -13.25)
+
+[node name="Tree11" parent="Forest" index="10" unique_id=484384510 instance=ExtResource("forest_melaleuca_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0.75, 0.3, -16.25)
+
+[node name="Tree12" parent="Forest" index="11" unique_id=675133317 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 4.25, 0.3, -19.75)
+
+[node name="Tree13" parent="Forest" index="12" unique_id=2105117726 instance=ExtResource("forest_melaleuca_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -12.25, 0.3, -17.25)
+
+[node name="Tree14" parent="Forest" index="13" unique_id=605079436 instance=ExtResource("forest_melaleuca_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.75, 0.3, -12.75)
+
+[node name="Tree15" parent="Forest" index="14" unique_id=312847288 instance=ExtResource("forest_melaleuca_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 13.25, 0.3, -14.75)
+
+[node name="Tree16" parent="Forest" index="15" unique_id=2001419867 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.25, 0.3, -18.25)
+
+[node name="Tree17" parent="Forest" index="16" unique_id=525513079 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -5.25, 0.3, -16.75)
+
+[node name="Tree18" parent="Forest" index="17" unique_id=499741189 instance=ExtResource("forest_melaleuca_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 11.75, 0.3, -17.75)
+
+[node name="Tree19" parent="Forest" index="18" unique_id=255512669 instance=ExtResource("forest_melaleuca_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -8.75, 0.3, -20.25)
+
+[node name="Tree20" parent="Forest" index="19" unique_id=509327101 instance=ExtResource("forest_melaleuca_small")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -17.25, 0.3, 12.75)
+
+[node name="Tree21" parent="Forest" index="20" unique_id=1194818476 instance=ExtResource("forest_melaleuca_small")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -9.25, 0.3, 18.75)
+
+[node name="Tree22" parent="Forest" index="21" unique_id=1456138498 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -12.75, 0.3, 7.25)
+
+[node name="Tree23" parent="Forest" index="22" unique_id=677551449 instance=ExtResource("forest_melaleuca_small")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.75, 0.3, 20.75)
+
+[node name="Tree24" parent="Forest" index="23" unique_id=1474053447 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -14.75, 0.3, 17.25)
+
+[node name="Tree25" parent="Forest" index="24" unique_id=1635806847 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -11.75, 0.3, 13.75)
+
+[node name="Tree26" parent="Forest" index="25" unique_id=629783823 instance=ExtResource("forest_melaleuca_small")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.25, 0.3, 21.75)
+
+[node name="Tree27" parent="Forest" index="26" unique_id=2042289211 instance=ExtResource("forest_melaleuca_small")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -15.75, 0.3, 8.75)
+
+[node name="Tree28" parent="Forest" index="27" unique_id=1835892379 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -11.25, 0.3, 10.25)
+
+[node name="Tree29" parent="Forest" index="28" unique_id=1026165045 instance=ExtResource("forest_melaleuca_small")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 16.75, 0.3, 9.25)
+
+[node name="Tree30" parent="Forest" index="29" unique_id=1429375445 instance=ExtResource("forest_melaleuca_small")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 8.25, 0.3, 18.25)
+
+[node name="Tree31" parent="Forest" index="30" unique_id=757268182 instance=ExtResource("forest_melaleuca_small")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 13.75, 0.3, 16.75)
+
+[node name="Tree32" parent="Forest" index="31" unique_id=1135795442 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 5.25, 0.3, 21.25)
+
+[node name="Tree33" parent="Forest" index="32" unique_id=1594588641 instance=ExtResource("forest_melaleuca_small")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 11.75, 0.3, 20.75)
+
+[node name="Tree34" parent="Forest" index="33" unique_id=561872948 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 17.25, 0.3, 13.25)
+
+[node name="Tree35" parent="Forest" index="34" unique_id=827857873 instance=ExtResource("forest_melaleuca_small")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 13.25, 0.3, 12.75)
+
+[node name="Tree36" parent="Forest" index="35" unique_id=1175324946 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -11.75, 0.3, -2.25)
+
+[node name="Tree37" parent="Forest" index="36" unique_id=869996665 instance=ExtResource("forest_melaleuca_small")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -18.25, 0.3, -0.75)
+
+[node name="Tree38" parent="Forest" index="37" unique_id=1635803049 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -16.25, 0.3, 3.25)
+
+[node name="Tree39" parent="Forest" index="38" unique_id=459294868 instance=ExtResource("forest_melaleuca_small")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -8.25, 0.3, -3.75)
+
+[node name="Tree40" parent="Forest" index="39" unique_id=342801397 instance=ExtResource("forest_melaleuca_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -14.75, 0.3, -0.75)
+
+[node name="Tree43" parent="Forest" index="40" unique_id=311347105 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 3.25, 0.3, -0.25)
+
+[node name="Tree45" parent="Forest" index="41" unique_id=47394540 instance=ExtResource("forest_melaleuca_small")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 5.75, 0.3, 3.75)
+
+[node name="Tree46" parent="Forest" index="42" unique_id=1092678331 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 13.25, 0.3, -2.25)
+
+[node name="Tree47" parent="Forest" index="43" unique_id=683631634 instance=ExtResource("forest_melaleuca_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 11.75, 0.3, -6.75)
+
+[node name="Tree48" parent="Forest" index="44" unique_id=1048766858 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 17.75, 0.3, -5.25)
+
+[node name="Tree49" parent="Forest" index="45" unique_id=1167764641 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 9.75, 0.3, -3.25)
+
+[node name="Tree50" parent="Forest" index="46" unique_id=708077044 instance=ExtResource("forest_melaleuca_small")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 18.25, 0.3, 5.75)
+
+[node name="Tree51" parent="Forest" index="47" unique_id=360295907 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -12.25, 0.3, 20.25)
+
+[node name="Tree52" parent="Forest" index="48" unique_id=2101009155 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 5.75, 0.3, 16.25)
+
+[node name="Tree53" parent="Forest" index="49" unique_id=1173404714 instance=ExtResource("forest_melaleuca_small")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 8.75, 0.3, 21.75)
+
+[node name="Tree54" parent="Forest" index="50" unique_id=2085603955 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -5.75, 0.3, 18.25)
+
+[node name="Tree55" parent="Forest" index="51" unique_id=1252008302 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -11.25, 0.3, 16.75)
+
+[node name="Tree56" parent="Forest" index="52" unique_id=339357064 instance=ExtResource("forest_melaleuca_small")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 11.25, 0.3, -12.75)
+
+[node name="Tree57" parent="Forest" index="53" unique_id=268169880 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -14.25, 0.3, 12.25)
+
+[node name="Tree58" parent="Forest" index="54" unique_id=672387056 instance=ExtResource("forest_melaleuca_medium")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 15.25, 0.3, -4.25)
+
+[node name="Tree59" parent="Forest" index="55" unique_id=1981549940 instance=ExtResource("forest_melaleuca_small")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 7.75, 0.3, -18.25)
+
+[node name="MistySyncPillar" parent="." index="7" unique_id=328512511 node_paths=PackedStringArray("sustain_pillars", "burst_pillars", "guardian_pillars", "exit_seal") instance=ExtResource("7_g5a1w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1, 19)
+sustain_pillars = [NodePath("../SustainPillar1"), NodePath("../SustainPillar2"), NodePath("../SustainPillar3"), NodePath("../SustainPillar4")]
+burst_pillars = []
+guardian_pillars = []
+sustain_overlap_seconds = 0.0
+exit_seal = NodePath("../SouthPathSeal")
+chest_scene = null
+completion_flag = &"misty_room_15_south_path_open"
+show_status = false
+
+[node name="SustainPillar1" parent="." index="8" unique_id=1658651510 groups=["dead_mans_salute_target"] instance=ExtResource("sustain")]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 3.355222, 1, 8.792063)
+light_seconds = 2.0
+required_weapon = null
+show_status = false
+
+[node name="SustainPillar2" parent="." index="9" unique_id=1913500792 groups=["dead_mans_salute_target"] instance=ExtResource("sustain")]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -3.7920623, 1, 8.355221)
+light_seconds = 2.0
+required_weapon = null
+show_status = false
+
+[node name="SustainPillar3" parent="." index="10" unique_id=1673120743 groups=["dead_mans_salute_target"] instance=ExtResource("sustain")]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -5.3552217, 1, -3.7920628)
+light_seconds = 2.0
+required_weapon = null
+show_status = false
+
+[node name="SustainPillar4" parent="." index="11" unique_id=534720947 groups=["dead_mans_salute_target"] instance=ExtResource("sustain")]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 4.7920628, 1, 1.6447783)
+light_seconds = 2.0
+required_weapon = null
+show_status = false
+
+[node name="SouthPathSeal" type="Node3D" parent="." index="12" unique_id=1172203433 node_paths=PackedStringArray("room")]
+script = ExtResource("exit_seal")
+room = NodePath("..")
+exit = 4
+open_flag = &"misty_room_15_south_path_open"
+hide_path_while_sealed = true
+
+[node name="Harvestables" type="Node3D" parent="." index="13" unique_id=420534098]
+
+[node name="Lumnitzera01" parent="Harvestables" index="0" unique_id=828479623 instance=ExtResource("harvest_lumnitzera")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.3, 16)
+
+[node name="Fern01" parent="Harvestables" index="1" unique_id=424760736 instance=ExtResource("harvest_fern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.3, -7.5)
+
+[node name="Stone01" parent="Harvestables" index="2" unique_id=438190177 instance=ExtResource("harvest_stone")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -14.5, 0.3, -7.5)
+
+[editable path="Exits/DownPath"]
+[editable path="Exits/DownPath/SceneChangeTrigger"]
+[editable path="Exits/UpPath"]
+[editable path="Exits/UpPath/SceneChangeTrigger"]
+[editable path="Exits/RightPath"]
+[editable path="Exits/RightPath/SceneChangeTrigger"]
+[editable path="Exits/LeftPath"]
+[editable path="Exits/LeftPath/SceneChangeTrigger"]
+[editable path="Environment/BaseGround"]

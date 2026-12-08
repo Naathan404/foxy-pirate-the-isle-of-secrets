@@ -7,6 +7,10 @@ signal state_changed(new_state: State)
 signal story_flag_set(flag: StringName)
 signal stone_table_key_changed(key_id: StringName, placed: bool)
 signal scene_transition_finished
+## Successful travel between scenes, excluding Continue and respawn.
+signal room_travel_finished(source_scene: String)
+signal room_travel_held
+signal room_travel_released
 ## Emitted after a Continue transition settles; `error` is OK only when the saved room,
 ## campfire and progress were all restored.
 signal saved_game_loaded(error: Error)
@@ -24,6 +28,8 @@ const WAYSTONE_DEPART := preload("res://assets/audio/ui/charm_absorb.wav")
 const WAYSTONE_ARRIVE := preload("res://assets/audio/ui/charm_reveal.wav")
 ## Loaded at runtime: its quest resources name classes that in turn name this autoload.
 const STORY_QUEST_TRACKER_PATH := "res://gameplay/quests/story/story_quest_tracker.gd"
+const PICO_CORAL_ENCOUNTER_PATH := "res://gameplay/npcs/pico/pico_coral_encounter.tscn"
+const ROOM_TRAVEL_HOLD_GROUP := &"room_travel_hold"
 const SAVE_DIRECTORY := "user://saves"
 const SAVE_SLOT_COUNT := 3
 const STONE_TABLE_FLAGS := {
@@ -61,6 +67,7 @@ var player: Player
 var inventory: Inventory
 var gold_wallet: GoldWallet = GoldWallet.new()
 var death_recovery: Node
+var pico_coral_encounter: Node
 var quest_board := QuestBoardProgress.new()
 ## Main objectives, side quests and rumors; see `story_quest_tracker.gd`.
 var story_quests: Node
@@ -112,6 +119,8 @@ func _ready() -> void:
 	death_recovery.name = "DeathGoldRecovery"
 	add_child(death_recovery)
 	death_recovery.setup(self)
+	pico_coral_encounter = (load(PICO_CORAL_ENCOUNTER_PATH) as PackedScene).instantiate()
+	add_child(pico_coral_encounter)
 	set_process(false)
 
 
@@ -404,6 +413,9 @@ func respawn_at_last_rest() -> bool:
 func change_scene(scene_path: String, destination_trigger_id: StringName = &"") -> bool:
 	if _transition_pending or not ResourceLoader.exists(scene_path, "PackedScene"):
 		return false
+	if is_room_travel_held():
+		room_travel_held.emit()
+		return false
 	_request_scene_transition(scene_path, false, destination_trigger_id)
 	return true
 
@@ -424,8 +436,23 @@ func travel_by_waystone(scene_path: String, destination_trigger_id: StringName) 
 		or not ResourceLoader.exists(scene_path, "PackedScene")
 	):
 		return false
+	if is_room_travel_held():
+		room_travel_held.emit()
+		return false
 	_request_scene_transition(scene_path, false, destination_trigger_id, true, true)
 	return true
+
+
+func is_room_travel_held() -> bool:
+	return get_tree().get_first_node_in_group(ROOM_TRAVEL_HOLD_GROUP) != null
+
+
+func release_room_travel_hold(owner: Node) -> void:
+	if not owner.is_in_group(ROOM_TRAVEL_HOLD_GROUP):
+		return
+	owner.remove_from_group(ROOM_TRAVEL_HOLD_GROUP)
+	if not is_room_travel_held():
+		room_travel_released.emit()
 
 
 ## `respawn` restores progress but starts the new Player at full health and stamina.
@@ -613,6 +640,8 @@ func _transition_scene(
 		_get_merchant_progress().note_area_entered(_get_area_id(scene_path))
 		_preload_neighbors()
 	scene_transition_finished.emit()
+	if error == OK and not respawn and load_payload.is_empty():
+		room_travel_finished.emit(current_path)
 	if not load_payload.is_empty():
 		# A rejected save is an expected outcome reported to the menu, not an engine fault.
 		if error != OK:

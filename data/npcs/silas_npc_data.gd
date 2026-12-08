@@ -8,8 +8,6 @@ extends NpcData
 @export_file("*.dtl") var farewell_timeline: String
 ## Goodbye after the very first shop visit: sends Foxy off to explore.
 @export_file("*.dtl") var first_farewell_timeline: String
-## Said once, on the first visit after Captain Blubberbeard has fallen.
-@export_file("*.dtl") var captain_fallen_timeline: String
 @export_group("Welcome Charm")
 ## Said after the first shop visit, before the welcome Charm choice appears.
 @export_file("*.dtl") var welcome_charm_timeline: String

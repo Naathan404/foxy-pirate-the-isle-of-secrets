@@ -5,3 +5,4 @@
 [node name="IslandRaidRewardChest" instance=ExtResource("chest")]
 gold_min = 8
 gold_max = 13
+cursed_stone_count = 2

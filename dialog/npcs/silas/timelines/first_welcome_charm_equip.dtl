@@ -1,3 +1,3 @@
-Silas: It's yours. No returns. I don't usually do gifts, you know. #id:dialogue_npcs_silas_timelines_first_welcome_charm_equip_01
-Silas: Open [action=inventory], choose Charms, then put it in a socket. Do it here; you need a safe spot to change Charms. #id:dialogue_npcs_silas_timelines_first_welcome_charm_equip_02
-Silas: Its icon flashes when the effect triggers. Pay attention to what sets it off. Getting good use out of it is your part of the bargain. #id:dialogue_npcs_silas_timelines_first_welcome_charm_equip_03
+silas: That one? Tch... All right, it's yours. A gift's a gift. I can't very well take it back. #id:dialogue_npcs_silas_timelines_first_welcome_charm_equip_01
+silas: Open [action=inventory], go to Charms, and put it in a slot. You can only change Charms in a safe place, so equip it right here. #id:dialogue_npcs_silas_timelines_first_welcome_charm_equip_02
+silas: Its icon flashes when it takes effect. Watch for it! I've just given away good stock. Don't waste it! #id:dialogue_npcs_silas_timelines_first_welcome_charm_equip_03

@@ -1,0 +1,321 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3750" height="1970" viewBox="0 0 3750 1970" font-family="Segoe UI, sans-serif">
+<rect width="3750" height="1970" fill="#111d1b"/>
+<text x="55" y="79" fill="#f1f6f2" font-size="49" font-weight="700" text-anchor="start">MISTY SWAMP · LAYOUT V2</text>
+<text x="58" y="123" fill="#d8e5de" font-size="26" font-weight="400" text-anchor="start">45 PHÒNG  /  16 TRUNG GIAN + 29 ĐẶC THÙ  /  8 RAID (5 ĐI XUYÊN + 3 NGÕ CỤT)  /  2 NPC  /  3 SECRET</text>
+<text x="58" y="168" fill="#f2b561" font-size="24" font-weight="700" text-anchor="start">← KHÁM PHÁ TỪ PHẢI SANG TRÁI  ·  Đã chốt 2026-12-04  ·  Đã áp dụng scene khung V2 (45 phòng)</text>
+<circle cx="66" cy="220" r="8" fill="#f2b561"/>
+<text x="84" y="227" fill="#f2b561" font-size="23" font-weight="400" text-anchor="start">Checkpoint</text>
+<circle cx="271" cy="220" r="8" fill="#8eafb3"/>
+<text x="289" y="227" fill="#8eafb3" font-size="23" font-weight="400" text-anchor="start">Trung gian</text>
+<circle cx="476" cy="220" r="8" fill="#ec9c75"/>
+<text x="494" y="227" fill="#ec9c75" font-size="23" font-weight="400" text-anchor="start">Mobs</text>
+<circle cx="597" cy="220" r="8" fill="#64d4bd"/>
+<text x="615" y="227" fill="#64d4bd" font-size="23" font-weight="400" text-anchor="start">Quiz</text>
+<circle cx="718" cy="220" r="8" fill="#f27d84"/>
+<text x="736" y="227" fill="#f27d84" font-size="23" font-weight="400" text-anchor="start">Raid</text>
+<circle cx="839" cy="220" r="8" fill="#e6a3ec"/>
+<text x="857" y="227" fill="#e6a3ec" font-size="23" font-weight="400" text-anchor="start">Boss</text>
+<circle cx="960" cy="220" r="8" fill="#b5cf77"/>
+<text x="978" y="227" fill="#b5cf77" font-size="23" font-weight="400" text-anchor="start">Tài nguyên</text>
+<circle cx="1165" cy="220" r="8" fill="#e8d481"/>
+<text x="1183" y="227" fill="#e8d481" font-size="23" font-weight="400" text-anchor="start">NPC / Shop</text>
+<circle cx="1370" cy="220" r="8" fill="#b4a4f0"/>
+<text x="1388" y="227" fill="#b4a4f0" font-size="23" font-weight="400" text-anchor="start">Secret</text>
+<circle cx="1519" cy="220" r="8" fill="#7eb8f3"/>
+<text x="1537" y="227" fill="#7eb8f3" font-size="23" font-weight="400" text-anchor="start">Gimmick</text>
+<text x="3660" y="1003" fill="#f2b561" font-size="25" font-weight="700" text-anchor="middle">HUB</text>
+<text x="3640" y="1051" fill="#b5c9bf" font-size="17" font-weight="400" text-anchor="middle">Vào vùng ←</text>
+<line x1="3225" y1="1020" x2="3185" y2="1020" stroke="#829e8f" stroke-width="5"/>
+<line x1="2935" y1="1020" x2="2895" y2="1020" stroke="#829e8f" stroke-width="5"/>
+<line x1="2770" y1="956" x2="2770" y2="864" stroke="#829e8f" stroke-width="5"/>
+<line x1="2770" y1="1084" x2="2770" y2="1176" stroke="#e7c786" stroke-width="6"/>
+<line x1="2770" y1="736" x2="2770" y2="644" stroke="#829e8f" stroke-width="5"/>
+<line x1="2895" y1="800" x2="2935" y2="800" stroke="#b4a4f0" stroke-width="5" stroke-dasharray="10 10"/>
+<line x1="2645" y1="580" x2="2605" y2="580" stroke="#829e8f" stroke-width="5"/>
+<line x1="2355" y1="580" x2="2315" y2="580" stroke="#829e8f" stroke-width="5"/>
+<line x1="2480" y1="516" x2="2480" y2="424" stroke="#829e8f" stroke-width="5"/>
+<line x1="2190" y1="644" x2="2190" y2="736" stroke="#b4a4f0" stroke-width="5" stroke-dasharray="10 10"/>
+<line x1="2315" y1="1020" x2="2355" y2="1020" stroke="#829e8f" stroke-width="5"/>
+<line x1="2065" y1="1020" x2="2025" y2="1020" stroke="#829e8f" stroke-width="5"/>
+<line x1="2480" y1="1084" x2="2480" y2="1176" stroke="#e7c786" stroke-width="6"/>
+<line x1="1900" y1="1084" x2="1900" y2="1176" stroke="#829e8f" stroke-width="5"/>
+<line x1="1900" y1="956" x2="1900" y2="864" stroke="#829e8f" stroke-width="5"/>
+<line x1="1775" y1="1240" x2="1735" y2="1240" stroke="#829e8f" stroke-width="5"/>
+<line x1="2025" y1="1240" x2="2065" y2="1240" stroke="#e7c786" stroke-width="6"/>
+<line x1="1610" y1="1176" x2="1610" y2="1084" stroke="#829e8f" stroke-width="5"/>
+<line x1="1610" y1="1304" x2="1610" y2="1396" stroke="#829e8f" stroke-width="5"/>
+<line x1="1610" y1="956" x2="1610" y2="864" stroke="#829e8f" stroke-width="5"/>
+<line x1="1610" y1="736" x2="1610" y2="644" stroke="#e7c786" stroke-width="6"/>
+<line x1="1485" y1="800" x2="1445" y2="800" stroke="#829e8f" stroke-width="5"/>
+<line x1="1320" y1="736" x2="1320" y2="644" stroke="#829e8f" stroke-width="5"/>
+<line x1="1320" y1="864" x2="1320" y2="956" stroke="#829e8f" stroke-width="5"/>
+<line x1="1195" y1="580" x2="1155" y2="580" stroke="#829e8f" stroke-width="5"/>
+<line x1="1030" y1="644" x2="1030" y2="736" stroke="#829e8f" stroke-width="5"/>
+<line x1="1030" y1="516" x2="1030" y2="424" stroke="#829e8f" stroke-width="5"/>
+<line x1="1900" y1="736" x2="1900" y2="644" stroke="#e7c786" stroke-width="6"/>
+<line x1="2025" y1="1460" x2="2065" y2="1460" stroke="#e7c786" stroke-width="6"/>
+<line x1="1900" y1="1524" x2="1900" y2="1616" stroke="#e7c786" stroke-width="6"/>
+<line x1="1610" y1="1524" x2="1610" y2="1616" stroke="#e7c786" stroke-width="6"/>
+<line x1="905" y1="800" x2="865" y2="800" stroke="#829e8f" stroke-width="5"/>
+<line x1="740" y1="864" x2="740" y2="956" stroke="#829e8f" stroke-width="5"/>
+<line x1="615" y1="1020" x2="575" y2="1020" stroke="#829e8f" stroke-width="5"/>
+<line x1="325" y1="1020" x2="285" y2="1020" stroke="#e7c786" stroke-width="6"/>
+<line x1="325" y1="1240" x2="285" y2="1240" stroke="#e7c786" stroke-width="6"/>
+<line x1="575" y1="1240" x2="615" y2="1240" stroke="#829e8f" stroke-width="5"/>
+<line x1="740" y1="1304" x2="740" y2="1396" stroke="#829e8f" stroke-width="5"/>
+<line x1="615" y1="1460" x2="575" y2="1460" stroke="#829e8f" stroke-width="5"/>
+<line x1="865" y1="1460" x2="905" y2="1460" stroke="#b4a4f0" stroke-width="5" stroke-dasharray="10 10"/>
+<line x1="450" y1="1524" x2="450" y2="1616" stroke="#829e8f" stroke-width="5"/>
+<line x1="2645" y1="1240" x2="2605" y2="1240" stroke="#e7c786" stroke-width="6"/>
+<line x1="2190" y1="1304" x2="2190" y2="1396" stroke="#e7c786" stroke-width="6"/>
+<line x1="1775" y1="580" x2="1735" y2="580" stroke="#e7c786" stroke-width="6"/>
+<line x1="1735" y1="1680" x2="1775" y2="1680" stroke="#e7c786" stroke-width="6"/>
+<line x1="160" y1="1084" x2="160" y2="1176" stroke="#e7c786" stroke-width="6"/>
+<line x1="3475" y1="1020" x2="3640" y2="1020" stroke="#f2b561" stroke-width="5"/>
+<g data-room="00"><rect x="3225" y="956" width="250" height="128" rx="15" fill="#1b302b" stroke="#f2b561" stroke-width="2"/>
+<text x="3239" y="987" fill="#f2b561" font-size="23" font-weight="700" text-anchor="start">ROOM 00</text>
+<text x="3460" y="987" fill="#f2b561" font-size="16" font-weight="400" text-anchor="end">Checkpoint</text>
+<text x="3350" y="1034" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Bến Rừng Sương</text>
+<text x="3350" y="1071" fill="#b9cfc2" font-size="15" font-weight="400" text-anchor="middle">Cuối nhánh</text>
+</g>
+<g data-room="29"><rect x="2935" y="956" width="250" height="128" rx="15" fill="#1b302b" stroke="#8eafb3" stroke-width="2"/>
+<text x="2949" y="987" fill="#8eafb3" font-size="23" font-weight="700" text-anchor="start">ROOM 29</text>
+<text x="3170" y="987" fill="#8eafb3" font-size="16" font-weight="400" text-anchor="end">Trung gian</text>
+<text x="3060" y="1034" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Lối Rừng Ướt</text>
+</g>
+<g data-room="11"><rect x="2645" y="956" width="250" height="128" rx="15" fill="#1b302b" stroke="#7eb8f3" stroke-width="2"/>
+<text x="2659" y="987" fill="#7eb8f3" font-size="23" font-weight="700" text-anchor="start">ROOM 11</text>
+<text x="2880" y="987" fill="#7eb8f3" font-size="16" font-weight="400" text-anchor="end">Gimmick</text>
+<text x="2770" y="1034" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Ngã Ba Lau Sậy</text>
+</g>
+<g data-room="30"><rect x="2645" y="736" width="250" height="128" rx="15" fill="#1b302b" stroke="#8eafb3" stroke-width="2"/>
+<text x="2659" y="767" fill="#8eafb3" font-size="23" font-weight="700" text-anchor="start">ROOM 30</text>
+<text x="2880" y="767" fill="#8eafb3" font-size="16" font-weight="400" text-anchor="end">Trung gian</text>
+<text x="2770" y="814" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Bờ Rễ Nổi</text>
+</g>
+<g data-room="19"><rect x="2645" y="516" width="250" height="128" rx="15" fill="#1b302b" stroke="#ec9c75" stroke-width="2"/>
+<text x="2659" y="547" fill="#ec9c75" font-size="23" font-weight="700" text-anchor="start">ROOM 19</text>
+<text x="2880" y="547" fill="#ec9c75" font-size="16" font-weight="400" text-anchor="end">Mobs</text>
+<text x="2770" y="594" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Bãi Phục Kích</text>
+</g>
+<g data-room="31"><rect x="2355" y="516" width="250" height="128" rx="15" fill="#1b302b" stroke="#8eafb3" stroke-width="2"/>
+<text x="2369" y="547" fill="#8eafb3" font-size="23" font-weight="700" text-anchor="start">ROOM 31</text>
+<text x="2590" y="547" fill="#8eafb3" font-size="16" font-weight="400" text-anchor="end">Trung gian</text>
+<text x="2480" y="594" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Ngã Rẽ Cây Mục</text>
+</g>
+<g data-room="15"><rect x="2065" y="516" width="250" height="128" rx="15" fill="#1b302b" stroke="#64d4bd" stroke-width="2"/>
+<text x="2079" y="547" fill="#64d4bd" font-size="23" font-weight="700" text-anchor="start">ROOM 15</text>
+<text x="2300" y="547" fill="#64d4bd" font-size="16" font-weight="400" text-anchor="end">Quiz</text>
+<text x="2190" y="594" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Cầu Rễ Đứt</text>
+</g>
+<g data-room="08"><rect x="2065" y="736" width="250" height="128" rx="15" fill="#1b302b" stroke="#b4a4f0" stroke-width="2"/>
+<text x="2079" y="767" fill="#b4a4f0" font-size="23" font-weight="700" text-anchor="start">ROOM 08</text>
+<text x="2300" y="767" fill="#b4a4f0" font-size="16" font-weight="400" text-anchor="end">Secret</text>
+<text x="2190" y="814" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Hốc Đước Phát Sáng</text>
+<text x="2190" y="851" fill="#b9cfc2" font-size="15" text-anchor="middle">Cuối nhánh · từ Quiz 06</text></g>
+<g data-room="01"><rect x="2065" y="956" width="250" height="128" rx="15" fill="#1b302b" stroke="#f2b561" stroke-width="2"/>
+<text x="2079" y="987" fill="#f2b561" font-size="23" font-weight="700" text-anchor="start">ROOM 01</text>
+<text x="2300" y="987" fill="#f2b561" font-size="16" font-weight="400" text-anchor="end">Checkpoint</text>
+<text x="2190" y="1034" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Trại Đước Già</text>
+</g>
+<g data-room="32"><rect x="2355" y="956" width="250" height="128" rx="15" fill="#1b302b" stroke="#8eafb3" stroke-width="2"/>
+<text x="2369" y="987" fill="#8eafb3" font-size="23" font-weight="700" text-anchor="start">ROOM 32</text>
+<text x="2590" y="987" fill="#8eafb3" font-size="16" font-weight="400" text-anchor="end">Trung gian</text>
+<text x="2480" y="1034" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Đường Ven Đầm</text>
+</g>
+<g data-room="21"><rect x="2355" y="296" width="250" height="128" rx="15" fill="#1b302b" stroke="#f27d84" stroke-width="2"/>
+<text x="2369" y="327" fill="#f27d84" font-size="23" font-weight="700" text-anchor="start">ROOM 21</text>
+<text x="2590" y="327" fill="#f27d84" font-size="16" font-weight="400" text-anchor="end">Raid</text>
+<text x="2480" y="374" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Raid Gốc Cây Rỗng</text>
+<text x="2480" y="411" fill="#b9cfc2" font-size="15" font-weight="400" text-anchor="middle">Cuối nhánh</text>
+</g>
+<g data-room="09"><rect x="2935" y="736" width="250" height="128" rx="15" fill="#1b302b" stroke="#b4a4f0" stroke-width="2"/>
+<text x="2949" y="767" fill="#b4a4f0" font-size="23" font-weight="700" text-anchor="start">ROOM 09</text>
+<text x="3170" y="767" fill="#b4a4f0" font-size="16" font-weight="400" text-anchor="end">Secret</text>
+<text x="3060" y="814" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Hốc Rễ Bí Mật</text>
+<text x="3060" y="851" fill="#b9cfc2" font-size="15" font-weight="400" text-anchor="middle">Cuối nhánh</text>
+</g>
+<g data-room="33"><rect x="1775" y="956" width="250" height="128" rx="15" fill="#1b302b" stroke="#8eafb3" stroke-width="2"/>
+<text x="1789" y="987" fill="#8eafb3" font-size="23" font-weight="700" text-anchor="start">ROOM 33</text>
+<text x="2010" y="987" fill="#8eafb3" font-size="16" font-weight="400" text-anchor="end">Trung gian</text>
+<text x="1900" y="1034" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Ngã Ba Bùn Nâu</text>
+</g>
+<g data-room="34"><rect x="1775" y="1176" width="250" height="128" rx="15" fill="#1b302b" stroke="#8eafb3" stroke-width="2"/>
+<text x="1789" y="1207" fill="#8eafb3" font-size="23" font-weight="700" text-anchor="start">ROOM 34</text>
+<text x="2010" y="1207" fill="#8eafb3" font-size="16" font-weight="400" text-anchor="end">Trung gian</text>
+<text x="1900" y="1254" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Bờ Đầm Phía Nam</text>
+</g>
+<g data-room="12"><rect x="1485" y="1176" width="250" height="128" rx="15" fill="#1b302b" stroke="#7eb8f3" stroke-width="2"/>
+<text x="1499" y="1207" fill="#7eb8f3" font-size="23" font-weight="700" text-anchor="start">ROOM 12</text>
+<text x="1720" y="1207" fill="#7eb8f3" font-size="16" font-weight="400" text-anchor="end">Gimmick</text>
+<text x="1610" y="1254" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Bìa Rừng Rễ Chằng</text>
+</g>
+<g data-room="16"><rect x="1485" y="956" width="250" height="128" rx="15" fill="#1b302b" stroke="#64d4bd" stroke-width="2"/>
+<text x="1499" y="987" fill="#64d4bd" font-size="23" font-weight="700" text-anchor="start">ROOM 16</text>
+<text x="1720" y="987" fill="#64d4bd" font-size="16" font-weight="400" text-anchor="end">Quiz</text>
+<text x="1610" y="1034" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Lối Bùn Đổi Nhịp</text>
+</g>
+<g data-room="35"><rect x="1485" y="736" width="250" height="128" rx="15" fill="#1b302b" stroke="#8eafb3" stroke-width="2"/>
+<text x="1499" y="767" fill="#8eafb3" font-size="23" font-weight="700" text-anchor="start">ROOM 35</text>
+<text x="1720" y="767" fill="#8eafb3" font-size="16" font-weight="400" text-anchor="end">Trung gian</text>
+<text x="1610" y="814" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Ngã Ba Đom Đóm</text>
+</g>
+<g data-room="36"><rect x="1195" y="736" width="250" height="128" rx="15" fill="#1b302b" stroke="#8eafb3" stroke-width="2"/>
+<text x="1209" y="767" fill="#8eafb3" font-size="23" font-weight="700" text-anchor="start">ROOM 36</text>
+<text x="1430" y="767" fill="#8eafb3" font-size="16" font-weight="400" text-anchor="end">Trung gian</text>
+<text x="1320" y="814" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Ngã Rẽ Sương Đặc</text>
+</g>
+<g data-room="20"><rect x="1195" y="516" width="250" height="128" rx="15" fill="#1b302b" stroke="#ec9c75" stroke-width="2"/>
+<text x="1209" y="547" fill="#ec9c75" font-size="23" font-weight="700" text-anchor="start">ROOM 20</text>
+<text x="1430" y="547" fill="#ec9c75" font-size="16" font-weight="400" text-anchor="end">Mobs</text>
+<text x="1320" y="594" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Bãi Săn Trong Sương</text>
+</g>
+<g data-room="37"><rect x="905" y="516" width="250" height="128" rx="15" fill="#1b302b" stroke="#8eafb3" stroke-width="2"/>
+<text x="919" y="547" fill="#8eafb3" font-size="23" font-weight="700" text-anchor="start">ROOM 37</text>
+<text x="1140" y="547" fill="#8eafb3" font-size="16" font-weight="400" text-anchor="end">Trung gian</text>
+<text x="1030" y="594" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Ngã Ba Cổ Thụ</text>
+</g>
+<g data-room="04"><rect x="1775" y="736" width="250" height="128" rx="15" fill="#1b302b" stroke="#b5cf77" stroke-width="2"/>
+<text x="1789" y="767" fill="#b5cf77" font-size="23" font-weight="700" text-anchor="start">ROOM 04</text>
+<text x="2010" y="767" fill="#b5cf77" font-size="16" font-weight="400" text-anchor="end">Tài nguyên</text>
+<text x="1900" y="814" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Vườn Dược Đầm Lầy</text>
+</g>
+<g data-room="06"><rect x="1775" y="1396" width="250" height="128" rx="15" fill="#1b302b" stroke="#e8d481" stroke-width="2"/>
+<text x="1789" y="1427" fill="#e8d481" font-size="23" font-weight="700" text-anchor="start">ROOM 06</text>
+<text x="2010" y="1427" fill="#e8d481" font-size="16" font-weight="400" text-anchor="end">NPC / Shop</text>
+<text x="1900" y="1474" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Lều Ếch Phù Thủy</text>
+</g>
+<g data-room="38"><rect x="1485" y="1396" width="250" height="128" rx="15" fill="#1b302b" stroke="#8eafb3" stroke-width="2"/>
+<text x="1499" y="1427" fill="#8eafb3" font-size="23" font-weight="700" text-anchor="start">ROOM 38</text>
+<text x="1720" y="1427" fill="#8eafb3" font-size="16" font-weight="400" text-anchor="end">Trung gian</text>
+<text x="1610" y="1474" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Đường Vòng Rêu Xanh</text>
+</g>
+<g data-room="22"><rect x="1195" y="956" width="250" height="128" rx="15" fill="#1b302b" stroke="#f27d84" stroke-width="2"/>
+<text x="1209" y="987" fill="#f27d84" font-size="23" font-weight="700" text-anchor="start">ROOM 22</text>
+<text x="1430" y="987" fill="#f27d84" font-size="16" font-weight="400" text-anchor="end">Raid</text>
+<text x="1320" y="1034" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Raid Ao Độc</text>
+<text x="1320" y="1071" fill="#b9cfc2" font-size="15" font-weight="400" text-anchor="middle">Cuối nhánh</text>
+</g>
+<g data-room="13"><rect x="905" y="736" width="250" height="128" rx="15" fill="#1b302b" stroke="#7eb8f3" stroke-width="2"/>
+<text x="919" y="767" fill="#7eb8f3" font-size="23" font-weight="700" text-anchor="start">ROOM 13</text>
+<text x="1140" y="767" fill="#7eb8f3" font-size="16" font-weight="400" text-anchor="end">Gimmick</text>
+<text x="1030" y="814" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Dốc Rễ Quanh Co</text>
+</g>
+<g data-room="17"><rect x="615" y="736" width="250" height="128" rx="15" fill="#1b302b" stroke="#64d4bd" stroke-width="2"/>
+<text x="629" y="767" fill="#64d4bd" font-size="23" font-weight="700" text-anchor="start">ROOM 17</text>
+<text x="850" y="767" fill="#64d4bd" font-size="16" font-weight="400" text-anchor="end">Quiz</text>
+<text x="740" y="814" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Cầu Gỗ Lạc Hướng</text>
+</g>
+<g data-room="02"><rect x="615" y="956" width="250" height="128" rx="15" fill="#1b302b" stroke="#f2b561" stroke-width="2"/>
+<text x="629" y="987" fill="#f2b561" font-size="23" font-weight="700" text-anchor="start">ROOM 02</text>
+<text x="850" y="987" fill="#f2b561" font-size="16" font-weight="400" text-anchor="end">Checkpoint</text>
+<text x="740" y="1034" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Trại Rễ Cuối</text>
+</g>
+<g data-room="39"><rect x="325" y="956" width="250" height="128" rx="15" fill="#1b302b" stroke="#8eafb3" stroke-width="2"/>
+<text x="339" y="987" fill="#8eafb3" font-size="23" font-weight="700" text-anchor="start">ROOM 39</text>
+<text x="560" y="987" fill="#8eafb3" font-size="16" font-weight="400" text-anchor="end">Trung gian</text>
+<text x="450" y="1034" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Bờ Tây Sương Mù</text>
+</g>
+<g data-room="14"><rect x="325" y="1176" width="250" height="128" rx="15" fill="#1b302b" stroke="#7eb8f3" stroke-width="2"/>
+<text x="339" y="1207" fill="#7eb8f3" font-size="23" font-weight="700" text-anchor="start">ROOM 14</text>
+<text x="560" y="1207" fill="#7eb8f3" font-size="16" font-weight="400" text-anchor="end">Gimmick</text>
+<text x="450" y="1254" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Khúc Quanh Đước Đen</text>
+</g>
+<g data-room="18"><rect x="615" y="1176" width="250" height="128" rx="15" fill="#1b302b" stroke="#64d4bd" stroke-width="2"/>
+<text x="629" y="1207" fill="#64d4bd" font-size="23" font-weight="700" text-anchor="start">ROOM 18</text>
+<text x="850" y="1207" fill="#64d4bd" font-size="16" font-weight="400" text-anchor="end">Quiz</text>
+<text x="740" y="1254" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Mê Lộ Rễ Cây</text>
+</g>
+<g data-room="40"><rect x="615" y="1396" width="250" height="128" rx="15" fill="#1b302b" stroke="#8eafb3" stroke-width="2"/>
+<text x="629" y="1427" fill="#8eafb3" font-size="23" font-weight="700" text-anchor="start">ROOM 40</text>
+<text x="850" y="1427" fill="#8eafb3" font-size="16" font-weight="400" text-anchor="end">Trung gian</text>
+<text x="740" y="1474" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Ngã Ba Vũng Tĩnh</text>
+</g>
+<g data-room="03"><rect x="325" y="1396" width="250" height="128" rx="15" fill="#1b302b" stroke="#f2b561" stroke-width="2"/>
+<text x="339" y="1427" fill="#f2b561" font-size="23" font-weight="700" text-anchor="start">ROOM 03</text>
+<text x="560" y="1427" fill="#f2b561" font-size="16" font-weight="400" text-anchor="end">Checkpoint</text>
+<text x="450" y="1474" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Lối Vào Tâm Đầm</text>
+</g>
+<g data-room="10"><rect x="905" y="1396" width="250" height="128" rx="15" fill="#1b302b" stroke="#b4a4f0" stroke-width="2"/>
+<text x="919" y="1427" fill="#b4a4f0" font-size="23" font-weight="700" text-anchor="start">ROOM 10</text>
+<text x="1140" y="1427" fill="#b4a4f0" font-size="16" font-weight="400" text-anchor="end">Secret</text>
+<text x="1030" y="1474" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Kho Báu Đầm Sâu</text>
+<text x="1030" y="1511" fill="#b9cfc2" font-size="15" font-weight="400" text-anchor="middle">Cuối nhánh</text>
+</g>
+<g data-room="23"><rect x="905" y="296" width="250" height="128" rx="15" fill="#1b302b" stroke="#f27d84" stroke-width="2"/>
+<text x="919" y="327" fill="#f27d84" font-size="23" font-weight="700" text-anchor="start">ROOM 23</text>
+<text x="1140" y="327" fill="#f27d84" font-size="16" font-weight="400" text-anchor="end">Raid</text>
+<text x="1030" y="374" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Raid Cổ Thụ Độc</text>
+<text x="1030" y="411" fill="#b9cfc2" font-size="15" font-weight="400" text-anchor="middle">Cuối nhánh</text>
+</g>
+<g data-room="05"><rect x="325" y="1616" width="250" height="128" rx="15" fill="#1b302b" stroke="#e6a3ec" stroke-width="2"/>
+<text x="339" y="1647" fill="#e6a3ec" font-size="23" font-weight="700" text-anchor="start">ROOM 05</text>
+<text x="560" y="1647" fill="#e6a3ec" font-size="16" font-weight="400" text-anchor="end">Boss</text>
+<text x="450" y="1694" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Tâm Đầm Cổ Thụ</text>
+<text x="450" y="1731" fill="#b9cfc2" font-size="15" font-weight="400" text-anchor="middle">Cuối nhánh</text>
+</g>
+<g data-room="24"><rect x="2645" y="1176" width="250" height="128" rx="15" fill="#2b3930" stroke="#f27d84" stroke-width="4"/>
+<text x="2659" y="1207" fill="#f27d84" font-size="23" font-weight="700" text-anchor="start">MỚI 24</text>
+<text x="2880" y="1207" fill="#f27d84" font-size="16" font-weight="400" text-anchor="end">Raid</text>
+<text x="2770" y="1254" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Raid Bãi Lau Ngập</text>
+<text x="2770" y="1291" fill="#b9cfc2" font-size="15" font-weight="400" text-anchor="middle">Đi xuyên · 1 rương dự kiến</text>
+</g>
+<g data-room="41"><rect x="2355" y="1176" width="250" height="128" rx="15" fill="#2b3930" stroke="#8eafb3" stroke-width="4"/>
+<text x="2369" y="1207" fill="#8eafb3" font-size="23" font-weight="700" text-anchor="start">MỚI 41</text>
+<text x="2590" y="1207" fill="#8eafb3" font-size="16" font-weight="400" text-anchor="end">Trung gian</text>
+<text x="2480" y="1254" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Lối Bờ Lau</text>
+<text x="2480" y="1291" fill="#b9cfc2" font-size="15" font-weight="400" text-anchor="middle">Đoạn nối · hai cửa</text>
+</g>
+<g data-room="25"><rect x="2065" y="1176" width="250" height="128" rx="15" fill="#2b3930" stroke="#f27d84" stroke-width="4"/>
+<text x="2079" y="1207" fill="#f27d84" font-size="23" font-weight="700" text-anchor="start">MỚI 25</text>
+<text x="2300" y="1207" fill="#f27d84" font-size="16" font-weight="400" text-anchor="end">Raid</text>
+<text x="2190" y="1254" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Raid Bến Nấm Độc</text>
+<text x="2190" y="1291" fill="#b9cfc2" font-size="15" font-weight="400" text-anchor="middle">Đi xuyên · 1 rương dự kiến</text>
+</g>
+<g data-room="42"><rect x="2065" y="1396" width="250" height="128" rx="15" fill="#2b3930" stroke="#8eafb3" stroke-width="4"/>
+<text x="2079" y="1427" fill="#8eafb3" font-size="23" font-weight="700" text-anchor="start">MỚI 42</text>
+<text x="2300" y="1427" fill="#8eafb3" font-size="16" font-weight="400" text-anchor="end">Trung gian</text>
+<text x="2190" y="1474" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Bờ Nước Lặng</text>
+<text x="2190" y="1511" fill="#b9cfc2" font-size="15" font-weight="400" text-anchor="middle">Đoạn nối · hai cửa</text>
+</g>
+<g data-room="26"><rect x="1775" y="516" width="250" height="128" rx="15" fill="#2b3930" stroke="#f27d84" stroke-width="4"/>
+<text x="1789" y="547" fill="#f27d84" font-size="23" font-weight="700" text-anchor="start">MỚI 26</text>
+<text x="2010" y="547" fill="#f27d84" font-size="16" font-weight="400" text-anchor="end">Raid</text>
+<text x="1900" y="594" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Raid Vườn Rễ Siết</text>
+<text x="1900" y="631" fill="#b9cfc2" font-size="15" font-weight="400" text-anchor="middle">Đi xuyên · 1 rương dự kiến</text>
+</g>
+<g data-room="43"><rect x="1485" y="1616" width="250" height="128" rx="15" fill="#2b3930" stroke="#8eafb3" stroke-width="4"/>
+<text x="1499" y="1647" fill="#8eafb3" font-size="23" font-weight="700" text-anchor="start">MỚI 43</text>
+<text x="1720" y="1647" fill="#8eafb3" font-size="16" font-weight="400" text-anchor="end">Trung gian</text>
+<text x="1610" y="1694" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Bờ Rêu Vòng</text>
+<text x="1610" y="1731" fill="#b9cfc2" font-size="15" font-weight="400" text-anchor="middle">Đoạn nối · hai cửa</text>
+</g>
+<g data-room="27"><rect x="1775" y="1616" width="250" height="128" rx="15" fill="#2b3930" stroke="#f27d84" stroke-width="4"/>
+<text x="1789" y="1647" fill="#f27d84" font-size="23" font-weight="700" text-anchor="start">MỚI 27</text>
+<text x="2010" y="1647" fill="#f27d84" font-size="16" font-weight="400" text-anchor="end">Raid</text>
+<text x="1900" y="1694" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Raid Đầm Rêu Cổ</text>
+<text x="1900" y="1731" fill="#b9cfc2" font-size="15" font-weight="400" text-anchor="middle">Đi xuyên · 1 rương dự kiến</text>
+</g>
+<g data-room="07"><rect x="1485" y="516" width="250" height="128" rx="15" fill="#2b3930" stroke="#e8d481" stroke-width="4"/>
+<text x="1499" y="547" fill="#e8d481" font-size="23" font-weight="700" text-anchor="start">MỚI 07</text>
+<text x="1720" y="547" fill="#e8d481" font-size="16" font-weight="400" text-anchor="end">NPC / Shop</text>
+<text x="1610" y="594" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Lều Người Hái Thuốc</text>
+<text x="1610" y="631" fill="#b9cfc2" font-size="15" font-weight="400" text-anchor="middle">NPC thứ hai · đi xuyên</text>
+</g>
+<g data-room="28"><rect x="35" y="956" width="250" height="128" rx="15" fill="#2b3930" stroke="#f27d84" stroke-width="4"/>
+<text x="49" y="987" fill="#f27d84" font-size="23" font-weight="700" text-anchor="start">MỚI 28</text>
+<text x="270" y="987" fill="#f27d84" font-size="16" font-weight="400" text-anchor="end">Raid</text>
+<text x="160" y="1034" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Raid Bãi Đước Đổ</text>
+<text x="160" y="1071" fill="#b9cfc2" font-size="15" font-weight="400" text-anchor="middle">Đi xuyên · 1 rương dự kiến</text>
+</g>
+<g data-room="44"><rect x="35" y="1176" width="250" height="128" rx="15" fill="#2b3930" stroke="#8eafb3" stroke-width="4"/>
+<text x="49" y="1207" fill="#8eafb3" font-size="23" font-weight="700" text-anchor="start">MỚI 44</text>
+<text x="270" y="1207" fill="#8eafb3" font-size="16" font-weight="400" text-anchor="end">Trung gian</text>
+<text x="160" y="1254" fill="#f0f6f1" font-size="22" font-weight="700" text-anchor="middle">Bờ Đước Ngoài</text>
+<text x="160" y="1291" fill="#b9cfc2" font-size="15" font-weight="400" text-anchor="middle">Đoạn nối · hai cửa</text>
+</g>
+<text x="58" y="1845" fill="#64d4bd" font-size="24" font-weight="700" text-anchor="start">2 VÒNG KHÁM PHÁ  ·  46 LIÊN KẾT HAI CHIỀU  ·  Không có hai phòng chiến đấu nối trực tiếp</text>
+<text x="58" y="1885" fill="#d8e5de" font-size="23" font-weight="400" text-anchor="start">Raid mới 35 / 37 / 39 / 41 / 43: đánh quái lấy rương, có đường đi tiếp. NPC 21 / 42 cách 7 liên kết. Secret mới: 07 (thay trung gian).</text>
+<text x="58" y="1922" fill="#a6bcb1" font-size="22" font-weight="400" text-anchor="start">Khung đậm + MỚI: phòng thêm. Đường vàng: kết nối mở rộng. Nét đứt tím: lối Secret. Chỉ thông nhau khi có đường nối.</text>
+<text x="58" y="1953" fill="#819d8e" font-size="20" font-weight="400" text-anchor="start">Đã nối scene khung V2; NPC, quái và rương chưa được dựng. Hướng cửa và kết nối chi tiết xem misty_swamp_layout.md.</text>
+</svg>

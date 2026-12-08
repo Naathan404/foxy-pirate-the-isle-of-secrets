@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/shallow_water/shallow_water_region.gd" id="1_region"]
+[ext_resource type="Script" path="res://world/gimmick/shallow_water/shallow_water_step_effects.gd" id="2_steps"]
+
+[node name="ShallowWaterRegion" type="Node3D" node_paths=PackedStringArray("step_effects")]
+script = ExtResource("1_region")
+step_effects = NodePath("StepEffects")
+
+[node name="StepEffects" type="Node3D" parent="."]
+script = ExtResource("2_steps")

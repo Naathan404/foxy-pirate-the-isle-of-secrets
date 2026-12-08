@@ -54,7 +54,18 @@ func _on_body_entered(body: Node3D) -> void:
 	var player := body as Player
 	if not enabled or player == null or player.dead or destination_scene.is_empty():
 		return
-	get_node("/root/GameManager").change_scene(destination_scene, destination_trigger_id)
+	var session := get_node("/root/GameManager")
+	if session.is_room_travel_held() and not session.room_travel_released.is_connected(
+		_retry_held_exit
+	):
+		session.room_travel_released.connect(_retry_held_exit, CONNECT_ONE_SHOT)
+	session.change_scene(destination_scene, destination_trigger_id)
+
+
+func _retry_held_exit() -> void:
+	var player := get_node("/root/GameManager").player as Player
+	if is_instance_valid(player) and overlaps_body(player):
+		_on_body_entered(player)
 
 
 func _refresh_editor() -> void:

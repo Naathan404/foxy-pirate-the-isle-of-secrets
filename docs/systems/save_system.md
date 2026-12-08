@@ -92,9 +92,12 @@ vào Inventory.
 - Slot: `user://saves/slot_1.json` … `slot_3.json` (`GameManager.SAVE_DIRECTORY`,
   `SAVE_SLOT_COUNT`). Save một slot của bản trước chính là Slot 1. Trên Windows là
   `%APPDATA%/Godot/app_userdata/foxy-pirate-the-isle-of-secret/saves/`.
-- JSON, `format = "foxy_pirate_save"`, `version = 5` (`GameSaveSnapshot.VERSION`).
-- `world.death_recovery` lưu túi vàng chưa thu hồi và bài học Pico còn chờ; save v1–v4
-  được migrate với túi rỗng. Xem [cơ chế mất và thu hồi vàng](../gameplay/economy/death_gold_recovery.md).
+- JSON, `format = "foxy_pirate_save"`, `version = 6` (`GameSaveSnapshot.VERSION`).
+- Save v1–v4 được chuyển sang số phòng Misty Swamp mới. Bản 6 đọc được cả hai
+  nhánh save v5 và giữ nguyên đường dẫn phòng Misty đã đánh số lại.
+- `world.death_recovery` lưu túi vàng chưa thu hồi và bài học Pico còn chờ. Khi
+  nâng save v1–v5, migration tạo túi rỗng nếu chưa có mục này. Xem
+  [cơ chế mất và thu hồi vàng](../gameplay/economy/death_gold_recovery.md).
 - Khi đọc save cũ, migration thêm trạng thái phòng cho v1, bảng nhiệm vụ chưa sửa cho v1/v2,
   và cờ `built.water_pillar` + `pico_cove_completed` cho v1–v3: trước v4 Tide Pillar có sẵn,
   nên người chơi cũ giữ đường sang Coral Valley và bỏ qua hướng dẫn phần 2 của Pico.

@@ -15,6 +15,17 @@ Theo chân Foxy khám phá quần đảo, chiến đấu, thu thập vật liệ
 Game kết hợp sprite/billboard và animation Spine trong thế giới 3D, với nét viền mực,
 chất liệu tranh vẽ tay và chủ đề hải tặc.
 
+## Cốt truyện và nhân vật
+
+Nguồn hiện hành là [Narrative Context](docs/lore/FOXY_PIRATE_NARRATIVE_CONTEXT_2026-12-07_LOCALIZED.md),
+đồng bộ cốt truyện, Foxy và NPC từ GDD chủ dự án gửi ngày 08/12/2026. Foxy khởi hành
+vì danh vọng, dần hiểu các linh hồn và chọn giải thoát đảo mà vẫn giữ ước mơ phiêu lưu.
+Pico sợ bị bỏ lại, che giấu sự thật rồi chủ động thú nhận sau ba Ancient Key; Silas
+mắc kẹt trong việc tích vàng, Tortuga trong việc tìm sự hoàn hảo. Đây là thông tin
+cho người phát triển; không đưa twist hoặc lời thú nhận vào nội dung đầu game.
+Tài liệu hệ thống ghi rõ gameplay đã có và những điểm còn khác GDD.
+
+
 ## Trạng thái phát triển
 
 Dự án đang phát triển, với tuyến mở đầu **Wreckwake Shore**, Hub **Castaway Cove** và

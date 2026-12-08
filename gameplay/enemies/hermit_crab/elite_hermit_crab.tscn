@@ -21,7 +21,7 @@ radius = 10.1
 radius = 0.825
 height = 1.65
 
-[node name="EliteHermitCrab" unique_id=554202254 instance=ExtResource("1_base")]
+[node name="EliteHermitCrab" unique_id=554202254 groups=["elite_enemy"] instance=ExtResource("1_base")]
 script = ExtResource("6_elite_hermit_crab")
 dash_stun_duration_seconds = 2.4
 use_random_axis_patrol = true

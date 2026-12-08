@@ -5,6 +5,7 @@ extends Control
 signal action_requested
 
 const TEXT := preload("res://ui/localization/game_text.gd")
+const BOARD_PROGRESS_SCRIPT := preload("res://gameplay/quests/board_quest_progress_display.gd")
 
 @onready var _audio := get_node("/root/AudioManager")
 @onready var _art: TextureRect = %Illustration
@@ -13,7 +14,7 @@ const TEXT := preload("res://ui/localization/game_text.gd")
 @onready var _description: Label = %Objective
 @onready var _reward_heading: Label = %RewardHeading
 @onready var _reward: Label = %Reward
-@onready var _progress: BoardQuestProgressDisplay = %Progress
+@onready var _progress: BOARD_PROGRESS_SCRIPT = %Progress
 @onready var _feedback: Label = %Feedback
 @onready var _action: Button = %Action
 

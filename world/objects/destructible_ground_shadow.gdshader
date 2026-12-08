@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 
+#include "res://world/objects/destructible_trunk_height.gdshaderinc"
+
 // Fake sun shadow of a camera-facing sprite: the sprite's own outline laid flat on the ground.
 // Width stays on the x axis like the sprite, so the shadow's base is exactly the base the player
 // sees; each metre of height shifts the outline by `shadow_offset_per_meter`. Real shadow maps
@@ -28,7 +30,7 @@ varying float height_fraction;
 
 void vertex() {
 	float x = sprite_rect.x + UV.x * sprite_rect.z;
-	float y = sprite_rect.y + (1.0 - UV.y) * sprite_rect.w;
+	float y = sprite_rect.y + (1.0 - UV.y) * sprite_rect.w * compressed_height_ratio();
 	vec2 ground = vec2(x, sprite_depth_meters) + shadow_offset_per_meter * y;
 	VERTEX = vec3(ground.x, ground_lift_meters, ground.y);
 	height_fraction = 1.0 - UV.y;
@@ -37,6 +39,7 @@ void vertex() {
 
 void fragment() {
 	vec2 local_uv = vec2(flip_h ? 1.0 - UV.x : UV.x, flip_v ? 1.0 - UV.y : UV.y);
+	local_uv.y = 1.0 - original_height_fraction((1.0 - local_uv.y) * compressed_height_ratio());
 	float alpha = texture(sprite_texture, frame_uv.xy + local_uv * frame_uv.zw).a;
 	float coverage = smoothstep(alpha_threshold - 0.15, alpha_threshold + 0.15, alpha);
 	ALBEDO = shadow_color.rgb;

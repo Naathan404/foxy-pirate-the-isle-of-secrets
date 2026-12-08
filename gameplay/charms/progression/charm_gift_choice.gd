@@ -18,9 +18,9 @@ const CONFIRM_EYEBROW := "CHARM_GIFT_CONFIRM_EYEBROW"
 const CONFIRM_HINT := "CHARM_GIFT_CONFIRM_HINT"
 const BACK_HINT := "CHARM_GIFT_BACK_HINT"
 const TAGS := ["Passive", "Charm"]
-## What the player will see on the HUD when the Charm answers, so the card sells the feedback.
+## What the player sees when each Charm triggers.
 const FEEDBACK_HINT_BY_CHARM := {
-	&"skull_cracker": "Flashes STUN on the 4th hit against one enemy.",
+	&"skull_cracker": "CHARM_SKULL_CRACKER_HINT",
 	&"momentum_strike": "Flashes MOMENTUM when your next hit is empowered.",
 	&"shadow_renment": "A shadow bursts where your dash began.",
 }

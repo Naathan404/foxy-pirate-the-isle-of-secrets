@@ -11,10 +11,8 @@ config_version=5
 [application]
 
 config/name="foxy-pirate-the-isle-of-secret"
-run/main_scene="res://ui/splash/studio_splash.tscn"
+run/main_scene="res://ui/main_menu/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-boot_splash/bg_color=Color(0, 0, 0, 1)
-boot_splash/show_image=false
 config/icon="res://icon.svg"
 
 [audio]
@@ -29,7 +27,6 @@ GameManager="*res://core/autoload/game_manager.gd"
 Dialogic="*uid://ds2q0uclmolvu"
 AudioManager="*res://core/autoload/audio_manager.gd"
 SilasProgress="*res://gameplay/merchant/silas_progress_store.gd"
-_mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 CombatMomentController="*res://core/autoload/combat_moment_controller.gd"
 NoteProgress="*res://gameplay/inventory/note_progress_store.gd"
 ShockwaveController="*res://core/autoload/shockwave_controller.gd"
@@ -41,12 +38,13 @@ directories/dch_directory={
 "blubberbeard": "res://dialog/bosses/blubberbeard/blubberbeard.dch",
 "foxy": "res://dialog/bosses/blubberbeard/foxy.dch",
 "master_tortuga": "res://dialog/npcs/master_tortuga/master_tortuga.dch",
+"mushroom": "res://dialog/npcs/mushroom/mushroom.dch",
 "silas": "res://dialog/npcs/silas/silas.dch"
 }
 directories/dtl_directory={
+"after_blubberbeard": "res://dialog/npcs/silas/timelines/after_blubberbeard.dtl",
 "black_market_intro": "res://dialog/npcs/silas/timelines/black_market_intro.dtl",
 "black_market_leaving": "res://dialog/npcs/silas/timelines/black_market_leaving.dtl",
-"captain_fallen": "res://dialog/npcs/master_tortuga/captain_fallen.dtl",
 "cell_locked": "res://dialog/npcs/master_tortuga/cell_locked.dtl",
 "cell_meeting": "res://dialog/npcs/master_tortuga/cell_meeting.dtl",
 "cell_meeting_with_key": "res://dialog/npcs/master_tortuga/cell_meeting_with_key.dtl",
@@ -58,32 +56,40 @@ directories/dtl_directory={
 "farewell_curses": "res://dialog/npcs/silas/timelines/farewell_curses.dtl",
 "farewell_gold": "res://dialog/npcs/silas/timelines/farewell_gold.dtl",
 "farewell_purse": "res://dialog/npcs/silas/timelines/farewell_purse.dtl",
+"farewell_quality": "res://dialog/npcs/master_tortuga/farewell_quality.dtl",
+"farewell_rest": "res://dialog/npcs/master_tortuga/farewell_rest.dtl",
 "farewell_return": "res://dialog/npcs/silas/timelines/farewell_return.dtl",
+"farewell_unfinished": "res://dialog/npcs/master_tortuga/farewell_unfinished.dtl",
 "first_farewell": "res://dialog/npcs/silas/timelines/first_farewell.dtl",
 "first_meeting": "res://dialog/npcs/silas/timelines/first_meeting.dtl",
 "first_welcome_charm": "res://dialog/npcs/silas/timelines/first_welcome_charm.dtl",
 "first_welcome_charm_equip": "res://dialog/npcs/silas/timelines/first_welcome_charm_equip.dtl",
 "forge_farewell": "res://dialog/npcs/master_tortuga/forge_farewell.dtl",
-"greeting_bottles": "res://dialog/npcs/silas/timelines/greeting_bottles.dtl",
-"greeting_captain_fallen": "res://dialog/npcs/silas/timelines/greeting_captain_fallen.dtl",
+"greeting": "res://dialog/npcs/mushroom/timelines/greeting.dtl",
+"greeting_blade": "res://dialog/npcs/master_tortuga/greeting_blade.dtl",
 "greeting_charms": "res://dialog/npcs/silas/timelines/greeting_charms.dtl",
-"greeting_flaw": "res://dialog/npcs/master_tortuga/greeting_flaw.dtl",
-"greeting_kraken": "res://dialog/npcs/silas/timelines/greeting_kraken.dtl",
-"greeting_legend": "res://dialog/npcs/master_tortuga/greeting_legend.dtl",
+"greeting_memory": "res://dialog/npcs/master_tortuga/greeting_memory.dtl",
 "greeting_mist": "res://dialog/npcs/silas/timelines/greeting_mist.dtl",
+"greeting_monsters": "res://dialog/npcs/master_tortuga/greeting_monsters.dtl",
 "greeting_native": "res://dialog/npcs/silas/timelines/greeting_native.dtl",
+"greeting_past": "res://dialog/npcs/master_tortuga/greeting_past.dtl",
 "greeting_patience": "res://dialog/npcs/silas/timelines/greeting_patience.dtl",
+"greeting_perfection": "res://dialog/npcs/master_tortuga/greeting_perfection.dtl",
+"greeting_prison": "res://dialog/npcs/master_tortuga/greeting_prison.dtl",
 "greeting_purse": "res://dialog/npcs/silas/timelines/greeting_purse.dtl",
+"greeting_rest": "res://dialog/npcs/master_tortuga/greeting_rest.dtl",
 "greeting_salvage": "res://dialog/npcs/silas/timelines/greeting_salvage.dtl",
 "greeting_shell": "res://dialog/npcs/silas/timelines/greeting_shell.dtl",
 "greeting_shores": "res://dialog/npcs/silas/timelines/greeting_shores.dtl",
-"greeting_sleep": "res://dialog/npcs/master_tortuga/greeting_sleep.dtl",
 "greeting_whispers": "res://dialog/npcs/silas/timelines/greeting_whispers.dtl",
+"greeting_wish": "res://dialog/npcs/master_tortuga/greeting_wish.dtl",
+"greeting_work": "res://dialog/npcs/master_tortuga/greeting_work.dtl",
 "hub_welcome": "res://dialog/npcs/master_tortuga/hub_welcome.dtl",
 "intro": "res://dialog/bosses/blubberbeard/intro.dtl",
 "master_tortuga/farewell": "res://dialog/npcs/master_tortuga/farewell.dtl",
 "master_tortuga/first_meeting": "res://dialog/npcs/master_tortuga/first_meeting.dtl",
 "master_tortuga/greeting": "res://dialog/npcs/master_tortuga/greeting.dtl",
+"master_tortuga/greeting_mist": "res://dialog/npcs/master_tortuga/greeting_mist.dtl",
 "mist_blocked": "res://dialog/world/pillar_gate/mist_blocked.dtl",
 "phase_three": "res://dialog/bosses/blubberbeard/phase_three.dtl",
 "rumor_bow": "res://dialog/npcs/silas/rumors/rumor_bow.dtl",
@@ -156,7 +162,7 @@ project/assembly_name="foxy-pirate-the-isle-of-secret"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/dialogic/plugin.cfg", "res://addons/godot_ai/plugin.cfg")
+enabled=PackedStringArray("res://addons/dialogic/plugin.cfg")
 
 [input]
 
@@ -271,4 +277,5 @@ common/physics_interpolation=true
 
 [rendering]
 
+renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"

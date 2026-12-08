@@ -6,3 +6,4 @@
 editor_description = "Reward of a Coral Valley raid: spawned by RaidLockdown once every stage is cleared."
 gold_min = 8
 gold_max = 13
+cursed_stone_count = 2

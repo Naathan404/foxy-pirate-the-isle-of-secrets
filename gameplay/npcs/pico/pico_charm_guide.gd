@@ -190,6 +190,8 @@ func _explain_grapple() -> void:
 	var lines := PackedStringArray(["PICO_CHARM_GUIDE_005"])
 	if not _replaced_charm_name.is_empty():
 		lines.append(tr(REPLACED_TEXT) % TEXT.text(_replaced_charm_name))
+	lines.append("FOXY_NEW_C06_001")
+	lines.append("PICO_NEW_C06_002")
 	lines.append(tr("PICO_CHARM_GUIDE_006") % _socket_action)
 	lines.append(tr("PICO_CHARM_GUIDE_007") % _socket_action)
 	lines.append("PICO_CHARM_GUIDE_009")
@@ -224,8 +226,11 @@ func _farewell() -> void:
 	await _say(
 		[
 			"PICO_CHARM_GUIDE_012",
+			"FOXY_NEW_C06_003",
 			"PICO_CHARM_GUIDE_013",
 			"PICO_CHARM_GUIDE_014",
+			"FOXY_NEW_C06_004",
+			"PICO_NEW_C06_005",
 		]
 	)
 

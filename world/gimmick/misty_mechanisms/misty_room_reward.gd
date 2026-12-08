@@ -1,0 +1,85 @@
+extends Marker3D
+## Awards one chest once all of this room's configured conditions are met.
+
+const REWARD_CHEST := preload("res://world/objects/treasure_chest.tscn")
+const CHEST_ARRIVAL := preload("res://world/objects/chest_arrival.gd")
+
+@export var enemies: Array[EnemyBase] = []
+@export var sustain_pillars: Array[MistySustainPillar] = []
+@export var exit_seal: ExitSeal
+@export var completion_flag: StringName
+@export var chest_name: StringName = &"ChallengeChest"
+@export var chest_gold_range := Vector2i(10, 20)
+@export var chest_item_drops: Array[ChestItemDrop] = []
+
+var _reward_spawned := false
+
+@onready var _room := get_parent() as BaseRoom
+@onready var _game_manager := get_node("/root/GameManager")
+
+
+func _ready() -> void:
+	if _room == null or completion_flag.is_empty():
+		push_error("Misty room reward needs a room and a completion flag.")
+		return
+	if enemies.has(null) or sustain_pillars.has(null):
+		push_error("Misty room reward has an empty enemy or pillar slot.")
+		return
+	if enemies.is_empty() and sustain_pillars.is_empty() and exit_seal == null:
+		push_error("Misty room reward needs at least one completion condition.")
+		return
+	for enemy: EnemyBase in enemies:
+		enemy.died.connect(_queue_completion_check, CONNECT_ONE_SHOT)
+	for pillar: MistySustainPillar in sustain_pillars:
+		pillar.lit_changed.connect(_on_pillar_lit_changed)
+	if exit_seal != null:
+		exit_seal.opened.connect(_queue_completion_check)
+	# BaseRoom restores enemy state after this marker is ready.
+	_queue_completion_check()
+
+
+func _on_pillar_lit_changed(lit: bool) -> void:
+	if lit:
+		_check_completion()
+
+
+func _queue_completion_check() -> void:
+	_check_completion.call_deferred()
+
+
+func _check_completion() -> void:
+	if _reward_spawned or not is_inside_tree():
+		return
+	var already_earned: bool = _game_manager.has_story_flag(completion_flag)
+	if not already_earned and not _all_conditions_met():
+		return
+	_reward_spawned = true
+	for pillar: MistySustainPillar in sustain_pillars:
+		pillar.confirm_activation(not already_earned)
+	_game_manager.set_story_flag(completion_flag)
+	_spawn_reward.call_deferred(not already_earned)
+
+
+func _spawn_reward(earned_now: bool) -> void:
+	var chest := REWARD_CHEST.instantiate() as TreasureChest
+	chest.name = chest_name
+	chest.gold_min = chest_gold_range.x
+	chest.gold_max = chest_gold_range.y
+	chest.item_drops = chest_item_drops
+	chest.transform = transform
+	_room.add_child(chest)
+	_room.track_object(chest)
+	if earned_now:
+		CHEST_ARRIVAL.play(chest)
+
+
+func _all_conditions_met() -> bool:
+	if exit_seal != null and not exit_seal.is_open():
+		return false
+	for enemy: EnemyBase in enemies:
+		if is_instance_valid(enemy) and not enemy.dead and not enemy.is_queued_for_deletion():
+			return false
+	for pillar: MistySustainPillar in sustain_pillars:
+		if not pillar.is_lit():
+			return false
+	return true

@@ -4,6 +4,21 @@ Silas is a merchant NPC fixed at the position authored in each map. His script h
 dialogue, the shop, and opening and closing animations. `BaseNpc` handles shared
 interaction, physics/FSM, and Dialogic lifecycle.
 
+## Cốt truyện hiện hành
+
+Nguồn: [Narrative Context](../../lore/FOXY_PIRATE_NARRATIVE_CONTEXT_2026-12-07_LOCALIZED.md),
+đồng bộ GDD ngày 08/12/2026, §2.2 và §9.5. Silas là cư dân bản địa từng buôn bán với
+người đến đảo cầu phép màu. Ông từng kiếm vàng để sống tốt hơn, nhưng lời nguyền khiến
+ông quên mục đích ấy và chỉ muốn tích thêm. Giữ được lý trí không có nghĩa miễn nhiễm lời nguyền.
+Silas khôn lỏi, thực dụng, niềm nở khi thấy lợi nhuận; ông nhặt hàng và bùa của người đã mất
+để bán lại. Tương phản giữa sổ ghi chép cũ và cách buôn bán hiện tại cho thấy sự biến chất.
+
+Trong code, P05a của Pico nối sau lần đầu nói chuyện với Silas, trước mở quầy;
+P05b nối sau lượt mua/bán thành công và đóng quầy, ngay trong phòng Silas.
+Sau Blubberbeard, Silas dùng `after_blubberbeard.dtl`, cờ `silas_after_blubberbeard_heard`.
+Chưa có tuyến SILAS_KEY_02/03/04 theo số chìa; không mô tả chúng là đã triển khai.
+Note riêng là `data/notes/silas_old_ledger.tres`; các đoạn `---` phân chia từng giai đoạn.
+
 ## 1. Ownership and data
 
 | Component | Responsibility |
@@ -25,10 +40,11 @@ Silas accepts their sale even when they are not in the current buy selection.
 
 ```text
 sleep_idle -> interaction -> wake_up + greeting -> talk_loop
-  |-- first meeting -> mark met_silas -> open shop
+  |-- first meeting -> mark met_silas -> Pico P05a -> open shop
   `-- returning greeting          -> open shop
 
 Close shop -> farewell -> wake_to_sleep -> sleep_idle
+  `-- successful trade this visit -> queue Pico P05b in the same room (once)
 ```
 
 Dialogue begins immediately while `wake_up` plays at authored speed. Native Spine
@@ -155,11 +171,12 @@ visited areas. `SilasNpc.reroll_shop_stock()` and the debug button still force a
 
 ### Dialogue and subtle restock feedback
 
-Silas is a stationary native giant hermit crab who escaped the Mist Curse through cunning.
-His chest-shell contains salvage from dead pirates; he values paying customers over their
-uniform, allegiance or curses. Dialogue stays in English to match the current game UI.
+Silas is a stationary native giant hermit crab. He retains reason and personality, but the
+Mist Curse has amplified his desire for wealth into endless hoarding. His chest-shell
+contains salvaged goods; paying customers matter more to him than their allegiance.
+Dialogue is localized in both English and Vietnamese.
 
-`silas_npc_data.tres` configures the first-meeting timeline and three pools: 12 returning
+`silas_npc_data.tres` configures the first-meeting timeline and three pools: 10 returning
 greetings, 3 fresh-shipment greetings and 6 farewells. The first meeting introduces Silas,
 his salvage trade and the suggestion to explore and check back. Returning lines cover the
 Mist Curse, his shell, dead pirates' Charms, gold and the changing stock. He never claims
@@ -290,8 +307,8 @@ Phần code dùng chung nằm ở `SilasNpc`:
 
 Quà gặp mặt: sau khi đóng cửa hàng lần đầu, Silas nói `welcome_charm_timeline`, rồi `charm_gift_choice.gd`
 (`gameplay/charms/progression/charm_gift_choice.gd`) hiện ba thẻ `RewardCard` từ
-`SilasNpcData.welcome_charms` (Skull Cracker, Momentum Strike, Turtle Shell): khống chế,
-tấn công và sinh tồn. Hướng dẫn dưới thẻ dùng icon chuột trái và Space; quay lại bằng
+`SilasNpcData.welcome_charms` (Skull Cracker, Momentum Strike, Shadow Remnant): khống chế,
+tấn công và gây sát thương sau khi lướt. Hướng dẫn dưới thẻ dùng icon chuột trái và Space; quay lại bằng
 chuột phải hoặc Escape theo binding hủy, đều có icon trong màn hình xác nhận.
 Game tạm dừng khi chọn quà. Chọn một thẻ bằng chuột hoặc nhấn Space trên thẻ đang xem sẽ làm tối và mờ
 phần còn lại, giữ riêng thẻ đã chọn rõ nét và hỏi xác nhận. Người chơi có thể nhận hoặc

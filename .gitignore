@@ -4,7 +4,9 @@
 addons/*
 !addons/dialogic/
 !addons/spine_bridge/
+!addons/forest_painter/
 .cache_local/
+/artifacts/
 __pycache__/
 # Keep Spine runtime libraries in Git; ignore temporary DLL replacements.
 /bin/windows/~*

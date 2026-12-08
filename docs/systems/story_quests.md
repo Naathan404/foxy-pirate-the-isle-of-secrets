@@ -4,6 +4,16 @@ Mục tiêu chính, nhiệm vụ phụ và lời đồn về Ngọc Triều củ
 người chơi đang theo đuổi gì, không dẫn đường. Nhiệm vụ lặp của Castaway Cove có mục
 [Quests](base_building.md#nhiệm-vụ-lặp-tại-castaway-cove) riêng trong Voyage Log.
 
+## Ranh giới giữa nhiệm vụ và tuyến nhân vật
+
+Nguồn cốt truyện là [Narrative Context](../lore/FOXY_PIRATE_NARRATIVE_CONTEXT_2026-12-07_LOCALIZED.md),
+đồng bộ GDD gửi ngày 08/12/2026. Foxy bắt đầu vì tò mò và danh vọng, dần muốn giải thoát
+các linh hồn. Mốc Pico thú nhận sau **ba Ancient Key** là yêu cầu cốt truyện mới, không
+phải quest hoặc trigger đã triển khai. Không lấy số Ngọc Triều làm số Ancient Key:
+năm viên ngọc chỉ mở cổng Coral; một chìa cổ đại nhận sau boss vùng này.
+Các quest hiện có bên dưới mô tả code. Khi bổ sung ba vùng sau, dùng số chìa cùng sự kiện
+riêng để mở hội thoại, giữ thứ tự vùng tự do và không tiết lộ twist trong mục tiêu đầu game.
+
 ## Cách hoạt động
 
 Tiến độ được **suy ra từ trạng thái game đã lưu** (cờ cốt truyện, phòng đã vào, boss, rương,

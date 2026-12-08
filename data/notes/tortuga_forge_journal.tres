@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MonsterNote" format=3]
+
+[ext_resource type="Script" path="res://data/notes/monster_note.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+note_id = &"tortuga_forge_journal"
+display_name = "NPC_NOTE_TORTUGA_FORGE_JOURNAL_TITLE"
+unlocked = false
+description = "NPC_NOTE_TORTUGA_FORGE_JOURNAL_BODY"

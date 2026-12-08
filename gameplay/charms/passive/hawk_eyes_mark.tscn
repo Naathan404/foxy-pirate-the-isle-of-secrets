@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://gameplay/charms/passive/charm_target_mark.tscn" id="1"]
+[ext_resource type="Script" path="res://gameplay/charms/passive/hawk_eyes_mark.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/charms/hawk_eyes.png" id="3"]
+
+[node name="HawkEyesMark" instance=ExtResource("1")]
+script = ExtResource("2")
+screen_offset_pixels = Vector2(-83, -44)
+
+[node name="Icon" parent="." index="0"]
+texture = ExtResource("3")

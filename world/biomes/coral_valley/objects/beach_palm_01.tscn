@@ -28,6 +28,7 @@ wind_root_height = 0.4
 wind_bend_power = 2.0
 fragment_source = NodePath("Visual/Sprite3D")
 drop_item = ExtResource("2_kbs7a")
+drop_chance = 0.25
 additional_drop_items = Array[ExtResource("loot_item_script")]([ExtResource("loot_material")])
 sound_material = 2
 

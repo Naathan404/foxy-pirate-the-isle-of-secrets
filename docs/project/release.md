@@ -96,8 +96,9 @@ việc dò viền ảnh gốc từng tốn 100-200 ms ở lần rơi đầu củ
 
 Cả hai preset `Windows Desktop` và `Web` dùng chung một `exclude_filter` để loại khỏi bản
 export `test/`, `scripts/`, `world/tests/`, asset không còn được tham chiếu và nội dung
-legacy từ bản prototype không nằm trong luồng chơi chính (phòng mẫu cũ, gimmick bùn và
-cây đầm lầy chưa dùng, ảnh bàn đá hub chưa dùng). Giữ hai preset
+legacy từ bản prototype không nằm trong luồng chơi chính (phòng mẫu cũ và ảnh bàn
+đá hub chưa dùng). Gimmick bùn và cây đang dùng trong Misty Swamp được export
+cùng các phòng. Giữ hai preset
 cùng danh sách. Khi bắt đầu dùng một file trong danh sách đó, hãy bỏ nó khỏi filter, nếu
 không bản build sẽ thiếu resource.
 

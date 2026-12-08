@@ -31,6 +31,7 @@ var grants_chaos: bool = true
 
 # đánh dấu tag loại tấn công, đánh thường != mất máu theo thời gian
 var tag: StringName = &"normal"
+var weapon_id: StringName = &""
 var weapon_category: int = -1
 var delivery_type: int = -1
 var origin: Vector3 = Vector3.ZERO
@@ -64,6 +65,7 @@ func create_hit_copy(hit_target: Node = null) -> DamageContext:
 	result.chaos_gain = chaos_gain
 	result.grants_chaos = grants_chaos
 	result.tag = tag
+	result.weapon_id = weapon_id
 	result.weapon_category = weapon_category
 	result.delivery_type = delivery_type
 	result.origin = origin

@@ -57,6 +57,8 @@ func create_damage_context() -> DamageContext:
 	damage.critical_damage_multiplier = critical_damage_multiplier
 	damage.stagger_damage = stagger_damage
 	damage.tag = action
+	if weapon != null and weapon.definition != null:
+		damage.weapon_id = weapon.definition.weapon_id
 	damage.weapon_category = weapon_category
 	damage.delivery_type = delivery_type
 	damage.origin = origin

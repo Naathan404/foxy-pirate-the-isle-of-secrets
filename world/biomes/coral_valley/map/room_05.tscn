@@ -28,8 +28,6 @@
 [ext_resource type="Texture2D" uid="uid://cn3so0xmieh6c" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_05_shore.png" id="shore_texture"]
 [ext_resource type="PackedScene" uid="uid://xlpw6ywxnpnr" path="res://gameplay/buildings/building_site.tscn" id="site"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/stone.tscn" id="stone"]
-[ext_resource type="Script" uid="uid://dd8hbpshi68li" path="res://gameplay/npcs/pico/pico_story_meeting.gd" id="story_meeting"]
-[ext_resource type="PackedScene" path="res://gameplay/npcs/pico/pico.tscn" id="story_pico"]
 [ext_resource type="PackedScene" uid="uid://6gqnx2rlvdh8" path="res://world/gimmick/progression/tide_pearl_gate.tscn" id="tide_pearl_gate"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/wood_log.tscn" id="wood_log"]
 
@@ -361,15 +359,6 @@ height_meters = 2.8
 footprint_meters = Vector2(2.8, 1.5)
 destinations = Array[ExtResource("building_type")]([ExtResource("hub_waystone")])
 return_to_hub = true
-
-[node name="PicoGateWarning" type="Node" parent="." index="13" unique_id=795388532 node_paths=PackedStringArray("room", "seal")]
-editor_description = "Pico warns Foxy about Blubberbeard once the Pearl Gate opens."
-script = ExtResource("story_meeting")
-room = NodePath("..")
-pico_scene = ExtResource("story_pico")
-done_flag = &"pico_gate_warning_done"
-seal = NodePath("../TidePearlGate")
-skip_after_boss = &"captain_blubberbeard"
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

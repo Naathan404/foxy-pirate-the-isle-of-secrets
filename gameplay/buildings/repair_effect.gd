@@ -3,6 +3,7 @@ extends Node3D
 ## Frames the building, lifts its painted fragments and celebrates the completed repair.
 
 const ROOM_BANNER := preload("res://ui/room_banner/room_banner.gd")
+const FRAGMENTS_SCRIPT := preload("res://gameplay/buildings/repair_fragments.gd")
 const HAMMER_SOUND := preload("res://assets/audio/world/construction_hammer.wav")
 const COMPLETE_SOUND := preload("res://assets/audio/world/construction_completed.wav")
 const HAMMER_VOLUME_DB := -10.0
@@ -36,7 +37,7 @@ var _actor_spine: Node
 var _actor_spine_mode := Node.PROCESS_MODE_INHERIT
 var _playing := false
 
-@onready var _fragments: RepairFragments = $Fragments
+@onready var _fragments: FRAGMENTS_SCRIPT = $Fragments
 @onready var _chips: CPUParticles3D = $Chips
 @onready var _sparks: CPUParticles3D = $Sparks
 @onready var _sound: AudioStreamPlayer3D = $Sound
