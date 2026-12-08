@@ -10,6 +10,8 @@ const MENU_TRANSLATIONS := preload("res://ui/localization/menu_translations.gd")
 const HALF_RATIO := 0.5
 const EMBER_BAND_HEIGHT_PIXELS := 14.0
 const NO_SLOT := -1
+## Every run needs Foxy, and Foxy brings most weapons, charms and HUD with it.
+const PLAYER_SCENE_PATH := "res://gameplay/player/foxy.tscn"
 ## The logo and the tagline float on their own slow rhythms once they have landed.
 const LOGO_BOB_PIXELS := 3.0
 const LOGO_BOB_SECONDS := 3.4
@@ -55,6 +57,8 @@ var _title_tween: Tween
 var _flash_tween: Tween
 var _starting: bool = false
 var _has_valid_save: bool = false
+## Room of the most recent save, where Continue most likely goes.
+var _newest_save_scene := ""
 ## Slot the running Continue request is loading.
 var _loading_slot: int = NO_SLOT
 var _ready_for_feedback: bool = false
@@ -110,6 +114,10 @@ func _ready() -> void:
 	_logo_rest_y = _title.position.y
 	_tagline_rest_y = _tagline.position.y
 	_refresh_save_summary()
+	var likely: Array[String] = [PLAYER_SCENE_PATH, gameplay_scene]
+	if not _newest_save_scene.is_empty():
+		likely.append(_newest_save_scene)
+	manager.preload_scenes(likely)
 	_play_intro()
 	if MainMenuLanding.is_pending():
 		_show_landing()
@@ -409,6 +417,7 @@ func _refresh_save_summary() -> void:
 		elif newest == null or saved.saved_at_unix() > newest.saved_at_unix():
 			newest = saved
 	_has_valid_save = newest != null
+	_newest_save_scene = GameSaveSnapshot.get_scene_path(newest.payload) if newest != null else ""
 	_continue_button.disabled = not _has_valid_save
 	var shown := newest if newest != null else damaged
 	_save_status.text = MENU_TRANSLATIONS.describe_save(shown if shown != null else saves[0])

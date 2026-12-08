@@ -7,6 +7,12 @@ const VIETNAMESE_FONT := preload("res://dialog/ui/dialogue_body_font.tres")
 const MESSAGES := {
 	"MENU_CONTINUE": ["Continue", "Tiếp tục"],
 	"MENU_NEW_GAME": ["New Game", "Chơi mới"],
+	"MENU_SKIP_TUTORIAL": ["Skip Tutorial", "Bỏ qua hướng dẫn"],
+	"MENU_SKIP_TUTORIAL_HINT":
+	[
+		"Skip the shore lessons and continue to Castaway Cove with your dagger.",
+		"Bỏ qua các bài tập trên bờ biển và tới Vịnh Lưu Lạc với dao găm.",
+	],
 	"MENU_SETTINGS": ["Settings", "Cài đặt"],
 	"MENU_QUIT": ["Quit", "Thoát"],
 	"MENU_ALPHA": ["ALPHA TEST 0.2", "ALPHA TEST 0.2"],

@@ -33,6 +33,8 @@ const STONE_TABLE_FLAGS := {
 	&"key_gale": &"stone_table.gale",
 }
 const BIOMES_ROOT := "res://world/biomes/"
+## A new room is drawn over this many frames, so the loading screen keeps moving.
+const REVEAL_SLICES := 12
 ## Loaded at runtime: the effect classes it draws name this autoload.
 const EFFECT_WARMUP_PATH := "res://gameplay/enemies/enemy_effect_warmup.gd"
 ## Absent from the single-threaded Web build, where a "threaded" load blocks its caller.
@@ -555,10 +557,17 @@ func _transition_scene(
 		if not load_payload.is_empty():
 			error = _prepare_saved_world(destination, load_payload)
 		if error == OK:
-			error = get_tree().change_scene_to_packed(destination)
+			# Creating the nodes and entering the tree each get their own frame.
+			var room := destination.instantiate()
+			await get_tree().process_frame
+			error = get_tree().change_scene_to_node(room)
+			if error != OK:
+				room.free()
 	if error == OK:
 		# SceneTree signals after the new scene has entered the tree and run _ready().
 		await get_tree().scene_changed
+		# Hidden before the first draw; restored a slice at a time once Foxy is placed.
+		var undrawn := _hide_visuals(get_tree().current_scene)
 		if not load_payload.is_empty():
 			error = _arrive_at_saved_rest_point(load_payload)
 			if error == OK:
@@ -573,6 +582,7 @@ func _transition_scene(
 		# _ready/process_frame do not mean rendering has finished. Keep the first
 		# draw and its resource/pipeline setup behind black, including deferred UI.
 		_settle_arrival_camera()
+		await _reveal_visuals(undrawn)
 		if scene_path.begins_with(BIOMES_ROOT):
 			await _warm_up_enemy_effects(scene_path)
 		_loading_screen.prepare_render()
@@ -717,6 +727,21 @@ func _get_note_progress() -> Node:
 	return get_node("/root/NoteProgress")
 
 
+## Reads scenes in the background before they are needed, such as while the main menu is open.
+## The next arrival keeps only its own neighbours, so these are released after it.
+func preload_scenes(paths: Array[String]) -> void:
+	if not _can_load_in_background():
+		return
+	for path: String in paths:
+		if _neighbor_scenes.has(path) or _neighbor_requests.has(path):
+			continue
+		if not ResourceLoader.exists(path, "PackedScene"):
+			continue
+		if ResourceLoader.load_threaded_request(path, "PackedScene") == OK:
+			_neighbor_requests.append(path)
+	set_process(not _neighbor_requests.is_empty())
+
+
 ## Starts background loads of the scenes this room's exits lead to and forgets the rest.
 ## Skipped without threads: the loads would freeze the room Foxy has just entered.
 func _preload_neighbors() -> void:
@@ -738,6 +763,26 @@ func _preload_neighbors() -> void:
 		if ResourceLoader.load_threaded_request(path, "PackedScene") == OK:
 			_neighbor_requests.append(path)
 	set_process(not _neighbor_requests.is_empty())
+
+
+## Takes the room off every camera layer. Unlike `visible`, no gameplay script writes layers.
+func _hide_visuals(room: Node) -> Array[Array]:
+	var hidden: Array[Array] = []
+	for node: Node in room.find_children("*", "VisualInstance3D", true, false):
+		var visual := node as VisualInstance3D
+		hidden.append([visual, visual.layers])
+		visual.layers = 0
+	return hidden
+
+
+## Spreads the first draw of a room, with its uploads and pipeline setup, across frames.
+func _reveal_visuals(hidden: Array[Array]) -> void:
+	var per_frame := ceili(hidden.size() / float(REVEAL_SLICES))
+	for index in hidden.size():
+		if is_instance_valid(hidden[index][0]):
+			(hidden[index][0] as VisualInstance3D).layers = hidden[index][1]
+		if (index + 1) % per_frame == 0:
+			await _prepare_arrival_render(1)
 
 
 ## Compiles the shaders of Foxy's and this room's enemy effects while the screen is covered.

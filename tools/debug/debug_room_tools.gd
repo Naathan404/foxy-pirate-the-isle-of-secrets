@@ -94,7 +94,7 @@ func _room_caption(room: RoomMapData) -> String:
 
 func _refresh_destination() -> void:
 	_details.text = (
-		_room_data[_rooms.selected].scene_path if _rooms.selected >= 0 else tr("DEBUG_ROOM_EMPTY")
+		_room_data[_rooms.selected].scene_path if _rooms.selected >= 0 else "DEBUG_ROOM_EMPTY"
 	)
 	_feedback.text = ""
 	_teleport.disabled = not _can_travel()

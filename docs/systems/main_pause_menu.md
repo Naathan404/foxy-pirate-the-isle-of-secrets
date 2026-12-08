@@ -163,6 +163,12 @@ luồng cũ. Khi rời menu, scene giải phóng các lớp; vào lại menu ch�
 
 ## Menu tạm dừng
 
+Trong tutorial ở Bờ Biển Đắm Tàu, menu Esc có nút nhỏ **Bỏ qua hướng dẫn / Skip Tutorial**.
+Menu mở được cả khi Pico đang nói hoặc Foxy đang tỉnh dậy. Bấm nút để tới Vịnh Lưu Lạc
+qua lối `wreck_path`, ghi nhận đã xong tutorial, giữ/cấp dao găm và hồi đầy máu để không
+mang mức 1 HP của bài học uống thuốc sang phòng mới. Không tự ghi save; các cảnh cốt truyện
+ở Vịnh vẫn tiếp tục bình thường. Nút ẩn sau khi rời tutorial hoặc hoàn thành bài học.
+
 `ui/pause_menu/pause_menu.tscn` là con của `gameplay/player/foxy.tscn` (cạnh
 `InventoryUI`), layer 30. Escape (`ui_cancel`) mở trang trượt từ trái sang phải cùng
 vệt mực lan từ mép trái (`ink_reveal.gdshader`, uniform `from_left`; Inventory vẫn
@@ -217,3 +223,8 @@ scene gameplay từ editor.
   `_enter_menu_state()`.
 - `ink_reveal.gdshader` thêm `from_left` (mặc định `false`).
 - `project.godot`: `run/main_scene` trỏ tới màn logo studio; `boot_splash` là nền đen, không ảnh.
+
+## Nạp sẵn ở menu chính
+
+Khi menu mở, `GameManager.preload_scenes` đọc nền Foxy, phòng đầu của New Game và phòng
+của save mới nhất. Bản web một luồng bỏ qua. Cảnh nạp sẵn được nhả sau lần đến phòng đầu tiên.

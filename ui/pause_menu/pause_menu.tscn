@@ -153,6 +153,16 @@ theme_type_variation = &"CardButton"
 theme_override_font_sizes/font_size = 25
 text = "Quit to menu"
 
+[node name="SkipTutorialButton" type="Button" parent="Root/Slide/Page/Content/Actions"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+theme_type_variation = &"CardButton"
+theme_override_font_sizes/font_size = 20
+text = "MENU_SKIP_TUTORIAL"
+tooltip_text = "MENU_SKIP_TUTORIAL_HINT"
+
 [node name="FixBuildingsButton" type="Button" parent="Root/Slide/Page/Content/Actions"]
 unique_name_in_owner = true
 visible = false
