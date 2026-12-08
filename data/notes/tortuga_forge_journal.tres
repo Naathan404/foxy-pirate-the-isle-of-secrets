@@ -7,4 +7,6 @@ script = ExtResource("script")
 note_id = &"tortuga_forge_journal"
 display_name = "NPC_NOTE_TORTUGA_FORGE_JOURNAL_TITLE"
 unlocked = false
+layout = 2
+unlock_flag = &"tortuga_cell_met"
 description = "NPC_NOTE_TORTUGA_FORGE_JOURNAL_BODY"

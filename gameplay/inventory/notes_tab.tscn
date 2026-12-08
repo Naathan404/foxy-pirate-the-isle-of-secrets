@@ -19,9 +19,50 @@
 [ext_resource type="Resource" uid="uid://cqcekbwcw20uy" path="res://data/notes/elite_hermit_crab.tres" id="elite_hermit_crab"]
 [ext_resource type="Resource" uid="uid://c8p2d5sfb87ah" path="res://data/notes/hermit_crab.tres" id="hermit_crab"]
 [ext_resource type="Texture2D" uid="uid://ccb43mtdg7dti" path="res://assets/ui/HUD_Fox/Weapons/Journal_Icon.png" id="journal_icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Weapons/Charms_Icon.png" id="charms_icon"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/pico/pico_ground_sheet.png" id="pico_sheet"]
+[ext_resource type="Resource" path="res://data/notes/pico_captain_log.tres" id="pico_log"]
+[ext_resource type="Resource" path="res://data/notes/silas_old_ledger.tres" id="silas_ledger"]
+[ext_resource type="Resource" path="res://data/notes/tortuga_forge_journal.tres" id="tortuga_journal"]
+[ext_resource type="Resource" path="res://data/notes/charm_arrow_rain.tres" id="note_charm_arrow_rain"]
+[ext_resource type="Resource" path="res://data/notes/charm_crescent_cleave.tres" id="note_charm_crescent_cleave"]
+[ext_resource type="Resource" path="res://data/notes/charm_tide_grapple.tres" id="note_charm_tide_grapple"]
+[ext_resource type="Resource" path="res://data/notes/charm_gale_pace.tres" id="note_charm_gale_pace"]
+[ext_resource type="Resource" path="res://data/notes/charm_turtle_shell.tres" id="note_charm_turtle_shell"]
+[ext_resource type="Resource" path="res://data/notes/charm_endurance_vessel.tres" id="note_charm_endurance_vessel"]
+[ext_resource type="Resource" path="res://data/notes/charm_life_steal.tres" id="note_charm_life_steal"]
+[ext_resource type="Resource" path="res://data/notes/charm_double_strike.tres" id="note_charm_double_strike"]
+[ext_resource type="Resource" path="res://data/notes/charm_backstabber.tres" id="note_charm_backstabber"]
+[ext_resource type="Resource" path="res://data/notes/charm_shadow_lunge.tres" id="note_charm_shadow_lunge"]
+[ext_resource type="Resource" path="res://data/notes/charm_buckshot_salvo.tres" id="note_charm_buckshot_salvo"]
+[ext_resource type="Resource" path="res://data/notes/charm_chaos_collector.tres" id="note_charm_chaos_collector"]
+[ext_resource type="Resource" path="res://data/notes/charm_dead_mans_anchor.tres" id="note_charm_dead_mans_anchor"]
+[ext_resource type="Resource" path="res://data/notes/charm_abyssal_whirlpool.tres" id="note_charm_abyssal_whirlpool"]
+[ext_resource type="Resource" path="res://data/notes/charm_dead_mans_salute.tres" id="note_charm_dead_mans_salute"]
+[ext_resource type="Resource" path="res://data/notes/charm_glacial_spikes.tres" id="note_charm_glacial_spikes"]
+[ext_resource type="Resource" path="res://data/notes/charm_kraken_march.tres" id="note_charm_kraken_march"]
+[ext_resource type="Resource" path="res://data/notes/charm_meteor_strike.tres" id="note_charm_meteor_strike"]
+[ext_resource type="Resource" path="res://data/notes/charm_devil_contract.tres" id="note_charm_devil_contract"]
+[ext_resource type="Resource" path="res://data/notes/charm_crimson_band.tres" id="note_charm_crimson_band"]
+[ext_resource type="Resource" path="res://data/notes/charm_death_bloom.tres" id="note_charm_death_bloom"]
+[ext_resource type="Resource" path="res://data/notes/charm_shadow_renment.tres" id="note_charm_shadow_renment"]
+[ext_resource type="Resource" path="res://data/notes/charm_skull_cracker.tres" id="note_charm_skull_cracker"]
+[ext_resource type="Resource" path="res://data/notes/charm_momentum_strike.tres" id="note_charm_momentum_strike"]
+[ext_resource type="Resource" path="res://data/notes/charm_fortune_leaf.tres" id="note_charm_fortune_leaf"]
+[ext_resource type="Resource" path="res://data/notes/charm_hawk_eyes.tres" id="note_charm_hawk_eyes"]
+[ext_resource type="Resource" path="res://data/notes/charm_pirates_greed.tres" id="note_charm_pirates_greed"]
+[ext_resource type="Resource" path="res://data/notes/charm_lava_shield.tres" id="note_charm_lava_shield"]
+[ext_resource type="Resource" path="res://data/notes/charm_berserker.tres" id="note_charm_berserker"]
+[ext_resource type="Resource" path="res://data/notes/charm_flawless_prowess.tres" id="note_charm_flawless_prowess"]
+[ext_resource type="Resource" path="res://data/notes/charm_midas_hand.tres" id="note_charm_midas_hand"]
+[ext_resource type="Resource" path="res://data/notes/charm_sea_phantom.tres" id="note_charm_sea_phantom"]
 [ext_resource type="Texture2D" uid="uid://bylr4qwghj1dj" path="res://assets/ui/HUD_Fox/Weapons/Weapons_Line.png" id="lines"]
 [ext_resource type="Script" uid="uid://bpof457qldrr3" path="res://data/notes/monster_note.gd" id="note_type"]
 [ext_resource type="Script" uid="uid://e1whya78g8bs" path="res://gameplay/inventory/notes_tab.gd" id="script"]
+
+[sub_resource type="AtlasTexture" id="pico_icon"]
+atlas = ExtResource("pico_sheet")
+region = Rect2(183, 18, 558, 854)
 
 [sub_resource type="AtlasTexture" id="line_left"]
 atlas = ExtResource("lines")
@@ -40,7 +81,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("script")
-notes = Array[ExtResource("note_type")]([ExtResource("crab"), ExtResource("elite_crab"), ExtResource("hermit_crab"), ExtResource("elite_hermit_crab"), ExtResource("barrel"), ExtResource("elite_barrel"), ExtResource("coral_skeleton"), ExtResource("elite_coral_skeleton"), ExtResource("diary_tide"), ExtResource("diary_ember"), ExtResource("diary_flora"), ExtResource("diary_gale")])
+notes = Array[ExtResource("note_type")]([ExtResource("crab"), ExtResource("elite_crab"), ExtResource("hermit_crab"), ExtResource("elite_hermit_crab"), ExtResource("barrel"), ExtResource("elite_barrel"), ExtResource("coral_skeleton"), ExtResource("elite_coral_skeleton"), ExtResource("diary_tide"), ExtResource("diary_ember"), ExtResource("diary_flora"), ExtResource("diary_gale"), ExtResource("pico_log"), ExtResource("silas_ledger"), ExtResource("tortuga_journal"), ExtResource("note_charm_arrow_rain"), ExtResource("note_charm_crescent_cleave"), ExtResource("note_charm_tide_grapple"), ExtResource("note_charm_gale_pace"), ExtResource("note_charm_turtle_shell"), ExtResource("note_charm_endurance_vessel"), ExtResource("note_charm_life_steal"), ExtResource("note_charm_double_strike"), ExtResource("note_charm_backstabber"), ExtResource("note_charm_shadow_lunge"), ExtResource("note_charm_buckshot_salvo"), ExtResource("note_charm_chaos_collector"), ExtResource("note_charm_dead_mans_anchor"), ExtResource("note_charm_abyssal_whirlpool"), ExtResource("note_charm_dead_mans_salute"), ExtResource("note_charm_glacial_spikes"), ExtResource("note_charm_kraken_march"), ExtResource("note_charm_meteor_strike"), ExtResource("note_charm_devil_contract"), ExtResource("note_charm_crimson_band"), ExtResource("note_charm_death_bloom"), ExtResource("note_charm_shadow_renment"), ExtResource("note_charm_skull_cracker"), ExtResource("note_charm_momentum_strike"), ExtResource("note_charm_fortune_leaf"), ExtResource("note_charm_hawk_eyes"), ExtResource("note_charm_pirates_greed"), ExtResource("note_charm_lava_shield"), ExtResource("note_charm_berserker"), ExtResource("note_charm_flawless_prowess"), ExtResource("note_charm_midas_hand"), ExtResource("note_charm_sea_phantom")])
 
 [node name="Title" type="HBoxContainer" parent="." unique_id=806938362]
 layout_mode = 0
@@ -80,7 +121,7 @@ layout_mode = 0
 offset_left = 14.0
 offset_top = 166.0
 offset_right = 240.0
-offset_bottom = 336.0
+offset_bottom = 452.0
 theme_override_constants/separation = 6
 
 [node name="FilterAll" parent="Filters" unique_id=84136457 instance=ExtResource("chip")]
@@ -104,14 +145,28 @@ tooltip_text = "Boss encounters"
 chip_icon = ExtResource("boss_icon")
 chip_text = "Bosses"
 
+[node name="FilterCompanions" parent="Filters" instance=ExtResource("chip")]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "JOURNAL_FILTER_COMPANIONS_TIP"
+chip_icon = SubResource("pico_icon")
+chip_text = "JOURNAL_FILTER_COMPANIONS"
+
+[node name="FilterCharms" parent="Filters" instance=ExtResource("chip")]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "JOURNAL_FILTER_CHARMS_TIP"
+chip_icon = ExtResource("charms_icon")
+chip_text = "JOURNAL_FILTER_CHARMS"
+
 [node name="Hint" type="Label" parent="." unique_id=949206987]
 layout_mode = 0
 offset_left = 24.0
-offset_top = 352.0
+offset_top = 462.0
 offset_right = 236.0
-offset_bottom = 452.0
+offset_bottom = 552.0
 theme_type_variation = &"MutedLabel"
-text = "Collect creature notes and boss diaries to fill in new pages."
+text = "JOURNAL_HINT"
 horizontal_alignment = 1
 autowrap_mode = 3
 

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MonsterNote" format=3]
+
+[ext_resource type="Script" uid="uid://bpof457qldrr3" path="res://data/notes/monster_note.gd" id="1"]
+[ext_resource type="Resource" uid="uid://c8a335ihqxihj" path="res://gameplay/charms/charm_data/meteor_strike.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+note_id = &"charm_meteor_strike"
+display_name = "Meteor Strike"
+layout = 3
+charm = ExtResource("2")

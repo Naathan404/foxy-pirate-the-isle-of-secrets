@@ -2,7 +2,8 @@ class_name MonsterNote
 extends Resource
 ## One bestiary entry. Unlock defaults are authored here; runtime overrides live in the tab.
 
-enum Layout { MONSTER, BOSS }
+## Companions are the people Foxy travels with; Charms keep the memory a charm is made from.
+enum Layout { MONSTER, BOSS, COMPANION, CHARM }
 
 @export var note_id: StringName
 @export var display_name: String = "New entry"
@@ -19,3 +20,7 @@ enum Layout { MONSTER, BOSS }
 @export_multiline var story: String = ""
 @export_multiline var behavior: String = ""
 @export_multiline var strategy: String = ""
+## Charm entries: the charm this page belongs to. It also decides when the page unlocks.
+@export var charm: CharmData
+## Companion entries: the story flag that unlocks the page once the player has met them.
+@export var unlock_flag: StringName = &""

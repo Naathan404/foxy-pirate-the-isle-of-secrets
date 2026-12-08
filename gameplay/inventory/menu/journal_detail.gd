@@ -65,8 +65,18 @@ func show_empty() -> void:
 func show_locked(note: MonsterNote, number: int, total: int) -> void:
 	var boss := note.layout == MonsterNote.Layout.BOSS
 	_reset(LOCKED_NAME)
-	_set_kind(TEXT.text("GAME_TEXT_0867") if boss else TEXT.text("GAME_TEXT_0869"), CREATURE_TINT)
-	_show_notice(TEXT.text("GAME_TEXT_0361") if boss else TEXT.text("GAME_TEXT_0305"))
+	match note.layout:
+		MonsterNote.Layout.COMPANION:
+			_set_kind(TEXT.text("JOURNAL_KIND_COMPANION"), CREATURE_TINT)
+			_show_notice(TEXT.text("JOURNAL_LOCKED_COMPANION"))
+		MonsterNote.Layout.CHARM:
+			_set_kind(TEXT.text("JOURNAL_KIND_CHARM"), CREATURE_TINT)
+			_show_notice(TEXT.text("JOURNAL_LOCKED_CHARM"))
+		_:
+			_set_kind(
+				TEXT.text("GAME_TEXT_0867") if boss else TEXT.text("GAME_TEXT_0869"), CREATURE_TINT
+			)
+			_show_notice(TEXT.text("GAME_TEXT_0361") if boss else TEXT.text("GAME_TEXT_0305"))
 	_show_position(number, total)
 
 
@@ -85,6 +95,10 @@ func show_note(
 	_elite_badge.visible = elite
 	if boss:
 		_set_kind(TEXT.text("GAME_TEXT_0168"), BOSS_TINT)
+	elif note.layout == MonsterNote.Layout.COMPANION:
+		_set_kind(TEXT.text("JOURNAL_KIND_COMPANION"), CREATURE_TINT)
+	elif note.layout == MonsterNote.Layout.CHARM:
+		_set_kind(TEXT.text("JOURNAL_KIND_CHARM"), CREATURE_TINT)
 	elif elite:
 		_set_kind(TEXT.text("GAME_TEXT_0326"), ELITE_TINT)
 	else:
@@ -94,7 +108,14 @@ func show_note(
 			InventoryMenuFormat.number(note.enemy_data.max_hp),
 			InventoryMenuFormat.number(note.enemy_data.attack_damage)
 		)
-	if boss:
+	if note.layout == MonsterNote.Layout.COMPANION:
+		_add_body(_sections, TEXT.text(note.description))
+		_add_section(TEXT.text("GAME_TEXT_0810"), TEXT.text(note.story))
+	elif note.layout == MonsterNote.Layout.CHARM:
+		_add_section(TEXT.text("JOURNAL_CHARM_MEMORY"), TEXT.text(note.story))
+		if note.charm != null:
+			_add_section(TEXT.text("JOURNAL_CHARM_EFFECT"), TEXT.text(note.charm.description))
+	elif boss:
 		_add_section(TEXT.text("GAME_TEXT_0803"), TEXT.text(note.description))
 		_add_section(TEXT.text("GAME_TEXT_0810"), TEXT.text(note.story))
 		_add_section(TEXT.text("GAME_TEXT_0151"), TEXT.text(note.behavior))

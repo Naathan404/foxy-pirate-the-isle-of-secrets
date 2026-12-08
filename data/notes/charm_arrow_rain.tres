@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MonsterNote" format=3]
+
+[ext_resource type="Script" uid="uid://bpof457qldrr3" path="res://data/notes/monster_note.gd" id="1"]
+[ext_resource type="Resource" uid="uid://du77cosi1w4r2" path="res://gameplay/charms/charm_data/arrow_rain.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+note_id = &"charm_arrow_rain"
+display_name = "Arrow Rain"
+layout = 3
+charm = ExtResource("2")
+story = "JOURNAL_CHARM_ARROW_RAIN_MEMORY"
