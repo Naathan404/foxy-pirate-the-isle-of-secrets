@@ -16,6 +16,7 @@ const WARMUP_OPACITY := 0.5
 
 ## Kept across rooms: reading a texture back and decompressing it costs tens of milliseconds.
 static var _alpha_masks: Dictionary[Texture2D, BitMap] = {}
+## Per room: OpenGL and WebGL build another program for the same shader under other lighting.
 static var _warmed_variants: Dictionary[String, bool] = {}
 
 @export var actor: Node3D
@@ -25,6 +26,10 @@ static var _warmed_variants: Dictionary[String, bool] = {}
 
 var _sprites: Array[Sprite3D] = []
 var _fading: Dictionary[Sprite3D, Dictionary] = {}
+var _ray_origins := PackedVector3Array()
+var _ray_directions := PackedVector3Array()
+var _probe_depths := PackedFloat32Array()
+var _view_transform := Transform3D.IDENTITY
 
 
 func _ready() -> void:
@@ -45,6 +50,15 @@ func _process(delta: float) -> void:
 	if camera == null or not is_instance_valid(actor) or not is_instance_valid(visual):
 		return
 	var probes: PackedVector3Array = visual.get_occlusion_probes(camera)
+	_view_transform = camera.global_transform.affine_inverse()
+	_ray_origins.resize(probes.size())
+	_ray_directions.resize(probes.size())
+	_probe_depths.resize(probes.size())
+	for index in probes.size():
+		var pixel := camera.unproject_position(probes[index])
+		_ray_origins[index] = camera.project_ray_origin(pixel)
+		_ray_directions[index] = camera.project_ray_normal(pixel)
+		_probe_depths[index] = -(_view_transform * probes[index]).z
 	for index in range(_sprites.size() - 1, -1, -1):
 		var sprite := _sprites[index]
 		if not is_instance_valid(sprite) or not sprite.is_inside_tree():
@@ -61,8 +75,10 @@ func _process(delta: float) -> void:
 		elif sprite.is_visible_in_tree():
 			covers = Time.get_ticks_msec() - state.last_occluded < OCCLUSION_HOLD_MILLISECONDS
 		var target := occluding_opacity if covers else 1.0
-		state.opacity = move_toward(state.opacity, target, delta / fade_seconds)
-		_apply_opacity(sprite, state)
+		var opacity := move_toward(float(state.opacity), target, delta / fade_seconds)
+		if opacity != state.opacity:
+			state.opacity = opacity
+			_apply_opacity(sprite, state)
 		if not covers and state.opacity >= 1.0 - RESTORE_EPSILON:
 			_restore(sprite, state)
 			_fading.erase(sprite)
@@ -73,11 +89,18 @@ func needs_preparation() -> bool:
 	_scan(get_tree().current_scene)
 	return _sprites.any(
 		func(sprite: Sprite3D) -> bool:
-			return is_instance_valid(sprite) and not _alpha_masks.has(sprite.texture)
+			return (
+				is_instance_valid(sprite)
+				and sprite.texture != null
+				and (
+					not _alpha_masks.has(sprite.texture)
+					or not _warmed_variants.has(_variant_key(sprite))
+				)
+			)
 	)
 
 
-## Builds this room's alpha masks and returns one faded copy per new kind of scenery material.
+## Builds this room's alpha masks and returns one faded copy per kind of scenery material in it.
 ## Call behind the loading screen; the copies only need to be drawn once.
 func build_warmup_visuals() -> Array[Node]:
 	var copies: Array[Node] = []
@@ -85,18 +108,11 @@ func build_warmup_visuals() -> Array[Node]:
 		if not is_instance_valid(sprite) or sprite.texture == null:
 			continue
 		_get_alpha_mask(sprite.texture)
-		var material := sprite.material_override as ShaderMaterial
-		var variant := (
-			material.shader.resource_path
-			if material != null
-			else (
-				"sprite/%d/%s/%s/%d"
-				% [sprite.billboard, sprite.shaded, sprite.double_sided, sprite.texture_filter]
-			)
-		)
+		var variant := _variant_key(sprite)
 		if _warmed_variants.has(variant):
 			continue
 		_warmed_variants[variant] = true
+		var material := sprite.material_override as ShaderMaterial
 		var copy := sprite.duplicate(0) as Sprite3D
 		for child: Node in copy.get_children():
 			child.free()
@@ -108,6 +124,20 @@ func build_warmup_visuals() -> Array[Node]:
 		_apply_opacity(copy, state)
 		copies.append(copy)
 	return copies
+
+
+func _variant_key(sprite: Sprite3D) -> String:
+	var material := sprite.material_override as ShaderMaterial
+	var look := (
+		material.shader.resource_path
+		if material != null
+		else (
+			"sprite/%d/%s/%s/%d"
+			% [sprite.billboard, sprite.shaded, sprite.double_sided, sprite.texture_filter]
+		)
+	)
+	var room := get_tree().current_scene
+	return "%s|%s" % [room.scene_file_path if room != null else "", look]
 
 
 func _on_node_added(node: Node) -> void:
@@ -174,7 +204,7 @@ func _covers_player(sprite: Sprite3D, camera: Camera3D, probes: PackedVector3Arr
 	# Native Sprite3D rects use Y up, while texture UVs use Y down.
 	item.position.y = -item.end.y
 	var reach := item.size.length() * sprite.pixel_size * maxf(scale_world.x, scale_world.y)
-	if actor.global_position.distance_to(sprite.global_position) > reach:
+	if actor.global_position.distance_squared_to(sprite.global_position) > reach * reach:
 		return false
 	var right := camera.global_basis.x * scale_world.x
 	var up := camera.global_basis.y * scale_world.y
@@ -189,24 +219,19 @@ func _covers_player(sprite: Sprite3D, camera: Camera3D, probes: PackedVector3Arr
 		var camera_side := signf(plane.distance_to(camera.global_position))
 		if plane.distance_to(actor.global_position) * camera_side >= -DEPTH_MARGIN_METERS:
 			return false
-	for probe in probes:
-		var pixel := camera.unproject_position(probe)
-		var ray_origin := camera.project_ray_origin(pixel)
-		var ray_direction := camera.project_ray_normal(pixel)
-		var intersection: Variant = plane.intersects_ray(ray_origin, ray_direction)
+	var image_right := right.normalized() / scale_world.x / sprite.pixel_size
+	var image_up := -up.normalized() / scale_world.y / sprite.pixel_size
+	for index in probes.size():
+		var intersection: Variant = plane.intersects_ray(
+			_ray_origins[index], _ray_directions[index]
+		)
 		if intersection == null:
 			continue
 		# An upright or rotated card's center is not its depth at this screen pixel.
-		if -camera.to_local(probe).z <= -camera.to_local(intersection).z + DEPTH_MARGIN_METERS:
+		if _probe_depths[index] <= -(_view_transform * intersection).z + DEPTH_MARGIN_METERS:
 			continue
 		var relative: Vector3 = intersection - center
-		var image_point := (
-			Vector2(
-				relative.dot(right.normalized()) / scale_world.x,
-				-relative.dot(up.normalized()) / scale_world.y
-			)
-			/ sprite.pixel_size
-		)
+		var image_point := Vector2(relative.dot(image_right), relative.dot(image_up))
 		if not item.has_point(image_point):
 			continue
 		var uv := (image_point - item.position) / item.size
@@ -234,13 +259,31 @@ func _opaque_pixel(sprite: Sprite3D, uv: Vector2) -> bool:
 
 func _get_alpha_mask(texture: Texture2D) -> BitMap:
 	if not _alpha_masks.has(texture):
-		var image := texture.get_image()
+		var image := _read_alpha_image(texture)
 		if image.is_compressed():
 			image.decompress()
 		var mask := BitMap.new()
 		mask.create_from_image_alpha(image, MASK_ALPHA_THRESHOLD)
 		_alpha_masks[texture] = mask
 	return _alpha_masks[texture]
+
+
+func _read_alpha_image(texture: Texture2D) -> Image:
+	if texture is AtlasTexture:
+		# AtlasTexture.get_image() blits before decompressing its source on some imports.
+		var atlas := texture as AtlasTexture
+		var source := _read_alpha_image(atlas.atlas)
+		if source.is_compressed():
+			source.decompress()
+		var region := Rect2i(atlas.region)
+		if region.size == Vector2i.ZERO:
+			region.size = source.get_size()
+		var image := Image.create_empty(
+			int(texture.get_width()), int(texture.get_height()), false, source.get_format()
+		)
+		image.blit_rect(source, region, Vector2i(atlas.margin.position))
+		return image
+	return texture.get_image()
 
 
 func _begin_fade(sprite: Sprite3D) -> void:

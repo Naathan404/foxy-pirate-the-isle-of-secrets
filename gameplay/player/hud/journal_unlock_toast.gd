@@ -11,13 +11,15 @@ const NOTE_ICON: Texture2D = preload("res://assets/sprites/items/Monster_Notes.p
 const DIARY_ICON: Texture2D = preload("res://assets/sprites/items/Boss_Diary.png")
 ## Portraits at most this wide are pixel art.
 const PIXEL_ART_MAX_PIXELS := 300
-const CREATURE_CAPTION := "Creature added to your Journal"
-const ELITE_CAPTION := "Elite creature added to your Journal"
-const BOSS_CAPTION := "Boss lore added to your Journal"
-const TITLE_FORMAT := "%s unlocked"
+const CREATURE_CAPTION := "Creature"
+const ELITE_CAPTION := "Elite creature"
+const BOSS_CAPTION := "JOURNAL_UNLOCK_BOSS_CAPTION"
 const VIEW_HINT := "JOURNAL_UNLOCK_VIEW_HINT"
 const INVENTORY_ACTION := &"inventory"
-const HINT_KEY_HEIGHT_PIXELS := 16
+const HINT_KEY_HEIGHT_PIXELS := 36
+## Long creature names shrink to fit instead of being cut off.
+const TITLE_FONT_SIZE := 23
+const TITLE_MIN_FONT_SIZE := 17
 
 @export_group("Timing")
 @export_range(0.05, 1.0, 0.01, "suffix:s") var enter_seconds: float = 0.35
@@ -38,7 +40,6 @@ var _current_note: MonsterNote
 
 @onready var _banner: Control = $Banner
 @onready var _portrait: TextureRect = %Portrait
-@onready var _elite_badge: Control = %EliteBadge
 @onready var _title: Label = %Title
 @onready var _caption: Label = %Caption
 @onready var _kind_icon: TextureRect = %KindIcon
@@ -102,8 +103,8 @@ func _present(note: MonsterNote) -> void:
 		if art.get_width() > PIXEL_ART_MAX_PIXELS
 		else CanvasItem.TEXTURE_FILTER_NEAREST
 	)
-	_title.text = (TEXT.text(TITLE_FORMAT) % TEXT.text(note.display_name))
-	_elite_badge.visible = note.is_elite and not boss
+	_title.text = TEXT.text(note.display_name)
+	InventoryMenuFormat.fit_font_size(_title, _title.size.x, TITLE_FONT_SIZE, TITLE_MIN_FONT_SIZE)
 	if boss:
 		_caption.text = TEXT.text(BOSS_CAPTION)
 		_kind_icon.texture = UI_ICONS.BOSS

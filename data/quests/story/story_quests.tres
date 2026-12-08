@@ -151,6 +151,81 @@ map_room = "res://world/biomes/coral_valley/map/room_08.tscn"
 appears = SubResource("R23")
 completes = SubResource("R24")
 
+[sub_resource type="Resource" id="HomeBoss"]
+script = ExtResource("cond")
+kind = 2
+ids = Array[String](["captain_blubberbeard"])
+
+[sub_resource type="Resource" id="HomePlaced"]
+script = ExtResource("cond")
+ids = Array[String](["stone_table.tide"])
+
+[sub_resource type="Resource" id="HomeRested"]
+script = ExtResource("cond")
+ids = Array[String](["coral_valley_victory_rested"])
+
+[sub_resource type="Resource" id="HomeStepRest"]
+script = ExtResource("step")
+text = "Rest by the victory fire"
+done = SubResource("HomeRested")
+
+[sub_resource type="Resource" id="HomeStepKey"]
+script = ExtResource("step")
+text = "Set the key on the Stone Tablet"
+done = SubResource("HomePlaced")
+
+[sub_resource type="Resource" id="HomeQuest"]
+script = ExtResource("quest")
+id = &"main_homecoming"
+title = "Bring the Key Home"
+description = "Blubberbeard lost everything, yet he still clung to this key. Rest by the fire, then take it to Castaway Cove and place it on the Ancient Stone Tablet. It's the first of four keys."
+map_room = "res://world/biomes/hub/map/castaway_cove.tscn"
+appears = SubResource("HomeBoss")
+completes = SubResource("HomePlaced")
+steps = Array[ExtResource("step")]([SubResource("HomeStepRest"), SubResource("HomeStepKey")])
+
+[sub_resource type="Resource" id="PillarFire"]
+script = ExtResource("cond")
+ids = Array[String](["built.fire_pillar"])
+
+[sub_resource type="Resource" id="PillarGrass"]
+script = ExtResource("cond")
+ids = Array[String](["built.grass_pillar"])
+
+[sub_resource type="Resource" id="PillarWind"]
+script = ExtResource("cond")
+ids = Array[String](["built.wind_pillar"])
+
+[sub_resource type="Resource" id="PillarsAll"]
+script = ExtResource("cond")
+kind = 7
+children = Array[Resource]([SubResource("PillarFire"), SubResource("PillarGrass"), SubResource("PillarWind")])
+
+[sub_resource type="Resource" id="StepFire"]
+script = ExtResource("step")
+text = "Repair the Ember Pillar"
+done = SubResource("PillarFire")
+
+[sub_resource type="Resource" id="StepGrass"]
+script = ExtResource("step")
+text = "Repair the Grove Pillar"
+done = SubResource("PillarGrass")
+
+[sub_resource type="Resource" id="StepWind"]
+script = ExtResource("step")
+text = "Repair the Wind Pillar"
+done = SubResource("PillarWind")
+
+[sub_resource type="Resource" id="KeysQuest"]
+script = ExtResource("quest")
+id = &"main_keys"
+title = "Three Keys Remain"
+description = "The first key is in place. The other three are in Misty Swamp, Smithy Mountain and Frostwind Graveyard. Repair the pillars to reopen those routes and continue the search."
+map_room = "res://world/biomes/hub/map/castaway_cove.tscn"
+appears = SubResource("HomePlaced")
+completes = SubResource("PillarsAll")
+steps = Array[ExtResource("step")]([SubResource("StepFire"), SubResource("StepGrass"), SubResource("StepWind")])
+
 [sub_resource type="Resource" id="R28"]
 script = ExtResource("cond")
 kind = 10
@@ -763,81 +838,6 @@ map_room = "res://world/biomes/coral_valley/map/room_11.tscn"
 exact_room = "res://world/biomes/coral_valley/map/room_12.tscn"
 appears = SubResource("ShotgunAppears")
 completes = SubResource("ShotgunOpened")
-
-[sub_resource type="Resource" id="HomeBoss"]
-script = ExtResource("cond")
-kind = 2
-ids = Array[String](["captain_blubberbeard"])
-
-[sub_resource type="Resource" id="HomeRested"]
-script = ExtResource("cond")
-ids = Array[String](["coral_valley_victory_rested"])
-
-[sub_resource type="Resource" id="HomePlaced"]
-script = ExtResource("cond")
-ids = Array[String](["stone_table.tide"])
-
-[sub_resource type="Resource" id="HomeStepRest"]
-script = ExtResource("step")
-text = "Rest by the victory fire"
-done = SubResource("HomeRested")
-
-[sub_resource type="Resource" id="HomeStepKey"]
-script = ExtResource("step")
-text = "Set the key on the Stone Tablet"
-done = SubResource("HomePlaced")
-
-[sub_resource type="Resource" id="HomeQuest"]
-script = ExtResource("quest")
-id = &"main_homecoming"
-title = "Bring the Key Home"
-description = "Blubberbeard lost everything, yet he still clung to this key. Rest by the fire, then take it to Castaway Cove and place it on the Ancient Stone Tablet. It's the first of four keys."
-map_room = "res://world/biomes/hub/map/castaway_cove.tscn"
-appears = SubResource("HomeBoss")
-completes = SubResource("HomePlaced")
-steps = Array[ExtResource("step")]([SubResource("HomeStepRest"), SubResource("HomeStepKey")])
-
-[sub_resource type="Resource" id="PillarFire"]
-script = ExtResource("cond")
-ids = Array[String](["built.fire_pillar"])
-
-[sub_resource type="Resource" id="PillarGrass"]
-script = ExtResource("cond")
-ids = Array[String](["built.grass_pillar"])
-
-[sub_resource type="Resource" id="PillarWind"]
-script = ExtResource("cond")
-ids = Array[String](["built.wind_pillar"])
-
-[sub_resource type="Resource" id="PillarsAll"]
-script = ExtResource("cond")
-kind = 7
-children = Array[Resource]([SubResource("PillarFire"), SubResource("PillarGrass"), SubResource("PillarWind")])
-
-[sub_resource type="Resource" id="StepFire"]
-script = ExtResource("step")
-text = "Repair the Ember Pillar"
-done = SubResource("PillarFire")
-
-[sub_resource type="Resource" id="StepGrass"]
-script = ExtResource("step")
-text = "Repair the Grove Pillar"
-done = SubResource("PillarGrass")
-
-[sub_resource type="Resource" id="StepWind"]
-script = ExtResource("step")
-text = "Repair the Wind Pillar"
-done = SubResource("PillarWind")
-
-[sub_resource type="Resource" id="KeysQuest"]
-script = ExtResource("quest")
-id = &"main_keys"
-title = "Three Keys Remain"
-description = "The first key is in place. The other three are in Misty Swamp, Smithy Mountain and Frostwind Graveyard. Repair the pillars to reopen those routes and continue the search."
-map_room = "res://world/biomes/hub/map/castaway_cove.tscn"
-appears = SubResource("HomePlaced")
-completes = SubResource("PillarsAll")
-steps = Array[ExtResource("step")]([SubResource("StepFire"), SubResource("StepGrass"), SubResource("StepWind")])
 
 [resource]
 script = ExtResource("catalog")

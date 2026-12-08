@@ -5,6 +5,8 @@ extends RefCounted
 const ROOM_SCRIPT := "res://world/biomes/base/base_room.gd"
 const TRIGGER_SCRIPT := "res://world/components/scene_change_trigger.gd"
 const BUILDING_SITE_SCRIPT := "res://gameplay/buildings/building_site.gd"
+const REST_POINT_SCRIPT := "res://gameplay/save/campfire_rest_point.gd"
+const PLAYER_SCRIPT := "res://gameplay/player/player.gd"
 const DIRECTIONS := ["up", "right", "down", "left"]
 const PATH_NAMES := ["UpPath", "RightPath", "DownPath", "LeftPath"]
 const ALL_EXITS_OPEN := 15
@@ -85,6 +87,19 @@ static func has_waystone_arrival(scene: PackedScene, flag: StringName) -> bool:
 		):
 			matches += 1
 	return matches == 1
+
+
+## Validate a Continue target without constructing nodes whose _init schedules work.
+static func validate_save_arrival(scene: PackedScene, rest_point: NodePath) -> Error:
+	var nodes: Dictionary = {}
+	_collect(scene.get_state(), "", nodes)
+	var path := String(rest_point).trim_prefix("./")
+	if not _uses_script(nodes.get(path, {}).get("script"), REST_POINT_SCRIPT):
+		return ERR_DOES_NOT_EXIST
+	for properties: Dictionary in nodes.values():
+		if _uses_script(properties.get("script"), PLAYER_SCRIPT):
+			return OK
+	return ERR_UNCONFIGURED
 
 
 static func _read_nodes(scene_path: String) -> Dictionary:

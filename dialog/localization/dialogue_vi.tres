@@ -487,5 +487,15 @@ messages = {
 [&"", &"Text/dialogue_npcs_master_tortuga_forge_farewell_04/text"]: [&"Đừng nói từ đó. Nhất là với ta."],
 [&"", &"Text/dialogue_npcs_master_tortuga_hub_welcome_03/text"]: [&"Chưa một món nào ưng à?"],
 [&"", &"Text/dialogue_npcs_master_tortuga_hub_welcome_04/text"]: [&"Bao giờ rèn ra thì hỏi."],
+
+[&"", &"PICO_CHARM_GUIDE_015"]: [&"Ô bùa kín hết rồi, nên ta tạm tháo %s ra. Bùa đó vẫn là của cậu, đến nơi an toàn thì gắn lại nhé."],
+[&"", &"dialogue_world_pillar_gate_mist_blocked_01"]: [&"Sương gì mà đặc quánh, chẳng thấy đường đâu. Tôi gan thật, nhưng chưa dại đến thế."],
+[&"", &"dialogue_world_pillar_gate_mist_blocked_02"]: [&"Mà cái trụ đổ bên đường kia... Thử sửa nó xem sao."],
+[&"", &"Text/dialogue_world_pillar_gate_mist_blocked_01/text"]: [&"Sương gì mà đặc quánh, chẳng thấy đường đâu. Tôi gan thật, nhưng chưa dại đến thế."],
+[&"", &"Text/dialogue_world_pillar_gate_mist_blocked_02/text"]: [&"Mà cái trụ đổ bên đường kia... Thử sửa nó xem sao."],
+[&"", &"dialogue_room_02_elite_intro_01"]: [&"Chà, con cua này to thật. Chắc là một con tinh anh đây."],
+[&"", &"dialogue_room_02_elite_intro_02"]: [&"Nhìn đôi càng kia là biết khó nhằn rồi. Tôi phải xem nó ra đòn thế nào trước khi áp sát."],
+[&"", &"Text/dialogue_room_02_elite_intro_01/text"]: [&"Chà, con cua này to thật. Chắc là một con tinh anh đây."],
+[&"", &"Text/dialogue_room_02_elite_intro_02/text"]: [&"Nhìn đôi càng kia là biết khó nhằn rồi. Tôi phải xem nó ra đòn thế nào trước khi áp sát."],
 }
 locale = "vi"

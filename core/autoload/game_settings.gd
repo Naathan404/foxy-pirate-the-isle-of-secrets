@@ -13,7 +13,7 @@ const DIALOGUE_TRANSLATIONS: Array[Translation] = [
 ]
 const GENERAL_SECTION := "general"
 const LOCALE_KEY := "locale"
-const DEFAULT_LOCALE := "en"
+const DEFAULT_LOCALE := "vi"
 const AUDIO_SECTION := "audio"
 const GRAPHICS_SECTION := "graphics"
 const CONTROLS_SECTION := "controls"

@@ -9,6 +9,7 @@ enum Stat { DAMAGE, ATTACK_SPEED, CRIT_RATE, CRIT_DAMAGE, CHAOS_GAIN, RANGE, KNO
 const TEXT := preload("res://ui/localization/game_text.gd")
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const SLOT_SCENE: PackedScene = preload("res://gameplay/inventory/menu/catalog_slot.tscn")
+const BLUEPRINT_MATERIALS := preload("res://gameplay/inventory/menu/blueprint_materials.gd")
 const EQUIP_SOUND: AudioStream = preload("res://assets/audio/ui/weapon_equip.wav")
 const EQUIP_VOLUME_DB := -12.0
 const GRID_COLUMNS := 4
@@ -112,6 +113,8 @@ var _stat_deltas: Dictionary[Stat, Label] = {}
 var _stat_cells: Dictionary[Stat, Control] = {}
 var _dirty: bool = true
 var _feedback_tween: Tween
+var _show_blueprints := false
+var _blueprint_materials: VBoxContainer
 
 @onready var _grid: GridContainer = %Grid
 @onready var _counter_label: Label = %CounterLabel
@@ -132,10 +135,17 @@ var _feedback_tween: Tween
 @onready var _skill_description: Label = %SkillDescription
 @onready var _action_hint: Label = %ActionHint
 @onready var _equip_button: Button = %EquipButton
+@onready var _weapons_filter: InventoryFilterChip = %FilterWeapons
+@onready var _blueprints_filter: InventoryFilterChip = %FilterBlueprints
 
 
 func _ready() -> void:
 	_build_stat_cells()
+	_blueprint_materials = BLUEPRINT_MATERIALS.new()
+	_blueprint_materials.add_theme_constant_override("separation", 8)
+	_forge_rows.get_parent().add_child(_blueprint_materials)
+	_weapons_filter.pressed.connect(_set_blueprint_mode.bind(false))
+	_blueprints_filter.pressed.connect(_set_blueprint_mode.bind(true))
 	_equip_button.pressed.connect(_on_equip_pressed)
 	visibility_changed.connect(_on_visibility_changed)
 	InventoryHoverFeedback.attach(_equip_button)
@@ -148,12 +158,30 @@ func setup(controller: WeaponController) -> void:
 	if is_instance_valid(weapons):
 		weapons.weapon_changed.connect(_on_weapon_changed)
 		weapons.collection_changed.connect(_request_refresh)
+	var manager := get_node("/root/GameManager")
+	if is_instance_valid(manager.inventory):
+		manager.inventory.changed.connect(_request_refresh)
+	manager.story_flag_set.connect(_request_refresh.unbind(1))
 	_request_refresh()
 
 
 func refresh() -> void:
 	_dirty = false
 	_owned = weapons.get_owned_weapons() if is_instance_valid(weapons) else []
+	if _show_blueprints:
+		var selected_id := _selection.definition.weapon_id if _selection != null else &""
+		_owned.clear()
+		for recipe: TortugaRecipe in BLUEPRINT_MATERIALS.get_catalog().recipes:
+			if (
+				not is_instance_valid(weapons)
+				or not weapons.is_blueprint_unlocked(recipe.weapon.weapon_id)
+			):
+				continue
+			var preview := WeaponInstance.new()
+			preview.definition = recipe.weapon
+			_owned.append(preview)
+			if recipe.weapon.weapon_id == selected_id:
+				_selection = preview
 	if not _owned.has(_selection):
 		_selection = null
 		if is_instance_valid(weapons) and _owned.has(weapons.equipped):
@@ -164,6 +192,15 @@ func refresh() -> void:
 	_refresh_details()
 
 
+func _set_blueprint_mode(enabled: bool) -> void:
+	if _show_blueprints == enabled:
+		return
+	_show_blueprints = enabled
+	_selection = null
+	refresh()
+	InventoryMenuFx.stagger_in(_slots)
+
+
 ## Entrance animation played by the menu when this page appears.
 func play_intro() -> void:
 	InventoryMenuFx.stagger_in(_slots)
@@ -171,6 +208,10 @@ func play_intro() -> void:
 
 
 func focus_default() -> void:
+	if _owned.is_empty():
+		var chip := _blueprints_filter if _show_blueprints else _weapons_filter
+		chip.grab_focus.call_deferred()
+		return
 	var index := _owned.find(_selection)
 	_slots[maxi(index, 0)].grab_focus.call_deferred()
 
@@ -206,7 +247,7 @@ func _refresh_grid() -> void:
 			slot.present_placeholder()
 			continue
 		var weapon := _owned[index]
-		var equipped := _is_equipped(weapon)
+		var equipped := not _show_blueprints and _is_equipped(weapon)
 		slot.present(_icon(weapon), true, false, UI_ICONS.EQUIPPED_BADGE if equipped else null)
 		slot.set_selected(weapon == _selection)
 		slot.tooltip_text = (_name(weapon) + (TEXT.text("GAME_TEXT_0009") if equipped else ""))
@@ -217,6 +258,15 @@ func _refresh_grid() -> void:
 			if entry != null and entry.definition != null:
 				collection_size += 1
 	_counter_label.text = "%d/%d" % [_owned.size(), maxi(collection_size, _owned.size())]
+	if _show_blueprints:
+		_counter_label.text = (
+			"%d/%d" % [_owned.size(), BLUEPRINT_MATERIALS.get_catalog().recipes.size()]
+		)
+	_counter_label.get_parent().tooltip_text = (
+		TEXT.text("INVENTORY_BLUEPRINT_COUNT")
+		if _show_blueprints
+		else TEXT.text("Weapons owned / weapons in the collection")
+	)
 
 
 func _select_index(index: int) -> void:
@@ -229,6 +279,13 @@ func _select_index(index: int) -> void:
 
 
 func _refresh_details() -> void:
+	_weapons_filter.set_active(not _show_blueprints)
+	_blueprints_filter.set_active(_show_blueprints)
+	_blueprint_materials.visible = _show_blueprints
+	_stats_grid.visible = not _show_blueprints
+	_forge_heading.visible = not _show_blueprints
+	_forge_rows.visible = not _show_blueprints
+	_equip_button.visible = not _show_blueprints
 	_action_hint.text = ""
 	_details_scroll.scroll_vertical = 0
 	_description_scroll.scroll_vertical = 0
@@ -236,6 +293,10 @@ func _refresh_details() -> void:
 	_clear_forge_rows()
 	if _selection == null or _selection.definition == null:
 		_show_empty_details()
+		if _show_blueprints:
+			_weapon_name.text = TEXT.text("INVENTORY_SHOW_BLUEPRINTS")
+			_description.text = TEXT.text("INVENTORY_BLUEPRINT_EMPTY")
+			_blueprint_materials.show_weapon(null, null, null)
 		return
 
 	var data := _selection.definition
@@ -254,6 +315,11 @@ func _refresh_details() -> void:
 	_show_stats(_selection, weapons.equipped if not equipped else null)
 	_show_forge(_selection.forge)
 	_show_skill(data.secondary_attack)
+	if _show_blueprints:
+		_weapon_kind.text = TEXT.text("INVENTORY_SHOW_BLUEPRINTS")
+		var manager := get_node("/root/GameManager")
+		_blueprint_materials.show_weapon(data, manager.inventory, manager)
+		return
 
 	_equip_button.text = (TEXT.text("GAME_TEXT_0343") if equipped else TEXT.text("GAME_TEXT_0337"))
 	_equip_button.disabled = equipped or not _can_switch_weapons()
@@ -430,7 +496,12 @@ func _show_skill(skill: AttackData) -> void:
 
 
 func _on_equip_pressed() -> void:
-	if _selection == null or not is_instance_valid(weapons) or _is_equipped(_selection):
+	if (
+		_show_blueprints
+		or _selection == null
+		or not is_instance_valid(weapons)
+		or _is_equipped(_selection)
+	):
 		return
 	var equipped := weapons.equip(_selection)
 	refresh()

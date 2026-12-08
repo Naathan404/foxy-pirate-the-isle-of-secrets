@@ -12,8 +12,9 @@ const FORMAT_ID := "foxy_pirate_save"
 ## 3: world.quest_board (posted offers or the single accepted quest).
 ## 4: the Tide Pillar to Coral Valley starts broken and Pico teaches its repair.
 ## 5 diverged: Misty Swamp renumbered rooms, while the other branch added death recovery.
-## 6 combines the two formats.
-const VERSION := 6
+## 6 combines the two formats. 7 adds the locked, per-save difficulty.
+const VERSION := 7
+const VERSION_WITHOUT_DIFFICULTY := 6
 const VERSION_DIVERGED := 5
 const VERSION_BEFORE_DIVERGENCE := 4
 const MISTY_ROOM_DIRECTORY := "res://world/biomes/misty_swamp/map/"
@@ -46,6 +47,7 @@ static func capture(
 		"format": FORMAT_ID,
 		"version": VERSION,
 		"saved_at_unix": int(Time.get_unix_time_from_system()),
+		"difficulty": String(session.get_difficulty_id()),
 		"location": location.duplicate(),
 		"player": _capture_player(player),
 		"world": _capture_world(session),
@@ -84,10 +86,7 @@ static func migrate(payload: Dictionary) -> void:
 					flags.append(flag)
 		payload["version"] = VERSION_BEFORE_DIVERGENCE
 	var version: Variant = payload.get("version")
-	if (
-		_is_integer(version, VERSION_BEFORE_DIVERGENCE, VERSION_DIVERGED)
-		and world is Dictionary
-	):
+	if _is_integer(version, VERSION_BEFORE_DIVERGENCE, VERSION_DIVERGED) and world is Dictionary:
 		if int(version) == VERSION_BEFORE_DIVERGENCE:
 			_migrate_misty_room_paths(payload, world)
 		if not world.has("death_recovery"):
@@ -98,6 +97,9 @@ static func migrate(payload: Dictionary) -> void:
 				"lesson_pending": false,
 				"last_lost_gold": 0,
 			}
+		payload["version"] = VERSION_WITHOUT_DIFFICULTY
+	if _is_integer(payload.get("version"), VERSION_WITHOUT_DIFFICULTY, VERSION_WITHOUT_DIFFICULTY):
+		payload["difficulty"] = String(DifficultyCatalog.DEFAULT_ID)
 		payload["version"] = VERSION
 
 
@@ -114,6 +116,11 @@ static func validate(payload: Dictionary) -> String:
 		return "This save was made by a newer version of the game."
 	if not _is_integer(payload.get("version"), VERSION, VERSION):
 		return "The save version is not supported."
+	if (
+		not payload.get("difficulty") is String
+		or not DifficultyCatalog.is_valid(payload.difficulty)
+	):
+		return TranslationServer.translate("SAVE_DIFFICULTY_INVALID")
 	if not _is_integer(payload.get("saved_at_unix"), 0, MAX_JSON_INTEGER):
 		return "The save time is missing."
 	var location: Variant = payload.get("location")

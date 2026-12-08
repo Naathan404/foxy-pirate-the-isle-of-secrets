@@ -62,6 +62,19 @@ vật phía trước che đầu/thân cáo, vật giảm opacity xuống 0,3 tro
 khôi phục sau khi hết che, với khoảng giữ 120 ms để tránh chớp ở mép cành lá.
 Vùng ảnh trong suốt và vật phía sau nhân vật không kích hoạt fade.
 
+Các tia nhìn và độ sâu của bốn điểm lấy mẫu được tính một lần mỗi frame rồi dùng
+chung cho các vật thể. Chỉ gửi opacity xuống renderer khi giá trị thay đổi. Mask
+alpha vẫn được cache giữa các phòng; với AtlasTexture, giải nén ảnh nguồn trước
+khi cắt vùng ảnh để tránh lỗi `blit_rect` trên texture nén.
+
+Tối ưu Cove: shader nền chỉ kiểm tra điểm có nằm trong lớp cỏ bên dưới hay không,
+không tính khoảng cách có căn bậc hai cho phép kiểm tra này. Lớp sương tối bỏ các
+hình chữ nhật nằm trọn trong hình khác (Cove: 31 còn 21), giữ nguyên đường biên.
+Đã chạy cảnh Cove 120 frame bằng Compatibility trên Godot 4.7.2: exit 0, không
+có lỗi script/shader; vẫn có cảnh báo ObjectDB khi thoát. Chưa đo FPS trước/sau
+hoặc xác minh trực quan mọi vị trí che khuất. Import editor còn lỗi UID tài nguyên
+cũ `uid://v02r6563vw6l`, không được xem là lượt import sạch.
+
 Material gió dùng biến thể blend alpha trong lúc fade, giữ sway, hit flash và
 upright depth; sprite thường tạm bỏ alpha cut. Material và alpha cut ban đầu
 được phục hồi khi hết che hoặc khi node rời scene. Collision, loot, bóng dưới

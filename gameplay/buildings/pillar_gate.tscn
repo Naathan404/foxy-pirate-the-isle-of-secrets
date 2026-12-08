@@ -1,20 +1,32 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://gameplay/buildings/pillar_gate.gd" id="gate"]
+[ext_resource type="Script" path="res://world/biomes/coral_valley/boss_arena/boss_cutscene_stage.gd" id="stage"]
+[ext_resource type="Shader" path="res://gameplay/buildings/pillar_gate_mist.gdshader" id="mist"]
 
-[ext_resource type="PackedScene" path="res://gameplay/buildings/building_ground_shadow.tscn" id="ground_shadow"]
+[sub_resource type="FastNoiseLite" id="grain"]
+frequency = 0.02
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="puff_noise"]
+width = 256
+height = 256
+seamless = true
+noise = SubResource("grain")
+
+[sub_resource type="ShaderMaterial" id="mist_material"]
+resource_local_to_scene = true
+shader = ExtResource("mist")
+shader_parameter/puff_noise = SubResource("puff_noise")
 
 [sub_resource type="BoxShape3D" id="passage"]
-size = Vector3(13, 3, 2)
+size = Vector3(16, 4, 2)
 
-[sub_resource type="StandardMaterial3D" id="mist"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(0.32, 0.45, 0.53, 0.36)
+[sub_resource type="BoxShape3D" id="trigger"]
+size = Vector3(13, 4, 2)
 
-[sub_resource type="BoxMesh" id="veil"]
-material = SubResource("mist")
-size = Vector3(10.5, 2.0, 0.2)
+[sub_resource type="BoxShape3D" id="approach"]
+size = Vector3(16, 4, 2.5)
 
 [node name="PillarGate" type="Area3D"]
 collision_layer = 0
@@ -24,10 +36,10 @@ script = ExtResource("gate")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 position = Vector3(0, 1.5, 0)
-shape = SubResource("passage")
+shape = SubResource("trigger")
 
 [node name="ExitPosition" type="Marker3D" parent="."]
-position = Vector3(0, 0.7, 3.8)
+position = Vector3(0, 0.7, 5.5)
 
 [node name="Barrier" type="StaticBody3D" parent="."]
 collision_mask = 0
@@ -36,31 +48,19 @@ collision_mask = 0
 position = Vector3(0, 1.5, 0)
 shape = SubResource("passage")
 
-[node name="Veil" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.0, 0)
-mesh = SubResource("veil")
+[node name="Mist" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("mist_material")
+cast_shadow = 0
 
-[node name="LeftPost" type="Sprite3D" parent="."]
-position = Vector3(-5, 1.5, 0)
-hframes = 2
-billboard = 2
-shaded = true
-alpha_cut = 1
+[node name="Approach" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
 
-[node name="RightPost" type="Sprite3D" parent="."]
-position = Vector3(5, 1.5, 0)
-hframes = 2
-billboard = 2
-shaded = true
-alpha_cut = 1
+[node name="Shape" type="CollisionShape3D" parent="Approach"]
+position = Vector3(0, 1.5, 7.25)
+shape = SubResource("approach")
 
-[node name="Caption" type="Label3D" parent="."]
-position = Vector3(0, 3, 0)
-billboard = 1
-font_size = 44
-outline_size = 10
-pixel_size = 0.008
-
-[node name="GroundShadow" parent="LeftPost" instance=ExtResource("ground_shadow")]
-
-[node name="GroundShadow" parent="RightPost" instance=ExtResource("ground_shadow")]
+[node name="CutsceneStage" type="Node" parent="."]
+script = ExtResource("stage")
+constrain_camera_to_room = false

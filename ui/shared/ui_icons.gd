@@ -1,6 +1,9 @@
 extends RefCounted
 ## Common Inventory, HUD and map artwork, with no scene or gameplay dependencies.
 
+const DIFFICULTY_RELAXED := preload("res://assets/ui/difficulty/relaxed.png")
+const DIFFICULTY_ADVENTURE := preload("res://assets/ui/difficulty/adventure.png")
+const DIFFICULTY_CHALLENGE := preload("res://assets/ui/difficulty/challenge.png")
 const SLOT_FILLED := preload("res://assets/ui/HUD_Fox/Weapons/Unpick_Slot.png")
 const SLOT_LOCKED := preload("res://assets/ui/HUD_Fox/Weapons/NotUnlock_Slot.png")
 const EQUIPPED_BADGE := preload("res://assets/ui/HUD_Fox/Weapons/Deco_4.png")

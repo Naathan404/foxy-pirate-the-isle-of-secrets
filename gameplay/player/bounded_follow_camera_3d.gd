@@ -25,6 +25,7 @@ var _follow_offset: Vector3
 var _bounds: CameraBounds3D
 var _player: Player
 var _dialogue_override := false
+var _dialogue_clamp_to_room := true
 var _bob_phase: float = 0.0
 var _bob_weight: float = 0.0
 var _dash_follow_active := false
@@ -205,8 +206,9 @@ func snap_to_follow() -> void:
 	reset_physics_interpolation()
 
 
-func begin_dialogue_override() -> void:
+func begin_dialogue_override(clamp_to_room: bool = true) -> void:
 	_dialogue_override = true
+	_dialogue_clamp_to_room = clamp_to_room
 	_reset_dash_follow()
 	_bob_weight = 0.0
 
@@ -297,7 +299,7 @@ func get_target_follow_position(world_target: Vector3) -> Vector3:
 
 
 func set_bounded_global_position(desired_position: Vector3) -> void:
-	if is_instance_valid(_bounds):
+	if is_instance_valid(_bounds) and not (_dialogue_override and not _dialogue_clamp_to_room):
 		global_position = _bounds.clamp_camera_position(self, desired_position)
 	else:
 		global_position = desired_position

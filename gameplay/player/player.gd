@@ -354,6 +354,9 @@ func receive_damage(damage: DamageContext) -> float:
 		return 0
 	if damage.source == self:
 		return 0
+	# Held for dialogue or a cutscene, Foxy cannot dodge, so nothing may hurt her.
+	if blocked:
+		return 0
 	if is_instance_valid(damage.source) and damage.source_team == team:
 		return 0
 	var is_poison_tick := damage.tag == &"poison"
@@ -363,6 +366,7 @@ func receive_damage(damage: DamageContext) -> float:
 		if is_instance_valid(weapon_controller) and weapon_controller.is_attack_invulnerable():
 			return 0
 	var amount := damage.amount_hp
+	amount *= get_node("/root/GameManager").get_difficulty_profile().received_damage_multiplier
 	if is_instance_valid(weapon_controller):
 		if weapon_controller.has_method("modify_incoming_damage"):
 			amount = float(weapon_controller.call("modify_incoming_damage", amount, damage))

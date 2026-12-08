@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DifficultyProfile" format=3]
+
+[ext_resource type="Script" path="res://data/difficulty/difficulty_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+name_key = &"DIFFICULTY_RELAXED"
+description_key = &"DIFFICULTY_RELAXED_DESCRIPTION"
+received_damage_multiplier = 0.6
+enemy_health_multiplier = 0.75
