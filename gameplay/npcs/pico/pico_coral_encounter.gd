@@ -17,6 +17,13 @@ const TIDE_KEY := &"key_tide"
 const TORTUGA_EXIT_HEARD := &"pico_p08b_heard"
 const GATE_HEARD := &"pico_p09_heard"
 const BOSS_EXIT_HEARD := &"pico_p10_heard"
+## Pico's greetings after Foxy picks up one of these Charms from a chest or a boss. Each plays once,
+## and Foxy stays in the room until it is over.
+const CHARM_HEARD_FLAGS := [
+	&"pico_charm_abyssal_heard",
+	&"pico_charm_arrow_heard",
+	&"pico_charm_kraken_heard",
+]
 const APPROACH_OFFSET := Vector3(-5.0, 3.0, -4.0)
 const PERCH_OFFSET := Vector3(1.8, 0.0, -1.2)
 const FOLLOW_OFFSET := Vector3(1.8, 1.8, -1.2)
@@ -37,6 +44,9 @@ const FLIGHT_SECONDS := 1.0
 @export var p09_gate_opened: PackedStringArray
 @export var p10_boss_exit: PackedStringArray
 @export var p10b_hub_return: PackedStringArray
+@export var charm_abyssal_whirlpool: PackedStringArray
+@export var charm_arrow_rain: PackedStringArray
+@export var charm_kraken_march: PackedStringArray
 
 var _session: Node
 var _pending: Array[Dictionary] = []
@@ -50,6 +60,7 @@ func _ready() -> void:
 	_session.story_flag_set.connect(_on_story_flag_set)
 	_session.scene_transition_finished.connect(_on_arrival)
 	_session.room_travel_finished.connect(_on_room_travel_finished)
+	_connect_charm_signal.call_deferred()
 	set_physics_process(false)
 
 
@@ -83,6 +94,7 @@ func queue_silas_trade() -> void:
 
 
 func _on_arrival() -> void:
+	_connect_charm_signal()
 	for cue: Dictionary in _pending:
 		_discard_hold(cue.travel_hold)
 	_pending.clear()
@@ -129,6 +141,25 @@ func _on_campfire_rested(_player: Player) -> void:
 		_queue(get_tree().current_scene, &"pico_p06_heard", p06_campfire)
 
 
+func _connect_charm_signal() -> void:
+	var player := _session.player as Player
+	if player == null or player.charm_registry == null:
+		return
+	if not player.charm_registry.charm_owned.is_connected(_on_charm_owned):
+		player.charm_registry.charm_owned.connect(_on_charm_owned)
+
+
+func _on_charm_owned(charm_id: StringName) -> void:
+	var room := get_tree().current_scene
+	match charm_id:
+		&"abyssal_whirlpool":
+			_queue(room, &"pico_charm_abyssal_heard", charm_abyssal_whirlpool)
+		&"arrow_rain":
+			_queue(room, &"pico_charm_arrow_heard", charm_arrow_rain)
+		&"kraken_march":
+			_queue(room, &"pico_charm_kraken_heard", charm_kraken_march)
+
+
 func _queue(
 	room: Node, flag: StringName, lines: PackedStringArray, after_dialogue: Callable = Callable()
 ) -> bool:
@@ -138,7 +169,7 @@ func _queue(
 		if cue.flag == flag:
 			return false
 	var travel_hold: Node
-	if (flag == GATE_HEARD and keep_room_during_p09) or (
+	if CHARM_HEARD_FLAGS.has(flag) or (flag == GATE_HEARD and keep_room_during_p09) or (
 		flag == BOSS_EXIT_HEARD and keep_room_during_p10
 	):
 		travel_hold = Node.new()
