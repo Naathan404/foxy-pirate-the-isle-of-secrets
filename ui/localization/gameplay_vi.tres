@@ -2942,6 +2942,12 @@ messages = {
 [&"", &"MONSTER_NOTE_ELITE_CORAL_SKELETON_STORY"]: [&"Trên những con tàu từng vượt biển đến hòn đảo, các thủy thủ thường có một lời hứa với nhau.\n\nDù gặp phải chuyện gì, họ cũng sẽ không bỏ lại bất kỳ đồng đội nào.\n\nTrong những cơn bão, họ kéo nhau khỏi những con sóng. Khi có người bị thương, những người còn lại thay phiên nhau chăm sóc và đảm nhận phần công việc còn dang dở.\n\n“Cố lên! Chúng ta đã cùng nhau đến đây thì cũng phải cùng nhau trở về!”\n\nKhi những cuộc giao tranh nổ ra trên đảo, họ vẫn cố gắng giữ lời hứa ấy.\n\nMỗi khi một người ngã xuống, những người còn lại lại kéo họ đứng dậy.\n\nCó những người đã kiệt sức, nhưng vẫn không dám buông vũ khí vì sợ những người bên cạnh sẽ không thể sống sót nếu thiếu mình.\n\nRồi màn sương xuất hiện.\n\nNhững con tàu mục nát, những người đồng đội lần lượt biến mất. Ngay cả ký ức về lời hứa năm nào cũng không còn nguyên vẹn.\n\nChẳng còn ai ở đó để kéo họ đứng dậy nữa.\n\nNhưng họ vẫn đứng lên."],
 [&"", &"JOURNAL_UNLOCK_DIARY_CAPTION"]: [&"Nhật ký"],
 [&"", &"JOURNAL_READER_OPEN_TIP"]: [&"Đọc toàn trang"],
-[&"", &"JOURNAL_READER_SCROLL_HINT"]: [&"Cuộn để đọc"]
+[&"", &"JOURNAL_READER_SCROLL_HINT"]: [&"Cuộn để đọc"],
+[&"", &"DEBUG_JOURNAL_UNLOCK_CREATURES"]: [&"Mở mọi trang Sinh vật"],
+[&"", &"DEBUG_JOURNAL_UNLOCK_BOSSES"]: [&"Mở mọi trang Boss"],
+[&"", &"DEBUG_JOURNAL_UNLOCK_COMPANIONS"]: [&"Mở mọi trang Đồng hành"],
+[&"", &"DEBUG_JOURNAL_UNLOCK_HINT"]: [&"Mở các trang còn khóa như khi nhận trong game: hiện thẻ thông báo và kính lúp phát sáng."],
+[&"", &"DEBUG_JOURNAL_UNLOCKED"]: [&"Đã mở %d trang mới."],
+[&"", &"DEBUG_JOURNAL_NOTHING_NEW"]: [&"Các trang loại này đã mở hết."]
 }
 locale = "vi"
