@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/map/room_05.tscn" id="1_room"]
+[ext_resource type="PackedScene" uid="uid://bw3d3kbijk4sj" path="res://world/biomes/coral_valley/objects/campfire.tscn" id="2_campfire"]
+[ext_resource type="Script" path="res://world/tests/seraphina_boss_test_respawn.gd" id="3_respawn"]
+
+[node name="SeraphinaBossTest" instance=ExtResource("1_room")]
+editor_description = "Test scene for Seraphina: losing respawns Foxy at the north entrance of this room."
+
+[node name="TestCampfire" parent="." instance=ExtResource("2_campfire")]
+position = Vector3(-2.5, 0.3, -18.2)
+
+[node name="TestRespawnAnchor" type="Node" parent="." node_paths=PackedStringArray("rest_point")]
+script = ExtResource("3_respawn")
+rest_point = NodePath("../TestCampfire/RestPoint")

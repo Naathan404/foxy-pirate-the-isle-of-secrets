@@ -2998,5 +2998,7 @@ messages = {
 [&"", &"PICO_EQUIP_HINT_TAB"]: [&"Open the Weapons tab"],
 [&"", &"PICO_EQUIP_HINT_PICK"]: [&"Pick the Dagger"],
 [&"", &"PICO_EQUIP_HINT_EQUIP"]: [&"Click Equip"],
-[&"", &"PICO_EQUIP_HINT_CLOSE"]: [&"Done! Press [action=inventory] to close"]
+[&"", &"PICO_EQUIP_HINT_CLOSE"]: [&"Done! Press [action=inventory] to close"],
+[&"", &"SERAPHINA_PHASE3_BANNER_TITLE"]: [&"DESPERATE EMBRACE"],
+[&"", &"SERAPHINA_PHASE3_BANNER_SUBTITLE"]: [&"I won\'t let anyone take my child\'s last chance!"]
 }

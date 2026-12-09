@@ -2998,6 +2998,8 @@ messages = {
 [&"", &"PICO_EQUIP_HINT_TAB"]: [&"Mở thẻ Vũ khí"],
 [&"", &"PICO_EQUIP_HINT_PICK"]: [&"Chọn Dao găm"],
 [&"", &"PICO_EQUIP_HINT_EQUIP"]: [&"Bấm Trang bị"],
-[&"", &"PICO_EQUIP_HINT_CLOSE"]: [&"Xong! Nhấn [action=inventory] để đóng"]
+[&"", &"PICO_EQUIP_HINT_CLOSE"]: [&"Xong! Nhấn [action=inventory] để đóng"],
+[&"", &"SERAPHINA_PHASE3_BANNER_TITLE"]: [&"VÒNG TAY TUYỆT VỌNG"],
+[&"", &"SERAPHINA_PHASE3_BANNER_SUBTITLE"]: [&"Ta sẽ không để ai cướp mất cơ hội cuối của con ta!"]
 }
 locale = "vi"

@@ -2,25 +2,201 @@
 
 [ext_resource type="Script" uid="uid://b38rl0v51fnmd" path="res://data/bosses/boss_data.gd" id="1"]
 [ext_resource type="Script" uid="uid://bqy3urmrghxp0" path="res://data/bosses/boss_phase_data.gd" id="2"]
-[ext_resource type="Script" uid="uid://cw1wqq7vfdfso" path="res://data/bosses/boss_skill_data.gd" id="2_0km3o"]
+[ext_resource type="Script" uid="uid://cw1wqq7vfdfso" path="res://data/bosses/boss_skill_data.gd" id="3"]
+[ext_resource type="Script" path="res://data/bosses/seraphina_skill_data.gd" id="4"]
+
+[sub_resource type="Resource" id="lunge_p1"]
+script = ExtResource("4")
+kind = 0
+cooldown_seconds = 5.5
+count = 1
+reach_meters = 10.5
+speed_meters = 15.5
+display_name = "Slither Lunge"
+damage = 2.0
+windup = 0.68
+recovery = 0.85
+
+[sub_resource type="Resource" id="whip_p1"]
+script = ExtResource("4")
+kind = 1
+cooldown_seconds = 5.0
+reach_meters = 4.8
+arc_degrees = 210.0
+display_name = "Coiling Whip"
+damage = 2.0
+windup = 0.65
+recovery = 0.75
+
+[sub_resource type="Resource" id="venom_p1"]
+script = ExtResource("4")
+kind = 2
+cooldown_seconds = 7.0
+count = 3
+reach_meters = 1.75
+secondary_duration = 5.5
+display_name = "Venom Glide"
+damage = 1.5
+windup = 0.6
+recovery = 0.8
+
+[sub_resource type="Resource" id="submerge_p1"]
+script = ExtResource("4")
+kind = 3
+cooldown_seconds = 9.0
+count = 1
+reach_meters = 2.4
+speed_meters = 12.5
+secondary_duration = 1.4
+display_name = "Mire Submerge"
+damage = 2.5
+windup = 0.78
+recovery = 0.95
 
 [sub_resource type="Resource" id="phase_one"]
 script = ExtResource("2")
-skill_interval = 1.35
+skill_interval = 1.6
+skills = Array[ExtResource("3")]([SubResource("lunge_p1"), SubResource("whip_p1"), SubResource("venom_p1"), SubResource("submerge_p1")])
+
+[sub_resource type="Resource" id="lunge_p2"]
+script = ExtResource("4")
+kind = 0
+cooldown_seconds = 5.5
+count = 2
+reach_meters = 10.5
+speed_meters = 17.5
+display_name = "Slither Lunge"
+damage = 2.5
+windup = 0.58
+recovery = 0.75
+
+[sub_resource type="Resource" id="whip_p2"]
+script = ExtResource("4")
+kind = 1
+cooldown_seconds = 5.0
+count = 3
+reach_meters = 5.3
+arc_degrees = 240.0
+display_name = "Coiling Whip"
+damage = 2.5
+windup = 0.58
+recovery = 0.75
+
+[sub_resource type="Resource" id="venom_p2"]
+script = ExtResource("4")
+kind = 2
+cooldown_seconds = 7.0
+count = 4
+reach_meters = 1.75
+secondary_duration = 5.5
+display_name = "Venom Glide"
+damage = 1.5
+windup = 0.6
+recovery = 0.8
+
+[sub_resource type="Resource" id="submerge_p2"]
+script = ExtResource("4")
+kind = 3
+cooldown_seconds = 9.0
+count = 2
+reach_meters = 2.4
+speed_meters = 13.0
+secondary_duration = 1.15
+display_name = "Mire Submerge"
+damage = 2.5
+windup = 0.7
+recovery = 0.8
+
+[sub_resource type="Resource" id="grasp_p2"]
+script = ExtResource("4")
+kind = 4
+cooldown_seconds = 14.0
+count = 3
+reach_meters = 6.5
+speed_meters = 14.5
+secondary_duration = 4.5
+display_name = "Clinging Grasp"
+damage = 1.5
+windup = 1.15
+recovery = 1.1
 
 [sub_resource type="Resource" id="phase_two"]
 script = ExtResource("2")
 hp_threshold = 0.6
-skill_interval = 1.2
+skill_interval = 1.25
+skills = Array[ExtResource("3")]([SubResource("lunge_p2"), SubResource("whip_p2"), SubResource("venom_p2"), SubResource("submerge_p2"), SubResource("grasp_p2")])
+
+[sub_resource type="Resource" id="lunge_p3"]
+script = ExtResource("4")
+kind = 0
+cooldown_seconds = 5.5
+count = 3
+reach_meters = 10.5
+speed_meters = 19.5
+display_name = "Slither Lunge"
+damage = 2.5
+windup = 0.5
+recovery = 0.65
+
+[sub_resource type="Resource" id="whip_p3"]
+script = ExtResource("4")
+kind = 1
+cooldown_seconds = 5.0
+count = 3
+reach_meters = 5.6
+arc_degrees = 270.0
+display_name = "Coiling Whip"
+damage = 3.0
+windup = 0.52
+recovery = 0.75
+
+[sub_resource type="Resource" id="venom_p3"]
+script = ExtResource("4")
+kind = 2
+cooldown_seconds = 7.0
+count = 5
+reach_meters = 1.75
+secondary_duration = 5.5
+display_name = "Venom Glide"
+damage = 1.5
+windup = 0.6
+recovery = 0.8
+
+[sub_resource type="Resource" id="submerge_p3"]
+script = ExtResource("4")
+kind = 3
+cooldown_seconds = 9.0
+count = 2
+reach_meters = 2.4
+speed_meters = 14.0
+secondary_duration = 0.95
+display_name = "Mire Submerge"
+damage = 3.0
+windup = 0.62
+recovery = 0.7
+
+[sub_resource type="Resource" id="grasp_p3"]
+script = ExtResource("4")
+kind = 4
+cooldown_seconds = 14.0
+count = 5
+reach_meters = 6.5
+speed_meters = 16.0
+secondary_duration = 5.5
+display_name = "Clinging Grasp"
+damage = 2.0
+windup = 0.95
+recovery = 1.1
 
 [sub_resource type="Resource" id="phase_three"]
 script = ExtResource("2")
 hp_threshold = 0.3
-skill_interval = 1.05
+skill_interval = 0.95
+skills = Array[ExtResource("3")]([SubResource("lunge_p3"), SubResource("whip_p3"), SubResource("venom_p3"), SubResource("submerge_p3"), SubResource("grasp_p3")])
 
 [resource]
 script = ExtResource("1")
 display_name = "Seraphina, the Venomous"
-max_hp = 650.0
+max_hp = 165.0
 phases = Array[ExtResource("2")]([SubResource("phase_one"), SubResource("phase_two"), SubResource("phase_three")])
-stagger_threshold = 290.0
+stagger_threshold = 240.0

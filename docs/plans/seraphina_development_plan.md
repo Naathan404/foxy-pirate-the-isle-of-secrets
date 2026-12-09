@@ -58,10 +58,10 @@ flowchart LR
 - **Tiêu chí nghiệm thu (DoD M1):** Chuyển cảnh từ `room_03` vào `room_05` không lỗi console/scene; cửa Bắc khóa khi vào lòng sân và mở lại khi hạ boss; Foxy đi bộ 360° quanh sân trên đất khô không kẹt cây hay bùn.
 
 ### M2 — Prototype Greybox Rắn Bò Trườn & 4 Chiêu nền
-- [ ] Tạo `gameplay/bosses/seraphina/seraphina_tail_chain.gd`: chuỗi **10 đốt đuôi** đi theo lịch sử quỹ đạo XZ + dao động sóng sin chữ S + kích hoạt gợn nước đỏ khi đi qua `ShallowWaterRegion`.
-- [ ] Tạo `gameplay/bosses/seraphina/seraphina_locomotion.gd`: chuyển động nền `Predator Slither` (trườn vòng cung giữ cự ly 5.5–8.5 m quanh Foxy, tránh biên `GroundBoundaries`).
-- [ ] Tạo `gameplay/bosses/seraphina/seraphina_visual_bridge.gd`: interface cầu nối thống nhất để đổi `SeraphinaUpperVisual` từ Sprite sang Spine sau này mà không sửa AI/Combat.
-- [ ] Dựng 4 chiêu cốt lõi Phase 1 bằng placeholder rõ hướng đọc + vệt/vòng cảnh báo:
+- [x] Tạo `gameplay/bosses/seraphina/seraphina_tail_chain.gd`: chuỗi **10 đốt đuôi** đi theo lịch sử quỹ đạo XZ + dao động sóng sin chữ S + kích hoạt gợn nước đỏ khi đi qua `ShallowWaterRegion`.
+- [x] Tạo `gameplay/bosses/seraphina/seraphina_locomotion.gd`: chuyển động nền `Predator Slither` (trườn vòng cung giữ cự ly 5.5–8.5 m quanh Foxy, tránh biên `GroundBoundaries`).
+- [x] Tạo `gameplay/bosses/seraphina/seraphina_visual_bridge.gd`: interface cầu nối thống nhất để đổi `SeraphinaUpperVisual` từ Sprite sang Spine sau này mà không sửa AI/Combat.
+- [x] Dựng 4 chiêu cốt lõi Phase 1 bằng placeholder rõ hướng đọc + vệt/vòng cảnh báo:
   1. `Slither Lunge` (*Trườn Lao Cắn Độc*)
   2. `Coiling Whip` (*Quất Đuôi Rắn & Phản Đòn*)
   3. `Venom Glide` (*Trườn Rải Độc*, tái sử dụng [venom_acid_pool.gd](../../gameplay/enemies/venom_vine/venom_acid_pool.gd))
@@ -69,17 +69,17 @@ flowchart LR
 - **Tiêu chí nghiệm thu (DoD M2):** Playtest trực tiếp trên `room_05.tscn` thấy rõ cảm giác **rắn bò trườn liên tục**; mọi chiêu đều đọc được hướng báo và né được bằng đi bộ thường + Dash.
 
 ### M3 — Concept Art Mới, Bộ Sprite Phương án A & Shader
-- [ ] Duyệt `seraphina_redesign_concept.png` (1 dáng chính + 4 dáng hành động) đúng tạo hình người mẹ nghèo áo vải thô rách, ôm chìa khóa, thân rắn dài bò trườn (bỏ 100% mũ/áo thuyền trưởng).
-- [ ] Sinh & cắt bộ sprite `SeraphinaUpperVisual` (8 sheet trạng thái) + atlas đốt thân/đuôi `SeraphinaTailChain` theo danh sách ở **Phần 4**.
-- [ ] Viết shader `seraphina_venom_veins.gdshader` dùng chung cho thân trên + đốt đuôi: P1 tắt vân → P2 vân xanh lục phát sáng → P3 mắt & vân chuyển đỏ rực + sương tha hóa.
-- [ ] Gắn visual thật thay placeholder ở M2; đánh dấu/chuyển gọn asset cũ trong `assets/sprites/bosses/seraphina/`.
+- [x] Duyệt `seraphina_redesign_concept.png` *(đã duyệt hướng tạo hình; tăng kích thước & độ áp bức trước M4)* (1 dáng chính + 4 dáng hành động) đúng tạo hình người mẹ nghèo áo vải thô rách, ôm chìa khóa, thân rắn dài bò trườn (bỏ 100% mũ/áo thuyền trưởng).
+- [x] Sinh & cắt bộ sprite `SeraphinaUpperVisual` (`upper_slither`, `upper_lunge`, `upper_whip`, `upper_spit`, `upper_stagger`) + atlas đốt thân/đuôi `SeraphinaTailChain` (`tail_segments_atlas.png`).
+- [x] Viết shader `seraphina_venom_veins.gdshader` dùng chung cho thân trên + đốt đuôi: P1 tắt vân → P2 vân xanh lục phát sáng → P3 mắt & vân chuyển đỏ rực + sương tha hóa.
+- [x] Gắn visual thật vào `SeraphinaVisualBridge` + giữ tham khảo cũ trong `assets/sprites/bosses/seraphina/`.
 - **Tiêu chí nghiệm thu (DoD M3):** Khớp nối eo giữa thân trên và đốt đuôi số 0 mượt ở mọi góc di chuyển; nhìn thoáng qua phân biệt rõ Phase 1 / 2 / 3 ngay cả khi sương rìa sân dày lên.
 
 ### M4 — Hoàn thiện Phase 2–3, `Clinging Grasp`, AI Động & Cân bằng
-- [ ] Triển khai `Clinging Grasp` (trườn vòng vây + rễ đước gai có khe hở, tái sử dụng nền tảng [venom_thorn_segment.gd](../../gameplay/enemies/venom_vine/venom_thorn_segment.gd) + đạn độc từ tóc rắn).
-- [ ] Triển khai mở màn Phase 3 (`Desperate Embrace`) kết hợp `BossCutsceneStage.show_banner()` và biến thể nâng cấp P2/P3 cho cả 5 chiêu.
-- [ ] Xây `gameplay/bosses/seraphina/seraphina_ai.gd`: chọn chiêu theo trọng số cự ly, cooldown riêng từng kỹ năng, giảm lặp chiêu, kiểm tra an toàn bùn + độc.
-- [ ] Cập nhật [seraphina_data.tres](../../data/bosses/seraphina_data.tres) + `seraphina_skill_data.gd` (`BossSkillData` mở rộng), chỉnh HP/Stagger tương thích `DifficultyProfile` và prewarm shader.
+- [x] Triển khai `Clinging Grasp` (trườn vòng vây + rễ đước gai có khe hở, tái sử dụng nền tảng [venom_thorn_segment.gd](../../gameplay/enemies/venom_vine/venom_thorn_segment.gd) + đạn độc từ tóc rắn).
+- [x] Triển khai mở màn Phase 3 (`Desperate Embrace`) kết hợp `BossCutsceneStage.show_banner()` và biến thể nâng cấp P2/P3 cho cả 5 chiêu.
+- [x] Xây `gameplay/bosses/seraphina/seraphina_ai.gd`: chọn chiêu theo trọng số cự ly, cooldown riêng từng kỹ năng, giảm lặp chiêu, kiểm tra an toàn bùn + độc.
+- [x] Cập nhật [seraphina_data.tres](../../data/bosses/seraphina_data.tres) + `seraphina_skill_data.gd` (`BossSkillData` mở rộng), chỉnh HP/Stagger tương thích `DifficultyProfile` và prewarm shader.
 - **Tiêu chí nghiệm thu (DoD M4):** Đánh trọn 3 phase mượt, không khựng FPS lúc chuyển phase, không bị khóa chết trong tổ hợp bùn + độc, phá Stagger có cửa sổ xả sát thương rõ ràng.
 
 ### M5 — Cutscene Intro, Nhật ký 6 Trang EN/VI, Reward, Audio & Kiểm thử
