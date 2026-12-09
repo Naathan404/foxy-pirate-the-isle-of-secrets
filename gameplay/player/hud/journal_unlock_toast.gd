@@ -29,6 +29,8 @@ const COMPANION_NOTES: Array[MonsterNote] = [
 const HINT_KEY_HEIGHT_PIXELS := 36
 ## Cards that become ready together sit one above the other instead of covering each other.
 const MAX_STACKED_CARDS := 3
+## Every card on screen belongs to this group; conversations wait until it is empty.
+const ON_SCREEN_GROUP := &"journal_card_on_screen"
 const STACK_GAP_PIXELS := 12.0
 ## Long creature names shrink to fit instead of being cut off.
 const TITLE_FONT_SIZE := 23
@@ -63,6 +65,10 @@ var _stack_index := 0
 @onready var _kind_icon: TextureRect = %KindIcon
 @onready var _sparkles: Control = %Sparkles
 @onready var _view_hint: RichTextLabel = %ViewHint
+
+
+static func is_showing(tree: SceneTree) -> bool:
+	return tree != null and tree.get_first_node_in_group(ON_SCREEN_GROUP) != null
 
 
 func _ready() -> void:
@@ -222,6 +228,7 @@ func _update_view_hint() -> void:
 ## Runs on real time, so a hitstop on the killing blow does not stall the banner.
 func _animate() -> void:
 	_banner.show()
+	add_to_group(ON_SCREEN_GROUP)
 	_banner.modulate.a = 0.0
 	_banner.position.x = _rest_x + slide_pixels
 	_portrait.pivot_offset = _portrait.size * 0.5
@@ -257,6 +264,7 @@ func _animate() -> void:
 
 func _finish_card() -> void:
 	_banner.hide()
+	remove_from_group(ON_SCREEN_GROUP)
 	_tween = null
 	_current_note = null
 	if _is_stack_extra:

@@ -222,6 +222,11 @@ func _restrict_player(value: bool) -> void:
 func say(
 	lines: PackedStringArray, floating: bool = false, allow_movement: bool = false
 ) -> void:
+	# A journal card is on screen: Pico speaks once it is gone.
+	while JournalUnlockToast.is_showing(get_tree()):
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
 	_lines = lines
 	_line_index = 0
 	_floating = floating

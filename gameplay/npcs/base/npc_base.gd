@@ -295,6 +295,7 @@ func _start_dialogue(interactor: Player, timeline_path: String = "") -> bool:
 		resolved_timeline = npc_data.dialogue_timeline
 	if (
 		is_talking
+		or JournalUnlockToast.is_showing(get_tree())
 		or npc_data == null
 		or resolved_timeline.is_empty()
 		or dialogic == null
