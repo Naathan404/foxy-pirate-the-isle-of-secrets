@@ -2737,7 +2737,6 @@ messages = {
 [&"", &"NPC_NOTE_TORTUGA_FORGE_JOURNAL_TITLE"]: [&"Sổ tay thợ rèn của Tortuga"],
 [&"", &"NPC_NOTE_SILAS_OLD_LEDGER_TITLE"]: [&"Sổ ghi chép cũ của Silas"],
 [&"", &"JOURNAL_FILTER_CHARMS"]: [&"Bùa"],
-[&"", &"JOURNAL_CHARM_EFFECT"]: [&"Tác dụng"],
 [&"", &"JOURNAL_FILTER_COMPANIONS_TIP"]: [&"Những người bạn đồng hành của Foxy"],
 [&"", &"JOURNAL_CHARM_BERSERKER_MEMORY"]: [&"Một võ sĩ thường xuyên tham gia những trận đấu ngầm tại thị trấn cảng.\n\nHắn không quan tâm đến tiền thưởng. Hắn chỉ thích cảm giác nhìn đối thủ gục xuống trước mặt mình.\n\nTrong một đêm thi đấu, hắn đánh bại tất cả những kẻ bước lên võ đài.\n\nKhán giả hò hét, gọi tên hắn.\n\nMáu chảy xuống khóe miệng, hai bàn tay đau đến mức chẳng thể nắm lại.\n\nVậy mà hắn vẫn giơ cao hai cánh tay và cười lớn.\n\nHắn chưa từng cảm thấy mình sống động đến thế."],
 [&"", &"JOURNAL_KIND_COMPANION"]: [&"Bạn đồng hành"],
