@@ -160,8 +160,8 @@ size = Vector3(3, 4, 7)
 size = Vector3(7, 4, 3)
 
 [node name="room_35" unique_id=1362667654 instance=ExtResource("1_base")]
-safe_room = true
 editor_description = "Silas's black market (no enemies, no tide). Foxy meets Silas here: arriving plays the intro cutscene, and every exit stays guarded until the shop has been opened once. Sits between room_02 (west) and room_03 (east) / room_17 (south)."
+safe_room = true
 open_exits = 14
 right_destination_scene = "res://world/biomes/coral_valley/map/room_03.tscn"
 down_destination_scene = "res://world/biomes/coral_valley/map/room_17.tscn"

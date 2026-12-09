@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/wind_pillar.png-37438f8670331b4e6c566b1a8488f
 
 [params]
 
-compress/mode=4
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.85
 compress/uastc_level=2
 compress/rdo_quality_loss=1.0
 compress/hdr_compression=1

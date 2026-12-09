@@ -2,11 +2,15 @@ extends Node3D
 
 const TEXT := preload("res://ui/localization/game_text.gd")
 const ART_SHADER: Shader = preload("res://world/effects/camera_facing_art.gdshader")
+const REPAIR_MARKER := preload("res://gameplay/buildings/repair_marker.gd")
 const NOTICE_DEPTH_OFFSET_METERS := 0.005
+
+@export var show_repair_marker := false
 
 var _repairing := false
 var _player: Player
 var _art_center: Vector3
+var _repair_marker: REPAIR_MARKER
 
 @onready var _interaction: NpcInteractionArea = $InteractionArea
 @onready var _menu: QuestBoardMenu = $Menu
@@ -30,6 +34,11 @@ func _ready() -> void:
 	_progress.board_changed.connect(_on_board_changed)
 	_menu.repair_requested.connect(_repair)
 	_menu.closed.connect(_interaction.set_interaction_enabled.bind(true))
+	_menu.closed.connect(_update_repair_marker)
+	if show_repair_marker:
+		_repair_marker = REPAIR_MARKER.new()
+		_repair_marker.configure(_board_art, _interaction)
+		add_child(_repair_marker)
 	_refresh()
 
 
@@ -55,14 +64,24 @@ func _inspect(player: Player) -> void:
 	_menu.open(_progress, manager.gold_wallet, manager.inventory)
 	if _menu.visible:
 		_interaction.hide_prompt_immediately()
+		if _repair_marker != null:
+			_repair_marker.set_active(false)
 
 
 func _refresh() -> void:
 	var repaired := _progress.is_repaired()
+	_update_repair_marker()
 	_board_art.frame = 1 if repaired else 0
 	_active_notice.visible = repaired and _progress.active != null
 	var prompt := TEXT.text("GAME_TEXT_0633") if repaired else TEXT.text("GAME_TEXT_0657")
 	_interaction.set_prompt_text(TEXT.text("GAME_TEXT_0224") if _progress.is_complete() else prompt)
+
+
+func _update_repair_marker() -> void:
+	if _repair_marker != null:
+		_repair_marker.set_active(
+			not _progress.is_repaired() and not _menu.visible and not _repairing
+		)
 
 
 func _on_board_changed() -> void:
@@ -76,6 +95,8 @@ func _repair() -> void:
 	_repairing = true
 	var manager := get_node("/root/GameManager")
 	if _progress.repair(manager.gold_wallet, manager.inventory):
+		if _repair_marker != null:
+			_repair_marker.set_active(false)
 		_menu.hide_for_repair()
 		await _fx.play(_board_art, _refresh, TEXT.text("GAME_TEXT_0631"), _player)
 		# The repaired board is shown, not its menu: the player returns to the room.
