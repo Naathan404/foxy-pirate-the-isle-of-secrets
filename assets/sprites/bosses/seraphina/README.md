@@ -1,4 +1,6 @@
-# Queen Seraphina concept art
+# Seraphina concept art (Legacy Reference)
+
+> **Status — Superseded:** The images currently in this folder depict the earlier pirate-queen / stationary-throne concept and are kept temporarily for scale/anatomy reference only. The active redesign (`Seraphina, the Venomous` — ragged coarse cloth, free S-curve slithering, Option A upper-body sprites + procedural tail segments) is defined in [`docs/plans/seraphina_development_plan.md`](../../../../docs/plans/seraphina_development_plan.md).
 
 ## In-game cartoon sprites
 
@@ -22,7 +24,7 @@ reference. The concept sheets below remain anatomy references, not runtime
 animation frames.
 
 `seraphina_concept_sheet_v2.png` is the current exploratory reference for
-[the combat plan](../../../../docs/plans/queen_seraphina_development_plan.md).
+[the legacy combat plan](../../../../docs/plans/seraphina_development_plan.md).
 It follows the user's reference: a regal Medusa-like pirate queen seated on her
 coiled tail, commanding the arena with limited movement. The earlier
 `seraphina_concept_sheet.png` explores a more mobile snake body and is retained

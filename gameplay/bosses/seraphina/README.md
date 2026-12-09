@@ -1,4 +1,6 @@
-# Queen Seraphina, phase-one encounter
+# Seraphina encounter (Legacy Prototype — Pending Redesign)
+
+> **Status — Superseded:** The current scripts in this folder implement the earlier stationary-throne prototype (`Root Mantle`, `Fang Feint`, `Queen's Garden`) in `world/biomes/swamp/map/seraphina_boss_room.tscn`. They are kept temporarily as reference while migrating to the redesigned **Seraphina, the Venomous** (free slithering, Option A sprite upper body + procedural tail segments, `BaseLargeRoom` at `world/biomes/misty_swamp/map/room_05.tscn`) per [`docs/plans/seraphina_development_plan.md`](../../../docs/plans/seraphina_development_plan.md).
 
 The room is `res://world/biomes/swamp/map/seraphina_boss_room.tscn`, reached
 through the checkpoint's north exit. Entering the room locks its exit and

@@ -20,7 +20,7 @@ skill_interval = 1.05
 
 [resource]
 script = ExtResource("1")
-display_name = "Queen Seraphina"
+display_name = "Seraphina, the Venomous"
 max_hp = 650.0
 phases = Array[ExtResource("2")]([SubResource("phase_one"), SubResource("phase_two"), SubResource("phase_three")])
 stagger_threshold = 290.0
