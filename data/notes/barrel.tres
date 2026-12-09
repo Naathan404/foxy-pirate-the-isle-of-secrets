@@ -11,5 +11,6 @@ display_name = "Barrel"
 portrait = ExtResource("2")
 enemy_data = ExtResource("3")
 description = "A dangerous barrel encountered on the coast."
+story = "MONSTER_NOTE_BARREL_STORY"
 behavior = "Uses ranged attacks against intruders."
 strategy = "Keep an eye on incoming projectiles."

@@ -12,5 +12,6 @@ is_elite = true
 portrait = ExtResource("2")
 enemy_data = ExtResource("3")
 description = "A reinforced powder barrel with heavier firepower."
+story = "MONSTER_NOTE_ELITE_BARREL_STORY"
 behavior = "Fires a spread of projectiles."
 strategy = "Dodge through the gaps between its shots."

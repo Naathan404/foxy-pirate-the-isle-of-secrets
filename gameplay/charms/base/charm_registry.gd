@@ -12,6 +12,9 @@ signal charm_unequipped(charm_id: StringName, socket_id: int)
 
 @export var definitions: Array[CharmData] = []
 
+## True while a save or rollback is put back, so listeners can tell it from a new find.
+var is_restoring := false
+
 var _catalog: Dictionary[StringName, CharmData] = {}
 var _owned_ids: Dictionary[StringName, bool] = {}
 var _equipped: Dictionary[int, CharmRuntime] = {}
@@ -84,12 +87,14 @@ func set_owned(charm_id: StringName, owned: bool) -> bool:
 ## Makes ownership match `owned_ids` exactly, e.g. when carrying progress into a new scene.
 ## Debug builds keep prototype Charms that could only have been granted by debug tools.
 func restore_owned_ids(owned_ids: Array[StringName]) -> void:
+	is_restoring = true
 	for charm_id: StringName in get_registered_ids():
 		var owned := owned_ids.has(charm_id)
 		if OS.is_debug_build():
 			_debug_set_owned(charm_id, owned)
 		else:
 			set_owned(charm_id, owned)
+	is_restoring = false
 
 
 func is_owned(charm_id: StringName) -> bool:

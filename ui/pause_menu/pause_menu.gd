@@ -109,6 +109,8 @@ func _open() -> bool:
 	if player != null:
 		if player.dead or player.falling_into_void or player.potion_selection_active:
 			return false
+		if player.dialogue_restricted:
+			return false
 		if player.is_gameplay_input_blocked() and tutorial == null:
 			return false
 		if is_instance_valid(player.inventory_ui) and player.inventory_ui.is_open():
