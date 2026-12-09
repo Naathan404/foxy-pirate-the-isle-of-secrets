@@ -65,8 +65,18 @@ func show_empty() -> void:
 func show_locked(note: MonsterNote, number: int, total: int) -> void:
 	var boss := note.layout == MonsterNote.Layout.BOSS
 	_reset(LOCKED_NAME)
-	_set_kind(TEXT.text("GAME_TEXT_0867") if boss else TEXT.text("GAME_TEXT_0869"), CREATURE_TINT)
-	_show_notice(TEXT.text("GAME_TEXT_0361") if boss else TEXT.text("GAME_TEXT_0305"))
+	match note.layout:
+		MonsterNote.Layout.COMPANION:
+			_set_kind(TEXT.text("JOURNAL_KIND_COMPANION"), CREATURE_TINT)
+			_show_notice(TEXT.text("JOURNAL_LOCKED_COMPANION"))
+		MonsterNote.Layout.CHARM:
+			_set_kind(TEXT.text("JOURNAL_KIND_CHARM"), CREATURE_TINT)
+			_show_notice(TEXT.text("JOURNAL_LOCKED_CHARM"))
+		_:
+			_set_kind(
+				TEXT.text("GAME_TEXT_0867") if boss else TEXT.text("GAME_TEXT_0869"), CREATURE_TINT
+			)
+			_show_notice(TEXT.text("GAME_TEXT_0361") if boss else TEXT.text("GAME_TEXT_0305"))
 	_show_position(number, total)
 
 
@@ -85,6 +95,10 @@ func show_note(
 	_elite_badge.visible = elite
 	if boss:
 		_set_kind(TEXT.text("GAME_TEXT_0168"), BOSS_TINT)
+	elif note.layout == MonsterNote.Layout.COMPANION:
+		_set_kind(TEXT.text("JOURNAL_KIND_COMPANION"), CREATURE_TINT)
+	elif note.layout == MonsterNote.Layout.CHARM:
+		_set_kind(TEXT.text("JOURNAL_KIND_CHARM"), CREATURE_TINT)
 	elif elite:
 		_set_kind(TEXT.text("GAME_TEXT_0326"), ELITE_TINT)
 	else:
@@ -94,7 +108,12 @@ func show_note(
 			InventoryMenuFormat.number(note.enemy_data.max_hp),
 			InventoryMenuFormat.number(note.enemy_data.attack_damage)
 		)
-	if boss:
+	if note.layout == MonsterNote.Layout.COMPANION:
+		_add_body(_sections, TEXT.text(note.description))
+		_add_section(TEXT.text("GAME_TEXT_0810"), TEXT.text(note.story))
+	elif note.layout == MonsterNote.Layout.CHARM:
+		_add_charm_page(note)
+	elif boss:
 		_add_section(TEXT.text("GAME_TEXT_0803"), TEXT.text(note.description))
 		_add_section(TEXT.text("GAME_TEXT_0810"), TEXT.text(note.story))
 		_add_section(TEXT.text("GAME_TEXT_0151"), TEXT.text(note.behavior))
@@ -110,6 +129,23 @@ func show_note(
 	if _sections.get_child_count() == 0:
 		_show_notice(TEXT.text("GAME_TEXT_0817"))
 	_show_position(number, total)
+
+
+## Imprint, then the memory under its own title, then what Foxy makes of it.
+func _add_charm_page(note: MonsterNote) -> void:
+	_add_section(TEXT.text("JOURNAL_CHARM_IMPRINT"), _written(note.imprint))
+	var memory_heading := TEXT.text("JOURNAL_CHARM_MEMORY")
+	var memory_title := _written(note.memory_title)
+	if not memory_title.is_empty():
+		memory_heading += ": " + memory_title
+	_add_section(memory_heading, _written(note.story))
+	_add_section(TEXT.text("JOURNAL_CHARM_FOXY_NOTE"), _written(note.foxy_note))
+
+
+## Text still waiting to be written comes back from the translation as empty or as its key.
+func _written(key: String) -> String:
+	var value := TEXT.text(key)
+	return "" if value == key else value
 
 
 ## Entrance of the portrait and text after the selected entry changes.

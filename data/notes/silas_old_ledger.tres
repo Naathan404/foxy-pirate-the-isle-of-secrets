@@ -7,4 +7,6 @@ script = ExtResource("script")
 note_id = &"silas_old_ledger"
 display_name = "NPC_NOTE_SILAS_OLD_LEDGER_TITLE"
 unlocked = false
+layout = 2
+unlock_flag = &"pico_p05b_heard"
 description = "NPC_NOTE_SILAS_OLD_LEDGER_BODY"

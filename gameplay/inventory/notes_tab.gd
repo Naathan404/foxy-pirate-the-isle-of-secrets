@@ -2,7 +2,7 @@ extends Control
 ## Journey page: a read-only bestiary of MonsterNote entries. Entries and their default unlock
 ## state are edited in the Inspector; runtime unlocks live in the NoteProgress autoload.
 
-enum Filter { ALL, CREATURES, BOSSES }
+enum Filter { ALL, CREATURES, BOSSES, COMPANIONS, CHARMS }
 
 const TEXT := preload("res://ui/localization/game_text.gd")
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
@@ -18,6 +18,8 @@ const FILTER_NAMES := {
 	Filter.ALL: "entries",
 	Filter.CREATURES: "creature entries",
 	Filter.BOSSES: "boss entries",
+	Filter.COMPANIONS: "JOURNAL_ENTRIES_COMPANIONS",
+	Filter.CHARMS: "JOURNAL_ENTRIES_CHARMS",
 }
 
 @export var notes: Array[MonsterNote] = []
@@ -37,6 +39,8 @@ var _dirty: bool = true
 	Filter.ALL: %FilterAll,
 	Filter.CREATURES: %FilterCreatures,
 	Filter.BOSSES: %FilterBosses,
+	Filter.COMPANIONS: %FilterCompanions,
+	Filter.CHARMS: %FilterCharms,
 }
 
 
@@ -58,7 +62,20 @@ func set_note_unlocked(note_id: StringName, unlocked: bool) -> bool:
 
 
 func is_note_unlocked(note: MonsterNote) -> bool:
-	return get_node("/root/NoteProgress").is_unlocked(note)
+	if get_node("/root/NoteProgress").is_unlocked(note):
+		return true
+	if note.charm != null:
+		return _owns_charm(note.charm.charm_id)
+	return not note.unlock_flag.is_empty() and _manager().has_story_flag(note.unlock_flag)
+
+
+func _manager() -> Node:
+	return get_node("/root/GameManager")
+
+
+func _owns_charm(charm_id: StringName) -> bool:
+	var player := _manager().player as Player
+	return is_instance_valid(player) and player.charm_registry.is_owned(charm_id)
 
 
 func refresh() -> void:
@@ -94,7 +111,8 @@ func _on_note_progress_changed(_note_id: StringName) -> void:
 
 
 func _on_visibility_changed() -> void:
-	if is_visible_in_tree() and _dirty:
+	# Flags and owned charms change outside NoteProgress, so reopening always rereads them.
+	if is_visible_in_tree():
 		refresh()
 
 
@@ -129,6 +147,10 @@ func _matches(note: MonsterNote) -> bool:
 			return note.layout == MonsterNote.Layout.MONSTER
 		Filter.BOSSES:
 			return note.layout == MonsterNote.Layout.BOSS
+		Filter.COMPANIONS:
+			return note.layout == MonsterNote.Layout.COMPANION
+		Filter.CHARMS:
+			return note.layout == MonsterNote.Layout.CHARM
 	return true
 
 
@@ -156,13 +178,19 @@ func _refresh_grid() -> void:
 		slot.set_icon_filter(_filter_for(_portrait_of(note)))
 		slot.present(_portrait_of(note) if unlocked else null, unlocked, not unlocked, badge)
 		slot.set_selected(note.note_id == _selected_id)
-		slot.tooltip_text = (
-			TEXT.text(note.display_name)
-			if unlocked
-			else TEXT.text("GAME_TEXT_0866") % TEXT.text("boss" if boss else "creature")
-		)
+		slot.tooltip_text = TEXT.text(note.display_name) if unlocked else _locked_tooltip(note)
 	_empty_label.visible = _entries.is_empty()
 	_empty_label.text = (TEXT.text("GAME_TEXT_0525") % TEXT.text(FILTER_NAMES[_filter]))
+
+
+func _locked_tooltip(note: MonsterNote) -> String:
+	match note.layout:
+		MonsterNote.Layout.COMPANION:
+			return TEXT.text("JOURNAL_TOOLTIP_COMPANION_LOCKED")
+		MonsterNote.Layout.CHARM:
+			return TEXT.text("JOURNAL_TOOLTIP_CHARM_LOCKED")
+	var kind := "boss" if note.layout == MonsterNote.Layout.BOSS else "creature"
+	return TEXT.text("GAME_TEXT_0866") % TEXT.text(kind)
 
 
 func _select_index(index: int) -> void:
@@ -206,9 +234,12 @@ func _filter_for(texture: Texture2D) -> CanvasItem.TextureFilter:
 func _portrait_of(note: MonsterNote) -> Texture2D:
 	if note.portrait != null:
 		return note.portrait
+	if note.charm != null and note.charm.sprite != null:
+		return note.charm.sprite
 	if note.pickup_item != null and note.pickup_item.icon != null:
 		return note.pickup_item.icon
-	return DIARY_ICON if note.layout == MonsterNote.Layout.BOSS else NOTE_ICON
+	var diary := note.layout in [MonsterNote.Layout.BOSS, MonsterNote.Layout.COMPANION]
+	return DIARY_ICON if diary else NOTE_ICON
 
 
 func _first_unlocked_entry() -> MonsterNote:
