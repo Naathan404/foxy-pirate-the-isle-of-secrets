@@ -168,7 +168,7 @@ Chưa đo hiệu năng trên web và Intel Arc.
 ## Waystone
 
 Chỉ đặt bệ ở phòng lưu có lửa trại và an toàn từ khi vào phòng. Mạng hiện có
-Castaway Cove, Ngã Tư Lửa Trại và Trại Cuối Bờ. Bến Lửa Trại (`room_00`) và
+Castaway Cove, Ngã Tư Lửa Trại và Trại Cuối Bờ. Bãi Đổ Bộ (`room_00`, không có lửa trại) và
 các checkpoint mẫu của Swamp, Lava và Ice nối trực tiếp với Hub bằng cửa đi bộ.
 Lửa trại thưởng ở `room_28` và `room_08` tiếp tục phục vụ nghỉ và lưu.
 Cờ sửa của các bệ đã dời trong save cũ có thể vẫn còn trong dữ liệu.

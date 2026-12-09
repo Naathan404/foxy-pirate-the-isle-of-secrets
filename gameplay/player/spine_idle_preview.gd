@@ -41,13 +41,19 @@ const SPINE_SLOT_NODE_CLASS := "SpineSlotNode3D"
 const WARMUP_SLASH_ANIMATION := "Attack_1"
 ## Skeleton.update_world_transform(physics): Foxy has no physics constraints.
 const SPINE_PHYSICS_NONE := 0
+## Skeleton alpha cutoff. The atlas pages are premultiplied (`pma: true`), and the soft, partly
+## transparent edge of an ear piece drawn over the head leaves a thin seam. Pixels under half
+## coverage are dropped, which hides the seam and keeps the ink outline intact.
+const SPINE_ALPHA_CUTOFF := 0.5
+## The slash keeps the look it had before the atlas declared `pma: true` (soft edge without the
+## red glow): it reads its pixels as they are and drops only fully clear ones, not the body cutoff.
+const SLASH_ALPHA_FLOOR := 0.001
 ## Slash slot material: spine-godot's generated normal-blend shader, drawn without depth testing.
 const SLASH_SHADER_HEAD := """shader_type spatial;
 render_mode unshaded, depth_draw_never, depth_test_disabled, blend_mix, cull_disabled;
 """
 const SLASH_SHADER_BODY := """
 uniform sampler2D spine_texture : repeat_disable;
-uniform bool spine_premultiplied_alpha = false;
 varying vec4 spine_light_color;
 varying vec3 spine_dark_color;
 vec3 spine_srgb_to_linear(vec3 color) {
@@ -66,11 +72,10 @@ void vertex() {
 }
 void fragment() {
 	vec4 tex = texture(spine_texture, UV);
-	if (spine_premultiplied_alpha) tex.rgb = tex.a > 0.000001 ? tex.rgb / tex.a : vec3(0.0);
 	if (!OUTPUT_IS_SRGB) tex.rgb = spine_srgb_to_linear(tex.rgb);
 	ALBEDO = tex.rgb * spine_light_color.rgb + (vec3(1.0) - tex.rgb) * spine_dark_color;
 	ALPHA = tex.a * spine_light_color.a;
-	spine_apply_alpha_cutoff(ALPHA);
+	if (ALPHA <= 0.0 || ALPHA < %f) discard;
 }
 """
 ## Skeleton data by path, kept across rooms. Every room instances a new Foxy; loading the data
@@ -467,6 +472,7 @@ func _ensure_spine() -> bool:
 	_spine = ClassDB.instantiate(SPINE_SPRITE_CLASS) as Node3D
 	add_child(_spine)
 	_spine.set("shadow_casting", SPINE_SHADOW_DOUBLE_SIDED)
+	_spine.set("alpha_cutoff", SPINE_ALPHA_CUTOFF)
 	var skeleton_data: Resource = _skeleton_data_cache.get(skeleton_data_path)
 	if skeleton_data == null:
 		skeleton_data = load(skeleton_data_path)
@@ -551,6 +557,7 @@ func draw_warmup_slash(holder: Node3D) -> void:
 		return
 	var copy := ClassDB.instantiate(SPINE_SPRITE_CLASS) as Node3D
 	holder.add_child(copy)
+	copy.set("alpha_cutoff", SPINE_ALPHA_CUTOFF)
 	copy.set("skeleton_data_res", _skeleton_data_cache[skeleton_data_path])
 	var skeleton = copy.get_skeleton()
 	var skin = skeleton.get_data().find_skin(spine_skin)
@@ -567,9 +574,8 @@ func _add_slash_overlays(spine: Node3D) -> void:
 	if _slash_material == null:
 		_slash_material = ShaderMaterial.new()
 		_slash_material.shader = Shader.new()
-		_slash_material.shader.code = (
-			SLASH_SHADER_HEAD + spine.get_depth_shader_code() + SLASH_SHADER_BODY
-		)
+		var body: String = SLASH_SHADER_BODY % SLASH_ALPHA_FLOOR
+		_slash_material.shader.code = SLASH_SHADER_HEAD + spine.get_depth_shader_code() + body
 	for slot in spine.get_skeleton().get_slots():
 		var slot_name: String = slot.get_data().get_name()
 		if not slot_name.to_lower().contains("slash"):

@@ -4,6 +4,9 @@
 [ext_resource type="Resource" uid="uid://c7pbeev7mghjm" path="res://data/items/consumables/healing_potion.tres" id="pico_health"]
 [ext_resource type="Resource" uid="uid://dnigjwvge146m" path="res://data/items/consumables/stamina_potion.tres" id="pico_stamina"]
 [ext_resource type="PackedScene" uid="uid://d2iseqdcsafil" path="res://world/effects/room_atmosphere.tscn" id="atmosphere"]
+[ext_resource type="PackedScene" uid="uid://bw3d3kbijk4sj" path="res://world/biomes/coral_valley/objects/campfire.tscn" id="campfire"]
+[ext_resource type="Script" uid="uid://dk37u38stsvxf" path="res://gameplay/save/campfire_beacon.gd" id="campfire_beacon"]
+[ext_resource type="Script" uid="uid://4qnf3klljp8q" path="res://world/gimmick/raid/raid_campfire.gd" id="raid_campfire"]
 [ext_resource type="PackedScene" path="res://world/gimmick/raid/ground_burst_effect.tscn" id="burst_effect"]
 [ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]
 [ext_resource type="PackedScene" uid="uid://b0cb0x0phm3f4" path="res://gameplay/enemies/crab/crab.tscn" id="enemy_crab"]
@@ -355,6 +358,27 @@ pico_scene = ExtResource("pico")
 pickup_scene = ExtResource("pico_pickup")
 healing_potion = ExtResource("pico_health")
 stamina_potion = ExtResource("pico_stamina")
+
+[node name="Camp" type="Node3D" parent="." index="15"]
+editor_description = "Hidden until the first raid is won and Pico has taught the map; then room_01 becomes a safe room and this campfire flares up (RaidCampfire)."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0.21, 5)
+
+[node name="Campfire" parent="Camp" instance=ExtResource("campfire")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
+ground_shadow = true
+
+[node name="CampfireBeacon" type="Node3D" parent="Camp" node_paths=PackedStringArray("rest_point")]
+editor_description = "First visit: points at the campfire until Foxy rests there."
+script = ExtResource("campfire_beacon")
+rest_point = NodePath("../Campfire/RestPoint")
+seen_flag = &"coral_valley_campfire_pointed_out"
+
+[node name="RaidCampfire" type="Node" parent="." index="16" node_paths=PackedStringArray("room", "lockdown", "campfire")]
+script = ExtResource("raid_campfire")
+room = NodePath("..")
+lockdown = NodePath("../Raid/Lockdown")
+campfire = NodePath("../Camp")
+kindle_after_flag = &"pico_valley_map_taught"
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

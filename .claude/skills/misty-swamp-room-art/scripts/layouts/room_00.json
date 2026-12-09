@@ -1,0 +1,222 @@
+{
+  "scene": "world/biomes/misty_swamp/map/room_00.tscn",
+  "footprint": "assets/sprites/biomes/coral_valley/coral_valley_ground.png",
+  "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_00_ground.png",
+  "out_shore": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_00_shore.png",
+  "seed": 2026,
+  "scatter_bounds": [
+    -33.0,
+    -37.0,
+    33.0,
+    34.0
+  ],
+  "exits": [
+    [
+      21.0,
+      0.0
+    ],
+    [
+      -21.5,
+      10.0
+    ]
+  ],
+  "paths": [
+    [
+      [
+        23.0,
+        0.0
+      ],
+      [
+        14.0,
+        -1.2
+      ],
+      [
+        9.0,
+        1.5
+      ],
+      [
+        3.0,
+        2.5
+      ]
+    ],
+    [
+      [
+        3.0,
+        2.5
+      ],
+      [
+        -4.0,
+        5.5
+      ],
+      [
+        -13.0,
+        10.5
+      ],
+      [
+        -23.0,
+        10.0
+      ]
+    ],
+    [
+      [
+        0.5,
+        1.5
+      ],
+      [
+        -1.5,
+        -1.5
+      ],
+      [
+        -3.5,
+        -3.8
+      ],
+      [
+        -5.0,
+        -4.8
+      ]
+    ]
+  ],
+  "path_half_width": 1.4,
+  "clearings": [
+    [
+      3.0,
+      2.5,
+      4.6
+    ],
+    [
+      -5.0,
+      -5.2,
+      2.8
+    ]
+  ],
+  "keep_clear": [
+    [
+      3.0,
+      2.5,
+      2.0
+    ],
+    [
+      -5.0,
+      -5.6,
+      2.0
+    ],
+    [
+      10.5,
+      -6.0,
+      2.2
+    ]
+  ],
+  "ponds": [
+    [
+      2.5,
+      -13.5,
+      5.8,
+      3.8,
+      10.0
+    ],
+    [
+      7.0,
+      13.5,
+      4.6,
+      3.0,
+      -10.0
+    ],
+    [
+      -5.5,
+      16.0,
+      3.8,
+      2.4,
+      5.0
+    ],
+    [
+      -11.0,
+      1.0,
+      3.0,
+      2.0,
+      0.0
+    ],
+    [
+      10.5,
+      -12.0,
+      2.4,
+      1.6,
+      20.0
+    ],
+    [
+      -9.5,
+      -12.0,
+      2.4,
+      1.6,
+      -15.0
+    ],
+    [
+      -13.0,
+      -5.0,
+      2.0,
+      1.4,
+      0.0
+    ]
+  ],
+  "forest": {
+    "count": 42,
+    "spacing_open": 3.4,
+    "spacing_dense": 2.2,
+    "path_clearance": 3.0,
+    "south_path_clearance": 6.5,
+    "clearing_clearance": 3.2,
+    "keep_clear_clearance": 3.5,
+    "edge_clearance": 2.2,
+    "in_water_share": 0.4
+  },
+  "backdrop": {
+    "count": 30,
+    "min_out": 0.8,
+    "max_out": 8.0,
+    "skip_south_z": 20.0,
+    "spacing": 2.6
+  },
+  "plants": {
+    "lily_lagoon": 20,
+    "lily_pond": 12,
+    "duckweed_lagoon": 9,
+    "duckweed_pond": 4,
+    "lotus": [
+      [
+        1.2,
+        -13.8
+      ],
+      [
+        3.8,
+        -12.9
+      ],
+      [
+        7.8,
+        13.8
+      ]
+    ],
+    "reeds": 16,
+    "stumps": 3
+  },
+  "fireflies": [
+    [
+      8.0,
+      -8.5
+    ],
+    [
+      -8.5,
+      -8.0
+    ],
+    [
+      8.5,
+      8.0
+    ],
+    [
+      -11.0,
+      14.5
+    ],
+    [
+      16.5,
+      4.5
+    ]
+  ]
+}

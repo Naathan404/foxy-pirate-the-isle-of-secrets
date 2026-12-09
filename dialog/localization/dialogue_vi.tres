@@ -536,6 +536,13 @@ messages = {
 [&"", &"FOXY_REV_P01_008"]: [&"Khoan đã... Đảo Bí Mật?! Vậy là ta thực sự tìm được nó rồi!"],
 [&"", &"Text/dialogue_npcs_master_tortuga_greeting_wish_01/text"]: [&"Người ta đến đây cầu đủ thứ. Ta cũng từng muốn có một vũ khí hoàn hảo. Nhưng được ban cho thì còn ý nghĩa gì nữa?"],
 [&"", &"Text/dialogue_npcs_master_tortuga_greeting_mist_01/text"]: [&"Hôm màn sương xuất hiện, tiếng la hét kéo dài suốt đêm. Ta vẫn chưa rèn xong thanh kiếm hôm đó."],
-[&"", &"PICO_REV_P01_001"]: [&"Này! Tỉnh rồi đấy à? May quá! Ta cứ tưởng ngươi định ngủ đến tối cơ đấy."]
+[&"", &"PICO_REV_P01_001"]: [&"Này! Tỉnh rồi đấy à? May quá! Ta cứ tưởng ngươi định ngủ đến tối cơ đấy."],
+[&"", &"PICO_MISTY_PLANTS_001"]: [&"Foxy, khoan đã! Đừng lội thẳng vào đám bùn đó."],
+[&"", &"PICO_MISTY_PLANTS_002"]: [&"Bùn làm ngươi chậm hẳn đi, lại còn không lướt được. Nhưng đầm này mọc đủ thứ cây, mỗi loại một kiểu."],
+[&"", &"FOXY_MISTY_PLANTS_003"]: [&"Cây mà cũng có kiểu riêng sao?"],
+[&"", &"PICO_MISTY_PLANTS_004"]: [&"Thấy cây có quả cầu xanh ngọc kia không? Bông Bật Gió đấy. Chém nó ba nhát, nó xả gió ra: ngươi chạy nhanh hơn và băng qua bùn như đi trên đất khô, được vài giây."],
+[&"", &"FOXY_MISTY_PLANTS_005"]: [&"Nghe hay đấy! Còn mấy loại khác thì sao?"],
+[&"", &"PICO_MISTY_PLANTS_006"]: [&"Còn nhiều loại lắm. Ta không kể hết đâu, tự thử đi, tân binh. Có cái giúp ngươi, có cái chỉ tổ hại ngươi."],
+[&"", &"FOXY_MISTY_PLANTS_007"]: [&"Được thôi, để ta thử xem!"]
 }
 locale = "vi"

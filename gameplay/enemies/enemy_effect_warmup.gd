@@ -21,6 +21,7 @@ enum Effect {
 	ELITE_FEEDBACK,
 	SCENERY,
 	WEAPON_LIGHT,
+	CHARMS,
 }
 
 const ENEMY_EFFECTS: Dictionary[String, Effect] = {
@@ -64,6 +65,7 @@ const EFFECT_SCENES: Dictionary[Effect, Array] = {
 		"res://gameplay/enemies/barrel/barrel_bullet.tscn",
 	],
 }
+const CHARM_EFFECT_WARMUP = preload("res://gameplay/charms/charm_effect_warmup.gd")
 const POPUP_CONFIG: DamagePopupConfig = preload("res://gameplay/combat/damage_popup_config.tres")
 const DAGGER_FLASH_SHADER: Shader = preload("res://gameplay/weapons/dagger_hit_flash.gdshader")
 const POINT_PREVIEW_SHADER: Shader = preload("res://gameplay/weapons/point_attack_preview.gdshader")
@@ -123,6 +125,8 @@ static func find_pending(scene_path: String, room: Node) -> Array[Effect]:
 		pending.append(Effect.WEAPON_LIGHT)
 	if not _warmed.has(Effect.DESTRUCTIBLES) or _has_unprepared_props(room):
 		pending.append(Effect.DESTRUCTIBLES)
+	if not _warmed.has(Effect.CHARMS) and _owns_charm(room):
+		pending.append(Effect.CHARMS)
 	var scenery := room.get_tree().get_first_node_in_group(&"scenery_visibility")
 	if scenery != null and scenery.call(&"needs_preparation"):
 		pending.append(Effect.SCENERY)
@@ -336,6 +340,16 @@ static func _build_destructible_extras(holder: Node3D) -> Array[Node]:
 		nodes.append(flash)
 		break
 	return nodes
+
+
+## Charm effects only matter once Foxy owns a charm; a new game skips their cost until then.
+static func _owns_charm(room: Node) -> bool:
+	var player := room.get_tree().get_first_node_in_group(&"player") as Player
+	return (
+		player != null
+		and is_instance_valid(player.charm_registry)
+		and not player.charm_registry.get_owned_ids().is_empty()
+	)
 
 
 static func _find_props(room: Node) -> Array[DestructibleProp]:

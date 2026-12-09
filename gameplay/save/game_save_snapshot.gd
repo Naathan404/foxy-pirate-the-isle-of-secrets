@@ -31,6 +31,11 @@ const VERSION_WITHOUT_BOARD := 2
 ## passage open and skip Pico's Cove lessons (`pico_cove_guide.gd` COMPLETED).
 const FREE_TIDE_PILLAR_FLAGS: PackedStringArray = ["built.water_pillar", "pico_cove_completed"]
 const VERSION_WITHOUT_ROOMS := 1
+## Coral Valley's first room used to hold a campfire. It no longer does, so a save made beside
+## it resumes at the Cove campfire instead. This is fixed on every read, whatever the version.
+const REMOVED_CAMPFIRE_ROOM := "res://world/biomes/coral_valley/map/room_00.tscn"
+const COVE_ROOM := "res://world/biomes/hub/map/castaway_cove.tscn"
+const COVE_REST_POINT := "Plaza/Campfire/RestPoint"
 ## JSON numbers are doubles; larger integers would silently lose precision.
 const MAX_JSON_INTEGER := 9007199254740991
 const VECTOR_COMPONENTS := 3
@@ -60,6 +65,7 @@ static func capture(
 ## `validate()` to reject.
 static func migrate(payload: Dictionary) -> void:
 	var world: Variant = payload.get("world")
+	_move_removed_campfire_save(payload, world)
 	if (
 		_is_integer(payload.get("version"), VERSION_WITHOUT_ROOMS, VERSION_WITHOUT_ROOMS)
 		and world is Dictionary
@@ -148,6 +154,16 @@ static func get_scene_path(payload: Dictionary) -> String:
 
 static func get_rest_point_path(payload: Dictionary) -> NodePath:
 	return NodePath(String(payload.location.rest_point))
+
+
+static func _move_removed_campfire_save(payload: Dictionary, world: Variant) -> void:
+	var location: Variant = payload.get("location")
+	if not location is Dictionary or location.get("scene") != REMOVED_CAMPFIRE_ROOM:
+		return
+	location["scene"] = COVE_ROOM
+	location["rest_point"] = COVE_REST_POINT
+	if world is Dictionary and world.get("current_room") == REMOVED_CAMPFIRE_ROOM:
+		world["current_room"] = COVE_ROOM
 
 
 static func _migrate_misty_room_paths(payload: Dictionary, world: Dictionary) -> void:

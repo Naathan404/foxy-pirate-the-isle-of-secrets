@@ -1,0 +1,73 @@
+{
+  "scene": "world/biomes/misty_swamp/map/room_09.tscn",
+  "base": "medium",
+  "theme": "hoc_sang",
+  "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_09.json",
+  "material": "world/biomes/misty_swamp/ground/misty_swamp_room_09_ground.tres",
+  "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_09_ground.png",
+  "out_shore": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_09_shore.png",
+  "seed": 909,
+  "ponds": [
+    [
+      10,
+      8,
+      3.5,
+      2.2,
+      0
+    ],
+    [
+      -10,
+      -9,
+      3,
+      2,
+      0
+    ],
+    [
+      12,
+      -3,
+      2.6,
+      1.8,
+      0
+    ],
+    [
+      -12,
+      12,
+      3,
+      2,
+      10
+    ]
+  ],
+  "fireflies": [
+    [
+      -9,
+      -6
+    ],
+    [
+      8,
+      8
+    ],
+    [
+      -12,
+      10
+    ],
+    [
+      11,
+      -12
+    ]
+  ],
+  "firefly_count": 14,
+  "forest": {
+    "count": 28
+  },
+  "backdrop": {
+    "count": 14
+  },
+  "plants": {
+    "lily_lagoon": 6,
+    "lily_pond": 5,
+    "duckweed_lagoon": 4,
+    "duckweed_pond": 2,
+    "reeds": 6,
+    "stumps": 3
+  }
+}

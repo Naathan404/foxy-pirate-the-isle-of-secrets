@@ -59,8 +59,7 @@ rooms = Array[ExtResource("2_imd3g")]([SubResource("Resource_sv6s8"), SubResourc
 [sub_resource type="Resource" id="Resource_2wtv7"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_00.tscn"
-display_name = "Campfire Landing"
-safe_room = true
+display_name = "Landing Beach"
 exits = Dictionary[int, String]({
 1: "res://world/biomes/coral_valley/map/room_01.tscn",
 3: "res://world/biomes/hub/map/castaway_cove.tscn"
@@ -71,6 +70,7 @@ script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_01.tscn"
 cell = Vector2i(2, 0)
 display_name = "First Tide Shore"
+safe_after_flag = &"pico_valley_map_taught"
 exits = Dictionary[int, String]({
 0: "res://world/biomes/coral_valley/map/room_09.tscn",
 1: "res://world/biomes/coral_valley/map/room_02.tscn",
