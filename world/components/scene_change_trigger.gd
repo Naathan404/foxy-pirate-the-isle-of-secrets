@@ -47,6 +47,7 @@ var _barrier: StaticBody3D
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
+		set_physics_process(false)
 		_refresh_editor()
 		return
 	add_to_group("scene_change_triggers")
@@ -103,6 +104,9 @@ func _get_configuration_warnings() -> PackedStringArray:
 ## While a hold is active (a dialogue that must finish in this room), the path itself is
 ## closed, so Foxy cannot walk out of view; the trigger alone would only stop the scene change.
 func _physics_process(_delta: float) -> void:
+	# Tool scripts also receive physics callbacks when reloaded in an open scene.
+	if Engine.is_editor_hint():
+		return
 	var held: bool = enabled and get_node("/root/GameManager").is_room_travel_held()
 	for shape: CollisionShape3D in _barrier.get_children():
 		shape.set_deferred("disabled", not held)
