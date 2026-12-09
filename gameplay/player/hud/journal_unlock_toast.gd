@@ -15,6 +15,8 @@ const CREATURE_CAPTION := "Creature"
 const ELITE_CAPTION := "Elite creature"
 const BOSS_CAPTION := "JOURNAL_UNLOCK_BOSS_CAPTION"
 const DIARY_CAPTION := "JOURNAL_UNLOCK_DIARY_CAPTION"
+const CHARM_CAPTION := "JOURNAL_KIND_CHARM"
+const CHARM_NOTE_PATH := "res://data/notes/charm_%s.tres"
 const VIEW_HINT := "JOURNAL_UNLOCK_VIEW_HINT"
 const INVENTORY_ACTION := &"inventory"
 ## Companion pages open when their story flag is set, not through combat.
@@ -25,6 +27,9 @@ const COMPANION_NOTES: Array[MonsterNote] = [
 	preload("res://data/notes/madame_croak_formulas.tres"),
 ]
 const HINT_KEY_HEIGHT_PIXELS := 36
+## Cards that become ready together sit one above the other instead of covering each other.
+const MAX_STACKED_CARDS := 3
+const STACK_GAP_PIXELS := 12.0
 ## Long creature names shrink to fit instead of being cut off.
 const TITLE_FONT_SIZE := 23
 const TITLE_MIN_FONT_SIZE := 17
@@ -45,6 +50,11 @@ var _queue: Array[MonsterNote] = []
 var _tween: Tween
 var _rest_x: float = 0.0
 var _current_note: MonsterNote
+var _registry: CharmRegistry
+var _rest_y: float = 0.0
+## Extra copies made for a stack only present their one card and then free themselves.
+var _is_stack_extra := false
+var _stack_index := 0
 
 @onready var _banner: Control = $Banner
 @onready var _portrait: TextureRect = %Portrait
@@ -57,13 +67,19 @@ var _current_note: MonsterNote
 
 func _ready() -> void:
 	_rest_x = _banner.position.x
+	_rest_y = _banner.position.y
 	_banner.hide()
+	if _is_stack_extra:
+		_update_view_hint()
+		return
 	var progress := get_node_or_null("/root/NoteProgress")
 	if progress != null:
 		progress.discovered.connect(enqueue)
 	var manager := get_node_or_null("/root/GameManager")
 	if manager != null:
 		manager.story_flag_set.connect(_on_story_flag_set)
+		manager.player_changed.connect(_bind_player)
+		_bind_player(manager.get("player"))
 	var settings := get_node_or_null("/root/GameSettings")
 	if settings != null:
 		settings.bindings_changed.connect(_update_view_hint)
@@ -107,6 +123,24 @@ func _is_ordinary_play() -> bool:
 	return dialogic == null or dialogic.get("current_timeline") == null
 
 
+## A Charm page opens the first time its Charm is found. Restoring a save is not a find.
+func _bind_player(player: Variant) -> void:
+	if is_instance_valid(_registry) and _registry.charm_owned.is_connected(_on_charm_owned):
+		_registry.charm_owned.disconnect(_on_charm_owned)
+	_registry = null
+	if is_instance_valid(player) and player.get("charm_registry") != null:
+		_registry = player.charm_registry
+		_registry.charm_owned.connect(_on_charm_owned)
+
+
+func _on_charm_owned(charm_id: StringName) -> void:
+	var path := CHARM_NOTE_PATH % charm_id
+	var progress := get_node_or_null("/root/NoteProgress")
+	if _registry.is_restoring or progress == null or not ResourceLoader.exists(path):
+		return
+	progress.discover(load(path) as MonsterNote)
+
+
 func _on_story_flag_set(flag: StringName) -> void:
 	var progress := get_node_or_null("/root/NoteProgress")
 	if progress == null:
@@ -117,11 +151,30 @@ func _on_story_flag_set(flag: StringName) -> void:
 
 
 func _show_next() -> void:
-	_present(_queue.pop_front())
+	var batch: Array[MonsterNote] = []
+	while not _queue.is_empty() and batch.size() < MAX_STACKED_CARDS:
+		batch.append(_queue.pop_front())
+	_present(batch[0])
 	_animate()
+	for index in range(1, batch.size()):
+		_spawn_stacked(batch[index], index)
 	var audio := get_node_or_null("/root/AudioManager")
 	if audio != null:
 		audio.play_ui(UI_SOUNDS.BLUEPRINT_REVEAL, chime_volume_db)
+
+
+func _spawn_stacked(note: MonsterNote, index: int) -> void:
+	var extra := (load(scene_file_path) as PackedScene).instantiate() as JournalUnlockToast
+	extra._is_stack_extra = true
+	extra._stack_index = index
+	get_parent().add_child(extra)
+	extra._show_stacked(note)
+
+
+func _show_stacked(note: MonsterNote) -> void:
+	_banner.position.y = _rest_y - _stack_index * (_banner.size.y + STACK_GAP_PIXELS)
+	_present(note)
+	_animate()
 
 
 func _present(note: MonsterNote) -> void:
@@ -129,6 +182,8 @@ func _present(note: MonsterNote) -> void:
 	_update_view_hint()
 	var boss := note.layout == MonsterNote.Layout.BOSS
 	var art := note.portrait
+	if art == null and note.charm != null:
+		art = note.charm.sprite
 	var diary := boss or note.layout == MonsterNote.Layout.COMPANION
 	if art == null and note.pickup_item != null:
 		art = note.pickup_item.icon
@@ -145,6 +200,9 @@ func _present(note: MonsterNote) -> void:
 	if boss:
 		_caption.text = TEXT.text(BOSS_CAPTION)
 		_kind_icon.texture = UI_ICONS.BOSS
+	elif note.layout == MonsterNote.Layout.CHARM:
+		_caption.text = TEXT.text(CHARM_CAPTION)
+		_kind_icon.texture = UI_ICONS.CHARM
 	elif note.layout == MonsterNote.Layout.COMPANION:
 		_caption.text = TEXT.text(DIARY_CAPTION)
 		_kind_icon.texture = UI_ICONS.COMPANION
@@ -201,3 +259,5 @@ func _finish_card() -> void:
 	_banner.hide()
 	_tween = null
 	_current_note = null
+	if _is_stack_extra:
+		queue_free()
