@@ -633,6 +633,13 @@ static func _validate_notes(value: Variant) -> String:
 	for unlocked: Variant in value.unlocked.values():
 		if not unlocked is bool:
 			return "Note progress is invalid."
+	# Saves made before unread pages existed have no list.
+	var unread: Variant = value.get("unread", [])
+	if not unread is Array:
+		return "Note progress is invalid."
+	for note_id: Variant in unread:
+		if not note_id is String:
+			return "Note progress is invalid."
 	return ""
 
 
