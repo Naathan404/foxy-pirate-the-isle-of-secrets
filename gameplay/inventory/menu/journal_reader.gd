@@ -24,8 +24,9 @@ const TAG_FONT_SIZE := 18
 const STAT_FONT_SIZE := 20
 const STAT_ICON_PIXELS := 22.0
 const HEADER_GAP_PIXELS := 16
-## Space above and below the large portrait of a companion or charm page.
+## Space above the large portrait of a charm page, whose column starts at the top.
 const KEEPSAKE_TOP_GAP_PIXELS := 22.0
+## Space between the large portrait and the name.
 const KEEPSAKE_NAME_GAP_PIXELS := 24.0
 ## Scroll distance under which a column counts as read to the end.
 const SCROLL_END_SLACK_PIXELS := 2.0
@@ -59,6 +60,8 @@ var _side_text: JournalPageText
 @onready var _root: Control = %Root
 @onready var _embers: CPUParticles2D = %Embers
 @onready var _paper: NinePatchRect = %Paper
+@onready var _left: VBoxContainer = %Left
+@onready var _left_page: Control = %LeftPage
 @onready var _header: VBoxContainer = %Header
 @onready var _left_sections: VBoxContainer = %LeftSections
 @onready var _right_sections: VBoxContainer = %RightSections
@@ -165,15 +168,21 @@ func _render() -> void:
 			child.queue_free()
 	for scroll: ScrollContainer in _fades:
 		scroll.scroll_vertical = 0
+	# A companion page has only its keepsake on the left, so it sits in the middle of the column.
+	var keepsake_only := _note.layout == MonsterNote.Layout.COMPANION
+	_left.alignment = (
+		BoxContainer.ALIGNMENT_CENTER if keepsake_only else BoxContainer.ALIGNMENT_BEGIN
+	)
+	_left_page.visible = not keepsake_only
 	match _note.layout:
 		MonsterNote.Layout.COMPANION:
-			_add_keepsake_header()
+			_add_keepsake_header(false)
 			_main_text.add_body(_right_sections, TEXT.text(_note.description))
 			_main_text.add_section(
 				_right_sections, TEXT.text("GAME_TEXT_0810"), TEXT.text(_note.story)
 			)
 		MonsterNote.Layout.CHARM:
-			_add_keepsake_header()
+			_add_keepsake_header(true)
 			_add_charm_writing()
 		MonsterNote.Layout.BOSS:
 			_add_creature_header()
@@ -259,8 +268,9 @@ func _add_creature_header() -> void:
 
 
 ## Large portrait centred over the name and kind.
-func _add_keepsake_header() -> void:
-	_header.add_child(_make_gap(KEEPSAKE_TOP_GAP_PIXELS))
+func _add_keepsake_header(top_gap: bool) -> void:
+	if top_gap:
+		_header.add_child(_make_gap(KEEPSAKE_TOP_GAP_PIXELS))
 	var portrait := _make_portrait(keepsake_portrait_pixels)
 	portrait.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_header.add_child(portrait)
