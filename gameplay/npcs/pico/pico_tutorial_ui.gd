@@ -153,6 +153,7 @@ func _input(event: InputEvent) -> void:
 	if _line_index < _lines.size():
 		_show_line()
 	else:
+		_restrict_player(false)
 		talking = false
 		_set_speech_active(false)
 		_dialogue.hide()
@@ -161,6 +162,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _exit_tree() -> void:
+	_restrict_player(false)
 	if is_instance_valid(_audio):
 		_audio.stop_dialogue_cue(self)
 
@@ -208,6 +210,14 @@ func _set_eye_haze(value: float) -> void:
 	(_eyes.material as ShaderMaterial).set_shader_parameter("haze", value)
 
 
+## While Foxy may walk during a line, every other action (menu, map, bag, dash) is off.
+func _restrict_player(value: bool) -> void:
+	var manager := get_node_or_null("/root/GameManager")
+	var player: Variant = manager.get("player") if manager != null else null
+	if is_instance_valid(player):
+		player.dialogue_restricted = value
+
+
 ## Floating text is reserved for Foxy's thoughts before she opens her eyes.
 func say(
 	lines: PackedStringArray, floating: bool = false, allow_movement: bool = false
@@ -216,6 +226,7 @@ func say(
 	_line_index = 0
 	_floating = floating
 	_allow_movement = allow_movement
+	_restrict_player(allow_movement)
 	_continue_hint.texture = (
 		INPUT_ICONS.KEY_SPACE if allow_movement else UI_STYLES.DIALOGUE_CONTINUE
 	)
