@@ -50,11 +50,11 @@ flowchart LR
 - [x] Commit M0 trên nhánh `feat/boss-seraphina`.
 
 ### M1 — Nâng cấp Đấu trường [room_05.tscn](../../world/biomes/misty_swamp/map/room_05.tscn) (`BaseLargeRoom`)
-- [ ] Đổi base scene của `room_05.tscn` từ `base_medium_room.tscn` sang [base_large_room.tscn](../../world/biomes/misty_swamp/base_scenes/base_large_room.tscn) (`38.325 × 43.661 m`), giữ nguyên `open_exits = 1` và kết nối cửa Bắc ↔ [room_03.tscn](../../world/biomes/misty_swamp/map/room_03.tscn).
-- [ ] Dọn sạch cây trong lòng sân mở bán kính ~13–14 m (`X ∈ [-13, 13], Z ∈ [-12, 12]`); dồn cây tràm + đước thành vành đai bìa rừng khép kín theo [misty_swamp_art_direction.md](../art/misty_swamp_art_direction.md).
-- [ ] Vẽ/cập nhật dải `ShallowWaterRegion` giữa và vòng ngoài sân để tạo vệt **gợn nước đỏ xuyên sương**.
-- [ ] Đặt 2–3 mảng `MudZone` vừa phải ở rìa Đông/Tây/Nam (chừa hoàn toàn cửa Bắc và tâm sân), cùng 2 `GaleBulb` và 2 `LuminousBloom` đối xứng ở rìa.
-- [ ] Gắn `BossEncounter` (`encounter_id = &"seraphina"`), `ActivationArea`, điểm spawn Seraphina, và tích hợp `BoundedFollowCamera3D` + `BossCutsceneStage`.
+- [x] Đổi base scene của `room_05.tscn` từ `base_medium_room.tscn` sang [base_large_room.tscn](../../world/biomes/misty_swamp/base_scenes/base_large_room.tscn) (`38.325 × 43.661 m`), giữ nguyên `open_exits = 1` và kết nối cửa Bắc ↔ [room_03.tscn](../../world/biomes/misty_swamp/map/room_03.tscn).
+- [x] Dọn sạch cây trong lòng sân mở bán kính ~13–14 m (`X ∈ [-13, 13], Z ∈ [-12, 12]`); dồn cây tràm + đước thành vành đai bìa rừng khép kín theo [misty_swamp_art_direction.md](../art/misty_swamp_art_direction.md).
+- [x] Vẽ/cập nhật dải `ShallowWaterRegion` giữa và vòng ngoài sân để tạo vệt **gợn nước đỏ xuyên sương**.
+- [x] Đặt 2–3 mảng `MudZone` vừa phải ở rìa Đông/Tây/Nam (chừa hoàn toàn cửa Bắc và tâm sân), cùng 2 `GaleBulb` và 2 `LuminousBloom` đối xứng ở rìa.
+- [x] Gắn `BossEncounter` (`encounter_id = &"seraphina"`), `ActivationArea`, điểm spawn Seraphina, và tích hợp `BoundedFollowCamera3D` + `BossCutsceneStage`.
 - **Tiêu chí nghiệm thu (DoD M1):** Chuyển cảnh từ `room_03` vào `room_05` không lỗi console/scene; cửa Bắc khóa khi vào lòng sân và mở lại khi hạ boss; Foxy đi bộ 360° quanh sân trên đất khô không kẹt cây hay bùn.
 
 ### M2 — Prototype Greybox Rắn Bò Trườn & 4 Chiêu nền
