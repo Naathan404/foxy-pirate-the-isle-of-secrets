@@ -14,8 +14,16 @@ const PIXEL_ART_MAX_PIXELS := 300
 const CREATURE_CAPTION := "Creature"
 const ELITE_CAPTION := "Elite creature"
 const BOSS_CAPTION := "JOURNAL_UNLOCK_BOSS_CAPTION"
+const DIARY_CAPTION := "JOURNAL_UNLOCK_DIARY_CAPTION"
 const VIEW_HINT := "JOURNAL_UNLOCK_VIEW_HINT"
 const INVENTORY_ACTION := &"inventory"
+## Companion pages open when their story flag is set, not through combat.
+const COMPANION_NOTES: Array[MonsterNote] = [
+	preload("res://data/notes/pico_captain_log.tres"),
+	preload("res://data/notes/silas_old_ledger.tres"),
+	preload("res://data/notes/tortuga_forge_journal.tres"),
+	preload("res://data/notes/madame_croak_formulas.tres"),
+]
 const HINT_KEY_HEIGHT_PIXELS := 36
 ## Long creature names shrink to fit instead of being cut off.
 const TITLE_FONT_SIZE := 23
@@ -53,6 +61,9 @@ func _ready() -> void:
 	var progress := get_node_or_null("/root/NoteProgress")
 	if progress != null:
 		progress.discovered.connect(enqueue)
+	var manager := get_node_or_null("/root/GameManager")
+	if manager != null:
+		manager.story_flag_set.connect(_on_story_flag_set)
 	var settings := get_node_or_null("/root/GameSettings")
 	if settings != null:
 		settings.bindings_changed.connect(_update_view_hint)
@@ -70,17 +81,42 @@ func enqueue(note: MonsterNote) -> void:
 	if note == null:
 		return
 	_queue.append(note)
-	# Deferred, so discoveries made in the same frame know they have to share the time.
-	if _queue.size() == 1 and (_tween == null or not _tween.is_valid()):
-		_show_next.call_deferred()
+
+
+## A card appears only in ordinary play. Menus, shops, dialogue and cutscenes make it wait,
+## and the next frame also lets discoveries made together share the time.
+func _process(_delta: float) -> void:
+	if _queue.is_empty() or (_tween != null and _tween.is_valid()):
+		return
+	if _is_ordinary_play():
+		_show_next()
+
+
+func _is_ordinary_play() -> bool:
+	var manager := get_node_or_null("/root/GameManager")
+	if manager == null:
+		return true
+	if manager.state != manager.State.PLAYING or get_tree().paused:
+		return false
+	var player: Variant = manager.get("player")
+	if is_instance_valid(player) and (
+		player.dead or player.dialogue_restricted or player.is_gameplay_input_blocked()
+	):
+		return false
+	var dialogic := get_node_or_null("/root/Dialogic")
+	return dialogic == null or dialogic.get("current_timeline") == null
+
+
+func _on_story_flag_set(flag: StringName) -> void:
+	var progress := get_node_or_null("/root/NoteProgress")
+	if progress == null:
+		return
+	for note: MonsterNote in COMPANION_NOTES:
+		if note.unlock_flag == flag:
+			progress.discover(note)
 
 
 func _show_next() -> void:
-	if _queue.is_empty():
-		_banner.hide()
-		_tween = null
-		_current_note = null
-		return
 	_present(_queue.pop_front())
 	_animate()
 	var audio := get_node_or_null("/root/AudioManager")
@@ -93,10 +129,11 @@ func _present(note: MonsterNote) -> void:
 	_update_view_hint()
 	var boss := note.layout == MonsterNote.Layout.BOSS
 	var art := note.portrait
+	var diary := boss or note.layout == MonsterNote.Layout.COMPANION
 	if art == null and note.pickup_item != null:
 		art = note.pickup_item.icon
 	if art == null:
-		art = DIARY_ICON if boss else NOTE_ICON
+		art = DIARY_ICON if diary else NOTE_ICON
 	_portrait.texture = art
 	_portrait.texture_filter = (
 		CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -108,6 +145,9 @@ func _present(note: MonsterNote) -> void:
 	if boss:
 		_caption.text = TEXT.text(BOSS_CAPTION)
 		_kind_icon.texture = UI_ICONS.BOSS
+	elif note.layout == MonsterNote.Layout.COMPANION:
+		_caption.text = TEXT.text(DIARY_CAPTION)
+		_kind_icon.texture = UI_ICONS.COMPANION
 	elif note.is_elite:
 		_caption.text = TEXT.text(ELITE_CAPTION)
 		_kind_icon.texture = UI_ICONS.ELITE
@@ -154,4 +194,10 @@ func _animate() -> void:
 		. tween_property(_banner, "position:x", _rest_x + slide_pixels, exit_seconds)
 		. set_ease(Tween.EASE_IN)
 	)
-	_tween.tween_callback(_show_next)
+	_tween.tween_callback(_finish_card)
+
+
+func _finish_card() -> void:
+	_banner.hide()
+	_tween = null
+	_current_note = null

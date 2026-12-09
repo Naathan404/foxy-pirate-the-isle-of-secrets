@@ -130,6 +130,7 @@ messages = {
 [&"", &"Pico says Blubberbeard holds one of the four keys to this island\'s seal. Follow the coast east through Coral Valley, find what bars the way to him and take a closer look."]: [&"Theo lời Pico, Blubberbeard giữ một trong bốn chìa khóa mở phong ấn của đảo. Đi dọc bờ biển về phía đông qua Thung lũng San Hô. Tìm đường đến hang ổ hắn và kiểm tra vật cản trên lối đi."],
 [&"", &"Class"]: [&"Loại"],
 [&"", &"JOURNAL_UNLOCK_VIEW_HINT"]: [&"Nhấn %s rồi chọn Nhật ký"],
+[&"", &"JOURNAL_UNLOCK_DIARY_CAPTION"]: [&"Nhật ký"],
 [&"", &"Goods marked \"No deal\" are not for Silas."]: [&"Món ghi \"Không mua\" thì Silas không nhận."],
 [&"", &"%d HITS"]: [&"%d ĐÒN"],
 [&"", &"Ice Reach"]: [&"Vùng Băng Giá"],
