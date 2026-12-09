@@ -15,11 +15,7 @@ display_name = "Captain Blubberbeard"
 layout = 1
 pickup_item = ExtResource("diary")
 portrait = SubResource("portrait")
-description = "A giant cursed pufferfish dressed as a pirate captain. He guards the Ancient Key of Tides on an island in Coral Valley. The bridge behind you breaks when you challenge him."
+description = "BOSS_NOTE_BLUBBERBEARD_DESCRIPTION"
 story = "BOSS_NOTE_BLUBBERBEARD_STORY"
-behavior = "He throws powder barrels, leaps at your position and slams his anchor at close range. After several hits, he often inflates and attacks with his spines.
-
-When wounded, he calls a downpour. Lightning follows you, while he swings a spinning anchor chain and spits venom that leaves poison pools.
-
-Near defeat, the mist pours into him. He stops spitting venom and calls three lightning rings that strike from the center outward."
-strategy = "Leave the marked area before a barrel or leap lands. Back away when his spines swell, then attack while he recovers. For the three lightning rings, move into a ring after it strikes."
+behavior = "BOSS_NOTE_BLUBBERBEARD_BEHAVIOR"
+strategy = "BOSS_NOTE_BLUBBERBEARD_STRATEGY"
