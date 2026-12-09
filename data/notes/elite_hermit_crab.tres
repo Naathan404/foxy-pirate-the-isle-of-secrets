@@ -12,5 +12,6 @@ is_elite = true
 portrait = ExtResource("2")
 enemy_data = ExtResource("3")
 description = "A larger hermit crab with a heavy shell and dangerous charging attacks."
+story = "MONSTER_NOTE_ELITE_HERMIT_CRAB_STORY"
 behavior = "Attacks with a repeated series of dashes."
 strategy = "Keep enough space to dodge its next dash."

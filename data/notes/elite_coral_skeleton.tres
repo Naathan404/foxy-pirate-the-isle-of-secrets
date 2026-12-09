@@ -16,5 +16,6 @@ is_elite = true
 portrait = SubResource("portrait")
 enemy_data = ExtResource("3")
 description = "A hardened coral skeleton that refuses to stay down."
+story = "MONSTER_NOTE_ELITE_CORAL_SKELETON_STORY"
 behavior = "Rises again after falling, with three lives in all. Every few shots it lobs mortars that leave poison clouds."
 strategy = "Keep fighting until its last life is gone, and stay out of the poison."

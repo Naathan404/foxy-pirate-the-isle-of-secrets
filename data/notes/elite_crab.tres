@@ -12,5 +12,6 @@ is_elite = true
 portrait = ExtResource("2")
 enemy_data = ExtResource("3")
 description = "A powerful crab that patrols the coast."
+story = "MONSTER_NOTE_ELITE_CRAB_STORY"
 behavior = "Signals its charge, then marks the ground red before slamming down. Lays eggs at half health."
 strategy = "Watch for the wind-up and leave the red circle. Attack while it recovers."
