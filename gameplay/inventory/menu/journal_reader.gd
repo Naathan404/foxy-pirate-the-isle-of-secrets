@@ -20,8 +20,9 @@ const PORTRAIT_GLOW_SPILL := 0.24
 ## The elite badge sits on the portrait's top-right corner, nudged out by this much.
 const ELITE_BADGE_NUDGE := Vector2(6.0, -4.0)
 const TAG_GAP_PIXELS := 8
-const TAG_FONT_SIZE := 18
-const STAT_FONT_SIZE := 20
+## Sized so the widest row (a Vietnamese elite page) still fits beside the portrait.
+const TAG_FONT_SIZE := 20
+const STAT_FONT_SIZE := 22
 const STAT_ICON_PIXELS := 22.0
 const HEADER_GAP_PIXELS := 16
 ## Space above the large portrait of a charm page, whose column starts at the top.
@@ -34,9 +35,9 @@ const SCROLL_END_SLACK_PIXELS := 2.0
 @export_group("Text")
 @export_range(16, 48, 1) var heading_size: int = 32
 @export_range(14, 36, 1) var body_size: int = 27
-## Creature notes in the left column hold more blocks, so they use smaller text.
-@export_range(14, 40, 1) var side_heading_size: int = 25
-@export_range(12, 32, 1) var side_body_size: int = 21
+## Creature notes in the left column hold more blocks, so they use slightly smaller text.
+@export_range(14, 40, 1) var side_heading_size: int = 28
+@export_range(12, 32, 1) var side_body_size: int = 24
 @export_range(16.0, 64.0, 1.0, "suffix:px") var loot_icon_pixels: float = 32.0
 
 @export_group("Portrait")

@@ -196,16 +196,16 @@ expand_mode = 1
 
 [node name="ScrollHint" type="HBoxContainer" parent="Root"]
 layout_mode = 0
-offset_left = 700.0
-offset_top = 660.0
-offset_right = 1146.0
+offset_left = 676.0
+offset_top = 656.0
+offset_right = 1124.0
 offset_bottom = 696.0
 mouse_filter = 2
 theme_override_constants/separation = 8
 alignment = 2
 
 [node name="Wheel" type="TextureRect" parent="Root/ScrollHint"]
-custom_minimum_size = Vector2(28, 28)
+custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -216,19 +216,23 @@ stretch_mode = 5
 [node name="Label" type="Label" parent="Root/ScrollHint"]
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 24
 text = "JOURNAL_READER_SCROLL_HINT"
 vertical_alignment = 1
 
 [node name="BackHint" type="Button" parent="Root"]
 layout_mode = 0
-offset_left = 1160.0
-offset_top = 660.0
+offset_left = 1140.0
+offset_top = 656.0
 offset_right = 1258.0
 offset_bottom = 696.0
+grow_horizontal = 0
+grow_vertical = 0
 focus_mode = 0
 mouse_filter = 2
 script = ExtResource("localized_back")
+font_size = 24
+key_icon_width_pixels = 34
 
 [node name="BackArt" type="TextureRect" parent="Root/BackHint"]
 layout_mode = 1
