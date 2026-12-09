@@ -53,6 +53,8 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	var interactor := _get_interactor()
 	var available := _enabled and interactor != null and not interactor.blocked
+	# A journal card is on screen: the conversation waits until it is gone.
+	available = available and not JournalUnlockToast.is_showing(get_tree())
 	set_process_unhandled_input(available)
 	var camera := get_viewport().get_camera_3d()
 	var anchor := global_position + Vector3.UP * prompt_height

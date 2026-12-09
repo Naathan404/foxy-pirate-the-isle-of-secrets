@@ -8,5 +8,5 @@ note_id = &"tortuga_forge_journal"
 display_name = "NPC_NOTE_TORTUGA_FORGE_JOURNAL_TITLE"
 unlocked = false
 layout = 2
-unlock_flag = &"tortuga_cell_met"
+unlock_flag = &"tortuga_first_forge"
 description = "NPC_NOTE_TORTUGA_FORGE_JOURNAL_BODY"

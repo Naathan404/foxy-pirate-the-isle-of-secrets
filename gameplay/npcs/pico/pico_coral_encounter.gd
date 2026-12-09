@@ -355,5 +355,6 @@ func _player_busy(player: Player) -> bool:
 		player.is_gameplay_input_blocked()
 		or _session.state != _session.State.PLAYING
 		or get_tree().paused
+		or JournalUnlockToast.is_showing(get_tree())
 		or (dialogic != null and dialogic.get("current_timeline") != null)
 	)

@@ -11,6 +11,6 @@ display_name = "Hermit Crab"
 portrait = ExtResource("2")
 enemy_data = ExtResource("3")
 description = "A hermit crab that roams the coast with coral growing on its shell."
-story = "ádassadas"
+story = "MONSTER_NOTE_HERMIT_CRAB_STORY"
 behavior = "Approaches intruders and attacks at close range."
 strategy = "Keep moving and watch for the charge."

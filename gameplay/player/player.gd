@@ -97,6 +97,8 @@ var potion_selection_active: bool = false
 ## Scene-local lesson gates; ordinary rooms allow every action by default.
 var tutorial_active: bool = false
 var tutorial_actions: PackedStringArray = []
+## Set while a walk-and-talk dialogue is open: only movement stays available.
+var dialogue_restricted: bool = false
 var _snare_move_speed_multiplier: float = 1.0
 var _environment_push_direction := Vector3.ZERO
 var _environment_push_speed := 0.0
@@ -709,6 +711,8 @@ func can_start_weapon_attack() -> bool:
 
 
 func is_action_allowed(action: StringName) -> bool:
+	if dialogue_restricted:
+		return action == &"move"
 	return not tutorial_active or String(action) in tutorial_actions
 
 

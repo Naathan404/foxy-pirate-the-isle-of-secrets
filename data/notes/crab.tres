@@ -11,5 +11,6 @@ display_name = "Crab"
 portrait = ExtResource("2")
 enemy_data = ExtResource("3")
 description = "A coastal crab with a sturdy shell."
+story = "MONSTER_NOTE_CRAB_STORY"
 behavior = "Patrols its territory and attacks nearby intruders."
 strategy = "Watch its movements before closing in."
