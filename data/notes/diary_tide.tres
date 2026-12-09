@@ -16,11 +16,7 @@ layout = 1
 pickup_item = ExtResource("diary")
 portrait = SubResource("portrait")
 description = "A giant cursed pufferfish dressed as a pirate captain. He guards the Ancient Key of Tides on an island in Coral Valley. The bridge behind you breaks when you challenge him."
-story = "Blubberbeard brought his pirates to the Isle of Secrets to seize the source of its miracles. His raids and massacres pushed the island's corrupted energy past its limit, unleashing the Mist Curse.
-
-His crew fled and left him in the mist. Transformed into a giant pufferfish, he clings to the Ancient Key of Tides as his last treasure. He still believes it will give him the power he came for.
-
-His ships, crew and riches are gone. Yet he won't let go of the key, defending it with gunpowder, anchor and spines."
+story = "BOSS_NOTE_BLUBBERBEARD_STORY"
 behavior = "He throws powder barrels, leaps at your position and slams his anchor at close range. After several hits, he often inflates and attacks with his spines.
 
 When wounded, he calls a downpour. Lightning follows you, while he swings a spinning anchor chain and spits venom that leaves poison pools.

@@ -70,7 +70,7 @@ lần đầu (`NoteProgress.mark_read()`). Khôi phục save và `set_unlocked()
 
 Bốn entry đã được tạo sẵn và thêm vào tab Journey: `data/notes/diary_ember.tres`, `diary_tide.tres`, `diary_flora.tres` và `diary_gale.tres`. Mỗi entry đang khóa mặc định và liên kết với item `data/items/quest/diary_<vùng>.tres` có tên riêng cho popup, cùng icon Boss Diary. Cập nhật chân dung, tên boss, cốt truyện và thông tin chiến đấu khi nội dung được quyết định. Để đổi item hiển thị cho entry, chỉnh trường `Pickup Item`; để trống thì dùng Note hoặc Boss Diary mặc định theo layout. Item tùy chọn phải bật `Opens Note` để không bị nhặt nhầm như vật phẩm thường khi thiếu entry.
 
-`diary_tide.tres` là trang của Captain Blubberbeard (item hiển thị "Blubberbeard's Diary"): chân dung, tiểu sử theo lore trong `gameplay/bosses/blubberbeard/README.md`, ghi chú chiến đấu và mẹo. Sửa chiêu thức theo phase thì cập nhật cả trang này.
+`diary_tide.tres` là trang của Captain Blubberbeard (item hiển thị "Blubberbeard's Diary"): chân dung, tiểu sử theo lore trong `gameplay/bosses/blubberbeard/README.md`, ghi chú chiến đấu và mẹo. Sửa chiêu thức theo phase thì cập nhật cả trang này. Mục Câu chuyện là bốn trang nhật ký của hắn (Narrative Context §6.1), dùng khóa dịch `BOSS_NOTE_BLUBBERBEARD_STORY`; giữ dấu `---` giữa các trang như nhật ký NPC.
 
 Boss Diary rơi từ rương thưởng boss: thêm entry vào mảng `Reward Notes` của
 `BossRewardChest` (Blubberbeard: `gameplay/bosses/blubberbeard/reward_chest.tscn` với
