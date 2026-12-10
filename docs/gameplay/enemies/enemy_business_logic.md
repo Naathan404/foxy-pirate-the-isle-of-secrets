@@ -208,7 +208,8 @@ nhận sát thương quanh thân/vỏ. Elite stun 2,4 giây sau chuỗi lao (ove
 cả bước di chuyển tiếp theo để tránh bỏ sót props khi lao nhanh. Lực hất dùng
 `EnemyBase.apply_external_push()` và không đổi HP/state của enemy bị hất.
 `DestructibleProp.break_from_impact()` dùng chung luồng vỡ, loot và signal
-`destroyed`, kể cả với props không bật `receives_enemy_attacks`.
+`destroyed`, kể cả với props không bật `receives_enemy_attacks`. `TreasureChest` bỏ qua
+lệnh này, nên cú lao không làm mở hay mất đồ trong rương.
 
 Ví dụ, đổi vùng nhận diện EliteCrab chỉ cần sửa `player_detection_radius` trên node root
 EliteCrab; script cập nhật bán kính `CylinderShape3D` của `TargetDetector` trước khi Base quét

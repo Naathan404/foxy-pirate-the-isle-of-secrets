@@ -8,7 +8,7 @@
 script = ExtResource("1")
 charm_id = &"kraken_march"
 display_name = "Kraken's March"
-description = "Tear a fissure toward your cursor. Kraken tentacles burst from it in a wave that hits and stuns each enemy once, smashes weak scenery and ends in a giant tentacle. They then guard the line for 6 seconds, whipping nearby enemies. Earned by defeating Captain Blubberbeard."
+description = "Tear a fissure toward your cursor. Kraken tentacles burst from it in a wave that hits and stuns each enemy once, smashes weak scenery and ends in a giant tentacle. They then guard the line for 6 seconds, whipping nearby enemies. Chests only take 1 damage per use. Earned by defeating Captain Blubberbeard."
 sprite = ExtResource("3")
 charm_type = 0
 effect_scene = ExtResource("2")

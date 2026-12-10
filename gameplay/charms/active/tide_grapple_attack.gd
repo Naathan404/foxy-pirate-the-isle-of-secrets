@@ -298,7 +298,7 @@ func resolve_hit(collider: Object, hit_position: Vector3) -> StringName:
 		grapple_resolved.emit(RESULT_TARGET_HIT, prop)
 		return RESULT_TARGET_HIT
 	var target := _get_damage_target(collider)
-	if target == null:
+	if target == null or _is_anchor_prop(target):
 		var terrain_result := _pull_actor(hit_position, RESULT_ACTOR_PULLED_TERRAIN)
 		_notify_post(collider, terrain_result)
 		grapple_resolved.emit(terrain_result, collider as Node)
@@ -329,7 +329,9 @@ func _get_damage_target(collider: Object) -> Node:
 
 
 ## The breakable prop the hook touched, whether it met its hurtbox or the body that blocks
-## movement (which the ray would otherwise take for solid terrain). Null for anything else.
+## movement (which the ray would otherwise take for solid terrain). Null for anything else,
+## including anchor props (campfires), which the hook treats as terrain, and chests, which it
+## hits like any target.
 func _breakable_prop(collider: Object) -> DestructibleProp:
 	if not is_instance_valid(collider):
 		return null
@@ -339,7 +341,20 @@ func _breakable_prop(collider: Object) -> DestructibleProp:
 	elif collider is StaticBody3D:
 		node = (collider as StaticBody3D).get_parent()
 	var prop := node as DestructibleProp
-	return prop if prop != null and prop.max_hp <= prop_break_max_hp else null
+	if (
+		prop == null
+		or prop.tide_grapple_anchor
+		or not prop.can_charm_shatter()
+		or prop.max_hp > prop_break_max_hp
+	):
+		return null
+	return prop
+
+
+## Campfires take the hook like terrain: no damage, no break, Foxy is pulled over.
+func _is_anchor_prop(target: Node) -> bool:
+	var prop := target as DestructibleProp
+	return prop != null and prop.tide_grapple_anchor
 
 
 func _shatter(prop: DestructibleProp) -> void:

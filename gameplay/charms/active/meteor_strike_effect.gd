@@ -116,6 +116,7 @@ func _launch_next() -> void:
 	attack.team = actor.get("team")
 	attack.attack_id = Time.get_ticks_usec()
 	attack.action = definition.charm_id
+	attack.charm_cast_id = _current_cast_id()
 	attack.origin = site
 	attack.damage_hp = _get_base_damage() * definition.get_param_float(&"damage_multiplier")
 	attack.charm_push = true

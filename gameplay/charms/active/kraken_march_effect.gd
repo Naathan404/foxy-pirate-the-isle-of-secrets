@@ -408,7 +408,7 @@ func _resolve_eruption(at: Vector3, tentacle: KrakenTentacle) -> void:
 		CharmVfx.spawn(actor.get_parent(), target.global_position, CRIMSON, 0.7, IMPACT_SECONDS)
 		if first_hit == null:
 			first_hit = target
-	_shatter_props(at, radius)
+	_shatter_props(at, radius, damage)
 	if first_hit != null:
 		CharmFeel.sound(actor, CharmFeel.HIT_SOUND, at, -8.0, 0.8)
 		if not _wave_confirmed:
@@ -438,12 +438,18 @@ func _resolve_slam(at: Vector3, tentacle: KrakenTentacle) -> void:
 		CharmFeel.sound(actor, CharmFeel.HIT_SOUND, at, -10.0)
 
 
-## Only weak scenery breaks; sturdier props (a campfire, a boat) are left alone.
-func _shatter_props(at: Vector3, radius: float) -> void:
+## Only weak scenery breaks; sturdier props (a campfire, a boat) are left alone. A chest takes
+## the burst like a target instead, so it opens the normal way and its loot drops.
+func _shatter_props(at: Vector3, radius: float, damage: float) -> void:
 	var break_max_hp := definition.get_param_float(&"prop_break_max_hp")
 	for node in _hurtbox_actors_at(at, radius):
 		var prop := node as DestructibleProp
-		if prop == null or prop.max_hp > break_max_hp:
+		if prop == null:
+			continue
+		if not prop.can_charm_shatter():
+			_damage_target(prop, damage, at, 0.0)
+			continue
+		if prop.max_hp > break_max_hp:
 			continue
 		KrakenDebris.spawn(actor.get_parent(), prop.global_position, PROP_ROCKS)
 		prop.break_from_impact()

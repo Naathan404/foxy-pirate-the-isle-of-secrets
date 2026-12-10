@@ -2,25 +2,25 @@
 
 [ext_resource type="Script" path="res://gameplay/buildings/building_definition.gd" id="building"]
 [ext_resource type="Script" path="res://gameplay/inventory/base_item.gd" id="base_item"]
-[ext_resource type="Resource" path="res://data/items/materials/fireflies_tail.tres" id="fireflies_tail"]
-[ext_resource type="Resource" path="res://data/items/materials/venom_vibe.tres" id="venom_vibe"]
-[ext_resource type="Resource" path="res://data/items/materials/mushroom_cap.tres" id="mushroom_cap"]
-[ext_resource type="Resource" path="res://data/items/materials/skeleton_bone.tres" id="skeleton_bone"]
-[ext_resource type="Resource" path="res://data/items/materials/wood_log.tres" id="wood_log"]
-[ext_resource type="Resource" path="res://data/items/materials/misty_swamp_weed.tres" id="misty_swamp_weed"]
 [ext_resource type="Resource" path="res://data/items/materials/curse_stone.tres" id="curse_stone"]
+[ext_resource type="Resource" path="res://data/items/materials/fiber.tres" id="fiber"]
+[ext_resource type="Resource" path="res://data/items/materials/misty_swamp_weed.tres" id="misty_swamp_weed"]
+[ext_resource type="Resource" path="res://data/items/materials/venom_vibe.tres" id="venom_vibe"]
+[ext_resource type="Resource" path="res://data/items/materials/wood_log.tres" id="wood_log"]
 
 [resource]
 script = ExtResource("building")
 flag = &"built.grass_pillar"
 title = "Grove Pillar"
 benefit = "Opens the western route to the Misty Swamp checkpoint."
+map_chain = true
+opens_first = true
 materials = Dictionary[ExtResource("base_item"), int]({
-ExtResource("fireflies_tail"): 10,
+ExtResource("curse_stone"): 5
+})
+map_materials = Dictionary[ExtResource("base_item"), int]({
+ExtResource("misty_swamp_weed"): 10,
+ExtResource("wood_log"): 10,
 ExtResource("venom_vibe"): 10,
-ExtResource("mushroom_cap"): 10,
-ExtResource("skeleton_bone"): 20,
-ExtResource("wood_log"): 20,
-ExtResource("misty_swamp_weed"): 20,
-ExtResource("curse_stone"): 3
+ExtResource("fiber"): 20
 })

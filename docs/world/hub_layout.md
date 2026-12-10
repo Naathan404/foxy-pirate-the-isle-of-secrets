@@ -57,7 +57,7 @@ lối vào nhánh (nhà rèn, Silas, Madam Croak) vuông góc và ngắn.
 | Wreckwake Shore, cầu Bắc | `up` | `hub/map/castaway_cove.tscn` | `wreck_path` (`WreckPath/WreckLanding`, chỉ là điểm đến) |
 
 **Tide Gate** (`Landmarks/TideGate`, `pillar_gate.tscn`) chặn tuyến Đông trước cửa Coral cho tới khi
-Tide Pillar được sửa (5 Pebble, 10 Fiber, 5 Wood Log). Nó chỉ là rào chắn: `destination_scene`
+Tide Pillar được sửa (3 Pebble, 5 Fiber, 3 Wood Log). Nó chỉ là rào chắn: `destination_scene`
 để trống, cửa chuyển scene vẫn là `Exits/RightPath` phía sau. Foxy từ Coral về xuất hiện ở
 x = 58, phía tây rào.
 

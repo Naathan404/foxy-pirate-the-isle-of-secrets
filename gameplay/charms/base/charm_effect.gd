@@ -3,9 +3,20 @@ class_name CharmEffect
 extends Node
 ## Hook contract cho hiệu ứng Active và Passive Charm.
 
+## Last use number handed out; shared by every Charm so two uses never share one.
+static var _last_cast_id: int = 0
+
 var actor: Node3D
 var definition: CharmData
 var runtime: CharmRuntime
+## Marks every hit of the current use, for rules that count uses rather than hits.
+var cast_id: int = 0
+
+
+## A use number no other Charm use has had.
+static func next_cast_id() -> int:
+	_last_cast_id += 1
+	return _last_cast_id
 
 
 func _exit_tree() -> void:
@@ -82,6 +93,11 @@ func modify_material_drop_quantity(quantity: int) -> int:
 
 func modify_enemy_gold_multiplier(multiplier: float) -> float:
 	return multiplier
+
+
+## The registry calls this right before `activate`: hits from here on belong to a new use.
+func begin_cast() -> void:
+	cast_id = next_cast_id()
 
 
 func can_activate(_context: CharmActivationContext) -> bool:
@@ -161,6 +177,7 @@ func _damage_target(
 	damage.source = actor
 	damage.source_team = actor.get("team")
 	damage.tag = definition.charm_id if tag.is_empty() else tag
+	damage.charm_cast_id = _current_cast_id()
 	damage.amount_hp = amount
 	damage.base_amount_hp = amount
 	damage.origin = origin
@@ -168,6 +185,12 @@ func _damage_target(
 	damage.charm_push = push > 0.0
 	damage.knockback_multiplier = push
 	return target.call("receive_damage", damage)
+
+
+## The use these hits belong to. Passive Charms never go through `begin_cast`, so each of
+## their hits counts as a use of its own.
+func _current_cast_id() -> int:
+	return cast_id if cast_id != 0 else next_cast_id()
 
 
 func _targets_in_radius(
