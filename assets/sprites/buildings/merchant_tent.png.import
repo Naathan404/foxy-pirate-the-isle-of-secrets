@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/merchant_tent.png-fd14ee163ede73e38a9cc7332b3
 
 [params]
 
-compress/mode=4
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.85
 compress/uastc_level=2
 compress/rdo_quality_loss=1.0
 compress/hdr_compression=1

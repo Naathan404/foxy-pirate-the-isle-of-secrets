@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cw7lomk4syspq"
-path.s3tc="res://.godot/imported/coral_valley_room_14_ground.png-1d164494797dfd28c4ebaf9894210906.s3tc.ctex"
+path="res://.godot/imported/coral_valley_room_14_ground.png-1d164494797dfd28c4ebaf9894210906.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/sprites/biomes/coral_valley/coral_valley_room_14_ground.png"
-dest_files=["res://.godot/imported/coral_valley_room_14_ground.png-1d164494797dfd28c4ebaf9894210906.s3tc.ctex"]
+dest_files=["res://.godot/imported/coral_valley_room_14_ground.png-1d164494797dfd28c4ebaf9894210906.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

@@ -5,6 +5,7 @@ extends CanvasLayer
 const TOGGLE_KEY := KEY_F2
 const INVENTORY_TOOLS = preload("res://tools/debug/debug_inventory_tools.gd")
 const ROOM_TOOLS = preload("res://tools/debug/debug_room_tools.gd")
+const JOURNAL_TOOLS = preload("res://tools/debug/debug_journal_tools.gd")
 const DOCK_WIDTH := 424.0
 const MARGIN := 16.0
 const BUTTON_SIZE := Vector2(172, 32)
@@ -132,6 +133,9 @@ func mount_control(context: Node, heading: String, control: Control, active: Cal
 			var inventory_tools := INVENTORY_TOOLS.new()
 			section.add_child(inventory_tools)
 			inventory_tools.setup(context)
+			var journal_tools := JOURNAL_TOOLS.new()
+			section.add_child(journal_tools)
+			journal_tools.setup()
 	var container: Container = (
 		_contexts[key].actions if control is Button else _contexts[key].section
 	)

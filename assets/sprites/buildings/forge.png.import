@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/forge.png-6744edec30fd2b89fd8d5c4ec9604fb7.ct
 
 [params]
 
-compress/mode=4
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.85
 compress/uastc_level=2
 compress/rdo_quality_loss=1.0
 compress/hdr_compression=1

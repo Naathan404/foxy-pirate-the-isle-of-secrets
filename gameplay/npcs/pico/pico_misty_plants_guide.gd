@@ -1,0 +1,142 @@
+extends Node
+## First visit to a Misty Swamp mud room: Pico flies in, warns about the mud and names the Gale
+## Bulb as the first swamp plant, then leaves Foxy to try the others herself.
+
+const UI := preload("res://gameplay/npcs/pico/pico_tutorial_ui.gd")
+const COMPLETED := &"pico_misty_plants_taught"
+const FLIGHT_SECONDS := 2.0
+const PLANT_START_SCALE := 0.05
+const PLANT_GROW_SECONDS := 0.9
+const INTRO_LINES := [
+	"PICO_MISTY_PLANTS_001",
+	"PICO_MISTY_PLANTS_002",
+	"FOXY_MISTY_PLANTS_003",
+]
+const PLANT_LINES := [
+	"PICO_MISTY_PLANTS_004",
+	"FOXY_MISTY_PLANTS_005",
+	"PICO_MISTY_PLANTS_006",
+	"FOXY_MISTY_PLANTS_007",
+]
+
+@export var room: BaseRoom
+@export var player: Player
+@export var pico_scene: PackedScene
+## The plant stays hidden and untouchable until Pico names it, then grows in.
+@export var plant: Node3D
+## Pico appears once Foxy walks within this distance of `trigger_position` (world metres).
+@export var trigger_position := Vector3.ZERO
+@export_range(0.5, 20.0, 0.5, "suffix:m") var trigger_radius_meters: float = 2.5
+## Where Pico perches relative to Foxy: up the screen, so no tree stands in front of her.
+@export var perch_offset := Vector3(-2.0, 0.0, -2.5)
+
+var _manager: Node
+var _ui: CanvasLayer
+var _pico: Node3D
+var _owns_control := false
+var _plant_layers := {}
+
+
+func _ready() -> void:
+	_manager = get_node("/root/GameManager")
+	if _manager.has_story_flag(COMPLETED):
+		queue_free()
+		return
+	if room == null or player == null or pico_scene == null:
+		push_error("PicoMistyPlantsGuide: assign room, player and Pico scene.")
+		return
+	_hide_plant()
+	_begin.call_deferred()
+
+
+func _exit_tree() -> void:
+	_restore_control()
+	_show_plant()
+
+
+func _begin() -> void:
+	while _manager.state != _manager.State.PLAYING:
+		await _manager.state_changed
+		if player.dead:
+			return
+	while not _is_near_plant():
+		await get_tree().physics_frame
+		if player.dead:
+			return
+	if player.dead or _manager.has_story_flag(COMPLETED):
+		return
+	_owns_control = true
+	player.hold_for_dialogue()
+	player.blocked = true
+	room.set_exits_locked(true)
+	_ui = UI.new()
+	_ui.starts_with_closed_eyes = false
+	_ui.watched_node = player
+	add_child(_ui)
+	_pico = pico_scene.instantiate()
+	_pico.set("start_airborne", true)
+	room.add_child(_pico)
+	_ui.speech_changed.connect(_pico.set_speaking)
+	_pico.arrive_beside(player.global_position + perch_offset, FLIGHT_SECONDS)
+	await _pico.landed
+	_pico.face_toward(player.global_position)
+	_ui.say(PackedStringArray(INTRO_LINES))
+	await _ui.dialogue_finished
+	await _grow_plant()
+	_ui.say(PackedStringArray(PLANT_LINES))
+	await _ui.dialogue_finished
+	_manager.set_story_flag(COMPLETED)
+	_restore_control()
+	_ui.hide()
+	await _pico.depart_from(player.global_position, FLIGHT_SECONDS)
+	_pico.queue_free()
+	queue_free()
+
+
+func _is_near_plant() -> bool:
+	var offset := trigger_position - player.global_position
+	offset.y = 0.0
+	return offset.length() <= trigger_radius_meters
+
+
+func _hide_plant() -> void:
+	if plant == null:
+		return
+	plant.visible = false
+	for body: CollisionObject3D in plant.find_children("*", "CollisionObject3D", true, false):
+		_plant_layers[body] = [body.collision_layer, body.collision_mask]
+		body.collision_layer = 0
+		body.collision_mask = 0
+
+
+func _show_plant() -> void:
+	if plant == null or not is_instance_valid(plant):
+		return
+	plant.visible = true
+	for body: CollisionObject3D in _plant_layers:
+		if is_instance_valid(body):
+			body.collision_layer = _plant_layers[body][0]
+			body.collision_mask = _plant_layers[body][1]
+	_plant_layers.clear()
+
+
+func _grow_plant() -> void:
+	if plant == null:
+		return
+	var full_scale := plant.scale
+	plant.scale = full_scale * PLANT_START_SCALE
+	_show_plant()
+	var grow := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	grow.tween_property(plant, "scale", full_scale, PLANT_GROW_SECONDS)
+	await grow.finished
+
+
+func _restore_control() -> void:
+	if not _owns_control:
+		return
+	_owns_control = false
+	if is_instance_valid(player):
+		player.clear_gameplay_input()
+		player.blocked = false
+	if is_instance_valid(room):
+		room.set_exits_locked(false)

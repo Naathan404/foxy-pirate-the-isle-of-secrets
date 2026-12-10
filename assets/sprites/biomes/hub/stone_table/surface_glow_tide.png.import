@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cor0qx2nov0yf"
-path.s3tc="res://.godot/imported/surface_glow_tide.png-4bc689cef15385c830a5d919790263bd.s3tc.ctex"
+path="res://.godot/imported/surface_glow_tide.png-4bc689cef15385c830a5d919790263bd.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/sprites/biomes/hub/stone_table/surface_glow_tide.png"
-dest_files=["res://.godot/imported/surface_glow_tide.png-4bc689cef15385c830a5d919790263bd.s3tc.ctex"]
+dest_files=["res://.godot/imported/surface_glow_tide.png-4bc689cef15385c830a5d919790263bd.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

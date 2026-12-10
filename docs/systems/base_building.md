@@ -1,5 +1,31 @@
 # Sửa công trình
 
+Tại Castaway Cove, bốn trụ, nhà rèn, trụ dịch chuyển và bảng nhiệm vụ chưa sửa có
+biểu tượng búa một màu kem hồng ngay trên đỉnh hình. Khi Foxy vào vùng tương tác, búa ẩn
+để không chồng lên gợi ý phím và một vòng vàng hiện quanh chân công trình; ra xa thì vòng ẩn,
+búa hiện lại. Dấu hiện cả khi chưa đủ chi phí; mở menu hoặc sửa xong sẽ tắt dấu.
+`show_repair_marker` trên `BuildingSite` và bảng nhiệm vụ bật dấu cho từng instance;
+hiện chỉ bật tại Castaway Cove. `repair_marker.gd` dùng chung icon
+`assets/ui/repair/repair_hammer.png` (128 × 128, nền trong suốt), không thêm đèn động
+và dừng cập nhật khi dấu bị tắt.
+
+Vị trí dấu lấy từ chính sprite art truyền vào `configure(art, interaction)`, không nhập tay.
+Art xoay theo camera và neo ở gốc công trình, nên búa đặt dọc trục "lên" của camera, cách đỉnh
+phần hình có nét (alpha ≥ 0,25) của frame đang hiện 0,9 m: đống đổ nát thấp thì búa thấp theo.
+Vòng nằm trên đất tại gốc công trình, đường kính bằng 1,1 lần bề ngang phần hình có nét,
+giới hạn 1,2–10 m. Phần hình có nét được đo một lần trên bản thu nhỏ 1/8 và cache theo texture
+và frame. Art phải là `Sprite3D` có `centered = true`.
+
+Cả icon và vòng tắt trước khi chạy animation sửa chữa và không hiện lại sau khi đã sửa xong.
+Các dấu ở công trình lân cận cũng ẩn khi menu/animation pause phòng và tự hiện lại
+khi gameplay tiếp tục nếu công trình đó chưa được sửa.
+
+Trong suốt chuỗi sửa, màn hình chỉ còn công trình: `RepairEffect` dùng `CinematicUiHider`
+(`gameplay/ui/cinematic_ui_hider.gd`) ẩn mọi `CanvasLayer` đang hiện (HUD, gợi ý phím, thẻ bảng
+chỉ đường, nhiệm vụ) và các chỉ dẫn 3D trong nhóm `world_ui` (mũi tên lửa trại). Chúng hiện lại
+khi camera trở về, lúc banner hoàn tất vẫn đang chạy; banner tạo sau nên không bị ẩn. Chỉ dẫn 3D
+mới cần ẩn theo thì thêm vào nhóm `CinematicUiHider.WORLD_UI_GROUP`.
+
 Tương tác tại công trình để xem hình sau khi sửa, công dụng và số nguyên liệu đang có
 so với số cần. Khi đủ chi phí, **Repair** trừ vàng và vật liệu một lần. Menu tạm ẩn để
 camera tiến lại và zoom vào công trình. Hình đổ nát tách thành các mảnh lệch cạnh, lần lượt
@@ -142,7 +168,7 @@ Chưa đo hiệu năng trên web và Intel Arc.
 ## Waystone
 
 Chỉ đặt bệ ở phòng lưu có lửa trại và an toàn từ khi vào phòng. Mạng hiện có
-Castaway Cove, Ngã Tư Lửa Trại và Trại Cuối Bờ. Bến Lửa Trại (`room_00`) và
+Castaway Cove, Ngã Tư Lửa Trại và Trại Cuối Bờ. Bãi Đổ Bộ (`room_00`, không có lửa trại) và
 các checkpoint mẫu của Swamp, Lava và Ice nối trực tiếp với Hub bằng cửa đi bộ.
 Lửa trại thưởng ở `room_28` và `room_08` tiếp tục phục vụ nghỉ và lưu.
 Cờ sửa của các bệ đã dời trong save cũ có thể vẫn còn trong dữ liệu.

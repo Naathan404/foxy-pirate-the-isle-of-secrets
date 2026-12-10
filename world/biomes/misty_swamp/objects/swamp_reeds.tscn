@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://btjksp1vj8ffq"]
+
+[ext_resource type="PackedScene" uid="uid://c0y1euj63gk4x" path="res://world/objects/destructible_prop.tscn" id="1_base"]
+[ext_resource type="Resource" uid="uid://3av06idqqvw5" path="res://data/items/materials/misty_swamp_weed.tres" id="2_loot"]
+[ext_resource type="Texture2D" uid="uid://c4lx2bey8w7s1" path="res://assets/sprites/biomes/misty_swamp/props/misty_swamp_reeds.png" id="3_art"]
+
+[sub_resource type="BoxShape3D" id="HitShape"]
+size = Vector3(1.2, 2, 1)
+
+[node name="SwampReeds" unique_id=862848943 node_paths=PackedStringArray("visual_root", "fragment_source") instance=ExtResource("1_base")]
+editor_description = "Reed clump for pond banks, shallow ponds and the shoreline. Foxy walks through it and can cut it for Misty Swamp Weed (same as SwampFern)."
+max_hp = 3.0
+visual_root = NodePath("Visual/Sprite3D")
+swingable = true
+upright_depth = true
+wind_amplitude = 0.12
+wind_speed = 1.1
+wind_gust_strength = 0.35
+wind_root_height = 0.05
+wind_bend_power = 1.6
+fragment_source = NodePath("Visual/Sprite3D")
+drop_item = ExtResource("2_loot")
+
+[node name="Sprite3D" type="Sprite3D" parent="Visual" parent_id_path=PackedInt32Array(881353462) index="0" unique_id=1938279138]
+offset = Vector2(6, 372)
+pixel_size = 0.0032
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture = ExtResource("3_art")
+
+[node name="CollisionShape3D" parent="HurtBox" parent_id_path=PackedInt32Array(9422287) index="0" unique_id=137273012]
+shape = SubResource("HitShape")
+
+[node name="MovementBody" parent="." index="3" unique_id=1343867957]
+collision_layer = 0

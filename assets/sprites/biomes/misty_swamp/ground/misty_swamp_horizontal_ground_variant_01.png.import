@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d1jpf8r3kbd7c"
-path.s3tc="res://.godot/imported/misty_swamp_horizontal_ground_variant_01.png-8e4776bcb06e8224f0faff0b9002d0bf.s3tc.ctex"
+path="res://.godot/imported/misty_swamp_horizontal_ground_variant_01.png-8e4776bcb06e8224f0faff0b9002d0bf.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/sprites/biomes/misty_swamp/ground/misty_swamp_horizontal_ground_variant_01.png"
-dest_files=["res://.godot/imported/misty_swamp_horizontal_ground_variant_01.png-8e4776bcb06e8224f0faff0b9002d0bf.s3tc.ctex"]
+dest_files=["res://.godot/imported/misty_swamp_horizontal_ground_variant_01.png-8e4776bcb06e8224f0faff0b9002d0bf.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

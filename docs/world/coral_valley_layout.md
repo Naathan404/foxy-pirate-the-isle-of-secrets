@@ -57,8 +57,10 @@ Màu biển của phòng báo trước điều sắp xảy ra, nên chỉ dùng 
 
 ### Phòng an toàn
 
-Chỉ phòng có lửa trại mới là phòng an toàn (`safe_room = true`): `room_00`, `room_05`,
-`room_07`. `room_28` (vùng phía nam) thành phòng an toàn khi raid của nó đã dọn xong. Phòng boss `room_08` trở thành phòng an toàn khi Blubberbeard đã bị hạ, và lửa
+Chỉ phòng có lửa trại mới là phòng an toàn (`safe_room = true`): `room_05`, `room_07`.
+`room_01` thành phòng an toàn khi raid đầu tiên đã dọn xong và Pico đã dạy xong bản đồ.
+`room_28` (vùng phía nam) thành phòng an toàn khi raid của nó đã dọn xong. `room_00` không còn
+lửa trại vì nằm ngay cạnh lửa trại của Hub. Phòng boss `room_08` trở thành phòng an toàn khi Blubberbeard đã bị hạ, và lửa
 trại bùng lên ở giữa đấu trường (xem [phòng boss](#room_08-hang-ổ-blubberbeard)). Không phòng
 nào khác là phòng an toàn, kể cả phòng Silas `room_19`.
 
@@ -114,7 +116,8 @@ Phòng ẩn (`hidden = true` trên bản đồ, không hiện tới khi đã và
 
 ### Luồng chơi
 
-**Hồi 1, Bờ Biển (dạy):** `00` → `01` dạy thủy triều → `02` dạy quái theo triều và sóng cuốn
+**Hồi 1, Bờ Biển (dạy):** `00` khởi động với hai con cua → `01` dạy thủy triều, raid đầu tiên
+và lửa trại đầu tiên → `02` dạy quái theo triều và sóng cuốn
 → `35` chợ đen của Silas (gặp Silas, học cửa hàng) → `03` dạy cần gạt và bệ → `04` câu đố bệ
 xoay để tới lửa trại thứ hai. Lối `02` → `10` nằm ở
 bờ bắc của `02`, và vòng `01`–`09`–`10`–`02` (phà ẩn, rừng dừa, rương) chỉ quay lại `02`, nên
@@ -152,8 +155,8 @@ cuối: móc + triều + quái) → `07` Trại Cuối Bờ (lửa trại và Si
 
 | Phòng | Kiểu nền | Vai trò | Ý đồ chính | Cửa |
 | --- | --- | --- | --- | --- |
-| `room_00` | Medium | Lửa trại 1 | Điểm vào từ Hub, an toàn, về Hub qua cửa đi bộ | trái: Hub, phải: `01` |
-| `room_01` | Small | Dạy thủy triều, raid đầu tiên | Lần đầu vào bị đá chặn; hai đợt trồi lên ngay, không chờ triều | trái `00`, phải `02`, trên `09` |
+| `room_00` | Medium | Bãi đổ bộ, khởi động | Điểm vào từ Hub, không lửa trại; hồ triều lớn, 2 Crab đứng riêng, về Hub qua cửa đi bộ | trái: Hub, phải: `01` |
+| `room_01` | Small | Dạy thủy triều, raid đầu tiên, lửa trại 1 | Lần đầu vào bị đá chặn; hai đợt trồi lên ngay, không chờ triều; lửa trại thắp sau khi dọn raid và Pico dạy xong bản đồ | trái `00`, phải `02`, trên `09` |
 | `room_02` | Medium | Phục kích theo triều, raid | Lần đầu vào bị nhốt, 3 đợt xen kẽ đất và sóng | trái `01`, phải `35`, trên `10` |
 | `room_03` | Small, 2 mảnh | Dạy cần gạt | Hai bệ ghép thành cầu qua lạch; cần trên bệ gọi bệ kia; Barrel bắn vào đường cầu | trái `35`, phải `04` |
 | `room_04` | 2 đảo | Câu đố bệ xoay | +3 / −2 bước trên vòng 8 điểm dừng; cặp cần trên bệ giữa | trái `03`, phải `05`, trên `11`, dưới `19` |
@@ -216,7 +219,7 @@ cuối: móc + triều + quái) → `07` Trại Cuối Bờ (lửa trại và Si
   rung.
 - **Quái sau raid** (`RaidAftermath`): `02`, `10`, `16`, `18`, `25`, `31`, `32`, `34` có 2 quái
   thường dọn tới từ lần vào sau; chết rồi thì hồi lại khi rest, không rơi rương.
-- **Lửa trại thưởng** (`RaidCampfire`): `room_28`.
+- **Lửa trại thưởng** (`RaidCampfire`): `room_01`, `room_28`.
 
 ## Thưởng
 
@@ -240,9 +243,16 @@ Các bảng đợt quái dùng ký hiệu của Raid: neo `Foxy` hoặc `tâm` (
 (đông) / y (nam) theo mét, độ trễ theo giây. Chi tiết cách hoạt động ở
 [raid_room.md](../systems/raid_room.md#thiết-kế-đợt-quái).
 
-### room_00 Bến Lửa Trại
+### room_00 Bãi Đổ Bộ
 
-Giữ nguyên: lửa trại, không quái, cửa trái về Hub.
+Phòng đầu tiên sau cửa Đông của Hub. Không có lửa trại, vì Hub đã có lửa trại ngay cạnh. Phòng
+là Bãi thường, một đường mòn liền nối hai cửa. Hồ triều lớn ở bãi nam là dấu ấn, có san hô và vỏ
+sò quanh bờ; đây chỉ là hình vẽ trên nền, không nguy hiểm. Hai con **Crab** (`CrabWest`,
+`CrabEast`) đứng riêng ở giữa đảo, xa cả hai cửa, để Foxy đánh trận đầu tiên của thung lũng mà
+không bị nhốt. Không có raid, không có rương.
+
+Save cũ đứng ở lửa trại của phòng này được chuyển về lửa trại Hub khi đọc
+(`GameSaveSnapshot.migrate`).
 
 ### room_01 Bãi Sóng Đầu
 
@@ -262,6 +272,12 @@ vẫn chạy nhanh ×2,2, và đợt 2 được gọi khi đợt 1 còn 1 con.
 
 Dọn xong thì cầu mở, không có rương, trận không lặp lại trong lượt chơi và triều trở về tốc độ
 thường. Chết giữa trận thì lần sau đánh lại từ đợt 1.
+
+**Lửa trại** (`Camp/Campfire`, góc tây nam đảo, `RaidCampfire`): ẩn suốt trận. Nó chỉ bật sau khi
+raid đã dọn **và** Pico dạy xong bản đồ (cờ `pico_valley_map_taught`), để thẻ "LỬA TRẠI ĐÃ CHÁY"
+không chồng lên lời Pico. Lúc đó phòng thành phòng an toàn, lửa bùng lên và `CampfireBeacon` chỉ
+vào lửa ở lần đầu. Nếu Pico chưa dạy xong (ví dụ đường đi bị chặn), lửa vẫn ẩn tới khi bài học
+hoàn tất ở lần vào sau.
 
 ### room_02 Bãi Phục Kích
 
@@ -574,5 +590,6 @@ phòng tới khi Foxy sở hữu). Arrow Rain không còn bán ở Silas và kh�
 ## Định danh scene
 
 Map có 25 phòng `room_00`–`room_24`, tên file và UID giữ nguyên để save cũ vẫn trỏ đúng lửa
-trại và rương. Vai trò của nhiều phòng đổi, nhưng các node có trạng thái (`Campfire`,
+trại và rương. Ngoại lệ duy nhất là lửa trại của `room_00`, đã bỏ; save đứng ở đó được chuyển về
+Hub. Vai trò của nhiều phòng đổi, nhưng các node có trạng thái (`Campfire`,
 `TreasureChest`) giữ tên.

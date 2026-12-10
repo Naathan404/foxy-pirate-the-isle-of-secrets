@@ -62,7 +62,7 @@ safe location của Charm, metadata, tên scene hay tên node không cấp quy�
 | Cờ cốt truyện và công trình | `GameManager.story_flags` | danh sách cờ, gồm ID `built.*` của công trình đã sửa |
 | Boss đã hạ | `GameManager.boss_encounters` | boss đã chết, rương đã mở, vị trí rương, phần thưởng chưa nhặt (`item_id`) |
 | Silas | `SilasProgress` | đã gặp, đã mua cung |
-| Monster Notes | `NoteProgress` | trạng thái mở theo `note_id` |
+| Monster Notes | `NoteProgress` | trạng thái mở theo `note_id`, danh sách trang chưa đọc (`unread`) |
 | Phòng | `GameManager.room_states` | `world.rooms`: seed của chu kỳ và đối tượng giữ vĩnh viễn (rương đã mở) theo scene + NodePath; lửa trại đã lưu cũng là điểm hồi sinh |
 
 Thạch bàn dùng bốn cờ `stone_table.ember`, `stone_table.tide`, `stone_table.flora`,
@@ -97,6 +97,9 @@ vào Inventory.
   `SAVE_SLOT_COUNT`). Save một slot của bản trước chính là Slot 1. Trên Windows là
   `%APPDATA%/Godot/app_userdata/foxy-pirate-the-isle-of-secret/saves/`.
 - JSON, `format = "foxy_pirate_save"`, `version = 7` (`GameSaveSnapshot.VERSION`).
+- Save mọi phiên bản mà `location.scene` là Coral Valley `room_00` (phòng này đã bỏ lửa trại) được
+  chuyển về lửa trại Hub (`Plaza/Campfire/RestPoint`) khi đọc, kèm `world.current_room`. Bước này
+  chạy đầu `migrate()` và không đổi `VERSION`.
 - Save v1–v6 nhận `difficulty = "adventure"` khi đọc. Migration chỉ sửa payload trong
   bộ nhớ, không ghi lại file cho tới lần người chơi chủ động lưu. Bản 7 thiếu độ khó,
   sai kiểu hoặc dùng ID khác ba mức quy định bị từ chối trước khi thay đổi phiên.
@@ -179,7 +182,7 @@ cho phần ngọn uốn mềm và co giãn nhẹ. Mỗi instance có material ri
 (0.87 lần, chuyển trong 0.85 giây), không sửa FOV hay camera chung. Không bật
 Player physics trong pause. Signal `rest_started` chỉ phục vụ trình diễn;
 `rested`/`save_finished`, quyền safe_room và định dạng save vẫn giữ hợp đồng cũ.
-Tàn lửa trang trí cũ ở Hub, room_00/05/07/08 được tắt để không chồng hiệu ứng.
+Tàn lửa trang trí cũ ở Hub, room_05/07/08 được tắt để không chồng hiệu ứng.
 
 ## Scene và cấu hình
 

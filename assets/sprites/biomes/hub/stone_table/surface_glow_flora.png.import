@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://tspluu2i2sj1"
-path.s3tc="res://.godot/imported/surface_glow_flora.png-3cdcd24e0905e71835f1db79253fcc19.s3tc.ctex"
+path="res://.godot/imported/surface_glow_flora.png-3cdcd24e0905e71835f1db79253fcc19.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/sprites/biomes/hub/stone_table/surface_glow_flora.png"
-dest_files=["res://.godot/imported/surface_glow_flora.png-3cdcd24e0905e71835f1db79253fcc19.s3tc.ctex"]
+dest_files=["res://.godot/imported/surface_glow_flora.png-3cdcd24e0905e71835f1db79253fcc19.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

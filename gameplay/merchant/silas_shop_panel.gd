@@ -11,6 +11,9 @@ enum Tab { BUY, SELL }
 const DEVELOPMENT_TOOLS = preload("res://core/debug/development_tools.gd")
 const ITEM_TEXT := preload("res://gameplay/merchant/silas_item_text.gd")
 const SLOT_SCENE: PackedScene = preload("res://gameplay/merchant/silas_shop_slot.tscn")
+const BUY_SOUND := preload("res://assets/audio/ui/shop_buy.wav")
+const SELL_SOUND := preload("res://assets/audio/ui/shop_sell.wav")
+const TRADE_VOLUME_DB := -9.0
 ## Matches the per-trade limit enforced by MerchantTransactionService.
 const MAX_TRADE_QUANTITY := 99
 const MIN_TRADE_QUANTITY := 1
@@ -129,6 +132,7 @@ var _gold_tween: Tween
 @onready var _unit_label: Label = %UnitLabel
 @onready var _feedback: Label = %Feedback
 @onready var _back_button: Button = %BackButton
+@onready var _audio := get_node("/root/AudioManager")
 
 
 func _ready() -> void:
@@ -151,6 +155,9 @@ func _ready() -> void:
 	DEVELOPMENT_TOOLS.mount(self, tr("Silas shop"), reroll_button, func() -> bool: return visible)
 	for button: Button in [_minus_button, _plus_button, action_button]:
 		InventoryHoverFeedback.attach(button)
+		_audio.bind_blocked_press(button)
+	for button: BaseButton in [buy_tab, sell_tab, _back_button, action_button]:
+		_audio.bind_menu_focus(button)
 	InventoryHoverFeedback.attach(_back_button, null, back_button_lift)
 	_frame.resized.connect(_update_frame_pivot)
 	_update_frame_pivot()
@@ -238,6 +245,7 @@ func close_shop() -> void:
 	if not visible or _is_closing:
 		return
 	_is_closing = true
+	_audio.play_menu_cue(_audio.MenuCue.BACK)
 	_kill_tween(_transition_tween)
 	_motes.emitting = false
 	_transition_tween = _make_tween()
@@ -287,6 +295,7 @@ func _set_tab(tab: Tab) -> void:
 	_refresh_tabs(changed and visible and not _is_closing)
 	_refresh()
 	if changed and visible and not _is_closing:
+		_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
 		_slide_page_in(1 if tab == Tab.SELL else -1)
 
 
@@ -397,6 +406,7 @@ func _select_sell_item(item_id: String) -> void:
 
 
 func _on_selection_changed() -> void:
+	_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
 	_quantity = 0
 	_set_feedback("")
 	_update_slot_selection()
@@ -568,6 +578,8 @@ func _update_quantity_buttons(maximum: int) -> void:
 
 
 func _change_quantity(change: int) -> void:
+	if change != 0:
+		_audio.play_menu_cue(_audio.MenuCue.FOCUS)
 	_quantity = clampi(_quantity + change, MIN_TRADE_QUANTITY, MAX_TRADE_QUANTITY)
 	_set_feedback("")
 	_refresh_details()
@@ -653,10 +665,12 @@ func _finish_trade(
 ) -> void:
 	_quantity = 0
 	if result != MerchantTransactionService.Result.SUCCESS:
+		_audio.play_menu_cue(_audio.MenuCue.ERROR)
 		_set_feedback(REFUSAL_MARK + _service.get_result_message(result), refusal_color)
 		_refresh()
 		InventoryMenuFx.shake(action_button)
 		return
+	_audio.play_ui(BUY_SOUND if was_purchase else SELL_SOUND, TRADE_VOLUME_DB)
 	var amount := offer.get_buy_amount(quantity) if was_purchase else offer.trade_amount * quantity
 	var gold := offer.get_buy_price(quantity) if was_purchase else offer.sell_price * quantity
 	_set_feedback(

@@ -177,9 +177,9 @@ Khi đang ở phòng có marker Silas/checkpoint, ghim Foxy đậu lên mép tr�
   được ghi khi Player đăng ký với GameManager (`register_player`), dùng scene chứa Foxy,
   nên mọi cách vào phòng (trigger, Play, reload) đều được tính.
 - `GameManager.set_story_flag()` / `has_story_flag()` giữ cờ cốt truyện của phiên.
-  Cờ mở biome hiện có: `misty_swamp_open`, `smithy_mountain_open`,
-  `frostwind_graveyard_open`. Coral Valley và Hub luôn mở. Chưa có hệ thống nào bật các
-  cờ này; gameplay mở hướng mới (nguyên liệu, cốt truyện) cần gọi `set_story_flag`.
+  Misty Swamp mở bằng `built.grass_pillar` (xây xong Grass Pillar ở Cove, cùng cờ với
+  cổng sương `SwampGate`). `smithy_mountain_open` và `frostwind_graveyard_open` chưa có hệ
+  thống nào bật. Coral Valley và Hub luôn mở.
 - Bản đồ chỉ **đọc** cờ. Nó không chặn lối đi trong thế giới; cổng ở Hub cần cơ chế
   gameplay riêng.
 - Room đã vào và cờ nằm trong bộ nhớ; `reset_session()` (khi về menu chính) xóa

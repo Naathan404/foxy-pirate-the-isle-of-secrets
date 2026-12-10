@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/biomes/misty_swamp/effects/firefly_swarm.gd" id="1_swarm"]
+
+[sub_resource type="Gradient" id="GlowGradient"]
+offsets = PackedFloat32Array(0, 0.22, 0.55, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.85, 1, 1, 1, 0.22, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GlowTexture"]
+gradient = SubResource("GlowGradient")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="GlowMaterial"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+depth_draw_mode = 2
+shading_mode = 0
+disable_fog = true
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("GlowTexture")
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="GlowQuad"]
+material = SubResource("GlowMaterial")
+size = Vector2(0.2, 0.2)
+
+[sub_resource type="MultiMesh" id="Swarm"]
+transform_format = 1
+use_colors = true
+mesh = SubResource("GlowQuad")
+
+[node name="FireflySwarm" type="MultiMeshInstance3D"]
+physics_interpolation_mode = 2
+cast_shadow = 0
+multimesh = SubResource("Swarm")
+script = ExtResource("1_swarm")
+
+[node name="VisibilityNotifier" type="VisibleOnScreenNotifier3D" parent="."]

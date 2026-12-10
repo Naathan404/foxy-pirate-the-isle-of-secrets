@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/water_pillar.png-d2bf70f55d1007f6840af9a89e7e
 
 [params]
 
-compress/mode=4
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.85
 compress/uastc_level=2
 compress/rdo_quality_loss=1.0
 compress/hdr_compression=1

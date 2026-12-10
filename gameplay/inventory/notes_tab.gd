@@ -35,6 +35,7 @@ var _dirty: bool = true
 @onready var _empty_label: Label = %EmptyLabel
 @onready var _grid_scroll: ScrollContainer = %GridScroll
 @onready var _detail: JournalDetailPanel = %Detail
+@onready var _reader: JournalReader = %Reader
 @onready var _filter_chips: Dictionary[Filter, InventoryFilterChip] = {
 	Filter.ALL: %FilterAll,
 	Filter.CREATURES: %FilterCreatures,
@@ -48,8 +49,9 @@ func _ready() -> void:
 	for filter: Filter in _filter_chips:
 		_filter_chips[filter].pressed.connect(_set_filter.bind(filter))
 	_detail.step_requested.connect(_step_entry)
+	_detail.reader_requested.connect(_open_reader)
 	visibility_changed.connect(_on_visibility_changed)
-	get_node("/root/NoteProgress").changed.connect(_on_note_progress_changed)
+	_progress().changed.connect(_on_note_progress_changed)
 	refresh()
 
 
@@ -57,12 +59,12 @@ func _ready() -> void:
 func set_note_unlocked(note_id: StringName, unlocked: bool) -> bool:
 	for note in notes:
 		if note != null and note.note_id == note_id:
-			return get_node("/root/NoteProgress").set_unlocked(note_id, unlocked)
+			return _progress().set_unlocked(note_id, unlocked)
 	return false
 
 
 func is_note_unlocked(note: MonsterNote) -> bool:
-	if get_node("/root/NoteProgress").is_unlocked(note):
+	if _progress().is_unlocked(note):
 		return true
 	if note.charm != null:
 		return _owns_charm(note.charm.charm_id)
@@ -71,6 +73,10 @@ func is_note_unlocked(note: MonsterNote) -> bool:
 
 func _manager() -> Node:
 	return get_node("/root/GameManager")
+
+
+func _progress() -> Node:
+	return get_node("/root/NoteProgress")
 
 
 func _owns_charm(charm_id: StringName) -> bool:
@@ -114,6 +120,9 @@ func _on_visibility_changed() -> void:
 	# Flags and owned charms change outside NoteProgress, so reopening always rereads them.
 	if is_visible_in_tree():
 		refresh()
+	else:
+		# The reader is its own canvas layer, so hiding the menu does not hide it.
+		_reader.close(true)
 
 
 func _set_filter(filter: Filter) -> void:
@@ -221,7 +230,25 @@ func _render_detail(note: MonsterNote) -> void:
 		_detail.show_locked(note, number, _entries.size())
 		return
 	var portrait := _portrait_of(note)
-	_detail.show_note(note, portrait, _filter_for(portrait), number, _entries.size())
+	_detail.show_note(
+		note,
+		portrait,
+		_filter_for(portrait),
+		number,
+		_entries.size(),
+		_progress().is_unread(note.note_id)
+	)
+
+
+## Opening a page in the reader is what counts as reading it, so its magnifier stops glowing.
+func _open_reader() -> void:
+	var note := _find_entry(_selected_id)
+	if note == null or not is_note_unlocked(note):
+		return
+	var portrait := _portrait_of(note)
+	_reader.open(note, portrait, _filter_for(portrait))
+	_progress().mark_read(note.note_id)
+	_detail.set_unread(false)
 
 
 ## Small pixel sprites stay crisp; painted portraits are smoothed as they shrink.

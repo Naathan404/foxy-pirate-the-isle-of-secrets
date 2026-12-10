@@ -207,7 +207,7 @@ Nội dung theo loại phòng (chi tiết và số lượng lấy từ tài li�
 
 | Loại phòng | Phải có | Được chỉnh khi dựng phòng | Không đụng |
 | --- | --- | --- | --- |
-| Lửa trại (`00`, `05`, `07`) | `Campfire`, `safe_room = true`, không quái; `05` có Cổng Ngọc Triều, `07` có Silas | Dời lửa trại, sân lửa trại | Tên node `Campfire`, `TidePearlGate` |
+| Lửa trại (`05`, `07`; `01` thắp sau raid) | `Campfire`, `safe_room = true`, không quái; `05` có Cổng Ngọc Triều, `07` có Silas | Dời lửa trại, sân lửa trại | Tên node `Campfire`, `TidePearlGate` |
 | Thủy triều có kịch bản (`01`, `02`) | `FlatTide`, `TideWaveDirector` + `TideSpawner`, bộ sinh ngẫu nhiên tắt | Vị trí vật cản, rong | Đợt quái, vùng triều |
 | Doi cát (`17`, `19`) | `FlatTide`, `TideSandbar`, mảnh `Sandbar` trong layout | Prop ngoài doi | Nhịp triều |
 | Chia mảnh có móc (`06`, `13`, `21`, `23`, `24`) | Cọc neo hai bờ (hoặc một bờ cho đường một chiều), `split_checks` | Prop ngoài đường móc | Bề rộng vực, vị trí cọc |
@@ -315,7 +315,7 @@ tự sửa nội dung phòng trong tài liệu bố cục; đó là quyết đ�
 | File | Việc |
 | --- | --- |
 | `scripts/bake_ground.py` | Bake nền cát và distance field bờ biển từ layout JSON |
-| `scripts/layouts/room_00.json` | Layout mẫu Bãi lửa trại (đường mòn hai cửa, sân lửa trại, hồ, sao biển) |
+| `scripts/layouts/room_00.json` | Layout mẫu Bãi thường (một đường mòn nối hai cửa, hồ triều lớn, sao biển, vệt rong dạt); layout Bãi lửa trại có sân lửa là `room_05.json` |
 | `scripts/layouts/room_01.json` | Layout mẫu phòng nhỏ Rừng dừa, `dunes` (đường mòn chữ T ba cửa, lá cọ rụng và dừa) |
 | `scripts/layouts/room_06.json` | Layout mẫu phòng nhỏ Rạn san hô, `coral_rubble` |
 | `scripts/layouts/room_02.json` | Layout mẫu Mobs, `rock_shelf` (đường mòn chữ T ngược trái/phải/dưới, không sao biển) |
