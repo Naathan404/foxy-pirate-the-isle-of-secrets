@@ -209,7 +209,7 @@ mesh = SubResource("CordMesh")
 [node name="FortuneLeaf" type="Sprite3D" parent="CharmRack" unique_id=1512651194]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 1.65, 0.04)
 modulate = Color(0.8, 0.93, 0.87, 1)
-pixel_size = 0.014
+pixel_size = 0.0039
 billboard = 1
 alpha_cut = 1
 texture = ExtResource("leaf")
@@ -217,7 +217,7 @@ texture = ExtResource("leaf")
 [node name="DevilContract" type="Sprite3D" parent="CharmRack" unique_id=339214753]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 1.42, 0.04)
 modulate = Color(0.8, 0.93, 0.87, 1)
-pixel_size = 0.014
+pixel_size = 0.0037
 billboard = 1
 alpha_cut = 1
 texture = ExtResource("contract")
@@ -225,7 +225,7 @@ texture = ExtResource("contract")
 [node name="ChaosCollector" type="Sprite3D" parent="CharmRack" unique_id=2065133881]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 1.66, 0.04)
 modulate = Color(0.8, 0.93, 0.87, 1)
-pixel_size = 0.014
+pixel_size = 0.0041
 billboard = 1
 alpha_cut = 1
 texture = ExtResource("chaos")
