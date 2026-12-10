@@ -2993,6 +2993,10 @@ messages = {
 [&"", &"Reed Shore Path"]: [&"Lối Bờ Lau"],
 [&"", &"Still Water Shore"]: [&"Bờ Nước Lặng"],
 [&"", &"Mossy Loop Shore"]: [&"Bờ Rêu Vòng"],
-[&"", &"Outer Mangrove Shore"]: [&"Bờ Đước Ngoài"]
+[&"", &"Outer Mangrove Shore"]: [&"Bờ Đước Ngoài"],
+[&"", &"PICO_EQUIP_HINT_TAB"]: [&"Mở thẻ Vũ khí"],
+[&"", &"PICO_EQUIP_HINT_PICK"]: [&"Chọn Dao găm"],
+[&"", &"PICO_EQUIP_HINT_EQUIP"]: [&"Bấm Trang bị"],
+[&"", &"PICO_EQUIP_HINT_CLOSE"]: [&"Xong! Nhấn [action=inventory] để đóng"]
 }
 locale = "vi"

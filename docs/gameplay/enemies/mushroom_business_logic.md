@@ -23,8 +23,8 @@ Toàn bộ vòng đời được điều phối bởi [MushroomPatrol](../../../
    - Gồng `charge_duration_seconds = 1.6s` (đổi texture `mushroom_charge_4dir.png`, nhấp nháy `CHARGE_TINT`), rồi tạo `MushroomSporeCloud` tại chân (`cloud_radius = 2.6m`, tồn tại `3.5s`, ramp `0.8s`, tick `0.85s` gây sát thương từ `data.attack_damage = 0.5` HP × `poison_damage_multiplier = 1.0`, `tag = &"poison"`, `knockback_multiplier = 0.0`, tối đa `max_active_clouds = 3` đám đồng thời). Sau đó vào `RECOVER` (`0.5s`).
 5. **`SEARCH`:** Khi Player rời `detection_radius`, Nấm đi tới `_last_seen` trong `search_seconds = 3.0s` trước khi quay về ngụy trang `DISGUISE`.
 6. **Bật lùi phòng thủ & Phản công:**
-   - Khi trúng đòn từ Player mà không vào `Hit` và hết `evade_cooldown_seconds = 2.5s`, Nấm nhảy bật lùi ngắn (`evade_distance = 1.6m` trên scene, `0.45s`, cao `0.4m`) theo hướng an toàn gần nhất.
-   - Đồng thời roll `knockback_spore_chance = 0.85` (cộng `+0.25` nếu bị đánh ngắt lúc đang `CHARGE`, miễn không đứng trong mây độc) để vào pha gồng phản công nhanh (`knockback_charge_duration_seconds = 0.7s`).
+   - Nấm cộng dồn sát thương từ Player. Khi đủ `evade_damage_threshold_hp` (`3.0` HP; EliteMushroom `5.0`), đòn vừa trúng không đưa vào `Hit` và hết `evade_cooldown_seconds = 2.5s`, Nấm nhảy bật lùi (đếm lại từ 0, `evade_distance = 4.2m` trên scene, `0.45s`, cao `0.4m`) theo hướng an toàn gần nhất.
+   - Đòn chưa đủ ngưỡng không làm Nấm nhảy hay phản công, trừ khi đẩy nó vào `Hit`. Khi nhảy (hoặc khi vào `Hit`), roll `knockback_spore_chance = 0.85` (cộng `+0.25` nếu bị đánh ngắt lúc đang `CHARGE`, miễn không đứng trong mây độc) để vào pha gồng phản công nhanh (`knockback_charge_duration_seconds = 0.7s`).
 7. **Leo thang theo HP mất (`Low-HP Escalation`):**
    - Khi mất máu (`hp_pressure = 1 - current_hp / max_hp`), hồi chiêu giảm tối đa `42%` (sàn `1.4s`), thời gian `CHARGE` rút ngắn tối đa `25%` (sàn `0.95s`), chu kỳ roll khi đuổi rút tối đa `32%` (sàn `0.9s`) và xác suất phun khi đuổi tăng tối đa `+32%` (trần `0.85`).
 
@@ -52,6 +52,6 @@ Toàn bộ vòng đời được điều phối bởi [MushroomPatrol](../../../
 | Thành phần | Tài nguyên / Script | Thông số nổi bật |
 | --- | --- | --- |
 | Dữ liệu Mushroom thường | [mushroom_data.tres](../../../data/enemies/mushroom_data.tres) | `10.0 HP`, `move_speed = 1.1`, rơi `Mushroom Cap`. |
-| Scene Mushroom thường | [mushroom.tscn](../../../gameplay/enemies/mushroom/mushroom.tscn) | `detection_radius = 6.0m`, `attack_range = 2.5m`, `cloud_radius = 2.6m`, `evade_distance = 1.6m`, `max_active_clouds = 3`. |
+| Scene Mushroom thường | [mushroom.tscn](../../../gameplay/enemies/mushroom/mushroom.tscn) | `detection_radius = 6.0m`, `attack_range = 2.5m`, `cloud_radius = 2.6m`, `evade_distance = 4.2m`, `max_active_clouds = 3`. |
 | Dữ liệu EliteMushroom | [elite_mushroom_data.tres](../../../data/enemies/elite_mushroom_data.tres) | `18.0 HP`, `move_speed = 0.95`, `attack_damage = 2.0`, `knockback_resistance = 0.5`, `stagger_threshold = 120.0`, rơi `3× Mushroom Cap`. |
 | Scene EliteMushroom | [elite_mushroom.tscn](../../../gameplay/enemies/mushroom/elite_mushroom.tscn) | `Visual` `1.5×`, `detection_radius = 9.0m`, state `Patrol` (`EliteMushroomPatrol`) + `SporeStream` (`EliteMushroomSporeStream`) + `EliteFeedback`. |

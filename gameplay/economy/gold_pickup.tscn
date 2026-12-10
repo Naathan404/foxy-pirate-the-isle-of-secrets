@@ -47,3 +47,4 @@ detector = NodePath("..")
 moving_root = NodePath("..")
 anchor = NodePath("../Sprite3D")
 detection_shape = NodePath("../CollisionShape3D")
+attraction_radius = 5.0

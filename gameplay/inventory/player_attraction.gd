@@ -37,11 +37,7 @@ var _has_rest_scale: bool = false
 
 
 func _ready() -> void:
-	if detection_shape != null and detection_shape.shape is SphereShape3D:
-		# The scene's original shape may be shared by every pooled instance.
-		var sphere := detection_shape.shape.duplicate() as SphereShape3D
-		sphere.radius = attraction_radius
-		detection_shape.shape = sphere
+	set_attraction_radius(attraction_radius)
 	if is_instance_valid(detector):
 		detector.body_entered.connect(_on_body_entered)
 	if is_instance_valid(moving_root):
@@ -52,6 +48,15 @@ func _ready() -> void:
 
 func configure(permission: Callable) -> void:
 	_permission = permission
+
+
+func set_attraction_radius(radius_meters: float) -> void:
+	attraction_radius = radius_meters
+	if detection_shape != null and detection_shape.shape is SphereShape3D:
+		# Each pickup owns its radius, including instances sharing a pooled scene.
+		var sphere := detection_shape.shape.duplicate() as SphereShape3D
+		sphere.radius = attraction_radius
+		detection_shape.shape = sphere
 
 
 func set_enabled(value: bool) -> void:

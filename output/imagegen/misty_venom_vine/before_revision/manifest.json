@@ -1,0 +1,62 @@
+[
+  {
+    "path": "assets/sprites/enemies/venom_vine/elite_venom_vine_active_sheet.png",
+    "width": 1536,
+    "height": 768,
+    "bytes": 1047178
+  },
+  {
+    "path": "assets/sprites/enemies/venom_vine/elite_venom_vine_burrow.png",
+    "width": 768,
+    "height": 512,
+    "bytes": 227790
+  },
+  {
+    "path": "assets/sprites/enemies/venom_vine/elite_venom_vine_dormant.png",
+    "width": 1536,
+    "height": 256,
+    "bytes": 360335
+  },
+  {
+    "path": "assets/sprites/enemies/venom_vine/venom_acid_particles.png",
+    "width": 512,
+    "height": 128,
+    "bytes": 26053
+  },
+  {
+    "path": "assets/sprites/enemies/venom_vine/venom_glob_and_pool.png",
+    "width": 1024,
+    "height": 512,
+    "bytes": 230127
+  },
+  {
+    "path": "assets/sprites/enemies/venom_vine/venom_vine_active_sheet.png",
+    "width": 1536,
+    "height": 768,
+    "bytes": 888633
+  },
+  {
+    "path": "assets/sprites/enemies/venom_vine/venom_vine_burrow.png",
+    "width": 768,
+    "height": 512,
+    "bytes": 173540
+  },
+  {
+    "path": "assets/sprites/enemies/venom_vine/venom_vine_dormant.png",
+    "width": 1536,
+    "height": 256,
+    "bytes": 290662
+  },
+  {
+    "path": "assets/sprites/enemies/venom_vine/venom_vine_elite_roots.png",
+    "width": 1024,
+    "height": 512,
+    "bytes": 296044
+  },
+  {
+    "path": "assets/sprites/enemies/venom_vine/venom_vine_tunnel_trail.png",
+    "width": 1024,
+    "height": 256,
+    "bytes": 80244
+  }
+]

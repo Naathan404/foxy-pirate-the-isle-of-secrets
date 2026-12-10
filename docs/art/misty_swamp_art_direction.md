@@ -30,6 +30,12 @@ trang trí rời rạc rồi để người chơi luồn qua giữa các cụm.
 
 ### Object cây để đặt vào phòng
 
+Các cây còn lại trong `foliage/` đã được đồng bộ theo melaleuca 02/04:
+avicennia, lumnitzera, sonneratia, đước và dương xỉ; xem
+[báo cáo ảnh, kích thước, pivot và kiểm tra](misty_swamp_foliage_refresh.md).
+Đước hiện dùng ảnh 768×1152, `pixel_size` 0,0033333333 và `offset.y` 556,5
+để giữ khung hiển thị sau khi giảm độ phân giải; bộ melaleuca không thay đổi.
+
 Bộ ảnh tràm bổ sung `melaleuca_tree_02.png` đến `melaleuca_tree_05.png` nằm trong
 `assets/sprites/biomes/misty_swamp/foliage/`: thân cong tán lệch, thân chẻ đôi,
 cây tán rộng và cây cao có nhánh khô. Bản chỉnh giữ vỏ giấy sáng, lá rũ ô-liu,
@@ -50,7 +56,8 @@ trong `output/imagegen/misty_swamp_melaleuca/before_revision/`.
   `mangrove_tree.tscn` (đước) kế thừa `world/objects/destructible_prop.tscn`.
 - Dùng hai PNG riêng trong `assets/sprites/biomes/misty_swamp/foliage/`,
   Sprite3D billboard, gió nhẹ, upright depth và bóng sprite như cây Coral.
-  `pixel_size` 0,0025; tràm có scale mặc định 2, khung ảnh cao 7,68 m trước khi trừ lề alpha.
+  Tràm 01 dùng `pixel_size` 0,0025, scale mặc định 2,
+  khung ảnh cao 7,68 m trước khi trừ lề alpha.
   Đước dùng scale mặc định 1,5 (75% kích thước cũ), khung ảnh cao 5,76 m;
   hình và va chạm được thu nhỏ đồng đều ngay trong scene cây đước dùng chung.
 - Mỗi cây có hurtbox và collision thân riêng; đước có chân va chạm rộng hơn tràm.

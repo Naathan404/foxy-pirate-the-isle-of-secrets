@@ -91,8 +91,10 @@ Không thêm lời thú nhận sớm vào tutorial hoặc P05–P10b. Chi tiết
    bắc có collision, mỗi khúc 3 HP, dùng nguyên hệ thống DestructibleProp và
    mảnh vỡ hiện tại. Script riêng `world/biomes/tutorial/passage_log.gd` chỉ nhận
    sát thương từ người chơi, bỏ qua lệnh `break_from_impact()`; không tự phá gỗ
-   khi hoàn thành bài bù nhìn hoặc hội thoại. Người chơi tự khám phá việc phá gỗ:
-   không có mục tiêu phá gỗ, bộ đếm hay lời nhắc về gỗ. Phá cả hai thì mở cửa
+   khi hoàn thành bài bù nhìn hoặc hội thoại. Gỗ bị khóa (`locked`) tới bước này:
+   chém sớm không gây sát thương, Pico nhắc tập với bù nhìn trước
+   (`PICO_TUTORIAL_LOGS_LATER`). Người chơi tự khám phá việc phá gỗ:
+   không có mục tiêu phá gỗ hay bộ đếm. Phá cả hai thì mở cửa
    và Pico bay tiếp, không ngắt điều khiển bằng một hội thoại nữa. Thẻ tóm tắt
    giữ nguyên suốt đoạn ra cầu.
 11. Nghe Pico nói xong vẫn ở bãi tutorial. Người chơi tự đi tiếp về phía bắc;
@@ -116,8 +118,8 @@ click trái vẫn điều khiển gameplay. Đoạn đi vào Cove và tour lia c
 
 | Bước | Ở đâu | Người chơi làm | Xong khi | Flag |
 | --- | --- | --- | --- | --- |
-| 09 A safe fire | Cove | Mở cảnh: Foxy xuất hiện ở đầu nam Lối Xác Tàu trong màn đen, tự đi lên phía bắc 8,5 m (55% tốc độ chạy) trong khi màn hình sáng dần 2,6 s, người chơi chưa điều khiển được. Sau đó Pico bay theo, đáp cạnh Foxy, kể về Cove và dạy lửa trại; Pico bay tới cạnh lửa trại chờ | Bắt đầu nghỉ ở lửa trại (Rest hoặc Rest and Save) | `pico_cove_rested` (đặt trước khi ghi save) |
-| 10 The Tide Pillar | Cove | Sau màn nghỉ, Pico giải thích hồi máu, thế giới hồi lại và hồi sinh ở lửa trại, rồi bay từng chặng dọc đường Đông, chờ Foxy tới gần | Foxy tới gần Pico ở Tide Pillar (6 m): Pico kể trụ vỡ, sương nuốt đường tới Coral Valley, thứ Foxy cần ở đâu đó bên kia, mục tiêu là khám phá Coral Valley, và công thức 5 Pebble, 10 Fiber, 5 Wood Log | `pico_cove_gate_shown` |
+| 09 A safe fire | Cove | Mở cảnh: Foxy xuất hiện ở đầu nam Lối Xác Tàu trong màn đen, tự đi lên phía bắc 8,5 m (55% tốc độ chạy) trong khi màn hình sáng dần 2,6 s, người chơi chưa điều khiển được. Sau đó Pico bay theo, đáp cạnh Foxy, kể về Cove và dạy lửa trại; Pico dẫn đường tới lửa trại theo từng chặng (`campfire_stops`), chỉ bay tiếp khi Foxy tới trong 7 m hoặc đã đi vượt lên; mũi tên `CampfireBeacon` chỉ vào lửa trại tới khi Foxy nghỉ | Bắt đầu nghỉ ở lửa trại (Rest hoặc Rest and Save) | `pico_cove_rested` (đặt trước khi ghi save) |
+| 10 The Tide Pillar | Cove | Sau màn nghỉ, Pico giải thích hồi máu, thế giới hồi lại và hồi sinh ở lửa trại, rồi bay từng chặng dọc đường Đông, chờ Foxy tới gần | Foxy tới gần Pico ở Tide Pillar (6 m): Pico kể trụ vỡ, sương nuốt đường tới Coral Valley, thứ Foxy cần ở đâu đó bên kia, mục tiêu là khám phá Coral Valley, và công thức 3 Pebble, 5 Fiber, 3 Wood Log | `pico_cove_gate_shown` |
 | 11 Gather materials | Grove | Lần đầu vào Grove, Pico bay vào dạy: đá cho Pebble, cỏ cho Fiber, cây to cho Wood Log, đi qua đồ rơi để nhặt. Khung mục tiêu đếm từng loại theo túi đồ; nhặt được thì Pico nhắc còn thiếu bao nhiêu | Túi đủ cả ba loại | `pico_grove_taught` (bài dạy chỉ một lần) |
 | 12 Mend the pillar | Cove | Pico chờ cạnh Tide Pillar; tương tác với trụ, bấm Repair | Trụ sửa xong (`built.water_pillar`) | |
 | Tour | Cove | Đóng menu sửa, Pico mừng rồi camera lướt qua lò rèn, trụ Lửa, trụ Cỏ, đá dịch chuyển, trụ Gió, mỗi nơi một câu; quay lại Foxy, Pico chốt mục tiêu: thu thập, về sửa đảo, đẩy lùi sương nguyền, khởi đầu ở Coral Valley rồi bay đi | Hết thoại | `pico_cove_completed` |
@@ -189,11 +191,12 @@ Quick Potions không tính thời gian càu nhàu. Lời thoại giải thích t
 số bình còn lại và cách lưu ở lửa trại.
 
 Khung mục tiêu (`pico_tutorial_ui.gd`) là tracker gọn ở góc trên phải: rộng 250 px, chữ 17 px,
-lề giấy hẹp hơn hộp thoại. Mục tiêu mới hiện đủ tiêu đề, mô tả và dòng đếm; sau
-`OBJECTIVE_DETAIL_SECONDS` (7 s) mô tả tự thu lại, chỉ còn tiêu đề (màu vàng) và dòng đếm. Chỉ
-cập nhật số đếm của cùng mục tiêu thì không mở lại mô tả. Dòng đếm đủ chuyển xanh và có dấu ✓.
-Khi Foxy đi vào vùng bảng che trên màn hình, bảng mờ còn 30%. Thẻ phím cuối bãi hướng dẫn (bước
-`LEAVE`) không thu lại vì Pico dặn đó là bảng nhắc phím.
+lề giấy hẹp hơn hộp thoại. Tiêu đề (màu vàng), mô tả và dòng đếm luôn hiện cho tới khi mục tiêu
+đổi, không tự thu gọn. Dòng đếm đủ chuyển xanh và có dấu ✓. Khi Foxy đi vào vùng bảng che trên
+màn hình, bảng mờ còn 65%.
+
+Ở bước trang bị dao găm, `pico_equip_highlight.gd` vẽ khung nét cọ của menu, mũi chỉ
+`assets/ui/tutorial/guide_pointer.png` và ruy băng đỏ chứa câu nhắc ngay trên Inventory, lần lượt chỉ vào thẻ Vũ khí, ô Dao găm, nút Trang bị rồi nút quay lại.
 
 ## Cấu trúc và giới hạn
 
@@ -244,7 +247,7 @@ thường. Nghỉ/lưu tại lửa trại rồi Continue không chạy lại đo
 
 Phần 2: Pico đáp cạnh Foxy ở Lối Xác Tàu. Thử đi qua cổng Coral trước khi sửa (phải bị
 chặn). Nghỉ bằng Rest and Save, rồi Continue từ menu: Pico phải chờ ở lửa trại và dẫn
-đường Đông. Ở Grove phá hết 20 vật: đúng 5 Pebble, 10 Fiber, 5 Wood Log. Thử bán một
+đường Đông. Ở Grove phá hết 20 vật: đúng 3 Pebble, 5 Fiber, 3 Wood Log. Thử bán một
 Fiber cho Silas để thấy mục tiêu quay lại bước thu thập. Sửa trụ, xem tour, rồi đi qua
 cổng sang Coral Valley.
 

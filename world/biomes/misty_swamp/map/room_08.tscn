@@ -109,9 +109,6 @@ position = Vector3(-10.7674, 0.25, 0.9355)
 [node name="Tree25" parent="Forest" index="24" instance=ExtResource("forest_melaleuca_medium")]
 position = Vector3(-15.7674, 0.25, 5.4355)
 
-[node name="Tree26" parent="Forest" index="25" instance=ExtResource("forest_melaleuca_medium")]
-position = Vector3(-6.7674, 0.25, 7.4355)
-
 [node name="Tree27" parent="Forest" index="26" instance=ExtResource("forest_melaleuca_medium")]
 position = Vector3(-6.7674, 0.25, -0.5645)
 

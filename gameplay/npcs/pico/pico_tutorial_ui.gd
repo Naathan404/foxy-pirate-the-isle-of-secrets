@@ -30,10 +30,8 @@ const OBJECTIVE_FONT_SIZE := 17
 const REMINDER_FONT_SIZE := 15
 const OBJECTIVE_WIDTH_PIXELS := 250.0
 const OBJECTIVE_MARGIN_PIXELS := 20.0
-## A new objective shows its full instruction this long, then folds to title and progress.
-const OBJECTIVE_DETAIL_SECONDS := 7.0
 ## The tracker fades to this opacity while Foxy stands behind it on screen.
-const OBJECTIVE_COVERED_ALPHA := 0.3
+const OBJECTIVE_COVERED_ALPHA := 0.65
 const OBJECTIVE_FADE_PER_SECOND := 4.0
 ## Screen area above Foxy's feet that counts as her body when testing what the tracker covers.
 const WATCHED_HALF_EXTENTS_PIXELS := Vector2(40.0, 90.0)
@@ -71,7 +69,6 @@ var _objective: RichTextLabel
 var _objective_title := ""
 var _objective_detail := ""
 var _objective_progress := ""
-var _detail_seconds := 0.0
 var _reminder: RichTextLabel
 var _eyes: ColorRect
 var _veil: ColorRect
@@ -259,11 +256,8 @@ func say(lines: PackedStringArray, floating: bool = false, allow_movement: bool 
 	_show_line()
 
 
-## `progress` lines (counters) stay visible; `instruction` folds away after a few seconds.
-## Updating only the progress of the same objective does not unfold it again.
+## Title, instruction and `progress` (counters) all stay until the objective changes.
 func set_objective(title: String, instruction: String, progress: String = "") -> void:
-	if title != _objective_title or instruction != _objective_detail:
-		_detail_seconds = OBJECTIVE_DETAIL_SECONDS
 	_objective_title = title
 	_objective_detail = instruction
 	_objective_progress = progress
@@ -293,10 +287,6 @@ func format_progress(label: String, held: int, needed: int) -> String:
 
 
 func _update_objective(delta: float) -> void:
-	if _detail_seconds > 0.0:
-		_detail_seconds = maxf(0.0, _detail_seconds - delta)
-		if is_zero_approx(_detail_seconds):
-			_render_objective()
 	var target_alpha := OBJECTIVE_COVERED_ALPHA if _is_watched_node_covered() else 1.0
 	_objective_panel.modulate.a = move_toward(
 		_objective_panel.modulate.a, target_alpha, OBJECTIVE_FADE_PER_SECOND * delta
@@ -307,7 +297,7 @@ func _render_objective() -> void:
 	var lines := PackedStringArray()
 	if not _objective_title.is_empty():
 		lines.append("[color=#%s]%s[/color]" % [TITLE_COLOR, tr(_objective_title)])
-	if _detail_seconds > 0.0 and not _objective_detail.is_empty():
+	if not _objective_detail.is_empty():
 		lines.append(tr(_objective_detail))
 	if not _objective_progress.is_empty():
 		lines.append(tr(_objective_progress))

@@ -27,6 +27,12 @@ const PLANT_LINES := [
 ## Pico appears once Foxy walks within this distance of `trigger_position` (world metres).
 @export var trigger_position := Vector3.ZERO
 @export_range(0.5, 20.0, 0.5, "suffix:m") var trigger_radius_meters: float = 2.5
+## Trigger on a band across the whole room (|x - trigger x| <= radius) instead of a circle, so
+## Foxy cannot walk around it on the way through a horizontal room.
+@export var trigger_across_room := false
+## With trigger_across_room, Pico perches no farther than this from trigger_position on z, so
+## she lands on dry ground even when Foxy walks along the island edge.
+@export_range(0.0, 20.0, 0.5, "suffix:m") var perch_max_z_offset_meters: float = 4.0
 ## Where Pico perches relative to Foxy: up the screen, so no tree stands in front of her.
 @export var perch_offset := Vector3(-2.0, 0.0, -2.5)
 
@@ -77,7 +83,7 @@ func _begin() -> void:
 	_pico.set("start_airborne", true)
 	room.add_child(_pico)
 	_ui.speech_changed.connect(_pico.set_speaking)
-	_pico.arrive_beside(player.global_position + perch_offset, FLIGHT_SECONDS)
+	_pico.arrive_beside(_perch_position(), FLIGHT_SECONDS)
 	await _pico.landed
 	_pico.face_toward(player.global_position)
 	_ui.say(PackedStringArray(INTRO_LINES))
@@ -93,8 +99,21 @@ func _begin() -> void:
 	queue_free()
 
 
+func _perch_position() -> Vector3:
+	var perch := player.global_position + perch_offset
+	if trigger_across_room:
+		perch.z = clampf(
+			perch.z,
+			trigger_position.z - perch_max_z_offset_meters,
+			trigger_position.z + perch_max_z_offset_meters
+		)
+	return perch
+
+
 func _is_near_plant() -> bool:
 	var offset := trigger_position - player.global_position
+	if trigger_across_room:
+		return absf(offset.x) <= trigger_radius_meters
 	offset.y = 0.0
 	return offset.length() <= trigger_radius_meters
 

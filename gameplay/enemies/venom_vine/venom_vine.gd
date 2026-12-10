@@ -16,6 +16,11 @@ const ACTIVE_TEXTURE := preload(
 const BURROW_TEXTURE := preload("res://assets/sprites/enemies/venom_vine/venom_vine_burrow.png")
 const SPIT_SOUND := preload("res://assets/audio/enemies/venom_attack.wav")
 const SPIT_VOLUME_DB := -13.0
+const ACTIVE_SHEET_COLUMNS := 6
+const DORMANT_SHEET_COLUMNS := 6
+const BURROW_SHEET_COLUMNS := 3
+const BURROW_SHEET_ROWS := 2
+const BURROW_FRAME_COUNT := BURROW_SHEET_COLUMNS * BURROW_SHEET_ROWS
 
 const AGITATION_DECAY_PER_SECOND := 0.12
 const AGITATION_PER_HIT := 0.35
@@ -35,6 +40,11 @@ const BURROW_PRIORITY := 70
 const MELEE_COMBO_HIT_LIMIT := 2
 const NORMAL_GLOW_COLOR := Color(0.55, 1.0, 0.25)
 const COUNTER_GLOW_COLOR := Color(1.0, 0.45, 0.18)
+
+@export_group("Artwork")
+@export var dormant_texture: Texture2D = DORMANT_TEXTURE
+@export var active_texture: Texture2D = ACTIVE_TEXTURE
+@export var burrow_texture: Texture2D = BURROW_TEXTURE
 
 @export_group("Detection & Ambush")
 ## Bán kính nhận diện ngoài (m): vào vòng này cây bắt đầu xét phục kích và tỉnh dậy.
@@ -362,21 +372,34 @@ func _end_burrow() -> void:
 func _show_burrow_frame(frame_index: int) -> void:
 	if not is_instance_valid(visual) or not is_instance_valid(visual.sprite):
 		return
-	if visual.sprite.texture != BURROW_TEXTURE:
+	if visual.sprite.texture != burrow_texture:
 		visual.play_animation(&"RESET")
 		if is_instance_valid(visual.animation_player):
 			visual.animation_player.stop(true)
 		_is_dormant_sheet = false
+		visual.sprite.scale = Vector3.ONE
 		visual.sprite.frame = 0
-		visual.sprite.texture = BURROW_TEXTURE
-		visual.sprite.hframes = 2
-		visual.sprite.vframes = 2
-	visual.sprite.frame = clampi(frame_index, 0, 3)
+		visual.sprite.texture = burrow_texture
+		visual.sprite.hframes = BURROW_SHEET_COLUMNS
+		visual.sprite.vframes = BURROW_SHEET_ROWS
+	visual.sprite.frame = clampi(frame_index, 0, BURROW_FRAME_COUNT - 1)
 	visual.sprite.flip_h = false
 
 
 func play_directional_animation(action: StringName, restart: bool = false) -> bool:
-	if action in [&"idle", &"charge", &"shoot", &"hit", &"death"]:
+	if (
+		action
+		in [
+			&"idle",
+			&"charge",
+			&"shoot",
+			&"recover",
+			&"hit",
+			&"death",
+			&"thorn_charge",
+			&"thorn_strike",
+		]
+	):
 		set_sprite_sheet_mode(false)
 	return super(action, restart)
 
@@ -384,7 +407,7 @@ func play_directional_animation(action: StringName, restart: bool = false) -> bo
 func set_sprite_sheet_mode(dormant: bool) -> void:
 	if not is_instance_valid(visual) or not is_instance_valid(visual.sprite):
 		return
-	var expected_texture := DORMANT_TEXTURE if dormant else ACTIVE_TEXTURE
+	var expected_texture := dormant_texture if dormant else active_texture
 	if _is_dormant_sheet == dormant and visual.sprite.texture == expected_texture:
 		return
 	_is_dormant_sheet = dormant
@@ -392,14 +415,14 @@ func set_sprite_sheet_mode(dormant: bool) -> void:
 		visual.animation_player.stop(true)
 	if dormant:
 		visual.sprite.frame = 1
-		visual.sprite.texture = DORMANT_TEXTURE
-		visual.sprite.hframes = 4
+		visual.sprite.texture = dormant_texture
+		visual.sprite.hframes = DORMANT_SHEET_COLUMNS
 		visual.sprite.vframes = 1
 		visual.sprite.flip_h = false
 	else:
 		visual.sprite.frame = 0
-		visual.sprite.texture = ACTIVE_TEXTURE
-		visual.sprite.hframes = 4
+		visual.sprite.texture = active_texture
+		visual.sprite.hframes = ACTIVE_SHEET_COLUMNS
 		visual.sprite.vframes = 3
 
 

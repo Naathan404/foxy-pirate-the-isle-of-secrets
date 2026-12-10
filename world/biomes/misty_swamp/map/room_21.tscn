@@ -17,7 +17,7 @@
 [ext_resource type="PackedScene" uid="uid://b5kdbd2ynvi15" path="res://gameplay/enemies/mushroom/mushroom.tscn" id="mushroom"]
 [ext_resource type="PackedScene" path="res://world/gimmick/raid/ground_burst_effect.tscn" id="raid_burst"]
 [ext_resource type="PackedScene" uid="uid://f5db4eqg3ocu" path="res://world/objects/treasure_chest.tscn" id="raid_chest"]
-[ext_resource type="Script" uid="uid://hmtwwikk5suy" path="res://world/gimmick/raid/raid_ground_spawner.gd" id="raid_ground_spawner"]
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_dry_raid_spawner.gd" id="dry_spawner"]
 [ext_resource type="Script" uid="uid://272oomdwm4lc" path="res://world/gimmick/raid/raid_lockdown.gd" id="raid_lockdown"]
 [ext_resource type="Script" uid="uid://vj56t7rsguwl" path="res://world/gimmick/misty_mechanisms/misty_raid_pillar.gd" id="raid_pillar"]
 [ext_resource type="Script" uid="uid://dqrqag8qre3v0" path="res://world/gimmick/raid/raid_spawn_spec.gd" id="raid_spawn_spec"]
@@ -302,7 +302,7 @@ editor_description = "Authored pools around three walkable pockets and the south
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 size = Vector2(2, 2)
 metaball_smoothness_meters = 0.65
-extra_circles = PackedVector3Array(-2, -13, 4.9, 5, -12, 5.4, 10, -8, 4.7, 12.5, -4, 3.2, 11.5, 5, 3.5, 8, 8, 5.1, 7, 13, 4.3, 3, 14, 2.7, -10.5, 11, 3.7, -11, 5, 4.8, -11, -1.5, 4.3, -12.5, -6, 2.7, -10.5, -13, 3, -1.4, -3, 4.7, 0.15, 4, 4, -5, 2, 2.7, 4, 3, 2.85, -7, -4.5, 1.55, -7.5, 15.25, 3.5, 12, 2.5, 4, -4.5, 5.5, 4.5, 1.5, -4.25, 4.5, 11.25, 10, 4.5, 3, 13.75, 4.25, -6, -14, 4)
+extra_circles = PackedVector3Array(-2, -13, 4.9, 5, -12, 5.4, 10, -8, 4.7, 12.5, -4, 3.2, 11.5, 5, 3.5, 8, 8, 5.1, 7, 13, 4.3, 3, 14, 2.7, -10.5, 11, 3.7, -11, 5, 4.8, -11, -1.5, 4.3, -12.5, -6, 2.7, -10.5, -13, 3, -1.4, -3, 0.71, 0.15, 4, 1.4, -5, 2, 2.7, 4, 3, 2.4, -7, -4.5, 1.55, -7.5, 15.25, 3.5, 12, 2.5, 4, -4.5, 5.5, 4.5, 1.5, -4.25, 1.91, 11.25, 10, 4.5, 3, 13.75, 4.25, -6, -14, 4)
 terrain_style = 1
 
 [node name="SpeedPlants" type="Node3D" parent="." index="9" unique_id=1908525545]
@@ -340,7 +340,7 @@ transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -5.5, 0.3, 14.5)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0.3, -8)
 
 [node name="SyncPillar" parent="." index="11" unique_id=2045690968 node_paths=PackedStringArray("stage") instance=ExtResource("sync_pillar")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.25, -1)
 script = ExtResource("raid_pillar")
 stage = NodePath("../Raid/Stage")
 show_status = true
@@ -355,8 +355,10 @@ manual_activation = true
 spawner = NodePath("../Spawner")
 waves = Array[ExtResource("raid_wave")]([SubResource("Wave_1"), SubResource("Wave_2")])
 
-[node name="Spawner" type="Node3D" parent="Raid" index="1" unique_id=459605518 node_paths=PackedStringArray("spawn_ground")]
-script = ExtResource("raid_ground_spawner")
+[node name="Spawner" type="Node3D" parent="Raid" index="1" unique_id=459605518 node_paths=PackedStringArray("spawn_ground", "mud_zone", "shallow_water")]
+script = ExtResource("dry_spawner")
+mud_zone = NodePath("../../Mudfield")
+shallow_water = NodePath("../../ShallowWater")
 spawn_effect_scene = ExtResource("raid_burst")
 spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")
 ground_clearance = 0.2
@@ -366,7 +368,7 @@ script = ExtResource("raid_lockdown")
 room = NodePath("../..")
 stages = [NodePath("../Stage")]
 reward_chest_scene = ExtResource("raid_chest")
-reward_position = Vector3(0, 0.25, -3)
+reward_position = Vector3(-2, 0.25, -2)
 victory_title = ""
 
 [editable path="Exits/DownPath"]
