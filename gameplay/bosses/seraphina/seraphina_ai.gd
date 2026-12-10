@@ -1,11 +1,11 @@
 class_name SeraphinaAI
 extends RefCounted
-## Distance-weighted skill selection with cooldown gating and mud+poison fairness guard.
+## Distance-weighted skill & zoning selection across 3 phases with mud+poison fairness guard.
 
 const SKILL_DATA := preload("res://data/bosses/seraphina_skill_data.gd")
 
 const CLOSE_RANGE_METERS := 4.8
-const MID_RANGE_METERS := 9.0
+const MID_RANGE_METERS := 9.5
 const REPEAT_WEIGHT_MULTIPLIER := 0.4
 
 
@@ -18,10 +18,14 @@ static func choose_skill(
 ) -> int:
 	var weights: Dictionary[int, float] = _build_base_weights(distance_meters, phase_index)
 	if phase_index < 1:
-		weights.erase(SKILL_DATA.Kind.CLINGING_GRASP)
+		weights.erase(SKILL_DATA.Kind.CLINGING_RING)
+		weights.erase(SKILL_DATA.Kind.SHED_DECOY)
+	if phase_index < 2:
+		weights.erase(SKILL_DATA.Kind.VENOMOUS_GAZE)
 	if is_target_mud_and_poisoned:
-		weights.erase(SKILL_DATA.Kind.VENOM_GLIDE)
-		weights.erase(SKILL_DATA.Kind.CLINGING_GRASP)
+		weights.erase(SKILL_DATA.Kind.VENOM_SPIT)
+		weights.erase(SKILL_DATA.Kind.CLINGING_RING)
+		weights.erase(SKILL_DATA.Kind.SHED_DECOY)
 
 	var total_weight := 0.0
 	var eligible: Array[int] = []
@@ -38,7 +42,7 @@ static func choose_skill(
 		eligible.append(kind)
 
 	if eligible.is_empty():
-		return SKILL_DATA.Kind.SLITHER_LUNGE
+		return SKILL_DATA.Kind.COBRA_SLAM
 
 	var roll := randf() * total_weight
 	var cursor := 0.0
@@ -52,21 +56,27 @@ static func choose_skill(
 static func _build_base_weights(distance_meters: float, phase_index: int) -> Dictionary[int, float]:
 	var weights: Dictionary[int, float] = {}
 	if distance_meters <= CLOSE_RANGE_METERS:
-		weights[SKILL_DATA.Kind.COILING_WHIP] = 50.0
-		weights[SKILL_DATA.Kind.SLITHER_LUNGE] = 25.0
+		weights[SKILL_DATA.Kind.COILING_WHIP] = 48.0
+		weights[SKILL_DATA.Kind.COBRA_SLAM] = 24.0
 		if phase_index >= 1:
-			weights[SKILL_DATA.Kind.CLINGING_GRASP] = 15.0
-		weights[SKILL_DATA.Kind.MIRE_SUBMERGE] = 10.0
+			weights[SKILL_DATA.Kind.SHED_DECOY] = 18.0
+		weights[SKILL_DATA.Kind.SPRING_LEAP] = 10.0
 	elif distance_meters <= MID_RANGE_METERS:
-		weights[SKILL_DATA.Kind.SLITHER_LUNGE] = 32.0
-		weights[SKILL_DATA.Kind.VENOM_GLIDE] = 28.0
+		weights[SKILL_DATA.Kind.COBRA_SLAM] = 30.0
+		weights[SKILL_DATA.Kind.VENOM_SPIT] = 24.0
 		if phase_index >= 1:
-			weights[SKILL_DATA.Kind.CLINGING_GRASP] = 24.0
-		weights[SKILL_DATA.Kind.MIRE_SUBMERGE] = 16.0
+			weights[SKILL_DATA.Kind.CLINGING_RING] = 20.0
+			weights[SKILL_DATA.Kind.SHED_DECOY] = 12.0
+		if phase_index >= 2:
+			weights[SKILL_DATA.Kind.VENOMOUS_GAZE] = 18.0
+		weights[SKILL_DATA.Kind.SPRING_LEAP] = 16.0
 	else:
-		weights[SKILL_DATA.Kind.MIRE_SUBMERGE] = 40.0
-		weights[SKILL_DATA.Kind.VENOM_GLIDE] = 30.0
+		weights[SKILL_DATA.Kind.SPRING_LEAP] = 42.0
+		weights[SKILL_DATA.Kind.COBRA_SLAM] = 18.0
 		if phase_index >= 1:
-			weights[SKILL_DATA.Kind.CLINGING_GRASP] = 18.0
-		weights[SKILL_DATA.Kind.SLITHER_LUNGE] = 12.0
+			weights[SKILL_DATA.Kind.CLINGING_RING] = 18.0
+		if distance_meters <= 11.5:
+			weights[SKILL_DATA.Kind.VENOM_SPIT] = 12.0
+		if phase_index >= 2 and distance_meters <= 11.0:
+			weights[SKILL_DATA.Kind.VENOMOUS_GAZE] = 12.0
 	return weights

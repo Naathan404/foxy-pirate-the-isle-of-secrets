@@ -36,6 +36,9 @@ var _segments: Array[BreakableRootSegment] = []
 var _gap_angles := PackedFloat32Array()
 var _gap_width_meters: float = 0.0
 var _is_crimson: bool = false
+var _pending_angles: Array[float] = []
+var _ring_center: Vector3 = Vector3.ZERO
+var _ring_radius: float = 6.5
 
 
 class BreakableRootSegment:
@@ -48,6 +51,8 @@ class BreakableRootSegment:
 	var sprite: Sprite3D
 	var hitbox: HitBox
 	var hurtbox: HurtBox
+	var blocker: StaticBody3D
+	var blocker_shape: CollisionShape3D
 
 	var _elapsed_seconds: float = 0.0
 	var _active_left: float = 0.0
@@ -121,6 +126,19 @@ class BreakableRootSegment:
 		hurtbox.add_child(hurt_col)
 		add_child(hurtbox)
 
+		blocker = StaticBody3D.new()
+		blocker.name = "RootBarrierBody"
+		blocker.collision_layer = CombatLayers.ENEMY_BODY
+		blocker.collision_mask = 0
+		blocker_shape = CollisionShape3D.new()
+		var block_cyl := CylinderShape3D.new()
+		block_cyl.radius = HITBOX_RADIUS_METERS
+		block_cyl.height = HITBOX_HEIGHT_METERS
+		blocker_shape.shape = block_cyl
+		blocker_shape.position = Vector3(0.0, HITBOX_HEIGHT_METERS * 0.5, 0.0)
+		blocker.add_child(blocker_shape)
+		add_child(blocker)
+
 	func _physics_process(delta: float) -> void:
 		if broken:
 			return
@@ -170,6 +188,8 @@ class BreakableRootSegment:
 		if is_instance_valid(hurtbox):
 			hurtbox.enabled = false
 			hurtbox.set_deferred("monitorable", false)
+		if is_instance_valid(blocker_shape):
+			blocker_shape.disabled = true
 
 
 static func compute_ring_layout(
@@ -286,6 +306,84 @@ static func spawn_ring_in(
 	return ring
 
 
+static func spawn_progressive_in(
+	parent: Node,
+	source: Node,
+	center_pos: Vector3,
+	radius_meters: float,
+	duration_seconds: float,
+	gap_count: int,
+	mud_zones: Array[MudZone],
+	is_crimson: bool,
+	active_rings: Array[SeraphinaThornRing],
+) -> SeraphinaThornRing:
+	if not is_instance_valid(parent):
+		return null
+	var ring := new()
+	parent.add_child(ring)
+	ring.ring_cleared.connect(func(r: SeraphinaThornRing) -> void: active_rings.erase(r))
+	ring.begin_progressive_ring(
+		source, center_pos, radius_meters, duration_seconds, gap_count, mud_zones, is_crimson
+	)
+	active_rings.append(ring)
+	return ring
+
+
+func begin_progressive_ring(
+	source: Node,
+	center_pos: Vector3,
+	radius_meters: float,
+	duration_seconds: float,
+	gap_count: int,
+	mud_zones: Array[MudZone],
+	is_crimson: bool = false,
+) -> void:
+	_clear_segments_immediate()
+	_source = source
+	_ring_center = center_pos
+	_ring_radius = radius_meters
+	_remaining_seconds = maxf(0.5, duration_seconds)
+	_retracting = false
+	_is_crimson = is_crimson
+	var layout := compute_ring_layout(center_pos, radius_meters, gap_count, mud_zones)
+	var seg_angles: PackedFloat32Array = layout["segment_angles"]
+	_gap_angles = layout["gap_angles"]
+	_gap_width_meters = float(layout["gap_width_meters"])
+	_pending_angles.clear()
+	for ang: float in seg_angles:
+		_pending_angles.append(ang)
+
+
+func erupt_near_angle(world_angle_rad: float, angle_window_rad: float = 0.65) -> void:
+	if _retracting or _pending_angles.is_empty():
+		return
+	var remaining: Array[float] = []
+	for ang: float in _pending_angles:
+		if absf(wrapf(ang - world_angle_rad, -PI, PI)) <= angle_window_rad:
+			var pos := Vector3(
+				_ring_center.x + cos(ang) * _ring_radius,
+				_ring_center.y,
+				_ring_center.z + sin(ang) * _ring_radius,
+			)
+			_spawn_segment(pos, 0.0)
+		else:
+			remaining.append(ang)
+	_pending_angles = remaining
+
+
+func erupt_all_remaining() -> void:
+	if _retracting or _pending_angles.is_empty():
+		return
+	for ang: float in _pending_angles:
+		var pos := Vector3(
+			_ring_center.x + cos(ang) * _ring_radius,
+			_ring_center.y,
+			_ring_center.z + sin(ang) * _ring_radius,
+		)
+		_spawn_segment(pos, 0.0)
+	_pending_angles.clear()
+
+
 static func spawn_arc_in(
 	parent: Node,
 	source: Node,
@@ -392,7 +490,10 @@ func _physics_process(delta: float) -> void:
 
 	_prune_freed_segments()
 	_remaining_seconds -= step
-	if _remaining_seconds <= 0.0 or get_active_segment_count() <= 0:
+	if (
+		_remaining_seconds <= 0.0
+		or (_pending_angles.is_empty() and get_active_segment_count() <= 0)
+	):
 		retract_all()
 
 

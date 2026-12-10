@@ -17,4 +17,3 @@
 | `upper_whip.png` | `WHIP_SWEEP` | `512×512` |
 | `upper_spit.png` | `VENOM_SPIT`, `CLINGING_ROAR` | `512×512` |
 | `upper_stagger.png` | `STAGGER`, `DEATH` | `512×512` |
-| `tail_segments_atlas.png` | 4 module đuôi (`256×256` mỗi ô) cho `SeraphinaTailChain` | `1024×256` |

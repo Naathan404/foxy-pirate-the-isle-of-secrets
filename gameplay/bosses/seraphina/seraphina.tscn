@@ -5,8 +5,8 @@
 [ext_resource type="Script" uid="uid://dsiiopnlfqio7" path="res://core/components/health_component.gd" id="3"]
 [ext_resource type="Script" uid="uid://bsdpq5t5mpp25" path="res://core/components/hurtbox_component.gd" id="4"]
 [ext_resource type="Script" uid="uid://etrxpr68gxyd" path="res://core/components/hitbox_component.gd" id="5"]
-[ext_resource type="Script" path="res://gameplay/bosses/seraphina/seraphina_visual_bridge.gd" id="6"]
-[ext_resource type="Script" path="res://gameplay/bosses/seraphina/seraphina_telegraph.gd" id="7"]
+[ext_resource type="Script" uid="uid://c0d5vi4iq4nws" path="res://gameplay/bosses/seraphina/seraphina_visual_bridge.gd" id="6"]
+[ext_resource type="Script" uid="uid://d4mdhuogwtnj0" path="res://gameplay/bosses/seraphina/seraphina_telegraph.gd" id="7"]
 [ext_resource type="PackedScene" path="res://gameplay/bosses/boss_health_ui.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://gameplay/bosses/seraphina/reward_chest.tscn" id="9"]
 
@@ -30,6 +30,7 @@ grapple_stop_distance = 2.4
 
 [node name="VisualBridge" type="Node3D" parent="." unique_id=1065510087]
 script = ExtResource("6")
+upper_neck_offset = Vector3(0, 2.5, 0)
 
 [node name="Telegraph" type="Node3D" parent="." unique_id=1065510088]
 script = ExtResource("7")
@@ -49,7 +50,7 @@ shape = SubResource("hurt")
 script = ExtResource("5")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="AttackHitBox" unique_id=287177917]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("attack_sphere")
 
 [node name="HealthComponent" type="Node" parent="." unique_id=1168627463]

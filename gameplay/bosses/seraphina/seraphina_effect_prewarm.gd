@@ -1,12 +1,15 @@
 class_name SeraphinaEffectPrewarm
 extends Node3D
-## Prewarms Seraphina shaders, pool visuals, hair bolts, and phase banner during room load.
+## Prewarms Seraphina shaders, pool/mist visuals, shockwave, hair bolts, and phase banner.
 
 const VEIN_SHADER := preload("res://gameplay/bosses/seraphina/seraphina_venom_veins.gdshader")
+const BODY_SCALE_SHADER := preload("res://gameplay/bosses/seraphina/seraphina_body_scale.gdshader")
+const MIST_SHADER := preload("res://gameplay/enemies/mushroom/spore_ground_mist.gdshader")
 const BANNER_SCENE := preload("res://gameplay/bosses/boss_phase_banner.tscn")
 const ACID_POOL_SCRIPT := preload("res://gameplay/enemies/venom_vine/venom_acid_pool.gd")
 const HAIR_BOLT_SCRIPT := preload("res://gameplay/bosses/seraphina/seraphina_hair_bolt.gd")
 const THORN_RING_SCRIPT := preload("res://gameplay/bosses/seraphina/seraphina_thorn_ring.gd")
+const SHOCKWAVE_SCRIPT := preload("res://gameplay/bosses/seraphina/seraphina_shockwave.gd")
 const SLITHER_TEXTURE := preload("res://assets/sprites/bosses/seraphina_v2/upper_slither.png")
 
 const PHASE3_BANNER_TITLE_KEY := &"SERAPHINA_PHASE3_BANNER_TITLE"
@@ -52,10 +55,22 @@ func _follow_player() -> void:
 
 func _warm_all() -> void:
 	_warm_vein_shader()
+	_warm_body_scale_shader()
+	_warm_mist_shader()
+	_warm_shockwave()
 	_warm_venom_pool()
 	_warm_hair_bolt()
 	_warm_thorn_ring()
 	_warm_banner()
+
+
+func _warm_body_scale_shader() -> void:
+	var mat := ShaderMaterial.new()
+	mat.shader = BODY_SCALE_SHADER
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = QuadMesh.new()
+	mesh.material_override = mat
+	_world.add_child(mesh)
 
 
 func _warm_vein_shader() -> void:
@@ -64,10 +79,28 @@ func _warm_vein_shader() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = VEIN_SHADER
 	mat.set_shader_parameter(&"albedo_texture", SLITHER_TEXTURE)
-	mat.set_shader_parameter(&"vein_glow_intensity", 2.0)
+	mat.set_shader_parameter(&"phase_glow_strength", 1.2)
 	mat.set_shader_parameter(&"vein_color", Color(1.0, 0.2, 0.25, 1.0))
 	sprite.material_override = mat
 	_world.add_child(sprite)
+
+
+func _warm_mist_shader() -> void:
+	var mat := ShaderMaterial.new()
+	mat.shader = MIST_SHADER
+	mat.set_shader_parameter(&"outer_mist_color", Color(0.14, 0.50, 0.24, 1.0))
+	mat.set_shader_parameter(&"spore_core_color", Color(0.36, 0.94, 0.46, 1.0))
+	mat.set_shader_parameter(&"opacity", 0.5)
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = PlaneMesh.new()
+	mesh.material_override = mat
+	_world.add_child(mesh)
+
+
+func _warm_shockwave() -> void:
+	var wave := SHOCKWAVE_SCRIPT.new() as SeraphinaShockwave
+	wave.setup(self, Vector3.ZERO, 0.4, 1.0, 0.2, 0.0, Color(0.32, 0.96, 0.48, 0.8))
+	_world.add_child(wave)
 
 
 func _warm_venom_pool() -> void:

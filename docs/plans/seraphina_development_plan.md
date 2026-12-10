@@ -98,77 +98,57 @@ flowchart LR
 
 | Tham số | Giá trị khởi điểm | Ghi chú |
 | --- | --- | --- |
-| `max_hp` (Normal) | **165.0** | Cao hơn Blubberbeard (`138.0`), nhân theo `DifficultyProfile.enemy_health_multiplier` |
-| `stagger_threshold` | **240.0** | Đầy thanh Stagger choáng `3.0 s`, mở rộng vòng tay ôm chìa khóa |
+| `max_hp` (Normal) | **145.0** | Ngang tầm Blubberbeard (`138.0`), nhân theo `DifficultyProfile.enemy_health_multiplier` |
+| `stagger_threshold` | **190.0** | Đầy thanh Stagger choáng `3.0 s`, mở rộng vòng tay ôm chìa khóa |
 | Ngưỡng Phase | **P1:** `100% → >60%` · **P2:** `60% → >30%` · **P3:** `≤30% → 0%` | Đủ 3 phase chiến đấu |
-| Tốc độ trườn nền (`Predator Slither`) | **P1:** `5.4 m/s` · **P2:** `6.2 m/s` · **P3:** `7.0 m/s` | Luôn trườn vòng cung giữ cự ly `5.5–8.5 m` quanh Foxy, không đứng yên |
-| `skill_interval` (nhịp nghỉ giữa chiêu) | **P1:** `1.60 s` · **P2:** `1.25 s` · **P3:** `0.95 s` | Trong khoảng nghỉ boss vẫn trườn lượn |
-| Chống spam cận chiến (Counter) | **5 hit liên tiếp** trong `2.2 s` (CD `6.5 s`) | Kích hoạt `Coiling Whip` có Super Armor để hất Foxy ra |
-| Chuỗi thân rắn (`SeraphinaTailChain`) | **10 đốt**, tổng chiều dài thân ~`7.5–8.5 m` | Đầu/ngực nhận 100% sát thương; 4 đốt thân trước nhận `85%` sát thương |
+| Tốc độ tuần tra nền (`Perimeter Slither`) | **P1:** `2.4 m/s` · **P2:** `2.8 m/s` · **P3:** `3.2 m/s` | Tuần tra vòng tròn bán kính `R ≈ 9.4 m` quanh sân, đầu đánh võng chữ Z/S; không còn lao ngang chữ S |
+| `skill_interval` (nhịp nghỉ giữa chiêu) | **P1:** `2.00 s` · **P2:** `1.55 s` · **P3:** `1.20 s` | Nhịp thở rõ để Foxy tiếp cận và xả combo |
+| Chống spam cận chiến (Counter) | **5 hit liên tiếp** trong `2.2 s` (CD `8.0 s`, windup `0.72 s`) | Kích hoạt `Coiling Whip` có Super Armor để hất Foxy ra |
+| Chuỗi thân rắn (`SeraphinaTailChain`) | **72 đốt** (~`51.1 m` vật lý, phủ `~2/3` chu vi `~59 m` khi uốn Z/S) | Collider cách nhịp mỗi 3 đốt tạo tường sống cản đường không gây sát thương chạm; tự tắt khi bật nhảy trên không |
 
 ### 3.2. Luật công bằng bắt buộc trên Misty Swamp
 
-- Theo code hiện tại trên `dev`, `MudZone` giảm tốc còn `0.30×` + khóa Dash, còn trạng thái `poison` giảm tốc còn `0.45×` + chóng mặt ([player.gd](../../gameplay/player/player.gd)). Nếu chồng cả hai, Foxy chỉ còn `~0.135×` tốc độ. Vì vậy:
+- Theo code hiện tại trên `dev`, `MudZone` giảm tốc còn `0.30×` + khóa Dash, còn trạng thái `poison` giảm tốc còn `0.45×` + chóng mặt ([player.gd](../../gameplay/player/player.gd)). Vì vậy:
   - **Không dùng** cơ chế phủ độc 30%–70% diện tích sân như GDD cũ.
   - Vũng độc có giới hạn đồng thời (**tối đa 3–4 vũng**), tự lọc để không đè lên vùng bùn hay bịt kín mọi tuyến đất khô.
-  - Mọi chiêu đều **né được bằng di chuyển thường / Dash trên đất khô**; `GaleBulb` và `LuminousBloom` ở rìa sân mang lại lợi thế chủ động, không bắt buộc.
-  - **Giới hạn sát thương:** Không có đòn đơn nào gây sát thương `>= 8.0 HP` (mục tiêu `1.5 – 3.0 HP` mỗi đòn, tương đương chuẩn [blubberbeard_data.tres](../../data/bosses/blubberbeard_data.tres)).
+  - **Sương độc xanh từ Lột Xác** áp làm chậm + choáng màu xanh nhưng sát thương rất nhẹ (`0.25 HP / 0.9 s`), chừa hook để gắn hệ thống bị mù.
+  - **Giới hạn sát thương:** Không có đòn đơn nào gây sát thương `>= 8.0 HP` (mục tiêu `1.5 – 2.5 HP` mỗi đòn).
 
-### 3.3. Đặc tả chi tiết 5 Chiêu thức Mới
+### 3.3. Đặc tả chi tiết Bộ Chiêu thức & Hành vi Mới
 
-#### Chiêu 1: `Slither Lunge` — *Trườn Lao Cắn Độc* (P1, P2, P3)
-| Hạng mục | Chi tiết |
-| --- | --- |
-| **Cự ly ưu tiên** | Trung – Xa (`4.5 – 12.0 m`) |
-| **Cơ chế** | Seraphina hạ thấp đầu, thu cổ hình chữ S, khóa hướng về Foxy rồi **trườn phóng theo quỹ đạo cong hình chữ S** dài `9–12 m`, kết thúc bằng cú đớp nanh độc phía trước. |
-| **Thông số (P1 / P2 / P3)** | • **Windup:** `0.68 s` / `0.58 s` / `0.50 s`<br>• **Số nhịp lao:** `1` / `2` (ngoặt zíc-zắc) / `3` (dồn dập)<br>• **Tốc độ lao:** `15.5` / `17.5` / `19.5 m/s`<br>• **Damage:** `2.0` / `2.5` / `2.5 HP` (trúng nanh kèm `poison` nhẹ)<br>• **Recovery:** `0.85 s` / `0.75 s` / `0.65 s` · **CD:** `5.5 s` |
-| **Telegraph & VFX** | Tiếng rít ngắn, đầu co sát đất, mặt sàn hiện **dải vệt cong chữ S màu xanh độc (P3 đỏ)** chỉ rõ đường thân sẽ quét qua. Ở P2–P3, đuôi để lại vệt nhầy độc hẹp tan nhanh sau `3.5 s`. |
-| **Cách Foxy né & phản công** | Bước ngang vuông góc với vệt cong (không cần Dash nếu phản ứng sớm). Sau cú lao cuối, Seraphina trượt đà mở sườn/đuôi cho combo 2–3 đòn. |
+#### 1. `Cobra Overhead Slam` — *Bổ Đầu Hổ Mang* (P1, P2, P3)
+- **Charge:** Seraphina dừng lại, từ từ nhấc cả thân trên + `14` đốt cổ dựng đứng lên cao (`+4.8 m`) trong khi phần đuôi vẫn uốn cong trên đất.
+- **Cảnh báo & Thực thi:** kết thúc charge hiện dải đập + **vệt sáng lõi** báo điểm rơi trên đất, rồi **quét vòng cung đứng cả thân trên và đoạn cổ bổ thẳng xuống đập mạnh mặt đất**. P2–P3 đánh 2 nhịp và để lại vũng độc.
 
-#### Chiêu 2: `Coiling Whip` — *Quất Đuôi Rắn & Phản Đòn* (P1, P2, P3)
-| Hạng mục | Chi tiết |
-| --- | --- |
-| **Cự ly ưu tiên** | Cận chiến (`≤ 4.8 m`) hoặc kích hoạt **Counter** khi bị đánh dồn |
-| **Cơ chế** | Seraphina ghì chặt chìa khóa vào ngực, xoắn nửa thân dưới rồi **vung chuỗi 10 đốt đuôi quét rộng vòng cung** hất văng Foxy ra ngoài; kết thúc bằng cú **trườn lùi trượt ngang `4.5 m`** để lấy lại khoảng trống. |
-| **Thông số (P1 / P2 / P3)** | • **Windup:** `0.65 s` / `0.58 s` / `0.52 s` (Counter: `0.55 s`)<br>• **Góc quét & bán kính:** `210° / 4.8 m` (P1) → `240° / 5.3 m` (P2) → `270° / 5.6 m` (P3)<br>• **Damage:** `2.0` / `2.5` / `3.0 HP` + đẩy lùi (`knockback`)<br>• **Recovery:** `0.75 s` · **CD:** `5.0 s` |
-| **Telegraph & VFX** | Đuôi kéo gọn sang 1 bên, cung cảnh báo hình quạt quét trên sàn, bụi bùn/nước bắn theo đường đuôi. **P2–P3:** chóp đuôi văng thêm **3 tia nọc ngắn** (`6 m`) hình quạt ở cuối cú quất. |
-| **Cách Foxy né & phản công** | Lùi khỏi bán kính quạt hoặc Dash qua khe sau lưng lúc vừa kết thúc quét để đuổi kịp nhịp trượt ngang. |
+#### 2. `Coiling Tail Sweep` — *Quét Đuôi Rắn & Phản Đòn* (P1, P2, P3)
+- **Charge:** ngóc thân trên lên cao, **cuộn chặt phần thân gốc (`0..22`) làm trụ dưới thân**, phần đuôi dài còn lại vung lệch sang bên sườn lấy đà (không vắt qua mũi).
+- **Thực thi:** quét quạt rộng từ bên sườn qua mặt trước (`200°–250°`, tầm `7.0–8.0 m`). P2–P3 phóng thêm quạt 3 tia nọc ngắn từ tóc rắn.
 
-#### Chiêu 3: `Venom Glide` — *Trườn Rải Độc* (P1, P2, P3)
-| Hạng mục | Chi tiết |
-| --- | --- |
-| **Cự ly ưu tiên** | Trung – Xa (`5.5 – 14.0 m`) |
-| **Cơ chế** | Seraphina **vừa trườn vòng cung rộng 90°–130° quanh Foxy vừa phun liên tiếp các giọt nọc** đón đầu hướng chạy. Giọt chạm đất tạo vũng `VenomAcidPool` (`radius 1.75 m`, tồn tại `5.5 s`, gây `tag = &"poison"`). |
-| **Thông số (P1 / P2 / P3)** | • **Windup đầu loạt:** `0.60 s`<br>• **Số giọt mỗi lượt:** `3` / `4` / `5` (cách nhau `0.34 s`)<br>• **Giới hạn vũng trên sân:** Tối đa **3 vũng (P1–P2)** / **4 vũng (P3)** — vũng mới nhất tự thay vũng cũ nhất<br>• **Damage chạm trực tiếp:** `1.5 HP` · **Tick vũng độc:** `0.5 HP / 0.9 s`<br>• **Recovery:** `0.80 s` · **CD:** `7.0 s` |
-| **Telegraph & VFX** | Cổ phồng nhẹ, đầu ngẩng rít trong khi thân vẫn lượn; vòng tròn điểm rơi hiện trên đất trước khi giọt chạm `0.55 s`. **Luật lọc:** điểm rơi tự né `MudZone` và chừa hành lang khô tối thiểu `3.0 m`. |
-| **Cách Foxy né & phản công** | Thay vì chạy lùi theo vòng ngoài (dễ dính đạn đón đầu), Foxy **cắt chéo vào trong lòng vòng cung** để áp sát thân trên lúc Seraphina đang phun. |
+#### 3. `Venom Spit` — *Ngóc Cổ Phun Nọc* (P1, P2, P3)
+- **Charge:** dừng trườn, **ngóc cao đầu + `10` đốt cổ (`+2.8 m`)** lấy hơi trước khi phun `3`–`4` cầu nọc rơi vào khoảng `2.2–8.5 m` (tránh bùn, không quá xa).
 
-#### Chiêu 4: `Mire Submerge` — *Lặn Đầm Phục Kích* (P1, P2, P3)
-| Hạng mục | Chi tiết |
-| --- | --- |
-| **Cự ly ưu tiên** | Xa (`> 8.5 m`) hoặc tái định vị khi bị ép góc |
-| **Cơ chế** | Seraphina **chúi đầu lặn thẳng xuống mặt nước/bùn ngay trong đấu trường** (các đốt đuôi lần lượt chìm theo trong `0.45 s`), trườn ngầm tốc độ cao dưới mặt sân (`11–14 m/s`) rồi phóng trồi lên đớp mạnh tại vị trí khóa của Foxy. |
-| **Thông số (P1 / P2 / P3)** | • **Thời gian lặn ngầm:** `1.40 s` (P1) · `1.15 s` (P2) · `0.95 s` (P3)<br>• **Số lần trồi:** `1` (P1) · `2` lần liên tiếp hoặc `1 lần trồi → Coiling Whip` (P2–P3)<br>• **Cảnh báo điểm trồi:** `0.78 s` (P1) / `0.70 s` (P2) / `0.62 s` (P3), bán kính `2.4 m`<br>• **Damage:** `2.5` / `2.5` / `3.0 HP`<br>• **Recovery sau trồi cuối:** `0.95 s` / `0.80 s` / `0.70 s` · **CD:** `9.0 s` |
-| **Telegraph & VFX** | Khi trườn ngầm tạo **vệt sóng gợn đỏ liên tục + bọt bùn sủi vẽ trên lớp sương** (`ShallowWaterRegion` / trail shader). Điểm trồi hiện vòng xoáy bọt bùn + tiếng nước rẽ lớn. Dùng `LuminousBloom` giúp nhìn rõ toàn bộ quỹ đạo ngầm từ xa. |
-| **Cách Foxy né & phản công** | Lần theo vệt sóng đỏ để giữ thế chủ động; bước khỏi vòng xoáy trồi `2.4 m` rồi quay lại đánh thẳng thân trên khi Seraphina vừa trồi lên tiếp đất. |
+#### 4. `Serpent Spring Leap` — *Lò Xo Nhảy Đập* (P1, P2, P3 — bỏ chui đất)
+- **Charge:** từ từ cuộn nén thân rắn thành lò xo dưới thân → bật nhảy vọt lên cao khỏi màn hình/phòng (`+26 m`, tắt collider & hurtbox khi trên không).
+- **Cảnh báo & Đáp:** dự đoán điểm đáp bằng **cộng vector vận tốc hiện tại của Foxy** (`pos + vel * lead`), hiện **vòng tròn cảnh báo** rồi lao xuống đập mạnh kèm **Screen Shake + sóng xung kích (`SeraphinaShockwave`)**. P3 nhảy 2 nhịp liên hoàn.
 
-#### Chiêu 5: `Clinging Grasp` — *Vòng Vây Níu Giữ* (P2, P3) & Biến thể mở màn P3 `Desperate Embrace`
-| Hạng mục | Chi tiết |
-| --- | --- |
-| **Cự ly ưu tiên** | Trung bình (`5.0 – 10.5 m`), mở từ **Phase 2** |
-| **Cơ chế** | Thể hiện trực diện chấp niệm **"Níu giữ"**: Seraphina rít vang rồi **trườn nhanh 1 vòng cung lớn bao quanh Foxy** (`r ≈ 6.5 m`). Dọc quỹ đạo đuôi đi qua, các đoạn **rễ đước gai** (`VenomThornSegment` mở rộng) trồi lên tạo vòng rào có **2–3 khe hở rộng `2.8 m`** (hoặc đoạn rễ đánh vỡ được sau 2 hit). Ngay khi khép vòng, tóc rắn Medusa phóng `3` (P2) / `5` (P3) đạn độc có tia báo hướng vào trong vòng. |
-| **Thông số (P2 / P3)** | • **Thời gian trườn vẽ vòng:** `1.15 s` / `0.95 s`<br>• **Thời gian tồn tại rễ vây:** `4.5 s` / `5.5 s` (tự thu lại khi Seraphina bị Stagger hoặc hết giờ)<br>• **Damage rễ trồi:** `1.5 HP` · **Damage đạn tóc rắn:** `1.5` / `2.0 HP`<br>• **Cửa sổ hở khi khép vòng:** `1.10 s` (Seraphina ôm chặt chìa khóa thở gấp, nhận **+35% Stagger**)<br>• **CD:** `14.0 s` |
-| **Mở màn Phase 3 (`Desperate Embrace`)** | Kích hoạt **1 lần duy nhất** ngay sau banner chuyển Phase 3: mắt & vân chuyển đỏ rực, Seraphina trườn tạo 2 đợt cung rễ gai nối tiếp có khe né luân phiên, kèm sương đỏ bùng ở rìa sân trước khi vào vòng lặp AI Phase 3. |
-| **Cách Foxy né & phản công** | Hai lựa chọn chiến thuật: **(1) An toàn** — lách qua khe hở / chém gãy 1 đoạn rễ để thoát vòng; **(2) Mạo hiểm thưởng lớn** — lao thẳng vào Seraphina lúc vừa khép vòng để dồn sát thương và phá Stagger, cắt luôn rễ vây. |
+#### 5. `Clinging Ring` — *Vòng Vây Gai* (Hành vi giới hạn không gian — P2, P3)
+- Mở rộng từ Patrol vòng tròn: Seraphina chạy nhanh 1 vòng quanh Foxy làm rễ/gai độc (`damage = 0.0`) mọc tuần tự theo đường đuôi vừa trườn qua tạo rào chắn vật lý có `>= 2` khe thoát (phá được sau 2 nhát chém), rồi **nối tiếp ngay** bằng 1 đòn tấn công (`Cobra Slam` hoặc `Venom Spit`).
+
+#### 6. `Shed Skin Decoy` — *Lột Xác Độc* (P2, P3 — kích hoạt cả khi nhảy & nhịp riêng trong AI)
+- Seraphina để lại lớp vỏ rắn cũ cuộn mờ tại chỗ (tự kích hoạt khi bật nhảy `Spring Leap` từ P2 trở đi hoặc qua nhịp né lột xác độc lập của AI). Sau `1.2 s`, vỏ vỡ tan thành đám **sương mù độc màu xanh** (`3.6 m`, tồn tại `5.0 s`) gây làm chậm, choáng màn hình màu xanh (`apply_snare` + `apply_dizzy` + `apply_dizzy_wave`), mất rất ít máu (`0.25 HP / 0.9 s`) và chừa sẵn hook cho hệ thống bị mù.
+
+#### 7. `Venomous Gaze` — *Ánh Nhìn Đỏ Rực* (P3) & Mở màn Phase 3
+- **Mở màn P3 (`Desperate Open`):** phát banner + dựng `Vòng Vây Gai` rồi nhảy 2 cú *Lò Xo Nhảy Đập* liên tiếp trước khi mở cửa sổ thở dốc (`1.35× Stagger`).
+- **`Venomous Gaze`:** ngóc cổ cao (`+3.4 m`), mắt đỏ rực và hiện hình nón cảnh báo (`72°`, `10.5 m`). Nếu Foxy đứng trong nón và quay mặt hướng về boss khi phát xung sẽ bị làm chậm & choáng ngắn; lách khỏi nón hoặc quay lưng là hóa giải hoàn toàn.
 
 ### 3.4. Ma trận AI chọn chiêu
 
-| Tình huống của Foxy | Nhóm chiêu ưu tiên (trọng số cao → thấp) | Luật chặn (Fairness Guard) |
+| Tình huống của Foxy | Nhóm chiêu ưu tiên | Luật chặn (Fairness Guard) |
 | --- | --- | --- |
-| **Cận (`≤ 4.8 m`)** | `Coiling Whip` (55%) · `Slither Lunge` lùi cắt góc (30%) · `Mire Submerge` đổi vị trí (15%) | Không dùng `Venom Glide` ở cự ly quá sát |
-| **Trung (`4.8 – 9.0 m`)** | `Slither Lunge` (35%) · `Clinging Grasp` P2+ (25%) · `Venom Glide` (25%) · `Mire Submerge` (15%) | Giảm 60% trọng số chiêu vừa dùng ở lượt ngay trước |
-| **Xa (`> 9.0 m`)** | `Mire Submerge` (45%) · `Venom Glide` (35%) · `Slither Lunge` (20%) | Khóa `Coiling Whip` (`0%`) |
-| **Foxy đang `is_in_mud()` + `is_poisoned()`** | Ưu tiên `Predator Slither` giữ cự ly hoặc `Slither Lunge` 1 nhịp có đường né rõ | **Cấm** tung `Venom Glide` hoặc `Clinging Grasp` phủ kín hướng thoát về đất khô |
+| **Cận (`≤ 4.8 m`)** | `Coiling Whip` · `Cobra Slam` · `Shed Decoy` (P2+) · `Spring Leap` | Giảm 60% trọng số chiêu vừa dùng ngay trước |
+| **Trung (`4.8 – 9.5 m`)** | `Cobra Slam` · `Venom Spit` · `Clinging Ring` (P2+) · `Venomous Gaze` (P3) | Cân bằng giữa dồn ép và mở khe né |
+| **Xa (`> 9.5 m`)** | `Spring Leap` · `Cobra Slam` · `Clinging Ring` (P2+) | Khóa `Coiling Whip` và hạn chế `Venom Spit` ngoài tầm |
+| **Foxy đang `is_in_mud()` + `is_poisoned()`** | `Cobra Slam` / `Coiling Whip` / `Spring Leap` | **Cấm** `Venom Spit`, `Clinging Ring`, `Shed Decoy` |
 
 ---
 
