@@ -2948,8 +2948,7 @@ messages = {
 [&"", &"DEBUG_JOURNAL_UNLOCK_COMPANIONS"]: [&"Mở mọi trang Đồng hành"],
 [&"", &"DEBUG_JOURNAL_UNLOCK_HINT"]: [&"Mở các trang còn khóa như khi nhận trong game: hiện thẻ thông báo và kính lúp phát sáng."],
 [&"", &"DEBUG_JOURNAL_UNLOCKED"]: [&"Đã mở %d trang mới."],
-[&"", &"DEBUG_JOURNAL_NOTHING_NEW"]: [&"Các trang loại này đã mở hết."]
-[&"", &"JOURNAL_UNLOCK_DIARY_CAPTION"]: [&"Nhật ký"],
+[&"", &"DEBUG_JOURNAL_NOTHING_NEW"]: [&"Các trang loại này đã mở hết."],
 [&"", &"Mistwood Landing"]: [&"Bến Rừng Sương"],
 [&"", &"Old Mangrove Camp"]: [&"Trại Đước Già"],
 [&"", &"Last Root Camp"]: [&"Trại Rễ Cuối"],
