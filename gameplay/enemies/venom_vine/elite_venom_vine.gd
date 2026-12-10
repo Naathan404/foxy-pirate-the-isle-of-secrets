@@ -111,6 +111,10 @@ func _physics_process(delta: float) -> void:
 	super(delta)
 
 
+func can_show_health_bar() -> bool:
+	return super() and not is_burrowed
+
+
 func build_pool_config() -> Dictionary:
 	var cfg := super()
 	cfg["tick_damage_hp"] = resolve_attack_damage(snare_tick_damage_multiplier)
@@ -294,8 +298,8 @@ func _spawn_relocate_telegraph(
 	_relocate_crack_mound.hframes = 4
 	_relocate_crack_mound.vframes = 2
 	_relocate_crack_mound.frame = 4
-	_relocate_crack_mound.offset = Vector2(0.0, 146.0)
-	_relocate_crack_mound.pixel_size = 0.0068
+	_relocate_crack_mound.offset = Vector2(0.0, VFX_SCRIPT.ROOT_BASE_OFFSET_PIXELS)
+	_relocate_crack_mound.pixel_size = 0.0102
 	_relocate_crack_mound.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	_relocate_crack_mound.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_relocate_crack_mound.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

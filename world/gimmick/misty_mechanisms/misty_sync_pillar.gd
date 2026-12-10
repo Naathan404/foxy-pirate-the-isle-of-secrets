@@ -50,6 +50,10 @@ func _physics_process(delta: float) -> void:
 	_refresh_progress()
 
 
+func is_completed() -> bool:
+	return _completed
+
+
 func receive_damage(damage: DamageContext) -> float:
 	if not _is_player_hit(damage):
 		return 0.0

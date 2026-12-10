@@ -15,9 +15,9 @@ const VFX_SCRIPT := preload("res://gameplay/enemies/venom_vine/venom_vine_vfx.gd
 
 const GROUND_OFFSET_METERS := 0.035
 const HITBOX_HEIGHT_METERS := 1.55
-const CELL_HEIGHT_PX := 384.0
-const SPRITE_BASE_OFFSET_Y := 152.0
-const MOUND_DESIGN_SPAN_PX := 315.0
+const CELL_HEIGHT_PX := 256.0
+const SPRITE_BASE_OFFSET_Y := 112.0
+const MOUND_DESIGN_SPAN_PX := 216.0
 const FRAME_TELEGRAPH_MOUND := 4
 const FRAME_EMERGE_TWINS := 5
 const FRAME_PEAK_BRAMBLE := 6

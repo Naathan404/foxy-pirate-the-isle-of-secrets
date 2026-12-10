@@ -79,13 +79,13 @@ hit_pulse_scale = 1.0
 hit_squash_scale = 1.0
 
 [node name="Sprite3D" parent="Visual" index="0" unique_id=718327590]
-offset = Vector2(0, 220)
-pixel_size = 0.0072
+offset = Vector2(0, 120)
+pixel_size = 0.0135
 shaded = false
 alpha_cut = 0
 texture_filter = 3
 texture = ExtResource("4_dormant_tex")
-hframes = 4
+hframes = 6
 frame = 1
 
 [node name="AnimationPlayer" parent="Visual" index="1" unique_id=1154652120]

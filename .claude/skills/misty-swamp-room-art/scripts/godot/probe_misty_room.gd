@@ -1,7 +1,8 @@
 extends SceneTree
 ## Prints what a Misty Swamp room must keep when its scenery is rebuilt, as JSON:
-## the live ground-sprite mapping (metres per pixel, centre, surface height), the open exits with
-## their boardwalk heights, mud circles, and the world position of every node that is not
+## the live ground-sprite mapping (metres per pixel, centre, surface height), the exits with
+## their boardwalk heights and `shore` (where the boardwalk meets the island collision: raid
+## gates stand 1.7 m inside it), mud circles, and the world position of every node that is not
 ## generated scenery (enemies, pillars, harvestables, flora, campfire...).
 ##
 ## godot --headless --path . --script <this> -- res://world/biomes/misty_swamp/map/room_XX.tscn
@@ -53,6 +54,12 @@ func _initialize() -> void:
 				snappedf(boardwalk.position.z, 1e-6)]
 			entry["boardwalk_local_scale"] = snappedf(boardwalk.scale.x, 1e-6)
 		exits.append(entry)
+	await physics_frame
+	await physics_frame
+	var ground := room.get_node_or_null("Environment/BaseGround/StaticBody3D") as CollisionObject3D
+	for entry: Dictionary in exits:
+		if ground != null:
+			entry["shore"] = _shore_point(room, ground, entry["position"])
 	result["exits"] = exits
 	var mud := []
 	for node in get_nodes_in_group(&"mud_zones"):
@@ -89,6 +96,30 @@ func _collect(node: Node, out: Array) -> void:
 		return
 	for child in node.get_children():
 		_collect(child, out)
+
+
+## Where the exit's boardwalk meets the island collision: walks from the path toward the room
+## centre along the exit axis until a ray down hits the base ground. A raid gate stands here.
+func _shore_point(room: Node3D, ground: CollisionObject3D, path_xz: Array) -> Array:
+	var space := room.get_world_3d().direct_space_state
+	var along_x := absf(path_xz[0]) > absf(path_xz[1])
+	var start := Vector2(path_xz[0], path_xz[1])
+	var step := Vector2(-signf(start.x), 0.0) if along_x else Vector2(0.0, -signf(start.y))
+	for i in 400:
+		var point := start + step * (0.1 * i)
+		var query := PhysicsRayQueryParameters3D.create(
+			Vector3(point.x, 3.0, point.y), Vector3(point.x, -3.0, point.y)
+		)
+		var excluded: Array[RID] = []
+		for attempt in 6:
+			query.exclude = excluded
+			var hit := space.intersect_ray(query)
+			if hit.is_empty():
+				break
+			if hit["collider"] == ground:
+				return [snappedf(point.x, 0.1), snappedf(point.y, 0.1)]
+			excluded.append(hit["rid"])
+	return []
 
 
 func _xz(position: Vector3) -> Array:

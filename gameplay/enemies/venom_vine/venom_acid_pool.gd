@@ -21,11 +21,11 @@ const ELITE_PARTICLE_SHADER := preload(
 	"res://gameplay/enemies/venom_vine/venom_elite_particle.gdshader"
 )
 
-const PARTICLE_CELL_SIZE := 256.0
+const PARTICLE_CELL_SIZE := 128.0
 const PUDDLE_BASE_FRAME := 4
 const PUDDLE_FRAME_COUNT := 4
 const PUDDLE_ANIMATION_FPS := 5.5
-const PUDDLE_PIXEL_DIVISOR := 320.0
+const PUDDLE_PIXEL_DIVISOR := 216.0
 const DEFAULT_SPREAD_SECONDS := 0.24
 const DEFAULT_FADE_SECONDS := 0.65
 const MIN_RADIUS_METERS := 0.4

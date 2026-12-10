@@ -86,6 +86,10 @@ const REMINDERS := {
 @export var campfire: CampfireRestPoint
 ## Where Pico waits for Foxy to rest.
 @export var campfire_perch: Marker3D
+## Pico's short hops from the arrival path to the campfire, before `campfire_perch`.
+@export var campfire_stops: Array[Marker3D] = []
+## Arrow over the campfire, kept only while the rest lesson is open. Empty in the Grove.
+@export var campfire_beacon: CampfireBeacon
 ## Pico's stops from the plaza to the Tide Pillar; the last one is beside the pillar.
 @export var follow_stops: Array[Marker3D] = []
 ## Where Pico waits while Foxy gathers in the Grove: by the Cove's path, or in the Grove.
@@ -111,6 +115,8 @@ var _skipping := false
 var _skip: Node
 var _teaching_before_skip := false
 var _follow_stop := -1
+## Index of the hop Pico is on toward the campfire; -1 while not leading there.
+var _campfire_stop := -1
 ## Set once Pico has cheered the full set of materials, or when Foxy already held it.
 var _materials_announced := false
 var _reminder_seconds := 0.0
@@ -124,6 +130,8 @@ func _ready() -> void:
 	_manager = get_node("/root/GameManager")
 	step = _resolve_step()
 	_materials_announced = step == Step.REPAIR
+	if step != Step.REST and is_instance_valid(campfire_beacon):
+		campfire_beacon.queue_free()
 	if not _place_runs(step):
 		pico.queue_free()
 		queue_free()
@@ -157,7 +165,9 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _teaching or step == Step.IDLE or not is_instance_valid(_player):
 		return
-	if step == Step.FOLLOW:
+	if step == Step.REST:
+		_guide_to_campfire()
+	elif step == Step.FOLLOW:
 		_guide_to_gate()
 	_reminder_seconds += delta
 	if _reminder_seconds >= REMINDER_SECONDS and REMINDERS.has(step):
@@ -289,7 +299,8 @@ func _welcome() -> void:
 		],
 		welcome
 	)
-	pico.fly_to(campfire_perch.global_position, FLIGHT_SECONDS)
+	_campfire_stop = 0
+	pico.fly_to(_get_campfire_hop(_campfire_stop), FLIGHT_SECONDS)
 	_show_objective()
 
 
@@ -308,6 +319,9 @@ func _on_rested(_resting: Player) -> void:
 	step = Step.FOLLOW
 	# Pico waits for the talk below before he starts guiding.
 	_teaching = true
+	# Foxy may have rested before Pico finished leading the way.
+	if _campfire_stop >= 0 and _campfire_stop < campfire_stops.size():
+		pico.fly_to(campfire_perch.global_position, FLIGHT_SECONDS)
 	# The rest menu may stay open to show the save result.
 	await _wait_until_playing()
 	await _say(
@@ -324,6 +338,27 @@ func _on_rested(_resting: Player) -> void:
 	)
 	_follow_stop = -1
 	_show_objective()
+
+
+## Pico hops on only once Foxy is near him, or has already walked past toward the fire.
+func _guide_to_campfire() -> void:
+	if _campfire_stop < 0 or _campfire_stop >= campfire_stops.size() or pico.is_flying():
+		return
+	var goal := campfire_perch.global_position
+	var player_at := _player.global_position
+	if (
+		player_at.distance_to(pico.global_position) > GUIDE_WAIT_DISTANCE
+		and player_at.distance_to(goal) >= pico.global_position.distance_to(goal)
+	):
+		return
+	_campfire_stop += 1
+	pico.fly_to(_get_campfire_hop(_campfire_stop), GUIDE_FLIGHT_SECONDS)
+
+
+func _get_campfire_hop(index: int) -> Vector3:
+	if index < campfire_stops.size():
+		return campfire_stops[index].global_position
+	return campfire_perch.global_position
 
 
 func _guide_to_gate() -> void:

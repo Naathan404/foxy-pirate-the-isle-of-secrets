@@ -129,6 +129,8 @@ const EVADE_DISTANCE_FACTORS := [1.0, 0.75, 0.5]
 @export_range(0.5, 5.0, 0.05) var ground_mist_scale: float = 2.45
 
 @export_group("Defensive Knockback")
+## Sát thương Player phải gây dồn (HP) thì nấm mới bật lùi; đếm lại từ đầu sau mỗi cú nhảy.
+@export_range(0.0, 50.0, 0.5, "suffix:HP") var evade_damage_threshold_hp: float = 3.0
 ## Quãng đường bật lùi tối đa (m) khi dính đòn nhẹ để giữ nhịp giao tranh gần.
 @export_range(0.2, 12.0, 0.1, "suffix:m") var evade_distance: float = 3.2
 ## Thời gian thực hiện cú nhảy bật lùi (s).
@@ -172,6 +174,7 @@ var _evade_direction: Vector3 = Vector3.ZERO
 var _evade_remaining: float = 0.0
 var _evade_speed: float = 0.0
 var _evade_cooldown_remaining: float = 0.0
+var _damage_since_evade: float = 0.0
 var _knockback_spore_cooldown_remaining: float = 0.0
 var _pending_knockback_charge: bool = false
 var _approach_leap_direction: Vector3 = Vector3.ZERO
@@ -248,6 +251,7 @@ func receive_damage(damage: DamageContext) -> float:
 		or damage.source_team != CombatTeams.PLAYER
 	):
 		return applied
+	_damage_since_evade += applied
 	var in_detection := _is_attacker_in_detection(damage.source)
 	if not can_trigger_defensive_counter():
 		return applied
@@ -263,7 +267,11 @@ func receive_damage(damage: DamageContext) -> float:
 			interrupted_charge_counter_bonus
 		)
 	)
-	if not will_hit and _evade_cooldown_remaining <= 0.0:
+	var evade_ready := (
+		_damage_since_evade >= evade_damage_threshold_hp and _evade_cooldown_remaining <= 0.0
+	)
+	if not will_hit and evade_ready:
+		_damage_since_evade = 0.0
 		_evade_away = pending_hit_direction
 		_evade_pending = true
 		_evade_cooldown_remaining = evade_cooldown_seconds

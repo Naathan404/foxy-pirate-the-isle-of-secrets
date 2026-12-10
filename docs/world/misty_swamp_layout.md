@@ -175,7 +175,7 @@ Raid 28 nằm trên tuyến cuối; phòng 03 là điểm nghỉ và lưu trư�
 | 16 | Lối Bùn Đổi Nhịp | Quiz | (4, 3) | Nam: 12; Bắc: 35 | Thử thách chọn thời điểm và đường vượt bùn; nội dung cơ chế còn ở mức đề xuất. | 15 |
 | 17 | Cầu Gỗ Lạc Hướng | Quiz | (1, 2) | Đông: 13; Nam: 02 | Quiz mở đường qua đầm tới checkpoint 02. | 25 |
 | 18 | Mê Lộ Rễ Cây | Quiz | (1, 4) | Tây: 14; Nam: 40 | Quiz cuối về tìm lối qua rễ và sương; lối tiếp tục nằm phía nam. | 29 |
-| 19 | Bãi Phục Kích | Mobs | (8, 1) | Nam: 30; Tây: 31 | Ba vũng bùn nhỏ, hai Bông Bật Gió và ba Túi Bào Tử Độc. Chưa đặt đội hình quái. | 04 |
+| 19 | Bãi Phục Kích | Mobs | (8, 1) | Nam: 30; Tây: 31 | Ba vũng bùn nhỏ, hai Bông Bật Gió và ba Túi Bào Tử Độc. Đội hình đặt tay: 2 Nấm và 2 Dây Leo; chém trụ giữa phòng để gọi thêm một đợt ngẫu nhiên. | 04 |
 | 20 | Bãi Săn Trong Sương | Mobs | (3, 1) | Nam: 36; Tây: 37 | Phòng chiến đấu thường thứ hai; tập trung vào quan sát quái trong sương. | 18 |
 | 21 | Raid Gốc Cây Rỗng | Raid | (7, 0) | Nam: 31 | Sương nền và bùn phủ khoảng 80% nền. Ba Bông Bật Gió nằm ở các khoảng trống nhỏ, hai trên đất khô và một dưới nước nông. Mỗi cây cho 6 giây di chuyển qua bùn với tốc độ đi đất khô. | 10 |
 | 22 | Raid Ao Độc | Raid | (3, 3) | Bắc: 36 | Raid ngõ cụt của khu giữa; quay lại Ngã Rẽ Sương Đặc khi hoàn thành. | 23 |
@@ -186,7 +186,7 @@ Raid 28 nằm trên tuyến cuối; phòng 03 là điểm nghỉ và lưu trư�
 | 27 | Raid Đầm Rêu Cổ | Raid | (5, 6) | Bắc: 06; Tây: 43 | Bảo vệ Trụ Hộ Mệnh 20 HP trong 60 giây. Chín đợt Nấm, Đom Đóm và Dây Leo xuất hiện cách nhau 6 giây, bắt đầu ngay khi bật trụ. Trong lượt thủ, trụ chỉ mất máu khi quái đánh. Bốn đèn soi các lối tiến quân. Đèn thứ năm ở tây bắc, cách trụ khoảng 5 m, soi riêng khu vực bảo vệ. | 41 |
 | 28 | Raid Bãi Đước Đổ | Raid | (-1, 3) | Đông: 39; Nam: 44 | Raid đi xuyên hai cửa; dự kiến đánh hết quái để nhận một rương thưởng, theo kiểu Coral Valley. Chưa dựng gameplay. | 43 |
 | 29 | Lối Rừng Ướt | Trung gian | (9, 3) | Đông: 00; Tây: 11 | Bùn phủ khoảng 60% nền về phía tây. Một Bông Bật Gió nằm trên đất khô bên đông, gần mép bùn, để Foxy thử lội bùn và lướt trong 7 giây. Bông mọc lại sau 15 giây. | 01 |
-| 30 | Bờ Rễ Nổi | Trung gian | (8, 2) | Nam: 11; Bắc: 19; Đông: 09 | Gây 15 sát thương vào Trụ Dồn Lực trong 1 giây để mở đường nam. Rương xuất hiện sau khi mở trụ và hạ cả hai Đom Đóm. | 03 |
+| 30 | Bờ Rễ Nổi | Trung gian | (8, 2) | Nam: 11; Bắc: 19; Đông: 09 | Đường nam sang 11 luôn mở. Rương xuất hiện sau khi gây 15 sát thương vào Trụ Dồn Lực trong 1 giây và hạ cả hai Đom Đóm. | 03 |
 | 31 | Ngã Rẽ Cây Mục | Trung gian | (7, 1) | Đông: 19; Tây: 15; Bắc: 21 | Trời quang. Hạ 3 Nấm thường và 1 Nấm tinh anh để nhận rương. | 05 |
 | 32 | Đường Ven Đầm | Trung gian | (7, 3) | Tây: 01; Nam: 41 | Sương nhẹ trên lối nối từ checkpoint 01 đến 41. | 09 |
 | 33 | Ngã Ba Bùn Nâu | Trung gian | (5, 3) | Đông: 01; Nam: 34; Bắc: 04 | Bốn bãi bùn nhỏ xen giữa các lối rẽ. | 12 |

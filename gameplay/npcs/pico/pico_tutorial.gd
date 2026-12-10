@@ -6,6 +6,7 @@ enum Step { WAKING, MOVE, DASH, SELECT, DRINK, EQUIP, AIM, COMBO, CLEAR, LEAVE }
 
 const UI := preload("res://gameplay/npcs/pico/pico_tutorial_ui.gd")
 const INTRO_SKIP := preload("res://gameplay/npcs/pico/pico_intro_skip.gd")
+const EQUIP_HIGHLIGHT := preload("res://gameplay/npcs/pico/pico_equip_highlight.gd")
 const POTION: Potion = preload("res://data/items/consumables/healing_potion.tres")
 const DAGGER: WeaponData = preload("res://data/weapon/weapon_dagger.tres")
 const COMPLETED := &"pico_intro_completed"
@@ -79,6 +80,7 @@ const COMBO_CALLOUTS: PackedStringArray = [
 const WHIFF_TOO_FAR := "PICO_TUTORIAL_036"
 const WHIFF_OFF_TARGET := "PICO_TUTORIAL_037"
 const CHAIN_RESET := "PICO_TUTORIAL_038"
+const LOGS_LATER := "PICO_TUTORIAL_LOGS_LATER"
 
 var step: Step = Step.WAKING
 var _teaching := false
@@ -101,6 +103,7 @@ var _swing_combo_index := -1
 var _guide_stop := 0
 var _finisher_index := 0
 var _ui: CanvasLayer
+var _equip_highlight: EQUIP_HIGHLIGHT
 var _player: Player
 var _room: BaseRoom
 var _manager: Node
@@ -127,6 +130,7 @@ func _ready() -> void:
 	_prepare_shipwrecked_player()
 	for log_prop: Node in _room.get_node("PassageLogs").get_children():
 		log_prop.destroyed.connect(_on_log_destroyed)
+		log_prop.refused.connect(_on_log_refused)
 	_player.dash_finished.connect(_on_dash_finished)
 	_player.potion.equipped_potion_changed.connect(_on_potion_selected)
 	_player.potion.feedback_requested.connect(_on_potion_feedback)
@@ -296,6 +300,7 @@ func _teach(next_step: Step, lines: PackedStringArray) -> void:
 	_whiff_cooldown_seconds = 0.0
 	_swing_open = false
 	_set_objective(_progress_text())
+	_sync_equip_highlight()
 	_player.clear_gameplay_input()
 	_player.blocked = false
 	_teaching = false
@@ -303,8 +308,19 @@ func _teach(next_step: Step, lines: PackedStringArray) -> void:
 		Step.AIM:
 			_pico.fly_to(_scarecrow.global_position + SCARECROW_PERCH_OFFSET, FLIGHT_SECONDS)
 		Step.CLEAR:
+			for log_prop: Node in _room.get_node("PassageLogs").get_children():
+				log_prop.locked = false
 			_guide_stop = 0
 			_pico.fly_to(GUIDE_STOPS[0], FLIGHT_SECONDS)
+
+
+func _sync_equip_highlight() -> void:
+	if step == Step.EQUIP:
+		_equip_highlight = EQUIP_HIGHLIGHT.new()
+		add_child(_equip_highlight)
+		_equip_highlight.setup(_player.inventory_ui, _player.weapon_controller, DAGGER)
+	elif is_instance_valid(_equip_highlight):
+		_equip_highlight.queue_free()
 
 
 func _open_passage() -> void:
@@ -519,6 +535,16 @@ func _on_pico_landed() -> void:
 		_pico.face_toward(_pico.global_position + Vector3.RIGHT)
 
 
+## Also holds back the missed-swing remark, which would talk over this one.
+func _on_log_refused() -> void:
+	if _teaching or (step != Step.AIM and step != Step.COMBO):
+		return
+	_swing_landed = true
+	if _whiff_cooldown_seconds <= 0.0:
+		_whiff_cooldown_seconds = WHIFF_REMARK_COOLDOWN_SECONDS
+		_ui.remind(LOGS_LATER)
+
+
 func _on_log_destroyed() -> void:
 	_broken_logs += 1
 
@@ -545,10 +571,4 @@ func _progress_text() -> String:
 func _set_objective(progress: String = "") -> void:
 	var display_step := Step.LEAVE if step == Step.CLEAR else step
 	var text: Array = OBJECTIVES[display_step]
-	var instruction: String = tr(text[1])
-	# The control summary is the card Pico "scribbled in the corner": it never folds away.
-	if display_step == Step.LEAVE:
-		var card := instruction if progress.is_empty() else instruction + "\n" + progress
-		_ui.set_objective(text[0], "", card)
-		return
-	_ui.set_objective(text[0], instruction, progress)
+	_ui.set_objective(text[0], text[1], progress)

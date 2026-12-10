@@ -13,13 +13,13 @@ uniform vec2 cluster_world_size = vec2(10.0, 6.0);
 uniform vec2 world_tile_scale = vec2(0.24, 0.24);
 uniform float metaball_smoothness : hint_range(0.1, 3.0) = 1.05;
 uniform float seed_offset = 0.0;
-uniform float edge_softness : hint_range(0.05, 1.5) = 0.34;
+uniform float edge_softness : hint_range(0.05, 1.5) = 0.6;
 uniform float swirl_speed : hint_range(0.0, 1.5) = 0.16;
 uniform float sheen_strength : hint_range(0.0, 0.7) = 0.28;
 uniform float opacity : hint_range(0.0, 1.0) = 1.0;
 
 uniform vec4 mud_tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
-uniform vec4 bank_soil_color : source_color = vec4(0.28, 0.25, 0.17, 1.0);
+uniform vec4 bank_soil_color : source_color = vec4(0.2, 0.23, 0.19, 1.0);
 uniform vec4 deep_mire_color : source_color = vec4(0.08, 0.09, 0.08, 1.0);
 uniform vec4 wet_sheen_color : source_color = vec4(0.56, 0.54, 0.34, 1.0);
 uniform vec4 ridge_mud_color : source_color = vec4(0.46, 0.35, 0.21, 1.0);
@@ -66,13 +66,17 @@ float compute_cluster_sdf(vec2 wpos) {
 		return 10.0;
 	}
 	float d = length(wpos - circles[0].xy) - circles[0].z;
+	float d_min = d;
 	for (int i = 1; i < MAX_CIRCLES; i++) {
 		if (i >= circle_count) {
 			break;
 		}
 		float di = length(wpos - circles[i].xy) - circles[i].z;
 		d = smin(d, di, metaball_smoothness);
+		d_min = min(d_min, di);
 	}
+	// Many overlapping circles make smin run away far past every circle; cap the bulge.
+	d = max(d, d_min - metaball_smoothness * 0.25);
 	float n = fbm(wpos * 0.44 + vec2(seed_offset, -seed_offset * 0.7));
 	float n_fine = noise2(wpos * 1.18 - vec2(seed_offset * 0.5));
 	float wobble = (n - 0.5) * 0.44 + (n_fine - 0.5) * 0.14;

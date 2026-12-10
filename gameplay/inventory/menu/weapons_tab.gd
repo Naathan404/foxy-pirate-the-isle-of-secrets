@@ -216,6 +216,30 @@ func focus_default() -> void:
 	_slots[maxi(index, 0)].grab_focus.call_deferred()
 
 
+func is_showing_blueprints() -> bool:
+	return _show_blueprints
+
+
+func get_selected_weapon() -> WeaponData:
+	return _selection.definition if _selection != null else null
+
+
+## The grid cell of an owned weapon, or null when it is not listed.
+func get_weapon_slot(definition: WeaponData) -> Control:
+	for index in range(mini(_owned.size(), _slots.size())):
+		if _owned[index].definition == definition:
+			return _slots[index]
+	return null
+
+
+func get_weapons_filter() -> Control:
+	return _weapons_filter
+
+
+func get_equip_button() -> Control:
+	return _equip_button
+
+
 func _request_refresh() -> void:
 	if is_visible_in_tree():
 		refresh()

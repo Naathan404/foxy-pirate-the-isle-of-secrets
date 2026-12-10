@@ -40,7 +40,7 @@ func _enter() -> void:
 	vine.set_awake(true)
 	vine.set_sprite_sheet_mode(false)
 	vine.face_target()
-	vine.play_directional_animation(&"charge", true)
+	vine.play_directional_animation(&"thorn_charge", true)
 	vine.set_charge_glow(1.35, true)
 	vine.begin_elite_telegraph()
 	_phase = Phase.WINDUP
@@ -96,7 +96,7 @@ func _begin_erupting(vine: EliteVenomVine) -> void:
 	_planned_path = _build_lightning_path(vine)
 	vine.end_elite_telegraph()
 	vine.set_charge_glow(0.0, false)
-	vine.play_directional_animation(&"shoot", true)
+	vine.play_directional_animation(&"thorn_strike", true)
 	vine.start_tendril_cooldown()
 	_spawn_pending_segments(vine)
 
@@ -222,7 +222,7 @@ func _finish_erupting(vine: EliteVenomVine) -> void:
 	vine.attack_cooldown_remaining = maxf(
 		vine.attack_cooldown_remaining, vine.tendril_post_attack_delay_seconds
 	)
-	vine.play_directional_animation(&"idle")
+	vine.play_directional_animation(&"recover", true)
 
 
 func _spawn_segment_at(vine: EliteVenomVine, world_spot: Vector3) -> void:

@@ -12,7 +12,7 @@ flag = &"built.water_pillar"
 title = "Tide Pillar"
 benefit = "The eastern passage to Coral Valley is open."
 materials = Dictionary[ExtResource("base_item"), int]({
-ExtResource("pebble"): 5,
-ExtResource("fiber"): 10,
-ExtResource("wood_log"): 5
+ExtResource("pebble"): 3,
+ExtResource("fiber"): 5,
+ExtResource("wood_log"): 3
 })

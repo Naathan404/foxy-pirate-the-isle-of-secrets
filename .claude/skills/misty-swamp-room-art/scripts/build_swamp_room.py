@@ -59,19 +59,29 @@ PLANT_PIXEL_SIZE = {"lily": 0.008, "duckweed": 0.011, "lotus": 0.006}
 # Water contact written on DestructibleProp instances (enum WaterContact).
 WATER_DRY, WATER_WET, WATER_MUD = 1, 2, 3
 MUD_TREE_DEPTH_METERS = -0.5  # a tree in mud stands at least this far inside a mud circle
-# Backdrop trees darken with distance from the island: the room fades into the swamp.
-BACKDROP_DARKEST = 0.5
-BACKDROP_DARK_METERS = 9.0
+# Backdrop trees lose colour with distance from the island: they sink into the mist.
+BACKDROP_MIST = (0.6, 0.76, 0.78)
+BACKDROP_MIST_METERS = 9.0
 
 # --- Look ----------------------------------------------------------------------------------
+# One cool, muted family: values change softly, hues barely. Themes only nudge it.
 PALETTE = {
-	"moss": "#4A5734", "moss_light": "#56653A", "moss_dark": "#3B4729",
-	"earth": "#4D4632", "mud": "#3A3426", "mud_dark": "#2C281E",
-	"packed": "#6A6146", "packed_light": "#766C4F", "packed_edge": "#554D38",
-	"water": "#2F4A3E", "water_deep": "#23392F", "water_sheen": "#6E8A7C", "algae": "#56663A",
-	"ink": "#1F211B", "tuft_dark": "#344026", "tuft_light": "#66763F",
-	"pebble": "#8A8670", "leaf": "#6E5A36", "twig": "#4A3B28",
+	"moss": "#455A49", "moss_light": "#536A52", "moss_dark": "#364A41",
+	"earth": "#4A5244", "mud": "#394238", "mud_dark": "#29332E",
+	"packed": "#727A62", "packed_light": "#7E856C", "packed_edge": "#545C4B",
+	# Water must stay bluer/greener than red (min(g, b) > r): the ground shader reads it so.
+	"water": "#1F3D3F", "water_deep": "#142B30", "water_shallow": "#315856",
+	"water_rim": "#86ACA0", "water_sheen": "#5C8884", "algae": "#47664A",
+	"ink": "#1B221E", "tuft_dark": "#2D4036", "tuft_light": "#6E8666",
+	"pebble": "#8A9488", "leaf": "#6C6A48", "twig": "#453E30",
 }
+# Pond outlines are lobed inside their fitted ellipse: radius varies between this and 1.0.
+POND_LOBE_MIN = 0.66
+POND_LOBE_GROWTH = 1.22
+# Glowing mushroom clusters: atlas row and the light they cast on the ground.
+ACCENT_COLOURS = {"cyan": (0, (90, 235, 214)), "amber": (1, (255, 190, 88))}
+ACCENT_CELL = 256
+ACCENT_GLOW_METERS = 1.8
 INK_WIDTH_PIXELS = 4.2
 POND_BANK_METERS = 0.55
 SHORE_MUD_METERS = 2.4
@@ -95,10 +105,11 @@ RESOURCES = {
 	"duckweed": OBJECTS + "swamp_duckweed.tscn",
 	"lotus": OBJECTS + "swamp_lotus.tscn",
 	"fireflies": "res://world/biomes/misty_swamp/effects/firefly_swarm.tscn",
+	"glow_mushrooms": OBJECTS + "swamp_glow_mushrooms.tscn",
 }
 PREVIEW_DIR = Path("output/misty_swamp_room_art")
 GENERATED_GROUPS = ["Forest", "Backdrop", "WaterPlants", "SwampProps", "Fireflies",
-	"MistyRoomLook", "SwampFog"]
+	"MistyRoomLook", "SwampFog", "Accents"]
 RESOURCES["look_script"] = "res://world/biomes/misty_swamp/effects/misty_room_look.gd"
 RESOURCES["swamp_shore"] = ""  # set per room in main()
 RESOURCES["ambient_fog"] = "res://world/gimmick/fog/ambient_fog_cloud.tscn"
@@ -140,6 +151,7 @@ def prepare(layout):
 		merged.update(layout.get(section, {}))
 		layout[section] = merged
 	layout["plants"].setdefault("lotus", [])
+	layout["accents"] = {**theme["accents"], **layout.get("accents", {})}
 	half_x = TEXTURE_PIXELS / 2 * METRES_PER_PIXEL_X
 	half_z = TEXTURE_PIXELS / 2 * METRES_PER_PIXEL_Z
 	layout.setdefault("scatter_bounds", [SPRITE_CENTER_X - half_x - 11, SPRITE_CENTER_Z - half_z - 11,
@@ -319,7 +331,9 @@ class Room:
 	def _fit_pond(self, pond):
 		"""Largest, then nearest, version of the layout pond that nothing cuts: shrink to half
 		size and shift the centre up to POND_MAX_SHIFT_METERS."""
-		cx, cz, rx, rz = pond[:4]
+		cx, cz = pond[:2]
+		# Lobes eat into the ellipse; ask for a bit more so the water area stays the same.
+		rx, rz = pond[2] * POND_LOBE_GROWTH, pond[3] * POND_LOBE_GROWTH
 		angle = pond[4] if len(pond) > 4 else 0.0
 		theta = math.radians(angle)
 		shifts = sorted(
@@ -345,7 +359,12 @@ class Room:
 			dx, dz = world_x - cx, world_z - cz
 			u = (dx * math.cos(theta) + dz * math.sin(theta)) / rx
 			v = (-dx * math.sin(theta) + dz * math.cos(theta)) / rz
-			np.maximum(field, 1.0 - np.sqrt(u * u + v * v), out=field)
+			# Seeded by the pond itself, so the scenery random stream is untouched.
+			phase = np.random.default_rng(int(abs(cx * 977 + cz * 131)) + 7).uniform(0, 2 * math.pi, 2)
+			around = np.arctan2(v, u)
+			wave = 0.62 * np.sin(3 * around + phase[0]) + 0.38 * np.sin(5 * around + phase[1])
+			lobe = POND_LOBE_MIN + (1.0 - POND_LOBE_MIN) * (wave + 1.0) / 2.0
+			np.maximum(field, 1.0 - np.sqrt(u * u + v * v) / lobe, out=field)
 		field += (fbm(TEXTURE_PIXELS, 5, 3, self.rng) - 0.5) * POND_NOISE
 		half = self.layout["path_half_width"]
 		field -= 5.0 * np.clip((half + 1.6 - self.path_m) / 1.2, 0, 1)
@@ -558,8 +577,69 @@ def place_scenery(room):
 
 	stumps = [(x, z, float(rng.uniform(0.9, 1.15))) for x, z in scatter(
 		room, plants["stumps"], stump_ok, 2.0, existing=occupied)]
+	occupied += [(x, z, 0.8) for x, z, *_ in stumps]
+	extra = np.random.default_rng(layout["seed"] + 17)
+	accents = place_accents(room, extra, occupied)
+	place_lotus(room, extra, water, plant_ok, plant_radius)
 	return {"forest": forest, "backdrop": backdrop, "water": water, "reeds": reeds,
-		"stumps": stumps}
+		"stumps": stumps, "accents": accents}
+
+
+def place_accents(room, rng, occupied):
+	"""Glowing mushroom clusters on dry land beside pond banks, forest edges and the shore."""
+	layout, config = room.layout, room.layout["accents"]
+	placed = []
+	bounds = layout["scatter_bounds"]
+	for _ in range(40000):
+		if len(placed) >= config["count"]:
+			break
+		x = float(rng.uniform(bounds[0], bounds[2]))
+		z = float(rng.uniform(bounds[1], bounds[3]))
+		inside, path = room.sample(room.inside_m, x, z), room.sample(room.path_m, x, z)
+		if inside < 1.4 or not 2.4 <= path <= 11.0 or room.in_pond(x, z):
+			continue
+		if room.sample(room.clearing_m, x, z) < 1.6 or room.pond_m(x, z) > -0.7:
+			continue
+		if near_exit(layout, x, z, 4.5) or near_keep_clear(layout, x, z, 1.2) or near_mud(layout, x, z, 0.8):
+			continue
+		if any(math.hypot(x - ox, z - oz) < 1.3 for ox, oz, _ in occupied):
+			continue
+		if any(math.hypot(x - ox, z - oz) < 6.0 for ox, oz, *_ in placed):
+			continue
+		placed.append((x, z, int(rng.integers(3)), float(rng.uniform(1.35, 1.85))))
+	return placed
+
+
+def place_lotus(room, rng, water, plant_ok, plant_radius):
+	bounds = room.layout["scatter_bounds"]
+	placed = []
+	for _ in range(40000):
+		if len(placed) >= room.layout["accents"].get("lotus", 0):
+			break
+		x = float(rng.uniform(bounds[0], bounds[2]))
+		z = float(rng.uniform(bounds[1], bounds[3]))
+		rect = LOTUS_RECTS[int(rng.integers(len(LOTUS_RECTS)))]
+		if not plant_ok("pond", x, z, plant_radius("lotus", rect, 1.1)):
+			continue
+		if any(math.hypot(x - ox, z - oz) < 2.5 for ox, oz in placed):
+			continue
+		water.append(("lotus", x, z, rect, float(rng.uniform(0, 360)), 1.1))
+		placed.append((x, z))
+
+
+def brush_grain(size, rng):
+	"""Multiplier map of short painted strokes around 1.0."""
+	layer = Image.new("L", (size, size), 128)
+	draw = ImageDraw.Draw(layer)
+	for _ in range(9000):
+		x, y = rng.integers(0, size, 2)
+		angle = float(rng.normal(-1.45, 0.45))
+		length = float(rng.uniform(5, 15)) * SUPERSAMPLE
+		shade = int(128 + rng.choice([-1, 1]) * rng.uniform(9, 20))
+		draw.line([(x, y), (x + math.cos(angle) * length, y + math.sin(angle) * length)],
+			fill=shade, width=int(rng.integers(2, 4)) * SUPERSAMPLE)
+	layer = layer.filter(ImageFilter.GaussianBlur(0.8 * SUPERSAMPLE))
+	return 1.0 + (np.asarray(layer, dtype=np.float32) - 128.0) / 190.0
 
 
 def paint_ground(room, scenery):
@@ -571,41 +651,56 @@ def paint_ground(room, scenery):
 	path = upsample(room.path_m, size) - room.layout["path_half_width"]
 	clearing = upsample(room.clearing_m, size)
 
-	# Moss ground: one calm base with soft tonal drift, then painterly clumps.
-	drift = fbm(size, 3, 2, rng)[..., None]
-	image = color("moss") * (1 - drift * 0.5) + color("moss_light") * drift * 0.5
-	clumps = fbm(size, 11, 3, rng)
-	dark = smoothstep(0.6, 0.64, clumps)[..., None] * 0.55
-	image = image * (1 - dark) + color("moss_dark") * dark
-	bare = smoothstep(0.66, 0.7, fbm(size, 7, 2, rng))[..., None] * 0.65
-	image = image * (1 - bare) + color("earth") * bare
+	# Ground: one tone drifting softly into its neighbours. No thresholds, so no patches.
+	drift = smoothstep(0.25, 0.85, fbm(size, 3, 3, rng))[..., None] * 0.7
+	image = color("moss") * (1 - drift) + color("moss_light") * drift
+	damp = smoothstep(0.35, 0.9, fbm(size, 4, 3, rng))[..., None] * 0.65
+	image = image * (1 - damp) + color("moss_dark") * damp
 
-	# Dark moss pools under every tree so trunks sit in the ground.
+	# Soft shade under every tree so trunks sit in the ground.
 	world_x, world_z = world_grid(size // 4)
 	under = np.zeros(world_x.shape, dtype=np.float32)
 	for x, z, _, scale, _ in scenery["forest"]:
-		reach = 1.1 + 0.35 * scale
+		reach = 1.6 + 0.7 * scale
 		np.maximum(under, np.clip(1.0 - np.sqrt((world_x - x) ** 2 + (world_z - z) ** 2) / reach,
 			0, 1), out=under)
-	under = upsample(under, size)
-	under = (smoothstep(0.05, 0.5, under + (fbm(size, 20, 2, rng) - 0.5) * 0.35) * 0.5)[..., None]
+	under = (np.clip(upsample(under, size), 0, 1) * 0.55)[..., None]
 	image = image * (1 - under) + color("moss_dark") * under
 
-	# Mud along the island edge: the land sinks into the swamp water around it.
-	edge_noise = (fbm(size, 16, 2, rng) - 0.5) * 1.6
-	shore_mud = smoothstep(SHORE_MUD_METERS + 0.6, 0.4, inside + edge_noise)[..., None]
-	image = image * (1 - shore_mud * 0.85) + color("mud") * shore_mud * 0.85
-	shore_wet = smoothstep(0.9, 0.0, inside + edge_noise * 0.3)[..., None]
-	image = image * (1 - shore_wet * 0.8) + color("mud_dark") * shore_wet * 0.8
+	# The land darkens and turns wet towards the island edge.
+	edge_noise = (fbm(size, 12, 2, rng) - 0.5) * 1.2
+	shore_mud = smoothstep(4.5, 0.2, inside + edge_noise)[..., None]
+	image = image * (1 - shore_mud * 0.8) + color("mud") * shore_mud * 0.8
+	shore_wet = smoothstep(1.2, 0.0, inside + edge_noise * 0.3)[..., None]
+	image = image * (1 - shore_wet * 0.75) + color("mud_dark") * shore_wet * 0.75
 
-	# Packed earth: trails and clearings with a darker trodden edge.
-	trod = np.minimum(path, clearing) + (fbm(size, 18, 2, rng) - 0.5) * 0.8
-	packed = smoothstep(0.15, -0.15, trod)[..., None]
-	edge = (smoothstep(0.55, 0.05, np.abs(trod)))[..., None] * 0.45
+	# Damp ground around mud: the mud edge fades into wet earth instead of sitting on top.
+	mud = room.layout.get("mud", [])
+	if mud:
+		mx, mz = world_grid(size // 4)
+		gap = np.full(mx.shape, np.inf, dtype=np.float32)
+		for x, z, radius in mud:
+			np.minimum(gap, np.hypot(mx - x, mz - z) - radius, out=gap)
+		gap = upsample(gap, size) + (fbm(size, 14, 2, rng) - 0.5) * 1.4
+		damp = smoothstep(2.6, -0.4, gap)[..., None] * 0.7
+		image = image * (1 - damp) + color("mud") * damp
+		soak = smoothstep(0.9, -0.6, gap)[..., None] * 0.6
+		image = image * (1 - soak) + color("mud_dark") * soak
+
+	# Trails and clearings: a worn, slightly paler ground that fades into the moss.
+	trod = np.minimum(path, clearing) + (fbm(size, 14, 3, rng) - 0.5) * 1.1
+	packed = smoothstep(0.35, -0.45, trod)[..., None]
+	worn = smoothstep(0.9, 0.2, np.abs(trod - 0.35))[..., None] * 0.35
+	image = image * (1 - worn) + color("packed_edge") * worn
 	tone = fbm(size, 9, 2, rng)[..., None]
 	packed_color = color("packed") * (1 - tone * 0.6) + color("packed_light") * tone * 0.6
+	# Moss creeps back into the trail in patches, so it reads as worn ground, not paving.
+	creep = smoothstep(0.45, 0.8, fbm(size, 10, 2, rng))[..., None] * 0.3
+	packed_color = packed_color * (1 - creep) + color("moss_light") * creep
 	image = image * (1 - packed) + packed_color * packed
-	image = image * (1 - edge) + color("packed_edge") * edge
+
+	# Brush grain: short strokes that lighten or darken whatever lies underneath.
+	image = image * brush_grain(size, rng)[..., None]
 
 	# Pond banks: wet mud ring, then the water itself.
 	bank_px = POND_BANK_METERS / REF_MPP * SUPERSAMPLE
@@ -618,6 +713,12 @@ def paint_ground(room, scenery):
 	algae = (smoothstep(0.58, 0.63, fbm(size, 9, 2, rng))
 		* smoothstep(40.0 * SUPERSAMPLE, 6.0 * SUPERSAMPLE, sd))[..., None] * 0.8
 	water_color = water_color * (1 - algae) + color("algae") * algae
+	shallows = smoothstep(17.0 * SUPERSAMPLE, 9.0 * SUPERSAMPLE, sd)[..., None]
+	water_color = water_color * (1 - shallows) + color("water_shallow") * shallows
+	rim = (smoothstep(4.0 * SUPERSAMPLE, 5.5 * SUPERSAMPLE, sd)
+		* smoothstep(10.0 * SUPERSAMPLE, 8.5 * SUPERSAMPLE, sd)
+		* smoothstep(0.38, 0.55, fbm(size, 24, 2, rng)))[..., None] * 0.55
+	water_color = water_color * (1 - rim) + color("water_rim") * rim
 	streak = value_noise(size, size, 22, 80, rng) * 0.55 + fbm(size, 4, 2, rng) * 0.45
 	sheen = (smoothstep(0.8, 0.84, streak) * smoothstep(8.0 * SUPERSAMPLE, 22.0 * SUPERSAMPLE, sd))
 	sheen = sheen[..., None] * 0.6
@@ -627,6 +728,15 @@ def paint_ground(room, scenery):
 	half = INK_WIDTH_PIXELS * SUPERSAMPLE * (0.55 + 0.9 * fbm(size, 30, 2, rng)) / 2
 	ink = np.clip(half - np.abs(sd - 1.0) + 0.5, 0.0, 1.0)[..., None]
 	image = image * (1 - ink) + color("ink") * ink
+
+	glow_color = np.array(ACCENT_COLOURS[room.layout["accents"]["colour"]][1], np.float32) / 255.0
+	world_x, world_z = world_grid(size // 4)
+	light = np.zeros(world_x.shape, dtype=np.float32)
+	for x, z, _, scale in scenery["accents"]:
+		reach = ACCENT_GLOW_METERS * scale
+		np.maximum(light, np.clip(1.0 - np.hypot(world_x - x, world_z - z) / reach, 0, 1), out=light)
+	light = (np.clip(upsample(light, size), 0, 1) ** 1.8)[..., None] * 0.34
+	image = image * (1 - light) + glow_color * light
 
 	base = Image.fromarray((np.clip(image, 0, 1) * 255).astype(np.uint8), mode="RGB")
 	land = (sd < -6 * SUPERSAMPLE) & (inside > 0.8)
@@ -648,7 +758,7 @@ def draw_details(base, land, path, rng):
 		return None
 
 	# Grass tufts in clusters, kept off the middle of the trail.
-	for _ in range(55):
+	for _ in range(34):
 		spot = free_spot()
 		if spot is None or path[spot[1], spot[0]] < 0.4:
 			continue
@@ -752,16 +862,18 @@ def scene_nodes(layout, scenery):
 		("WaterPlants", "Generated: flat lily pads, duckweed and lotus on ponds and swamp water."),
 		("SwampProps", "Generated: reeds (walk-through, cut for Misty Swamp Weed) and rotten stumps (blocking)."),
 		("Fireflies", "Firefly swarms from the layout JSON; they scatter when Foxy comes close."),
+		("Accents", "Generated: glowing mushroom clusters (no collision)."),
 	]:
 		lines += [f'[node name="{group}" type="Node3D" parent="."]', f'editor_description = "{note}"', ""]
 	for index, (x, z, variant, scale, contact) in enumerate(scenery["forest"], 1):
 		node(f"Tree{index:02d}", "Forest", f"tree_{variant}",
 			f"transform = {transform(x, SURFACE_Y, z, scale)}", f"water_contact = {contact}")
 	for index, (x, z, variant, scale, outside) in enumerate(scenery["backdrop"], 1):
-		dark = 1.0 - (1.0 - BACKDROP_DARKEST) * min(max(outside - 1.0, 0.0) / BACKDROP_DARK_METERS, 1.0)
+		far = min(max(outside - 1.0, 0.0) / BACKDROP_MIST_METERS, 1.0)
+		tint = tuple(1.0 - (1.0 - channel) * far for channel in BACKDROP_MIST)
 		node(f"Backdrop{index:02d}", "Backdrop", f"backdrop_{variant}",
 			f"transform = {transform(x, SURFACE_Y, z, scale)}",
-			f"modulate = Color({dark:.3f}, {dark:.3f}, {dark * 0.94:.3f}, 1)")
+			"modulate = Color(%.3f, %.3f, %.3f, 1)" % tint)
 	for index, (kind, x, z, rect, yaw, scale) in enumerate(scenery["water"], 1):
 		node(f"{kind.capitalize()}{index:02d}", "WaterPlants", kind,
 			f"transform = {transform(x, DECAL_Y + index * 0.0005, z, scale, yaw)}",
@@ -772,6 +884,12 @@ def scene_nodes(layout, scenery):
 	for index, (x, z, scale) in enumerate(scenery["stumps"], 1):
 		node(f"Stump{index:02d}", "SwampProps", "stump", f"transform = {transform(x, SURFACE_Y, z, scale)}",
 			f"water_contact = {WATER_DRY}")
+	row = ACCENT_COLOURS[layout["accents"]["colour"]][0]
+	for index, (x, z, shape, scale) in enumerate(scenery["accents"], 1):
+		node(f"Glow{index:02d}", "Accents", "glow_mushrooms",
+			f"transform = {transform(x, SURFACE_Y, z, scale)}",
+			"region_rect = Rect2(%d, %d, %d, %d)" % (shape * ACCENT_CELL, row * ACCENT_CELL,
+				ACCENT_CELL, ACCENT_CELL))
 	theme = THEMES[layout.get("theme", "dao_dam")]
 	for index, (x, z, *kind) in enumerate(layout["fireflies"], 1):
 		glow = theme.get("spore_glow", theme["glow"]) if kind else theme["glow"]
@@ -910,6 +1028,7 @@ def main(layout_path, preview):
 		len(scenery["forest"]), len(scenery["backdrop"]), len(scenery["water"]),
 		len(scenery["reeds"]), len(scenery["stumps"]), len(layout["fireflies"])))
 	print("shore_rect Vector4(%.5f, %.5f, %.5f, %.5f)" % shore_rect)
+	print(f"glow mushrooms {len(scenery['accents'])}")
 	if preview:
 		overlay = ground.convert("RGB")
 		draw = ImageDraw.Draw(overlay)

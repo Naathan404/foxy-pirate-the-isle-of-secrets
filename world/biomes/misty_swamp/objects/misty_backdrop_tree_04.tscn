@@ -13,7 +13,7 @@ shader_parameter/wind_amplitude = 0.0
 shader_parameter/gust_strength = 0.0
 shader_parameter/water_line = 0.1163
 shader_parameter/water_root_line = 0.0295
-shader_parameter/water_tint = Color(0.15, 0.17, 0.1, 1)
+shader_parameter/water_tint = Color(0.16, 0.27, 0.27, 1)
 
 [node name="MistyBackdropTree04" type="Sprite3D"]
 editor_description = "Scenery-only melaleuca for the swamp water outside the walkable island: no script, physics, wind or ground shadow. The material sinks the base into the swamp water (water_line) and lets the room darken far trees through modulate. Do not place it where Foxy can walk."

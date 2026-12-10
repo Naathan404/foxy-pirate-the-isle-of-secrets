@@ -25,6 +25,7 @@ static var _icon_bounds: Dictionary[Texture2D, Rect2i] = {}
 ## A note pickup unlocks this entry instead of taking an inventory slot.
 @export var note: MonsterNote
 @export_range(1, 999, 1) var quantity: int = 1
+@export_range(0.2, 8.0, 0.1, "suffix:m") var common_loot_radius_meters: float = 5.0
 
 ## Longest visible side of every loot icon, independent of resolution and transparent padding.
 @export_range(0.5, 3.0, 0.05, "suffix:m") var icon_size_meters: float = 1.2
@@ -98,6 +99,8 @@ func _ready() -> void:
 	if idle_animation_enabled:
 		_rest_position.y += float_height
 	_scatter.landed.connect(_on_scatter_landed)
+	if _uses_common_loot_radius():
+		_attraction.set_attraction_radius(common_loot_radius_meters)
 	_attraction.configure(_can_attract)
 	_attraction.attraction_started.connect(_on_attraction_started)
 	_attraction.attraction_cancelled.connect(_on_attraction_cancelled)
@@ -105,6 +108,12 @@ func _ready() -> void:
 	_attraction.completed.connect(queue_free)
 	_start_idle_animation()
 	_attraction.set_enabled(true)
+
+
+func _uses_common_loot_radius() -> bool:
+	if item == null or note != null or item.opens_note or is_special_reward():
+		return false
+	return item.type in [GlobalConstants.ItemType.MATERIAL, GlobalConstants.ItemType.CONSUMABLE]
 
 
 func _configure_icon_size() -> void:

@@ -71,6 +71,7 @@ approach_leap_duration_seconds = 0.52
 approach_leap_height = 1.25
 approach_leap_cooldown_seconds = 1.25
 approach_leap_chance = 0.9
+evade_damage_threshold_hp = 5.0
 max_active_clouds = 4
 data = ExtResource("3_data")
 
