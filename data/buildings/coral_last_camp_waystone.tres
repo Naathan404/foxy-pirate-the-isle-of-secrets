@@ -1,13 +1,10 @@
-[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3 uid="uid://c4q6c7i5hjcl7"]
 
-[ext_resource type="Script" path="res://gameplay/buildings/building_definition.gd" id="building"]
-[ext_resource type="Script" path="res://gameplay/inventory/base_item.gd" id="base_item"]
-[ext_resource type="Resource" path="res://data/items/materials/hermit_shell.tres" id="hermit_shell"]
-[ext_resource type="Resource" path="res://data/items/materials/crab_claw.tres" id="crab_claw"]
-[ext_resource type="Resource" path="res://data/items/materials/gunpowder_bag.tres" id="gunpowder_bag"]
-[ext_resource type="Resource" path="res://data/items/materials/skeleton_bone.tres" id="skeleton_bone"]
-[ext_resource type="Resource" path="res://data/items/materials/eternal_ice.tres" id="eternal_ice"]
-[ext_resource type="Resource" path="res://data/items/materials/snowflake.tres" id="snowflake"]
+[ext_resource type="Script" uid="uid://ctgfs8oma6tdq" path="res://gameplay/inventory/base_item.gd" id="base_item"]
+[ext_resource type="Script" uid="uid://m5exxsub7qum" path="res://gameplay/buildings/building_definition.gd" id="building"]
+[ext_resource type="Resource" uid="uid://cwsiey2oila6t" path="res://data/items/materials/curse_stone.tres" id="curse_stone"]
+[ext_resource type="Resource" path="res://data/items/materials/fiber.tres" id="fiber"]
+[ext_resource type="Resource" uid="uid://b6yc1p7wcjts" path="res://data/items/materials/wood_log.tres" id="wood_log"]
 
 [resource]
 script = ExtResource("building")
@@ -15,11 +12,8 @@ flag = &"built.coral_last_camp_waystone"
 title = "Last Camp"
 benefit = "Travel from this waystone to Castaway Cove."
 materials = Dictionary[ExtResource("base_item"), int]({
-ExtResource("hermit_shell"): 5,
-ExtResource("crab_claw"): 5,
-ExtResource("gunpowder_bag"): 5,
-ExtResource("skeleton_bone"): 10,
-ExtResource("eternal_ice"): 12,
-ExtResource("snowflake"): 12
+ExtResource("wood_log"): 10,
+ExtResource("fiber"): 20,
+ExtResource("curse_stone"): 5
 })
 travel_scene = "res://world/biomes/coral_valley/map/room_07.tscn"

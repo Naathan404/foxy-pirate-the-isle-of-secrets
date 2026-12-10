@@ -134,6 +134,7 @@ func _build_context(activation: CharmActivationContext) -> AttackContext:
 	result.team = actor.team
 	result.attack_id = Time.get_ticks_usec()
 	result.action = definition.charm_id
+	result.charm_cast_id = _current_cast_id()
 	result.origin = actor.global_position
 	result.direction = (
 		activation.direction.normalized()

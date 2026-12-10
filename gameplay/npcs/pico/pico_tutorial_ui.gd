@@ -111,21 +111,28 @@ func _notification(what: int) -> void:
 		return
 	_render_objective()
 	if talking:
+		var line_finished := _letters >= _body.get_total_character_count()
 		var text := _format_input_hints(_lines[_line_index])
 		_body.text = FLOATING_WAVE % text if _floating else text
 		_spoken_text = _body.get_parsed_text()
-		_body.visible_characters = int(_letters)
+		if line_finished:
+			_letters = _body.get_total_character_count()
+			_body.visible_characters = -1
+		else:
+			_body.visible_characters = int(_letters)
 
 
 func _process(delta: float) -> void:
 	_update_objective(delta)
 	if talking:
-		_letters += delta * TYPE_SPEED
-		_body.visible_characters = int(_letters)
-		if _speech_active:
+		var total_characters := _body.get_total_character_count()
+		if _letters < total_characters:
+			_letters = minf(_letters + delta * TYPE_SPEED, total_characters)
+			_body.visible_characters = int(_letters)
 			_typing_sound.reveal(_spoken_text, _body.visible_characters)
-		_set_speech_active(_letters < _body.get_total_character_count())
-		_continue_hint.visible = _letters >= _body.get_total_character_count()
+		var line_finished := _letters >= total_characters
+		_set_speech_active(not line_finished)
+		_continue_hint.visible = line_finished
 	elif _reminder_speech_seconds > 0.0:
 		_reminder_speech_seconds = maxf(0.0, _reminder_speech_seconds - delta)
 		_set_speech_active(_reminder_speech_seconds > 0.0)
@@ -161,6 +168,7 @@ func _input(event: InputEvent) -> void:
 	else:
 		_restrict_player(false)
 		talking = false
+		_typing_sound.stop()
 		_set_speech_active(false)
 		_dialogue.hide()
 		_floating_body.hide()
@@ -265,7 +273,7 @@ func remind(text: String) -> void:
 	_reminder_speech_seconds = _reminder.get_total_character_count() / TYPE_SPEED
 	_set_speech_active(not text.is_empty())
 	if not talking and not text.is_empty():
-		_audio.play_pico_line(self)
+		_audio.play_pico_reminder(self)
 
 
 ## Counter line for the tracker, ticked and green once `held` reaches `needed`.
@@ -318,13 +326,16 @@ func _is_watched_node_covered() -> bool:
 func _show_line() -> void:
 	_audio.stop_dialogue_cue(self)
 	_typing_sound.restart()
-	_speaker.text = "DIALOGUE_NAME_PICO" if _is_pico_line() else "DIALOGUE_NAME_FOXY"
+	var is_pico := _is_pico_line()
+	_speaker.text = "DIALOGUE_NAME_PICO" if is_pico else "DIALOGUE_NAME_FOXY"
 	var text := _format_input_hints(_lines[_line_index])
 	_body.text = FLOATING_WAVE % text if _floating else text
 	_spoken_text = _body.get_parsed_text()
 	_letters = 0.0
 	_body.visible_characters = 0
 	_continue_hint.hide()
+	if is_pico and not _spoken_text.strip_edges().is_empty():
+		_audio.play_pico_line(self)
 	_set_speech_active(true)
 
 

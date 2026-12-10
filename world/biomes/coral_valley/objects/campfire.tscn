@@ -15,6 +15,7 @@ radius = 1.0
 [node name="Campfire" unique_id=650902508 node_paths=PackedStringArray("visual_root", "fragment_source") instance=ExtResource("1_base")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
 max_hp = 100000.0
+tide_grapple_anchor = true
 visual_root = NodePath("Visual/Sprite3D")
 hit_scale = 1.15
 swingable = false

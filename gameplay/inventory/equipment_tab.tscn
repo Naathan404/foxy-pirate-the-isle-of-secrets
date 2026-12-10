@@ -1,5 +1,0 @@
-[gd_scene format=3 uid="uid://bg05mtgp1opgg"]
-
-[ext_resource type="PackedScene" path="res://gameplay/inventory/menu/weapons_tab.tscn" id="1"]
-
-[node name="Equipment" instance=ExtResource("1")]

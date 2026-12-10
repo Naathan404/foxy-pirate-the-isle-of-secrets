@@ -108,4 +108,5 @@ material_count = 2
 [resource]
 script = ExtResource("pool")
 quests = Array[ExtResource("quest")]([SubResource("shore_patrol"), SubResource("pinching_tide"), SubResource("powder_watch"), SubResource("bone_tide"), SubResource("coral_cuttings"), SubResource("galley_stores"), SubResource("shell_soundings"), SubResource("dry_powder")])
+repair_gold = 75
 repair_item = ExtResource("curse_stone")

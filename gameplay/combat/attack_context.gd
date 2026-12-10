@@ -15,6 +15,8 @@ var actor: Node3D
 var team: int = Teams.NONE
 var attack_id: int = 0
 var action: StringName = &"normal"
+## Same non-zero number on every hit of one Charm use, 0 for anything else (see CharmEffect).
+var charm_cast_id: int = 0
 
 # vị trí bắt đầu đòn đánh trong thế giời
 var origin: Vector3
@@ -57,6 +59,7 @@ func create_damage_context() -> DamageContext:
 	damage.critical_damage_multiplier = critical_damage_multiplier
 	damage.stagger_damage = stagger_damage
 	damage.tag = action
+	damage.charm_cast_id = charm_cast_id
 	if weapon != null and weapon.definition != null:
 		damage.weapon_id = weapon.definition.weapon_id
 	damage.weapon_category = weapon_category

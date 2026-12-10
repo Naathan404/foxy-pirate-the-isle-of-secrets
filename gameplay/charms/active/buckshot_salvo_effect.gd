@@ -96,6 +96,7 @@ func _fire() -> void:
 		execution.context.team = actor.get("team")
 		execution.context.attack_id = Time.get_ticks_usec() + index
 		execution.context.action = definition.charm_id
+		execution.context.charm_cast_id = _current_cast_id()
 		execution.context.origin = actor.global_position
 		execution.context.direction = direction
 		execution.context.damage_hp = (
