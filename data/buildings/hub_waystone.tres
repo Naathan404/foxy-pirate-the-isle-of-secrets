@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3 uid="uid://c64ncj5msxopo"]
 
-[ext_resource type="Script" path="res://gameplay/buildings/building_definition.gd" id="building"]
+[ext_resource type="Script" uid="uid://ctgfs8oma6tdq" path="res://gameplay/inventory/base_item.gd" id="1_mx7kj"]
+[ext_resource type="Script" uid="uid://m5exxsub7qum" path="res://gameplay/buildings/building_definition.gd" id="building"]
 
 [resource]
 script = ExtResource("building")
