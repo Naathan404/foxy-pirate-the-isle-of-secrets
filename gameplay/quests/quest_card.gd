@@ -23,6 +23,7 @@ func _ready() -> void:
 	_action.pressed.connect(_audio.play_menu_cue.bind(_audio.MenuCue.CONFIRM))
 	_action.pressed.connect(action_requested.emit)
 	_audio.bind_menu_focus(_action)
+	_audio.bind_blocked_press(_action)
 	InventoryHoverFeedback.attach(_action)
 
 

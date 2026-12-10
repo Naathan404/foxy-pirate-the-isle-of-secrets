@@ -54,9 +54,11 @@ var _choosing: bool = false
 
 
 func _ready() -> void:
+	var audio := get_node("/root/AudioManager")
 	for index in range(_cards.size()):
 		var button := _choose_button(_cards[index])
 		button.pressed.connect(_on_choose.bind(index))
+		audio.bind_menu_focus(button)
 		InventoryHoverFeedback.attach(button)
 	hide()
 

@@ -9,6 +9,7 @@ const SWAMP_DIRECTORY := "res://world/biomes/swamp/map/"
 const LAVA_DIRECTORY := "res://world/biomes/lava/map/"
 const ICE_DIRECTORY := "res://world/biomes/ice/map/"
 const HUB_DIRECTORY := "res://world/biomes/hub/map/"
+const COVE_SCENE := HUB_DIRECTORY + "castaway_cove.tscn"
 const TUTORIAL_DIRECTORY := "res://world/biomes/tutorial/"
 const MENU_MUSIC: AudioStream = preload("res://assets/audio/music/title_menu.ogg")
 const CORAL_TRACKS: Array[AudioStream] = [
@@ -27,12 +28,16 @@ const HUB_MUSIC: AudioStream = preload("res://assets/audio/music/castaway_cove.o
 const CORAL_AMBIENCE: AudioStream = preload("res://assets/audio/ambience/coral_valley.ogg")
 const SWAMP_AMBIENCE: AudioStream = preload("res://assets/audio/ambience/misty_swamp.ogg")
 const HUB_AMBIENCE: AudioStream = preload("res://assets/audio/ambience/castaway_wind.ogg")
+const GULL_SOUND: AudioStream = preload("res://assets/audio/ambience/coastal_gulls.wav")
 const FADE_SECONDS := 0.85
 const BOSS_SILENCE_FADE_SECONDS := 0.35
 const MUSIC_GAIN := 0.13
 const BOSS_GAIN := 0.17
 const TEMPEST_GAIN := 0.20
 const AMBIENCE_GAIN := 0.20
+const GULL_VOLUME_DB := -18.0
+const GULL_MIN_INTERVAL_SECONDS := 45.0
+const GULL_MAX_INTERVAL_SECONDS := 85.0
 const CORAL_BREAK_MIN_SECONDS := 18.0
 const CORAL_BREAK_MAX_SECONDS := 32.0
 
@@ -45,6 +50,9 @@ var _is_coral := false
 var _coral_track: AudioStream
 var _next_coral_index := 0
 var _coral_break_seconds := 0.0
+var _gull_player: AudioStreamPlayer
+var _gulls_enabled := false
+var _gull_seconds := 0.0
 
 
 func _ready() -> void:
@@ -53,12 +61,23 @@ func _ready() -> void:
 		player.finished.connect(_on_music_finished.bind(player))
 		_music.append(player)
 		_ambience.append(_make_player("Ambience%d" % index, &"Ambience"))
+	_gull_player = _make_player("CoastalGulls", &"Ambience")
+	_gull_player.stream = GULL_SOUND
+	_gull_player.volume_db = GULL_VOLUME_DB
 	get_tree().scene_changed.connect(_on_scene_changed)
 	_on_scene_changed.call_deferred()
 
 
 func _process(delta: float) -> void:
-	if _coral_break_seconds <= 0.0 or get_tree().paused:
+	if get_tree().paused:
+		return
+	if _gulls_enabled:
+		_gull_seconds -= delta
+		if _gull_seconds <= 0.0:
+			_gull_player.pitch_scale = randf_range(0.96, 1.04)
+			_gull_player.play()
+			_gull_seconds = randf_range(GULL_MIN_INTERVAL_SECONDS, GULL_MAX_INTERVAL_SECONDS)
+	if _coral_break_seconds <= 0.0:
 		return
 	_coral_break_seconds -= delta
 	if _coral_break_seconds <= 0.0 and _is_coral and _boss_music == BossMusic.EXPLORATION:
@@ -73,7 +92,8 @@ func set_boss_music(room: Node, mode: BossMusic) -> void:
 	_coral_track = null
 	_coral_break_seconds = (
 		randf_range(CORAL_BREAK_MIN_SECONDS, CORAL_BREAK_MAX_SECONDS)
-		if mode == BossMusic.EXPLORATION else 0.0
+		if mode == BossMusic.EXPLORATION
+		else 0.0
 	)
 	_sync_tracks(room.scene_file_path)
 
@@ -132,6 +152,12 @@ func _sync_tracks(path: String) -> void:
 		music = TUTORIAL_MUSIC
 	_music_fade = _set_track(_music, music, music_gain, music_fade_seconds, _music_fade)
 	_ambience_fade = _set_track(_ambience, ambience, AMBIENCE_GAIN, FADE_SECONDS, _ambience_fade)
+	var gulls_enabled := path == COVE_SCENE or (_is_coral and _boss_music == BossMusic.EXPLORATION)
+	if gulls_enabled == _gulls_enabled:
+		return
+	_gulls_enabled = gulls_enabled
+	_gull_player.stop()
+	_gull_seconds = randf_range(GULL_MIN_INTERVAL_SECONDS, GULL_MAX_INTERVAL_SECONDS)
 
 
 func _start_coral_track() -> void:

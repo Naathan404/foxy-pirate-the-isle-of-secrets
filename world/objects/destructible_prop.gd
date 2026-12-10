@@ -22,7 +22,7 @@ const HIT_SOUNDS: Array[AudioStream] = [
 	null,
 	preload("res://assets/audio/world/foliage_hit.wav"),
 	preload("res://assets/audio/world/wood_hit.wav"),
-	preload("res://assets/audio/world/stone_hit.wav"),
+	preload("res://assets/audio/world/prop_stone_hit.wav"),
 	preload("res://assets/audio/world/coral_hit.wav"),
 	preload("res://assets/audio/world/metal_hit.wav"),
 ]
@@ -30,12 +30,12 @@ const BREAK_SOUNDS: Array[AudioStream] = [
 	null,
 	preload("res://assets/audio/world/foliage_break.wav"),
 	preload("res://assets/audio/world/wood_break.wav"),
-	preload("res://assets/audio/world/stone_break.wav"),
+	preload("res://assets/audio/world/prop_stone_break.wav"),
 	preload("res://assets/audio/world/coral_break.wav"),
 	preload("res://assets/audio/world/metal_break.wav"),
 ]
-const MATERIAL_HIT_VOLUME_DB := -19.0
-const MATERIAL_BREAK_VOLUME_DB := -12.0
+const MATERIAL_HIT_VOLUME_DB := -10.0
+const MATERIAL_BREAK_VOLUME_DB := -5.0
 
 @export_group("Durability")
 @export_range(0.01, 100000.0, 0.01) var max_hp: float = 1.0

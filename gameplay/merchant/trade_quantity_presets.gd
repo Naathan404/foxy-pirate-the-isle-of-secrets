@@ -54,6 +54,7 @@ func _make_button(text: String) -> Button:
 		for state in BUTTON_STATES:
 			button.add_theme_stylebox_override(state, button_template.get_theme_stylebox(state))
 	add_child(button)
+	get_node("/root/AudioManager").bind_blocked_press(button)
 	var feedback := InventoryHoverFeedback.attach(button, null, 1.04)
 	feedback.release_scale = 1.06
 	return button
