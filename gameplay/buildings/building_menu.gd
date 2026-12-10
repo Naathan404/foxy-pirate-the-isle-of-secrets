@@ -55,18 +55,20 @@ func present(
 		_costs.remove_child(row)
 		row.queue_free()
 	if not restored:
-		if building.gold_cost > 0:
+		var gold := building.repair_gold(session)
+		if gold > 0:
 			_add_cost(
 				TEXT.text("GAME_TEXT_0401"),
 				session.gold_wallet.get_balance(),
-				building.gold_cost,
+				gold,
 				UI_ICONS.GOLD_COIN
 			)
-		for item: BaseItem in building.materials:
+		var cost := building.repair_materials(session)
+		for item: BaseItem in cost:
 			_add_cost(
 				TEXT.text(item.display_name),
 				session.inventory.count_item(item.item_id),
-				building.materials[item],
+				cost[item],
 				item.icon
 			)
 	_repair.visible = not restored
