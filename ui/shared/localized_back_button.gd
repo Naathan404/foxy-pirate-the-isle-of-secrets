@@ -3,9 +3,8 @@ extends Button
 
 const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
 const BODY_FONT := preload("res://dialog/ui/dialogue_body_font.tres")
-const FONT_SIZE := 18
-
 @export_range(16, 48, 1) var key_icon_width_pixels := 24
+@export_range(16, 48, 1) var localized_font_size := 18
 
 @onready var _art: TextureRect = $BackArt
 
@@ -31,7 +30,7 @@ func _refresh() -> void:
 	)
 	if vietnamese:
 		add_theme_font_override(&"font", BODY_FONT)
-		add_theme_font_size_override(&"font_size", FONT_SIZE)
+		add_theme_font_size_override(&"font_size", localized_font_size)
 		add_theme_constant_override(&"icon_max_width", key_icon_width_pixels)
 	else:
 		remove_theme_font_override(&"font")
