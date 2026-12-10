@@ -177,3 +177,7 @@ Các mẫu sau dùng credit **f(t) SHOW sound library, tạo bằng ElevenLabs q
 
 `ambience/coastal_gulls.wav` được cắt và lọc từ bản thu public domain của
 avphillips. [Gull 2 – Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gull_2.ogg)
+
+`ambience/wreckwake_rain.ogg` phối lớp nền đã lọc của asset cũ với bản thu giọt mưa
+rơi vào vũng nước, sau đó cân âm lượng và nối chồng một giây để phát lặp.
+[Rain on Puddle của Joseph SARDIN, CC0](https://bigsoundbank.com/rain-on-puddle-s1290.html)
