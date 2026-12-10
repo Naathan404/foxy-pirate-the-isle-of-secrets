@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://cg0qawhy0ntwf" path="res://assets/ui/HUD_Fox/Weapons/Stat_Weapon_Log.png" id="panel"]
 [ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Journey/health_icon.svg" id="health_icon"]
 [ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Journey/attack_icon.svg" id="attack_icon"]
+[ext_resource type="PackedScene" path="res://gameplay/inventory/menu/journal_reader_badge.tscn" id="reader_badge"]
 
 [sub_resource type="Gradient" id="fade_gradient"]
 offsets = PackedFloat32Array(0, 0.85, 1)
@@ -235,13 +236,22 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
+[node name="ReaderBadge" parent="." instance=ExtResource("reader_badge")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 1028.0
+offset_top = 512.0
+offset_right = 1066.0
+offset_bottom = 550.0
+
 [node name="Pager" type="HBoxContainer" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 914.0
-offset_top = 540.0
+offset_top = 548.0
 offset_right = 1190.0
-offset_bottom = 584.0
+offset_bottom = 592.0
 mouse_filter = 2
 theme_override_constants/separation = 10
 

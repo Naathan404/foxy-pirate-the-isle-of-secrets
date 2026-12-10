@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" uid="uid://dldq3as5whn6v" path="res://gameplay/inventory/notes_tab.tscn" id="19_journey"]
 [ext_resource type="Shader" uid="uid://bml4o602pp17d" path="res://gameplay/inventory/menu/ink_reveal.gdshader" id="20_ink"]
 [ext_resource type="PackedScene" uid="uid://cin7mqs5w1bdp" path="res://gameplay/inventory/menu/gold_purse.tscn" id="21_purse"]
+[ext_resource type="PackedScene" path="res://gameplay/inventory/menu/menu_embers.tscn" id="22_embers"]
 
 [ext_resource type="Script" path="res://gameplay/inventory/menu/voyage_log_tab.gd" id="30_voyage"]
 
@@ -48,21 +49,6 @@ shader_parameter/softness = 0.06
 shader_parameter/noise_strength = 0.35
 shader_parameter/aspect = 1.7778
 shader_parameter/from_left = false
-
-[sub_resource type="Gradient" id="ember_shape"]
-colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
-
-[sub_resource type="GradientTexture2D" id="ember_texture"]
-gradient = SubResource("ember_shape")
-width = 32
-height = 32
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(1, 0.5)
-
-[sub_resource type="Gradient" id="ember_fade"]
-offsets = PackedFloat32Array(0, 0.2, 0.7, 1)
-colors = PackedColorArray(1, 0.55, 0.45, 0, 1, 0.55, 0.45, 0.55, 1, 0.85, 0.72, 0.35, 1, 0.85, 0.72, 0)
 
 [sub_resource type="AtlasTexture" id="tab_line"]
 atlas = ExtResource("14_lines")
@@ -125,24 +111,9 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Embers" type="CPUParticles2D" parent="Root/Frame" unique_id=1778055364]
+[node name="Embers" parent="Root/Frame" unique_id=1778055364 instance=ExtResource("22_embers")]
 unique_name_in_owner = true
 position = Vector2(640, 740)
-emitting = false
-amount = 40
-texture = SubResource("ember_texture")
-lifetime = 9.0
-preprocess = 6.0
-emission_shape = 3
-emission_rect_extents = Vector2(660, 12)
-direction = Vector2(0, -1)
-spread = 22.0
-gravity = Vector2(0, -6)
-initial_velocity_min = 18.0
-initial_velocity_max = 46.0
-scale_amount_min = 0.15
-scale_amount_max = 0.45
-color_ramp = SubResource("ember_fade")
 
 [node name="Pages" type="Control" parent="Root/Frame" unique_id=1623607418]
 layout_mode = 1
@@ -292,12 +263,16 @@ stretch_mode = 5
 
 [node name="BackButton" type="Button" parent="Root/Frame" unique_id=564098843]
 script = ExtResource("localized_back")
+font_size = 24
+key_icon_width_pixels = 34
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 1160.0
-offset_top = 660.0
+offset_left = 1140.0
+offset_top = 656.0
 offset_right = 1258.0
 offset_bottom = 696.0
+grow_horizontal = 0
+grow_vertical = 0
 mouse_default_cursor_shape = 2
 
 [node name="BackArt" type="TextureRect" parent="Root/Frame/BackButton" unique_id=1908863019]

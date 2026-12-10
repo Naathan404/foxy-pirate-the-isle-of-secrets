@@ -41,13 +41,36 @@ Boss). Nhiều entry mở cùng lúc hiện lần lượt. Thời gian và chuy�
 Timing, Motion của scene. Nền `assets/ui/HUD_Fox/Journey/Knowledge_Toast_Paper.png` được tạo
 từ `Weapon Skill_Log.png` (bỏ đường kẻ đáy); các hoa văn và icon còn lại là asset sẵn có.
 
+### Kính lúp và popup đọc toàn trang
+
+Mỗi trang đã mở khóa có huy hiệu kính lúp (`gameplay/inventory/menu/journal_reader_badge.tscn`)
+nằm giữa đường kẻ trang trí, ngay trên hàng `< Mục x / y >`. Chỉ bấm chuột vào kính lúp mới mở
+`JournalReader` (`journal_reader.tscn`). Popup phủ cả Inventory, dùng cùng nền, đốm lửa
+(`menu_embers.tscn`, dùng chung với Inventory) và nhắc phím Esc. Trong popup chỉ cuộn được
+(con lăn hoặc thanh cuộn). Esc (`ui_cancel`) đóng popup, còn Inventory vẫn mở. Popup chặn mọi
+phím và nút tay cầm khác (Tab, PageUp/PageDown, phím điều hướng). Bấm ra ngoài trang giấy hoặc
+vào nhắc phím Esc cũng không có tác dụng. Popup là `CanvasLayer` cao hơn menu chứa nó một lớp.
+Khi tab Journey bị ẩn, tab tự đóng popup.
+
+Bố cục: trang quái và boss đặt chân dung, tên, phân loại, máu, sát thương, mô tả, hành vi, mẹo
+và chiến lợi phẩm ở cột trái, còn Câu chuyện ở cột phải. Trang đồng hành và bùa đặt kỷ vật ở cột
+trái (bùa thêm Dấu ấn), nội dung ghi chép ở cột phải. Hai cột cuộn riêng. `JournalPageText`
+dựng tiêu đề, đoạn văn, thẻ mẹo và chiến lợi phẩm cho cả trang nhỏ lẫn popup.
+
+Trang mới: `NoteProgress.discover()` đánh dấu trang là chưa đọc. Kính lúp của trang đó phát
+sáng bằng shader hào quang của thanh Chaos (`chaos_halo.gdshader`, đổi màu theo icon trong
+material của scene) và phóng to thu nhỏ theo nhịp, cho đến khi người chơi mở popup của trang
+lần đầu (`NoteProgress.mark_read()`). Khôi phục save và `set_unlocked()` không đánh dấu chưa
+đọc. Danh sách được lưu trong `monster_notes.save` và section `notes` của save slot (khóa
+`unread`). Save cũ không có khóa này được coi là không có trang mới.
+
 ## Boss Diary và phần thưởng khi hạ boss
 
 `data/items/quest/boss_diary.tres` là item hiển thị cho các entry có layout `BOSS`, dùng icon Boss Diary. Khi tạo `MonsterNote` cho boss, nhập cốt truyện ở trường `Story`; nội dung xuất hiện trong mục **The Story** ở trang boss. Các trường mô tả, hành vi và chiến thuật vẫn có thể dùng như trước.
 
 Bốn entry đã được tạo sẵn và thêm vào tab Journey: `data/notes/diary_ember.tres`, `diary_tide.tres`, `diary_flora.tres` và `diary_gale.tres`. Mỗi entry đang khóa mặc định và liên kết với item `data/items/quest/diary_<vùng>.tres` có tên riêng cho popup, cùng icon Boss Diary. Cập nhật chân dung, tên boss, cốt truyện và thông tin chiến đấu khi nội dung được quyết định. Để đổi item hiển thị cho entry, chỉnh trường `Pickup Item`; để trống thì dùng Note hoặc Boss Diary mặc định theo layout. Item tùy chọn phải bật `Opens Note` để không bị nhặt nhầm như vật phẩm thường khi thiếu entry.
 
-`diary_tide.tres` là trang của Captain Blubberbeard (item hiển thị "Blubberbeard's Diary"): chân dung, tiểu sử theo lore trong `gameplay/bosses/blubberbeard/README.md`, ghi chú chiến đấu và mẹo. Sửa chiêu thức theo phase thì cập nhật cả trang này.
+`diary_tide.tres` là trang của Captain Blubberbeard (item hiển thị "Blubberbeard's Diary"): chân dung, tiểu sử theo lore trong `gameplay/bosses/blubberbeard/README.md`, ghi chú chiến đấu và mẹo. Sửa chiêu thức theo phase thì cập nhật cả trang này. Bốn mục dùng khóa dịch `BOSS_NOTE_BLUBBERBEARD_DESCRIPTION`, `_BEHAVIOR`, `_STRATEGY` và `_STORY`. Mục Câu chuyện là bốn trang nhật ký của hắn (Narrative Context §6.1); giữ dấu `---` giữa các trang như nhật ký NPC.
 
 Boss Diary rơi từ rương thưởng boss: thêm entry vào mảng `Reward Notes` của
 `BossRewardChest` (Blubberbeard: `gameplay/bosses/blubberbeard/reward_chest.tscn` với

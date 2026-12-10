@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://chms805kbum41" path="res://assets/ui/HUD_Fox/Inventory/All_Icon_Inven.png" id="all_icon"]
 [ext_resource type="PackedScene" path="res://gameplay/inventory/menu/journal_detail.tscn" id="detail"]
+[ext_resource type="PackedScene" path="res://gameplay/inventory/menu/journal_reader.tscn" id="reader"]
 [ext_resource type="Resource" uid="uid://bnc1yqv6r37yh" path="res://data/notes/barrel.tres" id="barrel"]
 [ext_resource type="Texture2D" uid="uid://h4ki2j6g7cni" path="res://assets/ui/HUD_Fox/Journey/Boss_Icon.png" id="boss_icon"]
 [ext_resource type="PackedScene" path="res://gameplay/inventory/menu/filter_chip.tscn" id="chip"]
@@ -257,3 +258,6 @@ autowrap_mode = 3
 [node name="Detail" parent="." instance=ExtResource("detail")]
 unique_name_in_owner = true
 layout_mode = 1
+
+[node name="Reader" parent="." instance=ExtResource("reader")]
+unique_name_in_owner = true

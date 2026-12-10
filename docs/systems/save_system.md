@@ -62,7 +62,7 @@ safe location của Charm, metadata, tên scene hay tên node không cấp quy�
 | Cờ cốt truyện và công trình | `GameManager.story_flags` | danh sách cờ, gồm ID `built.*` của công trình đã sửa |
 | Boss đã hạ | `GameManager.boss_encounters` | boss đã chết, rương đã mở, vị trí rương, phần thưởng chưa nhặt (`item_id`) |
 | Silas | `SilasProgress` | đã gặp, đã mua cung |
-| Monster Notes | `NoteProgress` | trạng thái mở theo `note_id` |
+| Monster Notes | `NoteProgress` | trạng thái mở theo `note_id`, danh sách trang chưa đọc (`unread`) |
 | Phòng | `GameManager.room_states` | `world.rooms`: seed của chu kỳ và đối tượng giữ vĩnh viễn (rương đã mở) theo scene + NodePath; lửa trại đã lưu cũng là điểm hồi sinh |
 
 Thạch bàn dùng bốn cờ `stone_table.ember`, `stone_table.tide`, `stone_table.flora`,

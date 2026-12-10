@@ -3,6 +3,9 @@ extends Button
 
 const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
 const BODY_FONT := preload("res://dialog/ui/dialogue_body_font.tres")
+
+## Size of the Vietnamese label. The English art fills the button, so size that one with the rect.
+@export_range(14, 40, 1) var font_size := 18
 @export_range(16, 48, 1) var key_icon_width_pixels := 24
 @export_range(16, 48, 1) var localized_font_size := 18
 
@@ -30,6 +33,7 @@ func _refresh() -> void:
 	)
 	if vietnamese:
 		add_theme_font_override(&"font", BODY_FONT)
+		add_theme_font_size_override(&"font_size", font_size)
 		add_theme_font_size_override(&"font_size", localized_font_size)
 		add_theme_constant_override(&"icon_max_width", key_icon_width_pixels)
 	else:
