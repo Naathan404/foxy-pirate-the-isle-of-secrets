@@ -19,6 +19,13 @@ uniform float horizontal_uv_direction = 1.0;
 uniform float vertical_uv_direction = 1.0;
 uniform vec4 flash_color : source_color = vec4(1.0, 0.97, 0.9, 1.0);
 uniform float flash_strength : hint_range(0.0, 1.0) = 0.0;
+// Water around the base: height of the water surface as a fraction of the frame, measured
+// from its bottom edge. 0 keeps the prop dry. Below the line the sprite takes the water colour
+// and the deepest part is cut away, so roots sink into the pond instead of standing on it.
+uniform float water_line = 0.0;
+uniform float water_root_line = 0.0;
+uniform vec4 water_tint : source_color = vec4(0.16, 0.2, 0.13, 1.0);
+uniform vec4 water_edge_color : source_color = vec4(0.42, 0.5, 0.38, 1.0);
 #ifdef SCENERY_FADE
 uniform float scenery_opacity : hint_range(0.0, 1.0) = 1.0;
 #endif
@@ -72,6 +79,21 @@ void fragment() {
 	vec4 texel = texture(sprite_texture, sample_uv);
 	ALBEDO = mix(texel.rgb * COLOR.rgb, flash_color.rgb, flash_strength * flash_color.a);
 	ALPHA = texel.a * COLOR.a;
+	if (water_line > 0.0) {
+		// A slow wobble keeps the waterline from reading as a ruler-straight cut.
+		float wobble = sin(UV.x * 37.0 + TIME * 1.6 + wind_phase) * 0.0035;
+		float below = water_line + wobble - height;
+		float depth = clamp(below / max(water_line - water_root_line, 1e-4), 0.0, 1.0);
+		if (depth >= 1.0) {
+			discard;
+		}
+		float submerged = step(0.0, below);
+		ALBEDO = mix(ALBEDO, water_tint.rgb, submerged * (0.6 + 0.4 * depth));
+		// The deeper half fades out (cut by the alpha scissor), so the trunk sinks from view.
+		ALPHA *= 1.0 - smoothstep(0.35, 0.9, depth);
+		float edge = 1.0 - smoothstep(0.0, 0.006, abs(below));
+		ALBEDO = mix(ALBEDO, water_edge_color.rgb, edge * 0.7);
+	}
 #ifdef SCENERY_FADE
 	// Cut transparent texture borders before blending the scenery over the player.
 	if (ALPHA < 0.5) discard;

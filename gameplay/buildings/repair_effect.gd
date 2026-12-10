@@ -36,6 +36,7 @@ var _actor_animator_mode := Node.PROCESS_MODE_INHERIT
 var _actor_spine: Node
 var _actor_spine_mode := Node.PROCESS_MODE_INHERIT
 var _playing := false
+var _ui_hider := CinematicUiHider.new()
 
 @onready var _fragments: FRAGMENTS_SCRIPT = $Fragments
 @onready var _chips: CPUParticles3D = $Chips
@@ -58,6 +59,7 @@ func _exit_tree() -> void:
 	_restore_camera()
 	_restore_art()
 	_release_actor()
+	_ui_hider.restore()
 
 
 func play(
@@ -75,6 +77,8 @@ func play(
 		_playing = false
 		return
 	_capture_camera()
+	# The building alone is on screen: HUD, prompts, sign cards and guide arrows wait.
+	_ui_hider.hide_all(get_tree())
 	_hold_actor_idle(actor)
 	# The glow shader is first drawn here, while the camera moves, not at the final hammer blow.
 	_set_glow_progress(GLOW_FADED_PROGRESS)
@@ -99,6 +103,7 @@ func play(
 	_motion.tween_property(_camera, NodePath(_zoom_property()), _camera_zoom, return_seconds)
 	await _motion.finished
 	_restore_camera()
+	_ui_hider.restore()
 	# The banner keeps playing on its own: control returns as soon as the card appears.
 	_release_actor()
 	_playing = false

@@ -9,9 +9,9 @@
 - Tiếng phát hết tự nhả tham chiếu stream; node được giữ lại để tái sử dụng.
 - SFX gameplay tạm dừng cùng SceneTree khi mở inventory. Lệnh phát SFX mới
   trong lúc pause bị bỏ qua. Tiếng UI vẫn phát và kết thúc bình thường.
-- Cue thoại có một player riêng trên bus `UI`. Câu mới thay cue cũ để tránh
-  chồng tiếng khi người chơi bấm qua hội thoại nhanh. Pico dùng mức riêng và
-  chỉ có thể phát lại sau 650 ms. Câu được bỏ qua sẽ dừng tiếng hiện tại.
+- Cue thoại Dialogic có một player riêng trên bus `UI`. Câu mới thay cue cũ.
+  UI riêng của Pico phát tiếng theo số chữ vừa hiện, dừng ngay khi bỏ qua dòng.
+  Nhắc nhanh của Pico dùng tiếng chim riêng, cách nhau ít nhất 650 ms.
 - Audio thuộc autoload, nên có thể phát hết dù item, projectile hoặc VFX gọi nó
   đã bị xóa. SFX đang phát cũng có thể kéo dài sang scene kế tiếp; gọi
   `stop_all_sfx()` trước khi đổi scene nếu muốn cắt toàn bộ.
@@ -83,6 +83,10 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
   Khi đổi khu vực, các track
   chuyển âm lượng trong 0,85 giây. Nhạc và ambience tiếp tục khi mở inventory
   hoặc pause menu.
+- Sóng Coral Valley đã được lọc bớt dải cao. Tiếng hải âu phát riêng trên bus
+  `Ambience` ở Castaway Cove và khi khám phá Coral Valley, sau mỗi 45–85 giây
+  chơi. Bộ đếm giữ nguyên khi đi giữa các phòng Coral Valley và đợi khi game
+  tạm dừng. Tiếng hải âu dừng khi vào trận boss hoặc rời vùng ven biển.
 - Arena Blubberbeard tắt nhạc khi bước vào phần thoại mở màn. Mỗi phase có
   track chiến đấu riêng. Phase 3 tắt nhạc lúc cắt cảnh bắt đầu và vào track
   mới khi cơn bão lộ diện. Nhạc dừng lúc boss gục, rồi phát cue chiến thắng
@@ -110,8 +114,8 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
 - Landing, Main Menu, save slots, pause menu, inventory và World Map dùng cue
   UI qua `AudioManager.play_menu_cue()`. World Map có tiếng giấy riêng lúc mở
   và đóng.
-- Pico phát cue khi bắt đầu hiện câu hoặc lời nhắc. Silas, Master Tortuga,
-  Mushroom và Blubberbeard phát cue theo nhân vật của dòng thoại Dialogic.
+- Silas, Master Tortuga, Mushroom và Blubberbeard phát cue theo nhân vật của
+  dòng thoại Dialogic. Pico phát tiếng gõ trong lúc hiện lời của mình.
 - Potion phát tiếng uống sau khi trừ một chai. Gắn hoặc đổi slot potion, gắn
   charm và đổi vũ khí có cue riêng sau khi thay đổi thành công.
 - `DestructibleProp.sound_material` chọn cặp cue va chạm và vỡ theo gỗ, đá,
@@ -119,8 +123,13 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
 - `GameManager` phát cue rời cảnh với fade-out và cue đến cảnh với fade-in.
   Campfire phát tiếng than và lửa ở gần Foxy, tăng theo cường độ hình ảnh,
   cùng cue riêng khi hoàn thành nghỉ.
-- Rương phát tiếng chốt và bản lề khi mở. Cue nhặt đồ phát khi nhận được ít
-  nhất một vật phẩm. Các đồng xu nhận liên tiếp dùng chung giới hạn 160 ms.
+- Đòn cuối mở rương phát tiếng gỗ vỡ và bản lề. Cue nhặt đồ phát khi thực sự
+  nhận được ít nhất một vật phẩm. Các đồng xu nhận liên tiếp dùng chung giới hạn
+  160 ms. Bùa và bản vẽ có hoạt cảnh nhận đồ vẫn dùng âm riêng của hoạt cảnh.
+- Silas phát hai cue riêng sau khi mua hoặc bán thành công. Tortuga phát tiếng
+  búa khi chế tạo xong hoặc hiện lượt Forge, rồi phát tiếng xác nhận khi áp dụng
+  lựa chọn. Dùng `AudioManager.bind_blocked_press()` cho nút cần tiếng từ chối
+  khi bấm chuột lúc nút bị khóa, như nút giao dịch, rèn hoặc sửa bảng nhiệm vụ.
 - Cần gạt phát âm khi thao tác được chấp nhận. Sàn gỗ phát tiếng khi dừng tại
   điểm đến. Triều dâng, quái trồi lên, cổng đá và bàn thờ trồi lên có cue
   theo sự kiện. Tải lại trạng thái rương hoặc cổng dùng đường phục hồi riêng.
@@ -144,7 +153,7 @@ Bản build phi thương mại có sử dụng các SFX tạo từ gói Free c�
 Các cue sau phối từ nguồn CC0 1.0, đã cắt và chuyển sang WAV mono.
 
 - Âm lưỡi vũ khí dùng cả hai bộ thu. RPG Audio cũng cung cấp âm thanh cho
-  rương, cần gạt, sàn cập bến, xu và vật phẩm.
+  bản lề rương, cần gạt, sàn cập bến và vật phẩm.
   [Swishes Sound Pack của artisticdude](https://opengameart.org/content/swishes-sound-pack) ·
   [RPG Audio của Kenney](https://kenney.nl/assets/rpg-audio)
 - Âm tiếp đất và lớp trầm trong đòn mạnh.
@@ -155,3 +164,14 @@ Các cue sau phối từ nguồn CC0 1.0, đã cắt và chuyển sang WAV mono.
   [Ocean splash của Thimras](https://opengameart.org/content/ocean-splash)
 - Âm cổng đá, bàn thờ và lớp đá vỡ của Meteor Staff.
   [Moving Boulder của themightyglider](https://opengameart.org/content/moving-boulder)
+
+Các mẫu sau dùng credit **f(t) SHOW sound library, tạo bằng ElevenLabs qua Media Creator AI**.
+
+| File trong game | Mẫu nguồn từ thư viện |
+| --- | --- |
+| `foley/coin_pickup.wav`, `ui/shop_buy.wav`, `ui/shop_sell.wav` | `coin_1.wav`, `coin_2.wav`, `coin_3.wav` |
+| `ui/forge_hammer.wav`, `ui/forge_applied.wav` | `block_metal_2.wav`, `block_metal_4.wav` |
+| `world/prop_stone_hit.wav`, `world/prop_stone_break.wav` | `hit_stone_2.wav`, `rock_crumble_1.wav` |
+
+`ambience/coastal_gulls.wav` được cắt và lọc từ bản thu public domain của
+avphillips. [Gull 2 – Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gull_2.ogg)

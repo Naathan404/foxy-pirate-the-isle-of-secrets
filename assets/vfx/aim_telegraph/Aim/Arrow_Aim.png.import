@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bwbr8s6gdqts0"
-path.s3tc="res://.godot/imported/Arrow_Aim.png-92a020e4c607c1ac06653e24fd518117.s3tc.ctex"
+path="res://.godot/imported/Arrow_Aim.png-92a020e4c607c1ac06653e24fd518117.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/vfx/aim_telegraph/Aim/Arrow_Aim.png"
-dest_files=["res://.godot/imported/Arrow_Aim.png-92a020e4c607c1ac06653e24fd518117.s3tc.ctex"]
+dest_files=["res://.godot/imported/Arrow_Aim.png-92a020e4c607c1ac06653e24fd518117.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

@@ -4,7 +4,7 @@ extends SceneTree
 const SANDBOX = preload("res://test/fixtures/save_test_sandbox.gd")
 const PICKUP = preload("res://gameplay/inventory/item_pickup.tscn")
 const CHEST = preload("res://world/objects/treasure_chest.tscn")
-const HUB := "res://world/biomes/coral_valley/map/room_00.tscn"
+const HUB := "res://world/biomes/coral_valley/map/room_05.tscn"
 const BLUEPRINTS := ["bow", "harpoon", "meteor_staff", "shotgun"]
 const CHARMS := ["tide_grapple", "kraken_march", "momentum_strike"]
 const REWARD_SOURCES := [

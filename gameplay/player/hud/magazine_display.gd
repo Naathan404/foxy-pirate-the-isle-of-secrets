@@ -47,7 +47,7 @@ const REJECT_SOUND_COOLDOWN_SECONDS := 0.35
 @export var insert_sound: AudioStream = INSERT_SOUND
 @export var ready_sound: AudioStream = preload("res://assets/audio/combat/shotgun_pump.wav")
 @export var dry_sound: AudioStream = preload("res://assets/audio/combat/shotgun_dry.wav")
-@export_range(-40.0, 6.0, 0.5, "suffix:dB") var reload_volume_db: float = -8.0
+@export_range(-40.0, 6.0, 0.5, "suffix:dB") var reload_volume_db: float = -5.0
 
 var weapon_controller: WeaponController
 var ammo: AmmoComponent

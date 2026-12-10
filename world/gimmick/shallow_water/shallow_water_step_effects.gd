@@ -88,6 +88,8 @@ func spawn_step(world_position: Vector3, kind: StepKind = StepKind.PLAYER) -> vo
 		Basis.from_scale(Vector3(outer_scale, 1.0, outer_scale)),
 		world_position + Vector3.UP * SURFACE_LIFT_METERS
 	)
+	# Reused rings teleport to a new footfall; never interpolate from the old slot position.
+	effect_root.reset_physics_interpolation()
 	effect_root.visible = true
 	var material: ShaderMaterial = slot["ripple_material"]
 	material.set_shader_parameter("progress", 0.0)

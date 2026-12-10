@@ -1,0 +1,930 @@
+"""Build a Misty Swamp room from a layout JSON: ground art, surrounding swamp water, water mask,
+and the scattered scenery (melaleuca forest, backdrop trees, water plants, reeds, stumps,
+firefly swarms) written straight into the room scene.
+
+Run from the project root:
+  python .claude/skills/misty-swamp-room-art/scripts/build_swamp_room.py <layout.json> [--preview]
+
+Outputs
+  out_ground  RGB ground texture for misty_swamp_ground.gdshader (alpha comes from the footprint).
+  out_shore   distance-to-island field for the swamp water (coral_lagoon.gdshader) on VoidSmoke.
+  scene       ShallowWater runs, shore_rect, and the generated node groups are rewritten in place:
+              Forest, Backdrop, WaterPlants, SwampProps, Fireflies. Everything else is kept.
+Needs numpy and Pillow. --preview also saves output/misty_swamp_room_art/<ground>_preview.png
+(trees as rings, water plants as dots; not for the game).
+"""
+import json
+import math
+import re
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+# --- Room geometry (Misty large/medium ground: 1254 px texture, BaseGround scale 3.5) ---------
+TEXTURE_PIXELS = 1254
+SUPERSAMPLE = 2
+# Measured from the live global transform of Environment/BaseGround/Sprite3D in the Large base
+# (pixel_size 0.01, local scale 0.995455 x 1.265182 under BaseGround scale 3.5): the image spans
+# x -21.72..21.97 and z -25.67..29.86. Re-measure for other bases (see SKILL.md, step 4).
+METRES_PER_PIXEL_X = 0.03484093
+METRES_PER_PIXEL_Z = 0.04428137
+SPRITE_CENTER_X = 0.122024
+SPRITE_CENTER_Z = 2.095382
+FIELD_STEP = 3  # distance fields are computed on a 3x coarser grid, then upsampled
+WATER_CELL_METERS = 0.25
+SHORE_MARGIN_METERS = 16.0  # must equal shore_reach_meters on the swamp water material
+SHORE_PIXELS = 512
+SURFACE_Y = 0.294  # ground surface of the large base room
+DECAL_Y = 0.31  # flat water plants float just above the surface
+# Measured from the live global transform of Environment/BaseGround/Sprite3D in each base room
+# (probe_misty_room.gd prints them). The same 1254 px footprint is stretched differently per base.
+BASES = {
+	"large": (0.03484093, 0.04428137, 0.122024, 2.095382, 0.294),
+	"medium": (0.02986365, 0.03795546, 0.104592, 1.780884, 0.252),
+	"horizontal": (0.04479547, 0.0284666, 0.149388, 2.445104, 0.252),
+}
+REF_MPP = 0.035  # painted widths (ink, banks) are tuned in "pixels" of the large base
+BOARDWALK_BELOW_SURFACE = 0.024  # the boardwalk lies under the ground picture, not on it
+# Pond rim: the painted water reaches POND_NOISE_REACH x its radii (edge noise), and the wet
+# bank ring runs about POND_BANK_REACH_METERS past it. Ponds are shrunk until all of that
+# fits, so a path, a clearing or the island edge never cuts a pond off in a straight line.
+POND_NOISE = 0.45  # edge wobble of the pond field (field units)
+POND_NOISE_REACH = 1.0 + POND_NOISE / 2
+POND_MAX_SHIFT_METERS = 4.0
+POND_BANK_REACH_METERS = 0.6
+# Flat plant decals: Sprite3D pixel size of each scene (keep in step with the .tscn files).
+PLANT_PIXEL_SIZE = {"lily": 0.008, "duckweed": 0.011, "lotus": 0.006}
+# Water contact written on DestructibleProp instances (enum WaterContact).
+WATER_DRY, WATER_WET, WATER_MUD = 1, 2, 3
+MUD_TREE_DEPTH_METERS = -0.5  # a tree in mud stands at least this far inside a mud circle
+# Backdrop trees darken with distance from the island: the room fades into the swamp.
+BACKDROP_DARKEST = 0.5
+BACKDROP_DARK_METERS = 9.0
+
+# --- Look ----------------------------------------------------------------------------------
+PALETTE = {
+	"moss": "#4A5734", "moss_light": "#56653A", "moss_dark": "#3B4729",
+	"earth": "#4D4632", "mud": "#3A3426", "mud_dark": "#2C281E",
+	"packed": "#6A6146", "packed_light": "#766C4F", "packed_edge": "#554D38",
+	"water": "#2F4A3E", "water_deep": "#23392F", "water_sheen": "#6E8A7C", "algae": "#56663A",
+	"ink": "#1F211B", "tuft_dark": "#344026", "tuft_light": "#66763F",
+	"pebble": "#8A8670", "leaf": "#6E5A36", "twig": "#4A3B28",
+}
+INK_WIDTH_PIXELS = 4.2
+POND_BANK_METERS = 0.55
+SHORE_MUD_METERS = 2.4
+
+# --- Scene resources -------------------------------------------------------------------------
+OBJECTS = "res://world/biomes/misty_swamp/objects/"
+RESOURCES = {
+	"tree_01": OBJECTS + "melaleuca_tree.tscn",
+	"tree_02": OBJECTS + "melaleuca_tree_02.tscn",
+	"tree_03": OBJECTS + "melaleuca_tree_03.tscn",
+	"tree_04": OBJECTS + "melaleuca_tree_04.tscn",
+	"tree_05": OBJECTS + "melaleuca_tree_05.tscn",
+	"backdrop_01": OBJECTS + "misty_backdrop_tree_01.tscn",
+	"backdrop_02": OBJECTS + "misty_backdrop_tree_02.tscn",
+	"backdrop_03": OBJECTS + "misty_backdrop_tree_03.tscn",
+	"backdrop_04": OBJECTS + "misty_backdrop_tree_04.tscn",
+	"backdrop_05": OBJECTS + "misty_backdrop_tree_05.tscn",
+	"reeds": OBJECTS + "swamp_reeds.tscn",
+	"stump": OBJECTS + "swamp_rotten_stump.tscn",
+	"lily": OBJECTS + "swamp_lily_pad.tscn",
+	"duckweed": OBJECTS + "swamp_duckweed.tscn",
+	"lotus": OBJECTS + "swamp_lotus.tscn",
+	"fireflies": "res://world/biomes/misty_swamp/effects/firefly_swarm.tscn",
+}
+PREVIEW_DIR = Path("output/misty_swamp_room_art")
+GENERATED_GROUPS = ["Forest", "Backdrop", "WaterPlants", "SwampProps", "Fireflies",
+	"MistyRoomLook", "SwampFog"]
+RESOURCES["look_script"] = "res://world/biomes/misty_swamp/effects/misty_room_look.gd"
+RESOURCES["swamp_shore"] = ""  # set per room in main()
+RESOURCES["ambient_fog"] = "res://world/gimmick/fog/ambient_fog_cloud.tscn"
+RESOURCE_TYPES = {"look_script": "Script", "swamp_shore": "Texture2D"}
+THEMES = json.loads((Path(__file__).parent / "themes.json").read_text(encoding="utf-8"))
+GROUND_TEMPLATE = Path("world/biomes/misty_swamp/ground/misty_swamp_room_00_ground.tres")
+# Leaf/mat/flower rectangles in the 512 px water-plant atlases.
+LILY_RECTS = [(32, 82, 142, 150), (344, 94, 140, 134), (210, 116, 96, 94),
+	(334, 280, 152, 148), (38, 294, 122, 126), (208, 320, 80, 74)]
+DUCKWEED_RECTS = [(14, 20, 214, 176), (252, 40, 244, 164), (14, 218, 354, 272), (380, 348, 114, 98)]
+LOTUS_RECTS = [(26, 36, 222, 206), (268, 72, 220, 202), (106, 280, 222, 204)]
+# Variant: (weight, scale range). Scales give ~5-6.5 m tall trees (Foxy is ~1.3 m);
+# 04 is the short bushy one.
+TREE_VARIANTS = {
+	"01": (0.16, (1.35, 1.65)), "02": (0.24, (1.8, 2.2)), "03": (0.2, (1.8, 2.2)),
+	"04": (0.16, (1.7, 2.0)), "05": (0.24, (1.8, 2.2)),
+}
+
+
+def configure(base):
+	"""Point the module-level mapping at one base room (large, medium, horizontal)."""
+	global METRES_PER_PIXEL_X, METRES_PER_PIXEL_Z, SPRITE_CENTER_X, SPRITE_CENTER_Z
+	global SURFACE_Y, DECAL_Y
+	(METRES_PER_PIXEL_X, METRES_PER_PIXEL_Z, SPRITE_CENTER_X, SPRITE_CENTER_Z,
+		SURFACE_Y) = BASES[base]
+	DECAL_Y = SURFACE_Y + 0.016
+
+
+def prepare(layout):
+	"""Merge theme, base mapping and the probe of the room's existing content into the layout."""
+	configure(layout.get("base", "large"))
+	theme = THEMES[layout.get("theme", "dao_dam")]
+	PALETTE.update(theme["palette"])
+	for key, weight in theme["tree_weights"].items():
+		TREE_VARIANTS[key] = (weight, TREE_VARIANTS[key][1])
+	for section in ("forest", "backdrop", "plants"):
+		merged = dict(THEMES["dao_dam"][section])
+		merged.update(theme[section])
+		merged.update(layout.get(section, {}))
+		layout[section] = merged
+	layout["plants"].setdefault("lotus", [])
+	half_x = TEXTURE_PIXELS / 2 * METRES_PER_PIXEL_X
+	half_z = TEXTURE_PIXELS / 2 * METRES_PER_PIXEL_Z
+	layout.setdefault("scatter_bounds", [SPRITE_CENTER_X - half_x - 11, SPRITE_CENTER_Z - half_z - 11,
+		SPRITE_CENTER_X + half_x + 11, SPRITE_CENTER_Z + half_z + 11])
+	layout.setdefault("path_half_width", 1.4)
+	layout.setdefault("footprint", "assets/sprites/biomes/coral_valley/coral_valley_ground.png")
+	if "probe" in layout:
+		probe = json.loads(Path(layout["probe"]).read_text(encoding="utf-8"))
+		measured = probe["mapping"]
+		if abs(measured["metres_per_pixel_x"] - METRES_PER_PIXEL_X) > 1e-4:
+			sys.exit(f"probe mapping {measured} does not match base {layout.get('base', 'large')}")
+		layout["probe_data"] = probe
+		keep = layout.setdefault("keep_clear", [])
+		for item in probe["keep"]:
+			where = item["path"]
+			if "@" in where or where.startswith(("LootTrailPool", "GoldPickupPool")):
+				continue
+			radius = 2.2 if where.startswith("Harvestables") else 2.0 if where.startswith(
+				"RoomEnemies") else 2.5 if "Pillar" in where else 1.8
+			keep.append([item["xz"][0], item["xz"][1], radius])
+		layout["mud"] = [[x, z, r] for x, z, r, _ in probe["mud_circles_x_z_r"]]
+		layout["open_exits"] = [e["position"] for e in probe["exits"]
+			if e["visible"] and e["destination"]]
+	return theme
+
+
+def color(name):
+	value = PALETTE[name].lstrip("#")
+	return np.array([int(value[i:i + 2], 16) for i in (0, 2, 4)], dtype=np.float32) / 255.0
+
+
+def rgba(name, alpha=255):
+	return tuple(int(c * 255) for c in color(name)) + (alpha,)
+
+
+def smoothstep(edge0, edge1, x):
+	t = np.clip((x - edge0) / (edge1 - edge0), 0.0, 1.0)
+	return t * t * (3.0 - 2.0 * t)
+
+
+def value_noise(width, height, cells_x, cells_y, rng):
+	grid = rng.random((cells_y + 2, cells_x + 2)).astype(np.float32)
+	return np.asarray(Image.fromarray(grid, mode="F").resize((width, height), Image.BICUBIC))
+
+
+def fbm(size, base_cells, octaves, rng, aspect=1.0):
+	total = np.zeros((size, size), dtype=np.float32)
+	amplitude = 1.0
+	for octave in range(octaves):
+		cells = base_cells * (2 ** octave)
+		total += amplitude * value_noise(size, size, max(2, int(cells * aspect)), cells, rng)
+		amplitude *= 0.5
+	z_score = (total - total.mean()) / (total.std() + 1e-6)
+	return np.clip(0.5 + z_score * 0.22, 0.0, 1.0)
+
+
+def upsample(array, size):
+	return np.asarray(Image.fromarray(array.astype(np.float32), mode="F").resize(
+		(size, size), Image.BICUBIC), dtype=np.float32)
+
+
+def world_grid(size):
+	step = TEXTURE_PIXELS / size
+	xs = ((np.arange(size, dtype=np.float32) + 0.5) * step - TEXTURE_PIXELS / 2) * METRES_PER_PIXEL_X
+	zs = ((np.arange(size, dtype=np.float32) + 0.5) * step - TEXTURE_PIXELS / 2) * METRES_PER_PIXEL_Z
+	return np.meshgrid(xs + SPRITE_CENTER_X, zs + SPRITE_CENTER_Z)
+
+
+def to_pixel(x, z, size=TEXTURE_PIXELS):
+	scale = size / TEXTURE_PIXELS
+	return (((x - SPRITE_CENTER_X) / METRES_PER_PIXEL_X + TEXTURE_PIXELS / 2) * scale,
+		((z - SPRITE_CENTER_Z) / METRES_PER_PIXEL_Z + TEXTURE_PIXELS / 2) * scale)
+
+
+def bezier(control, count=200):
+	points = np.array(control, dtype=np.float32)
+	t = np.linspace(0.0, 1.0, count)[:, None]
+	return ((1 - t) ** 3 * points[0] + 3 * (1 - t) ** 2 * t * points[1]
+		+ 3 * (1 - t) * t ** 2 * points[2] + t ** 3 * points[3])
+
+
+def distance_to_points(world_x, world_z, points, chunk=24):
+	flat_x, flat_z = world_x.ravel(), world_z.ravel()
+	best = np.full(flat_x.shape, np.inf, dtype=np.float32)
+	points = np.asarray(points, dtype=np.float32)
+	for start in range(0, len(points), chunk):
+		block = points[start:start + chunk]
+		dx = flat_x[:, None] - block[None, :, 0]
+		dz = flat_z[:, None] - block[None, :, 1]
+		np.minimum(best, (dx * dx + dz * dz).min(1), out=best)
+	return np.sqrt(best).reshape(world_x.shape)
+
+
+class Room:
+	"""Distance fields and masks of one room, in world metres."""
+
+	def __init__(self, layout, rng):
+		self.layout = layout
+		self.rng = rng
+		alpha = np.asarray(Image.open(layout["footprint"]).split()[-1], dtype=np.float32) / 255.0
+		self.island = alpha > 0.5
+		edge = self.island & ~(
+			np.roll(self.island, 1, 0) & np.roll(self.island, -1, 0)
+			& np.roll(self.island, 1, 1) & np.roll(self.island, -1, 1))
+		ey, ex = np.nonzero(edge)
+		keep = slice(None, None, 3)
+		self.edge_points = np.stack([
+			(ex[keep] + 0.5 - TEXTURE_PIXELS / 2) * METRES_PER_PIXEL_X + SPRITE_CENTER_X,
+			(ey[keep] + 0.5 - TEXTURE_PIXELS / 2) * METRES_PER_PIXEL_Z + SPRITE_CENTER_Z], 1)
+		coarse = TEXTURE_PIXELS // FIELD_STEP
+		cx, cz = world_grid(coarse)
+		island_coarse = np.asarray(Image.fromarray(self.island.astype(np.uint8) * 255).resize(
+			(coarse, coarse), Image.BILINEAR)) > 127
+		shore = distance_to_points(cx, cz, self.edge_points)
+		self.inside_m = upsample(np.where(island_coarse, shore, -shore), TEXTURE_PIXELS)
+		if "paths" not in layout:
+			self._auto_paths()
+		path_points = np.concatenate([bezier(c) for c in layout["paths"]])
+		self.path_m = upsample(distance_to_points(cx, cz, path_points), TEXTURE_PIXELS)
+		self.path_points = path_points
+		clear = np.full(cx.shape, np.inf, dtype=np.float32)
+		for x, z, radius in layout["clearings"]:
+			np.minimum(clear, np.sqrt((cx - x) ** 2 + (cz - z) ** 2) - radius, out=clear)
+		self.clearing_m = upsample(clear, TEXTURE_PIXELS)
+		self.ponds = [p for p in (self._fit_pond(pond) for pond in layout["ponds"]) if p]
+		self.pond_field = self._pond_field()
+		self.pond_sd_m = self._signed_distance(self.pond_field)
+
+	def _auto_paths(self):
+		"""One trail from every open exit to the room centre (where Foxy starts and the pillars
+		stand), bent a little so the trails do not read as ruler lines."""
+		layout, rng = self.layout, self.rng
+		hub = np.array(layout.get("hub", [0.0, 0.0]), dtype=np.float32)
+		layout["paths"], layout["exits"] = [], []
+		for exit_x, exit_z in layout["open_exits"]:
+			start = np.array([exit_x, exit_z], dtype=np.float32)
+			direction = (hub - start) / np.linalg.norm(hub - start)
+			point = start.copy()
+			while self.sample(self.inside_m, point[0], point[1]) < -1.0:
+				point = point + direction * 0.25
+			entry = point.copy()
+			while self.sample(self.inside_m, entry[0], entry[1]) < 2.0:
+				entry = entry + direction * 0.25
+			normal = np.array([-direction[1], direction[0]], dtype=np.float32)
+			length = float(np.linalg.norm(hub - point))
+			bend = float(rng.uniform(-0.07, 0.07)) * length
+			layout["paths"].append([point.tolist(),
+				(point + (hub - point) * 0.33 + normal * bend).tolist(),
+				(point + (hub - point) * 0.66 - normal * bend * 0.6).tolist(), hub.tolist()])
+			layout["exits"].append(entry.tolist())
+		layout.setdefault("clearings", [[hub[0], hub[1], layout.get("hub_radius", 4.4)]])
+
+	def _pond_clear(self, x, z):
+		"""True when a pond pixel at (x, z) would not be cut by the island edge, a path, a
+		clearing or a keep-clear spot (same limits as the clipping in _pond_field)."""
+		if self.sample(self.inside_m, x, z) < 1.6 + POND_BANK_REACH_METERS:
+			return False
+		if self.sample(self.path_m, x, z) < self.layout["path_half_width"] + 1.6:
+			return False
+		if self.sample(self.clearing_m, x, z) < 1.4:
+			return False
+		return not near_keep_clear(self.layout, x, z, 0.8) and not near_mud(self.layout, x, z, 0.8)
+
+	def _pond_fits(self, cx, cz, rx, rz, theta):
+		for ring in (0.0, 0.5, 1.0, POND_NOISE_REACH):
+			for t in np.linspace(0.0, 2 * math.pi, 48 if ring else 1, endpoint=False):
+				u, v = math.cos(t) * rx * ring, math.sin(t) * rz * ring
+				if ring == POND_NOISE_REACH:
+					u += math.cos(t) * POND_BANK_REACH_METERS
+					v += math.sin(t) * POND_BANK_REACH_METERS
+				x = cx + u * math.cos(theta) - v * math.sin(theta)
+				z = cz + u * math.sin(theta) + v * math.cos(theta)
+				if not self._pond_clear(x, z):
+					return False
+		return True
+
+	def _fit_pond(self, pond):
+		"""Largest, then nearest, version of the layout pond that nothing cuts: shrink to half
+		size and shift the centre up to POND_MAX_SHIFT_METERS."""
+		cx, cz, rx, rz = pond[:4]
+		angle = pond[4] if len(pond) > 4 else 0.0
+		theta = math.radians(angle)
+		shifts = sorted(
+			((dx, dz) for dx in np.arange(-POND_MAX_SHIFT_METERS, POND_MAX_SHIFT_METERS + 0.1, 0.5)
+				for dz in np.arange(-POND_MAX_SHIFT_METERS, POND_MAX_SHIFT_METERS + 0.1, 0.5)
+				if dx * dx + dz * dz <= POND_MAX_SHIFT_METERS ** 2),
+			key=lambda d: d[0] * d[0] + d[1] * d[1])
+		for shrink in np.linspace(1.0, 0.5, 11):
+			for dx, dz in shifts:
+				x, z = cx + dx, cz + dz
+				if self._pond_fits(x, z, rx * shrink, rz * shrink, theta):
+					if shrink < 1.0 or dx or dz:
+						print(f"pond ({cx}, {cz}) -> ({x:.1f}, {z:.1f}) at {shrink:.0%} size")
+					return [x, z, rx * shrink, rz * shrink, angle]
+		print(f"pond ({cx}, {cz}) dropped: no size fits between paths, clearings and shore")
+		return None
+
+	def _pond_field(self):
+		world_x, world_z = world_grid(TEXTURE_PIXELS)
+		field = np.full(world_x.shape, -1.0, dtype=np.float32)
+		for cx, cz, rx, rz, angle in self.ponds:
+			theta = math.radians(angle)
+			dx, dz = world_x - cx, world_z - cz
+			u = (dx * math.cos(theta) + dz * math.sin(theta)) / rx
+			v = (-dx * math.sin(theta) + dz * math.cos(theta)) / rz
+			np.maximum(field, 1.0 - np.sqrt(u * u + v * v), out=field)
+		field += (fbm(TEXTURE_PIXELS, 5, 3, self.rng) - 0.5) * POND_NOISE
+		half = self.layout["path_half_width"]
+		field -= 5.0 * np.clip((half + 1.6 - self.path_m) / 1.2, 0, 1)
+		field -= 5.0 * np.clip((1.4 - self.clearing_m) / 1.2, 0, 1)
+		field -= 5.0 * np.clip((1.6 - self.inside_m) / 1.0, 0, 1)
+		for x, z, radius in self.layout.get("keep_clear", []):
+			distance = np.sqrt((world_x - x) ** 2 + (world_z - z) ** 2)
+			field -= 5.0 * np.clip((radius + 0.8 - distance) / 1.0, 0, 1)
+		return field
+
+	@staticmethod
+	def _signed_distance(field):
+		# Clip first: far from the shoreline the field is flat, so no false rims appear there.
+		# Metres, not pixels: the footprint is stretched differently on every base room.
+		clipped = np.clip(field, -0.35, 1.0)
+		gy, gx = np.gradient(clipped, METRES_PER_PIXEL_Z, METRES_PER_PIXEL_X)
+		return np.clip(clipped / (np.hypot(gx, gy) + 1e-5), -90.0 * REF_MPP, 90.0 * REF_MPP)
+
+	def sample(self, array, x, z):
+		px, py = to_pixel(x, z)
+		ix = int(np.clip(round(px - 0.5), 0, TEXTURE_PIXELS - 1))
+		iy = int(np.clip(round(py - 0.5), 0, TEXTURE_PIXELS - 1))
+		return float(array[iy, ix])
+
+	def pond_m(self, x, z):
+		"""Metres into a pond (positive) or away from it (negative), near the bank only."""
+		return self.sample(self.pond_sd_m, x, z)
+
+	def in_pond(self, x, z):
+		return self.sample(self.pond_field, x, z) > 0.0
+
+	def south_of_path(self, x, z):
+		nearest = self.path_points[np.argmin(
+			(self.path_points[:, 0] - x) ** 2 + (self.path_points[:, 1] - z) ** 2)]
+		return z > nearest[1]
+
+
+def scatter(room, count, accept, spacing, attempts=40000, existing=()):
+	rng = room.rng
+	placed = []
+	others = list(existing)
+	bounds = room.layout["scatter_bounds"]
+	for _ in range(attempts):
+		if len(placed) >= count:
+			break
+		x = float(rng.uniform(bounds[0], bounds[2]))
+		z = float(rng.uniform(bounds[1], bounds[3]))
+		if not accept(x, z):
+			continue
+		gap = spacing(x, z) if callable(spacing) else spacing
+		if any((x - ox) ** 2 + (z - oz) ** 2 < (gap * og) ** 2 for ox, oz, og in others):
+			continue
+		placed.append((x, z))
+		others.append((x, z, 1.0))
+	return placed
+
+
+def near_exit(layout, x, z, radius):
+	return any((x - ex) ** 2 + (z - ez) ** 2 < radius ** 2 for ex, ez in layout["exits"])
+
+
+def near_keep_clear(layout, x, z, extra):
+	return any((x - kx) ** 2 + (z - kz) ** 2 < (kr + extra) ** 2
+		for kx, kz, kr in layout.get("keep_clear", []))
+
+
+def near_mud(layout, x, z, extra):
+	return any((x - mx) ** 2 + (z - mz) ** 2 < (mr + extra) ** 2
+		for mx, mz, mr in layout.get("mud", []))
+
+
+def mud_depth(layout, x, z):
+	"""Metres from (x, z) to the nearest mud circle edge; negative inside."""
+	return min((math.hypot(x - mx, z - mz) - mr for mx, mz, mr in layout.get("mud", [])),
+		default=99.0)
+
+
+def place_scenery(room):
+	layout, rng = room.layout, room.rng
+	forest_cfg = layout["forest"]
+
+	def forest_ok(x, z):
+		# The whole root spread must stand on land, away from the island edge.
+		inside = room.sample(room.inside_m, x, z)
+		if inside < forest_cfg.get("edge_clearance", 2.2):
+			return False
+		clearance = forest_cfg["path_clearance"]
+		if room.south_of_path(x, z):
+			clearance = forest_cfg["south_path_clearance"]
+		if room.sample(room.path_m, x, z) < clearance:
+			return False
+		if room.sample(room.clearing_m, x, z) < forest_cfg["clearing_clearance"]:
+			return False
+		if near_exit(layout, x, z, 6.5) or near_keep_clear(layout, x, z, forest_cfg.get("keep_clear_clearance", 3.5)):
+			return False
+		# A few trees stand deep in mud (their base blends into it); none on the mud's edge.
+		depth = mud_depth(layout, x, z)
+		if depth < 1.2 and (depth > MUD_TREE_DEPTH_METERS
+				or rng.random() > forest_cfg.get("mud_share", 0.15)):
+			return False
+		if room.in_pond(x, z):
+			# A few melaleuca stand in the water: roots fully under water, never on the bank.
+			return room.pond_m(x, z) >= 1.0 and rng.random() < forest_cfg.get("in_water_share", 0.4)
+		return room.pond_m(x, z) <= -1.2
+
+	def forest_spacing(x, z):
+		# Dense at the island edge and far from the path, airy next to the path.
+		inner = np.clip((room.sample(room.path_m, x, z) - 3.0) / 9.0, 0.0, 1.0)
+		edge = np.clip(1.0 - room.sample(room.inside_m, x, z) / 6.0, 0.0, 1.0)
+		density = max(inner, edge)
+		return forest_cfg["spacing_open"] + (forest_cfg["spacing_dense"] - forest_cfg["spacing_open"]) * density
+
+	trees = scatter(room, forest_cfg["count"], forest_ok, forest_spacing)
+	names, weights = zip(*[(k, v[0]) for k, v in TREE_VARIANTS.items()])
+	forest = []
+	for x, z in trees:
+		variant = str(rng.choice(names, p=np.array(weights) / sum(weights)))
+		if room.south_of_path(x, z) and room.sample(room.path_m, x, z) < 8.0:
+			variant = "04"  # short crown just below the path keeps Foxy visible
+		low, high = TREE_VARIANTS[variant][1]
+		contact = WATER_WET if room.in_pond(x, z) else (
+			WATER_MUD if mud_depth(layout, x, z) <= MUD_TREE_DEPTH_METERS else WATER_DRY)
+		forest.append((x, z, variant, float(rng.uniform(low, high)), contact))
+
+	backdrop_cfg = layout["backdrop"]
+
+	def backdrop_ok(x, z):
+		outside = -room.sample(room.inside_m, x, z)
+		if not backdrop_cfg["min_out"] <= outside <= backdrop_cfg["max_out"]:
+			return False
+		if z > backdrop_cfg.get("skip_south_z", 20.0) or near_exit(layout, x, z, 7.0):
+			return False
+		return True
+
+	backdrop = []
+	for x, z in scatter(room, backdrop_cfg["count"], backdrop_ok, backdrop_cfg["spacing"]):
+		variant = str(rng.choice(["01", "02", "03", "04", "05"]))
+		outside = -room.sample(room.inside_m, x, z)
+		backdrop.append((x, z, variant, float(rng.uniform(1.0, 1.45)), outside))
+
+	plants = layout["plants"]
+	occupied = [(x, z, 1.0) for x, z, *_ in forest]
+	bounds = layout["scatter_bounds"]
+
+	def plant_radius(kind, rect, scale):
+		return max(rect[2], rect[3]) * PLANT_PIXEL_SIZE[kind] * scale / 2
+
+	def plant_ok(where, x, z, radius):
+		# The whole leaf or mat must lie on water: never on the bank or the island.
+		if where == "lagoon":
+			outside = -room.sample(room.inside_m, x, z)
+			return (radius + 0.6 <= outside <= radius + 4.5
+				and not near_exit(layout, x, z, 5.0 + radius))
+		return room.in_pond(x, z) and room.pond_m(x, z) >= radius + 0.3
+
+	water = []
+	for kind, rects, where, count, gap, size in [
+		("lily", LILY_RECTS, "lagoon", plants["lily_lagoon"], 1.0, (0.85, 1.35)),
+		("lily", LILY_RECTS, "pond", plants["lily_pond"], 1.0, (0.7, 1.1)),
+		("duckweed", DUCKWEED_RECTS, "lagoon", plants["duckweed_lagoon"], 2.8, (0.8, 1.2)),
+		("duckweed", DUCKWEED_RECTS, "pond", plants["duckweed_pond"], 2.2, (0.45, 0.8)),
+	]:
+		placed = 0
+		for _ in range(40000):
+			if placed >= count:
+				break
+			rect = rects[int(rng.integers(len(rects)))]
+			scale = float(rng.uniform(*size))
+			radius = plant_radius(kind, rect, scale)
+			x = float(rng.uniform(bounds[0], bounds[2]))
+			z = float(rng.uniform(bounds[1], bounds[3]))
+			if not plant_ok(where, x, z, radius):
+				continue
+			if any((x - ox) ** 2 + (z - oz) ** 2 < (gap * og) ** 2 for ox, oz, og in occupied):
+				continue
+			water.append((kind, x, z, rect, float(rng.uniform(0, 360)), scale))
+			occupied.append((x, z, 0.6))
+			placed += 1
+	for x, z in plants["lotus"]:
+		rect = LOTUS_RECTS[int(rng.integers(len(LOTUS_RECTS)))]
+		radius = plant_radius("lotus", rect, 1.0)
+		if plant_ok("pond", x, z, radius) or plant_ok("lagoon", x, z, radius):
+			water.append(("lotus", x, z, rect, float(rng.uniform(0, 360)), 1.0))
+		else:
+			print(f"lotus at ({x}, {z}) skipped: not fully on water")
+
+	def reeds_ok(x, z):
+		if room.sample(room.path_m, x, z) < 3.0 or near_exit(layout, x, z, 6.0):
+			return False
+		if near_keep_clear(layout, x, z, 1.5) or near_mud(layout, x, z, 0.5):
+			return False
+		# Either standing in shallow pond water, or on land at a bank or the island shore,
+		# never straddling the waterline. All of them stay reachable: Foxy can cut them.
+		inside = room.sample(room.inside_m, x, z)
+		if inside < 1.2:
+			return False
+		if room.in_pond(x, z):
+			return 0.4 <= room.pond_m(x, z) <= 1.3
+		bank = -1.1 <= room.pond_m(x, z) <= -0.5
+		shore = inside <= 2.2
+		return bank or shore
+
+	reeds = [(x, z, float(rng.uniform(0.85, 1.2)), room.in_pond(x, z)) for x, z in scatter(
+		room, plants["reeds"], reeds_ok, 2.4, existing=occupied)]
+	occupied += [(x, z, 0.8) for x, z, *_ in reeds]
+
+	def stump_ok(x, z):
+		return (forest_ok(x, z) and not room.in_pond(x, z) and mud_depth(layout, x, z) > 1.2
+			and room.sample(room.path_m, x, z) > 4.0)
+
+	stumps = [(x, z, float(rng.uniform(0.9, 1.15))) for x, z in scatter(
+		room, plants["stumps"], stump_ok, 2.0, existing=occupied)]
+	return {"forest": forest, "backdrop": backdrop, "water": water, "reeds": reeds,
+		"stumps": stumps}
+
+
+def paint_ground(room, scenery):
+	rng = room.rng
+	size = TEXTURE_PIXELS * SUPERSAMPLE
+	sd = upsample(room.pond_sd_m, size) / REF_MPP * SUPERSAMPLE
+	water = np.clip(sd * 0.5 + 0.5, 0.0, 1.0)[..., None]
+	inside = upsample(room.inside_m, size)
+	path = upsample(room.path_m, size) - room.layout["path_half_width"]
+	clearing = upsample(room.clearing_m, size)
+
+	# Moss ground: one calm base with soft tonal drift, then painterly clumps.
+	drift = fbm(size, 3, 2, rng)[..., None]
+	image = color("moss") * (1 - drift * 0.5) + color("moss_light") * drift * 0.5
+	clumps = fbm(size, 11, 3, rng)
+	dark = smoothstep(0.6, 0.64, clumps)[..., None] * 0.55
+	image = image * (1 - dark) + color("moss_dark") * dark
+	bare = smoothstep(0.66, 0.7, fbm(size, 7, 2, rng))[..., None] * 0.65
+	image = image * (1 - bare) + color("earth") * bare
+
+	# Dark moss pools under every tree so trunks sit in the ground.
+	world_x, world_z = world_grid(size // 4)
+	under = np.zeros(world_x.shape, dtype=np.float32)
+	for x, z, _, scale, _ in scenery["forest"]:
+		reach = 1.1 + 0.35 * scale
+		np.maximum(under, np.clip(1.0 - np.sqrt((world_x - x) ** 2 + (world_z - z) ** 2) / reach,
+			0, 1), out=under)
+	under = upsample(under, size)
+	under = (smoothstep(0.05, 0.5, under + (fbm(size, 20, 2, rng) - 0.5) * 0.35) * 0.5)[..., None]
+	image = image * (1 - under) + color("moss_dark") * under
+
+	# Mud along the island edge: the land sinks into the swamp water around it.
+	edge_noise = (fbm(size, 16, 2, rng) - 0.5) * 1.6
+	shore_mud = smoothstep(SHORE_MUD_METERS + 0.6, 0.4, inside + edge_noise)[..., None]
+	image = image * (1 - shore_mud * 0.85) + color("mud") * shore_mud * 0.85
+	shore_wet = smoothstep(0.9, 0.0, inside + edge_noise * 0.3)[..., None]
+	image = image * (1 - shore_wet * 0.8) + color("mud_dark") * shore_wet * 0.8
+
+	# Packed earth: trails and clearings with a darker trodden edge.
+	trod = np.minimum(path, clearing) + (fbm(size, 18, 2, rng) - 0.5) * 0.8
+	packed = smoothstep(0.15, -0.15, trod)[..., None]
+	edge = (smoothstep(0.55, 0.05, np.abs(trod)))[..., None] * 0.45
+	tone = fbm(size, 9, 2, rng)[..., None]
+	packed_color = color("packed") * (1 - tone * 0.6) + color("packed_light") * tone * 0.6
+	image = image * (1 - packed) + packed_color * packed
+	image = image * (1 - edge) + color("packed_edge") * edge
+
+	# Pond banks: wet mud ring, then the water itself.
+	bank_px = POND_BANK_METERS / REF_MPP * SUPERSAMPLE
+	bank = (smoothstep(-bank_px * 2.2, -bank_px * 0.4, sd))[..., None] * (1 - water)
+	image = image * (1 - bank * 0.55) + color("mud") * bank * 0.55
+	bank_dark = smoothstep(-bank_px, -1.0, sd)[..., None] * (1 - water)
+	image = image * (1 - bank_dark * 0.8) + color("mud_dark") * bank_dark * 0.8
+	depth = smoothstep(4.0 * SUPERSAMPLE, 28.0 * SUPERSAMPLE, sd)[..., None]
+	water_color = color("water") * (1 - depth) + color("water_deep") * depth
+	algae = (smoothstep(0.58, 0.63, fbm(size, 9, 2, rng))
+		* smoothstep(40.0 * SUPERSAMPLE, 6.0 * SUPERSAMPLE, sd))[..., None] * 0.8
+	water_color = water_color * (1 - algae) + color("algae") * algae
+	streak = value_noise(size, size, 22, 80, rng) * 0.55 + fbm(size, 4, 2, rng) * 0.45
+	sheen = (smoothstep(0.8, 0.84, streak) * smoothstep(8.0 * SUPERSAMPLE, 22.0 * SUPERSAMPLE, sd))
+	sheen = sheen[..., None] * 0.6
+	water_color = water_color * (1 - sheen) + color("water_sheen") * sheen
+	image = image * (1 - water) + water_color * water
+
+	half = INK_WIDTH_PIXELS * SUPERSAMPLE * (0.55 + 0.9 * fbm(size, 30, 2, rng)) / 2
+	ink = np.clip(half - np.abs(sd - 1.0) + 0.5, 0.0, 1.0)[..., None]
+	image = image * (1 - ink) + color("ink") * ink
+
+	base = Image.fromarray((np.clip(image, 0, 1) * 255).astype(np.uint8), mode="RGB")
+	land = (sd < -6 * SUPERSAMPLE) & (inside > 0.8)
+	return draw_details(base, land, path, rng)
+
+
+def draw_details(base, land, path, rng):
+	size = base.size[0]
+	scale = SUPERSAMPLE
+	layer = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+	draw = ImageDraw.Draw(layer)
+	ink = rgba("ink")
+
+	def free_spot(margin=40):
+		for _ in range(60):
+			x, y = rng.integers(margin, size - margin, 2)
+			if land[y, x]:
+				return int(x), int(y)
+		return None
+
+	# Grass tufts in clusters, kept off the middle of the trail.
+	for _ in range(55):
+		spot = free_spot()
+		if spot is None or path[spot[1], spot[0]] < 0.4:
+			continue
+		for _ in range(int(rng.integers(2, 6))):
+			x = spot[0] + rng.normal(0, 14 * scale)
+			y = spot[1] + rng.normal(0, 9 * scale)
+			fill = rgba("tuft_light") if rng.random() < 0.35 else rgba("tuft_dark")
+			for blade in range(int(rng.integers(3, 5))):
+				bx = x + (blade - 1.5) * 3.2 * scale
+				lean = float(rng.uniform(-5, 5)) * scale
+				height = float(rng.uniform(8, 15)) * scale
+				draw.polygon([(bx - 1.8 * scale, y), (bx + 1.8 * scale, y),
+					(bx + lean, y - height)], fill=fill, outline=ink)
+	# Pebbles along the trail edges.
+	for _ in range(30):
+		spot = free_spot()
+		if spot is None or not 0.0 < path[spot[1], spot[0]] < 1.2:
+			continue
+		for _ in range(int(rng.integers(2, 4))):
+			ox, oy = rng.normal(0, 7 * scale, 2)
+			r = float(rng.uniform(2.2, 4.2)) * scale
+			box = [spot[0] + ox - r, spot[1] + oy - r * 0.7, spot[0] + ox + r, spot[1] + oy + r * 0.7]
+			draw.ellipse(box, fill=rgba("pebble"), outline=ink, width=scale)
+	# Fallen leaves and twigs, sparse.
+	for _ in range(45):
+		spot = free_spot()
+		if spot is None:
+			continue
+		x, y = spot
+		angle = float(rng.uniform(0, math.pi))
+		if rng.random() < 0.7:
+			length = float(rng.uniform(5, 9)) * scale
+			dx, dy = math.cos(angle) * length, math.sin(angle) * length * 0.55
+			draw.polygon([(x - dx, y - dy), (x + dy * 0.6, y - dx * 0.35), (x + dx, y + dy),
+				(x - dy * 0.6, y + dx * 0.35)], fill=rgba("leaf"), outline=ink)
+		else:
+			length = float(rng.uniform(14, 26)) * scale
+			dx, dy = math.cos(angle) * length, math.sin(angle) * length * 0.6
+			draw.line([(x - dx, y - dy), (x + dx, y + dy)], fill=ink, width=int(3 * scale))
+			draw.line([(x - dx, y - dy), (x + dx, y + dy)], fill=rgba("twig"), width=int(1.4 * scale))
+	result = Image.alpha_composite(base.convert("RGBA"), layer).convert("RGB")
+	grain = rng.normal(0, 2.0, (size, size, 1)).astype(np.float32)
+	array = np.clip(np.asarray(result, dtype=np.float32) + grain, 0, 255).astype(np.uint8)
+	return Image.fromarray(array, "RGB").resize((TEXTURE_PIXELS, TEXTURE_PIXELS), Image.LANCZOS)
+
+
+def bake_shore(room):
+	x0 = -TEXTURE_PIXELS / 2 * METRES_PER_PIXEL_X + SPRITE_CENTER_X - SHORE_MARGIN_METERS
+	z0 = -TEXTURE_PIXELS / 2 * METRES_PER_PIXEL_Z + SPRITE_CENTER_Z - SHORE_MARGIN_METERS
+	width = TEXTURE_PIXELS * METRES_PER_PIXEL_X + SHORE_MARGIN_METERS * 2
+	depth = TEXTURE_PIXELS * METRES_PER_PIXEL_Z + SHORE_MARGIN_METERS * 2
+	u = (np.arange(SHORE_PIXELS, dtype=np.float32) + 0.5) / SHORE_PIXELS
+	grid_x, grid_z = np.meshgrid(x0 + u * width, z0 + u * depth)
+	field = distance_to_points(grid_x, grid_z, room.edge_points)
+	px = (((grid_x - SPRITE_CENTER_X) / METRES_PER_PIXEL_X) + TEXTURE_PIXELS / 2).astype(int)
+	py = (((grid_z - SPRITE_CENTER_Z) / METRES_PER_PIXEL_Z) + TEXTURE_PIXELS / 2).astype(int)
+	valid = (px >= 0) & (px < TEXTURE_PIXELS) & (py >= 0) & (py < TEXTURE_PIXELS)
+	inside = np.zeros_like(valid)
+	inside[valid] = room.island[py[valid], px[valid]]
+	field = np.clip(np.where(inside, 0.0, field) / SHORE_MARGIN_METERS, 0.0, 1.0)
+	return Image.fromarray((field * 255).astype(np.uint8), "L"), (x0, z0, width, depth)
+
+
+def water_runs(room):
+	runs = []
+	half_x = int(math.ceil(TEXTURE_PIXELS * METRES_PER_PIXEL_X / 2 / WATER_CELL_METERS))
+	z_min = int(math.floor((SPRITE_CENTER_Z - TEXTURE_PIXELS / 2 * METRES_PER_PIXEL_Z) / WATER_CELL_METERS))
+	z_max = int(math.ceil((SPRITE_CENTER_Z + TEXTURE_PIXELS / 2 * METRES_PER_PIXEL_Z) / WATER_CELL_METERS))
+	for cell_z in range(z_min, z_max + 1):
+		first = None
+		for cell_x in range(-half_x, half_x + 2):
+			x, z = (cell_x + 0.5) * WATER_CELL_METERS, (cell_z + 0.5) * WATER_CELL_METERS
+			wet = (abs(x - SPRITE_CENTER_X) < TEXTURE_PIXELS / 2 * METRES_PER_PIXEL_X and room.in_pond(x, z)
+				and room.sample(room.inside_m, x, z) > 0.0)
+			if wet and first is None:
+				first = cell_x
+			elif not wet and first is not None:
+				runs += [cell_z, first, cell_x - 1]
+				first = None
+	return runs
+
+
+# --- Scene writing ---------------------------------------------------------------------------
+def transform(x, y, z, scale=1.0, yaw_degrees=0.0):
+	c, s = math.cos(math.radians(yaw_degrees)) * scale, math.sin(math.radians(yaw_degrees)) * scale
+	values = [c, 0, s, 0, scale, 0, -s, 0, c, x, y, z]
+	return "Transform3D(%s)" % ", ".join(f"{v:.5g}" for v in values)
+
+
+def scene_nodes(layout, scenery):
+	lines = []
+
+	def node(name, parent, resource, *props):
+		lines.append(f'[node name="{name}" parent="{parent}" instance=ExtResource("{resource}")]')
+		lines.extend(props)
+		lines.append("")
+
+	for group, note in [
+		("Forest", "Generated by build_swamp_room.py: blocking melaleuca forest."),
+		("Backdrop", "Generated: scenery trees standing in the swamp water, outside the island."),
+		("WaterPlants", "Generated: flat lily pads, duckweed and lotus on ponds and swamp water."),
+		("SwampProps", "Generated: reeds (walk-through, cut for Misty Swamp Weed) and rotten stumps (blocking)."),
+		("Fireflies", "Firefly swarms from the layout JSON; they scatter when Foxy comes close."),
+	]:
+		lines += [f'[node name="{group}" type="Node3D" parent="."]', f'editor_description = "{note}"', ""]
+	for index, (x, z, variant, scale, contact) in enumerate(scenery["forest"], 1):
+		node(f"Tree{index:02d}", "Forest", f"tree_{variant}",
+			f"transform = {transform(x, SURFACE_Y, z, scale)}", f"water_contact = {contact}")
+	for index, (x, z, variant, scale, outside) in enumerate(scenery["backdrop"], 1):
+		dark = 1.0 - (1.0 - BACKDROP_DARKEST) * min(max(outside - 1.0, 0.0) / BACKDROP_DARK_METERS, 1.0)
+		node(f"Backdrop{index:02d}", "Backdrop", f"backdrop_{variant}",
+			f"transform = {transform(x, SURFACE_Y, z, scale)}",
+			f"modulate = Color({dark:.3f}, {dark:.3f}, {dark * 0.94:.3f}, 1)")
+	for index, (kind, x, z, rect, yaw, scale) in enumerate(scenery["water"], 1):
+		node(f"{kind.capitalize()}{index:02d}", "WaterPlants", kind,
+			f"transform = {transform(x, DECAL_Y + index * 0.0005, z, scale, yaw)}",
+			"region_rect = Rect2(%d, %d, %d, %d)" % rect)
+	for index, (x, z, scale, wet) in enumerate(scenery["reeds"], 1):
+		node(f"Reeds{index:02d}", "SwampProps", "reeds", f"transform = {transform(x, SURFACE_Y, z, scale)}",
+			f"water_contact = {WATER_WET if wet else WATER_DRY}")
+	for index, (x, z, scale) in enumerate(scenery["stumps"], 1):
+		node(f"Stump{index:02d}", "SwampProps", "stump", f"transform = {transform(x, SURFACE_Y, z, scale)}",
+			f"water_contact = {WATER_DRY}")
+	theme = THEMES[layout.get("theme", "dao_dam")]
+	for index, (x, z, *kind) in enumerate(layout["fireflies"], 1):
+		glow = theme.get("spore_glow", theme["glow"]) if kind else theme["glow"]
+		props = [f"transform = {transform(x, SURFACE_Y, z)}", f"random_seed = {index * 7919}"]
+		if glow != [1.5, 1.85, 0.7]:
+			props.append("glow_color = Color(%s, 1)" % ", ".join(str(v) for v in glow))
+		if "firefly_count" in layout:
+			props.append(f"firefly_count = {layout['firefly_count']}")
+		node(f"Fireflies{index:02d}", "Fireflies", "fireflies", *props)
+	return lines
+
+
+def gd_value(key, value):
+	if isinstance(value, list):
+		if len(value) == 2:
+			return "Vector2(%s, %s)" % tuple(value)
+		parts = list(value) + ([1.0] if len(value) == 3 else [])
+		return "Color(%s)" % ", ".join(str(v) for v in parts)
+	return str(value)
+
+
+def look_nodes(layout, theme, shore_rect, has_fog):
+	look = dict(theme["look"])
+	look.update(layout.get("look", {}))
+	lines = ['[node name="MistyRoomLook" type="Node" parent="."]',
+		'editor_description = "Generated look of this environment type: environment, sun, swamp water, grade, leaves."',
+		'script = ExtResource("look_script")', 'shore_texture = ExtResource("swamp_shore")',
+		"shore_rect = Vector4(%.5f, %.5f, %.5f, %.5f)" % shore_rect,
+		f"shore_reach_meters = {SHORE_MARGIN_METERS}", f"surface_height_meters = {SURFACE_Y}"]
+	lines += [f"{key} = {gd_value(key, value)}" for key, value in look.items()]
+	lines.append("")
+	if not has_fog and layout.get("fog", theme["fog"]) > 0:
+		lines += ['[node name="SwampFog" parent="." instance=ExtResource("ambient_fog")]',
+			"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)",
+			f"fog_density = {layout.get('fog', theme['fog'])}", ""]
+	return lines
+
+
+def boardwalk_nodes(layout):
+	"""Lower the boardwalks of open exits so they lie under the ground picture."""
+	probe = layout["probe_data"]
+	target = probe["mapping"]["surface_y"] - BOARDWALK_BELOW_SURFACE
+	lines = []
+	for entry in probe["exits"]:
+		if "boardwalk_world_y" not in entry or not entry["visible"]:
+			continue
+		local_y = entry["boardwalk_local_y"] + (target - entry["boardwalk_world_y"]) / entry["scale"]
+		x, z = entry["boardwalk_local_xz"]
+		s = entry["boardwalk_local_scale"]
+		lines += [f'[node name="Boardwalk" parent="Exits/{entry["name"]}" index="3"]',
+			f"transform = Transform3D({s}, 0, 0, 0, {s}, 0, 0, 0, {s}, {x}, {local_y:.6f}, {z})", ""]
+	return lines
+
+
+def write_material(layout):
+	template = GROUND_TEMPLATE.read_text(encoding="utf-8")
+	template = re.sub(r'(\[ext_resource type="Texture2D" )path="[^"]*"( id="surface"\])',
+		lambda m: f'{m.group(1)}path="res://{layout["out_ground"]}"{m.group(2)}', template)
+	Path(layout["material"]).write_text(template, encoding="utf-8", newline="\n")
+
+
+def write_scene(layout, scenery, runs, shore_rect, theme):
+	path = Path(layout["scene"])
+	text = path.read_text(encoding="utf-8")
+	sections = re.split(r"\n(?=\[)", text)
+	kept = []
+	for section in sections:
+		header = section.split("\n", 1)[0]
+		name = re.search(r'name="([^"]+)"', header)
+		parent = re.search(r'parent="([^"]+)"', header)
+		if header.startswith("[node") and name and parent:
+			if parent.group(1) == "." and name.group(1) in GENERATED_GROUPS:
+				continue
+			if "probe_data" in layout and name.group(1) == "Boardwalk" and parent.group(
+					1).startswith("Exits/"):
+				continue
+			if parent.group(1).split("/")[0] in GENERATED_GROUPS:
+				continue
+		kept.append(section.rstrip("\n"))
+	runs_text = "water_cell_runs = PackedInt32Array(%s)" % ", ".join(map(str, runs))
+	for index, section in enumerate(kept):
+		if section.startswith('[node name="ShallowWater"'):
+			section = re.sub(r"\nwater_cells = PackedVector2Array\([^)]*\)", "", section)
+			section = re.sub(r"\nwater_cell_runs = PackedInt32Array\([^)]*\)", "", section)
+			kept[index] = section + "\n" + runs_text
+		kept[index] = re.sub(r"shader_parameter/shore_rect = Vector4\([^)]*\)",
+			"shader_parameter/shore_rect = Vector4(%.5f, %.5f, %.5f, %.5f)" % shore_rect, kept[index])
+		kept[index] = re.sub(r"shader_parameter/shore_reach_meters = [\d.]+",
+			"shader_parameter/shore_reach_meters = %.1f" % SHORE_MARGIN_METERS, kept[index])
+	lines = scene_nodes(layout, scenery)
+	if "probe_data" in layout:
+		has_fog = any(s.startswith('[node name="AmbientFog"') for s in kept)
+		lines += look_nodes(layout, theme, shore_rect, has_fog) + boardwalk_nodes(layout)
+	generated = "\n".join(lines).rstrip("\n")
+	editable = next((i for i, s in enumerate(kept) if s.startswith("[editable")), len(kept))
+	kept.insert(editable, generated)
+	body = "\n\n".join(kept)
+	ext_ids = set(re.findall(r'\[ext_resource [^\]]*id="([^"]+)"\]', body))
+	missing = [key for key in RESOURCES if key not in ext_ids]
+	additions = [f'[ext_resource type="{RESOURCE_TYPES.get(key, "PackedScene")}" path="{RESOURCES[key]}" id="{key}"]'
+		for key in missing if RESOURCES[key]]
+	if layout.get("material"):
+		body = re.sub(r'\[ext_resource type="Material"[^\]]*id="ground_variant"\]',
+			f'[ext_resource type="Material" path="res://{layout["material"]}" id="ground_variant"]', body)
+	if additions:
+		last = [m.end() for m in re.finditer(r'\[ext_resource [^\]]*\]', body)][-1]
+		body = body[:last] + "\n" + "\n".join(additions) + body[last:]
+	# Drop ext_resources nothing references any more (old tree scenes, old ground material).
+	for match in list(re.finditer(r'\[ext_resource [^\]]*id="([^"]+)"\]\n', body)):
+		if f'ExtResource("{match.group(1)}")' not in body:
+			body = body.replace(match.group(0), "")
+	path.write_text(re.sub(r"\n{3,}", "\n\n", body) + "\n", encoding="utf-8", newline="\n")
+
+
+def main(layout_path, preview):
+	layout = json.loads(Path(layout_path).read_text(encoding="utf-8"))
+	theme = prepare(layout)
+	RESOURCES["swamp_shore"] = "res://" + layout["out_shore"]
+	rng = np.random.default_rng(layout["seed"])
+	room = Room(layout, rng)
+	scenery = place_scenery(room)
+	ground = paint_ground(room, scenery)
+	out_ground = Path(layout["out_ground"])
+	out_ground.parent.mkdir(parents=True, exist_ok=True)
+	ground.save(out_ground, optimize=True)
+	shore, shore_rect = bake_shore(room)
+	shore.save(layout["out_shore"], optimize=True)
+	runs = water_runs(room)
+	if layout.get("material"):
+		write_material(layout)
+	write_scene(layout, scenery, runs, shore_rect, theme)
+	land = room.island.sum()
+	ponds = ((room.pond_field > 0) & room.island).sum()
+	print(f"ground {out_ground} {out_ground.stat().st_size // 1024} KB; ponds {ponds / land:.1%} of land")
+	print("trees %d, backdrop %d, water plants %d, reeds %d, stumps %d, fireflies %d" % (
+		len(scenery["forest"]), len(scenery["backdrop"]), len(scenery["water"]),
+		len(scenery["reeds"]), len(scenery["stumps"]), len(layout["fireflies"])))
+	print("shore_rect Vector4(%.5f, %.5f, %.5f, %.5f)" % shore_rect)
+	if preview:
+		overlay = ground.convert("RGB")
+		draw = ImageDraw.Draw(overlay)
+		for x, z, *_ in scenery["forest"]:
+			px, py = to_pixel(x, z)
+			draw.ellipse([px - 6, py - 6, px + 6, py + 6], outline=(240, 220, 120), width=2)
+		for _, x, z, *_ in scenery["water"]:
+			px, py = to_pixel(x, z)
+			draw.ellipse([px - 3, py - 3, px + 3, py + 3], fill=(120, 200, 120))
+		# Previews stay out of the runtime asset folders.
+		preview_path = PREVIEW_DIR / (out_ground.stem + "_preview.png")
+		preview_path.parent.mkdir(parents=True, exist_ok=True)
+		overlay.save(preview_path)
+		print(f"preview {preview_path}")
+
+
+if __name__ == "__main__":
+	main(sys.argv[1], "--preview" in sys.argv)

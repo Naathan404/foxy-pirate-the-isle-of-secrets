@@ -30,6 +30,22 @@ trang trí rời rạc rồi để người chơi luồn qua giữa các cụm.
 
 ### Object cây để đặt vào phòng
 
+Bộ ảnh tràm bổ sung `melaleuca_tree_02.png` đến `melaleuca_tree_05.png` nằm trong
+`assets/sprites/biomes/misty_swamp/foliage/`: thân cong tán lệch, thân chẻ đôi,
+cây tán rộng và cây cao có nhánh khô. Bản chỉnh giữ vỏ giấy sáng, lá rũ ô-liu,
+thân vừa có độ đầy và cong tự nhiên; line đen mảnh tham chiếu art Foxy,
+không dùng viền dày hoặc bỏ hẳn line. Viền chân rễ mảnh/ngắt để hòa vào đất.
+Ảnh RGBA 768 × 1152, tổng 1.122.115 byte (bản trước 951.020 byte);
+đã kiểm tra alpha và nét khi thu nhỏ trên nền sáng/tối. Ảnh sinh gốc tổng
+8.244.119 byte, tối ưu giảm khoảng 86,4%.
+Giữ cấu hình import hiện tại: VRAM Compressed (`compress/mode=2`), mipmaps.
+Các scene cây 02–05 và backdrop đang dùng ảnh này; room_00 đã tham chiếu
+các scene cây. Ảnh mới căn chân theo offset hiện có, không đổi scene.
+Chưa kiểm tra bản chỉnh trong ánh sáng/sương của gameplay.
+Prompt ImageGen và báo cáo tối ưu lưu ở
+`output/imagegen/misty_swamp_melaleuca/thin_black/`; bản ảnh trước chỉnh nằm
+trong `output/imagegen/misty_swamp_melaleuca/before_revision/`.
+
 - `world/biomes/misty_swamp/objects/melaleuca_tree.tscn` (tràm) và
   `mangrove_tree.tscn` (đước) kế thừa `world/objects/destructible_prop.tscn`.
 - Dùng hai PNG riêng trong `assets/sprites/biomes/misty_swamp/foliage/`,
@@ -51,19 +67,21 @@ biên va chạm của nền ít nhất 3 m. Với tài nguyên có sprite rộng
 để tán hoặc hình của vật thể nằm trong mép nền khi nhìn bằng camera gameplay.
 Giữ khoảng trống quanh vật thể để Foxy tiếp cận và chừa lối qua cửa.
 
-### Ground thử đầm lầy ở room 00
+### Room 00: hướng mới (đảo đất giữa đầm)
 
-Room00 hiện dùng mẫu 05 trong [bộ ground 10 mẫu](misty_swamp_wetland_set.md),
-theo ảnh người dùng chọn để có bãi đất bên trong cho lửa trại. Material riêng
-`world/biomes/misty_swamp/ground/misty_swamp_room_00_wet_ground.tres`
-trỏ tới `assets/sprites/biomes/misty_swamp/ground/wetland_set/misty_swamp_wetland_05.png`.
-42 phòng Large/Medium còn lại đã được gán ngẫu nhiên cố định từ bộ 10 mẫu.
-Phòng ngang 01 và phòng dọc 22 dùng hai texture đầm lầy riêng theo tỉ lệ phòng;
-xem [bảng gán](misty_swamp_ground_assignments.md).
-Giữ footprint, collision và các cửa/công trình. Nước vẫn chỉ là hình vẽ trên nền.
-Mục tiêu art khoảng 40% nước / 60% đất; chưa đo tỉ lệ chính xác cho từng mẫu mới.
+Room00 là mẫu chuẩn của hướng nhìn mới: một đảo đất rêu nằm giữa nước đầm màu
+xanh rêu/nâu bùn (`coral_lagoon.gdshader` trên `General/VoidSmoke`, cùng cách
+Coral Valley làm biển). Nền phòng được bake riêng bằng skill
+`misty-swamp-room-art` (`scripts/build_swamp_room.py` + `layouts/room_00.json`):
+`assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_00_ground.png`
+qua material `world/biomes/misty_swamp/ground/misty_swamp_room_00_ground.tres`.
+Script cũng sinh rừng tràm 5 biến thể, cây nền ngoài nước, lá sen/bèo/sen hồng,
+lau sậy, gốc cây mục, đom đóm (`effects/firefly_swarm.tscn`) và mặt nạ
+ShallowWater. Các phòng khác vẫn dùng [bộ ground 10 mẫu](misty_swamp_wetland_set.md)
+cho tới khi được dựng lại theo hướng này; xem
+[bảng gán](misty_swamp_ground_assignments.md).
+Giữ footprint, collision và các cửa/công trình.
 
-Các cây tràm trong room 00 được đặt trực tiếp dưới node `Forest` trong scene.
 Texture được tạo bằng imagegen built-in; [prompt bộ ground hiện tại](prompts/misty_swamp_wetland_set.txt).
 Đã import và xem render phối cảnh trong Godot 4.7.2, không lỗi script/resource.
 

@@ -4,6 +4,7 @@ size: 2045,1991
 format: RGBA8888
 filter: Linear,Linear
 repeat: none
+pma: true
 D-Body
   rotate: false
   xy: 1724, 1555
@@ -507,6 +508,7 @@ size: 1340,987
 format: RGBA8888
 filter: Linear,Linear
 repeat: none
+pma: true
 Dagger
   rotate: false
   xy: 2, 3
@@ -541,6 +543,7 @@ size: 1751,2017
 format: RGBA8888
 filter: Linear,Linear
 repeat: none
+pma: true
 Attack_1/Foxy_full_skin-G1-Attack_1_00
   rotate: false
   xy: 2, 2
@@ -582,6 +585,7 @@ size: 2019,1486
 format: RGBA8888
 filter: Linear,Linear
 repeat: none
+pma: true
 Attack_1/Foxy_full_skin-G1-Attack_1_02
   rotate: true
   xy: 1431, 2
@@ -623,6 +627,7 @@ size: 2030,1419
 format: RGBA8888
 filter: Linear,Linear
 repeat: none
+pma: true
 Attack_1/Foxy_full_skin-G1-Attack_1_09
   rotate: true
   xy: 2, 2
@@ -664,6 +669,7 @@ size: 2042,1987
 format: RGBA8888
 filter: Linear,Linear
 repeat: none
+pma: true
 Attack_1/Foxy_full_skin-G1-Attack_1_10
   rotate: true
   xy: 1357, 6
@@ -726,6 +732,7 @@ size: 1332,661
 format: RGBA8888
 filter: Linear,Linear
 repeat: none
+pma: true
 Attack_1/Foxy_full_skin-G1-Attack_1_12
   rotate: true
   xy: 671, 2
@@ -746,6 +753,7 @@ size: 995,1055
 format: RGBA8888
 filter: Linear,Linear
 repeat: none
+pma: true
 Eyes/Eyes_01
   rotate: false
   xy: 367, 192
@@ -836,6 +844,7 @@ size: 1989,1201
 format: RGBA8888
 filter: Linear,Linear
 repeat: none
+pma: true
 Slash/Slash_00
   rotate: false
   xy: 2, 500
@@ -898,6 +907,7 @@ size: 1987,1931
 format: RGBA8888
 filter: Linear,Linear
 repeat: none
+pma: true
 Slash Effect/slash_00
   rotate: false
   xy: 833, 6
@@ -1044,6 +1054,7 @@ size: 1821,1210
 format: RGBA8888
 filter: Linear,Linear
 repeat: none
+pma: true
 Slash_2/Slash_2_00
   rotate: false
   xy: 2, 460
@@ -1106,6 +1117,7 @@ size: 1700,881
 format: RGBA8888
 filter: Linear,Linear
 repeat: none
+pma: true
 Slash_3/Slash_3_00
   rotate: false
   xy: 2, 3

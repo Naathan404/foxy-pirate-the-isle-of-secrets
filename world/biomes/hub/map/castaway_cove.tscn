@@ -313,9 +313,11 @@ artwork = ExtResource("art_waystone")
 height_meters = 2.8
 footprint_meters = Vector2(2.8, 1.5)
 destinations = Array[ExtResource("building_type")]([ExtResource("coral_crossroads_waystone"), ExtResource("coral_last_camp_waystone")])
+show_repair_marker = true
 
 [node name="QuestBoard" parent="Landmarks" index="2" unique_id=788777266 instance=ExtResource("quest_board")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6551476, 0, -12.325011)
+show_repair_marker = true
 
 [node name="FirePillar" parent="Landmarks" index="3" unique_id=307750859 instance=ExtResource("site")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -54)
@@ -323,6 +325,7 @@ definition = ExtResource("fire_pillar")
 artwork = ExtResource("art_fire_pillar")
 height_meters = 4.0
 footprint_meters = Vector2(2, 1.3)
+show_repair_marker = true
 
 [node name="LavaGate" parent="Landmarks" index="4" unique_id=242201260 instance=ExtResource("gate")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -63)
@@ -337,6 +340,7 @@ definition = ExtResource("forge")
 artwork = ExtResource("art_forge")
 height_meters = 5.8
 footprint_meters = Vector2(6.7, 3)
+show_repair_marker = true
 
 [node name="WaterPillar" parent="Landmarks" index="6" unique_id=5153577 instance=ExtResource("site")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, 0, -4.5)
@@ -344,6 +348,7 @@ definition = ExtResource("water_pillar")
 artwork = ExtResource("art_water_pillar")
 height_meters = 4.0
 footprint_meters = Vector2(2, 1.3)
+show_repair_marker = true
 
 [node name="WaterGlow" type="OmniLight3D" parent="Landmarks/WaterPillar" index="3" unique_id=1284633434]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 2.2)
@@ -367,6 +372,7 @@ definition = ExtResource("grass_pillar")
 artwork = ExtResource("art_grass_pillar")
 height_meters = 4.0
 footprint_meters = Vector2(2, 1.3)
+show_repair_marker = true
 
 [node name="SwampGate" parent="Landmarks" index="10" unique_id=298153877 instance=ExtResource("gate")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -64, 0, 0)
@@ -391,6 +397,7 @@ definition = ExtResource("wind_pillar")
 artwork = ExtResource("art_wind_pillar")
 height_meters = 4.0
 footprint_meters = Vector2(2, 1.3)
+show_repair_marker = true
 
 [node name="IceGate" parent="Landmarks" index="13" unique_id=1871165024 instance=ExtResource("gate")]
 transform = Transform3D(-1, 0, -3.2584137e-07, 0, 1, 0, 3.2584137e-07, 0, -1, 0, 0, 63)

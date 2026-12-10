@@ -18,6 +18,10 @@ const DEVELOPMENT_TOOLS = preload("res://core/debug/development_tools.gd")
 
 const COST_SCENE: PackedScene = preload("res://gameplay/forge/tortuga_cost_chip.tscn")
 const SLOT_SCENE: PackedScene = preload("res://gameplay/inventory/menu/catalog_slot.tscn")
+const HAMMER_SOUND := preload("res://assets/audio/ui/forge_hammer.wav")
+const HAMMER_VOLUME_DB := -8.0
+const FORGE_APPLIED_SOUND := preload("res://assets/audio/ui/forge_applied.wav")
+const FORGE_APPLIED_VOLUME_DB := -10.0
 const FORGE_OPTION_COUNT := 2
 const MIN_VISIBLE_ROWS := 2
 const PREVIOUS_TAB_ACTION := &"ui_page_up"
@@ -144,6 +148,7 @@ var _flash_tween: Tween
 @onready var _action_hint: Label = %ActionHint
 @onready var _back_button: Button = %BackButton
 @onready var _debug_supplies: Button = %DebugSupplies
+@onready var _audio := get_node("/root/AudioManager")
 
 
 func _ready() -> void:
@@ -170,6 +175,9 @@ func _ready() -> void:
 		self, TEXT.text("GAME_TEXT_0842"), _debug_supplies, func() -> bool: return visible
 	)
 	InventoryHoverFeedback.attach(action)
+	for button: BaseButton in [action, craft_tab, forge_tab, _back_button]:
+		_audio.bind_menu_focus(button)
+		_audio.bind_blocked_press(button)
 	InventoryHoverFeedback.attach(_back_button, null, back_button_lift)
 	_frame.resized.connect(_update_frame_pivot)
 	_update_frame_pivot()
@@ -255,6 +263,7 @@ func close_panel(force := false) -> void:
 	if not visible:
 		return
 	if _work_in_progress and not force:
+		_audio.play_menu_cue(_audio.MenuCue.ERROR)
 		_set_feedback(TEXT.text("GAME_TEXT_0843"), hint_color)
 		return
 	if force:
@@ -262,6 +271,7 @@ func close_panel(force := false) -> void:
 		_set_work_in_progress(false)
 	if not _pending_options.is_empty():
 		if not force:
+			_audio.play_menu_cue(_audio.MenuCue.ERROR)
 			forge_popup.show_notice(TEXT.text("GAME_TEXT_0220"))
 			return
 		if _service != null:
@@ -273,6 +283,7 @@ func close_panel(force := false) -> void:
 	if _is_closing:
 		return
 	_is_closing = true
+	_audio.play_menu_cue(_audio.MenuCue.BACK)
 	_kill_tween(_transition_tween)
 	_embers.emitting = false
 	_transition_tween = _make_tween()
@@ -298,6 +309,7 @@ func _set_tab(next_tab: Tab) -> void:
 	_refresh_tabs(changed and visible and not _is_closing)
 	_refresh()
 	if changed and visible and not _is_closing:
+		_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
 		_slide_page_in(1 if _tab == Tab.FORGE else -1)
 
 
@@ -410,6 +422,7 @@ func _select_index(index: int) -> void:
 	var weapon_id := _entries[index].weapon_id
 	if weapon_id == _selected_id:
 		return
+	_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
 	_selected_id = weapon_id
 	_set_feedback("")
 	for slot_index in range(_slots.size()):
@@ -571,6 +584,7 @@ func _on_action() -> void:
 		gold_cost = recipe.gold_cost
 		ingredients = recipe.ingredients
 	if not _service.can_pay(gold_cost, ingredients):
+		_audio.play_menu_cue(_audio.MenuCue.ERROR)
 		_set_feedback(REFUSAL_MARK + TEXT.text("GAME_TEXT_0558"), refusal_color)
 		_refresh_details()
 		return
@@ -578,6 +592,7 @@ func _on_action() -> void:
 	_set_work_in_progress(true)
 	_set_feedback(TEXT.text("GAME_TEXT_0844"), hint_color)
 	if not _portrait.play_forge():
+		_audio.play_menu_cue(_audio.MenuCue.ERROR)
 		_set_work_in_progress(false)
 		_set_feedback(TEXT.text("GAME_TEXT_0848"), refusal_color)
 		_refresh()
@@ -620,9 +635,11 @@ func _complete_action() -> void:
 			_set_feedback(SUCCESS_MARK + TEXT.text("GAME_TEXT_0035") % crafted_name, success_color)
 			_end_fee_waiver()
 			_refresh()
+			_audio.play_ui(HAMMER_SOUND, HAMMER_VOLUME_DB)
 			_play_strike(_big_icon)
 			weapon_crafted.emit(_work_weapon_id)
 		else:
+			_audio.play_menu_cue(_audio.MenuCue.ERROR)
 			_set_feedback(REFUSAL_MARK + error, refusal_color)
 			_refresh()
 			InventoryMenuFx.shake(action)
@@ -633,9 +650,11 @@ func _complete_action() -> void:
 	if _pending_options.size() == FORGE_OPTION_COUNT and weapon != null:
 		_frame.hide()
 		forge_popup.show_choices(weapon, _pending_options, payment)
+		_audio.play_ui(HAMMER_SOUND, HAMMER_VOLUME_DB)
 		_play_strike()
 		return
 	_pending_options.clear()
+	_audio.play_menu_cue(_audio.MenuCue.ERROR)
 	_set_feedback(REFUSAL_MARK + TEXT.text("GAME_TEXT_0558"), refusal_color)
 	_refresh()
 	InventoryMenuFx.shake(action)
@@ -646,6 +665,7 @@ func _choose_option(index: int) -> void:
 		return
 	var chosen := _pending_options[index]
 	if not _service.apply_forge(_selected_id, chosen):
+		_audio.play_menu_cue(_audio.MenuCue.ERROR)
 		forge_popup.show_notice(TEXT.text("GAME_TEXT_0248"))
 		forge_popup.allow_retry()
 		return
@@ -664,6 +684,7 @@ func _choose_option(index: int) -> void:
 		success_color
 	)
 	_refresh()
+	_audio.play_ui(FORGE_APPLIED_SOUND, FORGE_APPLIED_VOLUME_DB)
 	_play_strike(_big_icon)
 	_focus_default()
 
