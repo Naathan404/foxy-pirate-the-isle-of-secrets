@@ -47,7 +47,9 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_11_shore.png" id="swamp_shore"]
 
 [ext_resource type="PackedScene" path="res://world/gimmick/fog/ambient_fog_cloud.tscn" id="ambient_fog"]
+
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_02.tscn" id="tree_02"]
+
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/misty_backdrop_tree_05.tscn" id="backdrop_05"]
 
 [node name="room_11" unique_id=1688774301 instance=ExtResource("1_base")]

@@ -45,6 +45,10 @@ const SPINE_PHYSICS_NONE := 0
 ## transparent edge of an ear piece drawn over the head leaves a thin seam. Pixels under half
 ## coverage are dropped, which hides the seam and keeps the ink outline intact.
 const SPINE_ALPHA_CUTOFF := 0.5
+## Depth gap between slots, in Spine node space. The addon default (0.001) shrinks with Foxy's
+## small scale until the head wins the depth test over the eyes and mouth when the camera is
+## far from him, leaving a blank face.
+const SPINE_SLOT_DEPTH_OFFSET := 0.01
 ## The slash keeps the look it had before the atlas declared `pma: true` (soft edge without the
 ## red glow): it reads its pixels as they are and drops only fully clear ones, not the body cutoff.
 const SLASH_ALPHA_FLOOR := 0.001
@@ -473,6 +477,7 @@ func _ensure_spine() -> bool:
 	add_child(_spine)
 	_spine.set("shadow_casting", SPINE_SHADOW_DOUBLE_SIDED)
 	_spine.set("alpha_cutoff", SPINE_ALPHA_CUTOFF)
+	_spine.set("slot_depth_offset", SPINE_SLOT_DEPTH_OFFSET)
 	var skeleton_data: Resource = _skeleton_data_cache.get(skeleton_data_path)
 	if skeleton_data == null:
 		skeleton_data = load(skeleton_data_path)
@@ -558,6 +563,7 @@ func draw_warmup_slash(holder: Node3D) -> void:
 	var copy := ClassDB.instantiate(SPINE_SPRITE_CLASS) as Node3D
 	holder.add_child(copy)
 	copy.set("alpha_cutoff", SPINE_ALPHA_CUTOFF)
+	copy.set("slot_depth_offset", SPINE_SLOT_DEPTH_OFFSET)
 	copy.set("skeleton_data_res", _skeleton_data_cache[skeleton_data_path])
 	var skeleton = copy.get_skeleton()
 	var skin = skeleton.get_data().find_skin(spine_skin)

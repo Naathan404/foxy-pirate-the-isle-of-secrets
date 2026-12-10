@@ -132,11 +132,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0.2520962, 2.5)
 speed_boost_multiplier = 1.0
 respawn_seconds = 12.0
 
-[node name="PicoMistyPlantsGuide" type="Node" parent="." node_paths=PackedStringArray("room", "player")]
+[node name="PicoMistyPlantsGuide" type="Node" parent="." node_paths=PackedStringArray("room", "player", "plant")]
 editor_description = "First visit: Pico warns about mud, names the Gale Bulb and tells Foxy to try the other swamp plants. Flag pico_misty_plants_taught."
 script = ExtResource("plants_guide")
 room = NodePath("..")
 player = NodePath("../Foxy")
+plant = NodePath("../GaleBulb")
+trigger_position = Vector3(5.5, 0.25, -1)
 pico_scene = ExtResource("plants_guide_pico")
 
 [node name="Forest" type="Node3D" parent="."]

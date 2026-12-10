@@ -580,10 +580,10 @@ expand_mode = 1
 [node name="Q_icon" type="TextureRect" parent="EquipmentControl/Q_socket" unique_id=1618406675]
 texture_filter = 1
 layout_mode = 0
-offset_left = 19.1582
-offset_top = 15.1487
-offset_right = 67.1582
-offset_bottom = 63.1487
+offset_left = 27.199999
+offset_top = 17.59997
+offset_right = 75.200005
+offset_bottom = 65.59997
 mouse_filter = 2
 
 [node name="Cooldown" type="TextureProgressBar" parent="EquipmentControl/Q_socket" unique_id=1013245374]
@@ -638,10 +638,10 @@ expand_mode = 1
 [node name="E_icon" type="TextureRect" parent="EquipmentControl/E_socket" unique_id=1233280339]
 texture_filter = 1
 layout_mode = 0
-offset_left = 6.8975
-offset_top = 15.1487
-offset_right = 54.8975
-offset_bottom = 63.1487
+offset_left = 13.600002
+offset_top = 19.199968
+offset_right = 61.600002
+offset_bottom = 67.19997
 mouse_filter = 2
 
 [node name="Cooldown" type="TextureProgressBar" parent="EquipmentControl/E_socket" unique_id=490836128]
