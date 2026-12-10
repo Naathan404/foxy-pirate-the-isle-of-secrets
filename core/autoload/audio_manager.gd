@@ -176,6 +176,10 @@ func set_boss_music(room: Node, mode: SOUNDSCAPE.BossMusic) -> void:
 
 
 func play_pico_line(source: Node) -> void:
+	_play_dialogue_cue(&"pico", source, false)
+
+
+func play_pico_reminder(source: Node) -> void:
 	_play_dialogue_cue(&"pico", source)
 
 
@@ -205,7 +209,7 @@ func _on_dialogic_line(info: Dictionary, source: Node) -> void:
 	_play_dialogue_cue(StringName(identifier.to_lower().replace(" ", "_")), source)
 
 
-func _play_dialogue_cue(speaker_id: StringName, source: Node) -> void:
+func _play_dialogue_cue(speaker_id: StringName, source: Node, throttle_pico: bool = true) -> void:
 	var takes: Array = DIALOGUE_SOUNDS.get(speaker_id, [])
 	if takes.is_empty():
 		stop_dialogue_cue(source)
@@ -213,7 +217,7 @@ func _play_dialogue_cue(speaker_id: StringName, source: Node) -> void:
 	var is_pico := speaker_id == &"pico"
 	if is_pico:
 		var now := Time.get_ticks_msec()
-		if now < _next_pico_sound_msec:
+		if throttle_pico and now < _next_pico_sound_msec:
 			return
 		_next_pico_sound_msec = now + PICO_INTERVAL_MSEC
 	var take := takes.pick_random() as AudioStream
