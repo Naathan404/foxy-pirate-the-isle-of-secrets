@@ -1,0 +1,7 @@
+{
+  "tool": "built-in image_gen",
+  "prompt": "Use case: stylized-concept. Create a very SIMPLE monochrome hammer symbol for a hand-painted pirate game repair marker. ONLY a flat solid warm pale peach/beige hammer silhouette (#f2cbb5), with gently uneven painted edges matching hand-painted UI pictograms. One short thick handle slanting from lower left to upper right and a broad rectangular carpenter hammer head across the top, small claw notch. Readable instantly at 24 pixels. No realistic materials, no outlines, no dark stroke, no metal, no wood grain, no ornaments, no 3D, no highlights, no shading, no medallion, no badge, no border, no text, no background, no sparkles, no cast shadow. Monochrome filled shape only, like a simple brushed UI symbol. Centered single hammer occupying 82% of square canvas. Genuine transparent background.",
+  "source": "C:\\Users\\ADMIN\\.codex\\generated_images\\01a25905-af5f-7f92-88f4-bce0fcc8710a\\exec-2686f0b2-276a-4df9-af8e-a1e963c25f86.png",
+  "output": "assets/ui/repair/repair_hammer.png",
+  "size": 128
+}

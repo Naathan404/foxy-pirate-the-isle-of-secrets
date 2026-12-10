@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://ckb31jcq0coxq"]
+
+[ext_resource type="PackedScene" uid="uid://c0y1euj63gk4x" path="res://world/objects/destructible_prop.tscn" id="1_base"]
+[ext_resource type="Script" uid="uid://3yase4rnpon2" path="res://world/biomes/misty_swamp/objects/misty_swamp_tree.gd" id="2_unbreakable"]
+[ext_resource type="Texture2D" uid="uid://0pa0v5p8rbbs" path="res://assets/sprites/biomes/misty_swamp/props/misty_swamp_rotten_stump.png" id="3_art"]
+[ext_resource type="Resource" uid="uid://b6yc1p7wcjts" path="res://data/items/materials/wood_log.tres" id="3_miu6d"]
+
+[sub_resource type="BoxShape3D" id="HitShape"]
+size = Vector3(1.4, 1.6, 1.2)
+
+[sub_resource type="CylinderShape3D" id="StumpShape"]
+height = 1.0
+radius = 0.55
+
+[node name="SwampRottenStump" unique_id=1480145617 node_paths=PackedStringArray("visual_root", "fragment_source") instance=ExtResource("1_base")]
+editor_description = "Mossy rotten stump. Blocks movement; hits only shake it. Wind amplitude 0 keeps it still while using the upright-depth material."
+script = ExtResource("2_unbreakable")
+max_hp = 100000.0
+visual_root = NodePath("Visual/Sprite3D")
+swingable = true
+upright_depth = true
+wind_amplitude = 0.0
+wind_gust_strength = 0.0
+ground_shadow = true
+fragment_source = NodePath("Visual/Sprite3D")
+drop_item = ExtResource("3_miu6d")
+
+[node name="Sprite3D" type="Sprite3D" parent="Visual" parent_id_path=PackedInt32Array(881353462) index="0" unique_id=413020516]
+offset = Vector2(11, 247)
+pixel_size = 0.0035
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture = ExtResource("3_art")
+
+[node name="CollisionShape3D" parent="HurtBox" parent_id_path=PackedInt32Array(9422287) index="0" unique_id=137273012]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("HitShape")
+
+[node name="CollisionShape3D" parent="MovementBody" parent_id_path=PackedInt32Array(1343867957) index="0" unique_id=1194784799]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("StumpShape")

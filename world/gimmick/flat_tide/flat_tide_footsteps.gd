@@ -126,6 +126,8 @@ func _emit_mark(point: Vector3, direction: Vector3, zone: FlatTideZone) -> void:
 		point.x, zone.get_surface_height_at(point) + surface_clearance, point.z
 	)
 	mark.rotation.y = atan2(direction.x, direction.z)
+	# Reused marks teleport to a new footfall; keep interpolation on the rising tide only.
+	mark.reset_physics_interpolation()
 	(mark.mesh.material as ShaderMaterial).set_shader_parameter("progress", 0.0)
 	mark.show()
 	_next_mark = (_next_mark + 1) % _marks.size()

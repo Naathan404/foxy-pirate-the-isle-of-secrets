@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/misty_swamp_lily_pads.png" id="1_art"]
+
+[node name="SwampLilyPad" type="Sprite3D"]
+editor_description = "Flat lily pad lying on water. Pick a leaf with region_rect (rects listed in the misty-swamp-room-art skill). No collision; set y just above the water surface."
+cast_shadow = 0
+pixel_size = 0.008
+axis = 1
+shaded = true
+alpha_cut = 1
+texture = ExtResource("1_art")
+region_enabled = true
+region_rect = Rect2(32, 82, 142, 150)

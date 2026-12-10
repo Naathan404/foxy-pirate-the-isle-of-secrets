@@ -84,6 +84,24 @@ func stop(charm_id: StringName = &"") -> void:
 	finished.emit()
 
 
+## A visible copy of the cast sprite showing the first frame of the first clip, for the
+## loading-screen warmup. It has its own material, so the live sprite is left untouched.
+func get_warmup_sprite() -> Sprite3D:
+	if clips.is_empty():
+		return null
+	var clip := clips[0]
+	var sprite := _sprite.duplicate(0) as Sprite3D
+	var material := _sprite.material_override.duplicate() as ShaderMaterial
+	material.set_shader_parameter("atlas_texture", clip.texture)
+	material.set_shader_parameter("grid", Vector2(clip.grid))
+	sprite.material_override = material
+	sprite.texture = clip.texture
+	sprite.hframes = clip.grid.x
+	sprite.vframes = clip.grid.y
+	sprite.pixel_size = body_height_units / (float(clip.texture.get_height()) / clip.grid.y)
+	return sprite
+
+
 func is_playing() -> bool:
 	return _clip != null
 

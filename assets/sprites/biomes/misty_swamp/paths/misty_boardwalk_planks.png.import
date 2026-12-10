@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cbdyd4poptrio"
-path.s3tc="res://.godot/imported/misty_boardwalk_planks.png-e69b3d7e4ba12495ddea37e4f8233683.s3tc.ctex"
+path="res://.godot/imported/misty_boardwalk_planks.png-e69b3d7e4ba12495ddea37e4f8233683.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/sprites/biomes/misty_swamp/paths/misty_boardwalk_planks.png"
-dest_files=["res://.godot/imported/misty_boardwalk_planks.png-e69b3d7e4ba12495ddea37e4f8233683.s3tc.ctex"]
+dest_files=["res://.godot/imported/misty_boardwalk_planks.png-e69b3d7e4ba12495ddea37e4f8233683.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

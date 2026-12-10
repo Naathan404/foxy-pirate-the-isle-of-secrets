@@ -44,6 +44,8 @@ const HIT_SHOCKWAVE_PIXELS := 300.0
 const SPLASH_SECONDS := 0.72
 const SPLASH_FRONT_METERS := 0.5
 const LIGHT_ENERGY := 3.2
+const WARMUP_REACH_METERS := 3.0
+const WARMUP_SECONDS := 0.5
 
 static var _dot: GradientTexture2D
 
@@ -85,6 +87,21 @@ func _ready() -> void:
 	_hook_spray.local_coords = false
 	add_child(_hook_spray)
 	_hook_spray.emitting = true
+
+
+## Draws one of every look the grapple makes, with no sound, shake or flash, for the
+## loading-screen warmup. The node must sit one level below the node that holds the splashes.
+func build_warmup_visuals() -> void:
+	var hand := Vector3.ZERO
+	var hook := Vector3.RIGHT * WARMUP_REACH_METERS
+	_draw_coils(hand, hook, 0.0)
+	_history.assign([hook, hook + Vector3.UP * 0.1, hook + Vector3.UP * 0.2])
+	_draw_trail(hook, true)
+	_ripple(hand, 1.0, WARMUP_SECONDS)
+	_splash(hand, 1.0, 1.0)
+	_burst_droplets(hand, Vector3.UP, 30.0, 8, 2.0, 0.15)
+	_flare(hand, 1.0, WARMUP_SECONDS)
+	_flash_light(hand, LIGHT_ENERGY, WARMUP_SECONDS)
 
 
 ## The anchor leaves Foxy's hand: water erupts at their feet and sprays back from the throw.

@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dhrwhkxevtyu6"]
 
 [ext_resource type="PackedScene" uid="uid://p0q25uhsjrb3" path="res://world/biomes/coral_valley/base_scenes/base_medium_room.tscn" id="1_base"]
+[ext_resource type="PackedScene" uid="uid://b0cb0x0phm3f4" path="res://gameplay/enemies/crab/crab.tscn" id="enemy_crab"]
 [ext_resource type="PackedScene" uid="uid://d2iseqdcsafil" path="res://world/effects/room_atmosphere.tscn" id="atmosphere"]
 [ext_resource type="PackedScene" uid="uid://dsu48w1p442g" path="res://world/biomes/coral_valley/objects/beach_coral_orange.tscn" id="beach_coral_orange"]
 [ext_resource type="PackedScene" uid="uid://ktoiqjrku7u8" path="res://world/biomes/coral_valley/objects/beach_coral_pink.tscn" id="beach_coral_pink"]
@@ -8,9 +9,6 @@
 [ext_resource type="PackedScene" uid="uid://d0ygcokpmdb3n" path="res://world/biomes/coral_valley/objects/beach_palm_01.tscn" id="beach_palm_01"]
 [ext_resource type="PackedScene" uid="uid://cmp8k4pnenasl" path="res://world/biomes/coral_valley/objects/beach_palm_02.tscn" id="beach_palm_02"]
 [ext_resource type="PackedScene" uid="uid://dlo41ppcw1e4o" path="res://world/biomes/coral_valley/objects/beach_palm_03.tscn" id="beach_palm_03"]
-[ext_resource type="PackedScene" uid="uid://bw3d3kbijk4sj" path="res://world/biomes/coral_valley/objects/campfire.tscn" id="campfire"]
-[ext_resource type="PackedScene" path="res://world/effects/campfire_embers.tscn" id="campfire_embers"]
-[ext_resource type="Script" path="res://gameplay/save/campfire_beacon.gd" id="campfire_beacon"]
 [ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/beach_coral_gum_pastel.tscn" id="coral_gum_pastel"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/beach_coral_pipe_cyan.tscn" id="coral_pipe_cyan"]
@@ -159,7 +157,6 @@ shader_parameter/vignette_color = Color(0.02, 0.09, 0.12, 1)
 shader_parameter/vignette_strength = 0.3
 
 [node name="room_00" unique_id=1211314045 instance=ExtResource("1_base")]
-safe_room = true
 open_exits = 10
 right_destination_scene = "res://world/biomes/coral_valley/map/room_01.tscn"
 left_destination_scene = "res://world/biomes/hub/map/castaway_cove.tscn"
@@ -263,11 +260,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 2.0626488, 0)
 [node name="SeaGlints" parent="Foxy" index="23" unique_id=1849103567 instance=ExtResource("sea_glints")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -1.5)
 
-[node name="Campfire" parent="." index="5" unique_id=225127932 instance=ExtResource("campfire")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0.252, 0)
-ground_shadow = true
-
-[node name="RoomAtmosphere" parent="." index="6" unique_id=1353554589 instance=ExtResource("atmosphere")]
+[node name="RoomAtmosphere" parent="." index="5" unique_id=1353554589 instance=ExtResource("atmosphere")]
 
 [node name="Vintage" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1353554589, 1300233738) index="0" unique_id=1611482802]
 material = SubResource("ShaderMaterial_rs8un")
@@ -281,11 +274,7 @@ leaf_rotation_speed = 0.3
 trail_count = 6
 trail_color = Color(0.78, 0.95, 0.94, 0.4)
 
-[node name="CampfireEmbers" parent="." index="7" unique_id=928434135 instance=ExtResource("campfire_embers")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.652, 1.4)
-emitting = false
-
-[node name="Scenery" type="Node3D" parent="." index="8" unique_id=2024249482]
+[node name="Scenery" type="Node3D" parent="." index="6" unique_id=2024249482]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
 
 [node name="PalmTallNorthWest" parent="Scenery" index="0" unique_id=2011289680 instance=ExtResource("beach_palm_03")]
@@ -365,15 +354,24 @@ transform = Transform3D(0.65, 0, 0, 0, 0.65, 0, 0, 0, 0.65, 9.2, 0, -6.4)
 ground_shadow = true
 
 [node name="StoneSouth" parent="Scenery" index="22" unique_id=1771022315 instance=ExtResource("stone")]
-transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 7, 0, 10.2)
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 9.6, 0, 8.6)
 ground_shadow = true
 
-[node name="CampfireBeacon" type="Node3D" parent="." node_paths=PackedStringArray("rest_point")]
-editor_description = "First visit: points at the campfire until Foxy rests there."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
-script = ExtResource("campfire_beacon")
-rest_point = NodePath("../Campfire/RestPoint")
-seen_flag = &"coral_valley_campfire_pointed_out"
+[node name="CoralPoolWest" parent="Scenery" index="23" instance=ExtResource("coral_gum_pastel")]
+editor_description = "Signature: the big tide pool on the south beach is ringed by coral and shells."
+transform = Transform3D(0.95, 0, 0, 0, 0.95, 0, 0, 0, 0.95, -0.6, 0, 12.4)
+
+[node name="ShellPoolEast" parent="Scenery" index="24" instance=ExtResource("shell")]
+transform = Transform3D(0.52, 0, 0, 0, 0.52, 0, 0, 0, 0.52, 7.4, 0, 12.2)
+ground_shadow = true
+
+[node name="CrabWest" parent="." index="7" instance=ExtResource("enemy_crab")]
+editor_description = "Warm-up crab: Foxy's first fight in the valley, away from both piers."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.252, 5)
+
+[node name="CrabEast" parent="." index="8" instance=ExtResource("enemy_crab")]
+editor_description = "Second warm-up crab, on the way to the east pier."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.252, -5)
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]
@@ -384,5 +382,4 @@ seen_flag = &"coral_valley_campfire_pointed_out"
 [editable path="Exits/LeftPath"]
 [editable path="Exits/LeftPath/SceneChangeTrigger"]
 [editable path="Environment/BaseGround"]
-[editable path="Campfire"]
 [editable path="RoomAtmosphere"]

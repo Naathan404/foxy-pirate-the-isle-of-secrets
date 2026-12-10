@@ -1,7 +1,9 @@
 extends Node
 ## A rest point earned by a raid: the campfire stays hidden until every stage of the room is
 ## cleared, then flares up and the room becomes a safe room. The campfire must be a fixed node
-## of the scene, so a save made beside it can be loaded again.
+## of the scene, so a save made beside it can be loaded again. With `kindle_after_flag` the fire
+## also waits for that story flag (a tutorial that must finish first), so the flare never talks
+## over it.
 
 const ROOM_BANNER := preload("res://ui/room_banner/room_banner.gd")
 const KINDLE_DELAY_SECONDS := 1.6
@@ -15,19 +17,48 @@ const BANNER_ACCENT := Color(1.0, 0.6, 0.24)
 @export var campfire: Node3D
 @export var title: String = "A CAMPFIRE IS LIT"
 @export var subtitle: String = "Rest here to recover your health and stamina."
+## Story flag that must be set before the fire is lit; empty lights it as soon as the raid ends.
+@export var kindle_after_flag: StringName = &""
+
+var _kindled := false
 
 
 func _ready() -> void:
 	if room == null or lockdown == null or campfire == null:
 		push_error("RaidCampfire: assign the room, its lockdown and the campfire.")
 		return
-	if lockdown.is_cleared():
+	if _is_earned():
 		# Set before the room is ready, so it grants the safe-room permission itself.
+		_kindled = true
 		room.safe_room = true
 		_set_lit(true)
 		return
 	_set_lit(false)
-	lockdown.raid_cleared.connect(_kindle, CONNECT_ONE_SHOT)
+	if not lockdown.is_cleared():
+		lockdown.raid_cleared.connect(_try_kindle, CONNECT_ONE_SHOT)
+	if not kindle_after_flag.is_empty():
+		get_node("/root/GameManager").story_flag_set.connect(_on_story_flag_set)
+
+
+func _is_earned() -> bool:
+	if not lockdown.is_cleared():
+		return false
+	return (
+		kindle_after_flag.is_empty()
+		or get_node("/root/GameManager").has_story_flag(kindle_after_flag)
+	)
+
+
+func _on_story_flag_set(flag: StringName) -> void:
+	if flag == kindle_after_flag:
+		_try_kindle()
+
+
+func _try_kindle() -> void:
+	if _kindled or not _is_earned():
+		return
+	_kindled = true
+	_kindle()
 
 
 func _kindle() -> void:

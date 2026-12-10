@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/coral_brain_purple.png-5a4f4422b3c9b1d1cd0335
 
 [params]
 
-compress/mode=4
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

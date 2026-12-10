@@ -15,6 +15,8 @@ const STEP_EFFECTS_SCRIPT := preload(
 const TELEPORT_DISTANCE_METERS := 3.0
 const WATER_CELL_RUN_STRIDE := 3
 const ELITE_ENEMY_GROUP := &"elite_enemy"
+## Every region joins this group so props can ask whether they stand in water.
+const GROUP := &"shallow_water_region"
 
 @export var enabled: bool = true
 @export var player: Player
@@ -39,6 +41,7 @@ var _enemy_steps: Dictionary[int, FootstepTravel] = {}
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	var surface_cells := water_cells
 	if not water_cell_runs.is_empty():
 		surface_cells = _expand_water_cell_runs()

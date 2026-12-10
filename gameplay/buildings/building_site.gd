@@ -3,6 +3,7 @@ extends Node3D
 
 const TEXT := preload("res://ui/localization/game_text.gd")
 const MENU: PackedScene = preload("res://gameplay/buildings/building_menu.tscn")
+const REPAIR_MARKER := preload("res://gameplay/buildings/repair_marker.gd")
 const ART_SHADER: Shader = preload("res://world/effects/camera_facing_art.gdshader")
 const GROUND_SHADOW_SHADER: Shader = preload(
 	"res://world/objects/destructible_ground_shadow.gdshader"
@@ -20,6 +21,7 @@ const SHADOW_BOUNDS_MARGIN_METERS := 0.1
 @export var destinations: Array[BuildingDefinition] = []
 ## A rebuilt checkpoint can always send the player home, including before the Hub pad is paid.
 @export var return_to_hub := false
+@export var show_repair_marker := false
 @export_group("Ground Shadow")
 @export var shadow_offset_per_meter := Vector2(0.8, -0.6)
 @export var shadow_color := Color(0.04, 0.05, 0.08, 0.6)
@@ -29,6 +31,7 @@ var _player: Player
 var _busy := false
 var _previous_mouse_mode: Input.MouseMode
 var _shadow_material: ShaderMaterial
+var _repair_marker: REPAIR_MARKER
 
 @onready var _session := get_node("/root/GameManager")
 @onready var _art: Sprite3D = $Art
@@ -63,6 +66,10 @@ func _ready() -> void:
 	_reach.prompt_height = height_meters + PROMPT_CLEARANCE_METERS
 	_reach.interaction_requested.connect(_inspect)
 	_session.story_flag_set.connect(_on_story_flag_set)
+	if show_repair_marker:
+		_repair_marker = REPAIR_MARKER.new()
+		_repair_marker.configure(_art, _reach)
+		add_child(_repair_marker)
 	_show_state()
 
 
@@ -81,6 +88,8 @@ func _inspect(player: Player) -> void:
 	_previous_mouse_mode = Input.mouse_mode
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_reach.hide_prompt_immediately()
+	if _repair_marker != null:
+		_repair_marker.set_active(false)
 	_menu = MENU.instantiate() as BuildingMenu
 	add_child(_menu)
 	_menu.close_requested.connect(_close)
@@ -103,6 +112,8 @@ func _repair() -> void:
 		return
 	_busy = true
 	if definition.repair(_session):
+		if _repair_marker != null:
+			_repair_marker.set_active(false)
 		_menu.hide()
 		await _fx.play(_art, _show_state, TEXT.text(definition.title), _player)
 		# The finished building is shown, not its menu: the player returns to the room.
@@ -146,13 +157,22 @@ func _close() -> void:
 	Input.mouse_mode = _previous_mouse_mode
 	_reach.set_interaction_enabled(true)
 	_session.exit_facility_menu()
+	_update_repair_marker()
 
 
 func _show_state() -> void:
 	_art.frame = BUILT_FRAME if definition.is_restored(_session) else RUINED_FRAME
+	_update_repair_marker()
 	_shadow_material.set_shader_parameter(
 		"frame_uv", Vector4(float(_art.frame) / _art.hframes, 0.0, 1.0 / _art.hframes, 1.0)
 	)
+
+
+func _update_repair_marker() -> void:
+	if _repair_marker != null:
+		_repair_marker.set_active(
+			not definition.is_restored(_session) and _menu == null and not _busy
+		)
 
 
 func _configure_ground_shadow() -> void:

@@ -5,6 +5,9 @@ signal damaged(applied_hp: float)
 signal destroyed
 
 enum SoundMaterial { SILENT, FOLIAGE, WOOD, STONE, CORAL, METAL }
+## AUTO: in water when the base stands inside a ShallowWaterRegion, in mud when it stands inside
+## a MudZone. DRY/WET/MUD force the look.
+enum WaterContact { AUTO, DRY, WET, MUD }
 
 const HIT_FLASH_SHADER: Shader = preload("res://world/objects/destructible_hit_flash.gdshader")
 const WIND_SHADER: Shader = preload("res://world/objects/destructible_wind.gdshader")
@@ -14,6 +17,9 @@ const WIND_UPRIGHT_SHADER: Shader = preload(
 const GROUND_SHADOW_SHADER: Shader = preload(
 	"res://world/objects/destructible_ground_shadow.gdshader"
 )
+const MUD_GROUP := &"mud_zones"
+const MUD_CIRCLE_RADIUS_INDEX := 2
+
 const DEFAULT_FRAGMENTS_SCENE: PackedScene = preload(
 	"res://world/objects/destructible_fragments.tscn"
 )
@@ -82,6 +88,17 @@ const MATERIAL_BREAK_VOLUME_DB := -5.0
 @export var ground_shadow_offset_per_meter := Vector2(0.8, -0.6)
 @export var ground_shadow_color := Color(0.04, 0.05, 0.08, 0.6)
 
+@export_group("Water")
+## Sink the base of a swaying sprite into water: below the waterline it takes the water colour
+## and the lowest part is cut away. Needs `swingable` (it is drawn by the wind material).
+@export var water_contact: WaterContact = WaterContact.AUTO
+## Water depth shown on the trunk, in world metres above the prop origin.
+@export_range(0.05, 1.5, 0.01, "suffix:m") var water_depth_meters: float = 0.45
+## Mud depth shown on the trunk, in world metres above the prop origin.
+@export_range(0.05, 1.0, 0.01, "suffix:m") var mud_depth_meters: float = 0.28
+@export var mud_tint := Color(0.17, 0.14, 0.09, 1.0)
+@export var mud_edge_color := Color(0.1, 0.08, 0.05, 1.0)
+
 @export_group("Break Fragments")
 @export var fragment_source: Sprite3D
 @export var fragments_scene: PackedScene = DEFAULT_FRAGMENTS_SCENE
@@ -134,6 +151,9 @@ func _ready() -> void:
 		_visual_scale = visual_root.scale
 	if swingable:
 		_configure_wind()
+		if _wind_material != null and water_contact != WaterContact.DRY:
+			# Deferred so every ShallowWaterRegion in the room has built its cell lookup.
+			_configure_water_line.call_deferred()
 	if ground_shadow:
 		_configure_ground_shadow()
 
@@ -171,6 +191,50 @@ func _configure_wind() -> void:
 	_wind_material.set_shader_parameter("vertical_uv_direction", -1.0 if sprite.flip_v else 1.0)
 	_wind_material.set_shader_parameter("flash_color", hit_flash_color)
 	sprite.material_override = _wind_material
+
+
+func _configure_water_line() -> void:
+	var contact := water_contact
+	if contact == WaterContact.AUTO:
+		if _stands_in_shallow_water():
+			contact = WaterContact.WET
+		elif _stands_in_mud():
+			contact = WaterContact.MUD
+		else:
+			return
+	var in_mud := contact == WaterContact.MUD
+	var sprite := visual_root as Sprite3D
+	var frame_pixels := float(sprite.texture.get_height()) / float(maxi(sprite.vframes, 1))
+	var meters_per_pixel := sprite.pixel_size * sprite.global_transform.basis.get_scale().y
+	if frame_pixels <= 0.0 or meters_per_pixel <= 0.0:
+		return
+	# Sprite3D is centred: the origin sits frame/2 - offset.y pixels above the bottom edge.
+	var origin_pixels := frame_pixels * 0.5 - sprite.offset.y if sprite.centered else 0.0
+	var root_line := clampf(origin_pixels / frame_pixels, 0.0, 1.0)
+	var depth_meters := mud_depth_meters if in_mud else water_depth_meters
+	var water_line := root_line + depth_meters / meters_per_pixel / frame_pixels
+	if in_mud:
+		_wind_material.set_shader_parameter("water_tint", mud_tint)
+		_wind_material.set_shader_parameter("water_edge_color", mud_edge_color)
+	_wind_material.set_shader_parameter("water_root_line", root_line)
+	_wind_material.set_shader_parameter("water_line", clampf(water_line, 0.0, 1.0))
+
+
+func _stands_in_shallow_water() -> bool:
+	for region in get_tree().get_nodes_in_group(ShallowWaterRegion.GROUP):
+		if (region as ShallowWaterRegion).contains_world_point(global_position):
+			return true
+	return false
+
+
+func _stands_in_mud() -> bool:
+	var point := Vector2(global_position.x, global_position.z)
+	for zone in get_tree().get_nodes_in_group(MUD_GROUP):
+		for circle: Vector4 in (zone as MudZone).get_world_circles():
+			var radius := circle[MUD_CIRCLE_RADIUS_INDEX]
+			if point.distance_squared_to(Vector2(circle.x, circle.y)) <= radius * radius:
+				return true
+	return false
 
 
 func _configure_ground_shadow() -> void:

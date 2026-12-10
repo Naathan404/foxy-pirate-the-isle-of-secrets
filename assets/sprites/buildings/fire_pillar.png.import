@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/fire_pillar.png-da4d6be45dfb38818dc889a682f87
 
 [params]
 
-compress/mode=4
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.85
 compress/uastc_level=2
 compress/rdo_quality_loss=1.0
 compress/hdr_compression=1

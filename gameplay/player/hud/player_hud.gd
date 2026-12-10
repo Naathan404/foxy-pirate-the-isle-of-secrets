@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 const TOGGLE_HUD_KEY := KEY_F1
+const HIDDEN_HUD_GROUP := &"player_hud_hidden"
 
 @export_group("Stat Components")
 @export var health: HealthComponent
@@ -85,6 +86,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if not event.pressed or event.echo or event.keycode != TOGGLE_HUD_KEY:
 		return
 	if _hidden_layers.is_empty():
+		add_to_group(HIDDEN_HUD_GROUP)
 		var layers: Array[CanvasLayer] = [self]
 		for node: Node in find_children("*", "CanvasLayer", true, false):
 			layers.append(node as CanvasLayer)
@@ -97,6 +99,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			if is_instance_valid(layer):
 				layer.visible = _hidden_layers[layer]
 		_hidden_layers.clear()
+		remove_from_group(HIDDEN_HUD_GROUP)
 	get_viewport().set_input_as_handled()
 
 
