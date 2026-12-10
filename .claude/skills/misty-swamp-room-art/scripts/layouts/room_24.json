@@ -1,0 +1,64 @@
+{
+  "scene": "world/biomes/misty_swamp/map/room_24.tscn",
+  "base": "large",
+  "theme": "bai_lau",
+  "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_24.json",
+  "material": "world/biomes/misty_swamp/ground/misty_swamp_room_24_ground.tres",
+  "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_24_ground.png",
+  "out_shore": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_24_shore.png",
+  "seed": 2424,
+  "ponds": [
+    [
+      -14,
+      -13,
+      3,
+      2,
+      0
+    ],
+    [
+      15,
+      -13,
+      3.2,
+      2,
+      10
+    ],
+    [
+      -15,
+      2,
+      2.8,
+      1.8,
+      0
+    ],
+    [
+      16,
+      3,
+      3,
+      1.9,
+      0
+    ],
+    [
+      0,
+      -16,
+      3.4,
+      2,
+      0
+    ],
+    [
+      -1,
+      14,
+      3,
+      1.8,
+      0
+    ]
+  ],
+  "fireflies": [
+    [
+      -10,
+      -12
+    ],
+    [
+      12,
+      10
+    ]
+  ]
+}

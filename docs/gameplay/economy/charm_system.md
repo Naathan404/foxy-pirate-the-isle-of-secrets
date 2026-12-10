@@ -163,11 +163,12 @@ khác vẫn còn hoạt động.
   - Toàn bộ Hub: bật trên ba scene gốc `world/biomes/hub/base_scenes/base_*_room.tscn`, nên
     mọi phòng Hub kế thừa chúng (như `silas_tent.tscn`) đều là safe room. Hub trung tâm
     `castaway_cove.tscn` kế thừa thẳng `hub_room.tscn` nên tự bật cờ trên gốc scene.
-  - Phòng nghỉ có lửa trại: bật trên từng phòng (hiện là Coral Valley `room_00`, `room_05`,
+  - Phòng nghỉ có lửa trại: bật trên từng phòng (hiện là Coral Valley `room_05`,
     `room_07` và checkpoint Swamp/Lava/Ice). Các phòng Silas ở Coral Valley `room_19`,
     `room_35` cũng bật cờ; `room_07` và lều Silas ở Hub đã là safe room.
     Phòng boss `room_08` chỉ bật cờ khi Blubberbeard đã bị hạ; `room_28` chỉ bật cờ
-    khi dọn xong Raid và lửa trại được thắp.
+    khi dọn xong Raid và lửa trại được thắp. `room_01` chỉ bật cờ khi dọn xong Raid và Pico
+    đã dạy xong bản đồ.
     Lửa trại chỉ là prop phá được, không tự tạo permission; đặt lửa trại vào phòng mới thì
     bật thêm cờ cho phòng đó.
 - UI visibility không quyết định safe-location state.

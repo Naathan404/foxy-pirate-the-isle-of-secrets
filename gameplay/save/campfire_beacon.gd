@@ -55,6 +55,7 @@ func _ready() -> void:
 	if get_node("/root/GameManager").has_story_flag(seen_flag):
 		queue_free()
 		return
+	add_to_group(CinematicUiHider.WORLD_UI_GROUP)
 	_build_pointer()
 	_build_ring()
 	_light = OmniLight3D.new()

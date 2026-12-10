@@ -18,6 +18,29 @@ mức tiết lộ ở §11, glossary §13 và tiêu chuẩn hội thoại song n
 Các bản Narrative Context trước đó chỉ để tham khảo lịch sử, không dùng để chốt canon.
 Viết VI và EN như lời nói tự nhiên của từng nhân vật; không dịch từng chữ giữa hai bản.
 
+## Tối ưu dung lượng ảnh được tạo
+
+Sau mỗi lần tạo hoặc chỉnh ảnh bằng công cụ sinh ảnh, **bắt buộc tối ưu asset trước
+khi tích hợp vào game**; không dùng trực tiếp ảnh đầu ra độ phân giải lớn rồi coi là xong.
+
+- Chọn kích thước theo nơi hiển thị và mức phóng lớn thực tế. Icon nhỏ thường chỉ
+  cần 128–256 px; ảnh lớn hơn phải có lý do từ cách sử dụng trong game.
+- Thu nhỏ bằng bộ lọc phù hợp với art style, bỏ metadata không cần thiết và dùng
+  nén/định dạng phù hợp. Ưu tiên nén không mất dữ liệu; chỉ giảm màu hoặc nén mất dữ
+  liệu khi đã kiểm tra không làm hỏng hình ở kích thước sử dụng.
+- Giữ nền trong suốt, viền sạch, màu sắc và chi tiết cần nhận diện. Không để mất
+  alpha, xuất hiện quầng viền hoặc làm mờ icon chỉ để giảm số byte.
+- Kiểm tra khoảng trống quanh hình; cắt hoặc căn lại khi cần, nhưng giữ đúng pivot,
+  tỉ lệ khung hình, atlas và animation nếu asset đang phụ thuộc các thông số đó.
+- Kiểm tra cả dung lượng file nguồn và cấu hình import Godot; giảm dung lượng PNG
+  không đồng nghĩa đã giảm bộ nhớ texture. Không tự thay đổi import ngoài phạm vi.
+- Xem lại ảnh sau tối ưu tại kích thước hiển thị thực tế, trên nền sáng và tối khi
+  phù hợp. Báo rõ đường dẫn asset, kích thước pixel, dung lượng cuối và phần chưa
+  kiểm chứng. Với ảnh thay thế, ghi thêm dung lượng trước/sau để dễ đối chiếu.
+- Đưa bản đã tối ưu vào workspace và dùng đúng đường dẫn trong game. Ảnh gốc độ
+  phân giải lớn và các bản thử chỉ giữ ở nơi lưu đầu ra/tham chiếu, không đưa vào
+  thư mục asset runtime nếu game không cần dùng.
+
 ## Nội dung cho người chơi: dễ hiểu và tự nhiên là bắt buộc
 
 Áp dụng cho **mọi nội dung**, không chỉ hội thoại: mô tả vật phẩm/bùa/vũ khí,

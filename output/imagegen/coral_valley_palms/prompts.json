@@ -1,0 +1,65 @@
+{
+  "tool": "built-in image_gen",
+  "assets": [
+    {
+      "id": "Leaning",
+      "prompt": "Edit image1 coconut palm game sprite for Foxy Pirate Coral Valley. Image2 Foxy sheet ONLY reference for fine black ink style, never draw character. Preserve original distinctive silhouette, crown spread, lean direction and trunk base location relative to canvas. Redraw with THIN clean black ink outlines like Foxy's art (about 2-3px at1024 width), replacing very thick brown-black bands. Still clearly inked, not lineless. Flat hand-painted gouache, broad matte2-3color values, subtle restrained grain, green/olive palm fronds with muted yellow-green upper-left light, warm sandy tan brown ringed coconut trunk, brown coconuts readable. Full lush crown with long sweeping notched fronds, medium-bodied tapering trunk with natural gentle curve, not skinny stick. Keep Coral Valley tropical coastal pirate mood, not swamp. Thin broken root outline at sand contact, no heavy enclosed black baseline. Upright front three-quarter billboard game sprite full crown to roots. True transparentRGBA, no ground patch, scenery, shadow, glow, halo, text or 3D. Keep low left-leaning crown and curved trunk growing from lower-right base, two coconuts, wide almost square canvas.",
+      "name": "Coconut_Tree_Leaning",
+      "source": "C:\\Users\\ADMIN\\.codex\\generated_images\\01a25905-af5f-7f92-88f4-bce0fcc8710a\\exec-e685b793-b02c-4646-8134-fc945aa25052.png",
+      "size": [
+        1244,
+        1264
+      ],
+      "root": [
+        853,
+        1254
+      ],
+      "bounds": [
+        15,
+        10,
+        1229,
+        1255
+      ]
+    },
+    {
+      "id": "Short",
+      "prompt": "Edit image1 coconut palm game sprite for Foxy Pirate Coral Valley. Image2 Foxy sheet ONLY reference for fine black ink style, never draw character. Preserve original distinctive silhouette, crown spread, lean direction and trunk base location relative to canvas. Redraw with THIN clean black ink outlines like Foxy's art (about 2-3px at1024 width), replacing very thick brown-black bands. Still clearly inked, not lineless. Flat hand-painted gouache, broad matte2-3color values, subtle restrained grain, green/olive palm fronds with muted yellow-green upper-left light, warm sandy tan brown ringed coconut trunk, brown coconuts readable. Full lush crown with long sweeping notched fronds, medium-bodied tapering trunk with natural gentle curve, not skinny stick. Keep Coral Valley tropical coastal pirate mood, not swamp. Thin broken root outline at sand contact, no heavy enclosed black baseline. Upright front three-quarter billboard game sprite full crown to roots. True transparentRGBA, no ground patch, scenery, shadow, glow, halo, text or 3D. Keep compact broad full crown and short gently bending sturdy trunk, three coconuts, almost square canvas.",
+      "name": "Coconut_Tree_Short",
+      "source": "C:\\Users\\ADMIN\\.codex\\generated_images\\01a25905-af5f-7f92-88f4-bce0fcc8710a\\exec-725addcd-6de4-4ce9-8038-4421de5083c1.png",
+      "size": [
+        1312,
+        1199
+      ],
+      "root": [
+        629,
+        1163
+      ],
+      "bounds": [
+        174,
+        49,
+        1113,
+        1164
+      ]
+    },
+    {
+      "id": "Tall",
+      "prompt": "Edit image1 coconut palm game sprite for Foxy Pirate Coral Valley. Image2 Foxy sheet ONLY reference for fine black ink style, never draw character. Preserve original distinctive silhouette, crown spread, lean direction and trunk base location relative to canvas. Redraw with THIN clean black ink outlines like Foxy's art (about 2-3px at1024 width), replacing very thick brown-black bands. Still clearly inked, not lineless. Flat hand-painted gouache, broad matte2-3color values, subtle restrained grain, green/olive palm fronds with muted yellow-green upper-left light, warm sandy tan brown ringed coconut trunk, brown coconuts readable. Full lush crown with long sweeping notched fronds, medium-bodied tapering trunk with natural gentle curve, not skinny stick. Keep Coral Valley tropical coastal pirate mood, not swamp. Thin broken root outline at sand contact, no heavy enclosed black baseline. Upright front three-quarter billboard game sprite full crown to roots. True transparentRGBA, no ground patch, scenery, shadow, glow, halo, text or 3D. Keep tall upright slightly curved trunk and wide crown, three coconuts, portrait1024x1536.",
+      "name": "Coconut_Tree_Tall",
+      "source": "C:\\Users\\ADMIN\\.codex\\generated_images\\01a25905-af5f-7f92-88f4-bce0fcc8710a\\exec-f1d383f8-9211-4084-bf04-a59bcecf9ea7.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "root": [
+        501,
+        1516
+      ],
+      "bounds": [
+        60,
+        26,
+        965,
+        1517
+      ]
+    }
+  ]
+}

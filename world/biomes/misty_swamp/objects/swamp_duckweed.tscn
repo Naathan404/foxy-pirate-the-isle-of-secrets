@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/misty_swamp_duckweed.png" id="1_art"]
+
+[node name="SwampDuckweed" type="Sprite3D"]
+editor_description = "Flat duckweed mat on water near banks. Pick a mat with region_rect. No collision; set y just above the water surface."
+cast_shadow = 0
+pixel_size = 0.011
+axis = 1
+shaded = true
+alpha_cut = 1
+texture = ExtResource("1_art")
+region_enabled = true
+region_rect = Rect2(14, 218, 354, 272)

@@ -10,7 +10,9 @@ const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
 const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
 const ICONS := preload("res://gameplay/quests/story/quest_icons.gd")
 ## Title cards, Pico's own objective tracker and a boss health bar on screen use these groups.
-const BUSY_GROUPS: Array[StringName] = [&"room_banner", &"pico_objective", &"boss_health_shown"]
+const BUSY_GROUPS: Array[StringName] = [
+	&"room_banner", &"pico_objective", &"boss_health_shown", &"player_hud_hidden",
+]
 const LAYER := 11
 ## Long enough to read a quest description, which carries part of the story.
 const OPEN_SECONDS := 9.0

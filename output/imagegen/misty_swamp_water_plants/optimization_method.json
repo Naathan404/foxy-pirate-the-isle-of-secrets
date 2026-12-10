@@ -1,0 +1,7 @@
+{
+  "method": "RGBA PNG; target-size Lanczos; controlled RGB quantization without dithering; alpha residue cleanup <=8, opaque >=240, 8-step alpha; metadata stripped; smallest tested adaptive/unfiltered scanline and DEFLATE encoding",
+  "rgb_rmse_limit": 3.2,
+  "rgb_p99_error_limit": 10,
+  "source_total_bytes": 6614889,
+  "final_total_bytes": 1624896
+}

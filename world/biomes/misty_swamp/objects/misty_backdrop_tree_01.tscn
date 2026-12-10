@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/foliage/melaleuca_tree_01.png" id="1_texture"]
+
+[ext_resource type="Shader" path="res://world/objects/destructible_wind.gdshader" id="2_shader"]
+
+[sub_resource type="ShaderMaterial" id="BackdropMaterial"]
+render_priority = 0
+shader = ExtResource("2_shader")
+shader_parameter/sprite_texture = ExtResource("1_texture")
+shader_parameter/sprite_width = 5.120
+shader_parameter/wind_amplitude = 0.0
+shader_parameter/gust_strength = 0.0
+shader_parameter/water_line = 0.0820
+shader_parameter/water_root_line = 0.0169
+shader_parameter/water_tint = Color(0.15, 0.17, 0.1, 1)
+
+[node name="MistyBackdropTree01" type="Sprite3D"]
+editor_description = "Scenery-only melaleuca for the swamp water outside the walkable island: no script, physics, wind or ground shadow. The material sinks the base into the swamp water (water_line) and lets the room darken far trees through modulate. Do not place it where Foxy can walk."
+cast_shadow = 0
+material_override = SubResource("BackdropMaterial")
+offset = Vector2(26, 742)
+pixel_size = 0.005
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("1_texture")

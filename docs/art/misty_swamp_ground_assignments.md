@@ -53,3 +53,18 @@ Hai phòng ngang và dọc dùng texture riêng. ID dưới đây khớp [layout
 | --- | --- |
 | 29 ngang | wetland_set/misty_swamp_wetland_horizontal_01.png |
 | 38 dọc | wetland_set/misty_swamp_wetland_vertical_01.png |
+
+## Phòng đã có ground riêng (không còn dùng wetland_set)
+
+Ground vẽ bằng `.claude/skills/misty-swamp-room-art/scripts/build_swamp_room.py`, mỗi phòng một
+ảnh `assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_XX_ground.png` và một
+material `ground/misty_swamp_room_XX_ground.tres`.
+
+| Phòng | Dạng môi trường | Base |
+| --- | --- | --- |
+| 00 | Đảo Đầm | large |
+| 30 | Đảo Đầm | large |
+| 11, 24 | Bãi Lau Ngập | large |
+| 29 | Bãi Bùn Nâu | ngang |
+| 09 | Hốc Phát Sáng | medium |
+| 19 | Vườn Nấm Độc | large |

@@ -8,7 +8,7 @@ const CHARM_UNLOCK := preload("res://gameplay/charms/progression/charm_unlock.ts
 const BLUEPRINT_UNLOCK_PATH := "res://gameplay/weapons/blueprints/blueprint_unlock.tscn"
 const BLUEPRINT_RECEIVED_FLAG_PREFIX := "blueprint_received."
 const PICKUP_SOUND := preload("res://assets/audio/foley/item_pickup.wav")
-const PICKUP_VOLUME_DB := -16.0
+const PICKUP_VOLUME_DB := -6.0
 const SHOWCASE_SOUND_DB := -10.0
 const CHARM_HIGHLIGHT := Color("ff4d6d")
 const UNIQUE_HIGHLIGHT := Color("ffc23d")
@@ -379,8 +379,7 @@ func _collect(target: Node3D) -> void:
 	if note != null:
 		get_node("/root/NoteProgress").discover(note)
 		quantity = 0
-		inventory.notify_item_picked_up(item, 1)
-		get_node("/root/AudioManager").play_sfx(PICKUP_SOUND, PICKUP_VOLUME_DB)
+		_notify_pickup(inventory, 1)
 		_can_be_picked_up = false
 		_attraction.complete()
 		return
@@ -402,19 +401,24 @@ func _collect(target: Node3D) -> void:
 			_attraction.retry()
 			return
 		quantity = 0
-		inventory.notify_item_picked_up(item, 1)
+		_notify_pickup(inventory, 1)
 		_can_be_picked_up = false
 		_attraction.complete()
 		return
 	var requested_quantity := quantity
 	quantity = inventory.add_item(item, quantity)
-	var accepted_quantity := requested_quantity - quantity
-	inventory.notify_item_picked_up(item, accepted_quantity)
-	if accepted_quantity > 0:
-		get_node("/root/AudioManager").play_sfx(PICKUP_SOUND, PICKUP_VOLUME_DB, randf_range(0.96, 1.04))
+	_notify_pickup(inventory, requested_quantity - quantity)
 	if quantity > 0:
 		_collecting = false
 		_attraction.retry()
 		return
 	_can_be_picked_up = false
 	_attraction.complete()
+
+
+func _notify_pickup(inventory: Inventory, accepted_quantity: int) -> void:
+	if accepted_quantity <= 0:
+		return
+	var pitch := randf_range(0.96, 1.04)
+	get_node("/root/AudioManager").play_sfx(PICKUP_SOUND, PICKUP_VOLUME_DB, pitch)
+	inventory.notify_item_picked_up(item, accepted_quantity)

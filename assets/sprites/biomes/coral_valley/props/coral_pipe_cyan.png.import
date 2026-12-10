@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cpla1bvy471bg"
-path.s3tc="res://.godot/imported/coral_pipe_cyan.png-92156c8f1d478cc0ce8dbfab7e8d9f2e.s3tc.ctex"
+path="res://.godot/imported/coral_pipe_cyan.png-92156c8f1d478cc0ce8dbfab7e8d9f2e.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/sprites/biomes/coral_valley/props/coral_pipe_cyan.png"
-dest_files=["res://.godot/imported/coral_pipe_cyan.png-92156c8f1d478cc0ce8dbfab7e8d9f2e.s3tc.ctex"]
+dest_files=["res://.godot/imported/coral_pipe_cyan.png-92156c8f1d478cc0ce8dbfab7e8d9f2e.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

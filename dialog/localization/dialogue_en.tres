@@ -536,5 +536,12 @@ messages = {
 [&"", &"FOXY_CHARM_ABYSSAL_005"]: [&"He must have been good."],
 [&"", &"FOXY_CHARM_ABYSSAL_001"]: [&"A charm that can summon a whirlpool?"],
 [&"", &"Text/dialogue_world_pillar_gate_mist_blocked_02/text"]: [&"That broken pillar by the road, though... Maybe if I fix it up."],
-[&"", &"PICO_CHARM_KRAKEN_002"]: [&"Looks like he left something behind besides his pile of treasure."]
+[&"", &"PICO_CHARM_KRAKEN_002"]: [&"Looks like he left something behind besides his pile of treasure."],
+[&"", &"PICO_MISTY_PLANTS_001"]: [&"Foxy, hold on! Don\'t just wade into that mud."],
+[&"", &"PICO_MISTY_PLANTS_002"]: [&"It slows you right down and you can\'t dash in it. But this swamp grows all kinds of plants, and each one does its own thing."],
+[&"", &"FOXY_MISTY_PLANTS_003"]: [&"Plants with their own tricks?"],
+[&"", &"PICO_MISTY_PLANTS_004"]: [&"See that plant with the blue-green bulb? That\'s a Gale Bulb. Hit it three times and it bursts into wind. For a few seconds you\'ll run faster and cross mud like it\'s dry ground."],
+[&"", &"FOXY_MISTY_PLANTS_005"]: [&"Nice! What about the other plants?"],
+[&"", &"PICO_MISTY_PLANTS_006"]: [&"Plenty more. I won\'t spoil them all. Try them yourself, rookie. Some will help you, some will only hurt."],
+[&"", &"FOXY_MISTY_PLANTS_007"]: [&"All right, I\'ll give them a go!"]
 }

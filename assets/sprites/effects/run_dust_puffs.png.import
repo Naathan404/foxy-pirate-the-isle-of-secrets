@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b6ptw6bpc14ao"
-path.s3tc="res://.godot/imported/run_dust_puffs.png-baab28598b8f9cdf13fb84b5df9d85cc.s3tc.ctex"
+path="res://.godot/imported/run_dust_puffs.png-baab28598b8f9cdf13fb84b5df9d85cc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/sprites/effects/run_dust_puffs.png"
-dest_files=["res://.godot/imported/run_dust_puffs.png-baab28598b8f9cdf13fb84b5df9d85cc.s3tc.ctex"]
+dest_files=["res://.godot/imported/run_dust_puffs.png-baab28598b8f9cdf13fb84b5df9d85cc.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

@@ -20,6 +20,19 @@ phải object đá, tiếp tục dùng art tương ứng.
 
 ## 1. Định hướng
 
+### Ảnh dừa đã chỉnh
+
+Ba ảnh `Coconut_Tree_Leaning.png`, `Coconut_Tree_Short.png` và
+`Coconut_Tree_Tall.png` trong `assets/sprites/biomes/coral_valley/props/` đã được
+vẽ lại bằng ImageGen: line đen mảnh tham chiếu Foxy, giữ màu cây Coral Valley,
+ba dáng nghiêng/thấp/cao, tán đầy và thân cong tự nhiên. Viền chân nhẹ hơn.
+Giữ khung ảnh lần lượt 1244 × 1264, 1312 × 1199 và 1024 × 1536 để giữ tỉ lệ
+Sprite3D; căn gốc theo offset của ba scene `beach_palm_01/02/03`.
+Không đổi scene, collider, loot hoặc cấu hình import Lossy và mipmaps.
+PNG RGBA đã tối ưu từ 3.764.146 byte của bộ cũ xuống 1.327.286 byte (~64,7%).
+Đã kiểm tra trên nền sáng/tối sau tối ưu, chưa kiểm tra lại trong gameplay.
+Prompt, ảnh xem chung và bản cũ nằm tại `output/imagegen/coral_valley_palms/`.
+
 Coral Valley là bãi cát san hô giữa đầm phá, cùng thế giới với Hub nhưng có bản sắc riêng.
 
 | Giữ chung với Hub | Riêng Coral Valley |
@@ -161,7 +174,7 @@ Mobs, Raid, Boss: giữ vùng giữa phòng trống để giao tranh.
 
 ### Bãi lửa trại (Checkpoint)
 
-Như room_00: Bãi thường cộng sân lửa trại theo quy tắc 17. Cọ chỉ ở rìa bắc và hai bên, quanh sân
+Như room_05: Bãi thường cộng sân lửa trại theo quy tắc 17. Cọ chỉ ở rìa bắc và hai bên, quanh sân
 chỉ có vật thấp.
 
 ### Rạn san hô
@@ -218,7 +231,7 @@ kiểu; hợp phòng Empty và NPC.
 31. Tảng đá của `rock_shelf` là đá phẳng ngang mặt cát. Đá có chiều cao vẫn là prop 3D (quy tắc
     4). Kiểu nền mới phải dùng màu trong bảng màu mục 4, không thêm màu cát mới.
 
-Phòng đã áp dụng: room_00 `ripple`, room_01 `dunes`, room_02 `rock_shelf` (Bãi thường, Mobs 1),
+Phòng đã áp dụng: room_00 `ripple` + `wrack_line` (Bãi thường), room_01 `dunes`, room_02 `rock_shelf` (Bãi thường, Mobs 1),
 room_03 `dunes`, room_05 `ripple` + `wrack_line` (Bãi lửa trại), room_06 `coral_rubble`,
 room_11 `dunes` + `wrack_line`, room_12 `tide_flats` + `wrack_line`, room_13 `rock_shelf`,
 room_15 `coral_rubble`, room_16 `tide_flats`, room_17 `tide_flats`, room_20 `rock_shelf`,
@@ -271,7 +284,7 @@ Bộ nguyên liệu có sẵn để ghép dấu ấn:
 
 | Phòng | Pattern, kiểu nền | Dấu ấn |
 | --- | --- | --- |
-| room_00 | Bãi lửa trại, `ripple` | Trại đầu tiên: sân lửa trại có vòng đá, cọ ở hai góc bắc |
+| room_00 | Bãi thường, `ripple` + `wrack_line` | Hồ chào biển: hồ triều lớn ở bãi nam, san hô và vỏ sò quanh bờ, cọ ở hai góc bắc (hai Crab khởi động đứng riêng ở giữa đảo) |
 | room_01 | Rừng dừa, `dunes` | Thuyền mắc cạn trên bãi nam (cọ cố định: đông bắc, đông) |
 | room_02 | Bãi thường, `rock_shelf` | Lùm 3 cọ ôm hồ đá lớn ở bờ bắc, lá cọ rụng và dừa dưới tán |
 | room_05 | Bãi lửa trại, `ripple` + `wrack_line` | Trại ngã tư: đường mòn chữ thập, 4 ghế gỗ trôi đặt chéo quanh lửa |
@@ -457,8 +470,9 @@ chìm, caustics, bọt sóng vỗ, vòng sóng lan ra.
 - **`RoomAtmosphere` (editable):**
   - `Vintage` dùng `coral_grade`.
   - `WindAndLeaves`: 14 bọt biển và 6 vệt gió.
-- **`Campfire` (editable):** `FireLight` với `base_energy` 8 và `omni_range` 14.
-- **`CampfireEmbers`, `Foxy/SeaGlints`:** hạt tàn lửa và đốm sáng biển.
+- **`Campfire` (editable):** `FireLight` với `base_energy` 8 và `omni_range` 14. room_00 đã bỏ lửa
+  trại (Hub ngay cạnh có lửa); mẫu lửa trại nay là room_05.
+- **`Foxy/SeaGlints`:** đốm sáng biển.
 - **`Scenery`:**
   - 4 cọ (scale 2,2–2,6, cao 7,2–8,5 m), 3 cụm san hô, 6 rong.
   - 2 gỗ trôi, 2 vỏ sò, 3 đá.

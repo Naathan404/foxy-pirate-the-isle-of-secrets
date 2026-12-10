@@ -1,16 +1,56 @@
 [gd_scene format=3 uid="uid://4g2jwq1ufsjy"]
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/base_scenes/base_large_room.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_large.tscn" id="forest_melaleuca_large"]
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_medium.tscn" id="forest_melaleuca_medium"]
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_small.tscn" id="forest_melaleuca_small"]
-[ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/wetland_set/misty_swamp_wetland_large_02.tres" id="ground_variant"]
+
+[ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/misty_swamp_room_11_ground.tres" id="ground_variant"]
+
 [ext_resource type="PackedScene" path="res://world/gimmick/mud/mud_zone.tscn" id="mud_zone"]
+
 [ext_resource type="PackedScene" path="res://gameplay/enemies/mushroom/mushroom.tscn" id="gimmick_mushroom"]
+
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/sonneratia_tree.tscn" id="harvest_sonneratia"]
+
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/avicennia_tree.tscn" id="harvest_avicennia"]
+
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/swamp_fern.tscn" id="harvest_fern"]
+
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/stone.tscn" id="harvest_stone"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree.tscn" id="tree_01"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_03.tscn" id="tree_03"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_04.tscn" id="tree_04"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_05.tscn" id="tree_05"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/misty_backdrop_tree_01.tscn" id="backdrop_01"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/misty_backdrop_tree_02.tscn" id="backdrop_02"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/misty_backdrop_tree_03.tscn" id="backdrop_03"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/misty_backdrop_tree_04.tscn" id="backdrop_04"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/swamp_reeds.tscn" id="reeds"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/swamp_rotten_stump.tscn" id="stump"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/swamp_lily_pad.tscn" id="lily"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/swamp_duckweed.tscn" id="duckweed"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/effects/firefly_swarm.tscn" id="fireflies"]
+
+[ext_resource type="Script" path="res://world/biomes/misty_swamp/effects/misty_room_look.gd" id="look_script"]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_11_shore.png" id="swamp_shore"]
+
+[ext_resource type="PackedScene" path="res://world/gimmick/fog/ambient_fog_cloud.tscn" id="ambient_fog"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_02.tscn" id="tree_02"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/misty_backdrop_tree_05.tscn" id="backdrop_05"]
 
 [node name="room_11" unique_id=1688774301 instance=ExtResource("1_base")]
 editor_description = "11 — Ngã Ba Lau Sậy | Gimmick"
@@ -27,9 +67,6 @@ destination_scene = "res://world/biomes/misty_swamp/map/room_24.tscn"
 
 [node name="SceneChangeTrigger" parent="Exits/UpPath" parent_id_path=PackedInt32Array(505451922) index="2" unique_id=219025603]
 destination_scene = "res://world/biomes/misty_swamp/map/room_30.tscn"
-
-[node name="Boardwalk" parent="Exits/UpPath" parent_id_path=PackedInt32Array(505451922) index="3"]
-transform = Transform3D(-0.5, 0, -7.4999996e-08, 0, 0.5, 0, 7.4999996e-08, 0, -0.5, 1.0000005, 0.12063344, -4.9171333)
 
 [node name="SceneChangeTrigger" parent="Exits/RightPath" parent_id_path=PackedInt32Array(1048204863) index="2" unique_id=219025603]
 destination_scene = "res://world/biomes/misty_swamp/map/room_29.tscn"
@@ -52,198 +89,6 @@ disabled = true
 
 [node name="Sprite3D" parent="Environment/BaseGround" parent_id_path=PackedInt32Array(858705461) index="0" unique_id=516185212]
 material_override = ExtResource("ground_variant")
-
-[node name="Forest" type="Node3D" parent="." index="5" unique_id=2046116720]
-editor_description = "Melaleuca forest with three trunk heights."
-
-[node name="Tree01" parent="Forest" index="0" unique_id=69540330 instance=ExtResource("forest_melaleuca_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.69, 0.3, -8.222)
-
-[node name="Tree02" parent="Forest" index="1" unique_id=1083159391 instance=ExtResource("forest_melaleuca_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0.76, 0.3, -10.167)
-
-[node name="Tree03" parent="Forest" index="2" unique_id=1385417275 instance=ExtResource("forest_melaleuca_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -5.271, 0.3, -8.385)
-
-[node name="Tree04" parent="Forest" index="3" unique_id=483197765 instance=ExtResource("forest_melaleuca_medium")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.8, 0.3, -11.709)
-
-[node name="Tree05" parent="Forest" index="4" unique_id=54387133 instance=ExtResource("forest_melaleuca_medium")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -1.821, 0.3, -10.773)
-
-[node name="Tree06" parent="Forest" index="5" unique_id=1550198284 instance=ExtResource("forest_melaleuca_medium")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -5.221, 0.3, -14.705)
-
-[node name="Tree07" parent="Forest" index="6" unique_id=904770983 instance=ExtResource("forest_melaleuca_medium")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 1.369, 0.3, -7.645)
-
-[node name="Tree08" parent="Forest" index="7" unique_id=2048422435 instance=ExtResource("forest_melaleuca_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.392, 0.3, 13.632)
-
-[node name="Tree09" parent="Forest" index="8" unique_id=1118282346 instance=ExtResource("forest_melaleuca_small")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -1.863, 0.3, 20.667)
-
-[node name="Tree10" parent="Forest" index="9" unique_id=481632152 instance=ExtResource("forest_melaleuca_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -17.389, 0.3, 8.161)
-
-[node name="Tree11" parent="Forest" index="10" unique_id=361154455 instance=ExtResource("forest_melaleuca_medium")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -16.296, 0.3, 5.32)
-
-[node name="Tree12" parent="Forest" index="11" unique_id=1811532339 instance=ExtResource("forest_melaleuca_medium")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -14.293, 0.3, 12.251)
-
-[node name="Tree13" parent="Forest" index="12" unique_id=1206676653 instance=ExtResource("forest_melaleuca_medium")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -0.735, 0.3, 14.876)
-
-[node name="Tree14" parent="Forest" index="13" unique_id=1600383579 instance=ExtResource("forest_melaleuca_small")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -5.712, 0.3, 21.102)
-
-[node name="Tree15" parent="Forest" index="14" unique_id=1908758928 instance=ExtResource("forest_melaleuca_small")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -13.303, 0.3, 17.848)
-
-[node name="Tree16" parent="Forest" index="15" unique_id=1788722206 instance=ExtResource("forest_melaleuca_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -7.68, 0.3, 17.186)
-
-[node name="Tree17" parent="Forest" index="16" unique_id=417154891 instance=ExtResource("forest_melaleuca_medium")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -17.21, 0.3, 11.37)
-
-[node name="Tree18" parent="Forest" index="17" unique_id=971496822 instance=ExtResource("forest_melaleuca_small")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -10.269, 0.3, 18.751)
-
-[node name="Tree19" parent="Forest" index="18" unique_id=125705720 instance=ExtResource("forest_melaleuca_small")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -0.369, 0.3, 17.892)
-
-[node name="Tree20" parent="Forest" index="19" unique_id=1011761125 instance=ExtResource("forest_melaleuca_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -16.659, 0.3, 2.185)
-
-[node name="Tree21" parent="Forest" index="20" unique_id=1396863691 instance=ExtResource("forest_melaleuca_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 1.876, 0.3, 20.663)
-
-[node name="Tree22" parent="Forest" index="21" unique_id=1978574253 instance=ExtResource("forest_melaleuca_small")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -14.645, 0.3, 14.891)
-
-[node name="Tree23" parent="Forest" index="22" unique_id=353145660 instance=ExtResource("forest_melaleuca_medium")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -14.893, 0.3, 7.714)
-
-[node name="Tree24" parent="Forest" index="23" unique_id=1999333941 instance=ExtResource("forest_melaleuca_medium")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -4.799, 0.3, 16.68)
-
-[node name="Tree25" parent="Forest" index="24" unique_id=1262103695 instance=ExtResource("forest_melaleuca_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -8.37, 0.3, 20.858)
-
-[node name="Tree26" parent="Forest" index="25" unique_id=1153246465 instance=ExtResource("forest_melaleuca_medium")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -11.706, 0.3, 14.774)
-
-[node name="Tree27" parent="Forest" index="26" unique_id=1328353154 instance=ExtResource("forest_melaleuca_small")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -14.192, 0.3, 3.233)
-
-[node name="Tree28" parent="Forest" index="27" unique_id=1597458147 instance=ExtResource("forest_melaleuca_medium")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -17.899, 0.3, -0.314)
-
-[node name="Tree29" parent="Forest" index="28" unique_id=1381328723 instance=ExtResource("forest_melaleuca_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 1.835, 0.3, 16.316)
-
-[node name="Tree30" parent="Forest" index="29" unique_id=805292074 instance=ExtResource("forest_melaleuca_medium")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0.188, 0.3, 12.294)
-
-[node name="Tree31" parent="Forest" index="30" unique_id=596634736 instance=ExtResource("forest_melaleuca_small")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -9.328, 0.3, 10.814)
-
-[node name="Tree32" parent="Forest" index="31" unique_id=1408793909 instance=ExtResource("forest_melaleuca_medium")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -11.895, 0.3, 5.826)
-
-[node name="Tree33" parent="Forest" index="32" unique_id=1023741541 instance=ExtResource("forest_melaleuca_medium")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -11.12, 0.3, 8.323)
-
-[node name="Tree34" parent="Forest" index="33" unique_id=1680673258 instance=ExtResource("forest_melaleuca_small")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.374, 0.3, 11.12)
-
-[node name="Tree35" parent="Forest" index="34" unique_id=606865707 instance=ExtResource("forest_melaleuca_small")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 13.618, 0.3, -0.887)
-
-[node name="Tree36" parent="Forest" index="35" unique_id=1522040312 instance=ExtResource("forest_melaleuca_medium")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 14.719, 0.3, -8.849)
-
-[node name="Tree37" parent="Forest" index="36" unique_id=88719377 instance=ExtResource("forest_melaleuca_medium")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 17.712, 0.3, -6.853)
-
-[node name="Tree38" parent="Forest" index="37" unique_id=1382116748 instance=ExtResource("forest_melaleuca_medium")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 11.616, 0.3, -4.762)
-
-[node name="Tree39" parent="Forest" index="38" unique_id=1602228737 instance=ExtResource("forest_melaleuca_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 9.811, 0.3, -14.738)
-
-[node name="Tree40" parent="Forest" index="39" unique_id=1781558886 instance=ExtResource("forest_melaleuca_medium")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 14.194, 0.3, -12.319)
-
-[node name="Tree41" parent="Forest" index="40" unique_id=453073415 instance=ExtResource("forest_melaleuca_medium")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 9.651, 0.3, -2.243)
-
-[node name="Tree42" parent="Forest" index="41" unique_id=699246101 instance=ExtResource("forest_melaleuca_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 10.851, 0.3, -18.366)
-
-[node name="Tree43" parent="Forest" index="42" unique_id=587444103 instance=ExtResource("forest_melaleuca_medium")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 9.862, 0.3, 0.652)
-
-[node name="Tree44" parent="Forest" index="43" unique_id=236651960 instance=ExtResource("forest_melaleuca_medium")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 8.279, 0.3, -19.69)
-
-[node name="Tree45" parent="Forest" index="44" unique_id=1570612135 instance=ExtResource("forest_melaleuca_small")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 7.371, 0.3, -16.791)
-
-[node name="Tree46" parent="Forest" index="45" unique_id=1872511068 instance=ExtResource("forest_melaleuca_small")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 9.724, 0.3, -11.335)
-
-[node name="Tree47" parent="Forest" index="46" unique_id=173784299 instance=ExtResource("forest_melaleuca_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 9.311, 0.3, -6.606)
-
-[node name="Tree48" parent="Forest" index="47" unique_id=977148880 instance=ExtResource("forest_melaleuca_medium")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 4.381, 0.3, -19.121)
-
-[node name="Tree49" parent="Forest" index="48" unique_id=404462012 instance=ExtResource("forest_melaleuca_small")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 11.82, 0.3, -13.21)
-
-[node name="Tree50" parent="Forest" index="49" unique_id=419355755 instance=ExtResource("forest_melaleuca_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 11.818, 0.3, -7.264)
-
-[node name="Tree51" parent="Forest" index="50" unique_id=679763508 instance=ExtResource("forest_melaleuca_medium")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 14.735, 0.3, -5.223)
-
-[node name="Tree52" parent="Forest" index="51" unique_id=1567930761 instance=ExtResource("forest_melaleuca_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 12.697, 0.3, -15.866)
-
-[node name="Tree53" parent="Forest" index="52" unique_id=1611901500 instance=ExtResource("forest_melaleuca_medium")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 16.264, 0.3, -10.898)
-
-[node name="Tree54" parent="Forest" index="53" unique_id=322839445 instance=ExtResource("forest_melaleuca_medium")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 11.702, 0.3, -9.799)
-
-[node name="Tree55" parent="Forest" index="54" unique_id=946285252 instance=ExtResource("forest_melaleuca_small")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 17.382, 0.3, -4.365)
-
-[node name="Tree56" parent="Forest" index="55" unique_id=1061075976 instance=ExtResource("forest_melaleuca_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 14.327, 0.3, 7.332)
-
-[node name="Tree57" parent="Forest" index="56" unique_id=254004605 instance=ExtResource("forest_melaleuca_small")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 15.249, 0.3, 10.762)
-
-[node name="Tree58" parent="Forest" index="57" unique_id=314766525 instance=ExtResource("forest_melaleuca_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 12.163, 0.3, 14.202)
-
-[node name="Tree59" parent="Forest" index="58" unique_id=1041346802 instance=ExtResource("forest_melaleuca_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 10.149, 0.3, 11.788)
-
-[node name="Tree60" parent="Forest" index="59" unique_id=853789406 instance=ExtResource("forest_melaleuca_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 11.791, 0.3, 8.854)
-
-[node name="Tree61" parent="Forest" index="60" unique_id=94055474 instance=ExtResource("forest_melaleuca_medium")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 12.803, 0.3, 11.757)
-
-[node name="Tree62" parent="Forest" index="61" unique_id=545559825 instance=ExtResource("forest_melaleuca_medium")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 15.158, 0.3, 14.148)
-
-[node name="Tree63" parent="Forest" index="62" unique_id=1544127441 instance=ExtResource("forest_melaleuca_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 17.341, 0.3, 9.102)
 
 [node name="MudZones" type="Node3D" parent="." index="6" unique_id=794328717]
 editor_description = "Three separate introductory mud patches; water artwork remains walkable and all exits retain dry approaches."
@@ -290,7 +135,7 @@ player = NodePath("../../Foxy")
 
 [node name="ShallowWater" parent="."]
 position = Vector3(0, 0.2941122, 0)
-water_cell_runs = PackedInt32Array(-85, 8, 25, -85, 27, 27, -84, 8, 27, -83, 8, 28, -83, 31, 31, -82, 8, 31, -81, 8, 34, -81, 37, 38, -81, 42, 42, -80, 8, 43, -79, -20, -20, -79, -17, -17, -79, -15, -15, -79, -8, -8, -79, -6, 44, -78, -22, -15, -78, -13, -13, -78, -11, -10, -78, -8, 44, -77, -24, -12, -77, -9, 45, -76, -25, 46, -75, -26, 47, -74, -27, 47, -73, -27, -26, -73, -24, 48, -72, -27, 49, -71, -25, 50, -70, -26, 50, -69, -27, -27, -69, -25, 51, -68, -26, -26, -68, -24, 52, -67, -24, 53, -66, -20, 53, -65, -21, -21, -65, -14, 54, -64, -15, 55, -63, -15, -15, -63, -13, 55, -62, -14, 56, -61, -14, -14, -61, -12, 57, -60, -14, -14, -60, -12, 58, -59, -12, 58, -58, -13, 59, -57, -61, -60, -57, -14, 60, -56, -62, -58, -56, -13, 61, -55, -63, -57, -55, -15, 61, -54, -63, -56, -54, -16, 62, -53, -64, -58, -53, -15, 63, -52, -65, -59, -52, -17, 64, -51, -66, -59, -51, -19, -19, -51, -16, 64, -50, -66, -60, -50, -18, 65, -49, -65, -61, -49, -59, -59, -49, -20, 66, -48, -60, -60, -48, -20, 66, -47, -21, -21, -47, -19, 67, -46, -19, 68, -45, -20, -20, -45, -18, 69, -44, -20, 68, -43, -19, -19, -43, -16, 67, -43, 70, 70, -42, -16, 4, -42, 7, 11, -42, 13, 67, -42, 69, 69, -41, -16, -15, -41, -12, -1, -41, 5, 7, -41, 11, 67, -40, -13, -3, -40, 0, 2, -40, 14, 14, -40, 16, 64, -40, 66, 66, -39, -13, -13, -39, -11, -7, -39, -5, -5, -39, -3, -2, -39, 14, 67, -38, -15, -15, -38, -12, -10, -38, -8, -5, -38, 16, 67, -37, 17, 66, -36, 16, 66, -35, 19, 67, -34, 19, 67, -33, 17, 17, -33, 19, 68, -32, 18, 19, -32, 21, 67, -31, 18, 70, -30, 18, 72, -29, 17, 74, -28, 18, 72, -28, 74, 74, -27, 15, 75, -26, -34, -33, -26, 17, 75, -25, -37, -31, -25, 21, 75, -24, -39, -30, -24, 23, 75, -23, -40, -30, -23, 25, 75, -22, -41, -30, -22, 26, 76, -21, -44, -44, -21, -42, -30, -21, 27, 76, -20, -46, -46, -20, -44, -29, -20, 28, 76, -19, -52, -51, -19, -48, -30, -19, 29, 76, -18, -51, -28, -18, 29, 76, -17, -53, -27, -17, 30, 76, -16, -55, -24, -16, 30, 76, -15, -54, -20, -15, 30, 32, -15, 34, 70, -14, -55, -17, -14, 32, 33, -14, 36, 70, -13, -55, -18, -13, -15, -15, -13, 35, 35, -13, 37, 37, -13, 39, 70, -12, -55, -55, -12, -53, -16, -12, 40, 70, -11, -52, -17, -11, -15, -15, -11, 39, 70, -10, -54, -54, -10, -50, -49, -10, -47, -17, -10, 41, 68, -10, 70, 70, -9, -48, -18, -9, 43, 66, -9, 69, 69, -8, -46, -20, -8, 42, 64, -8, 66, 67, -7, -44, -19, -7, 43, 65, -6, -45, -25, -6, 43, 64, -5, -45, -25, -5, 43, 64, -4, -44, -28, -4, 44, 64, -3, -44, -31, -3, 44, 62, -3, 64, 64, -2, -43, -33, -2, 43, 63, -1, -45, -34, -1, 42, 42, -1, 44, 63, 0, -45, -45, 0, -43, -42, 0, -40, -35, 0, 44, 61, 1, -44, -44, 1, -42, -36, 1, 46, 46, 1, 48, 50, 1, 55, 60, 1, 62, 62, 2, -39, -38, 2, 45, 47, 2, 53, 53, 2, 57, 61, 2, 64, 64, 3, 47, 48, 3, 50, 50, 3, 57, 59, 4, -72, -72, 4, 59, 59, 4, 61, 61, 5, -74, -74, 5, 59, 59, 6, -76, -68, 7, -77, -66, 8, -77, -66, 9, -77, -66, 10, -77, -66, 10, -64, -64, 11, -77, -66, 12, -77, -66, 13, -77, -66, 14, -77, -67, 15, -77, -68, 16, -77, -67, 17, -77, -69, 17, -67, -66, 18, -76, -68, 19, -76, -68, 20, -76, -67, 21, -76, -67, 22, -77, -67, 23, -77, -66, 24, -77, -64, 25, -77, -64, 25, -39, -38, 26, -77, -62, 26, -45, -36, 27, -77, -58, 27, -49, -34, 28, -77, -33, 29, -77, -52, 29, -50, -31, 30, -77, -32, 30, -30, -30, 31, -77, -32, 31, -30, -30, 32, -77, -31, 33, -77, -31, 34, -77, -33, 34, -31, -31, 34, 58, 58, 35, -77, -32, 35, 57, 61, 36, -77, -33, 36, 54, 61, 37, -77, -33, 37, 54, 61, 38, -75, -34, 38, 51, 63, 39, -75, -34, 39, 49, 63, 40, -73, -73, 40, -71, -35, 40, 48, 63, 41, -72, -36, 41, -34, -34, 41, 48, 62, 42, -73, -73, 42, -71, -36, 42, 48, 60, 43, -70, -35, 43, 49, 49, 43, 51, 60, 44, -70, -34, 44, 51, 58, 44, 60, 60, 45, -71, -35, 45, 53, 58, 46, -70, -35, 46, 54, 58, 47, -69, -34, 47, 55, 57, 48, -70, -34, 49, -69, -32, 49, -1, -1, 50, -70, -32, 50, -5, 5, 51, -70, -30, 51, -7, 6, 51, 8, 8, 52, -72, -72, 52, -69, -30, 52, -28, -28, 52, -7, 7, 52, 9, 9, 53, -71, -71, 53, -69, -27, 53, -10, 9, 53, 11, 11, 54, -71, -25, 54, -12, -12, 54, -10, 11, 55, -72, -72, 55, -70, -23, 55, -16, 13, 56, -72, -17, 56, -15, -15, 56, -13, 12, 57, -72, -18, 57, -16, 14, 58, -71, 12, 58, 14, 15, 59, -70, 13, 59, 15, 16, 60, -70, 13, 61, -69, 12, 62, -69, 11, 63, -68, 9, 63, 11, 11, 64, -67, 11, 65, -66, 5, 65, 10, 11, 66, -65, 4, 67, -64, 2, 68, -63, 2, 69, -62, 1, 69, 3, 3, 70, -62, 2, 71, -61, 2, 72, -60, 1, 73, -59, -1, 73, 1, 1, 74, -58, -1, 74, 1, 1, 75, -57, 0, 76, -56, 0, 77, -56, 0, 78, -55, -2, 78, 1, 1, 79, -54, -2, 80, -53, -4, 80, -2, -2, 81, -52, -6, 81, -4, -3, 82, -51, -11, 82, -9, -6, 83, -50, -9, 84, -49, -20, 84, -15, -14, 84, -12, -12, 84, -7, -7, 85, -48, -23, 85, -20, -18, 86, -47, -24, 86, -22, -21, 87, -46, -25, 87, -23, -23, 88, -45, -25)
+water_cell_runs = PackedInt32Array(-69, -32, -24, -68, -33, -22, -67, -34, -20, -66, -35, -19, -65, -35, -19, -64, -35, -19, -63, -34, -19, -62, -34, -19, -61, -32, -20, -60, -31, -22, -59, -27, -25, -40, 45, 53, -39, 41, 55, -38, 39, 56, -37, 37, 58, -36, 35, 58, -35, 34, 59, -34, 33, 59, -33, 33, 60, -32, 32, 60, -31, 32, 60, -30, 32, 59, -29, 32, 59, -28, 32, 58, -27, 32, 57, -26, 32, 56, -25, 33, 55, -24, 33, 53, -23, 34, 51, -22, 35, 47, -21, 38, 42, -19, -54, -46, -18, -57, -44, -17, -58, -42, -16, -60, -41, -15, -60, -40, -14, -61, -39, -13, -62, -38, -12, -62, -38, -11, -62, -37, -10, -62, -37, -9, -62, -37, -8, -62, -38, -7, -61, -38, -6, -61, -38, -5, -60, -39, -4, -59, -40, -3, -57, -41, -2, -55, -44, -1, -52, -48, 29, -54, -51, 30, -57, -47, 31, -59, -44, 32, -61, -42, 33, -62, -41, 34, -62, -39, 35, -62, -39, 36, -62, -38, 36, 49, 54, 37, -62, -37, 37, 46, 57, 38, -62, -37, 38, 45, 59, 39, -61, -37, 39, 44, 61, 40, -60, -37, 40, 44, 62, 41, -60, -37, 41, 44, 63, 42, -58, -38, 42, 43, 63, 43, -57, -39, 43, 44, 64, 44, -55, -40, 44, 44, 64, 45, -51, -41, 45, 44, 64, 46, 45, 64, 47, 46, 64, 48, 48, 63, 49, 50, 62, 50, 52, 60, 54, -29, -18, 55, -33, -15, 56, -35, -13, 57, -37, -11, 58, -38, -10, 59, -39, -9, 60, -40, -8, 61, -40, -8, 62, -41, -7, 63, -41, -6, 64, -41, -6, 65, -41, -6, 66, -41, -6, 67, -41, -6, 68, -40, -6, 69, -39, -6, 70, -38, -6, 71, -36, -7, 72, -35, -8, 73, -33, -9, 74, -31, -10, 75, -29, -12, 76, -26, -14, 77, -21, -19)
 
 [node name="Harvestables" type="Node3D" parent="."]
 
@@ -317,12 +162,507 @@ position = Vector3(-5, 0.2941122, 6)
 [node name="Mushroom3" parent="RoomEnemies" instance=ExtResource("gimmick_mushroom")]
 position = Vector3(7, 0.2941122, 11.5)
 
+[node name="Forest" type="Node3D" parent="."]
+editor_description = "Generated by build_swamp_room.py: blocking melaleuca forest."
+
+[node name="Backdrop" type="Node3D" parent="."]
+editor_description = "Generated: scenery trees standing in the swamp water, outside the island."
+
+[node name="WaterPlants" type="Node3D" parent="."]
+editor_description = "Generated: flat lily pads, duckweed and lotus on ponds and swamp water."
+
+[node name="SwampProps" type="Node3D" parent="."]
+editor_description = "Generated: reeds (walk-through, cut for Misty Swamp Weed) and rotten stumps (blocking)."
+
+[node name="Fireflies" type="Node3D" parent="."]
+editor_description = "Firefly swarms from the layout JSON; they scatter when Foxy comes close."
+
+[node name="Tree01" parent="Forest" instance=ExtResource("tree_01")]
+transform = Transform3D(1.5228, 0, 0, 0, 1.5228, 0, -0, 0, 1.5228, 7.9001, 0.294, -14.543)
+water_contact = 1
+
+[node name="Tree02" parent="Forest" instance=ExtResource("tree_04")]
+transform = Transform3D(1.8265, 0, 0, 0, 1.8265, 0, -0, 0, 1.8265, -16.622, 0.294, -4.1886)
+water_contact = 1
+
+[node name="Tree03" parent="Forest" instance=ExtResource("tree_05")]
+transform = Transform3D(2.1636, 0, 0, 0, 2.1636, 0, -0, 0, 2.1636, -10.746, 0.294, 13.382)
+water_contact = 1
+
+[node name="Tree04" parent="Forest" instance=ExtResource("tree_04")]
+transform = Transform3D(1.9481, 0, 0, 0, 1.9481, 0, -0, 0, 1.9481, -16.769, 0.294, -0.22412)
+water_contact = 1
+
+[node name="Tree05" parent="Forest" instance=ExtResource("tree_01")]
+transform = Transform3D(1.5611, 0, 0, 0, 1.5611, 0, -0, 0, 1.5611, 10.195, 0.294, -17.063)
+water_contact = 1
+
+[node name="Tree06" parent="Forest" instance=ExtResource("tree_04")]
+transform = Transform3D(1.8702, 0, 0, 0, 1.8702, 0, -0, 0, 1.8702, 11.791, 0.294, -13.89)
+water_contact = 1
+
+[node name="Tree07" parent="Forest" instance=ExtResource("tree_04")]
+transform = Transform3D(1.8711, 0, 0, 0, 1.8711, 0, -0, 0, 1.8711, -15.211, 0.294, 13.633)
+water_contact = 1
+
+[node name="Tree08" parent="Forest" instance=ExtResource("tree_04")]
+transform = Transform3D(1.8718, 0, 0, 0, 1.8718, 0, -0, 0, 1.8718, -6.3851, 0.294, 20.038)
+water_contact = 1
+
+[node name="Tree09" parent="Forest" instance=ExtResource("tree_04")]
+transform = Transform3D(1.9247, 0, 0, 0, 1.9247, 0, -0, 0, 1.9247, -11.36, 0.294, 18.678)
+water_contact = 1
+
+[node name="Tree10" parent="Forest" instance=ExtResource("tree_04")]
+transform = Transform3D(1.9133, 0, 0, 0, 1.9133, 0, -0, 0, 1.9133, -7.7019, 0.294, 15.662)
+water_contact = 2
+
+[node name="Tree11" parent="Forest" instance=ExtResource("tree_02")]
+transform = Transform3D(1.8965, 0, 0, 0, 1.8965, 0, -0, 0, 1.8965, 11.54, 0.294, -7.9639)
+water_contact = 2
+
+[node name="Tree12" parent="Forest" instance=ExtResource("tree_05")]
+transform = Transform3D(1.8937, 0, 0, 0, 1.8937, 0, -0, 0, 1.8937, -10.913, 0.294, -3.2194)
+water_contact = 2
+
+[node name="Tree13" parent="Forest" instance=ExtResource("tree_01")]
+transform = Transform3D(1.5891, 0, 0, 0, 1.5891, 0, -0, 0, 1.5891, -14.004, 0.294, -5.9775)
+water_contact = 1
+
+[node name="Tree14" parent="Forest" instance=ExtResource("tree_03")]
+transform = Transform3D(2.1324, 0, 0, 0, 2.1324, 0, -0, 0, 2.1324, 15.113, 0.294, -10.655)
+water_contact = 1
+
+[node name="Tree15" parent="Forest" instance=ExtResource("tree_04")]
+transform = Transform3D(1.8986, 0, 0, 0, 1.8986, 0, -0, 0, 1.8986, -7.6218, 0.294, -15.883)
+water_contact = 2
+
+[node name="Tree16" parent="Forest" instance=ExtResource("tree_04")]
+transform = Transform3D(1.7673, 0, 0, 0, 1.7673, 0, -0, 0, 1.7673, 9.1035, 0.294, -3.4469)
+water_contact = 1
+
+[node name="Tree17" parent="Forest" instance=ExtResource("tree_01")]
+transform = Transform3D(1.4345, 0, 0, 0, 1.4345, 0, -0, 0, 1.4345, -12.042, 0.294, 8.9058)
+water_contact = 2
+
+[node name="Tree18" parent="Forest" instance=ExtResource("tree_04")]
+transform = Transform3D(1.7838, 0, 0, 0, 1.7838, 0, -0, 0, 1.7838, -16.758, 0.294, 8.7926)
+water_contact = 1
+
+[node name="Backdrop01" parent="Backdrop" instance=ExtResource("backdrop_03")]
+transform = Transform3D(1.2447, 0, 0, 0, 1.2447, 0, -0, 0, 1.2447, -26.193, 0.294, -3.3649)
+modulate = Color(0.928, 0.928, 0.872, 1)
+
+[node name="Backdrop02" parent="Backdrop" instance=ExtResource("backdrop_04")]
+transform = Transform3D(1.1567, 0, 0, 0, 1.1567, 0, -0, 0, 1.1567, 30.054, 0.294, 14.769)
+modulate = Color(0.872, 0.872, 0.819, 1)
+
+[node name="Backdrop03" parent="Backdrop" instance=ExtResource("backdrop_04")]
+transform = Transform3D(1.4204, 0, 0, 0, 1.4204, 0, -0, 0, 1.4204, 3.4546, 0.294, -32.792)
+modulate = Color(0.836, 0.836, 0.786, 1)
+
+[node name="Backdrop04" parent="Backdrop" instance=ExtResource("backdrop_01")]
+transform = Transform3D(1.0585, 0, 0, 0, 1.0585, 0, -0, 0, 1.0585, 29.348, 0.294, -6.2622)
+modulate = Color(0.931, 0.931, 0.875, 1)
+
+[node name="Backdrop05" parent="Backdrop" instance=ExtResource("backdrop_05")]
+transform = Transform3D(1.3737, 0, 0, 0, 1.3737, 0, -0, 0, 1.3737, -30.187, 0.294, -2.7331)
+modulate = Color(0.936, 0.936, 0.880, 1)
+
+[node name="Backdrop06" parent="Backdrop" instance=ExtResource("backdrop_01")]
+transform = Transform3D(1.0436, 0, 0, 0, 1.0436, 0, -0, 0, 1.0436, -12.545, 0.294, -32.601)
+modulate = Color(0.758, 0.758, 0.713, 1)
+
+[node name="Backdrop07" parent="Backdrop" instance=ExtResource("backdrop_04")]
+transform = Transform3D(1.4428, 0, 0, 0, 1.4428, 0, -0, 0, 1.4428, -3.9723, 0.294, -32.039)
+modulate = Color(0.845, 0.845, 0.795, 1)
+
+[node name="Backdrop08" parent="Backdrop" instance=ExtResource("backdrop_04")]
+transform = Transform3D(1.2003, 0, 0, 0, 1.2003, 0, -0, 0, 1.2003, 15.629, 0.294, -36.037)
+modulate = Color(0.659, 0.659, 0.620, 1)
+
+[node name="Backdrop09" parent="Backdrop" instance=ExtResource("backdrop_05")]
+transform = Transform3D(1.2922, 0, 0, 0, 1.2922, 0, -0, 0, 1.2922, -26.634, 0.294, 0.36086)
+modulate = Color(0.925, 0.925, 0.870, 1)
+
+[node name="Backdrop10" parent="Backdrop" instance=ExtResource("backdrop_05")]
+transform = Transform3D(1.3553, 0, 0, 0, 1.3553, 0, -0, 0, 1.3553, 10.714, 0.294, -26.698)
+modulate = Color(0.810, 0.810, 0.762, 1)
+
+[node name="Backdrop11" parent="Backdrop" instance=ExtResource("backdrop_02")]
+transform = Transform3D(1.3523, 0, 0, 0, 1.3523, 0, -0, 0, 1.3523, -25.388, 0.294, -17.678)
+modulate = Color(0.666, 0.666, 0.626, 1)
+
+[node name="Backdrop12" parent="Backdrop" instance=ExtResource("backdrop_02")]
+transform = Transform3D(1.072, 0, 0, 0, 1.072, 0, -0, 0, 1.072, 18.668, 0.294, -18.718)
+modulate = Color(0.761, 0.761, 0.715, 1)
+
+[node name="Backdrop13" parent="Backdrop" instance=ExtResource("backdrop_02")]
+transform = Transform3D(1.2349, 0, 0, 0, 1.2349, 0, -0, 0, 1.2349, 16.225, 0.294, -27.927)
+modulate = Color(0.641, 0.641, 0.602, 1)
+
+[node name="Backdrop14" parent="Backdrop" instance=ExtResource("backdrop_03")]
+transform = Transform3D(1.1582, 0, 0, 0, 1.1582, 0, -0, 0, 1.1582, 25.213, 0.294, 16.256)
+modulate = Color(0.828, 0.828, 0.779, 1)
+
+[node name="Lily01" parent="WaterPlants" instance=ExtResource("lily")]
+transform = Transform3D(1.2842, 0, 0.13703, 0, 1.2915, 0, -0.13703, 0, 1.2842, 27.459, 0.3105, -6.9156)
+region_rect = Rect2(344, 94, 140, 134)
+
+[node name="Lily02" parent="WaterPlants" instance=ExtResource("lily")]
+transform = Transform3D(-0.080751, 0, 0.97581, 0, 0.97915, 0, -0.97581, 0, -0.080751, 17.956, 0.311, 19.272)
+region_rect = Rect2(38, 294, 122, 126)
+
+[node name="Lily03" parent="WaterPlants" instance=ExtResource("lily")]
+transform = Transform3D(-0.97722, 0, 0.51435, 0, 1.1043, 0, -0.51435, 0, -0.97722, -9.1086, 0.3115, 27.93)
+region_rect = Rect2(344, 94, 140, 134)
+
+[node name="Lily04" parent="WaterPlants" instance=ExtResource("lily")]
+transform = Transform3D(0.77677, 0, 1.0818, 0, 1.3318, 0, -1.0818, 0, 0.77677, -6.0141, 0.312, -34.267)
+region_rect = Rect2(38, 294, 122, 126)
+
+[node name="Lily05" parent="WaterPlants" instance=ExtResource("lily")]
+transform = Transform3D(-0.036801, 0, -1.0549, 0, 1.0556, 0, 1.0549, 0, -0.036801, 8.79, 0.3125, 27.778)
+region_rect = Rect2(210, 116, 96, 94)
+
+[node name="Lily06" parent="WaterPlants" instance=ExtResource("lily")]
+transform = Transform3D(0.75914, 0, -0.92382, 0, 1.1957, 0, 0.92382, 0, 0.75914, 20.4, 0.313, 13.417)
+region_rect = Rect2(32, 82, 142, 150)
+
+[node name="Lily07" parent="WaterPlants" instance=ExtResource("lily")]
+transform = Transform3D(1.1865, 0, -0.18336, 0, 1.2006, 0, 0.18336, 0, 1.1865, -4.5975, 0.3135, -32.334)
+region_rect = Rect2(32, 82, 142, 150)
+
+[node name="Lily08" parent="WaterPlants" instance=ExtResource("lily")]
+transform = Transform3D(-1.2528, 0, 0.32954, 0, 1.2954, 0, -0.32954, 0, -1.2528, -3.2344, 0.314, -28.419)
+region_rect = Rect2(38, 294, 122, 126)
+
+[node name="Lily09" parent="WaterPlants" instance=ExtResource("lily")]
+transform = Transform3D(1.2779, 0, -0.092986, 0, 1.2813, 0, 0.092986, 0, 1.2779, -16.843, 0.3145, 18.585)
+region_rect = Rect2(344, 94, 140, 134)
+
+[node name="Lily10" parent="WaterPlants" instance=ExtResource("lily")]
+transform = Transform3D(-0.39691, 0, 0.97774, 0, 1.0552, 0, -0.97774, 0, -0.39691, -18.612, 0.315, 17.404)
+region_rect = Rect2(334, 280, 152, 148)
+
+[node name="Lily11" parent="WaterPlants" instance=ExtResource("lily")]
+transform = Transform3D(-0.062793, 0, -1.3107, 0, 1.3122, 0, 1.3107, 0, -0.062793, 21.711, 0.3155, -9.635)
+region_rect = Rect2(208, 320, 80, 74)
+
+[node name="Lily12" parent="WaterPlants" instance=ExtResource("lily")]
+transform = Transform3D(1.1467, 0, 0.51214, 0, 1.2559, 0, -0.51214, 0, 1.1467, -23.794, 0.316, 4.4999)
+region_rect = Rect2(38, 294, 122, 126)
+
+[node name="Lily13" parent="WaterPlants" instance=ExtResource("lily")]
+transform = Transform3D(-0.58706, 0, -0.40697, 0, 0.71433, 0, 0.40697, 0, -0.58706, -5.4473, 0.3165, 15.649)
+region_rect = Rect2(208, 320, 80, 74)
+
+[node name="Lily14" parent="WaterPlants" instance=ExtResource("lily")]
+transform = Transform3D(-0.093284, 0, 0.81059, 0, 0.81594, 0, -0.81059, 0, -0.093284, -3.1888, 0.317, 15.083)
+region_rect = Rect2(38, 294, 122, 126)
+
+[node name="Lily15" parent="WaterPlants" instance=ExtResource("lily")]
+transform = Transform3D(-0.29787, 0, 0.67957, 0, 0.74199, 0, -0.67957, 0, -0.29787, 10.742, 0.3175, -6.3529)
+region_rect = Rect2(210, 116, 96, 94)
+
+[node name="Lily16" parent="WaterPlants" instance=ExtResource("lily")]
+transform = Transform3D(0.82224, 0, -0.58756, 0, 1.0106, 0, 0.58756, 0, 0.82224, -13.341, 0.318, -2.1577)
+region_rect = Rect2(32, 82, 142, 150)
+
+[node name="Lily17" parent="WaterPlants" instance=ExtResource("lily")]
+transform = Transform3D(1.057, 0, -0.059069, 0, 1.0587, 0, 0.059069, 0, 1.057, -5.4715, 0.3185, 17.447)
+region_rect = Rect2(38, 294, 122, 126)
+
+[node name="Lily18" parent="WaterPlants" instance=ExtResource("lily")]
+transform = Transform3D(0.35433, 0, 0.94091, 0, 1.0054, 0, -0.94091, 0, 0.35433, 15.275, 0.319, 10.931)
+region_rect = Rect2(334, 280, 152, 148)
+
+[node name="Lily19" parent="WaterPlants" instance=ExtResource("lily")]
+transform = Transform3D(0.24046, 0, 0.97903, 0, 1.0081, 0, -0.97903, 0, 0.24046, 13.883, 0.3195, -6.9432)
+region_rect = Rect2(208, 320, 80, 74)
+
+[node name="Lily20" parent="WaterPlants" instance=ExtResource("lily")]
+transform = Transform3D(0.077097, 0, 0.80956, 0, 0.81322, 0, -0.80956, 0, 0.077097, -5.8704, 0.32, 16.936)
+region_rect = Rect2(208, 320, 80, 74)
+
+[node name="Duckweed21" parent="WaterPlants" instance=ExtResource("duckweed")]
+transform = Transform3D(0.11499, 0, -0.94664, 0, 0.9536, 0, 0.94664, 0, 0.11499, 22.829, 0.3205, -16.826)
+region_rect = Rect2(14, 218, 354, 272)
+
+[node name="Duckweed22" parent="WaterPlants" instance=ExtResource("duckweed")]
+transform = Transform3D(-0.45888, 0, 1.0732, 0, 1.1672, 0, -1.0732, 0, -0.45888, 6.181, 0.321, -29.317)
+region_rect = Rect2(14, 218, 354, 272)
+
+[node name="Duckweed23" parent="WaterPlants" instance=ExtResource("duckweed")]
+transform = Transform3D(0.00096558, 0, -1.0057, 0, 1.0057, 0, 1.0057, 0, 0.00096558, 12.033, 0.3215, -31.678)
+region_rect = Rect2(252, 40, 244, 164)
+
+[node name="Duckweed24" parent="WaterPlants" instance=ExtResource("duckweed")]
+transform = Transform3D(-0.33036, 0, 1.1238, 0, 1.1714, 0, -1.1238, 0, -0.33036, 7.4943, 0.322, -32.698)
+region_rect = Rect2(380, 348, 114, 98)
+
+[node name="Duckweed25" parent="WaterPlants" instance=ExtResource("duckweed")]
+transform = Transform3D(0.94861, 0, 0.56697, 0, 1.1051, 0, -0.56697, 0, 0.94861, -26.283, 0.3225, -12.35)
+region_rect = Rect2(14, 20, 214, 176)
+
+[node name="Duckweed26" parent="WaterPlants" instance=ExtResource("duckweed")]
+transform = Transform3D(-0.90867, 0, -0.10488, 0, 0.9147, 0, 0.10488, 0, -0.90867, -9.6346, 0.323, -23.975)
+region_rect = Rect2(14, 218, 354, 272)
+
+[node name="Duckweed27" parent="WaterPlants" instance=ExtResource("duckweed")]
+transform = Transform3D(0.94632, 0, -0.69304, 0, 1.173, 0, 0.69304, 0, 0.94632, 0.4108, 0.3235, 37.235)
+region_rect = Rect2(14, 218, 354, 272)
+
+[node name="Duckweed28" parent="WaterPlants" instance=ExtResource("duckweed")]
+transform = Transform3D(1.0195, 0, -0.38701, 0, 1.0905, 0, 0.38701, 0, 1.0195, 19.728, 0.324, 18.862)
+region_rect = Rect2(14, 218, 354, 272)
+
+[node name="Duckweed29" parent="WaterPlants" instance=ExtResource("duckweed")]
+transform = Transform3D(0.49057, 0, -0.7892, 0, 0.92925, 0, 0.7892, 0, 0.49057, -28.033, 0.3245, -12.021)
+region_rect = Rect2(380, 348, 114, 98)
+
+[node name="Duckweed30" parent="WaterPlants" instance=ExtResource("duckweed")]
+transform = Transform3D(0.89792, 0, 0.54189, 0, 1.0488, 0, -0.54189, 0, 0.89792, 28.071, 0.325, -3.416)
+region_rect = Rect2(14, 20, 214, 176)
+
+[node name="Duckweed31" parent="WaterPlants" instance=ExtResource("duckweed")]
+transform = Transform3D(-0.74506, 0, -0.62909, 0, 0.97512, 0, 0.62909, 0, -0.74506, 29.671, 0.3255, 14.29)
+region_rect = Rect2(252, 40, 244, 164)
+
+[node name="Duckweed32" parent="WaterPlants" instance=ExtResource("duckweed")]
+transform = Transform3D(0.9333, 0, -0.46829, 0, 1.0442, 0, 0.46829, 0, 0.9333, 25.396, 0.326, 16.978)
+region_rect = Rect2(252, 40, 244, 164)
+
+[node name="Duckweed33" parent="WaterPlants" instance=ExtResource("duckweed")]
+transform = Transform3D(0.36105, 0, 0.34079, 0, 0.49648, 0, -0.34079, 0, 0.36105, -5.1953, 0.3265, 14.212)
+region_rect = Rect2(380, 348, 114, 98)
+
+[node name="Duckweed34" parent="WaterPlants" instance=ExtResource("duckweed")]
+transform = Transform3D(0.17877, 0, 0.42147, 0, 0.45782, 0, -0.42147, 0, 0.17877, 12.855, 0.327, 10.801)
+region_rect = Rect2(380, 348, 114, 98)
+
+[node name="Duckweed35" parent="WaterPlants" instance=ExtResource("duckweed")]
+transform = Transform3D(-0.63356, 0, -0.047762, 0, 0.63536, 0, 0.047762, 0, -0.63356, 9.1503, 0.3275, -6.8348)
+region_rect = Rect2(252, 40, 244, 164)
+
+[node name="Duckweed36" parent="WaterPlants" instance=ExtResource("duckweed")]
+transform = Transform3D(-0.74529, 0, 0.099283, 0, 0.75188, 0, -0.099283, 0, -0.74529, -2.6518, 0.328, 16.492)
+region_rect = Rect2(14, 20, 214, 176)
+
+[node name="Duckweed37" parent="WaterPlants" instance=ExtResource("duckweed")]
+transform = Transform3D(-0.36111, 0, -0.62126, 0, 0.71859, 0, 0.62126, 0, -0.36111, -3.1205, 0.3285, 18.108)
+region_rect = Rect2(380, 348, 114, 98)
+
+[node name="Reeds01" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(0.95823, 0, 0, 0, 0.95823, 0, -0, 0, 0.95823, -17.542, 0.294, 12.618)
+water_contact = 1
+
+[node name="Reeds02" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(1.0701, 0, 0, 0, 1.0701, 0, -0, 0, 1.0701, -7.7708, 0.294, -19.769)
+water_contact = 1
+
+[node name="Reeds03" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(1.1244, 0, 0, 0, 1.1244, 0, -0, 0, 1.1244, -14.057, 0.294, 11.485)
+water_contact = 1
+
+[node name="Reeds04" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(1.1756, 0, 0, 0, 1.1756, 0, -0, 0, 1.1756, 12.735, 0.294, 17.348)
+water_contact = 1
+
+[node name="Reeds05" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(1.0654, 0, 0, 0, 1.0654, 0, -0, 0, 1.0654, 17.078, 0.294, -7.8426)
+water_contact = 1
+
+[node name="Reeds06" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(0.9896, 0, 0, 0, 0.9896, 0, -0, 0, 0.9896, -8.1131, 0.294, 9.6498)
+water_contact = 1
+
+[node name="Reeds07" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(1.1815, 0, 0, 0, 1.1815, 0, -0, 0, 1.1815, 11.61, 0.294, -10.542)
+water_contact = 1
+
+[node name="Reeds08" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(1.0213, 0, 0, 0, 1.0213, 0, -0, 0, 1.0213, -11.156, 0.294, 15.892)
+water_contact = 1
+
+[node name="Reeds09" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(1.1299, 0, 0, 0, 1.1299, 0, -0, 0, 1.1299, 7.536, 0.294, -20.521)
+water_contact = 1
+
+[node name="Reeds10" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(1.0968, 0, 0, 0, 1.0968, 0, -0, 0, 1.0968, 10.382, 0.294, 20.58)
+water_contact = 1
+
+[node name="Reeds11" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(1.1077, 0, 0, 0, 1.1077, 0, -0, 0, 1.1077, 16.086, 0.294, 9.6752)
+water_contact = 1
+
+[node name="Reeds12" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(0.95533, 0, 0, 0, 0.95533, 0, -0, 0, 0.95533, -10.096, 0.294, -17.784)
+water_contact = 1
+
+[node name="Reeds13" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(1.1233, 0, 0, 0, 1.1233, 0, -0, 0, 1.1233, 17.866, 0.294, 6.6719)
+water_contact = 1
+
+[node name="Reeds14" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(1.0462, 0, 0, 0, 1.0462, 0, -0, 0, 1.0462, -13.539, 0.294, 16.711)
+water_contact = 1
+
+[node name="Reeds15" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(0.93115, 0, 0, 0, 0.93115, 0, -0, 0, 0.93115, -8.4006, 0.294, -2.4168)
+water_contact = 1
+
+[node name="Reeds16" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(0.89367, 0, 0, 0, 0.89367, 0, -0, 0, 0.89367, -17.372, 0.294, 4.8357)
+water_contact = 1
+
+[node name="Reeds17" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(1.0279, 0, 0, 0, 1.0279, 0, -0, 0, 1.0279, 16.924, 0.294, 13.851)
+water_contact = 1
+
+[node name="Reeds18" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(1.0592, 0, 0, 0, 1.0592, 0, -0, 0, 1.0592, -15.626, 0.294, -10.13)
+water_contact = 1
+
+[node name="Reeds19" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(0.91092, 0, 0, 0, 0.91092, 0, -0, 0, 0.91092, -1.9939, 0.294, 19.044)
+water_contact = 1
+
+[node name="Reeds20" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(0.85579, 0, 0, 0, 0.85579, 0, -0, 0, 0.85579, -0.36681, 0.294, 15.269)
+water_contact = 1
+
+[node name="Reeds21" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(1.1908, 0, 0, 0, 1.1908, 0, -0, 0, 1.1908, -4.0524, 0.294, 21.328)
+water_contact = 1
+
+[node name="Reeds22" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(1.14, 0, 0, 0, 1.14, 0, -0, 0, 1.14, 14.721, 0.294, 15.204)
+water_contact = 1
+
+[node name="Reeds23" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(1.1999, 0, 0, 0, 1.1999, 0, -0, 0, 1.1999, -13.98, 0.294, -3.5042)
+water_contact = 2
+
+[node name="Reeds24" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(1.1549, 0, 0, 0, 1.1549, 0, -0, 0, 1.1549, -8.7955, 0.294, 20.754)
+water_contact = 1
+
+[node name="Reeds25" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(1.0483, 0, 0, 0, 1.0483, 0, -0, 0, 1.0483, -16.94, 0.294, -7.4538)
+water_contact = 1
+
+[node name="Reeds26" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(1.0732, 0, 0, 0, 1.0732, 0, -0, 0, 1.0732, 7.2454, 0.294, -8.1521)
+water_contact = 1
+
+[node name="Reeds27" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(0.86705, 0, 0, 0, 0.86705, 0, -0, 0, 0.86705, 13.422, 0.294, 9.4673)
+water_contact = 2
+
+[node name="Reeds28" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(1.0514, 0, 0, 0, 1.0514, 0, -0, 0, 1.0514, -14.85, 0.294, 7.1816)
+water_contact = 1
+
+[node name="Reeds29" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(1.0674, 0, 0, 0, 1.0674, 0, -0, 0, 1.0674, -6.304, 0.294, 12.624)
+water_contact = 1
+
+[node name="Reeds30" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(0.98216, 0, 0, 0, 0.98216, 0, -0, 0, 0.98216, -9.7039, 0.294, 7.5997)
+water_contact = 1
+
+[node name="Reeds31" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(1.0242, 0, 0, 0, 1.0242, 0, -0, 0, 1.0242, -2.5098, 0.294, 13.663)
+water_contact = 1
+
+[node name="Reeds32" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(0.89374, 0, 0, 0, 0.89374, 0, -0, 0, 0.89374, 14.096, 0.294, -12.983)
+water_contact = 1
+
+[node name="Reeds33" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(1.1688, 0, 0, 0, 1.1688, 0, -0, 0, 1.1688, -13.095, 0.294, 0.46882)
+water_contact = 1
+
+[node name="Reeds34" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(1.0244, 0, 0, 0, 1.0244, 0, -0, 0, 1.0244, -18.277, 0.294, 2.3413)
+water_contact = 1
+
+[node name="Stump01" parent="SwampProps" instance=ExtResource("stump")]
+transform = Transform3D(0.9815, 0, 0, 0, 0.9815, 0, -0, 0, 0.9815, -8.4009, 0.294, 11.288)
+water_contact = 1
+
+[node name="Stump02" parent="SwampProps" instance=ExtResource("stump")]
+transform = Transform3D(1.1024, 0, 0, 0, 1.1024, 0, -0, 0, 1.1024, 7.2464, 0.294, -18.048)
+water_contact = 1
+
+[node name="Fireflies01" parent="Fireflies" instance=ExtResource("fireflies")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9, 0.294, 12)
+random_seed = 7919
+glow_color = Color(1.6, 1.8, 0.6, 1)
+
+[node name="Fireflies02" parent="Fireflies" instance=ExtResource("fireflies")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10, 0.294, -4)
+random_seed = 15838
+glow_color = Color(1.6, 1.8, 0.6, 1)
+
+[node name="Fireflies03" parent="Fireflies" instance=ExtResource("fireflies")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 0.294, -8)
+random_seed = 23757
+glow_color = Color(1.6, 1.8, 0.6, 1)
+
+[node name="MistyRoomLook" type="Node" parent="."]
+editor_description = "Generated look of this environment type: environment, sun, swamp water, grade, leaves."
+script = ExtResource("look_script")
+shore_texture = ExtResource("swamp_shore")
+shore_rect = Vector4(-37.72324, -41.66904, 75.69053, 87.52884)
+shore_reach_meters = 16.0
+surface_height_meters = 0.294
+background_color = Color(0.05, 0.055, 0.03, 1.0)
+ambient_color = Color(0.7, 0.72, 0.5, 1.0)
+ambient_energy = 0.7
+light_color = Color(0.95, 0.92, 0.7, 1.0)
+light_energy = 0.85
+water_deep_color = Color(0.07, 0.075, 0.04, 1.0)
+water_lagoon_color = Color(0.27, 0.3, 0.15, 1.0)
+water_shallow_color = Color(0.3, 0.26, 0.13, 1.0)
+water_reef_color = Color(0.22, 0.24, 0.12, 1.0)
+water_caustic_color = Color(0.65, 0.65, 0.4, 1.0)
+water_foam_color = Color(0.42, 0.42, 0.24, 1.0)
+grade_exposure = 1.0
+grade_saturation = 0.78
+grade_tint = Color(0.97, 1.0, 0.86, 1.0)
+grade_vignette = 0.3
+leaf_color = Color(0.5, 0.5, 0.2, 0.7)
+
+[node name="SwampFog" parent="." instance=ExtResource("ambient_fog")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
+fog_density = 0.38
+
+[node name="Boardwalk" parent="Exits/DownPath" index="3"]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.0, 0.103283, 1.917347)
+
+[node name="Boardwalk" parent="Exits/UpPath" index="3"]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 1.0, 0.107635, -4.917133)
+
+[node name="Boardwalk" parent="Exits/RightPath" index="3"]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -5.16972, 0.119443, 0.141101)
+
 [editable path="Exits/DownPath"]
+
 [editable path="Exits/DownPath/SceneChangeTrigger"]
+
 [editable path="Exits/UpPath"]
+
 [editable path="Exits/UpPath/SceneChangeTrigger"]
+
 [editable path="Exits/RightPath"]
+
 [editable path="Exits/RightPath/SceneChangeTrigger"]
+
 [editable path="Exits/LeftPath"]
+
 [editable path="Exits/LeftPath/SceneChangeTrigger"]
+
 [editable path="Environment/BaseGround"]

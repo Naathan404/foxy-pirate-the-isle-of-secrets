@@ -6,12 +6,11 @@ extends SceneTree
 
 const SANDBOX := preload("res://test/fixtures/save_test_sandbox.gd")
 const MAIN_MENU := preload("res://ui/main_menu/main_menu.tscn")
-const CORAL_ROOM := "res://world/biomes/coral_valley/map/room_00.tscn"
+const CORAL_ROOM := "res://world/biomes/coral_valley/map/room_05.tscn"
 ## Every room that currently places a campfire.
 const CAMPFIRE_ROOMS: Array[String] = [
 	"res://world/biomes/hub/map/castaway_cove.tscn",
 	"res://world/biomes/hub/legacy/room_02.tscn",
-	"res://world/biomes/coral_valley/map/room_00.tscn",
 	"res://world/biomes/coral_valley/map/room_05.tscn",
 ]
 const TEST_CHARM := &"turtle_shell"
@@ -63,8 +62,8 @@ func _create_good_save() -> Dictionary:
 	_check(sandbox.manager.start_new_game(CORAL_ROOM), "start a new game in Coral Valley")
 	await sandbox.wait_transition()
 	var rest_point := _only_rest_point()
-	_check(rest_point.is_save_allowed(), "room_00 is a safe room")
-	_check(rest_point.rest(sandbox.manager.player), "rest at the room_00 campfire")
+	_check(rest_point.is_save_allowed(), "room_05 is a safe room")
+	_check(rest_point.rest(sandbox.manager.player), "rest at the room_05 campfire")
 	await sandbox.choose_rest_and_wait(rest_point, true)
 	rest_point.close_menu()
 	var payload: Dictionary = sandbox.read_slot_payload()
