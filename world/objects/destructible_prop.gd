@@ -42,6 +42,9 @@ const MATERIAL_BREAK_VOLUME_DB := -12.0
 # //NLVP sửa: Chỉ bật cho vật thể cần nhận thêm đòn quái.
 ## Cho phép đòn quái gây sát thương lên vật thể.
 @export var receives_enemy_attacks: bool = false
+## The Tide Grapple holds on to this prop like solid ground: the hook neither breaks nor hurts
+## it and pulls Foxy over instead. Used by campfires.
+@export var tide_grapple_anchor: bool = false
 
 @export_group("Hit Feedback")
 @export var sound_material: SoundMaterial = SoundMaterial.FOLIAGE
@@ -251,6 +254,12 @@ func set_dragged(dragged: bool) -> void:
 ## Heavy charges break scenery regardless of its ordinary attack-team filter.
 func break_from_impact() -> void:
 	_apply_damage(max_hp)
+
+
+## Whether Charms that shatter weak scenery outright (Tide Grapple, Abyssal Whirlpool, Kraken
+## March) may break this prop at once. When false they hit it like an ordinary target.
+func can_charm_shatter() -> bool:
+	return true
 
 
 func should_record_destruction() -> bool:

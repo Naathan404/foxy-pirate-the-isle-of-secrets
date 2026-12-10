@@ -70,7 +70,8 @@ Nguồn dữ liệu cân bằng duy nhất là các `.tres` trong
   nhưng miễn choáng. Xúc tu cuối là xúc tu khổng lồ: cao hơn, bán kính nổ và lực đẩy
   nhân `finale_scale` (1,45).
 - Đợt trồi đập vỡ vật phá được có tối đa `prop_break_max_hp` (10) HP; vật bền hơn không
-  bị đụng tới. Cú quật không ảnh hưởng đồ vật.
+  bị đụng tới. Rương không vỡ mà nhận đòn như mục tiêu, mất 1 HP mỗi lần dùng (xem §8).
+  Cú quật không ảnh hưởng đồ vật.
 - Sau đó mỗi xúc tu canh giữ 6 giây, tìm enemy trong 2,1 đơn vị, báo đòn 0,3 giây rồi
   quật gây 0,9 lần sát thương, nghỉ 1,3 giây. Mỗi cú trúng mỗi actor tối đa một lần dù có
   nhiều hurtbox; không đánh enemy xuyên tường, không gây sát thương Player.
@@ -237,6 +238,16 @@ final = max(0, (base + tổng flat modifier) * tích multiplier)
 
 Khi max HP/SP giảm, current HP/SP bị clamp về max mới và component phát signal để HUD cập nhật.
 
+**Charm lên rương.** Mỗi lần dùng một Charm chỉ trừ đúng 1 HP của rương
+(`TreasureChest.CHARM_USE_DAMAGE_HP`), dù lần dùng đó trúng rương bao nhiêu đòn (Arrow Rain,
+Buckshot, các đợt trồi của Kraken's March). Registry gọi `CharmEffect.begin_cast()` ngay trước
+`activate()`; mọi hit của lần dùng mang cùng `charm_cast_id` (qua `AttackContext.charm_cast_id`
+hoặc `CharmEffect._damage_target`). Đòn thường mang 0 nên giữ nguyên sát thương. Passive không
+qua `begin_cast`, mỗi hit tính là một lần dùng. Tide Grapple, Abyssal Whirlpool và Kraken's
+March không đập vỡ rương (`DestructibleProp.can_charm_shatter()` trả `false`) mà đánh như mục
+tiêu thường, nên rương mở qua `receive_damage` và rớt đủ vàng, đá nguyền, item, ghi chép. Đòn
+lao của elite cua ẩn sĩ (`break_from_impact`) cũng không phá rương.
+
 ## 9. Danh sách Charm playable
 
 ### 9.1 Active
@@ -247,7 +258,7 @@ Khi max HP/SP giảm, current HP/SP bị clamp về max mới và component phá
 | Crescent Cleave | Silas | 100 | 4 s | Giữ chân qua cú quét 0,12 s, bán nguyệt 180°, bán kính 2,8. Mỗi mục tiêu nhận 3× một lần. |
 | Shadow Lunge | Silas | 125 | 6 s | Lướt tối đa 8 đơn vị trong 0,24 s, **xuyên qua quái** và đâm mỗi con trên đường 4,5× một lần (bán kính trúng 1 đơn vị quanh đường lướt). Chỉ tường và mép phòng chặn lại. Có thể bị ngắt khi nhận đòn. |
 | Buckshot Salvo | Silas | 150 | 7 s | Giữ chân 0,18 s rồi bắn 8 viên to theo 8 hướng, tốc độ 18, tầm 12 đơn vị, 0,75× mỗi viên. |
-| Tide Grapple | Rương thưởng Raid `room_13` (Coral Valley) | 150 | 5 s | Tầm 10 đơn vị, 4,5× khi móc chạm. Kéo quái nhỏ và choáng 1 s. Kéo Foxy tới cách boss, địch lớn hoặc địa hình 1 đơn vị. Móc trúng vật phá được có tối đa `prop_break_max_hp` (10) HP (san hô, đá, gỗ, cọ, rương) thì vật vỡ ngay, không kéo; vật bền hơn như lửa trại, thuyền xử lý như trước. Cọc neo (`grapple_post.tscn`) là địa hình móc được, dùng để vượt vực ở các [phòng kỳ quan](../../world/coral_valley_wonder_rooms.md) và là chìa khóa giữa map Coral Valley ([tiến trình](../../systems/coral_valley_progression.md)). |
+| Tide Grapple | Rương thưởng Raid `room_13` (Coral Valley) | 150 | 5 s | Tầm 10 đơn vị, 4,5× khi móc chạm. Kéo quái nhỏ và choáng 1 s. Kéo Foxy tới cách boss, địch lớn hoặc địa hình 1 đơn vị. Móc trúng vật phá được có tối đa `prop_break_max_hp` (10) HP (san hô, đá, gỗ, cọ) thì vật vỡ ngay, không kéo; vật bền hơn như thuyền xử lý như trước. Lửa trại bật `tide_grapple_anchor`: móc coi như địa hình, không gây sát thương mà kéo Foxy tới. Móc trúng rương thì rương mất 1 HP, móc thu về (xem §8). Cọc neo (`grapple_post.tscn`) là địa hình móc được, dùng để vượt vực ở các [phòng kỳ quan](../../world/coral_valley_wonder_rooms.md) và là chìa khóa giữa map Coral Valley ([tiến trình](../../systems/coral_valley_progression.md)). |
 | Glacial Spikes | Borelis | 125 | 7 s | Vận 0,28 s. Chốt hướng nhìn lúc nhấn, chông mọc từ gần ra xa theo ba hàng 1–2–3, cách nhau 0,12 s. Mỗi chông kiểm tra va chạm với hurtbox mục tiêu ngay lúc trồi lên. Mỗi mục tiêu nhận 2,25× một lần, quái thường choáng 1 s. |
 | Meteor Strike | Cinderclaw | 250 | 10 s | Vận 0,38 s, ba thiên thạch 3× mỗi viên. Vùng lửa tồn tại 3 s, mỗi giây gây Bleed bằng 3% HP tối đa. Các vùng giao nhau dùng chung một tick cho mỗi mục tiêu. |
 | Devil Contract | Queen Seraphina | Toàn bộ SP, cần ≥300 | 20 s | Ký khế ước trong 0,32 s. Trong 10 s sau khi ký, tàn lửa đỏ bao quanh Foxy, sát thương và tốc độ chạy đều ×1,3. Hồi SP tự nhiên và từ vật phẩm đều bị khóa. |
@@ -296,7 +307,7 @@ Fixed reward dùng definition có nguồn `fixed_boss_reward`. Glacial Spikes, M
 
 Các prototype cũ chưa có nguồn nhận đã chốt (Abyssal Whirlpool nay đã có nguồn cố định ở `room_16`; Dead Man's Anchor chờ một phòng thưởng) là playable với `drop_chance = 0`: nhặt được từ
 pickup đặt sẵn, không tự rơi. Adrenaline Surge đã bị bỏ khỏi game (data, item, icon, effect).
-Anchor đặt ấn tốn 300 SP, HUD hiện phím gọi về trong 5 s. Hồi chiêu 8 s từ lúc gọi về hoặc hết hạn. Whirlpool vận 1,5 s, hút mọi quái thường trong bán kính 6 về tâm (3 → 9 đơn vị/s, mạnh dần, dừng cách tâm 0,7), rồi nổ 3,75× trong bán kính 3,5; tốn 300 SP, hồi 8 s. Vụ nổ phá thẳng vật phá được có tối đa `prop_break_max_hp` (10) HP trong bán kính nổ (san hô, đá, gỗ, cọ, rương); vật bền hơn (lửa trại, thuyền) chỉ nhận sát thương. Vật phá được có tối đa `prop_break_max_hp` HP cũng bị hút về tâm cùng quái (tạm tắt va chạm chắn đường, chỉ trượt trên mặt đất nên không rơi xuống biển); vật bền hơn đứng yên. Salute giữ chân và tiêu 100 SP/s, nhả phím hoặc cạn SP thì nổ 1,5× và bắt đầu hồi 6 s. Death Bloom nổ sau 0,32 s khi hạ quái bằng đòn thường, gây 1,5 HP cho địch trong bán kính 3; không gây sát thương cho Foxy. Shadow Renment để bóng ở điểm bắt đầu dash, nổ 2,5× sau 0,5 s trong bán kính 3, hồi chiêu 3 giây từ lúc tạo bóng. Cả hai hiện chữ `BLOOM` / `SHADOW` trên ô HUD khi đặt, và dùng `CharmBlastVfx` (`gameplay/charms/active/charm_blast_vfx.gd`): vòng trên đất đúng bằng bán kính nổ, lấp dần từ tâm theo thời gian chờ và nhấp nháy nhanh dần; Shadow có bóng Foxy run rẩy trên vũng khói tím rồi vỡ thành mảnh, Bloom có bông hoa nở dần rồi bung cánh. Phần sát thương vẫn ở `DelayedBlastCharm`. Hai passive này đã là Charm chính thức: nguồn `shop`, `drop_chance = 0`; Silas: 150 (con số tạm, chưa có trên Sheet).
+Anchor đặt ấn tốn 300 SP, HUD hiện phím gọi về trong 5 s. Hồi chiêu 8 s từ lúc gọi về hoặc hết hạn. Whirlpool vận 1,5 s, hút mọi quái thường trong bán kính 6 về tâm (3 → 9 đơn vị/s, mạnh dần, dừng cách tâm 0,7), rồi nổ 3,75× trong bán kính 3,5; tốn 300 SP, hồi 8 s. Vụ nổ phá thẳng vật phá được có tối đa `prop_break_max_hp` (10) HP trong bán kính nổ (san hô, đá, gỗ, cọ); vật bền hơn (lửa trại, thuyền) chỉ nhận sát thương, rương chỉ mất 1 HP (xem §8). Vật phá được có tối đa `prop_break_max_hp` HP, trừ rương, cũng bị hút về tâm cùng quái (tạm tắt va chạm chắn đường, chỉ trượt trên mặt đất nên không rơi xuống biển); vật bền hơn đứng yên. Salute giữ chân và tiêu 100 SP/s, nhả phím hoặc cạn SP thì nổ 1,5× và bắt đầu hồi 6 s. Death Bloom nổ sau 0,32 s khi hạ quái bằng đòn thường, gây 1,5 HP cho địch trong bán kính 3; không gây sát thương cho Foxy. Shadow Renment để bóng ở điểm bắt đầu dash, nổ 2,5× sau 0,5 s trong bán kính 3, hồi chiêu 3 giây từ lúc tạo bóng. Cả hai hiện chữ `BLOOM` / `SHADOW` trên ô HUD khi đặt, và dùng `CharmBlastVfx` (`gameplay/charms/active/charm_blast_vfx.gd`): vòng trên đất đúng bằng bán kính nổ, lấp dần từ tâm theo thời gian chờ và nhấp nháy nhanh dần; Shadow có bóng Foxy run rẩy trên vũng khói tím rồi vỡ thành mảnh, Bloom có bông hoa nở dần rồi bung cánh. Phần sát thương vẫn ở `DelayedBlastCharm`. Hai passive này đã là Charm chính thức: nguồn `shop`, `drop_chance = 0`; Silas: 150 (con số tạm, chưa có trên Sheet).
 
 **Vật phẩm đặc biệt từ rương** (Charm, bản vẽ vũ khí, vật phẩm nhiệm vụ như chìa khóa; không
 gồm ghi chú) có kiểu văng riêng, áp dụng cho mọi `TreasureChest`, kể cả rương boss. Chúng chờ

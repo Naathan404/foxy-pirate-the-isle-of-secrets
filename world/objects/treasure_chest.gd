@@ -12,6 +12,8 @@ const SHOWCASE_DELAY_SECONDS := 0.55
 const SHOWCASE_STAGGER_SECONDS := 0.3
 ## Angle between neighbouring special rewards, fanned out toward the camera.
 const SHOWCASE_FAN_RADIANS := 0.95
+## One Charm use takes this much HP from a chest, however many times it hits it.
+const CHARM_USE_DAMAGE_HP := 1.0
 
 const CAMERA_ZOOM_TWEEN_META := &"treasure_chest_zoom_tween"
 const CAMERA_ZOOM_BASE_META := &"treasure_chest_zoom_base"
@@ -67,6 +69,8 @@ var _wobble: Tween
 var _rest_rotation: Vector3
 var _random := RandomNumberGenerator.new()
 var _showcase_queue: Array[ItemPickup] = []
+## Charm uses that already took their HP from this chest.
+var _counted_charm_casts: Dictionary[int, bool] = {}
 
 
 func _ready() -> void:
@@ -87,9 +91,17 @@ func _prepare_loot_pools() -> void:
 func receive_damage(damage: DamageContext) -> float:
 	if _destroyed or damage == null or damage.source_team != CombatTeams.PLAYER:
 		return 0.0
+	var charm_cast := damage.charm_cast_id
+	if charm_cast != 0:
+		if _counted_charm_casts.has(charm_cast):
+			return 0.0
+		damage.amount_hp = CHARM_USE_DAMAGE_HP
+		damage.is_critical = false
 	var applied := _health.take_damage(damage.amount_hp)
 	if applied <= 0.0:
 		return 0.0
+	if charm_cast != 0:
+		_counted_charm_casts[charm_cast] = true
 	var opening := not _health.is_alive()
 	if opening:
 		_destroyed = true
@@ -124,6 +136,17 @@ func receive_damage(damage: DamageContext) -> float:
 
 func is_opened() -> bool:
 	return _destroyed
+
+
+## Charms hit a chest like any target, so it opens through `receive_damage` and its loot drops.
+func can_charm_shatter() -> bool:
+	return false
+
+
+## A chest is not scenery: a heavy charge (an elite crab's dash) does not burst it, because the
+## scenery break would skip the chest's own opening and lose its loot.
+func break_from_impact() -> void:
+	pass
 
 
 ## Restore the opened appearance without replaying rewards or camera effects. Used when a
