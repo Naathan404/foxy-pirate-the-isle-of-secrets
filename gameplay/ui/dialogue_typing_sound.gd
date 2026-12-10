@@ -22,11 +22,13 @@ var _spoken_since_blip := 0
 
 
 func _ready() -> void:
+	bus = &"UI"
 	volume_db = VOLUME_DB
 
 
 ## Call when a new line starts typing.
 func restart() -> void:
+	stop()
 	_revealed = 0
 	_spoken_since_blip = characters_per_blip - 1
 

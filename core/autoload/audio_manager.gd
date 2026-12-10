@@ -11,20 +11,22 @@ const MENU_SOUNDS: Array[AudioStream] = [
 	preload("res://assets/audio/ui/menu_back.wav"),
 	preload("res://assets/audio/ui/menu_error.wav"),
 ]
-const MENU_VOLUME_DB: Array[float] = [-22.0, -15.0, -17.0, -15.0]
+const MENU_VOLUME_DB: Array[float] = [-18.0, -13.0, -15.0, -11.0]
 const MENU_FOCUS_INTERVAL_MSEC := 85
 const COIN_PICKUP_SOUND := preload("res://assets/audio/foley/coin_pickup.wav")
-const COIN_PICKUP_VOLUME_DB := -16.0
+const COIN_PICKUP_VOLUME_DB := -10.0
 const COIN_PICKUP_INTERVAL_MSEC := 160
 const DIALOGUE_VOLUME_DB := -15.0
-const PICO_VOLUME_DB := -23.0
+const PICO_VOLUME_DB := -16.0
 const PICO_INTERVAL_MSEC := 650
 const DIALOGUE_SOUNDS: Dictionary[StringName, Array] = {
-	&"pico": [
+	&"pico":
+	[
 		preload("res://assets/audio/dialogue/pico_1.wav"),
 		preload("res://assets/audio/dialogue/pico_2.wav"),
 	],
-	&"silas": [
+	&"silas":
+	[
 		preload("res://assets/audio/dialogue/silas_1.wav"),
 		preload("res://assets/audio/dialogue/silas_2.wav"),
 	],
@@ -164,6 +166,11 @@ func bind_menu_focus(button: BaseButton) -> void:
 	button.mouse_entered.connect(play_focus)
 
 
+## Disabled buttons still receive GUI mouse input but never emit pressed.
+func bind_blocked_press(button: BaseButton) -> void:
+	button.gui_input.connect(_play_blocked_press.bind(button))
+
+
 func set_boss_music(room: Node, mode: SOUNDSCAPE.BossMusic) -> void:
 	_soundscape.set_boss_music(room, mode)
 
@@ -257,3 +264,10 @@ func _release_voice(voice: Node) -> void:
 func _play_button_focus(button: BaseButton) -> void:
 	if not button.disabled and button.is_visible_in_tree():
 		play_menu_cue(MenuCue.FOCUS)
+
+
+func _play_blocked_press(event: InputEvent, button: BaseButton) -> void:
+	if not button.disabled or not event is InputEventMouseButton:
+		return
+	if event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		play_menu_cue(MenuCue.ERROR)

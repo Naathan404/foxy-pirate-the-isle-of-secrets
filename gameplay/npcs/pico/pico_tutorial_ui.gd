@@ -5,6 +5,7 @@ signal dialogue_finished
 signal speech_changed(active: bool)
 
 const TEXT_FORMAT := preload("res://gameplay/ui/dialogue_text_format.gd")
+const TYPING_SOUND := preload("res://gameplay/ui/dialogue_typing_sound.gd")
 const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
 const UI_FONTS := preload("res://ui/shared/ui_fonts.gd")
 const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
@@ -77,6 +78,8 @@ var _veil: ColorRect
 var _root: Control
 var _speech_active := false
 var _reminder_speech_seconds := 0.0
+var _typing_sound: TYPING_SOUND
+var _spoken_text := ""
 
 @onready var _audio := get_node("/root/AudioManager")
 
@@ -84,6 +87,8 @@ var _reminder_speech_seconds := 0.0
 func _ready() -> void:
 	# Below Inventory (15) and Quick Potions (20); above the ordinary world HUD.
 	layer = 12
+	_typing_sound = TYPING_SOUND.new()
+	add_child(_typing_sound)
 	_root = Control.new()
 	add_child(_root)
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -111,6 +116,7 @@ func _notification(what: int) -> void:
 	if talking:
 		var text := _format_input_hints(_lines[_line_index])
 		_body.text = FLOATING_WAVE % text if _floating else text
+		_spoken_text = _body.get_parsed_text()
 		_body.visible_characters = int(_letters)
 
 
@@ -119,6 +125,8 @@ func _process(delta: float) -> void:
 	if talking:
 		_letters += delta * TYPE_SPEED
 		_body.visible_characters = int(_letters)
+		if _speech_active:
+			_typing_sound.reveal(_spoken_text, _body.visible_characters)
 		_set_speech_active(_letters < _body.get_total_character_count())
 		_continue_hint.visible = _letters >= _body.get_total_character_count()
 	elif _reminder_speech_seconds > 0.0:
@@ -147,6 +155,7 @@ func _input(event: InputEvent) -> void:
 	if _letters < _body.get_total_character_count():
 		_letters = _body.get_total_character_count()
 		_body.visible_characters = -1
+		_typing_sound.stop()
 		_set_speech_active(false)
 		return
 	_line_index += 1
@@ -219,9 +228,7 @@ func _restrict_player(value: bool) -> void:
 
 
 ## Floating text is reserved for Foxy's thoughts before she opens her eyes.
-func say(
-	lines: PackedStringArray, floating: bool = false, allow_movement: bool = false
-) -> void:
+func say(lines: PackedStringArray, floating: bool = false, allow_movement: bool = false) -> void:
 	# A journal card is on screen: Pico speaks once it is gone.
 	while JournalUnlockToast.is_showing(get_tree()):
 		await get_tree().process_frame
@@ -263,6 +270,8 @@ func remind(text: String) -> void:
 	_reminder.text = "Pico: " + _format_input_hints(text)
 	_reminder_speech_seconds = _reminder.get_total_character_count() / TYPE_SPEED
 	_set_speech_active(not text.is_empty())
+	if not talking and not text.is_empty():
+		_audio.play_pico_line(self)
 
 
 ## Counter line for the tracker, ticked and green once `held` reaches `needed`.
@@ -317,9 +326,12 @@ func _is_watched_node_covered() -> bool:
 
 
 func _show_line() -> void:
+	_audio.stop_dialogue_cue(self)
+	_typing_sound.restart()
 	_speaker.text = "DIALOGUE_NAME_PICO" if _is_pico_line() else "DIALOGUE_NAME_FOXY"
 	var text := _format_input_hints(_lines[_line_index])
 	_body.text = FLOATING_WAVE % text if _floating else text
+	_spoken_text = _body.get_parsed_text()
 	_letters = 0.0
 	_body.visible_characters = 0
 	_continue_hint.hide()
@@ -335,9 +347,7 @@ func _set_speech_active(active: bool) -> void:
 	if active == _speech_active:
 		return
 	_speech_active = active
-	if active:
-		_audio.play_pico_line(self)
-	else:
+	if not active:
 		_audio.stop_dialogue_cue(self)
 	speech_changed.emit(active)
 
