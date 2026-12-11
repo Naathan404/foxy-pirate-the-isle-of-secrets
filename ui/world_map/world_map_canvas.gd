@@ -10,8 +10,11 @@ extends Control
 signal biome_hovered(index: int)
 signal biome_pressed(index: int)
 signal back_pressed
+signal waystone_hovered(index: int)
+signal waystone_pressed(index: int)
 
 const TEXT := preload("res://ui/localization/game_text.gd")
+const WAYSTONE_LAYER := preload("res://ui/world_map/world_map_waystone_layer.gd")
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const QUEST_RING_RADIUS_CELLS := 0.55
 const QUEST_RING_PULSES_PER_SECOND := 0.8
@@ -59,6 +62,7 @@ const LEGEND_BAND_PIXELS := 50.0
 const PIN_RADIUS_RATIO := 0.27
 const PIN_RADIUS_RANGE_PIXELS := Vector2(13.0, 26.0)
 const SMALL_FONT_RATIO := 0.86
+const WAYSTONE_PIN_RADIUS_PIXELS := 14.0
 
 @export var world_map: WorldMapData:
 	set(value):
@@ -130,6 +134,10 @@ var shake_offset_pixels: float = 0.0:
 	set(value):
 		shake_offset_pixels = value
 		queue_redraw()
+var waystone_focus := -1:
+	set(value):
+		waystone_focus = value
+		queue_redraw()
 
 var _progress: MapProgress = MapProgress.new()
 var _unlocked: Dictionary[StringName, bool] = {}
@@ -144,6 +152,10 @@ var _hovered_room: RoomMapData
 var _reveal_start_seconds: float = 0.0
 var _box: StyleBoxFlat = StyleBoxFlat.new()
 var _islets: WorldMapIslets
+var _waystones: Array[BuildingDefinition] = []
+var _waystone_routes: Array[BuildingDefinition] = []
+var _waystone_origin: StringName = &""
+var _waystone_mode := false
 
 
 func _ready() -> void:
@@ -178,12 +190,17 @@ func _draw() -> void:
 	if zoom > 0.0 and target != NO_BIOME:
 		_draw_room_layer(target, zoom)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
+	if _waystone_mode:
+		WAYSTONE_LAYER.draw(self, _waystones)
 	WorldMapArt.gulls(self, size, _time())
 	WorldMapFurniture.frame(self)
 	_islets.end_frame()
 
 
 func _gui_input(event: InputEvent) -> void:
+	if _waystone_mode:
+		_handle_waystone_input(event)
+		return
 	var motion := event as InputEventMouseMotion
 	if motion != null and _dragging_view:
 		_view_offset += motion.relative
@@ -217,6 +234,131 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 
 
+func configure_waystones(
+	waystones: Array[BuildingDefinition], routes: Array[BuildingDefinition], origin: StringName
+) -> void:
+	_waystones = waystones
+	_waystone_routes = routes
+	_waystone_origin = origin
+	_waystone_mode = true
+	waystone_focus = -1
+	for i: int in range(_waystones.size()):
+		if is_waystone_available(i):
+			waystone_focus = i
+			break
+	if waystone_focus < 0 and not _waystones.is_empty():
+		waystone_focus = 0
+	queue_redraw()
+
+
+func is_waystone_available(index: int) -> bool:
+	if index < 0 or index >= _waystones.size() or _waystones[index].flag == _waystone_origin:
+		return false
+	for route: BuildingDefinition in _waystone_routes:
+		if route.flag == _waystones[index].flag:
+			return true
+	return false
+
+
+func get_waystone_position(index: int) -> Vector2:
+	if index < 0 or index >= _waystones.size():
+		return Vector2(-1000.0, -1000.0)
+	var biome_index := _waystone_biome_index(_waystones[index])
+	if biome_index == NO_BIOME:
+		return Vector2(-1000.0, -1000.0)
+	var center := _world_transform(zoom_index, zoom_progress) * _island_body_center(biome_index)
+	if zoom_progress <= 0.0 or biome_index != zoom_index:
+		return center
+	var biome := world_map.biomes[biome_index]
+	var room := biome.find_room(_waystones[index].travel_scene)
+	if room == null:
+		return center
+	var home := Rect2(
+		_island_body_center(biome_index) - island_size_pixels * ISLAND_BODY_RATIO,
+		island_size_pixels * ISLAND_BODY_RATIO * 2.0
+	)
+	var start := _world_transform(biome_index, zoom_progress) * home
+	var area := _chart_area()
+	var rect := Rect2(
+		start.position.lerp(area.position, zoom_progress),
+		start.size.lerp(area.size, zoom_progress)
+	)
+	return center.lerp(_grid_transform(biome, rect) * Vector2(room.cell), zoom_progress)
+
+
+func get_waystone_biome_index(index: int) -> int:
+	if index < 0 or index >= _waystones.size():
+		return NO_BIOME
+	return _waystone_biome_index(_waystones[index])
+
+
+func is_waystone_visible(index: int) -> bool:
+	var biome_index := get_waystone_biome_index(index)
+	if biome_index == NO_BIOME:
+		return false
+	if zoom_progress <= 0.0:
+		return true
+	return biome_index == zoom_index
+
+
+func _waystone_biome_index(waystone: BuildingDefinition) -> int:
+	var biome := world_map.find_biome_of_room(waystone.travel_scene)
+	if biome != null:
+		return world_map.biomes.find(biome)
+	for i: int in range(world_map.biomes.size()):
+		var prefix := "res://world/biomes/%s/" % world_map.biomes[i].biome_id
+		if waystone.travel_scene.begins_with(prefix):
+			return i
+	return NO_BIOME
+
+
+func _handle_waystone_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		var motion := event as InputEventMouseMotion
+		if _dragging_view:
+			_view_offset += motion.relative
+			_clamp_view()
+			queue_redraw()
+			return
+		var index := _waystone_at(motion.position)
+		if index >= 0 and index != waystone_focus:
+			waystone_focus = index
+			waystone_hovered.emit(index)
+	elif event is InputEventMouseButton:
+		var button := event as InputEventMouseButton
+		if button.pressed and button.button_index == MOUSE_BUTTON_RIGHT:
+			back_pressed.emit()
+			accept_event()
+			return
+		if button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
+			var index := _waystone_at(button.position)
+			if index >= 0:
+				waystone_focus = index
+				if zoom_progress <= 0.0:
+					biome_pressed.emit(get_waystone_biome_index(index))
+				else:
+					waystone_pressed.emit(index)
+				accept_event()
+				return
+			if zoom_progress <= 0.0:
+				var biome_index := _biome_at(button.position)
+				if biome_index != NO_BIOME:
+					biome_pressed.emit(biome_index)
+					accept_event()
+					return
+		if _is_room_layer_shown() and _handle_view_button(button):
+			accept_event()
+
+
+func _waystone_at(point: Vector2) -> int:
+	for i: int in range(_waystones.size()):
+		if is_waystone_visible(i) and (
+			point.distance_to(get_waystone_position(i)) <= WAYSTONE_PIN_RADIUS_PIXELS + 5.0
+		):
+			return i
+	return -1
+
+
 ## Snapshot of the session shown by the map; it does not change while the map is open.
 func show_progress(progress: MapProgress, unlocked_biomes: Dictionary[StringName, bool]) -> void:
 	_progress = progress
@@ -227,6 +369,13 @@ func show_progress(progress: MapProgress, unlocked_biomes: Dictionary[StringName
 
 func get_status(index: int) -> BiomeMapData.Status:
 	var biome := world_map.biomes[index]
+	if _waystone_mode:
+		for waystone: BuildingDefinition in _waystones:
+			if (
+				_waystone_biome_index(waystone) == index
+				and _progress.has_visited(waystone.travel_scene)
+			):
+				return BiomeMapData.Status.EXPLORED
 	return biome.get_status(_progress, _unlocked.get(biome.biome_id, false))
 
 

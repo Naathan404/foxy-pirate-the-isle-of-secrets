@@ -10,7 +10,7 @@ Hai phòng ngang và dọc dùng texture riêng. ID dưới đây khớp [layout
 | 02 | large | 06 |
 | 03 | large | 05 |
 | 04 | large | 03 |
-| 05 | medium | 05 |
+| 05 | large | 05 |
 | 06 | large | 06 |
 | 07 | large | 07 |
 | 08 | medium | 01 |

@@ -133,7 +133,7 @@ các lối nội vùng đều hai chiều. Lối Secret vẫn cần cơ chế ph
 - **01 — Trại Đước Già:** checkpoint giữa, nối tuyến Raid 24 với khu giữa.
 - **02 — Trại Rễ Cuối:** checkpoint trước đoạn ngoặt qua Raid 28.
 - **03 — Lối Vào Tâm Đầm:** checkpoint cuối, ngay trước cửa boss.
-- **05 — Tâm Đầm Cổ Thụ:** boss cuối nhánh ở phía tây nam; tên boss chưa chốt.
+- **05 — Tâm Đầm Cổ Thụ:** Boss **Seraphina, the Venomous** ở cuối nhánh tây nam (nền Large).
 
 Một đường ngắn nhất từ điểm vào tới boss (**25 lần chuyển phòng**):
 
@@ -161,7 +161,7 @@ Raid 28 nằm trên tuyến cuối; phòng 03 là điểm nghỉ và lưu trư�
 | 02 | Trại Rễ Cuối | Checkpoint | (1, 3) | Bắc: 17; Tây: 39 | Checkpoint 3; chuẩn bị cho cụm cuối, đường tới boss còn nhiều lần đổi hướng. | 26 |
 | 03 | Lối Vào Tâm Đầm | Checkpoint | (0, 5) | Đông: 40; Nam: 05 | Checkpoint 4; lửa trại an toàn để nghỉ và lưu ngay trước boss. | 31 |
 | 04 | Vườn Dược Đầm Lầy | Tài nguyên | (5, 2) | Bắc: 26; Nam: 33 | Bãi tài nguyên với 5 cây đước lấy gỗ và 7 cục đá. Đi nam về 33 hoặc bắc qua Raid 26. | 20 |
-| 05 | Tâm Đầm Cổ Thụ | Boss | (0, 6) | Bắc: 03 | Boss cuối vùng; phòng cuối nhánh ở góc tây nam, tên boss chưa chốt. | 34 |
+| 05 | Tâm Đầm Cổ Thụ | Boss | (0, 6) | Bắc: 03 | Boss cuối vùng (**Seraphina, the Venomous**); phòng cuối nhánh ở góc tây nam, nền Large. | 34 |
 | 06 | Lều Ếch Phù Thủy | NPC / Shop | (5, 5) | Đông: 42; Nam: 27 | Tạm đặt NPC Nấm đứng ở khoảng đất trống lệch phải trung tâm. | 21 |
 | 07 | Lều Người Hái Thuốc | NPC / Shop | (4, 1) | Đông: 26; Nam: 35 | NPC thứ hai ở cụm phía bắc, giữa Raid 26 và ngã ba 35; cách NPC 06 ít nhất 7 lần chuyển phòng. Nhân vật và chức năng chưa chốt. | 42 |
 | 08 | Hốc Đước Phát Sáng | Secret | (6, 2) | Bắc: 15 | Hạ 2 Nấm tinh anh để hiện rương Blueprint Shotgun, 20–30 vàng và 1 đá nguyền. | 07 |
@@ -222,12 +222,12 @@ Các phòng thêm trong V2 và Secret 08 có metadata `room_role` để tra tron
 
 | Base | Phòng | Vai trò |
 | --- | --- | --- |
-| Medium | 05, 08, 09, 10, 21, 22, 23 | Bảy phòng cuối nhánh: Secret, Raid hoặc Boss. |
+| Medium | 08, 09, 10, 21, 22, 23 | Sáu phòng cuối nhánh: Secret hoặc Raid. |
 | Ngang | 29 | Hai cửa đông / tây. |
 | Dọc | 38 | Hai cửa bắc / nam. |
-| Large | 00, 01, 02, 03, 04, 06, 07, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 24, 25, 26, 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 39, 40, 41, 42, 43, 44 | Phòng nhiều cửa, đi xuyên hoặc lối ngoặt. |
+| Large | 00, 01, 02, 03, 04, 05, 06, 07, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 24, 25, 26, 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 39, 40, 41, 42, 43, 44 | Phòng nhiều cửa, đi xuyên, lối ngoặt hoặc Boss rộng. |
 
-Tổng cộng **7 Medium, 1 ngang, 1 dọc và 36 Large**.
+Tổng cộng **6 Medium, 1 ngang, 1 dọc và 37 Large**.
 Phòng ngang là 29, phòng dọc là 38; Quiz 16 dùng Large.
 Các checkpoint 00 / 01 / 02 / 03 bật `safe_room`. Room 03 có lửa trại dùng để nghỉ và lưu.
 Phòng 00 giữ nguyên lửa trại, điểm tele và kết nối Hub; 01 / 02 còn chờ đặt lửa trại.

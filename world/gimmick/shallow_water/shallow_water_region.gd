@@ -48,9 +48,7 @@ func _ready() -> void:
 	for cell: Vector2 in surface_cells:
 		_water_lookup[Vector2i(cell)] = true
 	if is_instance_valid(step_effects):
-		step_effects.configure_surface(
-			surface_cells, cell_size_meters, global_transform
-		)
+		step_effects.configure_surface(surface_cells, cell_size_meters, global_transform)
 	if show_player_state:
 		_create_debug_label()
 	_update_debug_label()
@@ -99,6 +97,20 @@ func is_player_inside() -> bool:
 	return _player_inside
 
 
+func emit_enemy_ripple_at(world_point: Vector3, is_elite: bool = false) -> bool:
+	if not enabled or not footsteps_enabled or not is_instance_valid(step_effects):
+		return false
+	if not contains_world_point(world_point):
+		return false
+	var step_point := world_point
+	step_point.y = global_position.y
+	var kind := (
+		STEP_EFFECTS_SCRIPT.StepKind.ELITE if is_elite else STEP_EFFECTS_SCRIPT.StepKind.ENEMY
+	)
+	step_effects.spawn_step(step_point, kind)
+	return true
+
+
 func _expand_water_cell_runs() -> PackedVector2Array:
 	var cells := PackedVector2Array()
 	for index in range(0, water_cell_runs.size() - 2, WATER_CELL_RUN_STRIDE):
@@ -117,7 +129,8 @@ func _update_enemy_footsteps(delta: float) -> void:
 	for node: Node in get_tree().get_nodes_in_group(&"enemy"):
 		var enemy := node as EnemyBase
 		if (
-			enemy == null or not enemy.can_leave_water_steps()
+			enemy == null
+			or not enemy.can_leave_water_steps()
 			or not contains_world_point(enemy.global_position)
 		):
 			continue
@@ -158,7 +171,8 @@ func _update_footsteps(
 		return
 	travel.distance_meters += distance_meters
 	if (
-		distance_meters <= 0.0 or travel.distance_meters < step_stride_meters
+		distance_meters <= 0.0
+		or travel.distance_meters < step_stride_meters
 		or travel.seconds_since_step < minimum_step_interval_seconds
 	):
 		return
