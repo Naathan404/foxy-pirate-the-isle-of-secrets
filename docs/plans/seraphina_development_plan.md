@@ -248,3 +248,15 @@ Các file kế thừa từ nhánh cũ `fea/boss-queen-seraphina` hiện vẫn gi
 | `assets/sprites/bosses/seraphina/*` | Bộ concept & sprite *Queen Seraphina* ngồi ngai cố định | Giữ tạm làm đối chiếu quy mô; thay bằng bộ sprite áo vải thô rách & đốt đuôi mới ở **M3** |
 | `gameplay/bosses/seraphina/*` | Prototype phase 1 đứng yên (`Root Mantle`, `Fang Feint`, `Queen's Garden`) | Tái cấu trúc/thay bằng AI bò trườn, `SeraphinaTailChain`, `SeraphinaUpperVisual` và 5 chiêu mới ở **M2–M4** |
 | `world/biomes/swamp/map/seraphina_boss_room.tscn` | Phòng thử nghiệm cũ tách rời Misty Swamp V2 | Ngừng sử dụng; chuyển hẳn sang [room_05.tscn](../../world/biomes/misty_swamp/map/room_05.tscn) (`BaseLargeRoom`) ở **M1** và dọn bỏ ở **M5** |
+
+---
+
+## Phần 7 — Thoại qua lại khi vào phase 3
+
+Khi Seraphina vào phase 3, trận đấu dừng và Foxy nói chuyện với bà trước khi banner "Vòng tay tuyệt vọng" hiện ra. Code đã nối sẵn ([seraphina_phase_three_talk.gd](../../gameplay/bosses/seraphina/seraphina_phase_three_talk.gd)); chỉ cần thêm nội dung.
+
+- **Thêm thoại:** tạo [phase_three.dtl](../../dialog/bosses/seraphina/phase_three.dtl) với các dòng `seraphina: ... #id:dialogue_bosses_seraphina_phase_three_01` và `foxy: ...`, đánh số tăng dần. Chưa có file này thì game bỏ qua cảnh thoại và vào thẳng phase 3.
+- **Bản dịch:** thêm khóa `Text/dialogue_bosses_seraphina_phase_three_NN/text` vào `dialogue_en.tres` và `dialogue_vi.tres`, cùng số dòng ở cả hai file.
+- **Nhân vật:** `seraphina` (hiển thị "Queen Seraphina" / "Nữ vương Seraphina") và `foxy` đã đăng ký trong `project.godot`.
+- **Trong lúc thoại:** Seraphina đứng yên và không nhận sát thương, Foxy bị giữ, camera đóng khung hai bên; hết thoại camera trả lại và trận đấu tiếp tục từ chiêu Vòng gai.
+- **Phòng cần có node `BossCutsceneStage`** (đã có ở `room_05.tscn` của Misty Swamp). Thiếu node thì cảnh thoại bị bỏ qua.

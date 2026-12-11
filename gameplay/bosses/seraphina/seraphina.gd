@@ -39,6 +39,7 @@ const AI_CLASS := preload("res://gameplay/bosses/seraphina/seraphina_ai.gd")
 const LOCOMOTION := preload("res://gameplay/bosses/seraphina/seraphina_locomotion.gd")
 const VISUAL_BRIDGE_SCRIPT := preload("res://gameplay/bosses/seraphina/seraphina_visual_bridge.gd")
 const COMBAT_VFX := preload("res://gameplay/bosses/seraphina/seraphina_combat_vfx.gd")
+const PHASE_THREE_TALK := preload("res://gameplay/bosses/seraphina/seraphina_phase_three_talk.gd")
 
 const CAMERA_BLEND_SECONDS := 0.45
 
@@ -821,8 +822,8 @@ func _trigger_desperate_open() -> void:
 	_desperate_leap_pending = true
 	_reset_combat_posture(true)
 	_request_screen_shake(11.0, 0.35)
-	COMBAT_VFX.show_phase3_banner(get_parent())
-	_begin_ring_encircle()
+	_cleanup_active_hazards(true)
+	PHASE_THREE_TALK.play(self, _begin_ring_encircle)
 
 
 func _enter_vulnerable_window(duration_seconds: float) -> void:

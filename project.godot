@@ -43,6 +43,7 @@ directories/dch_directory={
 "madame_croak": "res://dialog/npcs/madame_croak/madame_croak.dch",
 "master_tortuga": "res://dialog/npcs/master_tortuga/master_tortuga.dch",
 "mushroom": "res://dialog/npcs/mushroom/mushroom.dch",
+"seraphina": "res://dialog/bosses/seraphina/seraphina.dch",
 "silas": "res://dialog/npcs/silas/silas.dch"
 }
 directories/dtl_directory={
