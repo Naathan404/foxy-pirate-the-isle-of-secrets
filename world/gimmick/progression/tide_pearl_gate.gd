@@ -13,7 +13,6 @@ const SEEN_FLAG := &"coral_valley_pearl_gate_seen"
 ## carving, the pearls cannot be set until that rest and Pico's talk after it are done.
 const PICO_TALK_FLAG := &"pico_p06a_heard"
 const REST_DONE_FLAG := &"pico_p06_heard"
-const REST_FIRST_PROMPT := "Rest at the campfire first"
 const CUTSCENE_STAGE := preload("res://world/biomes/coral_valley/boss_arena/boss_cutscene_stage.gd")
 const INSPECT_DIRECTORY := "res://dialog/world/tide_gate/"
 const INSPECT_TIMELINE := "tide_gate_inspect.dtl"
@@ -65,7 +64,7 @@ func _ready() -> void:
 	var open_now := is_open()
 	for socket in socket_pearls:
 		socket.visible = open_now
-	interaction.set_interaction_enabled(not open_now)
+	interaction.set_interaction_enabled(not open_now and not _must_rest_first())
 	interaction.body_entered.connect(_on_body_entered)
 	interaction.interaction_requested.connect(_on_interaction_requested)
 	get_node("/root/GameManager").story_flag_set.connect(_on_story_flag_set)
@@ -104,9 +103,6 @@ func _refresh_prompt(player: Player) -> void:
 	if not is_examined():
 		interaction.set_prompt_text(TEXT.text(INSPECT_PROMPT))
 		return
-	if _must_rest_first():
-		interaction.set_prompt_text(TEXT.text(REST_FIRST_PROMPT))
-		return
 	var carried := mini(_count_pearls(player), pearls_required)
 	if carried >= pearls_required:
 		interaction.set_prompt_text(TEXT.text("GAME_TEXT_0608"))
@@ -116,8 +112,10 @@ func _refresh_prompt(player: Player) -> void:
 
 func _on_story_flag_set(flag: StringName) -> void:
 	var player := get_node("/root/GameManager").player as Player
-	if flag == REST_DONE_FLAG and not is_open() and is_instance_valid(player):
-		_refresh_prompt(player)
+	if flag == REST_DONE_FLAG and not is_open():
+		interaction.set_interaction_enabled(true)
+		if is_instance_valid(player):
+			_refresh_prompt(player)
 
 
 func _on_interaction_requested(player: Player) -> void:
@@ -250,11 +248,12 @@ func _finish_inspect(player: Player) -> void:
 	var session := get_node("/root/GameManager")
 	session.set_story_flag(SEEN_FLAG)
 	session.story_quests.refresh()
-	interaction.set_interaction_enabled(true)
+	interaction.set_interaction_enabled(not _must_rest_first())
 	_refresh_prompt(player)
 
 
-## Foxy has read the carving but the talk after her rest at the campfire has not happened yet.
+## Foxy has read the carving but Pico has not yet talked to her after her rest at the campfire:
+## until then the pillar does nothing, not even show a prompt.
 func _must_rest_first() -> bool:
 	return is_examined() and not get_node("/root/GameManager").has_story_flag(REST_DONE_FLAG)
 

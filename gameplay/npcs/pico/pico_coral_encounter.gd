@@ -33,8 +33,13 @@ const SILAS_MEETING_FLAG := &"pico_p05a_heard"
 const SILAS_HOLD_FLAGS := [&"pico_p05a_heard", &"pico_p05b_heard"]
 const FLIGHT_SECONDS := 2.0
 ## Where Pico stands by the Tide Pillar before and between his talks, from the pillar in metres.
-const PILLAR_PERCH_OFFSET := Vector3(1.8, 0.0, 2.6)
+const PILLAR_PERCH_OFFSET := Vector3(2.2, 0.0, 3.4)
+## Where Pico sits by the campfire for the talk after the rest, instead of beside Foxy.
+const CAMPFIRE_SEAT_OFFSET := Vector3(3.0, 0.0, 1.6)
 const PILLAR_PERCH_CLEARANCE_METERS := 1.5
+## The screen goes dark and comes back between Pico's story and the pearl guide, like a rest.
+const BLACKOUT_FADE_SECONDS := 0.6
+const BLACKOUT_HOLD_SECONDS := 0.4
 const REST_TITLE := "PICO_CORAL_REST_TITLE"
 const REST_INSTRUCTION := "PICO_CORAL_REST_INSTRUCTION"
 
@@ -172,10 +177,21 @@ func _spawn_resident_pico(room: Node, gate: Node3D) -> void:
 	var pico := (load(PICO_PATH) as PackedScene).instantiate() as Node3D
 	scene.add_child(pico)
 	pico.global_position = pico.find_clear_ground(
-		gate.global_position + PILLAR_PERCH_OFFSET, 0.0, PILLAR_PERCH_CLEARANCE_METERS
+		gate.global_position + PILLAR_PERCH_OFFSET,
+		0.0,
+		PILLAR_PERCH_CLEARANCE_METERS,
+		_keep_clear_points(room)
 	)
 	_waiting_scene = scene
 	_waiting_pico = pico
+
+
+## Spots Pico must not land on: a campfire has no collision of its own to stop him.
+func _keep_clear_points(room: Node) -> Array[Vector3]:
+	var points: Array[Vector3] = []
+	for point in room.find_children("*", "CampfireRestPoint", true, false):
+		points.append((point as Node3D).global_position)
+	return points
 
 
 func _add_travel_hold(room: Node) -> Node:
@@ -349,14 +365,21 @@ func _play(
 		ui.set_objective.bind("", "PICO_CORAL_FINISH_BEFORE_EXIT"), CONNECT_ONE_SHOT
 	)
 	ui.speech_changed.connect(pico.set_speaking)
-	ui.dialogue_finished.connect(
-		_on_dialogue_finished.bind(flag, pico, ui, travel_hold, after_dialogue), CONNECT_ONE_SHOT
-	)
+	var on_finished := _on_dialogue_finished.bind(flag, pico, ui, travel_hold, after_dialogue)
+	if flag == PILLAR_REST_HEARD:
+		on_finished = _on_rest_story_told.bind(pico, ui, travel_hold, after_dialogue)
+	ui.dialogue_finished.connect(on_finished, CONNECT_ONE_SHOT)
 	# Like the opening: Pico lands beside Foxy first, then speaks.
-	if was_waiting:
-		pico.fly_beside(player.global_position, FLIGHT_SECONDS)
+	var fire_points := _keep_clear_points(room)
+	if flag == PILLAR_REST_HEARD and not fire_points.is_empty():
+		var seat: Vector3 = pico.find_clear_ground(
+			fire_points[0] + CAMPFIRE_SEAT_OFFSET, 0.0, 1.0, fire_points
+		)
+		pico.fly_to(seat, FLIGHT_SECONDS)
+	elif was_waiting:
+		pico.fly_beside(player.global_position, FLIGHT_SECONDS, fire_points)
 	else:
-		pico.arrive_beside(player.global_position, FLIGHT_SECONDS)
+		pico.arrive_beside(player.global_position, FLIGHT_SECONDS, fire_points)
 	await pico.landed
 	if not is_instance_valid(ui):
 		return
@@ -365,11 +388,17 @@ func _play(
 	if not is_instance_valid(ui):
 		return
 	pico.face_toward(player.global_position)
-	if not allow_movement:
+	var can_walk := allow_movement and not _freezes_player(flag)
+	if not can_walk:
 		_locked_player = player
 		player.hold_for_dialogue()
 		player.blocked = true
-	ui.say(_resolve_lines(flag, lines), false, allow_movement)
+	ui.say(_resolve_lines(flag, lines), false, can_walk)
+
+
+## The talks at the Tide Pillar hold Foxy in place, whatever `allow_movement` says.
+func _freezes_player(flag: StringName) -> bool:
+	return flag == PILLAR_TALK_HEARD or flag == PILLAR_REST_HEARD
 
 
 func _resolve_lines(flag: StringName, lines: PackedStringArray) -> PackedStringArray:
@@ -380,17 +409,34 @@ func _resolve_lines(flag: StringName, lines: PackedStringArray) -> PackedStringA
 		if not has_key and not _session.has_stone_table_key(TIDE_KEY):
 			_replace_line(resolved, "FOXY_CORAL_P10_002", "FOXY_CORAL_P10_KEY_UNCLAIMED")
 			_replace_line(resolved, "FOXY_CORAL_P10_018", "FOXY_CORAL_P10_RETURN_FOR_KEY")
-	if flag == PILLAR_REST_HEARD:
-		resolved = _pillar_rest_lines()
 	return resolved
 
 
-## The talk after the rest: the story, one branch for the pearls Foxy carries, then the guide.
-func _pillar_rest_lines() -> PackedStringArray:
+## Second half of the talk after the rest: one branch for the pearls Foxy carries, then the guide.
+func _pillar_guide_lines() -> PackedStringArray:
 	var inventory := _session.inventory as Inventory
 	var carries_pearls := inventory != null and inventory.count_item(PEARL_ITEM) > 0
 	var branch := p06c_with_pearls if carries_pearls else p06d_without_pearls
-	return p06b_campfire_story + branch + p06e_pearl_guide
+	return branch + p06e_pearl_guide
+
+
+## Pico's story is told: the screen goes black without a word, and the guide starts only once it
+## is bright again. Foxy stays held in place throughout.
+func _on_rest_story_told(
+	pico: Node3D, ui: CanvasLayer, travel_hold: Node, after_dialogue: Callable
+) -> void:
+	ui.dialogue_finished.connect(
+		_on_dialogue_finished.bind(PILLAR_REST_HEARD, pico, ui, travel_hold, after_dialogue),
+		CONNECT_ONE_SHOT
+	)
+	await ui.darken_screen(BLACKOUT_FADE_SECONDS)
+	await get_tree().create_timer(BLACKOUT_HOLD_SECONDS).timeout
+	if not is_instance_valid(ui):
+		return
+	await ui.reveal_screen(BLACKOUT_FADE_SECONDS)
+	if not is_instance_valid(ui):
+		return
+	ui.say(_pillar_guide_lines(), false, false)
 
 
 func _replace_line(lines: PackedStringArray, original: String, replacement: String) -> void:

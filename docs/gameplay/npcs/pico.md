@@ -373,7 +373,7 @@ thực hiện lại yêu cầu chuyển phòng.
 | --- | --- |
 | P05a / P05b | Trong phòng Silas: hết lời chào đầu rồi mới mở quầy; sau lượt ghé đầu tiên, khi đã nhận quà Charm và xong hướng dẫn gắn |
 | P06A | `room_05`, ngay sau khi Foxy đọc chữ khắc trên bệ Ngọc Triều; Pico đã đứng sẵn gần bệ và ở lại cạnh Foxy |
-| P06B–E | Nghỉ ở lửa trại `room_05` sau P06A, tự phát: câu chuyện quá khứ (B), nhánh theo ngọc trong túi (C có ngọc, D chưa có), hướng dẫn và tạm biệt (E) |
+| P06B–E | Nghỉ ở lửa trại `room_05` sau P06A, tự phát: tâm sự về quá khứ (B), rồi màn hình tối đi và sáng lại không chữ, rồi nhánh theo ngọc trong túi (C có ngọc, D chưa có), hướng dẫn và tạm biệt (E) |
 | P08a / P08b | Trong ngục `room_33`: hết lời gặp đầu qua song sắt; hết lời cảm ơn sau khi giải cứu |
 | P09 | Đặt đủ năm Ngọc Triều và mở cổng ở `room_05` |
 | P10 | Rời hang `room_08` bằng chuyển phòng sau khi hạ Blubberbeard |
@@ -391,7 +391,9 @@ Trạng thái dựng lại từ cờ mỗi lần vào `room_05`, nên sống qua
   trong lúc đó (nhãn "Rest at the campfire first").
 - Nghỉ ở lửa trại `room_05` (cả "Nghỉ" lẫn "Nghỉ và lưu") thì P06B–E phát, rồi Pico bay đi và cờ
   `pico_p06_heard` được ghi. Cờ này mở Nhật ký Pico (`data/notes/pico_captain_log.tres`).
-  Số dòng cảnh: B + C hoặc D + E, nhánh chọn theo ngọc trong túi lúc bắt đầu.
+  Hết B, màn hình tối rồi sáng lại như lúc nghỉ nhưng không có chữ (`BLACKOUT_*` trong
+  `pico_coral_encounter.gd`); C hoặc D rồi E chỉ bắt đầu khi màn hình đã sáng. Nhánh C/D chọn theo
+  ngọc trong túi lúc đó. Foxy đứng yên suốt cảnh, kể cả lúc tối.
 - Save cũ: đã xem bệ mà chưa nghe P06A thì P06A phát khi vào phòng; cổng đã mở thì Nhật ký được
   cấp im lặng, không có cảnh nào phát.
 - Cổng mở khi cảnh P06 còn chờ thì các cảnh đó bị bỏ, khóa phòng được gỡ và P09 phát như thường.
