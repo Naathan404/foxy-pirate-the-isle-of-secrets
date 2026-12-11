@@ -61,6 +61,7 @@
 [ext_resource type="Resource" uid="uid://dv4qf7hldb1oq" path="res://data/weapon/weapon_shotgun.tres" id="collection_shotgun"]
 [ext_resource type="Resource" path="res://data/weapon/weapon_blood_staff.tres" id="collection_blood_staff"]
 [ext_resource type="PackedScene" path="res://gameplay/player/effects/combat_screen_flash.tscn" id="combat_screen_flash"]
+[ext_resource type="PackedScene" path="res://gameplay/player/effects/combat_speed_lines.tscn" id="combat_speed_lines"]
 [ext_resource type="Resource" uid="uid://b4o5sihmlck" path="res://gameplay/charms/charm_data/crimson_band.tres" id="crimson_band"]
 [ext_resource type="Resource" uid="uid://b8nkec7v7g5x" path="res://gameplay/charms/charm_data/death_bloom.tres" id="death_bloom"]
 [ext_resource type="Resource" uid="uid://bgvvpwdm6rjp3" path="res://gameplay/charms/charm_data/devil_contract.tres" id="devil_contract"]
@@ -905,6 +906,10 @@ player = NodePath("../..")
 weapons = NodePath("../../WeaponController")
 bow_opacity = 0.7
 bow_seconds = 0.15000000000000002
+
+[node name="CombatSpeedLines" parent="Effects" node_paths=PackedStringArray("player", "weapons") instance=ExtResource("combat_speed_lines")]
+player = NodePath("../..")
+weapons = NodePath("../../WeaponController")
 
 [node name="HitEffect" type="Node3D" parent="Effects" unique_id=210042358 node_paths=PackedStringArray("player", "sprite", "visual", "health")]
 script = ExtResource("hit_feedback")

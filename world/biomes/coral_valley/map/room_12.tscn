@@ -179,11 +179,17 @@ scene = ExtResource("tide_skeleton")
 offset_meters = Vector2(0, -5.5)
 delay_seconds = 0.7
 
+[sub_resource type="Resource" id="RaidWave1_Extra1"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("tide_skeleton")
+offset_meters = Vector2(0, 6)
+delay_seconds = 0.55
+
 [sub_resource type="Resource" id="RaidWave1"]
 script = ExtResource("raid_wave")
 intent = "Ambush: three skeletons rise around Foxy as the gate slams shut."
 lead_in_seconds = 1.2
-spawns = Array[ExtResource("raid_spawn")]([SubResource("RaidW1_1"), SubResource("RaidW1_2"), SubResource("RaidW1_3")])
+spawns = Array[ExtResource("raid_spawn")]([SubResource("RaidW1_1"), SubResource("RaidW1_2"), SubResource("RaidW1_3"), SubResource("RaidWave1_Extra1")])
 
 [sub_resource type="Resource" id="RaidW2_1"]
 script = ExtResource("raid_spawn")
@@ -213,6 +219,7 @@ script = ExtResource("raid_wave")
 intent = "Pincer: a pair rises north of Foxy, then a second pair closes from the south."
 lead_in_seconds = 1.0
 spawns = Array[ExtResource("raid_spawn")]([SubResource("RaidW2_1"), SubResource("RaidW2_2"), SubResource("RaidW2_3"), SubResource("RaidW2_4")])
+enemies_left_to_start = 2
 
 [sub_resource type="Resource" id="RaidW3_1"]
 script = ExtResource("raid_spawn")
@@ -425,6 +432,7 @@ activation_area = NodePath("EntryArea")
 trigger_chest = NodePath("../../TreasureChest")
 spawner = NodePath("../Spawner")
 waves = Array[ExtResource("raid_wave")]([SubResource("RaidWave1"), SubResource("RaidWave2"), SubResource("RaidWave3")])
+wave_pause_seconds = 0.5
 
 [node name="EntryArea" type="Area3D" parent="Raid/Stage" index="0" unique_id=2109034333]
 editor_description = "Around the chest. Only counts once the chest is open: it restarts a raid that was never finished."
@@ -439,6 +447,7 @@ shape = SubResource("RaidEntryArea")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
 script = ExtResource("ground_spawner")
 spawn_extents_meters = Vector2(28, 32)
+telegraph_seconds = 0.7
 wake_sleeping_enemies = true
 spawn_effect_scene = ExtResource("burst_effect")
 spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")

@@ -27,6 +27,7 @@
 [ext_resource type="PackedScene" path="res://world/effects/weather/storm_weather.tscn" id="weather"]
 [ext_resource type="Shader" uid="uid://cql5r6tv66hni" path="res://world/components/arena_darkness.gdshader" id="arena_darkness_shader"]
 
+[ext_resource type="PackedScene" path="res://gameplay/enemies/crab/crab.tscn" id="mob_crab"]
 [sub_resource type="Environment" id="Environment_iuq2p"]
 resource_local_to_scene = true
 background_mode = 1
@@ -178,10 +179,22 @@ scene = ExtResource("new_h")
 offset_meters = Vector2(0, 5)
 delay_seconds = 0.9
 
+[sub_resource type="Resource" id="Ambush_0_Extra1"]
+script = ExtResource("ns")
+scene = ExtResource("mob_crab")
+offset_meters = Vector2(-5, -5)
+delay_seconds = 0.55
+
+[sub_resource type="Resource" id="Ambush_0_Extra2"]
+script = ExtResource("ns")
+scene = ExtResource("mob_crab")
+offset_meters = Vector2(5, -5)
+delay_seconds = 0.7
+
 [sub_resource type="Resource" id="Ambush_0"]
 script = ExtResource("nw")
 intent = "Crossfire: two barrels open up from the north beach while a hermit crab flushes Foxy out from behind. Crates block the shots, but the storm keeps bursting the crate she hides behind."
-spawns = Array[ExtResource("ns")]([SubResource("Ambush_0_0"), SubResource("Ambush_0_1"), SubResource("Ambush_0_2")])
+spawns = Array[ExtResource("ns")]([SubResource("Ambush_0_0"), SubResource("Ambush_0_1"), SubResource("Ambush_0_2"), SubResource("Ambush_0_Extra1"), SubResource("Ambush_0_Extra2")])
 
 [sub_resource type="Resource" id="Ambush_1_0"]
 script = ExtResource("ns")
@@ -201,11 +214,23 @@ scene = ExtResource("new_s")
 offset_meters = Vector2(5, 0)
 delay_seconds = 0.8
 
+[sub_resource type="Resource" id="Ambush_1_Extra1"]
+script = ExtResource("ns")
+scene = ExtResource("mob_crab")
+offset_meters = Vector2(0, 6)
+delay_seconds = 0.55
+
+[sub_resource type="Resource" id="Ambush_1_Extra2"]
+script = ExtResource("ns")
+scene = ExtResource("mob_crab")
+offset_meters = Vector2(0, -6)
+delay_seconds = 0.7
+
 [sub_resource type="Resource" id="Ambush_1"]
 script = ExtResource("nw")
 intent = "The fire turns around: a gunner on the south shore and skeletons on both flanks, with less cover left each time lightning lands."
-spawns = Array[ExtResource("ns")]([SubResource("Ambush_1_0"), SubResource("Ambush_1_1"), SubResource("Ambush_1_2")])
-enemies_left_to_start = 1
+spawns = Array[ExtResource("ns")]([SubResource("Ambush_1_0"), SubResource("Ambush_1_1"), SubResource("Ambush_1_2"), SubResource("Ambush_1_Extra1"), SubResource("Ambush_1_Extra2")])
+enemies_left_to_start = 2
 
 [sub_resource type="BoxShape3D" id="AmbushArea"]
 size = Vector3(20, 5, 22)
@@ -377,7 +402,7 @@ locks_room = false
 activation_area = NodePath("EntryArea")
 spawner = NodePath("../Spawner")
 waves = Array[ExtResource("nw")]([SubResource("Ambush_0"), SubResource("Ambush_1")])
-wave_pause_seconds = 0.6
+wave_pause_seconds = 0.5
 
 [node name="EntryArea" type="Area3D" parent="Ambush/Stage" index="0" unique_id=961470584]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
@@ -391,7 +416,7 @@ shape = SubResource("AmbushArea")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
 script = ExtResource("nsp")
 spawn_extents_meters = Vector2(22, 24)
-telegraph_seconds = 0.85
+telegraph_seconds = 0.7
 wake_sleeping_enemies = true
 spawn_effect_scene = ExtResource("nburst")
 spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")
