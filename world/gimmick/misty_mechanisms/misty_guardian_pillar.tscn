@@ -11,6 +11,7 @@ script = ExtResource("script")
 max_hp = 100000.0
 receives_enemy_attacks = true
 visual_root = NodePath("Visual/Sprite3D")
+ground_shadow = true
 fragment_source = NodePath("Visual/Sprite3D")
 drop_chance = 0.0
 

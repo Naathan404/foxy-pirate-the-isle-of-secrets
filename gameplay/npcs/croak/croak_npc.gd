@@ -1,0 +1,134 @@
+class_name CroakNpc
+extends BaseNpc
+## Madame Croak talks, opens her cauldron, then says goodbye. She serves in Misty Swamp and,
+## once Foxy has met her, also beside her hut at Castaway Cove.
+
+const MET_FLAG := &"madame_croak_met"
+const HUB_MET_FLAG := &"croak_met_at_hub"
+const DIALOGUE_DIR := "res://dialog/npcs/madame_croak/"
+const FIRST_MEETING_TIMELINE := DIALOGUE_DIR + "first_meeting.dtl"
+const HUB_WELCOME_TIMELINE := DIALOGUE_DIR + "hub_welcome.dtl"
+const RETURNING_GREETINGS: Array[String] = [
+	DIALOGUE_DIR + "greeting_sniff.dtl",
+	DIALOGUE_DIR + "greeting_notes.dtl",
+	DIALOGUE_DIR + "greeting_bubble.dtl",
+]
+const FAREWELL_TIMELINE := DIALOGUE_DIR + "farewell.dtl"
+
+@export var data: NpcData
+## The Hub instance: she only stands there after she has moved in.
+@export var lives_at_cove: bool = false
+
+var _active_interactor: Player
+var _is_farewell := false
+var _last_greeting := ""
+var _exiting_tree := false
+
+@onready var croak_visual: CroakVisual = $Visual
+@onready var shop_panel: CroakPanel = $CroakPanel
+
+
+## Like Silas, she moves to Castaway Cove after the first meeting. Her hut does not need to be
+## repaired first, and she stays in the swamp too.
+static func has_moved_to_cove(session: Node) -> bool:
+	return session.has_story_flag(MET_FLAG)
+
+
+func _ready() -> void:
+	if lives_at_cove and not has_moved_to_cove(GameManager):
+		hide()
+		process_mode = Node.PROCESS_MODE_DISABLED
+		queue_free()
+		return
+	if data == null or shop_panel == null:
+		push_error("CroakNpc: NPC data and shop panel are required")
+		set_physics_process(false)
+		return
+	super()
+	dialogue_finished.connect(_on_dialogue_finished)
+	shop_panel.panel_closed.connect(_on_panel_closed)
+
+
+func _exit_tree() -> void:
+	_exiting_tree = true
+	if is_instance_valid(_conversation_player):
+		_conversation_player.blocked = _conversation_player_was_blocked
+	if is_instance_valid(shop_panel) and shop_panel.visible:
+		shop_panel.close_panel(true)
+	super()
+
+
+func get_npc_data() -> NpcData:
+	return data
+
+
+func _get_dialogue_preload_paths() -> Array[String]:
+	var paths: Array[String] = [FIRST_MEETING_TIMELINE, HUB_WELCOME_TIMELINE, FAREWELL_TIMELINE]
+	paths.append_array(RETURNING_GREETINGS)
+	return paths
+
+
+func _focus_dialogue_camera(interactor: Player) -> void:
+	# The greeting already focused the camera; keep its original restore target.
+	if not _is_farewell:
+		super(interactor)
+
+
+func _on_interaction_requested(interactor: Player) -> void:
+	if is_talking or shop_panel.visible:
+		return
+	if not is_instance_valid(interactor) or interactor.dead:
+		return
+	interaction_requested.emit(interactor)
+	_active_interactor = interactor
+	_is_farewell = false
+	if _start_dialogue(interactor, _greeting_timeline()):
+		croak_visual.set_talking(true)
+
+
+func _greeting_timeline() -> String:
+	if not GameManager.has_story_flag(MET_FLAG):
+		return FIRST_MEETING_TIMELINE
+	if lives_at_cove and not GameManager.has_story_flag(HUB_MET_FLAG):
+		return HUB_WELCOME_TIMELINE
+	var choices := RETURNING_GREETINGS.duplicate()
+	choices.erase(_last_greeting)
+	_last_greeting = choices.pick_random()
+	return _last_greeting
+
+
+func _on_dialogue_finished(interactor: Player) -> void:
+	croak_visual.set_talking(false)
+	if _is_farewell:
+		_end_visit()
+		return
+	GameManager.set_story_flag(MET_FLAG)
+	if lives_at_cove:
+		GameManager.set_story_flag(HUB_MET_FLAG)
+	interaction_area.set_interaction_enabled(false)
+	_open_panel.call_deferred(interactor)
+
+
+func _open_panel(interactor: Player) -> void:
+	if not is_instance_valid(interactor) or interactor.dead or not shop_panel.open_for(interactor):
+		_end_visit()
+
+
+func _on_panel_closed() -> void:
+	if _exiting_tree:
+		return
+	_is_farewell = true
+	if (
+		not is_instance_valid(_active_interactor)
+		or _active_interactor.dead
+		or not _start_dialogue(_active_interactor, FAREWELL_TIMELINE)
+	):
+		_end_visit()
+		return
+	croak_visual.set_talking(true)
+
+
+func _end_visit() -> void:
+	_is_farewell = false
+	_active_interactor = null
+	interaction_area.set_interaction_enabled(true)

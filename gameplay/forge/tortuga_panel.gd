@@ -161,6 +161,8 @@ func _ready() -> void:
 	action.pressed.connect(_on_action)
 	_portrait.forge_finished.connect(_complete_action)
 	forge_popup.option_chosen.connect(_choose_option)
+	forge_popup.keep_requested.connect(_keep_current_forge)
+	forge_popup.resolved.connect(_leave_forge_popup)
 	_back_button.pressed.connect(close_panel)
 	_back_button.tooltip_text = (
 		TEXT.text("GAME_TEXT_0463")
@@ -196,8 +198,8 @@ func _input(event: InputEvent) -> void:
 		close_panel()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(PREVIOUS_TAB_ACTION) or event.is_action_pressed(NEXT_TAB_ACTION):
-		if not _pending_options.is_empty():
-			forge_popup.show_notice(TEXT.text("GAME_TEXT_0221"))
+		if forge_popup.visible:
+			forge_popup.show_leave_notice()
 		else:
 			_set_tab(Tab.FORGE if _tab == Tab.CRAFT else Tab.CRAFT)
 			_focus_default()
@@ -269,10 +271,12 @@ func close_panel(force := false) -> void:
 	if force:
 		_portrait.cancel_forge()
 		_set_work_in_progress(false)
+	if not force and forge_popup.is_resolving():
+		return
 	if not _pending_options.is_empty():
 		if not force:
 			_audio.play_menu_cue(_audio.MenuCue.ERROR)
-			forge_popup.show_notice(TEXT.text("GAME_TEXT_0220"))
+			forge_popup.show_leave_notice()
 			return
 		if _service != null:
 			_service.refund_forge_roll()
@@ -300,7 +304,7 @@ func close_panel(force := false) -> void:
 
 
 func _set_tab(next_tab: Tab) -> void:
-	if _work_in_progress or not _pending_options.is_empty() or _weapons == null:
+	if _work_in_progress or forge_popup.visible or _weapons == null:
 		return
 	var changed := next_tab != _tab
 	_tab = next_tab
@@ -573,7 +577,7 @@ func _clear_cost_grid() -> void:
 func _on_action() -> void:
 	if _work_in_progress or action.disabled or _selected_id.is_empty() or _service == null:
 		return
-	if _is_closing or not _pending_options.is_empty():
+	if _is_closing or forge_popup.visible:
 		return
 	var gold_cost := _visit_catalog.forge_gold_cost
 	var ingredients := _forge_ingredients()
@@ -649,7 +653,9 @@ func _complete_action() -> void:
 	_pending_options = _service.roll_forges(_work_weapon_id)
 	if _pending_options.size() == FORGE_OPTION_COUNT and weapon != null:
 		_frame.hide()
-		forge_popup.show_choices(weapon, _pending_options, payment)
+		forge_popup.show_choices(
+			weapon, _pending_options, payment, _service.get_keep_cost(), _wallet.get_balance()
+		)
 		_audio.play_ui(HAMMER_SOUND, HAMMER_VOLUME_DB)
 		_play_strike()
 		return
@@ -671,20 +677,40 @@ func _choose_option(index: int) -> void:
 		return
 	completed_work_this_visit = true
 	_pending_options.clear()
+	_set_forge_feedback("FORGE_APPLIED_FEEDBACK", chosen)
+	_audio.play_ui(FORGE_APPLIED_SOUND, FORGE_APPLIED_VOLUME_DB)
+	forge_popup.play_chosen(index)
+
+
+func _keep_current_forge() -> void:
+	if _pending_options.is_empty() or _service == null:
+		return
+	var weapon := _owned_instance(_selected_id)
+	if weapon == null or not _service.keep_current_forge():
+		_audio.play_menu_cue(_audio.MenuCue.ERROR)
+		forge_popup.show_notice(TEXT.text("FORGE_KEEP_SHORT"))
+		forge_popup.allow_retry()
+		return
+	completed_work_this_visit = true
+	_pending_options.clear()
+	_set_forge_feedback("FORGE_KEPT_FEEDBACK", weapon.forge)
+	forge_popup.play_kept()
+
+
+func _set_forge_feedback(key: String, forge: WeaponForge) -> void:
+	var names := [TEXT.text(_selected_data().display_name), TEXT.text(forge.display_name)]
+	_set_feedback(SUCCESS_MARK + TEXT.text(key) % names, success_color)
+
+
+## Back to the counter once the popup has shown the result.
+func _leave_forge_popup() -> void:
 	forge_popup.close()
 	_frame.show()
-	_set_feedback(
-		(
-			SUCCESS_MARK
-			+ (
-				TEXT.text("GAME_TEXT_0041")
-				% [_selected_data().display_name, TEXT.text(chosen.display_name)]
-			)
-		),
-		success_color
-	)
+	_frame.modulate.a = 0.0
+	_kill_tween(_transition_tween)
+	_transition_tween = _make_tween()
+	_transition_tween.tween_property(_frame, "modulate:a", 1.0, open_duration)
 	_refresh()
-	_audio.play_ui(FORGE_APPLIED_SOUND, FORGE_APPLIED_VOLUME_DB)
 	_play_strike(_big_icon)
 	_focus_default()
 

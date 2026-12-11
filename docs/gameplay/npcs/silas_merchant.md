@@ -70,8 +70,8 @@ mực màu hổ phách và bụi vàng bay lên.
   Trạng thái luôn có chữ hoặc dấu, không chỉ dựa vào màu:
   `✕ 50` là không đủ tiền, `Owned` là vũ khí đã có, `No deal` là món Silas
   không mua.
-- **Phải:** chi tiết món, bộ chọn số lượng, tổng giá, nút Buy/Sell và một dòng
-  phản hồi.
+- **Phải:** chi tiết món, bộ chọn số lượng, tổng giá, nút Buy / Sell / Buy back và
+  một dòng phản hồi.
 
 Luật hiển thị:
 
@@ -99,6 +99,61 @@ Luật hiển thị:
 - **Điều khiển:** chuột; Page Up / Page Down đổi tab; phím mũi tên di chuyển giữa
   các ô; Enter / Space chọn; Esc, Tab hoặc Back rời cửa hàng (Tab không mở túi đồ cùng lúc). Nút `Debug: Reroll Stock`
   chỉ hiện trong bản debug.
+
+### Đơn thu mua
+
+Trên tab Sell, Silas ghim 3 tờ "Cần mua gấp" (bảng là node
+`OrderBoard`, mỗi tờ là `silas_order_card.tscn`). Luật nằm trong
+`silas_purchase_orders.gd`:
+
+- Mỗi đơn cần 3–6 món một nguyên liệu, trả gấp đôi giá bán. Giá đơn luôn thấp hơn
+  giá Silas bán chính món đó (kể cả khi được giảm giá ở lều), nên mua rồi bán lại
+  cho đơn không có lãi.
+- Món vượt quá số đơn cần bán theo giá thường trong cùng một lần bán. Dòng gợi ý
+  ghi rõ bao nhiêu món giá đơn, bao nhiêu món giá thường.
+- Chỉ đặt nguyên liệu của vùng đã đi qua: Coral Valley luôn có (trừ Fiber và Pebble),
+  Misty Swamp chỉ sau khi đã vào một phòng ở đó. Thêm nguyên liệu mới vào
+  `AREA_MATERIALS`; item đó phải có sell offer với `trade_amount = 1`.
+- Đơn được rút cùng lúc với stock, nên mỗi đợt hàng mới là một bộ đơn mới. Giống
+  stock, đơn và tiến độ giao **không được ghi vào save**.
+- Bấm vào tờ đơn để chọn món đó trong túi. Tab Sell có dấu `!` khi túi đang có
+  món mà đơn còn cần; ô hàng hiện `▲ giá` màu xanh.
+
+### Mua lại
+
+Tab Buy back liệt kê tối đa 12 lần bán gần nhất của lượt ghé hiện tại
+(`silas_buyback_ledger.gd`), mới nhất đứng trước. Mua lại trả đúng số món với đúng
+số vàng đã nhận, kể cả phần giá đơn; tiến độ đơn cũng được trả lại. Cần đủ vàng và
+đủ chỗ trong túi. Rời quầy là danh sách bị xóa.
+
+### Kiện niêm phong
+
+Tab Crates bày 3 kiện mỗi đợt hàng, giá 80 vàng (72 khi được giảm giá ở lều). Mỗi kiện
+cho 3 thẻ và người chơi **nhận cả 3**. Luật nằm trong `silas_parcels.gd`:
+
+| Thẻ | Nội dung |
+| --- | --- |
+| 1 | Nguyên liệu x5–6, lấy từ vùng đã đi qua |
+| 2 | Đạn x8–10 hoặc 1 bình lớn (hồi máu, thể lực hoặc song tinh) |
+| 3 | 30% bùa mới, 35% nguyên liệu x8, 35% 2 bình lớn |
+
+- **Bùa:** chỉ trong số bùa có giá mua ở catalog của Silas, chưa sở hữu và không đang
+  bày ở tab Buy. Không chia cấp độ hiếm và không có bùa độc quyền của kiện. Bùa thưởng cố
+  định của các phòng không nằm trong đó. Không còn bùa phù hợp thì tỉ lệ được chia đều cho
+  hai loại kia.
+- **Bảo đảm bùa:** 4 kiện liên tiếp không có bùa thì kiện thứ 5 chắc chắn có. Bộ đếm
+  giữ nguyên qua các đợt hàng.
+- **Đạn** chỉ ra khi đang sở hữu vũ khí dùng loại đó. Bình đầy thì không ra bình; thẻ 2 khi đó đổi thành
+  nguyên liệu, còn phần bình của thẻ 3 dồn sang nguyên liệu.
+- Bảng tỉ lệ ở cột phải đọc từ cùng hàm `third_card_odds` mà lúc rút dùng, nên số hiển
+  thị luôn đúng với luật đang áp dụng.
+- **Không đủ vàng hoặc túi không chứa nổi cả 3 thẻ** thì không trừ gì.
+- Đồ vào túi ngay khi mở; màn lật thẻ chỉ để xem. Esc lật hết rồi đóng.
+- **Không reroll bằng cách tải save:** nội dung kiện tính từ `seed` và tổng số kiện đã mở,
+  cả hai nằm trong save.
+
+Mặt lưng thẻ (`silas_card_back.gd`) dùng các dấu trong `assets/ui/silas_shop/marks/`:
+cua ẩn sĩ ở giữa, xung quanh là đồng xu, cân, chìa khóa, đèn lồng và túi tiền.
 
 ## 3. Placing Silas on a map
 
@@ -138,10 +193,12 @@ eligible for the Buy tab. `guaranteed_buy_offer_ids` lists offers that appear on
 every visit. `random_buy_offer_count` draws that many distinct offers from the
 remaining pool at each restock; a value of `0` keeps the old behavior and
 shows every buy offer. The current setup always shows Wooden Arrow, Shotgun Shell and the two
-small potions, then draws 8 other offers. `max_random_charm_offers = 3` caps the draw at three
-Charms total, with no separate quota for active or passive Charms. Remaining slots draw other
-goods; a stock may contain fewer than three Charms. The pool contains 3 active and 20 passive
-Charms, priced 75–150 G. A zero Charm cap disables this limit for other catalogs.
+small potions, then draws 8 other offers. `max_random_charm_offers = 1` caps the draw at one
+Charm, with no separate quota for active or passive Charms. Remaining slots draw other
+goods; a stock may contain no Charm at all. The pool contains 3 active and 20 passive
+Charms. Prices: 99 G for four (Lava Shield, Gale Pace, Turtle Shell, Endurance
+Vessel), 149 G for twelve, 199 G for four and 249 G for three.
+A zero Charm cap disables this limit for other catalogs.
 
 The roll creates a temporary catalog. Hidden offers have `buy_price = 0` in that
 catalog, so the transaction service rejects purchases even if their IDs are
@@ -149,10 +206,9 @@ passed directly. Their `sell_price` stays intact: the Sell tab still accepts
 configured items held by the player. Stock is unlimited for visible items; the
 roll changes availability, not quantity. The source resource is never modified.
 
-**Owned charms are skipped.** Charms are one-time purchases, so `SilasNpc` passes the offer
-IDs of every charm Foxy already owns to `roll_buy_stock(..., excluded_offer_ids)`. They never
-take one of the drawn slots; guaranteed offers are unaffected. The filter applies when a stock
-is drawn, so a charm gained afterwards still shows as owned until the next restock.
+**Owned charms can still appear.** A charm Foxy already owns may take the stock's charm slot.
+It is shown as owned and cannot be bought again, so some shipments have no new charm on the
+shelf. Sealed crates only ever give charms Foxy does not own.
 
 ### Restock: when the stock changes
 
@@ -210,6 +266,7 @@ binary Godot tại `user://silas_progress.save`:
 | --- | --- |
 | `met_silas` | Đã hoàn thành `first_meeting`; lần sau dùng `greeting`. |
 | `bow_purchased` | Không cho mua weapon Bow lần hai. |
+| `parcels` | Kiện đã mở trong đợt này (`opened_mask`), bộ đếm bảo đảm bùa, tổng số kiện đã mở và `seed`. Save cũ không có key này bắt đầu từ đầu. |
 | `welcome_charm_claimed` | Foxy đã chọn quà Charm lần gặp đầu; không tặng lại. Save cũ thiếu key này đọc là `false`. |
 
 Mặc định cả hai là `false`. Sau first meeting, `mark_met_silas()` ghi file; sau
@@ -238,7 +295,8 @@ nên gọi API reset rõ ràng của SaveManager, không truy cập field privat
    vẫn được ghi ngay khi đổi để giữ tương thích; chưa có bước bỏ hẳn file riêng này.
 2. **Stock và economy:** bể hàng được rút một lần mỗi lượt chơi và có thể đổi
    bằng hàm hoặc nút debug; chưa có giới hạn số lượng, restock theo ngày,
-   price modifier, buyback hoặc state riêng cho từng offer.
+   price modifier hoặc state riêng cho từng offer. Đơn thu mua chưa được ghi vào save,
+   nên tải lại game sẽ rút bộ đơn mới.
 3. **World persistence:** collected items, defeated enemies, and map state do not survive restart.
    Silas uses his authored scene position whenever the map loads.
 4. **Nhiều merchant:** chưa có abstraction cho stock/profile chung. Chỉ tách
@@ -264,7 +322,7 @@ both ammunition price tables, four-item defaults, exact granted counts and tent 
 ### Balance sheet prices
 
 Wooden Arrows and Shotgun Shells use individual item counts in the buy selector,
-defaulting to **4 items** when selected. Both remain guaranteed stock with no buyback.
+defaulting to **4 items** when selected. Both remain guaranteed stock, and Silas does not buy them.
 
 | Item count | Wooden Arrows (Gold) | Shotgun Shells (Gold) |
 | ---: | ---: | ---: |
@@ -313,11 +371,16 @@ chuột phải hoặc Escape theo binding hủy, đều có icon trong màn hìn
 Game tạm dừng khi chọn quà. Chọn một thẻ bằng chuột hoặc nhấn Space trên thẻ đang xem sẽ làm tối và mờ
 phần còn lại, giữ riêng thẻ đã chọn rõ nét và hỏi xác nhận. Người chơi có thể nhận hoặc
 quay lại chọn; nhấn Space hoặc nút nhận mới cấp quà, Enter không xác nhận.
-Charm được cấp qua `charm_registry.set_owned`, Silas nói
-`welcome_charm_equip_timeline` (cách gắn vào socket, nhìn feedback trên HUD) rồi mới chào tạm biệt.
-Camera giữ nguyên góc zoom suốt cảnh quà (chỉ trả lại khi chào tạm biệt xong). Sau lời chào,
-`silas_charm_equip_guide.gd` hiện thẻ nhiệm vụ "EQUIP YOUR CHARM" (dùng tracker của Pico), khóa lối
-ra của phòng và tạm coi phòng là safe location cho tới khi Foxy tự gắn Charm vào socket.
+Charm được cấp qua `charm_registry.set_owned`, rồi `charm_gift_presentation.tscn` phát animation
+nhận quà: Charm bay lên từ Silas, hiện tên và tự bay vào Foxy (không cần bấm phím). Sau đó Silas nói
+`welcome_charm_equip_timeline`, đã gồm lời chia tay, nên không phát thêm `first_farewell_timeline`.
+Ngay sau đó `silas_charm_equip_guide.gd` hiện thẻ nhiệm vụ "EQUIP YOUR CHARM" liệt kê từng bước,
+khóa lối ra của phòng và tạm coi phòng là safe location cho tới khi Foxy tự gắn Charm vào socket.
+Trong Inventory, `silas_charm_equip_highlight.gd` khoanh nút cần bấm tiếp theo.
+
+Charm mới nhận (từ bất kỳ nguồn nào) có nhãn NEW trên trang Charms và đứng đầu danh sách. Nhãn mất
+khi người chơi bấm vào Charm; thứ tự chỉ đổi lại ở lần mở trang sau. Trạng thái nằm ở
+`CharmRegistry` và được lưu trong `new_charm_ids`.
 
 `first_meeting.dtl` là bài hướng dẫn cửa hàng; lời tự giới thiệu của Silas nằm ở
 `black_market_intro.dtl`. Flag `silas_black_market_intro_seen` ghi lại cutscene đã xem. Ba timeline

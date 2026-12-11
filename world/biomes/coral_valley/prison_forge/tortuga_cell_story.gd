@@ -52,8 +52,7 @@ func _ready() -> void:
 		or stage == null
 		or talk_mark == null
 		or raid == null
-		# A recruited Tortuga has already left this room.
-		or (tortuga == null and not _session.has_story_flag(RECRUITED_FLAG))
+		or tortuga == null
 	):
 		push_error("TortugaCellStory: assign Tortuga, the door, lock, stage, mark and raid.")
 		set_physics_process(false)

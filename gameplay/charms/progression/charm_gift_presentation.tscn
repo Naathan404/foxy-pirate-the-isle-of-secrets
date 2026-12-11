@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://gameplay/charms/progression/charm_unlock.tscn" id="1_unlock"]
+[ext_resource type="Script" path="res://gameplay/charms/progression/charm_gift_presentation.gd" id="2_script"]
+
+[node name="CharmGiftPresentation" instance=ExtResource("1_unlock")]
+script = ExtResource("2_script")
+intro_seconds = 2.2
+release_seconds = 0.8

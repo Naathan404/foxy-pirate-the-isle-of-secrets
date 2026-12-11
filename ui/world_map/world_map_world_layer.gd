@@ -5,11 +5,9 @@ extends RefCounted
 ## them and their name plates.
 
 const TEXT := preload("res://ui/localization/game_text.gd")
-const LOCKED_TEXT := "Locked"
 const FOCUS_GROW := 1.07
 const PLATE_DROP_RATIO := 0.34
 const PLATE_PADDING_PIXELS := Vector2(18.0, 3.0)
-const LOCKED_DROP_PIXELS := 10.0
 const ROUTE_BEND_PIXELS := 34.0
 const ROUTE_SAMPLES := 24
 const BOAT_PIXELS := 46.0
@@ -104,14 +102,17 @@ static func _island(map: WorldMapCanvas, index: int, alpha: float) -> void:
 		WorldMapArt.fox_pin(map, tip, WorldMapCanvas.PIN_RADIUS_RANGE_PIXELS.x + 3.0, alpha, time)
 
 
-static func _name_plate(map: WorldMapCanvas, index: int, alpha: float) -> void:
+## Route repair reveals the name before Foxy's first visit, including unfinished regions.
+static func biome_name(map: WorldMapCanvas, index: int) -> String:
 	var biome := map.world_map.biomes[index]
+	if not map._unlocked.get(biome.biome_id, false):
+		return WorldMapCanvas.UNCHARTED_NAME
+	return TEXT.text(biome.display_name)
+
+
+static func _name_plate(map: WorldMapCanvas, index: int, alpha: float) -> void:
 	var status := map.get_status(index)
-	var title := (
-		WorldMapCanvas.UNCHARTED_NAME
-		if status == BiomeMapData.Status.UNCHARTED
-		else TEXT.text(biome.display_name)
-	)
+	var title := biome_name(map, index)
 	var font := map.get_theme_font(WorldMapCanvas.FONT_NAME, WorldMapCanvas.NAME_FONT_TYPE)
 	var extent := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, map.name_font_size)
 	var middle := (
@@ -144,14 +145,3 @@ static func _name_plate(map: WorldMapCanvas, index: int, alpha: float) -> void:
 		map.name_font_size,
 		map._faded(map.text_color if charted else map.muted_color, alpha)
 	)
-	if status == BiomeMapData.Status.LOCKED:
-		var under := Vector2(middle.x, plate.end.y + LOCKED_DROP_PIXELS)
-		map._draw_centered_text(
-			TEXT.text(LOCKED_TEXT),
-			plate.position.x,
-			under.y,
-			plate.size.x,
-			WorldMapCanvas.DETAIL_FONT_TYPE,
-			map.detail_font_size,
-			map._faded(map.muted_color, alpha)
-		)

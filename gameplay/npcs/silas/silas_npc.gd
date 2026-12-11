@@ -15,7 +15,12 @@ enum PresentationState { CLOSED, OPENING, OPEN, CLOSING }
 
 const SHOP_PANEL_SCENE: PackedScene = preload("res://gameplay/merchant/silas_shop_panel.tscn")
 const CHARM_GIFT_CHOICE := preload("res://gameplay/charms/progression/charm_gift_choice.gd")
+const CHARM_GIFT_PRESENTATION := preload(
+	"res://gameplay/charms/progression/charm_gift_presentation.tscn"
+)
 const EQUIP_GUIDE := preload("res://gameplay/npcs/silas/silas_charm_equip_guide.gd")
+## Where the gift starts its flight, above Silas's counter.
+const GIFT_ORIGIN_OFFSET := Vector3(0.0, 1.2, 0.0)
 const GREETING_CHANNEL := &"greeting"
 const SHIPMENT_CHANNEL := &"shipment"
 const FAREWELL_CHANNEL := &"farewell"
@@ -169,7 +174,7 @@ func _on_interaction_requested(interactor: Player) -> void:
 	var progress := get_node_or_null("/root/SilasProgress") as SilasProgressStore
 	var first_meeting := progress == null or not progress.has_met_silas()
 	_pending_after_boss = false
-	_prepare_visit_stock(interactor, progress)
+	_prepare_visit_stock(progress)
 	_dialogue_intent = (
 		DialogueIntent.OPEN_FIRST_SHOP if first_meeting else DialogueIntent.OPEN_RETURNING_SHOP
 	)
@@ -241,13 +246,12 @@ func _on_dialogue_finished(interactor: Player) -> void:
 		DialogueIntent.OFFER_WELCOME_CHARM:
 			_present_welcome_charms(interactor)
 		DialogueIntent.EXPLAIN_WELCOME_CHARM:
-			_say_farewell(interactor)
+			_finish_gift_visit(interactor)
 		DialogueIntent.CLOSE:
 			if not _telling_rumor.is_empty():
 				RUMOR_TELLER.mark_heard(get_node("/root/GameManager"), _telling_rumor)
 				_telling_rumor = ""
 			_begin_close()
-			_start_equip_lesson(interactor)
 
 
 func _handle_unavailable_dialogue(interactor: Player) -> void:
@@ -265,12 +269,13 @@ func _handle_unavailable_dialogue(interactor: Player) -> void:
 		_begin_close()
 
 
-func _prepare_visit_stock(interactor: Player, progress: SilasProgressStore) -> void:
-	var excluded := _get_owned_charm_offer_ids(interactor)
+## Charms Foxy already owns can still be drawn: the shop shows them as owned and will not sell
+## them again, so not every shipment has a new Charm on the shelf.
+func _prepare_visit_stock(progress: SilasProgressStore) -> void:
 	_visit_stock = (
-		progress.get_shop_stock(catalog, excluded)
+		progress.get_shop_stock(catalog)
 		if progress != null
-		else catalog.roll_buy_stock(_stock_random, null, excluded)
+		else catalog.roll_buy_stock(_stock_random)
 	)
 	_visit_new_shipment = progress != null and progress.has_new_shipment()
 
@@ -296,7 +301,7 @@ func _open_shop(interactor: Player) -> void:
 	interaction_area.set_interaction_enabled(false)
 	var progress := get_node_or_null("/root/SilasProgress") as SilasProgressStore
 	if _visit_stock == null:
-		_prepare_visit_stock(interactor, progress)
+		_prepare_visit_stock(progress)
 	if not _shop_panel.open_for(interactor, _visit_stock):
 		_begin_close()
 		return
@@ -309,7 +314,7 @@ func reroll_shop_stock() -> void:
 	var progress := get_node_or_null("/root/SilasProgress") as SilasProgressStore
 	if progress == null:
 		return
-	var stock := progress.reroll_shop_stock(catalog, _get_owned_charm_offer_ids(_active_interactor))
+	var stock := progress.reroll_shop_stock(catalog)
 	if _shop_panel != null and _shop_panel.visible and stock != null:
 		_shop_panel.update_stock(stock)
 		_shop_panel.shipment_stamp.present(progress.has_new_shipment())
@@ -371,13 +376,31 @@ func _on_welcome_charm_chosen(charm: CharmData, interactor: Player) -> void:
 	progress.mark_welcome_charm_claimed()
 	_welcome_charm = charm
 	_gift_given_this_visit = true
+	var reveal := CHARM_GIFT_PRESENTATION.instantiate()
+	get_tree().root.add_child(reveal)
+	reveal.finished.connect(_explain_welcome_charm.bind(interactor), CONNECT_ONE_SHOT)
+	reveal.begin_gift(charm, interactor, global_position + GIFT_ORIGIN_OFFSET)
+
+
+func _explain_welcome_charm(interactor: Player) -> void:
+	# The reveal also ends when the room is torn down under it.
+	if not is_inside_tree() or not is_instance_valid(interactor) or interactor.dead:
+		return
 	_dialogue_intent = DialogueIntent.EXPLAIN_WELCOME_CHARM
 	_hold_player_idle(interactor)
 	if not _start_dialogue(interactor, data.welcome_charm_equip_timeline):
-		_say_farewell(interactor)
+		_finish_gift_visit(interactor)
 
 
-## Once the goodbye is over Foxy socketing the gift herself is the next step.
+## Silas's last line already says goodbye, so the equip lesson follows it straight away.
+func _finish_gift_visit(interactor: Player) -> void:
+	_dialogue_intent = DialogueIntent.NONE
+	_restore_dialogue_camera()
+	_start_equip_lesson(interactor)
+	_begin_close()
+
+
+## Once Silas is done talking, Foxy socketing the gift herself is the next step.
 func _start_equip_lesson(interactor: Player) -> void:
 	var gift := _welcome_charm
 	_welcome_charm = null
@@ -479,16 +502,3 @@ func _exit_tree() -> void:
 	if _presentation_state == PresentationState.OPENING:
 		_restore_opening_player_control()
 	super()
-
-
-## Charms are one-time purchases, so ones Foxy already owns must not take a slot in the stock.
-func _get_owned_charm_offer_ids(interactor: Player) -> Array[StringName]:
-	var owned: Array[StringName] = []
-	if not is_instance_valid(interactor) or interactor.charm_registry == null:
-		return owned
-	for offer: MerchantOffer in catalog.get_buy_offers():
-		if offer.item == null or offer.item.charm == null:
-			continue
-		if interactor.charm_registry.is_owned(offer.item.charm.charm_id):
-			owned.append(offer.offer_id)
-	return owned

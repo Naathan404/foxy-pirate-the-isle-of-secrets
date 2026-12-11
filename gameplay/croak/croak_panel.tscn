@@ -1,0 +1,731 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/croak/croak_panel.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/croak/croak_catalog.tres" id="catalog"]
+[ext_resource type="Texture2D" path="res://assets/ui/croak_shop/brew_icon.png" id="6_craft_idle"]
+[ext_resource type="Texture2D" path="res://assets/ui/croak_shop/brew_icon_selected.png" id="7_craft_active"]
+[ext_resource type="Texture2D" path="res://assets/ui/croak_shop/upgrade_icon.png" id="8_forge_idle"]
+[ext_resource type="Texture2D" path="res://assets/ui/croak_shop/upgrade_icon_selected.png" id="9_forge_active"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/madame_croak/madame_croak_placeholder.png" id="portrait"]
+[ext_resource type="Shader" path="res://gameplay/croak/croak_recolor.gdshader" id="recolor"]
+[ext_resource type="Script" path="res://ui/shared/localized_back_button.gd" id="localized_back"]
+[ext_resource type="Theme" uid="uid://d2vl1l5pwxt3x" path="res://gameplay/inventory/menu/inventory_menu_theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" uid="uid://n8cij43hta0r" path="res://assets/ui/HUD_Fox/Background.png" id="3_background"]
+[ext_resource type="Shader" path="res://gameplay/croak/croak_ink.gdshader" id="4_ink"]
+[ext_resource type="PackedScene" path="res://gameplay/inventory/menu/menu_tab_button.tscn" id="5_tab"]
+[ext_resource type="Texture2D" uid="uid://br7e6kyus57k1" path="res://assets/ui/HUD_Fox/Weapons/Deco_3.png" id="10_separator"]
+[ext_resource type="Texture2D" uid="uid://bylr4qwghj1dj" path="res://assets/ui/HUD_Fox/Weapons/Weapons_Line.png" id="11_lines"]
+[ext_resource type="Texture2D" uid="uid://dyhf4ywaf0lri" path="res://assets/ui/HUD_Fox/Weapons/Back_Button.png" id="12_back"]
+[ext_resource type="Texture2D" uid="uid://4cil6c50t34q" path="res://assets/ui/HUD_Fox/Weapons/Deco_2.png" id="13_deco"]
+[ext_resource type="Texture2D" uid="uid://uv2ybm75xqot" path="res://assets/ui/HUD_Fox/Avatar_.png" id="14_avatar"]
+[ext_resource type="Texture2D" uid="uid://b05kh65o14823" path="res://assets/ui/silas_shop/PNG/26_small_currency_coin.png" id="16_coin"]
+[ext_resource type="Texture2D" uid="uid://ma2b3ksi5acq" path="res://assets/ui/HUD_Fox/Weapons/Weapon Skill_Log.png" id="17_panel"]
+[ext_resource type="Texture2D" uid="uid://cg0qawhy0ntwf" path="res://assets/ui/HUD_Fox/Weapons/Stat_Weapon_Log.png" id="18_detail"]
+[ext_resource type="Shader" uid="uid://cn1h4g3fdy3vn" path="res://gameplay/inventory/menu/icon_glow.gdshader" id="19_glow"]
+
+[sub_resource type="ShaderMaterial" id="recolor_material"]
+shader = ExtResource("recolor")
+
+[sub_resource type="FastNoiseLite" id="ink_noise_source"]
+frequency = 0.012
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="ink_noise"]
+width = 256
+height = 256
+noise = SubResource("ink_noise_source")
+seamless = true
+
+[sub_resource type="ShaderMaterial" id="ink_material"]
+shader = ExtResource("4_ink")
+shader_parameter/progress = 1.0
+shader_parameter/noise = SubResource("ink_noise")
+shader_parameter/rim_color = Color(0.66, 0.38, 0.98, 1)
+shader_parameter/rim_width = 0.05
+shader_parameter/softness = 0.06
+shader_parameter/noise_strength = 0.35
+shader_parameter/aspect = 1.7778
+
+[sub_resource type="CanvasItemMaterial" id="additive"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="floor_heat"]
+colors = PackedColorArray(0.5, 0.2, 0.85, 0, 0.55, 0.25, 0.9, 0.3)
+
+[sub_resource type="GradientTexture2D" id="floor_heat_texture"]
+gradient = SubResource("floor_heat")
+width = 16
+height = 128
+fill_from = Vector2(0.5, 0)
+fill_to = Vector2(0.5, 1)
+
+[sub_resource type="Gradient" id="ember_shape"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="ember_texture"]
+gradient = SubResource("ember_shape")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="ember_fade"]
+offsets = PackedFloat32Array(0, 0.15, 0.6, 1)
+colors = PackedColorArray(0.76, 0.55, 1, 0, 0.76, 0.55, 1, 0.75, 0.6, 0.35, 0.95, 0.4, 0.45, 0.25, 0.8, 0)
+
+[sub_resource type="Gradient" id="coal_light"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(0.66, 0.36, 1, 0.55, 0.5, 0.24, 0.85, 0.22, 0.4, 0.18, 0.7, 0)
+
+[sub_resource type="GradientTexture2D" id="coal_light_texture"]
+gradient = SubResource("coal_light")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="AtlasTexture" id="line_left"]
+atlas = ExtResource("11_lines")
+region = Rect2(240, 60, 40, 990)
+
+[sub_resource type="AtlasTexture" id="line_right"]
+atlas = ExtResource("11_lines")
+region = Rect2(1100, 60, 43, 1027)
+
+[sub_resource type="ShaderMaterial" id="glow_material"]
+shader = ExtResource("19_glow")
+shader_parameter/glow_color = Color(0.7, 0.42, 1, 0.5)
+shader_parameter/pulse_speed = 1.8
+shader_parameter/pulse_amount = 0.35
+
+[sub_resource type="AtlasTexture" id="tab_line"]
+atlas = ExtResource("11_lines")
+region = Rect2(480, 0, 663, 50)
+
+[node name="CroakPanel" type="CanvasLayer"]
+layer = 20
+script = ExtResource("1_script")
+catalog = ExtResource("catalog")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+
+[node name="Background" type="TextureRect" parent="Root"]
+unique_name_in_owner = true
+material = SubResource("ink_material")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_background")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="FloorHeat" type="TextureRect" parent="Root"]
+material = SubResource("additive")
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -220.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = SubResource("floor_heat_texture")
+expand_mode = 1
+
+[node name="Frame" type="Control" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -640.0
+offset_top = -360.0
+offset_right = 640.0
+offset_bottom = 360.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Bubbles" type="CPUParticles2D" parent="Root/Frame"]
+unique_name_in_owner = true
+position = Vector2(640, 740)
+emitting = false
+amount = 60
+texture = SubResource("ember_texture")
+lifetime = 7.0
+preprocess = 5.0
+emission_shape = 3
+emission_rect_extents = Vector2(660, 12)
+direction = Vector2(0, -1)
+spread = 18.0
+gravity = Vector2(0, -10)
+initial_velocity_min = 30.0
+initial_velocity_max = 70.0
+scale_amount_min = 0.12
+scale_amount_max = 0.4
+color_ramp = SubResource("ember_fade")
+
+[node name="Keeper" type="Control" parent="Root/Frame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Title" type="HBoxContainer" parent="Root/Frame/Keeper"]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 84.0
+offset_right = 298.0
+offset_bottom = 146.0
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="DecoLeft" type="TextureRect" parent="Root/Frame/Keeper/Title"]
+material = SubResource("recolor_material")
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("13_deco")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TitleLabel" type="Label" parent="Root/Frame/Keeper/Title"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 44
+text = "CROAK_SHOP_TITLE"
+
+[node name="DecoRight" type="TextureRect" parent="Root/Frame/Keeper/Title"]
+material = SubResource("recolor_material")
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("13_deco")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CauldronGlow" type="TextureRect" parent="Root/Frame/Keeper"]
+unique_name_in_owner = true
+material = SubResource("additive")
+layout_mode = 0
+offset_left = -14.0
+offset_top = 90.0
+offset_right = 326.0
+offset_bottom = 430.0
+mouse_filter = 2
+texture = SubResource("coal_light_texture")
+expand_mode = 1
+
+[node name="PortraitFrame" type="TextureRect" parent="Root/Frame/Keeper"]
+material = SubResource("recolor_material")
+layout_mode = 0
+offset_left = 56.0
+offset_top = 150.0
+offset_right = 256.0
+offset_bottom = 320.0
+mouse_filter = 2
+texture = ExtResource("14_avatar")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Portrait" type="TextureRect" parent="Root/Frame/Keeper"]
+layout_mode = 0
+offset_left = 76.0
+offset_top = 152.0
+offset_right = 236.0
+offset_bottom = 312.0
+tooltip_text = "CROAK_NAME"
+texture = ExtResource("portrait")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SmithName" type="Label" parent="Root/Frame/Keeper"]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 320.0
+offset_right = 298.0
+offset_bottom = 360.0
+theme_type_variation = &"NameLabel"
+text = "CROAK_NAME"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Role" type="Label" parent="Root/Frame/Keeper"]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 358.0
+offset_right = 298.0
+offset_bottom = 380.0
+theme_type_variation = &"MutedLabel"
+text = "CROAK_ROLE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Quote" type="Label" parent="Root/Frame/Keeper"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 14.0
+offset_top = 390.0
+offset_right = 298.0
+offset_bottom = 474.0
+theme_type_variation = &"HeadingLabel"
+theme_override_colors/font_color = Color(0.96, 0.89, 0.77, 1)
+theme_override_font_sizes/font_size = 29
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="PurseArt" type="TextureRect" parent="Root/Frame/Keeper"]
+material = SubResource("recolor_material")
+layout_mode = 0
+offset_left = 30.0
+offset_top = 492.0
+offset_right = 282.0
+offset_bottom = 632.0
+mouse_filter = 2
+texture = ExtResource("17_panel")
+expand_mode = 1
+
+[node name="PurseTitle" type="Label" parent="Root/Frame/Keeper"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 522.0
+offset_right = 272.0
+offset_bottom = 546.0
+theme_type_variation = &"MutedLabel"
+text = "Your purse"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PurseCoin" type="TextureRect" parent="Root/Frame/Keeper"]
+custom_minimum_size = Vector2(38, 38)
+layout_mode = 0
+offset_left = 75.0
+offset_top = 553.0
+offset_right = 113.0
+offset_bottom = 591.0
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("16_coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PurseRow" type="HBoxContainer" parent="Root/Frame/Keeper"]
+layout_mode = 0
+offset_left = 59.0
+offset_top = 540.0
+offset_right = 249.0
+offset_bottom = 599.0
+tooltip_text = "Gold you carry"
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="GoldLabel" type="Label" parent="Root/Frame/Keeper/PurseRow"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"NameLabel"
+theme_override_font_sizes/font_size = 38
+text = "0"
+vertical_alignment = 1
+
+[node name="Page" type="Control" parent="Root/Frame"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="LineLeft" type="TextureRect" parent="Root/Frame/Page"]
+material = SubResource("recolor_material")
+layout_mode = 0
+offset_left = 300.0
+offset_top = 168.0
+offset_right = 320.0
+offset_bottom = 552.0
+mouse_filter = 2
+texture = SubResource("line_left")
+expand_mode = 1
+
+[node name="LineRight" type="TextureRect" parent="Root/Frame/Page"]
+material = SubResource("recolor_material")
+layout_mode = 0
+offset_left = 822.0
+offset_top = 118.0
+offset_right = 843.0
+offset_bottom = 622.0
+mouse_filter = 2
+texture = SubResource("line_right")
+expand_mode = 1
+
+[node name="SectionTitle" type="Label" parent="Root/Frame/Page"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 330.0
+offset_top = 112.0
+offset_right = 640.0
+offset_bottom = 156.0
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 36
+vertical_alignment = 1
+text_overrun_behavior = 3
+theme_override_colors/font_color = Color(0.78, 0.6, 1, 1)
+
+[node name="Counter" type="HBoxContainer" parent="Root/Frame/Page"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 640.0
+offset_top = 118.0
+offset_right = 806.0
+offset_bottom = 156.0
+theme_override_constants/separation = 10
+alignment = 2
+
+[node name="CounterIcon" type="TextureRect" parent="Root/Frame/Page/Counter"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CounterLabel" type="Label" parent="Root/Frame/Page/Counter"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 26
+text = "0"
+vertical_alignment = 1
+
+[node name="GridScroll" type="ScrollContainer" parent="Root/Frame/Page"]
+layout_mode = 0
+offset_left = 326.0
+offset_top = 162.0
+offset_right = 812.0
+offset_bottom = 400.0
+horizontal_scroll_mode = 0
+
+[node name="GridMargin" type="MarginContainer" parent="Root/Frame/Page/GridScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
+
+[node name="Grid" type="GridContainer" parent="Root/Frame/Page/GridScroll/GridMargin"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 22
+theme_override_constants/v_separation = 12
+columns = 4
+
+[node name="EmptyLabel" type="Label" parent="Root/Frame/Page"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 340.0
+offset_top = 186.0
+offset_right = 800.0
+offset_bottom = 256.0
+theme_type_variation = &"BodyLabel"
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.07, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 25
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="CostArt" type="TextureRect" parent="Root/Frame/Page"]
+material = SubResource("recolor_material")
+layout_mode = 0
+offset_left = 326.0
+offset_top = 404.0
+offset_right = 812.0
+offset_bottom = 650.0
+mouse_filter = 2
+texture = ExtResource("17_panel")
+expand_mode = 1
+
+[node name="CostTitle" type="Label" parent="Root/Frame/Page"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 352.0
+offset_top = 430.0
+offset_right = 786.0
+offset_bottom = 466.0
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 32
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.78, 0.6, 1, 1)
+
+[node name="CostScroll" type="ScrollContainer" parent="Root/Frame/Page"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 348.0
+offset_top = 468.0
+offset_right = 792.0
+offset_bottom = 598.0
+horizontal_scroll_mode = 0
+
+[node name="CostGrid" type="GridContainer" parent="Root/Frame/Page/CostScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="Footnote" type="Label" parent="Root/Frame/Page"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 348.0
+offset_top = 601.0
+offset_right = 792.0
+offset_bottom = 625.0
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 1
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="DetailArt" type="TextureRect" parent="Root/Frame/Page"]
+material = SubResource("recolor_material")
+layout_mode = 0
+offset_left = 855.0
+offset_top = 36.0
+offset_right = 1248.0
+offset_bottom = 639.0
+mouse_filter = 2
+texture = ExtResource("18_detail")
+expand_mode = 1
+
+[node name="Glow" type="ColorRect" parent="Root/Frame/Page"]
+material = SubResource("glow_material")
+layout_mode = 0
+offset_left = 944.0
+offset_top = 68.0
+offset_right = 1134.0
+offset_bottom = 258.0
+mouse_filter = 2
+
+[node name="BigIcon" type="TextureRect" parent="Root/Frame/Page"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 984.0
+offset_top = 108.0
+offset_right = 1094.0
+offset_bottom = 218.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="EntryName" type="Label" parent="Root/Frame/Page"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 874.0
+offset_top = 226.0
+offset_right = 1230.0
+offset_bottom = 264.0
+mouse_filter = 1
+theme_type_variation = &"NameLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="StatusLine" type="Label" parent="Root/Frame/Page"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 874.0
+offset_top = 262.0
+offset_right = 1230.0
+offset_bottom = 284.0
+theme_type_variation = &"MutedLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Description" type="Label" parent="Root/Frame/Page"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 886.0
+offset_top = 308.0
+offset_right = 1218.0
+offset_bottom = 512.0
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 27
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="ActionHint" type="Label" parent="Root/Frame/Page"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 874.0
+offset_top = 534.0
+offset_right = 1230.0
+offset_bottom = 568.0
+mouse_filter = 1
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+theme_override_constants/line_spacing = -6
+
+[node name="ActionButton" type="Button" parent="Root/Frame/Page"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(184, 45)
+layout_mode = 0
+offset_left = 962.0
+offset_top = 572.0
+offset_right = 1146.0
+offset_bottom = 617.0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ActionButton"
+text = "CROAK_ACTION_BREW"
+
+[node name="TabLine" type="TextureRect" parent="Root/Frame"]
+material = SubResource("recolor_material")
+layout_mode = 0
+offset_left = 475.0
+offset_top = 82.0
+offset_right = 806.0
+offset_bottom = 107.0
+mouse_filter = 2
+texture = SubResource("tab_line")
+expand_mode = 1
+
+[node name="TabBar" type="HBoxContainer" parent="Root/Frame"]
+layout_mode = 0
+offset_left = 440.0
+offset_right = 840.0
+offset_bottom = 96.0
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Separator1" type="TextureRect" parent="Root/Frame/TabBar"]
+material = SubResource("recolor_material")
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("10_separator")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BrewTab" parent="Root/Frame/TabBar" instance=ExtResource("5_tab")]
+unique_name_in_owner = true
+layout_mode = 2
+idle_icon = ExtResource("6_craft_idle")
+active_icon = ExtResource("7_craft_active")
+title = "CROAK_TAB_BREW"
+
+[node name="Separator2" type="TextureRect" parent="Root/Frame/TabBar"]
+material = SubResource("recolor_material")
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("10_separator")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BoostTab" parent="Root/Frame/TabBar" instance=ExtResource("5_tab")]
+unique_name_in_owner = true
+layout_mode = 2
+idle_icon = ExtResource("8_forge_idle")
+active_icon = ExtResource("9_forge_active")
+title = "CROAK_TAB_BOOST"
+
+[node name="Separator3" type="TextureRect" parent="Root/Frame/TabBar"]
+material = SubResource("recolor_material")
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("10_separator")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DebugSupplies" type="Button" parent="Root/Frame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 30.0
+offset_top = 664.0
+offset_right = 282.0
+offset_bottom = 696.0
+tooltip_text = "Debug builds only: add sample materials and gold"
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 20
+text = "Debug: Supplies"
+
+[node name="BackButton" type="Button" parent="Root/Frame"]
+script = ExtResource("localized_back")
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1160.0
+offset_top = 660.0
+offset_right = 1258.0
+offset_bottom = 696.0
+mouse_default_cursor_shape = 2
+
+[node name="BackArt" type="TextureRect" parent="Root/Frame/BackButton"]
+material = SubResource("recolor_material")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("12_back")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BrewFlash" type="ColorRect" parent="Root"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+material = SubResource("additive")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.64, 0.34, 1, 1)
+
+[node name="FxLayer" type="Control" parent="Root" groups=["inventory_menu_fx"]]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

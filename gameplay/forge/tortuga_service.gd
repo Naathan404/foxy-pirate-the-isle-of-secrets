@@ -2,6 +2,8 @@ class_name TortugaService
 extends RefCounted
 
 const TEXT := preload("res://ui/localization/game_text.gd")
+## Share of the roll's gold paid again to keep the current forge, rounded up.
+const KEEP_FEE_RATIO := 0.5
 var catalog: TortugaCatalog
 var inventory: Inventory
 var wallet: GoldWallet
@@ -10,6 +12,7 @@ var random := RandomNumberGenerator.new()
 var _forge_material_rolls: Dictionary[StringName, Array] = {}
 var _paid_forge_ingredients: Array[TortugaIngredient] = []
 var _paid_weapon_id: StringName = &""
+var _paid_gold := 0
 var _has_paid_roll := false
 
 
@@ -87,6 +90,7 @@ func roll_forges(weapon_id: StringName) -> Array[WeaponForge]:
 		return result
 	_paid_forge_ingredients = ingredients.duplicate()
 	_paid_weapon_id = weapon_id
+	_paid_gold = catalog.forge_gold_cost
 	_has_paid_roll = true
 	var roll := random.randf() * total
 	for forge in pool.forges:
@@ -108,10 +112,23 @@ func roll_forges(weapon_id: StringName) -> Array[WeaponForge]:
 func apply_forge(weapon_id: StringName, chosen: WeaponForge) -> bool:
 	if chosen == null or weapons == null or not weapons.set_weapon_forge(weapon_id, chosen):
 		return false
-	_has_paid_roll = false
-	_paid_forge_ingredients.clear()
-	_forge_material_rolls.erase(_paid_weapon_id)
-	_paid_weapon_id = &""
+	_finish_roll()
+	return true
+
+
+## Extra gold that keeping the current forge costs for the open roll; 0 without one.
+func get_keep_cost() -> int:
+	return ceili(_paid_gold * KEEP_FEE_RATIO) if _has_paid_roll else 0
+
+
+## Ends the open roll without replacing the weapon's forge. The roll stays paid and the extra
+## fee is charged; returns false (and charges nothing) without a forge to keep or enough gold.
+func keep_current_forge() -> bool:
+	if not _has_paid_roll or not is_instance_valid(weapons) or not is_instance_valid(wallet):
+		return false
+	if not _has_forge(_paid_weapon_id) or not wallet.try_spend(get_keep_cost()):
+		return false
+	_finish_roll()
 	return true
 
 
@@ -128,6 +145,24 @@ func refund_forge_roll() -> void:
 		_has_paid_roll = false
 		_paid_forge_ingredients.clear()
 		_paid_weapon_id = &""
+		_paid_gold = 0
+
+
+## The next roll for this weapon quotes a freshly rolled material.
+func _finish_roll() -> void:
+	_has_paid_roll = false
+	_paid_forge_ingredients.clear()
+	_forge_material_rolls.erase(_paid_weapon_id)
+	_paid_weapon_id = &""
+	_paid_gold = 0
+
+
+func _has_forge(weapon_id: StringName) -> bool:
+	for weapon: WeaponInstance in weapons.get_owned_weapons():
+		if weapon != null and weapon.definition != null:
+			if weapon.definition.weapon_id == weapon_id:
+				return weapon.forge != null
+	return false
 
 
 func _pay(gold_cost: int, ingredients: Array[TortugaIngredient]) -> bool:

@@ -36,7 +36,8 @@ var _weapons: WeaponController
 var _weapon: WeaponData
 var _target: Control
 var _hint := ""
-var _hint_key := ""
+## Whether the ribbon sits beside the target instead of under it.
+var _beside := false
 var _clock_seconds := 0.0
 var _frame: NinePatchRect
 var _pointer: TextureRect
@@ -88,8 +89,12 @@ func _find_target() -> void:
 	else:
 		_target = page.get_equip_button()
 		hint = HINT_EQUIP
+	_set_hint(hint, hint == HINT_EQUIP or hint == HINT_CLOSE)
+
+
+func _set_hint(hint: String, beside: bool) -> void:
+	_beside = beside
 	# Only relayout when the step, language or key binding actually changes the text.
-	_hint_key = hint
 	var text: String = TEXT_FORMAT.format(tr(hint), KEY_HEIGHT_PIXELS)
 	if text != _hint:
 		_hint = text
@@ -104,8 +109,7 @@ func _place(pulse: float) -> void:
 	var frame_rect := rect.grow(FRAME_PADDING_PIXELS + PULSE_GROW_PIXELS * pulse)
 	_frame.position = frame_rect.position
 	_frame.size = frame_rect.size / ART_SCALE
-	var beside := _hint_key == HINT_EQUIP or _hint_key == HINT_CLOSE
-	var toward := Vector2.RIGHT if beside else Vector2.UP
+	var toward := Vector2.RIGHT if _beside else Vector2.UP
 	# Measured from the resting frame, so only the pointer moves and the text stays still.
 	var rest := rect.grow(FRAME_PADDING_PIXELS + PULSE_GROW_PIXELS)
 	var edge := rest.get_center() - toward * (rest.size * 0.5)

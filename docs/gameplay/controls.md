@@ -154,9 +154,11 @@ Các nút chọn vùng dùng để xem bản đồ, không phải lệnh dịch 
 - Tương tác bằng **Space**, rồi chọn dịch vụ rèn khi NPC và tiến trình cho phép.
 - Nhấn tab **Craft / Forge** hoặc dùng **Page Up / Page Down** để chuyển tab.
 - Chọn blueprint/vũ khí và nhấn nút hành động tương ứng để chế tạo hoặc rèn.
-- Sau khi trả phí rèn, **nhấn chọn một trong hai kết quả** trên cửa sổ lựa chọn.
-- **Esc / Tab** hoặc nút quay lại đóng forge khi không còn kết quả đang chờ chọn.
-- Khi đang chờ chọn kết quả rèn, phải chọn một kết quả trước khi đóng hoặc chuyển tab.
+- Sau khi trả phí rèn, **bấm chọn hai trong tám lá bài úp**; bấm lại lá đã chọn để bỏ chọn.
+- Hai lá được chọn lật ra hai kết quả: nhấn **Chọn thẻ này**, hoặc **Giữ lại** ở thẻ thuộc tính cũ (trả thêm nửa phí vàng).
+- Bàn phím: bấm phím mũi tên để vào hàng bài, **Enter / Space** để chọn.
+- **Esc / Tab** hoặc nút quay lại đóng forge khi không còn lượt rèn đang chờ quyết định.
+- Khi lượt rèn chưa quyết định xong, không thể đóng hoặc chuyển tab.
 
 ## 10. Lửa trại, công trình và bảng nhiệm vụ
 

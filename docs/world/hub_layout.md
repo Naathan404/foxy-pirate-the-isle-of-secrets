@@ -150,11 +150,57 @@ khiển. Chỉnh `show_radius_meters`, `hide_margin_meters`, `hint_gap_pixels` v
   `Training Yard`, `Campfire`; tên vùng theo lời Pico là `Smithy Mountain`, `Misty Swamp`,
   `Frostwind Graveyard`, cùng `Coral Valley` và `Castaway Grove`.
 
+## Ring của Thạch bàn
+
+Bốn ring là biểu tượng nguyên tố vẽ tay ở giữa, bao quanh bởi quầng sương màu trong suốt.
+Viền tan dần bằng alpha để hòa vào đá/cỏ phía sau; không có khung đá, đĩa nền hay viền cứng.
+Giữ đường dẫn và UID cũ; không đổi điều kiện đặt chìa, vị trí, chuyển động hay hiệu ứng mở ấn.
+`ice_ring.png` biểu thị **Cuồng Phong**: ba dải gió là motif chính, sương giá chỉ là nét phụ
+của Nghĩa địa Gió Lạnh. Tên file cũ không đổi nguyên tố Gió thành Băng.
+
+| Asset trong `assets/sprites/biomes/hub/stone_table/` | Motif | Byte trước → sau |
+| --- | --- | --- |
+| `tide_ring.png` | Sóng xanh ngọc, sương biển mờ | 86.319 → 58.719 |
+| `lava_ring.png` | Lửa vàng cam, quầng hổ phách | 82.960 → 56.376 |
+| `swamp_ring.png` | Chồi hai lá, sương xanh nhạt | 82.412 → 54.904 |
+| `ice_ring.png` | Ba dải gió trắng, sương xanh bạc | 84.057 → 58.495 |
+
+- Ảnh sinh **1254 × 1254** được thu về **256 × 256**, RGBA, Lanczos, bỏ metadata,
+  PNG lossless. So với bộ khung đá trước đó: **335.748 → 228.494 byte**.
+  Đã xem cỡ 32/48/64 px trên nền sáng/tối, cỏ và đá; giữ alpha bán trong suốt ở quầng ngoài.
+- Import lossless, giữ mipmap và UID; tổng texture RGBA8 cùng mipmap khoảng **1,33 MiB**.
+  `pixel_size = 0.004408594` giữ nguyên khung hiển thị **1,1286 m** của mỗi ring.
+- Tạo bằng imagegen tích hợp. Prompt chung: bỏ hoàn toàn khung/đĩa nền, biểu tượng lớn
+  vẽ tay ở giữa, chất màu nước, nét rõ ở cỡ nhỏ; xung quanh là sương sáng nhẹ có alpha
+  bán trong suốt, tan mờ vào môi trường, ngoài cùng trong suốt hoàn toàn, không chữ/bóng.
+  Biến thể: sóng xanh ngọc Thủy Triều; lửa vàng cam Tàn Lửa; hai lá xanh Thảo Mộc;
+  ba dải gió trắng ngà Cuồng Phong với sương xanh bạc.
+
 ## Chỉ dành chỗ (placeholder)
 
 `HubLandmarkPlaceholder` (`world/biomes/hub/objects/hub_landmark_placeholder.tscn`) là khối màu
-bán trong suốt kèm nhãn trạng thái. Các vị trí còn dùng placeholder là Thạch bàn bốn chìa,
-khu Madam Croak.
+bán trong suốt kèm nhãn trạng thái, dùng cho các công trình chưa có hình ảnh.
+
+### Tàn tích lều Croak
+
+- `Landmarks/MadamCroak` tại `(15, 0, 33)` dùng `objects/croak_hut.tscn`, mặc định là lều
+  đổ nát. Có thân va chạm và bóng đổ theo đúng silhouette của trạng thái hiện tại.
+- Trước khi bà Croak về, người chơi dùng phím tương tác để **Xem xét / Examine**: Foxy tự
+  thoại về căn nhà cũ (Việt/Anh), xem lại được.
+- Khi bà đã về (ngay sau lần gặp đầu), lều thành `BuildingSite` với
+  `data/buildings/croak_hut.tres`. Sửa lều chỉ giảm 10% vàng ở cửa hàng của bà; bà đứng cạnh
+  lều tại `Landmarks/CroakWitch` `(6.8, 0, 32.4)` dù lều đã sửa hay chưa. Xem
+  [Bà Croak](../gameplay/npcs/madame_croak.md).
+- `show_restored_art` chỉ để xem thử bản hoàn chỉnh trên tàn tích; không sửa lều.
+- Sprite sheet `assets/sprites/buildings/croak_hut.png`: **1024 × 384**, hai ô **512 × 384**,
+  trái đổ nát, phải hoàn chỉnh, chung chân ảnh. PNG RGBA nén lossless **408.851 byte**;
+  hai ảnh sinh ban đầu tổng **3.561.823 byte** đã được dọn sau khi tích hợp bản tối ưu.
+  Import lossless có mipmap, không tự chuyển sang nén VRAM: khoảng **2 MiB** texture RGBA8.
+- Tạo bằng công cụ imagegen tích hợp. Prompt bản hoàn chỉnh: lều phù thủy/dược thuật vẽ tay,
+  viền mực nâu, mái vải tím trầm vá ô-liu, cột gỗ và dây thừng, bàn thảo dược và nồi thuốc;
+  cùng góc nhìn với lều Silas/lò rèn, nền trong suốt, không nhân vật/chữ/bóng vẽ sẵn.
+  Prompt bản đổ nát: chỉnh đúng lều đó thành mái sập, cột gãy, vải rách, bàn hỏng và nồi
+  nguội bị lật; giữ góc nhìn, màu sắc, bề ngang và chân ảnh, giảm chiều cao còn khoảng một nửa.
 
 ## Nền và cây cỏ
 

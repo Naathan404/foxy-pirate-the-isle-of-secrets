@@ -24,11 +24,15 @@ static func capture(manager: CharmSocketManager, registry: CharmRegistry) -> Dic
 		equipped_ids.append(
 			String(charm_id if definition != null and definition.is_playable() else &"")
 		)
+	var new_ids: Array[String] = []
+	for charm_id: StringName in registry.get_new_ids():
+		new_ids.append(String(charm_id))
 	return {
 		"version": VERSION,
 		"unlocked_socket_count": manager.get_unlocked_socket_count(),
 		"owned_charm_ids": owned_ids,
 		"equipped_charm_ids": equipped_ids,
+		"new_charm_ids": new_ids,
 	}
 
 
@@ -53,6 +57,8 @@ static func restore(
 		registry.set_owned(charm_id, false)
 	for charm_id: StringName in valid_owned:
 		registry.set_owned(charm_id, true)
+	# Saves written before this key existed load with nothing marked as new.
+	registry.restore_new_ids(_read_ids(payload.get("new_charm_ids", [])))
 	var equipped := _read_valid_equipped_ids(
 		payload.get("equipped_charm_ids", []), unlocked_count, registry
 	)
@@ -74,6 +80,14 @@ static func _read_valid_owned_ids(value: Variant, registry: CharmRegistry) -> Ar
 		seen[charm_id] = true
 		result.append(charm_id)
 	result.sort()
+	return result
+
+
+static func _read_ids(value: Variant) -> Array[StringName]:
+	var result: Array[StringName] = []
+	if value is Array:
+		for raw_id: Variant in value:
+			result.append(StringName(String(raw_id)))
 	return result
 
 

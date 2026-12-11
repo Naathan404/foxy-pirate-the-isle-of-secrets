@@ -169,6 +169,7 @@ func register_player(active_player: Player) -> void:
 		and is_instance_valid(player.charm_socket_manager)
 	):
 		player.charm_socket_manager.debug_set_all_charms(true)
+	CroakUpgrades.apply(player, self)
 	player_changed.emit(player)
 
 

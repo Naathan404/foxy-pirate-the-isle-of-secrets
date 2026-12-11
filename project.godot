@@ -40,6 +40,7 @@ _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 directories/dch_directory={
 "blubberbeard": "res://dialog/bosses/blubberbeard/blubberbeard.dch",
 "foxy": "res://dialog/bosses/blubberbeard/foxy.dch",
+"madame_croak": "res://dialog/npcs/madame_croak/madame_croak.dch",
 "master_tortuga": "res://dialog/npcs/master_tortuga/master_tortuga.dch",
 "mushroom": "res://dialog/npcs/mushroom/mushroom.dch",
 "silas": "res://dialog/npcs/silas/silas.dch"
@@ -53,6 +54,7 @@ directories/dtl_directory={
 "cell_meeting_with_key": "res://dialog/npcs/master_tortuga/cell_meeting_with_key.dtl",
 "cell_thanks": "res://dialog/npcs/master_tortuga/cell_thanks.dtl",
 "cell_thanks_with_blueprint": "res://dialog/npcs/master_tortuga/cell_thanks_with_blueprint.dtl",
+"croak_hut_ruins": "res://dialog/world/croak_hut/croak_hut_ruins.dtl",
 "elite_crab_intro": "res://dialog/world/room_02/elite_crab_intro.dtl",
 "ember_mystery": "res://dialog/world/stone_table/ember_mystery.dtl",
 "ember_placed": "res://dialog/world/stone_table/ember_placed.dtl",
@@ -79,11 +81,13 @@ directories/dtl_directory={
 "gale_tip": "res://dialog/world/stone_table/gale_tip.dtl",
 "greeting": "res://dialog/npcs/mushroom/timelines/greeting.dtl",
 "greeting_blade": "res://dialog/npcs/master_tortuga/greeting_blade.dtl",
+"greeting_bubble": "res://dialog/npcs/madame_croak/greeting_bubble.dtl",
 "greeting_charms": "res://dialog/npcs/silas/timelines/greeting_charms.dtl",
 "greeting_memory": "res://dialog/npcs/master_tortuga/greeting_memory.dtl",
 "greeting_mist": "res://dialog/npcs/silas/timelines/greeting_mist.dtl",
 "greeting_monsters": "res://dialog/npcs/master_tortuga/greeting_monsters.dtl",
 "greeting_native": "res://dialog/npcs/silas/timelines/greeting_native.dtl",
+"greeting_notes": "res://dialog/npcs/madame_croak/greeting_notes.dtl",
 "greeting_past": "res://dialog/npcs/master_tortuga/greeting_past.dtl",
 "greeting_patience": "res://dialog/npcs/silas/timelines/greeting_patience.dtl",
 "greeting_perfection": "res://dialog/npcs/master_tortuga/greeting_perfection.dtl",
@@ -93,11 +97,15 @@ directories/dtl_directory={
 "greeting_salvage": "res://dialog/npcs/silas/timelines/greeting_salvage.dtl",
 "greeting_shell": "res://dialog/npcs/silas/timelines/greeting_shell.dtl",
 "greeting_shores": "res://dialog/npcs/silas/timelines/greeting_shores.dtl",
+"greeting_sniff": "res://dialog/npcs/madame_croak/greeting_sniff.dtl",
 "greeting_whispers": "res://dialog/npcs/silas/timelines/greeting_whispers.dtl",
 "greeting_wish": "res://dialog/npcs/master_tortuga/greeting_wish.dtl",
 "greeting_work": "res://dialog/npcs/master_tortuga/greeting_work.dtl",
 "hub_welcome": "res://dialog/npcs/master_tortuga/hub_welcome.dtl",
 "intro": "res://dialog/bosses/blubberbeard/intro.dtl",
+"madame_croak/farewell": "res://dialog/npcs/madame_croak/farewell.dtl",
+"madame_croak/first_meeting": "res://dialog/npcs/madame_croak/first_meeting.dtl",
+"madame_croak/hub_welcome": "res://dialog/npcs/madame_croak/hub_welcome.dtl",
 "master_tortuga/farewell": "res://dialog/npcs/master_tortuga/farewell.dtl",
 "master_tortuga/first_meeting": "res://dialog/npcs/master_tortuga/first_meeting.dtl",
 "master_tortuga/greeting": "res://dialog/npcs/master_tortuga/greeting.dtl",
@@ -121,7 +129,8 @@ directories/dtl_directory={
 "tide_mystery": "res://dialog/world/stone_table/tide_mystery.dtl",
 "tide_placed": "res://dialog/world/stone_table/tide_placed.dtl",
 "tide_tip": "res://dialog/world/stone_table/tide_tip.dtl",
-"timelines/greeting": "res://dialog/npcs/silas/timelines/greeting.dtl"
+"timelines/greeting": "res://dialog/npcs/silas/timelines/greeting.dtl",
+"training_yard_intro": "res://dialog/world/training_yard/training_yard_intro.dtl"
 }
 layout/style_directory={}
 layout/style_list=[]

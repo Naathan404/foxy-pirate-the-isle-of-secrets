@@ -129,15 +129,16 @@ Số liệu (phần trăm bùn, số trụ, đợt quái) lấy từ layout; đ�
 | Quiz (15–18) | Trụ có chỗ đứng, tầm bắn, đường tới rõ | Không che trụ bằng cây hoặc sương dày |
 | Mobs (19–20) | Sân đánh khô đủ rộng; 20: quái đọc được trong sương | Thực vật tương tác không nằm trên đường chạy chính |
 | Raid (21–28) | Sân khô cho trụ hoặc vùng kích hoạt và điểm sinh; bùn theo layout; 25 và 27 có Đèn Soi Sương; Raid bị động có cổng đá ở mỗi cửa | Theo skill `raid-room`, áp luật đất khô; kiểu kích hoạt theo layout |
-| Trung gian (29–44) | Nối đường, bìa rừng, **một dấu mốc nhớ được** (minimap) | 29 ngang, 38 dọc: base khác, xem "Việc còn thiếu" |
+| Trung gian (29–44) | Nối đường, bìa rừng, **một dấu mốc nhớ được** (minimap) | 29 ngang, 38 dọc: base khác (mục 4) |
 | Boss (05) | Sân rộng | Chưa có tài liệu; hỏi người dùng |
 
 ## Dạng môi trường theo vùng
 
 Để 45 phòng không giống nhau, mỗi phòng thuộc một **dạng môi trường**. Đây là bản đề xuất
 (người dùng chưa duyệt từng dạng; làm phòng mẫu và cho xem trước khi áp hàng loạt). Đã dựng:
-00, 01, 30, 31 và 15 (Đảo Đầm; 15 tạm dùng Đảo Đầm cho Rừng Rễ Đước), 11, 24, 32, 41, 42 (Bãi
-Lau Ngập), 29 và 21 (Bãi Bùn Nâu), 08 và 09 (Hốc Phát Sáng), 19 và 25 (Vườn Nấm Độc). Vị trí ô lấy từ `misty_swamp_layout.md`.
+00, 01, 04, 06, 07, 27, 30, 31, 38, 43 và 15 (Đảo Đầm; 15, 27, 38, 43 tạm dùng vì chưa có rễ cao
+và đá cổ), 11, 24, 32, 34, 41, 42 (Bãi Lau Ngập), 12, 16, 21, 26, 29, 33 (Bãi Bùn Nâu), 08, 09,
+35 (Hốc Phát Sáng), 19 và 25 (Vườn Nấm Độc). Vị trí ô lấy từ `misty_swamp_layout.md`.
 
 ### Quy tắc giữ chất Misty
 
@@ -333,8 +334,9 @@ khi scene đã chạy; `probe_misty_room.gd` in lại cho từng phòng, script 
 | `large` | 0,03484093 | 0,04428137 | (0,122024; 2,095382) | 0,294 |
 | `medium` | 0,02986365 | 0,03795546 | (0,104592; 1,780884) | 0,252 |
 | `horizontal` | 0,04479547 | 0,0284666 | (0,149388; 2,445104) | 0,252 |
+| `vertical` | 0,02239774 | 0,05693319 | (0,149388; 2,445104) | 0,252 |
 
-Base dọc (38) chưa đo: chạy probe rồi thêm một dòng vào `BASES`. Khoảng cách vũng tính theo
+Khoảng cách vũng tính theo
 **mét** (không theo pixel), vì ảnh footprint bị kéo khác nhau mỗi base (ngang: 1,57 lần). Kiểm nhanh: lửa trại đặt ở toạ
 độ của `clearings` phải nằm đúng giữa sân đất nén trong ảnh chụp.
 
@@ -480,7 +482,7 @@ Quy tắc:
 
 ## Việc còn thiếu
 
-1. **Base dọc (38):** chưa đo ánh xạ (mục 4). Large, Medium, ngang đã có.
+1. **Nội dung chưa chốt:** NPC và lều của 07, lều của 06, cơ chế Quiz của 16.
 2. **Phiên bản Misty của `probe_room`/`check_props`:** kiểm collision tràm, khoảng cách tài
    nguyên ≥ 3 m, ngân sách prop tự động.
 3. **Đặt quái Misty:** `references/placement.md` mượn khoảng cách của Coral, chờ người dùng duyệt;
