@@ -14,10 +14,13 @@ const SAVE_VERSION := 1
 @export_range(30.0, 3600.0, 5.0, "suffix:s") var restock_min_seconds := 360.0
 @export_range(30.0, 3600.0, 5.0, "suffix:s") var restock_max_seconds := 720.0
 
+## Sealed crates opened, the Charm guarantee and the roll seed; saved with the game.
+var parcels := SilasParcelState.new()
 var _met_silas := false
 var _bow_purchased := false
 var _welcome_charm_claimed := false
 var _shop_stock: MerchantCatalog
+var _purchase_orders: SilasPurchaseOrders
 var _stock_source: MerchantCatalog
 var _stock_random := RandomNumberGenerator.new()
 var _stock_random_ready := false
@@ -66,10 +69,24 @@ func reroll_shop_stock(
 	if source == null or not source.validate().is_empty():
 		return null
 	var previous := _shop_stock if _stock_source == source else null
+	# The first draw after loading is not a restock: crates opened before the save stay open.
+	if _shop_stock != null:
+		parcels.new_shipment()
 	_shop_stock = source.roll_buy_stock(_get_stock_random(), previous, excluded_offer_ids)
 	_stock_source = source
 	_stock_stale = false
+	_purchase_orders = SilasPurchaseOrders.draw(source, get_visited_areas(), _get_stock_random())
 	return _shop_stock
+
+
+## The materials Silas currently pays extra for; null until a stock has been drawn.
+func get_purchase_orders() -> SilasPurchaseOrders:
+	return _purchase_orders
+
+
+## The full catalog the current stock was drawn from.
+func get_stock_source() -> MerchantCatalog:
+	return _stock_source
 
 
 ## Silas restocks the first time Foxy reaches each area of the run.
@@ -141,6 +158,7 @@ func get_save_data() -> Dictionary:
 		"met_silas": _met_silas,
 		"bow_purchased": _bow_purchased,
 		"welcome_charm_claimed": _welcome_charm_claimed,
+		"parcels": parcels.to_data(),
 	}
 
 
@@ -149,6 +167,7 @@ func apply_save_data(saved: Dictionary) -> bool:
 	_met_silas = bool(saved.get("met_silas", false))
 	_bow_purchased = bool(saved.get("bow_purchased", false))
 	_welcome_charm_claimed = bool(saved.get("welcome_charm_claimed", false))
+	parcels.apply(saved.get("parcels"))
 	_clear_shop_stock()
 	return save_progress()
 
@@ -161,6 +180,7 @@ func load_progress() -> bool:
 	_met_silas = false
 	_bow_purchased = false
 	_welcome_charm_claimed = false
+	parcels.apply(null)
 	if not FileAccess.file_exists(save_path):
 		return true
 	var file := FileAccess.open(save_path, FileAccess.READ)
@@ -174,6 +194,7 @@ func load_progress() -> bool:
 	_met_silas = bool(values.get(&"met_silas", false))
 	_bow_purchased = bool(values.get(&"bow_purchased", false))
 	_welcome_charm_claimed = bool(values.get(&"welcome_charm_claimed", false))
+	parcels.apply(values.get(&"parcels"))
 	return true
 
 
@@ -188,6 +209,7 @@ func save_progress() -> bool:
 			&"met_silas": _met_silas,
 			&"bow_purchased": _bow_purchased,
 			&"welcome_charm_claimed": _welcome_charm_claimed,
+			&"parcels": parcels.to_data(),
 		},
 		false
 	)
@@ -196,6 +218,7 @@ func save_progress() -> bool:
 
 func _clear_shop_stock() -> void:
 	_shop_stock = null
+	_purchase_orders = null
 	_stock_source = null
 	_stock_stale = false
 	_restock_schedule.reset()
@@ -203,6 +226,19 @@ func _clear_shop_stock() -> void:
 	_has_seen_stock = false
 	_dialogue_bags.clear()
 	_last_dialogues.clear()
+
+
+## Biomes Foxy has been to, as far as Silas's goods are concerned.
+func get_visited_areas() -> Array[StringName]:
+	var areas: Array[StringName] = []
+	var manager := get_node_or_null("/root/GameManager") if is_inside_tree() else null
+	if manager == null:
+		return areas
+	for scene_path: String in manager.map_progress.get_visited_rooms():
+		for area: StringName in SilasPurchaseOrders.AREA_MATERIALS:
+			if scene_path.contains("/%s/" % area) and not areas.has(area):
+				areas.append(area)
+	return areas
 
 
 func _get_stock_random() -> RandomNumberGenerator:

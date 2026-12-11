@@ -27,9 +27,6 @@ const INK_PROGRESS_PARAM := &"progress"
 const INK_HIDDEN := 0.0
 const INK_SHOWN := 1.0
 const WORLD_TITLE := "World Map"
-const LOCKED_TEXT := "Locked - the way is not open yet"
-const UNCHARTED_TEXT := "Uncharted waters"
-const UNCHARTED_NAME := "???"
 const DENIED_SHAKE_COUNT := 2.0
 ## Keyboard focus prefers islands straight ahead over ones off to the side.
 const SIDEWAYS_COST_WEIGHT := 2
@@ -98,8 +95,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _input(event: InputEvent) -> void:
 	if _waystone_mode and _phase != Phase.CLOSED and event is InputEventKey:
-		if (event as InputEventKey).keycode == KEY_SPACE:
+		var key := event as InputEventKey
+		if key.keycode == KEY_SPACE:
 			get_viewport().set_input_as_handled()
+			if key.pressed and not key.echo:
+				_close_waystones()
 
 
 func _exit_tree() -> void:
@@ -141,10 +141,6 @@ func open_for_waystones(
 	_canvas.zoom_progress = 0.0
 	_canvas.configure_waystones(waystones, routes, origin.flag)
 	_objective_note.hide()
-	_root.show()
-	_set_ink_progress(INK_SHOWN)
-	_content.modulate.a = 1.0
-	_phase = Phase.WORLD
 	_title.text = TEXT.text("Choose a waystone")
 	_title.add_theme_font_size_override("font_size", WAYSTONE_TITLE_FONT_SIZE)
 	(_title.get_parent() as VBoxContainer).add_theme_constant_override(
@@ -152,6 +148,26 @@ func open_for_waystones(
 	)
 	_hint.show_waystones()
 	_show_waystone_status(_canvas.waystone_focus)
+	_play_open_animation(Phase.WORLD)
+
+
+func update_waystone_routes(routes: Array[BuildingDefinition], checking: bool) -> void:
+	_waystones = routes
+	_canvas.configure_waystones(routes, routes, _waystone_origin)
+	if _phase in [Phase.BIOME, Phase.ZOOMING]:
+		_canvas.waystone_focus = -1
+		for index in range(routes.size()):
+			if _canvas.get_waystone_biome_index(index) == _canvas.zoom_index:
+				_canvas.waystone_focus = index
+				break
+	if checking:
+		_subtitle.text = TEXT.text("Checking destinations...")
+	else:
+		_show_waystone_status(_canvas.waystone_focus)
+
+
+func show_waystone_failure() -> void:
+	_subtitle.text = TEXT.text("GAME_TEXT_0813")
 
 
 func _handle_waystone_input(event: InputEvent) -> bool:
@@ -214,13 +230,17 @@ func _on_waystone_hovered(index: int) -> void:
 
 
 func _on_waystone_pressed(index: int) -> void:
-	if not _waystone_mode or index < 0 or index >= _waystones.size():
+	if not _waystone_mode or _phase != Phase.BIOME or index < 0 or index >= _waystones.size():
 		return
 	if not _canvas.is_waystone_available(index):
 		_audio.play_menu_cue(_audio.MenuCue.ERROR)
 		_show_waystone_status(index)
 		return
 	var destination := _waystones[index]
+	_play_close_animation(_finish_waystone_selection.bind(destination))
+
+
+func _finish_waystone_selection(destination: BuildingDefinition) -> void:
 	_phase = Phase.CLOSED
 	_root.hide()
 	waystone_selected.emit(destination)
@@ -239,6 +259,12 @@ func _show_waystone_status(index: int) -> void:
 
 
 func _close_waystones() -> void:
+	if _phase in [Phase.CLOSED, Phase.CLOSING]:
+		return
+	_play_close_animation(_finish_waystone_close)
+
+
+func _finish_waystone_close() -> void:
 	_phase = Phase.CLOSED
 	_root.hide()
 	waystone_closed.emit()
@@ -282,7 +308,6 @@ func _open(restore_last_view: bool = true) -> bool:
 	var manager := get_node("/root/GameManager")
 	if _canvas.world_map == null or not manager.enter_world_map():
 		return false
-	_audio.play_ui(OPEN_SOUND, PAPER_VOLUME_DB)
 	_previous_mouse_mode = Input.mouse_mode
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_objective_note.refresh()
@@ -304,6 +329,13 @@ func _open(restore_last_view: bool = true) -> bool:
 	else:
 		_show_world_header()
 
+	var arrival := Phase.BIOME if remembered_index != WorldMapCanvas.NO_BIOME else Phase.WORLD
+	_play_open_animation(arrival)
+	return true
+
+
+func _play_open_animation(arrival: Phase) -> void:
+	_audio.play_ui(OPEN_SOUND, PAPER_VOLUME_DB)
 	_phase = Phase.OPENING
 	_root.show()
 	_set_ink_progress(INK_HIDDEN)
@@ -313,9 +345,7 @@ func _open(restore_last_view: bool = true) -> bool:
 	var ink := _tween.tween_method(_set_ink_progress, INK_HIDDEN, INK_SHOWN, ink_open_seconds)
 	ink.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_tween.tween_property(_content, "modulate:a", 1.0, content_fade_seconds)
-	var arrival := Phase.BIOME if remembered_index != WorldMapCanvas.NO_BIOME else Phase.WORLD
 	_tween.chain().tween_callback(_set_phase.bind(arrival))
-	return true
 
 
 func _close() -> void:
@@ -323,6 +353,10 @@ func _close() -> void:
 	manager.last_world_map_biome_id = (
 		_canvas.world_map.biomes[_canvas.zoom_index].biome_id if _phase == Phase.BIOME else &""
 	)
+	_play_close_animation(_finish_close)
+
+
+func _play_close_animation(on_finished: Callable) -> void:
 	_phase = Phase.CLOSING
 	_audio.play_ui(CLOSE_SOUND, PAPER_VOLUME_DB)
 	_kill_tweens()
@@ -332,7 +366,7 @@ func _close() -> void:
 	)
 	ink.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	_tween.tween_property(_content, "modulate:a", 0.0, content_fade_seconds)
-	_tween.chain().tween_callback(_finish_close)
+	_tween.chain().tween_callback(on_finished)
 
 
 func _finish_close() -> void:
@@ -458,10 +492,7 @@ func _on_biome_pressed(index: int) -> void:
 
 func _show_world_header() -> void:
 	_title.text = TEXT.text(WORLD_TITLE)
-	var index := _canvas.focused_index
-	_subtitle.text = (
-		"" if index == WorldMapCanvas.NO_BIOME else _status_text(_canvas.get_status(index))
-	)
+	_subtitle.text = ""
 	_hint.show_world()
 
 
@@ -469,17 +500,6 @@ func _show_biome_header(index: int) -> void:
 	_title.text = _canvas.world_map.biomes[index].display_name
 	_subtitle.text = ""
 	_hint.show_biome()
-
-
-## Only closed waters get a note. How much is left to find stays a secret, so the map never
-## says how many rooms a biome holds.
-func _status_text(status: BiomeMapData.Status) -> String:
-	match status:
-		BiomeMapData.Status.UNCHARTED:
-			return TEXT.text(UNCHARTED_TEXT)
-		BiomeMapData.Status.LOCKED:
-			return TEXT.text(LOCKED_TEXT)
-	return ""
 
 
 func _initial_focus() -> int:

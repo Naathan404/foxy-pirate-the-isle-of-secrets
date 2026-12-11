@@ -3,6 +3,9 @@ extends RefCounted
 ## Session state for the hub board. Empty offers and no active quest mean it needs repair.
 
 signal board_changed
+signal quest_accepted(quest: BoardQuest)
+signal quest_completed(quest: BoardQuest)
+signal quest_claimed(quest: BoardQuest)
 
 const POOL: BoardQuestPool = preload("res://data/quests/castaway_board.tres")
 const UNREPAIRED := {"offers": [], "active": "", "progress": 0}
@@ -59,6 +62,7 @@ func accept(quest: BoardQuest) -> bool:
 	progress = 0
 	_offers.clear()
 	board_changed.emit()
+	quest_accepted.emit(quest)
 	return true
 
 
@@ -95,11 +99,13 @@ func claim(wallet: GoldWallet, inventory: Inventory) -> bool:
 		inventory.remove_item(active.material.item_id, granted)
 		_transacting = false
 		return false
+	var claimed := active
 	_offers = POOL.draw(active)
 	active = null
 	progress = 0
 	_transacting = false
 	board_changed.emit()
+	quest_claimed.emit(claimed)
 	return true
 
 
@@ -137,6 +143,8 @@ func _advance(amount: int) -> void:
 		return
 	progress += mini(amount, active.target_amount - progress)
 	board_changed.emit()
+	if is_complete():
+		quest_completed.emit(active)
 
 
 func _open_for_postings() -> void:

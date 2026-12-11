@@ -1,0 +1,76 @@
+{
+  "scene": "world/biomes/misty_swamp/map/room_26.tscn",
+  "base": "large",
+  "theme": "bai_bun",
+  "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_26.json",
+  "material": "world/biomes/misty_swamp/ground/misty_swamp_room_26_ground.tres",
+  "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_26_ground.png",
+  "out_shore": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_26_shore.png",
+  "seed": 2626,
+  "ponds": [
+    [
+      -9,
+      15,
+      3,
+      2,
+      0
+    ],
+    [
+      10,
+      15,
+      3,
+      2,
+      0
+    ],
+    [
+      -13,
+      12,
+      2,
+      1.5,
+      0
+    ]
+  ],
+  "fireflies": [
+    [
+      -12,
+      13
+    ],
+    [
+      12,
+      13
+    ]
+  ],
+  "clearings": [
+    [
+      0,
+      8.5,
+      6.5
+    ]
+  ],
+  "hub": [
+    0,
+    8.5
+  ],
+  "forest": {
+    "count": 18,
+    "clearing_clearance": 4.0,
+    "south_path_clearance": 7.0
+  },
+  "keep_clear": [
+    [
+      -0.5,
+      20.6,
+      3.5
+    ],
+    [
+      -17.4,
+      0,
+      4.5
+    ],
+    [
+      -14.2,
+      6.5,
+      2
+    ]
+  ]
+}

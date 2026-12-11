@@ -33,8 +33,8 @@ const AFTER_WORK_FAREWELLS: Array[String] = [
 
 @export var data: NpcData
 @export_file("*.dtl") var farewell_timeline: String
-## The prison forge instance: forging the first weapon there recruits him; the hub instance
-## waits for that.
+## The prison forge instance: forging the first weapon there recruits him, which brings out the
+## hub instance. He keeps serving at the prison forge as well.
 @export var first_meeting: bool = false
 @export var requires_recruitment: bool = false
 ## Optional. He cannot be spoken to until this story flag is set (see `allow_service`).
@@ -53,8 +53,7 @@ var _last_farewell := ""
 
 
 func _ready() -> void:
-	var recruited := GameManager.has_story_flag(RECRUITED_FLAG)
-	if (requires_recruitment and not recruited) or (first_meeting and recruited):
+	if requires_recruitment and not GameManager.has_story_flag(RECRUITED_FLAG):
 		hide()
 		process_mode = Node.PROCESS_MODE_DISABLED
 		queue_free()
@@ -199,7 +198,6 @@ func _on_weapon_crafted(_weapon_id: StringName) -> void:
 		return
 	_just_forged_first = true
 	GameManager.set_story_flag(FIRST_FORGE_FLAG)
-	# He stays for this visit; the prison forge is empty on the next room load.
 	GameManager.set_story_flag(RECRUITED_FLAG)
 
 

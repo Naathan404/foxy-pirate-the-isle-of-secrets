@@ -62,10 +62,10 @@ Chỉ các phòng có đường nối trên sơ đồ mới thông nhau, kể c�
 
 Phòng 21 và 24–27 đã có đợt quái.
 
-Phòng 21, 24 và 25 là Raid gọi bằng trụ có cổng đá: vừa vào, mọi cửa trừ cửa Foxy đi qua đã bị
+Phòng 21, 24, 25 và 26 là Raid gọi bằng trụ có cổng đá: vừa vào, mọi cửa trừ cửa Foxy đi qua đã bị
 đá chặn, nên có thể quay lui hoặc đánh. Chém trụ thì cửa vừa vào cũng đóng. Dọn đợt cuối thì mọi
 cổng chìm xuống, rương xuất hiện, và các lần vào sau không còn chặn. Vào phòng hiện thẻ tên kèm
-lời chỉ dẫn, thẻ này thôi hiện sau khi dọn. Ở phòng 26 và 27, chém trụ sẽ khóa mọi lối ra. Cửa mở
+lời chỉ dẫn, thẻ này thôi hiện sau khi dọn. Ở phòng 27, chém trụ sẽ khóa mọi lối ra. Cửa mở
 khi rương thưởng xuất hiện.
 Nếu Foxy chết, lượt raid kết thúc theo luồng hồi sinh ở lửa trại. Ở phòng 27, nếu trụ vỡ
 trong khi Foxy còn sống, cửa mở lại. Khi trụ hồi, chém trụ để thử tiếp sẽ khóa cửa lần nữa.
@@ -74,14 +74,16 @@ Phòng 24 và 42 dựng theo dạng Đầm Cỏ Ngập: phần lớn đất tr�
 quanh bờ. Đường giữa các cửa vẫn khô; nước không làm chậm Foxy.
 
 Mọi phòng có bùn đều có Bông Bật Gió (`SpeedPlants`) trên đất khô trước bãi bùn, thường mỗi cửa một
-bông. Khi còn gió, Foxy chạy nhanh hơn 30%, không bị bùn hay quái làm chậm. Phòng 11, 33, 34 cho 6 giây, 24 cho 9 giây, 26 cho 10 giây; bông mọc lại sau 12 giây.
+bông. Khi còn gió, Foxy chạy nhanh hơn 30%, không bị bùn hay quái làm chậm. Phòng 11, 12, 16, 33, 34 cho 6 giây, 24 cho 9 giây, 26 cho 10 giây; bông mọc lại sau 12 giây.
 
 ## Thẻ tên phòng
 
 Phòng đặc biệt hiện thẻ tên mỗi lần Foxy vào (`Announcement`, `ui/room_banner/room_announcement.gd`;
 chữ EN/VI trong `gameplay_en.tres` / `gameplay_vi.tres`): 00, 01 (Checkpoint, vàng), 08, 09 (Secret,
 xanh ngọc, nói mục tiêu mở rương), 15 (Quiz, xanh lá, nói mục tiêu), 19 (Mobs, cảnh báo đỏ), 21, 24, 25
-(Raid, cảnh báo đỏ, thôi hiện sau khi dọn). Phòng trung gian không có thẻ.
+(Raid, cảnh báo đỏ, thôi hiện sau khi dọn), 04 (Tài nguyên, xanh lá), 26, 27 (Raid, cảnh báo
+đỏ, thôi hiện sau khi dọn) và 34 (có rương thử thách, vàng, thôi hiện sau khi nhận). Các phòng
+trung gian khác không có thẻ. 06 và 07 chưa có thẻ vì chưa chốt NPC và lều.
 
 ## Phòng trung gian
 
@@ -179,7 +181,7 @@ Raid 28 nằm trên tuyến cuối; phòng 03 là điểm nghỉ và lưu trư�
 | 03 | Lối Vào Tâm Đầm | Checkpoint | (0, 5) | Đông: 40; Nam: 05 | Checkpoint 4; lửa trại an toàn để nghỉ và lưu ngay trước boss. | 31 |
 | 04 | Vườn Dược Đầm Lầy | Tài nguyên | (5, 2) | Bắc: 26; Nam: 33 | Bãi tài nguyên với 5 cây đước lấy gỗ và 7 cục đá. Đi nam về 33 hoặc bắc qua Raid 26. | 20 |
 | 05 | Tâm Đầm Cổ Thụ | Boss | (0, 6) | Bắc: 03 | Boss cuối vùng (**Seraphina, the Venomous**); phòng cuối nhánh ở góc tây nam, nền Large. | 34 |
-| 06 | Lều Ếch Phù Thủy | NPC / Shop | (5, 5) | Đông: 42; Nam: 27 | Tạm đặt NPC Nấm đứng ở khoảng đất trống lệch phải trung tâm. | 21 |
+| 06 | Lều Ếch Phù Thủy | NPC / Shop | (5, 5) | Đông: 42; Nam: 27 | Bà Croak (`MadameCroak`, hình tạm) đứng ở khoảng đất trống lệch phải trung tâm. | 21 |
 | 07 | Lều Người Hái Thuốc | NPC / Shop | (4, 1) | Đông: 26; Nam: 35 | NPC thứ hai ở cụm phía bắc, giữa Raid 26 và ngã ba 35; cách NPC 06 ít nhất 7 lần chuyển phòng. Nhân vật và chức năng chưa chốt. | 42 |
 | 08 | Hốc Đước Phát Sáng | Secret | (6, 2) | Bắc: 15 | Hạ 2 Nấm tinh anh để hiện rương Blueprint Shotgun, 20–30 vàng và 1 đá nguyền. | 07 |
 | 09 | Hốc Rễ Bí Mật | Secret | (9, 2) | Tây: 30 | Hạ 2 Dây Leo để hiện rương Blueprint Blood Staff, 20–30 vàng và 1 đá nguyền. | 11 |
@@ -246,8 +248,10 @@ Các phòng thêm trong V2 và Secret 08 có metadata `room_role` để tra tron
 
 Tổng cộng **6 Medium, 1 ngang, 1 dọc và 37 Large**.
 Phòng ngang là 29, phòng dọc là 38; Quiz 16 dùng Large.
-Các checkpoint 00 / 01 / 02 / 03 bật `safe_room`. Room 03 có lửa trại dùng để nghỉ và lưu.
-Phòng 00 giữ nguyên lửa trại, điểm tele và kết nối Hub; 01 / 02 còn chờ đặt lửa trại.
+Lửa trại (phòng bật `safe_room`, nghỉ và lưu được) có ở **8 phòng**: bốn checkpoint 00 / 01 / 02 / 03
+và bốn trạm nghỉ 06 (Lều Ếch Phù Thủy), 15, 35, 37. Từ phòng bất kỳ đi tối đa 4 cửa là tới một
+đống lửa. Chỉ đặt lửa ở phòng không có quái, và cập nhật `safe_room` trong `world_map.tres`.
+Phòng 00 giữ nguyên lửa trại, điểm tele và kết nối Hub.
 Phòng 11 có nền Large, ba cửa bắc / đông / nam và các mảng bùn nhập môn. `BaseRoom` cập nhật cửa theo `open_exits`.
 
 Ground từng phòng được gán cố định theo [bảng phân bổ ground](../art/misty_swamp_ground_assignments.md).

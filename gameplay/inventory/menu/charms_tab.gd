@@ -44,6 +44,9 @@ var _slots: Array[InventoryCatalogSlot] = []
 var _awaiting_result: bool = false
 var _last_rejection: StringName = &""
 var _dirty: bool = true
+## Charms listed first, newest first. Kept while the page stays open so a clicked cell does not
+## jump away from the cursor when it stops being new.
+var _pinned_ids: Array[StringName] = []
 
 @onready var _grid: GridContainer = %Grid
 @onready var _counter_label: Label = %CounterLabel
@@ -128,6 +131,32 @@ func focus_default() -> void:
 	target.grab_focus.call_deferred()
 
 
+func get_selected_charm_id() -> StringName:
+	return _selected_id
+
+
+## The grid cell showing `charm_id`, or null while the current filter hides it.
+func get_charm_slot(charm_id: StringName) -> Control:
+	var index := _index_of(charm_id)
+	return _slots[index] if index >= 0 else null
+
+
+func get_all_filter() -> Control:
+	return _filter_chips[Filter.ALL]
+
+
+func get_equip_button() -> Button:
+	return _action_button
+
+
+## The first unlocked socket with nothing in it, or null when all are taken.
+func get_free_socket_button() -> Control:
+	for socket_id: int in CharmConstants.SOCKET_UNLOCK_ORDER:
+		if charms.is_socket_unlocked(socket_id) and charms.get_equipped_charm(socket_id).is_empty():
+			return _socket_buttons[socket_id]
+	return null
+
+
 func _request_refresh() -> void:
 	if is_visible_in_tree():
 		refresh()
@@ -136,7 +165,10 @@ func _request_refresh() -> void:
 
 
 func _on_visibility_changed() -> void:
-	if is_visible_in_tree() and _dirty:
+	if not is_visible_in_tree():
+		_pinned_ids.clear()
+		_dirty = true
+	elif _dirty:
 		refresh()
 
 
@@ -168,6 +200,9 @@ func _rebuild_entries() -> void:
 	if not is_instance_valid(charms) or not is_instance_valid(charms.registry):
 		return
 	var registry := charms.registry
+	for charm_id: StringName in registry.get_new_ids():
+		if not _pinned_ids.has(charm_id):
+			_pinned_ids.push_front(charm_id)
 	var visible_total: int = 0
 	var owned_total: int = 0
 	for charm_id: StringName in registry.get_registered_ids():
@@ -181,7 +216,20 @@ func _rebuild_entries() -> void:
 		owned_total += 1 if owned else 0
 		if _matches(definition):
 			_entries.append(definition)
+	_move_pinned_to_front()
 	_counter_label.text = "%d/%d" % [owned_total, visible_total]
+
+
+func _move_pinned_to_front() -> void:
+	var insert_at: int = 0
+	for charm_id: StringName in _pinned_ids:
+		var index := _index_of(charm_id)
+		if index < 0:
+			continue
+		var definition := _entries[index]
+		_entries.remove_at(index)
+		_entries.insert(insert_at, definition)
+		insert_at += 1
 
 
 func _matches(definition: CharmData) -> bool:
@@ -225,6 +273,7 @@ func _refresh_grid() -> void:
 		slot.present(
 			definition.sprite, true, not owned, UI_ICONS.EQUIPPED_BADGE if socket_id >= 0 else null
 		)
+		slot.set_new(charms.registry.is_new(definition.charm_id))
 		slot.set_selected(definition.charm_id == _selected_id)
 		slot.tooltip_text = (
 			TEXT.text(definition.display_name) + _state_suffix(owned, socket_id)
@@ -269,6 +318,7 @@ func _select_index(index: int) -> void:
 		var changed := _entries[index].charm_id != _selected_id
 		_selected_id = _entries[index].charm_id
 		_awaiting_result = false
+		charms.registry.mark_seen(_selected_id)
 		refresh()
 		if changed:
 			InventoryMenuFx.pop(_big_icon, InventoryMenuFx.ICON_POP_FROM_SCALE)
@@ -281,6 +331,7 @@ func _select_socket(socket_id: int) -> void:
 		if not _matches(definition):
 			_set_filter(Filter.ALL)
 		_selected_id = definition.charm_id
+		charms.registry.mark_seen(_selected_id)
 	refresh()
 	_refresh_sockets(true)
 
@@ -412,6 +463,7 @@ func _on_action_pressed() -> void:
 	var unequip := charms.get_equipped_charm(_target_socket) == definition.charm_id
 	_awaiting_result = true
 	_last_rejection = &""
+	charms.registry.mark_seen(definition.charm_id)
 	var changed: bool
 	if charms.can_debug_change_loadout(definition.charm_id):
 		changed = (

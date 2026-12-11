@@ -9,11 +9,14 @@ const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 @export_range(0.0, 1.0, 0.01) var hover_selection_alpha: float = 0.45
 @export_range(1.0, 1.2, 0.01) var hover_scale: float = 1.07
+@export_range(1.0, 1.3, 0.01) var new_tag_pulse_scale: float = 1.12
+@export_range(0.2, 2.0, 0.05, "suffix:s") var new_tag_pulse_seconds: float = 0.6
 ## Pixel-art portraits (bestiary sprites) use nearest filtering; painted icons stay smooth.
 @export var icon_texture_filter: CanvasItem.TextureFilter = CanvasItem.TEXTURE_FILTER_PARENT_NODE
 
 var _selected: bool = false
 var _hovered: bool = false
+var _new_tag_tween: Tween
 
 @onready var _visual: Control = %Visual
 @onready var _frame: TextureRect = %Frame
@@ -21,6 +24,7 @@ var _hovered: bool = false
 @onready var _lock: TextureRect = %Lock
 @onready var _badge: TextureRect = %Badge
 @onready var _selection: TextureRect = %Selection
+@onready var _new_tag: Control = %NewTag
 
 
 func _ready() -> void:
@@ -48,6 +52,26 @@ func present(
 	_lock.visible = locked
 	_badge.texture = badge
 	_badge.visible = badge != null
+	set_new(false)
+
+
+## Corner ribbon for an entry the player has not looked at yet.
+func set_new(is_new: bool) -> void:
+	if _new_tag.visible == is_new:
+		return
+	_new_tag.visible = is_new
+	if _new_tag_tween != null:
+		_new_tag_tween.kill()
+	_new_tag.scale = Vector2.ONE
+	if not is_new:
+		return
+	_new_tag.pivot_offset = _new_tag.size * InventoryMenuFx.CENTER_RATIO
+	# Bound to the tag, which processes while the Inventory has the game paused.
+	_new_tag_tween = _new_tag.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+	_new_tag_tween.tween_property(
+		_new_tag, "scale", Vector2.ONE * new_tag_pulse_scale, new_tag_pulse_seconds
+	)
+	_new_tag_tween.tween_property(_new_tag, "scale", Vector2.ONE, new_tag_pulse_seconds)
 
 
 ## Changes the icon filtering for entries that mix pixel art and painted art.

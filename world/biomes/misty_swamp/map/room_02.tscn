@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_medium.tscn" id="forest_melaleuca_medium"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_large.tscn" id="forest_melaleuca_large"]
 
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/campfire.tscn" id="campfire"]
+
 [node name="room_02" instance=ExtResource("1_base")]
 editor_description = "02 — Trại Rễ Cuối | Checkpoint"
 safe_room = true
@@ -200,5 +202,8 @@ position = Vector3(-16.75, 0.3, -6.25)
 
 [node name="Tree59" parent="Forest" instance=ExtResource("forest_melaleuca_small")]
 position = Vector3(12.75, 0.3, 18.75)
+
+[node name="Campfire" parent="." instance=ExtResource("campfire")]
+position = Vector3(7, 0.2941122, -6)
 
 [editable path="Environment/BaseGround"]

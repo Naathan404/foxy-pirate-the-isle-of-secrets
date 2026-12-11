@@ -3,6 +3,8 @@ extends Control
 ## Small "new knowledge unlocked" card for Journey entries, in a screen corner. Several
 ## discoveries made together take turns. It only presents; NoteProgress owns what is unlocked.
 
+## Cards wait while any node is in this group.
+const HOLD_GROUP := &"journal_toast_hold"
 const TEXT := preload("res://ui/localization/game_text.gd")
 const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
@@ -119,6 +121,9 @@ func _is_ordinary_play() -> bool:
 	if manager == null:
 		return true
 	if manager.state != manager.State.PLAYING or get_tree().paused:
+		return false
+	# A lesson that asks for the same Inventory key would be contradicted by this card.
+	if get_tree().has_group(HOLD_GROUP):
 		return false
 	var player: Variant = manager.get("player")
 	if is_instance_valid(player) and (

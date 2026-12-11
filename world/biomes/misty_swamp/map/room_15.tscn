@@ -38,8 +38,11 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_15_shore.png" id="swamp_shore"]
 [ext_resource type="PackedScene" path="res://world/gimmick/fog/ambient_fog_cloud.tscn" id="ambient_fog"]
 
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/campfire.tscn" id="campfire"]
+
 [node name="room_15" unique_id=244464824 instance=ExtResource("1_base")]
 editor_description = "15 — Cầu Rễ Đứt | Quiz"
+safe_room = true
 open_exits = 6
 right_destination_scene = "res://world/biomes/misty_swamp/map/room_31.tscn"
 down_destination_scene = "res://world/biomes/misty_swamp/map/room_08.tscn"
@@ -695,6 +698,9 @@ fog_density = 0.26
 
 [node name="Boardwalk" parent="Exits/RightPath" index="3"]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -5.16972, 0.119442, 0.141101)
+
+[node name="Campfire" parent="." instance=ExtResource("campfire")]
+position = Vector3(-1, 0.2941122, -9.5)
 
 [editable path="Exits/DownPath"]
 

@@ -44,6 +44,7 @@ BASES = {
 	"large": (0.03484093, 0.04428137, 0.122024, 2.095382, 0.294),
 	"medium": (0.02986365, 0.03795546, 0.104592, 1.780884, 0.252),
 	"horizontal": (0.04479547, 0.0284666, 0.149388, 2.445104, 0.252),
+	"vertical": (0.02239774, 0.05693319, 0.149388, 2.445104, 0.252),
 }
 REF_MPP = 0.035  # painted widths (ink, banks) are tuned in "pixels" of the large base
 BOARDWALK_BELOW_SURFACE = 0.024  # the boardwalk lies under the ground picture, not on it

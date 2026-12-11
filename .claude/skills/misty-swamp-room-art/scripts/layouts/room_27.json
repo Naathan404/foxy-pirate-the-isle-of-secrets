@@ -1,0 +1,69 @@
+{
+  "scene": "world/biomes/misty_swamp/map/room_27.tscn",
+  "base": "large",
+  "theme": "dao_dam",
+  "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_27.json",
+  "material": "world/biomes/misty_swamp/ground/misty_swamp_room_27_ground.tres",
+  "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_27_ground.png",
+  "out_shore": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_27_shore.png",
+  "seed": 2727,
+  "ponds": [
+    [
+      -12,
+      -12,
+      3,
+      2,
+      0
+    ],
+    [
+      11,
+      -12,
+      3,
+      2,
+      0
+    ],
+    [
+      -11,
+      12,
+      3,
+      2,
+      0
+    ],
+    [
+      11,
+      11,
+      3,
+      2,
+      0
+    ],
+    [
+      3,
+      17,
+      3,
+      2,
+      0
+    ]
+  ],
+  "fireflies": [
+    [
+      -13,
+      -13
+    ],
+    [
+      13,
+      12
+    ]
+  ],
+  "clearings": [
+    [
+      0,
+      0,
+      7.5
+    ]
+  ],
+  "forest": {
+    "count": 20,
+    "clearing_clearance": 4.0,
+    "south_path_clearance": 8.0
+  }
+}

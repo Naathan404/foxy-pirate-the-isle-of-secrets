@@ -17,6 +17,8 @@ var is_restoring := false
 
 var _catalog: Dictionary[StringName, CharmData] = {}
 var _owned_ids: Dictionary[StringName, bool] = {}
+## Owned Charms the player has not looked at yet, oldest first.
+var _new_ids: Dictionary[StringName, bool] = {}
 var _equipped: Dictionary[int, CharmRuntime] = {}
 
 
@@ -45,6 +47,7 @@ func unregister_definition(charm_id: StringName) -> bool:
 		return false
 	_catalog.erase(charm_id)
 	_owned_ids.erase(charm_id)
+	_new_ids.erase(charm_id)
 	charm_unregistered.emit(charm_id)
 	return true
 
@@ -73,9 +76,9 @@ func set_owned(charm_id: StringName, owned: bool) -> bool:
 	if owned:
 		if _owned_ids.has(charm_id):
 			return true
-		_owned_ids[charm_id] = true
-		charm_owned.emit(charm_id)
+		_add_owned(charm_id)
 		return true
+	_new_ids.erase(charm_id)
 	if not _owned_ids.erase(charm_id):
 		return false
 	if _is_equipped(charm_id):
@@ -109,6 +112,29 @@ func get_owned_ids() -> Array[StringName]:
 	return result
 
 
+func is_new(charm_id: StringName) -> bool:
+	return _new_ids.has(charm_id)
+
+
+func get_new_ids() -> Array[StringName]:
+	var result: Array[StringName] = []
+	for charm_id: StringName in _new_ids:
+		result.append(charm_id)
+	return result
+
+
+func mark_seen(charm_id: StringName) -> void:
+	_new_ids.erase(charm_id)
+
+
+## Puts back the unseen marks of a save or a previous scene; unowned IDs are ignored.
+func restore_new_ids(new_ids: Array[StringName]) -> void:
+	_new_ids.clear()
+	for charm_id: StringName in new_ids:
+		if is_owned(charm_id):
+			_new_ids[charm_id] = true
+
+
 func equip_charm(charm_id: StringName, socket_id: int, owner_actor: Node3D) -> bool:
 	if not is_owned(charm_id):
 		return false
@@ -130,15 +156,22 @@ func _debug_set_owned(charm_id: StringName, owned: bool = true) -> bool:
 	if owned:
 		if _owned_ids.has(charm_id):
 			return true
-		_owned_ids[charm_id] = true
-		charm_owned.emit(charm_id)
+		_add_owned(charm_id)
 		return true
+	_new_ids.erase(charm_id)
 	if not _owned_ids.erase(charm_id):
 		return true
 	if _is_equipped(charm_id):
 		unequip_charm(charm_id)
 	charm_ownership_removed.emit(charm_id)
 	return true
+
+
+func _add_owned(charm_id: StringName) -> void:
+	_owned_ids[charm_id] = true
+	if not is_restoring:
+		_new_ids[charm_id] = true
+	charm_owned.emit(charm_id)
 
 
 func _equip_charm_runtime(charm_id: StringName, socket_id: int, owner_actor: Node3D) -> bool:

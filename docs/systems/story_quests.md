@@ -32,12 +32,26 @@ Game xóa sạch, và `GameManager.save_game` cập nhật bản ghi ngay trư�
 
 ## Giao diện
 
-- **HUD** (`quest_hud.gd`, góc trên phải, layer 11): mở 9 s khi có nhiệm vụ mới, nhiệm vụ xong,
+- **HUD** (`quest_hud.gd`, góc trên phải, layer 11): mở 9 s khi có nhiệm vụ mới,
   thêm ngọc, sau rest / chết / tải save (thẻ gồm mô tả và bước kế tiếp); rồi thu còn một dòng tên nhiệm vụ đang theo dõi.
   Ẩn khi
   có thẻ thông báo, khung mục tiêu của Pico, thanh máu boss, hội thoại, menu.
   Hover chuột lên thẻ để mở lại chi tiết mục tiêu đang theo dõi; giữ chi tiết trong lúc hover
-  và thu gọn sau 5 s khi rời chuột. Không cần mở tab Voyage và không chặn input chuột chơi game.
+  và thu gọn sau 9 s khi rời chuột. Không cần mở tab Voyage và không chặn input chuột chơi game.
+- Nhiệm vụ/bước vừa hoàn thành hiện thẻ xanh với dấu hoàn tất trong 3 s trước khi
+  chuyển sang mục tiêu tiếp theo. Thẻ mới có nhịp phóng nhẹ và ánh vàng; hoàn thành
+  có nhịp sáng xanh. Thay đổi mục tiêu được ghim cũng mở lại thẻ. Header được dịch
+  lại khi đổi locale; hover không che thông báo mới hoặc thông báo hoàn thành.
+- **Nhiệm vụ bảng** (`board_quest_hud.gd`): thẻ riêng luôn hiện nhiệm vụ đã nhận và
+  bộ đếm ở góc trên phải, xếp dưới thẻ mục tiêu/Pico để không đè nhau. Nhận nhiệm vụ,
+  tăng tiến độ, hoàn thành và nhận thưởng có hiệu ứng. Đủ chỉ tiêu thì giữ lời nhắc
+  về bảng nhận thưởng; chỉ bỏ thẻ sau khi nhận thưởng. Timer thông báo chờ đóng menu,
+  hội thoại hoặc banner. Khôi phục save chỉ hiện trạng thái, không giả sự kiện nhận mới.
+- `QuestBoardProgress` bổ sung signal `quest_accepted`, `quest_completed`, `quest_claimed`
+  (đều kèm `BoardQuest`); `StoryQuestTracker.quest_step_completed` kèm quest và step.
+  Đây chỉ là sự kiện UI, không đổi điều kiện nhiệm vụ, thưởng hoặc cấu trúc save.
+- Hướng dẫn Pico báo mục tiêu mới và hiển thị dòng xác nhận mục tiêu trước đã xong
+  khi chuyển bước; tiến độ số đơn thuần không phát lại thông báo đổi mục tiêu.
 - **Tab Voyage** trong Inventory (`voyage_log_tab.gd`): Main, Side, Rumors, Completed; mô tả,
   checklist, thưởng, và với "Forge your first weapon" là nguyên liệu còn thiếu cùng nơi kiếm
   (`quest_materials.gd`, sửa `SOURCES` khi đổi nguồn rơi). Chấm đỏ cho mục chưa xem. **Track**

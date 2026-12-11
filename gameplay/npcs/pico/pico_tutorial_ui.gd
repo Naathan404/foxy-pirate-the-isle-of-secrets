@@ -9,6 +9,8 @@ const TYPING_SOUND := preload("res://gameplay/ui/dialogue_typing_sound.gd")
 const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
 const UI_FONTS := preload("res://ui/shared/ui_fonts.gd")
 const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
+const OBJECTIVE_FEEDBACK := preload("res://gameplay/quests/quest_hud_feedback.gd")
+const OBJECTIVE_FEEDBACK_SECONDS := 3.0
 const TRACKER_MARGIN_PIXELS := Vector2(18.0, 12.0)
 const CONTINUE_ICON_SIZE_PIXELS := Vector2(104.0, 32.0)
 ## Match Pirate Dialogue's Dialogic textbox, including its overhanging nameplate.
@@ -69,6 +71,12 @@ var _objective: RichTextLabel
 var _objective_title := ""
 var _objective_detail := ""
 var _objective_progress := ""
+var _objective_feedback: Label
+var _objective_feedback_text := ""
+var _objective_feedback_seconds := 0.0
+var _objective_pulse: Tween
+var _objective_pending_pulse := false
+var _objective_finished := false
 var _reminder: RichTextLabel
 var _eyes: ColorRect
 var _veil: ColorRect
@@ -258,6 +266,13 @@ func say(lines: PackedStringArray, floating: bool = false, allow_movement: bool 
 
 ## Title, instruction and `progress` (counters) all stay until the objective changes.
 func set_objective(title: String, instruction: String, progress: String = "") -> void:
+	var changed := title != _objective_title or instruction != _objective_detail
+	if changed:
+		var previous := _objective_title if not _objective_title.is_empty() else _objective_detail
+		_objective_finished = not previous.is_empty()
+		_objective_feedback_text = previous
+		_objective_feedback_seconds = OBJECTIVE_FEEDBACK_SECONDS
+		_objective_pending_pulse = true
 	_objective_title = title
 	_objective_detail = instruction
 	_objective_progress = progress
@@ -266,6 +281,10 @@ func set_objective(title: String, instruction: String, progress: String = "") ->
 	_reminder_speech_seconds = 0.0
 	if not talking:
 		_set_speech_active(false)
+
+
+func get_objective_bounds() -> Rect2:
+	return _objective_panel.get_global_rect() if _objective_panel.visible else Rect2()
 
 
 func remind(text: String) -> void:
@@ -291,6 +310,18 @@ func _update_objective(delta: float) -> void:
 	_objective_panel.modulate.a = move_toward(
 		_objective_panel.modulate.a, target_alpha, OBJECTIVE_FADE_PER_SECOND * delta
 	)
+	var session := get_node("/root/GameManager")
+	if talking or session.state != session.State.PLAYING:
+		return
+	if _objective_pending_pulse and _objective_panel.visible:
+		_objective_pulse = OBJECTIVE_FEEDBACK.play(
+			_objective_panel, _objective_pulse, _objective_finished
+		)
+		_objective_pending_pulse = false
+	if _objective_feedback_seconds > 0.0:
+		_objective_feedback_seconds = maxf(0.0, _objective_feedback_seconds - delta)
+		if _objective_feedback_seconds == 0.0:
+			_render_objective()
 
 
 func _render_objective() -> void:
@@ -302,7 +333,17 @@ func _render_objective() -> void:
 	if not _objective_progress.is_empty():
 		lines.append(tr(_objective_progress))
 	_objective.text = _format_input_hints("\n".join(lines))
-	_objective_panel.visible = not lines.is_empty()
+	_objective_feedback.visible = _objective_feedback_seconds > 0.0
+	_objective_feedback.add_theme_color_override(
+		"font_color", Color(DONE_COLOR if _objective_finished else TITLE_COLOR)
+	)
+	_objective_feedback.text = (
+		tr("HUD_OBJECTIVE_COMPLETE_FORMAT") % tr(_objective_feedback_text)
+		if _objective_finished
+		else tr("NEW OBJECTIVE")
+	)
+	_objective_panel.visible = not lines.is_empty() or _objective_feedback.visible
+	_objective_panel.reset_size()
 	if _objective_panel.visible:
 		add_to_group(OBJECTIVE_GROUP)
 	elif is_in_group(OBJECTIVE_GROUP):
@@ -371,9 +412,20 @@ func _build_objective() -> void:
 	panel.visible = false
 	var column := VBoxContainer.new()
 	panel.add_child(column)
+	# Rich text recomputes its height after wrapping; shrink again once that settles.
+	column.minimum_size_changed.connect(panel.reset_size.call_deferred)
 	_objective = _rich_label(OBJECTIVE_FONT_SIZE)
 	column.add_child(_objective)
 	_objective.custom_minimum_size.x = OBJECTIVE_WIDTH_PIXELS
+	_objective_feedback = Label.new()
+	_objective_feedback.theme_type_variation = &"BodyLabel"
+	_objective_feedback.add_theme_font_size_override("font_size", REMINDER_FONT_SIZE)
+	_objective_feedback.add_theme_color_override("font_color", Color(DONE_COLOR))
+	_objective_feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_objective_feedback.custom_minimum_size.x = OBJECTIVE_WIDTH_PIXELS
+	_objective_feedback.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_objective_feedback.hide()
+	column.add_child(_objective_feedback)
 	_reminder = _rich_label(REMINDER_FONT_SIZE)
 	_reminder.modulate = Color("c59c87")
 	column.add_child(_reminder)

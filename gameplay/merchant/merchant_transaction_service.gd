@@ -92,8 +92,13 @@ func _purchase_item(
 	return Result.SUCCESS
 
 
+## With `orders`, items Silas is asking for are paid at the order price and count towards it.
 func sell(
-	offer_id: StringName, inventory: Inventory, wallet: GoldWallet, quantity: int = 1
+	offer_id: StringName,
+	inventory: Inventory,
+	wallet: GoldWallet,
+	quantity: int = 1,
+	orders: SilasPurchaseOrders = null
 ) -> Result:
 	var offer := _get_sell_offer(offer_id)
 	if (
@@ -105,7 +110,7 @@ func sell(
 		or quantity > 99
 	):
 		return Result.INVALID_OFFER
-	var price := offer.sell_price * quantity
+	var price := orders.quote(offer, quantity) if orders != null else offer.sell_price * quantity
 	var amount := offer.trade_amount * quantity
 	if not inventory.has_item(offer.item.item_id, amount):
 		return Result.NOT_OWNED
@@ -113,7 +118,14 @@ func sell(
 		return Result.GOLD_CAP_REACHED
 	if inventory.remove_item(offer.item.item_id, amount) != amount:
 		return Result.NOT_OWNED
+	# Counted before paying: the wallet signal redraws the order notices.
+	var item_id := StringName(offer.item.item_id)
+	var premium := orders.premium_units(item_id, quantity) if orders != null else 0
+	if premium > 0:
+		orders.deliver(item_id, premium)
 	if not wallet.add_gold(price):
+		if premium > 0:
+			orders.take_back(item_id, premium)
 		inventory.add_item(offer.item, amount)
 		return Result.GOLD_CAP_REACHED
 	return Result.SUCCESS

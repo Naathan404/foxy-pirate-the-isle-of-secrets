@@ -169,6 +169,7 @@ func register_player(active_player: Player) -> void:
 		and is_instance_valid(player.charm_socket_manager)
 	):
 		player.charm_socket_manager.debug_set_all_charms(true)
+	CroakUpgrades.apply(player, self)
 	player_changed.emit(player)
 
 
@@ -704,6 +705,8 @@ func _play_waystone_departure() -> void:
 func _play_waystone_arrival() -> void:
 	var fx := WAYSTONE_FX.instantiate() as WaystoneTravelFx
 	get_tree().current_scene.add_child(fx)
+	fx.prepare_arrival(player)
+	await _prepare_arrival_render()
 	get_node("/root/AudioManager").play_ui(WAYSTONE_ARRIVE, TRANSITION_ARRIVE_VOLUME_DB)
 	var landing := fx.land(player)
 	await _fade_to(0.0, WaystoneTravelFx.REVEAL_SECONDS)
