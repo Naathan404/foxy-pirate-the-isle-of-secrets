@@ -10,7 +10,7 @@
 script = ExtResource("building")
 flag = &"built.coral_last_camp_waystone"
 title = "Last Camp"
-benefit = "Travel from this waystone to Castaway Cove."
+benefit = "Travel to a repaired waystone."
 materials = Dictionary[ExtResource("base_item"), int]({
 ExtResource("wood_log"): 10,
 ExtResource("fiber"): 20,

@@ -13,7 +13,7 @@
 script = ExtResource("building")
 flag = &"built.swamp_waystone"
 title = "Misty Swamp"
-benefit = "Return to Castaway Cove from this checkpoint."
+benefit = "Travel to a repaired waystone."
 materials = Dictionary[ExtResource("base_item"), int]({
 ExtResource("fireflies_tail"): 5,
 ExtResource("venom_vibe"): 5,
