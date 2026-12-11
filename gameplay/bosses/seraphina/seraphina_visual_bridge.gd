@@ -314,36 +314,13 @@ func set_tail_lash_pose(
 		)
 
 
-func set_whip_pose(
-	active: bool, origin: Vector3, sweep_angle_rad: float, reach_meters: float
-) -> void:
-	var dir := Vector3(sin(sweep_angle_rad), 0.0, cos(sweep_angle_rad))
-	set_tail_lash_pose(active, origin, dir, reach_meters, 1.0, true, 1.0)
-
-
 func set_tail_colliders_enabled(enabled: bool) -> void:
 	if is_instance_valid(_tail_chain):
 		_tail_chain.set_colliders_enabled(enabled)
 
 
-func get_active_tail_collider_count() -> int:
-	if not is_instance_valid(_tail_chain):
-		return 0
-	return _tail_chain.get_active_tail_collider_count()
-
-
 func is_spring_coil_ready() -> bool:
 	return is_instance_valid(_tail_chain) and _tail_chain.is_spring_coil_ready()
-
-
-func is_cobra_rear_ready() -> bool:
-	return is_instance_valid(_tail_chain) and _tail_chain.is_cobra_rear_ready()
-
-
-func get_tail_tip_height() -> float:
-	if not is_instance_valid(_tail_chain):
-		return 0.0
-	return _tail_chain.get_tail_tip_height()
 
 
 func trigger_hit_flash() -> void:
@@ -358,20 +335,6 @@ func get_mouth_world_position() -> Vector3:
 	if is_instance_valid(_upper_sprite):
 		return _upper_sprite.global_position + Vector3(0.0, 0.45, 0.0)
 	return global_position + MOUTH_LOCAL_OFFSET
-
-
-func get_tail_segment_count() -> int:
-	return TAIL_CHAIN_SCRIPT.SEGMENT_COUNT
-
-
-func get_tail_segment_spacing() -> float:
-	return TAIL_CHAIN_SCRIPT.SEGMENT_SPACING_METERS
-
-
-func get_tail_positions() -> PackedVector3Array:
-	if not is_instance_valid(_tail_chain):
-		return PackedVector3Array()
-	return _tail_chain.get_segment_world_positions()
 
 
 func coordinate_patrol(
@@ -393,12 +356,6 @@ func get_tail_travel_direction() -> Vector3:
 	var direction := points[TAIL_TRAVEL_NEAR_INDEX] - points[TAIL_TRAVEL_FAR_INDEX]
 	direction.y = 0.0
 	return direction.normalized()
-
-
-func get_phase_glow_strength() -> float:
-	if not is_instance_valid(_upper_material):
-		return 0.0
-	return float(_upper_material.get_shader_parameter(&"phase_glow_strength"))
 
 
 func _tail_mode_for_state() -> SeraphinaTailChain.TailMode:
@@ -569,13 +526,7 @@ func _animate_upper_pose() -> void:
 		pos += to_local(global_position + drape) if is_inside_tree() else drape
 	_upper_sprite.position = pos
 	_upper_sprite.scale = scale_vec
-	var roll_z := 0.0
-	if is_instance_valid(_tail_chain) and _state == VisualState.SPRING_LAND:
-		var neck_vec := _tail_chain.get_front_axis()
-		var cam_right := cam.global_basis.x if is_instance_valid(cam) else Vector3.RIGHT
-		var cam_up := cam.global_basis.y if is_instance_valid(cam) else Vector3.UP
-		roll_z = atan2(-neck_vec.dot(cam_right), neck_vec.dot(cam_up))
-	_upper_sprite.rotation.z = lerpf(_upper_sprite.rotation.z, roll_z, 0.25)
+	_upper_sprite.rotation.z = lerpf(_upper_sprite.rotation.z, 0.0, 0.25)
 
 
 func _clear_procedural_children() -> void:

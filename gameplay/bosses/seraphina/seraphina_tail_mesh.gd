@@ -2,10 +2,24 @@ class_name SeraphinaTailMesh
 extends RefCounted
 ## Builds the continuous tube from the tail's animated world-space joints.
 
+const BODY_SHADER := preload("res://gameplay/bosses/seraphina/seraphina_body_scale.gdshader")
+const OUTLINE_SHADER := preload("res://gameplay/bosses/seraphina/seraphina_tail_outline.gdshader")
 const RADIAL_SEGMENTS := 10
 const EPSILON_SQUARED := 0.000001
 const CURVE_MAX_OFFSET_RADIUS_RATIO := 0.2
 const CROSSING_SHADER_SEGMENTS := 24
+
+
+static func create_material(strength: float, color: Color, pulse_speed: float) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = BODY_SHADER
+	var outline := ShaderMaterial.new()
+	outline.shader = OUTLINE_SHADER
+	material.next_pass = outline
+	material.set_shader_parameter(&"phase_glow_strength", strength)
+	material.set_shader_parameter(&"vein_color", color)
+	material.set_shader_parameter(&"pulse_speed", pulse_speed)
+	return material
 
 
 static func update(

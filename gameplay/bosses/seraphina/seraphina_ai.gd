@@ -9,6 +9,24 @@ const MID_RANGE_METERS := 9.5
 const REPEAT_WEIGHT_MULTIPLIER := 0.4
 
 
+static func skill_value(
+	data: BossData, phase_index: int, kind: int, property: StringName, fallback: Variant
+) -> Variant:
+	if data != null and not data.phases.is_empty():
+		var phase := clampi(phase_index, 0, data.phases.size() - 1)
+		for base_skill: BossSkillData in data.phases[phase].skills:
+			var skill := base_skill as SeraphinaSkillData
+			if skill != null and int(skill.kind) == kind:
+				return skill.get(property)
+	return fallback
+
+
+static func skill_interval(data: BossData, phase_index: int, fallback: float) -> float:
+	if data != null and phase_index >= 0 and phase_index < data.phases.size():
+		return data.phases[phase_index].skill_interval
+	return fallback
+
+
 static func choose_skill(
 	distance_meters: float,
 	phase_index: int,
