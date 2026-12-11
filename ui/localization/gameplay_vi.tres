@@ -2,6 +2,15 @@
 
 [resource]
 messages = {
+[&"", &"Checking destinations..."]: [&"Đang kiểm tra điểm đến..."],
+[&"", &"No destinations available"]: [&"Chưa có điểm đến khả dụng"],
+[&"", &"Teleport"]: [&"Dịch chuyển"],
+[&"", &"Open area"]: [&"Xem khu vực"],
+[&"", &"Open travel map"]: [&"Mở bản đồ dịch chuyển"],
+[&"", &"Choose a waystone"]: [&"Chọn trụ đá dịch chuyển"],
+[&"", &"Unavailable"]: [&"Chưa thể dịch chuyển"],
+[&"", &"Current waystone"]: [&"Trụ đá hiện tại"],
+[&"", &"Ready to travel"]: [&"Có thể dịch chuyển"],
 [&"", &"MONSTER_NOTE_ELITE_BARREL_STORY"]: [&"Khi hòn đảo còn đông đúc, những người làm việc tại các kho hàng thường chia sẻ thức ăn và giúp nhau hoàn thành công việc trước khi trời tối.\n\nHọ quen thuộc đến mức có thể nhận ra nhau chỉ qua tiếng bước chân.\n\nNhưng rồi hàng hóa bắt đầu biến mất. Những lời buộc tội xuất hiện, và chẳng bao lâu sau, ngay cả những người từng làm việc cùng nhau nhiều năm cũng không còn tin tưởng lẫn nhau.\n\nMọi người bắt đầu giấu đồ đạc, khóa cửa kho và giữ vũ khí bên mình.\n\n“Có ai ngoài đó không?”\n\nNhững câu hỏi như vậy ngày càng ít nhận được lời đáp.\n\nKhi màn sương tràn đến, những âm thanh quen thuộc bỗng trở nên đáng sợ. Chỉ một tiếng động nhỏ cũng đủ khiến họ hoảng loạn.\n\nNhiều năm sau, giữa những kho hàng bỏ hoang, những sinh vật ẩn mình trong các thùng gỗ vẫn giật mình trước từng tiếng động.\n\nChúng đã quên mất những người từng làm việc bên cạnh mình.\n\nGiờ đây, đối với chúng, nguy hiểm có thể đến từ bất kỳ phía nào."],
 [&"", &"boss"]: [&"Boss"],
 [&"", &"health"]: [&"máu"],
@@ -220,6 +229,7 @@ messages = {
 [&"", &"Defeat this creature to unlock its journal entry."]: [&"Đánh bại sinh vật này để mở ghi chép về nó."],
 [&"", &"GAME_TEXT_0305"]: [&"Đánh bại sinh vật này để mở ghi chép về nó."],
 [&"", &"Debug: Fix All Buildings"]: [&"Debug: Sửa mọi công trình"],
+[&"", &"Debug: Fix Waystones"]: [&"Debug: Sửa các trụ dịch chuyển"],
 [&"", &"GAME_TEXT_0300"]: [&"Debug: Sửa mọi công trình"],
 [&"", &"Debug: Supplies"]: [&"Debug: Vật tư"],
 [&"", &"GAME_TEXT_0301"]: [&"Debug: Vật tư"],
