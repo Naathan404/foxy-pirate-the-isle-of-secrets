@@ -103,11 +103,13 @@ func _get_configuration_warnings() -> PackedStringArray:
 
 ## While a hold is active (a dialogue that must finish in this room), the path itself is
 ## closed, so Foxy cannot walk out of view; the trigger alone would only stop the scene change.
+## The barrier follows the hold alone, also while the room's exits are locked, so the lock
+## lifting never leaves a moment with the path open.
 func _physics_process(_delta: float) -> void:
 	# Tool scripts also receive physics callbacks when reloaded in an open scene.
 	if Engine.is_editor_hint():
 		return
-	var held: bool = enabled and get_node("/root/GameManager").is_room_travel_held()
+	var held: bool = get_node("/root/GameManager").is_room_travel_held()
 	for shape: CollisionShape3D in _barrier.get_children():
 		shape.set_deferred("disabled", not held)
 

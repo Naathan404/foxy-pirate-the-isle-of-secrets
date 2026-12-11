@@ -122,5 +122,6 @@ Giữ dấu `---` giữa các giai đoạn, không gộp chúng thành một mô
 Đã có resource `silas_old_ledger.tres`, `tortuga_forge_journal.tres` và
 `pico_captain_log.tres` trong `data/notes/`, dùng khóa dịch VI/EN, khóa mặc định.
 Hiện chưa có tham chiếu từ scene/script trao nhận các resource này; việc có file không
-đồng nghĩa người chơi đã nhận được. Riêng nhật ký Pico được chủ dự án yêu cầu chưa cho nhận.
+đồng nghĩa người chơi đã nhận được. Nhật ký Pico mở khi nghe xong cảnh P06 sau lần nghỉ
+đầu tiên ở lửa trại `room_05` (cờ `pico_p06_heard`; save đã mở cổng được cấp im lặng).
 Không tự mở khóa cả ba hoặc dùng nhật ký Pico để tiết lộ trước mốc ba Ancient Key.

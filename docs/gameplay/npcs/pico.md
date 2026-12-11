@@ -372,13 +372,29 @@ thực hiện lại yêu cầu chuyển phòng.
 | Cảnh | Điều kiện |
 | --- | --- |
 | P05a / P05b | Trong phòng Silas: hết lời chào đầu rồi mới mở quầy; sau lượt ghé đầu tiên, khi đã nhận quà Charm và xong hướng dẫn gắn |
-| P06 | Nghỉ ở lửa trại `room_05` sau khi xem bệ Ngọc Triều và trước khi mở cổng |
+| P06A | `room_05`, ngay sau khi Foxy đọc chữ khắc trên bệ Ngọc Triều; Pico đã đứng sẵn gần bệ và ở lại cạnh Foxy |
+| P06B–E | Nghỉ ở lửa trại `room_05` sau P06A, tự phát: câu chuyện quá khứ (B), nhánh theo ngọc trong túi (C có ngọc, D chưa có), hướng dẫn và tạm biệt (E) |
 | P08a / P08b | Trong ngục `room_33`: hết lời gặp đầu qua song sắt; hết lời cảm ơn sau khi giải cứu |
 | P09 | Đặt đủ năm Ngọc Triều và mở cổng ở `room_05` |
 | P10 | Rời hang `room_08` bằng chuyển phòng sau khi hạ Blubberbeard |
 | P10b | Về Vịnh Lưu Lạc sau khi hạ Blubberbeard, phát một lần |
 
 P10 dùng hai câu thay thế nếu Foxy rời hang mà chưa nhặt Chìa Thủy Triều.
+
+### Pico bên bệ Ngọc Thủy Triều (P06)
+
+Trạng thái dựng lại từ cờ mỗi lần vào `room_05`, nên sống qua chết, tải save và chuyển phòng:
+
+- Từ khi vào phòng tới hết P06B–E (hoặc tới khi mở cổng), Pico đứng cạnh bệ (`PILLAR_PERCH_OFFSET`).
+- Xem bệ xong thì P06A chạy (`pico_p06a_heard`). Xong P06A, Pico ở lại cạnh Foxy, thẻ mục tiêu
+  "Nghỉ ở lửa trại" hiện và phòng bị khóa chuyển phòng tới khi Foxy nghỉ. Bệ từ chối nhận ngọc
+  trong lúc đó (nhãn "Rest at the campfire first").
+- Nghỉ ở lửa trại `room_05` (cả "Nghỉ" lẫn "Nghỉ và lưu") thì P06B–E phát, rồi Pico bay đi và cờ
+  `pico_p06_heard` được ghi. Cờ này mở Nhật ký Pico (`data/notes/pico_captain_log.tres`).
+  Số dòng cảnh: B + C hoặc D + E, nhánh chọn theo ngọc trong túi lúc bắt đầu.
+- Save cũ: đã xem bệ mà chưa nghe P06A thì P06A phát khi vào phòng; cổng đã mở thì Nhật ký được
+  cấp im lặng, không có cảnh nào phát.
+- Cổng mở khi cảnh P06 còn chờ thì các cảnh đó bị bỏ, khóa phòng được gỡ và P09 phát như thường.
 
 ## Misty Swamp — Pico dạy thực vật đầm lầy
 

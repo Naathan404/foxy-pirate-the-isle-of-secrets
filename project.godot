@@ -108,7 +108,6 @@ directories/dtl_directory={
 "silas_tent_closed": "res://dialog/world/silas_tent/silas_tent_closed.dtl",
 "silas_tent_returned": "res://dialog/world/silas_tent/silas_tent_returned.dtl",
 "tide_gate_inspect": "res://dialog/world/tide_gate/tide_gate_inspect.dtl",
-"tide_gate_inspect_with_pearls": "res://dialog/world/tide_gate/tide_gate_inspect_with_pearls.dtl",
 "timelines/greeting": "res://dialog/npcs/silas/timelines/greeting.dtl"
 }
 layout/style_directory={}

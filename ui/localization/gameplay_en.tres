@@ -2993,5 +2993,6 @@ messages = {
 [&"", &"Reed Shore Path"]: [&"Reed Shore Path"],
 [&"", &"Still Water Shore"]: [&"Still Water Shore"],
 [&"", &"Mossy Loop Shore"]: [&"Mossy Loop Shore"],
-[&"", &"Outer Mangrove Shore"]: [&"Outer Mangrove Shore"]
+[&"", &"Outer Mangrove Shore"]: [&"Outer Mangrove Shore"],
+[&"", &"Rest at the campfire first"]: [&"Rest at the campfire first"]
 }

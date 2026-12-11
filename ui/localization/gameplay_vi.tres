@@ -2993,6 +2993,7 @@ messages = {
 [&"", &"Reed Shore Path"]: [&"Lối Bờ Lau"],
 [&"", &"Still Water Shore"]: [&"Bờ Nước Lặng"],
 [&"", &"Mossy Loop Shore"]: [&"Bờ Rêu Vòng"],
-[&"", &"Outer Mangrove Shore"]: [&"Bờ Đước Ngoài"]
+[&"", &"Outer Mangrove Shore"]: [&"Bờ Đước Ngoài"],
+[&"", &"Rest at the campfire first"]: [&"Nghỉ ở lửa trại trước đã"]
 }
 locale = "vi"
