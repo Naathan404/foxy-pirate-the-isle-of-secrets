@@ -37,6 +37,30 @@ Số đo đầy đủ:
 Giữ thay đổi thanh máu: elite không cho hiện thanh máu trong toàn bộ `is_burrowed`,
 kể cả khi đã chuyển tới vị trí đích nhưng chưa trồi xong. Không thêm chữ UI.
 
+## Vũng độc dùng hiệu ứng đom đóm (2026-12-11)
+
+`VenomAcidPool` dùng chung `firefly/firefly_pollen_field.gdshader`:
+mép loang sẫm, dòng độc xoáy, hai lớp bọt sủi và điểm sáng trên mặt vũng.
+Quầng sáng nền, màu đèn, vận tốc và mật độ hạt được căn theo vũng của Firefly.
+Bản thường dùng màu xanh vàng như đom đóm; bản elite giữ bảng màu tím.
+Mỗi vũng có material riêng nên đổi màu/fade không tác động tới các vũng khác.
+
+Bỏ lớp Sprite3D atlas vũng cũ để không che shader mới. Atlas
+`venom_glob_and_pool.png` vẫn được đạn độc sử dụng, không chỉnh ảnh/import.
+Plane có kích thước `radius × 2,48`, cùng cách phủ silhouette của Firefly;
+giữ bán kính hitbox `radius × 0,92`, sát thương, nhịp tick, thời gian sống,
+thời gian lan/tan và snare hiện có của Venom Vine.
+
+Đã render so sánh Firefly / Venom thường / elite ở ba pha lan, hoạt động và tan
+bằng Godot 4.7.2 Compatibility; exit 0, stderr trống, không lỗi shader/script.
+Ảnh tại [bản so sánh hoạt động](../../output/venom_pool_firefly_review/active.png),
+log và script review tại `output/venom_pool_firefly_review/` (có `.gdignore`).
+Lint toàn bộ GDScript tracked ngoài addons đạt, formatter các file sửa đạt.
+Suite thường in passed; cả hai suite còn lỗi debug-room truy cập `current_scene`
+rỗng tại `tools/debug/debug_room_tools.gd:106`. Suite elite còn báo assertion
+heavy hit khi dormant phải di chuyển và trồi lên (`moved=9.14m`). Vì vậy chưa coi
+hai lượt kiểm thử này là sạch; không sửa AI/tái định vị trong thay đổi visual này.
+
 ## Asset và tối ưu
 
 PNG RGBA, resize Lanczos, nén PNG lossless mức 9, bỏ metadata; không giảm bảng

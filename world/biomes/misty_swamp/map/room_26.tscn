@@ -24,6 +24,8 @@
 [ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/elite_venom_vine.tscn" id="elite_vine"]
 [ext_resource type="PackedScene" path="res://gameplay/enemies/mushroom/mushroom.tscn" id="mushroom"]
 
+[ext_resource type="PackedScene" path="res://world/gimmick/swamp_flora/gale_bulb.tscn" id="gale_bulb"]
+
 [sub_resource type="Resource" id="Spawn_MushroomWest"]
 script = ExtResource("raid_spawn_spec")
 scene = ExtResource("mushroom")
@@ -353,5 +355,18 @@ stages = [NodePath("../Stage")]
 reward_chest_scene = ExtResource("raid_chest")
 reward_position = Vector3(0, 0.3, 12)
 victory_title = ""
+
+[node name="SpeedPlants" type="Node3D" parent="."]
+editor_description = "Gale Bulbs on dry ground before the mud, one per door."
+
+[node name="SouthGaleBulb" parent="SpeedPlants" instance=ExtResource("gale_bulb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.2941122, 11)
+speed_boost_duration_seconds = 10.0
+respawn_seconds = 12.0
+
+[node name="WestGaleBulb" parent="SpeedPlants" instance=ExtResource("gale_bulb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.8, 0.2941122, 2.5)
+speed_boost_duration_seconds = 10.0
+respawn_seconds = 12.0
 
 [editable path="Environment/BaseGround"]

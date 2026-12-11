@@ -12,7 +12,7 @@ signal completed
 @export var anchor: Node3D
 @export var detection_shape: CollisionShape3D
 @export var target_group: StringName = &"player"
-@export_range(0.2, 8.0, 0.1) var attraction_radius: float = 2.4
+@export_range(0.2, 10.0, 0.1) var attraction_radius: float = 2.4
 @export var target_offset: Vector3 = Vector3(0.0, 0.8, 0.0)
 @export_range(1.0, 30.0, 0.5) var initial_speed: float = 4.0
 @export_range(1.0, 40.0, 0.5) var max_speed: float = 18.0

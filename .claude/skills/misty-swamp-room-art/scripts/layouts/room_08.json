@@ -1,0 +1,72 @@
+{
+  "scene": "world/biomes/misty_swamp/map/room_08.tscn",
+  "base": "medium",
+  "theme": "hoc_sang",
+  "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_08.json",
+  "material": "world/biomes/misty_swamp/ground/misty_swamp_room_08_ground.tres",
+  "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_08_ground.png",
+  "out_shore": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_08_shore.png",
+  "seed": 808,
+  "keep_clear": [
+    [
+      -3,
+      8,
+      2.5
+    ]
+  ],
+  "ponds": [
+    [
+      10,
+      9,
+      3.2,
+      2,
+      0
+    ],
+    [
+      -11,
+      -8,
+      3,
+      2,
+      0
+    ],
+    [
+      12,
+      -12,
+      2.6,
+      1.8,
+      0
+    ],
+    [
+      -12,
+      13,
+      2.8,
+      1.8,
+      10
+    ]
+  ],
+  "fireflies": [
+    [
+      -9,
+      -5
+    ],
+    [
+      9,
+      9
+    ],
+    [
+      -12,
+      10
+    ],
+    [
+      11,
+      -12
+    ]
+  ],
+  "firefly_count": 14,
+  "forest": {
+    "count": 26
+  },
+  "backdrop": {
+    "count": 14
+  }
+}

@@ -1,14 +1,13 @@
-[gd_resource type="Resource" script_class="MonsterNote" format=3]
+[gd_resource type="Resource" script_class="MonsterNote" format=3 uid="uid://dcoww2geukm5f"]
 
-[ext_resource type="Script" path="res://data/notes/monster_note.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/items/Diary_Madame.png" id="portrait_tex"]
+[ext_resource type="Texture2D" uid="uid://cpfm1670g2ynq" path="res://assets/sprites/items/Diary_Madame.png" id="portrait_tex"]
+[ext_resource type="Script" uid="uid://bpof457qldrr3" path="res://data/notes/monster_note.gd" id="script"]
 
 [resource]
 script = ExtResource("script")
 note_id = &"madame_croak_formulas"
 display_name = "NPC_NOTE_MADAME_CROAK_FORMULAS_TITLE"
-unlocked = false
 layout = 2
 portrait = ExtResource("portrait_tex")
-unlock_flag = &"madame_croak_met"
 description = "NPC_NOTE_MADAME_CROAK_FORMULAS_BODY"
+unlock_flag = &"madame_croak_met"

@@ -31,7 +31,7 @@ a tide change does not count as a death.
 ## Collection and wallet
 
 The coin scatters along a short arc, then enables the shared PlayerAttraction
-component. Within its configured 5-unit radius it accelerates toward the live
+component. Within its configured 10-unit radius it accelerates toward the live
 player position. Dead players and blocked gameplay cannot collect it. Gold is
 credited once on arrival, the HUD shows the gain, and the coin shrinks before
 returning to its pool. See `player_attraction.md` for the shared item/Gold contract.

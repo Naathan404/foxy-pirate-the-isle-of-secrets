@@ -25,7 +25,7 @@ transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
 
 [node name="Sprite3D" type="Sprite3D" parent="Visual" index="0" unique_id=34201943]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.14, 0)
-pixel_size = 0.0035
+pixel_size = 0.0060634765625
 billboard = 1
 alpha_cut = 1
 texture = ExtResource("art")
@@ -48,6 +48,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.125, 0)
 visible = false
 pixel_size = 0.006
 billboard = 1
-text = "Đồng bộ"
+text = "Sync"
 font_size = 44
 outline_size = 8

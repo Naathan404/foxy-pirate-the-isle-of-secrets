@@ -13,8 +13,8 @@ const GUST_SHAKE_PIXELS: float = 2.6
 @export_range(0.0, 25.0, 0.25, "suffix:m/s") var push_speed_mps: float = 0.0
 @export_range(0.0, 1.5, 0.02, "suffix:s") var push_duration_seconds: float = 0.44
 @export_range(0.0, 20.0, 0.5, "suffix:s") var speed_boost_duration_seconds: float = 5.0
-## A multiplier of 1.0 cancels mud slowdown at Foxy's normal movement speed.
-@export_range(1.0, 2.5, 0.05) var speed_boost_multiplier: float = 1.5
+## Applies to Foxy's normal speed. While the boost lasts, mud, acid and enemy slows are ignored.
+@export_range(1.0, 2.5, 0.05) var speed_boost_multiplier: float = 1.3
 
 
 func _apply_flora_effect(target_player: Player, damage: DamageContext) -> void:

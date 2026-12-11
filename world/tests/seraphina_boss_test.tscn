@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://upqv383jvcxh"]
+
+[ext_resource type="PackedScene" uid="uid://curtu5halj12o" path="res://world/biomes/misty_swamp/map/room_05.tscn" id="1_room"]
+[ext_resource type="PackedScene" uid="uid://bw3d3kbijk4sj" path="res://world/biomes/coral_valley/objects/campfire.tscn" id="2_campfire"]
+[ext_resource type="Script" uid="uid://bobhtskiut8pa" path="res://world/tests/seraphina_boss_test_respawn.gd" id="3_respawn"]
+
+[node name="SeraphinaBossTest" unique_id=660204285 instance=ExtResource("1_room")]
+editor_description = "Test scene for Seraphina: losing respawns Foxy at the north entrance of this room."
+
+[node name="TestCampfire" parent="." index="15" unique_id=2094465974 instance=ExtResource("2_campfire")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.5, 0.3, -18.2)
+
+[node name="TestRespawnAnchor" type="Node" parent="." index="16" unique_id=363477491 node_paths=PackedStringArray("rest_point")]
+script = ExtResource("3_respawn")
+rest_point = NodePath("../TestCampfire/RestPoint")
+
+[editable path="Exits/DownPath"]
+[editable path="Exits/DownPath/SceneChangeTrigger"]
+[editable path="Exits/UpPath"]
+[editable path="Exits/UpPath/SceneChangeTrigger"]
+[editable path="Exits/RightPath"]
+[editable path="Exits/RightPath/SceneChangeTrigger"]
+[editable path="Exits/LeftPath"]
+[editable path="Exits/LeftPath/SceneChangeTrigger"]
+[editable path="Environment/BaseGround"]

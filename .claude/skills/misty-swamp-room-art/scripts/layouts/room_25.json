@@ -1,0 +1,70 @@
+{
+  "scene": "world/biomes/misty_swamp/map/room_25.tscn",
+  "base": "large",
+  "theme": "vuon_nam",
+  "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_25.json",
+  "material": "world/biomes/misty_swamp/ground/misty_swamp_room_25_ground.tres",
+  "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_25_ground.png",
+  "out_shore": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_25_shore.png",
+  "seed": 2525,
+  "keep_clear": [
+    [
+      0,
+      -4.5,
+      2.5
+    ]
+  ],
+  "ponds": [
+    [
+      -13,
+      -12,
+      3,
+      2,
+      0
+    ],
+    [
+      13,
+      12,
+      3.5,
+      2.2,
+      0
+    ],
+    [
+      12,
+      -14,
+      3,
+      2,
+      0
+    ],
+    [
+      -14,
+      12,
+      2.8,
+      1.8,
+      0
+    ]
+  ],
+  "fireflies": [
+    [
+      -11,
+      -9,
+      "spore"
+    ],
+    [
+      10,
+      11,
+      "spore"
+    ],
+    [
+      -12,
+      13
+    ]
+  ],
+  "clearings": [
+    [
+      0,
+      -1,
+      7
+    ]
+  ]
+}

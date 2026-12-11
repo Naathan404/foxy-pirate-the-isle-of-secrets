@@ -42,6 +42,7 @@ const STONE_TABLE_FLAGS := {
 const BIOMES_ROOT := "res://world/biomes/"
 ## A new room is drawn over this many frames, so the loading screen keeps moving.
 const REVEAL_SLICES := 12
+const ROOM_RENDER_SWEEP := preload("res://world/biomes/base/room_render_sweep.gd")
 ## Loaded at runtime: the effect classes it draws name this autoload.
 const EFFECT_WARMUP_PATH := "res://gameplay/enemies/enemy_effect_warmup.gd"
 ## Absent from the single-threaded Web build, where a "threaded" load blocks its caller.
@@ -636,6 +637,8 @@ func _transition_scene(
 		# draw and its resource/pipeline setup behind black, including deferred UI.
 		_settle_arrival_camera()
 		await _reveal_visuals(undrawn)
+		if is_instance_valid(player):
+			await ROOM_RENDER_SWEEP.prepare(get_tree().current_scene, player.camera)
 		if scene_path.begins_with(BIOMES_ROOT):
 			await _warm_up_enemy_effects(scene_path)
 		_loading_screen.prepare_render()

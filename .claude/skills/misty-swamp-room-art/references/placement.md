@@ -21,8 +21,7 @@ từ tài liệu đặt quái Coral; người dùng chưa duyệt riêng cho Mis
    ```
 
    `FAIL` phải sửa hoặc giải thích với người dùng; `WARN` là chỗ cần cân nhắc. Phòng Raid chạy
-   thêm một lượt đánh thử: `check_raid.gd` chỉ dùng được cho Raid bị động (vùng kích hoạt và
-   cổng đá, xem `connections.md`), **không** chạy được với Raid gọi bằng trụ.
+   thêm một lượt đánh thử: `check_raid.gd` chạy được cả Raid bị động lẫn Raid gọi bằng trụ.
 5. Chơi thử: vào từng cửa, đứng yên 2 giây, không bị đánh; chém được mọi trụ và cây; điều kiện
    mở rương và cửa chạy đúng, vào lại phòng vẫn giữ.
 
@@ -102,7 +101,7 @@ Mỗi cây vỡ sau 3 đòn, tác động lên Foxy rồi mọc lại.
 
 | Cây | Tác dụng | Đặt ở |
 | --- | --- | --- |
-| Bông Bật Gió `gale_bulb.tscn` | Lội và Dash trên bùn như đất thường | Đất khô **ngay trước** bãi bùn, phía người chơi đi tới. Bãi dài thì thêm một cây ở hốc khô giữa chừng. Thời gian (`speed_boost_duration_seconds`) đủ đi hết đoạn ở tốc độ thường |
+| Bông Bật Gió `gale_bulb.tscn` (**phòng nào có bùn cũng phải có**, thường mỗi cửa một bông; giữ tốc độ mặc định 1,3) | Chạy nhanh hơn 30%, lội và Dash trên bùn, không bị quái làm chậm | Đất khô **ngay trước** bãi bùn, phía người chơi đi tới. Bãi dài thì thêm một cây ở hốc khô giữa chừng. Thời gian (`speed_boost_duration_seconds`) đủ đi hết đoạn bùn |
 | Hạt Soi Sáng `luminous_bloom.tscn` | Tan sương một lúc | Ở mép hoặc giữa vùng sương dày, thấy được từ cửa vào |
 | Túi Bào Tử Độc `mire_spore_pod.tscn` | Choáng, chậm, mất máu | Cạnh lối đi và chỗ đánh nhau để người chơi phải ngắm đòn; không đặt trên lối bắt buộc hẹp, không sát Bông Bật Gió |
 
@@ -128,9 +127,11 @@ nhãn mới kiểu đó (`AGENTS.md`, mục Localization).
 
 Làm theo skill `raid-room`, thêm các điểm riêng của Misty:
 
-- Hai kiểu kích hoạt; layout chốt phòng nào dùng kiểu nào:
-  - **Trụ** (21, 24–27 hiện tại): `Stage.manual_activation = true`, `locks_room = true`. Không
-    có cổng đá; cửa chỉ bị khóa vô hình.
+- Ba kiểu kích hoạt; layout chốt phòng nào dùng kiểu nào:
+  - **Trụ** (26, 27): `Stage.manual_activation = true`, `locks_room = true`. Không có cổng đá;
+    cửa chỉ bị khóa vô hình.
+  - **Trụ có cổng đá** (21, 24, 25): vào phòng thì mọi cửa trừ cửa đi vào bị chặn, chém trụ thì
+    chặn hết (`Raid/EntrySeal`, `connections.md` mục 2b).
   - **Bị động, chặn đá** (kiểu Coral): `EntryArea` lùi 7 m khỏi mép cửa, một `RaidBoulderGate`
     mỗi cửa mở, không có trụ. Số đo và cách đặt ở `connections.md` mục 2.
 - `Raid/Spawner` đặt `spawn_ground` là `Environment/BaseGround/StaticBody3D`.

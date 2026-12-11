@@ -3,7 +3,12 @@ extends Node3D
 
 const DEVELOPMENT_TOOLS = preload("res://core/debug/development_tools.gd")
 const PLACEMENT_VFX = preload("res://world/biomes/hub/objects/stone_table_placement_vfx.gd")
+const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
+const DIALOGUE_LAYOUT_WARMUP := preload("res://gameplay/ui/dialogue_layout_warmup.gd")
+const DIALOGUE_DIR := "res://dialog/world/stone_table/"
+const DIALOGUE_LAYOUT_KEEP_HIDDEN := 1
 const KEY_IDS: Array[StringName] = [&"key_ember", &"key_tide", &"key_flora", &"key_gale"]
+const KEY_PROMPTS := ["Place Ember Key", "Place Tide Key", "Place Flora Key", "Place Gale Key"]
 const KEY_LABELS := ["Ember / Lava", "Tide / Sea", "Flora / Swamp", "Gale / Ice"]
 const PLACEMENT_VFX_LAYER := 40
 const SOCKET_SURFACE_OFFSET := 0.05
@@ -29,6 +34,9 @@ var _debug_inventory_checks: Dictionary[StringName, CheckBox] = {}
 var _inventory: Inventory
 var _placing_key: StringName = &""
 var _presentation_active := false
+var _dialogue_player: Player
+var _dialogue_player_was_blocked := false
+var _next_inspection: Dictionary[StringName, int] = {}
 
 @onready var _art: MeshInstance3D = $Art
 @onready var _surface_glows: Array[MeshInstance3D] = [
@@ -68,6 +76,7 @@ func _ready() -> void:
 	GameManager.player_changed.connect(_on_player_changed)
 	_bind_inventory(GameManager.inventory)
 	_refresh_state()
+	DIALOGUE_LAYOUT_WARMUP.prepare.call_deferred(get_node_or_null("/root/Dialogic"))
 	if DEVELOPMENT_TOOLS.available():
 		_mount_debug_controls()
 
@@ -97,7 +106,9 @@ func _refresh_state() -> void:
 		if _presentation_active:
 			_interactions[index].hide_prompt_immediately()
 		else:
-			_interactions[index].set_interaction_enabled(not placed and carried)
+			var prompt: String = KEY_PROMPTS[index] if carried and not placed else "Inspect"
+			_interactions[index].set_prompt_text(prompt)
+			_interactions[index].set_interaction_enabled(true)
 		if _debug_inventory_checks.has(key_id):
 			_debug_inventory_checks[key_id].set_pressed_no_signal(carried)
 
@@ -140,10 +151,14 @@ func _bind_inventory(inventory: Inventory) -> void:
 
 
 func _on_interaction_requested(interactor: Player, key_id: StringName) -> void:
-	if _presentation_active or GameManager.has_stone_table_key(key_id):
+	if _presentation_active:
+		return
+	if GameManager.has_stone_table_key(key_id):
+		_start_inspection(interactor, key_id, true)
 		return
 	var inventory := interactor.get_node_or_null("Inventory") as Inventory
 	if inventory == null or not inventory.has_item(key_id):
+		_start_inspection(interactor, key_id, false)
 		return
 	_placing_key = key_id
 	_presentation_active = true
@@ -159,6 +174,55 @@ func _on_interaction_requested(interactor: Player, key_id: StringName) -> void:
 		_refresh_state()
 		return
 	_play_placement(interactor, key_id)
+
+
+func _start_inspection(interactor: Player, key_id: StringName, placed: bool) -> void:
+	var dialogic := get_node_or_null("/root/Dialogic")
+	if dialogic == null or dialogic.get("current_timeline") != null:
+		return
+	var suffix := "placed"
+	if not placed:
+		var variant: int = _next_inspection.get(key_id, 0)
+		suffix = "mystery" if variant == 0 else "tip"
+	var timeline := DIALOGUE_DIR + String(key_id).trim_prefix("key_") + "_" + suffix + ".dtl"
+	if not ResourceLoader.exists(timeline):
+		push_warning("Stone Table: dialogue timeline not found: %s" % timeline)
+		return
+	if not placed:
+		_next_inspection[key_id] = 1 - _next_inspection.get(key_id, 0)
+	_dialogue_player = interactor
+	_dialogue_player_was_blocked = interactor.blocked
+	_presentation_active = true
+	interactor.blocked = true
+	interactor.hold_for_dialogue()
+	_refresh_state()
+	ProjectSettings.set_setting("dialogic/layout/default_style", UI_STYLES.DIALOGUE_STYLE_PATH)
+	ProjectSettings.set_setting("dialogic/layout/end_behaviour", DIALOGUE_LAYOUT_KEEP_HIDDEN)
+	var styles: Node = dialogic.call(&"get_subsystem", "Styles")
+	if is_instance_valid(styles):
+		styles.call(&"change_style", UI_STYLES.DIALOGUE_STYLE_PATH)
+	dialogic.connect(&"timeline_ended", _on_inspection_finished, CONNECT_ONE_SHOT)
+	dialogic.call(&"start", timeline)
+
+
+func _on_inspection_finished() -> void:
+	if is_instance_valid(_dialogue_player):
+		_dialogue_player.blocked = _dialogue_player_was_blocked
+	_dialogue_player = null
+	_presentation_active = false
+	_refresh_state()
+
+
+func _exit_tree() -> void:
+	if _dialogue_player == null:
+		return
+	var dialogic := get_node_or_null("/root/Dialogic")
+	if dialogic != null and dialogic.is_connected(&"timeline_ended", _on_inspection_finished):
+		dialogic.disconnect(&"timeline_ended", _on_inspection_finished)
+		dialogic.call(&"end_timeline")
+	if is_instance_valid(_dialogue_player):
+		_dialogue_player.blocked = _dialogue_player_was_blocked
+	_dialogue_player = null
 
 
 func _play_placement(interactor: Player, key_id: StringName) -> void:

@@ -70,7 +70,10 @@ func _check_config(lockdown: RaidLockdown) -> void:
 		_check(not ids.has(stage.stage_id), "%s: unique stage_id" % stage.name)
 		ids[stage.stage_id] = true
 		_check(stage.spawner != null, "%s: spawner assigned" % stage.name)
-		_check(stage.activation_area != null, "%s: activation area assigned" % stage.name)
+		_check(
+			stage.manual_activation or stage.activation_area != null,
+			"%s: activation area assigned, or started by a pillar" % stage.name
+		)
 		if stage.spawner != null:
 			_check(
 				is_instance_valid(stage.spawner.spawn_ground),
@@ -121,7 +124,14 @@ func _play_stage(lockdown: RaidLockdown, stage: RaidStage, number: int) -> void:
 	stage.started.connect(func() -> void: started[0] = true, CONNECT_ONE_SHOT)
 	_player.global_position = stand
 	var chest := stage.trigger_chest
-	if chest == null:
+	if stage.manual_activation:
+		await _frames(ARRIVAL_SETTLE_FRAMES)
+		_check(not started[0], "%s waits for its pillar" % stage.name)
+		stage.start_manually()
+		await _wait_for(
+			func() -> bool: return started[0], "%s starts when its pillar is struck" % stage.name
+		)
+	elif chest == null:
 		await _wait_for(
 			func() -> bool: return started[0], "%s starts when Foxy walks in" % stage.name
 		)
@@ -163,6 +173,8 @@ func _play_stage(lockdown: RaidLockdown, stage: RaidStage, number: int) -> void:
 
 
 func _activation_point(stage: RaidStage) -> Vector3:
+	if stage.activation_area == null:
+		return _room.global_position
 	for child in stage.activation_area.get_children():
 		var shape := child as CollisionShape3D
 		if shape != null:

@@ -29,6 +29,8 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_04.tscn" id="tree_04"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_05.tscn" id="tree_05"]
 
+[ext_resource type="PackedScene" path="res://world/gimmick/swamp_flora/gale_bulb.tscn" id="gale_bulb"]
+
 [sub_resource type="PlaneMesh" id="PlaneMesh_6mkwm"]
 material = ExtResource("2_3vkcw")
 size = Vector2(8, 10)
@@ -664,6 +666,24 @@ trail_color = Color(0.72, 0.84, 0.82, 0.09)
 [node name="SwampFog" parent="." index="16" unique_id=1214175955 instance=ExtResource("ambient_fog")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
 fog_density = 0.22
+
+[node name="SpeedPlants" type="Node3D" parent="."]
+editor_description = "Gale Bulbs on dry ground before the mud, one per door."
+
+[node name="SouthGaleBulb" parent="SpeedPlants" instance=ExtResource("gale_bulb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 0.2941122, 16.75)
+speed_boost_duration_seconds = 6.0
+respawn_seconds = 12.0
+
+[node name="NorthGaleBulb" parent="SpeedPlants" instance=ExtResource("gale_bulb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.2941122, -7.25)
+speed_boost_duration_seconds = 6.0
+respawn_seconds = 12.0
+
+[node name="EastGaleBulb" parent="SpeedPlants" instance=ExtResource("gale_bulb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.2941122, 4.75)
+speed_boost_duration_seconds = 6.0
+respawn_seconds = 12.0
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

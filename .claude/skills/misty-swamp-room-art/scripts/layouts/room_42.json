@@ -1,0 +1,80 @@
+{
+  "scene": "world/biomes/misty_swamp/map/room_42.tscn",
+  "base": "large",
+  "theme": "bai_lau",
+  "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_42.json",
+  "material": "world/biomes/misty_swamp/ground/misty_swamp_room_42_ground.tres",
+  "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_42_ground.png",
+  "out_shore": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_42_shore.png",
+  "seed": 4242,
+  "keep_clear": [
+    [
+      -2.25,
+      1.75,
+      2.5
+    ]
+  ],
+  "ponds": [],
+  "fireflies": [
+    [
+      13,
+      10
+    ],
+    [
+      -12,
+      -11
+    ],
+    [
+      2,
+      14
+    ]
+  ],
+  "flood": true,
+  "path_half_width": 1.1,
+  "hub_radius": 3.5,
+  "clearings": [
+    [
+      0,
+      0,
+      3.5
+    ],
+    [
+      -10,
+      9,
+      2.5
+    ],
+    [
+      10,
+      8,
+      2.5
+    ]
+  ],
+  "forest": {
+    "count": 20,
+    "in_water_share": 0.0,
+    "south_path_clearance": 7.0,
+    "clearing_clearance": 3.0
+  },
+  "plants": {
+    "lily_pond": 45,
+    "duckweed_pond": 40,
+    "reeds": 85,
+    "reed_spacing": 1.25,
+    "reed_water_depth": 3.0,
+    "stumps": 3,
+    "lotus": [
+      [
+        8,
+        14
+      ],
+      [
+        -9,
+        -12
+      ],
+      [
+        10,
+        -15
+      ]
+    ]
+  }
+}

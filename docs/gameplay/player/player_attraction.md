@@ -26,7 +26,7 @@ target every physics tick. The visual anchor is accounted for so different
 sprite heights arrive at the same chest position.
 
 Ordinary material and consumable pickups use `ItemPickup.common_loot_radius_meters`
-(default 5 m); Gold coins override `Attraction.attraction_radius` to 5 m in their scene.
+(default 10 m); Gold coins override `Attraction.attraction_radius` to 10 m in their scene.
 Charm, Blueprint, quest items (including Keys), notes/diaries, equipment and the
 death Gold bag retain the component's 2.4 m radius. The item predicate explicitly
 allows only materials and consumables without special reward or note behavior.

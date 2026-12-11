@@ -1,5 +1,8 @@
 # Misty Swamp foliage — đồng bộ với melaleuca
 
+**Bảng màu hiện hành:** xem [lượt đổi màu lá](misty_swamp_leaf_colors.md).
+Bảng dung lượng và màu olive dưới đây ghi lại lượt đồng bộ hình dáng trước đó.
+
 Ngày 2026-12-11. Thay 5 PNG đang được scene sử dụng trong
 `assets/sprites/biomes/misty_swamp/foliage/` bằng ảnh tạo qua **imagegen built-in**.
 Chuẩn phong cách là `melaleuca_tree_02.png` và `melaleuca_tree_04.png`:

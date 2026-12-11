@@ -54,6 +54,9 @@ directories/dtl_directory={
 "cell_thanks": "res://dialog/npcs/master_tortuga/cell_thanks.dtl",
 "cell_thanks_with_blueprint": "res://dialog/npcs/master_tortuga/cell_thanks_with_blueprint.dtl",
 "elite_crab_intro": "res://dialog/world/room_02/elite_crab_intro.dtl",
+"ember_mystery": "res://dialog/world/stone_table/ember_mystery.dtl",
+"ember_placed": "res://dialog/world/stone_table/ember_placed.dtl",
+"ember_tip": "res://dialog/world/stone_table/ember_tip.dtl",
 "farewell": "res://dialog/npcs/silas/timelines/farewell.dtl",
 "farewell_charms": "res://dialog/npcs/silas/timelines/farewell_charms.dtl",
 "farewell_curses": "res://dialog/npcs/silas/timelines/farewell_curses.dtl",
@@ -67,7 +70,13 @@ directories/dtl_directory={
 "first_meeting": "res://dialog/npcs/silas/timelines/first_meeting.dtl",
 "first_welcome_charm": "res://dialog/npcs/silas/timelines/first_welcome_charm.dtl",
 "first_welcome_charm_equip": "res://dialog/npcs/silas/timelines/first_welcome_charm_equip.dtl",
+"flora_mystery": "res://dialog/world/stone_table/flora_mystery.dtl",
+"flora_placed": "res://dialog/world/stone_table/flora_placed.dtl",
+"flora_tip": "res://dialog/world/stone_table/flora_tip.dtl",
 "forge_farewell": "res://dialog/npcs/master_tortuga/forge_farewell.dtl",
+"gale_mystery": "res://dialog/world/stone_table/gale_mystery.dtl",
+"gale_placed": "res://dialog/world/stone_table/gale_placed.dtl",
+"gale_tip": "res://dialog/world/stone_table/gale_tip.dtl",
 "greeting": "res://dialog/npcs/mushroom/timelines/greeting.dtl",
 "greeting_blade": "res://dialog/npcs/master_tortuga/greeting_blade.dtl",
 "greeting_charms": "res://dialog/npcs/silas/timelines/greeting_charms.dtl",
@@ -109,6 +118,9 @@ directories/dtl_directory={
 "silas_tent_returned": "res://dialog/world/silas_tent/silas_tent_returned.dtl",
 "tide_gate_inspect": "res://dialog/world/tide_gate/tide_gate_inspect.dtl",
 "tide_gate_inspect_with_pearls": "res://dialog/world/tide_gate/tide_gate_inspect_with_pearls.dtl",
+"tide_mystery": "res://dialog/world/stone_table/tide_mystery.dtl",
+"tide_placed": "res://dialog/world/stone_table/tide_placed.dtl",
+"tide_tip": "res://dialog/world/stone_table/tide_tip.dtl",
 "timelines/greeting": "res://dialog/npcs/silas/timelines/greeting.dtl"
 }
 layout/style_directory={}
