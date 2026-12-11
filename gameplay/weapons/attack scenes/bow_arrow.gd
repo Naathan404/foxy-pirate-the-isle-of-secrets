@@ -19,7 +19,7 @@ const STORM_PARTICLES: PackedScene = preload(
 @export_range(0.1, 10.0, 0.1) var lifetime: float = 4.0
 
 @export_group("Low Destructible Sweep")
-## Breakable props and landed crab eggs are caught from the shooter's floor up to the arrow,
+## Low props, crab eggs and grounded fireflies are caught from the floor up to the arrow,
 ## so low targets are not missed solely because of the bow's release height.
 @export_range(0.02, 1.0, 0.01, "suffix:m") var low_sweep_width: float = 0.14
 ## Reaches slightly below the shooter's feet for props sitting on a lower patch of floor.
@@ -290,7 +290,7 @@ func _sweep_arrow(destination: Vector3) -> Dictionary:
 	return {}
 
 
-## Returns {collider, position} for the nearest breakable prop or landed egg below this step.
+## Returns {collider, position} for the nearest eligible low target below this step.
 func _sweep_low_target(destination: Vector3) -> Dictionary:
 	var motion := destination - global_position
 	var height := global_position.y - _floor_height
@@ -318,7 +318,11 @@ func _sweep_low_target(destination: Vector3) -> Dictionary:
 			or not hurtbox.enabled
 			or not is_instance_valid(hurtbox.actor)
 			or hurtbox.team == context.team
-			or not (hurtbox.actor is DestructibleProp or hurtbox.actor is CrabEgg)
+			or not (
+				hurtbox.actor is DestructibleProp
+				or hurtbox.actor is CrabEgg
+				or hurtbox.actor is FireflyEnemy
+			)
 		):
 			continue
 		var along := heading.dot(hurtbox.global_position - global_position)

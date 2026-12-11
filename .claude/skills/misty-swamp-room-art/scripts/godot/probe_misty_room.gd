@@ -8,9 +8,10 @@ extends SceneTree
 ## godot --headless --path . --script <this> -- res://world/biomes/misty_swamp/map/room_XX.tscn
 
 const TEXTURE_PIXELS := 1254.0
-const GENERATED := ["Forest", "Backdrop", "WaterPlants", "SwampProps", "Fireflies"]
+const GENERATED := ["Forest", "Backdrop", "WaterPlants", "SwampProps", "Fireflies", "Accents"]
 const SKIPPED_ROOTS := ["Exits", "Environment", "General", "CameraBounds", "Foxy", "ShallowWater",
-	"RoomAtmosphere", "AmbientFog", "UI", "Camera", "MistyRoomLook", "SwampFog"]
+	"RoomAtmosphere", "AmbientFog", "UI", "Camera", "MistyRoomLook", "SwampFog",
+	"LootTrailPool", "GoldPickupPool"]
 
 
 func _initialize() -> void:

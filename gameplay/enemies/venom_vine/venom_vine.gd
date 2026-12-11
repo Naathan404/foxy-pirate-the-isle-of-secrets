@@ -37,7 +37,7 @@ const HIT_COUNTER_GLOW_BOOST := 1.65
 const HIT_GLOW_DECAY_PER_SECOND := 3.2
 const HIT_RECOIL_TILT_RADIANS := 0.16
 const BURROW_PRIORITY := 70
-const MELEE_COMBO_HIT_LIMIT := 2
+const MELEE_COMBO_HIT_LIMIT := 3
 const NORMAL_GLOW_COLOR := Color(0.55, 1.0, 0.25)
 const COUNTER_GLOW_COLOR := Color(1.0, 0.45, 0.18)
 
@@ -102,7 +102,7 @@ const COUNTER_GLOW_COLOR := Color(1.0, 0.45, 0.18)
 @export_range(0.0, 10.0, 0.1) var projectile_direct_damage_hp: float = 0.0
 @export_range(0.5, 6.0, 0.1, "suffix:m") var projectile_arc_height_meters: float = 2.4
 @export_range(0.4, 5.0, 0.05, "suffix:m") var pool_radius_meters: float = 1.05
-@export_range(0.5, 15.0, 0.1, "suffix:s") var pool_duration_seconds: float = 4.2
+@export_range(0.5, 15.0, 0.1, "suffix:s") var pool_duration_seconds: float = 3.5
 @export_range(0.1, 4.0, 0.05, "suffix:s") var pool_tick_interval_seconds: float = 0.85
 @export_range(0.0, 5.0, 0.05) var pool_tick_damage_multiplier: float = 1.0
 @export_range(1, 12, 1) var max_active_pools: int = 4

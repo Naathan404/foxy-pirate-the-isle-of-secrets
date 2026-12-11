@@ -1,0 +1,52 @@
+{
+  "scene": "world/biomes/misty_swamp/map/room_21.tscn",
+  "base": "medium",
+  "theme": "bai_bun",
+  "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_21.json",
+  "material": "world/biomes/misty_swamp/ground/misty_swamp_room_21_ground.tres",
+  "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_21_ground.png",
+  "out_shore": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_21_shore.png",
+  "seed": 2121,
+  "pond_items": [
+    "SpeedPlants/NorthwestShallowGaleBulb"
+  ],
+  "keep_clear": [
+    [
+      -2,
+      -2,
+      2.5
+    ]
+  ],
+  "ponds": [
+    [
+      -7,
+      -8,
+      1.8,
+      1.3,
+      0
+    ]
+  ],
+  "fireflies": [
+    [
+      -12,
+      -10
+    ],
+    [
+      11,
+      10
+    ]
+  ],
+  "forest": {
+    "count": 22
+  },
+  "backdrop": {
+    "count": 14
+  },
+  "clearings": [
+    [
+      0,
+      -2,
+      6
+    ]
+  ]
+}

@@ -388,8 +388,8 @@ P10 dùng hai câu thay thế nếu Foxy rời hang mà chưa nhặt Chìa Thủ
 Script `gameplay/npcs/pico/pico_misty_plants_guide.gd` gắn vào node `PicoMistyPlantsGuide`
 của `room_29.tscn`. Lần đầu Foxy vào phòng (sau loading), Pico bay tới, khóa điều khiển và
 cửa, nói về bùn (chậm hẳn, không lướt được), lấy Bông Bật Gió làm ví dụ (chém 3 nhát để tăng
-tốc và băng qua bùn như đất khô vài giây), rồi dặn Foxy tự thử các loại cây khác. Xong thì đặt
+tốc, băng qua bùn như đất khô và không bị nọc quái làm chậm vài giây), rồi dặn Foxy tự thử các loại cây khác. Xong thì đặt
 story flag `pico_misty_plants_taught`, trả điều khiển và Pico bay đi. Lời thoại: khóa
 `PICO_MISTY_PLANTS_*` / `FOXY_MISTY_PLANTS_*` trong `dialog/localization/dialogue_{en,vi}.tres`.
-Số liệu (3 nhát, 5 giây, tốc độ 1,5 lần) lấy từ `gale_bulb.gd`; đổi ở đó thì sửa lời thoại.
+Số liệu (3 nhát, 5 giây, tốc độ 1,3 lần) lấy từ `gale_bulb.gd`; đổi ở đó thì sửa lời thoại.
 

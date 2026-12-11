@@ -25,7 +25,7 @@ static var _icon_bounds: Dictionary[Texture2D, Rect2i] = {}
 ## A note pickup unlocks this entry instead of taking an inventory slot.
 @export var note: MonsterNote
 @export_range(1, 999, 1) var quantity: int = 1
-@export_range(0.2, 8.0, 0.1, "suffix:m") var common_loot_radius_meters: float = 5.0
+@export_range(0.2, 10.0, 0.1, "suffix:m") var common_loot_radius_meters: float = 10.0
 
 ## Longest visible side of every loot icon, independent of resolution and transparent padding.
 @export_range(0.5, 3.0, 0.05, "suffix:m") var icon_size_meters: float = 1.2

@@ -33,6 +33,9 @@ trang trí rời rạc rồi để người chơi luồn qua giữa các cụm.
 Các cây còn lại trong `foliage/` đã được đồng bộ theo melaleuca 02/04:
 avicennia, lumnitzera, sonneratia, đước và dương xỉ; xem
 [báo cáo ảnh, kích thước, pivot và kiểm tra](misty_swamp_foliage_refresh.md).
+Màu lá hiện tách khỏi olive vàng của tràm: mắm xanh bạc, lumnitzera tím mận trầm,
+bần xanh ngọc, đước xanh lam lục trầm và dương xỉ xanh rêu lạnh; xem
+[bảng màu lá hiện hành](misty_swamp_leaf_colors.md). Nét vẽ vẫn đồng bộ với tràm.
 Đước hiện dùng ảnh 768×1152, `pixel_size` 0,0033333333 và `offset.y` 556,5
 để giữ khung hiển thị sau khi giảm độ phân giải; bộ melaleuca không thay đổi.
 

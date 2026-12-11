@@ -20,7 +20,7 @@ func _physics_process(delta: float) -> void:
 	_remaining = maxf(_remaining - delta, 0.0)
 	if _remaining <= 0.0 and not is_charged():
 		_accumulated_damage = 0.0
-		_status.text = "Đánh để dồn lực"
+		_status.text = tr("Hit to build power")
 
 
 func is_charged() -> bool:
@@ -38,6 +38,6 @@ func receive_damage(damage: DamageContext) -> float:
 		if is_charged():
 			_remaining = 0.0
 			_show_completion(COMPLETION_COLOR)
-			_status.text = "Đã dồn lực"
+			_status.text = tr("Power built")
 			charged.emit()
 	return _confirm_gimmick_hit(damage)

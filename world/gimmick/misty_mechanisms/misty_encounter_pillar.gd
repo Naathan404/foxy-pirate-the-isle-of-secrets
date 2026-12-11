@@ -58,5 +58,7 @@ func _on_enemy_died() -> void:
 func _refresh_status() -> void:
 	_set_art_active(_enemies_remaining > 0)
 	_status.text = (
-		"Còn %d quái" % _enemies_remaining if _enemies_remaining > 0 else "Chém để gọi quái"
+		tr("%d enemies left") % _enemies_remaining
+		if _enemies_remaining > 0
+		else tr("Strike to call enemies")
 	)

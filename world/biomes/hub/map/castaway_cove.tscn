@@ -128,6 +128,7 @@ size = Vector3(4, 3, 1)
 
 [node name="castaway_cove" unique_id=1002311401 instance=ExtResource("hub_room")]
 safe_room = true
+prewarm_whole_room = true
 destructible_drop_chance_cap = 0.03
 open_exits = 10
 right_destination_scene = "res://world/biomes/coral_valley/map/room_00.tscn"

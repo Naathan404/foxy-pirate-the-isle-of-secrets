@@ -70,7 +70,7 @@ func _refresh_progress() -> void:
 		done += int(is_instance_valid(pillar) and pillar.is_charged())
 	for pillar: MistyGuardianPillar in guardian_pillars:
 		done += int(is_instance_valid(pillar) and pillar.has_completed_defense())
-	_status.text = "Đồng bộ %d/%d" % [done, total]
+	_status.text = tr("Synced %d/%d") % [done, total]
 	if total > 0 and done == total:
 		_finish()
 
@@ -80,7 +80,7 @@ func _finish(flash: bool = true) -> void:
 		return
 	_completed = true
 	_show_completion(COMPLETION_COLOR, flash)
-	_status.text = "Đã đồng bộ"
+	_status.text = tr("Synced")
 	if not flash:
 		for pillar: MistySustainPillar in sustain_pillars:
 			if is_instance_valid(pillar):

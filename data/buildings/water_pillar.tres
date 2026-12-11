@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" uid="uid://ctgfs8oma6tdq" path="res://gameplay/inventory/base_item.gd" id="base_item"]
 [ext_resource type="Script" uid="uid://m5exxsub7qum" path="res://gameplay/buildings/building_definition.gd" id="building"]
-[ext_resource type="Resource" path="res://data/items/materials/fiber.tres" id="fiber"]
 [ext_resource type="Resource" uid="uid://os3iull80808" path="res://data/items/materials/coconut.tres" id="coconut"]
 [ext_resource type="Resource" uid="uid://ngxkp0j5jl2b" path="res://data/items/materials/coral.tres" id="coral"]
+[ext_resource type="Resource" path="res://data/items/materials/fiber.tres" id="fiber"]
 [ext_resource type="Resource" path="res://data/items/materials/pebble.tres" id="pebble"]
 [ext_resource type="Resource" uid="uid://b6yc1p7wcjts" path="res://data/items/materials/wood_log.tres" id="wood_log"]
 
