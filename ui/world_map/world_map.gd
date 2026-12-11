@@ -116,8 +116,20 @@ func is_open() -> bool:
 	return _phase != Phase.CLOSED
 
 
+## Refreshes chart visibility after editor tools change the session's map override.
+func refresh_progress() -> void:
+	var manager := get_node("/root/GameManager")
+	_canvas.show_progress(manager.map_progress, _unlocked_biomes(manager))
+	if _phase == Phase.WORLD:
+		if _waystone_mode:
+			_show_waystone_status(_canvas.waystone_focus)
+		else:
+			_show_world_header()
+
+
 func open_for_waystones(
-	waystones: Array[BuildingDefinition], routes: Array[BuildingDefinition],
+	waystones: Array[BuildingDefinition],
+	routes: Array[BuildingDefinition],
 	origin: BuildingDefinition
 ) -> void:
 	_waystone_mode = true
@@ -274,7 +286,7 @@ func _open(restore_last_view: bool = true) -> bool:
 	_previous_mouse_mode = Input.mouse_mode
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_objective_note.refresh()
-	_canvas.show_progress(manager.map_progress, _unlocked_biomes(manager))
+	refresh_progress()
 	_canvas.focused_index = _initial_focus()
 	var remembered_index := WorldMapCanvas.NO_BIOME
 	if restore_last_view and not manager.last_world_map_biome_id.is_empty():
@@ -481,7 +493,9 @@ func _unlocked_biomes(manager: Node) -> Dictionary[StringName, bool]:
 	var unlocked: Dictionary[StringName, bool] = {}
 	for biome: BiomeMapData in _canvas.world_map.biomes:
 		unlocked[biome.biome_id] = (
-			biome.unlock_flag.is_empty() or manager.has_story_flag(biome.unlock_flag)
+			(OS.is_debug_build() and manager.map_progress.debug_all_rooms_revealed)
+			or biome.unlock_flag.is_empty()
+			or manager.has_story_flag(biome.unlock_flag)
 		)
 	return unlocked
 

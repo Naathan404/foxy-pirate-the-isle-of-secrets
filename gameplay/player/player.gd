@@ -1011,6 +1011,9 @@ func _get_move_speed() -> float:
 
 
 func _get_status_move_speed_multiplier() -> float:
+	# Wind Surge shrugs off every enemy slow; poison damage and the other effects still apply.
+	if has_speed_boost():
+		return 1.0
 	var mult := 1.0
 	if is_poisoned():
 		mult = minf(mult, poison_move_speed_multiplier)

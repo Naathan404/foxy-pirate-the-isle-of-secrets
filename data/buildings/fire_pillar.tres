@@ -1,22 +1,22 @@
-[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3 uid="uid://clty75pjdhfi0"]
 
-[ext_resource type="Script" path="res://gameplay/buildings/building_definition.gd" id="building"]
-[ext_resource type="Script" path="res://gameplay/inventory/base_item.gd" id="base_item"]
-[ext_resource type="Resource" path="res://data/items/materials/black_volcanic_soil.tres" id="black_volcanic_soil"]
-[ext_resource type="Resource" path="res://data/items/materials/curse_stone.tres" id="curse_stone"]
-[ext_resource type="Resource" path="res://data/items/materials/hard_stone.tres" id="hard_stone"]
+[ext_resource type="Script" uid="uid://ctgfs8oma6tdq" path="res://gameplay/inventory/base_item.gd" id="base_item"]
+[ext_resource type="Resource" uid="uid://7fidgq5qktgt" path="res://data/items/materials/black_volcanic_soil.tres" id="black_volcanic_soil"]
+[ext_resource type="Script" uid="uid://m5exxsub7qum" path="res://gameplay/buildings/building_definition.gd" id="building"]
+[ext_resource type="Resource" uid="uid://cwsiey2oila6t" path="res://data/items/materials/curse_stone.tres" id="curse_stone"]
+[ext_resource type="Resource" uid="uid://bsy5osltvxael" path="res://data/items/materials/hard_stone.tres" id="hard_stone"]
 [ext_resource type="Resource" path="res://data/items/materials/pebble.tres" id="pebble"]
-[ext_resource type="Resource" path="res://data/items/materials/red_volcanic_soil.tres" id="red_volcanic_soil"]
+[ext_resource type="Resource" uid="uid://drubq7hdupci8" path="res://data/items/materials/red_volcanic_soil.tres" id="red_volcanic_soil"]
 
 [resource]
 script = ExtResource("building")
 flag = &"built.fire_pillar"
 title = "Ember Pillar"
 benefit = "Opens the northern route to the Smithy Mountain checkpoint."
-map_chain = true
 materials = Dictionary[ExtResource("base_item"), int]({
 ExtResource("curse_stone"): 5
 })
+map_chain = true
 map_materials = Dictionary[ExtResource("base_item"), int]({
 ExtResource("red_volcanic_soil"): 10,
 ExtResource("black_volcanic_soil"): 10,

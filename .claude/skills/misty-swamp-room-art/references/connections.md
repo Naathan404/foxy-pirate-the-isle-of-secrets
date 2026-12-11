@@ -85,12 +85,26 @@ Không truyền số phòng thì script kiểm cả 45 phòng. Sau đó, nếu c
 ## 2. Raid chặn đá bị động (kiểu Coral Valley)
 
 Foxy đi vào sâu trong phòng thì cổng đá trồi lên ở mọi cửa, quái trồi từ đất theo đợt. Dọn hết
-đợt cuối thì đá chìm xuống, cửa mở và rương rơi xuống. Khác với Raid gọi bằng trụ (21, 24–27
-hiện tại), kiểu này không cần chém gì để bắt đầu.
+đợt cuối thì đá chìm xuống, cửa mở và rương rơi xuống. Khác với Raid gọi bằng trụ (26, 27),
+kiểu này không cần chém gì để bắt đầu. Hiện chưa phòng Misty nào dùng kiểu bị động: 21, 24, 25
+dùng kiểu trụ có cổng đá (mục 2b), số đo cổng ở dưới vẫn áp dụng.
 
 Phòng nào dùng kiểu nào là quyết định của bảng layout (cột Loại và mục "Cơ chế của năm phòng
 Raid"). Nếu người dùng muốn đổi một phòng Raid trụ sang Raid bị động, sửa luôn dòng đó trong
 tài liệu.
+
+### 2b. Trụ gọi Raid có cổng đá (21, 24, 25)
+
+Vừa vào phòng, mọi cửa trừ cửa Foxy đi qua đã bị đá chặn. Chém trụ thì cửa đó đóng nốt; dọn
+xong thì mở hết, và các lần vào sau không chặn nữa.
+
+- `Stage.manual_activation = true`, không có `EntryArea`; trụ là `misty_sync_pillar.tscn` đổi
+  script sang `misty_raid_pillar.gd`, gán `stage`.
+- Cổng đá đặt như bên dưới và gán đủ vào `Raid/Reward.gates`.
+- Thêm `Raid/EntrySeal` (`world/gimmick/raid/raid_entry_seal.gd`): gán `lockdown` và cổng theo
+  hướng (`up_gate`, `right_gate`, `down_gate`, `left_gate`). Cửa vào được nhận qua
+  `GameManager.arrival_trigger_id`; tải save hoặc hồi sinh thì không chặn trước cửa nào.
+- Phòng có `DenseFogZone`: đặt `fog_reveal_radius_meters` cho trụ để người chơi tìm ra.
 
 ### Dựng
 
@@ -125,7 +139,7 @@ Coral `room_16`/`room_18`. Các điểm riêng của Misty:
 
 ### Kiểm tra
 
-- `check_raid.gd` chạy được với Raid bị động. Nó kiểm cổng trồi và chìm, khóa và mở cửa,
+- `check_raid.gd` chạy được với Raid bị động và Raid gọi bằng trụ. Nó kiểm cổng trồi và chìm, khóa và mở cửa,
   rương, và stage không tự bắt đầu khi Foxy xuất hiện ở cửa.
 - `check_misty_placement.gd` để kiểm quái và gimmick còn lại.
 - `check_connections.py` để chắc cửa vẫn đúng.
@@ -146,6 +160,19 @@ Chỉ dùng cho phòng đặc biệt, để thẻ còn có giá trị: Secret (v
 mở đầu vùng, hoặc phòng có cảnh quan riêng. Phòng trung gian và Mobs thường không có. Nếu
 layout không ghi phòng nào có thẻ, đề xuất danh sách cho người dùng duyệt trước khi thêm hàng
 loạt.
+
+### 2b. Trụ gọi Raid có cổng đá (21, 24, 25)
+
+Vừa vào phòng, mọi cửa trừ cửa Foxy đi qua đã bị đá chặn. Chém trụ thì cửa đó đóng nốt; dọn
+xong thì mở hết, và các lần vào sau không chặn nữa.
+
+- `Stage.manual_activation = true`, không có `EntryArea`; trụ là `misty_sync_pillar.tscn` đổi
+  script sang `misty_raid_pillar.gd`, gán `stage`.
+- Cổng đá đặt như bên dưới và gán đủ vào `Raid/Reward.gates`.
+- Thêm `Raid/EntrySeal` (`world/gimmick/raid/raid_entry_seal.gd`): gán `lockdown` và cổng theo
+  hướng (`up_gate`, `right_gate`, `down_gate`, `left_gate`). Cửa vào được nhận qua
+  `GameManager.arrival_trigger_id`; tải save hoặc hồi sinh thì không chặn trước cửa nào.
+- Phòng có `DenseFogZone`: đặt `fog_reveal_radius_meters` cho trụ để người chơi tìm ra.
 
 ### Dựng
 

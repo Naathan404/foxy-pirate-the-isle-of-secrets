@@ -220,3 +220,13 @@ Khi đang ở phòng có marker Silas/checkpoint, ghim Foxy đậu lên mép tr�
   tiến trình bản đồ và cờ cốt truyện.
 - `scene_exit_catalog.gd` thêm `get_room_destinations()` và `get_room_role()`.
 - `gameplay/player/foxy.tscn` thêm instance `WorldMap` (layer 28).
+
+## Debug: mở toàn bộ bản đồ
+
+Khi chạy bằng Godot Editor, nhấn F2 → **Dịch chuyển phòng** →
+**Debug: Mở toàn bộ bản đồ**, rồi nhấn M để xem. Nếu bản đồ đang mở, nó cập nhật ngay.
+Mọi khu vực và phòng (kể cả phòng ẩn) đều hiển thị. Chế độ này chỉ mở phần xem
+bản đồ, không cấp cờ cốt truyện hoặc mở cửa gameplay. Hiệu lực giữ khi chuyển
+phòng, kết thúc khi tạo game mới hoặc nạp save; không ghi vào danh sách phòng
+đã khám phá trong save. Công cụ F2 bị loại khỏi mọi bản export, kể cả debug export.
+`WorldMap.refresh_progress()` cập nhật dữ liệu hiển thị khi công cụ thay đổi trạng thái.

@@ -51,6 +51,7 @@ BOARDWALK_BELOW_SURFACE = 0.024  # the boardwalk lies under the ground picture, 
 # bank ring runs about POND_BANK_REACH_METERS past it. Ponds are shrunk until all of that
 # fits, so a path, a clearing or the island edge never cuts a pond off in a straight line.
 POND_NOISE = 0.45  # edge wobble of the pond field (field units)
+FLOOD_SHORE_WOBBLE_METERS = 3.2
 POND_NOISE_REACH = 1.0 + POND_NOISE / 2
 POND_MAX_SHIFT_METERS = 4.0
 POND_BANK_REACH_METERS = 0.6
@@ -169,8 +170,15 @@ def prepare(layout):
 			where = item["path"]
 			if "@" in where or where.startswith(("LootTrailPool", "GoldPickupPool")):
 				continue
+			# `pond_items`: content the layout wants standing in a pond (a gale bulb in
+			# shallow water), so ponds may cover it; trees still avoid it via `keep_clear`.
+			if where in layout.get("pond_items", []):
+				layout.setdefault("pond_item_points", []).append(item["xz"])
+				continue
+			# Raid gates rise across the boardwalk end: no tree, stump or reed on the rocks.
 			radius = 2.2 if where.startswith("Harvestables") else 2.0 if where.startswith(
-				"RoomEnemies") else 2.5 if "Pillar" in where else 1.8
+				"RoomEnemies") else 2.8 if where.startswith("RaidGate") else 2.5 if (
+				"Pillar" in where) else 1.8
 			keep.append([item["xz"][0], item["xz"][1], radius])
 		layout["mud"] = [[x, z, r] for x, z, r, _ in probe["mud_circles_x_z_r"]]
 		layout["open_exits"] = [e["position"] for e in probe["exits"]
@@ -304,18 +312,25 @@ class Room:
 			layout["exits"].append(entry.tolist())
 		layout.setdefault("clearings", [[hub[0], hub[1], layout.get("hub_radius", 4.4)]])
 
-	def _pond_clear(self, x, z):
+	def _pond_clear(self, x, z, touch_mud=False):
 		"""True when a pond pixel at (x, z) would not be cut by the island edge, a path, a
-		clearing or a keep-clear spot (same limits as the clipping in _pond_field)."""
+		clearing or a keep-clear spot (same limits as the clipping in _pond_field). A pond
+		holding a `pond_items` point may touch mud: the MudZone decal draws over its edge."""
 		if self.sample(self.inside_m, x, z) < 1.6 + POND_BANK_REACH_METERS:
 			return False
 		if self.sample(self.path_m, x, z) < self.layout["path_half_width"] + 1.6:
 			return False
 		if self.sample(self.clearing_m, x, z) < 1.4:
 			return False
-		return not near_keep_clear(self.layout, x, z, 0.8) and not near_mud(self.layout, x, z, 0.8)
+		if near_keep_clear(self.layout, x, z, 0.8):
+			return False
+		return touch_mud or not near_mud(self.layout, x, z, 0.8)
 
 	def _pond_fits(self, cx, cz, rx, rz, theta):
+		touch_mud = any(
+			((px - cx) * math.cos(theta) + (pz - cz) * math.sin(theta)) ** 2 / rx ** 2
+			+ (-(px - cx) * math.sin(theta) + (pz - cz) * math.cos(theta)) ** 2 / rz ** 2 < 0.5
+			for px, pz in self.layout.get("pond_item_points", []))
 		for ring in (0.0, 0.5, 1.0, POND_NOISE_REACH):
 			for t in np.linspace(0.0, 2 * math.pi, 48 if ring else 1, endpoint=False):
 				u, v = math.cos(t) * rx * ring, math.sin(t) * rz * ring
@@ -324,7 +339,7 @@ class Room:
 					v += math.sin(t) * POND_BANK_REACH_METERS
 				x = cx + u * math.cos(theta) - v * math.sin(theta)
 				z = cz + u * math.sin(theta) + v * math.cos(theta)
-				if not self._pond_clear(x, z):
+				if not self._pond_clear(x, z, touch_mud):
 					return False
 		return True
 
@@ -353,7 +368,9 @@ class Room:
 
 	def _pond_field(self):
 		world_x, world_z = world_grid(TEXTURE_PIXELS)
-		field = np.full(world_x.shape, -1.0, dtype=np.float32)
+		# `flood`: the whole island starts under water and only the clipping below leaves land.
+		flood = self.layout.get("flood", False)
+		field = np.full(world_x.shape, 1.0 if flood else -1.0, dtype=np.float32)
 		for cx, cz, rx, rz, angle in self.ponds:
 			theta = math.radians(angle)
 			dx, dz = world_x - cx, world_z - cz
@@ -366,13 +383,24 @@ class Room:
 			lobe = POND_LOBE_MIN + (1.0 - POND_LOBE_MIN) * (wave + 1.0) / 2.0
 			np.maximum(field, 1.0 - np.sqrt(u * u + v * v) / lobe, out=field)
 		field += (fbm(TEXTURE_PIXELS, 5, 3, self.rng) - 0.5) * POND_NOISE
+		# A flood's shoreline is all clipping, so wobble the distances or it reads as ruled lines
+		# and circles. Own random stream: other rooms keep their scenery.
+		wobble = 0.0
+		if flood:
+			noise = fbm(TEXTURE_PIXELS, 14, 3, np.random.default_rng(self.layout["seed"] + 31))
+			wobble = (noise - 0.5) * FLOOD_SHORE_WOBBLE_METERS
 		half = self.layout["path_half_width"]
-		field -= 5.0 * np.clip((half + 1.6 - self.path_m) / 1.2, 0, 1)
-		field -= 5.0 * np.clip((1.4 - self.clearing_m) / 1.2, 0, 1)
+		field -= 5.0 * np.clip((half + 1.6 - self.path_m - wobble) / 1.2, 0, 1)
+		field -= 5.0 * np.clip((1.4 - self.clearing_m - wobble) / 1.2, 0, 1)
 		field -= 5.0 * np.clip((1.6 - self.inside_m) / 1.0, 0, 1)
 		for x, z, radius in self.layout.get("keep_clear", []):
 			distance = np.sqrt((world_x - x) ** 2 + (world_z - z) ** 2)
-			field -= 5.0 * np.clip((radius + 0.8 - distance) / 1.0, 0, 1)
+			field -= 5.0 * np.clip((radius + 0.8 - distance - wobble) / 1.0, 0, 1)
+		if flood:
+			# Fitted ponds already stay off the mud; a flood has to be cut back from it.
+			for x, z, radius in self.layout.get("mud", []):
+				distance = np.sqrt((world_x - x) ** 2 + (world_z - z) ** 2)
+				field -= 5.0 * np.clip((radius + 0.8 - distance - wobble) / 1.0, 0, 1)
 		return field
 
 	@staticmethod
@@ -562,13 +590,13 @@ def place_scenery(room):
 		if inside < 1.2:
 			return False
 		if room.in_pond(x, z):
-			return 0.4 <= room.pond_m(x, z) <= 1.3
+			return 0.4 <= room.pond_m(x, z) <= plants.get("reed_water_depth", 1.3)
 		bank = -1.1 <= room.pond_m(x, z) <= -0.5
 		shore = inside <= 2.2
 		return bank or shore
 
 	reeds = [(x, z, float(rng.uniform(0.85, 1.2)), room.in_pond(x, z)) for x, z in scatter(
-		room, plants["reeds"], reeds_ok, 2.4, existing=occupied)]
+		room, plants["reeds"], reeds_ok, plants.get("reed_spacing", 2.4), existing=occupied)]
 	occupied += [(x, z, 0.8) for x, z, *_ in reeds]
 
 	def stump_ok(x, z):

@@ -41,7 +41,7 @@ func confirm_activation(flash: bool = true) -> void:
 		return
 	_activation_confirmed = true
 	_remaining = 0.0
-	_status.text = "Đã kích hoạt"
+	_status.text = tr("Activated")
 	_show_completion(COMPLETION_COLOR, flash)
 
 
@@ -69,5 +69,7 @@ func receive_damage(damage: DamageContext) -> float:
 
 func _show_inactive_status() -> void:
 	_status.text = (
-		"Đánh để duy trì" if required_weapon == null else "Bắn bằng %s" % required_weapon.display_name
+		tr("Hit to light it")
+		if required_weapon == null
+		else tr("Shoot it with the %s") % tr(required_weapon.display_name)
 	)

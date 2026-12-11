@@ -20,6 +20,13 @@ func setup(player: Player) -> void:
 	var title := Label.new()
 	title.text = "DEBUG_ROOM_TRAVEL"
 	add_child(title)
+	var reveal_map := Button.new()
+	reveal_map.name = "RevealWorldMap"
+	reveal_map.text = "DEBUG_REVEAL_WORLD_MAP"
+	reveal_map.tooltip_text = "DEBUG_REVEAL_WORLD_MAP_HINT"
+	reveal_map.custom_minimum_size.y = INPUT_HEIGHT
+	reveal_map.pressed.connect(_reveal_world_map)
+	add_child(reveal_map)
 	_biomes = _make_picker()
 	_biomes.item_selected.connect(_populate_rooms.unbind(1))
 	_rooms = _make_picker()
@@ -113,6 +120,18 @@ func _can_travel() -> bool:
 		and not player.dead
 		and get_tree().current_scene.scene_file_path != _room_data[_rooms.selected].scene_path
 	)
+
+
+func _reveal_world_map() -> void:
+	if not OS.has_feature("editor") or not OS.is_debug_build():
+		return
+	var manager := get_node("/root/GameManager")
+	manager.map_progress.debug_all_rooms_revealed = true
+	var player := manager.player as Player
+	if is_instance_valid(player):
+		var map := player.get_node_or_null("WorldMap") as WorldMap
+		if is_instance_valid(map):
+			map.refresh_progress()
 
 
 func _travel() -> void:

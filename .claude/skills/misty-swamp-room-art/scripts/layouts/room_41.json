@@ -1,0 +1,57 @@
+{
+  "scene": "world/biomes/misty_swamp/map/room_41.tscn",
+  "base": "large",
+  "theme": "bai_lau",
+  "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_41.json",
+  "material": "world/biomes/misty_swamp/ground/misty_swamp_room_41_ground.tres",
+  "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_41_ground.png",
+  "out_shore": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_41_shore.png",
+  "seed": 4141,
+  "keep_clear": [
+    [
+      0,
+      11,
+      2.5
+    ]
+  ],
+  "ponds": [
+    [
+      -12,
+      -12,
+      3.5,
+      2.3,
+      0
+    ],
+    [
+      -13,
+      9,
+      3,
+      2,
+      0
+    ],
+    [
+      12,
+      13,
+      3.5,
+      2.2,
+      0
+    ],
+    [
+      13,
+      -12,
+      3,
+      2,
+      10
+    ]
+  ],
+  "fireflies": [
+    [
+      -12,
+      -10
+    ],
+    [
+      12,
+      14
+    ]
+  ]
+}

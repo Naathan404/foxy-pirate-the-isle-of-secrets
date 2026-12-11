@@ -11,6 +11,8 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/swamp_fern.tscn" id="harvest_fern"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/stone.tscn" id="harvest_stone"]
 
+[ext_resource type="PackedScene" path="res://world/gimmick/swamp_flora/gale_bulb.tscn" id="gale_bulb"]
+
 [node name="room_33" instance=ExtResource("1_base")]
 editor_description = "33 — Ngã Ba Bùn Nâu | Trung gian"
 open_exits = 7
@@ -268,5 +270,23 @@ position = Vector3(0.5, 0.3, 5)
 
 [node name="Stone02" parent="Harvestables" instance=ExtResource("harvest_stone")]
 position = Vector3(16, 0.3, 3.5)
+
+[node name="SpeedPlants" type="Node3D" parent="."]
+editor_description = "Gale Bulbs on dry ground before the mud, one per door."
+
+[node name="SouthGaleBulb" parent="SpeedPlants" instance=ExtResource("gale_bulb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.2941122, 8)
+speed_boost_duration_seconds = 6.0
+respawn_seconds = 12.0
+
+[node name="NorthGaleBulb" parent="SpeedPlants" instance=ExtResource("gale_bulb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.2941122, -6)
+speed_boost_duration_seconds = 6.0
+respawn_seconds = 12.0
+
+[node name="EastGaleBulb" parent="SpeedPlants" instance=ExtResource("gale_bulb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0.2941122, -2)
+speed_boost_duration_seconds = 6.0
+respawn_seconds = 12.0
 
 [editable path="Environment/BaseGround"]
