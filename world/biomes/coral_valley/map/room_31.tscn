@@ -191,10 +191,22 @@ anchor = 1
 offset_meters = Vector2(5, -6)
 delay_seconds = 0.6
 
+[sub_resource type="Resource" id="West_0_Extra1"]
+script = ExtResource("ns")
+scene = ExtResource("new_c")
+offset_meters = Vector2(-6, 0)
+delay_seconds = 0.55
+
+[sub_resource type="Resource" id="West_0_Extra2"]
+script = ExtResource("ns")
+scene = ExtResource("new_c")
+offset_meters = Vector2(5, 5)
+delay_seconds = 0.7
+
 [sub_resource type="Resource" id="West_0"]
 script = ExtResource("nw")
 intent = "Drowned shore: the ebbing north tide leaves three shells on the wet sand while single rings start falling."
-spawns = Array[ExtResource("ns")]([SubResource("West_0_0"), SubResource("West_0_1"), SubResource("West_0_2")])
+spawns = Array[ExtResource("ns")]([SubResource("West_0_0"), SubResource("West_0_1"), SubResource("West_0_2"), SubResource("West_0_Extra1"), SubResource("West_0_Extra2")])
 arrives_on_ebb = true
 enemies_left_to_start = 1
 
@@ -222,15 +234,28 @@ anchor = 1
 offset_meters = Vector2(-9, 9)
 delay_seconds = 1.0
 
+[sub_resource type="Resource" id="West_1_Extra1"]
+script = ExtResource("ns")
+scene = ExtResource("new_c")
+offset_meters = Vector2(0, 6)
+delay_seconds = 0.55
+
+[sub_resource type="Resource" id="West_1_Extra2"]
+script = ExtResource("ns")
+scene = ExtResource("new_c")
+offset_meters = Vector2(-5, -5)
+delay_seconds = 0.7
+
 [sub_resource type="Resource" id="West_1"]
 script = ExtResource("nw")
 intent = "Bone ring: three skeletons surround Foxy and a gunner covers the south-west; rings now fall in pairs, so the ring of skeletons is also a ring of hazards to drag them through."
-spawns = Array[ExtResource("ns")]([SubResource("West_1_0"), SubResource("West_1_1"), SubResource("West_1_2"), SubResource("West_1_3")])
-enemies_left_to_start = 1
+spawns = Array[ExtResource("ns")]([SubResource("West_1_0"), SubResource("West_1_1"), SubResource("West_1_2"), SubResource("West_1_3"), SubResource("West_1_Extra1"), SubResource("West_1_Extra2")])
+enemies_left_to_start = 2
 
 [sub_resource type="Resource" id="West_2_0"]
 script = ExtResource("ns")
 scene = ExtResource("new_C")
+is_elite = true
 anchor = 1
 offset_meters = Vector2(1.6, 3.6)
 
@@ -443,7 +468,7 @@ shape = SubResource("WestEntryArea")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.55)
 script = ExtResource("ground_spawner")
 spawn_extents_meters = Vector2(24, 28)
-telegraph_seconds = 0.85
+telegraph_seconds = 0.7
 wake_sleeping_enemies = true
 spawn_effect_scene = ExtResource("burst_effect")
 spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")

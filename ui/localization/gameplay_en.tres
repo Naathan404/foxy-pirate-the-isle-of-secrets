@@ -2,6 +2,12 @@
 
 [resource]
 messages = {
+[&"", &"CHARM_GIFT_SKULL_PLAYSTYLE"]: [&"Normal attacks"],
+[&"", &"CHARM_GIFT_MOMENTUM_PLAYSTYLE"]: [&"Dash attacks"],
+[&"", &"CHARM_GIFT_SHADOW_PLAYSTYLE"]: [&"Area damage"],
+[&"", &"CHARM_GIFT_SKULL_SUMMARY"]: [&"Keep landing normal attacks to stun an enemy."],
+[&"", &"CHARM_GIFT_MOMENTUM_SUMMARY"]: [&"Dash, then land a stronger normal attack."],
+[&"", &"CHARM_GIFT_SHADOW_SUMMARY"]: [&"Dash away and leave a blast behind."],
 [&"", &"BUFF_REFRESH_HINT"]: [&"Drink again to refresh the duration."],
 [&"", &"CROAK_COST_BUY"]: [&"Price per bottle"],
 [&"", &"CROAK_ACTION_BUY"]: [&"Buy"],

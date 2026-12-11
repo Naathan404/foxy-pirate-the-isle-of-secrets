@@ -197,10 +197,22 @@ anchor = 1
 offset_meters = Vector2(-6, -9)
 delay_seconds = 0.6
 
+[sub_resource type="Resource" id="DockAmbush_0_Extra1"]
+script = ExtResource("ns")
+scene = ExtResource("new_c")
+offset_meters = Vector2(-6, 0)
+delay_seconds = 0.55
+
+[sub_resource type="Resource" id="DockAmbush_0_Extra2"]
+script = ExtResource("ns")
+scene = ExtResource("new_c")
+offset_meters = Vector2(5, 5)
+delay_seconds = 0.7
+
 [sub_resource type="Resource" id="DockAmbush_0"]
 script = ExtResource("nw")
 intent = "Left-bank defenders pressure the lever while the platforms align."
-spawns = Array[ExtResource("ns")]([SubResource("DockAmbush_0_0"), SubResource("DockAmbush_0_1"), SubResource("DockAmbush_0_2")])
+spawns = Array[ExtResource("ns")]([SubResource("DockAmbush_0_0"), SubResource("DockAmbush_0_1"), SubResource("DockAmbush_0_2"), SubResource("DockAmbush_0_Extra1"), SubResource("DockAmbush_0_Extra2")])
 
 [sub_resource type="BoxShape3D" id="DockAmbushArea"]
 size = Vector3(13, 5, 20)
@@ -477,7 +489,7 @@ locks_room = false
 activation_area = NodePath("EntryArea")
 spawner = NodePath("../Spawner")
 waves = Array[ExtResource("nw")]([SubResource("DockAmbush_0")])
-wave_pause_seconds = 0.6
+wave_pause_seconds = 0.5
 
 [node name="EntryArea" type="Area3D" parent="DockAmbush/Stage" index="0" unique_id=1663974885]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.5, 1)
@@ -491,7 +503,7 @@ shape = SubResource("DockAmbushArea")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.252, 1)
 script = ExtResource("nsp")
 spawn_extents_meters = Vector2(15, 22)
-telegraph_seconds = 0.85
+telegraph_seconds = 0.7
 wake_sleeping_enemies = true
 spawn_effect_scene = ExtResource("nburst")
 spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")
