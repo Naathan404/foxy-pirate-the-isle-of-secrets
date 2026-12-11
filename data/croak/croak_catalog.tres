@@ -21,6 +21,64 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/items/potions/Stamina_Potion.png" id="r18"]
 [ext_resource type="Texture2D" path="res://assets/sprites/items/potions/Dual_Essence_Potion.png" id="r19"]
 
+[ext_resource type="Texture2D" path="res://assets/ui/croak_shop/upgrade_speed.png" id="r20"]
+[ext_resource type="Texture2D" path="res://assets/ui/croak_shop/carry_healing.png" id="r21"]
+[ext_resource type="Texture2D" path="res://assets/ui/croak_shop/carry_stamina.png" id="r22"]
+[ext_resource type="Texture2D" path="res://assets/ui/croak_shop/carry_dual.png" id="r23"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/croak_shop/upgrade_potency.png" id="r24"]
+[ext_resource type="Texture2D" path="res://assets/ui/croak_shop/upgrade_recovery.png" id="r25"]
+
+[ext_resource type="Resource" path="res://data/items/consumables/ironskin_small.tres" id="r30"]
+[ext_resource type="Resource" path="res://data/items/consumables/ironskin_large.tres" id="r31"]
+[ext_resource type="Resource" path="res://data/items/consumables/haste_small.tres" id="r32"]
+[ext_resource type="Resource" path="res://data/items/consumables/haste_large.tres" id="r33"]
+
+[ext_resource type="Resource" path="res://data/items/consumables/frugality.tres" id="r34"]
+[ext_resource type="Resource" path="res://data/items/consumables/rejuvenation.tres" id="r35"]
+
+[sub_resource type="Resource" id="buy_frugality"]
+script = ExtResource("r1")
+id = &"buy_frugality"
+potion = ExtResource("r34")
+gold_cost = 30
+purchase_only = true
+
+[sub_resource type="Resource" id="buy_rejuvenation"]
+script = ExtResource("r1")
+id = &"buy_rejuvenation"
+potion = ExtResource("r35")
+gold_cost = 40
+purchase_only = true
+
+[sub_resource type="Resource" id="buy_ironskin_small"]
+script = ExtResource("r1")
+id = &"buy_ironskin_small"
+potion = ExtResource("r30")
+gold_cost = 25
+purchase_only = true
+
+[sub_resource type="Resource" id="buy_ironskin_large"]
+script = ExtResource("r1")
+id = &"buy_ironskin_large"
+potion = ExtResource("r31")
+gold_cost = 45
+purchase_only = true
+
+[sub_resource type="Resource" id="buy_haste_small"]
+script = ExtResource("r1")
+id = &"buy_haste_small"
+potion = ExtResource("r32")
+gold_cost = 20
+purchase_only = true
+
+[sub_resource type="Resource" id="buy_haste_large"]
+script = ExtResource("r1")
+id = &"buy_haste_large"
+potion = ExtResource("r33")
+gold_cost = 35
+purchase_only = true
+
 [sub_resource type="Resource" id="small_healing"]
 script = ExtResource("r1")
 id = &"small_healing"
@@ -115,17 +173,6 @@ ExtResource("r11"): 5,
 ExtResource("r14"): 3
 })
 
-[sub_resource type="Resource" id="max_hp"]
-script = ExtResource("r2")
-id = &"max_hp"
-kind = 0
-potion_kind = 0
-amount = 1
-title = "Vitality Stew"
-effect = "+%d max HP"
-icon = ExtResource("r15")
-steps = Array[ExtResource("r3")]([SubResource("max_hp_1"), SubResource("max_hp_2"), SubResource("max_hp_3"), SubResource("max_hp_4")])
-
 [sub_resource type="Resource" id="max_sp_1"]
 script = ExtResource("r3")
 gold_cost = 40
@@ -161,17 +208,6 @@ ExtResource("r11"): 5,
 ExtResource("r14"): 3
 })
 
-[sub_resource type="Resource" id="max_sp"]
-script = ExtResource("r2")
-id = &"max_sp"
-kind = 1
-potion_kind = 0
-amount = 25
-title = "Windrunner Broth"
-effect = "+%d max stamina"
-icon = ExtResource("r16")
-steps = Array[ExtResource("r3")]([SubResource("max_sp_1"), SubResource("max_sp_2"), SubResource("max_sp_3"), SubResource("max_sp_4")])
-
 [sub_resource type="Resource" id="carry_healing_1"]
 script = ExtResource("r3")
 gold_cost = 60
@@ -188,17 +224,6 @@ ExtResource("r14"): 4,
 ExtResource("r6"): 5
 })
 
-[sub_resource type="Resource" id="carry_healing"]
-script = ExtResource("r2")
-id = &"carry_healing"
-kind = 2
-potion_kind = 0
-amount = 1
-title = "Healing Satchel"
-effect = "Carry %d more healing potion"
-icon = ExtResource("r17")
-steps = Array[ExtResource("r3")]([SubResource("carry_healing_1"), SubResource("carry_healing_2")])
-
 [sub_resource type="Resource" id="carry_stamina_1"]
 script = ExtResource("r3")
 gold_cost = 60
@@ -214,17 +239,6 @@ materials = Dictionary[ExtResource("r4"), int]({
 ExtResource("r14"): 4,
 ExtResource("r8"): 5
 })
-
-[sub_resource type="Resource" id="carry_stamina"]
-script = ExtResource("r2")
-id = &"carry_stamina"
-kind = 2
-potion_kind = 1
-amount = 1
-title = "Stamina Satchel"
-effect = "Carry %d more stamina potion"
-icon = ExtResource("r18")
-steps = Array[ExtResource("r3")]([SubResource("carry_stamina_1"), SubResource("carry_stamina_2")])
 
 [sub_resource type="Resource" id="carry_dual_1"]
 script = ExtResource("r3")
@@ -244,18 +258,349 @@ ExtResource("r6"): 3,
 ExtResource("r8"): 3
 })
 
+[sub_resource type="Resource" id="max_hp_5"]
+script = ExtResource("r3")
+gold_cost = 220
+materials = Dictionary[ExtResource("r4"), int]({
+ExtResource("r6"): 10,
+ExtResource("r11"): 6,
+ExtResource("r14"): 3
+})
+
+[sub_resource type="Resource" id="max_hp_6"]
+script = ExtResource("r3")
+gold_cost = 280
+materials = Dictionary[ExtResource("r4"), int]({
+ExtResource("r6"): 12,
+ExtResource("r11"): 7,
+ExtResource("r14"): 4
+})
+
+[sub_resource type="Resource" id="max_sp_5"]
+script = ExtResource("r3")
+gold_cost = 220
+materials = Dictionary[ExtResource("r4"), int]({
+ExtResource("r8"): 10,
+ExtResource("r11"): 6,
+ExtResource("r14"): 3
+})
+
+[sub_resource type="Resource" id="max_sp_6"]
+script = ExtResource("r3")
+gold_cost = 280
+materials = Dictionary[ExtResource("r4"), int]({
+ExtResource("r8"): 12,
+ExtResource("r11"): 7,
+ExtResource("r14"): 4
+})
+
+[sub_resource type="Resource" id="max_sp_7"]
+script = ExtResource("r3")
+gold_cost = 340
+materials = Dictionary[ExtResource("r4"), int]({
+ExtResource("r8"): 14,
+ExtResource("r11"): 8,
+ExtResource("r14"): 4
+})
+
+[sub_resource type="Resource" id="max_sp_8"]
+script = ExtResource("r3")
+gold_cost = 400
+materials = Dictionary[ExtResource("r4"), int]({
+ExtResource("r8"): 16,
+ExtResource("r11"): 9,
+ExtResource("r14"): 5
+})
+
+[sub_resource type="Resource" id="max_sp_9"]
+script = ExtResource("r3")
+gold_cost = 460
+materials = Dictionary[ExtResource("r4"), int]({
+ExtResource("r8"): 18,
+ExtResource("r11"): 10,
+ExtResource("r14"): 5
+})
+
+[sub_resource type="Resource" id="max_sp_10"]
+script = ExtResource("r3")
+gold_cost = 520
+materials = Dictionary[ExtResource("r4"), int]({
+ExtResource("r8"): 20,
+ExtResource("r11"): 11,
+ExtResource("r14"): 6
+})
+
+[sub_resource type="Resource" id="max_sp_11"]
+script = ExtResource("r3")
+gold_cost = 580
+materials = Dictionary[ExtResource("r4"), int]({
+ExtResource("r8"): 22,
+ExtResource("r11"): 12,
+ExtResource("r14"): 6
+})
+
+[sub_resource type="Resource" id="max_sp_12"]
+script = ExtResource("r3")
+gold_cost = 640
+materials = Dictionary[ExtResource("r4"), int]({
+ExtResource("r8"): 24,
+ExtResource("r11"): 13,
+ExtResource("r14"): 7
+})
+
+[sub_resource type="Resource" id="max_sp_13"]
+script = ExtResource("r3")
+gold_cost = 700
+materials = Dictionary[ExtResource("r4"), int]({
+ExtResource("r8"): 26,
+ExtResource("r11"): 14,
+ExtResource("r14"): 7
+})
+
+[sub_resource type="Resource" id="carry_healing_3"]
+script = ExtResource("r3")
+gold_cost = 180
+materials = Dictionary[ExtResource("r4"), int]({
+ExtResource("r14"): 6,
+ExtResource("r6"): 5
+})
+
+[sub_resource type="Resource" id="carry_stamina_3"]
+script = ExtResource("r3")
+gold_cost = 180
+materials = Dictionary[ExtResource("r4"), int]({
+ExtResource("r14"): 6,
+ExtResource("r8"): 5
+})
+
+[sub_resource type="Resource" id="carry_stamina_4"]
+script = ExtResource("r3")
+gold_cost = 240
+materials = Dictionary[ExtResource("r4"), int]({
+ExtResource("r14"): 8,
+ExtResource("r8"): 6
+})
+
+[sub_resource type="Resource" id="carry_stamina_5"]
+script = ExtResource("r3")
+gold_cost = 300
+materials = Dictionary[ExtResource("r4"), int]({
+ExtResource("r14"): 10,
+ExtResource("r8"): 7
+})
+
+[sub_resource type="Resource" id="carry_dual_3"]
+script = ExtResource("r3")
+gold_cost = 180
+materials = Dictionary[ExtResource("r4"), int]({
+ExtResource("r14"): 6,
+ExtResource("r6"): 5,
+ExtResource("r8"): 5
+})
+
+[sub_resource type="Resource" id="move_speed_1"]
+script = ExtResource("r3")
+gold_cost = 50
+materials = Dictionary[ExtResource("r4"), int]({
+ExtResource("r8"): 3,
+ExtResource("r11"): 1
+})
+
+[sub_resource type="Resource" id="move_speed_2"]
+script = ExtResource("r3")
+gold_cost = 90
+materials = Dictionary[ExtResource("r4"), int]({
+ExtResource("r8"): 4,
+ExtResource("r11"): 2
+})
+
+[sub_resource type="Resource" id="move_speed_3"]
+script = ExtResource("r3")
+gold_cost = 140
+materials = Dictionary[ExtResource("r4"), int]({
+ExtResource("r8"): 5,
+ExtResource("r11"): 3,
+ExtResource("r14"): 1
+})
+
+[sub_resource type="Resource" id="move_speed_4"]
+script = ExtResource("r3")
+gold_cost = 200
+materials = Dictionary[ExtResource("r4"), int]({
+ExtResource("r8"): 6,
+ExtResource("r11"): 4,
+ExtResource("r14"): 2
+})
+
+[sub_resource type="Resource" id="move_speed_5"]
+script = ExtResource("r3")
+gold_cost = 270
+materials = Dictionary[ExtResource("r4"), int]({
+ExtResource("r8"): 7,
+ExtResource("r11"): 5,
+ExtResource("r14"): 3
+})
+
+[sub_resource type="Resource" id="potion_power_1"]
+script = ExtResource("r3")
+gold_cost = 80
+materials = Dictionary[ExtResource("r4"), int]({
+ExtResource("r6"): 4,
+ExtResource("r11"): 2,
+ExtResource("r14"): 1
+})
+
+[sub_resource type="Resource" id="potion_power_2"]
+script = ExtResource("r3")
+gold_cost = 160
+materials = Dictionary[ExtResource("r4"), int]({
+ExtResource("r6"): 6,
+ExtResource("r11"): 3,
+ExtResource("r14"): 2
+})
+
+[sub_resource type="Resource" id="potion_power_3"]
+script = ExtResource("r3")
+gold_cost = 260
+materials = Dictionary[ExtResource("r4"), int]({
+ExtResource("r6"): 8,
+ExtResource("r11"): 4,
+ExtResource("r14"): 3
+})
+
+[sub_resource type="Resource" id="stamina_regen_1"]
+script = ExtResource("r3")
+gold_cost = 70
+materials = Dictionary[ExtResource("r4"), int]({
+ExtResource("r8"): 4,
+ExtResource("r11"): 2
+})
+
+[sub_resource type="Resource" id="stamina_regen_2"]
+script = ExtResource("r3")
+gold_cost = 140
+materials = Dictionary[ExtResource("r4"), int]({
+ExtResource("r8"): 6,
+ExtResource("r11"): 3,
+ExtResource("r14"): 1
+})
+
+[sub_resource type="Resource" id="stamina_regen_3"]
+script = ExtResource("r3")
+gold_cost = 230
+materials = Dictionary[ExtResource("r4"), int]({
+ExtResource("r8"): 8,
+ExtResource("r11"): 4,
+ExtResource("r14"): 2
+})
+
+[sub_resource type="Resource" id="max_hp"]
+script = ExtResource("r2")
+id = &"max_hp"
+kind = 0
+potion_kind = 0
+amount = 1
+first_amount = 2
+title = "Vitality Stew"
+effect = "+%d max HP"
+icon = ExtResource("r15")
+steps = Array[ExtResource("r3")]([SubResource("max_hp_1"), SubResource("max_hp_2"), SubResource("max_hp_3"), SubResource("max_hp_4"), SubResource("max_hp_5"), SubResource("max_hp_6")])
+base_value = 8
+branch_title = "CROAK_BRANCH_HP"
+
+[sub_resource type="Resource" id="max_sp"]
+script = ExtResource("r2")
+id = &"max_sp"
+kind = 1
+potion_kind = 0
+amount = 50
+title = "Windrunner Broth"
+effect = "+%d max stamina"
+icon = ExtResource("r16")
+steps = Array[ExtResource("r3")]([SubResource("max_sp_1"), SubResource("max_sp_2"), SubResource("max_sp_3"), SubResource("max_sp_4"), SubResource("max_sp_5"), SubResource("max_sp_6"), SubResource("max_sp_7"), SubResource("max_sp_8"), SubResource("max_sp_9"), SubResource("max_sp_10"), SubResource("max_sp_11"), SubResource("max_sp_12"), SubResource("max_sp_13")])
+base_value = 350
+branch_title = "CROAK_BRANCH_SP"
+
+[sub_resource type="Resource" id="carry_healing"]
+script = ExtResource("r2")
+id = &"carry_healing"
+kind = 2
+group = 1
+potion_kind = 0
+amount = 1
+title = "Healing Satchel"
+effect = "Carry %d more healing potion"
+icon = ExtResource("r21")
+steps = Array[ExtResource("r3")]([SubResource("carry_healing_1"), SubResource("carry_healing_2"), SubResource("carry_healing_3")])
+base_value = 3
+branch_title = "CROAK_BRANCH_HEALTH_BAG"
+
+[sub_resource type="Resource" id="carry_stamina"]
+script = ExtResource("r2")
+id = &"carry_stamina"
+kind = 2
+group = 1
+potion_kind = 1
+amount = 1
+title = "Stamina Satchel"
+effect = "Carry %d more stamina potion"
+icon = ExtResource("r22")
+steps = Array[ExtResource("r3")]([SubResource("carry_stamina_1"), SubResource("carry_stamina_2"), SubResource("carry_stamina_3"), SubResource("carry_stamina_4"), SubResource("carry_stamina_5")])
+base_value = 5
+branch_title = "CROAK_BRANCH_STAMINA_BAG"
+
 [sub_resource type="Resource" id="carry_dual"]
 script = ExtResource("r2")
 id = &"carry_dual"
 kind = 2
+group = 1
 potion_kind = 2
+group = 1
 amount = 1
 title = "Dual Essence Satchel"
 effect = "Carry %d more Dual Essence potion"
-icon = ExtResource("r19")
-steps = Array[ExtResource("r3")]([SubResource("carry_dual_1"), SubResource("carry_dual_2")])
+icon = ExtResource("r23")
+steps = Array[ExtResource("r3")]([SubResource("carry_dual_1"), SubResource("carry_dual_2"), SubResource("carry_dual_3")])
+base_value = 3
+branch_title = "CROAK_BRANCH_DUAL_BAG"
+
+[sub_resource type="Resource" id="move_speed"]
+script = ExtResource("r2")
+id = &"move_speed"
+kind = 3
+amount = 3
+title = "CROAK_SPEED_TITLE"
+effect = "CROAK_EFFECT_SPEED"
+icon = ExtResource("r20")
+base_value = 0
+branch_title = "CROAK_BRANCH_SPEED"
+steps = Array[ExtResource("r3")]([SubResource("move_speed_1"), SubResource("move_speed_2"), SubResource("move_speed_3"), SubResource("move_speed_4"), SubResource("move_speed_5")])
+
+[sub_resource type="Resource" id="potion_power"]
+script = ExtResource("r2")
+id = &"potion_power"
+kind = 4
+group = 1
+amount = 10
+title = "CROAK_POTENCY_TITLE"
+effect = "CROAK_EFFECT_POTENCY"
+icon = ExtResource("r24")
+branch_title = "CROAK_BRANCH_POTENCY"
+steps = Array[ExtResource("r3")]([SubResource("potion_power_1"), SubResource("potion_power_2"), SubResource("potion_power_3")])
+
+[sub_resource type="Resource" id="stamina_regen"]
+script = ExtResource("r2")
+id = &"stamina_regen"
+kind = 5
+group = 0
+amount = 5
+title = "CROAK_RECOVERY_TITLE"
+effect = "CROAK_EFFECT_RECOVERY"
+icon = ExtResource("r25")
+branch_title = "CROAK_BRANCH_RECOVERY"
+steps = Array[ExtResource("r3")]([SubResource("stamina_regen_1"), SubResource("stamina_regen_2"), SubResource("stamina_regen_3")])
 
 [resource]
 script = ExtResource("r0")
-recipes = Array[ExtResource("r1")]([SubResource("small_healing"), SubResource("small_stamina"), SubResource("small_dual"), SubResource("large_healing"), SubResource("large_stamina"), SubResource("large_dual")])
-upgrades = Array[ExtResource("r2")]([SubResource("max_hp"), SubResource("max_sp"), SubResource("carry_healing"), SubResource("carry_stamina"), SubResource("carry_dual")])
+recipes = Array[ExtResource("r1")]([SubResource("small_healing"), SubResource("small_stamina"), SubResource("small_dual"), SubResource("large_healing"), SubResource("large_stamina"), SubResource("large_dual"), SubResource("buy_ironskin_small"), SubResource("buy_ironskin_large"), SubResource("buy_haste_small"), SubResource("buy_haste_large"), SubResource("buy_frugality"), SubResource("buy_rejuvenation")])
+upgrades = Array[ExtResource("r2")]([SubResource("max_hp"), SubResource("max_sp"), SubResource("carry_healing"), SubResource("carry_stamina"), SubResource("carry_dual"), SubResource("move_speed"), SubResource("potion_power"), SubResource("stamina_regen")])

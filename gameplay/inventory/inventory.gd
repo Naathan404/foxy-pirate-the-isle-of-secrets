@@ -12,6 +12,7 @@ signal potion_capacity_changed(kind: Potion.Kind, new_capacity: int)
 @export_range(0, 100000, 1) var default_healing_potion_capacity: int = 3
 @export_range(0, 100000, 1) var default_stamina_potion_capacity: int = 5
 @export_range(0, 100000, 1) var default_dual_essence_potion_capacity: int = 3
+@export_range(0, 100000, 1) var default_buff_potion_capacity: int = 3
 
 var slots: Array[InventorySlot] = []
 var _potion_capacities: Dictionary[Potion.Kind, int] = {}
@@ -182,6 +183,8 @@ func _get_default_potion_capacity(kind: Potion.Kind) -> int:
 			return default_stamina_potion_capacity
 		Potion.Kind.DUAL_ESSENCE:
 			return default_dual_essence_potion_capacity
+		Potion.Kind.IRONSKIN, Potion.Kind.HASTE, Potion.Kind.FRUGALITY, Potion.Kind.REJUVENATION:
+			return default_buff_potion_capacity
 	return 0
 
 

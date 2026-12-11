@@ -2,6 +2,11 @@ extends WeaponAttack
 
 const SPRITE_FEEDBACK: Script = preload("res://gameplay/weapons/dagger_sprite_feedback.gd")
 
+const IMPACT_VFX: Script = preload("res://gameplay/weapons/dagger_impact_vfx.gd")
+const HIT_HOLD_SECONDS := 0.07
+const CATCH_SHAKE_PIXELS := 3.5
+const CATCH_SHAKE_SECONDS := 0.1
+
 # Dao boomerang: bay thẳng khi ném, hết tầm hoặc gặp tường thì quay về người ném
 
 # Tốc độ bay đi và bay về
@@ -114,9 +119,13 @@ func _physics_process(delta: float) -> void:
 
 	if returning:
 		var target = thrower.global_position + Vector3.UP * height_offset
+		var heading: Vector3 = target - global_position
 		global_position = global_position.move_toward(target, return_speed * delta)
 		if global_position.distance_to(target) <= catch_distance:
 			_vfx.finish(true)
+			get_node("/root/ScreenShakeController").request(
+				CATCH_SHAKE_PIXELS, CATCH_SHAKE_SECONDS, heading
+			)
 			_switch_fire_trail(null)
 			queue_free()
 			return
@@ -178,15 +187,24 @@ func _on_hit_confirmed(damage: DamageContext, target: Node, applied_hp: float) -
 			is_instance_valid(target)
 			and target is EnemyBase
 			and is_instance_valid(target.visual)
-			and is_instance_valid(target.visual.sprite)
 		):
-			var sprite: Sprite3D = target.visual.sprite
-			var center := sprite.global_transform * sprite.get_aabb().get_center()
+			var center: Vector3 = target.visual.get_center_position()
 			at = center + (at - center).limit_length(0.25)
-			_sprite_feedback(sprite).kick(
-				direction, enemy_recoil * impact_scale, true, impact_scale
+			_sprite_feedback(target.visual.get_art_node()).kick(
+				direction, enemy_recoil * impact_scale, true, impact_scale, HIT_HOLD_SECONDS
 			)
 		_vfx.impact(at, direction, impact_scale)
+		_spawn_impact(at, direction, target, impact_scale)
+
+
+func _spawn_impact(at: Vector3, direction: Vector3, target: Node, impact_scale: float) -> void:
+	var killed := is_instance_valid(target) and target is EnemyBase and (target as EnemyBase).dead
+	var color: Color = _vfx.return_color if returning else _vfx.outbound_color
+	var impact: Node3D = IMPACT_VFX.new()
+	impact.setup(
+		at, direction, color, false, killed, impact_scale, global_position.y - height_offset
+	)
+	get_parent().add_child(impact)
 
 
 func _play_launch_feedback() -> void:
@@ -196,7 +214,7 @@ func _play_launch_feedback() -> void:
 	get_node("/root/ScreenShakeController").request(launch_shake, 0.1)
 
 
-func _sprite_feedback(sprite: Sprite3D) -> Node:
+func _sprite_feedback(sprite: Node3D) -> Node:
 	var feedback := sprite.get_node_or_null("DaggerFeedback")
 	if feedback == null:
 		feedback = SPRITE_FEEDBACK.new()

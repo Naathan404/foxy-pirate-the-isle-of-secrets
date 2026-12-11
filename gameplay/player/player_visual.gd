@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# Presentation entrypoints that states and effects call on Foxy's art.
 class_name PlayerVisual
 extends Node3D
 
@@ -144,6 +146,13 @@ func _update_bow_sheet() -> void:
 	if is_instance_valid(_idle_preview):
 		_idle_preview.hide()
 	_bow_sheet_sprite.show()
+
+
+## The node drawing Foxy right now, for recoil: the attack sheet while one shows, else the rig.
+func get_art_node() -> Node3D:
+	if is_instance_valid(_bow_sheet_sprite) and _bow_sheet_sprite.visible:
+		return _bow_sheet_sprite
+	return _idle_preview as Node3D if is_instance_valid(_idle_preview) else sprite
 
 
 func set_attack_weapon_id(weapon_id: StringName, attack_action: StringName = &"normal") -> void:

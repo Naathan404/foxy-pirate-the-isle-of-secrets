@@ -23,6 +23,9 @@ var _regen_max_rate: float = 0.0
 var _regen_elapsed: float = 0.0
 var _recovery_blocks: Dictionary[StringName, bool] = {}
 var _regeneration_enabled: bool = true
+var _regeneration_multiplier: float = 1.0
+var _consumption_multiplier: float = 1.0
+var _temporary_regeneration_multiplier: float = 1.0
 # thời gian chờ thêm trước khi bắt đầu hồi thể lực
 var _delay_remaining: float = 0.0
 
@@ -80,7 +83,7 @@ func _refresh_max_sp() -> void:
 
 # check có thể tiêu thụ sp không
 func can_consume(cost_sp: float) -> bool:
-	return _configured and cost_sp >= 0.0 and _current_sp >= cost_sp
+	return _configured and cost_sp >= 0.0 and _current_sp >= cost_sp * _consumption_multiplier
 
 
 # tiêu thụ sp
@@ -88,7 +91,7 @@ func try_consume(cost_sp: float) -> bool:
 	if not can_consume(cost_sp):
 		return false
 	if cost_sp > 0.0:
-		_current_sp -= cost_sp
+		_current_sp -= cost_sp * _consumption_multiplier
 		_delay_remaining = _regen_delay
 		_regen_elapsed = 0.0
 		stamina_changed.emit(_current_sp, _max_sp)
@@ -123,7 +126,25 @@ func set_regeneration_enabled(enabled: bool) -> void:
 
 ## SP/s recovery runs at right now (the starting rate until some time has passed).
 func get_current_regen_rate() -> float:
-	return minf(_regen_max_rate, _regen_rate + _regen_ramp * _regen_elapsed)
+	return (
+		minf(_regen_max_rate, _regen_rate + _regen_ramp * _regen_elapsed)
+		* _regeneration_multiplier
+		* _temporary_regeneration_multiplier
+	)
+
+
+## Scales natural recovery only; direct restores and the recovery delay stay unchanged.
+func set_regeneration_multiplier(multiplier: float) -> void:
+	if is_finite(multiplier) and multiplier >= 0.0:
+		_regeneration_multiplier = multiplier
+
+
+## Temporary potion effects compose with permanent upgrades and reset when buffs end.
+func set_potion_multipliers(consumption: float, regeneration: float) -> void:
+	if is_finite(consumption) and consumption >= 0.0:
+		_consumption_multiplier = consumption
+	if is_finite(regeneration) and regeneration >= 0.0:
+		_temporary_regeneration_multiplier = regeneration
 
 
 # Update để hồi stamina

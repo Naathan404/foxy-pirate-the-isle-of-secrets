@@ -117,6 +117,10 @@ func get_top_y() -> float:
 	return _spine.to_global(Vector3(0.0, -bounds.position.y * spine_pixel_size, 0.0)).y
 
 
+func get_art_node() -> Node3D:
+	return _spine if is_instance_valid(_spine) else super()
+
+
 func get_bone_position(bone_name: String) -> Variant:
 	if not is_instance_valid(_spine):
 		return super(bone_name)

@@ -2,6 +2,13 @@ extends WeaponAttack
 ## One snapshotted arrow; swept collision prevents tunnelling through thin targets/walls.
 
 const SPRITE_FEEDBACK: Script = preload("res://gameplay/weapons/dagger_sprite_feedback.gd")
+const PUNCH_VFX: Script = preload("res://gameplay/weapons/dagger_impact_vfx.gd")
+## Burst of a critical or killing arrow, thrown out past the target.
+const PUNCH_COLOR := Color(0.45, 0.85, 1.0)
+const PUNCH_SHOCKWAVE_SECONDS := 0.24
+const PUNCH_SHOCKWAVE_STRENGTH := 0.01
+const PUNCH_SHOCKWAVE_RADIUS_PIXELS := 130.0
+const PUNCH_SHOCKWAVE_CHROMA := 0.6
 const IMPACT_SOUND: AudioStream = preload("res://assets/audio/combat/storm_bow_hit.wav")
 ## Arrows of one volley landing closer together than this share one hit sound.
 const VOLLEY_HIT_SOUND_GAP_MSEC := 60
@@ -44,6 +51,17 @@ const STORM_PARTICLES: PackedScene = preload(
 @export var hit_charge_hitstop_bonus: float = 0.5
 @export var hit_charge_shake_bonus: float = 1.0
 @export_range(0.0, 1.0, 0.01) var hit_shake_seconds: float = 0.12
+
+## Shake of a critical or killing arrow, as a multiple of the normal hit shake.
+@export_range(1.0, 3.0, 0.05) var punch_shake_multiplier: float = 1.8
+## Share of the target's knockback a Stormstring volley applies, once per target.
+@export_range(0.0, 2.0, 0.05) var volley_shove_scale: float = 0.8
+
+@export_group("Release Feedback")
+## Single shots only; a volley has its own release effects. Foxy is never frozen.
+@export_range(0.0, 0.3, 0.01, "suffix:m") var release_recoil_meters: float = 0.1
+@export_range(0.0, 8.0, 0.1) var release_shake_pixels: float = 3.0
+@export_range(0.0, 0.5, 0.01, "suffix:s") var release_shake_seconds: float = 0.1
 
 @export_group("Hit Particles")
 @export
@@ -152,6 +170,7 @@ func activate() -> void:
 			shot_volume_db,
 			1.0 + randf_range(-shot_pitch_variation, shot_pitch_variation)
 		)
+		_play_release_kick()
 	show()
 	global_position = context.actor.global_position + Vector3.UP * release_height
 	_floor_height = context.actor.global_position.y - low_sweep_floor_margin
@@ -472,27 +491,41 @@ func _on_damage_applied(damage: DamageContext, target: Node, applied_hp: float) 
 	if _finished or applied_hp <= 0.0:
 		return
 	context.damage_applied.emit(damage, target, applied_hp)
-	_play_hit_feedback(target, damage.get_impact_scale())
+	_play_hit_feedback(target, damage.get_impact_scale(), damage.is_critical)
 	_finish_projectile()
 
 
-func _play_hit_feedback(target: Node, knockback_scale: float) -> void:
+func _play_release_kick() -> void:
+	var heading := context.direction
+	if context.actor is Player:
+		var art: Node3D = (context.actor as Player).visual.get_art_node()
+		if is_instance_valid(art):
+			_sprite_feedback(art).kick(-heading, release_recoil_meters)
+	get_node("/root/ScreenShakeController").request(
+		release_shake_pixels, release_shake_seconds, -heading
+	)
+
+
+func _play_hit_feedback(target: Node, knockback_scale: float, critical: bool) -> void:
 	var strength := clampf(energy_strength, 0.0, 1.0)
-	if target is EnemyBase and is_instance_valid(target.visual.sprite):
-		var sprite: Sprite3D = target.visual.sprite
-		# Reuse the sprite-owned kick/flash so it survives arrow deletion and stacks safely
-		# with melee hits instead of creating competing overlay materials.
-		var feedback := sprite.get_node_or_null("DaggerFeedback")
-		if feedback == null:
-			feedback = SPRITE_FEEDBACK.new()
-			feedback.name = "DaggerFeedback"
-			sprite.add_child(feedback)
-		feedback.kick(
-			context.direction,
-			hit_kick_distance * (1.0 + strength * hit_charge_kick_bonus) * knockback_scale,
-			true,
-			knockback_scale
-		)
+	var heading := -global_basis.z
+	var enemy := target as EnemyBase
+	var hold := hitstop_seconds * (1.0 + strength * hit_charge_hitstop_bonus) * knockback_scale
+	var punched := enemy != null and (critical or enemy.dead) and _claim_target(&"punched", enemy)
+	if enemy != null and is_instance_valid(enemy.visual):
+		var art: Node3D = enemy.visual.get_art_node()
+		if is_instance_valid(art):
+			_sprite_feedback(art).kick(
+				heading,
+				hit_kick_distance * (1.0 + strength * hit_charge_kick_bonus) * knockback_scale,
+				true,
+				knockback_scale,
+				hold
+			)
+		if energy_strength > 0.0 and not enemy.dead and _claim_target(&"shoved", enemy):
+			enemy.shove_from_last_hit(volley_shove_scale)
+	if punched:
+		_spawn_punch(heading, enemy.dead, knockback_scale)
 
 	var impact := impact_scene.instantiate() as Node3D
 	get_parent().add_child(impact)
@@ -512,14 +545,62 @@ func _play_hit_feedback(target: Node, knockback_scale: float) -> void:
 			hit_pitch_base + strength * hit_charge_pitch_offset
 		)
 	# Ranged impacts briefly stop the target while the shooter remains responsive.
-	get_node("/root/HitstopController").request_local(
-		null,
-		target as Node3D,
-		hitstop_seconds * (1.0 + strength * hit_charge_hitstop_bonus) * knockback_scale
-	)
+	get_node("/root/HitstopController").request_local(null, target as Node3D, hold)
 	get_node("/root/ScreenShakeController").request(
-		hit_shake_pixels * (1.0 + strength * hit_charge_shake_bonus) * knockback_scale,
-		hit_shake_seconds
+		(
+			hit_shake_pixels
+			* (1.0 + strength * hit_charge_shake_bonus)
+			* knockback_scale
+			* (punch_shake_multiplier if punched else 1.0)
+		),
+		hit_shake_seconds,
+		heading
+	)
+
+
+## The kick and flash live on the struck art, so they survive the arrow and share one overlay
+## with melee hits.
+func _sprite_feedback(art: Node3D) -> Node:
+	var feedback := art.get_node_or_null("DaggerFeedback")
+	if feedback == null:
+		feedback = SPRITE_FEEDBACK.new()
+		feedback.name = "DaggerFeedback"
+		art.add_child(feedback)
+	return feedback
+
+
+## True the first time this shot (or its whole volley) claims `effect` on `enemy`.
+func _claim_target(effect: StringName, enemy: Node) -> bool:
+	var claimed: Dictionary = storm_burst_state.get_or_add(effect, {})
+	if claimed.has(enemy.get_instance_id()):
+		return false
+	claimed[enemy.get_instance_id()] = true
+	return true
+
+
+func _spawn_punch(heading: Vector3, killed: bool, knockback_scale: float) -> void:
+	var punch: Node3D = PUNCH_VFX.new()
+	punch.setup(
+		global_position,
+		heading,
+		PUNCH_COLOR,
+		true,
+		killed,
+		knockback_scale,
+		context.actor.global_position.y
+	)
+	get_parent().add_child(punch)
+	# One wave per volley: a new request would restart the previous one.
+	if storm_burst_state.has(&"waved"):
+		return
+	storm_burst_state[&"waved"] = true
+	get_node("/root/ShockwaveController").request_world(
+		global_position,
+		PUNCH_SHOCKWAVE_SECONDS,
+		PUNCH_SHOCKWAVE_STRENGTH * knockback_scale,
+		PUNCH_COLOR,
+		PUNCH_SHOCKWAVE_RADIUS_PIXELS,
+		PUNCH_SHOCKWAVE_CHROMA
 	)
 
 
