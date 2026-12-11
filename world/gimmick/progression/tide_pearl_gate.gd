@@ -9,10 +9,13 @@ extends ExitSeal
 ## Set once Foxy has examined the shrine; the pearl objective and its rumors wait for it.
 const TEXT := preload("res://ui/localization/game_text.gd")
 const SEEN_FLAG := &"coral_valley_pearl_gate_seen"
+## Pico's first talk by the shrine sends Foxy to rest at the campfire. Once she has read the
+## carving, the pearls cannot be set until that rest and Pico's talk after it are done.
+const PICO_TALK_FLAG := &"pico_p06a_heard"
+const REST_DONE_FLAG := &"pico_p06_heard"
 const CUTSCENE_STAGE := preload("res://world/biomes/coral_valley/boss_arena/boss_cutscene_stage.gd")
 const INSPECT_DIRECTORY := "res://dialog/world/tide_gate/"
 const INSPECT_TIMELINE := "tide_gate_inspect.dtl"
-const INSPECT_TIMELINE_WITH_PEARLS := "tide_gate_inspect_with_pearls.dtl"
 const INSPECT_PROMPT := "Inspect"
 const INSPECT_CAMERA_SECONDS := 1.0
 const RELEASE_CAMERA_SECONDS := 0.7
@@ -61,9 +64,10 @@ func _ready() -> void:
 	var open_now := is_open()
 	for socket in socket_pearls:
 		socket.visible = open_now
-	interaction.set_interaction_enabled(not open_now)
+	interaction.set_interaction_enabled(not open_now and not _must_rest_first())
 	interaction.body_entered.connect(_on_body_entered)
 	interaction.interaction_requested.connect(_on_interaction_requested)
+	get_node("/root/GameManager").story_flag_set.connect(_on_story_flag_set)
 	if not open_now:
 		# The stage warms the dialogue box as it enters the tree, during the room load.
 		_ensure_stage()
@@ -106,13 +110,21 @@ func _refresh_prompt(player: Player) -> void:
 		interaction.set_prompt_text(TEXT.text("GAME_TEXT_0838") % [carried, pearls_required])
 
 
+func _on_story_flag_set(flag: StringName) -> void:
+	var player := get_node("/root/GameManager").player as Player
+	if flag == REST_DONE_FLAG and not is_open():
+		interaction.set_interaction_enabled(true)
+		if is_instance_valid(player):
+			_refresh_prompt(player)
+
+
 func _on_interaction_requested(player: Player) -> void:
 	if _placing or _inspecting or is_open():
 		return
 	if not is_examined():
 		_inspect(player)
 		return
-	if _count_pearls(player) < pearls_required:
+	if _must_rest_first() or _count_pearls(player) < pearls_required:
 		get_node("/root/ScreenShakeController").request(REFUSE_SHAKE_PIXELS, REFUSE_SHAKE_SECONDS)
 		_refresh_prompt(player)
 		return
@@ -223,12 +235,9 @@ func _read_carving(player: Player) -> void:
 	var shot := global_position.lerp(player.global_position, INSPECT_FOXY_BIAS)
 	shot.y = player.global_position.y
 	_stage.frame_camera(shot, inspect_fov_scale, INSPECT_CAMERA_SECONDS)
-	var timeline := INSPECT_TIMELINE
-	if _count_pearls(player) > 0:
-		timeline = INSPECT_TIMELINE_WITH_PEARLS
 	_stage.dialogue_finished.connect(_finish_inspect.bind(player), CONNECT_ONE_SHOT)
 	# Without a dialogue (another one running) the look still counts.
-	if not _stage.play_dialogue(INSPECT_DIRECTORY + timeline):
+	if not _stage.play_dialogue(INSPECT_DIRECTORY + INSPECT_TIMELINE):
 		_stage.dialogue_finished.disconnect(_finish_inspect)
 		_finish_inspect(player)
 
@@ -239,8 +248,14 @@ func _finish_inspect(player: Player) -> void:
 	var session := get_node("/root/GameManager")
 	session.set_story_flag(SEEN_FLAG)
 	session.story_quests.refresh()
-	interaction.set_interaction_enabled(true)
+	interaction.set_interaction_enabled(not _must_rest_first())
 	_refresh_prompt(player)
+
+
+## Foxy has read the carving but Pico has not yet talked to her after her rest at the campfire:
+## until then the pillar does nothing, not even show a prompt.
+func _must_rest_first() -> bool:
+	return is_examined() and not get_node("/root/GameManager").has_story_flag(REST_DONE_FLAG)
 
 
 func _count_pearls(player: Player) -> int:

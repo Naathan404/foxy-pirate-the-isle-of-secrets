@@ -125,7 +125,6 @@ directories/dtl_directory={
 "silas_tent_closed": "res://dialog/world/silas_tent/silas_tent_closed.dtl",
 "silas_tent_returned": "res://dialog/world/silas_tent/silas_tent_returned.dtl",
 "tide_gate_inspect": "res://dialog/world/tide_gate/tide_gate_inspect.dtl",
-"tide_gate_inspect_with_pearls": "res://dialog/world/tide_gate/tide_gate_inspect_with_pearls.dtl",
 "tide_mystery": "res://dialog/world/stone_table/tide_mystery.dtl",
 "tide_placed": "res://dialog/world/stone_table/tide_placed.dtl",
 "tide_tip": "res://dialog/world/stone_table/tide_tip.dtl",
