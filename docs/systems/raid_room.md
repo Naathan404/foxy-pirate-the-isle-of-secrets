@@ -86,8 +86,9 @@ Phòng mẫu: `room_02` (sóng xen đất).
   lúc trận bắt đầu tới khi dọn xong; mặc định 1. Code: `FlatTideController.cycle_speed`.
 - `RaidStage.wave_pause_seconds` và `RaidGroundSpawner.telegraph_seconds` rút ngắn khoảng nghỉ và
   thời gian vết nứt.
-- Thông số đang dùng: `room_01` triều ×2,2, nghỉ 0,4 s, vết nứt 0,75 s; `room_02` triều ×1,7,
-  nghỉ 0,8 s, vết nứt mặc định (1 s, elite 1,6 s).
+- Thông số đang dùng ở Coral Valley: vết nứt 0,7 s, nghỉ giữa đợt tối đa 0,5 s, đợt thường tới
+  khi còn 2 quái, đợt elite chờ dọn sạch ([nhịp chiến đấu](../world/coral_valley_layout.md#nhịp-chiến-đấu)).
+  Riêng `room_01` triều ×2,2, nghỉ 0,4 s; `room_02` triều ×1,7.
 
 ## Thành phần
 

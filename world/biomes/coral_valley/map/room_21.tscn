@@ -33,6 +33,7 @@
 
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/beach_coral_reel_cyan.tscn" id="coral_reel_cyan"]
 
+[ext_resource type="PackedScene" path="res://gameplay/enemies/crab/crab.tscn" id="mob_crab"]
 [sub_resource type="Environment" id="Environment_2g4hw"]
 resource_local_to_scene = true
 background_mode = 1
@@ -198,10 +199,22 @@ scene = ExtResource("enemy_hermit_crab")
 offset_meters = Vector2(4.5, 3)
 delay_seconds = 0.6
 
+[sub_resource type="Resource" id="AmbushWave1_Extra1"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("mob_crab")
+offset_meters = Vector2(0, 6)
+delay_seconds = 0.55
+
+[sub_resource type="Resource" id="AmbushWave1_Extra2"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("mob_crab")
+offset_meters = Vector2(-5, -5)
+delay_seconds = 0.7
+
 [sub_resource type="Resource" id="AmbushWave1"]
 script = ExtResource("raid_wave")
 intent = "Buried hermit crabs: a triangle around Foxy as he crosses the middle of the beach."
-spawns = Array[ExtResource("raid_spawn")]([SubResource("AmbushW1_1"), SubResource("AmbushW1_2"), SubResource("AmbushW1_3")])
+spawns = Array[ExtResource("raid_spawn")]([SubResource("AmbushW1_1"), SubResource("AmbushW1_2"), SubResource("AmbushW1_3"), SubResource("AmbushWave1_Extra1"), SubResource("AmbushWave1_Extra2")])
 
 [sub_resource type="BoxShape3D" id="AmbushArea"]
 size = Vector3(16.015076, 5, 15.260132)
@@ -405,6 +418,7 @@ locks_room = false
 activation_area = NodePath("EntryArea")
 spawner = NodePath("../Spawner")
 waves = Array[ExtResource("raid_wave")]([SubResource("AmbushWave1")])
+wave_pause_seconds = 0.5
 
 [node name="EntryArea" type="Area3D" parent="Ambush/Stage" index="0" unique_id=1967670663]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1.5, 1)
@@ -419,6 +433,7 @@ shape = SubResource("AmbushArea")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 2)
 script = ExtResource("ground_spawner")
 spawn_extents_meters = Vector2(24, 22)
+telegraph_seconds = 0.7
 spawn_effect_scene = ExtResource("burst_effect")
 spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")
 minimum_player_distance = 4.0

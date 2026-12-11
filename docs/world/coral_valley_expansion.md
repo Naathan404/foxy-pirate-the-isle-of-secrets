@@ -91,7 +91,7 @@ Phòng Raid vùng nam và bãi xỉ (`25`, `28`, `31`, `34`) giữ biển đỏ 
 | --- | --- | --- | --- |
 | `room_25` | **Đồn Hàng Dạt** (Raid, đỏ) | Ba đợt **đổ bộ bằng bè**: mỗi đợt một bè cập một bãi (bắc, đông nam, tây) trong lúc rung báo, quái trồi lên trước mũi bè. Vệt kéo bè trên cát chỉ ba bãi; giữa đảo là vòng đồn thùng hàng và gỗ trôi làm chỗ nấp. Đợt cuối là Elite Hermit cập bãi tây cạnh đường về `18`. Trong trận, mạch nước phun theo mẫu cố định 3 s (hai đường chéo rồi trục giữa), hất mạnh và trúng cả quái đổ bộ. | Trái `18`, phải `26` |
 | `room_26` | **Phà Nanh Đôi** | Hai bè chạy vòng liên tục giữa hai đảo, lệch nhau nửa vòng, **không dừng ở bến**. Lên bè khi nó trượt dọc mép đảo, xuống khi nó trượt dọc mép đảo bên kia. Mỗi đảo một Barrel bắn vào người đang đi bè; thủy triều quét mép ngoài như cũ. Dấu ấn: hai xác bè vỡ dạt trên bãi nam. | Trái `25`, phải `28`, trên `27` ở đảo tây |
-| `room_27` | **Bãi Sét Đầu** | Phòng dạy sét. Khi Foxy tới gần, sét giáng vào cột thu lôi giữa bãi, đốt hai con cua đang bới thùng hàng và làm thùng vỡ: luật "sét không chọn phe" hiện ra trước mắt. Sau đó vòng sét rơi quanh Foxy, hai quái luyện tập để thử dụ vào vòng. Nền cát ướt có vết sét hóa thủy tinh. | Trên `19`, dưới `26` |
+| `room_27` | **Bãi Sét Đầu** | Phòng dạy sét. Khi Foxy tới gần, sét giáng vào cột thu lôi giữa bãi, đốt những con cua đang bới thùng hàng và làm thùng vỡ: luật "sét không chọn phe" hiện ra trước mắt. Sau đó vòng sét rơi quanh Foxy, các quái luyện tập để thử dụ vào vòng. Nền cát ướt có vết sét hóa thủy tinh. | Trên `19`, dưới `26` |
 | `room_28` | **Đồn Thu Lôi** (Raid, đỏ) | Ba cột thu lôi; bão chỉ chạy trong trận, mỗi lượt đánh một cột (đèn báo 2,2 s, vòng 3,4 m) và tóe **tia phụ** sang tối đa 3 quái trong 6,5 m. Đứng ngoài vòng, kéo quái lại gần cột. Đợt 2 có hai Barrel trồi ngay dưới chân cột; elite chỉ nhận 60% sát thương nhưng vẫn bị choáng. | Trái `26`, phải `29` |
 | `room_29` | **Chuyến Bè Giữa Bão** | Một bè lớn chở Foxy giữa bờ tây và bến đông, mỗi chiều vòng ra biển (nam khi đi, bắc khi về), khoảng 12 s. Sét chỉ đánh lên boong khi bè đang chạy, vòng trôi theo bè; hai Barrel trên bờ tây bắn vào tuyến bè. Cần trên boong cho bè chạy, cần ở mỗi bến gọi bè về. | Trái `28`, phải `30`, trên `21` |
 | `room_30` | **Bãi Hàng Kẹp Lửa** | Phục kích không khóa cửa. Bảy thùng hàng thành ba cụm chỗ nấp; Barrel bắn chéo từ bờ bắc rồi từ bờ nam. Bão nổi theo trận phục kích và **phá dần thùng hàng** trong vòng sét, nên chỗ nấp vơi đi và người chơi phải tiến lên. | Trái `29`, phải `31` |
@@ -108,7 +108,8 @@ Phòng Raid vùng nam và bãi xỉ (`25`, `28`, `31`, `34`) giữ biển đỏ 
   Dùng `elite_crab_intro_spawner.gd` riêng cho phòng này; phòng đã dọn không phát lại.
 - Mọi vòng sét và khe xỉ đều có báo trước; vòng là toàn bộ vùng trúng. Sét trên bè không đẩy
   lùi để không hất Foxy xuống biển.
-- Đợt Raid mới có thể bắt đầu khi còn 1 quái; nghỉ giữa đợt 0,5–0,6 giây. Không tăng sát thương
+- Đợt thường mới bắt đầu khi còn 2 quái, đợt elite chờ dọn sạch; nghỉ giữa đợt tối đa 0,5 giây
+  ([nhịp chiến đấu](coral_valley_layout.md#nhịp-chiến-đấu)). Không tăng sát thương
   hoặc tốc độ tấn công của quái toàn cục.
 - Bão của Raid và phục kích tắt ngay khi dọn xong, kể cả vòng đang báo.
 - Các Raid khóa cửa có cổng đá ở mọi cửa mở và bật `locked_exit_paths_walkable`.

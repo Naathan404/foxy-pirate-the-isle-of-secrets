@@ -270,11 +270,29 @@ anchor = 1
 offset_meters = Vector2(-11, 4)
 delay_seconds = 0.4
 
+[sub_resource type="Resource" id="RaidWave1_Extra1"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("enemy_crab")
+offset_meters = Vector2(-6, 0)
+delay_seconds = 0.55
+
+[sub_resource type="Resource" id="RaidWave1_Extra2"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("enemy_crab")
+offset_meters = Vector2(5, 5)
+delay_seconds = 0.7
+
+[sub_resource type="Resource" id="RaidWave1_Extra3"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("enemy_crab")
+offset_meters = Vector2(5, -5)
+delay_seconds = 0.85
+
 [sub_resource type="Resource" id="RaidWave1"]
 script = ExtResource("raid_wave")
 intent = "Warm-up: three crabs line up in the west lane. Pulling the west lever sweeps them all."
 lead_in_seconds = 0.8
-spawns = Array[ExtResource("raid_spawn")]([SubResource("RaidW1_1"), SubResource("RaidW1_2"), SubResource("RaidW1_3")])
+spawns = Array[ExtResource("raid_spawn")]([SubResource("RaidW1_1"), SubResource("RaidW1_2"), SubResource("RaidW1_3"), SubResource("RaidWave1_Extra1"), SubResource("RaidWave1_Extra2"), SubResource("RaidWave1_Extra3")])
 
 [sub_resource type="Resource" id="RaidW2_1"]
 script = ExtResource("raid_spawn")
@@ -303,11 +321,24 @@ anchor = 1
 offset_meters = Vector2(11, 3)
 delay_seconds = 1
 
+[sub_resource type="Resource" id="RaidWave2_Extra1"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("enemy_crab")
+offset_meters = Vector2(-6, 0)
+delay_seconds = 0.55
+
+[sub_resource type="Resource" id="RaidWave2_Extra2"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("enemy_crab")
+offset_meters = Vector2(5, 5)
+delay_seconds = 0.7
+
 [sub_resource type="Resource" id="RaidWave2"]
 script = ExtResource("raid_wave")
 intent = "Two lanes: barrels fire from the north lane while skeletons press from the east lane. One lever each."
 lead_in_seconds = 0.8
-spawns = Array[ExtResource("raid_spawn")]([SubResource("RaidW2_1"), SubResource("RaidW2_2"), SubResource("RaidW2_3"), SubResource("RaidW2_4")])
+spawns = Array[ExtResource("raid_spawn")]([SubResource("RaidW2_1"), SubResource("RaidW2_2"), SubResource("RaidW2_3"), SubResource("RaidW2_4"), SubResource("RaidWave2_Extra1"), SubResource("RaidWave2_Extra2")])
+enemies_left_to_start = 2
 
 [sub_resource type="Resource" id="RaidW3_1"]
 script = ExtResource("raid_spawn")
@@ -605,7 +636,7 @@ stage_id = &"coral_valley_room_22_raid_cleared"
 activation_area = NodePath("EntryArea")
 spawner = NodePath("../Spawner")
 waves = Array[ExtResource("raid_wave")]([SubResource("RaidWave1"), SubResource("RaidWave2"), SubResource("RaidWave3")])
-wave_pause_seconds = 2.0
+wave_pause_seconds = 0.5
 
 [node name="EntryArea" type="Area3D" parent="Raid/Stage" index="0" unique_id=559677740]
 editor_description = "Both pier edges 7 m in, so the fight starts once Foxy is well inside."
@@ -620,6 +651,7 @@ shape = SubResource("RaidEntryArea")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
 script = ExtResource("ground_spawner")
 spawn_extents_meters = Vector2(28, 32)
+telegraph_seconds = 0.7
 spawn_effect_scene = ExtResource("burst_effect")
 spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")
 minimum_player_distance = 4.0

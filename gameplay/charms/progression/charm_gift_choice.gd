@@ -17,12 +17,22 @@ const CONFIRM_TITLE := "CHARM_GIFT_CONFIRM_TITLE"
 const CONFIRM_EYEBROW := "CHARM_GIFT_CONFIRM_EYEBROW"
 const CONFIRM_HINT := "CHARM_GIFT_CONFIRM_HINT"
 const BACK_HINT := "CHARM_GIFT_BACK_HINT"
-const TAGS := ["Passive", "Charm"]
 ## What the player sees when each Charm triggers.
 const FEEDBACK_HINT_BY_CHARM := {
 	&"skull_cracker": "CHARM_SKULL_CRACKER_HINT",
 	&"momentum_strike": "Flashes MOMENTUM when your next hit is empowered.",
 	&"shadow_renment": "A shadow bursts where your dash began.",
+}
+## Quick comparisons stay above the detailed rules on each gift card.
+const PLAYSTYLE_BY_CHARM := {
+	&"skull_cracker": "CHARM_GIFT_SKULL_PLAYSTYLE",
+	&"momentum_strike": "CHARM_GIFT_MOMENTUM_PLAYSTYLE",
+	&"shadow_renment": "CHARM_GIFT_SHADOW_PLAYSTYLE",
+}
+const SUMMARY_BY_CHARM := {
+	&"skull_cracker": "CHARM_GIFT_SKULL_SUMMARY",
+	&"momentum_strike": "CHARM_GIFT_MOMENTUM_SUMMARY",
+	&"shadow_renment": "CHARM_GIFT_SHADOW_SUMMARY",
 }
 const CARD_WIDTH_PIXELS := 410.0
 const CARD_GAP_PIXELS := 40.0
@@ -239,12 +249,19 @@ func _refresh_text() -> void:
 	_browse_label.text = "[center]%s[/center]" % TEXT_FORMAT.format(TEXT.text(BROWSE_HINT))
 	for index in _cards.size():
 		var charm := _charms[index]
+		var tags := PackedStringArray(
+			[
+				TEXT.text("Passive"),
+				TEXT.text(PLAYSTYLE_BY_CHARM.get(charm.charm_id, "Charm")),
+			]
+		)
 		_cards[index].setup(
 			TEXT.text(charm.display_name),
 			TEXT.text(charm.description),
 			TEXT.text(FEEDBACK_HINT_BY_CHARM.get(charm.charm_id, "")),
-			PackedStringArray(TAGS),
-			[] as Array[Dictionary]
+			tags,
+			[] as Array[Dictionary],
+			TEXT.text(SUMMARY_BY_CHARM.get(charm.charm_id, ""))
 		)
 	for index in _confirmation.get_child_count():
 		var caption := _confirmation.get_child(index).get_child(0) as RichTextLabel

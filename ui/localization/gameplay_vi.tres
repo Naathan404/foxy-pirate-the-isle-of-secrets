@@ -2,6 +2,12 @@
 
 [resource]
 messages = {
+[&"", &"CHARM_GIFT_SKULL_PLAYSTYLE"]: [&"Đánh thường"],
+[&"", &"CHARM_GIFT_MOMENTUM_PLAYSTYLE"]: [&"Lướt tấn công"],
+[&"", &"CHARM_GIFT_SHADOW_PLAYSTYLE"]: [&"Sát thương vùng"],
+[&"", &"CHARM_GIFT_SKULL_SUMMARY"]: [&"Đánh thường liên tiếp để làm choáng địch."],
+[&"", &"CHARM_GIFT_MOMENTUM_SUMMARY"]: [&"Đánh thường mạnh hơn sau khi lướt."],
+[&"", &"CHARM_GIFT_SHADOW_SUMMARY"]: [&"Lướt đi và để lại vụ nổ phía sau."],
 [&"", &"BUFF_REFRESH_HINT"]: [&"Uống lại để làm mới thời gian."],
 [&"", &"CROAK_COST_BUY"]: [&"Giá một bình"],
 [&"", &"CROAK_ACTION_BUY"]: [&"Mua"],

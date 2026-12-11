@@ -6,5 +6,5 @@
 script = ExtResource("1")
 name_key = &"DIFFICULTY_CHALLENGE"
 description_key = &"DIFFICULTY_CHALLENGE_DESCRIPTION"
-received_damage_multiplier = 1.4
-enemy_health_multiplier = 1.2
+received_damage_multiplier = 1.5
+enemy_health_multiplier = 1.6

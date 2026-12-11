@@ -205,11 +205,23 @@ anchor = 1
 offset_meters = Vector2(6, 2)
 delay_seconds = 0.4
 
+[sub_resource type="Resource" id="Escape_0_Extra1"]
+script = ExtResource("esc_spawn")
+scene = ExtResource("esc_crab")
+offset_meters = Vector2(-6, 0)
+delay_seconds = 0.55
+
+[sub_resource type="Resource" id="Escape_0_Extra2"]
+script = ExtResource("esc_spawn")
+scene = ExtResource("esc_crab")
+offset_meters = Vector2(5, 5)
+delay_seconds = 0.7
+
 [sub_resource type="Resource" id="Escape_0"]
 script = ExtResource("esc_wave")
 intent = "The jailers hear the lock: two crabs come in from the south corners."
 lead_in_seconds = 1.4
-spawns = Array[ExtResource("esc_spawn")]([SubResource("Escape_0_0"), SubResource("Escape_0_1")])
+spawns = Array[ExtResource("esc_spawn")]([SubResource("Escape_0_0"), SubResource("Escape_0_1"), SubResource("Escape_0_Extra1"), SubResource("Escape_0_Extra2")])
 
 [sub_resource type="Resource" id="Escape_1_0"]
 script = ExtResource("esc_spawn")
@@ -231,11 +243,24 @@ anchor = 1
 offset_meters = Vector2(0, 3)
 delay_seconds = 1.0
 
+[sub_resource type="Resource" id="Escape_1_Extra1"]
+script = ExtResource("esc_spawn")
+scene = ExtResource("esc_crab")
+offset_meters = Vector2(-6, 0)
+delay_seconds = 0.55
+
+[sub_resource type="Resource" id="Escape_1_Extra2"]
+script = ExtResource("esc_spawn")
+scene = ExtResource("esc_crab")
+offset_meters = Vector2(5, 5)
+delay_seconds = 0.7
+
 [sub_resource type="Resource" id="Escape_1"]
 script = ExtResource("esc_wave")
 intent = "Gunner and rushers: a barrel by the south rim covers a hermit crab and a skeleton."
 lead_in_seconds = 0.8
-spawns = Array[ExtResource("esc_spawn")]([SubResource("Escape_1_0"), SubResource("Escape_1_1"), SubResource("Escape_1_2")])
+spawns = Array[ExtResource("esc_spawn")]([SubResource("Escape_1_0"), SubResource("Escape_1_1"), SubResource("Escape_1_2"), SubResource("Escape_1_Extra1"), SubResource("Escape_1_Extra2")])
+enemies_left_to_start = 2
 
 [sub_resource type="Resource" id="Escape_2_0"]
 script = ExtResource("esc_spawn")
@@ -588,6 +613,7 @@ activation_area = NodePath("EntryArea")
 required_flag = &"tortuga_cell_opened"
 spawner = NodePath("../Spawner")
 waves = Array[ExtResource("esc_wave")]([SubResource("Escape_0"), SubResource("Escape_1"), SubResource("Escape_2")])
+wave_pause_seconds = 0.5
 
 [node name="EntryArea" type="Area3D" parent="Escape/Stage" index="0" unique_id=355561149]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
@@ -601,6 +627,7 @@ shape = SubResource("EscapeArea")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 4)
 script = ExtResource("esc_spawner")
 spawn_extents_meters = Vector2(20, 14)
+telegraph_seconds = 0.7
 wake_sleeping_enemies = true
 spawn_effect_scene = ExtResource("esc_burst")
 spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")
