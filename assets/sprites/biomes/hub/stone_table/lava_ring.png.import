@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/lava_ring.png-9f642ad4c99dd2a8f7a652751f2bbde
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

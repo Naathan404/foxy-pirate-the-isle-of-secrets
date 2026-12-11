@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/swamp_ring.png-e2e4d756ea9e1033b4982a15810d33
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

@@ -11,6 +11,38 @@ static func description(item: BaseItem) -> String:
 	return TranslationServer.translate(item.description)
 
 
+## Arrows have no ItemType of their own; any attack that spends the item makes it ammunition.
+static func is_ammunition(item: BaseItem, weapons: WeaponController) -> bool:
+	if weapons == null:
+		return false
+	for entry: WeaponCollectionEntry in weapons.collection:
+		if entry == null or entry.definition == null:
+			continue
+		for attack: AttackData in [
+			entry.definition.normal_attack, entry.definition.secondary_attack
+		]:
+			if attack != null and String(attack.ammo_id) == item.item_id:
+				return true
+	return false
+
+
+static func category(item: BaseItem, weapons: WeaponController) -> String:
+	if item == null:
+		return ""
+	if item.charm != null:
+		return TranslationServer.translate("Charm")
+	if is_ammunition(item, weapons):
+		return TranslationServer.translate("Ammunition")
+	match item.type:
+		GlobalConstants.ItemType.CONSUMABLE:
+			return TranslationServer.translate("Consumable")
+		GlobalConstants.ItemType.EQUIPMENT:
+			return TranslationServer.translate("Equipment")
+		GlobalConstants.ItemType.QUEST:
+			return TranslationServer.translate("Quest Item")
+	return TranslationServer.translate("Material")
+
+
 static func charm_effect(charm: CharmData) -> String:
 	var effect := TranslationServer.translate("GAME_TEXT_0960")
 	if charm.is_active():

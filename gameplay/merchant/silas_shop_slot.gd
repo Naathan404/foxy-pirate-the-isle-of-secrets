@@ -4,15 +4,17 @@ extends Button
 ## State never relies on color alone: owned weapons read "Owned", refused goods read "No deal"
 ## and prices the player cannot pay carry a cross before the amount.
 
-enum PriceState { NORMAL, UNAFFORDABLE, OWNED, REFUSED }
+enum PriceState { NORMAL, UNAFFORDABLE, OWNED, REFUSED, WANTED }
 
 const TEXT := preload("res://ui/localization/game_text.gd")
 const UNAFFORDABLE_MARK := "✕ "
+const WANTED_MARK := "▲ "
 const OWNED_TEXT := "Owned"
 const REFUSED_TEXT := "No deal"
 const COUNT_PREFIX := "x"
 
 @export var price_color: Color = Color(0.96, 0.89, 0.77)
+@export var wanted_color: Color = Color(0.66, 0.85, 0.58)
 @export var unaffordable_color: Color = Color(0.95, 0.47, 0.44)
 @export var muted_color: Color = Color(0.77, 0.61, 0.53)
 @export_range(0.0, 1.0, 0.01) var refused_icon_alpha: float = 0.38
@@ -45,7 +47,7 @@ func present(item_icon: Texture2D, count: int, price: int, state: PriceState) ->
 	_icon.modulate.a = refused_icon_alpha if state == PriceState.REFUSED else 1.0
 	_count.text = COUNT_PREFIX + str(count)
 	_count.visible = count > 1
-	var shows_price := state == PriceState.NORMAL or state == PriceState.UNAFFORDABLE
+	var shows_price := state != PriceState.OWNED and state != PriceState.REFUSED
 	_coin.visible = shows_price
 	match state:
 		PriceState.OWNED:
@@ -54,11 +56,15 @@ func present(item_icon: Texture2D, count: int, price: int, state: PriceState) ->
 			_price.text = TEXT.text(REFUSED_TEXT)
 		PriceState.UNAFFORDABLE:
 			_price.text = UNAFFORDABLE_MARK + str(price)
+		PriceState.WANTED:
+			_price.text = WANTED_MARK + str(price)
 		_:
 			_price.text = str(price)
 	var color := price_color
 	if state == PriceState.UNAFFORDABLE:
 		color = unaffordable_color
+	elif state == PriceState.WANTED:
+		color = wanted_color
 	elif state != PriceState.NORMAL:
 		color = muted_color
 	_price.add_theme_color_override("font_color", color)

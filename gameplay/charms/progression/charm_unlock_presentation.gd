@@ -5,6 +5,7 @@ extends CanvasLayer
 enum Phase { INTRO, WAITING, OUTRO }
 
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
+const VEIL_SHADER := preload("res://gameplay/charms/progression/charm_unlock_veil.gdshader")
 const CONFIRM_KEY := KEY_SPACE
 const CONFIRM_PROMPT := "to absorb"
 const CONFIRM_KEY_PREFIX := "SPACE"
@@ -215,10 +216,16 @@ func _exit_tree() -> void:
 
 func begin(source: ItemPickup, actor: Player) -> void:
 	pickup = source
-	player = actor
 	charm = pickup.item.charm
+	pickup.sprite.hide()
+	pickup.tree_exiting.connect(_on_pickup_exiting, CONNECT_ONE_SHOT)
+	_open(actor, pickup.sprite.global_position)
+
+
+func _open(actor: Player, from_world: Vector3) -> void:
+	player = actor
 	camera = player.camera if is_instance_valid(player.camera) else get_viewport().get_camera_3d()
-	start_world = pickup.sprite.global_position
+	start_world = from_world
 	_accent = _resolve_accent()
 	_previous_pause = get_tree().paused
 	if is_instance_valid(camera):
@@ -236,8 +243,6 @@ func begin(source: ItemPickup, actor: Player) -> void:
 		base_v = camera.v_offset
 	player.clear_gameplay_input()
 	_prepare_player_idle()
-	pickup.sprite.hide()
-	pickup.tree_exiting.connect(_on_pickup_exiting, CONNECT_ONE_SHOT)
 	player.tree_exiting.connect(_on_player_exiting, CONNECT_ONE_SHOT)
 	_build_ui()
 	_music_index = AudioServer.get_bus_index(MUSIC_BUS)
@@ -251,10 +256,14 @@ func _dependencies_valid() -> bool:
 	return (
 		is_instance_valid(player)
 		and not player.is_queued_for_deletion()
-		and is_instance_valid(pickup)
-		and not pickup.is_queued_for_deletion()
+		and _source_valid()
 		and charm != null
 	)
+
+
+## Whether whatever offered the Charm is still around.
+func _source_valid() -> bool:
+	return is_instance_valid(pickup) and not pickup.is_queued_for_deletion()
 
 
 func _prepare_player_idle() -> void:
@@ -296,17 +305,8 @@ func _build_ui() -> void:
 	_vignette = ColorRect.new()
 	_vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var shader := Shader.new()
-	shader.code = """shader_type canvas_item;
-	uniform float strength = 0.0;
-	uniform vec3 tint = vec3(0.06, 0.032, 0.05);
-	void fragment() {
-		vec2 p = (UV - vec2(0.5)) * vec2(1.15, 1.0);
-		float edge = smoothstep(0.12, 0.78, length(p));
-		COLOR = vec4(tint, strength * (0.26 + edge * 0.70));
-	}"""
 	var material := ShaderMaterial.new()
-	material.shader = shader
+	material.shader = VEIL_SHADER
 	material.set_shader_parameter("tint", _veil_tint())
 	_vignette.material = material
 	add_child(_vignette)
@@ -531,7 +531,7 @@ func _draw_effects() -> void:
 
 
 func _draw_icon() -> void:
-	if _restored or _icon_alpha <= 0.0 or not is_instance_valid(pickup):
+	if _restored or _icon_alpha <= 0.0 or not _source_valid():
 		return
 	var icon_size := Vector2.ONE * icon_size_pixels * _icon_scale
 	var texture := _icon_texture()
@@ -549,7 +549,7 @@ func _draw_icon() -> void:
 
 
 func _icon_texture() -> Texture2D:
-	if pickup.item != null and pickup.item.icon != null:
+	if is_instance_valid(pickup) and pickup.item != null and pickup.item.icon != null:
 		return pickup.item.icon
 	return charm.sprite
 

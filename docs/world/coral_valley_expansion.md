@@ -132,13 +132,13 @@ hắn. `32` là sân ngục, `33` là lò rèn nơi ông bị nhốt, `34` là b
 | 4 | Phục kích thoát ngục ở `33`, 3 đợt, cổng đá chặn hai cầu tàu. Chết giữa trận: cửa vẫn mở, đi vào sân là đánh lại từ đợt 1 | `tortuga_cell_freed` (`stage_id`) |
 | 5 | Tortuga cảm ơn, hứa rèn món đầu không lấy công (thoại khác nếu Foxy đã có blueprint chờ rèn), rồi bắt đầu nhận việc | `tortuga_thanked` |
 | 6 | Món vũ khí mới đầu tiên: **miễn vàng, vẫn tốn nguyên liệu**. Rèn lại (Forge) giữ giá | `tortuga_first_forge`, `master_tortuga_recruited` |
-| 7 | Đóng quầy thì ông chào tạm biệt; lần dựng phòng sau ông đã ở Castaway Cove | |
+| 7 | Đóng quầy thì ông ngỏ ý về Castaway Cove sống (`forge_farewell.dtl`). Từ đó ông có mặt ở Cove và **vẫn ở lò rèn ngục `33`**, cả hai nơi đều rèn được | |
 | 8 | Lần nói chuyện đầu ở Castaway Cove có lời chào riêng (`hub_welcome.dtl`) | `tortuga_met_at_hub` |
 
 - Cửa ngục (`CellDoor`) gồm song không phá được và hai tường chắn mép bắc cầu tàu, để không đi
   vòng được. `MasterTortugaNpc.serves_after_flag` khóa tương tác tới sau lời cảm ơn.
-- `MasterTortugaNpc.first_meeting` bật trên NPC trong `33`; `requires_recruitment` bật trên
-  instance ở Castaway Cove.
+- `MasterTortugaNpc.first_meeting` bật trên NPC trong `33` (chỉ miễn công cho món đầu);
+  `requires_recruitment` bật trên instance ở Castaway Cove.
 - Save đã có `master_tortuga_recruited`: cửa ngục mở sẵn, không cutscene, không phục kích, không
   Chief Jailer.
 - Thoại ở `dialog/npcs/master_tortuga/`: `cell_*.dtl`, `first_meeting.dtl` (lời chào ở lò rèn

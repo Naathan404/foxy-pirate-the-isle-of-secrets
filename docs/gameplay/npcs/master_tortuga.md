@@ -15,7 +15,8 @@ GDD vẫn viết giải cứu sau boss; **code hiện tại cho cứu trong quá
 Tại `room_33`, `tortuga_cell_story.gd` xử lý gặp qua song sắt (biến thể có/chưa có chìa),
 mở ngục và lời cảm ơn (biến thể có/chưa có bản thiết kế). Pico P08a nối sau cuộc gặp đầu,
 P08b nối sau giải cứu và lời cảm ơn, đều trong phòng ngục. Các biến thể không phải cảnh
-bổ sung bắt buộc. Khi đủ điều kiện tuyển mộ và công trình, Tortuga phục vụ tại HUB.
+bổ sung bắt buộc. Sau món vũ khí đầu tiên ở `room_33`, ông ngỏ ý về Castaway Cove sống; từ đó ông phục vụ ở cả
+Hub và lò rèn ngục.
 
 Lò rèn có lời chào ngẫu nhiên và lời kết theo lượt ghé. Những câu nhận xét chất lượng
 sau công việc chỉ được chọn nếu đã chế tạo/cường hóa thành công; không nói như vừa làm
@@ -85,7 +86,14 @@ Storm Bow, Harpoon, Meteor Staff and Shotgun are implemented as craftable non-st
 
 ## Forge
 
-The Forge tab lists owned weapons. Pressing **Forge** pays once and draws two distinct weighted results from the existing shared `WeaponForgePool`. The panel hides while a modal popup shows the two results as cards (`tortuga_forge_card.tscn`): the forge name, what it replaces, its description and a "now → new" comparison of every affected stat (`tortuga_stat_row.tscn`). Changed stats come first and are labelled "▲ better" or "▼ worse" as well as colored; a summary line counts them. For windup, recovery and Stamina cost, a lower value is better. Unchanged or non-applicable values remain neutral. Choosing one replaces the weapon's single active Forge, updates its collection entry, refreshes Equipment and brings the panel back. Both buttons lock after the first press, so a double click cannot apply twice. The player cannot close the panel (Esc, Back), switch tabs or select another weapon until choosing one of the two results; the popup says why.
+The Forge tab lists owned weapons. Pressing **Forge** pays once and draws two distinct weighted results from the existing shared `WeaponForgePool`. The panel hides while `TortugaForgePopup` runs the choice:
+
+1. **Spread.** Eight face-down cards are dealt in two rows of four (`tortuga_forge_deck_card.gd`; the back is drawn by `tortuga_forge_card_back.gd` from shared UI art). The player picks any two; pressing a picked card again puts it back. After the second pick there is a short window (`LOCK_SECONDS`) to undo it.
+2. **Reveal.** The other cards slide off (top row up, bottom row down) and the two picked cards move to the middle and flip. The cards are blind: they reveal the two results already rolled at payment, so the spread does not change drop odds.
+3. **Choice.** Each face (`tortuga_forge_card.tscn`) shows the forge name, what it replaces, its description and a "now → new" comparison of every affected stat (`tortuga_forge_comparison.gd`, `tortuga_stat_row.tscn`). Changed stats come first, labelled "▲ better" or "▼ worse" as well as colored. For windup, recovery and Stamina cost, a lower value is better. **Take this** replaces the weapon's single active Forge and updates its collection entry.
+4. **Keep it**, on the small old-effect card at the bottom-left, leaves the weapon unchanged for an extra fee of half the roll's gold, rounded up (`TortugaService.KEEP_FEE_RATIO`). The roll's gold and materials stay spent. The card is hidden when the weapon has no Forge yet, and the button is disabled when the player cannot pay.
+
+The player cannot close the panel (Esc, Back) or switch tabs until deciding; the popup says why. The decision is applied before the result animation plays, and all buttons lock after the first press, so a double click cannot apply or charge twice.
 
 `close_panel(true)` (used when the NPC leaves the tree, for example on a scene change) cannot wait for a choice. If a paid roll is still open, it calls `TortugaService.refund_forge_roll()` to return that roll's gold and materials before closing, so the payment is never lost.
 

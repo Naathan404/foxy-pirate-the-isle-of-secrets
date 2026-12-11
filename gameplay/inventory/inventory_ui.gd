@@ -240,6 +240,10 @@ func get_weapons_tab() -> InventoryWeaponsTab:
 	return _weapons_tab
 
 
+func get_charms_tab() -> InventoryCharmsTab:
+	return _charms_tab
+
+
 func _show_on_map(scene_path: String) -> void:
 	var player := get_parent() as Player
 	if player == null:

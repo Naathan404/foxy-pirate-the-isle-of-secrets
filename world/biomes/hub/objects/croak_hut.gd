@@ -1,5 +1,6 @@
 extends Node3D
-## An examinable ruin reserving Croak's home; restoration gameplay is not available yet.
+## Croak's home. Until she moves in it is an examinable ruin; afterwards it becomes a repair
+## site whose only reward is cheaper brews. She never waits for the repair.
 
 const TEXT := preload("res://ui/localization/game_text.gd")
 const TIMELINE := "res://dialog/world/croak_hut/croak_hut_ruins.dtl"
@@ -7,8 +8,12 @@ const PROMPT_KEY := "HUB_EXAMINE_RUINS"
 const RELEASE_CAMERA_SECONDS := 0.4
 const RUINED_PROMPT_HEIGHT_METERS := 3.1
 const RESTORED_PROMPT_HEIGHT_METERS := 6.1
+const SITE: PackedScene = preload("res://gameplay/buildings/building_site.tscn")
+const DEFINITION: BuildingDefinition = preload("res://data/buildings/croak_hut.tres")
+const SITE_HEIGHT_METERS := 5.8
+const SITE_FOOTPRINT_METERS := Vector2(6.8, 2.6)
 
-## Art review only. No repair action, cost, quest or saved unlock is attached to this switch.
+## Art review only: shows the repaired frame on the ruin. It does not repair anything.
 @export var show_restored_art := false
 
 var _busy := false
@@ -22,6 +27,9 @@ var _busy := false
 
 
 func _ready() -> void:
+	if DEFINITION.is_restored(_session) or CroakNpc.has_moved_to_cove(_session):
+		_become_repair_site()
+		return
 	_art.frame = 1 if show_restored_art else 0
 	var shadow_material := _shadow.material_override as ShaderMaterial
 	shadow_material.set_shader_parameter(
@@ -35,8 +43,26 @@ func _ready() -> void:
 	_stage.dialogue_finished.connect(_on_dialogue_finished)
 
 
+func _become_repair_site() -> void:
+	for child in [_art, _shadow, $MovementBody, _interaction, _stage]:
+		remove_child(child)
+		child.queue_free()
+	_interaction = null
+	var site := SITE.instantiate() as BuildingSite
+	site.definition = DEFINITION
+	site.artwork = load("res://assets/sprites/buildings/croak_hut.png") as Texture2D
+	site.height_meters = SITE_HEIGHT_METERS
+	site.footprint_meters = SITE_FOOTPRINT_METERS
+	site.show_repair_marker = true
+	add_child(site)
+
+
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+	if (
+		what == NOTIFICATION_TRANSLATION_CHANGED
+		and is_node_ready()
+		and is_instance_valid(_interaction)
+	):
 		_refresh_prompt()
 
 

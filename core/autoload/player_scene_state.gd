@@ -16,6 +16,7 @@ var equipped_weapon_id: StringName = &""
 var debug_weapons_granted: bool = false
 var persistent_equipped_weapon_id: StringName = &""
 var owned_charms: Array[StringName] = []
+var new_charms: Array[StringName] = []
 var unlocked_sockets: int = 0
 var equipped_charms: Dictionary[int, StringName] = {}
 
@@ -43,6 +44,7 @@ func capture(player: Player) -> void:
 		equipped_weapon_id = player.weapon_controller.equipped.definition.weapon_id
 	if is_instance_valid(player.charm_registry):
 		owned_charms = player.charm_registry.get_owned_ids()
+		new_charms = player.charm_registry.get_new_ids()
 	if is_instance_valid(player.charm_socket_manager):
 		var loadout := player.charm_socket_manager.loadout
 		unlocked_sockets = loadout.unlocked_socket_count
@@ -80,6 +82,7 @@ func restore(player: Player, restore_vitals: bool = true) -> void:
 
 	if is_instance_valid(player.charm_registry):
 		player.charm_registry.restore_owned_ids(owned_charms)
+		player.charm_registry.restore_new_ids(new_charms)
 	if is_instance_valid(player.charm_socket_manager):
 		player.charm_socket_manager.restore_progression(unlocked_sockets, equipped_charms)
 

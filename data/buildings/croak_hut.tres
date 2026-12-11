@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://gameplay/inventory/base_item.gd" id="base_item"]
+[ext_resource type="Script" path="res://gameplay/buildings/building_definition.gd" id="building"]
+[ext_resource type="Resource" path="res://data/items/materials/wood_log.tres" id="wood"]
+[ext_resource type="Resource" path="res://data/items/materials/fiber.tres" id="fiber"]
+[ext_resource type="Resource" path="res://data/items/materials/mushroom_cap.tres" id="cap"]
+[ext_resource type="Resource" path="res://data/items/materials/misty_swamp_weed.tres" id="weed"]
+
+[resource]
+script = ExtResource("building")
+flag = &"built.croak_hut"
+title = "Croak's Hut"
+benefit = "Repair the hut to pay 10% less gold for Croak's brews."
+gold_cost = 60
+materials = Dictionary[ExtResource("base_item"), int]({
+ExtResource("wood"): 4,
+ExtResource("fiber"): 4,
+ExtResource("cap"): 4,
+ExtResource("weed"): 3
+})

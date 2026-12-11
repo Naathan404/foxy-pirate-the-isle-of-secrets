@@ -13,7 +13,7 @@
 [ext_resource type="PackedScene" path="res://world/gimmick/swamp_flora/luminous_bloom.tscn" id="luminous_bloom"]
 [ext_resource type="PackedScene" path="res://world/gimmick/mud/mud_zone.tscn" id="mud_zone"]
 [ext_resource type="PackedScene" uid="uid://b4tees44dhem0" path="res://gameplay/bosses/seraphina/seraphina.tscn" id="seraphina_boss"]
-[ext_resource type="Script" path="res://gameplay/bosses/seraphina/seraphina_effect_prewarm.gd" id="seraphina_prewarm"]
+[ext_resource type="Script" uid="uid://c24ca2fp2013e" path="res://gameplay/bosses/seraphina/seraphina_effect_prewarm.gd" id="seraphina_prewarm"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_BossEntry"]
 size = Vector3(34, 4, 8)
@@ -265,7 +265,7 @@ activation_area = NodePath("../BossEntryArea")
 [node name="BossCutsceneStage" type="Node" parent="." index="13" unique_id=427411709]
 script = ExtResource("cutscene_stage")
 
-[node name="SeraphinaEffectPrewarm" type="Node3D" parent="." index="14"]
+[node name="SeraphinaEffectPrewarm" type="Node3D" parent="." index="14" unique_id=1540444524]
 script = ExtResource("seraphina_prewarm")
 
 [editable path="Exits/DownPath"]

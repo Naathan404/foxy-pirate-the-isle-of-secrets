@@ -442,11 +442,11 @@ exits = Dictionary[int, String]({
 script = ExtResource("2_biome")
 biome_id = &"coral_valley"
 display_name = "Coral Valley"
-unlock_flag = &"built.water_pillar"
 map_texture = ExtResource("art_coral_valley")
 room_textures = Array[Texture2D]([ExtResource("art_coral_reef"), ExtResource("art_coral_palm"), ExtResource("art_coral_tide"), ExtResource("art_coral_driftwood"), ExtResource("art_coral_coral")])
 world_cell = Vector2i(1, 0)
 accent = Color(0.27, 0.74, 0.7, 1)
+unlock_flag = &"built.water_pillar"
 rooms = Array[ExtResource("2_imd3g")]([SubResource("Resource_2wtv7"), SubResource("Resource_qj3ma"), SubResource("Resource_m8pfc"), SubResource("Resource_e7pjb"), SubResource("Resource_x2dh2"), SubResource("Resource_2oa1e"), SubResource("Resource_bdk1j"), SubResource("Resource_5uukc"), SubResource("Resource_2nsfp"), SubResource("Resource_x7ush"), SubResource("Resource_w3m6v"), SubResource("Resource_5xr84"), SubResource("Resource_ifktn"), SubResource("Resource_1lds4"), SubResource("Resource_7ojkx"), SubResource("Resource_imd3g"), SubResource("Resource_g0cow"), SubResource("Resource_csbnn"), SubResource("Resource_iq32y"), SubResource("Resource_sutvc"), SubResource("Resource_fv0e8"), SubResource("Resource_okd46"), SubResource("Resource_sjb4i"), SubResource("Resource_8yrdl"), SubResource("Resource_7fk3r"), SubResource("expedition_25"), SubResource("expedition_26"), SubResource("expedition_27"), SubResource("expedition_28"), SubResource("expedition_29"), SubResource("expedition_30"), SubResource("expedition_31"), SubResource("expedition_32"), SubResource("expedition_33"), SubResource("expedition_34"), SubResource("Resource_silas_market")])
 
 [sub_resource type="Resource" id="Resource_sww1s"]
