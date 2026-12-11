@@ -62,6 +62,10 @@ func _ready() -> void:
 	equipment.bind_manager.call_deferred(charm_socket_manager)
 
 	if is_instance_valid(potion_component):
+		var buff_status := PotionBuffStatus.new()
+		buff_status.buffs = potion_component.buffs
+		buff_status.theme = preload("res://gameplay/inventory/menu/inventory_menu_theme.tres")
+		add_child(buff_status)
 		equipment.bind_potions(potion_component)
 		potion_component.equipped_potion_changed.connect(_on_equipped_potion_changed)
 		potion_component.secondary_potion_changed.connect(_on_secondary_potion_changed)

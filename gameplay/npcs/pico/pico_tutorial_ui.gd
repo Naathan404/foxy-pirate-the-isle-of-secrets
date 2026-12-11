@@ -204,14 +204,29 @@ func open_eyes() -> void:
 
 ## Hides the world behind plain black at once, e.g. while a scene finishes loading.
 func cover_screen() -> void:
-	if _veil == null:
-		_veil = ColorRect.new()
-		_veil.color = Color.BLACK
-		_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_root.add_child(_veil)
-		_veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_ensure_veil()
 	_veil.modulate.a = 1.0
 	_veil.show()
+
+
+## Darkens the world to plain black over `seconds`; `reveal_screen()` brings it back.
+func darken_screen(seconds: float) -> void:
+	_ensure_veil()
+	_veil.modulate.a = 0.0
+	_veil.show()
+	var fade := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	fade.tween_property(_veil, "modulate:a", 1.0, seconds)
+	await fade.finished
+
+
+func _ensure_veil() -> void:
+	if _veil != null:
+		return
+	_veil = ColorRect.new()
+	_veil.color = Color.BLACK
+	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_veil)
+	_veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
 ## Brightens the screen from `cover_screen()` back to the world over `seconds`.

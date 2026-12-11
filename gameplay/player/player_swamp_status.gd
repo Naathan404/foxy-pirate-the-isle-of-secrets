@@ -2,6 +2,7 @@ class_name PlayerSwampStatus
 extends RefCounted
 ## Tracks swamp-flora buffs, mud state, dash-lock sources, and surface speed modifiers.
 
+var permanent_move_speed_multiplier: float = 1.0
 var speed_boost_multiplier: float = 1.0
 var _dash_block_sources: Dictionary[int, bool] = {}
 var _mud_sources: Dictionary[int, bool] = {}
@@ -95,3 +96,42 @@ func get_move_speed_multiplier(player: Player) -> float:
 	for mult: float in _surface_move_modifiers.values():
 		surface_mult = minf(surface_mult, mult)
 	return surface_mult
+
+
+func get_move_speed(player: Player, snare_multiplier: float) -> float:
+	if player.data == null:
+		return 0.0
+	var stats: Dictionary[StringName, float] = {
+		&"move_speed_flat": 0.0,
+		&"move_speed_multiplier": 1.0,
+	}
+	if is_instance_valid(player.charm_socket_manager):
+		player.charm_socket_manager.modify_stats(stats)
+	var status_speed_mult := _status_move_speed_multiplier(player, snare_multiplier)
+	var swamp_mult := get_move_speed_multiplier(player)
+	# Thứ tự stat: base -> tổng flat -> tích multiplier -> clamp.
+	return maxf(
+		0.0,
+		(
+			(player.data.move_speed + stats[&"move_speed_flat"])
+			* stats[&"move_speed_multiplier"]
+			* permanent_move_speed_multiplier
+			* player.environment_move_speed_multiplier
+			* status_speed_mult
+			* swamp_mult
+		)
+	)
+
+
+func _status_move_speed_multiplier(player: Player, snare_multiplier: float) -> float:
+	# Wind Surge shrugs off every enemy slow; poison damage and the other effects still apply.
+	if player.has_speed_boost():
+		return 1.0
+	var mult := 1.0
+	if player.is_poisoned():
+		mult = minf(mult, player.poison_move_speed_multiplier)
+	if player.is_dizzy():
+		mult = minf(mult, player.dizzy_move_speed_multiplier)
+	if player.is_snared():
+		mult = minf(mult, snare_multiplier)
+	return mult

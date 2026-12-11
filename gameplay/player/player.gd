@@ -374,6 +374,8 @@ func receive_damage(damage: DamageContext) -> float:
 			amount = float(weapon_controller.call("modify_incoming_damage", amount, damage))
 	if is_instance_valid(charm_socket_manager):
 		amount = charm_socket_manager.modify_incoming_damage(amount, damage)
+	if is_instance_valid(potion):
+		amount *= potion.buffs.damage_multiplier()
 	if not is_finite(amount) or amount <= 0.0 or not hp.is_alive():
 		return 0
 	if is_poison_tick:
@@ -986,39 +988,10 @@ func _on_charm_grapple_finished() -> void:
 	_charm_grapple_tween = null
 
 
+func set_permanent_move_speed_multiplier(multiplier: float) -> void:
+	_swamp.permanent_move_speed_multiplier = maxf(0.0, multiplier)
+
+
 func _get_move_speed() -> float:
-	if data == null:
-		return 0.0
-	var stats: Dictionary[StringName, float] = {
-		&"move_speed_flat": 0.0,
-		&"move_speed_multiplier": 1.0,
-	}
-	if is_instance_valid(charm_socket_manager):
-		charm_socket_manager.modify_stats(stats)
-	var status_speed_mult := _get_status_move_speed_multiplier()
-	var swamp_mult := _swamp.get_move_speed_multiplier(self)
-	# Thứ tự stat: base -> tổng flat -> tích multiplier -> clamp.
-	return maxf(
-		0.0,
-		(
-			(data.move_speed + stats[&"move_speed_flat"])
-			* stats[&"move_speed_multiplier"]
-			* environment_move_speed_multiplier
-			* status_speed_mult
-			* swamp_mult
-		)
-	)
-
-
-func _get_status_move_speed_multiplier() -> float:
-	# Wind Surge shrugs off every enemy slow; poison damage and the other effects still apply.
-	if has_speed_boost():
-		return 1.0
-	var mult := 1.0
-	if is_poisoned():
-		mult = minf(mult, poison_move_speed_multiplier)
-	if is_dizzy():
-		mult = minf(mult, dizzy_move_speed_multiplier)
-	if is_snared():
-		mult = minf(mult, _snare_move_speed_multiplier)
-	return mult
+	var boost := potion.buffs.movement_multiplier() if is_instance_valid(potion) else 1.0
+	return _swamp.get_move_speed(self, _snare_move_speed_multiplier) * boost

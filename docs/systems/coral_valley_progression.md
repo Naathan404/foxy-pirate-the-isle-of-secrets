@@ -10,7 +10,7 @@ phía boss bị **Cổng Ngọc Triều** chặn tới khi người chơi đặt
 
 | Bước | Điều xảy ra |
 | --- | --- |
-| 1 | Tới `room_05`, người chơi thấy cổng đá trên cầu tàu phía đông và bệ đá năm hốc ngọc. Lần đầu vào phòng, cutscene tự chạy: camera lia tới bệ, màn hình chớp đen đưa Foxy tới gần (nếu đang ở xa), Foxy đi nốt tới bệ, camera tiến gần, Foxy đọc chữ khắc (`dialog/world/tide_gate/`), đặt cờ `coral_valley_pearl_gate_seen` và mở nhiệm vụ ngọc. Từ đó lại gần bệ, chữ nổi cho biết số ngọc đang mang ("Tide Pearls 1/5"). |
+| 1 | Tới `room_05`, người chơi thấy cổng đá trên cầu tàu phía đông và bệ đá năm hốc ngọc. Lần đầu vào phòng, cutscene tự chạy: camera lia tới bệ, màn hình chớp đen đưa Foxy tới gần (nếu đang ở xa), Foxy đi nốt tới bệ, camera tiến gần, Foxy đọc đúng một câu chữ khắc (`dialog/world/tide_gate/`; phần còn lại do Pico nói ở P06), đặt cờ `coral_valley_pearl_gate_seen` và mở nhiệm vụ ngọc. Từ đó lại gần bệ, chữ nổi cho biết số ngọc đang mang ("Tide Pearls 1/5"). |
 | 2 | Mỗi thử thách kết thúc ở một bệ thờ. Đi vào bệ thì lấy ngọc: ngọc vào túi đồ (vật phẩm nhiệm vụ "Tide Pearl", xếp chồng tới 5), có thông báo nhặt đồ, bệ tối đi. |
 | 3 | Có đủ 5 viên, tương tác với bệ ở `room_05`: năm hốc sáng lần lượt, đá chìm, cửa mở cho cả lượt chơi. Ngọc rời túi đồ (đã đặt vào cổng). Thiếu ngọc thì màn hình rung nhẹ, không mất gì. |
 
@@ -125,7 +125,8 @@ P09 và P10 có tùy chọn giữ phòng tới hết thoại, độc lập với
 | --- | --- | --- |
 | P05a | Lần đầu nói chuyện với Silas xong; sau Pico mới mở quầy | Ngay phòng Silas |
 | P05b | Lượt ghé đầu tiên: đóng quầy, nhận quà Charm và xong hướng dẫn gắn | Ngay phòng Silas |
-| P06 | Nghỉ khi đã thấy bệ Ngọc Triều nhưng chưa mở cổng | `room_05` |
+| P06A | Đọc xong chữ khắc trên bệ Ngọc Triều; Pico đã đứng sẵn cạnh bệ | `room_05` |
+| P06B–E | Nghỉ ở lửa trại sau P06A (bắt buộc: bệ chưa nhận ngọc và phòng bị khóa tới lúc đó); mở Nhật ký Pico | `room_05` |
 | P08a | Nói chuyện lần đầu với Tortuga qua song sắt xong | `room_33` |
 | P08b | Giải cứu và nghe lời cảm ơn của Tortuga xong | `room_33` |
 | P09 | Đặt đủ năm Ngọc Triều, mở cổng | `room_05` |

@@ -1,7 +1,7 @@
 # Bà Croak (Madame Croak)
 
 Phù thủy ếch pha thuốc từ nguyên liệu đầm lầy. Silas bán thuốc bằng vàng, Tortuga rèn vũ khí,
-còn Croak đổi nguyên liệu thành thuốc và nâng chỉ số vĩnh viễn.
+còn Croak đổi nguyên liệu thành thuốc, bán bốn loại thuốc độc quyền và nâng chỉ số vĩnh viễn.
 
 ## Vị trí
 
@@ -14,7 +14,7 @@ Bà vẫn ở `room_06` sau khi đã có mặt ở Hub. Lore §5.4 ghi bà về 
 chốt cho về ngay sau lần gặp đầu.
 
 Không cần sửa lều để bà về Hub. Sửa lều (`data/buildings/croak_hut.tres`, cờ
-`built.croak_hut`) chỉ giảm 10% **tiền vàng** khi pha và nâng cấp; nguyên liệu giữ nguyên.
+`built.croak_hut`) chỉ giảm 10% **tiền vàng** khi pha, mua và nâng cấp; nguyên liệu giữ nguyên.
 Menu sửa lều mở được từ khi bà đã về; trước đó lều vẫn là tàn tích để xem xét.
 
 Lượt nói chuyện: thoại chào → cửa hàng → thoại tạm biệt. Lần gặp đầu mở cửa hàng luôn, không
@@ -35,21 +35,114 @@ Giá nằm hết trong `data/croak/croak_catalog.tres`. Giá dưới đây là g
 | Thể lực | 2 đuôi, 1 cỏ | 10 |
 | Hồi phục kép | 2 mũ nấm, 2 đuôi, 1 dây leo độc | 15 |
 
-**Nâng cấp** (uống ngay, vĩnh viễn)
+**Thuốc độc quyền** (chỉ mua bằng vàng ở tab Thuốc, không có trong hàng/kiện của Silas)
 
-| Nâng cấp | Mỗi cấp | Số cấp | Vàng theo cấp |
+| Thuốc | Hiệu ứng | Thời gian | Vàng |
 |---|---|---|---|
-| Máu tối đa | +1 (gốc 8) | 4 | 40 / 70 / 110 / 160 |
-| Thể lực tối đa | +25 (gốc 350) | 4 | 40 / 70 / 110 / 160 |
-| Sức mang thuốc hồi máu | +1 (gốc 3) | 2 | 60 / 120 |
-| Sức mang thuốc thể lực | +1 (gốc 5) | 2 | 60 / 120 |
-| Sức mang thuốc hồi phục kép | +1 (gốc 3) | 2 | 60 / 120 |
+| Cứng Da nhỏ | Giảm 20% sát thương khi trúng đòn và độc | 10 giây | 25 |
+| Cứng Da lớn | Giảm 30% sát thương khi trúng đòn và độc | 15 giây | 45 |
+| Nhanh Chân nhỏ | +20% tốc độ di chuyển | 8 giây | 20 |
+| Nhanh Chân lớn | +30% tốc độ di chuyển | 12 giây | 35 |
+| Tiết Sức | Giảm 20% thể lực tiêu hao | 15 giây | 30 |
+| Hồi Lực | +30% tốc độ tự hồi thể lực | 20 giây | 40 |
+
+- Dùng bằng nút **Dùng / Use** trong Inventory. Không gán vào thuốc chính/dự phòng,
+  không xuất hiện trong vòng chọn 6 bình hiện tại. Không nhận tăng hiệu lực từ Thuốc đậm đặc.
+- Mỗi loại mang tối đa **3 bình**, tính chung nhỏ/lớn; bốn loại có giới hạn riêng.
+- Uống cùng cỡ làm mới thời gian, không cộng dồn; bình lớn thay hiệu ứng bình nhỏ.
+  Bình nhỏ bị từ chối khi bình lớn còn hiệu lực và không bị trừ khỏi túi.
+- Bốn hiệu ứng có thể cùng hoạt động. HUD có icon và giây còn lại. Menu tạm dừng thời gian;
+  hết hạn hoặc chết sẽ xóa hiệu ứng. Đổi phòng giữ thời gian còn lại; hồi sinh xóa hiệu ứng.
+- Cứng Da nhân sát thương cuối sau phòng thủ/bùa, không giảm hình phạt rơi vực.
+  Nhanh Chân nhân với tốc độ di chuyển hiện tại, gồm nâng cấp vĩnh viễn và trạng thái địa hình.
+- Tiết Sức giảm chi phí qua `StaminaComponent.can_consume/try_consume`, gồm kiểm tra đủ
+  thể lực và lượng trừ thực tế. Hồi Lực nhân với hồi tự nhiên và nâng cấp Hồi sức vĩnh viễn;
+  không tăng lượng hồi trực tiếp hoặc rút ngắn thời gian chờ. Hết hiệu ứng trả hệ số tạm về 1.
+- Danh sách **4 cột × 3 hàng**, hiện đủ 12 ô: 3 bình cơ bản nhỏ trước, rồi 3 bình cơ bản
+  lớn, tiếp đến 6 bình độc quyền. Hai loại mới chỉ có một cỡ lớn, mỗi loại mang tối đa 3.
+  Chi phí nằm ngay dưới mô tả trong bảng bên phải, tối đa hai hàng; không che thông báo
+  hay nút hành động. Quy tắc uống lại nằm ở tooltip mô tả và trong Inventory.
+- Save **phiên bản 8** lưu ID thuốc và thời gian còn lại; tự chuyển save 6/7 (và chuỗi
+  migration cũ) sang bản mới với danh sách hiệu ứng rỗng. Giữ nguyên ID của 6 bình cũ.
+
+**Cây kỹ năng** (hiệu quả vĩnh viễn, học tuần tự trong từng nhánh)
+
+| Nhánh | Mỗi cấp | Số cấp | Giá trị gốc → tối đa | Vàng theo cấp |
+|---|---|---|---|---|
+| Máu tối đa | Nấc đầu +2, sau đó +1 | 6 | 8 → 15 | 40 / 70 / 110 / 160 / 220 / 280 |
+| Thể lực tối đa | +50 | 13 | 350 → 1000 | 40 / 70 / 110 / 160, rồi +60 vàng mỗi cấp |
+| Túi thuốc hồi máu | +1 | 3 | 3 → 6 bình | 60 / 120 / 180 |
+| Túi thuốc thể lực | +1 | 5 | 5 → 10 bình | 60 / 120 / 180 / 240 / 300 |
+| Túi thuốc hồi phục kép | +1 | 3 | 3 → 6 bình | 60 / 120 / 180 |
+| Tốc độ di chuyển | +3% tốc độ gốc | 5 | +0% → +15% | 50 / 90 / 140 / 200 / 270 |
+| Thuốc đậm đặc | +10% lượng hồi từ thuốc | 3 | +0% → +30% | 80 / 160 / 260 |
+| Hồi sức | +5% tốc độ tự hồi thể lực | 3 | +0% → +15% | 70 / 140 / 230 |
+
+- Có **41 nút**, chia thành 8 nhánh độc lập, nối từ trên xuống. Bất kỳ nút nào cũng xem
+  được hiệu quả/chi phí; chỉ cấp kế tiếp trong nhánh mới học được. Nút khóa/đã học không
+  trừ vàng hay nguyên liệu. Cây cuộn dọc, hỗ trợ bàn phím và tự cuộn khi nút nhận tiêu điểm.
+- Hai nhóm **Thể chất** (máu, thể lực, tốc độ, hồi sức) và **Dược thuật** (ba túi thuốc,
+  thuốc đậm đặc), mỗi nhóm 4 cột. Nút tăng từ 48 lên 64 px; chỉ đổi nhóm để xem các
+  nhánh còn lại, không phải thu nhỏ toàn bộ cây. Nhóm không tạo thêm điều kiện mở khóa.
+- Khung ô, âm thanh, hiệu ứng mua thành công và màu tím dùng chung hệ UI hiện có.
+  Các bình hồi phục vẫn pha bằng nguyên liệu như cũ. Cả hai tab và trạng thái khóa/đã học/có thể học có VI/EN.
+- Giữ nguyên ID/cờ từng cấp; save cũ giữ số cấp đã học và nhận mức tăng mới. Ví dụ 4 cấp
+  máu thành +5 máu; 4 cấp thể lực thành +200 thể lực. Chưa học nhánh khác không chặn nhau.
+- Mức trần chỉ số trong bảng là chỉ số nền sau nâng ở Croak, trước các hiệu ứng/bùa khác.
+  Tốc độ cộng 3 điểm phần trăm mỗi cấp, không nhân lũy thừa 1,03; vẫn kết hợp với bùa,
+  trạng thái, bùn và môi trường theo cách tính tốc độ hiện có.
+
+- Thuốc đậm đặc nhân lượng hồi của cả 6 loại bình với 1,1 / 1,2 / 1,3; bình kép tăng
+  cả máu và thể lực. Không sửa resource dùng chung, không làm tròn lượng hồi và không
+  vượt trần thanh chỉ số. Ví dụ bình kép lớn từ 5 máu/500 thể lực thành 6,5/650 ở cấp 3.
+  Mô tả trong túi đồ, Croak và Silas hiển thị lượng hồi đã tăng; HUD báo lượng hồi thực tế.
+- Hồi sức nhân tốc độ tự hồi hiện tại (gồm đoạn tăng dần và mức tối đa) với 1,05 / 1,1 /
+  1,15; giữ thời gian chờ hồi và các trạng thái chặn hồi. Không tăng hồi trực tiếp từ thuốc,
+  kỹ năng hay nguồn khác. Hai nâng cấp dùng cờ save riêng; gọi áp dụng nhiều lần không cộng dồn.
+
+## Icon của cửa hàng
+
+Bộ icon tạo bằng imagegen tích hợp, đồng bộ nét mực nâu đậm, màu vẽ tay, lá thảo dược
+xanh và điểm nhấn vàng/tím. Prompt: một icon trong suốt, hình khối rõ ở 48 px, không chữ,
+không nền/khung/ánh hào quang; biến thể trái tim, tia chớp, giày hải tặc, túi đựng bình
+đỏ/xanh/đỏ–tím. Hai icon mới tiếp tục dùng imagegen tích hợp với chính trái tim và
+túi kép làm ảnh tham chiếu. Prompt bổ sung: bình thuốc đỏ–tím/xanh có hai giọt thuốc,
+lá và vòng cổ vàng cho Thuốc đậm đặc; tia chớp xanh ngọc giữa vòng lá xanh, điểm nhấn
+vàng cho Hồi sức; cùng nét mực nâu đậm, không chữ/khung/nền/ánh hào quang, alpha thật.
+
+Asset trong `assets/ui/croak_shop/`, đều **128 × 128 RGBA**; thu nhỏ Lanczos từ ảnh sinh
+1254 × 1254, căn giữa silhouette, bỏ metadata và nén PNG lossless. Tám icon nâng cấp
+tổng **129.960 byte**, texture RGBA8 khoảng **512 KiB**, không mipmap vì dùng trong UI.
+Đã xem trên nền sáng/tối.
+
+| File | Byte trước → sau |
+|---|---|
+| `upgrade_hp.png` | 4.720 → 17.492 |
+| `upgrade_sp.png` | 5.750 → 14.539 |
+| `upgrade_speed.png` | mới, 16.294 |
+| `carry_healing.png` | mới, 15.921 |
+| `carry_stamina.png` | mới, 18.570 |
+| `carry_dual.png` | mới, 16.446 |
+| `upgrade_potency.png` | ảnh sinh 845.829 → 14.339 |
+| `upgrade_recovery.png` | ảnh sinh 916.573 → 16.359 |
+
+Icon tab dùng SVG **64 × 64**, cùng nét đơn sắc với tab của Silas/Tortuga: vạc thuốc
+cho Pha thuốc, sơ đồ nhánh cho Cây kỹ năng. Màu thường `#c49b86`, màu chọn `#ffe7e8`
+lấy từ icon tab của Tortuga; mỗi tab có hai trạng thái riêng, dùng banner/animation chung.
+Các file: `brew_idle.svg`, `brew_active.svg`, `skill_tree_idle.svg`,
+`skill_tree_active.svg`. Tổng **1.590 byte**, texture RGBA8 khoảng **64 KiB** ở scale 1.
+Import lossless, không mipmap. SVG được vẽ trực tiếp;
+hai PNG tab nhiều màu cũ (tổng 32.632 byte) và bản giữ chỗ đã bỏ vì không còn dùng.
 
 ## Mã nguồn
 
 - `gameplay/npcs/croak/`: NPC và hình tạm (`CroakVisual`).
-- `gameplay/croak/`: `CroakPanel` (hai tab), `CroakService` (thanh toán), `CroakUpgrades`,
+- `gameplay/croak/`: `CroakPanel` (hai tab), `CroakSkillTree`, `CroakService` (thanh toán), `CroakUpgrades`,
   resource và shader đổi sắc đỏ của art menu dùng chung sang tím.
+- `PotionEffects` tính lượng hồi; `PotionText` trình bày cùng số liệu đó.
+  `PotionComponent.recovery_multiplier` áp dụng lúc uống.
+- `StaminaComponent.set_regeneration_multiplier` chỉ đổi hồi tự nhiên;
+  `get_current_regen_rate` trả tốc độ sau hệ số này.
 - Mỗi cấp nâng là một story flag `croak_upgrade.<id>.<cấp>`, nên đi theo save, chết và đổi
   phòng sẵn có; **không đổi định dạng save**. `GameManager.register_player` gọi
   `CroakUpgrades.apply` để Foxy mới dựng nhận lại chỉ số.
@@ -57,7 +150,46 @@ Giá nằm hết trong `data/croak/croak_catalog.tres`. Giá dưới đây là g
 
 ## Còn tạm
 
-- Hình bà Croak (`assets/sprites/npcs/madame_croak/`, 256 × 256) và icon trong
-  `assets/ui/croak_shop/` (128 × 128) là hình giữ chỗ, chưa có animation.
+- Hình bà Croak (`assets/sprites/npcs/madame_croak/`, 256 × 256) vẫn là hình giữ chỗ,
+  chưa có animation. Icon shop đã thay bằng bộ riêng ở trên.
 - Âm thanh dùng lại `potion_equip.wav` và `charm_awaken.wav`.
 - Giá và mức nâng là số đề xuất, chưa cân bằng qua chơi thử.
+
+## Icon thuốc độc quyền
+
+Sáu PNG trong `assets/ui/croak_shop/`, **128 × 128 RGBA**, nén lossless, không mipmap.
+Tổng **87.712 byte**; texture RGBA8 khoảng **384 KiB**. Đã xem alpha trên nền sáng/tối.
+Ảnh sinh 1254 × 1254 được cắt vùng alpha, thu Lanczos vào vùng 112 px và căn giữa canvas 128 px.
+
+| File | Byte ảnh sinh → runtime |
+|---|---|
+| `ironskin_small.png` | 625.627 → 11.060 |
+| `ironskin_large.png` | 1.029.619 → 17.605 |
+| `haste_small.png` | 639.595 → 11.417 |
+| `haste_large.png` | 1.071.875 → 17.838 |
+| `frugality.png` | 847.682 → 14.918 |
+| `rejuvenation.png` | 825.313 → 14.874 |
+
+Dùng imagegen tích hợp, tham chiếu `assets/sprites/items/potions/Healing_Potion.png`.
+Prompt cho từng icon: bình thuốc nút bần đứng giữa nền trong suốt, nét mực nâu đậm,
+màu vẽ tay cùng bộ potion hiện tại; Cứng Da màu hổ phách với biểu tượng khiên màu kem,
+Nhanh Chân màu xanh lá với biểu tượng lông vũ màu kem; bản nhỏ dáng thon, cổ đơn giản,
+bản lớn thân tròn rộng, vòng cổ trang trí nhẹ. Không chữ, khung, hào quang hay cảnh nền.
+Ảnh sinh lớn giữ ngoài runtime; game chỉ dùng bản đã tối ưu.
+
+Hai icon mới tiếp tục dùng **imagegen tích hợp**, tham chiếu `haste_large.png` và
+`ironskin_large.png`. Prompt set: một bình lớn thân tròn, nút bần, vòng cổ đồng đơn giản,
+viền mực nâu đậm, màu vẽ tay cùng hai ảnh tham chiếu, nhận diện rõ ở 64 px, không chữ,
+số, vật phụ, khung, cảnh nền hay hào quang, alpha thật. Tiết Sức: thuốc tím với biểu tượng
+vỏ ốc xoắn màu kem. Hồi Lực: thuốc xanh ngọc với mũi tên vòng quanh tia chớp màu kem.
+Cắt vùng alpha, fit 112 px trong canvas 128 px, Lanczos, PNG lossless không metadata.
+Ảnh nguồn lớn lưu ở thư mục sinh ảnh của Codex, không đưa vào runtime.
+
+Kiểm chứng thay đổi bố cục/thuốc mới: lint toàn bộ GDScript tracked (loại addons) và
+các script Croak/Potion mới đạt; `git diff --check` đạt. Chạy shop/Inventory thật ở
+1280×720 và 960×540, cả VI/EN; xem icon trên nền sáng/tối. Đã kiểm tra thứ tự 12 ô,
+chi phí tối đa 4 ô, mô tả, chuyển tab cây kỹ năng, mua bằng vàng, nút Dùng thật,
+giới hạn thuốc được gán không đổi, tạm dừng thời gian, chết/hết hạn, hệ số tiêu hao/hồi
+thể lực, kết hợp nâng cấp vĩnh viễn, lưu JSON và khôi phục đồng thời 4 buff.
+Godot import/runtime vẫn có lỗi chứng chỉ/UID và cảnh báo shutdown đã có sẵn;
+không phát hiện lỗi script mới. Giá và mức buff chưa được cân bằng qua chơi dài.

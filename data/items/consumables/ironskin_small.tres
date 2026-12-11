@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BuffPotion" format=3]
+
+[ext_resource type="Script" path="res://data/items/consumables/buff_potion.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/ui/croak_shop/ironskin_small.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+item_id = "ironskin_small"
+display_name = "BUFF_IRONSKIN_SMALL"
+icon = ExtResource("icon")
+max_stack = 3
+type = 2
+potion_kind = 3
+potion_size = 0
+strength_percent = 20
+duration_seconds = 10.0

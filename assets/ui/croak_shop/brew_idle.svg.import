@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ca2cmvcaweln3"
-path="res://.godot/imported/upgrade_icon.png-62d55f7c13be2ec519d41290ab049a61.ctex"
+uid="uid://cbmkfoj1t0pca"
+path="res://.godot/imported/brew_idle.svg-2859274105d06a7ab3161f466137b81f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/croak_shop/upgrade_icon.png"
-dest_files=["res://.godot/imported/upgrade_icon.png-62d55f7c13be2ec519d41290ab049a61.ctex"]
+source_file="res://assets/ui/croak_shop/brew_idle.svg"
+dest_files=["res://.godot/imported/brew_idle.svg-2859274105d06a7ab3161f466137b81f.ctex"]
 
 [params]
 
@@ -38,3 +38,6 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
+svg/scale=1.0
+editor/scale_with_editor_scale=false
+editor/convert_colors_with_editor_theme=false

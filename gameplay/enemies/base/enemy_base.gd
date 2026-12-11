@@ -174,6 +174,16 @@ func _apply_external_push(push_velocity: Vector3) -> void:
 	apply_external_push(push_velocity)
 
 
+## Throws the enemy back with the knockback of the hit it just took, even without a stagger.
+## Bosses and unmovable enemies stay put.
+func shove_from_last_hit(speed_scale: float = 1.0) -> void:
+	if dead:
+		return
+	_apply_external_push(consume_hit_knockback_velocity() * speed_scale)
+	# A stagger from the same hit enters Hit on the next tick and must not shove a second time.
+	pending_knockback_multiplier = 0.0
+
+
 ## Adds a physical shove without damage or replacing the enemy's current behavior.
 func apply_external_push(push_velocity: Vector3) -> void:
 	if dead:

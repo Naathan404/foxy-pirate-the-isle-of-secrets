@@ -13,7 +13,9 @@ const FORMAT_ID := "foxy_pirate_save"
 ## 4: the Tide Pillar to Coral Valley starts broken and Pico teaches its repair.
 ## 5 diverged: Misty Swamp renumbered rooms, while the other branch added death recovery.
 ## 6 combines the two formats. 7 adds the locked, per-save difficulty.
-const VERSION := 7
+## 8: inventory-only potion buffs keep their remaining duration through saves.
+const VERSION := 8
+const VERSION_WITHOUT_POTION_BUFFS := 7
 const VERSION_WITHOUT_DIFFICULTY := 6
 const VERSION_DIVERGED := 5
 const VERSION_BEFORE_DIVERGENCE := 4
@@ -106,6 +108,12 @@ static func migrate(payload: Dictionary) -> void:
 		payload["version"] = VERSION_WITHOUT_DIFFICULTY
 	if _is_integer(payload.get("version"), VERSION_WITHOUT_DIFFICULTY, VERSION_WITHOUT_DIFFICULTY):
 		payload["difficulty"] = String(DifficultyCatalog.DEFAULT_ID)
+		payload["version"] = VERSION_WITHOUT_POTION_BUFFS
+	if _is_integer(
+		payload.get("version"), VERSION_WITHOUT_POTION_BUFFS, VERSION_WITHOUT_POTION_BUFFS
+	):
+		if payload.get("player") is Dictionary:
+			payload.player["potion_buffs"] = []
 		payload["version"] = VERSION
 
 
@@ -240,6 +248,7 @@ static func restore_player(payload: Dictionary, player: Player) -> void:
 	var inventory := player.get_node("Inventory") as Inventory
 	_restore_inventory(data.inventory, inventory)
 	_restore_potions(data.potions, player.potion, inventory)
+	player.potion.buffs.restore(data.potion_buffs)
 	if is_instance_valid(player.charm_socket_manager) and is_instance_valid(player.charm_registry):
 		if not CharmProgressionSnapshot.restore(
 			data.charms, player.charm_socket_manager, player.charm_registry
@@ -306,6 +315,7 @@ static func _capture_player(player: Player) -> Dictionary:
 			"primary": _item_id_or_empty(player.potion.equipped_potion),
 			"secondary": _item_id_or_empty(player.potion.secondary_potion),
 		},
+		"potion_buffs": player.potion.buffs.snapshot(),
 		"weapons": {"entries": entries, "equipped": equipped_id},
 		"charms": charms,
 	}
@@ -428,7 +438,11 @@ static func _restore_potions(
 ## A quick-slot only points at a bottle kind the bag still carries.
 static func _find_carried_potion(item_id: String, inventory: Inventory) -> Potion:
 	var potion := SaveContentCatalog.find_item(item_id) as Potion
-	return potion if potion != null and inventory.has_item(potion.item_id) else null
+	return (
+		potion
+		if (potion != null and not potion is BuffPotion and inventory.has_item(potion.item_id))
+		else null
+	)
 
 
 static func _restore_weapons(saved: Dictionary, weapons: WeaponController) -> void:
@@ -506,6 +520,18 @@ static func _validate_player(value: Variant) -> String:
 		or not potions.get("secondary") is String
 	):
 		return "Equipped potions are invalid."
+	var buffs: Variant = player.get("potion_buffs")
+	if not buffs is Array or buffs.size() > PotionBuffs.KINDS.size():
+		return "Potion buffs are invalid."
+	for entry: Variant in buffs:
+		if (
+			not entry is Dictionary
+			or not _is_text(entry.get("item"))
+			or not _is_number(entry.get("remaining"))
+			or float(entry.remaining) <= 0.0
+			or float(entry.remaining) > 3600.0
+		):
+			return "A potion buff is invalid."
 	var weapons: Variant = player.get("weapons")
 	if (
 		not weapons is Dictionary

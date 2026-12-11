@@ -18,9 +18,13 @@ const POTION_LIMIT_COUNT_WIDTH := 62.0
 const POTION_LIMIT_FONT_SIZE := 22
 const POTION_LIMIT_MIN_FONT_SIZE := 12
 const POTION_KIND_NAMES := {
-	Potion.Kind.HEALTH: "health",
-	Potion.Kind.STAMINA: "stamina",
-	Potion.Kind.DUAL_ESSENCE: "dual essence",
+	Potion.Kind.HEALTH: "POTION_KIND_HP",
+	Potion.Kind.STAMINA: "POTION_KIND_SP",
+	Potion.Kind.DUAL_ESSENCE: "POTION_KIND_DUAL",
+	Potion.Kind.IRONSKIN: "POTION_KIND_IRONSKIN",
+	Potion.Kind.HASTE: "POTION_KIND_HASTE",
+	Potion.Kind.FRUGALITY: "POTION_KIND_FRUGALITY",
+	Potion.Kind.REJUVENATION: "POTION_KIND_REJUVENATION",
 }
 const EMPTY_FILTER_MESSAGES := {
 	Filter.ALL: "INVENTORY_EMPTY_ALL",
@@ -438,7 +442,9 @@ func _refresh_details() -> void:
 
 
 func _show_potion_details(potion: Potion) -> void:
-	var kind_name: String = POTION_KIND_NAMES.get(potion.potion_kind, "")
+	if is_instance_valid(potion_component):
+		_description.text = PotionText.description(potion, potion_component.recovery_multiplier)
+	var kind_name := TEXT.text(POTION_KIND_NAMES.get(potion.potion_kind, ""))
 	# Small and large bottles share one carrying limit per kind.
 	_carry_info.text = (
 		TEXT.text("GAME_TEXT_0194")
@@ -448,6 +454,9 @@ func _show_potion_details(potion: Potion) -> void:
 			kind_name,
 		]
 	)
+	if potion is BuffPotion:
+		_show_buff_details(potion as BuffPotion)
+		return
 	_main_button.show()
 	_secondary_button.show()
 	if not is_instance_valid(potion_component):
@@ -494,6 +503,19 @@ func _on_main_button_pressed() -> void:
 	var potion := _selected_potion()
 	if potion == null or not is_instance_valid(potion_component):
 		return
+	if potion is BuffPotion:
+		var used := potion_component.use_inventory_potion(potion as BuffPotion)
+		refresh()
+		_action_hint.text = (
+			TEXT.text("BUFF_USED") % TEXT.text(potion.display_name)
+			if used
+			else (TEXT.text("BUFF_WEAKER"))
+		)
+		if used:
+			InventoryMenuFx.pop(_big_icon, InventoryMenuFx.ICON_POP_FROM_SCALE)
+		else:
+			InventoryMenuFx.shake(_main_button)
+		return
 	var before := _loadout_state()
 	var applied := (
 		potion_component.unequip_potion()
@@ -514,6 +536,19 @@ func _on_secondary_button_pressed() -> void:
 		else potion_component.equip_secondary_potion(potion)
 	)
 	_show_action_result(applied, _secondary_button, before)
+
+
+func _show_buff_details(potion: BuffPotion) -> void:
+	_description.text = PotionText.buff_effect(potion)
+	_main_button.show()
+	_secondary_button.hide()
+	_main_button.text = TEXT.text("BUFF_USE")
+	_main_button.tooltip_text = (
+		TEXT.text("BUFF_INVENTORY_ONLY") + "\n" + (TEXT.text("BUFF_REFRESH_RULE"))
+	)
+	var usable := is_instance_valid(potion_component) and potion_component.buffs.can_apply(potion)
+	_main_button.disabled = not usable
+	_action_hint.text = TEXT.text("BUFF_REFRESH_HINT" if usable else "BUFF_WEAKER")
 
 
 func _show_action_result(applied: bool, source: Button, before: Array[Potion]) -> void:

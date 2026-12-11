@@ -10,6 +10,9 @@ const BOSS_ROOM := CORAL_MAP + "room_08.tscn"
 const HUB_ROOM := "res://world/biomes/hub/map/castaway_cove.tscn"
 const GATE_SEEN := &"coral_valley_pearl_gate_seen"
 const GATE_OPEN := &"coral_valley_pearl_gate_open"
+const PILLAR_TALK_HEARD := TidePearlGate.PICO_TALK_FLAG
+const PILLAR_REST_HEARD := TidePearlGate.REST_DONE_FLAG
+const PEARL_ITEM := &"tide_pearl"
 const TORTUGA_MET := &"tortuga_cell_met"
 const TORTUGA_THANKED := &"tortuga_thanked"
 const BOSS_ID := &"captain_blubberbeard"
@@ -29,6 +32,16 @@ const SILAS_MEETING_FLAG := &"pico_p05a_heard"
 ## Foxy stays in the room from the first meeting with Silas until Pico's trade comment is over.
 const SILAS_HOLD_FLAGS := [&"pico_p05a_heard", &"pico_p05b_heard"]
 const FLIGHT_SECONDS := 2.0
+## Where Pico stands by the Tide Pillar before and between his talks, from the pillar in metres.
+const PILLAR_PERCH_OFFSET := Vector3(2.2, 0.0, 3.4)
+## Where Pico sits by the campfire for the talk after the rest, instead of beside Foxy.
+const CAMPFIRE_SEAT_OFFSET := Vector3(3.0, 0.0, 1.6)
+const PILLAR_PERCH_CLEARANCE_METERS := 1.5
+## The screen goes dark and comes back between Pico's story and the pearl guide, like a rest.
+const BLACKOUT_FADE_SECONDS := 0.6
+const BLACKOUT_HOLD_SECONDS := 0.4
+const REST_TITLE := "PICO_CORAL_REST_TITLE"
+const REST_INSTRUCTION := "PICO_CORAL_REST_INSTRUCTION"
 
 @export var allow_movement: bool = true
 @export var keep_room_during_p09: bool = true
@@ -36,7 +49,13 @@ const FLIGHT_SECONDS := 2.0
 @export_group("Dialogue Keys")
 @export var p05a_silas_meeting: PackedStringArray
 @export var p05b_silas_trade: PackedStringArray
-@export var p06_campfire: PackedStringArray
+## Beside the Tide Pillar, right after Foxy reads the carving; sends her to the campfire.
+@export var p06a_pillar_talk: PackedStringArray
+## After that rest: Pico's story, then the branch for the pearls Foxy carries, then the guide.
+@export var p06b_campfire_story: PackedStringArray
+@export var p06c_with_pearls: PackedStringArray
+@export var p06d_without_pearls: PackedStringArray
+@export var p06e_pearl_guide: PackedStringArray
 @export var p08a_tortuga_meeting: PackedStringArray
 @export var p08b_tortuga_thanks: PackedStringArray
 @export var p09_gate_opened: PackedStringArray
@@ -107,12 +126,98 @@ func _on_arrival() -> void:
 		var encounter: Dictionary = _session.boss_encounters.get(BOSS_ID, {})
 		if encounter.get("defeated", false):
 			_queue(room, &"pico_p10b_heard", p10b_hub_return)
-	if room == null or room.scene_file_path != GATE_ROOM or p06_campfire.is_empty():
+	_grant_diary_after_gate_opened()
+	if room == null or room.scene_file_path != GATE_ROOM or p06b_campfire_story.is_empty():
 		return
 	for point in room.find_children("*", "CampfireRestPoint", true, false):
 		var campfire := point as CampfireRestPoint
 		if not campfire.rested.is_connected(_on_campfire_rested):
 			campfire.rested.connect(_on_campfire_rested)
+	_set_up_pillar_room(room)
+
+
+## Pico's diary comes with the talk at the campfire. A gate that opened without it (an older
+## save) still hands the diary over, so nobody loses it.
+func _grant_diary_after_gate_opened() -> void:
+	if _session.has_story_flag(GATE_OPEN) and not _session.has_story_flag(PILLAR_REST_HEARD):
+		_session.set_story_flag(PILLAR_REST_HEARD)
+
+
+## Until the rest talk is done and the gate is open, Pico stands by the pillar. The story state
+## comes only from flags, so it is rebuilt after a death, a load or a trip to another room.
+func _set_up_pillar_room(room: Node) -> void:
+	if _session.has_story_flag(GATE_OPEN) or _session.has_story_flag(PILLAR_REST_HEARD):
+		return
+	var gate := _find_gate(room)
+	if gate == null:
+		return
+	# The ground below Pico is only solid for ray casts after a physics frame.
+	await get_tree().physics_frame
+	if get_tree().current_scene != room:
+		return
+	# A second arrival in the same room must not add another Pico.
+	if is_instance_valid(_waiting_scene) and _waiting_scene.get_parent() == room:
+		return
+	_spawn_resident_pico(room, gate)
+	if _session.has_story_flag(PILLAR_TALK_HEARD):
+		_hold_for_rest(_add_resting_ui(), _add_travel_hold(room))
+	elif _session.has_story_flag(GATE_SEEN):
+		_queue(room, PILLAR_TALK_HEARD, p06a_pillar_talk)
+
+
+func _find_gate(room: Node) -> Node3D:
+	var gates := room.find_children("*", "TidePearlGate", true, false)
+	return gates[0] as Node3D if not gates.is_empty() else null
+
+
+func _spawn_resident_pico(room: Node, gate: Node3D) -> void:
+	var scene := Node3D.new()
+	room.add_child(scene)
+	scene.tree_exiting.connect(_release_player, CONNECT_ONE_SHOT)
+	var pico := (load(PICO_PATH) as PackedScene).instantiate() as Node3D
+	scene.add_child(pico)
+	pico.global_position = pico.find_clear_ground(
+		gate.global_position + PILLAR_PERCH_OFFSET,
+		0.0,
+		PILLAR_PERCH_CLEARANCE_METERS,
+		_keep_clear_points(room)
+	)
+	_waiting_scene = scene
+	_waiting_pico = pico
+
+
+## Spots Pico must not land on: a campfire has no collision of its own to stop him.
+func _keep_clear_points(room: Node) -> Array[Vector3]:
+	var points: Array[Vector3] = []
+	for point in room.find_children("*", "CampfireRestPoint", true, false):
+		points.append((point as Node3D).global_position)
+	return points
+
+
+func _add_travel_hold(room: Node) -> Node:
+	var hold := Node.new()
+	room.add_child(hold)
+	hold.add_to_group(_session.ROOM_TRAVEL_HOLD_GROUP)
+	return hold
+
+
+func _add_resting_ui() -> CanvasLayer:
+	var ui := (load(UI_PATH) as GDScript).new() as CanvasLayer
+	ui.starts_with_closed_eyes = false
+	_waiting_scene.add_child(ui)
+	return ui
+
+
+## Foxy cannot leave the room until she has rested at the campfire.
+func _hold_for_rest(ui: CanvasLayer, hold: Node) -> void:
+	_waiting_ui = ui
+	_waiting_hold = hold
+	ui.set_objective(REST_TITLE, REST_INSTRUCTION)
+	# Replaces the "finish the conversation" hint the talk connected for the same signal.
+	var on_exit_attempt: Callable = ui.set_objective.bind(REST_TITLE, REST_INSTRUCTION)
+	if _session.room_travel_held.is_connected(on_exit_attempt):
+		_session.room_travel_held.disconnect(on_exit_attempt)
+	_session.room_travel_held.connect(on_exit_attempt)
 
 
 func _on_room_travel_finished(source: String) -> void:
@@ -129,7 +234,10 @@ func _on_story_flag_set(flag: StringName) -> void:
 	var room := get_tree().current_scene
 	if room == null:
 		return
-	if flag == GATE_OPEN and room.scene_file_path == GATE_ROOM:
+	if flag == GATE_SEEN and room.scene_file_path == GATE_ROOM:
+		_queue(room, PILLAR_TALK_HEARD, p06a_pillar_talk)
+	elif flag == GATE_OPEN and room.scene_file_path == GATE_ROOM:
+		_end_pillar_story()
 		_queue(room, GATE_HEARD, p09_gate_opened)
 	elif room.scene_file_path == TORTUGA_ROOM:
 		match flag:
@@ -140,8 +248,23 @@ func _on_story_flag_set(flag: StringName) -> void:
 
 
 func _on_campfire_rested(_player: Player) -> void:
-	if _session.has_story_flag(GATE_SEEN) and not _session.has_story_flag(GATE_OPEN):
-		_queue(get_tree().current_scene, &"pico_p06_heard", p06_campfire)
+	if (
+		_session.has_story_flag(PILLAR_TALK_HEARD)
+		and not _session.has_story_flag(PILLAR_REST_HEARD)
+		and not _session.has_story_flag(GATE_OPEN)
+	):
+		_queue(get_tree().current_scene, PILLAR_REST_HEARD, p06b_campfire_story)
+
+
+## The gate opened: the pillar talks are no longer due and the room lock they set is lifted.
+func _end_pillar_story() -> void:
+	_grant_diary_after_gate_opened()
+	for index in range(_pending.size() - 1, -1, -1):
+		var cue: Dictionary = _pending[index]
+		if cue.flag == PILLAR_TALK_HEARD or cue.flag == PILLAR_REST_HEARD:
+			_discard_hold(cue.travel_hold)
+			_pending.remove_at(index)
+	_release_rest_wait()
 
 
 func _connect_charm_signal() -> void:
@@ -172,21 +295,28 @@ func _queue(
 		if cue.flag == flag:
 			return false
 	var travel_hold: Node
-	if CHARM_HEARD_FLAGS.has(flag) or SILAS_HOLD_FLAGS.has(flag) or (
-		flag == GATE_HEARD and keep_room_during_p09
-	) or (
-		flag == BOSS_EXIT_HEARD and keep_room_during_p10
+	if (
+		CHARM_HEARD_FLAGS.has(flag)
+		or SILAS_HOLD_FLAGS.has(flag)
+		or (flag == PILLAR_TALK_HEARD or flag == PILLAR_REST_HEARD)
+		or (flag == GATE_HEARD and keep_room_during_p09)
+		or (flag == BOSS_EXIT_HEARD and keep_room_during_p10)
 	):
 		travel_hold = Node.new()
 		room.add_child(travel_hold)
 		travel_hold.add_to_group(_session.ROOM_TRAVEL_HOLD_GROUP)
-	_pending.append({
-		"room": room,
-		"flag": flag,
-		"lines": lines,
-		"travel_hold": travel_hold,
-		"after_dialogue": after_dialogue,
-	})
+	(
+		_pending
+		. append(
+			{
+				"room": room,
+				"flag": flag,
+				"lines": lines,
+				"travel_hold": travel_hold,
+				"after_dialogue": after_dialogue,
+			}
+		)
+	)
 	set_physics_process(true)
 	return true
 
@@ -225,6 +355,9 @@ func _play(
 		travel_hold = Node.new()
 		_active.add_child(travel_hold)
 		travel_hold.add_to_group(_session.ROOM_TRAVEL_HOLD_GROUP)
+	if flag == PILLAR_REST_HEARD:
+		# The talk's own hold keeps the room closed from here on.
+		_release_rest_wait()
 	var ui := (load(UI_PATH) as GDScript).new() as CanvasLayer
 	ui.starts_with_closed_eyes = false
 	_active.add_child(ui)
@@ -232,14 +365,21 @@ func _play(
 		ui.set_objective.bind("", "PICO_CORAL_FINISH_BEFORE_EXIT"), CONNECT_ONE_SHOT
 	)
 	ui.speech_changed.connect(pico.set_speaking)
-	ui.dialogue_finished.connect(
-		_on_dialogue_finished.bind(flag, pico, ui, travel_hold, after_dialogue), CONNECT_ONE_SHOT
-	)
+	var on_finished := _on_dialogue_finished.bind(flag, pico, ui, travel_hold, after_dialogue)
+	if flag == PILLAR_REST_HEARD:
+		on_finished = _on_rest_story_told.bind(pico, ui, travel_hold, after_dialogue)
+	ui.dialogue_finished.connect(on_finished, CONNECT_ONE_SHOT)
 	# Like the opening: Pico lands beside Foxy first, then speaks.
-	if was_waiting:
-		pico.fly_beside(player.global_position, FLIGHT_SECONDS)
+	var fire_points := _keep_clear_points(room)
+	if flag == PILLAR_REST_HEARD and not fire_points.is_empty():
+		var seat: Vector3 = pico.find_clear_ground(
+			fire_points[0] + CAMPFIRE_SEAT_OFFSET, 0.0, 1.0, fire_points
+		)
+		pico.fly_to(seat, FLIGHT_SECONDS)
+	elif was_waiting:
+		pico.fly_beside(player.global_position, FLIGHT_SECONDS, fire_points)
 	else:
-		pico.arrive_beside(player.global_position, FLIGHT_SECONDS)
+		pico.arrive_beside(player.global_position, FLIGHT_SECONDS, fire_points)
 	await pico.landed
 	if not is_instance_valid(ui):
 		return
@@ -248,11 +388,17 @@ func _play(
 	if not is_instance_valid(ui):
 		return
 	pico.face_toward(player.global_position)
-	if not allow_movement:
+	var can_walk := allow_movement and not _freezes_player(flag)
+	if not can_walk:
 		_locked_player = player
 		player.hold_for_dialogue()
 		player.blocked = true
-	ui.say(_resolve_lines(flag, lines), false, allow_movement)
+	ui.say(_resolve_lines(flag, lines), false, can_walk)
+
+
+## The talks at the Tide Pillar hold Foxy in place, whatever `allow_movement` says.
+func _freezes_player(flag: StringName) -> bool:
+	return flag == PILLAR_TALK_HEARD or flag == PILLAR_REST_HEARD
 
 
 func _resolve_lines(flag: StringName, lines: PackedStringArray) -> PackedStringArray:
@@ -266,6 +412,33 @@ func _resolve_lines(flag: StringName, lines: PackedStringArray) -> PackedStringA
 	return resolved
 
 
+## Second half of the talk after the rest: one branch for the pearls Foxy carries, then the guide.
+func _pillar_guide_lines() -> PackedStringArray:
+	var inventory := _session.inventory as Inventory
+	var carries_pearls := inventory != null and inventory.count_item(PEARL_ITEM) > 0
+	var branch := p06c_with_pearls if carries_pearls else p06d_without_pearls
+	return branch + p06e_pearl_guide
+
+
+## Pico's story is told: the screen goes black without a word, and the guide starts only once it
+## is bright again. Foxy stays held in place throughout.
+func _on_rest_story_told(
+	pico: Node3D, ui: CanvasLayer, travel_hold: Node, after_dialogue: Callable
+) -> void:
+	ui.dialogue_finished.connect(
+		_on_dialogue_finished.bind(PILLAR_REST_HEARD, pico, ui, travel_hold, after_dialogue),
+		CONNECT_ONE_SHOT
+	)
+	await ui.darken_screen(BLACKOUT_FADE_SECONDS)
+	await get_tree().create_timer(BLACKOUT_HOLD_SECONDS).timeout
+	if not is_instance_valid(ui):
+		return
+	await ui.reveal_screen(BLACKOUT_FADE_SECONDS)
+	if not is_instance_valid(ui):
+		return
+	ui.say(_pillar_guide_lines(), false, false)
+
+
 func _replace_line(lines: PackedStringArray, original: String, replacement: String) -> void:
 	var index := lines.find(original)
 	if index >= 0:
@@ -273,11 +446,7 @@ func _replace_line(lines: PackedStringArray, original: String, replacement: Stri
 
 
 func _on_dialogue_finished(
-	flag: StringName,
-	pico: Node3D,
-	ui: CanvasLayer,
-	travel_hold: Node,
-	after_dialogue: Callable
+	flag: StringName, pico: Node3D, ui: CanvasLayer, travel_hold: Node, after_dialogue: Callable
 ) -> void:
 	_session.set_story_flag(flag)
 	_release_player()
@@ -290,6 +459,12 @@ func _on_dialogue_finished(
 		_waiting_pico = pico
 		_waiting_ui = ui
 		_waiting_hold = travel_hold
+		_active = null
+	elif flag == PILLAR_TALK_HEARD:
+		# Pico stays by Foxy until she has rested; the talk's room lock carries over to that wait.
+		_waiting_scene = scene
+		_waiting_pico = pico
+		_hold_for_rest(ui, travel_hold)
 		_active = null
 	else:
 		if is_instance_valid(travel_hold):
@@ -315,6 +490,17 @@ func release_silas_hold(send_pico_off := true) -> void:
 	_waiting_pico = null
 	_waiting_ui = null
 	_send_off(pico, scene)
+
+
+## Lifts the room lock and the rest objective once the talk after the rest begins or is no
+## longer due. Pico stays, since the next talk uses him.
+func _release_rest_wait() -> void:
+	if is_instance_valid(_waiting_hold):
+		_session.release_room_travel_hold(_waiting_hold)
+	_waiting_hold = null
+	if is_instance_valid(_waiting_ui):
+		_waiting_ui.queue_free()
+	_waiting_ui = null
 
 
 ## Pico leaves the opposite way she came in, off screen, then fades out.

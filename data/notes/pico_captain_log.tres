@@ -10,4 +10,4 @@ display_name = "NPC_NOTE_PICO_CAPTAIN_LOG_TITLE"
 layout = 2
 portrait = ExtResource("portrait_tex")
 description = "NPC_NOTE_PICO_CAPTAIN_LOG_BODY"
-unlock_flag = &"pico_intro_completed"
+unlock_flag = &"pico_p06_heard"
