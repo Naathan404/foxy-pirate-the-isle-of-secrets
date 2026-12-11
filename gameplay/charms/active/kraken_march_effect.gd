@@ -219,7 +219,7 @@ func _ground_at(at: Vector3) -> Dictionary:
 	var query := PhysicsRayQueryParameters3D.create(
 		at + Vector3.UP * GROUND_PROBE_UP, at - Vector3.UP * GROUND_PROBE_DOWN, CombatLayers.WORLD
 	)
-	var hit := actor.get_world_3d().direct_space_state.intersect_ray(query)
+	var hit := _intersect_terrain(query)
 	if not hit.is_empty() and (hit.normal as Vector3).y < MIN_GROUND_NORMAL_Y:
 		return {}
 	return hit
@@ -231,7 +231,19 @@ func _wall_between(from: Vector3, to: Vector3) -> bool:
 		to + Vector3.UP * WALL_PROBE_HEIGHT,
 		CombatLayers.WORLD | CombatLayers.PLAYER_BOUNDARY
 	)
-	return not actor.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+	return not _intersect_terrain(query).is_empty()
+
+
+## A dummy's solid body blocks walking but the fissure can pass under it.
+func _intersect_terrain(query: PhysicsRayQueryParameters3D) -> Dictionary:
+	var space := actor.get_world_3d().direct_space_state
+	var hit := space.intersect_ray(query)
+	var excluded: Array[RID] = []
+	while not hit.is_empty() and TrainingDummy.from_movement_body(hit.collider) != null:
+		excluded.append(hit.rid)
+		query.exclude = excluded
+		hit = space.intersect_ray(query)
+	return hit
 
 
 func _physics_process(delta: float) -> void:
@@ -401,10 +413,8 @@ func _resolve_eruption(at: Vector3, tentacle: KrakenTentacle) -> void:
 		if _damage_target(target, damage, tentacle.global_position, push) <= 0.0:
 			continue
 		_wave_struck.append(target)
-		if target is EnemyBase:
-			(target as EnemyBase).apply_charm_stun(
-				definition.get_param_float(&"eruption_stun_seconds")
-			)
+		if target.has_method(&"apply_charm_stun"):
+			target.call(&"apply_charm_stun", definition.get_param_float(&"eruption_stun_seconds"))
 		CharmVfx.spawn(actor.get_parent(), target.global_position, CRIMSON, 0.7, IMPACT_SECONDS)
 		if first_hit == null:
 			first_hit = target
@@ -444,7 +454,7 @@ func _shatter_props(at: Vector3, radius: float, damage: float) -> void:
 	var break_max_hp := definition.get_param_float(&"prop_break_max_hp")
 	for node in _hurtbox_actors_at(at, radius):
 		var prop := node as DestructibleProp
-		if prop == null:
+		if prop == null or prop is TrainingDummy:
 			continue
 		if not prop.can_charm_shatter():
 			_damage_target(prop, damage, at, 0.0)

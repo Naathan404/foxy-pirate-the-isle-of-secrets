@@ -304,7 +304,7 @@ func resolve_hit(collider: Object, hit_position: Vector3) -> StringName:
 		grapple_resolved.emit(terrain_result, collider as Node)
 		return terrain_result
 	_apply_damage(collider, target)
-	var result := _resolve_target_pull(target)
+	var result := _resolve_target_pull(target, hit_position)
 	grapple_resolved.emit(result, target)
 	return result
 
@@ -325,7 +325,7 @@ func _get_damage_target(collider: Object) -> Node:
 		return hurtbox.actor if is_instance_valid(hurtbox.actor) else null
 	if collider is Node and (collider as Node).has_method("receive_damage"):
 		return collider as Node
-	return null
+	return TrainingDummy.from_movement_body(collider)
 
 
 ## The breakable prop the hook touched, whether it met its hurtbox or the body that blocks
@@ -377,9 +377,12 @@ func _apply_damage(collider: Object, target: Node) -> void:
 		get_node("/root/HitstopController").request_local(context.actor, target as Node3D, 0.09)
 
 
-func _resolve_target_pull(target: Node) -> StringName:
+func _resolve_target_pull(target: Node, hit_position: Vector3) -> StringName:
 	if not target is Node3D:
 		return RESULT_TARGET_HIT
+	if target is TrainingDummy:
+		var result := _pull_actor(hit_position, RESULT_ACTOR_PULLED_LARGE)
+		return RESULT_TARGET_HIT if result == RESULT_MISS else result
 	if target.has_method("apply_charm_grapple"):
 		return (
 			target.call(
