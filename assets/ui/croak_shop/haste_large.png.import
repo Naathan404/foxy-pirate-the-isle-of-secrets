@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://mk4fh0w5r3bj"
-path="res://.godot/imported/brew_icon.png-7c643a55f5c725f73320cb0d76c2dc12.ctex"
+uid="uid://b1pox0frrb1v3"
+path="res://.godot/imported/haste_large.png-300c8d69682be2e12bdd40015a6aecb7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/croak_shop/brew_icon.png"
-dest_files=["res://.godot/imported/brew_icon.png-7c643a55f5c725f73320cb0d76c2dc12.ctex"]
+source_file="res://assets/ui/croak_shop/haste_large.png"
+dest_files=["res://.godot/imported/haste_large.png-300c8d69682be2e12bdd40015a6aecb7.ctex"]
 
 [params]
 

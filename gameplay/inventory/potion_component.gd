@@ -6,7 +6,18 @@ signal secondary_potion_changed(potion: Potion)
 signal potion_used
 signal feedback_requested(kind: Feedback, potion: Potion, restored: Vector2)
 
-enum Feedback { SELECTED, BACKUP_SELECTED, SWAPPED, USED, EMPTY, NO_SELECTION, FULL, UNAVAILABLE }
+enum Feedback {
+	SELECTED,
+	BACKUP_SELECTED,
+	SWAPPED,
+	USED,
+	EMPTY,
+	NO_SELECTION,
+	FULL,
+	UNAVAILABLE,
+	BUFF_USED,
+	BUFF_WEAKER,
+}
 
 const EQUIP_SOUND: AudioStream = preload("res://assets/audio/ui/potion_equip.wav")
 const DRINK_SOUND: AudioStream = preload("res://assets/audio/foley/potion_drink.wav")
@@ -20,6 +31,15 @@ const DRINK_VOLUME_DB := -10.0
 # loai binh dang duoc su dung vao socket
 var equipped_potion: Potion
 var secondary_potion: Potion
+var recovery_multiplier: float = 1.0
+var buffs := PotionBuffs.new()
+
+
+func _ready() -> void:
+	add_child(buffs)
+	buffs.changed.connect(_sync_stamina_buffs)
+	if health != null:
+		health.died.connect(buffs.clear)
 
 
 func equip_potion(potion: Potion) -> bool:
@@ -55,7 +75,7 @@ func equip_secondary_potion(potion: Potion) -> bool:
 
 
 func _can_equip(potion: Potion) -> bool:
-	if potion == null or inventory == null:
+	if potion == null or potion is BuffPotion or inventory == null:
 		return false
 	if potion is HealingPotion and health == null:
 		return false
@@ -128,17 +148,19 @@ func get_equipped_quantity() -> int:
 
 
 func use_equipped_potion() -> bool:
+	if equipped_potion is BuffPotion:
+		return _reject(Feedback.UNAVAILABLE, equipped_potion)
 	if equipped_potion == null or inventory == null:
 		return _reject(Feedback.NO_SELECTION)
 	if get_equipped_quantity() <= 0:
 		return _reject(Feedback.EMPTY, equipped_potion)
 	var restored := Vector2.ZERO
+	var recovery := PotionEffects.amounts(equipped_potion, recovery_multiplier)
 
 	if equipped_potion is HealingPotion:
 		if health == null:
 			return _reject(Feedback.UNAVAILABLE, equipped_potion)
-		var used_potion = equipped_potion as HealingPotion
-		restored.x = health.heal(used_potion.heal_amount)
+		restored.x = health.heal(recovery.x)
 		if restored.x <= 0:
 			var reason := Feedback.FULL if health.is_alive() else Feedback.UNAVAILABLE
 			return _reject(reason, equipped_potion)
@@ -146,8 +168,7 @@ func use_equipped_potion() -> bool:
 	elif equipped_potion is StaminaPotion:
 		if stamina == null:
 			return _reject(Feedback.UNAVAILABLE, equipped_potion)
-		var used_potion := equipped_potion as StaminaPotion
-		restored.y = stamina.restore(used_potion.restore_amount)
+		restored.y = stamina.restore(recovery.y)
 		if restored.y <= 0.0:
 			var full := stamina.get_current_sp() >= stamina.get_max_sp()
 			return _reject(Feedback.FULL if full else Feedback.UNAVAILABLE, equipped_potion)
@@ -173,6 +194,22 @@ func use_equipped_potion() -> bool:
 	return true
 
 
+func use_inventory_potion(potion: BuffPotion) -> bool:
+	if potion == null or inventory == null or health == null or not health.is_alive():
+		return _reject(Feedback.UNAVAILABLE, potion)
+	if not inventory.has_item(potion.item_id):
+		return _reject(Feedback.EMPTY, potion)
+	if not buffs.can_apply(potion):
+		return _reject(Feedback.BUFF_WEAKER, potion)
+	if inventory.remove_item(potion.item_id, 1) != 1:
+		return _reject(Feedback.EMPTY, potion)
+	buffs.apply(potion)
+	if is_inside_tree():
+		get_node("/root/AudioManager").play_sfx(DRINK_SOUND, DRINK_VOLUME_DB)
+	feedback_requested.emit(Feedback.BUFF_USED, potion, Vector2.ZERO)
+	return true
+
+
 func _reject(kind: Feedback, potion: Potion = null) -> bool:
 	feedback_requested.emit(kind, potion, Vector2.ZERO)
 	return false
@@ -187,6 +224,18 @@ func _use_dual_essence(potion: DualEssencePotion) -> Vector2:
 	if health == null or stamina == null or not health.is_alive():
 		return Vector2.ZERO
 	# Always attempt both effects; a full bar must not prevent restoring the other.
-	var healed: float = health.heal(potion.heal_amount)
-	var restored: float = stamina.restore(potion.stamina_amount)
+	var recovery := PotionEffects.amounts(potion, recovery_multiplier)
+	var healed: float = health.heal(recovery.x)
+	var restored: float = stamina.restore(recovery.y)
 	return Vector2(healed, restored)
+
+
+func _sync_stamina_buffs() -> void:
+	if stamina != null:
+		(
+			stamina
+			. set_potion_multipliers(
+				1.0 - float(buffs.strength(Potion.Kind.FRUGALITY)) / 100.0,
+				1.0 + float(buffs.strength(Potion.Kind.REJUVENATION)) / 100.0,
+			)
+		)

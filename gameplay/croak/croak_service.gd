@@ -2,7 +2,7 @@ class_name CroakService
 extends RefCounted
 ## Owns every payment and grant at Madame Croak's cauldron. A refused brew takes nothing.
 
-enum Result { OK, NO_GOLD, NO_MATERIALS, CARRY_FULL, BAG_FULL, MAXED }
+enum Result { OK, NO_GOLD, NO_MATERIALS, CARRY_FULL, BAG_FULL, MAXED, LOCKED }
 
 var _session: Node
 var _player: Player
@@ -26,6 +26,10 @@ func price(gold_cost: int) -> int:
 
 func level(upgrade: CroakUpgrade) -> int:
 	return CroakUpgrades.level(upgrade, _session)
+
+
+func potion_recovery_multiplier() -> float:
+	return _player.potion.recovery_multiplier if _player.potion != null else 1.0
 
 
 func next_step(upgrade: CroakUpgrade) -> CroakUpgradeStep:
@@ -52,15 +56,17 @@ func brew(recipe: CroakRecipe) -> Result:
 	return Result.OK
 
 
-func check_upgrade(upgrade: CroakUpgrade) -> Result:
+func check_upgrade(upgrade: CroakUpgrade, rank: int = 0) -> Result:
+	if rank > 0 and rank != level(upgrade) + 1:
+		return Result.MAXED if rank <= level(upgrade) else Result.LOCKED
 	var step := next_step(upgrade)
 	if step == null:
 		return Result.MAXED
 	return _check_payment(step.gold_cost, step.materials)
 
 
-func cook(upgrade: CroakUpgrade) -> Result:
-	var result := check_upgrade(upgrade)
+func cook(upgrade: CroakUpgrade, rank: int = 0) -> Result:
+	var result := check_upgrade(upgrade, rank)
 	if result != Result.OK:
 		return result
 	var step := next_step(upgrade)
@@ -71,9 +77,9 @@ func cook(upgrade: CroakUpgrade) -> Result:
 	CroakUpgrades.apply(_player, _session)
 	# The new part of the bar arrives filled, so the effect shows at once.
 	if upgrade.kind == CroakUpgrade.Kind.MAX_HP:
-		_player.hp.heal(upgrade.amount)
+		_player.hp.heal(upgrade.increment_at(reached))
 	elif upgrade.kind == CroakUpgrade.Kind.MAX_SP:
-		_player.stamina.restore(upgrade.amount)
+		_player.stamina.restore(upgrade.increment_at(reached))
 	return Result.OK
 
 

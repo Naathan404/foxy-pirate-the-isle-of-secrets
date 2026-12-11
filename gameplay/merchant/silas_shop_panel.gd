@@ -519,11 +519,11 @@ func _show_buy_details(offer: MerchantOffer) -> void:
 		_owned_banner.text = (tr("Owned") if owned > 0 else tr("Not owned"))
 	else:
 		_owned_banner.text = tr("Have %d") % owned
-	_set_description(
-		tr(offer.weapon.description) if is_weapon else ITEM_TEXT.description(offer.item)
-	)
-	var weapons := _player.weapon_controller if _player != null else null
-	_set_effect(SilasTradeText.offer_effect(offer, weapons))
+	if is_weapon:
+		_set_description(tr(offer.weapon.description))
+		_set_effect(SilasTradeText.offer_effect(offer, _player.weapon_controller))
+	else:
+		_set_item_details(offer.item)
 
 	_quantity = offer.get_default_buy_quantity() if _quantity == 0 else _quantity
 	var maximum := MIN_TRADE_QUANTITY if unique_purchase else _max_buy_quantity(offer)
@@ -555,8 +555,7 @@ func _show_sell_details(entry: SilasSellEntry) -> void:
 	_set_name(tr(entry.item.display_name))
 	_type_banner.text = _item_category(entry.item)
 	_owned_banner.text = tr("Have %d") % entry.count
-	_set_description(ITEM_TEXT.description(entry.item))
-	_set_effect(ITEM_TEXT.effect(entry.item, _is_ammunition(entry.item)))
+	_set_item_details(entry.item)
 	if entry.offer == null:
 		_trade_row.hide()
 		action_button.show()
@@ -598,8 +597,7 @@ func _show_buyback_details(sale: SilasBuybackLedger.Sale) -> void:
 	_set_name(tr(sale.item.display_name))
 	_type_banner.text = _item_category(sale.item)
 	_owned_banner.text = tr("Have %d") % _inventory.count_item(StringName(sale.item.item_id))
-	_set_description(ITEM_TEXT.description(sale.item))
-	_set_effect(ITEM_TEXT.effect(sale.item, _is_ammunition(sale.item)))
+	_set_item_details(sale.item)
 	_trade_row.show()
 	_quantity_box.hide()
 	_quantity_presets.hide()
@@ -708,6 +706,12 @@ func _set_name(text: String) -> void:
 func _set_effect(text: String) -> void:
 	_effect_label.text = text
 	_effect_label.visible = not text.is_empty()
+
+
+func _set_item_details(item: BaseItem) -> void:
+	var multiplier := 1.0 if _player.potion == null else _player.potion.recovery_multiplier
+	_set_description(ITEM_TEXT.description(item, multiplier))
+	_set_effect(ITEM_TEXT.effect(item, _is_ammunition(item), multiplier))
 
 
 func _set_description(text: String) -> void:

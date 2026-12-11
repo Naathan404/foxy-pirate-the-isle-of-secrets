@@ -9,12 +9,19 @@ extends Node
 @export_range(0.0, 2.0, 0.05) var intensity_scale: float = 0.6
 ## Dùng khi camera không có cha Node3D làm mốc quy đổi pixel sang khoảng cách thế giới.
 @export_range(0.1, 100.0, 0.1) var fallback_depth: float = 28.0
+## Share of a directed request spent kicking along the hit; the rest stays random jitter.
+@export_range(0.0, 1.0, 0.05) var kick_share: float = 0.7
+## Back-and-forth swings per second of a directed kick.
+@export_range(1.0, 30.0, 0.5, "suffix:Hz") var kick_frequency: float = 11.0
 
 var _camera: Camera3D
 var _base_offset: Vector2
 var _strength: float = 0.0
 var _duration: float = 0.0
 var _end_at_usec: int = 0
+## Screen-plane direction of the current kick; zero shakes randomly.
+var _kick := Vector2.ZERO
+var _kick_started_usec: int = 0
 var _noise := FastNoiseLite.new()
 
 
@@ -43,6 +50,9 @@ func _apply_shake(now: int) -> void:
 	# Noise chooses direction; the envelope sets the requested pixel amplitude.
 	# Raw simplex magnitudes made small melee requests nearly invisible.
 	jitter = jitter.normalized() if not jitter.is_zero_approx() else Vector2.RIGHT
+	if not _kick.is_zero_approx():
+		var swing := float(now - _kick_started_usec) / 1000000.0 * kick_frequency * TAU
+		jitter = jitter * (1.0 - kick_share) + _kick * cos(swing) * kick_share
 	var displacement := jitter * _current_strength(now) * intensity_scale * _world_units_per_pixel()
 	# Chỉ đổi offset dựng hình; camera vẫn theo cha Foxy, HUD CanvasLayer không bị rung.
 	_camera.h_offset = _base_offset.x + displacement.x
@@ -53,7 +63,10 @@ func _exit_tree() -> void:
 	cancel()
 
 
-func request(pixels: float = 3.0, duration: float = 0.14) -> void:
+## A world `direction` makes the camera punch that way first.
+func request(
+	pixels: float = 3.0, duration: float = 0.14, direction: Vector3 = Vector3.ZERO
+) -> void:
 	if pixels <= 0.0 or duration <= 0.0 or get_tree().paused:
 		return
 	var active_camera := get_viewport().get_camera_3d()
@@ -66,6 +79,9 @@ func request(pixels: float = 3.0, duration: float = 0.14) -> void:
 	_strength = minf(maxf(_current_strength(now), pixels), maximum_pixels)
 	_duration = maxf(remaining, minf(duration, maximum_duration))
 	_end_at_usec = now + int(_duration * 1000000.0)
+	var view := active_camera.global_basis
+	_kick = Vector2(direction.dot(view.x), direction.dot(view.y)).normalized()
+	_kick_started_usec = now
 	# Apply on impact rather than waiting for the next idle frame.
 	_apply_shake(now)
 	set_process(true)
@@ -77,6 +93,7 @@ func cancel() -> void:
 	_strength = 0.0
 	_duration = 0.0
 	_end_at_usec = 0
+	_kick = Vector2.ZERO
 	set_process(false)
 
 

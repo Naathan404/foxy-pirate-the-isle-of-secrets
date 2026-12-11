@@ -116,6 +116,20 @@ func get_top_y() -> float:
 	return sprite.to_global(Vector3(0.0, bounds.end.y, 0.0)).y
 
 
+## Middle of the visible body, where a hit lands. Spine enemies hide `sprite`, so this follows
+## the artwork's top rather than the sprite's bounds.
+func get_center_position() -> Vector3:
+	var top := get_top_position()
+	if not top.is_finite():
+		return global_position + Vector3.UP
+	return global_position.lerp(top, 0.5)
+
+
+## The node that draws the enemy, for hit recoil.
+func get_art_node() -> Node3D:
+	return sprite
+
+
 ## World position of a named point of the artwork (a Spine bone) in the current pose, or null
 ## when the artwork has no such point.
 func get_bone_position(_bone_name: String) -> Variant:

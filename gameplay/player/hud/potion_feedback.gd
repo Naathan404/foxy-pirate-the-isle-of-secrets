@@ -135,9 +135,20 @@ func _on_feedback(kind: PotionComponent.Feedback, potion: Potion, restored: Vect
 				if amount == 0
 				else TEXT.text("GAME_TEXT_0192")
 			)
+		PotionComponent.Feedback.BUFF_USED:
+			color = READY_COLOR
+			_title.text = TEXT.text("BUFF_USED") % name_text
+			_detail.text = PotionText.buff_effect(potion as BuffPotion)
+		PotionComponent.Feedback.BUFF_WEAKER:
+			color = ERROR_COLOR
+			_title.text = TEXT.text("BUFF_WEAKER")
+			_detail.text = TEXT.text("BUFF_KEEP_BOTTLE")
 	_icon.texture = potion.icon if potion != null else null
 	_icon.visible = potion != null
 	_title.add_theme_color_override("font_color", color)
+	if kind in [PotionComponent.Feedback.BUFF_USED, PotionComponent.Feedback.BUFF_WEAKER]:
+		_show_popup()
+		return
 	if kind == PotionComponent.Feedback.BACKUP_SELECTED:
 		_pulse_socket(_backup, _backup_tint, color)
 	else:
