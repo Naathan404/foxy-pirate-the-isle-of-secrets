@@ -5,33 +5,44 @@ extends RefCounted
 const TAIL_BEND := preload("res://gameplay/bosses/seraphina/seraphina_tail_bend.gd")
 const START_JOINT := 5
 const BODY_DRIVE_RATIO := 1.1
-const LATERAL_DRIVE_METERS_PER_SECOND := 0.55
+const LATERAL_DRIVE_METERS_PER_SECOND := 0.9
 const LATERAL_CYCLE_RADIANS_PER_SECOND := 1.3
-const LATERAL_BODY_CYCLES := 0.45
+const LATERAL_BODY_CYCLES := 0.75
 const LATERAL_FRONT_FADE_JOINTS := 16
-const LATERAL_FRONT_MIN_RATIO := 0.3
-const LATERAL_TIP_DRIVE_RATIO := 1.2
 const SUPPORT_SWAY_SPEED_METERS_PER_SECOND := 0.5
 const SUPPORT_SWAY_RADIANS_PER_SECOND := 0.9
 const SUPPORT_SWAY_CYCLES := 0.5
 const SUPPORT_SWAY_FADE_JOINTS := 16
 const SUPPORT_SWAY_MAX_STRETCH_RATIO := 1.4
+const SUPPORT_LIFT_METERS := 0.32
+const SUPPORT_LIFT_SPEED_METERS_PER_SECOND := 1.5
 const TANGENT_SAMPLE_JOINTS := 8
-const BEND_WAVE_MIN_RATIO := 0.15
-const TENSION_DRIVE_METERS_PER_SECOND := 2.8
-const TENSION_START_RATIO := 1.04
-const TENSION_FULL_RATIO := 1.3
-const SELF_DRIVE_METERS_PER_SECOND := 0.5
-const SELF_DRIVE_COMPACT_RATIO := 0.9
-const SELF_DRIVE_FREE_RATIO := 1.0
-const SELF_DRIVE_FRONT_RATIO := 0.45
+const SELF_DRIVE_METERS_PER_SECOND := 0.9
+const REAR_ACTIVE_DRIVE_MULTIPLIER := 1.7
+const REAR_HEAD_DRIVE_RATIO := 0.45
 const FRONT_GROUND_SETTLE_RATIO := 0.2
 const MAX_STEP_SECONDS := 0.05
-const SPACING_MIN_RATIO := 0.88
-const SPACING_MAX_RATIO := 1.12
-const CONSTRAINT_PASSES := 4
+const SPACING_MIN_RATIO := 0.96
+const SPACING_MAX_RATIO := 1.04
+const CONSTRAINT_PASSES := 16
+const BEND_PASSES := 4
+const BEND_PASS_INTERVAL := 4
 const SUPPORT_CONSTRAINT_PASSES := 2
 const CONSTRAINT_SPEED_METERS_PER_SECOND := 4.2
+const LOCAL_BEND_LIMIT_RADIANS := 0.28
+const WIDE_BEND_LIMIT_RADIANS := 0.8
+const BEND_GROWTH_RADIANS_PER_SECOND := 0.5
+const MIN_BODY_MOTION_RATIO := 0.6
+const MOTION_BLEND_RADIUS_JOINTS := 12
+const CURVE_SAMPLE_JOINTS := 16
+const CURVE_RESPONSE_PER_SECOND := 0.9
+const CURVE_MAX_SPEED_METERS_PER_SECOND := 0.8
+const STRAIGHT_MOTION_MULTIPLIER := 1.4
+const RECOVERY_WAVE_RATIO := 0.02
+const RECOVERY_CURVE_FORCE_RATIO := 0.02
+const RECOVERY_UNWIND_RATE_PER_SECOND := 0.8
+const RECOVERY_UNWIND_SPEED_METERS_PER_SECOND := 1.5
+const RECOVERY_DRIVE_RATIO := 0.02
 const GROUND_CLEARANCE_METERS := 0.08
 const GROUND_SETTLE_SPEED_METERS_PER_SECOND := 1.5
 const EPSILON_SQUARED := 0.000001
@@ -46,8 +57,14 @@ static func advance(
 		return points
 	var step := minf(delta, MAX_STEP_SECONDS)
 	coordinator.prepare_body(points.size())
+	coordinator.prepare_straight_wave(points, step)
+	coordinator.prepare_recovery(points, spacing, step)
 	var result := points.duplicate()
 	result[0] = head
+	var motions := PackedVector3Array()
+	motions.resize(points.size())
+	var straight_strength := coordinator.straight_motion_strength()
+	var recovery := coordinator.recovery_strength()
 	for i: int in range(START_JOINT, points.size()):
 		var before := points[maxi(0, i - TANGENT_SAMPLE_JOINTS)]
 		var after := points[mini(points.size() - 1, i + TANGENT_SAMPLE_JOINTS)]
@@ -56,47 +73,54 @@ static func advance(
 		if forward.length_squared() < EPSILON_SQUARED:
 			forward = points[i - 1] - points[i]
 			forward.y = 0.0
-		if forward.length_squared() < EPSILON_SQUARED and i + 1 < points.size():
-			forward = points[i] - points[i + 1]
-			forward.y = 0.0
 		if forward.length_squared() < EPSILON_SQUARED:
-			coordinator.smooth_body_drive(i, Vector3.ZERO, step)
 			continue
 		forward = forward.normalized()
-		var drive := forward * head_speed * BODY_DRIVE_RATIO
+		var fraction := float(i) / float(points.size() - 1)
 		var side := Vector3(-forward.z, 0.0, forward.x)
-		var body_fraction := float(i) / float(points.size() - 1)
-		var link := points[i - 1] - points[i]
-		var link_ratio := coordinator.neighbor_link_ratio(points, i, spacing)
-		var free_motion := smoothstep(SELF_DRIVE_COMPACT_RATIO, SELF_DRIVE_FREE_RATIO, link_ratio)
-		var self_weight := lerpf(SELF_DRIVE_FRONT_RATIO, 1.0, body_fraction)
-		drive += forward * (SELF_DRIVE_METERS_PER_SECOND * free_motion * self_weight)
-		link.y = 0.0
-		if link.length_squared() > EPSILON_SQUARED:
-			var tension := smoothstep(TENSION_START_RATIO, TENSION_FULL_RATIO, link_ratio)
-			drive += forward * (TENSION_DRIVE_METERS_PER_SECOND * tension)
-		var front_blend := smoothstep(
-			float(START_JOINT), float(LATERAL_FRONT_FADE_JOINTS), float(i)
+		var head_drive := head_speed * BODY_DRIVE_RATIO * lerpf(1.0, REAR_HEAD_DRIVE_RATIO, fraction)
+		var self_drive := SELF_DRIVE_METERS_PER_SECOND * lerpf(
+			1.0, REAR_ACTIVE_DRIVE_MULTIPLIER, fraction
 		)
-		var front_weight := lerpf(LATERAL_FRONT_MIN_RATIO, 1.0, front_blend)
-		var body_drive := lerpf(1.0, LATERAL_TIP_DRIVE_RATIO, body_fraction)
+		self_drive *= lerpf(1.0, RECOVERY_DRIVE_RATIO, recovery)
+		var drive := forward * (head_drive + self_drive)
 		var phase := clock_seconds * LATERAL_CYCLE_RADIANS_PER_SECOND
-		phase -= body_fraction * TAU * LATERAL_BODY_CYCLES
-		var lateral := side * (
-			sin(phase) * LATERAL_DRIVE_METERS_PER_SECOND * front_weight * body_drive
-		)
-		var incoming := before - points[i]
-		var outgoing := points[i] - after
-		incoming.y = 0.0
-		outgoing.y = 0.0
-		if (
-			incoming.length_squared() > EPSILON_SQUARED
-			and outgoing.length_squared() > EPSILON_SQUARED
+		phase -= fraction * TAU * LATERAL_BODY_CYCLES
+		var amplitude := LATERAL_DRIVE_METERS_PER_SECOND * lerpf(0.6, 1.0, fraction)
+		amplitude *= lerpf(1.0, STRAIGHT_MOTION_MULTIPLIER, straight_strength)
+		amplitude *= lerpf(1.0, RECOVERY_WAVE_RATIO, recovery)
+		drive += side * sin(phase) * amplitude
+		var first := maxi(START_JOINT, i - CURVE_SAMPLE_JOINTS)
+		var last := mini(points.size() - 1, i + CURVE_SAMPLE_JOINTS)
+		if first < i and last > i:
+			var chord_position := points[first].lerp(
+				points[last], float(i - first) / float(last - first)
+			)
+			var curve_correction := chord_position - points[i]
+			curve_correction.y = 0.0
+			var incoming := points[i] - points[first]
+			var outgoing := points[last] - points[i]
+			var alignment := incoming.normalized().dot(outgoing.normalized())
+			var bend_pressure := 1.0 - smoothstep(0.35, 0.95, alignment)
+			var response := CURVE_RESPONSE_PER_SECOND * lerpf(1.0, RECOVERY_CURVE_FORCE_RATIO, recovery)
+			drive += (curve_correction * response * bend_pressure).limit_length(
+				CURVE_MAX_SPEED_METERS_PER_SECOND
+			)
+		motions[i] = coordinator.smooth_body_drive(i, drive, step)
+	for i: int in range(START_JOINT, points.size()):
+		var total := Vector3.ZERO
+		var total_weight := 0.0
+		for j: int in range(
+			maxi(START_JOINT, i - MOTION_BLEND_RADIUS_JOINTS),
+			mini(points.size(), i + MOTION_BLEND_RADIUS_JOINTS + 1)
 		):
-			var bend_alignment := incoming.normalized().dot(outgoing.normalized())
-			lateral *= lerpf(BEND_WAVE_MIN_RATIO, 1.0, smoothstep(-0.3, 0.7, bend_alignment))
-		drive += lateral
-		result[i] += coordinator.smooth_body_drive(i, drive, step) * step
+			var weight := float(MOTION_BLEND_RADIUS_JOINTS + 1 - absi(i - j))
+			total += motions[j] * weight
+			total_weight += weight
+		result[i] += total / total_weight * step
+	result = _unwind_body_curvature(result, recovery, step)
+	result = coordinator.lift_crossed_loop(result, step)
+	result = _limit_bend_growth(points, result, step)
 	for pass_index: int in range(CONSTRAINT_PASSES):
 		for offset_index: int in range(result.size() - START_JOINT):
 			var i := (
@@ -106,19 +130,24 @@ static func advance(
 			var offset := result[i] - result[i - 1]
 			var distance := offset.length()
 			if distance < 0.0001:
-				continue
+				var direction := result[i - 1] - result[maxi(0, i - 2)]
+				if direction.length_squared() < EPSILON_SQUARED and i + 1 < result.size():
+					direction = result[i + 1] - result[i]
+				if direction.length_squared() < EPSILON_SQUARED:
+					direction = Vector3.BACK
+				offset = direction.normalized() * 0.0001
+				distance = offset.length()
 			var target := clampf(distance, spacing * SPACING_MIN_RATIO, spacing * SPACING_MAX_RATIO)
 			var correction := offset / distance * (distance - target)
-			correction = correction.limit_length(
-				CONSTRAINT_SPEED_METERS_PER_SECOND * step / float(CONSTRAINT_PASSES)
-			)
+			correction = correction.limit_length(CONSTRAINT_SPEED_METERS_PER_SECOND * step * 0.5)
 			if i == START_JOINT:
 				result[i] -= correction
 			else:
 				result[i - 1] += correction * 0.5
 				result[i] -= correction * 0.5
-		result = TAIL_BEND.relax(result, radii, ground_y, step / float(CONSTRAINT_PASSES))
-		_relax_stretch(result, START_JOINT, spacing, step / float(CONSTRAINT_PASSES))
+		if (pass_index + 1) % BEND_PASS_INTERVAL == 0:
+			result = TAIL_BEND.relax(result, radii, ground_y, step / float(BEND_PASSES))
+		_relax_stretch(result, START_JOINT, spacing, step * 0.5)
 	for i: int in range(START_JOINT, result.size()):
 		var min_y := ground_y + radii[i] * 0.88 + GROUND_CLEARANCE_METERS
 		var neck_blend := smoothstep(
@@ -132,10 +161,74 @@ static func advance(
 	return result
 
 
-static func advance_support(
-	points: PackedVector3Array, base_index: int, spacing: float, delta: float, clock_seconds: float
+static func _unwind_body_curvature(
+	points: PackedVector3Array, strength: float, step: float
 ) -> PackedVector3Array:
-	if base_index < 0 or points.size() <= base_index + 1 or delta <= 0.0:
+	if strength <= 0.0 or points.size() <= START_JOINT + 2:
+		return points
+	var first := points[START_JOINT + 1] - points[START_JOINT]
+	if Vector2(first.x, first.z).length_squared() < EPSILON_SQUARED:
+		return points
+	var result := points.duplicate()
+	var old_angle := atan2(first.z, first.x)
+	var new_angle := old_angle
+	var damping := clampf(RECOVERY_UNWIND_RATE_PER_SECOND * strength * step, 0.0, 0.05)
+	var max_shift := 0.0
+	for i: int in range(START_JOINT + 2, points.size()):
+		var link := points[i] - points[i - 1]
+		var planar_length := Vector2(link.x, link.z).length()
+		if planar_length < 0.0001:
+			result[i] = result[i - 1] + link
+			continue
+		var angle := atan2(link.z, link.x)
+		new_angle += wrapf(angle - old_angle, -PI, PI) * (1.0 - damping)
+		result[i] = result[i - 1] + Vector3(
+			cos(new_angle) * planar_length, link.y, sin(new_angle) * planar_length
+		)
+		old_angle = angle
+		max_shift = maxf(max_shift, result[i].distance_to(points[i]))
+	var ratio := minf(1.0, RECOVERY_UNWIND_SPEED_METERS_PER_SECOND * step / maxf(max_shift, 0.0001))
+	for i: int in range(START_JOINT + 2, points.size()):
+		result[i] = points[i].lerp(result[i], ratio)
+	return result
+
+
+static func _limit_bend_growth(
+	previous: PackedVector3Array, proposed: PackedVector3Array, step: float
+) -> PackedVector3Array:
+	var motion_ratio := 1.0
+	for stride: int in [1, TANGENT_SAMPLE_JOINTS]:
+		var limit := LOCAL_BEND_LIMIT_RADIANS if stride == 1 else WIDE_BEND_LIMIT_RADIANS
+		for i: int in range(START_JOINT + stride, previous.size() - stride):
+			var before_a := previous[i] - previous[i - stride]
+			var before_b := previous[i + stride] - previous[i]
+			var after_a := proposed[i] - proposed[i - stride]
+			var after_b := proposed[i + stride] - proposed[i]
+			if minf(before_a.length_squared(), before_b.length_squared()) < EPSILON_SQUARED:
+				continue
+			if minf(after_a.length_squared(), after_b.length_squared()) < EPSILON_SQUARED:
+				continue
+			var previous_angle := before_a.angle_to(before_b)
+			var proposed_angle := after_a.angle_to(after_b)
+			var permitted := maxf(limit, previous_angle) + BEND_GROWTH_RADIANS_PER_SECOND * step
+			if proposed_angle > permitted and proposed_angle > previous_angle:
+				var ratio := (permitted - previous_angle) / (proposed_angle - previous_angle)
+				motion_ratio = minf(motion_ratio, ratio)
+	motion_ratio = clampf(motion_ratio, MIN_BODY_MOTION_RATIO, 1.0)
+	if motion_ratio < 1.0:
+		for i: int in range(START_JOINT, proposed.size()):
+			proposed[i] = previous[i].lerp(proposed[i], motion_ratio)
+	return proposed
+
+
+static func advance_support(
+	points: PackedVector3Array, radii: PackedFloat32Array, base_index: int, spacing: float,
+	delta: float, clock_seconds: float, ground_y: float, raise_progress: float
+) -> PackedVector3Array:
+	if (
+		base_index < 0 or points.size() <= base_index + 1
+		or points.size() != radii.size() or delta <= 0.0
+	):
 		return points
 	var step := minf(delta, MAX_STEP_SECONDS)
 	var result := points.duplicate()
@@ -158,6 +251,10 @@ static func advance_support(
 		result[i] += side * (
 			sin(phase) * SUPPORT_SWAY_SPEED_METERS_PER_SECOND * root_fade * slack * step
 		)
+		var rest_y := ground_y + radii[i] * 0.88 + GROUND_CLEARANCE_METERS
+		var lifted_y := rest_y + SUPPORT_LIFT_METERS * sin(progress * PI) * raise_progress
+		if result[i].y < lifted_y:
+			result[i].y = move_toward(result[i].y, lifted_y, SUPPORT_LIFT_SPEED_METERS_PER_SECOND * step)
 	for _pass_index: int in range(SUPPORT_CONSTRAINT_PASSES):
 		_relax_stretch(result, base_index + 1, spacing, step)
 	return result
@@ -188,5 +285,3 @@ static func _relax_stretch(
 		else:
 			points[i - 1] += correction * 0.5
 			points[i] -= correction * 0.5
-
-

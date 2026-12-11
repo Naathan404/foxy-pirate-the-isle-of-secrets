@@ -63,7 +63,10 @@ const LEAP_LAND_SECONDS := 0.50
 const LEAP_LAND_DAMAGE_SECONDS := 0.28
 
 const RING_RADIUS_METERS := 6.5
-const RING_ENCIRCLE_SECONDS := 1.05
+const RING_ENCIRCLE_SECONDS := 4.4
+const RING_CIRCLE_FRACTION := 0.70
+const RING_CIRCLE_TURNS := 1.05
+const RING_HEAD_SPEED_METERS_PER_SECOND := 22.0
 const RING_GAP_COUNT_BY_PHASE := [3, 3, 2]
 const VULNERABLE_STAGGER_MULT := 1.35
 
@@ -120,6 +123,8 @@ var _leaps_remaining: int = 1
 var _leap_wave_done: bool = false
 
 var _ring_center: Vector3 = Vector3.ZERO
+var _ring_start_angle: float = 0.0
+var _ring_start_radius: float = 0.0
 var _active_encircle_ring: SeraphinaThornRing
 
 var _shed_evade_dir: Vector3 = Vector3.BACK
@@ -407,7 +412,7 @@ func _begin_cobra_charge(reset_sequence: bool = false) -> void:
 	_cobra_impact_done = false
 	velocity = Vector3.ZERO
 	_visual_bridge.play_state(VISUAL_BRIDGE_SCRIPT.VisualState.COBRA_CHARGE, _cobra_dir)
-	_visual_bridge.set_cobra_pose(_cobra_pivot, _cobra_dir, false, 0.0, _cobra_reach * 0.72)
+	_visual_bridge.set_spring_pose(1, 0.0, _cobra_pivot, _cobra_pivot)
 
 
 func _tick_cobra_charge(delta: float) -> void:
@@ -415,10 +420,10 @@ func _tick_cobra_charge(delta: float) -> void:
 	var prog := _state_progress()
 	if prog >= 0.45:
 		_set_hurtbox_enabled(false)
-	_visual_bridge.set_cobra_pose(_cobra_pivot, _cobra_dir, false, prog, _cobra_reach * 0.72)
+	_visual_bridge.set_spring_pose(1, prog, _cobra_pivot, _cobra_pivot)
 	if _state_remaining_seconds > 0.0:
 		return
-	if not _visual_bridge.is_cobra_rear_ready():
+	if not _visual_bridge.is_spring_coil_ready():
 		return
 	_state = State.COBRA_TELEGRAPH_FLASH
 	_state_duration_seconds = COBRA_FLASH_SECONDS
@@ -429,7 +434,7 @@ func _tick_cobra_charge(delta: float) -> void:
 
 func _tick_cobra_flash(delta: float) -> void:
 	_state_remaining_seconds -= delta
-	_visual_bridge.set_cobra_pose(_cobra_pivot, _cobra_dir, false, 1.0, _cobra_reach * 0.72)
+	_visual_bridge.set_spring_pose(1, 1.0, _cobra_pivot, _cobra_pivot)
 	_flash_cobra_beam(_state_progress())
 	if _state_remaining_seconds > 0.0:
 		return
@@ -439,6 +444,7 @@ func _tick_cobra_flash(delta: float) -> void:
 	_state_remaining_seconds = COBRA_SLAM_SECONDS
 	_set_hurtbox_enabled(true)
 	_visual_bridge.play_state(VISUAL_BRIDGE_SCRIPT.VisualState.COBRA_SLAM, _cobra_dir)
+	_visual_bridge.set_spring_pose(0, 0.0)
 	_visual_bridge.set_cobra_pose(_cobra_pivot, _cobra_dir, true, 0.0, _cobra_reach * 0.72)
 	var dmg := float(_skill_val(SkillKind.COBRA_SLAM, &"damage", 1.5))
 	_activate_hitbox(
@@ -665,9 +671,11 @@ func _tick_whip_sweep(delta: float) -> void:
 func _tick_whip_retreat(delta: float) -> void:
 	_state_remaining_seconds -= delta
 	var dir := LOCOMOTION.apply_serpent_weave(_whip_retreat_dir, _clock_seconds)
-	_steer_and_move(
-		dir * (WHIP_RETREAT_DISTANCE / WHIP_RETREAT_SECONDS), EVADE_TURN_RATE_RAD, delta
-	)
+	var desired := dir * (WHIP_RETREAT_DISTANCE / WHIP_RETREAT_SECONDS)
+	var coordinated := _visual_bridge.coordinate_patrol(global_position, desired, _move_heading, delta)
+	if not coordinated.is_zero_approx():
+		_move_heading = coordinated.normalized()
+	_move_planar(coordinated, delta)
 	if _state_remaining_seconds <= 0.0:
 		_enter_idle_state(true, float(_skill_val(SkillKind.COILING_WHIP, &"recovery", 1.15)))
 
@@ -679,6 +687,10 @@ func _begin_ring_encircle() -> void:
 	_set_cooldown(SkillKind.CLINGING_RING, 14.0)
 	_ring_center = LOCOMOTION.clamp_to_arena(_target_position())
 	_ring_center.y = _ground_y
+	var initial_offset := global_position - _ring_center
+	_ring_start_angle = atan2(initial_offset.z, initial_offset.x)
+	_ring_start_radius = Vector2(initial_offset.x, initial_offset.z).length()
+	_visual_bridge.begin_ring_encircle(_ring_center, RING_RADIUS_METERS, _orbit_sign)
 	var gap_count := int(RING_GAP_COUNT_BY_PHASE[mini(phase_index, 2)])
 	var dur := float(_skill_val(SkillKind.CLINGING_RING, &"secondary_duration", 5.0))
 	_active_encircle_ring = COMBAT_VFX.spawn_ring_encircle(
@@ -688,12 +700,20 @@ func _begin_ring_encircle() -> void:
 
 
 func _tick_ring_encircle(delta: float) -> void:
-	var r := RING_RADIUS_METERS
-	var vel := LOCOMOTION.compute_encircle_patrol_velocity(
-		global_position, _ring_center, r, phase_index, _orbit_sign, _clock_seconds
-	)
-	_steer_and_move(vel, EVADE_TURN_RATE_RAD, delta)
+	var progress := _state_progress()
+	var circle := smoothstep(0.0, RING_CIRCLE_FRACTION, progress)
+	var retract := smoothstep(RING_CIRCLE_FRACTION, 1.0, progress)
+	var angle := _ring_start_angle + _orbit_sign * TAU * RING_CIRCLE_TURNS * circle * (1.0 - retract)
+	var radius := lerpf(_ring_start_radius, RING_RADIUS_METERS, circle * (1.0 - retract))
+	var destination := _ring_center + Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
+	var displacement := destination - global_position
+	displacement.y = 0.0
+	var vel := displacement / maxf(delta, 0.001)
+	_move_planar(vel.limit_length(RING_HEAD_SPEED_METERS_PER_SECOND), delta)
+	if not velocity.is_zero_approx():
+		_move_heading = velocity.normalized()
 	_visual_bridge.play_state(VISUAL_BRIDGE_SCRIPT.VisualState.RING_ENCIRCLE, velocity)
+	_visual_bridge.set_neck_charge_progress(progress)
 	if is_instance_valid(_active_encircle_ring):
 		var boss_ang := atan2(
 			global_position.z - _ring_center.z, global_position.x - _ring_center.x

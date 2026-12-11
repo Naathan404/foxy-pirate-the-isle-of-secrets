@@ -270,6 +270,7 @@ func set_spring_pose(
 	_state_progress_value = clampf(progress, 0.0, 1.0)
 	if not is_instance_valid(_tail_chain):
 		return
+	_tail_chain.set_spring_low_coil(stage == 1 and _state == VisualState.SPRING_COIL)
 	if stage >= 1 and (not launch_pos.is_zero_approx() or not target_pos.is_zero_approx()):
 		_tail_chain.set_spring_leap_anchors(launch_pos, target_pos)
 	match stage:
@@ -285,6 +286,11 @@ func set_spring_pose(
 			_tail_chain.set_mode(
 				SeraphinaTailChain.TailMode.SPRING_LAND_SLAM, _facing_dir, _state_progress_value
 			)
+
+
+func begin_ring_encircle(center: Vector3, radius: float, direction: float) -> void:
+	if is_instance_valid(_tail_chain):
+		_tail_chain.begin_ring_encircle(center, radius, direction)
 
 
 func set_neck_charge_progress(progress: float) -> void:
@@ -409,6 +415,8 @@ func _tail_mode_for_state() -> SeraphinaTailChain.TailMode:
 			return SeraphinaTailChain.TailMode.SPRING_AIRBORNE
 		VisualState.SPRING_LAND:
 			return SeraphinaTailChain.TailMode.SPRING_LAND_SLAM
+		VisualState.RING_ENCIRCLE:
+			return SeraphinaTailChain.TailMode.RING_ENCIRCLE
 		VisualState.VENOM_REAR, VisualState.VENOM_SPIT:
 			return SeraphinaTailChain.TailMode.VENOM_REAR
 		VisualState.GAZE_REAR:

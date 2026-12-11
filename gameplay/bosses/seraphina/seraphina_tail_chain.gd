@@ -15,11 +15,14 @@ enum TailMode {
 	WHIP_PILLAR_WINDUP,
 	WHIP_SWEEP_LASH,
 	GAZE_REAR,
+	RING_ENCIRCLE,
 }
 
 const BODY_SHADER := preload("res://gameplay/bosses/seraphina/seraphina_body_scale.gdshader")
 const OUTLINE_SHADER := preload("res://gameplay/bosses/seraphina/seraphina_tail_outline.gdshader")
 const TAIL_MESH := preload("res://gameplay/bosses/seraphina/seraphina_tail_mesh.gd")
+const TAIL_CURVE := preload("res://gameplay/bosses/seraphina/seraphina_tail_curve.gd")
+const RING_BODY := preload("res://gameplay/bosses/seraphina/seraphina_ring_body.gd")
 const TAIL_SPACING := preload("res://gameplay/bosses/seraphina/seraphina_tail_spacing.gd")
 const TAIL_CROSSING := preload("res://gameplay/bosses/seraphina/seraphina_tail_crossing.gd")
 const TAIL_BEND := preload("res://gameplay/bosses/seraphina/seraphina_tail_bend.gd")
@@ -35,6 +38,7 @@ const TAIL_OUTLINE_MARGIN_METERS := 0.12
 const TAIL_FACING_TURN_RATE := 5.0
 const NECK_BASE_JOINT_INDEX := 16
 const SLITHER_HEAD_OVERPASS_MAX_METERS := 0.5
+const SLITHER_FRONT_ALIGN_SPEED_METERS_PER_SECOND := 2.5
 
 const SEGMENT_COUNT := 143
 const SEGMENT_SPACING_METERS := 0.225
@@ -47,14 +51,20 @@ const PERIMETER_SEED_WAVE_CYCLES := 0.85
 const PERIMETER_SEED_WAVE_AMPLITUDE_METERS := 0.55
 
 const SPRING_AIRBORNE_HEIGHT_METERS := 26.0
+const SPRING_AIRBORNE_TAIL_DELAY := 0.16
+const SPRING_GLIDE_START := 0.15
+const SPRING_GLIDE_END := 0.78
 const SPRING_VISIBLE_CEILING_METERS := 19.5
-const SPRING_LAUNCH_FRAC := 0.30
-const SPRING_DIVE_START_FRAC := 0.60
 const SPRING_COIL_RADIUS_METERS := 1.45
 const SPRING_COIL_STACK_LIFT_METERS := 0.42
 const SPRING_COIL_READY_DISTANCE_METERS := 0.55
 const SPRING_COIL_READY_MAX_STRETCH_RATIO := 1.25
-const SPRING_SPIRAL_SPEED := 3.0
+const SPRING_COIL_JOINT_SPEED_METERS_PER_SECOND := 4.0
+const LANDING_WIDE_RADIUS_METERS := 1.85
+const LANDING_WIDE_RING_GAP_METERS := 1.85
+const LANDING_TURN_RADIUS_METERS := 1.60
+const LANDING_TURN_YAW_RADIANS := PI * 0.35
+const LANDING_VARIANT_COUNT := 3
 
 const THRONE_MIN_RADIUS := 1.45
 const THRONE_RING_GAP_METERS := 1.65
@@ -67,12 +77,13 @@ const COBRA_NECK_SEGMENTS := 48
 const SPRING_SUPPORT_SEGMENTS := 48
 const REAR_SUPPORT_CHECK_JOINTS := 8
 const REAR_SUPPORT_MAX_STRETCH_RATIO := 1.4
+const REAR_FEED_MAX_STRETCH_RATIO := 1.15
 const REAR_READY_MIN_RISE_METERS := 2.0
 const REAR_READY_UP_DOT := 0.85
 const REAR_VERTICAL_PITCH_RADIANS := PI * 0.49
-const REAR_PITCH_SPEED_RADIANS_PER_SECOND := 0.75
-const REAR_LINK_ADJUST_METERS_PER_SECOND := 0.6
-const REAR_FEED_SPEED_METERS_PER_SECOND := 1.5
+const REAR_PITCH_SPEED_RADIANS_PER_SECOND := 1.1
+const REAR_LINK_ADJUST_METERS_PER_SECOND := 0.9
+const REAR_FEED_SPEED_METERS_PER_SECOND := 15
 const REAR_STRAIGHT_SECTION_FRACTION := 0.25
 const REAR_RAISE_DELAY_FRACTION := 0.6
 const REAR_LOWER_SUPPORT_JOINTS := 16
@@ -109,6 +120,7 @@ var _front_elastic := TAIL_ELASTIC.new()
 var _motion_coordinator := MOTION_COORDINATOR.new()
 var _pose_transition := TAIL_TRANSITION.new()
 var _crossing := TAIL_CROSSING.new()
+var _ring_body := RING_BODY.new()
 
 var _mode: TailMode = TailMode.COILED_THRONE
 var _prev_mode: TailMode = TailMode.COILED_THRONE
@@ -129,8 +141,10 @@ var _spring_target_pos: Vector3 = Vector3.ZERO
 var _spring_takeoff_points: PackedVector3Array = PackedVector3Array()
 var _spring_landing_points: PackedVector3Array = PackedVector3Array()
 var _spring_landing_yaw: float = 0.0
+var _spring_landing_variant: int = -1
 var _spring_coil_targets: PackedVector3Array = PackedVector3Array()
 var _spring_coil_yaw: float = 0.0
+var _spring_low_coil: bool = false
 var _whip_start_points: PackedVector3Array = PackedVector3Array()
 
 var _whip_active: bool = false
@@ -224,9 +238,9 @@ func is_spring_coil_ready() -> bool:
 		return false
 	if _world_points.size() != SEGMENT_COUNT or _spring_coil_targets.size() != SEGMENT_COUNT:
 		return false
-	if not _rear_pose_ready(SPRING_SUPPORT_SEGMENTS):
+	if not _spring_low_coil and not _rear_pose_ready(SPRING_SUPPORT_SEGMENTS):
 		return false
-	var first_body_joint := SPRING_SUPPORT_SEGMENTS + 1
+	var first_body_joint := 0 if _spring_low_coil else SPRING_SUPPORT_SEGMENTS + 1
 	for i: int in range(first_body_joint, SEGMENT_COUNT):
 		if _world_points[i].distance_to(_spring_coil_targets[i]) > SPRING_COIL_READY_DISTANCE_METERS:
 			return false
@@ -389,6 +403,14 @@ func set_spring_leap_anchors(launch_pos: Vector3, target_pos: Vector3) -> void:
 	_spring_target_pos = target_pos
 
 
+func set_spring_low_coil(enabled: bool) -> void:
+	_spring_low_coil = enabled
+
+
+func begin_ring_encircle(center: Vector3, radius: float, direction: float) -> void:
+	_ring_body.begin(_world_points, center, radius, direction)
+
+
 func set_tail_lash_pose(
 	active: bool,
 	origin: Vector3,
@@ -424,6 +446,7 @@ func reset_chain(anchor_pos: Vector3, facing_dir: Vector3) -> void:
 	_pose_transition.reset()
 	_crossing.reset()
 	_motion_coordinator.reset()
+	_spring_landing_variant = -1
 	_anchor_pos = anchor_pos
 	_anchor_ground_y = anchor_pos.y
 	if not facing_dir.is_zero_approx():
@@ -461,8 +484,14 @@ func update_chain(
 		elif _mode == TailMode.SPRING_AIRBORNE:
 			_spring_takeoff_points = _world_points.duplicate()
 		elif _mode == TailMode.SPRING_LAND_SLAM:
+			if _prev_mode == TailMode.SPRING_AIRBORNE:
+				var landing_progress := _mode_progress
+				_mode_progress = 1.0
+				_compute_spring_airborne_points(anchor_pos)
+				_mode_progress = landing_progress
 			_spring_landing_points = _world_points.duplicate()
 			_spring_landing_yaw = atan2(_facing_dir.x, _facing_dir.z)
+			_spring_landing_variant = (_spring_landing_variant + 1) % LANDING_VARIANT_COUNT
 		elif _mode == TailMode.WHIP_PILLAR_WINDUP:
 			_whip_start_points = _world_points.duplicate()
 		_prev_mode = _mode
@@ -480,6 +509,8 @@ func update_chain(
 			_compute_spring_airborne_points(anchor_pos)
 		TailMode.SPRING_LAND_SLAM:
 			_compute_spring_land_points(anchor_pos)
+		TailMode.RING_ENCIRCLE:
+			_world_points = _ring_body.advance(_world_points, anchor_pos, _mode_progress, delta)
 		TailMode.VENOM_REAR:
 			_compute_neck_rear_points(
 				anchor_pos, VENOM_NECK_SEGMENTS, 2.85, 1.05, 0.45, 1.15, delta
@@ -497,8 +528,12 @@ func update_chain(
 		var support_index := (
 			COBRA_NECK_SEGMENTS if _mode == TailMode.COBRA_REAR_CHARGE else SPRING_SUPPORT_SEGMENTS
 		)
+		var support_radii := PackedFloat32Array()
+		for i: int in range(SEGMENT_COUNT):
+			support_radii.append(BEAD_BASE_DIAMETER_METERS * _scale_for_index(i) * 0.5)
 		_world_points = SLITHER_MOTION.advance_support(
-			_world_points, support_index, SEGMENT_SPACING_METERS, delta, _time_seconds
+			_world_points, support_radii, support_index, SEGMENT_SPACING_METERS, delta,
+			_time_seconds, anchor_pos.y, 0.0 if _spring_low_coil else _mode_progress
 		)
 	_world_points = _pose_transition.apply(_world_points, delta)
 	_apply_transforms(submerge_ratio)
@@ -518,13 +553,26 @@ func _compute_slither_points(anchor_pos: Vector3, speed: float, delta: float) ->
 		move_toward(cur_p0.y, min_y0, delta * 7.2), min_y0, clampf(delta * 4.5, 0.0, 1.0)
 	)
 	_world_points[0] = Vector3(next_x, next_y0, next_z)
+	var head_shift := _world_points[0] - cur_p0
+	for i: int in range(1, TAIL_SPACING.FRONT_STRAIGHT_JOINTS + 1):
+		_world_points[i] += head_shift
 	var radii := PackedFloat32Array()
 	for i: int in range(SEGMENT_COUNT):
 		radii.append(BEAD_BASE_DIAMETER_METERS * _scale_for_index(i) * 0.5)
 	_world_points = TAIL_SPACING.lift_tail_front(_world_points, radii, anchor_pos.y)
-	_world_points = TAIL_SPACING.align_tail_front(
+	var aligned := TAIL_SPACING.align_tail_front(
 		_world_points, radii, anchor_pos.y, _facing_dir, 0.0, true
 	)
+	var max_align_step := SLITHER_FRONT_ALIGN_SPEED_METERS_PER_SECOND * maxf(delta, 0.0)
+	var align_end := mini(
+		SEGMENT_COUNT, TAIL_SPACING.FRONT_STRAIGHT_JOINTS + TAIL_SPACING.FRONT_STRAIGHT_BLEND_JOINTS + 1
+	)
+	var max_alignment_distance := 0.0
+	for i: int in range(TAIL_SPACING.FRONT_STRAIGHT_JOINTS + 1):
+		max_alignment_distance = maxf(max_alignment_distance, _world_points[i].distance_to(aligned[i]))
+	var align_weight := minf(1.0, max_align_step / maxf(max_alignment_distance, 0.0001))
+	for i: int in range(align_end):
+		_world_points[i] = _world_points[i].lerp(aligned[i], align_weight)
 	_world_points = SLITHER_MOTION.advance(
 		_world_points, radii, _world_points[0], speed, SEGMENT_SPACING_METERS,
 		delta, anchor_pos.y, _time_seconds, _motion_coordinator,
@@ -634,106 +682,73 @@ func _compute_spring_coil_points(anchor_pos: Vector3, delta: float) -> void:
 	coil_base.y += (1.0 - base_fraction * 0.65) * 0.55 * _mode_progress
 	var coil_shift := _world_points[SPRING_SUPPORT_SEGMENTS] - coil_base
 	_spring_coil_targets = coil.duplicate()
-	for i: int in range(SPRING_SUPPORT_SEGMENTS + 1, SEGMENT_COUNT):
+	var first_joint := 0 if _spring_low_coil else SPRING_SUPPORT_SEGMENTS + 1
+	for i: int in range(first_joint, SEGMENT_COUNT):
 		var frac := float(i) / float(SEGMENT_COUNT - 1)
 		var goal := coil[i] + coil_shift
 		goal.y += (1.0 - frac * 0.65) * 0.55 * _mode_progress
 		_spring_coil_targets[i] = goal
 		var wave := clampf(_mode_progress * 1.35 - frac * 0.35, 0.0, 1.0)
 		var rate := clampf(delta * lerpf(11.0, 5.5, frac) * (0.03 + wave * 1.35), 0.0, 0.35)
-		_world_points[i] = _world_points[i].lerp(goal, rate)
+		var desired_step := (_world_points[i].lerp(goal, rate) - _world_points[i]).limit_length(
+			SPRING_COIL_JOINT_SPEED_METERS_PER_SECOND * maxf(delta, 0.0)
+		)
+		_world_points[i] += desired_step
 	SLITHER_MOTION.relax_coil_stretch(
 		_world_points,
-		SPRING_SUPPORT_SEGMENTS + 1,
+		maxi(1, first_joint),
 		SEGMENT_SPACING_METERS,
 		delta,
 	)
-	_apply_bezier_cobra_neck(
-		anchor_pos, _facing_dir, SPRING_SUPPORT_SEGMENTS, COBRA_APEX_HEIGHT_METERS,
-		0.0, 0.0, 0.0, sin(_mode_progress * PI * 0.5), delta
-	)
-
-
-func _compute_spring_airborne_points(anchor_pos: Vector3) -> void:
-	var launch_pos := anchor_pos if _spring_launch_pos.is_zero_approx() else _spring_launch_pos
-	var target_pos := anchor_pos if _spring_target_pos.is_zero_approx() else _spring_target_pos
-	if _mode_progress < SPRING_LAUNCH_FRAC:
-		var launch_u := clampf(_mode_progress / SPRING_LAUNCH_FRAC, 0.0, 1.0)
-		var base_lift := 5.0 * pow(launch_u, 0.85)
-		for i: int in range(SEGMENT_COUNT):
-			var frac := float(i) / float(SEGMENT_COUNT - 1)
-			var start_p := (
-				_spring_takeoff_points[i] if i < _spring_takeoff_points.size() else launch_pos
-			)
-			var seg_u := clampf(
-				(_mode_progress - frac * 0.045) / (SPRING_LAUNCH_FRAC - 0.045), 0.0, 1.0
-			)
-			var lift := base_lift + 21.0 * pow(seg_u, 1.15)
-			var pull_u := maxf(seg_u, launch_u * 0.45)
-			var col_xz := launch_pos.lerp(target_pos, 0.18 * pull_u)
-			var helix_r := lerpf(0.40, 1.45, frac)
-			var helix_ang := frac * TAU * 2.8 - _time_seconds * SPRING_SPIRAL_SPEED
-			_world_points[i] = Vector3(
-				lerpf(start_p.x, col_xz.x + sin(helix_ang) * helix_r, pull_u),
-				start_p.y + lift,
-				lerpf(start_p.z, col_xz.z + cos(helix_ang) * helix_r, pull_u),
-			)
-		return
-	if _mode_progress < SPRING_DIVE_START_FRAC:
-		var apex_u := (
-			(_mode_progress - SPRING_LAUNCH_FRAC) / (SPRING_DIVE_START_FRAC - SPRING_LAUNCH_FRAC)
+	if not _spring_low_coil:
+		_apply_bezier_cobra_neck(
+			anchor_pos, _facing_dir, SPRING_SUPPORT_SEGMENTS, COBRA_APEX_HEIGHT_METERS,
+			0.0, 0.0, 0.0, sin(_mode_progress * PI * 0.5), delta
 		)
-		var mid_xz := launch_pos.lerp(target_pos, clampf(apex_u, 0.0, 1.0))
-		for i: int in range(SEGMENT_COUNT):
-			var frac := float(i) / float(SEGMENT_COUNT - 1)
-			var start_p := (
-				_spring_takeoff_points[i] if i < _spring_takeoff_points.size() else launch_pos
-			)
-			var launch_center := launch_pos.lerp(target_pos, 0.18)
-			var launch_radius := lerpf(0.40, 1.45, frac)
-			var launch_angle := frac * TAU * 2.8 - _time_seconds * SPRING_SPIRAL_SPEED
-			var launch_end := Vector3(
-				launch_center.x + sin(launch_angle) * launch_radius,
-				start_p.y + SPRING_AIRBORNE_HEIGHT_METERS,
-				launch_center.z + cos(launch_angle) * launch_radius,
-			)
-			var apex := Vector3(
-				mid_xz.x + sin(frac * TAU) * 1.1,
-				anchor_pos.y + SPRING_AIRBORNE_HEIGHT_METERS + float(i) * 0.03,
-				mid_xz.z + cos(frac * TAU) * 1.1,
-			)
-			_world_points[i] = launch_end.lerp(apex, smoothstep(0.0, 1.0, apex_u))
-		return
-	var dive_u := clampf(
-		(_mode_progress - SPRING_DIVE_START_FRAC) / (1.0 - SPRING_DIVE_START_FRAC), 0.0, 1.0
+
+
+func _compute_spring_airborne_points(_flight_anchor: Vector3) -> void:
+	var start_head := (
+		_spring_takeoff_points[0] if not _spring_takeoff_points.is_empty() else _spring_launch_pos
 	)
-	var head_y := lerpf(
-		target_pos.y + SPRING_VISIBLE_CEILING_METERS + 1.5,
-		_segment_min_center_y(0, target_pos.y),
-		pow(dive_u, 1.65),
+	var travel := Vector3(
+		_spring_target_pos.x - start_head.x, 0.0,
+		_spring_target_pos.z - start_head.z
 	)
 	for i: int in range(SEGMENT_COUNT):
-		var frac := float(i) / float(SEGMENT_COUNT - 1)
-		var spiral_r := lerpf(0.32, 1.75, frac)
-		var ang := frac * TAU * 3.0 - _time_seconds * SPRING_SPIRAL_SPEED
-		var dive_point := Vector3(
-			target_pos.x + sin(ang) * spiral_r,
-			head_y + float(i) * 0.14,
-			target_pos.z + cos(ang) * spiral_r,
+		var fraction := float(i) / float(SEGMENT_COUNT - 1)
+		var delay := fraction * SPRING_AIRBORNE_TAIL_DELAY
+		var flight := clampf((_mode_progress - delay) / (1.0 - delay), 0.0, 1.0)
+		var glide := smoothstep(SPRING_GLIDE_START, SPRING_GLIDE_END, flight)
+		var height := sin(flight * PI) * SPRING_AIRBORNE_HEIGHT_METERS
+		var start := (
+			_spring_takeoff_points[i] if i < _spring_takeoff_points.size() else _world_points[i]
 		)
-		var apex_point := Vector3(
-			target_pos.x + sin(frac * TAU) * 1.1,
-			anchor_pos.y + SPRING_AIRBORNE_HEIGHT_METERS + float(i) * 0.03,
-			target_pos.z + cos(frac * TAU) * 1.1,
-		)
-		_world_points[i] = apex_point.lerp(dive_point, smoothstep(0.0, 0.2, dive_u))
+		var ground_y := _segment_min_center_y(i, _spring_target_pos.y)
+		var ground_blend := smoothstep(SPRING_GLIDE_END, 1.0, flight)
+		var settle := lerpf(0.0, ground_y - start.y, ground_blend)
+		_world_points[i] = start + travel * glide + Vector3.UP * (height + settle)
 
 
 func _compute_spring_land_points(anchor_pos: Vector3) -> void:
+	var radius := SPRING_COIL_RADIUS_METERS
+	var ring_gap := THRONE_RING_GAP_METERS
+	var yaw := _spring_landing_yaw
+	var direction := 1.0
+	if _spring_landing_variant == 1:
+		radius = LANDING_WIDE_RADIUS_METERS
+		ring_gap = LANDING_WIDE_RING_GAP_METERS
+		direction = -1.0
+	elif _spring_landing_variant == 2:
+		radius = LANDING_TURN_RADIUS_METERS
+		yaw += LANDING_TURN_YAW_RADIANS
 	var coil := _build_open_coil_points(
-		anchor_pos, _spring_landing_yaw, SEGMENT_COUNT, THRONE_STEP_METERS,
-		SPRING_COIL_RADIUS_METERS, THRONE_RING_GAP_METERS, SPRING_COIL_STACK_LIFT_METERS,
+		anchor_pos, yaw, SEGMENT_COUNT, THRONE_STEP_METERS,
+		radius, ring_gap, SPRING_COIL_STACK_LIFT_METERS, direction,
 	)
+	var coil_shift := Vector3(anchor_pos.x - coil[0].x, 0.0, anchor_pos.z - coil[0].z)
+	for i: int in range(coil.size()):
+		coil[i] += coil_shift
 	var eased_drop := smoothstep(0.0, 1.0, _mode_progress)
 	for i: int in range(SEGMENT_COUNT):
 		var frac := float(i) / float(SEGMENT_COUNT - 1)
@@ -908,7 +923,7 @@ func _apply_bezier_cobra_neck(
 		var current_gap := _world_points[neck_segs].distance_to(back_joint)
 		var next_gap := (_world_points[neck_segs] + feed).distance_to(back_joint)
 		if (
-			next_gap <= SEGMENT_SPACING_METERS * REAR_SUPPORT_MAX_STRETCH_RATIO
+			next_gap <= SEGMENT_SPACING_METERS * REAR_FEED_MAX_STRETCH_RATIO
 			or next_gap < current_gap
 		):
 			for i: int in range(neck_segs + 1):
@@ -957,7 +972,7 @@ func _serpent_neck_curve_offset(
 	)
 	var side := Vector3(-dir.z, 0.0, dir.x)
 	return (
-		-dir * (sin(up_u * PI) * back_amp * ease_up)
+		- dir * (sin(up_u * PI) * back_amp * ease_up)
 		+ dir * (sin(up_u * TAU) * hook_amp * ease_up)
 		+ (
 			side
@@ -978,7 +993,7 @@ func _solve_distance_chain(
 			cur.y = maxf(min_y, lerpf(cur.y, min_y, clampf(gravity_drop, 0.0, 0.85)))
 		var diff := cur - prev
 		if diff.length_squared() < 0.0001:
-			diff = -_facing_dir * spacing
+			diff = - _facing_dir * spacing
 		var next_p := prev + diff.normalized() * spacing
 		if next_p.y < min_y:
 			var dy := min_y - prev.y
@@ -1034,15 +1049,7 @@ func _build_open_coil_points(
 				center.x + sin(ang) * r, min_y + lift, center.z + cos(ang) * r
 			)
 			theta += step_meters / maxf(r, min_r)
-	var pts := PackedVector3Array()
-	pts.resize(count)
-	for i: int in range(count):
-		var sparse_index := floori(float(i) * 0.5)
-		var next_index := mini(sparse_index + 1, sparse_count - 1)
-		pts[i] = sparse_points[sparse_index].lerp(
-			sparse_points[next_index], 0.5 if i % 2 == 1 else 0.0
-		)
-	return pts
+	return TAIL_CURVE.sample_path(sparse_points, count, SEGMENT_SPACING_METERS)
 
 
 func _build_chain_visuals() -> void:
@@ -1124,15 +1131,15 @@ func _apply_transforms(submerge_ratio: float = 0.0) -> void:
 		_world_points = TAIL_SPACING.lift_tail_front(_world_points, radii, _anchor_ground_y)
 	if _mode not in [
 		TailMode.SLITHER, TailMode.COBRA_REAR_CHARGE, TailMode.COBRA_OVERHEAD_SLAM,
-		TailMode.SPRING_COIL_CHARGE,
-		TailMode.VENOM_REAR, TailMode.GAZE_REAR,
+		TailMode.SPRING_COIL_CHARGE, TailMode.SPRING_AIRBORNE, TailMode.SPRING_LAND_SLAM,
+		TailMode.VENOM_REAR, TailMode.GAZE_REAR, TailMode.RING_ENCIRCLE,
 	]:
 		var landing_progress := _mode_progress if _mode == TailMode.SPRING_LAND_SLAM else 0.0
 		_world_points = TAIL_SPACING.align_tail_front(
 			_world_points, radii, _anchor_ground_y, _facing_dir, landing_progress
 		)
 		_world_points = _front_elastic.apply(_world_points, radii, _anchor_ground_y, _last_delta)
-	if _mode != TailMode.SLITHER:
+	if _mode != TailMode.SLITHER and _mode != TailMode.RING_ENCIRCLE:
 		_world_points = TAIL_BEND.relax(_world_points, radii, _anchor_ground_y, _last_delta)
 	var separate_crossings := _mode != TailMode.SPRING_AIRBORNE and _mode != TailMode.SLITHER
 	_display_points = _crossing.apply(
@@ -1144,7 +1151,7 @@ func _apply_transforms(submerge_ratio: float = 0.0) -> void:
 		_head_marker.global_position = _world_points[0]
 	(
 		TAIL_MESH
-		. update(
+		.update(
 			_body_mesh,
 			_display_points,
 			radii,
@@ -1180,5 +1187,5 @@ func _sync_colliders() -> void:
 		)
 		body.global_basis = (
 			Basis(tangent.normalized(), Vector3.UP, tangent.normalized().cross(Vector3.UP))
-			. orthonormalized()
+			.orthonormalized()
 		)
