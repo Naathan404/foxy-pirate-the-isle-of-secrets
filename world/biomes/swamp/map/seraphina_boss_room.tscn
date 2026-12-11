@@ -1,0 +1,188 @@
+[gd_scene format=3 uid="uid://c2gtq766xplw"]
+
+[ext_resource type="PackedScene" uid="uid://cwrljro2qwmen" path="res://world/biomes/hub/base_scenes/base_small_room.tscn" id="1"]
+[ext_resource type="PackedScene" uid="uid://b4tees44dhem0" path="res://gameplay/bosses/seraphina/seraphina.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://world/gimmick/mud/mud_zone.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://world/gimmick/fog/dense_fog_zone.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://world/gimmick/swamp_flora/luminous_bloom.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://world/gimmick/swamp_flora/gale_bulb.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://world/gimmick/swamp_flora/mire_spore_pod.tscn" id="7"]
+[ext_resource type="Script" uid="uid://t35p4modmvrv" path="res://gameplay/bosses/boss_encounter.gd" id="8"]
+
+[sub_resource type="BoxShape3D" id="entry_shape"]
+size = Vector3(30, 4, 6)
+
+[node name="SeraphinaBossRoom" unique_id=46854545 instance=ExtResource("1")]
+editor_description = "Seraphina's coiled tail anchors her on the ground; side routes stay open."
+safe_room = false
+open_exits = 4
+down_destination_scene = "res://world/biomes/swamp/map/checkpoint.tscn"
+metadata/room_role = "Boss"
+
+[node name="DirectionalLight3D" parent="General" parent_id_path=PackedInt32Array(461960862) index="1" unique_id=1545493744]
+light_color = Color(0.58, 0.82, 0.6, 1)
+light_energy = 0.62
+
+[node name="SceneChangeTrigger" parent="Exits/DownPath" parent_id_path=PackedInt32Array(872527392) index="2" unique_id=219025603]
+destination_scene = "res://world/biomes/swamp/map/checkpoint.tscn"
+
+[node name="UpPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="1" unique_id=505451922]
+visible = false
+
+[node name="CollisionShape3D" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="0" unique_id=1059153531]
+disabled = true
+
+[node name="CollisionShape3D2" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="1" unique_id=2046027508]
+disabled = true
+
+[node name="SceneChangeTrigger" parent="Exits/UpPath" index="2" unique_id=219025603]
+monitoring = false
+enabled = false
+
+[node name="CollisionShape3D" parent="Exits/UpPath/SceneChangeTrigger" index="0" unique_id=482012259]
+disabled = true
+
+[node name="RightPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="2" unique_id=1048204863]
+visible = false
+
+[node name="CollisionShape3D" parent="Exits/RightPath/StaticBody3D" parent_id_path=PackedInt32Array(1048204863, 2124921856) index="0" unique_id=1059153531]
+disabled = true
+
+[node name="CollisionShape3D2" parent="Exits/RightPath/StaticBody3D" parent_id_path=PackedInt32Array(1048204863, 2124921856) index="1" unique_id=2046027508]
+disabled = true
+
+[node name="SceneChangeTrigger" parent="Exits/RightPath" index="2" unique_id=219025603]
+monitoring = false
+enabled = false
+
+[node name="CollisionShape3D" parent="Exits/RightPath/SceneChangeTrigger" index="0" unique_id=482012259]
+disabled = true
+
+[node name="LeftPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="3" unique_id=192273160]
+visible = false
+
+[node name="CollisionShape3D" parent="Exits/LeftPath/StaticBody3D" parent_id_path=PackedInt32Array(192273160, 2124921856) index="0" unique_id=1059153531]
+disabled = true
+
+[node name="CollisionShape3D2" parent="Exits/LeftPath/StaticBody3D" parent_id_path=PackedInt32Array(192273160, 2124921856) index="1" unique_id=2046027508]
+disabled = true
+
+[node name="SceneChangeTrigger" parent="Exits/LeftPath" index="2" unique_id=219025603]
+monitoring = false
+enabled = false
+
+[node name="CollisionShape3D" parent="Exits/LeftPath/SceneChangeTrigger" index="0" unique_id=482012259]
+disabled = true
+
+[node name="Sprite3D" parent="Environment/BaseGround" parent_id_path=PackedInt32Array(858705461) index="0" unique_id=516185212]
+modulate = Color(0.38, 0.5, 0.37, 1)
+
+[node name="Foxy" parent="." index="3" unique_id=1350175917]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 7)
+
+[node name="QueenSeraphina" parent="." index="6" unique_id=882697225 instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4.6618533)
+
+[node name="Mud" type="Node" parent="." index="7" unique_id=874729430]
+
+[node name="MudEast" parent="Mud" index="0" unique_id=962231534 instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.834687, 0.23, 7.7775545)
+size = Vector2(5.2, 7.4)
+extra_circles = PackedVector3Array()
+
+[node name="MudEast" parent="Mud/MudEast" index="0" unique_id=170389799 instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.419482, 0.23000096, -0.32156944)
+size = Vector2(5.2, 7.4)
+extra_circles = PackedVector3Array()
+
+[node name="MudEast" parent="Mud/MudEast/MudEast" index="0" unique_id=567535884 instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.920627, 0.22999999, -0.9286909)
+size = Vector2(5.2, 7.4)
+extra_circles = PackedVector3Array()
+
+[node name="MudEast" parent="Mud/MudEast/MudEast/MudEast" index="0" unique_id=1451965441 instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6322417, 0.23000002, -4.3639755)
+size = Vector2(5.2, 7.4)
+extra_circles = PackedVector3Array()
+
+[node name="MudEast" parent="Mud/MudEast/MudEast/MudEast/MudEast" index="0" unique_id=990643229 instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.139886, 0.22999996, 4.569084)
+size = Vector2(5.2, 7.4)
+extra_circles = PackedVector3Array()
+
+[node name="MudEast" parent="Mud/MudEast/MudEast/MudEast/MudEast/MudEast" index="0" unique_id=1627337758 instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2378225, 0.23000002, -2.4087381)
+size = Vector2(5.2, 7.4)
+extra_circles = PackedVector3Array()
+
+[node name="MudEast" parent="Mud/MudEast/MudEast/MudEast/MudEast/MudEast/MudEast" index="0" unique_id=1989521851 instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.359178, 0.23000002, -5.089077)
+size = Vector2(5.2, 7.4)
+extra_circles = PackedVector3Array()
+
+[node name="MudEast" parent="Mud/MudEast/MudEast/MudEast/MudEast/MudEast/MudEast/MudEast" index="0" unique_id=2037504790 instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.855078, 0.23000002, 0.8770169)
+size = Vector2(5.2, 7.4)
+extra_circles = PackedVector3Array()
+
+[node name="FogNorthWest" parent="." index="8" unique_id=774635129 instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.1891985, 0.23, 9.280481)
+size = Vector2(7.5, 7.5)
+fog_height = 2.4
+
+[node name="FogSouthEast" parent="." index="9" unique_id=294449745 instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.23, 10)
+size = Vector2(7.5, 7.5)
+fog_height = 2.4
+
+[node name="BloomWest" parent="." index="10" unique_id=905615240 instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0.24, -10)
+
+[node name="BloomEast" parent="." index="11" unique_id=1247484002 instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.24, 8)
+
+[node name="GaleWest" parent="." index="12" unique_id=666520802 instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.24, 2)
+
+[node name="GaleEast" parent="." index="13" unique_id=1370397114 instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.24, 1)
+
+[node name="MireSporePod" parent="." index="14" unique_id=671374036 instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.24, -8)
+wave_tint_color = Color(0.68, 0.24, 0.96, 1)
+wave_glow_color = Color(0.95, 0.58, 1, 1)
+wave_intensity = 0.85
+
+[node name="RootPointWest" type="Marker3D" parent="." index="15" unique_id=815464769]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.24, -6)
+
+[node name="RootPointEast" type="Marker3D" parent="." index="16" unique_id=1968894604]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.24, -6)
+
+[node name="RootPointSouth" type="Marker3D" parent="." index="17" unique_id=577450473]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 10)
+
+[node name="BossEntryArea" type="Area3D" parent="." index="18" unique_id=1503346474]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 17.40282)
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BossEntryArea" index="0" unique_id=268151215]
+shape = SubResource("entry_shape")
+
+[node name="BossEncounter" type="Node" parent="." index="19" unique_id=1915776617 node_paths=PackedStringArray("boss", "room", "activation_area")]
+script = ExtResource("8")
+encounter_id = &"queen_seraphina"
+boss = NodePath("../QueenSeraphina")
+room = NodePath("..")
+activation_area = NodePath("../BossEntryArea")
+
+[editable path="Exits/DownPath"]
+[editable path="Exits/DownPath/SceneChangeTrigger"]
+[editable path="Exits/UpPath"]
+[editable path="Exits/UpPath/SceneChangeTrigger"]
+[editable path="Exits/RightPath"]
+[editable path="Exits/RightPath/SceneChangeTrigger"]
+[editable path="Exits/LeftPath"]
+[editable path="Exits/LeftPath/SceneChangeTrigger"]
+[editable path="Environment/BaseGround"]

@@ -3032,6 +3032,20 @@ messages = {
 [&"", &"POISON MUSHROOM WHARF"]: [&"BẾN NẤM ĐỘC"],
 [&"", &"FLOODED REED BANK"]: [&"BÃI LAU NGẬP"],
 [&"", &"GLOWING MANGROVE HOLLOW"]: [&"HỐC ĐƯỚC PHÁT SÁNG"],
-[&"", &"DEBUG_REVEAL_WORLD_MAP"]: [&"Debug: Mở toàn bộ bản đồ"]
+[&"", &"DEBUG_REVEAL_WORLD_MAP"]: [&"Debug: Mở toàn bộ bản đồ"],
+[&"", &"Checking destinations..."]: [&"Đang kiểm tra điểm đến..."],
+[&"", &"No destinations available"]: [&"Chưa có điểm đến khả dụng"],
+[&"", &"Teleport"]: [&"Dịch chuyển"],
+[&"", &"Open area"]: [&"Xem khu vực"],
+[&"", &"Open travel map"]: [&"Mở bản đồ dịch chuyển"],
+[&"", &"Choose a waystone"]: [&"Chọn trụ đá dịch chuyển"],
+[&"", &"Unavailable"]: [&"Chưa thể dịch chuyển"],
+[&"", &"Current waystone"]: [&"Trụ đá hiện tại"],
+[&"", &"Ready to travel"]: [&"Có thể dịch chuyển"],
+[&"", &"Debug: Fix Waystones"]: [&"Debug: Sửa các trụ dịch chuyển"],
+[&"", &"Seraphina, the Venomous"]: [&"Seraphina – Độc Xà"],
+[&"", &"Seraphina"]: [&"Seraphina"],
+[&"", &"SERAPHINA_PHASE3_BANNER_TITLE"]: [&"VÒNG TAY TUYỆT VỌNG"],
+[&"", &"SERAPHINA_PHASE3_BANNER_SUBTITLE"]: [&"Ta sẽ không để ai cướp mất cơ hội cuối của con ta!"]
 }
 locale = "vi"

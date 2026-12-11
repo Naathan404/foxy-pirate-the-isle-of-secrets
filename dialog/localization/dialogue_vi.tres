@@ -544,6 +544,22 @@ messages = {
 [&"", &"Text/dialogue_npcs_silas_timelines_farewell_return_03/text"]: [&"Vậy thì coi chừng. Thứ không nỡ bỏ mới là thứ giữ chân người ta lại."],
 [&"", &"Text/dialogue_npcs_silas_timelines_farewell_return_02/text"]: [&"Lỡ tôi tìm được thứ không muốn bán thì sao?"],
 [&"", &"Text/dialogue_npcs_silas_timelines_black_market_intro_06/text"]: [&"Tên tuổi! Qua đây thiếu gì. Ta còn đang bán mấy đôi ủng của họ đây."],
-[&"", &"PICO_REV_P03B_013"]: [&"Thung lũng San Hô! Blubberbeard giữ một chìa ở đó. Nhưng khoan vội, sửa trụ này đã."]
+[&"", &"PICO_REV_P03B_013"]: [&"Thung lũng San Hô! Blubberbeard giữ một chìa ở đó. Nhưng khoan vội, sửa trụ này đã."],
+[&"", &"Text/dialogue_world_stone_table_ember_mystery_01/text"]: [&"Nghe nói Núi Lò Rèn phủ đầy tro và dung nham."],
+[&"", &"Text/dialogue_world_stone_table_ember_mystery_02/text"]: [&"Nóng như vậy thì ai còn ở lại đó nhỉ?"],
+[&"", &"Text/dialogue_world_stone_table_ember_tip_01/text"]: [&"Đường trên núi mà bị chia cắt thì tìm lối vòng thôi. Kho báu nào cũng không đáng để nhảy xuống dung nham!"],
+[&"", &"Text/dialogue_world_stone_table_ember_placed_01/text"]: [&"Viên ngọc rực như lửa, đặt vào đây đẹp thật. Giỏi lắm, Foxy!"],
+[&"", &"Text/dialogue_world_stone_table_tide_mystery_01/text"]: [&"Nghe nói ở Thung lũng San Hô, thủy triều rút sẽ để lộ những lối đi."],
+[&"", &"Text/dialogue_world_stone_table_tide_mystery_02/text"]: [&"Dưới biển còn giấu gì nữa nhỉ?"],
+[&"", &"Text/dialogue_world_stone_table_tide_tip_01/text"]: [&"Thủy triều có thể làm lộ đường đi. Nếu nước chắn lối, cứ đợi thủy triều rút xem sao."],
+[&"", &"Text/dialogue_world_stone_table_tide_placed_01/text"]: [&"Viên ngọc Thủy Triều sáng quá! May mà mình mang được nó về."],
+[&"", &"Text/dialogue_world_stone_table_flora_mystery_01/text"]: [&"Nghe nói sương ở Đầm lầy Sương Mù có thể che kín cả lối đi."],
+[&"", &"Text/dialogue_world_stone_table_flora_mystery_02/text"]: [&"Không biết giữa đám rễ đó có gì đang dõi theo mình không..."],
+[&"", &"Text/dialogue_world_stone_table_flora_tip_01/text"]: [&"Bùn làm mình chậm lại và không lướt được. Trước khi đánh nhau, tìm chỗ đất chắc đã."],
+[&"", &"Text/dialogue_world_stone_table_flora_placed_01/text"]: [&"Viên ngọc xanh đẹp thật! Công lội bùn bõ rồi."],
+[&"", &"Text/dialogue_world_stone_table_gale_mystery_01/text"]: [&"Nghe nói tuyết phủ kín những ngôi mộ cũ ở Nghĩa địa Gió Lạnh."],
+[&"", &"Text/dialogue_world_stone_table_gale_mystery_02/text"]: [&"Không biết ai đã yên nghỉ nơi đó nhỉ."],
+[&"", &"Text/dialogue_world_stone_table_gale_tip_01/text"]: [&"Tuyết và băng dễ che khuất đường đi. Nhìn kỹ rồi hẵng lao tới!"],
+[&"", &"Text/dialogue_world_stone_table_gale_placed_01/text"]: [&"Viên ngọc sáng lấp lánh, đẹp ghê! Thêm một viên về đến nơi rồi."]
 }
 locale = "vi"

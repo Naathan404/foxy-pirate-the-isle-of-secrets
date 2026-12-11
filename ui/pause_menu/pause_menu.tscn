@@ -83,9 +83,9 @@ anchor_top = 0.5
 anchor_right = 0.29
 anchor_bottom = 0.5
 offset_left = -236.0
-offset_top = -247.0
+offset_top = -282.0
 offset_right = 236.0
-offset_bottom = 247.0
+offset_bottom = 282.0
 theme_override_styles/panel = ExtResource("6_panel")
 
 [node name="Content" type="VBoxContainer" parent="Root/Slide/Page"]
@@ -185,6 +185,15 @@ layout_mode = 2
 theme_type_variation = &"CardButton"
 theme_override_font_sizes/font_size = 25
 text = "Debug: Fix All Buildings"
+
+[node name="FixWaystonesButton" type="Button" parent="Root/Slide/Page/Content/Actions"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_type_variation = &"CardButton"
+theme_override_font_sizes/font_size = 23
+text = "Debug: Fix Waystones"
 
 [node name="Hint" type="Label" parent="Root/Slide/Page/Content/Actions"]
 layout_mode = 2

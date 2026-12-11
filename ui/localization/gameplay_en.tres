@@ -3032,5 +3032,19 @@ messages = {
 [&"", &"POISON MUSHROOM WHARF"]: [&"POISON MUSHROOM WHARF"],
 [&"", &"FLOODED REED BANK"]: [&"FLOODED REED BANK"],
 [&"", &"GLOWING MANGROVE HOLLOW"]: [&"GLOWING MANGROVE HOLLOW"],
-[&"", &"DEBUG_REVEAL_WORLD_MAP"]: [&"Debug: Reveal Entire Map"]
+[&"", &"DEBUG_REVEAL_WORLD_MAP"]: [&"Debug: Reveal Entire Map"],
+[&"", &"Checking destinations..."]: [&"Checking destinations..."],
+[&"", &"No destinations available"]: [&"No destinations available"],
+[&"", &"Teleport"]: [&"Teleport"],
+[&"", &"Open area"]: [&"Open area"],
+[&"", &"Open travel map"]: [&"Open travel map"],
+[&"", &"Choose a waystone"]: [&"Choose a waystone"],
+[&"", &"Unavailable"]: [&"Unavailable"],
+[&"", &"Current waystone"]: [&"Current waystone"],
+[&"", &"Ready to travel"]: [&"Ready to travel"],
+[&"", &"Debug: Fix Waystones"]: [&"Debug: Fix Waystones"],
+[&"", &"Seraphina, the Venomous"]: [&"Seraphina, the Venomous"],
+[&"", &"Seraphina"]: [&"Seraphina"],
+[&"", &"SERAPHINA_PHASE3_BANNER_TITLE"]: [&"DESPERATE EMBRACE"],
+[&"", &"SERAPHINA_PHASE3_BANNER_SUBTITLE"]: [&"I won\'t let anyone take my child\'s last chance!"]
 }

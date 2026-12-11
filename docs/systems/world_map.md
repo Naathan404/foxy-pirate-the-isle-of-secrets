@@ -5,6 +5,21 @@ mở tiếp theo vào lại biome đó; đóng ở tầng thế giới thì lầ
 mở hoặc biome cũ không còn khả dụng thì mở bản đồ tổng. Lựa chọn này không ghi vào save
 và được xóa khi bắt đầu game mới hoặc tải game đã lưu.
 
+Khi dùng Waystone đã sửa, nút **Mở bản đồ dịch chuyển** mở tầng thế giới ngay trong
+menu công trình. Bản đồ chỉ hiển thị các Waystone đã khám phá và có tuyến hợp lệ;
+những điểm chưa khám phá hoặc chưa thể đến không được vẽ. Tầng thế giới gộp các
+điểm theo đảo và hiển thị số điểm có thể đến. Chọn đảo bằng chuột hoặc phím mũi tên
+và Enter để mở bản đồ vùng; chọn một điểm trên đúng phòng của nó để dịch chuyển.
+Trong vùng có thể lăn chuột để phóng to và kéo để xem bản đồ. Chuột phải hoặc Esc
+quay lại tầng trước; M quay lại menu công trình. Các tuyến và điều kiện sửa trụ vẫn do
+`BuildingSite.destinations`, `return_to_hub` và trạng thái sửa quyết định.
+
+Danh sách điểm hiển thị lấy từ `BuildingSite.destinations`, trạng thái sửa và các phòng
+đã thăm trong `MapProgress`. Phòng đích được tải nền và kiểm tra có điểm đến hợp lệ;
+menu báo đang kiểm tra và chưa cho mở bản đồ cho tới khi việc kiểm tra xong.
+`travel_scene` được dùng để ghép trụ với phòng trên `world_map.tres`. Cần cập nhật
+lưới phòng khi bổ sung các phòng hoặc điểm dịch chuyển mới.
+
 Nhấn **M** (`open_world_map`) để mở bản đồ. Tầng thế giới hiện 5 biome theo hình chữ
 thập; chọn một biome đã mở để zoom vào lưới phòng của nó.
 

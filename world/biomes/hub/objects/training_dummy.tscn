@@ -17,7 +17,7 @@ radius = 0.59472656
 transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
 script = ExtResource("dummy_script")
 damage_popup_height = 3.0
-max_hp = 100000.0
+max_hp = 100.0
 visual_root = NodePath("Visual/Sprite3D")
 hit_scale = 1.15
 hitstop_scale = 1.0
@@ -42,3 +42,7 @@ shape = SubResource("BoxShape3D_0dyr4")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34548342, 0)
 shape = SubResource("CylinderShape3D_52bjw")
 disabled = false
+
+[node name="StunTimer" type="Timer" parent="." index="4"]
+process_callback = 0
+one_shot = true

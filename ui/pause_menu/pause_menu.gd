@@ -39,6 +39,7 @@ var _tween: Tween
 @onready var _stay_button: Button = %StayButton
 @onready var _leave_button: Button = %LeaveButton
 @onready var _fix_buildings_button: Button = %FixBuildingsButton
+@onready var _fix_waystones_button: Button = %FixWaystonesButton
 @onready var _skip_tutorial_button: Button = %SkipTutorialButton
 @onready var _settings: SettingsMenu = %SettingsMenu
 @onready var _difficulty: DifficultyBadge = %Difficulty
@@ -55,12 +56,15 @@ func _ready() -> void:
 	_leave_button.pressed.connect(_request_leave)
 	_fix_buildings_button.visible = OS.is_debug_build()
 	_fix_buildings_button.pressed.connect(_debug_fix_all_buildings)
+	_fix_waystones_button.visible = OS.is_debug_build()
+	_fix_waystones_button.pressed.connect(_debug_fix_waystones)
 	_skip_tutorial_button.pressed.connect(_skip_tutorial)
 	for button: Button in [
 		_resume_button,
 		_settings_button,
 		_quit_button,
 		_fix_buildings_button,
+		_fix_waystones_button,
 		_skip_tutorial_button,
 		_stay_button,
 		_leave_button,
@@ -238,6 +242,7 @@ func _set_buttons_disabled(disabled: bool) -> void:
 	_settings_button.disabled = disabled
 	_quit_button.disabled = disabled
 	_fix_buildings_button.disabled = disabled
+	_fix_waystones_button.disabled = disabled
 	_skip_tutorial_button.disabled = disabled
 	_stay_button.disabled = disabled
 	_leave_button.disabled = disabled
@@ -261,6 +266,19 @@ func _skip_tutorial() -> void:
 	else:
 		_audio.play_menu_cue(_audio.MenuCue.ERROR)
 		_restore_after_failed_leave()
+
+
+func _debug_fix_waystones() -> void:
+	if not OS.is_debug_build() or _phase != Phase.OPEN:
+		return
+	var session := get_node("/root/GameManager")
+	for entry: String in ResourceLoader.list_directory(BUILDINGS_DIRECTORY):
+		if entry.get_extension() != "tres":
+			continue
+		var building := load(BUILDINGS_DIRECTORY.path_join(entry)) as BuildingDefinition
+		if building != null and not building.travel_scene.is_empty():
+			session.set_story_flag(building.flag)
+	_request_close()
 
 
 func _debug_fix_all_buildings() -> void:

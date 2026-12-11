@@ -544,5 +544,21 @@ messages = {
 [&"", &"Text/dialogue_npcs_silas_timelines_farewell_return_03/text"]: [&"Careful with that one. The things you won\'t part with are what keep you here."],
 [&"", &"Text/dialogue_npcs_silas_timelines_farewell_return_02/text"]: [&"And if I find something I don\'t want to sell?"],
 [&"", &"Text/dialogue_npcs_silas_timelines_black_market_intro_06/text"]: [&"A name! Had plenty of those come through. I\'ve still got some of their boots."],
-[&"", &"PICO_REV_P03B_013"]: [&"Coral Valley! Blubberbeard has a key there. But first, let\'s fix this pillar."]
+[&"", &"PICO_REV_P03B_013"]: [&"Coral Valley! Blubberbeard has a key there. But first, let\'s fix this pillar."],
+[&"", &"Text/dialogue_world_stone_table_ember_mystery_01/text"]: [&"They say ash and lava cover Smithy Mountain."],
+[&"", &"Text/dialogue_world_stone_table_ember_mystery_02/text"]: [&"Who could still be living somewhere that hot?"],
+[&"", &"Text/dialogue_world_stone_table_ember_tip_01/text"]: [&"If the mountain's paths are broken, I'll look for another way around. No treasure's worth a leap into lava."],
+[&"", &"Text/dialogue_world_stone_table_ember_placed_01/text"]: [&"That fiery gem looks right at home here. Nice work, Foxy!"],
+[&"", &"Text/dialogue_world_stone_table_tide_mystery_01/text"]: [&"They say the tides uncover hidden paths in Coral Valley."],
+[&"", &"Text/dialogue_world_stone_table_tide_mystery_02/text"]: [&"What else might the sea be hiding?"],
+[&"", &"Text/dialogue_world_stone_table_tide_tip_01/text"]: [&"The tide can uncover a path. If water blocks my path, I'll watch for the tide to fall."],
+[&"", &"Text/dialogue_world_stone_table_tide_placed_01/text"]: [&"The tide gem's shining bright. Glad I brought it back!"],
+[&"", &"Text/dialogue_world_stone_table_flora_mystery_01/text"]: [&"They say the mist in Misty Swamp can hide the whole path."],
+[&"", &"Text/dialogue_world_stone_table_flora_mystery_02/text"]: [&"I wonder what's watching from those roots..."],
+[&"", &"Text/dialogue_world_stone_table_flora_tip_01/text"]: [&"Mud slows me down and stops my dash. Better find firm ground before a fight."],
+[&"", &"Text/dialogue_world_stone_table_flora_placed_01/text"]: [&"That green gem's a beauty. Worth every muddy step!"],
+[&"", &"Text/dialogue_world_stone_table_gale_mystery_01/text"]: [&"They say snow covers the old graves in Frostwind Graveyard."],
+[&"", &"Text/dialogue_world_stone_table_gale_mystery_02/text"]: [&"I wonder who was laid to rest there."],
+[&"", &"Text/dialogue_world_stone_table_gale_tip_01/text"]: [&"Snow and ice can hide the way ahead. I'll take a good look before rushing in."],
+[&"", &"Text/dialogue_world_stone_table_gale_placed_01/text"]: [&"That pale gem catches the light beautifully. One more safely home!"]
 }
