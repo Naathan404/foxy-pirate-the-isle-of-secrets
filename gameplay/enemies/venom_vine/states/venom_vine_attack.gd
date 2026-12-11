@@ -159,7 +159,7 @@ func _begin_recover(vine: VenomVine) -> void:
 	vine.attack_cooldown_remaining = maxf(
 		0.4, float(_pending_plan.get("cooldown_seconds", vine.outer_cooldown_seconds))
 	)
-	vine.play_directional_animation(&"idle")
+	vine.play_directional_animation(&"recover", true)
 
 
 func _update_recover(vine: VenomVine, step: float) -> void:

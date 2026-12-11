@@ -31,6 +31,9 @@ var grants_chaos: bool = true
 
 # đánh dấu tag loại tấn công, đánh thường != mất máu theo thời gian
 var tag: StringName = &"normal"
+## Same non-zero number on every hit of one Charm use, 0 for anything else, so a target can
+## count uses rather than hits (a chest loses one HP per use).
+var charm_cast_id: int = 0
 var weapon_id: StringName = &""
 var weapon_category: int = -1
 var delivery_type: int = -1
@@ -65,6 +68,7 @@ func create_hit_copy(hit_target: Node = null) -> DamageContext:
 	result.chaos_gain = chaos_gain
 	result.grants_chaos = grants_chaos
 	result.tag = tag
+	result.charm_cast_id = charm_cast_id
 	result.weapon_id = weapon_id
 	result.weapon_category = weapon_category
 	result.delivery_type = delivery_type

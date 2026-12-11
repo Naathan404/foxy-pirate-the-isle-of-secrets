@@ -8,7 +8,8 @@ const ACID_POOL_SCRIPT := preload("res://gameplay/enemies/venom_vine/venom_acid_
 const GLOB_SHEET := preload("res://assets/sprites/enemies/venom_vine/venom_glob_and_pool.png")
 const PARTICLE_SHEET := preload("res://assets/sprites/enemies/venom_vine/venom_acid_particles.png")
 
-const PARTICLE_CELL_SIZE := 256.0
+const PARTICLE_CELL_SIZE := 128.0
+const GLOB_PIXEL_SCALE := 1.5
 const FRAME_SPLASH_BURST := 3
 const MIN_FLIGHT_SECONDS := 0.15
 const MIN_ARC_HEIGHT_METERS := 0.4
@@ -16,7 +17,7 @@ const DIRECT_HIT_RADIUS_METERS := 0.42
 const SHADOW_GROUND_OFFSET_METERS := 0.025
 const IMPACT_RING_GROUND_OFFSET_METERS := 0.04
 const SPLASH_GROUND_OFFSET_METERS := 0.55
-const RING_PIXEL_DIVISOR := 200.0
+const RING_PIXEL_DIVISOR := 100.0
 const GROUND_RAY_UP_METERS := 1.5
 const GROUND_RAY_DOWN_METERS := 4.0
 const POOL_SEPARATION_BUFFER_METERS := 0.15
@@ -283,7 +284,7 @@ func _build_thorny_pod_sprite(is_purple: bool) -> void:
 	_pod_sprite.hframes = 4
 	_pod_sprite.vframes = 2
 	_pod_sprite.frame = 2
-	_pod_sprite.pixel_size = 0.0024 if is_master_split else 0.0018
+	_pod_sprite.pixel_size = (0.0024 if is_master_split else 0.0018) * GLOB_PIXEL_SCALE
 	_pod_sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_pod_sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_pod_sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -455,7 +456,7 @@ func _spawn_splash_burst() -> void:
 	burst.hframes = 4
 	burst.vframes = 2
 	burst.frame = FRAME_SPLASH_BURST
-	burst.pixel_size = 0.0056
+	burst.pixel_size = 0.0056 * GLOB_PIXEL_SCALE
 	burst.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	burst.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	burst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

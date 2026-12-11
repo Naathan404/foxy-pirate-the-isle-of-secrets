@@ -48,6 +48,9 @@ const MATERIAL_BREAK_VOLUME_DB := -5.0
 # //NLVP sửa: Chỉ bật cho vật thể cần nhận thêm đòn quái.
 ## Cho phép đòn quái gây sát thương lên vật thể.
 @export var receives_enemy_attacks: bool = false
+## The Tide Grapple holds on to this prop like solid ground: the hook neither breaks nor hurts
+## it and pulls Foxy over instead. Used by campfires.
+@export var tide_grapple_anchor: bool = false
 
 @export_group("Hit Feedback")
 @export var sound_material: SoundMaterial = SoundMaterial.FOLIAGE
@@ -317,6 +320,12 @@ func break_from_impact() -> void:
 	_apply_damage(max_hp)
 
 
+## Whether Charms that shatter weak scenery outright (Tide Grapple, Abyssal Whirlpool, Kraken
+## March) may break this prop at once. When false they hit it like an ordinary target.
+func can_charm_shatter() -> bool:
+	return true
+
+
 func should_record_destruction() -> bool:
 	return true
 
@@ -372,11 +381,21 @@ func _finish_destroy() -> void:
 func _play_hit_feedback() -> void:
 	if not is_instance_valid(visual_root):
 		return
+	_play_hit_pop()
+	_play_hit_flash()
+
+
+## Swells the visual and lets it shrink back. A subclass may move it differently (a chest
+## squashes and stretches).
+func _play_hit_pop() -> void:
 	if _hit_tween != null and _hit_tween.is_valid():
 		_hit_tween.kill()
 	visual_root.scale = _visual_scale * hit_scale
 	_hit_tween = create_tween()
 	_hit_tween.tween_property(visual_root, "scale", _visual_scale, hit_recover_duration)
+
+
+func _play_hit_flash() -> void:
 	var sprite := visual_root as Sprite3D
 	if sprite == null:
 		return
@@ -415,17 +434,22 @@ func _restore_flash_overlay() -> void:
 
 
 func _spawn_smoke(amount: int) -> void:
-	if smoke_scene == null or get_parent() == null:
+	_spawn_particles(smoke_scene, amount, smoke_offset)
+
+
+## Plays a one-shot particle scene at `local_offset`; the scene frees itself when it finishes.
+func _spawn_particles(scene: PackedScene, amount: int, local_offset: Vector3) -> void:
+	if scene == null or amount <= 0 or get_parent() == null:
 		return
-	var smoke := smoke_scene.instantiate() as GPUParticles3D
-	if smoke == null:
-		push_warning("DestructibleProp: smoke_scene must have a GPUParticles3D root")
+	var particles := scene.instantiate() as GPUParticles3D
+	if particles == null:
+		push_warning("DestructibleProp: particle scenes must have a GPUParticles3D root")
 		return
-	smoke.amount = amount
-	get_parent().add_child(smoke)
-	smoke.global_position = to_global(smoke_offset)
-	smoke.restart()
-	smoke.emitting = true
+	particles.amount = amount
+	get_parent().add_child(particles)
+	particles.global_position = to_global(local_offset)
+	particles.restart()
+	particles.emitting = true
 
 
 func _spawn_fragments() -> void:

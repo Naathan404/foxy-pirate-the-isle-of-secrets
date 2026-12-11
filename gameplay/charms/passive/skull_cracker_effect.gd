@@ -11,16 +11,20 @@ func on_damage_dealt(damage: DamageContext, target: Node, applied_hp: float) -> 
 		or damage == null
 		or damage.source != actor
 		or not damage.is_normal_attack()
-		or not target is EnemyBase
+		or not (target is EnemyBase or target is TrainingDummy)
 	):
 		return
 	var enemy := target as EnemyBase
-	if enemy.dead or enemy.is_queued_for_deletion() or enemy.is_in_group(&"boss"):
+	if (
+		target.is_queued_for_deletion()
+		or (enemy != null and (enemy.dead or enemy.is_in_group(&"boss")))
+	):
 		return
-	if not _get_or_create_mark(enemy).record_hit():
+	var target_3d := target as Node3D
+	if not _get_or_create_mark(target_3d).record_hit():
 		return
-	enemy.apply_charm_stun(definition.get_param_float(&"stun_seconds"))
-	CharmVfx.heavy_impact(actor.get_parent(), enemy.global_position, CharmVfx.GOLD)
+	target.call(&"apply_charm_stun", definition.get_param_float(&"stun_seconds"))
+	CharmVfx.heavy_impact(actor.get_parent(), target_3d.global_position, CharmVfx.GOLD)
 	runtime.proc_triggered.emit("STUN", CharmVfx.GOLD)
 
 
@@ -31,8 +35,8 @@ func cancel_active() -> void:
 	_marks.clear()
 
 
-func _get_or_create_mark(enemy: EnemyBase) -> SkullCrackerMark:
-	var id := enemy.get_instance_id()
+func _get_or_create_mark(target: Node3D) -> SkullCrackerMark:
+	var id := target.get_instance_id()
 	var mark: SkullCrackerMark = _marks.get(id)
 	if is_instance_valid(mark) and not mark.is_queued_for_deletion():
 		return mark
@@ -44,7 +48,7 @@ func _get_or_create_mark(enemy: EnemyBase) -> SkullCrackerMark:
 	)
 	_marks[id] = mark
 	mark.tree_exiting.connect(_on_mark_exited.bind(id, mark), CONNECT_ONE_SHOT)
-	enemy.add_child(mark)
+	target.add_child(mark)
 	return mark
 
 

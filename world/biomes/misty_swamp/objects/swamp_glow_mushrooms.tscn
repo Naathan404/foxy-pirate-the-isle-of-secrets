@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/misty_swamp_glow/misty_swamp_glow_mushrooms.png" id="1_art"]
+
+[node name="SwampGlowMushrooms" type="Sprite3D"]
+editor_description = "Colour accent: a small cluster of glowing mushrooms. No collision, script or shadow. Pick shape (column) and colour (row: cyan, amber) with region_rect. Never recolour purple: that is the Mushroom enemy."
+cast_shadow = 0
+offset = Vector2(0, 108)
+pixel_size = 0.0045
+billboard = 2
+shaded = false
+alpha_cut = 1
+texture = ExtResource("1_art")
+region_enabled = true
+region_rect = Rect2(0, 0, 256, 256)

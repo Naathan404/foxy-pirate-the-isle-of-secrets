@@ -8,7 +8,7 @@
 script = ExtResource("1_data")
 charm_id = &"tide_grapple"
 display_name = "Tide Grapple"
-description = "Cast an anchor up to 10 units. Reel in and stun small enemies, or pull yourself toward a heavy target or solid terrain. Breakable objects shatter at once."
+description = "Cast an anchor up to 10 units. Reel in and stun small enemies, or pull yourself toward a heavy target or solid terrain. Breakable objects shatter at once; chests only take 1 damage."
 sprite = ExtResource("3_icon")
 charm_type = 0
 effect_scene = ExtResource("2_effect")

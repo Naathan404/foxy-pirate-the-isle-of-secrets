@@ -54,7 +54,7 @@ func configure(
 			0.0052,
 			Vector2(0.0, 28.0),
 			true,
-			2,
+			0,
 		)
 	if _splash_slots.is_empty():
 		_init_pool(
@@ -76,7 +76,7 @@ func configure(
 			0.0048,
 			Vector2.ZERO,
 			false,
-			1,
+			-1,
 		)
 
 

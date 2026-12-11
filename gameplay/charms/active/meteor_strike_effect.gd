@@ -116,6 +116,7 @@ func _launch_next() -> void:
 	attack.team = actor.get("team")
 	attack.attack_id = Time.get_ticks_usec()
 	attack.action = definition.charm_id
+	attack.charm_cast_id = _current_cast_id()
 	attack.origin = site
 	attack.damage_hp = _get_base_damage() * definition.get_param_float(&"damage_multiplier")
 	attack.charm_push = true
@@ -165,16 +166,24 @@ func _burn() -> void:
 		):
 			if target in burned:
 				continue
-			var hp := target.get("hp") as HealthComponent
-			if is_instance_valid(hp):
-				burned.append(target)
-				_damage_target(
-					target,
-					hp.get_max_hp() * definition.get_param_float(&"bleed_fraction"),
-					zone.global_position,
-					0.0,
-					&"bleed"
-				)
+			var max_hp := _get_target_max_hp(target)
+			if max_hp <= 0.0:
+				continue
+			burned.append(target)
+			_damage_target(
+				target,
+				max_hp * definition.get_param_float(&"bleed_fraction"),
+				zone.global_position,
+				0.0,
+				&"bleed"
+			)
+
+
+func _get_target_max_hp(target: Node3D) -> float:
+	if target is TrainingDummy:
+		return (target as TrainingDummy).max_hp
+	var hp := target.get("hp") as HealthComponent
+	return hp.get_max_hp() if is_instance_valid(hp) else 0.0
 
 
 func on_input_cancelled() -> void:

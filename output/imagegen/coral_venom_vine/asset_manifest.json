@@ -1,0 +1,102 @@
+[
+  {
+    "path": "assets/sprites/enemies/venom_vine/venom_vine_active_sheet.png",
+    "width": 1536,
+    "height": 768,
+    "bytes_before": 2133545,
+    "bytes": 888633,
+    "rgba8_bytes": 4718592,
+    "columns": 6,
+    "frames": 18
+  },
+  {
+    "path": "assets/sprites/enemies/venom_vine/venom_vine_dormant.png",
+    "width": 1536,
+    "height": 256,
+    "bytes_before": 680688,
+    "bytes": 290662,
+    "rgba8_bytes": 1572864,
+    "columns": 6,
+    "frames": 6
+  },
+  {
+    "path": "assets/sprites/enemies/venom_vine/venom_vine_burrow.png",
+    "width": 768,
+    "height": 512,
+    "bytes_before": 1109283,
+    "bytes": 173540,
+    "rgba8_bytes": 1572864,
+    "columns": 3,
+    "frames": 6
+  },
+  {
+    "path": "assets/sprites/enemies/venom_vine/elite_venom_vine_active_sheet.png",
+    "width": 1536,
+    "height": 768,
+    "bytes_before": null,
+    "bytes": 1047178,
+    "rgba8_bytes": 4718592,
+    "columns": 6,
+    "frames": 18
+  },
+  {
+    "path": "assets/sprites/enemies/venom_vine/elite_venom_vine_dormant.png",
+    "width": 1536,
+    "height": 256,
+    "bytes_before": null,
+    "bytes": 360335,
+    "rgba8_bytes": 1572864,
+    "columns": 6,
+    "frames": 6
+  },
+  {
+    "path": "assets/sprites/enemies/venom_vine/elite_venom_vine_burrow.png",
+    "width": 768,
+    "height": 512,
+    "bytes_before": null,
+    "bytes": 227790,
+    "rgba8_bytes": 1572864,
+    "columns": 3,
+    "frames": 6
+  },
+  {
+    "path": "assets/sprites/enemies/venom_vine/venom_glob_and_pool.png",
+    "width": 1024,
+    "height": 512,
+    "bytes_before": 1615283,
+    "bytes": 230127,
+    "rgba8_bytes": 2097152,
+    "columns": 4,
+    "frames": 8
+  },
+  {
+    "path": "assets/sprites/enemies/venom_vine/venom_vine_elite_roots.png",
+    "width": 1024,
+    "height": 512,
+    "bytes_before": 980845,
+    "bytes": 296044,
+    "rgba8_bytes": 2097152,
+    "columns": 4,
+    "frames": 8
+  },
+  {
+    "path": "assets/sprites/enemies/venom_vine/venom_vine_tunnel_trail.png",
+    "width": 1024,
+    "height": 256,
+    "bytes_before": 357857,
+    "bytes": 80244,
+    "rgba8_bytes": 1048576,
+    "columns": 4,
+    "frames": 4
+  },
+  {
+    "path": "assets/sprites/enemies/venom_vine/venom_acid_particles.png",
+    "width": 512,
+    "height": 128,
+    "bytes_before": 213241,
+    "bytes": 26053,
+    "rgba8_bytes": 262144,
+    "columns": 4,
+    "frames": 4
+  }
+]

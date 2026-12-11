@@ -2,25 +2,24 @@
 
 [ext_resource type="Script" path="res://gameplay/buildings/building_definition.gd" id="building"]
 [ext_resource type="Script" path="res://gameplay/inventory/base_item.gd" id="base_item"]
-[ext_resource type="Resource" path="res://data/items/materials/fireflies_tail.tres" id="fireflies_tail"]
-[ext_resource type="Resource" path="res://data/items/materials/venom_vibe.tres" id="venom_vibe"]
-[ext_resource type="Resource" path="res://data/items/materials/mushroom_cap.tres" id="mushroom_cap"]
-[ext_resource type="Resource" path="res://data/items/materials/skeleton_bone.tres" id="skeleton_bone"]
-[ext_resource type="Resource" path="res://data/items/materials/eternal_ice.tres" id="eternal_ice"]
-[ext_resource type="Resource" path="res://data/items/materials/snowflake.tres" id="snowflake"]
 [ext_resource type="Resource" path="res://data/items/materials/curse_stone.tres" id="curse_stone"]
+[ext_resource type="Resource" path="res://data/items/materials/eternal_ice.tres" id="eternal_ice"]
+[ext_resource type="Resource" path="res://data/items/materials/pebble.tres" id="pebble"]
+[ext_resource type="Resource" path="res://data/items/materials/snow_ghost_cloak.tres" id="snow_ghost_cloak"]
+[ext_resource type="Resource" path="res://data/items/materials/snowflake.tres" id="snowflake"]
 
 [resource]
 script = ExtResource("building")
 flag = &"built.wind_pillar"
 title = "Gale Pillar"
 benefit = "Opens the southern route to the Frostwind Graveyard checkpoint."
+map_chain = true
 materials = Dictionary[ExtResource("base_item"), int]({
-ExtResource("fireflies_tail"): 10,
-ExtResource("venom_vibe"): 10,
-ExtResource("mushroom_cap"): 10,
-ExtResource("skeleton_bone"): 20,
-ExtResource("eternal_ice"): 20,
-ExtResource("snowflake"): 20,
-ExtResource("curse_stone"): 3
+ExtResource("curse_stone"): 5
+})
+map_materials = Dictionary[ExtResource("base_item"), int]({
+ExtResource("eternal_ice"): 10,
+ExtResource("snowflake"): 10,
+ExtResource("snow_ghost_cloak"): 10,
+ExtResource("pebble"): 10
 })

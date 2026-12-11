@@ -3,9 +3,9 @@ extends CharmEffect
 ## Opens a whirlpool that drags every ordinary enemy and breakable prop within
 ## `pull_radius_units` towards its eye, harder as it runs, then erupts in a geyser that hits
 ## every enemy within `radius_units` and shatters the scenery there: props of up to
-## `prop_break_max_hp` break outright, sturdier ones (a campfire, a boat) stay put and only
-## take the blast's damage. The wide outer swirl shows the pull, a brighter inner ring the
-## blast; the camera rumbles while it turns.
+## `prop_break_max_hp` break outright, sturdier ones (a campfire, a boat) and chests stay put
+## and only take the blast's damage. The wide outer swirl shows the pull, a brighter inner
+## ring the blast; the camera rumbles while it turns.
 
 const SHOCKWAVE_DURATION := 0.5
 const SHOCKWAVE_STRENGTH := 0.02
@@ -142,10 +142,10 @@ func _pull_targets(delta: float, elapsed: float) -> void:
 			continue
 		var target := hurtbox.actor as Node3D
 		# Scenery shares the enemy hurtbox layer: props the blast can shatter come along,
-		# sturdier ones (a campfire, a boat) stay put.
+		# sturdier ones (a campfire, a boat) and chests stay put.
 		var prop := target as DestructibleProp
 		if prop != null:
-			if prop.max_hp > _prop_break_max_hp():
+			if prop.max_hp > _prop_break_max_hp() or not prop.can_charm_shatter():
 				continue
 		elif (
 			not target.is_in_group("enemy")
@@ -235,11 +235,13 @@ func _damage_props(at: Vector3, radius: float, damage: float) -> bool:
 	var hit := false
 	for node in scene.find_children("*", "DestructibleProp", true, false):
 		var prop := node as DestructibleProp
+		if prop is TrainingDummy:
+			continue
 		var offset := prop.global_position - at
 		offset.y = 0.0
 		if offset.length() > radius:
 			continue
-		if prop.max_hp <= break_max_hp:
+		if prop.max_hp <= break_max_hp and prop.can_charm_shatter():
 			prop.break_from_impact()
 			hit = true
 		elif _damage_target(prop, damage, at, 0.0) > 0.0:

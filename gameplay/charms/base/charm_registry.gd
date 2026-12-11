@@ -229,6 +229,7 @@ func _activate_runtime(runtime: CharmRuntime, context: CharmActivationContext) -
 	if not _can_activate_runtime(runtime, context):
 		return false
 	var cost := maxf(0.0, runtime.effect.get_activation_cost(context))
+	runtime.effect.begin_cast()
 	if not runtime.effect.activate(context):
 		return false
 	if cost > 0.0 and not _consume_resource(context.actor, cost):

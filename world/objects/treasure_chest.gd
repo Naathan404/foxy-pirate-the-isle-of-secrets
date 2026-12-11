@@ -12,6 +12,12 @@ const SHOWCASE_DELAY_SECONDS := 0.55
 const SHOWCASE_STAGGER_SECONDS := 0.3
 ## Angle between neighbouring special rewards, fanned out toward the camera.
 const SHOWCASE_FAN_RADIANS := 0.95
+## One Charm use takes this much HP from a chest, however many times it hits it.
+const CHARM_USE_DAMAGE_HP := 1.0
+## How fast the squash dies down: the bounce is scaled by (1 - progress) to this power.
+const SQUASH_FADE_POWER := 1.4
+## 6.75 * p * (1 - p)^2 peaks at exactly 1 when p = 1/3, the first rebound of a 1.5-bounce squash.
+const SWELL_PEAK_GAIN := 27.0 / 4.0
 
 const CAMERA_ZOOM_TWEEN_META := &"treasure_chest_zoom_tween"
 const CAMERA_ZOOM_BASE_META := &"treasure_chest_zoom_base"
@@ -35,10 +41,26 @@ const CAMERA_ZOOM_BASE_META := &"treasure_chest_zoom_base"
 @export_range(0.01, 1.0, 0.01, "suffix:s") var wobble_step_seconds: float = 0.07
 ## Tỉ lệ góc khi lắc ngược lại trước khi về vị trí ban đầu.
 @export_range(0.0, 1.0, 0.05) var wobble_return_ratio: float = 0.6
-## Hệ số scale khi mở rương; feedback đòn thường dùng Hit Scale.
+## Độ dẹt ngay khi trúng đòn (0,2 = thấp đi 20%, bè ra tương ứng). Sau đó rương nảy cao lên,
+## dẹt lại nhẹ hơn rồi đứng yên; đáy rương luôn bám mặt đất.
+@export_range(0.0, 0.5, 0.01) var hit_squash: float = 0.2
+@export_range(0.0, 0.5, 0.01) var open_squash: float = 0.26
+## Số nhịp dẹt rồi giãn trước khi đứng yên; 1,5 là dẹt, giãn, dẹt nhẹ.
+@export_range(0.5, 4.0, 0.25) var squash_bounces: float = 1.5
+@export_range(0.05, 1.5, 0.01, "suffix:s") var squash_seconds: float = 0.36
+@export_range(0.05, 2.0, 0.01, "suffix:s") var open_squash_seconds: float = 0.5
+## Độ phồng lớn nhất khi mở rương, ở nhịp nảy đầu tiên; đòn thường không phồng.
 @export_range(1.0, 2.0, 0.01) var open_scale: float = 1.3
 ## Hệ số thời gian flash khi mở rương.
 @export_range(1.0, 4.0, 0.1) var open_flash_duration_multiplier: float = 1.5
+
+@export_group("Chest Sparkles")
+## Tia sáng vàng bắn ra từ khe nắp mỗi lần trúng đòn, nhiều hơn khi mở rương.
+@export var sparkle_scene: PackedScene = preload("res://world/objects/chest_sparkle_burst.tscn")
+## Vị trí khe nắp theo tọa độ cục bộ của rương, đẩy nhẹ về phía camera để không bị sprite che.
+@export var sparkle_offset: Vector3 = Vector3(0.0, 1.8, 0.3)
+@export_range(0, 64, 1) var hit_sparkle_amount: int = 8
+@export_range(0, 128, 1) var open_sparkle_amount: int = 30
 
 @export_group("Camera Punch")
 ## Hệ số FOV hoặc kích thước camera khi zoom; nhỏ hơn 1 là zoom gần.
@@ -65,14 +87,22 @@ const CAMERA_ZOOM_BASE_META := &"treasure_chest_zoom_base"
 
 var _wobble: Tween
 var _rest_rotation: Vector3
+var _rest_offset: Vector2
+## The bounce now playing: how flat the first squash is and how much an opening swells.
+var _squash_amount: float = 0.0
+var _squash_swell: float = 0.0
 var _random := RandomNumberGenerator.new()
 var _showcase_queue: Array[ItemPickup] = []
+## Charm uses that already took their HP from this chest.
+var _counted_charm_casts: Dictionary[int, bool] = {}
 
 
 func _ready() -> void:
 	super()
 	if is_instance_valid(visual_root):
 		_rest_rotation = visual_root.rotation
+	if visual_root is Sprite3D:
+		_rest_offset = (visual_root as Sprite3D).offset
 	_prepare_loot_pools.call_deferred()
 
 
@@ -87,9 +117,17 @@ func _prepare_loot_pools() -> void:
 func receive_damage(damage: DamageContext) -> float:
 	if _destroyed or damage == null or damage.source_team != CombatTeams.PLAYER:
 		return 0.0
+	var charm_cast := damage.charm_cast_id
+	if charm_cast != 0:
+		if _counted_charm_casts.has(charm_cast):
+			return 0.0
+		damage.amount_hp = CHARM_USE_DAMAGE_HP
+		damage.is_critical = false
 	var applied := _health.take_damage(damage.amount_hp)
 	if applied <= 0.0:
 		return 0.0
+	if charm_cast != 0:
+		_counted_charm_casts[charm_cast] = true
 	var opening := not _health.is_alive()
 	if opening:
 		_destroyed = true
@@ -103,8 +141,9 @@ func receive_damage(damage: DamageContext) -> float:
 		hit_flash_duration *= open_flash_duration_multiplier
 	_play_hit_feedback()
 	hit_flash_duration = flash_duration
-	if opening and is_instance_valid(visual_root):
-		visual_root.scale = _visual_scale * open_scale
+	_spawn_particles(
+		sparkle_scene, open_sparkle_amount if opening else hit_sparkle_amount, sparkle_offset
+	)
 	_play_wobble(open_wobble_degrees if opening else wobble_degrees)
 	get_node("/root/HitstopController").request(open_hitstop if opening else chest_hitstop)
 	get_node("/root/ScreenShakeController").request(
@@ -124,6 +163,17 @@ func receive_damage(damage: DamageContext) -> float:
 
 func is_opened() -> bool:
 	return _destroyed
+
+
+## Charms hit a chest like any target, so it opens through `receive_damage` and its loot drops.
+func can_charm_shatter() -> bool:
+	return false
+
+
+## A chest is not scenery: a heavy charge (an elite crab's dash) does not burst it, because the
+## scenery break would skip the chest's own opening and lose its loot.
+func break_from_impact() -> void:
+	pass
 
 
 ## Restore the opened appearance without replaying rewards or camera effects. Used when a
@@ -171,6 +221,41 @@ func _lay_out_unclaimed_rewards() -> void:
 			continue
 		_spawn_pickup(drop.item, null, 1, angle + index * LOOT_SPREAD_ANGLE)
 		index += 1
+
+
+## Squash on impact, spring up, settle. The opening hit squashes harder and swells to Open Scale.
+func _play_hit_pop() -> void:
+	if _hit_tween != null and _hit_tween.is_valid():
+		_hit_tween.kill()
+	var opening := _destroyed
+	_squash_amount = open_squash if opening else hit_squash
+	_squash_swell = open_scale - 1.0 if opening else 0.0
+	_apply_squash(0.0)
+	_hit_tween = create_tween().set_ignore_time_scale(true)
+	_hit_tween.tween_method(
+		_apply_squash, 0.0, 1.0, open_squash_seconds if opening else squash_seconds
+	)
+
+
+## `progress` runs from 0 to 1 and ends at the rest pose. Width trades against height so the
+## chest keeps its bulk.
+func _apply_squash(progress: float) -> void:
+	if not is_instance_valid(visual_root):
+		return
+	var fade := pow(1.0 - progress, SQUASH_FADE_POWER)
+	var squash := _squash_amount * fade * cos(progress * TAU * squash_bounces)
+	var swell := 1.0 + _squash_swell * SWELL_PEAK_GAIN * progress * pow(1.0 - progress, 2.0)
+	var height := (1.0 - squash) * swell
+	visual_root.scale = Vector3(
+		_visual_scale.x * swell / (1.0 - squash), _visual_scale.y * height, _visual_scale.z
+	)
+	var sprite := visual_root as Sprite3D
+	if sprite == null or sprite.texture == null:
+		return
+	# A billboard scales about its centre and ignores node rotation; shift the drawing along its
+	# own up axis so the bottom edge stays on the ground at any height.
+	var half_height := sprite.texture.get_height() / float(sprite.vframes) * 0.5
+	sprite.offset.y = (_rest_offset.y - half_height) / height + half_height
 
 
 func _play_wobble(angle_degrees: float) -> void:

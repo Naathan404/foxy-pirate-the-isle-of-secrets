@@ -12,8 +12,8 @@ The `Attraction` node exports:
 - `detector`: the existing pickup Area3D; its mask selects candidate bodies.
 - `moving_root`: the Node3D to pull toward the target.
 - `anchor`: the visual point that should reach the player's chest.
-- `detection_shape`: a CollisionShape3D. Sphere shapes are duplicated once per
-  instance before applying `attraction_radius`, default 2.4 units.
+- `detection_shape`: a CollisionShape3D. Sphere shapes are duplicated before
+  applying `attraction_radius`, default 2.4 units, to avoid changing other instances.
 - `target_group`: defaults to `player`; other collector groups can reuse it.
 - `initial_speed`, `max_speed`, `acceleration`: pull motion, default 4 / 18 / 55.
 - `target_offset`: default (0, 0.8, 0), relative to the live target position.
@@ -24,6 +24,14 @@ Line of sight uses the configured obstacle mask (WORLD by default). Idle
 candidate scans are throttled. During attraction, the destination follows the
 target every physics tick. The visual anchor is accounted for so different
 sprite heights arrive at the same chest position.
+
+Ordinary material and consumable pickups use `ItemPickup.common_loot_radius_meters`
+(default 5 m); Gold coins override `Attraction.attraction_radius` to 5 m in their scene.
+Charm, Blueprint, quest items (including Keys), notes/diaries, equipment and the
+death Gold bag retain the component's 2.4 m radius. The item predicate explicitly
+allows only materials and consumables without special reward or note behavior.
+Owners can call `set_attraction_radius(radius_meters)` after component readiness
+to update both the configured radius and their private collision shape.
 
 ## Owner contract
 

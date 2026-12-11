@@ -184,6 +184,7 @@ func _spawn_projectile(context: CharmActivationContext) -> void:
 	execution.context.team = actor.team
 	execution.context.attack_id = Time.get_ticks_usec()
 	execution.context.action = definition.charm_id
+	execution.context.charm_cast_id = _current_cast_id()
 	execution.context.origin = actor.global_position
 	var index := _launched_projectile_count
 	var count := maxi(1, definition.get_param_int(&"projectile_count", 8))

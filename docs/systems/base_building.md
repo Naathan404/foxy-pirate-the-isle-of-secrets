@@ -47,12 +47,19 @@ Bảng nhiệm vụ giữ nguyên lựa chọn và tiến độ hiện có. Lưu
 | Công trình | Sau khi sửa |
 | --- | --- |
 | Trụ lửa, cỏ, gió | Mở cổng Bắc đến Lava, Tây đến Swamp, Nam đến Ice ngay trong Hub. Mỗi vùng có một phòng checkpoint, lửa trại và lối về. |
-| Trụ nước (Tide Pillar) | Đổ nát khi New Game; sửa bằng 5 Pebble, 10 Fiber, 5 Wood Log để mở Tide Gate trên tuyến Đông vào Coral Valley. Pico dạy sửa trụ này trong phần mở đầu; nguyên liệu lấy ở Castaway Grove. Save cũ (v3 trở về trước) được tính là đã sửa. Pearl Gate trong Coral giữ điều kiện tiến trình riêng. |
+| Trụ nước (Tide Pillar) | Đổ nát khi New Game; sửa bằng 3 Pebble, 5 Fiber, 3 Wood Log để mở Tide Gate trên tuyến Đông vào Coral Valley. Pico dạy sửa trụ này trong phần mở đầu; nguyên liệu lấy ở Castaway Grove. Save cũ (v3 trở về trước) được tính là đã sửa. Pearl Gate trong Coral giữ điều kiện tiến trình riêng. |
 | Nhà rèn | Craft giảm 10%; Forge dùng giá cấp 2: 15 vàng + 2 nguyên liệu cùng loại do game roll ngẫu nhiên. |
 | Lều Silas | Giá mua mỗi sản phẩm giảm 10%, gồm cả hàng rút lại trong cùng lần ghé. Giá bán cho Silas giữ theo catalog. |
 | Tele Hub | Giá 200 vàng. Chọn một checkpoint đã sửa để đến cạnh điểm tele đó. |
 | Tele checkpoint | Mỗi điểm sửa riêng. Dùng được chiều về Hub ngay cả khi chưa xây tele ở Hub. Coral có hai điểm tại Ngã Tư Lửa Trại (`room_05`) và Trại Cuối Bờ (`room_07`). |
 | Bảng nhiệm vụ | Sửa bằng 100 vàng và 5 Cursed Stone để mở tám nhiệm vụ lặp. |
+| Trụ lửa, cỏ, gió | Mở cổng Bắc đến Lava, Tây đến Swamp, Nam đến Ice ngay trong Hub. Giá tăng dần theo số vùng đã mở (`map_chain`): mỗi lần 5 Cursed Stone cố định, cộng nguyên liệu của Coral và của mọi vùng đã mở (`map_materials`). Vàng: vùng thứ nhất 50, thứ hai 75, thứ ba 100. Misty Swamp (`opens_first`) luôn là vùng mở đầu tiên: trụ cỏ luôn giá lần 1, hai trụ kia luôn tính như Swamp đã mở. Nguyên liệu còn thiếu trong game đang thay tạm: Quặng sắt = Hard Stone, Rêu mộ = Snow Ghost Cloak, Nhựa cây = Venom Vine, Cỏ dại = Misty Swamp Weed. Mỗi vùng có một phòng checkpoint, lửa trại và lối về. |
+| Trụ nước (Tide Pillar) | Đổ nát khi New Game; sửa bằng 3 Pebble, 5 Fiber, 3 Wood Log để mở Tide Gate trên tuyến Đông vào Coral Valley. Pico dạy sửa trụ này trong phần mở đầu; nguyên liệu lấy ở Castaway Grove. Save cũ (v3 trở về trước) được tính là đã sửa. Pearl Gate trong Coral giữ điều kiện tiến trình riêng. |
+| Nhà rèn | Sửa bằng 50 vàng, 5 Coconut, 3 Pebble, 5 Coral, 5 Wood Log, 5 Fiber, 5 Cursed Stone (tầng 1 theo bảng GDD). Hiệu ứng vẫn là bản cũ: craft giảm 10%, Forge dùng giá cấp 2 (15 vàng + 2 nguyên liệu); chưa tách hai tầng. |
+| Lều Silas | Sửa bằng 150 vàng, không tốn nguyên liệu. Giá mua mỗi sản phẩm giảm 10%, gồm cả hàng rút lại trong cùng lần ghé. Giá bán cho Silas giữ theo catalog. Điều kiện "chỉ mở sau map 2" của GDD chưa làm. |
+| Tele Hub | Giá 50 vàng. Chọn một checkpoint đã sửa để đến cạnh điểm tele đó. |
+| Tele checkpoint | Mỗi điểm sửa riêng. Dùng được chiều về Hub ngay cả khi chưa xây tele ở Hub. Coral có hai điểm tại Ngã Tư Lửa Trại (`room_05`) và Trại Cuối Bờ (`room_07`), mỗi điểm sửa bằng 10 Wood Log, 20 Fiber, 5 Cursed Stone. |
+| Bảng nhiệm vụ | Sửa bằng 75 vàng và 5 Cursed Stone để mở tám nhiệm vụ lặp. |
 | Lửa trại | Có sẵn, dùng luồng Rest, hồi sinh và Save hiện hành. |
 
 Giá sau giảm làm tròn về số nguyên gần nhất, khoản phí dương tối thiểu là một đơn vị.
@@ -63,8 +70,7 @@ Danh sách giá dùng cho cả bảng giá và thanh toán trong lần ghé. Cat
 Mỗi file trong `data/buildings/` chứa một `BuildingDefinition`, ID bền, chi phí, vật liệu
 và scene đến cho điểm tele. Công thức lấy từ tab Buildings; tám vật liệu môi trường cho
 nhà rèn/lều gồm dừa, san hô, gỗ, cỏ đầm lầy, đất núi lửa đen/đỏ, băng và hoa tuyết.
-Tele Coral dùng 5 Hermit Shell theo ánh xạ hiện có của game từ `starfish_core` sang
-`hermit_shell`; vẫn cần 12 Eternal Ice và 12 Snowflake như sheet. Rương báu cho 1–2
+Rương báu cho 1–2
 Cursed Stone. Vật liệu ngoại vùng có trong pool hàng luân phiên của Silas.
 [Cấu hình Buildings](https://docs.google.com/spreadsheets/d/1GFGub8L-NBznHdhdoDl4mzo-B9xavXrR2RNTXG-1DmU/edit?gid=293948573#gid=293948573).
 

@@ -11,7 +11,8 @@
   trong lúc pause bị bỏ qua. Tiếng UI vẫn phát và kết thúc bình thường.
 - Cue thoại Dialogic có một player riêng trên bus `UI`. Câu mới thay cue cũ.
   UI riêng của Pico phát tiếng theo số chữ vừa hiện, dừng ngay khi bỏ qua dòng.
-  Nhắc nhanh của Pico dùng tiếng chim riêng, cách nhau ít nhất 650 ms.
+  Khi Pico nói, tiếng chim phát ở đầu câu cùng tiếng gõ chữ. Nhắc nhanh của Pico
+  phát tiếng chim cách nhau ít nhất 650 ms.
 - Audio thuộc autoload, nên có thể phát hết dù item, projectile hoặc VFX gọi nó
   đã bị xóa. SFX đang phát cũng có thể kéo dài sang scene kế tiếp; gọi
   `stop_all_sfx()` trước khi đổi scene nếu muốn cắt toàn bộ.
@@ -115,7 +116,8 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
   UI qua `AudioManager.play_menu_cue()`. World Map có tiếng giấy riêng lúc mở
   và đóng.
 - Silas, Master Tortuga, Mushroom và Blubberbeard phát cue theo nhân vật của
-  dòng thoại Dialogic. Pico phát tiếng gõ trong lúc hiện lời của mình.
+  dòng thoại Dialogic. Trong phần hướng dẫn, lời thoại của Pico và Foxy đều phát
+  tiếng gõ khi hiện từng chữ, kể cả đoạn Foxy chưa mở mắt.
 - Potion phát tiếng uống sau khi trừ một chai. Gắn hoặc đổi slot potion, gắn
   charm và đổi vũ khí có cue riêng sau khi thay đổi thành công.
 - `DestructibleProp.sound_material` chọn cặp cue va chạm và vỡ theo gỗ, đá,
@@ -175,3 +177,7 @@ Các mẫu sau dùng credit **f(t) SHOW sound library, tạo bằng ElevenLabs q
 
 `ambience/coastal_gulls.wav` được cắt và lọc từ bản thu public domain của
 avphillips. [Gull 2 – Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gull_2.ogg)
+
+`ambience/wreckwake_rain.ogg` phối lớp nền đã lọc của asset cũ với bản thu giọt mưa
+rơi vào vũng nước, sau đó cân âm lượng và nối chồng một giây để phát lặp.
+[Rain on Puddle của Joseph SARDIN, CC0](https://bigsoundbank.com/rain-on-puddle-s1290.html)

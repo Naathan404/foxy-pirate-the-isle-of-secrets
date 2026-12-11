@@ -4,7 +4,7 @@ extends EnemyState
 
 enum Phase { RETREAT, HIDDEN, RELOCATE_TELEGRAPH, EMERGE }
 
-const FRAME_COUNT := 4
+const FRAME_COUNT := VenomVine.BURROW_FRAME_COUNT
 
 var _phase: Phase = Phase.RETREAT
 var _remaining_seconds: float = 0.0

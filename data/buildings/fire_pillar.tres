@@ -2,25 +2,24 @@
 
 [ext_resource type="Script" path="res://gameplay/buildings/building_definition.gd" id="building"]
 [ext_resource type="Script" path="res://gameplay/inventory/base_item.gd" id="base_item"]
-[ext_resource type="Resource" path="res://data/items/materials/flame.tres" id="flame"]
-[ext_resource type="Resource" path="res://data/items/materials/crab_claw.tres" id="crab_claw"]
-[ext_resource type="Resource" path="res://data/items/materials/gunpowder_bag.tres" id="gunpowder_bag"]
-[ext_resource type="Resource" path="res://data/items/materials/skeleton_bone.tres" id="skeleton_bone"]
 [ext_resource type="Resource" path="res://data/items/materials/black_volcanic_soil.tres" id="black_volcanic_soil"]
-[ext_resource type="Resource" path="res://data/items/materials/red_volcanic_soil.tres" id="red_volcanic_soil"]
 [ext_resource type="Resource" path="res://data/items/materials/curse_stone.tres" id="curse_stone"]
+[ext_resource type="Resource" path="res://data/items/materials/hard_stone.tres" id="hard_stone"]
+[ext_resource type="Resource" path="res://data/items/materials/pebble.tres" id="pebble"]
+[ext_resource type="Resource" path="res://data/items/materials/red_volcanic_soil.tres" id="red_volcanic_soil"]
 
 [resource]
 script = ExtResource("building")
 flag = &"built.fire_pillar"
 title = "Ember Pillar"
 benefit = "Opens the northern route to the Smithy Mountain checkpoint."
+map_chain = true
 materials = Dictionary[ExtResource("base_item"), int]({
-ExtResource("flame"): 10,
-ExtResource("crab_claw"): 10,
-ExtResource("gunpowder_bag"): 10,
-ExtResource("skeleton_bone"): 20,
-ExtResource("black_volcanic_soil"): 20,
-ExtResource("red_volcanic_soil"): 20,
-ExtResource("curse_stone"): 3
+ExtResource("curse_stone"): 5
+})
+map_materials = Dictionary[ExtResource("base_item"), int]({
+ExtResource("red_volcanic_soil"): 10,
+ExtResource("black_volcanic_soil"): 10,
+ExtResource("hard_stone"): 10,
+ExtResource("pebble"): 10
 })
