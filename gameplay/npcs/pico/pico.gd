@@ -25,6 +25,12 @@ const GROUND_RAY_DOWN_METERS := 24.0
 ## Radius of the probe that checks a landing spot is clear of props and NPCs.
 const CLEARANCE_RADIUS_METERS := 0.6
 const CLEARANCE_STEPS := 12
+## Keeps the probe sphere off the floor it stands on, which would otherwise count as a hit.
+const CLEARANCE_LIFT_METERS := 0.05
+## Landing spots stay this far from points that must stay free, such as a campfire.
+const KEEP_CLEAR_METERS := 2.6
+const KEEP_CLEAR_RING_STEP_METERS := 0.5
+const KEEP_CLEAR_SEARCH_METERS := 4.0
 const BREATH_SPEED := 2.6
 const BREATH_SCALE := 0.012
 const TALK_BEATS_PER_SECOND := 6.0
@@ -149,14 +155,14 @@ func fly_to(destination: Vector3, seconds: float = 1.8, allow_landing: bool = tr
 
 ## Flies in the way Pico does in the Wreckwake opening and lands beside Foxy. Set `start_airborne`
 ## before adding Pico to the tree, then await `landed`.
-func arrive_beside(foxy_position: Vector3, seconds: float) -> void:
+func arrive_beside(foxy_position: Vector3, seconds: float, keep_clear: Array[Vector3] = []) -> void:
 	global_position = foxy_position + ARRIVAL_OFFSET
-	fly_to(find_clear_ground(foxy_position + PERCH_OFFSET, 0.0, 1.0), seconds)
+	fly_to(find_clear_ground(foxy_position + PERCH_OFFSET, 0.0, 1.0, keep_clear), seconds)
 
 
 ## From wherever she stands now, without starting again from the screen corner.
-func fly_beside(foxy_position: Vector3, seconds: float) -> void:
-	fly_to(find_clear_ground(foxy_position + PERCH_OFFSET, 0.0, 1.0), seconds)
+func fly_beside(foxy_position: Vector3, seconds: float, keep_clear: Array[Vector3] = []) -> void:
+	fly_to(find_clear_ground(foxy_position + PERCH_OFFSET, 0.0, 1.0, keep_clear), seconds)
 
 
 ## Flies off the opposite way she came in, out of sight, then fades. Await it, then free Pico.
@@ -279,27 +285,50 @@ func _ground_below(point: Vector3) -> Dictionary:
 
 
 ## A ground point between `min_meters` and `max_meters` from `center` where Pico can stand without
-## sitting on a prop, a wall or an NPC. Falls back to `center` when no spot around it is clear.
-func find_clear_ground(center: Vector3, min_meters: float, max_meters: float) -> Vector3:
+## sitting on a prop, a wall or an NPC, and farther than `KEEP_CLEAR_METERS` from every point in
+## `keep_clear` (a campfire has no collision, so it must be named). Falls back to `center` when no
+## spot around it is clear.
+func find_clear_ground(
+	center: Vector3, min_meters: float, max_meters: float, keep_clear: Array[Vector3] = []
+) -> Vector3:
 	var space := get_world_3d().direct_space_state
 	var shape := SphereShape3D.new()
 	shape.radius = CLEARANCE_RADIUS_METERS
 	var mid := (min_meters + max_meters) * 0.5
-	for ring: float in [mid, min_meters, max_meters]:
+	var rings: Array[float] = [mid, min_meters, max_meters]
+	if not keep_clear.is_empty():
+		# The first spots can all sit on the point to avoid; look farther out, nearest first.
+		var ring := max_meters + KEEP_CLEAR_RING_STEP_METERS
+		while ring <= max_meters + KEEP_CLEAR_SEARCH_METERS:
+			rings.append(ring)
+			ring += KEEP_CLEAR_RING_STEP_METERS
+	for ring: float in rings:
 		for step: int in CLEARANCE_STEPS:
 			var angle := TAU * float(step) / float(CLEARANCE_STEPS)
 			var candidate := center + Vector3(cos(angle), 0.0, sin(angle)) * ring
 			var ground := _ground_below(candidate)
 			if ground.is_empty():
 				continue
+			if _is_near_any(ground.position, keep_clear):
+				continue
 			var query := PhysicsShapeQueryParameters3D.new()
 			query.shape = shape
-			query.transform = Transform3D(Basis(), ground.position + Vector3.UP * CLEARANCE_RADIUS_METERS)
+			query.transform = Transform3D(
+				Basis(),
+				ground.position + Vector3.UP * (CLEARANCE_RADIUS_METERS + CLEARANCE_LIFT_METERS)
+			)
 			query.collision_mask = 0xFFFFFFFF
 			query.exclude = [_body.get_rid()]
 			if space.intersect_shape(query, 1).is_empty():
 				return ground.position
 	return center
+
+
+func _is_near_any(point: Vector3, spots: Array[Vector3]) -> bool:
+	for spot in spots:
+		if Vector2(point.x, point.z).distance_to(Vector2(spot.x, spot.z)) < KEEP_CLEAR_METERS:
+			return true
+	return false
 
 
 func _refresh_ground(point: Vector3) -> void:
