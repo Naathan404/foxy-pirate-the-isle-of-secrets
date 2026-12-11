@@ -872,32 +872,16 @@ func _set_cooldown(kind: int, fallback: float) -> void:
 
 func _spawn_trail_pool(world_pos: Vector3) -> void:
 	var cap := int(VENOM_POOL_CAP_BY_PHASE[mini(phase_index, 2)])
-	var safe_pos := LOCOMOTION.filter_landing_spot(self, world_pos, _ground_y)
-	COMBAT_VFX.spawn_acid_trail_pool(
-		get_parent(),
-		self,
-		safe_pos,
-		_ground_y,
-		COBRA_TRAIL_RADIUS,
-		COBRA_TRAIL_DURATION,
-		_active_pools,
-		cap
+	COMBAT_VFX.spawn_filtered_trail_pool(
+		self, world_pos, _ground_y, COBRA_TRAIL_RADIUS, COBRA_TRAIL_DURATION, _active_pools, cap
 	)
 
 
 func _spawn_venom_shot() -> void:
 	var cap := int(VENOM_POOL_CAP_BY_PHASE[mini(phase_index, 2)])
-	(
-		COMBAT_VFX
-		. spawn_venom_shot_for_boss(
-			self,
-			target,
-			_visual_bridge.get_mouth_world_position(),
-			_ground_y,
-			_active_projectiles,
-			_active_pools,
-			cap,
-		)
+	COMBAT_VFX.spawn_venom_shot_for_boss(
+		self, target, _visual_bridge.get_mouth_world_position(), _ground_y,
+		_active_projectiles, _active_pools, cap
 	)
 
 
@@ -963,28 +947,14 @@ func _move_planar(planar_velocity: Vector3, delta: float) -> void:
 
 
 func _cleanup_active_hazards(include_pools: bool) -> void:
-	(
-		COMBAT_VFX
-		. cleanup_boss_hazards(
-			include_pools,
-			_active_bolts,
-			_active_rings,
-			_active_waves,
-			_active_projectiles,
-			_active_pools,
-			_active_decoys,
-		)
+	COMBAT_VFX.cleanup_boss_hazards(
+		include_pools, _active_bolts, _active_rings, _active_waves,
+		_active_projectiles, _active_pools, _active_decoys
 	)
 
 
 func _skill_val(kind: int, prop: StringName, fallback: Variant) -> Variant:
-	if boss_data != null and not boss_data.phases.is_empty():
-		var p := clampi(phase_index, 0, boss_data.phases.size() - 1)
-		for base_skill: BossSkillData in boss_data.phases[p].skills:
-			var skill := base_skill as SeraphinaSkillData
-			if skill != null and int(skill.kind) == kind:
-				return skill.get(prop)
-	return fallback
+	return AI_CLASS.skill_value(boss_data, phase_index, kind, prop, fallback)
 
 
 func _state_progress() -> float:
@@ -1009,9 +979,7 @@ func _flat_distance_to_target() -> float:
 
 
 func _get_skill_interval() -> float:
-	if boss_data != null and phase_index >= 0 and phase_index < boss_data.phases.size():
-		return boss_data.phases[phase_index].skill_interval
-	return 1.25
+	return AI_CLASS.skill_interval(boss_data, phase_index, 1.25)
 
 
 func _warning_color() -> Color:

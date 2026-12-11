@@ -18,10 +18,9 @@ enum TailMode {
 	RING_ENCIRCLE,
 }
 
-const BODY_SHADER := preload("res://gameplay/bosses/seraphina/seraphina_body_scale.gdshader")
-const OUTLINE_SHADER := preload("res://gameplay/bosses/seraphina/seraphina_tail_outline.gdshader")
 const TAIL_MESH := preload("res://gameplay/bosses/seraphina/seraphina_tail_mesh.gd")
 const TAIL_CURVE := preload("res://gameplay/bosses/seraphina/seraphina_tail_curve.gd")
+const TAIL_COLLIDERS := preload("res://gameplay/bosses/seraphina/seraphina_tail_colliders.gd")
 const RING_BODY := preload("res://gameplay/bosses/seraphina/seraphina_ring_body.gd")
 const TAIL_SPACING := preload("res://gameplay/bosses/seraphina/seraphina_tail_spacing.gd")
 const TAIL_CROSSING := preload("res://gameplay/bosses/seraphina/seraphina_tail_crossing.gd")
@@ -36,7 +35,6 @@ const TAIL_DEBUG := preload("res://gameplay/bosses/seraphina/seraphina_tail_debu
 const DEVELOPMENT_TOOLS := preload("res://core/debug/development_tools.gd")
 const TAIL_OUTLINE_MARGIN_METERS := 0.12
 const TAIL_FACING_TURN_RATE := 5.0
-const NECK_BASE_JOINT_INDEX := 16
 const SLITHER_HEAD_OVERPASS_MAX_METERS := 0.5
 const SLITHER_FRONT_ALIGN_SPEED_METERS_PER_SECOND := 2.5
 
@@ -60,11 +58,6 @@ const SPRING_COIL_STACK_LIFT_METERS := 0.42
 const SPRING_COIL_READY_DISTANCE_METERS := 0.55
 const SPRING_COIL_READY_MAX_STRETCH_RATIO := 1.25
 const SPRING_COIL_JOINT_SPEED_METERS_PER_SECOND := 4.0
-const LANDING_WIDE_RADIUS_METERS := 1.85
-const LANDING_WIDE_RING_GAP_METERS := 1.85
-const LANDING_TURN_RADIUS_METERS := 1.60
-const LANDING_TURN_YAW_RADIANS := PI * 0.35
-const LANDING_VARIANT_COUNT := 3
 
 const THRONE_MIN_RADIUS := 1.45
 const THRONE_RING_GAP_METERS := 1.65
@@ -104,9 +97,6 @@ const WHIP_REACH_WAVE_CYCLES := 0.7
 
 const COLLIDER_START_INDEX := 0
 const COLLIDER_STEP := 4
-const COLLIDER_EXTRA_RADIUS_METERS := 0.10
-const COLLIDER_CENTER_HEIGHT_METERS := 0.55
-const COLLIDER_MAX_LIFT := 1.85
 
 var _body_mesh: ArrayMesh
 var _body_material: ShaderMaterial
@@ -139,9 +129,6 @@ var _cobra_arc_radius: float = COBRA_SLAM_ARC_RADIUS
 var _spring_launch_pos: Vector3 = Vector3.ZERO
 var _spring_target_pos: Vector3 = Vector3.ZERO
 var _spring_takeoff_points: PackedVector3Array = PackedVector3Array()
-var _spring_landing_points: PackedVector3Array = PackedVector3Array()
-var _spring_landing_yaw: float = 0.0
-var _spring_landing_variant: int = -1
 var _spring_coil_targets: PackedVector3Array = PackedVector3Array()
 var _spring_coil_yaw: float = 0.0
 var _spring_low_coil: bool = false
@@ -209,14 +196,6 @@ func set_hit_flash(strength: float) -> void:
 func set_colliders_enabled(enabled: bool) -> void:
 	_colliders_enabled = enabled
 	_sync_colliders()
-
-
-func get_active_tail_collider_count() -> int:
-	var count := 0
-	for shape: CollisionShape3D in _collider_shapes:
-		if is_instance_valid(shape) and not shape.disabled:
-			count += 1
-	return count
 
 
 func get_segment_world_positions() -> PackedVector3Array:
@@ -290,55 +269,6 @@ func is_head_visible() -> bool:
 
 func get_head_world_position() -> Vector3:
 	return _anchor_pos if _world_points.is_empty() else _world_points[0]
-
-
-func get_front_axis() -> Vector3:
-	if _world_points.size() <= TAIL_SPACING.FRONT_STRAIGHT_JOINTS:
-		return Vector3.UP
-	var axis := _world_points[0] - _world_points[TAIL_SPACING.FRONT_STRAIGHT_JOINTS]
-	return Vector3.UP if axis.is_zero_approx() else axis.normalized()
-
-
-func get_neck_base_world_position() -> Vector3:
-	if _world_points.is_empty():
-		return _anchor_pos
-	return _world_points[mini(NECK_BASE_JOINT_INDEX, _world_points.size() - 1)]
-
-
-func get_total_curve_length() -> float:
-	if _world_points.size() < 2:
-		return 0.0
-	var total := 0.0
-	for i: int in range(_world_points.size() - 1):
-		var a := _world_points[i]
-		var b := _world_points[i + 1]
-		total += Vector2(b.x - a.x, b.z - a.z).length()
-	return total
-
-
-func get_tail_tip_height() -> float:
-	if _world_points.is_empty():
-		return 0.0
-	var max_lift := 0.0
-	for i: int in range(_world_points.size()):
-		max_lift = maxf(max_lift, _world_points[i].y - _anchor_ground_y)
-	return max_lift
-
-
-func get_coil_angular_sweep() -> float:
-	if _world_points.size() < 4:
-		return 0.0
-	var sweep := 0.0
-	var prev_ang := atan2(_world_points[1].x - _anchor_pos.x, _world_points[1].z - _anchor_pos.z)
-	for i: int in range(2, _world_points.size()):
-		var dx := _world_points[i].x - _anchor_pos.x
-		var dz := _world_points[i].z - _anchor_pos.z
-		if dx * dx + dz * dz < 0.01:
-			continue
-		var ang := atan2(dx, dz)
-		sweep += absf(wrapf(ang - prev_ang, -PI, PI))
-		prev_ang = ang
-	return sweep
 
 
 func seed_perimeter_trail(anchor_pos: Vector3, orbit_sign: float) -> void:
@@ -434,19 +364,11 @@ func set_tail_lash_pose(
 		_mode = TailMode.SLITHER
 
 
-func set_whip_override(
-	active: bool, origin: Vector3, angle_rad: float, reach_meters: float
-) -> void:
-	var dir := Vector3(sin(angle_rad), 0.0, cos(angle_rad))
-	set_tail_lash_pose(active, origin, dir, reach_meters, _whip_side_sign, true, 1.0)
-
-
 func reset_chain(anchor_pos: Vector3, facing_dir: Vector3) -> void:
 	_front_elastic.reset()
 	_pose_transition.reset()
 	_crossing.reset()
 	_motion_coordinator.reset()
-	_spring_landing_variant = -1
 	_anchor_pos = anchor_pos
 	_anchor_ground_y = anchor_pos.y
 	if not facing_dir.is_zero_approx():
@@ -489,9 +411,6 @@ func update_chain(
 				_mode_progress = 1.0
 				_compute_spring_airborne_points(anchor_pos)
 				_mode_progress = landing_progress
-			_spring_landing_points = _world_points.duplicate()
-			_spring_landing_yaw = atan2(_facing_dir.x, _facing_dir.z)
-			_spring_landing_variant = (_spring_landing_variant + 1) % LANDING_VARIANT_COUNT
 		elif _mode == TailMode.WHIP_PILLAR_WINDUP:
 			_whip_start_points = _world_points.duplicate()
 		_prev_mode = _mode
@@ -508,7 +427,7 @@ func update_chain(
 		TailMode.SPRING_AIRBORNE:
 			_compute_spring_airborne_points(anchor_pos)
 		TailMode.SPRING_LAND_SLAM:
-			_compute_spring_land_points(anchor_pos)
+			pass
 		TailMode.RING_ENCIRCLE:
 			_world_points = _ring_body.advance(_world_points, anchor_pos, _mode_progress, delta)
 		TailMode.VENOM_REAR:
@@ -728,35 +647,6 @@ func _compute_spring_airborne_points(_flight_anchor: Vector3) -> void:
 		var ground_blend := smoothstep(SPRING_GLIDE_END, 1.0, flight)
 		var settle := lerpf(0.0, ground_y - start.y, ground_blend)
 		_world_points[i] = start + travel * glide + Vector3.UP * (height + settle)
-
-
-func _compute_spring_land_points(anchor_pos: Vector3) -> void:
-	var radius := SPRING_COIL_RADIUS_METERS
-	var ring_gap := THRONE_RING_GAP_METERS
-	var yaw := _spring_landing_yaw
-	var direction := 1.0
-	if _spring_landing_variant == 1:
-		radius = LANDING_WIDE_RADIUS_METERS
-		ring_gap = LANDING_WIDE_RING_GAP_METERS
-		direction = -1.0
-	elif _spring_landing_variant == 2:
-		radius = LANDING_TURN_RADIUS_METERS
-		yaw += LANDING_TURN_YAW_RADIANS
-	var coil := _build_open_coil_points(
-		anchor_pos, yaw, SEGMENT_COUNT, THRONE_STEP_METERS,
-		radius, ring_gap, SPRING_COIL_STACK_LIFT_METERS, direction,
-	)
-	var coil_shift := Vector3(anchor_pos.x - coil[0].x, 0.0, anchor_pos.z - coil[0].z)
-	for i: int in range(coil.size()):
-		coil[i] += coil_shift
-	var eased_drop := smoothstep(0.0, 1.0, _mode_progress)
-	for i: int in range(SEGMENT_COUNT):
-		var frac := float(i) / float(SEGMENT_COUNT - 1)
-		var landing_start := (
-			_spring_landing_points[i] if i < _spring_landing_points.size() else _world_points[i]
-		)
-		var air_arc := sin(eased_drop * PI) * 0.35 * sin(frac * PI)
-		_world_points[i] = landing_start.lerp(coil[i], eased_drop) + Vector3.UP * air_arc
 
 
 func _compute_whip_windup_points() -> void:
@@ -1010,46 +900,13 @@ func _solve_distance_chain(
 
 
 func _build_open_coil_points(
-	center: Vector3,
-	base_yaw: float,
-	count: int,
-	step_meters: float,
-	min_r: float,
-	ring_gap_meters: float,
-	stack_lift: float,
-	direction_sign: float = 1.0,
-	seg_offset: int = 0,
+	center: Vector3, base_yaw: float, count: int, step_meters: float, min_r: float,
+	ring_gap_meters: float, stack_lift: float, direction_sign: float = 1.0, seg_offset: int = 0,
 ) -> PackedVector3Array:
-	var sparse_count := ceili(float(count + 1) * 0.5)
-	var sparse_points := PackedVector3Array()
-	sparse_points.resize(sparse_count)
-	var b := ring_gap_meters / TAU
-	var theta := 0.0
-	var denom := float(maxi(sparse_count - 1, 1))
-	for k: int in range(sparse_count):
-		var t := float(k) / denom
-		var lift := stack_lift * (1.0 - clampf(t * 2.0, 0.0, 1.0))
-		var min_y := _segment_min_center_y(
-			clampi(seg_offset + k * 2, 0, SEGMENT_COUNT - 1), center.y
-		)
-		if seg_offset == 0 and k == 0:
-			sparse_points[k] = Vector3(
-				center.x + sin(base_yaw) * 0.25, min_y + lift, center.z + cos(base_yaw) * 0.25
-			)
-		elif seg_offset == 0 and k == 1:
-			var ang1 := base_yaw + 0.68 * direction_sign
-			sparse_points[k] = Vector3(
-				center.x + sin(ang1) * 0.85, min_y + lift, center.z + cos(ang1) * 0.85
-			)
-			theta = 0.95
-		else:
-			var r := min_r + b * (theta - (0.95 if seg_offset == 0 else 0.0))
-			var ang := base_yaw + theta * direction_sign
-			sparse_points[k] = Vector3(
-				center.x + sin(ang) * r, min_y + lift, center.z + cos(ang) * r
-			)
-			theta += step_meters / maxf(r, min_r)
-	return TAIL_CURVE.sample_path(sparse_points, count, SEGMENT_SPACING_METERS)
+	return TAIL_CURVE.build_open_coil_points(
+		center, base_yaw, count, step_meters, min_r, ring_gap_meters, stack_lift,
+		direction_sign, seg_offset, SEGMENT_COUNT, SEGMENT_SPACING_METERS, _segment_min_center_y
+	)
 
 
 func _build_chain_visuals() -> void:
@@ -1057,7 +914,7 @@ func _build_chain_visuals() -> void:
 	_head_marker.name = "TailSeg00"
 	add_child(_head_marker)
 
-	_body_material = _create_body_material()
+	_body_material = TAIL_MESH.create_material(_vein_strength, _vein_color, _vein_pulse_speed)
 	_body_mesh = ArrayMesh.new()
 	var mesh_instance := MeshInstance3D.new()
 	mesh_instance.name = "TailBodyMesh"
@@ -1071,46 +928,14 @@ func _build_chain_visuals() -> void:
 	_collider_shapes.clear()
 	if not Engine.is_editor_hint():
 		for i: int in range(COLLIDER_START_INDEX, SEGMENT_COUNT, COLLIDER_STEP):
-			_create_segment_collider(i)
-
-
-func _create_body_material() -> ShaderMaterial:
-	var mat := ShaderMaterial.new()
-	mat.shader = BODY_SHADER
-	var outline := ShaderMaterial.new()
-	outline.shader = OUTLINE_SHADER
-	mat.next_pass = outline
-	mat.set_shader_parameter(&"phase_glow_strength", _vein_strength)
-	mat.set_shader_parameter(&"vein_color", _vein_color)
-	mat.set_shader_parameter(&"pulse_speed", _vein_pulse_speed)
-	return mat
-
-
-func _create_segment_collider(seg_idx: int) -> void:
-	var body := AnimatableBody3D.new()
-	body.name = "TailCollider%03d" % seg_idx
-	body.sync_to_physics = false
-	body.collision_layer = CombatLayers.ENEMY_BODY
-	body.collision_mask = 0
-	var shape := CollisionShape3D.new()
-	var cap := CapsuleShape3D.new()
-	var seg_scale := _scale_for_index(seg_idx)
-	cap.radius = BEAD_BASE_DIAMETER_METERS * 0.5 * seg_scale + COLLIDER_EXTRA_RADIUS_METERS
-	cap.height = SEGMENT_SPACING_METERS * COLLIDER_STEP + cap.radius * 2.0
-	shape.shape = cap
-	shape.rotation_degrees = Vector3(0.0, 0.0, 90.0)
-	body.add_child(shape)
-	add_child(body)
-	_collider_bodies.append(body)
-	_collider_shapes.append(shape)
+			TAIL_COLLIDERS.create(
+				self, i, BEAD_BASE_DIAMETER_METERS * 0.5 * _scale_for_index(i),
+				SEGMENT_SPACING_METERS, COLLIDER_STEP, _collider_bodies, _collider_shapes
+			)
 
 
 func _scale_for_index(idx: int) -> float:
-	var frac := float(idx) / float(SEGMENT_COUNT - 1)
-	if frac < TAIL_TAPER_START_FRACTION:
-		return lerpf(1.10, 0.90, frac / TAIL_TAPER_START_FRACTION)
-	var taper := (frac - TAIL_TAPER_START_FRACTION) / (1.0 - TAIL_TAPER_START_FRACTION)
-	return lerpf(0.90, TAIL_TIP_SCALE, taper)
+	return TAIL_CURVE.segment_scale(idx, SEGMENT_COUNT, TAIL_TAPER_START_FRACTION, TAIL_TIP_SCALE)
 
 
 func _segment_min_center_y(idx: int, ground_y: float) -> float:
@@ -1139,9 +964,11 @@ func _apply_transforms(submerge_ratio: float = 0.0) -> void:
 			_world_points, radii, _anchor_ground_y, _facing_dir, landing_progress
 		)
 		_world_points = _front_elastic.apply(_world_points, radii, _anchor_ground_y, _last_delta)
-	if _mode != TailMode.SLITHER and _mode != TailMode.RING_ENCIRCLE:
+	if _mode not in [TailMode.SLITHER, TailMode.RING_ENCIRCLE, TailMode.SPRING_LAND_SLAM]:
 		_world_points = TAIL_BEND.relax(_world_points, radii, _anchor_ground_y, _last_delta)
-	var separate_crossings := _mode != TailMode.SPRING_AIRBORNE and _mode != TailMode.SLITHER
+	var separate_crossings := _mode not in [
+		TailMode.SPRING_AIRBORNE, TailMode.SPRING_LAND_SLAM, TailMode.SLITHER,
+	]
 	_display_points = _crossing.apply(
 		_world_points, radii, _anchor_ground_y, _last_delta, separate_crossings
 	)
@@ -1164,28 +991,9 @@ func _apply_transforms(submerge_ratio: float = 0.0) -> void:
 
 
 func _sync_colliders() -> void:
-	var airborne := _mode == TailMode.SPRING_AIRBORNE
 	var points := _display_points if _display_points.size() == _world_points.size() else _world_points
-	for c_idx: int in range(_collider_bodies.size()):
-		var seg_idx := COLLIDER_START_INDEX + c_idx * COLLIDER_STEP
-		var body := _collider_bodies[c_idx]
-		var shape := _collider_shapes[c_idx]
-		if not is_instance_valid(body) or not is_instance_valid(shape):
-			continue
-		var pos := points[seg_idx]
-		var min_y := _segment_min_center_y(seg_idx, _anchor_ground_y)
-		var on_ground := (not airborne) and pos.y <= min_y + COLLIDER_MAX_LIFT
-		shape.disabled = (not _colliders_enabled) or (not on_ground)
-		if shape.disabled:
-			continue
-		var tangent := points[seg_idx - 1] - pos if seg_idx > 0 else _facing_dir
-		tangent.y = 0.0
-		if tangent.length_squared() < 0.001:
-			tangent = _facing_dir
-		body.global_position = Vector3(
-			pos.x, _anchor_ground_y + COLLIDER_CENTER_HEIGHT_METERS, pos.z
-		)
-		body.global_basis = (
-			Basis(tangent.normalized(), Vector3.UP, tangent.normalized().cross(Vector3.UP))
-			.orthonormalized()
+	TAIL_COLLIDERS.sync(
+		_collider_bodies, _collider_shapes, points, _anchor_ground_y, _facing_dir,
+		_colliders_enabled, _mode == TailMode.SPRING_AIRBORNE, COLLIDER_START_INDEX,
+		COLLIDER_STEP, _segment_min_center_y
 		)

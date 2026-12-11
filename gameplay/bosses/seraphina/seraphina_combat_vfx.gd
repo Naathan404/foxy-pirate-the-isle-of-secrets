@@ -85,6 +85,16 @@ static func spawn_shed_decoy(
 	return decoy
 
 
+static func spawn_filtered_trail_pool(
+	owner: Node3D, world_pos: Vector3, ground_y: float, radius: float, duration: float,
+	active_pools: Array[VenomAcidPool], cap: int
+) -> void:
+	var safe_pos := SeraphinaLocomotion.filter_landing_spot(owner, world_pos, ground_y)
+	spawn_acid_trail_pool(
+		owner.get_parent(), owner, safe_pos, ground_y, radius, duration, active_pools, cap
+	)
+
+
 static func spawn_acid_trail_pool(
 	parent: Node,
 	owner: Node,

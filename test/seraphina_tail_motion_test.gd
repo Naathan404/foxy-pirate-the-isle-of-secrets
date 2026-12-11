@@ -64,16 +64,31 @@ func _run() -> void:
 			break
 	_check(spring_ready, "spring preparation should finish with body support")
 	_check_chain(tail, "spring preparation")
-	tail.set_spring_leap_anchors(anchor, anchor + Vector3(0.0, 0.0, 3.0))
+	var landing_target := anchor + Vector3(0.0, 0.0, 3.0)
+	tail.set_spring_leap_anchors(anchor, landing_target)
 	for i: int in range(61):
 		tail.set_mode(CHAIN.TailMode.SPRING_AIRBORNE, heading, float(i) / 60.0)
 		tail.update_chain(anchor, Vector3.ZERO, 0.0, STEP_SECONDS)
+	anchor = landing_target
+	var landing_start := PackedVector3Array()
 	for i: int in range(61):
 		tail.set_mode(CHAIN.TailMode.SPRING_LAND_SLAM, heading, float(i) / 60.0)
 		tail.update_chain(anchor, Vector3.ZERO, 0.0, STEP_SECONDS)
+		if i == 0:
+			landing_start = tail.get_segment_world_positions()
+			_check(
+				Vector2(landing_start[0].x - anchor.x, landing_start[0].z - anchor.z).length() < 0.001,
+				"the head should reach the warned landing point"
+			)
 		if i % 15 == 0:
 			_check_chain(tail, "landing transition %d" % i)
 	_check_chain(tail, "landing")
+	var landing_end := tail.get_segment_world_positions()
+	for i: int in range(landing_start.size()):
+		_check(
+			landing_start[i].distance_to(landing_end[i]) < 0.001,
+			"landing should preserve the shape reached in flight"
+		)
 	for i: int in range(240):
 		var angle := float(i) * 0.012
 		var desired := Vector3(cos(angle), 0.0, sin(angle)) * 4.0
@@ -86,15 +101,6 @@ func _run() -> void:
 		if i % 30 == 0:
 			_check_chain(tail, "uncoiling transition %d" % i)
 	_check_chain(tail, "return to patrol")
-	var landing_samples: Array[Vector3] = []
-	for variant: int in range(3):
-		tail.set_mode(CHAIN.TailMode.SPRING_AIRBORNE, heading, 1.0)
-		tail.update_chain(anchor, Vector3.ZERO, 0.0, STEP_SECONDS)
-		tail.set_mode(CHAIN.TailMode.SPRING_LAND_SLAM, heading, 1.0)
-		tail.update_chain(anchor, Vector3.ZERO, 0.0, STEP_SECONDS)
-		landing_samples.append(tail.get_segment_world_positions()[100])
-	_check(landing_samples[0].distance_to(landing_samples[1]) > 0.25, "landing variants should differ")
-	_check(landing_samples[1].distance_to(landing_samples[2]) > 0.25, "third landing should differ")
 	tail.free()
 	for failure: String in _failures:
 		push_error(failure)
