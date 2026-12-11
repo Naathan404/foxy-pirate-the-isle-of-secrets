@@ -70,10 +70,6 @@ autowrap_mode = 3
 unique_name_in_owner = true
 theme_override_constants/separation = 3
 
-[node name="Destinations" type="OptionButton" parent="Root/Center/Content/Body/Ledger"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(250, 45)
-
 [node name="Buttons" type="HBoxContainer" parent="Root/Center/Content"]
 alignment = 1
 theme_override_constants/separation = 32
@@ -91,6 +87,6 @@ text = "Repair"
 
 [node name="Travel" type="Button" parent="Root/Center/Content/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(150, 48)
+custom_minimum_size = Vector2(320, 48)
 theme_type_variation = &"ActionButton"
 text = "Travel"

@@ -161,6 +161,11 @@ func _physics_process(delta: float) -> void:
 		)
 
 
+## Hidden enemies can suppress their health strip without changing its hit/fade timer.
+func can_show_health_bar() -> bool:
+	return not dead
+
+
 func can_leave_water_steps() -> bool:
 	return not dead and is_on_floor()
 

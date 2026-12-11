@@ -46,12 +46,19 @@ Bảng nhiệm vụ giữ nguyên lựa chọn và tiến độ hiện có. Lưu
 
 | Công trình | Sau khi sửa |
 | --- | --- |
+| Trụ lửa, cỏ, gió | Mở cổng Bắc đến Lava, Tây đến Swamp, Nam đến Ice ngay trong Hub. Mỗi vùng có một phòng checkpoint, lửa trại và lối về. |
+| Trụ nước (Tide Pillar) | Đổ nát khi New Game; sửa bằng 3 Pebble, 5 Fiber, 3 Wood Log để mở Tide Gate trên tuyến Đông vào Coral Valley. Pico dạy sửa trụ này trong phần mở đầu; nguyên liệu lấy ở Castaway Grove. Save cũ (v3 trở về trước) được tính là đã sửa. Pearl Gate trong Coral giữ điều kiện tiến trình riêng. |
+| Nhà rèn | Craft giảm 10%; Forge dùng giá cấp 2: 15 vàng + 2 nguyên liệu cùng loại do game roll ngẫu nhiên. |
+| Lều Silas | Giá mua mỗi sản phẩm giảm 10%, gồm cả hàng rút lại trong cùng lần ghé. Giá bán cho Silas giữ theo catalog. |
+| Tele Hub | Giá 200 vàng. Chọn một checkpoint đã sửa để đến cạnh điểm tele đó. |
+| Tele checkpoint | Mỗi điểm sửa riêng; đi đến các trụ đã sửa và khám phá. Coral có hai điểm tại Ngã Tư Lửa Trại (`room_05`) và Trại Cuối Bờ (`room_07`). |
+| Bảng nhiệm vụ | Sửa bằng 100 vàng và 5 Cursed Stone để mở tám nhiệm vụ lặp. |
 | Trụ lửa, cỏ, gió | Mở cổng Bắc đến Lava, Tây đến Swamp, Nam đến Ice ngay trong Hub. Giá tăng dần theo số vùng đã mở (`map_chain`): mỗi lần 5 Cursed Stone cố định, cộng nguyên liệu của Coral và của mọi vùng đã mở (`map_materials`). Vàng: vùng thứ nhất 50, thứ hai 75, thứ ba 100. Misty Swamp (`opens_first`) luôn là vùng mở đầu tiên: trụ cỏ luôn giá lần 1, hai trụ kia luôn tính như Swamp đã mở. Nguyên liệu còn thiếu trong game đang thay tạm: Quặng sắt = Hard Stone, Rêu mộ = Snow Ghost Cloak, Nhựa cây = Venom Vine, Cỏ dại = Misty Swamp Weed. Mỗi vùng có một phòng checkpoint, lửa trại và lối về. |
 | Trụ nước (Tide Pillar) | Đổ nát khi New Game; sửa bằng 3 Pebble, 5 Fiber, 3 Wood Log để mở Tide Gate trên tuyến Đông vào Coral Valley. Pico dạy sửa trụ này trong phần mở đầu; nguyên liệu lấy ở Castaway Grove. Save cũ (v3 trở về trước) được tính là đã sửa. Pearl Gate trong Coral giữ điều kiện tiến trình riêng. |
 | Nhà rèn | Sửa bằng 50 vàng, 5 Coconut, 3 Pebble, 5 Coral, 5 Wood Log, 5 Fiber, 5 Cursed Stone (tầng 1 theo bảng GDD). Hiệu ứng vẫn là bản cũ: craft giảm 10%, Forge dùng giá cấp 2 (15 vàng + 2 nguyên liệu); chưa tách hai tầng. |
 | Lều Silas | Sửa bằng 150 vàng, không tốn nguyên liệu. Giá mua mỗi sản phẩm giảm 10%, gồm cả hàng rút lại trong cùng lần ghé. Giá bán cho Silas giữ theo catalog. Điều kiện "chỉ mở sau map 2" của GDD chưa làm. |
 | Tele Hub | Giá 50 vàng. Chọn một checkpoint đã sửa để đến cạnh điểm tele đó. |
-| Tele checkpoint | Mỗi điểm sửa riêng. Dùng được chiều về Hub ngay cả khi chưa xây tele ở Hub. Coral có hai điểm tại Ngã Tư Lửa Trại (`room_05`) và Trại Cuối Bờ (`room_07`), mỗi điểm sửa bằng 10 Wood Log, 20 Fiber, 5 Cursed Stone. |
+| Tele checkpoint | Mỗi điểm sửa riêng; đi đến các trụ đã sửa và khám phá. Coral có hai điểm tại Ngã Tư Lửa Trại (`room_05`) và Trại Cuối Bờ (`room_07`), mỗi điểm sửa bằng 10 Wood Log, 20 Fiber, 5 Cursed Stone. |
 | Bảng nhiệm vụ | Sửa bằng 75 vàng và 5 Cursed Stone để mở tám nhiệm vụ lặp. |
 | Lửa trại | Có sẵn, dùng luồng Rest, hồi sinh và Save hiện hành. |
 
@@ -173,10 +180,16 @@ Lửa trại thưởng ở `room_28` và `room_08` tiếp tục phục vụ ngh�
 Cờ sửa của các bệ đã dời trong save cũ có thể vẫn còn trong dữ liệu.
 Trại Cuối Bờ có ID và tiến độ sửa riêng.
 
-Tương tác với bệ đã sửa, chọn đích và bấm **Travel**. Hub chỉ liệt kê các bệ
-checkpoint đã sửa. Bệ checkpoint cho quay về Hub kể cả khi bệ ở Hub còn đổ nát.
+Nhấn Space tại bệ đã sửa để mở thẳng bản đồ; nhấn Space lần nữa để đóng. Chọn đảo
+và điểm đến bằng các điều khiển trên bản đồ. Mỗi bệ có thể đi đến mọi
+bệ khác đã sửa, trong phòng đã khám phá và có điểm đáp hợp lệ, kể cả trên cùng đảo.
+Bệ Hub cũng phải được sửa trước khi chọn làm đích.
 Dịch chuyển mang theo người chơi và tiến độ như chuyển phòng, còn điểm hồi sinh
 vẫn theo lửa trại đã nghỉ gần nhất.
+
+Danh sách bệ dùng chung nằm trong `WAYSTONES` của `building_site.gd`; khi thêm bệ,
+thêm `BuildingDefinition` vào danh sách này và đặt đúng scene đến, cờ sửa và bệ đáp.
+Không cần khai báo tuyến cho từng scene. Bệ trong cùng phòng hiện tại không được chọn.
 
 `BuildingSite` dùng `SceneChangeTrigger` làm mốc đến cạnh công trình.
 `GameManager.travel_by_waystone()` kiểm tra mốc duy nhất trong phòng đích an toàn,

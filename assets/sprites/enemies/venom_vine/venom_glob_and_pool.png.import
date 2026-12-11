@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/venom_glob_and_pool.png-9f717243bc65989f9c7b0
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

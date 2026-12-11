@@ -9,14 +9,12 @@
 [ext_resource type="PackedScene" uid="uid://cmp8k4pnenasl" path="res://world/biomes/coral_valley/objects/beach_palm_02.tscn" id="beach_palm_02"]
 [ext_resource type="PackedScene" uid="uid://dlo41ppcw1e4o" path="res://world/biomes/coral_valley/objects/beach_palm_03.tscn" id="beach_palm_03"]
 [ext_resource type="PackedScene" uid="uid://bjql7gq54456c" path="res://world/gimmick/raid/raid_boulder_gate.tscn" id="boulder_gate"]
-[ext_resource type="Script" uid="uid://m5exxsub7qum" path="res://gameplay/buildings/building_definition.gd" id="building_type"]
 [ext_resource type="PackedScene" uid="uid://bw3d3kbijk4sj" path="res://world/biomes/coral_valley/objects/campfire.tscn" id="campfire"]
 [ext_resource type="PackedScene" path="res://world/effects/campfire_embers.tscn" id="campfire_embers"]
 [ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]
 [ext_resource type="Resource" path="res://data/buildings/coral_crossroads_waystone.tres" id="coral_crossroads_waystone"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/beach_coral_gum_pastel.tscn" id="coral_gum_pastel"]
 [ext_resource type="Shader" uid="uid://xgawwnrr4b35" path="res://world/biomes/coral_valley/effects/coral_grade.gdshader" id="grade_shader"]
-[ext_resource type="Resource" path="res://data/buildings/hub_waystone.tres" id="hub_waystone"]
 [ext_resource type="Shader" uid="uid://btxo4dd57xuff" path="res://world/biomes/coral_valley/ground/coral_lagoon.gdshader" id="lagoon_shader"]
 [ext_resource type="Script" uid="uid://8qmlqprmf5fg" path="res://world/biomes/coral_valley/objects/random_props.gd" id="random_props"]
 [ext_resource type="Shader" uid="uid://corjgk1dfjdvh" path="res://world/biomes/coral_valley/ground/coral_sand_ground.gdshader" id="sand_shader"]
@@ -357,8 +355,6 @@ definition = ExtResource("coral_crossroads_waystone")
 artwork = ExtResource("art_waystone")
 height_meters = 2.8
 footprint_meters = Vector2(2.8, 1.5)
-destinations = Array[ExtResource("building_type")]([ExtResource("hub_waystone")])
-return_to_hub = true
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

@@ -1,14 +1,13 @@
-[gd_resource type="Resource" script_class="MonsterNote" format=3]
+[gd_resource type="Resource" script_class="MonsterNote" format=3 uid="uid://ijadlm78q3yr"]
 
-[ext_resource type="Script" path="res://data/notes/monster_note.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/items/Diary_Pico.png" id="portrait_tex"]
+[ext_resource type="Texture2D" uid="uid://ddrgys8dqmuib" path="res://assets/sprites/items/Diary_Pico.png" id="portrait_tex"]
+[ext_resource type="Script" uid="uid://bpof457qldrr3" path="res://data/notes/monster_note.gd" id="script"]
 
 [resource]
 script = ExtResource("script")
 note_id = &"pico_captain_log"
 display_name = "NPC_NOTE_PICO_CAPTAIN_LOG_TITLE"
-unlocked = false
 layout = 2
 portrait = ExtResource("portrait_tex")
-unlock_flag = &"pico_p06_heard"
 description = "NPC_NOTE_PICO_CAPTAIN_LOG_BODY"
+unlock_flag = &"pico_p06_heard"

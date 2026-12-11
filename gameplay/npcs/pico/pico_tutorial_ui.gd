@@ -9,6 +9,8 @@ const TYPING_SOUND := preload("res://gameplay/ui/dialogue_typing_sound.gd")
 const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
 const UI_FONTS := preload("res://ui/shared/ui_fonts.gd")
 const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
+const OBJECTIVE_FEEDBACK := preload("res://gameplay/quests/quest_hud_feedback.gd")
+const OBJECTIVE_FEEDBACK_SECONDS := 3.0
 const TRACKER_MARGIN_PIXELS := Vector2(18.0, 12.0)
 const CONTINUE_ICON_SIZE_PIXELS := Vector2(104.0, 32.0)
 ## Match Pirate Dialogue's Dialogic textbox, including its overhanging nameplate.
@@ -30,10 +32,8 @@ const OBJECTIVE_FONT_SIZE := 17
 const REMINDER_FONT_SIZE := 15
 const OBJECTIVE_WIDTH_PIXELS := 250.0
 const OBJECTIVE_MARGIN_PIXELS := 20.0
-## A new objective shows its full instruction this long, then folds to title and progress.
-const OBJECTIVE_DETAIL_SECONDS := 7.0
 ## The tracker fades to this opacity while Foxy stands behind it on screen.
-const OBJECTIVE_COVERED_ALPHA := 0.3
+const OBJECTIVE_COVERED_ALPHA := 0.65
 const OBJECTIVE_FADE_PER_SECOND := 4.0
 ## Screen area above Foxy's feet that counts as her body when testing what the tracker covers.
 const WATCHED_HALF_EXTENTS_PIXELS := Vector2(40.0, 90.0)
@@ -71,7 +71,12 @@ var _objective: RichTextLabel
 var _objective_title := ""
 var _objective_detail := ""
 var _objective_progress := ""
-var _detail_seconds := 0.0
+var _objective_feedback: Label
+var _objective_feedback_text := ""
+var _objective_feedback_seconds := 0.0
+var _objective_pulse: Tween
+var _objective_pending_pulse := false
+var _objective_finished := false
 var _reminder: RichTextLabel
 var _eyes: ColorRect
 var _veil: ColorRect
@@ -114,21 +119,28 @@ func _notification(what: int) -> void:
 		return
 	_render_objective()
 	if talking:
+		var line_finished := _letters >= _body.get_total_character_count()
 		var text := _format_input_hints(_lines[_line_index])
 		_body.text = FLOATING_WAVE % text if _floating else text
 		_spoken_text = _body.get_parsed_text()
-		_body.visible_characters = int(_letters)
+		if line_finished:
+			_letters = _body.get_total_character_count()
+			_body.visible_characters = -1
+		else:
+			_body.visible_characters = int(_letters)
 
 
 func _process(delta: float) -> void:
 	_update_objective(delta)
 	if talking:
-		_letters += delta * TYPE_SPEED
-		_body.visible_characters = int(_letters)
-		if _speech_active:
+		var total_characters := _body.get_total_character_count()
+		if _letters < total_characters:
+			_letters = minf(_letters + delta * TYPE_SPEED, total_characters)
+			_body.visible_characters = int(_letters)
 			_typing_sound.reveal(_spoken_text, _body.visible_characters)
-		_set_speech_active(_letters < _body.get_total_character_count())
-		_continue_hint.visible = _letters >= _body.get_total_character_count()
+		var line_finished := _letters >= total_characters
+		_set_speech_active(not line_finished)
+		_continue_hint.visible = line_finished
 	elif _reminder_speech_seconds > 0.0:
 		_reminder_speech_seconds = maxf(0.0, _reminder_speech_seconds - delta)
 		_set_speech_active(_reminder_speech_seconds > 0.0)
@@ -164,6 +176,7 @@ func _input(event: InputEvent) -> void:
 	else:
 		_restrict_player(false)
 		talking = false
+		_typing_sound.stop()
 		_set_speech_active(false)
 		_dialogue.hide()
 		_floating_body.hide()
@@ -266,11 +279,15 @@ func say(lines: PackedStringArray, floating: bool = false, allow_movement: bool 
 	_show_line()
 
 
-## `progress` lines (counters) stay visible; `instruction` folds away after a few seconds.
-## Updating only the progress of the same objective does not unfold it again.
+## Title, instruction and `progress` (counters) all stay until the objective changes.
 func set_objective(title: String, instruction: String, progress: String = "") -> void:
-	if title != _objective_title or instruction != _objective_detail:
-		_detail_seconds = OBJECTIVE_DETAIL_SECONDS
+	var changed := title != _objective_title or instruction != _objective_detail
+	if changed:
+		var previous := _objective_title if not _objective_title.is_empty() else _objective_detail
+		_objective_finished = not previous.is_empty()
+		_objective_feedback_text = previous
+		_objective_feedback_seconds = OBJECTIVE_FEEDBACK_SECONDS
+		_objective_pending_pulse = true
 	_objective_title = title
 	_objective_detail = instruction
 	_objective_progress = progress
@@ -281,12 +298,16 @@ func set_objective(title: String, instruction: String, progress: String = "") ->
 		_set_speech_active(false)
 
 
+func get_objective_bounds() -> Rect2:
+	return _objective_panel.get_global_rect() if _objective_panel.visible else Rect2()
+
+
 func remind(text: String) -> void:
 	_reminder.text = "Pico: " + _format_input_hints(text)
 	_reminder_speech_seconds = _reminder.get_total_character_count() / TYPE_SPEED
 	_set_speech_active(not text.is_empty())
 	if not talking and not text.is_empty():
-		_audio.play_pico_line(self)
+		_audio.play_pico_reminder(self)
 
 
 ## Counter line for the tracker, ticked and green once `held` reaches `needed`.
@@ -300,26 +321,44 @@ func format_progress(label: String, held: int, needed: int) -> String:
 
 
 func _update_objective(delta: float) -> void:
-	if _detail_seconds > 0.0:
-		_detail_seconds = maxf(0.0, _detail_seconds - delta)
-		if is_zero_approx(_detail_seconds):
-			_render_objective()
 	var target_alpha := OBJECTIVE_COVERED_ALPHA if _is_watched_node_covered() else 1.0
 	_objective_panel.modulate.a = move_toward(
 		_objective_panel.modulate.a, target_alpha, OBJECTIVE_FADE_PER_SECOND * delta
 	)
+	var session := get_node("/root/GameManager")
+	if talking or session.state != session.State.PLAYING:
+		return
+	if _objective_pending_pulse and _objective_panel.visible:
+		_objective_pulse = OBJECTIVE_FEEDBACK.play(
+			_objective_panel, _objective_pulse, _objective_finished
+		)
+		_objective_pending_pulse = false
+	if _objective_feedback_seconds > 0.0:
+		_objective_feedback_seconds = maxf(0.0, _objective_feedback_seconds - delta)
+		if _objective_feedback_seconds == 0.0:
+			_render_objective()
 
 
 func _render_objective() -> void:
 	var lines := PackedStringArray()
 	if not _objective_title.is_empty():
 		lines.append("[color=#%s]%s[/color]" % [TITLE_COLOR, tr(_objective_title)])
-	if _detail_seconds > 0.0 and not _objective_detail.is_empty():
+	if not _objective_detail.is_empty():
 		lines.append(tr(_objective_detail))
 	if not _objective_progress.is_empty():
 		lines.append(tr(_objective_progress))
 	_objective.text = _format_input_hints("\n".join(lines))
-	_objective_panel.visible = not lines.is_empty()
+	_objective_feedback.visible = _objective_feedback_seconds > 0.0
+	_objective_feedback.add_theme_color_override(
+		"font_color", Color(DONE_COLOR if _objective_finished else TITLE_COLOR)
+	)
+	_objective_feedback.text = (
+		tr("HUD_OBJECTIVE_COMPLETE_FORMAT") % tr(_objective_feedback_text)
+		if _objective_finished
+		else tr("NEW OBJECTIVE")
+	)
+	_objective_panel.visible = not lines.is_empty() or _objective_feedback.visible
+	_objective_panel.reset_size()
 	if _objective_panel.visible:
 		add_to_group(OBJECTIVE_GROUP)
 	elif is_in_group(OBJECTIVE_GROUP):
@@ -343,13 +382,16 @@ func _is_watched_node_covered() -> bool:
 func _show_line() -> void:
 	_audio.stop_dialogue_cue(self)
 	_typing_sound.restart()
-	_speaker.text = "DIALOGUE_NAME_PICO" if _is_pico_line() else "DIALOGUE_NAME_FOXY"
+	var is_pico := _is_pico_line()
+	_speaker.text = "DIALOGUE_NAME_PICO" if is_pico else "DIALOGUE_NAME_FOXY"
 	var text := _format_input_hints(_lines[_line_index])
 	_body.text = FLOATING_WAVE % text if _floating else text
 	_spoken_text = _body.get_parsed_text()
 	_letters = 0.0
 	_body.visible_characters = 0
 	_continue_hint.hide()
+	if is_pico and not _spoken_text.strip_edges().is_empty():
+		_audio.play_pico_line(self)
 	_set_speech_active(true)
 
 
@@ -385,9 +427,20 @@ func _build_objective() -> void:
 	panel.visible = false
 	var column := VBoxContainer.new()
 	panel.add_child(column)
+	# Rich text recomputes its height after wrapping; shrink again once that settles.
+	column.minimum_size_changed.connect(panel.reset_size.call_deferred)
 	_objective = _rich_label(OBJECTIVE_FONT_SIZE)
 	column.add_child(_objective)
 	_objective.custom_minimum_size.x = OBJECTIVE_WIDTH_PIXELS
+	_objective_feedback = Label.new()
+	_objective_feedback.theme_type_variation = &"BodyLabel"
+	_objective_feedback.add_theme_font_size_override("font_size", REMINDER_FONT_SIZE)
+	_objective_feedback.add_theme_color_override("font_color", Color(DONE_COLOR))
+	_objective_feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_objective_feedback.custom_minimum_size.x = OBJECTIVE_WIDTH_PIXELS
+	_objective_feedback.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_objective_feedback.hide()
+	column.add_child(_objective_feedback)
 	_reminder = _rich_label(REMINDER_FONT_SIZE)
 	_reminder.modulate = Color("c59c87")
 	column.add_child(_reminder)

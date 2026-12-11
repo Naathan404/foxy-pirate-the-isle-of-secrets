@@ -156,9 +156,12 @@ func _test_thorny_snare_and_bramble_pod_split() -> void:
 			if is_instance_valid(test_pool._rising_sparks)
 			else null
 		)
+		var pool_color: Color = test_pool._ground_aura_material.get_shader_parameter(
+			&"mid_acid_color"
+		)
 		_check(
-			test_pool._puddle_material != null,
-			"Elite purple snare pool must apply ELITE_PUDDLE_SHADER to stand apart from normal acid"
+			pool_color.b > pool_color.g and pool_color.r > pool_color.g,
+			"Elite snare fluid must retain its purple palette with the shared firefly shader"
 		)
 		_check(
 			spark_quad != null and spark_quad.material is ShaderMaterial,

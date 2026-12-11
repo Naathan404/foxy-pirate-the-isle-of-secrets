@@ -9,7 +9,11 @@ const TUNNEL_TRAIL_SHEET := preload(
 	"res://assets/sprites/enemies/venom_vine/venom_vine_tunnel_trail.png"
 )
 
-const PARTICLE_CELL_SIZE := 256.0
+const PARTICLE_CELL_SIZE := 128.0
+const PARTICLE_PIXEL_SCALE := 2.0
+const ROOT_PIXEL_SCALE := 1.5
+const ROOT_BASE_OFFSET_PIXELS := 112.0
+const TUNNEL_PIXEL_SCALE := 1.5
 const MUZZLE_FLASH_DURATION := 0.18
 const MUZZLE_DROPLET_LIFETIME := 0.28
 const HIT_EFFECT_HEIGHT_METERS := 1.25
@@ -174,7 +178,7 @@ static func spawn_additive_atlas_burst(
 	var burst := Sprite3D.new()
 	burst.name = node_name
 	burst.texture = atlas
-	burst.pixel_size = pixel_size_value
+	burst.pixel_size = pixel_size_value * PARTICLE_PIXEL_SCALE
 	burst.billboard = (
 		BaseMaterial3D.BILLBOARD_ENABLED if billboard else BaseMaterial3D.BILLBOARD_DISABLED
 	)
@@ -248,7 +252,7 @@ static func spawn_burrow_pit(
 	pit.hframes = 4
 	pit.vframes = 1
 	pit.frame = 0
-	pit.pixel_size = clampf(diameter_meters / 330.0, 0.004, 0.012)
+	pit.pixel_size = clampf(diameter_meters / 330.0, 0.004, 0.012) * TUNNEL_PIXEL_SCALE
 	pit.rotation = Vector3(-PI * 0.5, 0.0, 0.0)
 	pit.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	pit.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -315,8 +319,8 @@ static func spawn_tunnel_tease_mound(
 	tease.hframes = 4
 	tease.vframes = 2
 	tease.frame = 4
-	tease.offset = Vector2(0.0, 146.0)
-	tease.pixel_size = float(config.get("pixel_size", 0.0056))
+	tease.offset = Vector2(0.0, ROOT_BASE_OFFSET_PIXELS)
+	tease.pixel_size = float(config.get("pixel_size", 0.0056)) * ROOT_PIXEL_SCALE
 	tease.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	tease.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	tease.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -354,9 +358,9 @@ static func spawn_tunnel_trail_dot(
 	dot.vframes = 1
 	dot.frame = 1
 	var width_meters := float(config.get("width", 0.56))
-	dot.pixel_size = clampf(width_meters / 210.0, 0.0018, 0.0042)
+	dot.pixel_size = clampf(width_meters / 210.0, 0.0018, 0.0042) * TUNNEL_PIXEL_SCALE
 	dot.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	dot.offset = Vector2(0.0, 128.0)
+	dot.offset = Vector2(0.0, ROOT_BASE_OFFSET_PIXELS)
 	dot.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	dot.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	dot.flip_h = randf() < 0.5
@@ -403,7 +407,7 @@ static func spawn_tunnel_track_scar(
 	scar.hframes = 4
 	scar.vframes = 1
 	scar.frame = 2 if randf() > 0.28 else 3
-	scar.pixel_size = clampf(width_meters / 320.0, 0.0035, 0.011)
+	scar.pixel_size = clampf(width_meters / 320.0, 0.0035, 0.011) * TUNNEL_PIXEL_SCALE
 	var flat_dir := Vector3(travel_dir.x, 0.0, travel_dir.z)
 	# Frame 2/3 nam ngang theo truc X cuc bo, xoay local +X trung voi huong bo ngam.
 	var yaw := atan2(-flat_dir.z, flat_dir.x) if not flat_dir.is_zero_approx() else 0.0

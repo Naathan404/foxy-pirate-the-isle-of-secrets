@@ -9,7 +9,6 @@
 [ext_resource type="Texture2D" uid="uid://cda6m0e7lldio" path="res://assets/sprites/buildings/water_pillar.png" id="art_water_pillar"]
 [ext_resource type="Texture2D" uid="uid://cqux7a42crr8" path="res://assets/sprites/buildings/waystone/checkpoint_waystone_v2.png" id="art_waystone"]
 [ext_resource type="Texture2D" uid="uid://48dwhg2hpcfe" path="res://assets/sprites/buildings/wind_pillar.png" id="art_wind_pillar"]
-[ext_resource type="Script" uid="uid://m5exxsub7qum" path="res://gameplay/buildings/building_definition.gd" id="building_type"]
 [ext_resource type="PackedScene" uid="uid://bw3d3kbijk4sj" path="res://world/biomes/coral_valley/objects/campfire.tscn" id="campfire"]
 [ext_resource type="PackedScene" path="res://world/effects/campfire_embers.tscn" id="campfire_embers"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/coastal_grass_large_01.tscn" id="coastal_grass_large_01"]
@@ -22,8 +21,6 @@
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/coastal_grass_small_03.tscn" id="coastal_grass_small_03"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/coastal_grass_tall_01.tscn" id="coastal_grass_tall_01"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/coastal_grass_tall_02.tscn" id="coastal_grass_tall_02"]
-[ext_resource type="Resource" path="res://data/buildings/coral_crossroads_waystone.tres" id="coral_crossroads_waystone"]
-[ext_resource type="Resource" path="res://data/buildings/coral_last_camp_waystone.tres" id="coral_last_camp_waystone"]
 [ext_resource type="Script" uid="uid://47sa3y17fv5i" path="res://gameplay/npcs/pico/pico_cove_guide.gd" id="cove_guide"]
 [ext_resource type="PackedScene" path="res://world/effects/cursed_wisps.tscn" id="cursed_wisps"]
 [ext_resource type="Script" uid="uid://bt1jpjinsi36l" path="res://world/biomes/coral_valley/boss_arena/boss_cutscene_stage.gd" id="cutscene_stage"]
@@ -35,6 +32,7 @@
 [ext_resource type="Resource" path="res://data/buildings/grass_pillar.tres" id="grass_pillar"]
 [ext_resource type="Material" uid="uid://b05eemsvxvbvq" path="res://world/biomes/hub/ground/hub_grass_terrain.tres" id="grass_terrain"]
 [ext_resource type="Script" uid="uid://b8i12m8j5dyxr" path="res://gameplay/npcs/pico/path_guide_arrow.gd" id="guide_arrow"]
+[ext_resource type="Script" uid="uid://dk37u38stsvxf" path="res://gameplay/save/campfire_beacon.gd" id="campfire_beacon"]
 [ext_resource type="PackedScene" uid="uid://bqdk2i44s10bf" path="res://world/biomes/hub/base_scenes/hub_room.tscn" id="hub_room"]
 [ext_resource type="Resource" path="res://data/buildings/hub_waystone.tres" id="hub_waystone"]
 [ext_resource type="PackedScene" uid="uid://beyw5jqr26w8v" path="res://world/biomes/coral_valley/objects/camp_lantern.tscn" id="lantern"]
@@ -42,7 +40,6 @@
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/pine_tree_asymmetric.tscn" id="pine_tree_asymmetric"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/pine_tree_tall.tscn" id="pine_tree_tall"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/pine_tree_wide.tscn" id="pine_tree_wide"]
-[ext_resource type="PackedScene" path="res://world/biomes/hub/objects/hub_landmark_placeholder.tscn" id="placeholder"]
 [ext_resource type="PackedScene" path="res://gameplay/quests/quest_board.tscn" id="quest_board"]
 [ext_resource type="Texture2D" uid="uid://cdi5dynta1ork" path="res://assets/sprites/biomes/hub/foliage/coastal_grass_large_01.png" id="rim_grass_large_01"]
 [ext_resource type="Texture2D" uid="uid://b25lyspfd4g5e" path="res://assets/sprites/biomes/hub/foliage/coastal_grass_large_02.png" id="rim_grass_large_02"]
@@ -61,6 +58,13 @@
 [ext_resource type="Resource" uid="uid://bvoqa3jh1wods" path="res://data/buildings/water_pillar.tres" id="water_pillar"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/hub_wayfinding_sign.tscn" id="wayfinding_sign"]
 [ext_resource type="Resource" path="res://data/buildings/wind_pillar.tres" id="wind_pillar"]
+
+[ext_resource type="Script" path="res://world/biomes/hub/objects/training_yard_intro.gd" id="training_yard_intro"]
+[ext_resource type="PackedScene" path="res://world/biomes/hub/objects/croak_hut.tscn" id="croak_hut"]
+[ext_resource type="PackedScene" path="res://gameplay/npcs/croak/madame_croak_npc.tscn" id="madame_croak_npc"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_training_yard"]
+size = Vector3(30, 6, 22)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_kxsbu"]
 render_priority = 0
@@ -127,6 +131,7 @@ size = Vector3(4, 3, 1)
 
 [node name="castaway_cove" unique_id=1002311401 instance=ExtResource("hub_room")]
 safe_room = true
+prewarm_whole_room = true
 destructible_drop_chance_cap = 0.03
 open_exits = 10
 right_destination_scene = "res://world/biomes/coral_valley/map/room_00.tscn"
@@ -244,6 +249,13 @@ trail_count = 12
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 10.042957, 0, 10.61519)
 ground_shadow = true
 
+[node name="CampfireBeacon" type="Node3D" parent="Plaza" node_paths=PackedStringArray("rest_point")]
+editor_description = "Points at the campfire during Pico's first rest lesson."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.042957, 0, 10.61519)
+script = ExtResource("campfire_beacon")
+rest_point = NodePath("../Campfire/RestPoint")
+seen_flag = &"pico_cove_rested"
+
 [node name="CampfireEmbers" parent="Plaza" index="1" unique_id=2034972263 instance=ExtResource("campfire_embers")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.042957, 1.4, 12.01519)
 emitting = false
@@ -267,6 +279,19 @@ transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -6, 0, -35)
 
 [node name="TrainingDummy6" parent="TrainingYard" index="5" unique_id=2085656867 instance=ExtResource("dummy")]
 transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 6, 0, -35)
+
+[node name="IntroTrigger" type="Area3D" parent="TrainingYard" index="6"]
+position = Vector3(0, 2, -29)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("training_yard_intro")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TrainingYard/IntroTrigger"]
+shape = SubResource("BoxShape3D_training_yard")
+
+[node name="CutsceneStage" type="Node" parent="TrainingYard/IntroTrigger"]
+script = ExtResource("cutscene_stage")
 
 [node name="EastRoad" type="Node3D" parent="." index="8" unique_id=1224205489]
 
@@ -312,7 +337,6 @@ definition = ExtResource("hub_waystone")
 artwork = ExtResource("art_waystone")
 height_meters = 2.8
 footprint_meters = Vector2(2.8, 1.5)
-destinations = Array[ExtResource("building_type")]([ExtResource("coral_crossroads_waystone"), ExtResource("coral_last_camp_waystone")])
 show_repair_marker = true
 
 [node name="QuestBoard" parent="Landmarks" index="2" unique_id=788777266 instance=ExtResource("quest_board")]
@@ -382,14 +406,12 @@ trigger_id = &"gate_swamp"
 destination_scene = "res://world/biomes/misty_swamp/map/room_00.tscn"
 destination_trigger_id = &"right"
 
-[node name="MadamCroak" parent="Landmarks" index="11" unique_id=394122483 instance=ExtResource("placeholder")]
+[node name="MadamCroak" parent="Landmarks" index="11" unique_id=394122483 instance=ExtResource("croak_hut")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 33)
-title = "Khu Madam Croak"
-status_note = "NPC chưa có trong dự án"
-footprint_meters = Vector2(1.6, 1.6)
-height_meters = 1.6
-tint = Color(0.5, 0.7, 0.45, 1)
-blocks_movement = false
+
+[node name="CroakWitch" parent="Landmarks" instance=ExtResource("madame_croak_npc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 0, 32.4)
+lives_at_cove = true
 
 [node name="WindPillar" parent="Landmarks" index="12" unique_id=1619458148 instance=ExtResource("site")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 50)
@@ -730,16 +752,27 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.6, 0, -3.4)
 [node name="GrovePathPerch" type="Marker3D" parent="PicoPerches" index="4" unique_id=2132221605]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.2, 0, 5.6)
 
+[node name="WreckStop" type="Marker3D" parent="PicoPerches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, 21)
+
+[node name="SouthStop" type="Marker3D" parent="PicoPerches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 12)
+
+[node name="FireRoadStop" type="Marker3D" parent="PicoPerches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 9.5)
+
 [node name="Pico" parent="." index="16" unique_id=929552750 instance=ExtResource("pico")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 10, 50)
 start_airborne = true
 
-[node name="PicoCoveGuide" type="Node" parent="." index="17" unique_id=406057572 node_paths=PackedStringArray("pico", "campfire", "campfire_perch", "follow_stops", "gather_perch", "tour_stops", "black_market_entrance", "grove_arrow")]
+[node name="PicoCoveGuide" type="Node" parent="." index="17" unique_id=406057572 node_paths=PackedStringArray("pico", "campfire", "campfire_perch", "campfire_stops", "campfire_beacon", "follow_stops", "gather_perch", "tour_stops", "black_market_entrance", "grove_arrow")]
 script = ExtResource("cove_guide")
 tide_pillar = ExtResource("water_pillar")
 pico = NodePath("../Pico")
 campfire = NodePath("../Plaza/Campfire/RestPoint")
 campfire_perch = NodePath("../PicoPerches/CampfirePerch")
+campfire_stops = [NodePath("../PicoPerches/WreckStop"), NodePath("../PicoPerches/SouthStop"), NodePath("../PicoPerches/FireRoadStop")]
+campfire_beacon = NodePath("../Plaza/CampfireBeacon")
 follow_stops = [NodePath("../PicoPerches/PlazaStop"), NodePath("../PicoPerches/RoadStop"), NodePath("../PicoPerches/PillarStop")]
 gather_perch = NodePath("../PicoPerches/GrovePathPerch")
 tour_stops = [NodePath("../Landmarks/Forge"), NodePath("../Landmarks/FirePillar"), NodePath("../Landmarks/GrassPillar"), NodePath("../Landmarks/HubTeleport"), NodePath("../Landmarks/WindPillar")]

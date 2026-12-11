@@ -8,6 +8,9 @@
 [ext_resource type="Texture2D" uid="uid://cedq4fb0uqn8t" path="res://assets/sprites/enemies/venom_vine/venom_vine_tunnel_trail.png" id="6_pit_tex"]
 
 [ext_resource type="AudioStream" path="res://assets/audio/enemies/vine_cue.wav" id="audio_vine_cue"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/venom_vine/elite_venom_vine_dormant.png" id="elite_dormant"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/venom_vine/elite_venom_vine_active_sheet.png" id="elite_active"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/venom_vine/elite_venom_vine_burrow.png" id="elite_burrow"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_elite_hurtbox"]
 height = 3.2
@@ -23,6 +26,9 @@ radius = 10.0
 
 [node name="EliteVenomVine" unique_id=1390705968 groups=["elite_enemy"] instance=ExtResource("1_base")]
 script = ExtResource("2_elite")
+dormant_texture = ExtResource("elite_dormant")
+active_texture = ExtResource("elite_active")
+burrow_texture = ExtResource("elite_burrow")
 snare_slow_ratio = 0.72
 snare_tick_damage_multiplier = 0.8
 split_pod_count_phase1 = 2
@@ -76,6 +82,9 @@ initial_state_name = &"Dormant"
 [node name="Visual" parent="." index="0" unique_id=1278788323]
 transform = Transform3D(1.38, 0, 0, 0, 1.38, 0, 0, 0, 1.38, 0, 0, 0.14)
 
+[node name="Sprite3D" parent="Visual" index="0" unique_id=718327590]
+texture = ExtResource("elite_dormant")
+
 [node name="CollisionShape3D" parent="Direction/HurtBox" parent_id_path=PackedInt32Array(1648399047) index="0" unique_id=1991989425]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 shape = SubResource("CylinderShape3D_elite_hurtbox")
@@ -104,7 +113,7 @@ telegraph_ring_radius = 1.45
 transform = Transform3D(1.2, 0, 0, 0, 0, 1.2, 0, -1.2, 0, 0, 0.035, -0.5)
 sorting_offset = -1.5
 cast_shadow = 0
-pixel_size = 0.0092
+pixel_size = 0.0138
 texture_filter = 5
 texture = ExtResource("6_pit_tex")
 hframes = 4

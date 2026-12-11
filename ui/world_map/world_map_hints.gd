@@ -33,6 +33,23 @@ func show_biome() -> void:
 	_add_hint([_map_binding()], TEXT.text("GAME_TEXT_0230"))
 
 
+func show_waystones() -> void:
+	_clear()
+	_add_hint([INPUT_ICONS.KEY_ARROWS], TEXT.text("GAME_TEXT_0702"))
+	_add_hint([INPUT_ICONS.MOUSE_LEFT, INPUT_ICONS.KEY_ENTER], TEXT.text("Open area"))
+	_add_hint([INPUT_ICONS.MOUSE_RIGHT], TEXT.text("Back"))
+	_add_hint([INPUT_ICONS.KEY_SPACE], TEXT.text("GAME_TEXT_0230"))
+
+
+func show_waystone_biome() -> void:
+	_clear()
+	_add_hint([INPUT_ICONS.MOUSE_WHEEL], TEXT.text("GAME_TEXT_0945"))
+	_add_hint([INPUT_ICONS.MOUSE_DRAG], TEXT.text("GAME_TEXT_0587"))
+	_add_hint([INPUT_ICONS.MOUSE_LEFT, INPUT_ICONS.KEY_ENTER], TEXT.text("Teleport"))
+	_add_hint([INPUT_ICONS.MOUSE_RIGHT], TEXT.text("Back"))
+	_add_hint([INPUT_ICONS.KEY_SPACE], TEXT.text("GAME_TEXT_0230"))
+
+
 func _map_binding() -> Variant:
 	var key := InventoryMenuFormat.action_key(MAP_ACTION)
 	var icon := INPUT_ICONS.binding_image(key)

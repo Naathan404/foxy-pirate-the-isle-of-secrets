@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/tide_ring.png-f23427cfc3dd3980c0b732b58b37908
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

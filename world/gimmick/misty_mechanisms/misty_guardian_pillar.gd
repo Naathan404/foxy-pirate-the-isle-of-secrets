@@ -84,7 +84,7 @@ func _finish_destroy() -> void:
 	_state = DefenseState.RESETTING
 	_remaining = RESET_SECONDS
 	_set_art_active(false)
-	_status.text = "Trụ vỡ — thử lại"
+	_status.text = tr("Pillar broken · try again")
 	_clear_attackers()
 	if lockdown_room != null:
 		lockdown_room.set_exits_locked(false)
@@ -152,14 +152,14 @@ func _reset_defense() -> void:
 	_hurtbox.set_deferred("monitorable", true)
 	_movement_shape.set_deferred("disabled", false)
 	_state = DefenseState.READY
-	_status.text = "Đánh để bảo vệ"
+	_status.text = tr("Hit to defend")
 
 
 func _complete_defense(earned_now: bool = true) -> void:
 	_state = DefenseState.COMPLETED
 	_show_completion(COMPLETION_COLOR, earned_now)
 	_clear_attackers()
-	_status.text = "Đã bảo vệ"
+	_status.text = tr("Defended")
 	_spawn_reward(reward_scene, reward_marker)
 	if earned_now:
 		if not completion_flag.is_empty():

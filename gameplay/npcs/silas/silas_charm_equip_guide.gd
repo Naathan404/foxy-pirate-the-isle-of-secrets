@@ -1,14 +1,13 @@
 extends Node
 ## After Silas's gift, Foxy has to open the Inventory and socket the Charm herself. The tracker
-## walks her through it and the room's exits stay shut until the Charm sits in a socket. The room
-## is not a safe location, so the guide vouches for one only while the lesson runs.
+## lists the steps, the highlight points at the next control inside the Inventory, and the room's
+## exits stay shut until the Charm sits in a socket. The room is not a safe location, so the guide
+## vouches for one only while the lesson runs.
 
 const TUTORIAL_UI := preload("res://gameplay/npcs/pico/pico_tutorial_ui.gd")
+const HIGHLIGHT := preload("res://gameplay/npcs/silas/silas_charm_equip_highlight.gd")
 const OBJECTIVE_TITLE := "EQUIP YOUR CHARM"
-const OBJECTIVE_TEXT := (
-	"Press [action=inventory] to open your Inventory, go to the Charms tab, "
-	+ "pick %s and equip it."
-)
+const OBJECTIVE_TEXT := "CHARM_EQUIP_STEPS"
 const DONE_TITLE := "CHARM EQUIPPED"
 const DONE_TEXT := "Fight, and watch its icon flash when the effect triggers."
 const DONE_SECONDS := 4.0
@@ -27,6 +26,7 @@ func begin(actor: Player, source_room: BaseRoom, gift: CharmData) -> void:
 	if _is_equipped():
 		queue_free()
 		return
+	add_to_group(JournalUnlockToast.HOLD_GROUP)
 	var sockets := _player.charm_socket_manager
 	sockets.enter_safe_location(self)
 	sockets.loadout_changed.connect(_on_loadout_changed)
@@ -35,8 +35,10 @@ func begin(actor: Player, source_room: BaseRoom, gift: CharmData) -> void:
 	_ui.starts_with_closed_eyes = false
 	_ui.watched_node = _player
 	add_child(_ui)
-	# Translated before formatting: the finished sentence is not a catalog key.
-	_ui.set_objective(OBJECTIVE_TITLE, tr(OBJECTIVE_TEXT) % tr(_charm.display_name))
+	_ui.set_objective(OBJECTIVE_TITLE, OBJECTIVE_TEXT)
+	var highlight := HIGHLIGHT.new()
+	add_child(highlight)
+	highlight.watch(_player.inventory_ui, sockets, _charm.charm_id)
 
 
 func _exit_tree() -> void:

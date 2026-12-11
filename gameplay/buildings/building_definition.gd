@@ -4,6 +4,7 @@ extends Resource
 
 const FORGE_FLAG := &"built.forge"
 const MERCHANT_FLAG := &"built.merchant_tent"
+const CROAK_HUT_FLAG := &"built.croak_hut"
 const RESTORED_PRICE_RATIO := 0.9
 ## The four pillars that open a region. Only the three in `map_chain` get dearer with each one.
 const WATER_PILLAR_PATH := "res://data/buildings/water_pillar.tres"

@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/biomes/hub/objects/croak_hut.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/croak_hut.png" id="artwork"]
+[ext_resource type="Shader" path="res://world/effects/camera_facing_art.gdshader" id="art_shader"]
+[ext_resource type="Shader" path="res://world/objects/destructible_ground_shadow.gdshader" id="shadow_shader"]
+[ext_resource type="Script" path="res://gameplay/npcs/base/npc_interaction_area.gd" id="interaction"]
+[ext_resource type="Script" path="res://world/biomes/coral_valley/boss_arena/boss_cutscene_stage.gd" id="stage"]
+
+[sub_resource type="ShaderMaterial" id="ArtMaterial"]
+shader = ExtResource("art_shader")
+shader_parameter/sprite_texture = ExtResource("artwork")
+shader_parameter/billboard = true
+shader_parameter/sort_at_foot = true
+
+[sub_resource type="ShaderMaterial" id="ShadowMaterial"]
+resource_local_to_scene = true
+shader = ExtResource("shadow_shader")
+shader_parameter/sprite_texture = ExtResource("artwork")
+shader_parameter/frame_uv = Vector4(0, 0, 0.5, 1)
+shader_parameter/sprite_rect = Vector4(-3.866667, -0.060417, 7.733334, 5.8)
+shader_parameter/shadow_offset_per_meter = Vector2(0.8, -0.6)
+shader_parameter/shadow_color = Color(0.04, 0.05, 0.08, 0.6)
+
+[sub_resource type="QuadMesh" id="ShadowMesh"]
+
+[sub_resource type="BoxShape3D" id="BodyShape"]
+size = Vector3(6.8, 2.8, 2.6)
+
+[sub_resource type="BoxShape3D" id="ReachShape"]
+size = Vector3(10.8, 5, 6.6)
+
+[node name="CroakHut" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Art" type="Sprite3D" parent="."]
+position = Vector3(0, -0.060417, 0)
+material_override = SubResource("ArtMaterial")
+cast_shadow = 0
+texture = ExtResource("artwork")
+pixel_size = 0.015104167
+offset = Vector2(0, 192)
+billboard = 1
+shaded = true
+alpha_cut = 1
+hframes = 2
+
+[node name="GroundShadow" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+custom_aabb = AABB(-4, -0.2, -3.6, 12.7, 0.4, 3.8)
+mesh = SubResource("ShadowMesh")
+material_override = SubResource("ShadowMaterial")
+
+[node name="MovementBody" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MovementBody"]
+position = Vector3(0, 1.4, 0)
+shape = SubResource("BodyShape")
+
+[node name="InteractionArea" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("interaction")
+prompt_height = 3.1
+prompt_text = "HUB_EXAMINE_RUINS"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionArea"]
+position = Vector3(0, 2, 0)
+shape = SubResource("ReachShape")
+
+[node name="CutsceneStage" type="Node" parent="."]
+script = ExtResource("stage")

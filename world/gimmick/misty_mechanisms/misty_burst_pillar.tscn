@@ -10,6 +10,7 @@
 script = ExtResource("script")
 max_hp = 100000.0
 visual_root = NodePath("Visual/Sprite3D")
+ground_shadow = true
 fragment_source = NodePath("Visual/Sprite3D")
 drop_chance = 0.0
 
@@ -19,7 +20,7 @@ scale = Vector3(1.5, 1.5, 1.5)
 [node name="Sprite3D" type="Sprite3D" parent="Visual"]
 position = Vector3(0, 1.14, 0)
 texture = ExtResource("art")
-pixel_size = 0.0035
+pixel_size = 0.0060634765625
 billboard = 1
 alpha_cut = 1
 hframes = 2
@@ -43,4 +44,4 @@ billboard = 1
 font_size = 44
 outline_size = 8
 pixel_size = 0.006
-text = "Đánh để dồn lực"
+text = "Hit to build power"

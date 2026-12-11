@@ -93,6 +93,14 @@ func begin_area_framing(
 	_reset_dash_follow()
 
 
+## Reframe an active area without restarting its blend or dash camera state.
+func update_area_framing(owner_node: Node, world_point: Vector3, distance_scale: float) -> void:
+	if _area_framing_owner == null or _area_framing_owner.get_ref() != owner_node:
+		return
+	_area_framing_point = world_point
+	_area_distance_scale = maxf(1.0, distance_scale)
+
+
 func end_area_framing(owner_node: Node, blend_seconds: float) -> void:
 	if _area_framing_owner == null or _area_framing_owner.get_ref() != owner_node:
 		return

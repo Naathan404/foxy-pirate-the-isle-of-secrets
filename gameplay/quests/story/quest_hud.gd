@@ -9,13 +9,18 @@ const TEXT := preload("res://ui/localization/game_text.gd")
 const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
 const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
 const ICONS := preload("res://gameplay/quests/story/quest_icons.gd")
+const FEEDBACK := preload("res://gameplay/quests/quest_hud_feedback.gd")
 ## Title cards, Pico's own objective tracker and a boss health bar on screen use these groups.
 const BUSY_GROUPS: Array[StringName] = [
-	&"room_banner", &"pico_objective", &"boss_health_shown", &"player_hud_hidden",
+	&"room_banner",
+	&"pico_objective",
+	&"boss_health_shown",
+	&"player_hud_hidden",
 ]
 const LAYER := 11
 ## Long enough to read a quest description, which carries part of the story.
 const OPEN_SECONDS := 9.0
+const COMPLETED_SECONDS := 3.0
 const NEXT_STEP_FORMAT := "\n• %s"
 const FADE_PER_SECOND := 5.0
 ## Room for every rumor opening at once behind the gate's own two cards.
@@ -51,6 +56,9 @@ var _detail: Label
 var _hint: HBoxContainer
 var _inventory_icon: TextureRect
 var _inventory_key: Label
+var _pulse: Tween
+var _displayed: Dictionary = {}
+var _tracked_id: StringName = &""
 
 @onready var _quests: Node = get_parent()
 
@@ -58,11 +66,29 @@ var _inventory_key: Label
 func _ready() -> void:
 	layer = LAYER
 	_build()
+	add_to_group(&"quest_hud_anchor")
 	get_node("/root/GameSettings").bindings_changed.connect(_refresh_inventory_binding)
 	_quests.quest_revealed.connect(_on_revealed)
 	_quests.quest_completed.connect(_on_completed)
 	_quests.quest_progressed.connect(_on_progressed)
+	_quests.quest_step_completed.connect(_on_step_completed)
+	_quests.quests_changed.connect(_on_tracked_changed)
 	_quests.quests_reset.connect(_on_reset)
+	var tracked: StoryQuest = _quests.get_tracked()
+	_tracked_id = tracked.id if tracked != null else &""
+
+
+func get_objective_bounds() -> Rect2:
+	return _panel.get_global_rect() if _panel.visible else Rect2()
+
+
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_TRANSLATION_CHANGED or not is_node_ready():
+		return
+	if not _displayed.is_empty() and _open_seconds > 0.0:
+		_show_news(_displayed, false)
+	else:
+		_show_folded()
 
 
 func _process(delta: float) -> void:
@@ -83,14 +109,17 @@ func _process(delta: float) -> void:
 		_open_seconds = 0.0
 		# A reveal already queued says more than a reminder would.
 		if _news.is_empty():
-			_add_news(TEXT.text(REMINDER_HEADER), _quests.get_tracked(), false)
+			_add_news(REMINDER_HEADER, _quests.get_tracked(), false)
 	var tracked: StoryQuest = _quests.get_tracked()
-	var hovered := (
-		tracked != null and _panel.get_global_rect().has_point(_panel.get_global_mouse_position())
+	var hovered: bool = (
+		tracked != null
+		and _panel.get_global_rect().has_point(_panel.get_global_mouse_position())
+		and _news.is_empty()
+		and (_open_seconds <= 0.0 or _displayed.get("header", "") == REMINDER_HEADER)
 	)
 	if hovered:
 		if not _hovered:
-			_show_news({"header": TEXT.text(REMINDER_HEADER), "quest": tracked, "done": false})
+			_show_news({"header": REMINDER_HEADER, "quest": tracked, "done": false})
 		_hovered = true
 		return
 	_hovered = false
@@ -121,45 +150,89 @@ func _on_reset() -> void:
 	_news.clear()
 	_open_seconds = 0.0
 	_hovered = false
+	_displayed.clear()
+	_tracked_id = &""
 
 
 func _on_revealed(quest: StoryQuest) -> void:
-	var header := TEXT.text(NEW_HEADER)
+	var header := NEW_HEADER
 	if quest.category == StoryQuest.Category.SIDE:
-		header = TEXT.text(SIDE_HEADER)
+		header = SIDE_HEADER
 	elif quest.category == StoryQuest.Category.RUMOR:
-		header = TEXT.text(RUMOR_HEADER)
+		header = RUMOR_HEADER
 	_add_news(header, quest, false)
 
 
 func _on_completed(quest: StoryQuest) -> void:
 	# A quest revealed and finished at once only needs the second card.
 	_news = _news.filter(func(entry: Dictionary) -> bool: return entry.quest != quest)
-	_add_news(TEXT.text(DONE_HEADER), quest, true)
+	_add_news(DONE_HEADER, quest, true)
+	if _displayed.is_empty() or not _displayed.get("done", false):
+		_open_seconds = 0.0
 
 
 func _on_progressed(quest: StoryQuest) -> void:
-	_add_news(TEXT.text(PROGRESS_HEADER), quest, false)
+	_add_news(PROGRESS_HEADER, quest, false)
+	if quest == _quests.get_tracked():
+		_pulse = FEEDBACK.play(_panel, _pulse)
+
+
+func _on_step_completed(quest: StoryQuest, step: QuestStep) -> void:
+	_news = _news.filter(
+		func(entry: Dictionary) -> bool:
+			return entry.quest != quest or entry.header != PROGRESS_HEADER
+	)
+	_news.push_front(
+		{"header": "HUD_OBJECTIVE_COMPLETED", "quest": quest, "done": false, "step": step}
+	)
+	_open_seconds = 0.0
+
+
+func _on_tracked_changed() -> void:
+	var tracked: StoryQuest = _quests.get_tracked()
+	var id: StringName = tracked.id if tracked != null else &""
+	if id == _tracked_id:
+		return
+	_tracked_id = id
+	if (
+		tracked != null
+		and not _news.any(
+			func(entry: Dictionary) -> bool: return entry.quest == tracked and not entry.done
+		)
+	):
+		_add_news(REMINDER_HEADER, tracked, false)
 
 
 func _add_news(header: String, quest: StoryQuest, done: bool) -> void:
 	if quest == null:
 		return
-	_news.append({"header": header, "quest": quest, "done": done})
+	var entry := {"header": header, "quest": quest, "done": done}
+	if done:
+		_news.push_front(entry)
+	else:
+		_news.append(entry)
+	# New events replace an idle reminder immediately; completions still get their own time.
+	if not _displayed.is_empty() and _displayed.header == REMINDER_HEADER:
+		_open_seconds = 0.0
 	while _news.size() > MAX_QUEUED:
 		_news.pop_front()
 
 
-func _show_news(entry: Dictionary) -> void:
-	_open_seconds = OPEN_SECONDS
+func _show_news(entry: Dictionary, animate: bool = true) -> void:
+	_displayed = entry
+	var completed: bool = entry.done or entry.has("step")
+	if animate:
+		_open_seconds = COMPLETED_SECONDS if completed else OPEN_SECONDS
 	var quest: StoryQuest = entry.quest
-	_header.text = entry.header
-	_header.add_theme_color_override("font_color", DONE_COLOR if entry.done else HEADER_COLOR)
+	_header.text = TEXT.text(entry.header)
+	_header.add_theme_color_override("font_color", DONE_COLOR if completed else HEADER_COLOR)
 	_title.text = _title_of(quest)
-	_icon.texture = ICONS.of_quest(quest, entry.done)
+	_icon.texture = ICONS.of_quest(quest, completed)
 	_detail.text = TEXT.text(quest.description) if not entry.done else ""
+	if entry.has("step"):
+		_detail.text = "✓ " + TEXT.text(entry.step.text)
 	# A new rumor says what put it in the log; its description waits there.
-	if entry.header == TEXT.text(RUMOR_HEADER) and not _quests.get_source_note(quest).is_empty():
+	if entry.header == RUMOR_HEADER and not _quests.get_source_note(quest).is_empty():
 		_detail.text = _quests.get_source_note(quest)
 	if not entry.done:
 		for step: QuestStep in quest.steps:
@@ -171,9 +244,12 @@ func _show_news(entry: Dictionary) -> void:
 		node.show()
 	_detail.visible = not _detail.text.is_empty()
 	_panel.reset_size()
+	if animate:
+		_pulse = FEEDBACK.play(_panel, _pulse, completed)
 
 
 func _show_folded() -> void:
+	_displayed.clear()
 	var quest: StoryQuest = _quests.get_tracked()
 	if quest == null:
 		_panel.hide()

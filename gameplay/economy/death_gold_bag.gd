@@ -25,6 +25,11 @@ func _ready() -> void:
 	add_child(value)
 
 
+func _uses_common_loot_radius() -> bool:
+	# Recovering lost Gold remains a deliberate close-range pickup.
+	return false
+
+
 func _can_attract(target: Node3D) -> bool:
 	if not is_instance_valid(recovery) or not target is Player or get_tree().paused:
 		return false

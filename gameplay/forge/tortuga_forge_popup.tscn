@@ -3,6 +3,20 @@
 [ext_resource type="Script" uid="uid://bosef1yke0olg" path="res://gameplay/forge/tortuga_forge_popup.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://cu7aa2l611pay" path="res://gameplay/forge/tortuga_forge_card.tscn" id="2_card"]
 [ext_resource type="Texture2D" uid="uid://4cil6c50t34q" path="res://assets/ui/HUD_Fox/Weapons/Deco_2.png" id="3_deco"]
+[ext_resource type="Texture2D" path="res://assets/ui/silas_shop/PNG/16_item_name_ink_brushstroke.png" id="4_brush"]
+[ext_resource type="Texture2D" path="res://assets/ui/silas_shop/PNG/26_small_currency_coin.png" id="5_coin"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Weapons/Deco_1.png" id="6_crest"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Rewards/Reward_Card_Paper.png" id="7_paper"]
+
+[sub_resource type="CanvasItemMaterial" id="additive"]
+blend_mode = 1
+
+[sub_resource type="StyleBoxTexture" id="keep_paper"]
+content_margin_left = 16.0
+content_margin_top = 18.0
+content_margin_right = 16.0
+content_margin_bottom = 28.0
+texture = ExtResource("7_paper")
 
 [node name="ForgePopup" type="Control"]
 layout_mode = 3
@@ -14,15 +28,17 @@ grow_vertical = 2
 script = ExtResource("1_script")
 
 [node name="Dim" type="ColorRect" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.03, 0.02, 0.03, 0.72)
+color = Color(0.03, 0.02, 0.03, 0.76)
 
 [node name="Window" type="Control" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -38,11 +54,12 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="Title" type="HBoxContainer" parent="Window"]
+unique_name_in_owner = true
 layout_mode = 0
-offset_left = 340.0
-offset_top = 10.0
-offset_right = 940.0
-offset_bottom = 70.0
+offset_left = 240.0
+offset_top = 6.0
+offset_right = 1040.0
+offset_bottom = 66.0
 mouse_filter = 2
 theme_override_constants/separation = 14
 alignment = 1
@@ -57,10 +74,11 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="TitleLabel" type="Label" parent="Window/Title"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
 theme_override_font_sizes/font_size = 44
-text = "Choose your edge"
+auto_translate_mode = 2
 
 [node name="DecoRight" type="TextureRect" parent="Window/Title"]
 custom_minimum_size = Vector2(24, 24)
@@ -75,17 +93,40 @@ stretch_mode = 5
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 160.0
-offset_top = 68.0
+offset_top = 66.0
 offset_right = 1120.0
-offset_bottom = 94.0
+offset_bottom = 92.0
 theme_type_variation = &"MutedLabel"
 theme_override_font_sizes/font_size = 21
+auto_translate_mode = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 text_overrun_behavior = 3
 
+[node name="LockBar" type="ColorRect" parent="Window"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 500.0
+offset_top = 95.0
+offset_right = 780.0
+offset_bottom = 98.0
+mouse_filter = 2
+color = Color(0.96, 0.89, 0.77, 0.9)
+
+[node name="Deck" type="Control" parent="Window"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
 [node name="CardA" parent="Window" instance=ExtResource("2_card")]
 unique_name_in_owner = true
+visible = false
 layout_mode = 0
 offset_left = 227.0
 offset_top = 98.0
@@ -94,8 +135,201 @@ offset_bottom = 701.0
 
 [node name="CardB" parent="Window" instance=ExtResource("2_card")]
 unique_name_in_owner = true
+visible = false
 layout_mode = 0
 offset_left = 660.0
 offset_top = 98.0
 offset_right = 1053.0
 offset_bottom = 701.0
+
+[node name="Banner" type="Control" parent="Window"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 420.0
+offset_top = 330.0
+offset_right = 860.0
+offset_bottom = 450.0
+mouse_filter = 2
+
+[node name="BannerIcon" type="TextureRect" parent="Window/Banner"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 150.0
+offset_top = -140.0
+offset_right = 290.0
+offset_bottom = 0.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Brush" type="TextureRect" parent="Window/Banner"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_brush")
+expand_mode = 1
+
+[node name="BannerTitle" type="Label" parent="Window/Banner"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 20.0
+offset_top = 14.0
+offset_right = 420.0
+offset_bottom = 70.0
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 40
+auto_translate_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BannerDetail" type="Label" parent="Window/Banner"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 20.0
+offset_top = 70.0
+offset_right = 420.0
+offset_bottom = 104.0
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 24
+auto_translate_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="KeepPanel" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = -386.0
+offset_right = 218.0
+offset_bottom = -10.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = -12
+alignment = 2
+
+[node name="Crest" type="Control" parent="KeepPanel"]
+custom_minimum_size = Vector2(0, 92)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Art" type="TextureRect" parent="KeepPanel/Crest"]
+layout_mode = 0
+offset_left = 34.0
+offset_right = 174.0
+offset_bottom = 92.0
+mouse_filter = 2
+texture = ExtResource("6_crest")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="KeepIcon" type="TextureRect" parent="KeepPanel/Crest"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 70.0
+offset_top = 12.0
+offset_right = 138.0
+offset_bottom = 80.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Paper" type="PanelContainer" parent="KeepPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("keep_paper")
+
+[node name="Body" type="VBoxContainer" parent="KeepPanel/Paper"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Caption" type="Label" parent="KeepPanel/Paper/Body"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 17
+text = "FORGE_KEEP_CAPTION"
+horizontal_alignment = 1
+
+[node name="KeepName" type="Label" parent="KeepPanel/Paper/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"NameLabel"
+theme_override_font_sizes/font_size = 24
+theme_override_constants/line_spacing = -4
+auto_translate_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="KeepStats" type="Label" parent="KeepPanel/Paper/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 16
+theme_override_constants/line_spacing = -3
+auto_translate_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CostRow" type="HBoxContainer" parent="KeepPanel/Paper/Body"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Coin" type="TextureRect" parent="KeepPanel/Paper/Body/CostRow"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("5_coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="KeepCost" type="Label" parent="KeepPanel/Paper/Body/CostRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 22
+auto_translate_mode = 2
+
+[node name="KeepButton" type="Button" parent="KeepPanel/Paper/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(176, 45)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ActionButton"
+text = "FORGE_KEEP_OLD"
+
+[node name="KeepNote" type="Label" parent="KeepPanel/Paper/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_colors/font_color = Color(0.95, 0.56, 0.5, 1)
+theme_override_font_sizes/font_size = 16
+text = "FORGE_KEEP_SHORT"
+horizontal_alignment = 1
+
+[node name="Flash" type="ColorRect" parent="."]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+material = SubResource("additive")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0.48, 0.16, 1)

@@ -4,6 +4,13 @@ extends Node3D
 const TEXT := preload("res://ui/localization/game_text.gd")
 const MENU: PackedScene = preload("res://gameplay/buildings/building_menu.tscn")
 const REPAIR_MARKER := preload("res://gameplay/buildings/repair_marker.gd")
+const EXIT_CATALOG := preload("res://world/components/scene_exit_catalog.gd")
+const WAYSTONES := [
+	preload("res://data/buildings/hub_waystone.tres"),
+	preload("res://data/buildings/coral_crossroads_waystone.tres"),
+	preload("res://data/buildings/coral_last_camp_waystone.tres"),
+	preload("res://data/buildings/swamp_waystone.tres"),
+]
 const ART_SHADER: Shader = preload("res://world/effects/camera_facing_art.gdshader")
 const GROUND_SHADOW_SHADER: Shader = preload(
 	"res://world/objects/destructible_ground_shadow.gdshader"
@@ -18,9 +25,6 @@ const SHADOW_BOUNDS_MARGIN_METERS := 0.1
 @export var artwork: Texture2D
 @export_range(0.2, 12.0, 0.1) var height_meters := 3.5
 @export var footprint_meters := Vector2(2.4, 1.2)
-@export var destinations: Array[BuildingDefinition] = []
-## A rebuilt checkpoint can always send the player home, including before the Hub pad is paid.
-@export var return_to_hub := false
 @export var show_repair_marker := false
 @export_group("Ground Shadow")
 @export var shadow_offset_per_meter := Vector2(0.8, -0.6)
@@ -32,6 +36,9 @@ var _busy := false
 var _previous_mouse_mode: Input.MouseMode
 var _shadow_material: ShaderMaterial
 var _repair_marker: REPAIR_MARKER
+var _route_request_id := 0
+var _route_scene_cache: Dictionary[String, PackedScene] = {}
+var _available_routes: Array[BuildingDefinition] = []
 
 @onready var _session := get_node("/root/GameManager")
 @onready var _art: Sprite3D = $Art
@@ -95,16 +102,75 @@ func _inspect(player: Player) -> void:
 	_menu.close_requested.connect(_close)
 	_menu.repair_requested.connect(_repair)
 	_menu.travel_requested.connect(_travel)
+	if definition.is_restored(_session) and not definition.travel_scene.is_empty():
+		_menu.enable_direct_travel()
 	_present()
 
 
 func _present() -> void:
+	_route_request_id += 1
+	_available_routes.clear()
+	var candidates: Array[BuildingDefinition] = []
+	var current_room := get_tree().current_scene as BaseRoom
+	if (
+		definition.is_restored(_session)
+		and is_instance_valid(current_room)
+		and current_room.safe_room
+		and not _session.is_room_travel_held()
+	):
+		for destination: BuildingDefinition in WAYSTONES:
+			if (
+				destination.flag != definition.flag
+				and not destination.travel_scene.is_empty()
+				and destination.travel_scene != _session.map_progress.current_room
+				and _session.map_progress.has_visited(destination.travel_scene)
+				and ResourceLoader.exists(destination.travel_scene, "PackedScene")
+				and destination.is_restored(_session)
+			):
+				candidates.append(destination)
 	var routes: Array[BuildingDefinition] = []
-	if definition.is_restored(_session):
-		for destination in destinations:
-			if return_to_hub or destination.is_restored(_session):
+	_menu.present(definition, artwork, _session, routes, not candidates.is_empty())
+	if not candidates.is_empty():
+		_validate_routes(candidates, _route_request_id)
+
+
+func _validate_routes(candidates: Array[BuildingDefinition], request_id: int) -> void:
+	var pending: Array[BuildingDefinition] = []
+	var routes: Array[BuildingDefinition] = []
+	for destination: BuildingDefinition in candidates:
+		var cached: PackedScene = _route_scene_cache.get(destination.travel_scene)
+		if cached != null:
+			if EXIT_CATALOG.has_waystone_arrival(cached, destination.flag):
 				routes.append(destination)
-	_menu.present(definition, artwork, _session, routes)
+			continue
+		var error := ResourceLoader.load_threaded_request(destination.travel_scene, "PackedScene")
+		if error == OK or error == ERR_BUSY:
+			pending.append(destination)
+	while not pending.is_empty():
+		for destination: BuildingDefinition in pending.duplicate():
+			var status := ResourceLoader.load_threaded_get_status(destination.travel_scene)
+			if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				continue
+			pending.erase(destination)
+			var target: PackedScene
+			if status == ResourceLoader.THREAD_LOAD_LOADED:
+				target = ResourceLoader.load_threaded_get(destination.travel_scene) as PackedScene
+			elif ResourceLoader.has_cached(destination.travel_scene):
+				# A neighbour preload may have collected this shared request first.
+				target = load(destination.travel_scene) as PackedScene
+			if target != null:
+				_route_scene_cache[destination.travel_scene] = target
+				if EXIT_CATALOG.has_waystone_arrival(target, destination.flag):
+					routes.append(destination)
+		if not pending.is_empty():
+			await get_tree().process_frame
+	if request_id == _route_request_id and is_instance_valid(_menu):
+		routes.sort_custom(
+			func(a: BuildingDefinition, b: BuildingDefinition) -> bool:
+				return candidates.find(a) < candidates.find(b)
+		)
+		_available_routes = routes
+		_menu.present(definition, artwork, _session, routes)
 
 
 func _repair() -> void:
@@ -127,11 +193,16 @@ func _repair() -> void:
 func _travel(destination: BuildingDefinition) -> void:
 	if _menu == null or _busy or not definition.is_restored(_session):
 		return
-	if not destinations.has(destination):
-		return
-	if not return_to_hub and not destination.is_restored(_session):
+	if (
+		not _available_routes.has(destination)
+		or not _session.map_progress.has_visited(destination.travel_scene)
+		or not destination.is_restored(_session)
+	):
+		_present()
+		_menu.show_travel_failure()
 		return
 	if not _session.travel_by_waystone(destination.travel_scene, destination.flag):
+		_present()
 		_menu.show_travel_failure()
 		return
 	_busy = true
@@ -150,6 +221,7 @@ func _on_travel_finished() -> void:
 func _close() -> void:
 	if _busy:
 		return
+	_route_request_id += 1
 	_menu.hide()
 	_menu.queue_free()
 	_menu = null

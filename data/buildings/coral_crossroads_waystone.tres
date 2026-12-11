@@ -1,16 +1,16 @@
-[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3 uid="uid://dd4kgnvs4qwml"]
 
-[ext_resource type="Script" path="res://gameplay/buildings/building_definition.gd" id="building"]
-[ext_resource type="Script" path="res://gameplay/inventory/base_item.gd" id="base_item"]
-[ext_resource type="Resource" path="res://data/items/materials/wood_log.tres" id="wood_log"]
+[ext_resource type="Script" uid="uid://ctgfs8oma6tdq" path="res://gameplay/inventory/base_item.gd" id="base_item"]
+[ext_resource type="Script" uid="uid://m5exxsub7qum" path="res://gameplay/buildings/building_definition.gd" id="building"]
+[ext_resource type="Resource" uid="uid://cwsiey2oila6t" path="res://data/items/materials/curse_stone.tres" id="curse_stone"]
 [ext_resource type="Resource" path="res://data/items/materials/fiber.tres" id="fiber"]
-[ext_resource type="Resource" path="res://data/items/materials/curse_stone.tres" id="curse_stone"]
+[ext_resource type="Resource" uid="uid://b6yc1p7wcjts" path="res://data/items/materials/wood_log.tres" id="wood_log"]
 
 [resource]
 script = ExtResource("building")
 flag = &"built.coral_crossroads_waystone"
 title = "Coral Crossroads"
-benefit = "Travel from this waystone to Castaway Cove."
+benefit = "Travel to a repaired waystone."
 materials = Dictionary[ExtResource("base_item"), int]({
 ExtResource("wood_log"): 10,
 ExtResource("fiber"): 20,

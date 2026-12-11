@@ -126,6 +126,8 @@ func _hide_bar() -> void:
 
 
 func _update_screen_position() -> bool:
+	if not _enemy.can_show_health_bar():
+		return false
 	var camera := get_viewport().get_camera_3d()
 	if camera == null or not _enemy.is_visible_in_tree():
 		return false

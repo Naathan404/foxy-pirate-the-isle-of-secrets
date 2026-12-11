@@ -78,6 +78,11 @@ func set_active(active: bool) -> void:
 	_update_visibility()
 
 
+## The ring first shows when Foxy walks up, so room warm-up draws it ahead of time.
+func get_warmup_meshes() -> Array[MeshInstance3D]:
+	return [_ring]
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PAUSED or what == NOTIFICATION_UNPAUSED:
 		if is_node_ready():

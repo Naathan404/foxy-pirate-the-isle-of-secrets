@@ -12,7 +12,7 @@ signal completed
 @export var anchor: Node3D
 @export var detection_shape: CollisionShape3D
 @export var target_group: StringName = &"player"
-@export_range(0.2, 8.0, 0.1) var attraction_radius: float = 2.4
+@export_range(0.2, 10.0, 0.1) var attraction_radius: float = 2.4
 @export var target_offset: Vector3 = Vector3(0.0, 0.8, 0.0)
 @export_range(1.0, 30.0, 0.5) var initial_speed: float = 4.0
 @export_range(1.0, 40.0, 0.5) var max_speed: float = 18.0
@@ -37,11 +37,7 @@ var _has_rest_scale: bool = false
 
 
 func _ready() -> void:
-	if detection_shape != null and detection_shape.shape is SphereShape3D:
-		# The scene's original shape may be shared by every pooled instance.
-		var sphere := detection_shape.shape.duplicate() as SphereShape3D
-		sphere.radius = attraction_radius
-		detection_shape.shape = sphere
+	set_attraction_radius(attraction_radius)
 	if is_instance_valid(detector):
 		detector.body_entered.connect(_on_body_entered)
 	if is_instance_valid(moving_root):
@@ -52,6 +48,15 @@ func _ready() -> void:
 
 func configure(permission: Callable) -> void:
 	_permission = permission
+
+
+func set_attraction_radius(radius_meters: float) -> void:
+	attraction_radius = radius_meters
+	if detection_shape != null and detection_shape.shape is SphereShape3D:
+		# Each pickup owns its radius, including instances sharing a pooled scene.
+		var sphere := detection_shape.shape.duplicate() as SphereShape3D
+		sphere.radius = attraction_radius
+		detection_shape.shape = sphere
 
 
 func set_enabled(value: bool) -> void:

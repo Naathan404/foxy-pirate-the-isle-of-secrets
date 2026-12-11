@@ -1,22 +1,22 @@
-[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3 uid="uid://fax7g5k7y0ya"]
 
-[ext_resource type="Script" path="res://gameplay/buildings/building_definition.gd" id="building"]
-[ext_resource type="Script" path="res://gameplay/inventory/base_item.gd" id="base_item"]
-[ext_resource type="Resource" path="res://data/items/materials/curse_stone.tres" id="curse_stone"]
-[ext_resource type="Resource" path="res://data/items/materials/eternal_ice.tres" id="eternal_ice"]
+[ext_resource type="Script" uid="uid://ctgfs8oma6tdq" path="res://gameplay/inventory/base_item.gd" id="base_item"]
+[ext_resource type="Script" uid="uid://m5exxsub7qum" path="res://gameplay/buildings/building_definition.gd" id="building"]
+[ext_resource type="Resource" uid="uid://cwsiey2oila6t" path="res://data/items/materials/curse_stone.tres" id="curse_stone"]
+[ext_resource type="Resource" uid="uid://bf8plhgkwh3xm" path="res://data/items/materials/eternal_ice.tres" id="eternal_ice"]
 [ext_resource type="Resource" path="res://data/items/materials/pebble.tres" id="pebble"]
-[ext_resource type="Resource" path="res://data/items/materials/snow_ghost_cloak.tres" id="snow_ghost_cloak"]
-[ext_resource type="Resource" path="res://data/items/materials/snowflake.tres" id="snowflake"]
+[ext_resource type="Resource" uid="uid://dh7x2cv5sulr7" path="res://data/items/materials/snowflake.tres" id="snowflake"]
+[ext_resource type="Resource" uid="uid://btgw3svx2w1ro" path="res://data/items/materials/snow_ghost_cloak.tres" id="snow_ghost_cloak"]
 
 [resource]
 script = ExtResource("building")
 flag = &"built.wind_pillar"
 title = "Gale Pillar"
 benefit = "Opens the southern route to the Frostwind Graveyard checkpoint."
-map_chain = true
 materials = Dictionary[ExtResource("base_item"), int]({
 ExtResource("curse_stone"): 5
 })
+map_chain = true
 map_materials = Dictionary[ExtResource("base_item"), int]({
 ExtResource("eternal_ice"): 10,
 ExtResource("snowflake"): 10,

@@ -2,6 +2,8 @@ extends MistyGimmickProp
 ## Starts a scripted raid when hit by the player.
 
 @export var stage: RaidStage
+## Clears dense fog around the pillar so it can be found. Zero leaves the fog alone.
+@export_range(0.0, 10.0, 0.25, "suffix:m") var fog_reveal_radius_meters: float = 0.0
 
 var _activated := false
 
@@ -10,6 +12,9 @@ var _activated := false
 
 func _ready() -> void:
 	super()
+	if fog_reveal_radius_meters > 0.0:
+		# Fog zones join their group in _ready(), which may run after this one.
+		_reveal_through_fog.call_deferred()
 	if stage == null:
 		push_error("Misty raid pillar needs a raid stage.")
 		return
@@ -18,7 +23,7 @@ func _ready() -> void:
 	if stage.is_cleared():
 		_on_cleared()
 	else:
-		_status.text = "Chém để gọi quái"
+		_status.text = tr("Strike to call enemies")
 
 
 func receive_damage(damage: DamageContext) -> float:
@@ -31,11 +36,18 @@ func receive_damage(damage: DamageContext) -> float:
 	return _confirm_gimmick_hit(damage)
 
 
+func _reveal_through_fog() -> void:
+	for node in get_tree().get_nodes_in_group(DenseFogZone.FOG_ZONE_GROUP):
+		var zone := node as DenseFogZone
+		if zone != null:
+			zone.set_fixed_reveal(self, fog_reveal_radius_meters)
+
+
 func _on_wave_started(number: int) -> void:
-	_status.text = "Đợt %d/%d" % [number, stage.waves.size()]
+	_status.text = tr("Wave %d/%d") % [number, stage.waves.size()]
 
 
 func _on_cleared() -> void:
 	_activated = true
 	_set_art_active(true)
-	_status.text = "Đã hoàn thành"
+	_status.text = tr("Completed")

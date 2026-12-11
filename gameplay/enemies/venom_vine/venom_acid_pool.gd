@@ -9,23 +9,15 @@ enum Stage {
 }
 
 const POOL_GROUP := &"venom_acid_pools"
-const PUDDLE_SHEET := preload("res://assets/sprites/enemies/venom_vine/venom_glob_and_pool.png")
 const PARTICLE_SHEET := preload("res://assets/sprites/enemies/venom_vine/venom_acid_particles.png")
 const SPORE_TEXTURE := preload("res://assets/sprites/enemies/mushroom/spore_mote.png")
 const SPARK_TEXTURE := preload("res://assets/sprites/enemies/firefly/firefly_spark_mote.png")
-const POOL_SHADER := preload("res://gameplay/enemies/venom_vine/venom_acid_pool.gdshader")
-const ELITE_PUDDLE_SHADER := preload(
-	"res://gameplay/enemies/venom_vine/venom_elite_puddle.gdshader"
-)
+const POOL_SHADER := preload("res://gameplay/enemies/firefly/firefly_pollen_field.gdshader")
 const ELITE_PARTICLE_SHADER := preload(
 	"res://gameplay/enemies/venom_vine/venom_elite_particle.gdshader"
 )
 
-const PARTICLE_CELL_SIZE := 256.0
-const PUDDLE_BASE_FRAME := 4
-const PUDDLE_FRAME_COUNT := 4
-const PUDDLE_ANIMATION_FPS := 5.5
-const PUDDLE_PIXEL_DIVISOR := 320.0
+const PARTICLE_CELL_SIZE := 128.0
 const DEFAULT_SPREAD_SECONDS := 0.24
 const DEFAULT_FADE_SECONDS := 0.65
 const MIN_RADIUS_METERS := 0.4
@@ -33,20 +25,24 @@ const MIN_DURATION_SECONDS := 0.3
 const MIN_TICK_INTERVAL_SECONDS := 0.1
 const POOL_AREA_HEIGHT_METERS := 1.6
 const POOL_HITBOX_RADIUS_FACTOR := 0.92
-const GROUND_AURA_SCALE_FACTOR := 2.35
-const DECAL_GROUND_OFFSET_METERS := 0.035
-const AURA_GROUND_OFFSET_METERS := 0.025
+# Match the firefly plane: its fluid silhouette fills roughly 80% of the UV radius.
+const GROUND_AURA_SCALE_FACTOR := 2.48
+const AURA_GROUND_OFFSET_METERS := 0.036
+const SOFT_AURA_SCALE_FACTOR := 2.85 / 2.2
+const SOFT_AURA_OPACITY := 0.42
+const SOFT_AURA_OFFSET_METERS := 0.024
+const POOL_LIGHT_ENERGY := 1.15
 const REHIT_TOLERANCE_SECONDS := 0.02
 const SNARE_REFRESH_SECONDS := 0.28
-const SPARK_DENSITY_PER_METER := 70.0
-const MIN_SPARK_COUNT := 48
-const MAX_SPARK_COUNT := 140
+const SPARK_DENSITY_PER_METER := 54.0
+const MIN_SPARK_COUNT := 32
+const MAX_SPARK_COUNT := 110
 const SPARK_LIFETIME_SECONDS := 1.45
 const GLINT_DENSITY_PER_METER := 24.0
-const MIN_GLINT_COUNT := 16
+const MIN_GLINT_COUNT := 14
 const MAX_GLINT_COUNT := 48
-const GLINT_LIFETIME_SECONDS := 0.65
-const MIN_EMISSION_RATIO := 0.2
+const GLINT_LIFETIME_SECONDS := 0.62
+const MIN_EMISSION_RATIO := 0.25
 const LIQUID_DROP_RADIUS_METERS := 0.065
 const LIQUID_DROP_HEIGHT_METERS := 0.13
 const LIQUID_DROP_BASE_COLOR := Color(0.72, 1.0, 0.38, 0.8)
@@ -72,10 +68,9 @@ var _clock_seconds: float = 0.0
 var _last_hit_time_by_actor: Dictionary[int, float] = {}
 
 var _area: Area3D
-var _puddle_sprite: Sprite3D
-var _puddle_material: ShaderMaterial
 var _ground_aura: MeshInstance3D
 var _ground_aura_material: ShaderMaterial
+var _soft_aura: Sprite3D
 var _rising_sparks: GPUParticles3D
 var _surface_glints: GPUParticles3D
 var _pool_light: OmniLight3D
@@ -261,7 +256,7 @@ func _ready() -> void:
 	add_to_group(POOL_GROUP)
 	_build_area()
 	_build_ground_aura()
-	_build_puddle_sprite()
+	_build_soft_aura()
 	_build_light_particles()
 	_build_pool_light()
 	_update_spread_visuals(0.0)
@@ -270,7 +265,6 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	var step := maxf(0.0, delta)
 	_clock_seconds += step
-	_update_puddle_frame()
 
 	if _stage == Stage.FADE_OUT:
 		_tick_fade_out(step)
@@ -285,8 +279,10 @@ func _physics_process(delta: float) -> void:
 			_apply_poison_tick()
 	else:
 		var pulse := 1.0 + sin(_clock_seconds * 3.2) * 0.025
-		if is_instance_valid(_puddle_sprite):
-			_puddle_sprite.scale = Vector3.ONE * pulse
+		if is_instance_valid(_ground_aura):
+			_ground_aura.scale = Vector3.ONE * pulse
+		if is_instance_valid(_soft_aura):
+			_soft_aura.scale = Vector3.ONE * _radius_meters * SOFT_AURA_SCALE_FACTOR * pulse
 
 	_tick_cooldown_seconds = maxf(0.0, _tick_cooldown_seconds - step)
 	if _tick_cooldown_seconds <= 0.0:
@@ -333,15 +329,14 @@ func begin_fade_out() -> void:
 func _tick_fade_out(step: float) -> void:
 	_fade_remaining_seconds = maxf(0.0, _fade_remaining_seconds - step)
 	var ratio := clampf(_fade_remaining_seconds / maxf(0.01, _fade_seconds), 0.0, 1.0)
-	if is_instance_valid(_puddle_sprite):
-		_puddle_sprite.modulate.a = 0.94 * ratio
-		_puddle_sprite.scale = Vector3.ONE * lerpf(0.84, 1.0, ratio)
-	if _puddle_material != null:
-		_puddle_material.set_shader_parameter(&"pool_alpha", 0.94 * ratio)
+	if is_instance_valid(_ground_aura):
+		_ground_aura.scale = Vector3.ONE * lerpf(0.84, 1.0, ratio)
 	if is_instance_valid(_ground_aura_material):
 		_ground_aura_material.set_shader_parameter("fade_progress", ratio)
+	if is_instance_valid(_soft_aura):
+		_soft_aura.modulate.a = SOFT_AURA_OPACITY * ratio
 	if is_instance_valid(_pool_light):
-		_pool_light.light_energy = 0.55 * ratio
+		_pool_light.light_energy = POOL_LIGHT_ENERGY * ratio
 	_set_gpu_particles_alpha(_rising_sparks, ratio)
 	_set_gpu_particles_alpha(_surface_glints, ratio)
 	if _fade_remaining_seconds <= 0.0:
@@ -362,28 +357,19 @@ func _update_spread_visuals(progress: float) -> void:
 	var eased := 1.0 - pow(1.0 - progress, 2.0)
 	var scale_factor := lerpf(0.28, 1.0, eased)
 	var particle_ratio := lerpf(MIN_EMISSION_RATIO, 1.0, eased)
-	if is_instance_valid(_puddle_sprite):
-		_puddle_sprite.scale = Vector3.ONE * scale_factor
-		_puddle_sprite.modulate = Color(
-			_visual_tint.r, _visual_tint.g, _visual_tint.b, lerpf(0.45, 0.94, eased)
-		)
-	if _puddle_material != null:
-		_puddle_material.set_shader_parameter(&"pool_alpha", lerpf(0.45, 0.94, eased))
+	if is_instance_valid(_ground_aura):
+		_ground_aura.scale = Vector3.ONE * scale_factor
 	if is_instance_valid(_ground_aura_material):
 		_ground_aura_material.set_shader_parameter("fade_progress", eased)
+	if is_instance_valid(_soft_aura):
+		_soft_aura.scale = Vector3.ONE * _radius_meters * SOFT_AURA_SCALE_FACTOR * scale_factor
+		_soft_aura.modulate.a = SOFT_AURA_OPACITY * eased
 	if is_instance_valid(_pool_light):
-		_pool_light.light_energy = 0.55 * eased
+		_pool_light.light_energy = POOL_LIGHT_ENERGY * eased
 	if is_instance_valid(_rising_sparks):
 		_rising_sparks.amount_ratio = particle_ratio
 	if is_instance_valid(_surface_glints):
 		_surface_glints.amount_ratio = particle_ratio
-
-
-func _update_puddle_frame() -> void:
-	if not is_instance_valid(_puddle_sprite):
-		return
-	var offset := int(_clock_seconds * PUDDLE_ANIMATION_FPS) % PUDDLE_FRAME_COUNT
-	_puddle_sprite.frame = PUDDLE_BASE_FRAME + offset
 
 
 func _build_area() -> void:
@@ -410,9 +396,11 @@ func _build_ground_aura() -> void:
 	_ground_aura_material.set_shader_parameter("seed_offset", randf_range(0.0, 50.0))
 	_ground_aura_material.set_shader_parameter("fade_progress", 0.0)
 	if _snare_slow_ratio > 0.0:
-		_ground_aura_material.set_shader_parameter("outer_acid_color", Color(0.24, 0.04, 0.38, 1.0))
-		_ground_aura_material.set_shader_parameter("core_acid_color", Color(0.56, 0.18, 0.86, 1.0))
-		_ground_aura_material.set_shader_parameter("rim_neon_color", Color(0.88, 0.36, 1.0, 1.0))
+		_ground_aura_material.set_shader_parameter("crust_rim_color", Color(0.12, 0.03, 0.18))
+		_ground_aura_material.set_shader_parameter("deep_toxin_color", Color(0.28, 0.06, 0.42))
+		_ground_aura_material.set_shader_parameter("mid_acid_color", Color(0.62, 0.2, 0.88))
+		_ground_aura_material.set_shader_parameter("hot_core_color", Color(0.94, 0.55, 1.0))
+		_ground_aura_material.set_shader_parameter("glint_color", Color(1.0, 0.88, 1.0))
 	var plane := PlaneMesh.new()
 	var span := _radius_meters * GROUND_AURA_SCALE_FACTOR
 	plane.size = Vector2(span, span)
@@ -425,26 +413,28 @@ func _build_ground_aura() -> void:
 	add_child(_ground_aura)
 
 
-func _build_puddle_sprite() -> void:
-	_puddle_sprite = Sprite3D.new()
-	_puddle_sprite.name = "AcidPuddleDecal"
-	_puddle_sprite.texture = PUDDLE_SHEET
-	_puddle_sprite.hframes = 4
-	_puddle_sprite.vframes = 2
-	_puddle_sprite.frame = PUDDLE_BASE_FRAME
-	_puddle_sprite.pixel_size = (_radius_meters * 2.0) / PUDDLE_PIXEL_DIVISOR
-	_puddle_sprite.rotation = Vector3(-PI * 0.5, 0.0, 0.0)
-	_puddle_sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	_puddle_sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_puddle_sprite.position = Vector3(0.0, DECAL_GROUND_OFFSET_METERS, 0.0)
-	_puddle_sprite.modulate = _visual_tint
-	if _snare_slow_ratio > 0.0:
-		_puddle_material = ShaderMaterial.new()
-		_puddle_material.shader = ELITE_PUDDLE_SHADER
-		_puddle_material.set_shader_parameter(&"puddle_texture", PUDDLE_SHEET)
-		_puddle_material.set_shader_parameter(&"pool_alpha", 0.45)
-		_puddle_sprite.material_override = _puddle_material
-	add_child(_puddle_sprite)
+func _build_soft_aura() -> void:
+	var material := StandardMaterial3D.new()
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.vertex_color_use_as_albedo = true
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	material.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	material.albedo_texture = SPARK_TEXTURE
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_soft_aura = Sprite3D.new()
+	_soft_aura.name = "ToxicGroundAura"
+	_soft_aura.texture = SPARK_TEXTURE
+	_soft_aura.pixel_size = 0.01
+	_soft_aura.rotation.x = -PI * 0.5
+	_soft_aura.position.y = SOFT_AURA_OFFSET_METERS
+	_soft_aura.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_soft_aura.modulate = (
+		Color(0.78, 0.28, 1.0, 0.0) if _snare_slow_ratio > 0.0 else Color(0.76, 1.0, 0.24, 0.0)
+	)
+	_soft_aura.material_override = material
+	add_child(_soft_aura)
 
 
 func _build_light_particles() -> void:
@@ -453,10 +443,10 @@ func _build_light_particles() -> void:
 	var glint_mesh: QuadMesh = null
 	if is_purple:
 		spark_mesh = QuadMesh.new()
-		spark_mesh.size = Vector2(0.24, 0.24)
+		spark_mesh.size = Vector2(0.28, 0.28)
 		spark_mesh.material = create_purple_particle_material(SPARK_TEXTURE, 1.35)
 		glint_mesh = QuadMesh.new()
-		glint_mesh.size = Vector2(0.16, 0.16)
+		glint_mesh.size = Vector2(0.18, 0.18)
 		glint_mesh.material = create_purple_particle_material(SPARK_TEXTURE, 1.45)
 
 	var spark_count := clampi(
@@ -468,7 +458,7 @@ func _build_light_particles() -> void:
 		spark_count,
 		SPARK_LIFETIME_SECONDS,
 		_radius_meters * 0.88,
-		Vector2(0.24, 0.24),
+		Vector2(0.28, 0.28),
 		true,
 		false,
 		true,
@@ -476,19 +466,19 @@ func _build_light_particles() -> void:
 	)
 	_rising_sparks.amount_ratio = MIN_EMISSION_RATIO
 	var spark_process := _rising_sparks.process_material as ParticleProcessMaterial
-	spark_process.spread = 70.0
-	spark_process.initial_velocity_min = 0.2
-	spark_process.initial_velocity_max = 0.6
-	spark_process.gravity = Vector3(0.0, 0.15, 0.0)
-	spark_process.orbit_velocity_min = 0.16
-	spark_process.orbit_velocity_max = 0.45
+	spark_process.spread = 35.0
+	spark_process.initial_velocity_min = 0.42
+	spark_process.initial_velocity_max = 1.05
+	spark_process.gravity = Vector3(0.0, 0.32, 0.0)
+	spark_process.orbit_velocity_min = 0.22
+	spark_process.orbit_velocity_max = 0.58
 	spark_process.scale_min = 0.35
-	spark_process.scale_max = 0.9
+	spark_process.scale_max = 1.05
 	var spark_start := (
-		Color(0.95, 0.72, 1.0, 0.95) if is_purple else Color(0.9, 1.0, 0.5, 0.9) * _visual_tint
+		Color(0.95, 0.72, 1.0, 0.95) if is_purple else Color(0.95, 1.0, 0.48, 0.98) * _visual_tint
 	)
 	var spark_end := (
-		Color(0.62, 0.22, 0.96, 0.0) if is_purple else Color(0.35, 0.95, 0.2, 0.0) * _visual_tint
+		Color(0.62, 0.22, 0.96, 0.0) if is_purple else Color(0.55, 0.98, 0.16, 0.0) * _visual_tint
 	)
 	spark_process.color_ramp = create_fade_ramp_texture(spark_start, spark_end)
 	add_child(_rising_sparks)
@@ -503,7 +493,7 @@ func _build_light_particles() -> void:
 		glint_count,
 		GLINT_LIFETIME_SECONDS,
 		_radius_meters * 0.78,
-		Vector2(0.16, 0.16),
+		Vector2(0.18, 0.18),
 		true,
 		false,
 		true,
@@ -511,17 +501,17 @@ func _build_light_particles() -> void:
 	)
 	_surface_glints.amount_ratio = MIN_EMISSION_RATIO
 	var glint_process := _surface_glints.process_material as ParticleProcessMaterial
-	glint_process.spread = 75.0
-	glint_process.initial_velocity_min = 0.15
-	glint_process.initial_velocity_max = 0.4
-	glint_process.gravity = Vector3(0.0, -0.35, 0.0)
-	glint_process.scale_min = 0.4
-	glint_process.scale_max = 0.9
+	glint_process.spread = 35.0
+	glint_process.initial_velocity_min = 0.85
+	glint_process.initial_velocity_max = 1.75
+	glint_process.gravity = Vector3(0.0, -2.6, 0.0)
+	glint_process.scale_min = 0.45
+	glint_process.scale_max = 0.95
 	var glint_start := (
-		Color(1.0, 0.8, 1.0, 0.95) if is_purple else Color(1.0, 1.0, 0.68, 0.9) * _visual_tint
+		Color(1.0, 0.8, 1.0, 0.95) if is_purple else Color(1.0, 0.98, 0.62, 0.95) * _visual_tint
 	)
 	var glint_end := (
-		Color(0.75, 0.28, 1.0, 0.0) if is_purple else Color(0.55, 1.0, 0.25, 0.0) * _visual_tint
+		Color(0.75, 0.28, 1.0, 0.0) if is_purple else Color(0.75, 1.0, 0.22, 0.0) * _visual_tint
 	)
 	glint_process.color_ramp = create_fade_ramp_texture(glint_start, glint_end)
 	add_child(_surface_glints)
@@ -532,10 +522,10 @@ func _build_pool_light() -> void:
 	_pool_light = OmniLight3D.new()
 	_pool_light.name = "PoolLight"
 	_pool_light.light_color = (
-		Color(0.78, 0.28, 1.0) if _snare_slow_ratio > 0.0 else Color(0.48, 1.0, 0.25)
+		Color(0.78, 0.28, 1.0) if _snare_slow_ratio > 0.0 else Color(0.84, 1.0, 0.28)
 	)
 	_pool_light.light_energy = 0.0
-	_pool_light.omni_range = _radius_meters * 1.85
+	_pool_light.omni_range = _radius_meters * 2.15
 	_pool_light.shadow_enabled = false
 	_pool_light.position = Vector3(0.0, 0.45, 0.0)
 	add_child(_pool_light)

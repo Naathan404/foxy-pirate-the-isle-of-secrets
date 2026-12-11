@@ -28,11 +28,14 @@ const TERRAIN_TEXTURES: Array[Texture2D] = [
 ]
 
 const BUBBLE_POOL_COUNT: int = 12
-const CLUSTER_BOUNDS_PADDING_METERS: float = 1.4
+## Covers the soft edge (edge_softness 0.6), its noise wobble and the capped metaball bulge.
+const CLUSTER_BOUNDS_PADDING_METERS: float = 1.6
 const DECAL_GROUND_OFFSET_METERS: float = 0.032
 const ENTRY_PRINT_RADIUS_METERS: float = 0.32
 const MAX_CLUSTER_CIRCLES: int = 40
 const MIN_SIZE_METERS: float = 2.0
+## Ground layer: below every default-priority sprite so mud never paints over actors.
+const SURFACE_RENDER_PRIORITY: int = -2
 const SPLASH_POOL_COUNT: int = 6
 const SPREAD_POOL_COUNT: int = 8
 const STEP_PRINT_RADIUS_METERS: float = 0.25
@@ -101,15 +104,15 @@ const TRAIL_MAP_SIZE: int = 128
 	set(value):
 		terrain_style = value
 		_sync_variant_uniforms()
-@export var mud_tint: Color = Color.WHITE:
+@export var mud_tint: Color = Color(0.86, 0.94, 0.88, 1.0):
 	set(value):
 		mud_tint = value
 		_sync_style_uniforms()
-@export var wet_sheen_color := Color(0.56, 0.54, 0.34, 1.0):
+@export var wet_sheen_color := Color(0.44, 0.52, 0.47, 1.0):
 	set(value):
 		wet_sheen_color = value
 		_sync_style_uniforms()
-@export var deep_mire_color := Color(0.08, 0.09, 0.08, 1.0):
+@export var deep_mire_color := Color(0.08, 0.1, 0.09, 1.0):
 	set(value):
 		deep_mire_color = value
 		_sync_style_uniforms()
@@ -333,6 +336,7 @@ func _rebuild() -> void:
 	if _decal_material == null:
 		_decal_material = ShaderMaterial.new()
 		_decal_material.shader = SURFACE_SHADER
+		_decal_material.render_priority = SURFACE_RENDER_PRIORITY
 		_decal_material.set_shader_parameter(
 			"seed_offset", fmod(absf(float(get_instance_id()) * 0.173), 30.0)
 		)
@@ -417,11 +421,14 @@ func _evaluate_circles_sdf(point_xz: Vector2, circles: Array[Vector4]) -> float:
 	if circles.is_empty():
 		return 10.0
 	var d := point_xz.distance_to(Vector2(circles[0].x, circles[0].y)) - circles[0].z
+	var d_min := d
 	for i in range(1, circles.size()):
 		var c := circles[i]
 		var di := point_xz.distance_to(Vector2(c.x, c.y)) - c.z
 		d = _smooth_min(d, di, metaball_smoothness_meters)
-	return d
+		d_min = minf(d_min, di)
+	# Same cap as mud_surface.gdshader: many overlapping circles must not bulge without limit.
+	return maxf(d, d_min - metaball_smoothness_meters * 0.25)
 
 
 func _smooth_min(a: float, b: float, k: float) -> float:
@@ -520,8 +527,8 @@ func _apply_leader_cluster_mesh(cluster: Array[MudZone]) -> void:
 	for c: Vector4 in merged:
 		min_pt.x = minf(min_pt.x, c.x - c.z)
 		min_pt.y = minf(min_pt.y, c.y - c.z)
-		max_pt.x = maxi(max_pt.x, c.x + c.z)
-		max_pt.y = maxi(max_pt.y, c.y + c.z)
+		max_pt.x = maxf(max_pt.x, c.x + c.z)
+		max_pt.y = maxf(max_pt.y, c.y + c.z)
 		sig_parts.append("%.2f,%.2f,%.2f" % [c.x, c.y, c.z])
 
 	min_pt -= Vector2.ONE * CLUSTER_BOUNDS_PADDING_METERS

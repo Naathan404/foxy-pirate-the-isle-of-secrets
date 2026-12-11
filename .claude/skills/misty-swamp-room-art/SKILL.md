@@ -1,9 +1,16 @@
 ---
 name: misty-swamp-room-art
-description: Dựng, trang trí hoặc sửa hình ảnh một phòng Misty Swamp (world/biomes/misty_swamp/map/room_XX.tscn) theo art direction của dự án Foxy Pirate. Dùng skill này mỗi khi người dùng nhắc tới Misty Swamp, đầm lầy, sương mù, room_00…room_44 của Misty, nền bùn/rêu/đất ẩm, nước đầm bao quanh đảo, vũng nước, lá sen, lá bèo, sen hồng, lau sậy, gốc cây mục, rừng tràm, đước, đom đóm, bố cục props, ánh sáng/grade/không khí u tối của đầm lầy, hoặc muốn dựng phòng theo cơ chế Misty (Gimmick bùn/sương, Raid, Quiz trụ, Checkpoint, NPC, Secret, phòng trung gian) hoặc "làm phòng này giống room_00" — kể cả khi họ không nói "art direction". Cũng dùng khi bake nền đầm lầy, sửa mặt nạ ShallowWater, đặt sương (AmbientFogCloud, DenseFogZone) hoặc bùn (MudZone) về mặt hình ảnh, và khi kiểm tra va chạm prop, bóng nhân vật lệch chân hay hiệu năng của một phòng Misty.
+description: Dựng, trang trí hoặc sửa hình ảnh một phòng Misty Swamp (world/biomes/misty_swamp/map/room_XX.tscn) theo art direction của dự án Foxy Pirate. Dùng skill này mỗi khi người dùng nhắc tới Misty Swamp, đầm lầy, sương mù, room_00…room_44 của Misty, nền bùn/rêu/đất ẩm, nước đầm bao quanh đảo, vũng nước, phòng ngập nước mọc đầy cỏ/rong (Đầm Cỏ Ngập), lá sen, lá bèo, sen hồng, lau sậy, gốc cây mục, rừng tràm, đước, đom đóm, bố cục props, ánh sáng/grade/không khí u tối của đầm lầy, hoặc muốn dựng phòng theo cơ chế Misty (Gimmick bùn/sương, Raid, Quiz trụ, Checkpoint, NPC, Secret, phòng trung gian) hoặc "làm phòng này giống room_00" — kể cả khi họ không nói "art direction". Cũng dùng khi bake nền đầm lầy, sửa mặt nạ ShallowWater, đặt sương (AmbientFogCloud, DenseFogZone) hoặc bùn (MudZone) về mặt hình ảnh, và khi kiểm tra va chạm prop, bóng nhân vật lệch chân hay hiệu năng của một phòng Misty. Cũng dùng khi đặt hoặc sửa quái và gimmick trong phòng Misty: Nấm, Dây Leo, Đom Đóm, bản tinh anh, quái sát cửa, đội hình, bùn, sương, Bông Bật Gió, Hạt Soi Sáng, Túi Bào Tử, đèn, trụ, khóa cửa, rương, hoặc kiểm tra vị trí quái. Cũng dùng khi đặt hoặc kiểm tra cửa nối sang phòng khác (open_exits, destination_scene, cửa hai chiều, bản đồ thế giới), dựng Raid bị động có cổng đá chặn cửa khi vừa vào phòng, hoặc thêm thẻ thông báo tên phòng khi bước vào (Announcement, room banner).
 ---
 
 # Misty Swamp room art
+
+**Đặt quái hoặc gimmick: đọc [`references/placement.md`](references/placement.md)** (số liệu quái,
+quy tắc M1–M9 và G1–G6, cách nối trụ/khóa/rương, script kiểm tra).
+**Cửa nối sang phòng khác, Raid chặn đá bị động, thẻ thông báo khi vào phòng: đọc
+[`references/connections.md`](references/connections.md)** (khai báo cửa, vị trí mép đảo từng
+base, chỗ đặt cổng đá và vùng kích hoạt, thẻ song ngữ, `check_connections.py`). Phần còn lại của
+file này là hình ảnh.
 
 Quy trình dựng hình ảnh một phòng Misty Swamp. Camera, quy tắc prop 3D và các script kiểm tra
 dùng chung với skill `coral-valley-room-art`; phần nền, nước, cây và không khí là của riêng Misty.
@@ -50,7 +57,7 @@ giữ theo layout, và bố cục tổng thể phải khớp `misty_swamp_layout
 cửa, nội dung trái loại phòng) thì báo người dùng, không tự sửa.
 
 Trước khi sửa scene hoặc code, đọc `docs/project/conventions.md` (yêu cầu của `AGENTS.md`).
-Misty **chưa có tài liệu đặt quái riêng**; khi cần đặt quái, đọc layout Misty và hỏi người dùng.
+Quái và gimmick theo `references/placement.md`; số lượng và loại vẫn do layout chốt.
 
 ## Vì sao có các quy tắc này
 
@@ -90,8 +97,9 @@ cơ chế khi dựng art.
 | **Thực vật tương tác** | `luminous_bloom`, `gale_bulb`, `mire_spore_pod` (`world/gimmick/swamp_flora/`) | Tan sương, lướt trên bùn, bào tử độc; chặn đường tới khi bị đánh vỡ | Đặt trên đất khô, chừa chỗ tiếp cận; thêm vào `keep_clear` |
 | **Đèn Soi Sương** | `misty_fog_lantern.tscn` | Sáng/tắt theo đòn; quái dập đèn; bán kính 5 m | Đặt dọc lối quái; không đặt đom đóm ngay cạnh để không lẫn tín hiệu |
 | **Trụ cơ chế** | `misty_sync_pillar`, `sustain`, `burst`, `guardian`, `encounter/raid pillar` | Đồng Bộ, Duy Trì, Dồn Lực, Hộ Mệnh, trụ Raid | Nền khô phẳng quanh trụ, đường tới rõ; thêm vào `clearings` |
-| **Raid** | `RaidStage`, `RaidGroundSpawner` / `MistyDryRaidSpawner`, `RaidLockdown`, `Reward` | Quái chui lên **chỉ trên đất khô**, ngoài bùn và nước | `clearings` đủ rộng cho đợt quái; không để cây chắn điểm sinh |
+| **Raid** | `RaidStage`, `RaidGroundSpawner` / `MistyDryRaidSpawner`, `RaidLockdown`, `Reward`, `RaidBoulderGate` | Gọi bằng trụ (có thể kèm cổng đá chặn trước mọi cửa trừ cửa đi vào, `RaidEntrySeal`), hoặc bị động: vào sâu trong phòng thì cổng đá chặn mọi cửa; quái chui lên **chỉ trên đất khô** | `clearings` đủ rộng cho đợt quái; không để cây chắn điểm sinh; `keep_clear` chỗ cổng đá (`references/connections.md`) |
 | **Khóa cửa / Secret** | `ExitSeal`, `MistyRoomReward`, `completion_flag` | Cửa niêm phong, rương, cờ | Giữ nguyên tên node và cờ |
+| **Thẻ tên phòng** | `Announcement` (`ui/room_banner/room_announcement.gd`) | Thẻ tên phòng mỗi lần vào; thẻ nguy hiểm im sau khi Raid dọn | Chỉ phòng đặc biệt; EN + VI trong catalog (`references/connections.md`) |
 | **Tài nguyên** | `Harvestables` (sonneratia, dương xỉ, đá) | Thu hoạch | Cách biên va chạm nền ≥ 3 m; thêm vào `keep_clear` |
 | **NPC / công trình** | `MushroomNpc`, `CheckpointWaystone`, `Campfire`, rương | Cửa hàng, hồi sinh, dịch chuyển | Khoảng trống quanh; thêm vào `clearings`/`keep_clear` |
 | **Quái** | Nấm, Nấm tinh anh, Đom Đóm (quái), Dây Leo | Dây Leo và Đom Đóm chui đất; gợn nước đỏ lộ vị trí | Đom đóm trang trí phải nhỏ, vàng lục, không đỏ, để không bị nhầm với quái |
@@ -120,16 +128,17 @@ Số liệu (phần trăm bùn, số trụ, đợt quái) lấy từ layout; đ�
 | Gimmick (11–14) | 11: lau sậy làm mốc; 12: dải bùn xen rễ, bờ khô; 13: sương dày, rễ dẫn đường; 14: bùn trong sương | Bùn do `MudZone` |
 | Quiz (15–18) | Trụ có chỗ đứng, tầm bắn, đường tới rõ | Không che trụ bằng cây hoặc sương dày |
 | Mobs (19–20) | Sân đánh khô đủ rộng; 20: quái đọc được trong sương | Thực vật tương tác không nằm trên đường chạy chính |
-| Raid (21–28) | Sân khô cho trụ và điểm sinh; bùn theo layout; 25 và 27 có Đèn Soi Sương | Theo skill `raid-room`, áp luật đất khô |
-| Trung gian (29–44) | Nối đường, bìa rừng, **một dấu mốc nhớ được** (minimap) | 29 ngang, 38 dọc: base khác, xem "Việc còn thiếu" |
+| Raid (21–28) | Sân khô cho trụ hoặc vùng kích hoạt và điểm sinh; bùn theo layout; 25 và 27 có Đèn Soi Sương; Raid bị động có cổng đá ở mỗi cửa | Theo skill `raid-room`, áp luật đất khô; kiểu kích hoạt theo layout |
+| Trung gian (29–44) | Nối đường, bìa rừng, **một dấu mốc nhớ được** (minimap) | 29 ngang, 38 dọc: base khác (mục 4) |
 | Boss (05) | Sân rộng | Chưa có tài liệu; hỏi người dùng |
 
 ## Dạng môi trường theo vùng
 
 Để 45 phòng không giống nhau, mỗi phòng thuộc một **dạng môi trường**. Đây là bản đề xuất
 (người dùng chưa duyệt từng dạng; làm phòng mẫu và cho xem trước khi áp hàng loạt). Đã dựng:
-00 và 30 (Đảo Đầm), 11 và 24 (Bãi Lau Ngập), 29 (Bãi Bùn Nâu), 09 (Hốc Phát Sáng),
-19 (Vườn Nấm Độc). Vị trí ô lấy từ `misty_swamp_layout.md`.
+00, 01, 04, 06, 07, 27, 30, 31, 38, 43 và 15 (Đảo Đầm; 15, 27, 38, 43 tạm dùng vì chưa có rễ cao
+và đá cổ), 11, 24, 32, 34, 41, 42 (Bãi Lau Ngập), 12, 16, 21, 26, 29, 33 (Bãi Bùn Nâu), 08, 09,
+35 (Hốc Phát Sáng), 19 và 25 (Vườn Nấm Độc). Vị trí ô lấy từ `misty_swamp_layout.md`.
 
 ### Quy tắc giữ chất Misty
 
@@ -161,6 +170,41 @@ Số liệu (phần trăm bùn, số trụ, đợt quái) lấy từ layout; đ�
 Tổng 45 phòng: 9 + 6 + 6 + 6 + 5 + 4 + 3 + 6. Thứ tự làm đề xuất: Hốc Phát Sáng, Bến Bỏ Hoang,
 Vườn Nấm Độc, Bãi Lau Ngập trước (dễ nhận ra nhất); các dạng nhẹ sau.
 
+### Biến thể "Đầm Cỏ Ngập" (phòng phần lớn là nước)
+
+Dùng khi người dùng muốn một phòng nước chiếm phần lớn, cỏ mọc dưới nước. Hợp phòng trung gian
+hoặc phòng bí mật có rương, ít quái, để đổi nhịp giữa các phòng đánh nhau. Đã dùng ở room_42
+(trung gian, 55% nước) và room_24 (Raid, 26% nước vì có sân trụ và bốn mảng bùn). Layout của hai
+phòng đó là mẫu thật; ưu tiên chép từ đó.
+
+Layout (theme `bai_lau`), các khóa cần đổi:
+
+```json
+"theme": "bai_lau",
+"flood": true,
+"ponds": [],
+"path_half_width": 1.1,
+"hub_radius": 3.5,
+"clearings": [[0, 0, 3.5], [-9, -8, 2.5], [9, 7, 2.5]],
+"forest": {"count": 20, "in_water_share": 0.0, "south_path_clearance": 7.0},
+"plants": {"lily_pond": 45, "duckweed_pond": 40, "reeds": 85,
+  "reed_spacing": 1.25, "reed_water_depth": 3.0, "stumps": 3, "lotus": [[8, -9], [-8, 9]]}
+```
+
+- `flood` làm ngập cả đảo, chỉ chừa viền bờ, đường mòn, `clearings`, `keep_clear` và bùn; mép
+  tự uốn lượn. `clearings` đặt xa đường mòn thành **gò đất**; đặt rương hoặc nội dung lên đó.
+  Khai `clearings` thì phải tự khai cả sân giữa (`hub`).
+- **Không để tràm đứng trong nước** (`in_water_share` 0): tán cây ở nửa nam che mất Foxy. Cây
+  khung nằm ở `backdrop` ngoài đảo.
+- Giữ đường khô nối mọi cửa. Đừng ép trên khoảng 65% nước: mất đường đọc và hết chỗ đứng.
+- Lau cao chỉ mọc quanh bờ (`reed_water_depth` là khoảng cách xa nhất từ bờ), giữa mặt nước chỉ
+  có bèo và lá sen, để Foxy và đòn báo trước của quái không bị che. Không thêm `DenseFogZone`.
+- Nước nông chỉ phát tiếng và gợn sóng, không làm chậm.
+- Quái và gimmick phải đứng trên đất khô theo `placement.md`. Raid cần sân 6–7 m.
+- Lau chém được và rơi Misty Swamp Weed: 60–70 cụm là nhiều tài nguyên hơn phòng thường, báo người
+  dùng để cân lại kinh tế.
+- Nhiều cây nổi và lau hơn hẳn: đo hiệu năng cạnh phòng cũ (mục 7).
+
 ### Asset còn thiếu cho các dạng
 
 Đã có: sậy, đước (mangrove, avicennia, sonneratia, lumnitzera), tràm 5 biến thể, đom đóm, Đèn Soi
@@ -169,7 +213,7 @@ mắc cạn/neo/cọc/lồng đèn/hài cốt, đá và cột cổ phủ rêu, v
 phủ, gốc cây rỗng khổng lồ, lều thầy thuốc. Ảnh mới đi theo quy trình tối ưu của `AGENTS.md`
 (512 px cho prop nhỏ, giữ alpha, báo dung lượng) và quy tắc prop ở mục 5.
 
-### Cách áp một dạng cho một phòng (đã chạy cho 29, 11, 24, 30, 09, 19)
+### Cách áp một dạng cho một phòng (đã chạy cho 16 phòng, xem danh sách trên)
 
 Phòng **không** cần sửa tay `.tscn` nữa: script đọc phòng hiện có và giữ nguyên mọi thứ không
 phải cảnh trí.
@@ -186,7 +230,17 @@ phải cảnh trí.
    cửa **tự sinh** từ cửa mở tới giữa phòng (`hub`, mặc định 0,0); vũng, cây, sậy tự tránh
    `keep_clear` suy từ probe (harvestable 2,2 m, quái 2 m, trụ 2,5 m, còn lại 1,8 m) và vòng
    bùn. Chỉ cần viết `seed`, `ponds`, `fireflies`, và khóa `forest`/`backdrop`/`plants` nếu
-   muốn lệch khỏi mặc định của dạng.
+   muốn lệch khỏi mặc định của dạng. Khóa thêm hay dùng:
+   - `hub` `[x, z]`: nơi các đường mòn gặp nhau; đặt ở nội dung chính (lửa trại, trụ, sân đánh).
+   - `keep_clear`: điểm probe không thấy (Marker3D `RoomReward` của rương, cửa bí mật đang ẩn của
+     `ExitSeal`: rải một chuỗi vòng từ cửa vào trong để không cây/vũng nào chắn lối khi cửa mở).
+   - `clearings` `[[x, z, r]]`: phòng Raid cần sân trống 6–7 m ở giữa, nếu không tràm cao mọc
+     ngay nam tâm phòng che Foxy giữa trận (room_24 lần đầu).
+   - `pond_items`: đường dẫn node mà layout muốn đứng trong nước nông (Bông Bật Gió "dưới nước"
+     ở room_21). Vũng ôm điểm đó được phép chạm mép bùn; probe không giữ chỗ cho nó.
+   Probe bỏ qua `Accents`, `LootTrailPool`, `GoldPickupPool`; cổng `RaidGate*` giữ chỗ 2,8 m.
+   Phòng bùn phủ nhiều (21: 80%, 24: 35%) gần như không còn chỗ cho vũng theo luật cách bùn;
+   builder in "dropped" thì dời vũng sang dải đất trống, đừng nới luật cho mọi vũng.
 4. Dạng nằm ở `scripts/themes.json`: bảng màu nền, thông số `MistyRoomLook` (môi trường, nắng,
    nước, grade, gió lá), tỉ lệ biến thể tràm, màu đom đóm, mặc định `forest`/`backdrop`/
    `plants`. Đom đóm dạng `[x, z, "spore"]` dùng màu `spore_glow` (Vườn Nấm Độc: bào tử tím
@@ -212,7 +266,9 @@ hiện tại.
 1. Mở scene: loại base (Large, Medium, dọc, ngang), `open_exits`, đích cửa, nội dung đang có
    (công trình, rương, trụ, Raid, bùn, sương, harvestables).
 2. Đọc dòng của phòng trong `misty_swamp_layout.md` và vị trí phòng trong
-   `misty_swamp_layout.svg`. Ghi lại nội dung phải giữ.
+   `misty_swamp_layout.svg`. Ghi lại nội dung phải giữ. Chạy
+   `python .claude/skills/misty-swamp-room-art/scripts/check_connections.py <số phòng>`: cửa
+   phải khớp bảng layout, hai chiều và khớp bản đồ thế giới trước khi vẽ đường tới cửa.
 3. Chép scene gốc vào scratchpad trước khi sửa, để đo hiệu năng trước/sau (mục 7).
 
 ### 2. Cấu hình phòng (một lần mỗi phòng, sửa `.tscn` bằng văn bản)
@@ -250,6 +306,7 @@ Chép `scripts/layouts/room_00.json` thành `room_XX.json`. Các khóa (mét th�
 | `forest` | `count`; `spacing_open`/`spacing_dense` (thưa gần đường, dày ở rìa); `path_clearance`, `south_path_clearance`, `clearing_clearance`, `keep_clear_clearance`; `edge_clearance` (2,2 m: gốc cách mép đảo); `in_water_share` (tỉ lệ nhận cây đứng hẳn trong vũng) |
 | `backdrop` | Cây nền ngoài nước: `count`, cách mép đảo `min_out`–`max_out`, bỏ phía nam `z > skip_south_z` (che camera), `spacing` |
 | `plants` | `lily_lagoon`, `lily_pond`, `duckweed_lagoon`, `duckweed_pond`, `lotus` (điểm cố định, 1–3 bông ở dấu ấn), `reeds`, `stumps` |
+| `flood` | `true`: ngập cả đảo, chỉ chừa lối và sân (biến thể Đầm Cỏ Ngập). Thêm `plants.reed_spacing` (mặc định 2,4) và `plants.reed_water_depth` (mặc định 1,3) |
 | `fireflies` | `[x, z]` các đám đom đóm, ở chỗ tối: bìa rừng, bờ vũng, cạnh cửa; không đặt trên đường chính |
 
 ### 4. Chạy script
@@ -277,8 +334,9 @@ khi scene đã chạy; `probe_misty_room.gd` in lại cho từng phòng, script 
 | `large` | 0,03484093 | 0,04428137 | (0,122024; 2,095382) | 0,294 |
 | `medium` | 0,02986365 | 0,03795546 | (0,104592; 1,780884) | 0,252 |
 | `horizontal` | 0,04479547 | 0,0284666 | (0,149388; 2,445104) | 0,252 |
+| `vertical` | 0,02239774 | 0,05693319 | (0,149388; 2,445104) | 0,252 |
 
-Base dọc (38) chưa đo: chạy probe rồi thêm một dòng vào `BASES`. Khoảng cách vũng tính theo
+Khoảng cách vũng tính theo
 **mét** (không theo pixel), vì ảnh footprint bị kéo khác nhau mỗi base (ngang: 1,57 lần). Kiểm nhanh: lửa trại đặt ở toạ
 độ của `clearings` phải nằm đúng giữa sân đất nén trong ảnh chụp.
 
@@ -295,17 +353,39 @@ Quy tắc đặt của script (đừng nới khi chỉnh):
   vùng bùn (khóa `forest.mud_share`; không đặt cây sát mép bùn), `1` (DRY) nếu không. WET/MUD làm gốc
   cây ngả màu nước/bùn và chìm nhẹ; `AUTO` tự nhận cả vũng lẫn `MudZone` lúc chạy.
 
-Bảng màu nền (đất ấm hơn nước để shader nhận đúng nước: nước phải có `min(g, b) − r ≥ 0,024`,
-đất phải có `r ≥ min(g, b)`; đổi màu thì kiểm lại):
+**Cách vẽ nền (bản 12/2026, sau khi người dùng chê nền "chắp vá nhiều mảng màu"):**
 
-| Vai trò | Màu |
-| --- | --- |
-| Rêu (nền chính) / sáng / tối | `#4A5734` / `#56653A` / `#3B4729` |
-| Đất ẩm / bùn / bùn sẫm (mép đảo, bờ vũng) | `#4D4632` / `#3A3426` / `#2C281E` |
-| Đất nén đường mòn / sáng / mép | `#6A6146` / `#766C4F` / `#554D38` |
-| Nước vũng / sâu / vệt sáng / tảo | `#2F4A3E` / `#23392F` / `#6E8A7C` / `#56663A` |
-| Viền mực | `#1F211B` |
-| Chi tiết: chồi cỏ, sỏi, lá, cành | `#344026`, `#66763F`, `#8A8670`, `#6E5A36`, `#4A3B28` |
+- **Một tông, chuyển mềm.** Nền là rêu xanh xám, chỉ trôi nhẹ sang sáng/tối bằng nhiễu mềm,
+  **không dùng ngưỡng cứng** (smoothstep hẹp) để cắt mảng màu. Mảng đất trần, cụm rêu tối có
+  viền rõ trông như vá áo: đừng thêm lại.
+- **Chất liệu bằng nét cọ**, không bằng màu: `brush_grain` vẽ hàng nghìn nét ngắn làm sáng/tối
+  nhẹ phần bên dưới.
+- **Mép đảo sẫm và ướt dần**, bóng mềm dưới mỗi gốc cây.
+- **Đường mòn là đất mòn**, sáng hơn rêu một bậc, rêu lấn vào từng đốm, mép mềm. Phải đọc được
+  trong sương nhưng không giống đường lát (đã thử sáng hơn: trông như xi măng).
+- **Vũng méo tự nhiên** (thuỳ theo sin, `POND_LOBE_MIN`), nước xanh đen, viền mực, vành sáng mờ.
+- Đổi màu theo dạng chỉ là **lệch nhẹ** trong `themes.json`; mọi dạng chung một họ màu lạnh.
+
+**Không khí theo concept (u tối, sương, không an toàn):** nền trời và nước xa cùng màu sương
+`(0.3, 0.41, 0.41)` để rìa phòng tan vào sương thay vì đen kịt; nắng lạnh yếu; bão hoà 0,84;
+sương `fog` 0,22–0,34 (phòng sương dày theo `fog.md` thì tăng); 6 vệt sương trôi; cây nền nhạt
+dần vào màu sương (`BACKDROP_MIST`). **Đã thử và bỏ:** nắng vàng ấm, nước xanh ngọc, bão hoà
+1,08 — sáng đẹp nhưng ra rừng nhiệt đới, mất chất đầm sương.
+
+**Điểm sáng nhấn:** cụm nấm phát sáng `swamp_glow_mushrooms.tscn` (atlas
+`props/misty_swamp_glow/`, 3 dáng × 2 màu: xanh lục lam, hổ phách), 2–8 cụm/phòng qua khóa
+`accents` (`colour`, `count`, `lotus`), kèm quầng sáng vẽ mềm trên nền. **Không** tô nấm màu
+tím: trùng quái Nấm. Sen hồng thêm 1–3 bông trong vũng.
+
+**Bùn (`MudZone`):** đất ướt xanh ô-liu sẫm, cùng họ màu với nền, mép mềm (`edge_softness` 0,6),
+**không viền mực** (viền làm bùn trông như dán lên nền). Script vẽ nền làm đất quanh vòng bùn
+sẫm và ướt dần để mép bùn chìm vào đất. Khi đặt `extra_circles`, **đừng cho nhiều vòng cùng chạm
+một đường** (room_29 cũ: mọi vòng chạm x = 5,75 nên mép bùn thẳng tắp); cho tầm với lệch nhau
+vài mét. Cụm vòng chồng nhiều từng phình vô hạn qua smin; giờ shader và `contains_world_point`
+cùng giới hạn phình ở `k/4`.
+
+Màu nền chuẩn nằm ở `PALETTE` trong `build_swamp_room.py`. Ràng buộc shader: nước phải có
+`min(g, b) − r ≥ 0,024`, đất phải có `r ≥ min(g, b)` gần đúng; đổi màu thì kiểm lại.
 
 ### 5. Bộ prop (đều trong `world/biomes/misty_swamp/objects/` trừ khi ghi khác)
 
@@ -378,6 +458,8 @@ Quy tắc:
 
 ### 8. Kiểm tra khác
 
+- `check_connections.py`: cửa khớp layout, hai chiều, khớp `world_map.tres`
+  (`references/connections.md`).
 - `check_exits.gd` (Coral) dùng được cho Misty. Khi máy chậm, nó báo FAIL lệch một nhịp (cửa
   đầu "loaded" chính phòng, cửa sau "loaded" đích của cửa trước): chạy lại với
   `TRANSITION_SECONDS` lớn hơn (bản tạm, 10 s) trước khi kết luận.
@@ -400,10 +482,11 @@ Quy tắc:
 
 ## Việc còn thiếu
 
-1. **Base dọc (38):** chưa đo ánh xạ (mục 4). Large, Medium, ngang đã có.
+1. **Nội dung chưa chốt:** NPC và lều của 07, lều của 06, cơ chế Quiz của 16.
 2. **Phiên bản Misty của `probe_room`/`check_props`:** kiểm collision tràm, khoảng cách tài
    nguyên ≥ 3 m, ngân sách prop tự động.
-3. **Đặt quái Misty:** chưa có tài liệu tương đương EP của Coral.
+3. **Đặt quái Misty:** `references/placement.md` mượn khoảng cách của Coral, chờ người dùng duyệt;
+   chưa có script kiểm đợt quái của Trụ Hộ Mệnh.
 4. **Dựng lại 44 phòng còn lại** theo room_00, sau khi người dùng duyệt room_00. Mỗi phòng một
    `seed`, dấu ấn riêng, đo hiệu năng riêng.
 5. **Asset cho dạng khác lạ:** Hốc Phát Sáng (09) và Vườn Nấm Độc (19) hiện chỉ khác nhờ màu,
@@ -423,9 +506,11 @@ Quy tắc:
 | `scripts/build_swamp_room.py` | Nền, nước đầm (shore), `water_cell_runs`, cây/cây nền/lá nổi/lau/gốc/đom đóm vào scene |
 | `scripts/themes.json` | Năm dạng môi trường: màu nền, thông số `MistyRoomLook`, tỉ lệ cây, đom đóm |
 | `scripts/layouts/room_00.json` | Layout mẫu kiểu cũ (Checkpoint Large, tự khai báo đường, môi trường chép vào scene) |
-| `scripts/layouts/room_{30,11,24,29,09,19}.json` | Layout kiểu mới (theme + probe): Large, Large, Large raid, ngang, Medium, Large raid |
+| `scripts/layouts/room_XX.json` (01, 08, 09, 11, 15, 19, 21, 24, 25, 29, 30, 31, 32, 41, 42) | Layout kiểu mới (theme + probe) |
 | `scripts/layouts/probe/room_XX.json` | Kết quả probe của phòng trước khi dựng lại |
-| `scripts/godot/probe_misty_room.gd` | In ánh xạ nền, cửa, độ cao cầu, vòng bùn và vị trí nội dung phòng |
+| `scripts/godot/probe_misty_room.gd` | In ánh xạ nền, cửa, độ cao cầu, điểm mép đảo của cửa (`shore`), vòng bùn và vị trí nội dung phòng |
+| `scripts/check_connections.py` | Kiểm cửa nối: đích tồn tại, hai chiều đúng hướng, khớp bảng layout và `world_map.tres` |
+| `scripts/godot/check_misty_placement.gd` | Kiểm vị trí quái và gimmick đặt tay (`references/placement.md`) |
 | `world/biomes/misty_swamp/effects/misty_room_look.gd` | Node `MistyRoomLook`: môi trường, nắng, nước đầm, grade, lá gió từ một chỗ |
 | `world/biomes/misty_swamp/effects/swamp_water_noise.tres` | Noise dùng chung cho nước đầm |
 | `world/biomes/misty_swamp/effects/firefly_swarm.gd` | Đám đom đóm tản ra khi Foxy tới gần |

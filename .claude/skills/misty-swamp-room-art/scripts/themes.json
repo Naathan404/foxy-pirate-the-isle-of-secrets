@@ -2,8 +2,78 @@
   "dao_dam": {
     "name": "Đảo Đầm",
     "palette": {},
-    "look": {},
-    "fog": 0.5,
+    "look": {
+      "background_color": [
+        0.3,
+        0.41,
+        0.41
+      ],
+      "ambient_color": [
+        0.6,
+        0.74,
+        0.74
+      ],
+      "ambient_energy": 0.78,
+      "light_color": [
+        0.84,
+        0.93,
+        0.9
+      ],
+      "light_energy": 0.82,
+      "water_deep_color": [
+        0.3,
+        0.41,
+        0.41
+      ],
+      "water_lagoon_color": [
+        0.11,
+        0.21,
+        0.21
+      ],
+      "water_shallow_color": [
+        0.17,
+        0.27,
+        0.24
+      ],
+      "water_reef_color": [
+        0.12,
+        0.21,
+        0.19
+      ],
+      "water_caustic_color": [
+        0.45,
+        0.62,
+        0.56
+      ],
+      "water_foam_color": [
+        0.26,
+        0.38,
+        0.35
+      ],
+      "caustic_strength": 0.06,
+      "grade_exposure": 1.0,
+      "grade_saturation": 0.84,
+      "grade_tint": [
+        0.93,
+        1.0,
+        0.98
+      ],
+      "grade_vignette": 0.36,
+      "leaf_color": [
+        0.34,
+        0.42,
+        0.28,
+        0.7
+      ],
+      "trail_count": 6,
+      "trail_color": [
+        0.72,
+        0.84,
+        0.82,
+        0.09
+      ]
+    },
+    "fog": 0.26,
     "glow": [
       1.5,
       1.85,
@@ -40,92 +110,96 @@
       "duckweed_pond": 4,
       "reeds": 16,
       "stumps": 3
+    },
+    "accents": {
+      "colour": "cyan",
+      "count": 3,
+      "lotus": 2
     }
   },
   "bai_lau": {
     "name": "Bãi Lau Ngập",
     "palette": {
-      "moss": "#58603A",
-      "moss_light": "#656E40",
-      "moss_dark": "#454C2E",
-      "earth": "#524A33",
-      "mud": "#3F3826",
-      "mud_dark": "#2F2A1D",
-      "packed": "#756B4A",
-      "packed_light": "#807552",
-      "packed_edge": "#5C5238",
-      "water": "#34503F",
-      "water_deep": "#26402F",
-      "water_sheen": "#7E9A82",
-      "algae": "#5E6B38",
-      "tuft_dark": "#3A4426",
-      "tuft_light": "#707A42",
-      "leaf": "#6E5A36"
+      "moss": "#4D5A43",
+      "moss_light": "#5C6A4A",
+      "moss_dark": "#3D4A3B",
+      "packed": "#7A7C64",
+      "packed_light": "#868870",
+      "algae": "#556A40",
+      "tuft_light": "#7E8A5E"
     },
     "look": {
       "background_color": [
-        0.05,
-        0.055,
-        0.03
+        0.3,
+        0.41,
+        0.41
       ],
       "ambient_color": [
-        0.7,
-        0.72,
-        0.5
+        0.6,
+        0.74,
+        0.74
       ],
-      "ambient_energy": 0.7,
+      "ambient_energy": 0.78,
       "light_color": [
-        0.95,
-        0.92,
-        0.7
+        0.9,
+        0.93,
+        0.8
       ],
-      "light_energy": 0.85,
+      "light_energy": 0.82,
       "water_deep_color": [
-        0.07,
-        0.075,
-        0.04
+        0.3,
+        0.41,
+        0.41
       ],
       "water_lagoon_color": [
-        0.27,
-        0.3,
-        0.15
+        0.11,
+        0.21,
+        0.21
       ],
       "water_shallow_color": [
-        0.3,
-        0.26,
-        0.13
-      ],
-      "water_reef_color": [
-        0.22,
-        0.24,
-        0.12
-      ],
-      "water_caustic_color": [
-        0.65,
-        0.65,
-        0.4
-      ],
-      "water_foam_color": [
-        0.42,
-        0.42,
+        0.17,
+        0.27,
         0.24
       ],
-      "grade_exposure": 1.0,
-      "grade_saturation": 0.78,
-      "grade_tint": [
-        0.97,
-        1.0,
-        0.86
+      "water_reef_color": [
+        0.12,
+        0.21,
+        0.19
       ],
-      "grade_vignette": 0.3,
+      "water_caustic_color": [
+        0.45,
+        0.62,
+        0.56
+      ],
+      "water_foam_color": [
+        0.26,
+        0.38,
+        0.35
+      ],
+      "caustic_strength": 0.06,
+      "grade_exposure": 1.0,
+      "grade_saturation": 0.84,
+      "grade_tint": [
+        0.96,
+        1.0,
+        0.93
+      ],
+      "grade_vignette": 0.36,
       "leaf_color": [
-        0.5,
-        0.5,
-        0.2,
+        0.34,
+        0.42,
+        0.28,
         0.7
+      ],
+      "trail_count": 6,
+      "trail_color": [
+        0.72,
+        0.84,
+        0.82,
+        0.09
       ]
     },
-    "fog": 0.38,
+    "fog": 0.22,
     "glow": [
       1.6,
       1.8,
@@ -157,92 +231,97 @@
       "duckweed_pond": 5,
       "reeds": 34,
       "stumps": 2
+    },
+    "accents": {
+      "colour": "cyan",
+      "count": 3,
+      "lotus": 3
     }
   },
   "bai_bun": {
     "name": "Bãi Bùn Nâu",
     "palette": {
-      "moss": "#5A5236",
-      "moss_light": "#665C3A",
-      "moss_dark": "#453E29",
-      "earth": "#5A4A33",
-      "mud": "#43372A",
-      "mud_dark": "#30281E",
-      "packed": "#7A6A4A",
-      "packed_light": "#887656",
-      "packed_edge": "#5E5039",
-      "water": "#3A4A38",
-      "water_deep": "#2A3A2B",
-      "water_sheen": "#7C8670",
-      "algae": "#5D5E34",
-      "tuft_dark": "#3D3A22",
-      "tuft_light": "#706B38",
-      "leaf": "#7A5A32"
+      "moss": "#4E5143",
+      "moss_light": "#5B5D4A",
+      "moss_dark": "#3F443A",
+      "mud": "#42413A",
+      "mud_dark": "#30302C",
+      "packed": "#7A7562",
+      "packed_light": "#86806C",
+      "tuft_light": "#7C7E5E"
     },
     "look": {
       "background_color": [
-        0.05,
-        0.045,
-        0.03
+        0.3,
+        0.41,
+        0.41
       ],
       "ambient_color": [
-        0.68,
-        0.64,
-        0.52
-      ],
-      "ambient_energy": 0.68,
-      "light_color": [
-        0.95,
-        0.88,
+        0.6,
+        0.74,
         0.74
       ],
-      "light_energy": 0.8,
+      "ambient_energy": 0.78,
+      "light_color": [
+        0.9,
+        0.9,
+        0.82
+      ],
+      "light_energy": 0.82,
       "water_deep_color": [
-        0.06,
-        0.055,
-        0.04
+        0.3,
+        0.41,
+        0.41
       ],
       "water_lagoon_color": [
-        0.22,
-        0.2,
-        0.13
+        0.11,
+        0.21,
+        0.21
       ],
       "water_shallow_color": [
-        0.25,
-        0.2,
-        0.12
+        0.17,
+        0.27,
+        0.24
       ],
       "water_reef_color": [
-        0.18,
-        0.16,
-        0.1
+        0.12,
+        0.21,
+        0.19
       ],
       "water_caustic_color": [
-        0.55,
-        0.55,
-        0.38
+        0.45,
+        0.62,
+        0.56
       ],
       "water_foam_color": [
-        0.36,
-        0.33,
-        0.22
+        0.26,
+        0.38,
+        0.35
       ],
-      "grade_exposure": 0.96,
-      "grade_saturation": 0.66,
+      "caustic_strength": 0.06,
+      "grade_exposure": 1.0,
+      "grade_saturation": 0.84,
       "grade_tint": [
         0.97,
-        0.95,
-        0.88
+        0.98,
+        0.93
       ],
-      "grade_vignette": 0.34,
+      "grade_vignette": 0.36,
       "leaf_color": [
-        0.45,
-        0.36,
-        0.2,
+        0.34,
+        0.42,
+        0.28,
         0.7
+      ],
+      "trail_count": 6,
+      "trail_color": [
+        0.72,
+        0.84,
+        0.82,
+        0.09
       ]
     },
-    "fog": 0.45,
+    "fog": 0.22,
     "glow": [
       1.5,
       1.6,
@@ -275,95 +354,102 @@
       "duckweed_pond": 2,
       "reeds": 12,
       "stumps": 6
+    },
+    "accents": {
+      "colour": "cyan",
+      "count": 2,
+      "lotus": 1
     }
   },
   "hoc_sang": {
     "name": "Hốc Phát Sáng",
     "palette": {
-      "moss": "#2F4A40",
-      "moss_light": "#38574A",
-      "moss_dark": "#223830",
-      "earth": "#33382F",
-      "mud": "#242B25",
-      "mud_dark": "#1A201C",
-      "packed": "#4C5A4A",
-      "packed_light": "#566654",
-      "packed_edge": "#38443A",
-      "water": "#1F4A4A",
-      "water_deep": "#143134",
-      "water_sheen": "#5FA09A",
-      "algae": "#2F6A58",
-      "tuft_dark": "#233A30",
-      "tuft_light": "#4C8A6A",
-      "pebble": "#6F7F76",
-      "leaf": "#3E5A4A"
+      "moss": "#29464A",
+      "moss_light": "#315456",
+      "moss_dark": "#1E3539",
+      "mud": "#213034",
+      "mud_dark": "#162226",
+      "packed": "#4C6A64",
+      "packed_light": "#57766E",
+      "water": "#1B4C56",
+      "water_deep": "#10323C",
+      "water_shallow": "#2E7A7C",
+      "water_rim": "#8CD8CC",
+      "tuft_light": "#4C8470"
     },
     "look": {
       "background_color": [
-        0.015,
-        0.03,
-        0.03
+        0.1,
+        0.2,
+        0.23
       ],
       "ambient_color": [
-        0.34,
-        0.5,
-        0.46
+        0.4,
+        0.62,
+        0.66
       ],
-      "ambient_energy": 0.5,
-      "glow_intensity": 0.8,
+      "ambient_energy": 0.68,
       "light_color": [
-        0.6,
-        0.8,
-        0.78
+        0.62,
+        0.84,
+        0.9
       ],
-      "light_energy": 0.5,
+      "light_energy": 0.62,
       "water_deep_color": [
-        0.02,
-        0.05,
-        0.05
+        0.1,
+        0.2,
+        0.23
       ],
       "water_lagoon_color": [
-        0.07,
-        0.2,
-        0.2
+        0.05,
+        0.15,
+        0.18
       ],
       "water_shallow_color": [
-        0.09,
-        0.2,
-        0.17
+        0.17,
+        0.27,
+        0.24
       ],
       "water_reef_color": [
-        0.06,
-        0.17,
-        0.16
+        0.12,
+        0.21,
+        0.19
       ],
       "water_caustic_color": [
-        0.35,
-        0.8,
-        0.7
+        0.45,
+        0.62,
+        0.56
       ],
       "water_foam_color": [
-        0.2,
-        0.4,
+        0.26,
+        0.38,
         0.35
       ],
-      "caustic_strength": 0.14,
-      "grade_exposure": 0.88,
-      "grade_saturation": 0.8,
+      "caustic_strength": 0.06,
+      "grade_exposure": 0.96,
+      "grade_saturation": 0.84,
       "grade_tint": [
-        0.82,
+        0.88,
         1.0,
-        0.96
+        1.0
       ],
-      "grade_vignette": 0.52,
+      "grade_vignette": 0.5,
       "leaf_color": [
-        0.2,
-        0.45,
-        0.4,
-        0.6
-      ]
+        0.34,
+        0.42,
+        0.28,
+        0.7
+      ],
+      "trail_count": 6,
+      "trail_color": [
+        0.72,
+        0.84,
+        0.82,
+        0.09
+      ],
+      "glow_intensity": 0.85
     },
-    "fog": 0.6,
+    "fog": 0.34,
     "glow": [
       0.5,
       1.9,
@@ -395,92 +481,97 @@
       "duckweed_pond": 3,
       "reeds": 10,
       "stumps": 4
+    },
+    "accents": {
+      "colour": "cyan",
+      "count": 8,
+      "lotus": 2
     }
   },
   "vuon_nam": {
     "name": "Vườn Nấm Độc",
     "palette": {
-      "moss": "#4F5E34",
-      "moss_light": "#5D6D3B",
-      "moss_dark": "#3C4828",
-      "earth": "#4A3F40",
-      "mud": "#3A2F3A",
-      "mud_dark": "#2A222B",
-      "packed": "#6A5E48",
-      "packed_light": "#776A50",
-      "packed_edge": "#4F4535",
-      "water": "#34503A",
-      "water_deep": "#243D2B",
-      "water_sheen": "#8FA580",
-      "algae": "#6F8030",
-      "tuft_dark": "#33401F",
-      "tuft_light": "#76863F",
-      "leaf": "#6E4A62"
+      "moss": "#455650",
+      "moss_light": "#52645A",
+      "moss_dark": "#394649",
+      "mud": "#3D3C44",
+      "mud_dark": "#2C2B34",
+      "packed": "#6C7068",
+      "packed_light": "#787C72",
+      "leaf": "#6A4E64"
     },
     "look": {
       "background_color": [
-        0.04,
-        0.04,
-        0.025
+        0.3,
+        0.41,
+        0.41
       ],
       "ambient_color": [
         0.62,
-        0.64,
-        0.45
+        0.7,
+        0.76
       ],
-      "ambient_energy": 0.62,
+      "ambient_energy": 0.78,
       "light_color": [
-        0.88,
-        0.92,
-        0.7
+        0.84,
+        0.93,
+        0.9
       ],
-      "light_energy": 0.72,
+      "light_energy": 0.82,
       "water_deep_color": [
-        0.05,
-        0.06,
-        0.03
+        0.3,
+        0.41,
+        0.41
       ],
       "water_lagoon_color": [
-        0.2,
-        0.25,
-        0.1
+        0.11,
+        0.21,
+        0.21
       ],
       "water_shallow_color": [
-        0.22,
-        0.22,
-        0.1
+        0.17,
+        0.27,
+        0.24
       ],
       "water_reef_color": [
-        0.17,
-        0.2,
-        0.09
+        0.12,
+        0.21,
+        0.19
       ],
       "water_caustic_color": [
-        0.65,
-        0.7,
-        0.3
+        0.45,
+        0.62,
+        0.56
       ],
       "water_foam_color": [
+        0.26,
         0.38,
-        0.4,
-        0.18
+        0.35
       ],
-      "grade_exposure": 0.95,
-      "grade_saturation": 0.8,
+      "caustic_strength": 0.06,
+      "grade_exposure": 1.0,
+      "grade_saturation": 0.84,
       "grade_tint": [
-        0.95,
+        0.93,
         0.98,
-        0.84
+        0.98
       ],
       "grade_vignette": 0.36,
       "leaf_color": [
-        0.5,
-        0.35,
-        0.5,
-        0.65
+        0.34,
+        0.42,
+        0.28,
+        0.7
+      ],
+      "trail_count": 6,
+      "trail_color": [
+        0.72,
+        0.84,
+        0.82,
+        0.09
       ]
     },
-    "fog": 0.55,
+    "fog": 0.3,
     "glow": [
       1.3,
       1.6,
@@ -517,6 +608,11 @@
       "duckweed_pond": 4,
       "reeds": 12,
       "stumps": 5
+    },
+    "accents": {
+      "colour": "cyan",
+      "count": 5,
+      "lotus": 2
     }
   }
 }

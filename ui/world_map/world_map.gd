@@ -4,6 +4,9 @@ extends CanvasLayer
 ## zooms into its rooms. GameManager owns the tree pause (State.WORLD_MAP); this node only
 ## asks for it, like the pause menu.
 
+signal waystone_selected(destination: BuildingDefinition)
+signal waystone_closed
+
 enum Phase { CLOSED, OPENING, WORLD, ZOOMING, BIOME, CLOSING }
 
 const TEXT := preload("res://ui/localization/game_text.gd")
@@ -24,12 +27,11 @@ const INK_PROGRESS_PARAM := &"progress"
 const INK_HIDDEN := 0.0
 const INK_SHOWN := 1.0
 const WORLD_TITLE := "World Map"
-const LOCKED_TEXT := "Locked - the way is not open yet"
-const UNCHARTED_TEXT := "Uncharted waters"
-const UNCHARTED_NAME := "???"
 const DENIED_SHAKE_COUNT := 2.0
 ## Keyboard focus prefers islands straight ahead over ones off to the side.
 const SIDEWAYS_COST_WEIGHT := 2
+const WAYSTONE_TITLE_FONT_SIZE := 40
+const WAYSTONE_HEADER_GAP_PIXELS := 10
 
 @export_group("Motion")
 @export_range(0.1, 1.5, 0.01, "suffix:s") var ink_open_seconds: float = 0.5
@@ -44,6 +46,9 @@ var _previous_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _tween: Tween
 var _shake_tween: Tween
 var _objective_note: OBJECTIVE_NOTE
+var _waystone_mode := false
+var _waystones: Array[BuildingDefinition] = []
+var _waystone_origin: StringName = &""
 
 @onready var _root: Control = %Root
 @onready var _background: TextureRect = %Background
@@ -61,6 +66,8 @@ func _ready() -> void:
 	_canvas.biome_hovered.connect(_on_biome_hovered)
 	_canvas.biome_pressed.connect(_on_biome_pressed)
 	_canvas.back_pressed.connect(_go_back)
+	_canvas.waystone_hovered.connect(_on_waystone_hovered)
+	_canvas.waystone_pressed.connect(_on_waystone_pressed)
 	_objective_note = OBJECTIVE_NOTE.new()
 	_content.add_child(_objective_note)
 
@@ -68,6 +75,10 @@ func _ready() -> void:
 # Unhandled, like the pause menu: panels that consume a key first keep it.
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_echo():
+		return
+	if _waystone_mode:
+		if _handle_waystone_input(event):
+			get_viewport().set_input_as_handled()
 		return
 	match _phase:
 		Phase.CLOSED:
@@ -82,9 +93,20 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 
 
+func _input(event: InputEvent) -> void:
+	if _waystone_mode and _phase != Phase.CLOSED and event is InputEventKey:
+		var key := event as InputEventKey
+		if key.keycode == KEY_SPACE:
+			get_viewport().set_input_as_handled()
+			if key.pressed and not key.echo:
+				_close_waystones()
+
+
 func _exit_tree() -> void:
 	_kill_tweens()
 	if _phase == Phase.CLOSED:
+		return
+	if _waystone_mode:
 		return
 	Input.mouse_mode = _previous_mouse_mode
 	get_node("/root/GameManager").exit_world_map()
@@ -92,6 +114,160 @@ func _exit_tree() -> void:
 
 func is_open() -> bool:
 	return _phase != Phase.CLOSED
+
+
+## Refreshes chart visibility after editor tools change the session's map override.
+func refresh_progress() -> void:
+	var manager := get_node("/root/GameManager")
+	_canvas.show_progress(manager.map_progress, _unlocked_biomes(manager))
+	if _phase == Phase.WORLD:
+		if _waystone_mode:
+			_show_waystone_status(_canvas.waystone_focus)
+		else:
+			_show_world_header()
+
+
+func open_for_waystones(
+	waystones: Array[BuildingDefinition],
+	routes: Array[BuildingDefinition],
+	origin: BuildingDefinition
+) -> void:
+	_waystone_mode = true
+	_waystones = waystones
+	_waystone_origin = origin.flag
+	var manager := get_node("/root/GameManager")
+	_canvas.show_progress(manager.map_progress, _unlocked_biomes(manager))
+	_canvas.zoom_index = WorldMapCanvas.NO_BIOME
+	_canvas.zoom_progress = 0.0
+	_canvas.configure_waystones(waystones, routes, origin.flag)
+	_objective_note.hide()
+	_title.text = TEXT.text("Choose a waystone")
+	_title.add_theme_font_size_override("font_size", WAYSTONE_TITLE_FONT_SIZE)
+	(_title.get_parent() as VBoxContainer).add_theme_constant_override(
+		"separation", WAYSTONE_HEADER_GAP_PIXELS
+	)
+	_hint.show_waystones()
+	_show_waystone_status(_canvas.waystone_focus)
+	_play_open_animation(Phase.WORLD)
+
+
+func update_waystone_routes(routes: Array[BuildingDefinition], checking: bool) -> void:
+	_waystones = routes
+	_canvas.configure_waystones(routes, routes, _waystone_origin)
+	if _phase in [Phase.BIOME, Phase.ZOOMING]:
+		_canvas.waystone_focus = -1
+		for index in range(routes.size()):
+			if _canvas.get_waystone_biome_index(index) == _canvas.zoom_index:
+				_canvas.waystone_focus = index
+				break
+	if checking:
+		_subtitle.text = TEXT.text("Checking destinations...")
+	else:
+		_show_waystone_status(_canvas.waystone_focus)
+
+
+func show_waystone_failure() -> void:
+	_subtitle.text = TEXT.text("GAME_TEXT_0813")
+
+
+func _handle_waystone_input(event: InputEvent) -> bool:
+	if event.is_action_pressed(TOGGLE_ACTION):
+		_close_waystones()
+		return true
+	if _phase not in [Phase.WORLD, Phase.BIOME]:
+		return event.is_action_pressed(CANCEL_ACTION) or _is_waystone_confirm(event)
+	if event.is_action_pressed(CANCEL_ACTION):
+		_go_back()
+		return true
+	if _is_waystone_confirm(event):
+		if _phase == Phase.WORLD:
+			_enter_waystone_biome(_canvas.get_waystone_biome_index(_canvas.waystone_focus))
+		else:
+			_on_waystone_pressed(_canvas.waystone_focus)
+		return true
+	for action: StringName in NAVIGATION_ACTIONS:
+		if event.is_action_pressed(action):
+			_move_waystone_focus(Vector2(NAVIGATION_ACTIONS[action]))
+			return true
+	return false
+
+
+func _is_waystone_confirm(event: InputEvent) -> bool:
+	if not event is InputEventKey or not event.is_pressed():
+		return false
+	var key := event as InputEventKey
+	return key.keycode in [KEY_ENTER, KEY_KP_ENTER]
+
+
+func _move_waystone_focus(direction: Vector2) -> void:
+	var current := _canvas.waystone_focus
+	if current < 0 or current >= _waystones.size():
+		return
+	var from := _canvas.get_waystone_position(current)
+	var best := -1
+	var best_cost := INF
+	for i: int in range(_waystones.size()):
+		if i == current or not _canvas.is_waystone_visible(i):
+			continue
+		var offset := _canvas.get_waystone_position(i) - from
+		var forward := offset.dot(direction)
+		if forward <= 0.0:
+			continue
+		var sideways := absf(offset.cross(direction))
+		var cost := forward + sideways * SIDEWAYS_COST_WEIGHT
+		if cost < best_cost:
+			best_cost = cost
+			best = i
+	if best >= 0:
+		_canvas.waystone_focus = best
+		_show_waystone_status(best)
+		_audio.play_menu_cue(_audio.MenuCue.FOCUS)
+
+
+func _on_waystone_hovered(index: int) -> void:
+	if _waystone_mode:
+		_show_waystone_status(index)
+
+
+func _on_waystone_pressed(index: int) -> void:
+	if not _waystone_mode or _phase != Phase.BIOME or index < 0 or index >= _waystones.size():
+		return
+	if not _canvas.is_waystone_available(index):
+		_audio.play_menu_cue(_audio.MenuCue.ERROR)
+		_show_waystone_status(index)
+		return
+	var destination := _waystones[index]
+	_play_close_animation(_finish_waystone_selection.bind(destination))
+
+
+func _finish_waystone_selection(destination: BuildingDefinition) -> void:
+	_phase = Phase.CLOSED
+	_root.hide()
+	waystone_selected.emit(destination)
+
+
+func _show_waystone_status(index: int) -> void:
+	if index < 0 or index >= _waystones.size():
+		_subtitle.text = TEXT.text("No destinations available")
+		return
+	var status := "Unavailable"
+	if _waystones[index].flag == _waystone_origin:
+		status = "Current waystone"
+	elif _canvas.is_waystone_available(index):
+		status = "Ready to travel"
+	_subtitle.text = "%s — %s" % [TEXT.text(_waystones[index].title), TEXT.text(status)]
+
+
+func _close_waystones() -> void:
+	if _phase in [Phase.CLOSED, Phase.CLOSING]:
+		return
+	_play_close_animation(_finish_waystone_close)
+
+
+func _finish_waystone_close() -> void:
+	_phase = Phase.CLOSED
+	_root.hide()
+	waystone_closed.emit()
 
 
 ## Opens the chart, dives into the room's biome and rings the room.
@@ -132,11 +308,10 @@ func _open(restore_last_view: bool = true) -> bool:
 	var manager := get_node("/root/GameManager")
 	if _canvas.world_map == null or not manager.enter_world_map():
 		return false
-	_audio.play_ui(OPEN_SOUND, PAPER_VOLUME_DB)
 	_previous_mouse_mode = Input.mouse_mode
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_objective_note.refresh()
-	_canvas.show_progress(manager.map_progress, _unlocked_biomes(manager))
+	refresh_progress()
 	_canvas.focused_index = _initial_focus()
 	var remembered_index := WorldMapCanvas.NO_BIOME
 	if restore_last_view and not manager.last_world_map_biome_id.is_empty():
@@ -154,6 +329,13 @@ func _open(restore_last_view: bool = true) -> bool:
 	else:
 		_show_world_header()
 
+	var arrival := Phase.BIOME if remembered_index != WorldMapCanvas.NO_BIOME else Phase.WORLD
+	_play_open_animation(arrival)
+	return true
+
+
+func _play_open_animation(arrival: Phase) -> void:
+	_audio.play_ui(OPEN_SOUND, PAPER_VOLUME_DB)
 	_phase = Phase.OPENING
 	_root.show()
 	_set_ink_progress(INK_HIDDEN)
@@ -163,9 +345,7 @@ func _open(restore_last_view: bool = true) -> bool:
 	var ink := _tween.tween_method(_set_ink_progress, INK_HIDDEN, INK_SHOWN, ink_open_seconds)
 	ink.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_tween.tween_property(_content, "modulate:a", 1.0, content_fade_seconds)
-	var arrival := Phase.BIOME if remembered_index != WorldMapCanvas.NO_BIOME else Phase.WORLD
 	_tween.chain().tween_callback(_set_phase.bind(arrival))
-	return true
 
 
 func _close() -> void:
@@ -173,6 +353,10 @@ func _close() -> void:
 	manager.last_world_map_biome_id = (
 		_canvas.world_map.biomes[_canvas.zoom_index].biome_id if _phase == Phase.BIOME else &""
 	)
+	_play_close_animation(_finish_close)
+
+
+func _play_close_animation(on_finished: Callable) -> void:
 	_phase = Phase.CLOSING
 	_audio.play_ui(CLOSE_SOUND, PAPER_VOLUME_DB)
 	_kill_tweens()
@@ -182,7 +366,7 @@ func _close() -> void:
 	)
 	ink.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	_tween.tween_property(_content, "modulate:a", 0.0, content_fade_seconds)
-	_tween.chain().tween_callback(_finish_close)
+	_tween.chain().tween_callback(on_finished)
 
 
 func _finish_close() -> void:
@@ -195,6 +379,16 @@ func _finish_close() -> void:
 
 ## Esc and right click step back one layer: rooms -> world -> closed.
 func _go_back() -> void:
+	if _waystone_mode:
+		if _phase == Phase.BIOME:
+			_audio.play_menu_cue(_audio.MenuCue.BACK)
+			_zoom_to(0.0, Phase.WORLD)
+			_title.text = TEXT.text("Choose a waystone")
+			_hint.show_waystones()
+			_show_waystone_status(_canvas.waystone_focus)
+		elif _phase == Phase.WORLD:
+			_close_waystones()
+		return
 	match _phase:
 		Phase.BIOME:
 			_audio.play_menu_cue(_audio.MenuCue.BACK)
@@ -202,6 +396,31 @@ func _go_back() -> void:
 			_show_world_header()
 		Phase.WORLD:
 			_close()
+
+
+func _enter_waystone_biome(index: int) -> void:
+	if index < 0 or index >= _canvas.world_map.biomes.size():
+		return
+	var biome := _canvas.world_map.biomes[index]
+	if biome.rooms.is_empty():
+		_audio.play_menu_cue(_audio.MenuCue.ERROR)
+		return
+	if _canvas.get_status(index) in [BiomeMapData.Status.UNCHARTED, BiomeMapData.Status.LOCKED]:
+		_shake_denied()
+		return
+	_canvas.focused_index = index
+	_canvas.zoom_index = index
+	if _canvas.get_waystone_biome_index(_canvas.waystone_focus) != index:
+		_canvas.waystone_focus = -1
+		for i: int in range(_waystones.size()):
+			if _canvas.get_waystone_biome_index(i) == index:
+				_canvas.waystone_focus = i
+				break
+	_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
+	_zoom_to(1.0, Phase.BIOME)
+	_title.text = TEXT.text(biome.display_name)
+	_show_waystone_status(_canvas.waystone_focus)
+	_hint.show_waystone_biome()
 
 
 func _enter_biome(index: int) -> void:
@@ -265,15 +484,15 @@ func _on_biome_hovered(index: int) -> void:
 
 func _on_biome_pressed(index: int) -> void:
 	if _phase == Phase.WORLD:
-		_enter_biome(index)
+		if _waystone_mode:
+			_enter_waystone_biome(index)
+		else:
+			_enter_biome(index)
 
 
 func _show_world_header() -> void:
 	_title.text = TEXT.text(WORLD_TITLE)
-	var index := _canvas.focused_index
-	_subtitle.text = (
-		"" if index == WorldMapCanvas.NO_BIOME else _status_text(_canvas.get_status(index))
-	)
+	_subtitle.text = ""
 	_hint.show_world()
 
 
@@ -281,17 +500,6 @@ func _show_biome_header(index: int) -> void:
 	_title.text = _canvas.world_map.biomes[index].display_name
 	_subtitle.text = ""
 	_hint.show_biome()
-
-
-## Only closed waters get a note. How much is left to find stays a secret, so the map never
-## says how many rooms a biome holds.
-func _status_text(status: BiomeMapData.Status) -> String:
-	match status:
-		BiomeMapData.Status.UNCHARTED:
-			return TEXT.text(UNCHARTED_TEXT)
-		BiomeMapData.Status.LOCKED:
-			return TEXT.text(LOCKED_TEXT)
-	return ""
 
 
 func _initial_focus() -> int:
@@ -305,7 +513,9 @@ func _unlocked_biomes(manager: Node) -> Dictionary[StringName, bool]:
 	var unlocked: Dictionary[StringName, bool] = {}
 	for biome: BiomeMapData in _canvas.world_map.biomes:
 		unlocked[biome.biome_id] = (
-			biome.unlock_flag.is_empty() or manager.has_story_flag(biome.unlock_flag)
+			(OS.is_debug_build() and manager.map_progress.debug_all_rooms_revealed)
+			or biome.unlock_flag.is_empty()
+			or manager.has_story_flag(biome.unlock_flag)
 		)
 	return unlocked
 

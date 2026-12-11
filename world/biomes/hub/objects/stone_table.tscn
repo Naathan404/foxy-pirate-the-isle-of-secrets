@@ -223,7 +223,7 @@ mesh = SubResource("Mesh_gale_vein")
 
 [node name="EmberRing" type="Sprite3D" parent="." unique_id=1450583379]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.48, -1.875)
-pixel_size = 0.0009
+pixel_size = 0.004408594
 billboard = 1
 no_depth_test = true
 render_priority = 3
@@ -231,7 +231,7 @@ texture = ExtResource("4_ember_ring")
 
 [node name="TideRing" type="Sprite3D" parent="." unique_id=52154413]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 1.48, -0.2)
-pixel_size = 0.0009
+pixel_size = 0.004408594
 billboard = 1
 no_depth_test = true
 render_priority = 3
@@ -239,7 +239,7 @@ texture = ExtResource("5_tide_ring")
 
 [node name="FloraRing" type="Sprite3D" parent="." unique_id=1704685159]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 1.48, -0.2)
-pixel_size = 0.0009
+pixel_size = 0.004408594
 billboard = 1
 no_depth_test = true
 render_priority = 3
@@ -247,7 +247,7 @@ texture = ExtResource("6_flora_ring")
 
 [node name="GaleRing" type="Sprite3D" parent="." unique_id=1067219170]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.48, 2.1)
-pixel_size = 0.0009
+pixel_size = 0.004408594
 billboard = 1
 no_depth_test = true
 render_priority = 3

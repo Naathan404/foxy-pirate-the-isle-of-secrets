@@ -218,7 +218,7 @@ func _sweep(from: Vector3, to: Vector3) -> Dictionary:
 	return result
 
 
-## Grass, logs and landed crab eggs sit below pellet height; catch them with a floor ray.
+## Low props, crab eggs and grounded fireflies can sit below the pellet's flight height.
 func _sweep_low_target(from: Vector3, to: Vector3) -> Dictionary:
 	var low_from := Vector3(from.x, _floor_y + LOW_TARGET_HEIGHT_UNITS, from.z)
 	var low_to := Vector3(to.x, _floor_y + LOW_TARGET_HEIGHT_UNITS, to.z)
@@ -236,7 +236,11 @@ func _sweep_low_target(from: Vector3, to: Vector3) -> Dictionary:
 		if (
 			hurtbox != null
 			and _is_valid_target(hurtbox)
-			and (hurtbox.actor is DestructibleProp or hurtbox.actor is CrabEgg)
+			and (
+				hurtbox.actor is DestructibleProp
+				or hurtbox.actor is CrabEgg
+				or hurtbox.actor is FireflyEnemy
+			)
 		):
 			return {&"collider": hurtbox, &"position": hit.position, &"normal": hit.normal}
 		excluded.append(hit.rid)

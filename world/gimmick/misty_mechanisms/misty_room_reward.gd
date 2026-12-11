@@ -7,6 +7,7 @@ const CHEST_ARRIVAL := preload("res://world/objects/chest_arrival.gd")
 @export var enemies: Array[EnemyBase] = []
 @export var sustain_pillars: Array[MistySustainPillar] = []
 @export var exit_seal: ExitSeal
+@export var sync_pillar: MistySyncPillar
 @export var completion_flag: StringName
 @export var chest_name: StringName = &"ChallengeChest"
 @export var chest_gold_range := Vector2i(10, 20)
@@ -25,7 +26,8 @@ func _ready() -> void:
 	if enemies.has(null) or sustain_pillars.has(null):
 		push_error("Misty room reward has an empty enemy or pillar slot.")
 		return
-	if enemies.is_empty() and sustain_pillars.is_empty() and exit_seal == null:
+	var has_mechanism := exit_seal != null or sync_pillar != null
+	if enemies.is_empty() and sustain_pillars.is_empty() and not has_mechanism:
 		push_error("Misty room reward needs at least one completion condition.")
 		return
 	for enemy: EnemyBase in enemies:
@@ -34,6 +36,8 @@ func _ready() -> void:
 		pillar.lit_changed.connect(_on_pillar_lit_changed)
 	if exit_seal != null:
 		exit_seal.opened.connect(_queue_completion_check)
+	if sync_pillar != null:
+		sync_pillar.completed.connect(_queue_completion_check)
 	# BaseRoom restores enemy state after this marker is ready.
 	_queue_completion_check()
 
@@ -75,6 +79,8 @@ func _spawn_reward(earned_now: bool) -> void:
 
 func _all_conditions_met() -> bool:
 	if exit_seal != null and not exit_seal.is_open():
+		return false
+	if sync_pillar != null and not sync_pillar.is_completed():
 		return false
 	for enemy: EnemyBase in enemies:
 		if is_instance_valid(enemy) and not enemy.dead and not enemy.is_queued_for_deletion():

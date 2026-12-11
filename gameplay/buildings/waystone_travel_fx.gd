@@ -13,6 +13,10 @@ const MAX_LIGHT_ENERGY := 3.2
 var _camera: BoundedFollowCamera3D
 var _camera_process_mode: Node.ProcessMode
 var _camera_distance_scale := 1.0
+var _actor_animator: AnimationPlayer
+var _actor_animator_mode := Node.PROCESS_MODE_INHERIT
+var _actor_spine: Node
+var _actor_spine_mode := Node.PROCESS_MODE_INHERIT
 
 @onready var _seal: MeshInstance3D = $Seal
 @onready var _column: MeshInstance3D = $Column
@@ -22,6 +26,7 @@ var _camera_distance_scale := 1.0
 
 func _exit_tree() -> void:
 	_restore_camera()
+	_restore_actor()
 
 
 func charge(player: Player) -> Tween:
@@ -57,8 +62,27 @@ func land(player: Player) -> Tween:
 	return motion
 
 
+## Prepare the idle pose while the destination is still covered and gameplay is paused.
+func prepare_arrival(player: Player) -> void:
+	if not is_instance_valid(player.visual):
+		return
+	var visual := player.visual
+	_actor_animator = visual.animation_player
+	if is_instance_valid(_actor_animator):
+		_actor_animator_mode = _actor_animator.process_mode
+		_actor_animator.process_mode = Node.PROCESS_MODE_ALWAYS
+	_actor_spine = visual.get_node_or_null("SpineIdlePreview")
+	if is_instance_valid(_actor_spine):
+		_actor_spine_mode = _actor_spine.process_mode
+		_actor_spine.process_mode = Node.PROCESS_MODE_ALWAYS
+	visual.play_cinematic_idle_down(player.camera)
+	if is_instance_valid(_actor_animator):
+		_actor_animator.advance(0.0)
+
+
 func release() -> void:
 	_restore_camera()
+	_restore_actor()
 	queue_free()
 
 
@@ -77,6 +101,15 @@ func _restore_camera() -> void:
 		_camera.zoom_follow_distance(_camera_distance_scale)
 		_camera.process_mode = _camera_process_mode
 		_camera = null
+
+
+func _restore_actor() -> void:
+	if is_instance_valid(_actor_animator):
+		_actor_animator.process_mode = _actor_animator_mode
+	if is_instance_valid(_actor_spine):
+		_actor_spine.process_mode = _actor_spine_mode
+	_actor_animator = null
+	_actor_spine = null
 
 
 func _animate(from: float, to: float, seconds: float, delay_seconds := 0.0) -> Tween:

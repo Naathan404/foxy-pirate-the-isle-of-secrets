@@ -84,9 +84,14 @@ const PROJECTILE_SCENES: PackedStringArray = [
 	"res://gameplay/weapons/attack scenes/dagger_throw.tscn",
 	"res://gameplay/combat/effects/meteor_effect.tscn",
 ]
-## Screen overlays a fight starts: the hit shockwave and the glow of a full Chaos gauge.
+## Screen overlays that first appear mid-play: the hit shockwave, the glow of a full Chaos gauge,
+## the red edges and white health-bar flash of taking damage and the closing iris of a void fall.
 const SCREEN_EFFECT_SHADERS: Array[Shader] = [
 	preload("res://core/autoload/shockwave.gdshader"),
+	preload("res://gameplay/player/effects/hit_vignette.gdshader"),
+	preload("res://gameplay/player/effects/low_health_vignette.gdshader"),
+	preload("res://gameplay/inventory/menu/silhouette.gdshader"),
+	preload("res://world/components/void_fall_iris.gdshader"),
 	preload("res://gameplay/player/hud/chaos_corner_glow.gdshader"),
 	preload("res://gameplay/player/hud/chaos_halo.gdshader"),
 ]

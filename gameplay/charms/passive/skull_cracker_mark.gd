@@ -1,6 +1,6 @@
 class_name SkullCrackerMark
 extends CharmTargetMark
-## Tracks hits and refreshes the mark when Foxy damages this enemy.
+## Tracks hits and refreshes the mark when Foxy damages this target.
 
 const TEXT := preload("res://ui/localization/game_text.gd")
 const PROGRESS_TEXT := "CHARM_SKULL_CRACKER_PROGRESS"
@@ -13,9 +13,10 @@ var _hits := 0
 
 func _ready() -> void:
 	super._ready()
+	_target.connect(&"damage_received", _on_damage_received)
 	var enemy := _target as EnemyBase
-	enemy.damage_received.connect(_on_damage_received)
-	enemy.died.connect(clear)
+	if enemy != null:
+		enemy.died.connect(clear)
 
 
 func _notification(what: int) -> void:

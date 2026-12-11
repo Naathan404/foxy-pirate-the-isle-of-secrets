@@ -224,6 +224,26 @@ func is_open() -> bool:
 	return _is_open
 
 
+func get_current_tab() -> Tab:
+	return _current_tab
+
+
+func get_tab_button(tab: Tab) -> Control:
+	return _tab_buttons.get(tab)
+
+
+func get_back_button() -> Control:
+	return _back_button
+
+
+func get_weapons_tab() -> InventoryWeaponsTab:
+	return _weapons_tab
+
+
+func get_charms_tab() -> InventoryCharmsTab:
+	return _charms_tab
+
+
 func _show_on_map(scene_path: String) -> void:
 	var player := get_parent() as Player
 	if player == null:

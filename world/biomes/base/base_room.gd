@@ -55,6 +55,11 @@ const ENEMY_VOID_PROBE_METERS := 8.0
 ## room can be rested at and save the game only while this flag is on.
 @export var safe_room: bool = false
 
+@export_group("Loading")
+## For rooms much wider than the camera view: every part is drawn once behind the loading
+## screen, so shaders do not compile while Foxy walks. Adds a short moment to each arrival.
+@export var prewarm_whole_room: bool = false
+
 @export_group("Loot")
 ## Limits each destructible's loot roll in resource-scarce locations such as the hub.
 @export_range(0.0, 1.0, 0.01) var destructible_drop_chance_cap: float = 1.0
