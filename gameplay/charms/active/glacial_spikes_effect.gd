@@ -135,8 +135,8 @@ func _hit_hurtbox(hurtbox: HurtBox, site: Vector3) -> void:
 	if _damage_target(target, _damage, site, 0.4) <= 0.0:
 		return
 	_struck.append(target)
-	if target is EnemyBase:
-		(target as EnemyBase).apply_charm_stun(definition.get_param_float(&"stun_seconds"))
+	if target.has_method(&"apply_charm_stun"):
+		target.call(&"apply_charm_stun", definition.get_param_float(&"stun_seconds"))
 	get_node("/root/HitstopController").request_local(null, target, 0.04)
 	if not _impact_reported:
 		_impact_reported = true

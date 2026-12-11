@@ -57,7 +57,7 @@ func on_dash_started() -> void:
 	)
 	CharmFeel.shake(actor, LAUNCH_SHAKE_PIXELS, LAUNCH_SHAKE_SECONDS)
 	CharmFeel.sound(actor, CharmFeel.WHOOSH_SOUND, start, LAUNCH_VOLUME_DB, LAUNCH_PITCH)
-	var target := _nearest_enemy()
+	var target := _nearest_target()
 	var controller := actor.get("weapon_controller") as WeaponController
 	var weapon := controller.equipped if is_instance_valid(controller) else null
 	var attack := weapon.get_attack(&"normal") if weapon != null else null
@@ -86,16 +86,16 @@ func cancel_active() -> void:
 	runtime.counter = 0
 
 
-func _nearest_enemy() -> Node3D:
+func _nearest_target() -> Node3D:
 	var nearest: Node3D
 	var nearest_distance := INF
-	for candidate: Node in actor.get_tree().get_nodes_in_group(&"enemy"):
-		var enemy := candidate as Node3D
-		if not _is_alive(enemy):
+	for candidate: Node in _combat_target_candidates():
+		var target := candidate as Node3D
+		if not _is_alive(target):
 			continue
-		var distance := actor.global_position.distance_squared_to(enemy.global_position)
+		var distance := actor.global_position.distance_squared_to(target.global_position)
 		if distance < nearest_distance:
-			nearest = enemy
+			nearest = target
 			nearest_distance = distance
 	return nearest
 
@@ -116,9 +116,13 @@ func _advance_flame(flight: Flight, delta: float) -> bool:
 		var wall_hit := actor.get_world_3d().direct_space_state.intersect_ray(query)
 		if not wall_hit.is_empty():
 			var contact: Vector3 = wall_hit.position
-			flight.visual.global_position = contact
-			CharmVfx.spawn(actor.get_parent(), contact, FLAME_COLOR, WALL_SPLASH_RADIUS_UNITS)
-			return false
+			if TrainingDummy.from_movement_body(wall_hit.collider) == flight.target:
+				destination = contact
+				next = contact
+			else:
+				flight.visual.global_position = contact
+				CharmVfx.spawn(actor.get_parent(), contact, FLAME_COLOR, WALL_SPLASH_RADIUS_UNITS)
+				return false
 		flight.visual.face_direction(start.direction_to(next))
 	flight.visual.global_position = next
 	if next != destination:
@@ -147,7 +151,9 @@ func _is_alive(target: Node3D) -> bool:
 		return false
 	if target is EnemyBase:
 		return not (target as EnemyBase).dead
-	return target is BossBase and not (target as BossBase).is_defeated()
+	return (
+		target is TrainingDummy or (target is BossBase and not (target as BossBase).is_defeated())
+	)
 
 
 class Flight:

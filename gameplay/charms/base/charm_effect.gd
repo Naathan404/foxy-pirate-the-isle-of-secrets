@@ -193,16 +193,21 @@ func _current_cast_id() -> int:
 	return cast_id if cast_id != 0 else next_cast_id()
 
 
-func _targets_in_radius(
-	center: Vector3, radius: float, additional_group: StringName = &""
-) -> Array[Node3D]:
+func _combat_target_candidates() -> Array[Node]:
 	var tree := actor.get_tree()
 	var candidates := tree.get_nodes_in_group(&"enemy")
 	for dummy in tree.get_nodes_in_group(&"training_dummy"):
 		if not dummy.is_in_group(&"enemy"):
 			candidates.append(dummy)
+	return candidates
+
+
+func _targets_in_radius(
+	center: Vector3, radius: float, additional_group: StringName = &""
+) -> Array[Node3D]:
+	var candidates := _combat_target_candidates()
 	if not additional_group.is_empty():
-		for candidate in tree.get_nodes_in_group(additional_group):
+		for candidate in actor.get_tree().get_nodes_in_group(additional_group):
 			if not candidate.is_in_group(&"enemy") and not candidate.is_in_group(&"training_dummy"):
 				candidates.append(candidate)
 	var targets: Array[Node3D] = []

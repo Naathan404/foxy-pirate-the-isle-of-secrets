@@ -249,6 +249,21 @@ March không đập vỡ rương (`DestructibleProp.can_charm_shatter()` trả `
 tiêu thường, nên rương mở qua `receive_damage` và rớt đủ vàng, đá nguyền, item, ghi chép. Đòn
 lao của elite cua ẩn sĩ (`break_from_impact`) cũng không phá rương.
 
+### 8.1 Luyện Charm với Training Dummy
+
+Bia tập nhận đòn và hiển thị sát thương như mục tiêu chiến đấu. Bia luôn đứng yên,
+không mất HP và không kích hoạt hiệu ứng cần hạ địch, như Death Bloom hay Pirate's Greed.
+Đòn thường trúng bia vẫn được tính cho các Charm bị động theo lượt đánh.
+
+- **Crimson Band và Meteor Strike.** Bia hiện sát thương theo từng nhịp chảy máu.
+  Meteor Strike dùng 100 HP tham chiếu của bia, nên mỗi nhịp gây 3 HP.
+- **Glacial Spikes, Kraken's March và Skull Cracker.** Vòng vàng trên bia hiện trong thời
+  gian choáng. Skull Cracker theo dõi số đòn trên từng bia riêng.
+- **Backstabber.** Bia quay mặt theo trục `+Z` cục bộ của scene. Đòn thường cận chiến từ
+  nửa sau được tính là đánh sau lưng, kể cả khi sprite xoay theo camera.
+- **Sea Phantom và Tide Grapple.** Ma trơi có thể chọn bia làm mục tiêu gần nhất. Móc gây
+  sát thương lên bia và kéo Foxy tới điểm móc bám.
+
 ## 9. Danh sách Charm playable
 
 ### 9.1 Active

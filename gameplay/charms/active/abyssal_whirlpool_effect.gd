@@ -235,6 +235,8 @@ func _damage_props(at: Vector3, radius: float, damage: float) -> bool:
 	var hit := false
 	for node in scene.find_children("*", "DestructibleProp", true, false):
 		var prop := node as DestructibleProp
+		if prop is TrainingDummy:
+			continue
 		var offset := prop.global_position - at
 		offset.y = 0.0
 		if offset.length() > radius:
