@@ -43,7 +43,6 @@
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/pine_tree_asymmetric.tscn" id="pine_tree_asymmetric"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/pine_tree_tall.tscn" id="pine_tree_tall"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/pine_tree_wide.tscn" id="pine_tree_wide"]
-[ext_resource type="PackedScene" path="res://world/biomes/hub/objects/hub_landmark_placeholder.tscn" id="placeholder"]
 [ext_resource type="PackedScene" path="res://gameplay/quests/quest_board.tscn" id="quest_board"]
 [ext_resource type="Texture2D" uid="uid://cdi5dynta1ork" path="res://assets/sprites/biomes/hub/foliage/coastal_grass_large_01.png" id="rim_grass_large_01"]
 [ext_resource type="Texture2D" uid="uid://b25lyspfd4g5e" path="res://assets/sprites/biomes/hub/foliage/coastal_grass_large_02.png" id="rim_grass_large_02"]
@@ -62,6 +61,12 @@
 [ext_resource type="Resource" uid="uid://bvoqa3jh1wods" path="res://data/buildings/water_pillar.tres" id="water_pillar"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/hub_wayfinding_sign.tscn" id="wayfinding_sign"]
 [ext_resource type="Resource" path="res://data/buildings/wind_pillar.tres" id="wind_pillar"]
+
+[ext_resource type="Script" path="res://world/biomes/hub/objects/training_yard_intro.gd" id="training_yard_intro"]
+[ext_resource type="PackedScene" path="res://world/biomes/hub/objects/croak_hut.tscn" id="croak_hut"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_training_yard"]
+size = Vector3(30, 6, 22)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_kxsbu"]
 render_priority = 0
@@ -277,6 +282,19 @@ transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -6, 0, -35)
 [node name="TrainingDummy6" parent="TrainingYard" index="5" unique_id=2085656867 instance=ExtResource("dummy")]
 transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 6, 0, -35)
 
+[node name="IntroTrigger" type="Area3D" parent="TrainingYard" index="6"]
+position = Vector3(0, 2, -29)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("training_yard_intro")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TrainingYard/IntroTrigger"]
+shape = SubResource("BoxShape3D_training_yard")
+
+[node name="CutsceneStage" type="Node" parent="TrainingYard/IntroTrigger"]
+script = ExtResource("cutscene_stage")
+
 [node name="EastRoad" type="Node3D" parent="." index="8" unique_id=1224205489]
 
 [node name="MasterTortugaNpc" parent="EastRoad" index="0" unique_id=1226713959 instance=ExtResource("tortuga")]
@@ -391,14 +409,8 @@ trigger_id = &"gate_swamp"
 destination_scene = "res://world/biomes/misty_swamp/map/room_00.tscn"
 destination_trigger_id = &"right"
 
-[node name="MadamCroak" parent="Landmarks" index="11" unique_id=394122483 instance=ExtResource("placeholder")]
+[node name="MadamCroak" parent="Landmarks" index="11" unique_id=394122483 instance=ExtResource("croak_hut")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 33)
-title = "Khu Madam Croak"
-status_note = "NPC chưa có trong dự án"
-footprint_meters = Vector2(1.6, 1.6)
-height_meters = 1.6
-tint = Color(0.5, 0.7, 0.45, 1)
-blocks_movement = false
 
 [node name="WindPillar" parent="Landmarks" index="12" unique_id=1619458148 instance=ExtResource("site")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 50)

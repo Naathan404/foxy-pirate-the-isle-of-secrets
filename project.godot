@@ -53,6 +53,7 @@ directories/dtl_directory={
 "cell_meeting_with_key": "res://dialog/npcs/master_tortuga/cell_meeting_with_key.dtl",
 "cell_thanks": "res://dialog/npcs/master_tortuga/cell_thanks.dtl",
 "cell_thanks_with_blueprint": "res://dialog/npcs/master_tortuga/cell_thanks_with_blueprint.dtl",
+"croak_hut_ruins": "res://dialog/world/croak_hut/croak_hut_ruins.dtl",
 "elite_crab_intro": "res://dialog/world/room_02/elite_crab_intro.dtl",
 "ember_mystery": "res://dialog/world/stone_table/ember_mystery.dtl",
 "ember_placed": "res://dialog/world/stone_table/ember_placed.dtl",
@@ -121,7 +122,8 @@ directories/dtl_directory={
 "tide_mystery": "res://dialog/world/stone_table/tide_mystery.dtl",
 "tide_placed": "res://dialog/world/stone_table/tide_placed.dtl",
 "tide_tip": "res://dialog/world/stone_table/tide_tip.dtl",
-"timelines/greeting": "res://dialog/npcs/silas/timelines/greeting.dtl"
+"timelines/greeting": "res://dialog/npcs/silas/timelines/greeting.dtl",
+"training_yard_intro": "res://dialog/world/training_yard/training_yard_intro.dtl"
 }
 layout/style_directory={}
 layout/style_list=[]

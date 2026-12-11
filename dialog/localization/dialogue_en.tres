@@ -2,6 +2,11 @@
 
 [resource]
 messages = {
+[&"", &"Text/dialogue_world_croak_hut_ruins_01/text"]: [&"Looks like someone on the island used to live here."],
+[&"", &"Text/dialogue_world_croak_hut_ruins_02/text"]: [&"It's falling to pieces. I wouldn't know where to start."],
+[&"", &"Text/dialogue_world_croak_hut_ruins_03/text"]: [&"Still... I'll figure out how to rebuild it someday!"],
+[&"", &"Text/dialogue_world_training_yard_intro_01/text"]: [&"Huh. That's a lot of training dummies."],
+[&"", &"Text/dialogue_world_training_yard_intro_02/text"]: [&"Perfect. I can get some practice in here."],
 [&"", &"PICO_REV_P03B_011"]: [&"Then listen. There\'s an ancient seal at the heart of the island. We\'ll need all four keys to open it."],
 [&"", &"Text/dialogue_npcs_silas_after_blubberbeard_07/text"]: [&"..."],
 [&"", &"Text/dialogue_npcs_silas_after_blubberbeard_04/text"]: [&"Who knows! At first they just came to make wishes. Then they fought, stole, even killed their own companions."],

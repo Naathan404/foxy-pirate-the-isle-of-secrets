@@ -149,10 +149,16 @@ Biome:
 
 | Trạng thái | Điều kiện | Hiển thị | Vào được |
 | --- | --- | --- | --- |
-| Uncharted | Chưa có phòng | Đảo tối phủ sương, dấu `?`, tên `???` | Không |
-| Locked | Có `unlock_flag` chưa bật | Đảo tối, chữ "Locked" | Không (đảo lắc) |
+| Uncharted | Chưa có phòng | Đảo tối phủ sương, dấu `?`; tên `???` nếu Pillar chưa sửa | Không |
+| Locked | Có `unlock_flag` chưa bật | Đảo tối, tên `???`, không có dòng trạng thái | Không (đảo lắc) |
 | Unexplored | Mở, chưa thăm phòng nào | Đảo tối viền màu, lưới phòng tối | Có |
 | Explored | Đã thăm ít nhất một phòng | Đảo màu biome | Có |
+
+Tên vùng chỉ hiện khi Pillar mở đường đã sửa: Coral Valley dùng `built.water_pillar`,
+Misty Swamp dùng `built.grass_pillar`, Smithy Mountain dùng `built.fire_pillar`,
+Frostwind Graveyard dùng `built.wind_pillar`. Hub luôn có tên. Không hiện dòng
+"Chưa mở" dưới đảo hoặc dòng cảnh báo khóa ở tiêu đề khi chọn vùng chưa mở.
+Debug F2 mở toàn bộ bản đồ vẫn hiện tên mọi vùng để kiểm tra.
 
 Phòng (sương mù chiến tranh): bản đồ chỉ cho người chơi biết các phòng **nối trực tiếp**
 (theo bất kỳ chiều cửa nào, kể cả sang biome khác) với một phòng đã thăm.

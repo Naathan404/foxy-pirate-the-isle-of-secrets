@@ -10,6 +10,8 @@ const ARRIVAL_DELAY_SECONDS := 0.35
 @export var accent: Color = Color(1.0, 0.78, 0.32)
 ## Optional. A danger warning stays quiet once this raid has been cleared.
 @export var quiet_after: RaidLockdown
+## Optional. Same, for rooms that record completion as a story flag instead.
+@export var quiet_flag: StringName
 
 
 func _ready() -> void:
@@ -25,5 +27,7 @@ func _announce() -> void:
 		return
 	await create_tween().tween_interval(ARRIVAL_DELAY_SECONDS).finished
 	if quiet_after != null and quiet_after.is_cleared():
+		return
+	if not quiet_flag.is_empty() and manager.has_story_flag(quiet_flag):
 		return
 	ROOM_BANNER.announce(get_parent(), title, subtitle, accent)

@@ -1,0 +1,28 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]
+[ext_resource type="Texture2D" uid="uid://rn2f4o8hpvby" path="res://assets/sprites/biomes/coral_valley/coral_valley_ground.png" id="footprint"]
+[ext_resource type="Shader" uid="uid://dcxkwpppkp21v" path="res://world/biomes/misty_swamp/ground/misty_swamp_ground.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_06_ground.png" id="surface"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("shader")
+shader_parameter/surface_texture = ExtResource("surface")
+shader_parameter/footprint_texture = ExtResource("footprint")
+shader_parameter/surface_uv_scale = Vector2(1, 1)
+shader_parameter/water_motion_enabled = true
+shader_parameter/water_flow_velocity_meters_per_second = Vector2(0.12, 0.045)
+shader_parameter/water_wave_scale_meters = 1.6
+shader_parameter/water_distortion_uv = 0.0008
+shader_parameter/water_sheen_strength = 0.06
+shader_parameter/alpha_cutoff = 0.5
+shader_parameter/edge_ink_color = Color(0.16, 0.16, 0.13, 1)
+shader_parameter/edge_width_uv = 0.004
+shader_parameter/edge_ink_strength = 0.8
+shader_parameter/cloud_noise = ExtResource("cloud_noise")
+shader_parameter/cloud_world_size_meters = 48.0
+shader_parameter/cloud_velocity_meters_per_second = Vector2(0.9, 0.35)
+shader_parameter/cloud_coverage = 0.45
+shader_parameter/cloud_softness = 0.18
+shader_parameter/cloud_shadow_strength = 0.25

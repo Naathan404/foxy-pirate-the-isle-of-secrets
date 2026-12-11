@@ -153,8 +153,26 @@ khiển. Chỉnh `show_radius_meters`, `hide_margin_meters`, `hint_gap_pixels` v
 ## Chỉ dành chỗ (placeholder)
 
 `HubLandmarkPlaceholder` (`world/biomes/hub/objects/hub_landmark_placeholder.tscn`) là khối màu
-bán trong suốt kèm nhãn trạng thái. Các vị trí còn dùng placeholder là Thạch bàn bốn chìa,
-khu Madam Croak.
+bán trong suốt kèm nhãn trạng thái, dùng cho các công trình chưa có hình ảnh.
+
+### Tàn tích lều Croak
+
+- `Landmarks/MadamCroak` tại `(15, 0, 33)` dùng `objects/croak_hut.tscn`, mặc định là lều
+  đổ nát. Có thân va chạm và bóng đổ theo đúng silhouette của trạng thái hiện tại.
+- Người chơi dùng phím tương tác hiện có để **Xem xét / Examine**. Foxy tự thoại về căn nhà
+  cũ, khả năng sửa chữa hiện tại và mong muốn dựng lại sau này; có đủ bản Việt/Anh.
+  Đoạn thoại có thể xem lại, không mở menu sửa chữa hay dịch vụ của Croak.
+- `show_restored_art` chỉ để xem thử bản hoàn chỉnh khi chạy scene; không phải tiến trình
+  mở khóa. Chưa có nhiệm vụ, giá sửa chữa hoặc NPC Croak gắn với công trình này.
+- Sprite sheet `assets/sprites/buildings/croak_hut.png`: **1024 × 384**, hai ô **512 × 384**,
+  trái đổ nát, phải hoàn chỉnh, chung chân ảnh. PNG RGBA nén lossless **408.851 byte**;
+  hai ảnh sinh ban đầu tổng **3.561.823 byte** đã được dọn sau khi tích hợp bản tối ưu.
+  Import lossless có mipmap, không tự chuyển sang nén VRAM: khoảng **2 MiB** texture RGBA8.
+- Tạo bằng công cụ imagegen tích hợp. Prompt bản hoàn chỉnh: lều phù thủy/dược thuật vẽ tay,
+  viền mực nâu, mái vải tím trầm vá ô-liu, cột gỗ và dây thừng, bàn thảo dược và nồi thuốc;
+  cùng góc nhìn với lều Silas/lò rèn, nền trong suốt, không nhân vật/chữ/bóng vẽ sẵn.
+  Prompt bản đổ nát: chỉnh đúng lều đó thành mái sập, cột gãy, vải rách, bàn hỏng và nồi
+  nguội bị lật; giữ góc nhìn, màu sắc, bề ngang và chân ảnh, giảm chiều cao còn khoảng một nửa.
 
 ## Nền và cây cỏ
 

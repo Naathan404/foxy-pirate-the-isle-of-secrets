@@ -2,6 +2,11 @@
 
 [resource]
 messages = {
+[&"", &"Text/dialogue_world_croak_hut_ruins_01/text"]: [&"Có lẽ đây từng là nhà của ai đó trên đảo."],
+[&"", &"Text/dialogue_world_croak_hut_ruins_02/text"]: [&"Đổ nát thế này... giờ mình chưa sửa nổi."],
+[&"", &"Text/dialogue_world_croak_hut_ruins_03/text"]: [&"Không sao. Rồi mình nhất định sẽ tìm ra cách dựng nó lại!"],
+[&"", &"Text/dialogue_world_training_yard_intro_01/text"]: [&"Ở đây nhiều bù nhìn ghê!"],
+[&"", &"Text/dialogue_world_training_yard_intro_02/text"]: [&"Hay đấy. Mình có thể dùng chúng để luyện tập."],
 [&"", &"PICO_REV_P03B_011"]: [&"Vậy thì nghe này. Ở trung tâm đảo có một phong ấn cổ. Muốn mở nó, chúng ta cần tìm đủ bốn chiếc chìa khóa."],
 [&"", &"Text/dialogue_npcs_silas_after_blubberbeard_07/text"]: [&"..."],
 [&"", &"Text/dialogue_npcs_silas_after_blubberbeard_04/text"]: [&"Ai mà biết được! Ban đầu họ chỉ đến cầu điều ước. Sau đó lại tranh giành, cướp bóc, giết cả những người đi cùng mình."],

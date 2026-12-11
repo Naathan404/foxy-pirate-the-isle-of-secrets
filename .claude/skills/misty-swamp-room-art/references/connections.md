@@ -93,7 +93,7 @@ Phòng nào dùng kiểu nào là quyết định của bảng layout (cột Lo�
 Raid"). Nếu người dùng muốn đổi một phòng Raid trụ sang Raid bị động, sửa luôn dòng đó trong
 tài liệu.
 
-### 2b. Trụ gọi Raid có cổng đá (21, 24, 25)
+### 2b. Trụ gọi Raid có cổng đá (21, 24, 25, 26)
 
 Vừa vào phòng, mọi cửa trừ cửa Foxy đi qua đã bị đá chặn. Chém trụ thì cửa đó đóng nốt; dọn
 xong thì mở hết, và các lần vào sau không chặn nữa.
@@ -161,19 +161,6 @@ mở đầu vùng, hoặc phòng có cảnh quan riêng. Phòng trung gian và M
 layout không ghi phòng nào có thẻ, đề xuất danh sách cho người dùng duyệt trước khi thêm hàng
 loạt.
 
-### 2b. Trụ gọi Raid có cổng đá (21, 24, 25)
-
-Vừa vào phòng, mọi cửa trừ cửa Foxy đi qua đã bị đá chặn. Chém trụ thì cửa đó đóng nốt; dọn
-xong thì mở hết, và các lần vào sau không chặn nữa.
-
-- `Stage.manual_activation = true`, không có `EntryArea`; trụ là `misty_sync_pillar.tscn` đổi
-  script sang `misty_raid_pillar.gd`, gán `stage`.
-- Cổng đá đặt như bên dưới và gán đủ vào `Raid/Reward.gates`.
-- Thêm `Raid/EntrySeal` (`world/gimmick/raid/raid_entry_seal.gd`): gán `lockdown` và cổng theo
-  hướng (`up_gate`, `right_gate`, `down_gate`, `left_gate`). Cửa vào được nhận qua
-  `GameManager.arrival_trigger_id`; tải save hoặc hồi sinh thì không chặn trước cửa nào.
-- Phòng có `DenseFogZone`: đặt `fog_reveal_radius_meters` cho trụ để người chơi tìm ra.
-
 ### Dựng
 
 Thêm vào cuối danh sách con trực tiếp của phòng:
@@ -204,7 +191,8 @@ accent = Color(0.55, 0.95, 0.85, 1)
   | Boss | tím `(0.74, 0.56, 1)` |
 
 - Thẻ nguy hiểm của Raid: subtitle mở đầu bằng "Danger · …" (VI "Nguy hiểm · …") và đặt
-  `quiet_after` trỏ tới node `RaidLockdown`.
+  `quiet_after` trỏ tới node `RaidLockdown`. Phòng ghi hoàn thành bằng cờ cốt truyện (trụ Hộ
+  Mệnh, `RoomReward`) thì đặt `quiet_flag` bằng đúng `completion_flag` đó.
 - Không viết code mới cho thẻ. Nếu cần hành vi khác (chỉ hiện lần đầu, chờ cờ cốt truyện), báo
   người dùng trước, vì `room_announcement.gd` là code dùng chung.
 

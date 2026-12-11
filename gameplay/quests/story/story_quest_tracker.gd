@@ -12,6 +12,7 @@ signal quest_revealed(quest: StoryQuest)
 signal quest_completed(quest: StoryQuest)
 ## The tally of an unfinished quest went up (another pearl).
 signal quest_progressed(quest: StoryQuest)
+signal quest_step_completed(quest: StoryQuest, step: QuestStep)
 ## Anything a quest list shows may have changed.
 signal quests_changed
 ## The record was wiped for a New Game or a load; anything queued about it is stale.
@@ -23,6 +24,7 @@ const CATALOG: StoryQuestCatalog = preload("res://data/quests/story/story_quests
 ## Raids, chests, bosses and blueprints change state without a signal of their own.
 const CHECK_SECONDS := 0.5
 const QUEST_HUD := preload("res://gameplay/quests/story/quest_hud.gd")
+const BOARD_HUD := preload("res://gameplay/quests/board_quest_hud.gd")
 const RUMOR_TELLER := preload("res://gameplay/quests/story/rumor_teller.gd")
 ## How a rumor was come by. The keys are saved with the run.
 const SOURCE_SIGHTED := "sighted"
@@ -50,6 +52,7 @@ var _unread: Dictionary[StringName, bool] = {}
 var _sources: Dictionary[StringName, String] = {}
 ## Last seen tally of each counting quest, to notice it going up. Not saved.
 var _counts: Dictionary[StringName, int] = {}
+var _step_states: Dictionary[QuestStep, bool] = {}
 
 @onready var _session: Node = get_parent()
 
@@ -58,6 +61,9 @@ func _ready() -> void:
 	var hud := QUEST_HUD.new()
 	hud.name = "Hud"
 	add_child(hud)
+	var board_hud := BOARD_HUD.new()
+	board_hud.name = "BoardHud"
+	add_child(board_hud)
 
 
 func _process(delta: float) -> void:
@@ -99,6 +105,7 @@ func refresh() -> void:
 					quest_completed.emit(quest)
 		changed = changed or moved
 	changed = _check_tallies(announce) or changed
+	changed = _check_steps(announce) or changed
 	_synced = true
 	if changed:
 		quests_changed.emit()
@@ -158,6 +165,7 @@ func reset() -> void:
 	_unread.clear()
 	_sources.clear()
 	_counts.clear()
+	_step_states.clear()
 	_synced = false
 	quests_changed.emit()
 
@@ -260,3 +268,17 @@ func _check_tallies(announce: bool) -> bool:
 			if announce:
 				quest_progressed.emit(quest)
 	return rose
+
+
+func _check_steps(announce: bool) -> bool:
+	var changed := false
+	for quest: StoryQuest in CATALOG.quests:
+		for step: QuestStep in quest.steps:
+			var done := is_step_done(quest, step)
+			var before: bool = _step_states.get(step, done)
+			_step_states[step] = done
+			if done and not before and get_status(quest) == Status.ACTIVE:
+				changed = true
+				if announce:
+					quest_step_completed.emit(quest, step)
+	return changed
