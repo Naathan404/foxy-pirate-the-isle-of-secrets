@@ -42,6 +42,26 @@ Khi nâng `GODOT_VERSION`, kiểm tra bản vá đã có trong bản mới chưa
 bản vá, job `web-template` và bước ghi `custom_template/release` trong workflow, để Web
 quay lại template chính thức.
 
+### Màn loading của bản Web
+
+Trong lúc trình duyệt tải engine, preset `Web` hiển thị
+[`loading_shell.html`](../../tools/web/loading_shell.html) thay cho trang mặc định của Godot.
+Trang này dựng lại màn hải trình của `ui/loading/`. Art, font và chữ được đóng gói sẵn trong
+một file vì lúc đó game chưa đọc được `.pck`.
+
+Không sửa tay file đã sinh. Sửa
+[`loading_shell.template.html`](../../tools/web/loading_shell.template.html) hoặc
+[`build_loading_shell.py`](../../tools/web/build_loading_shell.py), rồi chạy lại:
+
+~~~powershell
+pip install pillow fonttools
+python tools/web/build_loading_shell.py
+~~~
+
+Cũng chạy lại khi đổi art loading hoặc các câu dịch mà script trích từ `gameplay_*.tres`.
+Trang chọn ngôn ngữ người chơi đã lưu trong game (`GameSettings` ghi vào `localStorage`), mặc
+định là Tiếng Việt như game.
+
 ### Giảm dung lượng bản Web
 
 Sau khi export Windows, workflow chạy

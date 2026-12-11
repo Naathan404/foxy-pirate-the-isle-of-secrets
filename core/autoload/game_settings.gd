@@ -14,6 +14,8 @@ const DIALOGUE_TRANSLATIONS: Array[Translation] = [
 const GENERAL_SECTION := "general"
 const LOCALE_KEY := "locale"
 const DEFAULT_LOCALE := "vi"
+## Read by the Web loading page (tools/web/loading_shell.template.html) before the game exists.
+const WEB_LOCALE_KEY := "foxy_pirate.locale"
 const AUDIO_SECTION := "audio"
 const GRAPHICS_SECTION := "graphics"
 const CONTROLS_SECTION := "controls"
@@ -83,6 +85,7 @@ func _ready() -> void:
 		TranslationServer.add_translation(translation)
 	GAME_LOCALIZATION.apply_fonts(get_locale())
 	TranslationServer.set_locale(get_locale())
+	_share_locale_with_web_page(get_locale())
 	_apply_audio()
 	_apply_graphics()
 	_restore_saved_bindings()
@@ -117,6 +120,7 @@ func set_locale(locale: String) -> void:
 	_store_preference(GENERAL_SECTION, LOCALE_KEY, locale)
 	GAME_LOCALIZATION.apply_fonts(locale)
 	TranslationServer.set_locale(locale)
+	_share_locale_with_web_page(locale)
 
 
 func get_volume(bus: StringName) -> int:
@@ -207,6 +211,14 @@ func reset_bindings() -> void:
 	for action: StringName in ACTIONS:
 		_replace_binding(action)
 	bindings_changed.emit()
+
+
+func _share_locale_with_web_page(locale: String) -> void:
+	if not OS.has_feature("web"):
+		return
+	# An embedded frame may block storage; the page then falls back to the default language.
+	var script := "try { localStorage.setItem(%s, %s); } catch (error) {}"
+	JavaScriptBridge.eval(script % [JSON.stringify(WEB_LOCALE_KEY), JSON.stringify(locale)])
 
 
 func _store_preference(section: String, key: String, value: Variant) -> void:
