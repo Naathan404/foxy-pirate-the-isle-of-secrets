@@ -9,7 +9,6 @@
 [ext_resource type="Texture2D" uid="uid://cda6m0e7lldio" path="res://assets/sprites/buildings/water_pillar.png" id="art_water_pillar"]
 [ext_resource type="Texture2D" uid="uid://cqux7a42crr8" path="res://assets/sprites/buildings/waystone/checkpoint_waystone_v2.png" id="art_waystone"]
 [ext_resource type="Texture2D" uid="uid://48dwhg2hpcfe" path="res://assets/sprites/buildings/wind_pillar.png" id="art_wind_pillar"]
-[ext_resource type="Script" uid="uid://m5exxsub7qum" path="res://gameplay/buildings/building_definition.gd" id="building_type"]
 [ext_resource type="PackedScene" uid="uid://bw3d3kbijk4sj" path="res://world/biomes/coral_valley/objects/campfire.tscn" id="campfire"]
 [ext_resource type="PackedScene" path="res://world/effects/campfire_embers.tscn" id="campfire_embers"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/coastal_grass_large_01.tscn" id="coastal_grass_large_01"]
@@ -22,8 +21,6 @@
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/coastal_grass_small_03.tscn" id="coastal_grass_small_03"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/coastal_grass_tall_01.tscn" id="coastal_grass_tall_01"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/foliage/coastal_grass_tall_02.tscn" id="coastal_grass_tall_02"]
-[ext_resource type="Resource" path="res://data/buildings/coral_crossroads_waystone.tres" id="coral_crossroads_waystone"]
-[ext_resource type="Resource" path="res://data/buildings/coral_last_camp_waystone.tres" id="coral_last_camp_waystone"]
 [ext_resource type="Script" uid="uid://47sa3y17fv5i" path="res://gameplay/npcs/pico/pico_cove_guide.gd" id="cove_guide"]
 [ext_resource type="PackedScene" path="res://world/effects/cursed_wisps.tscn" id="cursed_wisps"]
 [ext_resource type="Script" uid="uid://bt1jpjinsi36l" path="res://world/biomes/coral_valley/boss_arena/boss_cutscene_stage.gd" id="cutscene_stage"]
@@ -339,7 +336,6 @@ definition = ExtResource("hub_waystone")
 artwork = ExtResource("art_waystone")
 height_meters = 2.8
 footprint_meters = Vector2(2.8, 1.5)
-destinations = Array[ExtResource("building_type")]([ExtResource("coral_crossroads_waystone"), ExtResource("coral_last_camp_waystone")])
 show_repair_marker = true
 
 [node name="QuestBoard" parent="Landmarks" index="2" unique_id=788777266 instance=ExtResource("quest_board")]

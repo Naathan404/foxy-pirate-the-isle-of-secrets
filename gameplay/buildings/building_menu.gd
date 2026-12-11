@@ -14,6 +14,7 @@ const MISSING_COLOR := Color("#f59183")
 var _routes: Array[BuildingDefinition] = []
 var _building: BuildingDefinition
 var _travel_map: WorldMap
+var _direct_travel := false
 
 @onready var _root: Control = $Root
 @onready var _title: Label = %Title
@@ -34,11 +35,18 @@ func _ready() -> void:
 
 func _input(event: InputEvent) -> void:
 	if (
-		visible and _travel_map == null
-		and event.is_action_pressed(&"ui_cancel") and not event.is_echo()
+		visible
+		and _travel_map == null
+		and event.is_action_pressed(&"ui_cancel")
+		and not event.is_echo()
 	):
 		get_viewport().set_input_as_handled()
 		close_requested.emit()
+
+
+func enable_direct_travel() -> void:
+	_direct_travel = true
+	_root.hide()
 
 
 func present(
@@ -95,10 +103,17 @@ func present(
 		_travel.grab_focus()
 	else:
 		_back.grab_focus()
+	if _direct_travel:
+		if _travel_map == null:
+			_open_travel_map()
+		if is_instance_valid(_travel_map):
+			_travel_map.update_waystone_routes(_routes, checking_routes)
 
 
 func show_travel_failure() -> void:
 	_status.text = TEXT.text("GAME_TEXT_0813")
+	if is_instance_valid(_travel_map):
+		_travel_map.show_waystone_failure()
 	var audio := get_node("/root/AudioManager")
 	audio.play_menu_cue(audio.MenuCue.ERROR)
 
@@ -124,7 +139,7 @@ func _add_cost(label: String, held: int, required: int, icon: Texture2D) -> void
 
 
 func _open_travel_map() -> void:
-	if _travel_map != null or _building == null or _travel.disabled:
+	if _travel_map != null or _building == null or (_travel.disabled and not _direct_travel):
 		return
 	_travel_map = WORLD_MAP_SCENE.instantiate() as WorldMap
 	_travel_map.layer = layer + 1
@@ -136,7 +151,11 @@ func _open_travel_map() -> void:
 
 
 func _on_map_destination_selected(destination: BuildingDefinition) -> void:
-	_on_map_closed()
+	if is_instance_valid(_travel_map):
+		_travel_map.queue_free()
+	_travel_map = null
+	if not _direct_travel:
+		_root.show()
 	travel_requested.emit(destination)
 
 
@@ -144,5 +163,8 @@ func _on_map_closed() -> void:
 	if is_instance_valid(_travel_map):
 		_travel_map.queue_free()
 	_travel_map = null
+	if _direct_travel:
+		close_requested.emit()
+		return
 	_root.show()
 	_travel.grab_focus()

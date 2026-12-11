@@ -6,11 +6,9 @@
 
 [ext_resource type="Texture2D" path="res://assets/sprites/buildings/waystone.png" id="waystone_art"]
 
-[ext_resource type="Script" path="res://gameplay/buildings/building_definition.gd" id="building_type"]
 
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/campfire.tscn" id="campfire"]
 
-[ext_resource type="Resource" path="res://data/buildings/hub_waystone.tres" id="hub_waystone"]
 
 [ext_resource type="PackedScene" path="res://gameplay/buildings/building_site.tscn" id="waystone"]
 
@@ -108,8 +106,6 @@ definition = ExtResource("swamp_waystone")
 artwork = ExtResource("waystone_art")
 height_meters = 2.8
 footprint_meters = Vector2(2.8, 1.5)
-destinations = Array[ExtResource("building_type")]([ExtResource("hub_waystone")])
-return_to_hub = true
 
 [node name="Harvestables" type="Node3D" parent="."]
 
