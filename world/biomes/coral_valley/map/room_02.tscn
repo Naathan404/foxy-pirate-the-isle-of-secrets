@@ -194,10 +194,9 @@ delay_seconds = 0.5
 
 [sub_resource type="Resource" id="SurfWave1"]
 script = ExtResource("raid_wave")
-intent = "Surf: the tide leaves a crab beside Foxy and a hermit crab ahead."
+intent = "Follow-up: a crab beside Foxy and a hermit crab ahead, without waiting for the tide."
 lead_in_seconds = 0.3
 spawns = Array[ExtResource("raid_spawn")]([SubResource("SurfWave1_1"), SubResource("SurfWave1_2")])
-arrives_on_ebb = true
 
 [sub_resource type="Resource" id="FinaleWave_1"]
 script = ExtResource("raid_spawn")
@@ -213,10 +212,9 @@ delay_seconds = 3.0
 
 [sub_resource type="Resource" id="FinaleWave"]
 script = ExtResource("raid_wave")
-intent = "Finale brought by the tide: it leaves an elite crab in the middle and one crab to back it up."
+intent = "Finale: an elite crab in the middle and one crab to back it up, without waiting for the tide."
 lead_in_seconds = 1.0
 spawns = Array[ExtResource("raid_spawn")]([SubResource("FinaleWave_1"), SubResource("FinaleWave_2")])
-arrives_on_ebb = true
 
 [sub_resource type="BoxShape3D" id="RaidEntryArea"]
 size = Vector3(24, 5, 36)
@@ -232,7 +230,7 @@ scene = ExtResource("enemy_crab")
 offset_meters = Vector2(6, 2)
 
 [node name="room_02" unique_id=1362667654 instance=ExtResource("1_base")]
-editor_description = "Tide Ambush (lockdown raid): on the first visit boulders shut all three piers for three waves: ground opening, surf, then the tide brings the elite finale. Crab and Hermit Crab families only. Fixed rocks and logs are the cover."
+editor_description = "Tide Ambush (lockdown raid): on the first visit boulders shut all three piers for three waves: ground opening, follow-up, then the elite finale. Waves advance independently of the tide. Crab and Hermit Crab families only. Fixed rocks and logs are the cover."
 locked_exit_paths_walkable = true
 open_exits = 11
 up_destination_scene = "res://world/biomes/coral_valley/map/room_10.tscn"
