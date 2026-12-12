@@ -1,7 +1,7 @@
 # Captain Blubberbeard Spine export
 
 `source/` keeps the artist's original Spine 3.8.75 export (`blubberbeard.skel38`, the atlas and its
-12 pages) and the reference GIFs. `.gdignore` keeps that folder out of Godot and out of builds. The
+12 pages). `.gdignore` keeps that folder out of Godot and out of builds. The
 game reads the converted files beside this README:
 
 | File | Purpose |
