@@ -251,16 +251,8 @@ transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 12, 0, -7)
 [node name="StoneWest" parent="ShoreDebris" index="3" unique_id=1143835468 instance=ExtResource("stone")]
 transform = Transform3D(2.8, 0, 0, 0, 2.8, 0, 0, 0, 2.8, -4.9368143, 0, -13)
 
-[node name="Sprite3D" parent="ShoreDebris/StoneWest/Visual" index="0"]
-transform = Transform3D(0.35714287, 0, 0, 0, 0.40157968, 0, 0, 0, 0.35714287, 0, 0.7725, 0)
-pixel_size = 0.0139186
-
 [node name="StoneEast" parent="ShoreDebris" index="4" unique_id=359441802 instance=ExtResource("stone")]
 transform = Transform3D(2.8, 0, 0, 0, 2.8, 0, 0, 0, 2.8, 5.5, 0, -12.053004)
-
-[node name="Sprite3D" parent="ShoreDebris/StoneEast/Visual" index="0"]
-transform = Transform3D(0.35714287, 0, 0, 0, 0.40157968, 0, 0, 0, 0.35714287, 0, 0.7725, 0)
-pixel_size = 0.0139186
 
 [node name="GrassWest" parent="ShoreDebris" index="5" unique_id=609959608 instance=ExtResource("grass")]
 transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -9, 0, 1)
@@ -364,7 +356,5 @@ mesh = SubResource("ShoreDarknessQuad")
 [editable path="Exits/LeftPath/SceneChangeTrigger"]
 [editable path="Environment/BaseGround"]
 [editable path="Foxy"]
-[editable path="ShoreDebris/StoneWest"]
-[editable path="ShoreDebris/StoneEast"]
 [editable path="PassageLogs/FallenLogA"]
 [editable path="PassageLogs/FallenLogB"]
