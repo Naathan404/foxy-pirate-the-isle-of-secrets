@@ -379,6 +379,8 @@ giữ Foxy trong phòng (room travel hold, không đóng tường lối ra) và 
 khi Foxy tự gắn Charm vào socket. Chạm vào lối ra lúc đó: Pico (đang chờ trong phòng từ P05a) gọi Foxy lại
 trong khung thoại bằng một câu `charm_equip_nudges` của `pico_coral_encounter.tscn` (xoay vòng), rồi Foxy
 tự lùi vài bước khỏi lối ra (`PicoCoralEncounter.call_back_for_charm`).
+Thẻ "Bùa mới" của Nhật ký hiện ngay khi Silas nói xong, không chờ bài học. Gắn Charm xong (`charm_equipped`),
+P05b của Pico phát ngay trong lúc thẻ "CHARM EQUIPPED" còn hiện, không đợi bài học tự đóng.
 Trong Inventory, `silas_charm_equip_highlight.gd` khoanh nút cần bấm tiếp theo.
 
 Charm mới nhận (từ bất kỳ nguồn nào) có nhãn NEW trên trang Charms và đứng đầu danh sách. Nhãn mất

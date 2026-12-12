@@ -409,12 +409,14 @@ func _start_equip_lesson(interactor: Player) -> void:
 		return
 	var guide := EQUIP_GUIDE.new()
 	_equip_guide = guide
+	guide.charm_equipped.connect(_on_equip_lesson_ended)
 	guide.tree_exiting.connect(_on_equip_lesson_ended)
 	room.add_child(guide)
 	guide.begin(interactor, gift)
 
 
-## Pico's trade comment waits until the equip lesson has finished, so the two never overlap.
+## Pico's trade comment waits until the Charm is equipped (or the lesson is gone), so Foxy is
+## never told about the Charm while still putting it on.
 func _on_equip_lesson_ended() -> void:
 	_equip_guide = null
 	if _trade_cue_waiting:

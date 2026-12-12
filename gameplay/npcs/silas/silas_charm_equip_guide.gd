@@ -4,6 +4,9 @@ extends Node
 ## keeps Foxy in until the Charm sits in a socket: walking into an exit, Pico calls her back.
 ## The room is not a safe location, so the guide vouches for one only while the lesson runs.
 
+## The Charm is in a socket: what waits on the lesson can start now, during the closing card.
+signal charm_equipped
+
 const TUTORIAL_UI := preload("res://gameplay/npcs/pico/pico_tutorial_ui.gd")
 const HIGHLIGHT := preload("res://gameplay/npcs/silas/silas_charm_equip_highlight.gd")
 const OBJECTIVE_TITLE := "EQUIP YOUR CHARM"
@@ -28,7 +31,6 @@ func begin(actor: Player, gift: CharmData) -> void:
 	if _is_equipped():
 		queue_free()
 		return
-	add_to_group(JournalUnlockToast.HOLD_GROUP)
 	var sockets := _player.charm_socket_manager
 	sockets.enter_safe_location(self)
 	sockets.loadout_changed.connect(_on_loadout_changed)
@@ -57,6 +59,7 @@ func _on_loadout_changed(_socket_id: int, charm_id: StringName) -> void:
 		return
 	_player.charm_socket_manager.loadout_changed.disconnect(_on_loadout_changed)
 	_release_room()
+	charm_equipped.emit()
 	_ui.set_objective(DONE_TITLE, DONE_TEXT)
 	await get_tree().create_timer(DONE_SECONDS, false).timeout
 	queue_free()
