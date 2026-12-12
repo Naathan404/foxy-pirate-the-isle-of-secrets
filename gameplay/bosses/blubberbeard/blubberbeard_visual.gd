@@ -125,6 +125,8 @@ const TEMPEST_ANIMATION := "p2_front/phase3_enter"
 const TEMPEST_SECONDS := 2.6
 const SHIFT_SLICE := Vector2(0.5, 2.1)
 const SHIFT_SECONDS := 1.15
+## Length of the whole shift clip, which a cutscene plays from start to end.
+const SHIFT_FULL_SECONDS := 2.85
 const DEATH_SPEED := 1.15
 const DEATH_HOLD_SECONDS := 2.05
 const DEATH_FADE_SECONDS := 0.45
@@ -213,6 +215,8 @@ var _kind: int = 0
 var _clip_time: float = 0.0
 ## Progress through the walk cycle, driven by the ground covered.
 var _stride_phase: float = 0.0
+## A cutscene is driving the phase shift through `windup_progress`.
+var _shift_scripted: bool = false
 var _clock: float = 0.0
 var _hit_flash: float = 0.0
 var _flash_applied: bool = false
@@ -314,10 +318,24 @@ func pulse_thunder() -> void:
 
 ## Cutscene pose of the captain gathering power; `progress` goes from 0 to 1.
 func show_power_up(progress: float) -> void:
+	# The second form arrives with the shift clip; the other forms gather power.
+	if enraged and not final_form:
+		_drive_phase_shift(progress)
+		return
 	if clip != Clip.POWER_UP:
 		begin_windup(BlubberbeardSkillData.Kind.SPIKY_INFLATION)
 		_set_clip(Clip.POWER_UP)
 	windup_progress = progress
+
+
+func _drive_phase_shift(progress: float) -> void:
+	if clip != Clip.PHASE_SHIFT:
+		pose = Pose.IDLE
+		_set_clip(Clip.PHASE_SHIFT)
+	_shift_scripted = progress < 1.0
+	windup_progress = progress
+	# The shift ends with the cutscene, not with its own clock.
+	_clip_time = 0.0 if _shift_scripted else SHIFT_SECONDS
 
 
 func begin_counter_shock() -> void:
@@ -656,6 +674,8 @@ func _resolve_clip_seconds(shown: Clip) -> float:
 			seconds = windup_progress * (TEMPEST_SECONDS if enraged else INTRO_SECONDS)
 		Clip.PHASE_SHIFT:
 			seconds = lerpf(SHIFT_SLICE.x, SHIFT_SLICE.y, minf(_clip_time / SHIFT_SECONDS, 1.0))
+			if _shift_scripted:
+				seconds = windup_progress * SHIFT_FULL_SECONDS
 		Clip.HIT:
 			seconds = (1.0 - _hit_clip_left / _hit_clip_duration) * _animation_seconds()
 		Clip.DEATH:

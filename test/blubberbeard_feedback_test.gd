@@ -73,7 +73,7 @@ func _run() -> void:
 	)
 	if effect != null:
 		var sprite := effect.get_node("Explosion") as AnimatedSprite3D
-		_check(sprite.sprite_frames.get_frame_count(&"explode") == 4, "Explosion needs four frames")
+		_check(sprite.sprite_frames.get_frame_count(&"explode") == 8, "Explosion needs eight frames")
 		_check(sprite.is_playing(), "Explosion animation did not start")
 	root.get_node("ScreenShakeController").cancel()
 	feedback.phase_changed()

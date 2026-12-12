@@ -6,7 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/croak_shop/brew_active.svg" id="7_craft_active"]
 [ext_resource type="Texture2D" path="res://assets/ui/croak_shop/skill_tree_idle.svg" id="8_forge_idle"]
 [ext_resource type="Texture2D" path="res://assets/ui/croak_shop/skill_tree_active.svg" id="9_forge_active"]
-[ext_resource type="Texture2D" path="res://assets/sprites/npcs/madame_croak/madame_croak_placeholder.png" id="portrait"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/madame_croak/madame_croak_animations.webp" id="portrait"]
 [ext_resource type="Shader" path="res://gameplay/croak/croak_recolor.gdshader" id="recolor"]
 [ext_resource type="Script" path="res://ui/shared/localized_back_button.gd" id="localized_back"]
 [ext_resource type="Theme" uid="uid://d2vl1l5pwxt3x" path="res://gameplay/inventory/menu/inventory_menu_theme.tres" id="2_theme"]
@@ -22,6 +22,31 @@
 [ext_resource type="Texture2D" uid="uid://ma2b3ksi5acq" path="res://assets/ui/HUD_Fox/Weapons/Weapon Skill_Log.png" id="17_panel"]
 [ext_resource type="Texture2D" uid="uid://cg0qawhy0ntwf" path="res://assets/ui/HUD_Fox/Weapons/Stat_Weapon_Log.png" id="18_detail"]
 [ext_resource type="Shader" uid="uid://cn1h4g3fdy3vn" path="res://gameplay/inventory/menu/icon_glow.gdshader" id="19_glow"]
+
+[sub_resource type="AtlasTexture" id="croak_portrait"]
+resource_local_to_scene = true
+atlas = ExtResource("portrait")
+region = Rect2(0, 0, 256, 256)
+
+[sub_resource type="Animation" id="portrait_idle"]
+resource_name = "idle"
+length = 2.4
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Portrait:texture:region")
+tracks/0/interp = 1
+tracks/0/enabled = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1, 1.25, 1.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [Rect2(0, 0, 256, 256), Rect2(256, 0, 256, 256), Rect2(512, 0, 256, 256), Rect2(768, 0, 256, 256)]
+}
+
+[sub_resource type="AnimationLibrary" id="portrait_library"]
+_data = {
+&"idle": SubResource("portrait_idle")
+}
 
 [sub_resource type="ShaderMaterial" id="recolor_material"]
 shader = ExtResource("recolor")
@@ -256,9 +281,15 @@ offset_top = 152.0
 offset_right = 236.0
 offset_bottom = 312.0
 tooltip_text = "CROAK_NAME"
-texture = ExtResource("portrait")
+texture = SubResource("croak_portrait")
 expand_mode = 1
 stretch_mode = 5
+
+[node name="PortraitAnimation" type="AnimationPlayer" parent="Root/Frame/Keeper"]
+libraries = {
+&"": SubResource("portrait_library")
+}
+autoplay = "idle"
 
 [node name="SmithName" type="Label" parent="Root/Frame/Keeper"]
 layout_mode = 0

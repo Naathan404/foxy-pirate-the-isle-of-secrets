@@ -7,6 +7,8 @@ const EXPLOSION = preload("res://gameplay/bosses/blubberbeard/powder_explosion_v
 const MOVE_DUST_SHEET = preload("res://assets/sprites/bosses/blubberbeard/boss_move_dust.png")
 const ASH_SCORCH_TEXTURE = preload("res://assets/sprites/bosses/blubberbeard/barrel_ash_scorch.png")
 const PROPS_SHEET = preload("res://assets/sprites/bosses/blubberbeard/blubberbeard_props.png")
+const EMBER_TEXTURE = preload("res://assets/sprites/bosses/blubberbeard/powder_ember.png")
+const BARREL_EMBERS := 40
 const BOOM = preload("res://gameplay/bosses/blubberbeard/boss_explosion.wav")
 const CHARGE = preload("res://gameplay/bosses/blubberbeard/boss_charge.wav")
 const ROAR = preload("res://gameplay/bosses/blubberbeard/boss_roar.wav")
@@ -78,7 +80,9 @@ func barrel_explosion(at: Vector3, radius: float) -> void:
 	_shake(12.0, 0.3)
 	_screen_flash(Color(1.0, 0.45, 0.08), 0.07, 0.18)
 	EFFECTS.shockwave(boss.get_parent(), at, radius * 1.4, Color(1.0, 0.65, 0.12, 0.95))
-	EFFECTS.burst(boss.get_parent(), at + Vector3.UP, Color(1.0, 0.55, 0.12), 54, 0.8, 8.0)
+	EFFECTS.burst(
+		boss.get_parent(), at + Vector3.UP, Color.WHITE, BARREL_EMBERS, 0.8, 8.0, EMBER_TEXTURE
+	)
 
 
 func spikes_release() -> void:
@@ -429,7 +433,9 @@ func _cue_stagger_broken(at: Vector3) -> void:
 	_shake(8.5, 0.24)
 	_screen_flash(Color(1.0, 0.85, 0.25), 0.08, 0.16)
 	EFFECTS.shockwave(boss.get_parent(), at, 4.2, Color(1.0, 0.84, 0.22, 0.9))
-	EFFECTS.burst(boss.get_parent(), at + Vector3.UP * 1.8, Color(1.0, 0.88, 0.28), 36, 1.2, 6.5)
+	EFFECTS.burst(
+		boss.get_parent(), at + Vector3.UP * 1.8, Color.WHITE, 36, 1.2, 6.5, EMBER_TEXTURE
+	)
 
 
 func _spawn_death_blast(
@@ -441,7 +447,9 @@ func _spawn_death_blast(
 	_shake(shake_strength, shake_dur)
 	_spawn_explosion(at, size)
 	EFFECTS.shockwave(boss.get_parent(), at, 4.2 * size, Color(1.0, 0.55, 0.12, 0.95))
-	EFFECTS.burst(boss.get_parent(), at + Vector3.UP * 1.6, Color(1.0, 0.48, 0.1), sparks, 1.8, 8.0)
+	EFFECTS.burst(
+		boss.get_parent(), at + Vector3.UP * 1.6, Color.WHITE, sparks, 1.8, 8.0, EMBER_TEXTURE
+	)
 
 
 func _schedule_death_explosions() -> void:

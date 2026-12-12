@@ -2635,6 +2635,7 @@ messages = {
 [&"", &"THE CELL IS OPEN"]: [&"THE CELL IS OPEN"],
 [&"", &"The jailers heard it."]: [&"The jailers heard it."],
 [&"", &"PHASE III"]: [&"PHASE III"],
+[&"", &"The Captain's Wrath"]: [&"The Captain's Wrath"],
 [&"", &"The Mist Curse Unleashed"]: [&"The Mist Curse Unleashed"],
 [&"", &"A CAMPFIRE IS LIT"]: [&"A CAMPFIRE IS LIT"],
 [&"", &"Rest here. The shore remembers."]: [&"Rest here to recover your health and stamina."],
