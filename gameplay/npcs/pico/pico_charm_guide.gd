@@ -105,7 +105,15 @@ func _begin() -> void:
 	await _fly_in()
 	# The pickup greeting leads straight into the explanation below.
 	await _say(
-		PackedStringArray(["PICO_CHARM_GUIDE_005", "FOXY_TIDE_PICKUP_002", "PICO_TIDE_PICKUP_003"])
+		PackedStringArray(
+			[
+				"PICO_CORAL_P07_001",
+				"FOXY_CORAL_P07_002",
+				"PICO_CORAL_P07_003",
+				"FOXY_CORAL_P07_004",
+				"PICO_CORAL_P07_005",
+			]
+		)
 	)
 	_equip_charm()
 	await _explain_grapple()
@@ -189,8 +197,6 @@ func _explain_grapple() -> void:
 	var lines := PackedStringArray()
 	if not _replaced_charm_name.is_empty():
 		lines.append(tr(REPLACED_TEXT) % TEXT.text(_replaced_charm_name))
-	lines.append("FOXY_NEW_C06_001")
-	lines.append("PICO_NEW_C06_002")
 	lines.append(tr("PICO_CHARM_GUIDE_006") % _socket_action)
 	lines.append(tr("PICO_CHARM_GUIDE_007") % _socket_action)
 	lines.append("PICO_CHARM_GUIDE_009")
@@ -224,12 +230,15 @@ func _practice_hook() -> void:
 func _farewell() -> void:
 	await _say(
 		[
-			"PICO_CHARM_GUIDE_012",
-			"FOXY_NEW_C06_003",
+			"PICO_CORAL_P07B_001",
+			"FOXY_CORAL_P07B_002",
+			"PICO_CORAL_P07B_003",
+			"FOXY_CORAL_P07B_004",
+			"PICO_CORAL_P07B_005",
+			"FOXY_CORAL_P07B_006",
+			"PICO_CORAL_P07B_007",
 			"PICO_CHARM_GUIDE_013",
-			"PICO_CHARM_GUIDE_014",
-			"FOXY_NEW_C06_004",
-			"PICO_NEW_C06_005",
+			"PICO_CORAL_P07B_008",
 		]
 	)
 

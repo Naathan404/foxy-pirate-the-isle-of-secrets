@@ -2,6 +2,8 @@
 
 [resource]
 messages = {
+[&"", &"Ask Silas About the Pearls"]: [&"Ask Silas About the Pearls"],
+[&"", &"Pico says Silas knows where the Tide Pearls are. Visit his stall and ask."]: [&"Pico says Silas knows where the Tide Pearls are. Visit his stall and ask."],
 [&"", &"HUB_EXAMINE_RUINS"]: [&"Examine"],
 [&"", &"HUD_BOARD_QUEST"]: [&"QUEST BOARD"],
 [&"", &"HUD_BOARD_ACCEPTED"]: [&"QUEST ACCEPTED"],

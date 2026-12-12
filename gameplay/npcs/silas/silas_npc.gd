@@ -411,7 +411,7 @@ func _start_equip_lesson(interactor: Player) -> void:
 	_equip_guide = guide
 	guide.tree_exiting.connect(_on_equip_lesson_ended)
 	room.add_child(guide)
-	guide.begin(interactor, room, gift)
+	guide.begin(interactor, gift)
 
 
 ## Pico's trade comment waits until the equip lesson has finished, so the two never overlap.

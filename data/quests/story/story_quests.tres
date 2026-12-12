@@ -5,6 +5,85 @@
 [ext_resource type="Script" uid="uid://d3hpwvawfijlr" path="res://gameplay/quests/story/story_quest.gd" id="quest"]
 [ext_resource type="Script" uid="uid://rcg06x547aju" path="res://gameplay/quests/story/quest_step.gd" id="step"]
 
+[sub_resource type="Resource" id="AskSilasFlag"]
+script = ExtResource("cond")
+ids = Array[String](["pico_ask_silas_pearls"])
+
+[sub_resource type="Resource" id="AskSilasRumor_courage"]
+script = ExtResource("cond")
+ids = Array[String](["rumor_heard_courage"])
+
+[sub_resource type="Resource" id="AskSilasRumor_deep"]
+script = ExtResource("cond")
+ids = Array[String](["rumor_heard_deep"])
+
+[sub_resource type="Resource" id="AskSilasRumor_wit"]
+script = ExtResource("cond")
+ids = Array[String](["rumor_heard_wit"])
+
+[sub_resource type="Resource" id="AskSilasRumor_wreckwash"]
+script = ExtResource("cond")
+ids = Array[String](["rumor_heard_wreckwash"])
+
+[sub_resource type="Resource" id="AskSilasRumor_forge"]
+script = ExtResource("cond")
+ids = Array[String](["rumor_heard_forge"])
+
+[sub_resource type="Resource" id="AskSilasRumor_bow"]
+script = ExtResource("cond")
+ids = Array[String](["rumor_heard_bow"])
+
+[sub_resource type="Resource" id="AskSilasRumor_shotgun"]
+script = ExtResource("cond")
+ids = Array[String](["rumor_heard_shotgun"])
+
+[sub_resource type="Resource" id="AskSilasPearlsDone"]
+script = ExtResource("cond")
+kind = 11
+ids = Array[String](["main_pearls"])
+
+[sub_resource type="Resource" id="AskSilasDone"]
+script = ExtResource("cond")
+kind = 8
+children = Array[Resource]([SubResource("AskSilasRumor_courage"), SubResource("AskSilasRumor_deep"), SubResource("AskSilasRumor_wit"), SubResource("AskSilasRumor_wreckwash"), SubResource("AskSilasRumor_forge"), SubResource("AskSilasRumor_bow"), SubResource("AskSilasRumor_shotgun"), SubResource("AskSilasPearlsDone")])
+
+[sub_resource type="Resource" id="AskSilasQuest"]
+script = ExtResource("quest")
+id = &"main_ask_silas"
+title = "Ask Silas About the Pearls"
+description = "Pico says Silas knows where the Tide Pearls are. Visit his stall and ask."
+appears = SubResource("AskSilasFlag")
+completes = SubResource("AskSilasDone")
+
+[sub_resource type="Resource" id="PearlsHudRested"]
+script = ExtResource("cond")
+ids = Array[String](["pico_p06_heard"])
+
+[sub_resource type="Resource" id="PearlsHudAskSeen"]
+script = ExtResource("cond")
+kind = 10
+ids = Array[String](["main_ask_silas"])
+
+[sub_resource type="Resource" id="PearlsHudAskNotSeen"]
+script = ExtResource("cond")
+kind = 9
+children = Array[Resource]([SubResource("PearlsHudAskSeen")])
+
+[sub_resource type="Resource" id="PearlsHudAskDone"]
+script = ExtResource("cond")
+kind = 11
+ids = Array[String](["main_ask_silas"])
+
+[sub_resource type="Resource" id="PearlsHudAsked"]
+script = ExtResource("cond")
+kind = 8
+children = Array[Resource]([SubResource("PearlsHudAskDone"), SubResource("PearlsHudAskNotSeen")])
+
+[sub_resource type="Resource" id="PearlsHud"]
+script = ExtResource("cond")
+kind = 7
+children = Array[Resource]([SubResource("PearlsHudRested"), SubResource("PearlsHudAsked")])
+
 [sub_resource type="Resource" id="R0"]
 script = ExtResource("cond")
 kind = 1
@@ -73,6 +152,7 @@ description = "A stone gate blocks the way to Blubberbeard. Its carving calls fo
 map_room = "res://world/biomes/coral_valley/map/room_05.tscn"
 appears = SubResource("GateExamined")
 completes = SubResource("R6")
+shown_on_hud = SubResource("PearlsHud")
 counter = Array[ExtResource("cond")]([SubResource("R7"), SubResource("R8"), SubResource("R9"), SubResource("R10"), SubResource("R11")])
 
 [sub_resource type="Resource" id="R13"]
@@ -841,4 +921,4 @@ completes = SubResource("ShotgunOpened")
 
 [resource]
 script = ExtResource("catalog")
-quests = Array[ExtResource("quest")]([SubResource("R2"), SubResource("R12"), SubResource("R15"), SubResource("R20"), SubResource("R25"), SubResource("HomeQuest"), SubResource("KeysQuest"), SubResource("R32"), SubResource("R39"), SubResource("R46"), SubResource("R53"), SubResource("R60"), SubResource("R71"), SubResource("R82"), SubResource("R92"), SubResource("R103"), SubResource("R108"), SubResource("R113"), SubResource("R125"), SubResource("R130"), SubResource("BowQuest"), SubResource("ShotgunQuest")])
+quests = Array[ExtResource("quest")]([SubResource("R2"), SubResource("AskSilasQuest"), SubResource("R12"), SubResource("R15"), SubResource("R20"), SubResource("R25"), SubResource("HomeQuest"), SubResource("KeysQuest"), SubResource("R32"), SubResource("R39"), SubResource("R46"), SubResource("R53"), SubResource("R60"), SubResource("R71"), SubResource("R82"), SubResource("R92"), SubResource("R103"), SubResource("R108"), SubResource("R113"), SubResource("R125"), SubResource("R130"), SubResource("BowQuest"), SubResource("ShotgunQuest")])

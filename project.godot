@@ -120,6 +120,7 @@ directories/dtl_directory={
 "rumor_shotgun": "res://dialog/npcs/silas/rumors/rumor_shotgun.dtl",
 "rumor_wit": "res://dialog/npcs/silas/rumors/rumor_wit.dtl",
 "rumor_wreckwash": "res://dialog/npcs/silas/rumors/rumor_wreckwash.dtl",
+"seraphina/phase_three": "res://dialog/bosses/seraphina/phase_three.dtl",
 "shipment_business": "res://dialog/npcs/silas/timelines/shipment_business.dtl",
 "shipment_charms": "res://dialog/npcs/silas/timelines/shipment_charms.dtl",
 "shipment_salvage": "res://dialog/npcs/silas/timelines/shipment_salvage.dtl",

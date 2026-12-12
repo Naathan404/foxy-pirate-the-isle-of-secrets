@@ -111,10 +111,7 @@ Script `gameplay/npcs/pico/pico_cove_guide.gd` gắn vào node `PicoCoveGuide`
 `place = GROVE`). Tiến độ nằm trong story flag nên giữ qua đổi scene, nghỉ, chết và save;
 mỗi scene tự đọc flag để biết mình đang ở bước nào.
 
-Trong Inspector của hai node guide, nhóm **Allow Movement During Dialogue** có checkbox
-riêng cho các đoạn chào ở Cove, sau khi nghỉ, cạnh Trụ Thủy Triều, hướng dẫn gom đồ và
-báo đủ nguyên liệu. Các ô mặc định tắt. Khi bật, Foxy đi được, Space qua thoại và
-click trái vẫn điều khiển gameplay. Đoạn đi vào Cove và tour lia camera vẫn khóa di chuyển.
+Mọi đoạn thoại của hai guide đều khóa di chuyển của Foxy tới hết thoại.
 
 | Bước | Ở đâu | Người chơi làm | Xong khi | Flag |
 | --- | --- | --- | --- | --- |
@@ -367,22 +364,23 @@ save đã trang bị Tide Grapple từ trước được ghi cờ luôn, không 
 Mở `gameplay/npcs/pico/pico_coral_encounter.tscn` và xem nhóm **Dialogue Keys**.
 Mỗi danh sách chứa mã câu từ catalog hội thoại Việt và Anh. Các cảnh được xếp hàng
 theo phòng và ghi cờ hoàn tất khi nghe hết.
-Pico bay theo Foxy khi bật **Allow Movement**. Riêng P09 và P10 có thể giữ chuyển
+Mọi cảnh khóa di chuyển của Foxy tới hết thoại. Riêng P09 và P10 có thể giữ chuyển
 phòng tới hết thoại qua **Keep Room During P09** và **Keep Room During P10**.
-Space hiện hết câu hoặc qua câu. Nếu Foxy còn đứng tại cửa khi thoại hết, cửa
-thực hiện lại yêu cầu chuyển phòng.
+Space hiện hết câu hoặc qua câu.
 
 | Cảnh | Điều kiện |
 | --- | --- |
 | P05a / P05b | Trong phòng Silas: hết lời chào đầu rồi mới mở quầy; sau lượt ghé đầu tiên, khi đã nhận quà Charm và xong hướng dẫn gắn |
 | P06A | `room_05`, ngay sau khi Foxy đọc chữ khắc trên bệ Ngọc Triều; Pico đã đứng sẵn gần bệ và ở lại cạnh Foxy |
-| P06B–E | Nghỉ ở lửa trại `room_05` sau P06A, tự phát: tâm sự về quá khứ (B), rồi màn hình tối đi và sáng lại không chữ, rồi nhánh theo ngọc trong túi (C có ngọc, D chưa có), hướng dẫn và tạm biệt (E) |
+| P06B–F | Nghỉ ở lửa trại `room_05` sau P06A, tự phát: tâm sự về quá khứ (B), màn hình tối rồi sáng lại không chữ, rồi rẽ theo số ngọc trong túi. Đủ ngọc: F rồi tạm biệt. Thiếu ngọc: C (có 1–4) hoặc D (chưa có), rồi E dặn xem Hải trình, chờ Foxy xem, rồi E hỏi Silas và tạm biệt |
 | P08a / P08b | Trong ngục `room_33`: hết lời gặp đầu qua song sắt; hết lời cảm ơn sau khi giải cứu |
 | P09 | Đặt đủ năm Ngọc Triều và mở cổng ở `room_05` |
 | P10 | Rời hang `room_08` bằng chuyển phòng sau khi hạ Blubberbeard |
 | P10b | Về Vịnh Lưu Lạc sau khi hạ Blubberbeard, phát một lần |
+| Thạch bàn (`seal_opening` + một đoạn kết) | Lần đầu Foxy bấm vào Thạch bàn sau khi xong tour Vịnh (`pico_cove_completed`), kể cả khi lần đầu đó là lúc mang chìa về. Cảnh thay cho câu Foxy tự nói ở lần đó; cờ `pico_seal_heard`. Đoạn kết theo Chìa Thủy Triều: chưa hạ Blubberbeard → `seal_before_boss`; đang mang chìa → `seal_with_key`, thoại xong thì màn đặt chìa chạy tiếp; đã hạ boss nhưng chìa còn trong hang → `seal_key_left`. Chìa đã đặt sẵn (save cũ) thì không phát |
+| Sổ quái Coral (`coral_journal_complete`) | Đã mở đủ 8 mục quái Coral trong Nhật ký (Cua, Cua Ẩn Sĩ, Thùng, Xương San Hô và bản tinh anh của từng loại, danh sách cố định `CORAL_JOURNAL_NOTES`). Phát ở lần vào phòng an toàn (`BaseRoom.safe_room`) kế tiếp, kể cả Vịnh. Nếu phòng đó còn cảnh Pico khác chờ, đang có bài học khi gục ngã, hoặc là `room_05` lúc chuyện bệ Ngọc Triều chưa xong, cảnh hoãn sang lần vào phòng an toàn sau; cờ `pico_coral_journal_heard` |
 
-P10 dùng hai câu thay thế nếu Foxy rời hang mà chưa nhặt Chìa Thủy Triều.
+P10 đổi câu cuối của Foxy thành "quay lại lấy chìa khóa" nếu Foxy rời hang mà chưa nhặt Chìa Thủy Triều.
 
 ### Pico bên bệ Ngọc Thủy Triều (P06)
 
@@ -390,15 +388,30 @@ Trạng thái dựng lại từ cờ mỗi lần vào `room_05`, nên sống qua
 
 - Từ khi vào phòng tới hết P06B–E (hoặc tới khi mở cổng), Pico đứng cạnh bệ (`PILLAR_PERCH_OFFSET`).
 - Xem bệ xong thì P06A chạy (`pico_p06a_heard`). Xong P06A, Pico ở lại cạnh Foxy, thẻ mục tiêu
-  "Nghỉ ở lửa trại" hiện và phòng bị khóa chuyển phòng tới khi Foxy nghỉ. Bệ từ chối nhận ngọc
-  trong lúc đó (nhãn "Rest at the campfire first").
+  "Nghỉ ở lửa trại" hiện và phòng bị khóa chuyển phòng tới khi Foxy nghỉ. Bệ không hiện lời
+  nhắc và không tương tác được trong lúc đó. Foxy đứng yên suốt P06A.
 - Nghỉ ở lửa trại `room_05` (cả "Nghỉ" lẫn "Nghỉ và lưu") thì P06B–E phát, rồi Pico bay đi và cờ
-  `pico_p06_heard` được ghi. Cờ này mở Nhật ký Pico (`data/notes/pico_captain_log.tres`).
+  `pico_p06_heard` được ghi. Lúc nghỉ xong, Pico bay tới chỗ ngồi cố định bên phải lửa trại
+  (`CAMPFIRE_SEAT_OFFSET`) thay vì đứng cạnh Foxy. Cờ này mở Nhật ký Pico (`data/notes/pico_captain_log.tres`).
   Hết B, màn hình tối rồi sáng lại như lúc nghỉ nhưng không có chữ (`BLACKOUT_*` trong
   `pico_coral_encounter.gd`); C hoặc D rồi E chỉ bắt đầu khi màn hình đã sáng. Nhánh C/D chọn theo
   ngọc trong túi lúc đó. Foxy đứng yên suốt cảnh, kể cả lúc tối.
 - Save cũ: đã xem bệ mà chưa nghe P06A thì P06A phát khi vào phòng; cổng đã mở thì Nhật ký được
   cấp im lặng, không có cảnh nào phát.
+- Sau màn tối, số ngọc trong túi chọn tuyến (so với `pearls_required` của bệ, mặc định 5):
+  - **Đủ ngọc:** `p06f_all_pearls`, rồi Pico bay đi và phòng mở. Không có bước Hải trình hay nhiệm vụ hỏi Silas.
+  - **Thiếu ngọc:** `p06c_with_pearls` hoặc `p06d_without_pearls`, rồi `p06e_voyage_ask`. Thoại tắt,
+    Foxy đi lại được nhưng phòng vẫn khóa; thẻ mục tiêu "Xem Hải trình" hiện. Khi Foxy đã mở tab
+    Hải trình trong túi đồ rồi đóng túi, `p06e_after_voyage` phát (Foxy đứng yên), rồi Pico bay đi,
+    phòng mở và cờ `pico_ask_silas_pearls` được ghi. Thoát game giữa lúc chờ thì lần sau phải nghỉ
+    và nghe lại từ P06B.
+- Chạm vào lối ra bị khóa lúc chờ nghỉ hoặc chờ xem Hải trình: giống Silas ở chợ đen, Foxy dừng lại và Pico
+  nói một câu trong khung thoại (`rest_nudges` / `voyage_nudges`, lần lượt xoay vòng). Nhấn qua thoại thì Foxy
+  tự đi lùi khoảng 3 m về phía Pico (`STEP_BACK_*`), rồi được điều khiển lại và thẻ mục tiêu hiện lại.
+- Nhiệm vụ "Hỏi Silas về Ngọc Thủy Triều" (`main_ask_silas`) mở theo cờ `pico_ask_silas_pearls` và
+  xong khi Silas kể tin đồn đầu tiên (cờ `rumor_heard_*`) hoặc khi đã đủ ngọc. Trong lúc đó
+  "Mở Cổng Thủy Triều" (`main_pearls`) chỉ nằm trong Hải trình: thẻ mục tiêu không báo và không theo
+  nó (`shown_on_hud` của `StoryQuest`). Hỏi Silas xong, thẻ "Nhiệm vụ mới: Mở Cổng Thủy Triều" mới hiện.
 - Cổng mở khi cảnh P06 còn chờ thì các cảnh đó bị bỏ, khóa phòng được gỡ và P09 phát như thường.
 
 ## Misty Swamp — Pico dạy thực vật đầm lầy

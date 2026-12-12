@@ -2,6 +2,8 @@
 
 [resource]
 messages = {
+[&"", &"Ask Silas About the Pearls"]: [&"Hỏi Silas về Ngọc Thủy Triều"],
+[&"", &"Pico says Silas knows where the Tide Pearls are. Visit his stall and ask."]: [&"Pico bảo Silas biết nơi có Ngọc Thủy Triều. Ghé quầy của lão để hỏi."],
 [&"", &"HUB_EXAMINE_RUINS"]: [&"Xem xét"],
 [&"", &"HUD_BOARD_QUEST"]: [&"NHIỆM VỤ TỪ BẢNG"],
 [&"", &"HUD_BOARD_ACCEPTED"]: [&"ĐÃ NHẬN NHIỆM VỤ"],

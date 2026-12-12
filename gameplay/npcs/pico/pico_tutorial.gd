@@ -245,21 +245,21 @@ func _wake() -> void:
 	_teach(
 		Step.MOVE,
 		[
-			"PICO_REV_P01_001",
-			"FOXY_TUTORIAL_001",
-			"PICO_TUTORIAL_044",
-			"FOXY_NEW_A02_001",
-			"PICO_NEW_A02_002",
-			"FOXY_TUTORIAL_002",
-			"PICO_TUTORIAL_045",
-			"FOXY_REV_P01_008",
-			"PICO_REV_P01_009",
-			"FOXY_NEW_A02_005",
-			"PICO_REV_P01_011",
-			"FOXY_REV_P01_012",
-			"PICO_REV_P01_013",
-			"FOXY_REV_P01_014",
-			"PICO_REV_P01_015",
+			"PICO_P01_001",
+			"FOXY_P01_002",
+			"PICO_P01_003",
+			"FOXY_P01_004",
+			"PICO_P01_005",
+			"FOXY_P01_006",
+			"PICO_P01_007",
+			"FOXY_P01_008",
+			"PICO_P01_009",
+			"FOXY_P01_010",
+			"PICO_P01_011",
+			"FOXY_P01_012",
+			"PICO_P01_013",
+			"FOXY_P01_014",
+			"PICO_P01_015",
 			"PICO_TUTORIAL_046",
 		]
 	)
@@ -502,15 +502,15 @@ func _finish_combo_lesson() -> void:
 	_teach(
 		Step.CLEAR,
 		[
-			"PICO_TUTORIAL_063",
-			"FOXY_TUTORIAL_004",
+			"PICO_E01_001",
+			"FOXY_E01_002",
+			"PICO_E01_003",
+			"FOXY_E01_004",
 			"PICO_TUTORIAL_064",
 			"PICO_TUTORIAL_065",
 			"PICO_TUTORIAL_066",
 			"PICO_TUTORIAL_067",
-			"PICO_TUTORIAL_068",
-			"FOXY_REV_A08_008",
-			"PICO_TUTORIAL_069",
+			"PICO_E01_005",
 		]
 	)
 

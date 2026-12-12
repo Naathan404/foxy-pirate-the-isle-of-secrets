@@ -122,7 +122,13 @@ func _begin() -> void:
 	_pico.face_toward(player.global_position)
 	await _say(
 		[
-			"PICO_VALLEY_GUIDE_004",
+			"FOXY_CORAL_P04_001",
+			"PICO_CORAL_P04_002",
+			"FOXY_CORAL_P04_003",
+			"PICO_CORAL_P04_004",
+			"FOXY_CORAL_P04_005",
+			"PICO_CORAL_P04_006",
+			"FOXY_CORAL_P04_007",
 			"PICO_VALLEY_GUIDE_005",
 			"PICO_VALLEY_GUIDE_006",
 		]
@@ -141,23 +147,19 @@ func _begin() -> void:
 	_ui.set_objective("", "")
 	await _say(
 		[
-			"PICO_VALLEY_GUIDE_010",
-			"PICO_VALLEY_GUIDE_011",
+			"PICO_CORAL_P04_008",
 		]
 	)
 	await _give_once(healing_potion, HEALTH_COUNT, HEALTH_GIVEN, OVERFLOW_OFFSET)
 	await _give_once(stamina_potion, STAMINA_COUNT, STAMINA_GIVEN, -OVERFLOW_OFFSET)
 	await _say(
 		[
-			"FOXY_NEW_C01_001",
-			"PICO_VALLEY_GUIDE_012",
-			"FOXY_NEW_C01_002",
-			"PICO_NEW_C01_003",
-			"PICO_VALLEY_GUIDE_013",
-			"FOXY_REV_P04_END_006",
-			"PICO_VALLEY_GUIDE_014",
-			"FOXY_NEW_C01_005",
-			"PICO_NEW_C01_006",
+			"FOXY_CORAL_P04_009",
+			"PICO_CORAL_P04_010",
+			"PICO_CORAL_P04_011",
+			"FOXY_CORAL_P04_012",
+			"PICO_CORAL_P04_013",
+			"FOXY_CORAL_P04_014",
 		]
 	)
 	_manager.set_story_flag(COMPLETED)

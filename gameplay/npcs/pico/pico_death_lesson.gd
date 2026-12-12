@@ -57,12 +57,23 @@ func begin(session: Node, actor: Player, lost_gold: int, lost_scene: String) -> 
 		. say(
 			PackedStringArray(
 				[
-					"PICO_DEATH_LESSON_003",
+					"PICO_DEATH_TALK_001",
+					"FOXY_DEATH_TALK_002",
+					"PICO_DEATH_TALK_003",
+					"FOXY_DEATH_TALK_004",
+					"PICO_DEATH_TALK_005",
+					"FOXY_DEATH_TALK_006",
+					"PICO_DEATH_TALK_007",
 					loss_line,
 					"PICO_DEATH_LESSON_004",
 					"PICO_DEATH_LESSON_005",
 					"PICO_DEATH_LESSON_006",
 					"PICO_DEATH_LESSON_007",
+					"FOXY_DEATH_TALK_008",
+					"PICO_DEATH_TALK_009",
+					"FOXY_DEATH_TALK_010",
+					"PICO_DEATH_TALK_011",
+					"PICO_DEATH_TALK_012",
 				]
 			)
 		)

@@ -375,7 +375,10 @@ Charm được cấp qua `charm_registry.set_owned`, rồi `charm_gift_presentat
 nhận quà: Charm bay lên từ Silas, hiện tên và tự bay vào Foxy (không cần bấm phím). Sau đó Silas nói
 `welcome_charm_equip_timeline`, đã gồm lời chia tay, nên không phát thêm `first_farewell_timeline`.
 Ngay sau đó `silas_charm_equip_guide.gd` hiện thẻ nhiệm vụ "EQUIP YOUR CHARM" liệt kê từng bước,
-khóa lối ra của phòng và tạm coi phòng là safe location cho tới khi Foxy tự gắn Charm vào socket.
+giữ Foxy trong phòng (room travel hold, không đóng tường lối ra) và tạm coi phòng là safe location cho tới
+khi Foxy tự gắn Charm vào socket. Chạm vào lối ra lúc đó: Pico (đang chờ trong phòng từ P05a) gọi Foxy lại
+trong khung thoại bằng một câu `charm_equip_nudges` của `pico_coral_encounter.tscn` (xoay vòng), rồi Foxy
+tự lùi vài bước khỏi lối ra (`PicoCoralEncounter.call_back_for_charm`).
 Trong Inventory, `silas_charm_equip_highlight.gd` khoanh nút cần bấm tiếp theo.
 
 Charm mới nhận (từ bất kỳ nguồn nào) có nhãn NEW trên trang Charms và đứng đầu danh sách. Nhãn mất
