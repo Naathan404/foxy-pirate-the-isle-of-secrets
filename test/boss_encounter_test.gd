@@ -3,6 +3,10 @@ extends SceneTree
 const ROOM_PATH := "res://world/coral_valley/scenes/stages/blubberbeard_room.tscn"
 const STAGE_PATH := "res://world/coral_valley/scenes/stages/stage5.tscn"
 const EXIT_CATALOG := preload("res://world/components/scene_exit_catalog.gd")
+## Hat to soles of the idle poses in the Spine project, measured on the artwork.
+const FIRST_FORM_SPINE_UNITS := 1178.0
+const SECOND_FORM_SPINE_UNITS := 1751.0
+
 var room_scene: PackedScene
 var stage_scene: PackedScene
 var failures: Array[String] = []
@@ -119,32 +123,14 @@ func _check_size(boss: BossBase, player: Player) -> void:
 	var preview := player.get_node("Visual/SpineIdlePreview") as Node3D
 	var player_height := float(preview.get("_reference_height"))
 	player_height *= preview.scale.y * player.scale.y * float(preview.get("size_multiplier"))
-	var sprite := boss.get_node("Sprite3D") as Sprite3D
-	var image := sprite.texture.get_image()
-	if image.is_compressed():
-		image.decompress()
-	var width := image.get_width() / sprite.hframes
-	var row_height := image.get_height() / sprite.vframes
-	var top := row_height
-	var bottom := 0
-	for y in row_height:
-		for x in width:
-			if image.get_pixel(x, y).a > 0.5:
-				top = mini(top, y)
-				bottom = maxi(bottom, y)
-	var ratio := (bottom - top + 1) * sprite.pixel_size / player_height
-	_check(ratio >= 3.0 and ratio <= 4.0, "Boss idle size is outside 3–4 times Foxy")
-	top = row_height
-	bottom = 0
-	for y in row_height:
-		for x in width:
-			if image.get_pixel(x + width * 3, y).a > 0.5:
-				top = mini(top, y)
-				bottom = maxi(bottom, y)
-	var final_ratio := (bottom - top + 1) * sprite.pixel_size * 1.1 / player_height
-	_check(
-		final_ratio >= 3.0 and final_ratio <= 4.0, "Boss final phase size is outside 3–4 times Foxy"
-	)
+	var visual := boss.get_node("Visual") as BlubberbeardVisual
+	var heights := [
+		FIRST_FORM_SPINE_UNITS * visual.first_form_pixel_size,
+		SECOND_FORM_SPINE_UNITS * visual.second_form_pixel_size * visual.ENRAGED_SCALE,
+	]
+	for height: float in heights:
+		var ratio := height / player_height
+		_check(ratio >= 3.0 and ratio <= 4.0, "Boss is %.2f times Foxy, outside 3–4" % ratio)
 
 
 func _check(condition: bool, message: String) -> void:

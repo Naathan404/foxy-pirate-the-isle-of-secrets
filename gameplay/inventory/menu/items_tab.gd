@@ -6,6 +6,7 @@ extends Control
 enum Filter { ALL, CONSUMABLE, AMMUNITION, MATERIAL, QUEST }
 
 const TEXT := preload("res://ui/localization/game_text.gd")
+const DISCARD_RULES := preload("res://gameplay/inventory/discard_rules.gd")
 const SLOT_SCENE: PackedScene = preload("res://gameplay/inventory/inventory_slot_ui.tscn")
 const PLACEHOLDER_SCENE: PackedScene = preload("res://gameplay/inventory/menu/catalog_slot.tscn")
 const GRID_COLUMNS := 5
@@ -53,6 +54,8 @@ var _ammo_ids: Dictionary[String, bool] = {}
 var _placeholders: Array[InventoryCatalogSlot] = []
 var _info_tween: Tween
 var _dirty: bool = true
+var _discard_index: int = -1
+var _discard_item: BaseItem
 
 @onready var _grid: GridContainer = %Grid
 @onready var _empty_label: Label = %EmptyLabel
@@ -68,6 +71,9 @@ var _dirty: bool = true
 @onready var _main_button: Button = %MainButton
 @onready var _secondary_button: Button = %SecondaryButton
 @onready var _action_hint: Label = %ActionHint
+@onready var _action_menu: InventoryItemActionMenu = %ActionMenu
+@onready var _menu_hint: Button = %MenuHint
+@onready var _discard_dialog: InventoryDiscardDialog = %DiscardDialog
 @onready var _main_loadout: Button = %MainLoadout
 @onready var _main_loadout_icon: TextureRect = %MainLoadoutIcon
 @onready var _main_loadout_count: Label = %MainLoadoutCount
@@ -103,6 +109,11 @@ func _ready() -> void:
 	_secondary_button.pressed.connect(_on_secondary_button_pressed)
 	_main_loadout.pressed.connect(_select_loadout_potion.bind(true))
 	_secondary_loadout.pressed.connect(_select_loadout_potion.bind(false))
+	_action_menu.favorite_chosen.connect(_on_favorite_chosen)
+	_action_menu.discard_chosen.connect(_ask_discard)
+	_action_menu.cancelled.connect(focus_default)
+	_discard_dialog.confirmed.connect(_on_discard_confirmed)
+	_discard_dialog.cancelled.connect(focus_default)
 	visibility_changed.connect(_on_visibility_changed)
 	for button: Button in [_main_button, _secondary_button]:
 		InventoryHoverFeedback.attach(button)
@@ -114,6 +125,7 @@ func _ready() -> void:
 
 
 func _refresh_binding_captions() -> void:
+	_menu_hint.text = TEXT.text("ITEM_MENU_HINT")
 	_main_caption.text = (
 		TEXT.text("GAME_TEXT_0479") % InventoryMenuFormat.action_key(potion_action)
 	)
@@ -146,6 +158,7 @@ func setup(bag: Inventory, potions: PotionComponent, weapon_controller: WeaponCo
 		_grid.add_child(slot_ui)
 		slot_ui.clicked.connect(_on_slot_clicked.bind(index))
 		slot_ui.item_dropped.connect(_on_item_dropped)
+		slot_ui.menu_requested.connect(_on_menu_requested.bind(index))
 		slot_uis.append(slot_ui)
 
 	inventory.changed.connect(_request_refresh)
@@ -174,6 +187,7 @@ func refresh() -> void:
 		_apply_assignment_tag(slot_uis[index], slot)
 		if shown:
 			visible_count += 1
+	_order_favorite_slots()
 	_update_placeholders(visible_count)
 	_empty_label.visible = visible_count == 0
 	_empty_label.text = TEXT.text(EMPTY_FILTER_MESSAGES[_filter])
@@ -185,6 +199,18 @@ func refresh() -> void:
 	_counter_label.text = "%d/%d" % [used, inventory.slots.size()]
 	_refresh_details()
 	_refresh_loadout()
+
+
+## Reorder the view only: slot indices still address the real bag for selection and dragging.
+func _order_favorite_slots() -> void:
+	var insert_at := 0
+	for favorite: bool in [true, false]:
+		for index in range(slot_uis.size()):
+			var slot := inventory.slots[index]
+			var locked := not slot.is_empty() and inventory.is_favorite("item:" + slot.item.item_id)
+			if locked == favorite:
+				_grid.move_child(slot_uis[index], insert_at)
+				insert_at += 1
 
 
 ## Always visible, independently of the selected item or active bag filter.
@@ -248,6 +274,8 @@ func focus_default() -> void:
 
 ## Called whenever the menu hides this page or closes, so an in-flight drag cannot land later.
 func cancel_drag() -> void:
+	_action_menu.dismiss()
+	_discard_dialog.dismiss()
 	var viewport := get_viewport()
 	if viewport == null or not viewport.gui_is_dragging():
 		return
@@ -439,6 +467,41 @@ func _refresh_details() -> void:
 		_main_button.hide()
 		_secondary_button.hide()
 		_action_hint.text = TEXT.text("GAME_TEXT_0569")
+
+
+func _on_menu_requested(at_global: Vector2, index: int) -> void:
+	if not _is_selectable(index):
+		return
+	_on_slot_clicked(index)
+	var item := inventory.get_slot(index).item
+	_action_menu.open(
+		at_global,
+		inventory.is_favorite("item:" + item.item_id),
+		DISCARD_RULES.is_discardable(item)
+	)
+
+
+func _on_favorite_chosen() -> void:
+	var slot := inventory.get_slot(selected_slot_index)
+	if slot != null and not slot.is_empty():
+		inventory.toggle_favorite("item:" + slot.item.item_id)
+	focus_default()
+
+
+func _ask_discard() -> void:
+	if not DISCARD_RULES.can_discard(inventory, selected_slot_index):
+		return
+	var slot := inventory.get_slot(selected_slot_index)
+	_discard_index = selected_slot_index
+	_discard_item = slot.item
+	_discard_dialog.open(slot.item, slot.quantity)
+
+
+func _on_discard_confirmed(quantity: int) -> void:
+	var slot := inventory.get_slot(_discard_index)
+	if DISCARD_RULES.can_discard(inventory, _discard_index) and slot.item == _discard_item:
+		inventory.remove_from_slot(_discard_index, quantity)
+	focus_default()
 
 
 func _show_potion_details(potion: Potion) -> void:

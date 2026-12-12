@@ -182,6 +182,8 @@ func refresh() -> void:
 			_owned.append(preview)
 			if recipe.weapon.weapon_id == selected_id:
 				_selection = preview
+	if not _show_blueprints:
+		_prioritize_favorites()
 	if not _owned.has(_selection):
 		_selection = null
 		if is_instance_valid(weapons) and _owned.has(weapons.equipped):
@@ -190,6 +192,18 @@ func refresh() -> void:
 			_selection = _owned[0]
 	_refresh_grid()
 	_refresh_details()
+
+
+func _prioritize_favorites() -> void:
+	var bag := get_node("/root/GameManager").inventory as Inventory
+	if not is_instance_valid(bag):
+		return
+	var ordered: Array[WeaponInstance] = []
+	for favorite: bool in [true, false]:
+		for weapon: WeaponInstance in _owned:
+			if bag.is_favorite("weapon:" + String(weapon.definition.weapon_id)) == favorite:
+				ordered.append(weapon)
+	_owned = ordered
 
 
 func _set_blueprint_mode(enabled: bool) -> void:
@@ -275,6 +289,11 @@ func _refresh_grid() -> void:
 		slot.present(_icon(weapon), true, false, UI_ICONS.EQUIPPED_BADGE if equipped else null)
 		slot.set_selected(weapon == _selection)
 		slot.tooltip_text = (_name(weapon) + (TEXT.text("GAME_TEXT_0009") if equipped else ""))
+		InventoryFavoriteBadge.present(
+			slot,
+			get_node("/root/GameManager").inventory,
+			"weapon:" + String(weapon.definition.weapon_id) if not _show_blueprints else ""
+		)
 
 	var collection_size: int = 0
 	if is_instance_valid(weapons):

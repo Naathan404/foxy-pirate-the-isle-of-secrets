@@ -12,11 +12,13 @@ const KEY_ICON_SIZE_PIXELS := 32
 const REVEAL_SECONDS := 0.32
 const PANEL_LIFT_PIXELS := 22.0
 const ROW_HEIGHT_PIXELS := 44.0
+const AUDIO_ROW_HEIGHT_PIXELS := 36.0
 const CONTROL_WIDTH_PIXELS := 208.0
 const SLIDER_WIDTH_PIXELS := 280.0
 const CAPTURING_TEXT := "SETTINGS_CAPTURE"
 const DEFAULT_INFO := "SETTINGS_BIND_INFO"
 const DISPLAY_INFO := "SETTINGS_BROWSER"
+const QUALITY_INFO := "SETTINGS_QUALITY_INFO"
 const POP_SCALE := 0.97
 
 var _page := Page.GENERAL
@@ -116,6 +118,10 @@ func _show_page(page: Page) -> void:
 	var volume_drag_interrupted := _dragging_volume
 	_dragging_volume = false
 	_page = page
+	if page == Page.AUDIO:
+		_rows.add_theme_constant_override("separation", 0)
+	else:
+		_rows.remove_theme_constant_override("separation")
 	_capture_action = &""
 	_binding_buttons.clear()
 	for row in _rows.get_children():
@@ -127,9 +133,21 @@ func _show_page(page: Page) -> void:
 	match page:
 		Page.GENERAL:
 			_add_language()
+			_add_options(
+				"SETTINGS_SHOW_FPS",
+				["SETTINGS_OFF", "SETTINGS_ON"],
+				int(_preferences.show_fps),
+				func(index: int) -> void: _preferences.show_fps = index == 1
+			)
 		Page.AUDIO:
 			for bus in SETTINGS_SCRIPT.BUSES:
 				_add_volume(bus)
+			_add_options(
+				"SETTINGS_CHARM_READY_SOUND",
+				["SETTINGS_OFF", "SETTINGS_ON"],
+				int(_preferences.charm_ready_sound),
+				func(index: int) -> void: _preferences.charm_ready_sound = index == 1
+			)
 		Page.GRAPHICS:
 			_add_graphics()
 		Page.CONTROLS:
@@ -175,6 +193,12 @@ func _add_volume(bus: StringName) -> void:
 func _add_graphics() -> void:
 	var web := OS.has_feature("web")
 	_add_options(
+		"SETTINGS_QUALITY",
+		["SETTINGS_QUALITY_HIGH", "SETTINGS_QUALITY_MEDIUM", "SETTINGS_QUALITY_LOW"],
+		_preferences.get_quality(),
+		func(index: int) -> void: _preferences.set_quality(index as SETTINGS_SCRIPT.Quality)
+	)
+	_add_options(
 		"SETTINGS_WINDOW",
 		["SETTINGS_WINDOWED", "SETTINGS_FULLSCREEN"],
 		int(_preferences.get_fullscreen()),
@@ -203,8 +227,7 @@ func _add_graphics() -> void:
 		_preferences.get_msaa(),
 		_preferences.set_msaa
 	)
-	if web:
-		_status.text = tr(DISPLAY_INFO)
+	_status.text = tr(DISPLAY_INFO if web else QUALITY_INFO)
 
 
 func _add_options(
@@ -247,7 +270,9 @@ func _present_binding(button: Button, action: StringName) -> void:
 
 func _make_row(title: String) -> HBoxContainer:
 	var row := HBoxContainer.new()
-	row.custom_minimum_size.y = ROW_HEIGHT_PIXELS
+	row.custom_minimum_size.y = (
+		AUDIO_ROW_HEIGHT_PIXELS if _page == Page.AUDIO else ROW_HEIGHT_PIXELS
+	)
 	row.add_theme_constant_override("separation", 12)
 	_rows.add_child(row)
 	var label := Label.new()
@@ -319,6 +344,7 @@ func _reset_page() -> void:
 	match _page:
 		Page.GENERAL:
 			_preferences.set_locale(SETTINGS_SCRIPT.DEFAULT_LOCALE)
+			_preferences.show_fps = SETTINGS_SCRIPT.DEFAULT_SHOW_FPS
 		Page.AUDIO:
 			_preferences.reset_audio()
 		Page.GRAPHICS:

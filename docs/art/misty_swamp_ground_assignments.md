@@ -51,8 +51,8 @@ Hai phòng ngang và dọc dùng texture riêng. ID dưới đây khớp [layout
 
 | Phòng riêng | Ground |
 | --- | --- |
-| 29 ngang | wetland_set/misty_swamp_wetland_horizontal_01.png |
-| 38 dọc | wetland_set/misty_swamp_wetland_vertical_01.png |
+| 29 ngang | rooms/misty_swamp_room_29_ground.png |
+| 38 dọc | rooms/misty_swamp_room_38_ground.png |
 
 ## Phòng đã có ground riêng (không còn dùng wetland_set)
 

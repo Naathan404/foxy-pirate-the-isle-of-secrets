@@ -62,6 +62,7 @@ func _warm_all() -> void:
 func _warm_boss_skills() -> void:
 	if is_instance_valid(_boss) and _boss.feedback != null:
 		_boss.feedback.emit_skill_cue(&"prewarm", _world.global_position, WORLD_SCALE)
+	_world.add_child(BlubberbeardWhirlwindRig.create_chain())
 
 
 func _follow_player() -> void:

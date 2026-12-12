@@ -18,6 +18,9 @@ const CATCH_SHAKE_SECONDS := 0.1
 @export var catch_distance: float = 0.5
 @export var height_offset: float = 0.9
 
+@export_group("Blade Visual")
+@export_range(0.0, 12.0, 0.1) var spin_turns_per_second: float = 3.6
+
 @export_group("Game Feel")
 @export_range(0.0, 0.3, 0.01) var launch_recoil: float = 0.14
 @export_range(0.0, 0.3, 0.01) var enemy_recoil: float = 0.18
@@ -46,10 +49,11 @@ var thrower: Node3D
 # Thời gian đã bay
 var age: float = 0.0
 var _fire_trail: ProjectileFireTrail
+var _spin_angle: float = 0.0
 
 @onready var hit_area: HitBox = $HitBox
 @onready var _vfx: Node3D = $ThrowVFX
-@onready var _blade: AnimatedSprite3D = $AnimatedSprite3D
+@onready var _blade: Sprite3D = $Blade
 
 
 # windup
@@ -58,6 +62,19 @@ func _ready() -> void:
 	hit_area.hit_confirmed.connect(_on_hit_confirmed)
 	hit_area.damage_prepared.connect(_on_damage_prepared)
 	hit_area.body_entered.connect(_on_body_entered)
+
+
+func _process(delta: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	_spin_angle = fposmod(_spin_angle + TAU * spin_turns_per_second * delta, TAU)
+	var blade_scale := _blade.global_basis.get_scale()
+	_blade.global_basis = (
+		camera.global_basis.orthonormalized()
+		* Basis(Vector3.BACK, _spin_angle)
+		* Basis.from_scale(blade_scale)
+	)
 
 
 func validate() -> bool:

@@ -19,6 +19,7 @@ signal speed_boost_started(duration_seconds: float, multiplier: float)
 signal speed_boost_ended
 
 const DIALOGUE_STATE_PRIORITY: int = 20
+const ATTACK_AIM := preload("res://gameplay/player/player_attack_aim.gd")
 ## Above Hit (50), so nothing pulls Foxy out of the fall while the screen closes.
 const VOID_FALL_STATE_PRIORITY: int = 60
 const DIZZY_OVERLAY_NAME := PlayerStatusOverlays.DIZZY_OVERLAY_NAME
@@ -666,38 +667,7 @@ func _consume_attack_input() -> void:
 
 # Chốt hướng đánh theo chuột; thiếu mục tiêu hợp lệ thì giữ hướng nhìn.
 func build_attack_context() -> AttackContext:
-	var context := AttackContext.new()
-	context.actor = self
-	context.team = team
-	context.action = pending_attack_action
-	context.origin = global_position
-	context.direction = Vector3(last_facing_direction.x, 0.0, last_facing_direction.z)
-	if context.direction.is_zero_approx():
-		context.direction = Vector3.BACK
-	context.direction = context.direction.normalized()
-
-	var mouse_target: Variant = _get_mouse_target()
-	if mouse_target is Vector3:
-		context.target_position = mouse_target
-		context.has_target = true
-		var aim_direction: Vector3 = mouse_target - context.origin
-		aim_direction.y = 0.0
-		if not aim_direction.is_zero_approx():
-			context.direction = aim_direction.normalized()
-	return context
-
-
-# Chiếu chuột xuống mặt phẳng XZ ngang nhân vật
-func _get_mouse_target() -> Variant:
-	var active_camera := _get_active_camera()
-	if not is_instance_valid(active_camera):
-		return null
-
-	var mouse_position := get_viewport().get_mouse_position()
-	var ray_start := active_camera.project_ray_origin(mouse_position)
-	var ray_direction := active_camera.project_ray_normal(mouse_position)
-	var ground_plane := Plane(Vector3.UP, global_position.y)
-	return ground_plane.intersects_ray(ray_start, ray_direction)
+	return ATTACK_AIM.build(self, _get_active_camera())
 
 
 # Không đổi vũ khí khi đang đánh, dash, bị hit hoặc chết

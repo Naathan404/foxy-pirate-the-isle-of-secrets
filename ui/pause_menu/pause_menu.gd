@@ -170,6 +170,9 @@ func _confirm_leave() -> void:
 	if _phase != Phase.OPEN:
 		return
 	_phase = Phase.CONFIRMING
+	var warning := _confirmation.get_node("Warning") as Label
+	warning.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	warning.text = get_node("/root/GameManager").unsaved_progress.leave_message()
 	_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
 	_actions.hide()
 	_confirmation.show()

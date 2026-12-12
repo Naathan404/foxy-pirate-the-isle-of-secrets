@@ -6,7 +6,6 @@
 [ext_resource type="Script" uid="uid://h4bmmt67610i" path="res://data/weapon/melee_combo_step.gd" id="3_fyix7"]
 [ext_resource type="PackedScene" uid="uid://bjpyjqo60nn4o" path="res://gameplay/weapons/attack scenes/harpoon_thrust.tscn" id="3_thrust"]
 [ext_resource type="PackedScene" path="res://gameplay/weapons/attack scenes/harpoon_star.tscn" id="4_pierce"]
-[ext_resource type="Texture2D" uid="uid://811606mgtknp" path="res://assets/ui/player_hud/weapon_skills/Lighting_Pierce.png" id="7_uvv2e"]
 
 [sub_resource type="Resource" id="Thrust"]
 script = ExtResource("2_attack")
@@ -22,7 +21,7 @@ range_units = 4.2
 [sub_resource type="Resource" id="Pierce"]
 script = ExtResource("2_attack")
 animation_prefix = "harpoon/pierce"
-skill_icon = ExtResource("7_uvv2e")
+skill_icon = ExtResource("1_uvv2e")
 display_name = "Thunder Star"
 description = "Brace for 0.25 seconds, then dash along two interwoven star patterns. Each pass cuts and pins enemies before a powerful final burst. You're invulnerable during the dash."
 attack_scene = ExtResource("4_pierce")

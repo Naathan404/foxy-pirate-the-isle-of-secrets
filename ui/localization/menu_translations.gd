@@ -5,6 +5,7 @@ const LOCALES: Array[String] = ["en", "vi"]
 const BASE_THEME := preload("res://gameplay/inventory/menu/inventory_menu_theme.tres")
 const VIETNAMESE_FONT := preload("res://dialog/ui/dialogue_body_font.tres")
 const MESSAGES := {
+	"SETTINGS_CHARM_READY_SOUND": ["Charm ready sound", "Âm báo bùa hồi xong"],
 	"MENU_CONTINUE": ["Continue", "Tiếp tục"],
 	"MENU_NEW_GAME": ["New Game", "Chơi mới"],
 	"MENU_SKIP_TUTORIAL": ["Skip Tutorial", "Bỏ qua hướng dẫn"],
@@ -99,6 +100,7 @@ const MESSAGES := {
 	"SETTINGS_GRAPHICS": ["Graphics", "Đồ họa"],
 	"SETTINGS_CONTROLS": ["Controls", "Điều khiển"],
 	"SETTINGS_LANGUAGE": ["Language", "Ngôn ngữ"],
+	"SETTINGS_SHOW_FPS": ["Show FPS", "Hiển thị FPS"],
 	"SETTINGS_PILOT":
 	[
 		"Language applies to menus, dialogue and gameplay text.",
@@ -133,6 +135,15 @@ const MESSAGES := {
 	"SETTINGS_UNLIMITED": ["Unlimited", "Không giới hạn"],
 	"SETTINGS_FRAME_LIMIT": ["Frame limit", "Giới hạn FPS"],
 	"SETTINGS_MSAA": ["3D anti-aliasing", "Khử răng cưa 3D"],
+	"SETTINGS_QUALITY": ["Graphics quality", "Chất lượng đồ họa"],
+	"SETTINGS_QUALITY_HIGH": ["High", "Cao"],
+	"SETTINGS_QUALITY_MEDIUM": ["Medium", "Vừa"],
+	"SETTINGS_QUALITY_LOW": ["Low", "Thấp"],
+	"SETTINGS_QUALITY_INFO":
+	[
+		"Low: no shadows and slightly softer 3D. Try it if the game lags.",
+		"Thấp: tắt bóng đổ, hình 3D mềm hơn một chút. Thử khi game bị giật.",
+	],
 	"SETTINGS_BUS_MASTER": ["Master", "Âm lượng tổng"],
 	"SETTINGS_BUS_MUSIC": ["Music", "Nhạc"],
 	"SETTINGS_BUS_SFX": ["SFX", "Hiệu ứng"],
@@ -152,7 +163,7 @@ const MESSAGES := {
 	"SETTINGS_ACTION_POTION": ["Drink potion", "Uống thuốc"],
 	"SETTINGS_ACTION_SWAP_POTION": ["Quick potions", "Chọn nhanh thuốc"],
 	"SETTINGS_ACTION_INVENTORY": ["Inventory", "Túi đồ"],
-	"SETTINGS_ACTION_OPEN_WORLD_MAP": ["World map", "Bản đồ thế giới"],
+	"SETTINGS_ACTION_OPEN_WORLD_MAP": ["The Isle of Secret Map", "Bản đồ Đảo Bí Mật"],
 }
 
 static var _vietnamese_theme: Theme

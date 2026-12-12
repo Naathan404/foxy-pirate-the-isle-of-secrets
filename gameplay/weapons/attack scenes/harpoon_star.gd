@@ -396,6 +396,9 @@ func _advance_along_leg(leg: int, share: float) -> void:
 	var from := _route[leg]
 	var to := _route[leg + 1]
 	var before := _body.global_position
+	var player := _body as Player
+	if player != null and is_instance_valid(player.visual):
+		player.visual.turn_attack_to((to - from).slide(Vector3.UP))
 	_move_body(from.lerp(to, share))
 	_since_ghost += before.distance_to(_body.global_position)
 	if _since_ghost >= afterimage_spacing:
@@ -656,8 +659,17 @@ func _spawn_afterimage() -> void:
 	ghost.modulate = GHOST_COLOR
 	ghost.no_depth_test = true
 	ghost.top_level = true
+	ghost.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	get_parent().add_child(ghost)
 	ghost.global_transform = source.global_transform
+	_fade_ghost(ghost)
+	var lance: Sprite3D = player.visual.create_weapon_ghost(GHOST_COLOR)
+	if lance != null:
+		get_parent().add_child(lance)
+		_fade_ghost(lance)
+
+
+func _fade_ghost(ghost: Sprite3D) -> void:
 	var fade := ghost.create_tween()
 	fade.tween_property(ghost, "modulate:a", 0.0, GHOST_FADE_SECONDS)
 	fade.tween_callback(ghost.queue_free)

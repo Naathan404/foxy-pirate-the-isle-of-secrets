@@ -15,6 +15,8 @@ signal activated
 signal activation_rejected(reason: StringName)
 ## A running cooldown reached zero, so the charm can be used again.
 signal cooldown_ready
+## Natural completion only; resting/resetting cooldowns should not play a ready sound.
+signal cooldown_elapsed
 signal counter_changed(value: int)
 
 const REJECTED_COOLDOWN := &"cooldown"
@@ -50,6 +52,7 @@ func advance(delta: float) -> void:
 	cooldown_changed.emit(cooldown_remaining)
 	if cooldown_remaining <= 0.0:
 		cooldown_ready.emit()
+		cooldown_elapsed.emit()
 
 
 func can_activate() -> bool:

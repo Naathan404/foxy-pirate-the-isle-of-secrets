@@ -7,9 +7,11 @@ var _story_quests: Dictionary
 var _death_recovery: Dictionary
 var _merchant: Dictionary
 var _notes: Dictionary
+var _exit_progress: Dictionary
 
 
 func _init(session: Node) -> void:
+	_exit_progress = session.unsaved_progress.capture_tracking_state()
 	_values = {
 		"gold_wallet": session.gold_wallet,
 		"map_progress": session.map_progress,
@@ -27,6 +29,7 @@ func _init(session: Node) -> void:
 
 
 func restore(session: Node) -> void:
+	session.unsaved_progress.restore_tracking_state(_exit_progress)
 	for property: String in _values:
 		session.set(property, _values[property])
 	session.quest_board.restore(_quest_board)

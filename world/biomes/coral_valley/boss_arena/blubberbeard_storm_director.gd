@@ -48,8 +48,8 @@ const FINAL_TIMELINE := "res://dialog/bosses/blubberbeard/phase_three.dtl"
 @export var final_title := "PHASE III"
 @export var final_subtitle := "The Mist Curse Unleashed"
 @export_range(100, 4000, 50) var final_rain_drops: int = 2400
-@export_range(1, 6) var final_strikes_per_volley: int = 2
-@export var final_strike_interval_seconds := Vector2(3.2, 4.4)
+@export_range(1, 6) var final_strikes_per_volley: int = 3
+@export var final_strike_interval_seconds := Vector2(2.8, 3.8)
 @export_range(0.0, 1.0, 0.01) var final_cloud_coverage: float = 0.88
 @export var final_darkness_color := Color(0.045, 0.0, 0.06)
 ## How far the dark closes in around the island, as a share of its normal radius.
