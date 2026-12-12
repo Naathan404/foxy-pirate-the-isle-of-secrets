@@ -295,6 +295,10 @@ func set_secondary_potion_quantity(amount: int) -> void:
 	secondary_potion_icon.modulate = Color.WHITE if amount > 0 else Color.GRAY
 
 
+func show_pickup_refused(item: BaseItem, at_potion_limit: bool) -> void:
+	_potion_feedback.show_pickup_refused(item, at_potion_limit)
+
+
 func feedback_potion_used() -> void:
 	if not is_instance_valid(potion_icon):
 		return

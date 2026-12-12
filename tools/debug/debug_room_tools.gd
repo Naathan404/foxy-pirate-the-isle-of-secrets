@@ -4,8 +4,15 @@ extends VBoxContainer
 const WORLD_MAP := preload("res://world/world_map/world_map.tres")
 const FONTS := preload("res://ui/shared/ui_fonts.gd")
 const INPUT_HEIGHT := 32.0
+const HUB_SCENE := "res://world/biomes/hub/map/castaway_cove.tscn"
+## Same recruitment gates used by the hub NPC scenes; avoid loading NPC visuals in the dock.
+const HUB_NPC_FLAGS: Array[StringName] = [
+	&"master_tortuga_recruited",
+	&"madame_croak_met",
+]
 
 var _biomes: OptionButton
+var _summon_npcs: Button
 var _rooms: OptionButton
 var _teleport: Button
 var _details: Label
@@ -27,6 +34,13 @@ func setup(player: Player) -> void:
 	reveal_map.custom_minimum_size.y = INPUT_HEIGHT
 	reveal_map.pressed.connect(_reveal_world_map)
 	add_child(reveal_map)
+	_summon_npcs = Button.new()
+	_summon_npcs.name = "SummonHubNpcs"
+	_summon_npcs.text = "DEBUG_SUMMON_HUB_NPCS"
+	_summon_npcs.tooltip_text = "DEBUG_SUMMON_HUB_NPCS_HINT"
+	_summon_npcs.custom_minimum_size.y = INPUT_HEIGHT
+	_summon_npcs.pressed.connect(_summon_hub_npcs)
+	add_child(_summon_npcs)
 	_biomes = _make_picker()
 	_biomes.item_selected.connect(_populate_rooms.unbind(1))
 	_rooms = _make_picker()
@@ -67,6 +81,7 @@ func _notification(what: int) -> void:
 func _process(_delta: float) -> void:
 	if is_instance_valid(_teleport):
 		_teleport.disabled = not _can_travel()
+		_summon_npcs.disabled = not _can_change_room()
 
 
 func _make_picker() -> OptionButton:
@@ -108,18 +123,40 @@ func _refresh_destination() -> void:
 
 
 func _can_travel() -> bool:
+	return (
+		_can_change_room()
+		and _rooms.selected >= 0
+		and get_tree().current_scene.scene_file_path != _room_data[_rooms.selected].scene_path
+	)
+
+
+func _can_change_room() -> bool:
 	var manager := get_node("/root/GameManager")
 	var player := manager.player as Player
 	return (
 		OS.has_feature("editor")
 		and OS.is_debug_build()
-		and _rooms.selected >= 0
 		and manager.state == manager.State.PLAYING
 		and not get_tree().paused
 		and is_instance_valid(player)
 		and not player.dead
-		and get_tree().current_scene.scene_file_path != _room_data[_rooms.selected].scene_path
+		and not manager.is_room_travel_held()
 	)
+
+
+func _summon_hub_npcs() -> void:
+	if not _can_change_room():
+		return
+	var manager := get_node("/root/GameManager")
+	# Re-enter through the normal transition: hub NPCs removed in _ready() must be recreated.
+	# Request travel first so a rejected transition cannot change recruitment progress.
+	if not manager.change_scene(HUB_SCENE):
+		_feedback.text = "DEBUG_ROOM_TRAVEL_FAILED"
+		return
+	for flag: StringName in HUB_NPC_FLAGS:
+		manager.set_story_flag(flag)
+	get_node("/root/SilasProgress").mark_met_silas()
+	_clear_opening_state(manager.player as Player)
 
 
 func _reveal_world_map() -> void:

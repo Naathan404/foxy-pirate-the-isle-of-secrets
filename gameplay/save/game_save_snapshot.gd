@@ -14,7 +14,9 @@ const FORMAT_ID := "foxy_pirate_save"
 ## 5 diverged: Misty Swamp renumbered rooms, while the other branch added death recovery.
 ## 6 combines the two formats. 7 adds the locked, per-save difficulty.
 ## 8: inventory-only potion buffs keep their remaining duration through saves.
-const VERSION := 8
+## 9: content locks for favorite items, weapons and charms.
+const VERSION := 9
+const VERSION_WITHOUT_FAVORITES := 8
 const VERSION_WITHOUT_POTION_BUFFS := 7
 const VERSION_WITHOUT_DIFFICULTY := 6
 const VERSION_DIVERGED := 5
@@ -114,6 +116,10 @@ static func migrate(payload: Dictionary) -> void:
 	):
 		if payload.get("player") is Dictionary:
 			payload.player["potion_buffs"] = []
+		payload["version"] = VERSION_WITHOUT_FAVORITES
+	if _is_integer(payload.get("version"), VERSION_WITHOUT_FAVORITES, VERSION_WITHOUT_FAVORITES):
+		if payload.get("player") is Dictionary and payload.player.get("inventory") is Dictionary:
+			payload.player.inventory["favorites"] = []
 		payload["version"] = VERSION
 
 
@@ -309,7 +315,12 @@ static func _capture_player(player: Player) -> Dictionary:
 		"hp": player.hp.get_current_hp(),
 		"sp": player.stamina.get_current_sp(),
 		"facing": _write_vector(player.last_facing_direction),
-		"inventory": {"slots": slots, "potion_capacities": capacities},
+		"inventory":
+		{
+			"slots": slots,
+			"potion_capacities": capacities,
+			"favorites": inventory.favorite_keys.duplicate(),
+		},
 		"potions":
 		{
 			"primary": _item_id_or_empty(player.potion.equipped_potion),
@@ -394,6 +405,7 @@ static func _read_boss_encounter(saved: Dictionary) -> Dictionary:
 
 static func _restore_inventory(saved: Dictionary, inventory: Inventory) -> void:
 	inventory.clear()
+	inventory.favorite_keys.assign(saved.favorites)
 	# Capacities go first, while the bag is empty, so no limit rejects a carried bottle.
 	for kind_name: String in saved.potion_capacities:
 		if Potion.Kind.has(kind_name):
@@ -499,6 +511,7 @@ static func _validate_player(value: Variant) -> String:
 		not inventory is Dictionary
 		or not inventory.get("slots") is Array
 		or not inventory.get("potion_capacities") is Dictionary
+		or not _is_text_array(inventory.get("favorites"))
 	):
 		return "Inventory data is missing."
 	for entry: Variant in inventory.slots:

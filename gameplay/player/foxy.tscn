@@ -96,11 +96,6 @@
 [ext_resource type="Resource" path="res://gameplay/charms/charm_data/midas_hand.tres" id="midas_hand"]
 [ext_resource type="Resource" path="res://gameplay/charms/charm_data/sea_phantom.tres" id="sea_phantom"]
 
-[sub_resource type="AtlasTexture" id="Atlas_bow_0"]
-region = Rect2(113, 170, 152, 184)
-margin = Rect2(52, 26, 104, 72)
-filter_clip = true
-
 [sub_resource type="AtlasTexture" id="Frame_8"]
 region = Rect2(66, 725, 189, 214)
 margin = Rect2(105, 106, 259, 234)
@@ -133,56 +128,21 @@ tracks/1/keys = {
 "values": [ExtResource("1_0rjvg")]
 }
 
-[sub_resource type="AtlasTexture" id="Atlas_bow_1"]
-region = Rect2(401, 169, 159, 185)
-margin = Rect2(52, 25, 97, 71)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Atlas_bow_2"]
-region = Rect2(691, 169, 158, 185)
-margin = Rect2(52, 25, 98, 71)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Atlas_bow_3"]
-region = Rect2(993, 167, 151, 187)
-margin = Rect2(52.5, 23, 105, 69)
-filter_clip = true
-
 [sub_resource type="Animation" id="Animation_bow_down"]
 resource_name = "attack_bow_down"
 length = 0.6
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("BowSprite:texture")
+tracks/0/path = NodePath("Sprite3D:frame")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.15, 0.3, 0.45),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
 "update": 1,
-"values": [SubResource("Atlas_bow_0"), SubResource("Atlas_bow_1"), SubResource("Atlas_bow_2"), SubResource("Atlas_bow_3")]
+"values": [0]
 }
-
-[sub_resource type="AtlasTexture" id="Atlas_bow_4"]
-region = Rect2(108, 448, 172, 180)
-margin = Rect2(61.5, 30, 84, 76)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Atlas_bow_5"]
-region = Rect2(400, 448, 196, 180)
-margin = Rect2(56, 30, 60, 76)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Atlas_bow_6"]
-region = Rect2(692, 448, 169, 180)
-margin = Rect2(51, 30, 87, 76)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Atlas_bow_7"]
-region = Rect2(1004, 448, 143, 179)
-margin = Rect2(58, 31, 113, 77)
-filter_clip = true
 
 [sub_resource type="Animation" id="Animation_bow_side"]
 resource_name = "attack_bow_side"
@@ -190,35 +150,15 @@ length = 0.6
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("BowSprite:texture")
+tracks/0/path = NodePath("Sprite3D:frame")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.15, 0.3, 0.45),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
 "update": 1,
-"values": [SubResource("Atlas_bow_4"), SubResource("Atlas_bow_5"), SubResource("Atlas_bow_6"), SubResource("Atlas_bow_7")]
+"values": [0]
 }
-
-[sub_resource type="AtlasTexture" id="Atlas_bow_8"]
-region = Rect2(97, 704, 173, 177)
-margin = Rect2(31.5, 33, 83, 79)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Atlas_bow_9"]
-region = Rect2(406, 702, 147, 178)
-margin = Rect2(54.5, 32, 109, 78)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Atlas_bow_10"]
-region = Rect2(690, 704, 164, 177)
-margin = Rect2(44.5, 33, 92, 79)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Atlas_bow_11"]
-region = Rect2(996, 703, 147, 177)
-margin = Rect2(54.5, 33, 109, 79)
-filter_clip = true
 
 [sub_resource type="Animation" id="Animation_bow_up"]
 resource_name = "attack_bow_up"
@@ -226,14 +166,14 @@ length = 0.6
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("BowSprite:texture")
+tracks/0/path = NodePath("Sprite3D:frame")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.15, 0.3, 0.45),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
 "update": 1,
-"values": [SubResource("Atlas_bow_8"), SubResource("Atlas_bow_9"), SubResource("Atlas_bow_10"), SubResource("Atlas_bow_11")]
+"values": [0]
 }
 
 [sub_resource type="Animation" id="Animation_mqob0"]
@@ -946,11 +886,6 @@ sprite = NodePath("Sprite3D")
 animation_player = NodePath("AnimationPlayer")
 charm_cast_animator = NodePath("CharmCastAnimator")
 run_animation_speed = 2.0
-action_sprite_paths = Dictionary[StringName, NodePath]({
-&"attack_bow": NodePath("BowSprite"),
-&"harpoon/pierce": NodePath("HarpoonSprite"),
-&"harpoon/thrust": NodePath("HarpoonSprite")
-})
 
 [node name="CharmCastAnimator" parent="Visual" unique_id=222532060 node_paths=PackedStringArray("actor") instance=ExtResource("charm_cast_animator")]
 actor = NodePath("../..")
@@ -989,26 +924,6 @@ texture_filter = 1
 texture = ExtResource("1_0rjvg")
 hframes = 4
 vframes = 15
-
-[node name="BowSprite" type="Sprite3D" parent="Visual" unique_id=575634574]
-transform = Transform3D(1, 0, 0, 0, 1.5, 0, 0, 0, 1, 0, 0, 0)
-visible = false
-offset = Vector2(0, 35.35484)
-pixel_size = 0.01071923
-shaded = true
-alpha_cut = 1
-texture_filter = 0
-texture = SubResource("Atlas_bow_0")
-
-[node name="HarpoonSprite" type="Sprite3D" parent="Visual" unique_id=1045820721]
-transform = Transform3D(1, 0, 0, 0, 1.5, 0, 0, 0, 1, 0, -0.7870444, 0)
-visible = false
-offset = Vector2(0, 96)
-pixel_size = 0.01071923
-shaded = true
-alpha_cut = 1
-texture_filter = 0
-texture = SubResource("Frame_8")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="Visual" unique_id=317322072]
 libraries/ = SubResource("AnimationLibrary_7kbwk")

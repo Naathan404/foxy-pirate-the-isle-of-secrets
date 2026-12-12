@@ -2,6 +2,10 @@ extends Node
 ## Device preferences apply at boot and live outside the adventure save slots.
 
 signal bindings_changed
+signal fps_visibility_changed(enabled: bool)
+
+## Order matches the menu choices; the stored value is the index.
+enum Quality { HIGH, MEDIUM, LOW }
 
 const PATH := "user://game_settings.cfg"
 const TEMP_PATH := "user://game_settings.cfg.tmp"
@@ -13,16 +17,21 @@ const DIALOGUE_TRANSLATIONS: Array[Translation] = [
 ]
 const GENERAL_SECTION := "general"
 const LOCALE_KEY := "locale"
+const SHOW_FPS_KEY := "show_fps"
+const DEFAULT_SHOW_FPS := false
+const FPS_DISPLAY := preload("res://ui/settings/fps_display.gd")
 const DEFAULT_LOCALE := "vi"
 ## Read by the Web loading page (tools/web/loading_shell.template.html) before the game exists.
 const WEB_LOCALE_KEY := "foxy_pirate.locale"
 const AUDIO_SECTION := "audio"
+const CHARM_READY_SOUND_KEY := "charm_ready_sound"
 const GRAPHICS_SECTION := "graphics"
 const CONTROLS_SECTION := "controls"
 const FULLSCREEN_KEY := "fullscreen"
 const VSYNC_KEY := "vsync"
 const FRAME_LIMIT_KEY := "frame_limit"
 const MSAA_KEY := "msaa"
+const QUALITY_KEY := "quality"
 const BUSES: Array[StringName] = [&"Master", &"Music", &"SFX", &"UI", &"Ambience"]
 const ACTIONS := {
 	&"up": "Move up",
@@ -61,11 +70,34 @@ const RESERVED_KEYS: Array[Key] = [
 	KEY_F1,
 ]
 const FRAME_LIMITS: Array[int] = [0, 30, 60, 120, 144]
+## Fraction of the window size the 3D scene is drawn at; UI stays at full size.
+const QUALITY_RENDER_SCALES: Array[float] = [1.0, 0.75, 0.67]
+## Shadow maps cost a second pass over the room, so only the top two levels keep them.
+const QUALITY_SHADOWS: Array[bool] = [true, true, false]
+const SHADOW_DEFAULT_META := &"quality_shadow_default"
 const DEFAULT_VSYNC := true
 const DEFAULT_FULLSCREEN := false
 const DEFAULT_FRAME_LIMIT := 0
 const DEFAULT_MSAA := Viewport.MSAA_DISABLED
+const DEFAULT_QUALITY := Quality.HIGH
 const MAX_VOLUME_PERCENT := 100
+
+var show_fps: bool:
+	get:
+		var enabled: Variant = _config.get_value(GENERAL_SECTION, SHOW_FPS_KEY, DEFAULT_SHOW_FPS)
+		return enabled if enabled is bool else DEFAULT_SHOW_FPS
+	set(value):
+		if show_fps == value:
+			return
+		_store_preference(GENERAL_SECTION, SHOW_FPS_KEY, value)
+		fps_visibility_changed.emit(value)
+
+var charm_ready_sound: bool:
+	get:
+		var enabled: Variant = _config.get_value(AUDIO_SECTION, CHARM_READY_SOUND_KEY, true)
+		return enabled if enabled is bool else true
+	set(value):
+		_store_preference(AUDIO_SECTION, CHARM_READY_SOUND_KEY, value)
 
 var _config := ConfigFile.new()
 var _default_bindings: Dictionary[StringName, Array] = {}
@@ -89,6 +121,9 @@ func _ready() -> void:
 	_apply_audio()
 	_apply_graphics()
 	_restore_saved_bindings()
+	var fps_display := FPS_DISPLAY.new()
+	fps_display.name = "FpsDisplay"
+	add_child(fps_display)
 
 
 func _notification(what: int) -> void:
@@ -155,6 +190,13 @@ func get_msaa() -> Viewport.MSAA:
 	return level as Viewport.MSAA
 
 
+func get_quality() -> Quality:
+	var level := _read_int(GRAPHICS_SECTION, QUALITY_KEY, DEFAULT_QUALITY)
+	if level < Quality.HIGH or level > Quality.LOW:
+		return DEFAULT_QUALITY
+	return level as Quality
+
+
 func set_fullscreen(enabled: bool) -> void:
 	_store_preference(GRAPHICS_SECTION, FULLSCREEN_KEY, enabled)
 	_apply_fullscreen()
@@ -175,6 +217,13 @@ func set_msaa(level: Viewport.MSAA) -> void:
 	if level >= Viewport.MSAA_DISABLED and level <= Viewport.MSAA_8X:
 		_store_preference(GRAPHICS_SECTION, MSAA_KEY, level)
 		get_tree().root.msaa_3d = level
+
+
+func set_quality(level: Quality) -> void:
+	if level < Quality.HIGH or level > Quality.LOW:
+		return
+	_store_preference(GRAPHICS_SECTION, QUALITY_KEY, level)
+	_apply_quality()
 
 
 func rebind(action: StringName, event: InputEvent) -> String:
@@ -263,6 +312,30 @@ func _apply_graphics() -> void:
 	_apply_vsync()
 	Engine.max_fps = get_frame_limit()
 	get_tree().root.msaa_3d = get_msaa()
+	_apply_quality()
+
+
+func _apply_quality() -> void:
+	var level := get_quality()
+	get_tree().root.scaling_3d_scale = QUALITY_RENDER_SCALES[level]
+	var tree := get_tree()
+	if tree.node_added.is_connected(_apply_light_quality):
+		tree.node_added.disconnect(_apply_light_quality)
+	if not QUALITY_SHADOWS[level]:
+		# Rooms load later, so lights arriving after this call need the same treatment.
+		tree.node_added.connect(_apply_light_quality)
+	for light in tree.root.find_children("*", "Light3D", true, false):
+		_apply_light_quality(light)
+
+
+func _apply_light_quality(node: Node) -> void:
+	var light := node as Light3D
+	if light == null:
+		return
+	if not light.has_meta(SHADOW_DEFAULT_META):
+		light.set_meta(SHADOW_DEFAULT_META, light.shadow_enabled)
+	var scene_default: bool = light.get_meta(SHADOW_DEFAULT_META)
+	light.shadow_enabled = scene_default and QUALITY_SHADOWS[get_quality()]
 
 
 func _apply_fullscreen() -> void:

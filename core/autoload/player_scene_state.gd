@@ -7,6 +7,7 @@ var sp: float
 var chaos: float
 var facing: Vector3
 var inventory_slots: Array[InventorySlot] = []
+var favorite_keys: Array[String] = []
 var potion_capacities: Dictionary = {}
 var primary_potion: Potion
 var secondary_potion: Potion
@@ -28,6 +29,7 @@ func capture(player: Player) -> void:
 	chaos = player.chaos.current
 	facing = player.last_facing_direction
 	var inventory := player.get_node("Inventory") as Inventory
+	favorite_keys = inventory.favorite_keys.duplicate()
 	for slot: InventorySlot in inventory.slots:
 		inventory_slots.append(slot.duplicate() as InventorySlot)
 	for kind: int in Potion.Kind.values():
@@ -56,6 +58,7 @@ func capture(player: Player) -> void:
 ## A room reload restores progression but starts the new player at full health and stamina.
 func restore(player: Player, restore_vitals: bool = true) -> void:
 	var inventory := player.get_node("Inventory") as Inventory
+	inventory.favorite_keys = favorite_keys.duplicate()
 	inventory.slots.clear()
 	for slot: InventorySlot in inventory_slots:
 		inventory.slots.append(slot.duplicate() as InventorySlot)

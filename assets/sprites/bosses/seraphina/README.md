@@ -4,32 +4,22 @@
 
 ## In-game cartoon sprites
 
-`seraphina_idle_cartoon.png` and the matching `tail`, `fang`, `fang_hair`,
-`venom`, and `hunt` PNGs are transparent 1188×1324 key poses used by the boss visual
+The `tail`, `fang`, `fang_hair` and `hunt` cartoon PNGs are transparent 1188×1324 key poses used by the boss visual
 rig. They are intentionally flat-shaded and outlined to match the game's
 illustrated arena. The attack poses share the same canvas and single-tail
 anatomy so they can swap without changing the boss collision or origin.
 
 `seraphina_idle_rooted_4frame.png` is the 2×2 idle animation sheet. Its four cells
 cycle the outer tail, snake hair, blink, and venom wisp while the roots stay
-grounded. Earlier `seraphina_idle_4frame.png` and `seraphina_idle_tail_4frame.png`
-are kept for comparison.
+grounded.
 
 `seraphina_venom_4frame.png` is the 2×2 Venom Stitch animation sheet (1200×1312,
 root-aligned across all four cells): wind-up with bared fangs, reared-back initial
 spit, sweeping venom spray, and recovery while keeping the coiled base anchored.
 
-The pose images were generated using the idle cartoon sprite as an identity
-reference. The concept sheets below remain anatomy references, not runtime
-animation frames.
-
-`seraphina_concept_sheet_v2.png` is the current exploratory reference for
-[the legacy combat plan](../../../../docs/plans/seraphina_development_plan.md).
-It follows the user's reference: a regal Medusa-like pirate queen seated on her
-coiled tail, commanding the arena with limited movement. The earlier
-`seraphina_concept_sheet.png` explores a more mobile snake body and is retained
-only as an older anatomy study. Neither image is a game-ready directional
-sprite sheet. Both were generated with the built-in `image_gen` tool.
+The pose images were generated using an idle cartoon sprite as an identity reference. That
+sprite, the earlier idle sheets and both concept sheets were removed because the game never
+used them; they remain in git history. Their prompts are kept below.
 
 ## Current concept prompt
 

@@ -5,6 +5,14 @@ Catalog ngày 07/12/2026 có 32 charm, tất cả đều playable.
 
 ## 1. Mục đích và phạm vi
 
+Bùa chủ động đang gắn phát âm báo ngắn khi hồi chiêu tự kết thúc. Có thể bật/tắt ở
+Settings → Audio → Charm ready sound (Cài đặt → Âm thanh → Âm báo bùa hồi xong);
+tùy chọn mặc định bật, lưu theo thiết bị và trở lại mặc định khi đặt lại âm thanh.
+Âm báo dùng bus UI, tôn trọng âm lượng UI/Master. Các bùa hồi cùng lúc gộp âm trong
+180 ms; không báo khi mới trang bị, tải phòng, nghỉ đặt lại hồi chiêu hoặc Foxy đã
+chết. `CharmRuntime.cooldown_elapsed` chỉ phát ở cuối hồi chiêu tự nhiên;
+`cooldown_ready` tiếp tục phục vụ hiệu ứng hình ảnh, kể cả khi reset.
+
 Charm System cho phép Player sở hữu, gắn và sử dụng Charm để nhận kỹ năng chủ động
 (Active) hoặc hiệu ứng bị động (Passive). Hệ thống chịu trách nhiệm cho:
 

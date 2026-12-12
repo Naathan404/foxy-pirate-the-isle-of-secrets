@@ -94,6 +94,9 @@ func setup(manager: CharmSocketManager) -> void:
 	if is_instance_valid(charms):
 		return
 	charms = manager
+	var bag := get_node("/root/GameManager").inventory as Inventory
+	if is_instance_valid(bag):
+		bag.changed.connect(_request_refresh)
 	if is_instance_valid(charms):
 		charms.loadout_changed.connect(_on_loadout_changed)
 		charms.socket_unlocked.connect(_on_socket_unlocked)
@@ -217,7 +220,21 @@ func _rebuild_entries() -> void:
 		if _matches(definition):
 			_entries.append(definition)
 	_move_pinned_to_front()
+	_prioritize_favorites()
 	_counter_label.text = "%d/%d" % [owned_total, visible_total]
+
+
+## Keep the existing order within each group, including the newest-charm ordering.
+func _prioritize_favorites() -> void:
+	var bag := get_node("/root/GameManager").inventory as Inventory
+	if not is_instance_valid(bag):
+		return
+	var ordered: Array[CharmData] = []
+	for favorite: bool in [true, false]:
+		for definition: CharmData in _entries:
+			if bag.is_favorite("charm:" + String(definition.charm_id)) == favorite:
+				ordered.append(definition)
+	_entries = ordered
 
 
 func _move_pinned_to_front() -> void:
@@ -281,6 +298,17 @@ func _refresh_grid() -> void:
 			else TEXT.text("GAME_TEXT_0868")
 		)
 	_empty_label.visible = _entries.is_empty()
+	for index in range(_entries.size()):
+		var definition := _entries[index]
+		InventoryFavoriteBadge.present(
+			_slots[index],
+			get_node("/root/GameManager").inventory,
+			(
+				"charm:" + String(definition.charm_id)
+				if charms.registry.is_owned(definition.charm_id)
+				else ""
+			)
+		)
 
 
 func _refresh_sockets(animate: bool) -> void:

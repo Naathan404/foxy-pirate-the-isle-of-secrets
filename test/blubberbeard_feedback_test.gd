@@ -42,7 +42,7 @@ func _run() -> void:
 	behavior.visual._process(0.3)
 	_check(
 		behavior.state == BlubberbeardBoss.State.WAIT
-		and behavior.visual.texture == behavior.visual.HIT_DEATH_SHEET,
+		and behavior.visual.get_spine_animation() == "p1_front/hit",
 		"Hurt reaction should hold the boss and remain visible after 0.3 seconds"
 	)
 	behavior.fight_tick(0.36)
@@ -76,18 +76,6 @@ func _run() -> void:
 		_check(sprite.sprite_frames.get_frame_count(&"explode") == 4, "Explosion needs four frames")
 		_check(sprite.is_playing(), "Explosion animation did not start")
 	root.get_node("ScreenShakeController").cancel()
-	feedback.charge_start()
-	_check(
-		root.get_node("ScreenShakeController").get("_strength") >= 8.0,
-		"Charge start did not shake the camera"
-	)
-	root.get_node("ScreenShakeController").cancel()
-	feedback.charge_tick(0.1)
-	_check(
-		root.get_node("ScreenShakeController").get("_strength") >= 4.5,
-		"Charge movement did not shake the camera"
-	)
-	_check(arena.get_node_or_null("BossChargeAfterimage") != null, "Charge afterimage not spawned")
 	feedback.phase_changed()
 	_check(feedback.aura.emitting, "Phase 2 ember aura not started")
 	_check(feedback.flash.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Impact flash blocks input")

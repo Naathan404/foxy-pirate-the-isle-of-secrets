@@ -1,0 +1,14 @@
+[remap]
+
+importer="spine.json"
+type="SpineSkeletonFileResource"
+uid="uid://dh8auekppihel"
+path="res://.godot/imported/blubberbeard.spine-json-11b862d2cd6d998111cb3eb1adf5fd5b.spjson"
+
+[deps]
+
+source_file="res://assets/spine/boss_blubberbeard/blubberbeard.spine-json"
+dest_files=["res://.godot/imported/blubberbeard.spine-json-11b862d2cd6d998111cb3eb1adf5fd5b.spjson"]
+
+[params]
+

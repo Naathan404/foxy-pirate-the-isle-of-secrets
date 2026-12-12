@@ -130,6 +130,8 @@ hitstop and layered sound. It draws its own warning, so `show_aim_telegraph` is 
 - Attack scenes: `gameplay/weapons/attack scenes/harpoon_thrust.tscn` and
   `harpoon_star.tscn`, with their matching scripts.
 - VFX: `gameplay/weapons/harpoon_thrust_vfx.tscn`, `.gd`, and `harpoon_lane.gdshader`.
+  Normal jabs leave `harpoon_thrust_trail.gd`, drawn with `weapon_smear.gdshader`.
+- Foxy's poses: see [weapon animation](spine_weapon_animation.md).
 
 Both raster assets were generated with the built-in imagegen tool using the
 existing Foxy bow sheet as a character/style reference for the character sheet.

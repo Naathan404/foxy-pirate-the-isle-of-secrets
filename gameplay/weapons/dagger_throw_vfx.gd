@@ -15,7 +15,7 @@ const HIT_SOUND: AudioStream = preload("res://assets/audio/combat/dagger_finishe
 @export_range(-40.0, 0.0, 1.0) var throw_volume_db: float = -6.0
 @export_range(-40.0, 0.0, 1.0) var hit_volume_db: float = -5.0
 
-var _source: AnimatedSprite3D
+var _source: Sprite3D
 var _flying: bool = false
 var _returning: bool = false
 var _elapsed: float = 0.0
@@ -71,7 +71,7 @@ func _ready() -> void:
 		var ghost := Sprite3D.new()
 		ghost.name = "BladeEcho%d" % index
 		ghost.shaded = false
-		ghost.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		ghost.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
 		ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(ghost)
 		ghost.hide()
@@ -93,7 +93,7 @@ func _ready() -> void:
 	set_process(false)
 
 
-func start(source: AnimatedSprite3D) -> void:
+func start(source: Sprite3D) -> void:
 	_source = source
 	# Remain in the same world, independent of the dagger's lifetime/transform.
 	reparent(source.get_parent().get_parent())
@@ -248,7 +248,7 @@ func _stamp_echo() -> void:
 	var ghost := _ghosts[_next_ghost]
 	_ghost_ages[_next_ghost] = 0.0
 	_next_ghost = (_next_ghost + 1) % POOL_SIZE
-	ghost.texture = _source.sprite_frames.get_frame_texture(_source.animation, _source.frame)
+	ghost.texture = _source.texture
 	ghost.pixel_size = _source.pixel_size
 	ghost.billboard = _source.billboard
 	ghost.offset = _source.offset

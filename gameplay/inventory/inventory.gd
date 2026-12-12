@@ -4,6 +4,8 @@ extends Node
 ## UI có thể lắng nghe signal này để cập nhật sau khi túi thay đổi
 signal changed
 signal item_picked_up(item: BaseItem, quantity: int)
+## A world pickup could not enter the bag: it is full, or the potion carry limit is reached.
+signal pickup_refused(item: BaseItem, at_potion_limit: bool)
 signal potion_capacity_changed(kind: Potion.Kind, new_capacity: int)
 
 @export var starting_items: Array[InventorySlot] = []
@@ -15,12 +17,40 @@ signal potion_capacity_changed(kind: Potion.Kind, new_capacity: int)
 @export_range(0, 100000, 1) var default_buff_potion_capacity: int = 3
 
 var slots: Array[InventorySlot] = []
+## Namespaced content IDs, independent of slot order and shared item Resources.
+var favorite_keys: Array[String] = []
 var _potion_capacities: Dictionary[Potion.Kind, int] = {}
+
+
+func is_favorite(key: String) -> bool:
+	return favorite_keys.has(key)
+
+
+func toggle_favorite(key: String) -> void:
+	if key.is_empty():
+		return
+	if favorite_keys.has(key):
+		favorite_keys.erase(key)
+	else:
+		favorite_keys.append(key)
+		favorite_keys.sort()
+	changed.emit()
 
 
 func notify_item_picked_up(item: BaseItem, quantity: int) -> void:
 	if item != null and quantity > 0:
 		item_picked_up.emit(item, quantity)
+
+
+func notify_pickup_refused(item: BaseItem) -> void:
+	if item == null:
+		return
+	var potion := item as Potion
+	var at_potion_limit := (
+		potion != null
+		and count_potions(potion.potion_kind) >= get_potion_capacity(potion.potion_kind)
+	)
+	pickup_refused.emit(item, at_potion_limit)
 
 
 func _ready() -> void:

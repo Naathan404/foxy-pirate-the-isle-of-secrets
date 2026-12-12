@@ -2,6 +2,10 @@ extends Node3D
 ## Charge particles converge on the tip; the skill dash draws a rotating drill and forward bolts.
 
 const ELECTRIC_SHADER: Shader = preload("res://gameplay/weapons/harpoon_electric.gdshader")
+const THRUST_TRAIL: Script = preload("res://gameplay/weapons/harpoon_thrust_trail.gd")
+## Height of the lance in Foxy's hands; the skill's dash effects sit higher.
+const THRUST_HEIGHT_METERS := 0.25
+const SKILL_HEIGHT_METERS := 0.8
 const GOLDEN_ANGLE: float = 2.39996323
 
 var _reach: float = 1.0
@@ -27,6 +31,8 @@ var _tip_light: OmniLight3D
 func _ready() -> void:
 	_lance.hide()
 	_tip.hide()
+	# Jumps to the point on the strike; interpolation would slide it there from the hand.
+	_tip.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_charge_visual = _make_visual("ChargeElectrons", _charge_mesh)
 	_drill_visual = _make_visual("Drill", _drill_mesh)
 	_bolt_visual = _make_visual("Lightning", _bolt_mesh)
@@ -93,15 +99,24 @@ func strike(reach: float, width: float = 0.35) -> void:
 	_bolt_visual.visible = _skill
 	_tip_light.visible = _skill
 	_reach = reach
-	_lance.show()
+	_lance.visible = _skill
 	_tip.show()
+	if not _skill:
+		_spawn_trail(reach, width)
 	var mesh := _lance.mesh.duplicate() as QuadMesh
 	mesh.size = Vector2(width, reach + 0.4)
 	_lance.mesh = mesh
 	_lance.position = Vector3(0.0, 0.8, -reach * 0.5)
-	_tip.position = Vector3(0.0, 0.8, -reach)
+	_tip.position = Vector3(0.0, _strike_height(), -reach)
 	_particles.emitting = true
 	set_progress(0.0)
+
+
+## Placed beside the attack, which is freed sooner than the smear fades.
+func _spawn_trail(reach: float, width: float) -> void:
+	var trail: MeshInstance3D = THRUST_TRAIL.new()
+	get_parent().get_parent().add_child(trail)
+	trail.launch(global_position + Vector3.UP * THRUST_HEIGHT_METERS, -global_basis.z, reach, width)
 
 
 func set_progress(progress: float) -> void:
@@ -111,7 +126,11 @@ func set_progress(progress: float) -> void:
 	var opacity: float = 1.0 - progress * 0.6
 	(_lance.material_override as ShaderMaterial).set_shader_parameter("opacity", opacity)
 	_tip.scale = Vector3.ONE * lerpf(0.7, 1.1, sin(progress * PI))
-	_particles.position = Vector3(0.0, 0.8, -_reach * 0.75)
+	_particles.position = Vector3(0.0, _strike_height(), -_reach * 0.75)
+
+
+func _strike_height() -> float:
+	return SKILL_HEIGHT_METERS if _skill else THRUST_HEIGHT_METERS
 
 
 func finish() -> void:

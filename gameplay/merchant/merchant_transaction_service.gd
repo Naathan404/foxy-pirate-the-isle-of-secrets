@@ -11,6 +11,7 @@ enum Result {
 	NOT_OWNED,
 	GOLD_CAP_REACHED,
 	GRANT_FAILED,
+	FAVORITE_LOCKED,
 }
 
 const TEXT := preload("res://ui/localization/game_text.gd")
@@ -110,6 +111,8 @@ func sell(
 		or quantity > 99
 	):
 		return Result.INVALID_OFFER
+	if inventory.is_favorite("item:" + offer.item.item_id):
+		return Result.FAVORITE_LOCKED
 	var price := orders.quote(offer, quantity) if orders != null else offer.sell_price * quantity
 	var amount := offer.trade_amount * quantity
 	if not inventory.has_item(offer.item.item_id, amount):
@@ -133,6 +136,8 @@ func sell(
 
 func get_result_message(result: Result) -> String:
 	match result:
+		Result.FAVORITE_LOCKED:
+			return TEXT.text("ITEM_FAVORITE_SELL_BLOCKED")
 		Result.SUCCESS:
 			return TEXT.text("GAME_TEXT_0853")
 		Result.INSUFFICIENT_GOLD:

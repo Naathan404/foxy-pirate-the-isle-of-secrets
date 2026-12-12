@@ -53,7 +53,9 @@ const CUTSCENE_RELEASE_WAIT_SECONDS := 1.0
 @export var smart_skill_selection: bool = true
 @export_range(0.0, 1.0, 0.05) var phase1_chain_chance: float = 0.12
 @export_range(0.0, 1.0, 0.05) var phase2_chain_chance: float = 0.3
-@export_range(0.0, 1.0, 0.05) var final_phase_chain_chance: float = 0.55
+@export_range(0.0, 1.0, 0.05) var final_phase_chain_chance: float = 0.65
+## Attacks the final phase may add to one chain; earlier phases add a single one.
+@export_range(1, 3, 1) var final_phase_chain_links: int = 2
 ## Share of a leap's flight time the boss aims ahead of Foxy's movement, from phase two on.
 @export_range(0.0, 1.0, 0.05) var leap_lead_ratio: float = 0.7
 @export_range(2.0, 8.0, 0.1, "suffix:m") var ai_close_range: float = 4.5
@@ -113,7 +115,7 @@ var _locomotion: BlubberbeardLocomotion
 var _area_attacks: BlubberbeardAreaAttacks
 var _thunder_rings: BlubberbeardThunderRings
 var _queued_follow_up: int = -1
-var _chaining: bool = false
+var _chain_links: int = 0
 var _slam_impact_position: Vector3 = Vector3.ZERO
 var _anchor_slam_active: bool = false
 var _anchor_slam_cooldown_left: float = 0.0
@@ -122,7 +124,7 @@ var _size_rig: BlubberbeardSizeRig
 
 
 func _on_boss_setup() -> void:
-	visual = get_node("Sprite3D") as BlubberbeardVisual
+	visual = get_node("Visual") as BlubberbeardVisual
 	feedback = get_node("Feedback") as BlubberbeardFeedback
 	feedback.setup(self, visual)
 	charge_hitbox = get_node("ChargeHitBox") as HitBox
@@ -153,7 +155,8 @@ func _on_boss_setup() -> void:
 	_thunder_rings.name = "ThunderRings"
 	add_child(_thunder_rings)
 	_thunder_rings.setup(self)
-	feedback.create_slam_warning(anchor_slam_radius)
+	_thunder_rings.ring_struck.connect(_on_thunder_ring_struck)
+	feedback.create_slam_warning()
 	_create_whirlwind_rig()
 	dust = feedback.create_dust_emitter()
 	_size_rig = SIZE_RIG.new()
@@ -306,9 +309,7 @@ func release_from_cutscene(opening_kind: int = -1) -> void:
 func show_power_up(progress: float) -> void:
 	if not held:
 		return
-	if visual.pose != BlubberbeardVisual.Pose.WINDUP:
-		visual.begin_windup(BlubberbeardSkillData.Kind.SPIKY_INFLATION)
-	visual.windup_progress = progress
+	visual.show_power_up(progress)
 
 
 func restore_fight_camera() -> void:
@@ -364,17 +365,13 @@ func _choose_skill() -> void:
 			_skydive.begin_windup(_ground_y)
 			_play_sound(1.0)
 		BlubberbeardSkillData.Kind.SPIKY_INFLATION:
-			_show_aoe_warning(
-				global_position, _current_spike_burst_radius(), Color(1.0, 0.25, 0.08)
-			)
+			_show_aoe_warning(global_position, _current_spike_burst_radius())
 			_play_sound(1.1)
 		BlubberbeardSkillData.Kind.ANCHOR_SLAM:
 			_begin_anchor_slam()
 		BlubberbeardSkillData.Kind.ANCHOR_WHIRLWIND:
 			var reach := maxf(2.0, skill.whirlwind_reach_radius * _current_damage_size_scale())
-			_whirlwind_rig.begin_windup(
-				reach, atan2(aim_direction.z, aim_direction.x), phase_index > 0
-			)
+			_whirlwind_rig.begin_windup(reach, atan2(aim_direction.z, aim_direction.x))
 			feedback.emit_skill_cue(&"whirlwind_windup", global_position)
 		BlubberbeardSkillData.Kind.VENOM_SPIT:
 			_play_sound(1.25)
@@ -431,7 +428,7 @@ func _update_standard_windup() -> void:
 			BlubberbeardSkillData.Kind.ANCHOR_WHIRLWIND:
 				_whirlwind_rig.update_windup(progress)
 			BlubberbeardSkillData.Kind.SPIKY_INFLATION:
-				feedback.update_slam_warning_alpha(0.14 + progress * 0.34)
+				feedback.update_slam_warning(progress)
 		return
 	_execute_skill()
 
@@ -451,13 +448,15 @@ func _enter_skydive_leap() -> void:
 	)
 	aim_direction = _flat_direction_to(leap_pos)
 	visual.face_direction(aim_direction)
-	_show_aoe_warning(leap_pos, rad, Color(1.0, 0.14, 0.04))
+	_show_aoe_warning(leap_pos, rad)
 	feedback.emit_skill_cue(&"skydive_launch", global_position)
 
 
 func _update_skydive_leap(delta: float) -> void:
 	feedback.skydive_flight_tick(delta, visual.airborne_height, aim_direction)
-	if _skydive.tick_leap(delta):
+	var landed := _skydive.tick_leap(delta)
+	feedback.update_slam_warning(_skydive.leap_progress)
+	if landed:
 		feedback.hide_slam_warning()
 		var dmg := skill.damage if skill != null else 2.0
 		var rad := (skill.radius if skill != null else 2.5) * _current_damage_size_scale()
@@ -476,14 +475,10 @@ func _enter_whirlwind_spin() -> void:
 	var reach := maxf(2.0, skill.whirlwind_reach_radius * _current_damage_size_scale())
 	var ang_speed := maxf(2.0, skill.whirlwind_angular_speed)
 	_whirlwind_rig.begin_spin(
-		reach,
-		atan2(aim_direction.z, aim_direction.x),
-		ang_speed,
-		rotations,
-		skill.damage,
-		phase_index > 0
+		reach, atan2(aim_direction.z, aim_direction.x), ang_speed, rotations, skill.damage
 	)
-	visual.begin_whirlwind_spin(aim_direction)
+	visual.face_direction(aim_direction)
+	visual.begin_active(BlubberbeardVisual.Clip.WHIRLWIND_SPIN)
 
 
 func _update_whirlwind_spin(delta: float) -> void:
@@ -495,7 +490,10 @@ func _update_whirlwind_spin(delta: float) -> void:
 		_halt_locomotion()
 	move_and_slide()
 	feedback.whirlwind_spin_tick(delta, global_position)
-	if not _whirlwind_rig.tick_spin(delta):
+	var spinning := _whirlwind_rig.tick_spin(delta)
+	visual.set_spin_angle(_whirlwind_rig.get_current_angle())
+	_whirlwind_rig.attach_chain(visual.get_anchor_hand_world_position())
+	if not spinning:
 		_whirlwind_rig.hide_all()
 		visual.impact(0.22, 0.24)
 		_enter_recovery()
@@ -515,17 +513,14 @@ func _execute_spiky_burst() -> void:
 	timer = hold_dur
 	visual.begin_spike_burst(hold_dur)
 	_size_rig.sync(boss_size_scale)
-	_show_aoe_warning(global_position, thorn_rad, Color(1.0, 0.25, 0.08))
-	feedback.update_slam_warning_alpha(0.24)
+	_show_aoe_warning(global_position, thorn_rad)
+	feedback.update_slam_warning(1.0)
 	_pending_counter_burst = false
 
 
 func _update_spiky_hold() -> void:
 	_halt_locomotion()
 	move_and_slide()
-	var hold_dur := maxf(0.1, _current_spiky_hold_duration())
-	var pulse := 0.18 + absf(sin((1.0 - clampf(timer / hold_dur, 0.0, 1.0)) * TAU)) * 0.14
-	feedback.update_slam_warning_alpha(pulse)
 	if timer <= 0.0:
 		_area_attacks.stop()
 		feedback.hide_slam_warning()
@@ -570,7 +565,7 @@ func _update_counter_shock(delta: float) -> void:
 		state = State.WINDUP
 		timer = COUNTER_PUFF_WINDUP
 		visual.begin_windup(BlubberbeardSkillData.Kind.SPIKY_INFLATION)
-		_show_aoe_warning(global_position, _current_spike_burst_radius(), Color(1.0, 0.25, 0.08))
+		_show_aoe_warning(global_position, _current_spike_burst_radius())
 
 
 func _enter_recovery() -> void:
@@ -586,9 +581,9 @@ func _enter_recovery() -> void:
 
 func _plan_follow_up(finished_kind: int) -> void:
 	_queued_follow_up = -1
-	# One link per chain, so every pair of attacks still ends in a punish window.
-	if _chaining or not smart_skill_selection or not is_instance_valid(target):
-		_chaining = false
+	# Chains are capped, so every one still ends in a punish window.
+	var max_links := final_phase_chain_links if is_final_phase() else 1
+	if _chain_links >= max_links or not smart_skill_selection or not is_instance_valid(target):
 		return
 	var chance := phase1_chain_chance
 	if is_final_phase():
@@ -616,8 +611,10 @@ func _enter_wait() -> void:
 	if _queued_follow_up >= 0:
 		forced_skill_index = _queued_follow_up
 		_queued_follow_up = -1
-		_chaining = true
+		_chain_links += 1
 		timer = FOLLOW_UP_WAIT_SECONDS
+	else:
+		_chain_links = 0
 	_locomotion.reset_strafe()
 
 
@@ -753,14 +750,13 @@ func _finish_death_sequence() -> void:
 func _enter_channel() -> void:
 	state = State.CHANNEL
 	_thunder_rings.begin(Vector3(global_position.x, _ground_y, global_position.z), skill)
-	visual.begin_windup(BlubberbeardSkillData.Kind.THUNDER_RINGS)
+	visual.begin_active(BlubberbeardVisual.Clip.THUNDER_CHANNEL)
 	channel_started.emit()
 
 
 func _update_channel(delta: float) -> void:
 	_halt_locomotion()
 	move_and_slide()
-	visual.windup_progress = 0.5 + 0.5 * absf(sin(Time.get_ticks_msec() * 0.006))
 	if _thunder_rings.tick(delta):
 		channel_ended.emit()
 		visual.impact(0.3, 0.3)
@@ -840,7 +836,7 @@ func _begin_anchor_slam() -> void:
 	var slam_rad := _current_anchor_slam_radius()
 	_slam_impact_position = global_position + aim_direction * forward_dist
 	_slam_impact_position.y = _ground_y + 0.05
-	_show_aoe_warning(_slam_impact_position, slam_rad, Color(1.0, 0.22, 0.04))
+	_show_aoe_warning(_slam_impact_position, slam_rad)
 	feedback.emit_skill_cue(&"anchor_windup", global_position)
 
 
@@ -848,7 +844,7 @@ func _update_anchor_slam_windup() -> void:
 	var windup := maxf(0.05, _current_slam_windup())
 	var progress := 1.0 - clampf(timer / windup, 0.0, 1.0)
 	visual.windup_progress = progress
-	feedback.update_slam_warning_alpha(0.16 + progress * 0.34)
+	feedback.update_slam_warning(progress)
 	if timer <= 0.0:
 		feedback.hide_slam_warning()
 		_anchor_slam_cooldown_left = anchor_slam_cooldown
@@ -957,6 +953,10 @@ func _on_whirlwind_hit(hit_target: Node) -> void:
 		feedback.emit_skill_cue(&"whirlwind_hit", global_position, 0.0, hit_target)
 
 
+func _on_thunder_ring_struck(_index: int, _center: Vector3, _outer_radius: float) -> void:
+	visual.pulse_thunder()
+
+
 func _play_sound(pitch: float) -> void:
 	if is_instance_valid(sound):
 		sound.pitch_scale = pitch
@@ -971,5 +971,5 @@ func _create_whirlwind_rig() -> void:
 	_whirlwind_rig.whirlwind_hit.connect(_on_whirlwind_hit)
 
 
-func _show_aoe_warning(at: Vector3, radius: float, ring_color: Color) -> void:
-	feedback.show_slam_warning(at, _ground_y, radius, anchor_slam_radius, ring_color)
+func _show_aoe_warning(at: Vector3, radius: float) -> void:
+	feedback.show_slam_warning(at, _ground_y, radius)
