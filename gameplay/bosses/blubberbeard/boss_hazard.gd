@@ -351,7 +351,6 @@ func _physics_process(delta: float) -> void:
 	if is_instance_valid(barrel_shadow):
 		barrel_shadow.hide()
 	detonated.emit()
-	_spawn_explosion_particles()
 	hitbox.begin_attack(damage, 0, &"boss_explosion")
 	hitbox.sample_shape()
 
@@ -399,40 +398,3 @@ func _update_barrel_animation(delta: float) -> void:
 	if is_instance_valid(barrel_shadow):
 		barrel_shadow.position = Vector3(0.0, 0.03, 0.0)
 		barrel_shadow.scale = Vector3(swell, 1.0, swell)
-
-
-func _spawn_explosion_particles() -> void:
-	var particles := CPUParticles3D.new()
-	particles.name = "BarrelExplosion"
-	particles.emitting = false
-	particles.amount = 32
-	particles.lifetime = 0.65
-	particles.one_shot = true
-	particles.explosiveness = 1.0
-	particles.direction = Vector3.UP
-	particles.spread = 85.0
-	particles.initial_velocity_min = 2.0
-	particles.initial_velocity_max = 5.0
-	particles.gravity = Vector3(0, -5, 0)
-	particles.scale_amount_min = 0.1
-	particles.scale_amount_max = 0.4
-	particles.color = Color(1.0, 0.55, 0.12)
-	var mesh := SphereMesh.new()
-	mesh.radius = 0.22
-	mesh.height = 0.44
-	mesh.material = _particle_material()
-	particles.mesh = mesh
-	get_parent().add_child(particles)
-	particles.global_position = global_position
-	particles.emitting = true
-	var cleanup := particles.create_tween()
-	cleanup.tween_interval(1.0)
-	cleanup.tween_callback(particles.queue_free)
-
-
-func _particle_material() -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.vertex_color_use_as_albedo = true
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	return material

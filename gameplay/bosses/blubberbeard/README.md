@@ -49,17 +49,11 @@ default barrage throws one to three barrels with a longer gap between throws. It
 and timing remain configurable in the `Barrel Barrage` properties of each barrel skill
 resource.
 
-The built-in image generation tool created
-`res://assets/sprites/bosses/blubberbeard/powder_explosion_placeholder.png` with this prompt:
-"Use case: stylized-concept. Asset type: transparent game VFX spritesheet for a pixel-art
-pirate boss's gunpowder barrel explosion. Create exactly four evenly spaced square frames
-in a single horizontal row, each centered separately within its equal cell with no overlap,
-no panel borders: frame 1 bright compact ignition spark, frame 2 expanding fiery burst
-with sharp radial streaks, frame 3 large orange and golden fireball with dark smoke, frame 4
-dissipating smoke and embers. Side-on view with detailed crisp pixel-art, dramatic orange
-yellow red and soot palette; isolated effects only. Transparent background, no characters,
-no text, no watermark." The sprite, light and particles are presentation only; damage
-radius and attack timing remain owned by the hazard and skill resources.
+Barrel and death explosions play `powder_explosion_sheet.png` (1536x768, eight 384 px frames,
+0.57 s) on one `AnimatedSprite3D`, in the captain's inked cel style, with `powder_ember.png` as
+the flying sparks. Both are drawn flat, so no 3D particle meshes are used. The sprite, light and
+particles are presentation only; damage radius and attack timing remain owned by the hazard and
+skill resources.
 
 See `res://gameplay/bosses/README.md` for the shared boss and behavior extension contract.
 
@@ -97,7 +91,9 @@ Phases share `max_hp = 138`: phase 1 covers 100–60%, phase 2 60–28%, phase 3
   (`charge_seconds`). While held, neither side takes damage. The talk is skipped on retries once
   the `blubberbeard_intro_seen` story flag is set. The node turns
   `BossEncounter.starts_fight_on_entry` off itself; rooms without this node keep the old distance activation.
-- **Phase 2 (`blubberbeard_storm_director.gd`):** downpour, thicker cloud shadows, grey sea and a
+- **Phase 2 (`blubberbeard_storm_director.gd`):** the fight pauses for about five seconds: Foxy is
+  held, the camera closes in, the whole transformation plays, the storm breaks as the second form
+  bursts out and a title banner shows. Then: downpour, thicker cloud shadows, grey sea and a
   `StormDirector` hunting Foxy with `profiles/blubberbeard_lightning.tres`.
 - **Phase 3:** the boss is held for a cutscene (`phase_three.dtl`), then the sea switches to
   `palettes/cursed_tempest.tres`, darkness closes in, `BlubberbeardStormCrown` raises lightning

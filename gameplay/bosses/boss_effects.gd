@@ -1,6 +1,9 @@
 extends RefCounted
 ## Non-damaging feedback shared by boss behaviors.
 
+const CUBE_METERS := 0.16
+const DRAWING_METERS := 0.45
+
 
 static func shockwave(parent: Node, at: Vector3, radius: float, color: Color) -> void:
 	if not is_instance_valid(parent) or parent.is_queued_for_deletion():
@@ -29,9 +32,16 @@ static func shockwave(parent: Node, at: Vector3, radius: float, color: Color) ->
 	tween.chain().tween_callback(ring.queue_free)
 
 
-## A self-cleaning burst: its particles never deal damage or change attack timing.
+## A self-cleaning burst: its particles never deal damage or change attack timing. With a
+## `texture` each particle is a flat drawing facing the camera instead of a small cube.
 static func burst(
-	parent: Node, at: Vector3, color: Color, amount: int, spread_radius: float, force: float
+	parent: Node,
+	at: Vector3,
+	color: Color,
+	amount: int,
+	spread_radius: float,
+	force: float,
+	texture: Texture2D = null
 ) -> void:
 	if not is_instance_valid(parent) or parent.is_queued_for_deletion():
 		return
@@ -55,12 +65,21 @@ static func burst(
 	gradient.set_color(0, color)
 	gradient.set_color(1, Color(color.r, color.g * 0.3, color.b * 0.3, 0.0))
 	particles.color_ramp = gradient
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(0.16, 0.16, 0.16)
+	var mesh: PrimitiveMesh
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.vertex_color_use_as_albedo = true
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	if texture == null:
+		var box := BoxMesh.new()
+		box.size = Vector3.ONE * CUBE_METERS
+		mesh = box
+	else:
+		var quad := QuadMesh.new()
+		quad.size = Vector2.ONE * DRAWING_METERS
+		material.albedo_texture = texture
+		material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		mesh = quad
 	mesh.material = material
 	particles.mesh = mesh
 	parent.add_child(particles)

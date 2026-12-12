@@ -14,6 +14,17 @@ const CUTSCENE_LEAD_SECONDS := 0.7
 const CUTSCENE_FRAME_SECONDS := 0.9
 const CUTSCENE_FOV_SCALE := 0.9
 const POWER_UP_SECONDS := 2.2
+## The second phase takes a breath: the camera closes in while the captain transforms.
+const SHIFT_FRAME_SECONDS := 0.7
+const SHIFT_FOV_SCALE := 0.66
+const SHIFT_PLAY_SECONDS := 3.0
+const SHIFT_HOLD_SECONDS := 0.6
+## Share of the shift clip at which the second form bursts out.
+const SHIFT_REVEAL_PROGRESS := 0.32
+## Aims behind his feet so the whole body sits in the middle of the frame.
+const SHIFT_FRAME_OFFSET := Vector3(0.0, 0.0, -2.4)
+const SHIFT_BANNER_COLOR := Color(1.0, 0.45, 0.3)
+const SHIFT_FLASH_COLOR := Color(1.0, 0.3, 0.15)
 const BANNER_HOLD_SECONDS := 1.8
 const RELEASE_CAMERA_SECONDS := 0.8
 const WEATHER_FADE_SECONDS := 1.4
@@ -37,6 +48,8 @@ const FINAL_TIMELINE := "res://dialog/bosses/blubberbeard/phase_three.dtl"
 @export var darkness: MeshInstance3D
 
 @export_group("Phase Two Storm")
+@export var shift_title := "PHASE II"
+@export var shift_subtitle := "The Captain's Wrath"
 @export_range(100, 4000, 50) var rain_drops: int = 1500
 @export_range(1, 6) var strikes_per_volley: int = 1
 @export var strike_interval_seconds := Vector2(3.0, 4.2)
@@ -61,6 +74,8 @@ var final_cutscene_running := false
 var _darkness_material: ShaderMaterial
 var _ground_material: ShaderMaterial
 var _final_started := false
+var _shift_started := false
+var _shift_revealed := false
 
 
 func _ready() -> void:
@@ -100,8 +115,57 @@ func _on_phase_changed(index: int) -> void:
 		storm.stop()
 		_open_final_cutscene.call_deferred()
 	elif index >= STORM_PHASE_INDEX:
+		if stage != null and not _shift_started:
+			_shift_started = true
+			# Held at once, and frozen on the first frame of the transformation.
+			boss.hold_for_cutscene()
+			boss.show_power_up(0.0)
+			_open_shift_cutscene.call_deferred()
+			return
 		_summon_storm()
 		storm.start()
+
+
+func _open_shift_cutscene() -> void:
+	if not _can_continue():
+		return
+	var player := boss.target as Player
+	if player != null:
+		stage.begin(player)
+		boss.face_point(player.global_position)
+		var shot := boss.global_position + SHIFT_FRAME_OFFSET
+		shot.y = player.global_position.y
+		stage.frame_camera(shot, SHIFT_FOV_SCALE, SHIFT_FRAME_SECONDS)
+	var tween := create_tween()
+	tween.tween_interval(SHIFT_FRAME_SECONDS)
+	tween.tween_method(_play_shift, 0.0, 1.0, SHIFT_PLAY_SECONDS)
+	tween.tween_interval(SHIFT_HOLD_SECONDS)
+	tween.tween_callback(_end_shift_cutscene)
+
+
+func _play_shift(progress: float) -> void:
+	if not _can_continue():
+		return
+	boss.show_power_up(progress)
+	if _shift_revealed or progress < SHIFT_REVEAL_PROGRESS:
+		return
+	_shift_revealed = true
+	_summon_storm()
+	CharmFeel.shake(boss, REVEAL_SHAKE_PIXELS, REVEAL_SHAKE_SECONDS)
+	CharmFeel.flash(boss, SHIFT_FLASH_COLOR, REVEAL_FLASH_OPACITY, REVEAL_SHAKE_SECONDS)
+	boss.feedback.emit_skill_cue(&"power_up", boss.global_position, 1.0)
+	stage.show_banner(shift_title, shift_subtitle, SHIFT_BANNER_COLOR, BANNER_HOLD_SECONDS)
+
+
+func _end_shift_cutscene() -> void:
+	if not _can_continue():
+		return
+	stage.finish(RELEASE_CAMERA_SECONDS)
+	boss.restore_fight_camera()
+	boss.release_from_cutscene()
+	# A huge blow could have skipped the reveal's frame; the storm must still arrive.
+	_summon_storm()
+	storm.start()
 
 
 func _on_channel_ended() -> void:
