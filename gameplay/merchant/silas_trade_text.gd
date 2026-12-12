@@ -34,8 +34,10 @@ static func gold_reason(price: int, wallet: GoldWallet) -> String:
 
 
 static func sell_block_reason(
-	entry: SilasSellEntry, bundles: int, gold: int, wallet: GoldWallet
+	entry: SilasSellEntry, bundles: int, gold: int, wallet: GoldWallet, inventory: Inventory = null
 ) -> String:
+	if inventory != null and inventory.is_favorite("item:" + entry.item.item_id):
+		return _tr("ITEM_FAVORITE_SELL_BLOCKED")
 	if bundles < 1:
 		return _tr("GAME_TEXT_0729") % entry.offer.trade_amount
 	if wallet.get_balance() > GoldWallet.MAX_GOLD - gold:

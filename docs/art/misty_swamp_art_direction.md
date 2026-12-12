@@ -222,8 +222,8 @@ xuất hiện có sàn đỡ, đóng mở cửa hoạt động.
 Layout V2 có 36 Large, 7 Medium, 1 ngang và 1 dọc. Material ground được gán cố định
 trong từng scene. Tra mẫu đang dùng theo [bảng phân bổ ground](misty_swamp_ground_assignments.md).
 
-- Room 29 dùng texture ngang `misty_swamp_wetland_horizontal_01.png`.
-- Room 38 dùng texture dọc `misty_swamp_wetland_vertical_01.png`.
+- Room 29 dùng ground riêng `misty_swamp_room_29_ground.tres`.
+- Room 38 dùng ground riêng `misty_swamp_room_38_ground.tres`.
 
 Khi đổi mẫu, chỉ override `material_override` ở Sprite3D. Giữ texture kích thước quad,
 transform, footprint, collision, camera, cầu và cửa nối của base. Các material cùng định

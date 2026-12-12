@@ -13,6 +13,8 @@ const SHADERS: Array[Shader] = [
 	preload("res://gameplay/weapons/dagger_hit_flash.gdshader"),
 	preload("res://gameplay/weapons/dagger_slash_overlay.gdshader"),
 	preload("res://gameplay/weapons/harpoon_electric.gdshader"),
+	preload("res://gameplay/weapons/weapon_smear.gdshader"),
+	preload("res://gameplay/player/held_weapon_depth.gdshader"),
 	preload("res://gameplay/weapons/harpoon_lane.gdshader"),
 	preload("res://gameplay/weapons/harpoon_star_blade.gdshader"),
 	preload("res://gameplay/weapons/harpoon_star_bolt.gdshader"),

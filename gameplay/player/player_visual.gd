@@ -7,24 +7,15 @@ signal animation_finished(animation_name: StringName)
 
 const ATTACK_RELEASE_POSE: float = 0.5
 const ATTACK_RECOVERY_POSE: float = 0.75
-const BOW_SHEET: Texture2D = preload("res://assets/sprites/foxy/weapon_casts/bow.png")
-const HARPOON_SHEET: Texture2D = preload("res://assets/sprites/foxy/weapon_casts/harpoon.png")
-const METEOR_SHEET: Texture2D = preload("res://assets/sprites/foxy/weapon_casts/meteor_staff.png")
-const BOW_SKILL_SHEET: Texture2D = preload(
-	"res://assets/sprites/foxy/weapon_casts/bow_stormstring.png"
-)
-const HARPOON_SKILL_SHEET: Texture2D = preload(
-	"res://assets/sprites/foxy/weapon_casts/harpoon_lightning_pierce.png"
-)
-const METEOR_SKILL_SHEET: Texture2D = preload(
-	"res://assets/sprites/foxy/weapon_casts/meteor_staff_skill.png"
-)
-const SHOTGUN_SHEET: Texture2D = preload("res://assets/sprites/foxy/weapon_casts/shotgun.png")
-const SHOTGUN_SKILL_SHEET: Texture2D = preload(
-	"res://assets/sprites/foxy/weapon_casts/shotgun_skill.png"
-)
-const WEAPON_BODY_HEIGHT_FRACTION: float = 0.52
-const WEAPON_FOOT_ANCHOR: Vector2 = Vector2(0.5, 230.0 / 256.0)
+## Gameplay clips during which Foxy holds the equipped weapon.
+const HELD_WEAPON_ACTIONS: Array[StringName] = [
+	&"attack_bow",
+	&"harpoon/thrust",
+	&"harpoon/pierce",
+]
+## The staff shares the dagger's gameplay clip.
+const STAFF_ACTION: StringName = &"attack_dagger"
+const STAFF_WEAPON_ID: StringName = &"meteor_staff"
 
 @export var sprite: Sprite3D
 @export var animation_player: AnimationPlayer
@@ -46,7 +37,6 @@ var _fitted_duration: float = 0.0
 var _held_progress: float = -1.0
 var _active_sprite: Sprite3D
 var _action_sprites: Dictionary[StringName, Sprite3D] = {}
-var _bow_sheet_sprite: Sprite3D
 var _attack_weapon_id: StringName = &""
 var _attack_action: StringName = &"normal"
 var _art_scales: Dictionary[Node3D, Vector3] = {}
@@ -57,16 +47,6 @@ var _art_height_projection := -1.0
 
 func _ready() -> void:
 	_active_sprite = sprite
-	_bow_sheet_sprite = Sprite3D.new()
-	_bow_sheet_sprite.name = "BowSheetSprite"
-	_bow_sheet_sprite.texture = BOW_SHEET
-	_bow_sheet_sprite.hframes = 4
-	_bow_sheet_sprite.vframes = 2
-	_bow_sheet_sprite.shaded = false
-	_bow_sheet_sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_bow_sheet_sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
-	_bow_sheet_sprite.hide()
-	add_child(_bow_sheet_sprite)
 	if is_instance_valid(charm_cast_animator):
 		charm_cast_animator.finished.connect(_on_charm_cast_finished)
 	if is_instance_valid(_idle_preview):
@@ -91,74 +71,37 @@ func _process(_delta: float) -> void:
 	# Camera đổi góc thì sprite cũng đổi hướng theo
 	if not _action.is_empty():
 		_update_directional_animation()
-	_update_bow_sheet()
 	_apply_charm_cast_visibility()
 
 
-func _update_bow_sheet() -> void:
-	if not is_instance_valid(_bow_sheet_sprite):
-		return
-	var sheet: Texture2D
-	var body_height := WEAPON_BODY_HEIGHT_FRACTION
-	var foot_anchor := WEAPON_FOOT_ANCHOR
-	var frame_progress := _get_animation_progress()
-	if _held_progress >= 0.0:
-		frame_progress = _held_progress
-	if _attack_weapon_id == &"shotgun" and _action == &"attack_bow":
-		sheet = SHOTGUN_SKILL_SHEET if _attack_action == &"secondary" else SHOTGUN_SHEET
-	elif _action == &"attack_bow":
-		sheet = BOW_SKILL_SHEET if _attack_action == &"secondary" else BOW_SHEET
-	elif _action in [&"harpoon/thrust", &"harpoon/pierce"]:
-		sheet = (
-			HARPOON_SKILL_SHEET
-			if _action == &"harpoon/pierce" and _attack_action == &"secondary"
-			else HARPOON_SHEET
-		)
-	elif _attack_weapon_id == &"meteor_staff" and _action == &"attack_dagger":
-		sheet = METEOR_SKILL_SHEET if _attack_action == &"secondary" else METEOR_SHEET
-	if sheet == null or not is_instance_valid(animation_player):
-		_bow_sheet_sprite.hide()
-		return
-	var metrics := Vector2(3.0, 0.0)
-	if is_instance_valid(_idle_preview):
-		metrics = _idle_preview.get_fitted_body_metrics()
-	if metrics.x <= 0.0:
-		_bow_sheet_sprite.hide()
-		return
-	_bow_sheet_sprite.texture = sheet
-	var frame_size := Vector2(sheet.get_size()) / Vector2(4.0, 2.0)
-	_bow_sheet_sprite.pixel_size = metrics.x / (frame_size.y * body_height)
-	_bow_sheet_sprite.position.y = metrics.y + 0.02
-	_bow_sheet_sprite.offset = Vector2(
-		(0.5 - foot_anchor.x) * frame_size.x * (-1.0 if _last_facing_left else 1.0),
-		(foot_anchor.y - 0.5) * frame_size.y
-	)
-	_bow_sheet_sprite.flip_h = _last_facing_left
-	var progress := clampf(frame_progress, 0.0, 0.9999)
-	if progress < ATTACK_RELEASE_POSE:
-		_bow_sheet_sprite.frame = mini(2, floori(progress * 6.0))
-	elif progress < ATTACK_RECOVERY_POSE:
-		_bow_sheet_sprite.frame = 3 + floori((progress - ATTACK_RELEASE_POSE) * 8.0)
-	else:
-		_bow_sheet_sprite.frame = 5 + mini(2, floori((progress - ATTACK_RECOVERY_POSE) * 12.0))
-	if is_instance_valid(_active_sprite):
-		_active_sprite.hide()
-	if is_instance_valid(_idle_preview):
-		_idle_preview.hide()
-	_bow_sheet_sprite.show()
-
-
-## The node drawing Foxy right now, for recoil: the attack sheet while one shows, else the rig.
+## The node drawing Foxy, for recoil.
 func get_art_node() -> Node3D:
-	if is_instance_valid(_bow_sheet_sprite) and _bow_sheet_sprite.visible:
-		return _bow_sheet_sprite
 	return _idle_preview as Node3D if is_instance_valid(_idle_preview) else sprite
 
 
 func set_attack_weapon_id(weapon_id: StringName, attack_action: StringName = &"normal") -> void:
 	_attack_weapon_id = weapon_id
 	_attack_action = attack_action
-	_update_bow_sheet()
+
+
+## World position of the held weapon's business end; null while Foxy holds none.
+func get_weapon_tip_position() -> Variant:
+	if not is_instance_valid(_idle_preview):
+		return null
+	return _idle_preview.get_weapon_tip_position()
+
+
+## Afterimage of the held weapon for dashing attacks, or null while none is drawn.
+func create_weapon_ghost(tint: Color) -> Sprite3D:
+	if not is_instance_valid(_idle_preview):
+		return null
+	return _idle_preview.create_weapon_ghost(tint)
+
+
+## Turns Foxy during an attack that travels, without restarting its animation.
+func turn_attack_to(direction: Vector3) -> void:
+	if not direction.is_zero_approx():
+		_facing = direction
 
 
 func play_charm_cast(
@@ -191,8 +134,6 @@ func _apply_charm_cast_visibility() -> void:
 	sprite.hide()
 	for action_sprite: Sprite3D in _action_sprites.values():
 		action_sprite.hide()
-	if is_instance_valid(_bow_sheet_sprite):
-		_bow_sheet_sprite.hide()
 	if is_instance_valid(_idle_preview):
 		_idle_preview.hide()
 
@@ -216,8 +157,6 @@ func _face_sprites_to_camera() -> void:
 	for action_sprite: Sprite3D in _action_sprites.values():
 		if is_instance_valid(action_sprite):
 			_face_art_node(action_sprite, art_basis)
-	if is_instance_valid(_bow_sheet_sprite):
-		_face_art_node(_bow_sheet_sprite, art_basis)
 	if is_instance_valid(_idle_preview):
 		_idle_preview.face_camera_art(art_basis)
 
@@ -366,6 +305,8 @@ func fit_dash_duration(duration: float) -> void:
 ## Hold a drawn pose while gameplay owns the charge timer; safe across direction changes.
 func hold_animation_pose(progress: float) -> void:
 	_held_progress = clampf(progress, 0.0, 1.0)
+	if is_instance_valid(_idle_preview):
+		_idle_preview.set_weapon_attack_progress(_held_progress)
 	var animation := animation_player.get_animation(animation_player.assigned_animation)
 	animation_player.seek(animation.length * _held_progress, true)
 	animation_player.pause()
@@ -478,6 +419,9 @@ func _play(animation_name: StringName, restart: bool) -> bool:
 		return false
 	_select_action_sprite(animation_name)
 	if is_instance_valid(_idle_preview):
+		_idle_preview.set_weapon_attack(
+			_attack_weapon_id, _attack_action == &"secondary", _holds_weapon(), restart, _facing
+		)
 		_idle_preview.sync_animation(
 			animation_name,
 			sprite,
@@ -514,6 +458,12 @@ func _play(animation_name: StringName, restart: bool) -> bool:
 		if not was_playing:
 			animation_player.pause()
 	return true
+
+
+func _holds_weapon() -> bool:
+	if _action == STAFF_ACTION:
+		return _attack_weapon_id == STAFF_WEAPON_ID
+	return _action in HELD_WEAPON_ACTIONS
 
 
 func _select_action_sprite(animation_name: StringName) -> void:

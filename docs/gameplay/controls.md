@@ -4,6 +4,12 @@
 **mặc định cho bàn phím và chuột**; nếu đã đổi trong Settings → Controls, hãy dùng
 phím đang hiển thị trong game.
 
+**Settings → General → Show FPS** / **Cài đặt → Chung → Hiển thị FPS** bật/tắt bộ
+đếm FPS ở góc trên bên phải, kể cả trong menu và khi tạm dừng. Mặc định tắt; lựa
+chọn được lưu theo thiết bị trong `game_settings.cfg`, độc lập với slot tiến trình.
+Khôi phục mặc định ở mục Chung cũng tắt bộ đếm. Bộ đếm làm mới mỗi 0,5 giây và
+không chặn chuột hay bàn phím.
+
 ## 1. Bảng phím tra nhanh
 
 | Phím / thao tác | Chức năng |

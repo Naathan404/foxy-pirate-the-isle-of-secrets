@@ -6,13 +6,19 @@ const EFFECTS = preload("res://gameplay/bosses/boss_effects.gd")
 const EXPLOSION = preload("res://gameplay/bosses/blubberbeard/powder_explosion_vfx.tscn")
 const MOVE_DUST_SHEET = preload("res://assets/sprites/bosses/blubberbeard/boss_move_dust.png")
 const ASH_SCORCH_TEXTURE = preload("res://assets/sprites/bosses/blubberbeard/barrel_ash_scorch.png")
-const PROPS_SHEET = preload("res://assets/sprites/bosses/blubberbeard/anchor_whirlwind_props.png")
+const PROPS_SHEET = preload("res://assets/sprites/bosses/blubberbeard/blubberbeard_props.png")
 const BOOM = preload("res://gameplay/bosses/blubberbeard/boss_explosion.wav")
 const CHARGE = preload("res://gameplay/bosses/blubberbeard/boss_charge.wav")
 const ROAR = preload("res://gameplay/bosses/blubberbeard/boss_roar.wav")
 const CHAIN = preload("res://assets/audio/world/blubberbeard_chain.wav")
 const ANCHOR_WINDUP_VOLUME_DB := -8.0
 
+const CRATER_FRAME := 2
+const PROPS_CELL_PIXELS := 360.0
+const WARNING_LIFT_METERS := 0.06
+const EMBER_METERS := 0.4
+const EMBER_SPREAD_METERS := Vector3(2.4, 1.6, 0.6)
+const EMBER_TEXTURE_PIXELS := 32
 const PREWARM_SECONDS := 0.25
 const WALL_SHOCKWAVE_DURATION := 0.4
 const WALL_SHOCKWAVE_STRENGTH := 0.016
@@ -40,8 +46,7 @@ var _camera: Camera3D
 var _camera_fov: float = 0.0
 var _camera_tween: Tween
 var _death_camera_active: bool = false
-var _slam_warning: Node3D
-var _slam_warning_material: StandardMaterial3D
+var _slam_warning: BlubberbeardAttackWarning
 
 
 func setup(owner_boss: BossBase, boss_visual: BlubberbeardVisual) -> void:
@@ -55,34 +60,6 @@ func fight_started() -> void:
 	_begin_camera()
 	_play(ROAR, boss.global_position, -9.0, 0.85)
 	EFFECTS.shockwave(boss.get_parent(), boss.global_position, 4.0, Color(1.0, 0.3, 0.08, 0.75))
-
-
-func charge_start() -> void:
-	_trail_timer = 0.0
-	_stomp_timer = 0.0
-	_play(CHARGE, boss.global_position, -7.0, 0.85)
-	_shake(8.0, 0.2)
-	var flat := Vector3(boss.velocity.x, 0.0, boss.velocity.z)
-	for offset_angle in [-0.45, 0.45]:
-		var dir := (flat.normalized() if not flat.is_zero_approx() else Vector3.BACK).rotated(
-			Vector3.UP, offset_angle
-		)
-		spawn_move_dust(boss.global_position - dir * 0.9, dir, true)
-	EFFECTS.shockwave(boss.get_parent(), boss.global_position, 3.2, Color(1.0, 0.45, 0.1, 0.8))
-
-
-func charge_tick(delta: float) -> void:
-	_trail_timer -= delta
-	_stomp_timer -= delta
-	if _trail_timer <= 0.0:
-		_trail_timer = 0.09
-		_spawn_afterimage()
-		var flat := Vector3(boss.velocity.x, 0.0, boss.velocity.z)
-		var heading := flat.normalized() if not flat.is_zero_approx() else Vector3.BACK
-		spawn_move_dust(boss.global_position - heading * 1.1, heading, true)
-	if _stomp_timer <= 0.0:
-		_stomp_timer = 0.18
-		_shake(4.5, 0.13)
 
 
 func aoe_hit(target: Node) -> void:
@@ -191,7 +168,6 @@ func skydive_flight_tick(delta: float, airborne_height: float, heading: Vector3)
 	if _trail_timer > 0.0:
 		return
 	_trail_timer = 0.085
-	_spawn_afterimage()
 	var flat := Vector3(heading.x, 0.0, heading.z)
 	var dir := flat.normalized() if not flat.is_zero_approx() else Vector3.BACK
 	var air_pos := (
@@ -288,15 +264,13 @@ func spawn_move_dust(at: Vector3, heading: Vector3, heavy: bool = false) -> void
 func _prewarm_effects(hidden_at: Vector3, size: float) -> void:
 	_spawn_explosion(hidden_at, size)
 	_spawn_ground_decal("PrewarmAsh", ASH_SCORCH_TEXTURE, hidden_at, size, 0.0, -1)
-	_spawn_ground_decal("PrewarmCrater", PROPS_SHEET, hidden_at, size, 0.0, 6)
+	_spawn_ground_decal("PrewarmCrater", PROPS_SHEET, hidden_at, size, 0.0, CRATER_FRAME)
 	spawn_move_dust(hidden_at + Vector3.DOWN, Vector3.BACK)
 	var dust := create_dust_emitter()
-	# Copies only: create_slam_warning() would take over the boss's live warning circle.
-	var warning := _slam_warning.duplicate() as Node3D
+	var warning := BlubberbeardAttackWarning.new(size)
 	boss.add_child(warning)
 	var embers := aura.duplicate() as CPUParticles3D
 	boss.add_child(embers)
-	warning.scale = Vector3.ONE * size
 	for node: Node3D in [dust, warning, embers]:
 		node.top_level = true
 		node.global_position = hidden_at
@@ -350,58 +324,27 @@ func create_dust_emitter() -> CPUParticles3D:
 	return emitter
 
 
-func create_slam_warning(base_radius: float) -> Node3D:
-	var warning := Node3D.new()
-	warning.name = "AnchorSlamWarning"
-	warning.top_level = true
-	warning.visible = false
-	var disc := MeshInstance3D.new()
-	var disc_mesh := CylinderMesh.new()
-	disc_mesh.top_radius = base_radius
-	disc_mesh.bottom_radius = base_radius
-	disc_mesh.height = 0.02
-	disc.mesh = disc_mesh
-	var disc_mat := StandardMaterial3D.new()
-	disc_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	disc_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	disc_mat.albedo_color = Color(1.0, 0.2, 0.04, 0.16)
-	disc.material_override = disc_mat
-	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	warning.add_child(disc)
-	var ring := MeshInstance3D.new()
-	var ring_mesh := TorusMesh.new()
-	ring_mesh.inner_radius = maxf(0.05, base_radius - 0.12)
-	ring_mesh.outer_radius = base_radius
-	ring.mesh = ring_mesh
-	var ring_mat := StandardMaterial3D.new()
-	ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	ring_mat.albedo_color = Color(1.0, 0.28, 0.05)
-	ring.material_override = ring_mat
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	ring.position.y = 0.02
-	warning.add_child(ring)
-	boss.add_child(warning)
-	_slam_warning = warning
-	_slam_warning_material = disc_mat
-	return warning
+func create_slam_warning() -> void:
+	_slam_warning = BlubberbeardAttackWarning.new()
+	_slam_warning.name = "AreaAttackWarning"
+	_slam_warning.top_level = true
+	_slam_warning.visible = false
+	boss.add_child(_slam_warning)
 
 
-func show_slam_warning(
-	at: Vector3, ground_y: float, radius: float, base_radius: float, ring_color: Color
-) -> void:
+func show_slam_warning(at: Vector3, ground_y: float, radius: float) -> void:
 	if not is_instance_valid(_slam_warning):
 		return
-	var scale_xz := radius / maxf(0.1, base_radius)
-	_slam_warning.global_position = Vector3(at.x, ground_y + 0.04, at.z)
-	_slam_warning.scale = Vector3(scale_xz, 1.0, scale_xz)
-	if is_instance_valid(_slam_warning_material):
-		_slam_warning_material.albedo_color = Color(ring_color.r, ring_color.g, ring_color.b, 0.18)
+	_slam_warning.global_position = Vector3(at.x, ground_y + WARNING_LIFT_METERS, at.z)
+	_slam_warning.radius = radius
+	_slam_warning.progress = 0.0
 	_slam_warning.visible = true
 
 
-func update_slam_warning_alpha(alpha_val: float) -> void:
-	if is_instance_valid(_slam_warning_material):
-		_slam_warning_material.albedo_color.a = alpha_val
+## `progress` goes from 0 to 1 as the blow comes down.
+func update_slam_warning(progress: float) -> void:
+	if is_instance_valid(_slam_warning):
+		_slam_warning.progress = progress
 
 
 func hide_slam_warning() -> void:
@@ -435,7 +378,7 @@ func _cue_skydive_launch(at: Vector3) -> void:
 
 
 func _cue_skydive_slam(at: Vector3, radius: float) -> void:
-	_spawn_ground_decal("SkydiveCraterDecal", PROPS_SHEET, at, radius * 2.15, 5.0, 6)
+	_spawn_ground_decal("SkydiveCraterDecal", PROPS_SHEET, at, radius * 2.15, 5.0, CRATER_FRAME)
 	_play(BOOM, at, -4.5, 0.72)
 	_shake(13.0, 0.3)
 	_screen_flash(Color(1.0, 0.32, 0.06), 0.11, 0.22)
@@ -553,10 +496,10 @@ func _spawn_ground_decal(
 	decal.name = node_name
 	decal.texture = tex
 	if sheet_frame >= 0:
-		decal.hframes = 4
+		decal.hframes = 2
 		decal.vframes = 2
 		decal.frame = sheet_frame
-		decal.pixel_size = width_meters / 360.0
+		decal.pixel_size = width_meters / PROPS_CELL_PIXELS
 	else:
 		decal.pixel_size = 0.016 * maxf(0.75, width_meters / 5.75)
 	decal.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -576,28 +519,6 @@ func _spawn_explosion(at: Vector3, size: float) -> void:
 	boss.get_parent().add_child(effect)
 	effect.global_position = at
 	effect.scale = Vector3.ONE * size
-
-
-func _spawn_afterimage() -> void:
-	if not is_instance_valid(visual):
-		return
-	var ghost := Sprite3D.new()
-	ghost.name = "BossChargeAfterimage"
-	ghost.texture = visual.texture
-	ghost.hframes = visual.hframes
-	ghost.vframes = visual.vframes
-	ghost.frame = visual.frame
-	ghost.flip_h = visual.flip_h
-	ghost.pixel_size = visual.pixel_size
-	ghost.billboard = visual.billboard
-	ghost.texture_filter = visual.texture_filter
-	ghost.modulate = Color(1.0, 0.28, 0.08, 0.45)
-	boss.get_parent().add_child(ghost)
-	ghost.global_transform = visual.global_transform
-	var tween := ghost.create_tween().set_parallel(true)
-	tween.tween_property(ghost, "modulate:a", 0.0, 0.3)
-	tween.tween_property(ghost, "scale", ghost.scale * 1.1, 0.3)
-	tween.chain().tween_callback(ghost.queue_free)
 
 
 func _play(stream: AudioStream, at: Vector3, volume: float, pitch: float) -> void:
@@ -696,11 +617,11 @@ func _create_aura() -> void:
 	aura = CPUParticles3D.new()
 	aura.name = "EnragedEmbers"
 	aura.emitting = false
-	aura.amount = 42
+	aura.amount = 28
 	aura.lifetime = 1.0
 	aura.local_coords = false
-	aura.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	aura.emission_sphere_radius = 1.25
+	aura.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	aura.emission_box_extents = EMBER_SPREAD_METERS
 	aura.direction = Vector3.UP
 	aura.spread = 30.0
 	aura.initial_velocity_min = 1.0
@@ -708,14 +629,31 @@ func _create_aura() -> void:
 	aura.gravity = Vector3(0, 1.5, 0)
 	aura.scale_amount_min = 0.2
 	aura.scale_amount_max = 0.5
-	aura.color = Color(1.0, 0.18, 0.04, 0.8)
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(0.15, 0.15, 0.15)
+	aura.color = Color(1.0, 0.42, 0.1, 0.9)
+	var mesh := QuadMesh.new()
+	mesh.size = Vector2.ONE * EMBER_METERS
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.vertex_color_use_as_albedo = true
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	material.albedo_texture = _create_ember_texture()
 	mesh.material = material
 	aura.mesh = mesh
 	boss.add_child(aura)
 	aura.position.y = 1.45
+
+
+func _create_ember_texture() -> GradientTexture2D:
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color.WHITE)
+	gradient.set_color(1, Color(1.0, 1.0, 1.0, 0.0))
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.width = EMBER_TEXTURE_PIXELS
+	texture.height = EMBER_TEXTURE_PIXELS
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(0.5, 0.0)
+	return texture

@@ -73,6 +73,7 @@ func _ready() -> void:
 
 		if is_instance_valid(potion_component.inventory):
 			potion_component.inventory.changed.connect(_refresh_potion_quantity)
+			potion_component.inventory.pickup_refused.connect(equipment.show_pickup_refused)
 
 		_on_equipped_potion_changed(potion_component.equipped_potion)
 		_on_secondary_potion_changed(potion_component.secondary_potion)

@@ -17,21 +17,21 @@ Bảng gán thực tế: [Ground theo phòng](misty_swamp_ground_assignments.md)
 | --- | --- | --- |
 | 01 | Room00 đã duyệt | [PNG](../../assets/sprites/biomes/misty_swamp/ground/wetland_set/misty_swamp_wetland_01.png) |
 | 02 | Hai vũng lớn chéo nhau | [PNG](../../assets/sprites/biomes/misty_swamp/ground/wetland_set/misty_swamp_wetland_02.png) |
-| 03 | Hồ dài lệch tâm | [PNG](../../assets/sprites/biomes/misty_swamp/ground/wetland_set/misty_swamp_wetland_03.png) |
+| 03 | Hồ dài lệch tâm | Đã gỡ, không phòng nào dùng |
 | 04 | Ba vũng phân tầng | [PNG](../../assets/sprites/biomes/misty_swamp/ground/wetland_set/misty_swamp_wetland_04.png) |
 | 05 | Vũng cong và bãi đất rộng | [PNG](../../assets/sprites/biomes/misty_swamp/ground/wetland_set/misty_swamp_wetland_05.png) |
 | 06 | Cụm hồ lệch trái | [PNG](../../assets/sprites/biomes/misty_swamp/ground/wetland_set/misty_swamp_wetland_06.png) |
 | 07 | Hai vũng nối lạch ngắn | [PNG](../../assets/sprites/biomes/misty_swamp/ground/wetland_set/misty_swamp_wetland_07.png) |
 | 08 | Vũng ngang và hồ nhỏ sâu trong đất | [PNG](../../assets/sprites/biomes/misty_swamp/ground/wetland_set/misty_swamp_wetland_08.png) |
-| 09 | Hồ phân nhánh rộng | [PNG](../../assets/sprites/biomes/misty_swamp/ground/wetland_set/misty_swamp_wetland_09.png) |
+| 09 | Hồ phân nhánh rộng | Đã gỡ, không phòng nào dùng |
 | 10 | Cụm vũng rải không đều | [PNG](../../assets/sprites/biomes/misty_swamp/ground/wetland_set/misty_swamp_wetland_10.png) |
 
 ## Ground riêng cho ngang và dọc
 
 Ngoài bộ 10 mẫu trên, có thêm hai texture theo tỉ lệ phòng:
 
-- Room29 ngang: `misty_swamp_wetland_horizontal_01.png`, 1536 × 1024.
-- Room38 dọc: `misty_swamp_wetland_vertical_01.png`, 793 × 1983.
+- Room29 ngang: `misty_swamp_wetland_horizontal_01.png` (đã gỡ, phòng có ground riêng).
+- Room38 dọc: `misty_swamp_wetland_vertical_01.png` (đã gỡ, phòng có ground riêng).
 
 Hai material hiện có của room29/38 trỏ tới các texture mới trong thư mục
 `assets/sprites/biomes/misty_swamp/ground/wetland_set/`. Giữ shader, footprint,

@@ -1,8 +1,10 @@
 class_name PotionHudFeedback
 extends PanelContainer
-## Reports committed potion actions; it never changes equipment, stock or restored stats.
+## Reports committed potion actions and refused pickups; it never changes equipment, stock or
+## restored stats.
 
 const TEXT := preload("res://ui/localization/game_text.gd")
+const INVENTORY_ACTION := &"inventory"
 const READY_COLOR := Color(0.72, 0.86, 0.65)
 const SELECT_COLOR := Color(0.98, 0.93, 0.86)
 const ERROR_COLOR := Color(0.85, 0.27, 0.29)
@@ -155,6 +157,19 @@ func _on_feedback(kind: PotionComponent.Feedback, potion: Potion, restored: Vect
 		_pulse_socket(_main, _main_tint, color)
 	if kind == PotionComponent.Feedback.SWAPPED:
 		_pulse_socket(_backup, _backup_tint, color)
+	_show_popup()
+
+
+func show_pickup_refused(item: BaseItem, at_potion_limit: bool) -> void:
+	if at_potion_limit:
+		_title.text = TEXT.text("PICKUP_LIMIT_TITLE")
+		_detail.text = TEXT.text("PICKUP_LIMIT_DETAIL")
+	else:
+		_title.text = TEXT.text("BAG_FULL_TITLE")
+		_detail.text = TEXT.text("BAG_FULL_DETAIL") % _action_key(INVENTORY_ACTION)
+	_icon.texture = item.icon
+	_icon.visible = item.icon != null
+	_title.add_theme_color_override("font_color", ERROR_COLOR)
 	_show_popup()
 
 

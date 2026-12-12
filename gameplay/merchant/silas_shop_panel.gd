@@ -581,7 +581,7 @@ func _show_sell_details(entry: SilasSellEntry) -> void:
 	action_button.show()
 	action_button.text = tr("Sell")
 	var gold := _sale_gold(entry, _quantity)
-	var reason := SilasTradeText.sell_block_reason(entry, bundles, gold, _wallet)
+	var reason := SilasTradeText.sell_block_reason(entry, bundles, gold, _wallet, _inventory)
 	action_button.disabled = not reason.is_empty()
 	_show_hint(reason, SilasTradeText.sale_hint(entry, _quantity, premium))
 

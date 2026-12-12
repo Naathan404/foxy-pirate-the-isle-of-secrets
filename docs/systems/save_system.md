@@ -6,6 +6,17 @@ chơi hiện tại. Menu chính có **Continue** và **New Game**, cả hai đ�
 
 ## Luồng người chơi
 
+Khi chọn về menu chính, bảng xác nhận cho biết có tiến trình chưa lưu và thời gian từ
+lần lưu gần nhất; lượt chơi chưa lưu lần nào có lời nhắc riêng. Đóng cửa sổ game cũng
+hỏi xác nhận nếu trạng thái hiện tại khác lần lưu/tải thành công gần nhất. Chọn chơi
+tiếp để hủy thoát; game không tự lưu ngoài lửa trại. So sánh diễn ra khi yêu cầu thoát,
+không ghi thêm file. Thao tác đóng cửa sổ trong lúc chuyển cảnh được bỏ qua để tránh
+cắt ngang quá trình tải; người chơi có thể đóng lại khi chuyển cảnh xong.
+
+Save phiên bản 9 bổ sung `player.inventory.favorites`: danh sách ID có tiền tố
+`item:`, `weapon:` hoặc `charm:`. Save phiên bản 8 trở về trước được chuyển đổi với
+danh sách yêu thích rỗng. Các khóa được giữ qua chuyển phòng, hồi sinh và Continue.
+
 1. Đi vào room có `safe_room = true` **không** tự lưu.
 2. Đứng gần lửa trại, nhãn **Rest** hiện lên; nhấn phím tương tác chung với NPC
    (action `interact`: Space).
@@ -96,7 +107,7 @@ vào Inventory.
 - Slot: `user://saves/slot_1.json` … `slot_3.json` (`GameManager.SAVE_DIRECTORY`,
   `SAVE_SLOT_COUNT`). Save một slot của bản trước chính là Slot 1. Trên Windows là
   `%APPDATA%/Godot/app_userdata/foxy-pirate-the-isle-of-secret/saves/`.
-- JSON, `format = "foxy_pirate_save"`, `version = 7` (`GameSaveSnapshot.VERSION`).
+- JSON, `format = "foxy_pirate_save"`, `version = 9` (`GameSaveSnapshot.VERSION`).
 - Save mọi phiên bản mà `location.scene` là Coral Valley `room_00` (phòng này đã bỏ lửa trại) được
   chuyển về lửa trại Hub (`Plaza/Campfire/RestPoint`) khi đọc, kèm `world.current_room`. Bước này
   chạy đầu `migrate()` và không đổi `VERSION`.

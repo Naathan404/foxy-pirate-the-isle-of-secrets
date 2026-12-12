@@ -13,6 +13,10 @@ const IMPACT_SOUND: AudioStream = preload("res://assets/audio/combat/storm_bow_h
 ## Arrows of one volley landing closer together than this share one hit sound.
 const VOLLEY_HIT_SOUND_GAP_MSEC := 60
 const CURVE_SAMPLES: int = 32
+## The shot is simulated from inside Foxy but drawn from the bow; both paths meet here.
+const BOW_LEAD_FADE_METERS := 2.5
+## The art's centre starts this far ahead of the bow, so its tail leaves the string.
+const BOW_LEAD_FORWARD_METERS := 0.45
 const SWEEP_CONTACT_MARGIN: float = 0.002
 const MAX_SWEEP_CONTACTS: int = 64
 const STORM_BURST: PackedScene = preload("res://gameplay/weapons/stormstring_burst.tscn")
@@ -132,6 +136,7 @@ var _age: float = 0.0
 var _finished: bool = false
 var _previous_position: Vector3
 var _sprite_offset: Vector3
+var _bow_lead: Vector3
 var _homing_target: Node3D
 var _had_homing_target: bool = false
 
@@ -141,7 +146,9 @@ var _had_homing_target: bool = false
 
 
 func _ready() -> void:
-	# The sprite already interpolates itself between physics steps in _process.
+	# The sprite already interpolates itself between physics steps in _process. The root is
+	# included: an interpolated parent would draw the sprite a step behind its set position.
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_sprite.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	hide()
 	set_physics_process(false)
@@ -179,6 +186,11 @@ func activate() -> void:
 	_update_sprite_angle(context.direction)
 	_start = global_position
 	_previous_position = global_position
+	var bow := get_held_weapon_tip(_start)
+	if bow != _start:
+		_bow_lead = bow - _start + context.direction * BOW_LEAD_FORWARD_METERS
+		_bow_lead -= global_basis * _sprite_offset
+	_sprite.global_position = _drawn_position(_start) + global_basis * _sprite_offset
 	_spawn_fire_trail()
 	_end = _start + context.direction * context.range_units
 	if converge_on_target and context.has_target:
@@ -192,10 +204,10 @@ func activate() -> void:
 		_trail = trail_scene.instantiate() as Node3D
 		_trail.set("strength", energy_strength)
 		get_parent().add_child(_trail)
-		_trail.call("push_point", global_position)
+		_trail.call("push_point", _drawn_position(global_position))
 		_flight_particles = STORM_PARTICLES.instantiate() as GPUParticles3D
 		get_parent().add_child(_flight_particles)
-		_flight_particles.global_position = global_position
+		_flight_particles.global_position = _drawn_position(global_position)
 		_flight_particles.emitting = true
 	_travelled = 0.0
 	_age = 0.0
@@ -248,9 +260,9 @@ func _physics_process(delta: float) -> void:
 	if not tangent.is_zero_approx():
 		look_at(global_position + tangent, Vector3.UP)
 	if is_instance_valid(_trail):
-		_trail.call("push_point", global_position)
+		_trail.call("push_point", _drawn_position(global_position))
 	if is_instance_valid(_flight_particles):
-		_flight_particles.global_position = global_position
+		_flight_particles.global_position = _drawn_position(global_position)
 	_travelled += distance
 	if _travelled >= _path_length - 0.0001 or _age >= lifetime:
 		_expire_projectile()
@@ -472,10 +484,20 @@ func _progress_at_distance(distance: float) -> float:
 	return (low + fraction) / CURVE_SAMPLES
 
 
+## Where the art of a simulated point is drawn: from the bow at first, then on the real path.
+func _drawn_position(point: Vector3) -> Vector3:
+	var joined := smoothstep(0.0, BOW_LEAD_FADE_METERS, _start.distance_to(point))
+	return point + _bow_lead * (1.0 - joined)
+
+
 func _process(_delta: float) -> void:
 	if launched and not _finished:
 		_sprite.global_position = (
-			_previous_position.lerp(global_position, Engine.get_physics_interpolation_fraction())
+			_drawn_position(
+				_previous_position.lerp(
+					global_position, Engine.get_physics_interpolation_fraction()
+				)
+			)
 			+ global_basis * _sprite_offset
 		)
 		_update_sprite_angle(-global_basis.z)

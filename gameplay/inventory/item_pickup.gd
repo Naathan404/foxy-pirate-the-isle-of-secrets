@@ -18,6 +18,8 @@ const ICON_BOUNDS_ALPHA_THRESHOLD := 0.5
 ## took 100-200 ms the first time each item dropped; the box it yields is off by at most this
 ## many pixels, which does not change how the icon is sized in the world.
 const ICON_BOUNDS_DOWNSCALE := 8
+## Foxy has to be this close before a refused pickup explains itself.
+const REFUSAL_NOTICE_RADIUS_METERS := 1.6
 
 static var _icon_bounds: Dictionary[Texture2D, Rect2i] = {}
 
@@ -61,6 +63,7 @@ var _rest_position: Vector3
 var _can_be_picked_up: bool = true
 var _collecting: bool = false
 var _showcasing: bool = false
+var _refusal_reported: bool = false
 var _highlight: RewardHighlight
 
 @onready var sprite: Sprite3D = $Sprite3D
@@ -318,7 +321,19 @@ func _can_attract(target: Node3D) -> bool:
 		or item.item_id == BOSS_DIARY_ITEM.item_id
 	):
 		return false
-	return inventory.get_available_space(item) > 0
+	var has_space := inventory.get_available_space(item) > 0
+	_report_refusal(inventory, player, has_space)
+	return has_space
+
+
+## Says why once per approach; walking away arms the notice again.
+func _report_refusal(inventory: Inventory, player: Player, has_space: bool) -> void:
+	var offset := player.global_position - global_position
+	if has_space or Vector2(offset.x, offset.z).length() > REFUSAL_NOTICE_RADIUS_METERS:
+		_refusal_reported = false
+	elif not _refusal_reported:
+		_refusal_reported = true
+		inventory.notify_pickup_refused(item)
 
 
 func _on_attraction_started(target: Node3D) -> void:

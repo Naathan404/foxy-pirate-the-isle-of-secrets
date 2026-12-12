@@ -29,7 +29,7 @@
 
 ## 1. Tổng quan game và chủ đề
 
-`CANON` Tên: Foxy Pirate: The Isle of Secrets. Thể loại 2.5D Top-down RPG; hải tặc, phiêu lưu, khám phá, nâng cấp sức mạnh. Thế giới bán mở Hub & Spoke; mỗi vùng có bản sắc, thử thách, Boss riêng. GDD mô tả nhân vật pixel art trên môi trường isometric 3D; đây là định hướng visual trong tài liệu, không phải xác nhận asset thực tế.
+`CANON` Tên: Foxy Pirate: The Isle of Secret. Thể loại 2.5D Top-down RPG; hải tặc, phiêu lưu, khám phá, nâng cấp sức mạnh. Thế giới bán mở Hub & Spoke; mỗi vùng có bản sắc, thử thách, Boss riêng. GDD mô tả nhân vật pixel art trên môi trường isometric 3D; đây là định hướng visual trong tài liệu, không phải xác nhận asset thực tế.
 
 ### 1.1. Logline
 
@@ -55,7 +55,7 @@ Một chú cáo hải tặc tìm đến hòn đảo huyền thoại với khát 
 
 ### 2.1. Thời kỳ thánh địa
 
-`CANON` The Isle of Secrets là thánh địa nằm ẩn mình trên đại hải trình, được ca tụng là vùng đất của giấc mơ, danh vọng và khát vọng. Tương truyền người đến đây có thể tìm được phép màu giúp hiện thực hóa điều mong ước. Sâu dưới đảo là Eye of the Ocean, nguồn năng lượng nguyên thủy mang sức sống và sự thanh khiết của đại dương. Những người đến thuở đầu mong chữa bệnh, hạnh phúc, bảo vệ người thân hoặc hoàn thành giấc mơ dang dở.
+`CANON` The Isle of Secret là thánh địa nằm ẩn mình trên đại hải trình, được ca tụng là vùng đất của giấc mơ, danh vọng và khát vọng. Tương truyền người đến đây có thể tìm được phép màu giúp hiện thực hóa điều mong ước. Sâu dưới đảo là Eye of the Ocean, nguồn năng lượng nguyên thủy mang sức sống và sự thanh khiết của đại dương. Những người đến thuở đầu mong chữa bệnh, hạnh phúc, bảo vệ người thân hoặc hoàn thành giấc mơ dang dở.
 
 ### 2.2. Sự ô nhiễm
 
@@ -502,7 +502,7 @@ Giữ tên Kraken; không gọi Kraken là nguồn tạo lời nguyền trong l�
 
 | English (EN) | Tiếng Việt (VI) |
 |---|---|
-| The Isle of Secrets | Đảo Bí Mật |
+| The Isle of Secret | Đảo Bí Mật |
 | Castaway Cove | Vịnh Lưu Lạc |
 | Coral Valley | Thung lũng San Hô |
 | Misty Swamp | Đầm lầy Sương Mù |
@@ -524,7 +524,7 @@ Giữ tên Kraken; không gọi Kraken là nguồn tạo lời nguyền trong l�
 
 ### 13.3. Nhân vật, NPC và Boss
 
-Giữ nguyên tên riêng Foxy, Pico, Silas, Tortuga, Croak, Blubberbeard, Seraphina, Cinderclaw và Borealis. Dịch tước hiệu, biệt hiệu, nghề nghiệp; không dịch nghĩa đen tên riêng. Trong thoại, có thể gọi ngắn Tortuga, bà Croak, thuyền trưởng hoặc tên riêng tùy quan hệ. “Nữ vương” là tước hiệu có sẵn, không xác nhận Seraphina từng cai trị. Tựa game Foxy Pirate: The Isle of Secrets giữ nguyên khi làm thương hiệu.
+Giữ nguyên tên riêng Foxy, Pico, Silas, Tortuga, Croak, Blubberbeard, Seraphina, Cinderclaw và Borealis. Dịch tước hiệu, biệt hiệu, nghề nghiệp; không dịch nghĩa đen tên riêng. Trong thoại, có thể gọi ngắn Tortuga, bà Croak, thuyền trưởng hoặc tên riêng tùy quan hệ. “Nữ vương” là tước hiệu có sẵn, không xác nhận Seraphina từng cai trị. Tựa game Foxy Pirate: The Isle of Secret giữ nguyên khi làm thương hiệu.
 
 | English (EN) | Tiếng Việt (VI) |
 |---|---|
@@ -770,7 +770,7 @@ Chỉ là glossary tham chiếu cho tên đã trao đổi hoặc cách gọi mô
 Các khóa bên dưới là tên tham chiếu, không phải localization key thật. `pending_assets` là nhóm chưa được xác nhận trong GDD.
 
 ```yaml
-project: 'Foxy Pirate: The Isle of Secrets'
+project: 'Foxy Pirate: The Isle of Secret'
 source_version: '2026-12-07'
 reference_ids_only: true
 localization:
@@ -778,7 +778,7 @@ localization:
   preserve_proper_names: true
   preserve_technical_ids: true
   world_display_names_vi:
-    "The Isle of Secrets": "Đảo Bí Mật"
+    "The Isle of Secret": "Đảo Bí Mật"
     "Castaway Cove": "Vịnh Lưu Lạc"
     "Coral Valley": "Thung lũng San Hô"
     "Misty Swamp": "Đầm lầy Sương Mù"
