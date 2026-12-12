@@ -46,6 +46,15 @@ const VOYAGE_TITLE := "PICO_CORAL_VOYAGE_TITLE"
 const VOYAGE_INSTRUCTION := "PICO_CORAL_VOYAGE_INSTRUCTION"
 ## Set when Pico sends Foxy to Silas; the quest to ask him reads it.
 const ASK_SILAS_FLAG := &"pico_ask_silas_pearls"
+## Pico's talk after Silas tells his first pearl rumor: open the map to see where.
+const MAP_TALK_HEARD := &"pico_p05c_heard"
+const MAP_TITLE := "PICO_CORAL_MAP_TITLE"
+const MAP_INSTRUCTION := "PICO_CORAL_MAP_INSTRUCTION"
+## "%d" is how many pearl places Silas can still tell; at zero the talk ends before this line.
+const MAP_REMAINING_LINE := "PICO_CORAL_P05C_MAP_003"
+const RUMOR_TELLER := preload("res://gameplay/quests/story/rumor_teller.gd")
+const PEARL_QUEST := &"main_pearls"
+const QUEST_HIDDEN := 0
 ## After Pico calls Foxy back from a locked exit she walks this far back towards him.
 const STEP_BACK_METERS := 3.0
 const STEP_BACK_TIMEOUT_SECONDS := 1.5
@@ -71,6 +80,11 @@ const CORAL_JOURNAL_NOTES: Array[MonsterNote] = [
 @export_group("Dialogue Keys")
 @export var p05a_silas_meeting: PackedStringArray
 @export var p05b_silas_trade: PackedStringArray
+## After Silas's first pearl rumor: Pico sends Foxy to the map; the room waits until she looks.
+@export var p05c_map_ask: PackedStringArray
+## Once she closes the map: how many places Silas still knows.
+@export var p05c_after_map: PackedStringArray
+@export var map_nudges: PackedStringArray
 ## Beside the Tide Pillar, right after Foxy reads the carving; sends her to the campfire.
 @export var p06a_pillar_talk: PackedStringArray
 ## After that rest: Pico's story, then a branch for the pearls Foxy carries.
@@ -400,7 +414,10 @@ func _on_story_flag_set(flag: StringName) -> void:
 	var room := get_tree().current_scene
 	if room == null:
 		return
-	if flag == GATE_SEEN and room.scene_file_path == GATE_ROOM:
+	if String(flag).begins_with(RUMOR_TELLER.HEARD_PREFIX):
+		if _session.has_story_flag(ASK_SILAS_FLAG):
+			_queue(room, MAP_TALK_HEARD, p05c_map_ask)
+	elif flag == GATE_SEEN and room.scene_file_path == GATE_ROOM:
 		_queue(room, PILLAR_TALK_HEARD, p06a_pillar_talk)
 	elif flag == GATE_OPEN and room.scene_file_path == GATE_ROOM:
 		_end_pillar_story()
@@ -465,6 +482,7 @@ func _queue(
 		CHARM_HEARD_FLAGS.has(flag)
 		or SILAS_HOLD_FLAGS.has(flag)
 		or (flag == PILLAR_TALK_HEARD or flag == PILLAR_REST_HEARD)
+		or flag == MAP_TALK_HEARD
 		or (flag == GATE_HEARD and keep_room_during_p09)
 		or (flag == BOSS_EXIT_HEARD and keep_room_during_p10)
 	):
@@ -529,7 +547,9 @@ func _play(
 	_active.add_child(ui)
 	ui.speech_changed.connect(pico.set_speaking)
 	var on_finished := _on_dialogue_finished.bind(flag, pico, ui, travel_hold, after_dialogue)
-	if flag == PILLAR_REST_HEARD:
+	if flag == MAP_TALK_HEARD:
+		on_finished = _on_map_asked.bind(pico, ui, travel_hold, after_dialogue)
+	elif flag == PILLAR_REST_HEARD:
 		on_finished = _on_rest_story_told.bind(pico, ui, travel_hold, after_dialogue)
 	ui.dialogue_finished.connect(on_finished, CONNECT_ONE_SHOT)
 	# Like the opening: Pico lands beside Foxy first, then speaks.
@@ -604,20 +624,56 @@ func _on_rest_story_told(
 func _on_voyage_asked(
 	pico: Node3D, ui: CanvasLayer, travel_hold: Node, after_dialogue: Callable
 ) -> void:
+	var looked := await _wait_until_looked(
+		ui, pico, voyage_nudges, VOYAGE_TITLE, VOYAGE_INSTRUCTION, _is_reading_voyage_log
+	)
+	if not looked:
+		return
+	ui.dialogue_finished.connect(
+		_on_voyage_talk_finished.bind(pico, ui, travel_hold, after_dialogue), CONNECT_ONE_SHOT
+	)
+	ui.say(p06e_after_voyage, false, false)
+
+
+## Like the Voyage Log: the room stays locked until Foxy has opened the map and closed it.
+func _on_map_asked(
+	pico: Node3D, ui: CanvasLayer, travel_hold: Node, after_dialogue: Callable
+) -> void:
+	var looked := await _wait_until_looked(
+		ui, pico, map_nudges, MAP_TITLE, MAP_INSTRUCTION, _is_reading_map
+	)
+	if not looked:
+		return
+	ui.dialogue_finished.connect(
+		_on_dialogue_finished.bind(MAP_TALK_HEARD, pico, ui, travel_hold, after_dialogue),
+		CONNECT_ONE_SHOT
+	)
+	ui.say(_after_map_lines(), false, false)
+
+
+## Lets Foxy walk while the objective asks her to look at something, until `looking` has held
+## and she is back in play; then holds her for the rest of the talk. False when the scene went.
+func _wait_until_looked(
+	ui: CanvasLayer,
+	pico: Node3D,
+	nudges: PackedStringArray,
+	title: String,
+	instruction: String,
+	looking: Callable
+) -> bool:
 	var player := _session.player as Player
 	_release_player()
-	ui.set_objective(VOYAGE_TITLE, VOYAGE_INSTRUCTION)
-	_set_exit_nudge(_nudge.bind(ui, pico, voyage_nudges, VOYAGE_TITLE, VOYAGE_INSTRUCTION))
+	ui.set_objective(title, instruction)
+	_set_exit_nudge(_nudge.bind(ui, pico, nudges, title, instruction))
 	var seen := false
 	while true:
-		# The menu pauses the game, so the check runs on a timer that ignores the pause.
+		# Menus pause the game, so the check runs on a timer that ignores the pause.
 		await get_tree().create_timer(BUSY_POLL_SECONDS, true).timeout
 		if not is_instance_valid(ui) or not is_instance_valid(player):
 			_set_exit_nudge(Callable())
-			return
-		var menu := player.inventory_ui
-		if is_instance_valid(menu) and menu.is_open():
-			seen = seen or menu.get_current_tab() == InventoryUI.Tab.VOYAGE
+			return false
+		if looking.call(player):
+			seen = true
 		elif seen and not _player_busy(player):
 			break
 	_set_exit_nudge(Callable())
@@ -626,10 +682,41 @@ func _on_voyage_asked(
 	player.hold_for_dialogue()
 	player.blocked = true
 	pico.face_toward(player.global_position)
-	ui.dialogue_finished.connect(
-		_on_voyage_talk_finished.bind(pico, ui, travel_hold, after_dialogue), CONNECT_ONE_SHOT
+	return true
+
+
+func _is_reading_voyage_log(player: Player) -> bool:
+	var menu := player.inventory_ui
+	return (
+		is_instance_valid(menu)
+		and menu.is_open()
+		and menu.get_current_tab() == InventoryUI.Tab.VOYAGE
 	)
-	ui.say(p06e_after_voyage, false, false)
+
+
+func _is_reading_map(_player: Player) -> bool:
+	return _session.state == _session.State.WORLD_MAP
+
+
+## The talk after the map, with the count of pearl places Silas has not told and Foxy has not
+## found yet. Pearl rumors come first in the teller's list, one per pearl of the hunt.
+func _after_map_lines() -> PackedStringArray:
+	var quests: Node = _session.story_quests
+	quests.refresh()
+	var pearls: StoryQuest = quests.CATALOG.find(PEARL_QUEST)
+	var remaining := 0
+	for rumor: String in RUMOR_TELLER.NAMES.slice(0, pearls.counter.size()):
+		if quests.get_status_of(StringName(RUMOR_TELLER.QUEST_PREFIX + rumor)) == QUEST_HIDDEN:
+			remaining += 1
+	var lines := PackedStringArray()
+	for key: String in p05c_after_map:
+		if key == MAP_REMAINING_LINE:
+			if remaining == 0:
+				break
+			lines.append(tr(key) % remaining)
+		else:
+			lines.append(key)
+	return lines
 
 
 func _on_voyage_talk_finished(

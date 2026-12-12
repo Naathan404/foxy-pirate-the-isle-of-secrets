@@ -2,6 +2,20 @@
 
 [resource]
 messages = {
+[&"", &"PICO_CORAL_P05C_001"]: [&"So? Did Silas finally talk?"],
+[&"", &"FOXY_CORAL_P05C_002"]: [&"He told me one spot. But it sounded pretty vague."],
+[&"", &"PICO_CORAL_P05C_003"]: [&"Then check your map! The spot he told you about is circled on it."],
+[&"", &"PICO_CORAL_P05C_004"]: [&"Press [action=open_world_map] to open the map."],
+[&"", &"FOXY_CORAL_P05C_MAP_001"]: [&"Whoa! It\'s actually circled!"],
+[&"", &"PICO_CORAL_P05C_MAP_002"]: [&"Get there and you\'ll find the exact spot."],
+[&"", &"PICO_CORAL_P05C_MAP_003"]: [&"And he knows %d more places. He\'ll tell you one each time you visit."],
+[&"", &"FOXY_CORAL_P05C_MAP_004"]: [&"Tch! He sure knows how to keep customers coming back!"],
+[&"", &"PICO_CORAL_P05C_MAP_005"]: [&"Ha ha! That\'s business, rookie!"],
+[&"", &"PICO_CORAL_MAP_TITLE"]: [&"Check the Map"],
+[&"", &"PICO_CORAL_MAP_INSTRUCTION"]: [&"Press [action=open_world_map] to open the map."],
+[&"", &"PICO_CORAL_MAP_NUDGE_001"]: [&"Hold on! Check the map before you go!"],
+[&"", &"PICO_CORAL_MAP_NUDGE_002"]: [&"Rookie! You plan to find pearls without a map?"],
+[&"", &"PICO_CORAL_MAP_NUDGE_003"]: [&"Press [action=open_world_map] and open the map, rookie!"],
 [&"", &"PICO_CORAL_CHARM_NUDGE_001"]: [&"Hey! Where are you going? You haven\'t even put that charm on!"],
 [&"", &"PICO_CORAL_CHARM_NUDGE_002"]: [&"Rookie! Put on the charm Silas gave you before you go!"],
 [&"", &"PICO_CORAL_CHARM_NUDGE_003"]: [&"Press [action=inventory], open Charms and equip the one marked NEW."],

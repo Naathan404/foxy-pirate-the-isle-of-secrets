@@ -2,6 +2,20 @@
 
 [resource]
 messages = {
+[&"", &"PICO_CORAL_P05C_001"]: [&"Thế nào? Lão Silas chịu mở miệng rồi chứ?"],
+[&"", &"FOXY_CORAL_P05C_002"]: [&"Lão chỉ cho tôi một chỗ. Nhưng nghe mơ hồ lắm."],
+[&"", &"PICO_CORAL_P05C_003"]: [&"Thì mở bản đồ ra mà xem! Chỗ lão nói đã được khoanh lại trên đó rồi."],
+[&"", &"PICO_CORAL_P05C_004"]: [&"Nhấn [action=open_world_map] để mở bản đồ."],
+[&"", &"FOXY_CORAL_P05C_MAP_001"]: [&"Ồ! Có cả vòng khoanh thật này!"],
+[&"", &"PICO_CORAL_P05C_MAP_002"]: [&"Đến tận nơi là ngươi sẽ biết chính xác chỗ nào."],
+[&"", &"PICO_CORAL_P05C_MAP_003"]: [&"Mà lão còn biết thêm %d chỗ nữa đấy. Mỗi lần ghé, lão kể thêm một chỗ."],
+[&"", &"FOXY_CORAL_P05C_MAP_004"]: [&"Chậc! Lão đúng là biết cách giữ khách!"],
+[&"", &"PICO_CORAL_P05C_MAP_005"]: [&"Haha! Buôn bán mà, tân binh!"],
+[&"", &"PICO_CORAL_MAP_TITLE"]: [&"Xem bản đồ"],
+[&"", &"PICO_CORAL_MAP_INSTRUCTION"]: [&"Nhấn [action=open_world_map] để mở bản đồ."],
+[&"", &"PICO_CORAL_MAP_NUDGE_001"]: [&"Khoan! Mở bản đồ ra xem đã rồi hẵng đi!"],
+[&"", &"PICO_CORAL_MAP_NUDGE_002"]: [&"Tân binh! Không xem bản đồ thì định tìm ngọc bằng mắt à?"],
+[&"", &"PICO_CORAL_MAP_NUDGE_003"]: [&"Nhấn [action=open_world_map] mở bản đồ đi, tân binh!"],
 [&"", &"PICO_CORAL_CHARM_NUDGE_001"]: [&"Này! Bùa còn chưa đeo mà đã định đi đâu thế?"],
 [&"", &"PICO_CORAL_CHARM_NUDGE_002"]: [&"Tân binh! Gắn chiếc bùa Silas tặng vào đã rồi hẵng đi!"],
 [&"", &"PICO_CORAL_CHARM_NUDGE_003"]: [&"Nhấn [action=inventory], vào mục Bùa rồi bấm Gắn chiếc bùa có chữ MỚI."],

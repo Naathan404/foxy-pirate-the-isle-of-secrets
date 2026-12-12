@@ -371,6 +371,7 @@ Space hiện hết câu hoặc qua câu.
 | Cảnh | Điều kiện |
 | --- | --- |
 | P05a / P05b | Trong phòng Silas: hết lời chào đầu rồi mới mở quầy; sau lượt ghé đầu tiên, khi đã nhận quà Charm và xong hướng dẫn gắn |
+| P05C | Silas kể tin đồn ngọc đầu tiên sau khi Pico dặn hỏi lão (`pico_ask_silas_pearls`), ngay trong phòng Silas. `p05c_map_ask` dặn mở bản đồ; phòng khóa, thẻ "Xem bản đồ" hiện, chạm lối ra thì Pico gọi lại (`map_nudges`). Mở rồi đóng bản đồ thì `p05c_after_map` phát: câu `%d` đếm số chỗ có ngọc Silas chưa kể và Foxy chưa tự tìm; bằng 0 thì thoại dừng trước câu đó. Cờ `pico_p05c_heard` |
 | P06A | `room_05`, ngay sau khi Foxy đọc chữ khắc trên bệ Ngọc Triều; Pico đã đứng sẵn gần bệ và ở lại cạnh Foxy |
 | P06B–F | Nghỉ ở lửa trại `room_05` sau P06A, tự phát: tâm sự về quá khứ (B), màn hình tối rồi sáng lại không chữ, rồi rẽ theo số ngọc trong túi. Đủ ngọc: F rồi tạm biệt. Thiếu ngọc: C (có 1–4) hoặc D (chưa có), rồi E dặn xem Hải trình, chờ Foxy xem, rồi E hỏi Silas và tạm biệt |
 | P08a / P08b | Trong ngục `room_33`: hết lời gặp đầu qua song sắt; hết lời cảm ơn sau khi giải cứu |
