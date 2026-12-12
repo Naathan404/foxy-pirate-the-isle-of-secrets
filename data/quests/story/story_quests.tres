@@ -42,10 +42,50 @@ script = ExtResource("cond")
 kind = 11
 ids = Array[String](["main_pearls"])
 
+[sub_resource type="Resource" id="AskSilasKnown_courage"]
+script = ExtResource("cond")
+kind = 10
+ids = Array[String](["rumor_courage"])
+
+[sub_resource type="Resource" id="AskSilasKnown_deep"]
+script = ExtResource("cond")
+kind = 10
+ids = Array[String](["rumor_deep"])
+
+[sub_resource type="Resource" id="AskSilasKnown_wit"]
+script = ExtResource("cond")
+kind = 10
+ids = Array[String](["rumor_wit"])
+
+[sub_resource type="Resource" id="AskSilasKnown_wreckwash"]
+script = ExtResource("cond")
+kind = 10
+ids = Array[String](["rumor_wreckwash"])
+
+[sub_resource type="Resource" id="AskSilasKnown_forge"]
+script = ExtResource("cond")
+kind = 10
+ids = Array[String](["rumor_forge"])
+
+[sub_resource type="Resource" id="AskSilasKnown_bow"]
+script = ExtResource("cond")
+kind = 10
+ids = Array[String](["rumor_bow"])
+
+[sub_resource type="Resource" id="AskSilasKnown_shotgun"]
+script = ExtResource("cond")
+kind = 10
+ids = Array[String](["rumor_shotgun"])
+
+[sub_resource type="Resource" id="AskSilasNothingLeft"]
+script = ExtResource("cond")
+kind = 7
+children = Array[Resource]([SubResource("AskSilasKnown_courage"), SubResource("AskSilasKnown_deep"), SubResource("AskSilasKnown_wit"), SubResource("AskSilasKnown_wreckwash"), SubResource("AskSilasKnown_forge"), SubResource("AskSilasKnown_bow"), SubResource("AskSilasKnown_shotgun")])
+
 [sub_resource type="Resource" id="AskSilasDone"]
 script = ExtResource("cond")
 kind = 8
-children = Array[Resource]([SubResource("AskSilasRumor_courage"), SubResource("AskSilasRumor_deep"), SubResource("AskSilasRumor_wit"), SubResource("AskSilasRumor_wreckwash"), SubResource("AskSilasRumor_forge"), SubResource("AskSilasRumor_bow"), SubResource("AskSilasRumor_shotgun"), SubResource("AskSilasPearlsDone")])
+children = Array[Resource]([SubResource("AskSilasRumor_courage"), SubResource("AskSilasRumor_deep"), SubResource("AskSilasRumor_wit"), SubResource("AskSilasRumor_wreckwash"), SubResource("AskSilasRumor_forge"), SubResource("AskSilasRumor_bow"), SubResource("AskSilasRumor_shotgun"), SubResource("AskSilasPearlsDone"), SubResource("AskSilasNothingLeft")])
 
 [sub_resource type="Resource" id="AskSilasQuest"]
 script = ExtResource("quest")

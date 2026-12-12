@@ -2,8 +2,12 @@
 
 [resource]
 messages = {
+[&"", &"VOYAGE_GUIDE_HINT_TRACK"]: [&"Bấm Theo dõi"],
 [&"", &"Ask Silas About the Pearls"]: [&"Hỏi Silas về Ngọc Thủy Triều"],
 [&"", &"Pico says Silas knows where the Tide Pearls are. Visit his stall and ask."]: [&"Pico bảo Silas biết nơi có Ngọc Thủy Triều. Ghé quầy của lão để hỏi."],
+[&"", &"VOYAGE_GUIDE_HINT_TAB"]: [&"Mở mục Hải trình"],
+[&"", &"VOYAGE_GUIDE_HINT_PICK"]: [&"Chọn tin đồn vừa nghe"],
+[&"", &"VOYAGE_GUIDE_HINT_MAP"]: [&"Bấm để xem trên bản đồ"],
 [&"", &"HUB_EXAMINE_RUINS"]: [&"Xem xét"],
 [&"", &"HUD_BOARD_QUEST"]: [&"NHIỆM VỤ TỪ BẢNG"],
 [&"", &"HUD_BOARD_ACCEPTED"]: [&"ĐÃ NHẬN NHIỆM VỤ"],

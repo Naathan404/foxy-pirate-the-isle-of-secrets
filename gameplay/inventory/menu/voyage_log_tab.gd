@@ -103,6 +103,26 @@ func select(quest: StoryQuest) -> void:
 	_render_detail()
 
 
+func get_selected_quest() -> StoryQuest:
+	return _selected
+
+
+## The list entry of `quest`, or null while it is not listed.
+func get_quest_entry(quest: StoryQuest) -> Control:
+	for entry: Button in _entries:
+		if entry != _board_entry and entry.get_meta(&"quest") == quest:
+			return entry
+	return null
+
+
+func get_track_button() -> Control:
+	return _track
+
+
+func get_show_map_button() -> Control:
+	return _show_map
+
+
 func _on_visibility_changed() -> void:
 	if is_visible_in_tree():
 		refresh()

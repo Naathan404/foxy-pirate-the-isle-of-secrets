@@ -244,6 +244,10 @@ func get_charms_tab() -> InventoryCharmsTab:
 	return _charms_tab
 
 
+func get_voyage_tab() -> InventoryVoyageLogTab:
+	return _voyage_tab
+
+
 func _show_on_map(scene_path: String) -> void:
 	var player := get_parent() as Player
 	if player == null:

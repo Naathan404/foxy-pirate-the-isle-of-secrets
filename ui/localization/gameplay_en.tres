@@ -2,8 +2,12 @@
 
 [resource]
 messages = {
+[&"", &"VOYAGE_GUIDE_HINT_TRACK"]: [&"Press Track"],
 [&"", &"Ask Silas About the Pearls"]: [&"Ask Silas About the Pearls"],
 [&"", &"Pico says Silas knows where the Tide Pearls are. Visit his stall and ask."]: [&"Pico says Silas knows where the Tide Pearls are. Visit his stall and ask."],
+[&"", &"VOYAGE_GUIDE_HINT_TAB"]: [&"Open the Voyage tab"],
+[&"", &"VOYAGE_GUIDE_HINT_PICK"]: [&"Pick the rumor you just heard"],
+[&"", &"VOYAGE_GUIDE_HINT_MAP"]: [&"Press to see it on the map"],
 [&"", &"HUB_EXAMINE_RUINS"]: [&"Examine"],
 [&"", &"HUD_BOARD_QUEST"]: [&"QUEST BOARD"],
 [&"", &"HUD_BOARD_ACCEPTED"]: [&"QUEST ACCEPTED"],

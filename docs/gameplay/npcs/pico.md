@@ -371,7 +371,7 @@ Space hiện hết câu hoặc qua câu.
 | Cảnh | Điều kiện |
 | --- | --- |
 | P05a / P05b | Trong phòng Silas: hết lời chào đầu rồi mới mở quầy; sau lượt ghé đầu tiên, khi đã nhận quà Charm và xong hướng dẫn gắn |
-| P05C | Silas kể tin đồn ngọc đầu tiên sau khi Pico dặn hỏi lão (`pico_ask_silas_pearls`), ngay trong phòng Silas. `p05c_map_ask` dặn mở bản đồ; phòng khóa, thẻ "Xem bản đồ" hiện, chạm lối ra thì Pico gọi lại (`map_nudges`). Mở rồi đóng bản đồ thì `p05c_after_map` phát: câu `%d` đếm số chỗ có ngọc Silas chưa kể và Foxy chưa tự tìm; bằng 0 thì thoại dừng trước câu đó. Cờ `pico_p05c_heard` |
+| P05C | Silas kể tin đồn đầu tiên sau khi Pico dặn hỏi lão (`pico_ask_silas_pearls`), ngay trong phòng Silas. `p05c_clue_ask` rồi thẻ "Xem tin đồn"; `pico_voyage_highlight.gd` làm sáng lần lượt tab Hải trình, tin đồn vừa nghe, **Theo dõi**, **Hiện trên bản đồ** (bấm bản đồ trước khi Theo dõi không tính). Đóng bản đồ thì `p05c_after_log`, rồi thẻ "Mở bản đồ": Foxy tự nhấn phím bản đồ rồi đóng. Sau đó `p05c_after_map`: câu `%d` đếm số chỗ có ngọc Silas chưa kể và Foxy chưa đến gần, bằng 0 thì bỏ. Phòng khóa suốt cảnh, chạm lối ra thì Pico gọi lại (`voyage_nudges` / `map_nudges`). Cờ `pico_p05c_heard` |
 | P06A | `room_05`, ngay sau khi Foxy đọc chữ khắc trên bệ Ngọc Triều; Pico đã đứng sẵn gần bệ và ở lại cạnh Foxy |
 | P06B–F | Nghỉ ở lửa trại `room_05` sau P06A, tự phát: tâm sự về quá khứ (B), màn hình tối rồi sáng lại không chữ, rồi rẽ theo số ngọc trong túi. Đủ ngọc: F rồi tạm biệt. Thiếu ngọc: C (có 1–4) hoặc D (chưa có), rồi E dặn xem Hải trình, chờ Foxy xem, rồi E hỏi Silas và tạm biệt |
 | P08a / P08b | Trong ngục `room_33`: hết lời gặp đầu qua song sắt; hết lời cảm ơn sau khi giải cứu |
@@ -400,17 +400,21 @@ Trạng thái dựng lại từ cờ mỗi lần vào `room_05`, nên sống qua
 - Save cũ: đã xem bệ mà chưa nghe P06A thì P06A phát khi vào phòng; cổng đã mở thì Nhật ký được
   cấp im lặng, không có cảnh nào phát.
 - Sau màn tối, số ngọc trong túi chọn tuyến (so với `pearls_required` của bệ, mặc định 5):
-  - **Đủ ngọc:** `p06f_all_pearls`, rồi Pico bay đi và phòng mở. Không có bước Hải trình hay nhiệm vụ hỏi Silas.
-  - **Thiếu ngọc:** `p06c_with_pearls` hoặc `p06d_without_pearls`, rồi `p06e_voyage_ask`. Thoại tắt,
-    Foxy đi lại được nhưng phòng vẫn khóa; thẻ mục tiêu "Xem Hải trình" hiện. Khi Foxy đã mở tab
-    Hải trình trong túi đồ rồi đóng túi, `p06e_after_voyage` phát (Foxy đứng yên), rồi Pico bay đi,
-    phòng mở và cờ `pico_ask_silas_pearls` được ghi. Thoát game giữa lúc chờ thì lần sau phải nghỉ
+  - **Đủ ngọc:** `p06f_all_pearls`; không có nhiệm vụ hỏi Silas. Hết thoại, `pico_p06_heard` được ghi để trụ
+    nhận ngọc; Pico đứng lại, phòng vẫn khóa và thẻ "Đặt Ngọc Thủy Triều" hiện (chạm lối ra: `pillar_nudges`).
+    Cổng mở thì chính Pico đó nói P09 (`_awaiting_gate` chặn cảnh P09 thứ hai), rồi bay đi và phòng mở.
+  - **Thiếu ngọc:** `p06c_with_pearls` hoặc `p06d_without_pearls`, rồi `p06e_ask_silas`: Pico dặn đặt ngọc
+    vào trụ và bảo đi hỏi Silas. Hết thoại, cờ `pico_ask_silas_pearls` được ghi, Pico bay đi và phòng mở.
+    Nếu Silas không còn tin đồn nào để kể (`RumorTeller.next_untold` rỗng), các câu `*_P06E_SILAS_*` bị bỏ
+    và cờ không được ghi: không có nhiệm vụ hỏi Silas, không có P05C.
+    Thoát game giữa lúc chờ thì lần sau phải nghỉ
     và nghe lại từ P06B.
-- Chạm vào lối ra bị khóa lúc chờ nghỉ hoặc chờ xem Hải trình: giống Silas ở chợ đen, Foxy dừng lại và Pico
-  nói một câu trong khung thoại (`rest_nudges` / `voyage_nudges`, lần lượt xoay vòng). Nhấn qua thoại thì Foxy
+- Chạm vào lối ra bị khóa lúc chờ nghỉ hoặc chờ đặt ngọc (P06), hoặc lúc chờ Hải trình / bản đồ (P05C): giống Silas ở chợ đen, Foxy dừng lại và Pico
+  nói một câu trong khung thoại (`rest_nudges` / `voyage_nudges` / `map_nudges`, lần lượt xoay vòng). Nhấn qua thoại thì Foxy
   tự đi lùi khoảng 3 m về phía Pico (`STEP_BACK_*`), rồi được điều khiển lại và thẻ mục tiêu hiện lại.
 - Nhiệm vụ "Hỏi Silas về Ngọc Thủy Triều" (`main_ask_silas`) mở theo cờ `pico_ask_silas_pearls` và
-  xong khi Silas kể tin đồn đầu tiên (cờ `rumor_heard_*`) hoặc khi đã đủ ngọc. Trong lúc đó
+  xong khi Silas kể tin đồn đầu tiên (cờ `rumor_heard_*`), khi đã đủ ngọc, hoặc khi mọi tin đồn đã lộ
+  (`AskSilasNothingLeft`; lúc đó Silas không kể gì và P05C không phát). Trong lúc đó
   "Mở Cổng Thủy Triều" (`main_pearls`) chỉ nằm trong Hải trình: thẻ mục tiêu không báo và không theo
   nó (`shown_on_hud` của `StoryQuest`). Hỏi Silas xong, thẻ "Nhiệm vụ mới: Mở Cổng Thủy Triều" mới hiện.
 - Cổng mở khi cảnh P06 còn chờ thì các cảnh đó bị bỏ, khóa phòng được gỡ và P09 phát như thường.
