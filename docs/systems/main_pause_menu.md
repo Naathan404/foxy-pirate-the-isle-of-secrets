@@ -226,6 +226,10 @@ mực lan, nét khắc la bàn và hạt lóe sáng. Tab, các tùy chọn và n
 - **Controls** bấm vào binding rồi nhấn phím mới. Hai thao tác tấn công cũng nhận
   nút chuột. Escape hủy khi đang nhận phím. Các phím điều hướng menu được giữ riêng.
   Binding trùng bị từ chối, riêng Space mặc định có thể dùng cho cả Interact và Charm slot 3.
+  Mất focus khi đang chờ phím sẽ hủy lần gán đó. Để đổi chỗ hai nút, gán một
+  thao tác sang phím trống trước. Chuột phải trên vòng thuốc vẫn chọn bình phụ,
+  kể cả sau khi đổi phím. Cú bấm này chặn đúng hành động đang gán cho chuột phải
+  đến khi nhả, kể cả khi bấm và nhả trong cùng khung hình.
   Hướng dẫn Pico dùng các tag `[action=...]` để hiển thị binding hiện tại.
 
 Autoload `GameSettings` đọc `user://game_settings.cfg` khi khởi động, áp dụng
