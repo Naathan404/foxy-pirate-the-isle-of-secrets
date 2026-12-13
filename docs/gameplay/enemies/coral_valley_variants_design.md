@@ -1,14 +1,13 @@
 # Biến thể quái Coral Valley (đề xuất)
 
-Ba biến thể cho `room_25`–`room_34`. Các vùng này đã có cơ chế riêng (sét, khe xỉ, bè)
+Các biến thể cho `room_25`–`room_34`. Các vùng này đã có cơ chế riêng (sét, khe xỉ, bè)
 nhưng vẫn dùng bộ quái của nửa đầu. Mỗi biến thể đổi **một** điều trong cách đánh quái cũ
 và gắn với một vùng.
 
 Thùng Dễ Nổ đã dựng (`gameplay/enemies/barrel/volatile_barrel.tscn`) và đặt vào bảy phòng;
 thử riêng bằng `world/tests/volatile_barrel_playground.tscn`.
 Ốc Dẫn Sét đã dựng (`gameplay/enemies/hermit_crab/stormshell_hermit.tscn`),
-đặt vào bảy phòng mưa và sét; thử riêng bằng `world/tests/stormshell_hermit_playground.tscn`. Cua Giáp Rèn
-chưa làm.
+đặt vào bảy phòng mưa và sét; thử riêng bằng `world/tests/stormshell_hermit_playground.tscn`.
 Mọi con số là giá trị khởi điểm, chưa cân bằng qua chơi thử.
 
 ## Tổng quan
@@ -17,9 +16,6 @@ Mọi con số là giá trị khởi điểm, chưa cân bằng qua chơi thử.
 | --- | --- | --- | --- | --- |
 | Thùng Dễ Nổ / Volatile Barrel | Barrel | Vịnh Xác Tàu, Mũi Bão | Chọn lúc và chỗ kết liễu | Thấp |
 | Ốc Dẫn Sét / Stormshell Hermit | Hermit Crab | Mũi Bão | Phản công nhanh rồi rút khỏi vòng sét | Trung bình |
-| Cua Giáp Rèn / Forge-Plated Crab | Crab | Ngục Rèn | Đánh vòng sau hoặc đợi nó hạ càng | Cao |
-
-Thứ tự làm: Thùng, Ốc, Cua.
 
 ## Luật chung
 
@@ -149,28 +145,9 @@ sàng. Cột có spawner riêng nên không ảnh hưởng tiến trình raid.
 
 Ô "rơi kèm" là `bonus_drop_*` trong `EnemyData`, được tung độc lập với vật phẩm chính.
 
-## 3. Cua Giáp Rèn
-
-**Cách đánh:** cua đeo tấm giáp rèn ở phía trước. Đòn từ phía trước bật ra.
-
-| Thông số | Giá trị |
-| --- | --- |
-| Góc được che | 120° phía trước |
-| Sát thương qua giáp | 25%, không gây choáng, không đẩy lùi |
-| Hạ càng sau khi kẹp | 1,2 s (cua thường 0,5 s), giáp mất tác dụng |
-| Trễ khi quay mặt | 0,5 s |
-
-- Hai cách thắng: lướt ra sau lưng, hoặc dụ nó kẹp hụt rồi đánh trong 1,2 s.
-- Sét, khe xỉ và vụ nổ đi xuyên giáp.
-- Phản hồi bắt buộc: tiếng kim loại và tia lửa khi giáp chặn, để người chơi không tưởng là lỗi.
-- **Hình:** tấm sắt đinh tán che mặt trước; khi hạ càng thì tấm sắt chúi xuống đất.
-- **Đặt ở:** `room_32` (lần đầu, một con), `room_34`. Tối đa 2 con mỗi đợt.
-- **Kỹ thuật:** ghi đè `receive_damage`, so hướng nguồn sát thương với
-  `last_facing_direction`; thêm trễ quay mặt khi đuổi. Cần thử kỹ với vũ khí tầm xa, Charm và
-  đòn đẩy.
-
 ## Không làm biến thể
 
+- **Crab (Cua Giáp Rèn):** đã bỏ; tấm khiên không hợp concept và bối cảnh bản đồ.
 - **Coral Skeleton:** đã có ngủ, hai kiểu bắn và bản elite tạo mây độc.
 - **Các elite:** đã là trận riêng; thêm biến thể làm loãng.
 
