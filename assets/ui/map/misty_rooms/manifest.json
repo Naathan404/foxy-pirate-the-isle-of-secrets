@@ -1,0 +1,305 @@
+{
+  "tool": "imagegen built-in",
+  "reference": "assets/ui/map/coral_rooms/reef.png",
+  "selection": "Nine authored motifs for all 45 rooms, chosen by landscape; adjacent linked rooms use different motifs. Sync preserves map_texture overrides.",
+  "prompts": [
+    {
+      "texture": "mangrove.png",
+      "prompt": "Use case: stylized-concept. Create ONE Misty Swamp room-map miniature island icon, using the attached Coral Valley icon ONLY as reference for hand-inked angular outlines, textured painted cel shading, framing and low three-quarter overhead view. Change subject to an irregular low grey-brown muddy moss island with ONE short crooked mangrove, exposed twisting roots, sparse muted blue-green canopy and small patch of dark teal swamp water. Gloomy pirate adventure, desaturated cool moss/teal/grey, near black plum ink, restrained parchment highlights. Sparse bold features readable at 48px, complete silhouette with 12% transparent margins. No coral, no ocean disk, no text, labels, UI symbols, characters or buildings, no fog (a separate layer will handle fog). Actual transparent background."
+    },
+    {
+      "texture": "stump.png",
+      "prompt": "Use case: stylized-concept. Create ONE Misty Swamp room-map miniature island icon, using the attached Coral Valley icon ONLY as reference for hand-inked angular outlines, textured painted cel shading, framing and low three-quarter overhead view. Change subject to an irregular low grey-brown muddy moss island with ONE broken hollow mossy stump, a small cluster of tall dry reeds and a dark teal puddle. Gloomy pirate adventure, desaturated cool moss/teal/grey, near black plum ink, restrained parchment highlights. Sparse bold features readable at 48px, complete silhouette with 12% transparent margins. No living tree canopy, no coral, no ocean disk, no text, labels, UI symbols, characters or buildings, no fog (a separate layer will handle fog). Actual transparent background."
+    },
+    {
+      "texture": "pool.png",
+      "prompt": "Use case: stylized-concept. Create ONE Misty Swamp room-map miniature island icon, using the attached Coral Valley icon ONLY as reference for hand-inked angular outlines, textured painted cel shading, framing and low three-quarter overhead view. Change subject to an irregular low grey-brown muddy moss island with ONE low cluster of cracked mossy grey stones beside a shallow dark teal pool with three broad floating lily leaves and a single sparse fern tuft. Gloomy pirate adventure, desaturated cool moss/teal/grey, near black plum ink, restrained parchment highlights. Sparse bold features readable at 48px, complete silhouette with 12% transparent margins. No tree, no flowers, no coral, no ocean disk, no text, labels, UI symbols, characters or buildings, no fog (a separate layer will handle fog). Actual transparent background."
+    },
+    {
+      "texture": "melaleuca.png",
+      "reference": "assets/ui/map/misty_rooms/mangrove.png",
+      "prompt": "Use case: stylized-concept. Asset: ONE room-map miniature for Misty Swamp, dark hand-painted pirate adventure game. Attached image is a STYLE REFERENCE only: match its near-black plum angular hand-inked outlines, paper-like brush texture, muted cool olive/teal/grey palette, simple expressive cel shading and low three-quarter overhead view. Create a NEW distinct island motif: a small pair of crooked paperbark melaleuca trees, pale peeling cream-grey trunks, sparse drooping muted olive foliage, damp moss underfoot; silhouette taller than wide. Keep an irregular grey-brown muddy moss island base, modest clean parchment highlights for readable shape at 80Ã¢â‚¬â€œ100 screen pixels, sparse bold recognizable features. Complete silhouette centered with 10% transparent margins. Natural gloomy wetland, no candy colors, no decorative UI badge, no thick round sticker outline. No text, labels, characters, buildings, campfire symbols or surrounding sea disk. No fog: a separate game layer handles fog. Actual transparent background."
+    },
+    {
+      "texture": "reeds.png",
+      "reference": "assets/ui/map/misty_rooms/mangrove.png",
+      "prompt": "Use case: stylized-concept. Asset: ONE room-map miniature for Misty Swamp, dark hand-painted pirate adventure game. Attached image is a STYLE REFERENCE only: match its near-black plum angular hand-inked outlines, paper-like brush texture, muted cool olive/teal/grey palette, simple expressive cel shading and low three-quarter overhead view. Create a NEW distinct island motif: two bold clumps of marsh reeds with thin warm straw seed heads, separated by a narrow winding shallow dark teal water channel through a low muddy islet; low wide silhouette, NO stump or large trees. Keep an irregular grey-brown muddy moss island base, modest clean parchment highlights for readable shape at 80Ã¢â‚¬â€œ100 screen pixels, sparse bold recognizable features. Complete silhouette centered with 10% transparent margins. Natural gloomy wetland, no candy colors, no decorative UI badge, no thick round sticker outline. No text, labels, characters, buildings, campfire symbols or surrounding sea disk. No fog: a separate game layer handles fog. Actual transparent background."
+    },
+    {
+      "texture": "root_arch.png",
+      "reference": "assets/ui/map/misty_rooms/mangrove.png",
+      "prompt": "Use case: stylized-concept. Asset: ONE room-map miniature for Misty Swamp, dark hand-painted pirate adventure game. Attached image is a STYLE REFERENCE only: match its near-black plum angular hand-inked outlines, paper-like brush texture, muted cool olive/teal/grey palette, simple expressive cel shading and low three-quarter overhead view. Create a NEW distinct island motif: one ancient exposed mangrove root curling into a low arch over a tiny dark pool, tangled roots and cool blue-green moss, almost no leaves; distinctive broad arched silhouette, NO rock arch or carved monument. Keep an irregular grey-brown muddy moss island base, modest clean parchment highlights for readable shape at 80Ã¢â‚¬â€œ100 screen pixels, sparse bold recognizable features. Complete silhouette centered with 10% transparent margins. Natural gloomy wetland, no candy colors, no decorative UI badge, no thick round sticker outline. No text, labels, characters, buildings, campfire symbols or surrounding sea disk. No fog: a separate game layer handles fog. Actual transparent background."
+    },
+    {
+      "texture": "lotus.png",
+      "reference": "assets/ui/map/misty_rooms/mangrove.png",
+      "prompt": "Use case: stylized-concept. Asset: ONE room-map miniature for Misty Swamp, dark hand-painted pirate adventure game. Attached image is a STYLE REFERENCE only: match its near-black plum angular hand-inked outlines, paper-like brush texture, muted cool olive/teal/grey palette, simple expressive cel shading and low three-quarter overhead view. Create a NEW distinct island motif: a broad dark teal swamp pond on a low irregular muddy island, several large angular lotus leaves, one small dusty pink lotus bloom and sparse wet shoreline grasses; low flat open water silhouette, NO tree or stump. Keep an irregular grey-brown muddy moss island base, modest clean parchment highlights for readable shape at 80Ã¢â‚¬â€œ100 screen pixels, sparse bold recognizable features. Complete silhouette centered with 10% transparent margins. Natural gloomy wetland, no candy colors, no decorative UI badge, no thick round sticker outline. No text, labels, characters, buildings, campfire symbols or surrounding sea disk. No fog: a separate game layer handles fog. Actual transparent background."
+    },
+    {
+      "texture": "ferns.png",
+      "reference": "assets/ui/map/misty_rooms/mangrove.png",
+      "prompt": "Use case: stylized-concept. Asset: ONE room-map miniature for Misty Swamp, dark hand-painted pirate adventure game. Attached image is a STYLE REFERENCE only: match its near-black plum angular hand-inked outlines, paper-like brush texture, muted cool olive/teal/grey palette, simple expressive cel shading and low three-quarter overhead view. Create a NEW distinct island motif: a cluster of bold cool moss-green fern fronds around one low mossy grey stone on a narrow muddy bank, sparse angular leaves and a tiny puddle; distinct asymmetric fan silhouette, NO large tree or stump. Keep an irregular grey-brown muddy moss island base, modest clean parchment highlights for readable shape at 80Ã¢â‚¬â€œ100 screen pixels, sparse bold recognizable features. Complete silhouette centered with 10% transparent margins. Natural gloomy wetland, no candy colors, no decorative UI badge, no thick round sticker outline. No text, labels, characters, buildings, campfire symbols or surrounding sea disk. No fog: a separate game layer handles fog. Actual transparent background."
+    },
+    {
+      "texture": "fallen_log.png",
+      "reference": "assets/ui/map/misty_rooms/mangrove.png",
+      "prompt": "Use case: stylized-concept. Generate ONE small hand-inked swamp map island icon, matching the attached clean icon's linework, dark plum ink, textured cel painting and muted teal/olive/grey/brown palette. Subject: a short horizontal broken mossy tree log on a small low irregular muddy islet with two angular grey pebbles and one small fern. Low three-quarter overhead miniature perspective. Sparse bold shapes clearly legible at 100px. CRITICAL: This is a flat clean cutout sprite. Paint ONLY inside hard inked silhouettes. Outside of the outer inked contour must be empty alpha zero, with absolutely no atmosphere, no grey glow, no colored halo, no backdrop, NO DROP SHADOW, NO SOFT SHADOW, no gradient, no vignette, no surrounding mist. Keep 12% empty transparent margins all sides. No text or UI symbols, no scene background."
+    }
+  ],
+  "optimization": [
+    {
+      "name": "mangrove",
+      "original_bytes": 1083312,
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 57423,
+      "alpha_bounds": [
+        27,
+        23,
+        246,
+        214
+      ]
+    },
+    {
+      "name": "stump",
+      "original_bytes": 879005,
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 47261,
+      "alpha_bounds": [
+        27,
+        58,
+        234,
+        225
+      ]
+    },
+    {
+      "name": "pool",
+      "original_bytes": 844885,
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 45751,
+      "alpha_bounds": [
+        30,
+        20,
+        224,
+        201
+      ]
+    },
+    {
+      "name": "melaleuca",
+      "original_bytes": 1356772,
+      "source_size": [
+        1060,
+        1484
+      ],
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 66071,
+      "alpha_bounds": [
+        54,
+        12,
+        201,
+        244
+      ],
+      "crop_source_bounds": [
+        118,
+        107,
+        909,
+        1355
+      ],
+      "previous_uncropped_bytes": 58537
+    },
+    {
+      "name": "reeds",
+      "original_bytes": 941434,
+      "source_size": [
+        1312,
+        1199
+      ],
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 58764,
+      "alpha_bounds": [
+        12,
+        50,
+        244,
+        205
+      ],
+      "crop_source_bounds": [
+        115,
+        205,
+        1200,
+        931
+      ],
+      "previous_uncropped_bytes": 50829
+    },
+    {
+      "name": "root_arch",
+      "original_bytes": 1088898,
+      "source_size": [
+        1254,
+        1254
+      ],
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 65947,
+      "alpha_bounds": [
+        12,
+        48,
+        244,
+        208
+      ],
+      "crop_source_bounds": [
+        88,
+        236,
+        1177,
+        986
+      ],
+      "previous_uncropped_bytes": 61572
+    },
+    {
+      "name": "lotus",
+      "original_bytes": 1080897,
+      "source_size": [
+        1254,
+        1254
+      ],
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 60880,
+      "alpha_bounds": [
+        12,
+        52,
+        244,
+        204
+      ],
+      "crop_source_bounds": [
+        83,
+        276,
+        1172,
+        988
+      ],
+      "previous_uncropped_bytes": 56533
+    },
+    {
+      "name": "ferns",
+      "original_bytes": 1169808,
+      "source_size": [
+        1254,
+        1254
+      ],
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 73154,
+      "alpha_bounds": [
+        12,
+        38,
+        244,
+        218
+      ],
+      "crop_source_bounds": [
+        87,
+        236,
+        1124,
+        1042
+      ],
+      "previous_uncropped_bytes": 64309
+    },
+    {
+      "name": "fallen_log",
+      "original_bytes": 595317,
+      "source_size": [
+        1312,
+        1199
+      ],
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 52059,
+      "alpha_bounds": [
+        12,
+        62,
+        244,
+        194
+      ],
+      "crop_source_bounds": [
+        221,
+        348,
+        1083,
+        840
+      ],
+      "previous_uncropped_bytes": 31927
+    }
+  ],
+  "import": {
+    "compression": "Lossless",
+    "mipmaps": true,
+    "size_limit": 256,
+    "alpha_border_fix": true
+  },
+  "room_assignments": {
+    "00": "melaleuca",
+    "01": "mangrove",
+    "02": "melaleuca",
+    "03": "root_arch",
+    "04": "ferns",
+    "05": "mangrove",
+    "06": "ferns",
+    "07": "melaleuca",
+    "08": "root_arch",
+    "09": "stump",
+    "10": "ferns",
+    "11": "reeds",
+    "12": "root_arch",
+    "13": "root_arch",
+    "14": "mangrove",
+    "15": "fallen_log",
+    "16": "reeds",
+    "17": "fallen_log",
+    "18": "root_arch",
+    "19": "stump",
+    "20": "ferns",
+    "21": "stump",
+    "22": "lotus",
+    "23": "root_arch",
+    "24": "pool",
+    "25": "stump",
+    "26": "root_arch",
+    "27": "mangrove",
+    "28": "fallen_log",
+    "29": "fallen_log",
+    "30": "ferns",
+    "31": "mangrove",
+    "32": "lotus",
+    "33": "reeds",
+    "34": "lotus",
+    "35": "lotus",
+    "36": "melaleuca",
+    "37": "mangrove",
+    "38": "ferns",
+    "39": "reeds",
+    "40": "pool",
+    "41": "reeds",
+    "42": "lotus",
+    "43": "fallen_log",
+    "44": "melaleuca"
+  }
+}
