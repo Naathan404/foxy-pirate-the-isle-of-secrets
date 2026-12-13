@@ -648,6 +648,7 @@ zone = NodePath("../FlatTide/RightShallows")
 [node name="Stage" type="Node3D" parent="Raid" index="0" unique_id=997436111 node_paths=PackedStringArray("activation_area", "spawner")]
 script = ExtResource("raid_stage")
 stage_id = &"coral_valley_room_22_raid_cleared"
+intense_music = true
 activation_area = NodePath("EntryArea")
 spawner = NodePath("../Spawner")
 waves = Array[ExtResource("raid_wave")]([SubResource("RaidWave1"), SubResource("RaidWave2"), SubResource("RaidWave3"), SubResource("RaidWave4")])

@@ -164,6 +164,8 @@ func _on_revealed(quest: StoryQuest) -> void:
 
 
 func _on_completed(quest: StoryQuest) -> void:
+	var audio := get_node("/root/AudioManager")
+	audio.play_menu_cue(audio.MenuCue.QUEST_COMPLETE)
 	# A quest revealed and finished at once only needs the second card.
 	_news = _news.filter(func(entry: Dictionary) -> bool: return entry.quest != quest)
 	_add_news(DONE_HEADER, quest, true)

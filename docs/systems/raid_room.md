@@ -4,6 +4,14 @@ Phòng Raid là phòng mà khi Foxy đi vào, cửa ra bị chặn và quái tr�
 từng đợt có kịch bản. Dọn hết đợt cuối thì cửa mở lại và (tùy chọn) rương thưởng xuất hiện.
 Code nằm trong `world/gimmick/raid/`. Phòng Raid của Coral Valley: `room_01` (hai đợt trồi lên ngay trong lúc triều chạy, không thưởng), `room_02` (ba đợt xen kẽ đất và sóng, rương `raid_chest_small.tscn` 5–8 vàng và 1 bình máu nhỏ), `room_10` (Rừng Dừa, 2 đợt, không thưởng), `room_13` (Đền Vực Tím, Raid dễ 3 đợt, thưởng Tide Grapple; biển tím), `room_16` (Xác Tàu Neo, 4 đợt, thưởng Abyssal Whirlpool), `room_18` (hai đảo và phà), `room_22` (Đập Thủy Triều, có cần xả triều). Cả bốn dùng biển đỏ `red_tide` để báo trước "vào là bị nhốt". Phần thưởng là rương `raid_chest.tscn` (8–13 vàng) hoặc rương riêng của phòng; để trống `reward_chest_scene` thì dọn xong chỉ mở cửa (`room_10`).
 
+## Nhạc khi giao chiến
+
+Bật `RaidStage.intense_music` trên từng stage cần nhạc căng hơn. Tùy chọn này
+đang bật ở phòng 16, cả hai đảo phòng 18 và các phòng 22, 25, 28, 31, 33, 34.
+`SceneSoundscape` theo dõi `started`, `cleared` và `tree_exiting` của từng stage
+trong phòng. Khi có nhiều stage hoạt động, nhạc chỉ đổi lại sau khi stage cuối
+kết thúc. Đi qua phòng đã dọn vẫn nghe [nhạc khám phá](audio_manager.md).
+
 ## Luồng chơi
 
 1. Foxy vào phòng và đi sâu vào **vùng kích hoạt** của một stage (đứng trong vùng

@@ -59,6 +59,7 @@ var _hover_tween: Tween
 @onready var _center_count: Label = $CenterContent/CenterCount
 @onready var _title: Label = $Title
 @onready var _hint: RichTextLabel = $Hint
+@onready var _audio := get_node("/root/AudioManager")
 @onready var _hitstop = get_node("/root/HitstopController")
 @onready var _game_manager = get_node("/root/GameManager")
 
@@ -169,6 +170,7 @@ func _open_selection() -> void:
 	_player.clear_gameplay_input()
 	_pending = false
 	_opened = true
+	_audio.play_menu_cue(_audio.MenuCue.WHEEL_OPEN)
 	_hovered = -1
 	_player.potion_selection_active = true
 	_player.set_horizontal_velocity(Vector3.ZERO)
@@ -192,6 +194,8 @@ func cancel_selection() -> void:
 		slot.scale = Vector2.ONE
 	if _opened:
 		_opened = false
+		if not is_queued_for_deletion() and not get_tree().paused:
+			_audio.play_menu_cue(_audio.MenuCue.WHEEL_CLOSE)
 		_hitstop.end_slow_motion(self)
 		if is_instance_valid(_player):
 			_player.potion_selection_active = false
@@ -241,6 +245,7 @@ func _update_hover() -> void:
 	for slot in _slots:
 		slot.scale = Vector2.ONE
 	if _hovered >= 0:
+		_audio.play_menu_cue(_audio.MenuCue.WHEEL_TICK)
 		var slot := _slots[_hovered]
 		slot.pivot_offset = slot.size * 0.5
 		_hover_tween = create_tween().set_ignore_time_scale(true)

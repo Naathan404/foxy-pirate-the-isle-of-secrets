@@ -8,7 +8,7 @@
 [ext_resource type="Script" uid="uid://bsdpq5t5mpp25" path="res://core/components/hurtbox_component.gd" id="6"]
 [ext_resource type="Script" uid="uid://etrxpr68gxyd" path="res://core/components/hitbox_component.gd" id="7"]
 [ext_resource type="PackedScene" path="res://gameplay/bosses/boss_health_ui.tscn" id="8"]
-[ext_resource type="AudioStream" uid="uid://b0scw3p1t1gpd" path="res://gameplay/bosses/blubberbeard/placeholder_impact.wav" id="9"]
+[ext_resource type="AudioStream" path="res://assets/audio/boss/growl.wav" id="9"]
 [ext_resource type="Script" uid="uid://b3xicye6vlhsl" path="res://gameplay/bosses/blubberbeard/blubberbeard_visual.gd" id="11"]
 [ext_resource type="Script" uid="uid://bmgk1v0jilwgw" path="res://gameplay/bosses/blubberbeard/blubberbeard_feedback.gd" id="12"]
 
@@ -60,5 +60,9 @@ script = ExtResource("5")
 
 [node name="Sound" type="AudioStreamPlayer3D" parent="." unique_id=233629911]
 stream = ExtResource("9")
+unit_size = 32.0
+max_distance = 80.0
+volume_db = -12.0
+bus = &"SFX"
 
 [node name="BossHealthUI" parent="." unique_id=2131061260 instance=ExtResource("8")]

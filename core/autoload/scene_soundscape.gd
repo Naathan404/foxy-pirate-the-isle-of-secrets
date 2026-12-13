@@ -12,7 +12,11 @@ const HUB_DIRECTORY := "res://world/biomes/hub/map/"
 const COVE_SCENE := HUB_DIRECTORY + "castaway_cove.tscn"
 const TUTORIAL_DIRECTORY := "res://world/biomes/tutorial/"
 const MENU_MUSIC: AudioStream = preload("res://assets/audio/music/title_menu.ogg")
+const RAID_MUSIC := preload("res://assets/audio/music/coral_siege.ogg")
 const CORAL_TRACKS: Array[AudioStream] = [
+	preload("res://assets/audio/music/cay_breeze.ogg"),
+	preload("res://assets/audio/music/treasure_hunter.ogg"),
+	preload("res://assets/audio/music/saltwind_jig.ogg"),
 	preload("res://assets/audio/music/coral_valley.ogg"),
 	preload("res://assets/audio/music/coral_smugglers_run.ogg"),
 	preload("res://assets/audio/music/coral_low_tide.ogg"),
@@ -38,14 +42,15 @@ const AMBIENCE_GAIN := 0.20
 const GULL_VOLUME_DB := -18.0
 const GULL_MIN_INTERVAL_SECONDS := 45.0
 const GULL_MAX_INTERVAL_SECONDS := 85.0
-const CORAL_BREAK_MIN_SECONDS := 18.0
-const CORAL_BREAK_MAX_SECONDS := 32.0
+const CORAL_BREAK_MIN_SECONDS := 6.0
+const CORAL_BREAK_MAX_SECONDS := 12.0
 
 var _music: Array[AudioStreamPlayer] = []
 var _ambience: Array[AudioStreamPlayer] = []
 var _music_fade: Tween
 var _ambience_fade: Tween
 var _boss_music := BossMusic.EXPLORATION
+var _active_raids: Dictionary[int, bool] = {}
 var _is_coral := false
 var _coral_track: AudioStream
 var _next_coral_index := 0
@@ -77,7 +82,7 @@ func _process(delta: float) -> void:
 			_gull_player.pitch_scale = randf_range(0.96, 1.04)
 			_gull_player.play()
 			_gull_seconds = randf_range(GULL_MIN_INTERVAL_SECONDS, GULL_MAX_INTERVAL_SECONDS)
-	if _coral_break_seconds <= 0.0:
+	if _coral_break_seconds <= 0.0 or not _active_raids.is_empty():
 		return
 	_coral_break_seconds -= delta
 	if _coral_break_seconds <= 0.0 and _is_coral and _boss_music == BossMusic.EXPLORATION:
@@ -110,9 +115,45 @@ func _on_scene_changed() -> void:
 		_start_coral_track()
 	elif _boss_music != BossMusic.EXPLORATION:
 		_coral_break_seconds = randf_range(CORAL_BREAK_MIN_SECONDS, CORAL_BREAK_MAX_SECONDS)
+	elif _coral_track == null and _coral_break_seconds <= 0.0:
+		# The last raid may have exited while the next room was still loading.
+		_start_coral_track()
+	_active_raids.clear()
+	if entering_coral:
+		_watch_raids(scene)
 	_is_coral = entering_coral
 	_boss_music = BossMusic.EXPLORATION
 	_sync_tracks(path)
+
+
+func _watch_raids(scene: Node) -> void:
+	for stage: RaidStage in get_tree().get_nodes_in_group(RaidStage.MUSIC_GROUP):
+		var id := stage.get_instance_id()
+		var start := _on_raid_started.bind(id)
+		if not scene.is_ancestor_of(stage) or stage.started.is_connected(start):
+			continue
+		stage.started.connect(start)
+		stage.cleared.connect(_on_raid_ended.bind(id))
+		stage.tree_exiting.connect(_on_raid_ended.bind(id))
+
+
+func _on_raid_started(id: int) -> void:
+	var scene := get_tree().current_scene
+	if scene == null or not _is_coral:
+		return
+	_active_raids[id] = true
+	_coral_break_seconds = 0.0
+	_coral_track = null
+	_sync_tracks(scene.scene_file_path)
+
+
+func _on_raid_ended(id: int) -> void:
+	if not _active_raids.erase(id) or not _active_raids.is_empty():
+		return
+	var scene := get_tree().current_scene
+	if scene != null and _boss_music == BossMusic.EXPLORATION:
+		_start_coral_track()
+		_sync_tracks(scene.scene_file_path)
 
 
 func _sync_tracks(path: String) -> void:
@@ -126,7 +167,11 @@ func _sync_tracks(path: String) -> void:
 		ambience = CORAL_AMBIENCE
 		match _boss_music:
 			BossMusic.EXPLORATION:
-				music = _coral_track
+				if _active_raids.is_empty():
+					music = _coral_track
+				else:
+					music = RAID_MUSIC
+					music_gain = BOSS_GAIN
 			BossMusic.SILENCE:
 				music_fade_seconds = BOSS_SILENCE_FADE_SECONDS
 			BossMusic.PHASE_ONE:
@@ -152,7 +197,8 @@ func _sync_tracks(path: String) -> void:
 		music = TUTORIAL_MUSIC
 	_music_fade = _set_track(_music, music, music_gain, music_fade_seconds, _music_fade)
 	_ambience_fade = _set_track(_ambience, ambience, AMBIENCE_GAIN, FADE_SECONDS, _ambience_fade)
-	var gulls_enabled := path == COVE_SCENE or (_is_coral and _boss_music == BossMusic.EXPLORATION)
+	var exploring := _active_raids.is_empty() and _boss_music == BossMusic.EXPLORATION
+	var gulls_enabled := path == COVE_SCENE or (_is_coral and exploring)
 	if gulls_enabled == _gulls_enabled:
 		return
 	_gulls_enabled = gulls_enabled

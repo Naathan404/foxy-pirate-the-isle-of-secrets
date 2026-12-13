@@ -1,6 +1,8 @@
 class_name CoralPoisonMortar
 extends Node3D
 
+const VENOM_POOL_SOUND_DB := -13.0
+const VENOM_POOL_SOUND := preload("res://assets/audio/enemies/venom_pool.wav")
 const VFX := preload("res://gameplay/enemies/coral_skeleton/coral_skeleton_vfx.tscn")
 const POISON_CLOUD_SCRIPT := preload(
 	"res://gameplay/enemies/coral_skeleton/coral_poison_cloud.gd"
@@ -168,6 +170,9 @@ func _detonate() -> void:
 	if _detonated:
 		return
 	_detonated = true
+	get_node("/root/AudioManager").play_sfx_3d(
+		VENOM_POOL_SOUND, _target, VENOM_POOL_SOUND_DB, 1.0
+	)
 	global_position = _target
 	_deal_impact_damage()
 	var parent := get_parent()

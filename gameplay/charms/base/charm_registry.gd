@@ -10,11 +10,14 @@ signal charm_ownership_removed(charm_id: StringName)
 signal charm_equipped(charm_id: StringName, socket_id: int)
 signal charm_unequipped(charm_id: StringName, socket_id: int)
 
+const CHARM_AUDIO := preload("res://gameplay/charms/base/charm_audio.gd")
+
 @export var definitions: Array[CharmData] = []
 
 ## True while a save or rollback is put back, so listeners can tell it from a new find.
 var is_restoring := false
 
+var _sounds := CHARM_AUDIO.new()
 var _catalog: Dictionary[StringName, CharmData] = {}
 var _owned_ids: Dictionary[StringName, bool] = {}
 ## Owned Charms the player has not looked at yet, oldest first.
@@ -193,6 +196,7 @@ func _equip_charm_runtime(charm_id: StringName, socket_id: int, owner_actor: Nod
 	runtime.equipped = true
 	_equipped[socket_id] = runtime
 	effect.on_equipped()
+	_sounds.listen(runtime, owner_actor)
 	charm_equipped.emit(charm_id, socket_id)
 	return true
 

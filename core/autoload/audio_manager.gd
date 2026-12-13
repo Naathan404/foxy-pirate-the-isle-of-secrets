@@ -1,7 +1,10 @@
 extends Node
 ## Shared one-shot voices and scene soundscape.
 
-enum MenuCue { FOCUS, CONFIRM, BACK, ERROR }
+enum MenuCue {
+	FOCUS, CONFIRM, BACK, ERROR, QUEST_COMPLETE, SHOP_OPEN, SHOP_CLOSE,
+	WHEEL_OPEN, WHEEL_CLOSE, WHEEL_TICK, BAG_TAB, BAG_SELECT,
+}
 
 const SOUNDSCAPE := preload("res://core/autoload/scene_soundscape.gd")
 const BOSS_MUSIC := SOUNDSCAPE.BossMusic
@@ -10,8 +13,19 @@ const MENU_SOUNDS: Array[AudioStream] = [
 	preload("res://assets/audio/ui/menu_confirm.wav"),
 	preload("res://assets/audio/ui/menu_back.wav"),
 	preload("res://assets/audio/ui/menu_error.wav"),
+	preload("res://assets/audio/ui/quest_complete.wav"),
+	preload("res://assets/audio/ui/shop_open.wav"),
+	preload("res://assets/audio/ui/shop_close.wav"),
+	preload("res://assets/audio/ui/wheel_open.wav"),
+	preload("res://assets/audio/ui/wheel_close.wav"),
+	preload("res://assets/audio/ui/wheel_tick.wav"),
+	preload("res://assets/audio/ui/bag_tab.wav"),
+	preload("res://assets/audio/ui/bag_select.wav"),
 ]
-const MENU_VOLUME_DB: Array[float] = [-18.0, -13.0, -15.0, -11.0]
+const MENU_VOLUME_DB: Array[float] = [
+	-18.0, -13.0, -15.0, -11.0, -11.0, -13.0, -15.0,
+	-17.0, -19.0, -20.0, -14.0, -19.0,
+]
 const MENU_FOCUS_INTERVAL_MSEC := 85
 const COIN_PICKUP_SOUND := preload("res://assets/audio/foley/coin_pickup.wav")
 const COIN_PICKUP_VOLUME_DB := -10.0
@@ -158,6 +172,10 @@ func play_coin_pickup() -> void:
 	# One chest can send a whole group of coins to Foxy in the same physics tick.
 	_next_coin_pickup_msec = now + COIN_PICKUP_INTERVAL_MSEC
 	play_sfx(COIN_PICKUP_SOUND, COIN_PICKUP_VOLUME_DB, randf_range(0.96, 1.06))
+
+
+func play_bag_selection() -> void:
+	play_menu_cue(MenuCue.BAG_SELECT)
 
 
 func bind_menu_focus(button: BaseButton) -> void:

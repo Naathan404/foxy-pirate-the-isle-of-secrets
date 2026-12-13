@@ -221,7 +221,7 @@ func use_inventory_potion(potion: BuffPotion) -> bool:
 		return _reject(Feedback.EMPTY, potion)
 	buffs.apply(potion)
 	if is_inside_tree():
-		get_node("/root/AudioManager").play_sfx(DRINK_SOUND, DRINK_VOLUME_DB)
+		get_node("/root/AudioManager").play_ui(DRINK_SOUND, DRINK_VOLUME_DB)
 	feedback_requested.emit(Feedback.BUFF_USED, potion, Vector2.ZERO)
 	return true
 

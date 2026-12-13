@@ -11,8 +11,8 @@ const FLICKER_PRIMARY_STRENGTH := 0.08
 const FLICKER_SECONDARY_STRENGTH := 0.04
 const CRACKLE_NEAR_METERS := 3.0
 const CRACKLE_FAR_METERS := 12.0
-const EMBER_CRACKLE_GAIN := 0.046
-const FLAME_CRACKLE_GAIN := 0.26
+const EMBER_CRACKLE_GAIN := 0.28
+const FLAME_CRACKLE_GAIN := 0.52
 
 @export var rest_point: CampfireRestPoint
 @export_range(0.1, 2.0, 0.05, "suffix:s") var ignition_seconds := 0.65

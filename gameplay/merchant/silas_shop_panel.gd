@@ -20,7 +20,6 @@ const MIN_TRADE_QUANTITY := 1
 const PREVIOUS_TAB_ACTION := &"ui_page_up"
 const NEXT_TAB_ACTION := &"ui_page_down"
 const CANCEL_ACTION := &"ui_cancel"
-## Tab, the inventory key, also closes the shop.
 const INVENTORY_ACTION := &"inventory"
 const MSEC_PER_SECOND := 1000.0
 const SUCCESS_MARK := "✓ "
@@ -244,7 +243,7 @@ func close_shop() -> void:
 	if not visible or _is_closing:
 		return
 	_is_closing = true
-	_audio.play_menu_cue(_audio.MenuCue.BACK)
+	_audio.play_menu_cue(_audio.MenuCue.SHOP_CLOSE)
 	parcel_reveal.dismiss()
 	_motion.play_close(close_duration, _finish_close)
 
@@ -966,6 +965,7 @@ func _focus_default() -> void:
 
 
 func _play_open_feedback() -> void:
+	_audio.play_menu_cue(_audio.MenuCue.SHOP_OPEN)
 	_motion.play_open()
 	InventoryMenuFx.stagger_in([buy_tab, sell_tab, buyback_tab, parcel_tab])
 	InventoryMenuFx.stagger_in(_slot_uis)

@@ -484,6 +484,7 @@ base_energy = 0.9
 [node name="Stage" type="Node3D" parent="Siege" index="0" unique_id=1703414914 node_paths=PackedStringArray("activation_area", "spawner")]
 script = ExtResource("nst")
 stage_id = &"coral_valley_room_34_siege_cleared"
+intense_music = true
 activation_area = NodePath("EntryArea")
 spawner = NodePath("../Spawner")
 waves = Array[ExtResource("nw")]([SubResource("Siege_0"), SubResource("Siege_1"), SubResource("Siege_2")])

@@ -376,7 +376,7 @@ func _choose_skill() -> void:
 		BlubberbeardSkillData.Kind.VENOM_SPIT:
 			_play_sound(1.25)
 		BlubberbeardSkillData.Kind.THUNDER_RINGS:
-			feedback.emit_skill_cue(&"whirlwind_windup", global_position)
+			feedback.emit_skill_cue(&"thunder_charge", global_position)
 
 
 func _pick_skill_slot(phase: BossPhaseData) -> int:
@@ -691,6 +691,7 @@ func _hit_feedback(_amount: float) -> void:
 	# The blow that opens a cutscene must not start a counter or flinch inside it.
 	if dead or held:
 		return
+	feedback.emit_skill_cue(&"boss_hurt", global_position)
 	visual.flash_hit()
 	if state == State.STAGGERED:
 		return

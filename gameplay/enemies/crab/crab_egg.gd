@@ -3,6 +3,11 @@ extends Node3D
 
 signal hatched(crab: Crab)
 
+const EGG_VOLUME_DB := -16.0
+const LAY := preload("res://assets/audio/enemies/egg_lay.wav")
+const CRACK := preload("res://assets/audio/enemies/egg_crack.wav")
+const HATCH := preload("res://assets/audio/enemies/egg_hatch.wav")
+const LAND := preload("res://assets/audio/world/wood_hit.wav")
 const SMOKE_SCENE := preload("res://world/objects/destructible_smoke.tscn")
 const TRAIL_COLOR := Color(1.0, 0.43, 0.16, 0.9)
 const TRAIL_WIDTH_METERS := 0.18
@@ -26,6 +31,7 @@ var _source_assigned: bool = false
 var _marker: MeshInstance3D
 var _trail: LootTrail
 var _trail_lease: int = 0
+var _cracked := false
 var _launched: bool = false
 var _rest_scale: Vector3
 var _landing_tween: Tween
@@ -84,6 +90,7 @@ func _launch() -> void:
 		queue_free()
 		return
 	_launched = true
+	_play_egg(LAY)
 	sprite.show()
 	shadow.show()
 	var pool := LootTrailPool.for_scene(self)
@@ -115,6 +122,9 @@ func _physics_process(delta: float) -> void:
 		var progress := clampf(_incubation_elapsed / maxf(0.01, delay), 0.0, 1.0)
 		(_marker.material_override as ShaderMaterial).set_shader_parameter("progress", progress)
 		if warning > 0.0 and _incubation_elapsed >= delay - warning:
+			if not _cracked:
+				_cracked = true
+				_play_egg(CRACK)
 			var warning_progress := clampf(
 				(_incubation_elapsed - delay + warning) / warning, 0.0, 1.0
 			)
@@ -143,6 +153,7 @@ func _physics_process(delta: float) -> void:
 	shadow.scale = Vector3(0.8, 0.02, 0.45) * shadow_size
 	if t >= 1.0:
 		_landed = true
+		_play_egg(LAND)
 		_finish_trail()
 		sprite.rotation.z = 0.0
 		CrabBroodVfx.burst(get_parent(), _ground, 0.8)
@@ -177,6 +188,7 @@ func receive_damage(damage: DamageContext) -> float:
 	if _hp <= 0.0:
 		_hatched = true
 		hurtbox.enabled = false
+		_play_egg(CRACK)
 		CrabBroodVfx.burst(get_parent(), _ground, 1.1)
 		_spawn_smoke(global_position)
 		queue_free()
@@ -201,10 +213,17 @@ func _hatch() -> void:
 			if is_instance_valid(source_crab) and source_crab.has_target():
 				crab.set_target(source_crab.target)
 			crab.home_position = _ground
+			_play_egg(HATCH)
 			hatched.emit(crab)
 		CrabBroodVfx.burst(parent, _ground, 1.4)
 		_spawn_smoke(_ground + Vector3.UP * 0.2)
 	queue_free()
+
+
+func _play_egg(stream: AudioStream) -> void:
+	get_node("/root/AudioManager").play_sfx_3d(
+		stream, global_position, EGG_VOLUME_DB, randf_range(0.9, 1.12)
+	)
 
 
 func _spawn_smoke(position: Vector3) -> void:
