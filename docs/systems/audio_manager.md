@@ -82,6 +82,12 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
 - [Raid khó](raid_room.md) dùng `coral_siege.ogg` và tạm ngưng hải âu từ khi
   `RaidStage.started` phát đến khi stage cuối kết thúc. Khi hết giao tranh, phát
   bài khám phá kế tiếp. Nhạc và khoảng lặng của boss luôn được ưu tiên.
+- Nhạc chợ đen `silas_black_market.ogg` phát lặp ngay khi vào phòng có group
+  `silas_market_music` trên node gốc. Các phòng đang dùng là `room_07`,
+  `room_19`, `room_35` và `silas_tent` ở Hub. Nhạc tiếp tục khi nói chuyện
+  hoặc mở quầy. Trong phòng vẫn nghe sóng hoặc gió của vùng, còn tiếng hải âu
+  và bộ đếm khoảng nghỉ giữa các bài Coral Valley tạm dừng. Khi rời phòng,
+  game chuyển mượt về nhạc của nơi đến.
 - Đi giữa các phòng cùng khu vực giữ vị trí phát hoặc thời gian nghỉ còn lại.
   Khi đổi khu vực, các track
   chuyển âm lượng trong 0,85 giây. Nhạc và ambience tiếp tục khi mở inventory
@@ -157,6 +163,13 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
   theo sự kiện. Tải lại trạng thái rương hoặc cổng dùng đường phục hồi riêng.
 
 ## Nguồn asset
+
+### Nhạc chợ đen của Silas
+
+`silas_black_market.ogg` là bản phối không lời mới ở 96 BPM, sử dụng tiếng
+dây gảy, sáo hơi, tiếng dây trầm kéo và bộ gõ nhẹ. Các lớp âm được tổng hợp
+cho game và phần đuôi vang được nối vào đầu để phát lặp. File dùng Ogg Vorbis
+stereo 32 kHz.
 
 ### Bản phối Coral Valley
 
