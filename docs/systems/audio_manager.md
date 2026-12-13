@@ -19,8 +19,8 @@
   `stop_all_sfx()` trước khi đổi scene nếu muốn cắt toàn bộ.
 - Dùng `default_bus_layout.tres` với bốn bus `SFX`, `UI`, `Music` và `Ambience` gửi về `Master`.
   Godot tự nạp file bus mặc định này khi khởi động.
-- Tiếng phóng dao và trúng đòn dùng pool của manager. Node `ThrowVFX` giữ mức
-  âm lượng riêng cho hai cue.
+- Tiếng phóng dao và trúng đòn dùng pool của manager. Root `DaggerThrow` giữ
+  âm lượng của hai cue, còn `ThrowVFX` xử lý hiệu ứng hình ảnh.
 - Giữ phạm vi nghe 3D phù hợp camera Foxy: `unit_size = 32`, `max_distance = 80`.
 
 ## Cách sử dụng
@@ -55,8 +55,8 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
 
 ## Chỉnh âm lượng
 
-- Chỉnh từng tiếng ở tham số `volume_db`; dagger vẫn có `Throw Volume Db` và
-  `Hit Volume Db` trên node `ThrowVFX`.
+- Chỉnh từng tiếng ở tham số `volume_db`. Root `DaggerThrow` có
+  `Throw Volume Db` cho tiếng phóng và `Hit Volume Db` cho tiếng trúng mục tiêu.
 - Chỉnh cả nhóm ở Audio dock bằng các bus `Master`, `SFX`, `UI`, `Music` và `Ambience`.
 - `GameSettings` dùng 40% cho `Ambience` khi chưa có giá trị lưu hoặc khi khôi phục
   cài đặt âm thanh. Bốn bus còn lại mặc định 100%.
@@ -115,7 +115,10 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
   âm trúng của vũ khí. Meteor Staff có tiếng đá va riêng lúc thiên thạch chạm đất.
 - Kỹ năng ném dao găm phát tiếng lúc rời tay. Âm xoay phát lặp theo vị trí lưỡi
   dao và lên tông nhẹ khi quay về. Âm này dừng khi dao biến mất hoặc được bắt.
-  Tiếng bắt dao chỉ phát khi dao về tới Foxy. Va chạm vẫn do `ThrowVFX` phát.
+  Tiếng bắt dao chỉ phát khi dao về tới Foxy. Trúng quái hoặc bia tập và gây sát
+  thương ở lượt đi hay lượt về sẽ phát cue riêng ở −8 dB trước hệ số lực đánh.
+  Cue xác nhận trúng mục tiêu nghe rõ ở mọi khoảng cách ném và phát tối đa một lần
+  mỗi 75 ms cho mỗi dao. Tiếng dao chạm tường hoặc vật phá được phát tại vị trí va chạm.
 - Bước chân chạy theo quãng đường thực sự đi được trên sàn, cách nhau ít nhất
   0,22 giây. Mỗi bề mặt có ba biến thể và cao độ thay đổi theo từng bước
   (0,97–1,04 lần). Bước trên cát phát ở −17 dB, các mặt sàn khác ở −14 dB.
@@ -160,8 +163,8 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
   Lửa trại phát tiếng củi cháy ở gần Foxy. Khi chọn nghỉ hoặc nghỉ và lưu,
   lửa phát thêm tiếng củi nổ ngắn rồi cháy rõ hơn trong lúc nghỉ. Cả hai lớp
   âm dùng bus `Ambience` và tiếp tục khi game tạm dừng vì menu lửa trại.
-- Đòn cuối mở rương phát tiếng gỗ vỡ và bản lề. Tiếng nhặt đồ là một tiếng chạm
-  ngắn, nhấn nhẹ dải trung, với mức phát −11 dB. Trong phần thu thập nguyên liệu,
+- Đòn cuối mở rương phát tiếng gỗ vỡ và bản lề. Tiếng nhặt đồ có hai nốt ngắn,
+  sáng và được lọc bớt dải cao, với mức phát −11 dB. Trong phần thu thập nguyên liệu,
   Pico báo số lượng còn thiếu bằng chữ để tránh phát thêm tiếng chim cùng lúc.
   `AudioManager` chỉ phát tối đa một lần mỗi 100 ms
   khi nhiều món được nhận cùng lúc. Số lượng và thông báo nhặt đồ vẫn cập nhật
@@ -182,14 +185,17 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
 
 ### Tiếng nhặt đồ, lửa trại và dao găm xoay
 
-- `item_pickup.wav` được tổng hợp cho game từ một tiếng chạm tròn và lớp ma sát
-  ở dải trung thấp. Phần đầu tăng âm lượng từ từ để làm dịu tiếng chạm.
+- `item_pickup.wav` dùng `Item Pickup.mp3` của Joth, đã cắt ngắn, tăng tốc,
+  lọc bớt dải cao và cân âm lượng.
+  [7 Assorted Sound Effects (Menu, Level Up) · CC0](https://opengameart.org/content/7-assorted-sound-effects-menu-level-up)
 - `campfire_crackle.ogg` dùng bản thu củi cháy `fire.wav` của PagDev, đã biên tập
   điểm nối để phát lặp. [Fireplace Sound loop · CC0](https://opengameart.org/content/fireplace-sound-loop)
 - `campfire_kindling.wav` dùng một đoạn ngắn từ `fire-1.wav` của AntumDeluge.
   [Fire Crackling · CC0](https://opengameart.org/content/fire-crackling)
 - `dagger_skill.wav`, `dagger_spin.wav` và `dagger_catch.wav` được phối từ các lớp âm
   tổng hợp. `dagger_spin.wav` dùng loop Forward để phát đủ cả lượt đi và lượt về.
+- `dagger_throw_hit.wav` phối tiếng chém `dagger_contact.wav`, phần đầu của
+  `dagger_finisher_hit.wav` và một lớp va trầm ngắn.
 
 ### Nhạc chợ đen của Silas
 

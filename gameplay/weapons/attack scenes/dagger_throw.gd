@@ -5,7 +5,11 @@ const SPRITE_FEEDBACK: Script = preload("res://gameplay/weapons/dagger_sprite_fe
 const IMPACT_VFX: Script = preload("res://gameplay/weapons/dagger_impact_vfx.gd")
 const THROW_SOUND := preload("res://assets/audio/combat/dagger_skill.wav")
 const CATCH_SOUND := preload("res://assets/audio/combat/dagger_catch.wav")
+const TARGET_HIT_SOUND := preload("res://assets/audio/combat/dagger_throw_hit.wav")
+const SPATIAL_IMPACT_SOUND := preload("res://assets/audio/combat/dagger_finisher_hit.wav")
 const CATCH_VOLUME_DB := -14.0
+const SPATIAL_IMPACT_VOLUME_DB := -5.0
+const HIT_SOUND_INTERVAL_MSEC := 75
 const RETURN_SPIN_PITCH := 1.16
 const HIT_HOLD_SECONDS := 0.07
 const CATCH_SHAKE_PIXELS := 3.5
@@ -31,6 +35,7 @@ const CATCH_SHAKE_SECONDS := 0.1
 @export_range(0.0, 0.05, 0.001) var launch_hitstop: float = 0.022
 @export_range(0.0, 6.0, 0.1) var launch_shake: float = 1.8
 @export_range(-40.0, 0.0, 1.0) var throw_volume_db: float = -8.0
+@export_range(-40.0, 0.0, 1.0) var hit_volume_db: float = -8.0
 
 @export_group("Fire Trail")
 ## Lửa cam khi dao bay đi, đổi sang lửa xanh khi dao quay về (cùng màu với ThrowVFX).
@@ -55,6 +60,7 @@ var thrower: Node3D
 var age: float = 0.0
 var _fire_trail: ProjectileFireTrail
 var _spin_angle: float = 0.0
+var _next_hit_sound_msec: int = 0
 
 @onready var hit_area: HitBox = $HitBox
 @onready var _vfx: Node3D = $ThrowVFX
@@ -170,6 +176,7 @@ func _physics_process(delta: float) -> void:
 		if not hit.is_empty():
 			global_position = hit.position
 			_vfx.impact(global_position)
+			_play_spatial_impact(global_position)
 			_begin_return()
 			return
 		global_position = destination
@@ -224,6 +231,29 @@ func _on_hit_confirmed(damage: DamageContext, target: Node, applied_hp: float) -
 			)
 		_vfx.impact(at, direction, impact_scale)
 		_spawn_impact(at, direction, target, impact_scale)
+		if (
+			is_instance_valid(target)
+			and (not target is DestructibleProp or target.is_in_group(&"training_dummy"))
+		):
+			_play_target_hit(impact_scale)
+		else:
+			_play_spatial_impact(at, impact_scale)
+
+
+func _play_target_hit(impact_scale: float) -> void:
+	var now := Time.get_ticks_msec()
+	if now < _next_hit_sound_msec:
+		return
+	# Nearby enemies can all be hit in one pass. Play one cue for the cluster.
+	_next_hit_sound_msec = now + HIT_SOUND_INTERVAL_MSEC
+	# Keep the player's hit confirmation clear at the far end of the throw.
+	var level := hit_volume_db + linear_to_db(impact_scale)
+	_audio.play_sfx(TARGET_HIT_SOUND, level, randf_range(0.96, 1.035))
+
+
+func _play_spatial_impact(at: Vector3, impact_scale: float = 1.0) -> void:
+	var level := SPATIAL_IMPACT_VOLUME_DB + linear_to_db(impact_scale)
+	_audio.play_sfx_3d(SPATIAL_IMPACT_SOUND, at, level, randf_range(0.96, 1.035))
 
 
 func _spawn_impact(at: Vector3, direction: Vector3, target: Node, impact_scale: float) -> void:
