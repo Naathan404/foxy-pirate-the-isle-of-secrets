@@ -161,7 +161,7 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
   lửa phát thêm tiếng củi nổ ngắn rồi cháy rõ hơn trong lúc nghỉ. Cả hai lớp
   âm dùng bus `Ambience` và tiếp tục khi game tạm dừng vì menu lửa trại.
 - Đòn cuối mở rương phát tiếng gỗ vỡ và bản lề. Tiếng nhặt đồ là một tiếng chạm
-  trầm và ngắn với mức phát −18 dB. Trong phần thu thập nguyên liệu, Pico
+  ngắn, rõ ở dải trung thấp, với mức phát −12 dB. Trong phần thu thập nguyên liệu, Pico
   báo số lượng còn thiếu bằng chữ để tránh phát thêm tiếng chim cùng lúc.
   `AudioManager` chỉ phát tối đa một lần mỗi 100 ms
   khi nhiều món được nhận cùng lúc. Số lượng và thông báo nhặt đồ vẫn cập nhật
@@ -182,8 +182,8 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
 
 ### Tiếng nhặt đồ, lửa trại và dao găm xoay
 
-- `item_pickup.wav` được tổng hợp cho game từ một lớp âm trầm ngắn và tiếng ma
-  sát nhẹ ở dải thấp, với phần đầu tăng âm lượng từ từ.
+- `item_pickup.wav` được tổng hợp cho game từ một tiếng chạm tròn và lớp ma sát
+  ở dải trung thấp. Phần đầu tăng âm lượng từ từ để làm dịu tiếng chạm.
 - `campfire_crackle.ogg` dùng bản thu củi cháy `fire.wav` của PagDev, đã biên tập
   điểm nối để phát lặp. [Fireplace Sound loop · CC0](https://opengameart.org/content/fireplace-sound-loop)
 - `campfire_kindling.wav` dùng một đoạn ngắn từ `fire-1.wav` của AntumDeluge.
