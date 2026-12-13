@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://ivjuauo0q33u" path="res://gameplay/enemies/barrel/barrel_bullet.tscn" id="1_bullet"]
+[ext_resource type="Script" path="res://gameplay/enemies/barrel/volatile/volatile_barrel_bullet.gd" id="2_script"]
+[ext_resource type="Texture2D" path="res://assets/spine/enemies/Enemy_Barrel/powder/powder_shot.png" id="3_texture"]
+
+[sub_resource type="Gradient" id="Gradient_trail"]
+offsets = PackedFloat32Array(0, 0.3, 1)
+colors = PackedColorArray(1, 0.75, 0.25, 0.95, 0.95, 0.18, 0.08, 0.85, 0.45, 0.05, 0.03, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture_trail"]
+gradient = SubResource("Gradient_trail")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleMaterial_trail"]
+emission_shape = 1
+emission_sphere_radius = 0.12
+direction = Vector3(0, 0, 0)
+spread = 180.0
+initial_velocity_min = 0.1
+initial_velocity_max = 0.5
+gravity = Vector3(0, -6, 0)
+scale_min = 0.5
+scale_max = 1.2
+color_ramp = SubResource("GradientTexture_trail")
+
+[node name="VolatileBarrelBullet" instance=ExtResource("1_bullet")]
+script = ExtResource("2_script")
+
+[node name="Sprite3D" parent="." index="0"]
+texture = ExtResource("3_texture")
+
+[node name="Trail" parent="." index="3"]
+process_material = SubResource("ParticleMaterial_trail")

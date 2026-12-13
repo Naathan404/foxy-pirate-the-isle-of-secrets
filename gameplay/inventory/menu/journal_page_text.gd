@@ -110,7 +110,8 @@ func add_tip(parent: Control, title: String, body: String) -> void:
 func add_spoils(parent: Control, data: EnemyData) -> void:
 	var drops_item := data.drop_item != null and data.drop_chance > 0.0
 	var drops_gold := data.max_gold_amount > 0 and data.gold_drop_chance > 0.0
-	if not drops_item and not drops_gold:
+	var drops_bonus := data.bonus_drop_item != null and data.bonus_drop_chance > 0.0
+	if not drops_item and not drops_bonus and not drops_gold:
 		return
 	add_heading(parent, TEXT.text("GAME_TEXT_0765"))
 	if drops_item:
@@ -119,6 +120,16 @@ func add_spoils(parent: Control, data: EnemyData) -> void:
 			data.drop_item.icon,
 			"%s ×%d" % [TEXT.text(data.drop_item.display_name), data.drop_quantity],
 			data.drop_chance
+		)
+	if drops_bonus:
+		var count := str(data.bonus_drop_min)
+		if data.bonus_drop_max > data.bonus_drop_min:
+			count = "%d–%d" % [data.bonus_drop_min, data.bonus_drop_max]
+		_add_loot(
+			parent,
+			data.bonus_drop_item.icon,
+			"%s ×%s" % [TEXT.text(data.bonus_drop_item.display_name), count],
+			data.bonus_drop_chance
 		)
 	if drops_gold:
 		var amount := str(data.min_gold_amount)

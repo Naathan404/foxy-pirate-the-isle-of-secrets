@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/beach_coral_pipe_cyan.tscn" id="coral_pipe_cyan"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/stone.tscn" id="cover_stone"]
 [ext_resource type="PackedScene" uid="uid://rp5mbciko3vn" path="res://gameplay/enemies/barrel/barrel.tscn" id="enemy_barrel"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/barrel/volatile_barrel.tscn" id="enemy_volatile_barrel"]
 [ext_resource type="PackedScene" uid="uid://cc1ru3vys4du" path="res://gameplay/enemies/coral_skeleton/coral_skeleton.tscn" id="enemy_coral_skeleton"]
 [ext_resource type="PackedScene" uid="uid://bvsrg4nhhl11v" path="res://assets/spine/enemies/Enemy_Barrel/elite_barrel.tscn" id="enemy_elite_barrel"]
 [ext_resource type="PackedScene" path="res://gameplay/enemies/coral_skeleton/elite_coral_skeleton.tscn" id="enemy_elite_coral_skeleton"]
@@ -223,7 +224,7 @@ offset_meters = Vector2(-8, -9)
 
 [sub_resource type="Resource" id="RaidW2_2"]
 script = ExtResource("raid_spawn")
-scene = ExtResource("enemy_barrel")
+scene = ExtResource("enemy_volatile_barrel")
 anchor = 1
 offset_meters = Vector2(0, -10)
 delay_seconds = 0.3

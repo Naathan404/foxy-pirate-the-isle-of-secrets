@@ -13,6 +13,12 @@ enum Status { UNCHARTED, LOCKED, UNEXPLORED, EXPLORED }
 @export var map_texture: Texture2D
 ## Optional shared room icons. Scene-path hashing keeps each room's random choice stable.
 @export var room_textures: Array[Texture2D] = []
+## Scale shared room art to suit the biome's grid spacing; includes the hover footprint.
+@export_range(0.5, 3.0, 0.05) var room_art_scale: float = 2.2
+## Subtle hover growth keeps densely spaced room silhouettes apart.
+@export_range(1.0, 1.3, 0.01) var room_hover_scale: float = 1.14
+## Thin links let the painted room landmarks remain the focus in dense regions.
+@export_range(0.25, 1.5, 0.05) var room_pier_width_scale: float = 1.0
 ## Position on the world layer; the hub sits at (0, 0).
 @export var world_cell: Vector2i = Vector2i.ZERO
 @export var accent: Color = Color(0.77, 0.61, 0.53)

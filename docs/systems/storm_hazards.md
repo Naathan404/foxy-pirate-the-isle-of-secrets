@@ -90,7 +90,7 @@ màu nước và grade của từng vùng được chỉnh trực tiếp trong s
 
 Bè là `MovingPlatform` chế độ route, sprite `assets/sprites/objects/moving_platform.png`.
 
-- `29`: một bè, route 8 marker. Hai bến là marker 0 và 4; cần trên boong (`ADVANCE_ROUTE` 4)
+- `29`: một bè, route 2 marker đi thẳng. Hai bến là marker 0 và 1; cần trên boong (`ADVANCE_ROUTE` 1)
   chở qua bên kia, cần ở bến (`CALL_ROUTE_MARKER`) gọi bè về bến đó, từ chối nếu bè đang chạy
   hoặc đã ở đó.
 - `26`: hai bè `route_autoplay` lệch nửa vòng, không dừng ở bến. Lên/xuống khi bè trượt dọc mép

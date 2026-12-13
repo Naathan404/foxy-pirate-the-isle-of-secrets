@@ -69,7 +69,8 @@ func accept(quest: BoardQuest) -> bool:
 func record_enemy_defeated(entry: MonsterNote) -> void:
 	if active == null or active.gather_item != null:
 		return
-	if active.enemies.is_empty() or entry in active.enemies:
+	var base: MonsterNote = entry.counts_as if entry != null else null
+	if active.enemies.is_empty() or entry in active.enemies or base in active.enemies:
 		_advance(1)
 
 

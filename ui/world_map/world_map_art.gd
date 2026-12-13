@@ -39,6 +39,15 @@ const CROWN_SCALE := 0.56
 const DASH_PIXELS := 9.0
 const PLANK_SPACING_PIXELS := 9.0
 const CORNER_STEPS := 6
+const ROOM_FOG_TINT := Color(0.64, 0.71, 0.67, 0.36)
+const ROOM_FOG_SCALE := Vector2(1.0, 0.42)
+const ROOM_FOG_RADIUS_RATIO := 0.72
+const ROOM_FOG_LIFT_RATIO := 0.22
+const ROOM_FOG_DRIFT_RATIO := 0.06
+const ROOM_FOG_DRIFT_SPEED := 0.4
+const ROOM_FOG_PUFF_COUNT := 3
+const ROOM_FOG_PUFF_SPACING := 0.6
+const ROOM_FOG_PUFF_SWAY := 0.2
 
 static var _blob_cache: Dictionary[String, PackedVector2Array] = {}
 static var _soft_dot: GradientTexture2D
@@ -253,6 +262,26 @@ static func mist(
 		var breathe := 1.0 + sin(time * 0.9 + index * 1.9) * 0.12
 		var tone := MIST.darkened(0.25 + 0.08 * (index % 3))
 		glow(item, center + drift, radius * 0.82 * breathe, Color(tone, 0.34 * alpha))
+
+
+## Light foreground mist leaves the terrain readable and stays below room markers.
+static func room_fog(
+	item: CanvasItem, room: RoomMapData, center: Vector2, half: Vector2, alpha: float, time: float
+) -> void:
+	if not room.dense_fog:
+		return
+	var phase := float(room.cell.x + room.cell.y)
+	var drift := sin(time * ROOM_FOG_DRIFT_SPEED + phase) * half.x * ROOM_FOG_DRIFT_RATIO
+	var origin := center + Vector2(drift, -half.y * ROOM_FOG_LIFT_RATIO)
+	item.draw_set_transform(origin, 0.0, ROOM_FOG_SCALE)
+	var radius := minf(half.x, half.y) * ROOM_FOG_RADIUS_RATIO
+	for index in ROOM_FOG_PUFF_COUNT:
+		var offset := Vector2(
+			(index - 1) * radius * ROOM_FOG_PUFF_SPACING,
+			sin(phase + index) * radius * ROOM_FOG_PUFF_SWAY
+		)
+		glow(item, offset, radius, Color(ROOM_FOG_TINT, ROOM_FOG_TINT.a * alpha))
+	item.draw_set_transform(Vector2.ZERO)
 
 
 ## A rope-and-plank pier along an axis-aligned route, with its corners rounded off.
