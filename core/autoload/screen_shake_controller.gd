@@ -54,6 +54,7 @@ func _apply_shake(now: int) -> void:
 		var swing := float(now - _kick_started_usec) / 1000000.0 * kick_frequency * TAU
 		jitter = jitter * (1.0 - kick_share) + _kick * cos(swing) * kick_share
 	var displacement := jitter * _current_strength(now) * intensity_scale * _world_units_per_pixel()
+	displacement *= float(get_node("/root/GameSettings").camera_shake_scale)
 	# Chỉ đổi offset dựng hình; camera vẫn theo cha Foxy, HUD CanvasLayer không bị rung.
 	_camera.h_offset = _base_offset.x + displacement.x
 	_camera.v_offset = _base_offset.y + displacement.y
