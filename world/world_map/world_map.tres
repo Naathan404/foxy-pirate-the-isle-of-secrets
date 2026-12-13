@@ -27,6 +27,7 @@
 [sub_resource type="Resource" id="Resource_sv6s8"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/hub/map/castaway_cove.tscn"
+has_campfire = true
 display_size = Vector2(3.8, 2.8)
 display_name = "Castaway Cove"
 safe_room = true
@@ -77,6 +78,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_qj3ma"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_01.tscn"
+has_campfire = true
 cell = Vector2i(2, 0)
 display_name = "First Tide Shore"
 safe_after_flag = &"pico_valley_map_taught"
@@ -122,6 +124,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_2oa1e"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_05.tscn"
+has_campfire = true
 cell = Vector2i(10, 0)
 display_name = "Waystone Crossroads"
 safe_room = true
@@ -145,6 +148,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_5uukc"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_07.tscn"
+has_campfire = true
 cell = Vector2i(14, 0)
 display_name = "Last Shore Camp"
 marker = 1
@@ -364,6 +368,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="expedition_28"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_28.tscn"
+has_campfire = true
 cell = Vector2i(9, 3)
 display_name = "Thunderrod Redoubt"
 safe_after_flag = &"coral_valley_room_28_siege_cleared"
@@ -461,6 +466,7 @@ rooms = Array[ExtResource("2_imd3g")]([SubResource("Resource_2wtv7"), SubResourc
 [sub_resource type="Resource" id="Resource_sww1s"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/misty_swamp/map/room_00.tscn"
+has_campfire = true
 map_texture = ExtResource("art_misty_melaleuca")
 display_name = "Mistwood Landing"
 marker = 1
@@ -473,6 +479,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_reocb"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/misty_swamp/map/room_01.tscn"
+has_campfire = true
 map_texture = ExtResource("art_misty_mangrove")
 cell = Vector2i(-4, 0)
 display_name = "Old Mangrove Camp"
@@ -485,6 +492,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_10wl3"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/misty_swamp/map/room_02.tscn"
+has_campfire = true
 map_texture = ExtResource("art_misty_melaleuca")
 cell = Vector2i(-9, 0)
 display_name = "Last Root Camp"
@@ -497,6 +505,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_cng1y"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/misty_swamp/map/room_03.tscn"
+has_campfire = true
 map_texture = ExtResource("art_misty_root_arch")
 cell = Vector2i(-10, 2)
 display_name = "Swamp Heart Gate"
@@ -532,6 +541,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_7pcgm"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/misty_swamp/map/room_06.tscn"
+has_campfire = true
 map_texture = ExtResource("art_misty_ferns")
 cell = Vector2i(-5, 2)
 display_name = "Frog Witch's Tent"
@@ -632,6 +642,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_hrh3p"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/misty_swamp/map/room_15.tscn"
+has_campfire = true
 map_texture = ExtResource("art_misty_fallen_log")
 cell = Vector2i(-4, -2)
 display_name = "Broken Root Bridge"
@@ -856,6 +867,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_b5drf"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/misty_swamp/map/room_35.tscn"
+has_campfire = true
 map_texture = ExtResource("art_misty_lotus")
 cell = Vector2i(-6, -1)
 display_name = "Firefly Junction"
@@ -881,6 +893,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_lb7hh"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/misty_swamp/map/room_37.tscn"
+has_campfire = true
 map_texture = ExtResource("art_misty_mangrove")
 cell = Vector2i(-8, -2)
 display_name = "Elder Tree Junction"

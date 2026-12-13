@@ -6,6 +6,7 @@ const ROOM_SCRIPT := "res://world/biomes/base/base_room.gd"
 const TRIGGER_SCRIPT := "res://world/components/scene_change_trigger.gd"
 const BUILDING_SITE_SCRIPT := "res://gameplay/buildings/building_site.gd"
 const REST_POINT_SCRIPT := "res://gameplay/save/campfire_rest_point.gd"
+const SILAS_SCRIPT := "res://gameplay/npcs/silas/silas_npc.gd"
 const PLAYER_SCRIPT := "res://gameplay/player/player.gd"
 const DENSE_FOG_SCRIPT := "res://world/gimmick/fog/dense_fog_zone.gd"
 const DIRECTIONS := ["up", "right", "down", "left"]
@@ -67,7 +68,26 @@ static func get_room_role(scene_path: String) -> String:
 
 ## Whether a BaseRoom scene grants the safe-room rules (`BaseRoom.safe_room`).
 static func is_safe_room(scene_path: String) -> bool:
-	return bool(_room_properties(_read_nodes(scene_path)).get("safe_room", false))
+	return bool(get_room_features(scene_path)["safe_room"])
+
+
+## Read all chart features together so sync only traverses the packed scene once for them.
+static func get_room_features(scene_path: String) -> Dictionary:
+	var nodes := _read_nodes(scene_path)
+	var silas := _has_script(nodes, SILAS_SCRIPT)
+	return {
+		"safe_room": bool(_room_properties(nodes).get("safe_room", false)) or silas,
+		"has_campfire": _has_script(nodes, REST_POINT_SCRIPT),
+		"has_silas": silas,
+		"dense_fog": _has_script(nodes, DENSE_FOG_SCRIPT),
+	}
+
+
+static func _has_script(nodes: Dictionary, script_path: String) -> bool:
+	for properties: Dictionary in nodes.values():
+		if _uses_script(properties.get("script"), script_path):
+			return true
+	return false
 
 
 ## Read inherited fog nodes without constructing gameplay nodes.

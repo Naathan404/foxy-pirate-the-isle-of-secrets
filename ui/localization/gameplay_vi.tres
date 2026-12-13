@@ -95,7 +95,7 @@ messages = {
 [&"", &"CHARM_FLAWLESS_PROWESS_NAME"]: [&"Tuyệt Kỹ Hoàn Mỹ"],
 [&"", &"Flawless Prowess"]: [&"Tuyệt Kỹ Hoàn Mỹ"],
 [&"", &"CHARM_BERSERKER_UNLOCK"]: [&"Mở khóa bùa Cuồng Chiến."],
-[&"", &"CHARM_BERSERKER_DESCRIPTION"]: [&"Mỗi đòn đánh thường gây sát thương cộng 1 tầng, tối đa 5 tầng. Mỗi tầng tăng 5% tốc độ đánh. Lướt mất 2 tầng. Sau 4 giây không gây sát thương bằng đòn thường, mất 1 tầng rồi tiếp tục mất 1 tầng mỗi giây."],
+[&"", &"CHARM_BERSERKER_DESCRIPTION"]: [&"Đánh thường gây sát thương lên kẻ địch hoặc hình nộm cộng 1 tầng, tối đa 5 tầng. Mỗi tầng tăng 5% tốc độ đánh. Lướt mất 2 tầng. Sau 4 giây không có đòn đánh như vậy, mất 1 tầng rồi tiếp tục mất 1 tầng mỗi giây."],
 [&"", &"CHARM_BERSERKER_NAME"]: [&"Cuồng Chiến"],
 [&"", &"Berserker"]: [&"Cuồng Chiến"],
 [&"", &"CHARM_LAVA_SHIELD_UNLOCK"]: [&"Mở khóa bùa Khiên Dung Nham."],

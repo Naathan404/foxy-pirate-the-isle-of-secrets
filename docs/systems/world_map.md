@@ -208,8 +208,11 @@ Phòng (sương mù chiến tranh): bản đồ chỉ cho người chơi biết 
 vòng "đã biết" lan thêm một lớp. `WorldMapData.get_frontier_rooms(progress)` tính vòng này.
 Phòng hiện tại có vòng sonar và ghim Foxy.
 
-**Safe room** (phòng có `safe_room = true`, nơi có lửa trại) hiện huy hiệu ngọn lửa ở góc
-phòng khi đã thăm. Cờ này lấy từ scene khi Sync nên không cần
+**Safe room** cho phép gắn, tháo và đổi bùa trong cả phòng. Phòng có Silas cũng là
+safe room, kể cả khi không có lửa trại. `safe_room` mô tả quyền gameplay;
+`has_campfire` mô tả lửa trại thực tế. Chỉ phòng an toàn có lửa trại mới hiện huy
+hiệu ngọn lửa khi đã thăm; phòng có Silas nhưng không có lửa trại dùng riêng icon
+chợ đen. Các cờ và marker chợ đen của trường hợp này lấy từ scene khi Sync nên không cần
 chỉnh tay. Chú thích (Safe room, You are here, Explored, Unexplored) hiện ở góc dưới trái
 ở giữa đáy hải đồ của tầng phòng. Màu chỉnh trong Inspector của Canvas và material của `Sea`.
 
@@ -218,7 +221,10 @@ icon đồng xu đầu lâu lấy từ Buy của Shop qua `assets/ui/map/black_m
 cho Coral Valley `room_19` và Hub `silas_tent`, chỉ hiện sau khi phòng đã được khám phá.
 Chú thích tầng phòng có mục
 `Silas / Black market`. Hai scene có metadata `room_role = "NPCSilas"`, nên Sync nhận
-đúng ký hiệu khi tạo mới dữ liệu phòng và vẫn giữ marker đã chỉnh ở các lần Sync sau.
+đúng ký hiệu khi tạo mới dữ liệu phòng. Mỗi lần Sync kiểm tra Silas và lửa trại
+thực tế; phòng có Silas nhưng không có lửa trại luôn nhận marker chợ đen, kể cả
+khi dữ liệu cũ đã gán checkpoint. Phòng có cả Silas và lửa trại vẫn giữ ký hiệu
+checkpoint/lửa trại.
 
 Checkpoint và huy hiệu safe room dùng nét lửa có sẵn trong bộ Charm, qua
 `assets/ui/map/checkpoint_icon.tres`; không dùng hình thoi hoặc đĩa viền vàng.

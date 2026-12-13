@@ -559,8 +559,10 @@ func _draw_visited_room(
 		)
 
 
-## Whether the chart shows a campfire here: always safe, or safe since its flag was earned.
+## Actual rest points, including campfires earned through progression; safety alone is not a fire.
 func is_rest_room(room: RoomMapData) -> bool:
+	if not room.has_campfire:
+		return false
 	if room.safe_room:
 		return true
 	var session := get_node_or_null("/root/GameManager")

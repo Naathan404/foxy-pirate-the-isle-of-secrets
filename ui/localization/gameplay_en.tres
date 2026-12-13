@@ -95,7 +95,7 @@ messages = {
 [&"", &"CHARM_FLAWLESS_PROWESS_NAME"]: [&"Flawless Prowess"],
 [&"", &"Flawless Prowess"]: [&"Flawless Prowess"],
 [&"", &"CHARM_BERSERKER_UNLOCK"]: [&"Unlocks the Berserker charm."],
-[&"", &"CHARM_BERSERKER_DESCRIPTION"]: [&"Each damaging normal hit adds a stack, up to 5. Each stack gives 5% attack speed. Dashing removes 2 stacks. After 4 seconds without a damaging normal hit, lose 1 stack, then 1 each second."],
+[&"", &"CHARM_BERSERKER_DESCRIPTION"]: [&"Each normal hit that damages an enemy or training dummy adds a stack, up to 5. Each stack gives 5% attack speed. Dashing removes 2 stacks. After 4 seconds without another such hit, lose 1 stack, then 1 each second."],
 [&"", &"CHARM_BERSERKER_NAME"]: [&"Berserker"],
 [&"", &"Berserker"]: [&"Berserker"],
 [&"", &"CHARM_LAVA_SHIELD_UNLOCK"]: [&"Unlocks the Lava Shield charm."],
