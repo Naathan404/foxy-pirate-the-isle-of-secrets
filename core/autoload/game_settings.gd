@@ -39,7 +39,8 @@ const VSYNC_KEY := "vsync"
 const FRAME_LIMIT_KEY := "frame_limit"
 const MSAA_KEY := "msaa"
 const QUALITY_KEY := "quality"
-const BUSES: Array[StringName] = [&"Master", &"Music", &"SFX", &"UI", &"Ambience"]
+const AMBIENCE_BUS := &"Ambience"
+const BUSES: Array[StringName] = [&"Master", &"Music", &"SFX", &"UI", AMBIENCE_BUS]
 const ACTIONS := {
 	&"up": "Move up",
 	&"left": "Move left",
@@ -88,6 +89,7 @@ const DEFAULT_FRAME_LIMIT := 0
 const DEFAULT_MSAA := Viewport.MSAA_DISABLED
 const DEFAULT_QUALITY := Quality.HIGH
 const MAX_VOLUME_PERCENT := 100
+const DEFAULT_AMBIENCE_PERCENT := 40
 
 var show_fps: bool:
 	get:
@@ -188,7 +190,8 @@ func set_locale(locale: String) -> void:
 
 
 func get_volume(bus: StringName) -> int:
-	var percent := _read_int(AUDIO_SECTION, bus, MAX_VOLUME_PERCENT)
+	var default_percent := DEFAULT_AMBIENCE_PERCENT if bus == AMBIENCE_BUS else MAX_VOLUME_PERCENT
+	var percent := _read_int(AUDIO_SECTION, bus, default_percent)
 	return clampi(percent, 0, MAX_VOLUME_PERCENT)
 
 

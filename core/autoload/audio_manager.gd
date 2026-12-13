@@ -30,6 +30,9 @@ const MENU_FOCUS_INTERVAL_MSEC := 85
 const COIN_PICKUP_SOUND := preload("res://assets/audio/foley/coin_pickup.wav")
 const COIN_PICKUP_VOLUME_DB := -10.0
 const COIN_PICKUP_INTERVAL_MSEC := 160
+const ITEM_PICKUP_SOUND := preload("res://assets/audio/foley/item_pickup.wav")
+const ITEM_PICKUP_VOLUME_DB := -12.0
+const ITEM_PICKUP_INTERVAL_MSEC := 100
 const DIALOGUE_VOLUME_DB := -15.0
 const PICO_VOLUME_DB := -16.0
 const PICO_INTERVAL_MSEC := 650
@@ -65,6 +68,7 @@ var _next_ui: int = 0
 var _soundscape := SOUNDSCAPE.new()
 var _next_focus_sound_msec: int = 0
 var _next_coin_pickup_msec: int = 0
+var _next_item_pickup_msec: int = 0
 var _speech := AudioStreamPlayer.new()
 var _speech_owner: Node
 var _last_speech_take: AudioStream
@@ -153,6 +157,7 @@ func stop_all_sfx() -> void:
 	_next_spatial = 0
 	_next_ui = 0
 	_next_coin_pickup_msec = 0
+	_next_item_pickup_msec = 0
 	_clear_dialogue_cue()
 
 
@@ -172,6 +177,15 @@ func play_coin_pickup() -> void:
 	# One chest can send a whole group of coins to Foxy in the same physics tick.
 	_next_coin_pickup_msec = now + COIN_PICKUP_INTERVAL_MSEC
 	play_sfx(COIN_PICKUP_SOUND, COIN_PICKUP_VOLUME_DB, randf_range(0.96, 1.06))
+
+
+func play_item_pickup() -> void:
+	var now := Time.get_ticks_msec()
+	if get_tree().paused or now < _next_item_pickup_msec:
+		return
+	# Several material drops can reach Foxy together. Keep the cue from stacking.
+	_next_item_pickup_msec = now + ITEM_PICKUP_INTERVAL_MSEC
+	play_sfx(ITEM_PICKUP_SOUND, ITEM_PICKUP_VOLUME_DB, randf_range(0.96, 1.04))
 
 
 func play_bag_selection() -> void:

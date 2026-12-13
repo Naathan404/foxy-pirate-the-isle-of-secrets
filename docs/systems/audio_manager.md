@@ -57,6 +57,8 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
 - Chỉnh từng tiếng ở tham số `volume_db`; dagger vẫn có `Throw Volume Db` và
   `Hit Volume Db` trên node `ThrowVFX`.
 - Chỉnh cả nhóm ở Audio dock bằng các bus `Master`, `SFX`, `UI`, `Music` và `Ambience`.
+- `GameSettings` dùng 40% cho `Ambience` khi chưa có giá trị lưu hoặc khi khôi phục
+  cài đặt âm thanh. Bốn bus còn lại mặc định 100%.
 - Bus `SFX` có gain +2,5 dB. Master giới hạn đỉnh ở −1 dB khi nhiều tiếng
   phát cùng lúc. Nhạc khám phá dùng hệ số 0,13; nhạc boss có mức riêng.
 - Chỉnh số slot / phạm vi 3D bằng các export ở `audio_manager.gd`; thay số lượng
@@ -110,6 +112,9 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
 - Dagger có cue riêng cho chém thường và đòn kết combo. Harpoon có âm đâm và
   âm trúng riêng. Đòn vào vật thể dùng cue của vật liệu, còn bia tập phát thêm
   âm trúng của vũ khí. Meteor Staff có tiếng đá va riêng lúc thiên thạch chạm đất.
+- Kỹ năng ném dao găm phát tiếng lúc rời tay. Âm xoay phát lặp theo vị trí lưỡi
+  dao và lên tông nhẹ khi quay về. Âm này dừng khi dao biến mất hoặc được bắt.
+  Tiếng bắt dao chỉ phát khi dao về tới Foxy. Va chạm vẫn do `ThrowVFX` phát.
 - Bước chân chạy theo quãng đường thực sự đi được trên sàn, cách nhau ít nhất
   0,22 giây và dùng ba biến thể mỗi bề mặt. Âm bùn và nước theo trạng thái của
   Foxy. `HubTerrain` cung cấp vùng cỏ và đá. Với sàn có một vật liệu, gán group
@@ -149,9 +154,11 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
 - `GameManager` phát cue rời cảnh với fade-out và cue đến cảnh với fade-in.
   Campfire phát tiếng than và lửa ở gần Foxy, tăng theo cường độ hình ảnh,
   cùng cue riêng khi hoàn thành nghỉ.
-- Đòn cuối mở rương phát tiếng gỗ vỡ và bản lề. Cue nhặt đồ phát khi thực sự
-  nhận được ít nhất một vật phẩm. Các đồng xu nhận liên tiếp dùng chung giới hạn
-  160 ms. Bùa và bản vẽ có hoạt cảnh nhận đồ vẫn dùng âm riêng của hoạt cảnh.
+- Đòn cuối mở rương phát tiếng gỗ vỡ và bản lề. Tiếng nhặt đồ là tiếng vải sột
+  soạt và một tiếng chạm nhẹ. `AudioManager` chỉ phát tối đa một lần mỗi 100 ms
+  khi nhiều món được nhận cùng lúc. Số lượng và thông báo nhặt đồ vẫn cập nhật
+  theo từng món nhận thành công. Đồng xu có cue riêng với giới hạn 160 ms. Bùa
+  và bản vẽ có hoạt cảnh nhận đồ vẫn dùng âm riêng của hoạt cảnh.
 - Silas, Tortuga và Croak dùng chung âm mở và đóng cửa hàng. Silas phát hai
   cue riêng sau khi mua hoặc bán thành công. Tiếng búa nền của Tortuga theo
   nhịp hoạt ảnh và vị trí lò. Trong cửa hàng, chế tạo xong có ba nhát búa,
@@ -163,6 +170,12 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
   theo sự kiện. Tải lại trạng thái rương hoặc cổng dùng đường phục hồi riêng.
 
 ## Nguồn asset
+
+### Tiếng nhặt đồ và dao găm xoay
+
+`item_pickup.wav`, `dagger_skill.wav`, `dagger_spin.wav` và `dagger_catch.wav`
+được phối từ các lớp âm tổng hợp cho game. `dagger_spin.wav` dùng loop Forward
+khi import để phát đủ cả lượt đi và lượt về.
 
 ### Nhạc chợ đen của Silas
 
