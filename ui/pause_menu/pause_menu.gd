@@ -47,6 +47,9 @@ var _tween: Tween
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_window().focus_exited.connect(_pause_on_focus_loss)
+	get_window().focus_entered.connect(set_process.bind(false))
+	set_process(false)
 	_root.hide()
 	_resume_button.pressed.connect(_request_close)
 	_settings_button.pressed.connect(_open_settings)
@@ -72,6 +75,36 @@ func _ready() -> void:
 		InventoryHoverFeedback.attach(button, null, button_lift)
 		_audio.bind_menu_focus(button)
 	get_node("/root/GameManager").scene_transition_finished.connect(_on_transition_finished)
+
+
+func _notification(what: int) -> void:
+	if not is_node_ready():
+		return
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
+		_pause_on_focus_loss()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		set_process(false)
+
+
+func _pause_on_focus_loss() -> void:
+	# Try immediately before a background browser tab stops receiving frames.
+	set_process(true)
+	_try_auto_pause()
+
+
+func _process(_delta: float) -> void:
+	# A transition or closing panel may still own the pause when focus is lost.
+	_try_auto_pause()
+
+
+func _try_auto_pause() -> void:
+	if _phase != Phase.CLOSED or get_tree().paused:
+		return
+	var player := get_parent() as Player
+	if player != null and is_instance_valid(player.potion_selector):
+		player.potion_selector.cancel_selection()
+	if _open():
+		set_process(false)
 
 
 # Unhandled on purpose: shops, the forge, the inventory and the potion wheel consume Escape

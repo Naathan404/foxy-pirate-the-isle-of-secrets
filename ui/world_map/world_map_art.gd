@@ -21,6 +21,9 @@ const SNOW := Color(0.92, 0.96, 1.0)
 const SWAMP_GLOW := Color(0.72, 0.9, 0.4)
 const MIST := Color(0.62, 0.66, 0.74)
 
+const FLAG_RED := Color("e34238")
+const FLAG_HEIGHT_PIXELS := 28.0
+const FLAG_POSITION := Vector2(0.16, 0.43)
 const BLOB_POINTS := 40
 const MIN_POLYGON_PIXELS := 1.6
 const SCENERY_SPOTS := 5
@@ -337,6 +340,24 @@ static func rounded(route: PackedVector2Array, corner: float) -> PackedVector2Ar
 			path.append(from.lerp(here, t).lerp(here.lerp(to, t), t))
 	path.append(route[route.size() - 1])
 	return path
+
+
+## A forked pennant on the west rim leaves the centre free for quest and rest icons.
+static func room_flag(item: CanvasItem, rect: Rect2, alpha: float) -> void:
+	var foot := rect.position + rect.size * FLAG_POSITION
+	var top := foot + Vector2.UP * FLAG_HEIGHT_PIXELS
+	var ink := Color(INK, alpha)
+	item.draw_line(foot, top, ink, 5.0, true)
+	item.draw_line(foot, top, Color(PARCHMENT, alpha), 2.0, true)
+	var pennant := PackedVector2Array([
+		top, top + Vector2(21, 2), top + Vector2(15, 8), top + Vector2(21, 15),
+		top + Vector2(0, 13),
+	])
+	item.draw_colored_polygon(pennant, Color(FLAG_RED, alpha))
+	pennant.append(top)
+	item.draw_polyline(pennant, ink, 2.0, true)
+	item.draw_circle(top + Vector2(7, 7), 2.5, Color(PARCHMENT, alpha), true, -1, true)
+	item.draw_circle(top, 3.0, Color(CORAL_GOLD, alpha), true, -1, true)
 
 
 ## Foxy's portrait on a bobbing pin whose tip rests at `tip`.

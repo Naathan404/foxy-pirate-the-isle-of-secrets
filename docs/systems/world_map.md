@@ -26,16 +26,24 @@ thập; chọn một biome đã mở để zoom vào lưới phòng của nó.
 | Phím | Tầng thế giới | Tầng biome |
 | --- | --- | --- |
 | Mũi tên / rê chuột | Chọn biome | — |
-| Enter / click | Zoom vào biome | — |
+| Enter / click | Zoom vào biome | Bấm chuột trái vào phòng để ghim hoặc bỏ ghim |
 | Esc / chuột phải | Đóng bản đồ | Quay lại tầng thế giới |
 | M | Đóng bản đồ | Đóng bản đồ |
 | Lăn chuột / kéo chuột | — | Zoom tại con trỏ (1x–4x) / kéo để di chuyển |
+
+Có thể ghim nhiều phòng. Cờ đỏ hiện ở mép phòng đã thăm hoặc phòng liền kề
+đang hiện trong sương. Bấm và thả trên cùng phòng để đổi trạng thái. Kéo từ 6 px,
+cuộn, dùng chuột giữa hoặc chọn trụ dịch chuyển không đổi ghim. Mất focus hủy lần
+kéo đang dở. `world_map_view.gd` quản lý thao tác bấm, kéo và thu phóng.
+
+`MapProgress` lưu ghim theo đường dẫn scene trong `world.pinned_rooms` khi lưu game.
+Save cũ mặc định không có ghim. Ghim không mở phòng, trụ hay nhiệm vụ.
 
 Thanh hướng dẫn dưới bản đồ dùng icon phím và chuột cùng bộ màu kem/đỏ với Inventory.
 `ui/world_map/world_map_hints.gd` đổi nhóm icon theo tầng thế giới hoặc biome; các nhóm
 tự xuống hàng khi thiếu chiều rộng. Icon giữ cao 38 px, nhãn hành động 22 px. Các hình
 mới gồm cụm phím mũi tên, Esc, con lăn và chuột trái kèm mũi tên kéo; M, Enter và hai
-nút chuột tái sử dụng art hiện có. Cách điều khiển không thay đổi.
+nút chuột tái sử dụng art hiện có.
 
 ## Thêm biome hoặc phòng mới
 

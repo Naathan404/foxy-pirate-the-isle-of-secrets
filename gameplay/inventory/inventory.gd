@@ -3,6 +3,7 @@ extends Node
 
 ## UI có thể lắng nghe signal này để cập nhật sau khi túi thay đổi
 signal changed
+signal item_depleted(item_id: StringName)
 signal item_picked_up(item: BaseItem, quantity: int)
 ## A world pickup could not enter the bag: it is full, or the potion carry limit is reached.
 signal pickup_refused(item: BaseItem, at_potion_limit: bool)
@@ -138,7 +139,7 @@ func remove_item(item_id: StringName, amount: int) -> int:
 
 	var removed_total: int = amount - remaining
 	if removed_total > 0:
-		changed.emit()
+		_notify_removal(item_id)
 	return removed_total
 
 
@@ -252,12 +253,19 @@ func remove_from_slot(index: int, amount: int) -> int:
 	if slot == null or amount <= 0 or slot.is_empty():
 		return 0
 
+	var item_id := slot.item.item_id
 	var removed: int = mini(amount, slot.quantity)
 	slot.quantity -= removed
 	if slot.quantity == 0:
 		slot.item = null
-	changed.emit()
+	_notify_removal(item_id)
 	return removed
+
+
+func _notify_removal(item_id: StringName) -> void:
+	if not has_item(item_id):
+		item_depleted.emit(item_id)
+	changed.emit()
 
 
 ## Kéo thả trong cùng túi: chuyển ô, cộng dồn hoặc đổi chỗ hai loại khác nhau.

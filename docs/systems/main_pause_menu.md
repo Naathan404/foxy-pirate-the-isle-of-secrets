@@ -214,18 +214,30 @@ lan từ giữa). Đóng chạy ngược lại: mực thu về trái, trang trư
 - Menu, tween và input chạy khi pause (`PROCESS_MODE_ALWAYS`, tween bỏ qua time scale).
   `_exit_tree` khôi phục chuột và không tự bỏ pause khi GameManager đang transition.
 
+Khi cửa sổ hoặc ứng dụng mất focus (Alt+Tab, chuyển tab web), PauseMenu đóng
+vòng thuốc rồi thử mở menu tạm dừng qua GameManager. Nếu đang chuyển cảnh hoặc
+có UI giữ pause, menu không giành quyền điều khiển. Trong lúc cửa sổ còn ở nền,
+menu thử lại khi người chơi có thể điều khiển Foxy. Trở lại cửa sổ không tự
+tiếp tục trận đấu. Nhấn Tiếp tục hoặc Esc để chơi tiếp.
+
 ## Game Settings
 
 Hai menu mở `ui/settings/settings_menu.tscn`. Trang dùng theme Inventory, hiệu ứng
 mực lan, nét khắc la bàn và hạt lóe sáng. Tab, các tùy chọn và nút Back hỗ trợ
 điều hướng bàn phím. Restore defaults đặt lại tab hiện tại.
 
+- **Chung / General → Độ rung camera / Camera shake** có các mức tắt, 25%, 50%, 75% và
+  100% (mặc định). Tùy chọn áp dụng ngay và lưu chung cho mọi chuyến đi.
 - **Audio** điều chỉnh trực tiếp năm bus Master, Music, SFX, UI và Ambience.
 - **Graphics** chỉnh fullscreen, VSync, giới hạn FPS và MSAA 3D. Trên Web,
   chế độ cửa sổ và VSync do trình duyệt quản lý.
 - **Controls** bấm vào binding rồi nhấn phím mới. Hai thao tác tấn công cũng nhận
   nút chuột. Escape hủy khi đang nhận phím. Các phím điều hướng menu được giữ riêng.
   Binding trùng bị từ chối, riêng Space mặc định có thể dùng cho cả Interact và Charm slot 3.
+  Mất focus khi đang chờ phím sẽ hủy lần gán đó. Để đổi chỗ hai nút, gán một
+  thao tác sang phím trống trước. Chuột phải trên vòng thuốc vẫn chọn bình phụ,
+  kể cả sau khi đổi phím. Cú bấm này chặn đúng hành động đang gán cho chuột phải
+  đến khi nhả, kể cả khi bấm và nhả trong cùng khung hình.
   Hướng dẫn Pico dùng các tag `[action=...]` để hiển thị binding hiện tại.
 
 Autoload `GameSettings` đọc `user://game_settings.cfg` khi khởi động, áp dụng

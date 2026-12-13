@@ -254,6 +254,7 @@ func _update_presentation() -> void:
 		shake = impact_shake_units * (1.0 - smoothstep(0.0, impact_seconds, _elapsed))
 	elif _stamp_since() >= 0.0 and _stamp_since() < STAMP_SHAKE_SECONDS:
 		shake = stamp_shake_units * (1.0 - _stamp_since() / STAMP_SHAKE_SECONDS)
+	shake *= float(get_node("/root/GameSettings").camera_shake_scale)
 	_camera.h_offset = _base_offsets.x + sin(_clock * SHAKE_FREQUENCY.x) * shake
 	_camera.v_offset = _base_offsets.y + cos(_clock * SHAKE_FREQUENCY.y) * shake
 	if _music_index >= 0:

@@ -507,9 +507,13 @@ func _read_input() -> void:
 		return
 	if dead or is_instance_valid(_casting_charm):
 		return
-	attack_held = is_action_allowed(attack_action) and Input.is_action_pressed(attack_action)
-	var secondary_blocked: bool = (
-		is_instance_valid(potion_selector) and potion_selector.blocks_secondary_attack()
+	var has_selector := is_instance_valid(potion_selector)
+	var attack_blocked := has_selector and potion_selector.blocks_attack(attack_action)
+	var secondary_blocked := has_selector and potion_selector.blocks_attack(secondary_attack_action)
+	attack_held = (
+		not attack_blocked
+		and is_action_allowed(attack_action)
+		and Input.is_action_pressed(attack_action)
 	)
 	secondary_attack_held = (
 		not secondary_blocked
@@ -547,7 +551,11 @@ func _read_input() -> void:
 		move_direction = move_direction.normalized()
 	if InputMap.has_action(dash_action) and Input.is_action_just_pressed(dash_action):
 		request_dash()
-	if InputMap.has_action(attack_action) and Input.is_action_just_pressed(attack_action):
+	if (
+		not attack_blocked
+		and InputMap.has_action(attack_action)
+		and Input.is_action_just_pressed(attack_action)
+	):
 		request_attack()
 	elif (
 		not secondary_blocked

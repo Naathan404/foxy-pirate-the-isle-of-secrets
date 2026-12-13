@@ -6,7 +6,7 @@
 [ext_resource type="Shader" uid="uid://bml4o602pp17d" path="res://gameplay/inventory/menu/ink_reveal.gdshader" id="4_ink"]
 [ext_resource type="Texture2D" uid="uid://iw5vikqbjhpl" path="res://ui/ink_noise.tres" id="5_noise"]
 [ext_resource type="Script" uid="uid://7p4m5hvwpkim" path="res://ui/world_map/world_map_canvas.gd" id="6_canvas"]
-[ext_resource type="Resource" uid="uid://d23iqcjrpfnhs" path="res://world/world_map/world_map.tres" id="7_data"]
+[ext_resource type="Resource" uid="uid://duwd6gh706c73" path="res://world/world_map/world_map.tres" id="7_data"]
 [ext_resource type="Script" uid="uid://bnh44pgtqof1" path="res://ui/world_map/world_map_hints.gd" id="8_hints"]
 [ext_resource type="Shader" uid="uid://lwavdwqe3nux" path="res://ui/world_map/world_map_sea.gdshader" id="9_sea"]
 [ext_resource type="Texture2D" uid="uid://crd5u85c2f7p0" path="res://assets/ui/HUD_Fox/Inventory/Inventory_ButtonSelected.png" id="10_ribbon"]
