@@ -12,7 +12,8 @@
 - Cue thoại Dialogic có một player riêng trên bus `UI`. Câu mới thay cue cũ.
   UI riêng của Pico phát tiếng theo số chữ vừa hiện, dừng ngay khi bỏ qua dòng.
   Khi Pico nói, tiếng chim phát ở đầu câu cùng tiếng gõ chữ. Nhắc nhanh của Pico
-  phát tiếng chim cách nhau ít nhất 650 ms.
+  phát tiếng chim cách nhau ít nhất 650 ms. Tiếng gõ chữ của khung thoại Pirate
+  Dialogue và UI hướng dẫn Pico đều ở −8 dB.
 - Audio thuộc autoload, nên có thể phát hết dù item, projectile hoặc VFX gọi nó
   đã bị xóa. SFX đang phát cũng có thể kéo dài sang scene kế tiếp; gọi
   `stop_all_sfx()` trước khi đổi scene nếu muốn cắt toàn bộ.
@@ -154,10 +155,11 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
   san hô hoặc vỏ sò, cây lá, dừa và kim loại. Dừa dùng `PALM` để tách tiếng đổ
   khỏi tiếng vỡ thùng gỗ. Đòn kết liễu vật thể phát cue vỡ.
 - `GameManager` phát cue rời cảnh với fade-out và cue đến cảnh với fade-in.
-  Campfire phát tiếng than và lửa ở gần Foxy, tăng theo cường độ hình ảnh,
-  cùng cue riêng khi hoàn thành nghỉ.
-- Đòn cuối mở rương phát tiếng gỗ vỡ và bản lề. Tiếng nhặt đồ là tiếng vải sột
-  soạt và một tiếng chạm nhẹ. `AudioManager` chỉ phát tối đa một lần mỗi 100 ms
+  Lửa trại phát tiếng củi cháy ở gần Foxy. Khi chọn nghỉ hoặc nghỉ và lưu,
+  lửa phát thêm tiếng củi nổ ngắn rồi cháy rõ hơn trong lúc nghỉ. Cả hai lớp
+  âm dùng bus `Ambience` và tiếp tục khi game tạm dừng vì menu lửa trại.
+- Đòn cuối mở rương phát tiếng gỗ vỡ và bản lề. Tiếng nhặt đồ là một tiếng pop
+  ngắn, nhẹ. `AudioManager` chỉ phát tối đa một lần mỗi 100 ms
   khi nhiều món được nhận cùng lúc. Số lượng và thông báo nhặt đồ vẫn cập nhật
   theo từng món nhận thành công. Đồng xu có cue riêng với giới hạn 160 ms. Bùa
   và bản vẽ có hoạt cảnh nhận đồ vẫn dùng âm riêng của hoạt cảnh.
@@ -173,11 +175,16 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
 
 ## Nguồn asset
 
-### Tiếng nhặt đồ và dao găm xoay
+### Tiếng nhặt đồ, lửa trại và dao găm xoay
 
-`item_pickup.wav`, `dagger_skill.wav`, `dagger_spin.wav` và `dagger_catch.wav`
-được phối từ các lớp âm tổng hợp cho game. `dagger_spin.wav` dùng loop Forward
-khi import để phát đủ cả lượt đi và lượt về.
+- `item_pickup.wav` dùng mẫu `p_2.ogg` của trezegames, đã lọc dải cao và chỉnh âm
+  lượng. [Pop effect sounds · CC0](https://opengameart.org/content/pop-effect-sounds)
+- `campfire_crackle.ogg` dùng bản thu củi cháy `fire.wav` của PagDev, đã biên tập
+  điểm nối để phát lặp. [Fireplace Sound loop · CC0](https://opengameart.org/content/fireplace-sound-loop)
+- `campfire_kindling.wav` dùng một đoạn ngắn từ `fire-1.wav` của AntumDeluge.
+  [Fire Crackling · CC0](https://opengameart.org/content/fire-crackling)
+- `dagger_skill.wav`, `dagger_spin.wav` và `dagger_catch.wav` được phối từ các lớp âm
+  tổng hợp. `dagger_spin.wav` dùng loop Forward để phát đủ cả lượt đi và lượt về.
 
 ### Nhạc chợ đen của Silas
 

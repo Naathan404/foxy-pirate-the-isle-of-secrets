@@ -9,7 +9,7 @@ const SOUNDS: Array[AudioStream] = [
 	preload("res://addons/dialogic/Example Assets/sound-effects/typing4.wav"),
 	preload("res://addons/dialogic/Example Assets/sound-effects/typing5.wav"),
 ]
-const VOLUME_DB := -10.0
+const VOLUME_DB := -8.0
 const SILENT_CHARACTERS := " .,!?\n"
 
 ## Spoken characters between two blips; Pico types slower than Dialogic restarts its sound.
