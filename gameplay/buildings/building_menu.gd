@@ -58,7 +58,7 @@ func present(
 ) -> void:
 	var restored := building.is_restored(session)
 	_building = building
-	_title.text = TEXT.text(building.title)
+	_title.text = TEXT.text(building.display_name())
 	_benefit.text = TEXT.text(building.benefit)
 	var preview := AtlasTexture.new()
 	preview.atlas = artwork

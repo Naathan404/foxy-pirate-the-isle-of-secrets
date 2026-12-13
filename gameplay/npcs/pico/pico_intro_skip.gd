@@ -16,6 +16,7 @@ const FLAGS: Array[StringName] = [
 	&"pico_grove_taught",
 	COMPLETED,
 	&"built.water_pillar",
+	&"built.hub_waystone",
 ]
 
 var _manager: Node

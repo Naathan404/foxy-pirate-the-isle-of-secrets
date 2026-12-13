@@ -5,6 +5,7 @@ extends Resource
 const FORGE_FLAG := &"built.forge"
 const MERCHANT_FLAG := &"built.merchant_tent"
 const CROAK_HUT_FLAG := &"built.croak_hut"
+const WAYSTONE_NAME := "Waystone"
 const RESTORED_PRICE_RATIO := 0.9
 ## The four pillars that open a region. Only the three in `map_chain` get dearer with each one.
 const WATER_PILLAR_PATH := "res://data/buildings/water_pillar.tres"
@@ -33,6 +34,11 @@ const CHAIN_GOLD: Array[int] = [50, 75, 100]
 ## The first region opened after Coral Valley: it is always priced as the first, and the other
 ## pillars are always priced as if it were already open.
 @export var opens_first := false
+
+
+## Every waystone reads the same beside Foxy; its `title` names the place on the travel map.
+func display_name() -> String:
+	return title if travel_scene.is_empty() else WAYSTONE_NAME
 
 
 static func discounted_price(amount: int) -> int:

@@ -16,8 +16,15 @@ func on_equipped() -> void:
 	runtime.counter = 0
 
 
-func on_damage_dealt(damage: DamageContext, _target: Node, applied_hp: float) -> void:
-	if damage == null or damage.source != actor or not damage.is_normal_attack() or applied_hp <= 0:
+func on_damage_dealt(damage: DamageContext, target: Node, applied_hp: float) -> void:
+	if (
+		damage == null
+		or damage.source != actor
+		or not damage.is_normal_attack()
+		or applied_hp <= 0
+		or not is_instance_valid(target)
+		or not (target is EnemyBase or target is BossBase or target is TrainingDummy)
+	):
 		return
 	runtime.counter = mini(runtime.counter + 1, definition.get_param_int(&"max_stacks"))
 	_decay_remaining = definition.get_param_float(&"decay_interval_seconds")

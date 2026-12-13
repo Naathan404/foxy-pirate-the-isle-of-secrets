@@ -53,6 +53,7 @@ const ENEMY_VOID_PROBE_METERS := 8.0
 @export_group("Safe room")
 ## Charms can be changed anywhere in this room (the hub, campfire rests). A campfire in this
 ## room can be rested at and save the game only while this flag is on.
+## Rooms containing Silas also enable this automatically when entering the tree.
 @export var safe_room: bool = false
 
 @export_group("Loading")
@@ -181,6 +182,9 @@ func _ready() -> void:
 	_refresh_exits()
 	if not Engine.is_editor_hint():
 		_rebuild_ground_boundaries()
+		# Silas makes the whole room safe, independently of whether it has a campfire.
+		if not find_children("*", "SilasNpc", true, false).is_empty():
+			safe_room = true
 		_grant_safe_room()
 		_apply_room_state()
 	if Engine.is_editor_hint():

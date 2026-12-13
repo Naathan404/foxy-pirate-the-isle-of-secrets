@@ -3,6 +3,7 @@ extends Node
 
 signal bindings_changed
 signal fps_visibility_changed(enabled: bool)
+signal cursor_size_changed(percent: int)
 
 ## Order matches the menu choices; the stored value is the index.
 enum Quality { HIGH, MEDIUM, LOW }
@@ -19,6 +20,9 @@ const GENERAL_SECTION := "general"
 const LOCALE_KEY := "locale"
 const SHOW_FPS_KEY := "show_fps"
 const DEFAULT_SHOW_FPS := false
+const CURSOR_SIZE_KEY := "cursor_size_percent"
+const CURSOR_SIZE_PERCENTAGES: Array[int] = [100, 125, 150, 175, 200, 225, 250, 275, 300]
+const DEFAULT_CURSOR_SIZE_PERCENT := 150
 const FPS_DISPLAY := preload("res://ui/settings/fps_display.gd")
 const DEFAULT_LOCALE := "vi"
 ## Read by the Web loading page (tools/web/loading_shell.template.html) before the game exists.
@@ -91,6 +95,16 @@ var show_fps: bool:
 			return
 		_store_preference(GENERAL_SECTION, SHOW_FPS_KEY, value)
 		fps_visibility_changed.emit(value)
+
+var cursor_size_percent: int:
+	get:
+		var percent := _read_int(GENERAL_SECTION, CURSOR_SIZE_KEY, DEFAULT_CURSOR_SIZE_PERCENT)
+		return percent if percent in CURSOR_SIZE_PERCENTAGES else DEFAULT_CURSOR_SIZE_PERCENT
+	set(percent):
+		if percent not in CURSOR_SIZE_PERCENTAGES or cursor_size_percent == percent:
+			return
+		_store_preference(GENERAL_SECTION, CURSOR_SIZE_KEY, percent)
+		cursor_size_changed.emit(percent)
 
 var charm_ready_sound: bool:
 	get:

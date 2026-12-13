@@ -34,6 +34,7 @@ NoteProgress="*res://gameplay/inventory/note_progress_store.gd"
 ShockwaveController="*res://core/autoload/shockwave_controller.gd"
 GameSettings="*res://core/autoload/game_settings.gd"
 _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
+CursorManager="*res://core/autoload/cursor_manager.gd"
 
 [dialogic]
 

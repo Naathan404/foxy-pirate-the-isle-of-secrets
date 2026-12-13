@@ -163,6 +163,9 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	# The chart keeps moving while the tree is paused behind the map.
 	if not Engine.is_editor_hint() and is_visible_in_tree():
+		mouse_default_cursor_shape = (
+			Control.CURSOR_DRAG if _is_room_layer_shown() else Control.CURSOR_POINTING_HAND
+		)
 		_update_sea()
 		queue_redraw()
 
@@ -556,8 +559,10 @@ func _draw_visited_room(
 		)
 
 
-## Whether the chart shows a campfire here: always safe, or safe since its flag was earned.
+## Actual rest points, including campfires earned through progression; safety alone is not a fire.
 func is_rest_room(room: RoomMapData) -> bool:
+	if not room.has_campfire:
+		return false
 	if room.safe_room:
 		return true
 	var session := get_node_or_null("/root/GameManager")

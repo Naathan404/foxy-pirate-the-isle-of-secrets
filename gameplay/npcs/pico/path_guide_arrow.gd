@@ -50,7 +50,7 @@ var _manager: Node
 
 func _ready() -> void:
 	_manager = get_node("/root/GameManager")
-	var mesh := _build_chevron_mesh()
+	var mesh := build_chevron_mesh()
 	for index: int in CHEVRON_COUNT:
 		_add_chevron(mesh, index)
 	_light = OmniLight3D.new()
@@ -130,7 +130,7 @@ func _build_material(color: Color, blend: BaseMaterial3D.BlendMode) -> StandardM
 	return material
 
 
-func _build_chevron_mesh() -> ArrayMesh:
+static func build_chevron_mesh() -> ArrayMesh:
 	var outline := PackedVector2Array(CHEVRON_OUTLINE)
 	var vertices := PackedVector3Array()
 	for index: int in Geometry2D.triangulate_polygon(outline):

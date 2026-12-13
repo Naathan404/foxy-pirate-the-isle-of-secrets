@@ -40,6 +40,9 @@
 [ext_resource type="Texture2D" uid="uid://cybni2jm7gjxk" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_28_shore.png" id="shore_texture"]
 [ext_resource type="Script" uid="uid://c78nvnoj0c1u1" path="res://world/gimmick/storm/storm_director.gd" id="storm_director"]
 [ext_resource type="PackedScene" path="res://world/effects/weather/storm_weather.tscn" id="weather"]
+[ext_resource type="PackedScene" path="res://gameplay/buildings/building_site.tscn" id="waystone_site"]
+[ext_resource type="Texture2D" uid="uid://cqux7a42crr8" path="res://assets/sprites/buildings/waystone/checkpoint_waystone_v2.png" id="art_waystone"]
+[ext_resource type="Resource" path="res://data/buildings/coral_redoubt_waystone.tres" id="redoubt_waystone"]
 
 [sub_resource type="Environment" id="Environment_02f3l"]
 resource_local_to_scene = true
@@ -584,11 +587,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, -3.5)
 [node name="Campfire" parent="RedoubtCamp" index="0" unique_id=1810414021 instance=ExtResource("redoubt_campfire")]
 ground_shadow = true
 
+[node name="CheckpointWaystone" parent="RedoubtCamp" index="1" instance=ExtResource("waystone_site")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, 0)
+definition = ExtResource("redoubt_waystone")
+artwork = ExtResource("art_waystone")
+height_meters = 2.8
+footprint_meters = Vector2(2.8, 1.5)
+
 [node name="RaidCampfire" type="Node" parent="." index="20" unique_id=1587819891 node_paths=PackedStringArray("room", "lockdown", "campfire")]
 script = ExtResource("raid_campfire")
 room = NodePath("..")
 lockdown = NodePath("../Siege/Lockdown")
 campfire = NodePath("../RedoubtCamp")
+waystone = ExtResource("redoubt_waystone")
 
 [node name="RaidSupplies" type="Node3D" parent="." index="21" unique_id=2109283349]
 editor_description = "Breakable supplies spread around the arena; keep exits, reward centre and spawn anchors clear."

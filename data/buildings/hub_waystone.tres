@@ -8,5 +8,5 @@ script = ExtResource("building")
 flag = &"built.hub_waystone"
 title = "Castaway Cove"
 benefit = "Travel to a repaired waystone."
-gold_cost = 50
+gold_cost = 20
 travel_scene = "res://world/biomes/hub/map/castaway_cove.tscn"

@@ -101,6 +101,8 @@ const MESSAGES := {
 	"SETTINGS_CONTROLS": ["Controls", "Điều khiển"],
 	"SETTINGS_LANGUAGE": ["Language", "Ngôn ngữ"],
 	"SETTINGS_SHOW_FPS": ["Show FPS", "Hiển thị FPS"],
+	"SETTINGS_CURSOR_SIZE": ["Cursor size", "Kích thước con trỏ"],
+	"SETTINGS_CURSOR_SIZE_DEFAULT": ["150% (Default)", "150% (Mặc định)"],
 	"SETTINGS_PILOT":
 	[
 		"Language applies to menus, dialogue and gameplay text.",
