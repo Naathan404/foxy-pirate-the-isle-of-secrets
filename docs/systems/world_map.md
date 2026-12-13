@@ -130,8 +130,9 @@ tranh biome như trước. Đổi thứ tự pool có thể đổi hình đượ
 Không dùng lại tranh toàn vùng cho các ô phòng. Tranh Coral Valley đầy đủ chỉ còn ở tầng
 thế giới; trạng thái khám phá và đường nối không thay đổi.
 
-Các phòng dùng pool ảnh được phóng `SHARED_ROOM_ART_SCALE = 2.2` lần so với footprint
-cũ. `WorldMapArt.room_illustration()` căn theo alpha của tranh, không tính viền PNG
+Các phòng dùng pool ảnh được phóng theo `BiomeMapData.room_art_scale` so với footprint
+cũ; Coral giữ mức mặc định 2,2 cho khoảng cách hai ô. `WorldMapArt.room_illustration()`
+căn theo alpha của tranh, không tính viền PNG
 trong suốt; bounds được cache, không đọc ảnh mỗi frame. Vì vậy phần đảo nhìn thấy lớn
 hơn khoảng 3 lần, lấp bớt khoảng trống giữa các cầu nối. Vùng rê chuột dùng cùng kích
 thước. Phòng chưa khám phá và footprint Hub vẫn theo bố cục cũ.
@@ -142,6 +143,39 @@ Ký hiệu chỉ hiện khi phòng đã khám phá, giống các marker khác. S
 phòng mới có metadata `room_role = "Boss"` được gán marker Boss tự động.
 
 Nguồn nội dung, bảng ánh xạ và prompt: [Coral room icons](../../assets/ui/map/coral_rooms/README.md).
+
+## Icon phòng Misty Swamp
+
+45 phòng Misty dùng chín tranh nhỏ cùng nét với Coral: đước/rễ nổi, gốc cây mục,
+ao đá rêu, tràm, lau sậy, vòm rễ, đầm sen, dương xỉ và thân cây đổ. Gán theo cảnh quan
+phòng, không có cặp phòng nối trực tiếp dùng cùng hình. Phòng không nối nhau vẫn có
+thể dùng chung hình. Bảng gán nằm trong manifest.
+
+`room_art_scale = 1.35` tăng khoảng 23% so với bản thu nhỏ 1,1, cho lưới cách nhau
+một ô. Tranh rộng tối đa 94,5% khoảng cách tâm phòng; `room_hover_scale = 1.04`
+giữ khung khi rê chuột dưới một ô (98,28%). `room_pier_width_scale = 0.7` làm cầu
+mảnh hơn để ưu tiên tranh. Coral giữ các mức mặc định 2,2 / 1,14 / 1,0.
+Vùng rê chuột và sương mỏng dùng cùng kích thước tranh.
+`map_texture` được gán riêng theo phòng và giữ nguyên khi Sync;
+`room_textures` là pool dự phòng cho phòng mới. Cả chín PNG RGBA 256×256, tổng
+527.310 byte, nén PNG lossless; import lossless, mipmaps bật, giới hạn 256 px.
+Texture RGBA8 có mipmaps dùng khoảng 341 KiB mỗi ảnh trước chi phí engine.
+Ảnh sinh gốc đã chọn tổng 9.040.328 byte giữ ngoài thư mục runtime, giảm khoảng 94,2%.
+Các mẫu mới được cắt khoảng trống dư trước khi thu nhỏ, giữ tỉ lệ và alpha.
+Prompt, bảng gán, dung lượng từng ảnh và kiểm chứng ở
+[báo cáo asset](../../assets/ui/map/misty_rooms/README.md) và
+[manifest](../../assets/ui/map/misty_rooms/manifest.json).
+
+`RoomMapData.dense_fog` được Sync đọc từ node dùng script `DenseFogZone`, kể cả
+scene kế thừa. Hiện phòng 05, 25, 27 có cờ này. `WorldMapArt.room_fog()` vẽ sương
+mỏng trôi nhẹ trên tranh phòng đã khám phá, dưới marker; sương trang trí không tự
+bật cờ. Khi thêm hoặc bỏ vùng sương dày, dùng **Sync rooms from scenes** và lưu
+map resource. Không ảnh hưởng sương che phòng chưa khám phá.
+
+Đã xem icon trên nền sáng/tối ở cỡ nhỏ, chạy lint toàn bộ GDScript tracked và render
+canvas bản đồ EN/VI bằng Godot 4.7.2. Probe đối chiếu cờ sương với scene 00, 05,
+11, 25, 27. Import toàn dự án còn báo UID `uid://v02r6563vw6l` không nhận diện và
+resource save thiếu đường dẫn; chưa xác minh luồng mở map từ lượt chơi/save thật.
 
 ## Trạng thái hiển thị
 

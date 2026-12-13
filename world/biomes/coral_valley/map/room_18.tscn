@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://qo4omuklhuq2" path="res://world/biomes/base/base_ground.tscn" id="2_ground"]
 [ext_resource type="PackedScene" uid="uid://d2iseqdcsafil" path="res://world/effects/room_atmosphere.tscn" id="atmosphere"]
 [ext_resource type="PackedScene" uid="uid://rp5mbciko3vn" path="res://gameplay/enemies/barrel/barrel.tscn" id="barrel"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/barrel/volatile_barrel.tscn" id="enemy_volatile_barrel"]
 [ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]
 [ext_resource type="PackedScene" uid="uid://cc1ru3vys4du" path="res://gameplay/enemies/coral_skeleton/coral_skeleton.tscn" id="coral_skeleton"]
 [ext_resource type="PackedScene" uid="uid://b0cb0x0phm3f4" path="res://gameplay/enemies/crab/crab.tscn" id="crab"]
@@ -308,7 +309,7 @@ offset_meters = Vector2(8, -7)
 
 [sub_resource type="Resource" id="RaidE2_2"]
 script = ExtResource("raid_spawn")
-scene = ExtResource("barrel")
+scene = ExtResource("enemy_volatile_barrel")
 anchor = 1
 offset_meters = Vector2(8, 0)
 delay_seconds = 0.3

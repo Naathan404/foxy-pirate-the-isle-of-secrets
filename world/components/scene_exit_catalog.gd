@@ -7,6 +7,7 @@ const TRIGGER_SCRIPT := "res://world/components/scene_change_trigger.gd"
 const BUILDING_SITE_SCRIPT := "res://gameplay/buildings/building_site.gd"
 const REST_POINT_SCRIPT := "res://gameplay/save/campfire_rest_point.gd"
 const PLAYER_SCRIPT := "res://gameplay/player/player.gd"
+const DENSE_FOG_SCRIPT := "res://world/gimmick/fog/dense_fog_zone.gd"
 const DIRECTIONS := ["up", "right", "down", "left"]
 const PATH_NAMES := ["UpPath", "RightPath", "DownPath", "LeftPath"]
 const ALL_EXITS_OPEN := 15
@@ -67,6 +68,14 @@ static func get_room_role(scene_path: String) -> String:
 ## Whether a BaseRoom scene grants the safe-room rules (`BaseRoom.safe_room`).
 static func is_safe_room(scene_path: String) -> bool:
 	return bool(_room_properties(_read_nodes(scene_path)).get("safe_room", false))
+
+
+## Read inherited fog nodes without constructing gameplay nodes.
+static func has_dense_fog(scene_path: String) -> bool:
+	for properties: Dictionary in _read_nodes(scene_path).values():
+		if _uses_script(properties.get("script"), DENSE_FOG_SCRIPT):
+			return true
+	return false
 
 
 ## A valid waystone route has exactly one matching pad in a permanent save room.

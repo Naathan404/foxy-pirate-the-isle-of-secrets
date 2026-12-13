@@ -300,8 +300,6 @@ common/physics_interpolation=true
 
 [rendering]
 
-renderer/rendering_method="gl_compatibility"
-renderer/rendering_method.mobile="gl_compatibility"
 gl_compatibility/force_angle_on_devices=[{
 "name": "Radeon 9",
 "vendor": "ATI"
@@ -468,3 +466,5 @@ gl_compatibility/force_angle_on_devices=[{
 "name": "860M",
 "vendor": "ATI Technologies"
 }]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"

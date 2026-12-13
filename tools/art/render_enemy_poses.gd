@@ -7,7 +7,8 @@ extends SceneTree
 
 const SIZE := 1024
 const MARGIN := 40.0
-## Portrait id -> skeleton, animation and how far through it the pose is taken (0 to 1).
+## Portrait id -> skeleton, animation, how far through it the pose is taken (0 to 1) and, for
+## variants, the tint their scene puts on the sprite.
 const POSES := {
 	"crab": ["res://assets/spine/enemies/Enemy_Crab/crab_skeleton.tres", "idle", 0.0],
 	"hermit_crab":
@@ -19,6 +20,21 @@ const POSES := {
 	"elite_hermit_crab":
 	["res://assets/spine/enemies/Enemy_HermitCarb/hermit_crab_skeleton.tres", "charge_run", 0.4],
 	"elite_barrel": ["res://assets/spine/enemies/Enemy_Barrel/barrel_skeleton.tres", "shoot", 0.4],
+	# Variants: their own recoloured skeletons, tinted as in the game.
+	"volatile_barrel":
+	[
+		"res://assets/spine/enemies/Enemy_Barrel/powder/barrel_powder_skeleton.tres",
+		"pop_up",
+		1.0,
+		Color(1.0, 0.5, 0.45)
+	],
+	"stormshell_hermit":
+	[
+		"res://assets/spine/enemies/Enemy_HermitCarb/stormshell/hermit_stormshell_skeleton.tres",
+		"idle",
+		0.5,
+		Color(0.55, 0.75, 1.0)
+	],
 }
 
 
@@ -42,6 +58,8 @@ func _run() -> void:
 		var pose: Array = POSES[id]
 		var spine := ClassDB.instantiate("SpineSprite") as Node2D
 		spine.set("skeleton_data_res", load(pose[0]))
+		if pose.size() > 3:
+			spine.modulate = pose[3]
 		viewport.add_child(spine)
 		await process_frame
 		var entry = spine.get_animation_state().set_animation(pose[1], false, 0)

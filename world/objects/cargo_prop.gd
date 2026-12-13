@@ -27,6 +27,10 @@ const LOOT_ITEMS := {
 }
 @export_range(1, 99, 1) var gold_min := 2
 @export_range(1, 99, 1) var gold_max := 3
+@export_range(1, 99, 1) var arrow_min := 3
+@export_range(1, 99, 1) var arrow_max := 6
+@export_range(1, 99, 1) var shotgun_shell_min := 1
+@export_range(1, 99, 1) var shotgun_shell_max := 3
 
 
 func _drop_loot() -> void:
@@ -51,6 +55,16 @@ func _drop_loot() -> void:
 		if reward == GOLD_REWARD:
 			_drop_cargo_gold()
 		elif reward != EMPTY_REWARD:
+			match reward:
+				&"wooden_arrow":
+					drop_quantity = randi_range(
+						mini(arrow_min, arrow_max), maxi(arrow_min, arrow_max)
+					)
+				&"shotgun_shell":
+					drop_quantity = randi_range(
+						mini(shotgun_shell_min, shotgun_shell_max),
+						maxi(shotgun_shell_min, shotgun_shell_max)
+					)
 			_spawn_item_pickup.call_deferred(LOOT_ITEMS[reward])
 		return
 

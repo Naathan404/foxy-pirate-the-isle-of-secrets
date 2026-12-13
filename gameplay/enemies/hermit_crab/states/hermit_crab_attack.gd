@@ -128,6 +128,7 @@ func _begin_stun() -> void:
 	_phase = AttackPhase.STUN
 	timer = (enemy as HermitCrab).dash_stun_duration_seconds
 	enemy.play_directional_animation(&"stun", true)
+	(enemy as HermitCrab).on_dash_stun_started()
 
 
 func _finish_recovery() -> void:

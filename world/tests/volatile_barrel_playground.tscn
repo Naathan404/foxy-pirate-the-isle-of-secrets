@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://p0q25uhsjrb3" path="res://world/biomes/coral_valley/base_scenes/base_medium_room.tscn" id="1_room"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/barrel/volatile_barrel.tscn" id="2_volatile"]
+[ext_resource type="PackedScene" uid="uid://rp5mbciko3vn" path="res://gameplay/enemies/barrel/barrel.tscn" id="3_barrel"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/crab/crab.tscn" id="4_crab"]
+
+[node name="VolatileBarrelPlayground" instance=ExtResource("1_room")]
+
+[node name="Foxy" parent="." index="3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 6)
+
+[node name="Barrel" parent="." instance=ExtResource("3_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.5, -3)
+
+[node name="VolatileA" parent="." instance=ExtResource("2_volatile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.5, -3)
+
+[node name="VolatileB" parent="." instance=ExtResource("2_volatile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.5, -3)
+
+[node name="VolatileC" parent="." instance=ExtResource("2_volatile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0.5, -3)
+
+[node name="CrabA" parent="." instance=ExtResource("4_crab")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.5, -1.5)
+
+[node name="CrabB" parent="." instance=ExtResource("4_crab")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.5, -3)

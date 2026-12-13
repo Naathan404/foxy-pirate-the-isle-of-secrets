@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="StormStrikeProfile" format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/storm/storm_strike_profile.gd" id="1_profile"]
+[ext_resource type="AudioStream" path="res://assets/audio/world/slag_burst.wav" id="2_sound"]
+
+[resource]
+script = ExtResource("1_profile")
+look = 1
+telegraph_seconds = 0.9
+scorch_seconds = 1.0
+radius_meters = 1.2
+breaks_cargo = false
+player_damage_hp = 1.0
+player_knockback_multiplier = 1.0
+enemy_damage_hp = 2.0
+elite_damage_ratio = 0.5
+enemy_stun_seconds = 0.5
+telegraph_color = Color(0.95, 0.08, 0.03, 1)
+core_color = Color(1, 0.36, 0.05, 1)
+glow_color = Color(1, 0.55, 0.14, 1)
+scorch_color = Color(0.07, 0.04, 0.03, 0.66)
+light_energy = 4.0
+screen_flash_opacity = 0.0
+shake_pixels = 3.0
+sound = ExtResource("2_sound")
+sound_volume_db = -10.0

@@ -15,6 +15,8 @@ enum Layout { MONSTER, BOSS, COMPANION, CHARM }
 @export var pickup_item: BaseItem
 @export var portrait: Texture2D
 @export var enemy_data: EnemyData
+## Variants: hunts that ask for this creature also count defeats of this page's enemy.
+@export var counts_as: MonsterNote
 @export_multiline var description: String = ""
 ## Optional lore shown in the boss layout.
 @export_multiline var story: String = ""

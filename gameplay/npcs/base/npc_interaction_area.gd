@@ -15,6 +15,7 @@ const SCREEN_MARGIN_PIXELS := 12.0
 const FADE_SECONDS := 0.16
 const ENTER_OFFSET_PIXELS := 6.0
 const INTERACT_ACTION := &"interact"
+const COST_CHIP_SCENE := preload("res://gameplay/forge/tortuga_cost_chip.tscn")
 const ICON_HEIGHT_PIXELS := 32.0
 ## Drawn keycaps for bindings that have one; any other key falls back to a text keycap.
 const KEY_ICONS := {
@@ -35,6 +36,7 @@ var _action_label: Label
 var _key_label: Label
 var _keycap: PanelContainer
 var _key_icon: TextureRect
+var _cost_chip: TortugaCostChip
 var _prompt_tween: Tween
 var _presented := false
 var _enter_offset := 0.0
@@ -84,6 +86,26 @@ func set_prompt_text(text: String) -> void:
 	prompt_text = text
 	if _prompt != null:
 		_action_label.text = text
+		_prompt.reset_size()
+
+
+## Adds the shared cost chip under the action, for objects that take items to use.
+func set_prompt_cost(icon: Texture2D, title: String, carried: int, required: int) -> void:
+	if _prompt == null:
+		return
+	if _cost_chip == null:
+		_cost_chip = COST_CHIP_SCENE.instantiate() as TortugaCostChip
+		_cost_chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_cost_chip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		_prompt.get_node("Copy").add_child(_cost_chip)
+	_cost_chip.set_cost(icon, title, carried, required)
+	_cost_chip.show()
+	_prompt.reset_size()
+
+
+func clear_prompt_cost() -> void:
+	if _cost_chip != null and _cost_chip.visible:
+		_cost_chip.hide()
 		_prompt.reset_size()
 
 

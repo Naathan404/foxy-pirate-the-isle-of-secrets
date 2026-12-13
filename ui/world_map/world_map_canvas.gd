@@ -38,10 +38,7 @@ const WHEEL_ZOOM_STEP := 1.15
 const BADGE_OFFSET_RATIO := Vector2(0.34, -0.34)
 const BADGE_RADIUS_RATIO := 0.24
 const GLOW_RADIUS_RATIO := 0.95
-const HOVER_GROW := 1.14
 const ROOM_BOB_PIXELS := 1.5
-## Shared biome miniatures fill most of the two-cell gap between room centres.
-const SHARED_ROOM_ART_SCALE := 2.2
 const EXIT_LABEL_HALF_PIXELS := 76.0
 const ISLAND_BOB_PIXELS := 3.5
 const VEILED_LAND := Color(0.15, 0.17, 0.23)
@@ -477,7 +474,7 @@ func _draw_rooms(biome: BiomeMapData, grid: Transform2D, alpha: float) -> void:
 		center.y += sin(time * 1.2 + phase) * ROOM_BOB_PIXELS
 		var extent := room.display_size * cell_pixels * _room_fill(biome, visited) * surfaced
 		if room == _hovered_room:
-			extent *= HOVER_GROW
+			extent *= biome.room_hover_scale
 		var rect := Rect2(center - extent * HALF, extent)
 		if visited:
 			_draw_visited_room(biome, room, rect, settled, alpha)
@@ -540,6 +537,7 @@ func _draw_visited_room(
 	if room == _hovered_room:
 		WorldMapArt.glow(self, center, room_size, _faded(Color(highlight_color, 0.2), alpha))
 	_draw_exits(biome, room, center, rect.size, alpha)
+	WorldMapArt.room_fog(self, room, center, half, alpha, time)
 	var icon_size := minf(room_size, max_room_cell_pixels * room_fill_ratio * _view_scale)
 	if room.map_texture != null and room.marker == RoomMapData.Marker.BLACK_MARKET:
 		# Keep the tent readable; its market symbol sits beside the roof instead of over it.
@@ -639,6 +637,7 @@ func _draw_flame_badge(center: Vector2, radius: float, alpha: float) -> void:
 ## Piers join rooms Foxy has walked between; a creeping dashed line leads into the unknown.
 func _draw_links(item: CanvasItem, biome: BiomeMapData, grid: Transform2D, alpha: float) -> void:
 	var half_cell := grid.get_scale().x * HALF
+	var pier_width := pier_width_pixels * biome.room_pier_width_scale
 	var drawn: Dictionary[String, bool] = {}
 	for room: RoomMapData in biome.rooms:
 		for direction: RoomMapData.Direction in room.exits:
@@ -660,13 +659,13 @@ func _draw_links(item: CanvasItem, biome: BiomeMapData, grid: Transform2D, alpha
 			)
 			var strength := alpha * minf(shown, 1.0)
 			if _progress.has_visited(room.scene_path) and _progress.has_visited(other.scene_path):
-				WorldMapArt.pier(item, route, pier_width_pixels, strength, half_cell * 0.5)
+				WorldMapArt.pier(item, route, pier_width, strength, half_cell * 0.5)
 			else:
 				WorldMapArt.dashed_route(
 					item,
 					route,
 					_faded(Color(highlight_color, 0.65), strength),
-					pier_width_pixels * HALF,
+					pier_width * HALF,
 					half_cell * 0.5,
 					_time()
 				)
@@ -809,7 +808,7 @@ func _reveal(biome: BiomeMapData, room: RoomMapData) -> float:
 
 func _room_fill(biome: BiomeMapData, visited: bool) -> float:
 	return (
-		room_fill_ratio * SHARED_ROOM_ART_SCALE
+		room_fill_ratio * biome.room_art_scale
 		if visited and not biome.room_textures.is_empty()
 		else room_fill_ratio
 	)

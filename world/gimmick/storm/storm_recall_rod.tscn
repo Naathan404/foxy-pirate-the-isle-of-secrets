@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/storm/storm_recall_rod.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://b1tg2lin4bgpy" path="res://world/gimmick/storm/lightning_rod.tscn" id="2_rod"]
+[ext_resource type="Script" path="res://gameplay/npcs/base/npc_interaction_area.gd" id="3_area"]
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_ground_spawner.gd" id="4_spawner"]
+[ext_resource type="PackedScene" path="res://world/gimmick/raid/ground_burst_effect.tscn" id="5_burst"]
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_wave.gd" id="6_wave"]
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_spawn_spec.gd" id="7_spec"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/hermit_crab/giant_stormshell_recall.tscn" id="8_boss"]
+[ext_resource type="Resource" uid="uid://cywjrscuemerx" path="res://data/items/materials/hermit_shell.tres" id="9_shell"]
+
+[sub_resource type="Resource" id="RecallSpawn"]
+script = ExtResource("7_spec")
+scene = ExtResource("8_boss")
+is_elite = true
+anchor = 1
+offset_meters = Vector2(5, 2)
+
+[sub_resource type="Resource" id="RecallWave"]
+script = ExtResource("6_wave")
+intent = "The Giant Stormshell answers the rod, alone."
+lead_in_seconds = 1.2
+spawns = Array[ExtResource("7_spec")]([SubResource("RecallSpawn")])
+
+[sub_resource type="SphereShape3D" id="ReachShape"]
+radius = 2.4
+
+[node name="StormRecallRod" type="Node3D"]
+script = ExtResource("1_script")
+summon_wave = SubResource("RecallWave")
+cost_item = ExtResource("9_shell")
+cost_amount = 5
+
+[node name="Rod" parent="." instance=ExtResource("2_rod")]
+
+[node name="Glow" parent="Rod" index="1"]
+modulate = Color(1, 0.72, 0.28, 0.12)
+
+[node name="Lamp" parent="Rod" index="2"]
+light_color = Color(1, 0.7, 0.3, 1)
+
+[node name="InteractionArea" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("3_area")
+prompt_height = 3.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("ReachShape")
+
+[node name="Spawner" type="Node3D" parent="."]
+script = ExtResource("4_spawner")
+spawn_extents_meters = Vector2(24, 28)
+telegraph_seconds = 0.7
+wake_sleeping_enemies = true
+spawn_effect_scene = ExtResource("5_burst")
+minimum_spacing = 3.5
+minimum_player_distance = 4.0
+
+[editable path="Rod"]

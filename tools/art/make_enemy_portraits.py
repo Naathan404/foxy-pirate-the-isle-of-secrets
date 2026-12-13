@@ -23,6 +23,8 @@ PORTRAIT_IDS = (
     "elite_crab",
     "elite_hermit_crab",
     "elite_barrel",
+    "volatile_barrel",
+    "stormshell_hermit",
 )
 
 

@@ -843,12 +843,17 @@ func _prepare_loot_pools() -> void:
 
 # drop itemmm =========
 func _drop_loot() -> void:
-	if data == null or data.drop_item == null or data.drop_quantity <= 0 or not is_inside_tree():
+	if data == null or not is_inside_tree():
 		return
 	var player := get_tree().get_first_node_in_group(&"player") as Player
-	_roll_item_pickup(
-		data.drop_item, data.drop_quantity, data.drop_chance, _loot_multiplier(player)
-	)
+	var multiplier := _loot_multiplier(player)
+	if data.drop_item != null and data.drop_quantity > 0:
+		_roll_item_pickup(data.drop_item, data.drop_quantity, data.drop_chance, multiplier)
+	if data.bonus_drop_item != null:
+		var quantity := randi_range(
+			data.bonus_drop_min, maxi(data.bonus_drop_min, data.bonus_drop_max)
+		)
+		_roll_item_pickup(data.bonus_drop_item, quantity, data.bonus_drop_chance, multiplier)
 
 
 func _loot_multiplier(player: Player) -> float:

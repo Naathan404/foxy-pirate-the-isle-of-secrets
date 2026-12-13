@@ -3,7 +3,7 @@ class_name WorldMapSync
 extends RefCounted
 ## Editor-time builder: reads every `<biomes_root>/<biome>/map/*.tscn`, adds new biomes and
 ## rooms, refreshes exits and places new rooms on the grid next to the rooms they connect to.
-## Exits and the safe-room flag always follow the scene; authored values (room cell, hidden,
+## Exits, safe-room and dense-fog flags follow the scene; authored values (room cell, hidden,
 ## marker; biome name, position, colour, flag) are kept.
 
 const EXIT_CATALOG := preload("res://world/components/scene_exit_catalog.gd")
@@ -46,6 +46,7 @@ static func _sync_biome(
 			new_rooms.append(room)
 		room.exits = _read_exits(scene_path)
 		room.safe_room = EXIT_CATALOG.is_safe_room(scene_path)
+		room.dense_fog = EXIT_CATALOG.has_dense_fog(scene_path)
 		rooms.append(room)
 
 	var removed := biome.rooms.size() - (rooms.size() - new_rooms.size())
