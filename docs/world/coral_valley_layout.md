@@ -71,7 +71,8 @@ Màu biển của phòng báo trước điều sắp xảy ra, nên chỉ dùng 
 
 Chỉ phòng có lửa trại mới là phòng an toàn (`safe_room = true`): `room_05`, `room_07`.
 `room_01` thành phòng an toàn khi raid đầu tiên đã dọn xong và Pico đã dạy xong bản đồ.
-`room_28` (vùng phía nam) thành phòng an toàn khi raid của nó đã dọn xong. `room_00` không còn
+`room_28` (vùng phía nam) thành phòng an toàn khi raid của nó đã dọn xong; lúc đó lửa trại bùng lên
+cùng một Waystone đã sửa sẵn (cờ `built.coral_redoubt_waystone`). `room_00` không còn
 lửa trại vì nằm ngay cạnh lửa trại của Hub. Phòng boss `room_08` trở thành phòng an toàn khi Blubberbeard đã bị hạ, và lửa
 trại bùng lên ở giữa đấu trường (xem [phòng boss](#room_08-hang-ổ-blubberbeard)). Không phòng
 nào khác là phòng an toàn, kể cả phòng Silas `room_19`.
@@ -231,7 +232,7 @@ cuối: móc + triều + quái) → `07` Trại Cuối Bờ (lửa trại và Si
   rung.
 - **Quái sau raid** (`RaidAftermath`): `02`, `10`, `16`, `18`, `25`, `31`, `32`, `34` có 2 quái
   thường dọn tới từ lần vào sau; chết rồi thì hồi lại khi rest, không rơi rương.
-- **Lửa trại thưởng** (`RaidCampfire`): `room_01`, `room_28`.
+- **Lửa trại thưởng** (`RaidCampfire`): `room_01`, `room_28`. `room_28` có thêm Waystone dựng sẵn.
 
 ## Thưởng
 

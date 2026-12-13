@@ -23,7 +23,7 @@
 [ext_resource type="PackedScene" uid="uid://xlpw6ywxnpnr" path="res://gameplay/buildings/building_site.tscn" id="site"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/wood_log.tscn" id="wood_log"]
 
-[sub_resource type="Environment" id="Environment_y6cau"]
+[sub_resource type="Environment" id="Environment_ncph4"]
 resource_local_to_scene = true
 background_mode = 1
 background_color = Color(0.028, 0.018, 0.06, 1)
@@ -47,7 +47,7 @@ height = 256
 noise = SubResource("FastNoiseLite_water")
 seamless = true
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_p13e0"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6yyxv"]
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("lagoon_shader")
@@ -78,9 +78,9 @@ shader_parameter/rock_color = Color(0.3, 0.27, 0.32, 1)
 shader_parameter/rock_light_color = Color(0.56, 0.5, 0.53, 1)
 shader_parameter/rock_ink_color = Color(0.21, 0.13, 0.15, 1)
 
-[sub_resource type="QuadMesh" id="QuadMesh_04twe"]
+[sub_resource type="QuadMesh" id="QuadMesh_y6cau"]
 resource_local_to_scene = true
-material = SubResource("ShaderMaterial_p13e0")
+material = SubResource("ShaderMaterial_6yyxv")
 size = Vector2(400, 400)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sand"]
@@ -95,7 +95,7 @@ shader_parameter/cloud_coverage = 0.45
 shader_parameter/cloud_softness = 0.18
 shader_parameter/cloud_shadow_strength = 0.35
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_m5hcv"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_p13e0"]
 resource_local_to_scene = true
 shader = ExtResource("grade_shader")
 shader_parameter/exposure = 1.02
@@ -114,7 +114,7 @@ left_destination_scene = "res://world/biomes/coral_valley/map/room_06.tscn"
 metadata/room_role = "Checkpoint"
 
 [node name="WorldEnvironment" parent="General" parent_id_path=PackedInt32Array(461960862) index="0" unique_id=212262502]
-environment = SubResource("Environment_y6cau")
+environment = SubResource("Environment_ncph4")
 
 [node name="DirectionalLight3D" parent="General" parent_id_path=PackedInt32Array(461960862) index="1" unique_id=1545493744]
 transform = Transform3D(0.38176, 0.569032, -0.728328, 0, 0.788011, 0.615661, 0.924261, -0.235035, 0.300831, 0, 14, 12)
@@ -126,7 +126,7 @@ directional_shadow_mode = 0
 directional_shadow_max_distance = 45.0
 
 [node name="VoidSmoke" parent="General" parent_id_path=PackedInt32Array(461960862) index="2" unique_id=593468596]
-mesh = SubResource("QuadMesh_04twe")
+mesh = SubResource("QuadMesh_y6cau")
 
 [node name="DownPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="0" unique_id=872527392]
 visible = false
@@ -185,7 +185,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -1.5)
 [node name="RoomAtmosphere" parent="." index="5" unique_id=1371893270 instance=ExtResource("atmosphere")]
 
 [node name="Vintage" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1371893270, 1300233738) index="0" unique_id=1611482802]
-material = SubResource("ShaderMaterial_m5hcv")
+material = SubResource("ShaderMaterial_p13e0")
 
 [node name="WindAndLeaves" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1371893270, 1300233738) index="1" unique_id=1448896067]
 leaf_count = 14
@@ -281,11 +281,14 @@ ground_shadow = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
 
 [node name="CheckpointWaystone" parent="." index="11" unique_id=1700053362 instance=ExtResource("site")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.252, 3.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.306304, 0.252, 2.6744692)
 definition = ExtResource("last_camp_waystone")
 artwork = ExtResource("art_waystone")
-height_meters = 2.8
+height_meters = 3.0
 footprint_meters = Vector2(2.8, 1.5)
+
+[node name="Art" parent="CheckpointWaystone" index="0" unique_id=341854421]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]
@@ -300,3 +303,4 @@ footprint_meters = Vector2(2.8, 1.5)
 [editable path="Scenery/LanternEastRoad"]
 [editable path="Scenery/LanternEastPier"]
 [editable path="Scenery/LanternEastSouth"]
+[editable path="CheckpointWaystone"]

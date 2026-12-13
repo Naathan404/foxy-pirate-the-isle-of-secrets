@@ -26,6 +26,7 @@
 [ext_resource type="Script" uid="uid://cbnq43pyx4xi2" path="res://world/biomes/hub/ground/hub_terrain.gd" id="terrain_script"]
 [ext_resource type="Shader" uid="uid://b11blnw20i5e" path="res://world/effects/vintage_overlay.gdshader" id="vintage"]
 [ext_resource type="Resource" uid="uid://bvoqa3jh1wods" path="res://data/buildings/water_pillar.tres" id="water_pillar"]
+[ext_resource type="Script" path="res://gameplay/npcs/pico/objective_compass.gd" id="objective_compass"]
 
 [sub_resource type="BoxShape3D" id="PathFloor"]
 size = Vector3(4, 1, 4)
@@ -240,12 +241,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0, -12)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 9, -26)
 start_airborne = true
 
-[node name="PicoGroveGuide" type="Node" parent="." index="10" unique_id=2125890965 node_paths=PackedStringArray("pico", "gather_perch")]
+[node name="PicoGroveGuide" type="Node" parent="." index="10" unique_id=2125890965 node_paths=PackedStringArray("pico", "gather_perch", "way_back")]
 script = ExtResource("cove_guide")
 place = 1
 tide_pillar = ExtResource("water_pillar")
 pico = NodePath("../Pico")
 gather_perch = NodePath("../PicoPerches/GrovePerch")
+way_back = NodePath("../Exits/UpPath/SceneChangeTrigger")
+
+[node name="ObjectiveCompass" type="Node3D" parent="." node_paths=PackedStringArray("guide")]
+script = ExtResource("objective_compass")
+guide = NodePath("../PicoGroveGuide")
 
 [node name="ForestRim" type="Node3D" parent="." node_paths=PackedStringArray("terrain", "darkness")]
 editor_description = "Dense pines and grass grown around the ground outline, same as Castaway Cove: scenery only. Also feeds the edge darkness."

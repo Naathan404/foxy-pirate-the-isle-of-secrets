@@ -57,7 +57,7 @@ Bảng nhiệm vụ giữ nguyên lựa chọn và tiến độ hiện có. Lưu
 | Trụ nước (Tide Pillar) | Đổ nát khi New Game; sửa bằng 3 Pebble, 5 Fiber, 3 Wood Log để mở Tide Gate trên tuyến Đông vào Coral Valley. Pico dạy sửa trụ này trong phần mở đầu; nguyên liệu lấy ở Castaway Grove. Save cũ (v3 trở về trước) được tính là đã sửa. Pearl Gate trong Coral giữ điều kiện tiến trình riêng. |
 | Nhà rèn | Sửa bằng 50 vàng, 5 Coconut, 3 Pebble, 5 Coral, 5 Wood Log, 5 Fiber, 5 Cursed Stone (tầng 1 theo bảng GDD). Hiệu ứng vẫn là bản cũ: craft giảm 10%, Forge dùng giá cấp 2 (15 vàng + 2 nguyên liệu); chưa tách hai tầng. |
 | Lều Silas | Sửa bằng 150 vàng, không tốn nguyên liệu. Giá mua mỗi sản phẩm giảm 10%, gồm cả hàng rút lại trong cùng lần ghé. Giá bán cho Silas giữ theo catalog. Điều kiện "chỉ mở sau map 2" của GDD chưa làm. |
-| Tele Hub | Giá 50 vàng. Chọn một checkpoint đã sửa để đến cạnh điểm tele đó. |
+| Tele Hub | Giá 20 vàng; Pico ném đủ số vàng này và bắt sửa ngay sau lần nghỉ đầu tiên. Chọn một checkpoint đã sửa để đến cạnh điểm tele đó. |
 | Tele checkpoint | Mỗi điểm sửa riêng; đi đến các trụ đã sửa và khám phá. Coral có hai điểm tại Ngã Tư Lửa Trại (`room_05`) và Trại Cuối Bờ (`room_07`), mỗi điểm sửa bằng 10 Wood Log, 20 Fiber, 5 Cursed Stone. |
 | Bảng nhiệm vụ | Sửa bằng 75 vàng và 5 Cursed Stone để mở tám nhiệm vụ lặp. |
 | Lửa trại | Có sẵn, dùng luồng Rest, hồi sinh và Save hiện hành. |
@@ -173,12 +173,17 @@ Chưa đo hiệu năng trên web và Intel Arc.
 
 ## Waystone
 
-Chỉ đặt bệ ở phòng lưu có lửa trại và an toàn từ khi vào phòng. Mạng hiện có
-Castaway Cove, Ngã Tư Lửa Trại và Trại Cuối Bờ. Bãi Đổ Bộ (`room_00`, không có lửa trại) và
+Bệ phải sửa chỉ đặt ở phòng lưu có lửa trại và an toàn từ khi vào phòng: Castaway Cove,
+Ngã Tư Lửa Trại và Trại Cuối Bờ. Ngoài ra Pháo Đài Cột Sét (`room_28`) có một bệ dựng sẵn,
+hiện cùng lửa trại sau khi thắng đợt tập kích (xem `RaidCampfire.waystone`). Bãi Đổ Bộ (`room_00`, không có lửa trại) và
 các checkpoint mẫu của Swamp, Lava và Ice nối trực tiếp với Hub bằng cửa đi bộ.
-Lửa trại thưởng ở `room_28` và `room_08` tiếp tục phục vụ nghỉ và lưu.
+Lửa trại thưởng ở `room_08` chỉ phục vụ nghỉ và lưu.
 Cờ sửa của các bệ đã dời trong save cũ có thể vẫn còn trong dữ liệu.
 Trại Cuối Bờ có ID và tiến độ sửa riêng.
+
+Đứng cạnh bệ, nhãn nhắc, menu sửa và chữ khi sửa xong đều ghi "Trụ đá dịch chuyển" /
+"Waystone" (`BuildingDefinition.display_name()`); `title` chỉ là tên địa điểm trên bản đồ
+dịch chuyển.
 
 Nhấn Space tại bệ đã sửa để mở thẳng bản đồ; nhấn Space lần nữa để đóng. Chọn đảo
 và điểm đến bằng các điều khiển trên bản đồ. Mỗi bệ có thể đi đến mọi

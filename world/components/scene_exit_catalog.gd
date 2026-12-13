@@ -5,6 +5,7 @@ extends RefCounted
 const ROOM_SCRIPT := "res://world/biomes/base/base_room.gd"
 const TRIGGER_SCRIPT := "res://world/components/scene_change_trigger.gd"
 const BUILDING_SITE_SCRIPT := "res://gameplay/buildings/building_site.gd"
+const RAID_CAMPFIRE_SCRIPT := "res://world/gimmick/raid/raid_campfire.gd"
 const REST_POINT_SCRIPT := "res://gameplay/save/campfire_rest_point.gd"
 const SILAS_SCRIPT := "res://gameplay/npcs/silas/silas_npc.gd"
 const PLAYER_SCRIPT := "res://gameplay/player/player.gd"
@@ -102,7 +103,7 @@ static func has_dense_fog(scene_path: String) -> bool:
 static func has_waystone_arrival(scene: PackedScene, flag: StringName) -> bool:
 	var nodes: Dictionary = {}
 	_collect(scene.get_state(), "", nodes)
-	if not _room_properties(nodes).get("safe_room", false):
+	if not _room_properties(nodes).get("safe_room", false) and not _earns_waystone(nodes, flag):
 		return false
 	var matches := 0
 	for properties: Dictionary in nodes.values():
@@ -116,6 +117,17 @@ static func has_waystone_arrival(scene: PackedScene, flag: StringName) -> bool:
 		):
 			matches += 1
 	return matches == 1
+
+
+## A raid room turns safe only at runtime, so its scene names the waystone the raid hands over.
+static func _earns_waystone(nodes: Dictionary, flag: StringName) -> bool:
+	for properties: Dictionary in nodes.values():
+		if not _uses_script(properties.get("script"), RAID_CAMPFIRE_SCRIPT):
+			continue
+		var building := properties.get("waystone") as BuildingDefinition
+		if building != null and building.flag == flag:
+			return true
+	return false
 
 
 ## Validate a Continue target without constructing nodes whose _init schedules work.
