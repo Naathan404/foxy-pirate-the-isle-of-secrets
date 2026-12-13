@@ -1,7 +1,7 @@
 # Build và phát hành lên itch.io
 
 Workflow [`release-itch.yml`](../../.github/workflows/release-itch.yml) export bản
-Windows và bản Web bằng Godot 4.7.2, rồi đẩy lên itch.io bằng
+Windows, macOS và Web bằng Godot 4.7.2, rồi đẩy lên itch.io bằng
 [butler](https://itch.io/docs/butler/).
 
 ## Cách hoạt động
@@ -9,14 +9,33 @@ Windows và bản Web bằng Godot 4.7.2, rồi đẩy lên itch.io bằng
 | Job | Runner | Việc làm |
 | --- | --- | --- |
 | `web-template` | `ubuntu-24.04` | Build template Web của Godot 4.7.2 kèm bản vá trong `tools/web/godot_patches` (xem bên dưới). Kết quả được cache theo phiên bản Godot, Emscripten, bản vá và script, nên chỉ lần đầu (hoặc khi đổi bản vá) mới biên dịch, khoảng 30–60 phút. |
-| `build` | `windows-latest` | Import project hai lượt, export preset `Windows Desktop`; giảm texture cho Web, trỏ preset `Web` tới template đã vá, import lại, export preset `Web` và nén thành `foxy_pirate_web.zip`. Lưu artifact `windows-build`, `web-build`, `web-zip` trong 14 ngày. |
-| `publish-itch` | `ubuntu-latest` | Tải artifact, cài butler, đẩy bản Windows vào channel `windows` và bản Web vào channel `html5`. |
+| `build` | `windows-latest` | Import project hai lượt, export preset `Windows Desktop` và `macOS`; giảm texture cho Web, trỏ preset `Web` tới template đã vá, import lại, export preset `Web` và nén thành `foxy_pirate_web.zip`. Lưu artifact `windows-build`, `macos-build`, `web-build`, `web-zip` trong 14 ngày. |
+| `publish-itch` | `ubuntu-latest` | Tải artifact, cài butler, đẩy bản Windows vào channel `windows`, bản macOS vào channel `mac` và bản Web vào channel `html5`. |
 
 Spine chạy bằng GDExtension spine-godot (`bin/`), có thư viện cho mọi nền tảng.
 Đặt `BUILD_WEB: "false"` trong workflow để bỏ bản Web.
 
 Preset `Web` bật **Extensions Support** để nạp spine-godot. Bản Web dùng renderer
 Compatibility và tắt thread, nên không cần bật SharedArrayBuffer trên itch.io.
+
+### Bản macOS
+
+Preset `macOS` export ngay trên runner Windows ra `foxy_pirate_tios_macos.zip` chứa
+`.app` universal (Intel và Apple Silicon). Godot tự ký **ad-hoc**, nên không cần máy Mac,
+certificate hay secret nào. `project.godot` bật
+`rendering/textures/vram_compression/import_etc2_astc` vì bản Apple Silicon bắt buộc có
+texture ETC2/ASTC.
+
+Bản này **chưa notarize**. Nếu người chơi tải bằng trình duyệt, macOS sẽ chặn lần mở đầu:
+
+- macOS 15 trở lên: mở game một lần, rồi vào System Settings → Privacy & Security →
+  **Open Anyway**.
+- macOS cũ hơn: Control-click vào app → **Open**.
+- Nếu máy báo app "is damaged", chạy
+  `xattr -dr com.apple.quarantine <đường dẫn tới file .app>`.
+
+Muốn mở bình thường không cảnh báo thì cần tài khoản Apple Developer (trả phí hằng năm),
+ký bằng Developer ID và notarize.
 
 ### Template Web đã vá
 
@@ -114,15 +133,15 @@ Hiệu ứng particle mới đặt dưới `gameplay/weapons` hay `world/gimmick
 sách này. Mỗi vật phẩm rơi ra (`ItemPickup`) đo khung icon bằng ảnh thu nhỏ 8 lần, thay cho
 việc dò viền ảnh gốc từng tốn 100-200 ms ở lần rơi đầu của mỗi loại vật phẩm.
 
-Cả hai preset `Windows Desktop` và `Web` dùng chung một `exclude_filter` để loại khỏi bản
+Ba preset `Windows Desktop`, `macOS` và `Web` dùng chung một `exclude_filter` để loại khỏi bản
 export `test/`, `scripts/`, `world/tests/`, asset không còn được tham chiếu và nội dung
 legacy từ bản prototype không nằm trong luồng chơi chính (phòng mẫu cũ và ảnh bàn
 đá hub chưa dùng). Gimmick bùn và cây đang dùng trong Misty Swamp được export
-cùng các phòng. Giữ hai preset
+cùng các phòng. Giữ ba preset
 cùng danh sách. Khi bắt đầu dùng một file trong danh sách đó, hãy bỏ nó khỏi filter, nếu
 không bản build sẽ thiếu resource.
 
-Repo và bản Windows giữ thiết lập gốc. Muốn tự build Web ở máy, chạy script trên một
+Repo và bản Windows, macOS giữ thiết lập gốc. Muốn tự build Web ở máy, chạy script trên một
 bản sao project, không chạy trên repo đang làm việc. File `foxy_pirate_web.zip` trong
 artifact `web-zip` tải thẳng lên itch.io được (giải nén artifact của GitHub trước).
 
@@ -159,7 +178,8 @@ Sau lần push đầu tiên, vào trang Edit game trên itch.io:
 1. Kind of project: chọn **HTML**.
 2. File channel `html5`: tick **This file will be played in the browser**.
 3. File channel `windows`: đánh dấu nền tảng **Windows**.
-4. Embed options: đặt kích thước khung, nên bật nút Fullscreen.
+4. File channel `mac`: đánh dấu nền tảng **macOS**.
+5. Embed options: đặt kích thước khung, nên bật nút Fullscreen.
 
 Các lần sau butler chỉ tải phần thay đổi; cấu hình trên itch.io được giữ nguyên.
 
@@ -175,10 +195,10 @@ Các lần sau butler chỉ tải phần thay đổi; cấu hình trên itch.io 
   Các file `.import` đặt `detect_3d/compress_to=2` để ảnh mới dùng trong 3D tự
   chuyển sang Basis.
 - `docs/` bị loại khỏi mọi bản export; không đặt resource game trong thư mục này.
-- Khi thêm preset mới (Linux, macOS…), cần thêm bước export và channel butler
+- Khi thêm preset mới (Linux…), cần thêm bước export và channel butler
   tương ứng.
 - Godot editor tự đổi `buses/default_bus_layout` trong `project.godot` thành `uid://…`;
   checkout sạch chưa phân giải được uid đó nên in `ERROR:`. Cả `ci.yml` và workflow này đặt lại
   đường dẫn `res://` trước mỗi lần chạy Godot, không cần sửa tay trong `project.godot`.
 - Build lỗi khi Godot trả mã khác 0, log có `ERROR:`/`SCRIPT ERROR:` hoặc không
-  tạo ra file `.exe`, giống quy tắc của job CI.
+  tạo ra file `.exe` hoặc `.zip`, giống quy tắc của job CI.
