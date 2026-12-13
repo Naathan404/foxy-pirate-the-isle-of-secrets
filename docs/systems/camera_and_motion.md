@@ -168,6 +168,10 @@ Khi animator sửa lại clip (vòng lặp khép kín, nhún mượt), có thể
 - `ScreenShakeController.intensity_scale` (0,6) nhân biên độ hiển thị của mọi lần rung. Giá
   trị yêu cầu (ví dụ dao 9,5 px mỗi đòn) giữ nguyên để so sánh tương đối giữa các đòn; chỉnh
   độ rung chung của game ở hệ số này.
+- Sau khi tính lực, nhân độ lệch hiển thị với `GameSettings.camera_shake_scale`.
+  Cả hai hoạt cảnh nhận bùa và bản thiết kế tự chỉnh offset khi pause cũng dùng hệ số này.
+  Mức 100% giữ biên độ gốc. Tắt rung vẫn giữ chuyển động theo nhân vật, zoom, hitstop
+  và hiệu ứng riêng của HUD. Lưu phần trăm ở mục general, khóa camera_shake_percent.
 
 ## Chuyển scene
 

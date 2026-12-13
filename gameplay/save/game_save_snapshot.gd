@@ -244,7 +244,11 @@ static func restore_world(
 	for scene_path: Variant in world.visited_rooms:
 		if ResourceLoader.exists(String(scene_path), "PackedScene"):
 			visited.append(String(scene_path))
-	session.map_progress.restore(visited, String(world.current_room))
+	var pins: Array[String] = []
+	for scene_path: String in world.get("pinned_rooms", []):
+		if ResourceLoader.exists(scene_path, "PackedScene"):
+			pins.append(scene_path)
+	session.map_progress.restore(visited, String(world.current_room), pins)
 	# The save was written right after resting here, so this is also the respawn point.
 	session.room_states.restore_save_data(world.rooms, payload.location)
 	for flag: Variant in world.story_flags:
@@ -363,6 +367,7 @@ static func _capture_world(session: Node) -> Dictionary:
 		"quest_board": session.quest_board.get_save_data(),
 		"story_quests": session.story_quests.get_save_data(),
 		"visited_rooms": Array(session.map_progress.get_visited_rooms()),
+		"pinned_rooms": Array(session.map_progress.get_pinned_rooms()),
 		"current_room": session.map_progress.current_room,
 		"story_flags": flags,
 		"boss_encounters": encounters,
@@ -613,6 +618,7 @@ static func _validate_world(value: Variant) -> String:
 		return "The lost gold location is invalid."
 	if (
 		not _is_text_array(world.get("visited_rooms"))
+		or not _is_text_array(world.get("pinned_rooms", []))
 		or not world.get("current_room") is String
 		or not _is_text_array(world.get("story_flags"))
 		or not world.get("boss_encounters") is Dictionary

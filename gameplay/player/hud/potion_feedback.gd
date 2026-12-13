@@ -112,7 +112,9 @@ func _on_feedback(kind: PotionComponent.Feedback, potion: Potion, restored: Vect
 				gains.append(TEXT.text("GAME_TEXT_0033") % InventoryMenuFormat.signed(restored.y))
 			_detail.text = (TEXT.text("GAME_TEXT_0048") % [" / ".join(gains), amount])
 			if amount == 0:
-				_detail.text += "\n%s" % choose_hint
+				var promoted := _potions.is_secondary_equipped(potion)
+				var hint := TEXT.text("POTION_PROMOTED") if promoted else choose_hint
+				_detail.text += "\n%s" % hint
 		PotionComponent.Feedback.EMPTY:
 			color = ERROR_COLOR
 			_title.text = TEXT.text("GAME_TEXT_0578")

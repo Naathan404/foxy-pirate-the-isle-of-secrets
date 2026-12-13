@@ -142,6 +142,7 @@ func _show_page(page: Page) -> void:
 				func(index: int) -> void: _preferences.show_fps = index == 1
 			)
 			_add_cursor_size()
+			_add_camera_shake()
 		Page.AUDIO:
 			for bus in SETTINGS_SCRIPT.BUSES:
 				_add_volume(bus)
@@ -189,6 +190,19 @@ func _add_cursor_size() -> void:
 		SETTINGS_SCRIPT.CURSOR_SIZE_PERCENTAGES.find(_preferences.cursor_size_percent),
 		func(index: int) -> void:
 			_preferences.cursor_size_percent = SETTINGS_SCRIPT.CURSOR_SIZE_PERCENTAGES[index]
+	)
+
+
+func _add_camera_shake() -> void:
+	var choices: Array[String] = []
+	for percent in SETTINGS_SCRIPT.SHAKE_PERCENTAGES:
+		choices.append("SETTINGS_OFF" if percent == 0 else "%d%%" % percent)
+	_add_options(
+		"SETTINGS_SHAKE",
+		choices,
+		SETTINGS_SCRIPT.SHAKE_PERCENTAGES.find(_preferences.camera_shake_percent),
+		func(index: int) -> void:
+			_preferences.camera_shake_percent = SETTINGS_SCRIPT.SHAKE_PERCENTAGES[index]
 	)
 
 
@@ -367,6 +381,7 @@ func _reset_page() -> void:
 		Page.GENERAL:
 			_preferences.set_locale(SETTINGS_SCRIPT.DEFAULT_LOCALE)
 			_preferences.show_fps = SETTINGS_SCRIPT.DEFAULT_SHOW_FPS
+			_preferences.camera_shake_percent = SETTINGS_SCRIPT.DEFAULT_SHAKE_PERCENT
 			_preferences.cursor_size_percent = SETTINGS_SCRIPT.DEFAULT_CURSOR_SIZE_PERCENT
 		Page.AUDIO:
 			_preferences.reset_audio()

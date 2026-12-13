@@ -2,6 +2,8 @@
 
 [resource]
 messages = {
+[&"", &"POTION_PROMOTED"]: [&"Backup potion moved to the main slot."],
+[&"", &"MAP_TOGGLE_PIN"]: [&"Pin / Unpin"],
 [&"", &"boss"]: [&"boss"],
 [&"", &"health"]: [&"health"],
 [&"", &"Seal"]: [&"Seal"],
