@@ -37,6 +37,8 @@ const TALK_BEATS_PER_SECOND := 6.0
 const TALK_PHRASE_SECONDS := 0.95
 const TALK_PAUSE_SECONDS := 0.18
 const TALK_NOD_RADIANS := 0.018
+const FLAP_SOUND := preload("res://assets/audio/foley/pico_flap.wav")
+const FLAP_VOLUME_DB := -23.0
 const WING_BEATS_PER_SECOND := 4.5
 const HOVER_BOB_METERS := 0.08
 const FLIGHT_ROLL_RADIANS := 0.035
@@ -91,7 +93,12 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	var beat := floori(_clock * WING_BEATS_PER_SECOND)
 	_clock += delta
+	if _airborne and is_visible_in_tree() and floori(_clock * WING_BEATS_PER_SECOND) != beat:
+		get_node("/root/AudioManager").play_sfx_3d(
+			FLAP_SOUND, global_position, FLAP_VOLUME_DB, randf_range(0.93, 1.07)
+		)
 	if _speaking:
 		_speech_clock += delta
 	_update_art()

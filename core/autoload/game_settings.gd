@@ -20,6 +20,9 @@ const GENERAL_SECTION := "general"
 const LOCALE_KEY := "locale"
 const SHOW_FPS_KEY := "show_fps"
 const DEFAULT_SHOW_FPS := false
+const SHAKE_KEY := "camera_shake_percent"
+const SHAKE_PERCENTAGES: Array[int] = [0, 25, 50, 75, 100]
+const DEFAULT_SHAKE_PERCENT := 100
 const CURSOR_SIZE_KEY := "cursor_size_percent"
 const CURSOR_SIZE_PERCENTAGES: Array[int] = [100, 125, 150, 175, 200, 225, 250, 275, 300]
 const DEFAULT_CURSOR_SIZE_PERCENT := 150
@@ -36,7 +39,8 @@ const VSYNC_KEY := "vsync"
 const FRAME_LIMIT_KEY := "frame_limit"
 const MSAA_KEY := "msaa"
 const QUALITY_KEY := "quality"
-const BUSES: Array[StringName] = [&"Master", &"Music", &"SFX", &"UI", &"Ambience"]
+const AMBIENCE_BUS := &"Ambience"
+const BUSES: Array[StringName] = [&"Master", &"Music", &"SFX", &"UI", AMBIENCE_BUS]
 const ACTIONS := {
 	&"up": "Move up",
 	&"left": "Move left",
@@ -85,6 +89,7 @@ const DEFAULT_FRAME_LIMIT := 0
 const DEFAULT_MSAA := Viewport.MSAA_DISABLED
 const DEFAULT_QUALITY := Quality.HIGH
 const MAX_VOLUME_PERCENT := 100
+const DEFAULT_AMBIENCE_PERCENT := 40
 
 var show_fps: bool:
 	get:
@@ -95,6 +100,18 @@ var show_fps: bool:
 			return
 		_store_preference(GENERAL_SECTION, SHOW_FPS_KEY, value)
 		fps_visibility_changed.emit(value)
+
+var camera_shake_percent: int:
+	get:
+		var percent := _read_int(GENERAL_SECTION, SHAKE_KEY, DEFAULT_SHAKE_PERCENT)
+		return percent if percent in SHAKE_PERCENTAGES else DEFAULT_SHAKE_PERCENT
+	set(percent):
+		if percent in SHAKE_PERCENTAGES and percent != camera_shake_percent:
+			_store_preference(GENERAL_SECTION, SHAKE_KEY, percent)
+
+var camera_shake_scale: float:
+	get:
+		return float(camera_shake_percent) / DEFAULT_SHAKE_PERCENT
 
 var cursor_size_percent: int:
 	get:
@@ -173,7 +190,8 @@ func set_locale(locale: String) -> void:
 
 
 func get_volume(bus: StringName) -> int:
-	var percent := _read_int(AUDIO_SECTION, bus, MAX_VOLUME_PERCENT)
+	var default_percent := DEFAULT_AMBIENCE_PERCENT if bus == AMBIENCE_BUS else MAX_VOLUME_PERCENT
+	var percent := _read_int(AUDIO_SECTION, bus, default_percent)
 	return clampi(percent, 0, MAX_VOLUME_PERCENT)
 
 

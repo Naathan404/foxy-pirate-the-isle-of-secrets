@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="StormStrikeProfile" format=3]
 
 [ext_resource type="Script" path="res://world/gimmick/storm/storm_strike_profile.gd" id="1_profile"]
-[ext_resource type="AudioStream" path="res://assets/audio/world/slag_burst.wav" id="2_sound"]
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/powder_blast.wav" id="2_sound"]
 
 [resource]
 script = ExtResource("1_profile")

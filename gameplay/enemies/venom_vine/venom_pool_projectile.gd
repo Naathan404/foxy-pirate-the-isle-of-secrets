@@ -4,6 +4,8 @@ extends Node3D
 
 signal impacted(landing_position: Vector3, pool: VenomAcidPool)
 
+const VENOM_POOL_SOUND_DB := -16.0
+const VENOM_POOL_SOUND := preload("res://assets/audio/enemies/venom_pool.wav")
 const ACID_POOL_SCRIPT := preload("res://gameplay/enemies/venom_vine/venom_acid_pool.gd")
 const GLOB_SHEET := preload("res://assets/sprites/enemies/venom_vine/venom_glob_and_pool.png")
 const PARTICLE_SHEET := preload("res://assets/sprites/enemies/venom_vine/venom_acid_particles.png")
@@ -413,6 +415,9 @@ func _detonate() -> void:
 	if _detonated:
 		return
 	_detonated = true
+	get_node("/root/AudioManager").play_sfx_3d(
+		VENOM_POOL_SOUND, global_position, VENOM_POOL_SOUND_DB, 1.0
+	)
 	if is_instance_valid(_direct_hitbox):
 		_direct_hitbox.end_attack()
 		_direct_hitbox.set_deferred("monitoring", false)

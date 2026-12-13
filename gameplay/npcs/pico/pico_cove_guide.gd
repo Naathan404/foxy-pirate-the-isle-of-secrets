@@ -560,7 +560,9 @@ func _on_item_picked_up(item: BaseItem, _quantity: int) -> void:
 		return
 	var missing := tide_pillar.materials[item] - _inventory.count_item(item.item_id)
 	if missing > 0:
-		_ui.remind(tr("PICO_COVE_GUIDE_040") % [_ui.item_name(item.display_name), missing])
+		# The pickup already has a sound. Keep the material count as a text reminder.
+		var reminder := tr("PICO_COVE_GUIDE_040") % [_ui.item_name(item.display_name), missing]
+		_ui.remind(reminder, false)
 
 
 func _on_inventory_changed() -> void:
@@ -662,7 +664,7 @@ func _wait_and_tour() -> void:
 	step = Step.IDLE
 	_player.blocked = false
 	_teaching = false
-	_ui.hide()
+	_ui.set_objective("", "")
 	pico.fly_to(pico.global_position + DEPARTURE_OFFSET, FLIGHT_SECONDS)
 	await pico.landed
 	pico.queue_free()

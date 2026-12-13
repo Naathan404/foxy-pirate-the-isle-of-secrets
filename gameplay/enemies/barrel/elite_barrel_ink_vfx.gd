@@ -8,8 +8,8 @@ enum Zone { WARNING, SHOCKWAVE, POOL }
 const ZONE_SHADER := preload("res://gameplay/enemies/barrel/elite_barrel_ink_zone.gdshader")
 const SPLASH_SCENE := preload("res://gameplay/enemies/barrel/barrel_bullet_impact.tscn")
 const DROP_TEXTURE: Texture2D = preload("res://assets/sprites/effects/Dust Particle.png")
-const BLAST_SOUND: AudioStream = preload("res://assets/audio/combat/bow_impact.wav")
-const CHARGE_SOUND: AudioStream = preload("res://assets/audio/combat/dagger_throw.wav")
+const BLAST_SOUND: AudioStream = preload("res://assets/audio/enemies/powder_blast.wav")
+const CHARGE_SOUND: AudioStream = preload("res://assets/audio/boss/dive.wav")
 const INK_LIGHT := Color(0.86, 0.5, 0.6, 1.0)
 const INK_DARK := Color(0.3, 0.09, 0.19, 1.0)
 const GROUND_LIFT_METERS := 0.07

@@ -4,6 +4,8 @@ extends EnemyState
 
 enum Phase { RETREAT, HIDDEN, RELOCATE_TELEGRAPH, EMERGE }
 
+const FOLIAGE_BREAK_SOUND_DB := -14.0
+const FOLIAGE_BREAK_SOUND := preload("res://assets/audio/world/foliage_break.wav")
 const FRAME_COUNT := VenomVine.BURROW_FRAME_COUNT
 
 var _phase: Phase = Phase.RETREAT
@@ -91,6 +93,9 @@ func _exit() -> void:
 
 
 func _begin_emerge(vine: VenomVine) -> void:
+	get_node("/root/AudioManager").play_sfx_3d(
+		FOLIAGE_BREAK_SOUND, vine.global_position, FOLIAGE_BREAK_SOUND_DB, 1.0
+	)
 	_phase = Phase.EMERGE
 	_remaining_seconds = vine.burrow_transition_seconds
 	if is_instance_valid(vine.visual):

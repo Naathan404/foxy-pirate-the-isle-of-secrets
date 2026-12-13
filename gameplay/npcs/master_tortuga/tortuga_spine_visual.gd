@@ -5,6 +5,8 @@ extends NpcVisual
 signal clip_finished(clip: StringName)
 
 const SKELETON_PATH := "res://assets/spine/master_tortuga/tortuga_skeleton.tres"
+const HAMMER := preload("res://assets/audio/ui/forge_hammer.wav")
+const AMBIENT_HAMMER_DB := -17.0
 const FORGE_CLIP := &"forge"
 const OPEN_CLIP := &"put_down_talk"
 const TALK_CLIP := &"talk_idle"
@@ -86,12 +88,10 @@ func play_clip(clip: StringName, loop: bool = false) -> bool:
 
 
 func _emit_forge_impact() -> void:
-	if (
-		not hammer_shockwave_enabled
-		or _clip != FORGE_CLIP
-		or not is_visible_in_tree()
-		or get_tree().paused
-	):
+	if _clip != FORGE_CLIP or not is_visible_in_tree() or get_tree().paused:
+		return
+	get_node("/root/AudioManager").play_sfx_3d(HAMMER, global_position, AMBIENT_HAMMER_DB)
+	if not hammer_shockwave_enabled:
 		return
 	var controller := get_node("/root/ShockwaveController")
 	# Ambient hammer strikes must not replace a combat or reward shockwave.

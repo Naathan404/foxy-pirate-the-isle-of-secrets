@@ -1,6 +1,8 @@
 class_name EliteCoralSkeleton
 extends CoralSkeleton
 
+const BONE_RATTLE_SOUND_DB := -10.0
+const BONE_RATTLE_SOUND := preload("res://assets/audio/enemies/bone_rattle.wav")
 const MORTAR_SCRIPT := preload("res://gameplay/enemies/coral_skeleton/coral_poison_mortar.gd")
 
 @export_group("Elite Revive")
@@ -138,6 +140,9 @@ func set_reviving(value: bool) -> void:
 func complete_revive() -> void:
 	if can_revive():
 		current_life += 1
+		get_node("/root/AudioManager").play_sfx_3d(
+			BONE_RATTLE_SOUND, global_position, BONE_RATTLE_SOUND_DB, 1.0
+		)
 	if is_instance_valid(hp) and hp.is_alive():
 		var next_max := get_life_max_hp(current_life)
 		hp.set_max_hp_modifier(&"elite_life", next_max - _base_life_max_hp)

@@ -27,6 +27,7 @@ func show_world() -> void:
 
 func show_biome() -> void:
 	_clear()
+	_add_hint([INPUT_ICONS.MOUSE_LEFT], TEXT.text("MAP_TOGGLE_PIN"))
 	_add_hint([INPUT_ICONS.MOUSE_WHEEL], TEXT.text("GAME_TEXT_0945"))
 	_add_hint([INPUT_ICONS.MOUSE_DRAG], TEXT.text("GAME_TEXT_0587"))
 	_add_hint([INPUT_ICONS.MOUSE_RIGHT], TEXT.text("GAME_TEXT_0143"))

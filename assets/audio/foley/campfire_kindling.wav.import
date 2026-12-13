@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://bk7c2dw68kndx"
-path="res://.godot/imported/campfire_rested.wav-62bb48d9a32c3546863fdfb03be5c061.sample"
+path="res://.godot/imported/campfire_kindling.wav-1a71d19ce32ed77bbf25ed99391117f6.sample"
 
 [deps]
 
-source_file="res://assets/audio/ui/campfire_rested.wav"
-dest_files=["res://.godot/imported/campfire_rested.wav-62bb48d9a32c3546863fdfb03be5c061.sample"]
+source_file="res://assets/audio/foley/campfire_kindling.wav"
+dest_files=["res://.godot/imported/campfire_kindling.wav-1a71d19ce32ed77bbf25ed99391117f6.sample"]
 
 [params]
 

@@ -3,6 +3,10 @@ extends EnemyBase
 
 ## TargetDetector dimensions are configured here so level design only edits gameplay values.
 
+const CHARGE_DB := -12.0
+const COLLISION_DB := -10.0
+const INHALE := preload("res://assets/audio/enemies/hermit_inhale.wav")
+const SHELL_HIT := preload("res://assets/audio/enemies/crab_slam.wav")
 const MAX_IMPACT_NORMAL_Y := 0.5
 
 @export_group("Hermit Crab Detection")
@@ -47,6 +51,15 @@ func _physics_process(delta: float) -> void:
 
 
 ## Hook for variants: the attack state calls it as the stun after a dash begins.
+func play_inhale(seconds: float) -> void:
+	var pitch := clampf(INHALE.get_length() / maxf(seconds, 0.01), 0.75, 1.5)
+	get_node("/root/AudioManager").play_sfx_3d(INHALE, global_position, CHARGE_DB, pitch)
+
+
+func play_shell_hit() -> void:
+	get_node("/root/AudioManager").play_sfx_3d(SHELL_HIT, global_position, COLLISION_DB, 0.77)
+
+
 func on_dash_stun_started() -> void:
 	pass
 

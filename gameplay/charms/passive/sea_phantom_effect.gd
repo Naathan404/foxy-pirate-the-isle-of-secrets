@@ -8,6 +8,7 @@ const LAUNCH_SECONDS := 0.36
 const LAUNCH_SURGE_RADIUS_UNITS := 1.3
 const LAUNCH_SHAKE_PIXELS := 2.5
 const LAUNCH_SHAKE_SECONDS := 0.10
+const PHANTOM_SOUND := preload("res://assets/audio/charms/tide.wav")
 const LAUNCH_VOLUME_DB := -7.0
 const LAUNCH_PITCH := 0.82
 const WALL_SPLASH_RADIUS_UNITS := 0.8
@@ -56,7 +57,7 @@ func on_dash_started() -> void:
 		FLAME_COLOR
 	)
 	CharmFeel.shake(actor, LAUNCH_SHAKE_PIXELS, LAUNCH_SHAKE_SECONDS)
-	CharmFeel.sound(actor, CharmFeel.WHOOSH_SOUND, start, LAUNCH_VOLUME_DB, LAUNCH_PITCH)
+	CharmFeel.sound(actor, PHANTOM_SOUND, start, LAUNCH_VOLUME_DB, LAUNCH_PITCH)
 	var target := _nearest_target()
 	var controller := actor.get("weapon_controller") as WeaponController
 	var weapon := controller.equipped if is_instance_valid(controller) else null

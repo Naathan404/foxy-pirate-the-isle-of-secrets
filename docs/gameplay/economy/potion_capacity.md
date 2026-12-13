@@ -67,8 +67,11 @@ same gameplay-input gate as drinking, so inventory/dialogue/death block it.
 `equip_secondary_potion()`, `unequip_secondary_potion()`,
 `is_secondary_equipped()`, and `get_secondary_quantity()` expose the backup API.
 Both HUD sockets refresh counts on inventory changes. A depleted assigned potion
-keeps its icon with a grey tint and count 0. No automatic reassignment or cycling
-through unassigned inventory potions occurs. Empty slots can also be swapped;
+keeps its icon with a grey tint and count 0. When removing the last copy through
+`remove_item` or `remove_from_slot`, Inventory emits `item_depleted(item_id)`.
+If this was the main potion and the backup is usable, the two assignments swap
+immediately. The backup stays intact until the next drink. Other items and empty
+backups never trigger this change. Empty slots can also be swapped;
 when both slots are empty, swapping returns false.
 
 ### HUD feedback
@@ -80,7 +83,8 @@ The existing `potion_used` signal remains unchanged.
 
 `PotionHudFeedback` shows a short message beside the potion sockets with the potion
 icon, action, remaining count and actual restoration. The last bottle receives a
-distinct warning and a hint to hold the currently bound swap key. Empty/unassigned
+warning and either a backup promotion notice or the bound quick-select hint.
+The USED event always identifies the consumed bottle. Empty/unassigned
 slots, unavailable selections and already-full HP/SP each show a reason. A blocked
 SP recovery is reported as unavailable rather than as a full bar. Repeated rejected
 input is throttled; successful consecutive uses always refresh the latest quantity.

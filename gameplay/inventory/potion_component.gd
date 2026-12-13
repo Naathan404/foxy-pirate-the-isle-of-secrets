@@ -36,6 +36,8 @@ var buffs := PotionBuffs.new()
 
 
 func _ready() -> void:
+	if inventory != null:
+		inventory.item_depleted.connect(_on_item_depleted)
 	add_child(buffs)
 	buffs.changed.connect(_sync_stamina_buffs)
 	if health != null:
@@ -108,15 +110,27 @@ func unequip_secondary_potion() -> bool:
 func swap_potions() -> bool:
 	if equipped_potion == null and secondary_potion == null:
 		return _reject(Feedback.NO_SELECTION)
-	var previous: Potion = equipped_potion
+	_exchange_slots(true)
+	feedback_requested.emit(Feedback.SWAPPED, equipped_potion, Vector2.ZERO)
+	return true
+
+
+func _on_item_depleted(item_id: StringName) -> void:
+	if equipped_potion == null or equipped_potion.item_id != item_id:
+		return
+	if _can_equip(secondary_potion):
+		_exchange_slots(false)
+
+
+func _exchange_slots(play_sound: bool) -> void:
+	var previous := equipped_potion
 	equipped_potion = secondary_potion
 	secondary_potion = previous
 	# Commit both slots before notifying consumers.
-	_play_equip_sound()
+	if play_sound:
+		_play_equip_sound()
 	equipped_potion_changed.emit(equipped_potion)
 	secondary_potion_changed.emit(secondary_potion)
-	feedback_requested.emit(Feedback.SWAPPED, equipped_potion, Vector2.ZERO)
-	return true
 
 
 func get_secondary_quantity() -> int:
@@ -186,11 +200,13 @@ func use_equipped_potion() -> bool:
 	else:
 		return _reject(Feedback.UNAVAILABLE, equipped_potion)
 
-	inventory.remove_item(equipped_potion.item_id, 1)
+	# Removal can promote the backup before the HUD and tutorial receive USED.
+	var consumed := equipped_potion
+	inventory.remove_item(consumed.item_id, 1)
 	if is_inside_tree():
 		get_node("/root/AudioManager").play_sfx(DRINK_SOUND, DRINK_VOLUME_DB)
 	potion_used.emit()
-	feedback_requested.emit(Feedback.USED, equipped_potion, restored)
+	feedback_requested.emit(Feedback.USED, consumed, restored)
 	return true
 
 
@@ -205,7 +221,7 @@ func use_inventory_potion(potion: BuffPotion) -> bool:
 		return _reject(Feedback.EMPTY, potion)
 	buffs.apply(potion)
 	if is_inside_tree():
-		get_node("/root/AudioManager").play_sfx(DRINK_SOUND, DRINK_VOLUME_DB)
+		get_node("/root/AudioManager").play_ui(DRINK_SOUND, DRINK_VOLUME_DB)
 	feedback_requested.emit(Feedback.BUFF_USED, potion, Vector2.ZERO)
 	return true
 

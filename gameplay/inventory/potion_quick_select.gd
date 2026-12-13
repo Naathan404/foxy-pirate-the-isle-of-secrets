@@ -47,8 +47,9 @@ var _pending: bool = false
 var _opened: bool = false
 var _pressed_at: int = 0
 var _hovered: int = -1
-var _suppress_secondary_attack: bool = false
-var _secondary_block_until_frame: int = -1
+var _selection_click: InputEventMouseButton
+var _selection_click_held: bool = false
+var _click_block_until_frame: int = -1
 var _previous_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _previous_mouse_position: Vector2
 var _hover_tween: Tween
@@ -58,6 +59,7 @@ var _hover_tween: Tween
 @onready var _center_count: Label = $CenterContent/CenterCount
 @onready var _title: Label = $Title
 @onready var _hint: RichTextLabel = $Hint
+@onready var _audio := get_node("/root/AudioManager")
 @onready var _hitstop = get_node("/root/HitstopController")
 @onready var _game_manager = get_node("/root/GameManager")
 
@@ -99,15 +101,16 @@ func _input(event: InputEvent) -> void:
 	if (
 		event is InputEventMouseButton
 		and event.button_index == MOUSE_BUTTON_RIGHT
-		and (_opened or _suppress_secondary_attack)
+		and (_opened or _selection_click_held)
 	):
 		if event.pressed and _opened and _can_interact():
-			_suppress_secondary_attack = true
+			_selection_click = event
+			_selection_click_held = true
 			if _confirm_selection(true):
 				cancel_selection()
 		elif not event.pressed:
-			_suppress_secondary_attack = false
-			_secondary_block_until_frame = Engine.get_physics_frames() + 1
+			_selection_click_held = false
+			_click_block_until_frame = Engine.get_physics_frames() + 1
 			set_process(_pending or _opened)
 		get_viewport().set_input_as_handled()
 		return
@@ -130,11 +133,11 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
-	if _suppress_secondary_attack and not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-		_suppress_secondary_attack = false
-		_secondary_block_until_frame = Engine.get_physics_frames() + 1
+	if _selection_click_held and not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+		_selection_click_held = false
+		_click_block_until_frame = Engine.get_physics_frames() + 1
 	if not _pending and not _opened:
-		set_process(_suppress_secondary_attack)
+		set_process(_selection_click_held)
 		return
 	if not _can_interact():
 		cancel_selection()
@@ -167,6 +170,7 @@ func _open_selection() -> void:
 	_player.clear_gameplay_input()
 	_pending = false
 	_opened = true
+	_audio.play_menu_cue(_audio.MenuCue.WHEEL_OPEN)
 	_hovered = -1
 	_player.potion_selection_active = true
 	_player.set_horizontal_velocity(Vector3.ZERO)
@@ -190,19 +194,27 @@ func cancel_selection() -> void:
 		slot.scale = Vector2.ONE
 	if _opened:
 		_opened = false
+		if not is_queued_for_deletion() and not get_tree().paused:
+			_audio.play_menu_cue(_audio.MenuCue.WHEEL_CLOSE)
 		_hitstop.end_slow_motion(self)
 		if is_instance_valid(_player):
 			_player.potion_selection_active = false
 		Input.mouse_mode = _previous_mouse_mode
 		get_viewport().warp_mouse(_previous_mouse_position)
 	hide()
-	set_process(_suppress_secondary_attack)
+	set_process(_selection_click_held)
 
 
-## Keep polling gameplay from treating the selection click as a weapon skill.
-func blocks_secondary_attack() -> bool:
+## Polling bypasses handled events. Guard whichever attack currently uses the wheel click.
+func blocks_attack(action: StringName) -> bool:
 	# A press and release in one frame can leave Input.is_action_just_pressed() true.
-	return _suppress_secondary_attack or Engine.get_physics_frames() <= _secondary_block_until_frame
+	if not _selection_click_held and Engine.get_physics_frames() > _click_block_until_frame:
+		return false
+	return (
+		_selection_click != null
+		and InputMap.has_action(action)
+		and InputMap.event_is_action(_selection_click, action)
+	)
 
 
 func _confirm_selection(secondary: bool = false) -> bool:
@@ -233,6 +245,7 @@ func _update_hover() -> void:
 	for slot in _slots:
 		slot.scale = Vector2.ONE
 	if _hovered >= 0:
+		_audio.play_menu_cue(_audio.MenuCue.WHEEL_TICK)
 		var slot := _slots[_hovered]
 		slot.pivot_offset = slot.size * 0.5
 		_hover_tween = create_tween().set_ignore_time_scale(true)

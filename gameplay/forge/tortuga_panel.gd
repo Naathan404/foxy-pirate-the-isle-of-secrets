@@ -18,6 +18,7 @@ const DEVELOPMENT_TOOLS = preload("res://core/debug/development_tools.gd")
 
 const COST_SCENE: PackedScene = preload("res://gameplay/forge/tortuga_cost_chip.tscn")
 const SLOT_SCENE: PackedScene = preload("res://gameplay/inventory/menu/catalog_slot.tscn")
+const CRAFT_SOUND := preload("res://assets/audio/ui/forge_craft.wav")
 const HAMMER_SOUND := preload("res://assets/audio/ui/forge_hammer.wav")
 const HAMMER_VOLUME_DB := -8.0
 const FORGE_APPLIED_SOUND := preload("res://assets/audio/ui/forge_applied.wav")
@@ -254,6 +255,7 @@ func open_for(player: Player) -> bool:
 	_tab = Tab.CRAFT
 	_refresh_tabs(false)
 	_refresh()
+	_audio.play_menu_cue(_audio.MenuCue.SHOP_OPEN)
 	_play_open_feedback()
 	_focus_default()
 	return true
@@ -287,7 +289,7 @@ func close_panel(force := false) -> void:
 	if _is_closing:
 		return
 	_is_closing = true
-	_audio.play_menu_cue(_audio.MenuCue.BACK)
+	_audio.play_menu_cue(_audio.MenuCue.SHOP_CLOSE)
 	_kill_tween(_transition_tween)
 	_embers.emitting = false
 	_transition_tween = _make_tween()
@@ -639,7 +641,7 @@ func _complete_action() -> void:
 			_set_feedback(SUCCESS_MARK + TEXT.text("GAME_TEXT_0035") % crafted_name, success_color)
 			_end_fee_waiver()
 			_refresh()
-			_audio.play_ui(HAMMER_SOUND, HAMMER_VOLUME_DB)
+			_audio.play_ui(CRAFT_SOUND, HAMMER_VOLUME_DB)
 			_play_strike(_big_icon)
 			weapon_crafted.emit(_work_weapon_id)
 		else:
