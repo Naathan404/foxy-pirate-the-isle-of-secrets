@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://etrxpr68gxyd" path="res://core/components/hitbox_component.gd" id="5_5bjjf"]
 [ext_resource type="Script" uid="uid://bh8u8ifdhe86v" path="res://gameplay/combat/combat_feedback.gd" id="7_ogmxt"]
 [ext_resource type="Script" uid="uid://c61oe07pse2nr" path="res://gameplay/weapons/dagger_throw_vfx.gd" id="8_vfx"]
+[ext_resource type="AudioStream" path="res://assets/audio/combat/dagger_spin.wav" id="9_spin"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_jpyye"]
 radius = 0.7984563
@@ -20,6 +21,13 @@ position = Vector3(0, 0, 0.13988447)
 pixel_size = 0.0035
 texture_filter = 1
 texture = ExtResource("1_oar54")
+
+[node name="SpinAudio" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("9_spin")
+volume_db = -14.0
+unit_size = 32.0
+max_distance = 80.0
+bus = &"SFX"
 
 [node name="ThrowVFX" type="Node3D" parent="." unique_id=2143465647]
 transform = Transform3D(2.1205804, 0, 0, 0, 1, 0, 0, 0, 2.725653, 0, 0, 0)

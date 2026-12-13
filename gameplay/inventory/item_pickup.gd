@@ -7,8 +7,6 @@ const BOSS_DIARY_ITEM: BaseItem = preload("res://data/items/quest/boss_diary.tre
 const CHARM_UNLOCK := preload("res://gameplay/charms/progression/charm_unlock.tscn")
 const BLUEPRINT_UNLOCK_PATH := "res://gameplay/weapons/blueprints/blueprint_unlock.tscn"
 const BLUEPRINT_RECEIVED_FLAG_PREFIX := "blueprint_received."
-const PICKUP_SOUND := preload("res://assets/audio/foley/item_pickup.wav")
-const PICKUP_VOLUME_DB := -6.0
 const SHOWCASE_SOUND_DB := -10.0
 const CHARM_HIGHLIGHT := Color("ff4d6d")
 const UNIQUE_HIGHLIGHT := Color("ffc23d")
@@ -443,6 +441,5 @@ func _collect(target: Node3D) -> void:
 func _notify_pickup(inventory: Inventory, accepted_quantity: int) -> void:
 	if accepted_quantity <= 0:
 		return
-	var pitch := randf_range(0.96, 1.04)
-	get_node("/root/AudioManager").play_sfx(PICKUP_SOUND, PICKUP_VOLUME_DB, pitch)
+	get_node("/root/AudioManager").play_item_pickup()
 	inventory.notify_item_picked_up(item, accepted_quantity)

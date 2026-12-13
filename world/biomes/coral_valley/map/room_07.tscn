@@ -105,7 +105,7 @@ shader_parameter/highlight_tint = Color(1.12, 0.98, 0.88, 1)
 shader_parameter/vignette_color = Color(0.045, 0.015, 0.09, 1)
 shader_parameter/vignette_strength = 0.52
 
-[node name="room_07" unique_id=1757759230 instance=ExtResource("1_base")]
+[node name="room_07" unique_id=1757759230 groups=["silas_market_music"] instance=ExtResource("1_base")]
 editor_description = "Last Camp (checkpoint 3): the only safe room before the boss. A lantern-lit road runs from the west pier to the east pier past the campfire plaza; Silas keeps his stall by the road; two wrecked boats lie on the north beach. Moonlit black market: tents, lantern strings and contraband around Silas. No enemies, no tide."
 safe_room = true
 open_exits = 10

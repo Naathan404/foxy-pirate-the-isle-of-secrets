@@ -3,6 +3,10 @@ extends WeaponAttack
 const SPRITE_FEEDBACK: Script = preload("res://gameplay/weapons/dagger_sprite_feedback.gd")
 
 const IMPACT_VFX: Script = preload("res://gameplay/weapons/dagger_impact_vfx.gd")
+const THROW_SOUND := preload("res://assets/audio/combat/dagger_skill.wav")
+const CATCH_SOUND := preload("res://assets/audio/combat/dagger_catch.wav")
+const CATCH_VOLUME_DB := -14.0
+const RETURN_SPIN_PITCH := 1.16
 const HIT_HOLD_SECONDS := 0.07
 const CATCH_SHAKE_PIXELS := 3.5
 const CATCH_SHAKE_SECONDS := 0.1
@@ -26,6 +30,7 @@ const CATCH_SHAKE_SECONDS := 0.1
 @export_range(0.0, 0.3, 0.01) var enemy_recoil: float = 0.18
 @export_range(0.0, 0.05, 0.001) var launch_hitstop: float = 0.022
 @export_range(0.0, 6.0, 0.1) var launch_shake: float = 1.8
+@export_range(-40.0, 0.0, 1.0) var throw_volume_db: float = -8.0
 
 @export_group("Fire Trail")
 ## Lửa cam khi dao bay đi, đổi sang lửa xanh khi dao quay về (cùng màu với ThrowVFX).
@@ -54,6 +59,8 @@ var _spin_angle: float = 0.0
 @onready var hit_area: HitBox = $HitBox
 @onready var _vfx: Node3D = $ThrowVFX
 @onready var _blade: Sprite3D = $Blade
+@onready var _spin_audio: AudioStreamPlayer3D = $SpinAudio
+@onready var _audio := get_node("/root/AudioManager")
 
 
 # windup
@@ -111,6 +118,7 @@ func activate() -> void:
 	_vfx.start(_blade)
 	_switch_fire_trail(outbound_trail_scene)
 	_play_launch_feedback()
+	_spin_audio.play()
 	set_physics_process(true)
 
 
@@ -129,6 +137,7 @@ func _physics_process(delta: float) -> void:
 	age += delta
 	# Dọn dao nếu foxy dead hoặc dao tồn tại quá lâu
 	if not is_instance_valid(thrower) or age >= lifetime:
+		_spin_audio.stop()
 		_vfx.finish()
 		_switch_fire_trail(null)
 		queue_free()
@@ -139,6 +148,8 @@ func _physics_process(delta: float) -> void:
 		var heading: Vector3 = target - global_position
 		global_position = global_position.move_toward(target, return_speed * delta)
 		if global_position.distance_to(target) <= catch_distance:
+			_spin_audio.stop()
+			_audio.play_sfx(CATCH_SOUND, CATCH_VOLUME_DB)
 			_vfx.finish(true)
 			get_node("/root/ScreenShakeController").request(
 				CATCH_SHAKE_PIXELS, CATCH_SHAKE_SECONDS, heading
@@ -178,6 +189,7 @@ func _begin_return() -> void:
 	if returning:
 		return
 	returning = true
+	_spin_audio.pitch_scale = RETURN_SPIN_PITCH
 	_vfx.turn()
 	_switch_fire_trail(return_trail_scene)
 	_begin_damage_pass()
@@ -225,6 +237,7 @@ func _spawn_impact(at: Vector3, direction: Vector3, target: Node, impact_scale: 
 
 
 func _play_launch_feedback() -> void:
+	_audio.play_sfx(THROW_SOUND, throw_volume_db)
 	if context.actor is Player and is_instance_valid(context.actor.visual.sprite):
 		_sprite_feedback(context.actor.visual.sprite).kick(-flight_direction, launch_recoil)
 	get_node("/root/HitstopController").request(launch_hitstop)

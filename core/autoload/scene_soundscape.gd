@@ -11,8 +11,10 @@ const ICE_DIRECTORY := "res://world/biomes/ice/map/"
 const HUB_DIRECTORY := "res://world/biomes/hub/map/"
 const COVE_SCENE := HUB_DIRECTORY + "castaway_cove.tscn"
 const TUTORIAL_DIRECTORY := "res://world/biomes/tutorial/"
+const SILAS_MARKET_GROUP := &"silas_market_music"
 const MENU_MUSIC: AudioStream = preload("res://assets/audio/music/title_menu.ogg")
 const RAID_MUSIC := preload("res://assets/audio/music/coral_siege.ogg")
+const SILAS_MARKET_MUSIC: AudioStream = preload("res://assets/audio/music/silas_black_market.ogg")
 const CORAL_TRACKS: Array[AudioStream] = [
 	preload("res://assets/audio/music/cay_breeze.ogg"),
 	preload("res://assets/audio/music/treasure_hunter.ogg"),
@@ -52,6 +54,7 @@ var _ambience_fade: Tween
 var _boss_music := BossMusic.EXPLORATION
 var _active_raids: Dictionary[int, bool] = {}
 var _is_coral := false
+var _is_silas_market := false
 var _coral_track: AudioStream
 var _next_coral_index := 0
 var _coral_break_seconds := 0.0
@@ -82,7 +85,7 @@ func _process(delta: float) -> void:
 			_gull_player.pitch_scale = randf_range(0.96, 1.04)
 			_gull_player.play()
 			_gull_seconds = randf_range(GULL_MIN_INTERVAL_SECONDS, GULL_MAX_INTERVAL_SECONDS)
-	if _coral_break_seconds <= 0.0 or not _active_raids.is_empty():
+	if _is_silas_market or _coral_break_seconds <= 0.0 or not _active_raids.is_empty():
 		return
 	_coral_break_seconds -= delta
 	if _coral_break_seconds <= 0.0 and _is_coral and _boss_music == BossMusic.EXPLORATION:
@@ -122,6 +125,7 @@ func _on_scene_changed() -> void:
 	if entering_coral:
 		_watch_raids(scene)
 	_is_coral = entering_coral
+	_is_silas_market = scene != null and scene.is_in_group(SILAS_MARKET_GROUP)
 	_boss_music = BossMusic.EXPLORATION
 	_sync_tracks(path)
 
@@ -195,10 +199,13 @@ func _sync_tracks(path: String) -> void:
 		ambience = HUB_AMBIENCE
 	elif path.begins_with(TUTORIAL_DIRECTORY):
 		music = TUTORIAL_MUSIC
+	var exploring := _active_raids.is_empty() and _boss_music == BossMusic.EXPLORATION
+	var market_music := _is_silas_market and exploring
+	if market_music:
+		music = SILAS_MARKET_MUSIC
 	_music_fade = _set_track(_music, music, music_gain, music_fade_seconds, _music_fade)
 	_ambience_fade = _set_track(_ambience, ambience, AMBIENCE_GAIN, FADE_SECONDS, _ambience_fade)
-	var exploring := _active_raids.is_empty() and _boss_music == BossMusic.EXPLORATION
-	var gulls_enabled := path == COVE_SCENE or (_is_coral and exploring)
+	var gulls_enabled := not market_music and (path == COVE_SCENE or (_is_coral and exploring))
 	if gulls_enabled == _gulls_enabled:
 		return
 	_gulls_enabled = gulls_enabled

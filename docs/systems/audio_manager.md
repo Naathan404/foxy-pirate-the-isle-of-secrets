@@ -12,7 +12,8 @@
 - Cue thoại Dialogic có một player riêng trên bus `UI`. Câu mới thay cue cũ.
   UI riêng của Pico phát tiếng theo số chữ vừa hiện, dừng ngay khi bỏ qua dòng.
   Khi Pico nói, tiếng chim phát ở đầu câu cùng tiếng gõ chữ. Nhắc nhanh của Pico
-  phát tiếng chim cách nhau ít nhất 650 ms.
+  phát tiếng chim cách nhau ít nhất 650 ms. Tiếng gõ chữ của khung thoại Pirate
+  Dialogue và UI hướng dẫn Pico đều ở −6 dB.
 - Audio thuộc autoload, nên có thể phát hết dù item, projectile hoặc VFX gọi nó
   đã bị xóa. SFX đang phát cũng có thể kéo dài sang scene kế tiếp; gọi
   `stop_all_sfx()` trước khi đổi scene nếu muốn cắt toàn bộ.
@@ -57,6 +58,8 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
 - Chỉnh từng tiếng ở tham số `volume_db`; dagger vẫn có `Throw Volume Db` và
   `Hit Volume Db` trên node `ThrowVFX`.
 - Chỉnh cả nhóm ở Audio dock bằng các bus `Master`, `SFX`, `UI`, `Music` và `Ambience`.
+- `GameSettings` dùng 40% cho `Ambience` khi chưa có giá trị lưu hoặc khi khôi phục
+  cài đặt âm thanh. Bốn bus còn lại mặc định 100%.
 - Bus `SFX` có gain +2,5 dB. Master giới hạn đỉnh ở −1 dB khi nhiều tiếng
   phát cùng lúc. Nhạc khám phá dùng hệ số 0,13; nhạc boss có mức riêng.
 - Chỉnh số slot / phạm vi 3D bằng các export ở `audio_manager.gd`; thay số lượng
@@ -82,6 +85,12 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
 - [Raid khó](raid_room.md) dùng `coral_siege.ogg` và tạm ngưng hải âu từ khi
   `RaidStage.started` phát đến khi stage cuối kết thúc. Khi hết giao tranh, phát
   bài khám phá kế tiếp. Nhạc và khoảng lặng của boss luôn được ưu tiên.
+- Nhạc chợ đen `silas_black_market.ogg` phát lặp ngay khi vào phòng có group
+  `silas_market_music` trên node gốc. Các phòng đang dùng là `room_07`,
+  `room_19`, `room_35` và `silas_tent` ở Hub. Nhạc tiếp tục khi nói chuyện
+  hoặc mở quầy. Trong phòng vẫn nghe sóng hoặc gió của vùng, còn tiếng hải âu
+  và bộ đếm khoảng nghỉ giữa các bài Coral Valley tạm dừng. Khi rời phòng,
+  game chuyển mượt về nhạc của nơi đến.
 - Đi giữa các phòng cùng khu vực giữ vị trí phát hoặc thời gian nghỉ còn lại.
   Khi đổi khu vực, các track
   chuyển âm lượng trong 0,85 giây. Nhạc và ambience tiếp tục khi mở inventory
@@ -104,9 +113,14 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
 - Dagger có cue riêng cho chém thường và đòn kết combo. Harpoon có âm đâm và
   âm trúng riêng. Đòn vào vật thể dùng cue của vật liệu, còn bia tập phát thêm
   âm trúng của vũ khí. Meteor Staff có tiếng đá va riêng lúc thiên thạch chạm đất.
+- Kỹ năng ném dao găm phát tiếng lúc rời tay. Âm xoay phát lặp theo vị trí lưỡi
+  dao và lên tông nhẹ khi quay về. Âm này dừng khi dao biến mất hoặc được bắt.
+  Tiếng bắt dao chỉ phát khi dao về tới Foxy. Va chạm vẫn do `ThrowVFX` phát.
 - Bước chân chạy theo quãng đường thực sự đi được trên sàn, cách nhau ít nhất
-  0,22 giây và dùng ba biến thể mỗi bề mặt. Âm bùn và nước theo trạng thái của
-  Foxy. `HubTerrain` cung cấp vùng cỏ và đá. Với sàn có một vật liệu, gán group
+  0,22 giây. Mỗi bề mặt có ba biến thể và cao độ thay đổi theo từng bước
+  (0,97–1,04 lần). Bước trên cát phát ở −17 dB, các mặt sàn khác ở −14 dB.
+  Âm bùn và nước theo trạng thái của Foxy. `HubTerrain` cung cấp vùng cỏ và đá.
+  Với sàn có một vật liệu, gán group
   `footstep_wood`, `footstep_stone` hoặc `footstep_grass` trên thân va chạm.
   Bốn lối đi chung trong `world/biomes/base/`, cầu ở Hub và sàn di động dùng
   `footstep_wood`. Nền mặc định dùng tiếng cát. Foxy cũng phát cue tiếp đất và dẫm vào nước.
@@ -126,7 +140,9 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
   bùa bị động phát khi hiệu ứng xảy ra, nhận tài nguyên hoặc tăng cộng dồn
   (tối đa một lần mỗi 180 ms cho mỗi ID). Sea Phantom phát lúc phóng và trúng.
   Ba bùa chỉ số trong `STAT_CHARMS` phát lúc người chơi gắn bùa trong túi.
-- HUD phát hiệu lệnh hoàn thành cho cả nhiệm vụ truyện và nhiệm vụ trên bảng.
+- HUD phát cùng một âm hoàn thành cho nhiệm vụ truyện, nhiệm vụ trên bảng
+  và mục tiêu hướng dẫn. Trong hướng dẫn, âm phát cùng dấu hoàn thành trên
+  bảng mục tiêu khi người chơi trở lại phần điều khiển.
   Vòng thuốc có ba âm mở, chuyển ô và đóng. Trong túi, đổi trang, lọc, chọn,
   kéo thả và thao tác với vật phẩm dùng bus UI để vẫn nghe được khi tạm dừng.
 - Landing, Main Menu, save slots, pause menu, inventory và World Map dùng cue
@@ -141,11 +157,17 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
   san hô hoặc vỏ sò, cây lá, dừa và kim loại. Dừa dùng `PALM` để tách tiếng đổ
   khỏi tiếng vỡ thùng gỗ. Đòn kết liễu vật thể phát cue vỡ.
 - `GameManager` phát cue rời cảnh với fade-out và cue đến cảnh với fade-in.
-  Campfire phát tiếng than và lửa ở gần Foxy, tăng theo cường độ hình ảnh,
-  cùng cue riêng khi hoàn thành nghỉ.
-- Đòn cuối mở rương phát tiếng gỗ vỡ và bản lề. Cue nhặt đồ phát khi thực sự
-  nhận được ít nhất một vật phẩm. Các đồng xu nhận liên tiếp dùng chung giới hạn
-  160 ms. Bùa và bản vẽ có hoạt cảnh nhận đồ vẫn dùng âm riêng của hoạt cảnh.
+  Lửa trại phát tiếng củi cháy ở gần Foxy. Khi chọn nghỉ hoặc nghỉ và lưu,
+  lửa phát thêm tiếng củi nổ ngắn rồi cháy rõ hơn trong lúc nghỉ. Cả hai lớp
+  âm dùng bus `Ambience` và tiếp tục khi game tạm dừng vì menu lửa trại.
+- Đòn cuối mở rương phát tiếng gỗ vỡ và bản lề. Tiếng nhặt đồ là một tiếng chạm
+  ngắn, nhấn nhẹ dải trung, với mức phát −11 dB. Trong phần thu thập nguyên liệu,
+  Pico báo số lượng còn thiếu bằng chữ để tránh phát thêm tiếng chim cùng lúc.
+  `AudioManager` chỉ phát tối đa một lần mỗi 100 ms
+  khi nhiều món được nhận cùng lúc. Số lượng và thông báo nhặt đồ vẫn cập nhật
+  theo từng món nhận thành công. Đồng xu có âm riêng đã giảm dải cao, mức
+  phát −13 dB và giới hạn 160 ms. Bùa và bản vẽ có hoạt cảnh nhận đồ vẫn dùng
+  âm riêng của hoạt cảnh.
 - Silas, Tortuga và Croak dùng chung âm mở và đóng cửa hàng. Silas phát hai
   cue riêng sau khi mua hoặc bán thành công. Tiếng búa nền của Tortuga theo
   nhịp hoạt ảnh và vị trí lò. Trong cửa hàng, chế tạo xong có ba nhát búa,
@@ -157,6 +179,24 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
   theo sự kiện. Tải lại trạng thái rương hoặc cổng dùng đường phục hồi riêng.
 
 ## Nguồn asset
+
+### Tiếng nhặt đồ, lửa trại và dao găm xoay
+
+- `item_pickup.wav` được tổng hợp cho game từ một tiếng chạm tròn và lớp ma sát
+  ở dải trung thấp. Phần đầu tăng âm lượng từ từ để làm dịu tiếng chạm.
+- `campfire_crackle.ogg` dùng bản thu củi cháy `fire.wav` của PagDev, đã biên tập
+  điểm nối để phát lặp. [Fireplace Sound loop · CC0](https://opengameart.org/content/fireplace-sound-loop)
+- `campfire_kindling.wav` dùng một đoạn ngắn từ `fire-1.wav` của AntumDeluge.
+  [Fire Crackling · CC0](https://opengameart.org/content/fire-crackling)
+- `dagger_skill.wav`, `dagger_spin.wav` và `dagger_catch.wav` được phối từ các lớp âm
+  tổng hợp. `dagger_spin.wav` dùng loop Forward để phát đủ cả lượt đi và lượt về.
+
+### Nhạc chợ đen của Silas
+
+`silas_black_market.ogg` là bản phối không lời mới ở 96 BPM, sử dụng tiếng
+dây gảy, sáo hơi, tiếng dây trầm kéo và bộ gõ nhẹ. Các lớp âm được tổng hợp
+cho game và phần đuôi vang được nối vào đầu để phát lặp. File dùng Ogg Vorbis
+stereo 32 kHz.
 
 ### Bản phối Coral Valley
 

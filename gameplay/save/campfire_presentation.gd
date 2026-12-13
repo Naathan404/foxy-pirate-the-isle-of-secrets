@@ -11,8 +11,8 @@ const FLICKER_PRIMARY_STRENGTH := 0.08
 const FLICKER_SECONDARY_STRENGTH := 0.04
 const CRACKLE_NEAR_METERS := 3.0
 const CRACKLE_FAR_METERS := 12.0
-const EMBER_CRACKLE_GAIN := 0.28
-const FLAME_CRACKLE_GAIN := 0.52
+const EMBER_CRACKLE_GAIN := 0.24
+const FLAME_CRACKLE_GAIN := 0.72
 
 @export var rest_point: CampfireRestPoint
 @export_range(0.1, 2.0, 0.05, "suffix:s") var ignition_seconds := 0.65
@@ -32,6 +32,7 @@ var _ignition: Tween
 @onready var _embers: GPUParticles3D = $Embers
 @onready var _smoke: GPUParticles3D = $Smoke
 @onready var _crackle: AudioStreamPlayer3D = $Crackle
+@onready var _kindling: AudioStreamPlayer3D = $Kindling
 @onready var _game := get_node("/root/GameManager")
 
 
@@ -64,6 +65,8 @@ func _process(delta: float) -> void:
 
 
 func _on_rest_started(_player: Player) -> void:
+	if is_visible_in_tree():
+		_kindling.play()
 	if _ignition != null and _ignition.is_valid():
 		_ignition.kill()
 	_burn_remaining = burn_seconds
@@ -76,6 +79,7 @@ func _update_crackle() -> void:
 	var player: Player = _game.player
 	if not is_visible_in_tree() or not is_instance_valid(player):
 		_crackle.stop()
+		_kindling.stop()
 		return
 	var distance := global_position.distance_to(player.global_position)
 	var proximity := 1.0 - smoothstep(CRACKLE_NEAR_METERS, CRACKLE_FAR_METERS, distance)

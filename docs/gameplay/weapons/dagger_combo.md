@@ -85,8 +85,10 @@ the dagger turns back, matching ThrowVFX's outbound/return colours. Tune it in t
 **Fire Trail** group of the DaggerThrow root: the two scenes (empty disables that leg) and
 `trail_width_scale` / `trail_time_scale`, which shrink the large authored effect to dagger
 size. The trail is a `ProjectileFireTrail` (`gameplay/weapons/projectile_fire_trail.gd`),
-the same helper the bow arrow uses; it drops the scene's looping fire sound and frees the
-whole trail once it has faded.
+the same helper the bow arrow uses. It drops the scene's looping fire sound and frees the
+whole trail once it has faded. The dagger has its own spatial spin loop on `SpinAudio`.
+The loop starts on release, rises slightly in pitch on return and stops on catch or expiry.
+Release and catch cues play through the SFX bus.
 
 ## Assets and limits
 

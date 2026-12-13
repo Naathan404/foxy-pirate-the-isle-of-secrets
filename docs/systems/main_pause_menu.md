@@ -228,7 +228,9 @@ mực lan, nét khắc la bàn và hạt lóe sáng. Tab, các tùy chọn và n
 
 - **Chung / General → Độ rung camera / Camera shake** có các mức tắt, 25%, 50%, 75% và
   100% (mặc định). Tùy chọn áp dụng ngay và lưu chung cho mọi chuyến đi.
-- **Audio** điều chỉnh trực tiếp năm bus Master, Music, SFX, UI và Ambience.
+- **Audio** điều chỉnh trực tiếp năm bus Master, Music, SFX, UI và Ambience. Ambience
+  mặc định 40% cho người chơi mới và khi khôi phục cài đặt âm thanh. Mức đã lưu
+  tiếp tục được áp dụng khi mở game.
 - **Graphics** chỉnh fullscreen, VSync, giới hạn FPS và MSAA 3D. Trên Web,
   chế độ cửa sổ và VSync do trình duyệt quản lý.
 - **Controls** bấm vào binding rồi nhấn phím mới. Hai thao tác tấn công cũng nhận
