@@ -154,7 +154,9 @@ func _scan(node: Node) -> void:
 		_scan(child)
 
 
-func _register(node: Node) -> void:
+## Untyped on purpose: a deferred call can arrive after the sprite was freed, and a typed
+## parameter would reject it before the validity check runs.
+func _register(node: Variant) -> void:
 	if not is_instance_valid(node) or not node is Sprite3D or _sprites.has(node):
 		return
 	var sprite := node as Sprite3D
