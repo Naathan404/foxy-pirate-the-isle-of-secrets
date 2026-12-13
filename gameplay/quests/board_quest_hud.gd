@@ -146,6 +146,8 @@ func _on_accepted(_quest: BoardQuest) -> void:
 
 
 func _on_completed(_quest: BoardQuest) -> void:
+	var audio := get_node("/root/AudioManager")
+	audio.play_menu_cue(audio.MenuCue.QUEST_COMPLETE)
 	_announce("HUD_BOARD_COMPLETED", true)
 
 

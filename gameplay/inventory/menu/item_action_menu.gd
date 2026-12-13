@@ -15,7 +15,10 @@ const CANCEL_ACTION := &"ui_cancel"
 
 
 func _ready() -> void:
+	var audio := get_node("/root/AudioManager")
+	_favorite_button.pressed.connect(audio.play_bag_selection)
 	_favorite_button.pressed.connect(_choose.bind(favorite_chosen))
+	_discard_button.pressed.connect(audio.play_bag_selection)
 	_discard_button.pressed.connect(_choose.bind(discard_chosen))
 	for button: Button in [_favorite_button, _discard_button]:
 		InventoryHoverFeedback.attach(button)

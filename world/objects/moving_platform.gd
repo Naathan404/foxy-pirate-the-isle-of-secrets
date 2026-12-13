@@ -10,6 +10,10 @@ signal center_reached
 
 const LEVER_SOUND := preload("res://assets/audio/world/lever_pull.wav")
 const LEVER_VOLUME_DB := -13.0
+const TRAVEL_SOUND := preload("res://assets/audio/world/platform_travel.ogg")
+const TRAVEL_DB := -20.0
+const TRAVEL_UNIT_METERS := 32.0
+const TRAVEL_RANGE_METERS := 55.0
 const DOCK_SOUND := preload("res://assets/audio/world/platform_dock.wav")
 const DOCK_VOLUME_DB := -17.0
 
@@ -23,6 +27,7 @@ const DOCK_VOLUME_DB := -17.0
 ## Follow the closed route clockwise until a stop is requested.
 @export var route_autoplay: bool = false
 
+var _travel_sound := AudioStreamPlayer3D.new()
 var _moving := false
 var _target_end := false
 var _next_center_stop_index := 0
@@ -52,6 +57,12 @@ var _settled := false
 
 
 func _ready() -> void:
+	_travel_sound.stream = TRAVEL_SOUND
+	_travel_sound.bus = &"SFX"
+	_travel_sound.volume_db = TRAVEL_DB
+	_travel_sound.unit_size = TRAVEL_UNIT_METERS
+	_travel_sound.max_distance = TRAVEL_RANGE_METERS
+	platform.add_child(_travel_sound)
 	if not route_marker_paths.is_empty():
 		if not _load_route_markers():
 			set_physics_process(false)
@@ -93,7 +104,11 @@ func _physics_process(delta: float) -> void:
 		platform.position = _first_position
 		return
 	if not _moving:
+		if _travel_sound.playing:
+			_travel_sound.stop()
 		return
+	if not _travel_sound.playing:
+		_travel_sound.play()
 	if not _route_markers.is_empty():
 		_advance_route_movement(move_speed * delta)
 		return

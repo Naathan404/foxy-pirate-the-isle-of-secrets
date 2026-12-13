@@ -3,6 +3,8 @@ extends Node3D
 ## The broken lightning rod of a Stormshell: draws the crackle on its tip and owns every bolt
 ## its creature calls. Bolts are withdrawn if the owner dies.
 
+const STORM_ARC_SOUND_DB := -14.0
+const STORM_ARC_SOUND := preload("res://assets/audio/enemies/storm_arc.wav")
 const CRACKLE := preload("res://assets/spine/enemies/Enemy_HermitCarb/stormshell/rod_crackle.png")
 ## Rig bone the rod artwork hangs from.
 const ROD_BONE := "coral"
@@ -93,6 +95,9 @@ func strike_points(points: Array[Vector3], profile: StormStrikeProfile) -> void:
 	if _strikes.is_empty():
 		_charge_seconds = 0.0
 		_charge_target_seconds = profile.telegraph_seconds
+		get_node("/root/AudioManager").play_sfx_3d(
+			STORM_ARC_SOUND, _owner_enemy.global_position, STORM_ARC_SOUND_DB, 1.0
+		)
 	for index in points.size():
 		var strike := StormStrike.spawn(parent, points[index], profile if index == 0 else quiet)
 		strike.struck.connect(_on_struck.bind(strike))

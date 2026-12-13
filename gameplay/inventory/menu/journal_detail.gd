@@ -43,9 +43,13 @@ var _page_text: JournalPageText
 
 
 func _ready() -> void:
+	var audio := get_node("/root/AudioManager")
 	_page_text = JournalPageText.new(section_heading_size, section_body_size, loot_icon_pixels)
+	_previous_button.pressed.connect(audio.play_bag_selection)
 	_previous_button.pressed.connect(step_requested.emit.bind(-1))
+	_next_button.pressed.connect(audio.play_bag_selection)
 	_next_button.pressed.connect(step_requested.emit.bind(1))
+	_reader_badge.pressed.connect(audio.play_bag_selection)
 	_reader_badge.pressed.connect(reader_requested.emit)
 	for button: Button in [_previous_button, _next_button]:
 		InventoryHoverFeedback.attach(button, null, pager_lift)

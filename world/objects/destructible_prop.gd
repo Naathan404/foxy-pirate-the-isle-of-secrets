@@ -4,7 +4,7 @@ extends Node3D
 signal damaged(applied_hp: float)
 signal destroyed
 
-enum SoundMaterial { SILENT, FOLIAGE, WOOD, STONE, CORAL, METAL }
+enum SoundMaterial { SILENT, FOLIAGE, WOOD, STONE, CORAL, METAL, PALM }
 ## AUTO: in water when the base stands inside a ShallowWaterRegion, in mud when it stands inside
 ## a MudZone. DRY/WET/MUD force the look.
 enum WaterContact { AUTO, DRY, WET, MUD }
@@ -24,13 +24,15 @@ const DEFAULT_FRAGMENTS_SCENE: PackedScene = preload(
 	"res://world/objects/destructible_fragments.tscn"
 )
 const FragmentSettings = preload("res://world/objects/destructible_fragment_settings.gd")
+const WOOD_HIT := preload("res://assets/audio/world/wood_hit.wav")
 const HIT_SOUNDS: Array[AudioStream] = [
 	null,
 	preload("res://assets/audio/world/foliage_hit.wav"),
-	preload("res://assets/audio/world/wood_hit.wav"),
+	WOOD_HIT,
 	preload("res://assets/audio/world/prop_stone_hit.wav"),
 	preload("res://assets/audio/world/coral_hit.wav"),
 	preload("res://assets/audio/world/metal_hit.wav"),
+	WOOD_HIT,
 ]
 const BREAK_SOUNDS: Array[AudioStream] = [
 	null,
@@ -39,6 +41,7 @@ const BREAK_SOUNDS: Array[AudioStream] = [
 	preload("res://assets/audio/world/prop_stone_break.wav"),
 	preload("res://assets/audio/world/coral_break.wav"),
 	preload("res://assets/audio/world/metal_break.wav"),
+	preload("res://assets/audio/world/palm_fall.wav"),
 ]
 const MATERIAL_HIT_VOLUME_DB := -10.0
 const MATERIAL_BREAK_VOLUME_DB := -5.0

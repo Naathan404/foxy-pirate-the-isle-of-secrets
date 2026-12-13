@@ -2,6 +2,17 @@ class_name BlubberbeardFeedback
 extends Node
 ## Chỉ xử lý hiệu ứng hình ảnh và âm thanh; toàn bộ sát thương và nhịp đánh thuộc BlubberbeardBoss.
 
+const ANCHOR := preload("res://assets/audio/boss/anchor_drop.wav")
+const WHIRL := preload("res://assets/audio/boss/whirl.wav")
+const SPINES := preload("res://assets/audio/boss/spines.wav")
+const DIVE := preload("res://assets/audio/boss/dive.wav")
+const LOCK := preload("res://assets/audio/boss/target_lock.wav")
+const STAGGER := preload("res://assets/audio/boss/stagger.wav")
+const LAUNCH := preload("res://assets/audio/boss/barrel_launch.wav")
+const SPIT := preload("res://assets/audio/enemies/vine_spit.wav")
+const SPLASH := preload("res://assets/audio/enemies/venom_pool.wav")
+const THUNDER_CHARGE := preload("res://assets/audio/enemies/storm_arc.wav")
+const HURT := preload("res://assets/audio/combat/enemy_hit.wav")
 const EFFECTS = preload("res://gameplay/bosses/boss_effects.gd")
 const EXPLOSION = preload("res://gameplay/bosses/blubberbeard/powder_explosion_vfx.tscn")
 const MOVE_DUST_SHEET = preload("res://assets/sprites/bosses/blubberbeard/boss_move_dust.png")
@@ -9,9 +20,9 @@ const ASH_SCORCH_TEXTURE = preload("res://assets/sprites/bosses/blubberbeard/bar
 const PROPS_SHEET = preload("res://assets/sprites/bosses/blubberbeard/blubberbeard_props.png")
 const EMBER_TEXTURE = preload("res://assets/sprites/bosses/blubberbeard/powder_ember.png")
 const BARREL_EMBERS := 40
-const BOOM = preload("res://gameplay/bosses/blubberbeard/boss_explosion.wav")
+const BOOM = preload("res://assets/audio/enemies/powder_blast.wav")
 const CHARGE = preload("res://gameplay/bosses/blubberbeard/boss_charge.wav")
-const ROAR = preload("res://gameplay/bosses/blubberbeard/boss_roar.wav")
+const ROAR = preload("res://assets/audio/boss/growl.wav")
 const CHAIN = preload("res://assets/audio/world/blubberbeard_chain.wav")
 const ANCHOR_WINDUP_VOLUME_DB := -8.0
 
@@ -86,7 +97,7 @@ func barrel_explosion(at: Vector3, radius: float) -> void:
 
 
 func spikes_release() -> void:
-	_play(CHARGE, boss.global_position, -7.0, 1.5)
+	_play(SPINES, boss.global_position, -8.0, 1.0)
 	_shake(7.0, 0.18)
 	EFFECTS.shockwave(boss.get_parent(), boss.global_position, 5.0, Color(1.0, 0.25, 0.08, 0.9))
 	EFFECTS.burst(
@@ -100,7 +111,7 @@ func spikes_release() -> void:
 
 
 func anchor_slam(at: Vector3, radius: float) -> void:
-	_play(BOOM, at, -6.0, 0.78)
+	_play(ANCHOR, at, -6.0, 0.94)
 	_shake(11.0, 0.25)
 	_screen_flash(Color(1.0, 0.35, 0.08), 0.09, 0.18)
 	get_node("/root/ShockwaveController").request_world(
@@ -134,10 +145,16 @@ func emit_skill_cue(
 		&"skydive_launch":
 			_cue_skydive_launch(at)
 		&"skydive_lock":
-			_play(CHARGE, at, -9.0, 1.35)
+			_play(LOCK, at, -12.0, 1.0)
 			_shake(4.0, 0.12)
 		&"skydive_slam":
 			_cue_skydive_slam(at, radius)
+		&"barrel_launch":
+			_play(LAUNCH, at, -9.0, 1.0)
+		&"thunder_charge":
+			_play(THUNDER_CHARGE, at, -9.0, 0.76)
+		&"boss_hurt":
+			_play(HURT, at, -13.0, 0.77)
 		&"anchor_windup":
 			_play(CHAIN, at, ANCHOR_WINDUP_VOLUME_DB, 0.84)
 		&"whirlwind_windup":
@@ -161,7 +178,7 @@ func whirlwind_spin_tick(delta: float, at: Vector3) -> void:
 	_stomp_timer -= delta
 	if _stomp_timer <= 0.0:
 		_stomp_timer = 0.2
-		_play(CHARGE, at, -10.0, 1.2)
+		_play(WHIRL, at, -15.0, randf_range(0.96, 1.08))
 		_shake(4.5, 0.12)
 		var jitter := Vector3(randf_range(-1.0, 1.0), 0.0, randf_range(-1.0, 1.0))
 		spawn_move_dust(at + jitter, Vector3.BACK, true)
@@ -376,7 +393,7 @@ func _cue_power_up(strength: float) -> void:
 
 func _cue_skydive_launch(at: Vector3) -> void:
 	_trail_timer = 0.0
-	_play(ROAR, at, -7.0, 1.12)
+	_play(DIVE, at, -8.0, 1.0)
 	_shake(5.5, 0.14)
 	EFFECTS.shockwave(boss.get_parent(), at, 2.5, Color(0.75, 0.92, 1.0, 0.72))
 
@@ -405,18 +422,20 @@ func _cue_whirlwind_hit(target_node: Node) -> void:
 	if not is_instance_valid(target_node) or not target_node is Node3D:
 		return
 	var impact := (target_node as Node3D).global_position + Vector3.UP
+	_play(ANCHOR, impact, -12.0, 1.24)
 	EFFECTS.burst(boss.get_parent(), impact, Color(0.3, 0.95, 0.9), 34, 0.5, 7.5)
 	_shake(11.0, 0.24)
 	_screen_flash(Color(0.25, 0.88, 0.95), 0.09, 0.16)
 
 
 func _cue_venom_spit(at: Vector3) -> void:
-	_play(CHARGE, at, -7.5, 1.38)
+	_play(SPIT, at, -8.0, 0.76)
 	_shake(5.5, 0.14)
 	EFFECTS.burst(boss.get_parent(), at + Vector3.UP * 2.0, Color(0.42, 0.95, 0.25), 24, 0.6, 5.0)
 
 
 func _cue_venom_splash(at: Vector3, radius: float) -> void:
+	_play(SPLASH, at, -13.0, 0.85)
 	EFFECTS.shockwave(boss.get_parent(), at, radius * 0.95, Color(0.45, 0.95, 0.25, 0.78))
 	EFFECTS.burst(boss.get_parent(), at + Vector3.UP * 0.4, Color(0.55, 0.25, 0.85), 22, 0.5, 4.5)
 
@@ -429,7 +448,7 @@ func _cue_counter_shock(at: Vector3) -> void:
 
 
 func _cue_stagger_broken(at: Vector3) -> void:
-	_play(ROAR, at, -5.0, 0.72)
+	_play(STAGGER, at, -6.0, 0.82)
 	_shake(8.5, 0.24)
 	_screen_flash(Color(1.0, 0.85, 0.25), 0.08, 0.16)
 	EFFECTS.shockwave(boss.get_parent(), at, 4.2, Color(1.0, 0.84, 0.22, 0.9))

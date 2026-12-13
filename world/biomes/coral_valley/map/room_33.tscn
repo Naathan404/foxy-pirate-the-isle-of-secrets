@@ -609,6 +609,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.7, 0.1, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 3)
 script = ExtResource("esc_stage")
 stage_id = &"tortuga_cell_freed"
+intense_music = true
 activation_area = NodePath("EntryArea")
 required_flag = &"tortuga_cell_opened"
 spawner = NodePath("../Spawner")

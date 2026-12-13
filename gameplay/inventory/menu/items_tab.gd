@@ -57,6 +57,7 @@ var _dirty: bool = true
 var _discard_index: int = -1
 var _discard_item: BaseItem
 
+@onready var _audio := get_node("/root/AudioManager")
 @onready var _grid: GridContainer = %Grid
 @onready var _empty_label: Label = %EmptyLabel
 @onready var _counter_label: Label = %CounterLabel
@@ -397,6 +398,7 @@ func _apply_assignment_tag(slot_ui: InventorySlotUI, slot: InventorySlot) -> voi
 func _on_slot_clicked(index: int) -> void:
 	if not _is_selectable(index):
 		return
+	_audio.play_bag_selection()
 	var changed := index != selected_slot_index
 	selected_slot_index = index
 	_update_slot_selection()
@@ -408,6 +410,7 @@ func _on_slot_clicked(index: int) -> void:
 func _on_item_dropped(from_index: int, to_index: int) -> void:
 	# Indices come from the slot UIs themselves, so filtered views still address real slots.
 	if inventory.move_item(from_index, to_index):
+		_audio.play_bag_selection()
 		selected_slot_index = to_index
 		refresh()
 		slot_uis[to_index].play_drop_feedback()
@@ -617,11 +620,14 @@ func _show_buff_details(potion: BuffPotion) -> void:
 func _show_action_result(applied: bool, source: Button, before: Array[Potion]) -> void:
 	refresh()
 	if not applied:
+		_audio.play_menu_cue(_audio.MenuCue.ERROR)
 		_action_hint.text = TEXT.text("GAME_TEXT_0825")
 		InventoryMenuFx.shake(source)
 		return
 	_action_hint.text = _loadout_summary()
 	var after := _loadout_state()
+	if after.count(null) > before.count(null):
+		_audio.play_bag_selection()
 	_celebrate_loadout(_main_loadout, _main_loadout_icon, before[0] != after[0])
 	_celebrate_loadout(_secondary_loadout, _secondary_loadout_icon, before[1] != after[1])
 

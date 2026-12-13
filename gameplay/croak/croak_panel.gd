@@ -218,6 +218,7 @@ func open_for(player: Player) -> bool:
 	show()
 	_refresh_tabs(false)
 	_refresh()
+	_audio.play_menu_cue(_audio.MenuCue.SHOP_OPEN)
 	_play_open_feedback()
 	_focus_default()
 	return true
@@ -233,7 +234,7 @@ func close_panel(force := false) -> void:
 	if _is_closing:
 		return
 	_is_closing = true
-	_audio.play_menu_cue(_audio.MenuCue.BACK)
+	_audio.play_menu_cue(_audio.MenuCue.SHOP_CLOSE)
 	_kill_tween(_transition_tween)
 	_bubbles.emitting = false
 	_transition_tween = _make_tween()

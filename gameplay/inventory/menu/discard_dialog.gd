@@ -23,9 +23,14 @@ var _max_quantity: int = 1
 
 
 func _ready() -> void:
+	var audio := get_node("/root/AudioManager")
+	_less_button.pressed.connect(audio.play_bag_selection)
 	_less_button.pressed.connect(_step.bind(-1))
+	_more_button.pressed.connect(audio.play_bag_selection)
 	_more_button.pressed.connect(_step.bind(1))
+	_confirm_button.pressed.connect(audio.play_bag_selection)
 	_confirm_button.pressed.connect(_confirm)
+	_keep_button.pressed.connect(audio.play_bag_selection)
 	_keep_button.pressed.connect(_cancel)
 	for button: Button in [_less_button, _more_button, _confirm_button, _keep_button]:
 		InventoryHoverFeedback.attach(button)

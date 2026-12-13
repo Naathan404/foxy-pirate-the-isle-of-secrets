@@ -462,6 +462,7 @@ ground_shadow = true
 [node name="Stage" type="Node3D" parent="Siege" index="0" unique_id=163644247 node_paths=PackedStringArray("activation_area", "spawner")]
 script = ExtResource("nst")
 stage_id = &"coral_valley_room_25_siege_cleared"
+intense_music = true
 activation_area = NodePath("EntryArea")
 spawner = NodePath("../Spawner")
 waves = Array[ExtResource("nw")]([SubResource("Siege_0"), SubResource("Siege_1"), SubResource("Siege_2")])

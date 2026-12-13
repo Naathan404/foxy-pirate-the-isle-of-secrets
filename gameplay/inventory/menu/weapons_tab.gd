@@ -116,6 +116,7 @@ var _feedback_tween: Tween
 var _show_blueprints := false
 var _blueprint_materials: VBoxContainer
 
+@onready var _audio := get_node("/root/AudioManager")
 @onready var _grid: GridContainer = %Grid
 @onready var _counter_label: Label = %CounterLabel
 @onready var _showcase: Control = %Showcase
@@ -276,6 +277,7 @@ func _refresh_grid() -> void:
 	while _slots.size() < cell_count:
 		var slot := SLOT_SCENE.instantiate() as InventoryCatalogSlot
 		_grid.add_child(slot)
+		slot.pressed.connect(_audio.play_bag_selection)
 		slot.pressed.connect(_select_index.bind(_slots.size()))
 		_slots.append(slot)
 	for index in range(_slots.size()):
@@ -549,7 +551,7 @@ func _on_equip_pressed() -> void:
 	var equipped := weapons.equip(_selection)
 	refresh()
 	if equipped:
-		get_node("/root/AudioManager").play_ui(EQUIP_SOUND, EQUIP_VOLUME_DB)
+		_audio.play_ui(EQUIP_SOUND, EQUIP_VOLUME_DB)
 		_action_hint.text = TEXT.text("GAME_TEXT_0037") % _name(_selection)
 		_play_equip_feedback()
 	else:

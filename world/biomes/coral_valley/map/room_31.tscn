@@ -461,6 +461,7 @@ editor_description = "One-island raid in the eye of the storm."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.55)
 script = ExtResource("raid_stage")
 stage_id = &"coral_valley_room_31_west_cleared"
+intense_music = true
 activation_area = NodePath("EntryArea")
 spawner = NodePath("../WestSpawner")
 tide = NodePath("../../FlatTide")
