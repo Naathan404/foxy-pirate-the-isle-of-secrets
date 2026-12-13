@@ -28,7 +28,7 @@ const MENU_VOLUME_DB: Array[float] = [
 ]
 const MENU_FOCUS_INTERVAL_MSEC := 85
 const COIN_PICKUP_SOUND := preload("res://assets/audio/foley/coin_pickup.wav")
-const COIN_PICKUP_VOLUME_DB := -10.0
+const COIN_PICKUP_VOLUME_DB := -13.0
 const COIN_PICKUP_INTERVAL_MSEC := 160
 const ITEM_PICKUP_SOUND := preload("res://assets/audio/foley/item_pickup.wav")
 const ITEM_PICKUP_VOLUME_DB := -18.0

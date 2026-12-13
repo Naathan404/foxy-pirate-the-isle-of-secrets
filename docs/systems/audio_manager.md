@@ -117,8 +117,10 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
   dao và lên tông nhẹ khi quay về. Âm này dừng khi dao biến mất hoặc được bắt.
   Tiếng bắt dao chỉ phát khi dao về tới Foxy. Va chạm vẫn do `ThrowVFX` phát.
 - Bước chân chạy theo quãng đường thực sự đi được trên sàn, cách nhau ít nhất
-  0,22 giây và dùng ba biến thể mỗi bề mặt. Âm bùn và nước theo trạng thái của
-  Foxy. `HubTerrain` cung cấp vùng cỏ và đá. Với sàn có một vật liệu, gán group
+  0,22 giây. Mỗi bề mặt có ba biến thể và cao độ thay đổi theo từng bước
+  (0,97–1,04 lần). Bước trên cát phát ở −17 dB, các mặt sàn khác ở −14 dB.
+  Âm bùn và nước theo trạng thái của Foxy. `HubTerrain` cung cấp vùng cỏ và đá.
+  Với sàn có một vật liệu, gán group
   `footstep_wood`, `footstep_stone` hoặc `footstep_grass` trên thân va chạm.
   Bốn lối đi chung trong `world/biomes/base/`, cầu ở Hub và sàn di động dùng
   `footstep_wood`. Nền mặc định dùng tiếng cát. Foxy cũng phát cue tiếp đất và dẫm vào nước.
@@ -158,13 +160,14 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
   Lửa trại phát tiếng củi cháy ở gần Foxy. Khi chọn nghỉ hoặc nghỉ và lưu,
   lửa phát thêm tiếng củi nổ ngắn rồi cháy rõ hơn trong lúc nghỉ. Cả hai lớp
   âm dùng bus `Ambience` và tiếp tục khi game tạm dừng vì menu lửa trại.
-- Đòn cuối mở rương phát tiếng gỗ vỡ và bản lề. Tiếng nhặt đồ là một tiếng pop
-  ngắn và trầm với mức phát −18 dB. Trong phần thu thập nguyên liệu, Pico
+- Đòn cuối mở rương phát tiếng gỗ vỡ và bản lề. Tiếng nhặt đồ là một tiếng chạm
+  trầm và ngắn với mức phát −18 dB. Trong phần thu thập nguyên liệu, Pico
   báo số lượng còn thiếu bằng chữ để tránh phát thêm tiếng chim cùng lúc.
   `AudioManager` chỉ phát tối đa một lần mỗi 100 ms
   khi nhiều món được nhận cùng lúc. Số lượng và thông báo nhặt đồ vẫn cập nhật
-  theo từng món nhận thành công. Đồng xu có cue riêng với giới hạn 160 ms. Bùa
-  và bản vẽ có hoạt cảnh nhận đồ vẫn dùng âm riêng của hoạt cảnh.
+  theo từng món nhận thành công. Đồng xu có âm riêng đã giảm dải cao, mức
+  phát −13 dB và giới hạn 160 ms. Bùa và bản vẽ có hoạt cảnh nhận đồ vẫn dùng
+  âm riêng của hoạt cảnh.
 - Silas, Tortuga và Croak dùng chung âm mở và đóng cửa hàng. Silas phát hai
   cue riêng sau khi mua hoặc bán thành công. Tiếng búa nền của Tortuga theo
   nhịp hoạt ảnh và vị trí lò. Trong cửa hàng, chế tạo xong có ba nhát búa,
@@ -179,8 +182,8 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
 
 ### Tiếng nhặt đồ, lửa trại và dao găm xoay
 
-- `item_pickup.wav` dùng mẫu `p_2.ogg` của trezegames, đã hạ tông, lọc dải cao
-  và làm nhẹ phần âm đầu. [Pop effect sounds · CC0](https://opengameart.org/content/pop-effect-sounds)
+- `item_pickup.wav` được tổng hợp cho game từ một lớp âm trầm ngắn và tiếng ma
+  sát nhẹ ở dải thấp, với phần đầu tăng âm lượng từ từ.
 - `campfire_crackle.ogg` dùng bản thu củi cháy `fire.wav` của PagDev, đã biên tập
   điểm nối để phát lặp. [Fireplace Sound loop · CC0](https://opengameart.org/content/fireplace-sound-loop)
 - `campfire_kindling.wav` dùng một đoạn ngắn từ `fire-1.wav` của AntumDeluge.
