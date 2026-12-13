@@ -309,8 +309,10 @@ func get_objective_bounds() -> Rect2:
 	return _objective_panel.get_global_rect() if _objective_panel.visible else Rect2()
 
 
-func remind(text: String) -> void:
+func remind(text: String, with_voice: bool = true) -> void:
 	_reminder.text = "Pico: " + _format_input_hints(text)
+	if not with_voice:
+		return
 	_reminder_speech_seconds = _reminder.get_total_character_count() / TYPE_SPEED
 	_set_speech_active(not text.is_empty())
 	if not talking and not text.is_empty():

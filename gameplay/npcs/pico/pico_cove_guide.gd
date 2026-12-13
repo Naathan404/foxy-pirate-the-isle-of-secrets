@@ -560,7 +560,9 @@ func _on_item_picked_up(item: BaseItem, _quantity: int) -> void:
 		return
 	var missing := tide_pillar.materials[item] - _inventory.count_item(item.item_id)
 	if missing > 0:
-		_ui.remind(tr("PICO_COVE_GUIDE_040") % [_ui.item_name(item.display_name), missing])
+		# The pickup already has a sound. Keep the material count as a text reminder.
+		var reminder := tr("PICO_COVE_GUIDE_040") % [_ui.item_name(item.display_name), missing]
+		_ui.remind(reminder, false)
 
 
 func _on_inventory_changed() -> void:

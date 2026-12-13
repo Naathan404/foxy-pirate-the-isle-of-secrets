@@ -13,7 +13,7 @@
   UI riêng của Pico phát tiếng theo số chữ vừa hiện, dừng ngay khi bỏ qua dòng.
   Khi Pico nói, tiếng chim phát ở đầu câu cùng tiếng gõ chữ. Nhắc nhanh của Pico
   phát tiếng chim cách nhau ít nhất 650 ms. Tiếng gõ chữ của khung thoại Pirate
-  Dialogue và UI hướng dẫn Pico đều ở −8 dB.
+  Dialogue và UI hướng dẫn Pico đều ở −6 dB.
 - Audio thuộc autoload, nên có thể phát hết dù item, projectile hoặc VFX gọi nó
   đã bị xóa. SFX đang phát cũng có thể kéo dài sang scene kế tiếp; gọi
   `stop_all_sfx()` trước khi đổi scene nếu muốn cắt toàn bộ.
@@ -159,7 +159,9 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
   lửa phát thêm tiếng củi nổ ngắn rồi cháy rõ hơn trong lúc nghỉ. Cả hai lớp
   âm dùng bus `Ambience` và tiếp tục khi game tạm dừng vì menu lửa trại.
 - Đòn cuối mở rương phát tiếng gỗ vỡ và bản lề. Tiếng nhặt đồ là một tiếng pop
-  ngắn, nhẹ. `AudioManager` chỉ phát tối đa một lần mỗi 100 ms
+  ngắn và trầm với mức phát −18 dB. Trong phần thu thập nguyên liệu, Pico
+  báo số lượng còn thiếu bằng chữ để tránh phát thêm tiếng chim cùng lúc.
+  `AudioManager` chỉ phát tối đa một lần mỗi 100 ms
   khi nhiều món được nhận cùng lúc. Số lượng và thông báo nhặt đồ vẫn cập nhật
   theo từng món nhận thành công. Đồng xu có cue riêng với giới hạn 160 ms. Bùa
   và bản vẽ có hoạt cảnh nhận đồ vẫn dùng âm riêng của hoạt cảnh.
@@ -177,8 +179,8 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
 
 ### Tiếng nhặt đồ, lửa trại và dao găm xoay
 
-- `item_pickup.wav` dùng mẫu `p_2.ogg` của trezegames, đã lọc dải cao và chỉnh âm
-  lượng. [Pop effect sounds · CC0](https://opengameart.org/content/pop-effect-sounds)
+- `item_pickup.wav` dùng mẫu `p_2.ogg` của trezegames, đã hạ tông, lọc dải cao
+  và làm nhẹ phần âm đầu. [Pop effect sounds · CC0](https://opengameart.org/content/pop-effect-sounds)
 - `campfire_crackle.ogg` dùng bản thu củi cháy `fire.wav` của PagDev, đã biên tập
   điểm nối để phát lặp. [Fireplace Sound loop · CC0](https://opengameart.org/content/fireplace-sound-loop)
 - `campfire_kindling.wav` dùng một đoạn ngắn từ `fire-1.wav` của AntumDeluge.
