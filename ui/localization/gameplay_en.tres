@@ -2,6 +2,11 @@
 
 [resource]
 messages = {
+[&"", &"SILAS_RUMOR_LEFT"]: [&"%d left"],
+[&"", &"SILAS_RUMOR_NAME"]: [&"Rumor"],
+[&"", &"SILAS_RUMOR_DESC"]: [&"Silas tells you where to find a Tide Pearl you haven\'t found yet. The rumor goes into your Voyage Log and is circled on the map."],
+[&"", &"SILAS_RUMOR_CATEGORY"]: [&"Information"],
+[&"", &"SILAS_RUMOR_RECEIVE"]: [&"Silas tells you as soon as you pay."],
 [&"", &"VOYAGE_GUIDE_HINT_TRACK"]: [&"Press Track"],
 [&"", &"Ask Silas About the Pearls"]: [&"Ask Silas About the Pearls"],
 [&"", &"Pico says Silas knows where the Tide Pearls are. Visit his stall and ask."]: [&"Pico says Silas knows where the Tide Pearls are. Visit his stall and ask."],
@@ -3181,5 +3186,6 @@ messages = {
 [&"", &"Dual Essence Satchel"]: [&"Dual Essence Satchel"],
 [&"", &"Carry %d more Dual Essence potion"]: [&"Carry %d more Dual Essence potion"],
 [&"", &"Croak\'s Hut"]: [&"Croak\'s Hut"],
-[&"", &"Repair the hut to pay 10% less gold for Croak\'s brews."]: [&"Repair the hut to pay 10% less gold for Croak\'s brews."]
+[&"", &"Repair the hut to pay 10% less gold for Croak\'s brews."]: [&"Repair the hut to pay 10% less gold for Croak\'s brews."],
+[&"", &"Crawl in"]: [&"Crawl in"]
 }

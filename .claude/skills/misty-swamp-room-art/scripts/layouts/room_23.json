@@ -1,0 +1,127 @@
+{
+  "scene": "world/biomes/misty_swamp/map/room_23.tscn",
+  "base": "medium",
+  "theme": "thanh_pho",
+  "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_23.json",
+  "material": "world/biomes/misty_swamp/ground/misty_swamp_room_23_ground.tres",
+  "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_23_ground.png",
+  "out_shore": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_23_shore.png",
+  "seed": 2323,
+  "clearings": [
+    [
+      0,
+      0,
+      6
+    ]
+  ],
+  "ponds": [
+    [
+      -10,
+      -10,
+      3,
+      2,
+      0
+    ],
+    [
+      10,
+      -10,
+      3,
+      2,
+      10
+    ],
+    [
+      11,
+      9,
+      2.6,
+      1.8,
+      0
+    ]
+  ],
+  "fireflies": [
+    [
+      -9,
+      -7
+    ],
+    [
+      9,
+      8
+    ],
+    [
+      -10,
+      9
+    ]
+  ],
+  "forest": {
+    "count": 20,
+    "spacing_dense": 2
+  },
+  "backdrop": {
+    "count": 14
+  },
+  "plants": {
+    "lily_lagoon": 6,
+    "lily_pond": 5,
+    "duckweed_lagoon": 4,
+    "duckweed_pond": 2,
+    "reeds": 8,
+    "stumps": 2
+  },
+  "city": {
+    "count": 9,
+    "kinds": {
+      "wall_a": 3,
+      "wall_b": 2,
+      "doorway": 2,
+      "root_wall": 5,
+      "column": 1,
+      "column_short": 1,
+      "column_fallen": 2,
+      "rubble": 2,
+      "wall_low": 1,
+      "lamp_post": 1,
+      "bookshelf": 1
+    },
+    "fixed": [
+      [
+        "doorway",
+        9,
+        -1
+      ]
+    ],
+    "street": 0.75,
+    "ring": "noi_thanh",
+    "plazas": [
+      [
+        0,
+        0,
+        3.5
+      ]
+    ]
+  },
+  "cuts": [
+    {
+      "ellipse": [
+        0,
+        -12.8,
+        8.2,
+        7.2
+      ],
+      "wobble": 0.7
+    }
+  ],
+  "islets": [
+    [
+      0,
+      -11.6,
+      3.8,
+      2.7
+    ]
+  ],
+  "keep_clear": [
+    [
+      -1.6,
+      -11.6,
+      1.6
+    ]
+  ]
+}

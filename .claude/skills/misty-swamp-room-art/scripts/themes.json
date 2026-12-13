@@ -614,5 +614,127 @@
       "count": 5,
       "lotus": 2
     }
+  },
+  "thanh_pho": {
+    "name": "Thành Phố Bị Bỏ Quên",
+    "palette": {
+      "moss": "#46564A",
+      "moss_light": "#536455",
+      "moss_dark": "#374841",
+      "packed": "#747868",
+      "packed_light": "#80836F",
+      "paving": "#7C7D6C",
+      "paving_dark": "#5F6355",
+      "tuft_light": "#6C8064"
+    },
+    "look": {
+      "background_color": [
+        0.3,
+        0.41,
+        0.41
+      ],
+      "ambient_color": [
+        0.6,
+        0.74,
+        0.74
+      ],
+      "ambient_energy": 0.78,
+      "light_color": [
+        0.82,
+        0.9,
+        0.9
+      ],
+      "light_energy": 0.78,
+      "water_deep_color": [
+        0.3,
+        0.41,
+        0.41
+      ],
+      "water_lagoon_color": [
+        0.11,
+        0.21,
+        0.21
+      ],
+      "water_shallow_color": [
+        0.17,
+        0.27,
+        0.24
+      ],
+      "water_reef_color": [
+        0.12,
+        0.21,
+        0.19
+      ],
+      "water_caustic_color": [
+        0.45,
+        0.62,
+        0.56
+      ],
+      "water_foam_color": [
+        0.26,
+        0.38,
+        0.35
+      ],
+      "caustic_strength": 0.06,
+      "grade_exposure": 1.0,
+      "grade_saturation": 0.8,
+      "grade_tint": [
+        0.92,
+        0.98,
+        0.98
+      ],
+      "grade_vignette": 0.4,
+      "leaf_color": [
+        0.34,
+        0.42,
+        0.28,
+        0.7
+      ],
+      "trail_count": 6,
+      "trail_color": [
+        0.72,
+        0.84,
+        0.82,
+        0.09
+      ]
+    },
+    "fog": 0.3,
+    "glow": [
+      1.5,
+      1.85,
+      0.7
+    ],
+    "tree_weights": {
+      "01": 0.2,
+      "02": 0.2,
+      "03": 0.2,
+      "04": 0.2,
+      "05": 0.2
+    },
+    "forest": {
+      "count": 26,
+      "spacing_open": 3.6,
+      "spacing_dense": 2.4,
+      "in_water_share": 0.3
+    },
+    "backdrop": {
+      "count": 18,
+      "min_out": 0.8,
+      "max_out": 8,
+      "spacing": 2.6
+    },
+    "plants": {
+      "lily_lagoon": 10,
+      "lily_pond": 8,
+      "duckweed_lagoon": 5,
+      "duckweed_pond": 3,
+      "reeds": 10,
+      "stumps": 2
+    },
+    "accents": {
+      "colour": "amber",
+      "count": 3,
+      "lotus": 1
+    }
   }
 }

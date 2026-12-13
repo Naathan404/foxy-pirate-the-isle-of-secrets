@@ -117,6 +117,7 @@ directories/dtl_directory={
 "rumor_courage": "res://dialog/npcs/silas/rumors/rumor_courage.dtl",
 "rumor_deep": "res://dialog/npcs/silas/rumors/rumor_deep.dtl",
 "rumor_forge": "res://dialog/npcs/silas/rumors/rumor_forge.dtl",
+"rumor_price": "res://dialog/npcs/silas/rumors/rumor_price.dtl",
 "rumor_shotgun": "res://dialog/npcs/silas/rumors/rumor_shotgun.dtl",
 "rumor_wit": "res://dialog/npcs/silas/rumors/rumor_wit.dtl",
 "rumor_wreckwash": "res://dialog/npcs/silas/rumors/rumor_wreckwash.dtl",

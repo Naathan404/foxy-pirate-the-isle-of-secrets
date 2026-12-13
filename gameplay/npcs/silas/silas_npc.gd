@@ -26,12 +26,18 @@ const SHIPMENT_CHANNEL := &"shipment"
 const FAREWELL_CHANNEL := &"farewell"
 const RUMOR_TELLER := preload("res://gameplay/quests/story/rumor_teller.gd")
 const RUMOR_DIRECTORY := "res://dialog/npcs/silas/rumors"
+## Said after the one free rumor: from then on Silas sells them.
+const RUMOR_PRICE_TIMELINE := "res://dialog/npcs/silas/rumors/rumor_price.dtl"
+const BOW_OFFER_ID := &"bow"
 
 @export_group("Silas Merchant")
 @export var data: SilasNpcData
 @export var catalog: MerchantCatalog
 ## Optional: use a panel already placed in the scene. Otherwise Silas creates one.
 @export var shop_panel_path: NodePath
+## Stalls in Coral Valley, where the pearls are, sell rumors after the first free one.
+@export var sells_rumors := false
+@export var rumor_offer: MerchantOffer
 
 var _shop_panel: SilasShopPanel
 var _dialogue_intent := DialogueIntent.NONE
@@ -48,6 +54,9 @@ var _visit_stock: MerchantCatalog
 var _visit_new_shipment := false
 ## The pearl rumor being told as this visit's goodbye; empty for an ordinary farewell.
 var _telling_rumor := ""
+## Foxy has not heard any rumor yet, so this one is free and Silas names his price after it.
+var _rumor_free := false
+var _rumor_bought := false
 ## The Charm Foxy picked as a gift this visit, until the equip lesson has started.
 var _welcome_charm: CharmData
 ## The equip lesson started after the gift, and whether Pico's trade comment waits for it.
@@ -76,6 +85,7 @@ func _ready() -> void:
 	spine_visual.clip_finished.connect(_on_spine_clip_finished)
 	_shop_panel.shop_closed.connect(_on_shop_closed)
 	_shop_panel.trade_completed.connect(_on_trade_completed)
+	_shop_panel.offer_bought.connect(_on_offer_bought)
 	_shop_panel.stock_reroll_requested.connect(reroll_shop_stock)
 	dialogue_finished.connect(_on_dialogue_finished)
 
@@ -248,6 +258,10 @@ func _on_dialogue_finished(interactor: Player) -> void:
 		DialogueIntent.EXPLAIN_WELCOME_CHARM:
 			_finish_gift_visit(interactor)
 		DialogueIntent.CLOSE:
+			if _rumor_free:
+				_rumor_free = false
+				_tell_rumor_price.call_deferred(interactor)
+				return
 			if not _telling_rumor.is_empty():
 				RUMOR_TELLER.mark_heard(get_node("/root/GameManager"), _telling_rumor)
 				_telling_rumor = ""
@@ -272,11 +286,12 @@ func _handle_unavailable_dialogue(interactor: Player) -> void:
 ## Charms Foxy already owns can still be drawn: the shop shows them as owned and will not sell
 ## them again, so not every shipment has a new Charm on the shelf.
 func _prepare_visit_stock(progress: SilasProgressStore) -> void:
-	_visit_stock = (
+	var stock := (
 		progress.get_shop_stock(catalog)
 		if progress != null
 		else catalog.roll_buy_stock(_stock_random)
 	)
+	_visit_stock = _with_rumor_offer(stock)
 	_visit_new_shipment = progress != null and progress.has_new_shipment()
 
 
@@ -316,7 +331,7 @@ func reroll_shop_stock() -> void:
 		return
 	var stock := progress.reroll_shop_stock(catalog)
 	if _shop_panel != null and _shop_panel.visible and stock != null:
-		_shop_panel.update_stock(stock)
+		_shop_panel.update_stock(_with_rumor_offer(stock))
 		_shop_panel.shipment_stamp.present(progress.has_new_shipment())
 		progress.mark_stock_seen()
 
@@ -337,6 +352,41 @@ func _on_shop_closed() -> void:
 
 func _on_trade_completed() -> void:
 	_traded_this_visit = true
+
+
+## A bought rumor is told at once: the shop closes and the goodbye becomes the rumor.
+func _on_offer_bought(offer_id: StringName) -> void:
+	if offer_id == BOW_OFFER_ID:
+		var progress := get_node_or_null("/root/SilasProgress") as SilasProgressStore
+		if progress != null:
+			progress.mark_bow_purchased()
+	elif rumor_offer != null and offer_id == rumor_offer.offer_id:
+		_rumor_bought = true
+		_shop_panel.close_shop()
+
+
+## Puts a pearl rumor at the front of the shelf once the free one is spent and Silas still
+## knows a pearl Foxy has not found on her own. Blueprint rumors are never sold.
+func _with_rumor_offer(stock: MerchantCatalog) -> MerchantCatalog:
+	if stock == null or not sells_rumors or rumor_offer == null:
+		return stock
+	var session := get_node("/root/GameManager")
+	if not RUMOR_TELLER.any_heard(session) or not _has_rumor_to_tell(session, true):
+		return stock
+	var offer := rumor_offer.duplicate() as MerchantOffer
+	offer.rumors_left = RUMOR_TELLER.untold(session, true).size()
+	var listed := MerchantCatalog.new()
+	listed.offers.append(offer)
+	listed.offers.append_array(stock.offers)
+	return listed
+
+
+func _has_rumor_to_tell(session: Node, pearls_only: bool) -> bool:
+	var rumor := RUMOR_TELLER.next_untold(session, pearls_only)
+	return (
+		not rumor.is_empty()
+		and ResourceLoader.exists(RUMOR_TELLER.timeline(RUMOR_DIRECTORY, rumor))
+	)
 
 
 ## The first-meeting gift is offered once, on the very first shop visit, whether or not Foxy bought
@@ -445,16 +495,30 @@ func _say_farewell(interactor: Player) -> void:
 		_handle_unavailable_dialogue(interactor)
 
 
-## Swaps the goodbye for a pearl rumor Foxy has not heard, when there is one.
+## Swaps the goodbye for a rumor Foxy has not heard: the first one is free, the rest are sold.
 func _with_rumor(farewell: String) -> String:
-	_telling_rumor = RUMOR_TELLER.next_untold(get_node("/root/GameManager"))
-	if _telling_rumor.is_empty():
+	var session := get_node("/root/GameManager")
+	var free := not RUMOR_TELLER.any_heard(session)
+	var paid := _rumor_bought
+	_rumor_bought = false
+	if not (free or paid) or not _has_rumor_to_tell(session, paid):
 		return farewell
-	var timeline := RUMOR_TELLER.timeline(RUMOR_DIRECTORY, _telling_rumor)
-	if not ResourceLoader.exists(timeline):
+	_telling_rumor = RUMOR_TELLER.next_untold(session, paid)
+	_rumor_free = free
+	return RUMOR_TELLER.timeline(RUMOR_DIRECTORY, _telling_rumor)
+
+
+## Follows the free rumor. The rumor counts as heard only after this, so its quest card does
+## not hold the line back.
+func _tell_rumor_price(interactor: Player) -> void:
+	_dialogue_intent = DialogueIntent.CLOSE
+	if is_instance_valid(interactor) and _start_dialogue(interactor, RUMOR_PRICE_TIMELINE):
+		return
+	_dialogue_intent = DialogueIntent.NONE
+	if not _telling_rumor.is_empty():
+		RUMOR_TELLER.mark_heard(get_node("/root/GameManager"), _telling_rumor)
 		_telling_rumor = ""
-		return farewell
-	return timeline
+	_begin_close()
 
 
 func _begin_close() -> void:
@@ -478,6 +542,8 @@ func _finish_closing() -> void:
 		encounters.release_silas_hold()
 	_gift_given_this_visit = false
 	_traded_this_visit = false
+	_rumor_bought = false
+	_rumor_free = false
 	_presentation_state = PresentationState.CLOSED
 	_active_interactor = null
 	_visit_stock = null

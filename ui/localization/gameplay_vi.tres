@@ -2,6 +2,11 @@
 
 [resource]
 messages = {
+[&"", &"SILAS_RUMOR_LEFT"]: [&"Còn %d tin"],
+[&"", &"SILAS_RUMOR_NAME"]: [&"Tin đồn"],
+[&"", &"SILAS_RUMOR_DESC"]: [&"Silas chỉ chỗ có một viên Ngọc Thủy Triều bạn chưa tìm thấy. Tin đồn được ghi vào Hải trình và khoanh vùng trên bản đồ."],
+[&"", &"SILAS_RUMOR_CATEGORY"]: [&"Thông tin"],
+[&"", &"SILAS_RUMOR_RECEIVE"]: [&"Silas kể ngay sau khi bạn trả tiền."],
 [&"", &"VOYAGE_GUIDE_HINT_TRACK"]: [&"Bấm Theo dõi"],
 [&"", &"Ask Silas About the Pearls"]: [&"Hỏi Silas về Ngọc Thủy Triều"],
 [&"", &"Pico says Silas knows where the Tide Pearls are. Visit his stall and ask."]: [&"Pico bảo Silas biết nơi có Ngọc Thủy Triều. Ghé quầy của lão để hỏi."],
@@ -3181,6 +3186,7 @@ messages = {
 [&"", &"Dual Essence Satchel"]: [&"Túi thuốc hồi phục kép"],
 [&"", &"Carry %d more Dual Essence potion"]: [&"Mang thêm %d bình hồi phục kép"],
 [&"", &"Croak\'s Hut"]: [&"Lều của bà Croak"],
-[&"", &"Repair the hut to pay 10% less gold for Croak\'s brews."]: [&"Sửa lều để giảm 10% tiền vàng khi nhờ bà Croak nấu thuốc."]
+[&"", &"Repair the hut to pay 10% less gold for Croak\'s brews."]: [&"Sửa lều để giảm 10% tiền vàng khi nhờ bà Croak nấu thuốc."],
+[&"", &"Crawl in"]: [&"Chui vào"]
 }
 locale = "vi"

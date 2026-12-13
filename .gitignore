@@ -10,3 +10,7 @@ addons/*
 __pycache__/
 # Keep Spine runtime libraries in Git; ignore temporary DLL replacements.
 /bin/windows/~*
+
+# Ảnh xem trước và ảnh chụp của script dựng phòng (không dùng trong game)
+/output/*
+!/output/.gdignore

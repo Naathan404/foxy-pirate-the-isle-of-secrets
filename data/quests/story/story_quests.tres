@@ -5,6 +5,33 @@
 [ext_resource type="Script" uid="uid://d3hpwvawfijlr" path="res://gameplay/quests/story/story_quest.gd" id="quest"]
 [ext_resource type="Script" uid="uid://rcg06x547aju" path="res://gameplay/quests/story/quest_step.gd" id="step"]
 
+[sub_resource type="Resource" id="R0"]
+script = ExtResource("cond")
+kind = 1
+ids = Array[String](["res://world/biomes/coral_valley/map/room_00.tscn", "res://world/biomes/coral_valley/map/room_05.tscn"])
+
+[sub_resource type="Resource" id="GateSeen"]
+script = ExtResource("cond")
+ids = Array[String](["coral_valley_pearl_gate_seen"])
+
+[sub_resource type="Resource" id="GateOpen"]
+script = ExtResource("cond")
+ids = Array[String](["coral_valley_pearl_gate_open"])
+
+[sub_resource type="Resource" id="GateExamined"]
+script = ExtResource("cond")
+kind = 8
+children = Array[Resource]([SubResource("GateSeen"), SubResource("GateOpen")])
+
+[sub_resource type="Resource" id="R2"]
+script = ExtResource("quest")
+id = &"main_explore"
+title = "Explore Coral Valley"
+description = "Pico says Blubberbeard holds one of the four keys to the island's seal. Follow the coast east through Coral Valley. Find the way to his lair and inspect whatever blocks it."
+map_room = "res://world/biomes/coral_valley/map/room_05.tscn"
+appears = SubResource("R0")
+completes = SubResource("GateExamined")
+
 [sub_resource type="Resource" id="AskSilasFlag"]
 script = ExtResource("cond")
 ids = Array[String](["pico_ask_silas_pearls"])
@@ -95,62 +122,6 @@ description = "Pico says Silas knows where the Tide Pearls are. Visit his stall 
 appears = SubResource("AskSilasFlag")
 completes = SubResource("AskSilasDone")
 
-[sub_resource type="Resource" id="PearlsHudRested"]
-script = ExtResource("cond")
-ids = Array[String](["pico_p06_heard"])
-
-[sub_resource type="Resource" id="PearlsHudAskSeen"]
-script = ExtResource("cond")
-kind = 10
-ids = Array[String](["main_ask_silas"])
-
-[sub_resource type="Resource" id="PearlsHudAskNotSeen"]
-script = ExtResource("cond")
-kind = 9
-children = Array[Resource]([SubResource("PearlsHudAskSeen")])
-
-[sub_resource type="Resource" id="PearlsHudAskDone"]
-script = ExtResource("cond")
-kind = 11
-ids = Array[String](["main_ask_silas"])
-
-[sub_resource type="Resource" id="PearlsHudAsked"]
-script = ExtResource("cond")
-kind = 8
-children = Array[Resource]([SubResource("PearlsHudAskDone"), SubResource("PearlsHudAskNotSeen")])
-
-[sub_resource type="Resource" id="PearlsHud"]
-script = ExtResource("cond")
-kind = 7
-children = Array[Resource]([SubResource("PearlsHudRested"), SubResource("PearlsHudAsked")])
-
-[sub_resource type="Resource" id="R0"]
-script = ExtResource("cond")
-kind = 1
-ids = Array[String](["res://world/biomes/coral_valley/map/room_00.tscn", "res://world/biomes/coral_valley/map/room_05.tscn"])
-
-[sub_resource type="Resource" id="GateSeen"]
-script = ExtResource("cond")
-ids = Array[String](["coral_valley_pearl_gate_seen"])
-
-[sub_resource type="Resource" id="GateOpen"]
-script = ExtResource("cond")
-ids = Array[String](["coral_valley_pearl_gate_open"])
-
-[sub_resource type="Resource" id="GateExamined"]
-script = ExtResource("cond")
-kind = 8
-children = Array[Resource]([SubResource("GateSeen"), SubResource("GateOpen")])
-
-[sub_resource type="Resource" id="R2"]
-script = ExtResource("quest")
-id = &"main_explore"
-title = "Explore Coral Valley"
-description = "Pico says Blubberbeard holds one of the four keys to the island's seal. Follow the coast east through Coral Valley. Find the way to his lair and inspect whatever blocks it."
-map_room = "res://world/biomes/coral_valley/map/room_05.tscn"
-appears = SubResource("R0")
-completes = SubResource("GateExamined")
-
 [sub_resource type="Resource" id="R4"]
 script = ExtResource("cond")
 ids = Array[String](["coral_valley_pearl_courage", "coral_valley_pearl_deep", "coral_valley_pearl_wit", "coral_valley_pearl_wreckwash", "coral_valley_pearl_forge"])
@@ -183,6 +154,35 @@ ids = Array[String](["coral_valley_pearl_wreckwash"])
 [sub_resource type="Resource" id="R11"]
 script = ExtResource("cond")
 ids = Array[String](["coral_valley_pearl_forge"])
+
+[sub_resource type="Resource" id="PearlsHudRested"]
+script = ExtResource("cond")
+ids = Array[String](["pico_p06_heard"])
+
+[sub_resource type="Resource" id="PearlsHudAskDone"]
+script = ExtResource("cond")
+kind = 11
+ids = Array[String](["main_ask_silas"])
+
+[sub_resource type="Resource" id="PearlsHudAskSeen"]
+script = ExtResource("cond")
+kind = 10
+ids = Array[String](["main_ask_silas"])
+
+[sub_resource type="Resource" id="PearlsHudAskNotSeen"]
+script = ExtResource("cond")
+kind = 9
+children = Array[Resource]([SubResource("PearlsHudAskSeen")])
+
+[sub_resource type="Resource" id="PearlsHudAsked"]
+script = ExtResource("cond")
+kind = 8
+children = Array[Resource]([SubResource("PearlsHudAskDone"), SubResource("PearlsHudAskNotSeen")])
+
+[sub_resource type="Resource" id="PearlsHud"]
+script = ExtResource("cond")
+kind = 7
+children = Array[Resource]([SubResource("PearlsHudRested"), SubResource("PearlsHudAsked")])
 
 [sub_resource type="Resource" id="R12"]
 script = ExtResource("quest")

@@ -59,7 +59,6 @@ const PEARLS_LEFT_LINE := "PICO_CORAL_P05C_MAP_002"
 const ASK_SILAS_LINE_MARK := "_P06E_SILAS_"
 const RUMOR_TELLER := preload("res://gameplay/quests/story/rumor_teller.gd")
 const PEARL_QUEST := &"main_pearls"
-const QUEST_HIDDEN := 0
 ## After Pico calls Foxy back from a locked exit she walks this far back towards him.
 const STEP_BACK_METERS := 3.0
 const STEP_BACK_TIMEOUT_SECONDS := 1.5
@@ -614,7 +613,7 @@ func _on_rest_story_told(
 			_on_all_pearls_told.bind(pico, ui, travel_hold, after_dialogue), CONNECT_ONE_SHOT
 		)
 	else:
-		var silas_knows_more := not RUMOR_TELLER.next_untold(_session).is_empty()
+		var silas_knows_more := not RUMOR_TELLER.next_untold(_session, true).is_empty()
 		lines = (p06c_with_pearls if carried > 0 else p06d_without_pearls).duplicate()
 		for key: String in p06e_ask_silas:
 			if silas_knows_more or not key.contains(ASK_SILAS_LINE_MARK):
@@ -724,15 +723,8 @@ func _on_map_asked(
 
 
 ## The goodbye, with the count of pearl places Silas has not told and Foxy has not come across.
-## Pearl rumors come first in the teller's list, one per pearl of the hunt.
 func _after_map_lines() -> PackedStringArray:
-	var quests: Node = _session.story_quests
-	quests.refresh()
-	var pearls: StoryQuest = quests.CATALOG.find(PEARL_QUEST)
-	var remaining := 0
-	for rumor: String in RUMOR_TELLER.NAMES.slice(0, pearls.counter.size()):
-		if quests.get_status_of(StringName(RUMOR_TELLER.QUEST_PREFIX + rumor)) == QUEST_HIDDEN:
-			remaining += 1
+	var remaining := RUMOR_TELLER.untold(_session, true).size()
 	var lines := PackedStringArray()
 	for key: String in p05c_after_map:
 		if key != PEARLS_LEFT_LINE:

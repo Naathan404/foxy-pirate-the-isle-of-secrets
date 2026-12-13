@@ -371,7 +371,7 @@ Space hiện hết câu hoặc qua câu.
 | Cảnh | Điều kiện |
 | --- | --- |
 | P05a / P05b | Trong phòng Silas: hết lời chào đầu rồi mới mở quầy; sau lượt ghé đầu tiên, khi đã nhận quà Charm và xong hướng dẫn gắn |
-| P05C | Silas kể tin đồn đầu tiên sau khi Pico dặn hỏi lão (`pico_ask_silas_pearls`), ngay trong phòng Silas. `p05c_clue_ask` rồi thẻ "Xem tin đồn"; `pico_voyage_highlight.gd` làm sáng lần lượt tab Hải trình, tin đồn vừa nghe, **Theo dõi**, **Hiện trên bản đồ** (bấm bản đồ trước khi Theo dõi không tính). Đóng bản đồ thì `p05c_after_log`, rồi thẻ "Mở bản đồ": Foxy tự nhấn phím bản đồ rồi đóng. Sau đó `p05c_after_map`: câu `%d` đếm số chỗ có ngọc Silas chưa kể và Foxy chưa đến gần, bằng 0 thì bỏ. Phòng khóa suốt cảnh, chạm lối ra thì Pico gọi lại (`voyage_nudges` / `map_nudges`). Cờ `pico_p05c_heard` |
+| P05C | Silas kể tin đồn đầu tiên sau khi Pico dặn hỏi lão (`pico_ask_silas_pearls`), ngay trong phòng Silas. `p05c_clue_ask` rồi thẻ "Xem tin đồn"; `pico_voyage_highlight.gd` làm sáng lần lượt tab Hải trình, tin đồn vừa nghe, **Theo dõi**, **Hiện trên bản đồ** (bấm bản đồ trước khi Theo dõi không tính). Đóng bản đồ thì `p05c_after_log`, rồi thẻ "Mở bản đồ": Foxy tự nhấn phím bản đồ rồi đóng. Sau đó `p05c_after_map`: câu `%d` đếm số chỗ có ngọc Silas chưa kể và Foxy chưa đến gần (`RumorTeller.untold(…, true)`), bằng 0 thì bỏ; câu này và câu sau nói từ giờ phải mua tin ở quầy Silas hoặc tự đi tìm. Phòng khóa suốt cảnh, chạm lối ra thì Pico gọi lại (`voyage_nudges` / `map_nudges`). Cờ `pico_p05c_heard` |
 | P06A | `room_05`, ngay sau khi Foxy đọc chữ khắc trên bệ Ngọc Triều; Pico đã đứng sẵn gần bệ và ở lại cạnh Foxy |
 | P06B–F | Nghỉ ở lửa trại `room_05` sau P06A, tự phát: tâm sự về quá khứ (B), màn hình tối rồi sáng lại không chữ, rồi rẽ theo số ngọc trong túi. Đủ ngọc: F rồi tạm biệt. Thiếu ngọc: C (có 1–4) hoặc D (chưa có), rồi E dặn xem Hải trình, chờ Foxy xem, rồi E hỏi Silas và tạm biệt |
 | P08a / P08b | Trong ngục `room_33`: hết lời gặp đầu qua song sắt; hết lời cảm ơn sau khi giải cứu |
@@ -405,7 +405,7 @@ Trạng thái dựng lại từ cờ mỗi lần vào `room_05`, nên sống qua
     Cổng mở thì chính Pico đó nói P09 (`_awaiting_gate` chặn cảnh P09 thứ hai), rồi bay đi và phòng mở.
   - **Thiếu ngọc:** `p06c_with_pearls` hoặc `p06d_without_pearls`, rồi `p06e_ask_silas`: Pico dặn đặt ngọc
     vào trụ và bảo đi hỏi Silas. Hết thoại, cờ `pico_ask_silas_pearls` được ghi, Pico bay đi và phòng mở.
-    Nếu Silas không còn tin đồn nào để kể (`RumorTeller.next_untold` rỗng), các câu `*_P06E_SILAS_*` bị bỏ
+    Nếu Silas không còn tin đồn ngọc nào để kể (`RumorTeller.next_untold(…, true)` rỗng), các câu `*_P06E_SILAS_*` bị bỏ
     và cờ không được ghi: không có nhiệm vụ hỏi Silas, không có P05C.
     Thoát game giữa lúc chờ thì lần sau phải nghỉ
     và nghe lại từ P06B.

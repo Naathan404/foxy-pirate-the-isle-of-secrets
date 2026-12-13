@@ -225,6 +225,15 @@ Between triggers the stock stays the same however often the player returns, so t
 to keep checking on Silas to catch new goods. New Game and Continue clear the stock and the
 visited areas. `SilasNpc.reroll_shop_stock()` and the debug button still force a redraw.
 
+### Bán tin đồn
+
+Lời đồn đầu tiên Silas kể miễn phí khi đóng quầy, các lời đồn ngọc sau đó bán ở quầy Coral Valley
+(`sells_rumors` trên instance Silas của `room_07`, `room_19`, `room_35`; `rumor_offer` mặc định
+trong `silas_npc.tscn`). `MerchantOffer.Kind.RUMOR` dùng `item` chỉ để lấy tên, icon, mô tả; mua
+chỉ trừ vàng, không vào túi. `SilasShopPanel` phát `offer_bought(offer_id)` sau mỗi lần mua
+thành công; `SilasNpc` dùng nó cho cờ mua cung và để đóng shop rồi kể tin vừa bán. Luật đầy đủ:
+[story_quests.md](../../systems/story_quests.md#lời-đồn-từ-npc).
+
 ### Dialogue and subtle restock feedback
 
 Silas is a stationary native giant hermit crab. He retains reason and personality, but the

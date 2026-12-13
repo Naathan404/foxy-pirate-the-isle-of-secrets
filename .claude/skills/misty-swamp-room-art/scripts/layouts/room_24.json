@@ -29,16 +29,16 @@
   "path_half_width": 1.3,
   "forest": {
     "count": 18,
-    "in_water_share": 0.0,
-    "south_path_clearance": 11.0,
-    "clearing_clearance": 5.0
+    "in_water_share": 0,
+    "south_path_clearance": 11,
+    "clearing_clearance": 5
   },
   "plants": {
     "lily_pond": 35,
     "duckweed_pond": 35,
     "reeds": 70,
     "reed_spacing": 1.25,
-    "reed_water_depth": 3.0,
+    "reed_water_depth": 3,
     "stumps": 3,
     "lotus": [
       [
@@ -54,5 +54,24 @@
         18
       ]
     ]
+  },
+  "city": {
+    "count": 5,
+    "kinds": {
+      "fence": 5,
+      "herb_bed": 3,
+      "tent": 2,
+      "luggage": 2,
+      "crates": 2,
+      "cart": 1,
+      "laundry": 1,
+      "lamp_post": 1
+    },
+    "street": 0.1,
+    "water_kinds": [
+      "stilt_house",
+      "fence"
+    ],
+    "ring": "ngoai_o"
   }
 }

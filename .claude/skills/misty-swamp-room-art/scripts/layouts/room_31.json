@@ -70,5 +70,20 @@
   },
   "plants": {
     "stumps": 6
+  },
+  "city": {
+    "count": 5,
+    "kinds": {
+      "fence": 3,
+      "herb_bed": 3,
+      "tent": 3,
+      "luggage": 2,
+      "crates": 2,
+      "cart": 2,
+      "laundry": 1,
+      "lamp_post": 1
+    },
+    "street": 0.1,
+    "ring": "ngoai_o"
   }
 }

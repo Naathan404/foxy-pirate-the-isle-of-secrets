@@ -278,6 +278,7 @@ shape = SubResource("SplitIsland_Sandbar")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -1.5)
 
 [node name="Silas" parent="." index="5" unique_id=402759795 instance=ExtResource("3_qogha")]
+sells_rumors = true
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -3.9788556, 0.21, 3.4835129)
 
 [node name="RandomSeaweed" type="Node3D" parent="." index="6" unique_id=337103861]
