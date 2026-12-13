@@ -34,6 +34,8 @@ const VERSION_WITHOUT_BOARD := 2
 ## Older runs crossed to Coral Valley without repairing the Tide Pillar, so they keep the
 ## passage open and skip Pico's Cove lessons (`pico_cove_guide.gd` COMPLETED).
 const FREE_TIDE_PILLAR_FLAGS: PackedStringArray = ["built.water_pillar", "pico_cove_completed"]
+const COVE_COMPLETED_FLAG := "pico_cove_completed"
+const HUB_WAYSTONE_FLAG := "built.hub_waystone"
 const VERSION_WITHOUT_ROOMS := 1
 ## Coral Valley's first room used to hold a campfire. It no longer does, so a save made beside
 ## it resumes at the Cove campfire instead. This is fixed on every read, whatever the version.
@@ -121,6 +123,17 @@ static func migrate(payload: Dictionary) -> void:
 		if payload.get("player") is Dictionary and payload.player.get("inventory") is Dictionary:
 			payload.player.inventory["favorites"] = []
 		payload["version"] = VERSION
+	_grant_hub_waystone(world)
+
+
+## Pico's Cove lessons used to end without repairing the Hub waystone, which left runs with
+## nowhere to travel back to. Applied on every read, whatever the version.
+static func _grant_hub_waystone(world: Variant) -> void:
+	if not world is Dictionary or not world.get("story_flags") is Array:
+		return
+	var flags: Array = world.story_flags
+	if flags.has(COVE_COMPLETED_FLAG) and not flags.has(HUB_WAYSTONE_FLAG):
+		flags.append(HUB_WAYSTONE_FLAG)
 
 
 static func is_unsupported_version(payload: Dictionary) -> bool:

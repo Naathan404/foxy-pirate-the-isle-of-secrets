@@ -119,15 +119,23 @@ click trái vẫn điều khiển gameplay. Đoạn đi vào Cove và tour lia c
 | Bước | Ở đâu | Người chơi làm | Xong khi | Flag |
 | --- | --- | --- | --- | --- |
 | 09 A safe fire | Cove | Mở cảnh: Foxy xuất hiện ở đầu nam Lối Xác Tàu trong màn đen, tự đi lên phía bắc 8,5 m (55% tốc độ chạy) trong khi màn hình sáng dần 2,6 s, người chơi chưa điều khiển được. Sau đó Pico bay theo, đáp cạnh Foxy, kể về Cove và dạy lửa trại; Pico dẫn đường tới lửa trại theo từng chặng (`campfire_stops`), chỉ bay tiếp khi Foxy tới trong 7 m hoặc đã đi vượt lên; mũi tên `CampfireBeacon` chỉ vào lửa trại tới khi Foxy nghỉ | Bắt đầu nghỉ ở lửa trại (Rest hoặc Rest and Save) | `pico_cove_rested` (đặt trước khi ghi save) |
-| 10 The Tide Pillar | Cove | Sau màn nghỉ, Pico giải thích hồi máu, thế giới hồi lại và hồi sinh ở lửa trại, rồi bay từng chặng dọc đường Đông, chờ Foxy tới gần | Foxy tới gần Pico ở Tide Pillar (6 m): Pico kể trụ vỡ, sương nuốt đường tới Coral Valley, thứ Foxy cần ở đâu đó bên kia, mục tiêu là khám phá Coral Valley, và công thức 3 Pebble, 5 Fiber, 3 Wood Log | `pico_cove_gate_shown` |
-| 11 Gather materials | Grove | Lần đầu vào Grove, Pico bay vào dạy: đá cho Pebble, cỏ cho Fiber, cây to cho Wood Log, đi qua đồ rơi để nhặt. Khung mục tiêu đếm từng loại theo túi đồ; nhặt được thì Pico nhắc còn thiếu bao nhiêu | Túi đủ cả ba loại | `pico_grove_taught` (bài dạy chỉ một lần) |
-| 12 Mend the pillar | Cove | Pico chờ cạnh Tide Pillar; tương tác với trụ, bấm Repair | Trụ sửa xong (`built.water_pillar`) | |
-| Tour | Cove | Đóng menu sửa, Pico mừng rồi camera lướt qua lò rèn, trụ Lửa, trụ Cỏ, đá dịch chuyển, trụ Gió, mỗi nơi một câu; quay lại Foxy, Pico chốt mục tiêu: thu thập, về sửa đảo, đẩy lùi sương nguyền, khởi đầu ở Coral Valley rồi bay đi | Hết thoại | `pico_cove_completed` |
+| 10 The waystone | Cove | Pico dẫn Foxy tới trụ đá dịch chuyển, giải thích rồi ném 20 đồng vàng (xu bay vào sau khi hết thoại); Foxy sửa trụ | Trụ sửa xong (`built.hub_waystone`) | |
+| 11 The Tide Pillar | Cove | Sau màn nghỉ, Pico giải thích hồi máu, thế giới hồi lại và hồi sinh ở lửa trại, rồi bay từng chặng dọc đường Đông, chờ Foxy tới gần | Foxy tới gần Pico ở Tide Pillar (6 m): Pico kể trụ vỡ, sương nuốt đường tới Coral Valley, thứ Foxy cần ở đâu đó bên kia, mục tiêu là khám phá Coral Valley, và công thức 3 Pebble, 5 Fiber, 3 Wood Log | `pico_cove_gate_shown` |
+| 12 Gather materials | Grove | Lần đầu vào Grove, Pico bay vào dạy: đá cho Pebble, cỏ cho Fiber, cây to cho Wood Log, đi qua đồ rơi để nhặt. Khung mục tiêu đếm từng loại theo túi đồ; nhặt được thì Pico nhắc còn thiếu bao nhiêu | Túi đủ cả ba loại | `pico_grove_taught` (bài dạy chỉ một lần) |
+| 13 Mend the pillar | Cove | Pico chờ cạnh Tide Pillar; tương tác với trụ, bấm Repair | Trụ sửa xong (`built.water_pillar`) | |
+| Tour | Cove | Đóng menu sửa, Pico mừng rồi camera lướt qua lò rèn, trụ Lửa, trụ Cỏ, trụ Gió, mỗi nơi một câu; quay lại Foxy, Pico chốt mục tiêu: thu thập, về sửa đảo, đẩy lùi sương nguyền, khởi đầu ở Coral Valley rồi bay đi | Hết thoại | `pico_cove_completed` |
 
-- Bán hoặc mất nguyên liệu thì bước 12 quay lại bước 11; khung mục tiêu luôn đếm theo túi.
+- Trụ đá dịch chuyển: số vàng Pico ném đúng bằng phần còn thiếu so với giá sửa trong
+  `data/buildings/hub_waystone.tres`, nên thoát giữa chừng không nhận dư. Đổi giá thì sửa cả
+  câu `PICO_WAYSTONE_003`. Bỏ qua hướng dẫn và save đã xong phần Cove được tính là đã sửa.
+- `ObjectiveCompass` (`gameplay/npcs/pico/objective_compass.gd`) là mũi tên nhỏ dưới chân Foxy,
+  chỉ về mục tiêu hiện tại (`PicoCoveGuide.get_objective_position()`), ẩn khi đang thoại, khi
+  đã tới gần và khi gom đồ trong Grove. Xong tour thì chỉ đường sang Coral Valley cho tới lần
+  đầu vào đó.
+- Bán hoặc mất nguyên liệu thì bước 13 quay lại bước 12; khung mục tiêu luôn đếm theo túi.
 - Chết hoặc Continue giữa chừng: Pico đứng sẵn ở chỗ chờ của bước hiện tại, không lặp
   lại bài đã dạy.
-- Grove chỉ có Pico ở bước 11–12. Sau `pico_cove_completed` cả hai scene bỏ Pico và guide.
+- Grove chỉ có Pico ở bước 12–13. Sau `pico_cove_completed` cả hai scene bỏ Pico và guide.
 - Danh sách điểm dừng nằm ở `PicoPerches` trong mỗi scene; danh sách công trình và câu thoại
   của đoạn tour là `tour_stops` của `PicoCoveGuide` (các `BuildingSite`); câu thoại nằm trong hằng `TOUR_LINES` của script, tra theo cờ công trình.
 - Cuối tour công trình, Pico bay tới lối vào chợ đen ở đường Tây, camera lia theo;
@@ -146,7 +154,7 @@ click trái vẫn điều khiển gameplay. Đoạn đi vào Cove và tour lia c
 trên đất, sáng lần lượt theo hướng cần đi (trục -Z của node). Hai mũi tên ở
 `GuideArrows` trong `castaway_cove.tscn`:
 
-- `GrovePathArrow`: trên lối xuống Castaway Grove, chỉ hiện ở bước 11 (Gather materials).
+- `GrovePathArrow`: trên lối xuống Castaway Grove, chỉ hiện ở bước 12 (Gather materials).
   `PicoCoveGuide` bật/tắt qua export `grove_arrow`.
 - `CoralValleyArrow`: trên đường Đông, hiện khi có cờ `pico_cove_completed` và tắt hẳn
   sau lần đầu vào `coral_valley/map/room_00.tscn` (đọc `map_progress`, nên đúng cả sau

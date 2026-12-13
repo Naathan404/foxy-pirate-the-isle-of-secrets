@@ -280,9 +280,12 @@ func say(lines: PackedStringArray, floating: bool = false, allow_movement: bool 
 
 
 ## Title, instruction and `progress` (counters) all stay until the objective changes.
-func set_objective(title: String, instruction: String, progress: String = "") -> void:
+## `same_task` rewords the instruction under an unchanged title without ticking it off as done.
+func set_objective(
+	title: String, instruction: String, progress: String = "", same_task: bool = false
+) -> void:
 	var changed := title != _objective_title or instruction != _objective_detail
-	if changed:
+	if changed and not (same_task and title == _objective_title):
 		var previous := _objective_title if not _objective_title.is_empty() else _objective_detail
 		_objective_finished = not previous.is_empty()
 		_objective_feedback_text = previous

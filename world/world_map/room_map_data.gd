@@ -1,7 +1,7 @@
 @tool
 class_name RoomMapData
 extends Resource
-## One room on the world map. `exits`, `safe_room`, `dense_fog` follow the room scene via
+## One room on the world map. Exits, safety, campfires and fog follow the room scene via
 ## WorldMapSync; placement, footprint, caption, hidden flag and marker survive normal sync.
 
 enum Direction { UP, RIGHT, DOWN, LEFT }
@@ -26,8 +26,10 @@ const DIRECTION_OFFSETS: Dictionary[Direction, Vector2i] = {
 ## Hidden rooms are not drawn at all until the player has entered them.
 @export var hidden: bool = false
 @export var marker: Marker = Marker.NONE
-## Mirrors the scene's `BaseRoom.safe_room`: a place to rest, shown with a campfire badge.
+## Gameplay safety, including Silas rooms. A safe room need not contain a campfire.
 @export var safe_room: bool = false
+## Synced from actual CampfireRestPoint nodes; only these rooms show a fire badge.
+@export var has_campfire: bool = false
 ## Synced from DenseFogZone nodes; a light mist covers the explored room illustration.
 @export var dense_fog: bool = false
 ## Authored, kept by sync: story flag that turns this room into a rest point during a run (a
