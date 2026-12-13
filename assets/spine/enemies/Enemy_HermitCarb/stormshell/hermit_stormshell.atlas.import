@@ -1,0 +1,16 @@
+[remap]
+
+importer="spine.atlas"
+type="SpineAtlasResource"
+uid="uid://bywc30li7iv71"
+path="res://.godot/imported/hermit_stormshell.atlas-ac88358629a291b141d5ea57cd9c9f23.spatlas"
+
+[deps]
+
+source_file="res://assets/spine/enemies/Enemy_HermitCarb/stormshell/hermit_stormshell.atlas"
+dest_files=["res://.godot/imported/hermit_stormshell.atlas-ac88358629a291b141d5ea57cd9c9f23.spatlas"]
+
+[params]
+
+normal_map_prefix="n"
+specular_map_prefix="s"

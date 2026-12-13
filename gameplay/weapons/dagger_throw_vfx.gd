@@ -4,18 +4,14 @@ extends Node3D
 const ENERGY_SHADER: Shader = preload("res://gameplay/weapons/dagger_energy.gdshader")
 const POOL_SIZE: int = 8
 const SPARK_COUNT: int = 24
-const THROW_SOUND: AudioStream = preload("res://assets/audio/combat/dagger_skill.wav")
-const HIT_SOUND: AudioStream = preload("res://assets/audio/combat/dagger_finisher_hit.wav")
 
 @export var outbound_color: Color = Color(1.0, 0.52, 0.12)
 @export var return_color: Color = Color(0.25, 0.85, 1.0)
 @export_range(0.05, 0.5, 0.01) var trail_lifetime: float = 0.19
 @export_range(0.02, 0.5, 0.01) var trail_width: float = 0.19
 @export_range(0.05, 0.4, 0.01) var ghost_lifetime: float = 0.14
-@export_range(-40.0, 0.0, 1.0) var throw_volume_db: float = -6.0
-@export_range(-40.0, 0.0, 1.0) var hit_volume_db: float = -5.0
 
-var _source: AnimatedSprite3D
+var _source: Sprite3D
 var _flying: bool = false
 var _returning: bool = false
 var _elapsed: float = 0.0
@@ -71,7 +67,7 @@ func _ready() -> void:
 		var ghost := Sprite3D.new()
 		ghost.name = "BladeEcho%d" % index
 		ghost.shaded = false
-		ghost.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		ghost.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
 		ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(ghost)
 		ghost.hide()
@@ -93,7 +89,7 @@ func _ready() -> void:
 	set_process(false)
 
 
-func start(source: AnimatedSprite3D) -> void:
+func start(source: Sprite3D) -> void:
 	_source = source
 	# Remain in the same world, independent of the dagger's lifetime/transform.
 	reparent(source.get_parent().get_parent())
@@ -104,7 +100,6 @@ func start(source: AnimatedSprite3D) -> void:
 	_aura.show()
 	_glint.show()
 	burst(_last_position, 1.7)
-	_play_sound(THROW_SOUND, _last_position, throw_volume_db)
 	set_process(true)
 
 
@@ -128,7 +123,6 @@ func impact(at: Vector3, direction: Vector3 = Vector3.RIGHT, strength: float = 1
 	material.set_shader_parameter("tint", Color(1.0, 0.93, 0.75))
 	material.set_shader_parameter("progress", 0.0)
 	material.set_shader_parameter("energy", 1.5 * strength)
-	_play_sound(HIT_SOUND, at, hit_volume_db + linear_to_db(strength))
 
 
 func finish(caught: bool = false) -> void:
@@ -248,7 +242,7 @@ func _stamp_echo() -> void:
 	var ghost := _ghosts[_next_ghost]
 	_ghost_ages[_next_ghost] = 0.0
 	_next_ghost = (_next_ghost + 1) % POOL_SIZE
-	ghost.texture = _source.sprite_frames.get_frame_texture(_source.animation, _source.frame)
+	ghost.texture = _source.texture
 	ghost.pixel_size = _source.pixel_size
 	ghost.billboard = _source.billboard
 	ghost.offset = _source.offset
@@ -335,10 +329,6 @@ func _update_cuts(delta: float) -> void:
 		cut.scale *= Vector3(2.3 + progress * 0.5, 0.9, 1.0)
 		var material := cut.material_override as ShaderMaterial
 		material.set_shader_parameter("progress", progress)
-
-
-func _play_sound(stream: AudioStream, at: Vector3, volume: float) -> void:
-	get_node("/root/AudioManager").play_sfx_3d(stream, at, volume, randf_range(0.96, 1.035))
 
 
 func _make_material(shape: int) -> ShaderMaterial:

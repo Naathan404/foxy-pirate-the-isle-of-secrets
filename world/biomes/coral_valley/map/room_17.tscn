@@ -369,6 +369,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.21, 7.5)
 editor_description = "Waits past the sandbar."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0.21, 6.5)
 
+[node name="CrabSouthMid" parent="." instance=ExtResource("enemy_crab")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.21, 8.5)
+
+[node name="CrabSouthBank" parent="." instance=ExtResource("enemy_crab")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.21, 4.5)
+
 [node name="RandomSeaweed" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
 script = ExtResource("random_props")

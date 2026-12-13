@@ -1,30 +1,23 @@
 class_name CroakVisual
 extends NpcVisual
-## Placeholder presentation until Madame Croak has real animation: one billboard that
-## breathes slowly and quickens while she talks.
+## Fixed-foot sprite animation for Madame Croak's idle and conversation poses.
 
-@export_range(0.0, 0.1, 0.005) var breath_amount: float = 0.025
-@export_range(0.05, 3.0, 0.05, "suffix:Hz") var idle_breath_hz: float = 0.55
-@export_range(0.05, 5.0, 0.05, "suffix:Hz") var talk_breath_hz: float = 2.2
+const IDLE_CLIP := &"idle"
+const TALK_CLIP := &"talk"
 
-var _time: float = 0.0
-var _rate: float = 0.0
+var _talking := false
 
 
 func _ready() -> void:
-	_rate = idle_breath_hz
-
-
-func _process(delta: float) -> void:
-	if not is_instance_valid(sprite):
-		return
-	_time = fmod(_time + delta * _rate, 1.0)
-	var swell := sin(_time * TAU) * breath_amount
-	sprite.scale = Vector3(1.0 - swell, 1.0 + swell, 1.0)
+	set_process(false)
+	set_talking(false)
 
 
 func set_talking(talking: bool) -> void:
-	_rate = talk_breath_hz if talking else idle_breath_hz
+	_talking = talking
+	var clip := TALK_CLIP if _talking else IDLE_CLIP
+	if animation_player.assigned_animation != clip or not animation_player.is_playing():
+		animation_player.play(clip)
 
 
 func play_directional(_action: StringName, direction: Vector3, _restart: bool = false) -> bool:

@@ -32,6 +32,11 @@ extends Resource
 @export var drop_item: BaseItem
 @export_range(1, 99, 1) var drop_quantity: int = 1
 @export_range(0.0, 1.0, 0.01) var drop_chance: float = 0.5
+## A second item, rolled on its own, in a random quantity from min to max.
+@export var bonus_drop_item: BaseItem
+@export_range(1, 99, 1) var bonus_drop_min: int = 1
+@export_range(1, 99, 1) var bonus_drop_max: int = 1
+@export_range(0.0, 1.0, 0.01) var bonus_drop_chance: float = 1.0
 
 @export_group("Gold Drop")
 @export_range(0, 100000, 1) var min_gold_amount: int = 2

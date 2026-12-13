@@ -4,6 +4,23 @@ Phím `inventory` (mặc định Tab) mở menu tạm dừng gồm bốn tab the
 
 ## Cấu trúc
 
+Chuột phải vào ô vật phẩm, vũ khí hoặc bùa đang sở hữu để bật/tắt khóa yêu thích.
+Biểu tượng ổ khóa hiện ở góc dưới bên trái, không che huy hiệu đang trang bị hay số
+lượng. Khóa áp dụng theo loại nội dung, nên các chồng cùng vật phẩm dùng chung khóa
+và kéo thả không làm mất khóa. Silas không nhận bán vật phẩm đang khóa; mở khóa từ
+túi đồ trước khi bán. Khóa không chặn uống bình, dùng nguyên liệu, trang bị hay
+cường hóa. Bản thiết kế và nội dung chưa sở hữu không có thao tác khóa.
+
+Đồ yêu thích luôn đứng đầu danh sách trong các tab Inventory, Weapon và Charms,
+kể cả khi lọc theo loại. Bật/tắt khóa cập nhật thứ tự ngay; trong mỗi nhóm vẫn giữ
+thứ tự cũ. Với bùa, yêu thích được ưu tiên trước bùa mới nhận. Túi đồ chỉ đổi vị trí
+hiển thị của ô, không đổi chỉ số ô dữ liệu dùng cho chọn đồ và kéo thả.
+
+`Inventory.favorite_keys` là nguồn dữ liệu khóa, được lưu cùng tiến trình tại lửa
+trại và giữ trong `PlayerSceneState` khi đổi phòng/hồi sinh. Khóa không thay đổi
+Resource dùng chung. UI dùng `InventoryFavoriteBadge` cho biểu tượng và chuột phải;
+`MerchantTransactionService.sell()` kiểm tra khóa trước mọi giao dịch.
+
 | Thành phần | File |
 | --- | --- |
 | Khung, vòng đời mở/đóng, thanh tab | `gameplay/inventory/inventory_ui.tscn` / `.gd` (`InventoryUI`) |

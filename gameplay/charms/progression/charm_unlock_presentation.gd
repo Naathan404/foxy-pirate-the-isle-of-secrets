@@ -424,7 +424,7 @@ func _update_camera() -> void:
 			camera.size = zoom
 		else:
 			camera.fov = zoom
-		var shake := _shake_amount()
+		var shake := _shake_amount() * float(get_node("/root/GameSettings").camera_shake_scale)
 		camera.h_offset = base_h + sin(clock * SHAKE_FREQUENCY.x) * shake
 		camera.v_offset = base_v + cos(clock * SHAKE_FREQUENCY.y) * shake
 	if _music_index >= 0:

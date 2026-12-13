@@ -15,10 +15,9 @@ nhà Silas hoặc các công trình tạm làm mẫu.
 
 `assets/sprites/buildings/waystone/`:
 
-- `checkpoint_waystone_ruined.png`: ảnh gốc trạng thái đổ nát, 1254 × 1254 RGBA.
-- `checkpoint_waystone_restored.png`: ảnh gốc trạng thái phục hồi, 1254 × 1254 RGBA.
 - `checkpoint_waystone_v2.png`: atlas 2508 × 1254, hai frame ngang. Frame 0 đổ nát,
   frame 1 phục hồi. Ghép nguyên pixel và alpha của hai ảnh gốc, không đổi màu hay vẽ lại.
+  Hai ảnh gốc đã gỡ khỏi repo vì game chỉ dùng atlas này; cắt từng frame là có lại ảnh gốc.
 
 Được dùng trong `room_05.tscn`, `room_07.tscn` của Coral Valley và `castaway_cove.tscn`
 của Hub. `BuildingSite._show_state()` chọn frame theo `BuildingDefinition.is_restored()`;

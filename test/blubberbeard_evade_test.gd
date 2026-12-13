@@ -74,7 +74,10 @@ func _run() -> void:
 			boss.state != BlubberbeardBoss.State.COUNTER_SHOCK,
 			"Spiky Counter triggered before configured hit count"
 		)
-		_check(boss.visual.texture == boss.visual.HIT_DEATH_SHEET, "Hurt recoil sprite not active")
+		boss.visual._apply_pose(0.0)
+		_check(
+			boss.visual.get_spine_animation() == "p1_front/hit", "Hurt recoil clip is not active"
+		)
 	_check(boss._hits_since_counter == 2, "Counter hit count was not tracked")
 
 	# 2. Threshold hit triggers shock recoil followed by Spiky Burst counter AoE & spikes.

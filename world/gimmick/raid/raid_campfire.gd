@@ -3,7 +3,8 @@ extends Node
 ## cleared, then flares up and the room becomes a safe room. The campfire must be a fixed node
 ## of the scene, so a save made beside it can be loaded again. With `kindle_after_flag` the fire
 ## also waits for that story flag (a tutorial that must finish first), so the flare never talks
-## over it.
+## over it. A `waystone` standing in the camp counts as repaired from the moment the fire is
+## lit, so it is never a destination while the raid is still waiting.
 
 const ROOM_BANNER := preload("res://ui/room_banner/room_banner.gd")
 const KINDLE_DELAY_SECONDS := 1.6
@@ -15,6 +16,8 @@ const BANNER_ACCENT := Color(1.0, 0.6, 0.24)
 @export var room: BaseRoom
 @export var lockdown: RaidLockdown
 @export var campfire: Node3D
+## The waystone under `campfire` that the won raid hands over already repaired; may be empty.
+@export var waystone: BuildingDefinition
 @export var title: String = "A CAMPFIRE IS LIT"
 @export var subtitle: String = "Rest here to recover your health and stamina."
 ## Story flag that must be set before the fire is lit; empty lights it as soon as the raid ends.
@@ -32,6 +35,7 @@ func _ready() -> void:
 		_kindled = true
 		room.safe_room = true
 		_set_lit(true)
+		_restore_waystone()
 		return
 	_set_lit(false)
 	if not lockdown.is_cleared():
@@ -65,12 +69,21 @@ func _kindle() -> void:
 	await create_tween().tween_interval(KINDLE_DELAY_SECONDS).finished
 	room.become_safe()
 	_set_lit(true)
+	_restore_waystone()
 	var rest_scale := campfire.scale
 	campfire.scale = rest_scale * FLARE_START_SCALE
 	var flare := create_tween().tween_property(campfire, "scale", rest_scale, FLARE_SECONDS)
 	flare.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	get_node("/root/ScreenShakeController").request(FLARE_SHAKE_PIXELS, FLARE_SECONDS)
 	ROOM_BANNER.announce(room, title, subtitle, BANNER_ACCENT)
+
+
+func _restore_waystone() -> void:
+	if waystone == null:
+		return
+	var session := get_node("/root/GameManager")
+	if not waystone.is_restored(session):
+		session.set_story_flag(waystone.flag)
 
 
 func _set_lit(lit: bool) -> void:

@@ -17,7 +17,7 @@ movement directions, independent of camera-facing sprite selection.
 | 1 | 0.02 s | 0.23 s | 0.09 s | base × 1 | forward arc |
 | 2 | 0.02 s | 0.23 s | 0.09 s | base × 1 | reverse arc |
 | 3 | 0.02 s | 0.23 s | 0.09 s | base × 1 | forward arc |
-| 4 | 0.35 s | 0.19 s | 0.24 s | base × 2 | orange thrust finisher |
+| 4 | 0.28 s | 0.19 s | 0.24 s | base × 2 | orange thrust finisher |
 
 Base attack speed is 1.0, with the original phase timings above; Forge still modifies speed.
 Base damage is 1, critical chance 18%, critical damage x1.75 and stagger 16.
@@ -25,7 +25,7 @@ Normal cuts use only their original forward step, without extra locomotion or
 carrying step velocity into the next frame. The first three cuts use 115 ms local
 hitstop; the finisher retains its heavier impact. Aiming the returning throw locks movement.
 
-The continuation window is 0.22 seconds **after recovery**; input buffer is 0.32 s.
+The continuation window is 0.35 seconds **after recovery**; input buffer is 0.32 s.
 Stages 1 and 3 share the first step resource. The finisher uses a longer forward step
 and a straight thrust. Steps use the existing `move_and_slide()` path so walls block them.
 
@@ -85,8 +85,13 @@ the dagger turns back, matching ThrowVFX's outbound/return colours. Tune it in t
 **Fire Trail** group of the DaggerThrow root: the two scenes (empty disables that leg) and
 `trail_width_scale` / `trail_time_scale`, which shrink the large authored effect to dagger
 size. The trail is a `ProjectileFireTrail` (`gameplay/weapons/projectile_fire_trail.gd`),
-the same helper the bow arrow uses; it drops the scene's looping fire sound and frees the
-whole trail once it has faded.
+the same helper the bow arrow uses. It drops the scene's looping fire sound and frees the
+whole trail once it has faded. The dagger has its own spatial spin loop on `SpinAudio`.
+The loop starts on release, rises slightly in pitch on return and stops on catch or expiry.
+Release and catch cues play through the SFX bus. Confirmed damage to enemies and training
+dummies plays `dagger_throw_hit.wav` at a consistent level across throw distance on either
+leg. Adjust the level with `hit_volume_db` on the DaggerThrow root. Hits within 75 ms of the
+last cue from the same throw share that cue. Wall and prop impacts play from the contact position.
 
 ## Assets and limits
 

@@ -170,6 +170,7 @@ func _refresh_grid() -> void:
 		var slot := SLOT_SCENE.instantiate() as InventoryCatalogSlot
 		slot.icon_texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		_grid.add_child(slot)
+		slot.pressed.connect(get_node("/root/AudioManager").play_bag_selection)
 		slot.pressed.connect(_select_index.bind(_slots.size()))
 		_slots.append(slot)
 	for index in range(_slots.size()):

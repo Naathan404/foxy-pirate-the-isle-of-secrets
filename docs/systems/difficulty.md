@@ -14,7 +14,7 @@ Các Resource tại `data/difficulty/` là nơi chỉnh hệ số. `DifficultyCa
 | --- | --- | --- | --- |
 | `relaxed` | Thư thả / Relaxed | ×0,6 | ×0,75 |
 | `adventure` | Phiêu lưu / Adventure | ×1 | ×1 |
-| `challenge` | Thử thách / Challenge | ×1,4 | ×1,2 |
+| `challenge` | Thử thách / Challenge | ×1,5 | ×1,6 |
 
 Thử thách tăng áp lực né đòn nhiều hơn sức chịu đòn của địch. Phiêu lưu giữ nguyên
 các giá trị gameplay trước tính năng này. Không đổi AI, đòn đánh, tốc độ, số quái,
@@ -24,10 +24,10 @@ Ví dụ từ dữ liệu hiện tại, trước các hiệu ứng tạm thời:
 
 | Đối tượng | Thư thả | Phiêu lưu | Thử thách |
 | --- | --- | --- | --- |
-| Cua thường (8 HP gốc) | 6 HP | 8 HP | 9,6 HP |
-| Cua tinh anh (18 HP gốc) | 13,5 HP | 18 HP | 21,6 HP |
-| Blubberbeard (138 HP gốc) | 103,5 HP | 138 HP | 165,6 HP |
-| Đòn gây 2 HP trước phòng thủ | 1,2 HP | 2 HP | 2,8 HP |
+| Cua thường (5 HP gốc) | 3,75 HP | 5 HP | 8 HP |
+| Cua tinh anh (18 HP gốc) | 13,5 HP | 18 HP | 28,8 HP |
+| Blubberbeard (138 HP gốc) | 103,5 HP | 138 HP | 220,8 HP |
+| Đòn gây 2 HP trước phòng thủ | 1,2 HP | 2 HP | 3 HP |
 
 Đây là mốc số học để kiểm tra cấu hình, không phải số liệu chơi thử thời gian hạ boss.
 Cần tiếp tục ghi thời gian giao tranh, đạn/thuốc tiêu hao và số lần chết trong chơi thử

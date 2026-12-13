@@ -316,8 +316,12 @@ func _keep_clear_points(room: Node) -> Array[Vector3]:
 
 func _add_travel_hold(room: Node) -> Node:
 	var hold := Node.new()
-	room.add_child(hold)
 	hold.add_to_group(_session.ROOM_TRAVEL_HOLD_GROUP)
+	# A cue can be queued while the room is still building its children, which rejects add_child.
+	if room.is_node_ready():
+		room.add_child(hold)
+	else:
+		room.add_child.call_deferred(hold)
 	return hold
 
 
@@ -495,9 +499,7 @@ func _queue(
 		or (flag == GATE_HEARD and keep_room_during_p09)
 		or (flag == BOSS_EXIT_HEARD and keep_room_during_p10)
 	):
-		travel_hold = Node.new()
-		room.add_child(travel_hold)
-		travel_hold.add_to_group(_session.ROOM_TRAVEL_HOLD_GROUP)
+		travel_hold = _add_travel_hold(room)
 	(
 		_pending
 		. append(

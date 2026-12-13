@@ -2,7 +2,9 @@ extends RefCounted
 ## Localized descriptions and effect summaries used by the merchant item details.
 
 
-static func description(item: BaseItem) -> String:
+static func description(item: BaseItem, recovery_multiplier: float = 1.0) -> String:
+	if item is Potion:
+		return PotionText.description(item as Potion, recovery_multiplier)
 	if (
 		item.charm != null
 		and not TranslationServer.translate(item.charm.description).strip_edges().is_empty()
@@ -58,28 +60,11 @@ static func charm_effect(charm: CharmData) -> String:
 	return effect
 
 
-static func effect(item: BaseItem, ammunition: bool) -> String:
+static func effect(item: BaseItem, ammunition: bool, recovery_multiplier: float = 1.0) -> String:
 	if item.charm != null:
 		return charm_effect(item.charm)
-	if item is DualEssencePotion:
-		var dual := item as DualEssencePotion
-		return (
-			TranslationServer.translate("GAME_TEXT_0962")
-			% [
-				InventoryMenuFormat.number(dual.heal_amount),
-				InventoryMenuFormat.number(dual.stamina_amount),
-			]
-		)
-	if item is HealingPotion:
-		return (
-			TranslationServer.translate("✦ Restores %s HP")
-			% InventoryMenuFormat.number((item as HealingPotion).heal_amount)
-		)
-	if item is StaminaPotion:
-		return (
-			TranslationServer.translate("✦ Restores %s stamina")
-			% InventoryMenuFormat.number((item as StaminaPotion).restore_amount)
-		)
+	if item is Potion:
+		return PotionText.description(item as Potion, recovery_multiplier)
 	if ammunition:
 		return TranslationServer.translate("GAME_TEXT_0964")
 	if item.type == GlobalConstants.ItemType.MATERIAL:

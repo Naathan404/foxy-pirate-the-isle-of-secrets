@@ -2,12 +2,14 @@ class_name BlubberbeardSkydiveController
 extends Node3D
 ## Điều khiển cú nhảy parabol hạng nặng đến thẳng vị trí Player.
 
-const PROPS_SHEET := preload("res://assets/sprites/bosses/blubberbeard/anchor_whirlwind_props.png")
-const SKYDIVE_RETICLE_FRAME := 7
+const PROPS_SHEET := preload("res://assets/sprites/bosses/blubberbeard/blubberbeard_props.png")
+const SKYDIVE_RETICLE_FRAME := 3
 const HIGH_AIR_THRESHOLD_METERS := 2.2
 
 var target_position: Vector3 = Vector3.ZERO
 var is_high_airborne: bool = false
+## Share of the flight covered, from 0 at take-off to 1 at the landing.
+var leap_progress: float = 0.0
 
 var _boss: BossBase
 var _visual: BlubberbeardVisual
@@ -49,6 +51,7 @@ func begin_leap(
 	_peak_height = maxf(1.5, peak_height)
 	_leap_duration = maxf(0.25, leap_duration)
 	_leap_elapsed = 0.0
+	leap_progress = 0.0
 	_start_pos = _boss.global_position
 	_start_pos.y = _ground_y
 	var dest := (
@@ -77,6 +80,7 @@ func tick_leap(delta: float) -> bool:
 	var prev_t := _leap_elapsed / _leap_duration
 	_leap_elapsed = minf(_leap_elapsed + maxf(0.0, delta), _leap_duration)
 	var t := _leap_elapsed / _leap_duration
+	leap_progress = t
 	_visual.airborne_height = 4.0 * _peak_height * t * (1.0 - t)
 	is_high_airborne = _visual.airborne_height > HIGH_AIR_THRESHOLD_METERS
 	_update_parabolic_pose(t)
@@ -118,18 +122,17 @@ func update_shadow(height: float) -> void:
 
 func _update_parabolic_pose(progress: float) -> void:
 	if progress < 0.28:
-		if _visual.clip != BlubberbeardVisual.Clip.SKYDIVE_LAUNCH:
-			_visual.begin_windup(BlubberbeardSkillData.Kind.SKY_DIVE)
-		_visual.windup_progress = 0.85
+		if _visual.clip != BlubberbeardVisual.Clip.SKYDIVE_ASCEND:
+			_visual.begin_active(BlubberbeardVisual.Clip.SKYDIVE_ASCEND)
 	elif progress < 0.55:
 		if _visual.clip != BlubberbeardVisual.Clip.SKYDIVE_GLIDE:
-			_visual.begin_skydive_glide()
+			_visual.begin_active(BlubberbeardVisual.Clip.SKYDIVE_GLIDE)
 	elif progress < 0.72:
 		if _visual.clip != BlubberbeardVisual.Clip.SKYDIVE_LOCK:
-			_visual.begin_skydive_lock()
+			_visual.begin_active(BlubberbeardVisual.Clip.SKYDIVE_LOCK)
 	else:
 		if _visual.clip != BlubberbeardVisual.Clip.SKYDIVE_DIVE:
-			_visual.begin_skydive_dive()
+			_visual.begin_active(BlubberbeardVisual.Clip.SKYDIVE_DIVE)
 
 
 func _build_markers() -> void:
@@ -153,7 +156,7 @@ func _build_markers() -> void:
 	_reticle.name = "SkydiveLockReticle"
 	_reticle.top_level = true
 	_reticle.texture = PROPS_SHEET
-	_reticle.hframes = 4
+	_reticle.hframes = 2
 	_reticle.vframes = 2
 	_reticle.frame = SKYDIVE_RETICLE_FRAME
 	_reticle.rotation.x = -PI * 0.5

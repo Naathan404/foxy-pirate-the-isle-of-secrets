@@ -314,6 +314,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.21, 4.5)
 dash_impact_duration_seconds = 0.84
 dash_stun_duration_seconds = 1.6
 
+[node name="HermitNorth" parent="." instance=ExtResource("enemy_hermit_crab")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, -5)
+
+[node name="HermitEast" parent="." instance=ExtResource("enemy_hermit_crab")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.21, 5)
+
 [node name="Geysers" type="Node3D" parent="." index="12" unique_id=1072243128]
 editor_description = "Three simultaneous geysers around Foxy every 2.5 seconds; lure hermit crabs into their warning rings."
 script = ExtResource("gx_director")

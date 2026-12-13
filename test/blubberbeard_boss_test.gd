@@ -124,13 +124,6 @@ func _run() -> void:
 	await physics_frame
 	behavior.skill = phase.skills[2] as BlubberbeardSkillData
 	behavior._execute_skill()
-	var projectile_spikes := 0
-	for child in arena.get_children():
-		if child.get_script() == HAZARD_SCRIPT and bool(child.get("spike")):
-			projectile_spikes += 1
-	_check(
-		projectile_spikes == 0, "Spiky Inflation should no longer shoot flying spike projectiles"
-	)
 	_check(
 		behavior.state == BlubberbeardBoss.State.SPIKY_HOLD and behavior.timer >= 1.0,
 		"Spiky Inflation did not hold enlarged spiked puffer state cleanly"

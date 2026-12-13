@@ -17,6 +17,9 @@ extends Control
 
 ## Events closer together than this replay nothing; they would only restart the same pop.
 const TEXT := preload("res://ui/localization/game_text.gd")
+const READY_SOUND := preload("res://assets/audio/ui/charm_confirm.wav")
+const READY_SOUND_VOLUME_DB := -18.0
+const READY_SOUND_GAP_MSEC := 180
 const MIN_REPLAY_MSEC := 120
 ## Draw order of the slot while it animates, just above its neighbours.
 const LIFTED_SLOT_Z := 1
@@ -46,6 +49,7 @@ const ACCENT_SAMPLE_STEP := 4
 
 ## Accent colour per icon texture, shared by every slot.
 static var _accent_cache: Dictionary = {}
+static var _last_ready_sound_msec: int = -READY_SOUND_GAP_MSEC
 
 @export_group("Icon")
 @export_range(1.0, 2.0, 0.01) var punch_scale: float = 1.45
@@ -129,6 +133,7 @@ func bind_runtime(runtime: CharmRuntime) -> void:
 		_runtime.activated.disconnect(_on_activated)
 		_runtime.activation_rejected.disconnect(_on_activation_rejected)
 		_runtime.cooldown_ready.disconnect(_on_cooldown_ready)
+		_runtime.cooldown_elapsed.disconnect(_on_cooldown_elapsed)
 		_runtime.counter_changed.disconnect(_on_counter_changed)
 	_runtime = runtime
 	_last_tick_msec = -100000
@@ -138,6 +143,7 @@ func bind_runtime(runtime: CharmRuntime) -> void:
 		_runtime.activated.connect(_on_activated)
 		_runtime.activation_rejected.connect(_on_activation_rejected)
 		_runtime.cooldown_ready.connect(_on_cooldown_ready)
+		_runtime.cooldown_elapsed.connect(_on_cooldown_elapsed)
 		_runtime.counter_changed.connect(_on_counter_changed)
 	var counter_value := _runtime.counter if _runtime != null else CharmRuntime.COUNTER_HIDDEN
 	_set_counter(counter_value, false)
@@ -244,6 +250,24 @@ func _on_activation_rejected(reason: StringName) -> void:
 
 func _on_cooldown_ready() -> void:
 	play_ready(_accent_color())
+
+
+func _on_cooldown_elapsed() -> void:
+	if (
+		_runtime == null
+		or not _runtime.equipped
+		or not _runtime.definition.is_active()
+		or not get_node("/root/GameSettings").charm_ready_sound
+	):
+		return
+	var actor := get_node("/root/GameManager").player as Player
+	if not is_instance_valid(actor) or actor.dead:
+		return
+	var now := Time.get_ticks_msec()
+	if now - _last_ready_sound_msec < READY_SOUND_GAP_MSEC:
+		return
+	_last_ready_sound_msec = now
+	get_node("/root/AudioManager").play_ui(READY_SOUND, READY_SOUND_VOLUME_DB)
 
 
 func _on_counter_changed(value: int) -> void:

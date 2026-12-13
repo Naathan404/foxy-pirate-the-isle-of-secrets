@@ -13,7 +13,11 @@ const FORMAT_ID := "foxy_pirate_save"
 ## 4: the Tide Pillar to Coral Valley starts broken and Pico teaches its repair.
 ## 5 diverged: Misty Swamp renumbered rooms, while the other branch added death recovery.
 ## 6 combines the two formats. 7 adds the locked, per-save difficulty.
-const VERSION := 7
+## 8: inventory-only potion buffs keep their remaining duration through saves.
+## 9: content locks for favorite items, weapons and charms.
+const VERSION := 9
+const VERSION_WITHOUT_FAVORITES := 8
+const VERSION_WITHOUT_POTION_BUFFS := 7
 const VERSION_WITHOUT_DIFFICULTY := 6
 const VERSION_DIVERGED := 5
 const VERSION_BEFORE_DIVERGENCE := 4
@@ -30,6 +34,8 @@ const VERSION_WITHOUT_BOARD := 2
 ## Older runs crossed to Coral Valley without repairing the Tide Pillar, so they keep the
 ## passage open and skip Pico's Cove lessons (`pico_cove_guide.gd` COMPLETED).
 const FREE_TIDE_PILLAR_FLAGS: PackedStringArray = ["built.water_pillar", "pico_cove_completed"]
+const COVE_COMPLETED_FLAG := "pico_cove_completed"
+const HUB_WAYSTONE_FLAG := "built.hub_waystone"
 const VERSION_WITHOUT_ROOMS := 1
 ## Coral Valley's first room used to hold a campfire. It no longer does, so a save made beside
 ## it resumes at the Cove campfire instead. This is fixed on every read, whatever the version.
@@ -106,7 +112,28 @@ static func migrate(payload: Dictionary) -> void:
 		payload["version"] = VERSION_WITHOUT_DIFFICULTY
 	if _is_integer(payload.get("version"), VERSION_WITHOUT_DIFFICULTY, VERSION_WITHOUT_DIFFICULTY):
 		payload["difficulty"] = String(DifficultyCatalog.DEFAULT_ID)
+		payload["version"] = VERSION_WITHOUT_POTION_BUFFS
+	if _is_integer(
+		payload.get("version"), VERSION_WITHOUT_POTION_BUFFS, VERSION_WITHOUT_POTION_BUFFS
+	):
+		if payload.get("player") is Dictionary:
+			payload.player["potion_buffs"] = []
+		payload["version"] = VERSION_WITHOUT_FAVORITES
+	if _is_integer(payload.get("version"), VERSION_WITHOUT_FAVORITES, VERSION_WITHOUT_FAVORITES):
+		if payload.get("player") is Dictionary and payload.player.get("inventory") is Dictionary:
+			payload.player.inventory["favorites"] = []
 		payload["version"] = VERSION
+	_grant_hub_waystone(world)
+
+
+## Pico's Cove lessons used to end without repairing the Hub waystone, which left runs with
+## nowhere to travel back to. Applied on every read, whatever the version.
+static func _grant_hub_waystone(world: Variant) -> void:
+	if not world is Dictionary or not world.get("story_flags") is Array:
+		return
+	var flags: Array = world.story_flags
+	if flags.has(COVE_COMPLETED_FLAG) and not flags.has(HUB_WAYSTONE_FLAG):
+		flags.append(HUB_WAYSTONE_FLAG)
 
 
 static func is_unsupported_version(payload: Dictionary) -> bool:
@@ -217,7 +244,11 @@ static func restore_world(
 	for scene_path: Variant in world.visited_rooms:
 		if ResourceLoader.exists(String(scene_path), "PackedScene"):
 			visited.append(String(scene_path))
-	session.map_progress.restore(visited, String(world.current_room))
+	var pins: Array[String] = []
+	for scene_path: String in world.get("pinned_rooms", []):
+		if ResourceLoader.exists(scene_path, "PackedScene"):
+			pins.append(scene_path)
+	session.map_progress.restore(visited, String(world.current_room), pins)
 	# The save was written right after resting here, so this is also the respawn point.
 	session.room_states.restore_save_data(world.rooms, payload.location)
 	for flag: Variant in world.story_flags:
@@ -240,6 +271,7 @@ static func restore_player(payload: Dictionary, player: Player) -> void:
 	var inventory := player.get_node("Inventory") as Inventory
 	_restore_inventory(data.inventory, inventory)
 	_restore_potions(data.potions, player.potion, inventory)
+	player.potion.buffs.restore(data.potion_buffs)
 	if is_instance_valid(player.charm_socket_manager) and is_instance_valid(player.charm_registry):
 		if not CharmProgressionSnapshot.restore(
 			data.charms, player.charm_socket_manager, player.charm_registry
@@ -300,12 +332,18 @@ static func _capture_player(player: Player) -> Dictionary:
 		"hp": player.hp.get_current_hp(),
 		"sp": player.stamina.get_current_sp(),
 		"facing": _write_vector(player.last_facing_direction),
-		"inventory": {"slots": slots, "potion_capacities": capacities},
+		"inventory":
+		{
+			"slots": slots,
+			"potion_capacities": capacities,
+			"favorites": inventory.favorite_keys.duplicate(),
+		},
 		"potions":
 		{
 			"primary": _item_id_or_empty(player.potion.equipped_potion),
 			"secondary": _item_id_or_empty(player.potion.secondary_potion),
 		},
+		"potion_buffs": player.potion.buffs.snapshot(),
 		"weapons": {"entries": entries, "equipped": equipped_id},
 		"charms": charms,
 	}
@@ -329,6 +367,7 @@ static func _capture_world(session: Node) -> Dictionary:
 		"quest_board": session.quest_board.get_save_data(),
 		"story_quests": session.story_quests.get_save_data(),
 		"visited_rooms": Array(session.map_progress.get_visited_rooms()),
+		"pinned_rooms": Array(session.map_progress.get_pinned_rooms()),
 		"current_room": session.map_progress.current_room,
 		"story_flags": flags,
 		"boss_encounters": encounters,
@@ -384,6 +423,7 @@ static func _read_boss_encounter(saved: Dictionary) -> Dictionary:
 
 static func _restore_inventory(saved: Dictionary, inventory: Inventory) -> void:
 	inventory.clear()
+	inventory.favorite_keys.assign(saved.favorites)
 	# Capacities go first, while the bag is empty, so no limit rejects a carried bottle.
 	for kind_name: String in saved.potion_capacities:
 		if Potion.Kind.has(kind_name):
@@ -428,7 +468,11 @@ static func _restore_potions(
 ## A quick-slot only points at a bottle kind the bag still carries.
 static func _find_carried_potion(item_id: String, inventory: Inventory) -> Potion:
 	var potion := SaveContentCatalog.find_item(item_id) as Potion
-	return potion if potion != null and inventory.has_item(potion.item_id) else null
+	return (
+		potion
+		if (potion != null and not potion is BuffPotion and inventory.has_item(potion.item_id))
+		else null
+	)
 
 
 static func _restore_weapons(saved: Dictionary, weapons: WeaponController) -> void:
@@ -485,6 +529,7 @@ static func _validate_player(value: Variant) -> String:
 		not inventory is Dictionary
 		or not inventory.get("slots") is Array
 		or not inventory.get("potion_capacities") is Dictionary
+		or not _is_text_array(inventory.get("favorites"))
 	):
 		return "Inventory data is missing."
 	for entry: Variant in inventory.slots:
@@ -506,6 +551,18 @@ static func _validate_player(value: Variant) -> String:
 		or not potions.get("secondary") is String
 	):
 		return "Equipped potions are invalid."
+	var buffs: Variant = player.get("potion_buffs")
+	if not buffs is Array or buffs.size() > PotionBuffs.KINDS.size():
+		return "Potion buffs are invalid."
+	for entry: Variant in buffs:
+		if (
+			not entry is Dictionary
+			or not _is_text(entry.get("item"))
+			or not _is_number(entry.get("remaining"))
+			or float(entry.remaining) <= 0.0
+			or float(entry.remaining) > 3600.0
+		):
+			return "A potion buff is invalid."
 	var weapons: Variant = player.get("weapons")
 	if (
 		not weapons is Dictionary
@@ -561,6 +618,7 @@ static func _validate_world(value: Variant) -> String:
 		return "The lost gold location is invalid."
 	if (
 		not _is_text_array(world.get("visited_rooms"))
+		or not _is_text_array(world.get("pinned_rooms", []))
 		or not world.get("current_room") is String
 		or not _is_text_array(world.get("story_flags"))
 		or not world.get("boss_encounters") is Dictionary

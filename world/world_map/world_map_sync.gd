@@ -3,8 +3,9 @@ class_name WorldMapSync
 extends RefCounted
 ## Editor-time builder: reads every `<biomes_root>/<biome>/map/*.tscn`, adds new biomes and
 ## rooms, refreshes exits and places new rooms on the grid next to the rooms they connect to.
-## Exits and the safe-room flag always follow the scene; authored values (room cell, hidden,
+## Exits, safe-room and dense-fog flags follow the scene; authored values (room cell, hidden,
 ## marker; biome name, position, colour, flag) are kept.
+## Silas rooms without a campfire always use BLACK_MARKET instead of an authored fire marker.
 
 const EXIT_CATALOG := preload("res://world/components/scene_exit_catalog.gd")
 const ROOMS_FOLDER := "map"
@@ -45,7 +46,12 @@ static func _sync_biome(
 			room.marker = _marker_for_role(EXIT_CATALOG.get_room_role(scene_path))
 			new_rooms.append(room)
 		room.exits = _read_exits(scene_path)
-		room.safe_room = EXIT_CATALOG.is_safe_room(scene_path)
+		var features := EXIT_CATALOG.get_room_features(scene_path)
+		room.safe_room = features["safe_room"]
+		room.has_campfire = features["has_campfire"]
+		if not room.has_campfire and features["has_silas"]:
+			room.marker = RoomMapData.Marker.BLACK_MARKET
+		room.dense_fog = features["dense_fog"]
 		rooms.append(room)
 
 	var removed := biome.rooms.size() - (rooms.size() - new_rooms.size())

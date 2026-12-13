@@ -142,7 +142,7 @@ func select_tab(tab: Tab) -> void:
 	_show_page(tab, animate)
 	if tab != previous and _is_open:
 		if animate:
-			_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
+			_audio.play_menu_cue(_audio.MenuCue.BAG_TAB)
 			_slide_page_in(tab, signi(tab - previous))
 			InventoryMenuFx.burst(_tab_buttons[tab])
 		_focus_page()

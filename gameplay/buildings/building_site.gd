@@ -9,6 +9,7 @@ const WAYSTONES := [
 	preload("res://data/buildings/hub_waystone.tres"),
 	preload("res://data/buildings/coral_crossroads_waystone.tres"),
 	preload("res://data/buildings/coral_last_camp_waystone.tres"),
+	preload("res://data/buildings/coral_redoubt_waystone.tres"),
 	preload("res://data/buildings/swamp_waystone.tres"),
 ]
 const ART_SHADER: Shader = preload("res://world/effects/camera_facing_art.gdshader")
@@ -50,6 +51,10 @@ var _available_routes: Array[BuildingDefinition] = []
 
 
 func _ready() -> void:
+	# The ground hides whatever art sits below it, and the waystone plinth reaches the very
+	# bottom of its image, so it cannot be sunk like the other buildings.
+	if not definition.travel_scene.is_empty():
+		_art.position.y = maxf(_art.position.y, 0.0)
 	_art.texture = artwork
 	_art.pixel_size = height_meters / artwork.get_height()
 	_art.offset.y = artwork.get_height() * 0.5
@@ -69,7 +74,7 @@ func _ready() -> void:
 	_reach_shape.shape = reach
 	_reach_shape.position.y = _body_shape.position.y
 	_arrival.trigger_id = definition.flag
-	_reach.set_prompt_text(TEXT.text(definition.title))
+	_reach.set_prompt_text(TEXT.text(definition.display_name()))
 	_reach.prompt_height = height_meters + PROMPT_CLEARANCE_METERS
 	_reach.interaction_requested.connect(_inspect)
 	_session.story_flag_set.connect(_on_story_flag_set)
@@ -181,7 +186,7 @@ func _repair() -> void:
 		if _repair_marker != null:
 			_repair_marker.set_active(false)
 		_menu.hide()
-		await _fx.play(_art, _show_state, TEXT.text(definition.title), _player)
+		await _fx.play(_art, _show_state, TEXT.text(definition.display_name()), _player)
 		# The finished building is shown, not its menu: the player returns to the room.
 		_busy = false
 		_close()

@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://world/gimmick/raid/ground_burst_effect.tscn" id="burst_effect"]
 [ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]
 [ext_resource type="PackedScene" uid="uid://dxap5702u8brd" path="res://gameplay/enemies/hermit_crab/hermit_crab.tscn" id="enemy_hermit_crab"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/hermit_crab/stormshell_hermit.tscn" id="enemy_stormshell"]
 [ext_resource type="Shader" uid="uid://xgawwnrr4b35" path="res://world/biomes/coral_valley/effects/coral_grade.gdshader" id="grade_shader"]
 [ext_resource type="PackedScene" uid="uid://d3nieqgwtt6j5" path="res://world/biomes/coral_valley/objects/grapple_post.tscn" id="grapple_post"]
 [ext_resource type="Script" uid="uid://hmtwwikk5suy" path="res://world/gimmick/raid/raid_ground_spawner.gd" id="ground_spawner"]
@@ -33,6 +34,7 @@
 
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/beach_coral_reel_cyan.tscn" id="coral_reel_cyan"]
 
+[ext_resource type="PackedScene" path="res://gameplay/enemies/crab/crab.tscn" id="mob_crab"]
 [sub_resource type="Environment" id="Environment_2g4hw"]
 resource_local_to_scene = true
 background_mode = 1
@@ -183,24 +185,25 @@ item = ExtResource("healing_potion")
 
 [sub_resource type="Resource" id="AmbushW1_1"]
 script = ExtResource("raid_spawn")
-scene = ExtResource("enemy_hermit_crab")
+scene = ExtResource("enemy_stormshell")
 offset_meters = Vector2(0, -5)
+delay_seconds = 0.0
 
 [sub_resource type="Resource" id="AmbushW1_2"]
 script = ExtResource("raid_spawn")
-scene = ExtResource("enemy_hermit_crab")
+scene = ExtResource("enemy_stormshell")
 offset_meters = Vector2(-4.5, 3)
-delay_seconds = 0.3
+delay_seconds = 0.7
 
 [sub_resource type="Resource" id="AmbushW1_3"]
 script = ExtResource("raid_spawn")
-scene = ExtResource("enemy_hermit_crab")
+scene = ExtResource("enemy_stormshell")
 offset_meters = Vector2(4.5, 3)
-delay_seconds = 0.6
+delay_seconds = 1.4
 
 [sub_resource type="Resource" id="AmbushWave1"]
 script = ExtResource("raid_wave")
-intent = "Buried hermit crabs: a triangle around Foxy as he crosses the middle of the beach."
+intent = "Storm nest: three stormshells charge in turn. Lure one so its bolts catch the others."
 spawns = Array[ExtResource("raid_spawn")]([SubResource("AmbushW1_1"), SubResource("AmbushW1_2"), SubResource("AmbushW1_3")])
 
 [sub_resource type="BoxShape3D" id="AmbushArea"]
@@ -405,6 +408,7 @@ locks_room = false
 activation_area = NodePath("EntryArea")
 spawner = NodePath("../Spawner")
 waves = Array[ExtResource("raid_wave")]([SubResource("AmbushWave1")])
+wave_pause_seconds = 0.5
 
 [node name="EntryArea" type="Area3D" parent="Ambush/Stage" index="0" unique_id=1967670663]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1.5, 1)
@@ -419,6 +423,7 @@ shape = SubResource("AmbushArea")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 2)
 script = ExtResource("ground_spawner")
 spawn_extents_meters = Vector2(24, 22)
+telegraph_seconds = 0.7
 spawn_effect_scene = ExtResource("burst_effect")
 spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")
 minimum_player_distance = 4.0

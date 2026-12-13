@@ -34,14 +34,11 @@ const LANDMARK_MARKET_OFFSET_RATIO := Vector2(-0.34, -0.12)
 const LANDMARK_MARKET_SCALE := 0.62
 const NPC_RADIUS_RATIO := 0.15
 const ICON_OUTLINE_PIXELS := 1.5
-const WHEEL_ZOOM_STEP := 1.15
+const MAP_VIEW := preload("res://ui/world_map/world_map_view.gd")
 const BADGE_OFFSET_RATIO := Vector2(0.34, -0.34)
 const BADGE_RADIUS_RATIO := 0.24
 const GLOW_RADIUS_RATIO := 0.95
-const HOVER_GROW := 1.14
 const ROOM_BOB_PIXELS := 1.5
-## Shared biome miniatures fill most of the two-cell gap between room centres.
-const SHARED_ROOM_ART_SCALE := 2.2
 const EXIT_LABEL_HALF_PIXELS := 76.0
 const ISLAND_BOB_PIXELS := 3.5
 const VEILED_LAND := Color(0.15, 0.17, 0.23)
@@ -145,9 +142,7 @@ var _unlocked: Dictionary[StringName, bool] = {}
 var _frontier: Dictionary[String, bool] = {}
 var _hovered_index: int = NO_BIOME
 ## Player zoom and pan of the room layer: screen point = point * scale + offset.
-var _view_scale: float = 1.0
-var _view_offset: Vector2 = Vector2.ZERO
-var _dragging_view: bool = false
+var _view := MAP_VIEW.new()
 var _hovered_room: RoomMapData
 var _reveal_start_seconds: float = 0.0
 var _box: StyleBoxFlat = StyleBoxFlat.new()
@@ -161,16 +156,22 @@ var _waystone_mode := false
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_islets = WorldMapIslets.new(self)
+	_view.room_clicked.connect(_toggle_pin)
 
 
 func _process(_delta: float) -> void:
 	# The chart keeps moving while the tree is paused behind the map.
 	if not Engine.is_editor_hint() and is_visible_in_tree():
+		mouse_default_cursor_shape = (
+			Control.CURSOR_DRAG if _is_room_layer_shown() else Control.CURSOR_POINTING_HAND
+		)
 		_update_sea()
 		queue_redraw()
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_VISIBILITY_CHANGED:
+		_view.cancel_drag()
 	if what == NOTIFICATION_MOUSE_EXIT:
 		_hovered_room = null
 
@@ -202,9 +203,8 @@ func _gui_input(event: InputEvent) -> void:
 		_handle_waystone_input(event)
 		return
 	var motion := event as InputEventMouseMotion
-	if motion != null and _dragging_view:
-		_view_offset += motion.relative
-		_clamp_view()
+	if motion != null and _view.dragging:
+		_view.pan(motion, size)
 		queue_redraw()
 		return
 	if motion != null:
@@ -315,9 +315,8 @@ func _waystone_biome_index(waystone: BuildingDefinition) -> int:
 func _handle_waystone_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		var motion := event as InputEventMouseMotion
-		if _dragging_view:
-			_view_offset += motion.relative
-			_clamp_view()
+		if _view.dragging:
+			_view.pan(motion, size)
 			queue_redraw()
 			return
 		var index := _waystone_at(motion.position)
@@ -359,7 +358,7 @@ func _waystone_at(point: Vector2) -> int:
 	return -1
 
 
-## Snapshot of the session shown by the map; it does not change while the map is open.
+## Travel and pin views share the session progress.
 func show_progress(progress: MapProgress, unlocked_biomes: Dictionary[StringName, bool]) -> void:
 	_progress = progress
 	_unlocked = unlocked_biomes
@@ -381,9 +380,7 @@ func get_status(index: int) -> BiomeMapData.Status:
 
 ## Back to the fitted view; called whenever another biome is shown.
 func reset_view() -> void:
-	_view_scale = 1.0
-	_view_offset = Vector2.ZERO
-	_dragging_view = false
+	_view.reset()
 	_hovered_room = null
 	_reveal_start_seconds = _time()
 	queue_redraw()
@@ -409,33 +406,16 @@ func _is_room_layer_shown() -> bool:
 	return zoom_index != NO_BIOME and zoom_progress >= 1.0
 
 
-## Wheel zooms around the cursor; dragging with a mouse button pans.
 func _handle_view_button(button: InputEventMouseButton) -> bool:
-	match button.button_index:
-		MOUSE_BUTTON_WHEEL_UP:
-			_zoom_view(WHEEL_ZOOM_STEP, button.position)
-		MOUSE_BUTTON_WHEEL_DOWN:
-			_zoom_view(1.0 / WHEEL_ZOOM_STEP, button.position)
-		MOUSE_BUTTON_LEFT, MOUSE_BUTTON_MIDDLE:
-			_dragging_view = button.pressed
-		_:
-			return false
-	return true
+	var room := _room_at(button.position) if not _waystone_mode else null
+	return _view.handle_button(button, size, max_view_zoom, room)
 
 
-func _zoom_view(factor: float, anchor: Vector2) -> void:
-	var new_scale := clampf(_view_scale * factor, 1.0, max_view_zoom)
-	var ratio := new_scale / _view_scale
-	_view_offset = anchor - (anchor - _view_offset) * ratio
-	_view_scale = new_scale
-	_clamp_view()
+func _toggle_pin(room: RoomMapData) -> void:
+	_progress.toggle_pin(room.scene_path)
+	var audio := get_node("/root/AudioManager")
+	audio.play_menu_cue(audio.MenuCue.CONFIRM)
 	queue_redraw()
-
-
-## Keeps the zoomed map covering the canvas so it cannot be dragged out of sight.
-func _clamp_view() -> void:
-	var slack := size * (_view_scale - 1.0)
-	_view_offset = _view_offset.clamp(-slack, Vector2.ZERO)
 
 
 func _draw_room_layer(target: int, zoom: float) -> void:
@@ -453,7 +433,7 @@ func _draw_room_layer(target: int, zoom: float) -> void:
 		_draw_rooms(biome, _grid_transform(biome, rect), zoom)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 	WorldMapFurniture.legend(self, biome.accent, zoom)
-	if _is_room_layer_shown() and _hovered_room != null and not _dragging_view:
+	if _is_room_layer_shown() and _hovered_room != null and not _view.dragging:
 		WorldMapFurniture.tooltip(self, biome, _hovered_room, zoom)
 
 
@@ -462,7 +442,7 @@ func _draw_rooms(biome: BiomeMapData, grid: Transform2D, alpha: float) -> void:
 	var time := _time()
 	_islets.add_routes(func(item: CanvasItem) -> void: _draw_links(item, biome, grid, alpha))
 	# Islands are painted once at their settled size, then scaled into place.
-	var settled := _grid_transform(biome, _chart_area()).get_scale().x / _view_scale
+	var settled := _grid_transform(biome, _chart_area()).get_scale().x / _view.scale
 	var current: RoomMapData
 	var current_rect := Rect2()
 	for room: RoomMapData in biome.rooms:
@@ -477,12 +457,14 @@ func _draw_rooms(biome: BiomeMapData, grid: Transform2D, alpha: float) -> void:
 		center.y += sin(time * 1.2 + phase) * ROOM_BOB_PIXELS
 		var extent := room.display_size * cell_pixels * _room_fill(biome, visited) * surfaced
 		if room == _hovered_room:
-			extent *= HOVER_GROW
+			extent *= biome.room_hover_scale
 		var rect := Rect2(center - extent * HALF, extent)
 		if visited:
 			_draw_visited_room(biome, room, rect, settled, alpha)
 		else:
 			_draw_veiled_room(room, rect, settled, alpha, phase)
+		if not _waystone_mode and _progress.is_pinned(room.scene_path):
+			WorldMapArt.room_flag(self, rect, alpha)
 		if room.scene_path == _progress.current_room:
 			current = room
 			current_rect = rect
@@ -540,7 +522,8 @@ func _draw_visited_room(
 	if room == _hovered_room:
 		WorldMapArt.glow(self, center, room_size, _faded(Color(highlight_color, 0.2), alpha))
 	_draw_exits(biome, room, center, rect.size, alpha)
-	var icon_size := minf(room_size, max_room_cell_pixels * room_fill_ratio * _view_scale)
+	WorldMapArt.room_fog(self, room, center, half, alpha, time)
+	var icon_size := minf(room_size, max_room_cell_pixels * room_fill_ratio * _view.scale)
 	if room.map_texture != null and room.marker == RoomMapData.Marker.BLACK_MARKET:
 		# Keep the tent readable; its market symbol sits beside the roof instead of over it.
 		_draw_marker(
@@ -558,8 +541,10 @@ func _draw_visited_room(
 		)
 
 
-## Whether the chart shows a campfire here: always safe, or safe since its flag was earned.
+## Actual rest points, including campfires earned through progression; safety alone is not a fire.
 func is_rest_room(room: RoomMapData) -> bool:
+	if not room.has_campfire:
+		return false
 	if room.safe_room:
 		return true
 	var session := get_node_or_null("/root/GameManager")
@@ -639,6 +624,7 @@ func _draw_flame_badge(center: Vector2, radius: float, alpha: float) -> void:
 ## Piers join rooms Foxy has walked between; a creeping dashed line leads into the unknown.
 func _draw_links(item: CanvasItem, biome: BiomeMapData, grid: Transform2D, alpha: float) -> void:
 	var half_cell := grid.get_scale().x * HALF
+	var pier_width := pier_width_pixels * biome.room_pier_width_scale
 	var drawn: Dictionary[String, bool] = {}
 	for room: RoomMapData in biome.rooms:
 		for direction: RoomMapData.Direction in room.exits:
@@ -660,13 +646,13 @@ func _draw_links(item: CanvasItem, biome: BiomeMapData, grid: Transform2D, alpha
 			)
 			var strength := alpha * minf(shown, 1.0)
 			if _progress.has_visited(room.scene_path) and _progress.has_visited(other.scene_path):
-				WorldMapArt.pier(item, route, pier_width_pixels, strength, half_cell * 0.5)
+				WorldMapArt.pier(item, route, pier_width, strength, half_cell * 0.5)
 			else:
 				WorldMapArt.dashed_route(
 					item,
 					route,
 					_faded(Color(highlight_color, 0.65), strength),
-					pier_width_pixels * HALF,
+					pier_width * HALF,
 					half_cell * 0.5,
 					_time()
 				)
@@ -809,7 +795,7 @@ func _reveal(biome: BiomeMapData, room: RoomMapData) -> float:
 
 func _room_fill(biome: BiomeMapData, visited: bool) -> float:
 	return (
-		room_fill_ratio * SHARED_ROOM_ART_SCALE
+		room_fill_ratio * biome.room_art_scale
 		if visited and not biome.room_textures.is_empty()
 		else room_fill_ratio
 	)
@@ -847,8 +833,8 @@ func _update_sea() -> void:
 		return
 	# The water dives a little with the zoom, then follows the player's pan.
 	var dive := lerpf(1.0, 1.35, zoom_progress)
-	var scale_factor := _view_scale * dive
-	var offset := _view_offset * dive + size * HALF * (1.0 - dive)
+	var scale_factor := _view.scale * dive
+	var offset := _view.offset * dive + size * HALF * (1.0 - dive)
 	material.set_shader_parameter("rect_size", sea.size)
 	material.set_shader_parameter("view_scale", scale_factor)
 	material.set_shader_parameter("view_offset", offset)
@@ -876,7 +862,7 @@ func _grid_transform(biome: BiomeMapData, rect: Rect2) -> Transform2D:
 	var fitted := Transform2D(
 		0.0, Vector2.ONE * cell_pixels, 0.0, rect.get_center() - middle * cell_pixels
 	)
-	return Transform2D(0.0, Vector2.ONE * _view_scale, 0.0, _view_offset) * fitted
+	return Transform2D(0.0, Vector2.ONE * _view.scale, 0.0, _view.offset) * fitted
 
 
 ## World layer placement: shrunk to fit the canvas, then zoomed towards `target`.

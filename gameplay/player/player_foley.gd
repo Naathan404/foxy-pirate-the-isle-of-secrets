@@ -43,6 +43,7 @@ const MIN_STEP_INTERVAL_SECONDS := 0.22
 const MIN_AIRBORNE_SECONDS := 0.15
 const DISCONTINUITY_METERS := 1.5
 const FOOTSTEP_VOLUME_DB := -14.0
+const SAND_FOOTSTEP_VOLUME_DB := -17.0
 const LAND_VOLUME_DB := -12.0
 const WATER_ENTRY_VOLUME_DB := -11.0
 const HURT_VOLUME_DB := -11.0
@@ -118,7 +119,8 @@ func _physics_process(delta: float) -> void:
 	if sounds[variant] == _last_step:
 		variant = (variant + randi_range(1, sounds.size() - 1)) % sounds.size()
 	_last_step = sounds[variant]
-	_audio.play_sfx(_last_step, FOOTSTEP_VOLUME_DB, randf_range(0.97, 1.04))
+	var volume_db := SAND_FOOTSTEP_VOLUME_DB if sounds == SAND else FOOTSTEP_VOLUME_DB
+	_audio.play_sfx(_last_step, volume_db, randf_range(0.97, 1.04))
 
 
 func _floor_sounds() -> Array[AudioStream]:

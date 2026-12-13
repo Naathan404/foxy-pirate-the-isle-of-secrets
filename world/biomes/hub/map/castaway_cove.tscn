@@ -62,6 +62,7 @@
 [ext_resource type="Script" path="res://world/biomes/hub/objects/training_yard_intro.gd" id="training_yard_intro"]
 [ext_resource type="PackedScene" path="res://world/biomes/hub/objects/croak_hut.tscn" id="croak_hut"]
 [ext_resource type="PackedScene" path="res://gameplay/npcs/croak/madame_croak_npc.tscn" id="madame_croak_npc"]
+[ext_resource type="Script" path="res://gameplay/npcs/pico/objective_compass.gd" id="objective_compass"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_training_yard"]
 size = Vector3(30, 6, 22)
@@ -761,11 +762,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 12)
 [node name="FireRoadStop" type="Marker3D" parent="PicoPerches"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 9.5)
 
+[node name="WaystonePerch" type="Marker3D" parent="PicoPerches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.8, 0, 6.4)
+
 [node name="Pico" parent="." index="16" unique_id=929552750 instance=ExtResource("pico")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 10, 50)
 start_airborne = true
 
-[node name="PicoCoveGuide" type="Node" parent="." index="17" unique_id=406057572 node_paths=PackedStringArray("pico", "campfire", "campfire_perch", "campfire_stops", "campfire_beacon", "follow_stops", "gather_perch", "tour_stops", "black_market_entrance", "grove_arrow")]
+[node name="PicoCoveGuide" type="Node" parent="." index="17" unique_id=406057572 node_paths=PackedStringArray("pico", "campfire", "campfire_perch", "campfire_stops", "campfire_beacon", "follow_stops", "gather_perch", "tour_stops", "black_market_entrance", "grove_arrow", "hub_waystone", "waystone_stops")]
 script = ExtResource("cove_guide")
 tide_pillar = ExtResource("water_pillar")
 pico = NodePath("../Pico")
@@ -775,9 +779,16 @@ campfire_stops = [NodePath("../PicoPerches/WreckStop"), NodePath("../PicoPerches
 campfire_beacon = NodePath("../Plaza/CampfireBeacon")
 follow_stops = [NodePath("../PicoPerches/PlazaStop"), NodePath("../PicoPerches/RoadStop"), NodePath("../PicoPerches/PillarStop")]
 gather_perch = NodePath("../PicoPerches/GrovePathPerch")
-tour_stops = [NodePath("../Landmarks/Forge"), NodePath("../Landmarks/FirePillar"), NodePath("../Landmarks/GrassPillar"), NodePath("../Landmarks/HubTeleport"), NodePath("../Landmarks/WindPillar")]
+tour_stops = [NodePath("../Landmarks/Forge"), NodePath("../Landmarks/FirePillar"), NodePath("../Landmarks/GrassPillar"), NodePath("../Landmarks/WindPillar")]
 black_market_entrance = NodePath("../WestRoad/SilasTentEntrance")
 grove_arrow = NodePath("../GuideArrows/GrovePathArrow")
+hub_waystone = NodePath("../Landmarks/HubTeleport")
+waystone_stops = [NodePath("../PicoPerches/FireRoadStop"), NodePath("../PicoPerches/WaystonePerch")]
+
+[node name="ObjectiveCompass" type="Node3D" parent="." node_paths=PackedStringArray("guide", "fallback")]
+script = ExtResource("objective_compass")
+guide = NodePath("../PicoCoveGuide")
+fallback = NodePath("../GuideArrows/CoralValleyArrow")
 
 [node name="ForestRim" type="Node3D" parent="." index="18" unique_id=22573923 node_paths=PackedStringArray("terrain", "darkness")]
 editor_description = "Dense pines and grass grown around the ground outline: scenery only. Also feeds the edge darkness."

@@ -1,8 +1,10 @@
 class_name PotionHudFeedback
 extends PanelContainer
-## Reports committed potion actions; it never changes equipment, stock or restored stats.
+## Reports committed potion actions and refused pickups; it never changes equipment, stock or
+## restored stats.
 
 const TEXT := preload("res://ui/localization/game_text.gd")
+const INVENTORY_ACTION := &"inventory"
 const READY_COLOR := Color(0.72, 0.86, 0.65)
 const SELECT_COLOR := Color(0.98, 0.93, 0.86)
 const ERROR_COLOR := Color(0.85, 0.27, 0.29)
@@ -110,7 +112,9 @@ func _on_feedback(kind: PotionComponent.Feedback, potion: Potion, restored: Vect
 				gains.append(TEXT.text("GAME_TEXT_0033") % InventoryMenuFormat.signed(restored.y))
 			_detail.text = (TEXT.text("GAME_TEXT_0048") % [" / ".join(gains), amount])
 			if amount == 0:
-				_detail.text += "\n%s" % choose_hint
+				var promoted := _potions.is_secondary_equipped(potion)
+				var hint := TEXT.text("POTION_PROMOTED") if promoted else choose_hint
+				_detail.text += "\n%s" % hint
 		PotionComponent.Feedback.EMPTY:
 			color = ERROR_COLOR
 			_title.text = TEXT.text("GAME_TEXT_0578")
@@ -135,15 +139,39 @@ func _on_feedback(kind: PotionComponent.Feedback, potion: Potion, restored: Vect
 				if amount == 0
 				else TEXT.text("GAME_TEXT_0192")
 			)
+		PotionComponent.Feedback.BUFF_USED:
+			color = READY_COLOR
+			_title.text = TEXT.text("BUFF_USED") % name_text
+			_detail.text = PotionText.buff_effect(potion as BuffPotion)
+		PotionComponent.Feedback.BUFF_WEAKER:
+			color = ERROR_COLOR
+			_title.text = TEXT.text("BUFF_WEAKER")
+			_detail.text = TEXT.text("BUFF_KEEP_BOTTLE")
 	_icon.texture = potion.icon if potion != null else null
 	_icon.visible = potion != null
 	_title.add_theme_color_override("font_color", color)
+	if kind in [PotionComponent.Feedback.BUFF_USED, PotionComponent.Feedback.BUFF_WEAKER]:
+		_show_popup()
+		return
 	if kind == PotionComponent.Feedback.BACKUP_SELECTED:
 		_pulse_socket(_backup, _backup_tint, color)
 	else:
 		_pulse_socket(_main, _main_tint, color)
 	if kind == PotionComponent.Feedback.SWAPPED:
 		_pulse_socket(_backup, _backup_tint, color)
+	_show_popup()
+
+
+func show_pickup_refused(item: BaseItem, at_potion_limit: bool) -> void:
+	if at_potion_limit:
+		_title.text = TEXT.text("PICKUP_LIMIT_TITLE")
+		_detail.text = TEXT.text("PICKUP_LIMIT_DETAIL")
+	else:
+		_title.text = TEXT.text("BAG_FULL_TITLE")
+		_detail.text = TEXT.text("BAG_FULL_DETAIL") % _action_key(INVENTORY_ACTION)
+	_icon.texture = item.icon
+	_icon.visible = item.icon != null
+	_title.add_theme_color_override("font_color", ERROR_COLOR)
 	_show_popup()
 
 

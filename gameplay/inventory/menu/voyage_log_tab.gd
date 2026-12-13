@@ -57,6 +57,7 @@ var _track: Button
 var _show_map: Button
 var _entries: Array[Button] = []
 
+@onready var _audio := get_node("/root/AudioManager")
 @onready var _quests: Node = get_node("/root/GameManager").story_quests
 @onready var _board: QuestBoardProgress = get_node("/root/GameManager").quest_board
 
@@ -182,6 +183,7 @@ func _add_section(heading: String, quests: Array[StoryQuest]) -> void:
 			entry.add_theme_color_override("font_color", NEW_COLOR)
 		elif completed:
 			entry.modulate.a = 0.6
+		entry.pressed.connect(_audio.play_bag_selection)
 		entry.pressed.connect(select.bind(quest))
 		var row := HBoxContainer.new()
 		_list.add_child(row)
@@ -205,6 +207,7 @@ func _add_board_section() -> void:
 	_board_entry.add_theme_font_size_override(&"font_size", ENTRY_FONT_SIZE)
 	_board_entry.add_theme_constant_override(&"icon_max_width", ENTRY_ICON_PIXELS)
 	_board_entry.icon = ICONS.BOARD
+	_board_entry.pressed.connect(_audio.play_bag_selection)
 	_board_entry.pressed.connect(_select_board)
 	row.add_child(_board_entry)
 	InventoryHoverFeedback.attach(_board_entry)
@@ -393,6 +396,7 @@ func _action(parent: Control, text: String, handler: Callable) -> Button:
 	button.theme_type_variation = &"ActionButton"
 	button.text = text
 	button.custom_minimum_size = BUTTON_SIZE
+	button.pressed.connect(_audio.play_bag_selection)
 	button.pressed.connect(handler)
 	parent.add_child(button)
 	InventoryHoverFeedback.attach(button)

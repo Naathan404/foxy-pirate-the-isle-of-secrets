@@ -20,6 +20,7 @@ enum State { PLAYING, INVENTORY, TRANSITION, PAUSE_MENU, WORLD_MAP, REST_MENU, F
 const TRANSITION_OVERLAY := preload("res://ui/scene_transition.tscn")
 const PLAYER_SCENE_STATE := preload("res://core/autoload/player_scene_state.gd")
 const SESSION_ROLLBACK := preload("res://core/autoload/session_rollback.gd")
+const UNSAVED_PROGRESS := preload("res://gameplay/save/unsaved_progress.gd")
 const DEATH_RECOVERY := preload("res://gameplay/economy/death_gold_recovery.gd")
 const VFX_WARMUP := preload("res://gameplay/weapons/vfx_warmup.gd")
 const EXIT_CATALOG := preload("res://world/components/scene_exit_catalog.gd")
@@ -67,6 +68,7 @@ var fallback_rest_scene: String = "res://world/biomes/hub/map/castaway_cove.tscn
 
 var player: Player
 var inventory: Inventory
+var unsaved_progress: Node
 var gold_wallet: GoldWallet = GoldWallet.new()
 var death_recovery: Node
 var pico_coral_encounter: Node
@@ -124,6 +126,9 @@ func _ready() -> void:
 	death_recovery.setup(self)
 	pico_coral_encounter = (load(PICO_CORAL_ENCOUNTER_PATH) as PackedScene).instantiate()
 	add_child(pico_coral_encounter)
+	unsaved_progress = UNSAVED_PROGRESS.new()
+	unsaved_progress.name = "UnsavedProgress"
+	add_child(unsaved_progress)
 	set_process(false)
 
 
@@ -284,7 +289,20 @@ func save_game(rest_point: CampfireRestPoint) -> Error:
 	if not problem.is_empty():
 		push_warning("GameManager: refusing to write an invalid save: %s" % problem)
 		return ERR_INVALID_DATA
-	return save_slot.write(payload)
+	var error := save_slot.write(payload)
+	if error == OK:
+		unsaved_progress.mark_saved(payload)
+	return error
+
+
+## The exit reminder compares the same data a campfire writes, without changing the save.
+func capture_progress_for_exit() -> Dictionary:
+	if not is_instance_valid(player):
+		return {}
+	story_quests.refresh()
+	return GameSaveSnapshot.capture(
+		player, {}, self, _get_merchant_progress(), _get_note_progress()
+	)
 
 
 ## Starts the transition to the saved campfire. Returns OK when it was accepted; the result
@@ -394,6 +412,7 @@ func return_to_main_menu() -> bool:
 ## Forgets the in-memory run (wallet, explored rooms, room changes, latest rest, story
 ## flags, boss encounters, debug grants). Saved files are untouched.
 func reset_session() -> void:
+	unsaved_progress.reset()
 	_difficulty_id = DifficultyCatalog.DEFAULT_ID
 	death_recovery.reset()
 	gold_wallet = GoldWallet.new()
@@ -676,6 +695,8 @@ func _transition_scene(
 	if error == OK and not respawn and load_payload.is_empty():
 		room_travel_finished.emit(current_path)
 	if not load_payload.is_empty():
+		if error == OK:
+			unsaved_progress.mark_loaded(int(load_payload.saved_at_unix))
 		# A rejected save is an expected outcome reported to the menu, not an engine fault.
 		if error != OK:
 			push_warning("GameManager: không thể tải save: %s" % error_string(error))

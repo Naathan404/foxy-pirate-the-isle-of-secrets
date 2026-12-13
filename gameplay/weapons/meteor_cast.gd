@@ -2,6 +2,11 @@ extends WeaponAttack
 ## The cast releases the first meteor at the end of windup; the volley continues independently.
 
 const TARGET_PREVIEW: Script = preload("res://gameplay/weapons/point_attack_preview.gd")
+## The release burst is drawn this much nearer the camera, so the ground does not cut it.
+const BURST_LIFT_UNITS := 0.8
+## The same while charging, per metre the staff head hangs below the usual charge height.
+## With the staff raised there is none, and the fire stays behind Foxy's head.
+const LOW_STAFF_LIFT := 1.5
 
 @export var meteor_scene: PackedScene
 @export var charge_vfx_scene: PackedScene
@@ -45,6 +50,8 @@ func begin_windup() -> void:
 	if player != null and is_instance_valid(player.weapon_controller):
 		_windup_duration = maxf(0.01, player.weapon_controller.get_attack_windup_duration())
 	_charge_vfx = charge_vfx_scene.instantiate() as Node3D
+	# Follows the staff head by hand; interpolation would leave the fire behind the swing.
+	_charge_vfx.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	get_parent().add_child(_charge_vfx)
 	_sync_charge_vfx()
 	_show_target_preview()
@@ -61,13 +68,20 @@ func tick_windup(delta: float) -> void:
 
 
 func _sync_charge_vfx() -> void:
-	if is_instance_valid(_charge_vfx) and is_instance_valid(context.actor):
-		_charge_vfx.global_position = context.actor.global_position + Vector3.UP * charge_vfx_height
+	if not is_instance_valid(_charge_vfx) or not is_instance_valid(context.actor):
+		return
+	# The fire gathers at the head of the staff while Foxy swings it up.
+	var usual := context.actor.global_position + Vector3.UP * charge_vfx_height
+	var sunk := maxf(0.0, usual.y - get_held_weapon_tip(usual).y)
+	_charge_vfx.global_position = get_held_weapon_tip(usual, sunk * LOW_STAFF_LIFT)
 
 
 func activate() -> void:
 	_finish_target_preview()
 	if is_instance_valid(_charge_vfx):
+		_charge_vfx.global_position = get_held_weapon_tip(
+			_charge_vfx.global_position, BURST_LIFT_UNITS
+		)
 		_charge_vfx.call("burst", 1.0)
 		_charge_vfx = null
 	if context == null or not is_instance_valid(context.actor) or not context.has_target:

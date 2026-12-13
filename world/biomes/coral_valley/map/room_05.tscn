@@ -350,11 +350,14 @@ room = NodePath("..")
 gate = NodePath("../PearlGateBoulders")
 
 [node name="CheckpointWaystone" parent="." index="12" unique_id=1419494392 instance=ExtResource("site")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.252, -3.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.377, 0.252, 2.681)
 definition = ExtResource("coral_crossroads_waystone")
 artwork = ExtResource("art_waystone")
 height_meters = 2.8
 footprint_meters = Vector2(2.8, 1.5)
+
+[node name="Art" parent="CheckpointWaystone" index="0" unique_id=341854421]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.064163804, 0)
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]
@@ -367,3 +370,4 @@ footprint_meters = Vector2(2.8, 1.5)
 [editable path="Environment/BaseGround"]
 [editable path="Campfire"]
 [editable path="RoomAtmosphere"]
+[editable path="CheckpointWaystone"]

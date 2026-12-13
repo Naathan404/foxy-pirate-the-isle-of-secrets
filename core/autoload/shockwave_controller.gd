@@ -38,13 +38,14 @@ func _ready() -> void:
 
 
 ## Coordinates and optional radius are viewport pixels. Radius 0 covers the screen.
-## A new request replaces the active wave.
+## A new request replaces the active wave. `chroma` splits red and blue along the wave.
 func request_screen(
 	position: Vector2,
 	duration: float = DEFAULT_DURATION,
 	strength: float = DEFAULT_STRENGTH,
 	tint: Color = DEFAULT_TINT,
-	radius_pixels: float = 0.0
+	radius_pixels: float = 0.0,
+	chroma: float = 0.0
 ) -> void:
 	if duration <= 0.0 or strength <= 0.0 or not is_instance_valid(_rect):
 		return
@@ -74,6 +75,7 @@ func request_screen(
 	)
 	_material.set_shader_parameter("strength", minf(strength, maximum_strength))
 	_material.set_shader_parameter("tint", tint)
+	_material.set_shader_parameter("chroma", chroma)
 	_material.set_shader_parameter("progress", 0.0)
 	_rect.show()
 	set_process(true)
@@ -85,12 +87,14 @@ func request_world(
 	duration: float = DEFAULT_DURATION,
 	strength: float = DEFAULT_STRENGTH,
 	tint: Color = DEFAULT_TINT,
-	radius_pixels: float = 0.0
+	radius_pixels: float = 0.0,
+	chroma: float = 0.0
 ) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if not is_instance_valid(camera) or camera.is_position_behind(position):
 		return
-	request_screen(camera.unproject_position(position), duration, strength, tint, radius_pixels)
+	var screen_position := camera.unproject_position(position)
+	request_screen(screen_position, duration, strength, tint, radius_pixels, chroma)
 
 
 func _process(_delta: float) -> void:

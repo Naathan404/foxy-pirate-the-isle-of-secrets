@@ -42,6 +42,9 @@ func _ready() -> void:
 func present(
 	entry_icon: Texture2D, filled: bool, locked: bool = false, badge: Texture2D = null
 ) -> void:
+	var favorite := get_node_or_null("FavoriteBadge") as InventoryFavoriteBadge
+	if favorite != null:
+		InventoryFavoriteBadge.present(self, null, "")
 	disabled = false
 	focus_mode = Control.FOCUS_ALL
 	mouse_filter = Control.MOUSE_FILTER_STOP

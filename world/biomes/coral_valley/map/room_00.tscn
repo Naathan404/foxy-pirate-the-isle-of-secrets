@@ -373,6 +373,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.252, 5)
 editor_description = "Second warm-up crab, on the way to the east pier."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.252, -5)
 
+[node name="CrabSouth" parent="." instance=ExtResource("enemy_crab")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.252, 5.5)
+
+[node name="CrabNorth" parent="." instance=ExtResource("enemy_crab")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.252, -5)
+
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]
 [editable path="Exits/UpPath"]

@@ -186,10 +186,22 @@ anchor = 1
 offset_meters = Vector2(3, 9.5)
 delay_seconds = 0.7
 
+[sub_resource type="Resource" id="Ambush_0_Extra1"]
+script = ExtResource("ns")
+scene = ExtResource("new_c")
+offset_meters = Vector2(-6, 0)
+delay_seconds = 0.55
+
+[sub_resource type="Resource" id="Ambush_0_Extra2"]
+script = ExtResource("ns")
+scene = ExtResource("new_c")
+offset_meters = Vector2(5, 5)
+delay_seconds = 0.7
+
 [sub_resource type="Resource" id="Ambush_0"]
 script = ExtResource("nw")
 intent = "Jailers: two bone guards and a hermit crab rise in the south yard the moment Foxy steps off the pier and both piers are sealed. The bars ahead only open where the rust is."
-spawns = Array[ExtResource("ns")]([SubResource("Ambush_0_0"), SubResource("Ambush_0_1"), SubResource("Ambush_0_2")])
+spawns = Array[ExtResource("ns")]([SubResource("Ambush_0_0"), SubResource("Ambush_0_1"), SubResource("Ambush_0_2"), SubResource("Ambush_0_Extra1"), SubResource("Ambush_0_Extra2")])
 
 [sub_resource type="Resource" id="Ambush_1_0"]
 script = ExtResource("ns")
@@ -211,10 +223,23 @@ anchor = 1
 offset_meters = Vector2(0, -4)
 delay_seconds = 0.6
 
+[sub_resource type="Resource" id="Ambush_1_Extra1"]
+script = ExtResource("ns")
+scene = ExtResource("new_c")
+offset_meters = Vector2(-6, 0)
+delay_seconds = 0.55
+
+[sub_resource type="Resource" id="Ambush_1_Extra2"]
+script = ExtResource("ns")
+scene = ExtResource("new_c")
+offset_meters = Vector2(5, 5)
+delay_seconds = 0.7
+
 [sub_resource type="Resource" id="Ambush_1"]
 script = ExtResource("nw")
 intent = "Watch post: two gunners open up from the inner yard. The intact bars stop their shots - use them as cover, break the second rusted run and rush the guns."
-spawns = Array[ExtResource("ns")]([SubResource("Ambush_1_0"), SubResource("Ambush_1_1"), SubResource("Ambush_1_2")])
+spawns = Array[ExtResource("ns")]([SubResource("Ambush_1_0"), SubResource("Ambush_1_1"), SubResource("Ambush_1_2"), SubResource("Ambush_1_Extra1"), SubResource("Ambush_1_Extra2")])
+enemies_left_to_start = 2
 
 [sub_resource type="BoxShape3D" id="AmbushArea"]
 size = Vector3(26, 5, 9)
@@ -405,7 +430,7 @@ stage_id = &"coral_valley_room_32_ambush_cleared"
 activation_area = NodePath("EntryArea")
 spawner = NodePath("../Spawner")
 waves = Array[ExtResource("nw")]([SubResource("Ambush_0"), SubResource("Ambush_1")])
-wave_pause_seconds = 0.6
+wave_pause_seconds = 0.5
 
 [node name="EntryArea" type="Area3D" parent="Ambush/Stage" index="0" unique_id=1821872117]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 12)
@@ -419,7 +444,7 @@ shape = SubResource("AmbushArea")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
 script = ExtResource("nsp")
 spawn_extents_meters = Vector2(22, 24)
-telegraph_seconds = 0.85
+telegraph_seconds = 0.7
 wake_sleeping_enemies = true
 spawn_effect_scene = ExtResource("nburst")
 spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")

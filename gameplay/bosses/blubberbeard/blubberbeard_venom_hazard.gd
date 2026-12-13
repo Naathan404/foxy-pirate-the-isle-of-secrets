@@ -6,16 +6,36 @@ signal splashed(at: Vector3, pool_radius: float)
 
 enum Stage { FLIGHT, POOL }
 
-const VENOM_SHEET := preload("res://assets/sprites/bosses/blubberbeard/venom_glob_and_puddle.png")
+const GLOB_SHEET := preload("res://assets/sprites/bosses/blubberbeard/venom_glob_sheet.png")
+const PARTICLE_SHEET := preload("res://assets/sprites/enemies/venom_vine/venom_acid_particles.png")
+const POOL_SHEET := preload("res://assets/sprites/bosses/blubberbeard/venom_pool_sheet.png")
 const HAZARD_GROUP := &"blubberbeard_venom_hazards"
 const FLIGHT_ARC_HEIGHT := 2.4
-const PUDDLE_FRAME_FPS := 6.0
-## Share of the puddle sprite's radius that actually poisons; the landing warning shows the same.
+const GLOB_FRAMES := 4
+const GLOB_PIXEL_SIZE := 0.0081
+const SPLASH_FRAME := 3
+const SPLASH_PIXEL_SIZE := 0.0133
+const PARTICLE_CELLS := 4
+const FUME_CELL := 1
+const DROPLET_CELL := 2
+const FUME_COLOR := Color(0.85, 1.0, 0.75, 0.55)
+const DROPLET_COLOR := Color(0.75, 1.0, 0.6, 1.0)
+const POOL_LIFT_METERS := 0.04
+const POOL_COLUMNS := 4
+const POOL_ROWS := 2
+const POOL_FRAMES := 8
+const POOL_FRAME_FPS := 8.0
+const POOL_FRAME_PIXELS := 320.0
+## Frame width over the width of the drawn pool, outline excluded.
+const POOL_FRAME_MARGIN := 1.18
+const POOL_SPIN_RADIANS_PER_SECOND := 0.22
+const POOL_SPREAD_SECONDS := 0.32
+const POOL_DRY_SECONDS := 0.7
+## The splash overshoots its final size by this share, then settles.
+const POOL_SPREAD_OVERSHOOT := 0.12
+const POOL_MIN_SCALE := 0.01
+## Share of `pool_radius` that poisons; the landing warning and the drawn pool show the same.
 const POOL_HIT_RADIUS_RATIO := 0.92
-## Same danger red as the boss's other landing warnings.
-const WARNING_FILL_COLOR := Color(1.0, 0.14, 0.04, 0.24)
-const WARNING_RIM_COLOR := Color(1.0, 0.28, 0.05)
-const WARNING_RIM_METERS := 0.12
 ## Globs stay in the air long enough to read the landing rings and walk out of them.
 const FLIGHT_BASE_SECONDS := 0.58
 const FLIGHT_SECONDS_PER_METER := 0.032
@@ -23,6 +43,9 @@ const FLIGHT_MIN_SECONDS := 0.65
 const FLIGHT_MAX_SECONDS := 1.0
 const TARGET_LEAD_SECONDS := 0.22
 const MAX_TARGET_LEAD_METERS := 2.2
+
+## Shared by every glob, so a volley allocates no new mesh or material.
+static var _particle_mesh: QuadMesh
 
 var source: Node3D
 var direct_damage: float = 3.5
@@ -32,8 +55,8 @@ var tick_damage: float = 0.5
 var tick_interval: float = 0.75
 
 var glob_sprite: Sprite3D
-var puddle_sprite: Sprite3D
-var warning_ring: MeshInstance3D
+var puddle: Sprite3D
+var warning_ring: BlubberbeardAttackWarning
 
 var _stage: Stage = Stage.FLIGHT
 var _start_pos: Vector3 = Vector3.ZERO
@@ -45,6 +68,8 @@ var _tick_cooldown: float = 0.12
 var _clock: float = 0.0
 var _direct_hitbox: HitBox
 var _pool_area: Area3D
+var _pool_elapsed: float = 0.0
+var _pool_phase: float = 0.0
 var _trail_particles: CPUParticles3D
 var _fume_particles: CPUParticles3D
 var _last_hit_time_by_actor: Dictionary[int, float] = {}
@@ -226,6 +251,22 @@ static func _min_spot_clearance(
 	return min_clear
 
 
+static func _shared_particle_mesh() -> QuadMesh:
+	if _particle_mesh != null:
+		return _particle_mesh
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.vertex_color_use_as_albedo = true
+	material.albedo_texture = PARTICLE_SHEET
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	material.particles_anim_h_frames = PARTICLE_CELLS
+	material.particles_anim_v_frames = 1
+	_particle_mesh = QuadMesh.new()
+	_particle_mesh.material = material
+	return _particle_mesh
+
+
 func setup_shot(
 	owner_node: Node3D,
 	spawn_world: Vector3,
@@ -280,6 +321,7 @@ func _tick_flight(delta: float) -> void:
 	var progress := clampf(_flight_elapsed / maxf(0.05, _flight_duration), 0.0, 1.0)
 	var pos := _start_pos.lerp(_landing_pos, progress)
 	pos.y += sin(progress * PI) * FLIGHT_ARC_HEIGHT
+	warning_ring.progress = progress
 	if is_instance_valid(glob_sprite):
 		glob_sprite.global_position = pos
 		glob_sprite.frame = 0 if progress < 0.3 else (1 if progress < 0.7 else 2)
@@ -294,10 +336,8 @@ func _tick_flight(delta: float) -> void:
 
 func _tick_pool(delta: float) -> void:
 	_pool_remaining = maxf(0.0, _pool_remaining - delta)
-	if is_instance_valid(puddle_sprite):
-		puddle_sprite.frame = 4 + (int(_clock * PUDDLE_FRAME_FPS) % 4)
-		if _pool_remaining < 0.7:
-			puddle_sprite.modulate.a = clampf(_pool_remaining / 0.7, 0.0, 1.0)
+	_pool_elapsed += delta
+	_animate_pool()
 	_tick_cooldown -= delta
 	if _tick_cooldown <= 0.0:
 		_tick_cooldown += tick_interval
@@ -306,10 +346,24 @@ func _tick_pool(delta: float) -> void:
 		queue_free()
 
 
+## Splashes open with a small overshoot, boils and turns, then shrinks away at the end.
+func _animate_pool() -> void:
+	var opening := clampf(_pool_elapsed / POOL_SPREAD_SECONDS, 0.0, 1.0)
+	var spread := (
+		1.0 - pow(1.0 - opening, 3.0) + sin(opening * PI) * POOL_SPREAD_OVERSHOOT * opening
+	)
+	var drying := clampf(_pool_remaining / POOL_DRY_SECONDS, 0.0, 1.0)
+	if drying < 1.0:
+		_fume_particles.emitting = false
+	puddle.scale = Vector3.ONE * maxf(spread * sqrt(drying), POOL_MIN_SCALE)
+	puddle.rotation.y = _pool_phase + _pool_elapsed * POOL_SPIN_RADIANS_PER_SECOND
+	puddle.frame = int((_pool_phase + _pool_elapsed) * POOL_FRAME_FPS) % POOL_FRAMES
+
+
 func _enter_flight() -> void:
 	_stage = Stage.FLIGHT
 	glob_sprite.visible = true
-	puddle_sprite.visible = false
+	puddle.visible = false
 	warning_ring.visible = true
 	_pool_area.monitoring = false
 	_fume_particles.emitting = false
@@ -330,8 +384,8 @@ func _enter_pool() -> void:
 	_trail_particles.emitting = false
 	warning_ring.visible = false
 	glob_sprite.visible = false
-	puddle_sprite.visible = true
-	puddle_sprite.modulate.a = 0.94
+	puddle.visible = true
+	_animate_pool()
 	_pool_area.monitoring = true
 	_fume_particles.emitting = true
 	splashed.emit(_landing_pos, pool_radius)
@@ -385,115 +439,83 @@ func _on_direct_hit(_damage: DamageContext, _target: Node, _applied: float) -> v
 
 
 func _build_flight_visuals() -> void:
-	warning_ring = MeshInstance3D.new()
+	warning_ring = BlubberbeardAttackWarning.new(pool_radius * POOL_HIT_RADIUS_RATIO)
 	warning_ring.name = "VenomLandingWarning"
-	warning_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = pool_radius * POOL_HIT_RADIUS_RATIO
-	cyl.bottom_radius = pool_radius * POOL_HIT_RADIUS_RATIO
-	cyl.height = 0.02
-	warning_ring.mesh = cyl
-	var warn_mat := StandardMaterial3D.new()
-	warn_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	warn_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	warn_mat.albedo_color = WARNING_FILL_COLOR
-	warning_ring.material_override = warn_mat
 	warning_ring.position = Vector3(0.0, 0.03, 0.0)
 	add_child(warning_ring)
-	warning_ring.add_child(_build_warning_rim(pool_radius * POOL_HIT_RADIUS_RATIO))
 
 	glob_sprite = Sprite3D.new()
 	glob_sprite.name = "VenomGlobSprite"
 	glob_sprite.top_level = true
-	glob_sprite.texture = VENOM_SHEET
-	glob_sprite.hframes = 4
-	glob_sprite.vframes = 2
+	glob_sprite.texture = GLOB_SHEET
+	glob_sprite.hframes = GLOB_FRAMES
 	glob_sprite.frame = 0
-	glob_sprite.pixel_size = 0.0052
+	glob_sprite.pixel_size = GLOB_PIXEL_SIZE
 	glob_sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	glob_sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	glob_sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(glob_sprite)
 
-	_trail_particles = CPUParticles3D.new()
-	_trail_particles.name = "VenomTrailParticles"
+	_trail_particles = _create_particles("VenomTrailParticles", DROPLET_CELL)
 	_trail_particles.top_level = true
-	_trail_particles.amount = 18
-	_trail_particles.lifetime = 0.4
+	_trail_particles.amount = 10
+	_trail_particles.lifetime = 0.45
 	_trail_particles.local_coords = false
 	_trail_particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
 	_trail_particles.emission_sphere_radius = 0.25
 	_trail_particles.gravity = Vector3(0.0, -4.5, 0.0)
-	_trail_particles.scale_amount_min = 0.14
-	_trail_particles.scale_amount_max = 0.3
-	_trail_particles.color = Color(0.45, 0.96, 0.28, 0.85)
-	var mesh := SphereMesh.new()
-	mesh.radius = 0.16
-	mesh.height = 0.32
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.vertex_color_use_as_albedo = true
-	mesh.material = mat
-	_trail_particles.mesh = mesh
+	_trail_particles.scale_amount_min = 0.4
+	_trail_particles.scale_amount_max = 0.8
+	_trail_particles.color_ramp = VenomAcidPool.create_fade_ramp(
+		DROPLET_COLOR, Color(DROPLET_COLOR, 0.0)
+	)
 	add_child(_trail_particles)
 
 
-func _build_warning_rim(radius: float) -> MeshInstance3D:
-	var torus := TorusMesh.new()
-	torus.inner_radius = maxf(0.05, radius - WARNING_RIM_METERS)
-	torus.outer_radius = radius
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = WARNING_RIM_COLOR
-	var rim := MeshInstance3D.new()
-	rim.name = "VenomWarningRim"
-	rim.mesh = torus
-	rim.material_override = material
-	rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return rim
-
-
 func _build_pool_visuals() -> void:
-	puddle_sprite = Sprite3D.new()
-	puddle_sprite.name = "PoisonPuddleDecal"
-	puddle_sprite.texture = VENOM_SHEET
-	puddle_sprite.hframes = 4
-	puddle_sprite.vframes = 2
-	puddle_sprite.frame = 4
-	puddle_sprite.pixel_size = (pool_radius * 2.0) / 360.0
-	puddle_sprite.rotation.x = -PI * 0.5
-	puddle_sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	puddle_sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	puddle_sprite.position = Vector3(0.0, 0.04, 0.0)
-	add_child(puddle_sprite)
+	_pool_phase = randf() * TAU
+	puddle = Sprite3D.new()
+	puddle.name = "PoisonPuddle"
+	puddle.texture = POOL_SHEET
+	puddle.hframes = POOL_COLUMNS
+	puddle.vframes = POOL_ROWS
+	puddle.axis = Vector3.AXIS_Y
+	puddle.pixel_size = (
+		pool_radius * POOL_HIT_RADIUS_RATIO * POOL_FRAME_MARGIN * 2.0 / POOL_FRAME_PIXELS
+	)
+	puddle.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+	puddle.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	puddle.position.y = POOL_LIFT_METERS
+	add_child(puddle)
 
-	_fume_particles = CPUParticles3D.new()
-	_fume_particles.name = "PoisonFumes"
-	_fume_particles.emitting = false
-	_fume_particles.amount = 16
-	_fume_particles.lifetime = 0.75
+	_fume_particles = _create_particles("PoisonFumes", FUME_CELL)
+	_fume_particles.amount = 6
+	_fume_particles.lifetime = 1.5
 	_fume_particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	_fume_particles.emission_box_extents = Vector3(pool_radius * 0.55, 0.08, pool_radius * 0.55)
+	_fume_particles.emission_box_extents = Vector3(pool_radius * 0.6, 0.05, pool_radius * 0.6)
 	_fume_particles.direction = Vector3.UP
-	_fume_particles.spread = 22.0
-	_fume_particles.initial_velocity_min = 0.5
-	_fume_particles.initial_velocity_max = 1.4
-	_fume_particles.gravity = Vector3(0.0, 0.6, 0.0)
-	_fume_particles.scale_amount_min = 0.2
-	_fume_particles.scale_amount_max = 0.42
-	_fume_particles.color = Color(0.55, 0.95, 0.3, 0.65)
-	var mesh := SphereMesh.new()
-	mesh.radius = 0.18
-	mesh.height = 0.36
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.vertex_color_use_as_albedo = true
-	mesh.material = mat
-	_fume_particles.mesh = mesh
-	_fume_particles.position = Vector3(0.0, 0.15, 0.0)
+	_fume_particles.spread = 12.0
+	_fume_particles.initial_velocity_min = 0.6
+	_fume_particles.initial_velocity_max = 1.1
+	_fume_particles.gravity = Vector3.ZERO
+	_fume_particles.scale_amount_min = 0.45
+	_fume_particles.scale_amount_max = 0.8
+	_fume_particles.color_ramp = VenomAcidPool.create_fade_ramp(FUME_COLOR, Color(FUME_COLOR, 0.0))
+	_fume_particles.position.y = 0.25
 	add_child(_fume_particles)
+
+
+## `cell` picks a drawing of the Misty Swamp acid sheet: bubble, wisp or droplet.
+func _create_particles(particles_name: String, cell: int) -> CPUParticles3D:
+	var particles := CPUParticles3D.new()
+	particles.name = particles_name
+	particles.emitting = false
+	particles.mesh = _shared_particle_mesh()
+	particles.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var cell_offset := (float(cell) + 0.5) / float(PARTICLE_CELLS)
+	particles.anim_offset_min = cell_offset
+	particles.anim_offset_max = cell_offset
+	return particles
 
 
 func _build_direct_hitbox() -> void:
@@ -534,11 +556,10 @@ func _build_pool_area() -> void:
 func _spawn_splash_burst() -> void:
 	var burst := Sprite3D.new()
 	burst.name = "VenomSplashBurst"
-	burst.texture = VENOM_SHEET
-	burst.hframes = 4
-	burst.vframes = 2
-	burst.frame = 3
-	burst.pixel_size = 0.0085
+	burst.texture = GLOB_SHEET
+	burst.hframes = GLOB_FRAMES
+	burst.frame = SPLASH_FRAME
+	burst.pixel_size = SPLASH_PIXEL_SIZE
 	burst.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	burst.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	burst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

@@ -21,6 +21,9 @@ const SNOW := Color(0.92, 0.96, 1.0)
 const SWAMP_GLOW := Color(0.72, 0.9, 0.4)
 const MIST := Color(0.62, 0.66, 0.74)
 
+const FLAG_RED := Color("e34238")
+const FLAG_HEIGHT_PIXELS := 28.0
+const FLAG_POSITION := Vector2(0.16, 0.43)
 const BLOB_POINTS := 40
 const MIN_POLYGON_PIXELS := 1.6
 const SCENERY_SPOTS := 5
@@ -39,6 +42,15 @@ const CROWN_SCALE := 0.56
 const DASH_PIXELS := 9.0
 const PLANK_SPACING_PIXELS := 9.0
 const CORNER_STEPS := 6
+const ROOM_FOG_TINT := Color(0.64, 0.71, 0.67, 0.36)
+const ROOM_FOG_SCALE := Vector2(1.0, 0.42)
+const ROOM_FOG_RADIUS_RATIO := 0.72
+const ROOM_FOG_LIFT_RATIO := 0.22
+const ROOM_FOG_DRIFT_RATIO := 0.06
+const ROOM_FOG_DRIFT_SPEED := 0.4
+const ROOM_FOG_PUFF_COUNT := 3
+const ROOM_FOG_PUFF_SPACING := 0.6
+const ROOM_FOG_PUFF_SWAY := 0.2
 
 static var _blob_cache: Dictionary[String, PackedVector2Array] = {}
 static var _soft_dot: GradientTexture2D
@@ -255,6 +267,26 @@ static func mist(
 		glow(item, center + drift, radius * 0.82 * breathe, Color(tone, 0.34 * alpha))
 
 
+## Light foreground mist leaves the terrain readable and stays below room markers.
+static func room_fog(
+	item: CanvasItem, room: RoomMapData, center: Vector2, half: Vector2, alpha: float, time: float
+) -> void:
+	if not room.dense_fog:
+		return
+	var phase := float(room.cell.x + room.cell.y)
+	var drift := sin(time * ROOM_FOG_DRIFT_SPEED + phase) * half.x * ROOM_FOG_DRIFT_RATIO
+	var origin := center + Vector2(drift, -half.y * ROOM_FOG_LIFT_RATIO)
+	item.draw_set_transform(origin, 0.0, ROOM_FOG_SCALE)
+	var radius := minf(half.x, half.y) * ROOM_FOG_RADIUS_RATIO
+	for index in ROOM_FOG_PUFF_COUNT:
+		var offset := Vector2(
+			(index - 1) * radius * ROOM_FOG_PUFF_SPACING,
+			sin(phase + index) * radius * ROOM_FOG_PUFF_SWAY
+		)
+		glow(item, offset, radius, Color(ROOM_FOG_TINT, ROOM_FOG_TINT.a * alpha))
+	item.draw_set_transform(Vector2.ZERO)
+
+
 ## A rope-and-plank pier along an axis-aligned route, with its corners rounded off.
 static func pier(
 	item: CanvasItem, route: PackedVector2Array, width: float, alpha: float, corner: float
@@ -308,6 +340,24 @@ static func rounded(route: PackedVector2Array, corner: float) -> PackedVector2Ar
 			path.append(from.lerp(here, t).lerp(here.lerp(to, t), t))
 	path.append(route[route.size() - 1])
 	return path
+
+
+## A forked pennant on the west rim leaves the centre free for quest and rest icons.
+static func room_flag(item: CanvasItem, rect: Rect2, alpha: float) -> void:
+	var foot := rect.position + rect.size * FLAG_POSITION
+	var top := foot + Vector2.UP * FLAG_HEIGHT_PIXELS
+	var ink := Color(INK, alpha)
+	item.draw_line(foot, top, ink, 5.0, true)
+	item.draw_line(foot, top, Color(PARCHMENT, alpha), 2.0, true)
+	var pennant := PackedVector2Array([
+		top, top + Vector2(21, 2), top + Vector2(15, 8), top + Vector2(21, 15),
+		top + Vector2(0, 13),
+	])
+	item.draw_colored_polygon(pennant, Color(FLAG_RED, alpha))
+	pennant.append(top)
+	item.draw_polyline(pennant, ink, 2.0, true)
+	item.draw_circle(top + Vector2(7, 7), 2.5, Color(PARCHMENT, alpha), true, -1, true)
+	item.draw_circle(top, 3.0, Color(CORAL_GOLD, alpha), true, -1, true)
 
 
 ## Foxy's portrait on a bobbing pin whose tip rests at `tip`.

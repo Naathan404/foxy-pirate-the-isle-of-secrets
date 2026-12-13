@@ -7,6 +7,9 @@ const ATTACK_PLAYBACK_WINDOWS := {
 	"Attack_3": 1.2,
 }
 const DAGGER_COMBO_ANIMATIONS := ["Attack_1", "Attack_2", "Attack_1", "Attack_3"]
+const WEAPON_ANIMATOR := preload("res://gameplay/player/weapon_spine_animator.gd")
+## Feet stand this far below the lowest part a held weapon may show at its own depth.
+const HELD_WEAPON_CLEARANCE_METERS := 0.06
 const RUN_SIZE_MULTIPLIERS := {"D_Run": 1.1, "U_Run": 1.08}
 ## Frames of a run clip averaged into its fixed anchor (about one stride at 60-120 fps).
 const RUN_ANCHOR_SAMPLES := 60
@@ -125,6 +128,7 @@ var _run_playback_speed: float = 1.0
 var _hit_tint_strength: float = 0.0
 var _run_bob_last_time: float = -1.0
 var _authored_transform := Transform3D.IDENTITY
+var _weapon_animator := WEAPON_ANIMATOR.new()
 
 
 func _ready() -> void:
@@ -193,11 +197,14 @@ func configure_reference(source: Sprite3D, animator: AnimationPlayer) -> void:
 	_fit_ready = false
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not is_instance_valid(_spine) or not _active:
 		return
 	var hitstop := get_node_or_null("/root/HitstopController")
-	_set_spine_paused(hitstop != null and hitstop.is_frozen(get_parent().get_parent()))
+	var frozen: bool = hitstop != null and hitstop.is_frozen(get_parent().get_parent())
+	_set_spine_paused(frozen)
+	if not frozen:
+		_weapon_animator.tick(delta)
 	if _hit_tint_strength > 0.0:
 		_update_hit_tint()
 	_stabilize_run_size()
@@ -249,6 +256,31 @@ func set_dagger_combo_index(index: int) -> void:
 func set_attack_spine_override(animation_name: String, skin_name: String) -> void:
 	_attack_spine_animation = animation_name
 	_attack_spine_skin = skin_name
+
+
+func set_weapon_attack(
+	weapon_id: StringName, secondary: bool, attacking: bool, restart: bool, direction: Vector3
+) -> void:
+	_weapon_animator.set_attack(weapon_id, secondary, attacking, restart)
+	_weapon_animator.attack_direction = direction
+	var feet: Vector3 = get_parent().get_foot_world_position()
+	_weapon_animator.ground_height = feet.y + HELD_WEAPON_CLEARANCE_METERS
+
+
+func set_weapon_attack_progress(progress: float) -> void:
+	_weapon_animator.set_progress(progress)
+
+
+## World position of the held weapon's business end, or null while no weapon is drawn.
+func get_weapon_tip_position() -> Variant:
+	return _weapon_animator.get_tip_position() if _active and is_visible_in_tree() else null
+
+
+## Afterimage of the held weapon, or null while no weapon is drawn.
+func create_weapon_ghost(tint: Color) -> Sprite3D:
+	if not _active or not is_visible_in_tree():
+		return null
+	return _weapon_animator.create_weapon_ghost(tint)
 
 
 func fit_attack_duration(duration: float) -> void:
@@ -349,6 +381,13 @@ func sync_animation(
 		target_animation = _attack_spine_animation
 		if not _attack_spine_skin.is_empty():
 			target_skin = _attack_spine_skin
+	if _weapon_animator.attacking:
+		target_animation = spine_animation
+		target_skin = spine_skin
+		# The weapon pose covers the idle clip; restarting that clip would only make it jump.
+		restart = false
+	elif target_animation != spine_animation or target_skin != spine_skin:
+		_weapon_animator.drop()
 	var show_preview := enabled and not target_animation.is_empty()
 	# One Spine node serves every clip: rebuilding it on each change drew a frame of the setup
 	# pose (a visible flicker). _set_spine_skin returns the skeleton to its setup pose instead.
@@ -387,6 +426,8 @@ func sync_animation(
 	_active = show_preview
 	visible = _active
 	source.visible = source == active_sprite and not _active
+	if active_sprite != source:
+		active_sprite.visible = not _active
 	if not is_instance_valid(_spine):
 		return
 	if not _active:
@@ -415,7 +456,9 @@ func face_camera_art(art_basis: Basis) -> void:
 
 ## Runs after the clip is applied and before bone world transforms are built.
 func _on_spine_pose_applied(_sprite: Node) -> void:
-	if RUN_BOB_BONES.has(_current_spine_animation):
+	if _weapon_animator.active:
+		_weapon_animator.apply_pose()
+	elif RUN_BOB_BONES.has(_current_spine_animation):
 		_even_out_run_bob(_current_spine_animation)
 	elif VERTICAL_DASH_ROOT_BONES.has(_current_spine_animation):
 		_soften_dash_squash(_current_spine_animation)
@@ -483,6 +526,8 @@ func _ensure_spine() -> bool:
 		skeleton_data = load(skeleton_data_path)
 		_skeleton_data_cache[skeleton_data_path] = skeleton_data
 	_spine.set("skeleton_data_res", skeleton_data)
+	_weapon_animator.configure(_spine)
+	_spine.world_transforms_changed.connect(_update_weapon_art)
 	_set_spine_paused(true)
 	if not _is_spine_loaded():
 		return false
@@ -551,8 +596,15 @@ func _play_spine(animation_name: String, loop: bool) -> bool:
 func _pose_spine_now() -> void:
 	var skeleton = _spine.get_skeleton()
 	_spine.get_animation_state().apply(skeleton)
+	if _weapon_animator.active:
+		_weapon_animator.apply_pose()
 	_hide_stray_eye()
 	skeleton.update_world_transform(SPINE_PHYSICS_NONE)
+	_weapon_animator.update_art()
+
+
+func _update_weapon_art(_sprite: Node) -> void:
+	_weapon_animator.update_art()
 
 
 ## Adds a slashing copy of Foxy to the loading screen's `holder`, so the slash shader is compiled

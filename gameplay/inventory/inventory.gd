@@ -3,7 +3,10 @@ extends Node
 
 ## UI có thể lắng nghe signal này để cập nhật sau khi túi thay đổi
 signal changed
+signal item_depleted(item_id: StringName)
 signal item_picked_up(item: BaseItem, quantity: int)
+## A world pickup could not enter the bag: it is full, or the potion carry limit is reached.
+signal pickup_refused(item: BaseItem, at_potion_limit: bool)
 signal potion_capacity_changed(kind: Potion.Kind, new_capacity: int)
 
 @export var starting_items: Array[InventorySlot] = []
@@ -12,14 +15,43 @@ signal potion_capacity_changed(kind: Potion.Kind, new_capacity: int)
 @export_range(0, 100000, 1) var default_healing_potion_capacity: int = 3
 @export_range(0, 100000, 1) var default_stamina_potion_capacity: int = 5
 @export_range(0, 100000, 1) var default_dual_essence_potion_capacity: int = 3
+@export_range(0, 100000, 1) var default_buff_potion_capacity: int = 3
 
 var slots: Array[InventorySlot] = []
+## Namespaced content IDs, independent of slot order and shared item Resources.
+var favorite_keys: Array[String] = []
 var _potion_capacities: Dictionary[Potion.Kind, int] = {}
+
+
+func is_favorite(key: String) -> bool:
+	return favorite_keys.has(key)
+
+
+func toggle_favorite(key: String) -> void:
+	if key.is_empty():
+		return
+	if favorite_keys.has(key):
+		favorite_keys.erase(key)
+	else:
+		favorite_keys.append(key)
+		favorite_keys.sort()
+	changed.emit()
 
 
 func notify_item_picked_up(item: BaseItem, quantity: int) -> void:
 	if item != null and quantity > 0:
 		item_picked_up.emit(item, quantity)
+
+
+func notify_pickup_refused(item: BaseItem) -> void:
+	if item == null:
+		return
+	var potion := item as Potion
+	var at_potion_limit := (
+		potion != null
+		and count_potions(potion.potion_kind) >= get_potion_capacity(potion.potion_kind)
+	)
+	pickup_refused.emit(item, at_potion_limit)
 
 
 func _ready() -> void:
@@ -107,7 +139,7 @@ func remove_item(item_id: StringName, amount: int) -> int:
 
 	var removed_total: int = amount - remaining
 	if removed_total > 0:
-		changed.emit()
+		_notify_removal(item_id)
 	return removed_total
 
 
@@ -182,6 +214,8 @@ func _get_default_potion_capacity(kind: Potion.Kind) -> int:
 			return default_stamina_potion_capacity
 		Potion.Kind.DUAL_ESSENCE:
 			return default_dual_essence_potion_capacity
+		Potion.Kind.IRONSKIN, Potion.Kind.HASTE, Potion.Kind.FRUGALITY, Potion.Kind.REJUVENATION:
+			return default_buff_potion_capacity
 	return 0
 
 
@@ -219,12 +253,19 @@ func remove_from_slot(index: int, amount: int) -> int:
 	if slot == null or amount <= 0 or slot.is_empty():
 		return 0
 
+	var item_id := slot.item.item_id
 	var removed: int = mini(amount, slot.quantity)
 	slot.quantity -= removed
 	if slot.quantity == 0:
 		slot.item = null
-	changed.emit()
+	_notify_removal(item_id)
 	return removed
+
+
+func _notify_removal(item_id: StringName) -> void:
+	if not has_item(item_id):
+		item_depleted.emit(item_id)
+	changed.emit()
 
 
 ## Kéo thả trong cùng túi: chuyển ô, cộng dồn hoặc đổi chỗ hai loại khác nhau.

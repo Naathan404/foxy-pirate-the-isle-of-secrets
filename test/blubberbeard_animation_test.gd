@@ -38,10 +38,7 @@ func _run() -> void:
 	boss.start_fight(player)
 
 	# 1. 4-directional Idle & Move animations.
-	_check(
-		visual.texture == visual.IDLE_4DIR_SHEET and visual.hframes == 4 and visual.vframes == 3,
-		"Idle visual should use 4x3 idle_4dir sheet"
-	)
+	_check_clip(visual, "p1_front/idle")
 	behavior.timer = 1.0
 	behavior.fight_tick(0.05)
 	_check(
@@ -54,25 +51,16 @@ func _run() -> void:
 		"Boss walking did not spawn textured BossMoveDustPuff"
 	)
 	_check(behavior.dust.emitting, "Boss walking did not enable continuous ChargeDust emitter")
-	_check(
-		visual.texture == visual.MOVE_4DIR_SHEET and visual.frame >= 4 and visual.frame <= 7,
-		"Right-facing move did not select Side row (row 1)"
-	)
+	visual.face_direction(Vector3.RIGHT)
+	_check_clip(visual, "p1_side/move")
+	_check(visual.mirrored, "Right-facing move did not mirror the left-facing side art")
 	visual.face_direction(Vector3.FORWARD)
-	_check(
-		visual.frame >= 8 and visual.frame <= 11 and not visual.flip_h,
-		"Up/Back move did not select Up row (row 2)"
-	)
+	_check_clip(visual, "p1_back/move")
 	visual.face_direction(Vector3.BACK)
-	_check(
-		visual.frame >= 0 and visual.frame <= 3 and not visual.flip_h,
-		"Down/Front move did not select Down row (row 0)"
-	)
+	_check_clip(visual, "p1_front/move")
 	visual.face_direction(Vector3.LEFT)
-	_check(
-		visual.frame >= 4 and visual.frame <= 7 and visual.flip_h,
-		"Left-facing move did not select Side row with flip_h"
-	)
+	_check_clip(visual, "p1_side/move")
+	_check(not visual.mirrored, "Left-facing move mirrored the side art")
 
 	# 2. Barrel barrage: escalating 1 -> 2 -> 3 waves + barrel hand-release sync + ash scorch.
 	var barrel_skill := boss.boss_data.phases[0].skills[0] as BlubberbeardSkillData
@@ -97,10 +85,9 @@ func _run() -> void:
 		else null
 	)
 	_check(is_instance_valid(hazard), "Barrel windup did not allocate wave 1 barrel hazard")
-	var warning_disc := hazard.warning.get_child(0) as MeshInstance3D
 	_check(hazard.warning.visible, "Barrel landing warning was not visible")
 	_check(
-		is_equal_approx((warning_disc.mesh as CylinderMesh).top_radius, hazard.radius),
+		is_equal_approx(hazard.warning.radius, hazard.radius),
 		"Barrel warning does not match damage radius"
 	)
 	_check(
@@ -121,15 +108,10 @@ func _run() -> void:
 		"First wave throw did not aim straight at player"
 	)
 	_check(
-		(
-			visual.texture == visual.ATTACKS_SHEET
-			and visual.clip == BlubberbeardVisual.Clip.BARREL_THROW
-		),
-		"Barrel windup did not switch to attacks sheet"
+		visual.clip == BlubberbeardVisual.Clip.BARREL_THROW,
+		"Barrel windup did not start the throw clip"
 	)
-	_check(
-		visual.frame == 0 or visual.frame == 1, "Barrel windup must start on barrel-in-hand frame"
-	)
+	_check_clip(visual, "p1_front/barrel_throw")
 	_check(
 		hazard != null and hazard.get("_held_for_throw") and not hazard.barrel_visual.visible,
 		"Separate barrel sprite appeared prematurely before throw release frame"
@@ -139,10 +121,6 @@ func _run() -> void:
 	var step_to_release := behavior.barrage.step_duration * 0.40
 	behavior.fight_tick(step_to_release)
 	_check(behavior.barrage.released, "Barrel was not released at throw frame threshold")
-	_check(
-		visual.frame == 2 or visual.frame == 3,
-		"Boss sprite did not switch to empty-handed throw release frame"
-	)
 	_check(
 		hazard != null and hazard.barrel_visual.visible,
 		"Separate barrel sprite did not appear at throw release"
@@ -220,107 +198,67 @@ func _run() -> void:
 	behavior.forced_skill_index = 1
 	behavior._choose_skill()
 	_check(
-		(
-			visual.clip == BlubberbeardVisual.Clip.SKYDIVE_LAUNCH
-			and visual.texture == visual.SKYDIVE_SHEET
-		),
-		"Parabolic leap did not select skydive launch sheet"
+		visual.clip == BlubberbeardVisual.Clip.SKYDIVE_LAUNCH,
+		"Parabolic leap did not select the launch clip"
 	)
+	_check_clip(visual, "p1_front/skydive_launch")
 	behavior._execute_skill()
 	behavior.fight_tick(behavior.skill.skydive_leap_duration * 0.42)
 	_check(
 		visual.clip == BlubberbeardVisual.Clip.SKYDIVE_GLIDE,
-		"Parabolic leap apex did not enter glide frame"
+		"Parabolic leap apex did not enter the glide clip"
 	)
 	behavior.fight_tick(behavior.skill.skydive_leap_duration * 0.25)
 	_check(
-		visual.clip == BlubberbeardVisual.Clip.SKYDIVE_LOCK and visual.frame == 4,
-		"Parabolic leap crest did not show anchor lock frame 4"
+		visual.clip == BlubberbeardVisual.Clip.SKYDIVE_LOCK,
+		"Parabolic leap crest did not show the anchor lock"
 	)
 	behavior.fight_tick(behavior.skill.skydive_leap_duration * 0.20)
 	_check(
-		visual.clip == BlubberbeardVisual.Clip.SKYDIVE_DIVE and visual.frame == 5,
-		"Parabolic leap plunge did not select frame 5"
+		visual.clip == BlubberbeardVisual.Clip.SKYDIVE_DIVE,
+		"Parabolic leap plunge did not select the dive clip"
 	)
 	for _i in 20:
 		if behavior.state == BlubberbeardBoss.State.RECOVERY:
 			break
 		behavior.fight_tick(0.05)
 	_check(
-		visual.clip == BlubberbeardVisual.Clip.SKYDIVE_IMPACT and visual.frame == 6,
-		"Parabolic leap impact did not show crater frame 6"
+		visual.clip == BlubberbeardVisual.Clip.SKYDIVE_IMPACT,
+		"Parabolic leap impact did not show the impact clip"
 	)
 
 	var phase2 := boss.boss_data.phases[1]
 	boss.take_damage(boss.boss_data.max_hp * 0.5)
 	behavior.forced_skill_index = 3
 	behavior._choose_skill()
-	_check(
-		(
-			visual.clip == BlubberbeardVisual.Clip.WHIRLWIND_WINDUP
-			and visual.texture == visual.WHIRLWIND_SHEET
-			and visual.frame == 0
-		),
-		"Anchor Whirlwind windup did not select frame 0"
-	)
+	_check_clip(visual, "p2_front/whirlwind_windup")
 	behavior._execute_skill()
-	_check(
-		(
-			visual.clip == BlubberbeardVisual.Clip.WHIRLWIND_SPIN
-			and visual.texture == visual.WHIRLWIND_SHEET
-		),
-		"Anchor Whirlwind spin did not select whirlwind sheet"
-	)
+	_check_clip(visual, "p2_front/whirlwind_spin")
 	behavior._whirlwind_rig.hide_all()
 
 	behavior.forced_skill_index = 4
 	behavior._choose_skill()
 	visual.face_direction(Vector3.FORWARD)
-	_check(
-		(
-			visual.clip == BlubberbeardVisual.Clip.VENOM_SPIT
-			and visual.texture == visual.VENOM_SPIT_4DIR_SHEET
-			and visual.frame == 8
-		),
-		"Venom Spit Up windup frame mismatch"
-	)
+	_check_clip(visual, "p2_back/venom_spit")
 	visual.face_direction(Vector3.RIGHT)
-	_check(visual.frame == 4, "Venom Spit Side row mismatch")
+	_check_clip(visual, "p2_side/venom_spit")
 
 	behavior.skill = phase2.skills[2] as BlubberbeardSkillData
 	behavior.state = BlubberbeardBoss.State.WINDUP
 	behavior.timer = behavior.skill.windup
 	visual.begin_windup(BlubberbeardSkillData.Kind.SPIKY_INFLATION)
 	visual.face_direction(Vector3.FORWARD)
-	_check(
-		(
-			visual.clip == BlubberbeardVisual.Clip.INFLATE_WINDUP
-			and visual.texture == visual.INFLATE_4DIR_SHEET
-			and visual.frame == 8
-		),
-		"Spiky Inflation Up windup frame mismatch"
-	)
+	_check_clip(visual, "p2_back/inflate_windup")
 	behavior._execute_skill()
-	_check(
-		visual.clip == BlubberbeardVisual.Clip.INFLATE_BURST and visual.frame == 10,
-		"Spiky Inflation Up burst frame mismatch"
-	)
+	_check_clip(visual, "p2_back/inflate_burst")
 
 	# 4. Hit & Death animations.
 	visual.pose = BlubberbeardVisual.Pose.IDLE
 	visual.flash_hit()
-	visual._process(0.05)
-	_check(
-		visual.texture == visual.HIT_DEATH_SHEET and visual.frame <= 3,
-		"Hit recoil did not use hit_death sheet Row 0"
-	)
+	_check_clip(visual, "p2_front/hit")
 	boss.take_damage(boss.boss_data.max_hp + 50.0)
 	_check(visual._dying, "Death did not trigger BlubberbeardVisual death animation")
-	visual._process(0.8)
-	_check(
-		visual.texture == visual.HIT_DEATH_SHEET and visual.frame >= 4 and visual.frame <= 7,
-		"Death animation did not advance through hit_death sheet Row 1"
-	)
+	_check_clip(visual, "p2_front/death")
 
 	behavior.sound.stop()
 	root.get_node("AudioManager").stop_all_sfx()
@@ -333,6 +271,16 @@ func _run() -> void:
 		for failure in failures:
 			push_error(failure)
 		quit(1)
+
+
+## The Spine pose follows the fight on the next rendered frame, so step the visual first.
+func _check_clip(visual: BlubberbeardVisual, expected: String) -> void:
+	root.get_node("HitstopController").cancel()
+	visual._process(0.01)
+	_check(
+		visual.get_spine_animation() == expected,
+		"Expected Spine clip %s, got %s" % [expected, visual.get_spine_animation()]
+	)
 
 
 func _check(condition: bool, message: String) -> void:

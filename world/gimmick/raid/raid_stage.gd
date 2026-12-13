@@ -10,9 +10,13 @@ signal started
 signal wave_started(number: int)
 signal cleared
 
+const MUSIC_GROUP := &"intense_raid_music"
+
 ## Story flag set when this stage is cleared. Unique per stage, e.g.
 ## `coral_valley_room_18_west_cleared`.
 @export var stage_id: StringName = &""
+## Switch from the exploration playlist to battle music between started and cleared.
+@export var intense_music := false
 ## While this stage fights, `RaidLockdown` locks the room exits and raises its gates. Turn
 ## off for a stage that is only reachable from inside an already cleared area.
 @export var locks_room: bool = true
@@ -57,6 +61,8 @@ var _stalled_state := Vector2.ZERO
 
 
 func _ready() -> void:
+	if intense_music:
+		add_to_group(MUSIC_GROUP)
 	set_physics_process(false)
 	if not _is_configured():
 		return

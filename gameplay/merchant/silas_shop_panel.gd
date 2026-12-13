@@ -21,7 +21,6 @@ const MIN_TRADE_QUANTITY := 1
 const PREVIOUS_TAB_ACTION := &"ui_page_up"
 const NEXT_TAB_ACTION := &"ui_page_down"
 const CANCEL_ACTION := &"ui_cancel"
-## Tab, the inventory key, also closes the shop.
 const INVENTORY_ACTION := &"inventory"
 const MSEC_PER_SECOND := 1000.0
 const SUCCESS_MARK := "✓ "
@@ -245,7 +244,7 @@ func close_shop() -> void:
 	if not visible or _is_closing:
 		return
 	_is_closing = true
-	_audio.play_menu_cue(_audio.MenuCue.BACK)
+	_audio.play_menu_cue(_audio.MenuCue.SHOP_CLOSE)
 	parcel_reveal.dismiss()
 	_motion.play_close(close_duration, _finish_close)
 
@@ -518,10 +517,13 @@ func _show_buy_details(offer: MerchantOffer) -> void:
 	_type_banner.text = SilasTradeText.offer_category(offer, weapons)
 	var owned := _owned_amount(offer)
 	_owned_banner.text = SilasTradeText.owned_banner(offer, owned)
-	_set_description(
-		tr(offer.weapon.description) if is_weapon else ITEM_TEXT.description(offer.item)
-	)
-	_set_effect(SilasTradeText.offer_effect(offer, weapons))
+	if offer.kind == MerchantOffer.Kind.ITEM:
+		_set_item_details(offer.item)
+	else:
+		_set_description(
+			tr(offer.weapon.description) if is_weapon else ITEM_TEXT.description(offer.item)
+		)
+		_set_effect(SilasTradeText.offer_effect(offer, weapons))
 
 	_quantity = offer.get_default_buy_quantity() if _quantity == 0 else _quantity
 	var maximum := MIN_TRADE_QUANTITY if unique_purchase else _max_buy_quantity(offer)
@@ -553,8 +555,7 @@ func _show_sell_details(entry: SilasSellEntry) -> void:
 	_set_name(tr(entry.item.display_name))
 	_type_banner.text = _item_category(entry.item)
 	_owned_banner.text = tr("Have %d") % entry.count
-	_set_description(ITEM_TEXT.description(entry.item))
-	_set_effect(ITEM_TEXT.effect(entry.item, _is_ammunition(entry.item)))
+	_set_item_details(entry.item)
 	if entry.offer == null:
 		_trade_row.hide()
 		action_button.show()
@@ -580,7 +581,7 @@ func _show_sell_details(entry: SilasSellEntry) -> void:
 	action_button.show()
 	action_button.text = tr("Sell")
 	var gold := _sale_gold(entry, _quantity)
-	var reason := SilasTradeText.sell_block_reason(entry, bundles, gold, _wallet)
+	var reason := SilasTradeText.sell_block_reason(entry, bundles, gold, _wallet, _inventory)
 	action_button.disabled = not reason.is_empty()
 	_show_hint(reason, SilasTradeText.sale_hint(entry, _quantity, premium))
 
@@ -596,8 +597,7 @@ func _show_buyback_details(sale: SilasBuybackLedger.Sale) -> void:
 	_set_name(tr(sale.item.display_name))
 	_type_banner.text = _item_category(sale.item)
 	_owned_banner.text = tr("Have %d") % _inventory.count_item(StringName(sale.item.item_id))
-	_set_description(ITEM_TEXT.description(sale.item))
-	_set_effect(ITEM_TEXT.effect(sale.item, _is_ammunition(sale.item)))
+	_set_item_details(sale.item)
 	_trade_row.show()
 	_quantity_box.hide()
 	_quantity_presets.hide()
@@ -706,6 +706,12 @@ func _set_name(text: String) -> void:
 func _set_effect(text: String) -> void:
 	_effect_label.text = text
 	_effect_label.visible = not text.is_empty()
+
+
+func _set_item_details(item: BaseItem) -> void:
+	var multiplier := 1.0 if _player.potion == null else _player.potion.recovery_multiplier
+	_set_description(ITEM_TEXT.description(item, multiplier))
+	_set_effect(ITEM_TEXT.effect(item, _is_ammunition(item), multiplier))
 
 
 func _set_description(text: String) -> void:
@@ -958,6 +964,7 @@ func _focus_default() -> void:
 
 
 func _play_open_feedback() -> void:
+	_audio.play_menu_cue(_audio.MenuCue.SHOP_OPEN)
 	_motion.play_open()
 	InventoryMenuFx.stagger_in([buy_tab, sell_tab, buyback_tab, parcel_tab])
 	InventoryMenuFx.stagger_in(_slot_uis)

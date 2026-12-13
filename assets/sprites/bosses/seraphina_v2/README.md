@@ -2,7 +2,7 @@
 
 > **Trạng thái:** Đã tạo bản Concept Sheet và bộ Sprite Phương án A đầu tiên để kiểm duyệt ngoại hình mới (người mẹ nghèo áo vải thô rách, vòng cùm lỏng ở cổ tay, ôm **Ancient Key of Flora** trước ngực, tóc rắn Medusa, thân rắn dài trườn chữ S tự do — **không mũ, không vương miện, không áo thuyền trưởng**).
 
-## 1. Concept Sheet (Chờ duyệt)
+## 1. Concept Sheet (đã duyệt, ảnh đã gỡ khỏi repo; xem lại trong lịch sử git)
 
 | File | Nội dung |
 | --- | --- |

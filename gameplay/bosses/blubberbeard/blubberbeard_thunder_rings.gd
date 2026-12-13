@@ -1,9 +1,10 @@
 class_name BlubberbeardThunderRings
 extends Node
 ## Phase 3 attack: nested bands of lightning around the boss, striking from the inside out.
-## All bands are outlined at once; each one starts filling as the band inside it strikes, so the
-## dodge is to step back into ground that has just been hit. Ticked by the boss, so it freezes
-## with hitstop and stops with the attack.
+## All bands are outlined at once; each one starts filling as the band before it strikes, so the
+## dodge is to step into ground that has just been hit. With a return pass the lightning then runs
+## back to the centre: each inner band is outlined again as the strike before it lands.
+## Ticked by the boss, so it freezes with hitstop and stops with the attack.
 
 signal ring_struck(index: int, center: Vector3, outer_radius_meters: float)
 
@@ -17,6 +18,9 @@ const SHAKE_SECONDS := 0.28
 const SOUND_VOLUME_DB := -3.0
 
 var _boss: BossBase
+## Inner and outer radius of every strike, in order.
+var _bands: Array[Vector2] = []
+var _center := Vector3.ZERO
 var _rings: Array[BlubberbeardThunderRing] = []
 var _strike_times: Array[float] = []
 var _warning_seconds: Array[float] = []
@@ -41,22 +45,23 @@ func begin(center: Vector3, skill: BlubberbeardSkillData) -> void:
 	_damage_hp = skill.damage
 	_elapsed = 0.0
 	_next_ring = 0
-	var strike_at := 0.0
-	var inner := 0.0
-	var outer := skill.thunder_first_radius
+	_center = center
+	var edge := 0.0
 	for index: int in skill.thunder_ring_count:
+		var outer := skill.thunder_first_radius + skill.thunder_ring_width * float(index)
+		_bands.append(Vector2(edge, outer))
+		edge = outer
+	if skill.thunder_return_pass:
+		for index: int in range(skill.thunder_ring_count - 2, -1, -1):
+			_bands.append(_bands[index])
+	var strike_at := 0.0
+	for index: int in _bands.size():
 		var warning := skill.thunder_first_telegraph if index == 0 else skill.thunder_step_telegraph
 		strike_at += warning
 		_warning_seconds.append(warning)
 		_strike_times.append(strike_at)
-		var ring := BlubberbeardThunderRing.new()
-		ring.inner_radius_meters = inner
-		ring.outer_radius_meters = outer
-		_boss.get_parent().add_child(ring)
-		ring.global_position = center
-		_rings.append(ring)
-		inner = outer
-		outer += skill.thunder_ring_width
+	for index: int in skill.thunder_ring_count:
+		_add_ring(index)
 	_running = true
 
 
@@ -73,6 +78,8 @@ func tick(delta: float) -> bool:
 		if left <= 0.0:
 			_strike(_next_ring)
 			_next_ring += 1
+			if _next_ring < _bands.size() and _next_ring >= _rings.size():
+				_add_ring(_next_ring)
 		return false
 	if _elapsed < _strike_times.back() + FINISH_SECONDS:
 		return false
@@ -88,7 +95,17 @@ func cancel() -> void:
 	_clear_state()
 
 
+func _add_ring(index: int) -> void:
+	var ring := BlubberbeardThunderRing.new()
+	ring.inner_radius_meters = _bands[index].x
+	ring.outer_radius_meters = _bands[index].y
+	_boss.get_parent().add_child(ring)
+	ring.global_position = _center
+	_rings.append(ring)
+
+
 func _clear_state() -> void:
+	_bands.clear()
 	_rings.clear()
 	_strike_times.clear()
 	_warning_seconds.clear()

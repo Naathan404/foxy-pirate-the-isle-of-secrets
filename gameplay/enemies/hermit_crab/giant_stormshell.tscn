@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Resource" path="res://data/notes/giant_stormshell.tres" id="note"]
+[ext_resource type="PackedScene" uid="uid://dt27usr75pcn4" path="res://gameplay/enemies/hermit_crab/elite_hermit_crab.tscn" id="1_elite"]
+[ext_resource type="Script" path="res://gameplay/enemies/hermit_crab/giant_stormshell.gd" id="2_script"]
+[ext_resource type="Resource" path="res://data/enemies/giant_stormshell_data.tres" id="3_data"]
+[ext_resource type="Script" path="res://gameplay/enemies/hermit_crab/storm_rod.gd" id="4_rod"]
+[ext_resource type="Resource" path="res://gameplay/enemies/hermit_crab/giant_trail_bolt.tres" id="5_trail"]
+[ext_resource type="Resource" path="res://gameplay/enemies/hermit_crab/giant_hunt_bolt.tres" id="6_hunt"]
+[ext_resource type="Resource" path="res://gameplay/enemies/hermit_crab/giant_arrival.tres" id="arrival"]
+[ext_resource type="Resource" path="res://world/gimmick/storm/profiles/storm_lightning.tres" id="triangle"]
+
+[sub_resource type="BoxShape3D" id="HurtShape"]
+size = Vector3(5, 3.6, 4.3)
+
+[sub_resource type="BoxShape3D" id="ContactShape"]
+size = Vector3(2.5, 1.9, 3.2)
+
+[sub_resource type="CapsuleShape3D" id="BodyShape"]
+radius = 1.0
+height = 2.0
+
+[node name="GiantStormshell" groups=["lightning_proof"] instance=ExtResource("1_elite")]
+script = ExtResource("2_script")
+data = ExtResource("3_data")
+journal_entry = ExtResource("note")
+trail_profile = ExtResource("5_trail")
+hunt_profile = ExtResource("6_hunt")
+
+[node name="StormRod" type="Node3D" parent="."]
+script = ExtResource("4_rod")
+arrival_profile = ExtResource("arrival")
+strike_profile = ExtResource("triangle")
+triangle_radius_meters = 4.5
+crackle_pixel_size = 0.009
+
+[node name="Visual" parent="." index="0"]
+skeleton_data_path = "res://assets/spine/enemies/Enemy_HermitCarb/stormshell/hermit_stormshell_skeleton.tres"
+spine_pixel_size = 0.009
+
+[node name="Sprite3D" parent="Visual" index="0"]
+modulate = Color(0.55, 0.75, 1, 1)
+
+[node name="CollisionShape3D" parent="Direction/HurtBox" index="0"]
+shape = SubResource("HurtShape")
+
+[node name="CollisionShape3D" parent="Direction/ContactHitBox" index="0"]
+shape = SubResource("ContactShape")
+
+[node name="CollisionShape3D" parent="." index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("BodyShape")

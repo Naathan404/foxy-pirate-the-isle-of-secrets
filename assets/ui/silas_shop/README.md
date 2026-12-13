@@ -8,6 +8,5 @@ Các ảnh PNG trong `PNG/` hiện được dùng bởi shop, forge và giao di�
 - `26_small_currency_coin.png`: biểu tượng tiền trong shop và forge.
 - `29_page_corner_ink_ornament.png`: chỉ báo tiếp tục hội thoại.
 - `31_lantern_hanging.png`: đèn trang trí shop.
-- `35_detail_panel_blank_optional.png`: nền hội thoại.
 
 Ảnh mockup và sprite sheet gốc được giữ lại làm tài liệu thiết kế.

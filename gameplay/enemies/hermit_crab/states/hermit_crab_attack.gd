@@ -83,6 +83,7 @@ func _update_idle(delta: float) -> void:
 	enemy.face_direction(direction)
 	_phase = AttackPhase.CHARGE
 	timer = wind_up
+	(enemy as HermitCrab).play_inhale(timer)
 	enemy.play_directional_animation(&"charge", true)
 
 
@@ -117,6 +118,7 @@ func _finish_dash(impact: bool = false, unreachable: bool = false) -> void:
 	enemy._set_horizontal_velocity(Vector3.ZERO)
 	_dash_unreachable = unreachable
 	if impact:
+		(enemy as HermitCrab).play_shell_hit()
 		_phase = AttackPhase.IMPACT
 		timer = (enemy as HermitCrab).dash_impact_duration_seconds
 		enemy.play_directional_animation(&"hit", true)
@@ -128,6 +130,7 @@ func _begin_stun() -> void:
 	_phase = AttackPhase.STUN
 	timer = (enemy as HermitCrab).dash_stun_duration_seconds
 	enemy.play_directional_animation(&"stun", true)
+	(enemy as HermitCrab).on_dash_stun_started()
 
 
 func _finish_recovery() -> void:

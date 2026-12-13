@@ -1,7 +1,10 @@
 extends Node
 ## Shared one-shot voices and scene soundscape.
 
-enum MenuCue { FOCUS, CONFIRM, BACK, ERROR }
+enum MenuCue {
+	FOCUS, CONFIRM, BACK, ERROR, QUEST_COMPLETE, SHOP_OPEN, SHOP_CLOSE,
+	WHEEL_OPEN, WHEEL_CLOSE, WHEEL_TICK, BAG_TAB, BAG_SELECT,
+}
 
 const SOUNDSCAPE := preload("res://core/autoload/scene_soundscape.gd")
 const BOSS_MUSIC := SOUNDSCAPE.BossMusic
@@ -10,12 +13,26 @@ const MENU_SOUNDS: Array[AudioStream] = [
 	preload("res://assets/audio/ui/menu_confirm.wav"),
 	preload("res://assets/audio/ui/menu_back.wav"),
 	preload("res://assets/audio/ui/menu_error.wav"),
+	preload("res://assets/audio/ui/quest_complete.wav"),
+	preload("res://assets/audio/ui/shop_open.wav"),
+	preload("res://assets/audio/ui/shop_close.wav"),
+	preload("res://assets/audio/ui/wheel_open.wav"),
+	preload("res://assets/audio/ui/wheel_close.wav"),
+	preload("res://assets/audio/ui/wheel_tick.wav"),
+	preload("res://assets/audio/ui/bag_tab.wav"),
+	preload("res://assets/audio/ui/bag_select.wav"),
 ]
-const MENU_VOLUME_DB: Array[float] = [-18.0, -13.0, -15.0, -11.0]
+const MENU_VOLUME_DB: Array[float] = [
+	-18.0, -13.0, -15.0, -11.0, -11.0, -13.0, -15.0,
+	-17.0, -19.0, -20.0, -14.0, -19.0,
+]
 const MENU_FOCUS_INTERVAL_MSEC := 85
 const COIN_PICKUP_SOUND := preload("res://assets/audio/foley/coin_pickup.wav")
-const COIN_PICKUP_VOLUME_DB := -10.0
+const COIN_PICKUP_VOLUME_DB := -13.0
 const COIN_PICKUP_INTERVAL_MSEC := 160
+const ITEM_PICKUP_SOUND := preload("res://assets/audio/foley/item_pickup.wav")
+const ITEM_PICKUP_VOLUME_DB := -11.0
+const ITEM_PICKUP_INTERVAL_MSEC := 100
 const DIALOGUE_VOLUME_DB := -15.0
 const PICO_VOLUME_DB := -16.0
 const PICO_INTERVAL_MSEC := 650
@@ -51,6 +68,7 @@ var _next_ui: int = 0
 var _soundscape := SOUNDSCAPE.new()
 var _next_focus_sound_msec: int = 0
 var _next_coin_pickup_msec: int = 0
+var _next_item_pickup_msec: int = 0
 var _speech := AudioStreamPlayer.new()
 var _speech_owner: Node
 var _last_speech_take: AudioStream
@@ -139,6 +157,7 @@ func stop_all_sfx() -> void:
 	_next_spatial = 0
 	_next_ui = 0
 	_next_coin_pickup_msec = 0
+	_next_item_pickup_msec = 0
 	_clear_dialogue_cue()
 
 
@@ -158,6 +177,19 @@ func play_coin_pickup() -> void:
 	# One chest can send a whole group of coins to Foxy in the same physics tick.
 	_next_coin_pickup_msec = now + COIN_PICKUP_INTERVAL_MSEC
 	play_sfx(COIN_PICKUP_SOUND, COIN_PICKUP_VOLUME_DB, randf_range(0.96, 1.06))
+
+
+func play_item_pickup() -> void:
+	var now := Time.get_ticks_msec()
+	if get_tree().paused or now < _next_item_pickup_msec:
+		return
+	# Several material drops can reach Foxy together. Keep the cue from stacking.
+	_next_item_pickup_msec = now + ITEM_PICKUP_INTERVAL_MSEC
+	play_sfx(ITEM_PICKUP_SOUND, ITEM_PICKUP_VOLUME_DB, randf_range(0.96, 1.04))
+
+
+func play_bag_selection() -> void:
+	play_menu_cue(MenuCue.BAG_SELECT)
 
 
 func bind_menu_focus(button: BaseButton) -> void:

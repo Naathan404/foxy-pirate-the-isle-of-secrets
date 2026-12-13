@@ -27,6 +27,10 @@ env:
   WINDOWS_PRESET: Windows Desktop
   WINDOWS_DIR: build/windows
   WINDOWS_EXECUTABLE: foxy_pirate_tios.exe
+  MACOS_PRESET: macOS
+  MACOS_DIR: build/macos
+  # A zip holding the .app; zipping keeps the executable bit that a Windows host would lose.
+  MACOS_ARCHIVE: foxy_pirate_tios_macos.zip
   # Set to "false" to skip the html5 channel.
   BUILD_WEB: "true"
   WEB_PRESET: Web
@@ -171,12 +175,18 @@ jobs:
           require_file "$WINDOWS_DIR/$WINDOWS_EXECUTABLE"
           ls -la "$WINDOWS_DIR"
 
+          # Universal (Intel and Apple Silicon), ad-hoc signed by Godot; not notarized.
+          mkdir -p "$MACOS_DIR"
+          run_godot 600s --export-release "$MACOS_PRESET" "$MACOS_DIR/$MACOS_ARCHIVE"
+          require_file "$MACOS_DIR/$MACOS_ARCHIVE"
+          ls -la "$MACOS_DIR"
+
           if [[ "$BUILD_WEB" != "true" ]]; then
             echo "Web build is disabled (BUILD_WEB=$BUILD_WEB)."
             exit 0
           fi
           # The Web build uses smaller texture imports so index.pck fits the
-          # itch.io per-file limit; the Windows export above keeps the originals.
+          # itch.io per-file limit; the desktop exports above keep the originals.
           python tools/web/prepare_web_textures.py .
           # Use the patched template instead of the stock one (see the web-template job).
           # Absolute path in Windows form: godot.exe cannot read the MSYS /d/a/... form.
@@ -209,6 +219,13 @@ jobs:
         with:
           name: windows-build
           path: ${{ env.WINDOWS_DIR }}
+          if-no-files-found: error
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-build
+          path: ${{ env.MACOS_DIR }}
           if-no-files-found: error
           retention-days: 14
 
@@ -272,6 +289,9 @@ jobs:
           fi
           butler -V
           butler push builds/windows-build "$ITCH_GAME:windows" --userversion "$BUILD_VERSION"
+          # butler unpacks the zip and keeps the file permissions stored in it.
+          butler push "builds/macos-build/$MACOS_ARCHIVE" "$ITCH_GAME:mac" \
+            --userversion "$BUILD_VERSION"
           if [[ "$BUILD_WEB" == "true" ]]; then
             butler push builds/web-build "$ITCH_GAME:html5" --userversion "$BUILD_VERSION"
           fi

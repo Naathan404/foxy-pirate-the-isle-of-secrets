@@ -14,6 +14,10 @@
 [ext_resource type="Texture2D" uid="uid://db7rxrlwbqqmb" path="res://assets/ui/HUD_Fox/Inventory/Potion_Loadout_Equip.png" id="12_loadout_slot"]
 [ext_resource type="Texture2D" uid="uid://d11vihjtu2o3o" path="res://assets/ui/HUD_Fox/Inventory/Items_Stat.png" id="13_panel"]
 [ext_resource type="Material" path="res://gameplay/inventory/menu/icon_glow_material.tres" id="14_glow"]
+[ext_resource type="PackedScene" path="res://gameplay/inventory/menu/discard_dialog.tscn" id="discard_dialog"]
+[ext_resource type="PackedScene" path="res://gameplay/inventory/menu/item_action_menu.tscn" id="action_menu"]
+[ext_resource type="FontVariation" path="res://dialog/ui/dialogue_body_font.tres" id="body_font"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/mouse_right.svg" id="mouse_right"]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/items/potions/Healing_Potion.png" id="health_limit"]
 [ext_resource type="Texture2D" path="res://assets/sprites/items/potions/Stamina_Potion.png" id="stamina_limit"]
@@ -641,3 +645,28 @@ theme_override_font_sizes/font_size = 22
 text = "0/3"
 horizontal_alignment = 1
 text_overrun_behavior = 3
+
+[node name="MenuHint" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1104.0
+offset_top = 656.0
+offset_right = 1104.0
+offset_bottom = 696.0
+grow_horizontal = 0
+mouse_filter = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("body_font")
+theme_override_font_sizes/font_size = 18
+theme_override_constants/icon_max_width = 30
+icon = ExtResource("mouse_right")
+
+[node name="ActionMenu" parent="." instance=ExtResource("action_menu")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="DiscardDialog" parent="." instance=ExtResource("discard_dialog")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1

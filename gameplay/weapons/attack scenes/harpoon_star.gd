@@ -396,6 +396,9 @@ func _advance_along_leg(leg: int, share: float) -> void:
 	var from := _route[leg]
 	var to := _route[leg + 1]
 	var before := _body.global_position
+	var player := _body as Player
+	if player != null and is_instance_valid(player.visual):
+		player.visual.turn_attack_to((to - from).slide(Vector3.UP))
 	_move_body(from.lerp(to, share))
 	_since_ghost += before.distance_to(_body.global_position)
 	if _since_ghost >= afterimage_spacing:
@@ -517,7 +520,7 @@ func _cut_feedback(target: Node3D, direction: Vector3) -> void:
 	var at := _hit_point(target)
 	_vfx.slash_mark(at, direction)
 	_vfx.show_combo(_combo, false)
-	_kick_sprite(target, direction, 0.55)
+	_kick_sprite(target, direction, 0.55, cut_target_freeze_seconds)
 	get_node("/root/HitstopController").request_local(null, target, cut_target_freeze_seconds)
 	var pitch := minf(COMBO_PITCH_MAX, 1.0 + COMBO_PITCH_STEP * _combo)
 	_play_sound(HIT_SOUND, at, -11.0, pitch)
@@ -532,22 +535,24 @@ func _cut_feedback(target: Node3D, direction: Vector3) -> void:
 
 func _hit_point(target: Node3D) -> Vector3:
 	var enemy := target as EnemyBase
-	if enemy != null and is_instance_valid(enemy.visual.sprite):
-		var sprite: Sprite3D = enemy.visual.sprite
-		return sprite.global_transform * sprite.get_aabb().get_center()
+	if enemy != null and is_instance_valid(enemy.visual):
+		return enemy.visual.get_center_position()
 	return target.global_position + Vector3.UP * 0.8
 
 
-func _kick_sprite(target: Node3D, direction: Vector3, power: float) -> void:
+func _kick_sprite(target: Node3D, direction: Vector3, power: float, hold_seconds: float) -> void:
 	var enemy := target as EnemyBase
-	if enemy == null or not is_instance_valid(enemy.visual.sprite):
+	if enemy == null or not is_instance_valid(enemy.visual):
 		return
-	var feedback := enemy.visual.sprite.get_node_or_null("DaggerFeedback")
+	var art: Node3D = enemy.visual.get_art_node()
+	if not is_instance_valid(art):
+		return
+	var feedback := art.get_node_or_null("DaggerFeedback")
 	if feedback == null:
 		feedback = SPRITE_FEEDBACK.new()
 		feedback.name = "DaggerFeedback"
-		enemy.visual.sprite.add_child(feedback)
-	feedback.kick(direction, 0.12 * power, true, power)
+		art.add_child(feedback)
+	feedback.kick(direction, 0.12 * power, true, power, hold_seconds)
 
 
 func _hurtboxes_in(shape: Shape3D, at: Transform3D) -> Array[HurtBox]:
@@ -620,7 +625,7 @@ func _hit_feedback(target: Node3D, direction: Vector3, power: float) -> void:
 		return
 	_combo += 1
 	var at := _hit_point(target)
-	_kick_sprite(target, direction, power)
+	_kick_sprite(target, direction, power, 0.09)
 	_vfx.slash_mark(at, direction, power)
 	var impact := PIERCE_HIT_VFX.instantiate() as Node3D
 	get_parent().add_child(impact)
@@ -654,8 +659,17 @@ func _spawn_afterimage() -> void:
 	ghost.modulate = GHOST_COLOR
 	ghost.no_depth_test = true
 	ghost.top_level = true
+	ghost.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	get_parent().add_child(ghost)
 	ghost.global_transform = source.global_transform
+	_fade_ghost(ghost)
+	var lance: Sprite3D = player.visual.create_weapon_ghost(GHOST_COLOR)
+	if lance != null:
+		get_parent().add_child(lance)
+		_fade_ghost(lance)
+
+
+func _fade_ghost(ghost: Sprite3D) -> void:
 	var fade := ghost.create_tween()
 	fade.tween_property(ghost, "modulate:a", 0.0, GHOST_FADE_SECONDS)
 	fade.tween_callback(ghost.queue_free)

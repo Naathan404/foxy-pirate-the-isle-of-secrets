@@ -62,3 +62,5 @@ enum Kind {
 @export_range(0.4, 4.0, 0.05, "suffix:s") var thunder_first_telegraph: float = 1.25
 ## Warning of every following ring; it starts filling as the ring inside it strikes.
 @export_range(0.3, 3.0, 0.05, "suffix:s") var thunder_step_telegraph: float = 0.9
+## After the outermost ring the lightning runs back inwards, so Foxy has to step out again.
+@export var thunder_return_pass: bool = false

@@ -2,6 +2,19 @@ extends WeaponAttack
 
 const SPRITE_FEEDBACK: Script = preload("res://gameplay/weapons/dagger_sprite_feedback.gd")
 
+const IMPACT_VFX: Script = preload("res://gameplay/weapons/dagger_impact_vfx.gd")
+const THROW_SOUND := preload("res://assets/audio/combat/dagger_skill.wav")
+const CATCH_SOUND := preload("res://assets/audio/combat/dagger_catch.wav")
+const TARGET_HIT_SOUND := preload("res://assets/audio/combat/dagger_throw_hit.wav")
+const SPATIAL_IMPACT_SOUND := preload("res://assets/audio/combat/dagger_finisher_hit.wav")
+const CATCH_VOLUME_DB := -14.0
+const SPATIAL_IMPACT_VOLUME_DB := -5.0
+const HIT_SOUND_INTERVAL_MSEC := 75
+const RETURN_SPIN_PITCH := 1.16
+const HIT_HOLD_SECONDS := 0.07
+const CATCH_SHAKE_PIXELS := 3.5
+const CATCH_SHAKE_SECONDS := 0.1
+
 # Dao boomerang: bay thẳng khi ném, hết tầm hoặc gặp tường thì quay về người ném
 
 # Tốc độ bay đi và bay về
@@ -13,11 +26,16 @@ const SPRITE_FEEDBACK: Script = preload("res://gameplay/weapons/dagger_sprite_fe
 @export var catch_distance: float = 0.5
 @export var height_offset: float = 0.9
 
+@export_group("Blade Visual")
+@export_range(0.0, 12.0, 0.1) var spin_turns_per_second: float = 3.6
+
 @export_group("Game Feel")
 @export_range(0.0, 0.3, 0.01) var launch_recoil: float = 0.14
 @export_range(0.0, 0.3, 0.01) var enemy_recoil: float = 0.18
 @export_range(0.0, 0.05, 0.001) var launch_hitstop: float = 0.022
 @export_range(0.0, 6.0, 0.1) var launch_shake: float = 1.8
+@export_range(-40.0, 0.0, 1.0) var throw_volume_db: float = -8.0
+@export_range(-40.0, 0.0, 1.0) var hit_volume_db: float = -8.0
 
 @export_group("Fire Trail")
 ## Lửa cam khi dao bay đi, đổi sang lửa xanh khi dao quay về (cùng màu với ThrowVFX).
@@ -41,10 +59,14 @@ var thrower: Node3D
 # Thời gian đã bay
 var age: float = 0.0
 var _fire_trail: ProjectileFireTrail
+var _spin_angle: float = 0.0
+var _next_hit_sound_msec: int = 0
 
 @onready var hit_area: HitBox = $HitBox
 @onready var _vfx: Node3D = $ThrowVFX
-@onready var _blade: AnimatedSprite3D = $AnimatedSprite3D
+@onready var _blade: Sprite3D = $Blade
+@onready var _spin_audio: AudioStreamPlayer3D = $SpinAudio
+@onready var _audio := get_node("/root/AudioManager")
 
 
 # windup
@@ -53,6 +75,19 @@ func _ready() -> void:
 	hit_area.hit_confirmed.connect(_on_hit_confirmed)
 	hit_area.damage_prepared.connect(_on_damage_prepared)
 	hit_area.body_entered.connect(_on_body_entered)
+
+
+func _process(delta: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	_spin_angle = fposmod(_spin_angle + TAU * spin_turns_per_second * delta, TAU)
+	var blade_scale := _blade.global_basis.get_scale()
+	_blade.global_basis = (
+		camera.global_basis.orthonormalized()
+		* Basis(Vector3.BACK, _spin_angle)
+		* Basis.from_scale(blade_scale)
+	)
 
 
 func validate() -> bool:
@@ -89,6 +124,7 @@ func activate() -> void:
 	_vfx.start(_blade)
 	_switch_fire_trail(outbound_trail_scene)
 	_play_launch_feedback()
+	_spin_audio.play()
 	set_physics_process(true)
 
 
@@ -107,6 +143,7 @@ func _physics_process(delta: float) -> void:
 	age += delta
 	# Dọn dao nếu foxy dead hoặc dao tồn tại quá lâu
 	if not is_instance_valid(thrower) or age >= lifetime:
+		_spin_audio.stop()
 		_vfx.finish()
 		_switch_fire_trail(null)
 		queue_free()
@@ -114,9 +151,15 @@ func _physics_process(delta: float) -> void:
 
 	if returning:
 		var target = thrower.global_position + Vector3.UP * height_offset
+		var heading: Vector3 = target - global_position
 		global_position = global_position.move_toward(target, return_speed * delta)
 		if global_position.distance_to(target) <= catch_distance:
+			_spin_audio.stop()
+			_audio.play_sfx(CATCH_SOUND, CATCH_VOLUME_DB)
 			_vfx.finish(true)
+			get_node("/root/ScreenShakeController").request(
+				CATCH_SHAKE_PIXELS, CATCH_SHAKE_SECONDS, heading
+			)
 			_switch_fire_trail(null)
 			queue_free()
 			return
@@ -133,6 +176,7 @@ func _physics_process(delta: float) -> void:
 		if not hit.is_empty():
 			global_position = hit.position
 			_vfx.impact(global_position)
+			_play_spatial_impact(global_position)
 			_begin_return()
 			return
 		global_position = destination
@@ -152,6 +196,7 @@ func _begin_return() -> void:
 	if returning:
 		return
 	returning = true
+	_spin_audio.pitch_scale = RETURN_SPIN_PITCH
 	_vfx.turn()
 	_switch_fire_trail(return_trail_scene)
 	_begin_damage_pass()
@@ -178,25 +223,58 @@ func _on_hit_confirmed(damage: DamageContext, target: Node, applied_hp: float) -
 			is_instance_valid(target)
 			and target is EnemyBase
 			and is_instance_valid(target.visual)
-			and is_instance_valid(target.visual.sprite)
 		):
-			var sprite: Sprite3D = target.visual.sprite
-			var center := sprite.global_transform * sprite.get_aabb().get_center()
+			var center: Vector3 = target.visual.get_center_position()
 			at = center + (at - center).limit_length(0.25)
-			_sprite_feedback(sprite).kick(
-				direction, enemy_recoil * impact_scale, true, impact_scale
+			_sprite_feedback(target.visual.get_art_node()).kick(
+				direction, enemy_recoil * impact_scale, true, impact_scale, HIT_HOLD_SECONDS
 			)
 		_vfx.impact(at, direction, impact_scale)
+		_spawn_impact(at, direction, target, impact_scale)
+		if (
+			is_instance_valid(target)
+			and (not target is DestructibleProp or target.is_in_group(&"training_dummy"))
+		):
+			_play_target_hit(impact_scale)
+		else:
+			_play_spatial_impact(at, impact_scale)
+
+
+func _play_target_hit(impact_scale: float) -> void:
+	var now := Time.get_ticks_msec()
+	if now < _next_hit_sound_msec:
+		return
+	# Nearby enemies can all be hit in one pass. Play one cue for the cluster.
+	_next_hit_sound_msec = now + HIT_SOUND_INTERVAL_MSEC
+	# Keep the player's hit confirmation clear at the far end of the throw.
+	var level := hit_volume_db + linear_to_db(impact_scale)
+	_audio.play_sfx(TARGET_HIT_SOUND, level, randf_range(0.96, 1.035))
+
+
+func _play_spatial_impact(at: Vector3, impact_scale: float = 1.0) -> void:
+	var level := SPATIAL_IMPACT_VOLUME_DB + linear_to_db(impact_scale)
+	_audio.play_sfx_3d(SPATIAL_IMPACT_SOUND, at, level, randf_range(0.96, 1.035))
+
+
+func _spawn_impact(at: Vector3, direction: Vector3, target: Node, impact_scale: float) -> void:
+	var killed := is_instance_valid(target) and target is EnemyBase and (target as EnemyBase).dead
+	var color: Color = _vfx.return_color if returning else _vfx.outbound_color
+	var impact: Node3D = IMPACT_VFX.new()
+	impact.setup(
+		at, direction, color, false, killed, impact_scale, global_position.y - height_offset
+	)
+	get_parent().add_child(impact)
 
 
 func _play_launch_feedback() -> void:
+	_audio.play_sfx(THROW_SOUND, throw_volume_db)
 	if context.actor is Player and is_instance_valid(context.actor.visual.sprite):
 		_sprite_feedback(context.actor.visual.sprite).kick(-flight_direction, launch_recoil)
 	get_node("/root/HitstopController").request(launch_hitstop)
 	get_node("/root/ScreenShakeController").request(launch_shake, 0.1)
 
 
-func _sprite_feedback(sprite: Sprite3D) -> Node:
+func _sprite_feedback(sprite: Node3D) -> Node:
 	var feedback := sprite.get_node_or_null("DaggerFeedback")
 	if feedback == null:
 		feedback = SPRITE_FEEDBACK.new()

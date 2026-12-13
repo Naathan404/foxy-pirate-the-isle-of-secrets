@@ -15,8 +15,10 @@
 [ext_resource type="PackedScene" path="res://world/gimmick/raid/ground_burst_effect.tscn" id="nburst"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/raid_chest_healing.tscn" id="nchest"]
 [ext_resource type="PackedScene" uid="uid://rp5mbciko3vn" path="res://gameplay/enemies/barrel/barrel.tscn" id="new_b"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/barrel/volatile_barrel.tscn" id="enemy_volatile_barrel"]
 [ext_resource type="PackedScene" uid="uid://b0cb0x0phm3f4" path="res://gameplay/enemies/crab/crab.tscn" id="new_c"]
 [ext_resource type="PackedScene" uid="uid://dxap5702u8brd" path="res://gameplay/enemies/hermit_crab/hermit_crab.tscn" id="new_h"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/hermit_crab/stormshell_hermit.tscn" id="enemy_stormshell"]
 [ext_resource type="PackedScene" uid="uid://dt27usr75pcn4" path="res://gameplay/enemies/hermit_crab/elite_hermit_crab.tscn" id="new_H"]
 [ext_resource type="PackedScene" uid="uid://cc1ru3vys4du" path="res://gameplay/enemies/coral_skeleton/coral_skeleton.tscn" id="new_s"]
 [ext_resource type="PackedScene" uid="uid://bjql7gq54456c" path="res://world/gimmick/raid/raid_boulder_gate.tscn" id="ngate"]
@@ -193,16 +195,28 @@ delay_seconds = 0.3
 
 [sub_resource type="Resource" id="Siege_0_2"]
 script = ExtResource("ns")
-scene = ExtResource("new_h")
+scene = ExtResource("enemy_stormshell")
 anchor = 1
 offset_meters = Vector2(-4, -9.5)
 delay_seconds = 0.6
+
+[sub_resource type="Resource" id="Siege_0_Extra1"]
+script = ExtResource("ns")
+scene = ExtResource("new_c")
+offset_meters = Vector2(-6, 0)
+delay_seconds = 0.55
+
+[sub_resource type="Resource" id="Siege_0_Extra2"]
+script = ExtResource("ns")
+scene = ExtResource("new_c")
+offset_meters = Vector2(5, 5)
+delay_seconds = 0.7
 
 [sub_resource type="Resource" id="Siege_0"]
 script = ExtResource("nw")
 intent = "North landing: a raft runs ashore on the north beach; two crabs and a hermit crab pour off it. Meet them on the drag trail before they reach the stockade."
 lead_in_seconds = 2.4
-spawns = Array[ExtResource("ns")]([SubResource("Siege_0_0"), SubResource("Siege_0_1"), SubResource("Siege_0_2")])
+spawns = Array[ExtResource("ns")]([SubResource("Siege_0_0"), SubResource("Siege_0_1"), SubResource("Siege_0_2"), SubResource("Siege_0_Extra1"), SubResource("Siege_0_Extra2")])
 enemies_left_to_start = 1
 
 [sub_resource type="Resource" id="Siege_1_0"]
@@ -225,16 +239,36 @@ anchor = 1
 offset_meters = Vector2(9.5, 10)
 delay_seconds = 0.6
 
+[sub_resource type="Resource" id="Siege_1_Extra1"]
+script = ExtResource("ns")
+scene = ExtResource("new_c")
+offset_meters = Vector2(-6, 0)
+delay_seconds = 0.55
+
+[sub_resource type="Resource" id="Siege_1_Extra2"]
+script = ExtResource("ns")
+scene = ExtResource("new_c")
+offset_meters = Vector2(5, 5)
+delay_seconds = 0.7
+
+[sub_resource type="Resource" id="Siege_1_Volatile"]
+script = ExtResource("ns")
+scene = ExtResource("enemy_volatile_barrel")
+anchor = 1
+offset_meters = Vector2(6.5, 8.5)
+delay_seconds = 0.9
+
 [sub_resource type="Resource" id="Siege_1"]
 script = ExtResource("nw")
 intent = "South-east landing: a gunner digs in on the beach behind two skeletons. Use the stockade crates against its shots, then push down the trail."
 lead_in_seconds = 2.4
-spawns = Array[ExtResource("ns")]([SubResource("Siege_1_0"), SubResource("Siege_1_1"), SubResource("Siege_1_2")])
-enemies_left_to_start = 1
+spawns = Array[ExtResource("ns")]([SubResource("Siege_1_0"), SubResource("Siege_1_1"), SubResource("Siege_1_2"), SubResource("Siege_1_Extra1"), SubResource("Siege_1_Extra2"), SubResource("Siege_1_Volatile")])
+enemies_left_to_start = 2
 
 [sub_resource type="Resource" id="Siege_2_0"]
 script = ExtResource("ns")
 scene = ExtResource("new_H")
+is_elite = true
 anchor = 1
 offset_meters = Vector2(-9.5, -6)
 
@@ -428,10 +462,11 @@ ground_shadow = true
 [node name="Stage" type="Node3D" parent="Siege" index="0" unique_id=163644247 node_paths=PackedStringArray("activation_area", "spawner")]
 script = ExtResource("nst")
 stage_id = &"coral_valley_room_25_siege_cleared"
+intense_music = true
 activation_area = NodePath("EntryArea")
 spawner = NodePath("../Spawner")
 waves = Array[ExtResource("nw")]([SubResource("Siege_0"), SubResource("Siege_1"), SubResource("Siege_2")])
-wave_pause_seconds = 0.6
+wave_pause_seconds = 0.5
 
 [node name="EntryArea" type="Area3D" parent="Siege/Stage" index="0" unique_id=1782743814]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
@@ -445,7 +480,7 @@ shape = SubResource("SiegeArea")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
 script = ExtResource("nsp")
 spawn_extents_meters = Vector2(22, 24)
-telegraph_seconds = 0.85
+telegraph_seconds = 0.7
 wake_sleeping_enemies = true
 spawn_effect_scene = ExtResource("nburst")
 spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")

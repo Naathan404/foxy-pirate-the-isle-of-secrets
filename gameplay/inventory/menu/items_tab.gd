@@ -6,6 +6,7 @@ extends Control
 enum Filter { ALL, CONSUMABLE, AMMUNITION, MATERIAL, QUEST }
 
 const TEXT := preload("res://ui/localization/game_text.gd")
+const DISCARD_RULES := preload("res://gameplay/inventory/discard_rules.gd")
 const SLOT_SCENE: PackedScene = preload("res://gameplay/inventory/inventory_slot_ui.tscn")
 const PLACEHOLDER_SCENE: PackedScene = preload("res://gameplay/inventory/menu/catalog_slot.tscn")
 const GRID_COLUMNS := 5
@@ -18,9 +19,13 @@ const POTION_LIMIT_COUNT_WIDTH := 62.0
 const POTION_LIMIT_FONT_SIZE := 22
 const POTION_LIMIT_MIN_FONT_SIZE := 12
 const POTION_KIND_NAMES := {
-	Potion.Kind.HEALTH: "health",
-	Potion.Kind.STAMINA: "stamina",
-	Potion.Kind.DUAL_ESSENCE: "dual essence",
+	Potion.Kind.HEALTH: "POTION_KIND_HP",
+	Potion.Kind.STAMINA: "POTION_KIND_SP",
+	Potion.Kind.DUAL_ESSENCE: "POTION_KIND_DUAL",
+	Potion.Kind.IRONSKIN: "POTION_KIND_IRONSKIN",
+	Potion.Kind.HASTE: "POTION_KIND_HASTE",
+	Potion.Kind.FRUGALITY: "POTION_KIND_FRUGALITY",
+	Potion.Kind.REJUVENATION: "POTION_KIND_REJUVENATION",
 }
 const EMPTY_FILTER_MESSAGES := {
 	Filter.ALL: "INVENTORY_EMPTY_ALL",
@@ -49,7 +54,10 @@ var _ammo_ids: Dictionary[String, bool] = {}
 var _placeholders: Array[InventoryCatalogSlot] = []
 var _info_tween: Tween
 var _dirty: bool = true
+var _discard_index: int = -1
+var _discard_item: BaseItem
 
+@onready var _audio := get_node("/root/AudioManager")
 @onready var _grid: GridContainer = %Grid
 @onready var _empty_label: Label = %EmptyLabel
 @onready var _counter_label: Label = %CounterLabel
@@ -64,6 +72,9 @@ var _dirty: bool = true
 @onready var _main_button: Button = %MainButton
 @onready var _secondary_button: Button = %SecondaryButton
 @onready var _action_hint: Label = %ActionHint
+@onready var _action_menu: InventoryItemActionMenu = %ActionMenu
+@onready var _menu_hint: Button = %MenuHint
+@onready var _discard_dialog: InventoryDiscardDialog = %DiscardDialog
 @onready var _main_loadout: Button = %MainLoadout
 @onready var _main_loadout_icon: TextureRect = %MainLoadoutIcon
 @onready var _main_loadout_count: Label = %MainLoadoutCount
@@ -99,6 +110,11 @@ func _ready() -> void:
 	_secondary_button.pressed.connect(_on_secondary_button_pressed)
 	_main_loadout.pressed.connect(_select_loadout_potion.bind(true))
 	_secondary_loadout.pressed.connect(_select_loadout_potion.bind(false))
+	_action_menu.favorite_chosen.connect(_on_favorite_chosen)
+	_action_menu.discard_chosen.connect(_ask_discard)
+	_action_menu.cancelled.connect(focus_default)
+	_discard_dialog.confirmed.connect(_on_discard_confirmed)
+	_discard_dialog.cancelled.connect(focus_default)
 	visibility_changed.connect(_on_visibility_changed)
 	for button: Button in [_main_button, _secondary_button]:
 		InventoryHoverFeedback.attach(button)
@@ -110,6 +126,7 @@ func _ready() -> void:
 
 
 func _refresh_binding_captions() -> void:
+	_menu_hint.text = TEXT.text("ITEM_MENU_HINT")
 	_main_caption.text = (
 		TEXT.text("GAME_TEXT_0479") % InventoryMenuFormat.action_key(potion_action)
 	)
@@ -142,6 +159,7 @@ func setup(bag: Inventory, potions: PotionComponent, weapon_controller: WeaponCo
 		_grid.add_child(slot_ui)
 		slot_ui.clicked.connect(_on_slot_clicked.bind(index))
 		slot_ui.item_dropped.connect(_on_item_dropped)
+		slot_ui.menu_requested.connect(_on_menu_requested.bind(index))
 		slot_uis.append(slot_ui)
 
 	inventory.changed.connect(_request_refresh)
@@ -170,6 +188,7 @@ func refresh() -> void:
 		_apply_assignment_tag(slot_uis[index], slot)
 		if shown:
 			visible_count += 1
+	_order_favorite_slots()
 	_update_placeholders(visible_count)
 	_empty_label.visible = visible_count == 0
 	_empty_label.text = TEXT.text(EMPTY_FILTER_MESSAGES[_filter])
@@ -181,6 +200,18 @@ func refresh() -> void:
 	_counter_label.text = "%d/%d" % [used, inventory.slots.size()]
 	_refresh_details()
 	_refresh_loadout()
+
+
+## Reorder the view only: slot indices still address the real bag for selection and dragging.
+func _order_favorite_slots() -> void:
+	var insert_at := 0
+	for favorite: bool in [true, false]:
+		for index in range(slot_uis.size()):
+			var slot := inventory.slots[index]
+			var locked := not slot.is_empty() and inventory.is_favorite("item:" + slot.item.item_id)
+			if locked == favorite:
+				_grid.move_child(slot_uis[index], insert_at)
+				insert_at += 1
 
 
 ## Always visible, independently of the selected item or active bag filter.
@@ -244,6 +275,8 @@ func focus_default() -> void:
 
 ## Called whenever the menu hides this page or closes, so an in-flight drag cannot land later.
 func cancel_drag() -> void:
+	_action_menu.dismiss()
+	_discard_dialog.dismiss()
 	var viewport := get_viewport()
 	if viewport == null or not viewport.gui_is_dragging():
 		return
@@ -365,6 +398,7 @@ func _apply_assignment_tag(slot_ui: InventorySlotUI, slot: InventorySlot) -> voi
 func _on_slot_clicked(index: int) -> void:
 	if not _is_selectable(index):
 		return
+	_audio.play_bag_selection()
 	var changed := index != selected_slot_index
 	selected_slot_index = index
 	_update_slot_selection()
@@ -376,6 +410,7 @@ func _on_slot_clicked(index: int) -> void:
 func _on_item_dropped(from_index: int, to_index: int) -> void:
 	# Indices come from the slot UIs themselves, so filtered views still address real slots.
 	if inventory.move_item(from_index, to_index):
+		_audio.play_bag_selection()
 		selected_slot_index = to_index
 		refresh()
 		slot_uis[to_index].play_drop_feedback()
@@ -437,8 +472,45 @@ func _refresh_details() -> void:
 		_action_hint.text = TEXT.text("GAME_TEXT_0569")
 
 
+func _on_menu_requested(at_global: Vector2, index: int) -> void:
+	if not _is_selectable(index):
+		return
+	_on_slot_clicked(index)
+	var item := inventory.get_slot(index).item
+	_action_menu.open(
+		at_global,
+		inventory.is_favorite("item:" + item.item_id),
+		DISCARD_RULES.is_discardable(item)
+	)
+
+
+func _on_favorite_chosen() -> void:
+	var slot := inventory.get_slot(selected_slot_index)
+	if slot != null and not slot.is_empty():
+		inventory.toggle_favorite("item:" + slot.item.item_id)
+	focus_default()
+
+
+func _ask_discard() -> void:
+	if not DISCARD_RULES.can_discard(inventory, selected_slot_index):
+		return
+	var slot := inventory.get_slot(selected_slot_index)
+	_discard_index = selected_slot_index
+	_discard_item = slot.item
+	_discard_dialog.open(slot.item, slot.quantity)
+
+
+func _on_discard_confirmed(quantity: int) -> void:
+	var slot := inventory.get_slot(_discard_index)
+	if DISCARD_RULES.can_discard(inventory, _discard_index) and slot.item == _discard_item:
+		inventory.remove_from_slot(_discard_index, quantity)
+	focus_default()
+
+
 func _show_potion_details(potion: Potion) -> void:
-	var kind_name: String = POTION_KIND_NAMES.get(potion.potion_kind, "")
+	if is_instance_valid(potion_component):
+		_description.text = PotionText.description(potion, potion_component.recovery_multiplier)
+	var kind_name := TEXT.text(POTION_KIND_NAMES.get(potion.potion_kind, ""))
 	# Small and large bottles share one carrying limit per kind.
 	_carry_info.text = (
 		TEXT.text("GAME_TEXT_0194")
@@ -448,6 +520,9 @@ func _show_potion_details(potion: Potion) -> void:
 			kind_name,
 		]
 	)
+	if potion is BuffPotion:
+		_show_buff_details(potion as BuffPotion)
+		return
 	_main_button.show()
 	_secondary_button.show()
 	if not is_instance_valid(potion_component):
@@ -494,6 +569,19 @@ func _on_main_button_pressed() -> void:
 	var potion := _selected_potion()
 	if potion == null or not is_instance_valid(potion_component):
 		return
+	if potion is BuffPotion:
+		var used := potion_component.use_inventory_potion(potion as BuffPotion)
+		refresh()
+		_action_hint.text = (
+			TEXT.text("BUFF_USED") % TEXT.text(potion.display_name)
+			if used
+			else (TEXT.text("BUFF_WEAKER"))
+		)
+		if used:
+			InventoryMenuFx.pop(_big_icon, InventoryMenuFx.ICON_POP_FROM_SCALE)
+		else:
+			InventoryMenuFx.shake(_main_button)
+		return
 	var before := _loadout_state()
 	var applied := (
 		potion_component.unequip_potion()
@@ -516,14 +604,30 @@ func _on_secondary_button_pressed() -> void:
 	_show_action_result(applied, _secondary_button, before)
 
 
+func _show_buff_details(potion: BuffPotion) -> void:
+	_description.text = PotionText.buff_effect(potion)
+	_main_button.show()
+	_secondary_button.hide()
+	_main_button.text = TEXT.text("BUFF_USE")
+	_main_button.tooltip_text = (
+		TEXT.text("BUFF_INVENTORY_ONLY") + "\n" + (TEXT.text("BUFF_REFRESH_RULE"))
+	)
+	var usable := is_instance_valid(potion_component) and potion_component.buffs.can_apply(potion)
+	_main_button.disabled = not usable
+	_action_hint.text = TEXT.text("BUFF_REFRESH_HINT" if usable else "BUFF_WEAKER")
+
+
 func _show_action_result(applied: bool, source: Button, before: Array[Potion]) -> void:
 	refresh()
 	if not applied:
+		_audio.play_menu_cue(_audio.MenuCue.ERROR)
 		_action_hint.text = TEXT.text("GAME_TEXT_0825")
 		InventoryMenuFx.shake(source)
 		return
 	_action_hint.text = _loadout_summary()
 	var after := _loadout_state()
+	if after.count(null) > before.count(null):
+		_audio.play_bag_selection()
 	_celebrate_loadout(_main_loadout, _main_loadout_icon, before[0] != after[0])
 	_celebrate_loadout(_secondary_loadout, _secondary_loadout_icon, before[1] != after[1])
 

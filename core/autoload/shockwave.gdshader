@@ -13,6 +13,7 @@ uniform float aspect = 1.777;
 uniform float max_radius = 1.3;
 uniform float band_width = 0.065;
 uniform float local_wave = 0.0;
+uniform float chroma = 0.0;
 uniform float light_strength = 0.26;
 uniform vec4 tint : source_color = vec4(0.34, 1.0, 0.8, 1.0);
 void fragment() {
@@ -27,6 +28,9 @@ void fragment() {
 	vec2 offset = dir / vec2(aspect, 1.0) * band * strength * fade;
 	vec2 uv = clamp(SCREEN_UV - offset, vec2(SCREEN_EDGE_MARGIN), vec2(1.0 - SCREEN_EDGE_MARGIN));
 	vec3 scene = texture(screen_texture, uv).rgb;
+	vec2 split = offset * chroma;
+	scene.r = texture(screen_texture, uv - split).r;
+	scene.b = texture(screen_texture, uv + split).b;
 	vec3 light = tint.rgb * band * fade * light_strength;
 	COLOR = vec4(scene + light, 1.0);
 }

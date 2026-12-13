@@ -23,6 +23,7 @@ const PROMPT_PULSE_SPEED := 3.0
 @onready var title_label: Label = %Title
 @onready var body_label: Label = %Body
 @onready var hint_label: Label = %Hint
+@onready var _summary_label: Label = %Summary
 @onready var _tags: HBoxContainer = %Tags
 @onready var _stats: GridContainer = %Stats
 @onready var _prompt_row: HBoxContainer = %PromptRow
@@ -49,11 +50,18 @@ func get_crest_rect() -> Rect2:
 
 
 ## Fills the card. Each stat is a dictionary with `icon`, `label` and `value`. An empty body,
-## hint, tag list or stat list is hidden instead of leaving a gap.
+## hint, summary, tag list or stat list is hidden instead of leaving a gap.
 func setup(
-	title: String, body: String, hint: String, tags: PackedStringArray, stats: Array[Dictionary]
+	title: String,
+	body: String,
+	hint: String,
+	tags: PackedStringArray,
+	stats: Array[Dictionary],
+	summary: String = "",
 ) -> void:
 	title_label.text = title
+	_summary_label.text = summary
+	_summary_label.visible = not summary.is_empty()
 	body_label.text = body
 	body_label.visible = not body.is_empty()
 	hint_label.text = hint

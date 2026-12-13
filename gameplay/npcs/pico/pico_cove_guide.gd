@@ -1,11 +1,12 @@
 extends Node
 ## Second half of the New Game prologue, after Wreckwake Shore. In Castaway Cove Pico teaches
-## the campfire, leads Foxy to the broken Tide Pillar and, once it stands again, flies her
-## past the other ruins. In Castaway Grove he teaches gathering. Progress lives in story
-## flags, so it survives scene changes, rests, deaths and saves; each scene plays its part.
+## the campfire, has Foxy repair the Hub waystone, leads Foxy to the broken Tide Pillar and,
+## once it stands again, flies her past the other ruins. In Castaway Grove he teaches gathering.
+## Progress lives in story flags, so it survives scene changes, rests, deaths and saves; each
+## scene plays its part.
 
 enum Place { COVE, GROVE }
-enum Step { IDLE, REST, FOLLOW, GATHER, REPAIR, TOUR }
+enum Step { IDLE, REST, WAYSTONE, FOLLOW, GATHER, REPAIR, TOUR }
 
 const UI := preload("res://gameplay/npcs/pico/pico_tutorial_ui.gd")
 const INTRO_SKIP := preload("res://gameplay/npcs/pico/pico_intro_skip.gd")
@@ -17,6 +18,7 @@ const GATE_SHOWN := &"pico_cove_gate_shown"
 const GROVE_TAUGHT := &"pico_grove_taught"
 ## GameSaveSnapshot grants this flag to saves made before the Tide Pillar needed repair.
 const COMPLETED := &"pico_cove_completed"
+const WAYSTONE_BUILT := &"built.hub_waystone"
 const ARRIVAL_TRIGGER := &"wreck_path"
 const FLIGHT_SECONDS := 2.0
 const GUIDE_FLIGHT_SECONDS := 1.8
@@ -46,6 +48,7 @@ const DEPARTURE_OFFSET := Vector3(10.0, 14.0, -22.0)
 const REMINDER_SECONDS := 25.0
 const OBJECTIVE_TITLES := {
 	Step.REST: "PICO_COVE_GUIDE_001",
+	Step.WAYSTONE: "PICO_WAYSTONE_TITLE",
 	Step.FOLLOW: "PICO_COVE_GUIDE_002",
 	Step.GATHER: "PICO_COVE_GUIDE_003",
 	Step.REPAIR: "PICO_COVE_GUIDE_004",
@@ -65,12 +68,12 @@ const TOUR_LINES := {
 	&"built.forge": "PICO_COVE_GUIDE_013",
 	&"built.fire_pillar": "PICO_COVE_GUIDE_014",
 	&"built.grass_pillar": "PICO_COVE_GUIDE_015",
-	&"built.hub_waystone": "PICO_COVE_GUIDE_016",
 	&"built.wind_pillar": "PICO_COVE_GUIDE_017",
 }
 const REPAIR_INSTRUCTION := "PICO_COVE_GUIDE_018"
 const REMINDERS := {
 	Step.REST: "PICO_COVE_GUIDE_019",
+	Step.WAYSTONE: "PICO_WAYSTONE_REMINDER",
 	Step.FOLLOW: "PICO_COVE_GUIDE_020",
 	Step.GATHER: "PICO_COVE_GUIDE_021",
 	Step.REPAIR: "PICO_COVE_GUIDE_022",
@@ -90,6 +93,13 @@ const REMINDERS := {
 @export var campfire_stops: Array[Marker3D] = []
 ## Arrow over the campfire, kept only while the rest lesson is open. Empty in the Grove.
 @export var campfire_beacon: CampfireBeacon
+## The Hub waystone, repaired right after the first rest with gold Pico throws to Foxy.
+## Empty in the Grove.
+@export var hub_waystone: BuildingSite
+## Pico's hops from the campfire to the waystone; the last one is beside it.
+@export var waystone_stops: Array[Marker3D] = []
+## The Grove's exit to the Cove, pointed at once Foxy holds the materials. Empty in the Cove.
+@export var way_back: Node3D
 ## Pico's stops from the plaza to the Tide Pillar; the last one is beside the pillar.
 @export var follow_stops: Array[Marker3D] = []
 ## Where Pico waits while Foxy gathers in the Grove: by the Cove's path, or in the Grove.
@@ -102,12 +112,18 @@ const REMINDERS := {
 ## Lights the way into Castaway Grove while Foxy still has to gather. Empty in the Grove.
 @export var grove_arrow: PathGuideArrow
 
+
 var step := Step.IDLE
 var _teaching := false
 var _skipping := false
 var _skip: Node
 var _teaching_before_skip := false
 var _follow_stop := -1
+var _waystone_stop := -1
+var _waystone_talked := false
+var _waystone_instruction := "PICO_WAYSTONE_FOLLOW"
+## Balance the thrown coins must reach before Pico moves on; zero while none are pending.
+var _awaited_gold := 0
 ## Index of the hop Pico is on toward the campfire; -1 while not leading there.
 var _campfire_stop := -1
 ## Set once Pico has cheered the full set of materials, or when Foxy already held it.
@@ -160,6 +176,11 @@ func _process(delta: float) -> void:
 		return
 	if step == Step.REST:
 		_guide_to_campfire()
+	elif step == Step.WAYSTONE:
+		if _awaited_gold > 0:
+			_check_gold_collected()
+		elif not _waystone_talked:
+			_guide_to_waystone()
 	elif step == Step.FOLLOW:
 		_guide_to_gate()
 	_reminder_seconds += delta
@@ -205,9 +226,12 @@ func _restore_after_failed_skip() -> void:
 func _resolve_step() -> Step:
 	if not _manager.has_story_flag(INTRO_COMPLETED) or _manager.has_story_flag(COMPLETED):
 		return Step.IDLE
+	var rested: bool = _manager.has_story_flag(RESTED)
+	if rested and not _manager.has_story_flag(WAYSTONE_BUILT):
+		return Step.WAYSTONE
 	if tide_pillar.is_restored(_manager):
 		return Step.TOUR
-	if not _manager.has_story_flag(RESTED):
+	if not rested:
 		return Step.REST
 	if not _manager.has_story_flag(GATE_SHOWN):
 		return Step.FOLLOW
@@ -226,6 +250,10 @@ func _begin() -> void:
 			if _manager.arrival_trigger_id == ARRIVAL_TRIGGER:
 				await _welcome()
 			else:
+				_snap_pico(campfire_perch.global_position)
+				_show_objective()
+		Step.WAYSTONE:
+			if place == Place.COVE:
 				_snap_pico(campfire_perch.global_position)
 				_show_objective()
 		Step.FOLLOW:
@@ -312,7 +340,7 @@ func _on_rested(_resting: Player) -> void:
 		await get_tree().process_frame
 	if step != Step.REST:
 		return
-	step = Step.FOLLOW
+	step = _resolve_step()
 	# Pico waits for the talk below before he starts guiding.
 	_teaching = true
 	# Foxy may have rested before Pico finished leading the way.
@@ -332,11 +360,9 @@ func _on_rested(_resting: Player) -> void:
 			"FOXY_P03A_008",
 			"PICO_REV_P03A_005",
 			"PICO_COVE_GUIDE_029",
-			"PICO_REV_P03A_007",
 		]
 	)
-	_follow_stop = -1
-	_show_objective()
+	await _continue_lesson()
 
 
 ## Pico hops on only once Foxy is near him, or has already walked past toward the fire.
@@ -371,6 +397,105 @@ func _guide_to_gate() -> void:
 	if distance <= GUIDE_WAIT_DISTANCE:
 		_follow_stop += 1
 		pico.fly_to(follow_stops[_follow_stop].global_position, GUIDE_FLIGHT_SECONDS)
+
+
+func _guide_to_waystone() -> void:
+	if pico.is_flying():
+		return
+	var player_at := _player.global_position
+	var distance := player_at.distance_to(pico.global_position)
+	if _waystone_stop >= waystone_stops.size() - 1:
+		if distance <= GATE_TALK_DISTANCE:
+			_teach_waystone()
+		return
+	var goal := waystone_stops[-1].global_position
+	# The first hop leaves at once. Later ones also leave once Foxy has walked on past Pico.
+	if (
+		_waystone_stop < 0
+		or distance <= GUIDE_WAIT_DISTANCE
+		or player_at.distance_to(goal) < pico.global_position.distance_to(goal)
+	):
+		_waystone_stop += 1
+		pico.fly_to(waystone_stops[_waystone_stop].global_position, GUIDE_FLIGHT_SECONDS)
+
+
+func _teach_waystone() -> void:
+	_waystone_talked = true
+	pico.face_toward(_player.global_position)
+	var price := hub_waystone.definition.repair_gold(_manager)
+	var missing: int = price - _manager.gold_wallet.get_balance()
+	var lines := PackedStringArray(["PICO_WAYSTONE_001", "FOXY_WAYSTONE_001", "PICO_WAYSTONE_002"])
+	if missing > 0:
+		lines.append("PICO_WAYSTONE_003")
+	await _say(lines)
+	if step != Step.WAYSTONE:
+		return
+	if missing <= 0:
+		_show_waystone_repair()
+		return
+	# Coins cannot be picked up while dialogue holds Foxy, so they fly after the talk.
+	var origin := pico.global_position
+	var toward_player := _player.global_position - origin
+	GoldPickupPool.for_scene(self).spawn_gold(origin + Vector3.UP, missing, toward_player)
+	_awaited_gold = price
+	_waystone_instruction = "PICO_WAYSTONE_COLLECT"
+	_show_objective()
+
+
+func _check_gold_collected() -> void:
+	if _manager.gold_wallet.get_balance() < _awaited_gold:
+		return
+	_awaited_gold = 0
+	await _say(["FOXY_WAYSTONE_002", "PICO_WAYSTONE_004", "PICO_WAYSTONE_005"])
+	if step == Step.WAYSTONE:
+		_show_waystone_repair()
+
+
+func _show_waystone_repair() -> void:
+	_waystone_instruction = "PICO_WAYSTONE_REPAIR"
+	_show_objective()
+
+
+func _finish_waystone_lesson() -> void:
+	_awaited_gold = 0
+	_teaching = true
+	_ui.set_objective(OBJECTIVE_TITLES[Step.WAYSTONE], "PICO_WAYSTONE_DONE", "", true)
+	# The repair menu and its effect own the game until the waystone stands.
+	await _wait_until_playing()
+	pico.face_toward(_player.global_position)
+	await _say(["PICO_WAYSTONE_006"])
+	step = _resolve_step()
+	await _continue_lesson()
+
+
+## Picks up the lesson the save is on once the rest or waystone talk is over.
+func _continue_lesson() -> void:
+	if step == Step.FOLLOW:
+		await _say(["PICO_REV_P03A_007"])
+		_follow_stop = -1
+	if step == Step.TOUR:
+		_wait_and_tour()
+	else:
+		_show_objective()
+
+
+## Where the compass under Foxy points; null hides it.
+func get_objective_position() -> Variant:
+	var target: Node3D = null
+	match step:
+		Step.REST:
+			target = campfire
+		Step.WAYSTONE:
+			target = hub_waystone
+		Step.FOLLOW:
+			target = pico
+		Step.GATHER:
+			target = grove_arrow
+		Step.REPAIR:
+			target = way_back if place == Place.GROVE else follow_stops[-1]
+	if _teaching or not is_instance_valid(target):
+		return null
+	return target.global_position
 
 
 func _show_the_gate() -> void:
@@ -438,7 +563,9 @@ func _on_item_picked_up(item: BaseItem, _quantity: int) -> void:
 		return
 	var missing := tide_pillar.materials[item] - _inventory.count_item(item.item_id)
 	if missing > 0:
-		_ui.remind(tr("PICO_COVE_GUIDE_040") % [_ui.item_name(item.display_name), missing])
+		# The pickup already has a sound. Keep the material count as a text reminder.
+		var reminder := tr("PICO_COVE_GUIDE_040") % [_ui.item_name(item.display_name), missing]
+		_ui.remind(reminder, false)
 
 
 func _on_inventory_changed() -> void:
@@ -478,7 +605,13 @@ func _has_materials() -> bool:
 
 
 func _on_story_flag_set(flag: StringName) -> void:
-	if _skipping or flag != tide_pillar.flag or step == Step.TOUR or step == Step.IDLE:
+	if _skipping:
+		return
+	if step == Step.WAYSTONE:
+		if flag == WAYSTONE_BUILT and place == Place.COVE:
+			_finish_waystone_lesson()
+		return
+	if flag != tide_pillar.flag or step == Step.TOUR or step == Step.IDLE:
 		return
 	step = Step.TOUR
 	# Paying the materials just looked like a return to gathering and lit the arrow again.
@@ -544,7 +677,7 @@ func _wait_and_tour() -> void:
 	step = Step.IDLE
 	_player.blocked = false
 	_teaching = false
-	_ui.hide()
+	_ui.set_objective("", "")
 	pico.fly_to(pico.global_position + DEPARTURE_OFFSET, FLIGHT_SECONDS)
 	await pico.landed
 	pico.queue_free()
@@ -611,6 +744,8 @@ func _show_objective() -> void:
 	match step:
 		Step.REST:
 			instruction = REST_INSTRUCTION
+		Step.WAYSTONE:
+			instruction = _waystone_instruction
 		Step.FOLLOW:
 			instruction = FOLLOW_INSTRUCTION
 		Step.GATHER:
@@ -619,7 +754,7 @@ func _show_objective() -> void:
 		Step.REPAIR:
 			instruction = REPAIR_INSTRUCTION
 			progress = _material_progress()
-	_ui.set_objective(OBJECTIVE_TITLES[step], instruction, progress)
+	_ui.set_objective(OBJECTIVE_TITLES[step], instruction, progress, step == Step.WAYSTONE)
 
 
 func _sync_grove_arrow() -> void:

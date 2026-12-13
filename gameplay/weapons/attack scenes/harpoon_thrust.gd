@@ -3,7 +3,7 @@ extends WeaponAttack
 ## Broad thrust hits every enemy in its lane once; solid scenery still blocks damage.
 
 const SPRITE_FEEDBACK: Script = preload("res://gameplay/weapons/dagger_sprite_feedback.gd")
-const HIT_VFX: PackedScene = preload("res://gameplay/weapons/bow_impact_vfx.tscn")
+const IMPACT_VFX: Script = preload("res://gameplay/weapons/dagger_impact_vfx.gd")
 const PIERCE_HIT_VFX: PackedScene = preload("res://gameplay/weapons/harpoon_pierce_impact.tscn")
 const SWING_SOUND: AudioStream = preload("res://assets/audio/combat/harpoon_thrust.wav")
 const HIT_SOUND: AudioStream = preload("res://assets/audio/combat/harpoon_contact.wav")
@@ -12,6 +12,15 @@ const THRUST_VOLUME_DB := -10.0
 const DASH_THRUST_VOLUME_DB := -8.0
 const THRUST_IMPACT_VOLUME_DB := -7.0
 const DASH_IMPACT_VOLUME_DB := -5.0
+const IMPACT_COLOR := Color(1.0, 0.72, 0.18)
+const CONTACT_INSET_METERS := 0.25
+const MAX_CONTACT_HEIGHT_METERS := 1.6
+const MAX_STACKED_PIERCES := 3
+const LUNGE_SHAKE_SECONDS := 0.09
+const SHOCKWAVE_SECONDS := 0.24
+const SHOCKWAVE_STRENGTH := 0.012
+const SHOCKWAVE_RADIUS_PIXELS := 160.0
+const SHOCKWAVE_CHROMA := 0.6
 ## Breakable objects a sight ray may pass before it is simply treated as blocked.
 const MAX_SCENERY_PER_RAY := 8
 
@@ -24,12 +33,22 @@ const MAX_SCENERY_PER_RAY := 8
 @export_group("Hit Feedback")
 @export_range(0.0, 0.12, 0.005, "suffix:s") var thrust_hitstop_seconds: float = 0.035
 @export_range(0.0, 0.12, 0.005, "suffix:s") var dash_hitstop_seconds: float = 0.1
-@export_range(0.0, 8.0, 0.1) var thrust_shake_pixels: float = 4.5
+@export_range(0.0, 8.0, 0.1) var thrust_shake_pixels: float = 6.0
 @export_range(0.0, 8.0, 0.1) var dash_shake_pixels: float = 6.0
-@export_range(0.0, 0.3, 0.01, "suffix:s") var hit_shake_seconds: float = 0.2
+@export_range(0.0, 0.3, 0.01, "suffix:s") var hit_shake_seconds: float = 0.16
+@export_range(0.0, 0.12, 0.005, "suffix:s") var thrust_target_hold_seconds: float = 0.07
+@export_range(0.0, 0.4, 0.01, "suffix:m") var recoil_meters: float = 0.16
+## Extra shake for every further enemy pierced by the same thrust.
+@export_range(0.0, 1.0, 0.05) var pierce_shake_step: float = 0.25
+## Shake of a critical or killing thrust, as a multiple of the normal hit shake.
+@export_range(1.0, 3.0, 0.05) var punch_shake_multiplier: float = 1.5
+@export_range(0.0, 0.4, 0.01, "suffix:m") var lunge_meters: float = 0.18
+@export_range(0.0, 8.0, 0.1) var lunge_shake_pixels: float = 2.5
 
 var _elapsed: float = 0.0
 var _impact_played: bool = false
+var _pierced: int = 0
+var _waved: bool = false
 
 @onready var _vfx: Node3D = $ThrustVFX
 
@@ -85,7 +104,11 @@ func activate() -> void:
 	super.activate()
 	_elapsed = 0.0
 	_impact_played = false
+	_pierced = 0
+	_waved = false
 	_sync_transform()
+	if not dash_attack:
+		_play_lunge()
 	var reach: float = dash_tip_reach if dash_attack else context.range_units
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(thrust_width, thrust_height, reach)
@@ -142,17 +165,15 @@ func _on_damage_applied(damage: DamageContext, target: Node, applied_hp: float) 
 	context.damage_applied.emit(damage, target, applied_hp)
 	if applied_hp <= 0.0:
 		return
-	var at: Vector3 = global_position + context.direction + Vector3.UP * 0.8
 	var power: float = damage.get_impact_scale()
-	if target is EnemyBase and is_instance_valid(target.visual.sprite):
-		var sprite: Sprite3D = target.visual.sprite
-		at = sprite.global_transform * sprite.get_aabb().get_center()
-		var feedback := sprite.get_node_or_null("DaggerFeedback")
-		if feedback == null:
-			feedback = SPRITE_FEEDBACK.new()
-			feedback.name = "DaggerFeedback"
-			sprite.add_child(feedback)
-		feedback.kick(context.direction, (0.18 if dash_attack else 0.045) * power, true, power)
+	var enemy := target as EnemyBase
+	var killed := enemy != null and enemy.dead
+	var at: Vector3 = global_position + context.direction + Vector3.UP * 0.8
+	if enemy != null and is_instance_valid(enemy.visual):
+		at = enemy.visual.get_center_position() - context.direction * CONTACT_INSET_METERS
+		at.y = minf(at.y, context.actor.global_position.y + MAX_CONTACT_HEIGHT_METERS)
+		_recoil(enemy.visual.get_art_node(), power)
+		_pierced += 1
 	if dash_attack:
 		var pierce_impact := PIERCE_HIT_VFX.instantiate() as Node3D
 		get_parent().add_child(pierce_impact)
@@ -163,35 +184,92 @@ func _on_damage_applied(damage: DamageContext, target: Node, applied_hp: float) 
 		pierce_impact.global_position = at + view_offset
 		pierce_impact.call("burst", context.direction, power)
 	else:
-		var impact := HIT_VFX.instantiate() as Node3D
-		impact.set("effect_color", Color(1.0, 0.68, 0.1, 0.9))
-		impact.set("core_color", Color(1.0, 0.98, 0.7, 1.0))
-		impact.set("ring_count", 1)
-		impact.set("spark_count", 6)
-		impact.set("spark_streak_length", 2.0)
-		get_parent().add_child(impact)
-		impact.global_position = at
-		impact.scale = Vector3.ONE * 0.32 * power
-		impact.call("set_aim", context.direction)
-		impact.call("burst", 0.35)
-	if dash_attack or not _impact_played:
-		if dash_attack and not _impact_played:
-			get_node("/root/HitstopController").request(0.045 * power, target)
-		_impact_played = true
-		get_node("/root/HitstopController").request_local(
-			null if dash_attack else context.actor,
-			target as Node3D,
-			(dash_hitstop_seconds if dash_attack else thrust_hitstop_seconds) * power
-		)
-		get_node("/root/ScreenShakeController").request(
-			(dash_shake_pixels if dash_attack else thrust_shake_pixels) * power, hit_shake_seconds
-		)
-		if not target is DestructibleProp or target.is_in_group(&"training_dummy"):
-			get_node("/root/AudioManager").play_sfx_3d(
-				HIT_SOUND, at,
-				DASH_IMPACT_VOLUME_DB if dash_attack else THRUST_IMPACT_VOLUME_DB,
-				0.91 if dash_attack else randf_range(0.97, 1.05)
+		_spawn_thrust_impact(at, killed or (damage.is_critical and enemy != null), killed, power)
+	_play_contact(target, at, power, killed or (damage.is_critical and enemy != null))
+
+
+## Hitstop, shake, wave and sound of one landed hit. Each pierced enemy shakes harder.
+func _play_contact(target: Node, at: Vector3, power: float, punched: bool) -> void:
+	var hitstop := get_node("/root/HitstopController")
+	var shake := get_node("/root/ScreenShakeController")
+	if dash_attack:
+		if not _impact_played:
+			hitstop.request(0.045 * power, target)
+		hitstop.request_local(null, target as Node3D, dash_hitstop_seconds * power)
+		shake.request(dash_shake_pixels * power, hit_shake_seconds, context.direction)
+	else:
+		# The target holds longer than Foxy, so thrusting stays fluid.
+		hitstop.request_local(null, target as Node3D, thrust_target_hold_seconds * power)
+		if not _impact_played:
+			var actor_hold: float = thrust_hitstop_seconds * hitstop.get_target_scale(target)
+			hitstop.request_local(context.actor, null, actor_hold * power)
+		var stack := 1.0 + pierce_shake_step * clampi(_pierced - 1, 0, MAX_STACKED_PIERCES)
+		var strength := thrust_shake_pixels * power * stack
+		if punched:
+			strength *= punch_shake_multiplier
+		shake.request(strength, hit_shake_seconds, context.direction)
+		if (punched or _pierced > 1) and not _waved:
+			_waved = true
+			get_node("/root/ShockwaveController").request_world(
+				at,
+				SHOCKWAVE_SECONDS,
+				SHOCKWAVE_STRENGTH * power,
+				IMPACT_COLOR,
+				SHOCKWAVE_RADIUS_PIXELS,
+				SHOCKWAVE_CHROMA
 			)
+	if _impact_played:
+		return
+	_impact_played = true
+	if not target is DestructibleProp or target.is_in_group(&"training_dummy"):
+		get_node("/root/AudioManager").play_sfx_3d(
+			HIT_SOUND,
+			at,
+			DASH_IMPACT_VOLUME_DB if dash_attack else THRUST_IMPACT_VOLUME_DB,
+			0.91 if dash_attack else randf_range(0.97, 1.05)
+		)
+
+
+func _spawn_thrust_impact(at: Vector3, heavy: bool, killed: bool, power: float) -> void:
+	var impact: Node3D = IMPACT_VFX.new()
+	impact.setup(
+		at,
+		context.direction,
+		IMPACT_COLOR,
+		heavy,
+		killed,
+		power,
+		context.actor.global_position.y
+	)
+	get_parent().add_child(impact)
+
+
+func _recoil(art: Node3D, power: float) -> void:
+	if not is_instance_valid(art):
+		return
+	var distance := (0.18 if dash_attack else recoil_meters) * power
+	var hold := (dash_hitstop_seconds if dash_attack else thrust_target_hold_seconds) * power
+	_sprite_feedback(art).kick(context.direction, distance, true, power, hold)
+
+
+func _sprite_feedback(art: Node3D) -> Node:
+	var feedback := art.get_node_or_null("DaggerFeedback")
+	if feedback == null:
+		feedback = SPRITE_FEEDBACK.new()
+		feedback.name = "DaggerFeedback"
+		art.add_child(feedback)
+	return feedback
+
+
+## Foxy's body and the camera snap forward with the thrust.
+func _play_lunge() -> void:
+	if context.actor is Player:
+		var art: Node3D = (context.actor as Player).visual.get_art_node()
+		if is_instance_valid(art):
+			_sprite_feedback(art).kick(context.direction, lunge_meters)
+	get_node("/root/ScreenShakeController").request(
+		lunge_shake_pixels, LUNGE_SHAKE_SECONDS, context.direction
+	)
 
 
 func _exit_tree() -> void:

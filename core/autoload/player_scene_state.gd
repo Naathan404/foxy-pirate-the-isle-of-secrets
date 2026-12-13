@@ -7,9 +7,11 @@ var sp: float
 var chaos: float
 var facing: Vector3
 var inventory_slots: Array[InventorySlot] = []
+var favorite_keys: Array[String] = []
 var potion_capacities: Dictionary = {}
 var primary_potion: Potion
 var secondary_potion: Potion
+var potion_buffs: Array[Dictionary] = []
 var mist_vision_remaining: float = 0.0
 var weapon_entries: Array[WeaponCollectionEntry] = []
 var equipped_weapon_id: StringName = &""
@@ -27,12 +29,14 @@ func capture(player: Player) -> void:
 	chaos = player.chaos.current
 	facing = player.last_facing_direction
 	var inventory := player.get_node("Inventory") as Inventory
+	favorite_keys = inventory.favorite_keys.duplicate()
 	for slot: InventorySlot in inventory.slots:
 		inventory_slots.append(slot.duplicate() as InventorySlot)
 	for kind: int in Potion.Kind.values():
 		potion_capacities[kind] = inventory.get_potion_capacity(kind)
 	primary_potion = player.potion.equipped_potion
 	secondary_potion = player.potion.secondary_potion
+	potion_buffs = player.potion.buffs.snapshot()
 	mist_vision_remaining = player.mist_vision_remaining
 	debug_weapons_granted = player.weapon_controller.debug_all_weapons_granted()
 	var persistent_weapon := player.weapon_controller.get_persistent_equipped_weapon()
@@ -54,6 +58,7 @@ func capture(player: Player) -> void:
 ## A room reload restores progression but starts the new player at full health and stamina.
 func restore(player: Player, restore_vitals: bool = true) -> void:
 	var inventory := player.get_node("Inventory") as Inventory
+	inventory.favorite_keys = favorite_keys.duplicate()
 	inventory.slots.clear()
 	for slot: InventorySlot in inventory_slots:
 		inventory.slots.append(slot.duplicate() as InventorySlot)
@@ -98,6 +103,7 @@ func restore(player: Player, restore_vitals: bool = true) -> void:
 	player.potion.secondary_potion = secondary_potion
 	player.potion.equipped_potion_changed.emit(primary_potion)
 	player.potion.secondary_potion_changed.emit(secondary_potion)
+	player.potion.buffs.restore(potion_buffs if restore_vitals else [])
 	player.mist_vision_remaining = mist_vision_remaining if restore_vitals else 0.0
 	if player.has_mist_vision():
 		player.mist_vision_started.emit(player.mist_vision_remaining)

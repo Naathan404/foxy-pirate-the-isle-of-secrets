@@ -5,6 +5,14 @@ Catalog ngày 07/12/2026 có 32 charm, tất cả đều playable.
 
 ## 1. Mục đích và phạm vi
 
+Bùa chủ động đang gắn phát âm báo ngắn khi hồi chiêu tự kết thúc. Có thể bật/tắt ở
+Settings → Audio → Charm ready sound (Cài đặt → Âm thanh → Âm báo bùa hồi xong);
+tùy chọn mặc định bật, lưu theo thiết bị và trở lại mặc định khi đặt lại âm thanh.
+Âm báo dùng bus UI, tôn trọng âm lượng UI/Master. Các bùa hồi cùng lúc gộp âm trong
+180 ms; không báo khi mới trang bị, tải phòng, nghỉ đặt lại hồi chiêu hoặc Foxy đã
+chết. `CharmRuntime.cooldown_elapsed` chỉ phát ở cuối hồi chiêu tự nhiên;
+`cooldown_ready` tiếp tục phục vụ hiệu ứng hình ảnh, kể cả khi reset.
+
 Charm System cho phép Player sở hữu, gắn và sử dụng Charm để nhận kỹ năng chủ động
 (Active) hoặc hiệu ứng bị động (Passive). Hệ thống chịu trách nhiệm cho:
 
@@ -161,6 +169,9 @@ khác vẫn còn hoạt động.
 - **Safe room**: phòng `BaseRoom` có `safe_room = true` (Inspector, nhóm *Safe room*) giữ
   permission suốt thời gian Player ở phòng đó. Phòng là source, nên đổi phòng sẽ giải phóng
   nó và tự tắt permission.
+  - Mọi phòng chứa Silas đều tự bật `safe_room`, không cần có lửa trại hoặc đứng
+    sát quầy hàng. Rời phòng thì quyền đổi bùa cũng kết thúc. Map dùng icon chợ đen
+    cho phòng Silas không có lửa trại; icon không quyết định quyền gắn bùa.
   - Toàn bộ Hub: bật trên ba scene gốc `world/biomes/hub/base_scenes/base_*_room.tscn`, nên
     mọi phòng Hub kế thừa chúng (như `silas_tent.tscn`) đều là safe room. Hub trung tâm
     `castaway_cove.tscn` kế thừa thẳng `hub_room.tscn` nên tự bật cờ trên gốc scene.
@@ -304,7 +315,7 @@ Player sở hữu khóa vận theo effect để một effect kết thúc chỉ t
 | Hawk's Eyes | Silas, 100 vàng | Hit thường bằng vũ khí tầm xa ở ít nhất 75% tầm của phát bắn đặt dấu 4 giây. Hit đủ tầm tiếp theo lên cùng mục tiêu gây thêm 50% sát thương và xóa dấu. |
 | Pirate's Greed | Silas, 140 vàng | Mỗi quái do Foxy hạ cộng một tầng và tính vàng rơi của quái đó theo số tầng mới. Mỗi tầng cộng 15%, tối đa 5 tầng. Làm tròn vàng đến số nguyên gần nhất. Mất hết tầng sau 6 giây không hạ thêm quái. |
 | Lava Shield | Silas, 75 vàng | Chặn sát thương độc, chảy máu và sét bão. Cú chạm nọc độc của boss vẫn gây sát thương trực tiếp, bùa chặn phần trạng thái độc. Rơi vực và đuối nước dùng luật xử lý địa hình riêng. |
-| Berserker | Silas, tạm 100 vàng | Mỗi hit đánh thường gây sát thương cộng 1 tầng tốc độ đánh, mỗi tầng +5%, tối đa 5 tầng. Lướt trừ 2 tầng. Sau 3 giây không đánh trúng, tốc độ mất tầng là 1 tầng/giây. |
+| Berserker | Silas, tạm 100 vàng | Đánh thường gây sát thương lên quái, boss hoặc hình nộm cộng 1 tầng tốc độ đánh, mỗi tầng +5%, tối đa 5 tầng. Hình nộm là mục tiêu luyện tập hợp lệ. Đánh vật phá được hoặc NPC không cộng tầng và không làm mới thời gian giữ tầng. Lướt trừ 2 tầng. Sau 4 giây không có đòn đánh hợp lệ, mất 1 tầng rồi tiếp tục mất 1 tầng/giây. |
 | Flawless Prowess | Silas, tạm 100 vàng | Hit đánh thường gây sát thương khi trên 75% HP cộng 1 điểm, tối đa 3. Hit thường kế tiếp tiêu điểm, gây thêm 50% sát thương và hồi 50 SP. Mất hết điểm khi mất HP hoặc sau 5 giây không đánh trúng. |
 | Midas Hand | Silas, tạm 140 vàng | Khi nhận sát thương trực tiếp từ địch, chi 10 vàng chặn tối đa 1 HP. Hồi chiêu 20 giây khi thanh toán thành công. |
 | Sea Phantom | Silas, tạm 140 vàng | Mỗi 3 lần lướt phóng ma trơi theo địch gần nhất. Ma trơi bị địa hình chặn, di chuyển 15 đơn vị/giây, tồn tại tối đa 2 giây và gây 50% sát thương thường của vũ khí đang dùng lúc phóng, gồm chỉ số rèn. |

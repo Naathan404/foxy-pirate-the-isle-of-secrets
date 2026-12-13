@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://d1a3ykxuedjjk"]
 
 [ext_resource type="PackedScene" uid="uid://2jqhf2ew8c63" path="res://world/biomes/coral_valley/base_scenes/base_small_room.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/hermit_crab/giant_stormshell.tscn" id="enemy_giant_stormshell"]
 [ext_resource type="PackedScene" uid="uid://d2iseqdcsafil" path="res://world/effects/room_atmosphere.tscn" id="atmosphere"]
 [ext_resource type="PackedScene" path="res://world/gimmick/raid/ground_burst_effect.tscn" id="burst_effect"]
 [ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]
@@ -16,9 +17,11 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_3.tscn" id="lm_seaweed_3"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/raid_chest_healing.tscn" id="nchest"]
 [ext_resource type="PackedScene" uid="uid://rp5mbciko3vn" path="res://gameplay/enemies/barrel/barrel.tscn" id="new_b"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/barrel/volatile_barrel.tscn" id="enemy_volatile_barrel"]
 [ext_resource type="PackedScene" uid="uid://bew4onillst0f" path="res://gameplay/enemies/crab/elite_crab.tscn" id="new_C"]
 [ext_resource type="PackedScene" uid="uid://b0cb0x0phm3f4" path="res://gameplay/enemies/crab/crab.tscn" id="new_c"]
 [ext_resource type="PackedScene" uid="uid://dxap5702u8brd" path="res://gameplay/enemies/hermit_crab/hermit_crab.tscn" id="new_h"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/hermit_crab/stormshell_hermit.tscn" id="enemy_stormshell"]
 [ext_resource type="PackedScene" uid="uid://cc1ru3vys4du" path="res://gameplay/enemies/coral_skeleton/coral_skeleton.tscn" id="new_s"]
 [ext_resource type="PackedScene" path="res://world/gimmick/raid/raid_boulder_gate.tscn" id="ngate"]
 [ext_resource type="Script" uid="uid://dqrqag8qre3v0" path="res://world/gimmick/raid/raid_spawn_spec.gd" id="ns"]
@@ -48,6 +51,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_1.tscn" id="raid_supply_1"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_2.tscn" id="raid_supply_2"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_3.tscn" id="raid_supply_3"]
+[ext_resource type="PackedScene" path="res://world/gimmick/storm/storm_recall_rod.tscn" id="storm_recall"]
 
 [sub_resource type="Environment" id="Environment_wi8ks"]
 resource_local_to_scene = true
@@ -173,28 +177,35 @@ shader_parameter/cloud_shadow_strength = 0.55
 
 [sub_resource type="Resource" id="West_0_0"]
 script = ExtResource("ns")
-scene = ExtResource("new_c")
+scene = ExtResource("enemy_stormshell")
 anchor = 1
 offset_meters = Vector2(-5, -6)
+delay_seconds = 0.0
 
 [sub_resource type="Resource" id="West_0_1"]
 script = ExtResource("ns")
-scene = ExtResource("new_h")
+scene = ExtResource("enemy_stormshell")
 anchor = 1
 offset_meters = Vector2(0, -9)
-delay_seconds = 0.3
+delay_seconds = 0.7
 
 [sub_resource type="Resource" id="West_0_2"]
 script = ExtResource("ns")
-scene = ExtResource("new_c")
+scene = ExtResource("enemy_stormshell")
 anchor = 1
 offset_meters = Vector2(5, -6)
-delay_seconds = 0.6
+delay_seconds = 1.4
+
+[sub_resource type="Resource" id="West_0_Extra1"]
+script = ExtResource("ns")
+scene = ExtResource("enemy_stormshell")
+offset_meters = Vector2(-6, 0)
+delay_seconds = 2.1
 
 [sub_resource type="Resource" id="West_0"]
 script = ExtResource("nw")
-intent = "Drowned shore: the ebbing north tide leaves three shells on the wet sand while single rings start falling."
-spawns = Array[ExtResource("ns")]([SubResource("West_0_0"), SubResource("West_0_1"), SubResource("West_0_2")])
+intent = "Eye of the storm: four stormshells while the sky is still mild. Their bolts spare only the caller."
+spawns = Array[ExtResource("ns")]([SubResource("West_0_0"), SubResource("West_0_1"), SubResource("West_0_2"), SubResource("West_0_Extra1")])
 arrives_on_ebb = true
 enemies_left_to_start = 1
 
@@ -217,20 +228,33 @@ delay_seconds = 0.6
 
 [sub_resource type="Resource" id="West_1_3"]
 script = ExtResource("ns")
-scene = ExtResource("new_b")
+scene = ExtResource("enemy_volatile_barrel")
 anchor = 1
 offset_meters = Vector2(-9, 9)
 delay_seconds = 1.0
 
+[sub_resource type="Resource" id="West_1_Extra1"]
+script = ExtResource("ns")
+scene = ExtResource("new_c")
+offset_meters = Vector2(0, 6)
+delay_seconds = 0.55
+
+[sub_resource type="Resource" id="West_1_Extra2"]
+script = ExtResource("ns")
+scene = ExtResource("new_c")
+offset_meters = Vector2(-5, -5)
+delay_seconds = 0.7
+
 [sub_resource type="Resource" id="West_1"]
 script = ExtResource("nw")
 intent = "Bone ring: three skeletons surround Foxy and a gunner covers the south-west; rings now fall in pairs, so the ring of skeletons is also a ring of hazards to drag them through."
-spawns = Array[ExtResource("ns")]([SubResource("West_1_0"), SubResource("West_1_1"), SubResource("West_1_2"), SubResource("West_1_3")])
-enemies_left_to_start = 1
+spawns = Array[ExtResource("ns")]([SubResource("West_1_0"), SubResource("West_1_1"), SubResource("West_1_2"), SubResource("West_1_3"), SubResource("West_1_Extra1"), SubResource("West_1_Extra2")])
+enemies_left_to_start = 2
 
 [sub_resource type="Resource" id="West_2_0"]
 script = ExtResource("ns")
 scene = ExtResource("new_C")
+is_elite = true
 anchor = 1
 offset_meters = Vector2(1.6, 3.6)
 
@@ -251,6 +275,19 @@ script = ExtResource("nw")
 intent = "Eye of the storm: an Elite Crab rises on the scorched centre with two hermit escorts while three rings fall each volley. Bait its charge across the rings."
 lead_in_seconds = 1.8
 spawns = Array[ExtResource("ns")]([SubResource("West_2_0"), SubResource("West_2_1"), SubResource("West_2_2")])
+
+[sub_resource type="Resource" id="West_3_0"]
+script = ExtResource("ns")
+scene = ExtResource("enemy_giant_stormshell")
+is_elite = true
+anchor = 1
+offset_meters = Vector2(0, 0)
+
+[sub_resource type="Resource" id="West_3"]
+script = ExtResource("nw")
+intent = "Mini boss: the Giant Stormshell closes the Eye of the Storm, alone under the heaviest sky."
+lead_in_seconds = 2.8
+spawns = Array[ExtResource("ns")]([SubResource("West_3_0")])
 
 [sub_resource type="BoxShape3D" id="WestEntryArea"]
 size = Vector3(18, 5, 26)
@@ -424,10 +461,11 @@ editor_description = "One-island raid in the eye of the storm."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.55)
 script = ExtResource("raid_stage")
 stage_id = &"coral_valley_room_31_west_cleared"
+intense_music = true
 activation_area = NodePath("EntryArea")
 spawner = NodePath("../WestSpawner")
 tide = NodePath("../../FlatTide")
-waves = Array[ExtResource("nw")]([SubResource("West_0"), SubResource("West_1"), SubResource("West_2")])
+waves = Array[ExtResource("nw")]([SubResource("West_0"), SubResource("West_1"), SubResource("West_2"), SubResource("West_3")])
 wave_pause_seconds = 0.5
 
 [node name="EntryArea" type="Area3D" parent="IslandRaid/WestStage" index="0" unique_id=111442669]
@@ -443,7 +481,7 @@ shape = SubResource("WestEntryArea")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.55)
 script = ExtResource("ground_spawner")
 spawn_extents_meters = Vector2(24, 28)
-telegraph_seconds = 0.85
+telegraph_seconds = 0.7
 wake_sleeping_enemies = true
 spawn_effect_scene = ExtResource("burst_effect")
 spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")
@@ -581,6 +619,11 @@ title = "EYE OF THE STORM"
 subtitle = "Danger · the storm grows with every wave"
 accent = Color(1, 0.42, 0.3, 1)
 quiet_after = NodePath("../IslandRaid/Lockdown")
+
+[node name="StormRecall" parent="." node_paths=PackedStringArray("lockdown", "spawn_ground") instance=ExtResource("storm_recall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0.21, -2.5)
+lockdown = NodePath("../IslandRaid/Lockdown")
+spawn_ground = NodePath("../Environment/BaseGround/StaticBody3D")
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

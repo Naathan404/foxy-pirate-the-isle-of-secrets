@@ -12,7 +12,7 @@
 [ext_resource type="Resource" path="res://data/notes/crab.tres" id="journal_entry"]
 
 [ext_resource type="AudioStream" path="res://assets/audio/enemies/crab_cue.wav" id="audio_crab_cue"]
-[ext_resource type="AudioStream" path="res://assets/audio/enemies/crab_attack.wav" id="audio_crab_attack"]
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/crab_slam.wav" id="audio_crab_attack"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hurtbox"]
 size = Vector3(2.6, 2, 2.4)

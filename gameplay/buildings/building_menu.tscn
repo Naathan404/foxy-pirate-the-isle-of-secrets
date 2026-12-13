@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://gameplay/buildings/building_menu.gd" id="script"]
 [ext_resource type="Theme" path="res://gameplay/inventory/menu/inventory_menu_theme.tres" id="theme"]
 [ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Background.png" id="bg"]
+[ext_resource type="PackedScene" path="res://ui/shared/repair_button.tscn" id="repair_button"]
 
 [node name="BuildingMenu" type="CanvasLayer"]
 process_mode = 3
@@ -79,11 +80,8 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(150, 48)
 text = "Back"
 
-[node name="Repair" type="Button" parent="Root/Center/Content/Buttons"]
+[node name="Repair" parent="Root/Center/Content/Buttons" instance=ExtResource("repair_button")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(150, 48)
-theme_type_variation = &"ActionButton"
-text = "Repair"
 
 [node name="Travel" type="Button" parent="Root/Center/Content/Buttons"]
 unique_name_in_owner = true

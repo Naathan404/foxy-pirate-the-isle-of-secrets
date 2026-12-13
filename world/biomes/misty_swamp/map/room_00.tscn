@@ -31,7 +31,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_04.tscn" id="tree_04"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_05.tscn" id="tree_05"]
 
-[sub_resource type="Environment" id="Environment_kgmxc"]
+[sub_resource type="Environment" id="Environment_kwrmu"]
 resource_local_to_scene = true
 background_mode = 1
 background_color = Color(0.3, 0.41, 0.41, 1)
@@ -55,7 +55,7 @@ height = 256
 noise = SubResource("SwampWaterNoise")
 seamless = true
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_sfmew"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_xkpl3"]
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("swamp_water_shader")
@@ -86,12 +86,12 @@ shader_parameter/rock_color = Color(0.3, 0.27, 0.32, 1)
 shader_parameter/rock_light_color = Color(0.56, 0.5, 0.53, 1)
 shader_parameter/rock_ink_color = Color(0.21, 0.13, 0.15, 1)
 
-[sub_resource type="QuadMesh" id="QuadMesh_eq8yt"]
+[sub_resource type="QuadMesh" id="QuadMesh_kgmxc"]
 resource_local_to_scene = true
-material = SubResource("ShaderMaterial_sfmew")
+material = SubResource("ShaderMaterial_xkpl3")
 size = Vector2(400, 400)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_18lom"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sfmew"]
 resource_local_to_scene = true
 shader = ExtResource("grade_shader")
 shader_parameter/exposure = 1.0
@@ -109,14 +109,14 @@ left_destination_scene = "res://world/biomes/misty_swamp/map/room_29.tscn"
 metadata/room_role = "Checkpoint"
 
 [node name="WorldEnvironment" parent="General" parent_id_path=PackedInt32Array(461960862) index="0" unique_id=212262502]
-environment = SubResource("Environment_kgmxc")
+environment = SubResource("Environment_kwrmu")
 
 [node name="DirectionalLight3D" parent="General" parent_id_path=PackedInt32Array(461960862) index="1" unique_id=1545493744]
 light_color = Color(0.84, 0.93, 0.9, 1)
 light_energy = 0.82
 
 [node name="VoidSmoke" parent="General" parent_id_path=PackedInt32Array(461960862) index="2" unique_id=593468596]
-mesh = SubResource("QuadMesh_eq8yt")
+mesh = SubResource("QuadMesh_kgmxc")
 
 [node name="DownPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="0" unique_id=872527392]
 visible = false
@@ -186,7 +186,7 @@ water_cell_runs = PackedInt32Array(-67, 8, 14, -66, 5, 16, -65, -2, 19, -64, -8,
 [node name="RoomAtmosphere" parent="." index="8" unique_id=1353554589 instance=ExtResource("atmosphere")]
 
 [node name="Vintage" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1353554589, 1300233738) index="0" unique_id=1611482802]
-material = SubResource("ShaderMaterial_18lom")
+material = SubResource("ShaderMaterial_sfmew")
 
 [node name="WindAndLeaves" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1353554589, 1300233738) index="1" unique_id=1448896067]
 wind_velocity = Vector2(40, 12)

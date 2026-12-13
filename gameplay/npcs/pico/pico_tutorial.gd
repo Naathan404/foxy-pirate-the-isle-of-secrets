@@ -329,6 +329,7 @@ func _open_passage() -> void:
 	_manager.set_story_flag(COMPLETED)
 	_player.tutorial_active = false
 	_room.set_exits_locked(false)
+	_ui.complete_objective()
 	_pico.fly_to(EXIT_PERCH, FLIGHT_SECONDS)
 
 

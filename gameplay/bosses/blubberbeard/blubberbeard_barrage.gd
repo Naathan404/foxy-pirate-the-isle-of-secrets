@@ -170,4 +170,4 @@ func _release_pending() -> void:
 			barrel.release_barrel_from(hand)
 	pending_hazards.clear()
 	_boss.visual.impact(0.14, 0.14)
-	_boss.play_voice(1.38)
+	_boss.feedback.emit_skill_cue(&"barrel_launch", hand)

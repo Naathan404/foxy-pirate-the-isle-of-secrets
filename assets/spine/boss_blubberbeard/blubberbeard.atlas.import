@@ -1,0 +1,16 @@
+[remap]
+
+importer="spine.atlas"
+type="SpineAtlasResource"
+uid="uid://b6mnsrbnej2vv"
+path="res://.godot/imported/blubberbeard.atlas-3b3934f1b078587df2a83f0223ddc23d.spatlas"
+
+[deps]
+
+source_file="res://assets/spine/boss_blubberbeard/blubberbeard.atlas"
+dest_files=["res://.godot/imported/blubberbeard.atlas-3b3934f1b078587df2a83f0223ddc23d.spatlas"]
+
+[params]
+
+normal_map_prefix="n"
+specular_map_prefix="s"

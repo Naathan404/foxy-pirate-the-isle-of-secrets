@@ -2,6 +2,7 @@ class_name InventorySlotUI
 extends PanelContainer
 
 signal clicked
+signal menu_requested(at_global: Vector2)
 signal item_dropped(from_index: int, to_index: int)
 
 const TEXT := preload("res://ui/localization/game_text.gd")
@@ -58,6 +59,16 @@ func _gui_input(event: InputEvent) -> void:
 		if event.pressed:
 			clicked.emit()
 		_animate_visual()
+		accept_event()
+	elif (
+		event is InputEventMouseButton
+		and event.button_index == MOUSE_BUTTON_RIGHT
+		and event.pressed
+	):
+		menu_requested.emit(get_global_mouse_position())
+		accept_event()
+	elif event.is_action_pressed(&"ui_menu"):
+		menu_requested.emit(get_global_rect().get_center())
 		accept_event()
 	elif event.is_action_pressed(&"ui_accept"):
 		clicked.emit()
@@ -224,12 +235,14 @@ func refresh(slot: InventorySlot) -> void:
 		quantity_label.hide()
 		set_potion_assignment("")
 		tooltip_text = ""
+		InventoryFavoriteBadge.present(self, inventory, "")
 		return
 
 	background.texture = UI_ICONS.SLOT_FILLED
 	icon.texture = slot.item.icon
 	quantity_label.text = "x%d" % slot.quantity
 	tooltip_text = TEXT.text(slot.item.display_name)
+	InventoryFavoriteBadge.present(self, inventory, "item:" + slot.item.item_id, true)
 
 	quantity_label.visible = slot.quantity >= 1
 

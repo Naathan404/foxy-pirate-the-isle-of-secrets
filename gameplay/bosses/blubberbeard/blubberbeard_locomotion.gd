@@ -10,6 +10,7 @@ const HUNT_DISTANCE_METERS := 13.0
 const CIRCLE_SPEED_RATIO := 0.72
 const RETREAT_SPEED_RATIO := 0.65
 const EDGE_LOOKAHEAD_METERS := 2.4
+## No two puffs closer than this, however fast the feet go.
 const DUST_INTERVAL_SECONDS := 0.28
 const DUST_SIDE_OFFSET_METERS := 0.55
 
@@ -18,6 +19,7 @@ var _strafe_sign: float = 1.0
 var _strafe_flip_timer: float = 1.4
 var _dust_timer: float = 0.0
 var _dust_side: float = 1.0
+var _dust_step: int = -1
 
 
 func setup(owner_boss: BlubberbeardBoss) -> void:
@@ -35,6 +37,7 @@ func reverse_strafe() -> void:
 
 func stop() -> void:
 	_dust_timer = 0.0
+	_dust_step = -1
 
 
 func patrol(delta: float) -> void:
@@ -100,8 +103,10 @@ func _halt() -> void:
 func _kick_up_dust(delta: float, direction: Vector3) -> void:
 	_boss.dust.emitting = true
 	_dust_timer -= delta
-	if _dust_timer > 0.0:
+	var step := _boss.visual.step_index
+	if _dust_timer > 0.0 or step == _dust_step:
 		return
+	_dust_step = step
 	_dust_timer = DUST_INTERVAL_SECONDS
 	_dust_side = -_dust_side
 	var side := Vector3(-direction.z, 0.0, direction.x) * (_dust_side * DUST_SIDE_OFFSET_METERS)

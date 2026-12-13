@@ -9,6 +9,7 @@ const TEXT := preload("res://ui/localization/game_text.gd")
 const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const SLOT_SCENE: PackedScene = preload("res://gameplay/inventory/menu/catalog_slot.tscn")
+const CHARM_AUDIO := preload("res://gameplay/charms/base/charm_audio.gd")
 const EQUIP_SOUND: AudioStream = preload("res://assets/audio/ui/charm_equip.wav")
 const EQUIP_VOLUME_DB := -14.0
 const GRID_COLUMNS := 4
@@ -48,6 +49,7 @@ var _dirty: bool = true
 ## jump away from the cursor when it stops being new.
 var _pinned_ids: Array[StringName] = []
 
+@onready var _audio := get_node("/root/AudioManager")
 @onready var _grid: GridContainer = %Grid
 @onready var _counter_label: Label = %CounterLabel
 @onready var _empty_label: Label = %EmptyLabel
@@ -82,6 +84,7 @@ var _pinned_ids: Array[StringName] = []
 
 func _ready() -> void:
 	for socket_id: int in _socket_buttons:
+		_socket_buttons[socket_id].pressed.connect(_audio.play_bag_selection)
 		_socket_buttons[socket_id].pressed.connect(_select_socket.bind(socket_id))
 	for filter: Filter in _filter_chips:
 		_filter_chips[filter].pressed.connect(_set_filter.bind(filter))
@@ -94,6 +97,9 @@ func setup(manager: CharmSocketManager) -> void:
 	if is_instance_valid(charms):
 		return
 	charms = manager
+	var bag := get_node("/root/GameManager").inventory as Inventory
+	if is_instance_valid(bag):
+		bag.changed.connect(_request_refresh)
 	if is_instance_valid(charms):
 		charms.loadout_changed.connect(_on_loadout_changed)
 		charms.socket_unlocked.connect(_on_socket_unlocked)
@@ -217,7 +223,21 @@ func _rebuild_entries() -> void:
 		if _matches(definition):
 			_entries.append(definition)
 	_move_pinned_to_front()
+	_prioritize_favorites()
 	_counter_label.text = "%d/%d" % [owned_total, visible_total]
+
+
+## Keep the existing order within each group, including the newest-charm ordering.
+func _prioritize_favorites() -> void:
+	var bag := get_node("/root/GameManager").inventory as Inventory
+	if not is_instance_valid(bag):
+		return
+	var ordered: Array[CharmData] = []
+	for favorite: bool in [true, false]:
+		for definition: CharmData in _entries:
+			if bag.is_favorite("charm:" + String(definition.charm_id)) == favorite:
+				ordered.append(definition)
+	_entries = ordered
 
 
 func _move_pinned_to_front() -> void:
@@ -259,6 +279,7 @@ func _refresh_grid() -> void:
 	while _slots.size() < cell_count:
 		var slot := SLOT_SCENE.instantiate() as InventoryCatalogSlot
 		_grid.add_child(slot)
+		slot.pressed.connect(_audio.play_bag_selection)
 		slot.pressed.connect(_select_index.bind(_slots.size()))
 		_slots.append(slot)
 	for index in range(_slots.size()):
@@ -281,6 +302,17 @@ func _refresh_grid() -> void:
 			else TEXT.text("GAME_TEXT_0868")
 		)
 	_empty_label.visible = _entries.is_empty()
+	for index in range(_entries.size()):
+		var definition := _entries[index]
+		InventoryFavoriteBadge.present(
+			_slots[index],
+			get_node("/root/GameManager").inventory,
+			(
+				"charm:" + String(definition.charm_id)
+				if charms.registry.is_owned(definition.charm_id)
+				else ""
+			)
+		)
 
 
 func _refresh_sockets(animate: bool) -> void:
@@ -481,7 +513,12 @@ func _on_action_pressed() -> void:
 	refresh()
 	if changed:
 		if not unequip:
-			get_node("/root/AudioManager").play_ui(EQUIP_SOUND, EQUIP_VOLUME_DB)
+			var cue := EQUIP_SOUND
+			if definition.charm_id in CHARM_AUDIO.STAT_CHARMS:
+				cue = CHARM_AUDIO.CUES[definition.charm_id]
+			_audio.play_ui(cue, EQUIP_VOLUME_DB)
+		else:
+			_audio.play_bag_selection()
 		_action_hint.text = (
 			(TEXT.text("GAME_TEXT_0043") if unequip else TEXT.text("GAME_TEXT_0036"))
 			% [TEXT.text(definition.display_name), _socket_name(_target_socket)]

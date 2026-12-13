@@ -24,15 +24,20 @@ static func apply(player: Player, session: Node) -> void:
 	var catalog := load(CATALOG_PATH) as CroakCatalog
 	var inventory := player.get_node_or_null("Inventory") as Inventory
 	for upgrade: CroakUpgrade in catalog.upgrades:
-		var bonus := upgrade.amount * level(upgrade, session)
-		if bonus <= 0:
-			continue
+		var bonus := upgrade.value_at(level(upgrade, session)) - upgrade.base_value
 		var source := StringName(MODIFIER_PREFIX + String(upgrade.id))
 		match upgrade.kind:
 			CroakUpgrade.Kind.MAX_HP:
 				player.hp.set_max_hp_modifier(source, bonus)
 			CroakUpgrade.Kind.MAX_SP:
 				player.stamina.set_max_sp_modifier(source, bonus)
+			CroakUpgrade.Kind.MOVE_SPEED:
+				player.set_permanent_move_speed_multiplier(1.0 + float(bonus) / 100.0)
+			CroakUpgrade.Kind.POTION_POWER:
+				if player.potion != null:
+					player.potion.recovery_multiplier = 1.0 + float(bonus) / 100.0
+			CroakUpgrade.Kind.STAMINA_REGEN:
+				player.stamina.set_regeneration_multiplier(1.0 + float(bonus) / 100.0)
 			CroakUpgrade.Kind.POTION_CAPACITY:
 				if inventory != null:
 					var target := _base_capacity(inventory, upgrade.potion_kind) + bonus

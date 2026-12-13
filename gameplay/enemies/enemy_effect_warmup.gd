@@ -68,6 +68,7 @@ const EFFECT_SCENES: Dictionary[Effect, Array] = {
 const CHARM_EFFECT_WARMUP = preload("res://gameplay/charms/charm_effect_warmup.gd")
 const POPUP_CONFIG: DamagePopupConfig = preload("res://gameplay/combat/damage_popup_config.tres")
 const DAGGER_FLASH_SHADER: Shader = preload("res://gameplay/weapons/dagger_hit_flash.gdshader")
+const DAGGER_IMPACT_VFX: Script = preload("res://gameplay/weapons/dagger_impact_vfx.gd")
 const POINT_PREVIEW_SHADER: Shader = preload("res://gameplay/weapons/point_attack_preview.gdshader")
 ## Ribbons whose meshes are built by script: the trails behind thrown daggers, arrows, pellets,
 ## charm shots and coral skeleton bolts, and the trail of dropped loot flying to Foxy.
@@ -250,13 +251,16 @@ static func _build(effect: Effect, holder: Node3D) -> Array[Node]:
 	return nodes
 
 
-## What a melee swing and its hit create from script: the trail, a spark, the damage numbers and
-## the white flash on the struck sprite.
+## What a melee swing and its hit create from script: the trail, the impact burst, the damage
+## numbers and the white flash on the struck sprite.
 static func _build_hit_feedback() -> Array[Node]:
 	var slash := MeleeSlashVFX.new()
 	slash.build_warmup_visuals()
 	_strip_scripts(slash)
-	var nodes: Array[Node] = [slash]
+	var impact: Node3D = DAGGER_IMPACT_VFX.new()
+	impact.build_warmup_visuals()
+	_strip_scripts(impact)
+	var nodes: Array[Node] = [slash, impact]
 	for scene: PackedScene in [POPUP_CONFIG.normal_scene, POPUP_CONFIG.emphasized_scene]:
 		var popup := scene.instantiate() as Label3D
 		_strip_scripts(popup)

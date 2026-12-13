@@ -2,6 +2,7 @@ class_name DaggerAttack
 extends WeaponAttack
 
 const SPRITE_FEEDBACK: Script = preload("res://gameplay/weapons/dagger_sprite_feedback.gd")
+const IMPACT_VFX: Script = preload("res://gameplay/weapons/dagger_impact_vfx.gd")
 const SWING_SOUND := preload("res://assets/audio/combat/dagger_slash.wav")
 const FINISHER_SWING_SOUND := preload("res://assets/audio/combat/dagger_finisher_slash.wav")
 const HIT_SOUND := preload("res://assets/audio/combat/dagger_contact.wav")
@@ -11,10 +12,24 @@ const FINISHER_SWING_VOLUME_DB := -8.0
 const HIT_VOLUME_DB := -7.0
 const FINISHER_HIT_VOLUME_DB := -4.0
 
-const SHOCKWAVE_DURATION := 0.24
-const SHOCKWAVE_STRENGTH := 0.003
+const SHOCKWAVE_DURATION := 0.3
+const SHOCKWAVE_STRENGTH := 0.018
 const SHOCKWAVE_COLOR := Color("f8e7bd")
-const SHOCKWAVE_RADIUS_PIXELS := 80.0
+const SHOCKWAVE_RADIUS_PIXELS := 230.0
+const SHOCKWAVE_CHROMA := 0.7
+const KILL_SHOCKWAVE_STRENGTH := 0.011
+const KILL_SHOCKWAVE_RADIUS_PIXELS := 150.0
+## A killing cut holds and shakes harder than the swing's own values.
+const KILL_HITSTOP_BONUS_SECONDS := 0.03
+const FINISHER_ACTOR_HOLD_SECONDS := 0.045
+const KILL_SHAKE_MULTIPLIER := 1.35
+const RECOIL_METERS := 0.13
+const HEAVY_RECOIL_METERS := 0.3
+const CONTACT_INSET_METERS := 0.25
+const MAX_CONTACT_HEIGHT_METERS := 1.6
+const MAX_IMPACTS_PER_SWING := 8
+const PITCH_VARIATION := 0.05
+const KILL_ACCENT_VOLUME_DB := -8.0
 
 @export var hitbox: HitBox
 @export var forward_offset: float = 0.8
@@ -30,6 +45,8 @@ const SHOCKWAVE_RADIUS_PIXELS := 80.0
 var _elapsed: float = 0.0
 var _vfx: MeleeSlashVFX
 var _impact_played: bool = false
+var _kill_played: bool = false
+var _impact_count: int = 0
 
 
 # validate trước khi node vào scenetree
@@ -58,6 +75,8 @@ func activate() -> void:
 	hitbox.scale = Vector3.ONE * context.hitbox_multiplier
 	_elapsed = 0.0
 	_impact_played = false
+	_kill_played = false
+	_impact_count = 0
 	if context.combo_step != null:
 		_configure_swing()
 
@@ -158,39 +177,96 @@ func _on_damage_applied(damage: DamageContext, target: Node, applied_hp: float) 
 	var heavy := step.heavy_impact
 	var impact_scale := damage.get_impact_scale()
 	var at := global_position + context.direction + Vector3.UP
-	if target is EnemyBase and is_instance_valid(target.visual.sprite):
-		var sprite: Sprite3D = target.visual.sprite
-		at = sprite.global_transform * sprite.get_aabb().get_center()
-		var feedback := sprite.get_node_or_null("DaggerFeedback")
-		if feedback == null:
-			feedback = SPRITE_FEEDBACK.new()
-			feedback.name = "DaggerFeedback"
-			sprite.add_child(feedback)
-		feedback.kick(
-			context.direction, (0.08 if heavy else 0.035) * impact_scale, true, impact_scale
+	var enemy := target as EnemyBase
+	var killed := enemy != null and enemy.dead
+	var first_kill := killed and not _kill_played
+	_kill_played = _kill_played or killed
+	var hold := step.hitstop_seconds * impact_scale
+	if killed:
+		hold += KILL_HITSTOP_BONUS_SECONDS
+	if enemy != null and is_instance_valid(enemy.visual):
+		# On the side of the body facing the blade.
+		at = enemy.visual.get_center_position() - context.direction * CONTACT_INSET_METERS
+		# Tall enemies are still cut at blade height.
+		at.y = minf(at.y, context.actor.global_position.y + MAX_CONTACT_HEIGHT_METERS)
+		_recoil(enemy.visual.get_art_node(), heavy, impact_scale, hold)
+	_spawn_impact(at, heavy, killed, impact_scale)
+
+	_hold_hit(target, heavy, hold)
+	if heavy and enemy != null:
+		enemy.shove_from_last_hit()
+	if not _impact_played or first_kill:
+		var shake := step.shake_pixels * impact_scale
+		if target is DestructibleProp:
+			shake *= destructible_shake_multiplier
+		if first_kill:
+			shake *= KILL_SHAKE_MULTIPLIER
+		get_node("/root/ScreenShakeController").request(shake, step.shake_seconds, context.direction)
+		_request_shockwave(at, heavy, first_kill, impact_scale)
+	if first_kill and not heavy:
+		get_node("/root/AudioManager").play_sfx_3d(
+			FINISHER_HIT_SOUND, at, KILL_ACCENT_VOLUME_DB, step.audio_pitch
 		)
-	if is_instance_valid(_vfx):
-		_vfx.impact(at, context.direction, heavy, impact_scale)
-	if not _impact_played:
-		_impact_played = true
-		if heavy:
-			get_node("/root/ShockwaveController").request_world(
-				at, SHOCKWAVE_DURATION, SHOCKWAVE_STRENGTH * impact_scale,
-				SHOCKWAVE_COLOR, SHOCKWAVE_RADIUS_PIXELS
-			)
-		get_node("/root/HitstopController").request_local(
-			null, target as Node3D, step.hitstop_seconds * impact_scale
+	if _impact_played:
+		return
+	_impact_played = true
+	if not target is DestructibleProp or target.is_in_group(&"training_dummy"):
+		var impact_volume := FINISHER_HIT_VOLUME_DB if heavy else HIT_VOLUME_DB
+		get_node("/root/AudioManager").play_sfx_3d(
+			FINISHER_HIT_SOUND if heavy else HIT_SOUND,
+			at,
+			impact_volume + linear_to_db(impact_scale),
+			step.audio_pitch * randf_range(1.0 - PITCH_VARIATION, 1.0 + PITCH_VARIATION)
 		)
-		get_node("/root/ScreenShakeController").request(
-			step.shake_pixels * impact_scale
-			* (destructible_shake_multiplier if target is DestructibleProp else 1.0),
-			step.shake_seconds
-		)
-		if not target is DestructibleProp or target.is_in_group(&"training_dummy"):
-			var impact_volume := FINISHER_HIT_VOLUME_DB if heavy else HIT_VOLUME_DB
-			get_node("/root/AudioManager").play_sfx_3d(
-				FINISHER_HIT_SOUND if heavy else HIT_SOUND,
-				at,
-				impact_volume + linear_to_db(impact_scale),
-				step.audio_pitch
-			)
+
+
+## Quick cuts freeze only the target, so the combo keeps flowing; the finisher also catches
+## Foxy for a few frames.
+func _hold_hit(target: Node, heavy: bool, target_seconds: float) -> void:
+	var hitstop := get_node("/root/HitstopController")
+	hitstop.request_local(null, target as Node3D, target_seconds)
+	if heavy and not _impact_played:
+		var scale_for_target: float = hitstop.get_target_scale(target)
+		hitstop.request_local(context.actor, null, FINISHER_ACTOR_HOLD_SECONDS * scale_for_target)
+
+
+func _recoil(art: Node3D, heavy: bool, impact_scale: float, hold_seconds: float) -> void:
+	if not is_instance_valid(art):
+		return
+	var feedback := art.get_node_or_null("DaggerFeedback")
+	if feedback == null:
+		feedback = SPRITE_FEEDBACK.new()
+		feedback.name = "DaggerFeedback"
+		art.add_child(feedback)
+	var distance := (HEAVY_RECOIL_METERS if heavy else RECOIL_METERS) * impact_scale
+	feedback.kick(context.direction, distance, true, impact_scale, hold_seconds)
+
+
+func _spawn_impact(at: Vector3, heavy: bool, killed: bool, impact_scale: float) -> void:
+	if _impact_count >= MAX_IMPACTS_PER_SWING:
+		return
+	_impact_count += 1
+	var impact: Node3D = IMPACT_VFX.new()
+	impact.setup(
+		at,
+		context.direction,
+		context.combo_step.slash_color,
+		heavy,
+		killed,
+		impact_scale,
+		context.actor.global_position.y
+	)
+	get_parent().add_child(impact)
+
+
+func _request_shockwave(at: Vector3, heavy: bool, killed: bool, impact_scale: float) -> void:
+	if not heavy and not killed:
+		return
+	get_node("/root/ShockwaveController").request_world(
+		at,
+		SHOCKWAVE_DURATION,
+		(SHOCKWAVE_STRENGTH if heavy else KILL_SHOCKWAVE_STRENGTH) * impact_scale,
+		SHOCKWAVE_COLOR,
+		SHOCKWAVE_RADIUS_PIXELS if heavy else KILL_SHOCKWAVE_RADIUS_PIXELS,
+		SHOCKWAVE_CHROMA
+	)

@@ -14,6 +14,8 @@ const OLDER_REPEAT_PENALTY := 0.6
 const SIGNATURE_OVERDUE_SECONDS := 18.0
 const SIGNATURE_OVERDUE_WEIGHT := 2.5
 const THUNDER_PHASE_INDEX := 2
+## Venom pools slow Foxy, which would make the rings unfair; they wait until the pools are gone.
+const THUNDER_AFTER_VENOM_SECONDS := 6.5
 
 ## Follow-ups that punish the natural dodge of the skill that just ended, per distance zone.
 const FOLLOW_UPS := {
@@ -185,6 +187,9 @@ func mark_used(kind: int, custom_cooldown: float = -1.0) -> void:
 		_cooldowns[kind] = cd
 	if kind == BlubberbeardSkillData.Kind.THUNDER_RINGS:
 		_since_signature_seconds = 0.0
+	if kind == BlubberbeardSkillData.Kind.VENOM_SPIT:
+		var thunder := BlubberbeardSkillData.Kind.THUNDER_RINGS
+		_cooldowns[thunder] = maxf(get_cooldown_left(thunder), THUNDER_AFTER_VENOM_SECONDS)
 	if kind == _last_skill_kind:
 		_same_skill_streak += 1
 	else:

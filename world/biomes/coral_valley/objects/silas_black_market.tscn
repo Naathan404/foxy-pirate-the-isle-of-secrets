@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_1.tscn" id="cargo_1"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_2.tscn" id="cargo_2"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_3.tscn" id="cargo_3"]
-[ext_resource type="Texture2D" uid="uid://blbe6bone5t32" path="res://assets/sprites/charms/chaos_collector.png" id="chaos"]
+[ext_resource type="Texture2D" uid="uid://dsa27jdacivte" path="res://assets/sprites/charms/chaos_collector.png" id="chaos"]
 [ext_resource type="Texture2D" uid="uid://bmv36ugf5ugny" path="res://assets/sprites/charms/devil_contract.png" id="contract"]
 [ext_resource type="PackedScene" uid="uid://beyw5jqr26w8v" path="res://world/biomes/coral_valley/objects/camp_lantern.tscn" id="lantern"]
 [ext_resource type="Texture2D" uid="uid://cbrjowlg5x4kk" path="res://assets/sprites/charms/fortune_leaf.png" id="leaf"]

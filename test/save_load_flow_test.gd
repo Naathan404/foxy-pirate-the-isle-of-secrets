@@ -26,8 +26,8 @@ const DIFFICULTY_ROOM := "res://world/biomes/coral_valley/map/room_00.tscn"
 const CRAB := preload("res://gameplay/enemies/crab/crab.tscn")
 const ELITE_CRAB := preload("res://gameplay/enemies/crab/elite_crab.tscn")
 const BOSS := preload("res://gameplay/bosses/blubberbeard/blubberbeard.tscn")
-const DAMAGE_MULTIPLIERS := [0.6, 1.0, 1.4]
-const HEALTH_MULTIPLIERS := [0.75, 1.0, 1.2]
+const DAMAGE_MULTIPLIERS := [0.6, 1.0, 1.5]
+const HEALTH_MULTIPLIERS := [0.75, 1.0, 1.6]
 
 var sandbox := SANDBOX.new()
 var failures := 0

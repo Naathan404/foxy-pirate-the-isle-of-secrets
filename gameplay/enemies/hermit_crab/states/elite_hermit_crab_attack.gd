@@ -5,6 +5,9 @@ extends EnemyState
 ## interrupt the burst, while props and other enemies are swept out of the way.
 enum AttackPhase { PREPARE, CHARGE, DASH, IMPACT, STUN }
 
+const RUSH_SOUND := preload("res://assets/audio/enemies/crab_attack.wav")
+const RUSH_DB := -12.0
+
 @export_range(1, 6, 1) var dash_count: int = 3
 @export_range(0.05, 3.0, 0.01, "suffix:s") var preparation_duration: float = 0.6
 @export_range(0.05, 3.0, 0.01, "suffix:s") var telegraph_duration: float = 0.35
@@ -71,6 +74,7 @@ func _update_prepare(delta: float) -> void:
 		enemy.face_direction(_locked_target_position - enemy.global_position)
 		_phase = AttackPhase.CHARGE
 		timer = telegraph_duration
+		(enemy as HermitCrab).play_inhale(timer)
 		enemy.play_directional_animation(&"charge", true)
 
 
@@ -100,8 +104,10 @@ func _start_dash() -> void:
 		var speed := Vector2(enemy.velocity.x, enemy.velocity.z).length()
 		enemy._set_horizontal_velocity(_dash_direction * speed)
 	_phase = AttackPhase.DASH
+	get_node("/root/AudioManager").play_sfx_3d(RUSH_SOUND, enemy.global_position, RUSH_DB)
 	timer = _get_dash_timeout()
 	(enemy as EliteHermitCrab).begin_dash_collision()
+	(enemy as HermitCrab).on_dash_leg_started()
 	enemy.play_directional_animation(&"attack", true)
 	enemy._start_contact_damage()
 
@@ -126,6 +132,7 @@ func _update_dash(delta: float) -> void:
 
 func _finish_dash(impact: bool = false, unreachable: bool = false) -> void:
 	enemy._stop_contact_damage()
+	(enemy as HermitCrab).on_dash_leg_ended()
 	_dash_unreachable = unreachable
 	_dash_index += 1
 	if _dash_index < dash_count and not unreachable:
@@ -135,6 +142,7 @@ func _finish_dash(impact: bool = false, unreachable: bool = false) -> void:
 	enemy._set_horizontal_velocity(Vector3.ZERO)
 	(enemy as EliteHermitCrab).end_dash_collision()
 	if impact:
+		(enemy as HermitCrab).play_shell_hit()
 		_phase = AttackPhase.IMPACT
 		timer = (enemy as HermitCrab).dash_impact_duration_seconds
 		enemy.play_directional_animation(&"hit", true)
@@ -146,6 +154,7 @@ func _begin_stun() -> void:
 	_phase = AttackPhase.STUN
 	timer = (enemy as HermitCrab).dash_stun_duration_seconds
 	enemy.play_directional_animation(&"stun", true)
+	(enemy as HermitCrab).on_dash_stun_started()
 
 
 func _finish_recovery() -> void:

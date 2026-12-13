@@ -1,0 +1,107 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/inventory/menu/discard_dialog.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Journey/Knowledge_Toast_Paper.png" id="paper"]
+
+[sub_resource type="StyleBoxTexture" id="PanelStyle"]
+texture = ExtResource("paper")
+content_margin_left = 36.0
+content_margin_right = 36.0
+content_margin_top = 28.0
+content_margin_bottom = 30.0
+
+[node name="DiscardDialog" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+z_index = 20
+script = ExtResource("script")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.06, 0.035, 0.045, 0.72)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("PanelStyle")
+
+[node name="Content" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="Center/Panel/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Question" type="Label" parent="Center/Panel/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+theme_type_variation = &"BodyLabel"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="QuantityRow" type="HBoxContainer" parent="Center/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="LessButton" type="Button" parent="Center/Panel/Content/QuantityRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 45)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ActionButton"
+text = "-"
+
+[node name="Quantity" type="Label" parent="Center/Panel/Content/QuantityRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_type_variation = &"BodyLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MoreButton" type="Button" parent="Center/Panel/Content/QuantityRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 45)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ActionButton"
+text = "+"
+
+[node name="Actions" type="HBoxContainer" parent="Center/Panel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="ConfirmButton" type="Button" parent="Center/Panel/Content/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 45)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ActionButton"
+text = "DISCARD_BUTTON"
+
+[node name="KeepButton" type="Button" parent="Center/Panel/Content/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 45)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ActionButton"
+text = "DISCARD_KEEP"

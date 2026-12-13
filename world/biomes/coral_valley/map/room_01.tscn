@@ -129,11 +129,17 @@ anchor = 1
 offset_meters = Vector2(5, -3)
 delay_seconds = 0.25
 
+[sub_resource type="Resource" id="TideWave1_Extra1"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("enemy_crab")
+offset_meters = Vector2(-6, 0)
+delay_seconds = 0.4
+
 [sub_resource type="Resource" id="TideWave1"]
 script = ExtResource("raid_wave")
 intent = "First catch: the exits shut and two crabs break out of the sand at once, one each side of the path, while the tide starts to run."
 lead_in_seconds = 0.2
-spawns = Array[ExtResource("raid_spawn")]([SubResource("TideWave1_1"), SubResource("TideWave1_2")])
+spawns = Array[ExtResource("raid_spawn")]([SubResource("TideWave1_1"), SubResource("TideWave1_2"), SubResource("TideWave1_Extra1")])
 
 [sub_resource type="Resource" id="TideWave2_1"]
 script = ExtResource("raid_spawn")
@@ -155,12 +161,24 @@ offset_meters = Vector2(0, 6)
 delay_seconds = 0.6
 metadata/_custom_type_script = "uid://dqrqag8qre3v0"
 
+[sub_resource type="Resource" id="TideWave2_Extra1"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("enemy_crab")
+offset_meters = Vector2(-5, -5)
+delay_seconds = 0.55
+
+[sub_resource type="Resource" id="TideWave2_Extra2"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("enemy_crab")
+offset_meters = Vector2(5, -5)
+delay_seconds = 0.7
+
 [sub_resource type="Resource" id="TideWave2"]
 script = ExtResource("raid_wave")
 intent = "Reinforcements: they rise while the last crab of the first wave is still up, up the beach, beside the path and behind Foxy."
 lead_in_seconds = 0.2
-spawns = Array[ExtResource("raid_spawn")]([SubResource("TideWave2_1"), SubResource("TideWave2_2"), SubResource("Resource_xarjo")])
-enemies_left_to_start = 1
+spawns = Array[ExtResource("raid_spawn")]([SubResource("TideWave2_1"), SubResource("TideWave2_2"), SubResource("Resource_xarjo"), SubResource("TideWave2_Extra1"), SubResource("TideWave2_Extra2")])
+enemies_left_to_start = 2
 
 [sub_resource type="BoxShape3D" id="RaidEntryArea"]
 size = Vector3(19, 5, 31)
@@ -324,7 +342,7 @@ shape = SubResource("RaidEntryArea")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
 script = ExtResource("ground_spawner")
 spawn_extents_meters = Vector2(24, 26)
-telegraph_seconds = 0.75
+telegraph_seconds = 0.7
 elite_telegraph_seconds = 1.3
 spawn_effect_scene = ExtResource("burst_effect")
 spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")

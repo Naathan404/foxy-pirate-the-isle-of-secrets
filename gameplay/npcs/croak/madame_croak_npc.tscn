@@ -8,7 +8,8 @@
 [ext_resource type="Script" path="res://gameplay/npcs/croak/croak_npc.gd" id="croak_script"]
 [ext_resource type="Resource" path="res://data/npcs/madame_croak_data.tres" id="croak_data"]
 [ext_resource type="PackedScene" path="res://gameplay/croak/croak_panel.tscn" id="croak_panel"]
-[ext_resource type="Texture2D" path="res://assets/sprites/npcs/madame_croak/madame_croak_placeholder.png" id="croak_art"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/madame_croak/madame_croak_animations.webp" id="croak_art"]
+[ext_resource type="AnimationLibrary" path="res://gameplay/npcs/croak/croak_animations.tres" id="croak_animations"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_oxwnl"]
 radius = 0.8
@@ -21,17 +22,26 @@ radius = 2.6
 script = ExtResource("croak_script")
 data = ExtResource("croak_data")
 
-[node name="Visual" type="Node3D" parent="." node_paths=PackedStringArray("sprite")]
+[node name="Visual" type="Node3D" parent="." node_paths=PackedStringArray("sprite", "animation_player")]
+position = Vector3(0, 0.25, 0)
 script = ExtResource("croak_visual")
 sprite = NodePath("Sprite")
+animation_player = NodePath("AnimationPlayer")
 
 [node name="Sprite" type="Sprite3D" parent="Visual"]
-pixel_size = 0.011
-offset = Vector2(0, 128)
-billboard = 2
+pixel_size = 0.012
+offset = Vector2(0, 118)
+billboard = 1
 shaded = true
 alpha_cut = 1
 texture = ExtResource("croak_art")
+hframes = 4
+vframes = 2
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Visual"]
+libraries = {
+&"": ExtResource("croak_animations")
+}
 
 [node name="Direction" type="Node3D" parent="."]
 

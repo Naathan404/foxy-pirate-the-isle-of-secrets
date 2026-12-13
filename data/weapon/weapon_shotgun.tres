@@ -6,7 +6,6 @@
 [ext_resource type="Texture2D" uid="uid://1uma6i0msafn" path="res://assets/sprites/items/equipment/Shotgun.png" id="3_icon"]
 [ext_resource type="PackedScene" path="res://gameplay/weapons/attack scenes/shotgun_blast.tscn" id="4_blast"]
 [ext_resource type="PackedScene" path="res://gameplay/weapons/attack scenes/shotgun_broadside.tscn" id="5_broadside"]
-[ext_resource type="Texture2D" uid="uid://dkgcbabex2cff" path="res://assets/ui/player_hud/weapon_skills/Broadside_Blast.png" id="6_skill_icon"]
 
 [sub_resource type="Resource" id="Attack_shotgun"]
 script = ExtResource("2_attack")
@@ -34,7 +33,7 @@ pellet_count = 7
 [sub_resource type="Resource" id="Attack_broadside"]
 script = ExtResource("2_attack")
 animation_prefix = "attack_bow"
-skill_icon = ExtResource("6_skill_icon")
+skill_icon = ExtResource("3_icon")
 display_name = "Broadside Blast"
 description = "Fire both barrels in one powerful cone blast that knocks enemies back. The recoil also pushes Foxy backward."
 attack_scene = ExtResource("5_broadside")

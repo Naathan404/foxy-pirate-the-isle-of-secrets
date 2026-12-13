@@ -14,7 +14,7 @@ const ACTIVE_TEXTURE := preload(
 	"res://assets/sprites/enemies/venom_vine/venom_vine_active_sheet.png"
 )
 const BURROW_TEXTURE := preload("res://assets/sprites/enemies/venom_vine/venom_vine_burrow.png")
-const SPIT_SOUND := preload("res://assets/audio/enemies/venom_attack.wav")
+const SPIT_SOUND := preload("res://assets/audio/enemies/vine_spit.wav")
 const SPIT_VOLUME_DB := -13.0
 const ACTIVE_SHEET_COLUMNS := 6
 const DORMANT_SHEET_COLUMNS := 6

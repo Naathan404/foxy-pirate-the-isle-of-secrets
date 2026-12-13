@@ -2,6 +2,11 @@ extends Node
 ## Device preferences apply at boot and live outside the adventure save slots.
 
 signal bindings_changed
+signal fps_visibility_changed(enabled: bool)
+signal cursor_size_changed(percent: int)
+
+## Order matches the menu choices; the stored value is the index.
+enum Quality { HIGH, MEDIUM, LOW }
 
 const PATH := "user://game_settings.cfg"
 const TEMP_PATH := "user://game_settings.cfg.tmp"
@@ -13,15 +18,29 @@ const DIALOGUE_TRANSLATIONS: Array[Translation] = [
 ]
 const GENERAL_SECTION := "general"
 const LOCALE_KEY := "locale"
+const SHOW_FPS_KEY := "show_fps"
+const DEFAULT_SHOW_FPS := false
+const SHAKE_KEY := "camera_shake_percent"
+const SHAKE_PERCENTAGES: Array[int] = [0, 25, 50, 75, 100]
+const DEFAULT_SHAKE_PERCENT := 100
+const CURSOR_SIZE_KEY := "cursor_size_percent"
+const CURSOR_SIZE_PERCENTAGES: Array[int] = [100, 125, 150, 175, 200, 225, 250, 275, 300]
+const DEFAULT_CURSOR_SIZE_PERCENT := 150
+const FPS_DISPLAY := preload("res://ui/settings/fps_display.gd")
 const DEFAULT_LOCALE := "vi"
+## Read by the Web loading page (tools/web/loading_shell.template.html) before the game exists.
+const WEB_LOCALE_KEY := "foxy_pirate.locale"
 const AUDIO_SECTION := "audio"
+const CHARM_READY_SOUND_KEY := "charm_ready_sound"
 const GRAPHICS_SECTION := "graphics"
 const CONTROLS_SECTION := "controls"
 const FULLSCREEN_KEY := "fullscreen"
 const VSYNC_KEY := "vsync"
 const FRAME_LIMIT_KEY := "frame_limit"
 const MSAA_KEY := "msaa"
-const BUSES: Array[StringName] = [&"Master", &"Music", &"SFX", &"UI", &"Ambience"]
+const QUALITY_KEY := "quality"
+const AMBIENCE_BUS := &"Ambience"
+const BUSES: Array[StringName] = [&"Master", &"Music", &"SFX", &"UI", AMBIENCE_BUS]
 const ACTIONS := {
 	&"up": "Move up",
 	&"left": "Move left",
@@ -59,11 +78,57 @@ const RESERVED_KEYS: Array[Key] = [
 	KEY_F1,
 ]
 const FRAME_LIMITS: Array[int] = [0, 30, 60, 120, 144]
+## Fraction of the window size the 3D scene is drawn at; UI stays at full size.
+const QUALITY_RENDER_SCALES: Array[float] = [1.0, 0.75, 0.67]
+## Shadow maps cost a second pass over the room, so only the top two levels keep them.
+const QUALITY_SHADOWS: Array[bool] = [true, true, false]
+const SHADOW_DEFAULT_META := &"quality_shadow_default"
 const DEFAULT_VSYNC := true
 const DEFAULT_FULLSCREEN := false
 const DEFAULT_FRAME_LIMIT := 0
 const DEFAULT_MSAA := Viewport.MSAA_DISABLED
+const DEFAULT_QUALITY := Quality.HIGH
 const MAX_VOLUME_PERCENT := 100
+const DEFAULT_AMBIENCE_PERCENT := 40
+
+var show_fps: bool:
+	get:
+		var enabled: Variant = _config.get_value(GENERAL_SECTION, SHOW_FPS_KEY, DEFAULT_SHOW_FPS)
+		return enabled if enabled is bool else DEFAULT_SHOW_FPS
+	set(value):
+		if show_fps == value:
+			return
+		_store_preference(GENERAL_SECTION, SHOW_FPS_KEY, value)
+		fps_visibility_changed.emit(value)
+
+var camera_shake_percent: int:
+	get:
+		var percent := _read_int(GENERAL_SECTION, SHAKE_KEY, DEFAULT_SHAKE_PERCENT)
+		return percent if percent in SHAKE_PERCENTAGES else DEFAULT_SHAKE_PERCENT
+	set(percent):
+		if percent in SHAKE_PERCENTAGES and percent != camera_shake_percent:
+			_store_preference(GENERAL_SECTION, SHAKE_KEY, percent)
+
+var camera_shake_scale: float:
+	get:
+		return float(camera_shake_percent) / DEFAULT_SHAKE_PERCENT
+
+var cursor_size_percent: int:
+	get:
+		var percent := _read_int(GENERAL_SECTION, CURSOR_SIZE_KEY, DEFAULT_CURSOR_SIZE_PERCENT)
+		return percent if percent in CURSOR_SIZE_PERCENTAGES else DEFAULT_CURSOR_SIZE_PERCENT
+	set(percent):
+		if percent not in CURSOR_SIZE_PERCENTAGES or cursor_size_percent == percent:
+			return
+		_store_preference(GENERAL_SECTION, CURSOR_SIZE_KEY, percent)
+		cursor_size_changed.emit(percent)
+
+var charm_ready_sound: bool:
+	get:
+		var enabled: Variant = _config.get_value(AUDIO_SECTION, CHARM_READY_SOUND_KEY, true)
+		return enabled if enabled is bool else true
+	set(value):
+		_store_preference(AUDIO_SECTION, CHARM_READY_SOUND_KEY, value)
 
 var _config := ConfigFile.new()
 var _default_bindings: Dictionary[StringName, Array] = {}
@@ -83,9 +148,13 @@ func _ready() -> void:
 		TranslationServer.add_translation(translation)
 	GAME_LOCALIZATION.apply_fonts(get_locale())
 	TranslationServer.set_locale(get_locale())
+	_share_locale_with_web_page(get_locale())
 	_apply_audio()
 	_apply_graphics()
 	_restore_saved_bindings()
+	var fps_display := FPS_DISPLAY.new()
+	fps_display.name = "FpsDisplay"
+	add_child(fps_display)
 
 
 func _notification(what: int) -> void:
@@ -117,10 +186,12 @@ func set_locale(locale: String) -> void:
 	_store_preference(GENERAL_SECTION, LOCALE_KEY, locale)
 	GAME_LOCALIZATION.apply_fonts(locale)
 	TranslationServer.set_locale(locale)
+	_share_locale_with_web_page(locale)
 
 
 func get_volume(bus: StringName) -> int:
-	var percent := _read_int(AUDIO_SECTION, bus, MAX_VOLUME_PERCENT)
+	var default_percent := DEFAULT_AMBIENCE_PERCENT if bus == AMBIENCE_BUS else MAX_VOLUME_PERCENT
+	var percent := _read_int(AUDIO_SECTION, bus, default_percent)
 	return clampi(percent, 0, MAX_VOLUME_PERCENT)
 
 
@@ -151,6 +222,13 @@ func get_msaa() -> Viewport.MSAA:
 	return level as Viewport.MSAA
 
 
+func get_quality() -> Quality:
+	var level := _read_int(GRAPHICS_SECTION, QUALITY_KEY, DEFAULT_QUALITY)
+	if level < Quality.HIGH or level > Quality.LOW:
+		return DEFAULT_QUALITY
+	return level as Quality
+
+
 func set_fullscreen(enabled: bool) -> void:
 	_store_preference(GRAPHICS_SECTION, FULLSCREEN_KEY, enabled)
 	_apply_fullscreen()
@@ -171,6 +249,13 @@ func set_msaa(level: Viewport.MSAA) -> void:
 	if level >= Viewport.MSAA_DISABLED and level <= Viewport.MSAA_8X:
 		_store_preference(GRAPHICS_SECTION, MSAA_KEY, level)
 		get_tree().root.msaa_3d = level
+
+
+func set_quality(level: Quality) -> void:
+	if level < Quality.HIGH or level > Quality.LOW:
+		return
+	_store_preference(GRAPHICS_SECTION, QUALITY_KEY, level)
+	_apply_quality()
 
 
 func rebind(action: StringName, event: InputEvent) -> String:
@@ -207,6 +292,14 @@ func reset_bindings() -> void:
 	for action: StringName in ACTIONS:
 		_replace_binding(action)
 	bindings_changed.emit()
+
+
+func _share_locale_with_web_page(locale: String) -> void:
+	if not OS.has_feature("web"):
+		return
+	# An embedded frame may block storage; the page then falls back to the default language.
+	var script := "try { localStorage.setItem(%s, %s); } catch (error) {}"
+	JavaScriptBridge.eval(script % [JSON.stringify(WEB_LOCALE_KEY), JSON.stringify(locale)])
 
 
 func _store_preference(section: String, key: String, value: Variant) -> void:
@@ -251,6 +344,30 @@ func _apply_graphics() -> void:
 	_apply_vsync()
 	Engine.max_fps = get_frame_limit()
 	get_tree().root.msaa_3d = get_msaa()
+	_apply_quality()
+
+
+func _apply_quality() -> void:
+	var level := get_quality()
+	get_tree().root.scaling_3d_scale = QUALITY_RENDER_SCALES[level]
+	var tree := get_tree()
+	if tree.node_added.is_connected(_apply_light_quality):
+		tree.node_added.disconnect(_apply_light_quality)
+	if not QUALITY_SHADOWS[level]:
+		# Rooms load later, so lights arriving after this call need the same treatment.
+		tree.node_added.connect(_apply_light_quality)
+	for light in tree.root.find_children("*", "Light3D", true, false):
+		_apply_light_quality(light)
+
+
+func _apply_light_quality(node: Node) -> void:
+	var light := node as Light3D
+	if light == null:
+		return
+	if not light.has_meta(SHADOW_DEFAULT_META):
+		light.set_meta(SHADOW_DEFAULT_META, light.shadow_enabled)
+	var scene_default: bool = light.get_meta(SHADOW_DEFAULT_META)
+	light.shadow_enabled = scene_default and QUALITY_SHADOWS[get_quality()]
 
 
 func _apply_fullscreen() -> void:

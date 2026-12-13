@@ -18,6 +18,8 @@ const BALL_CORE := Color(1.0, 0.97, 0.8)
 const HALO_COLOR := Color(1.0, 0.45, 0.08)
 const HALO_SCALE := 2.0
 const PULSE_RADIANS_PER_SECOND := 38.0
+## A ball drawn from the barrel joins its real path over this distance.
+const LEAD_FADE_UNITS := 2.5
 
 static var _outline_material: ShaderMaterial
 ## Pellet materials are immutable: motion, size and pulse live on each node's transform.
@@ -29,26 +31,34 @@ var _halo: MeshInstance3D
 var _trail: ProjectileFireTrail
 var _direction := Vector3.RIGHT
 var _age := 0.0
+var _start := Vector3.ZERO
+var _lead := Vector3.ZERO
 
 
 ## `trail_width` and `trail_time` scale the fire trail scene's ribbons; 0 width means no trail.
+## `lead` shifts the first drawn position from the simulated one, usually to the barrel.
 static func create(
 	parent: Node,
 	at: Vector3,
 	direction: Vector3,
 	size: float,
 	trail_width: float,
-	trail_time: float
+	trail_time: float,
+	lead: Vector3 = Vector3.ZERO
 ) -> ShotgunPelletVisual:
 	var visual := ShotgunPelletVisual.new()
 	visual.name = "ShotgunPellet"
+	# Placed every drawn frame by the owning attack.
+	visual.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	visual._size = size
+	visual._start = at
+	visual._lead = lead
 	parent.add_child(visual)
 	visual._halo = visual._make_quad(ShotgunFx.Shape.GLOW, ShotgunFx.Orient.BILLBOARD, HALO_COLOR)
 	visual._ball = visual._make_quad(ShotgunFx.Shape.BALL, ShotgunFx.Orient.AXIS, BALL_COLOR)
 	visual.place(at, direction)
 	if trail_width > 0.0:
-		visual._trail = make_trail(parent, at, trail_width, trail_time)
+		visual._trail = make_trail(parent, at + lead, trail_width, trail_time)
 	return visual
 
 
@@ -71,12 +81,13 @@ static func make_trail(
 
 
 func place(at: Vector3, direction: Vector3) -> void:
-	global_position = at
+	var joined := smoothstep(0.0, LEAD_FADE_UNITS, _start.distance_to(at))
+	global_position = at + _lead * (1.0 - joined)
 	if not direction.is_zero_approx():
 		_direction = direction.normalized()
 	_apply_transforms()
 	if _trail != null:
-		_trail.follow(at)
+		_trail.follow(global_position)
 
 
 func set_size(size: float) -> void:

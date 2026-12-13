@@ -19,6 +19,7 @@ signal speed_boost_started(duration_seconds: float, multiplier: float)
 signal speed_boost_ended
 
 const DIALOGUE_STATE_PRIORITY: int = 20
+const ATTACK_AIM := preload("res://gameplay/player/player_attack_aim.gd")
 ## Above Hit (50), so nothing pulls Foxy out of the fall while the screen closes.
 const VOID_FALL_STATE_PRIORITY: int = 60
 const DIZZY_OVERLAY_NAME := PlayerStatusOverlays.DIZZY_OVERLAY_NAME
@@ -374,6 +375,8 @@ func receive_damage(damage: DamageContext) -> float:
 			amount = float(weapon_controller.call("modify_incoming_damage", amount, damage))
 	if is_instance_valid(charm_socket_manager):
 		amount = charm_socket_manager.modify_incoming_damage(amount, damage)
+	if is_instance_valid(potion):
+		amount *= potion.buffs.damage_multiplier()
 	if not is_finite(amount) or amount <= 0.0 or not hp.is_alive():
 		return 0
 	if is_poison_tick:
@@ -504,9 +507,13 @@ func _read_input() -> void:
 		return
 	if dead or is_instance_valid(_casting_charm):
 		return
-	attack_held = is_action_allowed(attack_action) and Input.is_action_pressed(attack_action)
-	var secondary_blocked: bool = (
-		is_instance_valid(potion_selector) and potion_selector.blocks_secondary_attack()
+	var has_selector := is_instance_valid(potion_selector)
+	var attack_blocked := has_selector and potion_selector.blocks_attack(attack_action)
+	var secondary_blocked := has_selector and potion_selector.blocks_attack(secondary_attack_action)
+	attack_held = (
+		not attack_blocked
+		and is_action_allowed(attack_action)
+		and Input.is_action_pressed(attack_action)
 	)
 	secondary_attack_held = (
 		not secondary_blocked
@@ -544,7 +551,11 @@ func _read_input() -> void:
 		move_direction = move_direction.normalized()
 	if InputMap.has_action(dash_action) and Input.is_action_just_pressed(dash_action):
 		request_dash()
-	if InputMap.has_action(attack_action) and Input.is_action_just_pressed(attack_action):
+	if (
+		not attack_blocked
+		and InputMap.has_action(attack_action)
+		and Input.is_action_just_pressed(attack_action)
+	):
 		request_attack()
 	elif (
 		not secondary_blocked
@@ -664,38 +675,7 @@ func _consume_attack_input() -> void:
 
 # Chốt hướng đánh theo chuột; thiếu mục tiêu hợp lệ thì giữ hướng nhìn.
 func build_attack_context() -> AttackContext:
-	var context := AttackContext.new()
-	context.actor = self
-	context.team = team
-	context.action = pending_attack_action
-	context.origin = global_position
-	context.direction = Vector3(last_facing_direction.x, 0.0, last_facing_direction.z)
-	if context.direction.is_zero_approx():
-		context.direction = Vector3.BACK
-	context.direction = context.direction.normalized()
-
-	var mouse_target: Variant = _get_mouse_target()
-	if mouse_target is Vector3:
-		context.target_position = mouse_target
-		context.has_target = true
-		var aim_direction: Vector3 = mouse_target - context.origin
-		aim_direction.y = 0.0
-		if not aim_direction.is_zero_approx():
-			context.direction = aim_direction.normalized()
-	return context
-
-
-# Chiếu chuột xuống mặt phẳng XZ ngang nhân vật
-func _get_mouse_target() -> Variant:
-	var active_camera := _get_active_camera()
-	if not is_instance_valid(active_camera):
-		return null
-
-	var mouse_position := get_viewport().get_mouse_position()
-	var ray_start := active_camera.project_ray_origin(mouse_position)
-	var ray_direction := active_camera.project_ray_normal(mouse_position)
-	var ground_plane := Plane(Vector3.UP, global_position.y)
-	return ground_plane.intersects_ray(ray_start, ray_direction)
+	return ATTACK_AIM.build(self, _get_active_camera())
 
 
 # Không đổi vũ khí khi đang đánh, dash, bị hit hoặc chết
@@ -986,39 +966,10 @@ func _on_charm_grapple_finished() -> void:
 	_charm_grapple_tween = null
 
 
+func set_permanent_move_speed_multiplier(multiplier: float) -> void:
+	_swamp.permanent_move_speed_multiplier = maxf(0.0, multiplier)
+
+
 func _get_move_speed() -> float:
-	if data == null:
-		return 0.0
-	var stats: Dictionary[StringName, float] = {
-		&"move_speed_flat": 0.0,
-		&"move_speed_multiplier": 1.0,
-	}
-	if is_instance_valid(charm_socket_manager):
-		charm_socket_manager.modify_stats(stats)
-	var status_speed_mult := _get_status_move_speed_multiplier()
-	var swamp_mult := _swamp.get_move_speed_multiplier(self)
-	# Thứ tự stat: base -> tổng flat -> tích multiplier -> clamp.
-	return maxf(
-		0.0,
-		(
-			(data.move_speed + stats[&"move_speed_flat"])
-			* stats[&"move_speed_multiplier"]
-			* environment_move_speed_multiplier
-			* status_speed_mult
-			* swamp_mult
-		)
-	)
-
-
-func _get_status_move_speed_multiplier() -> float:
-	# Wind Surge shrugs off every enemy slow; poison damage and the other effects still apply.
-	if has_speed_boost():
-		return 1.0
-	var mult := 1.0
-	if is_poisoned():
-		mult = minf(mult, poison_move_speed_multiplier)
-	if is_dizzy():
-		mult = minf(mult, dizzy_move_speed_multiplier)
-	if is_snared():
-		mult = minf(mult, _snare_move_speed_multiplier)
-	return mult
+	var boost := potion.buffs.movement_multiplier() if is_instance_valid(potion) else 1.0
+	return _swamp.get_move_speed(self, _snare_move_speed_multiplier) * boost

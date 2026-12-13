@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" uid="uid://rp5mbciko3vn" path="res://gameplay/enemies/barrel/barrel.tscn" id="new_b"]
 [ext_resource type="PackedScene" uid="uid://b0cb0x0phm3f4" path="res://gameplay/enemies/crab/crab.tscn" id="new_c"]
 [ext_resource type="PackedScene" uid="uid://dxap5702u8brd" path="res://gameplay/enemies/hermit_crab/hermit_crab.tscn" id="new_h"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/hermit_crab/stormshell_hermit.tscn" id="enemy_stormshell"]
 [ext_resource type="Script" uid="uid://dqrqag8qre3v0" path="res://world/gimmick/raid/raid_spawn_spec.gd" id="ns"]
 [ext_resource type="Script" uid="uid://hmtwwikk5suy" path="res://world/gimmick/raid/raid_ground_spawner.gd" id="nsp"]
 [ext_resource type="Script" uid="uid://c2clcd6fo53vh" path="res://world/gimmick/raid/raid_stage.gd" id="nst"]
@@ -179,7 +180,7 @@ size = Vector3(4.1307616, 0.5, 2.918457)
 
 [sub_resource type="Resource" id="DockAmbush_0_0"]
 script = ExtResource("ns")
-scene = ExtResource("new_h")
+scene = ExtResource("enemy_stormshell")
 anchor = 1
 offset_meters = Vector2(-4, -5)
 
@@ -197,10 +198,22 @@ anchor = 1
 offset_meters = Vector2(-6, -9)
 delay_seconds = 0.6
 
+[sub_resource type="Resource" id="DockAmbush_0_Extra1"]
+script = ExtResource("ns")
+scene = ExtResource("new_c")
+offset_meters = Vector2(-6, 0)
+delay_seconds = 0.55
+
+[sub_resource type="Resource" id="DockAmbush_0_Extra2"]
+script = ExtResource("ns")
+scene = ExtResource("new_c")
+offset_meters = Vector2(5, 5)
+delay_seconds = 0.7
+
 [sub_resource type="Resource" id="DockAmbush_0"]
 script = ExtResource("nw")
 intent = "Left-bank defenders pressure the lever while the platforms align."
-spawns = Array[ExtResource("ns")]([SubResource("DockAmbush_0_0"), SubResource("DockAmbush_0_1"), SubResource("DockAmbush_0_2")])
+spawns = Array[ExtResource("ns")]([SubResource("DockAmbush_0_0"), SubResource("DockAmbush_0_1"), SubResource("DockAmbush_0_2"), SubResource("DockAmbush_0_Extra1"), SubResource("DockAmbush_0_Extra2")])
 
 [sub_resource type="BoxShape3D" id="DockAmbushArea"]
 size = Vector3(13, 5, 20)
@@ -221,7 +234,7 @@ shader_parameter/corridor_darkness = 0.3
 [sub_resource type="QuadMesh" id="RoomDarknessQuad"]
 
 [node name="room_29" unique_id=975130894 instance=ExtResource("1_base")]
-editor_description = "Storm Raft Run - a log raft loops out to sea between the west bank and the east dock while lightning hunts the deck."
+editor_description = "Storm Raft Run - a log raft ferries straight between the west bank and the east dock while lightning hunts the deck."
 boundary_openings = Array[Rect2]([Rect2(2.2, -23, 8.6, 46), Rect2(10.6, 8.8, 4.6, 14)])
 open_exits = 11
 up_destination_scene = "res://world/biomes/coral_valley/map/room_21.tscn"
@@ -382,11 +395,11 @@ transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 12.4, 0, 6.4)
 ground_shadow = true
 
 [node name="Raft" type="Node3D" parent="." index="7" unique_id=1622860628]
-editor_description = "Storm raft. Docks are route markers 0 (west) and 4 (east); each crossing loops out to sea (south going east, north coming back)."
+editor_description = "Storm raft. Docks are route markers 0 (west) and 1 (east); each crossing goes straight over."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 0)
 script = ExtResource("platform_movement")
-move_speed = 3.2
-route_marker_paths = Array[NodePath]([NodePath("Route/DockWest"), NodePath("Route/South1"), NodePath("Route/South2"), NodePath("Route/South3"), NodePath("Route/DockEast"), NodePath("Route/North1"), NodePath("Route/North2"), NodePath("Route/North3")])
+move_speed = 1.5
+route_marker_paths = Array[NodePath]([NodePath("Route/DockWest"), NodePath("Route/DockEast")])
 
 [node name="Platform" type="AnimatableBody3D" parent="Raft" index="0" unique_id=1113579503 groups=["footstep_wood"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2229166, 0, 0)
@@ -403,37 +416,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.046923637, 0, 0.09233403)
 shape = SubResource("PlatformShape")
 
 [node name="OnboardLever" parent="Raft/Platform" index="2" unique_id=1646335941 node_paths=PackedStringArray("target_platforms") instance=ExtResource("shore_lever")]
-editor_description = "Casts off: four route steps carry the raft around the loop to the other dock."
+editor_description = "Casts off: the raft crosses to the other dock."
 transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, -1.092896, 0.6338238, -1.5)
 target_platforms = [NodePath("../..")]
 destination_mode = 3
-route_step_count = 4
+route_step_count = 1
 
 [node name="Route" type="Node3D" parent="Raft" index="1" unique_id=1437461397]
 
 [node name="DockWest" type="Marker3D" parent="Raft/Route" index="0" unique_id=1311112626]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -1)
 
-[node name="South1" type="Marker3D" parent="Raft/Route" index="1" unique_id=616182893]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, 13)
-
-[node name="South2" type="Marker3D" parent="Raft/Route" index="2" unique_id=1089558948]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 0, 19)
-
-[node name="South3" type="Marker3D" parent="Raft/Route" index="3" unique_id=362571044]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 11.5)
-
 [node name="DockEast" type="Marker3D" parent="Raft/Route" index="4" unique_id=395945761]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 1)
-
-[node name="North1" type="Marker3D" parent="Raft/Route" index="5" unique_id=429516211]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -11)
-
-[node name="North2" type="Marker3D" parent="Raft/Route" index="6" unique_id=288841010]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0, -19)
-
-[node name="North3" type="Marker3D" parent="Raft/Route" index="7" unique_id=178618292]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -11)
 
 [node name="WestCallLever" parent="." index="8" unique_id=2070554875 node_paths=PackedStringArray("target_platforms") instance=ExtResource("shore_lever")]
 editor_description = "Calls the raft back to the west dock (route marker 0). Ignored while it travels or is already here."
@@ -442,18 +437,18 @@ target_platforms = [NodePath("../Raft")]
 destination_mode = 5
 
 [node name="EastCallLever" parent="." index="9" unique_id=660715247 node_paths=PackedStringArray("target_platforms") instance=ExtResource("shore_lever")]
-editor_description = "Calls the raft to the east dock (route marker 4)."
+editor_description = "Calls the raft to the east dock (route marker 1)."
 transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 12.2, 0.87700033, -5.2)
 target_platforms = [NodePath("../Raft")]
 destination_mode = 5
-route_marker_index = 4
+route_marker_index = 1
 
 [node name="BarrelSouthBank" parent="." index="10" unique_id=1971906467 instance=ExtResource("new_b")]
-editor_description = "Shells the raft as it rounds the southern loop."
+editor_description = "Guards the south of the west bank."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.21, 11.6)
 
 [node name="BarrelNorthBank" parent="." index="11" unique_id=375134603 instance=ExtResource("new_b")]
-editor_description = "Covers the north loop from the west bank, out of reach of both doors."
+editor_description = "Guards the north of the west bank, out of reach of both doors."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, -8.5)
 
 [node name="RandomSeaweed" type="Node3D" parent="." index="12" unique_id=1508713904]
@@ -477,7 +472,7 @@ locks_room = false
 activation_area = NodePath("EntryArea")
 spawner = NodePath("../Spawner")
 waves = Array[ExtResource("nw")]([SubResource("DockAmbush_0")])
-wave_pause_seconds = 0.6
+wave_pause_seconds = 0.5
 
 [node name="EntryArea" type="Area3D" parent="DockAmbush/Stage" index="0" unique_id=1663974885]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.5, 1)
@@ -491,7 +486,7 @@ shape = SubResource("DockAmbushArea")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.252, 1)
 script = ExtResource("nsp")
 spawn_extents_meters = Vector2(15, 22)
-telegraph_seconds = 0.85
+telegraph_seconds = 0.7
 wake_sleeping_enemies = true
 spawn_effect_scene = ExtResource("nburst")
 spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")
@@ -514,7 +509,7 @@ editor_description = "Lightning hunts the raft deck while it is at sea; quiet wh
 script = ExtResource("storm_director")
 profile = ExtResource("raft_profile")
 only_while_travelling = NodePath("../Raft")
-initial_delay_seconds = 1.4
+initial_delay_seconds = 0.4
 min_interval_seconds = 2.4
 max_interval_seconds = 3.4
 strikes_per_volley = 1

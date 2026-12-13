@@ -26,16 +26,24 @@ thập; chọn một biome đã mở để zoom vào lưới phòng của nó.
 | Phím | Tầng thế giới | Tầng biome |
 | --- | --- | --- |
 | Mũi tên / rê chuột | Chọn biome | — |
-| Enter / click | Zoom vào biome | — |
+| Enter / click | Zoom vào biome | Bấm chuột trái vào phòng để ghim hoặc bỏ ghim |
 | Esc / chuột phải | Đóng bản đồ | Quay lại tầng thế giới |
 | M | Đóng bản đồ | Đóng bản đồ |
 | Lăn chuột / kéo chuột | — | Zoom tại con trỏ (1x–4x) / kéo để di chuyển |
+
+Có thể ghim nhiều phòng. Cờ đỏ hiện ở mép phòng đã thăm hoặc phòng liền kề
+đang hiện trong sương. Bấm và thả trên cùng phòng để đổi trạng thái. Kéo từ 6 px,
+cuộn, dùng chuột giữa hoặc chọn trụ dịch chuyển không đổi ghim. Mất focus hủy lần
+kéo đang dở. `world_map_view.gd` quản lý thao tác bấm, kéo và thu phóng.
+
+`MapProgress` lưu ghim theo đường dẫn scene trong `world.pinned_rooms` khi lưu game.
+Save cũ mặc định không có ghim. Ghim không mở phòng, trụ hay nhiệm vụ.
 
 Thanh hướng dẫn dưới bản đồ dùng icon phím và chuột cùng bộ màu kem/đỏ với Inventory.
 `ui/world_map/world_map_hints.gd` đổi nhóm icon theo tầng thế giới hoặc biome; các nhóm
 tự xuống hàng khi thiếu chiều rộng. Icon giữ cao 38 px, nhãn hành động 22 px. Các hình
 mới gồm cụm phím mũi tên, Esc, con lăn và chuột trái kèm mũi tên kéo; M, Enter và hai
-nút chuột tái sử dụng art hiện có. Cách điều khiển không thay đổi.
+nút chuột tái sử dụng art hiện có.
 
 ## Thêm biome hoặc phòng mới
 
@@ -130,8 +138,9 @@ tranh biome như trước. Đổi thứ tự pool có thể đổi hình đượ
 Không dùng lại tranh toàn vùng cho các ô phòng. Tranh Coral Valley đầy đủ chỉ còn ở tầng
 thế giới; trạng thái khám phá và đường nối không thay đổi.
 
-Các phòng dùng pool ảnh được phóng `SHARED_ROOM_ART_SCALE = 2.2` lần so với footprint
-cũ. `WorldMapArt.room_illustration()` căn theo alpha của tranh, không tính viền PNG
+Các phòng dùng pool ảnh được phóng theo `BiomeMapData.room_art_scale` so với footprint
+cũ; Coral giữ mức mặc định 2,2 cho khoảng cách hai ô. `WorldMapArt.room_illustration()`
+căn theo alpha của tranh, không tính viền PNG
 trong suốt; bounds được cache, không đọc ảnh mỗi frame. Vì vậy phần đảo nhìn thấy lớn
 hơn khoảng 3 lần, lấp bớt khoảng trống giữa các cầu nối. Vùng rê chuột dùng cùng kích
 thước. Phòng chưa khám phá và footprint Hub vẫn theo bố cục cũ.
@@ -142,6 +151,39 @@ Ký hiệu chỉ hiện khi phòng đã khám phá, giống các marker khác. S
 phòng mới có metadata `room_role = "Boss"` được gán marker Boss tự động.
 
 Nguồn nội dung, bảng ánh xạ và prompt: [Coral room icons](../../assets/ui/map/coral_rooms/README.md).
+
+## Icon phòng Misty Swamp
+
+45 phòng Misty dùng chín tranh nhỏ cùng nét với Coral: đước/rễ nổi, gốc cây mục,
+ao đá rêu, tràm, lau sậy, vòm rễ, đầm sen, dương xỉ và thân cây đổ. Gán theo cảnh quan
+phòng, không có cặp phòng nối trực tiếp dùng cùng hình. Phòng không nối nhau vẫn có
+thể dùng chung hình. Bảng gán nằm trong manifest.
+
+`room_art_scale = 1.35` tăng khoảng 23% so với bản thu nhỏ 1,1, cho lưới cách nhau
+một ô. Tranh rộng tối đa 94,5% khoảng cách tâm phòng; `room_hover_scale = 1.04`
+giữ khung khi rê chuột dưới một ô (98,28%). `room_pier_width_scale = 0.7` làm cầu
+mảnh hơn để ưu tiên tranh. Coral giữ các mức mặc định 2,2 / 1,14 / 1,0.
+Vùng rê chuột và sương mỏng dùng cùng kích thước tranh.
+`map_texture` được gán riêng theo phòng và giữ nguyên khi Sync;
+`room_textures` là pool dự phòng cho phòng mới. Cả chín PNG RGBA 256×256, tổng
+527.310 byte, nén PNG lossless; import lossless, mipmaps bật, giới hạn 256 px.
+Texture RGBA8 có mipmaps dùng khoảng 341 KiB mỗi ảnh trước chi phí engine.
+Ảnh sinh gốc đã chọn tổng 9.040.328 byte giữ ngoài thư mục runtime, giảm khoảng 94,2%.
+Các mẫu mới được cắt khoảng trống dư trước khi thu nhỏ, giữ tỉ lệ và alpha.
+Prompt, bảng gán, dung lượng từng ảnh và kiểm chứng ở
+[báo cáo asset](../../assets/ui/map/misty_rooms/README.md) và
+[manifest](../../assets/ui/map/misty_rooms/manifest.json).
+
+`RoomMapData.dense_fog` được Sync đọc từ node dùng script `DenseFogZone`, kể cả
+scene kế thừa. Hiện phòng 05, 25, 27 có cờ này. `WorldMapArt.room_fog()` vẽ sương
+mỏng trôi nhẹ trên tranh phòng đã khám phá, dưới marker; sương trang trí không tự
+bật cờ. Khi thêm hoặc bỏ vùng sương dày, dùng **Sync rooms from scenes** và lưu
+map resource. Không ảnh hưởng sương che phòng chưa khám phá.
+
+Đã xem icon trên nền sáng/tối ở cỡ nhỏ, chạy lint toàn bộ GDScript tracked và render
+canvas bản đồ EN/VI bằng Godot 4.7.2. Probe đối chiếu cờ sương với scene 00, 05,
+11, 25, 27. Import toàn dự án còn báo UID `uid://v02r6563vw6l` không nhận diện và
+resource save thiếu đường dẫn; chưa xác minh luồng mở map từ lượt chơi/save thật.
 
 ## Trạng thái hiển thị
 
@@ -174,8 +216,11 @@ Phòng (sương mù chiến tranh): bản đồ chỉ cho người chơi biết 
 vòng "đã biết" lan thêm một lớp. `WorldMapData.get_frontier_rooms(progress)` tính vòng này.
 Phòng hiện tại có vòng sonar và ghim Foxy.
 
-**Safe room** (phòng có `safe_room = true`, nơi có lửa trại) hiện huy hiệu ngọn lửa ở góc
-phòng khi đã thăm. Cờ này lấy từ scene khi Sync nên không cần
+**Safe room** cho phép gắn, tháo và đổi bùa trong cả phòng. Phòng có Silas cũng là
+safe room, kể cả khi không có lửa trại. `safe_room` mô tả quyền gameplay;
+`has_campfire` mô tả lửa trại thực tế. Chỉ phòng an toàn có lửa trại mới hiện huy
+hiệu ngọn lửa khi đã thăm; phòng có Silas nhưng không có lửa trại dùng riêng icon
+chợ đen. Các cờ và marker chợ đen của trường hợp này lấy từ scene khi Sync nên không cần
 chỉnh tay. Chú thích (Safe room, You are here, Explored, Unexplored) hiện ở góc dưới trái
 ở giữa đáy hải đồ của tầng phòng. Màu chỉnh trong Inspector của Canvas và material của `Sea`.
 
@@ -184,7 +229,10 @@ icon đồng xu đầu lâu lấy từ Buy của Shop qua `assets/ui/map/black_m
 cho Coral Valley `room_19` và Hub `silas_tent`, chỉ hiện sau khi phòng đã được khám phá.
 Chú thích tầng phòng có mục
 `Silas / Black market`. Hai scene có metadata `room_role = "NPCSilas"`, nên Sync nhận
-đúng ký hiệu khi tạo mới dữ liệu phòng và vẫn giữ marker đã chỉnh ở các lần Sync sau.
+đúng ký hiệu khi tạo mới dữ liệu phòng. Mỗi lần Sync kiểm tra Silas và lửa trại
+thực tế; phòng có Silas nhưng không có lửa trại luôn nhận marker chợ đen, kể cả
+khi dữ liệu cũ đã gán checkpoint. Phòng có cả Silas và lửa trại vẫn giữ ký hiệu
+checkpoint/lửa trại.
 
 Checkpoint và huy hiệu safe room dùng nét lửa có sẵn trong bộ Charm, qua
 `assets/ui/map/checkpoint_icon.tres`; không dùng hình thoi hoặc đĩa viền vàng.

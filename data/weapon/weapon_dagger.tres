@@ -6,7 +6,6 @@
 [ext_resource type="PackedScene" uid="uid://q2jqrxyd2k31" path="res://gameplay/weapons/attack scenes/dagger_attack.tscn" id="1_up41l"]
 [ext_resource type="PackedScene" uid="uid://bu8agnheexxo8" path="res://gameplay/weapons/attack scenes/dagger_throw.tscn" id="4_throw"]
 [ext_resource type="Script" uid="uid://h4bmmt67610i" path="res://data/weapon/melee_combo_step.gd" id="5_combo"]
-[ext_resource type="Texture2D" uid="uid://c0w3bdvb853fu" path="res://assets/ui/player_hud/weapon_skills/Boomerang_Blade.png" id="7_tjtgk"]
 
 [sub_resource type="Resource" id="ComboStep_first"]
 script = ExtResource("5_combo")
@@ -17,9 +16,9 @@ knockback_multiplier = 0.6
 step_distance = 1.0
 dash_cancel_fraction = 0.0
 reach_multiplier = 1.5
-hitstop_seconds = 0.115
-shake_pixels = 9.5
-shake_seconds = 0.2
+hitstop_seconds = 0.065
+shake_pixels = 10.5
+shake_seconds = 0.16
 
 [sub_resource type="Resource" id="ComboStep_second"]
 script = ExtResource("5_combo")
@@ -31,9 +30,10 @@ step_distance = 0.5
 step_duration = 0.1
 dash_cancel_fraction = 0.0
 reach_multiplier = 1.5
-hitstop_seconds = 0.115
-shake_pixels = 9.5
-shake_seconds = 0.2
+hitstop_seconds = 0.075
+shake_pixels = 11.5
+shake_seconds = 0.17
+audio_pitch = 1.28
 
 [sub_resource type="Resource" id="ComboStep_third"]
 script = ExtResource("5_combo")
@@ -45,18 +45,19 @@ step_distance = 0.5
 step_duration = 0.1
 dash_cancel_fraction = 0.0
 reach_multiplier = 1.5
-hitstop_seconds = 0.115
-shake_pixels = 9.5
+hitstop_seconds = 0.095
+shake_pixels = 13.0
 shake_seconds = 0.2
+audio_pitch = 1.1
 
 [sub_resource type="Resource" id="ComboStep_finisher"]
 script = ExtResource("5_combo")
-windup_seconds = 0.35
+windup_seconds = 0.28
 active_seconds = 0.19
 recovery_seconds = 0.24
 damage_multiplier = 2.0
 stagger_multiplier = 1.75
-knockback_multiplier = 1.3
+knockback_multiplier = 1.5
 step_distance = 1.5
 step_duration = 0.16
 dash_cancel_fraction = 0.75
@@ -67,9 +68,9 @@ reach_multiplier = 1.8
 straight_thrust = true
 slash_width = 1.0
 slash_color = Color(1, 0.61, 0.22, 1)
-hitstop_seconds = 0.12
-shake_pixels = 12.0
-shake_seconds = 0.26
+hitstop_seconds = 0.08
+shake_pixels = 14.0
+shake_seconds = 0.28
 audio_pitch = 0.85
 heavy_impact = true
 emphasize_damage_popup = true
@@ -78,11 +79,12 @@ emphasize_damage_popup = true
 script = ExtResource("1_nasaw")
 attack_scene = ExtResource("1_up41l")
 combo_steps = Array[ExtResource("5_combo")]([SubResource("ComboStep_first"), SubResource("ComboStep_second"), SubResource("ComboStep_third"), SubResource("ComboStep_finisher")])
+combo_reset_seconds = 0.35
 metadata/_custom_type_script = "uid://bl3xskt8h6bl7"
 
 [sub_resource type="Resource" id="Resource_throw"]
 script = ExtResource("1_nasaw")
-skill_icon = ExtResource("7_tjtgk")
+skill_icon = ExtResource("1_tjtgk")
 display_name = "Returning Dagger"
 description = "Throw your dagger forward. It hits enemies on the way out and returns to your hand."
 attack_scene = ExtResource("4_throw")

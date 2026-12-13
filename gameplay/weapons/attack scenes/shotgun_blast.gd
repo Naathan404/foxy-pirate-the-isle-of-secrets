@@ -113,7 +113,8 @@ func activate() -> void:
 				}
 			)
 		)
-	ShotgunFx.muzzle_blast(get_parent(), muzzle, forward, _floor_y, muzzle_scale)
+	var barrel := get_held_weapon_tip(muzzle)
+	ShotgunFx.muzzle_blast(get_parent(), barrel, forward, _floor_y, muzzle_scale)
 	_play_sound(fire_sound, muzzle, fire_volume_db, randf_range(0.94, 1.06))
 	_request_shake(fire_shake_pixels, fire_shake_seconds)
 	CharmFeel.flash(self, flash_color, flash_opacity, 0.09)
@@ -300,7 +301,8 @@ func _make_ball(muzzle: Vector3, direction: Vector3, trailed: bool) -> ShotgunPe
 		direction,
 		ball_size * randf_range(0.85, 1.15),
 		trail_width_scale if trailed else 0.0,
-		trail_time_scale
+		trail_time_scale,
+		get_held_weapon_tip(muzzle) - muzzle
 	)
 
 

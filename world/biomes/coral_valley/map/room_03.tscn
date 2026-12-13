@@ -389,6 +389,11 @@ editor_description = "Driftwood rope fence drawn along the invisible player wall
 script = ExtResource("edge_fence")
 room = NodePath("..")
 
+[node name="StoneCircleLever" parent="." node_paths=PackedStringArray("target_platforms") instance=ExtResource("shore_lever")]
+editor_description = "The lever in the five-stone circle toggles platform B on the right."
+transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, -0.6, 1.31359, 11.4)
+target_platforms = [NodePath("../PlatformB")]
+
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]
 [editable path="Exits/UpPath"]

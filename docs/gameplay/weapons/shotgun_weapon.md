@@ -140,7 +140,7 @@ khúc xạ, đạn nhỏ kết thúc bằng một đám nổ duy nhất. Khi c�
 | `assets/ui/player_hud/shotgun/shell_loaded.png`, `shell_spent.png` | Bản cắt gọn 102×128 của `shotgun_shell.png`: có màu và tô xám (HUD, vỏ văng). Đổi hình gốc thì tạo lại 2 file này |
 | `assets/sprites/items/blueprints/shotgun_blueprint.png` | Blueprint |
 | `assets/ui/player_hud/weapon_skills/Broadside_Blast.png` | Icon skill |
-| `assets/sprites/foxy/weapon_casts/shotgun.png`, `shotgun_skill.png` | Foxy cầm súng, 4×2 frame: ngắm, bắn, giật, hạ súng |
+| `gameplay/player/weapon_spine_animator.gd` | Foxy giữ nguyên rig Spine, cầm ảnh shotgun mới: ngắm, bắn, giật, hạ súng; xem [animation Spine](spine_weapon_animation.md) |
 | `gameplay/weapons/shotgun_fx.gd`, `.gdshader` | VFX procedural dùng chung (vụ nổ cartoon, đạn tròn, lửa, khói, sóng nón, nứt đất, vỏ đạn) |
 | `gameplay/weapons/shotgun_pellet_visual.gd` | Quả đạn tròn + đuôi lửa |
 | `gameplay/weapons/shotgun_screen_dim.gd` | Làm tối viền màn hình khi tụ lực |

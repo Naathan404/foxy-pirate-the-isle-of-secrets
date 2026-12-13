@@ -12,6 +12,10 @@ const TARGET_HEIGHT_UNITS := 0.9
 ## Longest the charge's own particle burst is kept alive.
 const CHARGE_FX_SECONDS := 2.0
 const CHARGE_DIM_FADE_SECONDS := 0.9
+## The charge glow is drawn this much nearer the camera, clear of the barrel and the ground.
+const CHARGE_LIFT_UNITS := 0.8
+## The screen ripple starts this far past the barrel, so it does not bend Foxy or the gun.
+const RIPPLE_FORWARD_UNITS := 2.0
 
 @export var hitbox: HitBox
 
@@ -149,7 +153,12 @@ func activate() -> void:
 	global_position = muzzle
 	var half_angle := deg_to_rad(cone_degrees) * 0.5
 	var fx := ShotgunFx.broadside_blast(
-		get_parent(), muzzle, forward, _floor_y, context.range_units, half_angle
+		get_parent(),
+		get_held_weapon_tip(muzzle),
+		forward,
+		_floor_y,
+		context.range_units,
+		half_angle
 	)
 	_spawn_volley(muzzle, forward, half_angle)
 	_play_aftershocks(fx, muzzle, forward)
@@ -157,7 +166,8 @@ func activate() -> void:
 	_recoil(actor, forward)
 	CharmFeel.shake(self, fire_shake_pixels, fire_shake_seconds)
 	CharmFeel.flash(self, flash_color, flash_opacity, 0.22, 2)
-	CharmFeel.shockwave(self, muzzle, flash_color, 380.0, shockwave_strength, 0.6)
+	var ripple := muzzle + forward * RIPPLE_FORWARD_UNITS
+	CharmFeel.shockwave(self, ripple, flash_color, 380.0, shockwave_strength, 0.6)
 	ShotgunFx.shout(get_parent(), muzzle + Vector3.UP * 2.2 + forward * 1.5, blast_text)
 	ShotgunFx.trail_behind(get_parent(), actor, recoil_seconds + 0.12, true)
 	_play_moment()
@@ -215,7 +225,7 @@ func _update_windup_visuals(delta: float) -> void:
 		return
 	var progress := _windup_progress()
 	var forward := _forward()
-	var muzzle := _muzzle()
+	var muzzle := get_held_weapon_tip(_muzzle(), CHARGE_LIFT_UNITS)
 	if is_instance_valid(_telegraph):
 		var radius := context.range_units
 		var ground := Vector3(muzzle.x, _floor_y + 0.03, muzzle.z)
@@ -380,7 +390,8 @@ func _add_ball(muzzle: Vector3, direction: Vector3, heavy: bool) -> void:
 		direction,
 		heavy_ball_size if heavy else pellet_size * randf_range(0.8, 1.15),
 		heavy_trail_width if heavy else pellet_trail_width,
-		trail_time_scale
+		trail_time_scale,
+		get_held_weapon_tip(muzzle) - muzzle
 	)
 	(
 		_balls
@@ -422,7 +433,7 @@ func _advance_ball(ball: Dictionary, delta: float) -> bool:
 func _begin_charge_effects() -> void:
 	_ring_timer = 0.0
 	_dim = ShotgunScreenDim.create(self)
-	var muzzle := _muzzle()
+	var muzzle := get_held_weapon_tip(_muzzle(), CHARGE_LIFT_UNITS)
 	_charge_fx = ShotgunFx.create_empty(get_parent(), muzzle, _floor_y, CHARGE_FX_SECONDS)
 	_charge_ball = ShotgunPelletVisual.create(get_parent(), muzzle, _forward(), 0.05, 0.0, 0.0)
 	for index in charge_trail_count:

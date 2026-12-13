@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/cargo_1.tscn" id="dec0"]
 [ext_resource type="PackedScene" uid="uid://b0cb0x0phm3f4" path="res://gameplay/enemies/crab/crab.tscn" id="enemy_crab"]
 [ext_resource type="PackedScene" uid="uid://dxap5702u8brd" path="res://gameplay/enemies/hermit_crab/hermit_crab.tscn" id="enemy_hermit"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/hermit_crab/stormshell_hermit.tscn" id="enemy_stormshell"]
 [ext_resource type="PackedScene" uid="uid://d0ygcokpmdb3n" path="res://world/biomes/coral_valley/objects/beach_palm_01.tscn" id="fixed_palm_01"]
 [ext_resource type="PackedScene" uid="uid://cmp8k4pnenasl" path="res://world/biomes/coral_valley/objects/beach_palm_02.tscn" id="fixed_palm_02"]
 [ext_resource type="PackedScene" uid="uid://dlo41ppcw1e4o" path="res://world/biomes/coral_valley/objects/beach_palm_03.tscn" id="fixed_palm_03"]
@@ -351,7 +352,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.21, -0.6)
 player_detection_radius = 3.5
 movement_radius = 1.5
 
-[node name="PracticeHermit" parent="." index="10" unique_id=1338942003 instance=ExtResource("enemy_hermit")]
+[node name="PracticeHermit" parent="." index="10" unique_id=1338942003 instance=ExtResource("enemy_stormshell")]
 editor_description = "After the lesson: a sturdy target to lure under the next rings."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.4, 0.21, 5.8)
 dash_impact_duration_seconds = 0.84
@@ -360,6 +361,12 @@ dash_stun_duration_seconds = 1.6
 [node name="PracticeCrab" parent="." index="11" unique_id=259669428 instance=ExtResource("enemy_crab")]
 editor_description = "Second practice target on the east flats."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, 0.21, 8.6)
+
+[node name="RodCrabSouth" parent="." instance=ExtResource("enemy_crab")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.21, 2.5)
+
+[node name="PracticeCrabWest" parent="." instance=ExtResource("enemy_crab")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.21, 2)
 
 [node name="ExpeditionProps" type="Node3D" parent="." index="12" unique_id=1181322214]
 

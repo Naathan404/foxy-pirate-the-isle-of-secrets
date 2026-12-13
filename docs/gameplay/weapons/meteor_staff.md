@@ -43,6 +43,6 @@ within a 272 x 232 frame. The Sprite3D offset (-14, 88) places that point on
 the world target, matching the hitbox center.
 
 The staff icon is used in inventory and as the skill icon. The cast VFX is authored
-in `meteor_charge_vfx.tscn`; the impact burst uses the meteor spritesheet. Foxy uses
-the existing dagger attack animation until a dedicated staff animation is
-available. The impact audio currently reuses the existing bow impact sound.
+in `meteor_charge_vfx.tscn`; the impact burst uses the meteor spritesheet. Foxy holds
+the staff on the Spine rig and the charge follows its head; see
+[weapon animation](spine_weapon_animation.md). The impact audio currently reuses the existing bow impact sound.

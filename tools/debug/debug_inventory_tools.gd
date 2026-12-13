@@ -6,8 +6,10 @@ const INPUT_HEIGHT := 32.0
 const ITEM_ICON_WIDTH := 24
 const TIDE_PEARL := preload("res://data/items/quest/tide_pearl.tres")
 const TIDE_PEARL_TARGET := 5
+const FONTS := preload("res://ui/shared/ui_fonts.gd")
 
 var _inventory: Inventory
+var _weapons: WeaponController
 var _items: Array[BaseItem] = []
 var _filtered: Array[BaseItem] = []
 var _search: LineEdit
@@ -16,6 +18,7 @@ var _quantity: SpinBox
 var _add: Button
 var _clear: Button
 var _fill_pearls: Button
+var _blueprints: Button
 var _details: Label
 var _feedback: Label
 
@@ -23,6 +26,7 @@ var _feedback: Label
 func setup(player: Player) -> void:
 	name = "InventoryTools"
 	_inventory = player.get_node("Inventory") as Inventory
+	_weapons = player.weapon_controller
 	_items = SaveContentCatalog.get_items()
 	_items.sort_custom(
 		func(a: BaseItem, b: BaseItem) -> bool:
@@ -71,16 +75,26 @@ func setup(player: Player) -> void:
 	_fill_pearls.custom_minimum_size.y = INPUT_HEIGHT
 	_fill_pearls.pressed.connect(_fill_tide_pearls)
 	add_child(_fill_pearls)
+	_blueprints = Button.new()
+	_blueprints.name = "GrantAllBlueprints"
+	_blueprints.text = "DEBUG_GRANT_ALL_BLUEPRINTS"
+	_blueprints.tooltip_text = "DEBUG_GRANT_ALL_BLUEPRINTS_HINT"
+	_blueprints.add_theme_font_override("font", FONTS.BODY)
+	_blueprints.custom_minimum_size.y = INPUT_HEIGHT
+	_blueprints.pressed.connect(_grant_all_blueprints)
+	add_child(_blueprints)
 	_clear = Button.new()
 	_clear.text = "Clear Inventory"
 	_clear.custom_minimum_size.y = INPUT_HEIGHT
 	_clear.pressed.connect(_clear_inventory)
 	add_child(_clear)
 	_feedback = Label.new()
+	_feedback.add_theme_font_override("font", FONTS.BODY)
 	_feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_feedback.add_theme_font_size_override("font_size", 14)
 	add_child(_feedback)
 	_inventory.changed.connect(_refresh)
+	_weapons.collection_changed.connect(_refresh)
 	_filter_items("")
 
 
@@ -120,6 +134,7 @@ func _refresh() -> void:
 	_add.disabled = item == null
 	_clear.disabled = _inventory.get_empty_slot_count() == _inventory.slots.size()
 	_fill_pearls.disabled = _inventory.count_item(TIDE_PEARL.item_id) >= TIDE_PEARL_TARGET
+	_blueprints.disabled = not _has_locked_blueprints()
 	if item == null:
 		_details.text = "No matching items."
 	else:
@@ -156,6 +171,24 @@ func _fill_tide_pearls() -> void:
 		return
 	var leftover := _inventory.add_item(TIDE_PEARL, missing)
 	_feedback.text = "DEBUG_TIDE_PEARLS_READY" if leftover == 0 else "DEBUG_TIDE_PEARLS_NO_SPACE"
+	_refresh()
+
+
+func _has_locked_blueprints() -> bool:
+	for entry: WeaponCollectionEntry in _weapons.collection:
+		if entry != null and entry.definition != null and not entry.blueprint_unlocked:
+			return true
+	return false
+
+
+func _grant_all_blueprints() -> void:
+	if not OS.has_feature("editor") or not OS.is_debug_build():
+		return
+	for entry: WeaponCollectionEntry in _weapons.collection:
+		if entry == null or entry.definition == null or entry.blueprint_unlocked:
+			continue
+		_weapons.set_blueprint_unlocked(entry.definition.weapon_id, true)
+	_feedback.text = "DEBUG_BLUEPRINTS_GRANTED"
 	_refresh()
 
 
