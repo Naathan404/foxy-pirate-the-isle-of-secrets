@@ -55,7 +55,9 @@ func _ready() -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _capture_action != &"":
+		_cancel_capture()
+	elif what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		SETTINGS_SCRIPT.MENU_TRANSLATIONS.apply_theme(self)
 		if visible:
 			_refresh_language.call_deferred()
