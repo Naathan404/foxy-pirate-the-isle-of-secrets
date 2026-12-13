@@ -366,7 +366,7 @@ messages = {
 [&"", &"Text/dialogue_bosses_seraphina_phase_three_07/text"]: [&"THEN DON\'T TAKE AWAY MY LAST HOPE!"],
 [&"", &"Character/npc_master_tortuga/name"]: [&"Master Tortuga"],
 [&"", &"DIALOGUE_NAME_FOXY"]: [&"Foxy"],
-[&"", &"FOXY_TUTORIAL_003"]: [&"My old dagger! I thought I\'d lost it for good. I\'ve got my hat and my blade. I can still set out!"],
+[&"", &"FOXY_TUTORIAL_003"]: [&"My old dagger! I thought I\'d lost it for good. As long as I\'ve got my blade, I can still set out!"],
 [&"", &"Text/dialogue_bosses_blubberbeard_intro_08/text"]: [&"You want glory, I want treasure. So what\'s the difference between us, kid?"],
 [&"", &"Text/dialogue_bosses_blubberbeard_intro_07/text"]: [&"Crossing the sea, risking your neck, storming all the way in here, just to get what you want..."],
 [&"", &"Text/dialogue_bosses_blubberbeard_intro_09/text"]: [&"I\'m not some ruthless pirate like you!"],

@@ -366,7 +366,7 @@ messages = {
 [&"", &"Text/dialogue_bosses_seraphina_phase_three_07/text"]: [&"VẬY THÌ ĐỪNG CƯỚP ĐI HY VỌNG CUỐI CÙNG CỦA TA!"],
 [&"", &"Character/npc_master_tortuga/name"]: [&"Bậc thầy thợ rèn Tortuga"],
 [&"", &"DIALOGUE_NAME_FOXY"]: [&"Foxy"],
-[&"", &"FOXY_TUTORIAL_003"]: [&"Dao gia truyền của ta! Tưởng mất luôn rồi chứ. Còn mũ, còn dao... Vẫn lên đường được!"],
+[&"", &"FOXY_TUTORIAL_003"]: [&"Dao gia truyền của ta! Tưởng mất luôn rồi chứ. Còn dao là vẫn lên đường được!"],
 [&"", &"Text/dialogue_bosses_blubberbeard_intro_08/text"]: [&"Ngươi muốn danh vọng, ta muốn kho báu. Chúng ta khác nhau ở điểm nào, nhóc con?"],
 [&"", &"Text/dialogue_bosses_blubberbeard_intro_07/text"]: [&"Vượt biển, liều mạng, xông vào tận đây chỉ để đạt được thứ mình muốn..."],
 [&"", &"Text/dialogue_bosses_blubberbeard_intro_09/text"]: [&"Tôi đâu phải loại hải tặc tàn bạo như ông!"],
