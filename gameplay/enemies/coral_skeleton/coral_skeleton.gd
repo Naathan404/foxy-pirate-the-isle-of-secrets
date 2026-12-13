@@ -189,9 +189,9 @@ func _get_target_aim_point() -> Vector3:
 	var hurt_shape := target.get_node_or_null(^"HurtBox/CollisionShape3D") as Node3D
 	if is_instance_valid(hurt_shape):
 		return hurt_shape.global_position
-	var hurtbox := target.get_node_or_null(^"HurtBox") as Node3D
-	if is_instance_valid(hurtbox):
-		return hurtbox.global_position + Vector3.UP * aim_height_offset
+	var target_hurtbox := target.get_node_or_null(^"HurtBox") as Node3D
+	if is_instance_valid(target_hurtbox):
+		return target_hurtbox.global_position + Vector3.UP * aim_height_offset
 	return target.global_position + Vector3.UP * aim_height_offset
 
 
