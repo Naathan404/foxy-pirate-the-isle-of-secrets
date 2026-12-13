@@ -175,12 +175,16 @@ func finish() -> void:
 	queue_free()
 
 
+func _create_impact() -> BarrelInkSplash:
+	return IMPACT_SCENE.instantiate() as BarrelInkSplash
+
+
 ## `normal` is the surface hit; a floor hit leaves an ink stain, a mid-air hit only splashes.
 func _spawn_impact(at: Vector3, normal: Vector3 = Vector3.ZERO) -> void:
 	var parent := get_parent()
 	if not is_instance_valid(parent) or parent.is_queued_for_deletion():
 		return
-	var impact := IMPACT_SCENE.instantiate() as BarrelInkSplash
+	var impact := _create_impact()
 	parent.add_child(impact)
 	impact.global_position = at
 	impact.play(normal)

@@ -13,6 +13,8 @@ const BOLT_SHADER := preload("res://world/gimmick/storm/storm_bolt.gdshader")
 const PLAYER_GROUP := &"player"
 const ENEMY_GROUP := &"enemy"
 const BOSS_GROUP := &"boss"
+## Creatures that live off lightning: no bolt or side arc hurts or stuns them.
+const LIGHTNING_PROOF_GROUP := &"lightning_proof"
 ## Same as the tide sweep: interrupts ordinary attacks, below the charm grapple (60).
 const ENEMY_STUN_STATE_PRIORITY := 55
 ## Enemy origins sit at the middle of their body, so their edge reaches a little further.
@@ -148,6 +150,8 @@ func _hit_enemies() -> int:
 		var enemy := node as EnemyBase
 		if enemy == null or enemy.dead or enemy.is_in_group(BOSS_GROUP):
 			continue
+		if _is_lightning_proof(enemy):
+			continue
 		var distance := _horizontal_distance(enemy.global_position)
 		if distance <= reach:
 			_shock(enemy, 1.0)
@@ -173,6 +177,14 @@ func _shock(enemy: EnemyBase, damage_ratio: float) -> void:
 		enemy.receive_damage(_make_damage(amount))
 	if not enemy.dead and profile.enemy_stun_seconds > 0.0:
 		_stun(enemy)
+
+
+# Slag vents and geysers share this class and still hurt them.
+func _is_lightning_proof(enemy: EnemyBase) -> bool:
+	return (
+		profile.look == StormStrikeProfile.Look.LIGHTNING
+		and enemy.is_in_group(LIGHTNING_PROOF_GROUP)
+	)
 
 
 ## A short-lived crackling bolt from the top of the strike to `target`.

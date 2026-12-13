@@ -8,13 +8,13 @@ implementation covers enemy drops, collection, the runtime wallet and HUD.
 | Enemy | Drop chance | Gold per successful drop |
 | --- | --- | --- |
 | Regular enemy | 50% | 2–5 |
-| Elite crab, hermit crab and barrel | 100% | 9–12 |
+| Elite enemies | 100% | 10–15 |
 
 These starting rates use the supplied potion price benchmarks: 25G for a small
 health potion and 45G for a large one. Expected direct Gold per kill is 1.75G
-for regular enemies and 10.5G for elites. Roughly 15 regular kills fund a small
+for regular enemies and 12.5G for elites. Roughly 15 regular kills fund a small
 potion and 26–27 fund a large one; 3 elite kills guarantee a small potion and
-4–5 fund a large one. These estimates exclude selling materials and chest rewards.
+4–5 fund a large one. Variant mini bosses set their own ranges. These estimates exclude selling materials and chest rewards.
 
 `EnemyData` exposes `Gold Drop / Min Gold Amount`, `Max Gold Amount` and
 `Gold Drop Chance`. A successful drop samples a uniform integer including both

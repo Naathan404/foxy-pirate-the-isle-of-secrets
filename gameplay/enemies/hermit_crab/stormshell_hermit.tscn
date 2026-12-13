@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://dxap5702u8brd" path="res://gameplay/enemies/hermit_crab/hermit_crab.tscn" id="1_hermit"]
+[ext_resource type="Script" path="res://gameplay/enemies/hermit_crab/stormshell_hermit.gd" id="2_script"]
+[ext_resource type="Resource" path="res://world/gimmick/storm/profiles/storm_lightning.tres" id="3_bolt"]
+[ext_resource type="Resource" path="res://data/enemies/stormshell_hermit_data.tres" id="9_data"]
+
+[ext_resource type="Script" path="res://gameplay/enemies/hermit_crab/storm_rod.gd" id="10_rod"]
+[ext_resource type="Resource" path="res://gameplay/enemies/hermit_crab/stormshell_arrival.tres" id="arrival"]
+
+[node name="StormshellHermit" groups=["lightning_proof"] instance=ExtResource("1_hermit")]
+script = ExtResource("2_script")
+data = ExtResource("9_data")
+
+[node name="StormRod" type="Node3D" parent="."]
+script = ExtResource("10_rod")
+arrival_profile = ExtResource("arrival")
+strike_profile = ExtResource("3_bolt")
+
+[node name="Visual" parent="." index="0"]
+skeleton_data_path = "res://assets/spine/enemies/Enemy_HermitCarb/stormshell/hermit_stormshell_skeleton.tres"
+
+[node name="Sprite3D" parent="Visual" index="0"]
+modulate = Color(0.55, 0.75, 1, 1)

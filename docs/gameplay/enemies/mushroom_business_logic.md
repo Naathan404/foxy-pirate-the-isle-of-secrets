@@ -30,7 +30,7 @@ Toàn bộ vòng đời được điều phối bởi [MushroomPatrol](../../../
 
 ## 2. Biến thể `EliteMushroom`
 
-[EliteMushroom](../../../gameplay/enemies/mushroom/elite_mushroom.tscn) kế thừa trực tiếp `mushroom.tscn` với body `1.5×`, gắn `EliteFeedback` và [elite_mushroom_data.tres](../../../data/enemies/elite_mushroom_data.tres) (`18.0 HP`, `move_speed = 0.95`, `attack_damage = 2.0`, `knockback_resistance = 0.5`, `stagger_threshold = 120.0`, rơi `3× Mushroom Cap`, `9–12` vàng).
+[EliteMushroom](../../../gameplay/enemies/mushroom/elite_mushroom.tscn) kế thừa trực tiếp `mushroom.tscn` với body `1.5×`, gắn `EliteFeedback` và [elite_mushroom_data.tres](../../../data/enemies/elite_mushroom_data.tres) (`18.0 HP`, `move_speed = 0.95`, `attack_damage = 2.0`, `knockback_resistance = 0.5`, `stagger_threshold = 120.0`, rơi `3× Mushroom Cap`, `10–15` vàng).
 
 - **Giữ nguyên toàn bộ chiêu cũ + Hai hình thái di chuyển (`FOOTLESS <-> LEGGED`):**
   - Ngụy trang/lang thang dùng hình thái **Không Chân** (`mushroom_footless_4dir.png`, `mushroom_charge_4dir.png`) với nhịp nhảy cây trồng quen thuộc, giữ nguyên nhảy áp sát, phun mây cận chiến (`<= 2.5m`), bật lùi & phản công khi bị đánh.

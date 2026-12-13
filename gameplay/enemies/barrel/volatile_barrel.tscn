@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://rp5mbciko3vn" path="res://gameplay/enemies/barrel/barrel.tscn" id="1_barrel"]
+[ext_resource type="Script" path="res://gameplay/enemies/barrel/volatile_barrel.gd" id="2_script"]
+[ext_resource type="Resource" path="res://gameplay/enemies/barrel/volatile/powder_blast.tres" id="3_blast"]
+[ext_resource type="Resource" path="res://gameplay/enemies/barrel/volatile/powder_shot_blast.tres" id="4_shot"]
+[ext_resource type="Resource" path="res://data/enemies/volatile_barrel_data.tres" id="9_data"]
+
+[node name="VolatileBarrel" instance=ExtResource("1_barrel")]
+script = ExtResource("2_script")
+data = ExtResource("9_data")
+blast_profile = ExtResource("3_blast")
+shot_blast_profile = ExtResource("4_shot")
+
+[node name="Visual" parent="." index="0"]
+skeleton_data_path = "res://assets/spine/enemies/Enemy_Barrel/powder/barrel_powder_skeleton.tres"
+
+[node name="Sprite3D" parent="Visual" index="0"]
+modulate = Color(1, 0.5, 0.45, 1)

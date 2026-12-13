@@ -210,8 +210,12 @@ func _get_bullet_damage_hp() -> float:
 	return data.attack_damage
 
 
+func _create_bullet() -> BarrelBullet:
+	return BULLET_SCENE.instantiate() as BarrelBullet
+
+
 func _spawn_bullet(direction: Vector3, spawn_position: Vector3) -> void:
-	var bullet := BULLET_SCENE.instantiate() as BarrelBullet
+	var bullet := _create_bullet()
 	if bullet == null:
 		return
 	bullet.lifetime = bullet_lifetime

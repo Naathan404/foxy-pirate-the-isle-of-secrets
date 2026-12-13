@@ -198,7 +198,7 @@ cuối: móc + triều + quái) → `07` Trại Cuối Bờ (lửa trại và Si
 | `room_28` | Medium, đỏ, bão | **Đồn Thu Lôi** (Raid) | Ba cột thu lôi, sét đánh từng cột và tóe tia phụ sang quái gần cột | Trái `26`, phải `29` |
 | `room_29` | 2 mảnh, bão | **Chuyến Bè Giữa Bão** | Bè lớn vòng ra biển giữa hai bến; sét đánh lên boong khi bè chạy | Trái `28`, phải `30`, trên `21` |
 | `room_30` | Small, bão | **Bãi Hàng Kẹp Lửa** | Phục kích không khóa; thùng hàng làm chỗ nấp bị sét phá dần | Trái `29`, phải `31` |
-| `room_31` | Small, đỏ, bão | **Mắt Bão** (Raid) | Trận cuối vùng bão, một đảo; bão leo thang 1 → 2 → 3 vòng theo đợt; Elite Crab giữa mắt bão | Trái `30`, trên `23` |
+| `room_31` | Small, đỏ, bão | **Mắt Bão** (Raid) | Trận cuối vùng bão, một đảo; bão leo thang 1 → 2 → 3 vòng theo đợt; Elite Crab giữa mắt bão. Dọn xong: cột thu lôi ánh vàng gọi lại Ốc Sét Khổng Lồ, mỗi lần nghỉ một lượt | Trái `30`, trên `23` |
 | `room_32` | Small, khói than | **Sân Ngục** (Raid) | Hai dãy song sắt, mỗi dãy một đoạn gỉ phá được; lính canh trồi lên thì khóa cửa, song sắt chặn đạn; rương vàng | Dưới `11`, phải `33` |
 | `room_33` | Phòng NPC, khói than | **Lò Rèn Ngục** | Master Tortuga bị nhốt sau song; cần chìa của Chief Jailer ở `34`, mở ngục thì bị phục kích 3 đợt; rèn món đầu rồi ông về hub ([chuỗi giải cứu](coral_valley_expansion.md#tuyển-master-tortuga)) | Trái `32`, phải `34` |
 | `room_34` | Medium, đỏ, khói than | **Bãi Xỉ** (Raid) | Khe xỉ phun theo hàng, nhịp cố định học được; Elite Hermit chặn đường về vườn; dọn xong bệ **Ngọc Lò Rèn** trồi lên | Trái `33`, dưới `14` |
@@ -518,7 +518,7 @@ tới khi Foxy sở hữu). Charm chỉ gắn được ở lửa trại, gần n
 | Đợt | Ý đồ | Quái |
 | --- | --- | --- |
 | 1 Phục kích | Vây quanh Foxy | Crab ×5, Hermit Crab |
-| 2 Hàng pháo | Barrel dọc mép bắc, xương và cua ép Foxy di chuyển | Barrel ×3 (tâm, −8/−9, 0/−10, 8/−9), Coral Skeleton, Crab ×2 |
+| 2 Hàng pháo | Barrel dọc mép bắc, xương và cua ép Foxy di chuyển | Barrel ×2 (tâm, −8/−9, 8/−9), Thùng Dễ Nổ (tâm, 0/−10), Coral Skeleton, Crab ×2 |
 | 3 Gọng kìm | Hai nhóm từ tây và đông | **Elite Crab** (Foxy, −6/0, 0 s), Crab (Foxy, −5/−3, 0,2 s), **Elite Hermit Crab** (Foxy, 6/0, 0,8 s), Hermit Crab (Foxy, 5/3, 1 s) |
 | 4 Thuyền trưởng ma | Rung lâu, elite ở tâm, hộ vệ vây | **Elite Coral Skeleton** (tâm, 0/−3, 0 s), **Elite Barrel** (tâm, 0/−10, 0,5 s), Crab, Hermit Crab, Coral Skeleton (tam giác quanh Foxy, 2–2,6 s) |
 
@@ -574,13 +574,14 @@ một cần xả triều (`TideLever`) ở mép đảo. Đánh cần thì làn �
 mọi quái trong làn, kể cả Foxy nếu đứng đó. Mỗi cần nạp lại sau một vòng triều. Đợt quái được
 đặt để dồn quái vào các làn.
 `FlatTide/EnemySpawner` tắt (`enemies_per_tide = 0`, `wave_chance = 0`): xả triều không sinh
-thêm quái. Toàn bộ quái của trận đến từ ba đợt `Raid/Spawner` bên dưới.
+thêm quái. Toàn bộ quái của trận đến từ bốn đợt `Raid/Spawner` bên dưới.
 
 | Đợt | Ý đồ | Quái |
 | --- | --- | --- |
 | 1 Làm quen | Cua trong làn tây và quanh Foxy | Crab ×6 (ba con trong làn tây, ba con cạnh Foxy) |
-| 2 Hai làn | Barrel ở làn bắc, xương ép từ làn đông | Barrel ×2 (tâm, −4/−12, 4/−12), Coral Skeleton ×2 (tâm, 11/−3, 11/3), Crab ×2 |
+| 2 Hai làn | Barrel ở làn bắc, xương ép từ làn đông | Thùng Dễ Nổ (tâm, −4/−12), Barrel (tâm, 4/−12), Coral Skeleton ×2 (tâm, 11/−3, 11/3), Crab ×2 |
 | 3 Lũ | Elite ở mỗi làn, rồi một con sau lưng Foxy | **Elite Crab** (tâm, −11/0, 0 s), Barrel (tâm, 0/−12, 0,5 s), **Elite Hermit Crab** (tâm, 11/0, 1 s), Crab (Foxy, 0/5, 1,8 s) |
+| 4 Chốt sổ | Mini boss một mình | **Ốc Sét Khổng Lồ** (tâm) |
 
 Làn tây phủ từ mép tây tới x = −6, làn bắc từ mép bắc tới z = −8, làn đông từ x = 6 tới mép
 đông. Ba cần đứng ngay ngoài làn của mình: (−5, 5), (0, −6,5), (5, 5).

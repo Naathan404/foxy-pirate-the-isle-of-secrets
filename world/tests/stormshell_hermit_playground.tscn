@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://p0q25uhsjrb3" path="res://world/biomes/coral_valley/base_scenes/base_medium_room.tscn" id="1_room"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/hermit_crab/stormshell_hermit.tscn" id="2_storm"]
+[ext_resource type="PackedScene" uid="uid://dxap5702u8brd" path="res://gameplay/enemies/hermit_crab/hermit_crab.tscn" id="3_hermit"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/crab/crab.tscn" id="4_crab"]
+
+[node name="StormshellHermitPlayground" instance=ExtResource("1_room")]
+
+[node name="Foxy" parent="." index="3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 6)
+
+[node name="Stormshell" parent="." instance=ExtResource("2_storm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.5, -3)
+
+[node name="Hermit" parent="." instance=ExtResource("3_hermit")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.5, -5)
+
+[node name="Crab" parent="." instance=ExtResource("4_crab")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.5, 3)

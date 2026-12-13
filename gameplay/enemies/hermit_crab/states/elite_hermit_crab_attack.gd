@@ -102,6 +102,7 @@ func _start_dash() -> void:
 	_phase = AttackPhase.DASH
 	timer = _get_dash_timeout()
 	(enemy as EliteHermitCrab).begin_dash_collision()
+	(enemy as HermitCrab).on_dash_leg_started()
 	enemy.play_directional_animation(&"attack", true)
 	enemy._start_contact_damage()
 
@@ -126,6 +127,7 @@ func _update_dash(delta: float) -> void:
 
 func _finish_dash(impact: bool = false, unreachable: bool = false) -> void:
 	enemy._stop_contact_damage()
+	(enemy as HermitCrab).on_dash_leg_ended()
 	_dash_unreachable = unreachable
 	_dash_index += 1
 	if _dash_index < dash_count and not unreachable:
@@ -146,6 +148,7 @@ func _begin_stun() -> void:
 	_phase = AttackPhase.STUN
 	timer = (enemy as HermitCrab).dash_stun_duration_seconds
 	enemy.play_directional_animation(&"stun", true)
+	(enemy as HermitCrab).on_dash_stun_started()
 
 
 func _finish_recovery() -> void:

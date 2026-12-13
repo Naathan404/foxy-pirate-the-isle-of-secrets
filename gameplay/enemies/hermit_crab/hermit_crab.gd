@@ -46,6 +46,20 @@ func _physics_process(delta: float) -> void:
 		_resume_player_detection()
 
 
+## Hook for variants: the attack state calls it as the stun after a dash begins.
+func on_dash_stun_started() -> void:
+	pass
+
+
+## Hooks for variants of the multi-dash attack: each leg's start and end.
+func on_dash_leg_started() -> void:
+	pass
+
+
+func on_dash_leg_ended() -> void:
+	pass
+
+
 func has_dash_impact() -> bool:
 	if is_instance_valid(contact_hitbox):
 		for area: Area3D in contact_hitbox.get_overlapping_areas():
