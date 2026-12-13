@@ -139,6 +139,7 @@ func _show_page(page: Page) -> void:
 				int(_preferences.show_fps),
 				func(index: int) -> void: _preferences.show_fps = index == 1
 			)
+			_add_cursor_size()
 		Page.AUDIO:
 			for bus in SETTINGS_SCRIPT.BUSES:
 				_add_volume(bus)
@@ -168,6 +169,25 @@ func _add_language() -> void:
 			_preferences.set_locale(SETTINGS_SCRIPT.MENU_TRANSLATIONS.LOCALES[index])
 	)
 	_status.text = "SETTINGS_PILOT"
+
+
+func _add_cursor_size() -> void:
+	var choices: Array[String] = []
+	for percent in SETTINGS_SCRIPT.CURSOR_SIZE_PERCENTAGES:
+		choices.append(
+			(
+				"SETTINGS_CURSOR_SIZE_DEFAULT"
+				if percent == SETTINGS_SCRIPT.DEFAULT_CURSOR_SIZE_PERCENT
+				else "%d%%" % percent
+			)
+		)
+	_add_options(
+		"SETTINGS_CURSOR_SIZE",
+		choices,
+		SETTINGS_SCRIPT.CURSOR_SIZE_PERCENTAGES.find(_preferences.cursor_size_percent),
+		func(index: int) -> void:
+			_preferences.cursor_size_percent = SETTINGS_SCRIPT.CURSOR_SIZE_PERCENTAGES[index]
+	)
 
 
 func _add_volume(bus: StringName) -> void:
@@ -345,6 +365,7 @@ func _reset_page() -> void:
 		Page.GENERAL:
 			_preferences.set_locale(SETTINGS_SCRIPT.DEFAULT_LOCALE)
 			_preferences.show_fps = SETTINGS_SCRIPT.DEFAULT_SHOW_FPS
+			_preferences.cursor_size_percent = SETTINGS_SCRIPT.DEFAULT_CURSOR_SIZE_PERCENT
 		Page.AUDIO:
 			_preferences.reset_audio()
 		Page.GRAPHICS:

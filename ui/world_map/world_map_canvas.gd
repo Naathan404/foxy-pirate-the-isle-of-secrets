@@ -163,6 +163,9 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	# The chart keeps moving while the tree is paused behind the map.
 	if not Engine.is_editor_hint() and is_visible_in_tree():
+		mouse_default_cursor_shape = (
+			Control.CURSOR_DRAG if _is_room_layer_shown() else Control.CURSOR_POINTING_HAND
+		)
 		_update_sea()
 		queue_redraw()
 

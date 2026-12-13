@@ -15,6 +15,7 @@ const SCREEN_MARGIN_PIXELS := 12.0
 const FADE_SECONDS := 0.16
 const ENTER_OFFSET_PIXELS := 6.0
 const INTERACT_ACTION := &"interact"
+const CURSOR_GROUP := &"cursor_interactions"
 const COST_CHIP_SCENE := preload("res://gameplay/forge/tortuga_cost_chip.tscn")
 const ICON_HEIGHT_PIXELS := 32.0
 ## Drawn keycaps for bindings that have one; any other key falls back to a text keycap.
@@ -28,6 +29,8 @@ const KEY_ICONS := {
 @export var prompt_text: String = "Talk"
 ## Optional action font; empty uses the shared Inventory theme.
 @export var prompt_font: Font
+## Screen picking footprint in world units; independent of the larger proximity trigger.
+@export var cursor_hover_size_units := Vector2(1.4, 1.8)
 
 var _enabled := true
 var _interactors: Array[Player] = []
@@ -43,6 +46,7 @@ var _enter_offset := 0.0
 
 
 func _ready() -> void:
+	add_to_group(CURSOR_GROUP)
 	_prompt = _create_prompt()
 	get_node("/root/GameSettings").bindings_changed.connect(_refresh_prompt_key)
 	body_entered.connect(_on_body_entered)
@@ -107,6 +111,34 @@ func clear_prompt_cost() -> void:
 	if _cost_chip != null and _cost_chip.visible:
 		_cost_chip.hide()
 		_prompt.reset_size()
+
+
+func is_cursor_interaction_available() -> bool:
+	var interactor := _get_interactor()
+	return (
+		_enabled
+		and is_visible_in_tree()
+		and interactor != null
+		and not interactor.blocked
+		and not JournalUnlockToast.is_showing(get_tree())
+	)
+
+
+func get_cursor_screen_rect(camera: Camera3D) -> Rect2:
+	var side := camera.global_basis.x * cursor_hover_size_units.x * 0.5
+	var top := Vector3.UP * cursor_hover_size_units.y
+	var corners: Array[Vector3] = [
+		global_position - side,
+		global_position + side,
+		global_position - side + top,
+		global_position + side + top,
+	]
+	var bounds := Rect2(camera.unproject_position(corners[0]), Vector2.ZERO)
+	for corner in corners:
+		if camera.is_position_behind(corner):
+			return Rect2()
+		bounds = bounds.expand(camera.unproject_position(corner))
+	return bounds
 
 
 func set_interaction_enabled(value: bool) -> void:
