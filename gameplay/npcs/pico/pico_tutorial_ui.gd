@@ -286,11 +286,7 @@ func set_objective(
 ) -> void:
 	var changed := title != _objective_title or instruction != _objective_detail
 	if changed and not (same_task and title == _objective_title):
-		var previous := _objective_title if not _objective_title.is_empty() else _objective_detail
-		_objective_finished = not previous.is_empty()
-		_objective_feedback_text = previous
-		_objective_feedback_seconds = OBJECTIVE_FEEDBACK_SECONDS
-		_objective_pending_pulse = true
+		_queue_objective_feedback()
 	_objective_title = title
 	_objective_detail = instruction
 	_objective_progress = progress
@@ -299,6 +295,14 @@ func set_objective(
 	_reminder_speech_seconds = 0.0
 	if not talking:
 		_set_speech_active(false)
+
+
+## Show completion while leaving the current directions available.
+func complete_objective() -> void:
+	if _objective_title.is_empty() and _objective_detail.is_empty():
+		return
+	_queue_objective_feedback()
+	_render_objective()
 
 
 func get_objective_bounds() -> Rect2:
@@ -323,15 +327,25 @@ func format_progress(label: String, held: int, needed: int) -> String:
 	return "[color=#%s]✓ %s[/color]" % [DONE_COLOR, text] if held >= needed else text
 
 
+func _queue_objective_feedback() -> void:
+	var previous := _objective_title if not _objective_title.is_empty() else _objective_detail
+	_objective_finished = not previous.is_empty()
+	_objective_feedback_text = previous
+	_objective_feedback_seconds = OBJECTIVE_FEEDBACK_SECONDS
+	_objective_pending_pulse = true
+
+
 func _update_objective(delta: float) -> void:
 	var target_alpha := OBJECTIVE_COVERED_ALPHA if _is_watched_node_covered() else 1.0
 	_objective_panel.modulate.a = move_toward(
 		_objective_panel.modulate.a, target_alpha, OBJECTIVE_FADE_PER_SECOND * delta
 	)
 	var session := get_node("/root/GameManager")
-	if talking or session.state != session.State.PLAYING:
+	if not visible or talking or session.state != session.State.PLAYING:
 		return
 	if _objective_pending_pulse and _objective_panel.visible:
+		if _objective_finished:
+			_audio.play_menu_cue(_audio.MenuCue.QUEST_COMPLETE)
 		_objective_pulse = OBJECTIVE_FEEDBACK.play(
 			_objective_panel, _objective_pulse, _objective_finished
 		)

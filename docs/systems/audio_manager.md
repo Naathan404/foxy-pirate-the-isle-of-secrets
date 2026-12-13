@@ -137,7 +137,9 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
   bùa bị động phát khi hiệu ứng xảy ra, nhận tài nguyên hoặc tăng cộng dồn
   (tối đa một lần mỗi 180 ms cho mỗi ID). Sea Phantom phát lúc phóng và trúng.
   Ba bùa chỉ số trong `STAT_CHARMS` phát lúc người chơi gắn bùa trong túi.
-- HUD phát hiệu lệnh hoàn thành cho cả nhiệm vụ truyện và nhiệm vụ trên bảng.
+- HUD phát cùng một âm hoàn thành cho nhiệm vụ truyện, nhiệm vụ trên bảng
+  và mục tiêu hướng dẫn. Trong hướng dẫn, âm phát cùng dấu hoàn thành trên
+  bảng mục tiêu khi người chơi trở lại phần điều khiển.
   Vòng thuốc có ba âm mở, chuyển ô và đóng. Trong túi, đổi trang, lọc, chọn,
   kéo thả và thao tác với vật phẩm dùng bus UI để vẫn nghe được khi tạm dừng.
 - Landing, Main Menu, save slots, pause menu, inventory và World Map dùng cue

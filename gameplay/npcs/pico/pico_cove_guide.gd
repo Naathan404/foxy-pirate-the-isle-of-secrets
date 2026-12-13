@@ -662,7 +662,7 @@ func _wait_and_tour() -> void:
 	step = Step.IDLE
 	_player.blocked = false
 	_teaching = false
-	_ui.hide()
+	_ui.set_objective("", "")
 	pico.fly_to(pico.global_position + DEPARTURE_OFFSET, FLIGHT_SECONDS)
 	await pico.landed
 	pico.queue_free()
