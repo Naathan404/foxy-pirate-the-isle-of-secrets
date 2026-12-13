@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Resource" path="res://data/notes/stormshell_hermit.tres" id="note"]
 [ext_resource type="PackedScene" uid="uid://dxap5702u8brd" path="res://gameplay/enemies/hermit_crab/hermit_crab.tscn" id="1_hermit"]
 [ext_resource type="Script" path="res://gameplay/enemies/hermit_crab/stormshell_hermit.gd" id="2_script"]
 [ext_resource type="Resource" path="res://world/gimmick/storm/profiles/storm_lightning.tres" id="3_bolt"]
@@ -11,6 +12,7 @@
 [node name="StormshellHermit" groups=["lightning_proof"] instance=ExtResource("1_hermit")]
 script = ExtResource("2_script")
 data = ExtResource("9_data")
+journal_entry = ExtResource("note")
 
 [node name="StormRod" type="Node3D" parent="."]
 script = ExtResource("10_rod")

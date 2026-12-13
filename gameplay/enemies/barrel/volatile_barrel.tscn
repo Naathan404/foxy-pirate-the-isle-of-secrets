@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Resource" path="res://data/notes/volatile_barrel.tres" id="note"]
 [ext_resource type="PackedScene" uid="uid://rp5mbciko3vn" path="res://gameplay/enemies/barrel/barrel.tscn" id="1_barrel"]
 [ext_resource type="Script" path="res://gameplay/enemies/barrel/volatile_barrel.gd" id="2_script"]
 [ext_resource type="Resource" path="res://gameplay/enemies/barrel/volatile/powder_blast.tres" id="3_blast"]
@@ -9,6 +10,7 @@
 [node name="VolatileBarrel" instance=ExtResource("1_barrel")]
 script = ExtResource("2_script")
 data = ExtResource("9_data")
+journal_entry = ExtResource("note")
 blast_profile = ExtResource("3_blast")
 shot_blast_profile = ExtResource("4_shot")
 

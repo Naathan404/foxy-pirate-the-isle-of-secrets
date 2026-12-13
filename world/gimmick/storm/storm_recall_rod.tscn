@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://world/gimmick/raid/raid_wave.gd" id="6_wave"]
 [ext_resource type="Script" path="res://world/gimmick/raid/raid_spawn_spec.gd" id="7_spec"]
 [ext_resource type="PackedScene" path="res://gameplay/enemies/hermit_crab/giant_stormshell_recall.tscn" id="8_boss"]
+[ext_resource type="Resource" uid="uid://cywjrscuemerx" path="res://data/items/materials/hermit_shell.tres" id="9_shell"]
 
 [sub_resource type="Resource" id="RecallSpawn"]
 script = ExtResource("7_spec")
@@ -28,6 +29,8 @@ radius = 2.4
 [node name="StormRecallRod" type="Node3D"]
 script = ExtResource("1_script")
 summon_wave = SubResource("RecallWave")
+cost_item = ExtResource("9_shell")
+cost_amount = 5
 
 [node name="Rod" parent="." instance=ExtResource("2_rod")]
 

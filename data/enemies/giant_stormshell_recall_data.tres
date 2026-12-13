@@ -1,25 +1,20 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
 [ext_resource type="Script" uid="uid://bh64oflsqtaty" path="res://data/enemies/enemy_data.gd" id="1_data"]
-[ext_resource type="Resource" uid="uid://cywjrscuemerx" path="res://data/items/materials/hermit_shell.tres" id="2_drop"]
-[ext_resource type="Resource" uid="uid://55f3a575p2bm" path="res://data/items/consumables/small_stamina_potion.tres" id="bonus"]
+[ext_resource type="Resource" uid="uid://c7pbeev7mghjm" path="res://data/items/consumables/healing_potion.tres" id="bonus"]
 
 [resource]
 script = ExtResource("1_data")
-max_hp = 40.0
+max_hp = 32.0
 move_speed = 1.5
 acceleration = 24.0
 deceleration = 30.0
-attack_damage = 2
 hit_recovery_duration = 0.35
 knockback_resistance = 0.8
 hit_deceleration = 24.0
 stagger_threshold = 220.0
-drop_item = ExtResource("2_drop")
-drop_quantity = 2
-drop_chance = 1.0
-min_gold_amount = 10
-max_gold_amount = 15
+min_gold_amount = 20
+max_gold_amount = 25
 gold_drop_chance = 1.0
 bonus_drop_item = ExtResource("bonus")
-bonus_drop_chance = 0.5
+bonus_drop_chance = 1.0

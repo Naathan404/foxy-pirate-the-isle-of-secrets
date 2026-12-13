@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Resource" path="res://data/notes/giant_stormshell.tres" id="note"]
 [ext_resource type="PackedScene" uid="uid://dt27usr75pcn4" path="res://gameplay/enemies/hermit_crab/elite_hermit_crab.tscn" id="1_elite"]
 [ext_resource type="Script" path="res://gameplay/enemies/hermit_crab/giant_stormshell.gd" id="2_script"]
 [ext_resource type="Resource" path="res://data/enemies/giant_stormshell_data.tres" id="3_data"]
@@ -22,6 +23,7 @@ height = 2.0
 [node name="GiantStormshell" groups=["lightning_proof"] instance=ExtResource("1_elite")]
 script = ExtResource("2_script")
 data = ExtResource("3_data")
+journal_entry = ExtResource("note")
 trail_profile = ExtResource("5_trail")
 hunt_profile = ExtResource("6_hunt")
 

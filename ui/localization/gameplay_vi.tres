@@ -3269,6 +3269,21 @@ messages = {
 [&"", &"Settings"]: [&"Cài đặt"],
 [&"", &"Inventory"]: [&"Túi đồ"],
 [&"", &"STORM_RECALL_SPENT"]: [&"Nghỉ lửa trại để gọi lại"],
-[&"", &"STORM_RECALL_CALL"]: [&"Gọi Ốc Sét Khổng Lồ"]
+[&"", &"STORM_RECALL_CALL"]: [&"Gọi Ốc Sét Khổng Lồ"],
+[&"", &"Volatile Barrel"]: [&"Thùng Dễ Nổ"],
+[&"", &"Stormshell Hermit"]: [&"Ốc Dẫn Sét"],
+[&"", &"Giant Stormshell"]: [&"Ốc Sét Khổng Lồ"],
+[&"", &"MONSTER_NOTE_VOLATILE_BARREL_DESCRIPTION"]: [&"Sinh vật trốn trong một chiếc thùng nhồi đầy thuốc súng. Nhận ra nó nhờ lớp gỗ đỏ và quả bom treo phía trước."],
+[&"", &"MONSTER_NOTE_VOLATILE_BARREL_STORY"]: [&"Khi người trên đảo bắt đầu tranh giành nhau, trộm cắp xảy ra khắp nơi. Hàng để lại buổi tối, sáng ra đã chẳng còn.\n\nCó một người bị lấy mất đồ nhiều đến mức dọn luôn vào kho để ngủ. Rồi ông ta ôm cả thùng của cải mà ngủ, và nhét thuốc súng quanh nó.\n\n“Cứ thử lấy đi! Ta không giữ được thì đừng hòng ai có!”\n\nBan đầu đó chỉ là câu nói để dọa người. Nhưng một tiếng động lạ cũng làm ông ta giật mình, và mỗi lần giật mình lại thêm một túi thuốc súng.\n\nCuối cùng, thuốc súng trong thùng còn nhiều hơn cả thứ cần giữ.\n\nRồi màn sương xuất hiện.\n\nCủa cải bên trong đã mục nát từ lâu. Cũng chẳng còn tên trộm nào tìm đến.\n\nThế nhưng chiếc thùng ấy thà tự nổ tung chứ không chịu để ai lại gần."],
+[&"", &"MONSTER_NOTE_VOLATILE_BARREL_BEHAVIOR"]: [&"Phun mực đỏ. Phát cuối mỗi loạt là một quả bom nhỏ ném vào chỗ bạn đang đứng. Thùng vỡ chừng một giây thì nổ, bạn hay quái đứng gần đều bị thương."],
+[&"", &"MONSTER_NOTE_VOLATILE_BARREL_STRATEGY"]: [&"Phá thùng xong thì chạy ngay khỏi vòng đỏ. Chờ quái khác lại gần rồi hãy phá, vụ nổ sẽ đánh giúp bạn."],
+[&"", &"MONSTER_NOTE_STORMSHELL_HERMIT_DESCRIPTION"]: [&"Ốc mượn hồn đội một cây thu lôi gãy trên vỏ. Nó thường xuất hiện ở những nơi mưa giông."],
+[&"", &"MONSTER_NOTE_STORMSHELL_HERMIT_STORY"]: [&"Nhiều thủy thủ trên đảo chỉ mong được về nhà. Mà muốn về thì con tàu phải còn nguyên vẹn.\n\nThế nên mỗi khi giông kéo đến, lại có một người trèo lên cột buồm sửa cây thu lôi.\n\n“Còn tàu là còn đường về.”\n\nGiông bão ngày một nhiều. Mọi người gọi anh xuống trú mưa, nhưng anh sợ chỉ một tia sét thôi cũng đủ giữ cả bọn ở lại đây mãi mãi.\n\nRồi màn sương xuất hiện.\n\nCon tàu vỡ nát bên bờ, chẳng còn ai chờ ngày ra khơi.\n\nCây thu lôi gãy vẫn nằm trên lưng anh. Đi đến đâu, anh cũng kéo sét về phía mình, như thể vẫn còn một con tàu cần giữ."],
+[&"", &"MONSTER_NOTE_STORMSHELL_HERMIT_BEHAVIOR"]: [&"Lao vào bạn rồi đứng lại vì choáng. Lúc đó, ba tia sét sẽ đánh xuống xung quanh nó. Sét làm quái khác bị thương, riêng nó thì không."],
+[&"", &"MONSTER_NOTE_STORMSHELL_HERMIT_STRATEGY"]: [&"Ba vòng tròn hiện trên đất là chỗ sét sắp đánh, đừng đứng trong đó. Sát bên con ốc vẫn còn chỗ trống để bạn đứng đánh."],
+[&"", &"MONSTER_NOTE_GIANT_STORMSHELL_DESCRIPTION"]: [&"Con Ốc Dẫn Sét to lớn với lớp vỏ rất dày. Nó thường ló mặt sau cùng, đúng lúc bạn tưởng trận đánh đã xong."],
+[&"", &"MONSTER_NOTE_GIANT_STORMSHELL_STORY"]: [&"Ở xóm nhỏ ven biển, có một người chẳng bao giờ chịu vào nhà khi bão đến.\n\nBà buộc thuyền, giữ mái, dựng cột sắt để sét không đánh xuống nhà ai.\n\n“Vào hết trong nhà đi. Ngoài này để ta lo.”\n\nCả xóm quen ngủ yên mỗi khi bà còn đứng ngoài. Bà cũng quen với ý nghĩ rằng chỉ cần mình chợp mắt, sẽ có người mất nhà.\n\nThế là trời quang mây tạnh bà vẫn đứng canh, ai đến gần cũng bị xua đi.\n\nRồi màn sương xuất hiện.\n\nNhà cửa đổ nát, những người bà che chở cũng chẳng còn.\n\nBà vẫn đứng giữa trời, cõng lớp vỏ to hơn cả mái nhà. Với bà bây giờ, ai lại gần cũng là một cơn bão phải chặn lại."],
+[&"", &"MONSTER_NOTE_GIANT_STORMSHELL_BEHAVIOR"]: [&"Lao liền ba lần, chạy tới đâu sét đánh tới đó. Khi dừng lại, ba tia sét đánh xuống quanh nó. Lúc còn dưới nửa máu, thay vào đó là năm tia sét lần lượt đánh vào chỗ bạn đang đứng. Sét không làm nó bị thương."],
+[&"", &"MONSTER_NOTE_GIANT_STORMSHELL_STRATEGY"]: [&"Nó lao thì né sang ngang, đừng đứng trên đường nó vừa chạy qua. Khi ba vòng sét hiện quanh nó, cứ áp sát mà đánh. Lúc nó còn dưới nửa máu, đừng đứng yên cho đến khi hết sét."]
 }
 locale = "vi"

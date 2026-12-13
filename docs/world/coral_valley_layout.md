@@ -196,7 +196,7 @@ cuối: móc + triều + quái) → `07` Trại Cuối Bờ (lửa trại và Si
 | `room_26` | 2 đảo, mưa phùn | **Phà Nanh Đôi** | Hai bè chạy vòng không dừng; canh nhịp nhảy lên/xuống ở mép đảo, Barrel bắn người đi bè | Trái `25`, phải `28`, trên `27` ở đảo tây |
 | `room_27` | Small, mưa phùn | **Bãi Sét Đầu** | Dạy sét: cú mở màn vào cột thu lôi đốt cua; vòng sét quanh Foxy để thử dụ quái | Trên `19`, dưới `26` |
 | `room_28` | Medium, đỏ, bão | **Đồn Thu Lôi** (Raid) | Ba cột thu lôi, sét đánh từng cột và tóe tia phụ sang quái gần cột | Trái `26`, phải `29` |
-| `room_29` | 2 mảnh, bão | **Chuyến Bè Giữa Bão** | Bè lớn vòng ra biển giữa hai bến; sét đánh lên boong khi bè chạy | Trái `28`, phải `30`, trên `21` |
+| `room_29` | 2 mảnh, bão | **Chuyến Bè Giữa Bão** | Bè lớn đi thẳng giữa hai bến; mỗi chuyến có một cú sét lên boong | Trái `28`, phải `30`, trên `21` |
 | `room_30` | Small, bão | **Bãi Hàng Kẹp Lửa** | Phục kích không khóa; thùng hàng làm chỗ nấp bị sét phá dần | Trái `29`, phải `31` |
 | `room_31` | Small, đỏ, bão | **Mắt Bão** (Raid) | Trận cuối vùng bão, một đảo; bão leo thang 1 → 2 → 3 vòng theo đợt; Elite Crab giữa mắt bão. Dọn xong: cột thu lôi ánh vàng gọi lại Ốc Sét Khổng Lồ, mỗi lần nghỉ một lượt | Trái `30`, trên `23` |
 | `room_32` | Small, khói than | **Sân Ngục** (Raid) | Hai dãy song sắt, mỗi dãy một đoạn gỉ phá được; lính canh trồi lên thì khóa cửa, song sắt chặn đạn; rương vàng | Dưới `11`, phải `33` |

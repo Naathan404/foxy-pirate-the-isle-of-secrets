@@ -22,7 +22,9 @@ Mọi con số là giá trị khởi điểm, chưa cân bằng qua chơi thử.
 - Kế thừa scene của quái gốc; chỉ đổi phần ghi ở dưới. Sát thương, tốc độ, đồ rơi giữ nguyên.
 - Máu cao hơn quái gốc, khai trong `data/enemies/` (mức Phiêu lưu): Thùng Dễ Nổ 12 (gốc 8),
   Ốc Dẫn Sét 10 (gốc 5). Độ khó khác nhân hệ số như mọi quái.
-- Dùng lại `journal_entry` của quái gốc: không thêm mục sổ tay, nhiệm vụ diệt quái vẫn đếm.
+- Mỗi biến thể có mục sổ tay riêng trong `data/notes/`, mở khi hạ con đầu tiên (Ốc Sét Khổng
+  Lồ gọi lại bằng cột thu lôi dùng chung mục, chỉ số trên trang là của bản đầu). `counts_as`
+  trỏ về quái gốc nên nhiệm vụ diệt quái vẫn đếm.
 - **Thay** quái thường trong đợt đã có, không cộng thêm số lượng.
 - Lần đầu gặp chỉ có một con, đi với ít quái phụ, để người chơi kịp hiểu.
 - Phải nhận ra được từ xa bằng hình dáng hoặc chi tiết sáng, không chỉ đổi màu.
@@ -121,7 +123,7 @@ là chỗ an toàn: áp sát thì được phản công, lùi ra thì dễ trún
 | Vệt Sét | luôn có | mỗi cú lao để lại dãy sét dọc đường lao (cách 2,6 m, vòng 1,6 m, báo 1,0 s) |
 | Sét Truy Đuổi | dưới nửa máu, khi choáng, thay Tam Giác Sét | 5 cú sét, cách nhau 0,5 s, đánh vào chỗ Foxy đang đứng (vòng 1,9 m, báo 0,9 s) |
 
-Máu 40 ở mức Phiêu lưu. Hạ nó thì sét đang chờ bị hủy.
+Máu 32 ở mức Phiêu lưu (bản gọi lại cùng chỉ số, chỉ thưởng ít hơn). Hạ nó thì sét đang chờ bị hủy.
 
 Con to không nằm trong nhóm quái ngẫu nhiên nào. Raid đã dọn xong thì không diễn lại trong
 cùng lượt chơi, nên mỗi phòng chỉ gặp một lần. `room_22` đứng trước `room_27` (lần gặp đầu
@@ -130,9 +132,11 @@ của Ốc Dẫn Sét); nếu khó quá khi chơi thử thì bỏ đợt ở ph�
 ### Gọi lại ở `room_31`
 
 `world/gimmick/storm/storm_recall_rod.tscn`: cột thu lôi ánh vàng hiện ra khi raid đã dọn xong.
-Bấm nút tương tác để gọi con to (`giant_stormshell_recall.tscn`); cửa không khóa. Hạ được thì
-phải nghỉ lửa trại (hoặc chết) mới gọi lại được. Rời phòng hay chết giữa trận thì cột vẫn sẵn
-sàng. Cột có spawner riêng nên không ảnh hưởng tiến trình raid.
+Bấm nút tương tác để gọi con to (`giant_stormshell_recall.tscn`); cửa không khóa. Mỗi lần gọi
+tốn 5 vỏ ốc (`cost_item`, `cost_amount` trên cột), trừ ngay lúc gọi. Ô giá dưới lời nhắc hiện số
+đang có / cần; thiếu vỏ thì không gọi được. Hạ được thì phải nghỉ lửa trại (hoặc chết) mới gọi
+lại được. Rời phòng hay chết giữa trận thì mất vỏ đã đặt, cột vẫn gọi lại được. Cột có spawner
+riêng nên không ảnh hưởng tiến trình raid.
 
 ## Đồ rơi
 
@@ -140,8 +144,8 @@ sàng. Cột có spawner riêng nên không ảnh hưởng tiến trình raid.
 | --- | --- | --- | --- |
 | Thùng Dễ Nổ | 50% 1 túi thuốc súng | 2–3 đạn shotgun | 50% 2–5 |
 | Ốc Dẫn Sét | 1 vỏ ốc | 25% 1 bình thể lực nhỏ | 50% 2–5 |
-| Ốc Sét Khổng Lồ | 4 vỏ ốc | 1 bình thể lực nhỏ | 20–25 |
-| Ốc Sét Khổng Lồ gọi lại | 2 vỏ ốc | 50% 1 bình thể lực nhỏ | 10–15 |
+| Ốc Sét Khổng Lồ | 3 vỏ ốc | 1–2 bình hồi máu | 20–25 |
+| Ốc Sét Khổng Lồ gọi lại | Không | 1 bình hồi máu | 20–25 |
 
 Ô "rơi kèm" là `bonus_drop_*` trong `EnemyData`, được tung độc lập với vật phẩm chính.
 
