@@ -161,8 +161,8 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
   lửa phát thêm tiếng củi nổ ngắn rồi cháy rõ hơn trong lúc nghỉ. Cả hai lớp
   âm dùng bus `Ambience` và tiếp tục khi game tạm dừng vì menu lửa trại.
 - Đòn cuối mở rương phát tiếng gỗ vỡ và bản lề. Tiếng nhặt đồ là một tiếng chạm
-  ngắn, rõ ở dải trung thấp, với mức phát −12 dB. Trong phần thu thập nguyên liệu, Pico
-  báo số lượng còn thiếu bằng chữ để tránh phát thêm tiếng chim cùng lúc.
+  ngắn, nhấn nhẹ dải trung, với mức phát −11 dB. Trong phần thu thập nguyên liệu,
+  Pico báo số lượng còn thiếu bằng chữ để tránh phát thêm tiếng chim cùng lúc.
   `AudioManager` chỉ phát tối đa một lần mỗi 100 ms
   khi nhiều món được nhận cùng lúc. Số lượng và thông báo nhặt đồ vẫn cập nhật
   theo từng món nhận thành công. Đồng xu có âm riêng đã giảm dải cao, mức
