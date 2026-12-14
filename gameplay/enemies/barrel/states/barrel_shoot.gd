@@ -3,6 +3,9 @@ extends EnemyState
 
 enum AttackPhase { CHARGE, FIRE }
 
+const AIM_LANE_LENGTH_METERS := 5.0
+const AIM_LANE_WIDTH_METERS := 0.8
+
 @export_group("Attack Cycle")
 ## Thời gian charge trước khi bắn.
 @export_range(0.0, 5.0, 0.01, "suffix:s") var fire_delay: float = 0.3
@@ -33,6 +36,9 @@ var _visual_scale: Vector3 = Vector3.ONE
 var _visual_position: Vector3 = Vector3.ZERO
 var _scale_tween: Tween
 var _shake_tween: Tween
+var _telegraph: EnemyTelegraph
+var _aim_lane: int = -1
+var _aim_locked: bool = false
 
 
 func _enter() -> void:
@@ -86,9 +92,42 @@ func _start_burst() -> void:
 	if not enemy.play_directional_animation(&"charge", true):
 		enemy.play_directional_animation(&"idle", true)
 	_start_charge_feedback()
+	_start_telegraph(barrel)
+
+
+func _start_telegraph(barrel: Barrel) -> void:
+	_aim_locked = false
+	_aim_lane = -1
+	_telegraph = enemy.telegraph_attack(fire_delay, false)
+	if not barrel.shows_aim_lane():
+		return
+	var from := _aim_lane_start(barrel)
+	var to := from + barrel.get_aim_lane_direction(false) * AIM_LANE_LENGTH_METERS
+	_aim_lane = _telegraph.add_lane(from, to, AIM_LANE_WIDTH_METERS)
+
+
+func _aim_lane_start(barrel: Barrel) -> Vector3:
+	var from := barrel.bullet_spawn.global_position
+	from.y = barrel.global_position.y
+	return from
+
+
+## The strip follows the target until the sparkle, then the aim is fixed for good.
+func _update_aim_lane() -> void:
+	var barrel := enemy as Barrel
+	if barrel == null or _aim_lane < 0 or not _telegraph.is_winding_up():
+		return
+	if not _aim_locked and _telegraph.is_committed():
+		_aim_locked = true
+		if barrel.should_aim_at_target():
+			barrel.aim_at_target()
+	var from := _aim_lane_start(barrel)
+	var to := from + barrel.get_aim_lane_direction(_aim_locked) * AIM_LANE_LENGTH_METERS
+	_telegraph.set_lane(_aim_lane, from, to, AIM_LANE_WIDTH_METERS)
 
 
 func _update_charge(delta: float) -> void:
+	_update_aim_lane()
 	_phase_remaining = maxf(0.0, _phase_remaining - maxf(0.0, delta))
 	if _phase_remaining > 0.0:
 		return
@@ -97,9 +136,10 @@ func _update_charge(delta: float) -> void:
 
 func _begin_firing() -> void:
 	_phase = AttackPhase.FIRE
-	# The aim is taken here, at the end of the charge; without a target the last aim stays.
+	# Without a shown lane the aim is taken here, at the end of the charge; without a target
+	# the last aim stays.
 	var barrel := enemy as Barrel
-	if barrel != null and barrel.should_aim_at_target():
+	if barrel != null and not _aim_locked and barrel.should_aim_at_target():
 		barrel.aim_at_target()
 	_stop_feedback()
 	_phase_remaining = release_duration

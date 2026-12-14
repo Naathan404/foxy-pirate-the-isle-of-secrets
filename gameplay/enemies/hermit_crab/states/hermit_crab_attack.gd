@@ -11,6 +11,7 @@ enum AttackPhase {
 
 const DASH_SOUND := preload("res://assets/audio/enemies/crab_attack.wav")
 const DASH_VOLUME_DB := -10.0
+const DASH_LANE_WIDTH_METERS := 1.7
 
 @export_group("Attack Cycle")
 @export_range(0.0, 10.0, 0.01, "suffix:s") var idle_duration: float = 0.6
@@ -58,6 +59,8 @@ func _begin_idle() -> void:
 	timer = idle_duration
 	enemy.stop_movement()
 	enemy.play_directional_animation(&"idle", true)
+	var telegraph := enemy.telegraph_attack(idle_duration + wind_up)
+	telegraph.add_lane(enemy.global_position, _locked_target_position, DASH_LANE_WIDTH_METERS)
 
 
 func _begin_attack_cycle() -> void:

@@ -7,6 +7,7 @@ enum AttackPhase { PREPARE, CHARGE, DASH, IMPACT, STUN }
 
 const RUSH_SOUND := preload("res://assets/audio/enemies/crab_attack.wav")
 const RUSH_DB := -12.0
+const FALLBACK_LANE_WIDTH_METERS := 2.0
 
 @export_range(1, 6, 1) var dash_count: int = 3
 @export_range(0.05, 3.0, 0.01, "suffix:s") var preparation_duration: float = 0.6
@@ -22,6 +23,8 @@ var _dash_index: int = 0
 var _locked_target_position: Vector3 = Vector3.ZERO
 var _dash_unreachable := false
 var _dash_direction := Vector3.BACK
+var _telegraph: EnemyTelegraph
+var _lane: int = 0
 
 
 func _enter() -> void:
@@ -74,29 +77,66 @@ func _update_prepare(delta: float) -> void:
 		enemy.face_direction(_locked_target_position - enemy.global_position)
 		_phase = AttackPhase.CHARGE
 		timer = telegraph_duration
+		_telegraph = enemy.telegraph_attack(telegraph_duration)
+		_lane = _telegraph.add_lane(
+			enemy.global_position, _locked_target_position, _get_lane_width()
+		)
+		_track_dash_aim()
 		(enemy as HermitCrab).play_inhale(timer)
 		enemy.play_directional_animation(&"charge", true)
 
 
 func _update_charge(delta: float) -> void:
 	enemy.stop_movement(delta)
+	_track_dash_aim()
 	if _timer_finished(delta):
 		_get_feedback().end_telegraph()
 		_start_dash()
 
 
-func _start_dash() -> void:
-	var offset := _locked_target_position - enemy.global_position
+## The lane follows the target until the sparkle, then the first dash is committed to it.
+func _track_dash_aim() -> void:
+	if not _telegraph.is_winding_up() or _telegraph.is_committed() or not enemy.has_target():
+		return
+	_aim_dash_at(enemy.target.global_position)
+	enemy.face_direction(_dash_direction)
+	_telegraph.set_lane(
+		_lane, enemy.global_position, _locked_target_position, _get_lane_width()
+	)
+
+
+func _aim_dash_at(point: Vector3) -> void:
+	var offset := point - enemy.global_position
 	offset.y = 0.0
-	if enemy.has_target():
-		offset = enemy.target.global_position - enemy.global_position
-		offset.y = 0.0
 	if not offset.is_zero_approx():
 		_dash_direction = offset.normalized()
 	_locked_target_position = (
 		enemy.global_position
 		+ _dash_direction * maxf(offset.length(), minimum_dash_distance_meters)
 	)
+
+
+func _get_lane_width() -> float:
+	return EnemyTelegraph.get_body_width(enemy.contact_hitbox, FALLBACK_LANE_WIDTH_METERS)
+
+
+## Later legs chain without a wind-up, so their path is marked while the shell travels it.
+func _show_leg_path() -> void:
+	var speed := maxf(0.1, enemy.data.move_speed * dash_speed_multiplier)
+	var travel_seconds := enemy.global_position.distance_to(_locked_target_position) / speed
+	enemy.telegraph_attack(travel_seconds, false).add_lane(
+		enemy.global_position, _locked_target_position, _get_lane_width(), false
+	)
+
+
+func _start_dash() -> void:
+	# The first leg keeps the aim shown by the warning; later ones turn towards the target.
+	if _dash_index > 0:
+		var point := _locked_target_position
+		if enemy.has_target():
+			point = enemy.target.global_position
+		_aim_dash_at(point)
+		_show_leg_path()
 	enemy.face_direction(_dash_direction)
 	enemy._refresh_direction_checks()
 	if _dash_index > 0:
@@ -131,6 +171,7 @@ func _update_dash(delta: float) -> void:
 
 
 func _finish_dash(impact: bool = false, unreachable: bool = false) -> void:
+	enemy.cancel_telegraph()
 	enemy._stop_contact_damage()
 	(enemy as HermitCrab).on_dash_leg_ended()
 	_dash_unreachable = unreachable

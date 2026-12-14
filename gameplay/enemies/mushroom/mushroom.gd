@@ -462,6 +462,7 @@ func update_charge_feedback(progress: float) -> void:
 
 
 func cancel_spore_charge() -> void:
+	cancel_telegraph()
 	if _charge_feedback_active and is_instance_valid(visual) and is_instance_valid(visual.sprite):
 		visual.sprite.modulate = _charge_base_modulate
 	_charge_feedback_active = false

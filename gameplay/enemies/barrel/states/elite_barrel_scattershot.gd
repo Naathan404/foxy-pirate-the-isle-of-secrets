@@ -40,6 +40,7 @@ func _enter() -> void:
 	if not enemy.play_directional_animation(&"charge", true):
 		enemy.play_directional_animation(&"idle", true)
 	_show_warning(barrel)
+	barrel.telegraph_attack(timer)
 	var feedback := _get_feedback()
 	if feedback == null:
 		return

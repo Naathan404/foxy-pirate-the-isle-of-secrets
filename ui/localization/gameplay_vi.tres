@@ -2,6 +2,7 @@
 
 [resource]
 messages = {
+[&"", &"STAMINA_SHORTAGE"]: [&"KHÔNG ĐỦ THỂ LỰC!"],
 [&"", &"Type"]: [&"Loại"],
 [&"", &"Status"]: [&"Trạng thái"],
 [&"", &"MAX"]: [&"TỐI ĐA"],

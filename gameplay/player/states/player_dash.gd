@@ -33,6 +33,7 @@ func _enter() -> void:
 		return_to_locomotion()
 		return
 	if not free_dash and not player.stamina.call("try_consume", player.data.dash_cost):
+		player.stamina.report_shortage()
 		player.action_rejected.emit(&"dash")
 		return_to_locomotion()
 		return

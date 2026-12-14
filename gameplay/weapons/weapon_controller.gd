@@ -700,6 +700,8 @@ func _can_pay_attack_cost(attack: AttackData, stamina_cost: float) -> bool:
 		stamina_cost > 0.0
 		and (not is_instance_valid(stamina) or not stamina.can_consume(stamina_cost))
 	):
+		if is_instance_valid(stamina):
+			stamina.report_shortage()
 		return false
 	if (
 		attack.ammo_cost > 0

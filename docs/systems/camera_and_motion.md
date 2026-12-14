@@ -135,7 +135,8 @@ trong khoảng 60 khung đầu của clip, rồi giữ cố định cho cả phi
 
 **Nhịp nhún khi chạy lên/xuống.** Hai clip này key hông (`center_*`) và cổ (`Neck_*`) theo kiểu
 "đứng yên rồi rơi gắt": cổ nhún 18 đơn vị Spine mỗi bước, hông 15. `S_Run` chỉ nhún cổ 5, hông
-không nhún. Cộng thêm `run_animation_speed` = 2.0 nên trông như đầu giật lên xuống. Trong tín
+không nhún. Phát nhanh thì trông như đầu giật lên xuống; `run_animation_speed` hiện là 1.4
+(2.0 làm mọi hướng chạy đều giật vì một vòng clip chỉ còn 0,35 s). Trong tín
 hiệu `before_world_transforms_change`, hông được giữ ở độ cao trung bình. Cổ đi theo một sóng
 sin đều, biên độ `RUN_BOB_AMPLITUDE`, hai bước mỗi vòng 0,7 giây, pha khoá theo `track_time` của
 clip. Độ cao trung bình và pha được đo từ chính clip trong lượt phát đầu tiên của phiên

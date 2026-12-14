@@ -1,11 +1,17 @@
 extends EnemyState
 
+const LANE_LENGTH_METERS := 5.5
+const LANE_WIDTH_METERS := 0.55
+
 var delay := 0.0
 var fired := 0
 var finishing := false
 var _active_shot_mode := CoralSkeleton.ShotMode.FAN
 var _special_attack := false
 var _telegraph_active := false
+var _telegraph: EnemyTelegraph
+var _lane_angles := PackedFloat32Array()
+var _lanes: Array[int] = []
 
 
 func _enter() -> void:
@@ -15,6 +21,8 @@ func _enter() -> void:
 	_special_attack = skeleton.is_special_attack_ready()
 	_active_shot_mode = skeleton.choose_shot_mode()
 	delay = skeleton.fire_delay
+	skeleton.release_aim()
+	_telegraph = skeleton.telegraph_attack(delay)
 	fired = 0
 	finishing = false
 	_telegraph_active = false
@@ -23,10 +31,12 @@ func _enter() -> void:
 		if feedback != null:
 			feedback.begin_telegraph()
 			_telegraph_active = true
+	_add_lanes(skeleton)
 
 
 func _exit() -> void:
 	_end_telegraph()
+	(enemy as CoralSkeleton).release_aim()
 
 
 func _update(delta: float) -> void:
@@ -36,8 +46,9 @@ func _update(delta: float) -> void:
 		request_state(&"return")
 		return
 	skeleton._set_horizontal_velocity(Vector3.ZERO)
-	skeleton.face_target()
 	delay -= maxf(0.0, delta)
+	if not finishing and fired == 0:
+		_aim(skeleton)
 	if delay > 0.0:
 		return
 	if finishing:
@@ -61,6 +72,56 @@ func _update(delta: float) -> void:
 	if fired >= maxi(1, skeleton.bullets_per_burst):
 		skeleton.notify_normal_burst_completed()
 		_finish(skeleton)
+
+
+## One strip per bullet of a fan, a single one for a stream, so the two read apart. The
+## special lob marks its landing spots instead.
+func _add_lanes(skeleton: CoralSkeleton) -> void:
+	_lanes.clear()
+	_lane_angles.clear()
+	if not skeleton.has_target():
+		return
+	if _special_attack:
+		for spot: Vector3 in skeleton.plan_special_landings():
+			_lanes.append(
+				_telegraph.add_circle(spot, skeleton.get_special_landing_radius(), false)
+			)
+		return
+	if _active_shot_mode == CoralSkeleton.ShotMode.FAN:
+		_lane_angles = skeleton.get_fan_angles()
+	else:
+		_lane_angles.append(0.0)
+	var from := _lane_start(skeleton)
+	for angle: float in _lane_angles:
+		var to := from + skeleton.get_lane_direction(angle) * LANE_LENGTH_METERS
+		_lanes.append(_telegraph.add_lane(from, to, LANE_WIDTH_METERS))
+
+
+func _lane_start(skeleton: CoralSkeleton) -> Vector3:
+	var from := skeleton.muzzle.global_position
+	from.y = skeleton.global_position.y
+	return from
+
+
+## Follows the target until the sparkle, then holds still through the whole burst.
+func _aim(skeleton: CoralSkeleton) -> void:
+	if skeleton.is_aim_locked():
+		return
+	skeleton.face_target()
+	if delay <= EnemyTelegraph.FLASH_LEAD_SECONDS:
+		skeleton.lock_aim()
+	if not _telegraph.is_winding_up():
+		return
+	if _special_attack:
+		var spots := skeleton.plan_special_landings()
+		var radius := skeleton.get_special_landing_radius()
+		for index in mini(_lanes.size(), spots.size()):
+			_telegraph.set_circle(_lanes[index], spots[index], radius, false)
+		return
+	var from := _lane_start(skeleton)
+	for index in _lanes.size():
+		var to := from + skeleton.get_lane_direction(_lane_angles[index]) * LANE_LENGTH_METERS
+		_telegraph.set_lane(_lanes[index], from, to, LANE_WIDTH_METERS)
 
 
 func _finish(skeleton: CoralSkeleton) -> void:

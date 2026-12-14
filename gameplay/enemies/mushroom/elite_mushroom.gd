@@ -331,7 +331,8 @@ func register_spawned_minion(minion: Node) -> void:
 		_spawned_minions.append(minion)
 
 
-func launch_great_spores() -> Array[MushroomGreatSpore]:
+## `planned` are the spots already warned about; without them the spores pick their own.
+func launch_great_spores(planned: Array[Vector3] = []) -> Array[MushroomGreatSpore]:
 	var launched: Array[MushroomGreatSpore] = []
 	if dead or not is_inside_tree():
 		return launched
@@ -339,8 +340,9 @@ func launch_great_spores() -> Array[MushroomGreatSpore]:
 	if not is_instance_valid(parent) or parent.is_queued_for_deletion():
 		return launched
 
-	var count := maxi(1, great_spore_count_per_cast)
-	var spots := _resolve_great_spore_spots(count)
+	var spots := planned
+	if spots.is_empty():
+		spots = _resolve_great_spore_spots(maxi(1, great_spore_count_per_cast))
 	var outcomes := _assign_great_spore_outcomes(spots.size())
 	var spawn_origin := global_position + Vector3.UP * 1.65
 	var hover_min := minf(great_spore_hover_min_seconds, great_spore_hover_max_seconds)

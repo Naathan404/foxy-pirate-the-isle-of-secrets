@@ -2,6 +2,7 @@
 
 [resource]
 messages = {
+[&"", &"STAMINA_SHORTAGE"]: [&"NOT ENOUGH STAMINA!"],
 [&"", &"Type"]: [&"Type"],
 [&"", &"Status"]: [&"Status"],
 [&"", &"MAX"]: [&"MAX"],

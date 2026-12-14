@@ -39,6 +39,7 @@ func _enter() -> void:
 	_rest_position = barrel.visual.position
 	_rest_scale = barrel.visual.scale
 	_phase = Phase.WINDUP
+	barrel.telegraph_attack(windup_seconds, false)
 	_elapsed = 0.0
 	if not barrel.play_directional_animation(&"charge", true):
 		barrel.play_directional_animation(&"idle", true)

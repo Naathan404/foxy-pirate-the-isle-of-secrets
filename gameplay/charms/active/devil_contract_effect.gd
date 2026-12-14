@@ -10,12 +10,17 @@ var _direction := Vector3.ZERO
 
 
 func can_activate(context: CharmActivationContext) -> bool:
-	return (
-		super.can_activate(context)
-		and actor is Player
-		and definition.get_param_float(&"windup_seconds") > 0.0
-		and (actor as Player).stamina.can_consume(definition.resource_cost)
-	)
+	if (
+		not super.can_activate(context)
+		or not actor is Player
+		or definition.get_param_float(&"windup_seconds") <= 0.0
+	):
+		return false
+	var stamina := (actor as Player).stamina
+	if not stamina.can_consume(definition.resource_cost):
+		stamina.report_shortage()
+		return false
+	return true
 
 
 func get_activation_cost(_context: CharmActivationContext) -> float:

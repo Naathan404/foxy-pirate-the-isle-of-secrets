@@ -714,3 +714,30 @@ kế thừa thanh này, không còn truyền cấu hình `show_debug_health`.
 5. Chỉ thêm detector/hitbox/raycast nếu enemy thực sự dùng.
 6. Test damage, recoil, death, raycast và việc Player vào/ra detector trong
    scene test trước khi đặt vào map.
+
+## Báo chiêu (`EnemyTelegraph`)
+
+Mọi đòn tấn công của quái dùng chung một cách báo, để người chơi chỉ cần học một lần:
+
+1. Vùng đỏ cam trên đất cho biết đòn đánh vào đâu; phần tô đầy dần cho biết khi nào.
+2. Thân quái co lại lấy đà và ngả đỏ.
+3. Tia lóe vàng kèm tiếng "ting" 0,2 giây trước đòn; đòn ngắm bắn khóa hướng tại đây.
+4. Thân bung ra rồi nảy về dáng cũ.
+
+Trạng thái tấn công gọi `enemy.telegraph_attack(seconds)` rồi thêm vùng bằng `add_circle`,
+`add_lane` hoặc `add_hitbox`. Thời điểm gây sát thương vẫn do trạng thái quyết định.
+Cảnh báo tự hủy khi đổi trạng thái, bị choáng hoặc chết. Truyền `pose = false` nếu trạng
+thái đã tự co giãn thân. Cảnh báo sét (`StormStrike`) là hệ riêng, không thuộc quy ước này.
+
+Vùng báo của các đòn elite:
+
+| Đòn | Vùng trên đất |
+| --- | --- |
+| Lao của Elite Hermit (và Stormshell) | Dải theo người chơi, khóa khi tia lóe và cú lao đầu đi đúng dải đó. Cú lao 2–3 nối liền, chỉ hiện đường đi trong lúc lao. |
+| Lao của Elite Crab | Dải dọc đường đi và vòng tại chỗ càng sẽ giáng. |
+| Cối độc của Elite Coral | Vòng tại từng điểm rơi, khóa khi tia lóe. |
+| Luồng bào tử của Elite Mushroom | Dải theo phần lõi gây sát thương của luồng. |
+| Đại Bào Tử | Vòng tại từng điểm bào tử sẽ đáp, chọn ngay đầu lúc gồng. |
+
+`add_circle` và `add_lane` trả về chỉ số; dùng `set_circle`, `set_lane` hoặc
+`set_zone_shown` để cập nhật khi đòn còn đang ngắm.

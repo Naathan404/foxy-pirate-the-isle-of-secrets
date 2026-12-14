@@ -18,6 +18,8 @@ func _enter() -> void:
 	firefly.set_air_charge_telegraph(true, 0.15)
 	firefly.face_target()
 	firefly.play_firefly_animation(&"charge", true, true)
+	var telegraph := firefly.telegraph_attack(maxf(0.15, firefly.charge_duration_seconds), false)
+	telegraph.add_circle(firefly.pending_blast_center, firefly.blast_radius_meters, false)
 
 
 func _exit() -> void:

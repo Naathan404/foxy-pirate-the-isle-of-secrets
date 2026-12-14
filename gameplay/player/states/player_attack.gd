@@ -184,6 +184,8 @@ func _try_dash_cancel() -> bool:
 	):
 		player.dash_buffer_remaining = 0.0
 		player.action_rejected.emit(&"dash")
+		if not player.is_dash_blocked() and is_instance_valid(player.stamina):
+			player.stamina.report_shortage()
 		return false
 	player.update_facing()
 	return request_state("dash", 10)

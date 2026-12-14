@@ -258,6 +258,9 @@ func _can_activate_runtime(runtime: CharmRuntime, context: CharmActivationContex
 	var cost := maxf(0.0, runtime.effect.get_activation_cost(context))
 	if cost > 0.0 and not _can_consume_resource(context.actor, cost):
 		_reject(runtime, CharmRuntime.REJECTED_COST)
+		var stamina := context.actor.get("stamina") as StaminaComponent
+		if is_instance_valid(stamina):
+			stamina.report_shortage()
 		return false
 	return true
 
