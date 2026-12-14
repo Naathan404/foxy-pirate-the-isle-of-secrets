@@ -300,8 +300,8 @@ func save_game(rest_point: CampfireRestPoint) -> Error:
 	return error
 
 
-## Writes already-earned story flags into this run's save, so they survive quitting before the
-## next rest. Gold, items and the respawn point stay as the last rest left them.
+## Writes already-earned story flags and the explored map into this run's save, so they survive
+## quitting before the next rest. Gold, items and the respawn point stay as the last rest left them.
 func keep_flags_in_save(flags: Array[StringName]) -> void:
 	if run_save_slot != save_slot:
 		return
@@ -309,7 +309,7 @@ func keep_flags_in_save(flags: Array[StringName]) -> void:
 	for flag: StringName in flags:
 		if has_story_flag(flag):
 			earned.append(String(flag))
-	var error: Error = save_slot.add_story_flags(earned)
+	var error: Error = save_slot.add_progress(earned, map_progress.get_visited_rooms())
 	if error != OK:
 		push_warning("GameManager: could not keep %s in the save: %s" % [earned, error])
 
