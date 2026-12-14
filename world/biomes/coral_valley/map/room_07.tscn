@@ -205,9 +205,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.652, 1.7)
 emitting = false
 
 [node name="Silas" parent="." index="8" unique_id=42462515 instance=ExtResource("silas")]
-sells_rumors = true
 editor_description = "Silas waits by the lantern road for a last trade before the boss."
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -0.15141487, 0.252, -9.730137)
+sells_rumors = true
 
 [node name="Scenery" type="Node3D" parent="." index="9" unique_id=684715523]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)

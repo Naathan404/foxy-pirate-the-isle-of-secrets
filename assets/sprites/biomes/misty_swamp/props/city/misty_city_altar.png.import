@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dvf1m743mdmqv"
 path.s3tc="res://.godot/imported/misty_city_altar.png-7064c996cf561c0c0e41625fab49132e.s3tc.ctex"
+path.etc2="res://.godot/imported/misty_city_altar.png-7064c996cf561c0c0e41625fab49132e.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/biomes/misty_swamp/props/city/misty_city_altar.png"
-dest_files=["res://.godot/imported/misty_city_altar.png-7064c996cf561c0c0e41625fab49132e.s3tc.ctex"]
+dest_files=["res://.godot/imported/misty_city_altar.png-7064c996cf561c0c0e41625fab49132e.s3tc.ctex", "res://.godot/imported/misty_city_altar.png-7064c996cf561c0c0e41625fab49132e.etc2.ctex"]
 
 [params]
 

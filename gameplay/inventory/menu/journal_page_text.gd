@@ -11,6 +11,8 @@ const BOSS_TINT := Color(0.93, 0.36, 0.38)
 const PERCENT := 100.0
 const CERTAIN := 1.0
 const LOOT_GAP_PIXELS := 10
+## The date under a charm memory title reads as a caption, quieter than the story.
+const DATE_ALPHA := 0.7
 
 var heading_size: int
 var body_size: int
@@ -86,6 +88,18 @@ func add_section(parent: Control, title: String, body: String) -> void:
 		return
 	add_heading(parent, title)
 	add_body(parent, body)
+
+
+## A charm memory: its title, the year and place it happened, then the story.
+func add_charm_memory(parent: Control, note: MonsterNote) -> void:
+	var story := written(note.story)
+	if story.strip_edges().is_empty():
+		return
+	add_heading(parent, charm_memory_heading(note))
+	var date := add_body(parent, written(note.memory_date))
+	if date != null:
+		date.modulate.a = DATE_ALPHA
+	add_body(parent, story)
 
 
 ## The advice the player can act on sits in its own card so it can be found at a glance.

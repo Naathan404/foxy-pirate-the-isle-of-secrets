@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c04ib0qd20rcc"
 path.s3tc="res://.godot/imported/misty_swamp_lily_pads.png-d89ba7b199327598ea95827bc42e7628.s3tc.ctex"
+path.etc2="res://.godot/imported/misty_swamp_lily_pads.png-d89ba7b199327598ea95827bc42e7628.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/biomes/misty_swamp/props/misty_swamp_lily_pads.png"
-dest_files=["res://.godot/imported/misty_swamp_lily_pads.png-d89ba7b199327598ea95827bc42e7628.s3tc.ctex"]
+dest_files=["res://.godot/imported/misty_swamp_lily_pads.png-d89ba7b199327598ea95827bc42e7628.s3tc.ctex", "res://.godot/imported/misty_swamp_lily_pads.png-d89ba7b199327598ea95827bc42e7628.etc2.ctex"]
 
 [params]
 

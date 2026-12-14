@@ -157,9 +157,7 @@ func _add_charm_page(note: MonsterNote) -> void:
 	_page_text.add_section(
 		_sections, TEXT.text("JOURNAL_CHARM_IMPRINT"), JournalPageText.written(note.imprint)
 	)
-	_page_text.add_section(
-		_sections, JournalPageText.charm_memory_heading(note), JournalPageText.written(note.story)
-	)
+	_page_text.add_charm_memory(_sections, note)
 	_page_text.add_section(
 		_sections, TEXT.text("JOURNAL_CHARM_FOXY_NOTE"), JournalPageText.written(note.foxy_note)
 	)

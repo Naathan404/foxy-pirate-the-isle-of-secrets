@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://614vsucud18w"
 path.s3tc="res://.godot/imported/misty_bridge_post.png-6ba801b77ada89dc174a51a20d01fdbd.s3tc.ctex"
+path.etc2="res://.godot/imported/misty_bridge_post.png-6ba801b77ada89dc174a51a20d01fdbd.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/biomes/misty_swamp/props/misty_bridge_post.png"
-dest_files=["res://.godot/imported/misty_bridge_post.png-6ba801b77ada89dc174a51a20d01fdbd.s3tc.ctex"]
+dest_files=["res://.godot/imported/misty_bridge_post.png-6ba801b77ada89dc174a51a20d01fdbd.s3tc.ctex", "res://.godot/imported/misty_bridge_post.png-6ba801b77ada89dc174a51a20d01fdbd.etc2.ctex"]
 
 [params]
 

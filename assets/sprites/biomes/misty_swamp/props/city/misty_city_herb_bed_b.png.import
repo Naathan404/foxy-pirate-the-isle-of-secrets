@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c5syj2rgnujij"
 path.s3tc="res://.godot/imported/misty_city_herb_bed_b.png-6dc8bdd10db9c82ba373d6cf74de96f4.s3tc.ctex"
+path.etc2="res://.godot/imported/misty_city_herb_bed_b.png-6dc8bdd10db9c82ba373d6cf74de96f4.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/biomes/misty_swamp/props/city/misty_city_herb_bed_b.png"
-dest_files=["res://.godot/imported/misty_city_herb_bed_b.png-6dc8bdd10db9c82ba373d6cf74de96f4.s3tc.ctex"]
+dest_files=["res://.godot/imported/misty_city_herb_bed_b.png-6dc8bdd10db9c82ba373d6cf74de96f4.s3tc.ctex", "res://.godot/imported/misty_city_herb_bed_b.png-6dc8bdd10db9c82ba373d6cf74de96f4.etc2.ctex"]
 
 [params]
 

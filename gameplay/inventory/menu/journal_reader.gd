@@ -224,11 +224,7 @@ func _add_charm_writing() -> void:
 	_side_text.add_tip(
 		_left_sections, TEXT.text("JOURNAL_CHARM_IMPRINT"), JournalPageText.written(_note.imprint)
 	)
-	_main_text.add_section(
-		_right_sections,
-		JournalPageText.charm_memory_heading(_note),
-		JournalPageText.written(_note.story)
-	)
+	_main_text.add_charm_memory(_right_sections, _note)
 	_main_text.add_section(
 		_right_sections,
 		TEXT.text("JOURNAL_CHARM_FOXY_NOTE"),

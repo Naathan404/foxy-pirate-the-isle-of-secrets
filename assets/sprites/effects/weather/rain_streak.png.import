@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c8v0adg5n7p54"
 path.s3tc="res://.godot/imported/rain_streak.png-2f625c16e5eb1047c0f732211c4be93b.s3tc.ctex"
+path.etc2="res://.godot/imported/rain_streak.png-2f625c16e5eb1047c0f732211c4be93b.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/effects/weather/rain_streak.png"
-dest_files=["res://.godot/imported/rain_streak.png-2f625c16e5eb1047c0f732211c4be93b.s3tc.ctex"]
+dest_files=["res://.godot/imported/rain_streak.png-2f625c16e5eb1047c0f732211c4be93b.s3tc.ctex", "res://.godot/imported/rain_streak.png-2f625c16e5eb1047c0f732211c4be93b.etc2.ctex"]
 
 [params]
 

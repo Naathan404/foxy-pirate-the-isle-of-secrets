@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dqdeffxbj5hd6"
 path.s3tc="res://.godot/imported/misty_city_column.png-d0f9172a7a057e03062d25aaaf82a4cd.s3tc.ctex"
+path.etc2="res://.godot/imported/misty_city_column.png-d0f9172a7a057e03062d25aaaf82a4cd.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/biomes/misty_swamp/props/city/misty_city_column.png"
-dest_files=["res://.godot/imported/misty_city_column.png-d0f9172a7a057e03062d25aaaf82a4cd.s3tc.ctex"]
+dest_files=["res://.godot/imported/misty_city_column.png-d0f9172a7a057e03062d25aaaf82a4cd.s3tc.ctex", "res://.godot/imported/misty_city_column.png-d0f9172a7a057e03062d25aaaf82a4cd.etc2.ctex"]
 
 [params]
 

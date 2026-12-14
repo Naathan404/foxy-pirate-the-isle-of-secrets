@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bf5loblho440a"
 path.s3tc="res://.godot/imported/misty_city_rubble.png-1c60f7619780e6699d9322f0cec092af.s3tc.ctex"
+path.etc2="res://.godot/imported/misty_city_rubble.png-1c60f7619780e6699d9322f0cec092af.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/biomes/misty_swamp/props/city/misty_city_rubble.png"
-dest_files=["res://.godot/imported/misty_city_rubble.png-1c60f7619780e6699d9322f0cec092af.s3tc.ctex"]
+dest_files=["res://.godot/imported/misty_city_rubble.png-1c60f7619780e6699d9322f0cec092af.s3tc.ctex", "res://.godot/imported/misty_city_rubble.png-1c60f7619780e6699d9322f0cec092af.etc2.ctex"]
 
 [params]
 
