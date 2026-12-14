@@ -561,7 +561,7 @@ Phần này do người triển khai ghi, để biết việc nào còn phải l
 
 | Hạng mục | Trong game hiện tại | Định hướng | Việc cần làm |
 |---|---|---|---|
-| Nhật ký Pico | Đã tách thành 3 trang: `pico_captain_log` (Quyển I, năm 38–41, mở bằng cờ `pico_p06_heard`), `pico_final_days` (Quyển II, năm 44–46 trước màn sương), `pico_undated_pages` (Quyển III, sau màn sương và các trang không đề ngày) | Ba quyển, mở khóa theo số chìa khóa | Quyển II và III chưa có điều kiện mở khóa, nên người chơi chưa đọc được. Người phụ trách cốt truyện sẽ ghi khi nào mở |
+| Nhật ký Pico | Đã tách thành 3 trang: `pico_captain_log` (Quyển I, năm 38–42, mở bằng cờ `pico_p06_heard`), `pico_final_days` (Quyển II, năm 43–46 trước màn sương), `pico_undated_pages` (Quyển III, năm 46 sau màn sương và các trang không đề ngày) | Ba quyển, mở khóa theo số chìa khóa | Quyển II và III chưa có điều kiện mở khóa, nên người chơi chưa đọc được. Người phụ trách cốt truyện sẽ ghi khi nào mở |
 | Seraphina | Trang boss có câu chuyện, chưa có mô tả, hành vi, mẹo đánh | Trang Boss hoàn chỉnh | Chờ người phụ trách gửi ba phần còn thiếu |
 | Cinderclaw, Borealis | Trang "Diary of Embers", "Diary of Gale" mới có tên | Mỗi Boss một trang nhật ký | Chưa có nội dung |
 | Cloak | Chưa có nhật ký | Chưa xác định | Chờ cốt truyện nhân vật |
