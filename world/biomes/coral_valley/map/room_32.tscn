@@ -20,6 +20,8 @@
 [ext_resource type="PackedScene" uid="uid://cc1ru3vys4du" path="res://gameplay/enemies/coral_skeleton/coral_skeleton.tscn" id="new_s"]
 [ext_resource type="PackedScene" uid="uid://bjql7gq54456c" path="res://world/gimmick/raid/raid_boulder_gate.tscn" id="ngate"]
 [ext_resource type="Script" uid="uid://272oomdwm4lc" path="res://world/gimmick/raid/raid_lockdown.gd" id="nlock"]
+[ext_resource type="PackedScene" uid="uid://bw3d3kbijk4sj" path="res://world/biomes/coral_valley/objects/campfire.tscn" id="campfire"]
+[ext_resource type="Script" uid="uid://4qnf3klljp8q" path="res://world/gimmick/raid/raid_campfire.gd" id="raid_campfire"]
 [ext_resource type="Script" uid="uid://dqrqag8qre3v0" path="res://world/gimmick/raid/raid_spawn_spec.gd" id="ns"]
 [ext_resource type="Script" uid="uid://hmtwwikk5suy" path="res://world/gimmick/raid/raid_ground_spawner.gd" id="nsp"]
 [ext_resource type="Script" uid="uid://c2clcd6fo53vh" path="res://world/gimmick/raid/raid_stage.gd" id="nst"]
@@ -31,8 +33,6 @@
 [ext_resource type="Texture2D" uid="uid://chgkwectnooan" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_32_shore.png" id="shore_texture"]
 [ext_resource type="PackedScene" path="res://world/effects/fire_light.tscn" id="torch_light"]
 [ext_resource type="PackedScene" path="res://world/effects/weather/ember_weather.tscn" id="weather"]
-
-[ext_resource type="Script" path="res://world/gimmick/raid/raid_aftermath.gd" id="aftermath"]
 
 [sub_resource type="Environment" id="Environment_twpev"]
 resource_local_to_scene = true
@@ -258,16 +258,6 @@ shader_parameter/corridor_feather = 3.0
 shader_parameter/corridor_darkness = 0.3
 
 [sub_resource type="QuadMesh" id="RoomDarknessQuad"]
-
-[sub_resource type="Resource" id="Aftermath_0"]
-script = ExtResource("ns")
-scene = ExtResource("new_c")
-offset_meters = Vector2(-4, 0)
-
-[sub_resource type="Resource" id="Aftermath_1"]
-script = ExtResource("ns")
-scene = ExtResource("new_s")
-offset_meters = Vector2(5, 3)
 
 
 [node name="room_32" unique_id=448534890 instance=ExtResource("1_base")]
@@ -538,12 +528,19 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0.1, 17.4)
 editor_description = "Shuts the east pier (to room_33) while the raid is fought."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.4, 0.1, 1.15)
 
-[node name="Aftermath" type="Node3D" parent="." node_paths=PackedStringArray("lockdown")]
-editor_description = "Stragglers that move in once the raid is won, so the room is not empty on later visits."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
-script = ExtResource("aftermath")
+[node name="Camp" type="Node3D" parent="."]
+editor_description = "Hidden until the raid is won; then room_32 becomes a safe room and this campfire flares up (RaidCampfire)."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.21, 13)
+
+[node name="Campfire" parent="Camp" instance=ExtResource("campfire")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
+ground_shadow = true
+
+[node name="RaidCampfire" type="Node" parent="." node_paths=PackedStringArray("room", "lockdown", "campfire")]
+script = ExtResource("raid_campfire")
+room = NodePath("..")
 lockdown = NodePath("../Ambush/Lockdown")
-residents = Array[ExtResource("ns")]([SubResource("Aftermath_0"), SubResource("Aftermath_1")])
+campfire = NodePath("../Camp")
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

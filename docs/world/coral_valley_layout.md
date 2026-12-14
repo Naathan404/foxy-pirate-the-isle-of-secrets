@@ -200,7 +200,7 @@ cuối: móc + triều + quái) → `07` Trại Cuối Bờ (lửa trại và Si
 | `room_29` | 2 mảnh, bão | **Chuyến Bè Giữa Bão** | Bè lớn đi thẳng giữa hai bến; mỗi chuyến có một cú sét lên boong | Trái `28`, phải `30`, trên `21` |
 | `room_30` | Small, bão | **Bãi Hàng Kẹp Lửa** | Phục kích không khóa; thùng hàng làm chỗ nấp bị sét phá dần | Trái `29`, phải `31` |
 | `room_31` | Small, đỏ, bão | **Mắt Bão** (Raid) | Trận cuối vùng bão, một đảo; bão leo thang 1 → 2 → 3 vòng theo đợt; Elite Crab giữa mắt bão. Dọn xong: cột thu lôi ánh vàng gọi lại Ốc Sét Khổng Lồ, mỗi lần nghỉ một lượt | Trái `30`, trên `23` |
-| `room_32` | Small, khói than | **Sân Ngục** (Raid) | Hai dãy song sắt, mỗi dãy một đoạn gỉ phá được; lính canh trồi lên thì khóa cửa, song sắt chặn đạn; rương vàng | Dưới `11`, phải `33` |
+| `room_32` | Small, khói than | **Sân Ngục** (Raid) | Hai dãy song sắt, mỗi dãy một đoạn gỉ phá được; lính canh trồi lên thì khóa cửa, song sắt chặn đạn; rương vàng; dọn xong lửa trại bật ở sân nam (góc tây) | Dưới `11`, phải `33` |
 | `room_33` | Phòng NPC, khói than | **Lò Rèn Ngục** | Master Tortuga bị nhốt sau song; cần chìa của Chief Jailer ở `34`, mở ngục thì bị phục kích 3 đợt; rèn món đầu rồi ông về hub ([chuỗi giải cứu](coral_valley_expansion.md#tuyển-master-tortuga)) | Trái `32`, phải `34` |
 | `room_34` | Medium, đỏ, khói than | **Bãi Xỉ** (Raid) | Khe xỉ phun theo hàng, nhịp cố định học được; Elite Hermit chặn đường về vườn; dọn xong bệ **Ngọc Lò Rèn** trồi lên | Trái `33`, dưới `14` |
 
@@ -230,9 +230,9 @@ cuối: móc + triều + quái) → `07` Trại Cuối Bờ (lửa trại và Si
   nặng đô: `16`, `18`, `22`, `28`, `31`, `34`; thẻ cảnh báo này tắt khi raid đã dọn.
 - **Dọn xong raid** (mọi phòng có `RaidLockdown`): thẻ "RAID CLEARED", chớp vàng, sóng xung và
   rung.
-- **Quái sau raid** (`RaidAftermath`): `02`, `10`, `16`, `18`, `25`, `31`, `32`, `34` có 2 quái
+- **Quái sau raid** (`RaidAftermath`): `02`, `10`, `16`, `18`, `25`, `31`, `34` có 2 quái
   thường dọn tới từ lần vào sau; chết rồi thì hồi lại khi rest, không rơi rương.
-- **Lửa trại thưởng** (`RaidCampfire`): `room_01`, `room_28`. `room_28` có thêm Waystone dựng sẵn.
+- **Lửa trại thưởng** (`RaidCampfire`): `room_01`, `room_28`, `room_32`. `room_28` có thêm Waystone dựng sẵn.
 
 ## Thưởng
 

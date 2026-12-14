@@ -13,6 +13,7 @@ var _exit_progress: Dictionary
 func _init(session: Node) -> void:
 	_exit_progress = session.unsaved_progress.capture_tracking_state()
 	_values = {
+		"run_save_slot": session.run_save_slot,
 		"gold_wallet": session.gold_wallet,
 		"map_progress": session.map_progress,
 		"room_states": session.room_states,
