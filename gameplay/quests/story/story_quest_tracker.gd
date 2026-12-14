@@ -53,6 +53,9 @@ var _sources: Dictionary[StringName, String] = {}
 ## Last seen tally of each counting quest, to notice it going up. Not saved.
 var _counts: Dictionary[StringName, int] = {}
 var _step_states: Dictionary[QuestStep, bool] = {}
+## Quests revealed while kept off the objective card; their card opens once it may show them.
+## Not saved: after a load the card simply follows them.
+var _hud_waiting: Dictionary[StringName, bool] = {}
 
 @onready var _session: Node = get_parent()
 
@@ -97,18 +100,38 @@ func refresh() -> void:
 				if announce:
 					_record_source(quest, hunt_just_began, merchant)
 					_unread[quest.id] = true
-					quest_revealed.emit(quest)
+					if is_on_hud(quest):
+						quest_revealed.emit(quest)
+					else:
+						_hud_waiting[quest.id] = true
 			if status == Status.ACTIVE and quest.completes.is_met(_session, merchant):
 				_statuses[quest.id] = Status.COMPLETED
 				moved = true
-				if announce:
+				if announce and is_on_hud(quest):
 					quest_completed.emit(quest)
 		changed = changed or moved
+	_announce_waiting_quests()
 	changed = _check_tallies(announce) or changed
 	changed = _check_steps(announce) or changed
 	_synced = true
 	if changed:
 		quests_changed.emit()
+
+
+## Whether the objective card may announce and follow `quest`.
+func is_on_hud(quest: StoryQuest) -> bool:
+	var merchant := get_node_or_null("/root/SilasProgress") as SilasProgressStore
+	return quest.shown_on_hud == null or quest.shown_on_hud.is_met(_session, merchant)
+
+
+func _announce_waiting_quests() -> void:
+	for id: StringName in _hud_waiting.keys():
+		var quest := CATALOG.find(id)
+		if quest == null or get_status(quest) != Status.ACTIVE:
+			_hud_waiting.erase(id)
+		elif is_on_hud(quest):
+			_hud_waiting.erase(id)
+			quest_revealed.emit(quest)
 
 
 func get_status(quest: StoryQuest) -> Status:
@@ -123,12 +146,12 @@ func get_status_of(id: StringName) -> Status:
 ## Null when there is nothing to follow.
 func get_tracked() -> StoryQuest:
 	var pinned := CATALOG.find(_tracked)
-	if pinned != null and get_status(pinned) == Status.ACTIVE:
+	if pinned != null and get_status(pinned) == Status.ACTIVE and is_on_hud(pinned):
 		return pinned
 	for category: StoryQuest.Category in [StoryQuest.Category.MAIN, StoryQuest.Category.SIDE]:
-		var active := get_quests(category, Status.ACTIVE)
-		if not active.is_empty():
-			return active[0]
+		for quest: StoryQuest in get_quests(category, Status.ACTIVE):
+			if is_on_hud(quest):
+				return quest
 	return null
 
 
@@ -166,6 +189,7 @@ func reset() -> void:
 	_sources.clear()
 	_counts.clear()
 	_step_states.clear()
+	_hud_waiting.clear()
 	_synced = false
 	quests_changed.emit()
 
@@ -265,7 +289,7 @@ func _check_tallies(announce: bool) -> bool:
 		_counts[quest.id] = met
 		if before >= 0 and met > before and get_status(quest) == Status.ACTIVE:
 			rose = true
-			if announce:
+			if announce and is_on_hud(quest):
 				quest_progressed.emit(quest)
 	return rose
 

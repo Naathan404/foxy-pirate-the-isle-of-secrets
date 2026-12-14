@@ -42,6 +42,11 @@ func purchase(
 		if quantity != 1:
 			return Result.INVALID_OFFER
 		return _purchase_weapon(offer, wallet, weapons)
+	if offer.kind == MerchantOffer.Kind.RUMOR:
+		# The merchant tells the rumor himself; the sale only takes the gold.
+		if quantity != 1:
+			return Result.INVALID_OFFER
+		return Result.SUCCESS if wallet.try_spend(offer.buy_price) else Result.INSUFFICIENT_GOLD
 	if offer.item != null and offer.item.charm != null:
 		var id := offer.item.charm.charm_id
 		if charms == null or quantity != 1 or charms.get_definition(id) != offer.item.charm:

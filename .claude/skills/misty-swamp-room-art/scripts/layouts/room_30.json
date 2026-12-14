@@ -90,5 +90,21 @@
   },
   "backdrop": {
     "count": 18
+  },
+  "city": {
+    "count": 5,
+    "kinds": {
+      "fence": 3,
+      "herb_bed": 3,
+      "tent": 2,
+      "luggage": 2,
+      "crates": 2,
+      "cart": 1,
+      "laundry": 1,
+      "lamp_post": 1,
+      "cradle": 1
+    },
+    "street": 0.1,
+    "ring": "ngoai_o"
   }
 }

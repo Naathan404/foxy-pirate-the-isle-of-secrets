@@ -112,12 +112,6 @@ const REMINDERS := {
 ## Lights the way into Castaway Grove while Foxy still has to gather. Empty in the Grove.
 @export var grove_arrow: PathGuideArrow
 
-@export_group("Allow Movement During Dialogue")
-@export var welcome: bool = false
-@export var after_rest: bool = false
-@export var at_tide_pillar: bool = false
-@export var gather_materials: bool = false
-@export var materials_ready: bool = false
 
 var step := Step.IDLE
 var _teaching := false
@@ -315,16 +309,19 @@ func _welcome() -> void:
 	pico.face_toward(_player.global_position)
 	await _say(
 		[
-			"PICO_COVE_GUIDE_023",
-			"FOXY_NEW_B01_001",
-			"PICO_REV_P02_003",
-			"FOXY_NEW_B01_002",
-			"PICO_REV_P02_005",
-			"FOXY_REV_P02_006",
-			"PICO_REV_P02_007",
+			"PICO_P02_001",
+			"FOXY_P02_002",
+			"PICO_P02_003",
+			"PICO_P02_004",
+			"FOXY_P02_005",
+			"PICO_P02_006",
+			"FOXY_P02_007",
+			"PICO_P02_008",
+			"FOXY_P02_009",
+			"PICO_P02_010",
+			"PICO_P02_011",
 			"PICO_COVE_GUIDE_026",
-		],
-		welcome
+		]
 	)
 	_campfire_stop = 0
 	pico.fly_to(_get_campfire_hop(_campfire_stop), FLIGHT_SECONDS)
@@ -353,14 +350,17 @@ func _on_rested(_resting: Player) -> void:
 	await _wait_until_playing()
 	await _say(
 		[
-			"PICO_COVE_GUIDE_027",
-			"FOXY_REV_P03A_002",
-			"PICO_REV_P03A_003",
-			"FOXY_REV_P03A_004",
+			"PICO_P03A_001",
+			"FOXY_P03A_002",
+			"PICO_P03A_003",
+			"FOXY_P03A_004",
+			"PICO_P03A_005",
+			"FOXY_P03A_006",
+			"PICO_P03A_007",
+			"FOXY_P03A_008",
 			"PICO_REV_P03A_005",
 			"PICO_COVE_GUIDE_029",
-		],
-		after_rest
+		]
 	)
 	await _continue_lesson()
 
@@ -427,7 +427,7 @@ func _teach_waystone() -> void:
 	var lines := PackedStringArray(["PICO_WAYSTONE_001", "FOXY_WAYSTONE_001", "PICO_WAYSTONE_002"])
 	if missing > 0:
 		lines.append("PICO_WAYSTONE_003")
-	await _say(lines, false)
+	await _say(lines)
 	if step != Step.WAYSTONE:
 		return
 	if missing <= 0:
@@ -446,7 +446,7 @@ func _check_gold_collected() -> void:
 	if _manager.gold_wallet.get_balance() < _awaited_gold:
 		return
 	_awaited_gold = 0
-	await _say(["FOXY_WAYSTONE_002", "PICO_WAYSTONE_004", "PICO_WAYSTONE_005"], false)
+	await _say(["FOXY_WAYSTONE_002", "PICO_WAYSTONE_004", "PICO_WAYSTONE_005"])
 	if step == Step.WAYSTONE:
 		_show_waystone_repair()
 
@@ -463,7 +463,7 @@ func _finish_waystone_lesson() -> void:
 	# The repair menu and its effect own the game until the waystone stands.
 	await _wait_until_playing()
 	pico.face_toward(_player.global_position)
-	await _say(["PICO_WAYSTONE_006"], false)
+	await _say(["PICO_WAYSTONE_006"])
 	step = _resolve_step()
 	await _continue_lesson()
 
@@ -471,7 +471,7 @@ func _finish_waystone_lesson() -> void:
 ## Picks up the lesson the save is on once the rest or waystone talk is over.
 func _continue_lesson() -> void:
 	if step == Step.FOLLOW:
-		await _say(["PICO_REV_P03A_007"], after_rest)
+		await _say(["PICO_REV_P03A_007"])
 		_follow_stop = -1
 	if step == Step.TOUR:
 		_wait_and_tour()
@@ -502,22 +502,19 @@ func _show_the_gate() -> void:
 	pico.face_toward(_player.global_position)
 	await _say(
 		[
-			"PICO_COVE_GUIDE_031",
-			"FOXY_NEW_B03_001",
-			"PICO_NEW_B03_002",
-			"FOXY_NEW_B03_003",
-			"PICO_COVE_GUIDE_032",
-			"FOXY_REV_P03B_006",
-			"PICO_REV_P03B_007",
-			"FOXY_REV_P03B_008",
-			"PICO_REV_P03B_009",
-			"FOXY_REV_P03B_010",
-			"PICO_REV_P03B_011",
-			"FOXY_COVE_GUIDE_002",
-			"PICO_REV_P03B_013",
+			"PICO_P03B_001",
+			"FOXY_P03B_002",
+			"PICO_P03B_003",
+			"FOXY_P03B_004",
+			"PICO_P03B_005",
+			"FOXY_P03B_006",
+			"PICO_P03B_007",
+			"FOXY_P03B_008",
+			"PICO_P03B_009",
+			"FOXY_P03B_010",
+			"PICO_P03B_011",
 			"PICO_REV_P03B_014",
-		],
-		at_tide_pillar
+		]
 	)
 	_manager.set_story_flag(GATE_SHOWN)
 	step = Step.GATHER
@@ -531,14 +528,24 @@ func _teach_gathering() -> void:
 	pico.face_toward(_player.global_position)
 	await _say(
 		[
-			"PICO_REV_P03C_001",
+			"PICO_P03C_001",
+			"PICO_P03C_002",
+			"FOXY_P03C_003",
+			"PICO_P03C_004",
+			"FOXY_P03C_005",
+			"PICO_P03C_006",
+			"FOXY_P03C_007",
+			"PICO_P03C_008",
+			"FOXY_P03C_009",
+			"PICO_P03C_010",
+			"FOXY_P03C_011",
+			"PICO_P03C_012",
+			"FOXY_P03C_013",
+			"PICO_P03C_014",
 			"PICO_COVE_GUIDE_037",
 			"PICO_COVE_GUIDE_038",
 			"PICO_COVE_GUIDE_039",
-			"FOXY_NEW_B04_001",
-			"PICO_NEW_B04_002",
-		],
-		gather_materials
+		]
 	)
 	_manager.set_story_flag(GROVE_TAUGHT)
 	pico.fly_to(gather_perch.global_position, FLIGHT_SECONDS)
@@ -575,11 +582,14 @@ func _on_inventory_changed() -> void:
 func _announce_materials_ready() -> void:
 	await _say(
 		[
-			"PICO_COVE_GUIDE_041",
-			"FOXY_NEW_B05_001",
-			"PICO_COVE_GUIDE_042",
-		],
-		materials_ready
+			"PICO_P03D_001",
+			"FOXY_P03D_002",
+			"PICO_P03D_003",
+			"FOXY_P03D_004",
+			"PICO_P03D_005",
+			"FOXY_P03D_006",
+			"PICO_P03D_007",
+		]
 	)
 	if place == Place.COVE:
 		pico.fly_to(follow_stops[-1].global_position, FLIGHT_SECONDS)
@@ -629,10 +639,14 @@ func _wait_and_tour() -> void:
 		await pico.landed
 	await _say_while_teaching(
 		[
-			"PICO_COVE_GUIDE_043",
-			"FOXY_NEW_B06_001",
-			"PICO_COVE_GUIDE_044",
-			"FOXY_NEW_B06_002",
+			"PICO_P03E_001",
+			"FOXY_P03E_002",
+			"PICO_P03E_003",
+			"FOXY_P03E_004",
+			"PICO_P03E_005",
+			"FOXY_P03E_006",
+			"PICO_P03E_007",
+			"PICO_P03E_008",
 		]
 	)
 	var camera := _player.camera as BoundedFollowCamera3D
@@ -655,9 +669,12 @@ func _wait_and_tour() -> void:
 		[
 			"PICO_COVE_GUIDE_046",
 			"PICO_COVE_GUIDE_047",
+			"FOXY_P03END_001",
+			"PICO_P03END_002",
 			"PICO_REV_P03E_END_003",
-			"PICO_COVE_GUIDE_049",
-			"FOXY_NEW_B06_003",
+			"PICO_P03END_003",
+			"FOXY_P03END_004",
+			"PICO_P03END_005",
 		]
 	)
 	_manager.set_story_flag(COMPLETED)
@@ -688,16 +705,14 @@ func _show_tour_stop(
 	await _say_while_teaching(lines)
 
 
-func _say(lines: PackedStringArray, allow_movement: bool) -> void:
+func _say(lines: PackedStringArray) -> void:
 	_teaching = true
-	if not allow_movement:
-		_player.hold_for_dialogue()
-	_player.blocked = not allow_movement
-	_ui.say(lines, false, allow_movement)
+	_player.hold_for_dialogue()
+	_player.blocked = true
+	_ui.say(lines)
 	await _ui.dialogue_finished
-	if not allow_movement:
-		_player.clear_gameplay_input()
-		_player.blocked = false
+	_player.clear_gameplay_input()
+	_player.blocked = false
 	_teaching = false
 	_reminder_seconds = 0.0
 

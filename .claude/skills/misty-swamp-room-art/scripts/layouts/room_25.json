@@ -66,5 +66,24 @@
       -1,
       7
     ]
-  ]
+  ],
+  "city": {
+    "count": 7,
+    "kinds": {
+      "stilt_house": 3,
+      "fence": 2,
+      "crates": 2,
+      "laundry": 1,
+      "cart": 1,
+      "herb_bed": 3,
+      "wall_low": 1,
+      "lamp_post": 1,
+      "luggage": 1
+    },
+    "street": 0.3,
+    "ring": "vanh_ngoai"
+  },
+  "forest": {
+    "count": 28
+  }
 }

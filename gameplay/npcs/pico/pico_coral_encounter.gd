@@ -42,8 +42,43 @@ const BLACKOUT_FADE_SECONDS := 0.6
 const BLACKOUT_HOLD_SECONDS := 0.4
 const REST_TITLE := "PICO_CORAL_REST_TITLE"
 const REST_INSTRUCTION := "PICO_CORAL_REST_INSTRUCTION"
+const VOYAGE_TITLE := "PICO_CORAL_VOYAGE_TITLE"
+const VOYAGE_INSTRUCTION := "PICO_CORAL_VOYAGE_INSTRUCTION"
+const MAP_TITLE := "PICO_CORAL_MAP_TITLE"
+const MAP_INSTRUCTION := "PICO_CORAL_MAP_INSTRUCTION"
+const VOYAGE_HIGHLIGHT := preload("res://gameplay/npcs/pico/pico_voyage_highlight.gd")
+const PILLAR_TITLE := "PICO_CORAL_PILLAR_TITLE"
+const PILLAR_INSTRUCTION := "PICO_CORAL_PILLAR_INSTRUCTION"
+## Set when Pico sends Foxy to Silas; the quest to ask him reads it.
+const ASK_SILAS_FLAG := &"pico_ask_silas_pearls"
+## Pico's Voyage Log and map lesson, after Silas has told his first rumor.
+const CLUE_TALK_HEARD := &"pico_p05c_heard"
+## "%d" is how many pearl places Silas can still tell; at zero this line is left out.
+const PEARLS_LEFT_LINE := "PICO_CORAL_P05C_MAP_002"
+## Lines of `p06e_ask_silas` that send Foxy to Silas; left out when he has nothing left to tell.
+const ASK_SILAS_LINE_MARK := "_P06E_SILAS_"
+const RUMOR_TELLER := preload("res://gameplay/quests/story/rumor_teller.gd")
+const PEARL_QUEST := &"main_pearls"
+## After Pico calls Foxy back from a locked exit she walks this far back towards him.
+const STEP_BACK_METERS := 3.0
+const STEP_BACK_TIMEOUT_SECONDS := 1.5
+const STEP_BACK_ARRIVAL_METERS := 0.35
+const STEP_BACK_SPEED_SCALE := 0.6
+const SEAL_HEARD := &"pico_seal_heard"
+const COVE_GUIDE_DONE := &"pico_cove_completed"
+const JOURNAL_HEARD := &"pico_coral_journal_heard"
+## Every Coral Valley creature and its elite. Pico remarks on them once all are in the journal.
+const CORAL_JOURNAL_NOTES: Array[MonsterNote] = [
+	preload("res://data/notes/crab.tres"),
+	preload("res://data/notes/elite_crab.tres"),
+	preload("res://data/notes/hermit_crab.tres"),
+	preload("res://data/notes/elite_hermit_crab.tres"),
+	preload("res://data/notes/barrel.tres"),
+	preload("res://data/notes/elite_barrel.tres"),
+	preload("res://data/notes/coral_skeleton.tres"),
+	preload("res://data/notes/elite_coral_skeleton.tres"),
+]
 
-@export var allow_movement: bool = true
 @export var keep_room_during_p09: bool = true
 @export var keep_room_during_p10: bool = true
 @export_group("Dialogue Keys")
@@ -51,11 +86,30 @@ const REST_INSTRUCTION := "PICO_CORAL_REST_INSTRUCTION"
 @export var p05b_silas_trade: PackedStringArray
 ## Beside the Tide Pillar, right after Foxy reads the carving; sends her to the campfire.
 @export var p06a_pillar_talk: PackedStringArray
-## After that rest: Pico's story, then the branch for the pearls Foxy carries, then the guide.
+## After that rest: Pico's story, then a branch for the pearls Foxy carries.
 @export var p06b_campfire_story: PackedStringArray
+## Some pearls but not all: this branch, then the guide.
 @export var p06c_with_pearls: PackedStringArray
+## No pearl yet: this branch, then the guide.
 @export var p06d_without_pearls: PackedStringArray
-@export var p06e_pearl_guide: PackedStringArray
+## The end of the pillar talk when pearls are missing: use the pillar, then go and ask Silas.
+@export var p06e_ask_silas: PackedStringArray
+## Every pearl already in the bag: no guide, Pico sends Foxy straight to the pillar.
+@export var p06f_all_pearls: PackedStringArray
+## Said in turn when Foxy walks into a locked exit while Pico waits for the rest, log or map.
+@export var rest_nudges: PackedStringArray
+@export var voyage_nudges: PackedStringArray
+## After Silas's first rumor: Pico has Foxy track it in the Voyage Log and show it on the map.
+@export var p05c_clue_ask: PackedStringArray
+## Once she closes that map: next time, open the map straight away.
+@export var p05c_after_log: PackedStringArray
+## Once she has opened the map with its own key: how many places Silas still knows, goodbye.
+@export var p05c_after_map: PackedStringArray
+@export var map_nudges: PackedStringArray
+## Said in turn when Foxy walks into a locked exit with every pearl but the gate still shut.
+@export var pillar_nudges: PackedStringArray
+## Said in turn when Foxy walks into a locked exit of Silas's room before equipping his Charm.
+@export var charm_equip_nudges: PackedStringArray
 @export var p08a_tortuga_meeting: PackedStringArray
 @export var p08b_tortuga_thanks: PackedStringArray
 @export var p09_gate_opened: PackedStringArray
@@ -64,6 +118,16 @@ const REST_INSTRUCTION := "PICO_CORAL_REST_INSTRUCTION"
 @export var charm_abyssal_whirlpool: PackedStringArray
 @export var charm_arrow_rain: PackedStringArray
 @export var charm_kraken_march: PackedStringArray
+## The first time Foxy uses the Stone Table, once the Cove tour is over: the opening, then one
+## ending for where the Tide Key is.
+@export var seal_opening: PackedStringArray
+@export var seal_before_boss: PackedStringArray
+## Foxy carries the key; the placement follows the talk.
+@export var seal_with_key: PackedStringArray
+## Blubberbeard is beaten but the key is still in his lair.
+@export var seal_key_left: PackedStringArray
+## On the first arrival in a safe room after every Coral Valley creature is in the journal.
+@export var coral_journal_complete: PackedStringArray
 
 var _session: Node
 var _pending: Array[Dictionary] = []
@@ -74,6 +138,12 @@ var _waiting_scene: Node3D
 var _waiting_pico: Node3D
 var _waiting_ui: CanvasLayer
 var _waiting_hold: Node
+## What Pico says when Foxy walks into a locked exit during a wait; empty when not waiting.
+var _exit_nudge: Callable
+var _nudge_index := 0
+var _calling_back := false
+## Pico stands by the pillar for the open gate himself, so the gate does not call a second Pico.
+var _awaiting_gate := false
 
 
 func _ready() -> void:
@@ -115,6 +185,28 @@ func queue_silas_trade() -> void:
 	_queue(get_tree().current_scene, &"pico_p05b_heard", p05b_silas_trade)
 
 
+## Whether the Stone Table should hand its first use to Pico. Before the Cove tour ends the
+## tour's own Pico is still around.
+func wants_seal_talk() -> bool:
+	return (
+		not _session.has_story_flag(SEAL_HEARD)
+		and _session.has_story_flag(COVE_GUIDE_DONE)
+		and not seal_opening.is_empty()
+	)
+
+
+## `after_dialogue` runs once the talk is over, such as placing the key Foxy carries.
+func queue_seal_talk(after_dialogue: Callable = Callable()) -> bool:
+	var ending := seal_before_boss
+	var inventory := _session.inventory as Inventory
+	var encounter: Dictionary = _session.boss_encounters.get(BOSS_ID, {})
+	if inventory != null and inventory.has_item(TIDE_KEY):
+		ending = seal_with_key
+	elif encounter.get("defeated", false):
+		ending = seal_key_left
+	return _queue(get_tree().current_scene, SEAL_HEARD, seal_opening + ending, after_dialogue)
+
+
 func _on_arrival() -> void:
 	_connect_charm_signal()
 	for cue: Dictionary in _pending:
@@ -127,6 +219,8 @@ func _on_arrival() -> void:
 		if encounter.get("defeated", false):
 			_queue(room, &"pico_p10b_heard", p10b_hub_return)
 	_grant_diary_after_gate_opened()
+	# After every other talk of this arrival is queued, including P10 from room travel.
+	_queue_journal_talk.call_deferred(room)
 	if room == null or room.scene_file_path != GATE_ROOM or p06b_campfire_story.is_empty():
 		return
 	for point in room.find_children("*", "CampfireRestPoint", true, false):
@@ -134,6 +228,32 @@ func _on_arrival() -> void:
 		if not campfire.rested.is_connected(_on_campfire_rested):
 			campfire.rested.connect(_on_campfire_rested)
 	_set_up_pillar_room(room)
+
+
+## Pico talks about the creatures once every Coral Valley entry is in the journal, on the first
+## arrival in a safe room that has no other Pico scene due. Otherwise it waits for the next one.
+func _queue_journal_talk(room: Node) -> void:
+	var base_room := room as BaseRoom
+	if base_room == null or not base_room.safe_room or get_tree().current_scene != room:
+		return
+	if _session.has_story_flag(JOURNAL_HEARD) or not _pending.is_empty():
+		return
+	if is_instance_valid(_active) or is_instance_valid(_waiting_scene):
+		return
+	if _session.death_recovery.lesson_pending:
+		return
+	if room.scene_file_path == GATE_ROOM and _pillar_story_due():
+		return
+	var notes := get_node("/root/NoteProgress")
+	for note: MonsterNote in CORAL_JOURNAL_NOTES:
+		if not notes.is_unlocked(note):
+			return
+	_queue(room, JOURNAL_HEARD, coral_journal_complete)
+
+
+## The pillar talks keep Pico by the Tide Pillar until the gate opens or the rest talk is over.
+func _pillar_story_due() -> bool:
+	return not (_session.has_story_flag(GATE_OPEN) or _session.has_story_flag(PILLAR_REST_HEARD))
 
 
 ## Pico's diary comes with the talk at the campfire. A gate that opened without it (an older
@@ -146,7 +266,7 @@ func _grant_diary_after_gate_opened() -> void:
 ## Until the rest talk is done and the gate is open, Pico stands by the pillar. The story state
 ## comes only from flags, so it is rebuilt after a death, a load or a trip to another room.
 func _set_up_pillar_room(room: Node) -> void:
-	if _session.has_story_flag(GATE_OPEN) or _session.has_story_flag(PILLAR_REST_HEARD):
+	if not _pillar_story_due():
 		return
 	var gate := _find_gate(room)
 	if gate == null:
@@ -216,12 +336,80 @@ func _add_resting_ui() -> CanvasLayer:
 func _hold_for_rest(ui: CanvasLayer, hold: Node) -> void:
 	_waiting_ui = ui
 	_waiting_hold = hold
+	if not ui.speech_changed.is_connected(_waiting_pico.set_speaking):
+		ui.speech_changed.connect(_waiting_pico.set_speaking)
 	ui.set_objective(REST_TITLE, REST_INSTRUCTION)
-	# Replaces the "finish the conversation" hint the talk connected for the same signal.
-	var on_exit_attempt: Callable = ui.set_objective.bind(REST_TITLE, REST_INSTRUCTION)
-	if _session.room_travel_held.is_connected(on_exit_attempt):
-		_session.room_travel_held.disconnect(on_exit_attempt)
-	_session.room_travel_held.connect(on_exit_attempt)
+	_set_exit_nudge(_nudge.bind(ui, _waiting_pico, rest_nudges, REST_TITLE, REST_INSTRUCTION))
+
+
+## Pico calls Foxy back when she walks into the exit the wait keeps locked. `nudge` is empty
+## when the wait is over.
+func _set_exit_nudge(nudge: Callable) -> void:
+	if _exit_nudge.is_valid() and _session.room_travel_held.is_connected(_exit_nudge):
+		_session.room_travel_held.disconnect(_exit_nudge)
+	_exit_nudge = nudge
+	_nudge_index = 0
+	if nudge.is_valid():
+		_session.room_travel_held.connect(nudge)
+
+
+## Silas's Charm lesson keeps the room shut; Pico, waiting there since the greeting, calls
+## Foxy back from an exit. Without him the lesson's objective simply comes back.
+func call_back_for_charm(ui: CanvasLayer, title: String, instruction: String) -> void:
+	if not is_instance_valid(_waiting_pico):
+		ui.set_objective(title, instruction)
+		return
+	if not ui.speech_changed.is_connected(_waiting_pico.set_speaking):
+		ui.speech_changed.connect(_waiting_pico.set_speaking)
+	_nudge(ui, _waiting_pico, charm_equip_nudges, title, instruction)
+
+
+## Like Silas at his market: Foxy stops, Pico says the next of `lines` in the dialogue box, then
+## she walks a few steps back towards him and the objective returns. Lines go round in turn.
+func _nudge(
+	ui: CanvasLayer, pico: Node3D, lines: PackedStringArray, title: String, instruction: String
+) -> void:
+	if not is_instance_valid(ui) or not is_instance_valid(pico):
+		_set_exit_nudge(Callable())
+		return
+	var player := _session.player as Player
+	if _calling_back or ui.talking or lines.is_empty() or _player_busy(player):
+		return
+	_calling_back = true
+	_locked_player = player
+	player.hold_for_dialogue()
+	player.blocked = true
+	pico.face_toward(player.global_position)
+	ui.say(PackedStringArray([lines[_nudge_index % lines.size()]]), false, false)
+	_nudge_index += 1
+	await ui.dialogue_finished
+	if is_instance_valid(player) and not player.dead:
+		await _step_back(player, pico.global_position)
+	_release_player()
+	_calling_back = false
+	if is_instance_valid(ui):
+		ui.set_objective(title, instruction)
+
+
+## Foxy turns round and walks a little way back into the room, clear of the exit.
+func _step_back(player: Player, towards: Vector3) -> void:
+	var direction := towards - player.global_position
+	direction.y = 0.0
+	if direction.is_zero_approx():
+		return
+	var target := player.global_position + direction.normalized() * STEP_BACK_METERS
+	var seconds_left := STEP_BACK_TIMEOUT_SECONDS
+	while seconds_left > 0.0 and is_instance_valid(player) and not player.dead:
+		var offset := target - player.global_position
+		offset.y = 0.0
+		if offset.length() <= STEP_BACK_ARRIVAL_METERS:
+			break
+		player.scripted_move_direction = offset.normalized() * STEP_BACK_SPEED_SCALE
+		await get_tree().physics_frame
+		seconds_left -= get_physics_process_delta_time()
+	if is_instance_valid(player):
+		player.scripted_move_direction = Vector3.ZERO
+		player.hold_for_dialogue()
 
 
 func _on_room_travel_finished(source: String) -> void:
@@ -238,11 +426,15 @@ func _on_story_flag_set(flag: StringName) -> void:
 	var room := get_tree().current_scene
 	if room == null:
 		return
-	if flag == GATE_SEEN and room.scene_file_path == GATE_ROOM:
+	if String(flag).begins_with(RUMOR_TELLER.HEARD_PREFIX):
+		if _session.has_story_flag(ASK_SILAS_FLAG):
+			_queue(room, CLUE_TALK_HEARD, p05c_clue_ask)
+	elif flag == GATE_SEEN and room.scene_file_path == GATE_ROOM:
 		_queue(room, PILLAR_TALK_HEARD, p06a_pillar_talk)
 	elif flag == GATE_OPEN and room.scene_file_path == GATE_ROOM:
 		_end_pillar_story()
-		_queue(room, GATE_HEARD, p09_gate_opened)
+		if not _awaiting_gate:
+			_queue(room, GATE_HEARD, p09_gate_opened)
 	elif room.scene_file_path == TORTUGA_ROOM:
 		match flag:
 			TORTUGA_MET:
@@ -303,6 +495,7 @@ func _queue(
 		CHARM_HEARD_FLAGS.has(flag)
 		or SILAS_HOLD_FLAGS.has(flag)
 		or (flag == PILLAR_TALK_HEARD or flag == PILLAR_REST_HEARD)
+		or flag == CLUE_TALK_HEARD
 		or (flag == GATE_HEARD and keep_room_during_p09)
 		or (flag == BOSS_EXIT_HEARD and keep_room_during_p10)
 	):
@@ -363,12 +556,11 @@ func _play(
 	var ui := (load(UI_PATH) as GDScript).new() as CanvasLayer
 	ui.starts_with_closed_eyes = false
 	_active.add_child(ui)
-	_session.room_travel_held.connect(
-		ui.set_objective.bind("", "PICO_CORAL_FINISH_BEFORE_EXIT"), CONNECT_ONE_SHOT
-	)
 	ui.speech_changed.connect(pico.set_speaking)
 	var on_finished := _on_dialogue_finished.bind(flag, pico, ui, travel_hold, after_dialogue)
-	if flag == PILLAR_REST_HEARD:
+	if flag == CLUE_TALK_HEARD:
+		on_finished = _on_clue_asked.bind(_rumor_told(), pico, ui, travel_hold, after_dialogue)
+	elif flag == PILLAR_REST_HEARD:
 		on_finished = _on_rest_story_told.bind(pico, ui, travel_hold, after_dialogue)
 	ui.dialogue_finished.connect(on_finished, CONNECT_ONE_SHOT)
 	# Like the opening: Pico lands beside Foxy first, then speaks.
@@ -390,17 +582,11 @@ func _play(
 	if not is_instance_valid(ui):
 		return
 	pico.face_toward(player.global_position)
-	var can_walk := allow_movement and not _freezes_player(flag)
-	if not can_walk:
-		_locked_player = player
-		player.hold_for_dialogue()
-		player.blocked = true
-	ui.say(_resolve_lines(flag, lines), false, can_walk)
-
-
-## The talks at the Tide Pillar hold Foxy in place, whatever `allow_movement` says.
-func _freezes_player(flag: StringName) -> bool:
-	return flag == PILLAR_TALK_HEARD or flag == PILLAR_REST_HEARD
+	# Foxy stands still for every talk; she walks again once Pico is done.
+	_locked_player = player
+	player.hold_for_dialogue()
+	player.blocked = true
+	ui.say(_resolve_lines(flag, lines), false, false)
 
 
 func _resolve_lines(flag: StringName, lines: PackedStringArray) -> PackedStringArray:
@@ -409,28 +595,35 @@ func _resolve_lines(flag: StringName, lines: PackedStringArray) -> PackedStringA
 		var inventory := _session.inventory as Inventory
 		var has_key := inventory != null and inventory.has_item(TIDE_KEY)
 		if not has_key and not _session.has_stone_table_key(TIDE_KEY):
-			_replace_line(resolved, "FOXY_CORAL_P10_002", "FOXY_CORAL_P10_KEY_UNCLAIMED")
-			_replace_line(resolved, "FOXY_CORAL_P10_018", "FOXY_CORAL_P10_RETURN_FOR_KEY")
+			_replace_line(resolved, "FOXY_CORAL_P10_024", "FOXY_CORAL_P10_RETURN_FOR_KEY")
 	return resolved
 
 
-## Second half of the talk after the rest: one branch for the pearls Foxy carries, then the guide.
-func _pillar_guide_lines() -> PackedStringArray:
-	var inventory := _session.inventory as Inventory
-	var carries_pearls := inventory != null and inventory.count_item(PEARL_ITEM) > 0
-	var branch := p06c_with_pearls if carries_pearls else p06d_without_pearls
-	return branch + p06e_pearl_guide
-
-
-## Pico's story is told: the screen goes black without a word, and the guide starts only once it
-## is bright again. Foxy stays held in place throughout.
+## Pico's story is told: the screen goes black without a word, and the next part starts only
+## once it is bright again. Foxy stays held in place throughout. With every pearl in the bag
+## Pico sends her straight to the pillar; otherwise he sends her to the Voyage Log first.
 func _on_rest_story_told(
 	pico: Node3D, ui: CanvasLayer, travel_hold: Node, after_dialogue: Callable
 ) -> void:
-	ui.dialogue_finished.connect(
-		_on_dialogue_finished.bind(PILLAR_REST_HEARD, pico, ui, travel_hold, after_dialogue),
-		CONNECT_ONE_SHOT
-	)
+	var inventory := _session.inventory as Inventory
+	var carried := inventory.count_item(PEARL_ITEM) if inventory != null else 0
+	var gate := _find_gate(get_tree().current_scene) as TidePearlGate
+	var needed := gate.pearls_required if gate != null else 5
+	var lines := p06f_all_pearls
+	if carried >= needed:
+		ui.dialogue_finished.connect(
+			_on_all_pearls_told.bind(pico, ui, travel_hold, after_dialogue), CONNECT_ONE_SHOT
+		)
+	else:
+		var silas_knows_more := not RUMOR_TELLER.next_untold(_session, true).is_empty()
+		lines = (p06c_with_pearls if carried > 0 else p06d_without_pearls).duplicate()
+		for key: String in p06e_ask_silas:
+			if silas_knows_more or not key.contains(ASK_SILAS_LINE_MARK):
+				lines.append(key)
+		ui.dialogue_finished.connect(
+			_on_sent_to_silas.bind(silas_knows_more, pico, ui, travel_hold, after_dialogue),
+			CONNECT_ONE_SHOT
+		)
 	await ui.darken_screen(BLACKOUT_FADE_SECONDS)
 	await get_tree().create_timer(BLACKOUT_HOLD_SECONDS).timeout
 	if not is_instance_valid(ui):
@@ -438,7 +631,139 @@ func _on_rest_story_told(
 	await ui.reveal_screen(BLACKOUT_FADE_SECONDS)
 	if not is_instance_valid(ui):
 		return
-	ui.say(_pillar_guide_lines(), false, false)
+	ui.say(lines, false, false)
+
+
+## Every pearl already in the bag: the room stays locked and Pico waits until Foxy has set them
+## into the pillar, then cheers the open gate (P09) himself instead of flying off and back.
+func _on_all_pearls_told(
+	pico: Node3D, ui: CanvasLayer, travel_hold: Node, after_dialogue: Callable
+) -> void:
+	# The pillar only takes pearls once this talk is over; it also opens Pico's log.
+	_session.set_story_flag(PILLAR_REST_HEARD)
+	_awaiting_gate = true
+	var gate_open := func() -> bool: return _session.has_story_flag(GATE_OPEN)
+	var done := await _wait_for_task(
+		ui, pico, pillar_nudges, PILLAR_TITLE, PILLAR_INSTRUCTION, gate_open
+	)
+	_awaiting_gate = false
+	if not done:
+		return
+	ui.dialogue_finished.connect(
+		_on_dialogue_finished.bind(GATE_HEARD, pico, ui, travel_hold, after_dialogue),
+		CONNECT_ONE_SHOT
+	)
+	ui.say(p09_gate_opened, false, false)
+
+
+func _on_sent_to_silas(
+	silas_knows_more: bool,
+	pico: Node3D,
+	ui: CanvasLayer,
+	travel_hold: Node,
+	after_dialogue: Callable
+) -> void:
+	if silas_knows_more:
+		_session.set_story_flag(ASK_SILAS_FLAG)
+	_on_dialogue_finished(PILLAR_REST_HEARD, pico, ui, travel_hold, after_dialogue)
+
+
+## The rumor Silas has just told. He tells them in list order, so it is the last one heard.
+func _rumor_told() -> StoryQuest:
+	var quests: Node = _session.story_quests
+	var told: StoryQuest = null
+	for rumor: String in RUMOR_TELLER.NAMES:
+		if RUMOR_TELLER.was_heard(_session, StringName(RUMOR_TELLER.QUEST_PREFIX + rumor)):
+			told = quests.CATALOG.find(StringName(RUMOR_TELLER.QUEST_PREFIX + rumor))
+	return told if told != null else quests.CATALOG.find(PEARL_QUEST)
+
+
+## Foxy walks free with the room still locked; a glow leads her through the Voyage Log to track
+## the rumor and show it on the map. Once she has closed that map, Pico has her open it herself.
+func _on_clue_asked(
+	rumor: StoryQuest, pico: Node3D, ui: CanvasLayer, travel_hold: Node, after_dialogue: Callable
+) -> void:
+	var player := _session.player as Player
+	var highlight := VOYAGE_HIGHLIGHT.new()
+	ui.add_child(highlight)
+	highlight.watch(player.inventory_ui, rumor)
+	var shown := [false]
+	var log_tab := player.inventory_ui.get_voyage_tab()
+	var quests: Node = _session.story_quests
+	# Show on map only counts once the rumor is tracked, so both buttons get pressed.
+	var mark_shown := func(_room: String) -> void: shown[0] = shown[0] or quests.is_pinned(rumor)
+	log_tab.map_requested.connect(mark_shown)
+	var done := await _wait_for_task(
+		ui, pico, voyage_nudges, VOYAGE_TITLE, VOYAGE_INSTRUCTION, func() -> bool: return shown[0]
+	)
+	log_tab.map_requested.disconnect(mark_shown)
+	if not done:
+		return
+	highlight.queue_free()
+	ui.dialogue_finished.connect(
+		_on_map_asked.bind(pico, ui, travel_hold, after_dialogue), CONNECT_ONE_SHOT
+	)
+	ui.say(p05c_after_log, false, false)
+
+
+## The room stays locked until Foxy has opened the map with its key and closed it again; then
+## Pico says how many places Silas still knows and leaves.
+func _on_map_asked(
+	pico: Node3D, ui: CanvasLayer, travel_hold: Node, after_dialogue: Callable
+) -> void:
+	var opened := [false]
+	var map_open := func() -> bool:
+		opened[0] = opened[0] or _session.state == _session.State.WORLD_MAP
+		return opened[0]
+	if not await _wait_for_task(ui, pico, map_nudges, MAP_TITLE, MAP_INSTRUCTION, map_open):
+		return
+	ui.dialogue_finished.connect(
+		_on_dialogue_finished.bind(CLUE_TALK_HEARD, pico, ui, travel_hold, after_dialogue),
+		CONNECT_ONE_SHOT
+	)
+	ui.say(_after_map_lines(), false, false)
+
+
+## The goodbye, with the count of pearl places Silas has not told and Foxy has not come across.
+func _after_map_lines() -> PackedStringArray:
+	var remaining := RUMOR_TELLER.untold(_session, true).size()
+	var lines := PackedStringArray()
+	for key: String in p05c_after_map:
+		if key != PEARLS_LEFT_LINE:
+			lines.append(key)
+		elif remaining > 0:
+			lines.append(tr(key) % remaining)
+	return lines
+
+
+## Lets Foxy walk with `title` as her objective while the room stays locked (walking into an exit
+## gets one of `nudges`), until `done` holds and she is back in play; then holds her still for
+## the rest of the talk. False when the scene went away first.
+func _wait_for_task(
+	ui: CanvasLayer,
+	pico: Node3D,
+	nudges: PackedStringArray,
+	title: String,
+	instruction: String,
+	done: Callable
+) -> bool:
+	var player := _session.player as Player
+	_release_player()
+	ui.set_objective(title, instruction)
+	_set_exit_nudge(_nudge.bind(ui, pico, nudges, title, instruction))
+	# Menus pause the game, so the check runs on a timer that ignores the pause.
+	while not done.call() or _player_busy(player):
+		await get_tree().create_timer(BUSY_POLL_SECONDS, true).timeout
+		if not is_instance_valid(ui) or not is_instance_valid(player):
+			_set_exit_nudge(Callable())
+			return false
+	_set_exit_nudge(Callable())
+	ui.set_objective("", "")
+	_locked_player = player
+	player.hold_for_dialogue()
+	player.blocked = true
+	pico.face_toward(player.global_position)
+	return true
 
 
 func _replace_line(lines: PackedStringArray, original: String, replacement: String) -> void:
@@ -497,6 +822,7 @@ func release_silas_hold(send_pico_off := true) -> void:
 ## Lifts the room lock and the rest objective once the talk after the rest begins or is no
 ## longer due. Pico stays, since the next talk uses him.
 func _release_rest_wait() -> void:
+	_set_exit_nudge(Callable())
 	if is_instance_valid(_waiting_hold):
 		_session.release_room_travel_hold(_waiting_hold)
 	_waiting_hold = null

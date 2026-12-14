@@ -136,7 +136,7 @@ func validate() -> PackedStringArray:
 				if sell_item_ids.has(offer.item.item_id):
 					errors.append("Duplicate sell offer for item: %s" % offer.item.item_id)
 				sell_item_ids[offer.item.item_id] = true
-		else:
+		elif offer.kind == MerchantOffer.Kind.WEAPON:
 			if offer.weapon.weapon_id != offer.offer_id:
 				errors.append("Merchant weapon offer ID must match weapon ID: %s" % offer.offer_id)
 			if weapon_ids.has(offer.weapon.weapon_id):

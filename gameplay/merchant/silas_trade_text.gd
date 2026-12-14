@@ -46,6 +46,8 @@ static func sell_block_reason(
 
 
 static func receive(offer: MerchantOffer, quantity: int) -> String:
+	if offer.kind == MerchantOffer.Kind.RUMOR:
+		return _tr("SILAS_RUMOR_RECEIVE")
 	if offer.kind == MerchantOffer.Kind.WEAPON:
 		return _tr("GAME_TEXT_0400")
 	if offer.item.charm != null:
@@ -81,7 +83,28 @@ static func buy_tooltip(offer: MerchantOffer, state: SilasShopSlot.PriceState) -
 	return text
 
 
+## The banner under an offer's name: its kind of goods.
+static func offer_category(offer: MerchantOffer, weapons: WeaponController) -> String:
+	match offer.kind:
+		MerchantOffer.Kind.WEAPON:
+			return _tr("Weapon")
+		MerchantOffer.Kind.RUMOR:
+			return _tr("SILAS_RUMOR_CATEGORY")
+	return ITEM_TEXT.category(offer.item, weapons)
+
+
+## How many Foxy has; for a rumor, how many Silas still has to sell.
+static func owned_banner(offer: MerchantOffer, owned: int) -> String:
+	if offer.kind == MerchantOffer.Kind.RUMOR:
+		return _tr("SILAS_RUMOR_LEFT") % offer.rumors_left
+	if offer.is_unique_purchase():
+		return _tr("Owned") if owned > 0 else _tr("Not owned")
+	return _tr("Have %d") % owned
+
+
 static func offer_effect(offer: MerchantOffer, weapons: WeaponController) -> String:
+	if offer.kind == MerchantOffer.Kind.RUMOR:
+		return ""
 	if offer.kind == MerchantOffer.Kind.WEAPON:
 		return (
 			_tr("GAME_TEXT_0965")

@@ -1,5 +1,8 @@
 # Bộ ground đầm lầy Misty: 10 mẫu
 
+> **Đã xóa (14/12/2026).** Không phòng nào còn dùng bộ này; ảnh và `.tres` đã gỡ khỏi repo.
+> Các liên kết PNG bên dưới chỉ còn trong lịch sử git. Tài liệu giữ lại để tham khảo.
+
 Mẫu 01 là bản room00 v7 đã duyệt; mẫu 02–10 là chín bố cục mới tạo bằng imagegen built-in.
 Tất cả là PNG vuông 1254 × 1254, albedo đất/nước cùng phong cách và màu.
 Mục tiêu khoảng 40% nước / 60% đất; tỉ lệ từng ảnh sinh mới chưa được đo chính xác.

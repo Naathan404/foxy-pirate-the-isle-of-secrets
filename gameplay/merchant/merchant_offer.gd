@@ -2,7 +2,9 @@ class_name MerchantOffer
 extends Resource
 
 ## One data-driven line item sold or bought by a merchant.
-enum Kind { ITEM, WEAPON }
+## A RUMOR is a tip told aloud: `item` only supplies its name, icon and description, and buying
+## it grants nothing to the bag.
+enum Kind { ITEM, WEAPON, RUMOR }
 
 const TEXT := preload("res://ui/localization/game_text.gd")
 @export var offer_id: StringName
@@ -17,6 +19,8 @@ const TEXT := preload("res://ui/localization/game_text.gd")
 ## When set, buy quantity counts individual items; trade_amount is the default selection.
 ## Other quantities combine the largest configured packs first, then single items.
 @export var buy_quantity_prices: Dictionary[int, int] = {}
+## Rumors left to sell, set by the merchant each visit; kept when the offer is duplicated.
+@export_storage var rumors_left := 0
 
 
 func get_default_buy_quantity() -> int:
@@ -62,7 +66,7 @@ func get_icon() -> Texture2D:
 
 
 func is_unique_purchase() -> bool:
-	return kind == Kind.WEAPON or (item != null and item.charm != null)
+	return kind != Kind.ITEM or (item != null and item.charm != null)
 
 
 func is_valid() -> bool:
@@ -82,4 +86,6 @@ func is_valid() -> bool:
 			return false
 	if kind == Kind.WEAPON:
 		return weapon != null and not weapon.weapon_id.is_empty() and trade_amount == 1
+	if kind == Kind.RUMOR:
+		return item != null and trade_amount == 1
 	return item != null and not item.item_id.is_empty()

@@ -95,7 +95,9 @@ mouse_filter = 1
 theme_type_variation = &"NameLabel"
 text = "Journal"
 horizontal_alignment = 1
+autowrap_mode = 3
 text_overrun_behavior = 3
+max_lines_visible = 2
 
 [node name="Facts" type="HBoxContainer" parent="Body/DetailHeading"]
 layout_mode = 2

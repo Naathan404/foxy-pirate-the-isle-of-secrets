@@ -145,7 +145,12 @@ func _add_sections(note: MonsterNote) -> void:
 		_:
 			# The description opens the page on its own; a heading above it only costs height.
 			_page_text.add_body(_sections, TEXT.text(note.description))
-			_page_text.add_section(_sections, TEXT.text("GAME_TEXT_0810"), TEXT.text(note.story))
+			_page_text.add_dated_section(
+				_sections,
+				TEXT.text("GAME_TEXT_0810"),
+				JournalPageText.written(note.memory_date),
+				TEXT.text(note.story)
+			)
 			_page_text.add_section(_sections, TEXT.text("GAME_TEXT_0152"), TEXT.text(note.behavior))
 			_page_text.add_tip(_sections, TEXT.text("GAME_TEXT_0357"), TEXT.text(note.strategy))
 	if note.enemy_data != null:
@@ -157,9 +162,7 @@ func _add_charm_page(note: MonsterNote) -> void:
 	_page_text.add_section(
 		_sections, TEXT.text("JOURNAL_CHARM_IMPRINT"), JournalPageText.written(note.imprint)
 	)
-	_page_text.add_section(
-		_sections, JournalPageText.charm_memory_heading(note), JournalPageText.written(note.story)
-	)
+	_page_text.add_charm_memory(_sections, note)
 	_page_text.add_section(
 		_sections, TEXT.text("JOURNAL_CHARM_FOXY_NOTE"), JournalPageText.written(note.foxy_note)
 	)

@@ -53,8 +53,8 @@
   ],
   "forest": {
     "count": 18,
-    "clearing_clearance": 4.0,
-    "south_path_clearance": 7.0
+    "clearing_clearance": 4,
+    "south_path_clearance": 7
   },
   "keep_clear": [
     [
@@ -72,5 +72,21 @@
       6.5,
       2
     ]
-  ]
+  ],
+  "city": {
+    "count": 7,
+    "kinds": {
+      "stilt_house": 3,
+      "fence": 2,
+      "crates": 2,
+      "laundry": 1,
+      "cart": 1,
+      "herb_bed": 1,
+      "wall_low": 1,
+      "lamp_post": 1,
+      "luggage": 1
+    },
+    "street": 0.3,
+    "ring": "vanh_ngoai"
+  }
 }

@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_raising_bridge.gd" id="1_script"]
+[ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/misty_boardwalk_vertical.tres" id="2_wood"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/misty_bridge_post.png" id="3_post"]
+
+[sub_resource type="PlaneMesh" id="Planks"]
+material = ExtResource("2_wood")
+size = Vector2(3.2, 7.0)
+
+[sub_resource type="BoxShape3D" id="GapShape"]
+size = Vector3(3.6, 4.0, 5.0)
+
+[node name="MistyRaisingBridge" type="Node3D"]
+editor_description = "Planks run along local Z. Rotate the node so Z crosses the channel; layout `bridges` [x, z, yaw, length, width] must match (length 7, width 3.2)."
+script = ExtResource("1_script")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Planks" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+cast_shadow = 0
+mesh = SubResource("Planks")
+
+[node name="Post1" type="Sprite3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, -0.25, -2.7)
+offset = Vector2(0, 100)
+pixel_size = 0.0075
+billboard = 2
+alpha_cut = 1
+texture = ExtResource("3_post")
+
+[node name="Post2" type="Sprite3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, -0.25, -2.7)
+offset = Vector2(0, 100)
+pixel_size = 0.0075
+billboard = 2
+alpha_cut = 1
+texture = ExtResource("3_post")
+
+[node name="Post3" type="Sprite3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, -0.25, 2.7)
+offset = Vector2(0, 100)
+pixel_size = 0.0075
+billboard = 2
+alpha_cut = 1
+texture = ExtResource("3_post")
+
+[node name="Post4" type="Sprite3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, -0.25, 2.7)
+offset = Vector2(0, 100)
+pixel_size = 0.0075
+billboard = 2
+alpha_cut = 1
+texture = ExtResource("3_post")
+
+[node name="Blocker" type="StaticBody3D" parent="."]
+collision_layer = 768
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Blocker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("GapShape")

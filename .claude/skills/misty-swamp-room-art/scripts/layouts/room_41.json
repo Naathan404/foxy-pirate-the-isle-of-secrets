@@ -53,5 +53,47 @@
       12,
       14
     ]
+  ],
+  "city": {
+    "count": 5,
+    "kinds": {
+      "fence": 3,
+      "herb_bed": 3,
+      "tent": 2,
+      "luggage": 2,
+      "crates": 2,
+      "cart": 1,
+      "laundry": 2,
+      "lamp_post": 1
+    },
+    "street": 0.1,
+    "ring": "ngoai_o"
+  },
+  "cuts": [
+    {
+      "polygon": [
+        [
+          -30,
+          14
+        ],
+        [
+          -10,
+          15
+        ],
+        [
+          -6,
+          20
+        ],
+        [
+          -5,
+          30
+        ],
+        [
+          -30,
+          30
+        ]
+      ],
+      "wobble": 0.9
+    }
   ]
 }

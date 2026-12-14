@@ -1,0 +1,85 @@
+{
+  "scene": "world/biomes/misty_swamp/map/room_37.tscn",
+  "base": "large",
+  "theme": "thanh_pho",
+  "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_37.json",
+  "material": "world/biomes/misty_swamp/ground/misty_swamp_room_37_ground.tres",
+  "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_37_ground.png",
+  "out_shore": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_37_shore.png",
+  "seed": 3737,
+  "hub": [
+    2,
+    0
+  ],
+  "ponds": [
+    [
+      -12,
+      -12,
+      3.5,
+      2.2,
+      10
+    ],
+    [
+      12,
+      12,
+      3.5,
+      2.2,
+      -10
+    ],
+    [
+      -12,
+      12,
+      3,
+      2,
+      0
+    ]
+  ],
+  "fireflies": [
+    [
+      -11,
+      -9
+    ],
+    [
+      12,
+      10
+    ],
+    [
+      -13,
+      9
+    ]
+  ],
+  "forest": {
+    "count": 22
+  },
+  "city": {
+    "count": 9,
+    "kinds": {
+      "stilt_house": 2,
+      "wall_a": 2,
+      "wall_low": 2,
+      "wall_b": 1,
+      "doorway": 1,
+      "crates": 1,
+      "laundry": 2,
+      "toys": 1,
+      "cart": 1,
+      "lamp_post": 2,
+      "rubble": 1,
+      "root_wall": 1
+    },
+    "fixed": [
+      [
+        "well",
+        -6,
+        -6
+      ],
+      [
+        "laundry",
+        -8.8,
+        9.3
+      ]
+    ],
+    "street": 0.55,
+    "ring": "khu_dan_cu"
+  }
+}

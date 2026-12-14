@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/props/cargo_1.png" id="crate"]
 [ext_resource type="Texture2D" uid="uid://cbrjowlg5x4kk" path="res://assets/sprites/charms/fortune_leaf.png" id="leaf"]
 [ext_resource type="Texture2D" uid="uid://bmv36ugf5ugny" path="res://assets/sprites/charms/devil_contract.png" id="contract"]
-[ext_resource type="Texture2D" uid="uid://blbe6bone5t32" path="res://assets/sprites/charms/chaos_collector.png" id="chaos"]
+[ext_resource type="Texture2D" uid="uid://dsa27jdacivte" path="res://assets/sprites/charms/chaos_collector.png" id="chaos"]
 [ext_resource type="Script" path="res://world/biomes/coral_valley/effects/night_market_dressing.gd" id="dressing"]
 
 [ext_resource type="PackedScene" path="res://gameplay/buildings/building_ground_shadow.tscn" id="ground_shadow"]

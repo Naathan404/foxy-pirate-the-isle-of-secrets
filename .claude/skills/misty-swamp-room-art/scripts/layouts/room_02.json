@@ -1,0 +1,71 @@
+{
+  "scene": "world/biomes/misty_swamp/map/room_02.tscn",
+  "base": "large",
+  "theme": "dao_dam",
+  "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_02.json",
+  "material": "world/biomes/misty_swamp/ground/misty_swamp_room_02_ground.tres",
+  "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_02_ground.png",
+  "out_shore": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_02_shore.png",
+  "seed": 202,
+  "hub": [
+    5,
+    -4
+  ],
+  "ponds": [
+    [
+      -12,
+      10,
+      3.5,
+      2.2,
+      10
+    ],
+    [
+      12,
+      12,
+      4,
+      2.5,
+      -10
+    ],
+    [
+      13,
+      -14,
+      3,
+      2,
+      0
+    ],
+    [
+      -2,
+      16,
+      3,
+      2,
+      0
+    ],
+    [
+      14,
+      0,
+      2.4,
+      1.8,
+      90
+    ]
+  ],
+  "fireflies": [
+    [
+      -11,
+      13
+    ],
+    [
+      12,
+      9
+    ],
+    [
+      13,
+      -12
+    ]
+  ],
+  "forest": {
+    "count": 34
+  },
+  "backdrop": {
+    "count": 22
+  }
+}

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MerchantOffer" format=3 uid="uid://b33g7pdvkyx2m"]
+
+[ext_resource type="Script" uid="uid://buhrolk03pgyv" path="res://gameplay/merchant/merchant_offer.gd" id="1_offer"]
+[ext_resource type="Script" uid="uid://ctgfs8oma6tdq" path="res://gameplay/inventory/base_item.gd" id="2_item"]
+[ext_resource type="Texture2D" uid="uid://bmyalwqqtpcfv" path="res://assets/ui/quests/quest_icon/quest_rumor.png" id="3_icon"]
+
+[sub_resource type="Resource" id="RumorCard"]
+script = ExtResource("2_item")
+item_id = "silas_rumor"
+display_name = "SILAS_RUMOR_NAME"
+icon = ExtResource("3_icon")
+description = "SILAS_RUMOR_DESC"
+
+[resource]
+script = ExtResource("1_offer")
+offer_id = &"silas_rumor"
+kind = 2
+item = SubResource("RumorCard")
+buy_price = 50

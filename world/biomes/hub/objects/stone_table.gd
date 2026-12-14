@@ -153,10 +153,20 @@ func _bind_inventory(inventory: Inventory) -> void:
 func _on_interaction_requested(interactor: Player, key_id: StringName) -> void:
 	if _presentation_active:
 		return
+	# The first use of the table is Pico's: he explains the seal in place of Foxy's own remark.
+	# A key Foxy carries is placed once he is done.
+	var encounters: Node = GameManager.pico_coral_encounter
+	var inventory := interactor.get_node_or_null("Inventory") as Inventory
+	var carries_key := inventory != null and inventory.has_item(key_id)
+	if not GameManager.has_stone_table_key(key_id) and encounters.wants_seal_talk():
+		var then := (
+			_on_interaction_requested.bind(interactor, key_id) if carries_key else Callable()
+		)
+		if encounters.queue_seal_talk(then):
+			return
 	if GameManager.has_stone_table_key(key_id):
 		_start_inspection(interactor, key_id, true)
 		return
-	var inventory := interactor.get_node_or_null("Inventory") as Inventory
 	if inventory == null or not inventory.has_item(key_id):
 		_start_inspection(interactor, key_id, false)
 		return

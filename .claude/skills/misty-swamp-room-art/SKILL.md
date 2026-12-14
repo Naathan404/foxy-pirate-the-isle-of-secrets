@@ -16,9 +16,9 @@ Quy trình dựng hình ảnh một phòng Misty Swamp. Camera, quy tắc prop 3
 dùng chung với skill `coral-valley-room-art`; phần nền, nước, cây và không khí là của riêng Misty.
 
 **Phòng mẫu: `world/biomes/misty_swamp/map/room_00.tscn`** (Bến Rừng Sương, Checkpoint, Large).
-Đây là phòng duy nhất đã dựng theo hướng nhìn mới. Khi không chắc một khối cấu hình viết thế
-nào, mở room_00 ra chép theo. Các phòng khác vẫn dùng ground `wetland_set` cũ cho tới khi được
-dựng lại; đừng lấy chúng làm mẫu.
+Từ 13/12/2026 cả 45 phòng đã dựng theo hướng nhìn mới (ground riêng, không còn `wetland_set`).
+Phòng mẫu kiểu layout + probe: `layouts/room_30.json` (Large), `room_09.json` (Medium),
+`room_37.json` (Large, thành phố bị bỏ quên).
 
 ## Concept
 
@@ -48,7 +48,7 @@ Foxy.
 | --- | --- | --- |
 | `docs/world/misty_swamp_layout.md` + `misty_swamp_layout.svg` | Loại phòng, cửa, nội dung từng phòng, quái, rương; bố cục tổng thể bản đồ | Game designer |
 | `docs/art/misty_swamp_art_direction.md` (**AD**) | Cây, cầu gỗ, base scene; mục "Room 00: hướng mới" | Art |
-| `docs/art/misty_swamp_wetland_set.md`, `misty_swamp_ground_assignments.md` | Ground cũ của các phòng chưa dựng lại | Art |
+| `misty_swamp_ground_assignments.md` | Ground riêng của từng phòng (bộ `wetland_set` cũ đã xóa) | Art |
 | `docs/world/fog.md` | Sương, bùn, thực vật tương tác (hành vi gameplay) | Gameplay |
 
 Khung phòng của designer là đầu vào. Được tự do đổi vị trí đường mòn, vũng, cây và vị trí
@@ -102,6 +102,8 @@ cơ chế khi dựng art.
 | **Thẻ tên phòng** | `Announcement` (`ui/room_banner/room_announcement.gd`) | Thẻ tên phòng mỗi lần vào; thẻ nguy hiểm im sau khi Raid dọn | Chỉ phòng đặc biệt; EN + VI trong catalog (`references/connections.md`) |
 | **Tài nguyên** | `Harvestables` (sonneratia, dương xỉ, đá) | Thu hoạch | Cách biên va chạm nền ≥ 3 m; thêm vào `keep_clear` |
 | **NPC / công trình** | `MushroomNpc`, `CheckpointWaystone`, `Campfire`, rương | Cửa hàng, hồi sinh, dịch chuyển | Khoảng trống quanh; thêm vào `clearings`/`keep_clear` |
+| **Hố chui** | `world/gimmick/misty_mechanisms/misty_burrow_hole.tscn` | Tương tác ("Chui vào") thì màn hình khép quanh Foxy và mở ở hố `partner`; hai chiều, không mất máu; `cover` (vật phá được) chặn hố tới khi bị phá, vành hố vẫn ló ra làm gợi ý, nhớ qua các lần vào phòng | Hố nằm phẳng trên đất khô, cách bờ ≥ 3 m; probe tự giữ chỗ; ảnh `props/misty_burrow_hole.png` |
+| **Cầu nâng** | `misty_raising_bridge.tscn` | Chìm dưới kênh, khối chặn đóng khe; nổi lên khi `sync_pillar` hoàn tất, giữ theo `open_flag` | Khai `bridges` trong layout khớp vị trí; dài 7 m, rộng 3,2 m, ván dọc trục Z |
 | **Quái** | Nấm, Nấm tinh anh, Đom Đóm (quái), Dây Leo | Dây Leo và Đom Đóm chui đất; gợn nước đỏ lộ vị trí | Đom đóm trang trí phải nhỏ, vàng lục, không đỏ, để không bị nhầm với quái |
 
 ### Quy tắc chung
@@ -135,10 +137,38 @@ Số liệu (phần trăm bùn, số trụ, đợt quái) lấy từ layout; đ�
 ## Dạng môi trường theo vùng
 
 Để 45 phòng không giống nhau, mỗi phòng thuộc một **dạng môi trường**. Đây là bản đề xuất
-(người dùng chưa duyệt từng dạng; làm phòng mẫu và cho xem trước khi áp hàng loạt). Đã dựng:
-00, 01, 04, 06, 07, 27, 30, 31, 38, 43 và 15 (Đảo Đầm; 15, 27, 38, 43 tạm dùng vì chưa có rễ cao
-và đá cổ), 11, 24, 32, 34, 41, 42 (Bãi Lau Ngập), 12, 16, 21, 26, 29, 33 (Bãi Bùn Nâu), 08, 09,
-35 (Hốc Phát Sáng), 19 và 25 (Vườn Nấm Độc). Vị trí ô lấy từ `misty_swamp_layout.md`.
+(người dùng chưa duyệt từng dạng). Dạng đang dùng của từng phòng:
+`docs/art/misty_swamp_ground_assignments.md`. Rừng Rễ Đước, Bến Bỏ Hoang và Tâm Đầm chưa có
+asset riêng: các phòng đó dùng Đảo Đầm (03, 05 bản tối hơn) hoặc dạng gần nhất. Vị trí ô lấy từ
+`misty_swamp_layout.md`.
+
+### Thành phố bị bỏ quên (room 22 trở đi)
+
+Người dùng chốt (13/12/2026): sau 22 phòng đầu, Misty là **thành phố bị bỏ quên**. Đồ thành phố
+là `DestructibleProp` **phá được, rải rác khắp map** (đất khô), không phải một khu tập trung.
+
+- Prop: `world/biomes/misty_swamp/objects/city/misty_city_*.tscn`, sinh từ
+  `scripts/paint_city_props.py` (vẽ ảnh) rồi `scripts/make_city_prop_scenes.py` (scene). Đá:
+  tiếng đá, 25% rơi Đá cuội; gỗ: tiếng gỗ, 25% rơi Khúc gỗ. Món lớn chặn đường, gạch vụn đi
+  xuyên. Dùng vật liệu gió tĩnh như gốc cây mục nên gốc chìm được vào nước/bùn.
+- Layout khóa `city`: `count` + `kinds` (trọng số), `fixed` `[[kind, x, z, scale?]]` cho dấu
+  mốc, `street` (tỉ lệ điểm lối mòn có đá lát vỡ), `plazas` `[[x, z, r]]` (sân lát đá),
+  `water_kinds` (món được đứng trong vũng: phòng ngập). Món `fixed` bị chặn thì builder tự dời
+  sang chỗ trống gần nhất trong 5 m và in "moved to"; chép toạ độ mới vào layout. Chỉ bỏ hẳn
+  (in "skipped") khi không còn chỗ.
+- Ý nghĩa kể chuyện (nhà dân, vườn thuốc, bàn bào chế, lều bỏ lại, nôi và giường bệnh, tàn
+  tích bị cây trùm, đền cổ): bảng trong `misty_swamp_ground_assignments.md`. Chỉ kể bằng hình,
+  không thêm chữ, không thêm chi tiết lore chưa duyệt.
+- Dạng `thanh_pho` trong `themes.json` cho các phòng cũ dựng lại; các phòng đã có dạng khác
+  chỉ thêm khóa `city`.
+- **Ngoại ô → trung tâm** (người dùng chốt 13/12/2026): mật độ kiến trúc tăng theo số phòng phải
+  đi qua từ room 00. Ngoại ô (29, 24, 30, 41, 31, 32) chỉ có vườn, rào, lều, hành lý; vành ngoài
+  nhà sàn thưa; khu dân cư xen nhà đá; nội thành (23, 39, 28, 44) tường đá dày, sân lát; trung tâm
+  là đền room 40. Bảng số liệu ở `misty_swamp_ground_assignments.md`. Phòng mới phải xếp vào
+  đúng vành rồi mới cộng thêm đồ kể chuyện riêng; vành trong ít cây hơn để bù draw call.
+- 28 món: tường (a, b, thấp, bị rễ nuốt), cột (đứng, ngắn, đổ), vòm cửa, giếng có mái, bia, nhà
+  sàn, rào, luống thuốc, thùng hàng, lều, bàn bào chế, kệ sách, nồi thuốc, nôi, đồ chơi, giường
+  bệnh, hành lý, xe đẩy, dây phơi, đèn đường, bàn thờ, vòm đền, gạch vụn.
 
 ### Quy tắc giữ chất Misty
 
@@ -149,8 +179,10 @@ và đá cổ), 11, 24, 32, 34, 41, 42 (Bãi Lau Ngập), 12, 16, 21, 26, 29, 33
   bảng màu hay bỏ nước bao quanh.
 - **Độ sâu tăng từ đông sang tây** theo flow GDD (*Entrance → Fog → Mud → Ambush → Checkpoint →
   Dense Swamp → Boss*): đông sáng và dễ đọc, tây tối, sương đặc, cổ xưa hơn.
-- **Hình dạng phòng không đổi:** nền, collision và cửa lấy từ 4 base. Khác biệt chỉ đến từ tranh
-  nền, nước, cây và prop. Muốn đổi hình dạng phải có base mới (ngoài phạm vi skill này).
+- **Hình dạng phòng đổi được bằng nước sâu** (người dùng 13/12/2026: "không nhất thiết theo base
+  scene, đa dạng cấu trúc như Coral"). Cửa và sàn va chạm vẫn lấy từ 4 base, nhưng layout khoét
+  kênh, vịnh, hồ, đảo nhỏ (mục "Dáng phòng và nước sâu" dưới đây). Chỉ khoét, không nới đất ra
+  ngoài base: tường biên của base vẫn nằm ở mép đảo gốc.
 - Không thêm tiểu sử hay lore mới qua prop. Dạng nào bám lore thì ghi rõ nguồn; phần suy ra
   phải được người phụ trách lore duyệt.
 
@@ -169,6 +201,32 @@ và đá cổ), 11, 24, 32, 34, 41, 42 (Bãi Lau Ngập), 12, 16, 21, 26, 29, 33
 
 Tổng 45 phòng: 9 + 6 + 6 + 6 + 5 + 4 + 3 + 6. Thứ tự làm đề xuất: Hốc Phát Sáng, Bến Bỏ Hoang,
 Vườn Nấm Độc, Bãi Lau Ngập trước (dễ nhận ra nhất); các dạng nhẹ sau.
+
+### Dáng phòng và nước sâu
+
+Builder khoét nước sâu vào đảo theo layout, ghi footprint riêng của phòng
+(`ground/rooms/misty_swamp_room_XX_footprint.png`, gắn vào material) và sinh nhóm `DeepWater`:
+cọc trụ vô hình (r 0,45 m, cách ≤ 0,55 m) ở lớp biên người chơi + biên quái (256 | 512), dọc mép
+nước. Foxy và quái dừng ở bờ; đòn bắn bay qua. Bờ, viền mực, bóng nước và nước đầm tự theo
+footprint mới. Khóa layout:
+
+| Khóa | Nghĩa |
+| --- | --- |
+| `cuts` | Danh sách vùng nước: `{"line": [[x, z], ...], "width": m}` kênh theo đường gấp khúc; `{"ellipse": [x, z, rx, rz]}` hồ/vịnh; `{"polygon": [[x, z], ...]}` khoét tự do (lõm được) cho dáng chữ L, mũi nhọn, vịnh. `wobble` (m) làm bờ uốn |
+| `islets` | `[x, z, rx, rz]` trả đất lại giữa vùng khoét. Tự thành `keep_clear`: không cây, vũng, tàn tích trên đảo nhỏ, chừa chỗ cho hố, trụ, rương |
+| `bridges` | `[x, z, yaw, dài, rộng]` khe không có cọc cho `MistyRaisingBridge`; tự `keep_clear` hai đầu cầu |
+| `trail_via` | `{"<thứ tự cửa>": [[x, z], ...]}` điểm đường mòn đi qua để vòng quanh nước (thứ tự cửa theo probe) |
+| `city.fight_clearance` | Tàn tích cách vị trí quái ≥ giá trị này + bán kính prop (mặc định 4,5 m) để còn chỗ né |
+
+Quy tắc khi khoét:
+- Mỗi cửa mở phải còn đường đất tới tâm, hoặc qua hố/cầu. Thử bằng `scripts/godot/test_water_mech.gd` và `test_water_mech2.gd` (đi
+  vào bờ, chui hố, nâng cầu) trước khi báo xong.
+- Nội dung (quái, trụ, harvestable, rương) cách bờ nước ≥ 2,5 m. Probe lại khi dời nội dung.
+- Kênh rộng ≥ 4,4 m để đòn cận chiến không với qua; trụ cần bắn qua đặt cách bờ bên kia ~7 m.
+- Không để dải đất mảnh < 3 m ở mép (trông như lỗi và Foxy kẹt): cho vùng khoét lấn ra ngoài
+  đảo gốc thay vì dừng sát mép.
+- Mẫu: 16 (hai kênh, hai cặp hố, hai cầu), 23 (vịnh + đảo, hố bị thùng che), 28 (kênh chéo +
+  cầu), 43 (hồ chữ L + đảo), 38 (chữ S với `trail_via`), 22/32/35/36/39/41/44 (chỉ đổi dáng).
 
 ### Biến thể "Đầm Cỏ Ngập" (phòng phần lớn là nước)
 
@@ -258,8 +316,9 @@ phải cảnh trí.
 
 ## Quy trình
 
-`godot` là bản console Godot 4.7: `D:/Godot7/Godot_v4.7.2-stable_win64_console.exe` trên máy
-hiện tại.
+`godot` là bản console Godot 4.7.2 (máy hiện tại:
+`C:/Users/dfgd/Downloads/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64_console.exe`).
+Máy không có Python cài sẵn: chạy script bằng `uv run --with numpy --with pillow python <script>`.
 
 ### 1. Khảo sát phòng
 
@@ -475,7 +534,7 @@ Quy tắc:
 - `.import` của ảnh nền và shore: `compress/mode=1` (Lossy), `lossy_quality=0.85`, mipmaps bật,
   `detect_3d/compress_to=0` như Coral.
 - Xóa material/ảnh ground cũ của phòng nếu không còn phòng nào dùng (grep `.tscn`/`.tres`
-  trước). **Không xóa** `wetland_set`: các phòng chưa dựng lại vẫn dùng.
+  trước). Bộ `wetland_set` cũ đã xóa (14/12/2026); không dùng lại.
 - Cập nhật mục phòng trong AD và `misty_swamp_ground_assignments.md` khi phòng đổi sang nền mới.
 - Báo: lựa chọn (dấu ấn, vị trí đường/vũng/công trình đã dời và lý do), file tạo/sửa/xóa, kích
   thước và dung lượng ảnh, ảnh chụp đã xem, số đo GPU trước/sau, phần chưa kiểm.
@@ -487,8 +546,8 @@ Quy tắc:
    nguyên ≥ 3 m, ngân sách prop tự động.
 3. **Đặt quái Misty:** `references/placement.md` mượn khoảng cách của Coral, chờ người dùng duyệt;
    chưa có script kiểm đợt quái của Trụ Hộ Mệnh.
-4. **Dựng lại 44 phòng còn lại** theo room_00, sau khi người dùng duyệt room_00. Mỗi phòng một
-   `seed`, dấu ấn riêng, đo hiệu năng riêng.
+4. **Asset riêng cho Rừng Rễ Đước, Bến Bỏ Hoang, Tâm Đầm**: các phòng này đã có ground mới
+   nhưng đang mượn dạng gần nhất.
 5. **Asset cho dạng khác lạ:** Hốc Phát Sáng (09) và Vườn Nấm Độc (19) hiện chỉ khác nhờ màu,
    đom đóm và bào tử; chưa có nấm khổng lồ phát sáng. Bãi Lau Ngập (11, 24) chưa có lau nền
    ngoài nước rẻ (đang dùng sậy chặt được, 34 cái). Cần ảnh mới (xem "Asset còn thiếu").
@@ -504,13 +563,17 @@ Quy tắc:
 | File | Việc |
 | --- | --- |
 | `scripts/build_swamp_room.py` | Nền, nước đầm (shore), `water_cell_runs`, cây/cây nền/lá nổi/lau/gốc/đom đóm vào scene |
-| `scripts/themes.json` | Năm dạng môi trường: màu nền, thông số `MistyRoomLook`, tỉ lệ cây, đom đóm |
+| `scripts/themes.json` | Sáu dạng môi trường (thêm `thanh_pho`): màu nền, thông số `MistyRoomLook`, tỉ lệ cây, đom đóm |
+| `scripts/paint_city_props.py` | Vẽ bộ prop thành phố bị bỏ quên (`--sheet`: ảnh xem trên nền sáng/tối ở `output/`) |
+| `scripts/make_city_prop_scenes.py` | Sinh scene `DestructibleProp` cho từng ảnh prop thành phố |
 | `scripts/layouts/room_00.json` | Layout mẫu kiểu cũ (Checkpoint Large, tự khai báo đường, môi trường chép vào scene) |
-| `scripts/layouts/room_XX.json` (01, 08, 09, 11, 15, 19, 21, 24, 25, 29, 30, 31, 32, 41, 42) | Layout kiểu mới (theme + probe) |
+| `scripts/layouts/room_XX.json` (mọi phòng trừ 00) | Layout kiểu mới (theme + probe, khóa `city` từ room 22) |
 | `scripts/layouts/probe/room_XX.json` | Kết quả probe của phòng trước khi dựng lại |
 | `scripts/godot/probe_misty_room.gd` | In ánh xạ nền, cửa, độ cao cầu, điểm mép đảo của cửa (`shore`), vòng bùn và vị trí nội dung phòng |
 | `scripts/check_connections.py` | Kiểm cửa nối: đích tồn tại, hai chiều đúng hướng, khớp bảng layout và `world_map.tres` |
 | `scripts/godot/check_misty_placement.gd` | Kiểm vị trí quái và gimmick đặt tay (`references/placement.md`) |
+| `scripts/godot/find_enemy_spots.gd` | Tìm chỗ đặt quái hợp lệ (khô, xa cửa/lửa trại/trụ, chừa 4,5 m quanh prop thành phố); thêm `near_x near_z` để dời một con |
+| `scripts/godot/misty_bot.gd` + `misty_bot.tscn` | Bot chạy cả 45 phòng qua game thật: đi mọi cửa, dọn quái/Raid/trụ/boss/rương, lưu và tải mỗi vòng; ghi báo cáo JSON. Chạy làm main scene có cửa sổ: `godot --path . res://.claude/skills/misty-swamp-room-art/scripts/godot/misty_bot.tscn -- <số vòng> <report.json>` |
 | `world/biomes/misty_swamp/effects/misty_room_look.gd` | Node `MistyRoomLook`: môi trường, nắng, nước đầm, grade, lá gió từ một chỗ |
 | `world/biomes/misty_swamp/effects/swamp_water_noise.tres` | Noise dùng chung cho nước đầm |
 | `world/biomes/misty_swamp/effects/firefly_swarm.gd` | Đám đom đóm tản ra khi Foxy tới gần |
