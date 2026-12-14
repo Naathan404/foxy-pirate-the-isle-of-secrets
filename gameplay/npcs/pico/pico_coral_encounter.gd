@@ -595,7 +595,7 @@ func _resolve_lines(flag: StringName, lines: PackedStringArray) -> PackedStringA
 		var inventory := _session.inventory as Inventory
 		var has_key := inventory != null and inventory.has_item(TIDE_KEY)
 		if not has_key and not _session.has_stone_table_key(TIDE_KEY):
-			_replace_line(resolved, "FOXY_CORAL_P10_020", "FOXY_CORAL_P10_RETURN_FOR_KEY")
+			_replace_line(resolved, "FOXY_CORAL_P10_024", "FOXY_CORAL_P10_RETURN_FOR_KEY")
 	return resolved
 
 

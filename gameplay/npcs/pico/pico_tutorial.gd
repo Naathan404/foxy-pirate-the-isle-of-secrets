@@ -260,6 +260,12 @@ func _wake() -> void:
 			"PICO_P01_013",
 			"FOXY_P01_014",
 			"PICO_P01_015",
+			"FOXY_P01_016",
+			"PICO_P01_017",
+			"FOXY_P01_018",
+			"PICO_P01_019",
+			"FOXY_P01_020",
+			"PICO_P01_021",
 			"PICO_TUTORIAL_046",
 		]
 	)

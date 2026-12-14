@@ -511,6 +511,8 @@ func _show_the_gate() -> void:
 			"PICO_P03B_007",
 			"FOXY_P03B_008",
 			"PICO_P03B_009",
+			"FOXY_P03B_010",
+			"PICO_P03B_011",
 			"PICO_REV_P03B_014",
 		]
 	)
@@ -538,6 +540,8 @@ func _teach_gathering() -> void:
 			"PICO_P03C_010",
 			"FOXY_P03C_011",
 			"PICO_P03C_012",
+			"FOXY_P03C_013",
+			"PICO_P03C_014",
 			"PICO_COVE_GUIDE_037",
 			"PICO_COVE_GUIDE_038",
 			"PICO_COVE_GUIDE_039",
