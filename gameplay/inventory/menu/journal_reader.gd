@@ -216,7 +216,12 @@ func _render() -> void:
 func _add_story() -> void:
 	if _note.enemy_data != null:
 		_side_text.add_spoils(_left_sections, _note.enemy_data)
-	_main_text.add_section(_right_sections, TEXT.text("GAME_TEXT_0810"), TEXT.text(_note.story))
+	_main_text.add_dated_section(
+		_right_sections,
+		TEXT.text("GAME_TEXT_0810"),
+		JournalPageText.written(_note.memory_date),
+		TEXT.text(_note.story)
+	)
 
 
 ## The imprint stays under the charm; the memory and Foxy's note fill the right.

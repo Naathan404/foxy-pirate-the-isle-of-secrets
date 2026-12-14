@@ -30,7 +30,7 @@ enum Layout { MONSTER, BOSS, COMPANION, CHARM }
 @export_multiline var imprint: String = ""
 ## Charm entries: title of the memory told in `story`.
 @export var memory_title: String = ""
-## Charm entries: when and where the memory happened, e.g. "Year 41 – Coral Valley".
+## Charm and creature entries: when and where the story happened, e.g. "Year 41 – Coral Valley".
 @export var memory_date: String = ""
 ## Charm entries: Foxy's own thoughts, one to three sentences.
 @export_multiline var foxy_note: String = ""
