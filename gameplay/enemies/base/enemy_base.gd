@@ -87,6 +87,7 @@ var _loot_direction_angle: float = 0.0
 var _loot_drop_index: int = 0
 var _damage_source: Node
 var _last_ground_position := Vector3.INF
+var _telegraph: EnemyTelegraph
 ## Where loot drops instead of at the body; INF means at the body.
 var _loot_origin_override := Vector3.INF
 
@@ -147,6 +148,8 @@ func _physics_process(delta: float) -> void:
 	fsm._update(delta)
 	if dead:
 		return
+	if _telegraph != null:
+		_telegraph.advance(delta)
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 	elif velocity.y < 0.0:
@@ -189,6 +192,21 @@ func apply_external_push(push_velocity: Vector3) -> void:
 	if dead:
 		return
 	_external_push_velocity += Vector3(push_velocity.x, 0.0, push_velocity.z)
+
+
+## Starts the shared attack warning for a hit landing in `seconds`; see `EnemyTelegraph`.
+func telegraph_attack(seconds: float, pose: bool = true) -> EnemyTelegraph:
+	if _telegraph == null:
+		_telegraph = EnemyTelegraph.new()
+		add_child(_telegraph)
+	_telegraph.begin(self, seconds, pose)
+	return _telegraph
+
+
+## Removes the warning of an attack that will not land.
+func cancel_telegraph() -> void:
+	if _telegraph != null:
+		_telegraph.cancel()
 
 
 func move_in_direction(direction: Vector3, delta: float, speed_scale: float = 1.0) -> void:
@@ -414,6 +432,8 @@ func apply_charm_stun(seconds: float) -> void:
 	if _charm_stun_remaining <= 0.0:
 		end_active_attack()
 		_stop_contact_damage()
+		if _telegraph != null:
+			_telegraph.reset()
 		request_state(&"hit", 60)
 		var animation := visual.animation_player
 		_resume_animation = is_instance_valid(animation) and animation.is_playing()
@@ -518,6 +538,8 @@ func die() -> void:
 	dead = true
 	get_node("/root/AudioManager").play_sfx_3d(DEATH_SOUND, global_position, DEATH_VOLUME_DB)
 	_resume_stunned_animation()
+	if _telegraph != null:
+		_telegraph.reset()
 	_loot_direction_angle = randf() * TAU
 	_loot_drop_index = 0
 	_drop_loot.call_deferred()

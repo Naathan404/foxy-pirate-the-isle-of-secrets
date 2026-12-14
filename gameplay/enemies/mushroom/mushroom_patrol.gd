@@ -342,6 +342,8 @@ func _begin_charge(mushroom: MushroomEnemy, delta: float, duration_override: flo
 	_active_charge_duration = duration_override if duration_override > 0.0 else base_charge
 	_set_phase(Phase.CHARGE, _active_charge_duration)
 	mushroom.begin_charge_animation(_active_charge_duration)
+	var telegraph := mushroom.telegraph_attack(_active_charge_duration)
+	telegraph.add_circle(mushroom.global_position, mushroom.cloud_radius)
 	_reset_chase_spore_timer()
 
 

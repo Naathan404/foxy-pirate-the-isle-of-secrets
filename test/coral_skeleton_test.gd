@@ -16,6 +16,9 @@ func _run() -> void:
 	var skeleton := SKELETON.instantiate() as CoralSkeleton
 	skeleton.wake_duration = 0.0
 	skeleton.wake_attack_delay = 0.0
+	# The steps below assume this wind-up, whatever the scene is tuned to.
+	skeleton.fire_delay = 0.4
+	skeleton.shoot_recovery_time = 0.24
 	skeleton.randomize_shot_mode = false
 	skeleton.shot_mode = CoralSkeleton.ShotMode.FAN
 	arena.add_child(skeleton)

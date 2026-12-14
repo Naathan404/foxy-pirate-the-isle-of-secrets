@@ -8,6 +8,13 @@ const SLAM_WARNING_SHADER: Shader = preload(
 	"res://gameplay/enemies/crab/crab_slam_warning.gdshader"
 )
 const SLAM_RING_EDGE_RATIO := 0.92  # Matches the slam warning shader's fixed outer rim.
+const FALLBACK_LANE_WIDTH_METERS := 2.2
+## A route is at most one diagonal leg and one more, see `get_crab_route`.
+const ROUTE_LEGS := 2
+## The strip is narrower than the shell, so a short leg still reads as a path.
+const LANE_WIDTH_SHARE := 0.6
+## Shorter legs would draw as a blob; the claw circle already tells where the hit lands.
+const MIN_LANE_LENGTH_METERS := 1.2
 
 @export_range(0.05, 3.0, 0.01, "suffix:s") var telegraph_duration: float = 0.6
 @export_range(0.05, 5.0, 0.01, "suffix:s") var charge_duration: float = 0.75
@@ -65,6 +72,9 @@ var _has_aftershocked: bool = false
 var _slam_hitbox_transform: Transform3D = Transform3D.IDENTITY
 var _slam_marker: MeshInstance3D
 var _slam_position := Vector3.ZERO
+var _telegraph: EnemyTelegraph
+var _route_lanes: Array[int] = []
+var _claw_zone: int = 0
 
 
 func _exit_tree() -> void:
@@ -88,6 +98,7 @@ func _enter() -> void:
 	if not enemy.play_directional_animation(&"windup", true):
 		enemy.play_directional_animation(&"idle", true)
 	_get_feedback().begin_telegraph(WARNING_COLOR)
+	_add_route_warning()
 	_shake(windup_shake_pixels, telegraph_duration)
 
 
@@ -115,6 +126,7 @@ func _update_telegraph(delta: float) -> void:
 		return
 	if timer > direction_lock_seconds:
 		_plan_approach()
+		_show_route_warning()
 	if _timer_finished(delta):
 		if _is_target_in_claw_reach():
 			_begin_slam()
@@ -125,6 +137,42 @@ func _update_telegraph(delta: float) -> void:
 		if not enemy.play_directional_animation(&"charge_run", true):
 			enemy.play_directional_animation(&"run", true)
 		_get_feedback().end_telegraph()
+
+
+## Strips along the planned legs and a circle where the claw will come down.
+func _add_route_warning() -> void:
+	_telegraph = enemy.telegraph_attack(telegraph_duration)
+	_route_lanes.clear()
+	var from := enemy.global_position
+	for _leg in ROUTE_LEGS:
+		_route_lanes.append(_telegraph.add_lane(from, from, 0.1, false))
+	_claw_zone = _telegraph.add_circle(from, _slam_radius(), false)
+	_show_route_warning()
+
+
+func _show_route_warning() -> void:
+	if not _telegraph.is_winding_up():
+		return
+	var width := (
+		EnemyTelegraph.get_body_width(enemy.contact_hitbox, FALLBACK_LANE_WIDTH_METERS)
+		* LANE_WIDTH_SHARE
+	)
+	var from := enemy.global_position
+	for leg in ROUTE_LEGS:
+		var used := false
+		if leg < _waypoints.size():
+			used = from.distance_to(_waypoints[leg]) >= MIN_LANE_LENGTH_METERS
+			if used:
+				_telegraph.set_lane(_route_lanes[leg], from, _waypoints[leg], width, false)
+			from = _waypoints[leg]
+		_telegraph.set_zone_shown(_route_lanes[leg], used)
+	var claw := _locked_target_position + Vector3(_attack_side * _claw_reach(), 0.0, 0.0)
+	_telegraph.set_circle(_claw_zone, claw, _slam_radius(), false)
+
+
+func _slam_radius() -> float:
+	var shape := enemy.active_hitbox.get_node("CollisionShape3D") as CollisionShape3D
+	return (shape.shape as CylinderShape3D).radius * shape.global_basis.get_scale().x
 
 
 func _update_charge(delta: float) -> void:
@@ -154,6 +202,7 @@ func _begin_slam() -> void:
 	_slam_elapsed = 0.0
 	_has_impacted = false
 	_has_aftershocked = false
+	enemy.telegraph_attack(slam_impact_delay)
 	enemy.stop_movement()
 	enemy._set_horizontal_velocity(Vector3.ZERO)
 	# Face the planned claw strike, including when the approach was a backward step.
@@ -354,10 +403,8 @@ func _show_slam_marker() -> void:
 	_slam_position = (
 		enemy.global_position + CrabSlamImpact.get_claw_offset(enemy, slam_impact_bone, fallback)
 	)
-	var shape := enemy.active_hitbox.get_node("CollisionShape3D") as CollisionShape3D
-	var radius := (shape.shape as CylinderShape3D).radius * shape.global_basis.get_scale().x
 	_slam_marker = CrabBroodVfx.create_marker(
-		enemy.get_parent(), _slam_position, radius / SLAM_RING_EDGE_RATIO
+		enemy.get_parent(), _slam_position, _slam_radius() / SLAM_RING_EDGE_RATIO
 	)
 	var material := _slam_marker.material_override as ShaderMaterial
 	material.shader = SLAM_WARNING_SHADER

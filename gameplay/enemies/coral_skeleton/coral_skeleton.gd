@@ -54,6 +54,8 @@ const SHOT_VOLUME_DB := -10.0
 var home_position := Vector3.ZERO
 var is_awake := false
 var cooldown_remaining := 0.0
+## Direction of the burst once the wind-up commits to it; zero while still aiming.
+var _locked_aim := Vector3.ZERO
 var _dust_remaining := 0.0
 @onready var muzzle: Marker3D = $Direction/BulletSpawn
 
@@ -87,6 +89,15 @@ func is_special_attack_ready() -> bool:
 
 func fire_special_attack() -> void:
 	pass
+
+
+## Where the special attack would land if fired now, kept for `fire_special_attack`.
+func plan_special_landings() -> Array[Vector3]:
+	return []
+
+
+func get_special_landing_radius() -> float:
+	return 0.0
 
 
 func notify_normal_burst_completed() -> void:
@@ -153,11 +164,49 @@ func choose_safe_direction(preferred: Vector3) -> Vector3:
 	return Vector3.ZERO
 
 
+## Fixes the whole burst on where the target is now, so stepping aside dodges it.
+func lock_aim() -> void:
+	if not has_target():
+		return
+	face_target()
+	_locked_aim = _compute_aim_direction(0.0)
+
+
+func release_aim() -> void:
+	_locked_aim = Vector3.ZERO
+
+
+func is_aim_locked() -> bool:
+	return not _locked_aim.is_zero_approx()
+
+
+## Ground direction a bullet fired at `angle` from the aim would take.
+func get_lane_direction(angle: float) -> Vector3:
+	var aim := _locked_aim
+	if aim.is_zero_approx():
+		aim = _compute_aim_direction(0.0)
+	return Vector3(aim.x, 0.0, aim.z).normalized().rotated(Vector3.UP, angle)
+
+
+## Sideways angle of each bullet of a fan.
+func get_fan_angles() -> PackedFloat32Array:
+	var count := maxi(1, bullets_per_burst)
+	var arc := deg_to_rad(fan_angle)
+	var angles := PackedFloat32Array()
+	for index in count:
+		angles.append(0.0 if count == 1 else -arc * 0.5 + arc * index / (count - 1))
+	return angles
+
+
 func fire_bullet(angle: float = 0.0, muzzle_effect: bool = true) -> void:
 	if dead or not has_target() or data == null:
 		return
-	face_target()
-	var direction := _compute_aim_direction(angle)
+	var direction := Vector3.ZERO
+	if is_aim_locked():
+		direction = _locked_aim.rotated(Vector3.UP, angle)
+	else:
+		face_target()
+		direction = _compute_aim_direction(angle)
 	var bullet := BULLET.instantiate() as CoralSkeletonBullet
 	bullet.setup(self, team, direction, bullet_speed, data.attack_damage, bullet_lifetime)
 	var parent := get_tree().current_scene
@@ -196,10 +245,7 @@ func _get_target_aim_point() -> Vector3:
 
 
 func fire_fan() -> void:
-	var count := maxi(1, bullets_per_burst)
-	var arc := deg_to_rad(fan_angle)
-	for index in count:
-		var angle := 0.0 if count == 1 else -arc * 0.5 + arc * index / (count - 1)
+	for angle: float in get_fan_angles():
 		fire_bullet(angle, false)
 	if not dead and has_target():
 		_show_muzzle_effect()

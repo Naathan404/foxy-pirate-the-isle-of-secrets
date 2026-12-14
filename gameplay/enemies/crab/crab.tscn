@@ -72,6 +72,7 @@ clip_faces_left = Dictionary[String, bool]({
 "attack": false,
 "up_attack": false
 })
+aim_one_sided_clips_at_target = false
 
 [node name="Sprite3D" parent="Visual" index="0" unique_id=718327590]
 offset = Vector2(0, 14)

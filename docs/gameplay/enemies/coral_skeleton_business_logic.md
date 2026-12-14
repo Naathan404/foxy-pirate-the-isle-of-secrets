@@ -14,8 +14,10 @@ sinh hoặc được đặt sẵn trong bản đồ Coral Valley.
 3. **Chase:** khi kết thúc Wake, di chuyển tiếp cận target. Kiểm tra phía trước
    và mặt đất, thử các hướng an toàn khác khi bị chặn. Khi vào `shooting_range`
    (4,5 m), dừng lại và hướng về player; không gây contact damage.
-4. **Shoot:** khi hết cooldown, đứng yên báo hiệu trong `fire_delay` (0,4 giây),
-   sau đó bắn. Sau đợt bắn bắt đầu `burst_cooldown` (2 giây), rồi tiếp tục
+4. **Shoot:** khi hết cooldown, đứng yên báo hiệu trong `fire_delay` (0,75 giây),
+   sau đó bắn. Vệt trên đất bám theo player và **khóa hướng 0,2 giây trước khi bắn**;
+   cả đợt đạn đi đúng hướng đã khóa. FAN hiện một vệt cho mỗi viên, SEQUENTIAL hiện
+   một vệt. Bắn xong skeleton đứng hồi thế `shoot_recovery_time` (0,6 giây). Sau đợt bắn bắt đầu `burst_cooldown` (2 giây), rồi tiếp tục
    Chase. Nếu target ra khỏi tầm bắn trong cooldown, skeleton tiếp tục tiếp cận.
 5. **Return:** khi mất target, đi theo các đoạn quanh co ưu tiên hướng về điểm
    sinh và xen kẽ các khoảng dừng. Kiểm tra vật cản và mép vực; nếu không có
@@ -41,7 +43,7 @@ chạm combat và kết thúc vòng đời sau animation/phản hồi chết.
 | Chế độ `shot_mode` | Hành vi |
 | --- | --- |
 | `FAN` | Mặc định bắn đồng thời `bullets_per_burst` = 3 viên, tỏa đều quanh hướng tới player trong `fan_angle` = 30°. |
-| `SEQUENTIAL` | Bắn `bullets_per_burst` viên liên tiếp, mỗi viên cách nhau `shot_interval` = 0,2 giây và được ngắm lại theo target hiện tại. |
+| `SEQUENTIAL` | Bắn `bullets_per_burst` viên liên tiếp, mỗi viên cách nhau `shot_interval` = 0,2 giây và cùng đi theo hướng đã khóa. |
 
 Với FAN, hướng được rải đối xứng; **chỉ khi số viên lẻ** mới có một viên đúng
 giữa. Nếu mất target trong pha chuẩn bị hoặc bắn, state Shoot bị ngắt. Đạn bay

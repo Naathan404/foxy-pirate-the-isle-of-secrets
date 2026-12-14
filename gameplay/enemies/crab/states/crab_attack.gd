@@ -36,6 +36,7 @@ func _enter() -> void:
 	_elapsed = 0.0
 	_has_impacted = false
 	enemy.play_directional_animation(&"claw", true)
+	enemy.telegraph_attack(impact_delay).add_hitbox(enemy.active_hitbox)
 
 
 func _exit() -> void:

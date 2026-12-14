@@ -9,6 +9,8 @@ signal animation_finished(animation_name: StringName)
 signal death_feedback_finished
 
 const HIT_FLASH_SHADER: Shader = preload("res://world/objects/destructible_hit_flash.gdshader")
+## The body warning stays see-through so the artwork keeps reading under it.
+const SPRITE_WARNING_SHARE := 0.8
 
 @export var sprite: Sprite3D
 @export var animation_player: AnimationPlayer
@@ -33,6 +35,13 @@ var _previous_overlay: Material
 var _hit_flash_tween: Tween
 var _hit_pose_tween: Tween
 var _death_feedback_tween: Tween
+var _warning_color: Color = Color.WHITE
+var _warning_strength: float = 0.0
+var _pose_size: Vector2 = Vector2.ONE
+var _pose_lean: float = 0.0
+var _sprite_posed: bool = false
+var _posed_rest_scale: Vector3 = Vector3.ONE
+var _posed_rest_offset: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
@@ -53,6 +62,11 @@ func _process(_delta: float) -> void:
 		_flash_material.set_shader_parameter("sprite_texture", sprite.texture)
 	if not _directional_action.is_empty():
 		_play_directional()
+	# Re-applied every frame: animations and visual scripts rewrite the sprite.
+	if _sprite_posed:
+		_apply_sprite_pose()
+	if _warning_strength > 0.0:
+		_apply_sprite_warning()
 
 
 func set_facing(direction: Vector3) -> void:
@@ -92,6 +106,21 @@ func get_tint() -> Color:
 ## brightened by `EliteFeedback` itself, so only renderers that hide the sprite use this.
 func set_telegraph_pulse(_strength: float, _size_scale: float = 1.0) -> void:
 	pass
+
+
+## Tint over the whole body while an attack winds up; strength 0 removes it.
+func set_warning(color: Color, strength: float) -> void:
+	_warning_color = color
+	_warning_strength = clampf(strength, 0.0, 1.0)
+	_apply_sprite_warning()
+
+
+## Squash and stretch of the body around its feet (width, height) and, where the renderer can
+## roll the artwork, its lean: positive leans away from the facing side.
+func set_pose(size: Vector2, lean_radians: float) -> void:
+	_pose_size = size
+	_pose_lean = lean_radians
+	_apply_sprite_pose()
 
 
 ## World height of the top of the artwork, or NAN when it is unknown.
@@ -143,10 +172,7 @@ func play_hit_feedback() -> void:
 		_hit_flash_tween.kill()
 	if _hit_pose_tween != null:
 		_hit_pose_tween.kill()
-	if _flash_material == null:
-		_flash_material = ShaderMaterial.new()
-		_flash_material.shader = HIT_FLASH_SHADER
-		_flash_material.render_priority = 2
+	_ensure_flash_material()
 	if sprite.material_overlay != _flash_material:
 		_previous_overlay = sprite.material_overlay
 	sprite.material_overlay = _flash_material
@@ -179,6 +205,8 @@ func play_death_feedback() -> bool:
 	if _hit_pose_tween != null:
 		_hit_pose_tween.kill()
 	_restore_hit_flash()
+	set_warning(_warning_color, 0.0)
+	set_pose(Vector2.ONE, 0.0)
 	if _death_feedback_tween != null:
 		_death_feedback_tween.kill()
 	sprite.modulate = _sprite_modulate
@@ -189,6 +217,55 @@ func play_death_feedback() -> bool:
 	_death_feedback_tween.tween_property(sprite, "scale", _sprite_scale * 0.25, death_fade_duration)
 	_death_feedback_tween.finished.connect(_on_death_feedback_finished, CONNECT_ONE_SHOT)
 	return true
+
+
+## Sprite enemies squash through the sprite itself; the offset keeps the feet on the ground.
+func _apply_sprite_pose() -> void:
+	if not is_instance_valid(sprite) or not sprite.visible:
+		return
+	if _hit_pose_tween != null and _hit_pose_tween.is_running():
+		return
+	var size := _pose_size
+	if size.is_equal_approx(Vector2.ONE):
+		if _sprite_posed:
+			_sprite_posed = false
+			sprite.scale = _posed_rest_scale
+			sprite.offset = _posed_rest_offset
+		return
+	if not _sprite_posed:
+		_sprite_posed = true
+		_posed_rest_scale = _sprite_scale
+		_posed_rest_offset = sprite.offset
+	sprite.scale = _posed_rest_scale * Vector3(size.x, size.y, size.x)
+	if sprite.centered and sprite.texture != null:
+		var half := sprite.texture.get_height() * 0.5 / maxi(1, sprite.vframes)
+		sprite.offset.y = (_posed_rest_offset.y - half) / size.y + half
+
+
+## Shares the hit flash material; a running hit flash keeps priority.
+func _apply_sprite_warning() -> void:
+	if not is_instance_valid(sprite) or not sprite.visible:
+		return
+	if _hit_flash_tween != null and _hit_flash_tween.is_running():
+		return
+	if _warning_strength <= 0.0:
+		_restore_hit_flash()
+		return
+	_ensure_flash_material()
+	if sprite.material_overlay != _flash_material:
+		_previous_overlay = sprite.material_overlay
+		sprite.material_overlay = _flash_material
+		_flash_material.set_shader_parameter("sprite_texture", sprite.texture)
+	_flash_material.set_shader_parameter("flash_color", _warning_color)
+	_flash_material.set_shader_parameter("strength", _warning_strength * SPRITE_WARNING_SHARE)
+
+
+func _ensure_flash_material() -> void:
+	if _flash_material != null:
+		return
+	_flash_material = ShaderMaterial.new()
+	_flash_material.shader = HIT_FLASH_SHADER
+	_flash_material.render_priority = 2
 
 
 func _play_directional(restart: bool = false) -> bool:

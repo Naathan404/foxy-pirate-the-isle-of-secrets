@@ -40,6 +40,7 @@ var _charged_base_position: Vector3 = Vector3.ZERO
 var _charged_base_scale: Vector3 = Vector3.ONE
 var _charged_base_modulate: Color = Color.WHITE
 var _charged_feedback_active: bool = false
+var _planned_landings: Array[Vector3] = []
 
 
 func _init() -> void:
@@ -169,15 +170,19 @@ func notify_special_burst_completed() -> void:
 	_clear_charged_feedback()
 
 
-func fire_special_attack() -> void:
-	if dead or not has_target() or data == null:
-		return
-	face_target()
-	var parent := get_tree().current_scene
-	if not is_instance_valid(parent):
-		parent = get_parent()
-	if not is_instance_valid(parent):
-		return
+func release_aim() -> void:
+	super()
+	_planned_landings.clear()
+
+
+func get_special_landing_radius() -> float:
+	return poison_cloud_radius
+
+
+func plan_special_landings() -> Array[Vector3]:
+	_planned_landings.clear()
+	if not has_target():
+		return _planned_landings
 	var count := maxi(1, mortar_shot_count)
 	var to_target := target.global_position - global_position
 	to_target.y = 0.0
@@ -195,7 +200,22 @@ func fire_special_attack() -> void:
 		var aim_ground := global_position + shot_dir * launch_distance
 		if index == 0 and to_target.length() <= mortar_max_distance:
 			aim_ground = target.global_position
-		var landing := _find_mortar_ground(aim_ground)
+		_planned_landings.append(_find_mortar_ground(aim_ground))
+	return _planned_landings
+
+
+func fire_special_attack() -> void:
+	if dead or not has_target() or data == null:
+		return
+	face_target()
+	var parent := get_tree().current_scene
+	if not is_instance_valid(parent):
+		parent = get_parent()
+	if not is_instance_valid(parent):
+		return
+	if _planned_landings.is_empty():
+		plan_special_landings()
+	for landing: Vector3 in _planned_landings:
 		var mortar := MORTAR_SCRIPT.new() as CoralPoisonMortar
 		mortar.setup(
 			self,

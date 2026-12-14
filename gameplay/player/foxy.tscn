@@ -886,7 +886,7 @@ script = ExtResource("3_nu5xt")
 sprite = NodePath("Sprite3D")
 animation_player = NodePath("AnimationPlayer")
 charm_cast_animator = NodePath("CharmCastAnimator")
-run_animation_speed = 2.0
+run_animation_speed = 1.4
 
 [node name="CharmCastAnimator" parent="Visual" unique_id=222532060 node_paths=PackedStringArray("actor") instance=ExtResource("charm_cast_animator")]
 actor = NodePath("../..")

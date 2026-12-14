@@ -9,6 +9,7 @@ var _phase: CastPhase = CastPhase.WINDUP
 var _remaining: float = 0.0
 var _windup_duration: float = 0.95
 var _release_duration: float = 0.65
+var _spots: Array[Vector3] = []
 
 
 func _enter() -> void:
@@ -24,6 +25,10 @@ func _enter() -> void:
 	_release_duration = maxf(0.2, elite.great_spore_release_seconds)
 	_remaining = _windup_duration
 	elite.begin_charge_animation(_windup_duration)
+	_spots = elite._resolve_great_spore_spots(maxi(1, elite.great_spore_count_per_cast))
+	var telegraph := elite.telegraph_attack(_windup_duration, false)
+	for spot: Vector3 in _spots:
+		telegraph.add_circle(spot, elite.cloud_radius, false)
 	elite._apply_cast_visual_scale(Vector3.ONE)
 	var feedback := elite.get_elite_feedback()
 	if feedback != null:
@@ -75,7 +80,7 @@ func _update_windup(elite: EliteMushroom) -> void:
 	var feedback := elite.get_elite_feedback()
 	if feedback != null:
 		feedback.end_telegraph()
-	elite.launch_great_spores()
+	elite.launch_great_spores(_spots)
 	elite.play_directional_animation(&"great_spore_release", true)
 	_phase = CastPhase.RELEASE
 	_remaining = _release_duration

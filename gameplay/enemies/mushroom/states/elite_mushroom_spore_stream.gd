@@ -9,6 +9,8 @@ var _phase: StreamPhase = StreamPhase.WINDUP
 var _remaining: float = 0.0
 var _windup_duration: float = 0.95
 var _aim_locked: bool = false
+var _telegraph: EnemyTelegraph
+var _lane: int = 0
 var _locked_direction: Vector3 = Vector3.BACK
 var _active_stream: MushroomSporeStream
 
@@ -27,6 +29,9 @@ func _enter() -> void:
 	_locked_direction = _compute_aim_direction(elite)
 	elite.face_direction(_locked_direction)
 	elite.begin_charge_animation(_windup_duration)
+	_telegraph = elite.telegraph_attack(_windup_duration, false)
+	_lane = _telegraph.add_lane(elite.global_position, elite.global_position, 0.1, false)
+	_show_stream_lane(elite)
 	var feedback := elite.get_elite_feedback()
 	if feedback != null:
 		feedback.begin_telegraph()
@@ -67,6 +72,7 @@ func _update_windup(elite: EliteMushroom) -> void:
 		else:
 			_locked_direction = _compute_aim_direction(elite)
 			elite.face_direction(_locked_direction)
+	_show_stream_lane(elite)
 	var progress := 1.0 - _remaining / maxf(0.05, _windup_duration)
 	elite.update_charge_feedback(clampf(progress, 0.0, 1.0))
 	if _remaining > 0.0:
@@ -80,6 +86,25 @@ func _update_windup(elite: EliteMushroom) -> void:
 	elite.play_directional_animation(&"spore_release", true)
 	_phase = StreamPhase.STREAMING
 	_remaining = elite.stream_duration_seconds
+
+
+func _show_stream_lane(elite: EliteMushroom) -> void:
+	if not _telegraph.is_winding_up():
+		return
+	# The strip covers the damaging core: where a puff of average speed comes to rest.
+	var speed := lerpf(
+		elite.stream_jet_speed_min * MushroomSporeStream.PUFF_SPEED_MIN_FACTOR,
+		elite.stream_jet_speed_max * MushroomSporeStream.PUFF_SPEED_MAX_FACTOR,
+		0.5
+	)
+	var drag := (MushroomSporeStream.PUFF_DRAG_MIN + MushroomSporeStream.PUFF_DRAG_MAX) * 0.5 + 0.3
+	var reach := speed * speed / (2.0 * drag) + elite.stream_end_radius_meters
+	var half_angle := deg_to_rad(
+		elite.stream_fan_degrees * 0.5 * elite.stream_damage_core_fan_ratio
+	)
+	var width := 2.0 * (reach * tan(half_angle) + elite.stream_end_radius_meters)
+	var from := elite.global_position
+	_telegraph.set_lane(_lane, from, from + _locked_direction * reach, width, false)
 
 
 func _update_streaming(elite: EliteMushroom) -> void:

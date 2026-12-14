@@ -161,6 +161,21 @@ func fire_fan_volley(count: int, arc_degrees: float, offset_degrees: float = 0.0
 		_fire_in_direction(aim.rotated(Vector3.UP, angle))
 
 
+## Whether the shot leaves along one line that a ground strip can show.
+func shows_aim_lane() -> bool:
+	return direction_mode == DirectionMode.SINGLE
+
+
+## Where that strip points: at the target while still aiming, else along the locked aim.
+func get_aim_lane_direction(locked: bool) -> Vector3:
+	if not locked and should_aim_at_target() and has_target():
+		var offset := target.global_position - bullet_spawn.global_position
+		offset.y = 0.0
+		if not offset.is_zero_approx():
+			return offset.normalized()
+	return _get_firing_direction()
+
+
 func aim_at_target() -> bool:
 	if not has_target():
 		return false

@@ -80,6 +80,16 @@ func _apply_plan(vine: VenomVine, plan: Dictionary) -> void:
 	_aim_locked = false
 	vine.face_target()
 	vine.play_directional_animation(&"charge", true)
+	_show_telegraph(vine)
+
+
+## The landing spots are already planned, so they are marked for the whole wind-up.
+func _show_telegraph(vine: VenomVine) -> void:
+	var telegraph := vine.telegraph_attack(_charge_total_seconds)
+	var config: Dictionary = _pending_plan.get("pool_config", {})
+	var radius := float(config.get("pool_radius", vine.pool_radius_meters))
+	for spot: Vector3 in _aim_positions:
+		telegraph.add_circle(spot, radius, false)
 
 
 func _exit() -> void:
