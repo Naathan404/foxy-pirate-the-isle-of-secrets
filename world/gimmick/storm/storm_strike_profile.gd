@@ -20,6 +20,9 @@ enum Look { LIGHTNING, EMBER_VENT, WATER_GEYSER }
 @export_range(0.5, 8.0, 0.1, "suffix:m") var radius_meters: float = 1.9
 ## Cargo crates inside the circle burst, so cover can be worn away by the storm.
 @export var breaks_cargo: bool = true
+## One point of a larger boss pattern: no light, screen feedback or secondary geyser parts, so
+## dozens can land together. The pattern's owner plays one cue for the whole beat.
+@export var part_of_pattern: bool = false
 
 @export_group("Effect On Foxy")
 @export_range(0.0, 10.0, 0.25) var player_damage_hp: float = 1.0

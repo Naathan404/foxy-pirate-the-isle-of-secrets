@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://1sidf6ta5aui"
 path.s3tc="res://.godot/imported/melaleuca_tree_04.png-54bbbf70c2184e9b36d1d1ea491bdef9.s3tc.ctex"
+path.etc2="res://.godot/imported/melaleuca_tree_04.png-54bbbf70c2184e9b36d1d1ea491bdef9.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/biomes/misty_swamp/foliage/melaleuca_tree_04.png"
-dest_files=["res://.godot/imported/melaleuca_tree_04.png-54bbbf70c2184e9b36d1d1ea491bdef9.s3tc.ctex"]
+dest_files=["res://.godot/imported/melaleuca_tree_04.png-54bbbf70c2184e9b36d1d1ea491bdef9.s3tc.ctex", "res://.godot/imported/melaleuca_tree_04.png-54bbbf70c2184e9b36d1d1ea491bdef9.etc2.ctex"]
 
 [params]
 

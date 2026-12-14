@@ -25,6 +25,7 @@ const CUES: Dictionary[StringName, AudioStream] = {
 	&"sea_phantom": TIDE,
 	&"shadow_lunge": SHADOW,
 	&"shadow_renment": SHADOW,
+	&"echo_step": SHADOW,
 	&"backstabber": SHADOW,
 	&"glacial_spikes": ICE,
 	&"meteor_strike": FIRE,

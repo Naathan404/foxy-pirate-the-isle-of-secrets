@@ -73,15 +73,22 @@ func roll_throw_count() -> int:
 	return randi_range(clampi(low, 1, MAX_BARRELS), clampi(high, 1, MAX_BARRELS))
 
 
-func spawn_barrel(at: Vector3, hold_until_release: bool = false) -> Node3D:
+## `fuse_seconds` and `radius_meters` of 0 keep the running skill's own values.
+func spawn_barrel(
+	at: Vector3,
+	hold_until_release: bool = false,
+	fuse_seconds: float = 0.0,
+	radius_meters: float = 0.0
+) -> Node3D:
 	var skill := _boss.skill
 	if not is_instance_valid(_boss.get_parent()) or skill == null:
 		return null
 	var hazard := HAZARD.new()
 	hazard.source = _boss
 	hazard.damage = skill.damage
-	hazard.radius = skill.radius * _boss.boss_size_scale
-	hazard.remaining = maxf(0.55, skill.windup)
+	var own_radius := skill.radius * _boss.boss_size_scale
+	hazard.radius = radius_meters if radius_meters > 0.0 else own_radius
+	hazard.remaining = fuse_seconds if fuse_seconds > 0.0 else maxf(0.55, skill.windup)
 	hazard.detonated.connect(_boss.on_barrel_detonated.bind(hazard, hazard.radius))
 	_boss.get_parent().add_child(hazard)
 	hazard.global_position = Vector3(at.x, _boss.get_ground_y() + GROUND_LIFT_METERS, at.z)
@@ -90,6 +97,13 @@ func spawn_barrel(at: Vector3, hold_until_release: bool = false) -> Node3D:
 	else:
 		hazard.animate_barrel(_boss.global_position + Vector3.UP * 0.6)
 	return hazard
+
+
+func has_live_barrels() -> bool:
+	for node: Node in _boss.get_tree().get_nodes_in_group(HAZARD.BARREL_GROUP):
+		if not node.is_queued_for_deletion() and not bool(node.get("exploded")):
+			return true
+	return false
 
 
 func clear_pending() -> void:

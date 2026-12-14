@@ -3,7 +3,7 @@ extends CanvasLayer
 ## In-game pause menu. Escape opens a page that slides in from the left while ink spreads from the
 ## left edge. GameManager owns the tree pause (State.PAUSE_MENU); this node only asks for it.
 
-enum Phase { CLOSED, OPENING, OPEN, SETTINGS, CONFIRMING, CLOSING, LEAVING }
+enum Phase { CLOSED, OPENING, OPEN, SETTINGS, CONFIRMING, CLOSING, LEAVING, REWARD }
 
 const CANCEL_ACTION := &"ui_cancel"
 const INK_PROGRESS_PARAM := &"progress"
@@ -12,6 +12,11 @@ const INK_SHOWN := 1.0
 const PAGE_FADE_RATIO := 0.6
 const BUILDINGS_DIRECTORY := "res://data/buildings"
 const TUTORIAL_GROUP := &"skippable_tutorial"
+const SECRET_CODE := preload("res://ui/pause_menu/secret_code.gd")
+const SECRET_CHARM_ID := &"echo_step"
+const SECRET_PRESENTATION: PackedScene = preload(
+	"res://gameplay/charms/progression/charm_secret_presentation.tscn"
+)
 
 @export_group("Motion")
 @export_range(0.1, 1.5, 0.01, "suffix:s") var ink_open_seconds: float = 0.55
@@ -24,6 +29,7 @@ const TUTORIAL_GROUP := &"skippable_tutorial"
 var _phase: Phase = Phase.CLOSED
 var _previous_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _tween: Tween
+var _secret_code := SECRET_CODE.new()
 
 @onready var _audio := get_node("/root/AudioManager")
 @onready var _root: Control = %Root
@@ -87,6 +93,7 @@ func _notification(what: int) -> void:
 
 
 func _pause_on_focus_loss() -> void:
+	_secret_code.reset()
 	# Try immediately before a background browser tab stops receiving frames.
 	set_process(true)
 	_try_auto_pause()
@@ -105,6 +112,18 @@ func _try_auto_pause() -> void:
 		player.potion_selector.cancel_selection()
 	if _open():
 		set_process(false)
+
+
+# Ahead of the GUI, so the last two presses of the code neither close the menu nor click.
+func _input(event: InputEvent) -> void:
+	if _phase != Phase.OPEN:
+		return
+	var result := _secret_code.feed(event)
+	if result == SECRET_CODE.Result.PASS:
+		return
+	get_viewport().set_input_as_handled()
+	if result == SECRET_CODE.Result.COMPLETE:
+		_claim_secret_charm()
 
 
 # Unhandled on purpose: shops, the forge, the inventory and the potion wheel consume Escape
@@ -158,6 +177,7 @@ func _open() -> bool:
 	_previous_mouse_mode = Input.mouse_mode
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_phase = Phase.OPENING
+	_secret_code.reset()
 	_skip_tutorial_button.visible = tutorial != null
 	_root.show()
 	_difficulty.show_difficulty(get_node("/root/GameManager").get_difficulty_id())
@@ -188,6 +208,7 @@ func _open_settings() -> void:
 	if _phase != Phase.OPEN:
 		return
 	_phase = Phase.SETTINGS
+	_secret_code.reset()
 	_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
 	_slide.hide()
 	_settings.open()
@@ -203,6 +224,7 @@ func _confirm_leave() -> void:
 	if _phase != Phase.OPEN:
 		return
 	_phase = Phase.CONFIRMING
+	_secret_code.reset()
 	var warning := _confirmation.get_node("Warning") as Label
 	warning.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	warning.text = get_node("/root/GameManager").unsaved_progress.leave_message()
@@ -271,6 +293,35 @@ func _restore_after_failed_leave() -> void:
 	_actions.show()
 	_set_buttons_disabled(false)
 	_quit_button.grab_focus()
+
+
+## Ownership is only granted when the reveal is absorbed; an owned Charm just chimes.
+func _claim_secret_charm() -> void:
+	var player := get_parent() as Player
+	if player == null or player.dead or not is_instance_valid(player.charm_registry):
+		return
+	var registry := player.charm_registry
+	var charm := registry.get_definition(SECRET_CHARM_ID)
+	if charm == null:
+		return
+	_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
+	if registry.is_owned(SECRET_CHARM_ID):
+		return
+	_phase = Phase.REWARD
+	_root.hide()
+	var reveal := SECRET_PRESENTATION.instantiate()
+	get_tree().root.add_child(reveal)
+	reveal.finished.connect(_on_secret_reveal_finished, CONNECT_ONE_SHOT)
+	reveal.begin_secret(charm, player)
+
+
+func _on_secret_reveal_finished() -> void:
+	# The reveal also ends when the room is torn down under it.
+	if not is_inside_tree() or _phase != Phase.REWARD:
+		return
+	_phase = Phase.OPEN
+	_root.show()
+	_resume_button.grab_focus()
 
 
 func _set_buttons_disabled(disabled: bool) -> void:

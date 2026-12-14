@@ -16,6 +16,24 @@ const SIGNATURE_OVERDUE_WEIGHT := 2.5
 const THUNDER_PHASE_INDEX := 2
 ## Venom pools slow Foxy, which would make the rings unfair; they wait until the pools are gone.
 const THUNDER_AFTER_VENOM_SECONDS := 6.5
+## The big patterns never follow each other closely.
+const SIGNATURE_KINDS: Array[int] = [
+	BlubberbeardSkillData.Kind.TIDAL_QUAKE,
+	BlubberbeardSkillData.Kind.POWDER_SHOW,
+	BlubberbeardSkillData.Kind.THUNDER_SPIRAL,
+]
+const SIGNATURE_SPACING_SECONDS := 7.0
+const GROUND_ZONE_KINDS: Array[int] = [
+	BlubberbeardSkillData.Kind.TIDAL_QUAKE,
+	BlubberbeardSkillData.Kind.POWDER_SHOW,
+]
+const PLANTED_ANCHOR_BLOCKS: Array[int] = [
+	BlubberbeardSkillData.Kind.ANCHOR_WHIRLWIND,
+	BlubberbeardSkillData.Kind.THUNDER_RINGS,
+	BlubberbeardSkillData.Kind.THUNDER_SPIRAL,
+]
+## Keeps the fight from opening on the quake.
+const OPENING_QUAKE_DELAY_SECONDS := 7.0
 
 ## Follow-ups that punish the natural dodge of the skill that just ended, per distance zone.
 const FOLLOW_UPS := {
@@ -64,13 +82,16 @@ const FOLLOW_UPS := {
 }
 
 const DEFAULT_COOLDOWNS_SECONDS := {
-	BlubberbeardSkillData.Kind.POWDER_BARREL: 4.8,
-	BlubberbeardSkillData.Kind.SKY_DIVE: 5.2,
-	BlubberbeardSkillData.Kind.SPIKY_INFLATION: 5.5,
+	BlubberbeardSkillData.Kind.POWDER_BARREL: 3.4,
+	BlubberbeardSkillData.Kind.SKY_DIVE: 3.4,
+	BlubberbeardSkillData.Kind.SPIKY_INFLATION: 4.0,
 	BlubberbeardSkillData.Kind.ANCHOR_SLAM: 4.2,
-	BlubberbeardSkillData.Kind.ANCHOR_WHIRLWIND: 4.0,
+	BlubberbeardSkillData.Kind.ANCHOR_WHIRLWIND: 3.2,
 	BlubberbeardSkillData.Kind.VENOM_SPIT: 5.5,
-	BlubberbeardSkillData.Kind.THUNDER_RINGS: 11.0,
+	BlubberbeardSkillData.Kind.THUNDER_RINGS: 15.0,
+	BlubberbeardSkillData.Kind.TIDAL_QUAKE: 10.0,
+	BlubberbeardSkillData.Kind.POWDER_SHOW: 10.0,
+	BlubberbeardSkillData.Kind.THUNDER_SPIRAL: 15.0,
 }
 
 ## Bảng quy tắc trọng số theo [DistanceZone, player_near_boundary].
@@ -86,6 +107,9 @@ const POSITION_RULES := {
 			BlubberbeardSkillData.Kind.POWDER_BARREL: 0.0,
 			BlubberbeardSkillData.Kind.SKY_DIVE: 0.0,
 			BlubberbeardSkillData.Kind.THUNDER_RINGS: 3.0,
+			BlubberbeardSkillData.Kind.TIDAL_QUAKE: 3.0,
+			BlubberbeardSkillData.Kind.POWDER_SHOW: 2.8,
+			BlubberbeardSkillData.Kind.THUNDER_SPIRAL: 4.0,
 		},
 		"boundary":
 		{
@@ -96,6 +120,8 @@ const POSITION_RULES := {
 			BlubberbeardSkillData.Kind.VENOM_SPIT: 0.0,
 			BlubberbeardSkillData.Kind.SKY_DIVE: 0.0,
 			BlubberbeardSkillData.Kind.THUNDER_RINGS: 3.0,
+			BlubberbeardSkillData.Kind.POWDER_SHOW: 2.8,
+			BlubberbeardSkillData.Kind.THUNDER_SPIRAL: 4.0,
 		},
 	},
 	DistanceZone.MID:
@@ -109,6 +135,9 @@ const POSITION_RULES := {
 			BlubberbeardSkillData.Kind.SPIKY_INFLATION: 0.65,
 			BlubberbeardSkillData.Kind.ANCHOR_SLAM: 0.0,
 			BlubberbeardSkillData.Kind.THUNDER_RINGS: 3.4,
+			BlubberbeardSkillData.Kind.TIDAL_QUAKE: 4.0,
+			BlubberbeardSkillData.Kind.POWDER_SHOW: 3.8,
+			BlubberbeardSkillData.Kind.THUNDER_SPIRAL: 4.2,
 		},
 		"boundary":
 		{
@@ -119,6 +148,8 @@ const POSITION_RULES := {
 			BlubberbeardSkillData.Kind.VENOM_SPIT: 0.0,
 			BlubberbeardSkillData.Kind.ANCHOR_SLAM: 0.0,
 			BlubberbeardSkillData.Kind.THUNDER_RINGS: 3.4,
+			BlubberbeardSkillData.Kind.POWDER_SHOW: 3.8,
+			BlubberbeardSkillData.Kind.THUNDER_SPIRAL: 4.2,
 		},
 	},
 	DistanceZone.FAR:
@@ -132,6 +163,9 @@ const POSITION_RULES := {
 			BlubberbeardSkillData.Kind.ANCHOR_WHIRLWIND: 0.0,
 			BlubberbeardSkillData.Kind.ANCHOR_SLAM: 0.0,
 			BlubberbeardSkillData.Kind.THUNDER_RINGS: 1.2,
+			BlubberbeardSkillData.Kind.TIDAL_QUAKE: 4.0,
+			BlubberbeardSkillData.Kind.POWDER_SHOW: 3.6,
+			BlubberbeardSkillData.Kind.THUNDER_SPIRAL: 3.2,
 		},
 		"boundary":
 		{
@@ -142,6 +176,8 @@ const POSITION_RULES := {
 			BlubberbeardSkillData.Kind.ANCHOR_WHIRLWIND: 0.0,
 			BlubberbeardSkillData.Kind.ANCHOR_SLAM: 0.0,
 			BlubberbeardSkillData.Kind.THUNDER_RINGS: 1.4,
+			BlubberbeardSkillData.Kind.POWDER_SHOW: 3.6,
+			BlubberbeardSkillData.Kind.THUNDER_SPIRAL: 3.2,
 		},
 	},
 }
@@ -149,6 +185,12 @@ const POSITION_RULES := {
 var close_range_meters: float = DEFAULT_CLOSE_RANGE_METERS
 var mid_range_meters: float = DEFAULT_MID_RANGE_METERS
 var reading := BlubberbeardPlayerReading.new()
+## While the anchor stands in the sand, moves that need it wait, and so does the other big
+## lightning.
+var anchor_planted := false
+## Geyser and barrel circles must never cross, so one waits for the other to clear.
+var pattern_zones_live := false
+var barrels_live := false
 
 var _cooldowns: Dictionary[int, float] = {}
 var _last_skill_kind: int = -1
@@ -174,6 +216,7 @@ func reset() -> void:
 	_same_skill_streak = 0
 	_older_skill_kind = -1
 	_since_signature_seconds = 0.0
+	_cooldowns[BlubberbeardSkillData.Kind.TIDAL_QUAKE] = OPENING_QUAKE_DELAY_SECONDS
 	reading.reset()
 
 
@@ -185,6 +228,9 @@ func mark_used(kind: int, custom_cooldown: float = -1.0) -> void:
 	)
 	if cd > 0.0:
 		_cooldowns[kind] = cd
+	if SIGNATURE_KINDS.has(kind):
+		for other: int in SIGNATURE_KINDS:
+			_cooldowns[other] = maxf(get_cooldown_left(other), SIGNATURE_SPACING_SECONDS)
 	if kind == BlubberbeardSkillData.Kind.THUNDER_RINGS:
 		_since_signature_seconds = 0.0
 	if kind == BlubberbeardSkillData.Kind.VENOM_SPIT:
@@ -302,6 +348,12 @@ func _situational_multiplier(kind: int) -> float:
 
 
 func _is_allowed_in_phase(kind: int, phase_index: int) -> bool:
+	if anchor_planted and PLANTED_ANCHOR_BLOCKS.has(kind):
+		return false
+	if (pattern_zones_live or barrels_live) and GROUND_ZONE_KINDS.has(kind):
+		return false
+	if pattern_zones_live and kind == BlubberbeardSkillData.Kind.POWDER_BARREL:
+		return false
 	if kind == BlubberbeardSkillData.Kind.THUNDER_RINGS and phase_index < THUNDER_PHASE_INDEX:
 		return false
 	if (

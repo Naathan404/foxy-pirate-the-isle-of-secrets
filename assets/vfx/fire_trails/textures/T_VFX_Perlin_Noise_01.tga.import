@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://6xygblp13liu"
 path.bptc="res://.godot/imported/T_VFX_Perlin_Noise_01.tga-0400901553e07837c02a11ed5956fc2c.bptc.ctex"
+path.astc="res://.godot/imported/T_VFX_Perlin_Noise_01.tga-0400901553e07837c02a11ed5956fc2c.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/vfx/fire_trails/textures/T_VFX_Perlin_Noise_01.tga"
-dest_files=["res://.godot/imported/T_VFX_Perlin_Noise_01.tga-0400901553e07837c02a11ed5956fc2c.bptc.ctex"]
+dest_files=["res://.godot/imported/T_VFX_Perlin_Noise_01.tga-0400901553e07837c02a11ed5956fc2c.bptc.ctex", "res://.godot/imported/T_VFX_Perlin_Noise_01.tga-0400901553e07837c02a11ed5956fc2c.astc.ctex"]
 
 [params]
 

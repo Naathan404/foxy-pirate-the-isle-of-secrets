@@ -89,6 +89,7 @@ func _ready() -> void:
 	for filter: Filter in _filter_chips:
 		_filter_chips[filter].pressed.connect(_set_filter.bind(filter))
 	_action_button.pressed.connect(_on_action_pressed)
+	_audio.bind_blocked_press(_action_button)
 	visibility_changed.connect(_on_visibility_changed)
 	InventoryHoverFeedback.attach(_action_button)
 
@@ -218,8 +219,11 @@ func _rebuild_entries() -> void:
 		var owned := registry.is_owned(charm_id)
 		if not definition.is_playable() and not owned:
 			continue
-		visible_total += 1
-		owned_total += 1 if owned else 0
+		if definition.hidden_until_owned and not owned:
+			continue
+		if not definition.hidden_until_owned:
+			visible_total += 1
+			owned_total += 1 if owned else 0
 		if _matches(definition):
 			_entries.append(definition)
 	_move_pinned_to_front()
@@ -338,8 +342,6 @@ func _refresh_sockets(animate: bool) -> void:
 		)
 	var safe := is_instance_valid(charms) and charms.can_change_loadout()
 	_safe_label.text = (TEXT.text("GAME_TEXT_0692") if safe else TEXT.text("GAME_TEXT_0557"))
-	if not safe and is_instance_valid(charms) and charms.can_debug_change_loadout():
-		_safe_label.text = TEXT.text("GAME_TEXT_0303")
 	_socket_count_label.text = (
 		TEXT.text("GAME_TEXT_0760") % [unlocked_count, CharmConstants.MAX_SOCKET_COUNT]
 	)
@@ -450,14 +452,13 @@ func _fit_charm_name() -> void:
 func _refresh_action(owned: bool, equipped_socket: int) -> void:
 	var target_name := _socket_name(_target_socket)
 	var in_target := equipped_socket == _target_socket
-	var debug_loadout := charms.can_debug_change_loadout(_selected_id)
 	_action_button.text = (
 		TEXT.text("GAME_TEXT_0870") if in_target else TEXT.text("GAME_TEXT_0341") % target_name
 	)
 	var reason := ""
 	if not owned:
 		reason = TEXT.text("GAME_TEXT_0934")
-	elif not charms.is_socket_unlocked(_target_socket) and not debug_loadout:
+	elif not charms.is_socket_unlocked(_target_socket):
 		reason = TEXT.text("GAME_TEXT_0800") % target_name
 	elif not in_target and equipped_socket >= 0:
 		reason = TEXT.text("GAME_TEXT_0118") % _socket_name(equipped_socket)
@@ -478,10 +479,6 @@ func _refresh_action(owned: bool, equipped_socket: int) -> void:
 	_action_button.disabled = not reason.is_empty()
 	if not reason.is_empty():
 		_action_hint.text = reason
-	elif debug_loadout and not charms.is_socket_unlocked(_target_socket):
-		_action_hint.text = TEXT.text("GAME_TEXT_0344") % target_name
-	elif debug_loadout and not charms.can_change_loadout():
-		_action_hint.text = TEXT.text("GAME_TEXT_0302")
 	elif not charms.can_change_loadout():
 		_action_hint.text = TEXT.text("GAME_TEXT_0556")
 	else:
@@ -496,19 +493,11 @@ func _on_action_pressed() -> void:
 	_awaiting_result = true
 	_last_rejection = &""
 	charms.registry.mark_seen(definition.charm_id)
-	var changed: bool
-	if charms.can_debug_change_loadout(definition.charm_id):
-		changed = (
-			charms.debug_unequip_charm(_target_socket)
-			if unequip
-			else charms.debug_equip_charm(definition.charm_id, _target_socket)
-		)
-	else:
-		changed = (
-			charms.unequip_charm(_target_socket)
-			if unequip
-			else charms.equip_charm(definition.charm_id, _target_socket)
-		)
+	var changed := (
+		charms.unequip_charm(_target_socket)
+		if unequip
+		else charms.equip_charm(definition.charm_id, _target_socket)
+	)
 	_awaiting_result = false
 	refresh()
 	if changed:
@@ -527,6 +516,7 @@ func _on_action_pressed() -> void:
 	else:
 		_action_hint.text = REJECTION_TEXT.get(_last_rejection, TEXT.text("GAME_TEXT_0812"))
 		InventoryMenuFx.shake(_action_button)
+		_audio.play_menu_cue(_audio.MenuCue.ERROR)
 
 
 func _default_target_socket() -> int:

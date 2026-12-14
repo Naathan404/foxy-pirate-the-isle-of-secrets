@@ -55,6 +55,9 @@ const ENEMY_VOID_PROBE_METERS := 8.0
 ## room can be rested at and save the game only while this flag is on.
 ## Rooms containing Silas also enable this automatically when entering the tree.
 @export var safe_room: bool = false
+## Charms can be changed here, but the room is not a safe room: no map marker, no campfire save
+## (Tortuga's prison forge, a beaten boss room without a campfire).
+@export var allows_charm_changes: bool = false
 
 @export_group("Loading")
 ## For rooms much wider than the camera view: every part is drawn once behind the loading
@@ -323,12 +326,21 @@ func become_safe() -> void:
 	_grant_safe_room()
 
 
+## Lets Charms be changed from now on without making this a safe room.
+func allow_charm_changes() -> void:
+	allows_charm_changes = true
+	if is_node_ready():
+		_refresh_charm_permission()
+
+
 ## Disable transitions and close the island boundary unless locked paths remain walkable.
 func set_exits_locked(locked: bool) -> void:
 	if _exits_locked == locked:
 		return
 	_exits_locked = locked
 	_queue_refresh()
+	if is_node_ready() and not Engine.is_editor_hint():
+		_refresh_charm_permission()
 
 
 ## Shuts one exit (`UP`, `RIGHT`, `DOWN` or `LEFT`) on its own, for gates and secret passages:
@@ -367,13 +379,21 @@ func get_exit_destinations() -> Array[String]:
 ## Foxy is a child of the room, so it has registered with GameManager before the room is
 ## ready. The room is the safe source: leaving the room frees it and ends the permission.
 func _grant_safe_room() -> void:
-	if not safe_room:
-		return
+	_refresh_charm_permission()
+
+
+## Locked exits mean a fight is on, so the permission waits until they open again.
+func _refresh_charm_permission() -> void:
 	var active_player := get_node("/root/GameManager").player as Player
 	if not is_instance_valid(active_player) or not is_ancestor_of(active_player):
 		return
-	if is_instance_valid(active_player.charm_socket_manager):
-		active_player.charm_socket_manager.enter_safe_location(self)
+	var sockets := active_player.charm_socket_manager
+	if not is_instance_valid(sockets):
+		return
+	if (safe_room or allows_charm_changes) and not _exits_locked:
+		sockets.enter_safe_location(self)
+	else:
+		sockets.exit_safe_location(self)
 
 
 ## Children are ready first, including enemies and props spawned by random sources, so

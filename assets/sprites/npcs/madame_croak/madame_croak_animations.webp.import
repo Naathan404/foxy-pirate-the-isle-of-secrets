@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://d3be0g7wy7c45"
 path.bptc="res://.godot/imported/madame_croak_animations.webp-128c9f5b941e820db9529a60a2130b64.bptc.ctex"
+path.astc="res://.godot/imported/madame_croak_animations.webp-128c9f5b941e820db9529a60a2130b64.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/npcs/madame_croak/madame_croak_animations.webp"
-dest_files=["res://.godot/imported/madame_croak_animations.webp-128c9f5b941e820db9529a60a2130b64.bptc.ctex"]
+dest_files=["res://.godot/imported/madame_croak_animations.webp-128c9f5b941e820db9529a60a2130b64.bptc.ctex", "res://.godot/imported/madame_croak_animations.webp-128c9f5b941e820db9529a60a2130b64.astc.ctex"]
 
 [params]
 

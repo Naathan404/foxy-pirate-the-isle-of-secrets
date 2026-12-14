@@ -39,6 +39,7 @@ func _ready() -> void:
 		_reward_scene = boss.reward_chest
 		_restore_reward.call_deferred()
 		boss.queue_free()
+		_allow_charm_changes()
 		return
 	boss.fight_finished.connect(_on_boss_defeated)
 	boss.reward_spawned.connect(_on_reward_spawned)
@@ -68,6 +69,13 @@ func _on_boss_defeated() -> void:
 	if room != null:
 		room.set_exits_locked(false)
 		activation_area.set_deferred("monitoring", false)
+	_allow_charm_changes()
+
+
+## A beaten boss leaves its room safe enough to change Charms.
+func _allow_charm_changes() -> void:
+	if _room is BaseRoom:
+		(_room as BaseRoom).allow_charm_changes()
 
 
 func _on_reward_spawned(node: Node3D) -> void:
