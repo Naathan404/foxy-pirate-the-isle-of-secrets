@@ -36,7 +36,7 @@ const ON_SCREEN_GROUP := &"journal_card_on_screen"
 const STACK_GAP_PIXELS := 12.0
 ## Long creature names shrink to fit instead of being cut off.
 const TITLE_FONT_SIZE := 23
-const TITLE_MIN_FONT_SIZE := 17
+const TITLE_MIN_FONT_SIZE := 16
 
 @export_group("Timing")
 @export_range(0.05, 1.0, 0.01, "suffix:s") var enter_seconds: float = 0.35
@@ -203,7 +203,8 @@ func _present(note: MonsterNote) -> void:
 		if art.get_width() > PIXEL_ART_MAX_PIXELS
 		else CanvasItem.TEXTURE_FILTER_NEAREST
 	)
-	_title.text = TEXT.text(note.display_name)
+	# A two-line journal title (book name, then whose book) reads on one line here.
+	_title.text = TEXT.text(note.display_name).replace("\n", " · ")
 	InventoryMenuFormat.fit_font_size(_title, _title.size.x, TITLE_FONT_SIZE, TITLE_MIN_FONT_SIZE)
 	if boss:
 		_caption.text = TEXT.text(BOSS_CAPTION)
