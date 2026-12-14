@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://0pa0v5p8rbbs"
 path.s3tc="res://.godot/imported/misty_swamp_rotten_stump.png-ec9f05507c127ed7945a48a48ed3b217.s3tc.ctex"
+path.etc2="res://.godot/imported/misty_swamp_rotten_stump.png-ec9f05507c127ed7945a48a48ed3b217.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/biomes/misty_swamp/props/misty_swamp_rotten_stump.png"
-dest_files=["res://.godot/imported/misty_swamp_rotten_stump.png-ec9f05507c127ed7945a48a48ed3b217.s3tc.ctex"]
+dest_files=["res://.godot/imported/misty_swamp_rotten_stump.png-ec9f05507c127ed7945a48a48ed3b217.s3tc.ctex", "res://.godot/imported/misty_swamp_rotten_stump.png-ec9f05507c127ed7945a48a48ed3b217.etc2.ctex"]
 
 [params]
 

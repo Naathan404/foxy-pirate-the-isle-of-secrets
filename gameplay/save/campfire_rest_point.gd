@@ -99,6 +99,7 @@ func rest(player: Player) -> bool:
 		_menu.open_unavailable(unsafe_message)
 		return true
 	_menu.open_choices(choice_message, _describe_slot())
+	get_node("/root/GameManager").quest_board.record_campfire(get_room().scene_file_path)
 	return true
 
 

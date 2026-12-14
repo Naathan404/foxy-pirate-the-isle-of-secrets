@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dflqq3ffqryr6"
 path.s3tc="res://.godot/imported/rain_ripple.png-9c5694f484e29029f2692aece1eb2f23.s3tc.ctex"
+path.etc2="res://.godot/imported/rain_ripple.png-9c5694f484e29029f2692aece1eb2f23.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/effects/weather/rain_ripple.png"
-dest_files=["res://.godot/imported/rain_ripple.png-9c5694f484e29029f2692aece1eb2f23.s3tc.ctex"]
+dest_files=["res://.godot/imported/rain_ripple.png-9c5694f484e29029f2692aece1eb2f23.s3tc.ctex", "res://.godot/imported/rain_ripple.png-9c5694f484e29029f2692aece1eb2f23.etc2.ctex"]
 
 [params]
 

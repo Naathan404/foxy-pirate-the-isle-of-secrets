@@ -358,14 +358,6 @@ func debug_set_all_charms(granted: bool) -> bool:
 	return true
 
 
-## Debug-only UI path. It keeps normal equip rules unchanged in release builds,
-## while allowing the inventory to equip an owned Charm on any test map.
-func can_debug_change_loadout(charm_id: StringName = &"") -> bool:
-	if not OS.is_debug_build() or not is_node_ready() or not is_instance_valid(registry):
-		return false
-	return charm_id.is_empty() or registry.is_owned(charm_id)
-
-
 func debug_equip_charm(charm_id: StringName, socket_id: int) -> bool:
 	return _debug_equip_charm(charm_id, socket_id)
 

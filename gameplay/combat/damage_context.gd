@@ -8,6 +8,8 @@ const MIN_IMPACT_SCALE: float = 0.45
 const MAX_IMPACT_SCALE: float = 2.0
 const INDIRECT_DAMAGE_TAGS := [&"poison", &"bleed", &"heatstroke", &"storm"]
 const POISON_CONTACT_TAG := &"boss_venom_hit"
+## Echo Step's repeated hit: credited to Foxy, but never treated as her own attack.
+const ECHO_TAG := &"echo_step"
 
 # Soure gây daamge
 var source: Node

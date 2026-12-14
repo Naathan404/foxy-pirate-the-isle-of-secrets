@@ -239,7 +239,6 @@ static func restore_world(
 	session.reset_session()
 	session.gold_wallet.restore_balance(int(world.gold))
 	session.death_recovery.restore(world.death_recovery)
-	session.quest_board.restore(world.quest_board)
 	var visited: Array[String] = []
 	for scene_path: Variant in world.visited_rooms:
 		if ResourceLoader.exists(String(scene_path), "PackedScene"):
@@ -257,6 +256,8 @@ static func restore_world(
 		session.boss_encounters[StringName(encounter_id)] = _read_boss_encounter(
 			world.boss_encounters[encounter_id]
 		)
+	# After the rooms and flags: replacing a removed posting depends on them.
+	session.quest_board.restore(world.quest_board)
 	merchant.apply_save_data(payload.merchant)
 	notes.apply_save_data(payload.notes)
 	session.story_quests.restore(world.get("story_quests", {}))
@@ -676,12 +677,15 @@ static func _validate_quest_board(value: Variant) -> String:
 		or not value.get("active") is String
 		or not _is_text_array(value.get("offers"))
 		or not _is_integer(value.get("progress"), 0, MAX_JSON_INTEGER)
+		or not _is_integer(value.get("step", 0), 0, MAX_JSON_INTEGER)
 	):
 		return "Quest board data is invalid."
 	var offers: Array = value.offers
-	if not String(value.active).is_empty():
-		return "" if offers.is_empty() else "An active quest cannot have other offers."
-	if int(value.progress) != 0:
+	# An accepted quest keeps its offers behind it; saves made before that keep none.
+	if (
+		String(value.active).is_empty()
+		and (int(value.progress) != 0 or int(value.get("step", 0)) != 0)
+	):
 		return "Quest progress has no active quest."
 	if (
 		not offers.is_empty()

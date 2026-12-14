@@ -58,7 +58,6 @@ const ACTIONS := {
 	&"inventory": "Inventory",
 	&"open_world_map": "World map",
 }
-const MOUSE_ACTIONS: Array[StringName] = [&"normal_attack", &"secondary_attack"]
 const MOUSE_BUTTONS: Array[MouseButton] = [
 	MOUSE_BUTTON_LEFT,
 	MOUSE_BUTTON_RIGHT,
@@ -261,11 +260,7 @@ func set_quality(level: Quality) -> void:
 func rebind(action: StringName, event: InputEvent) -> String:
 	var binding := _normalized_binding(action, event)
 	if binding == null:
-		return (
-			tr("SETTINGS_AVAILABLE_INPUT")
-			if action in MOUSE_ACTIONS
-			else tr("SETTINGS_AVAILABLE_KEY")
-		)
+		return tr("SETTINGS_AVAILABLE_INPUT")
 	if _uses_binding(action, binding):
 		return ""
 	var conflict := _find_binding_conflict(action, binding)
@@ -429,7 +424,7 @@ func _normalized_binding(action: StringName, event: InputEvent) -> InputEvent:
 		else:
 			key.keycode = event.keycode
 		return key
-	if event is InputEventMouseButton and action in MOUSE_ACTIONS:
+	if event is InputEventMouseButton:
 		if event.button_index not in MOUSE_BUTTONS:
 			return null
 		var button := InputEventMouseButton.new()

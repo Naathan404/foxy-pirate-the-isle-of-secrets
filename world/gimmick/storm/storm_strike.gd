@@ -15,6 +15,8 @@ const ENEMY_GROUP := &"enemy"
 const BOSS_GROUP := &"boss"
 ## Creatures that live off lightning: no bolt or side arc hurts or stuns them.
 const LIGHTNING_PROOF_GROUP := &"lightning_proof"
+## Objects a lightning strike sets off; they implement `struck_by_lightning(center, radius)`.
+const LIGHTNING_TARGET_GROUP := &"lightning_target"
 ## Same as the tide sweep: interrupts ordinary attacks, below the charm grapple (60).
 const ENEMY_STUN_STATE_PRIORITY := 55
 ## Enemy origins sit at the middle of their body, so their edge reaches a little further.
@@ -40,6 +42,8 @@ const SHAKE_SECONDS := 0.28
 const SCREEN_FLASH_SECONDS := 0.16
 
 var profile: StormStrikeProfile
+## Time the ring takes to fill; 0 uses the profile's. Patterns give each point its own.
+var telegraph_seconds := 0.0
 
 var _elapsed_seconds := 0.0
 var _has_struck := false
@@ -52,9 +56,12 @@ var _geyser: WaterGeyserVfx
 
 
 ## Places a strike on the ground at `at` (its height is used as the ground height).
-static func spawn(parent: Node, at: Vector3, strike_profile: StormStrikeProfile) -> StormStrike:
+static func spawn(
+	parent: Node, at: Vector3, strike_profile: StormStrikeProfile, warning_seconds: float = 0.0
+) -> StormStrike:
 	var strike := StormStrike.new()
 	strike.profile = strike_profile
+	strike.telegraph_seconds = warning_seconds
 	parent.add_child(strike)
 	strike.global_position = at
 	return strike
@@ -65,6 +72,8 @@ func _ready() -> void:
 		push_error("StormStrike: spawn it with a StormStrikeProfile.")
 		queue_free()
 		return
+	if telegraph_seconds <= 0.0:
+		telegraph_seconds = profile.telegraph_seconds
 	_bolt_material = _make_bolt_material()
 	if profile.look == StormStrikeProfile.Look.WATER_GEYSER:
 		_geyser = WaterGeyserVfx.new()
@@ -73,24 +82,26 @@ func _ready() -> void:
 	else:
 		_build_telegraph()
 		_build_bolt()
-	_build_light()
+	if not profile.part_of_pattern:
+		_build_light()
 
 
 func _process(delta: float) -> void:
 	_elapsed_seconds += delta
 	if not _has_struck:
-		var progress := clampf(_elapsed_seconds / profile.telegraph_seconds, 0.0, 1.0)
+		var progress := clampf(_elapsed_seconds / telegraph_seconds, 0.0, 1.0)
 		if _geyser != null:
 			_geyser.show_warning(progress)
 		else:
 			_telegraph_material.set_shader_parameter("progress", progress)
-		if _elapsed_seconds >= profile.telegraph_seconds:
+		if _elapsed_seconds >= telegraph_seconds:
 			_strike()
 		return
-	var since_strike := _elapsed_seconds - profile.telegraph_seconds
+	var since_strike := _elapsed_seconds - telegraph_seconds
 	var burst_seconds := _burst_seconds()
 	var burst := clampf(1.0 - since_strike / burst_seconds, 0.0, 1.0)
-	_light.light_energy = profile.light_energy * burst * burst
+	if _light != null:
+		_light.light_energy = profile.light_energy * burst * burst
 	if _geyser != null:
 		_geyser.show_aftermath(since_strike)
 		if since_strike >= _geyser.get_aftermath_seconds():
@@ -124,7 +135,12 @@ func _strike() -> void:
 	var hit_player := _hit_player()
 	var hit_enemies := _hit_enemies()
 	_break_cargo()
-	_play_feedback()
+	if profile.look == StormStrikeProfile.Look.LIGHTNING:
+		get_tree().call_group(
+			LIGHTNING_TARGET_GROUP, "struck_by_lightning", global_position, profile.radius_meters
+		)
+	if not profile.part_of_pattern:
+		_play_feedback()
 	struck.emit(hit_player, hit_enemies)
 
 

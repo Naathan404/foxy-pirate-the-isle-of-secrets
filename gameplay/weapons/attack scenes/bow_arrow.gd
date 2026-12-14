@@ -37,10 +37,14 @@ const STORM_PARTICLES: PackedScene = preload(
 @export_range(0.0, 1.0, 0.01, "suffix:m") var low_sweep_floor_margin: float = 0.2
 
 @export_group("Stormstring Targeting")
-## Full horizontal acquisition cone, centered on the arrow's current heading.
-@export_range(1.0, 180.0, 1.0) var homing_cone_degrees: float = 120.0
+## Full horizontal acquisition cone, centered on the aim direction and opening from the shooter.
+@export_range(1.0, 360.0, 1.0) var homing_cone_degrees: float = 160.0
 @export_range(0.0, 1.0, 0.01) var homing_acquire_delay: float = 0.12
-@export_range(0.1, 20.0, 0.1) var homing_tracking_speed: float = 5.0
+## Flight left once an arrow locks on, so it never expires just short of its target.
+@export_range(1.0, 60.0, 0.5, "suffix:m") var homing_chase_distance: float = 18.0
+@export_range(1.0, 60.0, 0.5, "suffix:rad/s") var homing_turn_rate: float = 12.0
+## Tightens the turn the longer an arrow chases, so it cannot circle a target forever.
+@export_range(0.0, 200.0, 1.0, "suffix:rad/s²") var homing_turn_ramp: float = 60.0
 
 @export_group("Hit Feedback")
 @export var impact_scene: PackedScene = preload("res://gameplay/weapons/bow_impact_vfx.tscn")
@@ -138,7 +142,11 @@ var _previous_position: Vector3
 var _sprite_offset: Vector3
 var _bow_lead: Vector3
 var _homing_target: Node3D
-var _had_homing_target: bool = false
+## Once true the arrow steers along _heading instead of following its release curve.
+var _chasing: bool = false
+var _heading: Vector3
+var _chase_left: float = 0.0
+var _chase_seconds: float = 0.0
 
 @onready var _arrow_shape: CollisionShape3D = $HitBox/CollisionShape3D
 @onready var _sprite: Sprite3D = $Sprite3D
@@ -227,9 +235,13 @@ func _physics_process(delta: float) -> void:
 	_previous_position = global_position
 	if converge_on_target and _age >= homing_acquire_delay:
 		_update_homing(delta)
-	var distance := minf(speed * maxf(0.0, delta), _path_length - _travelled)
-	var progress := _progress_at_distance(_travelled + distance)
-	var destination := _start.bezier_interpolate(_control, _control_end, _end, progress)
+	var remaining := _chase_left if _chasing else _path_length - _travelled
+	var distance := minf(speed * maxf(0.0, delta), remaining)
+	var progress := 0.0
+	var destination := global_position + _heading * distance
+	if not _chasing:
+		progress = _progress_at_distance(_travelled + distance)
+		destination = _start.bezier_interpolate(_control, _control_end, _end, progress)
 	if distance > 0.0:
 		var collision := _sweep_arrow(destination)
 		var low_prop := _sweep_low_target(destination)
@@ -256,7 +268,9 @@ func _physics_process(delta: float) -> void:
 				_stick_in_wall(collision.normal, impact_direction)
 			return
 	global_position = destination
-	var tangent := _start.bezier_derivative(_control, _control_end, _end, progress)
+	var tangent := _heading
+	if not _chasing:
+		tangent = _start.bezier_derivative(_control, _control_end, _end, progress)
 	if not tangent.is_zero_approx():
 		look_at(global_position + tangent, Vector3.UP)
 	if is_instance_valid(_trail):
@@ -264,7 +278,9 @@ func _physics_process(delta: float) -> void:
 	if is_instance_valid(_flight_particles):
 		_flight_particles.global_position = _drawn_position(global_position)
 	_travelled += distance
-	if _travelled >= _path_length - 0.0001 or _age >= lifetime:
+	_chase_left -= distance
+	var spent := _chase_left <= 0.0001 if _chasing else _travelled >= _path_length - 0.0001
+	if spent or _age >= lifetime:
 		_expire_projectile()
 
 
@@ -393,26 +409,33 @@ func _measure_flight_path() -> void:
 
 
 func _find_homing_target() -> Node3D:
-	var heading := -global_basis.z
+	var heading := context.direction
 	heading.y = 0.0
 	if heading.is_zero_approx():
 		return null
 	heading = heading.normalized()
-	var min_dot := cos(deg_to_rad(clampf(homing_cone_degrees, 1.0, 180.0) * 0.5))
+	var min_dot := cos(deg_to_rad(clampf(homing_cone_degrees, 1.0, 360.0) * 0.5))
 	var closest_distance := context.range_units * context.range_units
 	var closest: Node3D
 	var candidates := get_tree().get_nodes_in_group("enemy")
 	candidates.append_array(get_tree().get_nodes_in_group("training_dummy"))
+	var space := get_world_3d().direct_space_state
 	for node in candidates:
 		var target := node as Node3D
 		if not _is_homing_target_valid(target):
 			continue
+		# The cone opens from Foxy, so an arrow that overshoots a close enemy still turns back.
+		var from_shooter := target.global_position - _start
+		from_shooter.y = 0.0
 		var offset := target.global_position - global_position
 		offset.y = 0.0
 		var distance := offset.length_squared()
 		if distance > closest_distance or distance < 0.0001:
 			continue
-		if heading.dot(offset.normalized()) < min_dot:
+		if heading.dot(from_shooter.normalized()) < min_dot:
+			continue
+		# Never lock through a wall; the arrow would only stick into it.
+		if not HarpoonThrust.solid_hit(space, global_position, _aim_point(target)).is_empty():
 			continue
 		closest = target
 		closest_distance = distance
@@ -429,44 +452,50 @@ func _is_homing_target_valid(target: Node3D) -> bool:
 	if target is EnemyBase:
 		var enemy := target as EnemyBase
 		return not enemy.dead and is_instance_valid(enemy.hurtbox) and enemy.hurtbox.enabled
+	if target is BossBase:
+		var boss := target as BossBase
+		return not boss.dead and is_instance_valid(boss.hurtbox) and boss.hurtbox.enabled
 	return target.is_in_group("training_dummy")
 
 
+## Centre of the target's hit shape. A HurtBox's own origin sits at the feet, so aiming there
+## drives the arrow into the floor short of the target.
+func _aim_point(target: Node3D) -> Vector3:
+	var hurtbox: HurtBox
+	if target is EnemyBase:
+		hurtbox = (target as EnemyBase).hurtbox
+	elif target is BossBase:
+		hurtbox = (target as BossBase).hurtbox
+	if hurtbox != null:
+		for child in hurtbox.get_children():
+			if child is CollisionShape3D:
+				return (child as CollisionShape3D).global_position
+	return Vector3(target.global_position.x, _start.y, target.global_position.z)
+
+
 func _update_homing(delta: float) -> void:
-	if not _is_homing_target_valid(_homing_target):
+	if not is_instance_valid(_homing_target) or not _is_homing_target_valid(_homing_target):
 		_homing_target = _find_homing_target()
-		if not is_instance_valid(_homing_target) and _had_homing_target:
-			# Continue forward along the last heading if the target disappears.
-			var remaining := maxf(0.0, _path_length - _travelled)
-			_start = global_position
-			_end = _start - global_basis.z * remaining
-			curve_offset = 0.0
-			curve_height = 0.0
-			_travelled = 0.0
-			_build_flight_path()
-			_had_homing_target = false
+	# Without a target a chasing arrow keeps its last heading; others keep their curve.
 	if not is_instance_valid(_homing_target):
 		return
-	_had_homing_target = true
-	# Split the existing curve at the current position. Its remaining control points
-	# preserve the tangent, so retargeting does not teleport or snap the arrow.
-	var progress := _progress_at_distance(_travelled)
-	var b := _control.lerp(_control_end, progress)
-	var c := _control_end.lerp(_end, progress)
-	var e := b.lerp(c, progress)
-	_start = global_position
-	_control = e
-	_control_end = c
-	var target_position := _homing_target.global_position
-	if _homing_target is EnemyBase:
-		target_position = (_homing_target as EnemyBase).hurtbox.global_position
-	else:
-		target_position.y = _start.y
-	var new_end := _end.lerp(target_position, 1.0 - exp(-homing_tracking_speed * maxf(delta, 0.0)))
-	_control_end += (new_end - _end) * 0.5
-	_end = new_end
-	_travelled = 0.0
-	_measure_flight_path()
+	if not _chasing:
+		_chasing = true
+		_heading = -global_basis.z.normalized()
+		_chase_left = homing_chase_distance
+	_chase_seconds += delta
+	var offset := _aim_point(_homing_target) - global_position
+	if offset.is_zero_approx():
+		return
+	var desired := offset.normalized()
+	# The last step points straight at the target so it cannot be skimmed past.
+	if offset.length() <= speed * delta:
+		_heading = desired
+		return
+	var axis := _heading.cross(desired)
+	axis = Vector3.UP if axis.is_zero_approx() else axis.normalized()
+	var turn := (homing_turn_rate + homing_turn_ramp * _chase_seconds) * delta
+	_heading = _heading.rotated(axis, minf(turn, _heading.angle_to(desired)))
 
 
 ## Arc-length lookup avoids slowing at the bend and accelerating out of it.
@@ -530,7 +559,7 @@ func _play_release_kick() -> void:
 
 func _play_hit_feedback(target: Node, knockback_scale: float, critical: bool) -> void:
 	var strength := clampf(energy_strength, 0.0, 1.0)
-	var heading := -global_basis.z
+	var heading := context.direction
 	var enemy := target as EnemyBase
 	var hold := hitstop_seconds * (1.0 + strength * hit_charge_hitstop_bonus) * knockback_scale
 	var punched := enemy != null and (critical or enemy.dead) and _claim_target(&"punched", enemy)

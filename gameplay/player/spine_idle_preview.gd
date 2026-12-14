@@ -138,6 +138,19 @@ func _ready() -> void:
 	process_priority = 100
 
 
+## Draws this Foxy as a see-through copy. The body cutoff would drop every faded pixel.
+## The transform from the scene, before the camera and dash bend it.
+func get_authored_transform() -> Transform3D:
+	return _authored_transform
+
+
+func set_ghost_tint(color: Color) -> void:
+	if not _is_spine_loaded():
+		return
+	_spine.set("alpha_cutoff", SLASH_ALPHA_FLOOR)
+	_spine.get_skeleton().set_color(color)
+
+
 func set_hit_tint(strength: float) -> void:
 	_hit_tint_strength = clampf(strength, 0.0, 1.0)
 	_update_hit_tint()

@@ -194,7 +194,7 @@ func _run() -> void:
 	barrel_skill.barrel_throw_gap_min = prev_gmin
 	barrel_skill.barrel_throw_gap_max = prev_gmax
 
-	# 3. Parabolic Sky Dive, Anchor Whirlwind, 4-dir Venom Spit & Longer Spiky Inflation hold.
+	# 3. Parabolic Sky Dive, Anchor Whirlwind & Longer Spiky Inflation hold.
 	behavior.forced_skill_index = 1
 	behavior._choose_skill()
 	_check(
@@ -235,13 +235,6 @@ func _run() -> void:
 	behavior._execute_skill()
 	_check_clip(visual, "p2_front/whirlwind_spin")
 	behavior._whirlwind_rig.hide_all()
-
-	behavior.forced_skill_index = 4
-	behavior._choose_skill()
-	visual.face_direction(Vector3.FORWARD)
-	_check_clip(visual, "p2_back/venom_spit")
-	visual.face_direction(Vector3.RIGHT)
-	_check_clip(visual, "p2_side/venom_spit")
 
 	behavior.skill = phase2.skills[2] as BlubberbeardSkillData
 	behavior.state = BlubberbeardBoss.State.WINDUP

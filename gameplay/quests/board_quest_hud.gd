@@ -36,6 +36,7 @@ var _last_progress := 0
 var _pulse: Tween
 var _pending_feedback := false
 var _feedback_completed := false
+var _inventory: Inventory
 
 @onready var _session: Node = get_node("/root/GameManager")
 @onready var _board: QuestBoardProgress = _session.quest_board
@@ -46,10 +47,12 @@ func _ready() -> void:
 	_build()
 	_board.board_changed.connect(_refresh)
 	_board.quest_accepted.connect(_on_accepted)
+	_board.quest_advanced.connect(_on_advanced)
 	_board.quest_completed.connect(_on_completed)
 	_board.quest_claimed.connect(_on_claimed)
 	get_parent().quests_reset.connect(_on_reset)
-	_refresh()
+	_session.player_changed.connect(_watch_inventory)
+	_watch_inventory(_session.player)
 
 
 func _notification(what: int) -> void:
@@ -113,9 +116,10 @@ func _refresh() -> void:
 	var completed := _board.is_complete() or _feedback_key == "HUD_BOARD_REWARDED"
 	_header.text = _feedback_key if not _feedback_key.is_empty() else "HUD_BOARD_QUEST"
 	_header.add_theme_color_override("font_color", READY_COLOR if completed else NORMAL_COLOR)
-	var amount := _shown.target_amount if completed else _board.progress
-	_title.text = "%s  %d/%d" % [tr(_shown.title), amount, _shown.target_amount]
-	_detail.text = tr("HUD_BOARD_RETURN") if completed else _shown.get_objective_text()
+	var step := _shown.steps[-1] if completed else _board.get_current_step()
+	var amount := step.amount if completed else _board.get_shown_count(_inventory)
+	_title.text = "%s  %d/%d" % [tr(_shown.title), amount, step.amount]
+	_detail.text = tr("HUD_BOARD_RETURN") if completed else step.get_text()
 	if _feedback_key == "HUD_BOARD_REWARDED":
 		_detail.text = tr("HUD_BOARD_REWARDED")
 	_icon.texture = ICONS.COMPLETED if completed else ICONS.BOARD
@@ -143,6 +147,20 @@ func _on_reset() -> void:
 
 func _on_accepted(_quest: BoardQuest) -> void:
 	_announce("HUD_BOARD_ACCEPTED", false)
+
+
+## A delivery step counts what Foxy carries, so it follows the bag of whoever is on screen.
+func _watch_inventory(_player: Node) -> void:
+	var inventory: Inventory = _session.inventory
+	if is_instance_valid(inventory) and not inventory.changed.is_connected(_refresh):
+		inventory.changed.connect(_refresh)
+	_inventory = inventory if is_instance_valid(inventory) else null
+	_refresh()
+
+
+func _on_advanced(_quest: BoardQuest) -> void:
+	_last_progress = 0
+	_announce("HUD_BOARD_ADVANCED", false)
 
 
 func _on_completed(_quest: BoardQuest) -> void:

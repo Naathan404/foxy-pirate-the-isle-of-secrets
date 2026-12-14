@@ -17,6 +17,8 @@ const SIDE_JET_METERS := Vector2(1.8, 3.4)
 ## Side jets as ground offsets in shares of the hit radius; positive z is nearer the camera.
 const SIDE_JET_OFFSETS: Array[Vector2] = [Vector2(-0.56, 0.22), Vector2(0.6, -0.18)]
 const SIDE_JET_DELAY_SECONDS := 0.07
+## A pattern geyser has one jet, so it stands taller.
+const PATTERN_JET_SCALE := 1.25
 const RISE_SECONDS := 0.16
 const RISE_OVERSHOOT := 0.14
 const HOLD_SECONDS := 0.34
@@ -63,10 +65,14 @@ func setup(strike_profile: StormStrikeProfile) -> void:
 func _ready() -> void:
 	var radius := _profile.radius_meters
 	_build_ground(radius)
-	_build_jet(MAIN_JET_METERS, Vector3.ZERO, 0.0)
-	for offset: Vector2 in SIDE_JET_OFFSETS:
-		var at := Vector3(offset.x, 0.0, offset.y) * radius
-		_build_jet(SIDE_JET_METERS, at, SIDE_JET_DELAY_SECONDS)
+	var main_size := MAIN_JET_METERS
+	if _profile.part_of_pattern:
+		main_size *= PATTERN_JET_SCALE
+	_build_jet(main_size, Vector3.ZERO, 0.0)
+	if not _profile.part_of_pattern:
+		for offset: Vector2 in SIDE_JET_OFFSETS:
+			var at := Vector3(offset.x, 0.0, offset.y) * radius
+			_build_jet(SIDE_JET_METERS, at, SIDE_JET_DELAY_SECONDS)
 	_build_splash(radius)
 	_build_particles(radius)
 
@@ -90,7 +96,8 @@ func erupt() -> void:
 	_bubbles.emitting = false
 	_bubbles.visible = false
 	_spray.restart()
-	_mist.restart()
+	if _mist != null:
+		_mist.restart()
 	_splash.visible = true
 	show_aftermath(0.0)
 
@@ -112,7 +119,7 @@ func show_aftermath(since_seconds: float) -> void:
 	_splash_material.set_shader_parameter("progress", splash)
 	_splash.visible = splash < 1.0
 
-	if not _rain_started and since_seconds >= RAIN_DELAY_SECONDS:
+	if _rain != null and not _rain_started and since_seconds >= RAIN_DELAY_SECONDS:
 		_rain_started = true
 		_rain.restart()
 
@@ -191,6 +198,8 @@ func _build_particles(radius: float) -> void:
 	_spray.initial_velocity_min = 6.0
 	_spray.initial_velocity_max = 12.5
 	_spray.gravity = Vector3.DOWN * 17.0
+	if _profile.part_of_pattern:
+		return
 
 	_rain = _make_particles("Rain", bead, RAIN_COUNT, RAIN_LIFETIME_SECONDS, 0.17)
 	_rain.one_shot = true

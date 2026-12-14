@@ -44,7 +44,11 @@ func record_hit() -> bool:
 
 
 func _on_damage_received(damage: DamageContext) -> void:
-	if damage.source == _source and not is_queued_for_deletion():
+	if (
+		damage.source == _source
+		and damage.tag != DamageContext.ECHO_TAG
+		and not is_queued_for_deletion()
+	):
 		_expiry.start(_stack_timeout_seconds)
 
 

@@ -118,6 +118,7 @@ func _ready() -> void:
 	story_quests = (load(STORY_QUEST_TRACKER_PATH) as GDScript).new() as Node
 	story_quests.name = "StoryQuests"
 	add_child(story_quests)
+	quest_board.availability = func(quest: BoardQuest) -> bool: return quest.is_available(self)
 	_fade_rect = _transition_overlay.get_node("Fade") as ColorRect
 	_loading_screen = _transition_overlay.get_node("LoadingScreen") as VoyageLoadingScreen
 	death_recovery = DEATH_RECOVERY.new()
