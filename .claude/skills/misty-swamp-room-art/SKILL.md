@@ -48,7 +48,7 @@ Foxy.
 | --- | --- | --- |
 | `docs/world/misty_swamp_layout.md` + `misty_swamp_layout.svg` | Loại phòng, cửa, nội dung từng phòng, quái, rương; bố cục tổng thể bản đồ | Game designer |
 | `docs/art/misty_swamp_art_direction.md` (**AD**) | Cây, cầu gỗ, base scene; mục "Room 00: hướng mới" | Art |
-| `docs/art/misty_swamp_wetland_set.md`, `misty_swamp_ground_assignments.md` | Ground cũ của các phòng chưa dựng lại | Art |
+| `misty_swamp_ground_assignments.md` | Ground riêng của từng phòng (bộ `wetland_set` cũ đã xóa) | Art |
 | `docs/world/fog.md` | Sương, bùn, thực vật tương tác (hành vi gameplay) | Gameplay |
 
 Khung phòng của designer là đầu vào. Được tự do đổi vị trí đường mòn, vũng, cây và vị trí
@@ -534,7 +534,7 @@ Quy tắc:
 - `.import` của ảnh nền và shore: `compress/mode=1` (Lossy), `lossy_quality=0.85`, mipmaps bật,
   `detect_3d/compress_to=0` như Coral.
 - Xóa material/ảnh ground cũ của phòng nếu không còn phòng nào dùng (grep `.tscn`/`.tres`
-  trước). **Không xóa** `wetland_set`: các phòng chưa dựng lại vẫn dùng.
+  trước). Bộ `wetland_set` cũ đã xóa (14/12/2026); không dùng lại.
 - Cập nhật mục phòng trong AD và `misty_swamp_ground_assignments.md` khi phòng đổi sang nền mới.
 - Báo: lựa chọn (dấu ấn, vị trí đường/vũng/công trình đã dời và lý do), file tạo/sửa/xóa, kích
   thước và dung lượng ảnh, ảnh chụp đã xem, số đo GPU trước/sau, phần chưa kiểm.
@@ -572,6 +572,8 @@ Quy tắc:
 | `scripts/godot/probe_misty_room.gd` | In ánh xạ nền, cửa, độ cao cầu, điểm mép đảo của cửa (`shore`), vòng bùn và vị trí nội dung phòng |
 | `scripts/check_connections.py` | Kiểm cửa nối: đích tồn tại, hai chiều đúng hướng, khớp bảng layout và `world_map.tres` |
 | `scripts/godot/check_misty_placement.gd` | Kiểm vị trí quái và gimmick đặt tay (`references/placement.md`) |
+| `scripts/godot/find_enemy_spots.gd` | Tìm chỗ đặt quái hợp lệ (khô, xa cửa/lửa trại/trụ, chừa 4,5 m quanh prop thành phố); thêm `near_x near_z` để dời một con |
+| `scripts/godot/misty_bot.gd` + `misty_bot.tscn` | Bot chạy cả 45 phòng qua game thật: đi mọi cửa, dọn quái/Raid/trụ/boss/rương, lưu và tải mỗi vòng; ghi báo cáo JSON. Chạy làm main scene có cửa sổ: `godot --path . res://.claude/skills/misty-swamp-room-art/scripts/godot/misty_bot.tscn -- <số vòng> <report.json>` |
 | `world/biomes/misty_swamp/effects/misty_room_look.gd` | Node `MistyRoomLook`: môi trường, nắng, nước đầm, grade, lá gió từ một chỗ |
 | `world/biomes/misty_swamp/effects/swamp_water_noise.tres` | Noise dùng chung cho nước đầm |
 | `world/biomes/misty_swamp/effects/firefly_swarm.gd` | Đám đom đóm tản ra khi Foxy tới gần |

@@ -7,8 +7,8 @@ Từ 13/12/2026, **cả 45 phòng Misty** dùng ground riêng vẽ bằng
 Layout của từng phòng nằm ở `.claude/skills/misty-swamp-room-art/scripts/layouts/room_XX.json`
 (trừ room_00, chép tay theo bản cũ). ID khớp [layout V2](../world/misty_swamp_layout.md).
 
-Không phòng nào còn dùng `ground/wetland_set/`. Bộ đó được giữ lại làm tham chiếu; xóa hay
-không là quyết định riêng.
+Không phòng nào còn dùng `ground/wetland_set/`. Bộ đó đã bị xóa khỏi repo ngày 14/12/2026;
+lấy lại từ lịch sử git nếu cần.
 
 | Phòng | Dạng môi trường | Base |
 | --- | --- | --- |

@@ -128,7 +128,7 @@ player = NodePath("../../Foxy")
 [node name="RoomEnemies" type="Node3D" parent="."]
 
 [node name="Firefly1" parent="RoomEnemies" instance=ExtResource("transition_firefly")]
-position = Vector3(-7.5, 0.2941122, -7)
+position = Vector3(-11, 0.2941122, -7)
 
 [node name="Firefly2" parent="RoomEnemies" instance=ExtResource("transition_firefly")]
 position = Vector3(5, 0.2941122, -6)
@@ -140,7 +140,7 @@ position = Vector3(-10, 0.2941122, -2.75)
 position = Vector3(4, 0.2941122, -2.5)
 
 [node name="Vine5" parent="RoomEnemies" instance=ExtResource("transition_venom_vine")]
-position = Vector3(4, 0.2941122, 8)
+position = Vector3(4, 0.2941122, 4.5)
 
 [node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("enemies")]
 position = Vector3(-4, 0.2941122, -8.75)
