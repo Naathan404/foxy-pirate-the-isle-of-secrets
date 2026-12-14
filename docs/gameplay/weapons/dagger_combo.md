@@ -88,7 +88,10 @@ size. The trail is a `ProjectileFireTrail` (`gameplay/weapons/projectile_fire_tr
 the same helper the bow arrow uses. It drops the scene's looping fire sound and frees the
 whole trail once it has faded. The dagger has its own spatial spin loop on `SpinAudio`.
 The loop starts on release, rises slightly in pitch on return and stops on catch or expiry.
-Release and catch cues play through the SFX bus.
+Release and catch cues play through the SFX bus. Confirmed damage to enemies and training
+dummies plays `dagger_throw_hit.wav` at a consistent level across throw distance on either
+leg. Adjust the level with `hit_volume_db` on the DaggerThrow root. Hits within 75 ms of the
+last cue from the same throw share that cue. Wall and prop impacts play from the contact position.
 
 ## Assets and limits
 

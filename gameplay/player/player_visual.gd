@@ -74,6 +74,42 @@ func _process(_delta: float) -> void:
 	_apply_charm_cast_visibility()
 
 
+## A detached copy of Foxy's art and animations, as authored: no cast art, no runtime effects,
+## and none of the bending this one has picked up from the camera.
+func duplicate_art() -> PlayerVisual:
+	var copy := duplicate(DUPLICATE_SCRIPTS | DUPLICATE_GROUPS) as PlayerVisual
+	copy.transform = Transform3D.IDENTITY
+	copy.visible = true
+	copy.charm_cast_animator = null
+	var kept: Array[NodePath] = [NodePath("SpineIdlePreview"), get_path_to(sprite)]
+	kept.append(get_path_to(animation_player))
+	kept.append_array(action_sprite_paths.values())
+	for child: Node in copy.get_children():
+		if not NodePath(child.name) in kept:
+			copy.remove_child(child)
+			child.free()
+	for path: NodePath in kept:
+		var art := get_node_or_null(path) as Node3D
+		if art != null and _art_scales.has(art):
+			var twin := copy.get_node(path) as Node3D
+			twin.basis = Basis.from_scale(_art_scales[art])
+	var preview := copy.get_node_or_null("SpineIdlePreview") as Node3D
+	if preview != null:
+		# The Spine node and weapon art were built at run time; the copy builds its own.
+		for child: Node in preview.get_children():
+			preview.remove_child(child)
+			child.free()
+		preview.transform = _idle_preview.get_authored_transform()
+	return copy
+
+
+func set_ghost_tint(color: Color) -> void:
+	if is_instance_valid(_idle_preview):
+		_idle_preview.set_ghost_tint(color)
+	elif is_instance_valid(sprite):
+		sprite.modulate = color
+
+
 ## The node drawing Foxy, for recoil.
 func get_art_node() -> Node3D:
 	return _idle_preview as Node3D if is_instance_valid(_idle_preview) else sprite

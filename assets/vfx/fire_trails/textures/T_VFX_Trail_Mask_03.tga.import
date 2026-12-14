@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c5excakemh1c8"
 path.s3tc="res://.godot/imported/T_VFX_Trail_Mask_03.tga-0be0c0ad2dd2116fbc4e7d10ec56e3be.s3tc.ctex"
+path.etc2="res://.godot/imported/T_VFX_Trail_Mask_03.tga-0be0c0ad2dd2116fbc4e7d10ec56e3be.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/vfx/fire_trails/textures/T_VFX_Trail_Mask_03.tga"
-dest_files=["res://.godot/imported/T_VFX_Trail_Mask_03.tga-0be0c0ad2dd2116fbc4e7d10ec56e3be.s3tc.ctex"]
+dest_files=["res://.godot/imported/T_VFX_Trail_Mask_03.tga-0be0c0ad2dd2116fbc4e7d10ec56e3be.s3tc.ctex", "res://.godot/imported/T_VFX_Trail_Mask_03.tga-0be0c0ad2dd2116fbc4e7d10ec56e3be.etc2.ctex"]
 
 [params]
 

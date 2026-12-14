@@ -56,6 +56,7 @@ const FINAL_TIMELINE := "res://dialog/bosses/blubberbeard/phase_three.dtl"
 @export_range(0.0, 1.0, 0.01) var cloud_coverage: float = 0.72
 @export_range(0.0, 1.0, 0.01) var cloud_shadow_strength: float = 0.52
 
+
 @export_group("Final Phase Tempest")
 @export_file("*.dtl") var final_timeline: String = FINAL_TIMELINE
 @export var final_title := "PHASE III"
@@ -162,7 +163,7 @@ func _end_shift_cutscene() -> void:
 		return
 	stage.finish(RELEASE_CAMERA_SECONDS)
 	boss.restore_fight_camera()
-	boss.release_from_cutscene()
+	boss.release_from_cutscene(BlubberbeardSkillData.Kind.POWDER_SHOW)
 	# A huge blow could have skipped the reveal's frame; the storm must still arrive.
 	_summon_storm()
 	storm.start()
@@ -246,7 +247,7 @@ func _resume_fight() -> void:
 	final_cutscene_running = false
 	stage.finish(RELEASE_CAMERA_SECONDS)
 	boss.restore_fight_camera()
-	boss.release_from_cutscene(BlubberbeardSkillData.Kind.THUNDER_RINGS)
+	boss.release_from_cutscene(BlubberbeardSkillData.Kind.THUNDER_SPIRAL)
 	storm.strikes_per_volley = final_strikes_per_volley
 	storm.min_interval_seconds = final_strike_interval_seconds.x
 	storm.max_interval_seconds = final_strike_interval_seconds.y

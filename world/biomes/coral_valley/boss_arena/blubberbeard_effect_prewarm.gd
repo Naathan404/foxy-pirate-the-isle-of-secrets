@@ -55,6 +55,7 @@ func _warm_all() -> void:
 	_warm_lightning()
 	_warm_bursts()
 	_warm_boss_skills()
+	_warm_patterns()
 	_warm_banner()
 	_warm_screen_effects()
 
@@ -63,6 +64,16 @@ func _warm_boss_skills() -> void:
 	if is_instance_valid(_boss) and _boss.feedback != null:
 		_boss.feedback.emit_skill_cue(&"prewarm", _world.global_position, WORLD_SCALE)
 	_world.add_child(BlubberbeardWhirlwindRig.create_chain())
+
+
+## Geysers and the lightning wheel, built harmless so they can sit under Foxy.
+func _warm_patterns() -> void:
+	var profile := BlubberbeardPatterns.QUAKE_PROFILE.duplicate() as StormStrikeProfile
+	profile.player_damage_hp = 0.0
+	StormStrike.spawn(_world, _world.global_position, profile)
+	var wheel := BlubberbeardLightningWheel.new()
+	wheel.harmless = true
+	_world.add_child(wheel)
 
 
 func _follow_player() -> void:

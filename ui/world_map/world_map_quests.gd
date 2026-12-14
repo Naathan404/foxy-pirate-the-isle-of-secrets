@@ -6,7 +6,7 @@ extends RefCounted
 ## the pearl is hers. The quest followed on the HUD flies a flag over its room. No arrows and
 ## no routes: the chart says where, never how.
 
-enum Kind { REGION, PIN, DONE, OBJECTIVE }
+enum Kind { REGION, PIN, DONE, OBJECTIVE, BOARD }
 
 const TEXT := preload("res://ui/localization/game_text.gd")
 const ICONS := preload("res://gameplay/quests/story/quest_icons.gd")
@@ -29,6 +29,7 @@ const RUMOR_COLOR := Color(0.62, 0.78, 0.5)
 const RUMOR_LINE := "Rumor: %s"
 const FOUND_LINE := "Pearl taken: %s"
 const OBJECTIVE_LINE := "Objective: %s"
+const BOARD_LINE := "BOARD_QUEST_MAP_LINE"
 
 
 ## What the chart should mark in `biome`: {"kind": Kind, "quest": StoryQuest, "room": String}.
@@ -59,6 +60,10 @@ static func marks(map: Control, biome: BiomeMapData, progress: MapProgress) -> A
 		and biome.find_room(tracked.map_room) != null
 	):
 		found.append({"kind": Kind.OBJECTIVE, "quest": tracked, "room": tracked.map_room})
+	var board: QuestBoardProgress = map.get_node("/root/GameManager").quest_board
+	var step := board.get_current_step()
+	if step != null and not board.is_complete() and biome.find_room(step.room) != null:
+		found.append({"kind": Kind.BOARD, "quest": board.active, "room": step.room})
 	return found
 
 
@@ -87,6 +92,9 @@ static func draw(
 			Kind.DONE:
 				var at := center + Vector2(-0.34, -0.3) * cell
 				draw_icon(map, ICONS.COMPLETED, at, DONE_ICON_CELLS * cell, alpha)
+			Kind.BOARD:
+				var at := center + Vector2(0.0, -PIN_LIFT_CELLS) * cell + bob
+				draw_icon(map, ICONS.BOARD, at, PIN_ICON_CELLS * cell, alpha)
 			Kind.OBJECTIVE:
 				var at := center + Vector2(0.32, -PIN_LIFT_CELLS) * cell + bob
 				draw_icon(map, ICONS.TRACKED, at, PIN_ICON_CELLS * cell, alpha)
@@ -105,6 +113,8 @@ static func room_lines(
 			format = TEXT.text(RUMOR_LINE)
 		elif mark.kind == Kind.DONE:
 			format = TEXT.text(FOUND_LINE)
+		elif mark.kind == Kind.BOARD:
+			format = TEXT.text(BOARD_LINE)
 		lines.append(format % TEXT.text(mark.quest.title))
 	return lines
 

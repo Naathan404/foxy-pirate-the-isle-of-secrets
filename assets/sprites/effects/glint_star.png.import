@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bvrg3qf05g3eb"
 path.s3tc="res://.godot/imported/glint_star.png-62f41729ec61564bfc29063f3f26cb8a.s3tc.ctex"
+path.etc2="res://.godot/imported/glint_star.png-62f41729ec61564bfc29063f3f26cb8a.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/effects/glint_star.png"
-dest_files=["res://.godot/imported/glint_star.png-62f41729ec61564bfc29063f3f26cb8a.s3tc.ctex"]
+dest_files=["res://.godot/imported/glint_star.png-62f41729ec61564bfc29063f3f26cb8a.s3tc.ctex", "res://.godot/imported/glint_star.png-62f41729ec61564bfc29063f3f26cb8a.etc2.ctex"]
 
 [params]
 

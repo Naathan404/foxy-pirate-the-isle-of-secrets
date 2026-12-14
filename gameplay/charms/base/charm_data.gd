@@ -19,6 +19,8 @@ var content_status: int = CharmConstants.ContentStatus.PLAYABLE
 @export_range(-1.0, 1.0, 0.01) var drop_chance: float = -1.0
 @export var tags: Array[StringName] = []
 @export var effect_params: Dictionary = {}
+## A secret: no list shows it, and no completion count includes it, until it is owned.
+@export var hidden_until_owned := false
 
 
 func is_active() -> bool:

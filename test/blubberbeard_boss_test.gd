@@ -118,7 +118,7 @@ func _run() -> void:
 		"Phase 2 did not retain shared HP at 50%"
 	)
 	var phase := boss.boss_data.phases[1]
-	_check(phase.skills.size() == 5, "Phase 2 should contain five skills")
+	_check(phase.skills.size() == 6, "Phase 2 should contain six skills")
 	target.damage_received = 0.0
 	target.position = boss.global_position + Vector3(2.2, 0.0, 0.0)
 	await physics_frame

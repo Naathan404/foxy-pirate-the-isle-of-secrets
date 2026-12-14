@@ -84,6 +84,7 @@
 [ext_resource type="Script" uid="uid://bg3hf1gcwrp1a" path="res://gameplay/combat/ammo_component.gd" id="Script_ammo_inventory"]
 [ext_resource type="Script" uid="uid://dh5bqe1t7tido" path="res://gameplay/player/spine_idle_preview.gd" id="Script_spine_idle_preview"]
 [ext_resource type="Resource" uid="uid://bqe6cwkugb6ao" path="res://gameplay/charms/charm_data/shadow_renment.tres" id="shadow_renment"]
+[ext_resource type="Resource" path="res://gameplay/charms/charm_data/echo_step.tres" id="echo_step"]
 [ext_resource type="Resource" uid="uid://b28d2n48fbjsd" path="res://gameplay/charms/charm_data/skull_cracker.tres" id="skull_cracker"]
 [ext_resource type="Script" uid="uid://dl5qh4go8cg6y" path="res://gameplay/player/effects/swamp_flora_feedback.gd" id="swamp_flora_feedback"]
 [ext_resource type="Script" uid="uid://b0u5ln7tkfogr" path="res://data/weapon/weapon_collection_entry.gd" id="weapon_collection_entry"]
@@ -1026,7 +1027,7 @@ loadout = SubResource("Resource_ieged")
 
 [node name="CharmRegistry" type="Node" parent="CharmSocketManager" unique_id=112639905]
 script = ExtResource("17_charm_registry")
-definitions = Array[ExtResource("21_upw5f")]([ExtResource("charm_arrow"), ExtResource("charm_crescent"), ExtResource("charm_tide"), ExtResource("charm_gale"), ExtResource("charm_turtle"), ExtResource("charm_endurance"), ExtResource("charm_life_steal"), ExtResource("charm_double_strike"), ExtResource("charm_backstabber"), ExtResource("charm_shadow_lunge"), ExtResource("charm_buckshot"), ExtResource("charm_chaos_collector"), ExtResource("charm_anchor"), ExtResource("charm_whirlpool"), ExtResource("charm_salute"), ExtResource("glacial_spikes"), ExtResource("kraken_march"), ExtResource("meteor_strike"), ExtResource("devil_contract"), ExtResource("crimson_band"), ExtResource("death_bloom"), ExtResource("shadow_renment"), ExtResource("skull_cracker"), ExtResource("momentum_strike"), ExtResource("fortune_leaf"), ExtResource("hawk_eyes"), ExtResource("pirates_greed"), ExtResource("lava_shield"), ExtResource("berserker"), ExtResource("flawless_prowess"), ExtResource("midas_hand"), ExtResource("sea_phantom")])
+definitions = Array[ExtResource("21_upw5f")]([ExtResource("charm_arrow"), ExtResource("charm_crescent"), ExtResource("charm_tide"), ExtResource("charm_gale"), ExtResource("charm_turtle"), ExtResource("charm_endurance"), ExtResource("charm_life_steal"), ExtResource("charm_double_strike"), ExtResource("charm_backstabber"), ExtResource("charm_shadow_lunge"), ExtResource("charm_buckshot"), ExtResource("charm_chaos_collector"), ExtResource("charm_anchor"), ExtResource("charm_whirlpool"), ExtResource("charm_salute"), ExtResource("glacial_spikes"), ExtResource("kraken_march"), ExtResource("meteor_strike"), ExtResource("devil_contract"), ExtResource("crimson_band"), ExtResource("death_bloom"), ExtResource("shadow_renment"), ExtResource("skull_cracker"), ExtResource("momentum_strike"), ExtResource("fortune_leaf"), ExtResource("hawk_eyes"), ExtResource("pirates_greed"), ExtResource("lava_shield"), ExtResource("berserker"), ExtResource("flawless_prowess"), ExtResource("midas_hand"), ExtResource("sea_phantom"), ExtResource("echo_step")])
 
 [node name="ChaosComponent" type="Node" parent="." unique_id=2085136369]
 script = ExtResource("21_chaos")
