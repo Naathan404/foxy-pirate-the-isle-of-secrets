@@ -22,6 +22,8 @@ const INVENTORY_ACTION := &"inventory"
 ## Companion pages open when their story flag is set, not through combat.
 const COMPANION_NOTES: Array[MonsterNote] = [
 	preload("res://data/notes/pico_captain_log.tres"),
+	preload("res://data/notes/pico_final_days.tres"),
+	preload("res://data/notes/pico_undated_pages.tres"),
 	preload("res://data/notes/silas_old_ledger.tres"),
 	preload("res://data/notes/tortuga_forge_journal.tres"),
 	preload("res://data/notes/madame_croak_formulas.tres"),
