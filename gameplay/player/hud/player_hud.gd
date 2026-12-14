@@ -56,6 +56,9 @@ func _ready() -> void:
 	chaos_indicator.bind_components(chaos, weapon_controller, _player)
 	chaos_ready_aura.bind_components(chaos, chaos_ready_prompt, _player)
 	chaos_ready_prompt.bind_components(chaos, weapon_controller, _player)
+	var shortage_callout := StaminaShortageCallout.new()
+	chaos_ready_aura.get_parent().add_child(shortage_callout)
+	shortage_callout.bind_components(stamina, _player)
 	magazine_display.setup(weapon_controller, ammo, _player)
 	# Player khởi tạo chỉ số sau khi các node con ready, nên sync ở cuối frame.
 	_sync_stats.call_deferred()

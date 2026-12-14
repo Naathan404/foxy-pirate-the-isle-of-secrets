@@ -2,6 +2,8 @@ class_name StaminaComponent
 extends Node
 
 signal stamina_changed(current_sp: float, max_sp: float)
+## A press was refused because there is not enough SP; presentation listens to this.
+signal shortage
 
 var current_sp: float:
 	get:
@@ -84,6 +86,11 @@ func _refresh_max_sp() -> void:
 # check có thể tiêu thụ sp không
 func can_consume(cost_sp: float) -> bool:
 	return _configured and cost_sp >= 0.0 and _current_sp >= cost_sp * _consumption_multiplier
+
+
+## Called where a press is refused; `can_consume` alone stays a silent query.
+func report_shortage() -> void:
+	shortage.emit()
 
 
 # tiêu thụ sp

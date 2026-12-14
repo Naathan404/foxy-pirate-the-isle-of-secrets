@@ -24,6 +24,9 @@ func _run() -> void:
 	var skeleton := SKELETON.instantiate() as CoralSkeleton
 	skeleton.initial_facing = EnemyBase.InitialFacing.LEFT
 	skeleton.sleep_delay = 0.7
+	# The waits below assume this attack timing, whatever the scene is tuned to.
+	skeleton.fire_delay = 0.4
+	skeleton.shoot_recovery_time = 0.24
 	arena.add_child(skeleton)
 	var player := CharacterBody3D.new()
 	player.add_to_group("player")

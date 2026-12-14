@@ -30,12 +30,12 @@ func get_activation_cost(_context: CharmActivationContext) -> float:
 
 func activate(context: CharmActivationContext) -> bool:
 	var stamina := actor.get("stamina") as StaminaComponent
-	if (
-		_charging
-		or not is_instance_valid(stamina)
-		or stamina.get_current_sp() <= 0.0
-		or not _begin_cast_lock()
-	):
+	if _charging or not is_instance_valid(stamina):
+		return false
+	if stamina.get_current_sp() <= 0.0:
+		stamina.report_shortage()
+		return false
+	if not _begin_cast_lock():
 		return false
 	_charging = true
 	_charge_seconds = 0.0

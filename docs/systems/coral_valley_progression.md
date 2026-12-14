@@ -118,8 +118,7 @@ Pico giúp đỡ nhưng còn né tránh vì sợ bị bỏ lại. Mốc thú nh�
 các vùng tiếp theo, chưa được nối trong tiến trình Coral hiện tại.
 
 `gameplay/npcs/pico/pico_coral_encounter.gd` là luồng đang được nối vào GameManager.
-Các cảnh thuần trò chuyện cho Foxy đi lại khi bật **Allow Movement**, Pico bay theo.
-P09 và P10 có tùy chọn giữ phòng tới hết thoại, độc lập với quyền đi lại.
+Mọi cảnh khóa di chuyển của Foxy tới hết thoại. P09 và P10 có tùy chọn giữ phòng tới hết thoại.
 
 | Cảnh | Bắt đầu khi | Vị trí |
 | --- | --- | --- |

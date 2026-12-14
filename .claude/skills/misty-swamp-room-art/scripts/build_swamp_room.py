@@ -76,6 +76,7 @@ PALETTE = {
 	"water_rim": "#86ACA0", "water_sheen": "#5C8884", "algae": "#47664A",
 	"ink": "#1B221E", "tuft_dark": "#2D4036", "tuft_light": "#6E8666",
 	"pebble": "#8A9488", "leaf": "#6C6A48", "twig": "#453E30",
+	"paving": "#7A7B68", "paving_dark": "#5E6152",
 }
 # Pond outlines are lobed inside their fitted ellipse: radius varies between this and 1.0.
 POND_LOBE_MIN = 0.66
@@ -109,13 +110,39 @@ RESOURCES = {
 	"fireflies": "res://world/biomes/misty_swamp/effects/firefly_swarm.tscn",
 	"glow_mushrooms": OBJECTS + "swamp_glow_mushrooms.tscn",
 }
+# Forgotten-city props (world/biomes/misty_swamp/objects/city, painted by paint_city_props.py).
+# name: (footprint radius m (SIZE_BOOST included), tall (hides Foxy below the path), stone (paved floor under it)).
+CITY_PROPS = {
+	"wall_a": (2.29, True, True), "wall_b": (2.16, True, True), "wall_low": (1.76, False, True),
+	"column": (1.08, True, True), "column_short": (1.08, False, True),
+	"column_fallen": (2.70, False, True), "doorway": (1.89, True, True), "well": (1.76, False, True),
+	"stele": (0.94, True, True), "stilt_house": (2.70, True, False), "fence": (2.16, False, False),
+	"herb_bed": (1.89, False, False), "crates": (2.16, False, False), "tent": (2.29, False, False),
+	"workbench": (2.03, False, False), "cradle": (1.49, False, False), "sickbed": (2.03, False, False),
+	"lamp_post": (0.81, True, False), "temple_arch": (3.78, True, True), "rubble": (1.08, False, True),
+	"bookshelf": (1.49, True, False), "cauldron": (1.62, False, True), "luggage": (1.76, False, False),
+	"toys": (1.62, False, False), "cart": (2.16, False, False), "laundry": (2.03, True, False),
+	"altar": (2.03, False, True), "root_wall": (2.03, True, True),
+}
+# Pieces with a second look (`_b`: another seed, mirrored); half of them use it.
+CITY_VARIANTS = {"wall_a", "wall_low", "stilt_house", "fence", "herb_bed", "crates", "tent",
+	"workbench", "column", "stele", "luggage", "root_wall"}
+for _name in CITY_PROPS:
+	RESOURCES["city_" + _name] = f"{OBJECTS}city/misty_city_{_name}.tscn"
+	if _name in CITY_VARIANTS:
+		RESOURCES[f"city_{_name}_b"] = f"{OBJECTS}city/misty_city_{_name}_b.tscn"
 PREVIEW_DIR = Path("output/misty_swamp_room_art")
 GENERATED_GROUPS = ["Forest", "Backdrop", "WaterPlants", "SwampProps", "Fireflies",
-	"MistyRoomLook", "SwampFog", "Accents"]
+	"MistyRoomLook", "SwampFog", "Accents", "Ruins", "DeepWater"]
 RESOURCES["look_script"] = "res://world/biomes/misty_swamp/effects/misty_room_look.gd"
 RESOURCES["swamp_shore"] = ""  # set per room in main()
 RESOURCES["ambient_fog"] = "res://world/gimmick/fog/ambient_fog_cloud.tscn"
-RESOURCE_TYPES = {"look_script": "Script", "swamp_shore": "Texture2D"}
+RESOURCES["deep_water"] = f"{OBJECTS}deep_water_barrier.tscn"
+RESOURCES["deep_water_post"] = f"{OBJECTS}deep_water_post_shape.tres"
+RESOURCE_TYPES = {"look_script": "Script", "swamp_shore": "Texture2D", "deep_water_post": "Shape3D"}
+# Deep-water barrier posts along cut banks: radius and how far into the water their centre sits.
+DEEP_POST_RADIUS = 0.45
+DEEP_POST_SPACING = 0.55
 THEMES = json.loads((Path(__file__).parent / "themes.json").read_text(encoding="utf-8"))
 GROUND_TEMPLATE = Path("world/biomes/misty_swamp/ground/misty_swamp_room_00_ground.tres")
 # Leaf/mat/flower rectangles in the 512 px water-plant atlases.
@@ -160,6 +187,15 @@ def prepare(layout):
 		SPRITE_CENTER_X + half_x + 11, SPRITE_CENTER_Z + half_z + 11])
 	layout.setdefault("path_half_width", 1.4)
 	layout.setdefault("footprint", "assets/sprites/biomes/coral_valley/coral_valley_ground.png")
+	if layout.get("cuts"):
+		layout.setdefault("out_footprint", layout["out_ground"].replace("_ground.png", "_footprint.png"))
+	# Islets hold puzzle content (hole, pillar, chest): no tree, pond or ruin on them.
+	for ix, iz, irx, irz in layout.get("islets", []):
+		layout.setdefault("keep_clear", []).append([ix, iz, max(irx, irz) + 0.5])
+	for bx, bz, yaw, length, width in layout.get("bridges", []):
+		a = math.radians(yaw)
+		for t in np.linspace(-length / 2 - 1.5, length / 2 + 1.5, 6):
+			layout.setdefault("keep_clear", []).append([bx + math.sin(a) * t, bz + math.cos(a) * t, width / 2 + 0.6])
 	if "probe" in layout:
 		probe = json.loads(Path(layout["probe"]).read_text(encoding="utf-8"))
 		measured = probe["mapping"]
@@ -169,7 +205,7 @@ def prepare(layout):
 		keep = layout.setdefault("keep_clear", [])
 		for item in probe["keep"]:
 			where = item["path"]
-			if "@" in where or where.startswith(("LootTrailPool", "GoldPickupPool")):
+			if "@" in where or where.startswith(("LootTrailPool", "GoldPickupPool", "Ruins", "DeepWater")):
 				continue
 			# `pond_items`: content the layout wants standing in a pond (a gale bulb in
 			# shallow water), so ponds may cover it; trees still avoid it via `keep_clear`.
@@ -181,6 +217,8 @@ def prepare(layout):
 				"RoomEnemies") else 2.8 if where.startswith("RaidGate") else 2.5 if (
 				"Pillar" in where) else 1.8
 			keep.append([item["xz"][0], item["xz"][1], radius])
+			if where.startswith("RoomEnemies"):
+				layout.setdefault("enemy_points", []).append(item["xz"])
 		layout["mud"] = [[x, z, r] for x, z, r, _ in probe["mud_circles_x_z_r"]]
 		layout["open_exits"] = [e["position"] for e in probe["exits"]
 			if e["visible"] and e["destination"]]
@@ -254,6 +292,92 @@ def distance_to_points(world_x, world_z, points, chunk=24):
 	return np.sqrt(best).reshape(world_x.shape)
 
 
+def _segment_distance(gx, gz, a, b):
+	(ax, az), (bx, bz) = a, b
+	dx, dz = bx - ax, bz - az
+	t = np.clip(((gx - ax) * dx + (gz - az) * dz) / max(dx * dx + dz * dz, 1e-6), 0.0, 1.0)
+	return np.sqrt((gx - ax - t * dx) ** 2 + (gz - az - t * dz) ** 2)
+
+
+def cut_mask(layout):
+	"""Deep swamp water cut out of the island: `cuts` are channels (`line` + `width`) and bays
+	(`ellipse` [x, z, rx, rz]); `islets` [x, z, rx, rz] give land back inside a cut. Banks wobble.
+	The base floor collision stays, so build_deep_water() walls the banks."""
+	cuts = layout.get("cuts", [])
+	if not cuts:
+		return None
+	rng = np.random.default_rng(layout["seed"] + 303)
+	gx, gz = world_grid(TEXTURE_PIXELS)
+	wobble = (fbm(TEXTURE_PIXELS, 6, 3, rng) - 0.5) * 2.0
+	cut = np.zeros(gx.shape, dtype=bool)
+	for item in cuts:
+		amount = item.get("wobble", 0.7)
+		if "line" in item:
+			pts = item["line"]
+			dist = np.full(gx.shape, np.inf, dtype=np.float32)
+			for a, b in zip(pts, pts[1:]):
+				np.minimum(dist, _segment_distance(gx, gz, a, b), out=dist)
+			cut |= dist < item["width"] / 2 + wobble * amount
+		elif "polygon" in item:
+			# Free-form bite (concave is fine) for room silhouettes: L shapes, bays, peninsulas.
+			pts = item["polygon"]
+			inside = np.zeros(gx.shape, dtype=bool)
+			dist = np.full(gx.shape, np.inf, dtype=np.float32)
+			for a, b in zip(pts, pts[1:] + pts[:1]):
+				(ax, az), (bx, bz) = a, b
+				crosses = (az > gz) != (bz > gz)
+				x_at = ax + (gz - az) * (bx - ax) / ((bz - az) or 1e-6)
+				inside ^= crosses & (gx < x_at)
+				np.minimum(dist, _segment_distance(gx, gz, a, b), out=dist)
+			signed = np.where(inside, dist, -dist)
+			cut |= signed > -wobble * amount
+		elif "ellipse" in item:
+			cx, cz, rx, rz = item["ellipse"]
+			r = np.sqrt(((gx - cx) / rx) ** 2 + ((gz - cz) / rz) ** 2)
+			cut |= r < 1.0 + wobble * amount / max(rx, rz)
+	for cx, cz, rx, rz in layout.get("islets", []):
+		r = np.sqrt(((gx - cx) / rx) ** 2 + ((gz - cz) / rz) ** 2)
+		cut &= ~(r < 1.0 + wobble * 0.4 / max(rx, rz))
+	return cut
+
+
+def in_bridge(layout, x, z, grow=0.0):
+	for bx, bz, yaw, length, width in layout.get("bridges", []):
+		a = math.radians(yaw)
+		ux, uz = math.sin(a), math.cos(a)
+		dx, dz = x - bx, z - bz
+		if abs(dx * ux + dz * uz) <= length / 2 + grow and abs(dx * uz - dz * ux) <= width / 2 + grow:
+			return True
+	return False
+
+
+def deep_water_posts(room):
+	"""Barrier posts just inside the water along every cut bank, spaced so Foxy and enemies
+	cannot slip between them. Bridges leave a gap; their own blocker closes it until raised."""
+	if room.cut is None:
+		return []
+	water = room.base_island & ~room.island
+	land = room.island
+	near_land = (np.roll(land, 1, 0) | np.roll(land, -1, 0) | np.roll(land, 1, 1) | np.roll(land, -1, 1))
+	py, px = np.nonzero(water & near_land)
+	xs = (px + 0.5 - TEXTURE_PIXELS / 2) * METRES_PER_PIXEL_X + SPRITE_CENTER_X
+	zs = (py + 0.5 - TEXTURE_PIXELS / 2) * METRES_PER_PIXEL_Z + SPRITE_CENTER_Z
+	taken, posts = set(), []
+	for x, z in zip(xs, zs):
+		cell = (int(math.floor(x / DEEP_POST_SPACING)), int(math.floor(z / DEEP_POST_SPACING)))
+		if cell in taken:
+			continue
+		taken.add(cell)
+		gx = room.sample(room.inside_m, x + 0.3, z) - room.sample(room.inside_m, x - 0.3, z)
+		gz = room.sample(room.inside_m, x, z + 0.3) - room.sample(room.inside_m, x, z - 0.3)
+		norm = math.hypot(gx, gz) or 1.0
+		px_, pz_ = x - gx / norm * DEEP_POST_RADIUS * 0.9, z - gz / norm * DEEP_POST_RADIUS * 0.9
+		if in_bridge(room.layout, px_, pz_, 0.2):
+			continue
+		posts.append((float(px_), float(pz_)))
+	return posts
+
+
 class Room:
 	"""Distance fields and masks of one room, in world metres."""
 
@@ -262,6 +386,10 @@ class Room:
 		self.rng = rng
 		alpha = np.asarray(Image.open(layout["footprint"]).split()[-1], dtype=np.float32) / 255.0
 		self.island = alpha > 0.5
+		self.base_island = self.island.copy()
+		self.cut = cut_mask(layout)
+		if self.cut is not None:
+			self.island &= ~self.cut
 		edge = self.island & ~(
 			np.roll(self.island, 1, 0) & np.roll(self.island, -1, 0)
 			& np.roll(self.island, 1, 1) & np.roll(self.island, -1, 1))
@@ -304,6 +432,17 @@ class Room:
 			entry = point.copy()
 			while self.sample(self.inside_m, entry[0], entry[1]) < 2.0:
 				entry = entry + direction * 0.25
+			via = layout.get("trail_via", {}).get(str(len(layout["exits"])))
+			if via:
+				# Winding trail round cut water: Catmull-Rom through the waypoints, as Béziers.
+				chain = [point] + [np.array(v, dtype=np.float32) for v in via] + [hub]
+				for i in range(len(chain) - 1):
+					p0, p1, p2 = chain[max(i - 1, 0)], chain[i], chain[i + 1]
+					p3 = chain[min(i + 2, len(chain) - 1)]
+					layout["paths"].append([p1.tolist(), (p1 + (p2 - p0) / 6).tolist(),
+						(p2 - (p3 - p1) / 6).tolist(), p2.tolist()])
+				layout["exits"].append(entry.tolist())
+				continue
 			normal = np.array([-direction[1], direction[0]], dtype=np.float32)
 			length = float(np.linalg.norm(hub - point))
 			bend = float(rng.uniform(-0.07, 0.07)) * length
@@ -471,9 +610,96 @@ def mud_depth(layout, x, z):
 		default=99.0)
 
 
+def near_ruin(layout, x, z, extra):
+	return any((x - rx) ** 2 + (z - rz) ** 2 < (CITY_PROPS[kind][0] * scale + extra) ** 2
+		for kind, rx, rz, scale, _ in layout.get("ruins", []))
+
+
+def place_ruins(room):
+	"""Scatter breakable forgotten-city props over dry land: `city.fixed` first (the room's
+	landmark), then `city.count` picks from the weighted `city.kinds`. Each one stands whole on
+	land, clear of trails, exits, content, ponds and mud; tall ones keep off the strip just south
+	of a trail, where they would hide Foxy from the camera."""
+	layout = room.layout
+	config = layout.get("city")
+	layout["ruins"] = []
+	if not config:
+		return
+	rng = np.random.default_rng(layout["seed"] + 101)
+	bounds = layout["scatter_bounds"]
+	half = layout["path_half_width"]
+
+	def blocked(kind, x, z, scale):
+		"""Why (kind, x, z) cannot take this prop, or "" when it can."""
+		radius, tall, _ = CITY_PROPS[kind]
+		radius *= scale
+		# `water_kinds` (stilt houses, fences in flooded rooms) may stand deep in a pond.
+		wet = kind in config.get("water_kinds", []) and room.in_pond(x, z)
+		if wet and room.pond_m(x, z) < 1.0:
+			return "on a pond bank"
+		if room.sample(room.inside_m, x, z) < radius + 1.6:
+			return "too close to the island edge"
+		if room.sample(room.path_m, x, z) < half + radius + 0.9:
+			return "on a trail"
+		if tall and room.south_of_path(x, z) and room.sample(room.path_m, x, z) < 7.0:
+			return "tall, just south of a trail"
+		if room.sample(room.clearing_m, x, z) < radius * 0.6 + 0.8:
+			return "in a clearing"
+		if near_exit(layout, x, z, 7.0) or near_keep_clear(layout, x, z, radius + 0.8):
+			return "near an exit or room content"
+		# pond_m saturates about 3 m from a bank, so cap the margin there.
+		if mud_depth(layout, x, z) < radius + 0.8 or (
+				not wet and room.pond_m(x, z) > -min(radius * 0.7 + 0.8, 3.0)):
+			return "near mud or a pond"
+		if near_ruin(layout, x, z, radius + config.get("spacing", 1.4)):
+			return "near another prop"
+		# Fight space: Foxy needs room to dodge around every enemy's starting spot.
+		if any(math.hypot(x - ex, z - ez) < radius + config.get("fight_clearance", 4.5)
+				for ex, ez in layout.get("enemy_points", [])):
+			return "in an enemy's fight space"
+		return ""
+
+	def ok(kind, x, z, scale):
+		return not blocked(kind, x, z, scale)
+
+	def look(kind):
+		return kind + "_b" if kind in CITY_VARIANTS and rng.random() < 0.5 else kind
+
+	for kind, x, z, *rest in config.get("fixed", []):
+		scale = rest[0] if rest else 1.0
+		if ok(kind, x, z, scale):
+			layout["ruins"].append((kind, float(x), float(z), scale, look(kind)))
+			continue
+		# A landmark the room needs: take the nearest free spot within 5 m instead of dropping it.
+		reason = blocked(kind, x, z, scale)
+		spot = next(((x + r * math.cos(a), z + r * math.sin(a)) for r in np.arange(0.5, 5.01, 0.5)
+			for a in np.linspace(0, 2 * math.pi, 16, endpoint=False)
+			if ok(kind, x + r * math.cos(a), z + r * math.sin(a), scale)), None)
+		if spot is None:
+			print(f"city {kind} at ({x}, {z}) skipped: {reason}")
+			continue
+		print(f"city {kind} at ({x}, {z}) moved to ({spot[0]:.1f}, {spot[1]:.1f}): {reason}")
+		layout["ruins"].append((kind, float(spot[0]), float(spot[1]), scale, look(kind)))
+	kinds, weights = zip(*config.get("kinds", {}).items()) if config.get("kinds") else ((), ())
+	picks = [str(k) for k in rng.choice(kinds, size=config.get("count", 0),
+		p=np.array(weights) / sum(weights))] if kinds else []
+	# Biggest first, each with its own attempts, so houses and walls still find a spot.
+	for kind in sorted(picks, key=lambda k: -CITY_PROPS[k][0]):
+		for _ in range(3000):
+			scale = float(rng.uniform(0.9, 1.1))
+			x = float(rng.uniform(bounds[0], bounds[2]))
+			z = float(rng.uniform(bounds[1], bounds[3]))
+			if ok(kind, x, z, scale):
+				layout["ruins"].append((kind, x, z, scale, look(kind)))
+				break
+		else:
+			print(f"city {kind}: no room left")
+
+
 def place_scenery(room):
 	layout, rng = room.layout, room.rng
 	forest_cfg = layout["forest"]
+	place_ruins(room)
 
 	def forest_ok(x, z):
 		# The whole root spread must stand on land, away from the island edge.
@@ -488,6 +714,8 @@ def place_scenery(room):
 		if room.sample(room.clearing_m, x, z) < forest_cfg["clearing_clearance"]:
 			return False
 		if near_exit(layout, x, z, 6.5) or near_keep_clear(layout, x, z, forest_cfg.get("keep_clear_clearance", 3.5)):
+			return False
+		if near_ruin(layout, x, z, forest_cfg.get("ruin_clearance", 1.4)):
 			return False
 		# A few trees stand deep in mud (their base blends into it); none on the mud's edge.
 		depth = mud_depth(layout, x, z)
@@ -583,7 +811,7 @@ def place_scenery(room):
 	def reeds_ok(x, z):
 		if room.sample(room.path_m, x, z) < 3.0 or near_exit(layout, x, z, 6.0):
 			return False
-		if near_keep_clear(layout, x, z, 1.5) or near_mud(layout, x, z, 0.5):
+		if near_keep_clear(layout, x, z, 1.5) or near_mud(layout, x, z, 0.5) or near_ruin(layout, x, z, 0.6):
 			return False
 		# Either standing in shallow pond water, or on land at a bank or the island shore,
 		# never straddling the waterline. All of them stay reachable: Foxy can cut them.
@@ -611,7 +839,8 @@ def place_scenery(room):
 	accents = place_accents(room, extra, occupied)
 	place_lotus(room, extra, water, plant_ok, plant_radius)
 	return {"forest": forest, "backdrop": backdrop, "water": water, "reeds": reeds,
-		"stumps": stumps, "accents": accents}
+		"stumps": stumps, "accents": accents, "ruins": layout["ruins"],
+		"wet_ruins": {index for index, (_, x, z, *_) in enumerate(layout["ruins"]) if room.in_pond(x, z)}}
 
 
 def place_accents(room, rng, occupied):
@@ -630,6 +859,8 @@ def place_accents(room, rng, occupied):
 		if room.sample(room.clearing_m, x, z) < 1.6 or room.pond_m(x, z) > -0.7:
 			continue
 		if near_exit(layout, x, z, 4.5) or near_keep_clear(layout, x, z, 1.2) or near_mud(layout, x, z, 0.8):
+			continue
+		if near_ruin(layout, x, z, 0.8):
 			continue
 		if any(math.hypot(x - ox, z - oz) < 1.3 for ox, oz, _ in occupied):
 			continue
@@ -693,6 +924,10 @@ def paint_ground(room, scenery):
 		reach = 1.6 + 0.7 * scale
 		np.maximum(under, np.clip(1.0 - np.sqrt((world_x - x) ** 2 + (world_z - z) ** 2) / reach,
 			0, 1), out=under)
+	for kind, x, z, scale, _ in scenery.get("ruins", []):
+		reach = CITY_PROPS[kind][0] * scale + 1.0
+		np.maximum(under, np.clip(1.0 - np.sqrt((world_x - x) ** 2 + (world_z - z) ** 2) / reach,
+			0, 1) * 0.6, out=under)
 	under = (np.clip(upsample(under, size), 0, 1) * 0.55)[..., None]
 	image = image * (1 - under) + color("moss_dark") * under
 
@@ -769,13 +1004,77 @@ def paint_ground(room, scenery):
 
 	base = Image.fromarray((np.clip(image, 0, 1) * 255).astype(np.uint8), mode="RGB")
 	land = (sd < -6 * SUPERSAMPLE) & (inside > 0.8)
-	return draw_details(base, land, path, rng)
+	return draw_details(base, land, path, rng, room)
 
 
-def draw_details(base, land, path, rng):
+def draw_paving(room, land, rng, layer):
+	"""Flat traces of the forgotten city painted into the ground: worn flagstone floors under
+	stone ruins and broken paving along the trails. Stones thin out and go missing towards the
+	edges, with moss in the joints, so it reads as old street, not a fresh floor."""
+	config = room.layout.get("city")
+	if not config:
+		return
+	size = land.shape[0]
+	draw = ImageDraw.Draw(layer)
+	ink = rgba("ink", 200)
+	stone = [rgba("paving", 235), rgba("paving_dark", 235), rgba("pebble", 225)]
+	cell_x = 0.5 / METRES_PER_PIXEL_X * SUPERSAMPLE
+	cell_z = 0.4 / METRES_PER_PIXEL_Z * SUPERSAMPLE
+
+	def to_px(x, z):
+		return ((x - SPRITE_CENTER_X) / METRES_PER_PIXEL_X + TEXTURE_PIXELS / 2) * SUPERSAMPLE, (
+			(z - SPRITE_CENTER_Z) / METRES_PER_PIXEL_Z + TEXTURE_PIXELS / 2) * SUPERSAMPLE
+
+	def flagstone(cx, cy, fill_chance):
+		ix, iy = int(cx), int(cy)
+		if not (0 <= ix < size and 0 <= iy < size) or not land[iy, ix] or rng.random() > fill_chance:
+			return
+		w, h = cell_x * rng.uniform(0.38, 0.47), cell_z * rng.uniform(0.36, 0.46)
+		points = [(cx - w + rng.normal(0, w * 0.08), cy - h + rng.normal(0, h * 0.1)),
+			(cx + w + rng.normal(0, w * 0.08), cy - h + rng.normal(0, h * 0.1)),
+			(cx + w + rng.normal(0, w * 0.08), cy + h + rng.normal(0, h * 0.1)),
+			(cx - w + rng.normal(0, w * 0.08), cy + h + rng.normal(0, h * 0.1))]
+		draw.polygon(points, fill=stone[int(rng.integers(len(stone)))], outline=ink, width=SUPERSAMPLE)
+		if rng.random() < 0.18:
+			draw.line([points[0], points[2]], fill=ink, width=SUPERSAMPLE)
+
+	floors = [(x, z, CITY_PROPS[kind][0] * scale) for kind, x, z, scale, _ in room.layout["ruins"]
+		if CITY_PROPS[kind][2]]
+	floors += [tuple(p) for p in config.get("plazas", [])]
+	for x, z, radius in floors:
+		reach = radius + config.get("floor_margin", 1.4)
+		px, py = to_px(x, z)
+		rows = int(reach / 0.4) + 1
+		cols = int(reach / 0.5) + 1
+		for row in range(-rows, rows + 1):
+			shift = 0.5 * (row % 2)
+			for col in range(-cols, cols + 1):
+				dx, dz = (col + shift) * 0.5, row * 0.4
+				t = math.hypot(dx, dz) / reach
+				if t > 1.0:
+					continue
+				flagstone(px + (col + shift) * cell_x, py + row * cell_z, 0.85 - 0.75 * t ** 2)
+	share = config.get("street", 0.35)
+	if share > 0:
+		points = room.path_points[::3]
+		half = room.layout["path_half_width"]
+		for x, z in points:
+			if rng.random() > share or room.in_pond(x, z):
+				continue
+			for _ in range(int(rng.integers(4, 11))):
+				ox, oz = rng.uniform(-half, half, 2)
+				col, row = round((x + ox) / 0.5), round((z + oz) / 0.4)
+				gx, gz = col * 0.5 + 0.25 * (row % 2), row * 0.4
+				if math.hypot(gx - x, gz - z) <= half:
+					px, py = to_px(gx, gz)
+					flagstone(px, py, 0.8)
+
+
+def draw_details(base, land, path, rng, room):
 	size = base.size[0]
 	scale = SUPERSAMPLE
 	layer = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+	draw_paving(room, land, rng, layer)
 	draw = ImageDraw.Draw(layer)
 	ink = rgba("ink")
 
@@ -892,6 +1191,7 @@ def scene_nodes(layout, scenery):
 		("SwampProps", "Generated: reeds (walk-through, cut for Misty Swamp Weed) and rotten stumps (blocking)."),
 		("Fireflies", "Firefly swarms from the layout JSON; they scatter when Foxy comes close."),
 		("Accents", "Generated: glowing mushroom clusters (no collision)."),
+		("Ruins", "Generated: breakable forgotten-city props (stone and wood, scattered over dry land)."),
 	]:
 		lines += [f'[node name="{group}" type="Node3D" parent="."]', f'editor_description = "{note}"', ""]
 	for index, (x, z, variant, scale, contact) in enumerate(scenery["forest"], 1):
@@ -913,12 +1213,22 @@ def scene_nodes(layout, scenery):
 	for index, (x, z, scale) in enumerate(scenery["stumps"], 1):
 		node(f"Stump{index:02d}", "SwampProps", "stump", f"transform = {transform(x, SURFACE_Y, z, scale)}",
 			f"water_contact = {WATER_DRY}")
+	for index, (kind, x, z, scale, scene) in enumerate(scenery["ruins"], 1):
+		node(f"{kind.title().replace('_', '')}{index:02d}", "Ruins", f"city_{scene}",
+			f"transform = {transform(x, SURFACE_Y, z, scale)}",
+			f"water_contact = {WATER_WET if index - 1 in scenery['wet_ruins'] else WATER_DRY}")
 	row = ACCENT_COLOURS[layout["accents"]["colour"]][0]
 	for index, (x, z, shape, scale) in enumerate(scenery["accents"], 1):
 		node(f"Glow{index:02d}", "Accents", "glow_mushrooms",
 			f"transform = {transform(x, SURFACE_Y, z, scale)}",
 			"region_rect = Rect2(%d, %d, %d, %d)" % (shape * ACCENT_CELL, row * ACCENT_CELL,
 				ACCENT_CELL, ACCENT_CELL))
+	if scenery.get("deep_posts"):
+		lines += ['[node name="DeepWater" parent="." instance=ExtResource("deep_water")]',
+			'editor_description = "Generated: invisible posts along deep-water banks cut out of the island."', ""]
+		for index, (x, z) in enumerate(scenery["deep_posts"], 1):
+			lines += [f'[node name="Post{index:03d}" type="CollisionShape3D" parent="DeepWater"]',
+				f"transform = {transform(x, 1.5, z)}", 'shape = ExtResource("deep_water_post")', ""]
 	theme = THEMES[layout.get("theme", "dao_dam")]
 	for index, (x, z, *kind) in enumerate(layout["fireflies"], 1):
 		glow = theme.get("spore_glow", theme["glow"]) if kind else theme["glow"]
@@ -977,6 +1287,9 @@ def write_material(layout):
 	template = GROUND_TEMPLATE.read_text(encoding="utf-8")
 	template = re.sub(r'(\[ext_resource type="Texture2D" )path="[^"]*"( id="surface"\])',
 		lambda m: f'{m.group(1)}path="res://{layout["out_ground"]}"{m.group(2)}', template)
+	if layout.get("out_footprint"):
+		template = re.sub(r'(\[ext_resource type="Texture2D" )(?:uid="[^"]*" )?path="[^"]*"( id="footprint"\])',
+			lambda m: f'{m.group(1)}path="res://{layout["out_footprint"]}"{m.group(2)}', template)
 	Path(layout["material"]).write_text(template, encoding="utf-8", newline="\n")
 
 
@@ -1040,6 +1353,13 @@ def main(layout_path, preview):
 	rng = np.random.default_rng(layout["seed"])
 	room = Room(layout, rng)
 	scenery = place_scenery(room)
+	scenery["deep_posts"] = deep_water_posts(room)
+	if layout.get("out_footprint"):
+		mask = (room.island * 255).astype(np.uint8)
+		foot = Image.merge("RGBA", [Image.new("L", (TEXTURE_PIXELS, TEXTURE_PIXELS), 255)] * 3 + [Image.fromarray(mask)])
+		foot.save(layout["out_footprint"], optimize=True)
+		print(f"footprint {layout['out_footprint']} {Path(layout['out_footprint']).stat().st_size // 1024} KB, "
+			f"deep-water posts {len(scenery['deep_posts'])}")
 	ground = paint_ground(room, scenery)
 	out_ground = Path(layout["out_ground"])
 	out_ground.parent.mkdir(parents=True, exist_ok=True)
@@ -1058,6 +1378,8 @@ def main(layout_path, preview):
 		len(scenery["reeds"]), len(scenery["stumps"]), len(layout["fireflies"])))
 	print("shore_rect Vector4(%.5f, %.5f, %.5f, %.5f)" % shore_rect)
 	print(f"glow mushrooms {len(scenery['accents'])}")
+	if scenery["ruins"]:
+		print("city props %d: %s" % (len(scenery["ruins"]), ", ".join(k for k, *_ in scenery["ruins"])))
 	if preview:
 		overlay = ground.convert("RGB")
 		draw = ImageDraw.Draw(overlay)

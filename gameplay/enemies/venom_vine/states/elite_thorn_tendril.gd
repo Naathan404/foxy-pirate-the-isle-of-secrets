@@ -43,6 +43,7 @@ func _enter() -> void:
 	vine.play_directional_animation(&"thorn_charge", true)
 	vine.set_charge_glow(1.35, true)
 	vine.begin_elite_telegraph()
+	vine.telegraph_attack(vine.tendril_windup_seconds)
 	_phase = Phase.WINDUP
 	_phase_remaining_seconds = vine.tendril_windup_seconds
 	_aim_locked = false

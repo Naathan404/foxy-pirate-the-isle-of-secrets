@@ -60,6 +60,11 @@ func _process(delta: float) -> void:
 	_spark.scale = Vector3.ONE * size * (1.0 + wave * SPARK_FLICKER_AMOUNT)
 
 
+## The lobbed bomb marks its own landing spot.
+func shows_aim_lane() -> bool:
+	return false
+
+
 func get_bullet_count() -> int:
 	_shots_left_in_volley = super()
 	return _shots_left_in_volley

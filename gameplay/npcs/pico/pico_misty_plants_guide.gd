@@ -61,15 +61,14 @@ func _exit_tree() -> void:
 
 
 func _begin() -> void:
+	# The room can be left (and this guide freed) while either wait is still pending.
 	while _manager.state != _manager.State.PLAYING:
 		await _manager.state_changed
-		if player.dead:
+		if not _can_continue():
 			return
-	while not _is_near_plant():
+	while _can_continue() and not _is_near_plant():
 		await get_tree().physics_frame
-		if player.dead:
-			return
-	if player.dead or _manager.has_story_flag(COMPLETED):
+	if not _can_continue() or _manager.has_story_flag(COMPLETED):
 		return
 	_owns_control = true
 	player.hold_for_dialogue()
@@ -97,6 +96,10 @@ func _begin() -> void:
 	await _pico.depart_from(player.global_position, FLIGHT_SECONDS)
 	_pico.queue_free()
 	queue_free()
+
+
+func _can_continue() -> bool:
+	return is_inside_tree() and is_instance_valid(player) and not player.dead
 
 
 func _perch_position() -> Vector3:

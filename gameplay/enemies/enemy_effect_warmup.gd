@@ -243,6 +243,7 @@ static func _build(effect: Effect, holder: Node3D) -> Array[Node]:
 			nodes.append_array(_build_ribbons())
 			nodes.append_array(_copy_projectile_sprites())
 			nodes.append(_build_screen_effects())
+			nodes.append_array(EnemyTelegraph.build_warmup_visuals())
 		Effect.ELITE_FEEDBACK:
 			var feedback := EliteFeedback.new()
 			feedback.build_warmup_visuals()

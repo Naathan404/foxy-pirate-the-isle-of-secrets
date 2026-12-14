@@ -4,6 +4,7 @@ extends CanvasLayer
 
 signal shop_closed
 signal trade_completed
+signal offer_bought(offer_id: StringName)
 signal stock_reroll_requested
 
 enum Tab { BUY, SELL, BUYBACK, PARCELS }
@@ -512,17 +513,17 @@ func _show_buy_details(offer: MerchantOffer) -> void:
 	var unique_purchase := offer.is_unique_purchase()
 	_big_icon.texture = offer.get_icon()
 	_set_name(offer.get_display_name())
-	_type_banner.text = (tr("Weapon") if is_weapon else _item_category(offer.item))
+	var weapons := _player.weapon_controller if _player != null else null
+	_type_banner.text = SilasTradeText.offer_category(offer, weapons)
 	var owned := _owned_amount(offer)
-	if unique_purchase:
-		_owned_banner.text = (tr("Owned") if owned > 0 else tr("Not owned"))
-	else:
-		_owned_banner.text = tr("Have %d") % owned
-	if is_weapon:
-		_set_description(tr(offer.weapon.description))
-		_set_effect(SilasTradeText.offer_effect(offer, _player.weapon_controller))
-	else:
+	_owned_banner.text = SilasTradeText.owned_banner(offer, owned)
+	if offer.kind == MerchantOffer.Kind.ITEM:
 		_set_item_details(offer.item)
+	else:
+		_set_description(
+			tr(offer.weapon.description) if is_weapon else ITEM_TEXT.description(offer.item)
+		)
+		_set_effect(SilasTradeText.offer_effect(offer, weapons))
 
 	_quantity = offer.get_default_buy_quantity() if _quantity == 0 else _quantity
 	var maximum := MIN_TRADE_QUANTITY if unique_purchase else _max_buy_quantity(offer)
@@ -792,11 +793,9 @@ func _on_action_pressed() -> void:
 			quantity,
 			_player.charm_registry
 		)
-		if result == MerchantTransactionService.Result.SUCCESS and offer.offer_id == &"bow":
-			var progress := get_node_or_null("/root/SilasProgress") as SilasProgressStore
-			if progress != null:
-				progress.mark_bow_purchased()
 		_finish_trade(result, offer, true, quantity)
+		if result == MerchantTransactionService.Result.SUCCESS:
+			offer_bought.emit(offer.offer_id)
 		return
 	var entry := _find_sell_entry(_selected_item_id)
 	if entry == null or entry.offer == null:

@@ -17,6 +17,9 @@ const DIRECTION_SUFFIXES: Array[String] = ["_down", "_up", "_side", "_left", "_r
 ## Lets an AnimationPlayer clip that ended on its last key count as finished, not paused.
 const END_TOLERANCE_SECONDS := 0.001
 const DEATH_SHRINK_SCALE := 0.25
+## Lean into a run, at full speed, and how quickly the body reaches it.
+const RUN_LEAN_RADIANS := 0.07
+const RUN_LEAN_RESPONSE := 10.0
 ## Glow added over the artwork at the peak of an elite wind-up.
 const TELEGRAPH_COLOR := Color(1.0, 0.82, 0.45)
 ## Screen-sideways share of the facing needed to turn the artwork around.
@@ -66,6 +69,7 @@ var _squash: Vector3 = Vector3.ONE
 var _telegraph_strength: float = 0.0
 var _telegraph_scale: float = 1.0
 var _faces_screen_left: bool = false
+var _run_lean: float = 0.0
 
 
 func _ready() -> void:
@@ -78,7 +82,10 @@ func _process(delta: float) -> void:
 	super(delta)
 	if not is_instance_valid(_spine):
 		return
-	_spine.set("time_scale", 0.0 if _is_animation_frozen() else 1.0)
+	var frozen := _is_animation_frozen()
+	_spine.set("time_scale", 0.0 if frozen else 1.0)
+	if not frozen:
+		_update_run_lean(delta)
 	_face_camera()
 	_spine.get_skeleton().set_color(Color(_tint, _tint.a * _fade))
 
@@ -95,6 +102,16 @@ func get_tint() -> Color:
 func set_telegraph_pulse(strength: float, size_scale: float = 1.0) -> void:
 	_telegraph_strength = clampf(strength, 0.0, 1.0)
 	_telegraph_scale = size_scale
+
+
+func _apply_sprite_pose() -> void:
+	if not is_instance_valid(_spine):
+		super()
+
+
+func _apply_sprite_warning() -> void:
+	if not is_instance_valid(_spine):
+		super()
 
 
 ## Top of the current pose, from the skeleton bones (so it follows the lid popping open).
@@ -235,6 +252,9 @@ func _create_spine() -> bool:
 	_spine.set("update_mode", SPINE_UPDATE_PROCESS)
 	_spine.set("shadow_casting", SPINE_SHADOW_DOUBLE_SIDED)
 	_spine.position = Vector3.UP * lift_meters
+	# Its basis changes every drawn frame; interpolating it again would lag and stutter. It
+	# still follows the enemy's interpolated position.
+	_spine.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(_spine)
 	if _spine.get_skeleton() == null:
 		push_warning("EnemySpineVisual: could not load %s." % skeleton_data_path)
@@ -251,7 +271,12 @@ func _create_spine() -> bool:
 func _apply_flash(_sprite: Node) -> void:
 	var glow := TELEGRAPH_COLOR * _telegraph_strength
 	var flash := hit_flash_color * _flash_strength
-	var dark := Color(maxf(flash.r, glow.r), maxf(flash.g, glow.g), maxf(flash.b, glow.b))
+	var warning := _warning_color * _warning_strength
+	var dark := Color(
+		maxf(maxf(flash.r, glow.r), warning.r),
+		maxf(maxf(flash.g, glow.g), warning.g),
+		maxf(maxf(flash.b, glow.b), warning.b)
+	)
 	for slot in _spine.get_skeleton().get_slots():
 		var pose = slot.get_applied_pose()
 		pose.set_has_dark_color(true)
@@ -284,9 +309,23 @@ func _face_camera() -> void:
 		else global_basis.orthonormalized()
 	)
 	var world_scale := global_basis.get_scale() * _squash * _telegraph_scale
+	world_scale *= Vector3(_pose_size.x, _pose_size.y, _pose_size.x)
 	if _is_mirrored():
 		world_scale.x = -world_scale.x
-	_spine.global_basis = facing * Basis.from_scale(world_scale)
+	# Rolling about the view axis around the feet; the side flips the lean with the facing.
+	var side := clampf(_get_look_screen_x() * 2.0, -1.0, 1.0)
+	var roll := Basis(Vector3.BACK, _pose_lean * side + _run_lean)
+	_spine.global_basis = facing * roll * Basis.from_scale(world_scale)
+
+
+func _update_run_lean(delta: float) -> void:
+	var enemy := get_parent() as EnemyBase
+	var camera := get_viewport().get_camera_3d()
+	var target := 0.0
+	if enemy != null and not enemy.dead and enemy.data != null and camera != null:
+		var speed := enemy.velocity.dot(camera.global_basis.x)
+		target = -clampf(speed / maxf(0.1, enemy.data.move_speed), -1.0, 1.0) * RUN_LEAN_RADIANS
+	_run_lean = lerpf(_run_lean, target, 1.0 - exp(-RUN_LEAN_RESPONSE * delta))
 
 
 func _is_mirrored() -> bool:

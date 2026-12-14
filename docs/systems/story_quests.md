@@ -101,11 +101,22 @@ nhiều lời đồn mở cùng lúc vẫn lần lượt hiện đủ.
 
 ## Lời đồn từ NPC
 
-Sau khi đã thấy Cổng Ngọc Triều, mỗi lần đóng quầy Silas thay lời tạm biệt bằng một lời đồn chưa
-biết (`dialog/npcs/silas/rumors/rumor_<tên>.dtl`), thứ tự: courage, deep, wit, wreckwash, forge, bow, shotgun. `rumor_bow` chỉ tới rương `room_09`
-(blueprint Storm Bow), `rumor_shotgun` chỉ tới rương `room_12` (blueprint Shotgun); mở rương trước khi nghe
-thì lời đồn tự hoàn thành ("found") và Silas không kể nữa.
-Nghe xong mới đặt `rumor_heard_<tên>`. Code dùng chung cho NPC khác: `rumor_teller.gd`.
+Lời đồn có trong `dialog/npcs/silas/rumors/rumor_<tên>.dtl`, thứ tự: courage, deep, wit, wreckwash,
+forge (`RumorTeller.PEARL_NAMES`), rồi bow, shotgun (`BLUEPRINT_NAMES`). `rumor_bow` chỉ tới rương
+`room_09` (blueprint Storm Bow), `rumor_shotgun` chỉ tới rương `room_12` (blueprint Shotgun). Lời đồn
+đã lộ (nghe kể, tự đi gần, đã lấy được) không được kể lại. Chỉ kể khi `main_pearls` đang mở.
+
+- **Lời đồn đầu tiên miễn phí:** khi chưa có cờ `rumor_heard_*` nào, lần đóng quầy kế tiếp (không
+  phải lượt ghé đầu) Silas thay lời tạm biệt bằng lời đồn chưa biết đầu tiên trong cả danh sách, rồi
+  nói `rumor_price.dtl` (từ giờ phải trả tiền). Hết `rumor_price` mới đặt `rumor_heard_<tên>`.
+- **Các lời đồn sau phải mua:** quầy Silas có `sells_rumors = true` (`room_07`, `room_19`, `room_35`
+  ở Coral Valley; lều Hub thì không) luôn đặt món "Tin đồn" (`data/merchants/silas_rumor_offer.tres`,
+  `MerchantOffer.Kind.RUMOR`, 50 vàng) ở ô đầu, ngoài lượt hàng ngẫu nhiên. Chỉ bán lời đồn **ngọc**;
+  món ẩn khi chưa nghe lời đồn miễn phí hoặc không còn lời đồn ngọc chưa lộ. Thẻ hiện "Còn X tin"
+  (`rumors_left`). Mua thì shop đóng và lời tạm biệt là lời đồn đó; đóng quầy không mua chỉ có lời
+  tạm biệt thường.
+
+Code dùng chung cho NPC khác: `rumor_teller.gd` (`next_untold`, `untold`, `any_heard`).
 
 ## Thành phần
 

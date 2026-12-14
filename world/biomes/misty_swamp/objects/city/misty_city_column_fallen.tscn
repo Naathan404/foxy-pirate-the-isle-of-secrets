@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/objects/destructible_prop.tscn" id="1_base"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/city/misty_city_column_fallen.png" id="2_art"]
+[ext_resource type="Resource" path="res://data/items/materials/pebble.tres" id="3_loot"]
+
+[sub_resource type="BoxShape3D" id="HitShape"]
+size = Vector3(4.42, 1.49, 1.20)
+
+[sub_resource type="BoxShape3D" id="MoveShape"]
+size = Vector3(4.59, 1.2, 1.22)
+
+[node name="MistyCityColumnFallen" node_paths=PackedStringArray("visual_root", "fragment_source") instance=ExtResource("1_base")]
+editor_description = "Forgotten-city stone prop of the western Misty Swamp. Breakable; blocks movement. Art: paint_city_props.py."
+max_hp = 4.0
+sound_material = 3
+visual_root = NodePath("Visual/Sprite3D")
+swingable = true
+upright_depth = true
+wind_amplitude = 0.0
+wind_gust_strength = 0.0
+ground_shadow = true
+fragment_source = NodePath("Visual/Sprite3D")
+fragment_count = 10
+fragment_min_size = 0.12
+fragment_max_size = 0.3
+drop_item = ExtResource("3_loot")
+drop_chance = 0.25
+
+[node name="Sprite3D" type="Sprite3D" parent="Visual" index="0"]
+offset = Vector2(0, 36.0)
+pixel_size = 0.012375
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture = ExtResource("2_art")
+
+[node name="CollisionShape3D" parent="HurtBox" index="0"]
+position = Vector3(0, 0.74, 0)
+shape = SubResource("HitShape")
+
+[node name="CollisionShape3D" parent="MovementBody" index="0"]
+position = Vector3(0, 0.6, 0)
+shape = SubResource("MoveShape")
+disabled = false

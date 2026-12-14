@@ -191,7 +191,7 @@ Raid 28 nằm trên tuyến cuối; phòng 03 là điểm nghỉ và lưu trư�
 | 13 | Dốc Rễ Quanh Co | Gimmick | (2, 2) | Bắc: 37; Tây: 17 | Sương dày che khúc ngoặt và đường ra phía tây; lần theo rễ cây làm mốc, đối chiếu minimap để tìm đường đi tiếp. | 24 |
 | 14 | Khúc Quanh Đước Đen | Gimmick | (0, 4) | Tây: 44; Đông: 18 | Sương và bùn ở khúc ngoặt cuối; từ đoạn nối 44 đi đông tới Quiz 18. Đã đổi cửa bắc thành cửa tây. | 28 |
 | 15 | Cầu Rễ Đứt | Quiz | (6, 1) | Đông: 31; Nam: 08 | Đường nam ban đầu ẩn. Đòn của Foxy và đòn quái đều làm Trụ Duy Trì sáng trong 1,5 giây. Khi cả bốn trụ cùng sáng, Trụ Đồng Bộ mở đường tới Secret 08. | 06 |
-| 16 | Lối Bùn Đổi Nhịp | Quiz | (4, 3) | Nam: 12; Bắc: 35 | Thử thách chọn thời điểm và đường vượt bùn; nội dung cơ chế còn ở mức đề xuất. | 15 |
+| 16 | Lối Bùn Đổi Nhịp | Quiz | (4, 3) | Nam: 12; Bắc: 35 | Đề xuất cũ: thử thách vượt bùn. Bản dựng tạm 13/12/2026: phòng chia nước, hố chui và cầu nâng (mục "Phòng chia nước và hố chui"). | 15 |
 | 17 | Cầu Gỗ Lạc Hướng | Quiz | (1, 2) | Đông: 13; Nam: 02 | Quiz mở đường qua đầm tới checkpoint 02. | 25 |
 | 18 | Mê Lộ Rễ Cây | Quiz | (1, 4) | Tây: 14; Nam: 40 | Quiz cuối về tìm lối qua rễ và sương; lối tiếp tục nằm phía nam. | 29 |
 | 19 | Bãi Phục Kích | Mobs | (8, 1) | Nam: 30; Tây: 31 | Ba vũng bùn nhỏ, hai Bông Bật Gió và ba Túi Bào Tử Độc. Đội hình đặt tay: 2 Nấm và 2 Dây Leo; chém trụ giữa phòng để gọi thêm một đợt ngẫu nhiên. | 04 |
@@ -276,3 +276,61 @@ Kiểm tra ngày **2026-12-04** bằng Godot **4.7.2 Standard**, ghi theo **số
   bằng biến môi trường `APPDATA` và tham số `--log-file`.
 - Chưa kiểm tra trực quan trong renderer thật hoặc đi thử toàn bộ cửa V2;
   đối chiếu 92 chiều nối ở trên là kiểm tra file, không phải lượt chuyển phòng thực tế.
+
+## Nội dung tạm cho phòng trống (13/12/2026, chờ designer duyệt)
+
+Các phòng dưới đây chưa có gameplay. Theo yêu cầu "ưu tiên khám phá và giải đố hơn Raid", mỗi
+phòng được đặt nội dung bằng cơ chế sẵn có (`MistyRoomReward`, `misty_sustain_pillar`,
+`DenseFogZone`, `MudZone`, harvestable). Đây là bản dựng tạm để phòng nào cũng có việc làm; số
+lượng, vị trí và phần thưởng chờ designer chốt. Các phòng Raid 22, 23, 28 **chưa** có Raid nhiều
+đợt như bảng ở trên.
+
+| Phòng | Nội dung đã đặt |
+| --- | --- |
+| 02, 03 | Cây và đá thu hoạch |
+| 36 | Hai Trụ Duy Trì ở hai góc đối nhau, mỗi trụ sáng 7 giây: đánh một trụ rồi chạy qua phố đánh trụ kia trước khi trụ đầu tắt thì rương hiện |
+| 37 | Ba Trụ Dồn Lực quanh làng (15 sát thương trong 1 giây mỗi trụ) nối vào một Trụ Đồng Bộ cạnh giếng; đủ ba trụ thì rương hiện |
+| 10 | 2 Dây Leo + 1 Dây Leo tinh anh canh rương (20–30 vàng) |
+| 13 | Hai vùng sương dày, mỗi vùng giấu một Trụ Duy Trì (sáng 5 giây); cả hai cùng sáng thì rương hiện |
+| 14 | Một dải sương dày phía nam, bốn bãi bùn ở bốn góc; lối đông–tây giữa phòng vẫn khô |
+| 17 | 4 Trụ Duy Trì quanh tâm, mỗi trụ sáng 3,5 giây; cả bốn cùng sáng thì rương hiện |
+| 18 | 3 Trụ Duy Trì (3,5 giây), một trụ nằm trong sương dày phía đông |
+| 20 | 2 Nấm, 2 Dây Leo, 1 Nấm tinh anh; hạ hết thì rương hiện |
+| 22 | 3 Trụ Duy Trì (3 giây) quanh sân giữa thay cho Raid |
+| 23 | 2 Dây Leo + 1 Dây Leo tinh anh ở sân nam; rương (25–35 vàng) hiện trên đảo nhỏ giữa vịnh bắc. Muốn tới đảo phải phá đống thùng ở bờ tây để lộ hố chui (xem mục dưới) |
+| 28 | 2 Nấm + 2 Đom Đóm ở dải đất bắc; hạ hết thì rương hiện. Kênh nước sâu chia phòng làm hai (xem mục dưới) |
+| 39 | 2 Dây Leo + 1 Nấm; hạ hết thì rương hiện |
+| 40 | Trụ Đồng Bộ giữa sân đền cần cả hai việc: hai Trụ Duy Trì phía nam cùng sáng (3 giây mỗi trụ) và hai Trụ Dồn Lực ở chân vòm đền đã dồn đủ lực; xong thì rương 25–35 vàng hiện |
+| 44 | 2 Đom Đóm; hạ hết thì rương hiện |
+
+Trụ Duy Trì ở đây không cần cung: đòn nào của Foxy cũng làm trụ sáng.
+
+## Phòng chia nước và hố chui (13/12/2026, chờ designer duyệt)
+
+Một số phòng không còn giữ nguyên hình đảo của base scene: builder khoét **nước sâu** vào đảo
+(kênh, vịnh, hồ, đảo nhỏ), giống cách Coral Valley chia đảo. Nước sâu không bơi qua được: Foxy
+và quái đều dừng ở bờ (cọc vô hình ở lớp va chạm biên), còn tên, phép và đòn bắn vẫn bay qua.
+Có ba cách vượt nước:
+
+- **Hố chui** (`world/gimmick/misty_mechanisms/misty_burrow_hole.tscn`): đứng cạnh hố, bấm
+  Tương tác ("Chui vào"). Màn hình khép lại quanh Foxy rồi mở ra ở hố bên kia. Hố đi được hai
+  chiều, không giới hạn số lần, không mất máu. Hố có thể bị một vật phá được che (`cover`): vành
+  đất của hố vẫn ló ra quanh vật đó để gợi ý, phá vật đó thì mới chui được. Vật đã phá ở lần trước vẫn tính khi quay lại phòng.
+- **Cầu nâng** (`misty_raising_bridge.tscn`): cầu ván chìm dưới kênh, nổi lên khi Trụ Đồng Bộ
+  nối với nó hoàn tất, rồi giữ nguyên cho cả lượt chơi (cờ `open_flag`).
+- **Bắn qua nước:** trụ đặt ở bờ bên kia vẫn đánh được bằng đòn tầm xa.
+
+| Phòng | Dáng phòng | Giải đố |
+| --- | --- | --- |
+| 16 | Hai kênh chia ba dải đất, góc tây bắc và đông nam bị khoét | Vào từ nam, sang dải giữa và dải bắc bằng hai cặp hố (tây nam ↔ giữa tây, giữa đông ↔ bắc). Trụ Duy Trì 1 ở dải giữa, trụ 2 ở bờ nam; cả hai cùng sáng (4 giây mỗi trụ) thì Trụ Đồng Bộ nâng hai cầu và rương 15–25 vàng hiện. Trụ 2 chỉ với được bằng đòn tầm xa từ bờ dải giữa (cách khoảng 7 m). Không có đòn tầm xa vẫn đi hết phòng bằng hố; cầu và rương là phần thưởng thêm |
+| 23 | Vịnh bắc mở ra đầm, đảo nhỏ ở giữa | Phá đống thùng ở bờ tây để lộ hố; hố sang đảo, nơi rương hiện sau khi hạ ba Dây Leo |
+| 28 | Kênh chéo tách dải nam (cửa nam) khỏi dải bắc (cửa đông, quái); vịnh nhỏ ở bờ bắc | Từ nam sang bắc bằng hố phía tây. Hai Trụ Dồn Lực ở dải bắc nối Trụ Đồng Bộ nâng cầu, mở đường tắt về cửa nam |
+| 43 | Đất hình chữ L ôm một hồ lớn mở ra đầm, đảo nhỏ trong hồ | Hố ở bờ bắc sang đảo; đánh Trụ Duy Trì trên đảo thì rương 15–25 vàng hiện |
+
+**Room 16 đổi khỏi đề xuất cũ:** bảng V2 ghi "vượt bùn chọn thời điểm" (bùn và hai Bông Bật
+Gió, chưa chốt cơ chế). Bản dựng tạm thay bằng giải đố chia nước ở trên; `MudPatches` và
+`SpeedPlants` đã gỡ khỏi scene. Designer có thể trả lại bùn nếu muốn giữ đề xuất cũ.
+
+Các phòng chỉ đổi dáng, không thêm giải đố: 22 (mũi nam nhọn), 32 (vịnh đông bắc), 35 (lưỡi
+liềm, nửa đông là hồ), 36 (vịnh tây), 38 (đường chữ S giữa ba vịnh so le), 39 (ba vịnh bắc, đông
+bắc, tây nam), 41 (góc tây nam khoét), 44 (vịnh tây nam). Cửa, nội dung và vị trí quái giữ nguyên.
