@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("script")
 note_id = &"diary_flora"
-display_name = "Diary of Flora"
+display_name = "Queen Seraphina, the Venomous"
 layout = 1
 pickup_item = ExtResource("diary")
+story = "BOSS_NOTE_SERAPHINA_STORY"

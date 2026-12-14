@@ -8,10 +8,25 @@ extends SceneTree
 ## godot --headless --path . --script <this> -- res://world/biomes/misty_swamp/map/room_XX.tscn
 
 const TEXTURE_PIXELS := 1254.0
-const GENERATED := ["Forest", "Backdrop", "WaterPlants", "SwampProps", "Fireflies", "Accents"]
-const SKIPPED_ROOTS := ["Exits", "Environment", "General", "CameraBounds", "Foxy", "ShallowWater",
-	"RoomAtmosphere", "AmbientFog", "UI", "Camera", "MistyRoomLook", "SwampFog",
-	"LootTrailPool", "GoldPickupPool"]
+const GENERATED := [
+	"Forest", "Backdrop", "WaterPlants", "SwampProps", "Fireflies", "Accents", "Ruins", "DeepWater"
+]
+const SKIPPED_ROOTS := [
+	"Exits",
+	"Environment",
+	"General",
+	"CameraBounds",
+	"Foxy",
+	"ShallowWater",
+	"RoomAtmosphere",
+	"AmbientFog",
+	"UI",
+	"Camera",
+	"MistyRoomLook",
+	"SwampFog",
+	"LootTrailPool",
+	"GoldPickupPool"
+]
 
 
 func _initialize() -> void:
@@ -31,8 +46,8 @@ func _initialize() -> void:
 		"center_x": snappedf(sprite.global_position.x, 1e-6),
 		"center_z": snappedf(sprite.global_position.z, 1e-6),
 		"surface_y": snappedf(sprite.global_position.y, 1e-6),
-		"image_size_metres": [snappedf(size * basis.x.length(), 0.001),
-			snappedf(size * basis.y.length(), 0.001)],
+		"image_size_metres":
+		[snappedf(size * basis.x.length(), 0.001), snappedf(size * basis.y.length(), 0.001)],
 	}
 	var foxy := room.get_node_or_null("Foxy") as Node3D
 	if foxy:
@@ -51,8 +66,9 @@ func _initialize() -> void:
 		if boardwalk:
 			entry["boardwalk_world_y"] = snappedf(boardwalk.global_position.y, 1e-5)
 			entry["boardwalk_local_y"] = snappedf(boardwalk.position.y, 1e-6)
-			entry["boardwalk_local_xz"] = [snappedf(boardwalk.position.x, 1e-6),
-				snappedf(boardwalk.position.z, 1e-6)]
+			entry["boardwalk_local_xz"] = [
+				snappedf(boardwalk.position.x, 1e-6), snappedf(boardwalk.position.z, 1e-6)
+			]
 			entry["boardwalk_local_scale"] = snappedf(boardwalk.scale.x, 1e-6)
 		exits.append(entry)
 	await physics_frame
@@ -66,9 +82,14 @@ func _initialize() -> void:
 	for node in get_nodes_in_group(&"mud_zones"):
 		for circle: Vector4 in (node as MudZone).get_world_circles():
 			# Vector4: x, world z, radius, style.
-			mud.append([snappedf(circle.x, 0.01), snappedf(circle.y, 0.01),
-				snappedf(circle.z, 0.01),
-				str(node.name)])
+			mud.append(
+				[
+					snappedf(circle.x, 0.01),
+					snappedf(circle.y, 0.01),
+					snappedf(circle.z, 0.01),
+					str(node.name)
+				]
+			)
 	result["mud_circles_x_z_r"] = mud
 	var keep := []
 	for child in room.get_children():
@@ -92,8 +113,12 @@ func _collect(node: Node, out: Array) -> void:
 	if str(node.name).ends_with("Boundaries"):
 		return
 	if node.scene_file_path != "" and node is Node3D:
-		out.append({"path": str(node.get_path()).trim_prefix(str(current_scene.get_path()) + "/"),
-			"xz": _xz((node as Node3D).global_position)})
+		out.append(
+			{
+				"path": str(node.get_path()).trim_prefix(str(current_scene.get_path()) + "/"),
+				"xz": _xz((node as Node3D).global_position)
+			}
+		)
 		return
 	for child in node.get_children():
 		_collect(child, out)

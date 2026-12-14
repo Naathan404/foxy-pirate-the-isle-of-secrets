@@ -3,8 +3,6 @@ extends Control
 ## Small "new knowledge unlocked" card for Journey entries, in a screen corner. Several
 ## discoveries made together take turns. It only presents; NoteProgress owns what is unlocked.
 
-## Cards wait while any node is in this group.
-const HOLD_GROUP := &"journal_toast_hold"
 const TEXT := preload("res://ui/localization/game_text.gd")
 const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
@@ -24,6 +22,8 @@ const INVENTORY_ACTION := &"inventory"
 ## Companion pages open when their story flag is set, not through combat.
 const COMPANION_NOTES: Array[MonsterNote] = [
 	preload("res://data/notes/pico_captain_log.tres"),
+	preload("res://data/notes/pico_final_days.tres"),
+	preload("res://data/notes/pico_undated_pages.tres"),
 	preload("res://data/notes/silas_old_ledger.tres"),
 	preload("res://data/notes/tortuga_forge_journal.tres"),
 	preload("res://data/notes/madame_croak_formulas.tres"),
@@ -36,7 +36,7 @@ const ON_SCREEN_GROUP := &"journal_card_on_screen"
 const STACK_GAP_PIXELS := 12.0
 ## Long creature names shrink to fit instead of being cut off.
 const TITLE_FONT_SIZE := 23
-const TITLE_MIN_FONT_SIZE := 17
+const TITLE_MIN_FONT_SIZE := 16
 
 @export_group("Timing")
 @export_range(0.05, 1.0, 0.01, "suffix:s") var enter_seconds: float = 0.35
@@ -122,9 +122,6 @@ func _is_ordinary_play() -> bool:
 		return true
 	if manager.state != manager.State.PLAYING or get_tree().paused:
 		return false
-	# A lesson that asks for the same Inventory key would be contradicted by this card.
-	if get_tree().has_group(HOLD_GROUP):
-		return false
 	var player: Variant = manager.get("player")
 	if is_instance_valid(player) and (
 		player.dead or player.dialogue_restricted or player.is_gameplay_input_blocked()
@@ -206,7 +203,8 @@ func _present(note: MonsterNote) -> void:
 		if art.get_width() > PIXEL_ART_MAX_PIXELS
 		else CanvasItem.TEXTURE_FILTER_NEAREST
 	)
-	_title.text = TEXT.text(note.display_name)
+	# A two-line journal title (book name, then whose book) reads on one line here.
+	_title.text = TEXT.text(note.display_name).replace("\n", " · ")
 	InventoryMenuFormat.fit_font_size(_title, _title.size.x, TITLE_FONT_SIZE, TITLE_MIN_FONT_SIZE)
 	if boss:
 		_caption.text = TEXT.text(BOSS_CAPTION)

@@ -22,6 +22,9 @@ enum Category { MAIN, SIDE, RUMOR }
 @export var appears: QuestCondition
 ## A revealed quest is finished once this holds.
 @export var completes: QuestCondition
+## The objective card announces and follows the quest only while this holds; until then it
+## sits in the Voyage Log alone. Empty means always.
+@export var shown_on_hud: QuestCondition
 @export var steps: Array[QuestStep] = []
 ## Optional tally shown as "met / total", such as the five Tide Pearls.
 @export var counter: Array[QuestCondition] = []

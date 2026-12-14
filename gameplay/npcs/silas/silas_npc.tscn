@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://brkstruslrntt" path="res://gameplay/npcs/silas/silas_npc.gd" id="2_silas"]
 [ext_resource type="Resource" uid="uid://cncgbdimr7r6x" path="res://data/npcs/silas_npc_data.tres" id="3_data"]
 [ext_resource type="Resource" uid="uid://l07gfc1sabb7" path="res://data/merchants/silas_catalog.tres" id="4_catalog"]
+[ext_resource type="Resource" path="res://data/merchants/silas_rumor_offer.tres" id="5_rumor"]
 [ext_resource type="Script" uid="uid://bl01533qto3ma" path="res://gameplay/npcs/base/states/npc_talk.gd" id="7_talk"]
 [ext_resource type="Script" uid="uid://cym4rmupq7ajn" path="res://gameplay/npcs/silas/silas_spine_visual.gd" id="spine_visual"]
 
@@ -20,6 +21,7 @@ script = ExtResource("2_silas")
 data = ExtResource("3_data")
 catalog = ExtResource("4_catalog")
 shop_panel_path = NodePath("")
+rumor_offer = ExtResource("5_rumor")
 dialogue_camera_focus_ratio = 0.42
 dialogue_camera_transition_duration = 0.28
 

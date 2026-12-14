@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[node name="DeepWaterBarrier" type="StaticBody3D"]
+editor_description = "Walls the banks of deep water cut out of a Misty room. Layers: player boundary (256) + enemy boundary (512), so Foxy and enemies stop at the bank while arrows and spells fly over. build_swamp_room.py adds one CollisionShape3D post per bank point."
+collision_layer = 768
+collision_mask = 0

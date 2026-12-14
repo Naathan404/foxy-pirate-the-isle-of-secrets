@@ -158,11 +158,15 @@ func _draw_leaf(point: Vector2, ratio: Vector2, seed: Vector2, phase: float) -> 
 	var angle := _elapsed * leaf_rotation_speed + phase
 	var flutter := lerpf(leaf_flutter_min, 1.0, absf(sin(angle)))
 	var size := leaf_size * lerpf(leaf_min_scale, 1.0, seed.y)
+	# Build the leaf around the origin and move it with the canvas transform: a thin leaf
+	# triangulated at large screen coordinates loses precision and fails to draw.
 	var polygon := PackedVector2Array()
 	for vertex in LEAF_PROFILE:
 		var shape := Vector2(vertex.x, vertex.y * leaf_width_ratio * flutter)
-		polygon.append((point + shape.rotated(angle) * size) * ratio)
+		polygon.append(shape.rotated(angle) * size * ratio)
+	draw_set_transform(point * ratio)
 	draw_colored_polygon(polygon, leaf_color)
+	draw_set_transform(Vector2.ZERO)
 
 
 func _draw_trail(point: Vector2, ratio: Vector2, seed: Vector2, phase: float) -> void:

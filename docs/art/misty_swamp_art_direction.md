@@ -219,17 +219,41 @@ xuất hiện có sàn đỡ, đóng mở cửa hoạt động.
 
 ### Phân bổ ground theo phòng
 
-Layout V2 có 36 Large, 7 Medium, 1 ngang và 1 dọc. Material ground được gán cố định
-trong từng scene. Tra mẫu đang dùng theo [bảng phân bổ ground](misty_swamp_ground_assignments.md).
+Layout V2 có 36 Large, 7 Medium, 1 ngang và 1 dọc. Từ 13/12/2026 mọi phòng (kể cả 29 ngang và
+38 dọc) dùng ground riêng do `build_swamp_room.py` vẽ; tra dạng môi trường từng phòng trong
+[bảng phân bổ ground](misty_swamp_ground_assignments.md). Các texture v3 và `wetland_set` không
+còn phòng nào dùng, chỉ giữ làm tham chiếu.
 
-- Room 29 dùng ground riêng `misty_swamp_room_29_ground.tres`.
-- Room 38 dùng ground riêng `misty_swamp_room_38_ground.tres`.
+Khi đổi ground, chỉ override `material_override` ở Sprite3D. Giữ texture kích thước quad,
+transform, footprint, collision, camera, cầu và cửa nối của base.
 
-Khi đổi mẫu, chỉ override `material_override` ở Sprite3D. Giữ texture kích thước quad,
-transform, footprint, collision, camera, cầu và cửa nối của base. Các material cùng định
-dạng ground dùng chung shader, mask và bóng mây; UV scale theo loại phòng.
+### Thành phố bị bỏ quên (room 22 trở đi)
 
-Các texture nền v3 và biến thể cũ vẫn lưu trong thư mục ground để dùng làm phương án dự phòng.
+Nửa tây của đầm (room 22 trở đi) là một thành phố cũ chìm trong đầm. Bộ prop riêng nằm ở
+`world/biomes/misty_swamp/objects/city/` (ảnh: `assets/sprites/biomes/misty_swamp/props/city/`),
+vẽ bằng `.claude/skills/misty-swamp-room-art/scripts/paint_city_props.py` theo cùng ngôn ngữ
+prop Misty: viền mực đậm, sáng từ trên trái, nét cọ, rêu phủ mép và dây leo rủ xuống.
+
+- 28 món: tường đổ (3), tường bị rễ nuốt, cột, cột thấp, cột đổ, vòm cửa, giếng có mái, bia
+  đá, bàn thờ, vòm đền, đống gạch, nhà sàn, hàng rào, luống thảo dược, thùng hàng, lều đổ, bàn
+  bào chế, kệ sách, nồi thuốc, nôi, đồ chơi, giường bệnh, hành lý, xe đẩy, dây phơi, đèn đường.
+  Mười hai món hay lặp có bản `_b` (seed khác, lật ngang).
+- Thành phố dày dần từ ngoại ô (gần cửa vào Misty) tới đền cổ room 40: ngoại ô chỉ có vườn và
+  trại, trung tâm toàn nhà đá và sân lát, ít cây. Bảng vành đai ở bảng phân bổ ground.
+- Mọi món phá được và rải rác trên đất khô; builder đặt bằng khóa `city` của layout. Nền
+  vẽ thêm đá lát vỡ dọc lối mòn và nền đá dưới món bằng đá. Ý nghĩa từng món và phòng nào dùng
+  nhiều xem [bảng phân bổ ground](misty_swamp_ground_assignments.md#thành-phố-bị-bỏ-quên-room-22-trở-đi).
+- Dạng `thanh_pho` (Thành Phố Bị Bỏ Quên) lệch nhẹ khỏi Đảo Đầm: rêu xám hơn, nắng yếu hơn,
+  ít cây hơn (30), nấm phát sáng màu hổ phách như ánh đèn cũ. Các phòng 24–43 đã dựng trước
+  giữ dạng cũ và chỉ thêm đồ thành phố.
+- Tàn tích chừa sân đánh: món nào cũng cách vị trí quái ít nhất 4,5 m cộng bán kính của nó, để
+  Foxy còn chỗ né quanh quái.
+- **Dáng phòng không còn bó theo base** (13/12/2026): builder khoét nước sâu thành kênh, vịnh,
+  hồ và đảo nhỏ, nên mỗi phòng có hình riêng trên minimap (16, 22, 23, 28, 32, 35, 36, 38, 39,
+  41, 43, 44). Nước sâu dùng chung màu nước đầm quanh đảo, có viền mực và bờ sẫm như mép đảo;
+  không vẽ thêm nước khác màu. Cầu nâng dùng lại vật liệu cầu gỗ cửa phòng, thêm bốn cọc buộc
+  (`props/misty_bridge_post.png`, 72×200, 4 KB). Hố chui là ảnh phẳng nằm trên đất
+  (`props/misty_burrow_hole.png`, 320×320, 41 KB): hố đất đen sâu, vành đất đào, rễ vắt ngang.
 
 ## Tham chiếu Hub và Coral
 

@@ -53,5 +53,40 @@
       -12,
       9
     ]
+  ],
+  "city": {
+    "count": 5,
+    "kinds": {
+      "fence": 3,
+      "herb_bed": 3,
+      "tent": 2,
+      "luggage": 3,
+      "crates": 2,
+      "cart": 1,
+      "laundry": 1,
+      "lamp_post": 1
+    },
+    "street": 0.1,
+    "ring": "ngoai_o"
+  },
+  "cuts": [
+    {
+      "ellipse": [
+        17,
+        -17,
+        9,
+        8
+      ],
+      "wobble": 0.9
+    },
+    {
+      "ellipse": [
+        -18,
+        17,
+        5,
+        4
+      ],
+      "wobble": 0.7
+    }
   ]
 }

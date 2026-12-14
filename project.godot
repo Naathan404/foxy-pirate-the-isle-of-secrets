@@ -44,6 +44,7 @@ directories/dch_directory={
 "madame_croak": "res://dialog/npcs/madame_croak/madame_croak.dch",
 "master_tortuga": "res://dialog/npcs/master_tortuga/master_tortuga.dch",
 "mushroom": "res://dialog/npcs/mushroom/mushroom.dch",
+"seraphina": "res://dialog/bosses/seraphina/seraphina.dch",
 "silas": "res://dialog/npcs/silas/silas.dch"
 }
 directories/dtl_directory={
@@ -117,9 +118,11 @@ directories/dtl_directory={
 "rumor_courage": "res://dialog/npcs/silas/rumors/rumor_courage.dtl",
 "rumor_deep": "res://dialog/npcs/silas/rumors/rumor_deep.dtl",
 "rumor_forge": "res://dialog/npcs/silas/rumors/rumor_forge.dtl",
+"rumor_price": "res://dialog/npcs/silas/rumors/rumor_price.dtl",
 "rumor_shotgun": "res://dialog/npcs/silas/rumors/rumor_shotgun.dtl",
 "rumor_wit": "res://dialog/npcs/silas/rumors/rumor_wit.dtl",
 "rumor_wreckwash": "res://dialog/npcs/silas/rumors/rumor_wreckwash.dtl",
+"seraphina/phase_three": "res://dialog/bosses/seraphina/phase_three.dtl",
 "shipment_business": "res://dialog/npcs/silas/timelines/shipment_business.dtl",
 "shipment_charms": "res://dialog/npcs/silas/timelines/shipment_charms.dtl",
 "shipment_salvage": "res://dialog/npcs/silas/timelines/shipment_salvage.dtl",
@@ -186,7 +189,7 @@ project/assembly_name="foxy-pirate-the-isle-of-secret"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/dialogic/plugin.cfg", "res://addons/godot_ai/plugin.cfg")
+enabled=PackedStringArray("res://addons/dialogic/plugin.cfg")
 
 [input]
 
