@@ -52,14 +52,14 @@ Bảng nhiệm vụ giữ nguyên lựa chọn và tiến độ hiện có. Lưu
 | Lều Silas | Giá mua mỗi sản phẩm giảm 10%, gồm cả hàng rút lại trong cùng lần ghé. Giá bán cho Silas giữ theo catalog. |
 | Tele Hub | Giá 200 vàng. Chọn một checkpoint đã sửa để đến cạnh điểm tele đó. |
 | Tele checkpoint | Mỗi điểm sửa riêng; đi đến các trụ đã sửa và khám phá. Coral có hai điểm tại Ngã Tư Lửa Trại (`room_05`) và Trại Cuối Bờ (`room_07`). |
-| Bảng nhiệm vụ | Sửa bằng 100 vàng và 5 Cursed Stone để mở tám nhiệm vụ lặp. |
+| Bảng nhiệm vụ | Sửa bằng 100 vàng và 5 Cursed Stone để mở các nhiệm vụ lặp. |
 | Trụ lửa, cỏ, gió | Mở cổng Bắc đến Lava, Tây đến Swamp, Nam đến Ice ngay trong Hub. Giá tăng dần theo số vùng đã mở (`map_chain`): mỗi lần 5 Cursed Stone cố định, cộng nguyên liệu của Coral và của mọi vùng đã mở (`map_materials`). Vàng: vùng thứ nhất 50, thứ hai 75, thứ ba 100. Misty Swamp (`opens_first`) luôn là vùng mở đầu tiên: trụ cỏ luôn giá lần 1, hai trụ kia luôn tính như Swamp đã mở. Nguyên liệu còn thiếu trong game đang thay tạm: Quặng sắt = Hard Stone, Rêu mộ = Snow Ghost Cloak, Nhựa cây = Venom Vine, Cỏ dại = Misty Swamp Weed. Mỗi vùng có một phòng checkpoint, lửa trại và lối về. |
 | Trụ nước (Tide Pillar) | Đổ nát khi New Game; sửa bằng 3 Pebble, 5 Fiber, 3 Wood Log để mở Tide Gate trên tuyến Đông vào Coral Valley. Pico dạy sửa trụ này trong phần mở đầu; nguyên liệu lấy ở Castaway Grove. Save cũ (v3 trở về trước) được tính là đã sửa. Pearl Gate trong Coral giữ điều kiện tiến trình riêng. |
 | Nhà rèn | Sửa bằng 50 vàng, 5 Coconut, 3 Pebble, 5 Coral, 5 Wood Log, 5 Fiber, 5 Cursed Stone (tầng 1 theo bảng GDD). Hiệu ứng vẫn là bản cũ: craft giảm 10%, Forge dùng giá cấp 2 (15 vàng + 2 nguyên liệu); chưa tách hai tầng. |
 | Lều Silas | Sửa bằng 150 vàng, không tốn nguyên liệu. Giá mua mỗi sản phẩm giảm 10%, gồm cả hàng rút lại trong cùng lần ghé. Giá bán cho Silas giữ theo catalog. Điều kiện "chỉ mở sau map 2" của GDD chưa làm. |
 | Tele Hub | Giá 20 vàng; Pico ném đủ số vàng này và bắt sửa ngay sau lần nghỉ đầu tiên. Chọn một checkpoint đã sửa để đến cạnh điểm tele đó. |
 | Tele checkpoint | Mỗi điểm sửa riêng; đi đến các trụ đã sửa và khám phá. Coral có hai điểm tại Ngã Tư Lửa Trại (`room_05`) và Trại Cuối Bờ (`room_07`), mỗi điểm sửa bằng 10 Wood Log, 20 Fiber, 5 Cursed Stone. |
-| Bảng nhiệm vụ | Sửa bằng 75 vàng và 5 Cursed Stone để mở tám nhiệm vụ lặp. |
+| Bảng nhiệm vụ | Sửa bằng 75 vàng và 5 Cursed Stone để mở các nhiệm vụ lặp. |
 | Lửa trại | Có sẵn, dùng luồng Rest, hồi sinh và Save hiện hành. |
 
 Giá sau giảm làm tròn về số nguyên gần nhất, khoản phí dương tối thiểu là một đơn vị.
@@ -84,15 +84,31 @@ New Game đưa công trình về mặc định. Đổi scene, nghỉ và chết 
 - Quest Board dùng hiệu ứng mực loang khi mở và đóng như Inventory. Hạt sáng bay liên tục từ
   mép dưới khi bảng đang mở. Gameplay tiếp tục sau khi hiệu ứng đóng kết thúc.
 - Sau khi sửa bảng, chọn một trong hai tin và nhấn **Accept quest**. Mỗi thời điểm chỉ có
-  thể nhận một nhiệm vụ. Mục tiêu thu thập đếm vật phẩm mới nhặt kể từ lúc nhận nhiệm vụ.
-- Mở **Inventory → Voyage Log → Quests** để xem mục tiêu, bộ đếm và phần thưởng ở mọi phòng.
-  Cả bảng và nhật ký lấy tiến độ từ `GameManager.quest_board`. Mục **Quests** hiển thị cách
-  mở bảng hoặc nhận nhiệm vụ nếu chưa có tin đang làm.
+  thể nhận một nhiệm vụ. **Abandon** (**Bỏ nhiệm vụ**) cần nhấn hai lần: tiến độ mất, đồ đã
+  giao không trả lại, bảng hiện lại đúng hai tin lúc nhận. Bỏ nhiệm vụ không đổi được tin;
+  chỉ nhận thưởng mới rút tin mới.
+- Một tin có một hoặc nhiều bước (`BoardQuestStep`), làm lần lượt:
+
+  | Loại bước | Hoàn thành khi |
+  | --- | --- |
+  | `HUNT` | Hạ đủ số quái trong `enemies` (để trống là quái bất kỳ). |
+  | `GATHER` | Nhặt đủ vật phẩm mới kể từ khi bước bắt đầu. |
+  | `DELIVER` | Nhấn **Hand over** (**Giao đồ**) tại bảng khi túi đủ đồ; đồ bị lấy đi. |
+  | `VISIT` | Mở lửa trại an toàn của `room`. |
+  | `BOUNTY` | Hạ con quái được đánh dấu trong `room`. |
+
+- `bounty_mark.gd` được `BaseRoom` gắn khi vào phòng: con quái đầu tiên khớp `enemies` có
+  biểu tượng đỏ trên đầu và máu gấp ba. Nếu phòng đã bị dọn, nghỉ lửa trại cho quái hồi lại.
+- Bảng chỉ rút tin làm được: đủ `required_flags`, đã ghé mọi phòng trong `required_rooms`
+  và mọi `room` của các bước.
+- Phần thưởng Đá nguyền rủa chỉ dành cho ba tin dài: `storm_hunter`, `wanted_list`,
+  `camp_relief`. Silas không bán đá, nên đây và rương là hai nguồn của nó.
+- Mở **Inventory → Voyage Log → Quests** để xem bước hiện tại, bộ đếm và phần thưởng.
+  **Show on map** và bản đồ thế giới ghim phòng của bước nếu bước có `room`.
 - Khi hiện **Reward ready to collect** (**Có thể nhận thưởng**), trở về bảng và nhấn
-  **Claim reward** (**Nhận thưởng**). Khi nhận xong, bảng rút hai tin mới và tin đã hoàn thành
-  rời khỏi mục **Quests**.
-- Nội dung tin và chi phí sửa nằm trong `data/quests/castaway_board.tres`. ID của tin là một
-  phần của save ở lửa trại, nên giữ ID khi sửa tiêu đề, mục tiêu hoặc phần thưởng.
+  **Claim reward** (**Nhận thưởng**). Khi nhận xong, bảng rút hai tin mới.
+- Nội dung tin và chi phí sửa nằm trong `data/quests/castaway_board.tres`. ID của tin và thứ
+  tự bước là một phần của save, nên giữ ID khi sửa tiêu đề, mục tiêu hoặc phần thưởng.
 
 ## Scene và hình ảnh
 

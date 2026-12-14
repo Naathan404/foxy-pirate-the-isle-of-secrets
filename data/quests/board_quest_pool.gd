@@ -17,8 +17,11 @@ func find_quest(quest_id: StringName) -> BoardQuest:
 	return null
 
 
-func draw(excluded: BoardQuest = null) -> Array[BoardQuest]:
+## `is_available` filters postings by the player's progress; an invalid Callable allows all.
+func draw(excluded: BoardQuest = null, is_available := Callable()) -> Array[BoardQuest]:
 	var candidates: Array[BoardQuest] = quests.duplicate()
 	candidates.erase(excluded)
+	if is_available.is_valid():
+		candidates = candidates.filter(is_available)
 	candidates.shuffle()
 	return candidates.slice(0, OFFER_COUNT)

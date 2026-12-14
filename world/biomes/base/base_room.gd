@@ -8,6 +8,7 @@ signal player_boundaries_rebuilt(walls: StaticBody3D)
 ## Configure the four paths and choose destination exits from this room's Inspector.
 ## A room always keeps at least one path open.
 
+const BOUNTY_MARK := preload("res://gameplay/quests/bounty_mark.gd")
 const UP := 1
 const RIGHT := 2
 const DOWN := 4
@@ -404,6 +405,7 @@ func _apply_room_state() -> void:
 	_state_cycle = get_node("/root/GameManager").room_states.cycle
 	for node: Node in find_children("*", "", true, false):
 		track_object(node)
+	BOUNTY_MARK.place(self, get_node("/root/GameManager").quest_board)
 
 
 ## Removed before it can act; it never reappears until the next rest.

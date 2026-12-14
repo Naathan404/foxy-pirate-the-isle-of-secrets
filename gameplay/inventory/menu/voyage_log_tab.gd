@@ -243,6 +243,8 @@ func _render_board_detail() -> void:
 	_title_icon.texture = ICONS.BOARD
 	_pin_icon.hide()
 	_steps.hide()
+	var step := _board.get_current_step()
+	_show_map.visible = step != null and not _board.is_complete() and not step.room.is_empty()
 	_source.hide()
 	_board_progress.visible = quest != null
 	_reward.visible = quest != null
@@ -252,8 +254,8 @@ func _render_board_detail() -> void:
 			"BOARD_QUEST_LOG_ACCEPT" if _board.is_repaired() else "BOARD_QUEST_LOG_REPAIR"
 		)
 		return
-	_description.text = quest.get_objective_text()
-	_board_progress.refresh(_board)
+	_description.text = step.get_text()
+	_board_progress.refresh(_board, get_node("/root/GameManager").inventory)
 	_reward.text = TEXT.text("GAME_TEXT_0679") + quest.get_reward_text()
 	_materials.text = TEXT.text("BOARD_QUEST_LOG_CLAIM")
 
@@ -292,8 +294,13 @@ func _on_track_pressed() -> void:
 
 
 func _on_map_pressed() -> void:
-	if _selected != null and not _selected.map_room.is_empty():
-		map_requested.emit(_selected.map_room)
+	if _selected != null:
+		if not _selected.map_room.is_empty():
+			map_requested.emit(_selected.map_room)
+		return
+	var step := _board.get_current_step()
+	if step != null and not step.room.is_empty():
+		map_requested.emit(step.room)
 
 
 func _build() -> void:

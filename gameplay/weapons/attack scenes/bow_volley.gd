@@ -85,11 +85,8 @@ func activate() -> void:
 		snapshot.direction = context.direction
 		if count > 1:
 			snapshot.has_target = true
-			var offset := context.target_position - snapshot.origin
-			offset.y = 0.0
-			if not context.has_target or offset.is_zero_approx():
-				offset = context.direction * context.range_units
-			snapshot.target_position = snapshot.origin + offset.limit_length(context.range_units)
+			# The cursor only aims the fan. Stopping at it would end arrows short of enemies.
+			snapshot.target_position = snapshot.origin + context.direction * context.range_units
 			arrow.set("converge_on_target", true)
 			# Synchronize arrival despite the outer lanes covering a longer curved path.
 			arrow.set(
@@ -97,8 +94,8 @@ func activate() -> void:
 				maxf(
 					0.12,
 					(
-						offset.limit_length(context.range_units).length()
-						/ (float(arrow.get("speed")) * context.projectile_speed_multiplier)
+						context.range_units
+						/(float(arrow.get("speed")) * context.projectile_speed_multiplier)
 					)
 				)
 			)
