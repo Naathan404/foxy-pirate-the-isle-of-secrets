@@ -1,35 +1,45 @@
 [gd_resource type="Resource" script_class="BoardQuestPool" format=3 uid="uid://dw0xalbosgrqt"]
 
-[ext_resource type="Script" path="res://data/quests/board_quest_pool.gd" id="pool"]
-[ext_resource type="Script" path="res://data/quests/board_quest.gd" id="quest"]
-[ext_resource type="Script" path="res://data/quests/board_quest_step.gd" id="step"]
-[ext_resource type="Script" path="res://data/notes/monster_note.gd" id="note"]
-[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Journey/Creature_Icon.png" id="art_patrol"]
-[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Inventory/QuestItem_Icon_Inven.png" id="art_delivery"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/portraits/stormshell_hermit.png" id="art_storm"]
-[ext_resource type="Resource" path="res://data/items/materials/cannonball.tres" id="cannonball"]
-[ext_resource type="Resource" path="res://data/items/materials/coconut.tres" id="coconut"]
-[ext_resource type="Resource" path="res://data/items/materials/coral.tres" id="coral"]
-[ext_resource type="Resource" path="res://data/items/materials/crab_claw.tres" id="crab_claw"]
-[ext_resource type="Resource" path="res://data/items/materials/curse_stone.tres" id="curse_stone"]
-[ext_resource type="Resource" path="res://data/items/materials/gunpowder_bag.tres" id="gunpowder_bag"]
-[ext_resource type="Resource" path="res://data/items/materials/hermit_shell.tres" id="hermit_shell"]
-[ext_resource type="Resource" path="res://data/items/materials/skeleton_bone.tres" id="skeleton_bone"]
-[ext_resource type="Resource" path="res://data/items/materials/wood_log.tres" id="wood_log"]
-[ext_resource type="Resource" path="res://data/notes/barrel.tres" id="n_barrel"]
-[ext_resource type="Resource" path="res://data/notes/elite_barrel.tres" id="n_elite_barrel"]
-[ext_resource type="Resource" path="res://data/notes/coral_skeleton.tres" id="n_coral_skeleton"]
-[ext_resource type="Resource" path="res://data/notes/elite_coral_skeleton.tres" id="n_elite_coral_skeleton"]
-[ext_resource type="Resource" path="res://data/notes/crab.tres" id="n_crab"]
-[ext_resource type="Resource" path="res://data/notes/elite_crab.tres" id="n_elite_crab"]
-[ext_resource type="Resource" path="res://data/notes/hermit_crab.tres" id="n_hermit_crab"]
-[ext_resource type="Resource" path="res://data/notes/elite_hermit_crab.tres" id="n_elite_hermit_crab"]
+[ext_resource type="Texture2D" uid="uid://diakx05wj0yam" path="res://assets/ui/HUD_Fox/Inventory/QuestItem_Icon_Inven.png" id="art_delivery"]
+[ext_resource type="Texture2D" uid="uid://cm4q7o4y4hgyv" path="res://assets/ui/HUD_Fox/Journey/Creature_Icon.png" id="art_patrol"]
+[ext_resource type="Texture2D" uid="uid://cfioqdfaufukl" path="res://assets/sprites/enemies/portraits/stormshell_hermit.png" id="art_storm"]
+[ext_resource type="Resource" uid="uid://byyg810qiyovc" path="res://data/items/materials/cannonball.tres" id="cannonball"]
+[ext_resource type="Resource" uid="uid://os3iull80808" path="res://data/items/materials/coconut.tres" id="coconut"]
+[ext_resource type="Resource" uid="uid://ngxkp0j5jl2b" path="res://data/items/materials/coral.tres" id="coral"]
+[ext_resource type="Resource" uid="uid://yp4kcso8yfap" path="res://data/items/materials/crab_claw.tres" id="crab_claw"]
+[ext_resource type="Resource" uid="uid://cwsiey2oila6t" path="res://data/items/materials/curse_stone.tres" id="curse_stone"]
+[ext_resource type="Resource" uid="uid://c8qmnr7cm6o2u" path="res://data/items/materials/gunpowder_bag.tres" id="gunpowder_bag"]
+[ext_resource type="Resource" uid="uid://cywjrscuemerx" path="res://data/items/materials/hermit_shell.tres" id="hermit_shell"]
+[ext_resource type="Script" uid="uid://bpof457qldrr3" path="res://data/notes/monster_note.gd" id="note"]
+[ext_resource type="Resource" uid="uid://bnc1yqv6r37yh" path="res://data/notes/barrel.tres" id="n_barrel"]
+[ext_resource type="Resource" uid="uid://dw5w2kkpxvucr" path="res://data/notes/coral_skeleton.tres" id="n_coral_skeleton"]
+[ext_resource type="Resource" uid="uid://88bsamrnea67" path="res://data/notes/crab.tres" id="n_crab"]
+[ext_resource type="Resource" uid="uid://bfklqhunqt31p" path="res://data/notes/elite_barrel.tres" id="n_elite_barrel"]
+[ext_resource type="Resource" uid="uid://bjpateviwhsft" path="res://data/notes/elite_coral_skeleton.tres" id="n_elite_coral_skeleton"]
+[ext_resource type="Resource" uid="uid://qk8dftmqxf77" path="res://data/notes/elite_crab.tres" id="n_elite_crab"]
+[ext_resource type="Resource" uid="uid://cqcekbwcw20uy" path="res://data/notes/elite_hermit_crab.tres" id="n_elite_hermit_crab"]
 [ext_resource type="Resource" path="res://data/notes/giant_stormshell.tres" id="n_giant_stormshell"]
+[ext_resource type="Resource" uid="uid://c8p2d5sfb87ah" path="res://data/notes/hermit_crab.tres" id="n_hermit_crab"]
+[ext_resource type="Script" uid="uid://cxtcdw0uipht5" path="res://data/quests/board_quest_pool.gd" id="pool"]
+[ext_resource type="Script" uid="uid://cspl3g67nca1x" path="res://data/quests/board_quest.gd" id="quest"]
+[ext_resource type="Resource" uid="uid://mhr3jnw8jpft" path="res://data/items/materials/skeleton_bone.tres" id="skeleton_bone"]
+[ext_resource type="Script" uid="uid://33lpjcmp3jgd" path="res://data/quests/board_quest_step.gd" id="step"]
+[ext_resource type="Resource" uid="uid://b6yc1p7wcjts" path="res://data/items/materials/wood_log.tres" id="wood_log"]
 
 [sub_resource type="Resource" id="patrol_1"]
 script = ExtResource("step")
 objective = "Defeat {count} enemies."
 amount = 6
+
+[sub_resource type="Resource" id="shore_patrol"]
+script = ExtResource("quest")
+quest_id = &"shore_patrol"
+title = "Shore Patrol"
+steps = Array[ExtResource("step")]([SubResource("patrol_1")])
+illustration = ExtResource("art_patrol")
+gold = 30
+material = ExtResource("wood_log")
+material_count = 2
 
 [sub_resource type="Resource" id="pinch_1"]
 script = ExtResource("step")
@@ -37,17 +47,44 @@ objective = "Defeat {count} crabs. Elite Crabs count too."
 amount = 4
 enemies = Array[ExtResource("note")]([ExtResource("n_crab"), ExtResource("n_elite_crab")])
 
+[sub_resource type="Resource" id="pinching_tide"]
+script = ExtResource("quest")
+quest_id = &"pinching_tide"
+title = "The Pinching Tide"
+steps = Array[ExtResource("step")]([SubResource("pinch_1")])
+gold = 35
+material = ExtResource("gunpowder_bag")
+material_count = 2
+
 [sub_resource type="Resource" id="powder_1"]
 script = ExtResource("step")
 objective = "Defeat {count} powder barrels."
 amount = 3
 enemies = Array[ExtResource("note")]([ExtResource("n_barrel"), ExtResource("n_elite_barrel")])
 
+[sub_resource type="Resource" id="powder_watch"]
+script = ExtResource("quest")
+quest_id = &"powder_watch"
+title = "Powder Watch"
+steps = Array[ExtResource("step")]([SubResource("powder_1")])
+gold = 40
+material = ExtResource("cannonball")
+material_count = 2
+
 [sub_resource type="Resource" id="bone_1"]
 script = ExtResource("step")
 objective = "Defeat {count} Coral Skeletons, regular or elite."
 amount = 3
 enemies = Array[ExtResource("note")]([ExtResource("n_coral_skeleton"), ExtResource("n_elite_coral_skeleton")])
+
+[sub_resource type="Resource" id="bone_tide"]
+script = ExtResource("quest")
+quest_id = &"bone_tide"
+title = "Bones on the Beach"
+steps = Array[ExtResource("step")]([SubResource("bone_1")])
+gold = 55
+material = ExtResource("hermit_shell")
+material_count = 2
 
 [sub_resource type="Resource" id="coral_1"]
 script = ExtResource("step")
@@ -56,6 +93,15 @@ objective = "Gather {count} coral from the reefs."
 amount = 4
 item = ExtResource("coral")
 
+[sub_resource type="Resource" id="coral_cuttings"]
+script = ExtResource("quest")
+quest_id = &"coral_cuttings"
+title = "Coral Cuttings"
+steps = Array[ExtResource("step")]([SubResource("coral_1")])
+gold = 65
+material = ExtResource("skeleton_bone")
+material_count = 2
+
 [sub_resource type="Resource" id="galley_1"]
 script = ExtResource("step")
 kind = 1
@@ -63,12 +109,30 @@ objective = "Gather {count} coconuts from coastal palms."
 amount = 3
 item = ExtResource("coconut")
 
+[sub_resource type="Resource" id="galley_stores"]
+script = ExtResource("quest")
+quest_id = &"galley_stores"
+title = "For the Galley"
+steps = Array[ExtResource("step")]([SubResource("galley_1")])
+gold = 30
+material = ExtResource("crab_claw")
+material_count = 2
+
 [sub_resource type="Resource" id="shell_1"]
 script = ExtResource("step")
 kind = 1
 objective = "Pick up {count} Hermit Shells from hermit crabs."
 amount = 2
 item = ExtResource("hermit_shell")
+
+[sub_resource type="Resource" id="shell_soundings"]
+script = ExtResource("quest")
+quest_id = &"shell_soundings"
+title = "Shell Soundings"
+steps = Array[ExtResource("step")]([SubResource("shell_1")])
+gold = 40
+material = ExtResource("coral")
+material_count = 2
 
 [sub_resource type="Resource" id="silas_1"]
 script = ExtResource("step")
@@ -84,6 +148,16 @@ objective = "BOARD_QUEST_SILAS_COCONUTS"
 amount = 3
 item = ExtResource("coconut")
 
+[sub_resource type="Resource" id="silas_order"]
+script = ExtResource("quest")
+quest_id = &"silas_order"
+title = "BOARD_QUEST_SILAS_TITLE"
+steps = Array[ExtResource("step")]([SubResource("silas_1"), SubResource("silas_2")])
+category = "BOARD_QUEST_CLIENT_SILAS"
+gold = 90
+material = ExtResource("cannonball")
+material_count = 2
+
 [sub_resource type="Resource" id="forge_1"]
 script = ExtResource("step")
 kind = 2
@@ -98,6 +172,17 @@ objective = "BOARD_QUEST_TORTUGA_POWDER"
 amount = 3
 item = ExtResource("gunpowder_bag")
 
+[sub_resource type="Resource" id="tortuga_fire"]
+script = ExtResource("quest")
+quest_id = &"tortuga_fire"
+title = "BOARD_QUEST_TORTUGA_TITLE"
+steps = Array[ExtResource("step")]([SubResource("forge_1"), SubResource("forge_2")])
+category = "BOARD_QUEST_CLIENT_TORTUGA"
+required_flags = Array[StringName]([&"master_tortuga_recruited"])
+gold = 60
+material = ExtResource("cannonball")
+material_count = 3
+
 [sub_resource type="Resource" id="supply_1"]
 script = ExtResource("step")
 kind = 3
@@ -110,6 +195,17 @@ kind = 3
 objective = "BOARD_QUEST_SUPPLY_LAST_CAMP"
 room = "res://world/biomes/coral_valley/map/room_07.tscn"
 
+[sub_resource type="Resource" id="supply_run"]
+script = ExtResource("quest")
+quest_id = &"supply_run"
+title = "BOARD_QUEST_SUPPLY_TITLE"
+steps = Array[ExtResource("step")]([SubResource("supply_1"), SubResource("supply_2")])
+category = "BOARD_QUEST_DELIVERY_CATEGORY"
+illustration = ExtResource("art_delivery")
+gold = 60
+material = ExtResource("coconut")
+material_count = 3
+
 [sub_resource type="Resource" id="storm_1"]
 script = ExtResource("step")
 objective = "BOARD_QUEST_STORM_HERMITS"
@@ -121,6 +217,16 @@ script = ExtResource("step")
 objective = "BOARD_QUEST_STORM_BOSS"
 enemies = Array[ExtResource("note")]([ExtResource("n_giant_stormshell")])
 room = "res://world/biomes/coral_valley/map/room_31.tscn"
+
+[sub_resource type="Resource" id="storm_hunter"]
+script = ExtResource("quest")
+quest_id = &"storm_hunter"
+title = "BOARD_QUEST_STORM_TITLE"
+steps = Array[ExtResource("step")]([SubResource("storm_1"), SubResource("storm_2")])
+illustration = ExtResource("art_storm")
+gold = 150
+material = ExtResource("curse_stone")
+material_count = 3
 
 [sub_resource type="Resource" id="wanted_1"]
 script = ExtResource("step")
@@ -143,6 +249,15 @@ objective = "BOARD_QUEST_WANTED_SKELETON"
 enemies = Array[ExtResource("note")]([ExtResource("n_coral_skeleton")])
 room = "res://world/biomes/coral_valley/map/room_06.tscn"
 
+[sub_resource type="Resource" id="wanted_list"]
+script = ExtResource("quest")
+quest_id = &"wanted_list"
+title = "BOARD_QUEST_WANTED_TITLE"
+steps = Array[ExtResource("step")]([SubResource("wanted_1"), SubResource("wanted_2"), SubResource("wanted_3")])
+gold = 130
+material = ExtResource("curse_stone")
+material_count = 2
+
 [sub_resource type="Resource" id="relief_1"]
 script = ExtResource("step")
 kind = 1
@@ -162,122 +277,6 @@ kind = 4
 objective = "BOARD_QUEST_RELIEF_CRAB"
 enemies = Array[ExtResource("note")]([ExtResource("n_crab")])
 room = "res://world/biomes/coral_valley/map/room_27.tscn"
-
-[sub_resource type="Resource" id="shore_patrol"]
-script = ExtResource("quest")
-quest_id = &"shore_patrol"
-title = "Shore Patrol"
-steps = Array[ExtResource("step")]([SubResource("patrol_1")])
-illustration = ExtResource("art_patrol")
-gold = 30
-material = ExtResource("wood_log")
-material_count = 2
-
-[sub_resource type="Resource" id="pinching_tide"]
-script = ExtResource("quest")
-quest_id = &"pinching_tide"
-title = "The Pinching Tide"
-steps = Array[ExtResource("step")]([SubResource("pinch_1")])
-gold = 35
-material = ExtResource("gunpowder_bag")
-material_count = 2
-
-[sub_resource type="Resource" id="powder_watch"]
-script = ExtResource("quest")
-quest_id = &"powder_watch"
-title = "Powder Watch"
-steps = Array[ExtResource("step")]([SubResource("powder_1")])
-gold = 40
-material = ExtResource("cannonball")
-material_count = 2
-
-[sub_resource type="Resource" id="bone_tide"]
-script = ExtResource("quest")
-quest_id = &"bone_tide"
-title = "Bones on the Beach"
-steps = Array[ExtResource("step")]([SubResource("bone_1")])
-gold = 55
-material = ExtResource("hermit_shell")
-material_count = 2
-
-[sub_resource type="Resource" id="coral_cuttings"]
-script = ExtResource("quest")
-quest_id = &"coral_cuttings"
-title = "Coral Cuttings"
-steps = Array[ExtResource("step")]([SubResource("coral_1")])
-gold = 65
-material = ExtResource("skeleton_bone")
-material_count = 2
-
-[sub_resource type="Resource" id="galley_stores"]
-script = ExtResource("quest")
-quest_id = &"galley_stores"
-title = "For the Galley"
-steps = Array[ExtResource("step")]([SubResource("galley_1")])
-gold = 30
-material = ExtResource("crab_claw")
-material_count = 2
-
-[sub_resource type="Resource" id="shell_soundings"]
-script = ExtResource("quest")
-quest_id = &"shell_soundings"
-title = "Shell Soundings"
-steps = Array[ExtResource("step")]([SubResource("shell_1")])
-gold = 40
-material = ExtResource("coral")
-material_count = 2
-
-[sub_resource type="Resource" id="silas_order"]
-script = ExtResource("quest")
-quest_id = &"silas_order"
-title = "BOARD_QUEST_SILAS_TITLE"
-steps = Array[ExtResource("step")]([SubResource("silas_1"), SubResource("silas_2")])
-category = "BOARD_QUEST_CLIENT_SILAS"
-required_rooms = PackedStringArray("res://world/biomes/coral_valley/map/room_35.tscn")
-gold = 90
-material = ExtResource("cannonball")
-material_count = 2
-
-[sub_resource type="Resource" id="tortuga_fire"]
-script = ExtResource("quest")
-quest_id = &"tortuga_fire"
-title = "BOARD_QUEST_TORTUGA_TITLE"
-steps = Array[ExtResource("step")]([SubResource("forge_1"), SubResource("forge_2")])
-category = "BOARD_QUEST_CLIENT_TORTUGA"
-required_flags = Array[StringName]([&"master_tortuga_recruited"])
-gold = 60
-material = ExtResource("cannonball")
-material_count = 3
-
-[sub_resource type="Resource" id="supply_run"]
-script = ExtResource("quest")
-quest_id = &"supply_run"
-title = "BOARD_QUEST_SUPPLY_TITLE"
-steps = Array[ExtResource("step")]([SubResource("supply_1"), SubResource("supply_2")])
-category = "BOARD_QUEST_DELIVERY_CATEGORY"
-illustration = ExtResource("art_delivery")
-gold = 60
-material = ExtResource("coconut")
-material_count = 3
-
-[sub_resource type="Resource" id="storm_hunter"]
-script = ExtResource("quest")
-quest_id = &"storm_hunter"
-title = "BOARD_QUEST_STORM_TITLE"
-steps = Array[ExtResource("step")]([SubResource("storm_1"), SubResource("storm_2")])
-illustration = ExtResource("art_storm")
-gold = 150
-material = ExtResource("curse_stone")
-material_count = 3
-
-[sub_resource type="Resource" id="wanted_list"]
-script = ExtResource("quest")
-quest_id = &"wanted_list"
-title = "BOARD_QUEST_WANTED_TITLE"
-steps = Array[ExtResource("step")]([SubResource("wanted_1"), SubResource("wanted_2"), SubResource("wanted_3")])
-gold = 130
-material = ExtResource("curse_stone")
-material_count = 2
 
 [sub_resource type="Resource" id="camp_relief"]
 script = ExtResource("quest")

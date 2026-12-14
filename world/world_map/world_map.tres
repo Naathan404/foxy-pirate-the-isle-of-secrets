@@ -413,6 +413,8 @@ script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/coral_valley/map/room_32.tscn"
 cell = Vector2i(8, -2)
 display_name = "Prison Yard"
+has_campfire = true
+safe_after_flag = &"coral_valley_room_32_ambush_cleared"
 exits = Dictionary[int, String]({
 1: "res://world/biomes/coral_valley/map/room_33.tscn",
 2: "res://world/biomes/coral_valley/map/room_11.tscn"

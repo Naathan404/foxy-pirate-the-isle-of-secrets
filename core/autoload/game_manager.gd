@@ -90,6 +90,9 @@ var debug_all_charms_granted: bool = false
 var save_slots: Array[SaveGameFile] = SaveGameFile.create_slots(SAVE_DIRECTORY, SAVE_SLOT_COUNT)
 ## The slot of the current run: campfires write it and Continue loads it.
 var save_slot: SaveGameFile = save_slots[0]
+## The slot whose file holds the current run: it was saved to or loaded from. Null in a new
+## run, when the file in the active slot may still belong to an older one.
+var run_save_slot: SaveGameFile
 ## Visited-room changes and the campfire of the latest rest; see RoomStateRegistry.
 var room_states: RoomStateRegistry = RoomStateRegistry.new()
 ## Trigger of the current room Foxy walked in through; empty after a respawn, a load or a
@@ -292,8 +295,23 @@ func save_game(rest_point: CampfireRestPoint) -> Error:
 		return ERR_INVALID_DATA
 	var error := save_slot.write(payload)
 	if error == OK:
+		run_save_slot = save_slot
 		unsaved_progress.mark_saved(payload)
 	return error
+
+
+## Writes already-earned story flags into this run's save, so they survive quitting before the
+## next rest. Gold, items and the respawn point stay as the last rest left them.
+func keep_flags_in_save(flags: Array[StringName]) -> void:
+	if run_save_slot != save_slot:
+		return
+	var earned: Array[String] = []
+	for flag: StringName in flags:
+		if has_story_flag(flag):
+			earned.append(String(flag))
+	var error: Error = save_slot.add_story_flags(earned)
+	if error != OK:
+		push_warning("GameManager: could not keep %s in the save: %s" % [earned, error])
 
 
 ## The exit reminder compares the same data a campfire writes, without changing the save.
@@ -414,6 +432,7 @@ func return_to_main_menu() -> bool:
 ## flags, boss encounters, debug grants). Saved files are untouched.
 func reset_session() -> void:
 	unsaved_progress.reset()
+	run_save_slot = null
 	_difficulty_id = DifficultyCatalog.DEFAULT_ID
 	death_recovery.reset()
 	gold_wallet = GoldWallet.new()
@@ -697,6 +716,7 @@ func _transition_scene(
 		room_travel_finished.emit(current_path)
 	if not load_payload.is_empty():
 		if error == OK:
+			run_save_slot = save_slot
 			unsaved_progress.mark_loaded(int(load_payload.saved_at_unix))
 		# A rejected save is an expected outcome reported to the menu, not an engine fault.
 		if error != OK:
