@@ -87,18 +87,18 @@ func write(payload: Dictionary) -> Error:
 	return DirAccess.rename_absolute(temp_path, path)
 
 
-## Adds story flags to the stored save and leaves everything else as it was at the last rest,
-## including its save time. A missing or unreadable save is not touched.
-func add_story_flags(flags: Array[String]) -> Error:
+## Adds story flags and explored rooms to the stored save and leaves everything else as it was
+## at the last rest, including its save time. A missing or unreadable save is not touched.
+func add_progress(flags: Array[String], visited_rooms: Array[String]) -> Error:
 	var saved := read()
 	if saved.error != OK:
 		return saved.error
-	var stored: Array = saved.payload.world.story_flags
-	var added := flags.filter(func(flag: String) -> bool: return not stored.has(flag))
-	if added.is_empty():
+	var world: Dictionary = saved.payload.world
+	var added := _append_missing(world.story_flags, flags)
+	added += _append_missing(world.visited_rooms, visited_rooms)
+	if added == 0:
 		return OK
-	stored.append_array(added)
-	stored.sort()
+	world.story_flags.sort()
 	if not GameSaveSnapshot.validate(saved.payload).is_empty():
 		return ERR_INVALID_DATA
 	return write(saved.payload)
@@ -111,6 +111,12 @@ func delete() -> Error:
 			if error != OK:
 				return error
 	return OK
+
+
+static func _append_missing(stored: Array, values: Array[String]) -> int:
+	var missing := values.filter(func(value: String) -> bool: return not stored.has(value))
+	stored.append_array(missing)
+	return missing.size()
 
 
 func _temp_path() -> String:

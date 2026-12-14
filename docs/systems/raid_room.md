@@ -54,7 +54,8 @@ Mặc định tùy chọn này tắt; chỉ bật khi có cổng vật lý chặ
 Trạng thái được lưu theo lượt chơi:
 - Stage đã dọn thì không đánh lại. Vào lại phòng, rương vẫn ở đó, và rương đã mở thì vẫn mở.
 - Thắng stage là cờ `stage_id` (kèm `required_flag` và `saved_with_flags`) được ghi ngay vào
-  save của lượt chơi, nên thoát game trước khi nghỉ cũng không phải đánh lại. Vàng, đồ, rương đã
+  save của lượt chơi cùng các phòng đã khám phá trên bản đồ, nên thoát game trước khi nghỉ cũng
+  không phải đánh lại. Vàng, đồ, rương đã
   mở và điểm hồi sinh vẫn chỉ lưu khi nghỉ ở lửa trại. Lượt New Game chưa nghỉ lần nào thì không
   ghi gì, để save cũ trong slot giữ nguyên.
 - Stage nào cần thêm cờ cốt truyện mới đúng mạch thì khai vào `saved_with_flags` (ví dụ

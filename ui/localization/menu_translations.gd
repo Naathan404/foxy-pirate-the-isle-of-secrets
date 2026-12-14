@@ -24,7 +24,7 @@ const MESSAGES := {
 	],
 	"MENU_SETTINGS": ["Settings", "Cài đặt"],
 	"MENU_QUIT": ["Quit", "Thoát"],
-	"MENU_ALPHA": ["ALPHA TEST 0.2", "ALPHA TEST 0.2"],
+	"MENU_ALPHA": ["ALPHA TEST 0.3", "ALPHA TEST 0.3"],
 	"MENU_WIP": ["Work in progress", "Đang phát triển"],
 	"MENU_TAGLINE":
 	[
