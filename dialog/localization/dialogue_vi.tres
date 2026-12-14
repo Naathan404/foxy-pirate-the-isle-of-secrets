@@ -721,7 +721,7 @@ messages = {
 [&"", &"PICO_WAYSTONE_COLLECT"]: [&"Nhặt số vàng Pico ném cho."],
 [&"", &"FOXY_WAYSTONE_001"]: [&"Nó làm được gì thế?"],
 [&"", &"PICO_WAYSTONE_DONE"]: [&"Đã sửa xong trụ đá dịch chuyển."],
-[&"", &"PICO_WAYSTONE_TITLE"]: [&"10  /  Sửa trụ đá dịch chuyển"]
+[&"", &"PICO_WAYSTONE_TITLE"]: [&"10  /  Sửa trụ đá dịch chuyển"],
 [&"", &"FOXY_P01_016"]: [&"Thật sao?!"],
 [&"", &"PICO_P01_017"]: [&"Tất nhiên! Ta từng đến đây cùng cả thủy thủ đoàn của mình mà!"],
 [&"", &"FOXY_P01_018"]: [&"Haha! Vậy thì càng có lý do để khám phá nơi này rồi!"],
@@ -766,6 +766,6 @@ messages = {
 [&"", &"PICO_CORAL_JOURNAL_015"]: [&"Tò mò thì được, nhưng đừng có chui đầu vào màn sương để tìm hiểu nhé, tân binh!"],
 [&"", &"FOXY_CORAL_JOURNAL_016"]: [&"Haha! Tôi đâu có ngốc đến thế!"],
 [&"", &"FOXY_SEAL_WISH_001"]: [&"Có liên quan đến những điều ước không?"],
-[&"", &"PICO_SEAL_WISH_002"]: [&"Có thể lắm. Muốn biết chắc thì chúng ta phải mở được nó."],
+[&"", &"PICO_SEAL_WISH_002"]: [&"Có thể lắm. Muốn biết chắc thì chúng ta phải mở được nó."]
 }
 locale = "vi"

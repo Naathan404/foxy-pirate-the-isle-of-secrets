@@ -724,7 +724,7 @@ messages = {
 [&"", &"PICO_WAYSTONE_COLLECT"]: [&"Pick up the gold Pico tossed you."],
 [&"", &"FOXY_WAYSTONE_001"]: [&"What does it do?"],
 [&"", &"PICO_WAYSTONE_DONE"]: [&"The waystone is fixed."],
-[&"", &"PICO_WAYSTONE_TITLE"]: [&"10  /  Fix the waystone"]
+[&"", &"PICO_WAYSTONE_TITLE"]: [&"10  /  Fix the waystone"],
 [&"", &"FOXY_P01_016"]: [&"Seriously?!"],
 [&"", &"PICO_P01_017"]: [&"Of course! I came here with my whole crew!"],
 [&"", &"FOXY_P01_018"]: [&"Ha ha! Then that\'s one more reason to explore this place!"],
@@ -769,5 +769,5 @@ messages = {
 [&"", &"PICO_CORAL_JOURNAL_015"]: [&"Curiosity\'s fine, but don\'t go sticking your head into the mist to find out, rookie!"],
 [&"", &"FOXY_CORAL_JOURNAL_016"]: [&"Ha ha! I\'m not that dumb!"],
 [&"", &"FOXY_SEAL_WISH_001"]: [&"Does it have something to do with the wishes?"],
-[&"", &"PICO_SEAL_WISH_002"]: [&"Could be. If we want to know for sure, we have to open it."],
+[&"", &"PICO_SEAL_WISH_002"]: [&"Could be. If we want to know for sure, we have to open it."]
 }
