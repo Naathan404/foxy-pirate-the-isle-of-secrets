@@ -116,6 +116,9 @@ func _ready() -> void:
 	_room = get_parent() as BaseRoom
 	_player = _room.get_node("Foxy") as Player
 	_pico = _room.get_node("Pico") as Node3D
+	# He waits off screen until his flight in; hidden, his wings stay silent behind Foxy's
+	# closed eyes.
+	_pico.hide()
 	_scarecrow = _room.get_node("PracticeScarecrow") as DestructibleProp
 	_manager = get_node("/root/GameManager")
 	_finisher_index = DAGGER.normal_attack.combo_steps.size() - 1
@@ -240,6 +243,7 @@ func _wake() -> void:
 	await _ui.open_eyes()
 	var perch := _player.global_position + WAKE_PERCH_OFFSET
 	perch.y = 0.2
+	_pico.show()
 	_pico.fly_to(perch, FLIGHT_SECONDS)
 	await _pico.landed
 	_teach(
