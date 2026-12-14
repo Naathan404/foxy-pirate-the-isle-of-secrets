@@ -122,6 +122,8 @@ func begin_spin(
 func tick_spin(delta: float) -> bool:
 	if not _spinning:
 		return false
+	# A dash slips under the chain; still inside the sweep afterwards, Foxy is hit.
+	_hitbox_collider.disabled = _is_target_dashing()
 	var step := maxf(0.0, delta)
 	var delta_angle := _angular_speed * step
 	_angle_rad += delta_angle
@@ -178,6 +180,11 @@ func attach_chain(hand_position: Vector3) -> void:
 
 func get_current_angle() -> float:
 	return _angle_rad
+
+
+func _is_target_dashing() -> bool:
+	var player := _boss.target as Player
+	return player != null and player.fsm.current_state == player.fsm.states.get("dash")
 
 
 func _build_warning_telegraph() -> void:

@@ -295,6 +295,7 @@ size = Vector3(18, 5, 22)
 [node name="room_33" unique_id=282791786 instance=ExtResource("1_base")]
 editor_description = "Prison Forge - Blubberbeard keeps Master Tortuga chained to this forge, hammering out weapons for his crew."
 open_exits = 10
+allows_charm_changes = true
 right_destination_scene = "res://world/biomes/coral_valley/map/room_34.tscn"
 left_destination_scene = "res://world/biomes/coral_valley/map/room_32.tscn"
 metadata/room_role = "NPC - Master Tortuga (prisoner)"
@@ -612,6 +613,7 @@ stage_id = &"tortuga_cell_freed"
 intense_music = true
 activation_area = NodePath("EntryArea")
 required_flag = &"tortuga_cell_opened"
+saved_with_flags = Array[StringName]([&"tortuga_cell_met"])
 spawner = NodePath("../Spawner")
 waves = Array[ExtResource("esc_wave")]([SubResource("Escape_0"), SubResource("Escape_1"), SubResource("Escape_2")])
 wave_pause_seconds = 0.5

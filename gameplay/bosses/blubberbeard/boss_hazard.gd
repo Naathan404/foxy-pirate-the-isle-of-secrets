@@ -10,6 +10,17 @@ const BARREL_SHEET := preload("res://assets/sprites/bosses/blubberbeard/powder_b
 const BARREL_PIXEL_SIZE := 0.01484
 const BARREL_GROUND_Y := 1.45
 const WARNING_LIFT_METERS := 0.05
+## How long after landing a hit sends the barrel back at the captain.
+const REFLECT_WINDOW_SECONDS := 0.45
+const REFLECT_FLIGHT_SECONDS := 0.45
+const REFLECT_ARC_METERS := 2.4
+const REFLECT_HURT_RADIUS_METERS := 1.0
+const REFLECT_GLOW := Color(1.0, 0.82, 0.25)
+const REFLECT_PULSE_SPEED := 22.0
+## A barrel struck by the final-phase storm blows early and wider, after a short warning.
+const CHARGED_FUSE_SECONDS := 0.35
+const CHARGED_RADIUS_SCALE := 1.35
+const CHARGED_TINT := Color(0.78, 0.55, 1.0)
 
 var source: Node3D
 var damage := 10.0
@@ -20,6 +31,8 @@ var barrel_visual: Sprite3D
 var barrel_shadow: MeshInstance3D
 var warning: BlubberbeardAttackWarning
 var exploded := false
+## Off for the finale of the fireworks show, which must still go off.
+var reflectable := true
 var _warning_duration := 1.0
 var _flight_time := 0.0
 var _flight_duration := 0.0
@@ -27,6 +40,13 @@ var _flight_start := Vector3.ZERO
 var _held_for_throw := false
 var _landed_elapsed := 0.0
 var _fuse_duration := 0.5
+var _hurtbox: HurtBox
+var _reflect_left := 0.0
+var _reflect_used := false
+var _reflected_elapsed := -1.0
+var _reflected_from := Vector3.ZERO
+var _charged := false
+var _shape: SphereShape3D
 
 
 static func pick_wave_spots(
@@ -261,12 +281,13 @@ func _ready() -> void:
 	hitbox.collision_layer = CombatLayers.ENEMY_ATTACK
 	hitbox.collision_mask = CombatLayers.PLAYER_HURTBOX
 	var collider := CollisionShape3D.new()
-	var shape := SphereShape3D.new()
-	shape.radius = radius
-	collider.shape = shape
+	_shape = SphereShape3D.new()
+	_shape.radius = radius
+	collider.shape = _shape
 	hitbox.add_child(collider)
 	add_child(hitbox)
 	add_to_group(BARREL_GROUP)
+	add_to_group(StormStrike.LIGHTNING_TARGET_GROUP)
 	_create_barrel_warning()
 	barrel_visual = Sprite3D.new()
 	barrel_visual.name = "BarrelSprite"
@@ -333,6 +354,10 @@ func _physics_process(delta: float) -> void:
 	var hitstop := get_node_or_null("/root/HitstopController")
 	if hitstop != null and hitstop.is_frozen(source):
 		return
+	if _reflected_elapsed >= 0.0:
+		_update_reflected_flight(delta)
+		return
+	_update_reflect_window(delta)
 	remaining -= delta
 	if not exploded:
 		_update_barrel_animation(delta)
@@ -342,7 +367,106 @@ func _physics_process(delta: float) -> void:
 	if exploded:
 		queue_free()
 		return
+	_explode()
+
+
+## Sends a freshly landed barrel back at the captain.
+func receive_damage(damage: DamageContext) -> float:
+	if _reflect_left <= 0.0 or damage.source_team != CombatTeams.PLAYER:
+		return 0.0
+	_close_reflect_window()
+	_reflected_elapsed = 0.0
+	_reflected_from = global_position
+	warning.hide()
+	barrel_shadow.hide()
+	return damage.amount_hp
+
+
+func struck_by_lightning(center: Vector3, strike_radius: float) -> void:
+	var boss := source as BlubberbeardBoss
+	if exploded or _charged or _held_for_throw or _reflected_elapsed >= 0.0:
+		return
+	if boss == null or not boss.is_final_phase():
+		return
+	if _flat_dist(center, global_position) > strike_radius:
+		return
+	_charged = true
+	_close_reflect_window()
+	_reflect_used = true
+	radius *= CHARGED_RADIUS_SCALE
+	_shape.radius = radius
+	warning.radius = radius
+	remaining = minf(remaining, CHARGED_FUSE_SECONDS)
+	_warning_duration = maxf(remaining, 0.01)
+	_flight_time = _flight_duration
+	barrel_visual.modulate = CHARGED_TINT
+
+
+func _update_reflect_window(delta: float) -> void:
+	if _reflect_left > 0.0:
+		_reflect_left -= delta
+		var pulse := 0.5 + 0.5 * sin(_reflect_left * REFLECT_PULSE_SPEED)
+		barrel_visual.modulate = Color.WHITE.lerp(REFLECT_GLOW, pulse)
+		if _reflect_left <= 0.0:
+			_close_reflect_window()
+		return
+	var landed := not _held_for_throw and _flight_duration > 0.0
+	if _reflect_used or not reflectable or exploded or not landed:
+		return
+	if _flight_time < _flight_duration:
+		return
+	_reflect_used = true
+	_reflect_left = REFLECT_WINDOW_SECONDS
+	if _hurtbox == null:
+		_create_hurtbox()
+	_hurtbox.collision_layer = CombatLayers.ENEMY_HURTBOX
+
+
+func _create_hurtbox() -> void:
+	_hurtbox = HurtBox.new()
+	_hurtbox.actor = self
+	_hurtbox.team = CombatTeams.ENEMY
+	_hurtbox.collision_layer = 0
+	_hurtbox.collision_mask = 0
+	var collider := CollisionShape3D.new()
+	var shape := SphereShape3D.new()
+	shape.radius = REFLECT_HURT_RADIUS_METERS
+	collider.shape = shape
+	collider.position.y = REFLECT_HURT_RADIUS_METERS
+	_hurtbox.add_child(collider)
+	add_child(_hurtbox)
+
+
+func _close_reflect_window() -> void:
+	_reflect_left = 0.0
+	if _hurtbox != null:
+		_hurtbox.set_deferred("collision_layer", 0)
+	if is_instance_valid(barrel_visual) and not _charged:
+		barrel_visual.modulate = Color.WHITE
+
+
+func _update_reflected_flight(delta: float) -> void:
+	_reflected_elapsed += delta
+	var t := minf(1.0, _reflected_elapsed / REFLECT_FLIGHT_SECONDS)
+	global_position = _reflected_from.lerp(source.global_position, t)
+	barrel_visual.position = Vector3(0.0, BARREL_GROUND_Y + sin(t * PI) * REFLECT_ARC_METERS, 0.0)
+	barrel_visual.frame = int(t * 8.0) % 4
+	if t < 1.0:
+		return
+	var boss := source as BlubberbeardBoss
+	if boss != null:
+		boss.patterns.take_reflected_barrel()
+	# It went off against the captain, so there is nothing left to hurt Foxy with.
 	exploded = true
+	remaining = 0.18
+	_reflected_elapsed = -1.0
+	barrel_visual.hide()
+	detonated.emit()
+
+
+func _explode() -> void:
+	exploded = true
+	_close_reflect_window()
 	remaining = 0.18
 	if is_instance_valid(warning):
 		warning.hide()

@@ -1,0 +1,26 @@
+Echo Step icon — 2026-12-14, painted Foxy head with teal afterimage, no hardware
+Tool: built-in imagegen edit; transparent_background=true.
+Input: previous painted two-head icon at assets/sprites/charms/echo_step.png.
+Art direction inherited from Berserker and Backstabber; character identity from
+assets/sprites/foxy/charm_casts/foxy_reference.png.
+Runtime output: assets/sprites/charms/echo_step.png
+Generated source: C:/Users/ADMIN/.codex/generated_images/01a27293-0a7f-7e40-b753-1f8ca5c30cd9/exec-4afa53b0-749b-4895-b94d-b9b75287a39c.png
+
+Final prompt:
+EDIT this Echo Step charm icon. Preserve the broad hand-painted angular shading and the foreground orange Foxy face design. REMOVE ENTIRELY the round hanging loop, cord, rope and all hanging hardware, leaving only the fox motif on transparent background. Redesign the rear face so it communicates an ECHO / temporal afterimage of the foreground face, not a second carved animal. The front orange Foxy head stays solid warm orange and ivory with rich hand-painted facets, dark warm shadow edges, same large ears, cheeks and eyes. Behind it, to upper-left, place ONE EXACT REPEATED COPY OF THE SAME HEAD shape, same scale, same pose and facing direction, translated about 25 percent of a head width left and 10 percent up. Rear copy is monochromatic turquoise and seafoam, with translucent fading outer-left portions and pale teal face features: NO ivory-colored muzzle or ears on the rear echo, NO amber eyes, NO brown outlines on the rear echo. Make the rear head a ghostly time-delayed imprint: defined seafoam edges where it emerges behind the front head, dimmer teal planes toward the far left. ONE short restrained repeated teal ear-edge contour at far left suggests motion lag; do not add a third face. Both faces mostly overlap as one compact fox double-exposure symbol. Front head fully readable; rear echo eye, ear and cheek visible. No physical pendant attachment, ring, rope, cord, mounting plate, border, circle, body, smoke, swirling ribbon, particles, text, weapons or extra decorative elements. IMPORTANT: keep icon SIMPLE and readable at 32-48px. The painted surface and angular broad shadow planes should match the original, avoid flat emoji/sticker rendering, uniform thick navy keyline and glossy plastic. Real transparent background and clean alpha, compact centered motif filling 88 percent of square with balanced margins.
+
+Optimization:
+Generated RGBA PNG: 1254 x 1254, 1,178,233 bytes.
+Crop to visible alpha > 4 bounding box with 12 source pixels of safety padding;
+retain original alpha inside that crop. Resize premultiplied RGBA with Lanczos
+to a maximum 228-pixel subject inside a centered 256 x 256 canvas.
+Save 8-bit RGBA PNG, lossless compression level 9, optimize=true, no metadata
+or palette quantization. Final file: 72,237 bytes (loop version: 65,694 bytes).
+Existing Godot import settings and UID retained. RGBA8 texture: 256 KiB before
+engine overhead, no mipmaps. Reviewed at 32 / 48 / 96 pixels on dark and light
+backgrounds. Live game layout remains unverified.
+
+Cleanup:
+Replaced the loop version at the same runtime path; no duplicate rejected
+icons retained in runtime assets. Original generation remains outside assets.
+No gameplay, localization or unrelated images changed.

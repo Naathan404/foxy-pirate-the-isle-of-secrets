@@ -16,8 +16,8 @@
 | Thunder Rings — gọi các vành sét | — | — | Có |
 | Phản đòn bằng phồng gai | Có | Có | Có |
 
-Phase 1: từ đầy máu đến ngưỡng 60%. Phase 2 bắt đầu ở 60%; phase 3 bắt đầu ở
-20%. Tổng máu hiện tại: 138. Anchor Slam là đòn cận chiến riêng, có thể được AI
+Phase 1: từ đầy máu đến ngưỡng 65%. Phase 2 bắt đầu ở 65%; phase 3 bắt đầu ở
+33%. Tổng máu hiện tại: 200. Anchor Slam là đòn cận chiến riêng, có thể được AI
 chọn dù không nằm trong mảng skill của resource từng phase.
 
 AI chọn chiêu theo tình huống và có thể nối đòn. Artist làm các clip độc lập,

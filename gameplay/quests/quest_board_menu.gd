@@ -45,6 +45,7 @@ var _transition_tween: Tween
 
 func _ready() -> void:
 	_detail.action_requested.connect(_on_action_requested)
+	_detail.abandon_requested.connect(_on_abandon_requested)
 	_back.pressed.connect(close)
 	_audio.bind_menu_focus(_back)
 	InventoryHoverFeedback.attach(_back)
@@ -261,7 +262,7 @@ func _show_selection() -> void:
 	if _selected == null:
 		_detail.show_repair(_board, _wallet, _inventory)
 	else:
-		_detail.show_posting(_selected, _board)
+		_detail.show_posting(_selected, _board, _inventory)
 
 
 func _on_action_requested() -> void:
@@ -272,7 +273,9 @@ func _on_action_requested() -> void:
 		return
 
 	var feedback := ""
-	if _selected == _board.active:
+	if _selected == _board.active and not _board.is_complete():
+		_board.hand_in(_inventory)
+	elif _selected == _board.active:
 		var reward := _selected.get_reward_text()
 		if _board.claim(_wallet, _inventory):
 			feedback = TEXT.text("GAME_TEXT_0235") % reward
@@ -281,6 +284,13 @@ func _on_action_requested() -> void:
 	else:
 		_board.accept(_selected)
 	_refresh(feedback)
+
+
+func _on_abandon_requested() -> void:
+	if not visible or _is_closing:
+		return
+	if _board.abandon():
+		_refresh(TEXT.text("BOARD_QUEST_ABANDONED"))
 
 
 func _debug_advance() -> void:
