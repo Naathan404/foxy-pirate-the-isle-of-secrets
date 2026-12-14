@@ -5,7 +5,9 @@ extends Node
 ## biome be finished and does anything break", not "is it fair".
 ##
 ## Run as the main scene (autoloads must be live), with a window:
-##   godot --path . --resolution 1280x720 res://.claude/skills/misty-swamp-room-art/scripts/godot/misty_bot.tscn -- <laps> <report.json>
+##   godot --path . --resolution 1280x720 \
+##     res://.claude/skills/misty-swamp-room-art/scripts/godot/misty_bot.tscn \
+##     -- <laps> <report.json>
 ## Prints `BOT ...` lines; the JSON report lists every problem with its room and lap.
 
 const MAP_DIR := "res://world/biomes/misty_swamp/map/"
@@ -30,6 +32,22 @@ const GUARDIAN_DEFENDING := 1
 
 var _laps := 10
 var _report_path := "user://misty_bot_report.json"
+## Types the bot can look up by name, for `_class_of`. Class names are not constants in GDScript.
+var _bot_classes := {
+	"EnemyBase": EnemyBase,
+	"RaidStage": RaidStage,
+	"MistyGimmickProp": MistyGimmickProp,
+	"MistySustainPillar": MistySustainPillar,
+	"MistySyncPillar": MistySyncPillar,
+	"MistyGuardianPillar": MistyGuardianPillar,
+	"MistyRaisingBridge": MistyRaisingBridge,
+	"MistyBurrowHole": MistyBurrowHole,
+	"TreasureChest": TreasureChest,
+	"ExitSeal": ExitSeal,
+	"BossBase": BossBase,
+	"BossEncounter": BossEncounter,
+	"CampfireRestPoint": CampfireRestPoint,
+}
 var _manager: Node
 var _graph: Dictionary = {}
 var _problems: Array[Dictionary] = []
@@ -540,33 +558,8 @@ func _all(root: Node, type_name: String) -> Array:
 
 
 func _class_of(type_name: String) -> Variant:
-	match type_name:
-		"EnemyBase":
-			return EnemyBase
-		"RaidStage":
-			return RaidStage
-		"MistyGimmickProp":
-			return MistyGimmickProp
-		"MistySustainPillar":
-			return MistySustainPillar
-		"MistySyncPillar":
-			return MistySyncPillar
-		"MistyGuardianPillar":
-			return MistyGuardianPillar
-		"MistyRaisingBridge":
-			return MistyRaisingBridge
-		"MistyBurrowHole":
-			return MistyBurrowHole
-		"TreasureChest":
-			return TreasureChest
-		"ExitSeal":
-			return ExitSeal
-		"BossBase":
-			return BossBase
-		"BossEncounter":
-			return BossEncounter
-		"CampfireRestPoint":
-			return CampfireRestPoint
+	if _bot_classes.has(type_name):
+		return _bot_classes[type_name]
 	push_error("misty_bot: unknown type %s" % type_name)
 	return Node
 
