@@ -613,6 +613,7 @@ stage_id = &"tortuga_cell_freed"
 intense_music = true
 activation_area = NodePath("EntryArea")
 required_flag = &"tortuga_cell_opened"
+saved_with_flags = Array[StringName]([&"tortuga_cell_met"])
 spawner = NodePath("../Spawner")
 waves = Array[ExtResource("esc_wave")]([SubResource("Escape_0"), SubResource("Escape_1"), SubResource("Escape_2")])
 wave_pause_seconds = 0.5

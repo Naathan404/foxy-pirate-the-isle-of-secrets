@@ -3,8 +3,8 @@ extends Node3D
 ## One stage of a raid. Starts from an activation area or a scripted trigger, plays its
 ## scripted waves out of the ground one after another, and reports when the last enemy is
 ## gone, including the eggs and hatchlings an elite crab left behind. Completion is kept in
-## `GameManager.story_flags` for the run, so a cleared island never fights again; dying
-## mid-fight restarts the island from its first wave.
+## `GameManager.story_flags` and written to the run's save at once, so a cleared island never
+## fights again; dying mid-fight restarts the island from its first wave.
 
 signal started
 signal wave_started(number: int)
@@ -30,6 +30,9 @@ const MUSIC_GROUP := &"intense_raid_music"
 ## Optional. The activation area only counts once this story flag is set (a cell has been
 ## unlocked). The flag stays, so a Foxy who died mid-fight restarts by walking back in.
 @export var required_flag: StringName = &""
+## A won stage is written to the save at once, together with `required_flag`. List here any
+## other story flag the win depends on, so a loaded game never holds the win without it.
+@export var saved_with_flags: Array[StringName] = []
 @export var spawner: RaidGroundSpawner
 ## Only for waves with `arrives_on_ebb`: the room's tide that brings them.
 @export var tide: FlatTideController
@@ -250,7 +253,11 @@ func _try_advance() -> void:
 	_active = false
 	set_physics_process(false)
 	_set_tide_speed(1.0)
-	get_node("/root/GameManager").story_flags[stage_id] = true
+	var manager := get_node("/root/GameManager")
+	manager.story_flags[stage_id] = true
+	var kept: Array[StringName] = [stage_id, required_flag]
+	kept.append_array(saved_with_flags)
+	manager.keep_flags_in_save(kept)
 	_disable_activation_area()
 	cleared.emit()
 
