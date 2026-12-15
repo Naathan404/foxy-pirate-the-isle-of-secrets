@@ -19,6 +19,11 @@ const CUE_VOLUME_DB := -14.0
 const FLASH_LEAD_SECONDS := 0.2
 const FLASH_LEAD_MAX_SHARE := 0.5
 const STRIKE_SECONDS := 0.28
+## Index returned for a zone that was skipped; every setter ignores it.
+const SKIPPED := -1
+## Aimed zones stay hidden until this long before the hit, then show the final, fixed aim.
+const AIM_LOCK_SECONDS := 0.45
+const AIM_LOCK_MAX_SHARE := 0.6
 const CANCEL_SECONDS := 0.1
 const COIL_SIZE := Vector2(1.13, 0.86)
 const COIL_LEAN_RADIANS := 0.11
@@ -30,12 +35,16 @@ const WARNING_MIN_STRENGTH := 0.08
 const WARNING_MAX_STRENGTH := 0.42
 const FLASH_STRENGTH := 0.58
 const GROUND_LIFT_METERS := 0.06
+## Strips and swipes past this many live zones are skipped, so a crowd stays cheap to draw.
+## Circles mark where a hit lands from afar, so they are always drawn.
+const MAX_LIVE_ZONES := 8
 const GLINT_SIZE_METERS := 1.25
 ## The sparkle sits this far up from the feet towards the top of the artwork.
 const GLINT_HEIGHT_SHARE := 0.85
 const FALLBACK_GLINT_HEIGHT_METERS := 1.6
 
 static var _zone_mesh: PlaneMesh
+static var _live_zones: int = 0
 static var _glint_mesh: QuadMesh
 
 var _enemy: EnemyBase
@@ -51,6 +60,8 @@ var _pose_lean: float = 0.0
 var _zones: Array[MeshInstance3D] = []
 ## Offset from the enemy for zones that follow it, null for zones fixed on the ground.
 var _zone_offsets: Array = []
+var _zone_aimed: Array[bool] = []
+var _zone_hidden: Array[bool] = []
 var _zone_count: int = 0
 var _glint: MeshInstance3D
 
@@ -72,23 +83,39 @@ func is_winding_up() -> bool:
 
 
 ## Whether the sparkle has shown: an attack that aims should stop turning now.
+## True from shortly before the hit: aimed zones show and an aiming attack stops turning.
+func is_aim_locked() -> bool:
+	var lock_seconds := minf(AIM_LOCK_SECONDS, _duration * AIM_LOCK_MAX_SHARE)
+	return _phase == Phase.WINDUP and _duration - _elapsed <= lock_seconds
+
+
 func is_committed() -> bool:
 	return _phase == Phase.WINDUP and _flashed
 
 
-func add_circle(center: Vector3, radius: float, follow: bool = true) -> int:
+## `aimed` zones appear only once the aim is locked, see `is_aim_locked`.
+func add_circle(
+	center: Vector3, radius: float, follow: bool = true, aimed: bool = false
+) -> int:
 	var index := _take_zone()
+	_zone_aimed[index] = aimed
 	_place_zone(index, center, 0.0, Vector2.ONE * radius * 2.0, Shape.CIRCLE, follow)
 	return index
 
 
 func set_circle(index: int, center: Vector3, radius: float, follow: bool = true) -> void:
+	if index == SKIPPED:
+		return
 	_place_zone(index, center, 0.0, Vector2.ONE * radius * 2.0, Shape.CIRCLE, follow)
 
 
 ## Hides a zone which a re-planned attack no longer needs, until it is set again.
 func set_zone_shown(index: int, shown: bool) -> void:
-	_zones[index].visible = shown
+	if index == SKIPPED:
+		return
+	_zone_hidden[index] = not shown
+	if not _zone_aimed[index] or is_aim_locked():
+		_zones[index].visible = shown
 
 
 ## Width of the first box of a damage shape, for the lane of a body that rams.
@@ -101,13 +128,20 @@ static func get_body_width(hitbox: Area3D, fallback: float) -> float:
 
 
 ## A strip from `from` to `to`, for charges and straight shots.
-func add_lane(from: Vector3, to: Vector3, width: float, follow: bool = true) -> int:
+func add_lane(
+	from: Vector3, to: Vector3, width: float, follow: bool = true, aimed: bool = false
+) -> int:
+	if _live_zones >= MAX_LIVE_ZONES:
+		return SKIPPED
 	var index := _take_zone()
+	_zone_aimed[index] = aimed
 	set_lane(index, from, to, width, follow)
 	return index
 
 
 func set_lane(index: int, from: Vector3, to: Vector3, width: float, follow: bool = true) -> void:
+	if index == SKIPPED:
+		return
 	var along := Vector3(to.x - from.x, 0.0, to.z - from.z)
 	var length := maxf(0.1, along.length())
 	var center := from + along * 0.5
@@ -118,7 +152,7 @@ func set_lane(index: int, from: Vector3, to: Vector3, width: float, follow: bool
 
 ## The ground under a damage shape (box, sphere, cylinder or capsule), where it is now.
 func add_hitbox(hitbox: Area3D) -> void:
-	if not is_instance_valid(hitbox):
+	if not is_instance_valid(hitbox) or _live_zones >= MAX_LIVE_ZONES:
 		return
 	for child: Node in hitbox.get_children():
 		var shape_node := child as CollisionShape3D
@@ -176,6 +210,10 @@ func advance(delta: float) -> void:
 				reset()
 
 
+func _exit_tree() -> void:
+	_hide_parts()
+
+
 ## Detached parts for the loading screen, so the shaders compile before the first fight.
 static func build_warmup_visuals() -> Array[Node]:
 	var nodes: Array[Node] = [_make_part(_get_zone_mesh()), _make_part(_get_glint_mesh())]
@@ -201,8 +239,11 @@ func _advance_windup() -> void:
 	# Coil quickly, then hold: a held pose is easier to read than a slow drift.
 	var coil := 1.0 - pow(1.0 - clampf(progress * 1.5, 0.0, 1.0), 3.0)
 	_set_pose(Vector2.ONE.lerp(COIL_SIZE, coil), COIL_LEAN_RADIANS * coil)
+	var locked := is_aim_locked()
 	for index in _zone_count:
 		var zone := _zones[index]
+		if _zone_aimed[index]:
+			zone.visible = locked and not _zone_hidden[index]
 		if _zone_offsets[index] != null:
 			zone.global_position = _enemy.global_position + (_zone_offsets[index] as Vector3)
 		zone.set_instance_shader_parameter(&"progress", progress)
@@ -253,12 +294,16 @@ func _update_glint(share: float) -> void:
 func _take_zone() -> int:
 	var index := _zone_count
 	_zone_count += 1
+	_live_zones += 1
 	if index == _zones.size():
 		var zone := _make_part(_get_zone_mesh())
 		add_child(zone)
 		zone.top_level = true
 		_zones.append(zone)
 		_zone_offsets.append(null)
+		_zone_aimed.append(false)
+		_zone_hidden.append(false)
+	_zone_hidden[index] = false
 	return index
 
 
@@ -283,10 +328,11 @@ func _place_zone(
 		zone.set_instance_shader_parameter(&"progress", 0.0)
 		zone.set_instance_shader_parameter(&"flash", 0.0)
 		zone.reset_physics_interpolation()
-		zone.visible = true
+		zone.visible = not _zone_aimed[index]
 
 
 func _hide_parts() -> void:
+	_live_zones = maxi(0, _live_zones - _zone_count)
 	for index in _zone_count:
 		_zones[index].visible = false
 	_zone_count = 0
