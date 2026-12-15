@@ -84,7 +84,7 @@ func _add_lanes(skeleton: CoralSkeleton) -> void:
 	if _special_attack:
 		for spot: Vector3 in skeleton.plan_special_landings():
 			_lanes.append(
-				_telegraph.add_circle(spot, skeleton.get_special_landing_radius(), false)
+				_telegraph.add_circle(spot, skeleton.get_special_landing_radius(), false, true)
 			)
 		return
 	if _active_shot_mode == CoralSkeleton.ShotMode.FAN:
@@ -94,7 +94,7 @@ func _add_lanes(skeleton: CoralSkeleton) -> void:
 	var from := _lane_start(skeleton)
 	for angle: float in _lane_angles:
 		var to := from + skeleton.get_lane_direction(angle) * LANE_LENGTH_METERS
-		_lanes.append(_telegraph.add_lane(from, to, LANE_WIDTH_METERS))
+		_lanes.append(_telegraph.add_lane(from, to, LANE_WIDTH_METERS, true, true))
 
 
 func _lane_start(skeleton: CoralSkeleton) -> Vector3:
@@ -108,7 +108,7 @@ func _aim(skeleton: CoralSkeleton) -> void:
 	if skeleton.is_aim_locked():
 		return
 	skeleton.face_target()
-	if delay <= EnemyTelegraph.FLASH_LEAD_SECONDS:
+	if _telegraph.is_aim_locked():
 		skeleton.lock_aim()
 	if not _telegraph.is_winding_up():
 		return

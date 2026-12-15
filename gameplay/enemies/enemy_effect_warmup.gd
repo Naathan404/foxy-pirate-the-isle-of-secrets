@@ -22,11 +22,14 @@ enum Effect {
 	SCENERY,
 	WEAPON_LIGHT,
 	CHARMS,
+	CORAL_SKELETON,
 }
 
 const ENEMY_EFFECTS: Dictionary[String, Effect] = {
 	"res://gameplay/enemies/crab/crab.tscn": Effect.CRAB_SLAM,
 	"res://gameplay/enemies/crab/elite_crab.tscn": Effect.CRAB_SLAM,
+	"res://gameplay/enemies/coral_skeleton/coral_skeleton.tscn": Effect.CORAL_SKELETON,
+	"res://gameplay/enemies/coral_skeleton/elite_coral_skeleton.tscn": Effect.CORAL_SKELETON,
 	"res://gameplay/enemies/barrel/barrel.tscn": Effect.BARREL_INK,
 	"res://assets/spine/enemies/Enemy_Barrel/elite_barrel.tscn": Effect.BARREL_INK,
 	"res://gameplay/enemies/venom_vine/venom_vine.tscn": Effect.VENOM_SHOT,
@@ -55,6 +58,11 @@ const EFFECT_SCENES: Dictionary[Effect, Array] = {
 		"res://gameplay/weapons/stormstring_burst.tscn",
 		"res://gameplay/weapons/stormstring_flight_particles.tscn",
 		"res://assets/vfx/aim_telegraph/Aim_Telegraph.tscn",
+	],
+	Effect.CORAL_SKELETON:
+	[
+		"res://gameplay/enemies/coral_skeleton/coral_skeleton_bullet.tscn",
+		"res://gameplay/enemies/coral_skeleton/coral_skeleton_vfx.tscn",
 	],
 	Effect.RAID_BURST: ["res://world/gimmick/raid/ground_burst_effect.tscn"],
 	Effect.FLAT_TIDE: ["res://world/gimmick/flat_tide/flat_tide_spawn_effect.tscn"],

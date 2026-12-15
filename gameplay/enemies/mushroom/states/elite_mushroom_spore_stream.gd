@@ -30,7 +30,7 @@ func _enter() -> void:
 	elite.face_direction(_locked_direction)
 	elite.begin_charge_animation(_windup_duration)
 	_telegraph = elite.telegraph_attack(_windup_duration, false)
-	_lane = _telegraph.add_lane(elite.global_position, elite.global_position, 0.1, false)
+	_lane = _telegraph.add_lane(elite.global_position, elite.global_position, 0.1, false, true)
 	_show_stream_lane(elite)
 	var feedback := elite.get_elite_feedback()
 	if feedback != null:
@@ -65,7 +65,7 @@ func _update(delta: float) -> void:
 
 func _update_windup(elite: EliteMushroom) -> void:
 	if not _aim_locked and elite.has_target():
-		if _remaining <= elite.stream_aim_lock_seconds:
+		if _telegraph.is_aim_locked():
 			_aim_locked = true
 			_locked_direction = elite.apply_stream_aim_jitter(_locked_direction)
 			elite.face_direction(_locked_direction)

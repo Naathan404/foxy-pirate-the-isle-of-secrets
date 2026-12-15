@@ -103,7 +103,7 @@ func _start_telegraph(barrel: Barrel) -> void:
 		return
 	var from := _aim_lane_start(barrel)
 	var to := from + barrel.get_aim_lane_direction(false) * AIM_LANE_LENGTH_METERS
-	_aim_lane = _telegraph.add_lane(from, to, AIM_LANE_WIDTH_METERS)
+	_aim_lane = _telegraph.add_lane(from, to, AIM_LANE_WIDTH_METERS, true, true)
 
 
 func _aim_lane_start(barrel: Barrel) -> Vector3:
@@ -117,7 +117,7 @@ func _update_aim_lane() -> void:
 	var barrel := enemy as Barrel
 	if barrel == null or _aim_lane < 0 or not _telegraph.is_winding_up():
 		return
-	if not _aim_locked and _telegraph.is_committed():
+	if not _aim_locked and _telegraph.is_aim_locked():
 		_aim_locked = true
 		if barrel.should_aim_at_target():
 			barrel.aim_at_target()

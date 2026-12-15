@@ -5,8 +5,8 @@
 
 [resource]
 script = ExtResource("1_data")
-max_hp = 10.0
-move_speed = 1.7
+max_hp = 13.0
+move_speed = 5.0
 acceleration = 24.0
 deceleration = 30.0
 attack_damage = 2.0

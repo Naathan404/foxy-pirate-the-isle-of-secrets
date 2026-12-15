@@ -88,15 +88,14 @@ func _update_prepare(delta: float) -> void:
 
 func _update_charge(delta: float) -> void:
 	enemy.stop_movement(delta)
-	_track_dash_aim()
 	if _timer_finished(delta):
 		_get_feedback().end_telegraph()
 		_start_dash()
 
 
-## The lane follows the target until the sparkle, then the first dash is committed to it.
+## The first dash aims once, as the charge begins, and the lane shows that fixed line.
 func _track_dash_aim() -> void:
-	if not _telegraph.is_winding_up() or _telegraph.is_committed() or not enemy.has_target():
+	if not _telegraph.is_winding_up() or not enemy.has_target():
 		return
 	_aim_dash_at(enemy.target.global_position)
 	enemy.face_direction(_dash_direction)
