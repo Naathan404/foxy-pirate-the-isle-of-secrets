@@ -102,6 +102,8 @@ var _weapon_id: StringName
 var _secondary: bool = false
 var _clip: StringName = &"bow"
 var _jab: int = -1
+## The next harpoon attack is the combo finisher and uses its own heavy clip.
+var _finisher: bool = false
 var _since_attack: float = INF
 var _spine: Node3D
 var _weapon: Sprite3D
@@ -169,6 +171,10 @@ func set_attack(weapon_id: StringName, secondary: bool, is_attacking: bool, rest
 	if released:
 		return
 	_start_clip()
+
+
+func set_finisher(value: bool) -> void:
+	_finisher = value
 
 
 func set_progress(value: float) -> void:
@@ -311,6 +317,9 @@ func _start_clip() -> void:
 	_clip = _weapon_id
 	if _secondary:
 		_clip = StringName(String(_weapon_id) + "_skill")
+	elif _weapon_id == &"harpoon" and _finisher:
+		_jab = -1
+		_clip = &"harpoon_finisher"
 	elif _weapon_id == &"harpoon":
 		_jab = (_jab + 1) % HARPOON_JABS if _since_attack < JAB_CHAIN_SECONDS else 0
 		_clip = StringName("harpoon_%d" % _jab)

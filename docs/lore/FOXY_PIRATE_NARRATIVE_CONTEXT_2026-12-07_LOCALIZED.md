@@ -594,7 +594,7 @@ Ancient Key of Embers giữ nguyên dạng số nhiều Embers trong tiếng Anh
 | Large | Lớn |
 | Arrow | Mũi tên |
 | Bullet | Đạn |
-| Shotgun Shell | Đạn súng hoa cải |
+| Hellfire Shell | Đạn Hỏa Ngục |
 | Treasure Chest | Rương kho báu |
 | Journal | Nhật ký |
 | Blubberbeard’s Journal | Nhật ký của Blubberbeard |
@@ -653,10 +653,10 @@ GDD ghi Dragger; Dagger là cách viết tiếng Anh đề xuất cho dao găm, 
 | English (EN) | Tiếng Việt (VI) |
 |---|---|
 | Dagger | Dao găm |
-| Harpoon | Lao móc |
+| Thunderpike | Lôi Thương |
 | Greatsword | Đại kiếm |
 | Bow | Cung |
-| Shotgun | Súng hoa cải |
+| Hellfire Blunderbuss | Súng Hỏa Ngục |
 | Meteor Staff | Trượng Thiên Thạch |
 | Frost Staff | Trượng Băng Giá |
 | Blood Staff | Trượng Huyết |
@@ -745,8 +745,7 @@ Chỉ là glossary tham chiếu cho tên đã trao đổi hoặc cách gọi mô
 | Cursed Stone | Đá nguyền rủa |
 | Enemy Note | Ghi chép về quái vật |
 | Pirate Boss Journal | Nhật ký thuyền trưởng hải tặc |
-| Shotgun Shells | Bó đạn súng hoa cải |
-| Pirate Shotgun | Súng hoa cải hải tặc |
+| Hellfire Shells | Bó Đạn Hỏa Ngục |
 | Fiber | Sợi thực vật |
 | Pebble | Đá cuội |
 | Coral | San hô |
@@ -852,7 +851,7 @@ localization:
     "Large": "Lớn"
     "Arrow": "Mũi tên"
     "Bullet": "Đạn"
-    "Shotgun Shell": "Đạn súng hoa cải"
+    "Hellfire Shell": "Đạn Hỏa Ngục"
     "Treasure Chest": "Rương kho báu"
     "Journal": "Nhật ký"
     "Blubberbeard’s Journal": "Nhật ký của Blubberbeard"
@@ -893,10 +892,10 @@ localization:
     "Frostbite Shatter": "Băng Vỡ"
   weapons_display_names_vi:
     "Dagger": "Dao găm"
-    "Harpoon": "Lao móc"
+    "Thunderpike": "Lôi Thương"
     "Greatsword": "Đại kiếm"
     "Bow": "Cung"
-    "Shotgun": "Súng hoa cải"
+    "Hellfire Blunderbuss": "Súng Hỏa Ngục"
     "Meteor Staff": "Trượng Thiên Thạch"
     "Frost Staff": "Trượng Băng Giá"
     "Blood Staff": "Trượng Huyết"
@@ -973,8 +972,7 @@ localization:
     "Cursed Stone": "Đá nguyền rủa"
     "Enemy Note": "Ghi chép về quái vật"
     "Pirate Boss Journal": "Nhật ký thuyền trưởng hải tặc"
-    "Shotgun Shells": "Bó đạn súng hoa cải"
-    "Pirate Shotgun": "Súng hoa cải hải tặc"
+    "Hellfire Shells": "Bó Đạn Hỏa Ngục"
     "Fiber": "Sợi thực vật"
     "Pebble": "Đá cuội"
     "Coral": "San hô"

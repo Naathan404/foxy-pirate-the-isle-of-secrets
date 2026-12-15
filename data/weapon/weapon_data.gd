@@ -6,6 +6,8 @@ enum WeaponCategory { MELEE, RANGED, STAFF }
 @export var weapon_id: StringName = &"dagger"
 @export var display_name: String = "Dagger"
 @export var icon: Texture2D
+## Crafting plan artwork used by the inventory's Blueprint view.
+@export var blueprint_icon: Texture2D
 @export_multiline var description: String = ""
 @export var category: WeaponCategory = WeaponCategory.MELEE
 @export_range(0.1, 3.0, 0.05) var attack_speed_multiplier: float = 1.0

@@ -1,14 +1,14 @@
-[gd_resource type="Resource" script_class="BaseItem" format=3]
+[gd_resource type="Resource" script_class="BaseItem" format=3 uid="uid://vd8jvru08b6i"]
 
-[ext_resource type="Script" path="res://gameplay/inventory/base_item.gd" id="1_item"]
-[ext_resource type="Texture2D" path="res://assets/sprites/items/blueprints/shotgun_blueprint.png" id="2_icon"]
-[ext_resource type="Resource" path="res://data/weapon/weapon_shotgun.tres" id="3_weapon"]
+[ext_resource type="Script" uid="uid://ctgfs8oma6tdq" path="res://gameplay/inventory/base_item.gd" id="1_item"]
+[ext_resource type="Texture2D" uid="uid://ccxwb2jyuufuo" path="res://assets/sprites/items/blueprints/shotgun_blueprint.png" id="2_icon"]
+[ext_resource type="Resource" uid="uid://dv4qf7hldb1oq" path="res://data/weapon/weapon_shotgun.tres" id="3_weapon"]
 
 [resource]
 script = ExtResource("1_item")
 item_id = "blueprint_shotgun"
-display_name = "Shotgun Blueprint"
+display_name = "Hellfire Blunderbuss Blueprint"
 icon = ExtResource("2_icon")
-description = "Lets Tortuga craft the Shotgun."
+description = "Lets Tortuga craft the Hellfire Blunderbuss."
 type = 3
 weapon_blueprint = ExtResource("3_weapon")

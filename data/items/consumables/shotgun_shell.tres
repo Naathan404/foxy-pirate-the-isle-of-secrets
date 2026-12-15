@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_item")
 item_id = "shotgun_shell"
-display_name = "Shotgun Shell"
+display_name = "Hellfire Shell"
 icon = ExtResource("2_icon")
-description = "A red paper shell filled with gunpowder and lead pellets. The Shotgun loads four at a time and uses one per shot."
+description = "A red paper shell filled with gunpowder and lead pellets. The Hellfire Blunderbuss loads four at a time and uses one per shot."
 max_stack = 20

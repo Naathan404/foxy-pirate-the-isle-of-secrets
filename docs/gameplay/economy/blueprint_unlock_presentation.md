@@ -52,6 +52,27 @@ trống); dòng "Bring the materials to Master Tortuga to forge it." Không hi�
 giá chế tạo vì chúng do `TortugaCatalog` quản lý, tránh nhân đôi nguồn dữ liệu. Tờ giấy kỹ
 thuật dùng giấy tím than, nét kem; con dấu "BLUEPRINT" là ruy băng đỏ `TypeCharm.png`.
 
+## Icon bản vẽ
+
+`WeaponData.blueprint_icon` giữ ảnh bản vẽ riêng cho dagger, Storm Bow,
+Thunderpike, shotgun và Meteor Staff. Tab Blueprint của Inventory dùng ảnh này
+cho cả ô danh sách và ảnh xem lớn; tab vũ khí vẫn dùng `WeaponData.icon`.
+Các Blueprint pickup hiện có trỏ tới cùng PNG trong
+`assets/sprites/items/blueprints/`. Dagger có bản vẽ trong bộ sưu tập nhưng
+không thêm pickup, điều kiện mở khóa hoặc phần thưởng mới.
+
+Bản vẽ có vũ khí tương ứng trong bộ sưu tập được đánh dấu bằng huy hiệu chế tạo
+giống UI lò rèn. Tooltip ghi trạng thái đã chế tạo; box phải hiện “Đã chế tạo”
+và hướng dẫn sang mục Vũ khí để trang bị, không yêu cầu giao lại nguyên liệu.
+Trạng thái lấy từ `WeaponController.is_weapon_owned`, gồm cả dagger có sẵn lúc
+bắt đầu; không thêm cờ lịch sử chế tạo hoặc thay đổi save. Bản vẽ chưa có vũ khí
+vẫn hiện nguyên liệu và vị trí chế tạo. Nội dung có đủ EN/VI.
+
+Ảnh dùng nét mực nâu trên giấy da, không chứa chữ để dùng chung cho EN/VI.
+Giữ nền trong suốt, PNG nén không mất dữ liệu và import lossless, không mipmap.
+Khi thay icon, cập nhật đúng file đang được tham chiếu, không giữ bản thử hoặc
+ảnh sinh độ phân giải lớn trong thư mục runtime.
+
 ## Chỉnh trong Godot
 
 Mở `gameplay/weapons/blueprints/blueprint_unlock.tscn`:

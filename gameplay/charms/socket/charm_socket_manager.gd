@@ -404,7 +404,13 @@ func _dispatch_input(
 	if not is_instance_valid(actor) or not actor.has_method("build_attack_context"):
 		charm_activation_rejected.emit(socket_id, &"actor_context_unavailable")
 		return false
-	var attack_context := actor.call("build_attack_context") as AttackContext
+	# Charm aims freely; the weapon's own aim cone belongs to its attacks only.
+	var aim_builder := (
+		&"build_charm_aim_context"
+		if actor.has_method(&"build_charm_aim_context")
+		else &"build_attack_context"
+	)
+	var attack_context := actor.call(aim_builder) as AttackContext
 	if attack_context == null:
 		charm_activation_rejected.emit(socket_id, &"attack_context_unavailable")
 		return false

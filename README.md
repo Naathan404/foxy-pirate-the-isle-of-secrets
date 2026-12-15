@@ -37,7 +37,7 @@ khóa cổ và dựng lại nơi trú chân cho những người còn sống só
 ## Tính năng
 
 - **Chiến đấu:** né đòn bằng dash, quản lý HP, SP và Chaos; đánh quái thường, quái tinh anh và boss.
-- **Năm loại vũ khí:** Dagger, Storm Bow, Harpoon, Shotgun và Meteor Staff, mỗi loại có đòn
+- **Năm loại vũ khí:** Dagger, Storm Bow, Thunderpike, Hellfire Blunderbuss và Meteor Staff, mỗi loại có đòn
   thường và kỹ năng riêng.
 - **Trang bị:** chế tạo và cường hóa vũ khí từ bản vẽ và nguyên liệu; gắn Charm chủ động hoặc
   bị động vào ba ô.

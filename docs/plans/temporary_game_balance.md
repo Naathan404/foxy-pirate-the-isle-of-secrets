@@ -9,9 +9,9 @@ và máu tăng thêm chưa được chốt; chưa quy đổi sang chỉ số run
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Cận chiến | Dagger | 100 | 100 | 100 | 0 | 0 | Trung bình | 100% | Mặc định |
 | Cận chiến | Greatsword | 175 | 125 | 50 | 2 | 0 | Đánh chậm, máu trâu | 100% | Map ẩn |
-| Cận chiến | Harpoon | 125 | 200 | 75 | 1 | 0 | Đánh xa, kiểm soát | 100% | Map ẩn |
+| Cận chiến | Thunderpike | 125 | 200 | 75 | 1 | 0 | Đánh xa, kiểm soát | 100% | Map ẩn |
 | Đánh xa | Bow | 90 | 750 | 125 | 0 | 0 | Bắn xa nhất, tốn mũi tên | 100% | Thợ rèn |
-| Đánh xa | Shotgun | 35 mỗi viên đạn | 350 | 50 | 0 | 0 | Damage to nhất nếu đứng gần | 100% | Map ẩn |
+| Đánh xa | Hellfire Blunderbuss | 35 mỗi viên đạn | 350 | 50 | 0 | 0 | Damage to nhất nếu đứng gần | 100% | Map ẩn |
 | Pháp sư | Meteor Staff | 150/25/s | 500 | 100 | 0 | 75 | Sát thương lớn, tiêu tốn nhiều mana | 100% | Map ẩn |
 | Pháp sư | Frost Staff | 100/25/s | 500 | 100 | 0 | 50 | Sát thương bé, tiêu tốn ít mana | 100% | Map ẩn |
 | Pháp sư | Blood Staff | 125/25/s | 500 | 100 | 0 | 75 | Sát thương trung bình, có hồi máu | 100% | Map ẩn |
@@ -23,8 +23,8 @@ gian duy trì hay cách áp dụng phần sát thương theo giây.
 
 | Map | Blueprint vũ khí | Số blueprint |
 | --- | --- | --- |
-| Coral Valley | Bow (cung), Harpoon (thương) | 2 |
-| Misty Swamp | Shotgun, Blood Staff | 2 |
+| Coral Valley | Bow (cung), Thunderpike (thương) | 2 |
+| Misty Swamp | Hellfire Blunderbuss, Blood Staff | 2 |
 | Ice — Nghĩa địa băng giá | Frost Staff, Greatsword | 2 |
 | Lava — Núi của thợ rèn | Meteor Staff | 1 |
 
@@ -87,8 +87,8 @@ pool thuộc tính forge và công thức chế tạo vũ khí.
 
 | Nhóm | Vũ khí | Pool nguyên liệu |
 | --- | --- | --- |
-| Cận chiến | Dagger, Harpoon, Greatsword | Càng cua (Coral), dây leo (Misty), đá golem (Ice), xương skeleton (cả bốn map) |
-| Đánh xa | Bow, Shotgun | Vỏ ốc (Coral), đạn thuốc súng (Coral), đuôi đom đóm (Misty), đạn pháo (Lava) |
+| Cận chiến | Dagger, Thunderpike, Greatsword | Càng cua (Coral), dây leo (Misty), đá golem (Ice), xương skeleton (cả bốn map) |
+| Đánh xa | Bow, Hellfire Blunderbuss | Vỏ ốc (Coral), đạn thuốc súng (Coral), đuôi đom đóm (Misty), đạn pháo (Lava) |
 | Pháp sư | Blood Staff, Frost Staff, Meteor Staff | Đầu nấm (Misty), dịch slime hỏa (Lava), bóng tuyết (Ice), áo choàng ghost (Ice), lửa song sinh (Lava), xương skeleton (cả bốn map) |
 
 #### Công thức forge cho từng vũ khí
@@ -96,10 +96,10 @@ pool thuộc tính forge và công thức chế tạo vũ khí.
 | Vũ khí | Nguyên liệu chính | Nguyên liệu phụ | Vàng tầng 2 | Vàng tầng 3 |
 | --- | --- | --- | --- | --- |
 | Dagger | 2 xương skeleton | 1 càng cua (Coral) | 10 | 7 |
-| Harpoon | 2 càng cua (Coral) | 1 dây leo (Misty) | 10 | 7 |
+| Thunderpike | 2 càng cua (Coral) | 1 dây leo (Misty) | 10 | 7 |
 | Greatsword | 2 đá golem (Ice) | 1 xương skeleton | 10 | 7 |
 | Bow | 2 đuôi đom đóm (Misty) | 1 vỏ ốc (Coral) | 10 | 7 |
-| Shotgun | 2 đạn thuốc súng (Coral) | 1 đạn pháo (Lava) | 10 | 7 |
+| Hellfire Blunderbuss | 2 đạn thuốc súng (Coral) | 1 đạn pháo (Lava) | 10 | 7 |
 | Blood Staff | 2 đầu nấm (Misty) | 1 dịch slime hỏa (Lava) | 10 | 7 |
 | Frost Staff | 2 bóng tuyết (Ice) | 1 áo choàng ghost (Ice) | 10 | 7 |
 | Meteor Staff | 2 lửa song sinh (Lava) | 1 xương skeleton | 10 | 7 |

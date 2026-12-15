@@ -281,6 +281,11 @@ func set_dagger_combo_index(index: int) -> void:
 		_idle_preview.set_dagger_combo_index(index)
 
 
+func set_harpoon_finisher(value: bool) -> void:
+	if is_instance_valid(_idle_preview):
+		_idle_preview.set_harpoon_finisher(value)
+
+
 func set_attack_spine_override(animation_name: String, skin_name: String = "") -> void:
 	if is_instance_valid(_idle_preview):
 		_idle_preview.set_attack_spine_override(animation_name, skin_name)

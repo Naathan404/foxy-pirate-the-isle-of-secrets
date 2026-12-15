@@ -24,7 +24,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_3.tscn" id="seaweed_3"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
 [ext_resource type="Texture2D" uid="uid://d2a1nxpi3fbfd" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_12_shore.png" id="shore_texture"]
-[ext_resource type="Resource" path="res://data/items/blueprints/shotgun_blueprint.tres" id="shotgun_blueprint"]
+[ext_resource type="Resource" path="res://data/items/blueprints/harpoon_blueprint.tres" id="harpoon_blueprint"]
 [ext_resource type="PackedScene" path="res://gameplay/enemies/coral_skeleton/elite_coral_skeleton.tscn" id="tide_elite_skeleton"]
 [ext_resource type="PackedScene" uid="uid://cc1ru3vys4du" path="res://gameplay/enemies/coral_skeleton/coral_skeleton.tscn" id="tide_skeleton"]
 [ext_resource type="PackedScene" uid="uid://f5db4eqg3ocu" path="res://world/objects/treasure_chest.tscn" id="treasure_chest"]
@@ -158,9 +158,9 @@ shader_parameter/highlight_tint = Color(1, 0.96, 1.08, 1)
 shader_parameter/vignette_color = Color(0.04, 0.02, 0.1, 1)
 shader_parameter/vignette_strength = 0.42
 
-[sub_resource type="Resource" id="ShotgunDrop"]
+[sub_resource type="Resource" id="HarpoonDrop"]
 script = ExtResource("item_drop")
-item = ExtResource("shotgun_blueprint")
+item = ExtResource("harpoon_blueprint")
 
 [sub_resource type="Resource" id="RaidW1_1"]
 script = ExtResource("raid_spawn")
@@ -413,11 +413,11 @@ transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 5, 0, -12.1)
 ground_shadow = true
 
 [node name="TreasureChest" parent="." index="8" unique_id=789321807 instance=ExtResource("treasure_chest")]
-editor_description = "Hidden cove reward: Shotgun Blueprint and 20-30 gold. Breaking the chest starts the skeleton raid."
+editor_description = "Hidden cove reward: Harpoon Blueprint and 20-30 gold. Breaking the chest starts the skeleton raid."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, -0.1936377, 0)
 gold_min = 20
 gold_max = 30
-item_drops = Array[ExtResource("item_drop")]([SubResource("ShotgunDrop")])
+item_drops = Array[ExtResource("item_drop")]([SubResource("HarpoonDrop")])
 
 [node name="RaidGateWest" parent="." index="9" unique_id=2114863301 instance=ExtResource("raid_gate")]
 editor_description = "Shuts the west pier (to room_11) while the raid is fought."

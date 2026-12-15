@@ -45,10 +45,17 @@ const MAX_SCENERY_PER_RAY := 8
 @export_range(0.0, 0.4, 0.01, "suffix:m") var lunge_meters: float = 0.18
 @export_range(0.0, 8.0, 0.1) var lunge_shake_pixels: float = 2.5
 
+@export_group("Finisher")
+## The last thrust of the combo (a heavy combo step) is wider than a normal one.
+@export_range(1.0, 3.0, 0.05) var finisher_width_multiplier: float = 1.6
+@export_range(1.0, 4.0, 0.1) var finisher_target_hold_multiplier: float = 2.0
+@export_range(0.5, 1.5, 0.01) var finisher_swing_pitch: float = 0.8
+
 var _elapsed: float = 0.0
 var _impact_played: bool = false
 var _pierced: int = 0
 var _waved: bool = false
+var _finisher: bool = false
 
 @onready var _vfx: Node3D = $ThrustVFX
 
@@ -106,12 +113,17 @@ func activate() -> void:
 	_impact_played = false
 	_pierced = 0
 	_waved = false
+	_finisher = _is_finisher()
 	_sync_transform()
 	if not dash_attack:
 		_play_lunge()
 	var reach: float = dash_tip_reach if dash_attack else context.range_units
+	var width := thrust_width
+	if _finisher:
+		reach *= context.combo_step.reach_multiplier
+		width *= finisher_width_multiplier
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(thrust_width, thrust_height, reach)
+	shape.size = Vector3(width, thrust_height, reach)
 	var collider := hitbox.get_node("CollisionShape3D") as CollisionShape3D
 	collider.shape = shape
 	collider.position = Vector3(0.0, thrust_height * 0.5, -reach * 0.5 - 0.12)
@@ -119,11 +131,11 @@ func activate() -> void:
 	hitbox.begin_attack_with_context(
 		context.create_damage_context(), HitBox.RehitPolicy.ONCE_PER_ATTACK
 	)
-	_vfx.call("strike", reach * context.hitbox_multiplier, thrust_width * context.hitbox_multiplier)
+	_vfx.call("strike", reach * context.hitbox_multiplier, width * context.hitbox_multiplier)
 	get_node("/root/AudioManager").play_sfx(
 		DASH_THRUST_SOUND if dash_attack else SWING_SOUND,
 		DASH_THRUST_VOLUME_DB if dash_attack else THRUST_VOLUME_DB,
-		1.0 if dash_attack else randf_range(0.97, 1.04)
+		1.0 if dash_attack else _swing_pitch()
 	)
 	hitbox.sample_shape()
 
@@ -143,6 +155,14 @@ func deactivate() -> void:
 		hitbox.end_attack()
 	if is_instance_valid(_vfx):
 		_vfx.call("finish")
+
+
+func _is_finisher() -> bool:
+	return context.combo_step != null and context.combo_step.heavy_impact
+
+
+func _swing_pitch() -> float:
+	return finisher_swing_pitch if _finisher else randf_range(0.97, 1.04)
 
 
 func _sync_transform() -> void:
@@ -184,7 +204,9 @@ func _on_damage_applied(damage: DamageContext, target: Node, applied_hp: float) 
 		pierce_impact.global_position = at + view_offset
 		pierce_impact.call("burst", context.direction, power)
 	else:
-		_spawn_thrust_impact(at, killed or (damage.is_critical and enemy != null), killed, power)
+		_spawn_thrust_impact(
+			at, _finisher or killed or (damage.is_critical and enemy != null), killed, power
+		)
 	_play_contact(target, at, power, killed or (damage.is_critical and enemy != null))
 
 
@@ -199,16 +221,23 @@ func _play_contact(target: Node, at: Vector3, power: float, punched: bool) -> vo
 		shake.request(dash_shake_pixels * power, hit_shake_seconds, context.direction)
 	else:
 		# The target holds longer than Foxy, so thrusting stays fluid.
-		hitstop.request_local(null, target as Node3D, thrust_target_hold_seconds * power)
+		var target_hold := thrust_target_hold_seconds
+		var actor_base_hold := thrust_hitstop_seconds
+		var base_shake := thrust_shake_pixels
+		if _finisher:
+			target_hold *= finisher_target_hold_multiplier
+			actor_base_hold = context.combo_step.hitstop_seconds
+			base_shake = context.combo_step.shake_pixels
+		hitstop.request_local(null, target as Node3D, target_hold * power)
 		if not _impact_played:
-			var actor_hold: float = thrust_hitstop_seconds * hitstop.get_target_scale(target)
+			var actor_hold: float = actor_base_hold * hitstop.get_target_scale(target)
 			hitstop.request_local(context.actor, null, actor_hold * power)
 		var stack := 1.0 + pierce_shake_step * clampi(_pierced - 1, 0, MAX_STACKED_PIERCES)
-		var strength := thrust_shake_pixels * power * stack
+		var strength := base_shake * power * stack
 		if punched:
 			strength *= punch_shake_multiplier
 		shake.request(strength, hit_shake_seconds, context.direction)
-		if (punched or _pierced > 1) and not _waved:
+		if (punched or _pierced > 1 or _finisher) and not _waved:
 			_waved = true
 			get_node("/root/ShockwaveController").request_world(
 				at,

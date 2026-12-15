@@ -152,7 +152,7 @@ riêng nên không ảnh hưởng tiến trình raid.
 ## Không làm biến thể
 
 - **Crab (Cua Giáp Rèn):** đã bỏ; tấm khiên không hợp concept và bối cảnh bản đồ.
-- **Coral Skeleton:** đã có ngủ, hai kiểu bắn và bản elite tạo mây độc.
+- **Coral Skeleton:** đã có ngủ, hai kiểu bắn và bản elite ném thùng thuốc súng nổ sau ít giây.
 - **Các elite:** đã là trận riêng; thêm biến thể làm loãng.
 
 ## Cần chốt trước khi làm

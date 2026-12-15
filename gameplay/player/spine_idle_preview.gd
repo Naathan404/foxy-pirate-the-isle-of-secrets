@@ -266,6 +266,10 @@ func set_dagger_combo_index(index: int) -> void:
 	_dagger_combo_index = clampi(index, -1, DAGGER_COMBO_ANIMATIONS.size() - 1)
 
 
+func set_harpoon_finisher(value: bool) -> void:
+	_weapon_animator.set_finisher(value)
+
+
 func set_attack_spine_override(animation_name: String, skin_name: String) -> void:
 	_attack_spine_animation = animation_name
 	_attack_spine_skin = skin_name

@@ -115,6 +115,9 @@ var fire_trail_scene: PackedScene = preload("res://assets/vfx/fire_trails/Blue_F
 	"res://gameplay/weapons/bow_wall_hit_particles.tscn"
 )
 
+## Storm look (trail, particles, burst, shove) given to an arrow that spends a full set of points.
+@export_range(0.0, 1.0, 0.05) var empowered_energy_strength: float = 0.7
+
 var curve_offset: float = 0.0
 var curve_height: float = 0.0
 var energy_strength: float = 0.0
@@ -179,6 +182,8 @@ func activate() -> void:
 		return
 	super.activate()
 	speed *= context.projectile_speed_multiplier
+	if context.storm_empowered:
+		energy_strength = maxf(energy_strength, empowered_energy_strength)
 	if not silent_release:
 		get_node("/root/AudioManager").play_sfx(
 			shot_sound,

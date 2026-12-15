@@ -13,6 +13,8 @@
 
 [ext_resource type="AudioStream" path="res://assets/audio/enemies/barrel_cue.wav" id="audio_barrel_cue"]
 
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/barrel_death.wav" id="audio_death"]
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_hurtbox"]
 size = Vector3(2, 2, 2)
 
@@ -25,6 +27,7 @@ radius = 1.0
 
 [node name="Barrel" unique_id=1050350307 instance=ExtResource("1_base")]
 script = ExtResource("2_barrel")
+death_sound = ExtResource("audio_death")
 alert_sound = ExtResource("audio_barrel_cue")
 bullet_speed = 8.0
 bullet_visual_scale = 1.0

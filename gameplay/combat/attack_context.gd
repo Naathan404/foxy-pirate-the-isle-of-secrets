@@ -45,6 +45,8 @@ var combo_step: MeleeComboStep
 var active_seconds: float = 0.125
 var charge_progress: float = 0.0
 var projectile_count: int = 1
+## Set by the Storm Bow when this arrow spends a full set of Storm Points.
+var storm_empowered: bool = false
 
 
 # Tạo damage context cho 1 lần gây sát thương

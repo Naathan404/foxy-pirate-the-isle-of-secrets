@@ -3,6 +3,9 @@ extends EnemyState
 
 enum Phase { CURL, DORMANT, REASSEMBLE }
 
+const SLEEP_SOUND: AudioStream = preload("res://assets/audio/enemies/coral_sleep.wav")
+const SLEEP_VOLUME_DB := -10.0
+
 @export_range(0.1, 4.0, 0.05, "suffix:s") var curl_duration: float = 0.75
 @export_range(0.2, 15.0, 0.05, "suffix:s") var dormant_duration: float = 4.2
 @export_range(0.1, 4.0, 0.05, "suffix:s") var reassemble_duration: float = 0.75
@@ -20,6 +23,9 @@ func _enter() -> void:
 	_phase = Phase.CURL
 	timer = maxf(0.05, curl_duration)
 	skeleton.play_directional_animation(&"bone_curl", true)
+	get_node("/root/AudioManager").play_sfx_3d(
+		SLEEP_SOUND, skeleton.global_position, SLEEP_VOLUME_DB
+	)
 	skeleton._spawn_vfx(&"smoke", skeleton.global_position + Vector3.UP * 0.6)
 
 
