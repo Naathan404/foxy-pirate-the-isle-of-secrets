@@ -30,7 +30,9 @@ jobs:
 
   validate:
     name: Validate Godot Project
-    runs-on: ubuntu-latest
+    # ubuntu-latest moved to 26.04, whose Microsoft apt repo answers 403 and fails the
+    # `apt-get update` that setup-godot runs. Stay on the image the release workflow uses.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
