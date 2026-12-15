@@ -124,7 +124,7 @@ func _update_telegraph(delta: float) -> void:
 	if not enemy.has_target():
 		_return_to_patrol()
 		return
-	if timer > direction_lock_seconds:
+	if not _telegraph.is_aim_locked():
 		_plan_approach()
 		_show_route_warning()
 	if _timer_finished(delta):
@@ -145,8 +145,8 @@ func _add_route_warning() -> void:
 	_route_lanes.clear()
 	var from := enemy.global_position
 	for _leg in ROUTE_LEGS:
-		_route_lanes.append(_telegraph.add_lane(from, from, 0.1, false))
-	_claw_zone = _telegraph.add_circle(from, _slam_radius(), false)
+		_route_lanes.append(_telegraph.add_lane(from, from, 0.1, false, true))
+	_claw_zone = _telegraph.add_circle(from, _slam_radius(), false, true)
 	_show_route_warning()
 
 
