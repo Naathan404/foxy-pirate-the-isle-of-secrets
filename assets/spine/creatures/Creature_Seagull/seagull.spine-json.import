@@ -1,0 +1,14 @@
+[remap]
+
+importer="spine.json"
+type="SpineSkeletonFileResource"
+uid="uid://bya5riapwvrfq"
+path="res://.godot/imported/seagull.spine-json-eac8596fef524b68f4aceb4dc6c718fd.spjson"
+
+[deps]
+
+source_file="res://assets/spine/creatures/Creature_Seagull/seagull.spine-json"
+dest_files=["res://.godot/imported/seagull.spine-json-eac8596fef524b68f4aceb4dc6c718fd.spjson"]
+
+[params]
+

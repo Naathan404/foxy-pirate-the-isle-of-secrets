@@ -1,0 +1,16 @@
+[remap]
+
+importer="spine.atlas"
+type="SpineAtlasResource"
+uid="uid://cbsunbxd04o4r"
+path="res://.godot/imported/seagull.atlas-9e5866f6c7b7c29575a67d204fba3610.spatlas"
+
+[deps]
+
+source_file="res://assets/spine/creatures/Creature_Seagull/seagull.atlas"
+dest_files=["res://.godot/imported/seagull.atlas-9e5866f6c7b7c29575a67d204fba3610.spatlas"]
+
+[params]
+
+normal_map_prefix="n"
+specular_map_prefix="s"

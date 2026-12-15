@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://rn2f4o8hpvby" path="res://assets/sprites/biomes/coral_valley/coral_valley_ground.png" id="6_8m7ht"]
 [ext_resource type="Shape3D" path="res://world/biomes/coral_valley/base_scenes/coral_valley_ground_collision.tres" id="7_ground_shape"]
 [ext_resource type="PackedScene" uid="uid://b87qv8ygshhkn" path="res://world/biomes/coral_valley/objects/harbor_boat.tscn" id="8_boat"]
+[ext_resource type="PackedScene" path="res://world/effects/wildlife/coral_wildlife.tscn" id="90_wildlife"]
 
 [node name="BaseSmallRoom" unique_id=525086743 instance=ExtResource("1_xdmpo")]
 enemy_boundary_enabled = true
@@ -130,6 +131,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.321373, -6.9159203, 25.09
 
 [node name="CornerB" parent="CameraBounds" parent_id_path=PackedInt32Array(1592807299) index="1" unique_id=258800514]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.538887, 0, -34.597424)
+
+[node name="CoralWildlife" parent="." instance=ExtResource("90_wildlife")]
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

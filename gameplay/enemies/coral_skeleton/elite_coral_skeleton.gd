@@ -87,8 +87,7 @@ func _process(delta: float) -> void:
 		sin(_charged_elapsed * charged_shake_frequency) * charged_shake, 0.0, 0.0
 	)
 	visual.scale = _charged_base_scale * charged_scale
-	if is_instance_valid(visual.sprite):
-		visual.sprite.modulate = _charged_base_modulate * charged_color
+	visual.set_tint(_charged_base_modulate * charged_color)
 
 
 func _physics_process(delta: float) -> void:
@@ -270,8 +269,7 @@ func _begin_charged_feedback() -> void:
 		return
 	_charged_base_position = visual.position
 	_charged_base_scale = visual.scale
-	if is_instance_valid(visual.sprite):
-		_charged_base_modulate = visual.sprite.modulate
+	_charged_base_modulate = visual.get_tint()
 	_charged_elapsed = 0.0
 	_charged_feedback_active = true
 
@@ -283,5 +281,4 @@ func _clear_charged_feedback() -> void:
 	if is_instance_valid(visual):
 		visual.position = _charged_base_position
 		visual.scale = _charged_base_scale
-		if is_instance_valid(visual.sprite):
-			visual.sprite.modulate = _charged_base_modulate
+		visual.set_tint(_charged_base_modulate)
