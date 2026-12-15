@@ -227,6 +227,9 @@ func _on_attack_started(context: AttackContext) -> void:
 		player.visual.set_dagger_combo_index(
 			context.combo_index if context.action == &"normal" else -1
 		)
+	player.visual.set_harpoon_finisher(
+		context.action == &"normal" and _combo_step != null and _combo_step.heavy_impact
+	)
 	player.play_directional_animation(animation_prefix, true)
 	if _uses_aim_pose:
 		_sync_aim_pose()

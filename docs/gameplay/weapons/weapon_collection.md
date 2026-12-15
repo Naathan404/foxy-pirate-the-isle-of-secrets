@@ -8,7 +8,7 @@ Open `gameplay/player/foxy.tscn`, select **WeaponController → Weapon Collectio
 
 Both flags are independent: a looted weapon can be owned without knowing its recipe. Inventory continues to show owned instances only. The selected weapon's detail footer shows blueprint status.
 
-Foxy starts with Dagger owned, equipped and its blueprint unlocked. Storm Bow, Harpoon, Meteor Staff and Shotgun start unowned with their blueprints locked. Edit checkboxes before running, or edit the controller's per-player collection resources at runtime. Setup copies resources and the collection array, so edits do not alter other players or shared WeaponData.
+Foxy starts with Dagger owned, equipped and its blueprint unlocked. Storm Bow, Thunderpike, Meteor Staff and Hellfire Blunderbuss start unowned with their blueprints locked. Edit checkboxes before running, or edit the controller's per-player collection resources at runtime. Setup copies resources and the collection array, so edits do not alter other players or shared WeaponData.
 
 `default_weapon` is the preferred starting equipment. An explicit unowned collection entry prevents it from granting that weapon. If there is no explicit entry, the old starter behavior is retained. Granting a weapon later does not force equip; the user selects Equip in inventory. Existing `equip(instance)` callers can still grant loot directly, without unlocking its blueprint.
 
@@ -25,7 +25,7 @@ Setters reject unknown weapon IDs. To configure another weapon, add a WeaponColl
 
 ## Blueprint pickups
 
-`data/items/blueprints/` contains item resources for Storm Bow, Harpoon, Meteor Staff and Shotgun.
+`data/items/blueprints/` contains item resources for Storm Bow, Thunderpike, Meteor Staff and Hellfire Blunderbuss.
 Each uses `BaseItem.weapon_blueprint` to reference the corresponding `WeaponData` and
 can be assigned to an existing item pickup or chest drop. On collection, the pickup
 plays the [blueprint discovery presentation](../economy/blueprint_unlock_presentation.md)
@@ -38,8 +38,9 @@ state follows the existing player scene-transition state; a general disk save re
 outside the current implementation. Item resources do not themselves specify drop
 locations or rates.
 
-In Coral Valley, the hidden treasure chest in `room_12` awards the Shotgun Blueprint
-(replacing Harpoon) alongside 30–50 gold. Collecting it unlocks Shotgun crafting at
-Master Tortuga. Harpoon's blueprint currently has no authored map reward location.
+In Coral Valley, the hidden treasure chest in `room_12` awards the Thunderpike Blueprint
+alongside 20–30 gold, and the `room_09` chest awards the Storm Bow Blueprint. Collecting
+a blueprint unlocks that weapon's crafting at Master Tortuga. The Hellfire Blunderbuss Blueprint is a
+Misty Swamp reward (`misty_swamp/map/room_08`).
 
 Run `test/weapon_collection_test.gd` for the two independent flags, idempotent grants, revoking equipped items, resource isolation and live inventory updates.

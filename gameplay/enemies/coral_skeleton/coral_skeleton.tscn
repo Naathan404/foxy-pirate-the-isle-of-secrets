@@ -14,6 +14,8 @@
 
 [ext_resource type="AudioStream" path="res://assets/audio/enemies/coral_cue.wav" id="audio_coral_cue"]
 
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/coral_death.wav" id="audio_death"]
+
 [sub_resource type="CapsuleShape3D" id="Hurtbox"]
 radius = 0.65
 height = 2.5
@@ -28,6 +30,7 @@ height = 2.3
 
 [node name="CoralSkeleton" unique_id=1180889992 instance=ExtResource("1")]
 script = ExtResource("2")
+death_sound = ExtResource("audio_death")
 sleep_detection_radius = 3.5
 detection_radius = 8.0
 sleep_delay = 4.0

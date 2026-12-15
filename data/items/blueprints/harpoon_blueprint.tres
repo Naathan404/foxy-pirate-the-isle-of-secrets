@@ -7,8 +7,8 @@
 [resource]
 script = ExtResource("1_item")
 item_id = "blueprint_harpoon"
-display_name = "Harpoon Blueprint"
+display_name = "Thunderpike Blueprint"
 icon = ExtResource("2_icon")
-description = "Lets Tortuga craft the Harpoon."
+description = "Lets Tortuga craft the Thunderpike."
 type = 3
 weapon_blueprint = ExtResource("3_weapon")

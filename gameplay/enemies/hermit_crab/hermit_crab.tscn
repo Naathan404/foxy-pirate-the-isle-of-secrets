@@ -13,6 +13,8 @@
 
 [ext_resource type="AudioStream" path="res://assets/audio/enemies/crab_cue.wav" id="audio_crab_cue"]
 
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/hermit_death.wav" id="audio_death"]
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_hurtbox"]
 size = Vector3(2, 2, 1.6)
 
@@ -28,6 +30,7 @@ height = 1.1
 
 [node name="HermitCrab" unique_id=1294052233 instance=ExtResource("1_base")]
 script = ExtResource("8_hermit_crab")
+death_sound = ExtResource("audio_death")
 alert_sound = ExtResource("audio_crab_cue")
 player_detection_radius = 9.0
 unreachable_target_ignore_duration = 2.0

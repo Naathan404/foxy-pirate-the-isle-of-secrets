@@ -60,6 +60,15 @@ func _ready() -> void:
 			process.initial_velocity_max = 1.5
 			process.damping_min = 0.6
 			process.damping_max = 1.2
+		&"blast":
+			color = Color(1.0, 0.55, 0.14, 0.95)
+			particles.amount = 36
+			particles.lifetime = 0.55
+			size = 0.26
+			process.spread = 180.0
+			process.gravity = Vector3(0, -3.0, 0)
+			process.initial_velocity_min = 2.0
+			process.initial_velocity_max = 5.5
 		&"hit":
 			color = Color(1.0, 0.9, 0.71, 0.9)
 			size = 0.13

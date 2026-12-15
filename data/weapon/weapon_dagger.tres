@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://q2jqrxyd2k31" path="res://gameplay/weapons/attack scenes/dagger_attack.tscn" id="1_up41l"]
 [ext_resource type="PackedScene" uid="uid://bu8agnheexxo8" path="res://gameplay/weapons/attack scenes/dagger_throw.tscn" id="4_throw"]
 [ext_resource type="Script" uid="uid://h4bmmt67610i" path="res://data/weapon/melee_combo_step.gd" id="5_combo"]
+[ext_resource type="Texture2D" uid="uid://d1gyde1tsywf5" path="res://assets/sprites/items/blueprints/dagger_blueprint.png" id="blueprint_icon"]
 
 [sub_resource type="Resource" id="ComboStep_first"]
 script = ExtResource("5_combo")
@@ -99,6 +100,7 @@ range_units = 10.0
 [resource]
 script = ExtResource("1_epx0i")
 icon = ExtResource("1_tjtgk")
+blueprint_icon = ExtResource("blueprint_icon")
 description = "A balanced dagger for close combat, with a high critical chance. Chain three quick cuts into a heavy finisher. Stand still to aim its returning throw."
 critical_rate = 0.18
 stagger_damage = 16.0

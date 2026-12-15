@@ -31,6 +31,7 @@ var _hidden_layers: Dictionary[CanvasLayer, bool] = {}
 @onready var chaos_ready_prompt: ChaosReadyPrompt = $ChaosControl/ReadyPrompt
 @onready var chaos_ready_aura: ChaosReadyAura = $ChaosReadyLayer/ChaosReadyAura
 @onready var magazine_display: MagazineDisplay = $ChaosControl/MagazineDisplay
+@onready var storm_points_display: StormPointsDisplay = $ChaosControl/StormPointsDisplay
 
 
 func _ready() -> void:
@@ -60,6 +61,7 @@ func _ready() -> void:
 	chaos_ready_aura.get_parent().add_child(shortage_callout)
 	shortage_callout.bind_components(stamina, _player)
 	magazine_display.setup(weapon_controller, ammo, _player)
+	storm_points_display.setup(weapon_controller)
 	# Player khởi tạo chỉ số sau khi các node con ready, nên sync ở cuối frame.
 	_sync_stats.call_deferred()
 	equipment.bind_manager.call_deferred(charm_socket_manager)

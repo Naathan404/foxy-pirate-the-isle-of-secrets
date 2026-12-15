@@ -19,8 +19,8 @@ cho state machine.
 
 - Bow: nâng cung, kéo dây, nhả rồi dây rung. Stormstring giữ mức kéo từ lúc tích lực sang
   windup, kể cả khi thả sớm; dây và tên đổi màu xanh bão.
-- Shotgun: tì súng, giật nòng, hạ về. Broadside gồng lâu hơn và giật mạnh hơn.
-- Harpoon: ba cú đâm khác nhau xoay vòng khi đánh liên tiếp trong `JAB_CHAIN_SECONDS`.
+- Hellfire Blunderbuss: tì súng, giật nòng, hạ về. Broadside gồng lâu hơn và giật mạnh hơn.
+- Thunderpike: ba cú đâm khác nhau xoay vòng khi đánh liên tiếp trong `JAB_CHAIN_SECONDS`.
   Thunder Star giữ thế lao; thân và mũi lao quay theo từng nhát lướt, bóng mờ có cả cây lao.
 - Gậy thiên thạch: hạ gậy, vung qua đầu rồi bổ xuống. Lửa tích tụ đi theo đầu gậy.
 
@@ -30,7 +30,7 @@ cùng một thế sẵn sàng; khi nối đòn, phần chênh với thế trư�
 
 ## Ngắm
 
-`aim_limit` trong `WEAPONS` giới hạn góc xoay của hình. Shotgun có thêm `aim_up_limit` để nòng
+`aim_limit` trong `WEAPONS` giới hạn góc xoay của hình. Hellfire Blunderbuss có thêm `aim_up_limit` để nòng
 không khuất sau đầu. Hướng bắn thật không bị giới hạn bởi hai số này. Riêng harpoon,
 PlayerAttackAim giới hạn cả hướng đâm trong ±35° so với phương ngang màn hình
 (`HARPOON_AIM_HALF_ANGLE_DEGREES`); hitbox và Thunder Star dùng cùng hướng đó.

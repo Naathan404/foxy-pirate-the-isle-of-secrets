@@ -294,8 +294,8 @@ size = Vector3(18, 5, 22)
 
 [node name="room_33" unique_id=282791786 instance=ExtResource("1_base")]
 editor_description = "Prison Forge - Blubberbeard keeps Master Tortuga chained to this forge, hammering out weapons for his crew."
-open_exits = 10
 allows_charm_changes = true
+open_exits = 10
 right_destination_scene = "res://world/biomes/coral_valley/map/room_34.tscn"
 left_destination_scene = "res://world/biomes/coral_valley/map/room_32.tscn"
 metadata/room_role = "NPC - Master Tortuga (prisoner)"
@@ -446,15 +446,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 0, -1.8)
 
 [node name="TorchWest" parent="Scenery" index="9" unique_id=1276855941 instance=ExtResource("torch_light")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 3.2, -8.8)
-light_color = Color(1, 0.5929513, 0.23530088, 1)
-light_energy = 1.8299879
+light_color = Color(1, 0.5960353, 0.23735687, 1)
+light_energy = 1.8416189
 omni_range = 6.0
 base_energy = 1.8
 
 [node name="TorchEast" parent="Scenery" index="10" unique_id=1036696425 instance=ExtResource("torch_light")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 3.2, -9)
-light_color = Color(1, 0.5649088, 0.21660589, 1)
-light_energy = 1.7242275
+light_color = Color(1, 0.6224992, 0.25499952, 1)
+light_energy = 1.9414258
 omni_range = 6.0
 base_energy = 1.8
 
@@ -492,6 +492,10 @@ loot_weights = Dictionary[StringName, int]({
 })
 gold_min = 2
 gold_max = 3
+arrow_min = 3
+arrow_max = 6
+shotgun_shell_min = 1
+shotgun_shell_max = 3
 
 [node name="Prop1" parent="ExpeditionProps" index="1" unique_id=1301378966 instance=ExtResource("dec1")]
 transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -9.6, 0.25, -4.8)
@@ -507,6 +511,10 @@ loot_weights = Dictionary[StringName, int]({
 })
 gold_min = 2
 gold_max = 3
+arrow_min = 3
+arrow_max = 6
+shotgun_shell_min = 1
+shotgun_shell_max = 3
 
 [node name="Prop2" parent="ExpeditionProps" index="2" unique_id=1887018280 instance=ExtResource("dec2")]
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 8.6, 0.25, -6.4)
@@ -522,6 +530,10 @@ loot_weights = Dictionary[StringName, int]({
 })
 gold_min = 2
 gold_max = 3
+arrow_min = 3
+arrow_max = 6
+shotgun_shell_min = 1
+shotgun_shell_max = 3
 
 [node name="Workshop0" parent="ExpeditionProps" index="3" unique_id=907344771 instance=ExtResource("workshop0")]
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -3.8, 0.4615941, -3.4)

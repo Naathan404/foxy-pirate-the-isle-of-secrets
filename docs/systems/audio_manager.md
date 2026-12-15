@@ -108,9 +108,9 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
 
 ## Điểm phát SFX
 
-- Foxy phát dash khi state đã chấp nhận dash. Dagger, Harpoon và Crescent Cleave
+- Foxy phát dash khi state đã chấp nhận dash. Dagger, Thunderpike và Crescent Cleave
   phát tiếng vung khi đòn bắt đầu. SFX trúng đòn chỉ phát khi đã áp dụng sát thương.
-- Dagger có cue riêng cho chém thường và đòn kết combo. Harpoon có âm đâm và
+- Dagger có cue riêng cho chém thường và đòn kết combo. Thunderpike có âm đâm và
   âm trúng riêng. Đòn vào vật thể dùng cue của vật liệu, còn bia tập phát thêm
   âm trúng của vũ khí. Meteor Staff có tiếng đá va riêng lúc thiên thạch chạm đất.
 - Kỹ năng ném dao găm phát tiếng lúc rời tay. Âm xoay phát lặp theo vị trí lưỡi
@@ -129,11 +129,21 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
   `footstep_wood`. Nền mặc định dùng tiếng cát. Foxy cũng phát cue tiếp đất và dẫm vào nước.
 - Các state của quái có thể gán `enter_sound` trong Inspector để đánh dấu lúc
   thức dậy hoặc chuẩn bị tấn công. `alert_sound` phát khi quái mới bắt được mục
-  tiêu. Cue trúng đòn và chết nằm ở `EnemyBase`.
+  tiêu. Cue trúng đòn và chết nằm ở `EnemyBase`. `death_sound` có thể gán theo scene;
+  mặc định dùng `death_cue.wav`. Bảy nhóm địch thường dùng cue chết riêng:
+  cua vỡ giáp, cua ẩn sĩ vỡ vỏ nặng, thùng vỡ gỗ, hài cốt rơi xương, nấm vỡ mềm,
+  dây leo đứt và đom đóm tắt cánh. Các biến thể elite kế thừa cue của nhóm.
+  Trứng nấm dùng `egg_crack.wav` khi bị phá. Tiếng chết chỉ phát một lần qua
+  `die()`, tại vị trí địch, trên bus SFX; không đổi âm thanh boss.
 - Cua đập đất khi mở hitbox. Trứng có tiếng lúc phóng ra, chạm đất, nứt trước
   khi nở, vỡ do bị đánh và nở thành cua. Cua ẩn sĩ hít vào theo thời gian lấy
   đà, sau đó có tiếng lao và va chạm. Cột thu lôi báo trước đợt sét.
-- Thùng bắn đạn và xả mực, bộ xương bắn đạn, hồi sinh hoặc thả độc. Dây leo
+- Hài cốt San Hô dùng `coral_gunshot.wav` ngay lúc đạn rời nòng: một tiếng cho
+  chùm đạn cùng lúc, từng tiếng cho loạt bắn nối tiếp. Bản elite dùng cùng tiếng
+  súng khi bắn thường hoặc phóng đạn độc. `coral_sleep.wav` phát một lần lúc
+  bắt đầu cuộn xương để ngủ hồi sức (`EliteCoralRevive`, phase CURL), không phát
+  tiếng chết ở lần mất máu này. Hồi sinh xong vẫn dùng `bone_rattle.wav`.
+- Thùng bắn đạn và xả mực, bộ xương hồi sinh hoặc thả độc. Dây leo
   phát tiếng trồi lên, phun nọc và nọc chạm đất. Đom đóm và nấm giữ cue riêng.
 - Ở phòng 08, `BlubberbeardFeedback` nhận sự kiện từ boss và từng kỹ năng.
   Tiếng gầm, trúng đòn, xích và neo, xoáy, gai, khóa mục tiêu, bay lên và đáp
@@ -274,3 +284,12 @@ avphillips. [Gull 2 – Wikimedia Commons](https://commons.wikimedia.org/wiki/Fi
 `ambience/wreckwake_rain.ogg` phối lớp nền đã lọc của asset cũ với bản thu giọt mưa
 rơi vào vũng nước, sau đó cân âm lượng và nối chồng một giây để phát lặp.
 [Rain on Puddle của Joseph SARDIN, CC0](https://bigsoundbank.com/rain-on-puddle-s1290.html)
+
+### Âm thanh địch thường
+
+Bảy file `assets/audio/enemies/*_death.wav`, `coral_gunshot.wav` và
+`coral_sleep.wav` là âm tổng hợp, không dùng bản thu bên thứ ba. Tạo lại bằng
+`python tools/audio/make_enemy_sounds.py` (cần NumPy). Nguồn mono PCM 16-bit
+32 kHz, dài 0,40–0,82 giây, import QOA, không lặp. Cân âm lượng chết qua
+`EnemyBase.DEATH_VOLUME_DB`, tiếng súng qua `CoralSkeleton.SHOT_VOLUME_DB`,
+và tiếng ngủ qua `EliteCoralRevive.SLEEP_VOLUME_DB`.

@@ -43,6 +43,7 @@ const ATTACK_VOLUME_DB := -10.0
 @export var charm_grapple_large: bool = false
 @export var alert_sound: AudioStream
 @export var attack_sound: AudioStream
+@export var death_sound: AudioStream = DEATH_SOUND
 
 @export_group("Journal")
 ## Bestiary entry learned the first time one of these dies. Boss entries are ignored here:
@@ -536,7 +537,7 @@ func die() -> void:
 	if dead:
 		return
 	dead = true
-	get_node("/root/AudioManager").play_sfx_3d(DEATH_SOUND, global_position, DEATH_VOLUME_DB)
+	get_node("/root/AudioManager").play_sfx_3d(death_sound, global_position, DEATH_VOLUME_DB)
 	_resume_stunned_animation()
 	if _telegraph != null:
 		_telegraph.reset()

@@ -1,14 +1,46 @@
-# Harpoon prototype
+# Thunderpike prototype
 
-Harpoon is a melee weapon with a broad piercing rectangle and a gold lightning
+Tên hiển thị của vũ khí là **Thunderpike** (VI: **Lôi Thương**), trước đây là Harpoon / Lao
+móc. Chỉ đổi chữ hiển thị: `weapon_id = &"harpoon"`, `item_id = "blueprint_harpoon"`, tên file
+và class (`harpoon_*`, `HarpoonThrust`...) giữ nguyên để save cũ vẫn đọc được.
+
+Thunderpike is a melee weapon with a broad piercing rectangle and a gold lightning
 theme. The prototype is granted in `Foxy/WeaponController.collection`, with
 `blueprint_unlocked` and `owned` enabled like the other prototype weapons. It
 does not change the default equipped weapon. Production crafting can use the
 existing collection flags; no NPC, shop, or crafting implementation is added.
 
+## Combo finisher
+
+The normal thrust is a five-step chain (`AttackData.combo_steps` in `weapon_harpoon.tres`, the same
+`MeleeComboStep` system as the Dagger). Steps 1-4 keep the original thrust (0.08 / 0.09 / 0.12 s,
+damage x1, no step forward). Step 5 is the finisher (`heavy_impact = true`):
+
+| Setting | Thrusts 1-4 | Finisher |
+| --- | --- | --- |
+| Startup / active / recovery | 0.08 / 0.09 / 0.12 s | 0.22 / 0.14 / 0.26 s |
+| Damage, stagger, knockback | x1, x1, x1 | x2, x1.5, x2 |
+| Reach, lane width | 4.2, 0.42 | x1.4 reach, x1.6 width (`finisher_width_multiplier`) |
+| Step forward | none | 1.2 m during the active phase |
+| Feedback | normal | longer hitstop, 12 px shake, shockwave on first hit, lower swing pitch |
+
+The combo resets 0.5 s after a thrust ends (`combo_reset_seconds`) or when Thunder Star, a dash cancel
+that interrupts it, or a weapon change resets it. `HarpoonThrust` reads `context.combo_step` for the
+finisher's reach and feedback. The finisher uses its own `harpoon_finisher` pose in
+`weapon_pose_library.gd`; `PlayerAttack` tells the animator through `PlayerVisual.set_harpoon_finisher`.
+Existing Forge, charm and critical rules apply to every step. The aim cone below still applies.
+
+## Aim cone
+
+Thrust and Thunder Star aim is clamped by `PlayerAttackAim` to ±35° around the screen's left or
+right axis (`HARPOON_AIM_HALF_ANGLE_DEGREES`), because the thrust animation has only a
+horizontal pose. Charms do not use that cone: `CharmSocketManager` reads aim from
+`Player.build_charm_aim_context()`, which calls `PlayerAttackAim.build(..., false)`, so Charm
+direction and target follow the cursor whatever weapon is equipped.
+
 ## Controls and initial balance
 
-Equip Harpoon from inventory's equipment tab. LMB performs a thrust in the mouse
+Equip Thunderpike from inventory's equipment tab. LMB performs a thrust in the mouse
 direction; RMB requires full CP and starts Thunder Star.
 
 | Setting | Thrust | Thunder Star |
@@ -26,7 +58,7 @@ Forge speed. Normal thrusts hit every enemy in the lane once per attack and rend
 a matching-width lance. The actor stays planted through the strike: locomotion is
 zero and `forward_step_enabled` is false, preventing forward sliding or carried
 step velocity. Thunder Star keeps its own skill-controlled dash. Base critical chance is 8%
-with x1.8 damage. Base stagger is 32; CP gain is 50 per confirmed enemy hit before Forge.
+with x1.8 damage. Base stagger is 10; CP gain is 50 per confirmed enemy hit before Forge.
 Stats live in `data/weapon/weapon_harpoon.tres` and execution scene exports.
 Existing damage, critical, timing, range, melee-hitbox, stagger, CP gain and
 secondary skill Forge modifiers apply through `WeaponController` snapshots.
@@ -149,7 +181,7 @@ these poses follow actual forged durations instead of a fixed clip speed.
 
 ## Verification
 
-Thunder Star was checked with disposable runtime scripts using the real Foxy and Harpoon:
+Thunder Star was checked with disposable runtime scripts using the real Foxy and Thunderpike:
 enemies at the centre and between two arms took the burst once and at most five cuts; one
 outside the circle and one behind a wall took nothing; the push went outward; one enemy
 refunded 50 CP; no damage or protection during the charge; cancelling left no damage or
