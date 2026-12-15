@@ -1,0 +1,16 @@
+[remap]
+
+importer="spine.atlas"
+type="SpineAtlasResource"
+uid="uid://b31etpnqudpgf"
+path="res://.godot/imported/stork.atlas-61bc238739cb082524d845ada95f7b51.spatlas"
+
+[deps]
+
+source_file="res://assets/spine/creatures/Creature_Stork/stork.atlas"
+dest_files=["res://.godot/imported/stork.atlas-61bc238739cb082524d845ada95f7b51.spatlas"]
+
+[params]
+
+normal_map_prefix="n"
+specular_map_prefix="s"

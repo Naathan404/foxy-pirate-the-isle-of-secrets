@@ -68,7 +68,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.875, 0)
 shape = SubResource("HurtShape")
 
 [node name="BulletSpawn" parent="Direction" parent_id_path=PackedInt32Array(1694377466) index="3" unique_id=1695438606]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 1.55)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 1.55)
 
 [node name="Revive" type="Node" parent="States" parent_id_path=PackedInt32Array(1797154631) index="9"]
 script = ExtResource("5_revive")

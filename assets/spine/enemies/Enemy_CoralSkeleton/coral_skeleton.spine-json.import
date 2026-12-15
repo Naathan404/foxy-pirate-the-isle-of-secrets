@@ -1,0 +1,14 @@
+[remap]
+
+importer="spine.json"
+type="SpineSkeletonFileResource"
+uid="uid://bhmqx2fvfhhk7"
+path="res://.godot/imported/coral_skeleton.spine-json-c99f179f2998fba936866ac294f67af8.spjson"
+
+[deps]
+
+source_file="res://assets/spine/enemies/Enemy_CoralSkeleton/coral_skeleton.spine-json"
+dest_files=["res://.godot/imported/coral_skeleton.spine-json-c99f179f2998fba936866ac294f67af8.spjson"]
+
+[params]
+

@@ -68,6 +68,7 @@ var _fade: float = 1.0
 var _squash: Vector3 = Vector3.ONE
 var _telegraph_strength: float = 0.0
 var _telegraph_scale: float = 1.0
+var _death_shrink_scale: float = DEATH_SHRINK_SCALE
 var _faces_screen_left: bool = false
 var _run_lean: float = 0.0
 
@@ -177,7 +178,7 @@ func play_death_feedback() -> bool:
 	_death_feedback_tween = create_tween().set_parallel()
 	_death_feedback_tween.tween_property(self, ^"_fade", 0.0, death_fade_duration)
 	_death_feedback_tween.tween_property(
-		self, ^"_squash", Vector3.ONE * DEATH_SHRINK_SCALE, death_fade_duration
+		self, ^"_squash", Vector3.ONE * _death_shrink_scale, death_fade_duration
 	)
 	_death_feedback_tween.finished.connect(_on_death_feedback_finished, CONNECT_ONE_SHOT)
 	return true

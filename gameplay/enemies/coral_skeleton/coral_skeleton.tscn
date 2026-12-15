@@ -3,7 +3,6 @@
 [ext_resource type="PackedScene" uid="uid://y61woas1du77" path="res://gameplay/enemies/base/enemy_base.tscn" id="1"]
 [ext_resource type="Script" uid="uid://btb63kjlkcsyj" path="res://gameplay/enemies/coral_skeleton/coral_skeleton.gd" id="2"]
 [ext_resource type="Resource" path="res://data/enemies/coral_skeleton_data.tres" id="3"]
-[ext_resource type="Texture2D" uid="uid://dgg8euwsnpull" path="res://assets/sprites/enemies/coral_skeleton/sleep_6.png" id="4"]
 [ext_resource type="Script" uid="uid://cxt72vdxj3m1j" path="res://gameplay/enemies/coral_skeleton/coral_skeleton_visual.gd" id="5"]
 [ext_resource type="Script" uid="uid://c2srgxjod8ycq" path="res://gameplay/enemies/coral_skeleton/states/coral_guard.gd" id="6"]
 [ext_resource type="Script" uid="uid://dgh3vhemkwm2e" path="res://gameplay/enemies/coral_skeleton/states/coral_chase.gd" id="7"]
@@ -56,10 +55,9 @@ destroy_on_death = true
 
 [node name="Visual" parent="." index="0" unique_id=1278788323]
 script = ExtResource("5")
-character_pixel_size = 0.012
-idle_fps = 5.0
-walk_fps = 12.0
-sleep_fps = 3.0
+skeleton_data_path = "res://assets/spine/enemies/Enemy_CoralSkeleton/coral_skeleton_data.tres"
+spine_pixel_size = 0.0026
+mix_seconds = 0.1
 show_sleep_indicator = true
 sleep_indicator_count = 3
 sleep_indicator_lifetime = 2.4
@@ -68,16 +66,8 @@ sleep_indicator_drift = 0.4
 sleep_indicator_start_scale = 0.65
 sleep_indicator_end_scale = 1.45
 
-[node name="Sprite3D" parent="Visual" index="0" unique_id=718327590]
-offset = Vector2(0, 135)
-pixel_size = 0.012
-texture_filter = 1
-texture = ExtResource("4")
-hframes = 6
-vframes = 3
-
 [node name="SleepIndicator" type="Label3D" parent="Visual" index="2" unique_id=1592165343]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 3.05, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 3.1, 0)
 visible = false
 pixel_size = 0.008
 billboard = 1
@@ -97,7 +87,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
 shape = SubResource("Hurtbox")
 
 [node name="BulletSpawn" type="Marker3D" parent="Direction" parent_id_path=PackedInt32Array(1694377466) index="3" unique_id=1695438606]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0020216, 1.1579323)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 1.1579323)
 
 [node name="Guard" type="Node" parent="States" parent_id_path=PackedInt32Array(1797154631) index="3" unique_id=552462168]
 script = ExtResource("6")

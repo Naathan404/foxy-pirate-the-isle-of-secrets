@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/effects/wildlife/coral_wildlife.gd" id="1_script"]
+[ext_resource type="SpineSkeletonDataResource" path="res://assets/spine/creatures/Creature_Seagull/seagull_skeleton.tres" id="2_gull"]
+[ext_resource type="SpineSkeletonDataResource" path="res://assets/spine/creatures/Creature_Stork/stork_skeleton.tres" id="3_stork"]
+
+[node name="CoralWildlife" type="Node3D"]
+script = ExtResource("1_script")
+gull_skeleton = ExtResource("2_gull")
+stork_skeleton = ExtResource("3_stork")

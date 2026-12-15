@@ -1,24 +1,21 @@
-extends EnemyVisual
+extends EnemySpineVisual
+## Coral Skeleton art: one Spine skeleton with a front, side and back view, each with its own
+## clips (`front_walk`, `side_walk`, `up_walk`...). The AnimationPlayer only times the death.
 
-const IDLE_SHEET := preload("res://assets/sprites/enemies/coral_skeleton/idle_6.png")
-const WALK_SHEET := preload("res://assets/sprites/enemies/coral_skeleton/walk_6.png")
-const WALK_OPPOSITE_SHEET := preload(
-	"res://assets/sprites/enemies/coral_skeleton/walk_opposite_6.png"
-)
-const SLEEP_SHEET := preload("res://assets/sprites/enemies/coral_skeleton/sleep_6.png")
-const SHOOT_SHEET := preload("res://assets/sprites/enemies/coral_skeleton/shoot_6.png")
-const HIT_DEATH_SHEET := preload("res://assets/sprites/enemies/coral_skeleton/hit_death_6.png")
-const BONE_CURL_SHEET := preload("res://assets/sprites/enemies/coral_skeleton/bone_curl_6.png")
+const VIEW_FRONT := &"front"
+const VIEW_SIDE := &"side"
+const VIEW_BACK := &"up"
+## How far one screen axis must lead before the view turns, so diagonals do not flicker.
+const VIEW_SWITCH_MARGIN := 0.15
 const DEATH_ANIMATION := &"coral_death"
-const DEATH_DURATION := 0.8
+## Length of the Spine death clip.
+const DEATH_DURATION := 1.12
 const BONE_CURL_DURATION := 0.75
 const BONE_REASSEMBLE_DURATION := 0.75
-const SHOT_FEEDBACK_DURATION := 0.24
-
-@export_range(0.005, 0.03, 0.0005) var character_pixel_size := 0.012
-@export_range(1.0, 24.0, 0.5) var idle_fps := 5.0
-@export_range(1.0, 24.0, 0.5) var walk_fps := 12.0
-@export_range(0.5, 24.0, 0.5) var sleep_fps := 3.0
+## Time of the `shoot` event (muzzle flash) inside the Spine shoot clips.
+const SHOT_CLIP_SECONDS := 0.32
+## The wind-up holds just short of the flash until the bullet really leaves.
+const SHOT_HOLD_MARGIN_SECONDS := 0.02
 
 @export_group("Sleep indicator")
 @export var show_sleep_indicator := true
@@ -31,8 +28,9 @@ const SHOT_FEEDBACK_DURATION := 0.24
 
 var action: StringName = &"idle"
 var elapsed := 0.0
-var fire_feedback_remaining := 0.0
-var flinch_remaining := 0.0
+var _view: StringName = VIEW_FRONT
+var _side_faces_left := false
+var _awaiting_shot := false
 var _sleep_indicators: Array[Label3D] = []
 var _sleep_indicator_origin := Vector3.ZERO
 var _sleep_indicator_base_color := Color.WHITE
@@ -41,6 +39,8 @@ var _sleep_indicator_base_color := Color.WHITE
 
 func _ready() -> void:
 	super()
+	# The collapsed bones stay full size while they fade.
+	_death_shrink_scale = 1.0
 	if is_instance_valid(sleep_indicator):
 		_sleep_indicator_origin = sleep_indicator.position
 		_sleep_indicator_base_color = sleep_indicator.modulate
@@ -59,95 +59,138 @@ func _ready() -> void:
 	if animation_player.has_animation_library(&""):
 		animation_player.remove_animation_library(&"")
 	animation_player.add_animation_library(&"", library)
+	_refresh_view()
+	_play_action()
 
 
 func play_directional(next_action: StringName, direction: Vector3, restart: bool = false) -> bool:
-	if action != next_action or restart:
+	var changed := action != next_action or restart
+	if changed:
 		elapsed = 0.0
 	action = next_action
 	set_facing(direction)
 	if action == &"death":
-		flinch_remaining = 0.0
 		animation_player.play(DEATH_ANIMATION)
+	# A hit keeps the current pose under the flash and squash.
+	if _refresh_view() or (changed and action != &"hit"):
+		_play_action()
 	return true
 
 
-func play_hit_feedback() -> void:
-	super()
-	if action != &"death":
-		flinch_remaining = 0.2
-
-
+## The bullet left: jump to the muzzle flash of the shoot clip.
 func show_fire() -> void:
-	fire_feedback_remaining = SHOT_FEEDBACK_DURATION
+	if action != &"shoot" or not is_instance_valid(_spine):
+		return
+	_awaiting_shot = false
+	_play_spine(_clip("shoot"), false, SHOT_CLIP_SECONDS)
+	var entry = _spine.get_animation_state().get_track(0)
+	entry.set_mix_duration(0.0)
 
 
 func _process(delta: float) -> void:
-	if not is_instance_valid(sprite):
-		return
-	var step := maxf(0.0, delta)
-	elapsed += step
-	fire_feedback_remaining = maxf(0.0, fire_feedback_remaining - step)
-	flinch_remaining = maxf(0.0, flinch_remaining - step)
+	elapsed += maxf(0.0, delta)
 	_update_sleep_indicators()
-	var screen_direction := _get_screen_direction()
-	var row := 0
-	if absf(screen_direction.x) > absf(screen_direction.z):
-		row = 1
-		sprite.flip_h = screen_direction.x < 0.0
-	else:
-		sprite.flip_h = false
-		if screen_direction.z < 0.0:
-			row = 2
-	var column := 0
-	var texture := IDLE_SHEET
+	if _refresh_view():
+		_play_action()
+	_hold_wind_up()
+	super(delta)
+	_rest_on_ground()
+
+
+func _is_mirrored() -> bool:
+	# The side view is drawn facing right.
+	return _view == VIEW_SIDE and _side_faces_left
+
+
+## Raises the art only as far as the pose reaches under its feet (a dipping step, the bone
+## pile), so the floor never cuts it. `ground_depth_enabled` would fix that too, but its
+## material casts no shadow.
+func _rest_on_ground() -> void:
+	if not is_instance_valid(_spine):
+		return
+	var bounds: Rect2 = _spine.get_skeleton().get_bounds()
+	if not bounds.has_area():
+		return
+	# Spine's y axis points down, and the billboard leans back with the camera.
+	var depth := maxf(0.0, bounds.end.y) * spine_pixel_size
+	var camera := get_viewport().get_camera_3d()
+	var upright_share := camera.global_basis.y.y if is_instance_valid(camera) else 1.0
+	_spine.position.y = lift_meters + depth * upright_share
+
+
+## Picks the view from the facing on screen. Returns true when the clips must change.
+func _refresh_view() -> bool:
+	var direction := _get_screen_direction()
+	var margin := -VIEW_SWITCH_MARGIN if _view == VIEW_SIDE else VIEW_SWITCH_MARGIN
+	var next_view := VIEW_FRONT
+	if absf(direction.x) > absf(direction.z) + margin:
+		next_view = VIEW_SIDE
+		_side_faces_left = direction.x < 0.0
+	elif direction.z < 0.0:
+		next_view = VIEW_BACK
+	if next_view == _view:
+		return false
+	_view = next_view
+	if is_instance_valid(_spine):
+		# Each view shows its own slots, so nothing of the previous one may remain.
+		_spine.get_animation_state().clear_tracks()
+		_spine.get_skeleton().set_to_setup_pose()
+		_spine_clip = ""
+	return true
+
+
+func _play_action() -> void:
+	if not is_instance_valid(_spine):
+		return
+	_awaiting_shot = false
 	match action:
-		&"sleep":
-			texture = SLEEP_SHEET
-			column = int(elapsed * sleep_fps) % 6
-		&"walk":
-			var walk_frame := int(elapsed * walk_fps) % 12
-			texture = WALK_SHEET if walk_frame < 6 else WALK_OPPOSITE_SHEET
-			column = walk_frame % 6
 		&"shoot":
-			texture = SHOOT_SHEET
-			if fire_feedback_remaining > 0.0:
-				column = mini(5, 3 + int((SHOT_FEEDBACK_DURATION - fire_feedback_remaining) / 0.08))
+			var skeleton := get_parent() as CoralSkeleton
+			var charge := skeleton.fire_delay if is_instance_valid(skeleton) else SHOT_CLIP_SECONDS
+			_awaiting_shot = elapsed < charge
+			if _awaiting_shot:
+				_play_timed("shoot", SHOT_CLIP_SECONDS / maxf(0.01, charge), elapsed)
 			else:
-				var skeleton := get_parent() as CoralSkeleton
-				var charge := skeleton.fire_delay if is_instance_valid(skeleton) else 0.4
-				column = mini(2, int(elapsed / maxf(0.01, charge) * 3.0))
-		&"hit":
-			texture = HIT_DEATH_SHEET
-			column = mini(2, int(elapsed * 12.0))
+				_play_spine(_clip("shoot"), false, SHOT_CLIP_SECONDS)
 		&"death":
-			texture = HIT_DEATH_SHEET
-			column = mini(5, 2 + int(elapsed / DEATH_DURATION * 4.0))
+			_play_timed("death", 1.0, elapsed)
 		&"bone_curl":
-			texture = BONE_CURL_SHEET
-			var curl_dur := _get_revive_duration(&"curl_duration", BONE_CURL_DURATION)
-			column = mini(4, int(elapsed / curl_dur * 5.0))
+			var curl := _get_revive_duration(&"curl_duration", BONE_CURL_DURATION)
+			_play_timed("death", DEATH_DURATION / curl, elapsed)
 		&"bone_dormant":
-			texture = BONE_CURL_SHEET
-			column = 4 if int(elapsed * 2.5) % 2 == 0 else 5
+			# Past the end of a clip that does not loop, the bone pile is held.
+			_play_timed("death", 1.0, DEATH_DURATION)
 		&"bone_revive":
-			texture = BONE_CURL_SHEET
-			var revive_dur := _get_revive_duration(&"reassemble_duration", BONE_REASSEMBLE_DURATION)
-			column = maxi(0, 4 - int(elapsed / revive_dur * 5.0))
+			var reassemble := _get_revive_duration(&"reassemble_duration", BONE_REASSEMBLE_DURATION)
+			var entry = _play_timed("revive", 1.0, 0.0)
+			if entry != null:
+				entry.set_time_scale(entry.get_animation().get_duration() / reassemble)
+		&"sleep", &"walk":
+			_play_spine(_clip(String(action)), true)
 		_:
-			column = int(elapsed * idle_fps) % 6
-	var in_bone_curl := action in [&"bone_curl", &"bone_dormant", &"bone_revive"]
-	if flinch_remaining > 0.0 and action != &"death" and not in_bone_curl:
-		texture = HIT_DEATH_SHEET
-		column = 1 if flinch_remaining > 0.1 else 2
-	if sprite.texture != texture:
-		sprite.texture = texture
-	sprite.hframes = 6
-	sprite.vframes = 3
-	sprite.pixel_size = character_pixel_size
-	sprite.offset = Vector2(0.0, 135.0)
-	sprite.frame = row * 6 + column
-	super._process(delta)
+			_play_spine(_clip("idle"), true)
+
+
+## Plays a one-shot clip at its own speed. `elapsed_seconds` is gameplay time already spent.
+func _play_timed(clip_action: String, speed: float, elapsed_seconds: float) -> Variant:
+	var clip := _clip(clip_action)
+	_play_spine(clip, false, elapsed_seconds * speed)
+	var entry = _spine.get_animation_state().get_track(0)
+	if entry != null:
+		entry.set_time_scale(speed)
+	return entry
+
+
+func _hold_wind_up() -> void:
+	if not _awaiting_shot or not is_instance_valid(_spine):
+		return
+	var entry = _spine.get_animation_state().get_track(0)
+	if entry != null and entry.get_track_time() >= SHOT_CLIP_SECONDS - SHOT_HOLD_MARGIN_SECONDS:
+		entry.set_time_scale(0.0)
+
+
+func _clip(clip_action: String) -> String:
+	return "%s_%s" % [_view, clip_action]
 
 
 func _update_sleep_indicators() -> void:

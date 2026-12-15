@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/beach/Coconut_Tree_Short.png" id="trial_palm_2"]
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/beach/Coconut_Tree_Tall.png" id="trial_palm_3"]
 [ext_resource type="PackedScene" path="res://gameplay/enemies/mushroom/mushroom.tscn" id="trial_mushroom"]
+[ext_resource type="PackedScene" path="res://world/effects/wildlife/coral_wildlife.tscn" id="90_wildlife"]
 
 [sub_resource type="ConvexPolygonShape3D" id="WestGroveShape"]
 points = PackedVector3Array(-7, 0, -3, -5, 0, -7, 0, 0, -8, 5, 0, -6, 6, 0, 0, 4, 0, 7, -1, 0, 9, -5, 0, 6, -7, 4, -3, -5, 4, -7, 0, 4, -8, 5, 4, -6, 6, 4, 0, 4, 4, 7, -1, 4, 9, -5, 4, 6)
@@ -882,6 +883,8 @@ movement_radius = 3.5
 
 [node name="Foxy" parent="." index="3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 2.0626488, 18)
+
+[node name="CoralWildlife" parent="." instance=ExtResource("90_wildlife")]
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

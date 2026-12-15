@@ -1,0 +1,485 @@
+
+coral_skeleton.png
+size: 4003,1031
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+coral_skeleton
+  rotate: false
+  xy: 2, 2
+  size: 3999, 1027
+  orig: 4003, 1032
+  offset: 2, 2
+  index: -1
+
+coral_skeleton2.png
+size: 2472,561
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Front/Layer 15
+  rotate: false
+  xy: 737, 153
+  size: 442, 406
+  orig: 446, 408
+  offset: 2, 1
+  index: -1
+Front/Layer 19
+  rotate: false
+  xy: 1181, 14
+  size: 247, 176
+  orig: 251, 178
+  offset: 2, 1
+  index: -1
+Front/Layer 20
+  rotate: true
+  xy: 508, 13
+  size: 149, 174
+  orig: 151, 176
+  offset: 1, 1
+  index: -1
+Front/Layer 20 copy
+  rotate: false
+  xy: 1430, 36
+  size: 128, 154
+  orig: 131, 156
+  offset: 1, 1
+  index: -1
+Front/Layer 21
+  rotate: false
+  xy: 314, 26
+  size: 192, 136
+  orig: 195, 138
+  offset: 2, 1
+  index: -1
+Front/Layer 21 copy
+  rotate: true
+  xy: 684, 2
+  size: 149, 159
+  orig: 153, 163
+  offset: 2, 3
+  index: -1
+Front/Layer 25
+  rotate: false
+  xy: 1728, 19
+  size: 124, 124
+  orig: 128, 127
+  offset: 2, 1
+  index: -1
+Front/Layer 26
+  rotate: false
+  xy: 1181, 253
+  size: 389, 306
+  orig: 393, 308
+  offset: 2, 1
+  index: -1
+Front/Layer 27
+  rotate: true
+  xy: 2201, 23
+  size: 285, 269
+  orig: 287, 271
+  offset: 1, 1
+  index: -1
+Front/Layer 28
+  rotate: false
+  xy: 1003, 21
+  size: 154, 130
+  orig: 157, 132
+  offset: 2, 1
+  index: -1
+Front/Layer 28 copy 2
+  rotate: false
+  xy: 1572, 134
+  size: 154, 130
+  orig: 157, 132
+  offset: 1, 1
+  index: -1
+Front/Layer 30
+  rotate: false
+  xy: 845, 22
+  size: 156, 129
+  orig: 160, 131
+  offset: 2, 1
+  index: -1
+Front/Layer 37
+  rotate: true
+  xy: 1728, 145
+  size: 119, 144
+  orig: 122, 146
+  offset: 1, 1
+  index: -1
+Front/Layer 37 copy 2
+  rotate: true
+  xy: 1560, 29
+  size: 103, 144
+  orig: 107, 148
+  offset: 2, 3
+  index: -1
+Front/Layer 51
+  rotate: false
+  xy: 2265, 324
+  size: 196, 235
+  orig: 207, 246
+  offset: 4, 4
+  index: -1
+Front/Layer 52
+  rotate: false
+  xy: 2, 164
+  size: 733, 395
+  orig: 737, 399
+  offset: 2, 3
+  index: -1
+Front/Layer 56
+  rotate: false
+  xy: 1902, 51
+  size: 297, 257
+  orig: 328, 262
+  offset: 30, 4
+  index: -1
+Front/Layer 57
+  rotate: false
+  xy: 1902, 310
+  size: 361, 249
+  orig: 361, 249
+  offset: 0, 0
+  index: -1
+Front/Layer 57 copy
+  rotate: false
+  xy: 1572, 266
+  size: 328, 293
+  orig: 328, 293
+  offset: 0, 0
+  index: -1
+Front/Open_Eyes
+  rotate: false
+  xy: 2, 6
+  size: 310, 156
+  orig: 312, 158
+  offset: 1, 1
+  index: -1
+Front/Sleep_Eyes
+  rotate: false
+  xy: 1181, 192
+  size: 298, 59
+  orig: 301, 61
+  offset: 2, 1
+  index: -1
+
+coral_skeleton3.png
+size: 611,235
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+FX/muzzle_flash_1
+  rotate: true
+  xy: 292, 2
+  size: 231, 157
+  orig: 260, 200
+  offset: 0, 18
+  index: -1
+FX/muzzle_flash_2
+  rotate: false
+  xy: 2, 9
+  size: 288, 224
+  orig: 320, 240
+  offset: 0, 8
+  index: -1
+FX/smoke
+  rotate: true
+  xy: 451, 35
+  size: 198, 158
+  orig: 220, 170
+  offset: 13, 3
+  index: -1
+
+coral_skeleton4.png
+size: 3161,443
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Side/Layer 19
+  rotate: false
+  xy: 2852, 29
+  size: 247, 175
+  orig: 251, 178
+  offset: 2, 1
+  index: -1
+Side/Layer 20
+  rotate: true
+  xy: 2510, 34
+  size: 152, 198
+  orig: 154, 200
+  offset: 1, 1
+  index: -1
+Side/Layer 20 copy
+  rotate: true
+  xy: 1183, 3
+  size: 128, 154
+  orig: 132, 156
+  offset: 1, 1
+  index: -1
+Side/Layer 21
+  rotate: false
+  xy: 1522, 2
+  size: 226, 132
+  orig: 229, 135
+  offset: 1, 1
+  index: -1
+Side/Layer 21 copy
+  rotate: true
+  xy: 2210, 16
+  size: 149, 160
+  orig: 152, 163
+  offset: 1, 2
+  index: -1
+Side/Layer 25
+  rotate: false
+  xy: 1339, 8
+  size: 124, 123
+  orig: 128, 126
+  offset: 2, 1
+  index: -1
+Side/Layer 26
+  rotate: false
+  xy: 1522, 136
+  size: 389, 305
+  orig: 393, 308
+  offset: 2, 1
+  index: -1
+Side/Layer 27
+  rotate: true
+  xy: 1913, 157
+  size: 284, 295
+  orig: 287, 299
+  offset: 2, 2
+  index: -1
+Side/Layer 28
+  rotate: false
+  xy: 1913, 10
+  size: 166, 145
+  orig: 170, 148
+  offset: 2, 2
+  index: -1
+Side/Layer 28 copy 2
+  rotate: true
+  xy: 2710, 29
+  size: 157, 133
+  orig: 161, 135
+  offset: 2, 1
+  index: -1
+Side/Layer 30
+  rotate: true
+  xy: 2372, 9
+  size: 156, 129
+  orig: 159, 131
+  offset: 1, 1
+  index: -1
+Side/Layer 37
+  rotate: true
+  xy: 1750, 13
+  size: 121, 158
+  orig: 123, 160
+  offset: 1, 1
+  index: -1
+Side/Layer 37 copy 2
+  rotate: false
+  xy: 3050, 296
+  size: 109, 145
+  orig: 112, 147
+  offset: 1, 1
+  index: -1
+Side/Layer 51
+  rotate: false
+  xy: 2852, 206
+  size: 196, 235
+  orig: 207, 246
+  offset: 4, 3
+  index: -1
+Side/Layer 52
+  rotate: false
+  xy: 472, 21
+  size: 709, 420
+  orig: 713, 424
+  offset: 3, 2
+  index: -1
+Side/Layer 56
+  rotate: false
+  xy: 2210, 167
+  size: 298, 274
+  orig: 345, 277
+  offset: 46, 1
+  index: -1
+Side/Layer 57
+  rotate: false
+  xy: 2510, 188
+  size: 340, 253
+  orig: 340, 253
+  offset: 0, 0
+  index: -1
+Side/Layer 57 copy
+  rotate: true
+  xy: 1183, 133
+  size: 308, 337
+  orig: 308, 337
+  offset: 0, 0
+  index: -1
+Side/Layer 58
+  rotate: true
+  xy: 2, 2
+  size: 439, 468
+  orig: 442, 470
+  offset: 2, 1
+  index: -1
+Side/Open_Eyes
+  rotate: false
+  xy: 2081, 3
+  size: 125, 152
+  orig: 127, 154
+  offset: 1, 1
+  index: -1
+Side/Sleep_Eyes
+  rotate: false
+  xy: 3050, 240
+  size: 106, 54
+  orig: 110, 56
+  offset: 2, 1
+  index: -1
+
+coral_skeleton5.png
+size: 1177,1084
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Up/Layer 15
+  rotate: false
+  xy: 2, 258
+  size: 442, 401
+  orig: 446, 407
+  offset: 2, 1
+  index: -1
+Up/Layer 19
+  rotate: true
+  xy: 1000, 257
+  size: 247, 175
+  orig: 251, 178
+  offset: 2, 1
+  index: -1
+Up/Layer 20
+  rotate: true
+  xy: 742, 158
+  size: 149, 175
+  orig: 151, 177
+  offset: 1, 1
+  index: -1
+Up/Layer 20 copy
+  rotate: true
+  xy: 919, 127
+  size: 128, 154
+  orig: 131, 156
+  offset: 2, 1
+  index: -1
+Up/Layer 21
+  rotate: true
+  xy: 354, 64
+  size: 192, 136
+  orig: 195, 138
+  offset: 1, 1
+  index: -1
+Up/Layer 21 copy
+  rotate: true
+  xy: 742, 7
+  size: 149, 160
+  orig: 153, 163
+  offset: 2, 2
+  index: -1
+Up/Layer 25
+  rotate: false
+  xy: 1049, 2
+  size: 124, 123
+  orig: 128, 126
+  offset: 2, 1
+  index: -1
+Up/Layer 26
+  rotate: false
+  xy: 737, 777
+  size: 389, 305
+  orig: 393, 308
+  offset: 2, 1
+  index: -1
+Up/Layer 27
+  rotate: false
+  xy: 743, 506
+  size: 285, 269
+  orig: 287, 271
+  offset: 1, 1
+  index: -1
+Up/Layer 28
+  rotate: true
+  xy: 610, 175
+  size: 154, 130
+  orig: 157, 132
+  offset: 1, 1
+  index: -1
+Up/Layer 28 copy 2
+  rotate: true
+  xy: 610, 19
+  size: 154, 130
+  orig: 157, 132
+  offset: 2, 1
+  index: -1
+Up/Layer 30
+  rotate: true
+  xy: 1030, 514
+  size: 156, 129
+  orig: 160, 131
+  offset: 2, 1
+  index: -1
+Up/Layer 37
+  rotate: true
+  xy: 904, 6
+  size: 119, 143
+  orig: 122, 146
+  offset: 2, 1
+  index: -1
+Up/Layer 37 copy 2
+  rotate: true
+  xy: 1030, 672
+  size: 103, 145
+  orig: 107, 148
+  offset: 2, 2
+  index: -1
+Up/Layer 51
+  rotate: true
+  xy: 743, 309
+  size: 195, 255
+  orig: 202, 267
+  offset: 3, 7
+  index: -1
+Up/Layer 52
+  rotate: false
+  xy: 2, 661
+  size: 733, 421
+  orig: 737, 425
+  offset: 2, 2
+  index: -1
+Up/Layer 56
+  rotate: true
+  xy: 492, 32
+  size: 297, 116
+  orig: 328, 132
+  offset: 30, 14
+  index: -1
+Up/Layer 57 copy
+  rotate: true
+  xy: 446, 331
+  size: 328, 295
+  orig: 328, 295
+  offset: 0, 0
+  index: -1
+Up/Layer 57 copy 2
+  rotate: false
+  xy: 2, 10
+  size: 350, 246
+  orig: 350, 246
+  offset: 0, 0
+  index: -1
