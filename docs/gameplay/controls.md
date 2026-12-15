@@ -44,11 +44,11 @@ không chặn chuột hay bàn phím.
 | --- | --- | --- |
 | **Dagger** | Nhấn từng lần để nối combo; giữ chuột không tự nối combo. | **Returning Dagger:** giữ để ngắm, thả để ném dao quay về. |
 | **Storm Bow** | Nhấn để bắn; giữ để tiếp tục bắn khi đòn sẵn sàng và còn tên. | **Stormstring:** giữ để tụ lực, thả để bắn chùm tên. Thả sớm cho chùm nhỏ hơn. |
-| **Harpoon** | Nhấn để đâm theo hướng ngắm. | **Thunder Star:** nhấn để thi triển chuỗi lướt tấn công hình sao. |
-| **Shotgun** | Nhấn để bắn; giữ để bắn tiếp khi sẵn sàng. Súng tự nạp lại theo cơ chế băng đạn. | **Broadside Blast:** nhấn để tung phát bắn hình nón mạnh. |
+| **Thunderpike** | Nhấn để đâm theo hướng ngắm. | **Thunder Star:** nhấn để thi triển chuỗi lướt tấn công hình sao. |
+| **Hellfire Blunderbuss** | Nhấn để bắn; giữ để bắn tiếp khi sẵn sàng. Súng tự nạp lại theo cơ chế băng đạn. | **Broadside Blast:** nhấn để tung phát bắn hình nón mạnh. |
 | **Meteor Staff** | Đặt chuột chọn vị trí rồi nhấn để gọi thiên thạch. | **Meteor Rain:** đặt chuột chọn vị trí rồi nhấn để gọi mưa thiên thạch. |
 
-**Lưu ý:** R dùng cho bình thuốc, không phải phím nạp đạn Shotgun.
+**Lưu ý:** R dùng cho bình thuốc, không phải phím nạp đạn Hellfire Blunderbuss.
 
 ## 3. Charm
 

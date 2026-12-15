@@ -36,7 +36,7 @@ CATALOG_KEYS = {
 # Only tips a first-time player can use; the full list stays in ui/loading/loading_screen.gd.
 TIP_KEYS = [
     "Rest at a safe campfire to save your voyage.",
-    "Harpoon thrusts can pierce a line of enemies.",
+    "Thunderpike thrusts can pierce a line of enemies.",
     "Keep a backup potion ready before your main bottle runs dry.",
     "Crafted weapons go to your arsenal. Equip them from the Inventory.",
     "Break destructible stones for a chance to gather Pebble.",

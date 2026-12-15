@@ -288,9 +288,15 @@ func _refresh_grid() -> void:
 			continue
 		var weapon := _owned[index]
 		var equipped := not _show_blueprints and _is_equipped(weapon)
-		slot.present(_icon(weapon), true, false, UI_ICONS.EQUIPPED_BADGE if equipped else null)
+		var crafted := _show_blueprints and weapons.is_weapon_owned(weapon.definition.weapon_id)
+		var badge: Texture2D = UI_ICONS.EQUIPPED_BADGE if equipped else null
+		if crafted:
+			badge = UI_ICONS.CRAFTED_BADGE
+		slot.present(_icon(weapon), true, false, badge)
 		slot.set_selected(weapon == _selection)
 		slot.tooltip_text = (_name(weapon) + (TEXT.text("GAME_TEXT_0009") if equipped else ""))
+		if crafted:
+			slot.tooltip_text += "\n" + TEXT.text("GAME_TEXT_0256")
 		InventoryFavoriteBadge.present(
 			slot,
 			get_node("/root/GameManager").inventory,
@@ -346,7 +352,7 @@ func _refresh_details() -> void:
 
 	var data := _selection.definition
 	var equipped := _is_equipped(_selection)
-	_showcase_icon.texture = data.icon
+	_showcase_icon.texture = _icon(_selection)
 	_weapon_name.text = _name(_selection)
 	_weapon_name.tooltip_text = _weapon_name.text
 	_weapon_kind.text = (
@@ -363,7 +369,9 @@ func _refresh_details() -> void:
 	if _show_blueprints:
 		_weapon_kind.text = TEXT.text("INVENTORY_SHOW_BLUEPRINTS")
 		var manager := get_node("/root/GameManager")
-		_blueprint_materials.show_weapon(data, manager.inventory, manager)
+		_blueprint_materials.show_weapon(
+			data, manager.inventory, manager, weapons.is_weapon_owned(data.weapon_id)
+		)
 		return
 
 	_equip_button.text = (TEXT.text("GAME_TEXT_0343") if equipped else TEXT.text("GAME_TEXT_0337"))
@@ -667,7 +675,9 @@ func _is_equipped(weapon: WeaponInstance) -> bool:
 
 
 func _icon(weapon: WeaponInstance) -> Texture2D:
-	return weapon.definition.icon if weapon != null and weapon.definition != null else null
+	if weapon == null or weapon.definition == null:
+		return null
+	return weapon.definition.blueprint_icon if _show_blueprints else weapon.definition.icon
 
 
 func _name(weapon: WeaponInstance) -> String:

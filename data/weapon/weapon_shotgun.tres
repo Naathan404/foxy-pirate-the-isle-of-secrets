@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://1uma6i0msafn" path="res://assets/sprites/items/equipment/Shotgun.png" id="3_icon"]
 [ext_resource type="PackedScene" path="res://gameplay/weapons/attack scenes/shotgun_blast.tscn" id="4_blast"]
 [ext_resource type="PackedScene" path="res://gameplay/weapons/attack scenes/shotgun_broadside.tscn" id="5_broadside"]
+[ext_resource type="Texture2D" uid="uid://ccxwb2jyuufuo" path="res://assets/sprites/items/blueprints/shotgun_blueprint.png" id="blueprint_icon"]
 
 [sub_resource type="Resource" id="Attack_shotgun"]
 script = ExtResource("2_attack")
@@ -52,9 +53,10 @@ range_units = 6.5
 [resource]
 script = ExtResource("1_weapon")
 weapon_id = &"shotgun"
-display_name = "Shotgun"
+display_name = "Hellfire Blunderbuss"
 icon = ExtResource("3_icon")
-description = "A pirate double-barrel shotgun with a revolving brass breech. Each shot fires 7 pellets in a cone; closer targets take more pellets. Holds 4 Shotgun Shells before reloading."
+blueprint_icon = ExtResource("blueprint_icon")
+description = "A pirate double-barrel shotgun with a revolving brass breech. Each shot fires 7 pellets in a cone; closer targets take more pellets. Holds 4 Hellfire Shells before reloading."
 category = 1
 attack_speed_multiplier = 0.9
 critical_rate = 0.08

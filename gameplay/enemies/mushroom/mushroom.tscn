@@ -9,6 +9,8 @@
 
 [ext_resource type="AudioStream" path="res://assets/audio/enemies/mushroom_cue.wav" id="audio_mushroom_cue"]
 
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/mushroom_death.wav" id="audio_death"]
+
 [sub_resource type="CapsuleShape3D" id="HurtShape"]
 radius = 0.55
 height = 2.15
@@ -19,6 +21,7 @@ radius = 6.0
 
 [node name="Mushroom" unique_id=2089905783 instance=ExtResource("1_base")]
 script = ExtResource("2_script")
+death_sound = ExtResource("audio_death")
 alert_sound = ExtResource("audio_mushroom_cue")
 detection_radius = 6.0
 ambush_wake_distance = 4.2

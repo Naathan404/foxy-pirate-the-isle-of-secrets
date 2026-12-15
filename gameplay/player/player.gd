@@ -678,6 +678,11 @@ func build_attack_context() -> AttackContext:
 	return ATTACK_AIM.build(self, _get_active_camera())
 
 
+# Hướng ngắm của Charm theo chuột, không bị kẹp trong góc đòn đâm của Thunderpike.
+func build_charm_aim_context() -> AttackContext:
+	return ATTACK_AIM.build(self, _get_active_camera(), false)
+
+
 # Không đổi vũ khí khi đang đánh, dash, bị hit hoặc chết
 func can_equip_weapon() -> bool:
 	return not dead and _are_fsm_states_allowed(["idle", "run", "fall"])

@@ -16,6 +16,8 @@
 
 [ext_resource type="AudioStream" path="res://assets/audio/enemies/firefly_cue.wav" id="audio_firefly_cue"]
 
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/firefly_death.wav" id="audio_death"]
+
 [sub_resource type="SphereShape3D" id="SphereShape3D_hurtbox"]
 radius = 0.72
 
@@ -29,6 +31,7 @@ radius = 7.5
 
 [node name="Firefly" unique_id=732090385 instance=ExtResource("1_base")]
 script = ExtResource("2_firefly")
+death_sound = ExtResource("audio_death")
 hover_altitude_meters = 4.6
 charge_altitude_meters = 3.6
 airborne_hurt_threshold_meters = 0.25

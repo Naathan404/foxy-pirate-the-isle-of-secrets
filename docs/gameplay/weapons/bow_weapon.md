@@ -1,5 +1,38 @@
 # Cung: vũ khí tầm xa thứ hai
 
+## Điểm bão (Storm Points)
+
+Tên hiển thị: Storm Bow / Cung Bão Tố; skill Stormstring có tên VI là **Bão Tên**. Mỗi mũi tên
+**thường** trúng kẻ địch (`EnemyBase`), boss (`BossBase`) hoặc bù nhìn luyện tập (`TrainingDummy`) cộng 1 điểm bão, tối đa
+`max_points` (5). Vật cản phá được và mũi tên của Stormstring không cộng điểm.
+
+- **Đủ 5 điểm:** đòn thường kế tiếp tiêu hết điểm và tăng `empowered_damage_bonus` (+50%) sát
+  thương. Mũi tên đó dùng kiểu hiển thị bão của Stormstring (vệt sáng, hạt, nổ, đẩy lùi) với
+  `empowered_energy_strength` (0,7) trong `bow_arrow.gd`.
+- **Dùng Stormstring khi có điểm (0-5):** mỗi điểm thêm `skill_arrows_per_point` (1) mũi tên miễn
+  phí vào loạt tên (tối đa 8 + 5 = 13); Wooden Arrow chỉ bị trừ theo số tên cơ bản. Skill không
+  đổi sát thương mỗi mũi tên. Điểm bị tiêu hết.
+- Điểm mất khi đổi vũ khí.
+
+- `gameplay/weapons/storm_bow_effect.gd` (`StormBowEffect`, một `WeaponEffect` gán qua
+  `equipped_effect_scene` của `weapon_bow.tres`) là nguồn dữ liệu duy nhất của điểm bão. Nó nghe
+  `on_damage_dealt`, `WeaponController.attack_started` (đòn thường mạnh lên) và `charge_released`
+  (thêm `projectile_count`), sửa `AttackContext` trước khi mũi tên chụp lại context. Cờ
+  `AttackContext.storm_empowered` báo cho `bow_arrow.gd` dùng kiểu hiển thị bão.
+- Hiển thị: `gameplay/player/hud/storm_points_display.gd` (`StormPointsDisplay`, node
+  `ChaosControl/StormPointsDisplay` trong `player_hud.tscn`) vẽ một hàng 5 ô cùng vị trí và kiểu ô
+  với `MagazineDisplay`; hai HUD không bao giờ cùng hiện. Điểm bão dùng icon gió cuộn xanh,
+  điểm mới nở to một nhịp, đủ 5 điểm thì viền ô nhấp nháy, và khi điểm bị tiêu (đòn thường mạnh
+  hoặc Stormstring) viền ô lóe sáng, icon xanh mờ dần về bản tắt nâu xám.
+  HUD chỉ hiện khi `StormBowEffect` là con của `WeaponController` và nghe signal
+  `storm_points_changed`. Hai PNG `assets/ui/player_hud/storm_bow/storm_point_lit.png`
+  và `storm_point_empty.png` có kích thước 128 × 128, giữ alpha và import lossless,
+  không mipmap. Icon được thu đều vào ô, lọc linear; đổi ảnh trong nhóm Art của
+  `StormPointsDisplay`. Đủ 5 điểm còn có một tiếng tick.
+- Mô tả vũ khí và Stormstring đã cập nhật cả EN lẫn VI trong `gameplay_en/vi.tres`; con số 5, 50% và
+  "1 mũi tên" trong chữ phải khớp ba export trên.
+
+
 
 ## Stormstring convergence update
 

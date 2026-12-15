@@ -75,7 +75,7 @@ mực màu hổ phách và bụi vàng bay lên.
 
 Luật hiển thị:
 
-- **Mũi tên và đạn Shotgun chọn theo số món**, mặc định 4; tổng tiền dùng bảng giá
+- **Mũi tên và đạn Hellfire Blunderbuss chọn theo số món**, mặc định 4; tổng tiền dùng bảng giá
   số lượng trong catalog. Các hàng khác vẫn chọn số gói. Một gói là `trade_amount` món:
   giá đơn vị ghi "8 G per 5",
   còn dòng gợi ý dưới nút ghi số món thực nhận hoặc giao ("You receive 15 Wooden
@@ -192,7 +192,7 @@ Xem thêm [item_data.md](../economy/item_data.md) cho contract đầy đủ.
 eligible for the Buy tab. `guaranteed_buy_offer_ids` lists offers that appear on
 every visit. `random_buy_offer_count` draws that many distinct offers from the
 remaining pool at each restock; a value of `0` keeps the old behavior and
-shows every buy offer. The current setup always shows Wooden Arrow, Shotgun Shell and the two
+shows every buy offer. The current setup always shows Wooden Arrow, Hellfire Shell and the two
 small potions, then draws 8 other offers. `max_random_charm_offers = 1` caps the draw at one
 Charm, with no separate quota for active or passive Charms. Remaining slots draw other
 goods; a stock may contain no Charm at all. The pool contains 3 active and 20 passive
@@ -330,10 +330,10 @@ both ammunition price tables, four-item defaults, exact granted counts and tent 
 
 ### Balance sheet prices
 
-Wooden Arrows and Shotgun Shells use individual item counts in the buy selector,
+Wooden Arrows and Hellfire Shells use individual item counts in the buy selector,
 defaulting to **4 items** when selected. Both remain guaranteed stock, and Silas does not buy them.
 
-| Item count | Wooden Arrows (Gold) | Shotgun Shells (Gold) |
+| Item count | Wooden Arrows (Gold) | Hellfire Shells (Gold) |
 | ---: | ---: | ---: |
 | 1 | 2 | 5 |
 | 4 (default) | 8 | 20 |
@@ -341,7 +341,7 @@ defaulting to **4 items** when selected. Both remain guaranteed stock, and Silas
 | 10 | 16 | 48 |
 | 20 | 30 | 92 |
 
-Shotgun shells cost 5 Gold individually; packs of 5 and 10 save 4%, and a pack of
+Hellfire Blunderbuss shells cost 5 Gold individually; packs of 5 and 10 save 4%, and a pack of
 20 saves 8%, before the merchant tent discount.
 
 `MerchantOffer.buy_quantity_prices` defines these pack prices. For other counts,

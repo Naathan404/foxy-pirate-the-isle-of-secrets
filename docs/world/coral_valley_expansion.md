@@ -18,7 +18,7 @@ lần bị phá, thay cho các lượt roll độc lập trước đây. `loot_w
 | Stamina Potion lớn | 3% |
 | Small Stamina Potion | 7% |
 | Wooden Arrow | 15% |
-| Shotgun Shell | 10% |
+| Hellfire Shell | 10% |
 | Vàng | 35% |
 | Không có loot | 15% |
 

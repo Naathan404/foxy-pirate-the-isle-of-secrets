@@ -458,6 +458,53 @@ static func _build_harpoon() -> void:
 			),
 		]
 	)
+	# Fifth thrust: a deep coil to the hip, then one long drive with the whole body behind it.
+	_add_clip(
+		&"harpoon_finisher",
+		ready,
+		[
+			_key(
+				0.4,
+				Ease.OUT,
+				_v(-44, -34),
+				_v(-16, 6),
+				_v(12, 0),
+				_v(-44, 0),
+				_v(-122, -26),
+				_v(126, 0)
+			),
+			_key(
+				0.5,
+				Ease.LINEAR,
+				_v(-42, -36),
+				_v(-15, 6),
+				_v(16, 0),
+				_v(-44, 0),
+				_v(-124, -26),
+				_v(126, 0)
+			),
+			_key(
+				0.6,
+				Ease.OUT,
+				_v(80, -50),
+				_v(26, -10),
+				_v(98, 0),
+				_v(-72, 0),
+				_v(86, -4),
+				_v(120, 0)
+			),
+			_key(
+				0.82,
+				Ease.LINEAR,
+				_v(84, -50),
+				_v(26, -10),
+				_v(98, 0),
+				_v(-72, 0),
+				_v(78, -4),
+				_v(120, 0)
+			),
+		]
+	)
 	# Thunder Star: coil, hold the lance out through every slash, then plant it for the burst.
 	_add_clip(
 		&"harpoon_skill",

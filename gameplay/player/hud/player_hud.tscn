@@ -28,6 +28,7 @@
 [ext_resource type="Texture2D" uid="uid://dt2bg2ubhug60" path="res://assets/ui/hud/Health_Bar_Frame.png" id="health_frame"]
 [ext_resource type="PackedScene" uid="uid://cgwnjsfubpk7q" path="res://gameplay/player/hud/journal_unlock_toast.tscn" id="journal_toast"]
 [ext_resource type="Script" uid="uid://chijtww5rt43q" path="res://gameplay/player/hud/magazine_display.gd" id="magazine_display"]
+[ext_resource type="Script" path="res://gameplay/player/hud/storm_points_display.gd" id="storm_points_display"]
 [ext_resource type="Texture2D" uid="uid://bc1fhm78dg1gq" path="res://assets/ui/player_hud/portraits/dead.png" id="portrait_dead"]
 [ext_resource type="Texture2D" uid="uid://dx4yc3vhg6qmu" path="res://assets/ui/player_hud/portraits/poisoned.png" id="portrait_poison"]
 [ext_resource type="Texture2D" uid="uid://qn7uhimpaovo" path="res://assets/ui/hud/main_potion_slot.png" id="potion_slot"]
@@ -498,6 +499,16 @@ offset_right = -14.0
 offset_bottom = 95.0
 mouse_filter = 2
 script = ExtResource("magazine_display")
+
+[node name="StormPointsDisplay" type="Control" parent="ChaosControl"]
+visible = false
+anchors_preset = 0
+offset_left = -162.0
+offset_top = 46.0
+offset_right = -6.0
+offset_bottom = 80.0
+mouse_filter = 2
+script = ExtResource("storm_points_display")
 
 [node name="ReadyPrompt" type="PanelContainer" parent="ChaosControl" unique_id=1177354883]
 visible = false

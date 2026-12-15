@@ -3,7 +3,7 @@ extends CoralSkeleton
 
 const BONE_RATTLE_SOUND_DB := -10.0
 const BONE_RATTLE_SOUND := preload("res://assets/audio/enemies/bone_rattle.wav")
-const MORTAR_SCRIPT := preload("res://gameplay/enemies/coral_skeleton/coral_poison_mortar.gd")
+const KEG_SCRIPT := preload("res://gameplay/enemies/coral_skeleton/coral_powder_keg.gd")
 
 @export_group("Elite Revive")
 @export_range(1, 5, 1) var total_lives: int = 3
@@ -12,16 +12,15 @@ const MORTAR_SCRIPT := preload("res://gameplay/enemies/coral_skeleton/coral_pois
 @export_group("Elite Normal Attack")
 @export_range(1, 20, 1) var normal_attacks_before_special: int = 3
 
-@export_group("Elite Special Mortar Attack")
-@export_range(1, 12, 1) var mortar_shot_count: int = 5
-@export_range(0.2, 4.0, 0.05, "suffix:s") var mortar_flight_duration: float = 1.1
-@export_range(1.0, 10.0, 0.1, "suffix:m") var mortar_arc_height: float = 4.5
-@export_range(1.0, 8.0, 0.1, "suffix:m") var mortar_min_distance: float = 3.0
-@export_range(2.0, 14.0, 0.1, "suffix:m") var mortar_max_distance: float = 6.5
-@export_range(0.5, 5.0, 0.1, "suffix:m") var poison_cloud_radius: float = 1.8
-@export_range(0.5, 10.0, 0.1, "suffix:s") var poison_cloud_duration: float = 3.5
-@export_range(0.1, 3.0, 0.05, "suffix:s") var poison_tick_interval: float = 0.9
-@export_range(0.1, 5.0, 0.1) var poison_tick_damage: float = 0.5
+@export_group("Elite Special Powder Kegs")
+@export_range(1, 12, 1) var keg_count: int = 5
+@export_range(0.2, 4.0, 0.05, "suffix:s") var keg_flight_duration: float = 0.9
+@export_range(1.0, 10.0, 0.1, "suffix:m") var keg_arc_height: float = 3.5
+@export_range(1.0, 8.0, 0.1, "suffix:m") var keg_min_distance: float = 3.0
+@export_range(2.0, 14.0, 0.1, "suffix:m") var keg_max_distance: float = 6.5
+@export_range(0.2, 4.0, 0.05, "suffix:s") var keg_fuse_seconds: float = 1.4
+@export_range(0.5, 5.0, 0.1, "suffix:m") var keg_blast_radius: float = 1.8
+@export_range(0.0, 10.0, 0.1) var keg_blast_damage: float = 2.0
 
 @export_group("Elite Charged Feedback")
 @export var charged_color: Color = Color(1.0, 0.25, 0.25, 1.0)
@@ -175,14 +174,14 @@ func release_aim() -> void:
 
 
 func get_special_landing_radius() -> float:
-	return poison_cloud_radius
+	return keg_blast_radius
 
 
 func plan_special_landings() -> Array[Vector3]:
 	_planned_landings.clear()
 	if not has_target():
 		return _planned_landings
-	var count := maxi(1, mortar_shot_count)
+	var count := maxi(1, keg_count)
 	var to_target := target.global_position - global_position
 	to_target.y = 0.0
 	var base_dir := (
@@ -192,14 +191,14 @@ func plan_special_landings() -> Array[Vector3]:
 	if base_dir.is_zero_approx():
 		base_dir = Vector3.FORWARD
 	base_dir = base_dir.normalized()
-	var launch_distance := clampf(to_target.length(), mortar_min_distance, mortar_max_distance)
+	var launch_distance := clampf(to_target.length(), keg_min_distance, keg_max_distance)
 	for index in count:
 		var angle := TAU * float(index) / float(count)
 		var shot_dir := base_dir.rotated(Vector3.UP, angle)
 		var aim_ground := global_position + shot_dir * launch_distance
-		if index == 0 and to_target.length() <= mortar_max_distance:
+		if index == 0 and to_target.length() <= keg_max_distance:
 			aim_ground = target.global_position
-		_planned_landings.append(_find_mortar_ground(aim_ground))
+		_planned_landings.append(_find_keg_ground(aim_ground))
 	return _planned_landings
 
 
@@ -215,27 +214,23 @@ func fire_special_attack() -> void:
 	if _planned_landings.is_empty():
 		plan_special_landings()
 	for landing: Vector3 in _planned_landings:
-		var mortar := MORTAR_SCRIPT.new() as CoralPoisonMortar
-		mortar.setup(
+		var keg := KEG_SCRIPT.new() as CoralPowderKeg
+		keg.setup(
 			self,
 			team,
 			muzzle.global_position,
 			landing,
-			mortar_flight_duration,
-			mortar_arc_height,
-			data.attack_damage
+			keg_flight_duration,
+			keg_arc_height,
+			keg_fuse_seconds,
+			keg_blast_radius,
+			keg_blast_damage
 		)
-		mortar.configure_poison(
-			poison_cloud_radius,
-			poison_cloud_duration,
-			poison_tick_interval,
-			poison_tick_damage
-		)
-		parent.add_child(mortar)
+		parent.add_child(keg)
 	_show_muzzle_effect()
 
 
-func _find_mortar_ground(around: Vector3) -> Vector3:
+func _find_keg_ground(around: Vector3) -> Vector3:
 	if not is_inside_tree():
 		return Vector3(around.x, global_position.y, around.z)
 	var query := PhysicsRayQueryParameters3D.create(

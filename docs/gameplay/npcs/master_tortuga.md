@@ -80,9 +80,9 @@ The source for the prototype recipes is the [Weapons tab of the balance sheet](h
 | --- | ---: | --- |
 | Dagger | 0 | Starter weapon; no materials |
 | Bow | 100 | Hermit Shell ×5, Crab Claw ×5 |
-| Harpoon | 250 | Crab Claw ×2, Hermit Shell ×1, Coral ×5 |
+| Thunderpike | 250 | Crab Claw ×2, Hermit Shell ×1, Coral ×5 |
 
-Storm Bow, Harpoon, Meteor Staff and Shotgun are implemented as craftable non-starter weapons. Dagger is the starter and normally appears as already owned. Their blueprint items unlock the corresponding Craft recipes when collected; see [weapon blueprints](../weapons/weapon_collection.md#blueprint-pickups). Meteor Staff currently costs 250 gold, 5 Fireflies Tails and 5 Coral. Shotgun costs 300 gold, 4 Gunpowder Bags and 2 Cannonballs. The debug-only **Debug: Supplies** button gives sample materials and gold for testing.
+Storm Bow, Thunderpike, Meteor Staff and Hellfire Blunderbuss are implemented as craftable non-starter weapons. Dagger is the starter and normally appears as already owned. Their blueprint items unlock the corresponding Craft recipes when collected; see [weapon blueprints](../weapons/weapon_collection.md#blueprint-pickups). Meteor Staff currently costs 250 gold, 5 Fireflies Tails and 5 Coral. Hellfire Blunderbuss costs 300 gold, 4 Gunpowder Bags and 2 Cannonballs. The debug-only **Debug: Supplies** button gives sample materials and gold for testing.
 
 ## Forge
 
@@ -103,13 +103,13 @@ Each Forge roll costs **20 Gold + 2 units of one randomly rolled material**. The
 | --- | --- |
 | Dagger | Skeleton Bone or Crab Claw |
 | Bow | Gunpowder Bag or Hermit Shell |
-| Harpoon | Venom Vine or Ghost Cloak |
+| Thunderpike | Venom Vine or Ghost Cloak |
 | Meteor Staff | Hard Stone or Fire Slime |
-| Shotgun | Gunpowder Bag or Hard Stone |
+| Hellfire Blunderbuss | Gunpowder Bag or Hard Stone |
 
 `TortugaRecipe.forge_material_options` holds these alternatives. Craft recipes keep their existing costs. Restoring the existing forge uses the level-2 reforge price, **15 Gold + 2 units**, while Craft keeps its 10% repair discount. `TortugaCatalog.forge_gold_by_level` and `forge_material_amount_by_level` also record level 3 (**15 Gold + 1 unit**) for future progression; there is no new level-3 upgrade UI. Payment occurs when the pair is rolled, and forced-close refunds return exactly the material rolled for that attempt.
 
-`data/forge/pending_economy.json` records the sheet's currently unavailable materials, charms, Shotgun ammunition and Forge material options for Greatsword, Shotgun, Frost Staff and Blood Staff. It is configuration only, not runtime content. Future weapons randomly roll one listed material and use the catalog's level quantities.
+`data/forge/pending_economy.json` records the sheet's currently unavailable materials, charms, Hellfire Blunderbuss ammunition and Forge material options for Greatsword, Hellfire Blunderbuss, Frost Staff and Blood Staff. It is configuration only, not runtime content. Future weapons randomly roll one listed material and use the catalog's level quantities.
 
 Blueprint/weapon ownership, inventory and Forge changes participate in the existing save system; see [Save/Load](../../systems/save_system.md). Blueprint pickup locations are documented in [weapon collection](../weapons/weapon_collection.md).
 

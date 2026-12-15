@@ -1,7 +1,11 @@
-# Shotgun
+# Hellfire Blunderbuss
+
+Tên hiển thị là **Hellfire Blunderbuss** (VI: **Súng Hỏa Ngục**), trước đây là Shotgun / Súng hoa cải. Chỉ
+đổi chữ hiển thị: `weapon_id = &"shotgun"`, `item_id` (`blueprint_shotgun`, `shotgun_shell`), tên file và
+class (`shotgun_*`) giữ nguyên để save cũ vẫn đọc được. Đạn hiển thị là **Hellfire Shell** (VI: Đạn Hỏa Ngục).
 
 Vũ khí tầm xa thứ năm: súng hoa cải hải tặc hai nòng kim loại đen nhám với ổ quay
-đồng cổ. Mỗi phát tiêu hao 1 **Shotgun Shell** trong túi đồ (giống cách cung tiêu
+đồng cổ. Mỗi phát tiêu hao 1 **Hellfire Shell** trong túi đồ (giống cách cung tiêu
 hao Wooden Arrow) và bắn ra một chùm đạn hình nón. Súng nạp tối đa 4 viên; bắn hết
 phải chờ nạp lại. Skill **Broadside Blast** bắn một phát nổ nón cực mạnh, đẩy lùi kẻ
 địch và giật Foxy lùi lại.
@@ -57,7 +61,7 @@ dù controller đã sang recovery.
 `WeaponController.magazine` sở hữu. Số viên đã nạp và timer nạp nằm trên
 `WeaponInstance` (`loaded_rounds`, `reload_remaining`).
 
-- Item vẫn là nguồn dữ liệu chính: mỗi phát trừ 1 Shotgun Shell khỏi Inventory như mọi
+- Item vẫn là nguồn dữ liệu chính: mỗi phát trừ 1 Hellfire Shell khỏi Inventory như mọi
   ammo khác. Băng đạn chỉ quyết định *khi nào* được bắn. Số viên sẵn sàng =
   `min(viên đã nạp, số Shell còn trong túi)`.
 - Bắn viên cuối → tự nạp ngay (chạy song song recovery). Trong lúc nạp, đòn thường bị
@@ -66,7 +70,7 @@ dù controller đã sang recovery.
   ngay số viên vừa có (tối đa 4).
 - Đổi sang vũ khí khác hủy lần nạp dở, giữ số viên đã nạp.
 - Thời gian nạp tỉ lệ với số viên thực sự nạp thêm (tính cả số Shell còn trong túi).
-  Shotgun chưa Forge (tốc đánh gốc x0,9): 1 viên mất 0,5 s; 2 viên 1 s;
+  Hellfire Blunderbuss chưa Forge (tốc đánh gốc x0,9): 1 viên mất 0,5 s; 2 viên 1 s;
   3 viên 1,5 s; 4 viên 2 s. Forge tốc đánh tiếp tục chia thời gian này cho hệ số Forge.
 - Giữ chuột trái tiếp tục bắn liên tục; khi băng trống, Player chờ nạp xong rồi bắn tiếp.
 
@@ -155,15 +159,15 @@ chọn sheet theo `weapon_id == &"shotgun"` với prefix `attack_bow`.
 - Item `data/items/consumables/shotgun_shell.tres`, stack 99. Silas luôn bán bó
   gói mặc định 4 Shell giá 16 Gold, không mua lại. Mua theo số viên: 1/4/5/10/20 viên
   lần lượt giá 4/16/16/32/64 Gold (giá gốc trước ưu đãi lều Silas).
-- Blueprint `data/items/blueprints/shotgun_blueprint.tres` nằm trong rương phòng ẩn
-  `room_12` của Coral Valley, thay cho bản vẽ Harpoon. Phá rương nhận bản vẽ và bắt đầu
-  trận phục kích Coral Skeleton; nhặt bản vẽ mở công thức Shotgun tại Master Tortuga.
+- Blueprint `data/items/blueprints/shotgun_blueprint.tres` là phần thưởng của Misty Swamp
+  (`misty_swamp/map/room_08`); nhặt bản vẽ mở công thức Hellfire Blunderbuss tại Master Tortuga. Rương
+  phòng ẩn `room_12` của Coral Valley nay trả bản vẽ Thunderpike.
 - Tortuga: 300 Gold + 4 Gunpowder Bag + 2 Cannonball. Forge material: Gunpowder Bag hoặc
   Hard Stone.
-- Foxy trong `foxy.tscn` sở hữu sẵn Shotgun (giống các vũ khí khác hiện đang mở để
+- Foxy trong `foxy.tscn` sở hữu sẵn Hellfire Blunderbuss (giống các vũ khí khác hiện đang mở để
   playtest) và có 24 Shell khởi đầu.
 
 ## Chơi thử
 
-Chạy `world/biomes/coral_valley/map/room_01.tscn`, mở túi đồ → Weapons → Equip Shotgun. Chuột trái bắn,
+Chạy `world/biomes/coral_valley/map/room_01.tscn`, mở túi đồ → Weapons → Equip Hellfire Blunderbuss. Chuột trái bắn,
 giữ để bắn liên tục; chuột phải khi đầy CP để dùng Broadside Blast.

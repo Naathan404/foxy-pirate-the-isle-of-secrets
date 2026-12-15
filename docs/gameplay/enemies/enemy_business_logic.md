@@ -735,7 +735,7 @@ Vùng báo của các đòn elite:
 | --- | --- |
 | Lao của Elite Hermit (và Stormshell) | Dải theo người chơi, khóa khi tia lóe và cú lao đầu đi đúng dải đó. Cú lao 2–3 nối liền, chỉ hiện đường đi trong lúc lao. |
 | Lao của Elite Crab | Dải dọc đường đi và vòng tại chỗ càng sẽ giáng. |
-| Cối độc của Elite Coral | Vòng tại từng điểm rơi, khóa khi tia lóe. |
+| Thùng nổ của Elite Coral | Vòng tại từng điểm rơi, khóa khi tia lóe; thùng nổ sau khi nằm yên khoảng 1,4 giây. |
 | Luồng bào tử của Elite Mushroom | Dải theo phần lõi gây sát thương của luồng. |
 | Đại Bào Tử | Vòng tại từng điểm bào tử sẽ đáp, chọn ngay đầu lúc gồng. |
 

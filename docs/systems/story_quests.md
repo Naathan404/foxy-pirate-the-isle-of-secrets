@@ -103,7 +103,7 @@ nhiều lời đồn mở cùng lúc vẫn lần lượt hiện đủ.
 
 Lời đồn có trong `dialog/npcs/silas/rumors/rumor_<tên>.dtl`, thứ tự: courage, deep, wit, wreckwash,
 forge (`RumorTeller.PEARL_NAMES`), rồi bow, shotgun (`BLUEPRINT_NAMES`). `rumor_bow` chỉ tới rương
-`room_09` (blueprint Storm Bow), `rumor_shotgun` chỉ tới rương `room_12` (blueprint Shotgun). Lời đồn
+`room_09` (blueprint Storm Bow), `rumor_shotgun` chỉ tới rương `room_12` (blueprint Thunderpike; giữ ID cũ để không hỏng save). Lời đồn
 đã lộ (nghe kể, tự đi gần, đã lấy được) không được kể lại. Chỉ kể khi `main_pearls` đang mở.
 
 - **Lời đồn đầu tiên miễn phí:** khi chưa có cờ `rumor_heard_*` nào, lần đóng quầy kế tiếp (không

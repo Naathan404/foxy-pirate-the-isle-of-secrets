@@ -14,6 +14,8 @@
 
 [ext_resource type="AudioStream" path="res://assets/audio/enemies/vine_cue.wav" id="audio_vine_cue"]
 
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/vine_death.wav" id="audio_death"]
+
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_hurtbox"]
 height = 2.5
 radius = 0.9
@@ -27,6 +29,7 @@ radius = 6.5
 
 [node name="VenomVine" unique_id=168718595 instance=ExtResource("1_base")]
 script = ExtResource("2_vine")
+death_sound = ExtResource("audio_death")
 outer_detection_radius_meters = 6.5
 inner_attack_radius_meters = 3.5
 ambush_wake_distance_meters = 4.0

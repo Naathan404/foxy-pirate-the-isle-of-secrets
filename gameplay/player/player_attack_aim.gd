@@ -3,7 +3,11 @@ extends RefCounted
 const HARPOON_AIM_HALF_ANGLE_DEGREES := 35.0
 
 
-static func build(actor: Player, camera: Camera3D) -> AttackContext:
+## `limit_to_weapon_cone` keeps the Thunderpike thrust inside its animation cone; charms aim
+## freely, so they pass false.
+static func build(
+	actor: Player, camera: Camera3D, limit_to_weapon_cone: bool = true
+) -> AttackContext:
 	var context := AttackContext.new()
 	context.actor = actor
 	context.team = actor.team
@@ -22,7 +26,8 @@ static func build(actor: Player, camera: Camera3D) -> AttackContext:
 			context.direction = direction.normalized()
 	var controller := actor.weapon_controller
 	if (
-		is_instance_valid(controller)
+		limit_to_weapon_cone
+		and is_instance_valid(controller)
 		and controller.equipped != null
 		and controller.equipped.definition.weapon_id == &"harpoon"
 	):

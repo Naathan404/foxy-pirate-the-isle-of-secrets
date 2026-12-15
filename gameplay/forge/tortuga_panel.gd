@@ -662,6 +662,8 @@ func _complete_action() -> void:
 		_play_strike()
 		return
 	_pending_options.clear()
+	# A roll that was paid but cannot be shown must not leave the service holding the payment.
+	_service.refund_forge_roll()
 	_audio.play_menu_cue(_audio.MenuCue.ERROR)
 	_set_feedback(REFUSAL_MARK + TEXT.text("GAME_TEXT_0558"), refusal_color)
 	_refresh()
