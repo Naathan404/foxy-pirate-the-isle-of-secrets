@@ -29,44 +29,25 @@ func _run() -> void:
 	var visual := skeleton.visual
 	visual.play_directional(&"sleep", Vector3.BACK, true)
 	await create_timer(0.03).timeout
-	_check(
-		visual.sprite.texture.resource_path.ends_with("sleep_6.png"), "Sleep sheet was not selected"
-	)
+	_check(_current_clip(visual) == "front_sleep", "Sleep clip was not selected")
 	_check(visual.sleep_indicator.visible, "Sleep indicator was not shown")
-	visual.play_directional(&"idle", Vector3.BACK, true)
+	visual.play_directional(&"idle", Vector3.FORWARD, true)
 	await process_frame
-	var first_frame := visual.sprite.frame
+	_check(_current_clip(visual) == "up_idle", "Back view was not selected")
+	var first_time := _current_time(visual)
 	await create_timer(0.25).timeout
-	_check(visual.sprite.frame != first_frame, "Idle animation did not advance")
-	_check(
-		visual.sprite.hframes == 6 and visual.sprite.vframes == 3,
-		"Sprite sheet does not have six frames per direction"
-	)
+	_check(_current_time(visual) > first_time, "Idle animation did not advance")
 	visual.play_directional(&"walk", Vector3.RIGHT, true)
 	await create_timer(0.03).timeout
-	_check(visual.sprite.texture.resource_path.ends_with("walk_6.png"), "Walk sheet was not selected")
-	_check(
-		visual.sprite.frame >= 6 and visual.sprite.frame < 12,
-		"Side direction did not select side row"
-	)
-	await create_timer(0.5).timeout
-	_check(
-		visual.sprite.texture.resource_path.ends_with("walk_opposite_6.png"),
-		"Walk did not switch to the opposite step"
-	)
+	_check(_current_clip(visual) == "side_walk", "Side walk clip was not selected")
 	visual.play_directional(&"shoot", Vector3.RIGHT, true)
+	await create_timer(1.0).timeout
+	_check(_current_time(visual) < 0.32, "Wind-up showed the muzzle flash before the shot")
 	visual.call("show_fire")
 	await create_timer(0.03).timeout
-	_check(
-		visual.sprite.texture.resource_path.ends_with("shoot_6.png"), "Shoot sheet was not selected"
-	)
-	_check(visual.sprite.frame == 9, "Muzzle flash frame is not synchronized with shot")
+	_check(_current_clip(visual) == "side_shoot", "Shoot clip was not selected")
+	_check(_current_time(visual) >= 0.32, "Muzzle flash is not synchronized with the shot")
 	visual.play_hit_feedback()
-	await create_timer(0.03).timeout
-	_check(
-		visual.sprite.texture.resource_path.ends_with("hit_death_6.png"),
-		"Hit sheet was not selected"
-	)
 	skeleton.set_physics_process(true)
 	skeleton.die()
 	await create_timer(1.8).timeout
@@ -83,6 +64,16 @@ func _run() -> void:
 		for failure in failures:
 			push_error(failure)
 		quit(1)
+
+
+func _current_clip(visual: Node) -> String:
+	var spine: Node = visual.call("get_art_node")
+	return spine.get_animation_state().get_track(0).get_animation().get_name()
+
+
+func _current_time(visual: Node) -> float:
+	var spine: Node = visual.call("get_art_node")
+	return spine.get_animation_state().get_track(0).get_track_time()
 
 
 func _check(condition: bool, message: String) -> void:

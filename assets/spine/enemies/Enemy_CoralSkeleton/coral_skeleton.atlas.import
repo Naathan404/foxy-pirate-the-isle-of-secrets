@@ -1,0 +1,16 @@
+[remap]
+
+importer="spine.atlas"
+type="SpineAtlasResource"
+uid="uid://0w47eqll8m7c"
+path="res://.godot/imported/coral_skeleton.atlas-c50c3e40cbf7bd4b76a5b0f815254aae.spatlas"
+
+[deps]
+
+source_file="res://assets/spine/enemies/Enemy_CoralSkeleton/coral_skeleton.atlas"
+dest_files=["res://.godot/imported/coral_skeleton.atlas-c50c3e40cbf7bd4b76a5b0f815254aae.spatlas"]
+
+[params]
+
+normal_map_prefix="n"
+specular_map_prefix="s"

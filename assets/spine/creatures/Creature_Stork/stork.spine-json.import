@@ -1,0 +1,14 @@
+[remap]
+
+importer="spine.json"
+type="SpineSkeletonFileResource"
+uid="uid://jnt30jx84r1r"
+path="res://.godot/imported/stork.spine-json-43b33b2ee99e1514c7a61d31ae9606b8.spjson"
+
+[deps]
+
+source_file="res://assets/spine/creatures/Creature_Stork/stork.spine-json"
+dest_files=["res://.godot/imported/stork.spine-json-43b33b2ee99e1514c7a61d31ae9606b8.spjson"]
+
+[params]
+

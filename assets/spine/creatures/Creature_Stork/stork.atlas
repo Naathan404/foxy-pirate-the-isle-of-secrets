@@ -1,0 +1,55 @@
+
+stork.png
+size: 1146,536
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Layer 71
+  rotate: false
+  xy: 2, 298
+  size: 811, 236
+  orig: 811, 236
+  offset: 0, 0
+  index: -1
+Layer 74
+  rotate: false
+  xy: 815, 280
+  size: 304, 254
+  orig: 308, 257
+  offset: 2, 1
+  index: -1
+Layer 75
+  rotate: false
+  xy: 2, 2
+  size: 240, 294
+  orig: 242, 297
+  offset: 1, 1
+  index: -1
+Layer 75 copy
+  rotate: false
+  xy: 244, 2
+  size: 239, 294
+  orig: 241, 297
+  offset: 1, 1
+  index: -1
+Layer 76
+  rotate: true
+  xy: 984, 15
+  size: 263, 160
+  orig: 266, 164
+  offset: 1, 2
+  index: -1
+Layer 77
+  rotate: false
+  xy: 752, 3
+  size: 230, 275
+  orig: 232, 278
+  offset: 1, 1
+  index: -1
+Layer 77 copy 2
+  rotate: true
+  xy: 485, 41
+  size: 255, 265
+  orig: 258, 267
+  offset: 1, 1
+  index: -1

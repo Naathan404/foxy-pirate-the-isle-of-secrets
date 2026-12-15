@@ -1,0 +1,76 @@
+
+seagull.png
+size: 1735,255
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+body
+  rotate: false
+  xy: 1006, 38
+  size: 276, 215
+  orig: 284, 223
+  offset: 4, 4
+  index: -1
+foot
+  rotate: true
+  xy: 1688, 23
+  size: 115, 39
+  orig: 130, 50
+  offset: 14, 1
+  index: -1
+head
+  rotate: false
+  xy: 688, 2
+  size: 316, 251
+  orig: 325, 261
+  offset: 5, 5
+  index: -1
+shin
+  rotate: true
+  xy: 1639, 10
+  size: 128, 47
+  orig: 136, 55
+  offset: 4, 4
+  index: -1
+tail
+  rotate: true
+  xy: 1564, 140
+  size: 113, 169
+  orig: 121, 177
+  offset: 4, 4
+  index: -1
+thigh
+  rotate: false
+  xy: 1564, 16
+  size: 73, 122
+  orig: 81, 130
+  offset: 4, 4
+  index: -1
+wing_fold_far
+  rotate: true
+  xy: 1422, 13
+  size: 240, 140
+  orig: 248, 149
+  offset: 4, 5
+  index: -1
+wing_fold_near
+  rotate: true
+  xy: 1284, 4
+  size: 249, 136
+  orig: 258, 145
+  offset: 4, 4
+  index: -1
+wing_open_far
+  rotate: false
+  xy: 2, 10
+  size: 343, 243
+  orig: 343, 243
+  offset: 0, 0
+  index: -1
+wing_open_near
+  rotate: false
+  xy: 347, 13
+  size: 339, 240
+  orig: 339, 240
+  offset: 0, 0
+  index: -1
