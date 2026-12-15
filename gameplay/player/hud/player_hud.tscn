@@ -348,12 +348,17 @@ theme_type_variation = &"BodyLabel"
 theme_override_font_sizes/font_size = 20
 
 [node name="ChaosControl" type="Control" parent="." unique_id=1488264354]
+editor_description = "Bottom-right. Anchor 0.8 = 1 / PlayerHUD scale, so it follows the screen edge."
 layout_mode = 3
-anchors_preset = 0
-offset_left = 875.44
-offset_top = 418.04
-offset_right = 876.44
-offset_bottom = 438.04
+anchors_preset = -1
+anchor_left = 0.8
+anchor_top = 0.8
+anchor_right = 0.8
+anchor_bottom = 0.8
+offset_left = -148.56
+offset_top = -157.96
+offset_right = -147.56
+offset_bottom = -137.96
 scale = Vector2(1.25, 1.25)
 mouse_filter = 2
 
@@ -527,12 +532,15 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="EquipmentControl" type="Control" parent="." unique_id=143244385]
+editor_description = "Bottom-left. Anchor 0.8 = 1 / PlayerHUD scale, so it follows the screen edge."
 layout_mode = 3
-anchors_preset = 0
+anchors_preset = -1
+anchor_top = 0.8
+anchor_bottom = 0.8
 offset_left = 9.6
-offset_top = 385.6
+offset_top = -190.4
 offset_right = 49.6
-offset_bottom = 425.6
+offset_bottom = -150.4
 mouse_filter = 2
 script = ExtResource("16_dv5bc")
 
