@@ -33,6 +33,8 @@ const HINT_KEY_HEIGHT_PIXELS := 36
 const MAX_STACKED_CARDS := 3
 ## Every card on screen belongs to this group; conversations wait until it is empty.
 const ON_SCREEN_GROUP := &"journal_card_on_screen"
+## The card that owns the queue of discoveries, without the extra copies made for a stack.
+const QUEUE_GROUP := &"journal_card_queue"
 const STACK_GAP_PIXELS := 12.0
 ## Long creature names shrink to fit instead of being cut off.
 const TITLE_FONT_SIZE := 23
@@ -73,6 +75,14 @@ static func is_showing(tree: SceneTree) -> bool:
 	return tree != null and tree.get_first_node_in_group(ON_SCREEN_GROUP) != null
 
 
+## True while a card is on screen or still waiting for its turn.
+static func is_pending(tree: SceneTree) -> bool:
+	if tree == null:
+		return false
+	var owner := tree.get_first_node_in_group(QUEUE_GROUP) as JournalUnlockToast
+	return is_showing(tree) or (owner != null and not owner._queue.is_empty())
+
+
 func _ready() -> void:
 	_rest_x = _banner.position.x
 	_rest_y = _banner.position.y
@@ -80,6 +90,7 @@ func _ready() -> void:
 	if _is_stack_extra:
 		_update_view_hint()
 		return
+	add_to_group(QUEUE_GROUP)
 	var progress := get_node_or_null("/root/NoteProgress")
 	if progress != null:
 		progress.discovered.connect(enqueue)

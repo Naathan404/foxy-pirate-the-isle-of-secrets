@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://cndkbfhqp65jb"]
 
+[ext_resource type="PackedScene" path="res://gameplay/bosses/blubberbeard/rematch_reward_chest.tscn" id="rematch_chest"]
 [ext_resource type="PackedScene" uid="uid://bbauj40amsqe3" path="res://world/biomes/coral_valley/base_scenes/boss_room.tscn" id="1_base"]
 [ext_resource type="Texture2D" uid="uid://w2xkqbcq360r" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_straight_left.png" id="9_kyofr"]
 [ext_resource type="Texture2D" uid="uid://juwn5uhu522c" path="res://assets/sprites/biomes/coral_valley/boss/boss_bridge_1.png" id="20_wvupq"]
@@ -13,6 +14,11 @@
 [ext_resource type="Resource" uid="uid://cuwd3slt6uqi6" path="res://world/gimmick/storm/profiles/blubberbeard_lightning.tres" id="boss_lightning"]
 [ext_resource type="PackedScene" uid="uid://bw3d3kbijk4sj" path="res://world/biomes/coral_valley/objects/campfire.tscn" id="campfire"]
 [ext_resource type="PackedScene" path="res://world/effects/campfire_embers.tscn" id="campfire_embers"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/boss_arena/tide_seal_pillar.tscn" id="tide_pillar"]
+[ext_resource type="Script" path="res://world/biomes/coral_valley/boss_arena/tide_seal_reveal.gd" id="tide_reveal"]
+[ext_resource type="PackedScene" path="res://gameplay/buildings/building_site.tscn" id="waystone_site"]
+[ext_resource type="Texture2D" uid="uid://cqux7a42crr8" path="res://assets/sprites/buildings/waystone/checkpoint_waystone_v2.png" id="art_waystone"]
+[ext_resource type="Resource" path="res://data/buildings/coral_blubberbeard_waystone.tres" id="arena_waystone"]
 [ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]
 [ext_resource type="Script" uid="uid://bt1jpjinsi36l" path="res://world/biomes/coral_valley/boss_arena/boss_cutscene_stage.gd" id="cutscene_stage"]
 [ext_resource type="Shader" uid="uid://xgawwnrr4b35" path="res://world/biomes/coral_valley/effects/coral_grade.gdshader" id="grade_shader"]
@@ -171,13 +177,13 @@ shader_parameter/corridor_darkness = 0.3
 
 [sub_resource type="QuadMesh" id="ArenaDarknessQuad"]
 
-[node name="room_08" unique_id=552203270 node_paths=PackedStringArray("boss", "encounter", "intro", "victory_campfire", "bridge_spans", "bridge_floor", "bridge_splash", "grapple_posts", "mood") instance=ExtResource("1_base")]
-editor_description = "Boss arena (wonder room). The bridge breaks when the fight starts and never comes back; after the win the arena becomes a safe room (VictoryCamp campfire) and Foxy leaves with the Tide Grapple won in room_16 (posts on both sides of the gap). Nearing the captain plays a talk and his power-up; phase two brings a downpour with lightning and a grey sea (red during Sky Dive and Anchor Whirlwind); phase three plays a cutscene and turns the arena into a cursed tempest."
+[node name="room_08" unique_id=552203270 node_paths=PackedStringArray("boss", "encounter", "intro", "reveal", "bridge_spans", "bridge_floor", "bridge_splash", "grapple_posts", "mood") instance=ExtResource("1_base")]
+editor_description = "Boss arena (wonder room). The bridge breaks when the fight starts and never comes back; after the win the arena becomes a safe room (Tide Seal Pillar with the key, VictoryCamp campfire) and Foxy leaves with the Tide Grapple won in room_16 (posts on both sides of the gap). Nearing the captain plays a talk and his power-up; phase two brings a downpour with lightning and a grey sea (red during Sky Dive and Anchor Whirlwind); phase three plays a cutscene and turns the arena into a cursed tempest."
 script = ExtResource("arena_script")
 boss = NodePath("CaptainBlubberbeard")
 encounter = NodePath("BossEncounter")
 intro = NodePath("IntroCutscene")
-victory_campfire = NodePath("VictoryCamp")
+reveal = NodePath("TideSealReveal")
 bridge_spans = [NodePath("Bridge/SpanWest"), NodePath("Bridge/SpanEast")]
 bridge_floor = NodePath("Environment/BaseGroundBridge/StaticBody3D/CollisionShape3D")
 bridge_splash = NodePath("Bridge/Splash")
@@ -284,9 +290,12 @@ boss_size_scale = 1.3
 hits_before_counter = 6
 counter_cooldown = 7.5
 
-[node name="BossEncounter" type="Node" parent="." index="7" unique_id=873786783 node_paths=PackedStringArray("boss", "room", "activation_area")]
+[node name="BossEncounter" type="Node" parent="." index="7" unique_id=873786783 node_paths=PackedStringArray("boss", "room", "activation_area", "reward_spot")]
 script = ExtResource("boss_encounter")
 encounter_id = &"captain_blubberbeard"
+claimed_elsewhere = Array[StringName]([&"key_tide"])
+reward_spot = NodePath("../RewardSpot")
+rematch_reward_chest = ExtResource("rematch_chest")
 boss = NodePath("../CaptainBlubberbeard")
 room = NodePath("..")
 activation_area = NodePath("../BossEntryArea")
@@ -1043,7 +1052,7 @@ props_receive_enemy_attacks = true
 
 [node name="VictoryCamp" type="Node3D" parent="." index="17" unique_id=1598455834]
 editor_description = "Hidden until Blubberbeard is beaten; then the arena is a safe room and this campfire flares up."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, -6.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.252, -1.5)
 
 [node name="Campfire" parent="VictoryCamp" index="0" unique_id=377563541 instance=ExtResource("campfire")]
 ground_shadow = true
@@ -1051,6 +1060,26 @@ ground_shadow = true
 [node name="CampfireEmbers" parent="VictoryCamp" index="1" unique_id=1939867304 instance=ExtResource("campfire_embers")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 1.4)
 emitting = false
+
+[node name="TideSealPillar" parent="." instance=ExtResource("tide_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
+
+[node name="RewardSpot" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 6.5)
+
+[node name="VictoryWaystone" parent="." instance=ExtResource("waystone_site")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.252, -1.5)
+definition = ExtResource("arena_waystone")
+artwork = ExtResource("art_waystone")
+height_meters = 2.8
+footprint_meters = Vector2(2.8, 1.5)
+
+[node name="TideSealReveal" type="Node" parent="." node_paths=PackedStringArray("stage", "pillar", "camp")]
+script = ExtResource("tide_reveal")
+stage = NodePath("../CutsceneStage")
+pillar = NodePath("../TideSealPillar")
+camp = [NodePath("../VictoryCamp"), NodePath("../VictoryWaystone")]
+waystone = ExtResource("arena_waystone")
 
 [node name="BossStorm" type="Node3D" parent="." index="18" unique_id=313185410]
 script = ExtResource("storm_director")

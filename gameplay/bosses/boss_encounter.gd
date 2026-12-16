@@ -14,6 +14,15 @@ const ITEM_PICKUP := preload("res://gameplay/inventory/item_pickup.tscn")
 @export var activation_area: Area3D
 ## Off when the room stages an introduction and starts the fight itself.
 @export var starts_fight_on_entry: bool = true
+## Item ids the chest no longer hands over; copies an older save left on the floor are dropped.
+@export var claimed_elsewhere: Array[StringName] = []
+## Where the reward chest appears; empty leaves it where the boss fell.
+@export var reward_spot: Node3D
+## Chest of a beaten boss fought again; empty drops the first-kill chest once more.
+@export var rematch_reward_chest: PackedScene
+
+## True while this visit is a rematch of an already beaten boss.
+var is_rematch := false
 
 var _state: Dictionary
 var _tracked: Dictionary[int, ItemPickup] = {}
@@ -35,8 +44,14 @@ func _ready() -> void:
 	if not manager.boss_encounters.has(encounter_id):
 		manager.boss_encounters[encounter_id] = {"defeated": false, "opened": false, "items": {}}
 	_state = manager.boss_encounters[encounter_id]
-	if bool(_state.defeated):
-		_reward_scene = boss.reward_chest
+	is_rematch = manager.take_boss_rematch(encounter_id) and bool(_state.defeated)
+	if is_rematch:
+		if rematch_reward_chest != null:
+			boss.reward_chest = rematch_reward_chest
+	elif bool(_state.defeated):
+		_reward_scene = (
+			rematch_reward_chest if bool(_state.get("rematch", false)) else boss.reward_chest
+		)
 		_restore_reward.call_deferred()
 		boss.queue_free()
 		_allow_charm_changes()
@@ -45,6 +60,24 @@ func _ready() -> void:
 	boss.reward_spawned.connect(_on_reward_spawned)
 	if room != null:
 		activation_area.body_entered.connect(_on_player_entered)
+
+
+## True while the latest chest is shut or something it gave still lies in the room: a new fight
+## would replace that chest and lose what is left.
+func has_unclaimed_rewards() -> bool:
+	if (
+		not bool(_state.get("opened", false))
+		or not (_state.get("items", {}) as Dictionary).is_empty()
+	):
+		return true
+	# Journal pages laid out again on a revisit are not tracked, so the room is asked too.
+	for node: Node in _room.find_children("*", "ItemPickup", true, false):
+		var pickup := node as ItemPickup
+		if pickup.is_queued_for_deletion() or pickup.quantity <= 0:
+			continue
+		if pickup.note != null or pickup.is_special_reward():
+			return true
+	return false
 
 
 func _exit_tree() -> void:
@@ -65,6 +98,11 @@ func _on_player_entered(body: Node3D) -> void:
 
 func _on_boss_defeated() -> void:
 	_state.defeated = true
+	if is_rematch:
+		# The chest about to land is a new one, shut and untouched.
+		_state.rematch = true
+		_state.opened = false
+		(_state.items as Dictionary).clear()
 	_state.position = _room.to_local(boss.global_position)
 	if room != null:
 		room.set_exits_locked(false)
@@ -82,6 +120,8 @@ func _on_reward_spawned(node: Node3D) -> void:
 	var chest := node as BossRewardChest
 	if chest == null:
 		return
+	if reward_spot != null:
+		chest.position = reward_spot.position
 	chest.reward_pickup_spawned.connect(_track_pickup)
 	chest.destroyed.connect(func(): _state.opened = true)
 
@@ -124,10 +164,15 @@ func _restore_reward() -> void:
 	_on_reward_spawned(chest)
 	if not bool(_state.opened):
 		return
-	chest.restore_opened()
+	chest.vanish_opened()
 	var items: Dictionary = _state.items.duplicate()
 	for index: int in items:
 		var entry: Dictionary = items[index]
+		var item := entry.item as BaseItem
+		# Note pages come back from the chest, which asks the journal what is still missing.
+		if item == null or item.opens_note or claimed_elsewhere.has(item.item_id):
+			_state.items.erase(index)
+			continue
 		var pickup := ITEM_PICKUP.instantiate() as ItemPickup
 		pickup.item = entry.item
 		pickup.note = entry.get("note") as MonsterNote

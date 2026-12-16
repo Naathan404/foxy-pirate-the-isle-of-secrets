@@ -397,6 +397,7 @@ static func _write_boss_encounter(state: Dictionary) -> Dictionary:
 		)
 	return {
 		"opened": bool(state.get("opened", false)),
+		"rematch": bool(state.get("rematch", false)),
 		"position": _write_vector(state.get("position", Vector3.ZERO)),
 		"items": items,
 	}
@@ -417,6 +418,8 @@ static func _read_boss_encounter(saved: Dictionary) -> Dictionary:
 	return {
 		"defeated": true,
 		"opened": bool(saved.opened),
+		# Saves written before rematches have no such key.
+		"rematch": bool(saved.get("rematch", false)),
 		"position": _read_vector(saved.position),
 		"items": items,
 	}

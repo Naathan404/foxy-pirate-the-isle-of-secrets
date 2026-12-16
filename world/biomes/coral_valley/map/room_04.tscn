@@ -360,7 +360,7 @@ route_step_count = -2
 
 [node name="TreasureChest" parent="." index="13" unique_id=474915638 instance=ExtResource("reward_chest")]
 editor_description = "Center of the right Quiz island."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.96115, -0.20255613, 0.5861097)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.96115, 0.252, 0.5861097)
 
 [node name="ChestBarrels" type="Node3D" parent="." index="14" unique_id=1022147945]
 editor_description = "Two Elite Barrels to the right of the chest: top-right and bottom-right at local X/Z (5, -5) and (5, 5)."

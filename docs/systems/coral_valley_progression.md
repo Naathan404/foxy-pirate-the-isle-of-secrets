@@ -102,8 +102,10 @@ thẻ báo lửa trại và mũi tên chỉ lửa không chồng lên hội tho�
 `RedoubtCamp/Campfire` (node cố định trong scene, nên save cạnh nó tải lại được).
 Phòng boss `room_08` (`BlubberbeardArenaRoom`) trở thành phòng an toàn khi boss đã bị hạ: lửa
 trại `VictoryCamp/Campfire` bùng lên ở giữa đảo và quyền đổi Charm bật ngay. Trước đó lửa trại ẩn
-và tắt hẳn (không va chạm, không tương tác). Thưởng boss giờ là 10–20 vàng, Chìa khóa Thủy Triều
-và Nhật ký Thủy Triều.
+và tắt hẳn (không va chạm, không tương tác). Rương boss cho 10–20 vàng, Kraken March và Nhật ký
+Thủy Triều; Chìa khóa Thủy Triều lấy tại Trụ Hải Ấn. Trại, trụ và đấu lại: xem
+[phòng boss](../world/coral_valley_layout.md). Pico chỉ bay xuống sau khi thẻ nhật ký và Kraken
+March đã hiện xong.
 
 Hai cột móc bắc qua cầu gãy của `room_08` (`grapple_posts`) tắt tương tác khi trận
 đấu bắt đầu và bật lại khi boss chết. Code hiện tại không yêu cầu nghỉ lửa trại để

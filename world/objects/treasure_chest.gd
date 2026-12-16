@@ -79,7 +79,7 @@ const CAMERA_ZOOM_BASE_META := &"treasure_chest_zoom_base"
 @export_range(0.05, 3.0, 0.05, "suffix:s") var gold_flight_duration: float = 0.8
 
 @export_group("Item Drops")
-@export_range(1, 999, 1) var cursed_stone_count: int = 1
+@export_range(0, 999, 1) var cursed_stone_count: int = 1
 ## Each entry rolls once independently. Empty arrays mean no item or note drops.
 @export var item_drops: Array[ChestItemDrop] = []
 @export var note_drops: Array[ChestNoteDrop] = []
@@ -135,6 +135,7 @@ func receive_damage(damage: DamageContext) -> float:
 		_hurtbox.set_deferred("monitorable", false)
 		if visual_root is Sprite3D and depleted_texture != null:
 			(visual_root as Sprite3D).texture = depleted_texture
+			_show_opened_shadow()
 	damaged.emit(applied)
 	var flash_duration := hit_flash_duration
 	if opening:
@@ -176,6 +177,14 @@ func break_from_impact() -> void:
 	pass
 
 
+func _show_opened_shadow() -> void:
+	var shadow := get_node_or_null("GroundShadow") as MeshInstance3D
+	if shadow != null:
+		(shadow.material_override as ShaderMaterial).set_shader_parameter(
+			"sprite_texture", depleted_texture
+		)
+
+
 ## Restore the opened appearance without replaying rewards or camera effects. Used when a
 ## room is rebuilt after the chest was opened earlier in the run.
 func restore_opened() -> void:
@@ -185,6 +194,7 @@ func restore_opened() -> void:
 	_hurtbox.set_deferred("monitorable", false)
 	if visual_root is Sprite3D and depleted_texture != null:
 		(visual_root as Sprite3D).texture = depleted_texture
+		_show_opened_shadow()
 	_lay_out_unclaimed_rewards.call_deferred()
 
 
@@ -334,7 +344,8 @@ func _drop_items_and_notes() -> void:
 	if not is_inside_tree() or get_parent() == null:
 		return
 	var angle := _random.randf_range(0.0, TAU)
-	_spawn_pickup(CONSTRUCTION_STONE, null, cursed_stone_count, angle)
+	if cursed_stone_count > 0:
+		_spawn_pickup(CONSTRUCTION_STONE, null, cursed_stone_count, angle)
 	var index := 1
 	for drop in item_drops:
 		if drop == null or drop.item == null or drop.quantity <= 0 or not _roll_drop(drop.chance):

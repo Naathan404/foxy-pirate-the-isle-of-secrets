@@ -6,6 +6,7 @@ const ROOM_SCRIPT := "res://world/biomes/base/base_room.gd"
 const TRIGGER_SCRIPT := "res://world/components/scene_change_trigger.gd"
 const BUILDING_SITE_SCRIPT := "res://gameplay/buildings/building_site.gd"
 const RAID_CAMPFIRE_SCRIPT := "res://world/gimmick/raid/raid_campfire.gd"
+const TIDE_REVEAL_SCRIPT := "res://world/biomes/coral_valley/boss_arena/tide_seal_reveal.gd"
 const REST_POINT_SCRIPT := "res://gameplay/save/campfire_rest_point.gd"
 const SILAS_SCRIPT := "res://gameplay/npcs/silas/silas_npc.gd"
 const PLAYER_SCRIPT := "res://gameplay/player/player.gd"
@@ -119,10 +120,14 @@ static func has_waystone_arrival(scene: PackedScene, flag: StringName) -> bool:
 	return matches == 1
 
 
-## A raid room turns safe only at runtime, so its scene names the waystone the raid hands over.
+## A raid room or boss arena turns safe only at runtime, so its scene names the waystone that
+## winning hands over.
 static func _earns_waystone(nodes: Dictionary, flag: StringName) -> bool:
 	for properties: Dictionary in nodes.values():
-		if not _uses_script(properties.get("script"), RAID_CAMPFIRE_SCRIPT):
+		var script: Variant = properties.get("script")
+		if not (
+			_uses_script(script, RAID_CAMPFIRE_SCRIPT) or _uses_script(script, TIDE_REVEAL_SCRIPT)
+		):
 			continue
 		var building := properties.get("waystone") as BuildingDefinition
 		if building != null and building.flag == flag:

@@ -245,7 +245,7 @@ cuối: móc + triều + quái) → `07` Trại Cuối Bờ (lửa trại và Si
 | Phòng ẩn `20` | 30–50 vàng và ghi chép Elite Crab |
 | Phòng ẩn `24` | 20–25 vàng và Charm Arrow Rain (rương trên đảo móc) |
 | Bệ thử thách | 1 Ngọc Triều mỗi bệ; Charm Tide Grapple ở rương thưởng Raid `13`, Abyssal Whirlpool ở rương thưởng Raid `16` |
-| Boss `08` | 10–20 vàng, Chìa khóa Thủy Triều, Nhật ký Thủy Triều |
+| Boss `08` | Rương: 10–20 vàng, 2 đá nguyền, Charm Kraken March, Nhật ký Thủy Triều; Trụ Hải Ấn: Chìa khóa Thủy Triều; đấu lại: 30 vàng |
 
 Tide Grapple không còn là thưởng boss: nó là chìa khóa giữa map, nên các phòng móc nằm trong
 luồng chơi chính thay vì chỉ là nội dung sau boss.
@@ -419,9 +419,20 @@ mắc cạn làm phông phía bắc, sân gỗ lát quanh lửa trại, quầy h
 
 ### room_08 Hang ổ Blubberbeard
 
-Giữ trận đánh. Sau khi Blubberbeard gục: phòng thành phòng an toàn (đổi Charm được), lửa trại
-bùng lên ở giữa đảo (nghỉ và lưu được), rồi Foxy móc qua vực để ra như cũ. Vào lại phòng sau
-khi thắng thì lửa trại đã có sẵn.
+Giữ trận đánh. Sau khi Blubberbeard gục, rương thưởng rơi xuống, rồi **Trụ Hải Ấn** mọc giữa đảo
+(camera lia tới rồi lùi ra cho thấy toàn cảnh), kèm lửa trại và trụ đá dịch chuyển đã sửa sẵn.
+Phòng thành phòng an toàn (đổi Charm, nghỉ, lưu, dịch chuyển được); vào lại thì mọi thứ đã có sẵn.
+
+- **Chìa khóa:** nhận tại trụ, không còn nằm trong rương. Chưa nhận thì trụ vẫn giữ.
+- **Rương:** đã mở thì lần vào sau không còn; Charm hoặc nhật ký chưa nhặt vẫn nằm trên sàn.
+- **Đấu lại:** trụ đã trống cho gọi linh hồn thuyền trưởng, trả nguyên liệu Coral Valley (chỉnh ở
+  `rematch_cost` của `boss_arena/tide_seal_pillar.tscn`). Trụ, lửa trại và trụ dịch chuyển biến
+  mất, phòng tải lại, boss đấu như cũ. Thắng được rương 30 vàng; thua thì hồi sinh ở lửa trại
+  trong phòng và không được hoàn nguyên liệu. Còn rương chưa mở hoặc đồ chưa nhặt thì chưa đấu
+  lại được.
+
+Cảnh trụ và trại do `TideSealReveal` (`boss_arena/tide_seal_reveal.gd`) điều khiển. Âm thanh tạo
+bằng `tools/audio/make_tide_seal_sounds.py`.
 
 ### room_09 Bến Phà Ẩn
 

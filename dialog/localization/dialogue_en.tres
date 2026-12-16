@@ -769,5 +769,7 @@ messages = {
 [&"", &"PICO_CORAL_PILLAR_TITLE"]: [&"Place the Tide Pearls"],
 [&"", &"Text/dialogue_npcs_silas_rumors_rumor_price_03/text"]: [&"Ha ha! You think I go poking around all those monsters out there for nothing?"],
 [&"", &"Text/dialogue_npcs_silas_rumors_rumor_price_02/text"]: [&"Tch! Knew it!"],
-[&"", &"Text/dialogue_npcs_silas_rumors_rumor_price_01/text"]: [&"That one was on the house. Call it a welcome gift! Want to know more? Check the prices on the counter!"]
+[&"", &"Text/dialogue_npcs_silas_rumors_rumor_price_01/text"]: [&"That one was on the house. Call it a welcome gift! Want to know more? Check the prices on the counter!"],
+[&"", &"Text/dialogue_bosses_blubberbeard_key_taken_01/text"]: [&"Got it! One key down, three to go!"],
+[&"", &"Text/dialogue_bosses_blubberbeard_key_taken_02/text"]: [&"...I\'m not like him. Am I?"]
 }

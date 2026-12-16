@@ -193,7 +193,8 @@ Bệ phải sửa chỉ đặt ở phòng lưu có lửa trại và an toàn t�
 Ngã Tư Lửa Trại và Trại Cuối Bờ. Ngoài ra Pháo Đài Cột Sét (`room_28`) có một bệ dựng sẵn,
 hiện cùng lửa trại sau khi thắng đợt tập kích (xem `RaidCampfire.waystone`). Bãi Đổ Bộ (`room_00`, không có lửa trại) và
 các checkpoint mẫu của Swamp, Lava và Ice nối trực tiếp với Hub bằng cửa đi bộ.
-Lửa trại thưởng ở `room_08` chỉ phục vụ nghỉ và lưu.
+`room_08` có một bệ dựng sẵn (`data/buildings/coral_blubberbeard_waystone.tres`), hiện cùng lửa
+trại sau khi hạ Blubberbeard (`TideSealReveal.waystone`) và ẩn đi trong lúc đấu lại.
 Cờ sửa của các bệ đã dời trong save cũ có thể vẫn còn trong dữ liệu.
 Trại Cuối Bờ có ID và tiến độ sửa riêng.
 

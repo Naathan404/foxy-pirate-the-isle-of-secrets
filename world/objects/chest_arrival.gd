@@ -65,7 +65,7 @@ func _begin(chest: TreasureChest) -> void:
 	_visual = chest.get_node("Visual") as Node3D
 	_rest = _visual.position
 	_rest_scale = _visual.scale
-	_visual.visible = false
+	_show_chest(false)
 	_set_solid(false)
 	chest.destroyed.connect(_on_chest_opened, CONNECT_ONE_SHOT)
 	_tween = create_tween()
@@ -114,7 +114,7 @@ func _show_omen() -> void:
 
 
 func _start_fall() -> void:
-	_visual.visible = true
+	_show_chest(true)
 	_visual.scale = _rest_scale * FALL_STRETCH
 	_fall(0.0)
 	CharmFeel.sound(self, CharmFeel.WHOOSH_SOUND, global_position, -4.0, 0.7)
@@ -181,7 +181,7 @@ func _on_chest_opened() -> void:
 		# Broken by something other than a swing: drop the show and stand the chest up.
 		_visual.position = _rest
 		_visual.scale = _rest_scale
-		_visual.visible = true
+		_show_chest(true)
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
 	if is_instance_valid(_motes):
@@ -194,6 +194,15 @@ func _on_chest_opened() -> void:
 		fade.tween_property(_light, "light_energy", 0.0, HALO_FADE_SECONDS)
 	fade.tween_interval(HALO_FADE_SECONDS)
 	fade.chain().tween_callback(queue_free)
+
+
+# The ground shadows are siblings of the art, so they are hidden along with it.
+func _show_chest(shown: bool) -> void:
+	_visual.visible = shown
+	for shadow_name: String in ["GroundShadow", "ContactShadow"]:
+		var shadow := _chest.get_node_or_null(shadow_name) as Node3D
+		if shadow != null:
+			shadow.visible = shown
 
 
 ## The chest takes hits and blocks the way only once it has landed.
