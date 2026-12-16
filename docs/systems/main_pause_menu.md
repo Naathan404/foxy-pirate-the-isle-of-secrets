@@ -232,7 +232,9 @@ mực lan, nét khắc la bàn và hạt lóe sáng. Tab, các tùy chọn và n
   mặc định 40% cho người chơi mới và khi khôi phục cài đặt âm thanh. Mức đã lưu
   tiếp tục được áp dụng khi mở game.
 - **Graphics** chỉnh fullscreen, VSync, giới hạn FPS và MSAA 3D. Trên Web,
-  chế độ cửa sổ và VSync do trình duyệt quản lý.
+  chế độ cửa sổ và VSync do trình duyệt quản lý. Trình duyệt dùng Escape để thoát
+  toàn màn hình và game không chặn được, nên game tự mở menu tạm dừng khi khung game
+  co lại đột ngột. Phím P cũng mở/đóng menu tạm dừng mà vẫn giữ toàn màn hình.
 - **Controls** bấm vào binding rồi nhấn phím hoặc nút chuột mới. Mọi thao tác trong
   danh sách đều nhận chuột trái, phải, giữa và hai nút hông; không nhận cuộn chuột.
   Escape hủy khi đang nhận phím. Các phím điều hướng menu được giữ riêng.

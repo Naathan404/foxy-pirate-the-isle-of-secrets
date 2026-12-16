@@ -273,11 +273,11 @@ func apply_pose() -> void:
 	var weapon_axis := Vector2.from_angle(-_weapon_angle())
 	var other := grip + weapon_axis * _pose[POSES.Part.HAND].x
 	if _weapon_id == &"bow":
-		_solve_arm(skeleton, "l", grip, blend)
-		_solve_arm(skeleton, "r", other, blend)
+		solve_arm(skeleton, "l", grip, blend)
+		solve_arm(skeleton, "r", other, blend)
 	else:
-		_solve_arm(skeleton, "l", other, blend)
-		_solve_arm(skeleton, "r", grip, blend)
+		solve_arm(skeleton, "l", other, blend)
+		solve_arm(skeleton, "r", grip, blend)
 
 
 ## Runs once the bones are in their final place, so the weapon never trails the hands.
@@ -453,12 +453,14 @@ func _swings_staff() -> bool:
 	return _weapon_id == &"meteor_staff" and _shown > RELEASE_PROGRESS and _shown < 0.75
 
 
-func _solve_arm(skeleton: Object, side: String, target: Vector2, blend: float) -> void:
-	var upper = skeleton.find_bone("arm_" + side)
-	var lower = skeleton.find_bone("forearm_" + side)
+static func solve_arm(
+	skeleton: Object, side: String, target: Vector2, blend: float, suffix: String = ""
+) -> void:
+	var upper = skeleton.find_bone("arm_" + side + suffix)
+	var lower = skeleton.find_bone("forearm_" + side + suffix)
 	var upper_pose = upper.get_pose()
 	var lower_pose = lower.get_pose()
-	var body = skeleton.find_bone("body").get_applied_pose()
+	var body = skeleton.find_bone("body" + suffix).get_applied_pose()
 	var local_target: Vector2 = body.world_to_local(target)
 	local_target -= Vector2(upper_pose.get_x(), upper_pose.get_y())
 	var elbow_offset := Vector2(lower_pose.get_x(), lower_pose.get_y())

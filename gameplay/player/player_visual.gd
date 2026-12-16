@@ -51,6 +51,7 @@ func _ready() -> void:
 		charm_cast_animator.finished.connect(_on_charm_cast_finished)
 	if is_instance_valid(_idle_preview):
 		_idle_preview.configure_reference(sprite, animation_player)
+		_idle_preview.cast_animator = charm_cast_animator
 		_idle_preview.set_run_playback_speed(run_animation_speed)
 	for prefix: StringName in action_sprite_paths:
 		var action_sprite := get_node_or_null(action_sprite_paths[prefix]) as Sprite3D
@@ -71,7 +72,7 @@ func _process(_delta: float) -> void:
 	# Camera đổi góc thì sprite cũng đổi hướng theo
 	if not _action.is_empty():
 		_update_directional_animation()
-	_apply_charm_cast_visibility()
+	_update_charm_cast()
 
 
 ## A detached copy of Foxy's art and animations, as authored: no cast art, no runtime effects,
@@ -151,12 +152,8 @@ func play_charm_cast(
 		return
 	if continue_only and not charm_cast_animator.is_playing_charm(charm_id):
 		return
-	if is_instance_valid(_idle_preview):
-		var metrics: Vector2 = _idle_preview.get_reference_body_metrics()
-		charm_cast_animator.body_height_units = metrics.x
-		charm_cast_animator.position.y = metrics.y + 0.02
 	if charm_cast_animator.play(charm_id, phase, direction, duration_seconds):
-		_apply_charm_cast_visibility()
+		_update_charm_cast()
 
 
 func stop_charm_cast(charm_id: StringName = &"") -> void:
@@ -164,19 +161,17 @@ func stop_charm_cast(charm_id: StringName = &"") -> void:
 		charm_cast_animator.stop(charm_id)
 
 
-func _apply_charm_cast_visibility() -> void:
+## A cast owns Foxy's art: idle and run keep their gameplay clips going underneath it.
+func _update_charm_cast() -> bool:
 	if not is_instance_valid(charm_cast_animator) or not charm_cast_animator.is_playing():
-		return
-	sprite.hide()
-	for action_sprite: Sprite3D in _action_sprites.values():
-		action_sprite.hide()
-	if is_instance_valid(_idle_preview):
-		_idle_preview.hide()
+		return false
+	if not is_instance_valid(_idle_preview):
+		return false
+	var screen_direction := _to_screen_direction(charm_cast_animator.direction)
+	return _idle_preview.sync_cast(sprite, _active_sprite, screen_direction)
 
 
 func _on_charm_cast_finished() -> void:
-	if is_instance_valid(_active_sprite):
-		_active_sprite.show()
 	if not _action.is_empty():
 		_update_directional_animation()
 
@@ -305,6 +300,9 @@ func play_directional(
 	# A newly requested combat action wins; idle/run continue underneath a short cast.
 	if action not in [&"idle", &"run"] and (action != _action or restart):
 		stop_charm_cast()
+	elif action == &"run" and is_instance_valid(charm_cast_animator):
+		if charm_cast_animator.can_yield_to_movement():
+			stop_charm_cast()
 	_action = action
 	if action != &"run" and action != &"idle":
 		_idle_after_up_run = false
@@ -436,11 +434,15 @@ func _update_directional_animation(restart: bool = false) -> bool:
 
 # Đổi hướng thế giới sang hướng nhìn trên màn hình
 func _get_screen_direction() -> Vector3:
+	return _to_screen_direction(_facing)
+
+
+func _to_screen_direction(world_direction: Vector3) -> Vector3:
 	var active_camera := _camera
 	if not is_instance_valid(active_camera):
 		active_camera = get_viewport().get_camera_3d()
 	if not is_instance_valid(active_camera):
-		return _facing
+		return world_direction
 
 	var camera_right := active_camera.global_basis.x
 	var camera_back := active_camera.global_basis.z
@@ -448,8 +450,8 @@ func _get_screen_direction() -> Vector3:
 	camera_back.y = 0.0
 
 	var screen_direction := Vector3.ZERO
-	screen_direction.x = _facing.dot(camera_right.normalized())
-	screen_direction.z = _facing.dot(camera_back.normalized())
+	screen_direction.x = world_direction.dot(camera_right.normalized())
+	screen_direction.z = world_direction.dot(camera_back.normalized())
 	return screen_direction
 
 
@@ -459,7 +461,7 @@ func _play(animation_name: StringName, restart: bool) -> bool:
 	if not animation_player.has_animation(animation_name):
 		return false
 	_select_action_sprite(animation_name)
-	if is_instance_valid(_idle_preview):
+	if is_instance_valid(_idle_preview) and not _update_charm_cast():
 		_idle_preview.set_weapon_attack(
 			_attack_weapon_id, _attack_action == &"secondary", _holds_weapon(), restart, _facing
 		)

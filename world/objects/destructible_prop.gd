@@ -130,6 +130,8 @@ const MATERIAL_BREAK_VOLUME_DB := -5.0
 @export var pickup_scene: PackedScene = preload("res://gameplay/inventory/item_pickup.tscn")
 
 var _destroyed: bool = false
+var _movement_dragged := false
+var _dragged_movement_shapes: Array[CollisionShape3D] = []
 var _visual_scale: Vector3
 var _previous_overlay: Material
 var _flash_material: ShaderMaterial
@@ -314,8 +316,36 @@ func receive_damage(damage: DamageContext) -> float:
 ## While something drags the prop along (Abyssal Whirlpool) it stops blocking movement, so
 ## dragged props cannot pile into a wall. A broken prop stays non-blocking.
 func set_dragged(dragged: bool) -> void:
-	if not _destroyed and is_instance_valid(_movement_shape):
-		_movement_shape.set_deferred("disabled", dragged)
+	if _destroyed or dragged == _movement_dragged:
+		return
+	_movement_dragged = dragged
+	if dragged:
+		_dragged_movement_shapes = _collect_movement_shapes(true)
+		_set_movement_collision_disabled(true)
+	else:
+		# Restore only shapes that blocked movement when this drag began.
+		for shape: CollisionShape3D in _dragged_movement_shapes:
+			if is_instance_valid(shape):
+				shape.set_deferred("disabled", false)
+		_dragged_movement_shapes.clear()
+
+
+func _collect_movement_shapes(only_enabled: bool = false) -> Array[CollisionShape3D]:
+	var shapes: Array[CollisionShape3D] = []
+	var body := get_node_or_null("MovementBody")
+	if body == null:
+		return shapes
+	for child: Node in body.get_children():
+		var shape := child as CollisionShape3D
+		if shape != null and (not only_enabled or not shape.disabled):
+			shapes.append(shape)
+	return shapes
+
+
+func _set_movement_collision_disabled(disabled: bool) -> void:
+	for shape: CollisionShape3D in _collect_movement_shapes():
+		if is_instance_valid(shape):
+			shape.set_deferred("disabled", disabled)
 
 
 ## Heavy charges break scenery regardless of its ordinary attack-team filter.
@@ -349,8 +379,7 @@ func _apply_damage(amount_hp: float, damage: DamageContext = null) -> float:
 		_play_material_sound(true)
 		_hurtbox.enabled = false
 		_hurtbox.set_deferred("monitorable", false)
-		if is_instance_valid(_movement_shape):
-			_movement_shape.set_deferred("disabled", true)
+		_set_movement_collision_disabled(true)
 		_spawn_smoke(destroy_smoke_amount)
 		_spawn_fragments()
 		_drop_loot()

@@ -40,16 +40,7 @@ func configure(duration_seconds: float) -> void:
 
 func _get_world_anchor() -> Vector3:
 	var anchor := super._get_world_anchor()
-	if _target is BossBase:
-		var hurtbox := (_target as BossBase).hurtbox
-		if not is_instance_valid(hurtbox):
-			return anchor
-		for owner_id in hurtbox.get_shape_owners():
-			var collider := hurtbox.shape_owner_get_owner(owner_id) as CollisionShape3D
-			if is_instance_valid(collider) and not collider.disabled and collider.shape != null:
-				var bounds := collider.global_transform * collider.shape.get_debug_mesh().get_aabb()
-				anchor.y = maxf(anchor.y, bounds.end.y)
-	elif _target is DestructibleProp:
+	if _target is DestructibleProp:
 		var sprite := (_target as DestructibleProp).visual_root as Sprite3D
 		if is_instance_valid(sprite):
 			var bounds := sprite.global_transform * sprite.get_aabb()

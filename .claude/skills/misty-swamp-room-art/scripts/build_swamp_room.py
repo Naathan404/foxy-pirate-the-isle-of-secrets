@@ -110,7 +110,7 @@ RESOURCES = {
 	"fireflies": "res://world/biomes/misty_swamp/effects/firefly_swarm.tscn",
 	"glow_mushrooms": OBJECTS + "swamp_glow_mushrooms.tscn",
 }
-# Forgotten-city props (world/biomes/misty_swamp/objects/city, painted by paint_city_props.py).
+# Approved city art and authored scenes; measured geometry: docs/art/misty_city_prop_geometry.json.
 # name: (footprint radius m (SIZE_BOOST included), tall (hides Foxy below the path), stone (paved floor under it)).
 CITY_PROPS = {
 	"wall_a": (2.29, True, True), "wall_b": (2.16, True, True), "wall_low": (1.76, False, True),

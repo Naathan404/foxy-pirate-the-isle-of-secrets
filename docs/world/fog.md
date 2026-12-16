@@ -31,7 +31,7 @@ Kế thừa [destructible_prop.gd](../../world/objects/destructible_prop.gd), m�
 | --- | --- | --- | --- |
 | **1. `LuminousBloom`** *(Hạt Soi Sáng)*<br>[luminous_bloom.tscn](../../world/gimmick/swamp_flora/luminous_bloom.tscn) · [luminous_bloom.gd](../../world/gimmick/swamp_flora/luminous_bloom.gd) | **Có lợi (Tầm nhìn)** | Gọi `player.apply_mist_vision()` để giảm sâu sương ngoại vi + mây tầng cao Loại 1 và mở khoảng tan của `DenseFogZone` (`1.5 m` + `reveal_burst_at_world_point`). Trên `Foxy` hiện cụm **5 đom đóm tròn** bay quanh (`MistFirefly0..4`), hạt sáng (`MistSightMotes`) và đèn soi `MistSightLight` (không có vòng mặt đất, không chữ HUD) | `14.0 s`, bán kính nổ sương `3.4 m`, hồi `18.0 s` |
 | **2. `GaleBulb`** *(Bông Bật Gió / Lội Bùn)*<br>[gale_bulb.tscn](../../world/gimmick/swamp_flora/gale_bulb.tscn) · [gale_bulb.gd](../../world/gimmick/swamp_flora/gale_bulb.gd) | **Có lợi (Di chuyển & Bỏ qua bùn)** | Gọi `player.apply_speed_boost()` — vừa tăng tốc chạy vừa **bỏ qua làm chậm 30% của bùn lầy và mở khóa `Shift` Dash bình thường trên bùn**, không đánh văng người chơi; trên `Foxy` hiện cú bật nhảy nhẹ tại chỗ (`WindHop`), **4 đốm gió tròn xanh ngọc** (`WindWisp0..3`) + vệt gió `WindSurgeTrail` và thoát dáng lún bùn (không vòng mặt đất, không chữ HUD) | Tốc độ chạy `1.30×`, lội & Dash bùn bình thường, không bị quái làm chậm (độc, choáng, trói; sát thương độc vẫn tính) (`5.0 s`), không đẩy văng (`0.0 m/s`), hồi `15.0 s` |
-| **3. `MireSporePod`** *(Túi Bào Tử Độc)*<br>[mire_spore_pod.tscn](../../world/gimmick/swamp_flora/mire_spore_pod.tscn) · [mire_spore_pod.gd](../../world/gimmick/swamp_flora/mire_spore_pod.gd) | **Có hại (Bất lợi)** | Gây choáng `apply_dizzy()`, làm chậm `apply_snare()` và trúng độc bào tử (`tag = &"swamp_spore_poison"`, không đẩy văng người chơi). Thay cho ảnh xoắn ốc xanh cũ, màn hình bật **hiệu ứng sóng ánh sáng tím + nhiễu nhòe chóng mặt / loạn thị** ([spore_wave_overlay.gdshader](../../gameplay/player/effects/spore_wave_overlay.gdshader)), kèm sao quay trên đầu và hạt bào tử tím `SporeDebuffMotes` trên `Foxy` (không chữ HUD) | Debuff `3.2 s`, tốc độ còn `0.45×`, `-0.5 HP`, hồi `20.0 s` |
+| **3. `BlastGourd`** *(Bầu Nổ)*<br>[blast_gourd.tscn](../../world/gimmick/swamp_flora/blast_gourd.tscn) · [blast_gourd.gd](../../world/gimmick/swamp_flora/blast_gourd.gd) | **Có lợi (Tấn công)** | Đánh **1 lần** là quả bay theo hướng đòn đánh, nổ khi trúng quái, chạm tường hoặc vật cản, hoặc hết tầm. Vụ nổ chỉ gây sát thương cho quái và Boss; không làm đau Foxy, không phá đồ, không kích trụ hay cây khác. Bay qua được mặt nước | Bay `14 m/s`, tầm `10 m`, bán kính nổ `3 m`, `6 HP`, hồi `12.0 s` |
 
 ---
 
@@ -58,7 +58,7 @@ Mở scene phòng chơi (tham khảo mẫu tại [fog_test.tscn](../../world/tes
 2. **Sương Loại 2 (`DenseFogZone`):**
    - Instance `res://world/gimmick/fog/dense_fog_zone.tscn`, chỉnh `size` (`Vector2`) và xoay tự do theo trục Y; gán `player` tới `Foxy`.
 3. **Thực vật Đầm lầy (đặt trực tiếp trên mặt đất):**
-   - Instance `luminous_bloom.tscn`, `gale_bulb.tscn`, `mire_spore_pod.tscn` dọc lối đi trước và bên trong vùng sương.
+   - Instance `luminous_bloom.tscn`, `gale_bulb.tscn`, `blast_gourd.tscn` dọc lối đi trước và bên trong vùng sương.
 4. **Vũng lầy (`MudZone`, đặt sát mặt đất `Y = 0`):**
    - Instance `res://world/gimmick/mud/mud_zone.tscn`, chỉnh `size` (`Vector2`), xoay Y hoặc bật `flip_h`/`flip_v`, chọn `variant` (`RANDOM` hoặc `0..3`) để tạo các vũng đa dạng dọc đường đi hay dưới màn sương.
 

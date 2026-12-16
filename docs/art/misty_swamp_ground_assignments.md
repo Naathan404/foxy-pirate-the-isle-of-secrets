@@ -75,6 +75,8 @@ ghi nhận; số liệu nằm ở `count`, `kinds`, `street`, `plazas` và `fore
   nước bằng `water_contact` như cây tràm.
 - Dấu khắc lá quanh con mắt chỉ là hình trang trí, không có chữ hay lời giải thích. Không thêm
   chi tiết về Seraphina, con bà hay nguồn gốc lời nguyền khi người phụ trách lore chưa duyệt.
-- Bộ prop gồm 28 món (38 ảnh tính cả bản `_b`), vẽ bằng `paint_city_props.py`; danh sách món
+- Bộ prop gồm 28 món (40 ảnh tính cả bản `_b`), dùng bộ PNG đã duyệt ngày 16/12/2026;
+  không sinh lại bằng bộ vẽ cũ. Chân và collider được đo riêng từng ảnh trong
+  [`misty_city_prop_geometry.json`](misty_city_prop_geometry.json). Danh sách món
   của từng phòng nằm ở khóa `city.kinds` trong layout. Số món mỗi phòng (`city.count`) giữ như
   cũ để không tăng draw call.

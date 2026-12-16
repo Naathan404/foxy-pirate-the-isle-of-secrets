@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://world/gimmick/fog/dense_fog_zone.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://world/gimmick/swamp_flora/luminous_bloom.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://world/gimmick/swamp_flora/gale_bulb.tscn" id="6"]
-[ext_resource type="PackedScene" path="res://world/gimmick/swamp_flora/mire_spore_pod.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://world/gimmick/swamp_flora/blast_gourd.tscn" id="7"]
 [ext_resource type="Script" uid="uid://t35p4modmvrv" path="res://gameplay/bosses/boss_encounter.gd" id="8"]
 
 [sub_resource type="BoxShape3D" id="entry_shape"]
@@ -147,11 +147,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.24, 2)
 [node name="GaleEast" parent="." index="13" unique_id=1370397114 instance=ExtResource("6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.24, 1)
 
-[node name="MireSporePod" parent="." index="14" unique_id=671374036 instance=ExtResource("7")]
+[node name="BlastGourd" parent="." index="14" unique_id=671374036 instance=ExtResource("7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.24, -8)
-wave_tint_color = Color(0.68, 0.24, 0.96, 1)
-wave_glow_color = Color(0.95, 0.58, 1, 1)
-wave_intensity = 0.85
 
 [node name="RootPointWest" type="Marker3D" parent="." index="15" unique_id=815464769]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.24, -6)

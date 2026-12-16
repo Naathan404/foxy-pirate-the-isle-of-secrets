@@ -103,7 +103,7 @@ Mỗi cây vỡ sau 3 đòn, tác động lên Foxy rồi mọc lại.
 | --- | --- | --- |
 | Bông Bật Gió `gale_bulb.tscn` (**phòng nào có bùn cũng phải có**, thường mỗi cửa một bông; giữ tốc độ mặc định 1,3) | Chạy nhanh hơn 30%, lội và Dash trên bùn, không bị quái làm chậm | Đất khô **ngay trước** bãi bùn, phía người chơi đi tới. Bãi dài thì thêm một cây ở hốc khô giữa chừng. Thời gian (`speed_boost_duration_seconds`) đủ đi hết đoạn bùn |
 | Hạt Soi Sáng `luminous_bloom.tscn` | Tan sương một lúc | Ở mép hoặc giữa vùng sương dày, thấy được từ cửa vào |
-| Túi Bào Tử Độc `mire_spore_pod.tscn` | Choáng, chậm, mất máu | Cạnh lối đi và chỗ đánh nhau để người chơi phải ngắm đòn; không đặt trên lối bắt buộc hẹp, không sát Bông Bật Gió |
+| Bầu Nổ `blast_gourd.tscn` | Đánh 1 lần: quả bay và nổ, chỉ đau quái | Phòng Raid và phòng quái khó, đất khô quanh sân đánh, chừa đường bắn thoáng |
 
 Số liệu mặc định ở `fog.md`; phòng được phép chỉnh trên instance, ghi lý do vào layout.
 
