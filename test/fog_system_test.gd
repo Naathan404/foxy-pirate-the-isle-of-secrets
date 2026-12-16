@@ -5,7 +5,7 @@ const DENSE_FOG_SCENE := preload("res://world/gimmick/fog/dense_fog_zone.tscn")
 const FOG_TEST_SCENE := preload("res://world/tests/fog_test.tscn")
 const LUMINOUS_BLOOM_SCENE := preload("res://world/gimmick/swamp_flora/luminous_bloom.tscn")
 const GALE_BULB_SCENE := preload("res://world/gimmick/swamp_flora/gale_bulb.tscn")
-const MIRE_SPORE_POD_SCENE := preload("res://world/gimmick/swamp_flora/mire_spore_pod.tscn")
+const BLAST_GOURD_SCENE := preload("res://world/gimmick/swamp_flora/blast_gourd.tscn")
 const MUD_ZONE_SCENE := preload("res://world/gimmick/mud/mud_zone.tscn")
 const SILAS_CATALOG: MerchantCatalog = preload("res://data/merchants/silas_catalog.tres")
 
@@ -596,32 +596,17 @@ func _test_swamp_flora_system() -> void:
 		"Breaking GaleBulb grants buff without unexpectedly flinging Foxy away"
 	)
 
-	var pod := MIRE_SPORE_POD_SCENE.instantiate() as MireSporePod
-	pod.position = Vector3(-4.0, 0.0, 0.0)
-	root.add_child(pod)
+	var gourd := BLAST_GOURD_SCENE.instantiate() as BlastGourd
+	gourd.position = Vector3(-4.0, 0.0, 0.0)
+	root.add_child(gourd)
 	await process_frame
-	var pod_block := pod.get_node_or_null("MovementBody/CollisionShape3D") as CollisionShape3D
-	_check(pod_block != null and not pod_block.disabled, "MireSporePod blocks movement")
-	player.speed_boost_remaining = 0.0
-	player.global_position = Vector3(-2.5, 0.0, 0.0)
-	var hp_before := health.get_current_hp()
-	pod.receive_damage(_make_player_strike(player))
-	pod.receive_damage(_make_player_strike(player))
-	_check(not pod.is_dormant() and not player.is_dizzy(), "MireSporePod endures 2 strikes")
-	pod.receive_damage(_make_player_strike(player))
+	var gourd_block := gourd.get_node_or_null("MovementBody/CollisionShape3D") as CollisionShape3D
+	_check(gourd_block != null and not gourd_block.disabled, "BlastGourd blocks movement")
+	gourd.receive_damage(_make_player_strike(player))
 	await process_frame
-	await process_frame
-	_check(pod.is_dormant(), "MireSporePod bursts and enters dormant cooldown on hit 3")
-	var wave := player.get_node_or_null(String(Player.DIZZY_OVERLAY_NAME)) as DizzyWaveOverlay
-	var pod_ok := player.is_dizzy() and player.is_snared() and player.is_poisoned()
-	pod_ok = pod_ok and is_zero_approx(player._environment_push_remaining)
-	pod_ok = pod_ok and wave != null and wave.is_active()
-	_check(pod_ok, "MireSporePod triggers unified DizzyWaveOverlay without duplicate overlays")
-	var hp_drop_ok := is_equal_approx(health.get_current_hp(), hp_before - pod.hazard_damage_hp)
-	_check(hp_drop_ok, "MireSporePod deals configured non-lethal hazard HP damage")
-	_check(player._get_move_speed() < base_speed * 0.6, "MireSporePod snare sharply slows")
+	_check(gourd.is_dormant(), "BlastGourd launches and regrows later from one strike")
+	var wave: DizzyWaveOverlay
 	for src in [MushroomSporeCloud.new(), VenomAcidPool.new(), FireflyPollenField.new()]:
-		wave.clear()
 		player.poison_remaining = 0.0
 		var tick := DamageContext.new()
 		tick.source = src
@@ -632,19 +617,21 @@ func _test_swamp_flora_system() -> void:
 		src.free()
 	await process_frame
 	await process_frame
-	_check(wave.is_active(), "Mushroom, VenomVine, and Firefly poison reuse DizzyWaveOverlay")
+	wave = player.get_node_or_null(String(Player.DIZZY_OVERLAY_NAME)) as DizzyWaveOverlay
+	var reused := wave != null and wave.is_active()
+	_check(reused, "Mushroom, VenomVine, and Firefly poison reuse DizzyWaveOverlay")
 
-	var step_pod := MIRE_SPORE_POD_SCENE.instantiate() as MireSporePod
-	step_pod.touch_trigger_radius_meters = 1.2
-	step_pod.position = Vector3(-8.0, 0.0, 0.0)
-	root.add_child(step_pod)
+	var step_plant := GALE_BULB_SCENE.instantiate() as GaleBulb
+	step_plant.touch_trigger_radius_meters = 1.2
+	step_plant.position = Vector3(-8.0, 0.0, 0.0)
+	root.add_child(step_plant)
 	await process_frame
 	player.global_position = Vector3(-7.2, 0.0, 0.0)
-	step_pod._process(0.1)
-	_check(step_pod.is_dormant(), "SwampFloraPlant supports optional touch trigger")
+	step_plant._process(0.1)
+	_check(step_plant.is_dormant(), "SwampFloraPlant supports optional touch trigger")
 
-	step_pod.queue_free()
-	pod.queue_free()
+	step_plant.queue_free()
+	gourd.queue_free()
 	bulb.queue_free()
 	bloom.queue_free()
 	fog_zone.queue_free()
@@ -866,8 +853,8 @@ func _test_fog_test_room_scene() -> void:
 	_check(sync_ok, "fog_test.tscn matches base AmbientFogCloud and DenseFogZone tuning")
 	var bloom := room.get_node_or_null("LuminousBloom_Entry") as LuminousBloom
 	var bulb := room.get_node_or_null("GaleBulb_South") as GaleBulb
-	var pod := room.get_node_or_null("MireSporePod_West") as MireSporePod
-	_check(bloom != null and bulb != null and pod != null, "Room places all 3 flora plants")
+	var gourd := room.get_node_or_null("BlastGourd_West") as BlastGourd
+	_check(bloom != null and bulb != null and gourd != null, "Room places all 3 flora plants")
 	var mud_sw := room.get_node_or_null("MudZone_SouthWest") as MudZone
 	var mud_east := room.get_node_or_null("MudZone_EastChannel") as MudZone
 	var mud_center := room.get_node_or_null("MudZone_CenterSwamp") as MudZone
@@ -974,17 +961,6 @@ func _test_fog_test_room_scene() -> void:
 		await process_frame
 		await process_frame
 		_check(not foxy.is_dash_blocked(), "Leaving mud puddle unlocks Shift dash cleanly")
-	if foxy != null and pod != null:
-		pod.trigger_on_player(foxy)
-		await process_frame
-		await process_frame
-		var spore_motes := (
-			flora_fx.get_node_or_null("SporeDebuffMotes") as GPUParticles3D if flora_fx else null
-		)
-		var w := foxy.get_node_or_null(String(Player.DIZZY_OVERLAY_NAME)) as DizzyWaveOverlay
-		var spore_ok := (foxy.is_dizzy() or foxy.is_poisoned()) and spore_motes != null
-		spore_ok = spore_ok and spore_motes.emitting and w != null and w.is_active()
-		_check(spore_ok, "MireSporePod triggers unified dizzy wave distortion and SporeDebuffMotes")
 	if foxy != null and is_instance_valid(foxy.camera):
 		var cam := foxy.camera as BoundedFollowCamera3D
 		foxy.global_position = Vector3(-5.0, 1.5, -4.0)

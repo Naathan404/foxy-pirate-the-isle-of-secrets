@@ -36,7 +36,6 @@ var _dormant: bool = false
 var _respawn_remaining: float = 0.0
 var _elapsed_seconds: float = 0.0
 var _visual_base_position: Vector3 = Vector3.ZERO
-var _disable_movement_collision: bool = true
 var _sway_jolt_tween: Tween
 var _collapse_tween: Tween
 
@@ -46,8 +45,6 @@ func _ready() -> void:
 	super._ready()
 	if is_instance_valid(visual_root):
 		_visual_base_position = visual_root.position
-	if is_instance_valid(_movement_shape):
-		_disable_movement_collision = _movement_shape.disabled
 	_set_idle_fx_active(true)
 
 
@@ -84,8 +81,7 @@ func trigger_on_player(target_player: Player, damage: DamageContext = null) -> b
 	_health.set_current_hp(0.0)
 	_hurtbox.enabled = false
 	_hurtbox.set_deferred("monitorable", false)
-	if is_instance_valid(_movement_shape):
-		_movement_shape.set_deferred("disabled", true)
+	_set_movement_collision_disabled(true)
 	_spawn_smoke(destroy_smoke_amount)
 	_spawn_fragments()
 	_spawn_burst_particles()
@@ -264,8 +260,7 @@ func _regrow() -> void:
 	_health.set_current_hp(_health.get_max_hp())
 	_hurtbox.enabled = true
 	_hurtbox.set_deferred("monitorable", true)
-	if is_instance_valid(_movement_shape):
-		_movement_shape.set_deferred("disabled", _disable_movement_collision)
+	_set_movement_collision_disabled(false)
 	if is_instance_valid(visual_root):
 		visual_root.position = _visual_base_position
 		var sprite := visual_root as Sprite3D

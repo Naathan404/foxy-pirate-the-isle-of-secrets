@@ -1,190 +1,148 @@
 class_name CharmCastAnimator
 extends Node3D
-## Plays generated Foxy + VFX frames without changing combat state or activation timing.
+## Poses Foxy's Spine skeleton for Charm casts without changing combat state or timing.
+##
+## It only tracks which move is playing and bends the bones it is handed; PlayerVisual decides
+## which way Foxy faces, and the Spine preview calls `apply_pose` after each idle clip update.
 
 signal finished
 
-enum View { SIDE, BACK, FRONT }
-
-const VERTICAL_FOOT := Vector2(0.5, 0.9)
-const VERTICAL_BODY_FRACTION := 0.72
+const POSES := preload("res://gameplay/player/charm_pose_library.gd")
+const RIG := preload("res://gameplay/player/weapon_spine_animator.gd")
+## Once a Charm has let go of Foxy, running replaces its follow-through after this long.
+const RUN_BREAKOUT_SECONDS := 0.2
+const TREMBLE_RADIANS_PER_SECOND := 55.0
 
 @export var actor: Node3D
-@export var clips: Array[CharmCastClip] = []
-@export_range(0.5, 6.0, 0.05) var body_height_units: float = 3.0
 
-var _catalog: Dictionary[StringName, CharmCastClip] = {}
-var _clip: CharmCastClip
-var _sequence: PackedInt32Array
-var _sequence_index: int = 0
-var _frame_elapsed: float = 0.0
-var _loop_sequence: PackedInt32Array
-var _hold_final_pose: bool
-var _phase_start_tick: int
-var _playback_rate: float = 1.0
-var _material: ShaderMaterial
-var _cast_direction: Vector3
-var _view: View
+## World direction of the current cast.
+var direction: Vector3 = Vector3.BACK
 
-@onready var _sprite: Sprite3D = $Sprite3D
+var _charm_id: StringName
+var _clip_name: StringName
+var _clip: Dictionary = {}
+var _from := PackedVector2Array()
+var _elapsed: float = 0.0
+var _duration: float = 0.0
 
 
 func _ready() -> void:
-	_material = _sprite.material_override.duplicate() as ShaderMaterial
-	_sprite.material_override = _material
-	for clip: CharmCastClip in clips:
-		if clip == null or not clip.is_valid() or _catalog.has(clip.charm_id):
-			push_error("CharmCastAnimator: invalid or duplicate clip")
-			continue
-		_catalog[clip.charm_id] = clip
-	_sprite.hide()
 	set_process(false)
-	set_physics_process(false)
+
+
+func _process(delta: float) -> void:
+	if is_instance_valid(actor) and bool(actor.get("dead")):
+		stop()
+		return
+	if get_node("/root/HitstopController").is_frozen(actor):
+		return
+	_elapsed += delta
+	if _elapsed >= _duration and not bool(_clip.held):
+		stop()
 
 
 func play(
-	charm_id: StringName, phase: StringName, direction: Vector3, duration_seconds: float = 0.0
+	charm_id: StringName, phase: StringName, cast_direction: Vector3, duration_seconds: float = 0.0
 ) -> bool:
-	var clip := _catalog.get(charm_id) as CharmCastClip
-	if clip == null:
+	var clip_name: StringName = POSES.get_clip_name(charm_id, phase)
+	if clip_name.is_empty():
 		return false
-	var sequence := clip.get_sequence(phase)
-	if sequence.is_empty():
-		return false
-	_clip = clip
-	_sequence = sequence
-	_sequence_index = 0
-	_frame_elapsed = 0.0
-	_loop_sequence = PackedInt32Array()
-	if phase == &"channel":
-		_loop_sequence = clip.channel_loop_frames
-	elif phase in clip.looping_phases:
-		_loop_sequence = sequence
-	_hold_final_pose = phase in clip.held_phases
-	_phase_start_tick = Engine.get_physics_frames()
-	_playback_rate = (
-		clip.get_sequence_seconds(sequence) / duration_seconds if duration_seconds > 0.0 else 1.0
-	)
-	_cast_direction = direction
-	_update_view(true)
-	_sprite.show()
+	_from = _current_pose() if is_playing() else POSES.rest_pose()
+	_charm_id = charm_id
+	_clip_name = clip_name
+	_clip = POSES.get_clip(clip_name)
+	_elapsed = 0.0
+	_duration = float(_clip.seconds)
+	if duration_seconds > 0.0 and bool(_clip.stretches):
+		_duration = duration_seconds
+	direction = cast_direction
 	set_process(true)
-	set_physics_process(true)
 	return true
 
 
 func stop(charm_id: StringName = &"") -> void:
-	if _clip == null or (not charm_id.is_empty() and _clip.charm_id != charm_id):
+	if not is_playing() or (not charm_id.is_empty() and _charm_id != charm_id):
 		return
-	_clip = null
-	_loop_sequence = PackedInt32Array()
-	_sprite.hide()
+	_charm_id = &""
 	set_process(false)
-	set_physics_process(false)
 	finished.emit()
 
 
-## A visible copy of the cast sprite showing the first frame of the first clip, for the
-## loading-screen warmup. It has its own material, so the live sprite is left untouched.
-func get_warmup_sprite() -> Sprite3D:
-	if clips.is_empty():
-		return null
-	var clip := clips[0]
-	var sprite := _sprite.duplicate(0) as Sprite3D
-	var material := _sprite.material_override.duplicate() as ShaderMaterial
-	material.set_shader_parameter("atlas_texture", clip.texture)
-	material.set_shader_parameter("grid", Vector2(clip.grid))
-	sprite.material_override = material
-	sprite.texture = clip.texture
-	sprite.hframes = clip.grid.x
-	sprite.vframes = clip.grid.y
-	sprite.pixel_size = body_height_units / (float(clip.texture.get_height()) / clip.grid.y)
-	return sprite
-
-
 func is_playing() -> bool:
-	return _clip != null
+	return not _charm_id.is_empty()
 
 
 func is_playing_charm(charm_id: StringName) -> bool:
-	return _clip != null and _clip.charm_id == charm_id
+	return is_playing() and _charm_id == charm_id
 
 
-func _process(_delta: float) -> void:
-	_update_view()
+func can_yield_to_movement() -> bool:
+	if not is_playing() or _elapsed < RUN_BREAKOUT_SECONDS:
+		return false
+	return not (actor is Player and (actor as Player).is_charm_casting())
 
 
-func _physics_process(delta: float) -> void:
-	if is_instance_valid(actor) and bool(actor.get("dead")):
-		stop()
+## Bends freshly applied idle bones; `suffix` picks the bones of the shown skin.
+func apply_pose(skeleton: Object, suffix: String = "") -> void:
+	if not is_playing():
 		return
-	# Events set the first pose immediately, regardless of node order within this tick.
-	if Engine.get_physics_frames() == _phase_start_tick or _playback_rate == 0.0:
-		return
-	if get_node("/root/HitstopController").is_frozen(actor):
-		return
-	_frame_elapsed += maxf(0.0, delta) * _playback_rate
-	while _clip != null and _frame_elapsed >= _clip.frame_seconds[_sequence[_sequence_index]]:
-		_frame_elapsed -= _clip.frame_seconds[_sequence[_sequence_index]]
-		_sequence_index += 1
-		if _sequence_index >= _sequence.size():
-			if _hold_final_pose:
-				_sequence_index -= 1
-				_frame_elapsed = 0.0
-				_playback_rate = 0.0
-				break
-			if _loop_sequence.is_empty():
-				stop()
-				return
-			_sequence = _loop_sequence
-			_sequence_index = 0
-		_update_frame()
+	var pose := _current_pose()
+	var lift: Vector2 = pose[POSES.Part.LIFT]
+	var hop := Vector2(0.0, lift.x)
+	_move_bone(skeleton, "center" + suffix, pose[POSES.Part.HIP] + hop)
+	_move_bone(skeleton, "IK_leg_l" + suffix, pose[POSES.Part.FRONT_FOOT] + hop)
+	_move_bone(skeleton, "IK_leg_r" + suffix, pose[POSES.Part.BACK_FOOT] + hop)
+	var tilt: Vector2 = pose[POSES.Part.TILT]
+	var body = skeleton.find_bone("body" + suffix).get_pose()
+	body.set_rotation(body.get_rotation() - tilt.x)
+	# Neck and torso are siblings in this rig: carry the neck along with the lean.
+	var turned := RIG.NECK_OFFSET.rotated(-deg_to_rad(tilt.x)) - RIG.NECK_OFFSET
+	_move_bone(skeleton, "Neck" + suffix, turned)
+	var neck = skeleton.find_bone("Neck" + suffix).get_pose()
+	neck.set_rotation(neck.get_rotation() - tilt.x * RIG.HEAD_LEAN_SHARE - tilt.y)
+	_turn_bone(skeleton, "ear_l1" + suffix, -lift.y)
+	_turn_bone(skeleton, "ear_r1" + suffix, lift.y)
+
+	skeleton.update_world_transform(RIG.PHYSICS_NONE)
+	var weight: Vector2 = pose[POSES.Part.ARM_WEIGHT]
+	_reach(skeleton, "l", suffix, pose[POSES.Part.ARM_FRONT], weight.x)
+	_reach(skeleton, "r", suffix, pose[POSES.Part.ARM_BACK], weight.y)
 
 
-func _update_frame() -> void:
-	var frame_index := _sequence[_sequence_index]
-	var vertical := _view != View.SIDE
-	var front_offset := _clip.grid.x * _clip.grid.y if _view == View.FRONT else 0
-	_sprite.frame = frame_index + front_offset
-	var region := Rect2(0.0, 0.0, 1.0, 1.0)
-	if not vertical and not _clip.frame_regions.is_empty():
-		region = _clip.frame_regions[frame_index]
-	_material.set_shader_parameter(
-		"frame_region", Vector4(region.position.x, region.position.y, region.end.x, region.end.y)
-	)
-	var anchor := VERTICAL_FOOT if vertical else _clip.foot_anchors[frame_index]
-	var frame_size := _sprite.texture.get_size() / Vector2(_sprite.hframes, _sprite.vframes)
-	var horizontal_offset := (0.5 - anchor.x) * frame_size.x
-	_sprite.offset = Vector2(
-		-horizontal_offset if _sprite.flip_h else horizontal_offset, (anchor.y - 0.5) * frame_size.y
-	)
+func _current_pose() -> PackedVector2Array:
+	var progress := 1.0 if _duration <= 0.0 else clampf(_elapsed / _duration, 0.0, 1.0)
+	var pose: PackedVector2Array = POSES.sample(_clip_name, _from, progress)
+	var strength := float(_clip.tremble) * progress
+	if strength > 0.0:
+		var angle := _elapsed * TREMBLE_RADIANS_PER_SECOND
+		pose[POSES.Part.HIP].x += sin(angle) * strength
+		pose[POSES.Part.ARM_FRONT].x += sin(angle * 1.3) * strength
+		pose[POSES.Part.ARM_BACK].x += cos(angle) * strength
+	return pose
 
 
-func _update_view(force: bool = false) -> void:
-	var camera := get_viewport().get_camera_3d()
-	var screen_direction := _cast_direction
-	if is_instance_valid(camera):
-		var visual_root := get_parent() as Node3D
-		basis = visual_root.get_camera_art_basis(camera)
-		var right := camera.global_basis.x.slide(Vector3.UP).normalized()
-		var back := camera.global_basis.z.slide(Vector3.UP).normalized()
-		screen_direction = Vector3(_cast_direction.dot(right), 0.0, _cast_direction.dot(back))
-	var view := View.SIDE
-	if absf(screen_direction.z) >= absf(screen_direction.x):
-		view = View.BACK if screen_direction.z < 0.0 else View.FRONT
-	var flip := view == View.SIDE and screen_direction.x < 0.0
-	if not force and view == _view and flip == _sprite.flip_h:
-		return
-	_view = view
-	_sprite.flip_h = flip
-	var vertical := view != View.SIDE
-	var sheet := _clip.vertical_texture if vertical else _clip.texture
-	var grid := Vector2i(_clip.grid.x, _clip.grid.y * 2) if vertical else _clip.grid
-	var height := VERTICAL_BODY_FRACTION if vertical else _clip.standing_height_fraction
-	_sprite.texture = sheet
-	_sprite.hframes = grid.x
-	_sprite.vframes = grid.y
-	_sprite.pixel_size = body_height_units / (float(sheet.get_height()) / grid.y * height)
-	_material.set_shader_parameter("atlas_texture", sheet)
-	_material.set_shader_parameter("grid", Vector2(grid))
-	_update_frame()
+func _reach(skeleton: Object, side: String, suffix: String, arm: Vector2, weight: float) -> void:
+	var upper = skeleton.find_bone("arm_" + side + suffix)
+	var lower = skeleton.find_bone("forearm_" + side + suffix)
+	var shoulder = upper.get_applied_pose()
+	var elbow = lower.get_pose()
+	var forearm_length: float = lower.get_data().get_length()
+	var length := Vector2(elbow.get_x(), elbow.get_y()).length() + forearm_length
+	# Skeleton world space points down; poses are authored upward.
+	var aim := Vector2.from_angle(deg_to_rad(-arm.x))
+	var target := Vector2(shoulder.get_world_x(), shoulder.get_world_y())
+	target += aim * length * minf(arm.y, 1.0)
+	RIG.solve_arm(skeleton, side, target, weight, suffix)
+	# Set outright, not multiplied: the idle clips do not key arm scale.
+	upper.get_pose().set_scale_x(lerpf(1.0, maxf(arm.y, 1.0), weight))
+
+
+func _move_bone(skeleton: Object, bone_name: String, offset: Vector2) -> void:
+	var pose = skeleton.find_bone(bone_name).get_pose()
+	pose.set_x(pose.get_x() + offset.x)
+	pose.set_y(pose.get_y() + offset.y)
+
+
+func _turn_bone(skeleton: Object, bone_name: String, degrees: float) -> void:
+	var pose = skeleton.find_bone(bone_name).get_pose()
+	pose.set_rotation(pose.get_rotation() + degrees)

@@ -84,6 +84,7 @@
 [ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_raid_pillar.gd" id="raid_pillar"]
 
 [ext_resource type="Script" path="res://world/gimmick/raid/raid_entry_seal.gd" id="raid_entry_seal"]
+[ext_resource type="PackedScene" path="res://world/gimmick/swamp_flora/blast_gourd.tscn" id="blast_gourd"]
 
 [sub_resource type="Resource" id="Spawn_1_1"]
 script = ExtResource("raid_spawn_spec")
@@ -667,3 +668,14 @@ transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.0, 0.103279, 1.984058
 [editable path="Exits/LeftPath/SceneChangeTrigger"]
 
 [editable path="Environment/BaseGround"]
+
+[node name="BlastGourds" type="Node3D" parent="."]
+
+[node name="BlastGourd1" parent="BlastGourds" instance=ExtResource("blast_gourd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.252096, -3)
+
+[node name="BlastGourd2" parent="BlastGourds" instance=ExtResource("blast_gourd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.252096, -4)
+
+[node name="BlastGourd3" parent="BlastGourds" instance=ExtResource("blast_gourd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252096, 7)

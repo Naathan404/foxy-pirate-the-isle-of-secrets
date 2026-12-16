@@ -94,7 +94,7 @@ cơ chế khi dựng art.
 | **Nước nông** | `ShallowWater` trong base (`world/gimmick/shallow_water/`) | Mặt nạ ô 0,25 m; gợn xanh cho Foxy, gợn đỏ cho quái; không đổi tốc độ, Dash, va chạm | Script build ghi `water_cell_runs` khớp vũng vẽ |
 | **Bùn** | `mud_zone.tscn` (`world/gimmick/mud/`) | Còn 30% tốc độ, khóa Dash; bãi tròn `extra_circles`; tự vẽ bề mặt bùn | **MudZone tự vẽ bùn.** Không đặt vũng lên bùn; giữ vùng bùn khỏi `ponds` |
 | **Sương** | `ambient_fog_cloud.tscn`, `dense_fog_zone.tscn` | Che tầm nhìn; `LuminousBloom` tan sương tạm thời | Nền vẫn đọc được trong sương; chỉnh bằng `fog_density`, `size`, `fog_height` |
-| **Thực vật tương tác** | `luminous_bloom`, `gale_bulb`, `mire_spore_pod` (`world/gimmick/swamp_flora/`) | Tan sương, lướt trên bùn, bào tử độc; chặn đường tới khi bị đánh vỡ | Đặt trên đất khô, chừa chỗ tiếp cận; thêm vào `keep_clear` |
+| **Thực vật tương tác** | `luminous_bloom`, `gale_bulb`, `blast_gourd` (`world/gimmick/swamp_flora/`) | Tan sương, lướt trên bùn, bầu nổ bắn vào quái; chặn đường tới khi bị đánh vỡ | Đặt trên đất khô, chừa chỗ tiếp cận; thêm vào `keep_clear` |
 | **Đèn Soi Sương** | `misty_fog_lantern.tscn` | Sáng/tắt theo đòn; quái dập đèn; bán kính 5 m | Đặt dọc lối quái; không đặt đom đóm ngay cạnh để không lẫn tín hiệu |
 | **Trụ cơ chế** | `misty_sync_pillar`, `sustain`, `burst`, `guardian`, `encounter/raid pillar` | Đồng Bộ, Duy Trì, Dồn Lực, Hộ Mệnh, trụ Raid | Nền khô phẳng quanh trụ, đường tới rõ; thêm vào `clearings` |
 | **Raid** | `RaidStage`, `RaidGroundSpawner` / `MistyDryRaidSpawner`, `RaidLockdown`, `Reward`, `RaidBoulderGate` | Gọi bằng trụ (có thể kèm cổng đá chặn trước mọi cửa trừ cửa đi vào, `RaidEntrySeal`), hoặc bị động: vào sâu trong phòng thì cổng đá chặn mọi cửa; quái chui lên **chỉ trên đất khô** | `clearings` đủ rộng cho đợt quái; không để cây chắn điểm sinh; `keep_clear` chỗ cổng đá (`references/connections.md`) |
@@ -147,8 +147,9 @@ asset riêng: các phòng đó dùng Đảo Đầm (03, 05 bản tối hơn) ho�
 Người dùng chốt (13/12/2026): sau 22 phòng đầu, Misty là **thành phố bị bỏ quên**. Đồ thành phố
 là `DestructibleProp` **phá được, rải rác khắp map** (đất khô), không phải một khu tập trung.
 
-- Prop: `world/biomes/misty_swamp/objects/city/misty_city_*.tscn`, sinh từ
-  `scripts/paint_city_props.py` (vẽ ảnh) rồi `scripts/make_city_prop_scenes.py` (scene). Đá:
+- Prop: `world/biomes/misty_swamp/objects/city/misty_city_*.tscn`, dùng 40 ảnh đã được duyệt
+  trong `assets/sprites/biomes/misty_swamp/props/city/`. Không sinh lại ảnh hoặc scene bằng
+  bộ vẽ cũ. Số đo từng ảnh: `docs/art/misty_city_prop_geometry.json`. Đá:
   tiếng đá, 25% rơi Đá cuội; gỗ: tiếng gỗ, 25% rơi Khúc gỗ. Món lớn chặn đường, gạch vụn đi
   xuyên. Dùng vật liệu gió tĩnh như gốc cây mục nên gốc chìm được vào nước/bùn.
 - Layout khóa `city`: `count` + `kinds` (trọng số), `fixed` `[[kind, x, z, scale?]]` cho dấu
@@ -564,8 +565,7 @@ Quy tắc:
 | --- | --- |
 | `scripts/build_swamp_room.py` | Nền, nước đầm (shore), `water_cell_runs`, cây/cây nền/lá nổi/lau/gốc/đom đóm vào scene |
 | `scripts/themes.json` | Sáu dạng môi trường (thêm `thanh_pho`): màu nền, thông số `MistyRoomLook`, tỉ lệ cây, đom đóm |
-| `scripts/paint_city_props.py` | Vẽ bộ prop thành phố bị bỏ quên (`--sheet`: ảnh xem trên nền sáng/tối ở `output/`) |
-| `scripts/make_city_prop_scenes.py` | Sinh scene `DestructibleProp` cho từng ảnh prop thành phố |
+| `docs/art/misty_city_prop_geometry.json` (từ gốc repo) | Số đo chân, mốc chạm đất và collider của 40 ảnh thành phố đã duyệt; không dùng bộ sinh ảnh/scene cũ |
 | `scripts/layouts/room_00.json` | Layout mẫu kiểu cũ (Checkpoint Large, tự khai báo đường, môi trường chép vào scene) |
 | `scripts/layouts/room_XX.json` (mọi phòng trừ 00) | Layout kiểu mới (theme + probe, khóa `city` từ room 22) |
 | `scripts/layouts/probe/room_XX.json` | Kết quả probe của phòng trước khi dựng lại |

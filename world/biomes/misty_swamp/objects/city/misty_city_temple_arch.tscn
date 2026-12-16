@@ -4,19 +4,37 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/city/misty_city_temple_arch.png" id="2_art"]
 [ext_resource type="Resource" path="res://data/items/materials/pebble.tres" id="3_loot"]
 
-[sub_resource type="BoxShape3D" id="HitShape"]
-size = Vector3(5.91, 2.20, 1.50)
+[sub_resource type="BoxShape3D" id="HitShape0"]
+size = Vector3(2.225686, 5.607961, 0.444909)
 
-[sub_resource type="BoxShape3D" id="MoveShape"]
-size = Vector3(5.94, 1.2, 1.62)
+[sub_resource type="BoxShape3D" id="HitShape1"]
+size = Vector3(2.188384, 4.812620, 0.444909)
+
+[sub_resource type="BoxShape3D" id="HitShape2"]
+size = Vector3(1.516948, 1.704301, 0.444909)
+
+[sub_resource type="BoxShape3D" id="HitShape3"]
+size = Vector3(1.715892, 1.493292, 0.444909)
+
+[sub_resource type="BoxShape3D" id="HitShape4"]
+size = Vector3(2.188384, 1.379672, 0.444909)
+
+[sub_resource type="BoxShape3D" id="HitShape5"]
+size = Vector3(1.666156, 1.225473, 0.444909)
+
+[sub_resource type="BoxShape3D" id="MoveShape0"]
+size = Vector3(2.238120, 1.200000, 0.444909)
+
+[sub_resource type="BoxShape3D" id="MoveShape1"]
+size = Vector3(2.188384, 1.200000, 0.444909)
 
 [node name="MistyCityTempleArch" node_paths=PackedStringArray("visual_root", "fragment_source") instance=ExtResource("1_base")]
-editor_description = "Forgotten-city stone prop of the western Misty Swamp. Breakable; blocks movement. Art: paint_city_props.py."
+editor_description = "Approved hand-inked Misty city art; contact and collision measured from PNG alpha. See docs/art/misty_city_prop_geometry.json."
 max_hp = 8.0
 sound_material = 3
 visual_root = NodePath("Visual/Sprite3D")
 swingable = true
-upright_depth = true
+upright_depth = false
 wind_amplitude = 0.0
 wind_gust_strength = 0.0
 ground_shadow = true
@@ -28,7 +46,7 @@ drop_item = ExtResource("3_loot")
 drop_chance = 0.25
 
 [node name="Sprite3D" type="Sprite3D" parent="Visual" index="0"]
-offset = Vector2(0, 280.0)
+offset = Vector2(0, 285.500000)
 pixel_size = 0.012434
 billboard = 1
 shaded = true
@@ -36,10 +54,41 @@ alpha_cut = 1
 texture = ExtResource("2_art")
 
 [node name="CollisionShape3D" parent="HurtBox" index="0"]
-position = Vector3(0, 1.10, 0)
-shape = SubResource("HitShape")
+position = Vector3(-2.480583, 2.803980, 0.000000)
+shape = SubResource("HitShape0")
+disabled = false
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="HurtBox"]
+position = Vector3(2.486800, 2.406310, 0.000000)
+shape = SubResource("HitShape1")
+disabled = false
+
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="HurtBox"]
+position = Vector3(-2.300290, 6.362722, 0.000000)
+shape = SubResource("HitShape2")
+disabled = false
+
+[node name="CollisionShape3D4" type="CollisionShape3D" parent="HurtBox"]
+position = Vector3(-1.392608, 7.766741, 0.000000)
+shape = SubResource("HitShape3")
+disabled = false
+
+[node name="CollisionShape3D5" type="CollisionShape3D" parent="HurtBox"]
+position = Vector3(-0.099472, 8.764974, 0.000000)
+shape = SubResource("HitShape4")
+disabled = false
+
+[node name="CollisionShape3D6" type="CollisionShape3D" parent="HurtBox"]
+position = Vector3(0.099472, 0.612737, 0.000000)
+shape = SubResource("HitShape5")
+disabled = false
 
 [node name="CollisionShape3D" parent="MovementBody" index="0"]
-position = Vector3(0, 0.6, 0)
-shape = SubResource("MoveShape")
+position = Vector3(-2.486800, 0.600000, 0.000000)
+shape = SubResource("MoveShape0")
+disabled = false
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="MovementBody"]
+position = Vector3(2.486800, 0.600000, 0.000000)
+shape = SubResource("MoveShape1")
 disabled = false

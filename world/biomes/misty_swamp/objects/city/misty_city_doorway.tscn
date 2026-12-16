@@ -4,19 +4,19 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/city/misty_city_doorway.png" id="2_art"]
 [ext_resource type="Resource" path="res://data/items/materials/pebble.tres" id="3_loot"]
 
-[sub_resource type="BoxShape3D" id="HitShape"]
-size = Vector3(2.86, 2.20, 1.20)
+[sub_resource type="BoxShape3D" id="HitShape0"]
+size = Vector3(3.413952, 5.810599, 0.313506)
 
-[sub_resource type="BoxShape3D" id="MoveShape"]
-size = Vector3(2.97, 1.2, 1.22)
+[sub_resource type="BoxShape3D" id="MoveShape0"]
+size = Vector3(3.413952, 1.200000, 0.313506)
 
 [node name="MistyCityDoorway" node_paths=PackedStringArray("visual_root", "fragment_source") instance=ExtResource("1_base")]
-editor_description = "Forgotten-city stone prop of the western Misty Swamp. Breakable; blocks movement. Art: paint_city_props.py."
+editor_description = "Approved hand-inked Misty city art; contact and collision measured from PNG alpha. See docs/art/misty_city_prop_geometry.json."
 max_hp = 6.0
 sound_material = 3
 visual_root = NodePath("Visual/Sprite3D")
 swingable = true
-upright_depth = true
+upright_depth = false
 wind_amplitude = 0.0
 wind_gust_strength = 0.0
 ground_shadow = true
@@ -28,7 +28,7 @@ drop_item = ExtResource("3_loot")
 drop_chance = 0.25
 
 [node name="Sprite3D" type="Sprite3D" parent="Visual" index="0"]
-offset = Vector2(0, 181.0)
+offset = Vector2(0, 177.500000)
 pixel_size = 0.011854
 billboard = 1
 shaded = true
@@ -36,10 +36,11 @@ alpha_cut = 1
 texture = ExtResource("2_art")
 
 [node name="CollisionShape3D" parent="HurtBox" index="0"]
-position = Vector3(0, 1.10, 0)
-shape = SubResource("HitShape")
+position = Vector3(0.000000, 2.905299, 0.000000)
+shape = SubResource("HitShape0")
+disabled = false
 
 [node name="CollisionShape3D" parent="MovementBody" index="0"]
-position = Vector3(0, 0.6, 0)
-shape = SubResource("MoveShape")
+position = Vector3(0.000000, 0.600000, 0.000000)
+shape = SubResource("MoveShape0")
 disabled = false

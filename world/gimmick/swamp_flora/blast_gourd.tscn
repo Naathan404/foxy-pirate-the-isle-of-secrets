@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/objects/destructible_prop.tscn" id="1_base"]
+[ext_resource type="Script" path="res://world/gimmick/swamp_flora/blast_gourd.gd" id="2_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gimmick/swamp_flora/Blast_Gourd.png" id="3_tex"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gourd"]
+size = Vector3(1.5, 1.6, 1.0)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_gourd_block"]
+height = 1.0
+radius = 0.44
+
+[node name="BlastGourd" node_paths=PackedStringArray("visual_root", "fragment_source") instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+hits_required = 1
+respawn_seconds = 12.0
+burst_particle_color = Color(0.95, 0.55, 0.2, 0.95)
+burst_particle_count = 20
+visual_root = NodePath("Visual/Sprite3D")
+hit_scale = 1.06
+hit_flash_color = Color(1, 0.86, 0.6, 1)
+swingable = true
+wind_amplitude = 0.12
+wind_speed = 2.0
+wind_gust_strength = 0.2
+wind_root_height = 0.06
+wind_bend_power = 1.25
+fragment_source = NodePath("Visual/Sprite3D")
+fragment_count = 10
+fragment_min_size = 0.15
+fragment_max_size = 0.3
+fragment_gravity = 11.0
+drop_chance = 0.0
+
+[node name="Sprite3D" type="Sprite3D" parent="Visual" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+pixel_size = 0.0068
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture = ExtResource("3_tex")
+
+[node name="CollisionShape3D" parent="HurtBox" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("BoxShape3D_gourd")
+
+[node name="CollisionShape3D" parent="MovementBody" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("CylinderShape3D_gourd_block")
+disabled = false

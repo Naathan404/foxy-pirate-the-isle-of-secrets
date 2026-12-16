@@ -1,0 +1,3949 @@
+{
+  "camera_pitch_degrees": 40.0,
+  "measurement": "Alpha-scissor bounds inside manually selected visible contact surfaces; ground line is the mean contact-plane midpoint. Pixel y projects onto ground z by sin(camera pitch), upright height by cos(camera pitch).",
+  "props": {
+    "altar": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_altar.png",
+      "pixels": [
+        402,
+        235
+      ],
+      "pixel_size_meters": 0.009766,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 209.5,
+      "ground_margin_pixels": 25.5,
+      "foot_rects_pixels": [
+        [
+          7,
+          202,
+          395,
+          217
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          7,
+          7,
+          395,
+          217
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            3.7892080000000004,
+            1.2,
+            0.22789798339678183
+          ],
+          "position": [
+            0.0,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            3.7892080000000004,
+            2.5815930364928543,
+            0.22789798339678183
+          ],
+          "position": [
+            0.0,
+            1.2907965182464272,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 96209,
+      "new_bytes": 112232,
+      "import_sha256": "0563b0510ea65a76707b9dddb25767e17fdbc952f2e5e39177e5975087e73263",
+      "png_sha256": "2fb6e3a0551bd28cfc7b934234f64b0b5b38b1a3b28c34d4d7787c26e83bfe38"
+    },
+    "bookshelf": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_bookshelf.png",
+      "pixels": [
+        312,
+        434
+      ],
+      "pixel_size_meters": 0.009332,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 410.0,
+      "ground_margin_pixels": 24.0,
+      "foot_rects_pixels": [
+        [
+          10,
+          402,
+          302,
+          418
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          7,
+          7,
+          305,
+          418
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            2.724944,
+            1.2,
+            0.2322882360361819
+          ],
+          "position": [
+            0.0,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            2.780936,
+            4.909370512091676,
+            0.2322882360361819
+          ],
+          "position": [
+            0.0,
+            2.454685256045838,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 93172,
+      "new_bytes": 174517,
+      "import_sha256": "4667a2be883c6ca538aaef2493fa33da0c59354ba0a7a1e8c7532d968f06520f",
+      "png_sha256": "8af11a92be97cc3ec32f4b84a602e8c6f407c33390470bcf5df15c7ddf53bb7d"
+    },
+    "cart": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_cart.png",
+      "pixels": [
+        460,
+        236
+      ],
+      "pixel_size_meters": 0.009725,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 218.33333333333334,
+      "ground_margin_pixels": 17.666666666666657,
+      "foot_rects_pixels": [
+        [
+          11,
+          209,
+          122,
+          227
+        ],
+        [
+          134,
+          207,
+          219,
+          228
+        ],
+        [
+          282,
+          210,
+          448,
+          229
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          9,
+          171,
+          124,
+          227
+        ],
+        [
+          30,
+          7,
+          310,
+          214
+        ],
+        [
+          280,
+          132,
+          450,
+          229
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            1.079475,
+            1.2,
+            0.27232945589191515
+          ],
+          "position": [
+            -1.5900374999999998,
+            0.6,
+            -0.005043138072072646
+          ]
+        },
+        {
+          "size": [
+            0.8266249999999999,
+            1.2,
+            0.3177176985405677
+          ],
+          "position": [
+            -0.5202875,
+            0.6,
+            -0.012607845180181402
+          ]
+        },
+        {
+          "size": [
+            1.61435,
+            1.2,
+            0.2874588701081327
+          ],
+          "position": [
+            1.3128749999999998,
+            0.6,
+            0.01765098325225362
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            1.118375,
+            0.6009007320678035,
+            0.3177176985405677
+          ],
+          "position": [
+            -1.5900374999999998,
+            0.30045036603390174,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            2.723,
+            2.6278827789725767,
+            0.3177176985405677
+          ],
+          "position": [
+            -0.5834999999999999,
+            1.3689534283375662,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            1.6532499999999999,
+            1.0960090817293033,
+            0.3177176985405677
+          ],
+          "position": [
+            1.3128749999999998,
+            0.5480045408646517,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 80533,
+      "new_bytes": 134140,
+      "import_sha256": "54e8e2765396fb7899e7965183bbff363a9ae8d487eb1a692db9ab40f51577d7",
+      "png_sha256": "8334767c2a22bc771d401e052b0453e576204853c16568a430da46ba677d9fe7"
+    },
+    "cauldron": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_cauldron.png",
+      "pixels": [
+        374,
+        268
+      ],
+      "pixel_size_meters": 0.009571,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 252.5,
+      "ground_margin_pixels": 15.5,
+      "foot_rects_pixels": [
+        [
+          12,
+          244,
+          364,
+          261
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          10,
+          7,
+          364,
+          261
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            3.368992,
+            1.2,
+            0.2531271566969771
+          ],
+          "position": [
+            0.009571,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            3.388134,
+            3.067290052301913,
+            0.2531271566969771
+          ],
+          "position": [
+            0.0,
+            1.5336450261509564,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 52441,
+      "new_bytes": 89611,
+      "import_sha256": "923cd70693cb5392819d2972106807465621dd153ae760a3ae7d36a144a0d6b6",
+      "png_sha256": "f8c2483435178b8f0e845d881dc93e187cd45104fb8576d6d9edfdf4d6d33ead"
+    },
+    "column": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_column.png",
+      "pixels": [
+        162,
+        348
+      ],
+      "pixel_size_meters": 0.01319,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 327.5,
+      "ground_margin_pixels": 20.5,
+      "foot_rects_pixels": [
+        [
+          6,
+          318,
+          156,
+          337
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          6,
+          7,
+          156,
+          337
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            1.9785000000000001,
+            1.2,
+            0.38987994824948796
+          ],
+          "position": [
+            0.0,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            1.9785000000000001,
+            5.518472247886828,
+            0.38987994824948796
+          ],
+          "position": [
+            0.0,
+            2.759236123943414,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 45584,
+      "new_bytes": 58186,
+      "import_sha256": "8aced09269552b8d5e3b48aedddd2f401c19b01f0832bfdd003f7b125d0ff27e",
+      "png_sha256": "4a59609c29a3177b4ed9e76db2d3f8920482ca394bce27c1399cb24adb7849ba"
+    },
+    "column_b": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_column_b.png",
+      "pixels": [
+        162,
+        361
+      ],
+      "pixel_size_meters": 0.012715,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 325.5,
+      "ground_margin_pixels": 35.5,
+      "foot_rects_pixels": [
+        [
+          7,
+          316,
+          155,
+          335
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          7,
+          7,
+          155,
+          335
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            1.88182,
+            1.2,
+            0.3758395407120728
+          ],
+          "position": [
+            0.0,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            1.88182,
+            5.286543798309386,
+            0.3758395407120728
+          ],
+          "position": [
+            0.0,
+            2.643271899154693,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 45647,
+      "new_bytes": 57609,
+      "import_sha256": "50df5aa548c20cfbd5c136d973de7bdfd85356c0948ec76e96b27953f38122e5",
+      "png_sha256": "bebb58fb99b59ca6b1e1d362d48d987f103bda3d7ae8b073c1f5558c25ddadc9"
+    },
+    "column_fallen": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_column_fallen.png",
+      "pixels": [
+        446,
+        120
+      ],
+      "pixel_size_meters": 0.012375,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 88.0,
+      "ground_margin_pixels": 32.0,
+      "foot_rects_pixels": [
+        [
+          8,
+          80,
+          434,
+          96
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          7,
+          7,
+          440,
+          96
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            5.27175,
+            1.2,
+            0.3080333177183617
+          ],
+          "position": [
+            -0.02475,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            5.3583750000000006,
+            1.3085076316444428,
+            0.3080333177183617
+          ],
+          "position": [
+            0.0061875,
+            0.6542538158222214,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 41684,
+      "new_bytes": 61798,
+      "import_sha256": "657a7eba86068a5ae036b8cca9f8c7ede0521c2752d86aaf558ac24ea3a8abd5",
+      "png_sha256": "66a8df42d945121aa8f0789d2d359f8d610dcb0900c58dd0f336ebf937eb3176"
+    },
+    "column_short": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_column_short.png",
+      "pixels": [
+        162,
+        215
+      ],
+      "pixel_size_meters": 0.013186,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 200.0,
+      "ground_margin_pixels": 15.0,
+      "foot_rects_pixels": [
+        [
+          6,
+          191,
+          154,
+          209
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          6,
+          6,
+          154,
+          209
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            1.951528,
+            1.2,
+            0.36924793885766516
+          ],
+          "position": [
+            -0.013186,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            1.951528,
+            3.339341500324273,
+            0.36924793885766516
+          ],
+          "position": [
+            -0.013186,
+            1.6696707501621364,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 30313,
+      "new_bytes": 39426,
+      "import_sha256": "844887beb4e17c5353516017b925a8993168b06b083fe2479395ec0549f0b7db",
+      "png_sha256": "5af542ee2e85d8df4ccc21229a161ad94fe16e6142231b38e1a615cc50e1d566"
+    },
+    "cradle": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_cradle.png",
+      "pixels": [
+        374,
+        242
+      ],
+      "pixel_size_meters": 0.00781,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 222.5,
+      "ground_margin_pixels": 19.5,
+      "foot_rects_pixels": [
+        [
+          54,
+          213,
+          318,
+          232
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          61,
+          7,
+          307,
+          164
+        ],
+        [
+          51,
+          162,
+          321,
+          233
+        ],
+        [
+          24,
+          193,
+          75,
+          233
+        ],
+        [
+          302,
+          169,
+          349,
+          235
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            2.06184,
+            1.2,
+            0.2308538586678166
+          ],
+          "position": [
+            -0.00781,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            1.92126,
+            1.60065125596056,
+            0.2308538586678166
+          ],
+          "position": [
+            -0.02343,
+            1.396746637366858,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            2.1087000000000002,
+            0.6168114712459483,
+            0.2308538586678166
+          ],
+          "position": [
+            -0.00781,
+            0.30840573562297413,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.39831,
+            0.3007593124257103,
+            0.2308538586678166
+          ],
+          "position": [
+            -1.073875,
+            0.15037965621285515,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.36707,
+            0.5454448547381526,
+            0.2308538586678166
+          ],
+          "position": [
+            1.081685,
+            0.2727224273690763,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 55420,
+      "new_bytes": 92560,
+      "import_sha256": "02fa36b2d97759c2b2d6fab4378a0fd90e5a3c82f0b60783b7b7eeb9a752886c",
+      "png_sha256": "ceaac7f464194c107f891fc464ebcd71b883c0db796f9a40325672acbd3414d4"
+    },
+    "crates": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_crates.png",
+      "pixels": [
+        402,
+        234
+      ],
+      "pixel_size_meters": 0.010962,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 219.5,
+      "ground_margin_pixels": 14.5,
+      "foot_rects_pixels": [
+        [
+          19,
+          212,
+          380,
+          227
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          18,
+          7,
+          202,
+          227
+        ],
+        [
+          174,
+          56,
+          299,
+          227
+        ],
+        [
+          270,
+          111,
+          384,
+          227
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            3.9572819999999997,
+            1.2,
+            0.25580766885065764
+          ],
+          "position": [
+            -0.016443,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            2.0170079999999997,
+            3.040848374952843,
+            0.25580766885065764
+          ],
+          "position": [
+            -0.9975419999999999,
+            1.5204241874764215,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            1.37025,
+            2.3396645143754817,
+            0.25580766885065764
+          ],
+          "position": [
+            0.38915099999999997,
+            1.1698322571877409,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            1.249668,
+            1.5526214055641576,
+            0.25580766885065764
+          ],
+          "position": [
+            1.3812119999999999,
+            0.7763107027820788,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 61995,
+      "new_bytes": 114553,
+      "import_sha256": "e2de1313e1a405efaa959c590600506b4b133376c15a81d7ef048e69d8ff3b90",
+      "png_sha256": "05fc3aa45cb36cff4c18a176b910ceca537b18ade98283637a067f488e32c8fd"
+    },
+    "crates_b": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_crates_b.png",
+      "pixels": [
+        402,
+        234
+      ],
+      "pixel_size_meters": 0.010962,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 214.5,
+      "ground_margin_pixels": 19.5,
+      "foot_rects_pixels": [
+        [
+          13,
+          207,
+          394,
+          222
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          7,
+          105,
+          147,
+          222
+        ],
+        [
+          128,
+          43,
+          257,
+          221
+        ],
+        [
+          247,
+          7,
+          395,
+          220
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            4.176521999999999,
+            1.2,
+            0.25580766885065764
+          ],
+          "position": [
+            0.027405,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            1.5346799999999998,
+            1.566931280269818,
+            0.25580766885065764
+          ],
+          "position": [
+            -1.3592879999999998,
+            0.783465640134909,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            1.4140979999999999,
+            2.454143512020765,
+            0.25580766885065764
+          ],
+          "position": [
+            -0.093177,
+            1.2270717560103825,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            1.622376,
+            2.969299001424541,
+            0.25580766885065764
+          ],
+          "position": [
+            1.31544,
+            1.4846495007122704,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 61689,
+      "new_bytes": 115293,
+      "import_sha256": "b8c7c135e0895f7faf064c0fcdf43c008964131fbb638a503b1837119cd67d14",
+      "png_sha256": "81fb388f5321cd2641c622eff10b421295ff653bdd5a6fd6b26468ec4d4b0c6e"
+    },
+    "doorway": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_doorway.png",
+      "pixels": [
+        302,
+        410
+      ],
+      "pixel_size_meters": 0.011854,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 382.5,
+      "ground_margin_pixels": 27.5,
+      "foot_rects_pixels": [
+        [
+          7,
+          374,
+          295,
+          391
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          7,
+          7,
+          295,
+          391
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            3.413952,
+            1.2,
+            0.3135063541412566
+          ],
+          "position": [
+            0.0,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            3.413952,
+            5.810598901908184,
+            0.3135063541412566
+          ],
+          "position": [
+            0.0,
+            2.905299450954092,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 105077,
+      "new_bytes": 153746,
+      "import_sha256": "e84cb371cf0fe8b520a8d1cfe979c3268eaae6e12842603e93515c9c6643b482",
+      "png_sha256": "0ee4733fd1367ccdd279520e5477305c8a023ca50213b750ed2dfb59dbc4d3f8"
+    },
+    "fence": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_fence.png",
+      "pixels": [
+        380,
+        181
+      ],
+      "pixel_size_meters": 0.011188,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 169.64285714285714,
+      "ground_margin_pixels": 11.357142857142861,
+      "foot_rects_pixels": [
+        [
+          14,
+          166,
+          46,
+          173
+        ],
+        [
+          70,
+          166,
+          98,
+          173
+        ],
+        [
+          124,
+          166,
+          153,
+          173
+        ],
+        [
+          180,
+          166,
+          206,
+          173
+        ],
+        [
+          230,
+          166,
+          253,
+          174
+        ],
+        [
+          292,
+          166,
+          311,
+          174
+        ],
+        [
+          339,
+          166,
+          364,
+          173
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          10,
+          7,
+          369,
+          174
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            0.358016,
+            1.2,
+            0.12183806722440005
+          ],
+          "position": [
+            -1.7900800000000001,
+            0.6,
+            -0.0024864911678448283
+          ]
+        },
+        {
+          "size": [
+            0.313264,
+            1.2,
+            0.12183806722440005
+          ],
+          "position": [
+            -1.185928,
+            0.6,
+            -0.0024864911678448283
+          ]
+        },
+        {
+          "size": [
+            0.324452,
+            1.2,
+            0.12183806722440005
+          ],
+          "position": [
+            -0.576182,
+            0.6,
+            -0.0024864911678448283
+          ]
+        },
+        {
+          "size": [
+            0.290888,
+            1.2,
+            0.12183806722440005
+          ],
+          "position": [
+            0.033564,
+            0.6,
+            -0.0024864911678448283
+          ]
+        },
+        {
+          "size": [
+            0.257324,
+            1.2,
+            0.13924350539931435
+          ],
+          "position": [
+            0.576182,
+            0.6,
+            0.006216227919612318
+          ]
+        },
+        {
+          "size": [
+            0.212572,
+            1.2,
+            0.13924350539931435
+          ],
+          "position": [
+            1.247462,
+            0.6,
+            0.006216227919612318
+          ]
+        },
+        {
+          "size": [
+            0.2797,
+            1.2,
+            0.12183806722440005
+          ],
+          "position": [
+            1.806862,
+            0.6,
+            -0.0024864911678448283
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            4.016492,
+            2.3753821361924135,
+            0.13924350539931435
+          ],
+          "position": [
+            -0.005594,
+            1.1876910680962067,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 44068,
+      "new_bytes": 74217,
+      "import_sha256": "8e85e36326f9d167483f021e77db3df2ac6e9aaa2e188bfe06cfef8a0f323ff3",
+      "png_sha256": "b06a13de353cc56a5b03479b8b4f7c5af4b77b9646af34c00a5357e3c310419b"
+    },
+    "fence_b": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_fence_b.png",
+      "pixels": [
+        380,
+        182
+      ],
+      "pixel_size_meters": 0.011126,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 158.07142857142858,
+      "ground_margin_pixels": 23.928571428571416,
+      "foot_rects_pixels": [
+        [
+          7,
+          153,
+          40,
+          163
+        ],
+        [
+          65,
+          153,
+          88,
+          163
+        ],
+        [
+          117,
+          153,
+          147,
+          163
+        ],
+        [
+          179,
+          153,
+          204,
+          163
+        ],
+        [
+          235,
+          153,
+          253,
+          164
+        ],
+        [
+          291,
+          153,
+          312,
+          163
+        ],
+        [
+          344,
+          153,
+          368,
+          163
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          7,
+          7,
+          374,
+          164
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            0.36715800000000004,
+            1.2,
+            0.1730898329764895
+          ],
+          "position": [
+            -1.852479,
+            0.6,
+            -0.0012363559498322788
+          ]
+        },
+        {
+          "size": [
+            0.255898,
+            1.2,
+            0.1730898329764895
+          ],
+          "position": [
+            -1.262801,
+            0.6,
+            -0.0012363559498322788
+          ]
+        },
+        {
+          "size": [
+            0.33378,
+            1.2,
+            0.1730898329764895
+          ],
+          "position": [
+            -0.645308,
+            0.6,
+            -0.0012363559498322788
+          ]
+        },
+        {
+          "size": [
+            0.27815,
+            1.2,
+            0.1730898329764895
+          ],
+          "position": [
+            0.016689000000000002,
+            0.6,
+            -0.0012363559498322788
+          ]
+        },
+        {
+          "size": [
+            0.200268,
+            1.2,
+            0.19039881627413846
+          ],
+          "position": [
+            0.600804,
+            0.6,
+            0.007418135698992197
+          ]
+        },
+        {
+          "size": [
+            0.23364600000000002,
+            1.2,
+            0.1730898329764895
+          ],
+          "position": [
+            1.2405490000000001,
+            0.6,
+            -0.0012363559498322788
+          ]
+        },
+        {
+          "size": [
+            0.26702400000000004,
+            1.2,
+            0.1730898329764895
+          ],
+          "position": [
+            1.846916,
+            0.6,
+            -0.0012363559498322788
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            4.083242,
+            2.1941556124892587,
+            0.19039881627413846
+          ],
+          "position": [
+            0.005563,
+            1.0970778062446294,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 41984,
+      "new_bytes": 75976,
+      "import_sha256": "982511645b0ed2a707429d46aada626f5ce74f97a14204084b937d3a870e351b",
+      "png_sha256": "b6762b580ebee911370e6e423d9fc05a637e74771fd346b61b5df8fdf53f19bc"
+    },
+    "herb_bed": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_herb_bed.png",
+      "pixels": [
+        380,
+        229
+      ],
+      "pixel_size_meters": 0.010022,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 204.5,
+      "ground_margin_pixels": 24.5,
+      "foot_rects_pixels": [
+        [
+          8,
+          197,
+          373,
+          212
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          7,
+          7,
+          373,
+          212
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            3.6580299999999997,
+            1.2,
+            0.2338719628919258
+          ],
+          "position": [
+            0.005011,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            3.668052,
+            2.583851391103399,
+            0.2338719628919258
+          ],
+          "position": [
+            0.0,
+            1.2919256955516996,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 104862,
+      "new_bytes": 117031,
+      "import_sha256": "df4f78038d32cf5bcd5472b03da1c78faf7fdf156cc017495057ea8a18db100b",
+      "png_sha256": "ac70e1929851b48ce59fc9f9a4f353e1fe3aa7d85acc6fe8d7f08c8e72b23152"
+    },
+    "herb_bed_b": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_herb_bed_b.png",
+      "pixels": [
+        392,
+        226
+      ],
+      "pixel_size_meters": 0.010155,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 188.0,
+      "ground_margin_pixels": 38.0,
+      "foot_rects_pixels": [
+        [
+          7,
+          181,
+          385,
+          195
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          7,
+          7,
+          385,
+          195
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            3.8385900000000004,
+            1.2,
+            0.22117725646474484
+          ],
+          "position": [
+            0.0,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            3.8385900000000004,
+            2.3994103951936414,
+            0.22117725646474484
+          ],
+          "position": [
+            0.0,
+            1.1997051975968207,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 101488,
+      "new_bytes": 106809,
+      "import_sha256": "bd7b359493790f4c600554e388289f5e07272fa7f64f8d7f5a66ebe542dfb58f",
+      "png_sha256": "69bfb9c6ae2995db01ea35f9c83d3a8498a13020b76b942f43eba4b32d88b14b"
+    },
+    "lamp_post": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_lamp_post.png",
+      "pixels": [
+        174,
+        341
+      ],
+      "pixel_size_meters": 0.012669,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 328.5,
+      "ground_margin_pixels": 12.5,
+      "foot_rects_pixels": [
+        [
+          39,
+          323,
+          70,
+          334
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          31,
+          7,
+          73,
+          334
+        ],
+        [
+          61,
+          9,
+          137,
+          60
+        ],
+        [
+          104,
+          69,
+          143,
+          116
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            0.392739,
+            1.2,
+            0.21680411678744022
+          ],
+          "position": [
+            -0.4117425,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            0.532098,
+            5.31703289095903,
+            0.21680411678744022
+          ],
+          "position": [
+            -0.443415,
+            2.658516445479515,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.962844,
+            0.8434484523760828,
+            0.21680411678744022
+          ],
+          "position": [
+            0.152028,
+            4.862232254873888,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.494091,
+            0.7772956325818803,
+            0.21680411678744022
+          ],
+          "position": [
+            0.4624185,
+            3.9030163678579504,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 17202,
+      "new_bytes": 34715,
+      "import_sha256": "6dce68e3a0c7cb9bd4e3795d698768f46fd5941ab6d08a488547b9eb22062179",
+      "png_sha256": "687ccee5cd858e9c6f6e0583931d7fc418352d96815c72484292e9c67c7aa758"
+    },
+    "laundry": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_laundry.png",
+      "pixels": [
+        430,
+        297
+      ],
+      "pixel_size_meters": 0.010909,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 269.75,
+      "ground_margin_pixels": 27.25,
+      "foot_rects_pixels": [
+        [
+          7,
+          263,
+          68,
+          277
+        ],
+        [
+          362,
+          263,
+          423,
+          276
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          7,
+          7,
+          68,
+          277
+        ],
+        [
+          358,
+          15,
+          423,
+          276
+        ],
+        [
+          61,
+          67,
+          128,
+          156
+        ],
+        [
+          126,
+          80,
+          190,
+          195
+        ],
+        [
+          193,
+          90,
+          254,
+          156
+        ],
+        [
+          256,
+          80,
+          330,
+          179
+        ],
+        [
+          336,
+          51,
+          375,
+          108
+        ],
+        [
+          135,
+          226,
+          281,
+          277
+        ]
+      ],
+      "movement_boxes_meters": [],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            0.6654490000000001,
+            3.741740803352861,
+            0.23759947718108337
+          ],
+          "position": [
+            -1.9363475,
+            1.8708704016764306,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.709085,
+            3.6278152983982546,
+            0.23759947718108337
+          ],
+          "position": [
+            1.9145295,
+            1.8139076491991273,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.730903,
+            1.2674212426199987,
+            0.23759947718108337
+          ],
+          "position": [
+            -1.3145345,
+            2.2535888948833125,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.698176,
+            1.6376791337224703,
+            0.23759947718108337
+          ],
+          "position": [
+            -0.6218130000000001,
+            1.8833310037808408,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.6654490000000001,
+            0.9398854158755048,
+            0.23759947718108337
+          ],
+          "position": [
+            0.0927265,
+            2.0898209815110653,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.807266,
+            1.409828123813257,
+            0.23759947718108337
+          ],
+          "position": [
+            0.850902,
+            1.9972565087354475,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.425451,
+            0.8117192228015724,
+            0.23759947718108337
+          ],
+          "position": [
+            1.5327145,
+            2.7092909147017386,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            1.592714,
+            0.623030105220505,
+            0.23759947718108337
+          ],
+          "position": [
+            -0.076363,
+            0.3115150526102525,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 64251,
+      "new_bytes": 112852,
+      "import_sha256": "553de503c1095f8d455daad58f6e07c7215339167f1222f61a314aef2456b493",
+      "png_sha256": "c6abc6839ec7e985b9ffdc4c777d3bbbfa835ff1ce8330041ae12bbb759afa9b"
+    },
+    "luggage": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_luggage.png",
+      "pixels": [
+        400,
+        204
+      ],
+      "pixel_size_meters": 0.008603,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 189.0,
+      "ground_margin_pixels": 15.0,
+      "foot_rects_pixels": [
+        [
+          20,
+          181,
+          379,
+          197
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          19,
+          7,
+          239,
+          184
+        ],
+        [
+          220,
+          70,
+          307,
+          192
+        ],
+        [
+          299,
+          124,
+          380,
+          197
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            3.0884769999999997,
+            1.2,
+            0.21414227331968205
+          ],
+          "position": [
+            -0.0043015,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            1.8926599999999998,
+            1.9877841470922297,
+            0.21414227331968205
+          ],
+          "position": [
+            -0.6108129999999999,
+            1.0500441680967427,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.7484609999999999,
+            1.3364198503049454,
+            0.21414227331968205
+          ],
+          "position": [
+            0.5462905,
+            0.6682099251524727,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.696843,
+            0.7299772291581634,
+            0.21414227331968205
+          ],
+          "position": [
+            1.2001184999999999,
+            0.3649886145790817,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 61257,
+      "new_bytes": 96238,
+      "import_sha256": "12ed64c9fc29feff38f0adfe4cf3986119d111482124bcd8ba6cbed6a83a9035",
+      "png_sha256": "fa8ca85a8f1cfec1d9b6f990af83493e79f17748c0548ddec2e5d864d96e2382"
+    },
+    "luggage_b": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_luggage_b.png",
+      "pixels": [
+        400,
+        204
+      ],
+      "pixel_size_meters": 0.008603,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 175.0,
+      "ground_margin_pixels": 29.0,
+      "foot_rects_pixels": [
+        [
+          7,
+          168,
+          391,
+          182
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          156,
+          7,
+          393,
+          182
+        ],
+        [
+          76,
+          55,
+          174,
+          182
+        ],
+        [
+          7,
+          144,
+          115,
+          181
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            3.303552,
+            1.2,
+            0.1873744891547218
+          ],
+          "position": [
+            -0.008603,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            2.0389109999999997,
+            1.8867103769010996,
+            0.1873744891547218
+          ],
+          "position": [
+            0.6409235,
+            0.9433551884505498,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.843094,
+            1.347650269215071,
+            0.1873744891547218
+          ],
+          "position": [
+            -0.6452249999999999,
+            0.6738251346075355,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.929124,
+            0.34814298621389334,
+            0.1873744891547218
+          ],
+          "position": [
+            -1.195817,
+            0.17407149310694667,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 60955,
+      "new_bytes": 97572,
+      "import_sha256": "3d3d368d77f7391d348a90054f27eeec26571eab7c86bc385059f1185d75d492",
+      "png_sha256": "5169f5fefffc32b099f70bc9112303c27ce7f56e819716ff9fcc612974caa593"
+    },
+    "root_wall": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_root_wall.png",
+      "pixels": [
+        380,
+        380
+      ],
+      "pixel_size_meters": 0.011368,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 365.5,
+      "ground_margin_pixels": 14.5,
+      "foot_rects_pixels": [
+        [
+          11,
+          358,
+          368,
+          373
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          14,
+          115,
+          368,
+          373
+        ],
+        [
+          40,
+          7,
+          130,
+          137
+        ],
+        [
+          153,
+          18,
+          216,
+          133
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            4.058376,
+            1.2,
+            0.26528202695623754
+          ],
+          "position": [
+            -0.005684,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            4.024272,
+            3.7173874513149006,
+            0.26528202695623754
+          ],
+          "position": [
+            0.011368,
+            1.8586937256574503,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            1.02312,
+            1.9291831084668143,
+            0.26528202695623754
+          ],
+          "position": [
+            -1.19364,
+            4.355501864115462,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.7161839999999999,
+            1.7065850574898747,
+            0.26528202695623754
+          ],
+          "position": [
+            -0.062524,
+            4.30356231888751,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 116182,
+      "new_bytes": 183608,
+      "import_sha256": "cac20b651cd90eb9321e23c2c42a3a97a44e2ad2770e5c3d8e5a2b2f843dc8ae",
+      "png_sha256": "745bbbbe30d4c771f789ef6eed9fab184bcfcaba8077dc51d55ef48bf41dab58"
+    },
+    "root_wall_b": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_root_wall_b.png",
+      "pixels": [
+        302,
+        380
+      ],
+      "pixel_size_meters": 0.011368,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 361.0,
+      "ground_margin_pixels": 19.0,
+      "foot_rects_pixels": [
+        [
+          7,
+          353,
+          295,
+          369
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          7,
+          104,
+          295,
+          369
+        ],
+        [
+          50,
+          15,
+          110,
+          129
+        ],
+        [
+          184,
+          7,
+          267,
+          130
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            3.273984,
+            1.2,
+            0.2829674954199867
+          ],
+          "position": [
+            0.0,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            3.273984,
+            3.8138466067382413,
+            0.2829674954199867
+          ],
+          "position": [
+            0.0,
+            1.9069233033691206,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.68208,
+            1.6917451874247451,
+            0.2829674954199867
+          ],
+          "position": [
+            -0.807128,
+            4.28872244882238,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.9435439999999999,
+            1.8253040180109092,
+            0.2829674954199867
+          ],
+          "position": [
+            0.846916,
+            4.340661994050333,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 106980,
+      "new_bytes": 140994,
+      "import_sha256": "1f6693b0f00545f534455f19b194de10fb470e7de6909c3c607e426b10b5c573",
+      "png_sha256": "4876bd63e8a872e7d1b8cf8944673d31822ff84afd78df15613a5c51e72b2f62"
+    },
+    "rubble": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_rubble.png",
+      "pixels": [
+        222,
+        95
+      ],
+      "pixel_size_meters": 0.008526,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 52.0,
+      "ground_margin_pixels": 43.0,
+      "foot_rects_pixels": [
+        [
+          8,
+          47,
+          216,
+          57
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          7,
+          6,
+          216,
+          57
+        ]
+      ],
+      "movement_boxes_meters": [],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            1.7819340000000001,
+            0.5119755172469623,
+            0.1326410134781188
+          ],
+          "position": [
+            0.004263,
+            0.25598775862348117,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 12076,
+      "new_bytes": 18898,
+      "import_sha256": "4c1a581a6dc05c81ed5f00209aa12e64dace51ab876c8a7cd35e8423a51edd80",
+      "png_sha256": "2b1fa628f9e588e6449fb9d0cf3a31415e2db83494d3b9b90787f5ed7015c545"
+    },
+    "sickbed": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_sickbed.png",
+      "pixels": [
+        382,
+        242
+      ],
+      "pixel_size_meters": 0.010599,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 224.75,
+      "ground_margin_pixels": 17.25,
+      "foot_rects_pixels": [
+        [
+          18,
+          221,
+          40,
+          229
+        ],
+        [
+          49,
+          221,
+          73,
+          229
+        ],
+        [
+          304,
+          221,
+          327,
+          228
+        ],
+        [
+          342,
+          221,
+          361,
+          228
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          17,
+          8,
+          42,
+          229
+        ],
+        [
+          340,
+          8,
+          368,
+          228
+        ],
+        [
+          7,
+          7,
+          375,
+          67
+        ],
+        [
+          43,
+          106,
+          342,
+          189
+        ],
+        [
+          116,
+          209,
+          192,
+          233
+        ],
+        [
+          213,
+          195,
+          260,
+          228
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            0.23317800000000002,
+            1.2,
+            0.1319129347271481
+          ],
+          "position": [
+            -1.717038,
+            0.6,
+            0.004122279210223378
+          ]
+        },
+        {
+          "size": [
+            0.25437600000000005,
+            1.2,
+            0.1319129347271481
+          ],
+          "position": [
+            -1.3778700000000002,
+            0.6,
+            0.004122279210223378
+          ]
+        },
+        {
+          "size": [
+            0.24377700000000002,
+            1.2,
+            0.11542381788625458
+          ],
+          "position": [
+            1.3195755,
+            0.6,
+            -0.004122279210223378
+          ]
+        },
+        {
+          "size": [
+            0.201381,
+            1.2,
+            0.11542381788625458
+          ],
+          "position": [
+            1.7011395,
+            0.6,
+            -0.004122279210223378
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            0.264975,
+            2.998955570575414,
+            0.1319129347271481
+          ],
+          "position": [
+            -1.7117385,
+            1.499477785287707,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.29677200000000004,
+            2.998955570575414,
+            0.1319129347271481
+          ],
+          "position": [
+            1.727637,
+            1.499477785287707,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            3.9004320000000003,
+            0.8301607115779692,
+            0.1319129347271481
+          ],
+          "position": [
+            0.0,
+            2.5977112266460622,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            3.1691010000000004,
+            1.1483889843495243,
+            0.1319129347271481
+          ],
+          "position": [
+            0.015898500000000003,
+            1.0688319161566355,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.805524,
+            0.21791718678921695,
+            0.1319129347271481
+          ],
+          "position": [
+            -0.39216300000000004,
+            0.10895859339460848,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.498153,
+            0.41162135282407647,
+            0.1319129347271481
+          ],
+          "position": [
+            0.48225450000000003,
+            0.20581067641203823,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 63571,
+      "new_bytes": 110891,
+      "import_sha256": "4ec2f59804d28be09bf7cef2891cd54b9a60cd405180cbc749784546a90119e6",
+      "png_sha256": "058ef4339aff6bb38bdd26b37ff4795857d4ddd256b298b2f160244ad3d0ca52"
+    },
+    "stele": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_stele.png",
+      "pixels": [
+        152,
+        328
+      ],
+      "pixel_size_meters": 0.010701,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 303.5,
+      "ground_margin_pixels": 24.5,
+      "foot_rects_pixels": [
+        [
+          6,
+          295,
+          145,
+          312
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          6,
+          6,
+          145,
+          312
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            1.487439,
+            1.2,
+            0.2830126114109657
+          ],
+          "position": [
+            -0.0053505,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            1.487439,
+            4.155826112435553,
+            0.2830126114109657
+          ],
+          "position": [
+            -0.0053505,
+            2.0779130562177763,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 57468,
+      "new_bytes": 60613,
+      "import_sha256": "bd6a40354d82a7a90e4cd41c1005484dff25d2f45bc9ba87d6535b4f0b467951",
+      "png_sha256": "c57030dea6ec407a0e1eb2592688a4d5aecb54936ecdfded9027dfdb8afb13c2"
+    },
+    "stele_b": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_stele_b.png",
+      "pixels": [
+        222,
+        328
+      ],
+      "pixel_size_meters": 0.010701,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 307.0,
+      "ground_margin_pixels": 21.0,
+      "foot_rects_pixels": [
+        [
+          7,
+          298,
+          215,
+          316
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          7,
+          7,
+          215,
+          316
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            2.2258080000000002,
+            1.2,
+            0.29966041208219896
+          ],
+          "position": [
+            0.0,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            2.2258080000000002,
+            4.190749020943414,
+            0.29966041208219896
+          ],
+          "position": [
+            0.0,
+            2.095374510471707,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 60974,
+      "new_bytes": 87430,
+      "import_sha256": "c616c0e4b1ee4f03cfa5357eccfdf83b00a1b04b5595bcf19c8a2993db877105",
+      "png_sha256": "de27b224a642757f9abe5458b04a6bee88b78911ab1032a3478b0ab7d66c77fb"
+    },
+    "stilt_house": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_stilt_house.png",
+      "pixels": [
+        440,
+        493
+      ],
+      "pixel_size_meters": 0.012049,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 477.0,
+      "ground_margin_pixels": 16.0,
+      "foot_rects_pixels": [
+        [
+          25,
+          469,
+          63,
+          485
+        ],
+        [
+          181,
+          469,
+          206,
+          485
+        ],
+        [
+          348,
+          469,
+          378,
+          485
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          24,
+          7,
+          419,
+          188
+        ],
+        [
+          27,
+          172,
+          413,
+          342
+        ],
+        [
+          24,
+          339,
+          63,
+          485
+        ],
+        [
+          181,
+          339,
+          214,
+          485
+        ],
+        [
+          348,
+          339,
+          383,
+          485
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            0.45786200000000005,
+            1.2,
+            0.2999186622374578
+          ],
+          "position": [
+            -2.1206240000000003,
+            0.6,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.301225,
+            1.2,
+            0.2999186622374578
+          ],
+          "position": [
+            -0.31929850000000004,
+            0.6,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.36147,
+            1.2,
+            0.2999186622374578
+          ],
+          "position": [
+            1.7230070000000002,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            4.759355,
+            2.8469222896787976,
+            0.2999186622374578
+          ],
+          "position": [
+            0.0180735,
+            5.969099496867975,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            4.650914,
+            2.6739049129579864,
+            0.2999186622374578
+          ],
+          "position": [
+            0.0,
+            3.4603475344162176,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.469911,
+            2.1705816352247185,
+            0.2999186622374578
+          ],
+          "position": [
+            -2.1266485,
+            1.0852908176123592,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.397617,
+            2.1705816352247185,
+            0.2999186622374578
+          ],
+          "position": [
+            -0.2711025,
+            1.0852908176123592,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.421715,
+            2.1705816352247185,
+            0.2999186622374578
+          ],
+          "position": [
+            1.7531295,
+            1.0852908176123592,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 139743,
+      "new_bytes": 218361,
+      "import_sha256": "b9ac05a3eb951e3a184b451ac64ee9228e666cb0608212260536a7a4fd4358d8",
+      "png_sha256": "473c89fa88d92e38eeae65c6b1572d7d71f4ab7c2d403bd9823402278a7e1586"
+    },
+    "stilt_house_b": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_stilt_house_b.png",
+      "pixels": [
+        440,
+        493
+      ],
+      "pixel_size_meters": 0.012049,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 476.6666666666667,
+      "ground_margin_pixels": 16.333333333333314,
+      "foot_rects_pixels": [
+        [
+          33,
+          469,
+          61,
+          484
+        ],
+        [
+          215,
+          469,
+          248,
+          485
+        ],
+        [
+          370,
+          469,
+          399,
+          484
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          16,
+          7,
+          423,
+          190
+        ],
+        [
+          38,
+          160,
+          414,
+          340
+        ],
+        [
+          26,
+          339,
+          61,
+          484
+        ],
+        [
+          215,
+          339,
+          248,
+          485
+        ],
+        [
+          367,
+          339,
+          399,
+          484
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            0.337372,
+            1.2,
+            0.2811737458476167
+          ],
+          "position": [
+            -2.084477,
+            0.6,
+            -0.0031241527316405405
+          ]
+        },
+        {
+          "size": [
+            0.397617,
+            1.2,
+            0.2999186622374578
+          ],
+          "position": [
+            0.1385635,
+            0.6,
+            0.006248305463280015
+          ]
+        },
+        {
+          "size": [
+            0.34942100000000004,
+            1.2,
+            0.2811737458476167
+          ],
+          "position": [
+            1.9820605,
+            0.6,
+            -0.0031241527316405405
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            4.903943,
+            2.8783799945371262,
+            0.2999186622374578
+          ],
+          "position": [
+            -0.0060245,
+            5.94812769362909,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            4.530424,
+            2.8311934372496323,
+            0.2999186622374578
+          ],
+          "position": [
+            0.072294,
+            3.5652065506106485,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.421715,
+            2.165338684414997,
+            0.2999186622374578
+          ],
+          "position": [
+            -2.1266485,
+            1.0826693422074984,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.397617,
+            2.165338684414997,
+            0.2999186622374578
+          ],
+          "position": [
+            0.1385635,
+            1.0826693422074984,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.385568,
+            2.165338684414997,
+            0.2999186622374578
+          ],
+          "position": [
+            1.9639870000000001,
+            1.0826693422074984,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 141099,
+      "new_bytes": 207420,
+      "import_sha256": "8d37c670333eae809e1b55e0868a23c91511b562eb0b76ab3e6cb0239772ccbf",
+      "png_sha256": "5914ab891a86a0bbf986878e5341d22c6c081767b19e036f5428705a3f04d90e"
+    },
+    "temple_arch": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_temple_arch.png",
+      "pixels": [
+        594,
+        608
+      ],
+      "pixel_size_meters": 0.012434,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 589.5,
+      "ground_margin_pixels": 18.5,
+      "foot_rects_pixels": [
+        [
+          7,
+          578,
+          187,
+          601
+        ],
+        [
+          409,
+          578,
+          585,
+          601
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          8,
+          244,
+          187,
+          601
+        ],
+        [
+          409,
+          293,
+          585,
+          601
+        ],
+        [
+          51,
+          145,
+          173,
+          250
+        ],
+        [
+          116,
+          65,
+          254,
+          157
+        ],
+        [
+          201,
+          7,
+          377,
+          92
+        ],
+        [
+          238,
+          514,
+          372,
+          600
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            2.2381200000000003,
+            1.2,
+            0.44490901145319456
+          ],
+          "position": [
+            -2.4868,
+            0.6,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            2.188384,
+            1.2,
+            0.44490901145319456
+          ],
+          "position": [
+            2.4868,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            2.225686,
+            5.607960528385134,
+            0.44490901145319456
+          ],
+          "position": [
+            -2.480583,
+            2.803980264192567,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            2.188384,
+            4.812620250842814,
+            0.44490901145319456
+          ],
+          "position": [
+            2.4868,
+            2.406310125421407,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            1.5169480000000002,
+            1.7043005947335423,
+            0.44490901145319456
+          ],
+          "position": [
+            -2.30029,
+            6.3627222203385605,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            1.7158920000000002,
+            1.4932919496712955,
+            0.44490901145319456
+          ],
+          "position": [
+            -1.392608,
+            7.766741281714289,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            2.188384,
+            1.3796719100223918,
+            0.44490901145319456
+          ],
+          "position": [
+            -0.099472,
+            8.764974487201078,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            1.666156,
+            1.2254732847845953,
+            0.44490901145319456
+          ],
+          "position": [
+            0.099472,
+            0.6127366423922976,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 174202,
+      "new_bytes": 275397,
+      "import_sha256": "c7aa081453b7f19db5b0c25180dc9153cbcf9909daa5bd2318edc8f30e9f7b79",
+      "png_sha256": "fd807a906177aeb9c56d18016014b9387de8eac38742d166f8ca1ac3d4522325"
+    },
+    "tent": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_tent.png",
+      "pixels": [
+        434,
+        232
+      ],
+      "pixel_size_meters": 0.010474,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 213.0,
+      "ground_margin_pixels": 19.0,
+      "foot_rects_pixels": [
+        [
+          7,
+          206,
+          427,
+          220
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          7,
+          7,
+          427,
+          220
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            4.3990800000000005,
+            1.2,
+            0.22812511907550342
+          ],
+          "position": [
+            0.0,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            4.3990800000000005,
+            2.8166042053840554,
+            0.22812511907550342
+          ],
+          "position": [
+            0.0,
+            1.4083021026920277,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 84991,
+      "new_bytes": 106284,
+      "import_sha256": "b626e0fcfd6d8d5506b012ee941d655bd313741bf102423717253e3283777592",
+      "png_sha256": "f149a5292410f13d2b168836cfc8c25da498a5816603fbc886cef520072f7676"
+    },
+    "tent_b": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_tent_b.png",
+      "pixels": [
+        434,
+        232
+      ],
+      "pixel_size_meters": 0.010474,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 215.0,
+      "ground_margin_pixels": 17.0,
+      "foot_rects_pixels": [
+        [
+          7,
+          208,
+          427,
+          222
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          7,
+          7,
+          427,
+          222
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            4.3990800000000005,
+            1.2,
+            0.22812511907550342
+          ],
+          "position": [
+            0.0,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            4.3990800000000005,
+            2.8439498772809877,
+            0.22812511907550342
+          ],
+          "position": [
+            0.0,
+            1.4219749386404938,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 86665,
+      "new_bytes": 109869,
+      "import_sha256": "db10df381138074dea9982bd28c2892cc30d672cd540c7519bbdce743059aab1",
+      "png_sha256": "b304442d70c7cd0a420a05f0f31a6d59961790853890076e7f86a91a594b945a"
+    },
+    "toys": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_toys.png",
+      "pixels": [
+        360,
+        236
+      ],
+      "pixel_size_meters": 0.007436,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 206.5,
+      "ground_margin_pixels": 29.5,
+      "foot_rects_pixels": [
+        [
+          27,
+          198,
+          207,
+          215
+        ],
+        [
+          231,
+          198,
+          352,
+          215
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          7,
+          7,
+          232,
+          215
+        ],
+        [
+          231,
+          137,
+          353,
+          215
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            1.33848,
+            1.2,
+            0.19666216040107845
+          ],
+          "position": [
+            -0.468468,
+            0.6,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.899756,
+            1.2,
+            0.19666216040107845
+          ],
+          "position": [
+            0.829114,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            1.6731,
+            1.9365482163932273,
+            0.19666216040107845
+          ],
+          "position": [
+            -0.449878,
+            0.9682741081966136,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.907192,
+            0.6746370979415003,
+            0.19666216040107845
+          ],
+          "position": [
+            0.832832,
+            0.33731854897075014,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 38246,
+      "new_bytes": 70017,
+      "import_sha256": "de999e88164d3fa120ad1b911033f2bcd82432415a2c4a287bed7c6359c7e178",
+      "png_sha256": "f3ed2d7e6333f2cc068fe7d122f03e997b0275287200b50645205b19b3b7e4fa"
+    },
+    "wall_a": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_wall_a.png",
+      "pixels": [
+        372,
+        289
+      ],
+      "pixel_size_meters": 0.012145,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 273.0,
+      "ground_margin_pixels": 16.0,
+      "foot_rects_pixels": [
+        [
+          16,
+          265,
+          358,
+          281
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          16,
+          12,
+          358,
+          281
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            4.1535899999999994,
+            1.2,
+            0.30230825403551537
+          ],
+          "position": [
+            0.012145,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            4.1535899999999994,
+            4.137938769053477,
+            0.30230825403551537
+          ],
+          "position": [
+            0.012145,
+            2.0689693845267385,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 95723,
+      "new_bytes": 145037,
+      "import_sha256": "d52a79391a42d032107ad5260ad454439205b0236b2469ddff6a2eed038bea17",
+      "png_sha256": "8784b3b8c9f5e2520a66ad669e12d5a6445083d95f6593139223d867e6d49f6b"
+    },
+    "wall_a_b": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_wall_a_b.png",
+      "pixels": [
+        384,
+        279
+      ],
+      "pixel_size_meters": 0.012581,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 264.0,
+      "ground_margin_pixels": 15.0,
+      "foot_rects_pixels": [
+        [
+          10,
+          256,
+          377,
+          272
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          10,
+          8,
+          377,
+          272
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            4.617227,
+            1.2,
+            0.3131609834516936
+          ],
+          "position": [
+            0.0188715,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            4.617227,
+            4.204372251414886,
+            0.3131609834516936
+          ],
+          "position": [
+            0.0188715,
+            2.102186125707443,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 91019,
+      "new_bytes": 132614,
+      "import_sha256": "080981e1fb5e9cf4d6635dfc008484c21f4d872219bdef5cef324585d81618d0",
+      "png_sha256": "a477fc747ad48f5e45238cdac8f6c8690ebd2116d86ed447912e6ece1dc28cf4"
+    },
+    "wall_b": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_wall_b.png",
+      "pixels": [
+        352,
+        334
+      ],
+      "pixel_size_meters": 0.012126,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 308.5,
+      "ground_margin_pixels": 25.5,
+      "foot_rects_pixels": [
+        [
+          15,
+          299,
+          339,
+          318
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          15,
+          7,
+          141,
+          317
+        ],
+        [
+          229,
+          14,
+          339,
+          318
+        ],
+        [
+          123,
+          12,
+          243,
+          133
+        ],
+        [
+          127,
+          184,
+          248,
+          317
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            3.928824,
+            1.2,
+            0.3584294353656779
+          ],
+          "position": [
+            0.012126,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            1.527876,
+            4.7725546903186284,
+            0.3584294353656779
+          ],
+          "position": [
+            -1.188348,
+            2.3862773451593142,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            1.33386,
+            4.661749108785526,
+            0.3584294353656779
+          ],
+          "position": [
+            1.3096079999999999,
+            2.330874554392763,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            1.45512,
+            1.9153536236436288,
+            0.3584294353656779
+          ],
+          "position": [
+            0.084882,
+            3.7357310345445978,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            1.467246,
+            1.9707564144101797,
+            0.3584294353656779
+          ],
+          "position": [
+            0.139449,
+            0.9853782072050898,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 92414,
+      "new_bytes": 153767,
+      "import_sha256": "88d58e3ffae5c3bdb7bf343fb20868ed79aa5d43651174541ea941a80171d4f0",
+      "png_sha256": "8db75d57f3537225ba8eff443e82d0815c1f329a58580acf58cd8acfdd74d8dc"
+    },
+    "wall_low": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_wall_low.png",
+      "pixels": [
+        278,
+        169
+      ],
+      "pixel_size_meters": 0.011982,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 146.5,
+      "ground_margin_pixels": 22.5,
+      "foot_rects_pixels": [
+        [
+          7,
+          139,
+          272,
+          154
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          7,
+          7,
+          272,
+          154
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            3.17523,
+            1.2,
+            0.27961024340162194
+          ],
+          "position": [
+            0.005991,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            3.17523,
+            2.181973924638721,
+            0.27961024340162194
+          ],
+          "position": [
+            0.005991,
+            1.0909869623193604,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 50116,
+      "new_bytes": 58223,
+      "import_sha256": "10f360f3976f693241c0ba9c6148cb881c1b48bdd8965e11c8d93c14b46dfb7b",
+      "png_sha256": "2a805474dc36d75858b2407d52302e9c0fec94f6438348df3b86e0075757d621"
+    },
+    "wall_low_b": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_wall_low_b.png",
+      "pixels": [
+        276,
+        170
+      ],
+      "pixel_size_meters": 0.011912,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 125.0,
+      "ground_margin_pixels": 45.0,
+      "foot_rects_pixels": [
+        [
+          6,
+          118,
+          270,
+          132
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          6,
+          6,
+          270,
+          132
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            3.144768,
+            1.2,
+            0.2594449511578573
+          ],
+          "position": [
+            0.0,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            3.144768,
+            1.8504513840326064,
+            0.2594449511578573
+          ],
+          "position": [
+            0.0,
+            0.9252256920163032,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 50729,
+      "new_bytes": 52582,
+      "import_sha256": "8edc924e6147b8464e3dca4688c72d89d03f0e8022c862cd5a4f79876030e4ba",
+      "png_sha256": "54cd5e1a63a06a194b70fc89fa3e49a6bf2888a02fce151833be70167769fe88"
+    },
+    "well": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_well.png",
+      "pixels": [
+        322,
+        400
+      ],
+      "pixel_size_meters": 0.009787,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 379.0,
+      "ground_margin_pixels": 21.0,
+      "foot_rects_pixels": [
+        [
+          45,
+          370,
+          276,
+          388
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          7,
+          7,
+          315,
+          125
+        ],
+        [
+          33,
+          102,
+          71,
+          278
+        ],
+        [
+          251,
+          104,
+          283,
+          278
+        ],
+        [
+          35,
+          250,
+          287,
+          388
+        ],
+        [
+          137,
+          207,
+          180,
+          262
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            2.260797,
+            1.2,
+            0.27406564368269143
+          ],
+          "position": [
+            -0.0048935,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            3.014396,
+            1.5075704946020116,
+            0.27406564368269143
+          ],
+          "position": [
+            0.0,
+            3.9988946170375383,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.371906,
+            2.248579720762322,
+            0.27406564368269143
+          ],
+          "position": [
+            -1.066783,
+            2.414667995591357,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.313184,
+            2.223027678480932,
+            0.27406564368269143
+          ],
+          "position": [
+            1.037422,
+            2.4018919744506624,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            2.466324,
+            1.6481067271496566,
+            0.27406564368269143
+          ],
+          "position": [
+            0.0,
+            0.8240533635748283,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.420841,
+            0.7026811627382255,
+            0.27406564368269143
+          ],
+          "position": [
+            -0.024467500000000003,
+            1.846135054830429,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 77460,
+      "new_bytes": 147076,
+      "import_sha256": "7b99182520ea49778832cfb0cadde40626d6362b686e60f6b751c4a08bd35fb1",
+      "png_sha256": "0f8f15894e977a0daf92db720816960d50b22f0a325d9ef4d224425fad73c446"
+    },
+    "workbench": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_workbench.png",
+      "pixels": [
+        382,
+        316
+      ],
+      "pixel_size_meters": 0.010253,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 290.0,
+      "ground_margin_pixels": 26.0,
+      "foot_rects_pixels": [
+        [
+          28,
+          283,
+          58,
+          297
+        ],
+        [
+          326,
+          283,
+          355,
+          297
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          16,
+          7,
+          366,
+          53
+        ],
+        [
+          16,
+          30,
+          39,
+          190
+        ],
+        [
+          342,
+          30,
+          366,
+          190
+        ],
+        [
+          7,
+          145,
+          375,
+          226
+        ],
+        [
+          28,
+          216,
+          58,
+          297
+        ],
+        [
+          326,
+          216,
+          355,
+          297
+        ],
+        [
+          66,
+          55,
+          310,
+          135
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            0.30759,
+            1.2,
+            0.2233117095551973
+          ],
+          "position": [
+            -1.517444,
+            0.6,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.297337,
+            1.2,
+            0.2233117095551973
+          ],
+          "position": [
+            1.5328235,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            3.58855,
+            0.6156796831260971,
+            0.2233117095551973
+          ],
+          "position": [
+            0.0,
+            3.479928643756202,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.235819,
+            2.1414945500038165,
+            0.2233117095551973
+          ],
+          "position": [
+            -1.6763655,
+            2.4091813687542936,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.246072,
+            2.1414945500038165,
+            0.2233117095551973
+          ],
+          "position": [
+            1.671239,
+            2.4091813687542936,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            3.773104,
+            1.084131615939432,
+            0.2233117095551973
+          ],
+          "position": [
+            0.0,
+            1.3986636279712428,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.30759,
+            0.9904412293767652,
+            0.2233117095551973
+          ],
+          "position": [
+            -1.517444,
+            0.4952206146883826,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.297337,
+            0.9904412293767652,
+            0.2233117095551973
+          ],
+          "position": [
+            1.5328235,
+            0.4952206146883826,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            2.501732,
+            1.0707472750019082,
+            0.2233117095551973
+          ],
+          "position": [
+            -0.030759,
+            2.6099464828171515,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 56670,
+      "new_bytes": 144454,
+      "import_sha256": "bfbe5f23b0f7da7c352b1b213c4cd2e79f79dd442a8e804d27390c7254c95a84",
+      "png_sha256": "0bbb6afd8a5d8ff4a63afb6b32afb66d0660065b1a65825250711a712b08aac7"
+    },
+    "workbench_b": {
+      "texture": "res://assets/sprites/biomes/misty_swamp/props/city/misty_city_workbench_b.png",
+      "pixels": [
+        382,
+        316
+      ],
+      "pixel_size_meters": 0.010253,
+      "alpha_threshold": 128,
+      "ground_row_pixels": 293.5,
+      "ground_margin_pixels": 22.5,
+      "foot_rects_pixels": [
+        [
+          33,
+          286,
+          59,
+          301
+        ],
+        [
+          326,
+          286,
+          348,
+          301
+        ]
+      ],
+      "hurt_rects_pixels": [
+        [
+          20,
+          7,
+          362,
+          53
+        ],
+        [
+          17,
+          30,
+          40,
+          190
+        ],
+        [
+          343,
+          30,
+          366,
+          190
+        ],
+        [
+          7,
+          145,
+          375,
+          226
+        ],
+        [
+          33,
+          216,
+          59,
+          301
+        ],
+        [
+          326,
+          216,
+          348,
+          301
+        ],
+        [
+          65,
+          52,
+          311,
+          137
+        ]
+      ],
+      "movement_boxes_meters": [
+        {
+          "size": [
+            0.266578,
+            1.2,
+            0.2392625459519971
+          ],
+          "position": [
+            -1.486685,
+            0.6,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.225566,
+            1.2,
+            0.2392625459519971
+          ],
+          "position": [
+            1.496938,
+            0.6,
+            0.0
+          ]
+        }
+      ],
+      "hurt_boxes_meters": [
+        {
+          "size": [
+            3.506526,
+            0.6156796831260976,
+            0.2392625459519971
+          ],
+          "position": [
+            0.0,
+            3.5267738370375357,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.235819,
+            2.1414945500038165,
+            0.2392625459519971
+          ],
+          "position": [
+            -1.6661124999999999,
+            2.456026562035627,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.235819,
+            2.1414945500038165,
+            0.2392625459519971
+          ],
+          "position": [
+            1.6763655,
+            2.456026562035627,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            3.773104,
+            1.084131615939432,
+            0.2392625459519971
+          ],
+          "position": [
+            0.0,
+            1.4455088212525762,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.266578,
+            1.0372864226580987,
+            0.2392625459519971
+          ],
+          "position": [
+            -1.486685,
+            0.5186432113290493,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            0.225566,
+            1.0372864226580987,
+            0.2392625459519971
+          ],
+          "position": [
+            1.496938,
+            0.5186432113290493,
+            0.0
+          ]
+        },
+        {
+          "size": [
+            2.522238,
+            1.1376689796895274,
+            0.2392625459519971
+          ],
+          "position": [
+            -0.030759,
+            2.663483846567247,
+            0.0
+          ]
+        }
+      ],
+      "old_bytes": 57791,
+      "new_bytes": 152250,
+      "import_sha256": "fde070b4dd7cb5290990a8077a8ca2291db8ae6dacdec7840bcd6c6ca40eb510",
+      "png_sha256": "1395eda41904bc599d5601bcb2271aab8aa0d3653c9e13c80deea65f0fbbe41a"
+    }
+  },
+  "depth_sorting": "Screen-parallel billboard depth (upright_depth=false), matching current Foxy Spine art; verified in front/back/side views."
+}

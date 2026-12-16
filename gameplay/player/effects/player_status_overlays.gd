@@ -47,7 +47,6 @@ static func resolve_poison_colors(damage: DamageContext, default_color: Color) -
 			&"EliteMushroom",
 			&"MushroomSporeCloud",
 			&"MushroomSporeStream",
-			&"MireSporePod",
 		]
 	):
 		return [Color(0.68, 0.24, 0.96, 1.0), Color(0.95, 0.58, 1.0, 1.0)]
