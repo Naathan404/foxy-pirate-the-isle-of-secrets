@@ -105,6 +105,7 @@ directories/dtl_directory={
 "greeting_work": "res://dialog/npcs/master_tortuga/greeting_work.dtl",
 "hub_welcome": "res://dialog/npcs/master_tortuga/hub_welcome.dtl",
 "intro": "res://dialog/bosses/blubberbeard/intro.dtl",
+"key_taken": "res://dialog/bosses/blubberbeard/key_taken.dtl",
 "madame_croak/farewell": "res://dialog/npcs/madame_croak/farewell.dtl",
 "madame_croak/first_meeting": "res://dialog/npcs/madame_croak/first_meeting.dtl",
 "madame_croak/hub_welcome": "res://dialog/npcs/madame_croak/hub_welcome.dtl",

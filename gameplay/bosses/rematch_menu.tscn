@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/bosses/rematch_menu.gd" id="script"]
+[ext_resource type="Theme" path="res://gameplay/inventory/menu/inventory_menu_theme.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Background.png" id="bg"]
+
+[node name="RematchMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 30
+script = ExtResource("script")
+
+[node name="Root" type="Control" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+
+[node name="Backdrop" type="TextureRect" parent="Root"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Center" type="CenterContainer" parent="Root"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Content" type="VBoxContainer" parent="Root/Center"]
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Root/Center/Content"]
+theme_type_variation = &"TitleLabel"
+text = "Summon his spirit"
+horizontal_alignment = 1
+
+[node name="Benefit" type="Label" parent="Root/Center/Content"]
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 22
+text = "Fight Captain Blubberbeard again. Materials are not refunded."
+horizontal_alignment = 1
+
+[node name="Heading" type="Label" parent="Root/Center/Content"]
+theme_type_variation = &"NameLabel"
+text = "Materials needed"
+horizontal_alignment = 1
+
+[node name="Costs" type="GridContainer" parent="Root/Center/Content"]
+unique_name_in_owner = true
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 48
+theme_override_constants/v_separation = 6
+columns = 2
+
+[node name="RewardsNote" type="Label" parent="Root/Center/Content"]
+unique_name_in_owner = true
+visible = false
+theme_type_variation = &"BodyLabel"
+theme_override_colors/font_color = Color(1, 0.72, 0.45, 1)
+theme_override_font_sizes/font_size = 20
+text = "Open the reward chest and take everything first."
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="Root/Center/Content"]
+alignment = 1
+theme_override_constants/separation = 32
+
+[node name="Back" type="Button" parent="Root/Center/Content/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 48)
+text = "Back"
+
+[node name="Fight" type="Button" parent="Root/Center/Content/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 48)
+theme_type_variation = &"ActionButton"
+text = "Fight"

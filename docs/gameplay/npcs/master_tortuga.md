@@ -52,6 +52,10 @@ bone. The authored impact is at the start of the clip and each native loop;
 talk clips, paused gameplay and offscreen impacts emit no wave. An active combat
 or reward shockwave takes priority. The Visual's Hammer Shockwave exports tune
 the effect (default 0.36 s, 80 px radius, 0.005 distortion).
+Each impact also plays one of three soft anvil taps with a random pitch
+(0.9–1.1). It is at full volume within 3 m of Foxy, fades out, and is silent from
+7 m; tune this with the Visual's Hammer Sound exports. The files come from
+`tools/audio/make_tortuga_anvil_sounds.py`.
 `SpineGroundDepth` keeps below-root details such as the dropped tongs above the
 foot plane in the depth buffer. It changes depth only, retaining artwork placement,
 scene occlusion, additive effects and the native Spine shadow pass.

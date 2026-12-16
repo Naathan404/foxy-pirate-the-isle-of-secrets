@@ -7,9 +7,8 @@ signal travel_requested(destination: BuildingDefinition)
 
 const TEXT := preload("res://ui/localization/game_text.gd")
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
+const COST_ROW := preload("res://ui/shared/cost_row.gd")
 const WORLD_MAP_SCENE := preload("res://ui/world_map/world_map.tscn")
-const COST_ICON_SIZE := Vector2(28, 28)
-const MISSING_COLOR := Color("#f59183")
 
 var _routes: Array[BuildingDefinition] = []
 var _building: BuildingDefinition
@@ -119,23 +118,7 @@ func show_travel_failure() -> void:
 
 
 func _add_cost(label: String, held: int, required: int, icon: Texture2D) -> void:
-	var row := HBoxContainer.new()
-	var image := TextureRect.new()
-	image.texture = icon
-	image.custom_minimum_size = COST_ICON_SIZE
-	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	var name_label := Label.new()
-	name_label.text = label
-	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var counts := Label.new()
-	counts.text = "%d / %d" % [held, required]
-	if held < required:
-		counts.modulate = MISSING_COLOR
-	row.add_child(image)
-	row.add_child(name_label)
-	row.add_child(counts)
-	_costs.add_child(row)
+	_costs.add_child(COST_ROW.create(label, held, required, icon))
 
 
 func _open_travel_map() -> void:

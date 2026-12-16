@@ -6,10 +6,31 @@
 [ext_resource type="Script" uid="uid://bvwquybgasata" path="res://world/objects/treasure_chest.gd" id="4_chest"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_4ttts"]
-size = Vector3(2, 2, 0.8)
+size = Vector3(2.5, 2, 1)
 
 [sub_resource type="BoxShape3D" id="ChestBody"]
-size = Vector3(1.5, 1.5, 0.6)
+size = Vector3(2.3, 1.5, 0.9)
+
+[sub_resource type="Gradient" id="ContactGradient"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(0.08, 0.04, 0.02, 0.6, 0.08, 0.04, 0.02, 0.4, 0.08, 0.04, 0.02, 0)
+
+[sub_resource type="GradientTexture2D" id="ContactTexture"]
+gradient = SubResource("ContactGradient")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="ContactMaterial"]
+transparency = 1
+shading_mode = 0
+albedo_texture = SubResource("ContactTexture")
+
+[sub_resource type="PlaneMesh" id="ContactMesh"]
+material = SubResource("ContactMaterial")
+size = Vector2(3, 1.4)
 
 [node name="TreasureChest" type="Node3D" unique_id=1708090331 node_paths=PackedStringArray("visual_root")]
 script = ExtResource("4_chest")
@@ -18,12 +39,18 @@ zoom_in_seconds = 0.15
 zoom_out_seconds = 0.4
 max_hp = 5.0
 sound_material = 2
+ground_shadow = true
 visual_root = NodePath("Visual/Sprite3D")
+
+[node name="ContactShadow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.15)
+cast_shadow = 0
+mesh = SubResource("ContactMesh")
 
 [node name="Visual" type="Node3D" parent="." unique_id=317130523]
 
 [node name="Sprite3D" type="Sprite3D" parent="Visual" unique_id=1447600848]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4944776, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.21, 0)
 pixel_size = 0.0025
 billboard = 1
 shaded = true

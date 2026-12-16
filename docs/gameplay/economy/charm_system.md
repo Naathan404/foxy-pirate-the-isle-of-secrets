@@ -64,7 +64,7 @@ Nguồn dữ liệu cân bằng duy nhất là các `.tres` trong
   `gameplay/charms/charm_data/kraken_march.tres`.
 - Nhận từ **rương thưởng boss** sau khi hạ Blubberbeard ở `room_08`: là một mục `item_drops`
   tỉ lệ 100% trong `gameplay/bosses/blubberbeard/reward_chest.tscn`, rơi khi mở rương
-  cùng Chìa khóa Thủy Triều, nhật ký và vàng.
+  cùng đá nguyền, nhật ký và vàng.
   Nhặt để chạy màn hấp thụ Charm hiện có; không chiếm ô túi đồ. Nếu chưa nhặt, rương đã
   mở bày lại Charm mỗi lần vào phòng cho tới khi sở hữu, kể cả save đã mở rương trước
   bản cập nhật.

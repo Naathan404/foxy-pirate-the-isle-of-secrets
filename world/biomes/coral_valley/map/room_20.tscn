@@ -341,7 +341,7 @@ mesh = SubResource("RoomDarknessQuad")
 
 [node name="TreasureChest" parent="." index="9" unique_id=817511044 instance=ExtResource("treasure_chest")]
 editor_description = "Secret reward of the hidden reef."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -0.22071037, -1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.252, -1)
 gold_min = 20
 gold_max = 25
 item_drops = Array[ExtResource("healing_drop_type")]([SubResource("Drop_small_healing"), SubResource("Drop_large_healing")])
