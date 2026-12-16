@@ -6,8 +6,9 @@ extends BaseRoom
 ## boss is beaten, Foxy crosses the gap with the Tide Grapple he just won (posts on both sides).
 ## Losing the fight sends Foxy to his campfire, and the next visit finds the bridge whole again.
 ##
-## Once the boss is beaten the arena becomes a safe room: a campfire flares up at its centre, so
-## Foxy can rest, save and change Charms (the Tide Grapple is needed to leave).
+## Once the boss is beaten the arena becomes a safe room: the Tide Seal Pillar rises at its centre
+## with the Ancient Key, and a campfire flares up so Foxy can rest, save and change Charms (the
+## Tide Grapple is needed to leave).
 ##
 ## The grapple posts stop catching the hook while the fight is on, so the Tide Grapple cannot
 ## carry Foxy over the broken bridge before the boss is beaten.
@@ -22,8 +23,6 @@ const STORM_REVEAL_SOUND := preload("res://assets/audio/world/blubberbeard_storm
 const VICTORY_SOUND := preload("res://assets/audio/world/blubberbeard_victory.wav")
 const COLLAPSE_SHAKE := 8.5
 const COLLAPSE_SHAKE_SECONDS := 0.3
-const CAMPFIRE_FLARE_SECONDS := 0.8
-const CAMPFIRE_FLARE_SHAKE := 4.0
 const FURY_STATES: Array[BlubberbeardBoss.State] = [
 	BlubberbeardBoss.State.WINDUP,
 	BlubberbeardBoss.State.SKYDIVE_LEAP,
@@ -35,8 +34,8 @@ const FURY_STATES: Array[BlubberbeardBoss.State] = [
 @export var encounter: BossEncounter
 @export var intro: BlubberbeardIntroCutscene
 
-## Hidden until the boss is beaten; then the arena is a safe room with this campfire.
-@export var victory_campfire: Node3D
+## Raises the pillar and the camp once the boss is beaten.
+@export var reveal: TideSealReveal
 
 @export_group("Bridge")
 ## Each span pivots at its outer end; the inner ends drop into the water.
@@ -76,7 +75,11 @@ func _ready() -> void:
 	super()
 	if Engine.is_editor_hint():
 		return
-	_set_campfire_lit(defeated)
+	if reveal != null:
+		reveal.set_present(defeated)
+		reveal.pillar.rematch_requested.connect(_on_rematch_requested)
+		if encounter != null:
+			reveal.pillar.rewards_pending = encounter.has_unclaimed_rewards
 	if defeated:
 		_break_bridge(false)
 		return
@@ -89,6 +92,11 @@ func _ready() -> void:
 		boss.phase_changed.connect(_on_boss_phase_changed)
 		boss.fight_finished.connect(_on_fight_finished)
 		boss.reward_spawned.connect(_on_boss_reward_spawned)
+	# A rematch opens with the way back already gone.
+	if encounter != null and encounter.is_rematch:
+		_sealed = true
+		_set_grapple_posts_enabled(false)
+		_break_bridge(false)
 
 
 func _physics_process(delta: float) -> void:
@@ -127,8 +135,9 @@ func _target_palette() -> SeaPalette:
 	return phase_two_palette if boss.phase_index >= 1 else calm_palette
 
 
+## False during a rematch: the arena is a fight again, not a camp.
 func _is_boss_defeated() -> bool:
-	if encounter == null or encounter.encounter_id.is_empty():
+	if encounter == null or encounter.encounter_id.is_empty() or encounter.is_rematch:
 		return false
 	var state: Dictionary = get_node("/root/GameManager").boss_encounters.get(
 		encounter.encounter_id, {}
@@ -138,6 +147,43 @@ func _is_boss_defeated() -> bool:
 
 func _on_player_entered_arena(_player: Player) -> void:
 	seal_arena()
+
+
+# The camp leaves, the materials are spent and the room is built again around the captain.
+func _on_rematch_requested(player: Player) -> void:
+	var session := get_node("/root/GameManager")
+	if encounter == null or encounter.has_unclaimed_rewards():
+		return
+	if session.is_room_travel_held():
+		session.room_travel_held.emit()
+		return
+	await reveal.vanish(player)
+	if not is_instance_valid(player) or player.dead or not _spend_rematch_cost(player):
+		reveal.restore(player)
+		return
+	var started: bool = session.begin_boss_rematch(
+		encounter.encounter_id,
+		scene_file_path,
+		reveal.pillar.get_arrival_id(),
+		reveal.get_rest_location()
+	)
+	if not started:
+		push_error("BlubberbeardArenaRoom: the rematch could not start.")
+		reveal.restore(player)
+
+
+## Takes the whole price or nothing.
+func _spend_rematch_cost(player: Player) -> bool:
+	var inventory := player.get_node_or_null("Inventory") as Inventory
+	var cost := reveal.pillar.rematch_cost
+	if inventory == null:
+		return false
+	for item: BaseItem in cost:
+		if not inventory.has_item(item.item_id, cost[item]):
+			return false
+	for item: BaseItem in cost:
+		inventory.remove_item(item.item_id, cost[item])
+	return true
 
 
 func _on_fight_started() -> void:
@@ -172,29 +218,14 @@ func _on_boss_reward_spawned(_chest: Node3D) -> void:
 	var audio := get_node("/root/AudioManager")
 	audio.play_sfx(VICTORY_SOUND, -7.0)
 	audio.set_boss_music(self, audio.BOSS_MUSIC.EXPLORATION)
+	var player := get_tree().get_first_node_in_group("player") as Player
+	if reveal != null and player != null:
+		reveal.play(player)
 
 
 func _become_safe() -> void:
 	safe_room = true
 	_grant_safe_room()
-	_set_campfire_lit(true)
-	if victory_campfire == null:
-		return
-	var rest_scale := victory_campfire.scale
-	victory_campfire.scale = rest_scale * 0.1
-	var flare := create_tween().tween_property(
-		victory_campfire, "scale", rest_scale, CAMPFIRE_FLARE_SECONDS
-	)
-	flare.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	get_node("/root/ScreenShakeController").request(CAMPFIRE_FLARE_SHAKE, CAMPFIRE_FLARE_SECONDS)
-
-
-func _set_campfire_lit(lit: bool) -> void:
-	if victory_campfire == null:
-		return
-	victory_campfire.visible = lit
-	# Disabled nodes leave the physics space, so the hidden fire blocks and offers nothing.
-	victory_campfire.process_mode = Node.PROCESS_MODE_INHERIT if lit else Node.PROCESS_MODE_DISABLED
 
 
 # Disabled nodes leave the physics space: the post stays in view but the hook passes through.

@@ -3,7 +3,8 @@ extends SceneTree
 const BOSS_SCENE := preload("res://gameplay/bosses/blubberbeard/blubberbeard.tscn")
 const HAZARD_SCRIPT := preload("res://gameplay/bosses/blubberbeard/boss_hazard.gd")
 const REWARD_TIMEOUT_SECONDS := 5.0
-const EXPECTED_REWARD_COUNT := 4
+## Cursed stones, Kraken March and the journal; gold is pooled and the key is on the pillar.
+const EXPECTED_PICKUP_COUNT := 3
 var failures: Array[String] = []
 
 
@@ -180,7 +181,8 @@ func _run() -> void:
 		_check(
 			(
 				chest.global_position.is_equal_approx(death_position)
-				and chest.rewards.size() == EXPECTED_REWARD_COUNT
+				and chest.item_drops.size() == 1
+				and chest.reward_notes.size() == 1
 			),
 			"Chest position or rewards are incorrect"
 		)
@@ -192,7 +194,7 @@ func _run() -> void:
 		for child in arena.get_children():
 			if child is ItemPickup:
 				count += 1
-		_check(count == EXPECTED_REWARD_COUNT, "Opening the chest did not spawn all reward pickups")
+		_check(count == EXPECTED_PICKUP_COUNT, "Opening the chest did not spawn all reward pickups")
 	root.get_node("AudioManager").stop_all_sfx()
 	arena.queue_free()
 	await process_frame

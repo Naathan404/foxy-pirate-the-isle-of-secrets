@@ -414,7 +414,7 @@ ground_shadow = true
 
 [node name="TreasureChest" parent="." index="8" unique_id=789321807 instance=ExtResource("treasure_chest")]
 editor_description = "Hidden cove reward: Harpoon Blueprint and 20-30 gold. Breaking the chest starts the skeleton raid."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, -0.1936377, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0.252, 0)
 gold_min = 20
 gold_max = 30
 item_drops = Array[ExtResource("item_drop")]([SubResource("HarpoonDrop")])

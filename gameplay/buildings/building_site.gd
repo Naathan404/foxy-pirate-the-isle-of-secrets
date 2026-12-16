@@ -10,6 +10,7 @@ const WAYSTONES := [
 	preload("res://data/buildings/coral_crossroads_waystone.tres"),
 	preload("res://data/buildings/coral_last_camp_waystone.tres"),
 	preload("res://data/buildings/coral_redoubt_waystone.tres"),
+	preload("res://data/buildings/coral_blubberbeard_waystone.tres"),
 	preload("res://data/buildings/swamp_waystone.tres"),
 ]
 const ART_SHADER: Shader = preload("res://world/effects/camera_facing_art.gdshader")

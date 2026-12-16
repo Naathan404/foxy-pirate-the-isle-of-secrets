@@ -388,7 +388,7 @@ route_autoplay = true
 
 [node name="TreasureChest" parent="." index="9" unique_id=677314662 instance=ExtResource("reward_chest")]
 editor_description = "Center of the right Quiz island."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.96115, -0.17407322, 0.5861097)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.96115, 0.252, 0.5861097)
 
 [node name="ChestBarrels" type="Node3D" parent="." index="10" unique_id=1689438056]
 editor_description = "Two Elite Barrels to the right of the chest at local X/Z (3.5, -5) and (3.5, 5)."

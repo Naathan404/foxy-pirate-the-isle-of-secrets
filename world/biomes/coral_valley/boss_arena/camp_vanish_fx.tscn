@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Light"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+cull_mode = 2
+albedo_color = Color(0.45, 0.95, 1, 0.35)
+
+[sub_resource type="CylinderMesh" id="Column"]
+material = SubResource("Light")
+top_radius = 0.9
+bottom_radius = 1.2
+height = 9.0
+radial_segments = 16
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="StandardMaterial3D" id="Soot"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="SphereMesh" id="Puff"]
+material = SubResource("Soot")
+radius = 0.28
+height = 0.56
+radial_segments = 8
+rings = 4
+
+[sub_resource type="Gradient" id="Fade"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.62, 0.64, 0.66, 0.75, 0.4, 0.42, 0.46, 0)
+
+[node name="CampVanishFx" type="Node3D"]
+
+[node name="Beam" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0)
+cast_shadow = 0
+mesh = SubResource("Column")
+
+[node name="Smoke" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+emitting = false
+amount = 24
+lifetime = 1.6
+one_shot = true
+explosiveness = 0.35
+mesh = SubResource("Puff")
+emission_shape = 1
+emission_sphere_radius = 0.45
+direction = Vector3(0, 1, 0)
+spread = 20.0
+gravity = Vector3(0, 0.6, 0)
+initial_velocity_min = 0.5
+initial_velocity_max = 1.4
+scale_amount_min = 0.6
+scale_amount_max = 1.5
+color_ramp = SubResource("Fade")

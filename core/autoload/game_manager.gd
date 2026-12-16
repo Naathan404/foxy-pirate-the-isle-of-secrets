@@ -81,6 +81,8 @@ var last_world_map_biome_id: StringName = &""
 var state: State = State.PLAYING
 ## Encounter state survives scene changes for the current game session.
 var boss_encounters: Dictionary[StringName, Dictionary] = {}
+## Set by a rematch request: the next visit of that arena builds the fight again. Never saved.
+var rematch_encounter_id: StringName = &""
 ## Story progress for this session, e.g. which biomes are open. In memory only, like Gold.
 var story_flags: Dictionary[StringName, bool] = {}
 # Debug-only progression flag. Each map owns a fresh Player scene, so keep the
@@ -444,6 +446,7 @@ func reset_session() -> void:
 	if story_quests != null:
 		story_quests.reset()
 	boss_encounters.clear()
+	rematch_encounter_id = &""
 	debug_all_charms_granted = false
 
 
@@ -476,6 +479,27 @@ func change_scene(scene_path: String, destination_trigger_id: StringName = &"") 
 		room_travel_held.emit()
 		return false
 	_request_scene_transition(scene_path, false, destination_trigger_id)
+	return true
+
+
+## Reloads the arena for a rematch and places Foxy at `trigger_id`. A lost rematch brings her
+## back to `rest_location`. Returns whether the transition was accepted.
+func begin_boss_rematch(
+	encounter_id: StringName, scene_path: String, trigger_id: StringName, rest_location: Dictionary
+) -> bool:
+	if not change_scene(scene_path, trigger_id):
+		return false
+	# The transition is deferred, so both are in place before the arena is built.
+	rematch_encounter_id = encounter_id
+	room_states.rest_location = rest_location.duplicate()
+	return true
+
+
+## True once, for the arena that was asked to fight again.
+func take_boss_rematch(encounter_id: StringName) -> bool:
+	if encounter_id.is_empty() or rematch_encounter_id != encounter_id:
+		return false
+	rematch_encounter_id = &""
 	return true
 
 
@@ -723,6 +747,7 @@ func _transition_scene(
 			push_warning("GameManager: không thể tải save: %s" % error_string(error))
 		saved_game_loaded.emit(error)
 	elif error != OK:
+		rematch_encounter_id = &""
 		if waystone:
 			push_warning(
 				(

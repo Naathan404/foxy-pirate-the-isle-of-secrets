@@ -766,6 +766,8 @@ messages = {
 [&"", &"PICO_CORAL_PILLAR_TITLE"]: [&"Đặt Ngọc Thủy Triều"],
 [&"", &"Text/dialogue_npcs_silas_rumors_rumor_price_03/text"]: [&"Haha! Cậu tưởng tôi mò mẫm giữa đám quái vật ngoài kia mà chẳng tốn công sức gì à?"],
 [&"", &"Text/dialogue_npcs_silas_rumors_rumor_price_02/text"]: [&"Chậc! Biết ngay mà!"],
-[&"", &"Text/dialogue_npcs_silas_rumors_rumor_price_01/text"]: [&"Tin vừa rồi tôi cho không, coi như quà làm quen! Muốn biết thêm thì xem giá trên quầy nhé!"]
+[&"", &"Text/dialogue_npcs_silas_rumors_rumor_price_01/text"]: [&"Tin vừa rồi tôi cho không, coi như quà làm quen! Muốn biết thêm thì xem giá trên quầy nhé!"],
+[&"", &"Text/dialogue_bosses_blubberbeard_key_taken_01/text"]: [&"Có chìa rồi! Còn ba cái nữa thôi!"],
+[&"", &"Text/dialogue_bosses_blubberbeard_key_taken_02/text"]: [&"...Mình đâu có giống hắn. Đúng không?"]
 }
 locale = "vi"

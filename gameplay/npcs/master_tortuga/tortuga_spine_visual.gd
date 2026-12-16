@@ -5,8 +5,14 @@ extends NpcVisual
 signal clip_finished(clip: StringName)
 
 const SKELETON_PATH := "res://assets/spine/master_tortuga/tortuga_skeleton.tres"
-const HAMMER := preload("res://assets/audio/ui/forge_hammer.wav")
-const AMBIENT_HAMMER_DB := -17.0
+const HAMMER_TAPS: Array[AudioStream] = [
+	preload("res://assets/audio/world/tortuga_anvil_1.wav"),
+	preload("res://assets/audio/world/tortuga_anvil_2.wav"),
+	preload("res://assets/audio/world/tortuga_anvil_3.wav"),
+]
+const AMBIENT_HAMMER_DB := -16.0
+const HAMMER_PITCH_MIN := 0.9
+const HAMMER_PITCH_MAX := 1.1
 const FORGE_CLIP := &"forge"
 const OPEN_CLIP := &"put_down_talk"
 const TALK_CLIP := &"talk_idle"
@@ -19,6 +25,11 @@ const IMPACT_TINT := Color(1.0, 0.65, 0.25)
 
 @export_range(0.0001, 0.02, 0.0001) var spine_pixel_size: float = 0.004
 @export_range(0.0, 0.5, 0.01, "suffix:s") var mix_seconds: float = 0.12
+@export_group("Hammer Sound")
+## Distance to Foxy at which the hammer is still at full volume.
+@export_range(0.0, 20.0, 0.1, "suffix:m") var hammer_full_volume_radius := 3.0
+## The hammer is silent from this distance outwards.
+@export_range(0.1, 30.0, 0.1, "suffix:m") var hammer_hearing_radius := 7.0
 @export_group("Hammer Shockwave")
 @export var hammer_shockwave_enabled := true
 @export_range(0.1, 1.0, 0.01, "suffix:s") var impact_duration := 0.36
@@ -90,7 +101,7 @@ func play_clip(clip: StringName, loop: bool = false) -> bool:
 func _emit_forge_impact() -> void:
 	if _clip != FORGE_CLIP or not is_visible_in_tree() or get_tree().paused:
 		return
-	get_node("/root/AudioManager").play_sfx_3d(HAMMER, global_position, AMBIENT_HAMMER_DB)
+	_play_hammer_tap()
 	if not hammer_shockwave_enabled:
 		return
 	var controller := get_node("/root/ShockwaveController")
@@ -109,6 +120,24 @@ func _emit_forge_impact() -> void:
 		return
 	controller.request_screen(
 		screen_position, impact_duration, impact_strength, IMPACT_TINT, impact_radius_pixels
+	)
+
+
+func _play_hammer_tap() -> void:
+	# Measured from Foxy: the camera listener sits too far back for 3D falloff.
+	var player := get_tree().get_first_node_in_group(&"player") as Node3D
+	if player == null:
+		return
+	var distance := global_position.distance_to(player.global_position)
+	if distance >= hammer_hearing_radius:
+		return
+	var loudness := clampf(
+		inverse_lerp(hammer_hearing_radius, hammer_full_volume_radius, distance), 0.0, 1.0
+	)
+	get_node("/root/AudioManager").play_sfx(
+		HAMMER_TAPS.pick_random(),
+		AMBIENT_HAMMER_DB + linear_to_db(loudness),
+		randf_range(HAMMER_PITCH_MIN, HAMMER_PITCH_MAX)
 	)
 
 

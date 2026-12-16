@@ -16,6 +16,9 @@ const PEARL_ITEM := &"tide_pearl"
 const TORTUGA_MET := &"tortuga_cell_met"
 const TORTUGA_THANKED := &"tortuga_thanked"
 const BOSS_ID := &"captain_blubberbeard"
+## The captain's chest hands out this journal beside Kraken March; Pico waits for both.
+const BOSS_DIARY: MonsterNote = preload("res://data/notes/diary_tide.tres")
+const BOSS_CHARM_HEARD := &"pico_charm_kraken_heard"
 const TIDE_KEY := &"key_tide"
 const TORTUGA_EXIT_HEARD := &"pico_p08b_heard"
 const GATE_HEARD := &"pico_p09_heard"
@@ -169,12 +172,26 @@ func _physics_process(_delta: float) -> void:
 	if dialogic != null and dialogic.get("current_timeline") != null:
 		return
 	while not _pending.is_empty():
+		if _waits_for_boss_rewards(_pending.front()):
+			return
 		var cue: Dictionary = _pending.pop_front()
 		if cue.room == room and not _session.has_story_flag(cue.flag):
 			_play(room, player, cue.flag, cue.lines, cue.travel_hold, cue.after_dialogue)
 			break
 		_discard_hold(cue.travel_hold)
 	set_physics_process(not _pending.is_empty())
+
+
+## Beside the captain's chest, Pico flies in only once Foxy holds the journal too and both
+## notices have played out.
+func _waits_for_boss_rewards(cue: Dictionary) -> bool:
+	var room := get_tree().current_scene
+	if cue.flag != BOSS_CHARM_HEARD or cue.room != room or room.scene_file_path != BOSS_ROOM:
+		return false
+	return (
+		not get_node("/root/NoteProgress").is_unlocked(BOSS_DIARY)
+		or JournalUnlockToast.is_pending(get_tree())
+	)
 
 
 func queue_silas_meeting(open_shop: Callable) -> bool:
@@ -416,7 +433,8 @@ func _on_room_travel_finished(source: String) -> void:
 	var room := get_tree().current_scene
 	if room == null:
 		return
-	if source == BOSS_ROOM:
+	# A rematch reloads the boss room; only walking out of it counts.
+	if source == BOSS_ROOM and room.scene_file_path != BOSS_ROOM:
 		var encounter: Dictionary = _session.boss_encounters.get(BOSS_ID, {})
 		if encounter.get("defeated", false):
 			_queue(room, BOSS_EXIT_HEARD, p10_boss_exit)

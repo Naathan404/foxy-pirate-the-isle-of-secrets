@@ -74,7 +74,9 @@ Bốn entry đã được tạo sẵn và thêm vào tab Journey: `data/notes/di
 
 Boss Diary rơi từ rương thưởng boss: thêm entry vào mảng `Reward Notes` của
 `BossRewardChest` (Blubberbeard: `gameplay/bosses/blubberbeard/reward_chest.tscn` với
-`diary_tide.tres`). Diary chưa nhặt được `BossEncounter` giữ lại cho lần vào phòng sau. Không
+`diary_tide.tres`). Save không giữ pickup ghi chú: khi phòng dựng lại rương đã mở, rương bày lại
+trang nào Foxy chưa mở khóa rồi tự biến mất. Rương đấu lại (`rematch_reward_chest.tscn`) không
+có nhật ký. Không
 gán item Boss Diary đơn lẻ vào drop thường vì pickup cần tham chiếu entry để biết phải mở gì.
 
 ## Cấu hình Treasure Chest

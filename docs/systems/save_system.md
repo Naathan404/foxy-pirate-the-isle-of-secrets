@@ -71,7 +71,7 @@ safe location của Charm, metadata, tên scene hay tên node không cấp quy�
 | Bảng nhiệm vụ | `GameManager.quest_board` | `world.quest_board`: hai ID đề nghị hoặc ID nhiệm vụ đang nhận và bộ đếm; bảng hỏng có danh sách rỗng |
 | Khám phá map | `GameManager.map_progress` | danh sách room đã vào, room hiện tại và ghim tùy chọn trong `world.pinned_rooms` (mặc định rỗng) |
 | Cờ cốt truyện và công trình | `GameManager.story_flags` | danh sách cờ, gồm ID `built.*` của công trình đã sửa |
-| Boss đã hạ | `GameManager.boss_encounters` | boss đã chết, rương đã mở, vị trí rương, phần thưởng chưa nhặt (`item_id`) |
+| Boss đã hạ | `GameManager.boss_encounters` | boss đã chết, rương đã mở, vị trí rương, phần thưởng chưa nhặt (`item_id`), rương đang chờ là rương đấu lại (`rematch`, save cũ mặc định `false`) |
 | Silas | `SilasProgress` | đã gặp, đã mua cung |
 | Monster Notes | `NoteProgress` | trạng thái mở theo `note_id`, danh sách trang chưa đọc (`unread`) |
 | Phòng | `GameManager.room_states` | `world.rooms`: seed của chu kỳ và đối tượng giữ vĩnh viễn (rương đã mở) theo scene + NodePath; lửa trại đã lưu cũng là điểm hồi sinh |
@@ -85,8 +85,9 @@ Khi nạp bằng Space, thạch bàn chỉ nhận key tương ứng đang có tr
 túi và cờ đã nạp được bật. Bảng F2 (chỉ trong editor) có bốn ô "Carried keys" để thêm
 hoặc gỡ key trong Inventory thật khi thử luồng nạp. Nếu túi đầy, không thể thêm key
 bằng ô debug. Key Biển
-`key_tide` nằm trong rương thưởng của Blubberbeard; cần mở rương và nhặt vật phẩm để key
-vào Inventory.
+`key_tide` lấy từ Trụ Hải Ấn sau khi hạ Blubberbeard; phải nhặt vật phẩm thì key mới vào
+Inventory. Trụ không lưu gì riêng: còn key trong túi hoặc trên thạch bàn nghĩa là đã nhận.
+Trận đấu lại không được lưu giữa chừng; thoát game thì quay về trạng thái đã thắng.
 
 ### Chưa hỗ trợ (hệ thống chưa tồn tại hoặc chưa có trạng thái bền)
 
