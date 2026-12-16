@@ -110,6 +110,8 @@ var skeleton_data_path: String = "res://assets/spine/foxy_anim_spine/foxy_skelet
 ## 0 = none). The clips stay untouched so a new artist export still converts as is.
 @export_range(0.0, 1.0, 0.05) var vertical_dash_squash: float = 0.4
 
+## Supplies the Charm cast poses bent over the idle clip while `sync_cast` is shown.
+var cast_animator: CharmCastAnimator
 var _spine: Node3D
 var _load_attempted: bool = false
 var _active: bool = false
@@ -129,6 +131,7 @@ var _hit_tint_strength: float = 0.0
 var _run_bob_last_time: float = -1.0
 var _authored_transform := Transform3D.IDENTITY
 var _weapon_animator := WEAPON_ANIMATOR.new()
+var _casting: bool = false
 
 
 func _ready() -> void:
@@ -136,6 +139,40 @@ func _ready() -> void:
 	visible = false
 	# Run after the Spine node has advanced its clip this frame (its bounds are current).
 	process_priority = 100
+
+
+## Shows a Charm cast on the idle clip, from the front or the back. Returns false when this
+## build has no Spine Foxy to pose.
+func sync_cast(source: Sprite3D, active_sprite: Sprite3D, screen_direction: Vector3) -> bool:
+	var back := screen_direction.z < 0.0 and absf(screen_direction.z) > absf(screen_direction.x)
+	var mapping_key := "idle_up" if back else "idle_down"
+	var mapping: Array = animation_mapping.get(mapping_key, [spine_animation, spine_skin])
+	var target_animation := str(mapping[0])
+	var target_skin := str(mapping[1])
+	if not enabled or not _fit_ready or not _is_spine_loaded():
+		return false
+	_weapon_animator.drop()
+	var changed := (
+		not _casting
+		or not _active
+		or _current_spine_animation != target_animation
+		or _current_spine_skin != target_skin
+	)
+	_casting = true
+	_active = true
+	visible = true
+	source.visible = false
+	active_sprite.visible = false
+	if changed:
+		_current_spine_animation = target_animation
+		_current_spine_skin = target_skin
+		_set_spine_skin(target_skin)
+		_play_spine(target_animation, true)
+		_apply_attack_speed()
+	# A cast straight up or down keeps the side Foxy already faces.
+	if absf(screen_direction.x) > 0.01:
+		_mirror(screen_direction.x < 0.0)
+	return true
 
 
 ## Draws this Foxy as a see-through copy. The body cutoff would drop every faded pixel.
@@ -349,14 +386,6 @@ func get_reference_body_metrics() -> Vector2:
 	)
 
 
-## Dimensions of the fitted Spine artwork even while another action hides it.
-func get_fitted_body_metrics() -> Vector2:
-	return Vector2(
-		absf(_authored_transform.basis.y.y) * _reference_height * size_multiplier,
-		(_authored_transform * _reference_bottom).y
-	)
-
-
 func _mapping_key_for(animation_name: StringName, screen_facing: Vector3) -> String:
 	var key := String(animation_name)
 	if animation_name == &"idle_side":
@@ -381,6 +410,9 @@ func sync_animation(
 	screen_facing: Vector3,
 	restart: bool = false
 ) -> void:
+	# Leaving a cast reloads the clip, which drops the cast's bent bones at once.
+	restart = restart or _casting
+	_casting = false
 	var target_animation := ""
 	var target_skin := spine_skin
 	var mapping_key := _mapping_key_for(animation_name, screen_facing)
@@ -451,17 +483,21 @@ func sync_animation(
 		_set_spine_paused(true)
 		return
 	_apply_attack_speed()
-	# Mirror the artwork and its fitted offset together.
-	var facing_transform := _fitted_transform
-	if facing_left != artwork_faces_left:
-		facing_transform.basis.x *= -1.0
-		facing_transform.origin.x = 2.0 * _reference_bottom.x - _fitted_transform.origin.x
-	_spine.transform = facing_transform
+	_mirror(facing_left)
 	var active_camera := camera
 	if not is_instance_valid(active_camera):
 		active_camera = get_viewport().get_camera_3d()
 	if is_instance_valid(active_camera):
 		face_camera_art(get_parent().get_camera_art_basis(active_camera))
+
+
+## Mirrors the artwork and its fitted offset together.
+func _mirror(facing_left: bool) -> void:
+	var facing_transform := _fitted_transform
+	if facing_left != artwork_faces_left:
+		facing_transform.basis.x *= -1.0
+		facing_transform.origin.x = 2.0 * _reference_bottom.x - _fitted_transform.origin.x
+	_spine.transform = facing_transform
 
 
 func face_camera_art(art_basis: Basis) -> void:
@@ -473,12 +509,21 @@ func face_camera_art(art_basis: Basis) -> void:
 
 ## Runs after the clip is applied and before bone world transforms are built.
 func _on_spine_pose_applied(_sprite: Node) -> void:
-	if _weapon_animator.active:
+	if _casting:
+		_apply_cast_pose()
+	elif _weapon_animator.active:
 		_weapon_animator.apply_pose()
 	elif RUN_BOB_BONES.has(_current_spine_animation):
 		_even_out_run_bob(_current_spine_animation)
 	elif VERTICAL_DASH_ROOT_BONES.has(_current_spine_animation):
 		_soften_dash_squash(_current_spine_animation)
+
+
+func _apply_cast_pose() -> void:
+	if is_instance_valid(cast_animator):
+		# The back view is a skin of its own, with its own copy of every bone.
+		var suffix := "_U" if _current_spine_skin == "U" else ""
+		cast_animator.apply_pose(_spine.get_skeleton(), suffix)
 
 
 func _soften_dash_squash(animation_name: String) -> void:
@@ -613,7 +658,9 @@ func _play_spine(animation_name: String, loop: bool) -> bool:
 func _pose_spine_now() -> void:
 	var skeleton = _spine.get_skeleton()
 	_spine.get_animation_state().apply(skeleton)
-	if _weapon_animator.active:
+	if _casting:
+		_apply_cast_pose()
+	elif _weapon_animator.active:
 		_weapon_animator.apply_pose()
 	_hide_stray_eye()
 	skeleton.update_world_transform(SPINE_PHYSICS_NONE)

@@ -1,8 +1,11 @@
 extends CharmEffect
 
 const BLOOD := Color("c82d51")
+const MARK_SCENE := preload("res://gameplay/charms/passive/crimson_band_mark.tscn")
+
 var _ticks_left: Dictionary[int, int] = {}
 var _until_tick: Dictionary[int, float] = {}
+var _marks: Dictionary[int, CrimsonBandMark] = {}
 
 
 func on_damage_dealt(damage: DamageContext, target: Node, applied_hp: float) -> void:
@@ -19,6 +22,7 @@ func on_damage_dealt(damage: DamageContext, target: Node, applied_hp: float) -> 
 	if not _until_tick.has(id):
 		_until_tick[id] = definition.get_param_float(&"tick_seconds")
 		runtime.proc_triggered.emit("BLEED", BLOOD)
+	_show_mark(target as Node3D, _ticks_left[id])
 	set_physics_process(true)
 
 
@@ -40,14 +44,35 @@ func _physics_process(delta: float) -> void:
 			if applied > 0.0:
 				CharmVfx.spawn(actor.get_parent(), target.global_position, BLOOD, 0.4, 0.16)
 			_ticks_left[id] -= 1
-			if _ticks_left[id] > 0:
+			if _ticks_left[id] > 0 and target.get("dead") != true:
+				_show_mark(target, _ticks_left[id])
 				continue
-		_ticks_left.erase(id)
-		_until_tick.erase(id)
+		_end_bleed(id)
 	set_physics_process(not _ticks_left.is_empty())
 
 
 func cancel_active() -> void:
-	_ticks_left.clear()
-	_until_tick.clear()
+	for id: int in _ticks_left.keys():
+		_end_bleed(id)
 	set_physics_process(false)
+
+
+func _show_mark(target: Node3D, seconds_left: int) -> void:
+	var id := target.get_instance_id()
+	var mark: CrimsonBandMark = _marks.get(id)
+	if is_instance_valid(mark) and not mark.is_queued_for_deletion():
+		mark.show_time_left(seconds_left)
+		return
+	mark = MARK_SCENE.instantiate() as CrimsonBandMark
+	mark.show_time_left(seconds_left)
+	_marks[id] = mark
+	target.add_child(mark)
+
+
+func _end_bleed(id: int) -> void:
+	_ticks_left.erase(id)
+	_until_tick.erase(id)
+	var mark: CrimsonBandMark = _marks.get(id)
+	_marks.erase(id)
+	if is_instance_valid(mark):
+		mark.clear()

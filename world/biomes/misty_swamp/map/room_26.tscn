@@ -93,6 +93,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_crates.tscn" id="city_crates"]
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_luggage.tscn" id="city_luggage"]
+[ext_resource type="PackedScene" path="res://world/gimmick/swamp_flora/blast_gourd.tscn" id="blast_gourd"]
 
 [sub_resource type="Resource" id="Spawn_MushroomWest"]
 script = ExtResource("raid_spawn_spec")
@@ -695,3 +696,14 @@ transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.0, 0.103283, 1.917347
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 4.052438, 0.162174, 0.198302)
 
 [editable path="Environment/BaseGround"]
+
+[node name="BlastGourds" type="Node3D" parent="."]
+
+[node name="BlastGourd1" parent="BlastGourds" instance=ExtResource("blast_gourd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0.294112, 4)
+
+[node name="BlastGourd2" parent="BlastGourds" instance=ExtResource("blast_gourd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.294112, 9)
+
+[node name="BlastGourd3" parent="BlastGourds" instance=ExtResource("blast_gourd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.294112, 10)

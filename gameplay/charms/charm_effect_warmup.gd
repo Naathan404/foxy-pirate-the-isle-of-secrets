@@ -29,17 +29,13 @@ const FISSURE_REVEAL_SECONDS := 0.1
 const FISSURE_POINTS := 3
 
 
-## `holder` must be in the tree, with `player` as the source of Foxy's cast sprite.
-static func build(holder: Node3D, player: Node3D) -> Array[Node]:
+## `holder` must be in the tree.
+static func build(holder: Node3D, _player: Node3D) -> Array[Node]:
 	var nodes: Array[Node] = []
 	for path: String in SCENE_PATHS:
 		var node := (load(path) as PackedScene).instantiate()
 		_strip_scripts(node)
 		nodes.append(node)
-	for node: Node in player.find_children("*", "CharmCastAnimator", true, false):
-		var sprite := (node as CharmCastAnimator).get_warmup_sprite()
-		if sprite != null:
-			nodes.append(sprite)
 	_spawn_blasts(holder)
 	_spawn_flashes(holder)
 	_spawn_kraken(holder)

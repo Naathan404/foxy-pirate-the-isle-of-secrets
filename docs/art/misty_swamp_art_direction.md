@@ -231,13 +231,17 @@ transform, footprint, collision, camera, cầu và cửa nối của base.
 
 Nửa tây của đầm (room 22 trở đi) là một thành phố cũ chìm trong đầm. Bộ prop riêng nằm ở
 `world/biomes/misty_swamp/objects/city/` (ảnh: `assets/sprites/biomes/misty_swamp/props/city/`),
-vẽ bằng `.claude/skills/misty-swamp-room-art/scripts/paint_city_props.py` theo cùng ngôn ngữ
-prop Misty: viền mực đậm, sáng từ trên trái, nét cọ, rêu phủ mép và dây leo rủ xuống.
+đã thay bằng 40 PNG RGBA được duyệt ngày 16/12/2026, theo nét Cáo và vũ khí của artist:
+viền mực vẽ tay, mảng màu phẳng, bóng có mép cứng, sáng từ trên trái, rêu và dây leo tiết chế.
+Không chạy lại bộ vẽ hoặc sinh scene cũ. Mốc chân và collider được đo riêng từng ảnh tại
+[`misty_city_prop_geometry.json`](misty_city_prop_geometry.json); giữ `pixel_size` và file `.import`.
+Các prop dùng chiều sâu billboard song song màn hình (`upright_depth = false`) để khớp rig Foxy
+hiện tại. Vòm đền có hai collider chân, lối giữa đi qua được; dây phơi và đá vụn vẫn đi xuyên.
 
 - 28 món: tường đổ (3), tường bị rễ nuốt, cột, cột thấp, cột đổ, vòm cửa, giếng có mái, bia
   đá, bàn thờ, vòm đền, đống gạch, nhà sàn, hàng rào, luống thảo dược, thùng hàng, lều đổ, bàn
   bào chế, kệ sách, nồi thuốc, nôi, đồ chơi, giường bệnh, hành lý, xe đẩy, dây phơi, đèn đường.
-  Mười hai món hay lặp có bản `_b` (seed khác, lật ngang).
+  Mười hai món hay lặp có bản `_b` (bố cục đảo ngang, chi tiết hư hỏng khác).
 - Thành phố dày dần từ ngoại ô (gần cửa vào Misty) tới đền cổ room 40: ngoại ô chỉ có vườn và
   trại, trung tâm toàn nhà đá và sân lát, ít cây. Bảng vành đai ở bảng phân bổ ground.
 - Mọi món phá được và rải rác trên đất khô; builder đặt bằng khóa `city` của layout. Nền

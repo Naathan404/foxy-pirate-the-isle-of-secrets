@@ -308,7 +308,7 @@ Player sở hữu khóa vận theo effect để một effect kết thúc chỉ t
 | Double Strike | Silas | Hit normal attack hợp lệ thứ 4 roll 50% để nhân đôi damage. |
 | Chaos Collector | Silas | Mỗi normal attack gây damage thực tế cộng 2 CP. |
 | Backstabber | Silas | Melee normal attack từ nửa sau hướng nhìn của target gây 150% damage. Không áp dụng cho ranged hoặc skill. |
-| Crimson Band | Silas | Đòn thường lên quái hoặc boss gây Bleed 0,5 HP mỗi giây trong 3 nhịp; cỏ và vật phá được không chảy máu. Đánh tiếp làm mới số nhịp và giữ thời điểm tick kế tiếp. |
+| Crimson Band | Silas | Đòn thường lên quái hoặc boss gây Bleed 0,5 HP mỗi giây trong 3 nhịp; cỏ và vật phá được không chảy máu. Đánh tiếp làm mới số nhịp và giữ thời điểm tick kế tiếp. Địch đang chảy máu có dấu đếm giây còn lại, nằm phía trên giữa mục tiêu. |
 | Skull Cracker | Silas | Mỗi địch có dấu Toái Cốt riêng. Đòn thường gây sát thương thứ tư xóa dấu và gây choáng 0,5 giây. Dấu mất sau 5 giây nếu Foxy không gây thêm sát thương lên địch đó. Boss miễn choáng. |
 | Momentum Strike | Silas | Hoàn thành dash nạp ×1,5 cho toàn bộ đòn thường kế tiếp. Tiêu lượt khi phát đòn kể cả hụt. |
 | Fortune Leaf | Silas | Nhân xác suất rơi vật phẩm của quái với 1,10, tối đa 100%. Khi đã rơi một nguyên liệu thường, có thêm một lượt roll độc lập 20% để nhân đôi số lượng. |
@@ -596,96 +596,40 @@ Các file tích hợp của phần presentation:
 | `gameplay/player/hud/` | `charm_proc_feedback.gd`, `charm_proc_feedback.tscn`, `charm_proc_feedback.gd.uid`, `equipment_control.gd` | Animation icon và kết nối/ngắt runtime theo loadout. |
 | `docs/gameplay/economy/` | `charm_system.md` | Thông số, cách tích hợp và điểm chỉnh sửa. |
 
-## 17. Sprite animation riêng khi cast Active
+## 17. Animation của Foxy khi cast Active
 
-Mười một Active trong bảng dưới dùng sheet Foxy + VFX riêng trong
-`assets/sprites/foxy/charm_casts/`. Sheet ngang có lưới 4×2, sheet dọc có lưới 4×4.
-Riêng Whirlpool dùng 24 hình cho mỗi góc nhìn của Foxy Spine. Sheet ngang có lưới
-8×3. Sheet dọc 8×6 chứa hình lưng ở nửa trên và hình chính diện ở nửa dưới.
-Mỗi frame là một ô RGBA 256×256. `foxy_reference.png` được render từ Foxy Spine đang
-dùng trong `gameplay/player/foxy.tscn`; `generation.json` lưu đầy đủ prompt và nguồn
-của từng sheet được tạo bằng imagegen.
+Foxy không dùng sprite sheet khi cast. `CharmCastAnimator` nắn xương Spine bằng code, đè lên
+clip idle (`G1_Idle`, hoặc `U_Idle` khi ngắm lên), và lật hình theo hướng cast trên màn hình.
+Các Charm dùng chung một bộ động tác trong `gameplay/player/charm_pose_library.gd`.
 
-| Sheet / profile | Động tác |
+| Charm | Pha → động tác |
 | --- | --- |
-| `arrow_rain` | Kéo cung năng lượng, bắn lên cao, thu cung và tan vệt gió. |
-| `crescent_cleave` | Lấy đà, vung đao trăng vàng, kéo theo vệt phụ và thu thế. |
-| `shadow_lunge` | Co người, đâm lướt, dư ảnh tím và khói tan. |
-| `buckshot_salvo` | Gọi súng, bắn loạt đạn tỏa, giật tay và tan khói. |
-| `glacial_spikes` | Mỗi tay tụ một quả cầu băng. Foxy nâng cả hai lên rồi nện xuống đất đúng lúc hàng chông thứ nhất mọc. Từng cụm tinh thể có cạnh bắt sáng và mảnh băng văng lên. |
-| `meteor_strike` | Gom hai đốm lửa, nâng tay và phóng thiên thạch. |
-| `devil_contract` | Mở khế ước, ký bằng ấn đỏ và tung tàn lửa quanh người. |
-| `tide_grapple` | Vung neo, phóng xích nước, ghì kéo và thu xích. |
-| `abyssal_whirlpool` | Hai bàn tay tụ cầu nước, mở ra khi xoáy lớn rồi hạ xuống. Cầu vỡ thành giọt khi xoáy nổ. |
-| `dead_mans_anchor` | Frame 0–1 thả neo, frame 2–3 tiếp đất. Frame 5–7 gọi về và tái hiện. |
-| `dead_mans_salute` | Frame 0–3 vào charge, lặp 2–3 khi giữ; frame 4–7 nổ và thu thế. |
+| Glacial Spikes, Kraken's March | `windup` → `raise`, `slam` → `slam`, `recover` → `settle` |
+| Dead Man's Anchor | `cast` → `raise`, `land` → `slam_settle`, `recall` → `yank` |
+| Meteor Strike | `windup` → `call_sky`, `release` → `drop_sky`, `recover` → `settle` |
+| Arrow Rain | `volley` → `volley` (phát lại mỗi mũi tên), `finish` → `settle` |
+| Abyssal Whirlpool, Dead Man's Salute | `channel` → `gather`, `release` → `burst` |
+| Buckshot Salvo, Devil's Contract | `windup` → `gather`, `release` → `burst` |
+| Crescent Cleave | `active` → `slash`, `recover` → `settle` |
+| Shadow Lunge | `active` → `lunge`, `recover` → `settle` |
+| Tide Grapple | `active` → `throw`, `latch` → `haul`, `miss`/`retract` → `reel`, `recover` → `settle` |
 
-Theo hướng cast trên màn hình, Foxy dùng hình lưng khi ngắm lên, hình chính diện
-khi ngắm xuống và hình 3/4 khi ngắm ngang. Quay camera trong lúc cast cập nhật
-góc nhìn tại frame đang phát. Mỗi bộ hình dọc xếp động tác nhìn từ sau trước động tác nhìn từ trước, cùng điểm đặt chân ở 50% chiều rộng và 90% chiều cao.
+Chỉnh động tác trong thư viện pose:
 
-Whirlpool dùng skin G1/U/D của rig Foxy và đặt nước theo đầu xương cẳng tay.
-Để dựng lại hai atlas, chạy Godot có renderer và SpineBridge với
-`--path . --script res://scripts/art/bake_whirlpool_cast.gd` rồi import lại hai PNG.
+- mỗi key gồm hông, độ nghiêng thân/đầu, thế chân, góc và độ vươn của hai tay, độ nhún/tai;
+- độ vươn tay lớn hơn 1 kéo giãn cánh tay, để bàn tay ló ra khỏi đầu;
+- `seconds` là độ dài tự nhiên; `stretches` cho phép effect thay bằng thời lượng của pha;
+- `held` giữ tư thế cuối đến pha kế tiếp, clip không `held` tự trở về idle;
+- `tremble` rung người khi đang dồn lực.
 
-`Visual/CharmCastAnimator` là child scene trong Foxy. `PlayerVisual` sở hữu quyền
-hiển thị: khi cast, ẩn các lớp nhân vật bên dưới; khi kết thúc, hiện lại pose hiện
-tại. Idle/run vẫn cập nhật bên dưới. Một hành động combat mới, trạng thái hit/death
-hoặc unequip Charm ngắt cast tương ứng. Animation tôn trọng hitstop và SceneTree
-pause. Sprite chỉ quyết định presentation; damage, collision, SP và cooldown vẫn
-do execution/CharmRuntime hiện có quản lý.
+Mỗi clip bắt đầu từ tư thế hiện tại của Foxy nên chuyển pha không giật. Thêm Charm mới bằng
+một dòng trong `CHARM_CLIPS`. API `play_charm_cast` / `cancel_charm_cast` giữ nguyên, kể cả
+`duration_seconds` và `continue_only`.
 
-Timing và pivot chỉnh trong mười một resource cùng tên tại
-`gameplay/charms/charm_data/cast_animations/`:
-
-- `frame_seconds`: tỷ lệ thời gian giữ từng frame; playback được fit theo thời lượng
-  pha mà execution truyền vào, thay vì chạy hết sheet theo một timer cố định;
-- `foot_anchors`: điểm chân chuẩn hóa trong từng ô, tính từ góc trên trái;
-- `standing_height_fraction`: tỷ lệ chiều cao artwork đứng trong một ô;
-- `frame_regions`: cửa sổ crop tùy chọn để bỏ phần VFX tràn từ ô lân cận; Tide còn
-  crop phần móc/nước được vẽ sẵn bên phải Foxy để nhường chỗ cho móc bay thật;
-- `phase_frames` ánh xạ tên pha sang các hình được phát theo thứ tự. Dùng `looping_phases` cho động tác lặp thực sự.
-- `cast_frames`, `channel_loop_frames`, `release_frames`, `recall_frames`: các đoạn
-  dùng cho từng pha.
-- `held_phases` giữ hình cuối cho tới sự kiện kế tiếp hoặc khi bị ngắt. Animation tiến theo bước physics của gameplay. Sự kiện đặt pose đầu tiên ngay trong bước phát sinh.
-
-| Charm | Nguồn timing Foxy |
-| --- | --- |
-| Arrow Rain | Mỗi sự kiện bắn tên thực tế bắt đầu một chu kỳ `volley` dài đúng khoảng giữa hai phát. Giữ tư thế kéo cung đến phát tiếp theo, sau đó `finish` tối đa 0,1 giây. Đổi số tên hoặc `volley_duration_seconds` thì nhịp Foxy đổi cùng. Không đợi tên cuối rơi xong mới thu cung. |
-| Crescent Cleave | `active` theo `hit_duration_seconds`; execution hoàn tất mới chuyển `recover` 0,22 giây, cùng cửa sổ fade của vệt chém. |
-| Shadow Lunge | `active` theo quãng quét/tốc độ execution; kết thúc quãng lướt hoặc chạm vật cản bắt đầu `recover` 0,1 giây. |
-| Buckshot Salvo | `windup` khóa chân 0,18 s. Khi bắn, Foxy được di chuyển, animation chuyển sang `release` 0,18 s và đạn tiếp tục bay độc lập. |
-| Tide Grapple | Execution phát `active` khi phóng, `latch` khi trúng, `miss` khi thu rỗng hoặc `retract` sau bám; mỗi pha truyền thời lượng bay/kéo thực tế. `recover` chỉ bắt đầu khi móc về tay. Contact giữ ít nhất 0,16 giây để đọc được cú bám. |
-| Abyssal Whirlpool | Nhấn một lần. Hình 0–17 diễn tả 1,5 giây tụ nước, hình 18–23 diễn tả cú hạ tay, nước vỡ và thu thế trong 0,4 giây. |
-| Dead Man’s Anchor | Foxy cúi tay khi thả neo. Marker chạm đất sau 0,22 s kích hoạt pose đặt ấn. Gọi về chuyển thẳng sang pose dịch chuyển. |
-| Dead Man’s Salute | Hai hình giữ lực theo nhịp vòng sáng khoảng 0,56 s mỗi chu kỳ. Nhả phím hoặc cạn SP chuyển ngay sang pose nổ. |
-| Glacial Spikes | Foxy đập tay khi hàng đầu trồi lên, giữ tay trên đất trong khi các hàng lan ra và thu tay khi hàng cuối đạt đủ chiều cao. |
-| Meteor Strike | Kết thúc vận khi gọi viên đầu, giữ tay chỉ tới khi gọi viên cuối rồi thu thế. Từng viên xử lý va chạm riêng. |
-| Devil Contract | Hết 0,32 s ký khế ước, tư thế bung ấn bắt đầu cùng lúc áp buff và bật hạt đỏ. |
-
-Pha đang chờ giữ quyền hiển thị tới khi execution chuyển pha hoặc kết thúc. API
-`play_charm_cast` nhận thêm hai tham số tùy chọn `duration_seconds`, `continue_only`.
-Pha tiếp diễn dùng `continue_only=true`: sau hit, dash, đòn mới, chết hoặc unequip,
-callback muộn từ loạt tên/móc cũ không giành lại pose của Foxy. Call site cũ vẫn
-dùng được vì các tham số mới có giá trị mặc định. Không khóa input hoặc thay
-combat state để giữ animation.
-
-Các điểm tích hợp code/scene:
-
-- `gameplay/player/effects/charm_cast_clip.gd`: cấu hình và kiểm tra clip;
-- `gameplay/player/effects/charm_cast_animator.gd`, `.tscn`: playback và catalog;
-- `gameplay/player/effects/charm_cast_sprite.gdshader`: alpha và mép ô sprite;
-- `gameplay/player/foxy.tscn`: nối animator với Player/Visual;
-- `gameplay/player/player_visual.gd`: quyền hiển thị và ngắt animation;
-- `gameplay/player/spine_idle_preview.gd`: cung cấp kích thước/điểm chân chuẩn;
-- `gameplay/player/player.gd`: API `play_charm_cast` / `cancel_charm_cast`;
-- `gameplay/charms/base/charm_effect.gd`: helper presentation cho effect;
-- mười một script `*_effect.gd` tương ứng trong `gameplay/charms/active/`: gọi đúng pha
-  cast, channel, release hoặc recall.
-
-Salute phát release từ chính effect nên vẫn có animation nổ khi tự nhả do cạn SP.
-Anchor chỉ phát recall khi việc quay về được execution chấp nhận. Các actor kiểm
-thử không có visual API vẫn chạy logic Charm như trước.
+Đòn đánh, dash, trúng đòn, chết hoặc tháo Charm sẽ ngắt cast. Khi Charm đã trả quyền điều
+khiển và Foxy chạy, động tác theo đà nhường cho animation chạy sau 0,2 giây. Animation tôn
+trọng hitstop và SceneTree pause; damage, collision, SP và cooldown vẫn do effect và
+`CharmRuntime` quản lý. Build không có extension Spine giữ sprite thường của Foxy.
 
 Kiểm chứng cập nhật VFX/timing (15/11/2026):
 

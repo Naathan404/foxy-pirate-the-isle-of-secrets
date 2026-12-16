@@ -57,6 +57,7 @@
 [ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_room_reward.gd" id="room_reward"]
 
 [ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/venom_vine.tscn" id="venom_vine"]
+[ext_resource type="PackedScene" path="res://world/gimmick/swamp_flora/blast_gourd.tscn" id="blast_gourd"]
 
 [node name="room_20" unique_id=1567329766 instance=ExtResource("1_base")]
 editor_description = "20 — Bãi Săn Trong Sương | Mobs"
@@ -622,3 +623,14 @@ transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 4.052438, 0.162174, 0.1
 [editable path="Exits/LeftPath/SceneChangeTrigger"]
 
 [editable path="Environment/BaseGround"]
+
+[node name="BlastGourds" type="Node3D" parent="."]
+
+[node name="BlastGourd1" parent="BlastGourds" instance=ExtResource("blast_gourd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.294112, -3)
+
+[node name="BlastGourd2" parent="BlastGourds" instance=ExtResource("blast_gourd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.294112, -2)
+
+[node name="BlastGourd3" parent="BlastGourds" instance=ExtResource("blast_gourd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.294112, 6)

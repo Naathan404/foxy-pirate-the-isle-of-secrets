@@ -6,6 +6,11 @@ extends CanvasLayer
 enum Phase { CLOSED, OPENING, OPEN, SETTINGS, CONFIRMING, CLOSING, LEAVING, REWARD }
 
 const CANCEL_ACTION := &"ui_cancel"
+## Extra pause key on Web, where Escape also leaves fullscreen. Ignored if the player binds it.
+const WEB_PAUSE_KEY := KEY_P
+## Losing this much of the window in one step means fullscreen was left, not a border drag.
+const FULLSCREEN_EXIT_AREA_RATIO := 0.75
+const WINDOW_SETTLE_SECONDS := 0.3
 const INK_PROGRESS_PARAM := &"progress"
 const INK_HIDDEN := 0.0
 const INK_SHOWN := 1.0
@@ -30,6 +35,8 @@ var _phase: Phase = Phase.CLOSED
 var _previous_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _tween: Tween
 var _secret_code := SECRET_CODE.new()
+var _settled_window_area := 0
+var _window_settle_timer: Timer
 
 @onready var _audio := get_node("/root/AudioManager")
 @onready var _root: Control = %Root
@@ -81,6 +88,8 @@ func _ready() -> void:
 		InventoryHoverFeedback.attach(button, null, button_lift)
 		_audio.bind_menu_focus(button)
 	get_node("/root/GameManager").scene_transition_finished.connect(_on_transition_finished)
+	if OS.has_feature("web"):
+		_watch_window_size()
 
 
 func _notification(what: int) -> void:
@@ -114,6 +123,32 @@ func _try_auto_pause() -> void:
 		set_process(false)
 
 
+## Browsers take Escape to leave fullscreen and the game cannot block it (an embedded frame may
+## not lock the keyboard), so the shrinking canvas is what tells us to pause.
+func _watch_window_size() -> void:
+	_window_settle_timer = Timer.new()
+	_window_settle_timer.one_shot = true
+	_window_settle_timer.ignore_time_scale = true
+	_window_settle_timer.wait_time = WINDOW_SETTLE_SECONDS
+	_window_settle_timer.timeout.connect(_settle_window_area)
+	add_child(_window_settle_timer)
+	get_window().size_changed.connect(_on_window_size_changed)
+	_settle_window_area()
+
+
+func _settle_window_area() -> void:
+	_settled_window_area = get_window().size.x * get_window().size.y
+
+
+func _on_window_size_changed() -> void:
+	var area := get_window().size.x * get_window().size.y
+	if area < _settled_window_area * FULLSCREEN_EXIT_AREA_RATIO:
+		_settled_window_area = area
+		_secret_code.reset()
+		_try_auto_pause()
+	_window_settle_timer.start()
+
+
 # Ahead of the GUI, so the last two presses of the code neither close the menu nor click.
 func _input(event: InputEvent) -> void:
 	if _phase != Phase.OPEN:
@@ -129,7 +164,8 @@ func _input(event: InputEvent) -> void:
 # Unhandled on purpose: shops, the forge, the inventory and the potion wheel consume Escape
 # first, so one press never closes a panel and opens this menu.
 func _unhandled_input(event: InputEvent) -> void:
-	if not event.is_action_pressed(CANCEL_ACTION) or event.is_echo():
+	var web_pause := _is_web_pause_key(event) and _phase in [Phase.CLOSED, Phase.OPEN]
+	if not (web_pause or event.is_action_pressed(CANCEL_ACTION)) or event.is_echo():
 		return
 	match _phase:
 		Phase.CLOSED:
@@ -144,6 +180,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		_:
 			# Opening, closing or leaving: swallow the key so it cannot repeat the action.
 			get_viewport().set_input_as_handled()
+
+
+func _is_web_pause_key(event: InputEvent) -> bool:
+	var key := event as InputEventKey
+	if not OS.has_feature("web") or key == null or not key.pressed:
+		return false
+	if key.physical_keycode != WEB_PAUSE_KEY:
+		return false
+	for action: StringName in InputMap.get_actions():
+		if event.is_action(action):
+			return false
+	return true
 
 
 func _exit_tree() -> void:

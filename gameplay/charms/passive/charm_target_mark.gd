@@ -1,6 +1,8 @@
 class_name CharmTargetMark
 extends Panel
 ## Projects a timed Charm mark next to its target at a fixed UI size.
+## Each mark owns a full scene: with scene inheritance, exported builds move the child
+## Controls to (0, 0).
 
 const MIN_ANCHOR_HEIGHT_METERS := 1.5
 const POP_SCALE := Vector2(1.15, 1.15)
@@ -51,6 +53,13 @@ func _get_world_anchor() -> Vector3:
 		var top := enemy.visual.get_top_y()
 		if is_finite(top):
 			anchor.y = maxf(anchor.y, top)
+	var boss := _target as BossBase
+	if boss != null and is_instance_valid(boss.hurtbox):
+		for owner_id in boss.hurtbox.get_shape_owners():
+			var collider := boss.hurtbox.shape_owner_get_owner(owner_id) as CollisionShape3D
+			if is_instance_valid(collider) and not collider.disabled and collider.shape != null:
+				var bounds := collider.global_transform * collider.shape.get_debug_mesh().get_aabb()
+				anchor.y = maxf(anchor.y, bounds.end.y)
 	return anchor
 
 
