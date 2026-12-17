@@ -15,10 +15,6 @@ extends Node
 ## The headless dummy renderer cannot create textures from several threads (it logs null textures
 ## and wrong RIDs), so headless tests and tools keep the single loader thread.
 
-## A queued load ended; `scene` is null when it failed, was dropped from the queue or is not a
-## scene.
-signal scene_loaded(path: String, scene: PackedScene)
-
 ## Absent from the single-threaded Web build, where a "threaded" load blocks its caller.
 const THREADS_FEATURE := "threads"
 const HEADLESS_DISPLAY := "headless"
@@ -146,7 +142,6 @@ func cancel_queued(kept: Array[String] = []) -> void:
 	for path: String in _queue.duplicate():
 		if path != _running_path and not kept.has(path) and not shared.has(path):
 			_queue.erase(path)
-			scene_loaded.emit(path, null)
 
 
 ## When `path` is the load running now, its caller reads it with ResourceLoader from here on.
@@ -157,22 +152,6 @@ func take_running(path: String) -> bool:
 	_running_path = ""
 	set_process(not _queue.is_empty())
 	return true
-
-
-## Returns the scene once loaded, or null. Waits for the queue on threaded builds; elsewhere it
-## loads at once, like a plain `load`.
-func load_scene(path: String) -> PackedScene:
-	if _loaded.has(path):
-		return _loaded[path] as PackedScene
-	if not can_load_in_background() or ResourceLoader.has_cached(path):
-		return load(path) as PackedScene
-	enqueue([path])
-	if not _queue.has(path):
-		return _loaded.get(path)
-	var result: Array = ["", null]
-	while result[0] != path:
-		result = await scene_loaded
-	return result[1]
 
 
 ## Collects the running load once it ends, then starts the next queued one.
@@ -189,14 +168,12 @@ func _advance() -> void:
 			resource = ResourceLoader.load_threaded_get(path)
 		if resource != null:
 			_loaded[path] = resource
-		scene_loaded.emit(path, resource as PackedScene)
 	while _running_path.is_empty() and not _queue.is_empty():
 		var next := _queue[0]
 		if request(next) == OK:
 			_running_path = next
 		else:
 			_queue.remove_at(0)
-			scene_loaded.emit(next, null)
 	set_process(not _queue.is_empty())
 
 

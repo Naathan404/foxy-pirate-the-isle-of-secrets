@@ -4,7 +4,6 @@ extends Node3D
 const TEXT := preload("res://ui/localization/game_text.gd")
 const MENU: PackedScene = preload("res://gameplay/buildings/building_menu.tscn")
 const REPAIR_MARKER := preload("res://gameplay/buildings/repair_marker.gd")
-const EXIT_CATALOG := preload("res://world/components/scene_exit_catalog.gd")
 const WAYSTONES := [
 	preload("res://data/buildings/hub_waystone.tres"),
 	preload("res://data/buildings/coral_crossroads_waystone.tres"),
@@ -38,8 +37,6 @@ var _busy := false
 var _previous_mouse_mode: Input.MouseMode
 var _shadow_material: ShaderMaterial
 var _repair_marker: REPAIR_MARKER
-var _route_request_id := 0
-var _route_scene_cache: Dictionary[String, PackedScene] = {}
 var _available_routes: Array[BuildingDefinition] = []
 
 @onready var _session := get_node("/root/GameManager")
@@ -114,7 +111,6 @@ func _inspect(player: Player) -> void:
 
 
 func _present() -> void:
-	_route_request_id += 1
 	_available_routes.clear()
 	var candidates: Array[BuildingDefinition] = []
 	var current_room := get_tree().current_scene as BaseRoom
@@ -134,31 +130,9 @@ func _present() -> void:
 				and destination.is_restored(_session)
 			):
 				candidates.append(destination)
-	var routes: Array[BuildingDefinition] = []
-	_menu.present(definition, artwork, _session, routes, not candidates.is_empty())
-	if not candidates.is_empty():
-		_validate_routes(candidates, _route_request_id)
-
-
-func _validate_routes(candidates: Array[BuildingDefinition], request_id: int) -> void:
-	var routes: Array[BuildingDefinition] = []
-	for destination: BuildingDefinition in candidates:
-		var target: PackedScene = _route_scene_cache.get(destination.travel_scene)
-		if target == null:
-			# One at a time with room preloads: overlapping scene loads can stall for good.
-			target = await _session.scene_loader.load_scene(destination.travel_scene)
-		if target == null:
-			continue
-		_route_scene_cache[destination.travel_scene] = target
-		if EXIT_CATALOG.has_waystone_arrival(target, destination.flag):
-			routes.append(destination)
-	if request_id == _route_request_id and is_instance_valid(_menu):
-		routes.sort_custom(
-			func(a: BuildingDefinition, b: BuildingDefinition) -> bool:
-				return candidates.find(a) < candidates.find(b)
-		)
-		_available_routes = routes
-		_menu.present(definition, artwork, _session, routes)
+	# Validate the selected scene during transition, without loading every destination here.
+	_available_routes = candidates
+	_menu.present(definition, artwork, _session, candidates)
 
 
 func _repair() -> void:
@@ -209,7 +183,6 @@ func _on_travel_finished() -> void:
 func _close() -> void:
 	if _busy:
 		return
-	_route_request_id += 1
 	_menu.hide()
 	_menu.queue_free()
 	_menu = null
