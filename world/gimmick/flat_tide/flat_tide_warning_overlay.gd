@@ -16,6 +16,17 @@ var _flow_phase: float = 0.0
 
 
 func _ready() -> void:
+	_build()
+
+
+## Builds the glow shown, so the loading screen can draw it once and compile its shader. With
+## no direction set the glow is clear. Call before the tree.
+func build_warmup_visuals() -> void:
+	_build()
+	_rect.show()
+
+
+func _build() -> void:
 	layer = OVERLAY_LAYER
 	_material = ShaderMaterial.new()
 	_material.shader = OVERLAY_SHADER

@@ -67,7 +67,7 @@ func _run() -> void:
 	await _sandbox.frames(2)
 	await _receive_all()
 	# Let threaded neighbour resources finish on active frames before engine shutdown.
-	while not _sandbox.manager._neighbor_requests.is_empty():
+	while not _sandbox.manager.scene_loader.is_idle():
 		await process_frame
 	_check(_sandbox.teardown(), "Real player saves remain unchanged")
 	print("Blueprint receipt save tests: ", "passed" if _failures == 0 else "failed")

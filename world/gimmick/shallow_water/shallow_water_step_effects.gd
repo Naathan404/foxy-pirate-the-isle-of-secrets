@@ -96,6 +96,22 @@ func spawn_step(world_position: Vector3, kind: StepKind = StepKind.PLAYER) -> vo
 	material.set_shader_parameter("outer_ring_scale", outer_scale)
 
 
+## Read by the loading screen's effect warmup, which draws one ripple of each colour once.
+func get_warmup_key() -> String:
+	return "shallow_water_ripple"
+
+
+func get_warmup_visuals() -> Array[Node]:
+	var visuals: Array[Node] = []
+	for index: int in [0, PLAYER_POOL_SIZE]:
+		if index < _slots.size():
+			var root: Node3D = _slots[index]["root"]
+			var ripple := root.get_child(0).duplicate(0) as MeshInstance3D
+			ripple.transform = Transform3D.IDENTITY
+			visuals.append(ripple)
+	return visuals
+
+
 func get_active_step_count() -> int:
 	var count := 0
 	for slot: Dictionary in _slots:

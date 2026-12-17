@@ -58,6 +58,21 @@ func _ready() -> void:
 		_mark_zones.append(null)
 
 
+## Read by the loading screen's effect warmup, which draws one footprint once per session.
+func get_warmup_key() -> String:
+	return "flat_tide_footprint"
+
+
+func get_warmup_visuals() -> Array[Node]:
+	var visuals: Array[Node] = []
+	if not _marks.is_empty():
+		var mark := _marks[0].duplicate(0) as MeshInstance3D
+		mark.top_level = false
+		mark.transform = Transform3D.IDENTITY
+		visuals.append(mark)
+	return visuals
+
+
 func _physics_process(delta: float) -> void:
 	_update_marks(delta)
 	if not is_instance_valid(player) or not is_instance_valid(controller):

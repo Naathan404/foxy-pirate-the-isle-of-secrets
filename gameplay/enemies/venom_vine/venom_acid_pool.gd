@@ -262,6 +262,16 @@ func _ready() -> void:
 	_update_spread_visuals(0.0)
 
 
+## Builds the pool's look without its damage area, so the loading screen can draw it once and
+## compile its shaders. Call after setup(), before the tree.
+func build_warmup_visuals() -> void:
+	_build_ground_aura()
+	_build_soft_aura()
+	_build_light_particles()
+	_build_pool_light()
+	_update_spread_visuals(1.0)
+
+
 func _physics_process(delta: float) -> void:
 	var step := maxf(0.0, delta)
 	_clock_seconds += step

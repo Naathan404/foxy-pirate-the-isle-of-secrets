@@ -66,6 +66,21 @@ func setup(
 	_place()
 
 
+## A still stork and its shadow, for the loading screen to draw once so the skeleton, its
+## textures and the shadow material are ready before the first flock crosses the sky.
+static func build_warmup_visuals(skeleton_data: Resource, pixel_size: float) -> Node3D:
+	var root := Node3D.new()
+	var spine := ClassDB.instantiate("SpineSprite3D") as Node3D
+	spine.set("skeleton_data_res", skeleton_data)
+	spine.set("pixel_size", pixel_size)
+	root.add_child(spine)
+	var shadow := MeshInstance3D.new()
+	shadow.mesh = _get_shadow_mesh()
+	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(shadow)
+	return root
+
+
 func _process(delta: float) -> void:
 	position += _velocity * delta
 	_travel_left -= _velocity.length() * delta

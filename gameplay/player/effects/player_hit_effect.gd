@@ -269,6 +269,16 @@ func _create_dizzy_stars() -> void:
 	visual.add_child(_dizzy_ring)
 
 
+## Read by the loading screen's effect warmup: the dizzy stars stay hidden until Foxy is dizzy,
+## so their material would otherwise compile the first time poison makes her dizzy.
+func get_warmup_meshes() -> Array[MeshInstance3D]:
+	var meshes: Array[MeshInstance3D] = []
+	if is_instance_valid(_dizzy_ring):
+		var star := _dizzy_ring.get_child(0)
+		meshes.append(star.get_child(0) as MeshInstance3D)
+	return meshes
+
+
 func _on_dizzy_started(_duration: float) -> void:
 	if _dying:
 		return

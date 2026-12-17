@@ -24,6 +24,7 @@ const UNSAVED_PROGRESS := preload("res://gameplay/save/unsaved_progress.gd")
 const DEATH_RECOVERY := preload("res://gameplay/economy/death_gold_recovery.gd")
 const VFX_WARMUP := preload("res://gameplay/weapons/vfx_warmup.gd")
 const EXIT_CATALOG := preload("res://world/components/scene_exit_catalog.gd")
+const BACKGROUND_SCENE_LOADER := preload("res://core/autoload/background_scene_loader.gd")
 const WAYSTONE_FX := preload("res://gameplay/buildings/waystone_travel_fx.tscn")
 const WAYSTONE_FADE := Color(0.023, 0.12, 0.14)
 const WAYSTONE_DEPART := preload("res://assets/audio/ui/charm_absorb.wav")
@@ -46,8 +47,6 @@ const REVEAL_SLICES := 12
 const ROOM_RENDER_SWEEP := preload("res://world/biomes/base/room_render_sweep.gd")
 ## Loaded at runtime: the effect classes it draws name this autoload.
 const EFFECT_WARMUP_PATH := "res://gameplay/enemies/enemy_effect_warmup.gd"
-## Absent from the single-threaded Web build, where a "threaded" load blocks its caller.
-const THREADS_FEATURE := "threads"
 const WEB_FEATURE := "web"
 const TRANSITION_DEPART: AudioStream = preload("res://assets/audio/ui/scene_depart.wav")
 const TRANSITION_ARRIVE: AudioStream = preload("res://assets/audio/ui/scene_arrive.wav")
@@ -65,6 +64,10 @@ var fallback_rest_scene: String = "res://world/biomes/hub/map/castaway_cove.tscn
 ## A background load whose progress has not moved for this long is finished on the main
 ## thread: a threaded load has been seen to stay in progress forever.
 @export_range(2.0, 120.0, 1.0, "suffix:s") var load_stall_seconds: float = 15.0
+## Neighbouring rooms load while the screen is still covered, for at most this long. A load
+## sends new textures to the GPU on the main thread, which drops frames once Foxy is playing;
+## whatever is left goes on in the background after the fade-in.
+@export_range(0.0, 5.0, 0.1, "suffix:s") var neighbor_cover_seconds: float = 1.0
 
 var player: Player
 var inventory: Inventory
@@ -100,6 +103,9 @@ var room_states: RoomStateRegistry = RoomStateRegistry.new()
 ## Trigger of the current room Foxy walked in through; empty after a respawn, a load or a
 ## new game. A fall into the void puts her back at this door.
 var arrival_trigger_id: StringName = &""
+## Rooms the current room's exits lead to, read after each arrival so walking through an exit
+## does not wait on the disk. Other code loads scenes in the background only through it.
+var scene_loader: BackgroundSceneLoader
 var _transition_pending: bool = false
 var _difficulty_id: StringName = DifficultyCatalog.DEFAULT_ID
 ## Validated save payload consumed by the next scene transition (Continue).
@@ -109,11 +115,6 @@ var _pending_respawn_point: Variant = null
 var _transition_overlay: CanvasLayer
 var _fade_rect: ColorRect
 var _loading_screen: VoyageLoadingScreen
-## Rooms the current room's exits lead to, loaded in the background after each arrival so
-## walking through an exit does not wait on the disk. Only the current neighbours are kept.
-var _neighbor_scenes: Dictionary[String, PackedScene] = {}
-## Neighbour paths whose threaded load is still running.
-var _neighbor_requests: Array[String] = []
 
 
 func _ready() -> void:
@@ -135,29 +136,9 @@ func _ready() -> void:
 	unsaved_progress = UNSAVED_PROGRESS.new()
 	unsaved_progress.name = "UnsavedProgress"
 	add_child(unsaved_progress)
-	set_process(false)
-
-
-## Background loads cut off by quitting fail with parse errors; let them finish first.
-func _exit_tree() -> void:
-	for path: String in _neighbor_requests:
-		ResourceLoader.load_threaded_get(path)
-	_neighbor_requests.clear()
-	_neighbor_scenes.clear()
-
-
-## Collects finished neighbour loads; runs only while some are in flight.
-func _process(_delta: float) -> void:
-	for path: String in _neighbor_requests.duplicate():
-		var status := ResourceLoader.load_threaded_get_status(path)
-		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			continue
-		_neighbor_requests.erase(path)
-		if status == ResourceLoader.THREAD_LOAD_LOADED:
-			var scene := ResourceLoader.load_threaded_get(path) as PackedScene
-			if scene != null:
-				_neighbor_scenes[path] = scene
-	set_process(not _neighbor_requests.is_empty())
+	scene_loader = BACKGROUND_SCENE_LOADER.new()
+	scene_loader.name = "BackgroundSceneLoader"
+	add_child(scene_loader)
 
 
 func register_player(active_player: Player) -> void:
@@ -581,7 +562,7 @@ func _transition_scene(
 	var started_msec := Time.get_ticks_msec()
 	# A neighbour preloaded after the last arrival is ready at once. Otherwise read the
 	# destination in parallel with fade-out, without blocking a frame.
-	var destination: PackedScene = _neighbor_scenes.get(scene_path)
+	var destination: PackedScene = scene_loader.get_loaded(scene_path)
 	var current_scene := get_tree().current_scene
 	var previous_difficulty := _difficulty_id
 	var rollback: RefCounted
@@ -598,13 +579,17 @@ func _transition_scene(
 	_loading_screen.begin(scene_path, show_loading)
 	if destination != null:
 		_loading_screen.report_resources(1.0)
-	var needs_request := destination == null and not _neighbor_requests.has(scene_path)
-	var load_in_background := _can_load_in_background()
+	# A neighbour load of this room already running is finished here; the rest of the queue is
+	# dropped, and any other running load ends before this room starts: loads must not overlap.
+	scene_loader.cancel_queued()
+	var needs_request := destination == null and not scene_loader.take_running(scene_path)
 	var load_error := OK
-	if needs_request and load_in_background:
-		load_error = ResourceLoader.load_threaded_request(scene_path, "PackedScene")
-	# A neighbour load still in flight is finished here instead of by _process.
-	_neighbor_requests.erase(scene_path)
+	var requested := false
+	if needs_request and BackgroundSceneLoader.can_load_in_background():
+		scene_loader.load_shared_first()
+		if not scene_loader.is_running():
+			load_error = BackgroundSceneLoader.request(scene_path)
+			requested = true
 	if waystone:
 		await _play_waystone_departure()
 	else:
@@ -613,8 +598,9 @@ func _transition_scene(
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 	# Without threads the request stalls the game, so it waits until the screen is covered.
-	if needs_request and not load_in_background:
-		load_error = ResourceLoader.load_threaded_request(scene_path, "PackedScene")
+	if needs_request and not requested:
+		await _wait_for_background_load(started_msec)
+		load_error = BackgroundSceneLoader.request(scene_path)
 	var player_state: RefCounted
 	# New Game and Continue replace progress; ordinary travel and respawn carry it over.
 	if carry_player_progress and is_instance_valid(player) and load_payload.is_empty():
@@ -705,6 +691,8 @@ func _transition_scene(
 			await ROOM_RENDER_SWEEP.prepare(get_tree().current_scene, player.camera)
 		if scene_path.begins_with(BIOMES_ROOT):
 			await _warm_up_enemy_effects(scene_path)
+		_preload_neighbors()
+		await scene_loader.wait_until_idle(neighbor_cover_seconds)
 		_loading_screen.prepare_render()
 		await _prepare_arrival_render()
 	if error != OK and get_tree().current_scene == current_scene and rollback != null:
@@ -843,22 +831,13 @@ func _get_note_progress() -> Node:
 ## Reads scenes in the background before they are needed, such as while the main menu is open.
 ## The next arrival keeps only its own neighbours, so these are released after it.
 func preload_scenes(paths: Array[String]) -> void:
-	if not _can_load_in_background():
-		return
-	for path: String in paths:
-		if _neighbor_scenes.has(path) or _neighbor_requests.has(path):
-			continue
-		if not ResourceLoader.exists(path, "PackedScene"):
-			continue
-		if ResourceLoader.load_threaded_request(path, "PackedScene") == OK:
-			_neighbor_requests.append(path)
-	set_process(not _neighbor_requests.is_empty())
+	scene_loader.enqueue(paths)
 
 
-## Starts background loads of the scenes this room's exits lead to and forgets the rest.
+## Queues the scenes this room's exits lead to and forgets the rest.
 ## Skipped without threads: the loads would freeze the room Foxy has just entered.
 func _preload_neighbors() -> void:
-	if not _can_load_in_background():
+	if not BackgroundSceneLoader.can_load_in_background():
 		return
 	var scene := get_tree().current_scene
 	var wanted: Array[String] = []
@@ -867,15 +846,31 @@ func _preload_neighbors() -> void:
 			continue
 		if ResourceLoader.exists(path, "PackedScene"):
 			wanted.append(path)
-	for path: String in _neighbor_scenes.keys():
-		if not wanted.has(path):
-			_neighbor_scenes.erase(path)
-	for path: String in wanted:
-		if _neighbor_scenes.has(path) or _neighbor_requests.has(path):
-			continue
-		if ResourceLoader.load_threaded_request(path, "PackedScene") == OK:
-			_neighbor_requests.append(path)
-	set_process(not _neighbor_requests.is_empty())
+	scene_loader.keep_only(wanted)
+	scene_loader.enqueue(wanted)
+
+
+## Waits, behind the covered screen, for another scene's background load to end. A slow load is
+## waited out; only one whose progress stops for `load_stall_seconds` is left running.
+func _wait_for_background_load(started_msec: int) -> void:
+	var last_progress := -1.0
+	var last_path := ""
+	var progress_moved_msec := Time.get_ticks_msec()
+	while scene_loader.is_running():
+		var progress := scene_loader.get_running_progress()
+		# The queue moving on to its next load counts as progress, though it starts again at 0.
+		if progress > last_progress or scene_loader.get_running_path() != last_path:
+			last_path = scene_loader.get_running_path()
+			last_progress = progress
+			progress_moved_msec = Time.get_ticks_msec()
+		if Time.get_ticks_msec() - started_msec >= int(chart_delay_seconds * 1000.0):
+			_loading_screen.reveal()
+		if Time.get_ticks_msec() - progress_moved_msec >= int(load_stall_seconds * 1000.0):
+			push_warning(
+				"GameManager: tải nền trước đó đứng yên ở %.0f%%." % (last_progress * 100.0)
+			)
+			return
+		await get_tree().process_frame
 
 
 ## Takes the room off every camera layer. Unlike `visible`, no gameplay script writes layers.
@@ -912,10 +907,6 @@ func _warm_up_enemy_effects(scene_path: String) -> void:
 		)
 		await fade.timeout
 	await warmup.prepare(get_tree().current_scene, pending, player)
-
-
-func _can_load_in_background() -> bool:
-	return OS.has_feature(THREADS_FEATURE)
 
 
 ## A room lists every exit it was built with, so one that is locked or sealed on arrival is
