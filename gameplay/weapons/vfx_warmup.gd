@@ -3,6 +3,10 @@ extends RefCounted
 ## Keep the materials alive so later effects reuse the renderer's prepared resources.
 
 const VIEWPORT_SIZE := Vector2i(64, 64)
+const DRAWN_FRAMES := 2
+## Quads of one batch are spread along this much of the orthographic view, centred on it.
+const SURFACE_ROW_METERS := 3.0
+const SURFACE_STEP_METERS := 0.1
 ## Retain the scene outside its own script to avoid a scene/script reference cycle.
 ## CharmVfx.spawn's load() then reuses the resource cache between separate bursts.
 const CHARM_VFX_SCENE: PackedScene = preload("res://gameplay/charms/active/charm_vfx.tscn")
@@ -57,17 +61,33 @@ static func prepare(parent: Node) -> void:
 	camera.size = 4.0
 	viewport.add_child(camera)
 	camera.make_current()
+	var batch := WarmupBatch.new()
+	var index := 0
+	while index < SHADERS.size():
+		var surfaces: Array[MeshInstance3D] = []
+		for shader: Shader in SHADERS.slice(index, index + batch.size):
+			var material := ShaderMaterial.new()
+			material.shader = shader
+			_materials.append(material)
+			surfaces.append(_add_surface(viewport, material, surfaces.size()))
+		index += surfaces.size()
+		batch.start()
+		# Actual draws are required; hidden nodes and resource preloads do not prepare pipelines.
+		for frame in DRAWN_FRAMES:
+			await RenderingServer.frame_post_draw
+		batch.finish(DRAWN_FRAMES)
+		for surface: MeshInstance3D in surfaces:
+			surface.queue_free()
+	viewport.queue_free()
+
+
+## Quads of one batch sit side by side, each inside the camera's view.
+static func _add_surface(viewport: SubViewport, material: Material, slot: int) -> MeshInstance3D:
 	var surface := MeshInstance3D.new()
 	surface.mesh = QuadMesh.new()
-	surface.position.z = -2.0
+	var row_x := fmod(slot * SURFACE_STEP_METERS, SURFACE_ROW_METERS) - SURFACE_ROW_METERS * 0.5
+	surface.position = Vector3(row_x, 0.0, -2.0)
 	surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	surface.material_override = material
 	viewport.add_child(surface)
-	for shader: Shader in SHADERS:
-		var material := ShaderMaterial.new()
-		material.shader = shader
-		_materials.append(material)
-		surface.material_override = material
-		# Actual draws are required; hidden nodes and resource preloads do not prepare pipelines.
-		await RenderingServer.frame_post_draw
-		await RenderingServer.frame_post_draw
-	viewport.queue_free()
+	return surface

@@ -234,28 +234,62 @@ func _play_spine(clip: String, loop: bool, start_seconds: float = 0.0) -> void:
 	skeleton.update_world_transform(SPINE_PHYSICS_NONE)
 
 
-func _create_spine() -> bool:
+## A loose copy of this enemy's Spine artwork for the loading screen to draw once, so its
+## skeleton and atlas are loaded and its materials compiled before the enemy first appears, as
+## when a raid wave climbs out of the ground. Call on an instance outside the tree. Returns
+## null when the enemy keeps its sprite sheet.
+func build_warmup_spine() -> Node3D:
+	if not _uses_spine():
+		return null
+	var spine := _make_spine()
+	if ground_depth_enabled:
+		SpineGroundDepth.apply_to(spine)
+	# The hit flash turns on Spine's two-colour tint, which draws through its own variant.
+	spine.world_transforms_changed.connect(_light_dark_colors)
+	return spine
+
+
+## The skeleton this enemy loads, or "" without one; the warmup draws each one once.
+func get_skeleton_data_path() -> String:
+	return skeleton_data_path if _uses_spine() else ""
+
+
+static func _light_dark_colors(sprite: Node) -> void:
+	for slot in sprite.get_skeleton().get_slots():
+		slot.get_applied_pose().set_has_dark_color(true)
+
+
+func _uses_spine() -> bool:
 	# Avoid a hard dependency on the extension: builds without it keep the sprite sheet.
-	if (
-		skeleton_data_path.is_empty()
-		or not ClassDB.class_exists(SPINE_SPRITE_CLASS)
-		or not ResourceLoader.exists(skeleton_data_path)
-	):
-		return false
+	return (
+		not skeleton_data_path.is_empty()
+		and ClassDB.class_exists(SPINE_SPRITE_CLASS)
+		and ResourceLoader.exists(skeleton_data_path)
+	)
+
+
+func _make_spine() -> Node3D:
 	var skeleton_data: Resource = _skeleton_data_cache.get(skeleton_data_path)
 	if skeleton_data == null:
 		skeleton_data = load(skeleton_data_path)
 		_skeleton_data_cache[skeleton_data_path] = skeleton_data
-	_spine = ClassDB.instantiate(SPINE_SPRITE_CLASS) as Node3D
-	_spine.name = "Spine"
-	_spine.set("skeleton_data_res", skeleton_data)
-	_spine.set("pixel_size", spine_pixel_size)
-	_spine.set("update_mode", SPINE_UPDATE_PROCESS)
-	_spine.set("shadow_casting", SPINE_SHADOW_DOUBLE_SIDED)
-	_spine.position = Vector3.UP * lift_meters
+	var spine := ClassDB.instantiate(SPINE_SPRITE_CLASS) as Node3D
+	spine.name = "Spine"
+	spine.set("skeleton_data_res", skeleton_data)
+	spine.set("pixel_size", spine_pixel_size)
+	spine.set("update_mode", SPINE_UPDATE_PROCESS)
+	spine.set("shadow_casting", SPINE_SHADOW_DOUBLE_SIDED)
+	spine.position = Vector3.UP * lift_meters
 	# Its basis changes every drawn frame; interpolating it again would lag and stutter. It
 	# still follows the enemy's interpolated position.
-	_spine.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	spine.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	return spine
+
+
+func _create_spine() -> bool:
+	if not _uses_spine():
+		return false
+	_spine = _make_spine()
 	add_child(_spine)
 	if _spine.get_skeleton() == null:
 		push_warning("EnemySpineVisual: could not load %s." % skeleton_data_path)

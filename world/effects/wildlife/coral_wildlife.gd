@@ -79,6 +79,18 @@ func _ready() -> void:
 	set_process(true)
 
 
+## Read by the loading screen's effect warmup, which draws one stork once per session.
+func get_warmup_key() -> String:
+	return "flying_stork"
+
+
+func get_warmup_visuals() -> Array[Node]:
+	var visuals: Array[Node] = []
+	if stork_skeleton != null and ClassDB.class_exists("SpineSprite3D"):
+		visuals.append(FlyingStork.build_warmup_visuals(stork_skeleton, stork_pixel_size))
+	return visuals
+
+
 func _process(delta: float) -> void:
 	_stork_seconds -= delta
 	if _stork_seconds <= 0.0:

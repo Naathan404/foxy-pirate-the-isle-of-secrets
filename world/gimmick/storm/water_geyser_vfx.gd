@@ -63,6 +63,17 @@ func setup(strike_profile: StormStrikeProfile) -> void:
 
 
 func _ready() -> void:
+	_build_parts()
+
+
+## Builds every part without running the strike, so the loading screen can draw them once and
+## compile their shaders before the first eruption. Call after setup(), before the tree.
+func build_warmup_visuals() -> void:
+	_build_parts()
+	_splash.visible = true
+
+
+func _build_parts() -> void:
 	var radius := _profile.radius_meters
 	_build_ground(radius)
 	var main_size := MAIN_JET_METERS

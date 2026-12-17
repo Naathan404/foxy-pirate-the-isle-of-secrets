@@ -141,35 +141,17 @@ func _present() -> void:
 
 
 func _validate_routes(candidates: Array[BuildingDefinition], request_id: int) -> void:
-	var pending: Array[BuildingDefinition] = []
 	var routes: Array[BuildingDefinition] = []
 	for destination: BuildingDefinition in candidates:
-		var cached: PackedScene = _route_scene_cache.get(destination.travel_scene)
-		if cached != null:
-			if EXIT_CATALOG.has_waystone_arrival(cached, destination.flag):
-				routes.append(destination)
+		var target: PackedScene = _route_scene_cache.get(destination.travel_scene)
+		if target == null:
+			# One at a time with room preloads: overlapping scene loads can stall for good.
+			target = await _session.scene_loader.load_scene(destination.travel_scene)
+		if target == null:
 			continue
-		var error := ResourceLoader.load_threaded_request(destination.travel_scene, "PackedScene")
-		if error == OK or error == ERR_BUSY:
-			pending.append(destination)
-	while not pending.is_empty():
-		for destination: BuildingDefinition in pending.duplicate():
-			var status := ResourceLoader.load_threaded_get_status(destination.travel_scene)
-			if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-				continue
-			pending.erase(destination)
-			var target: PackedScene
-			if status == ResourceLoader.THREAD_LOAD_LOADED:
-				target = ResourceLoader.load_threaded_get(destination.travel_scene) as PackedScene
-			elif ResourceLoader.has_cached(destination.travel_scene):
-				# A neighbour preload may have collected this shared request first.
-				target = load(destination.travel_scene) as PackedScene
-			if target != null:
-				_route_scene_cache[destination.travel_scene] = target
-				if EXIT_CATALOG.has_waystone_arrival(target, destination.flag):
-					routes.append(destination)
-		if not pending.is_empty():
-			await get_tree().process_frame
+		_route_scene_cache[destination.travel_scene] = target
+		if EXIT_CATALOG.has_waystone_arrival(target, destination.flag):
+			routes.append(destination)
 	if request_id == _route_request_id and is_instance_valid(_menu):
 		routes.sort_custom(
 			func(a: BuildingDefinition, b: BuildingDefinition) -> bool:

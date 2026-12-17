@@ -31,6 +31,10 @@ static func for_scene(requester: Node) -> GoldPickupPool:
 
 func _ready() -> void:
 	set_process(prewarm_count > 0)
+	# The pool appears with its room, while the arrival is still paused behind the cover: filling
+	# it there keeps the coin creation out of the first frames of play.
+	if prewarm_count > 0:
+		process_mode = Node.PROCESS_MODE_ALWAYS
 
 
 func spawn_gold(
@@ -65,7 +69,10 @@ func _process(_delta: float) -> void:
 	if needs_growth:
 		for index in mini(create_per_frame, max_pickups - _created):
 			_create_coin()
-	_activate_pending()
+	if _created >= warm_target:
+		process_mode = Node.PROCESS_MODE_INHERIT
+	if not get_tree().paused:
+		_activate_pending()
 	var can_progress := (
 		not _pending.is_empty() and (not _available.is_empty() or _created < max_pickups)
 	)

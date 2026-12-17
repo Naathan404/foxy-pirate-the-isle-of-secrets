@@ -67,6 +67,24 @@ static func spawn(
 	return strike
 
 
+## The parts a strike with `strike_profile` shows, built without timing or damage, so the loading
+## screen can draw them once and compile their shaders. Strip the scripts before the tree.
+static func build_warmup_visuals(strike_profile: StormStrikeProfile) -> Node3D:
+	var strike := StormStrike.new()
+	strike.profile = strike_profile
+	if strike_profile.look == StormStrikeProfile.Look.WATER_GEYSER:
+		var geyser := WaterGeyserVfx.new()
+		geyser.setup(strike_profile)
+		geyser.build_warmup_visuals()
+		strike.add_child(geyser)
+		return strike
+	strike._bolt_material = strike._make_bolt_material()
+	strike._build_telegraph()
+	strike._build_bolt()
+	strike._bolt.visible = true
+	return strike
+
+
 func _ready() -> void:
 	if profile == null:
 		push_error("StormStrike: spawn it with a StormStrikeProfile.")

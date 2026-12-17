@@ -30,11 +30,17 @@ static func for_scene(requester: Node) -> LootTrailPool:
 func _ready() -> void:
 	_target_count = mini(prewarm_count, max_trails)
 	set_process(_target_count > 0)
+	# The pool appears with its room, while the arrival is still paused behind the cover: filling
+	# it there keeps the ribbon creation out of the first frames of play.
+	if _target_count > 0:
+		process_mode = Node.PROCESS_MODE_ALWAYS
 
 
 func _process(_delta: float) -> void:
 	for index in mini(create_per_frame, _target_count - _created):
 		_available.append(_create_trail())
+	if _created >= mini(prewarm_count, max_trails):
+		process_mode = Node.PROCESS_MODE_INHERIT
 	set_process(_created < _target_count)
 
 
