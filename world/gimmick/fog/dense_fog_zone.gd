@@ -30,6 +30,8 @@ const MIN_FIELD_CELLS := 20
 const MAX_FIELD_CELLS := 64
 const REVEAL_REACH_SOFTNESS_SCALE := 0.80
 const MIN_CREEP_SOURCE_DENSITY := 0.06
+## Below this a cell still regrows; at or above it the cell counts as dense and stops changing.
+const THIN_DENSITY := 0.999
 
 @export_group("Zone Area")
 ## Width (X) and depth (Z) of the dense fog region in meters; editable directly per room.
@@ -179,6 +181,12 @@ var _field_bytes: PackedByteArray = PackedByteArray()
 var _field_image: Image
 var _field_texture: ImageTexture
 var _active_bursts: Array[Dictionary] = []
+## Cells below full density, as an inclusive column/row rectangle; empty when none is. Only
+## these cells and those a clearing reaches can change, so a step skips the rest of the field.
+var _thin_cells := Rect2i()
+## Cells written since the field texture was last uploaded; `_upload_all` covers every cell.
+var _dirty_cells := Rect2i()
+var _upload_all := true
 var _fixed_reveal_sources: Dictionary[Node3D, float] = {}
 
 
@@ -689,6 +697,8 @@ func _rebuild_field() -> void:
 		_field_cols, _field_rows, false, Image.FORMAT_R8, _field_bytes
 	)
 	_field_texture = ImageTexture.create_from_image(_field_image)
+	_thin_cells = Rect2i()
+	_dirty_cells = Rect2i()
 
 
 func _reset_field_dense() -> void:
@@ -696,6 +706,8 @@ func _reset_field_dense() -> void:
 		return
 	_field_density.fill(1.0)
 	_field_next.fill(1.0)
+	_thin_cells = Rect2i()
+	_upload_all = true
 	_upload_field_texture()
 
 
@@ -761,10 +773,22 @@ func _step_field_substep(
 			var local := to_local(source.global_position)
 			fixed_reveals.append(Vector3(local.x, local.z, _fixed_reveal_sources[source]))
 
-	for row in range(_field_rows):
+	var region := _thin_cells
+	if clear_active:
+		region = _merge_cells(region, _cells_within(center_local, clear_reach))
+	for reveal: Vector3 in fixed_reveals:
+		region = _merge_cells(region, _cells_within(Vector2(reveal.x, reveal.y), reveal.z))
+	# Everything else is at full density and out of reach: nothing there can change.
+	if not region.has_area():
+		return false
+	var whole_field := region.size == Vector2i(_field_cols, _field_rows)
+	var thin_min := Vector2i(_field_cols, _field_rows)
+	var thin_max := Vector2i(-1, -1)
+
+	for row in range(region.position.y, region.end.y):
 		var cz := ((float(row) + 0.5) / float(_field_rows) - 0.5) * _field_span.y
 		var row_offset := row * _field_cols
-		for col in range(_field_cols):
+		for col in range(region.position.x, region.end.x):
 			var idx := row_offset + col
 			var d := _field_density[idx]
 			var cx := ((float(col) + 0.5) / float(_field_cols) - 0.5) * _field_span.x
@@ -823,15 +847,57 @@ func _step_field_substep(
 				changed = true
 			if next_d > max_after:
 				max_after = next_d
+			if next_d < THIN_DENSITY:
+				thin_min = thin_min.min(Vector2i(col, row))
+				thin_max = thin_max.max(Vector2i(col, row))
 
-	if not clear_active and not snap_immediately and max_after < MIN_CREEP_SOURCE_DENSITY:
+	# Cells outside the region are dense, so only a step over the whole field can find it empty.
+	if (
+		whole_field
+		and not clear_active
+		and not snap_immediately
+		and max_after < MIN_CREEP_SOURCE_DENSITY
+	):
 		if _reseed_perimeter_if_empty(dt):
 			changed = true
+			# The reseeded rim is still thin, so the whole field stays under watch.
+			thin_min = Vector2i.ZERO
+			thin_max = Vector2i(_field_cols - 1, _field_rows - 1)
 
-	var temp := _field_density
-	_field_density = _field_next
-	_field_next = temp
+	for row in range(region.position.y, region.end.y):
+		var row_offset := row * _field_cols
+		for col in range(region.position.x, region.end.x):
+			_field_density[row_offset + col] = _field_next[row_offset + col]
+	_thin_cells = Rect2i(thin_min, thin_max - thin_min + Vector2i.ONE)
+	if thin_max.x < 0:
+		_thin_cells = Rect2i()
+	_dirty_cells = _merge_cells(_dirty_cells, region)
 	return changed
+
+
+## Field cells whose centres may lie within `radius` of `center_local`, clipped to the field.
+func _cells_within(center_local: Vector2, radius: float) -> Rect2i:
+	var from := Vector2i(
+		floori((center_local.x - radius) / _field_step.x + _field_cols * 0.5 - 0.5),
+		floori((center_local.y - radius) / _field_step.y + _field_rows * 0.5 - 0.5)
+	)
+	var to := Vector2i(
+		ceili((center_local.x + radius) / _field_step.x + _field_cols * 0.5 - 0.5),
+		ceili((center_local.y + radius) / _field_step.y + _field_rows * 0.5 - 0.5)
+	)
+	from = from.clamp(Vector2i.ZERO, Vector2i(_field_cols, _field_rows))
+	to = to.clamp(Vector2i(-1, -1), Vector2i(_field_cols - 1, _field_rows - 1))
+	if to.x < from.x or to.y < from.y:
+		return Rect2i()
+	return Rect2i(from, to - from + Vector2i.ONE)
+
+
+static func _merge_cells(a: Rect2i, b: Rect2i) -> Rect2i:
+	if not a.has_area():
+		return b
+	if not b.has_area():
+		return a
+	return a.merge(b)
 
 
 func _step_active_bursts(dt: float) -> void:
@@ -843,10 +909,13 @@ func _step_active_bursts(dt: float) -> void:
 		var rem := float(burst["remaining"]) - dt
 		burst["remaining"] = rem
 		var rate := maxf(fog_clear_speed * 0.95, 0.45) * dt
-		for row in range(_field_rows):
+		var cells := _cells_within(center, radius)
+		_thin_cells = _merge_cells(_thin_cells, cells)
+		_dirty_cells = _merge_cells(_dirty_cells, cells)
+		for row in range(cells.position.y, cells.end.y):
 			var cz := ((float(row) + 0.5) / float(_field_rows) - 0.5) * _field_span.y
 			var row_off := row * _field_cols
-			for col in range(_field_cols):
+			for col in range(cells.position.x, cells.end.x):
 				var cx := ((float(col) + 0.5) / float(_field_cols) - 0.5) * _field_span.x
 				var dist := Vector2(cx - center.x, cz - center.y).length()
 				if dist < radius:
@@ -925,9 +994,14 @@ func _reseed_perimeter_if_empty(dt: float) -> bool:
 func _upload_field_texture() -> void:
 	if _field_image == null or _field_texture == null:
 		return
-	var count := _field_density.size()
-	for idx in range(count):
-		_field_bytes[idx] = clampi(roundi(_field_density[idx] * 255.0), 0, 255)
+	var cells := Rect2i(0, 0, _field_cols, _field_rows) if _upload_all else _dirty_cells
+	for row in range(cells.position.y, cells.end.y):
+		var row_offset := row * _field_cols
+		for col in range(cells.position.x, cells.end.x):
+			var idx := row_offset + col
+			_field_bytes[idx] = clampi(roundi(_field_density[idx] * 255.0), 0, 255)
+	_dirty_cells = Rect2i()
+	_upload_all = false
 	_field_image.set_data(_field_cols, _field_rows, false, Image.FORMAT_R8, _field_bytes)
 	_field_texture.update(_field_image)
 

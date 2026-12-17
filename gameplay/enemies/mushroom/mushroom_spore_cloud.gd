@@ -102,6 +102,14 @@ func _ready() -> void:
 	_build_smoke_particles()
 
 
+## Builds the cloud's look without its poison, so the loading screen can draw it once and
+## compile its shaders. Call before the tree.
+func build_warmup_visuals() -> void:
+	_build_ground_mist()
+	_ground_mist_material.set_shader_parameter("opacity", _ground_mist_opacity)
+	_build_smoke_particles()
+
+
 func _physics_process(delta: float) -> void:
 	var step := maxf(delta, 0.0)
 	if _fading:

@@ -63,7 +63,7 @@ func _ready() -> void:
 	_logo.modulate.a = 0.0
 	# Without threads (Web) the request would block here; the menu then loads on the black frame.
 	if OS.has_feature("threads"):
-		ResourceLoader.load_threaded_request(next_scene)
+		BackgroundSceneLoader.request(next_scene)
 	_play()
 
 

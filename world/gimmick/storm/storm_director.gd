@@ -115,6 +115,24 @@ func _process(delta: float) -> void:
 	_fire_volley()
 
 
+## Read by the loading screen's effect warmup: storms with the same looks need no second pass.
+func get_warmup_key() -> String:
+	var looks := PackedStringArray()
+	for strike_profile: StormStrikeProfile in [profile, opening_profile]:
+		if strike_profile != null:
+			looks.append(str(strike_profile.look))
+	return "storm:" + ",".join(looks)
+
+
+## Read by the loading screen's effect warmup: one strike of each look this storm can call.
+func get_warmup_visuals() -> Array[Node]:
+	var visuals: Array[Node] = []
+	for strike_profile: StormStrikeProfile in [profile, opening_profile]:
+		if strike_profile != null:
+			visuals.append(StormStrike.build_warmup_visuals(strike_profile))
+	return visuals
+
+
 func start() -> void:
 	if running:
 		return

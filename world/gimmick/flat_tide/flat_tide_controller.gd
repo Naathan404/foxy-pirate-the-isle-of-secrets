@@ -127,6 +127,20 @@ var _active_zone_index := 0
 var _cycle_waiting := false
 
 
+## Read by the loading screen's effect warmup, which draws the warning glow once per session.
+func get_warmup_key() -> String:
+	return "flat_tide_warning"
+
+
+func get_warmup_visuals() -> Array[Node]:
+	var visuals: Array[Node] = []
+	if warning_overlay_enabled:
+		var overlay := FlatTideWarningOverlay.new()
+		overlay.build_warmup_visuals()
+		visuals.append(overlay)
+	return visuals
+
+
 func _ready() -> void:
 	# //NLVP sửa: Sóng đầu chạy ngay; danh sách quyết định thứ tự các hướng.
 	if sequential_zones:

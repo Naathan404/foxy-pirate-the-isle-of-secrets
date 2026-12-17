@@ -58,6 +58,7 @@ func _warm_all() -> void:
 	_warm_body_scale_shader()
 	_warm_mist_shader()
 	_warm_shockwave()
+	SeraphinaCombatVfx.spawn_slam_impact(_world, _world.global_position, Vector3.UP)
 	_warm_venom_pool()
 	_warm_hair_bolt()
 	_warm_thorn_ring()
