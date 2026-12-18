@@ -161,7 +161,8 @@ Kiểm tra:
 | 44 | 16 | Nhịp cố định, học được, 1 máu |
 | 14 | 10 | Quanh Foxy (bản đầu 4: quá nhẹ cho ★5) |
 | 22 | 4 | Quanh Foxy, thêm áp lực khi giữ trụ |
-| 24, 25 | — | Chỉ chạy trong Raid |
+| 24 | 5 / 60 s | Raid, từ đợt 2 (đo với quái bị hạ mỗi 3 s; Raid thật dài hơn nên nhiều vòng hơn) |
+| 25 | 2–3 / 40–60 s | Raid; cột nạp sét rồi mới đánh |
 
 ## 5. Lore nháp (chờ người phụ trách lore duyệt, KHÔNG đưa vào game)
 
