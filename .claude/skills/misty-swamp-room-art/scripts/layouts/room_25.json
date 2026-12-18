@@ -1,7 +1,7 @@
 {
   "scene": "world/biomes/misty_swamp/map/room_25.tscn",
   "base": "large",
-  "theme": "vuon_nam",
+  "theme": "nha_san",
   "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_25.json",
   "material": "world/biomes/misty_swamp/ground/misty_swamp_room_25_ground.tres",
   "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_25_ground.png",
@@ -68,22 +68,19 @@
     ]
   ],
   "city": {
-    "count": 7,
+    "count": 6,
     "kinds": {
-      "stilt_house": 3,
-      "fence": 2,
-      "crates": 2,
-      "laundry": 1,
-      "cart": 1,
-      "herb_bed": 3,
-      "wall_low": 1,
-      "lamp_post": 1,
-      "luggage": 1
+      "stilt_house": 6,
+      "laundry": 2,
+      "crates": 1,
+      "cradle": 1,
+      "toys": 1,
+      "fence": 2
     },
-    "street": 0.3,
-    "ring": "vanh_ngoai"
-  },
-  "forest": {
-    "count": 28
+    "street": 0.15,
+    "water_kinds": [
+      "stilt_house",
+      "fence"
+    ]
   }
 }

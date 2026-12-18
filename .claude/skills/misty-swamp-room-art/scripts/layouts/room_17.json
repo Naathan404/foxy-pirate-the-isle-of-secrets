@@ -1,7 +1,7 @@
 {
   "scene": "world/biomes/misty_swamp/map/room_17.tscn",
   "base": "large",
-  "theme": "bai_lau",
+  "theme": "rung_khong_lo",
   "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_17.json",
   "material": "world/biomes/misty_swamp/ground/misty_swamp_room_17_ground.tres",
   "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_17_ground.png",
@@ -67,5 +67,14 @@
       0,
       4
     ]
-  ]
+  ],
+  "city": {
+    "count": 3,
+    "kinds": {
+      "root_wall": 4,
+      "column_fallen": 1,
+      "rubble": 1
+    },
+    "street": 0
+  }
 }

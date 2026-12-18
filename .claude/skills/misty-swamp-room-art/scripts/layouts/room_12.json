@@ -1,7 +1,7 @@
 {
   "scene": "world/biomes/misty_swamp/map/room_12.tscn",
   "base": "large",
-  "theme": "bai_bun",
+  "theme": "nha_san",
   "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_12.json",
   "material": "world/biomes/misty_swamp/ground/misty_swamp_room_12_ground.tres",
   "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_12_ground.png",
@@ -77,7 +77,22 @@
   ],
   "hub_radius": 3.5,
   "forest": {
-    "count": 22,
-    "south_path_clearance": 7.0
+    "south_path_clearance": 7
+  },
+  "city": {
+    "count": 9,
+    "kinds": {
+      "stilt_house": 6,
+      "laundry": 2,
+      "crates": 1,
+      "cradle": 1,
+      "toys": 1,
+      "fence": 2
+    },
+    "street": 0.15,
+    "water_kinds": [
+      "stilt_house",
+      "fence"
+    ]
   }
 }

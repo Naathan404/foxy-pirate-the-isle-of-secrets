@@ -1,7 +1,7 @@
 {
   "scene": "world/biomes/misty_swamp/map/room_41.tscn",
   "base": "large",
-  "theme": "bai_lau",
+  "theme": "nghia_dia",
   "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_41.json",
   "material": "world/biomes/misty_swamp/ground/misty_swamp_room_41_ground.tres",
   "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_41_ground.png",
@@ -55,19 +55,16 @@
     ]
   ],
   "city": {
-    "count": 5,
+    "count": 9,
     "kinds": {
-      "fence": 3,
-      "herb_bed": 3,
-      "tent": 2,
+      "stele": 6,
+      "column_fallen": 1,
+      "rubble": 2,
       "luggage": 2,
-      "crates": 2,
-      "cart": 1,
-      "laundry": 2,
+      "altar": 1,
       "lamp_post": 1
     },
-    "street": 0.1,
-    "ring": "ngoai_o"
+    "street": 0.1
   },
   "cuts": [
     {

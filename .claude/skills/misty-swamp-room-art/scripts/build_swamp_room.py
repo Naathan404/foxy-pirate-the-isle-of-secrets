@@ -172,8 +172,11 @@ def prepare(layout):
 	configure(layout.get("base", "large"))
 	theme = THEMES[layout.get("theme", "dao_dam")]
 	PALETTE.update(theme["palette"])
+	# `tree_scale` enlarges every melaleuca of the theme (giant forest); collision scales too.
+	tree_scale = theme.get("tree_scale", 1.0)
 	for key, weight in theme["tree_weights"].items():
-		TREE_VARIANTS[key] = (weight, TREE_VARIANTS[key][1])
+		low, high = TREE_VARIANTS[key][1]
+		TREE_VARIANTS[key] = (weight, (low * tree_scale, high * tree_scale))
 	for section in ("forest", "backdrop", "plants"):
 		merged = dict(THEMES["dao_dam"][section])
 		merged.update(theme[section])

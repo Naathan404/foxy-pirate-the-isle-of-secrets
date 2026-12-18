@@ -72,6 +72,14 @@
 <line x1="1735" y1="1680" x2="1775" y2="1680" stroke="#e7c786" stroke-width="6"/>
 <line x1="160" y1="1084" x2="160" y2="1176" stroke="#e7c786" stroke-width="6"/>
 <line x1="3475" y1="1020" x2="3640" y2="1020" stroke="#f2b561" stroke-width="5"/>
+<line x1="2065" y1="580" x2="2025" y2="580" stroke="#829e8f" stroke-width="5"/>
+<line x1="1485" y1="580" x2="1445" y2="580" stroke="#829e8f" stroke-width="5"/>
+<line x1="1485" y1="1020" x2="1445" y2="1020" stroke="#829e8f" stroke-width="5"/>
+<line x1="1775" y1="1020" x2="1735" y2="1020" stroke="#829e8f" stroke-width="5"/>
+<line x1="2355" y1="1240" x2="2315" y2="1240" stroke="#829e8f" stroke-width="5"/>
+<line x1="1900" y1="1304" x2="1900" y2="1396" stroke="#829e8f" stroke-width="5"/>
+<line x1="450" y1="1084" x2="450" y2="1176" stroke="#829e8f" stroke-width="5"/>
+<line x1="450" y1="1304" x2="450" y2="1396" stroke="#829e8f" stroke-width="5"/>
 <g data-room="00"><rect x="3225" y="956" width="250" height="128" rx="15" fill="#1b302b" stroke="#f2b561" stroke-width="2"/>
 <text x="3239" y="987" fill="#f2b561" font-size="23" font-weight="700" text-anchor="start">ROOM 00</text>
 <text x="3460" y="987" fill="#f2b561" font-size="16" font-weight="400" text-anchor="end">Checkpoint</text>

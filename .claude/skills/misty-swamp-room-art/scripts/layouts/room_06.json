@@ -1,7 +1,7 @@
 {
   "scene": "world/biomes/misty_swamp/map/room_06.tscn",
   "base": "large",
-  "theme": "dao_dam",
+  "theme": "rung_nam",
   "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_06.json",
   "material": "world/biomes/misty_swamp/ground/misty_swamp_room_06_ground.tres",
   "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_06_ground.png",
@@ -79,9 +79,8 @@
     2,
     -2
   ],
-  "hub_radius": 6.0,
+  "hub_radius": 6,
   "forest": {
-    "count": 34,
-    "south_path_clearance": 7.0
+    "south_path_clearance": 7
   }
 }

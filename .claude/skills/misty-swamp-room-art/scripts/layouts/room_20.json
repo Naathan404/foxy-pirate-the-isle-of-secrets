@@ -1,7 +1,7 @@
 {
   "scene": "world/biomes/misty_swamp/map/room_20.tscn",
   "base": "large",
-  "theme": "vuon_nam",
+  "theme": "xom_phai",
   "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_20.json",
   "material": "world/biomes/misty_swamp/ground/misty_swamp_room_20_ground.tres",
   "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_20_ground.png",
@@ -72,5 +72,21 @@
       0,
       6
     ]
-  ]
+  ],
+  "city": {
+    "count": 9,
+    "kinds": {
+      "stilt_house": 2,
+      "wall_a": 2,
+      "wall_b": 1,
+      "doorway": 1,
+      "cradle": 1,
+      "toys": 2,
+      "sickbed": 1,
+      "laundry": 1,
+      "bookshelf": 1,
+      "luggage": 1
+    },
+    "street": 0.3
+  }
 }
