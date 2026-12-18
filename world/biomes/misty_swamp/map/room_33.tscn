@@ -61,12 +61,14 @@
 [ext_resource type="PackedScene" path="res://gameplay/enemies/firefly/firefly.tscn" id="room_enemy_firefly"]
 
 [ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/venom_vine.tscn" id="room_enemy_venom_vine"]
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_wall_low.tscn" id="city_wall_low"]
+
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_wall_low_b.tscn" id="city_wall_low_b"]
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_column_b.tscn" id="city_column_b"]
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_column_short.tscn" id="city_column_short"]
+
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_doorway.tscn" id="city_doorway"]
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_rubble.tscn" id="city_rubble"]
+
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_column.tscn" id="city_column"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_topiary.tscn" id="city_topiary"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_fountain.tscn" id="city_fountain"]
 
 [node name="room_33" instance=ExtResource("1_base")]
 editor_description = "33 — Ngã Ba Bùn Nâu | Trung gian"
@@ -188,200 +190,200 @@ editor_description = "Generated: glowing mushroom clusters (no collision)."
 editor_description = "Generated: breakable forgotten-city props (stone and wood, scattered over dry land)."
 
 [node name="Tree01" parent="Forest" instance=ExtResource("tree_03")]
-transform = Transform3D(2.0144, 0, 0, 0, 2.0144, 0, -0, 0, 2.0144, 13.069, 0.294, 14.609)
+transform = Transform3D(2.0719, 0, 0, 0, 2.0719, 0, -0, 0, 2.0719, 13.069, 0.294, 14.609)
 water_contact = 1
 
-[node name="Tree02" parent="Forest" instance=ExtResource("tree_04")]
-transform = Transform3D(1.7844, 0, 0, 0, 1.7844, 0, -0, 0, 1.7844, -10.365, 0.294, -17.417)
+[node name="Tree02" parent="Forest" instance=ExtResource("tree_01")]
+transform = Transform3D(1.3939, 0, 0, 0, 1.3939, 0, -0, 0, 1.3939, -10.365, 0.294, -17.417)
 water_contact = 1
 
-[node name="Tree03" parent="Forest" instance=ExtResource("tree_04")]
-transform = Transform3D(1.8245, 0, 0, 0, 1.8245, 0, -0, 0, 1.8245, 14.166, 0.294, -10.549)
+[node name="Tree03" parent="Forest" instance=ExtResource("tree_03")]
+transform = Transform3D(2.0313, 0, 0, 0, 2.0313, 0, -0, 0, 2.0313, 14.166, 0.294, -10.549)
 water_contact = 1
 
-[node name="Tree04" parent="Forest" instance=ExtResource("tree_03")]
-transform = Transform3D(2.0709, 0, 0, 0, 2.0709, 0, -0, 0, 2.0709, -5.8039, 0.294, 11.965)
+[node name="Tree04" parent="Forest" instance=ExtResource("tree_05")]
+transform = Transform3D(1.9063, 0, 0, 0, 1.9063, 0, -0, 0, 1.9063, -5.8039, 0.294, 11.965)
 water_contact = 1
 
-[node name="Tree05" parent="Forest" instance=ExtResource("tree_03")]
-transform = Transform3D(1.9971, 0, 0, 0, 1.9971, 0, -0, 0, 1.9971, -8.3774, 0.294, -11.654)
+[node name="Tree05" parent="Forest" instance=ExtResource("tree_02")]
+transform = Transform3D(2.0326, 0, 0, 0, 2.0326, 0, -0, 0, 2.0326, -8.3774, 0.294, -11.654)
 water_contact = 1
 
-[node name="Tree06" parent="Forest" instance=ExtResource("tree_05")]
-transform = Transform3D(1.8158, 0, 0, 0, 1.8158, 0, -0, 0, 1.8158, 14.14, 0.294, 11.438)
+[node name="Tree06" parent="Forest" instance=ExtResource("tree_03")]
+transform = Transform3D(2.0916, 0, 0, 0, 2.0916, 0, -0, 0, 2.0916, -8.3384, 0.294, 16.742)
 water_contact = 1
 
-[node name="Tree07" parent="Forest" instance=ExtResource("tree_02")]
-transform = Transform3D(2.1123, 0, 0, 0, 2.1123, 0, -0, 0, 2.1123, -8.3384, 0.294, 16.742)
+[node name="Tree07" parent="Forest" instance=ExtResource("tree_05")]
+transform = Transform3D(1.9952, 0, 0, 0, 1.9952, 0, -0, 0, 1.9952, 12.777, 0.294, 17.153)
 water_contact = 1
 
-[node name="Tree08" parent="Forest" instance=ExtResource("tree_01")]
-transform = Transform3D(1.6226, 0, 0, 0, 1.6226, 0, -0, 0, 1.6226, 12.777, 0.294, 17.153)
+[node name="Tree08" parent="Forest" instance=ExtResource("tree_03")]
+transform = Transform3D(1.9151, 0, 0, 0, 1.9151, 0, -0, 0, 1.9151, 7.2907, 0.294, -18.09)
 water_contact = 1
 
-[node name="Tree09" parent="Forest" instance=ExtResource("tree_02")]
-transform = Transform3D(1.8446, 0, 0, 0, 1.8446, 0, -0, 0, 1.8446, 7.2907, 0.294, -18.09)
+[node name="Tree09" parent="Forest" instance=ExtResource("tree_01")]
+transform = Transform3D(1.5399, 0, 0, 0, 1.5399, 0, -0, 0, 1.5399, 8.0407, 0.294, 18.236)
 water_contact = 1
 
-[node name="Tree10" parent="Forest" instance=ExtResource("tree_02")]
-transform = Transform3D(1.8652, 0, 0, 0, 1.8652, 0, -0, 0, 1.8652, -10.736, 0.294, 19.047)
+[node name="Tree10" parent="Forest" instance=ExtResource("tree_04")]
+transform = Transform3D(1.9946, 0, 0, 0, 1.9946, 0, -0, 0, 1.9946, -7.3734, 0.294, 20.518)
 water_contact = 1
 
-[node name="Tree11" parent="Forest" instance=ExtResource("tree_01")]
-transform = Transform3D(1.3715, 0, 0, 0, 1.3715, 0, -0, 0, 1.3715, -7.3734, 0.294, 20.518)
+[node name="Tree11" parent="Forest" instance=ExtResource("tree_02")]
+transform = Transform3D(2.1588, 0, 0, 0, 2.1588, 0, -0, 0, 2.1588, -3.0223, 0.294, -13.061)
 water_contact = 1
 
-[node name="Tree12" parent="Forest" instance=ExtResource("tree_05")]
-transform = Transform3D(2.1295, 0, 0, 0, 2.1295, 0, -0, 0, 2.1295, -3.0223, 0.294, -13.061)
+[node name="Tree12" parent="Forest" instance=ExtResource("tree_04")]
+transform = Transform3D(1.8429, 0, 0, 0, 1.8429, 0, -0, 0, 1.8429, -16.184, 0.294, 12.483)
 water_contact = 1
 
-[node name="Tree13" parent="Forest" instance=ExtResource("tree_03")]
-transform = Transform3D(2.1067, 0, 0, 0, 2.1067, 0, -0, 0, 2.1067, -16.184, 0.294, 12.483)
+[node name="Tree13" parent="Forest" instance=ExtResource("tree_04")]
+transform = Transform3D(1.8779, 0, 0, 0, 1.8779, 0, -0, 0, 1.8779, 13.774, 0.294, -5.7723)
 water_contact = 1
 
-[node name="Tree14" parent="Forest" instance=ExtResource("tree_03")]
-transform = Transform3D(1.8602, 0, 0, 0, 1.8602, 0, -0, 0, 1.8602, 13.774, 0.294, -5.7723)
-water_contact = 1
-
-[node name="Tree15" parent="Forest" instance=ExtResource("tree_03")]
-transform = Transform3D(1.865, 0, 0, 0, 1.865, 0, -0, 0, 1.865, -9.5236, 0.294, 12.279)
+[node name="Tree14" parent="Forest" instance=ExtResource("tree_04")]
+transform = Transform3D(1.956, 0, 0, 0, 1.956, 0, -0, 0, 1.956, -9.5236, 0.294, 12.279)
 water_contact = 2
 
-[node name="Tree16" parent="Forest" instance=ExtResource("tree_03")]
-transform = Transform3D(1.8754, 0, 0, 0, 1.8754, 0, -0, 0, 1.8754, -6.7158, 0.294, -15.529)
+[node name="Tree15" parent="Forest" instance=ExtResource("tree_04")]
+transform = Transform3D(1.9649, 0, 0, 0, 1.9649, 0, -0, 0, 1.9649, -7.3244, 0.294, -18.898)
+water_contact = 1
+
+[node name="Tree16" parent="Forest" instance=ExtResource("tree_04")]
+transform = Transform3D(1.8346, 0, 0, 0, 1.8346, 0, -0, 0, 1.8346, 10.033, 0.294, -16.538)
 water_contact = 1
 
 [node name="Tree17" parent="Forest" instance=ExtResource("tree_04")]
-transform = Transform3D(1.785, 0, 0, 0, 1.785, 0, -0, 0, 1.785, -7.3244, 0.294, -18.898)
+transform = Transform3D(1.7602, 0, 0, 0, 1.7602, 0, -0, 0, 1.7602, -16.73, 0.294, 7.2631)
 water_contact = 1
 
-[node name="Tree18" parent="Forest" instance=ExtResource("tree_03")]
-transform = Transform3D(2.1086, 0, 0, 0, 2.1086, 0, -0, 0, 2.1086, -12.316, 0.294, 17.122)
+[node name="Tree18" parent="Forest" instance=ExtResource("tree_01")]
+transform = Transform3D(1.468, 0, 0, 0, 1.468, 0, -0, 0, 1.468, 10.089, 0.294, 20.088)
 water_contact = 1
 
-[node name="Tree19" parent="Forest" instance=ExtResource("tree_04")]
-transform = Transform3D(1.8422, 0, 0, 0, 1.8422, 0, -0, 0, 1.8422, -16.73, 0.294, 7.2631)
+[node name="Tree19" parent="Forest" instance=ExtResource("tree_02")]
+transform = Transform3D(1.939, 0, 0, 0, 1.939, 0, -0, 0, 1.939, 10.005, 0.294, -8.7929)
+water_contact = 2
+
+[node name="Tree20" parent="Forest" instance=ExtResource("tree_02")]
+transform = Transform3D(1.9286, 0, 0, 0, 1.9286, 0, -0, 0, 1.9286, 16.375, 0.294, -7.3487)
 water_contact = 1
 
-[node name="Tree20" parent="Forest" instance=ExtResource("tree_04")]
-transform = Transform3D(1.9671, 0, 0, 0, 1.9671, 0, -0, 0, 1.9671, 10.187, 0.294, 16.945)
-water_contact = 1
+[node name="Backdrop01" parent="Backdrop" instance=ExtResource("backdrop_04")]
+transform = Transform3D(1.1162, 0, 0, 0, 1.1162, 0, -0, 0, 1.1162, 29.499, 0.294, 19.15)
+modulate = Color(0.782, 0.869, 0.880, 1)
 
-[node name="Backdrop01" parent="Backdrop" instance=ExtResource("backdrop_02")]
-transform = Transform3D(1.2102, 0, 0, 0, 1.2102, 0, -0, 0, 1.2102, -25.439, 0.294, -11.346)
-modulate = Color(0.884, 0.930, 0.936, 1)
+[node name="Backdrop02" parent="Backdrop" instance=ExtResource("backdrop_01")]
+transform = Transform3D(1.2016, 0, 0, 0, 1.2016, 0, -0, 0, 1.2016, 28.622, 0.294, 8.625)
+modulate = Color(0.937, 0.962, 0.966, 1)
 
-[node name="Backdrop02" parent="Backdrop" instance=ExtResource("backdrop_04")]
-transform = Transform3D(1.2407, 0, 0, 0, 1.2407, 0, -0, 0, 1.2407, 29.452, 0.294, 15.998)
-modulate = Color(0.870, 0.922, 0.929, 1)
+[node name="Backdrop03" parent="Backdrop" instance=ExtResource("backdrop_03")]
+transform = Transform3D(1.4226, 0, 0, 0, 1.4226, 0, -0, 0, 1.4226, -28.409, 0.294, -1.5737)
+modulate = Color(0.952, 0.971, 0.974, 1)
 
-[node name="Backdrop03" parent="Backdrop" instance=ExtResource("backdrop_04")]
-transform = Transform3D(1.2804, 0, 0, 0, 1.2804, 0, -0, 0, 1.2804, -13.297, 0.294, -24.767)
-modulate = Color(0.812, 0.887, 0.897, 1)
+[node name="Backdrop04" parent="Backdrop" instance=ExtResource("backdrop_01")]
+transform = Transform3D(1.237, 0, 0, 0, 1.237, 0, -0, 0, 1.237, 16.665, 0.294, -22.988)
+modulate = Color(0.784, 0.870, 0.881, 1)
 
-[node name="Backdrop04" parent="Backdrop" instance=ExtResource("backdrop_05")]
-transform = Transform3D(1.1442, 0, 0, 0, 1.1442, 0, -0, 0, 1.1442, 18.019, 0.294, 17.228)
-modulate = Color(0.967, 0.980, 0.982, 1)
-
-[node name="Backdrop05" parent="Backdrop" instance=ExtResource("backdrop_03")]
-transform = Transform3D(1.024, 0, 0, 0, 1.024, 0, -0, 0, 1.024, 32.251, 0.294, 15.289)
-modulate = Color(0.887, 0.932, 0.938, 1)
+[node name="Backdrop05" parent="Backdrop" instance=ExtResource("backdrop_04")]
+transform = Transform3D(1.2113, 0, 0, 0, 1.2113, 0, -0, 0, 1.2113, 25.595, 0.294, -18.541)
+modulate = Color(0.721, 0.832, 0.846, 1)
 
 [node name="Backdrop06" parent="Backdrop" instance=ExtResource("backdrop_05")]
-transform = Transform3D(1.3043, 0, 0, 0, 1.3043, 0, -0, 0, 1.3043, 28.759, 0.294, 19.626)
-modulate = Color(0.768, 0.861, 0.873, 1)
+transform = Transform3D(1.2561, 0, 0, 0, 1.2561, 0, -0, 0, 1.2561, -24.413, 0.294, 2.7389)
+modulate = Color(0.954, 0.972, 0.975, 1)
 
-[node name="Backdrop07" parent="Backdrop" instance=ExtResource("backdrop_03")]
-transform = Transform3D(1.3058, 0, 0, 0, 1.3058, 0, -0, 0, 1.3058, 32.96, 0.294, 0.010384)
-modulate = Color(0.947, 0.968, 0.971, 1)
+[node name="Backdrop07" parent="Backdrop" instance=ExtResource("backdrop_05")]
+transform = Transform3D(1.4377, 0, 0, 0, 1.4377, 0, -0, 0, 1.4377, 24.392, 0.294, 8.0503)
+modulate = Color(0.944, 0.966, 0.969, 1)
 
-[node name="Backdrop08" parent="Backdrop" instance=ExtResource("backdrop_01")]
-transform = Transform3D(1.2415, 0, 0, 0, 1.2415, 0, -0, 0, 1.2415, 24.458, 0.294, -10.046)
-modulate = Color(0.906, 0.944, 0.949, 1)
+[node name="Backdrop08" parent="Backdrop" instance=ExtResource("backdrop_03")]
+transform = Transform3D(1.3888, 0, 0, 0, 1.3888, 0, -0, 0, 1.3888, -30.867, 0.294, -12.582)
+modulate = Color(0.860, 0.916, 0.923, 1)
 
-[node name="Backdrop09" parent="Backdrop" instance=ExtResource("backdrop_03")]
-transform = Transform3D(1.3701, 0, 0, 0, 1.3701, 0, -0, 0, 1.3701, -30.617, 0.294, -10.141)
-modulate = Color(0.901, 0.940, 0.945, 1)
+[node name="Backdrop09" parent="Backdrop" instance=ExtResource("backdrop_04")]
+transform = Transform3D(1.3744, 0, 0, 0, 1.3744, 0, -0, 0, 1.3744, -17.078, 0.294, 17.53)
+modulate = Color(0.997, 0.998, 0.998, 1)
 
-[node name="Backdrop10" parent="Backdrop" instance=ExtResource("backdrop_04")]
-transform = Transform3D(1.0796, 0, 0, 0, 1.0796, 0, -0, 0, 1.0796, 27.33, 0.294, 1.49)
-modulate = Color(0.943, 0.966, 0.968, 1)
+[node name="Backdrop10" parent="Backdrop" instance=ExtResource("backdrop_03")]
+transform = Transform3D(1.278, 0, 0, 0, 1.278, 0, -0, 0, 1.278, 20.451, 0.294, -18.706)
+modulate = Color(0.761, 0.857, 0.868, 1)
 
 [node name="Backdrop11" parent="Backdrop" instance=ExtResource("backdrop_02")]
-transform = Transform3D(1.3701, 0, 0, 0, 1.3701, 0, -0, 0, 1.3701, -31.05, 0.294, -15.139)
-modulate = Color(0.796, 0.878, 0.888, 1)
+transform = Transform3D(1.4468, 0, 0, 0, 1.4468, 0, -0, 0, 1.4468, -29.424, 0.294, 12.996)
+modulate = Color(0.927, 0.956, 0.960, 1)
 
-[node name="Backdrop12" parent="Backdrop" instance=ExtResource("backdrop_02")]
-transform = Transform3D(1.0795, 0, 0, 0, 1.0795, 0, -0, 0, 1.0795, 1.593, 0.294, -29.849)
-modulate = Color(0.866, 0.920, 0.927, 1)
+[node name="Backdrop12" parent="Backdrop" instance=ExtResource("backdrop_01")]
+transform = Transform3D(1.4461, 0, 0, 0, 1.4461, 0, -0, 0, 1.4461, -23.428, 0.294, 10.392)
+modulate = Color(0.942, 0.965, 0.968, 1)
 
 [node name="Backdrop13" parent="Backdrop" instance=ExtResource("backdrop_01")]
-transform = Transform3D(1.1958, 0, 0, 0, 1.1958, 0, -0, 0, 1.1958, 13.818, 0.294, -27.315)
-modulate = Color(0.780, 0.868, 0.879, 1)
+transform = Transform3D(1.1786, 0, 0, 0, 1.1786, 0, -0, 0, 1.1786, 10.666, 0.294, -33.361)
+modulate = Color(0.850, 0.910, 0.917, 1)
 
-[node name="Backdrop14" parent="Backdrop" instance=ExtResource("backdrop_03")]
-transform = Transform3D(1.288, 0, 0, 0, 1.288, 0, -0, 0, 1.288, 15.43, 0.294, -23.293)
-modulate = Color(0.815, 0.889, 0.898, 1)
+[node name="Backdrop14" parent="Backdrop" instance=ExtResource("backdrop_01")]
+transform = Transform3D(1.0438, 0, 0, 0, 1.0438, 0, -0, 0, 1.0438, 5.5619, 0.294, -29.331)
+modulate = Color(0.879, 0.927, 0.933, 1)
 
-[node name="Backdrop15" parent="Backdrop" instance=ExtResource("backdrop_03")]
-transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, -0, 0, 1.4, -7.8796, 0.294, -26.132)
-modulate = Color(0.882, 0.929, 0.935, 1)
+[node name="Backdrop15" parent="Backdrop" instance=ExtResource("backdrop_05")]
+transform = Transform3D(1.2142, 0, 0, 0, 1.2142, 0, -0, 0, 1.2142, 11.841, 0.294, -25.269)
+modulate = Color(0.842, 0.905, 0.913, 1)
 
-[node name="Backdrop16" parent="Backdrop" instance=ExtResource("backdrop_03")]
-transform = Transform3D(1.2154, 0, 0, 0, 1.2154, 0, -0, 0, 1.2154, -26.845, 0.294, -16.552)
-modulate = Color(0.764, 0.858, 0.870, 1)
+[node name="Backdrop16" parent="Backdrop" instance=ExtResource("backdrop_02")]
+transform = Transform3D(1.3636, 0, 0, 0, 1.3636, 0, -0, 0, 1.3636, -19.449, 0.294, -19.527)
+modulate = Color(0.756, 0.854, 0.866, 1)
 
-[node name="Backdrop17" parent="Backdrop" instance=ExtResource("backdrop_05")]
-transform = Transform3D(1.2333, 0, 0, 0, 1.2333, 0, -0, 0, 1.2333, 28.452, 0.294, -13.881)
-modulate = Color(0.831, 0.899, 0.907, 1)
+[node name="Backdrop17" parent="Backdrop" instance=ExtResource("backdrop_03")]
+transform = Transform3D(1.3268, 0, 0, 0, 1.3268, 0, -0, 0, 1.3268, 24.886, 0.294, -13.492)
+modulate = Color(0.835, 0.901, 0.909, 1)
 
-[node name="Backdrop18" parent="Backdrop" instance=ExtResource("backdrop_01")]
-transform = Transform3D(1.152, 0, 0, 0, 1.152, 0, -0, 0, 1.152, -30.194, 0.294, 15.932)
-modulate = Color(0.867, 0.920, 0.927, 1)
+[node name="Backdrop18" parent="Backdrop" instance=ExtResource("backdrop_04")]
+transform = Transform3D(1.2949, 0, 0, 0, 1.2949, 0, -0, 0, 1.2949, 17.068, 0.294, -19.387)
+modulate = Color(0.855, 0.913, 0.920, 1)
 
 [node name="Lily01" parent="WaterPlants" instance=ExtResource("lily")]
-transform = Transform3D(0.38054, 0, 1.2215, 0, 1.2794, 0, -1.2215, 0, 0.38054, -1.5064, 0.3105, -33.869)
-region_rect = Rect2(32, 82, 142, 150)
+transform = Transform3D(0.75089, 0, 1.0137, 0, 1.2615, 0, -1.0137, 0, 0.75089, 13.317, 0.3105, 26.535)
+region_rect = Rect2(344, 94, 140, 134)
 
 [node name="Lily02" parent="WaterPlants" instance=ExtResource("lily")]
-transform = Transform3D(-0.47549, 0, 0.8482, 0, 0.97238, 0, -0.8482, 0, -0.47549, 10.122, 0.311, -26.092)
-region_rect = Rect2(38, 294, 122, 126)
-
-[node name="Lily03" parent="WaterPlants" instance=ExtResource("lily")]
-transform = Transform3D(-1.1882, 0, 0.33908, 0, 1.2357, 0, -0.33908, 0, -1.1882, -16.313, 0.3115, 21.463)
-region_rect = Rect2(32, 82, 142, 150)
-
-[node name="Lily04" parent="WaterPlants" instance=ExtResource("lily")]
-transform = Transform3D(-0.22775, 0, -1.176, 0, 1.1979, 0, 1.176, 0, -0.22775, -8.0279, 0.312, -34.268)
-region_rect = Rect2(32, 82, 142, 150)
-
-[node name="Lily05" parent="WaterPlants" instance=ExtResource("lily")]
-transform = Transform3D(0.20621, 0, -0.99544, 0, 1.0166, 0, 0.99544, 0, 0.20621, -22.449, 0.3125, 3.3777)
+transform = Transform3D(0.11984, 0, -1.1115, 0, 1.118, 0, 1.1115, 0, 0.11984, -31.293, 0.311, 9.3634)
 region_rect = Rect2(210, 116, 96, 94)
 
-[node name="Lily06" parent="WaterPlants" instance=ExtResource("lily")]
-transform = Transform3D(-0.81617, 0, -0.4365, 0, 0.92556, 0, 0.4365, 0, -0.81617, -10.799, 0.313, -24.529)
+[node name="Lily03" parent="WaterPlants" instance=ExtResource("lily")]
+transform = Transform3D(0.97197, 0, 0.64349, 0, 1.1657, 0, -0.64349, 0, 0.97197, 23.594, 0.3115, -1.614)
+region_rect = Rect2(210, 116, 96, 94)
+
+[node name="Lily04" parent="WaterPlants" instance=ExtResource("lily")]
+transform = Transform3D(0.91541, 0, -0.86702, 0, 1.2608, 0, 0.86702, 0, 0.91541, -13.798, 0.312, -22.394)
+region_rect = Rect2(344, 94, 140, 134)
+
+[node name="Lily05" parent="WaterPlants" instance=ExtResource("lily")]
+transform = Transform3D(0.61798, 0, -0.71088, 0, 0.94194, 0, 0.71088, 0, 0.61798, 1.5576, 0.3125, -26.591)
 region_rect = Rect2(208, 320, 80, 74)
 
+[node name="Lily06" parent="WaterPlants" instance=ExtResource("lily")]
+transform = Transform3D(-0.82157, 0, 0.51445, 0, 0.96935, 0, -0.51445, 0, -0.82157, 6.6505, 0.313, -25.089)
+region_rect = Rect2(210, 116, 96, 94)
+
 [node name="Lily07" parent="WaterPlants" instance=ExtResource("lily")]
-transform = Transform3D(1.26, 0, 0.37808, 0, 1.3155, 0, -0.37808, 0, 1.26, -25.171, 0.3135, 7.1601)
-region_rect = Rect2(38, 294, 122, 126)
+transform = Transform3D(1.205, 0, 0.23098, 0, 1.227, 0, -0.23098, 0, 1.205, -26.119, 0.3135, -10.894)
+region_rect = Rect2(334, 280, 152, 148)
 
 [node name="Lily08" parent="WaterPlants" instance=ExtResource("lily")]
-transform = Transform3D(-0.70609, 0, 0.61877, 0, 0.93885, 0, -0.61877, 0, -0.70609, -15.605, 0.314, 23.352)
-region_rect = Rect2(344, 94, 140, 134)
+transform = Transform3D(-0.22549, 0, -0.87857, 0, 0.90705, 0, 0.87857, 0, -0.22549, 24.601, 0.314, 14.555)
+region_rect = Rect2(38, 294, 122, 126)
 
 [node name="Lily09" parent="WaterPlants" instance=ExtResource("lily")]
-transform = Transform3D(1.0874, 0, 0.0056314, 0, 1.0874, 0, -0.0056314, 0, 1.0874, -12.376, 0.3145, 13.265)
-region_rect = Rect2(334, 280, 152, 148)
+transform = Transform3D(-0.29697, 0, 0.83129, 0, 0.88274, 0, -0.83129, 0, -0.29697, -12.277, 0.3145, 13.636)
+region_rect = Rect2(32, 82, 142, 150)
 
 [node name="Lily10" parent="WaterPlants" instance=ExtResource("lily")]
-transform = Transform3D(-0.49944, 0, 0.92051, 0, 1.0473, 0, -0.92051, 0, -0.49944, -10.72, 0.315, 12.11)
-region_rect = Rect2(344, 94, 140, 134)
+transform = Transform3D(0.55573, 0, -0.7763, 0, 0.95472, 0, 0.7763, 0, 0.55573, 9.2221, 0.315, -11.543)
+region_rect = Rect2(334, 280, 152, 148)
 
 [node name="Lily11" parent="WaterPlants" instance=ExtResource("lily")]
-transform = Transform3D(0.37262, 0, 0.98911, 0, 1.057, 0, -0.98911, 0, 0.37262, -7.0457, 0.3155, 14.758)
-region_rect = Rect2(334, 280, 152, 148)
+transform = Transform3D(0.40143, 0, 0.95912, 0, 1.0397, 0, -0.95912, 0, 0.40143, 9.3395, 0.3155, -9.5704)
+region_rect = Rect2(32, 82, 142, 150)
 
 [node name="Lily12" parent="WaterPlants" instance=ExtResource("lily")]
 transform = Transform3D(1.0259, 0, 0.23414, 0, 1.0523, 0, -0.23414, 0, 1.0259, 12.888, 0.316, 9.3301)
@@ -404,8 +406,8 @@ transform = Transform3D(-0.69411, 0, 0.096533, 0, 0.70079, 0, -0.096533, 0, -0.6
 region_rect = Rect2(208, 320, 80, 74)
 
 [node name="Lily17" parent="WaterPlants" instance=ExtResource("lily")]
-transform = Transform3D(-0.04114, 0, 0.80542, 0, 0.80647, 0, -0.80542, 0, -0.04114, -10.555, 0.3185, 14.343)
-region_rect = Rect2(208, 320, 80, 74)
+transform = Transform3D(-0.91306, 0, 0.55019, 0, 1.066, 0, -0.55019, 0, -0.91306, -10.951, 0.3185, 12.464)
+region_rect = Rect2(344, 94, 140, 134)
 
 [node name="Lily18" parent="WaterPlants" instance=ExtResource("lily")]
 transform = Transform3D(0.12974, 0, -1.0809, 0, 1.0887, 0, 1.0809, 0, 0.12974, -11.176, 0.319, 14.606)
@@ -420,28 +422,28 @@ transform = Transform3D(1.0332, 0, 0.19191, 0, 1.0509, 0, -0.19191, 0, 1.0332, 2
 region_rect = Rect2(252, 40, 244, 164)
 
 [node name="Duckweed21" parent="WaterPlants" instance=ExtResource("duckweed")]
-transform = Transform3D(1.0355, 0, 0.28812, 0, 1.0748, 0, -0.28812, 0, 1.0355, 23.82, 0.3205, 14.839)
-region_rect = Rect2(14, 218, 354, 272)
-
-[node name="Duckweed22" parent="WaterPlants" instance=ExtResource("duckweed")]
-transform = Transform3D(-1.0257, 0, 0.5785, 0, 1.1776, 0, -0.5785, 0, -1.0257, -18.64, 0.321, 16.682)
-region_rect = Rect2(380, 348, 114, 98)
-
-[node name="Duckweed23" parent="WaterPlants" instance=ExtResource("duckweed")]
-transform = Transform3D(0.6529, 0, 0.14865, 0, 0.66961, 0, -0.14865, 0, 0.6529, 10.268, 0.3215, -9.0917)
-region_rect = Rect2(14, 218, 354, 272)
-
-[node name="Duckweed24" parent="WaterPlants" instance=ExtResource("duckweed")]
-transform = Transform3D(0.578, 0, -0.2624, 0, 0.63477, 0, 0.2624, 0, 0.578, 9.6441, 0.322, -10.918)
+transform = Transform3D(0.94382, 0, 0.21187, 0, 0.96731, 0, -0.21187, 0, 0.94382, 31.406, 0.3205, 13.868)
 region_rect = Rect2(14, 20, 214, 176)
 
+[node name="Duckweed22" parent="WaterPlants" instance=ExtResource("duckweed")]
+transform = Transform3D(-0.80492, 0, 0.43081, 0, 0.91296, 0, -0.43081, 0, -0.80492, -24.736, 0.321, -6.5931)
+region_rect = Rect2(14, 218, 354, 272)
+
+[node name="Duckweed23" parent="WaterPlants" instance=ExtResource("duckweed")]
+transform = Transform3D(0.5001, 0, -0.029581, 0, 0.50097, 0, 0.029581, 0, 0.5001, 6.509, 0.3215, -15.109)
+region_rect = Rect2(14, 20, 214, 176)
+
+[node name="Duckweed24" parent="WaterPlants" instance=ExtResource("duckweed")]
+transform = Transform3D(-0.63596, 0, -0.10824, 0, 0.64511, 0, 0.10824, 0, -0.63596, -8.8864, 0.322, -14.551)
+region_rect = Rect2(380, 348, 114, 98)
+
 [node name="Duckweed25" parent="WaterPlants" instance=ExtResource("duckweed")]
-transform = Transform3D(0.53839, 0, 0.41646, 0, 0.68066, 0, -0.41646, 0, 0.53839, 6.8594, 0.3225, -10.173)
+transform = Transform3D(0.34451, 0, -0.47149, 0, 0.58395, 0, 0.47149, 0, 0.34451, 10.812, 0.3225, -11.595)
 region_rect = Rect2(380, 348, 114, 98)
 
 [node name="Duckweed26" parent="WaterPlants" instance=ExtResource("duckweed")]
-transform = Transform3D(0.40505, 0, 0.20596, 0, 0.45441, 0, -0.20596, 0, 0.40505, 7.5992, 0.323, -15.508)
-region_rect = Rect2(252, 40, 244, 164)
+transform = Transform3D(-0.38066, 0, 0.70056, 0, 0.7973, 0, -0.70056, 0, -0.38066, -7.6709, 0.323, 13.995)
+region_rect = Rect2(380, 348, 114, 98)
 
 [node name="Lotus27" parent="WaterPlants" instance=ExtResource("lotus")]
 transform = Transform3D(-0.38165, 0, 1.0317, 0, 1.1, 0, -1.0317, 0, -0.38165, 7.2212, 0.3235, -14.811)
@@ -452,39 +454,39 @@ transform = Transform3D(-0.19086, 0, 1.0833, 0, 1.1, 0, -1.0833, 0, -0.19086, -1
 region_rect = Rect2(26, 36, 222, 206)
 
 [node name="Reeds01" parent="SwampProps" instance=ExtResource("reeds")]
-transform = Transform3D(1.0468, 0, 0, 0, 1.0468, 0, -0, 0, 1.0468, 6.5309, 0.294, 21.6)
+transform = Transform3D(0.90899, 0, 0, 0, 0.90899, 0, -0, 0, 0.90899, 14.29, 0.294, -13.172)
 water_contact = 1
 
 [node name="Reeds02" parent="SwampProps" instance=ExtResource("reeds")]
-transform = Transform3D(1.0785, 0, 0, 0, 1.0785, 0, -0, 0, 1.0785, -14.868, 0.294, 16.134)
+transform = Transform3D(0.94784, 0, 0, 0, 0.94784, 0, -0, 0, 0.94784, -16.892, 0.294, -7.9027)
 water_contact = 1
 
 [node name="Reeds03" parent="SwampProps" instance=ExtResource("reeds")]
-transform = Transform3D(0.88888, 0, 0, 0, 0.88888, 0, -0, 0, 0.88888, 18.32, 0.294, 7.4874)
+transform = Transform3D(0.9196, 0, 0, 0, 0.9196, 0, -0, 0, 0.9196, 12.279, 0.294, -15.022)
 water_contact = 1
 
 [node name="Reeds04" parent="SwampProps" instance=ExtResource("reeds")]
-transform = Transform3D(1.0809, 0, 0, 0, 1.0809, 0, -0, 0, 1.0809, -11.705, 0.294, -5.8029)
-water_contact = 2
+transform = Transform3D(0.89999, 0, 0, 0, 0.89999, 0, -0, 0, 0.89999, 16.23, 0.294, 14.447)
+water_contact = 1
 
 [node name="Reeds05" parent="SwampProps" instance=ExtResource("reeds")]
-transform = Transform3D(0.90305, 0, 0, 0, 0.90305, 0, -0, 0, 0.90305, 18.368, 0.294, 10.64)
+transform = Transform3D(0.87366, 0, 0, 0, 0.87366, 0, -0, 0, 0.87366, 17.977, 0.294, 8.43)
 water_contact = 1
 
 [node name="Reeds06" parent="SwampProps" instance=ExtResource("reeds")]
-transform = Transform3D(1.0259, 0, 0, 0, 1.0259, 0, -0, 0, 1.0259, 11.711, 0.294, -17.261)
+transform = Transform3D(1.0632, 0, 0, 0, 1.0632, 0, -0, 0, 1.0632, -16.016, 0.294, 15.238)
 water_contact = 1
 
 [node name="Reeds07" parent="SwampProps" instance=ExtResource("reeds")]
-transform = Transform3D(0.96999, 0, 0, 0, 0.96999, 0, -0, 0, 0.96999, -17.485, 0.294, -7.3252)
+transform = Transform3D(0.95428, 0, 0, 0, 0.95428, 0, -0, 0, 0.95428, 5.0291, 0.294, -9.0785)
 water_contact = 1
 
 [node name="Reeds08" parent="SwampProps" instance=ExtResource("reeds")]
-transform = Transform3D(1.1503, 0, 0, 0, 1.1503, 0, -0, 0, 1.1503, 17.062, 0.294, -8.4899)
+transform = Transform3D(0.89859, 0, 0, 0, 0.89859, 0, -0, 0, 0.89859, -13.173, 0.294, 17.681)
 water_contact = 1
 
 [node name="Stump01" parent="SwampProps" instance=ExtResource("stump")]
-transform = Transform3D(0.95356, 0, 0, 0, 0.95356, 0, -0, 0, 0.95356, -6.4692, 0.294, -12.967)
+transform = Transform3D(0.96022, 0, 0, 0, 0.96022, 0, -0, 0, 0.96022, -5.0983, 0.294, 16.217)
 water_contact = 1
 
 [node name="Doorway01" parent="Ruins" instance=ExtResource("city_doorway")]
@@ -495,32 +497,32 @@ water_contact = 1
 transform = Transform3D(0.9302, 0, 0, 0, 0.9302, 0, -0, 0, 0.9302, -14.196, 0.294, 9.7891)
 water_contact = 1
 
-[node name="WallLow03" parent="Ruins" instance=ExtResource("city_wall_low_b")]
+[node name="Fountain03" parent="Ruins" instance=ExtResource("city_fountain")]
 transform = Transform3D(1.0706, 0, 0, 0, 1.0706, 0, -0, 0, 1.0706, 12.209, 0.294, 7.1657)
 water_contact = 1
 
-[node name="WallLow04" parent="Ruins" instance=ExtResource("city_wall_low")]
-transform = Transform3D(1.0072, 0, 0, 0, 1.0072, 0, -0, 0, 1.0072, 6.5616, 0.294, 18.21)
+[node name="Column04" parent="Ruins" instance=ExtResource("city_column")]
+transform = Transform3D(1.0831, 0, 0, 0, 1.0831, 0, -0, 0, 1.0831, 16.463, 0.294, 10.613)
 water_contact = 1
 
-[node name="ColumnShort05" parent="Ruins" instance=ExtResource("city_column_short")]
-transform = Transform3D(1.0071, 0, 0, 0, 1.0071, 0, -0, 0, 1.0071, 3.6558, 0.294, -11.267)
+[node name="Column05" parent="Ruins" instance=ExtResource("city_column")]
+transform = Transform3D(1.068, 0, 0, 0, 1.068, 0, -0, 0, 1.068, -5.416, 0.294, -14.726)
 water_contact = 1
 
-[node name="Column06" parent="Ruins" instance=ExtResource("city_column_b")]
+[node name="Topiary06" parent="Ruins" instance=ExtResource("city_topiary")]
 transform = Transform3D(1.0696, 0, 0, 0, 1.0696, 0, -0, 0, 1.0696, -6.7344, 0.294, -9.5657)
 water_contact = 1
 
-[node name="ColumnShort07" parent="Ruins" instance=ExtResource("city_column_short")]
-transform = Transform3D(0.94368, 0, 0, 0, 0.94368, 0, -0, 0, 0.94368, 9.7703, 0.294, -6.3405)
+[node name="Topiary07" parent="Ruins" instance=ExtResource("city_topiary")]
+transform = Transform3D(1.0011, 0, 0, 0, 1.0011, 0, -0, 0, 1.0011, 11.186, 0.294, -4.6223)
 water_contact = 1
 
-[node name="Rubble08" parent="Ruins" instance=ExtResource("city_rubble")]
-transform = Transform3D(1.0303, 0, 0, 0, 1.0303, 0, -0, 0, 1.0303, -10.848, 0.294, -14.165)
+[node name="Topiary08" parent="Ruins" instance=ExtResource("city_topiary")]
+transform = Transform3D(0.98664, 0, 0, 0, 0.98664, 0, -0, 0, 0.98664, 12.382, 0.294, 12.162)
 water_contact = 1
 
-[node name="Column09" parent="Ruins" instance=ExtResource("city_column_b")]
-transform = Transform3D(1.0534, 0, 0, 0, 1.0534, 0, -0, 0, 1.0534, -5.7765, 0.294, 9.1433)
+[node name="Topiary09" parent="Ruins" instance=ExtResource("city_topiary")]
+transform = Transform3D(1.0789, 0, 0, 0, 1.0789, 0, -0, 0, 1.0789, -11.322, 0.294, 18.029)
 water_contact = 1
 
 [node name="Glow01" parent="Accents" instance=ExtResource("glow_mushrooms")]

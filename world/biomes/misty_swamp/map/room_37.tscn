@@ -54,17 +54,13 @@
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/misty_backdrop_tree_03.tscn" id="backdrop_03"]
 
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_doorway.tscn" id="city_doorway"]
-
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_laundry.tscn" id="city_laundry"]
-
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_wall_a_b.tscn" id="city_wall_a_b"]
-
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_cradle.tscn" id="city_cradle"]
-
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_bookshelf.tscn" id="city_bookshelf"]
-
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_luggage_b.tscn" id="city_luggage_b"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_faded_wall_a_b.tscn" id="city_faded_wall_a_b"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_faded_doorway.tscn" id="city_faded_doorway"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_faded_cradle.tscn" id="city_faded_cradle"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_faded_toys.tscn" id="city_faded_toys"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_faded_bookshelf.tscn" id="city_faded_bookshelf"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_faded_luggage.tscn" id="city_faded_luggage"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_faded_lamp_post.tscn" id="city_faded_lamp_post"]
 
 [node name="room_37" instance=ExtResource("1_base")]
 editor_description = "37 — Ngã Ba Cổ Thụ | Trung gian"
@@ -152,28 +148,28 @@ editor_description = "Generated: breakable forgotten-city props (stone and wood,
 transform = Transform3D(2.1617, 0, 0, 0, 2.1617, 0, -0, 0, 2.1617, 15.341, 0.294, 10.707)
 water_contact = 1
 
-[node name="Tree02" parent="Forest" instance=ExtResource("tree_01")]
-transform = Transform3D(1.5344, 0, 0, 0, 1.5344, 0, -0, 0, 1.5344, -16.966, 0.294, -3.1936)
+[node name="Tree02" parent="Forest" instance=ExtResource("tree_04")]
+transform = Transform3D(1.8844, 0, 0, 0, 1.8844, 0, -0, 0, 1.8844, -5.9317, 0.294, -15.048)
 water_contact = 1
 
-[node name="Tree03" parent="Forest" instance=ExtResource("tree_04")]
-transform = Transform3D(1.7094, 0, 0, 0, 1.7094, 0, -0, 0, 1.7094, -6.9799, 0.294, -17.308)
+[node name="Tree03" parent="Forest" instance=ExtResource("tree_02")]
+transform = Transform3D(1.8126, 0, 0, 0, 1.8126, 0, -0, 0, 1.8126, 14.175, 0.294, 14.741)
 water_contact = 1
 
 [node name="Tree04" parent="Forest" instance=ExtResource("tree_05")]
-transform = Transform3D(1.9984, 0, 0, 0, 1.9984, 0, -0, 0, 1.9984, 14.175, 0.294, 14.741)
+transform = Transform3D(1.9984, 0, 0, 0, 1.9984, 0, -0, 0, 1.9984, -2.7159, 0.294, 14.047)
 water_contact = 1
 
 [node name="Tree05" parent="Forest" instance=ExtResource("tree_02")]
-transform = Transform3D(2.047, 0, 0, 0, 2.047, 0, -0, 0, 2.047, -2.7159, 0.294, 14.047)
+transform = Transform3D(2.047, 0, 0, 0, 2.047, 0, -0, 0, 2.047, 7.3924, 0.294, -16.208)
 water_contact = 1
 
 [node name="Tree06" parent="Forest" instance=ExtResource("tree_03")]
-transform = Transform3D(2.0885, 0, 0, 0, 2.0885, 0, -0, 0, 2.0885, 7.3924, 0.294, -16.208)
+transform = Transform3D(2.0885, 0, 0, 0, 2.0885, 0, -0, 0, 2.0885, -8.7966, 0.294, 18.201)
 water_contact = 1
 
 [node name="Tree07" parent="Forest" instance=ExtResource("tree_01")]
-transform = Transform3D(1.5781, 0, 0, 0, 1.5781, 0, -0, 0, 1.5781, -8.7966, 0.294, 18.201)
+transform = Transform3D(1.5781, 0, 0, 0, 1.5781, 0, -0, 0, 1.5781, -15.835, 0.294, -1.2277)
 water_contact = 1
 
 [node name="Tree08" parent="Forest" instance=ExtResource("tree_02")]
@@ -197,11 +193,11 @@ transform = Transform3D(2.0369, 0, 0, 0, 2.0369, 0, -0, 0, 2.0369, -7.5155, 0.29
 water_contact = 1
 
 [node name="Tree13" parent="Forest" instance=ExtResource("tree_03")]
-transform = Transform3D(2.1174, 0, 0, 0, 2.1174, 0, -0, 0, 2.1174, -6.0265, 0.294, 13.176)
+transform = Transform3D(2.1174, 0, 0, 0, 2.1174, 0, -0, 0, 2.1174, 5.4364, 0.294, -12.71)
 water_contact = 1
 
 [node name="Tree14" parent="Forest" instance=ExtResource("tree_04")]
-transform = Transform3D(1.8055, 0, 0, 0, 1.8055, 0, -0, 0, 1.8055, -15.061, 0.294, -6.5079)
+transform = Transform3D(1.8055, 0, 0, 0, 1.8055, 0, -0, 0, 1.8055, -6.0265, 0.294, 13.176)
 water_contact = 1
 
 [node name="Tree15" parent="Forest" instance=ExtResource("tree_03")]
@@ -321,70 +317,70 @@ transform = Transform3D(0.47391, 0, -0.24911, 0, 0.5354, 0, 0.24911, 0, 0.47391,
 region_rect = Rect2(380, 348, 114, 98)
 
 [node name="Reeds01" parent="SwampProps" instance=ExtResource("reeds")]
-transform = Transform3D(1.0915, 0, 0, 0, 1.0915, 0, -0, 0, 1.0915, 8.2799, 0.294, 21.138)
+transform = Transform3D(1.1591, 0, 0, 0, 1.1591, 0, -0, 0, 1.1591, 8.2799, 0.294, 21.138)
 water_contact = 1
 
 [node name="Reeds02" parent="SwampProps" instance=ExtResource("reeds")]
-transform = Transform3D(0.8814, 0, 0, 0, 0.8814, 0, -0, 0, 0.8814, -12.921, 0.294, 18.447)
+transform = Transform3D(0.98627, 0, 0, 0, 0.98627, 0, -0, 0, 0.98627, -12.921, 0.294, 18.447)
 water_contact = 1
 
 [node name="Reeds03" parent="SwampProps" instance=ExtResource("reeds")]
-transform = Transform3D(0.86449, 0, 0, 0, 0.86449, 0, -0, 0, 0.86449, -5.4685, 0.294, -20.34)
+transform = Transform3D(0.93777, 0, 0, 0, 0.93777, 0, -0, 0, 0.93777, -5.4685, 0.294, -20.34)
 water_contact = 1
 
 [node name="Reeds04" parent="SwampProps" instance=ExtResource("reeds")]
-transform = Transform3D(0.92735, 0, 0, 0, 0.92735, 0, -0, 0, 0.92735, -17.914, 0.294, 8.7997)
+transform = Transform3D(1.0973, 0, 0, 0, 1.0973, 0, -0, 0, 1.0973, -17.914, 0.294, 8.7997)
 water_contact = 1
 
 [node name="Reeds05" parent="SwampProps" instance=ExtResource("reeds")]
-transform = Transform3D(1.075, 0, 0, 0, 1.075, 0, -0, 0, 1.075, -10.778, 0.294, -17.601)
-water_contact = 1
-
-[node name="Reeds06" parent="SwampProps" instance=ExtResource("reeds")]
-transform = Transform3D(1.1536, 0, 0, 0, 1.1536, 0, -0, 0, 1.1536, 10.588, 0.294, 11.759)
+transform = Transform3D(1.1444, 0, 0, 0, 1.1444, 0, -0, 0, 1.1444, 10.588, 0.294, 11.759)
 water_contact = 2
 
+[node name="Reeds06" parent="SwampProps" instance=ExtResource("reeds")]
+transform = Transform3D(0.9635, 0, 0, 0, 0.9635, 0, -0, 0, 0.9635, -17.637, 0.294, 3.0786)
+water_contact = 1
+
 [node name="Stump01" parent="SwampProps" instance=ExtResource("stump")]
-transform = Transform3D(1.087, 0, 0, 0, 1.087, 0, -0, 0, 1.087, -7.177, 0.294, 16.667)
+transform = Transform3D(1.0677, 0, 0, 0, 1.0677, 0, -0, 0, 1.0677, -16.089, 0.294, -9.1818)
 water_contact = 1
 
 [node name="Stump02" parent="SwampProps" instance=ExtResource("stump")]
-transform = Transform3D(1.1234, 0, 0, 0, 1.1234, 0, -0, 0, 1.1234, -16.089, 0.294, -9.1818)
+transform = Transform3D(1.0825, 0, 0, 0, 1.0825, 0, -0, 0, 1.0825, -16.515, 0.294, 1.093)
 water_contact = 1
 
-[node name="WallA01" parent="Ruins" instance=ExtResource("city_wall_a_b")]
+[node name="FadedWallA01" parent="Ruins" instance=ExtResource("city_faded_wall_a_b")]
 transform = Transform3D(1.0008, 0, 0, 0, 1.0008, 0, -0, 0, 1.0008, -9.0321, 0.294, -5.626)
 water_contact = 1
 
-[node name="WallA02" parent="Ruins" instance=ExtResource("city_wall_a_b")]
+[node name="FadedWallA02" parent="Ruins" instance=ExtResource("city_faded_wall_a_b")]
 transform = Transform3D(0.99745, 0, 0, 0, 0.99745, 0, -0, 0, 0.99745, 8.6242, 0.294, 17.956)
 water_contact = 1
 
-[node name="Laundry03" parent="Ruins" instance=ExtResource("city_laundry")]
+[node name="FadedDoorway03" parent="Ruins" instance=ExtResource("city_faded_doorway")]
 transform = Transform3D(0.9483, 0, 0, 0, 0.9483, 0, -0, 0, 0.9483, -11.881, 0.294, 15.846)
 water_contact = 1
 
-[node name="Laundry04" parent="Ruins" instance=ExtResource("city_laundry")]
-transform = Transform3D(0.96785, 0, 0, 0, 0.96785, 0, -0, 0, 0.96785, -4.4606, 0.294, 5.6027)
+[node name="FadedLuggage04" parent="Ruins" instance=ExtResource("city_faded_luggage")]
+transform = Transform3D(1.0394, 0, 0, 0, 1.0394, 0, -0, 0, 1.0394, -5.1475, 0.294, -0.9298)
 water_contact = 1
 
-[node name="Doorway05" parent="Ruins" instance=ExtResource("city_doorway")]
-transform = Transform3D(0.93809, 0, 0, 0, 0.93809, 0, -0, 0, 0.93809, -8.0614, 0.294, -13.293)
+[node name="FadedToys05" parent="Ruins" instance=ExtResource("city_faded_toys")]
+transform = Transform3D(1.0178, 0, 0, 0, 1.0178, 0, -0, 0, 1.0178, -5.448, 0.294, 5.2268)
 water_contact = 1
 
-[node name="Doorway06" parent="Ruins" instance=ExtResource("city_doorway")]
-transform = Transform3D(1.0279, 0, 0, 0, 1.0279, 0, -0, 0, 1.0279, 6.1013, 0.294, -12.973)
+[node name="FadedBookshelf06" parent="Ruins" instance=ExtResource("city_faded_bookshelf")]
+transform = Transform3D(1.0737, 0, 0, 0, 1.0737, 0, -0, 0, 1.0737, -15.738, 0.294, -5.0936)
 water_contact = 1
 
-[node name="Luggage07" parent="Ruins" instance=ExtResource("city_luggage_b")]
-transform = Transform3D(1.0171, 0, 0, 0, 1.0171, 0, -0, 0, 1.0171, -7.2445, 0.294, 0.29182)
+[node name="FadedCradle07" parent="Ruins" instance=ExtResource("city_faded_cradle")]
+transform = Transform3D(1.0444, 0, 0, 0, 1.0444, 0, -0, 0, 1.0444, -9.2652, 0.294, -16.959)
 water_contact = 1
 
-[node name="Cradle08" parent="Ruins" instance=ExtResource("city_cradle")]
-transform = Transform3D(1.0476, 0, 0, 0, 1.0476, 0, -0, 0, 1.0476, 7.3481, 0.294, 10.609)
+[node name="FadedBookshelf08" parent="Ruins" instance=ExtResource("city_faded_bookshelf")]
+transform = Transform3D(0.97884, 0, 0, 0, 0.97884, 0, -0, 0, 0.97884, -7.0469, 0.294, -12.246)
 water_contact = 1
 
-[node name="Bookshelf09" parent="Ruins" instance=ExtResource("city_bookshelf")]
+[node name="FadedLampPost09" parent="Ruins" instance=ExtResource("city_faded_lamp_post")]
 transform = Transform3D(1.0451, 0, 0, 0, 1.0451, 0, -0, 0, 1.0451, -3.6904, 0.294, 11.01)
 water_contact = 1
 

@@ -54,19 +54,14 @@
 
 [ext_resource type="PackedScene" path="res://world/gimmick/swamp_flora/blast_gourd.tscn" id="blast_gourd"]
 
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_wall_a_b.tscn" id="city_wall_a_b"]
-
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_wall_b.tscn" id="city_wall_b"]
-
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_doorway.tscn" id="city_doorway"]
-
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_stilt_house_b.tscn" id="city_stilt_house_b"]
-
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_cradle.tscn" id="city_cradle"]
-
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_toys.tscn" id="city_toys"]
-
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_laundry.tscn" id="city_laundry"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_faded_stilt_house_b.tscn" id="city_faded_stilt_house_b"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_faded_wall_a_b.tscn" id="city_faded_wall_a_b"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_faded_wall_b.tscn" id="city_faded_wall_b"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_faded_doorway.tscn" id="city_faded_doorway"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_faded_cradle.tscn" id="city_faded_cradle"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_faded_toys.tscn" id="city_faded_toys"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_faded_sickbed.tscn" id="city_faded_sickbed"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_faded_bookshelf.tscn" id="city_faded_bookshelf"]
 
 [node name="room_20" unique_id=1567329766 instance=ExtResource("1_base")]
 editor_description = "20 — Bãi Săn Trong Sương | Mobs"
@@ -375,39 +370,39 @@ water_contact = 1
 transform = Transform3D(1.0554, 0, 0, 0, 1.0554, 0, -0, 0, 1.0554, 7.6476, 0.294, -19.034)
 water_contact = 1
 
-[node name="StiltHouse01" parent="Ruins" instance=ExtResource("city_stilt_house_b")]
+[node name="FadedStiltHouse01" parent="Ruins" instance=ExtResource("city_faded_stilt_house_b")]
 transform = Transform3D(1.0605, 0, 0, 0, 1.0605, 0, -0, 0, 1.0605, -12.635, 0.294, 12.672)
 water_contact = 1
 
-[node name="WallA02" parent="Ruins" instance=ExtResource("city_wall_a_b")]
+[node name="FadedWallA02" parent="Ruins" instance=ExtResource("city_faded_wall_a_b")]
 transform = Transform3D(0.9054, 0, 0, 0, 0.9054, 0, -0, 0, 0.9054, 4.6811, 0.294, -16.379)
 water_contact = 1
 
-[node name="WallA03" parent="Ruins" instance=ExtResource("city_wall_a_b")]
+[node name="FadedWallA03" parent="Ruins" instance=ExtResource("city_faded_wall_a_b")]
 transform = Transform3D(1.0553, 0, 0, 0, 1.0553, 0, -0, 0, 1.0553, 8.9689, 0.294, 18.267)
 water_contact = 1
 
-[node name="WallB04" parent="Ruins" instance=ExtResource("city_wall_b")]
+[node name="FadedWallB04" parent="Ruins" instance=ExtResource("city_faded_wall_b")]
 transform = Transform3D(1.0148, 0, 0, 0, 1.0148, 0, -0, 0, 1.0148, 0.64188, 0.294, -11.69)
 water_contact = 1
 
-[node name="Laundry05" parent="Ruins" instance=ExtResource("city_laundry")]
+[node name="FadedSickbed05" parent="Ruins" instance=ExtResource("city_faded_sickbed")]
 transform = Transform3D(0.9579, 0, 0, 0, 0.9579, 0, -0, 0, 0.9579, -9.01, 0.294, -9.1191)
 water_contact = 1
 
-[node name="Doorway06" parent="Ruins" instance=ExtResource("city_doorway")]
+[node name="FadedDoorway06" parent="Ruins" instance=ExtResource("city_faded_doorway")]
 transform = Transform3D(1.0058, 0, 0, 0, 1.0058, 0, -0, 0, 1.0058, -7.7762, 0.294, 17.769)
 water_contact = 1
 
-[node name="Toys07" parent="Ruins" instance=ExtResource("city_toys")]
+[node name="FadedToys07" parent="Ruins" instance=ExtResource("city_faded_toys")]
 transform = Transform3D(1.0521, 0, 0, 0, 1.0521, 0, -0, 0, 1.0521, -5.3981, 0.294, -15.349)
 water_contact = 1
 
-[node name="Toys08" parent="Ruins" instance=ExtResource("city_toys")]
+[node name="FadedCradle08" parent="Ruins" instance=ExtResource("city_faded_cradle")]
 transform = Transform3D(0.97889, 0, 0, 0, 0.97889, 0, -0, 0, 0.97889, 7.2904, 0.294, 12.279)
 water_contact = 1
 
-[node name="Cradle09" parent="Ruins" instance=ExtResource("city_cradle")]
+[node name="FadedBookshelf09" parent="Ruins" instance=ExtResource("city_faded_bookshelf")]
 transform = Transform3D(1.0191, 0, 0, 0, 1.0191, 0, -0, 0, 1.0191, 10.661, 0.294, -13.93)
 water_contact = 1
 

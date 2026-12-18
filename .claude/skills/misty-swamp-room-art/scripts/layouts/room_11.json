@@ -68,12 +68,12 @@
   "city": {
     "count": 9,
     "kinds": {
-      "stele": 6,
+      "grave_cross": 5,
+      "stele": 2,
+      "boat_wreck": 1,
       "column_fallen": 1,
-      "rubble": 2,
-      "luggage": 2,
-      "altar": 1,
-      "lamp_post": 1
+      "rubble": 1,
+      "luggage": 1
     },
     "street": 0.1
   }

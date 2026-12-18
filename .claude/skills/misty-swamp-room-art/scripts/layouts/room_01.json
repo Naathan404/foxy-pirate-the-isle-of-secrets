@@ -69,14 +69,13 @@
   "city": {
     "count": 6,
     "kinds": {
-      "column": 2,
-      "column_short": 2,
-      "well": 1,
-      "wall_low": 3,
-      "doorway": 1,
+      "topiary": 3,
+      "bench": 2,
+      "fountain": 1,
+      "column": 1,
+      "wall_low": 1,
       "lamp_post": 2,
-      "fence": 1,
-      "rubble": 1
+      "doorway": 1
     },
     "street": 0.6
   }

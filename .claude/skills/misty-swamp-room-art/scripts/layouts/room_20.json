@@ -76,16 +76,17 @@
   "city": {
     "count": 9,
     "kinds": {
-      "stilt_house": 2,
-      "wall_a": 2,
-      "wall_b": 1,
-      "doorway": 1,
-      "cradle": 1,
-      "toys": 2,
-      "sickbed": 1,
-      "laundry": 1,
-      "bookshelf": 1,
-      "luggage": 1
+      "faded_stilt_house": 2,
+      "faded_wall_a": 2,
+      "faded_wall_b": 1,
+      "faded_doorway": 1,
+      "faded_cradle": 1,
+      "faded_toys": 2,
+      "faded_sickbed": 1,
+      "faded_laundry": 1,
+      "faded_bookshelf": 1,
+      "faded_luggage": 1,
+      "faded_lamp_post": 1
     },
     "street": 0.3
   }

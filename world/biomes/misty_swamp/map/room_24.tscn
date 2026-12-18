@@ -78,12 +78,12 @@
 
 [ext_resource type="PackedScene" uid="uid://cs3ghcsvlo13v" path="res://gameplay/enemies/venom_vine/venom_vine.tscn" id="venom_vine"]
 
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_lamp_post.tscn" id="city_lamp_post"]
-
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_05.tscn" id="tree_05"]
 
 [ext_resource type="PackedScene" path="res://world/gimmick/swamp_flora/blast_gourd.tscn" id="blast_gourd"]
+
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/misty_backdrop_tree_02.tscn" id="backdrop_02"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_grave_cross.tscn" id="city_grave_cross"]
 
 [sub_resource type="Resource" id="Spawn_1_1"]
 script = ExtResource("raid_spawn_spec")
@@ -1072,7 +1072,7 @@ water_contact = 2
 transform = Transform3D(0.97429, 0, 0, 0, 0.97429, 0, -0, 0, 0.97429, 4.0876, 0.294, 10.511)
 water_contact = 2
 
-[node name="LampPost01" parent="Ruins" instance=ExtResource("city_lamp_post")]
+[node name="GraveCross01" parent="Ruins" instance=ExtResource("city_grave_cross")]
 transform = Transform3D(0.92278, 0, 0, 0, 0.92278, 0, -0, 0, 0.92278, 0.74893, 0.294, 10.003)
 water_contact = 1
 
