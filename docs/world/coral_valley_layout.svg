@@ -106,7 +106,7 @@
 <rect x="1145" y="676" width="148" height="92" rx="14" fill="#24606a" stroke="#6fb7bd" stroke-width="2.5"/>
 <text x="1157" y="707" font-size="25" fill="#fff3dc" font-weight="700">04</text>
 <text x="1219" y="733" font-size="14.5" fill="#fff" text-anchor="middle" font-weight="600">Bệ Xoay</text>
-<text x="1219" y="753" font-size="12.5" fill="#e3eeea" text-anchor="middle">Câu đố 8 điểm dừng</text>
+<text x="1219" y="753" font-size="12.5" fill="#e3eeea" text-anchor="middle">Tính bước +3 / −2</text>
 </g>
 <g data-room="05"><title>room_05 — Ngã Ba Trụ Đá (Waystone Crossroads); ô (10, 0)</title>
 <rect x="1493" y="676" width="148" height="92" rx="14" fill="#8a6420" stroke="#ffd27a" stroke-width="2.5"/>
@@ -233,7 +233,7 @@
 <rect x="1841" y="846" width="148" height="92" rx="14" fill="#24606a" stroke="#6fb7bd" stroke-width="2.5"/>
 <text x="1853" y="877" font-size="25" fill="#fff3dc" font-weight="700">23</text>
 <text x="1915" y="903" font-size="14.5" fill="#fff" text-anchor="middle" font-weight="600">Thủy Triều Cơ Khí</text>
-<text x="1915" y="923" font-size="12.5" fill="#e3eeea" text-anchor="middle">Bệ quay tự động</text>
+<text x="1915" y="923" font-size="12.5" fill="#e3eeea" text-anchor="middle">Canh nhịp hai bệ quay</text>
 </g>
 <g data-room="24"><title>room_24 — Đảo Vỡ (Shattered Isle); ô (14, 1)</title>
 <rect x="2189" y="846" width="148" height="92" rx="14" fill="#43305f" stroke="#c3a0ee" stroke-width="2.5" stroke-dasharray="7 5"/>
@@ -254,7 +254,7 @@
 <rect x="1145" y="1156" width="148" height="92" rx="14" fill="#24606a" stroke="#6fb7bd" stroke-width="2.5"/>
 <text x="1157" y="1187" font-size="25" fill="#fff3dc" font-weight="700">26</text>
 <text x="1219" y="1213" font-size="14.5" fill="#fff" text-anchor="middle" font-weight="600">Phà Nanh Đôi</text>
-<text x="1219" y="1233" font-size="12.5" fill="#e3eeea" text-anchor="middle">Hai bè chạy vòng</text>
+<text x="1219" y="1233" font-size="12.5" fill="#e3eeea" text-anchor="middle">Hai bè ghép giữa biển</text>
 </g>
 <g data-room="27"><title>room_27 — Bãi Tiên Phong (First Strike Shore); ô (8, 2)</title>
 <rect x="1145" y="1001" width="148" height="92" rx="14" fill="#24606a" stroke="#6fb7bd" stroke-width="2.5"/>

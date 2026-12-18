@@ -96,6 +96,9 @@ func receive_damage(damage: DamageContext) -> float:
 	var platforms := _get_targets()
 	if platforms.is_empty():
 		return 0.0
+	# All or none, so platforms that share a lever never fall out of step.
+	if platforms.any(func(platform: MovingPlatform) -> bool: return platform.is_held()):
+		return damage.amount_hp
 	# Route commands are refused by a platform still carrying out the last one.
 	var accepted := (
 		destination_mode != DestinationMode.ADVANCE_ROUTE

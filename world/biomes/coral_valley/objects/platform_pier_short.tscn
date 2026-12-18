@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/platform_pier_short.png" id="pier"]
+
+[sub_resource type="BoxShape3D" id="PierShape"]
+size = Vector3(4.8, 0.5, 3.45)
+
+[node name="BaseGroundPier" type="Node3D"]
+editor_description = "Fixed pier a moving platform docks against. Under Environment with a name starting with BaseGround, BaseRoom treats it as floor and fences its sides."
+
+[node name="Sprite3D" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.27, 0)
+pixel_size = 0.0105263
+shaded = true
+alpha_cut = 1
+texture = ExtResource("pier")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." groups=["footstep_wood"]]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
+shape = SubResource("PierShape")

@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/moving_platform_deck.png" id="deck"]
+
+[sub_resource type="BoxShape3D" id="DeckShape"]
+size = Vector3(4.8, 0.5, 3.45)
+
+[node name="Platform" type="AnimatableBody3D" groups=["footstep_wood"]]
+editor_description = "Deck of a moving platform. The picture is exactly as large as the collision, so docked decks meet without overlapping. Scale the whole deck uniformly if a crossing needs another size."
+
+[node name="Sprite3D" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.25, 0)
+pixel_size = 0.00625
+shaded = true
+alpha_cut = 1
+texture = ExtResource("deck")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("DeckShape")

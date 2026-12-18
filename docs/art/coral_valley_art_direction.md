@@ -110,7 +110,8 @@ Coral Valley là bãi cát san hô giữa đầm phá, cùng thế giới với 
     của phòng nên chỗ mở (cầu bệ, cửa) luôn khớp `boundary_openings`. Cọc là gỗ trôi vẽ tay
     (`fence_post_1..3.png`, dây `fence_rope.png`, vẽ bằng `make_fence_post.py` của skill), không có
     phao thủy tinh để khỏi nhầm với cọc neo móc được. Dùng ở các phòng có bệ/cầu: `03`, `04`, `09`,
-    `18`, `23`. Cần gạt câu đố có biển gỗ ghi số bước và chiều (`make_lever_sign.py`).
+    `18`, `23`, `26`, `29`. Bệ di chuyển luôn là gỗ đỏ, cầu cố định luôn là gỗ xám
+    (`make_platform_decks.py`); dây trên bệ thấp hơn rào bờ và hạ xuống ở phía đi được. Cần gạt câu đố có biển gỗ ghi số bước và chiều (`make_lever_sign.py`).
     Prop cao (cọ, và mọi cây sau này) phải lấy gốc làm tâm xoay. Billboard nghiêng theo camera 45°,
     nên nếu tâm xoay ở giữa ảnh, gốc hiển thị bị kéo về phía camera và lệch khỏi khối chặn; Foxy
     sẽ đi xuyên qua thân. Cách làm, giống cỏ của Hub:

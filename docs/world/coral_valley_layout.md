@@ -154,7 +154,7 @@ Tide Grapple mở thêm: đảo rương của `21`, mỏm đá cầu tàu của 
 
 **Các vòng mở rộng:** chọn đường đánh vòng thay vì quay lại cùng một tuyến:
 
-- `18 → 25 → 26 → 27 → 19` (Vịnh Xác Tàu, mưa phùn): Raid đổ bộ bằng bè, phà không dừng,
+- `18 → 25 → 26 → 27 → 19` (Vịnh Xác Tàu, mưa phùn): Raid đổ bộ bằng bè, hai bè ghép giữa biển,
   phòng dạy sét, nối về Silas.
 - `26 → 28 → 29 → 21` (Mũi Bão): Raid cột thu lôi, chuyến bè giữa bão, nối về nhánh Ngọc Trí Tuệ.
 - `22 → 36 → 30` (Mũi Bão): chợ đen giữa hai trận, đường tắt từ Raid Đập Thủy Triều xuống Bãi Hàng.
@@ -180,8 +180,8 @@ cuối: móc + triều + quái) → `07` Trại Ven Bờ Cuối (lửa trại v�
 | `room_00` | Medium | **Bãi Đổ Bộ** (khởi động) | Điểm vào từ Hub, không lửa trại; hồ triều lớn, 4 Crab đứng riêng, về Hub qua cửa đi bộ | trái: Hub, phải: `01` |
 | `room_01` | Small | **Bãi Triều Đầu** (dạy thủy triều, raid đầu tiên, lửa trại 1) | Lần đầu vào bị đá chặn; hai đợt trồi lên ngay, không chờ triều; lửa trại thắp sau khi dọn raid và Pico dạy xong bản đồ | trái `00`, phải `02`, trên `09` |
 | `room_02` | Medium | **Bãi Phục Kích** (phục kích theo triều, raid) | Lần đầu vào bị nhốt, 3 đợt xen kẽ đất và sóng | trái `01`, phải `35`, trên `10` |
-| `room_03` | Small, 2 mảnh | **Cầu Hai Bến** (dạy cần gạt) | Hai bệ ghép thành cầu qua lạch; cần trên bệ gọi bệ kia; Barrel bắn vào đường cầu | trái `35`, phải `04` |
-| `room_04` | 2 đảo | **Bệ Xoay** (câu đố) | +3 / −2 bước trên vòng 8 điểm dừng; cặp cần trên bệ giữa | trái `03`, phải `05`, trên `11`, dưới `19` |
+| `room_03` | Small, 2 mảnh | **Cầu Hai Bến** (dạy cần gạt) | Hai bệ ghép thành cầu qua lạch; mỗi cần kéo một bệ, cần thứ hai giấu giữa vòng đá; Barrel bắn vào đường cầu | trái `35`, phải `04` |
+| `room_04` | 2 đảo | **Bệ Xoay** (câu đố) | Tính bước +3 / −2 để bệ xoay lấp ô trống của cầu | trái `03`, phải `05`, trên `11`, dưới `19` |
 | `room_05` | Medium | **Ngã Ba Trụ Đá** (lửa trại 2 + Cổng Ngọc Triều) | Ngã tư có Waystone; cổng chặn lối phải | trái `04`, trên `13`, phải `06` (cổng), dưới `21` |
 | `room_06` | Small, 3 mảnh | **Eo Biển Neo** | Bài thi cuối: hai vực móc, đảo giữa có triều quét, elite canh | trái `05`, phải `07` |
 | `room_07` | Medium | **Trại Ven Bờ Cuối** (lửa trại 3) | Trại của Silas và Waystone trước boss | trái `06`, phải `08` |
@@ -200,10 +200,10 @@ cuối: móc + triều + quái) → `07` Trại Ven Bờ Cuối (lửa trại v�
 | `room_20` | Medium, tím | **Rạn San Hô Chìm** (ẩn) | Kho báu canh bởi elite | trái `19` |
 | `room_21` | Small, chia mảnh | **Bãi Trụ Neo** | Ốc phục kích khi qua giữa bãi; đảo rương chỉ móc tới được. Trời bão; sét thưa quanh Foxy trong lúc phục kích. | trên `05`, phải `22`, dưới `29` |
 | `room_22` | Medium, đỏ | **Đập Thủy Triều** (Raid) | Nhốt; người chơi gạt cần xả triều cuốn quái. Trời bão; từ đợt 3 sét đánh ba cột thu lôi. | trái `21`, phải `23`, dưới `36` |
-| `room_23` | 2 đảo | **Thủy Triều Cơ Khí** | Bệ quay tự động, dừng đúng lúc để nhảy sang bệ phía bắc; lối móc sang `24`, nơi giữ Ngọc Trí Tuệ | trái `22`, phải `24` (móc), dưới `31` |
+| `room_23` | 2 đảo | **Thủy Triều Cơ Khí** | Hai bệ quay đối diện, dừng đúng nhịp thì lấp cả hai ô trống của cầu; lối móc sang `24`, nơi giữ Ngọc Trí Tuệ | trái `22`, phải `24` (móc), dưới `31` |
 | `room_24` | Medium, chia mảnh | **Đảo Vỡ** (ẩn) | Một bãi chính; hai đảo nhỏ chỉ móc tới | trái `23` |
 | `room_25` | Medium, đỏ, mưa phùn | **Tiền Đồn Trôi Dạt** (Raid) | Ba đợt đổ bộ bằng bè ở ba bãi (`RaftLanding`), vòng đồn thùng hàng giữa đảo; dọn xong bệ **Ngọc Hàng Dạt** trồi lên | Trái `18`, phải `26` |
-| `room_26` | 2 đảo, mưa phùn | **Phà Nanh Đôi** | Hai bè chạy vòng không dừng; canh nhịp nhảy lên/xuống ở mép đảo, Barrel bắn người đi bè | Trái `25`, phải `28`, trên `27` ở đảo tây |
+| `room_26` | 2 đảo, mưa phùn | **Phà Nanh Đôi** | Hai bè chỉ ra tới giữa biển; gọi bè bờ kia ra rồi đi bè bờ này tới ghép, Barrel bắn người đi bè | Trái `25`, phải `28`, trên `27` ở đảo tây |
 | `room_27` | Small, mưa phùn | **Bãi Tiên Phong** | Dạy sét: cú mở màn vào cột thu lôi đốt cua; vòng sét quanh Foxy để thử dụ quái | Trên `19`, dưới `26` |
 | `room_28` | Medium, đỏ, bão | **Pháo Đài Cột Sét** (Raid) | Ba cột thu lôi, sét đánh từng cột và tóe tia phụ sang quái gần cột | Trái `26`, phải `29` |
 | `room_29` | 2 mảnh, bão | **Bè Giữa Bão** | Bè lớn đi thẳng giữa hai bến; mỗi chuyến có một cú sét lên boong | Trái `28`, phải `30`, trên `21` |
@@ -228,12 +228,33 @@ cuối: móc + triều + quái) → `07` Trại Ven Bờ Cuối (lửa trại v�
 | Cửa bị chặn (`ExitSeal`): Cổng Ngọc Triều, vách bí mật | `05`, `11`, `34` | [coral_valley_progression.md](../systems/coral_valley_progression.md) |
 | Bệ thử thách (`TrialAltar`): Ngọc Triều, Charm | `13`, `16`, `23` | [coral_valley_progression.md](../systems/coral_valley_progression.md) |
 | Phục kích không nhốt (`RaidStage.locks_room = false`) | `21`, `29`, `30` | [raid_room.md](../systems/raid_room.md) |
-| Bệ di chuyển, cần gạt | `03`, `04`, `09`, `18`, `23` | `world/objects/moving_platform.gd` |
-| Bè (route, gọi bè về bến, chạy vòng) | `25`, `26`, `29` | [storm_hazards.md](../systems/storm_hazards.md#bè) |
+| Bệ di chuyển, cần gạt | `03`, `04`, `09`, `18`, `23`, `26`, `29` | `world/objects/moving_platform.gd` |
+| Lan can bệ và cổng bến (không rơi, không dash tắt) | mọi phòng có bệ | [Luật cho bệ di chuyển](#luật-cho-bệ-di-chuyển) |
+| Bè (gọi bè về bến, ghép bè) | `25`, `26`, `29` | [storm_hazards.md](../systems/storm_hazards.md#bè) |
 | Sét, cột thu lôi, khe xỉ, mạch nước phun (`StormDirector`) | `06`, `15`, `25`, `17`, `18`, `21`, `22`, `27`, `28`, `29`, `30`, `31`, `34` | [storm_hazards.md](../systems/storm_hazards.md) |
 | Thời tiết theo vùng (`RoomWeather`) | `21`, `22`, `25`–`34`, `36` | [storm_hazards.md](../systems/storm_hazards.md#thời-tiết) |
 | Song sắt, đoạn gỉ phá được | `32`, `33` | `world/biomes/coral_valley/objects/prison_bars*.tscn` |
 | Cọc neo Tide Grapple | `06`, `08`, `13`, `21`, `23`, `24` | [wonder rooms](coral_valley_wonder_rooms.md#đất-chia-mảnh) |
+
+## Luật cho bệ di chuyển
+
+Không phòng nào bắt người chơi dash qua mặt nước. Độ khó nằm ở cách đưa bệ tới, không nằm ở cú nhảy.
+
+1. **Gỗ đỏ di chuyển, gỗ xám đứng yên.** Mặt bệ là `wooden_deck.tscn` (4,8 × 3,45 m, hình khớp đúng
+   va chạm); cầu cố định là `platform_pier_long.tscn` / `platform_pier_short.tscn`.
+2. **Khe khi cập bến là 0,05 m**, tính từ mép hình, nên hai mặt gỗ sát nhau mà không đè lên nhau.
+3. **Bệ nào cũng có lan can dây thừng, bến nào cũng có cổng.** Node `Walkways`
+   (`platform_walkways.gd`) giữ các bệ và các `DockGate` (`dock_gate.gd`) của phòng. Một cặp mép chỉ
+   mở khi bệ đã đứng yên và chạm đúng chỗ; dây hạ xuống cho thấy lối đi. Cổng đóng lại thì đẩy Foxy
+   hẳn về một phía.
+4. **Không để kẹt.** Bệ làm cầu bật `holds_while_boarded`: Foxy đứng trên đó thì cần không ăn. Bệ
+   chở người thì có cần ngay trên boong, hoặc tự chạy như phà của `18`. Bờ nào cũng có đủ cần để đi
+   tiếp bằng vũ khí cận chiến.
+5. **Mỗi phòng một kiểu câu đố:** `03` tìm cần thứ hai, `04` tính bước, `09` tìm cần giấu, `18` phà
+   của Raid, `23` canh nhịp, `26` ghép hai bè, `29` đi bè né sét.
+
+Thêm bệ vào phòng: đặt `boundary_openings` đúng chỗ bến, đặt `DockGate` ở giữa mép bến với trục +X
+hướng ra nước, rồi gán bệ và cổng vào `Walkways` (để node này sau các bệ trong cây scene).
 
 ## Thẻ tên phòng, quái sau raid, lửa trại thưởng
 
@@ -365,46 +386,33 @@ Người chơi đã gặp Silas ở save cũ vẫn xem cutscene mở đầu mộ
 
 ### room_03 Cầu Hai Bến
 
-Tên cũ "Bến Cầu Gạt". Một lạch rộng 8 m tách bãi chính (phía tây, có cầu tàu trái) khỏi bến đông (một doi đá nhỏ có cầu tàu phải). Hai bệ (`MovingPlatform`,
-hai điểm dừng) phải trượt vào đường cầu thì mới đi qua được:
+Một lạch rộng 8,5 m tách bãi chính (phía tây, có cầu tàu trái) khỏi bến đông (một doi đá nhỏ có
+cầu tàu phải). Phải kéo đủ hai bệ (`MovingPlatform`, hai điểm dừng) vào thì cầu mới liền:
 
 - Bệ A nghỉ phía bắc lạch, bệ B nghỉ phía nam.
-- Cần gạt bờ tây gọi bệ A vào (đánh lần nữa thì A về chỗ nghỉ).
-- Cần gạt **trên bệ A** gọi bệ B; cần trên bệ B gọi bệ A (để đi ngược lại).
-- Cần gạt ở bến đông gọi bệ B, cho người từ `room_04` sang.
-- Cần gạt giữa vòng 5 tảng đá trên bãi tây điều khiển bệ B phía bên phải; đánh lần nữa
-  để đưa bệ trở về chỗ nghỉ.
+- Bãi tây: cần ở bờ lạch gọi bệ A, cần giữa vòng 5 tảng đá phía nam gọi bệ B.
+- Bến đông có đủ hai cần cho hai bệ, nên đi ngược từ `room_04` về chỉ cần vũ khí cận chiến.
+- Đánh lần nữa thì bệ về chỗ nghỉ. Đang đứng trên một bệ thì cần của bệ đó không ăn.
 
-Bài học: cần gạt có thể nằm trên bệ, và thứ tự gạt quan trọng. Đường cầu nằm lệch lên phía bắc
-(z = −5), nên đi thẳng từ cầu tàu phải vào thì gặp tường, không rơi xuống lạch. Lối mở
-`boundary_openings` chỉ ở chỗ cầu; bước ra lạch khi bệ chưa tới là rơi xuống biển. Một Barrel ở góc bắc bãi tây bắn vào đường cầu trong
-lúc người chơi gạt cần.
+Bài học: một cần chỉ kéo một bệ, phải đi tìm cần còn lại. Barrel bắn vào đường cầu trong lúc
+người chơi gạt cần.
 
 ### room_04 Bệ Xoay
 
-Giữ câu đố cũ (bệ giữa cố định, bệ quay 8 điểm dừng, cần trên +3 bước, cần dưới −2 bước).
-Rương và hai Barrel thường ở đảo phải.
+Câu đố tính bước. Hai cầu gỗ xám từ hai đảo và một cầu dài ở giữa đều cố định, chừa hai ô trống
+phía Tây và phía Đông. Bệ gỗ đỏ đi vòng quanh, dừng đúng ô nào thì lấp liền ô đó.
 
-Cơ chế (đã chạy thử bằng Foxy thật):
+- Bệ đi vòng 8 điểm dừng theo chiều kim đồng hồ nhìn từ camera: Đông, Đông Nam, Nam, Tây Nam, Tây,
+  Tây Bắc, Bắc, Đông Bắc. Bắt đầu ở **Tây Bắc**, ngay cạnh ô Tây.
+- Mỗi đảo và cầu giữa có một cặp cần: **+3** bước (biển cam, thuận chiều) và **−2** bước (biển đỏ,
+  ngược chiều). Khi bệ đang chạy hoặc Foxy đang đứng trên bệ thì cần không ăn.
+- **Từ tây sang:** cần lùi 1 bước, nên đánh +3, −2, −2 (thứ tự nào cũng được). Đi ra cầu giữa,
+  đánh −2, −2 để bệ sang ô Đông.
+- **Từ đông về khi vừa vào phòng:** một cú +3 là tới.
+- Đánh sai chỉ tốn thời gian, không chết. Không cần dash, không cần vũ khí tầm xa.
 
-- Khi Foxy vào vùng cần gạt và quỹ đạo bệ, camera chuyển trong 0,8 s sang toàn cảnh
-  quanh bệ giữa, với khoảng cách bằng 1,4 lần bình thường, bệ giữa nằm giữa màn hình; rời vùng thì trở lại theo Foxy.
-  `PuzzleCameraArea` trong scene giữ vùng kích hoạt, điểm nhìn và thông số chuyển cảnh.
-  Toàn cảnh không bị `CameraBounds` kéo lệch. Góc camera/FOV không đổi; camera hội thoại và kỹ năng được ưu tiên hơn toàn cảnh này.
-- Bệ xoay đi vòng 8 điểm dừng quanh bệ giữa theo chiều kim đồng hồ nhìn từ camera:
-  Đông (0, chỗ bắt đầu), Đông Nam, Nam, Tây Nam, Tây (4), Tây Bắc, Bắc, Đông Bắc. Đứng trên bệ
-  thì được chở theo.
-- Chỉ điểm Tây và điểm Đông chạm được: mỗi điểm cách đảo cùng phía và bệ giữa một cú dash
-  (khe 3,6–4,3 m, dash 4 m). Đi bộ không qua được khe nào.
-- Có ba cặp cần gạt điều khiển cùng một bệ xoay: hai cặp trên hai đảo và một cặp trên bệ giữa.
-  Cần trên +3 điểm (biển cam, mũi tên theo chiều kim đồng hồ), cần dưới −2 điểm (biển xanh ngọc,
-  ngược chiều). Mỗi lần chỉ chạy một lệnh: khi bệ đang chạy, đánh thêm cần nào cũng không
-  có tác dụng (cần không bật) cho tới khi bệ dừng.
-- Đường qua: đưa bệ xoay tới Tây (từ Đông: −2 −2), dash lên bệ, dash sang bệ giữa, đánh cần
-  trên bệ giữa để đưa bệ xoay sang Đông (−2 −2, hoặc +3 bốn lần), dash lên bệ rồi dash sang đảo
-  phải. Đường về đi ngược lại. Vũ khí cận chiến cũng giải được; cần trên bệ giữa được thêm để
-  bệ giữa có vai trò và người chơi chỉ có dao không bị kẹt (trước đó phải bắn cần từ trên bệ xoay
-  bằng vũ khí tầm xa).
+Camera lùi ra toàn cảnh (1,4 lần) khi Foxy ở gần câu đố (`PuzzleCameraArea`). Rương và hai Barrel
+thường ở đảo phải.
 
 ### room_05 Ngã Ba Trụ Đá
 
@@ -448,7 +456,9 @@ bằng `tools/audio/make_tide_seal_sounds.py`.
 
 ### room_09 Vịnh Phà Bí Mật
 
-Giữ câu đố phà hai điểm với cần gạt giấu trong rong, rương, quanh rương là một Elite Barrel và hai Barrel thường.
+Câu đố tìm kiếm: phà đậu giữa biển, cần gọi phà giấu sau rong ở góc bắc mỗi đảo. Cần bên nào luôn
+gọi phà về bên đó; cần trên phà đưa phà sang bờ kia. Rương, quanh rương là một Elite Barrel và hai
+Barrel thường.
 
 ### room_10 Raid Vòng Vây Rừng Dừa
 
@@ -561,6 +571,7 @@ vào phòng 2,5 s: đi tiếp thì cột nước phun phía sau, đứng yên th
 ### room_18 Raid Đảo Đôi
 
 Giữ toàn bộ Raid hai đảo và phà. Biển đỏ. Rương: 8–13 vàng và ghi chép Hermit Crab.
+Phà chỉ chạy khi Foxy đã lên hẳn, và đợi Foxy xuống rồi mới quay về giữa.
 
 ### room_19 Chợ Đen
 
@@ -639,10 +650,13 @@ Nền `ripple` + sàn ván (`room_37.json`), đồ trong kho ở `objects/silas_
 
 ### room_23 Thủy Triều Cơ Khí
 
-Giữ bệ giữa cố định, bệ quay tự động 8 điểm dừng và cần gạt dừng/chạy trên bệ giữa. Thêm **bệ
-ngọc** (bệ gỗ cố định) cách điểm dừng N 4 m về phía bắc: dừng vòng quay đúng ở N (hoặc NW/NE, nhảy
-chéo) rồi dash sang. Bệ thờ Ngọc Trí Tuệ nằm ở phòng ẩn `24`. Trên bệ phía bắc có một cần gạt dừng/chạy thứ hai để quay
-về. Rương và hai Barrel thường ở đảo phải (Barrel lùi vào 3,5 m). Cầu tàu phải đứng trên
+Câu đố canh nhịp, cùng khung cầu xám với `room_04` nhưng cách chơi khác. Hai bệ đỏ đối diện nhau
+quay liên tục quanh cầu giữa. Mỗi đảo và cầu giữa có một cần dừng/chạy, dừng cả hai bệ ở điểm kế
+tiếp. Đánh cần khi một bệ đang tiến vào ô Tây (bệ kia khi đó tiến vào ô Đông) thì cả hai ô cùng
+được lấp, đi thẳng sang đảo phải. Dừng lệch thì đánh cần cho chạy tiếp. Cứ khoảng 7 giây có một
+nhịp đúng, mỗi nhịp dài 1,5–2 giây. Khi Foxy đứng trên bệ thì cần không ăn.
+
+Rương và hai Barrel thường ở đảo phải (Barrel lùi vào 3,5 m). Cầu tàu phải đứng trên
 một mỏm đá tách khỏi đảo phải bởi một vực 4,5 m, có cọc neo hai bờ: lối sang phòng ẩn `24`.
 
 ### room_24 Đảo Vỡ (ẩn)
