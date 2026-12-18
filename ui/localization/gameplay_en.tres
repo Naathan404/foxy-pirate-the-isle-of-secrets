@@ -2,6 +2,7 @@
 
 [resource]
 messages = {
+[&"", &"OPENING_CUTSCENE_HINT"]: [&"Click / Space: next     Esc: skip"],
 [&"", &"%d Gold"]: [&"%d Gold"],
 [&"", &"Leave"]: [&"Leave"],
 [&"", &"Health"]: [&"Health"],

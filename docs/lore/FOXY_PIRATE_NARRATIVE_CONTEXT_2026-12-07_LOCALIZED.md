@@ -71,7 +71,9 @@ Một số thủy thủ Blubberbeard bỏ chạy về tàu, bỏ mặc thuyền 
 
 ### 2.5. Đảo bị lãng quên
 
-Đảo dần biến mất khỏi hải đồ, trở thành vùng đất chết chóc trong truyền thuyết. Những linh hồn và khát vọng dang dở bị giam cầm, không thể siêu thoát. Không có mốc năm tuyệt đối được xác định.
+Đảo dần biến mất khỏi hải đồ, trở thành vùng đất chết chóc trong truyền thuyết. Những linh hồn và khát vọng dang dở bị giam cầm, không thể siêu thoát.
+
+`OWNER` Mốc năm nội bộ (năm 37 tàu bên ngoài tới đảo, năm 42 lễ hội Misty, năm 44–46 suy tàn, năm 46 tàn sát và The Mist Curse) theo dòng thời gian trong [`FOXY_PIRATE_STORY_2026-12-14.md`](FOXY_PIRATE_STORY_2026-12-14.md). Mốc năm dùng cho đội làm game và Journal; cutscene mở đầu không hiện năm lên màn hình.
 
 ## 3. Quy luật siêu nhiên và các thực thể
 
@@ -98,7 +100,7 @@ Một số thủy thủ Blubberbeard bỏ chạy về tàu, bỏ mặc thuyền 
 | Khát vọng | Trở thành hải tặc huyền thoại, được lịch sử ghi nhớ |
 | Điểm yếu nội tâm | Ban đầu coi chiến công và sự công nhận là thước đo giá trị chuyến đi; dễ tiến gần chấp niệm danh vọng |
 | Động cơ đầu game | Khám phá bí mật hòn đảo để thực hiện ước mơ cá nhân, không phải cứu người |
-| Vật phẩm đầu hành trình | Mảnh hải đồ cũ rách được truyền lại; GDD mới nhấn mạnh chỉ còn dao găm gia truyền sau đắm tàu; mũ vẫn là tạo hình trong game |
+| Vật phẩm đầu hành trình | Mảnh hải đồ cũ rách, tìm thấy trong một chiếc rương cũ vô chủ (cutscene mở đầu); GDD mới nhấn mạnh chỉ còn dao găm gia truyền sau đắm tàu; mũ vẫn là tạo hình trong game |
 | Quan hệ trọng tâm | Pico, từ đồng hành vì mục tiêu khác nhau đến bạn bè chân thành |
 | Lựa chọn cuối | Trả Eye về đảo, chấp nhận không mang quyền năng hay bằng chứng; giải phóng các linh hồn |
 | Kết thúc | Tiếp tục ra khơi, vẫn hiếu kỳ và mơ thành huyền thoại, nhưng không còn xem danh vọng là thước đo duy nhất |
@@ -388,7 +390,7 @@ Mỗi spoke: Entrance → Exploration Area → Challenge Area → Checkpoint →
 
 | Tên | Vai trò trong lore / gameplay liên quan |
 |---|---|
-| Mảnh hải đồ cũ | Dẫn Foxy tới đảo; được truyền lại; người truyền và xuất xứ TBD |
+| Mảnh hải đồ cũ | Dẫn Foxy tới đảo; cutscene mở đầu (`OWNER`, 18/12/2026) cho Foxy tìm thấy trong một chiếc rương cũ vô chủ, không phải đồ gia đình; người để lại và xuất xứ TBD |
 | Mũ hải tặc | Còn sót sau đắm tàu, nhận diện Foxy |
 | Dao găm gia truyền | Vũ khí còn lại sau đắm tàu; không có quyền năng đặc biệt được xác nhận |
 | Ancient Key of Tides | Nước; Blubberbeard; một trong bốn key mở Thạch bàn |
@@ -474,7 +476,7 @@ Sơ đồ biểu diễn điều kiện hội tụ: phải có cả ba key còn l
 
 - Eye có nguồn gốc gì, ban điều ước theo cơ chế nào? Ai tạo phong ấn, Thạch bàn, bốn key? Vì sao bốn nguồn năng lượng bị ô nhiễm liên kết bốn cá thể?
 - Quy luật sương phân loại NPC, Enemy, Charm, Boss như thế nào? Pico đã được xác nhận có thể vượt qua chấp niệm trước hồi kết; chưa suy rộng cho mọi linh hồn. Vì sao Foxy không bị tha hóa?
-- Nguyên nhân bão và cột nước xoáy đầu game là gì? Ai truyền hải đồ và dao găm cho Foxy?
+- Nguyên nhân bão và cột nước xoáy đầu game là gì? Ai để lại hải đồ trong chiếc rương vô chủ, và ai truyền dao găm cho Foxy? Kịch bản cutscene: [`FOXY_PIRATE_OPENING_CUTSCENE_2026-12-18.md`](FOXY_PIRATE_OPENING_CUTSCENE_2026-12-18.md).
 - Pico thú nhận sau ba Ancient Key đã được chốt. Danh sách chi tiết ông thực sự biết, nội dung lời thú nhận và phản ứng cụ thể tại Thạch bàn còn cần kịch bản; không dời lời thú nhận tới bốn chìa theo mô tả §9.4.3 cũ.
 - Thời điểm Tortuga được cứu, điều kiện mở nhà giam, thời điểm về Hub và mở Forge? Madame Croak được đưa về bằng nhiệm vụ nào?
 - Danh hiệu Queen, trang phục của Seraphina, số phận con và nguồn gốc tàu chở bà? Không mặc định liên quan Borealis khi chưa có chứng cứ.

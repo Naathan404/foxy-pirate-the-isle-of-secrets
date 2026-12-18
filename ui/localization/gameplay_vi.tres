@@ -2,6 +2,7 @@
 
 [resource]
 messages = {
+[&"", &"OPENING_CUTSCENE_HINT"]: [&"Nhấp chuột / Space: xem tiếp     Esc: bỏ qua"],
 [&"", &"%d Gold"]: [&"%d vàng"],
 [&"", &"Leave"]: [&"Rời đi"],
 [&"", &"Health"]: [&"Máu"],

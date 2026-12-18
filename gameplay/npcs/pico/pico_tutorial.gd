@@ -7,6 +7,7 @@ enum Step { WAKING, MOVE, DASH, SELECT, DRINK, EQUIP, AIM, COMBO, CLEAR, LEAVE }
 const UI := preload("res://gameplay/npcs/pico/pico_tutorial_ui.gd")
 const INTRO_SKIP := preload("res://gameplay/npcs/pico/pico_intro_skip.gd")
 const EQUIP_HIGHLIGHT := preload("res://gameplay/npcs/pico/pico_equip_highlight.gd")
+const OPENING_CUTSCENE := preload("res://gameplay/npcs/pico/opening_cutscene.gd")
 const POTION: Potion = preload("res://data/items/consumables/healing_potion.tres")
 const DAGGER: WeaponData = preload("res://data/weapon/weapon_dagger.tres")
 const COMPLETED := &"pico_intro_completed"
@@ -236,6 +237,7 @@ func _prepare_shipwrecked_player() -> void:
 
 
 func _wake() -> void:
+	await _play_opening_cutscene()
 	_ui.say(WAKING_LINES, true)
 	await _ui.dialogue_finished
 	# Only Pico's lines drive the bird's speaking animation, including during exchanges.
@@ -273,6 +275,16 @@ func _wake() -> void:
 			"PICO_TUTORIAL_046",
 		]
 	)
+
+
+## Plays once per save, over Foxy's closed eyes, so the comic ends where the waking lines begin.
+func _play_opening_cutscene() -> void:
+	if OPENING_CUTSCENE.has_played(_manager):
+		return
+	var cutscene := OPENING_CUTSCENE.new()
+	add_child(cutscene)
+	await cutscene.finished
+	OPENING_CUTSCENE.mark_played(_manager)
 
 
 func _teach(next_step: Step, lines: PackedStringArray) -> void:
