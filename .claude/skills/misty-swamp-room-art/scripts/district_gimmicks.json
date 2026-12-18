@@ -4,92 +4,389 @@
     "11": {
       "storm": {
         "note": "Bubbling sailor graves: three beats of small vents on a fixed rhythm. They hurt Foxy and the mushrooms alike, teaching the player to read warning rings and lure enemies in.",
-        "profile": "misty_grave_geyser", "targeting": "pattern",
-        "set": {"initial_delay_seconds": 3.0, "min_interval_seconds": 2.8, "max_interval_seconds": 2.8},
-        "pattern": [[[-6, -6], [9, 9]], [[-8, 9], [6, -6]], [[-1, 13], [-12, -1]]]
-      }
-    },
-    "24": {
-      "storm": {
-        "note": "Grave vents stir during the raid from wave 2: one ring near Foxy every few seconds, hurting raiders too.",
-        "profile": "misty_grave_geyser", "targeting": "around_player", "stage": "Raid/Stage", "first_wave": 2,
-        "set": {"initial_delay_seconds": 1.5, "min_interval_seconds": 4.0, "max_interval_seconds": 5.5, "strikes_per_volley": 1, "lead_fraction": 0.2}
-      }
-    },
-    "25": {
-      "note": "Lightning rods on the stilt platforms",
-      "pieces": [
-        {"name": "WestRod", "kind": "lightning_rod", "at": [-11, 8]},
-        {"name": "EastRod", "kind": "lightning_rod", "at": [11, 8]}
-      ],
-      "storm": {
-        "note": "During the raid the storm charges one rod at a time; lure raiders next to the glowing rod.",
-        "profile": "rod_lightning", "targeting": "rods", "stage": "Raid/Stage", "first_wave": 1,
-        "rods": ["WestRod", "EastRod"],
-        "set": {"initial_delay_seconds": 3.0, "min_interval_seconds": 5.0, "max_interval_seconds": 6.5}
+        "profile": "misty_grave_geyser",
+        "targeting": "pattern",
+        "set": {
+          "initial_delay_seconds": 3,
+          "min_interval_seconds": 2.8,
+          "max_interval_seconds": 2.8
+        },
+        "pattern": [
+          [
+            [
+              -6,
+              -6
+            ],
+            [
+              9,
+              9
+            ]
+          ],
+          [
+            [
+              -8,
+              9
+            ],
+            [
+              6,
+              -6
+            ]
+          ],
+          [
+            [
+              -1,
+              13
+            ],
+            [
+              -12,
+              -1
+            ]
+          ]
+        ]
       }
     },
     "12": {
       "note": "Blast Gourds on dry banks: fire them across the mud at monsters on the other side",
       "pieces": [
-        {"name": "WestBankGourd", "kind": "blast_gourd", "at": [-3, -5]},
-        {"name": "EastBankGourd", "kind": "blast_gourd", "at": [6, 4]}
+        {
+          "name": "WestBankGourd",
+          "kind": "blast_gourd",
+          "at": [
+            -3,
+            -5
+          ]
+        },
+        {
+          "name": "EastBankGourd",
+          "kind": "blast_gourd",
+          "at": [
+            6,
+            4
+          ]
+        }
       ]
     },
-    "36": {
-      "note": "Festival street lanterns in the fog",
+    "14": {
+      "storm": {
+        "note": "Blood vents rise around Foxy inside the fog: standing still is punished, enemies are hit too.",
+        "profile": "misty_blood_geyser",
+        "targeting": "around_player",
+        "set": {
+          "initial_delay_seconds": 3,
+          "min_interval_seconds": 3.5,
+          "max_interval_seconds": 4.5,
+          "strikes_per_volley": 2,
+          "lead_fraction": 0.35,
+          "min_separation_meters": 3.4
+        }
+      }
+    },
+    "20": {
+      "note": "Faded hamlet fog banks in two corners: fight in the clear middle or chase the monsters into the fog; Luminous Blooms clear it for a while",
       "pieces": [
-        {"name": "StreetFog", "kind": "dense_fog", "at": [2, 2], "set": {"size": [18, 14], "fog_height": 2.6}},
-        {"name": "NorthLantern", "kind": "fog_lantern", "at": [3, -8], "set": {"light_radius_meters": 7.0}},
-        {"name": "EastLantern", "kind": "fog_lantern", "at": [10, 3], "set": {"light_radius_meters": 7.0}},
-        {"name": "SouthLantern", "kind": "fog_lantern", "at": [-3, 9], "set": {"light_radius_meters": 7.0}}
+        {
+          "name": "NorthwestFog",
+          "kind": "dense_fog",
+          "at": [
+            -9,
+            -8
+          ],
+          "set": {
+            "size": [
+              12,
+              9
+            ],
+            "fog_height": 2.6
+          }
+        },
+        {
+          "name": "SoutheastFog",
+          "kind": "dense_fog",
+          "at": [
+            9,
+            9
+          ],
+          "set": {
+            "size": [
+              12,
+              9
+            ],
+            "fog_height": 2.6
+          }
+        },
+        {
+          "name": "WestBloom",
+          "kind": "luminous_bloom",
+          "at": [
+            -12,
+            1
+          ]
+        },
+        {
+          "name": "EastBloom",
+          "kind": "luminous_bloom",
+          "at": [
+            12,
+            2
+          ]
+        }
       ]
     },
     "22": {
       "storm": {
         "note": "Broken festival fireworks: amber rings land around Foxy while she lights the sustain pillars. Keep moving.",
-        "profile": "misty_festival_firework", "targeting": "around_player",
-        "set": {"initial_delay_seconds": 4.0, "min_interval_seconds": 4.5, "max_interval_seconds": 6.0, "strikes_per_volley": 1, "lead_fraction": 0.3}
+        "profile": "misty_festival_firework",
+        "targeting": "around_player",
+        "set": {
+          "initial_delay_seconds": 4,
+          "min_interval_seconds": 4,
+          "max_interval_seconds": 5,
+          "strikes_per_volley": 1,
+          "lead_fraction": 0.3
+        }
       }
     },
-    "20": {
-      "note": "Faded hamlet fog: the monsters lose Foxy too; Luminous Blooms clear it for a while",
+    "24": {
+      "storm": {
+        "note": "Grave vents stir during the raid from wave 2: one ring near Foxy every few seconds, hurting raiders too.",
+        "profile": "misty_grave_geyser",
+        "targeting": "around_player",
+        "stage": "Raid/Stage",
+        "first_wave": 2,
+        "set": {
+          "initial_delay_seconds": 1.5,
+          "min_interval_seconds": 4,
+          "max_interval_seconds": 5.5,
+          "strikes_per_volley": 1,
+          "lead_fraction": 0.2
+        }
+      }
+    },
+    "25": {
+      "note": "Lightning rods on the stilt platforms",
       "pieces": [
-        {"name": "HamletFog", "kind": "dense_fog", "at": [0, 1], "set": {"size": [26, 20], "fog_height": 2.8}},
-        {"name": "WestBloom", "kind": "luminous_bloom", "at": [-11, 0]},
-        {"name": "EastBloom", "kind": "luminous_bloom", "at": [11, 1]}
+        {
+          "name": "WestRod",
+          "kind": "lightning_rod",
+          "at": [
+            -11,
+            8
+          ]
+        },
+        {
+          "name": "EastRod",
+          "kind": "lightning_rod",
+          "at": [
+            11,
+            8
+          ]
+        }
+      ],
+      "storm": {
+        "note": "During the raid the storm charges one rod at a time; lure raiders next to the glowing rod.",
+        "profile": "rod_lightning",
+        "targeting": "rods",
+        "stage": "Raid/Stage",
+        "first_wave": 1,
+        "rods": [
+          "WestRod",
+          "EastRod"
+        ],
+        "set": {
+          "initial_delay_seconds": 3,
+          "min_interval_seconds": 5,
+          "max_interval_seconds": 6.5
+        }
+      }
+    },
+    "36": {
+      "note": "Festival street lanterns in the fog",
+      "pieces": [
+        {
+          "name": "StreetFog",
+          "kind": "dense_fog",
+          "at": [
+            2,
+            2
+          ],
+          "set": {
+            "size": [
+              18,
+              14
+            ],
+            "fog_height": 2.6
+          }
+        },
+        {
+          "name": "NorthLantern",
+          "kind": "fog_lantern",
+          "at": [
+            3,
+            -8
+          ],
+          "set": {
+            "light_radius_meters": 7
+          }
+        },
+        {
+          "name": "EastLantern",
+          "kind": "fog_lantern",
+          "at": [
+            10,
+            3
+          ],
+          "set": {
+            "light_radius_meters": 7
+          }
+        },
+        {
+          "name": "SouthLantern",
+          "kind": "fog_lantern",
+          "at": [
+            -3,
+            9
+          ],
+          "set": {
+            "light_radius_meters": 7
+          }
+        }
       ]
     },
     "39": {
       "note": "Gale Bulbs along the forest road: chain them to dash through the giant trees",
       "pieces": [
-        {"name": "EastGale", "kind": "gale_bulb", "at": [12, -2.5], "set": {"speed_boost_duration_seconds": 6.0, "respawn_seconds": 12.0}},
-        {"name": "MiddleGale", "kind": "gale_bulb", "at": [-1, 2.5], "set": {"speed_boost_duration_seconds": 6.0, "respawn_seconds": 12.0}},
-        {"name": "WestGale", "kind": "gale_bulb", "at": [-12, -2.5], "set": {"speed_boost_duration_seconds": 6.0, "respawn_seconds": 12.0}}
+        {
+          "name": "EastGale",
+          "kind": "gale_bulb",
+          "at": [
+            12,
+            -2.5
+          ],
+          "set": {
+            "speed_boost_duration_seconds": 6,
+            "respawn_seconds": 12
+          }
+        },
+        {
+          "name": "MiddleGale",
+          "kind": "gale_bulb",
+          "at": [
+            -1,
+            2.5
+          ],
+          "set": {
+            "speed_boost_duration_seconds": 6,
+            "respawn_seconds": 12
+          }
+        },
+        {
+          "name": "WestGale",
+          "kind": "gale_bulb",
+          "at": [
+            -12,
+            -2.5
+          ],
+          "set": {
+            "speed_boost_duration_seconds": 6,
+            "respawn_seconds": 12
+          }
+        }
+      ]
+    },
+    "42": {
+      "note": "Bounce mushrooms (Gale Bulbs until the mushroom art exists) across the flooded floor",
+      "pieces": [
+        {
+          "name": "WestBounce",
+          "kind": "gale_bulb",
+          "at": [
+            -11,
+            2.2
+          ],
+          "set": {
+            "speed_boost_duration_seconds": 6,
+            "respawn_seconds": 12
+          }
+        },
+        {
+          "name": "NorthBounce",
+          "kind": "gale_bulb",
+          "at": [
+            2.2,
+            -11
+          ],
+          "set": {
+            "speed_boost_duration_seconds": 6,
+            "respawn_seconds": 12
+          }
+        },
+        {
+          "name": "SouthBounce",
+          "kind": "gale_bulb",
+          "at": [
+            10,
+            8
+          ],
+          "set": {
+            "speed_boost_duration_seconds": 6,
+            "respawn_seconds": 12
+          }
+        }
       ]
     },
     "44": {
       "storm": {
         "note": "Blood vents on a learnable beat across the road from the north door to the east door. Fireflies caught in a ring are hit too.",
-        "profile": "misty_blood_geyser", "targeting": "pattern",
-        "set": {"initial_delay_seconds": 2.5, "min_interval_seconds": 2.2, "max_interval_seconds": 2.2},
-        "pattern": [[[0, -13], [-3, -5]], [[2, -8], [6, 1]], [[-1, 1], [12, -1]], [[9, 2], [15, 1]]]
+        "profile": "misty_blood_geyser",
+        "targeting": "pattern",
+        "set": {
+          "initial_delay_seconds": 2.5,
+          "min_interval_seconds": 2.2,
+          "max_interval_seconds": 2.2
+        },
+        "pattern": [
+          [
+            [
+              0,
+              -13
+            ],
+            [
+              -3,
+              -5
+            ]
+          ],
+          [
+            [
+              2,
+              -8
+            ],
+            [
+              6,
+              1
+            ]
+          ],
+          [
+            [
+              -1,
+              1
+            ],
+            [
+              12,
+              -1
+            ]
+          ],
+          [
+            [
+              9,
+              2
+            ],
+            [
+              15,
+              1
+            ]
+          ]
+        ]
       }
-    },
-    "14": {
-      "storm": {
-        "note": "Blood vents rise around Foxy inside the fog: standing still is punished, enemies are hit too.",
-        "profile": "misty_blood_geyser", "targeting": "around_player",
-        "set": {"initial_delay_seconds": 3.0, "min_interval_seconds": 4.0, "max_interval_seconds": 5.5, "strikes_per_volley": 1, "lead_fraction": 0.35}
-      }
-    },
-    "42": {
-      "note": "Bounce mushrooms (Gale Bulbs until the mushroom art exists) across the flooded floor",
-      "pieces": [
-        {"name": "WestBounce", "kind": "gale_bulb", "at": [-11, 2.2], "set": {"speed_boost_duration_seconds": 6.0, "respawn_seconds": 12.0}},
-        {"name": "NorthBounce", "kind": "gale_bulb", "at": [2.2, -11], "set": {"speed_boost_duration_seconds": 6.0, "respawn_seconds": 12.0}},
-        {"name": "SouthBounce", "kind": "gale_bulb", "at": [10, 8], "set": {"speed_boost_duration_seconds": 6.0, "respawn_seconds": 12.0}}
-      ]
     }
   }
 }

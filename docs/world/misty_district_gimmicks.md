@@ -50,7 +50,7 @@ Tuyến chính:
 
 | Phòng | Loại | Vai trò | Gimmick | Độ khó | Dựng |
 | --- | --- | --- | --- | --- | --- |
-| 11 | Gimmick | Ngắm cảnh + dạy | Bãi mộ gỗ thủy thủ, nấm lân quang dẫn mắt. Ba **mộ sủi**: mạch phun nhỏ theo nhịp cố định (PATTERN), 0,5 máu, báo trước 1,6 s. Không quái: dạy người chơi đọc vòng báo trước | ★1 | ✔ |
+| 11 | Gimmick | Ngắm cảnh + dạy | Bãi mộ gỗ thủy thủ, nấm lân quang dẫn mắt. Ba nhịp **mộ sủi**: mạch phun nhỏ theo nhịp cố định (PATTERN, 2,8 s), 0,5 máu, báo trước 1,6 s. Ba Nấm có sẵn: dạy người chơi đọc vòng báo trước và dụ Nấm vào vòng | ★1 | ✔ |
 | 24 | Raid | Dùng chung | Raid 4 đợt như cũ. Thêm mộ sủi nhịp chậm **trong lúc Raid** (từ đợt 2): dụ quái vào vòng để mạch phun đánh hộ | ★4 | ✔ |
 | 41 | Trung gian | Giải đố | Giữ ba trụ Duy Trì bắn cung. Thêm xác thuyền làm dấu mốc. Không quái mới: nghỉ sau Raid 24 | ★2 | (giữ) |
 
@@ -90,7 +90,7 @@ Tuyến chính:
 
 | Phòng | Loại | Vai trò | Gimmick | Độ khó | Dựng |
 | --- | --- | --- | --- | --- | --- |
-| 20 | Mobs | Dùng chung | **Sương dày phủ cả xóm**: quái cũng mất dấu Foxy. Hai Hoa Soi Sương tan sương tạm thời | ★3 | ✔ |
+| 20 | Mobs | Dùng chung | **Hai mảng sương dày** ở góc tây bắc và đông nam: giữa phòng đánh rõ, quái chạy vào sương thì khuất. Hai Hoa Soi Sương tan sương tạm thời. (Bản đầu phủ cả phòng: trắng xóa, không thấy Foxy) | ★3 | ✔ |
 | 37 | Trung gian | Ngắm cảnh | Xóm xám, giếng, đồ chơi bỏ lại. Không quái | ★0 | (giữ) |
 | 07 | NPC | Ngắm cảnh | Lều Người Hái Thuốc giữa xóm xám | ★0 | (giữ) |
 
@@ -107,7 +107,7 @@ Tuyến chính:
 | Phòng | Loại | Vai trò | Gimmick | Độ khó | Dựng |
 | --- | --- | --- | --- | --- | --- |
 | 44 | Trung gian | Dùng chung | **Mạch máu sủi** theo nhịp: ba nhóm vòng nổ lần lượt (PATTERN), 1 máu. Học nhịp để đi qua; quái giẫm vào cũng trúng | ★3 | ✔ |
-| 14 | Gimmick | Dùng chung | Sương dày + mạch máu sủi quanh Foxy (AROUND_PLAYER), nhịp chậm. Đứng yên trong sương là trúng | ★5 | ✔ |
+| 14 | Gimmick | Dùng chung | Sương dày + mạch máu sủi quanh Foxy (AROUND_PLAYER): 2 vòng mỗi đợt, cách 3,5–4,5 s, 1 máu. Đứng yên là trúng | ★5 | ✔ |
 | 18 | Quiz | Giải đố | Giữ quiz tìm lối. Phòng nghỉ sau 14: không hazard | ★2 | (giữ) |
 
 ### Rừng nấm (42, 06, 27)
@@ -152,6 +152,16 @@ Kiểm tra:
   - Ký ức bóng ở Xóm phai màu.
   - Gương phản chiếu ở Thánh địa.
   - Nước đỏ trừ máu khi đứng trong vũng.
+
+### Đo nhịp hazard (count_strikes.gd, Foxy đứng yên 20 s)
+
+| Phòng | Số vòng / 20 s | Ghi chú |
+| --- | --- | --- |
+| 11 | 12 | Nhịp cố định, 0,5 máu |
+| 44 | 16 | Nhịp cố định, học được, 1 máu |
+| 14 | 10 | Quanh Foxy (bản đầu 4: quá nhẹ cho ★5) |
+| 22 | 4 | Quanh Foxy, thêm áp lực khi giữ trụ |
+| 24, 25 | — | Chỉ chạy trong Raid |
 
 ## 5. Lore nháp (chờ người phụ trách lore duyệt, KHÔNG đưa vào game)
 

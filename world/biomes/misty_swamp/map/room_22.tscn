@@ -59,9 +59,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_lamp_post.tscn" id="city_lamp_post"]
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_laundry.tscn" id="city_laundry"]
-
 [ext_resource type="Script" path="res://world/gimmick/storm/storm_director.gd" id="district_storm_director"]
-
 [ext_resource type="Resource" path="res://world/gimmick/storm/profiles/misty_festival_firework.tres" id="district_profile_misty_festival_firework"]
 
 [node name="room_22" instance=ExtResource("1_base")]
@@ -114,8 +112,8 @@ script = ExtResource("district_storm_director")
 profile = ExtResource("district_profile_misty_festival_firework")
 targeting = 0
 initial_delay_seconds = 4
-min_interval_seconds = 4.5
-max_interval_seconds = 6
+min_interval_seconds = 4
+max_interval_seconds = 5
 strikes_per_volley = 1
 lead_fraction = 0.3
 
