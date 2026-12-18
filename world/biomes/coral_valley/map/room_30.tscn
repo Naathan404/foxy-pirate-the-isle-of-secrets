@@ -257,7 +257,8 @@ shader_parameter/corridor_darkness = 0.18
 
 [node name="room_30" unique_id=793770702 instance=ExtResource("1_base")]
 editor_description = "Smuggler Crossfire - cargo cover under crossfire, burst one crate at a time by the storm."
-open_exits = 10
+open_exits = 11
+up_destination_scene = "res://world/biomes/coral_valley/map/room_36.tscn"
 right_destination_scene = "res://world/biomes/coral_valley/map/room_31.tscn"
 left_destination_scene = "res://world/biomes/coral_valley/map/room_29.tscn"
 metadata/room_role = "Ambush - Smuggler Crossfire"
@@ -301,23 +302,24 @@ shape = SubResource("BoxShape3D_06jx2")
 disabled = true
 
 [node name="UpPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="1" unique_id=505451922]
-visible = false
+transform = Transform3D(-2, 0, -3.019916e-07, 0, 2, 0, 3.019916e-07, 0, -2, -1.509958e-06, -0.02918672, -25.831057)
+
+[node name="Sprite3D" parent="Exits/UpPath" index="0" unique_id=1887481611]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.116, -0.5500002)
+shaded = true
 
 [node name="CollisionShape3D" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="0" unique_id=1059153531]
 shape = SubResource("BoxShape3D_kd3o7")
-disabled = true
 
 [node name="CollisionShape3D2" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="1" unique_id=2046027508]
 shape = SubResource("BoxShape3D_bwdc2")
-disabled = true
 
 [node name="SceneChangeTrigger" parent="Exits/UpPath" index="2" unique_id=219025603]
-monitoring = false
-enabled = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.451649e-07, 0, 2.3780756)
+destination_scene = "res://world/biomes/coral_valley/map/room_36.tscn"
 
 [node name="CollisionShape3D" parent="Exits/UpPath/SceneChangeTrigger" index="0" unique_id=482012259]
 shape = SubResource("BoxShape3D_lrtfx")
-disabled = true
 
 [node name="RightPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="2" unique_id=1048204863]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 26.185873, -0.05280208, 0)

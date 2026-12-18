@@ -359,9 +359,15 @@ Script `gameplay/npcs/pico/pico_charm_guide.gd`, node `PicoCharmGuide` trong `ro
    trong lúc gắn.
 4. Pico giải thích Tide Grapple (phím socket, thường là Q): kéo quái nhỏ, kéo Foxy tới vật lớn,
    đập đồ vật, tốn stamina và hồi chiêu, cọc neo để bay qua vực.
-5. Có `practice_post` (`GrapplePost` `PostPractice` trên bãi): Pico bảo Foxy móc thử. Trả lại
-   quyền đi lại và phím của socket đó, mục tiêu "HOOK THE POST", nhắc sau 18 s. Chờ
-   tín hiệu `GrapplePost.hooked` (phát khi cú móc kéo Foxy tới cọc), đợi cú kéo xong, rồi giữ Foxy lại.
+5. Có `practice_post` (`GrapplePost` `PostPractice` trên bãi): Pico bảo Foxy móc thử. Foxy dùng
+   lại được mọi thao tác (đánh, lướt, thuốc, túi đồ) và được hồi đủ thể lực cho một lần ném.
+   - `practice_post_beacon.gd` đặt mũi tên, nhãn và vòng sáng ở đúng trụ cần móc.
+   - Các `GrapplePost` khác trong phòng tắt `accepts_hook`: trụ tối màu, móc bật lại và Pico nhắc
+     đúng trụ. Móc xong thì mở lại.
+   - Mục tiêu có hai bước: đến gần trụ, rồi giữ phím để ngắm và thả để ném. Nhắc lại sau 12 s.
+   - Lối ra bị giữ bằng `room_travel_hold`; chạm vào thì Pico nhắc.
+   - Chờ tín hiệu `GrapplePost.hooked`. Pico chỉ giữ Foxy lại để nói khi không còn quái nào nhắm
+     vào cô; nếu còn, mục tiêu đổi thành "Thoát khỏi lũ quái". Đầu bài học cũng chờ như vậy.
 6. Pico nhắc tới chuỗi đảo tím, bay đi, trả điều khiển và mở cửa.
 
 Cờ `pico_charm_taught` ghi khi xong. Thoát game giữa chừng thì lần sau vào `room_13` học lại;

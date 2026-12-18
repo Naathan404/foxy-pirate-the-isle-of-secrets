@@ -390,7 +390,7 @@ lead_in_seconds = 2.8
 spawns = Array[ExtResource("raid_spawn")]([SubResource("RaidWave4_0")])
 
 [sub_resource type="BoxShape3D" id="RaidEntryArea"]
-size = Vector3(18, 5, 34)
+size = Vector3(18, 5, 28)
 
 [sub_resource type="ShaderMaterial" id="gx_dark_material"]
 render_priority = 100
@@ -408,9 +408,10 @@ shader_parameter/corridor_darkness = 0.18
 [sub_resource type="QuadMesh" id="gx_dark_quad"]
 
 [node name="room_22" unique_id=2133176597 instance=ExtResource("1_base")]
-editor_description = "Raid Dap Thuy Trieu (red): locked raid in three tide lanes (west, north, east). Each lane has a sluice lever (TideLever) that floods it at once; the surge stuns every enemy in the lane. Three scripted waves fill the lanes. Clearing it opens both piers and spawns the raid chest."
-open_exits = 10
+editor_description = "Raid Dap Thuy Trieu (red): locked raid in three tide lanes (west, north, east). Each lane has a sluice lever (TideLever) that floods it at once; the surge stuns every enemy in the lane. Three scripted waves fill the lanes. Clearing it opens all three piers and spawns the raid chest."
+open_exits = 14
 right_destination_scene = "res://world/biomes/coral_valley/map/room_23.tscn"
+down_destination_scene = "res://world/biomes/coral_valley/map/room_36.tscn"
 left_destination_scene = "res://world/biomes/coral_valley/map/room_21.tscn"
 
 [node name="WorldEnvironment" parent="General" parent_id_path=PackedInt32Array(461960862) index="0" unique_id=212262502]
@@ -430,23 +431,24 @@ transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0.00
 mesh = SubResource("QuadMesh_phg65")
 
 [node name="DownPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="0" unique_id=872527392]
-visible = false
+transform = Transform3D(-2, 0, -3.019916e-07, 0, 2, 0, 3.019916e-07, 0, -2, -0.53301895, 0.021534923, 25.488602)
+
+[node name="Sprite3D" parent="Exits/DownPath" index="0" unique_id=1887481611]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.09272176, -1.5146961)
+shaded = true
 
 [node name="CollisionShape3D" parent="Exits/DownPath/StaticBody3D" parent_id_path=PackedInt32Array(872527392, 2124921856) index="0" unique_id=1059153531]
 shape = SubResource("BoxShape3D_hw2g5")
-disabled = true
 
 [node name="CollisionShape3D2" parent="Exits/DownPath/StaticBody3D" parent_id_path=PackedInt32Array(872527392, 2124921856) index="1" unique_id=2046027508]
 shape = SubResource("BoxShape3D_xuknt")
-disabled = true
 
 [node name="SceneChangeTrigger" parent="Exits/DownPath" index="2" unique_id=219025603]
-monitoring = false
-enabled = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.940697e-08, 0, 6.458267)
+destination_scene = "res://world/biomes/coral_valley/map/room_36.tscn"
 
 [node name="CollisionShape3D" parent="Exits/DownPath/SceneChangeTrigger" index="0" unique_id=482012259]
 shape = SubResource("BoxShape3D_h04do")
-disabled = true
 
 [node name="UpPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="1" unique_id=505451922]
 visible = false
@@ -582,7 +584,7 @@ debug_color = Color(1, 0, 1, 1)
 [node name="RandomSeaweed" type="Node3D" parent="." index="6" unique_id=1581070564]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
 script = ExtResource("random_props")
-spawn_positions = PackedVector3Array(-12.22, 0, -6.448, -11.294, 0, -8.559, -7.121, 0, -13.68, -5.378, 0, -15.249, -1.999, 0, -14.383, 1.711, 0, -14.95, 4.558, 0, -14.937, 6.44, 0, -13.731, 8.398, 0, -12.977, 8.801, 0, -10.789, 10.936, 0, -9.537, 11.323, 0, -7.121, 12.665, 0, -5.428, 12.261, 0, 6.734, 12.955, 0, 8.654, 12.594, 0, 10.772, 10.65, 0, 12.073, 9.097, 0, 15.043, 6.799, 0, 14.862, 4.482, 0, 15.853, 1.378, 0, 14.886, -2.17, 0, 16.008, -4.493, 0, 15.176, -6.665, 0, 16.046, -8.407, 0, 15.013, -9.66, 0, 13.218, -11.343, 0, 11.557, -12.665, 0, 9.973, -12.812, 0, 7.307, -12.468, 0, 5.224)
+spawn_positions = PackedVector3Array(-12.22, 0, -6.448, -11.294, 0, -8.559, -7.121, 0, -13.68, -5.378, 0, -15.249, -1.999, 0, -14.383, 1.711, 0, -14.95, 4.558, 0, -14.937, 6.44, 0, -13.731, 8.398, 0, -12.977, 8.801, 0, -10.789, 10.936, 0, -9.537, 11.323, 0, -7.121, 12.665, 0, -5.428, 12.261, 0, 6.734, 12.955, 0, 8.654, 12.594, 0, 10.772, 10.65, 0, 12.073, 9.097, 0, 15.043, 6.799, 0, 14.862, 4.482, 0, 15.853, -4.493, 0, 15.176, -6.665, 0, 16.046, -8.407, 0, 15.013, -9.66, 0, 13.218, -11.343, 0, 11.557, -12.665, 0, 9.973, -12.812, 0, 7.307, -12.468, 0, 5.224)
 fixed_spawn_count = 14
 prop_scenes = Array[PackedScene]([ExtResource("seaweed_1"), ExtResource("seaweed_2"), ExtResource("seaweed_3")])
 
@@ -625,6 +627,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 0.1, 0)
 [node name="EastGate" parent="." index="10" unique_id=1028294239 instance=ExtResource("boulder_gate")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.4, 0.1, 0)
 
+[node name="SouthGate" parent="." instance=ExtResource("boulder_gate")]
+editor_description = "Shuts the way down to Silas's storm shelter during the raid."
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.53, 0.1, 20.4)
+
 [node name="WestLever" parent="." index="11" unique_id=1768840518 node_paths=PackedStringArray("controller", "zone") instance=ExtResource("tide_lever")]
 editor_description = "Floods the west lane. Stands just outside its lane."
 transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, -8.93146, 1.3501512, 8.449311)
@@ -655,7 +661,7 @@ waves = Array[ExtResource("raid_wave")]([SubResource("RaidWave1"), SubResource("
 wave_pause_seconds = 0.5
 
 [node name="EntryArea" type="Area3D" parent="Raid/Stage" index="0" unique_id=559677740]
-editor_description = "Both pier edges 7 m in, so the fight starts once Foxy is well inside."
+editor_description = "Pier edges 7 m in, so the fight starts once Foxy is well inside."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 collision_layer = 0
 collision_mask = 2
@@ -676,7 +682,7 @@ minimum_player_distance = 4.0
 script = ExtResource("raid_lockdown")
 room = NodePath("../..")
 stages = [NodePath("../Stage")]
-gates = [NodePath("../../WestGate"), NodePath("../../EastGate")]
+gates = [NodePath("../../WestGate"), NodePath("../../EastGate"), NodePath("../../SouthGate")]
 reward_chest_scene = ExtResource("raid_chest")
 reward_position = Vector3(0, 0.252, 2)
 
@@ -706,7 +712,7 @@ storm = NodePath("../Storm")
 sun = NodePath("../General/DirectionalLight3D")
 
 [node name="RoomDarkness" type="MeshInstance3D" parent="." index="20" unique_id=227870804]
-editor_description = "Storm dark around the dam; both piers stay dimly lit."
+editor_description = "Storm dark around the dam; the side piers stay dimly lit."
 material_override = SubResource("gx_dark_material")
 cast_shadow = 0
 custom_aabb = AABB(-500, -500, -500, 1000, 1000, 1000)

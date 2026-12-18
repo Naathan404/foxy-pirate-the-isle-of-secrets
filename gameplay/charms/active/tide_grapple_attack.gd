@@ -247,6 +247,10 @@ func _arrive() -> void:
 		collider = null
 	if collider is HurtBox and not is_instance_valid(_target):
 		collider = null
+	var post := _get_post(collider)
+	if post != null and not post.accepts_hook:
+		post.notify_refused()
+		collider = null
 	_contact_hit = collider != null
 	# Asked before the hit resolves: a shattered prop is gone afterwards.
 	var prop := _breakable_prop(collider) != null
@@ -311,12 +315,14 @@ func resolve_hit(collider: Object, hit_position: Vector3) -> StringName:
 
 ## A post owns the body the hook lands on; tell it when the pull toward it has started.
 func _notify_post(collider: Object, result: StringName) -> void:
-	var body := collider as Node
-	if result != RESULT_ACTOR_PULLED_TERRAIN or body == null:
-		return
-	var post := body.get_parent() as GrapplePost
-	if post != null:
+	var post := _get_post(collider)
+	if result == RESULT_ACTOR_PULLED_TERRAIN and post != null:
 		post.notify_hooked()
+
+
+func _get_post(collider: Object) -> GrapplePost:
+	var body := collider as Node
+	return body.get_parent() as GrapplePost if body != null else null
 
 
 func _get_damage_target(collider: Object) -> Node:

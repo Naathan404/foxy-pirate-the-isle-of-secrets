@@ -241,11 +241,16 @@ room_09 `tide_flats`, room_18 `coral_rubble`, room_23 `ripple` + `wrack_line`, T
 `ripple`, room_14 `tide_flats`. Vòng mở rộng: room_25 `ripple` + `wrack_line`, room_26 `dunes` (hai
 đảo), room_27 `tide_flats` + `wrack_line`, room_28 `rock_shelf`, room_29 `tide_flats` + `wrack_line`,
 room_30 `rock_shelf` + `wrack_line`, room_31 `tide_flats`, room_32 `rock_shelf`, room_33 `ripple` +
-`wrack_line`, room_34 `rock_shelf`.
+`wrack_line`, room_34 `rock_shelf`. Chợ đen: room_36 `tide_flats` + `wrack_line`, room_37 `ripple` +
+sàn ván.
 
 Lớp `fulgurites` (`[x, z, bán kính]`) vẽ vết sét hóa thủy tinh: vệt cháy tỏa nhánh với lõi kính
 lấp lánh, nằm phẳng trên cát. Chỉ dùng ở vùng thời tiết có sét hoặc khe xỉ, và đặt đúng chỗ
 hazard đánh để người chơi đọc trước được.
+
+Ba lớp cho chợ đen, cũng nằm phẳng trên cát (`market_details.py`): `plank_floors` (sàn ván),
+`drag_marks` (vệt kéo thùng) và `chalk` (ô phấn chia chỗ, vạch đếm, hình phấn của thùng đã mất).
+Chỉ dùng ở phòng có hàng lậu; vệt kéo phải nối từ nơi hàng tới đến nơi hàng được cất.
 
 Phòng Materials lấy pattern theo tài nguyên của designer (room_10 dừa nên là Rừng dừa, room_14
 san hô nên là Rạn san hô), nên được trùng pattern đặc biệt với phòng kề (room_03; room_06 và
@@ -318,6 +323,8 @@ Bộ nguyên liệu có sẵn để ghép dấu ấn:
 | room_32 | Phục kích, `rock_shelf`, khói than | Sân ngục: hai dãy song sắt (đoạn gỉ màu cam), cột xích, cờ Blubberbeard |
 | room_33 | NPC, `ripple` + `wrack_line`, khói than | Lò rèn hải tặc của Blubberbeard, buồng giam song sắt, Tortuga bị xích |
 | room_34 | Raid, `rock_shelf`, biển đỏ, khói than | Bãi xỉ: vết cháy khe xỉ xếp hàng, cờ Blubberbeard |
+| room_36 | NPC, `tide_flats` + `wrack_line`, bão | Thuyền hàng mắc cạn, vệt kéo thùng từ thuyền tới quầy của Silas |
+| room_37 | NPC (ẩn), `ripple` + sàn ván, kho tối | Kho lậu: hai kệ đầy hàng, tường thùng đóng đè dấu cua lên dấu Blubberbeard, hình phấn của một thùng đã mất |
 
 ### Phòng kỳ quan
 

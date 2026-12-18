@@ -10,7 +10,8 @@ rect of the ground sprite; get it with scripts/godot/probe_room.gd. See layouts/
 Optional keys: "ground_style" (one of STYLES, default "ripple"), "wrack_line" (bool),
 "slab_count" (rock_shelf), "fallen_fronds", "coconuts", "ripple_angle_degrees",
 "painted_water" ({"shallow", "pool", "pool_light", "glint"} RGB lists: water drawn on the sand
-for rooms whose sea has a wonder palette).
+for rooms whose sea has a wonder palette), "plank_floors", "drag_marks" and "chalk" (black-market
+rooms, see market_details.py).
 
 Split ground (wonder rooms): "islands" is a list of convex polygons in world metres; their union
 replaces the silhouette of `source`, so the pieces are separated by real water. "channels" is a
@@ -26,6 +27,8 @@ import sys
 
 import numpy as np
 from PIL import Image, ImageDraw
+
+from market_details import draw_market_details
 
 # Palette (docs/art/coral_valley_art_direction.md, section "Bảng màu").
 SAND_LIGHT = (244, 216, 190)
@@ -454,6 +457,12 @@ def main(layout_path: str) -> None:
 
     if style_name == "rock_shelf":
         _draw_slabs(cfg, draw, P, blob, ellipse, on_free_sand, gx0, gz0, gw, gd, half, segments)
+
+    def on_land(x, z):
+        iu, iv = int((x - gx0) * px_x), int((z - gz0) * px_z)
+        return 0 <= iu < W and 0 <= iv < H and inside[iv, iu] and shore_d[iv, iu] > 0.7
+
+    draw_market_details(cfg, layer, draw, P, px_x * ss, px_z * ss, bezier, on_land)
 
     for i, (x, z, rx, rz) in enumerate(cfg.get("tide_pools", [])):
         seed = 5 + i

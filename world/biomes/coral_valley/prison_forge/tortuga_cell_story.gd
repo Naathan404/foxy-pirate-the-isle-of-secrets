@@ -12,6 +12,8 @@ const FREED_FLAG := &"tortuga_cell_freed"
 const THANKED_FLAG := &"tortuga_thanked"
 const RECRUITED_FLAG := &"master_tortuga_recruited"
 const KEY_FLAG := &"coral_valley_room_34_siege_cleared"
+## Set when Pico has had his say about the caged smith.
+const PICO_TALK_FLAG := &"pico_p08a_heard"
 const DIALOGUE_DIR := "res://dialog/npcs/master_tortuga/"
 const ROOM_BANNER := preload("res://ui/room_banner/room_banner.gd")
 const WALK_TIMEOUT_SECONDS := 6.0
@@ -139,13 +141,29 @@ func _on_dialogue_finished() -> void:
 	match finished:
 		Scene.MEETING:
 			_session.set_story_flag(MET_FLAG)
-			lock.set_interaction_enabled(true)
+			_enable_lock_after_pico()
 		Scene.LOCKED:
 			lock.set_interaction_enabled(true)
 		Scene.THANKS:
 			_session.set_story_flag(THANKED_FLAG)
 			tortuga.allow_service()
 	_refresh_prompt()
+
+
+## Opening the cell starts the raid, so the lock waits until Pico, whom the meeting calls in,
+## has finished talking; otherwise the jailers attack while Foxy is held still for him.
+func _enable_lock_after_pico() -> void:
+	if _session.pico_coral_encounter.is_talk_queued(PICO_TALK_FLAG):
+		_session.story_flag_set.connect(_on_story_flag_set)
+		return
+	lock.set_interaction_enabled(true)
+
+
+func _on_story_flag_set(flag: StringName) -> void:
+	if flag != PICO_TALK_FLAG:
+		return
+	_session.story_flag_set.disconnect(_on_story_flag_set)
+	lock.set_interaction_enabled(true)
 
 
 func _on_lock_used(player: Player) -> void:

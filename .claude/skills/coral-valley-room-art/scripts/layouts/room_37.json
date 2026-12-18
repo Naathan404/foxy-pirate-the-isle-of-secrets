@@ -1,0 +1,118 @@
+{
+ "source": "assets/sprites/biomes/coral_valley/coral_valley_ground.png",
+ "out_ground": "assets/sprites/biomes/coral_valley/coral_valley_room_37_ground.png",
+ "out_shore": "assets/sprites/biomes/coral_valley/coral_valley_room_37_shore.png",
+ "ground_rect": [
+  -15.5166,
+  -18.13858,
+  31.20751,
+  39.66346
+ ],
+ "seed": 3719,
+ "ground_style": "ripple",
+ "ripple_angle_degrees": 20.0,
+ "paths": [
+  [
+   [
+    -0.5,
+    18.0
+   ],
+   [
+    -0.2,
+    13.5
+   ],
+   [
+    0.4,
+    10.0
+   ],
+   [
+    0,
+    7.0
+   ]
+  ]
+ ],
+ "path_half_width": 1.7,
+ "plaza": null,
+ "plank_floors": [
+  {
+   "rect": [
+    -10.6,
+    -11.8,
+    10.8,
+    7.6
+   ],
+   "seed": 37,
+   "missing": 0.02
+  },
+  {
+   "rect": [
+    -2.6,
+    7.6,
+    2.4,
+    10.0
+   ],
+   "seed": 9,
+   "missing": 0.03
+  }
+ ],
+ "drag_marks": [
+  [
+   [
+    -0.5,
+    15.5
+   ],
+   [
+    -0.6,
+    12.0
+   ],
+   [
+    -3.0,
+    6.0
+   ],
+   [
+    -5.6,
+    2.4
+   ]
+  ]
+ ],
+ "chalk": {
+  "bays": [
+   [
+    -9.8,
+    0.6,
+    -5.0,
+    5.4
+   ],
+   [
+    5.2,
+    0.6,
+    10.0,
+    5.4
+   ]
+  ],
+  "tallies": [
+   [
+    -9.0,
+    -2.4,
+    13
+   ],
+   [
+    5.4,
+    6.1,
+    7
+   ]
+  ],
+  "ghosts": [
+   [
+    7.6,
+    3.0,
+    2.2
+   ]
+  ]
+ },
+ "tide_pools": [],
+ "starfish": [],
+ "speckle_count": 1400,
+ "paw_prints": true,
+ "wrack_line": false
+}

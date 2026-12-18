@@ -128,7 +128,9 @@ số vàng đã nhận, kể cả phần giá đơn; tiến độ đơn cũng đ
 
 ### Kiện niêm phong
 
-Tab Crates bày 3 kiện mỗi đợt hàng, giá 80 vàng (72 khi được giảm giá ở lều). Mỗi kiện
+Tab Crates bày 3 kiện mỗi đợt hàng, giá 80 vàng (72 khi được giảm giá ở lều). Riêng
+kho lậu `room_37` bán 60 vàng (`crate_price` trên instance Silas) và mở thẳng tab này. Ba kiện là
+chung cho mọi quầy: mở ở đâu thì nơi khác cũng tính là đã mở. Mỗi kiện
 cho 3 thẻ và người chơi **nhận cả 3**. Luật nằm trong `silas_parcels.gd`:
 
 | Thẻ | Nội dung |
@@ -228,11 +230,18 @@ visited areas. `SilasNpc.reroll_shop_stock()` and the debug button still force a
 ### Bán tin đồn
 
 Lời đồn đầu tiên Silas kể miễn phí khi đóng quầy, các lời đồn ngọc sau đó bán ở quầy Coral Valley
-(`sells_rumors` trên instance Silas của `room_07`, `room_19`, `room_35`; `rumor_offer` mặc định
+(`sells_rumors` trên instance Silas của `room_07`, `room_19`, `room_35`, `room_36`; `rumor_offer` mặc định
 trong `silas_npc.tscn`). `MerchantOffer.Kind.RUMOR` dùng `item` chỉ để lấy tên, icon, mô tả; mua
 chỉ trừ vàng, không vào túi. `SilasShopPanel` phát `offer_bought(offer_id)` sau mỗi lần mua
 thành công; `SilasNpc` dùng nó cho cờ mua cung và để đóng shop rồi kể tin vừa bán. Luật đầy đủ:
 [story_quests.md](../../systems/story_quests.md#lời-đồn-từ-npc).
+
+### Lời chào riêng của một quầy
+
+`arrival_timeline` và `arrival_flag` trên instance Silas: lần đầu nói chuyện ở quầy đó, Silas nói
+timeline này thay lời chào thường, nghe xong mới đặt cờ. Nó được ưu tiên hơn lời chào sau khi hạ
+Blubberbeard; lời đó chờ tới lần ghé sau. Hiện dùng ở `room_37` (`stash_found.dtl`, cờ
+`silas_stash_found`).
 
 ### Dialogue and subtle restock feedback
 

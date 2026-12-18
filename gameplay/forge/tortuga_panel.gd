@@ -15,12 +15,16 @@ enum Tab { CRAFT, FORGE }
 const TEXT := preload("res://ui/localization/game_text.gd")
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const DEVELOPMENT_TOOLS = preload("res://core/debug/development_tools.gd")
+const WEAPON_REVEAL := preload("res://gameplay/forge/tortuga_weapon_reveal.gd")
+const FORGE_PROGRESS := preload("res://gameplay/forge/tortuga_forge_progress.gd")
 
 const COST_SCENE: PackedScene = preload("res://gameplay/forge/tortuga_cost_chip.tscn")
 const SLOT_SCENE: PackedScene = preload("res://gameplay/inventory/menu/catalog_slot.tscn")
-const CRAFT_SOUND := preload("res://assets/audio/ui/forge_craft.wav")
 const HAMMER_SOUND := preload("res://assets/audio/ui/forge_hammer.wav")
 const HAMMER_VOLUME_DB := -8.0
+const STRIKE_VOLUME_DB := -14.0
+## The weapon on the bench glows this hot at the end of the work.
+const HEATED_TINT := Color(1.55, 0.95, 0.6)
 const FORGE_APPLIED_SOUND := preload("res://assets/audio/ui/forge_applied.wav")
 const FORGE_APPLIED_VOLUME_DB := -10.0
 const FORGE_OPTION_COUNT := 2
@@ -147,6 +151,9 @@ var _flash_tween: Tween
 @onready var _status_line: Label = %StatusLine
 @onready var _details: TortugaWeaponDetails = %WeaponDetails
 @onready var _action_hint: Label = %ActionHint
+@onready var _weapon_reveal: WEAPON_REVEAL = %WeaponReveal
+@onready var _forge_progress: FORGE_PROGRESS = %ForgeProgress
+@onready var _forge_progress_label: Label = %ForgeProgressLabel
 @onready var _back_button: Button = %BackButton
 @onready var _debug_supplies: Button = %DebugSupplies
 @onready var _audio := get_node("/root/AudioManager")
@@ -161,9 +168,13 @@ func _ready() -> void:
 	forge_tab.pressed.connect(_set_tab.bind(Tab.FORGE))
 	action.pressed.connect(_on_action)
 	_portrait.forge_finished.connect(_complete_action)
+	_portrait.hammer_struck.connect(_on_hammer_struck)
 	forge_popup.option_chosen.connect(_choose_option)
 	forge_popup.keep_requested.connect(_keep_current_forge)
 	forge_popup.resolved.connect(_leave_forge_popup)
+	_weapon_reveal.covered.connect(_frame.hide)
+	_weapon_reveal.uncovering.connect(_frame.show)
+	_weapon_reveal.finished.connect(_on_weapon_revealed)
 	_back_button.pressed.connect(close_panel)
 	_back_button.tooltip_text = (
 		TEXT.text("GAME_TEXT_0463")
@@ -190,6 +201,10 @@ func _process(delta: float) -> void:
 	_heat_time += delta
 	var breath := 0.5 + 0.5 * sin(_heat_time * heat_breath_hz * TAU)
 	_forge_heat.modulate.a = lerpf(heat_min_alpha, heat_max_alpha, breath)
+	if _work_in_progress:
+		var done := _portrait.get_forge_progress()
+		_forge_progress.set_progress(done)
+		_big_icon.self_modulate = Color.WHITE.lerp(HEATED_TINT, done)
 
 
 func _input(event: InputEvent) -> void:
@@ -269,6 +284,8 @@ func close_panel(force := false) -> void:
 	if _work_in_progress and not force:
 		_audio.play_menu_cue(_audio.MenuCue.ERROR)
 		_set_feedback(TEXT.text("GAME_TEXT_0843"), hint_color)
+		_show_hint("", "")
+		InventoryMenuFx.shake(_action_hint)
 		return
 	if force:
 		_portrait.cancel_forge()
@@ -289,6 +306,7 @@ func close_panel(force := false) -> void:
 	if _is_closing:
 		return
 	_is_closing = true
+	_set_room_drawn(true)
 	_audio.play_menu_cue(_audio.MenuCue.SHOP_CLOSE)
 	_kill_tween(_transition_tween)
 	_embers.emitting = false
@@ -596,12 +614,15 @@ func _on_action() -> void:
 		return
 	_work_weapon_id = _selected_id
 	_set_work_in_progress(true)
-	_set_feedback(TEXT.text("GAME_TEXT_0844"), hint_color)
+	_set_feedback(TEXT.text("FORGE_WORK_PREPARE"), hint_color)
+	_show_hint("", "")
 	if not _portrait.play_forge():
 		_audio.play_menu_cue(_audio.MenuCue.ERROR)
 		_set_work_in_progress(false)
 		_set_feedback(TEXT.text("GAME_TEXT_0848"), refusal_color)
 		_refresh()
+	elif _tab == Tab.CRAFT:
+		_weapon_reveal.warm_up(_selected_data())
 
 
 func _end_fee_waiver() -> void:
@@ -620,9 +641,23 @@ func _set_work_in_progress(value: bool) -> void:
 	_debug_supplies.disabled = value
 	if value:
 		action.disabled = true
-		action.text = "Forging..."
+		_forge_progress_label.text = TEXT.text("GAME_TEXT_0844")
+		_forge_progress.start()
 		for slot in _slots:
 			slot.disabled = true
+	else:
+		_forge_progress.stop()
+		_big_icon.self_modulate = Color.WHITE
+
+
+func _on_hammer_struck() -> void:
+	if not _work_in_progress or not visible:
+		return
+	_set_feedback(TEXT.text("FORGE_WORK_HAMMER"), hint_color)
+	_show_hint("", "")
+	_audio.play_ui(HAMMER_SOUND, STRIKE_VOLUME_DB)
+	_forge_progress.flare()
+	InventoryMenuFx.burst(_big_icon)
 
 
 func _complete_action() -> void:
@@ -634,15 +669,17 @@ func _complete_action() -> void:
 	if not _pending_options.is_empty():
 		return
 	if _tab == Tab.CRAFT:
-		var crafted_name := _selected_data().display_name
+		var crafted := _selected_data()
+		var crafted_name := TEXT.text(crafted.display_name)
 		var error := _service.craft(_work_weapon_id)
 		if error.is_empty():
 			completed_work_this_visit = true
 			_set_feedback(SUCCESS_MARK + TEXT.text("GAME_TEXT_0035") % crafted_name, success_color)
 			_end_fee_waiver()
 			_refresh()
-			_audio.play_ui(CRAFT_SOUND, HAMMER_VOLUME_DB)
-			_play_strike(_big_icon)
+			# The reveal's weapon lands on this icon, so it stays empty until then.
+			_big_icon.hide()
+			_weapon_reveal.play(crafted, _big_icon)
 			weapon_crafted.emit(_work_weapon_id)
 		else:
 			_audio.play_menu_cue(_audio.MenuCue.ERROR)
@@ -668,6 +705,12 @@ func _complete_action() -> void:
 	_set_feedback(REFUSAL_MARK + TEXT.text("GAME_TEXT_0558"), refusal_color)
 	_refresh()
 	InventoryMenuFx.shake(action)
+
+
+func _on_weapon_revealed() -> void:
+	_big_icon.show()
+	_play_strike(_big_icon)
+	_focus_default()
 
 
 func _choose_option(index: int) -> void:
@@ -827,6 +870,7 @@ func _play_open_feedback() -> void:
 	fade.set_delay(frame_open_delay)
 	var grow := _transition_tween.tween_property(_frame, "scale", Vector2.ONE, open_duration)
 	grow.set_delay(frame_open_delay).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_transition_tween.chain().tween_callback(_set_room_drawn.bind(false))
 	InventoryMenuFx.stagger_in([craft_tab, forge_tab])
 	InventoryMenuFx.stagger_in(_slots)
 	InventoryMenuFx.pop(_big_icon, InventoryMenuFx.ICON_POP_FROM_SCALE, frame_open_delay)
@@ -860,10 +904,13 @@ func _finish_close() -> void:
 	_portrait.cancel_forge()
 	_set_work_in_progress(false)
 	_is_closing = false
+	_set_room_drawn(true)
 	_kill_tween(_transition_tween)
 	_kill_tween(_page_tween)
 	_kill_tween(_flash_tween)
 	forge_popup.close()
+	_weapon_reveal.close()
+	_big_icon.show()
 	_frame.show()
 	_frame.modulate.a = 1.0
 	_frame.scale = Vector2.ONE
@@ -893,6 +940,11 @@ func _finish_close() -> void:
 	if manager != null:
 		manager.exit_inventory()
 	panel_closed.emit()
+
+
+## The open panel hides the whole room, which would still cost most of every frame to draw.
+func _set_room_drawn(drawn: bool) -> void:
+	get_viewport().disable_3d = not drawn
 
 
 ## Panel tweens keep running while the tree is paused and ignore hit-stop time scale.

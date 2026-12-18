@@ -215,7 +215,7 @@ Nội dung theo loại phòng (chi tiết và số lượng lấy từ tài li�
 | Raid (`01`, `02`, `10`, `13`, `16`, `18`, `22`, `25`, `28`, `31`, `34`) | `RaidStage`, `RaidGroundSpawner`, `RaidLockdown`, cổng đá, biển đỏ (skill `raid-room`) | Prop không chắn cổng đá và vùng spawn | Đợt quái, rương |
 | Vùng thời tiết (`25`–`34`) | Một preset `RoomWeather`; `StormDirector`, cột thu lôi, bè hoặc song sắt theo [storm_hazards.md](../../../docs/systems/storm_hazards.md) | Prop ngoài vòng hazard và tuyến bè; vết `fulgurites` trong layout đặt đúng chỗ hazard đánh | Profile, nhịp đánh, route bè |
 | Phục kích không khóa (`12`, `21`) | `RaidStage` `locks_room = false` | Vùng kích hoạt | Đợt quái |
-| Phòng ẩn (`12`, `20`, `24`) | `hidden = true` trên bản đồ, lối tới không đi bộ được | Prop | Rương |
+| Phòng ẩn (`12`, `20`, `24`, `37`) | `hidden = true` trên bản đồ, lối tới không đi bộ được | Prop | Rương |
 | Boss (`08`) | Blubberbeard, `BossEncounter`, `VictoryCamp` | Prop ngoài vùng đánh boss | Quái khác |
 | Còn lại | Theo bảng phòng trong tài liệu bố cục | | |
 
@@ -315,6 +315,9 @@ tự sửa nội dung phòng trong tài liệu bố cục; đó là quyết đ�
 | File | Việc |
 | --- | --- |
 | `scripts/bake_ground.py` | Bake nền cát và distance field bờ biển từ layout JSON |
+| `scripts/market_details.py` | Lớp nền chợ đen cho `bake_ground.py`: `plank_floors`, `drag_marks`, `chalk` |
+| `scripts/make_warehouse_props.py` | Vẽ kệ hàng và tường thùng của kho lậu; tham số là ảnh PNG 256 px của `assets/ui/silas_shop/marks/crab.svg` |
+| `scripts/layouts/room_36.json`, `room_37.json` | Layout mẫu chợ đen: vệt kéo thùng; sàn ván và nét phấn |
 | `scripts/layouts/room_00.json` | Layout mẫu Bãi thường (một đường mòn nối hai cửa, hồ triều lớn, sao biển, vệt rong dạt); layout Bãi lửa trại có sân lửa là `room_05.json` |
 | `scripts/layouts/room_01.json` | Layout mẫu phòng nhỏ Rừng dừa, `dunes` (đường mòn chữ T ba cửa, lá cọ rụng và dừa) |
 | `scripts/layouts/room_06.json` | Layout mẫu phòng nhỏ Rạn san hô, `coral_rubble` |

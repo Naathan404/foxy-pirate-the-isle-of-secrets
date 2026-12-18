@@ -573,7 +573,7 @@ reward_chest_scene = ExtResource("raid_chest")
 reward_position = Vector3(0, 0.252, 8)
 
 [node name="PicoCharmGuide" type="Node" parent="." index="15" unique_id=795645900 node_paths=PackedStringArray("room", "player", "practice_post")]
-editor_description = "First Charm lesson: once the Tide Grapple is owned, Pico flies in, has Foxy equip it, explains Charms and has her hook the practice post."
+editor_description = "First Charm lesson: once the Tide Grapple is owned, Pico flies in, has Foxy equip it, explains Charms and has her hook the practice post. A beacon marks that post, the other posts refuse the hook meanwhile, and Foxy can still fight."
 script = ExtResource("charm_guide")
 room = NodePath("..")
 player = NodePath("../Foxy")

@@ -24,6 +24,8 @@
 [ext_resource type="PackedScene" uid="uid://bympsgu0f6rjq" path="res://gameplay/forge/tortuga_forge_popup.tscn" id="21_popup"]
 
 [ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Shop/Craft_Icon.png" id="crafted_badge"]
+[ext_resource type="Script" path="res://gameplay/forge/tortuga_forge_progress.gd" id="forge_progress"]
+[ext_resource type="PackedScene" path="res://gameplay/forge/tortuga_weapon_reveal.tscn" id="weapon_reveal"]
 
 [sub_resource type="FastNoiseLite" id="ink_noise_source"]
 frequency = 0.012
@@ -634,6 +636,30 @@ mouse_default_cursor_shape = 2
 theme_type_variation = &"ActionButton"
 text = "Craft"
 
+[node name="ForgeProgress" type="Control" parent="Root/Frame/Page"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 894.0
+offset_top = 564.0
+offset_right = 1210.0
+offset_bottom = 613.0
+script = ExtResource("forge_progress")
+
+[node name="ForgeProgressLabel" type="Label" parent="Root/Frame/Page/ForgeProgress"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0.1, 0.04, 0.03, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 21
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="TabLine" type="TextureRect" parent="Root/Frame" unique_id=562942652]
 layout_mode = 0
 offset_left = 475.0
@@ -741,6 +767,11 @@ mouse_filter = 2
 color = Color(1, 0.48, 0.16, 1)
 
 [node name="ForgePopup" parent="Root" unique_id=1694831458 instance=ExtResource("21_popup")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="WeaponReveal" parent="Root" instance=ExtResource("weapon_reveal")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1

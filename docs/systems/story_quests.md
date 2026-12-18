@@ -109,8 +109,8 @@ forge (`RumorTeller.PEARL_NAMES`), rồi bow, shotgun (`BLUEPRINT_NAMES`). `rumo
 - **Lời đồn đầu tiên miễn phí:** khi chưa có cờ `rumor_heard_*` nào, lần đóng quầy kế tiếp (không
   phải lượt ghé đầu) Silas thay lời tạm biệt bằng lời đồn chưa biết đầu tiên trong cả danh sách, rồi
   nói `rumor_price.dtl` (từ giờ phải trả tiền). Hết `rumor_price` mới đặt `rumor_heard_<tên>`.
-- **Các lời đồn sau phải mua:** quầy Silas có `sells_rumors = true` (`room_07`, `room_19`, `room_35`
-  ở Coral Valley; lều Hub thì không) luôn đặt món "Tin đồn" (`data/merchants/silas_rumor_offer.tres`,
+- **Các lời đồn sau phải mua:** quầy Silas có `sells_rumors = true` (`room_07`, `room_19`, `room_35`,
+  `room_36` ở Coral Valley; lều Hub thì không) luôn đặt món "Tin đồn" (`data/merchants/silas_rumor_offer.tres`,
   `MerchantOffer.Kind.RUMOR`, 50 vàng) ở ô đầu, ngoài lượt hàng ngẫu nhiên. Chỉ bán lời đồn **ngọc**;
   món ẩn khi chưa nghe lời đồn miễn phí hoặc không còn lời đồn ngọc chưa lộ. Thẻ hiện "Còn X tin"
   (`rumors_left`). Mua thì shop đóng và lời tạm biệt là lời đồn đó; đóng quầy không mua chỉ có lời
