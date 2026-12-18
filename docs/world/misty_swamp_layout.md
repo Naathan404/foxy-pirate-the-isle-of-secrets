@@ -334,3 +334,79 @@ Gió, chưa chốt cơ chế). Bản dựng tạm thay bằng giải đố chia 
 Các phòng chỉ đổi dáng, không thêm giải đố: 22 (mũi nam nhọn), 32 (vịnh đông bắc), 35 (lưỡi
 liềm, nửa đông là hồ), 36 (vịnh tây), 38 (đường chữ S giữa ba vịnh so le), 39 (ba vịnh bắc, đông
 bắc, tây nam), 41 (góc tây nam khoét), 44 (vịnh tây nam). Cửa, nội dung và vị trí quái giữ nguyên.
+
+## Đề xuất khu theo cốt truyện và lối nối mới (18/12/2026, chờ designer và lore duyệt)
+
+Đây mới là đề xuất. Scene, `open_exits`, `world_map.tres` và `misty_swamp_layout.svg` **chưa**
+đổi. Loại phòng (Checkpoint, Raid, Secret...) và vị trí ô của từng phòng giữ nguyên như V2.
+
+### Mười khu, xếp từ bờ vào nguồn sương
+
+Foxy dạt vào bờ phía đông rồi đi dần vào trong đảo: qua ngoại ô, thị trấn, xóm ở rìa trong, rừng
+già rồi tới nơi sương bắt nguồn ("sâu trong đảo"). Mỗi khu tối đa 3 phòng, có bảng màu, nền đất
+và một cơ chế riêng để người chơi nhận ra ngay đây không còn là đầm lầy.
+
+| Thứ tự | Khu | Phòng | Lý do theo cốt truyện | Màu chủ đạo | Cơ chế riêng |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Nghĩa địa thủy thủ | 11, 24, 41 | Xác tàu dạt vào bờ, ngay sau bến Foxy tới | Đen trắng, lân tinh xanh lục | Thủy triều che và lộ lối đi |
+| nhánh bắc | Ruộng bỏ hoang | 19, 31, 15 | Ruộng ngoại ô; người dân bỏ đi giữa mùa gặt | Vàng rơm xỉn, nâu đất, trời soi trên ruộng ngập | Mở, đóng cống để tháo nước giữa các ruộng |
+| 2 | Công viên hoang tàn | 01, 33, 16 | Ngoại ô thị trấn | Xanh non, hồng hoa giấy, sỏi trắng | Hàng rào cây chém được |
+| vòng nam | Làng nhà sàn | 34, 25, 12 | Khu nhà ở quanh thị trấn | Gỗ xám bạc, vải chàm, tường vôi trắng | Đi trên sàn, mái nhà và cầu ván giữa các nhà |
+| 3 | Phố lễ hội | 35, 36, 22 | Trung tâm thị trấn, nơi diễn ra lễ hội (cutscene F02) | Đèn lồng cam vàng, hoàng hôn | Thắp đèn lồng để mở lối |
+| 4 | Xóm phai màu | 20, 37, 07 | Rìa trong thị trấn, gần nguồn sương nhất nên bị sương ập tới đầu tiên | Xám hoàn toàn; chỉ Foxy, quái, đồ nhặt và lửa có màu | Chạm đồ vật để thấy bóng ký ức chỉ đường |
+| 5 | Rừng cây khổng lồ | 17, 02, 39 | Rừng già sau xóm; 02 là trại trong hốc cây | Thân đỏ nâu, lá khô, nắng xiên | Đi trên thân cây đổ và cầu treo |
+| 6 | Hồ máu | 44, 14, 18 | Chiến trường cũ sâu trong rừng | Đỏ thẫm, bazan đen, trắng xương | Nước đỏ làm mất máu; vỡ "tim hồ" để rút nước |
+| vòng nam | Rừng nấm | 42, 06, 27 | Nơi bà Croak sống (06), tách khỏi thị trấn | Đêm, nấm sáng tím hồng lam | Nấm nhún bật nảy |
+| 7 | Thánh địa ngập | 40, 10, 03 | Nơi người dân cầu nguyện (cutscene F03), cửa vào boss | Cẩm thạch trắng, nước ngọc, vàng kim | Xoay gương dẫn tia sáng, hạ mực nước |
+| 8 | Boss | 05 | Nơi sương bắt nguồn | Chưa chốt | Chưa chốt |
+
+Đường chính: 00 → 29 → **Nghĩa địa** (11, 24, 41) → 32 → **Công viên** (01, 33, 16) → **Phố lễ
+hội** (35, 36) → **Xóm phai màu** (20, 37) → 13 → **Rừng cây khổng lồ** (17, 02, 39) → 28 →
+**Hồ máu** (44, 14, 18) → **Thánh địa** (40, 03) → 05.
+
+14 phòng còn lại giữ đầm lầy: 00, 29, 30, 09, 21, 08, 26, 04, 32, 43, 38, 13, 23, 28. Trên mọi
+đường đi, không có quá **2 phòng đầm liền nhau** (đoạn dài nhất: 29 → 00, 30 → 09, 26 → 04,
+38 → 43); kiểm tra bằng cách duyệt hết các đường đi đơn giữa các phòng đầm.
+
+**Xóm phai màu:** vẽ asset nền, cây, nhà màu xám ngay từ đầu, không làm xám bằng grade toàn màn
+hình (grade sẽ làm xám luôn Foxy và quái).
+
+**Màu dễ lẫn:** Ruộng bỏ hoang giữ vàng rơm xỉn, nâu; không dùng vàng chanh gắt. Xóm phai màu
+xám sáng, phẳng; Nghĩa địa gần đen, có lân tinh xanh lục.
+
+### Tám lối nối mới
+
+Các phòng đều liền nhau trên lưới và đều dùng base Large hoặc Medium (đủ cửa bốn hướng).
+
+| Lối | Mục đích |
+| --- | --- |
+| 15 – 26 | Nhánh bắc 30 → 19 → 31 → 15 hết cụt, đi tiếp sang 26 và 04 |
+| 20 – 07 | Nối hai phòng của Xóm phai màu, thành vòng 36 → 20 → 07 → 35 |
+| 22 – 16 | Phòng 22 hết là ngõ cụt; tạo vòng 35 → 36 → 22 → 16 |
+| 16 – 33 | Công viên đi thẳng vào phố |
+| 25 – 41 | Từ Nghĩa địa vào Làng nhà sàn |
+| 06 – 34 | Thêm lối vào vòng nam từ giữa bản đồ |
+| 39 – 14 | Vòng quanh Hồ máu (39 → 28 → 44 → 14) |
+| 14 – 03 | Lối tắt từ Hồ máu vào Thánh địa |
+
+Sau khi thêm, mọi phòng có ít nhất hai lối, trừ:
+
+- 00 (lối vào) và 05 (boss);
+- 08, 09, 10 (Secret) và 21, 23 (Raid ngõ cụt): trên lưới chỉ có một phòng liền kề. Mỗi phòng
+  gắn vào một ngã ba (15, 30, 40, 31, 37 đều có ba lối), nên xong phòng chỉ lùi một phòng là đi
+  được đường khác. Không còn chỗ nào phải lùi 2–3 phòng.
+
+Muốn bỏ hẳn phòng cụt thì phải dời 21, 23, 10 sang ô khác và sửa `world_map.tres`.
+
+### Việc cần làm sau khi duyệt
+
+- Designer duyệt khu và lối mới; mở cửa, đích chuyển cảnh, cầu gỗ cho 14 phòng có lối mới
+  (15, 26, 20, 07, 22, 16, 33, 25, 41, 06, 34, 39, 14, 03), cập nhật `world_map.tres` và
+  `misty_swamp_layout.svg`, chạy `check_connections.py`.
+- Lore duyệt: trận đánh xưa ở Hồ máu, nội dung từng bóng ký ức ở Xóm phai màu, ruộng và làng
+  nhà sàn của người dân cũ, việc đặt nguồn sương ở phòng boss. Không đặt đồ của con Seraphina,
+  không hé lộ sự thật về Kraken.
+- Code mới: cơ chế riêng của từng khu (10 cơ chế ở bảng trên), quái Hài cốt Sương Mù (Nghĩa
+  địa), Raid thật cho 22.
+- Dựng lại art cho 17 phòng đã dựng theo dạng đầm: 01, 06, 07, 11, 12, 15, 16, 19, 24, 25, 27,
+  31, 33, 34, 35, 41, 42.
