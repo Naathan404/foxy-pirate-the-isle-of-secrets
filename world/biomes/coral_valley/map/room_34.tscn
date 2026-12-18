@@ -1,5 +1,8 @@
 [gd_scene format=3 uid="uid://cs03x2ativml1"]
 
+[ext_resource type="PackedScene" path="res://world/gimmick/progression/slag_heap_wall.tscn" id="slag_heap"]
+[ext_resource type="Script" path="res://world/gimmick/progression/exit_seal.gd" id="exit_seal"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/silas_marked_crate.tscn" id="marked_crate"]
 [ext_resource type="PackedScene" uid="uid://p0q25uhsjrb3" path="res://world/biomes/coral_valley/base_scenes/base_medium_room.tscn" id="1_base"]
 [ext_resource type="Shader" uid="uid://cql5r6tv66hni" path="res://world/components/arena_darkness.gdshader" id="arena_darkness_shader"]
 [ext_resource type="PackedScene" uid="uid://d2iseqdcsafil" path="res://world/effects/room_atmosphere.tscn" id="atmosphere"]
@@ -316,7 +319,8 @@ offset_meters = Vector2(4, 4)
 [node name="room_34" unique_id=1366100942 instance=ExtResource("1_base")]
 editor_description = "Slag Yard - the prison forge dumps its slag here; vents erupt in fixed rows on a steady beat during the raid."
 locked_exit_paths_walkable = true
-open_exits = 12
+open_exits = 13
+up_destination_scene = "res://world/biomes/coral_valley/map/room_37.tscn"
 down_destination_scene = "res://world/biomes/coral_valley/map/room_14.tscn"
 left_destination_scene = "res://world/biomes/coral_valley/map/room_33.tscn"
 metadata/room_role = "Raid - Slag Yard"
@@ -361,23 +365,22 @@ shape = SubResource("BoxShape3D_fnepm")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0514631, -0.18, -0.96236706)
 
 [node name="UpPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="1" unique_id=505451922]
-visible = false
+
+[node name="Sprite3D" parent="Exits/UpPath" index="0" unique_id=1887481611]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.116, 0)
+shaded = true
 
 [node name="CollisionShape3D" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="0" unique_id=1059153531]
 shape = SubResource("BoxShape3D_a7gke")
-disabled = true
 
 [node name="CollisionShape3D2" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="1" unique_id=2046027508]
 shape = SubResource("BoxShape3D_gr3s7")
-disabled = true
 
 [node name="SceneChangeTrigger" parent="Exits/UpPath" index="2" unique_id=219025603]
-monitoring = false
-enabled = false
+destination_scene = "res://world/biomes/coral_valley/map/room_37.tscn"
 
 [node name="CollisionShape3D" parent="Exits/UpPath/SceneChangeTrigger" index="0" unique_id=482012259]
 shape = SubResource("BoxShape3D_o7y1n")
-disabled = true
 
 [node name="RightPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="2" unique_id=1048204863]
 visible = false
@@ -434,7 +437,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -1.5)
 [node name="RandomSeaweed" type="Node3D" parent="." index="5" unique_id=1269912433]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
 script = ExtResource("random_props")
-spawn_positions = PackedVector3Array(-12.22, 0, -6.448, -11.294, 0, -8.559, -7.121, 0, -13.68, -5.378, 0, -15.249, -1.999, 0, -14.383, 1.711, 0, -14.95, 4.558, 0, -14.937, 6.44, 0, -13.731, 8.398, 0, -12.977, 8.801, 0, -10.789, 10.936, 0, -9.537, 11.323, 0, -7.121, 12.665, 0, -5.428, 12.261, 0, 6.734, 12.955, 0, 8.654, 12.594, 0, 10.772, 10.65, 0, 12.073, 9.097, 0, 15.043, 6.799, 0, 14.862, 4.482, 0, 15.853, 1.378, 0, 14.886, -2.17, 0, 16.008, -4.493, 0, 15.176, -6.665, 0, 16.046, -8.407, 0, 15.013, -9.66, 0, 13.218, -11.343, 0, 11.557, -12.665, 0, 9.973, -12.812, 0, 7.307, -12.468, 0, 5.224)
+spawn_positions = PackedVector3Array(-12.22, 0, -6.448, -11.294, 0, -8.559, -7.121, 0, -13.68, 8.801, 0, -10.789, 10.936, 0, -9.537, 11.323, 0, -7.121, 12.665, 0, -5.428, 12.261, 0, 6.734, 12.955, 0, 8.654, 12.594, 0, 10.772, 10.65, 0, 12.073, 9.097, 0, 15.043, 6.799, 0, 14.862, 4.482, 0, 15.853, 1.378, 0, 14.886, -2.17, 0, 16.008, -4.493, 0, 15.176, -6.665, 0, 16.046, -8.407, 0, 15.013, -9.66, 0, 13.218, -11.343, 0, 11.557, -12.665, 0, 9.973, -12.812, 0, 7.307, -12.468, 0, 5.224)
 fixed_spawn_count = 14
 prop_scenes = Array[PackedScene]([ExtResource("seaweed_1"), ExtResource("seaweed_2"), ExtResource("seaweed_3")])
 
@@ -653,6 +656,25 @@ script = ExtResource("chief_jailer")
 room = NodePath("..")
 stage = NodePath("../Siege/Stage")
 spawner = NodePath("../Siege/Spawner")
+
+[node name="SlagHeap" parent="." node_paths=PackedStringArray("lockdown") instance=ExtResource("slag_heap")]
+editor_description = "Dumped slag hiding the way to Silas's stash (room_37). Holds until the raid is won."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, -15.9)
+ground_shadow = true
+lockdown = NodePath("../Siege/Lockdown")
+
+[node name="StashPassage" type="Node3D" parent="." node_paths=PackedStringArray("room", "breakable")]
+editor_description = "Keeps the north exit hidden and shut until the slag heap breaks."
+script = ExtResource("exit_seal")
+room = NodePath("..")
+exit = 1
+open_flag = &"coral_valley_room_34_slag_heap_broken"
+hide_path_while_sealed = true
+breakable = NodePath("../SlagHeap")
+
+[node name="DroppedCrate" parent="." instance=ExtResource("marked_crate")]
+editor_description = "The hint: a crate with Silas's crab stamp, dropped beside the slag heap."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0.252, -13.4)
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

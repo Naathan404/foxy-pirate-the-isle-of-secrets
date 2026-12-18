@@ -38,6 +38,11 @@ const BOW_OFFER_ID := &"bow"
 ## Stalls in Coral Valley, where the pearls are, sell rumors after the first free one.
 @export var sells_rumors := false
 @export var rumor_offer: MerchantOffer
+## Warehouse price of a sealed crate here; the shop then opens on the crates. Zero: usual price.
+@export_range(0, 1000, 1) var crate_price := 0
+## Said once, the first time Foxy talks to him at this stall, then remembered by the story flag.
+@export_file("*.dtl") var arrival_timeline := ""
+@export var arrival_flag: StringName = &""
 
 var _shop_panel: SilasShopPanel
 var _dialogue_intent := DialogueIntent.NONE
@@ -46,6 +51,7 @@ var _active_interactor: Player
 var _opening_player_was_blocked := false
 var _pending_timeline := ""
 var _pending_after_boss := false
+var _pending_arrival := false
 ## The shop was opened for the very first time this visit, so the goodbye sends Foxy exploring.
 var _first_visit := false
 var _traded_this_visit := false
@@ -122,6 +128,8 @@ func _get_dialogue_preload_paths() -> Array[String]:
 		data.welcome_charm_timeline,
 		data.welcome_charm_equip_timeline,
 	]
+	if not arrival_timeline.is_empty():
+		paths.append(arrival_timeline)
 	paths.append_array(data.returning_timelines)
 	paths.append_array(data.shipment_timelines)
 	paths.append_array(data.farewell_timelines)
@@ -184,6 +192,7 @@ func _on_interaction_requested(interactor: Player) -> void:
 	var progress := get_node_or_null("/root/SilasProgress") as SilasProgressStore
 	var first_meeting := progress == null or not progress.has_met_silas()
 	_pending_after_boss = false
+	_pending_arrival = false
 	_prepare_visit_stock(progress)
 	_dialogue_intent = (
 		DialogueIntent.OPEN_FIRST_SHOP if first_meeting else DialogueIntent.OPEN_RETURNING_SHOP
@@ -198,7 +207,10 @@ func _on_interaction_requested(interactor: Player) -> void:
 	if not first_meeting:
 		var session := get_node("/root/GameManager")
 		var encounter: Dictionary = session.boss_encounters.get(&"captain_blubberbeard", {})
-		if encounter.get("defeated", false) and not session.has_story_flag(
+		if not arrival_timeline.is_empty() and not session.has_story_flag(arrival_flag):
+			_pending_timeline = arrival_timeline
+			_pending_arrival = true
+		elif encounter.get("defeated", false) and not session.has_story_flag(
 			&"silas_after_blubberbeard_heard"
 		):
 			_pending_timeline = "res://dialog/npcs/silas/timelines/after_blubberbeard.dtl"
@@ -251,6 +263,9 @@ func _on_dialogue_finished(interactor: Player) -> void:
 			if _pending_after_boss:
 				get_node("/root/GameManager").set_story_flag(&"silas_after_blubberbeard_heard")
 				_pending_after_boss = false
+			if _pending_arrival:
+				get_node("/root/GameManager").set_story_flag(arrival_flag)
+				_pending_arrival = false
 			interaction_area.set_interaction_enabled(false)
 			_open_shop.call_deferred(interactor)
 		DialogueIntent.OFFER_WELCOME_CHARM:
@@ -291,7 +306,7 @@ func _prepare_visit_stock(progress: SilasProgressStore) -> void:
 		if progress != null
 		else catalog.roll_buy_stock(_stock_random)
 	)
-	_visit_stock = _with_rumor_offer(stock)
+	_visit_stock = _for_this_stall(stock)
 	_visit_new_shipment = progress != null and progress.has_new_shipment()
 
 
@@ -331,7 +346,7 @@ func reroll_shop_stock() -> void:
 		return
 	var stock := progress.reroll_shop_stock(catalog)
 	if _shop_panel != null and _shop_panel.visible and stock != null:
-		_shop_panel.update_stock(_with_rumor_offer(stock))
+		_shop_panel.update_stock(_for_this_stall(stock))
 		_shop_panel.shipment_stamp.present(progress.has_new_shipment())
 		progress.mark_stock_seen()
 
@@ -363,6 +378,17 @@ func _on_offer_bought(offer_id: StringName) -> void:
 	elif rumor_offer != null and offer_id == rumor_offer.offer_id:
 		_rumor_bought = true
 		_shop_panel.close_shop()
+
+
+## The stock as this stall sells it. The shared stock itself is never changed.
+func _for_this_stall(stock: MerchantCatalog) -> MerchantCatalog:
+	var listed := _with_rumor_offer(stock)
+	if listed == null or crate_price <= 0:
+		return listed
+	if listed == stock:
+		listed = stock.duplicate() as MerchantCatalog
+	listed.crate_price = crate_price
+	return listed
 
 
 ## Puts a pearl rumor at the front of the shelf once the free one is spent and Silas still

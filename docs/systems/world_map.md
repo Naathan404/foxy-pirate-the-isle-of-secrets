@@ -128,7 +128,7 @@ Bản đồ là một **hải đồ sống**, không phải lưới ô vuông:
 
 ### Icon từng phòng Coral Valley
 
-`room_00`–`room_34` chọn từ 5 PNG chung tại `assets/ui/map/coral_rooms/`, qua
+`room_00`–`room_37` chọn từ 5 PNG chung tại `assets/ui/map/coral_rooms/`, qua
 `BiomeMapData.room_textures`. Icon là các mảnh đất nhỏ với đá, san hô, cọ, hồ triều
 hoặc gỗ trôi; màu xám, xanh đá, tím trầm và nét cọ theo art Foxy/Inventory/shop.
 Không mô tả riêng từng phòng. Hash đường dẫn scene chọn ảnh giả ngẫu nhiên cố định,

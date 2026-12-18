@@ -37,7 +37,7 @@ Profile dùng chung trong `world/gimmick/storm/profiles/`:
 | --- | --- | --- |
 | `storm_lightning` | `27`, `30`, `31` | Vòng 1,9 m, báo 1,15 s |
 | `rod_lightning` | `27` (mở màn), `28` | Vòng 3,4 m, báo 2,2 s, **tia phụ** sang tối đa 3 quái trong 6,5 m (75% sát thương, không bao giờ nhảy sang Foxy) |
-| `raft_lightning` | `29` | Vòng 1,4 m cho sàn bè 5 × 5 m, không đẩy lùi |
+| `raft_lightning` | `29` | Vòng 1,4 m cho sàn bè 4,4 × 3,2 m, không đẩy lùi |
 | `blubberbeard_lightning` | `08` | Boss phase 2–3, vòng 2 m, báo 1,2 s; do `BlubberbeardStormDirector` bật |
 | `blubberbeard_quake_geyser` | `08` | Địa Chấn Thủy Triều của boss, vòng 1,45 m |
 | `slag_vent` | `34` | Cột lửa xỉ, vòng 1,6 m, báo 1,3 s |
@@ -93,13 +93,14 @@ màu nước và grade của từng vùng được chỉnh trực tiếp trong s
 
 ## Bè
 
-Bè là `MovingPlatform` chế độ route, sprite `assets/sprites/objects/moving_platform.png`.
+Bè là `MovingPlatform` với mặt bệ `wooden_deck.tscn`; lan can và cổng bến theo
+[luật cho bệ di chuyển](../world/coral_valley_layout.md#luật-cho-bệ-di-chuyển).
 
 - `29`: một bè, route 2 marker đi thẳng. Hai bến là marker 0 và 1; cần trên boong (`ADVANCE_ROUTE` 1)
   chở qua bên kia, cần ở bến (`CALL_ROUTE_MARKER`) gọi bè về bến đó, từ chối nếu bè đang chạy
   hoặc đã ở đó.
-- `26`: hai bè `route_autoplay` lệch nửa vòng, không dừng ở bến. Lên/xuống khi bè trượt dọc mép
-  đảo.
+- `26`: hai bè hai điểm dừng (`Start` ở bến, `End` giữa biển). Hai `End` sát nhau nên hai bè ghép
+  thành cầu. Mỗi bè có cần trên boong (`TOGGLE`).
 - `25`: bè không va chạm, chỉ để dàn dựng `RaftLanding`.
 
 `MovingPlatform.request_route_marker(index)` và `PlatformLever.DestinationMode.CALL_ROUTE_MARKER`
@@ -119,4 +120,4 @@ và cờ hải tặc vẽ bằng PIL theo nét mực của game; vết sét trê
 
 Đã chạy bằng harness tạm trong `.godot/` (Godot 4.7.2, cửa sổ 1280×720) cho từng phòng: sét mở
 màn ở `27`, sét cột và tia phụ ở `28`, chuyến bè ở `29`, thùng vỡ dần ở `30`, leo thang ở `31`,
-bè đổ bộ ở `25`, nhảy bè ở `26`, khe xỉ ở `34`. Vẫn cần chơi tay để chỉnh cảm giác và độ khó.
+bè đổ bộ ở `25`, ghép bè ở `26`, khe xỉ ở `34`. Vẫn cần chơi tay để chỉnh cảm giác và độ khó.

@@ -110,7 +110,8 @@ Coral Valley là bãi cát san hô giữa đầm phá, cùng thế giới với 
     của phòng nên chỗ mở (cầu bệ, cửa) luôn khớp `boundary_openings`. Cọc là gỗ trôi vẽ tay
     (`fence_post_1..3.png`, dây `fence_rope.png`, vẽ bằng `make_fence_post.py` của skill), không có
     phao thủy tinh để khỏi nhầm với cọc neo móc được. Dùng ở các phòng có bệ/cầu: `03`, `04`, `09`,
-    `18`, `23`. Cần gạt câu đố có biển gỗ ghi số bước và chiều (`make_lever_sign.py`).
+    `18`, `23`, `26`, `29`. Bệ di chuyển luôn là gỗ đỏ, cầu cố định luôn là gỗ xám
+    (`make_platform_decks.py`); dây trên bệ thấp hơn rào bờ và hạ xuống ở phía đi được. Cần gạt câu đố có biển gỗ ghi số bước và chiều (`make_lever_sign.py`).
     Prop cao (cọ, và mọi cây sau này) phải lấy gốc làm tâm xoay. Billboard nghiêng theo camera 45°,
     nên nếu tâm xoay ở giữa ảnh, gốc hiển thị bị kéo về phía camera và lệch khỏi khối chặn; Foxy
     sẽ đi xuyên qua thân. Cách làm, giống cỏ của Hub:
@@ -241,11 +242,16 @@ room_09 `tide_flats`, room_18 `coral_rubble`, room_23 `ripple` + `wrack_line`, T
 `ripple`, room_14 `tide_flats`. Vòng mở rộng: room_25 `ripple` + `wrack_line`, room_26 `dunes` (hai
 đảo), room_27 `tide_flats` + `wrack_line`, room_28 `rock_shelf`, room_29 `tide_flats` + `wrack_line`,
 room_30 `rock_shelf` + `wrack_line`, room_31 `tide_flats`, room_32 `rock_shelf`, room_33 `ripple` +
-`wrack_line`, room_34 `rock_shelf`.
+`wrack_line`, room_34 `rock_shelf`. Chợ đen: room_36 `tide_flats` + `wrack_line`, room_37 `ripple` +
+sàn ván.
 
 Lớp `fulgurites` (`[x, z, bán kính]`) vẽ vết sét hóa thủy tinh: vệt cháy tỏa nhánh với lõi kính
 lấp lánh, nằm phẳng trên cát. Chỉ dùng ở vùng thời tiết có sét hoặc khe xỉ, và đặt đúng chỗ
 hazard đánh để người chơi đọc trước được.
+
+Ba lớp cho chợ đen, cũng nằm phẳng trên cát (`market_details.py`): `plank_floors` (sàn ván),
+`drag_marks` (vệt kéo thùng) và `chalk` (ô phấn chia chỗ, vạch đếm, hình phấn của thùng đã mất).
+Chỉ dùng ở phòng có hàng lậu; vệt kéo phải nối từ nơi hàng tới đến nơi hàng được cất.
 
 Phòng Materials lấy pattern theo tài nguyên của designer (room_10 dừa nên là Rừng dừa, room_14
 san hô nên là Rạn san hô), nên được trùng pattern đặc biệt với phòng kề (room_03; room_06 và
@@ -318,6 +324,8 @@ Bộ nguyên liệu có sẵn để ghép dấu ấn:
 | room_32 | Phục kích, `rock_shelf`, khói than | Sân ngục: hai dãy song sắt (đoạn gỉ màu cam), cột xích, cờ Blubberbeard |
 | room_33 | NPC, `ripple` + `wrack_line`, khói than | Lò rèn hải tặc của Blubberbeard, buồng giam song sắt, Tortuga bị xích |
 | room_34 | Raid, `rock_shelf`, biển đỏ, khói than | Bãi xỉ: vết cháy khe xỉ xếp hàng, cờ Blubberbeard |
+| room_36 | NPC, `tide_flats` + `wrack_line`, bão | Thuyền hàng mắc cạn, vệt kéo thùng từ thuyền tới quầy của Silas |
+| room_37 | NPC (ẩn), `ripple` + sàn ván, kho tối | Kho lậu: hai kệ đầy hàng, tường thùng đóng đè dấu cua lên dấu Blubberbeard, hình phấn của một thùng đã mất |
 
 ### Phòng kỳ quan
 

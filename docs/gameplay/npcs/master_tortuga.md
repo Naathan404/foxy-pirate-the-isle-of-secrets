@@ -34,16 +34,25 @@ dialogue owns the player lock from the interaction frame.
 `put_down_hammer` and `put_down_tongs` are individual artist clips; they are
 already included in the full `put_down_talk` transition and are not appended.
 The shop uses a live 2D Spine portrait that continues animating while paused.
-Craft and Forge queue `talk_to_forge`, one complete `forge` cycle,
-`put_down_talk`, and looping `talk_idle` on Spine's native animation queue.
-Every clip runs at authored speed with pose blending between clips. Only after the cycle finishes
+Craft and Forge queue `talk_to_forge` (sped up by `prepare_speed`), two complete `forge` cycles,
+`put_down_talk`, and looping `talk_idle` on Spine's native animation queue. The wait is about
+3.7 s. `tortuga_forge_progress.gd` covers the action button with a filling bar, the weapon icon
+heats up, and each blow (`hammer_struck`) adds sound and sparks. Only after the last cycle
 does the service charge and grant the crafted weapon or roll/show Forge choices.
 Tabs, selection, repeat clicks and normal close stay locked while working.
 Forced close cancels unfinished work without payment; a paid choice still follows
 the existing refund rule. The result can appear while the queued return motion
 continues. The portrait fits the body in one reference talk pose, excluding tools
-and effects from its size calculation. Scale and anchor stay fixed across clips,
-and an oval child mask follows the avatar frame.
+and effects from its size calculation. Scale and anchor stay fixed across clips;
+the shell, anvil and hammer may reach past the avatar frame.
+
+A crafted weapon is shown by `tortuga_weapon_reveal.tscn`: it slams down white-hot, cools into its
+own colours and is named, then any press sends it back to the weapon sheet. A press during the
+entrance skips ahead. The weapon is already paid for and owned when the reveal starts. A faint
+copy of it is drawn while Tortuga works, so the first craft does not hitch on shaders or lettering.
+
+Once the panel has finished opening, the room behind it stops being drawn (`_set_room_drawn`) until
+it starts to close, and the panel itself is hidden while the reveal covers it.
 
 World size and blend time are adjustable on `Visual` (`TortugaSpineVisual`).
 The fixed artwork anchor keeps tools from moving the whole NPC between clips.

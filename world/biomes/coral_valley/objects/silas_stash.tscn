@@ -1,0 +1,212 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/biomes/coral_valley/effects/night_market_dressing.gd" id="dressing"]
+[ext_resource type="PackedScene" path="res://gameplay/buildings/building_ground_shadow.tscn" id="ground_shadow"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/warehouse/crate_wall_tall.png" id="crate_wall_tall"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/warehouse/crate_wall_low.png" id="crate_wall_low"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/warehouse/shelf_contraband.png" id="shelf_contraband"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/warehouse/shelf_arms.png" id="shelf_arms"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/silas_marked_crate.tscn" id="marked"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/chest_closed.png" id="chest"]
+
+[sub_resource type="BoxShape3D" id="Pole"]
+size = Vector3(0.35, 2, 0.35)
+
+[sub_resource type="BoxShape3D" id="Shelf"]
+size = Vector3(5, 2, 1)
+
+[sub_resource type="BoxShape3D" id="Wall"]
+size = Vector3(5.2, 2, 1.2)
+
+[sub_resource type="BoxShape3D" id="Low"]
+size = Vector3(4.8, 2, 1.1)
+
+[sub_resource type="BoxShape3D" id="Chest"]
+size = Vector3(1.5, 2, 1)
+
+[node name="SilasStash" type="Node3D"]
+editor_description = "Room 37 only: the hidden warehouse. Shelves along the back, crate walls in chalked bays, Blubberbeard marks struck out under the crab stamp of Silas. Decoration only; no loot or interaction. Plank floor, chalk and drag marks are baked into the ground."
+
+[node name="Dressing" type="Node3D" parent="." node_paths=PackedStringArray("flicker_lights")]
+script = ExtResource("dressing")
+string_ends = PackedVector3Array(-10, 5.2, -9.6, -10, 4.6, -1, -10, 4.6, -1, -10, 4.2, 7, 10, 5.2, -9.6, 10, 4.6, -1, 10, 4.6, -1, 10, 4.2, 7)
+rugs = Array[Vector4]([Vector4(0, -3.2, 5, 2.4)])
+light_pools = Array[Vector4]([Vector4(0, -4.4, 4.8, 0), Vector4(-6.6, -8, 3.6, 1), Vector4(6.6, -8, 3.6, 0), Vector4(-7.4, 3.6, 3.4, 2), Vector4(7.6, 3, 3, 0)])
+ambience_extents_meters = Vector2(10, 9)
+coin_glint_center = Vector3(0, 1.1, -5.2)
+flicker_lights = [NodePath("../CounterGlow"), NodePath("../PotionGlow"), NodePath("../ArmsGlow")]
+
+[node name="CounterGlow" type="OmniLight3D" parent="."]
+position = Vector3(0, 3.4, -3.8)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 2.4
+omni_range = 9
+omni_attenuation = 1.4
+
+[node name="PotionGlow" type="OmniLight3D" parent="."]
+position = Vector3(-6.6, 3, -7)
+light_color = Color(0.5, 0.75, 1, 1)
+light_energy = 1.7
+omni_range = 7
+omni_attenuation = 1.4
+
+[node name="ArmsGlow" type="OmniLight3D" parent="."]
+position = Vector3(6.8, 3, -6.6)
+light_color = Color(1, 0.5, 0.24, 1)
+light_energy = 1.8
+omni_range = 7.5
+omni_attenuation = 1.4
+
+[node name="ContrabandShelf" type="Sprite3D" parent="."]
+position = Vector3(-6.5, 0, -9.4)
+offset = Vector2(0, 290.5)
+pixel_size = 0.0078125
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture = ExtResource("shelf_contraband")
+
+[node name="Body" type="StaticBody3D" parent="ContrabandShelf"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ContrabandShelf/Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("Shelf")
+
+[node name="GroundShadow" parent="ContrabandShelf" instance=ExtResource("ground_shadow")]
+
+[node name="ArmsShelf" type="Sprite3D" parent="."]
+position = Vector3(6.5, 0, -9.4)
+offset = Vector2(0, 290.5)
+pixel_size = 0.0078125
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture = ExtResource("shelf_arms")
+
+[node name="Body" type="StaticBody3D" parent="ArmsShelf"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArmsShelf/Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("Shelf")
+
+[node name="GroundShadow" parent="ArmsShelf" instance=ExtResource("ground_shadow")]
+
+[node name="CrateWallBack" type="Sprite3D" parent="."]
+position = Vector3(0, 0, -9.8)
+offset = Vector2(0, 305.0)
+pixel_size = 0.0078125
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture = ExtResource("crate_wall_tall")
+
+[node name="Body" type="StaticBody3D" parent="CrateWallBack"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CrateWallBack/Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("Wall")
+
+[node name="GroundShadow" parent="CrateWallBack" instance=ExtResource("ground_shadow")]
+
+[node name="CrateWallWest" type="Sprite3D" parent="." groups=["scenery_fade"]]
+position = Vector3(-7.4, 0, 3.6)
+offset = Vector2(0, 213.5)
+pixel_size = 0.0078125
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture = ExtResource("crate_wall_low")
+
+[node name="Body" type="StaticBody3D" parent="CrateWallWest"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CrateWallWest/Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("Low")
+
+[node name="GroundShadow" parent="CrateWallWest" instance=ExtResource("ground_shadow")]
+
+[node name="CrateWallEast" type="Sprite3D" parent="." groups=["scenery_fade"]]
+position = Vector3(7.6, 0, -2.9)
+offset = Vector2(0, 305.0)
+pixel_size = 0.007
+billboard = 1
+shaded = true
+alpha_cut = 1
+flip_h = true
+texture = ExtResource("crate_wall_tall")
+
+[node name="Body" type="StaticBody3D" parent="CrateWallEast"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CrateWallEast/Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("Low")
+
+[node name="GroundShadow" parent="CrateWallEast" instance=ExtResource("ground_shadow")]
+
+[node name="StrongboxWest" type="Sprite3D" parent="."]
+position = Vector3(-8.6, 0, -4.6)
+offset = Vector2(0, 538)
+pixel_size = 0.0013
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture = ExtResource("chest")
+
+[node name="Body" type="StaticBody3D" parent="StrongboxWest"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StrongboxWest/Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("Chest")
+
+[node name="GroundShadow" parent="StrongboxWest" instance=ExtResource("ground_shadow")]
+
+[node name="SpareCrate" parent="." instance=ExtResource("marked")]
+position = Vector3(-6.4, 0, -4.2)
+
+[node name="PoleBody0" type="StaticBody3D" parent="."]
+position = Vector3(-10, 1, -9.6)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PoleBody0"]
+shape = SubResource("Pole")
+
+[node name="PoleBody1" type="StaticBody3D" parent="."]
+position = Vector3(-10, 1, -1)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PoleBody1"]
+shape = SubResource("Pole")
+
+[node name="PoleBody2" type="StaticBody3D" parent="."]
+position = Vector3(-10, 1, 7)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PoleBody2"]
+shape = SubResource("Pole")
+
+[node name="PoleBody3" type="StaticBody3D" parent="."]
+position = Vector3(10, 1, -9.6)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PoleBody3"]
+shape = SubResource("Pole")
+
+[node name="PoleBody4" type="StaticBody3D" parent="."]
+position = Vector3(10, 1, -1)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PoleBody4"]
+shape = SubResource("Pole")
+
+[node name="PoleBody5" type="StaticBody3D" parent="."]
+position = Vector3(10, 1, 7)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PoleBody5"]
+shape = SubResource("Pole")

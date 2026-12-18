@@ -3,13 +3,15 @@ extends Control
 ## Live portrait from the same skeleton as the world NPC; remains animated during shop pause.
 
 signal forge_finished
+## The hammer lands; the last blow reports `forge_finished` instead.
+signal hammer_struck
 
 const SKELETON_PATH := "res://assets/spine/master_tortuga/tortuga_skeleton.tres"
 const PORTRAIT_CLIP := "talk_idle"
 const PREPARE_CLIP := "talk_to_forge"
 const FORGE_CLIP := "forge"
 const RETURN_CLIP := "put_down_talk"
-## Tools and effects may leave the portrait crop; they must not shrink the character.
+## Tools and effects may reach past the avatar frame; they must not shrink the character.
 const FRAMING_EXCLUDED_SLOTS: Array[String] = [
 	"anvil",
 	"sword",
@@ -29,19 +31,24 @@ const FRAMING_EXCLUDED_SLOTS: Array[String] = [
 ]
 const PORTRAIT_MARGIN := 0.92
 const SPINE_PHYSICS_NONE := 0
+## Each pass of the forge clip opens and closes on a hammer blow.
+const FORGE_PASSES := 2
 
 @export_range(0.0, 0.5, 0.01, "suffix:s") var mix_seconds: float = 0.16
+## Picking up the tools plays this much faster, leaving the wait for the hammering.
+@export_range(1.0, 3.0, 0.05) var prepare_speed: float = 1.8
 
 var _working := false
 var _request_version := 0
+var _passes_left := 0
+var _elapsed_seconds := 0.0
+var _total_seconds := 0.0
 var _spine: Node2D
 var _bounds: Rect2
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	clip_contents = true
-	clip_children = CanvasItem.CLIP_CHILDREN_ONLY
 	if not ClassDB.class_exists("SpineSprite"):
 		push_error("Tortuga portrait requires the spine-godot extension")
 		return
@@ -57,16 +64,12 @@ func _ready() -> void:
 	_update_playback()
 
 
-func _draw() -> void:
-	if size.y <= 0.0:
-		return
-	# Follow the oval avatar frame instead of cutting the anvil off at a square edge.
-	draw_set_transform(size * 0.5, 0.0, Vector2(size.x / size.y, 1.0))
-	draw_circle(Vector2.ZERO, size.y * 0.5, Color.WHITE, true, -1.0, true)
+func _process(delta: float) -> void:
+	if _working:
+		_elapsed_seconds += delta
 
 
 func _fit_portrait() -> void:
-	queue_redraw()
 	if not is_instance_valid(_spine) or _bounds.size.x <= 0.0 or _bounds.size.y <= 0.0:
 		return
 	var fit_scale := minf(size.x / _bounds.size.x, size.y / _bounds.size.y) * PORTRAIT_MARGIN
@@ -81,7 +84,15 @@ func _update_playback() -> void:
 		)
 
 
-## Starts one hammer cycle. Payment and result presentation belong to the panel afterwards.
+## How far the current job is, from 0 to 1.
+func get_forge_progress() -> float:
+	if not _working or _total_seconds <= 0.0:
+		return 0.0
+	return clampf(_elapsed_seconds / _total_seconds, 0.0, 1.0)
+
+
+## Starts one job: tools out, then the hammer.
+## Payment and result presentation belong to the panel afterwards.
 func play_forge() -> bool:
 	if _working or not is_instance_valid(_spine):
 		return false
@@ -91,9 +102,17 @@ func play_forge() -> bool:
 	if entry == null:
 		_working = false
 		return false
+	entry.set_time_scale(prepare_speed)
+	_passes_left = FORGE_PASSES
+	_elapsed_seconds = 0.0
+	_total_seconds = entry.get_animation().get_duration() / prepare_speed
 	# Native queuing preserves the authored timing and mixes without a deferred-frame gap.
 	var state = _spine.get_animation_state()
-	for clip in [FORGE_CLIP, RETURN_CLIP, PORTRAIT_CLIP]:
+	for pass_index in FORGE_PASSES:
+		var blow = state.add_animation(FORGE_CLIP, 0.0, false, 0)
+		blow.set_mix_duration(0.0)
+		_total_seconds += blow.get_animation().get_duration()
+	for clip in [RETURN_CLIP, PORTRAIT_CLIP]:
 		var queued = state.add_animation(clip, 0.0, clip == PORTRAIT_CLIP, 0)
 		queued.set_mix_duration(mix_seconds)
 	return true
@@ -124,6 +143,10 @@ func _advance_forge(clip: String, request_version: int) -> void:
 	if not _working or request_version != _request_version:
 		return
 	if clip == FORGE_CLIP:
+		_passes_left -= 1
+	if _passes_left > 0:
+		hammer_struck.emit()
+	else:
 		_working = false
 		# The queued return continues while the panel presents the transaction result.
 		forge_finished.emit()

@@ -1,26 +1,16 @@
 [gd_scene format=3 uid="uid://6tqubbc0642b"]
 
 [ext_resource type="Script" uid="uid://b0ax222xqtdu7" path="res://world/objects/moving_platform.gd" id="movement"]
-[ext_resource type="Texture2D" uid="uid://bhw6tgjqy1eqh" path="res://assets/sprites/objects/moving_platform.png" id="texture"]
-
-[sub_resource type="BoxShape3D" id="PlatformShape"]
-size = Vector3(4, 0.5, 4)
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/wooden_deck.tscn" id="wooden_deck"]
 
 [node name="QuizOrbitPlatform" type="Node3D" unique_id=1395391821]
 script = ExtResource("movement")
 move_speed = 6.0
 route_marker_paths = Array[NodePath]([NodePath("Route/SouthWest"), NodePath("Route/West"), NodePath("Route/NorthWest"), NodePath("Route/North"), NodePath("Route/NorthEast"), NodePath("Route/East"), NodePath("Route/SouthEast"), NodePath("Route/South")])
+holds_while_boarded = true
 
-[node name="Platform" type="AnimatableBody3D" parent="." unique_id=1307088057 groups=["footstep_wood"]]
+[node name="Platform" parent="." instance=ExtResource("wooden_deck")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.58, 0, 0)
-
-[node name="Sprite3D" type="Sprite3D" parent="Platform" unique_id=1446524975]
-transform = Transform3D(0.5, 0, 0, 0, -2.1855694e-08, 0.5, 0, -0.5, -2.1855694e-08, 0, 0, 0)
-alpha_cut = 1
-texture = ExtResource("texture")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Platform" unique_id=1092497437]
-shape = SubResource("PlatformShape")
 
 [node name="Route" type="Node3D" parent="." unique_id=1133305213]
 

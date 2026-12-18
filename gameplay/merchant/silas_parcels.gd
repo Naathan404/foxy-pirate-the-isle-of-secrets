@@ -41,8 +41,10 @@ static func make_context(
 	context.inventory = inventory
 	context.charms = player.charm_registry
 	context.weapons = player.weapon_controller
+	if stall.crate_price > 0:
+		context.price = stall.crate_price
 	if discounted:
-		context.price = BuildingDefinition.discounted_price(PRICE)
+		context.price = BuildingDefinition.discounted_price(context.price)
 	return context
 
 

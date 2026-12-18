@@ -232,7 +232,7 @@ func open_for(player: Player, catalog: MerchantCatalog) -> bool:
 	toast_queue.clear()
 	show()
 	gold_label.show_balance(_wallet.get_balance(), false)
-	_current_tab = Tab.BUY
+	_current_tab = Tab.PARCELS if catalog.crate_price > 0 else Tab.BUY
 	_refresh_tabs(false)
 	_refresh()
 	_play_open_feedback()

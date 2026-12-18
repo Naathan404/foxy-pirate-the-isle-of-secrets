@@ -20,6 +20,7 @@ const BOSS_ID := &"captain_blubberbeard"
 const BOSS_DIARY: MonsterNote = preload("res://data/notes/diary_tide.tres")
 const BOSS_CHARM_HEARD := &"pico_charm_kraken_heard"
 const TIDE_KEY := &"key_tide"
+const TORTUGA_MEETING_HEARD := &"pico_p08a_heard"
 const TORTUGA_EXIT_HEARD := &"pico_p08b_heard"
 const GATE_HEARD := &"pico_p09_heard"
 const BOSS_EXIT_HEARD := &"pico_p10_heard"
@@ -196,6 +197,11 @@ func _waits_for_boss_rewards(cue: Dictionary) -> bool:
 
 func queue_silas_meeting(open_shop: Callable) -> bool:
 	return _queue(get_tree().current_scene, &"pico_p05a_heard", p05a_silas_meeting, open_shop)
+
+
+## Whether Pico still has to fly in for the talk that sets `flag`.
+func is_talk_queued(flag: StringName) -> bool:
+	return _pending.any(func(cue: Dictionary) -> bool: return cue.flag == flag)
 
 
 func queue_silas_trade() -> void:
@@ -456,7 +462,7 @@ func _on_story_flag_set(flag: StringName) -> void:
 	elif room.scene_file_path == TORTUGA_ROOM:
 		match flag:
 			TORTUGA_MET:
-				_queue(room, &"pico_p08a_heard", p08a_tortuga_meeting)
+				_queue(room, TORTUGA_MEETING_HEARD, p08a_tortuga_meeting)
 			TORTUGA_THANKED:
 				_queue(room, TORTUGA_EXIT_HEARD, p08b_tortuga_thanks)
 

@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/warehouse/crate_marked.png" id="crate"]
+[ext_resource type="PackedScene" path="res://gameplay/buildings/building_ground_shadow.tscn" id="ground_shadow"]
+
+[sub_resource type="BoxShape3D" id="CrateShape"]
+size = Vector3(1.5, 2, 1.1)
+
+[node name="SilasMarkedCrate" type="Node3D"]
+editor_description = "A crate with the crab stamp of Silas. Scenery only: solid, no loot."
+
+[node name="Crate" type="Sprite3D" parent="."]
+position = Vector3(0, 0, 0)
+offset = Vector2(0, 121.5)
+pixel_size = 0.0078125
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture = ExtResource("crate")
+
+[node name="Body" type="StaticBody3D" parent="Crate"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Crate/Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("CrateShape")
+
+[node name="GroundShadow" parent="Crate" instance=ExtResource("ground_shadow")]

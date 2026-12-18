@@ -18,10 +18,8 @@
 [ext_resource type="Shape3D" path="res://world/biomes/coral_valley/base_scenes/coral_valley_ground_collision.tres" id="ground_shape"]
 [ext_resource type="Shader" uid="uid://btxo4dd57xuff" path="res://world/biomes/coral_valley/ground/coral_lagoon.gdshader" id="lagoon_shader"]
 [ext_resource type="PackedScene" uid="uid://dsu48w1p442g" path="res://world/biomes/coral_valley/objects/beach_coral_orange.tscn" id="lm_beach_coral_orange"]
-[ext_resource type="PackedScene" uid="uid://ktoiqjrku7u8" path="res://world/biomes/coral_valley/objects/beach_coral_pink.tscn" id="lm_beach_coral_pink"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/stone.tscn" id="lm_stone"]
 [ext_resource type="PackedScene" uid="uid://6tqubbc0642b" path="res://world/biomes/coral_valley/objects/quiz_orbit_platform.tscn" id="orbit_platform"]
-[ext_resource type="Texture2D" uid="uid://bhw6tgjqy1eqh" path="res://assets/sprites/objects/moving_platform.png" id="platform_texture"]
 [ext_resource type="Script" uid="uid://8qmlqprmf5fg" path="res://world/biomes/coral_valley/objects/random_props.gd" id="random_props"]
 [ext_resource type="PackedScene" uid="uid://f5db4eqg3ocu" path="res://world/objects/treasure_chest.tscn" id="reward_chest"]
 [ext_resource type="Texture2D" uid="uid://bxlfxenti4a53" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_23_east_ground.png" id="sand_east"]
@@ -36,6 +34,11 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/beach_coral_gum_pastel.tscn" id="coral_gum_pastel"]
 
 [ext_resource type="PackedScene" uid="uid://rp5mbciko3vn" path="res://gameplay/enemies/barrel/barrel.tscn" id="plain_barrel"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/platform_pier_short.tscn" id="pier_short"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/platform_pier_long.tscn" id="pier_long"]
+[ext_resource type="Script" path="res://world/components/puzzle_camera_area.gd" id="puzzle_camera"]
+[ext_resource type="Script" path="res://world/objects/platform_walkways.gd" id="walkways"]
+[ext_resource type="Script" path="res://world/objects/dock_gate.gd" id="dock_gate"]
 
 [sub_resource type="Environment" id="Environment_vwbfw"]
 resource_local_to_scene = true
@@ -175,9 +178,6 @@ points = PackedVector3Array(41.55, 0.21, -10.375, 41.55, -0.6, -10.375, 41.55, 0
 [sub_resource type="ConvexPolygonShape3D" id="SplitIsland_BaseGround2_PierRock"]
 points = PackedVector3Array(64.35, 0.21, -4.975, 64.35, -0.6, -4.975, 64.35, 0.21, -5.186, 64.35, -0.6, -5.186, 64.383, 0.21, -5.287, 64.383, -0.6, -5.287, 64.431, 0.21, -5.338, 64.431, -0.6, -5.338, 64.53, 0.21, -5.377, 64.53, -0.6, -5.377, 64.74, 0.21, -5.392, 64.74, -0.6, -5.392, 65.09, 0.21, -5.414, 65.09, -0.6, -5.414, 65.54, 0.21, -5.444, 65.54, -0.6, -5.444, 66.091, 0.21, -5.48, 66.091, -0.6, -5.48, 66.742, 0.21, -5.522, 66.742, -0.6, -5.522, 67.292, 0.21, -5.558, 67.292, -0.6, -5.558, 67.742, 0.21, -5.588, 67.742, -0.6, -5.588, 68.092, 0.21, -5.61, 68.092, -0.6, -5.61, 68.301, 0.21, -5.624, 68.301, -0.6, -5.624, 68.387, 0.21, -5.6, 68.387, -0.6, -5.6, 68.421, 0.21, -5.568, 68.421, -0.6, -5.568, 68.45, 0.21, -5.484, 68.45, -0.6, -5.484, 68.45, 0.21, -5.275, 68.45, -0.6, -5.275, 68.45, 0.21, -4.475, 68.45, -0.6, -4.475, 68.45, 0.21, -3.125, 68.45, -0.6, -3.125, 68.45, 0.21, -1.225, 68.45, -0.6, -1.225, 68.45, 0.21, 1.225, 68.45, -0.6, 1.225, 68.45, 0.21, 3.125, 68.45, -0.6, 3.125, 68.45, 0.21, 4.475, 68.45, -0.6, 4.475, 68.45, 0.21, 5.275, 68.45, -0.6, 5.275, 68.45, 0.21, 5.484, 68.45, -0.6, 5.484, 68.421, 0.21, 5.568, 68.421, -0.6, 5.568, 68.387, 0.21, 5.6, 68.387, -0.6, 5.6, 68.301, 0.21, 5.624, 68.301, -0.6, 5.624, 68.092, 0.21, 5.61, 68.092, -0.6, 5.61, 67.742, 0.21, 5.588, 67.742, -0.6, 5.588, 67.292, 0.21, 5.558, 67.292, -0.6, 5.558, 66.742, 0.21, 5.522, 66.742, -0.6, 5.522, 66.091, 0.21, 5.48, 66.091, -0.6, 5.48, 65.54, 0.21, 5.444, 65.54, -0.6, 5.444, 65.09, 0.21, 5.414, 65.09, -0.6, 5.414, 64.74, 0.21, 5.392, 64.74, -0.6, 5.392, 64.53, 0.21, 5.377, 64.53, -0.6, 5.377, 64.431, 0.21, 5.338, 64.431, -0.6, 5.338, 64.383, 0.21, 5.287, 64.383, -0.6, 5.287, 64.35, 0.21, 5.186, 64.35, -0.6, 5.186, 64.35, 0.21, 4.975, 64.35, -0.6, 4.975, 64.35, 0.21, 4.212, 64.35, -0.6, 4.212, 64.35, 0.21, 2.938, 64.35, -0.6, 2.938, 64.35, 0.21, 1.15, 64.35, -0.6, 1.15, 64.35, 0.21, -1.15, 64.35, -0.6, -1.15, 64.35, 0.21, -2.938, 64.35, -0.6, -2.938, 64.35, 0.21, -4.212, 64.35, -0.6, -4.212)
 
-[sub_resource type="BoxShape3D" id="PlatformShape"]
-size = Vector3(4, 0.5, 4)
-
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_8jucn"]
 resource_local_to_scene = true
 shader = ExtResource("grade_shader")
@@ -221,9 +221,12 @@ spawns = Array[ExtResource("33_gw0nq")]([SubResource("AmbushW1_1"), SubResource(
 [sub_resource type="BoxShape3D" id="BoxShape3D_6npxy"]
 size = Vector3(16.015076, 5, 15.260132)
 
+[sub_resource type="BoxShape3D" id="PuzzleCameraShape"]
+size = Vector3(46, 14, 30)
+
 [node name="room_23" unique_id=1607608505 instance=ExtResource("1_base")]
 editor_description = "Timing Quiz with the Pearl of Wit: the outer platform loops clockwise around the fixed centre; the lever on the centre stops it at the next marker or sets it going. North of the N stop floats the pearl platform: reach it by stopping the loop at N (or NW/NE) and dashing over. Its own lever stops/starts the loop for the way back. The east pier stands on a rock cut off by a grapple gap: the way to the hidden room_24."
-boundary_openings = Array[Rect2]([Rect2(12.7, -2.3355203, 29.58615, 5.78)])
+boundary_openings = Array[Rect2]([Rect2(17.573, -1.2455, 0.3, 3.6), Rect2(22.193, -1.2455, 0.3, 3.6), Rect2(32.733, -1.2455, 0.3, 3.6), Rect2(37.353, -1.2455, 0.3, 3.6)])
 open_exits = 14
 right_destination_scene = "res://world/biomes/coral_valley/map/room_24.tscn"
 down_destination_scene = "res://world/biomes/coral_valley/map/room_31.tscn"
@@ -345,6 +348,15 @@ shape = SubResource("SplitIsland_BaseGround2_Main")
 transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, -21.9845, 0, 0.0764184)
 shape = SubResource("SplitIsland_BaseGround2_PierRock")
 
+[node name="BaseGroundPierWest" parent="Environment" instance=ExtResource("pier_short")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.18285, -0.03991985, 0.5544797)
+
+[node name="BaseGroundPierCenter" parent="Environment" instance=ExtResource("pier_long")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.61285, -0.03991985, 0.5544797)
+
+[node name="BaseGroundPierEast" parent="Environment" instance=ExtResource("pier_short")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.04285, -0.03991985, 0.5544797)
+
 [node name="SeaGlints" parent="Foxy" parent_id_path=PackedInt32Array(1350175917) index="23" unique_id=286960139 instance=ExtResource("sea_glints")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -1.5)
 
@@ -365,25 +377,16 @@ spawn_positions = PackedVector3Array(47.7852, 0, -9.789, 50.0401, 0, -10.654, 52
 fixed_spawn_count = 10
 prop_scenes = Array[PackedScene]([ExtResource("seaweed_1"), ExtResource("seaweed_2"), ExtResource("seaweed_3")])
 
-[node name="CenterPlatform" type="StaticBody3D" parent="." index="7" unique_id=1147580054]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.612848, -0.03991985, 0.5544797)
-
-[node name="Sprite3D" type="Sprite3D" parent="CenterPlatform" index="0" unique_id=2067800621]
-transform = Transform3D(0.5, 0, 0, 0, -2.1855694e-08, 0.5, 0, -0.5, -2.1855694e-08, 0, 0, 0)
-alpha_cut = 1
-texture = ExtResource("platform_texture")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="CenterPlatform" index="1" unique_id=1208114308]
-shape = SubResource("PlatformShape")
-
-[node name="StopLever" parent="CenterPlatform" index="2" unique_id=202302279 node_paths=PackedStringArray("target_platforms") instance=ExtResource("center_lever")]
-editor_description = "Shoot to stop the orbit platform at its next marker; shoot again to resume clockwise travel."
-transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, -0.2920227, 1.05, 0)
-target_platforms = [NodePath("../../MovingPlatform")]
-destination_mode = 4
-
 [node name="MovingPlatform" parent="." index="8" unique_id=190808785 instance=ExtResource("orbit_platform")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.612848, -0.03991985, 0.5544797)
+route_autoplay = true
+move_speed = 5.0
+editor_description = "Always exactly opposite MovingPlatform2: when one fills the west gap, the other fills the east gap."
+
+[node name="MovingPlatform2" parent="." instance=ExtResource("orbit_platform")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.61285, -0.03991985, 0.5544797)
+move_speed = 5.0
+route_marker_paths = Array[NodePath]([NodePath("Route/NorthEast"), NodePath("Route/East"), NodePath("Route/SouthEast"), NodePath("Route/South"), NodePath("Route/SouthWest"), NodePath("Route/West"), NodePath("Route/NorthWest"), NodePath("Route/North")])
 route_autoplay = true
 
 [node name="TreasureChest" parent="." index="9" unique_id=677314662 instance=ExtResource("reward_chest")]
@@ -469,6 +472,64 @@ spawn_extents_meters = Vector2(24, 22)
 spawn_effect_scene = ExtResource("36_i6e65")
 spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")
 minimum_player_distance = 4.0
+
+[node name="WestStopLever" parent="." node_paths=PackedStringArray("target_platforms") instance=ExtResource("center_lever")]
+editor_description = "Stops both platforms at their next stop; hit again to set them going."
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 11.2, 0.993473, -3.6)
+target_platforms = [NodePath("../MovingPlatform"), NodePath("../MovingPlatform2")]
+destination_mode = 4
+
+[node name="CenterStopLever" parent="." node_paths=PackedStringArray("target_platforms") instance=ExtResource("center_lever")]
+editor_description = "Stops both platforms at their next stop; hit again to set them going."
+transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 27.61285, 0.993473, -0.5955203)
+target_platforms = [NodePath("../MovingPlatform"), NodePath("../MovingPlatform2")]
+destination_mode = 4
+
+[node name="EastStopLever" parent="." node_paths=PackedStringArray("target_platforms") instance=ExtResource("center_lever")]
+editor_description = "Stops both platforms at their next stop; hit again to set them going."
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 44.2, 0.993473, -3.6)
+target_platforms = [NodePath("../MovingPlatform"), NodePath("../MovingPlatform2")]
+destination_mode = 4
+
+[node name="PuzzleCameraArea" type="Area3D" parent="." node_paths=PackedStringArray("focus")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.61285, 2, 0.5544797)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("puzzle_camera")
+focus = NodePath("Focus")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PuzzleCameraArea"]
+shape = SubResource("PuzzleCameraShape")
+
+[node name="Focus" type="Marker3D" parent="PuzzleCameraArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, 0)
+
+[node name="Walkways" type="Node3D" parent="." node_paths=PackedStringArray("platforms", "docks")]
+editor_description = "Rope rails on every deck and a gate on every dock; a pair opens only while a resting deck touches it."
+script = ExtResource("walkways")
+platforms = [NodePath("../MovingPlatform"), NodePath("../MovingPlatform2")]
+docks = [NodePath("DockWestShore"), NodePath("DockCenterWest"), NodePath("DockCenterEast"), NodePath("DockEastShore")]
+
+[node name="DockWestShore" type="StaticBody3D" parent="Walkways"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.58285, 0.21, 0.5544797)
+script = ExtResource("dock_gate")
+width_meters = 3.45
+
+[node name="DockCenterWest" type="StaticBody3D" parent="Walkways"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 22.48285, 0.21, 0.5544797)
+script = ExtResource("dock_gate")
+width_meters = 3.45
+
+[node name="DockCenterEast" type="StaticBody3D" parent="Walkways"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.74285, 0.21, 0.5544797)
+script = ExtResource("dock_gate")
+width_meters = 3.45
+
+[node name="DockEastShore" type="StaticBody3D" parent="Walkways"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 37.64285, 0.21, 0.5544797)
+script = ExtResource("dock_gate")
+width_meters = 3.45
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

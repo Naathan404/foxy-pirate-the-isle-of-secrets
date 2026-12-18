@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://2jqhf2ew8c63" path="res://world/biomes/coral_valley/base_scenes/base_small_room.tscn" id="1_base"]
 [ext_resource type="PackedScene" uid="uid://d2iseqdcsafil" path="res://world/effects/room_atmosphere.tscn" id="atmosphere"]
 [ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]
+[ext_resource type="Script" uid="uid://dkv7yuum7a4aw" path="res://world/objects/dock_gate.gd" id="dock_gate"]
 [ext_resource type="Script" uid="uid://cilt0sipla7ws" path="res://world/objects/room_edge_fence.gd" id="edge_fence"]
 [ext_resource type="PackedScene" uid="uid://rp5mbciko3vn" path="res://gameplay/enemies/barrel/barrel.tscn" id="enemy_barrel"]
 [ext_resource type="PackedScene" uid="uid://d0ygcokpmdb3n" path="res://world/biomes/coral_valley/objects/beach_palm_01.tscn" id="fixed_palm_01"]
@@ -11,7 +12,6 @@
 [ext_resource type="Shader" uid="uid://btxo4dd57xuff" path="res://world/biomes/coral_valley/ground/coral_lagoon.gdshader" id="lagoon_shader"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/stone.tscn" id="lm_stone"]
 [ext_resource type="Script" uid="uid://b0ax222xqtdu7" path="res://world/objects/moving_platform.gd" id="platform_movement"]
-[ext_resource type="Texture2D" uid="uid://bhw6tgjqy1eqh" path="res://assets/sprites/objects/moving_platform.png" id="platform_texture"]
 [ext_resource type="Script" uid="uid://8qmlqprmf5fg" path="res://world/biomes/coral_valley/objects/random_props.gd" id="random_props"]
 [ext_resource type="Shader" uid="uid://corjgk1dfjdvh" path="res://world/biomes/coral_valley/ground/coral_sand_ground.gdshader" id="sand_shader"]
 [ext_resource type="Texture2D" uid="uid://bnmjxuroi4wnv" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_03_ground.png" id="sand_texture"]
@@ -21,8 +21,10 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
 [ext_resource type="PackedScene" uid="uid://rj0sfun7stqd" path="res://world/objects/platform_puzzle_lever.tscn" id="shore_lever"]
 [ext_resource type="Texture2D" uid="uid://mdm1x7drkl1q" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_03_shore.png" id="shore_texture"]
+[ext_resource type="Script" uid="uid://dtjlbst38hea1" path="res://world/objects/platform_walkways.gd" id="walkways"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/wooden_deck.tscn" id="wooden_deck"]
 
-[sub_resource type="Environment" id="Environment_n8y1p"]
+[sub_resource type="Environment" id="Environment_atjh5"]
 resource_local_to_scene = true
 background_mode = 1
 background_color = Color(0.02, 0.07, 0.11, 1)
@@ -46,7 +48,7 @@ height = 256
 noise = SubResource("FastNoiseLite_water")
 seamless = true
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_t56l6"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1e2vs"]
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("lagoon_shader")
@@ -77,56 +79,56 @@ shader_parameter/rock_color = Color(0.3, 0.27, 0.32, 1)
 shader_parameter/rock_light_color = Color(0.56, 0.5, 0.53, 1)
 shader_parameter/rock_ink_color = Color(0.21, 0.13, 0.15, 1)
 
-[sub_resource type="QuadMesh" id="QuadMesh_atjh5"]
+[sub_resource type="QuadMesh" id="QuadMesh_qjrfp"]
 resource_local_to_scene = true
-material = SubResource("ShaderMaterial_t56l6")
+material = SubResource("ShaderMaterial_1e2vs")
 size = Vector2(400, 400)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_1e2vs"]
-resource_local_to_scene = true
-size = Vector3(3.1524658, 1, 12.923569)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_qjrfp"]
-resource_local_to_scene = true
-size = Vector3(9.011322, 1, 2.2593918)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_oees4"]
 resource_local_to_scene = true
-size = Vector3(4, 2, 0.5)
+size = Vector3(3.1524658, 1, 12.923569)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_bd4tw"]
 resource_local_to_scene = true
-size = Vector3(3.1524658, 1, 12.923569)
+size = Vector3(9.011322, 1, 2.2593918)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_x1r3j"]
 resource_local_to_scene = true
-size = Vector3(9.011322, 1, 2.2593918)
+size = Vector3(4, 2, 0.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_tes3q"]
 resource_local_to_scene = true
-size = Vector3(4, 2, 0.5)
+size = Vector3(3.1524658, 1, 12.923569)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_mnecq"]
 resource_local_to_scene = true
-size = Vector3(3.1524658, 1, 12.923569)
+size = Vector3(9.011322, 1, 2.2593918)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_52hgc"]
 resource_local_to_scene = true
-size = Vector3(9.011322, 1, 2.2593918)
+size = Vector3(4, 2, 0.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_6jcgi"]
 resource_local_to_scene = true
-size = Vector3(0.5, 2, 4)
+size = Vector3(3.1524658, 1, 12.923569)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_fiaog"]
 resource_local_to_scene = true
-size = Vector3(3.1524658, 1, 12.923569)
+size = Vector3(9.011322, 1, 2.2593918)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_x86ox"]
 resource_local_to_scene = true
-size = Vector3(9.011322, 1, 2.2593918)
+size = Vector3(0.5, 2, 4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_u13j2"]
+resource_local_to_scene = true
+size = Vector3(3.1524658, 1, 12.923569)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_om08e"]
+resource_local_to_scene = true
+size = Vector3(9.011322, 1, 2.2593918)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jxa5b"]
 resource_local_to_scene = true
 size = Vector3(0.5, 2, 4)
 
@@ -148,7 +150,7 @@ points = PackedVector3Array(-13.45, 0.21, -10.375, -13.45, -0.6, -10.375, -13.45
 [sub_resource type="ConvexPolygonShape3D" id="SplitIsland_EastDock"]
 points = PackedVector3Array(10.75, 0.21, -7.375, 10.75, -0.6, -7.375, 10.75, 0.21, -7.588, 10.75, -0.6, -7.588, 10.784, 0.21, -7.701, 10.784, -0.6, -7.701, 10.839, 0.21, -7.766, 10.839, -0.6, -7.766, 10.937, 0.21, -7.815, 10.937, -0.6, -7.815, 11.139, 0.21, -7.847, 11.139, -0.6, -7.847, 11.398, 0.21, -7.887, 11.398, -0.6, -7.887, 11.679, 0.21, -7.931, 11.679, -0.6, -7.931, 11.979, 0.21, -7.978, 11.979, -0.6, -7.978, 12.299, 0.21, -8.028, 12.299, -0.6, -8.028, 12.599, 0.21, -8.075, 12.599, -0.6, -8.075, 12.878, 0.21, -8.119, 12.878, -0.6, -8.119, 13.139, 0.21, -8.159, 13.139, -0.6, -8.159, 13.336, 0.21, -8.19, 13.336, -0.6, -8.19, 13.405, 0.21, -8.177, 13.405, -0.6, -8.177, 13.424, 0.21, -8.16, 13.424, -0.6, -8.16, 13.45, 0.21, -8.084, 13.45, -0.6, -8.084, 13.45, 0.21, -7.875, 13.45, -0.6, -7.875, 13.45, 0.21, -6.75, 13.45, -0.6, -6.75, 13.45, 0.21, -4.75, 13.45, -0.6, -4.75, 13.45, 0.21, -1.875, 13.45, -0.6, -1.875, 13.45, 0.21, 1.875, 13.45, -0.6, 1.875, 13.45, 0.21, 4.75, 13.45, -0.6, 4.75, 13.45, 0.21, 6.75, 13.45, -0.6, 6.75, 13.45, 0.21, 7.875, 13.45, -0.6, 7.875, 13.45, 0.21, 8.084, 13.45, -0.6, 8.084, 13.424, 0.21, 8.16, 13.424, -0.6, 8.16, 13.405, 0.21, 8.177, 13.405, -0.6, 8.177, 13.336, 0.21, 8.19, 13.336, -0.6, 8.19, 13.139, 0.21, 8.159, 13.139, -0.6, 8.159, 12.878, 0.21, 8.119, 12.878, -0.6, 8.119, 12.599, 0.21, 8.075, 12.599, -0.6, 8.075, 12.299, 0.21, 8.028, 12.299, -0.6, 8.028, 11.979, 0.21, 7.978, 11.979, -0.6, 7.978, 11.679, 0.21, 7.931, 11.679, -0.6, 7.931, 11.398, 0.21, 7.887, 11.398, -0.6, 7.887, 11.139, 0.21, 7.847, 11.139, -0.6, 7.847, 10.937, 0.21, 7.815, 10.937, -0.6, 7.815, 10.839, 0.21, 7.766, 10.839, -0.6, 7.766, 10.784, 0.21, 7.701, 10.784, -0.6, 7.701, 10.75, 0.21, 7.588, 10.75, -0.6, 7.588, 10.75, 0.21, 7.375, 10.75, -0.6, 7.375, 10.75, 0.21, 6.312, 10.75, -0.6, 6.312, 10.75, 0.21, 4.438, 10.75, -0.6, 4.438, 10.75, 0.21, 1.75, 10.75, -0.6, 1.75, 10.75, 0.21, -1.75, 10.75, -0.6, -1.75, 10.75, 0.21, -4.438, 10.75, -0.6, -4.438, 10.75, 0.21, -6.312, 10.75, -0.6, -6.312)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_om08e"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_o7wb8"]
 resource_local_to_scene = true
 shader = ExtResource("grade_shader")
 shader_parameter/exposure = 1.0
@@ -158,18 +160,15 @@ shader_parameter/highlight_tint = Color(1.07, 0.97, 0.9, 1)
 shader_parameter/vignette_color = Color(0.02, 0.09, 0.12, 1)
 shader_parameter/vignette_strength = 0.3
 
-[sub_resource type="BoxShape3D" id="PlatformShape"]
-size = Vector3(4.8203125, 0.5, 4)
-
 [node name="room_03" unique_id=455104233 instance=ExtResource("1_base")]
 editor_description = "Bridge Dock (lever tutorial): an 8 m channel parts the beach from the east dock. Two platforms must slide into the bridge line: the west lever calls platform A, the lever riding on A calls platform B (and B calls A on the way back); the east lever calls B. Falling in the channel is a fall into the sea."
-boundary_openings = Array[Rect2]([Rect2(1.5, -1.6, 10, 3.5)])
+boundary_openings = Array[Rect2]([Rect2(2.24, -1.3654, 8.52, 3)])
 open_exits = 10
 right_destination_scene = "res://world/biomes/coral_valley/map/room_04.tscn"
 left_destination_scene = "res://world/biomes/coral_valley/map/room_35.tscn"
 
 [node name="WorldEnvironment" parent="General" parent_id_path=PackedInt32Array(461960862) index="0" unique_id=212262502]
-environment = SubResource("Environment_n8y1p")
+environment = SubResource("Environment_atjh5")
 
 [node name="DirectionalLight3D" parent="General" parent_id_path=PackedInt32Array(461960862) index="1" unique_id=1545493744]
 transform = Transform3D(0.38176, 0.569032, -0.728328, 0, 0.788011, 0.615661, 0.924261, -0.235035, 0.300831, 0, 14, 12)
@@ -181,17 +180,17 @@ directional_shadow_mode = 0
 directional_shadow_max_distance = 45.0
 
 [node name="VoidSmoke" parent="General" parent_id_path=PackedInt32Array(461960862) index="2" unique_id=593468596]
-mesh = SubResource("QuadMesh_atjh5")
+mesh = SubResource("QuadMesh_qjrfp")
 
 [node name="DownPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="0" unique_id=872527392]
 visible = false
 
 [node name="CollisionShape3D" parent="Exits/DownPath/StaticBody3D" parent_id_path=PackedInt32Array(872527392, 2124921856) index="0" unique_id=1059153531]
-shape = SubResource("BoxShape3D_1e2vs")
+shape = SubResource("BoxShape3D_oees4")
 disabled = true
 
 [node name="CollisionShape3D2" parent="Exits/DownPath/StaticBody3D" parent_id_path=PackedInt32Array(872527392, 2124921856) index="1" unique_id=2046027508]
-shape = SubResource("BoxShape3D_qjrfp")
+shape = SubResource("BoxShape3D_bd4tw")
 disabled = true
 
 [node name="SceneChangeTrigger" parent="Exits/DownPath" index="2" unique_id=219025603]
@@ -199,59 +198,65 @@ monitoring = false
 enabled = false
 
 [node name="CollisionShape3D" parent="Exits/DownPath/SceneChangeTrigger" index="0" unique_id=482012259]
-shape = SubResource("BoxShape3D_oees4")
+shape = SubResource("BoxShape3D_x1r3j")
 disabled = true
 
 [node name="UpPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="1" unique_id=505451922]
 transform = Transform3D(-1.8, 0, -2.7179243e-07, 0, 1.8, 0, 2.7179243e-07, 0, -1.8, -4.794261, -0.02918672, -22.80657)
+visible = false
 
 [node name="Sprite3D" parent="Exits/UpPath" index="0" unique_id=1887481611]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.116, -0.55)
 shaded = true
 
 [node name="CollisionShape3D" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="0" unique_id=1059153531]
-shape = SubResource("BoxShape3D_bd4tw")
+shape = SubResource("BoxShape3D_tes3q")
+disabled = true
 
 [node name="CollisionShape3D2" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="1" unique_id=2046027508]
-shape = SubResource("BoxShape3D_x1r3j")
+shape = SubResource("BoxShape3D_mnecq")
+disabled = true
 
 [node name="SceneChangeTrigger" parent="Exits/UpPath" index="2" unique_id=219025603]
 transform = Transform3D(1, 0, 2.842171e-14, 0, 1, 0, -2.842171e-14, 0, 1, 2.3841858e-07, 0, 4.403983)
+monitoring = false
+enabled = false
 
 [node name="CollisionShape3D" parent="Exits/UpPath/SceneChangeTrigger" index="0" unique_id=482012259]
-shape = SubResource("BoxShape3D_tes3q")
+shape = SubResource("BoxShape3D_52hgc")
+disabled = true
 
 [node name="Sprite3D" parent="Exits/RightPath" parent_id_path=PackedInt32Array(1048204863) index="0" unique_id=1887481611]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -1, 0.116, 0)
 shaded = true
 
 [node name="CollisionShape3D" parent="Exits/RightPath/StaticBody3D" parent_id_path=PackedInt32Array(1048204863, 2124921856) index="0" unique_id=1059153531]
-shape = SubResource("BoxShape3D_mnecq")
+shape = SubResource("BoxShape3D_6jcgi")
 
 [node name="CollisionShape3D2" parent="Exits/RightPath/StaticBody3D" parent_id_path=PackedInt32Array(1048204863, 2124921856) index="1" unique_id=2046027508]
-shape = SubResource("BoxShape3D_52hgc")
+shape = SubResource("BoxShape3D_fiaog")
 
 [node name="SceneChangeTrigger" parent="Exits/RightPath" parent_id_path=PackedInt32Array(1048204863) index="2" unique_id=219025603]
 destination_scene = "res://world/biomes/coral_valley/map/room_04.tscn"
 
 [node name="CollisionShape3D" parent="Exits/RightPath/SceneChangeTrigger" index="0" unique_id=482012259]
-shape = SubResource("BoxShape3D_6jcgi")
+shape = SubResource("BoxShape3D_x86ox")
 
 [node name="Sprite3D" parent="Exits/LeftPath" parent_id_path=PackedInt32Array(192273160) index="0" unique_id=1887481611]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 1, 0.116, 0)
 shaded = true
 
 [node name="CollisionShape3D" parent="Exits/LeftPath/StaticBody3D" parent_id_path=PackedInt32Array(192273160, 2124921856) index="0" unique_id=1059153531]
-shape = SubResource("BoxShape3D_fiaog")
+shape = SubResource("BoxShape3D_u13j2")
 
 [node name="CollisionShape3D2" parent="Exits/LeftPath/StaticBody3D" parent_id_path=PackedInt32Array(192273160, 2124921856) index="1" unique_id=2046027508]
-shape = SubResource("BoxShape3D_x86ox")
+shape = SubResource("BoxShape3D_om08e")
 
 [node name="SceneChangeTrigger" parent="Exits/LeftPath" parent_id_path=PackedInt32Array(192273160) index="2" unique_id=219025603]
 destination_scene = "res://world/biomes/coral_valley/map/room_35.tscn"
 
 [node name="CollisionShape3D" parent="Exits/LeftPath/SceneChangeTrigger" index="0" unique_id=482012259]
-shape = SubResource("BoxShape3D_u13j2")
+shape = SubResource("BoxShape3D_jxa5b")
 
 [node name="Sprite3D" parent="Environment/BaseGround" parent_id_path=PackedInt32Array(858705461) index="0" unique_id=516185212]
 transform = Transform3D(0.995455, 0, 0, 0, 0, 1, 0, -1.265182, 0, 0.034864, 0.084, 0.753676)
@@ -275,7 +280,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -1.5)
 [node name="RoomAtmosphere" parent="." index="5" unique_id=1086545898 instance=ExtResource("atmosphere")]
 
 [node name="Vintage" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1086545898, 1300233738) index="0" unique_id=1611482802]
-material = SubResource("ShaderMaterial_om08e")
+material = SubResource("ShaderMaterial_o7wb8")
 
 [node name="WindAndLeaves" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1086545898, 1300233738) index="1" unique_id=1448896067]
 leaf_count = 14
@@ -319,21 +324,13 @@ ground_shadow = true
 
 [node name="PlatformA" type="Node3D" parent="." index="7" unique_id=1432025132]
 editor_description = "West half of the bridge; rests north. Its lever calls platform B."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2670603, -0.04, 0.13457775)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.388, -0.03991985, 0.1345777)
 script = ExtResource("platform_movement")
 move_speed = 4.0
+holds_while_boarded = true
 
-[node name="Platform" type="AnimatableBody3D" parent="PlatformA" index="0" unique_id=1342320351 groups=["footstep_wood"]]
-transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, 0, 0, 0)
-
-[node name="Sprite3D" type="Sprite3D" parent="PlatformA/Platform" index="0" unique_id=136398624]
-transform = Transform3D(0.5, 0, 0, 0, -2.1855694e-08, 0.5, 0, -0.5, -2.1855694e-08, 0, 0, 0)
-alpha_cut = 1
-texture = ExtResource("platform_texture")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="PlatformA/Platform" index="1" unique_id=1694571138]
-transform = Transform3D(1.0000002, 0, 0, 0, 1.0000002, 0, 0, 0, 1.0000002, 0.06726122, 0, 0)
-shape = SubResource("PlatformShape")
+[node name="Platform" parent="PlatformA" index="0" unique_id=1935236326 instance=ExtResource("wooden_deck")]
+transform = Transform3D(0.87, 0, 0, 0, 0.87, 0, 0, 0, 0.87, 0, 0, 0)
 
 [node name="Start" type="Marker3D" parent="PlatformA" index="1" unique_id=1665964370]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8)
@@ -342,21 +339,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8)
 
 [node name="PlatformB" type="Node3D" parent="." index="8" unique_id=632303304]
 editor_description = "East half of the bridge; rests south. Its lever calls platform A."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.485151, -0.04, 0.13457775)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.612, -0.03991985, 0.1345777)
 script = ExtResource("platform_movement")
 move_speed = 4.0
+holds_while_boarded = true
 
-[node name="Platform" type="AnimatableBody3D" parent="PlatformB" index="0" unique_id=1190084416 groups=["footstep_wood"]]
-transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, 0, 0, 0)
-
-[node name="Sprite3D" type="Sprite3D" parent="PlatformB/Platform" index="0" unique_id=769098139]
-transform = Transform3D(0.50000006, 0, 0, 0, -2.1855696e-08, 0.50000006, 0, -0.50000006, -2.1855696e-08, 0, -0.058900613, 0)
-alpha_cut = 1
-texture = ExtResource("platform_texture")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="PlatformB/Platform" index="1" unique_id=1475594190]
-transform = Transform3D(1.0000002, 0, 0, 0, 1.0000002, 0, 0, 0, 1.0000002, 0.11267185, 0, 0)
-shape = SubResource("PlatformShape")
+[node name="Platform" parent="PlatformB" index="0" unique_id=1390276947 instance=ExtResource("wooden_deck")]
+transform = Transform3D(0.87, 0, 0, 0, 0.87, 0, 0, 0, 0.87, 0, 0, 0)
 
 [node name="Start" type="Marker3D" parent="PlatformB" index="1" unique_id=2027870179]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 9)
@@ -389,10 +378,31 @@ editor_description = "Driftwood rope fence drawn along the invisible player wall
 script = ExtResource("edge_fence")
 room = NodePath("..")
 
-[node name="StoneCircleLever" parent="." node_paths=PackedStringArray("target_platforms") instance=ExtResource("shore_lever")]
+[node name="StoneCircleLever" parent="." index="15" unique_id=1231603360 node_paths=PackedStringArray("target_platforms") instance=ExtResource("shore_lever")]
 editor_description = "The lever in the five-stone circle toggles platform B on the right."
 transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, -0.6, 1.31359, 11.4)
 target_platforms = [NodePath("../PlatformB")]
+
+[node name="EastFarLever" parent="." index="16" unique_id=1146629747 node_paths=PackedStringArray("target_platforms") instance=ExtResource("shore_lever")]
+editor_description = "Toggles platform A from the east dock, so the way back never needs a ranged weapon."
+transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 12.2, 1.31359, -3)
+target_platforms = [NodePath("../PlatformA")]
+
+[node name="Walkways" type="Node3D" parent="." index="17" unique_id=1912057216 node_paths=PackedStringArray("platforms", "docks")]
+editor_description = "Rope rails on every deck and a gate on every dock; a pair opens only while a resting deck touches it."
+script = ExtResource("walkways")
+platforms = [NodePath("../PlatformA"), NodePath("../PlatformB")]
+docks = [NodePath("DockWest"), NodePath("DockEast")]
+
+[node name="DockWest" type="StaticBody3D" parent="Walkways" index="0" unique_id=2109750154]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 0.21, 0.1345777)
+script = ExtResource("dock_gate")
+width_meters = 3.0
+
+[node name="DockEast" type="StaticBody3D" parent="Walkways" index="1" unique_id=373364304]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10.75, 0.21, 0.1345777)
+script = ExtResource("dock_gate")
+width_meters = 3.0
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

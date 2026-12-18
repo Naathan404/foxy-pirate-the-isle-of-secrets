@@ -1,0 +1,166 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/biomes/coral_valley/effects/night_market_dressing.gd" id="dressing"]
+[ext_resource type="PackedScene" path="res://gameplay/buildings/building_ground_shadow.tscn" id="ground_shadow"]
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/merchant_tent.png" id="merchant"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/props/harbor_boat.png" id="boat"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/coral_valley/warehouse/crate_wall_low.png" id="low"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/silas_marked_crate.tscn" id="marked"]
+
+[sub_resource type="BoxShape3D" id="Pole"]
+size = Vector3(0.35, 2, 0.35)
+
+[sub_resource type="BoxShape3D" id="Tent"]
+size = Vector3(6, 2, 1.8)
+
+[sub_resource type="BoxShape3D" id="Boat"]
+size = Vector3(4, 2, 1.3)
+
+[sub_resource type="BoxShape3D" id="Crates"]
+size = Vector3(4.6, 2, 1.1)
+
+[sub_resource type="BoxShape3D" id="Sails"]
+size = Vector3(3.6, 2, 1.2)
+
+[node name="StormShelterMarket" type="Node3D"]
+editor_description = "Room 36 only: Silas hauled his cargo boat ashore to sit out the storm and opened shop beside it. Decoration only; no loot or interaction. The road runs north to south through the middle."
+
+[node name="Dressing" type="Node3D" parent="." node_paths=PackedStringArray("flicker_lights")]
+script = ExtResource("dressing")
+string_ends = PackedVector3Array(-12, 5, -9.4, -5.2, 6.2, -11.6, -5.2, 6.2, -11.6, 5.4, 6.2, -11.6, 5.4, 6.2, -11.6, 11.8, 5, -8.6)
+rugs = Array[Vector4]([Vector4(-4.4, -2.3, 4.4, 2.2), Vector4(7.6, -5.6, 4.4, 2.4)])
+light_pools = Array[Vector4]([Vector4(-5.6, -3.6, 5, 0), Vector4(10.4, 4.6, 3.8, 0), Vector4(7.6, -6, 4, 1), Vector4(-9, 9, 3.6, 2)])
+ambience_extents_meters = Vector2(12, 12)
+coin_glint_center = Vector3(-5.2, 1.1, -4.6)
+flicker_lights = [NodePath("../TentGlow"), NodePath("../BoatGlow"), NodePath("../SalvageGlow")]
+
+[node name="TentGlow" type="OmniLight3D" parent="."]
+position = Vector3(-6.4, 3.2, -4.4)
+light_color = Color(1, 0.55, 0.24, 1)
+light_energy = 2.2
+omni_range = 9
+omni_attenuation = 1.4
+
+[node name="BoatGlow" type="OmniLight3D" parent="."]
+position = Vector3(9.6, 3.2, 5.4)
+light_color = Color(1, 0.66, 0.32, 1)
+light_energy = 1.8
+omni_range = 7.5
+omni_attenuation = 1.4
+
+[node name="SalvageGlow" type="OmniLight3D" parent="."]
+position = Vector3(7.6, 3, -5.6)
+light_color = Color(0.25, 0.95, 0.76, 1)
+light_energy = 1.5
+omni_range = 7.5
+omni_attenuation = 1.4
+
+[node name="Tent" type="Sprite3D" parent="."]
+position = Vector3(-7.6, 0, -7.8)
+offset = Vector2(0, 345)
+pixel_size = 0.0086
+billboard = 1
+shaded = true
+alpha_cut = 1
+modulate = Color(0.88, 0.82, 0.95, 1)
+region_enabled = true
+region_rect = Rect2(1086, 0, 1086, 724)
+texture = ExtResource("merchant")
+
+[node name="Body" type="StaticBody3D" parent="Tent"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Tent/Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("Tent")
+
+[node name="GroundShadow" parent="Tent" instance=ExtResource("ground_shadow")]
+
+[node name="CargoBoat" type="Sprite3D" parent="."]
+position = Vector3(10.2, 0, 5.2)
+offset = Vector2(0, 598)
+pixel_size = 0.0042
+billboard = 1
+shaded = true
+alpha_cut = 1
+modulate = Color(0.95, 0.9, 0.95, 1)
+texture = ExtResource("boat")
+
+[node name="Body" type="StaticBody3D" parent="CargoBoat"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CargoBoat/Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("Boat")
+
+[node name="GroundShadow" parent="CargoBoat" instance=ExtResource("ground_shadow")]
+
+[node name="UnloadedCrates" type="Sprite3D" parent="." groups=["scenery_fade"]]
+position = Vector3(-8.6, 0, 7.4)
+offset = Vector2(0, 213.5)
+pixel_size = 0.0072
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture = ExtResource("low")
+
+[node name="Body" type="StaticBody3D" parent="UnloadedCrates"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="UnloadedCrates/Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("Crates")
+
+[node name="GroundShadow" parent="UnloadedCrates" instance=ExtResource("ground_shadow")]
+
+[node name="WetSails" type="Sprite3D" parent="."]
+position = Vector3(7.8, 0, -7.8)
+offset = Vector2(0, 345)
+pixel_size = 0.0054
+billboard = 1
+shaded = true
+alpha_cut = 1
+modulate = Color(0.8, 0.95, 0.95, 1)
+region_enabled = true
+region_rect = Rect2(0, 0, 1086, 724)
+texture = ExtResource("merchant")
+
+[node name="Body" type="StaticBody3D" parent="WetSails"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WetSails/Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("Sails")
+
+[node name="GroundShadow" parent="WetSails" instance=ExtResource("ground_shadow")]
+
+[node name="DraggedCrate" parent="." instance=ExtResource("marked")]
+position = Vector3(5.4, 0, 3.4)
+
+[node name="PoleBody0" type="StaticBody3D" parent="."]
+position = Vector3(-12, 1, -9.4)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PoleBody0"]
+shape = SubResource("Pole")
+
+[node name="PoleBody1" type="StaticBody3D" parent="."]
+position = Vector3(-5.2, 1, -11.6)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PoleBody1"]
+shape = SubResource("Pole")
+
+[node name="PoleBody2" type="StaticBody3D" parent="."]
+position = Vector3(5.4, 1, -11.6)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PoleBody2"]
+shape = SubResource("Pole")
+
+[node name="PoleBody3" type="StaticBody3D" parent="."]
+position = Vector3(11.8, 1, -8.6)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PoleBody3"]
+shape = SubResource("Pole")
