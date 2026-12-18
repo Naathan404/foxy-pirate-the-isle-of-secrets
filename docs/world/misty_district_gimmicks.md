@@ -175,7 +175,7 @@ trong đảo".
 
 ## 6. Prop cần sinh ảnh thật (gửi đội art / Codex)
 
-Ảnh hiện có (19/12/2026) là **ảnh tạm**. Danh sách đầy đủ sẽ xuất riêng khi người dùng yêu cầu.
+Ảnh hiện có (19/12/2026) là **ảnh tạm**. Danh sách đầy đủ, có quy cách cho Codex: [`../art/misty_district_prop_requests.md`](../art/misty_district_prop_requests.md).
 Tóm tắt theo khu:
 
 | Khu | Đã có ảnh tạm | Còn thiếu |

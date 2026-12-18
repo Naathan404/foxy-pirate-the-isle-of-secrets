@@ -1,0 +1,115 @@
+// Writes the district gimmicks of docs/world/misty_district_gimmicks.md into Misty room scenes.
+// Input: district_gimmicks.json next to this file. Every node it writes is named District*
+// (or sits under one), so running it again first removes its earlier output; nodes the room
+// already had are never touched. Run from the repo root:
+//   node .claude/skills/misty-swamp-room-art/scripts/add_district_gimmicks.js [room ...]
+// Then re-probe and rebuild the room so trees and ponds keep clear of the new pieces.
+"use strict";
+const fs = require("fs");
+const path = require("path");
+
+const MAP = "world/biomes/misty_swamp/map/";
+const LAYOUTS = path.join(__dirname, "layouts");
+const SURFACE_Y = { large: 0.2941122, medium: 0.252, horizontal: 0.252, vertical: 0.252 };
+const SCENES = {
+	gale_bulb: "res://world/gimmick/swamp_flora/gale_bulb.tscn",
+	blast_gourd: "res://world/gimmick/swamp_flora/blast_gourd.tscn",
+	luminous_bloom: "res://world/gimmick/swamp_flora/luminous_bloom.tscn",
+	fog_lantern: "res://world/gimmick/misty_mechanisms/misty_fog_lantern.tscn",
+	dense_fog: "res://world/gimmick/fog/dense_fog_zone.tscn",
+	lightning_rod: "res://world/gimmick/storm/lightning_rod.tscn",
+};
+const DIRECTOR = "res://world/gimmick/storm/storm_director.gd";
+const PROFILES = "res://world/gimmick/storm/profiles/";
+const TARGETING = { around_player: 0, rods: 1, pattern: 2 };
+
+const config = JSON.parse(fs.readFileSync(path.join(__dirname, "district_gimmicks.json"), "utf8"));
+const only = process.argv.slice(2);
+
+function transform(x, y, z) {
+	return `transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, ${x}, ${y}, ${z})`;
+}
+
+function value(v) {
+	if (typeof v === "string") return v;
+	if (Array.isArray(v)) return `Vector2(${v[0]}, ${v[1]})`;
+	return String(v);
+}
+
+function stripOld(blocks) {
+	const ours = (header) => /node name="District/.test(header) && /parent="\."/.test(header)
+		|| /parent="District/.test(header)
+		|| /id="district_/.test(header);
+	return blocks.filter((block) => !ours(block.split("\n")[0]))
+		.map((block) => block.split("\n").filter((line) => !/id="district_/.test(line)).join("\n"));
+}
+
+function build(room, spec) {
+	const layout = JSON.parse(fs.readFileSync(path.join(LAYOUTS, `room_${room}.json`), "utf8"));
+	const y = SURFACE_Y[layout.base || "large"];
+	const resources = new Map();
+	const use = (key, type, resPath) => {
+		resources.set(key, `[ext_resource type="${type}" path="${resPath}" id="district_${key}"]`);
+		return `ExtResource("district_${key}")`;
+	};
+	const nodes = [];
+	if (spec.pieces && spec.pieces.length) {
+		nodes.push(`[node name="DistrictGimmicks" type="Node3D" parent="."]\neditor_description = "${spec.note || "District gimmicks"} (add_district_gimmicks.js)."\n`);
+		for (const piece of spec.pieces) {
+			const lines = [`[node name="${piece.name}" parent="DistrictGimmicks" instance=${use(piece.kind, "PackedScene", SCENES[piece.kind])}]`,
+				transform(piece.at[0], y, piece.at[1])];
+			for (const [k, v] of Object.entries(piece.set || {})) lines.push(`${k} = ${value(v)}`);
+			nodes.push(lines.join("\n") + "\n");
+		}
+	}
+	if (spec.storm) {
+		const storm = spec.storm;
+		const paths = [];
+		const lines = [];
+		if (storm.pattern) {
+			nodes.push(`[node name="DistrictVents" type="Node3D" parent="."]\neditor_description = "Vents of the district hazard. Each child group erupts together, in order."\n`);
+			storm.pattern.forEach((group, g) => {
+				nodes.push(`[node name="Beat${g + 1}" type="Node3D" parent="DistrictVents"]\n`);
+				group.forEach((p, i) => nodes.push(`[node name="Vent${i + 1}" type="Marker3D" parent="DistrictVents/Beat${g + 1}"]\n${transform(p[0], y, p[1])}\n`));
+			});
+			paths.push("pattern_groups");
+			lines.push(`pattern_groups = [${storm.pattern.map((_, g) => `NodePath("../DistrictVents/Beat${g + 1}")`).join(", ")}]`);
+		}
+		if (storm.stage) {
+			paths.push("stage");
+			lines.push(`stage = NodePath("../${storm.stage}")`);
+			if (storm.first_wave) lines.push(`first_wave = ${storm.first_wave}`);
+		}
+		if (storm.rods) {
+			paths.push("rods");
+			lines.push(`rods = [${storm.rods.map((r) => `NodePath("../DistrictGimmicks/${r}")`).join(", ")}]`);
+		}
+		const header = `[node name="DistrictStorm" type="Node3D" parent="."${paths.length ? ` node_paths=PackedStringArray(${paths.map((p) => `"${p}"`).join(", ")})` : ""}]`;
+		const body = [header, `editor_description = "${storm.note}"`,
+			`script = ${use("storm_director", "Script", DIRECTOR)}`,
+			`profile = ${use("profile_" + storm.profile, "Resource", PROFILES + storm.profile + ".tres")}`,
+			`targeting = ${TARGETING[storm.targeting]}`];
+		if (storm.stage) body.push("autostart = false");
+		for (const [k, v] of Object.entries(storm.set || {})) body.push(`${k} = ${value(v)}`);
+		nodes.push(body.concat(lines).join("\n") + "\n");
+	}
+	return { resources: [...resources.values()], nodes };
+}
+
+for (const [room, spec] of Object.entries(config.rooms)) {
+	if (only.length && !only.includes(room)) continue;
+	const file = `${MAP}room_${room}.tscn`;
+	let blocks = fs.readFileSync(file, "utf8").replace(/\n+$/, "").split(/\n\n(?=\[)/);
+	blocks = stripOld(blocks);
+	const { resources, nodes } = build(room, spec);
+	const lastResource = blocks.map((b) => b.startsWith("[ext_resource")).lastIndexOf(true);
+	const resourceBlock = blocks[lastResource].split("\n");
+	blocks[lastResource] = resourceBlock.concat(resources).join("\n");
+	// Content goes before the builder's generated groups (Forest...) or the editable list.
+	let insertAt = blocks.findIndex((b) => /^\[node name="(Forest|Backdrop)" type="Node3D" parent="\."\]/.test(b));
+	if (insertAt < 0) insertAt = blocks.findIndex((b) => b.startsWith("[editable path"));
+	if (insertAt < 0) insertAt = blocks.length;
+	blocks.splice(insertAt, 0, ...nodes.map((n) => n.replace(/\n+$/, "")));
+	fs.writeFileSync(file, blocks.join("\n\n") + "\n");
+	console.log(`room_${room}: ${resources.length} resources, ${nodes.length} nodes`);
+}
