@@ -30,6 +30,11 @@
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/effects/sea_glints.tscn" id="sea_glints"]
 [ext_resource type="Texture2D" uid="uid://dnbhghhdkwv7t" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_26_shore.png" id="shore_texture"]
 [ext_resource type="PackedScene" path="res://world/effects/weather/drizzle_weather.tscn" id="weather"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/wooden_deck.tscn" id="wooden_deck"]
+[ext_resource type="PackedScene" path="res://world/objects/platform_puzzle_lever.tscn" id="shore_lever"]
+[ext_resource type="Script" path="res://world/components/puzzle_camera_area.gd" id="puzzle_camera"]
+[ext_resource type="Script" path="res://world/objects/platform_walkways.gd" id="walkways"]
+[ext_resource type="Script" path="res://world/objects/dock_gate.gd" id="dock_gate"]
 
 [sub_resource type="Environment" id="Environment_hny16"]
 resource_local_to_scene = true
@@ -165,9 +170,6 @@ shader_parameter/cloud_coverage = 0.55
 shader_parameter/cloud_softness = 0.18
 shader_parameter/cloud_shadow_strength = 0.5
 
-[sub_resource type="BoxShape3D" id="RaftDeck"]
-size = Vector3(4.9, 0.5, 4.9)
-
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_6xfbo"]
 resource_local_to_scene = true
 shader = ExtResource("grade_shader")
@@ -178,9 +180,12 @@ shader_parameter/highlight_tint = Color(0.98, 0.97, 0.96, 1)
 shader_parameter/vignette_color = Color(0.015, 0.05, 0.07, 1)
 shader_parameter/vignette_strength = 0.35
 
+[sub_resource type="BoxShape3D" id="PuzzleCameraShape"]
+size = Vector3(46, 14, 30)
+
 [node name="room_26" unique_id=994167429 instance=ExtResource("1_base")]
-editor_description = "Twin Fang Ferry - two rafts loop between the islands without stopping; time the hop on and off."
-boundary_openings = Array[Rect2]([Rect2(13.1, -5.4, 28.9, 11.2)])
+editor_description = "Twin Fang Ferry - two rafts that only reach the middle; send the far one out, ride the near one and step across where they bite together."
+boundary_openings = Array[Rect2]([Rect2(13.6, -1.1705, 0.3, 3.45), Rect2(41.086, -1.1705, 0.3, 3.45)])
 open_exits = 11
 up_destination_scene = "res://world/biomes/coral_valley/map/room_27.tscn"
 right_destination_scene = "res://world/biomes/coral_valley/map/room_28.tscn"
@@ -323,71 +328,41 @@ spawn_positions = PackedVector3Array(44.66715, 0, -5.336, 48.13615, 0, -10.227, 
 fixed_spawn_count = 10
 prop_scenes = Array[PackedScene]([ExtResource("lm_seaweed_1"), ExtResource("lm_seaweed_2"), ExtResource("lm_seaweed_3")])
 
-[node name="FangNorth" type="Node3D" parent="." index="7" unique_id=694518814]
-editor_description = "Eastbound on the north lane, back west on the south lane; never stops at a dock."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 0)
+[node name="FangWest" type="Node3D" parent="."]
+editor_description = "Shuttles between the west dock and the middle of the strait. The two rafts close into one bridge when both are out."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03991985, 0.5544797)
 script = ExtResource("platform_movement")
-route_marker_paths = Array[NodePath]([NodePath("Route/WestNorth"), NodePath("Route/EastNorth"), NodePath("Route/EastSouth"), NodePath("Route/WestSouth")])
-route_autoplay = true
 
-[node name="Platform" type="AnimatableBody3D" parent="FangNorth" index="0" unique_id=428806587 groups=["footstep_wood"]]
+[node name="Platform" parent="FangWest" instance=ExtResource("wooden_deck")]
 
-[node name="Sprite3D" type="Sprite3D" parent="FangNorth/Platform" index="0" unique_id=1281327887]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.02, 0)
-pixel_size = 0.003980861
-shaded = true
-alpha_cut = 1
-texture = ExtResource("raft_texture")
+[node name="OnboardLever" parent="FangWest/Platform" node_paths=PackedStringArray("target_platforms") instance=ExtResource("shore_lever")]
+editor_description = "Sends this raft to its other stop."
+transform = Transform3D(0.35, 0, 0, 0, 0.35, 0, 0, 0, 0.35, 0, 1.05, -1.1)
+target_platforms = [NodePath("../..")]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="FangNorth/Platform" index="1" unique_id=1968061379]
-shape = SubResource("RaftDeck")
+[node name="Start" type="Marker3D" parent="FangWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.15, 0, 0)
 
-[node name="Route" type="Node3D" parent="FangNorth" index="1" unique_id=1309489095]
+[node name="End" type="Marker3D" parent="FangWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06808, 0, 0)
 
-[node name="WestNorth" type="Marker3D" parent="FangNorth/Route" index="0" unique_id=142592955]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -2.6)
-
-[node name="EastNorth" type="Marker3D" parent="FangNorth/Route" index="1" unique_id=1060694118]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39, 0, -2.6)
-
-[node name="EastSouth" type="Marker3D" parent="FangNorth/Route" index="2" unique_id=1249740329]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39, 0, 2.8)
-
-[node name="WestSouth" type="Marker3D" parent="FangNorth/Route" index="3" unique_id=1296636786]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 2.8)
-
-[node name="FangSouth" type="Node3D" parent="." index="8" unique_id=741735308]
-editor_description = "Same loop, half a lap behind, so a raft passes each dock every few seconds."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 0)
+[node name="FangEast" type="Node3D" parent="."]
+editor_description = "Shuttles between the east dock and the middle of the strait. The two rafts close into one bridge when both are out."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03991985, 0.5544797)
 script = ExtResource("platform_movement")
-route_marker_paths = Array[NodePath]([NodePath("Route/EastSouth"), NodePath("Route/WestSouth"), NodePath("Route/WestNorth"), NodePath("Route/EastNorth")])
-route_autoplay = true
 
-[node name="Platform" type="AnimatableBody3D" parent="FangSouth" index="0" unique_id=1766307541 groups=["footstep_wood"]]
+[node name="Platform" parent="FangEast" instance=ExtResource("wooden_deck")]
 
-[node name="Sprite3D" type="Sprite3D" parent="FangSouth/Platform" index="0" unique_id=426293404]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.02, 0)
-pixel_size = 0.003980861
-shaded = true
-alpha_cut = 1
-texture = ExtResource("raft_texture")
+[node name="OnboardLever" parent="FangEast/Platform" node_paths=PackedStringArray("target_platforms") instance=ExtResource("shore_lever")]
+editor_description = "Sends this raft to its other stop."
+transform = Transform3D(0.35, 0, 0, 0, 0.35, 0, 0, 0, 0.35, 0, 1.05, -1.1)
+target_platforms = [NodePath("../..")]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="FangSouth/Platform" index="1" unique_id=1492031551]
-shape = SubResource("RaftDeck")
+[node name="Start" type="Marker3D" parent="FangEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.83615, 0, 0)
 
-[node name="Route" type="Node3D" parent="FangSouth" index="1" unique_id=1303921209]
-
-[node name="EastSouth" type="Marker3D" parent="FangSouth/Route" index="0" unique_id=9839895]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39, 0, 2.8)
-
-[node name="WestSouth" type="Marker3D" parent="FangSouth/Route" index="1" unique_id=723397547]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 2.8)
-
-[node name="WestNorth" type="Marker3D" parent="FangSouth/Route" index="2" unique_id=1422776984]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -2.6)
-
-[node name="EastNorth" type="Marker3D" parent="FangSouth/Route" index="3" unique_id=927071937]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39, 0, -2.6)
+[node name="End" type="Marker3D" parent="FangEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.91807, 0, 0)
 
 [node name="BarrelWestDock" parent="." index="9" unique_id=1751077733 instance=ExtResource("new_b")]
 editor_description = "Shells riders leaving the west dock."
@@ -504,6 +479,58 @@ size = Vector2(26, 16)
 
 [node name="Weather" parent="." index="16" unique_id=948690430 node_paths=PackedStringArray("sun") instance=ExtResource("weather")]
 sun = NodePath("../General/DirectionalLight3D")
+
+[node name="WestHomeLever" parent="." node_paths=PackedStringArray("target_platforms") instance=ExtResource("shore_lever")]
+editor_description = "Calls the raft of this shore back to its dock."
+transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 11, 1.31359, -3.2)
+target_platforms = [NodePath("../FangWest")]
+destination_mode = 0
+
+[node name="WestFarLever" parent="." node_paths=PackedStringArray("target_platforms") instance=ExtResource("shore_lever")]
+editor_description = "Sends the raft of the other shore out to the middle, or back."
+transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 11, 1.31359, 5.2)
+target_platforms = [NodePath("../FangEast")]
+
+[node name="EastHomeLever" parent="." node_paths=PackedStringArray("target_platforms") instance=ExtResource("shore_lever")]
+editor_description = "Calls the raft of this shore back to its dock."
+transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 44, 1.31359, -3.2)
+target_platforms = [NodePath("../FangEast")]
+destination_mode = 0
+
+[node name="EastFarLever" parent="." node_paths=PackedStringArray("target_platforms") instance=ExtResource("shore_lever")]
+editor_description = "Sends the raft of the other shore out to the middle, or back."
+transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 44, 1.31359, 5.2)
+target_platforms = [NodePath("../FangWest")]
+
+[node name="PuzzleCameraArea" type="Area3D" parent="." node_paths=PackedStringArray("focus")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.61285, 2, 0.5544797)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("puzzle_camera")
+focus = NodePath("Focus")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PuzzleCameraArea"]
+shape = SubResource("PuzzleCameraShape")
+
+[node name="Focus" type="Marker3D" parent="PuzzleCameraArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, 0)
+
+[node name="Walkways" type="Node3D" parent="." node_paths=PackedStringArray("platforms", "docks")]
+editor_description = "Rope rails on every deck and a gate on every dock; a pair opens only while a resting deck touches it."
+script = ExtResource("walkways")
+platforms = [NodePath("../FangWest"), NodePath("../FangEast")]
+docks = [NodePath("DockWest"), NodePath("DockEast")]
+
+[node name="DockWest" type="StaticBody3D" parent="Walkways"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.7, 0.21, 0.5544797)
+script = ExtResource("dock_gate")
+width_meters = 3.45
+
+[node name="DockEast" type="StaticBody3D" parent="Walkways"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 41.28615, 0.21, 0.5544797)
+script = ExtResource("dock_gate")
+width_meters = 3.45
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

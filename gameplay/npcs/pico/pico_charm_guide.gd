@@ -1,16 +1,21 @@
 extends Node
-## Foxy's first Tide Grapple: Pico flies in, slips it into a socket and
-## explains how to use it. With a practice post assigned he then has Foxy hook it, so the first
-## use is a safe one. Pico then leaves and play resumes. The room is not a safe location, so the
-## guide vouches for one only while the lesson runs.
+## Foxy's first Tide Grapple: Pico flies in, slips it into a socket and explains how to use it.
+## With a practice post assigned he then has Foxy hook it: a beacon marks that post, the room's
+## other posts refuse the hook, and Foxy keeps every other control so she can fight back. Pico
+## only holds her still while no enemy is after her. He then leaves. The room is not a safe
+## location, so the guide vouches for one only while the lesson runs.
 
 const UI := preload("res://gameplay/npcs/pico/pico_tutorial_ui.gd")
 const TEXT := preload("res://ui/localization/game_text.gd")
+const PRACTICE_BEACON := preload("res://gameplay/npcs/pico/practice_post_beacon.gd")
 const COMPLETED := &"pico_charm_taught"
 const FLIGHT_SECONDS := 2.0
 ## A breath between the end of the Charm presentation and Pico showing up.
 const SETTLE_SECONDS := 0.6
-const REMINDER_SECONDS := 18.0
+const REMINDER_SECONDS := 12.0
+const SAFETY_POLL_SECONDS := 0.2
+## Foxy is told to come closer until she is this far inside the hook's reach.
+const REACH_MARGIN_METERS := 1.5
 ## Lets the pull toward the post play out before Pico speaks again.
 const PULL_SETTLE_SECONDS := 1.4
 const SOCKET_ACTIONS := {
@@ -21,6 +26,12 @@ const SOCKET_ACTIONS := {
 const PRACTICE_TITLE := "PICO_CHARM_GUIDE_001"
 const PRACTICE_TEXT := "PICO_CHARM_GUIDE_002"
 const PRACTICE_REMINDER := "PICO_CHARM_GUIDE_003"
+const APPROACH_TEXT := "PICO_CHARM_GUIDE_016"
+const WRONG_POST_REMINDER := "PICO_CHARM_GUIDE_017"
+const EXIT_REMINDER := "PICO_CHARM_GUIDE_018"
+const STAMINA_REMINDER := "PICO_CHARM_GUIDE_019"
+const WAITING_TITLE := "PICO_CHARM_GUIDE_020"
+const WAITING_TEXT := "PICO_CHARM_GUIDE_021"
 const REPLACED_TEXT := "PICO_CHARM_GUIDE_015"
 ## Emptied for the lesson when every socket already holds a Charm. Always unlocked.
 const FALLBACK_SOCKET := CharmConstants.SocketId.Q
@@ -38,7 +49,11 @@ var _ui: CanvasLayer
 var _pico: Node3D
 var _running := false
 var _owns_control := false
+var _beacon: PRACTICE_BEACON
+## Keeps every exit from changing room while the lesson runs.
+var _travel_hold: Node
 var _waiting_for_hook := false
+var _was_post_in_reach := false
 var _socket_action: StringName = &"charm_slot_q"
 ## Name of the Charm Pico had to take out, empty when a socket was free.
 var _replaced_charm_name := ""
@@ -57,6 +72,10 @@ func _ready() -> void:
 		set_process(false)
 		return
 	player.charm_registry.charm_owned.connect(_on_charm_owned)
+	if practice_post != null:
+		# Built with the room, so the loading screen can draw it ahead of time.
+		_beacon = PRACTICE_BEACON.new()
+		practice_post.add_child.call_deferred(_beacon)
 	# Owned but never taught: the game was left between the reward and the lesson.
 	if _manager.state == _manager.State.TRANSITION:
 		_manager.scene_transition_finished.connect(_resume_lesson, CONNECT_ONE_SHOT)
@@ -67,10 +86,16 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not _waiting_for_hook or _manager.state != _manager.State.PLAYING:
 		return
+	_show_practice_step()
 	_reminder_seconds += delta
-	if _reminder_seconds >= REMINDER_SECONDS:
-		_reminder_seconds = 0.0
-		_ui.remind(tr(PRACTICE_REMINDER) % _socket_action)
+	if _reminder_seconds < REMINDER_SECONDS:
+		return
+	if not player.stamina.can_consume(charm.resource_cost):
+		_remind(STAMINA_REMINDER)
+	elif _is_post_in_reach():
+		_remind(tr(PRACTICE_REMINDER) % _socket_action)
+	else:
+		_remind(APPROACH_TEXT)
 
 
 func _exit_tree() -> void:
@@ -98,8 +123,8 @@ func _begin() -> void:
 		return
 	_running = true
 	# The Charm presentation owns the pause until its energy has settled into Foxy.
-	while _manager.state != _manager.State.PLAYING or get_tree().paused:
-		await get_tree().process_frame
+	# An enemy woken during the raid may still be after her; she stays free until it is not.
+	await _wait_until_safe()
 	_take_control()
 	await get_tree().create_timer(SETTLE_SECONDS, false).timeout
 	await _fly_in()
@@ -137,7 +162,10 @@ func _take_control() -> void:
 	player.blocked = true
 	player.tutorial_active = true
 	player.tutorial_actions = PackedStringArray()
-	room.set_exits_locked(true)
+	_travel_hold = Node.new()
+	add_child(_travel_hold)
+	_travel_hold.add_to_group(_manager.ROOM_TRAVEL_HOLD_GROUP)
+	_manager.room_travel_held.connect(_on_exit_attempt)
 
 
 func _fly_in() -> void:
@@ -203,7 +231,8 @@ func _explain_grapple() -> void:
 	await _say(lines)
 
 
-## Hands Foxy back for a moment to hook the practice post; the lesson goes on once it works.
+## Hands Foxy back, with every control, to hook the practice post; the lesson goes on once it
+## works and nothing is chasing her.
 func _practice_hook() -> void:
 	await _say(
 		[
@@ -213,18 +242,103 @@ func _practice_hook() -> void:
 	)
 	player.clear_gameplay_input()
 	player.blocked = false
-	player.tutorial_actions = PackedStringArray(["move", String(_socket_action)])
-	_ui.set_objective(PRACTICE_TITLE, tr(PRACTICE_TEXT) % _socket_action)
+	player.tutorial_active = _old_tutorial_active
+	player.tutorial_actions = _old_tutorial_actions
+	# The raid may have left her too tired for the first throw.
+	player.stamina.restore(charm.resource_cost)
+	_set_other_posts_accepting(false)
+	_beacon.set_active(true)
+	_show_practice_step(true)
 	_reminder_seconds = 0.0
 	_waiting_for_hook = true
 	await practice_post.hooked
 	_waiting_for_hook = false
+	_beacon.set_active(false)
+	_set_other_posts_accepting(true)
 	_ui.set_objective("", "")
 	# Foxy is mid-flight: let the pull finish, then hold her again for Pico's last words.
 	await get_tree().create_timer(PULL_SETTLE_SECONDS, false).timeout
+	await _wait_until_safe()
+	_ui.set_objective("", "")
+	player.tutorial_active = true
 	player.tutorial_actions = PackedStringArray()
 	player.hold_for_dialogue()
 	player.blocked = true
+	_pico.face_toward(player.global_position)
+
+
+## Two steps under one title: walk up to the marked post, then aim and throw.
+func _show_practice_step(is_first: bool = false) -> void:
+	var in_reach := _is_post_in_reach()
+	# Setting the objective wipes Pico's reminder, so only a real change may do it.
+	if in_reach == _was_post_in_reach and not is_first:
+		return
+	_was_post_in_reach = in_reach
+	var text := tr(PRACTICE_TEXT) % _socket_action if in_reach else APPROACH_TEXT
+	_ui.set_objective(PRACTICE_TITLE, text, "", not is_first)
+
+
+func _is_post_in_reach() -> bool:
+	var offset := practice_post.global_position - player.global_position
+	offset.y = 0.0
+	return offset.length() <= charm.get_param_float(&"range_units") - REACH_MARGIN_METERS
+
+
+func _remind(text: String) -> void:
+	_reminder_seconds = 0.0
+	_ui.remind(text)
+
+
+func _set_other_posts_accepting(accepting: bool) -> void:
+	for node: Node in room.find_children("*", "GrapplePost", true, false):
+		var post := node as GrapplePost
+		if post == practice_post:
+			continue
+		post.accepts_hook = accepting
+		if accepting and post.hook_refused.is_connected(_on_wrong_post):
+			post.hook_refused.disconnect(_on_wrong_post)
+		elif not accepting and not post.hook_refused.is_connected(_on_wrong_post):
+			post.hook_refused.connect(_on_wrong_post)
+
+
+func _on_wrong_post() -> void:
+	if _waiting_for_hook:
+		_remind(WRONG_POST_REMINDER)
+
+
+## The zone before the south exit also covers the practice post, so it only counts as leaving
+## when the post is out of reach.
+func _on_exit_attempt() -> void:
+	if _waiting_for_hook and not _is_post_in_reach():
+		_remind(EXIT_REMINDER)
+
+
+## Foxy cannot defend herself while Pico talks, so he waits until no enemy is after her.
+func _wait_until_safe() -> void:
+	var is_told := _ui == null
+	while not _can_hold_player():
+		if not is_told and _is_hunted():
+			is_told = true
+			_ui.set_objective(WAITING_TITLE, WAITING_TEXT)
+		await get_tree().create_timer(SAFETY_POLL_SECONDS).timeout
+
+
+func _can_hold_player() -> bool:
+	return (
+		_manager.state == _manager.State.PLAYING
+		and not get_tree().paused
+		and not player.dead
+		and player.is_on_floor()
+		and not _is_hunted()
+	)
+
+
+func _is_hunted() -> bool:
+	for node: Node in room.find_children("*", "EnemyBase", true, false):
+		var enemy := node as EnemyBase
+		if enemy.has_target() and enemy.target == player:
+			return true
+	return false
 
 
 func _farewell() -> void:
@@ -261,6 +375,11 @@ func _restore_control() -> void:
 	_owns_control = false
 	_waiting_for_hook = false
 	_running = false
+	if _manager.room_travel_held.is_connected(_on_exit_attempt):
+		_manager.room_travel_held.disconnect(_on_exit_attempt)
+	if is_instance_valid(_travel_hold):
+		_manager.release_room_travel_hold(_travel_hold)
+		_travel_hold.queue_free()
 	if is_instance_valid(player):
 		if is_instance_valid(player.charm_socket_manager):
 			player.charm_socket_manager.exit_safe_location(self)
@@ -268,5 +387,3 @@ func _restore_control() -> void:
 		player.blocked = false
 		player.tutorial_active = _old_tutorial_active
 		player.tutorial_actions = _old_tutorial_actions
-	if is_instance_valid(room):
-		room.set_exits_locked(false)

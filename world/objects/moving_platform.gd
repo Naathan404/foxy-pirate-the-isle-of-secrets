@@ -26,6 +26,9 @@ const DOCK_VOLUME_DB := -17.0
 @export var route_marker_paths: Array[NodePath] = []
 ## Follow the closed route clockwise until a stop is requested.
 @export var route_autoplay: bool = false
+## A bridge rather than a ferry: levers are refused while Foxy stands on the deck, so it can
+## never carry her to a stop without an exit. Needs PlatformWalkways in the room.
+@export var holds_while_boarded: bool = false
 
 var _travel_sound := AudioStreamPlayer3D.new()
 var _moving := false
@@ -36,6 +39,7 @@ var _route_markers: Array[Marker3D] = []
 var _route_index := 0
 var _route_step_queue: Array[int] = []
 var _route_looping := false
+var _boarded := false
 var _first_position := Vector3.ZERO
 ## A body that syncs to physics only takes its first stop after one physics step.
 var _settled := false
@@ -156,6 +160,15 @@ func request_center() -> void:
 		push_error("MovingPlatform: request_center needs a Center marker and endpoint mode.")
 		return
 	_request_stop(_center_marker)
+
+
+func set_boarded(boarded: bool) -> void:
+	_boarded = boarded
+
+
+## Levers leave the platform alone while this is true.
+func is_held() -> bool:
+	return holds_while_boarded and _boarded
 
 
 func is_traveling() -> bool:

@@ -81,6 +81,7 @@ và pause khi hoàn tất hoặc bị hủy do node rời scene. Việc lưu ra 
 | `TidePearlGate` | `tide_pearl_gate.gd` / `.tscn` | Một `ExitSeal` có bệ đá, ba hốc ngọc và vùng tương tác. Đếm và lấy ngọc từ `Inventory`. |
 | `TrialAltar` | `trial_altar.gd` / `.tscn` | Bệ giữ một ngọc (`pearl_flag`), tùy chọn một Charm (`charm_item`). Gán `raid` (`RaidLockdown`) thì bệ chìm dưới đất tới khi Raid dọn xong. Lúc chìm, thân bệ rời không gian vật lý nên không chặn điểm quái trồi. |
 | `SecretReefWall` | `secret_reef_wall.tscn` / `.gd` | Dãy đá nứt rộng bằng miệng cầu tàu, có ánh lấp lánh, dùng làm `breakable` cho lối bí mật (`room_11`). Là một `DestructibleProp` chung một thanh máu: đánh vào đâu cũng tính, `extra_rocks` cùng nảy, đổ bóng và vỡ với tảng giữa (`visual_root`). |
+| `GuardedReefWall` | `guarded_reef_wall.gd`, `slag_heap_wall.tscn` | `SecretReefWall` chỉ phá được khi Raid của phòng (`lockdown`) đã dọn xong; trước đó không nhận sát thương và không lấp lánh (`glints`). Dùng ở `room_34`, lối vào kho lậu `room_37`. |
 | Vật phẩm | `data/items/quest/tide_pearl.tres` | "Tide Pearl", loại nhiệm vụ, tối đa 3. |
 
 `BaseRoom` có thêm `set_exit_sealed(direction, sealed, hide_path)` và `is_exit_sealed(direction)`:
@@ -146,7 +147,8 @@ Các cảnh trong bảng dùng `PicoCoralEncounter`; không có cảnh Pico riê
 
 1. Cửa bí mật: thêm node `ExitSeal` vào phòng, gán `room`, `exit`, một `open_flag` duy nhất
    (`coral_valley_room_XX_…`), `hide_path_while_sealed = true` và `breakable`. Đặt
-   `secret_reef_wall.tscn` (hoặc vật phá được khác) ở chỗ cầu tàu gặp đảo. Phòng ẩn phía sau đặt
+   `secret_reef_wall.tscn` (hoặc vật phá được khác) ở chỗ cầu tàu gặp đảo. Phòng có Raid thì dùng
+   `slag_heap_wall.tscn` và gán `lockdown`. Phòng ẩn phía sau đặt
    `hidden = true` trên bản đồ thế giới.
 2. Bệ thử thách: instance `trial_altar.tscn`, gán `pearl_flag` duy nhất. Muốn bệ chỉ xuất hiện sau
    Raid thì gán `raid`. Nếu đổi số ngọc cần, sửa `pearls_required` và số hốc của cổng cùng lúc.
@@ -154,4 +156,5 @@ Các cảnh trong bảng dùng `PicoCoralEncounter`; không có cảnh Pico riê
 ## Kiểm tra
 
 Không có test tự động riêng. Khi sửa, chạy lại `check_raid.gd` cho `room_13` và `room_16`, và thử trong game:
-lấy ngọc ở bệ, đặt ngọc ở `room_05` với 2 rồi 3 viên, phá vách `room_11`, vào lại các phòng đó.
+lấy ngọc ở bệ, đặt ngọc ở `room_05` với 2 rồi 3 viên, phá vách `room_11`,
+đánh đống xỉ `room_34` trước và sau Raid, vào lại các phòng đó.

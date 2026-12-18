@@ -63,13 +63,16 @@ flowchart LR
     R32 --- R33[33: Lò Rèn Ngục / Tortuga]
     R33 --- R34[34: Bãi Xỉ]
     R34 --- R14[14: Vườn San Hô]
+    R22[22: Đập Thủy Triều] --- R36[36: Chợ Đen Trú Bão]
+    R36 --- R30
+    R34 -. phá đống xỉ sau Raid .- R37[37: Kho Lậu của Silas]
 ```
 
 Các tuyến cũ khép vòng:
 
 - `02 → 17 → 18 → 25 → 26 → 27 → 19 → 04 → 03 → 02`.
 - `04 → 19  27 → 26 → 28 → 29 → 21 → 05 → 04`.
-- `21 → 22 → 23 → 31 → 30 → 29 → 21`.
+- `21 → 22 → 23 → 31 → 30 → 29 → 21`, cắt ngang được qua `22 → 36 → 30`.
 - `04 → 11 → 32 → 33 → 34 → 14 → 13 → 05 → 04`.
 
 Không nối tuyến mới vào `06`, `07`, `08`: cổng năm Ngọc Triều tại `05` vẫn bắt
@@ -92,15 +95,15 @@ Phòng Raid vùng nam và bãi xỉ (`25`, `28`, `31`, `34`) giữ biển đỏ 
 | Scene | Tên | Cách chơi | Cửa |
 | --- | --- | --- | --- |
 | `room_25` | **Đồn Hàng Dạt** (Raid, đỏ) | Ba đợt **đổ bộ bằng bè**: mỗi đợt một bè cập một bãi (bắc, đông nam, tây) trong lúc rung báo, quái trồi lên trước mũi bè. Vệt kéo bè trên cát chỉ ba bãi; giữa đảo là vòng đồn thùng hàng và gỗ trôi làm chỗ nấp. Đợt cuối là Elite Hermit cập bãi tây cạnh đường về `18`. Trong trận, mạch nước phun theo mẫu cố định 3 s (hai đường chéo rồi trục giữa), hất mạnh và trúng cả quái đổ bộ. | Trái `18`, phải `26` |
-| `room_26` | **Phà Nanh Đôi** | Hai bè chạy vòng liên tục giữa hai đảo, lệch nhau nửa vòng, **không dừng ở bến**. Lên bè khi nó trượt dọc mép đảo, xuống khi nó trượt dọc mép đảo bên kia. Mỗi đảo một Barrel bắn vào người đang đi bè; thủy triều quét mép ngoài như cũ. Dấu ấn: hai xác bè vỡ dạt trên bãi nam. | Trái `25`, phải `28`, trên `27` ở đảo tây |
+| `room_26` | **Phà Nanh Đôi** | Hai bè, mỗi bè chỉ chạy từ bến của mình **ra tới giữa biển**. Mỗi đảo có hai cần: một cần gọi bè bờ này về, một cần đưa bè bờ kia ra giữa. Gọi bè bờ kia ra, lên bè bờ này, đánh cần trên boong; hai bè ghép lại thì bước sang và đi tiếp. Mỗi đảo một Barrel bắn vào người đang đi bè; thủy triều quét mép ngoài như cũ. Dấu ấn: hai xác bè vỡ dạt trên bãi nam. | Trái `25`, phải `28`, trên `27` ở đảo tây |
 | `room_27` | **Bãi Sét Đầu** | Phòng dạy sét. Khi Foxy tới gần, sét giáng vào cột thu lôi giữa bãi, đốt những con cua đang bới thùng hàng và làm thùng vỡ: luật "sét không chọn phe" hiện ra trước mắt. Sau đó vòng sét rơi quanh Foxy, các quái luyện tập để thử dụ vào vòng. Nền cát ướt có vết sét hóa thủy tinh. | Trên `19`, dưới `26` |
 | `room_28` | **Đồn Thu Lôi** (Raid, đỏ) | Ba cột thu lôi; bão chỉ chạy trong trận, mỗi lượt đánh một cột (đèn báo 2,2 s, vòng 3,4 m) và tóe **tia phụ** sang tối đa 3 quái trong 6,5 m. Đứng ngoài vòng, kéo quái lại gần cột. Đợt 2 có hai Barrel trồi ngay dưới chân cột; elite chỉ nhận 60% sát thương nhưng vẫn bị choáng. Đợt cuối là Ốc Sét Khổng Lồ một mình. | Trái `26`, phải `29` |
-| `room_29` | **Chuyến Bè Giữa Bão** | Một bè lớn chở Foxy đi thẳng giữa bờ tây và bến đông, khoảng 2,5 s một chuyến. Mỗi chuyến có một cú sét đánh lên boong, vòng trôi theo bè; hai Barrel canh bờ tây. Cần trên boong cho bè chạy, cần ở mỗi bến gọi bè về. | Trái `28`, phải `30`, trên `21` |
-| `room_30` | **Bãi Hàng Kẹp Lửa** | Phục kích không khóa cửa. Bảy thùng hàng thành ba cụm chỗ nấp; Barrel bắn chéo từ bờ bắc rồi từ bờ nam. Bão nổi theo trận phục kích và **phá dần thùng hàng** trong vòng sét, nên chỗ nấp vơi đi và người chơi phải tiến lên. | Trái `29`, phải `31` |
+| `room_29` | **Chuyến Bè Giữa Bão** | Một bè lớn chở Foxy đi thẳng giữa bờ tây và bến đông, khoảng 3 s một chuyến. Mỗi chuyến có một cú sét đánh lên boong, vòng trôi theo bè; hai Barrel canh bờ tây. Cần trên boong cho bè chạy, cần ở mỗi bến gọi bè về. | Trái `28`, phải `30`, trên `21` |
+| `room_30` | **Bãi Hàng Kẹp Lửa** | Phục kích không khóa cửa. Bảy thùng hàng thành ba cụm chỗ nấp; Barrel bắn chéo từ bờ bắc rồi từ bờ nam. Bão nổi theo trận phục kích và **phá dần thùng hàng** trong vòng sét, nên chỗ nấp vơi đi và người chơi phải tiến lên. | Trái `29`, phải `31`, trên `36` |
 | `room_31` | **Mắt Bão** (Raid, đỏ) | Trận cuối vùng bão trên một đảo. Đợt 1 tới theo nước rút, đợt 2 vòng xương vây Foxy, đợt 3 Elite Crab trồi giữa vòng vết sét. Bão leo thang theo đợt: 1, rồi 2, rồi 3 vòng mỗi lượt. Đợt cuối là Ốc Sét Khổng Lồ một mình. Rương xuất hiện ở tâm. | Trái `30`, trên `23` |
 | `room_32` | **Sân Ngục** (Raid) | Hai dãy song sắt cắt ngang sân, mỗi dãy có **một đoạn gỉ** phá được. Phá dãy nam, đi dọc hành lang buồng giam, phá dãy bắc để vào sân trong. Lính canh xương phục kích ở sân nam; hai Barrel bắn từ sân trong, song sắt nguyên chặn đạn. Lính canh trồi lên thì cổng đá chặn cả hai cầu tàu; dọn xong cổng mở và rương vàng (8–13) hiện ở sân nam. | Dưới `11`, phải `33` |
 | `room_33` | **Lò Rèn Ngục** | Phòng cốt truyện, không quái đặt sẵn; phục kích một lần khi mở ngục. Master Tortuga bị Blubberbeard nhốt ở đe trước lò rèn hải tặc treo cờ đầu lâu râu; buồng giam song sắt có cửa đã bung, thùng vũ khí rèn cho hải tặc, đuốc và ánh lò. Giải cứu theo chuỗi ở mục "Tuyển Master Tortuga". | Trái `32`, phải `34` |
-| `room_34` | **Bãi Xỉ** (Raid, đỏ) | Bãi đổ xỉ của lò rèn. Trong trận, **khe xỉ phun theo nhịp cố định** 2,8 s: hàng bắc, hàng giữa (chừa tâm), hàng nam, rồi chéo. Vị trí khe là vết cháy trên nền, nên nhịp học được. Đợt cuối là Elite Hermit chặn đường về vườn `14`. | Trái `33`, dưới `14` |
+| `room_34` | **Bãi Xỉ** (Raid, đỏ) | Bãi đổ xỉ của lò rèn. Trong trận, **khe xỉ phun theo nhịp cố định** 2,8 s: hàng bắc, hàng giữa (chừa tâm), hàng nam, rồi chéo. Vị trí khe là vết cháy trên nền, nên nhịp học được. Đợt cuối là Elite Hermit chặn đường về vườn `14`. | Trái `33`, dưới `14`, trên `37` (bí mật) |
 
 ## Nhịp và tính công bằng
 
@@ -154,6 +157,6 @@ hắn. `32` là sân ngục, `33` là lò rèn nơi ông bị nhốt, `34` là b
 ## Kiểm tra thủ công
 
 Đi cả hai chiều mỗi vòng, nhất là `23 → 31` và `28 → 26`. Ở `27` vào từ cả hai cửa để xem cú
-sét mở màn. Ở `29` đi bè cả hai chiều và gọi bè từ hai bến. Ở `26` thử nhảy lên và xuống ở cả hai
-đảo. Ở `32` thử đi xuyên song sắt nguyên (phải bị chặn). Đi trọn chuỗi Tortuga theo cả hai thứ tự (`33` trước, `34` trước).
+sét mở màn. Ở `29` đi bè cả hai chiều và gọi bè từ hai bến. Ở `26` đi cả hai chiều, thử
+thứ tự cần sai. Ở `32` thử đi xuyên song sắt nguyên (phải bị chặn). Đi trọn chuỗi Tortuga theo cả hai thứ tự (`33` trước, `34` trước).
 Dùng New Game hoặc save chưa có cờ tuyển Tortuga để kiểm tra lần gặp đầu.

@@ -16,7 +16,6 @@
 [ext_resource type="PackedScene" path="res://world/gimmick/raid/ground_burst_effect.tscn" id="nburst"]
 [ext_resource type="PackedScene" uid="uid://rp5mbciko3vn" path="res://gameplay/enemies/barrel/barrel.tscn" id="new_b"]
 [ext_resource type="PackedScene" uid="uid://b0cb0x0phm3f4" path="res://gameplay/enemies/crab/crab.tscn" id="new_c"]
-[ext_resource type="PackedScene" uid="uid://dxap5702u8brd" path="res://gameplay/enemies/hermit_crab/hermit_crab.tscn" id="new_h"]
 [ext_resource type="PackedScene" path="res://gameplay/enemies/hermit_crab/stormshell_hermit.tscn" id="enemy_stormshell"]
 [ext_resource type="Script" uid="uid://dqrqag8qre3v0" path="res://world/gimmick/raid/raid_spawn_spec.gd" id="ns"]
 [ext_resource type="Script" uid="uid://hmtwwikk5suy" path="res://world/gimmick/raid/raid_ground_spawner.gd" id="nsp"]
@@ -24,7 +23,6 @@
 [ext_resource type="Script" uid="uid://cr1twsj1rn8nt" path="res://world/gimmick/raid/raid_wave.gd" id="nw"]
 [ext_resource type="Script" uid="uid://b0ax222xqtdu7" path="res://world/objects/moving_platform.gd" id="platform_movement"]
 [ext_resource type="Resource" path="res://world/gimmick/storm/profiles/raft_lightning.tres" id="raft_profile"]
-[ext_resource type="Texture2D" uid="uid://bhw6tgjqy1eqh" path="res://assets/sprites/objects/moving_platform.png" id="raft_texture"]
 [ext_resource type="Script" uid="uid://8qmlqprmf5fg" path="res://world/biomes/coral_valley/objects/random_props.gd" id="random_props"]
 [ext_resource type="Shader" uid="uid://corjgk1dfjdvh" path="res://world/biomes/coral_valley/ground/coral_sand_ground.gdshader" id="sand_shader"]
 [ext_resource type="Texture2D" uid="uid://d4d61qxu5nass" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_29_ground.png" id="sand_texture"]
@@ -36,6 +34,9 @@
 [ext_resource type="Texture2D" uid="uid://1hr607a1qli5" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_29_shore.png" id="shore_texture"]
 [ext_resource type="Script" uid="uid://c78nvnoj0c1u1" path="res://world/gimmick/storm/storm_director.gd" id="storm_director"]
 [ext_resource type="PackedScene" path="res://world/effects/weather/storm_weather.tscn" id="weather"]
+[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/wooden_deck.tscn" id="wooden_deck"]
+[ext_resource type="Script" path="res://world/objects/platform_walkways.gd" id="walkways"]
+[ext_resource type="Script" path="res://world/objects/dock_gate.gd" id="dock_gate"]
 
 [sub_resource type="Environment" id="Environment_8cauy"]
 resource_local_to_scene = true
@@ -175,9 +176,6 @@ shader_parameter/highlight_tint = Color(0.98, 0.97, 0.96, 1)
 shader_parameter/vignette_color = Color(0.01, 0.04, 0.06, 1)
 shader_parameter/vignette_strength = 0.4
 
-[sub_resource type="BoxShape3D" id="PlatformShape"]
-size = Vector3(4.1307616, 0.5, 2.918457)
-
 [sub_resource type="Resource" id="DockAmbush_0_0"]
 script = ExtResource("ns")
 scene = ExtResource("enemy_stormshell")
@@ -235,7 +233,7 @@ shader_parameter/corridor_darkness = 0.3
 
 [node name="room_29" unique_id=975130894 instance=ExtResource("1_base")]
 editor_description = "Storm Raft Run - a log raft ferries straight between the west bank and the east dock while lightning hunts the deck."
-boundary_openings = Array[Rect2]([Rect2(2.2, -23, 8.6, 46), Rect2(10.6, 8.8, 4.6, 14)])
+boundary_openings = Array[Rect2]([Rect2(2.15, -2.5812, 0.3, 3.1625), Rect2(10.55, -0.58125, 0.3, 3.1625), Rect2(10.8, 8.8, 4.4, 14)])
 open_exits = 11
 up_destination_scene = "res://world/biomes/coral_valley/map/room_21.tscn"
 right_destination_scene = "res://world/biomes/coral_valley/map/room_30.tscn"
@@ -401,19 +399,8 @@ script = ExtResource("platform_movement")
 move_speed = 1.5
 route_marker_paths = Array[NodePath]([NodePath("Route/DockWest"), NodePath("Route/DockEast")])
 
-[node name="Platform" type="AnimatableBody3D" parent="Raft" index="0" unique_id=1113579503 groups=["footstep_wood"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2229166, 0, 0)
-
-[node name="Sprite3D" type="Sprite3D" parent="Raft/Platform" index="0" unique_id=980061264]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.02, 0)
-pixel_size = 0.003980861
-shaded = true
-alpha_cut = 1
-texture = ExtResource("raft_texture")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Raft/Platform" index="1" unique_id=1294621054]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.046923637, 0, 0.09233403)
-shape = SubResource("PlatformShape")
+[node name="Platform" parent="Raft" instance=ExtResource("wooden_deck")]
+transform = Transform3D(0.9166667, 0, 0, 0, 0.9166667, 0, 0, 0, 0.9166667, 0, 0, 0)
 
 [node name="OnboardLever" parent="Raft/Platform" index="2" unique_id=1646335941 node_paths=PackedStringArray("target_platforms") instance=ExtResource("shore_lever")]
 editor_description = "Casts off: the raft crosses to the other dock."
@@ -425,10 +412,10 @@ route_step_count = 1
 [node name="Route" type="Node3D" parent="Raft" index="1" unique_id=1437461397]
 
 [node name="DockWest" type="Marker3D" parent="Raft/Route" index="0" unique_id=1311112626]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -1)
 
 [node name="DockEast" type="Marker3D" parent="Raft/Route" index="4" unique_id=395945761]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 1)
 
 [node name="WestCallLever" parent="." index="8" unique_id=2070554875 node_paths=PackedStringArray("target_platforms") instance=ExtResource("shore_lever")]
 editor_description = "Calls the raft back to the west dock (route marker 0). Ignored while it travels or is already here."
@@ -525,6 +512,22 @@ material_override = SubResource("RoomDarknessMaterial")
 cast_shadow = 0
 custom_aabb = AABB(-500, -500, -500, 1000, 1000, 1000)
 mesh = SubResource("RoomDarknessQuad")
+
+[node name="Walkways" type="Node3D" parent="." node_paths=PackedStringArray("platforms", "docks")]
+editor_description = "Rope rails on every deck and a gate on every dock; a pair opens only while a resting deck touches it."
+script = ExtResource("walkways")
+platforms = [NodePath("../Raft")]
+docks = [NodePath("DockWest"), NodePath("DockEast")]
+
+[node name="DockWest" type="StaticBody3D" parent="Walkways"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 0.21, -1)
+script = ExtResource("dock_gate")
+width_meters = 3.1625
+
+[node name="DockEast" type="StaticBody3D" parent="Walkways"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10.75, 0.21, 1)
+script = ExtResource("dock_gate")
+width_meters = 3.1625
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

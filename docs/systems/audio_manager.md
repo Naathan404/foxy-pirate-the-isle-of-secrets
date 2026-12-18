@@ -87,7 +87,7 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
   bài khám phá kế tiếp. Nhạc và khoảng lặng của boss luôn được ưu tiên.
 - Nhạc chợ đen `silas_black_market.ogg` phát lặp ngay khi vào phòng có group
   `silas_market_music` trên node gốc. Các phòng đang dùng là `room_07`,
-  `room_19`, `room_35` và `silas_tent` ở Hub. Nhạc tiếp tục khi nói chuyện
+  `room_19`, `room_35`, `room_36`, `room_37` và `silas_tent` ở Hub. Nhạc tiếp tục khi nói chuyện
   hoặc mở quầy. Trong phòng vẫn nghe sóng hoặc gió của vùng, còn tiếng hải âu
   và bộ đếm khoảng nghỉ giữa các bài Coral Valley tạm dừng. Khi rời phòng,
   game chuyển mượt về nhạc của nơi đến.

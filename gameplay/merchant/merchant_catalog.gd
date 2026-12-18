@@ -10,6 +10,8 @@ extends Resource
 @export_range(0, 100, 1) var random_buy_offer_count := 0
 ## Shared cap for active and passive Charms in a stock draw. Zero leaves them uncapped.
 @export_range(0, 100, 1) var max_random_charm_offers := 0
+## Gold for one sealed crate at this stall. Zero keeps the usual price.
+@export_range(0, 1000, 1) var crate_price := 0
 
 
 func get_offer(offer_id: StringName) -> MerchantOffer:
@@ -31,6 +33,7 @@ func with_tent_discount() -> MerchantCatalog:
 				offer.buy_quantity_prices[quantity]
 			)
 		priced.offers.append(entry)
+	priced.crate_price = crate_price
 	return priced
 
 

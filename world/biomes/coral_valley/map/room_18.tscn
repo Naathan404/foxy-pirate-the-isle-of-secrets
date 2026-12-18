@@ -57,6 +57,8 @@
 [ext_resource type="Script" path="res://world/gimmick/raid/raid_aftermath.gd" id="aftermath"]
 
 [ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
+[ext_resource type="Script" path="res://world/objects/platform_walkways.gd" id="walkways"]
+[ext_resource type="Script" path="res://world/objects/dock_gate.gd" id="dock_gate"]
 
 [sub_resource type="Environment" id="Environment_84lhg"]
 resource_local_to_scene = true
@@ -407,10 +409,9 @@ script = ExtResource("raid_spawn")
 scene = ExtResource("hermit_crab")
 offset_meters = Vector2(55, 5)
 
-
 [node name="room_18" unique_id=1821675712 instance=ExtResource("1_base")]
 editor_description = "Island Raid: two islands joined by one shuttle platform that idles at Center. Fight each island, then strike its lever to call the shuttle. Island center offset 54.96114925 units. Shared CameraBounds."
-boundary_openings = Array[Rect2]([Rect2(12.7, -2.3355203, 29.58615, 5.78)])
+boundary_openings = Array[Rect2]([Rect2(13.6, -1.1705, 0.3, 3.45), Rect2(41.086, -1.1705, 0.3, 3.45)])
 open_exits = 10
 left_destination_scene = "res://world/biomes/coral_valley/map/room_17.tscn"
 up_destination_scene = ""
@@ -559,10 +560,10 @@ prop_scenes = Array[PackedScene]([ExtResource("lm_seaweed_1"), ExtResource("lm_s
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.612848, -0.03991985, 0.5544797)
 
 [node name="Start" parent="MovingPlatform" index="1" unique_id=1065037156]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.92275, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.46285, 0, 0)
 
 [node name="End" parent="MovingPlatform" index="3" unique_id=1876683113]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.217806, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2233, 0, 0)
 
 [node name="BoulderGate" parent="." index="8" unique_id=2131116115 instance=ExtResource("boulder_gate")]
 editor_description = "Closes the west pier while the first island is fought. Rises on entry, sinks when cleared."
@@ -759,6 +760,22 @@ title = "TWIN ISLES"
 subtitle = "Danger · two islands, five waves"
 accent = Color(1, 0.42, 0.3, 1)
 quiet_after = NodePath("../IslandRaid/Lockdown")
+
+[node name="Walkways" type="Node3D" parent="." node_paths=PackedStringArray("platforms", "docks")]
+editor_description = "Rope rails on every deck and a gate on every dock; a pair opens only while a resting deck touches it."
+script = ExtResource("walkways")
+platforms = [NodePath("../MovingPlatform")]
+docks = [NodePath("DockWest"), NodePath("DockEast")]
+
+[node name="DockWest" type="StaticBody3D" parent="Walkways"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.7, 0.21, 0.5544797)
+script = ExtResource("dock_gate")
+width_meters = 3.45
+
+[node name="DockEast" type="StaticBody3D" parent="Walkways"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 41.28615, 0.21, 0.5544797)
+script = ExtResource("dock_gate")
+width_meters = 3.45
 
 [editable path="Exits/DownPath"]
 

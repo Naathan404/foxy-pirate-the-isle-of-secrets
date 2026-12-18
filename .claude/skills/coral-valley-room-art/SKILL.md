@@ -211,11 +211,11 @@ Nội dung theo loại phòng (chi tiết và số lượng lấy từ tài li�
 | Thủy triều có kịch bản (`01`, `02`) | `FlatTide`, `TideWaveDirector` + `TideSpawner`, bộ sinh ngẫu nhiên tắt | Vị trí vật cản, rong | Đợt quái, vùng triều |
 | Doi cát (`17`, `19`) | `FlatTide`, `TideSandbar`, mảnh `Sandbar` trong layout | Prop ngoài doi | Nhịp triều |
 | Chia mảnh có móc (`06`, `13`, `21`, `23`, `24`) | Cọc neo hai bờ (hoặc một bờ cho đường một chiều), `split_checks` | Prop ngoài đường móc | Bề rộng vực, vị trí cọc |
-| Câu đố bệ (`03`, `04`, `09`, `23`) | Bệ, cần gạt, `boundary_openings` | Prop trang trí | Điểm dừng, cần gạt |
+| Câu đố bệ (`03`, `04`, `09`, `23`, `26`) | Bệ, cần gạt, `boundary_openings`, `Walkways` và `DockGate` (luật cho bệ di chuyển trong tài liệu bố cục) | Prop trang trí | Điểm dừng, cần gạt |
 | Raid (`01`, `02`, `10`, `13`, `16`, `18`, `22`, `25`, `28`, `31`, `34`) | `RaidStage`, `RaidGroundSpawner`, `RaidLockdown`, cổng đá, biển đỏ (skill `raid-room`) | Prop không chắn cổng đá và vùng spawn | Đợt quái, rương |
 | Vùng thời tiết (`25`–`34`) | Một preset `RoomWeather`; `StormDirector`, cột thu lôi, bè hoặc song sắt theo [storm_hazards.md](../../../docs/systems/storm_hazards.md) | Prop ngoài vòng hazard và tuyến bè; vết `fulgurites` trong layout đặt đúng chỗ hazard đánh | Profile, nhịp đánh, route bè |
 | Phục kích không khóa (`12`, `21`) | `RaidStage` `locks_room = false` | Vùng kích hoạt | Đợt quái |
-| Phòng ẩn (`12`, `20`, `24`) | `hidden = true` trên bản đồ, lối tới không đi bộ được | Prop | Rương |
+| Phòng ẩn (`12`, `20`, `24`, `37`) | `hidden = true` trên bản đồ, lối tới không đi bộ được | Prop | Rương |
 | Boss (`08`) | Blubberbeard, `BossEncounter`, `VictoryCamp` | Prop ngoài vùng đánh boss | Quái khác |
 | Còn lại | Theo bảng phòng trong tài liệu bố cục | | |
 
@@ -315,6 +315,9 @@ tự sửa nội dung phòng trong tài liệu bố cục; đó là quyết đ�
 | File | Việc |
 | --- | --- |
 | `scripts/bake_ground.py` | Bake nền cát và distance field bờ biển từ layout JSON |
+| `scripts/market_details.py` | Lớp nền chợ đen cho `bake_ground.py`: `plank_floors`, `drag_marks`, `chalk` |
+| `scripts/make_warehouse_props.py` | Vẽ kệ hàng và tường thùng của kho lậu; tham số là ảnh PNG 256 px của `assets/ui/silas_shop/marks/crab.svg` |
+| `scripts/layouts/room_36.json`, `room_37.json` | Layout mẫu chợ đen: vệt kéo thùng; sàn ván và nét phấn |
 | `scripts/layouts/room_00.json` | Layout mẫu Bãi thường (một đường mòn nối hai cửa, hồ triều lớn, sao biển, vệt rong dạt); layout Bãi lửa trại có sân lửa là `room_05.json` |
 | `scripts/layouts/room_01.json` | Layout mẫu phòng nhỏ Rừng dừa, `dunes` (đường mòn chữ T ba cửa, lá cọ rụng và dừa) |
 | `scripts/layouts/room_06.json` | Layout mẫu phòng nhỏ Rạn san hô, `coral_rubble` |
@@ -326,6 +329,7 @@ tự sửa nội dung phòng trong tài liệu bố cục; đó là quyết đ�
 | `scripts/apply_sea_palette.py` | Bảng màu biển kỳ quan (`red_tide`, `violet_glow`) cho một phòng |
 | `scripts/make_grapple_post.py` | Vẽ ảnh cọc neo Tide Grapple |
 | `scripts/make_fence_post.py` | Vẽ cọc rào gỗ trôi (3 kiểu) và dây thừng cho `RoomEdgeFence`; chỗ buộc dây ở `TIE_RATIO`, phải khớp `LASHING_RATIO` trong `room_edge_fence.gd` |
+| `scripts/make_platform_decks.py` | Cắt mặt bệ đỏ (bỏ vòng sắt) và cầu gỗ xám cố định, khớp đúng va chạm |
 | `scripts/make_lever_sign.py` | Vẽ biển gỗ cho cần gạt đi theo vòng (`+3` theo chiều kim đồng hồ, `−2` ngược chiều) |
 | `scripts/split_collision.py` | Ghi va chạm từng mảnh đảo (sau `bake_ground.py`) vào scene phòng; hỗ trợ đảo thứ hai (`ground_node`, `body_x`) |
 | `scripts/layouts/room_24.json` | Layout mẫu phòng chia mảnh (`islands`, `split_checks`) |
