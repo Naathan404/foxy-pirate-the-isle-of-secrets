@@ -36,6 +36,10 @@ Mỗi khu có đúng ba phòng:
 
 Khung này đứng trên bốn vai trò ở mục 1. Vai trò Hỗ trợ và Ngắm cảnh nằm trong phòng thường.
 
+Khung chỉ áp cho 30 phòng thuộc 10 khu. **15 phòng ngoài khu giữ nguyên loại phòng như cũ** (người dùng chốt 19/12/2026): 00 Checkpoint, 04 Tài nguyên, 05 Boss, 08 và 09 Secret, 13 Gimmick, 21, 23, 26, 28 Raid, 29, 30, 32, 38, 43 Trung gian.
+
+Trong khu chỉ **phân bổ lại**: không thêm hay bớt nội dung, chỉ đổi phòng nào giữ vai nào và dời quái giữa các phòng cùng khu.
+
 Gán theo nội dung phòng đang có trong game (quái, trụ, Raid):
 
 | Khu | Đánh | Giải đố | Thường |
@@ -55,17 +59,17 @@ Gán theo nội dung phòng đang có trong game (quái, trụ, Raid):
 
 Thay đổi so với mục 2:
 - **11 ↔ 41 đổi thiết kế.** 41 có ba trụ Duy Trì và không có quái, nên làm phòng giải đố: Chuông Neo đặt trên cột buồm của xác xuồng. 11 có ba Nấm, nên làm phòng thường: cảnh bóng người kéo xuồng chuyển sang bãi mộ. Bậc đá ở 10 giờ nối với chuông ở 41.
-- **33 thành phòng đánh.** Bụi rào vẫn mọc lại sau 8 giây, nhưng không còn là mê cung lấy rương. Quái đứng ở chỗ bụi mọc lại bị giam 3 giây. Cần thêm quái (đề xuất 3 → 5).
+- **33 thành phòng đánh.** Bụi rào vẫn mọc lại sau 8 giây, nhưng không còn là mê cung lấy rương. Quái đứng ở chỗ bụi mọc lại bị giam 3 giây. Hai quái của 16 dời sang: 33 có 5, 16 còn 0.
 - **12 thành phòng giải đố, gimmick mới: Bè Nổi Theo Tời.** Ba tời bên bờ; quay một tời thì bè của nó nổi lên và bè bên cạnh chìm xuống. Tìm thế để ba bè cùng nổi thành lối qua dải bùn tới rương. Lưới Cá bỏ, vì phòng 12 không có quái để lưới.
-- **34 là phòng thường** nhưng đang có 5 quái. Đề xuất giảm còn 2.
+- **34 là phòng thường**: giữ 2 trong 5 quái, 3 con còn lại dời vào đợt Raid của 25.
 - **36 giữ hai trụ Duy Trì**, xếp vào giải đố; Bắn Bia Hội là thử thách phụ trong cùng phòng.
 - **37 thành phòng giải đố.** Bóng người vẫn không chữ, không mặt; mỗi lúc chỉ một bóng đứng cạnh trụ Dồn Lực cần đánh tiếp theo. Đánh đúng thứ tự mới nạp được trụ Đồng Bộ cạnh giếng.
 - **39 thành phòng đánh.** Cây chết vẫn đổ thành cầu tắt, nhưng giờ là công cụ đánh: cây đổ đè quái (10 máu). Cần thêm quái (đề xuất 3 → 5).
 - **44 là phòng thường** (2 Đom Đóm). Nước máu dâng giữ lại làm cảnh nguy hiểm nhẹ, độ khó hạ từ ★3 xuống ★1.
-- **42 thành phòng giải đố.** Chuỗi Nấm Bật dẫn tới rương là câu đố đường đi. Đang có 5 quái; đề xuất giảm còn 2.
-- **10 thành phòng đánh.** Giữ hai Dây Leo và một Dây Leo tinh anh canh rương. Bậc đá nổi (khi chuông 41 đã đánh) cho Foxy chỗ đứng cao để bắn.
+- **42 thành phòng giải đố.** Chuỗi Nấm Bật dẫn tới rương là câu đố đường đi. Giữ 2 trong 5 quái, 3 con còn lại dời vào đợt Raid của 27.
+- **10 thành phòng đánh.** Giữ hai Dây Leo và một Dây Leo tinh anh canh rương. Bậc đá nổi (khi chuông 41 đã đánh) cho Foxy chỗ đứng cao để bắn. Hai quái của 40 dời sang: 10 có 5, 40 chỉ còn câu đố.
 
-Đổi số quái ở 33, 34, 39, 42 là sửa nội dung layout: **chờ người dùng duyệt**.
+Tổng quái mỗi khu không đổi. Còn giữ quái ở phòng thường 31 (4 Nấm của nhiệm vụ), 07 (2) và 44 (2): đều là "ít quái". 36 giữ 2 quái vì chúng đứng che bia trong Bắn Bia Hội.
 
 ## 1. Danh mục gimmick mới, theo vai trò
 
