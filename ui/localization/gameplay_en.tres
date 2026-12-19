@@ -682,6 +682,8 @@ messages = {
 [&"", &"FLOODED SANCTUM"]: [&"FLOODED SANCTUM"],
 [&"", &"Turn the mirrors to guide the light to the statue"]: [&"Turn the mirrors to guide the light to the statue"],
 [&"", &"STILT VILLAGE LAGOON"]: [&"STILT VILLAGE LAGOON"],
+[&"", &"FESTIVAL STREET"]: [&"FESTIVAL STREET"],
+[&"", &"Light the lanterns and make both pillars glow at once"]: [&"Light the lanterns and make both pillars glow at once"],
 [&"", &"Turn the winches until all three rafts float"]: [&"Turn the winches until all three rafts float"],
 [&"", &"POTION_PROMOTED"]: [&"Backup potion moved to the main slot."],
 [&"", &"MAP_TOGGLE_PIN"]: [&"Pin / Unpin"],
