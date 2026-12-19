@@ -2,8 +2,9 @@ class_name MistyGhostOrder
 extends Node3D
 ## The faded quarter's silent hint (Misty room 37). A faceless figure of mist stands by the
 ## Burst pillar Foxy must charge next; the order is shuffled on every visit. Charging the
-## pillar it stands by moves it to the next one. Charging any other pillar drains them all
-## and the figure goes back to the first. When every pillar is charged the figure fades.
+## pillar it stands by moves it to the next one. Charging any other pillar drains only that
+## pillar: a slip costs a moment, never the pillars already done. When every pillar is
+## charged the figure fades.
 
 const FADE_SECONDS := 0.6
 const BOB_METERS := 0.08
@@ -52,11 +53,9 @@ func _on_charged(pillar: MistyBurstPillar) -> void:
 	if _step >= _order.size():
 		return
 	if pillar != _order[_step]:
-		for other: MistyBurstPillar in burst_pillars:
-			other.reset_charge()
-		_step = 0
-	else:
-		_step += 1
+		pillar.reset_charge()
+		return
+	_step += 1
 	if _step >= _order.size():
 		_hide_figure()
 	else:

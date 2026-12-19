@@ -4,15 +4,18 @@ extends MistyRhythmZone
 ## bursts it: a cloud covers the circle for `active_seconds`, and everyone who stands in it
 ## falls asleep once. Enemies stop for `sleep_seconds`; Foxy is too heavy-limbed to run or
 ## dash well for the same time. A burst sets off sacs within `chain_meters` a moment later.
-## The sac grows back after `rest_seconds`.
+## The sac grows back after `rest_seconds`. The first hit an enemy takes while asleep deals
+## `sleep_damage_multiplier` times the damage.
 
 const GROUP := &"misty_spore_sac"
+const ASLEEP_META := &"misty_spore_asleep"
 const HURT_BOX_HEIGHT_METERS := 2.4
 
 @export_range(0.1, 10.0, 0.1, "suffix:s") var sleep_seconds: float = 2.0
 @export_range(0.05, 1.0, 0.05) var player_drowsy_speed: float = 0.2
 @export_range(0.0, 10.0, 0.1, "suffix:m") var chain_meters: float = 4.0
 @export_range(0.0, 3.0, 0.05, "suffix:s") var chain_delay_seconds: float = 0.5
+@export_range(1.0, 5.0, 0.1) var sleep_damage_multiplier: float = 2.0
 
 ## Art of the empty sac while it grows back. Same frame as the full sac on `Visual`.
 @export var burst_texture: Texture2D
@@ -77,7 +80,34 @@ func _while_active(_delta: float) -> void:
 			player.apply_snare(sleep_seconds, player_drowsy_speed)
 			player.apply_dizzy(sleep_seconds)
 		elif body is EnemyBase:
-			(body as EnemyBase).apply_charm_stun(sleep_seconds)
+			_put_to_sleep(body as EnemyBase)
+
+
+## Stuns the enemy and multiplies the first hit it takes before it wakes.
+func _put_to_sleep(enemy: EnemyBase) -> void:
+	enemy.apply_charm_stun(sleep_seconds)
+	if enemy.has_meta(ASLEEP_META):
+		return
+	enemy.set_meta(ASLEEP_META, true)
+	enemy.damage_taken_multiplier *= sleep_damage_multiplier
+	enemy.damaged.connect(_on_sleeper_hit.bind(enemy), CONNECT_ONE_SHOT)
+	get_tree().create_timer(sleep_seconds).timeout.connect(_wake.bind(enemy))
+
+
+func _on_sleeper_hit(_applied_hp: float, enemy: EnemyBase) -> void:
+	_wake(enemy)
+
+
+func _wake(enemy: EnemyBase) -> void:
+	if not is_instance_valid(enemy) or not enemy.has_meta(ASLEEP_META):
+		return
+	enemy.remove_meta(ASLEEP_META)
+	enemy.damage_taken_multiplier /= sleep_damage_multiplier
+	var hit := Callable(self, &"_on_sleeper_hit")
+	for connection: Dictionary in enemy.damaged.get_connections():
+		var callable: Callable = connection.callable
+		if callable.get_object() == self and callable.get_method() == hit.get_method():
+			enemy.damaged.disconnect(callable)
 
 
 func _chain() -> void:

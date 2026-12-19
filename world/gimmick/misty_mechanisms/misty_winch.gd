@@ -1,8 +1,11 @@
 class_name MistyWinch
 extends Node3D
 ## A rope winch on the lagoon bank (Misty room 12). A hit from Foxy turns it: its raft in the
-## MistyRaftLine flips (floats or sinks) and so do the rafts on each side of it.
+## MistyRaftLine flips (floats or sinks) and so do the rafts on each side of it. Blows that
+## follow the last one within `HIT_PAUSE_SECONDS` (the rest of a combo) do not turn it again.
 
+## A dagger combo lands a blow about every 0.34 s: a longer pause marks a new, deliberate hit.
+const HIT_PAUSE_SECONDS := 0.45
 const BODY_RADIUS_METERS := 0.6
 const BODY_HEIGHT_METERS := 1.4
 const TURN_SECONDS := 0.3
@@ -11,6 +14,7 @@ const TURN_SECONDS := 0.3
 @export_range(0, 9) var raft_index: int = 0
 
 var _visual: Sprite3D
+var _last_blow_msec := -1000000
 
 
 func _ready() -> void:
@@ -20,6 +24,8 @@ func _ready() -> void:
 
 func receive_damage(damage: DamageContext) -> float:
 	if damage == null or damage.source_team != CombatTeams.PLAYER or line == null:
+		return 0.0
+	if not _is_fresh_blow():
 		return 0.0
 	var turned := line.turn(raft_index)
 	if _visual != null:
@@ -61,3 +67,11 @@ func _build() -> void:
 	hurt_shape.position.y = BODY_HEIGHT_METERS * 0.5
 	hurt_box.add_child(hurt_shape)
 	add_child(hurt_box)
+
+
+## True when this blow comes after a pause, not as the rest of a combo.
+func _is_fresh_blow() -> bool:
+	var now := Time.get_ticks_msec()
+	var fresh := now - _last_blow_msec >= int(HIT_PAUSE_SECONDS * 1000.0)
+	_last_blow_msec = now
+	return fresh
