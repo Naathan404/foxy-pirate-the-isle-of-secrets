@@ -58,6 +58,7 @@
 
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_root_wall.tscn" id="district_root_wall"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_root_wall_b.tscn" id="city_root_wall_b"]
+[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
 
 [node name="room_17" unique_id=373895041 instance=ExtResource("1_base")]
 editor_description = "17 — Cầu Gỗ Lạc Hướng | Quiz"
@@ -481,6 +482,14 @@ glow_color = Color(1.3, 1.9, 0.8, 1)
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 13, 0.294, 10)
 random_seed = 15838
 glow_color = Color(1.3, 1.9, 0.8, 1)
+
+[node name="Announcement" type="Node" parent="."]
+editor_description = "Puzzle goal card shown on arrival until solved (EN key; VI in gameplay_vi.tres)."
+script = ExtResource("announcement")
+title = "RISING ROOTS"
+subtitle = "Make all four pillars glow at the same time"
+accent = Color(0.62, 0.92, 0.62, 1)
+quiet_flag = &"misty_room_17_reward_earned"
 
 [node name="MistyRoomLook" type="Node" parent="."]
 editor_description = "Generated look of this environment type: environment, sun, swamp water, grade, leaves."
