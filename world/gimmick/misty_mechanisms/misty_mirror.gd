@@ -1,12 +1,15 @@
 class_name MistyMirror
 extends Node3D
-## A mirror on a stone pedestal (Misty room 40). Each hit from Foxy turns it 45°. The mirror
-## line lies at `step` × 45° in the ground plane (0 = along +X, 90 = along +Z); a beam that
-## meets it reflects off that line, or passes straight on when it runs along the line.
+## A mirror on a stone pedestal (Misty room 40). Each hit from Foxy turns it 45°; blows that
+## follow the last one within `HIT_PAUSE_SECONDS` (the rest of a combo) do not turn it again.
+## The mirror line lies at `step` × 45° in the ground plane (0 = along +X, 90 = along +Z); a
+## beam that meets it reflects off that line, or passes straight on when it runs along it.
 
 signal turned
 
 const STEPS := 8
+## A dagger combo lands a blow about every 0.34 s: a longer pause marks a new, deliberate hit.
+const HIT_PAUSE_SECONDS := 0.45
 const BODY_RADIUS_METERS := 0.5
 const BODY_HEIGHT_METERS := 1.8
 const TURN_SECONDS := 0.15
@@ -16,6 +19,7 @@ const TURN_SECONDS := 0.15
 @export var step_textures: Array[Texture2D] = []
 
 var _visual: Sprite3D
+var _last_blow_msec := -1000000
 
 
 func _ready() -> void:
@@ -39,6 +43,8 @@ func reflect(direction: Vector3) -> Vector3:
 
 func receive_damage(damage: DamageContext) -> float:
 	if damage == null or damage.source_team != CombatTeams.PLAYER:
+		return 0.0
+	if not _is_fresh_blow():
 		return 0.0
 	step = (step + 1) % STEPS
 	_show_step()
@@ -81,3 +87,11 @@ func _build() -> void:
 	hurt_shape.position.y = BODY_HEIGHT_METERS * 0.5
 	hurt_box.add_child(hurt_shape)
 	add_child(hurt_box)
+
+
+## True when this blow comes after a pause, not as the rest of a combo.
+func _is_fresh_blow() -> bool:
+	var now := Time.get_ticks_msec()
+	var fresh := now - _last_blow_msec >= int(HIT_PAUSE_SECONDS * 1000.0)
+	_last_blow_msec = now
+	return fresh

@@ -1,6 +1,7 @@
 ## Plays the fountain birds of Misty room 16 in the real scene: walks Foxy up to the fountain,
-## answers the first tune wrong (the next must be one note longer), then answers it right
-## (both Sustain pillars must stay lit). Prints `BIRDS ...` and `BIRDS RESULT ok|fail`.
+## answers the first tune wrong (the same tune must play again), then answers it right with
+## a three-blow combo on every bird (both Sustain pillars must stay lit).
+## Prints `BIRDS ...` and `BIRDS RESULT ok|fail`.
 ##
 ## godot --path . --script <this> -- res://world/biomes/misty_swamp/map/room_16.tscn
 extends SceneTree
@@ -11,6 +12,7 @@ const SETTLE_FRAMES := 60
 const LISTENING := 2
 const DONE := 3
 const WAIT_LIMIT_SECONDS := 15.0
+const COMBO_BLOWS := 3
 
 var _failures := 0
 
@@ -24,16 +26,17 @@ func _initialize() -> void:
 	player.global_position = chorus.global_position + Vector3(0.0, 0.0, 3.5)
 	await _wait_for(chorus, LISTENING)
 	var tune: Array = chorus.get("tune")
-	var first_length := tune.size()
+	var first_tune := tune.duplicate()
 	var birds: Array = chorus.get("birds")
 	var wrong := (int(tune[0]) + 1) % birds.size()
 	birds[wrong].call("receive_damage", _blow())
 	await _wait_for(chorus, LISTENING)
 	tune = chorus.get("tune")
-	print("BIRDS first tune %d notes, after a wrong bird %d notes" % [first_length, tune.size()])
-	_expect(tune.size() == first_length + 1, "a wrong bird did not lengthen the tune")
+	print("BIRDS first tune %s, after a wrong bird %s" % [first_tune, tune])
+	_expect(tune == first_tune, "a wrong bird changed the tune")
 	for note: int in tune:
-		birds[note].call("receive_damage", _blow())
+		for _blow_index in COMBO_BLOWS:
+			birds[note].call("receive_damage", _blow())
 	await process_frame
 	var pillars: Array = chorus.get("sustain_pillars")
 	var held := pillars.all(func(p: Node) -> bool: return p.call("is_lit"))

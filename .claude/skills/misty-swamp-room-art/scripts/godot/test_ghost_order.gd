@@ -1,5 +1,6 @@
 ## Plays the mist figure of Misty room 37 in the real scene: charges a pillar out of turn
-## (all must drain), then follows the figure (the sync pillar must complete).
+## (only that one must drain, the first stays charged and the figure stays put), then follows
+## the figure (the sync pillar must complete).
 ## Prints `GHOST ...` and `GHOST RESULT ok|fail`.
 ##
 ## godot --path . --script <this> -- res://world/biomes/misty_swamp/map/room_37.tscn
@@ -27,10 +28,15 @@ func _initialize() -> void:
 	for pillar: Node in pillars:
 		if pillar != first and pillar != second:
 			_charge(pillar)
-	var drained: bool = pillars.all(func(p: Node) -> bool: return not p.call("is_charged"))
-	print("GHOST figure moved on %s, wrong pillar drained all %s" % [moved, drained])
-	_expect(moved and drained, "out-of-turn charge did not drain")
-	for _step in pillars.size():
+	var kept: bool = first.call("is_charged") and order.call("next_pillar") == second
+	var drained: bool = pillars.all(
+		func(p: Node) -> bool: return p == first or not p.call("is_charged")
+	)
+	print("GHOST figure moved on %s, wrong pillar drained %s, progress kept %s" % [
+		moved, drained, kept
+	])
+	_expect(moved and drained and kept, "out-of-turn charge was not handled gently")
+	for _step in pillars.size() - 1:
 		var next: Node3D = order.call("next_pillar")
 		var near := (order as Node3D).global_position.distance_to(next.global_position) < 2.0
 		_expect(near, "figure is not by the next pillar")

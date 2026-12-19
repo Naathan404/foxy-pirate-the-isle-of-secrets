@@ -4,8 +4,9 @@ extends Node3D
 ## birds around it: its jet wets one bird after another (`start_length` of them, in random
 ## order). Foxy then hits the birds in the same order. Right to the end: the fountain flows
 ## again and every pillar in `sustain_pillars` stays lit for good, which raises the room's
-## bridges through its sync pillar. A wrong bird: all birds flash, the next tune is one note
-## longer (up to `max_length`) and plays again. Hitting the fountain replays the tune.
+## bridges through its sync pillar. A wrong bird: all birds flash and the same tune plays
+## again, so a slip costs a moment, not progress. Extra blows of a combo on the bird just
+## answered are ignored. Hitting the fountain replays the tune.
 
 enum State { WAITING, PLAYING, LISTENING, DONE }
 
@@ -18,7 +19,6 @@ const BODY_HEIGHT_METERS := 1.4
 @export var sustain_pillars: Array[MistySustainPillar] = []
 @export var done_flag: StringName
 @export_range(2, 8) var start_length: int = 4
-@export_range(2, 10) var max_length: int = 6
 @export_range(0.2, 2.0, 0.05, "suffix:s") var note_seconds: float = 0.6
 @export_range(0.0, 1.0, 0.05, "suffix:s") var gap_seconds: float = 0.3
 @export_range(1.0, 20.0, 0.5, "suffix:m") var wake_meters: float = 7.0
@@ -89,6 +89,8 @@ func _play() -> void:
 func _on_bird_struck(index: int) -> void:
 	if state != State.LISTENING:
 		return
+	if _heard > 0 and index == tune[_heard - 1]:
+		return
 	if index != tune[_heard]:
 		_fail()
 		return
@@ -104,9 +106,8 @@ func _fail() -> void:
 	for index in birds.size():
 		all.append(index)
 	_flash(all)
-	_length = mini(_length + 1, max_length)
 	await get_tree().create_timer(REPLAY_DELAY_SECONDS).timeout
-	play_new_tune()
+	_play()
 
 
 func _finish() -> void:
