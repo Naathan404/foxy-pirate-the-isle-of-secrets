@@ -664,6 +664,8 @@ messages = {
 [&"", &"Croak\'s Hut"]: [&"Croak\'s Hut"],
 [&"", &"Repair the hut to pay 10% less gold for Croak\'s brews."]: [&"Repair the hut to pay 10% less gold for Croak\'s brews."],
 [&"", &"Crawl in"]: [&"Crawl in"],
+[&"", &"Sit down"]: [&"Sit down"],
+[&"", &"Rested: %d%% faster for %d seconds"]: [&"Rested: %d%% faster for %d seconds"],
 [&"", &"POTION_PROMOTED"]: [&"Backup potion moved to the main slot."],
 [&"", &"MAP_TOGGLE_PIN"]: [&"Pin / Unpin"],
 [&"", &"The Captain\'s Wrath"]: [&"The Captain\'s Wrath"],

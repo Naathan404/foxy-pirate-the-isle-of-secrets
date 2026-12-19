@@ -664,6 +664,8 @@ messages = {
 [&"", &"Croak\'s Hut"]: [&"Lều của bà Croak"],
 [&"", &"Repair the hut to pay 10% less gold for Croak\'s brews."]: [&"Sửa lều để giảm 10% tiền vàng khi nhờ bà Croak nấu thuốc."],
 [&"", &"Crawl in"]: [&"Chui vào"],
+[&"", &"Sit down"]: [&"Ngồi nghỉ"],
+[&"", &"Rested: %d%% faster for %d seconds"]: [&"Đã nghỉ chân: chạy nhanh hơn %d%% trong %d giây"],
 [&"", &"POTION_PROMOTED"]: [&"Đã chuyển bình phụ lên ô chính."],
 [&"", &"MAP_TOGGLE_PIN"]: [&"Ghim / Bỏ ghim"],
 [&"", &"The Captain\'s Wrath"]: [&"Thuyền Trưởng Nổi Giận"],

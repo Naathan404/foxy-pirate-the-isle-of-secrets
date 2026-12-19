@@ -1285,6 +1285,33 @@
           }
         }
       ]
+    },
+    "01": {
+      "note": "Rest benches (misty_new_gimmicks.md): sit to see the whole park; sitting 3 s once per visit makes Foxy 10% faster for 60 s",
+      "pieces": [
+        {
+          "name": "BenchCamp",
+          "kind": "rest_bench",
+          "at": [
+            3,
+            -2
+          ],
+          "set": {
+            "view_point": "Vector3(0, 0.3, 3)"
+          }
+        },
+        {
+          "name": "BenchGarden",
+          "kind": "rest_bench",
+          "at": [
+            -8,
+            6
+          ],
+          "set": {
+            "view_point": "Vector3(0, 0.3, 3)"
+          }
+        }
+      ]
     }
   }
 }
