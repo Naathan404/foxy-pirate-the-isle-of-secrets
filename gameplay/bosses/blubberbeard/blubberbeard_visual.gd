@@ -183,8 +183,14 @@ var view: View = View.FRONT
 var mirrored: bool = false
 var moving: bool = false:
 	set(value):
-		if moving == value:
-			return
+		if value:
+			# Physics owns recovery's end. A walk cannot retain a planted-foot pose.
+			if _dying or _is_shifting():
+				moving = false
+				return
+			_hit_clip_left = 0.0
+			_burst_left = 0.0
+			pose = Pose.IDLE
 		moving = value
 		if pose == Pose.IDLE and not _is_shifting() and not _dying:
 			_set_clip(_rest_clip())

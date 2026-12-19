@@ -80,18 +80,21 @@ func _run() -> void:
 		)
 	_check(boss._hits_since_counter == 2, "Counter hit count was not tracked")
 
-	# 2. Threshold hit triggers shock recoil followed by Spiky Burst counter AoE & spikes.
+	# 2. Hits arm the counter; only the scheduled inflation turn may release it.
 	_check(
 		is_equal_approx(boss.receive_damage(damage), 0.2), "Counter threshold hit must deal damage"
 	)
+	_check(boss.state == BlubberbeardBoss.State.WAIT, "Threshold hit interrupted the wait")
+	boss.forced_skill_index = 2
+	boss._choose_skill()
 	_check(
 		boss.state == BlubberbeardBoss.State.COUNTER_SHOCK,
-		"Threshold hit did not trigger COUNTER_SHOCK state"
+		"Scheduled inflation did not release the armed counter"
 	)
 	_check(boss._hits_since_counter == 0, "Counter did not reset hit count")
 
 	var entered_spiky_hold := false
-	for _tick in 140:
+	for _tick in 180:
 		await physics_frame
 		if boss.state == BlubberbeardBoss.State.SPIKY_HOLD:
 			entered_spiky_hold = true
@@ -135,12 +138,19 @@ func _run() -> void:
 		"Super armor failed: hit during WINDUP interrupted boss attack"
 	)
 
-	# Entering RECOVERY exposes vulnerable window again: next hit fires counter!
+	# Recovery stays open even with a charged counter; it waits for the inflation turn.
 	boss._enter_recovery()
+	var recovery_time := boss.timer
 	boss.receive_damage(damage)
 	_check(
+		boss.state == BlubberbeardBoss.State.RECOVERY and boss.timer == recovery_time,
+		"A hit shortened recovery or started an unscheduled counter"
+	)
+	boss.forced_skill_index = 2
+	boss._choose_skill()
+	_check(
 		boss.state == BlubberbeardBoss.State.COUNTER_SHOCK,
-		"Spiky Counter did not fire when hit in vulnerable RECOVERY after super armor"
+		"Charged counter was lost before the next scheduled inflation"
 	)
 
 	boss.sound.stop()

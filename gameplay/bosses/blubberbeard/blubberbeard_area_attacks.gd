@@ -1,11 +1,7 @@
 class_name BlubberbeardAreaAttacks
 extends Node
-## The movable sphere hitbox behind the boss's area attacks: one-shot bursts and the lingering
-## spiky body.
+## The movable sphere hitbox behind the boss's one-shot area attacks.
 
-const THORN_DAMAGE_RATIO := 0.65
-const THORN_KNOCKBACK := 1.6
-const SLAM_TRIGGER_CHANCE := 0.22
 const SLAM_WARNING_LIFT_METERS := 0.05
 
 var _boss: BossBase
@@ -46,22 +42,6 @@ func burst(
 	_hitbox.end_attack()
 
 
-## The Anchor Slam is a close-range answer outside the phase's skill list.
-func wants_slam() -> bool:
-	var boss := _boss as BlubberbeardBoss
-	if not boss.anchor_slam_enabled or boss._anchor_slam_cooldown_left > 0.0:
-		return false
-	# His anchor is in the sand.
-	if boss.patterns.is_wheel_active():
-		return false
-	if not is_instance_valid(boss.target):
-		return false
-	if boss._is_position_near_boundary(boss.target.global_position, boss.ai_boundary_margin):
-		return false
-	var close := boss._flat_distance_to_target() <= boss.anchor_slam_trigger_range
-	return close and randf() < SLAM_TRIGGER_CHANCE
-
-
 func begin_slam() -> void:
 	var boss := _boss as BlubberbeardBoss
 	boss._anchor_slam_active = true
@@ -90,7 +70,6 @@ func update_slam_windup() -> void:
 	if boss.timer > 0.0:
 		return
 	boss.feedback.hide_slam_warning()
-	boss._anchor_slam_cooldown_left = boss.anchor_slam_cooldown
 	var damage := (
 		boss.anchor_slam_enraged_damage if boss.phase_index > 0 else boss.anchor_slam_damage
 	)
@@ -112,23 +91,6 @@ func _slam_windup_seconds() -> float:
 func _slam_radius() -> float:
 	var boss := _boss as BlubberbeardBoss
 	return boss.anchor_slam_radius * boss._current_damage_size_scale() * boss._reach_scale()
-
-
-## The spiked body hurts on every new contact until `stop()`.
-func begin_thorns(burst_damage: float, radius: float) -> void:
-	if not is_instance_valid(_hitbox):
-		return
-	_hitbox.global_position = _boss.global_position
-	_shape.radius = radius
-	_hitbox.begin_attack_with_context(
-		_context(
-			_boss.global_position,
-			burst_damage * THORN_DAMAGE_RATIO,
-			&"boss_spiky_burst",
-			THORN_KNOCKBACK
-		),
-		HitBox.RehitPolicy.ONCE_PER_CONTACT
-	)
 
 
 func stop() -> void:
