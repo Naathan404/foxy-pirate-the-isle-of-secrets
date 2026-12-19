@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_regrow_hedge.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/city/misty_city_topiary.png" id="2_art"]
+
+[node name="MistyRegrowHedge" type="Node3D"]
+editor_description = "Park hedge (Misty room 33): blocks a 2.4 m gap; Foxy cuts it in 2 hits; it grows back after 8 s (1 s warning), holding enemies caught inside for 3 s and pushing Foxy out. Placeholder art: topiary."
+script = ExtResource("1_script")
+
+[node name="Visual" type="Sprite3D" parent="."]
+offset = Vector2(0, 112)
+pixel_size = 0.0107
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture = ExtResource("2_art")

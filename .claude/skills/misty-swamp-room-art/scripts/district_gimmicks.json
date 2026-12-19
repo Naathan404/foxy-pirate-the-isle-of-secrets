@@ -621,6 +621,47 @@
         }
       ]
     },
+    "33": {
+      "note": "Regrowing hedges (misty_new_gimmicks.md): cut a hedge in two hits, fight through the gap, and lure enemies into it before it grows back 8 s later to hold them 3 s",
+      "pieces": [
+        {
+          "name": "HedgeNorth",
+          "kind": "regrow_hedge",
+          "at": [
+            -3,
+            -7
+          ],
+          "yaw": 0
+        },
+        {
+          "name": "HedgeSouth",
+          "kind": "regrow_hedge",
+          "at": [
+            4.5,
+            9.5
+          ],
+          "yaw": 0
+        },
+        {
+          "name": "HedgeWest",
+          "kind": "regrow_hedge",
+          "at": [
+            -10.5,
+            -1.5
+          ],
+          "yaw": 90
+        },
+        {
+          "name": "HedgeEast",
+          "kind": "regrow_hedge",
+          "at": [
+            11,
+            2.5
+          ],
+          "yaw": 90
+        }
+      ]
+    },
     "36": {
       "note": "Festival street lanterns in the fog",
       "pieces": [
@@ -675,43 +716,23 @@
       ]
     },
     "39": {
-      "note": "Gale Bulbs along the forest road: chain them to dash through the giant trees",
+      "note": "Felling trees (misty_new_gimmicks.md): five hits fell a dead giant; it falls east or west away from the last blow and crushes everyone in its lane, then lies as cover. Replaces the v1 Gale Bulb chain",
       "pieces": [
         {
-          "name": "EastGale",
-          "kind": "gale_bulb",
+          "name": "DeadTreeNorth",
+          "kind": "falling_tree",
           "at": [
-            12,
-            -2.5
-          ],
-          "set": {
-            "speed_boost_duration_seconds": 6,
-            "respawn_seconds": 12
-          }
+            -2,
+            -6.5
+          ]
         },
         {
-          "name": "MiddleGale",
-          "kind": "gale_bulb",
+          "name": "DeadTreeSouth",
+          "kind": "falling_tree",
           "at": [
-            -1,
-            2.5
-          ],
-          "set": {
-            "speed_boost_duration_seconds": 6,
-            "respawn_seconds": 12
-          }
-        },
-        {
-          "name": "WestGale",
-          "kind": "gale_bulb",
-          "at": [
-            -12,
-            -2.5
-          ],
-          "set": {
-            "speed_boost_duration_seconds": 6,
-            "respawn_seconds": 12
-          }
+            0,
+            5
+          ]
         }
       ]
     },

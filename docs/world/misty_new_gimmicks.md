@@ -308,6 +308,9 @@ Làm trước các cơ chế dùng lại được nhiều lần và đổi cảm
   - 20 Vại Màu: quái mờ dần khi cách Foxy hơn 4 m (gần như mất hẳn từ 8 m). Bốn vại ở bốn góc, mỗi vại một màu. Đánh vại thì quái trong vòng 4 m bị nhuộm 12 giây: hiện rõ, nhận thêm 20% sát thương. Foxy bị nhuộm thì mọi quái trong 14 m lao vào Foxy. Vại đầy lại sau 10 giây. Đã bỏ sương bản 1. Thêm `damage_taken_multiplier` vào `EnemyBase` (mặc định 1).
   - 19 Bù Nhìn Mồi: 3 bù nhìn cạnh các bãi bùn. Chỉ đòn của Foxy làm bù nhìn quay (6 giây). Quái trong 10 m bỏ Foxy để đánh bù nhìn. Tay bù nhìn quật mọi thứ trong 1,8 m mỗi giây: quái 2 máu, Foxy 1. Gãy sau 2 lần quay.
 - 42 Nấm Bật (giải đố): hồ khoét ở góc đông nam có hai đảo; rương thưởng (hiện khi hạ 2 quái còn lại) nằm trên đảo xa. Nấm bờ → đảo giữa → đảo rương, nấm thứ ba đưa Foxy về. Bay 0,8–1,1 giây, không bị đòn. Kiểm bằng `test_bounce_mushrooms.gd`.
+- Phòng đánh (19/12/2026). Kiểm bằng `test_fight_gimmicks.gd`:
+  - 33 Bụi Rào Mọc Lại: 4 bụi rào chắn các khe giữa sân. Foxy chém 2 đòn thì bụi đổ, mọc lại sau 8 giây (báo trước 1 giây). Quái đứng trong bụi lúc mọc lại bị giữ chặt 3 giây; Foxy bị đẩy ra ngoài, không mất máu. Quái không chém được bụi.
+  - 39 Cây Chết Đổ: 2 cây chết giữa rừng. Foxy đánh 5 đòn thì cây đổ về phía đông hoặc tây, ngược hướng đòn cuối. Đường đổ dài 7 m, sáng lên 0,6 giây rồi đè trúng mọi thứ trong đó (quái 10 máu, Foxy 2). Thân cây nằm lại làm tường thấp. Đã bỏ chuỗi Bông Bật Gió bản 1.
 - Quái ra khỏi vùng đất: `check_enemy_reach.gd` cho quái hoạt động trong từng phòng và đo chỗ Foxy không với tới. Lần chạy đầu: 4 phòng lỗi (32, 36, 38, 39), đều do quái đặt sẵn hoặc đáp xuống hồ khoét. Đã dời quái. Thêm node `EnemyLandGuard` vào 4 base scene Misty: quái đứng dưới đất mà ở ngoài vùng đất quá 0,6 giây thì bị đưa về bờ gần nhất. Quái đang bay không bị đụng tới.
 
 1. **Vật đánh trượt / đánh bay** (Quan Tài Trồi 24, Pháo Hoa Xịt 22, Đá Bịt Mạch 18): chung một script "đánh thì vật trượt theo hướng đòn".
