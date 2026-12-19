@@ -123,25 +123,16 @@ player = NodePath("../../Foxy")
 
 [node name="RoomEnemies" type="Node3D" parent="."]
 
-[node name="Firefly1" parent="RoomEnemies" instance=ExtResource("transition_firefly")]
-position = Vector3(-11, 0.2941122, -7)
-
 [node name="Firefly2" parent="RoomEnemies" instance=ExtResource("transition_firefly")]
 position = Vector3(5, 0.2941122, -6)
-
-[node name="Vine3" parent="RoomEnemies" instance=ExtResource("transition_venom_vine")]
-position = Vector3(-10, 0.2941122, -2.75)
 
 [node name="Vine4" parent="RoomEnemies" instance=ExtResource("transition_venom_vine")]
 position = Vector3(4, 0.2941122, -2.5)
 
-[node name="Vine5" parent="RoomEnemies" instance=ExtResource("transition_venom_vine")]
-position = Vector3(4, 0.2941122, 4.5)
-
 [node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("enemies")]
 position = Vector3(-4, 0.2941122, -8.75)
 script = ExtResource("room_reward")
-enemies = [NodePath("../RoomEnemies/Firefly1"), NodePath("../RoomEnemies/Firefly2"), NodePath("../RoomEnemies/Vine3"), NodePath("../RoomEnemies/Vine4"), NodePath("../RoomEnemies/Vine5")]
+enemies = [NodePath("../RoomEnemies/Firefly2"), NodePath("../RoomEnemies/Vine4")]
 completion_flag = &"misty_room_34_reward_earned"
 
 [node name="Harvestables" type="Node3D" parent="."]

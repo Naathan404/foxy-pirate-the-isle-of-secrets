@@ -56,6 +56,8 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_column_short.tscn" id="city_column_short"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_stele.tscn" id="city_stele"]
 
+[ext_resource type="PackedScene" path="res://gameplay/enemies/mushroom/elite_mushroom.tscn" id="elite_mushroom"]
+
 [node name="room_10" instance=ExtResource("1_base")]
 editor_description = "10 — Kho Báu Đầm Sâu | Secret"
 open_exits = 8
@@ -80,10 +82,16 @@ position = Vector3(5, 0.2522, 5)
 [node name="EliteVenomVine1" parent="RoomEnemies" instance=ExtResource("elite_venom_vine")]
 position = Vector3(9, 0.2522, 1)
 
+[node name="EliteMushroom1" parent="RoomEnemies" instance=ExtResource("elite_mushroom")]
+position = Vector3(10.5, 0.2522, 9)
+
+[node name="VenomVine3" parent="RoomEnemies" instance=ExtResource("venom_vine")]
+position = Vector3(10.5, 0.2522, 5)
+
 [node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("enemies")]
 position = Vector3(6, 0.2522, 0)
 script = ExtResource("room_reward")
-enemies = [NodePath("../RoomEnemies/VenomVine1"), NodePath("../RoomEnemies/VenomVine2"), NodePath("../RoomEnemies/EliteVenomVine1")]
+enemies = [NodePath("../RoomEnemies/VenomVine1"), NodePath("../RoomEnemies/VenomVine2"), NodePath("../RoomEnemies/EliteVenomVine1"), NodePath("../RoomEnemies/EliteMushroom1"), NodePath("../RoomEnemies/VenomVine3")]
 completion_flag = &"misty_room_10_reward_earned"
 chest_gold_range = Vector2i(20, 30)
 

@@ -119,22 +119,13 @@ outside_screen_veil_scale = 0.3
 [node name="Vine1" parent="RoomEnemies" instance=ExtResource("transition_venom_vine")]
 position = Vector3(-5, 0.2941122, -2.75)
 
-[node name="Vine2" parent="RoomEnemies" instance=ExtResource("transition_venom_vine")]
-position = Vector3(7.75, 0.2941122, -5.5)
-
-[node name="Vine3" parent="RoomEnemies" instance=ExtResource("transition_venom_vine")]
-position = Vector3(0, 0.2941122, 2.75)
-
 [node name="Mushroom4" parent="RoomEnemies" instance=ExtResource("transition_mushroom")]
 position = Vector3(-7.5, 0.2941122, -5.5)
-
-[node name="Mushroom5" parent="RoomEnemies" instance=ExtResource("transition_mushroom")]
-position = Vector3(9, 0.2941122, -1)
 
 [node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("enemies")]
 position = Vector3(-2.25, 0.2941122, 1.75)
 script = ExtResource("room_reward")
-enemies = [NodePath("../RoomEnemies/Vine1"), NodePath("../RoomEnemies/Vine2"), NodePath("../RoomEnemies/Vine3"), NodePath("../RoomEnemies/Mushroom4"), NodePath("../RoomEnemies/Mushroom5")]
+enemies = [NodePath("../RoomEnemies/Vine1"), NodePath("../RoomEnemies/Mushroom4")]
 completion_flag = &"misty_room_42_reward_earned"
 
 [node name="Harvestables" type="Node3D" parent="."]

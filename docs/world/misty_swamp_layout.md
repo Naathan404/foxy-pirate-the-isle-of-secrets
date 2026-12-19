@@ -209,7 +209,7 @@ Raid 28 nằm trên tuyến cuối; phòng 03 là điểm nghỉ và lưu trư�
 | 31 | Ngã Rẽ Cây Mục | Trung gian | (7, 1) | Đông: 19; Tây: 15; Bắc: 21 | Trời quang. Hạ 3 Nấm thường và 1 Nấm tinh anh để nhận rương. | 05 |
 | 32 | Đường Ven Đầm | Trung gian | (7, 3) | Tây: 01; Nam: 41 | Sương nhẹ trên lối nối từ checkpoint 01 đến 41. | 09 |
 | 33 | Ngã Ba Bùn Nâu | Trung gian | (5, 3) | Đông: 01; Nam: 34; Bắc: 04; Tây: 16 | Bốn bãi bùn nhỏ xen giữa các lối rẽ. | 12 |
-| 34 | Bờ Đầm Phía Nam | Trung gian | (5, 4) | Bắc: 33; Tây: 12; Đông: 25; Nam: 06 | Bùn lầy. Hạ 2 Đom Đóm và 3 Dây Leo để nhận rương. | 13 |
+| 34 | Bờ Đầm Phía Nam | Trung gian | (5, 4) | Bắc: 33; Tây: 12; Đông: 25; Nam: 06 | Bùn lầy. Hạ 1 Đom Đóm và 1 Dây Leo để nhận rương (phòng thường của khu; 3 quái kia dời vào Raid 25, 19/12/2026). | 13 |
 | 35 | Ngã Ba Đom Đóm | Trung gian | (4, 2) | Nam: 16; Bắc: 07; Tây: 36 | Hội tuyến Quiz 16 và tuyến tài nguyên qua Raid 26, NPC 07; tiếp tục sang khu tây. Đã đổi cửa đông thành cửa bắc. | 16 |
 | 36 | Ngã Rẽ Sương Đặc | Trung gian | (3, 2) | Đông: 35; Bắc: 20; Nam: 22 | Chọn lên phía bắc để đi sâu hoặc xuống Raid 22 ngõ cụt. | 17 |
 | 37 | Ngã Ba Cổ Thụ | Trung gian | (2, 1) | Đông: 20; Nam: 13; Bắc: 23 | Nhánh bắc tới Raid 23; nhánh nam tiếp tục tuyến ngoằn nghèo tới boss. | 19 |
@@ -217,7 +217,7 @@ Raid 28 nằm trên tuyến cuối; phòng 03 là điểm nghỉ và lưu trư�
 | 39 | Bờ Tây Sương Mù | Trung gian | (0, 3) | Đông: 02; Tây: 28; Nam: 14 | Từ checkpoint 02 đi tây qua Raid 28; tuyến mới ngoặt xuống 44 rồi về Gimmick 14. Đã đổi cửa nam thành cửa tây. | 27 |
 | 40 | Ngã Ba Vũng Tĩnh | Trung gian | (1, 5) | Bắc: 18; Tây: 03; Đông: 10 | Rẽ tây tiến boss hoặc rẽ đông khám phá kho báu 10. | 30 |
 | 41 | Lối Bờ Lau | Trung gian | (7, 4) | Đông: 24; Bắc: 32; Tây: 25 | Bắn cung vào ba Trụ Duy Trì. Mỗi trụ sáng 1,5 giây. Khi cả ba cùng sáng, trụ khóa trạng thái và rương xuất hiện. | 36 |
-| 42 | Bờ Nước Lặng | Trung gian | (6, 5) | Bắc: 25; Tây: 06 | Sương nhẹ. Hạ 3 Dây Leo và 2 Nấm thường để nhận rương. | 38 |
+| 42 | Bờ Nước Lặng | Trung gian | (6, 5) | Bắc: 25; Tây: 06 | Sương nhẹ. Hạ 1 Dây Leo và 1 Nấm thường để nhận rương (3 quái kia dời vào Raid 27, 19/12/2026). | 38 |
 | 43 | Bờ Rêu Vòng | Trung gian | (4, 6) | Đông: 27; Bắc: 38 | Phòng trung gian đổi vị trí với NPC 07; nối Raid 27 về 38, giãn nhịp trong vòng phía nam. | 40 |
 | 44 | Bờ Đước Ngoài | Trung gian | (-1, 4) | Bắc: 28; Đông: 14 | Đoạn nối sau Raid 28, tạo khoảng di chuyển trước phòng tiếp theo. | 44 |
 
@@ -290,7 +290,7 @@ lượng, vị trí và phần thưởng chờ designer chốt. Các phòng Raid
 | 02, 03 | Cây và đá thu hoạch |
 | 36 | Hai Trụ Duy Trì ở hai góc đối nhau, mỗi trụ sáng 7 giây: đánh một trụ rồi chạy qua phố đánh trụ kia trước khi trụ đầu tắt thì rương hiện |
 | 37 | Ba Trụ Dồn Lực quanh làng (15 sát thương trong 1 giây mỗi trụ) nối vào một Trụ Đồng Bộ cạnh giếng; đủ ba trụ thì rương hiện |
-| 10 | 2 Dây Leo + 1 Dây Leo tinh anh canh rương (20–30 vàng) |
+| 10 | 3 Dây Leo + 1 Dây Leo tinh anh + 1 Nấm tinh anh canh rương (20–30 vàng); Nấm tinh anh và 1 Dây Leo dời từ 40 (19/12/2026) |
 | 13 | Hai vùng sương dày, mỗi vùng giấu một Trụ Duy Trì (sáng 5 giây); cả hai cùng sáng thì rương hiện |
 | 14 | Một dải sương dày phía nam, bốn bãi bùn ở bốn góc; lối đông–tây giữa phòng vẫn khô |
 | 17 | 4 Trụ Duy Trì quanh tâm, mỗi trụ sáng 3,5 giây; cả bốn cùng sáng thì rương hiện |
@@ -299,7 +299,7 @@ lượng, vị trí và phần thưởng chờ designer chốt. Các phòng Raid
 | 22 | 3 Trụ Duy Trì (3 giây) quanh sân giữa thay cho Raid |
 | 23 | 2 Dây Leo + 1 Dây Leo tinh anh ở sân nam; rương (25–35 vàng) hiện trên đảo nhỏ giữa vịnh bắc. Muốn tới đảo phải phá đống thùng ở bờ tây để lộ hố chui (xem mục dưới) |
 | 28 | 2 Nấm + 2 Đom Đóm ở dải đất bắc; hạ hết thì rương hiện. Kênh nước sâu chia phòng làm hai (xem mục dưới) |
-| 39 | 2 Dây Leo + 1 Nấm; hạ hết thì rương hiện |
+| 39 | 3 Dây Leo + 1 Dây Leo tinh anh + 1 Nấm; hạ hết thì rương hiện. Dây Leo tinh anh và 1 Dây Leo dời từ 17 (19/12/2026) |
 | 40 | Trụ Đồng Bộ giữa sân đền cần cả hai việc: hai Trụ Duy Trì phía nam cùng sáng (3 giây mỗi trụ) và hai Trụ Dồn Lực ở chân vòm đền đã dồn đủ lực; xong thì rương 25–35 vàng hiện |
 | 44 | 2 Đom Đóm; hạ hết thì rương hiện |
 

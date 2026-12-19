@@ -62,6 +62,8 @@
 
 [ext_resource type="PackedScene" path="res://world/gimmick/swamp_flora/gale_bulb.tscn" id="district_gale_bulb"]
 
+[ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/elite_venom_vine.tscn" id="elite_venom_vine"]
+
 [node name="room_39" instance=ExtResource("1_base")]
 editor_description = "39 — Bờ Tây Sương Mù | Trung gian"
 open_exits = 14
@@ -90,10 +92,16 @@ position = Vector3(6, 0.2941122, 6)
 [node name="Mushroom1" parent="RoomEnemies" instance=ExtResource("mushroom")]
 position = Vector3(5, 0.2941122, -6)
 
+[node name="EliteVenomVine1" parent="RoomEnemies" instance=ExtResource("elite_venom_vine")]
+position = Vector3(-0.5, 0.2941122, -14)
+
+[node name="VenomVine3" parent="RoomEnemies" instance=ExtResource("venom_vine")]
+position = Vector3(3.5, 0.2941122, -14)
+
 [node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("enemies")]
 position = Vector3(-2, 0.2941122, -9)
 script = ExtResource("room_reward")
-enemies = [NodePath("../RoomEnemies/VenomVine1"), NodePath("../RoomEnemies/VenomVine2"), NodePath("../RoomEnemies/Mushroom1")]
+enemies = [NodePath("../RoomEnemies/VenomVine1"), NodePath("../RoomEnemies/VenomVine2"), NodePath("../RoomEnemies/Mushroom1"), NodePath("../RoomEnemies/EliteVenomVine1"), NodePath("../RoomEnemies/VenomVine3")]
 completion_flag = &"misty_room_39_reward_earned"
 
 [node name="Harvestables" type="Node3D" parent="."]

@@ -127,11 +127,18 @@ anchor = 1
 offset_meters = Vector2(8, 0)
 delay_seconds = 0.8
 
+[sub_resource type="Resource" id="Spawn_1_4"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("venom_vine")
+anchor = 1
+offset_meters = Vector2(0, 7)
+delay_seconds = 1.2
+
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("raid_wave")
 intent = "Opening in the fog: an elite Mushroom rises in the centre, two Venom Vines on either lantern side; light the lanterns to see them."
 lead_in_seconds = 1
-spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_1_1"), SubResource("Spawn_1_2"), SubResource("Spawn_1_3")])
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_1_1"), SubResource("Spawn_1_2"), SubResource("Spawn_1_3"), SubResource("Spawn_1_4")])
 
 [sub_resource type="Resource" id="Spawn_2_1"]
 script = ExtResource("raid_spawn_spec")
@@ -160,11 +167,24 @@ scene = ExtResource("firefly")
 offset_meters = Vector2(5, -4)
 delay_seconds = 2.3
 
+[sub_resource type="Resource" id="Spawn_2_5"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("venom_vine")
+anchor = 1
+offset_meters = Vector2(0, 7)
+delay_seconds = 1
+
+[sub_resource type="Resource" id="Spawn_2_6"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("firefly")
+offset_meters = Vector2(0, -5)
+delay_seconds = 2.6
+
 [sub_resource type="Resource" id="Wave_2"]
 script = ExtResource("raid_wave")
 intent = "Boss: a long rumble, an elite Mushroom and an elite Vine rise apart; two Fireflies dive on Foxy after a beat."
 lead_in_seconds = 1.6
-spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_2_1"), SubResource("Spawn_2_2"), SubResource("Spawn_2_3"), SubResource("Spawn_2_4")])
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_2_1"), SubResource("Spawn_2_2"), SubResource("Spawn_2_3"), SubResource("Spawn_2_4"), SubResource("Spawn_2_5"), SubResource("Spawn_2_6")])
 
 [node name="room_25" unique_id=1039911489 instance=ExtResource("1_base")]
 editor_description = "25 — Raid Bến Nấm Độc | Raid"

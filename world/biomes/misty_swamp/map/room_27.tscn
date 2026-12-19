@@ -88,6 +88,24 @@ scene = ExtResource("guardian_attacker")
 anchor = 1
 offset_meters = Vector2(-17, -2.5)
 
+[sub_resource type="Resource" id="Spawn_ExtraSouthVine"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("vine")
+anchor = 1
+offset_meters = Vector2(0, 6.2)
+
+[sub_resource type="Resource" id="Spawn_ExtraNorthVine"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("vine")
+anchor = 1
+offset_meters = Vector2(0, -6.2)
+
+[sub_resource type="Resource" id="Spawn_ExtraEastMushroom"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("guardian_attacker")
+anchor = 1
+offset_meters = Vector2(17, 2.5)
+
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("raid_wave")
 lead_in_seconds = 0.0
@@ -118,7 +136,7 @@ offset_meters = Vector2(-1, 15)
 [sub_resource type="Resource" id="Wave_4"]
 script = ExtResource("raid_wave")
 lead_in_seconds = 0.0
-spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_SouthFirefly")])
+spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_SouthFirefly"), SubResource("Spawn_ExtraSouthVine")])
 
 [sub_resource type="Resource" id="Spawn_NorthEliteMushroom"]
 script = ExtResource("raid_spawn")
@@ -135,7 +153,7 @@ spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_NorthEliteMushroom
 [sub_resource type="Resource" id="Wave_6"]
 script = ExtResource("raid_wave")
 lead_in_seconds = 0.0
-spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_SouthFirefly")])
+spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_SouthFirefly"), SubResource("Spawn_ExtraNorthVine")])
 
 [sub_resource type="Resource" id="Spawn_EastUpperVine"]
 script = ExtResource("raid_spawn")
@@ -146,7 +164,7 @@ offset_meters = Vector2(6, -1.562)
 [sub_resource type="Resource" id="Wave_7"]
 script = ExtResource("raid_wave")
 lead_in_seconds = 0.0
-spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_EastUpperVine")])
+spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_EastUpperVine"), SubResource("Spawn_ExtraEastMushroom")])
 
 [sub_resource type="Resource" id="Spawn_WestVine"]
 script = ExtResource("raid_spawn")

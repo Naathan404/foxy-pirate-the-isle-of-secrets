@@ -149,12 +149,6 @@ position = Vector3(-12, 0.3, 15)
 
 [node name="RoomEnemies" type="Node3D" parent="."]
 
-[node name="EliteVenomVine1" parent="RoomEnemies" instance=ExtResource("room_enemy_elite_venom_vine")]
-position = Vector3(-11, 0.2941, -9)
-
-[node name="VenomVine1" parent="RoomEnemies" instance=ExtResource("room_enemy_venom_vine")]
-position = Vector3(-11, 0.2941, -5)
-
 [node name="DistrictGimmicks" type="Node3D" parent="."]
 editor_description = "Rising roots (misty_new_gimmicks.md): three root rows rise in turn and block the way and the shots between the pillars; hit a sunk row to keep it down (add_district_gimmicks.js)."
 
