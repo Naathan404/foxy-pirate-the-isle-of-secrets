@@ -53,6 +53,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/deep_water_barrier.tscn" id="deep_water"]
 [ext_resource type="Shape3D" path="res://world/biomes/misty_swamp/objects/deep_water_post_shape.tres" id="deep_water_post"]
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_bounce_mushroom.tscn" id="district_bounce_mushroom"]
+[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
 
 [node name="room_42" unique_id=890084316 instance=ExtResource("1_base")]
 editor_description = "42 — Bờ Nước Lặng | Trung gian"
@@ -1631,6 +1632,14 @@ glow_color = Color(0.6, 2.2, 2, 1)
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2, 0.294, 14)
 random_seed = 23757
 glow_color = Color(0.6, 2.2, 2, 1)
+
+[node name="Announcement" type="Node" parent="."]
+editor_description = "Puzzle goal card shown on arrival until solved (EN key; VI in gameplay_vi.tres)."
+script = ExtResource("announcement")
+title = "STILL WATER BANK"
+subtitle = "Bounce across the mushrooms to the far islet"
+accent = Color(0.62, 0.92, 0.62, 1)
+quiet_flag = &"misty_room_42_reward_earned"
 
 [node name="MistyRoomLook" type="Node" parent="."]
 editor_description = "Generated look of this environment type: environment, sun, swamp water, grade, leaves."
