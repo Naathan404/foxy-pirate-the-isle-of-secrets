@@ -7,6 +7,8 @@ extends SceneTree
 
 const SETTLE_FRAMES := 60
 const SIT_WAIT_SECONDS := 3.3
+const PROMPT_OFFSET := Vector3(0.0, 0.0, 1.2)
+const PROMPT_WAIT_SECONDS := 1.0
 
 var _failures := 0
 
@@ -21,6 +23,11 @@ func _initialize() -> void:
 	var bench: Node3D = current_scene.find_children("*", "MistyRestBench", true, false)[0]
 	var foxy := get_first_node_in_group(&"player") as Node3D
 	var area: Node = bench.get_node("InteractionArea")
+	# PROMPT_SHOT=<png>: walk Foxy up to the bench and save the screen with its prompt showing.
+	if not OS.get_environment("PROMPT_SHOT").is_empty():
+		foxy.global_position = bench.global_position + PROMPT_OFFSET
+		await create_timer(PROMPT_WAIT_SECONDS).timeout
+		root.get_texture().get_image().save_png(OS.get_environment("PROMPT_SHOT"))
 	area.emit_signal("interaction_requested", foxy)
 	await create_timer(SIT_WAIT_SECONDS).timeout
 	# BENCH_SHOT=<png> [BENCH_LOCALE=vi]: save the screen with the rest note showing.
