@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_root_wall.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/city/misty_city_root_wall.png" id="2_art"]
+
+[node name="MistyRootWall" type="Node3D"]
+editor_description = "Giant root row (Misty room 17): rises for 3 s on a beat and blocks everyone and every shot; a hit while it is down keeps it down 5 s. Placeholder art: root-swallowed wall."
+script = ExtResource("1_script")
+box_size = Vector2(1.6, 20)
+warning_seconds = 1.0
+active_seconds = 3.0
+rest_seconds = 2.0
+mark_color = Color(0.36, 0.26, 0.14, 1)
+rest_alpha = 0.1
+warning_alpha = 0.5
+active_alpha = 0.3
+texture = ExtResource("2_art")
+sprite_pixel_size = 0.011368

@@ -38,6 +38,7 @@ var _bot_classes := {
 	"RaidStage": RaidStage,
 	"MistyGimmickProp": MistyGimmickProp,
 	"MistySustainPillar": MistySustainPillar,
+	"MistyBloodVent": MistyBloodVent,
 	"MistySyncPillar": MistySyncPillar,
 	"MistyGuardianPillar": MistyGuardianPillar,
 	"MistyRaisingBridge": MistyRaisingBridge,
@@ -329,6 +330,11 @@ func _fight(scene: Node) -> void:
 
 
 func _light_sustain_pillars(scene: Node) -> void:
+	# A flooded pillar needs its vent plugged first: carry the rock onto the vent, as a player
+	# rolling it there would. The vent notices the resting rock on its next physics frame.
+	for vent: MistyBloodVent in _all(scene, "MistyBloodVent"):
+		if not vent.is_plugged() and is_instance_valid(vent.rock):
+			vent.rock.global_position = vent.global_position
 	for pillar: MistySustainPillar in _all(scene, "MistySustainPillar"):
 		var hit := _hit(pillar, 1.0)
 		if pillar.required_weapon != null:

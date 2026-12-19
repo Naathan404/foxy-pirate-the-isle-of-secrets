@@ -252,6 +252,11 @@ Kiểm tra cân bằng vai trò:
   - Lý do đổi luật: trụ chỉ sáng 3,5 giây và phải sáng cả ba cùng lúc, nên người chơi buộc dùng cung, bùn làm chậm không cản được.
 
 Làm trước các cơ chế dùng lại được nhiều lần và đổi cảm giác chơi nhiều nhất:
+- Nhóm vùng có nhịp: lớp nền `misty_rhythm_zone.gd` (hình vùng, chu kỳ báo trước → kích hoạt → nghỉ, mảng màu trên đất). Kiểm bằng `test_rhythm_zones.gd`. Foxy có 8 máu.
+  - 44 Nước Máu Dâng: 3 vùng trũng thay nhau ngập theo chu kỳ 11,5 s (báo trước 1,5 s, ngập 3 s). Trong lúc ngập mất máu mỗi 1,5 s: Foxy 1, quái 3. Đứng lì cả lượt ngập thì Foxy mất 2 máu. (Bản đầu ngập 4 s, mỗi giây 1 máu: mất 4/8 máu, quá nặng.)
+  - 14 Giáo Trận: 3 vạch dài 16–20 m. Bước vào vạch thì báo trước 0,8 s rồi giáo phóng: Foxy mất 2, quái mất 8. Nạp lại 6 s.
+  - 17 Rễ Trồi: 3 hàng rễ, mỗi hàng chu kỳ 6 s (báo 1 s, trồi 3 s), lệch nhau 2 s. Rễ trồi thì chặn người và chặn đạn, đẩy ai đứng trên sang bên gần hơn, không gây sát thương. Đánh vào rễ đang chìm thì rễ nằm yên 5 s.
+  - Ảnh đang tạm: vùng chỉ là mảng màu phẳng; cụm giáo mượn ảnh hàng rào cọc; rễ mượn ảnh tường bị rễ nuốt.
 
 1. **Vật đánh trượt / đánh bay** (Quan Tài Trồi 24, Pháo Hoa Xịt 22, Đá Bịt Mạch 18): chung một script "đánh thì vật trượt theo hướng đòn".
 2. **Vùng dùng chung có nhịp** (Nước Máu Dâng 44, Giáo Trận 14, Rễ Trồi 17): chung một script "vùng bật/tắt theo nhịp, có báo trước".

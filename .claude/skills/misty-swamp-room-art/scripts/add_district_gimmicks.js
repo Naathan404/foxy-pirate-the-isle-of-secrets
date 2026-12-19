@@ -21,6 +21,9 @@ const SCENES = {
 	coffin: "res://world/gimmick/misty_mechanisms/misty_shove_coffin.tscn",
 	blood_vent: "res://world/gimmick/misty_mechanisms/misty_blood_vent.tscn",
 	blood_rock: "res://world/gimmick/misty_mechanisms/misty_blood_rock.tscn",
+	blood_tide: "res://world/gimmick/misty_mechanisms/misty_blood_tide.tscn",
+	spear_lane: "res://world/gimmick/misty_mechanisms/misty_spear_lane.tscn",
+	root_wall: "res://world/gimmick/misty_mechanisms/misty_root_wall.tscn",
 	mud_zone: "res://world/gimmick/mud/mud_zone.tscn",
 	firework_crate: "res://world/gimmick/misty_mechanisms/misty_firework_crate.tscn",
 };
@@ -31,8 +34,12 @@ const TARGETING = { around_player: 0, rods: 1, pattern: 2 };
 const config = JSON.parse(fs.readFileSync(path.join(__dirname, "district_gimmicks.json"), "utf8"));
 const only = process.argv.slice(2);
 
-function transform(x, y, z) {
-	return `transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, ${x}, ${y}, ${z})`;
+// yaw in degrees about Y; the node's local +Z then points along (sin, 0, cos).
+function transform(x, y, z, yaw = 0) {
+	const r = (yaw * Math.PI) / 180;
+	const c = +Math.cos(r).toFixed(6);
+	const s = +Math.sin(r).toFixed(6);
+	return `transform = Transform3D(${c}, 0, ${-s}, 0, 1, 0, ${s}, 0, ${c}, ${x}, ${y}, ${z})`;
 }
 
 function value(v) {
@@ -64,7 +71,7 @@ function build(room, spec) {
 			const paths = Object.keys(piece.paths || {});
 			const nodePaths = paths.length ? ` node_paths=PackedStringArray(${paths.map((p) => `"${p}"`).join(", ")})` : "";
 			const lines = [`[node name="${piece.name}" parent="DistrictGimmicks"${nodePaths} instance=${use(piece.kind, "PackedScene", SCENES[piece.kind])}]`,
-				transform(piece.at[0], y, piece.at[1])];
+				transform(piece.at[0], y, piece.at[1], piece.yaw || 0)];
 			for (const [k, v] of Object.entries(piece.set || {})) lines.push(`${k} = ${value(v)}`);
 			for (const [k, v] of Object.entries(piece.paths || {})) lines.push(`${k} = NodePath("${v}")`);
 			nodes.push(lines.join("\n") + "\n");

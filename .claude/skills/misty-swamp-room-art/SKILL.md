@@ -602,6 +602,7 @@ Quy tắc:
 | `scripts/godot/find_enemy_spots.gd` | Tìm chỗ đặt quái hợp lệ (khô, xa cửa/lửa trại/trụ, chừa 4,5 m quanh prop thành phố); thêm `near_x near_z` để dời một con |
 | `scripts/godot/misty_bot.gd` + `misty_bot.tscn` | Bot chạy cả 45 phòng qua game thật: đi mọi cửa, dọn quái/Raid/trụ/boss/rương, lưu và tải mỗi vòng; ghi báo cáo JSON. Chạy làm main scene có cửa sổ: `godot --path . res://.claude/skills/misty-swamp-room-art/scripts/godot/misty_bot.tscn -- <số vòng> <report.json>` |
 | `scripts/add_district_gimmicks.js` + `district_gimmicks.json` | Ghi gimmick theo khu (`docs/world/misty_district_gimmicks.md`) vào scene: mạch phun/sét (`StormDirector` + profile `misty_*`), cột thu lôi, hoa, đèn, sương. Node tên `District*`, chạy lại không nhân đôi. Sau đó probe và dựng lại phòng: `node <script> [số phòng ...]` |
+| `scripts/godot/test_shove_objects.gd`, `test_blood_vents.gd`, `test_rhythm_zones.gd` | Chơi thử gimmick mới trong scene thật: vật đánh trượt (22, 24), đá bịt mạch máu (18), vùng có nhịp (44, 14, 17). In `... RESULT ok/fail` |
 | `scripts/godot/count_strikes.gd` | Đếm số vòng nổ một phòng gọi khi Foxy đứng yên, để đo nhịp hazard; `raid` tự bắt đầu Raid và hạ quái cho đợt tiến lên: `godot --path . --script <script> -- <scene> [giây] [raid]` |
 | `world/biomes/misty_swamp/effects/misty_room_look.gd` | Node `MistyRoomLook`: môi trường, nắng, nước đầm, grade, lá gió từ một chỗ |
 | `world/biomes/misty_swamp/effects/swamp_water_noise.tres` | Noise dùng chung cho nước đầm |

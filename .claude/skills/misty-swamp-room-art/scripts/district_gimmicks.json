@@ -67,19 +67,107 @@
       ]
     },
     "14": {
-      "storm": {
-        "note": "Blood vents rise around Foxy inside the fog: standing still is punished, enemies are hit too.",
-        "profile": "misty_blood_geyser",
-        "targeting": "around_player",
-        "set": {
-          "initial_delay_seconds": 3,
-          "min_interval_seconds": 3.5,
-          "max_interval_seconds": 4.5,
-          "strikes_per_volley": 2,
-          "lead_fraction": 0.35,
-          "min_separation_meters": 3.4
+      "note": "Spear lanes (misty_new_gimmicks.md): step into a red lane and the spears fly down it, hitting Foxy and enemies alike",
+      "pieces": [
+        {
+          "name": "LaneNorth",
+          "kind": "spear_lane",
+          "at": [
+            -4,
+            -6
+          ],
+          "yaw": 90,
+          "set": {
+            "box_size": [
+              2.2,
+              20
+            ]
+          }
+        },
+        {
+          "name": "LaneSouth",
+          "kind": "spear_lane",
+          "at": [
+            4,
+            4
+          ],
+          "yaw": -90,
+          "set": {
+            "box_size": [
+              2.2,
+              20
+            ]
+          }
+        },
+        {
+          "name": "LaneWest",
+          "kind": "spear_lane",
+          "at": [
+            -6,
+            6
+          ],
+          "yaw": 180,
+          "set": {
+            "box_size": [
+              2.2,
+              16
+            ]
+          }
         }
-      }
+      ]
+    },
+    "17": {
+      "note": "Rising roots (misty_new_gimmicks.md): three root rows rise in turn and block the way and the shots between the pillars; hit a sunk row to keep it down",
+      "pieces": [
+        {
+          "name": "RootsSouth",
+          "kind": "root_wall",
+          "at": [
+            0,
+            12
+          ],
+          "yaw": 90,
+          "set": {
+            "box_size": [
+              1.6,
+              22
+            ],
+            "phase_offset_seconds": 0
+          }
+        },
+        {
+          "name": "RootsEast",
+          "kind": "root_wall",
+          "at": [
+            12,
+            0
+          ],
+          "yaw": 0,
+          "set": {
+            "box_size": [
+              1.6,
+              22
+            ],
+            "phase_offset_seconds": 2
+          }
+        },
+        {
+          "name": "RootsMiddle",
+          "kind": "root_wall",
+          "at": [
+            0,
+            0
+          ],
+          "yaw": 90,
+          "set": {
+            "box_size": [
+              1.6,
+              20
+            ],
+            "phase_offset_seconds": 4
+          }
+        }
+      ]
     },
     "18": {
       "note": "Blood vents (misty_new_gimmicks.md): each open vent floods its sustain pillar; roll the rock onto the vent to plug it",
@@ -581,58 +669,45 @@
       ]
     },
     "44": {
-      "storm": {
-        "note": "Blood vents on a learnable beat across the road from the north door to the east door. Fireflies caught in a ring are hit too.",
-        "profile": "misty_blood_geyser",
-        "targeting": "pattern",
-        "set": {
-          "initial_delay_seconds": 2.5,
-          "min_interval_seconds": 2.2,
-          "max_interval_seconds": 2.2
+      "note": "Rising blood (misty_new_gimmicks.md): three hollows flood in turn on a 11.5 s beat; the mounds between stay dry",
+      "pieces": [
+        {
+          "name": "HollowNorth",
+          "kind": "blood_tide",
+          "at": [
+            1,
+            -9
+          ],
+          "set": {
+            "radius_meters": 3.6,
+            "phase_offset_seconds": 0
+          }
         },
-        "pattern": [
-          [
-            [
-              0,
-              -13
-            ],
-            [
-              -3,
-              -5
-            ]
+        {
+          "name": "HollowMiddle",
+          "kind": "blood_tide",
+          "at": [
+            3,
+            2
           ],
-          [
-            [
-              2,
-              -8
-            ],
-            [
-              6,
-              1
-            ]
+          "set": {
+            "radius_meters": 4,
+            "phase_offset_seconds": 3.8
+          }
+        },
+        {
+          "name": "HollowEast",
+          "kind": "blood_tide",
+          "at": [
+            11,
+            -2
           ],
-          [
-            [
-              -1,
-              1
-            ],
-            [
-              12,
-              -1
-            ]
-          ],
-          [
-            [
-              9,
-              2
-            ],
-            [
-              15,
-              1
-            ]
-          ]
-        ]
-      }
+          "set": {
+            "radius_meters": 3.6,
+            "phase_offset_seconds": 7.6
+          }
+        }
+      ]
     }
   }
 }
