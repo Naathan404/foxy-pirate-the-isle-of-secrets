@@ -57,7 +57,9 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_wall_low_b.tscn" id="city_wall_low_b"]
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_lamp_post.tscn" id="city_lamp_post"]
+
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/misty_backdrop_tree_02.tscn" id="backdrop_02"]
+
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_bench.tscn" id="city_bench"]
 
 [node name="room_01" unique_id=261952643 instance=ExtResource("1_base")]
@@ -543,10 +545,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
 fog_density = 0.24
 
 [node name="Boardwalk" parent="Exits/RightPath" index="3"]
-transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -5.16972, 0.119443, 0.141101)
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -5.16972, 0.119439, 0.141101)
 
 [node name="Boardwalk" parent="Exits/LeftPath" index="3"]
-transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 4.052438, 0.162174, 0.198302)
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 4.052438, 0.162170, 0.198302)
 
 [editable path="Exits/DownPath"]
 

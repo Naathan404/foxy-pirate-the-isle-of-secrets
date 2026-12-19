@@ -14,14 +14,20 @@ const HURT_BOX_HEIGHT_METERS := 2.4
 @export_range(0.0, 10.0, 0.1, "suffix:m") var chain_meters: float = 4.0
 @export_range(0.0, 3.0, 0.05, "suffix:s") var chain_delay_seconds: float = 0.5
 
+## Art of the empty sac while it grows back. Same frame as the full sac on `Visual`.
+@export var burst_texture: Texture2D
+
 var _slept: Dictionary = {}
 var _visual: Node3D
+var _full_texture: Texture2D
 
 
 func _ready() -> void:
 	trigger = Trigger.MANUAL
 	add_to_group(GROUP)
 	_visual = get_node_or_null("Visual") as Node3D
+	if _visual is Sprite3D:
+		_full_texture = (_visual as Sprite3D).texture
 	_build_hurt_box()
 	super()
 
@@ -37,8 +43,7 @@ func is_grown() -> bool:
 
 
 func _on_phase(new_phase: MistyRhythmZone.Phase) -> void:
-	if _visual != null:
-		_visual.visible = new_phase == Phase.WARNING or is_grown()
+	_show_full(new_phase == Phase.WARNING or is_grown())
 	if new_phase == Phase.ACTIVE:
 		_slept.clear()
 		_chain()
@@ -47,8 +52,18 @@ func _on_phase(new_phase: MistyRhythmZone.Phase) -> void:
 func _physics_process(delta: float) -> void:
 	var was_grown := is_grown()
 	super(delta)
-	if not was_grown and is_grown() and _visual != null:
-		_visual.visible = true
+	if not was_grown and is_grown():
+		_show_full(true)
+
+
+## An empty sac shows its burst art, or hides when there is none.
+func _show_full(full: bool) -> void:
+	if _visual == null:
+		return
+	if _visual is Sprite3D and burst_texture != null:
+		(_visual as Sprite3D).texture = _full_texture if full else burst_texture
+	else:
+		_visual.visible = full
 
 
 func _while_active(_delta: float) -> void:

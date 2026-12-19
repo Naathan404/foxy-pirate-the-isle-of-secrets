@@ -5,10 +5,10 @@
 [ext_resource type="Resource" path="res://data/items/materials/pebble.tres" id="3_loot"]
 
 [sub_resource type="BoxShape3D" id="HitShape0"]
-size = Vector3(1.776366, 1.471388, 0.700000)
+size = Vector3(1.615851, 1.171760, 0.700000)
 
 [sub_resource type="BoxShape3D" id="MoveShape0"]
-size = Vector3(0.200000, 1.200000, 0.700000)
+size = Vector3(0.346712, 1.200000, 0.700000)
 
 [node name="MistyCityBench" node_paths=PackedStringArray("visual_root", "fragment_source") instance=ExtResource("1_base")]
 editor_description = "Placeholder district art (generated, not yet approved); collision measured from PNG alpha by make_district_props.py."
@@ -28,7 +28,7 @@ drop_item = ExtResource("3_loot")
 drop_chance = 0.25
 
 [node name="Sprite3D" type="Sprite3D" parent="Visual" index="0"]
-offset = Vector2(0, 68.500000)
+offset = Vector2(0, 54.500000)
 pixel_size = 0.010701
 billboard = 1
 shaded = true
@@ -36,11 +36,11 @@ alpha_cut = 1
 texture = ExtResource("2_art")
 
 [node name="CollisionShape3D" parent="HurtBox" index="0"]
-position = Vector3(0.000000, 0.735694, 0.000000)
+position = Vector3(0.000000, 0.585880, 0.000000)
 shape = SubResource("HitShape0")
 disabled = false
 
 [node name="CollisionShape3D" parent="MovementBody" index="0"]
-position = Vector3(0.379886, 0.600000, 0.000000)
+position = Vector3(0.411989, 0.600000, 0.000000)
 shape = SubResource("MoveShape0")
 disabled = false

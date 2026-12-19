@@ -33,6 +33,8 @@ const LAUNCH_ARC_METERS := 1.6
 @export var mode: Mode = Mode.SLIDE
 @export_group("Look")
 @export var texture: Texture2D
+## Shown after the first shove of an object that breaks (a cracked coffin). Same frame as `texture`.
+@export var worn_texture: Texture2D
 @export_range(0.001, 0.05, 0.0001) var sprite_pixel_size: float = 0.0107
 @export_group("Movement")
 @export_range(0.3, 3.0, 0.05, "suffix:m") var footprint_radius_meters: float = 0.85
@@ -66,6 +68,7 @@ var _body: StaticBody3D
 var _body_shape: CollisionShape3D
 var _hurt_box: HurtBox
 var _visual: Node3D
+var _sprite: Sprite3D
 var _sweep_shape := SphereShape3D.new()
 
 
@@ -147,6 +150,8 @@ func _finish_move() -> void:
 	_shoves += 1
 	if shoves_before_breaking > 0 and _shoves >= shoves_before_breaking:
 		_break_apart()
+	elif worn_texture != null and _sprite != null:
+		_sprite.texture = worn_texture
 
 
 ## Fraction (0..1) of `motion` the footprint can travel before walls or water edges stop it.
@@ -315,3 +320,4 @@ func _build() -> void:
 	if texture != null:
 		sprite.offset.y = texture.get_height() * 0.5
 	_visual.add_child(sprite)
+	_sprite = sprite

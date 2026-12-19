@@ -75,6 +75,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_sluice_gate.tscn" id="city_sluice_gate"]
 
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_scarecrow.tscn" id="district_scarecrow"]
+
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_05.tscn" id="tree_05"]
 
 [node name="room_19" unique_id=4935560 instance=ExtResource("1_base")]
@@ -567,7 +568,7 @@ transform = Transform3D(1.125, 0, 0, 0, 1.125, 0, -0, 0, 1.125, 9.1977, 0.294, -
 water_contact = 2
 
 [node name="Stump01" parent="SwampProps" instance=ExtResource("stump")]
-transform = Transform3D(1.1137, 0, 0, 0, 1.1137, 0, -0, 0, 1.1137, -4.9967, 0.294, -12.863)
+transform = Transform3D(1.1137, 0, 0, 0, 1.1137, 0, -0, 0, 1.1137, -6.0962, 0.294, -13.281)
 water_contact = 1
 
 [node name="Stump02" parent="SwampProps" instance=ExtResource("stump")]
@@ -598,11 +599,11 @@ water_contact = 1
 transform = Transform3D(0.9466, 0, 0, 0, 0.9466, 0, -0, 0, 0.9466, 12.995, 0.294, 14.818)
 water_contact = 1
 
-[node name="SluiceGate07" parent="Ruins" instance=ExtResource("city_sluice_gate")]
+[node name="Haystack07" parent="Ruins" instance=ExtResource("city_haystack")]
 transform = Transform3D(1.0814, 0, 0, 0, 1.0814, 0, -0, 0, 1.0814, 13.187, 0.294, -10.1)
 water_contact = 1
 
-[node name="Haystack08" parent="Ruins" instance=ExtResource("city_haystack")]
+[node name="SluiceGate08" parent="Ruins" instance=ExtResource("city_sluice_gate")]
 transform = Transform3D(1.0587, 0, 0, 0, 1.0587, 0, -0, 0, 1.0587, -2.5171, 0.294, -13.063)
 water_contact = 1
 
@@ -671,10 +672,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
 fog_density = 0.24
 
 [node name="Boardwalk" parent="Exits/DownPath" index="3"]
-transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.0, 0.103281, 1.917347)
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.0, 0.103282, 1.917347)
 
 [node name="Boardwalk" parent="Exits/LeftPath" index="3"]
-transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 4.052438, 0.162172, 0.198302)
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 4.052438, 0.162173, 0.198302)
 
 [editable path="Exits/DownPath"]
 

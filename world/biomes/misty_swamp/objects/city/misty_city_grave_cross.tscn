@@ -5,10 +5,10 @@
 [ext_resource type="Resource" path="res://data/items/materials/wood_log.tres" id="3_loot"]
 
 [sub_resource type="BoxShape3D" id="HitShape0"]
-size = Vector3(1.444635, 2.477282, 0.300000)
+size = Vector3(1.359027, 2.477282, 0.300000)
 
 [sub_resource type="BoxShape3D" id="MoveShape0"]
-size = Vector3(0.202249, 1.200000, 0.300000)
+size = Vector3(0.200000, 1.200000, 0.300000)
 
 [node name="MistyCityGraveCross" node_paths=PackedStringArray("visual_root", "fragment_source") instance=ExtResource("1_base")]
 editor_description = "Placeholder district art (generated, not yet approved); collision measured from PNG alpha by make_district_props.py."
@@ -41,6 +41,6 @@ shape = SubResource("HitShape0")
 disabled = false
 
 [node name="CollisionShape3D" parent="MovementBody" index="0"]
-position = Vector3(-0.010701, 0.600000, 0.000000)
+position = Vector3(-0.096309, 0.600000, 0.000000)
 shape = SubResource("MoveShape0")
 disabled = false

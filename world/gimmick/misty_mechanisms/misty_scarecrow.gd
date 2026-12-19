@@ -8,23 +8,31 @@ extends MistyRhythmZone
 const HURT_BOX_SIZE := Vector3(1.2, 2.4, 1.2)
 const WOBBLE_PER_SECOND := 2.5
 const WOBBLE_SQUASH := 0.35
+const SPIN_FRAMES_PER_SECOND := 10.0
 
 @export_range(1.0, 30.0, 0.5, "suffix:m") var lure_meters: float = 10.0
 @export_range(0.0, 20.0, 0.5) var lash_damage_hp: float = 2.0
 @export_range(0.0, 10.0, 0.5) var player_lash_damage_hp: float = 1.0
 @export_range(0.2, 5.0, 0.1, "suffix:s") var lash_seconds: float = 1.0
 @export_range(1, 10) var uses: int = 2
+@export_group("Look")
+## Frames shown in turn while it spins. Same frame size as the standing art on `Visual`.
+@export var spin_textures: Array[Texture2D] = []
+@export var broken_texture: Texture2D
 
 var _lured: Array[EnemyBase] = []
 var _lash_left := 0.0
 var _spin_time := 0.0
 var _visual: Node3D
 var _hurt_box: HurtBox
+var _standing_texture: Texture2D
 
 
 func _ready() -> void:
 	trigger = Trigger.MANUAL
 	_visual = get_node_or_null("Visual") as Node3D
+	if _visual is Sprite3D:
+		_standing_texture = (_visual as Sprite3D).texture
 	_build_hurt_box()
 	super()
 
@@ -61,7 +69,10 @@ func _on_phase(new_phase: MistyRhythmZone.Phase) -> void:
 
 func _while_active(delta: float) -> void:
 	_spin_time += delta
-	if _visual != null:
+	if _visual is Sprite3D and not spin_textures.is_empty():
+		var frame := int(_spin_time * SPIN_FRAMES_PER_SECOND) % spin_textures.size()
+		(_visual as Sprite3D).texture = spin_textures[frame]
+	elif _visual != null:
 		_visual.scale.x = 1.0 - WOBBLE_SQUASH * absf(sin(_spin_time * TAU * WOBBLE_PER_SECOND))
 	for enemy: EnemyBase in _lured:
 		if is_instance_valid(enemy) and not enemy.dead and enemy.target != self:
@@ -80,6 +91,8 @@ func _while_active(delta: float) -> void:
 func _release() -> void:
 	if _visual != null:
 		_visual.scale.x = 1.0
+	if _visual is Sprite3D and _standing_texture != null:
+		(_visual as Sprite3D).texture = _standing_texture
 	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Player
 	for enemy: EnemyBase in _lured:
 		if is_instance_valid(enemy) and not enemy.dead and enemy.target == self:
@@ -90,7 +103,9 @@ func _release() -> void:
 func _break() -> void:
 	set_physics_process(false)
 	_hurt_box.queue_free()
-	if _visual != null:
+	if _visual is Sprite3D and broken_texture != null:
+		(_visual as Sprite3D).texture = broken_texture
+	elif _visual != null:
 		# Topples and stays down as a broken scarecrow.
 		create_tween().tween_property(_visual, "rotation:z", deg_to_rad(80.0), 0.4)
 

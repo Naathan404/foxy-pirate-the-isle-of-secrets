@@ -1,11 +1,17 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_scarecrow.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/city/misty_city_scarecrow.png" id="2_art"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_scarecrow.png" id="2_art"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_scarecrow_spin_01.png" id="art_0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_scarecrow_spin_02.png" id="art_1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_scarecrow_spin_03.png" id="art_2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_scarecrow_broken.png" id="art_3"]
 
 [node name="MistyScarecrow" type="Node3D"]
 editor_description = "Scarecrow decoy (Misty room 19): Foxy's hit makes it spin 6 s; enemies within 10 m go for it; its arms lash everyone within 1.8 m every second (2 HP enemies, 1 HP Foxy). Breaks after 2 spins."
 script = ExtResource("1_script")
+spin_textures = Array[Texture2D]([ExtResource("art_0"), ExtResource("art_1"), ExtResource("art_2")])
+broken_texture = ExtResource("art_3")
 trigger = 2
 radius_meters = 1.8
 warning_seconds = 0.1
@@ -17,7 +23,7 @@ warning_alpha = 0.3
 active_alpha = 0.35
 
 [node name="Visual" type="Sprite3D" parent="."]
-offset = Vector2(0, 124.5)
+offset = Vector2(0, 126)
 pixel_size = 0.010701
 billboard = 2
 shaded = true

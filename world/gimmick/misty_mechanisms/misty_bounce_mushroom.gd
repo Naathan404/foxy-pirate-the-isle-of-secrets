@@ -13,6 +13,8 @@ const REARM_METERS := 1.2
 ## Where Foxy lands, relative to this mushroom.
 @export var landing := Vector3(0.0, 0.0, -6.0)
 @export_range(0.2, 3.0, 0.05, "suffix:s") var flight_seconds: float = 0.8
+## The cap pressed flat as it throws Foxy. Same frame as the art on `Visual`.
+@export var pressed_texture: Texture2D
 @export_range(0.0, 10.0, 0.1, "suffix:m") var arc_height_meters: float = 3.0
 
 var _armed := true
@@ -20,10 +22,13 @@ var _armed := true
 var _hold_seconds := 0.0
 var _flying := false
 var _visual: Node3D
+var _cap_texture: Texture2D
 
 
 func _ready() -> void:
 	_visual = get_node_or_null("Visual") as Node3D
+	if _visual is Sprite3D:
+		_cap_texture = (_visual as Sprite3D).texture
 
 
 func _physics_process(delta: float) -> void:
@@ -51,7 +56,12 @@ func landing_point() -> Vector3:
 func _fling(player: Player) -> void:
 	_flying = true
 	_armed = false
-	if _visual != null:
+	if _visual is Sprite3D and pressed_texture != null:
+		(_visual as Sprite3D).texture = pressed_texture
+		var release := create_tween()
+		release.tween_interval(SQUASH_SECONDS * 2.0)
+		release.tween_property(_visual, "texture", _cap_texture, 0.0)
+	elif _visual != null:
 		var squash := create_tween()
 		squash.tween_property(_visual, "scale", SQUASH_SCALE, SQUASH_SECONDS)
 		squash.tween_property(_visual, "scale", Vector3.ONE, SQUASH_SECONDS)

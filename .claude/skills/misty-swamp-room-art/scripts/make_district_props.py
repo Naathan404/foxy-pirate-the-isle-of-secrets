@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-SOURCE_DIR = Path("output/imagegen/district")
+SOURCE_DIR = Path("output/imagegen/misty_2026-12-19")
 ART_DIR = Path("assets/sprites/biomes/misty_swamp/props/city")
 SCENE_DIR = Path("world/biomes/misty_swamp/objects/city")
 PIXEL_SIZE_METERS = 0.010701
@@ -33,15 +33,18 @@ LOOT = {STONE: "res://data/items/materials/pebble.tres", WOOD: "res://data/items
 HP = {STONE: 4.0, WOOD: 2.0}
 
 # name: (source file, standing height in metres, sound material, movement depth in metres)
+# Art from the 19/12/2026 Codex pack (transparent PNG, 1024 px). Heights follow
+# docs/art/misty_district_prop_requests.md, lowered for wide art so the length stays as asked
+# (boat wreck ~3 m long, fountain ~2.6 m wide).
 NEW_PROPS = {
-	"grave_cross": ("grave_cross.png", 2.5, WOOD, 0.3),
-	"boat_wreck": ("boat_wreck.png", 2.0, WOOD, 1.4),
-	"scarecrow": ("scarecrow.png", 2.7, WOOD, 0.3),
-	"haystack": ("haystack.png", 2.0, WOOD, 1.0),
-	"sluice_gate": ("sluice_gate.png", 2.8, WOOD, 0.5),
-	"topiary": ("topiary.png", 2.4, STONE, 0.9),
-	"fountain": ("fountain.png", 2.6, STONE, 1.6),
-	"bench": ("bench.png", 1.5, STONE, 0.7),
+	"grave_cross": ("C/misty_city_grave_cross.png", 2.5, WOOD, 0.3),
+	"boat_wreck": ("C/misty_city_boat_wreck.png", 1.2, WOOD, 1.4),
+	"scarecrow": ("B/misty_scarecrow.png", 2.7, WOOD, 0.3),
+	"haystack": ("B/misty_haystack.png", 1.5, WOOD, 1.0),
+	"sluice_gate": ("B/misty_sluice_gate.png", 2.8, WOOD, 0.5),
+	"topiary": ("B/misty_regrow_hedge.png", 2.4, STONE, 0.9),
+	"fountain": ("C/misty_city_fountain.png", 1.8, STONE, 1.6),
+	"bench": ("B/misty_park_bench.png", 1.2, STONE, 0.7),
 }
 # Existing city props redrawn in grey for the faded hamlet: everything but Foxy, enemies, items
 # and fire loses its colour there.
@@ -118,7 +121,10 @@ disabled = false
 
 
 def cut_background(image):
-	"""Flood the white background from the border and return RGBA with it transparent."""
+	"""Flood the white background from the border and return RGBA with it transparent. Art that
+	already has a transparent background is returned as it is."""
+	if image.mode == "RGBA" and np.asarray(image)[..., 3].min() == 0:
+		return image
 	rgb = image.convert("RGB")
 	marker = (255, 0, 255)
 	width, height = rgb.size

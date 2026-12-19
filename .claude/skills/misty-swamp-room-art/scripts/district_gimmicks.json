@@ -365,26 +365,20 @@
           ]
         },
         {
-          "name": "VatIndigo",
-          "kind": "dye_vat",
+          "name": "VatTeal",
+          "kind": "dye_vat_teal",
           "at": [
             -11,
             -9
-          ],
-          "set": {
-            "dye_color": "Color(0.3, 0.42, 0.95, 1)"
-          }
+          ]
         },
         {
           "name": "VatMadder",
-          "kind": "dye_vat",
+          "kind": "dye_vat_red",
           "at": [
             11,
             -9
-          ],
-          "set": {
-            "dye_color": "Color(0.9, 0.22, 0.2, 1)"
-          }
+          ]
         },
         {
           "name": "VatTurmeric",
@@ -392,21 +386,15 @@
           "at": [
             -11,
             10
-          ],
-          "set": {
-            "dye_color": "Color(0.98, 0.8, 0.2, 1)"
-          }
+          ]
         },
         {
           "name": "VatLeaf",
-          "kind": "dye_vat",
+          "kind": "dye_vat_green",
           "at": [
             11,
             10
-          ],
-          "set": {
-            "dye_color": "Color(0.35, 0.8, 0.3, 1)"
-          }
+          ]
         }
       ]
     },
@@ -732,6 +720,27 @@
           ],
           "set": {
             "light_radius_meters": 7
+          }
+        }
+      ]
+    },
+    "37": {
+      "note": "Mist figure (misty_new_gimmicks.md): a faceless figure stands by the Burst pillar to charge next, shuffled every visit; charging out of turn drains all three",
+      "pieces": [
+        {
+          "name": "MistFigure",
+          "kind": "ghost_order",
+          "at": [
+            0,
+            0
+          ],
+          "paths": {
+            "burst_pillars": [
+              "../../BurstPillar1",
+              "../../BurstPillar2",
+              "../../BurstPillar3"
+            ],
+            "sync_pillar": "../../SyncPillar"
           }
         }
       ]

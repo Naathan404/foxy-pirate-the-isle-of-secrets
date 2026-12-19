@@ -30,6 +30,10 @@ const SCENES = {
 	scarecrow: "res://world/gimmick/misty_mechanisms/misty_scarecrow.tscn",
 	bounce_mushroom: "res://world/gimmick/misty_mechanisms/misty_bounce_mushroom.tscn",
 	anchor_bell: "res://world/gimmick/misty_mechanisms/misty_anchor_bell.tscn",
+	ghost_order: "res://world/gimmick/misty_mechanisms/misty_ghost_order.tscn",
+	dye_vat_red: "res://world/gimmick/misty_mechanisms/misty_dye_vat_red.tscn",
+	dye_vat_green: "res://world/gimmick/misty_mechanisms/misty_dye_vat_green.tscn",
+	dye_vat_teal: "res://world/gimmick/misty_mechanisms/misty_dye_vat_teal.tscn",
 	regrow_hedge: "res://world/gimmick/misty_mechanisms/misty_regrow_hedge.tscn",
 	falling_tree: "res://world/gimmick/misty_mechanisms/misty_falling_tree.tscn",
 	mud_zone: "res://world/gimmick/mud/mud_zone.tscn",
@@ -83,7 +87,10 @@ function build(room, spec) {
 			const lines = [`[node name="${piece.name}" parent="DistrictGimmicks"${nodePaths} instance=${use(piece.kind, "PackedScene", SCENES[piece.kind])}]`,
 				transform(piece.at[0], y, piece.at[1], piece.yaw || 0)];
 			for (const [k, v] of Object.entries(piece.set || {})) lines.push(`${k} = ${value(v)}`);
-			for (const [k, v] of Object.entries(piece.paths || {})) lines.push(`${k} = NodePath("${v}")`);
+			for (const [k, v] of Object.entries(piece.paths || {})) {
+				const list = Array.isArray(v) ? `[${v.map((p) => `NodePath("${p}")`).join(", ")}]` : `NodePath("${v}")`;
+				lines.push(`${k} = ${list}`);
+			}
 			nodes.push(lines.join("\n") + "\n");
 		}
 	}

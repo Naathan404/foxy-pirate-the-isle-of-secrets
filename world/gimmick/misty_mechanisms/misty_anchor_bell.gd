@@ -24,6 +24,8 @@ const BODY_HEIGHT_METERS := 2.4
 @export var rung_flag: StringName
 @export var needs_flag: StringName
 @export var ring_color := Color(0.75, 0.85, 1.0, 0.45)
+## Shown on `Visual` while the bell swings. Same frame as the still bell.
+@export var ringing_texture: Texture2D
 
 var _rest_left := 0.0
 var _awake := true
@@ -107,6 +109,15 @@ func _has_flag(flag: StringName) -> bool:
 
 func _swing() -> void:
 	if _visual == null:
+		return
+	if _visual is Sprite3D and ringing_texture != null:
+		# The art swings the bell itself; the mast stays upright.
+		var sprite := _visual as Sprite3D
+		var still := sprite.texture
+		sprite.texture = ringing_texture
+		var back := create_tween()
+		back.tween_interval(RING_SWING_SECONDS * 4.0)
+		back.tween_property(sprite, "texture", still, 0.0)
 		return
 	var tween := create_tween()
 	for side: float in [1.0, -1.0, 0.5, 0.0]:

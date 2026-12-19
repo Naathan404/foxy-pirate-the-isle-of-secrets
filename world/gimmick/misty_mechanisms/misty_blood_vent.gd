@@ -13,6 +13,8 @@ signal plugged
 @export var rock: MistyShoveObject
 @export var plugged_flag: StringName
 @export_range(0.3, 4.0, 0.05, "suffix:m") var plug_radius_meters: float = 1.4
+## Art of the vent once a rock sits in it. Same frame as the open vent on `Mouth`.
+@export var plugged_texture: Texture2D
 
 var _plugged := false
 
@@ -54,6 +56,9 @@ func is_plugged() -> bool:
 
 func _apply_plugged() -> void:
 	_plugged = true
+	var mouth := get_node_or_null("Mouth") as Sprite3D
+	if mouth != null and plugged_texture != null:
+		mouth.texture = plugged_texture
 	if is_instance_valid(stream):
 		stream.enabled = false
 	if is_instance_valid(pillar):

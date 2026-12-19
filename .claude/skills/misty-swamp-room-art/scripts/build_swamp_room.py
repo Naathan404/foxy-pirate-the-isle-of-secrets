@@ -125,8 +125,8 @@ CITY_PROPS = {
 	"altar": (2.03, False, True), "root_wall": (2.03, True, True),
 	# Placeholder district art (make_district_props.py), waiting for final images.
 	"grave_cross": (0.8, True, False), "boat_wreck": (1.6, False, False),
-	"scarecrow": (0.9, True, False), "haystack": (0.9, False, False),
-	"sluice_gate": (1.0, True, False), "topiary": (1.0, True, True),
+	"scarecrow": (0.9, True, False), "haystack": (1.8, False, False),
+	"sluice_gate": (1.4, True, False), "topiary": (1.0, True, True),
 	"fountain": (1.3, False, True), "bench": (1.0, False, True),
 }
 # Grey copies for the faded hamlet (Xom Phai Mau): same footprint as the coloured piece.

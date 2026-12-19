@@ -15,6 +15,10 @@ const PUSH_CLEARANCE_METERS := 0.6
 @export_range(1.0, 60.0, 0.5, "suffix:s") var regrow_seconds: float = 8.0
 @export_range(0.1, 5.0, 0.1, "suffix:s") var warning_seconds: float = 1.0
 @export_range(0.0, 10.0, 0.5, "suffix:s") var trap_seconds: float = 3.0
+@export_group("Look")
+## Stump left after a cut, and shoots rising during the warning. Same frame as `Visual`.
+@export var cut_texture: Texture2D
+@export var growing_texture: Texture2D
 
 var _hits := 0
 var _cut := false
@@ -22,10 +26,13 @@ var _regrow_left := 0.0
 var _warned := false
 var _body_shape: CollisionShape3D
 var _visual: Node3D
+var _full_texture: Texture2D
 
 
 func _ready() -> void:
 	_visual = get_node_or_null("Visual") as Node3D
+	if _visual is Sprite3D:
+		_full_texture = (_visual as Sprite3D).texture
 	_build()
 
 
@@ -46,7 +53,7 @@ func receive_damage(damage: DamageContext) -> float:
 	_warned = false
 	_regrow_left = regrow_seconds
 	_body_shape.set_deferred("disabled", true)
-	_set_growth(STUMP_SCALE)
+	_set_growth(STUMP_SCALE, cut_texture)
 	return 0.0
 
 
@@ -56,11 +63,11 @@ func _physics_process(delta: float) -> void:
 	_regrow_left -= delta
 	if not _warned and _regrow_left <= warning_seconds:
 		_warned = true
-		_set_growth(0.6, warning_seconds)
+		_set_growth(0.6, growing_texture, warning_seconds)
 	if _regrow_left > 0.0:
 		return
 	_cut = false
-	_set_growth(1.0)
+	_set_growth(1.0, _full_texture)
 	_close_on_whoever_is_inside()
 	_body_shape.set_deferred("disabled", false)
 
@@ -83,8 +90,12 @@ func _contains(point: Vector3) -> bool:
 	return absf(local.x) <= size.x * 0.5 and absf(local.z) <= size.y * 0.5 + 0.3
 
 
-func _set_growth(amount: float, seconds: float = 0.2) -> void:
-	if _visual != null:
+## Shows `texture` when the hedge has art for this stage, else squashes the art to `amount`.
+func _set_growth(amount: float, texture: Texture2D, seconds: float = 0.2) -> void:
+	if _visual is Sprite3D and texture != null:
+		(_visual as Sprite3D).texture = texture
+		_visual.scale.y = 1.0
+	elif _visual != null:
 		create_tween().tween_property(_visual, "scale:y", amount, seconds)
 
 
