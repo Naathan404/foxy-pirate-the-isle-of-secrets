@@ -1,0 +1,260 @@
+# Gimmick mới cho từng phòng của Misty Swamp (thiết kế 19/12/2026, bản 2)
+
+Bản này **thay** mục 3 của [`misty_district_gimmicks.md`](misty_district_gimmicks.md).
+
+Bản 1 chỉ dùng lại cơ chế có sẵn: mạch phun, sét, hoa, sương đổi màu. Vì vậy phòng nào chơi
+cũng giống nhau. Ở bản này, mỗi phòng khu có **một cơ chế mới của riêng nó**, sinh ra từ khu
+đó: người chơi nhớ phòng nhờ việc mình đã làm trong phòng, không chỉ nhờ cảnh.
+
+Những phần vẫn giữ từ bản 1:
+- loại phòng theo bảng V2;
+- thang độ khó và nguyên tắc nhịp (mục 2 bản 1);
+- bốn vai trò: Hỗ trợ / Ngắm cảnh / Giải đố / Dùng chung.
+
+Gimmick bản 1 đang có trong 11 phòng là **bản tạm**. Bỏ chúng khi gimmick mới của phòng đó vào game.
+
+Điểm tựa lore (nguồn LOCALIZED §2, §3, §6.2, §8.3; story 14/12 §4):
+- Sương bám vào ký ức và cảm xúc.
+- Misty là khu dân cư của người ngoại lai.
+- Lễ hội lớn năm 42.
+- Sơ tán và tàn sát năm 46.
+- Seraphina là người mẹ đi tìm thuốc cứu con.
+
+Gimmick không nói ra lore bằng chữ. Chỗ nào cần chữ hoặc gợi ký ức đều ghi **cần duyệt lore**.
+
+Khối lượng code:
+- **S**: cấu hình scene, script dưới 80 dòng.
+- **M**: một script và scene mới.
+- **L**: hệ thống mới hoặc nhiều art mới.
+
+## 1. Danh mục gimmick mới, theo vai trò
+
+| Vai trò | Gimmick (phòng) |
+| --- | --- |
+| **Hỗ trợ** (chỉ có lợi cho Foxy) | Đụn Rơm Ẩn Mình (31), Thuyền Độc Mộc (34), Nấm Bật (42), Ghế Đá Nghỉ Chân (01) |
+| **Ngắm cảnh** (không đánh, có một khoảnh khắc đáng nhớ) | Xác Thuyền Sương (41), Đèn Lồng Bay (35), Bóng Xóm Cũ (37), Nắng Xuyên Tán (02), Mặt Nước Trong (03) |
+| **Giải đố** (hiểu luật là qua) | Chuông Neo (11), Cổng Cống Điều Nước (15), Hàng Rào Mọc Lại (33), Chim Đá Đài Phun (16), Rễ Trồi Theo Nhịp (17), Cây Đổ Làm Cầu (39), Đá Bịt Mạch Máu (18), Gương Thánh Địa (40), Bậc Đá Theo Tiếng Chuông (10) |
+| **Dùng chung** (tác động cả Foxy lẫn quái; người chơi giỏi dùng nó đánh quái) | Quan Tài Trồi (24), Bù Nhìn Mồi (19), Sàn Ván Mục (25), Lưới Cá (12), Bắn Bia Hội (36), Pháo Hoa Xịt (22), Vại Màu (20), Nước Máu Dâng (44), Giáo Trận (14), Bào Tử Ru Ngủ (27) |
+
+Kiểm tra cân bằng vai trò:
+- Mỗi khu có ít nhất hai vai trò khác nhau.
+- Phòng Raid luôn là **Dùng chung**: Raid đông quái, nên gimmick phải là công cụ để đánh quái.
+- Phòng ngắm cảnh đặt sau phòng ★4–5.
+
+## 2. Thiết kế từng phòng
+
+### Nghĩa địa thủy thủ (11, 24, 41)
+
+**11 · Chuông Neo** — Giải đố · ★1 · M
+- Giữa bãi mộ có một chiếc chuông treo trên cột buồm gãy. Đánh chuông thì sương lùi lại 8 giây.
+- Trong lúc sương lùi, trên đất hiện **dấu chân phát sáng** đi từ một ngôi mộ tới một chỗ đất xốp. Đánh vào chỗ đất đó thì đào lên rương.
+- Có 3 ngôi mộ, mỗi lần đánh chuông chỉ hiện dấu chân của một mộ, theo vòng.
+- Sương quay lại thì dấu chân tắt, nên người chơi phải nhớ đường hoặc đánh chuông lại.
+- Dạy luật chung của Misty: sương che những thứ đã từng ở đây.
+- Ba Nấm có sẵn không đổi.
+
+**24 · Quan Tài Trồi** — Dùng chung · Raid ★4 · M
+- Từ đợt 2, mỗi đầu đợt có 3–4 quan tài gỗ trồi lên khỏi đất, có vòng bùn báo trước 1 giây. Ai đứng ở chỗ đó bị hất ra, cả Foxy lẫn quái.
+- Quan tài chặn đạn và chặn đường, nên Foxy dùng làm chỗ nấp.
+- **Đánh vào quan tài** thì nó trượt thẳng theo hướng đòn khoảng 6 m. Quái trên đường trượt bị đè: 8 máu, choáng 1,5 s. Quan tài trượt vào Foxy thì Foxy mất 1 máu.
+- Quan tài vỡ sau 2 lần trượt.
+- Thay mạch phun bản 1.
+
+**41 · Xác Thuyền Sương** — Ngắm cảnh · ★1 · M · **cần duyệt lore**
+- Khi Foxy tới gần xác xuồng, sương tụ thành **bóng mờ** vài người kéo xuồng vào bờ và đỡ người khác lên (gợi vụ cứu người đắm tàu năm 38). Cảnh dài 6 giây, không chữ, rồi tan.
+- Mỗi lần vào phòng chỉ phát một lần.
+- Giữ ba trụ Duy Trì có sẵn.
+
+### Ruộng bỏ hoang (19, 31, 15)
+
+**19 · Bù Nhìn Mồi** — Dùng chung · Mobs ★3 · M
+- Đánh bù nhìn thì nó quay vòng và kêu lục cục trong 6 giây. Mọi quái trong 10 m bỏ Foxy, lao vào đánh bù nhìn.
+- Bù nhìn đang quay có cánh tay tre: quái đứng sát bị quật 2 máu mỗi giây. Foxy đứng sát cũng bị quật.
+- Mỗi bù nhìn dùng được 2 lần rồi gãy.
+- Dải bùn ruộng giữ như cũ: dụ quái vào bùn quanh bù nhìn để chúng chậm lại.
+
+**31 · Đụn Rơm Ẩn Mình** — Hỗ trợ · ★1 · S–M
+- Bước vào đụn rơm thì Foxy ẩn: quái mất dấu sau 1 giây.
+- Ra khỏi đụn rơm rồi đánh trúng quái đang mất dấu thì đòn đầu tiên gây gấp đôi sát thương.
+- Có 3 đụn rơm. Phòng có 4 Nấm (nhiệm vụ có sẵn), nên đây là nơi dạy lối đánh lén.
+
+**15 · Cổng Cống Điều Nước** — Giải đố · Quiz ★2 · M
+- Ruộng chia ba ô. Hai cổng cống: quay cổng nào thì nước chảy sang ô bên cạnh. Ô ngập thành bùn (chậm, khóa Dash), ô cạn đi được.
+- Bốn trụ Duy Trì nằm ở các ô khác nhau.
+- Người chơi phải xoay nước để từng ô cạn đúng lúc. Không có cách nào làm cả ba ô cùng cạn: luôn còn một ô ngập.
+- Nước đổi dần trong 1,5 giây, có tiếng nước chảy.
+
+### Công viên hoang tàn (01, 33, 16)
+
+**01 · Ghế Đá Nghỉ Chân** — Hỗ trợ / Ngắm cảnh · Checkpoint ★0 · S
+- Tương tác ghế đá thì Foxy ngồi, camera kéo xa để thấy cả công viên và đài phun.
+- Ngồi đủ 3 giây thì nhận hiệu ứng "nghỉ chân": chạy nhanh hơn 10% trong 60 giây.
+- Chỉ nhận một lần mỗi lần vào phòng.
+
+**33 · Hàng Rào Mọc Lại** — Giải đố · ★1 · M
+- Bụi cảnh xếp thành mê cung. Chém đổ được, nhưng **mọc lại sau 8 giây**, cành vươn ra từ gốc.
+- Rương ở giữa mê cung. Đường ngắn nhất phải chém 4 bụi liên tiếp, nên người chơi phải chém nhanh và đi ngay.
+- Bụi mọc lại đè lên chỗ Foxy đứng thì đẩy Foxy ra, không gây sát thương.
+- Quái ở trong mê cung bị bụi mọc lại giam 3 giây.
+
+**16 · Chim Đá Đài Phun** — Giải đố · Quiz ★2 · S–M
+- Cạnh đài phun có bốn tượng chim đá. Đài phun bắn **tia nước** vào lần lượt 4 tượng theo một thứ tự.
+- Foxy đánh các tượng theo đúng thứ tự đó. Đúng cả 4 thì nước chảy lại và mở cầu nâng có sẵn.
+- Sai một tượng thì đài phun làm lại, và thứ tự mới dài hơn một bước (tối đa 6).
+- Hố chui có sẵn giữ nguyên.
+
+### Làng nhà sàn (34, 25, 12)
+
+**34 · Thuyền Độc Mộc** — Hỗ trợ · ★1 · M
+- Tương tác thuyền buộc ở bến thì Foxy ngồi lên, thuyền tự chèo theo kênh tới một nhà sàn trên đảo nhỏ có rương. Chuyến đi 8 giây, Foxy không bị tấn công.
+- Trên đường thấy cảnh làng từ dưới nước.
+- Thuyền quay về khi tương tác lần nữa.
+- Quái và nhiệm vụ có sẵn không đổi.
+
+**25 · Sàn Ván Mục** — Dùng chung · Raid ★4 · M
+- Sân Raid là các sàn ván nối nhau trên nước. Ai đứng trên một tấm ván quá 1,5 giây thì ván kêu răng rắc, rồi gãy. Kẻ trên ván rơi xuống nước:
+  - Foxy mất 1 máu và trồi lên ở mép gần nhất.
+  - Quái thường bị loại.
+  - Quái tinh anh làm gãy ván ngay khi đứng lên.
+- Ván gãy sửa lại sau 10 giây.
+- Người chơi phải liên tục di chuyển, và dụ tinh anh đứng lên ván.
+- Giữ sương và đèn có sẵn, bỏ cột thu lôi bản 1.
+
+**12 · Lưới Cá** — Dùng chung · Gimmick ★2 · M
+- Giàn phơi lưới đứng trên bờ khô. Đánh giàn thì lưới chụp xuống một vòng 3 m, có bóng lưới báo trước 0,8 giây.
+- Ai trong vòng bị trói 3 giây: không di chuyển, vẫn đánh được.
+- Foxy bị trói thì thoát nhanh hơn nếu bấm tấn công liên tục.
+- Mỗi giàn hồi lưới sau 12 giây.
+- Dải bùn có sẵn giữ nguyên: lưới quái đứng bên kia bùn rồi đi vòng qua.
+
+### Phố lễ hội (35, 36, 22)
+
+**35 · Đèn Lồng Bay** — Ngắm cảnh · ★0 · S
+- Đi qua mỗi đèn lồng trên phố thì đèn sáng lên.
+- Thắp đủ 8 đèn thì cả dãy đèn lồng bay lên trời trong 5 giây, rồi phòng hơi sáng hơn khi quay lại.
+- Không thưởng gì ngoài khoảnh khắc đó. Là lễ hội năm 42 kể bằng hình.
+
+**36 · Bắn Bia Hội** — Dùng chung · ★2 · M
+- Một sạp bắn bia. Tương tác thì bắt đầu 20 giây: bia gỗ hình quái bật lên khắp phố.
+- Bắn hoặc chém trúng 12 bia thì nhận rương.
+- Quái thật vẫn đi lại trên phố và có thể đứng che bia. Đòn trúng quái thật thì không tính.
+- Bia đã bật lên **chặn đường** của cả Foxy lẫn quái.
+- Thua thì chơi lại được.
+
+**22 · Pháo Hoa Xịt** — Dùng chung · Raid ★4 · M
+- Thùng pháo hoa nằm rải rác trên sân Raid.
+- Đánh thùng thì nó bay theo hướng đòn khoảng 8 m rồi nổ tại chỗ chạm: vòng 2,5 m, 6 máu cho quái, 1 máu cho Foxy.
+- Đòn của quái trúng thùng cũng làm thùng bay, theo hướng ngẫu nhiên.
+- Đầu mỗi đợt có thêm 2 thùng.
+- Thay vòng nổ ngẫu nhiên bản 1.
+
+### Xóm phai màu (20, 37, 07)
+
+**20 · Vại Màu** — Dùng chung · Mobs ★3 · M
+- Phòng xám. Quái xám gần như lẫn vào nền: chỉ thấy viền khi ở gần dưới 4 m.
+- Vại sơn của thợ nhuộm đứng ở bốn góc. Đánh vại thì màu tung ra một vòng 4 m. Quái trong vòng **có màu trong 12 giây**: thấy rõ từ xa và nhận thêm 20% sát thương.
+- Foxy trong vòng cũng có màu, nên quái ở xa thấy Foxy và lao tới.
+- Bỏ sương dày bản 1.
+
+**37 · Bóng Xóm Cũ** — Ngắm cảnh · ★0 · M · **cần duyệt lore**
+- Bóng người mờ đi lại như ngày thường: phơi đồ, kéo nước giếng, trẻ con chạy.
+- Foxy lại gần thì bóng tan rồi hiện lại chỗ khác.
+- Không chữ, không mặt.
+
+**07 · NPC** — giữ nguyên lều Người Hái Thuốc, không thêm gimmick.
+
+### Rừng cây khổng lồ (17, 02, 39)
+
+**17 · Rễ Trồi Theo Nhịp** — Giải đố · Quiz ★2 · M
+- Ba hàng rễ khổng lồ chắn ngang phòng, trồi lên rồi chìm xuống theo nhịp 3 giây. Mỗi hàng lệch nhịp nhau.
+- Trụ của quiz nằm sau ba hàng rễ.
+- Rễ trồi lên dưới chân thì đẩy Foxy hoặc quái về phía sau, không gây sát thương.
+- Đánh vào gốc rễ thì hàng đó đứng yên 5 giây.
+
+**02 · Nắng Xuyên Tán** — Ngắm cảnh · Checkpoint ★0 · S
+- Vài vệt nắng xuyên qua tán cây, trôi chậm trên mặt đất.
+- Foxy đứng trong vệt nắng thì hồi 1 máu mỗi 5 giây, tối đa đầy máu.
+
+**39 · Cây Đổ Làm Cầu** — Giải đố · ★1 · M
+- Một cây khổng lồ chết có vết nứt sáng ở gốc. Chém 5 lần thì cây đổ theo hướng nhát chém cuối, nằm ngang kênh nước và thành **cầu tắt** sang Raid 28.
+- Quái dưới chỗ cây đổ bị đè: 10 máu.
+- Chỉ đổ được về phía có kênh, nên không thể làm hỏng lối đi.
+- Bỏ chuỗi Hoa Gió bản 1.
+
+### Hồ máu (44, 14, 18)
+
+**44 · Nước Máu Dâng** — Dùng chung · ★3 · M
+- Hồ đỏ dâng và rút theo nhịp 10 giây: dâng 4 giây, rút 6 giây. Mép nước có vạch báo trước 1,5 giây.
+- Ai đứng trong nước đang dâng mất 1 máu mỗi giây, cả Foxy lẫn quái.
+- Có gò đất cao không bao giờ ngập.
+- Dụ quái đứng ở chỗ trũng lúc nước sắp dâng.
+- Thay vòng máu sủi bản 1.
+
+**14 · Giáo Trận** — Dùng chung · Gimmick ★5 · M
+- Những cụm giáo cũ cắm trong sương. Ai bước vào **vạch đỏ** trước một cụm giáo thì sau 0,8 giây giáo phóng thẳng theo vạch: 2 máu cho Foxy, 8 máu cho quái.
+- Cụm giáo nạp lại sau 6 giây.
+- Trong sương, vạch đỏ chỉ thấy khi ở gần dưới 5 m.
+- Phòng khó nhất trước boss: phải vừa đánh, vừa đọc vạch, vừa dụ quái vào vạch.
+- Thay máu sủi quanh Foxy bản 1.
+
+**18 · Đá Bịt Mạch Máu** — Giải đố · Quiz ★2 · M
+- Ba mạch máu chảy ngang lối đi, ai lội qua thì chậm. Cạnh đó có tảng đá đỏ.
+- Đánh đá thì đá lăn một ô theo hướng đòn. Lăn đá bịt cả ba mạch thì lòng hồ cạn, lộ lối tới trụ.
+- Đá lăn vào góc thì kẹt, nên có cần gạt để đưa đá về chỗ cũ.
+- Phòng nghỉ sau 14: không quái mới.
+
+### Rừng nấm (42, 06, 27)
+
+**42 · Nấm Bật** — Hỗ trợ · ★1 · M
+- Nấm mũ căng mọc cạnh mặt nước. Bước lên thì Foxy nảy theo một đường cong cố định sang nấm hoặc bờ bên kia. Bay 0,8 giây, không bị đòn trong lúc bay.
+- Chuỗi 3 nấm dẫn tới gò đất có rương.
+- Quái không dùng được nấm.
+- Bỏ Hoa Gió bản 1.
+
+**06 · NPC** — giữ nguyên lều Bà Croak.
+- Thêm nấm "thở": nấm quanh lều sáng lên theo bước chân Foxy. Thuần hình ảnh, S.
+
+**27 · Bào Tử Ru Ngủ** — Dùng chung · Raid ★4 · M
+- Túi bào tử treo trên các cột nấm. Đánh túi thì bào tử phủ vòng 3,5 m trong 3 giây. Ai ở trong vòng **ngủ 2 giây**, cả Foxy lẫn quái.
+- Túi nổ thì làm túi bên cạnh (trong 4 m) nổ theo sau 0,5 giây, thành nổ dây chuyền.
+- Quái ngủ nhận gấp đôi sát thương ở đòn đầu.
+- Giữ trụ Hộ Mệnh: bảo vệ trụ bằng cách ru ngủ cả đợt quái.
+
+### Thánh địa ngập (40, 10, 03)
+
+**40 · Gương Thánh Địa** — Giải đố · ★1 · M
+- Một tia sáng chiếu từ khe vòm đền. Ba bệ gương xoay được (mỗi lần đánh xoay 45°).
+- Dẫn tia sáng tới bức tượng áo choàng thì sương ở lối đông tan, mở đường ngắn tới kho báu 10.
+- Lối tây tới boss luôn mở. Câu đố chỉ để lấy thưởng.
+
+**10 · Bậc Đá Theo Tiếng Chuông** — Giải đố · Secret ★1 · S–M
+- Bậc đá chìm dưới nước. Mỗi khi chuông của phòng 11 đã được đánh (cờ lưu), bậc đá ở đây nổi lên dẫn tới rương thứ hai.
+- Liên kết hai đầu map: người chơi nhớ chiếc chuông đầu tiên.
+
+**03 · Mặt Nước Trong** — Ngắm cảnh · Checkpoint ★0 · S
+- Vũng nước trong phản chiếu Foxy. Lửa trại cuối trước boss.
+
+## 3. Độ khó trên tuyến chính (bản 2)
+
+```
+00 29 11 24 41 32 01 33 16 35 36 20 37 13 17 02 39 28 44 14 18 40 03 05
+ 0  1  1  4  1  ·  0  1  2  0  2  3  0  ·  2  0  1  4  3  5  2  1  0 Boss
+```
+
+## 4. Thứ tự làm đề xuất
+
+Làm trước các cơ chế dùng lại được nhiều lần và đổi cảm giác chơi nhiều nhất:
+
+1. **Vật đánh trượt / đánh bay** (Quan Tài Trồi 24, Pháo Hoa Xịt 22, Đá Bịt Mạch 18): chung một script "đánh thì vật trượt theo hướng đòn".
+2. **Vùng dùng chung có nhịp** (Nước Máu Dâng 44, Giáo Trận 14, Rễ Trồi 17): chung một script "vùng bật/tắt theo nhịp, có báo trước".
+3. **Hiệu ứng trạng thái lên cả hai phe** (Lưới Cá 12, Bào Tử Ru Ngủ 27, Vại Màu 20, Bù Nhìn Mồi 19).
+4. Giải đố riêng (11, 15, 16, 33, 39, 40, 10).
+5. Ngắm cảnh và hỗ trợ (01, 02, 03, 31, 34, 35, 37, 41, 42).
+
+Mỗi gimmick có chữ cho người chơi (tên khi tương tác, gợi ý) phải có EN + VI trong catalog.
+
+## 5. Cần chốt
+
+- Lore: bóng người ở 37 và 41 có được phép không?
+- Hiệu ứng mới (nghỉ chân 01, hồi máu trong nắng 02, đánh lén 31) có lấn vai trò của bùa không?
+- Art: cần thêm quan tài, thùng pháo hoa, vại sơn, cụm giáo, chuông neo, nấm bật, giàn lưới, bia gỗ. Một phần đã có trong [`../art/misty_district_prop_requests.md`](../art/misty_district_prop_requests.md); phần còn lại cần bổ sung vào danh sách.

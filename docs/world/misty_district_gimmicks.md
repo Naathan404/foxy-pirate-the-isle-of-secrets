@@ -5,6 +5,8 @@ Bố cục 10 khu và lý do đặt khu: mục "Đề xuất khu theo cốt truy
 **vai trò** của gimmick và **độ khó** của phòng. Loại phòng (Raid, Quiz, Mobs, Checkpoint…) và
 nội dung bắt buộc trong bảng V2 vẫn giữ. Gimmick chỉ thêm cách chơi lên trên.
 
+**Mục 3 đã được thay bằng [`misty_new_gimmicks.md`](misty_new_gimmicks.md) (gimmick mới riêng từng phòng).** Gimmick đánh dấu ✔ ở đây là bản tạm dùng cơ chế có sẵn.
+
 Trạng thái: thiết kế. Cột "Dựng" ghi phần đã đưa vào game trong đợt 19/12/2026. Lore ở mục 5
 là **bản nháp chờ duyệt**: không đưa chữ đó vào game.
 
