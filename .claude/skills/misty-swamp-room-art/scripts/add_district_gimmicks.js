@@ -48,6 +48,8 @@ const SCENES = {
 	lantern_festival: "res://world/gimmick/misty_mechanisms/misty_lantern_festival.tscn",
 	hide_haystack: "res://world/gimmick/misty_mechanisms/misty_hide_haystack.tscn",
 	rest_bench: "res://world/gimmick/misty_mechanisms/misty_rest_bench.tscn",
+	dugout: "res://world/gimmick/misty_mechanisms/misty_dugout.tscn",
+	ghost_haulers: "res://world/gimmick/misty_mechanisms/misty_ghost_haulers.tscn",
 	regrow_hedge: "res://world/gimmick/misty_mechanisms/misty_regrow_hedge.tscn",
 	falling_tree: "res://world/gimmick/misty_mechanisms/misty_falling_tree.tscn",
 	mud_zone: "res://world/gimmick/mud/mud_zone.tscn",

@@ -93,6 +93,7 @@ func _process(_delta: float) -> void:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 	if _manager == null:
 		return
+	_close_pause_menu()
 	# Foxy cannot die: she is topped up every frame instead of ignoring hits, so the
 	# hit reactions and poison still run as in play.
 	var foxy := _foxy()
@@ -457,6 +458,14 @@ func _flag_count() -> int:
 
 func _has_campfire() -> bool:
 	return not _all(current_scene(), "CampfireRestPoint").is_empty()
+
+
+## The pause menu opens by itself when the window loses focus (someone using the computer
+## while the bot runs); close it, or the lap stalls in a paused tree.
+func _close_pause_menu() -> void:
+	for menu: Node in get_tree().root.find_children("*", "PauseMenu", true, false):
+		if menu.call("is_open"):
+			menu.call("_request_close")
 
 
 func _skip_dialogue() -> void:
