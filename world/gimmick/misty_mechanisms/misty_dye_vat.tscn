@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_dye_vat.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/city/misty_city_cauldron.png" id="2_art"]
+
+[node name="MistyDyeVat" type="Node3D"]
+editor_description = "Dyer's vat (Misty room 20): any hit splashes dye over 4 m; dyed enemies show through the grey and take 20% more damage for 12 s; dyed Foxy draws enemies within 14 m. Refills in 10 s. Needs a MistyGreyVeil in the room. Placeholder art: cauldron."
+script = ExtResource("1_script")
+trigger = 2
+radius_meters = 4.0
+warning_seconds = 0.15
+active_seconds = 0.3
+rest_seconds = 10.0
+rest_alpha = 0.0
+warning_alpha = 0.4
+active_alpha = 0.6
+
+[node name="Visual" type="Sprite3D" parent="."]
+offset = Vector2(0, 118.5)
+pixel_size = 0.009571
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture = ExtResource("2_art")

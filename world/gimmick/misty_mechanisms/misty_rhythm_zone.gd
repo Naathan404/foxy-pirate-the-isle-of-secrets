@@ -7,11 +7,12 @@ extends Node3D
 ##
 ## PERIODIC zones loop warning -> active -> rest with an offset, so neighbours can take turns.
 ## ON_ENTER zones wait until someone steps in, warn, act once, then rest (recharge).
+## MANUAL zones wait for `trigger_now` (a hit on a spore sac, say), then do the same.
 
 signal phase_changed(phase: Phase)
 
 enum Phase { REST, WARNING, ACTIVE }
-enum Trigger { PERIODIC, ON_ENTER }
+enum Trigger { PERIODIC, ON_ENTER, MANUAL }
 
 const PLAYER_GROUP := &"player"
 const ENEMY_GROUP := &"enemy"
@@ -93,6 +94,14 @@ func contains(point: Vector3) -> bool:
 	if radius_meters > 0.0:
 		return Vector2(local.x, local.z).length() <= radius_meters
 	return absf(local.x) <= box_size.x * 0.5 and absf(local.z) <= box_size.y * 0.5
+
+
+## Starts the warning now if the zone is resting and recharged. Returns whether it started.
+func trigger_now() -> bool:
+	if phase != Phase.REST or _phase_left > 0.0:
+		return false
+	_set_phase(Phase.WARNING, warning_seconds)
+	return true
 
 
 ## Holds the zone in its rest phase for `seconds` (a root hit at its base, for example).

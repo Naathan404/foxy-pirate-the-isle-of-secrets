@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_scarecrow.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/city/misty_city_scarecrow.png" id="2_art"]
+
+[node name="MistyScarecrow" type="Node3D"]
+editor_description = "Scarecrow decoy (Misty room 19): Foxy's hit makes it spin 6 s; enemies within 10 m go for it; its arms lash everyone within 1.8 m every second (2 HP enemies, 1 HP Foxy). Breaks after 2 spins."
+script = ExtResource("1_script")
+trigger = 2
+radius_meters = 1.8
+warning_seconds = 0.1
+active_seconds = 6.0
+rest_seconds = 1.0
+mark_color = Color(0.85, 0.7, 0.3, 1)
+rest_alpha = 0.0
+warning_alpha = 0.3
+active_alpha = 0.35
+
+[node name="Visual" type="Sprite3D" parent="."]
+offset = Vector2(0, 124.5)
+pixel_size = 0.010701
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture = ExtResource("2_art")

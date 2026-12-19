@@ -24,6 +24,11 @@ const SCENES = {
 	blood_tide: "res://world/gimmick/misty_mechanisms/misty_blood_tide.tscn",
 	spear_lane: "res://world/gimmick/misty_mechanisms/misty_spear_lane.tscn",
 	root_wall: "res://world/gimmick/misty_mechanisms/misty_root_wall.tscn",
+	spore_sac: "res://world/gimmick/misty_mechanisms/misty_spore_sac.tscn",
+	dye_vat: "res://world/gimmick/misty_mechanisms/misty_dye_vat.tscn",
+	grey_veil: "res://world/gimmick/misty_mechanisms/misty_grey_veil.tscn",
+	scarecrow: "res://world/gimmick/misty_mechanisms/misty_scarecrow.tscn",
+	bounce_mushroom: "res://world/gimmick/misty_mechanisms/misty_bounce_mushroom.tscn",
 	mud_zone: "res://world/gimmick/mud/mud_zone.tscn",
 	firework_crate: "res://world/gimmick/misty_mechanisms/misty_firework_crate.tscn",
 };
@@ -49,11 +54,13 @@ function value(v) {
 }
 
 function stripOld(blocks) {
+	// Only node blocks are dropped whole. Resource lines go one by one: a block can hold other
+	// resources glued under ours with no blank line, and those must stay.
 	const ours = (header) => /node name="District/.test(header) && /parent="\."/.test(header)
-		|| /parent="District/.test(header)
-		|| /id="district_/.test(header);
+		|| /parent="District/.test(header);
 	return blocks.filter((block) => !ours(block.split("\n")[0]))
-		.map((block) => block.split("\n").filter((line) => !/id="district_/.test(line)).join("\n"));
+		.map((block) => block.split("\n").filter((line) => !/id="district_/.test(line)).join("\n"))
+		.filter((block) => block.trim() !== "");
 }
 
 function build(room, spec) {

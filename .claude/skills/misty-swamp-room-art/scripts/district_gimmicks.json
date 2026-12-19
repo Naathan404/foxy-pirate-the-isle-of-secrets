@@ -303,54 +303,89 @@
         }
       ]
     },
-    "20": {
-      "note": "Faded hamlet fog banks in two corners: fight in the clear middle or chase the monsters into the fog; Luminous Blooms clear it for a while",
+    "19": {
+      "note": "Scarecrow decoys (misty_new_gimmicks.md): hit one and enemies within 10 m go for it while its arms lash everyone close; lure them into the mud around it. Two spins each",
       "pieces": [
         {
-          "name": "NorthwestFog",
-          "kind": "dense_fog",
+          "name": "ScarecrowWest",
+          "kind": "scarecrow",
           "at": [
-            -9,
-            -8
-          ],
-          "set": {
-            "size": [
-              12,
-              9
-            ],
-            "fog_height": 2.6
-          }
+            -8,
+            -6
+          ]
         },
         {
-          "name": "SoutheastFog",
-          "kind": "dense_fog",
+          "name": "ScarecrowNortheast",
+          "kind": "scarecrow",
           "at": [
             9,
-            9
+            -8
+          ]
+        },
+        {
+          "name": "ScarecrowSouth",
+          "kind": "scarecrow",
+          "at": [
+            1,
+            6
+          ]
+        }
+      ]
+    },
+    "20": {
+      "note": "Dye vats (misty_new_gimmicks.md): grey enemies fade beyond 4 m; splash a vat to dye them (visible, +20% damage for 12 s). Dyed Foxy draws enemies within 14 m. Replaces the v1 fog banks",
+      "pieces": [
+        {
+          "name": "GreyVeil",
+          "kind": "grey_veil",
+          "at": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "VatIndigo",
+          "kind": "dye_vat",
+          "at": [
+            -11,
+            -9
           ],
           "set": {
-            "size": [
-              12,
-              9
-            ],
-            "fog_height": 2.6
+            "dye_color": "Color(0.3, 0.42, 0.95, 1)"
           }
         },
         {
-          "name": "WestBloom",
-          "kind": "luminous_bloom",
+          "name": "VatMadder",
+          "kind": "dye_vat",
           "at": [
-            -12,
-            1
-          ]
+            11,
+            -9
+          ],
+          "set": {
+            "dye_color": "Color(0.9, 0.22, 0.2, 1)"
+          }
         },
         {
-          "name": "EastBloom",
-          "kind": "luminous_bloom",
+          "name": "VatTurmeric",
+          "kind": "dye_vat",
           "at": [
-            12,
-            2
-          ]
+            -11,
+            10
+          ],
+          "set": {
+            "dye_color": "Color(0.98, 0.8, 0.2, 1)"
+          }
+        },
+        {
+          "name": "VatLeaf",
+          "kind": "dye_vat",
+          "at": [
+            11,
+            10
+          ],
+          "set": {
+            "dye_color": "Color(0.35, 0.8, 0.3, 1)"
+          }
         }
       ]
     },
@@ -533,6 +568,59 @@
         }
       }
     },
+    "27": {
+      "note": "Sleep spores (misty_new_gimmicks.md): hit a sac and everyone in 3.5 m sleeps 2 s; bursts chain to sacs within 4 m. Pairs sit on the approach lanes so a wave can be put to sleep before it reaches the pillar",
+      "pieces": [
+        {
+          "name": "SacWestA",
+          "kind": "spore_sac",
+          "at": [
+            -10,
+            1
+          ]
+        },
+        {
+          "name": "SacWestB",
+          "kind": "spore_sac",
+          "at": [
+            -9,
+            -3
+          ]
+        },
+        {
+          "name": "SacEastA",
+          "kind": "spore_sac",
+          "at": [
+            9.5,
+            4
+          ]
+        },
+        {
+          "name": "SacEastB",
+          "kind": "spore_sac",
+          "at": [
+            9.5,
+            0
+          ]
+        },
+        {
+          "name": "SacNorth",
+          "kind": "spore_sac",
+          "at": [
+            3,
+            -9
+          ]
+        },
+        {
+          "name": "SacSouth",
+          "kind": "spore_sac",
+          "at": [
+            -2,
+            10
+          ]
+        }
+      ]
+    },
     "36": {
       "note": "Festival street lanterns in the fog",
       "pieces": [
@@ -628,42 +716,41 @@
       ]
     },
     "42": {
-      "note": "Bounce mushrooms (Gale Bulbs until the mushroom art exists) across the flooded floor",
+      "note": "Bounce mushrooms (misty_new_gimmicks.md): the reward chest sits on an islet in the south-east lake; step on the bank mushroom, then the islet one, to reach it; a third flings Foxy home",
       "pieces": [
         {
-          "name": "WestBounce",
-          "kind": "gale_bulb",
+          "name": "BounceBank",
+          "kind": "bounce_mushroom",
           "at": [
-            -11,
-            2.2
+            2,
+            6
           ],
           "set": {
-            "speed_boost_duration_seconds": 6,
-            "respawn_seconds": 12
+            "landing": "Vector3(3.4, 0, 6.4)"
           }
         },
         {
-          "name": "NorthBounce",
-          "kind": "gale_bulb",
+          "name": "BounceIslet",
+          "kind": "bounce_mushroom",
           "at": [
-            2.2,
-            -11
+            6.6,
+            13.6
           ],
           "set": {
-            "speed_boost_duration_seconds": 6,
-            "respawn_seconds": 12
+            "landing": "Vector3(5.2, 0, -3.2)"
           }
         },
         {
-          "name": "SouthBounce",
-          "kind": "gale_bulb",
+          "name": "BounceHome",
+          "kind": "bounce_mushroom",
           "at": [
-            10,
-            8
+            13.2,
+            12
           ],
           "set": {
-            "speed_boost_duration_seconds": 6,
-            "respawn_seconds": 12
+            "landing": "Vector3(-10.7, 0, -7.5)",
+            "flight_seconds": 1.1,
+            "arc_height_meters": 4
           }
         }
       ]

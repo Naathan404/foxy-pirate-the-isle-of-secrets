@@ -303,6 +303,12 @@ Làm trước các cơ chế dùng lại được nhiều lần và đổi cảm
   - 14 Giáo Trận: 3 vạch dài 16–20 m. Bước vào vạch thì báo trước 0,8 s rồi giáo phóng: Foxy mất 2, quái mất 8. Nạp lại 6 s.
   - 17 Rễ Trồi: 3 hàng rễ, mỗi hàng chu kỳ 6 s (báo 1 s, trồi 3 s), lệch nhau 2 s. Rễ trồi thì chặn người và chặn đạn, đẩy ai đứng trên sang bên gần hơn, không gây sát thương. Đánh vào rễ đang chìm thì rễ nằm yên 5 s.
   - Ảnh đang tạm: vùng chỉ là mảng màu phẳng; cụm giáo mượn ảnh hàng rào cọc; rễ mượn ảnh tường bị rễ nuốt.
+- Nhóm hiệu ứng trạng thái (19/12/2026). Kiểm bằng `test_status_gimmicks.gd`:
+  - 27 Bào Tử Ru Ngủ: 6 túi thành từng cặp trên các lối quái tiến vào trụ. Đánh túi thì vòng 3,5 m phủ bào tử 3 giây; quái trong vòng đứng im 2 giây, Foxy bị chậm còn 20% và choáng váng 2 giây. Túi cách nhau dưới 4 m nổ dây chuyền sau 0,5 giây. Túi mọc lại sau 12 giây. **Chưa làm** "quái ngủ nhận gấp đôi đòn đầu".
+  - 20 Vại Màu: quái mờ dần khi cách Foxy hơn 4 m (gần như mất hẳn từ 8 m). Bốn vại ở bốn góc, mỗi vại một màu. Đánh vại thì quái trong vòng 4 m bị nhuộm 12 giây: hiện rõ, nhận thêm 20% sát thương. Foxy bị nhuộm thì mọi quái trong 14 m lao vào Foxy. Vại đầy lại sau 10 giây. Đã bỏ sương bản 1. Thêm `damage_taken_multiplier` vào `EnemyBase` (mặc định 1).
+  - 19 Bù Nhìn Mồi: 3 bù nhìn cạnh các bãi bùn. Chỉ đòn của Foxy làm bù nhìn quay (6 giây). Quái trong 10 m bỏ Foxy để đánh bù nhìn. Tay bù nhìn quật mọi thứ trong 1,8 m mỗi giây: quái 2 máu, Foxy 1. Gãy sau 2 lần quay.
+- 42 Nấm Bật (giải đố): hồ khoét ở góc đông nam có hai đảo; rương thưởng (hiện khi hạ 2 quái còn lại) nằm trên đảo xa. Nấm bờ → đảo giữa → đảo rương, nấm thứ ba đưa Foxy về. Bay 0,8–1,1 giây, không bị đòn. Kiểm bằng `test_bounce_mushrooms.gd`.
+- Quái ra khỏi vùng đất: `check_enemy_reach.gd` cho quái hoạt động trong từng phòng và đo chỗ Foxy không với tới. Lần chạy đầu: 4 phòng lỗi (32, 36, 38, 39), đều do quái đặt sẵn hoặc đáp xuống hồ khoét. Đã dời quái. Thêm node `EnemyLandGuard` vào 4 base scene Misty: quái đứng dưới đất mà ở ngoài vùng đất quá 0,6 giây thì bị đưa về bờ gần nhất. Quái đang bay không bị đụng tới.
 
 1. **Vật đánh trượt / đánh bay** (Quan Tài Trồi 24, Pháo Hoa Xịt 22, Đá Bịt Mạch 18): chung một script "đánh thì vật trượt theo hướng đòn".
 2. **Vùng dùng chung có nhịp** (Nước Máu Dâng 44, Giáo Trận 14, Rễ Trồi 17): chung một script "vùng bật/tắt theo nhịp, có báo trước".

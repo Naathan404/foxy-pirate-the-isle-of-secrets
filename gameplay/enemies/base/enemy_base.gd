@@ -72,6 +72,8 @@ var dead: bool = false
 var dies_falling_over_void: bool = true
 var pending_hit_direction: Vector3 = Vector3.ZERO
 var pending_knockback_multiplier: float = 1.0
+## Scales every hit this enemy takes (a Misty dye splash marks it to take more). 1 = normal.
+var damage_taken_multiplier: float = 1.0
 var pending_charm_stun_seconds: float = 0.0
 var stagger_amount: float = 0.0
 var _defense_objective: Node3D
@@ -385,7 +387,7 @@ func receive_damage(damage: DamageContext) -> float:
 	pending_knockback_multiplier = maxf(0.0, damage.knockback_multiplier)
 	var previous_source := _damage_source
 	_damage_source = damage.source
-	var applied_hp := hp.take_damage(damage.amount_hp)
+	var applied_hp := hp.take_damage(damage.amount_hp * damage_taken_multiplier)
 	_damage_source = previous_source
 	if applied_hp > 0.0:
 		if not dead and hp.is_alive():
