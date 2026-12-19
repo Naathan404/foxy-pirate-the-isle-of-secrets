@@ -11,7 +11,7 @@ bar to defeat the boss. This uses the normal health and death signals, including
 defeat feedback, room progression and reward chest. Attack the chest to release its
 items. Click `Debug: Phase 2` to test the second phase.
 
-Edit `res://data/bosses/blubberbeard_data.tres` to tune HP, phase thresholds, skill order,
+Edit `res://data/bosses/blubberbeard_data.tres` to tune HP, phase thresholds, available skills,
 damage and timing. The `CaptainBlubberbeard` root node (`BlubberbeardBoss`) also exposes charge acceleration and recovery
 deceleration. The reward chest scene exposes its `rewards` array in the Inspector;
 as with the existing treasure chest, attack it to open it. Its default rewards are Ancient
@@ -35,19 +35,19 @@ It also widens the player camera during the fight and restores its original fiel
 on defeat or when leaving the scene. HP and attack damage remain editable through the
 boss data resource.
 
-The first `hits_before_counter` damaging hits outside super-armored attack windows show the
-hurt reaction; the next vulnerable hit triggers `COUNTER_SHOCK` recoil followed immediately by
-a close-range `SPIKY_INFLATION` burst and prolonged giant spiky hold (`spiky_hold_duration`,
-no projectile needles). During active windups, parabolic leap, spiky hold, and
-Anchor Whirlwind, `super_armor_during_attacks` keeps attacks uninterruptible while still taking
-full damage and hit flash. `hits_before_counter`, `counter_cooldown`, `spiky_hold_duration`, and
-`super_armor_during_attacks` are exposed on `CaptainBlubberbeard` (`BlubberbeardBoss`).
+Damaging hits charge `hits_before_counter`, but cannot interrupt recovery or insert an
+extra attack. When the AI next selects `SPIKY_INFLATION`, a charged counter starts with
+`COUNTER_SHOCK` recoil, then uses the same inflation windup as a normal puff. Active
+windups, leaps, inflation holds and whirlwinds retain super armor while taking HP damage.
 
-Powder barrels show their damage radius on the ground as soon as the throw is prepared;
-the indicator intensifies until detonation. The barrels travel more slowly, and the
-default barrage throws one to three barrels with a longer gap between throws. Its count
-and timing remain configurable in the `Barrel Barrage` properties of each barrel skill
-resource.
+Powder barrels show their damage radius as soon as the throw is prepared. Each barrage
+has three waves: `1 -> 2 -> 3`, `1 -> 2 -> 4`, then `1 -> 2 -> 5` across the phases.
+Wave gaps are fixed at 0.4s in phase 1 and 0.35s afterward. Each wave is a symmetric fan
+centered on the player's position at preparation, with a 0.8m gap between blast circles.
+`blubberbeard_barrel_layout.gd` moves or turns the whole formation to avoid old barrels and
+the shore; tight spaces reduce its count instead of scattering individual landing spots.
+Warnings lock before the hand release and never chase the player in flight. The old
+`barrel_spread_min_radius` / `barrel_spread_max_radius` settings are removed.
 
 Barrel and death explosions play `powder_explosion_sheet.png` (1536x768, eight 384 px frames,
 0.57 s) on one `AnimatedSprite3D`, in the captain's inked cel style, with `powder_ember.png` as
@@ -59,17 +59,46 @@ See `res://gameplay/bosses/README.md` for the shared boss and behavior extension
 
 ## Stage B Combat Kit & AI Rework
 
-- **Position-Aware Dynamic AI & Circling Pacing (`blubberbeard_ai.gd`, `blubberbeard.gd`):** Chooses skills using structured distance + arena-boundary rules (`POSITION_RULES`), per-skill cooldowns, repeat penalties, and weighted randomness:
-  - *Close (`<= 4.5m`):* heavily favors `SPIKY_INFLATION` (plus `ANCHOR_WHIRLWIND` / `ANCHOR_SLAM` in open space), never jumps away.
-  - *Mid (`4.5–9.5m`):* open space mixes `SKY_DIVE`, `POWDER_BARREL`, and `ANCHOR_WHIRLWIND`; near cliff/wall edges strongly prefers `POWDER_BARREL`.
-  - *Far (`> 9.5m`):* open space randomizes across `SKY_DIVE` (parabolic leap), `POWDER_BARREL`; when the player is near an arena boundary (`ai_boundary_margin = 3.6m`), strictly chooses `POWDER_BARREL` (and keeps barrel spread inside walkable ground) so ground craters do not spawn awkwardly off edges.
-  - After each `RECOVERY`, the boss enters a `WAIT` circling stalk window (`1.85s` Phase 1 / `1.25s` Phase 2 with jitter). `max_hp` is `200.0` (`1.5–3.0` skill damage).
-- **Parabolic Leap / Sky Dive (`blubberbeard_skydive.gd`):** Replaces `BELLY_CHARGE`. Blubberbeard squats and launches on a heavy parabolic arc straight onto the player's locked spot (`blubberbeard_props.png` frame `3`), casting a ground shadow below and emitting movement dust puffs along the flight arc (without an initial takeoff smoke burst) before slamming down with a shattered seabed crater AoE (frame `2`).
+- **Distance-aware attack selection (`blubberbeard_ai.gd`, `blubberbeard_data.tres`):**
+  - The phase skills are a pool, not a fixed sequence. Close targets favor inflation and
+    whirlwind; distant targets favor leaps and barrels. Telegraphs stay unchanged.
+    Phase 1 includes the quake again, with a 7s opening cooldown.
+  - The last attack is excluded when another suitable move is ready; the attack before
+    it receives reduced weight. Cooldowns are always respected, and unsafe shore jumps
+    are skipped. The cutscene can still force its opening spiral.
+  - Major arena patterns have a 6s shared gap and require a regular attack between them.
+    They cannot stack with an existing pattern or live barrels. The planted anchor
+    blocks moves requiring the anchor, but permits ordinary barrels, leaps and inflation.
+  - Recovery uses only the skill's recovery time. Independent hazard lifetime never
+    stretches the recovery animation or adds a second wait. Normal action intervals
+    are 0.65s / 0.45s / 0.3s; inflation holds are 0.65s / 0.7s / 0.75s.
+  - Hits charge the inflation counter without cutting short the recovery opening.
+    The one-off last stand retains its staged patterns and resumes combat afterward.
+  - `smart_skill_selection = false` retains sequential selection for debugging.
+- **Parabolic Leap / Sky Dive (`blubberbeard_skydive.gd`):** One / two / three jumps
+  across the phases, configured by `skydive_jump_count`. Each landing deals one burst;
+  the next jump reacquires a safe marked destination after a 0.4s landing beat
+  (`skydive_rebound_seconds`). If a landing damages Foxy, the next jump also waits for
+  her to land and leave hit stun, plus 0.2s to regain control. Its full flight warning
+  follows that opening; dodged or invulnerability-blocked hits keep the normal cadence.
+  After the final landing the captain is briefly stunned
+  for 0.65 / 0.85 / 1.05s (`skydive_exhaustion_seconds`). Interruptions clear the remaining
+  jumps. The separate quake remains one leap followed by its geysers.
 - **Proportional Scale, Colliders & Debug Phase 2 (`blubberbeard_size_rig.gd`, `blubberbeard.tscn`, `boss_health_ui.tscn`):** The Spine artwork, `Body` cylinder collider (`1.25m`), contact `ChargeHitBox` (`1.0m`), and AoE damage zones scale dynamically via `boss_size_scale`, Phase 2 enrage (`1.1x`), and `SPIKY_HOLD` (`1.32x`), while `HurtBox` (`1.85m+`) always extends beyond `Body` and `ChargeHitBox` so melee players can fight close safely. In debug builds (`OS.is_debug_build()`), click `Debug: Phase 2` in `BossHealthUI` to test Phase 2 directly without dealing attack damage.
 - **Walk (`blubberbeard_visual.gd`):** the walk clip turns as fast as the ground is covered (1.2-2.3 cycles a second, backwards when backing away), steps are widened 1.35x at runtime, dust rises on footfalls and a soft contact shadow keeps the soles on the sand.
-- **Spiky Hold & Counter (`blubberbeard.gd`):** Replaces the old balloon flee evade and spike projectiles. Blubberbeard inflates huge (`1.32x`) bristling spines around his body for `spiky_hold_duration` (`~1.2s–1.35s`), dealing an initial radial burst AoE and punishing melee contact while puffed before exhaling. After `hits_before_counter` (`6` in `blubberbeard_room.tscn`, `counter_cooldown = 7.5`), vulnerable hits trigger `COUNTER_SHOCK` followed by an immediate Spiky Hold counter; `super_armor_during_attacks = true` keeps active attacks uninterruptible.
-- **Escalating Barrel Barrage (`POWDER_BARREL`):** Throws escalating waves (`1 -> 2 -> 3` in Phase 1, `1 -> 2 -> [3..5]` simultaneous salvo in Phase 2). Initial waves follow the player's current position directly while subsequent/final barrels scatter randomly nearby.
-- **Anchor Chain Whirlwind (`anchor_whirlwind_rig.gd`, `whirlwind_anchor.png`, `whirlwind_chain.png`, `blubberbeard_props.png`):** Phase 2 attack telegraphing a cursed compass warning seal before swinging the anchor, a chain drawn from his hand and a cleave arc along the anchor's path for 2 rotations around Blubberbeard (`tag = &"boss_whirlwind"`). Foxy gets out of the circle during the warning or dashes through the arm; still under it when the dash ends, she is hit.
+- **Spiky Hold & Counter (`blubberbeard.gd`):** Inflation grows the boss to `1.32x`.
+  Only the initial burst deals damage; the warning ends at that burst and the hold
+  has no contact damage. Colliders shrink after the recovery pose is set, including
+  interruptions. The counter is a telegraphed version of the selected puff, never an
+  extra move inserted when Foxy lands a hit. Its normal windup duration is preserved.
+- **Escalating Barrel Barrage (`POWDER_BARREL`):** Three fixed waves per phase as above.
+  Each wave locks a symmetric formation around Foxy before release.
+- **Anchor Chain Whirlwind (`anchor_whirlwind_rig.gd`, `blubberbeard_whirlwind_visual.gd`):**
+  A solid low-poly anchor, instanced metal chain links and a fading mesh ribbon replace
+  the painted seal, chain quad and cleave sprites. The warning circle matches the sweep.
+  The boss plants his feet for both rotations: 7.2 rad/s in phase 2, 8.4 rad/s in phase 3.
+  A dash passes through the arm; staying under it after the dash can still take damage.
+  Locomotion explicitly releases finished recovery poses; phase-shift poses hold still.
 - **Anchor Chain Whirlwind & Spiral Knockback (`anchor_whirlwind_rig.gd`, `player_hit.gd`):** Phase 2 attack swinging an outward-facing horizontal anchor head on an iron chain (`tag = &"boss_whirlwind"`), sending `PlayerHit` into a brief tangential+radial spiral knockback (`~0.52s`) with an overhead dizzy star halo (`DizzyStarsHalo`).
 - **Locked Room & Collapsing Bridge (`blubberbeard_room.gd`, `blubberbeard_arena.gd`):** Entering `blubberbeard_room.tscn` while Blubberbeard is alive immediately locks `Exits/LeftPath/SceneChangeTrigger`, raises a collapse barrier (`ExitBridge/ExitCollapseBarrier`), and drops the wooden exit bridge (`ExitBridge`) into the sea. Defeating Blubberbeard (`fight_finished`) unlocks the exit and restores the bridge; re-entering the room after defeat keeps the bridge intact. Phase 2 also shifts the room `WorldEnvironment` to a darker storm tone.
 
@@ -104,21 +133,23 @@ Phases share `max_hp = 200`: phase 1 covers 100–65%, phase 2 65–33%, phase 3
   step into the band that has just struck, then out again before the centre lands. The
   room storm pauses during the channel. The boss cannot take damage during the lightning
   windup or channel, including the pause after the final band; damage resumes in recovery.
-- **AI:** `BlubberbeardPlayerReading` tracks Foxy's velocity and habits (crowding, kiting, standing
-  still, dash spam) to weight skills and, from phase 2, to aim leaps and barrels ahead.
-  `BlubberbeardAI.pick_follow_up` chains one follow-up attack (`phase1_chain_chance`,
-  `phase2_chain_chance`, `final_phase_chain_chance`); the final phase may add
-  `final_phase_chain_links` attacks to one chain.
+- **AI:** `BlubberbeardPlayerReading` tracks velocity only, so phase 2+ can aim marked
+  landings ahead of Foxy. It does not infer habits.
+  `select_skill_index(phase, phase_index, player_distance, damage_size_scale,
+  player_near_boundary)` returns `-1` only if no suitable skill is ready; the boss
+  patrols and retries after 0.25s. Legacy chain
+  chance, chain length, wait jitter, distance-weight and opportunistic slam exports
+  are removed. Skill recovery is configured directly through `recovery`.
 
-- **Signature patterns (`blubberbeard_patterns.gd`):** shapes set loose on the arena while the
-  captain keeps attacking. `TIDAL_QUAKE` (phases 1-2): a leap, then 6/8/11 geysers spreading in
+- **Signature patterns (`blubberbeard_patterns.gd`):** independent hazards with exclusions
+  enforced by the AI. `TIDAL_QUAKE` (phases 1-2 and the finale): a leap, then 6/8/11 geysers in
   three waves. `POWDER_SHOW` (phases 2-3): five barrels on the points of a star, blowing in the
   order a star is drawn, then one in the middle. `THUNDER_SPIRAL` (phase 3, opens it,
   `blubberbeard_lightning_wheel.gd`): an anchor is driven into the sand and three arms of
   lightning sweep round it for 7 s, stop and sweep back, while the anchor bursts every 2.3 s.
   A dash passes through an arm. Hacking the anchor (14 HP) ends it and staggers him for 3 s;
-  until then he does not use the whirlwind, anchor slam or Thunder Rings. The three share a 7 s
-  spacing in `BlubberbeardAI`. Geyser and barrel circles never cross: the quake and the
+  until then he does not use the whirlwind, anchor slam or Thunder Rings. The boss keeps
+  fighting while the wheel is active. Geyser and barrel circles never cross: the quake and the
   show wait for circles already marked, and no barrels are thrown while theirs are.
 - **Returned barrels (`boss_hazard.gd`):** for 0.45 s after landing a barrel glows gold; a hit
   sends it back for 8 HP and a 1.2 s stagger (6 s between staggers). The star's middle barrel
@@ -126,7 +157,8 @@ Phases share `max_hp = 200`: phase 1 covers 100–65%, phase 2 65–33%, phase 3
 - **Charged barrels:** in phase 3, a barrel caught by any lightning strike blows 0.35 s later
   with 35% more radius.
 - **Last stand (`blubberbeard_last_stand.gd`):** once, at 10% HP: quake, powder show and spiral
-  back to back while nothing hurts him, then 4 s exhausted.
+  back to back while nothing hurts him, then resumes normal combat without an automatic
+  stun. Natural wheel expiry never staggers him; breaking the anchor still earns its stun.
 
 Venom Spit is no longer in any phase. Its code (`blubberbeard_venom_hazard.gd`, the skill kind,
 visual clips and cues) is unused.

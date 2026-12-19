@@ -45,6 +45,10 @@ func patrol(delta: float) -> void:
 	if not is_instance_valid(target):
 		_halt()
 		return
+	_boss.visual.moving = true
+	if not _boss.visual.moving:
+		_halt()
+		return
 	_strafe_flip_timer -= delta
 	if _strafe_flip_timer <= 0.0:
 		_strafe_flip_timer = randf_range(1.2, 2.2)
@@ -65,7 +69,6 @@ func patrol(delta: float) -> void:
 	var velocity: Vector3 = move.direction * _boss.move_speed * float(move.speed_ratio)
 	_boss.velocity.x = velocity.x
 	_boss.velocity.z = velocity.z
-	_boss.visual.moving = true
 	_boss.visual.face_direction(toward)
 	_kick_up_dust(delta, move.direction)
 
