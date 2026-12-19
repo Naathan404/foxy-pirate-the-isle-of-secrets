@@ -44,6 +44,8 @@ var _bot_classes := {
 	"MistyRaisingBridge": MistyRaisingBridge,
 	"MistyBurrowHole": MistyBurrowHole,
 	"MistyGhostOrder": MistyGhostOrder,
+	"MistySluiceGate": MistySluiceGate,
+	"MistyFloodPlot": MistyFloodPlot,
 	"TreasureChest": TreasureChest,
 	"ExitSeal": ExitSeal,
 	"BossBase": BossBase,
@@ -347,6 +349,23 @@ func _fight(scene: Node) -> void:
 	record("fight", "room never went quiet within %.0f s" % CLEAR_TIMEOUT_SECONDS)
 
 
+## Room 15: a pillar in a flooded plot will not light, but a lit one keeps burning when water
+## comes. While a flooded plot holds an unlit pillar, open a gate beside it to send the water on.
+func _steer_water(scene: Node) -> void:
+	var gates: Array = _all(scene, "MistySluiceGate")
+	for gate: MistySluiceGate in gates:
+		if gate.is_flowing():
+			return
+	for gate: MistySluiceGate in gates:
+		for plot: MistyFloodPlot in [gate.plot_a, gate.plot_b]:
+			if plot == null or not plot.flooded:
+				continue
+			for pillar: MistySustainPillar in plot.pillars:
+				if not pillar.is_lit():
+					gate.receive_damage(_hit(gate, 1.0))
+					return
+
+
 func _light_sustain_pillars(scene: Node) -> void:
 	# A flooded pillar needs its vent plugged first: carry the rock onto the vent, as a player
 	# rolling it there would. The vent notices the resting rock on its next physics frame.
@@ -358,6 +377,8 @@ func _light_sustain_pillars(scene: Node) -> void:
 		if pillar.required_weapon != null:
 			hit.weapon_id = pillar.required_weapon.weapon_id
 		pillar.receive_damage(hit)
+	# After lighting: the gates only move water off pillars that are still dark.
+	_steer_water(scene)
 
 
 func _kill(enemy: EnemyBase) -> void:
