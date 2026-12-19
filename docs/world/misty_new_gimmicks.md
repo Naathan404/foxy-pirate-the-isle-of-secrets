@@ -123,7 +123,7 @@ Kiểm tra cân bằng vai trò:
 - Có 3 đụn rơm. Phòng có 4 Nấm (nhiệm vụ có sẵn), nên đây là nơi dạy lối đánh lén.
 
 **15 · Cổng Cống Điều Nước** — Giải đố · Quiz ★2 · M
-- Ruộng chia ba ô. Hai cổng cống: quay cổng nào thì nước chảy sang ô bên cạnh. Ô ngập thành bùn (chậm, khóa Dash), ô cạn đi được.
+- Ruộng chia ba ô. Hai cổng cống: đánh cổng nào thì nước chảy sang ô bên cạnh. Ô ngập thành bùn (chậm, khóa Dash), ô cạn đi được.
 - Bốn trụ Duy Trì nằm ở các ô khác nhau.
 - Người chơi phải xoay nước để từng ô cạn đúng lúc. Không có cách nào làm cả ba ô cùng cạn: luôn còn một ô ngập.
 - Nước đổi dần trong 1,5 giây, có tiếng nước chảy.
@@ -317,6 +317,7 @@ Làm trước các cơ chế dùng lại được nhiều lần và đổi cảm
 - 37 Bóng Xóm Chỉ Trụ (giải đố, 19/12/2026). Kiểm bằng `test_ghost_order.gd`: một bóng người bằng sương (không mặt, không chữ) đứng cạnh trụ Dồn Lực cần nạp tiếp theo. Thứ tự đổi mỗi lần vào phòng. Nạp đúng trụ thì bóng sang trụ kế, mỗi lần một dáng khác (phơi đồ, kéo nước, trẻ con chạy). Nạp sai trụ thì cả ba trụ mất sức và bóng quay về trụ đầu. Nạp đủ ba trụ đúng thứ tự thì trụ Đồng Bộ hoàn tất.
 - 40 Gương Thánh Địa (giải đố, 19/12/2026). Kiểm bằng `test_mirrors.gd`: tia sáng đi từ lối bắc xuống. Ba bệ gương, mỗi đòn xoay 45°. Xoay đúng (bắc 1 đòn, tây 3, nam 5) thì tia vòng qua phía tây rồi rọi vào tượng áo choàng: tượng sáng và hai trụ Duy Trì sáng hẳn, chỉ còn nạp hai trụ Dồn Lực. Vẫn bắn sáng hai trụ Duy Trì bằng cung như cũ được. Lưu cờ `misty_room_40_mirror_lit`. Thay cho "sương lối đông tan" ở bản 1: phòng không có lối tắt nào để mở.
 - 16 Chim Đá Đài Phun (giải đố, 19/12/2026). Kiểm bằng `test_bird_chorus.gd`: đài phun cạn ở phía tây, bốn tượng chim quanh. Foxy lại gần (7 m) thì đài phun tưới lần lượt 4 tượng (tượng ướt sáng lên 0,6 giây). Foxy đánh các tượng đúng thứ tự đó thì đài phun chảy lại, hai trụ Duy Trì sáng hẳn và trụ Đồng Bộ nâng hai cầu. Đánh sai thì cả bốn tượng chớp, giai điệu mới dài thêm một nốt (tối đa 6) và phát lại. Đánh vào đài phun thì phát lại giai điệu. Lưu cờ `misty_room_16_fountain_flowing`. Bắn sáng trụ bằng cung vẫn được như cũ.
+- 15 Cổng Cống (giải đố, 19/12/2026). Kiểm bằng `test_sluice_gates.gd`: ba ô ruộng (nam có 2 trụ Duy Trì, tây 1, đông 1), nước luôn ngập đúng một ô, ban đầu là ô nam. Ô ngập thành bùn (chậm, không lướt) và trụ trong ô không thắp được; nhưng trụ đã cháy trước khi nước tới vẫn cháy hết thời gian. Cổng tây nối ô tây với ô nam, cổng đông nối ô đông với ô nam. Đánh cổng thì nước chảy sang ô kia sau 1,5 giây (ô mới ngập ngay, ô cũ cạn sau). Cổng không có nước ở hai bên chỉ rung. Trụ cháy 8 giây (trước là 2 giây). Cách giải: dồn nước sang đông, thắp 2 trụ nam và trụ tây, dồn nước về nam, thắp trụ đông. Bỏ cổng cống trang trí khỏi phòng để không lẫn với cổng thật.
 - Quái ra khỏi vùng đất: `check_enemy_reach.gd` cho quái hoạt động trong từng phòng và đo chỗ Foxy không với tới. Lần chạy đầu: 4 phòng lỗi (32, 36, 38, 39), đều do quái đặt sẵn hoặc đáp xuống hồ khoét. Đã dời quái. Thêm node `EnemyLandGuard` vào 4 base scene Misty: quái đứng dưới đất mà ở ngoài vùng đất quá 0,6 giây thì bị đưa về bờ gần nhất. Quái đang bay không bị đụng tới.
 
 1. **Vật đánh trượt / đánh bay** (Quan Tài Trồi 24, Pháo Hoa Xịt 22, Đá Bịt Mạch 18): chung một script "đánh thì vật trượt theo hướng đòn".

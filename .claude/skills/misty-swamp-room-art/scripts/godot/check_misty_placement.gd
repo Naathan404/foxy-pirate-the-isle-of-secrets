@@ -45,6 +45,8 @@ func _initialize() -> void:
 	var exits := _exit_positions(room)
 	var fires := _campfire_positions(room)
 	var muds := room.find_children("*", "MudZone", true, false)
+	# The sluice plots of room 15 flood their own pillars on purpose: that is the puzzle.
+	muds = muds.filter(func(mud: Node) -> bool: return not mud.get_parent().has_method("set_flooded"))
 	print(
 		(
 			"%d enemy(ies), %d gimmick(s), %d open exit(s), %d mud zone(s)"

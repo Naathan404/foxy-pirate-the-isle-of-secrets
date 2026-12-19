@@ -48,10 +48,11 @@ func hold(seconds: float) -> void:
 	_hold_remaining = maxf(_hold_remaining, seconds)
 
 
-## A doused pillar ignores hits and goes dark; clearing it lets hits light it again.
-func set_doused(doused: bool) -> void:
+## A doused pillar ignores hits and goes dark; clearing it lets hits light it again. With
+## `put_out` false a light already burning is left to burn down; only new hits are ignored.
+func set_doused(doused: bool, put_out: bool = true) -> void:
 	_doused = doused
-	if doused and _remaining > 0.0:
+	if doused and put_out and _remaining > 0.0:
 		_remaining = 0.0
 		_set_art_active(false)
 		lit_changed.emit(false)

@@ -39,6 +39,8 @@ const SCENES = {
 	cloaked_statue: "res://world/gimmick/misty_mechanisms/misty_cloaked_statue.tscn",
 	bird_statue: "res://world/gimmick/misty_mechanisms/misty_bird_statue.tscn",
 	bird_chorus: "res://world/gimmick/misty_mechanisms/misty_bird_chorus.tscn",
+	flood_plot: "res://world/gimmick/misty_mechanisms/misty_flood_plot.tscn",
+	sluice_gate: "res://world/gimmick/misty_mechanisms/misty_sluice_gate.tscn",
 	regrow_hedge: "res://world/gimmick/misty_mechanisms/misty_regrow_hedge.tscn",
 	falling_tree: "res://world/gimmick/misty_mechanisms/misty_falling_tree.tscn",
 	mud_zone: "res://world/gimmick/mud/mud_zone.tscn",

@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_flood_plot.gd" id="1_script"]
+
+[node name="MistyFloodPlot" type="Node3D"]
+editor_description = "Field plot (Misty room 15): mud while flooded; its Sustain pillars cannot be lit then, but a burning one burns on. MistySluiceGate moves the water."
+script = ExtResource("1_script")

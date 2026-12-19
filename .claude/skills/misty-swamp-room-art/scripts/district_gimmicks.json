@@ -137,6 +137,85 @@
         }
       ]
     },
+    "15": {
+      "note": "Sluice gates (misty_new_gimmicks.md): the water floods one of three plots; a gate moves it to the next plot. A flooded plot is mud and its pillars cannot be lit, but a burning pillar burns on, so light the dry plots, then move the water off the last one",
+      "pieces": [
+        {
+          "name": "PlotSouth",
+          "kind": "flood_plot",
+          "at": [
+            0,
+            8.6
+          ],
+          "set": {
+            "circles": "PackedVector3Array(-4, 0, 3, 0, 0, 3, 4, 0.2, 3)",
+            "flooded": "true"
+          },
+          "paths": {
+            "pillars": [
+              "../../SustainPillar1",
+              "../../SustainPillar2"
+            ]
+          }
+        },
+        {
+          "name": "PlotWest",
+          "kind": "flood_plot",
+          "at": [
+            -5.6,
+            -3
+          ],
+          "set": {
+            "circles": "PackedVector3Array(0, -0.8, 3, -2.6, 1.6, 2.4)"
+          },
+          "paths": {
+            "pillars": [
+              "../../SustainPillar3"
+            ]
+          }
+        },
+        {
+          "name": "PlotEast",
+          "kind": "flood_plot",
+          "at": [
+            5.2,
+            1
+          ],
+          "set": {
+            "circles": "PackedVector3Array(-0.4, 0.6, 3, 2.4, -1.8, 2.4)"
+          },
+          "paths": {
+            "pillars": [
+              "../../SustainPillar4"
+            ]
+          }
+        },
+        {
+          "name": "GateWest",
+          "kind": "sluice_gate",
+          "at": [
+            -8,
+            4
+          ],
+          "paths": {
+            "plot_a": "../PlotWest",
+            "plot_b": "../PlotSouth"
+          }
+        },
+        {
+          "name": "GateEast",
+          "kind": "sluice_gate",
+          "at": [
+            8,
+            5
+          ],
+          "paths": {
+            "plot_a": "../PlotEast",
+            "plot_b": "../PlotSouth"
+          }
+        }
+      ]
+    },
     "16": {
       "note": "Fountain birds (misty_new_gimmicks.md): the dry fountain wets its stone birds in turn; hit them in the same order to make it flow, which keeps both Sustain pillars lit and raises the bridges",
       "pieces": [
