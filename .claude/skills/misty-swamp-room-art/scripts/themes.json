@@ -1489,7 +1489,7 @@
       ],
       "caustic_strength": 0.06,
       "grade_exposure": 1,
-      "grade_saturation": 0.42,
+      "grade_saturation": 0.7,
       "grade_tint": [
         0.97,
         0.98,
