@@ -7,6 +7,9 @@ extends Node3D
 
 signal plugged
 
+## Shown on the pillar while blood floods it. Translation key.
+const FLOODED_STATUS := "Blood floods it · Roll a rock into the vent"
+
 @export var stream: MudZone
 @export var pillar: MistySustainPillar
 ## The rock that belongs here, moved onto the vent when the room loads already plugged.
@@ -31,7 +34,7 @@ func _ready() -> void:
 		_apply_plugged()
 		return
 	if is_instance_valid(pillar):
-		pillar.set_doused.call_deferred(true)
+		pillar.set_doused.call_deferred(true, true, FLOODED_STATUS)
 
 
 func _physics_process(_delta: float) -> void:

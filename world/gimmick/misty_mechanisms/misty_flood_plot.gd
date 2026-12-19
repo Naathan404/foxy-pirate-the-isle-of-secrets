@@ -7,6 +7,8 @@ extends Node3D
 signal flooded_changed(flooded: bool)
 
 const MUD_SCENE := preload("res://world/gimmick/mud/mud_zone.tscn")
+## Shown on a pillar under the water. Translation key.
+const FLOODED_STATUS := "Flooded · Hit a sluice gate to move the water"
 
 ## Mud pools in this node's space: x, z and radius in metres.
 @export var circles := PackedVector3Array()
@@ -29,5 +31,5 @@ func set_flooded(value: bool) -> void:
 	_mud.set("enabled", value)
 	for pillar: MistySustainPillar in pillars:
 		if is_instance_valid(pillar):
-			pillar.set_doused(value, false)
+			pillar.set_doused(value, false, FLOODED_STATUS)
 	flooded_changed.emit(value)
