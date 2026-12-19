@@ -43,6 +43,7 @@ var _bot_classes := {
 	"MistyGuardianPillar": MistyGuardianPillar,
 	"MistyRaisingBridge": MistyRaisingBridge,
 	"MistyBurrowHole": MistyBurrowHole,
+	"MistyGhostOrder": MistyGhostOrder,
 	"TreasureChest": TreasureChest,
 	"ExitSeal": ExitSeal,
 	"BossBase": BossBase,
@@ -86,6 +87,10 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	# A minimised window draws no frames, and a room change waits for drawn frames, so it
+	# would hang there (the game itself resumes once the window comes back).
+	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MINIMIZED:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 	if _manager == null:
 		return
 	# Foxy cannot die: she is topped up every frame instead of ignoring hits, so the
@@ -271,7 +276,13 @@ func _probe_movement() -> void:
 	foxy.blocked = false
 	var moved := Vector2(foxy.global_position.x - before.x, foxy.global_position.z - before.z)
 	if moved.length() < STUCK_MIN_METERS:
-		record("stuck", "Foxy moved only %.2f m from the doorway" % moved.length())
+		record(
+			"stuck",
+			(
+				"Foxy moved only %.2f m from the doorway (dead %s, paused %s, room change %s)"
+				% [moved.length(), foxy.dead, get_tree().paused, _manager.get("_transition_pending")]
+			)
+		)
 
 
 func _open_covered_holes(scene: Node) -> void:
@@ -293,6 +304,12 @@ func _trigger_passive_raids(scene: Node) -> void:
 
 
 func _start_pillars(scene: Node) -> void:
+	# Room 37: the mist figure names the next Burst pillar; any other order drains them.
+	for order: MistyGhostOrder in _all(scene, "MistyGhostOrder"):
+		var next := order.next_pillar()
+		while next != null and not next.is_charged():
+			next.receive_damage(_hit(next, next.required_damage + 1.0))
+			next = order.next_pillar()
 	for prop: MistyGimmickProp in _all(scene, "MistyGimmickProp"):
 		if prop is MistySustainPillar:
 			continue
