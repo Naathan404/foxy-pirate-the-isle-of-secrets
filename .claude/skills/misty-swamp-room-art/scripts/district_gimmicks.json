@@ -64,7 +64,17 @@
             ]
           ]
         ]
-      }
+      },
+      "pieces": [
+        {
+          "name": "GhostHaulers",
+          "kind": "ghost_haulers",
+          "at": [
+            18,
+            -8
+          ]
+        }
+      ]
     },
     "12": {
       "note": "Rafts on winches (misty_new_gimmicks.md): a lagoon cuts off the south-west islet and its chest. Turning a winch flips its raft and the rafts beside it; float all three to cross. Blast Gourds of the old version stay on the banks",
@@ -891,6 +901,25 @@
             2.5
           ],
           "yaw": 90
+        }
+      ]
+    },
+    "34": {
+      "note": "Dugout (misty_new_gimmicks.md): board at the lagoon bank and be paddled round to the islet chest in 8 s, unhurt and unseen; board again to row back",
+      "pieces": [
+        {
+          "name": "Dugout",
+          "kind": "dugout",
+          "at": [
+            6.8,
+            15.8
+          ],
+          "set": {
+            "route": "PackedVector3Array(6.8, 0.2941122, 15.8, 8.5, 0.2941122, 13.8, 11, 0.2941122, 13.6, 12.3, 0.2941122, 15.6)",
+            "bank_landing": "Vector3(4.3, 0.2941122, 15.5)",
+            "islet_landing": "Vector3(12.5, 0.2941122, 16.8)",
+            "chest_position": "Vector3(12.7, 0.2941122, 18.9)"
+          }
         }
       ]
     },

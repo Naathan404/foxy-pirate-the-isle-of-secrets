@@ -65,9 +65,8 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_column_fallen.tscn" id="city_column_fallen"]
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_grave_cross.tscn" id="city_grave_cross"]
-
+[ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_ghost_haulers.tscn" id="district_ghost_haulers"]
 [ext_resource type="Script" path="res://world/gimmick/storm/storm_director.gd" id="district_storm_director"]
-
 [ext_resource type="Resource" path="res://world/gimmick/storm/profiles/misty_grave_geyser.tres" id="district_profile_misty_grave_geyser"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_6mkwm"]
@@ -214,6 +213,12 @@ respawn_seconds = 12.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.2941122, 4.75)
 speed_boost_duration_seconds = 6.0
 respawn_seconds = 12.0
+
+[node name="DistrictGimmicks" type="Node3D" parent="."]
+editor_description = "District gimmicks (add_district_gimmicks.js)."
+
+[node name="GhostHaulers" parent="DistrictGimmicks" instance=ExtResource("district_ghost_haulers")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0.2941122, -8)
 
 [node name="DistrictVents" type="Node3D" parent="."]
 editor_description = "Vents of the district hazard. Each child group erupts together, in order."

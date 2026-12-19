@@ -71,6 +71,7 @@ GROUPS = {
 	"sunbeam": (["D/misty_sunbeam"], 5.0, "h"),
 	"paper_lantern": (["B/misty_paper_lantern", "B/misty_paper_lantern_lit"], 2.4, "h"),
 	"lantern_flying": (["B/misty_lantern_flying"], 0.6, "h"),
+	"dugout": (["B/misty_dugout"], 3.0, "w"),
 	"mirror": ([
 		"B/misty_mirror_pedestal", "B/misty_mirror_pedestal_045", "B/misty_mirror_pedestal_090",
 		"B/misty_mirror_pedestal_135", "B/misty_mirror_pedestal_180", "B/misty_mirror_pedestal_225",
@@ -80,6 +81,7 @@ GROUPS = {
 	"ghost_child": (["B/misty_ghost_villagers_child"], 1.2, "h"),
 	"ghost_laundry": (["B/misty_ghost_villagers_laundry"], 1.7, "h"),
 	"ghost_water": (["B/misty_ghost_villagers_water"], 1.6, "h"),
+	"ghost_haulers": (["B/misty_ghost_haulers"], 8.0, "w"),
 }
 
 
