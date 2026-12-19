@@ -287,6 +287,15 @@ Kiểm tra cân bằng vai trò:
 
 Đã chỉnh theo khung mục 0: 11 xuống ★0, 33 và 39 lên ★3, 37 lên ★2, 44 xuống ★1.
 
+### Cân lại độ khó (20/12/2026)
+
+Đo "áp lực quái" mỗi phòng (Nấm 1, Dây Leo và Đom Đóm 1,3, bản tinh anh ×3, cộng cả quái Raid). Ba chỗ lệch so với số sao:
+- **22** (phòng đánh của Phố lễ hội) có 0 quái từ khi Raid đổi thành ba trụ Duy Trì, nên thùng pháo hoa không có gì để bắn. Thêm 2 Nấm, 1 Dây Leo, 1 Đom Đóm quanh sân trụ: thắp trụ trong lúc đánh, dùng thùng pháo hoa dọn quái.
+- **14** (★5, đỉnh tuyến chính) chỉ có 3 quái thường, nhẹ hơn 20 và 39 (★3). Thêm 1 Dây Leo tinh anh, 1 Nấm, 1 Đom Đóm gần các vạch giáo.
+- **28** (★4) thêm 1 Nấm tinh anh và 1 Dây Leo; cả hai tính vào điều kiện mở rương.
+
+Điểm sau khi chỉnh trên tuyến chính: 29 3,3 · 11 3 · 24 18 (Raid) · 33 5,9 · 36 2,3 · 20 7,6 · 39 8,8 · 28 8,9 · 44 2,6 · 14 9,8. Phòng giải đố và phòng thường để gần 0 cho nhịp nghỉ giữa các trận.
+
 ## 4. Thứ tự làm đề xuất
 
 **Đã dựng (19/12/2026):** script chung `world/gimmick/misty_mechanisms/misty_shove_object.gd` (chế độ Trượt và Bay, trồi theo đợt Raid).

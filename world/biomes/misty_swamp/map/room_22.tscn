@@ -57,6 +57,9 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_laundry.tscn" id="city_laundry"]
 
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_firework_crate.tscn" id="district_firework_crate"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/mushroom/mushroom.tscn" id="added_mushroom"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/venom_vine.tscn" id="added_venom_vine"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/firefly/firefly.tscn" id="added_firefly"]
 
 [node name="room_22" instance=ExtResource("1_base")]
 editor_description = "22 — Raid Ao Độc | Raid"
@@ -101,6 +104,20 @@ position = Vector3(9, 0.3, -9)
 
 [node name="Stone01" parent="Harvestables" instance=ExtResource("harvest_stone")]
 position = Vector3(10, 0.3, 4)
+
+[node name="RoomEnemies" type="Node3D" parent="."]
+
+[node name="Mushroom1" parent="RoomEnemies" instance=ExtResource("added_mushroom")]
+position = Vector3(0.0, 0.2521, -4.0)
+
+[node name="VenomVine1" parent="RoomEnemies" instance=ExtResource("added_venom_vine")]
+position = Vector3(-2.5, 0.2521, -6.5)
+
+[node name="Firefly1" parent="RoomEnemies" instance=ExtResource("added_firefly")]
+position = Vector3(2.5, 0.2521, -6.5)
+
+[node name="Mushroom2" parent="RoomEnemies" instance=ExtResource("added_mushroom")]
+position = Vector3(3.5, 0.2521, -0.5)
 
 [node name="DistrictGimmicks" type="Node3D" parent="."]
 editor_description = "Broken fireworks (misty_new_gimmicks.md): hit a crate to send it flying; it bursts where it lands, hurting enemies and Foxy (add_district_gimmicks.js)."
