@@ -77,12 +77,12 @@ func _run() -> void:
 	target.position = Vector3(20, 0, 20)
 	await physics_frame
 	for _tick in 25:
-		if behavior.state == BlubberbeardBoss.State.RECOVERY:
+		if behavior.state == BlubberbeardBoss.State.STAGGERED:
 			break
 		behavior.fight_tick(0.05)
 	_check(
 		(
-			behavior.state == BlubberbeardBoss.State.RECOVERY
+			behavior.state == BlubberbeardBoss.State.STAGGERED
 			and is_zero_approx(behavior.visual.airborne_height)
 			and (
 				(
@@ -126,7 +126,10 @@ func _run() -> void:
 	behavior.skill = phase.skills[2] as BlubberbeardSkillData
 	behavior._execute_skill()
 	_check(
-		behavior.state == BlubberbeardBoss.State.SPIKY_HOLD and behavior.timer >= 1.0,
+		(
+			behavior.state == BlubberbeardBoss.State.SPIKY_HOLD
+			and is_equal_approx(behavior.timer, behavior.skill.spiky_hold_duration)
+		),
 		"Spiky Inflation did not hold enlarged spiked puffer state cleanly"
 	)
 	_check(
@@ -140,7 +143,7 @@ func _run() -> void:
 		target.damage_received >= behavior.skill.damage,
 		"Spiky Inflation close burst did not hit nearby target"
 	)
-	behavior.fight_tick(0.6)
+	behavior.fight_tick(behavior.skill.spiky_hold_duration * 0.5)
 	_check(
 		behavior.state == BlubberbeardBoss.State.SPIKY_HOLD,
 		"Spiky Inflation exited hold state too quickly"

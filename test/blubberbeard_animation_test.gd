@@ -175,14 +175,14 @@ func _run() -> void:
 		),
 		"Escalating 1->2->3 barrel barrage did not place 6 total spots into recovery"
 	)
-	if behavior.barrage.used_spots.size() >= 2:
-		var wave2_lead := behavior.barrage.used_spots[1]
+	if behavior.barrage.used_spots.size() >= 3:
+		var wave2_lead := (behavior.barrage.used_spots[1] + behavior.barrage.used_spots[2]) * 0.5
 		_check(
 			(
 				Vector2(wave2_lead.x - player.position.x, wave2_lead.z - player.position.z).length()
-				< 0.05
+				< 1.0
 			),
-			"Wave 2 barrel did not follow moved player position"
+			"Wave 2 fan was not centered near the moved player"
 		)
 	for child in arena.get_children():
 		if child.get_script() == HAZARD_SCRIPT:
@@ -219,12 +219,12 @@ func _run() -> void:
 		"Parabolic leap plunge did not select the dive clip"
 	)
 	for _i in 20:
-		if behavior.state == BlubberbeardBoss.State.RECOVERY:
+		if behavior.state == BlubberbeardBoss.State.STAGGERED:
 			break
 		behavior.fight_tick(0.05)
 	_check(
-		visual.clip == BlubberbeardVisual.Clip.SKYDIVE_IMPACT,
-		"Parabolic leap impact did not show the impact clip"
+		visual.clip == BlubberbeardVisual.Clip.STAGGERED,
+		"Completed leap did not show the brief exhaustion clip"
 	)
 
 	var phase2 := boss.boss_data.phases[1]

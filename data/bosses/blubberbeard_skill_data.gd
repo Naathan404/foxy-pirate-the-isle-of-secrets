@@ -31,11 +31,12 @@ enum Kind {
 @export_range(0.25, 2.5, 0.05, "suffix:s") var barrel_throw_duration: float = 0.62
 @export_range(0.05, 1.5, 0.05, "suffix:s") var barrel_throw_gap_min: float = 0.24
 @export_range(0.05, 2.0, 0.05, "suffix:s") var barrel_throw_gap_max: float = 0.42
-@export_range(0.5, 8.0, 0.1, "suffix:m") var barrel_spread_min_radius: float = 2.0
-@export_range(1.0, 12.0, 0.1, "suffix:m") var barrel_spread_max_radius: float = 4.6
 @export_range(0.0, 12.0, 0.2, "suffix:m") var barrel_min_boss_distance: float = 4.0
 
 @export_group("Parabolic Leap (Sky Dive)")
+@export_range(1, 3, 1) var skydive_jump_count: int = 1
+@export_range(0.25, 1.0, 0.05, "suffix:s") var skydive_rebound_seconds: float = 0.4
+@export_range(0.3, 2.0, 0.05, "suffix:s") var skydive_exhaustion_seconds: float = 0.65
 @export_range(2.0, 12.0, 0.2, "suffix:m") var skydive_peak_height: float = 5.4
 @export_range(0.35, 2.5, 0.05, "suffix:s") var skydive_leap_duration: float = 0.82
 @export_range(3.0, 25.0, 0.5, "suffix:m") var skydive_max_range: float = 14.0
