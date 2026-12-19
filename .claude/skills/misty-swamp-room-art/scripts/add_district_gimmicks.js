@@ -41,6 +41,8 @@ const SCENES = {
 	bird_chorus: "res://world/gimmick/misty_mechanisms/misty_bird_chorus.tscn",
 	flood_plot: "res://world/gimmick/misty_mechanisms/misty_flood_plot.tscn",
 	sluice_gate: "res://world/gimmick/misty_mechanisms/misty_sluice_gate.tscn",
+	raft_line: "res://world/gimmick/misty_mechanisms/misty_raft_line.tscn",
+	winch: "res://world/gimmick/misty_mechanisms/misty_winch.tscn",
 	regrow_hedge: "res://world/gimmick/misty_mechanisms/misty_regrow_hedge.tscn",
 	falling_tree: "res://world/gimmick/misty_mechanisms/misty_falling_tree.tscn",
 	mud_zone: "res://world/gimmick/mud/mud_zone.tscn",
@@ -53,7 +55,8 @@ const TARGETING = { around_player: 0, rods: 1, pattern: 2 };
 const config = JSON.parse(fs.readFileSync(path.join(__dirname, "district_gimmicks.json"), "utf8"));
 const only = process.argv.slice(2);
 
-// yaw in degrees about Y; the node's local +Z then points along (sin, 0, cos).
+// yaw in degrees about Y. The rows written here turn the node by -yaw, so its local +Z
+// points along (-sin, 0, cos): the opposite sign of a layout `bridges` yaw.
 function transform(x, y, z, yaw = 0) {
 	const r = (yaw * Math.PI) / 180;
 	const c = +Math.cos(r).toFixed(6);

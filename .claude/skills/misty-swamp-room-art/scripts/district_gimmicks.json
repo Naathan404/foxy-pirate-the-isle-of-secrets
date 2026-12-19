@@ -67,7 +67,7 @@
       }
     },
     "12": {
-      "note": "Blast Gourds on dry banks: fire them across the mud at monsters on the other side",
+      "note": "Rafts on winches (misty_new_gimmicks.md): a lagoon cuts off the south-west islet and its chest. Turning a winch flips its raft and the rafts beside it; float all three to cross. Blast Gourds of the old version stay on the banks",
       "pieces": [
         {
           "name": "WestBankGourd",
@@ -84,6 +84,61 @@
             6,
             4
           ]
+        },
+        {
+          "name": "RaftLine",
+          "kind": "raft_line",
+          "at": [
+            -10.75,
+            11.75
+          ],
+          "yaw": 51.7,
+          "set": {
+            "done_flag": "&\"misty_room_12_rafts_up\"",
+            "chest_position": "Vector3(-15.5, 0.2941122, 15.5)"
+          }
+        },
+        {
+          "name": "WinchShore",
+          "kind": "winch",
+          "at": [
+            -5.2,
+            8.2
+          ],
+          "set": {
+            "raft_index": 0
+          },
+          "paths": {
+            "line": "../RaftLine"
+          }
+        },
+        {
+          "name": "WinchMiddle",
+          "kind": "winch",
+          "at": [
+            -4,
+            11
+          ],
+          "set": {
+            "raft_index": 1
+          },
+          "paths": {
+            "line": "../RaftLine"
+          }
+        },
+        {
+          "name": "WinchIslet",
+          "kind": "winch",
+          "at": [
+            -3.5,
+            13.8
+          ],
+          "set": {
+            "raft_index": 2
+          },
+          "paths": {
+            "line": "../RaftLine"
+          }
         }
       ]
     },
