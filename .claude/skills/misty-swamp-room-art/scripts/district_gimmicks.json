@@ -1,6 +1,27 @@
 {
   "_doc": "Design and roles: docs/world/misty_district_gimmicks.md. Positions in world metres (x east, z south). Written by add_district_gimmicks.js.",
   "rooms": {
+    "10": {
+      "note": "Echo bell (misty_new_gimmicks.md): sunk until the bell of room 41 has rung; then each toll stuns enemies within 8 m for 1.5 s, every 8 s",
+      "pieces": [
+        {
+          "name": "EchoBell",
+          "kind": "anchor_bell",
+          "at": [
+            0,
+            -1
+          ],
+          "set": {
+            "echo_meters": 8,
+            "echo_seconds": 1.5,
+            "rest_seconds": 6.5,
+            "holds_pillars": "false",
+            "stun_seconds": 1.5,
+            "needs_flag": "&\"misty_41_bell_rung\""
+          }
+        }
+      ]
+    },
     "11": {
       "storm": {
         "note": "Bubbling sailor graves: three beats of small vents on a fixed rhythm. They hurt Foxy and the mushrooms alike, teaching the player to read warning rings and lure enemies in.",
@@ -733,6 +754,25 @@
             0,
             5
           ]
+        }
+      ]
+    },
+    "41": {
+      "note": "Anchor bell (misty_new_gimmicks.md): ring it and the three Sustain pillars stop burning down for 6 s, long enough to light all three with the bow. First ring sets misty_41_bell_rung for room 10",
+      "pieces": [
+        {
+          "name": "AnchorBell",
+          "kind": "anchor_bell",
+          "at": [
+            11,
+            -6.5
+          ],
+          "set": {
+            "echo_meters": 24,
+            "echo_seconds": 6,
+            "rest_seconds": 4,
+            "rung_flag": "&\"misty_41_bell_rung\""
+          }
         }
       ]
     },

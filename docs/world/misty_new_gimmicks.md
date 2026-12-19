@@ -311,6 +311,9 @@ Làm trước các cơ chế dùng lại được nhiều lần và đổi cảm
 - Phòng đánh (19/12/2026). Kiểm bằng `test_fight_gimmicks.gd`:
   - 33 Bụi Rào Mọc Lại: 4 bụi rào chắn các khe giữa sân. Foxy chém 2 đòn thì bụi đổ, mọc lại sau 8 giây (báo trước 1 giây). Quái đứng trong bụi lúc mọc lại bị giữ chặt 3 giây; Foxy bị đẩy ra ngoài, không mất máu. Quái không chém được bụi.
   - 39 Cây Chết Đổ: 2 cây chết giữa rừng. Foxy đánh 5 đòn thì cây đổ về phía đông hoặc tây, ngược hướng đòn cuối. Đường đổ dài 7 m, sáng lên 0,6 giây rồi đè trúng mọi thứ trong đó (quái 10 máu, Foxy 2). Thân cây nằm lại làm tường thấp. Đã bỏ chuỗi Bông Bật Gió bản 1.
+- Chuông Neo (19/12/2026). Kiểm bằng `test_anchor_bells.gd`:
+  - 41 (giải đố): chuông treo cạnh xác thuyền. Đánh chuông thì ba trụ Duy Trì ngừng tắt trong 6 giây, đủ để bắn sáng cả ba bằng cung. Không có chuông thì mỗi trụ chỉ sáng 1,5 giây. Lần đánh đầu lưu cờ `misty_41_bell_rung`. Đã bỏ phần dấu chân và đào rương ở bản 1: phòng không có rương thứ hai, mà "không thêm nội dung".
+  - 10 (phòng đánh): chuông nằm chìm tới khi chuông 41 đã được đánh. Sau đó mỗi tiếng chuông làm quái trong 8 m đứng im 1,5 giây, 8 giây một lần. Thay cho bậc đá nổi ở bản 1.
 - Quái ra khỏi vùng đất: `check_enemy_reach.gd` cho quái hoạt động trong từng phòng và đo chỗ Foxy không với tới. Lần chạy đầu: 4 phòng lỗi (32, 36, 38, 39), đều do quái đặt sẵn hoặc đáp xuống hồ khoét. Đã dời quái. Thêm node `EnemyLandGuard` vào 4 base scene Misty: quái đứng dưới đất mà ở ngoài vùng đất quá 0,6 giây thì bị đưa về bờ gần nhất. Quái đang bay không bị đụng tới.
 
 1. **Vật đánh trượt / đánh bay** (Quan Tài Trồi 24, Pháo Hoa Xịt 22, Đá Bịt Mạch 18): chung một script "đánh thì vật trượt theo hướng đòn".

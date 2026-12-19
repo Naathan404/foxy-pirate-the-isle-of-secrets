@@ -29,6 +29,7 @@ const SCENES = {
 	grey_veil: "res://world/gimmick/misty_mechanisms/misty_grey_veil.tscn",
 	scarecrow: "res://world/gimmick/misty_mechanisms/misty_scarecrow.tscn",
 	bounce_mushroom: "res://world/gimmick/misty_mechanisms/misty_bounce_mushroom.tscn",
+	anchor_bell: "res://world/gimmick/misty_mechanisms/misty_anchor_bell.tscn",
 	regrow_hedge: "res://world/gimmick/misty_mechanisms/misty_regrow_hedge.tscn",
 	falling_tree: "res://world/gimmick/misty_mechanisms/misty_falling_tree.tscn",
 	mud_zone: "res://world/gimmick/mud/mud_zone.tscn",

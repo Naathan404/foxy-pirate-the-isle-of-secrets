@@ -12,6 +12,8 @@ var _remaining: float = 0.0
 var _activation_confirmed: bool = false
 ## Blood from an open vent floods the base: hits do not light it (MistyBloodVent, room 18).
 var _doused: bool = false
+## While above 0 a lit pillar does not burn down (MistyAnchorBell, room 41).
+var _hold_remaining: float = 0.0
 
 @onready var _status: Label3D = $Status
 
@@ -22,6 +24,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _hold_remaining > 0.0:
+		_hold_remaining = maxf(_hold_remaining - delta, 0.0)
+		return
 	if _remaining <= 0.0:
 		return
 	_remaining = maxf(_remaining - delta, 0.0)
@@ -35,6 +40,12 @@ func _physics_process(delta: float) -> void:
 
 func is_lit() -> bool:
 	return _activation_confirmed or _remaining > 0.0
+
+
+## Freezes the light timer for `seconds`: pillars lit before or during the hold stay lit
+## until it ends, then burn down as usual.
+func hold(seconds: float) -> void:
+	_hold_remaining = maxf(_hold_remaining, seconds)
 
 
 ## A doused pillar ignores hits and goes dark; clearing it lets hits light it again.

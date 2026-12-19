@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_anchor_bell.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/city/misty_city_lamp_post.png" id="2_art"]
+
+[node name="MistyAnchorBell" type="Node3D"]
+editor_description = "Bell on a broken mast (Misty rooms 41 and 10). Any hit from Foxy rings it: Sustain pillars within 18 m stop burning down for 6 s; optional stun on enemies; optional story flags. Placeholder art: street lamp."
+script = ExtResource("1_script")
+
+[node name="Visual" type="Sprite3D" parent="."]
+offset = Vector2(0, 158)
+pixel_size = 0.012669
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture = ExtResource("2_art")
