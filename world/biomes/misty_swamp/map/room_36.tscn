@@ -129,7 +129,7 @@ completion_flag = &"misty_room_36_reward_earned"
 position = Vector3(-13, 0.2941, 4.5)
 
 [node name="Mushroom1" parent="RoomEnemies" instance=ExtResource("room_enemy_mushroom")]
-position = Vector3(-16.5, 0.2941, 2.5)
+position = Vector3(-11, 0.2941, 1)
 
 [node name="DistrictGimmicks" type="Node3D" parent="."]
 editor_description = "Festival street lanterns in the fog (add_district_gimmicks.js)."
