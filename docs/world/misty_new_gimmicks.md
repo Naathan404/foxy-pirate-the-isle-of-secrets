@@ -243,6 +243,13 @@ Kiểm tra cân bằng vai trò:
 
 ## 4. Thứ tự làm đề xuất
 
+**Đã dựng (19/12/2026):** script chung `world/gimmick/misty_mechanisms/misty_shove_object.gd` (chế độ Trượt và Bay, trồi theo đợt Raid).
+- 24 Quan Tài Trồi: 6 quan tài, 3 trồi ở đợt 2 và 3 ở đợt 3. Đã bỏ mộ sủi bản tạm.
+- 22 Pháo Hoa Xịt: 6 thùng. Đã bỏ vòng pháo hoa ngẫu nhiên bản tạm.
+- Ảnh đang tạm: quan tài dùng ảnh rương hành lý, thùng pháo hoa dùng ảnh thùng hàng.
+- Kiểm bằng `test_shove_objects.gd`. Phòng 24 có lúc báo 1 FAIL vì quái trong Raid đánh trúng quan tài trước test.
+- Chưa làm: 18 Đá Bịt Mạch Máu.
+
 Làm trước các cơ chế dùng lại được nhiều lần và đổi cảm giác chơi nhiều nhất:
 
 1. **Vật đánh trượt / đánh bay** (Quan Tài Trồi 24, Pháo Hoa Xịt 22, Đá Bịt Mạch 18): chung một script "đánh thì vật trượt theo hướng đòn".
@@ -255,6 +262,6 @@ Mỗi gimmick có chữ cho người chơi (tên khi tương tác, gợi ý) ph�
 
 ## 5. Cần chốt
 
-- Lore: bóng người ở 37 và 41 có được phép không?
-- Hiệu ứng mới (nghỉ chân 01, hồi máu trong nắng 02, đánh lén 31) có lấn vai trò của bùa không?
+- ~~Lore: bóng người ở 37 và 41~~: **người dùng duyệt 19/12/2026**. Vẫn không chữ, không mặt.
+- ~~Hiệu ứng nghỉ chân 01, hồi máu trong nắng 02, đánh lén 31~~: **người dùng duyệt 19/12/2026**.
 - Art: cần thêm quan tài, thùng pháo hoa, vại sơn, cụm giáo, chuông neo, nấm bật, giàn lưới, bia gỗ. Một phần đã có trong [`../art/misty_district_prop_requests.md`](../art/misty_district_prop_requests.md); phần còn lại cần bổ sung vào danh sách.

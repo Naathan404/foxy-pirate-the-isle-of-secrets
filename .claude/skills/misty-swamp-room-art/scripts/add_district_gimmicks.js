@@ -18,6 +18,8 @@ const SCENES = {
 	fog_lantern: "res://world/gimmick/misty_mechanisms/misty_fog_lantern.tscn",
 	dense_fog: "res://world/gimmick/fog/dense_fog_zone.tscn",
 	lightning_rod: "res://world/gimmick/storm/lightning_rod.tscn",
+	coffin: "res://world/gimmick/misty_mechanisms/misty_shove_coffin.tscn",
+	firework_crate: "res://world/gimmick/misty_mechanisms/misty_firework_crate.tscn",
 };
 const DIRECTOR = "res://world/gimmick/storm/storm_director.gd";
 const PROFILES = "res://world/gimmick/storm/profiles/";
@@ -56,9 +58,12 @@ function build(room, spec) {
 	if (spec.pieces && spec.pieces.length) {
 		nodes.push(`[node name="DistrictGimmicks" type="Node3D" parent="."]\neditor_description = "${spec.note || "District gimmicks"} (add_district_gimmicks.js)."\n`);
 		for (const piece of spec.pieces) {
-			const lines = [`[node name="${piece.name}" parent="DistrictGimmicks" instance=${use(piece.kind, "PackedScene", SCENES[piece.kind])}]`,
+			const paths = Object.keys(piece.paths || {});
+			const nodePaths = paths.length ? ` node_paths=PackedStringArray(${paths.map((p) => `"${p}"`).join(", ")})` : "";
+			const lines = [`[node name="${piece.name}" parent="DistrictGimmicks"${nodePaths} instance=${use(piece.kind, "PackedScene", SCENES[piece.kind])}]`,
 				transform(piece.at[0], y, piece.at[1])];
 			for (const [k, v] of Object.entries(piece.set || {})) lines.push(`${k} = ${value(v)}`);
+			for (const [k, v] of Object.entries(piece.paths || {})) lines.push(`${k} = NodePath("${v}")`);
 			nodes.push(lines.join("\n") + "\n");
 		}
 	}

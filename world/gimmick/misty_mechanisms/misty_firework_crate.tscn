@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_shove_object.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/city/misty_city_crates.png" id="2_art"]
+[ext_resource type="Resource" path="res://world/gimmick/storm/profiles/misty_firework_burst.tres" id="3_burst"]
+
+[node name="MistyFireworkCrate" type="Node3D"]
+editor_description = "Festival firework crate: hit it to send it flying 8 m; it bursts where it lands (2.5 m, hurts enemies and Foxy). Enemy hits launch it too. Placeholder art: cargo crates."
+script = ExtResource("1_script")
+mode = 1
+texture = ExtResource("2_art")
+sprite_pixel_size = 0.010962
+footprint_radius_meters = 0.7
+travel_meters = 8.0
+speed_mps = 16.0
+burst_profile = ExtResource("3_burst")

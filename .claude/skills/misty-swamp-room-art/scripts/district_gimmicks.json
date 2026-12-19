@@ -133,34 +133,146 @@
       ]
     },
     "22": {
-      "storm": {
-        "note": "Broken festival fireworks: amber rings land around Foxy while she lights the sustain pillars. Keep moving.",
-        "profile": "misty_festival_firework",
-        "targeting": "around_player",
-        "set": {
-          "initial_delay_seconds": 4,
-          "min_interval_seconds": 4,
-          "max_interval_seconds": 5,
-          "strikes_per_volley": 1,
-          "lead_fraction": 0.3
+      "note": "Broken fireworks (misty_new_gimmicks.md): hit a crate to send it flying; it bursts where it lands, hurting enemies and Foxy",
+      "pieces": [
+        {
+          "name": "CrateWest",
+          "kind": "firework_crate",
+          "at": [
+            -3,
+            1
+          ]
+        },
+        {
+          "name": "CrateEast",
+          "kind": "firework_crate",
+          "at": [
+            3,
+            1
+          ]
+        },
+        {
+          "name": "CrateFarWest",
+          "kind": "firework_crate",
+          "at": [
+            -9,
+            3
+          ]
+        },
+        {
+          "name": "CrateFarEast",
+          "kind": "firework_crate",
+          "at": [
+            9,
+            -1
+          ]
+        },
+        {
+          "name": "CrateNorth",
+          "kind": "firework_crate",
+          "at": [
+            0,
+            -8
+          ]
+        },
+        {
+          "name": "CrateNorthWest",
+          "kind": "firework_crate",
+          "at": [
+            -4,
+            -10
+          ]
         }
-      }
+      ]
     },
     "24": {
-      "storm": {
-        "note": "Grave vents stir during the raid from wave 2: one ring near Foxy every few seconds, hurting raiders too.",
-        "profile": "misty_grave_geyser",
-        "targeting": "around_player",
-        "stage": "Raid/Stage",
-        "first_wave": 2,
-        "set": {
-          "initial_delay_seconds": 1.5,
-          "min_interval_seconds": 4,
-          "max_interval_seconds": 5.5,
-          "strikes_per_volley": 1,
-          "lead_fraction": 0.2
+      "note": "Rising coffins (misty_new_gimmicks.md): from wave 2 coffins rise as cover; hit one to slide it over enemies",
+      "pieces": [
+        {
+          "name": "CoffinW2a",
+          "kind": "coffin",
+          "at": [
+            -5,
+            -5
+          ],
+          "set": {
+            "appear_wave": 2
+          },
+          "paths": {
+            "stage": "../../Raid/Stage"
+          }
+        },
+        {
+          "name": "CoffinW2b",
+          "kind": "coffin",
+          "at": [
+            5,
+            4
+          ],
+          "set": {
+            "appear_wave": 2
+          },
+          "paths": {
+            "stage": "../../Raid/Stage"
+          }
+        },
+        {
+          "name": "CoffinW2c",
+          "kind": "coffin",
+          "at": [
+            8,
+            -7
+          ],
+          "set": {
+            "appear_wave": 2
+          },
+          "paths": {
+            "stage": "../../Raid/Stage"
+          }
+        },
+        {
+          "name": "CoffinW3a",
+          "kind": "coffin",
+          "at": [
+            -8,
+            6
+          ],
+          "set": {
+            "appear_wave": 3
+          },
+          "paths": {
+            "stage": "../../Raid/Stage"
+          }
+        },
+        {
+          "name": "CoffinW3b",
+          "kind": "coffin",
+          "at": [
+            4,
+            -10
+          ],
+          "set": {
+            "appear_wave": 3
+          },
+          "paths": {
+            "stage": "../../Raid/Stage"
+          }
+        },
+        {
+          "name": "CoffinW3c",
+          "kind": "coffin",
+          "at": [
+            10,
+            2
+          ],
+          "set": {
+            "appear_wave": 3
+          },
+          "paths": {
+            "stage": "../../Raid/Stage"
+          }
         }
-      }
+      ]
     },
     "25": {
       "note": "Lightning rods on the stilt platforms",
