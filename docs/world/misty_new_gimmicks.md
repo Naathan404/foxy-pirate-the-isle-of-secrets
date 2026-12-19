@@ -27,6 +27,46 @@ Khối lượng code:
 - **M**: một script và scene mới.
 - **L**: hệ thống mới hoặc nhiều art mới.
 
+## 0. Khung 3 phòng mỗi khu (người dùng chốt 19/12/2026)
+
+Mỗi khu có đúng ba phòng:
+- **1 phòng đánh**: trận chính của khu; gimmick là công cụ để đánh quái.
+- **1 phòng giải đố**: hiểu luật là qua.
+- **1 phòng thường**: ngắm cảnh, farm nguyên liệu hoặc ít quái.
+
+Khung này đứng trên bốn vai trò ở mục 1. Vai trò Hỗ trợ và Ngắm cảnh nằm trong phòng thường.
+
+Gán theo nội dung phòng đang có trong game (quái, trụ, Raid):
+
+| Khu | Đánh | Giải đố | Thường |
+| --- | --- | --- | --- |
+| Nghĩa địa thủy thủ | 24 Quan Tài Trồi (Raid) ✔ | **41** Chuông Neo (đổi từ 11) | **11** Bóng Người Kéo Xuồng (đổi từ 41) |
+| Ruộng bỏ hoang | 19 Bù Nhìn Mồi | 15 Cổng Cống Điều Nước | 31 Đụn Rơm Ẩn Mình |
+| Công viên hoang tàn | **33** Bụi Rào Giam Quái (đổi vai) | 16 Chim Đá Đài Phun | 01 Ghế Đá Nghỉ Chân |
+| Làng nhà sàn | 25 Sàn Ván Mục (Raid) | **12** Bè Nổi Theo Tời (mới) | **34** Thuyền Độc Mộc |
+| Phố lễ hội | 22 Pháo Hoa Xịt (Raid) ✔ | 36 Bắn Bia Hội + hai trụ Duy Trì | 35 Đèn Lồng Bay |
+| Xóm phai màu | 20 Vại Màu | **37** Bóng Xóm Chỉ Trụ (đổi vai) | 07 lều Người Hái Thuốc |
+| Rừng cây khổng lồ | **39** Cây Đổ Đè Quái (đổi vai) | 17 Rễ Trồi ✔ | 02 Nắng Xuyên Tán |
+| Hồ máu | 14 Giáo Trận ✔ | 18 Đá Bịt Mạch Máu ✔ | **44** Nước Máu Dâng, nhẹ đi (đổi vai) |
+| Rừng nấm | 27 Bào Tử Ru Ngủ (Raid) | **42** Nấm Bật (đổi vai) | 06 lều Bà Croak |
+| Thánh địa ngập | **10** Kho báu có lính canh (đổi vai) | 40 Gương Thánh Địa | 03 Mặt Nước Trong |
+
+✔ = đã có trong game. Số in đậm là phòng đổi so với mục 2.
+
+Thay đổi so với mục 2:
+- **11 ↔ 41 đổi thiết kế.** 41 có ba trụ Duy Trì và không có quái, nên làm phòng giải đố: Chuông Neo đặt trên cột buồm của xác xuồng. 11 có ba Nấm, nên làm phòng thường: cảnh bóng người kéo xuồng chuyển sang bãi mộ. Bậc đá ở 10 giờ nối với chuông ở 41.
+- **33 thành phòng đánh.** Bụi rào vẫn mọc lại sau 8 giây, nhưng không còn là mê cung lấy rương. Quái đứng ở chỗ bụi mọc lại bị giam 3 giây. Cần thêm quái (đề xuất 3 → 5).
+- **12 thành phòng giải đố, gimmick mới: Bè Nổi Theo Tời.** Ba tời bên bờ; quay một tời thì bè của nó nổi lên và bè bên cạnh chìm xuống. Tìm thế để ba bè cùng nổi thành lối qua dải bùn tới rương. Lưới Cá bỏ, vì phòng 12 không có quái để lưới.
+- **34 là phòng thường** nhưng đang có 5 quái. Đề xuất giảm còn 2.
+- **36 giữ hai trụ Duy Trì**, xếp vào giải đố; Bắn Bia Hội là thử thách phụ trong cùng phòng.
+- **37 thành phòng giải đố.** Bóng người vẫn không chữ, không mặt; mỗi lúc chỉ một bóng đứng cạnh trụ Dồn Lực cần đánh tiếp theo. Đánh đúng thứ tự mới nạp được trụ Đồng Bộ cạnh giếng.
+- **39 thành phòng đánh.** Cây chết vẫn đổ thành cầu tắt, nhưng giờ là công cụ đánh: cây đổ đè quái (10 máu). Cần thêm quái (đề xuất 3 → 5).
+- **44 là phòng thường** (2 Đom Đóm). Nước máu dâng giữ lại làm cảnh nguy hiểm nhẹ, độ khó hạ từ ★3 xuống ★1.
+- **42 thành phòng giải đố.** Chuỗi Nấm Bật dẫn tới rương là câu đố đường đi. Đang có 5 quái; đề xuất giảm còn 2.
+- **10 thành phòng đánh.** Giữ hai Dây Leo và một Dây Leo tinh anh canh rương. Bậc đá nổi (khi chuông 41 đã đánh) cho Foxy chỗ đứng cao để bắn.
+
+Đổi số quái ở 33, 34, 39, 42 là sửa nội dung layout: **chờ người dùng duyệt**.
+
 ## 1. Danh mục gimmick mới, theo vai trò
 
 | Vai trò | Gimmick (phòng) |
@@ -238,8 +278,10 @@ Kiểm tra cân bằng vai trò:
 
 ```
 00 29 11 24 41 32 01 33 16 35 36 20 37 13 17 02 39 28 44 14 18 40 03 05
- 0  1  1  4  1  ·  0  1  2  0  2  3  0  ·  2  0  1  4  3  5  2  1  0 Boss
+ 0  1  0  4  1  ·  0  3  2  0  2  3  2  ·  2  0  3  4  1  5  2  1  0 Boss
 ```
+
+Đã chỉnh theo khung mục 0: 11 xuống ★0, 33 và 39 lên ★3, 37 lên ★2, 44 xuống ★1.
 
 ## 4. Thứ tự làm đề xuất
 
