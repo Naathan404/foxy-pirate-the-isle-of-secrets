@@ -766,6 +766,76 @@
         }
       ]
     },
+    "40": {
+      "note": "Temple mirrors (misty_new_gimmicks.md): turn three mirrors (45 degrees a hit) to lead the light from the north arch onto the cloaked statue; the lit statue keeps both Sustain pillars lit for good",
+      "pieces": [
+        {
+          "name": "MirrorNorth",
+          "kind": "mirror",
+          "at": [
+            0,
+            -7
+          ],
+          "set": {
+            "step": 2
+          }
+        },
+        {
+          "name": "MirrorWest",
+          "kind": "mirror",
+          "at": [
+            -11,
+            -7
+          ],
+          "set": {
+            "step": 0
+          }
+        },
+        {
+          "name": "MirrorSouth",
+          "kind": "mirror",
+          "at": [
+            -11,
+            3.5
+          ],
+          "set": {
+            "step": 4
+          }
+        },
+        {
+          "name": "CloakedStatue",
+          "kind": "cloaked_statue",
+          "at": [
+            9,
+            3.5
+          ]
+        },
+        {
+          "name": "TempleLight",
+          "kind": "mirror_beam",
+          "at": [
+            0,
+            -13
+          ],
+          "set": {
+            "direction": "Vector3(0, 0, 1)",
+            "done_flag": "&\"misty_room_40_mirror_lit\""
+          },
+          "paths": {
+            "mirrors": [
+              "../MirrorNorth",
+              "../MirrorWest",
+              "../MirrorSouth"
+            ],
+            "statue": "../CloakedStatue",
+            "sustain_pillars": [
+              "../../SustainPillar1",
+              "../../SustainPillar2"
+            ]
+          }
+        }
+      ]
+    },
     "41": {
       "note": "Anchor bell (misty_new_gimmicks.md): ring it and the three Sustain pillars stop burning down for 6 s, long enough to light all three with the bow. First ring sets misty_41_bell_rung for room 10",
       "pieces": [

@@ -64,6 +64,12 @@ GROUPS = {
 		2.4, "h"),
 	"dead_tree": (["B/misty_dead_giant_tree", "B/misty_dead_giant_tree_cracked"], 7.0, "h"),
 	"fallen_tree": (["B/misty_fallen_tree_bridge"], 7.0, "w"),
+	"mirror": ([
+		"B/misty_mirror_pedestal", "B/misty_mirror_pedestal_045", "B/misty_mirror_pedestal_090",
+		"B/misty_mirror_pedestal_135", "B/misty_mirror_pedestal_180", "B/misty_mirror_pedestal_225",
+		"B/misty_mirror_pedestal_270", "B/misty_mirror_pedestal_315"], 1.8, "h"),
+	"cloaked_statue": (["B/misty_cloaked_statue", "B/misty_cloaked_statue_lit"], 3.2, "h"),
+	"mirror_beam": (["D/misty_mirror_beam"], 4.0, "w"),
 	"ghost_child": (["B/misty_ghost_villagers_child"], 1.2, "h"),
 	"ghost_laundry": (["B/misty_ghost_villagers_laundry"], 1.7, "h"),
 	"ghost_water": (["B/misty_ghost_villagers_water"], 1.6, "h"),
