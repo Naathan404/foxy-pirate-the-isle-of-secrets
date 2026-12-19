@@ -314,6 +314,7 @@ Làm trước các cơ chế dùng lại được nhiều lần và đổi cảm
 - Chuông Neo (19/12/2026). Kiểm bằng `test_anchor_bells.gd`:
   - 41 (giải đố): chuông treo cạnh xác thuyền. Đánh chuông thì ba trụ Duy Trì ngừng tắt trong 6 giây, đủ để bắn sáng cả ba bằng cung. Không có chuông thì mỗi trụ chỉ sáng 1,5 giây. Lần đánh đầu lưu cờ `misty_41_bell_rung`. Đã bỏ phần dấu chân và đào rương ở bản 1: phòng không có rương thứ hai, mà "không thêm nội dung".
   - 10 (phòng đánh): chuông nằm chìm tới khi chuông 41 đã được đánh. Sau đó mỗi tiếng chuông làm quái trong 8 m đứng im 1,5 giây, 8 giây một lần. Thay cho bậc đá nổi ở bản 1.
+- 37 Bóng Xóm Chỉ Trụ (giải đố, 19/12/2026). Kiểm bằng `test_ghost_order.gd`: một bóng người bằng sương (không mặt, không chữ) đứng cạnh trụ Dồn Lực cần nạp tiếp theo. Thứ tự đổi mỗi lần vào phòng. Nạp đúng trụ thì bóng sang trụ kế, mỗi lần một dáng khác (phơi đồ, kéo nước, trẻ con chạy). Nạp sai trụ thì cả ba trụ mất sức và bóng quay về trụ đầu. Nạp đủ ba trụ đúng thứ tự thì trụ Đồng Bộ hoàn tất.
 - Quái ra khỏi vùng đất: `check_enemy_reach.gd` cho quái hoạt động trong từng phòng và đo chỗ Foxy không với tới. Lần chạy đầu: 4 phòng lỗi (32, 36, 38, 39), đều do quái đặt sẵn hoặc đáp xuống hồ khoét. Đã dời quái. Thêm node `EnemyLandGuard` vào 4 base scene Misty: quái đứng dưới đất mà ở ngoài vùng đất quá 0,6 giây thì bị đưa về bờ gần nhất. Quái đang bay không bị đụng tới.
 
 1. **Vật đánh trượt / đánh bay** (Quan Tài Trồi 24, Pháo Hoa Xịt 22, Đá Bịt Mạch 18): chung một script "đánh thì vật trượt theo hướng đòn".

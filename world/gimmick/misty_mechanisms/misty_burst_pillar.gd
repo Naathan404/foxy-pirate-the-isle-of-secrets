@@ -27,6 +27,14 @@ func is_charged() -> bool:
 	return _accumulated_damage >= required_damage
 
 
+## Drops built power, as if the pillar had never been hit (MistyGhostOrder, room 37).
+func reset_charge() -> void:
+	_accumulated_damage = 0.0
+	_remaining = 0.0
+	_set_art_active(false)
+	_status.text = tr("Hit to build power")
+
+
 func receive_damage(damage: DamageContext) -> float:
 	if not _is_player_hit(damage):
 		return 0.0
