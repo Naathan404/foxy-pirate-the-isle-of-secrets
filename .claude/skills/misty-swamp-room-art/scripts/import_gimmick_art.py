@@ -68,6 +68,7 @@ GROUPS = {
 	"sluice": (["B/misty_sluice_gate", "B/misty_sluice_gate_open"], 2.8, "h"),
 	"winch": (["B/misty_winch"], 1.6, "h"),
 	"raft": (["B/misty_raft", "B/misty_raft_sunken"], 3.0, "h"),
+	"sunbeam": (["D/misty_sunbeam"], 5.0, "h"),
 	"mirror": ([
 		"B/misty_mirror_pedestal", "B/misty_mirror_pedestal_045", "B/misty_mirror_pedestal_090",
 		"B/misty_mirror_pedestal_135", "B/misty_mirror_pedestal_180", "B/misty_mirror_pedestal_225",

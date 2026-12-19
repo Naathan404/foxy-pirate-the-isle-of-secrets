@@ -43,6 +43,7 @@ const SCENES = {
 	sluice_gate: "res://world/gimmick/misty_mechanisms/misty_sluice_gate.tscn",
 	raft_line: "res://world/gimmick/misty_mechanisms/misty_raft_line.tscn",
 	winch: "res://world/gimmick/misty_mechanisms/misty_winch.tscn",
+	sunbeam: "res://world/gimmick/misty_mechanisms/misty_sunbeam.tscn",
 	regrow_hedge: "res://world/gimmick/misty_mechanisms/misty_regrow_hedge.tscn",
 	falling_tree: "res://world/gimmick/misty_mechanisms/misty_falling_tree.tscn",
 	mud_zone: "res://world/gimmick/mud/mud_zone.tscn",

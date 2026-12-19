@@ -1129,6 +1129,41 @@
           }
         }
       ]
+    },
+    "02": {
+      "note": "Sunbeams (misty_new_gimmicks.md): three shafts of sun drift slowly round the camp; standing in one heals 1 HP every 5 s",
+      "pieces": [
+        {
+          "name": "SunbeamCamp",
+          "kind": "sunbeam",
+          "at": [
+            2,
+            -1
+          ]
+        },
+        {
+          "name": "SunbeamWest",
+          "kind": "sunbeam",
+          "at": [
+            -6,
+            -4
+          ],
+          "set": {
+            "drift_seconds": 55
+          }
+        },
+        {
+          "name": "SunbeamSouth",
+          "kind": "sunbeam",
+          "at": [
+            -3,
+            6
+          ],
+          "set": {
+            "drift_seconds": 47
+          }
+        }
+      ]
     }
   }
 }
