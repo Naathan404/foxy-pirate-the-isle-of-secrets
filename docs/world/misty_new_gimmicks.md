@@ -179,11 +179,14 @@ Kiểm tra cân bằng vai trò:
 - Không thưởng gì ngoài khoảnh khắc đó. Là lễ hội năm 42 kể bằng hình.
 
 **36 · Bắn Bia Hội** — Dùng chung · ★2 · M
-- Một sạp bắn bia. Tương tác thì bắt đầu 20 giây: bia gỗ hình quái bật lên khắp phố.
-- Bắn hoặc chém trúng 12 bia thì nhận rương.
-- Quái thật vẫn đi lại trên phố và có thể đứng che bia. Đòn trúng quái thật thì không tính.
-- Bia đã bật lên **chặn đường** của cả Foxy lẫn quái.
-- Thua thì chơi lại được.
+- **Đã làm (20/12/2026) dưới dạng trò bắn đèn lồng**, vì chưa có art bia gỗ: `misty_shooting_gallery.tscn`, node `DistrictGimmicks/LanternGame`.
+- Sạp ở phố lát gạch phía bắc, ngoài vùng sương dày; đặt ở giữa sương thì đèn, Foxy và dòng đếm đều chìm.
+- Tương tác ở sạp ("Chơi bắn đèn lồng") thì bắt đầu 20 giây. Đèn lồng giấy bật lên ở 7 chỗ trên phố, 2 cái cùng lúc, mỗi cái treo 2,2 giây rồi tắt; không bao giờ bật lại ngay chỗ vừa dùng.
+- Chém hoặc bắn trúng đèn thì đèn sáng lên rồi bay lên trời, đèn khác bật ra ngay. Trên đầu Foxy hiện "Đèn lồng 4/10 · còn 12 giây".
+- Thắp đủ 10 đèn thì có rương ở góc phố (cờ `misty_room_36_lantern_game_won`, chỉ một lần). Thắng lại thì chỉ báo "Lại thắp đủ rồi!".
+- Đòn của quái trúng đèn thì không tính. Đèn **không** chặn đường như bản thiết kế, để trò chơi không cản trận đánh.
+- Thua thì ra sạp chơi lại ngay, không mất gì.
+- Kiểm tra: `test_lantern_game.gd` (thua khi không đánh, đòn quái không tính, thắng có rương và cờ, thắng lần hai không thêm rương).
 
 **22 · Pháo Hoa Xịt** — Dùng chung · Raid ★4 · M
 - Thùng pháo hoa nằm rải rác trên sân Raid.

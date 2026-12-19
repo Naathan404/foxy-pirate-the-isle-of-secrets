@@ -1016,7 +1016,7 @@
       ]
     },
     "36": {
-      "note": "Festival street lanterns in the fog",
+      "note": "Festival street lanterns in the fog, plus the lantern game on the clear north street: hit 10 popping paper lanterns in 20 s for a chest (once)",
       "pieces": [
         {
           "name": "StreetFog",
@@ -1064,6 +1064,20 @@
           ],
           "set": {
             "light_radius_meters": 7
+          }
+        },
+        {
+          "name": "LanternGame",
+          "kind": "shooting_gallery",
+          "at": [
+            -2,
+            -8.5
+          ],
+          "set": {
+            "spots": "PackedVector3Array(0, 0.2941122, -10.5, 3.5, 0.2941122, -11.5, -2.5, 0.2941122, -13, 1, 0.2941122, -14, 6.5, 0.2941122, -9.5, -5, 0.2941122, -11, 4.5, 0.2941122, -14)",
+            "goal": 10,
+            "chest_position": "Vector3(-8, 0.2941122, -12.5)",
+            "won_flag": "&\"misty_room_36_lantern_game_won\""
           }
         }
       ]
