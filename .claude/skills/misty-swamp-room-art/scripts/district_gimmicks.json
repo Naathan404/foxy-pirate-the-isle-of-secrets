@@ -81,6 +81,140 @@
         }
       }
     },
+    "18": {
+      "note": "Blood vents (misty_new_gimmicks.md): each open vent floods its sustain pillar; roll the rock onto the vent to plug it",
+      "pieces": [
+        {
+          "name": "Stream1",
+          "kind": "mud_zone",
+          "at": [
+            -3,
+            -12
+          ],
+          "set": {
+            "mud_tint": "Color(1, 0.5, 0.45, 1)",
+            "wet_sheen_color": "Color(0.62, 0.2, 0.17, 1)",
+            "deep_mire_color": "Color(0.2, 0.03, 0.03, 1)",
+            "auto_merge_nearby": "false",
+            "size": [
+              2,
+              2
+            ],
+            "extra_circles": "PackedVector3Array(0, 0, 1.5, -1.5, 1.5, 1.6, -3, 3, 1.6, -4, 5, 1.9)"
+          }
+        },
+        {
+          "name": "Vent1",
+          "kind": "blood_vent",
+          "at": [
+            -3,
+            -12
+          ],
+          "set": {
+            "plugged_flag": "&\"misty_18_vent_1_plugged\""
+          },
+          "paths": {
+            "stream": "../Stream1",
+            "pillar": "../../SustainPillar1",
+            "rock": "../Rock1"
+          }
+        },
+        {
+          "name": "Rock1",
+          "kind": "blood_rock",
+          "at": [
+            -3,
+            -3
+          ]
+        },
+        {
+          "name": "Stream2",
+          "kind": "mud_zone",
+          "at": [
+            12,
+            -12
+          ],
+          "set": {
+            "mud_tint": "Color(1, 0.5, 0.45, 1)",
+            "wet_sheen_color": "Color(0.62, 0.2, 0.17, 1)",
+            "deep_mire_color": "Color(0.2, 0.03, 0.03, 1)",
+            "auto_merge_nearby": "false",
+            "size": [
+              2,
+              2
+            ],
+            "extra_circles": "PackedVector3Array(0, 0, 1.5, -1.5, 1.5, 1.6, -3.5, 3, 1.6, -5, 4, 1.9)"
+          }
+        },
+        {
+          "name": "Vent2",
+          "kind": "blood_vent",
+          "at": [
+            12,
+            -12
+          ],
+          "set": {
+            "plugged_flag": "&\"misty_18_vent_2_plugged\""
+          },
+          "paths": {
+            "stream": "../Stream2",
+            "pillar": "../../SustainPillar2",
+            "rock": "../Rock2"
+          }
+        },
+        {
+          "name": "Rock2",
+          "kind": "blood_rock",
+          "at": [
+            9,
+            -3
+          ]
+        },
+        {
+          "name": "Stream3",
+          "kind": "mud_zone",
+          "at": [
+            12,
+            11
+          ],
+          "set": {
+            "mud_tint": "Color(1, 0.5, 0.45, 1)",
+            "wet_sheen_color": "Color(0.62, 0.2, 0.17, 1)",
+            "deep_mire_color": "Color(0.2, 0.03, 0.03, 1)",
+            "auto_merge_nearby": "false",
+            "size": [
+              2,
+              2
+            ],
+            "extra_circles": "PackedVector3Array(0, 0, 1.5, -2, -1.5, 1.6, -3.5, -3, 1.6, -5, -4, 1.9)"
+          }
+        },
+        {
+          "name": "Vent3",
+          "kind": "blood_vent",
+          "at": [
+            12,
+            11
+          ],
+          "set": {
+            "plugged_flag": "&\"misty_18_vent_3_plugged\""
+          },
+          "paths": {
+            "stream": "../Stream3",
+            "pillar": "../../SustainPillar3",
+            "rock": "../Rock3"
+          }
+        },
+        {
+          "name": "Rock3",
+          "kind": "blood_rock",
+          "at": [
+            3,
+            11
+          ]
+        }
+      ]
+    },
     "20": {
       "note": "Faded hamlet fog banks in two corners: fight in the clear middle or chase the monsters into the fog; Luminous Blooms clear it for a while",
       "pieces": [

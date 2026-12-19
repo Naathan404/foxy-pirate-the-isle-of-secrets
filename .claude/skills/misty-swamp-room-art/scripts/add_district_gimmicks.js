@@ -19,6 +19,9 @@ const SCENES = {
 	dense_fog: "res://world/gimmick/fog/dense_fog_zone.tscn",
 	lightning_rod: "res://world/gimmick/storm/lightning_rod.tscn",
 	coffin: "res://world/gimmick/misty_mechanisms/misty_shove_coffin.tscn",
+	blood_vent: "res://world/gimmick/misty_mechanisms/misty_blood_vent.tscn",
+	blood_rock: "res://world/gimmick/misty_mechanisms/misty_blood_rock.tscn",
+	mud_zone: "res://world/gimmick/mud/mud_zone.tscn",
 	firework_crate: "res://world/gimmick/misty_mechanisms/misty_firework_crate.tscn",
 };
 const DIRECTOR = "res://world/gimmick/storm/storm_director.gd";

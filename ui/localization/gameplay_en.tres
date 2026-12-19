@@ -491,6 +491,7 @@ messages = {
 [&"", &"Strike to call enemies"]: [&"Strike to call enemies"],
 [&"", &"Misty Swamp · Rest at the campfire before you head in"]: [&"Misty Swamp · Rest at the campfire before you head in"],
 [&"", &"Hit to light it"]: [&"Hit to light it"],
+[&"", &"Blood floods it · Roll a rock into the vent"]: [&"Blood floods it · Roll a rock into the vent"],
 [&"", &"MISTWOOD LANDING"]: [&"MISTWOOD LANDING"],
 [&"", &"%d enemies left"]: [&"%d enemies left"],
 [&"", &"BROKEN ROOT BRIDGE"]: [&"BROKEN ROOT BRIDGE"],

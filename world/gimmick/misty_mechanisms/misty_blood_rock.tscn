@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_shove_object.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/general/rock/rock_rounded.png" id="2_art"]
+
+[node name="MistyBloodRock" type="Node3D"]
+editor_description = "Red boulder (Misty room 18): each hit rolls it 3 m; roll it onto a blood vent to plug it. Returns to its start after 25 s stuck elsewhere. Harmless. Placeholder art: rounded rock tinted red later."
+script = ExtResource("1_script")
+texture = ExtResource("2_art")
+sprite_pixel_size = 0.0045
+footprint_radius_meters = 0.8
+travel_meters = 3.0
+speed_mps = 9.0
+enemy_damage_hp = 4.0
+player_damage_hp = 0.0
+shoves_before_breaking = 0
+return_home_seconds = 25.0

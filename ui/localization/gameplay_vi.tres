@@ -491,6 +491,7 @@ messages = {
 [&"", &"Strike to call enemies"]: [&"Chém để gọi quái"],
 [&"", &"Misty Swamp · Rest at the campfire before you head in"]: [&"Đầm lầy Sương Mù · Nghỉ ở lửa trại trước khi vào sâu"],
 [&"", &"Hit to light it"]: [&"Đánh để trụ sáng"],
+[&"", &"Blood floods it · Roll a rock into the vent"]: [&"Máu tràn · Lăn đá bịt mạch"],
 [&"", &"MISTWOOD LANDING"]: [&"BẾN RỪNG SƯƠNG"],
 [&"", &"%d enemies left"]: [&"Còn %d quái"],
 [&"", &"BROKEN ROOT BRIDGE"]: [&"CẦU RỄ ĐỨT"],

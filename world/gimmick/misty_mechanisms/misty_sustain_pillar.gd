@@ -10,6 +10,8 @@ const COMPLETION_COLOR := Color(0.80, 0.52, 1.0)
 
 var _remaining: float = 0.0
 var _activation_confirmed: bool = false
+## Blood from an open vent floods the base: hits do not light it (MistyBloodVent, room 18).
+var _doused: bool = false
 
 @onready var _status: Label3D = $Status
 
@@ -35,6 +37,17 @@ func is_lit() -> bool:
 	return _activation_confirmed or _remaining > 0.0
 
 
+## A doused pillar ignores hits and goes dark; clearing it lets hits light it again.
+func set_doused(doused: bool) -> void:
+	_doused = doused
+	if doused and _remaining > 0.0:
+		_remaining = 0.0
+		_set_art_active(false)
+		lit_changed.emit(false)
+	if not is_lit():
+		_show_inactive_status()
+
+
 ## Once a sync pillar accepts the overlap, this pillar stays lit.
 func confirm_activation(flash: bool = true) -> void:
 	if _activation_confirmed:
@@ -56,6 +69,8 @@ func receive_damage(damage: DamageContext) -> float:
 		return 0.0
 	if _activation_confirmed:
 		return damage.amount_hp
+	if _doused:
+		return 0.0
 	var was_lit := is_lit()
 	_remaining = light_seconds
 	if not was_lit:
@@ -68,6 +83,9 @@ func receive_damage(damage: DamageContext) -> float:
 
 
 func _show_inactive_status() -> void:
+	if _doused:
+		_status.text = tr("Blood floods it · Roll a rock into the vent")
+		return
 	_status.text = (
 		tr("Hit to light it")
 		if required_weapon == null

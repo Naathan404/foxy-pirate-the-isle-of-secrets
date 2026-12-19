@@ -13,6 +13,8 @@ signal stopped(position: Vector3)
 
 enum Mode { SLIDE, LAUNCH }
 
+## Every shove object joins this group so vents and tests can find it.
+const GROUP := &"misty_shove"
 const PLAYER_GROUP := &"player"
 const ENEMY_GROUP := &"enemy"
 const BOSS_GROUP := &"boss"
@@ -43,6 +45,10 @@ const LAUNCH_ARC_METERS := 1.6
 @export_range(0, 10) var shoves_before_breaking: int = 2
 ## Launch mode: the burst where the crate lands; hurts Foxy and enemies alike.
 @export var burst_profile: StormStrikeProfile
+@export_group("Reset")
+## Sinks and rises back at its start after resting this long away from it (puzzle rocks stuck
+## in a corner). 0 = never.
+@export_range(0.0, 120.0, 1.0, "suffix:s") var return_home_seconds: float = 0.0
 @export_group("Raid Entrance")
 @export var stage: RaidStage
 @export_range(1, 16) var appear_wave: int = 1
@@ -53,6 +59,9 @@ var _remaining_meters := 0.0
 var _shoves := 0
 var _hit_this_move: Array[Node] = []
 var _hidden := false
+var _locked := false
+var _home := Vector3.ZERO
+var _resting_seconds := 0.0
 var _body: StaticBody3D
 var _body_shape: CollisionShape3D
 var _hurt_box: HurtBox
@@ -61,6 +70,8 @@ var _sweep_shape := SphereShape3D.new()
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
+	_home = global_position
 	_build()
 	if stage != null:
 		_hide_underground()
@@ -71,6 +82,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if not _moving:
+		_count_rest(delta)
 		return
 	var step := minf(speed_mps * delta, _remaining_meters)
 	var allowed := _sweep_fraction(_direction * step)
@@ -84,6 +96,17 @@ func _physics_process(delta: float) -> void:
 		_finish_move()
 
 
+func is_moving() -> bool:
+	return _moving
+
+
+## Pins it at `point` for good: a rock that plugged a vent.
+func lock_at(point: Vector3) -> void:
+	_moving = false
+	_locked = true
+	global_position = Vector3(point.x, global_position.y, point.z)
+
+
 ## False while it waits underground for its raid wave.
 func is_risen() -> bool:
 	return not _hidden
@@ -91,7 +114,7 @@ func is_risen() -> bool:
 
 ## Called by the hurt box for Foxy's and enemies' hits alike.
 func receive_damage(damage: DamageContext) -> float:
-	if _moving or _hidden or damage == null:
+	if _moving or _hidden or _locked or damage == null:
 		return 0.0
 	var direction := damage.direction
 	direction.y = 0.0
@@ -175,6 +198,20 @@ func _break_apart() -> void:
 	var tween := create_tween()
 	tween.tween_property(_visual, "scale", Vector3(1.2, 0.05, 1.2), BREAK_SECONDS)
 	tween.tween_callback(queue_free)
+
+
+func _count_rest(delta: float) -> void:
+	if return_home_seconds <= 0.0 or _locked or _hidden:
+		return
+	if _flat_distance(_home) < footprint_radius_meters:
+		_resting_seconds = 0.0
+		return
+	_resting_seconds += delta
+	if _resting_seconds >= return_home_seconds:
+		_resting_seconds = 0.0
+		_hide_underground()
+		global_position = _home
+		_rise()
 
 
 func _on_wave_started(number: int) -> void:

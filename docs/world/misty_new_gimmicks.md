@@ -248,7 +248,8 @@ Kiểm tra cân bằng vai trò:
 - 22 Pháo Hoa Xịt: 6 thùng. Đã bỏ vòng pháo hoa ngẫu nhiên bản tạm.
 - Ảnh đang tạm: quan tài dùng ảnh rương hành lý, thùng pháo hoa dùng ảnh thùng hàng.
 - Kiểm bằng `test_shove_objects.gd`. Phòng 24 có lúc báo 1 FAIL vì quái trong Raid đánh trúng quan tài trước test.
-- Chưa làm: 18 Đá Bịt Mạch Máu.
+- 18 Đá Bịt Mạch Máu (đổi luật so với bản thiết kế): mạch còn chảy thì máu tràn chân trụ Duy Trì, đánh không sáng; dòng máu là bùn đỏ chảy từ mạch tới trụ. Mỗi trụ một mạch và một tảng đá, mỗi lần đánh đá lăn 3 m. Đá kẹt chỗ khác 25 giây thì tự về chỗ cũ (thay cho cần gạt). Mạch đã bịt được lưu cờ `misty_18_vent_N_plugged`. Kiểm bằng `test_blood_vents.gd`. Miệng mạch đang mượn ảnh hố chui tô đỏ, bị bùn che: cần art riêng.
+  - Lý do đổi luật: trụ chỉ sáng 3,5 giây và phải sáng cả ba cùng lúc, nên người chơi buộc dùng cung, bùn làm chậm không cản được.
 
 Làm trước các cơ chế dùng lại được nhiều lần và đổi cảm giác chơi nhiều nhất:
 
