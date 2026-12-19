@@ -50,6 +50,7 @@ const SCENES = {
 	rest_bench: "res://world/gimmick/misty_mechanisms/misty_rest_bench.tscn",
 	dugout: "res://world/gimmick/misty_mechanisms/misty_dugout.tscn",
 	ghost_haulers: "res://world/gimmick/misty_mechanisms/misty_ghost_haulers.tscn",
+	clear_pool: "res://world/gimmick/misty_mechanisms/misty_clear_pool.tscn",
 	regrow_hedge: "res://world/gimmick/misty_mechanisms/misty_regrow_hedge.tscn",
 	falling_tree: "res://world/gimmick/misty_mechanisms/misty_falling_tree.tscn",
 	mud_zone: "res://world/gimmick/mud/mud_zone.tscn",

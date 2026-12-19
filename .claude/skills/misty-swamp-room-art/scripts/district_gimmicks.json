@@ -1341,6 +1341,22 @@
           }
         }
       ]
+    },
+    "03": {
+      "note": "Clear pool (misty_new_gimmicks.md): wading in the north-west pool shows Foxy faint reflection on the water. Scenery only.",
+      "pieces": [
+        {
+          "name": "ClearPool",
+          "kind": "clear_pool",
+          "at": [
+            -7.5,
+            -11
+          ],
+          "set": {
+            "half_size": "Vector2(3.2, 2.2)"
+          }
+        }
+      ]
     }
   }
 }

@@ -476,7 +476,7 @@ class Room:
 			return False
 		if self.sample(self.clearing_m, x, z) < 1.4:
 			return False
-		if near_keep_clear(self.layout, x, z, 0.8):
+		if near_keep_clear(self.layout, x, z, 0.8, views=False):
 			return False
 		return touch_mud or not near_mud(self.layout, x, z, 0.8)
 
@@ -608,9 +608,11 @@ def near_exit(layout, x, z, radius):
 	return any((x - ex) ** 2 + (z - ez) ** 2 < radius ** 2 for ex, ez in layout["exits"])
 
 
-def near_keep_clear(layout, x, z, extra):
-	return any((x - kx) ** 2 + (z - kz) ** 2 < (kr + extra) ** 2
-		for kx, kz, kr in layout.get("keep_clear", []))
+def near_keep_clear(layout, x, z, extra, views=True):
+	"""`view_spots` [[x, z, r]] keep trees, reeds and ruins away like `keep_clear` but may
+	hold a pond: an open view over the water (the clear pool of room 03)."""
+	spots = layout.get("keep_clear", []) + (layout.get("view_spots", []) if views else [])
+	return any((x - kx) ** 2 + (z - kz) ** 2 < (kr + extra) ** 2 for kx, kz, kr in spots)
 
 
 def near_mud(layout, x, z, extra):
