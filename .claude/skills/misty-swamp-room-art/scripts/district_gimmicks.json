@@ -824,6 +824,35 @@
         }
       ]
     },
+    "31": {
+      "note": "Hiding haystacks (misty_new_gimmicks.md): step into a haystack and enemies lose Foxy after 1 s; enemies not chasing anyone when she steps out take double damage from their next hit",
+      "pieces": [
+        {
+          "name": "HaystackWest",
+          "kind": "hide_haystack",
+          "at": [
+            -10.5,
+            1
+          ]
+        },
+        {
+          "name": "HaystackEast",
+          "kind": "hide_haystack",
+          "at": [
+            8.5,
+            0.5
+          ]
+        },
+        {
+          "name": "HaystackSouth",
+          "kind": "hide_haystack",
+          "at": [
+            1,
+            13
+          ]
+        }
+      ]
+    },
     "33": {
       "note": "Regrowing hedges (misty_new_gimmicks.md): cut a hedge in two hits, fight through the gap, and lure enemies into it before it grows back 8 s later to hold them 3 s",
       "pieces": [

@@ -46,6 +46,7 @@ const SCENES = {
 	sunbeam: "res://world/gimmick/misty_mechanisms/misty_sunbeam.tscn",
 	paper_lantern: "res://world/gimmick/misty_mechanisms/misty_paper_lantern.tscn",
 	lantern_festival: "res://world/gimmick/misty_mechanisms/misty_lantern_festival.tscn",
+	hide_haystack: "res://world/gimmick/misty_mechanisms/misty_hide_haystack.tscn",
 	regrow_hedge: "res://world/gimmick/misty_mechanisms/misty_regrow_hedge.tscn",
 	falling_tree: "res://world/gimmick/misty_mechanisms/misty_falling_tree.tscn",
 	mud_zone: "res://world/gimmick/mud/mud_zone.tscn",

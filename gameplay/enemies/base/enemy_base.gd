@@ -20,6 +20,8 @@ enum InitialFacing {
 	RIGHT,
 }
 
+## Meta a hiding place sets on the player: enemies ignore that body as a target.
+const HIDDEN_META := &"hidden_from_enemies"
 const Teams := preload("res://gameplay/combat/combat_teams.gd")
 
 const ITEM_PICKUP_PATH := "res://gameplay/inventory/item_pickup.tscn"
@@ -796,7 +798,12 @@ func _refresh_target() -> void:
 
 
 func _is_target_candidate(candidate: Node3D) -> bool:
-	return candidate != self and candidate.is_in_group(target_group)
+	# HIDDEN_META: a hiding place (Misty haystacks) keeps the player out of sight.
+	return (
+		candidate != self
+		and candidate.is_in_group(target_group)
+		and not candidate.has_meta(HIDDEN_META)
+	)
 
 
 func _on_target_body_entered(body: Node3D) -> void:
