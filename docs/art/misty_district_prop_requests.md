@@ -8,10 +8,10 @@ và khung 3 phòng mỗi khu (1 đánh, 1 giải đố, 1 thường). Bản này
 Đã nhận gói 116 ảnh từ Codex. Bản gốc ở `output/imagegen/misty_2026-12-19/` (không commit).
 
 **Đã đưa vào game:**
-- Ảnh gimmick (34 file, `assets/sprites/biomes/misty_swamp/props/district/`, tổng 1,8 MB, từ 26,2 MB): quan tài (nguyên, nứt), thùng pháo hoa, tảng đá đỏ, miệng mạch máu (chảy, đã bịt), cụm giáo (đầy, trống) và giáo bay, đoạn rễ, chuông neo (yên, rung), bù nhìn (đứng, 3 khung quay, gãy), 4 vại màu, túi bào tử (căng, nổ), nấm bật (thường, nén), bụi rào (nguyên, chém, đang mọc), cây chết (đứng, nứt) và thân cây đổ, 3 bóng người trong xóm, bệ gương 8 hướng, tượng áo choàng (tối, sáng), tia sáng. Chạy lại bằng `scripts/import_gimmick_art.py`.
+- Ảnh gimmick (34 file, `assets/sprites/biomes/misty_swamp/props/district/`, tổng 1,8 MB, từ 26,2 MB): quan tài (nguyên, nứt), thùng pháo hoa, tảng đá đỏ, miệng mạch máu (chảy, đã bịt), cụm giáo (đầy, trống) và giáo bay, đoạn rễ, chuông neo (yên, rung), bù nhìn (đứng, 3 khung quay, gãy), 4 vại màu, túi bào tử (căng, nổ), nấm bật (thường, nén), bụi rào (nguyên, chém, đang mọc), cây chết (đứng, nứt) và thân cây đổ, 3 bóng người trong xóm, bệ gương 8 hướng, tượng áo choàng (tối, sáng), tia sáng, tượng chim (khô, ướt). Chạy lại bằng `scripts/import_gimmick_art.py`.
 - Prop thành phố vẽ lại từ ảnh mới (`make_district_props.py`): mộ gỗ, xác xuồng, bù nhìn, đụn rơm, cổng cống, bụi cảnh, đài phun, ghế đá.
 
-**Chưa dùng (chờ gimmick hoặc chờ đặt vào khu):** ụ đất xốp, bóng người kéo xuồng, tượng chim, sàn ván, tời, bè, thuyền độc mộc, đèn lồng giấy và đèn bay, sạp và bia bắn, bậc đá, vũng máu; prop mục C còn lại (bia neo, bờ ruộng, guồng nước, cổng công viên, cầu ván, giàn lưới, dây đèn lồng, trống, cổng chào, giếng mái ngói, thân cây khổng lồ, vòm rễ, khiên, cờ rách, nấm khổng lồ, đèn đá); toàn bộ mục D. Vại vỡ không dùng: vại trong game không vỡ, chỉ đầy lại.
+**Chưa dùng (chờ gimmick hoặc chờ đặt vào khu):** ụ đất xốp, bóng người kéo xuồng, sàn ván, tời, bè, thuyền độc mộc, đèn lồng giấy và đèn bay, sạp và bia bắn, bậc đá, vũng máu; prop mục C còn lại (bia neo, bờ ruộng, guồng nước, cổng công viên, cầu ván, giàn lưới, dây đèn lồng, trống, cổng chào, giếng mái ngói, thân cây khổng lồ, vòm rễ, khiên, cờ rách, nấm khổng lồ, đèn đá); toàn bộ mục D. Vại vỡ không dùng: vại trong game không vỡ, chỉ đầy lại.
 
 Thứ tự ưu tiên:
 - **A**: vật gimmick đã chạy trong game nhưng đang dùng ảnh tạm. Làm trước.

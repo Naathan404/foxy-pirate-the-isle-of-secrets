@@ -37,6 +37,8 @@ const SCENES = {
 	mirror: "res://world/gimmick/misty_mechanisms/misty_mirror.tscn",
 	mirror_beam: "res://world/gimmick/misty_mechanisms/misty_mirror_beam.tscn",
 	cloaked_statue: "res://world/gimmick/misty_mechanisms/misty_cloaked_statue.tscn",
+	bird_statue: "res://world/gimmick/misty_mechanisms/misty_bird_statue.tscn",
+	bird_chorus: "res://world/gimmick/misty_mechanisms/misty_bird_chorus.tscn",
 	regrow_hedge: "res://world/gimmick/misty_mechanisms/misty_regrow_hedge.tscn",
 	falling_tree: "res://world/gimmick/misty_mechanisms/misty_falling_tree.tscn",
 	mud_zone: "res://world/gimmick/mud/mud_zone.tscn",

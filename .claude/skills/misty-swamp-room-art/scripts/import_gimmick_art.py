@@ -64,6 +64,7 @@ GROUPS = {
 		2.4, "h"),
 	"dead_tree": (["B/misty_dead_giant_tree", "B/misty_dead_giant_tree_cracked"], 7.0, "h"),
 	"fallen_tree": (["B/misty_fallen_tree_bridge"], 7.0, "w"),
+	"bird_statue": (["B/misty_bird_statue", "B/misty_bird_statue_lit"], 2.2, "h"),
 	"mirror": ([
 		"B/misty_mirror_pedestal", "B/misty_mirror_pedestal_045", "B/misty_mirror_pedestal_090",
 		"B/misty_mirror_pedestal_135", "B/misty_mirror_pedestal_180", "B/misty_mirror_pedestal_225",

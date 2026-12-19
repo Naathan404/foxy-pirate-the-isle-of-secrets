@@ -137,6 +137,66 @@
         }
       ]
     },
+    "16": {
+      "note": "Fountain birds (misty_new_gimmicks.md): the dry fountain wets its stone birds in turn; hit them in the same order to make it flow, which keeps both Sustain pillars lit and raises the bridges",
+      "pieces": [
+        {
+          "name": "BirdNorthWest",
+          "kind": "bird_statue",
+          "at": [
+            -11,
+            -3.3
+          ]
+        },
+        {
+          "name": "BirdNorthEast",
+          "kind": "bird_statue",
+          "at": [
+            -6,
+            -3.3
+          ]
+        },
+        {
+          "name": "BirdSouthWest",
+          "kind": "bird_statue",
+          "at": [
+            -11,
+            2.3
+          ]
+        },
+        {
+          "name": "BirdSouthEast",
+          "kind": "bird_statue",
+          "at": [
+            -6,
+            2.3
+          ]
+        },
+        {
+          "name": "Fountain",
+          "kind": "bird_chorus",
+          "at": [
+            -8.5,
+            -0.5
+          ],
+          "set": {
+            "done_flag": "&\"misty_room_16_fountain_flowing\""
+          },
+          "paths": {
+            "birds": [
+              "../BirdNorthWest",
+              "../BirdNorthEast",
+              "../BirdSouthEast",
+              "../BirdSouthWest"
+            ],
+            "sustain_pillars": [
+              "../../SustainPillar1",
+              "../../SustainPillar2"
+            ]
+          }
+        }
+      ]
+    },
     "17": {
       "note": "Rising roots (misty_new_gimmicks.md): three root rows rise in turn and block the way and the shots between the pillars; hit a sunk row to keep it down",
       "pieces": [
