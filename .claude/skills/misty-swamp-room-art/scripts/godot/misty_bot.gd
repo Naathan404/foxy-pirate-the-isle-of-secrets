@@ -38,10 +38,14 @@ var _bot_classes := {
 	"RaidStage": RaidStage,
 	"MistyGimmickProp": MistyGimmickProp,
 	"MistySustainPillar": MistySustainPillar,
+	"MistyBloodVent": MistyBloodVent,
 	"MistySyncPillar": MistySyncPillar,
 	"MistyGuardianPillar": MistyGuardianPillar,
 	"MistyRaisingBridge": MistyRaisingBridge,
 	"MistyBurrowHole": MistyBurrowHole,
+	"MistyGhostOrder": MistyGhostOrder,
+	"MistySluiceGate": MistySluiceGate,
+	"MistyFloodPlot": MistyFloodPlot,
 	"TreasureChest": TreasureChest,
 	"ExitSeal": ExitSeal,
 	"BossBase": BossBase,
@@ -85,8 +89,13 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	# A minimised window draws no frames, and a room change waits for drawn frames, so it
+	# would hang there (the game itself resumes once the window comes back).
+	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MINIMIZED:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 	if _manager == null:
 		return
+	_close_pause_menu()
 	# Foxy cannot die: she is topped up every frame instead of ignoring hits, so the
 	# hit reactions and poison still run as in play.
 	var foxy := _foxy()
@@ -270,7 +279,13 @@ func _probe_movement() -> void:
 	foxy.blocked = false
 	var moved := Vector2(foxy.global_position.x - before.x, foxy.global_position.z - before.z)
 	if moved.length() < STUCK_MIN_METERS:
-		record("stuck", "Foxy moved only %.2f m from the doorway" % moved.length())
+		record(
+			"stuck",
+			(
+				"Foxy moved only %.2f m from the doorway (dead %s, paused %s, room change %s)"
+				% [moved.length(), foxy.dead, get_tree().paused, _manager.get("_transition_pending")]
+			)
+		)
 
 
 func _open_covered_holes(scene: Node) -> void:
@@ -292,6 +307,12 @@ func _trigger_passive_raids(scene: Node) -> void:
 
 
 func _start_pillars(scene: Node) -> void:
+	# Room 37: the mist figure names the next Burst pillar; any other order drains them.
+	for order: MistyGhostOrder in _all(scene, "MistyGhostOrder"):
+		var next := order.next_pillar()
+		while next != null and not next.is_charged():
+			next.receive_damage(_hit(next, next.required_damage + 1.0))
+			next = order.next_pillar()
 	for prop: MistyGimmickProp in _all(scene, "MistyGimmickProp"):
 		if prop is MistySustainPillar:
 			continue
@@ -328,12 +349,36 @@ func _fight(scene: Node) -> void:
 	record("fight", "room never went quiet within %.0f s" % CLEAR_TIMEOUT_SECONDS)
 
 
+## Room 15: a pillar in a flooded plot will not light, but a lit one keeps burning when water
+## comes. While a flooded plot holds an unlit pillar, open a gate beside it to send the water on.
+func _steer_water(scene: Node) -> void:
+	var gates: Array = _all(scene, "MistySluiceGate")
+	for gate: MistySluiceGate in gates:
+		if gate.is_flowing():
+			return
+	for gate: MistySluiceGate in gates:
+		for plot: MistyFloodPlot in [gate.plot_a, gate.plot_b]:
+			if plot == null or not plot.flooded:
+				continue
+			for pillar: MistySustainPillar in plot.pillars:
+				if not pillar.is_lit():
+					gate.receive_damage(_hit(gate, 1.0))
+					return
+
+
 func _light_sustain_pillars(scene: Node) -> void:
+	# A flooded pillar needs its vent plugged first: carry the rock onto the vent, as a player
+	# rolling it there would. The vent notices the resting rock on its next physics frame.
+	for vent: MistyBloodVent in _all(scene, "MistyBloodVent"):
+		if not vent.is_plugged() and is_instance_valid(vent.rock):
+			vent.rock.global_position = vent.global_position
 	for pillar: MistySustainPillar in _all(scene, "MistySustainPillar"):
 		var hit := _hit(pillar, 1.0)
 		if pillar.required_weapon != null:
 			hit.weapon_id = pillar.required_weapon.weapon_id
 		pillar.receive_damage(hit)
+	# After lighting: the gates only move water off pillars that are still dark.
+	_steer_water(scene)
 
 
 func _kill(enemy: EnemyBase) -> void:
@@ -434,6 +479,14 @@ func _flag_count() -> int:
 
 func _has_campfire() -> bool:
 	return not _all(current_scene(), "CampfireRestPoint").is_empty()
+
+
+## The pause menu opens by itself when the window loses focus (someone using the computer
+## while the bot runs); close it, or the lap stalls in a paused tree.
+func _close_pause_menu() -> void:
+	for menu: Node in get_tree().root.find_children("*", "PauseMenu", true, false):
+		if menu.call("is_open"):
+			menu.call("_request_close")
 
 
 func _skip_dialogue() -> void:

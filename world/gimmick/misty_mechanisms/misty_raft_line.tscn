@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_raft_line.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_raft.png" id="2_raft"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_raft_sunken.png" id="3_sunk"]
+
+[node name="MistyRaftLine" type="Node3D"]
+editor_description = "Rafts across a lagoon (Misty room 12), along local Z. Must sit in a layout `bridges` gap of the same yaw. MistyWinch turns flip a raft and its neighbours; all floating leads to the chest."
+script = ExtResource("1_script")
+raft_texture = ExtResource("2_raft")
+sunken_texture = ExtResource("3_sunk")

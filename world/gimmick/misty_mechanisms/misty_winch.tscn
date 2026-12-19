@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_winch.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_winch.png" id="2_art"]
+
+[node name="MistyWinch" type="Node3D"]
+editor_description = "Rope winch (Misty room 12): a hit flips its raft in the MistyRaftLine and the rafts beside it."
+script = ExtResource("1_script")
+
+[node name="Visual" type="Sprite3D" parent="."]
+offset = Vector2(0, 75)
+pixel_size = 0.010701
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture = ExtResource("2_art")

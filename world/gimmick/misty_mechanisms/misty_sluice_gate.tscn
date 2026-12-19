@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_sluice_gate.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_sluice_gate.png" id="2_art"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_sluice_gate_open.png" id="3_open"]
+[ext_resource type="AudioStream" path="res://assets/audio/world/water_geyser.wav" id="4_flow"]
+
+[node name="MistySluiceGate" type="Node3D"]
+editor_description = "Sluice gate (Misty room 15): a hit sends the water from whichever of its two plots is flooded into the other."
+script = ExtResource("1_script")
+open_texture = ExtResource("3_open")
+flow_sound = ExtResource("4_flow")
+
+[node name="Visual" type="Sprite3D" parent="."]
+offset = Vector2(0, 131)
+pixel_size = 0.010701
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture = ExtResource("2_art")

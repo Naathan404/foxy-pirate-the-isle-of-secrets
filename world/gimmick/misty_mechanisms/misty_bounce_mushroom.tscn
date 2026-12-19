@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_bounce_mushroom.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_bounce_mushroom.png" id="2_art"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_bounce_mushroom_compressed.png" id="3_pressed"]
+
+[node name="MistyBounceMushroom" type="Node3D"]
+editor_description = "Bounce mushroom (Misty room 42): Foxy stepping on the cap flies 0.8 s along an arc to `landing`, over water; no hits land in flight; enemies ignore it."
+script = ExtResource("1_script")
+pressed_texture = ExtResource("3_pressed")
+
+[node name="Visual" type="Sprite3D" parent="."]
+offset = Vector2(0, 60.5)
+pixel_size = 0.010701
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture = ExtResource("2_art")

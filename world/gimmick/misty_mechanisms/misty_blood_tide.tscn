@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_blood_tide.gd" id="1_script"]
+
+[node name="MistyBloodTide" type="Node3D"]
+editor_description = "Blood lake hollow (Misty room 44): floods on a beat; everyone inside loses health every second while it is up."
+script = ExtResource("1_script")
+radius_meters = 4.0
+warning_seconds = 1.5
+active_seconds = 3.0
+tick_seconds = 1.5
+rest_seconds = 7.0
+mark_color = Color(0.62, 0.04, 0.04, 1)
+rest_alpha = 0.12
+warning_alpha = 0.45
+active_alpha = 0.82

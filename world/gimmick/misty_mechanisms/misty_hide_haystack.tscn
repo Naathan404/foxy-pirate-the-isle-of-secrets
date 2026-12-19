@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_hide_haystack.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/city/misty_city_haystack.png" id="2_art"]
+
+[node name="MistyHideHaystack" type="Node3D"]
+editor_description = "Wet haystack (Misty room 31): Foxy walks in to hide; after 1 s enemies lose her, and enemies not chasing anyone when she steps out take double damage from their next hit."
+script = ExtResource("1_script")
+
+[node name="Visual" type="Sprite3D" parent="."]
+offset = Vector2(0, 67.5)
+pixel_size = 0.01482
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture = ExtResource("2_art")

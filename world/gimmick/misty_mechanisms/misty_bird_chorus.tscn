@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_bird_chorus.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/city/misty_city_fountain.png" id="2_art"]
+
+[node name="MistyBirdChorus" type="Node3D"]
+editor_description = "Dry park fountain (Misty room 16): wets its stone birds one by one; Foxy hits them in the same order to make it flow and keep the listed Sustain pillars lit. A wrong bird makes the next tune one note longer. Hitting the fountain replays the tune."
+script = ExtResource("1_script")
+
+[node name="Visual" type="Sprite3D" parent="."]
+offset = Vector2(0, 84)
+pixel_size = 0.010701
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture = ExtResource("2_art")

@@ -1,7 +1,7 @@
 {
   "scene": "world/biomes/misty_swamp/map/room_27.tscn",
   "base": "large",
-  "theme": "dao_dam",
+  "theme": "rung_nam",
   "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_27.json",
   "material": "world/biomes/misty_swamp/ground/misty_swamp_room_27_ground.tres",
   "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_27_ground.png",
@@ -62,28 +62,15 @@
     ]
   ],
   "forest": {
-    "count": 20,
     "clearing_clearance": 4,
     "south_path_clearance": 8
   },
   "city": {
-    "count": 9,
+    "count": 2,
     "kinds": {
-      "stilt_house": 2,
-      "wall_a": 2,
-      "wall_low": 2,
-      "wall_b": 1,
-      "doorway": 1,
-      "crates": 1,
-      "laundry": 1,
-      "toys": 1,
-      "cart": 1,
-      "lamp_post": 2,
       "rubble": 1,
-      "root_wall": 2,
-      "altar": 1
+      "root_wall": 1
     },
-    "street": 0.55,
-    "ring": "khu_dan_cu"
+    "street": 0
   }
 }

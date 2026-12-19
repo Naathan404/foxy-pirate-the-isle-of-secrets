@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_ghost_haulers.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_ghost_haulers.png" id="2_art"]
+
+[node name="MistyGhostHaulers" type="Node3D"]
+editor_description = "Mist scene (Misty room 11): Foxy within wake_radius -> faint figures haul a skiff along -X for scene_seconds, then fade. Once per visit, no words."
+script = ExtResource("1_script")
+
+[node name="Figures" type="Sprite3D" parent="."]
+offset = Vector2(0, 96)
+pixel_size = 0.015625
+billboard = 2
+transparent = true
+no_depth_test = false
+texture = ExtResource("2_art")

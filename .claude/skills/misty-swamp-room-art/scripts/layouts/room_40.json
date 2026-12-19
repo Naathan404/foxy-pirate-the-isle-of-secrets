@@ -1,7 +1,7 @@
 {
   "scene": "world/biomes/misty_swamp/map/room_40.tscn",
   "base": "large",
-  "theme": "thanh_pho",
+  "theme": "thanh_dia",
   "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_40.json",
   "material": "world/biomes/misty_swamp/ground/misty_swamp_room_40_ground.tres",
   "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_40_ground.png",
@@ -56,51 +56,17 @@
       -10
     ]
   ],
-  "forest": {
-    "count": 18
-  },
-  "accents": {
-    "colour": "cyan",
-    "count": 4
-  },
   "city": {
-    "count": 12,
+    "count": 8,
     "kinds": {
+      "temple_arch": 1,
+      "altar": 1,
       "column": 3,
       "column_short": 2,
-      "column_fallen": 2,
-      "stele": 2,
-      "rubble": 2,
-      "wall_low": 1,
-      "root_wall": 1,
-      "wall_a": 1
+      "column_fallen": 1,
+      "stele": 1,
+      "wall_low": 1
     },
-    "fixed": [
-      [
-        "temple_arch",
-        8,
-        -10
-      ],
-      [
-        "stele",
-        14,
-        -8
-      ],
-      [
-        "altar",
-        -5.5,
-        -9
-      ]
-    ],
-    "plazas": [
-      [
-        8,
-        -9,
-        4.5
-      ]
-    ],
-    "floor_margin": 1.8,
-    "street": 0.9,
-    "ring": "trung_tam"
+    "street": 0.6
   }
 }

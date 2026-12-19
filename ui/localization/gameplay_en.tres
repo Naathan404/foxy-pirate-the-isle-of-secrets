@@ -2,6 +2,7 @@
 
 [resource]
 messages = {
+[&"", &"OPENING_CUTSCENE_HINT"]: [&"Click / Space: next     Esc: skip"],
 [&"", &"%d Gold"]: [&"%d Gold"],
 [&"", &"Leave"]: [&"Leave"],
 [&"", &"Health"]: [&"Health"],
@@ -490,6 +491,7 @@ messages = {
 [&"", &"Strike to call enemies"]: [&"Strike to call enemies"],
 [&"", &"Misty Swamp · Rest at the campfire before you head in"]: [&"Misty Swamp · Rest at the campfire before you head in"],
 [&"", &"Hit to light it"]: [&"Hit to light it"],
+[&"", &"Blood floods it · Roll a rock into the vent"]: [&"Blood floods it · Roll a rock into the vent"],
 [&"", &"MISTWOOD LANDING"]: [&"MISTWOOD LANDING"],
 [&"", &"%d enemies left"]: [&"%d enemies left"],
 [&"", &"BROKEN ROOT BRIDGE"]: [&"BROKEN ROOT BRIDGE"],
@@ -662,6 +664,10 @@ messages = {
 [&"", &"Croak\'s Hut"]: [&"Croak\'s Hut"],
 [&"", &"Repair the hut to pay 10% less gold for Croak\'s brews."]: [&"Repair the hut to pay 10% less gold for Croak\'s brews."],
 [&"", &"Crawl in"]: [&"Crawl in"],
+[&"", &"Sit down"]: [&"Sit down"],
+[&"", &"Row to the islet"]: [&"Row to the islet"],
+[&"", &"Row back"]: [&"Row back"],
+[&"", &"Rested: %d%% faster for %d seconds"]: [&"Rested: %d%% faster for %d seconds"],
 [&"", &"POTION_PROMOTED"]: [&"Backup potion moved to the main slot."],
 [&"", &"MAP_TOGGLE_PIN"]: [&"Pin / Unpin"],
 [&"", &"The Captain\'s Wrath"]: [&"The Captain\'s Wrath"],

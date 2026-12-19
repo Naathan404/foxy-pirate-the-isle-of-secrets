@@ -2,6 +2,7 @@
 
 [resource]
 messages = {
+[&"", &"OPENING_CUTSCENE_HINT"]: [&"Nhấp chuột / Space: xem tiếp     Esc: bỏ qua"],
 [&"", &"%d Gold"]: [&"%d vàng"],
 [&"", &"Leave"]: [&"Rời đi"],
 [&"", &"Health"]: [&"Máu"],
@@ -490,6 +491,7 @@ messages = {
 [&"", &"Strike to call enemies"]: [&"Chém để gọi quái"],
 [&"", &"Misty Swamp · Rest at the campfire before you head in"]: [&"Đầm lầy Sương Mù · Nghỉ ở lửa trại trước khi vào sâu"],
 [&"", &"Hit to light it"]: [&"Đánh để trụ sáng"],
+[&"", &"Blood floods it · Roll a rock into the vent"]: [&"Máu tràn · Lăn đá bịt mạch"],
 [&"", &"MISTWOOD LANDING"]: [&"BẾN RỪNG SƯƠNG"],
 [&"", &"%d enemies left"]: [&"Còn %d quái"],
 [&"", &"BROKEN ROOT BRIDGE"]: [&"CẦU RỄ ĐỨT"],
@@ -662,6 +664,10 @@ messages = {
 [&"", &"Croak\'s Hut"]: [&"Lều của bà Croak"],
 [&"", &"Repair the hut to pay 10% less gold for Croak\'s brews."]: [&"Sửa lều để giảm 10% tiền vàng khi nhờ bà Croak nấu thuốc."],
 [&"", &"Crawl in"]: [&"Chui vào"],
+[&"", &"Sit down"]: [&"Ngồi nghỉ"],
+[&"", &"Row to the islet"]: [&"Chèo ra đảo"],
+[&"", &"Row back"]: [&"Chèo về bờ"],
+[&"", &"Rested: %d%% faster for %d seconds"]: [&"Đã nghỉ chân: chạy nhanh hơn %d%% trong %d giây"],
 [&"", &"POTION_PROMOTED"]: [&"Đã chuyển bình phụ lên ô chính."],
 [&"", &"MAP_TOGGLE_PIN"]: [&"Ghim / Bỏ ghim"],
 [&"", &"The Captain\'s Wrath"]: [&"Thuyền Trưởng Nổi Giận"],

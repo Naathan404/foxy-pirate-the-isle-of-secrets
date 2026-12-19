@@ -1,7 +1,7 @@
 {
   "scene": "world/biomes/misty_swamp/map/room_10.tscn",
   "base": "medium",
-  "theme": "hoc_sang",
+  "theme": "thanh_dia",
   "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_10.json",
   "material": "world/biomes/misty_swamp/ground/misty_swamp_room_10_ground.tres",
   "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_10_ground.png",
@@ -56,12 +56,6 @@
     ]
   ],
   "firefly_count": 14,
-  "forest": {
-    "count": 28
-  },
-  "backdrop": {
-    "count": 14
-  },
   "plants": {
     "lily_lagoon": 6,
     "lily_pond": 5,
@@ -69,5 +63,18 @@
     "duckweed_pond": 2,
     "reeds": 6,
     "stumps": 3
+  },
+  "city": {
+    "count": 4,
+    "kinds": {
+      "temple_arch": 1,
+      "altar": 1,
+      "column": 3,
+      "column_short": 2,
+      "column_fallen": 1,
+      "stele": 1,
+      "wall_low": 1
+    },
+    "street": 0.6
   }
 }

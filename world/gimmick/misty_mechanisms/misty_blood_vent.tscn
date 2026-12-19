@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_blood_vent.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_blood_vent.png" id="2_art"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_blood_vent_plugged.png" id="3_plugged"]
+
+[node name="MistyBloodVent" type="Node3D"]
+editor_description = "Blood vent (Misty room 18): plug it with a rock to dry its stream and free its pillar."
+script = ExtResource("1_script")
+plugged_texture = ExtResource("3_plugged")
+
+[node name="Mouth" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+pixel_size = 0.010701
+render_priority = 1
+axis = 1
+alpha_cut = 1
+texture = ExtResource("2_art")

@@ -298,6 +298,15 @@ func apply_speed_boost(duration_seconds: float, multiplier: float = 1.45) -> voi
 	_swamp.apply_speed_boost(self, duration_seconds, multiplier)
 
 
+## Rested on a bench: moves `multiplier` times faster for `duration_seconds`.
+func apply_rest(duration_seconds: float, multiplier: float) -> void:
+	_swamp.apply_rest(duration_seconds, multiplier)
+
+
+func is_rested() -> bool:
+	return _swamp.rest_remaining > 0.0
+
+
 func has_speed_boost() -> bool:
 	return _swamp.has_speed_boost(self)
 

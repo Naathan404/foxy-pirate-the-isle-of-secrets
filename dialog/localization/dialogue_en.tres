@@ -2,6 +2,20 @@
 
 [resource]
 messages = {
+[&"", &"OPENING_NARRATION_01"]: [&"Legend tells of a hidden island, far out in the endless ocean..."],
+[&"", &"OPENING_NARRATION_02"]: [&"...where ships came from every sea, bringing goods, stories, and dreams."],
+[&"", &"OPENING_NARRATION_03"]: [&"For a time, its days were rich and peaceful."],
+[&"", &"OPENING_NARRATION_04"]: [&"No one knows exactly what happened there. But one day, the whole island vanished into a black mist."],
+[&"", &"OPENING_NARRATION_05"]: [&"The few sailors lucky enough to escape..."],
+[&"", &"OPENING_NARRATION_06"]: [&"...said the island had been cursed by a dark god from the depths of the sea."],
+[&"", &"OPENING_NARRATION_07"]: [&"A creature that seafarers call..."],
+[&"", &"OPENING_NARRATION_08"]: [&"...the Kraken."],
+[&"", &"OPENING_YEARS_LATER"]: [&"Years later..."],
+[&"", &"OPENING_FOXY_01"]: [&"Haha! Found it at last!"],
+[&"", &"OPENING_FOXY_02"]: [&"Once I find that island, the whole ocean will know my name!"],
+[&"", &"OPENING_FOXY_03"]: [&"What the heck is this?!"],
+[&"", &"OPENING_FOXY_04"]: [&"Light...?"],
+[&"", &"OPENING_FOXY_05"]: [&"Where... am I...?"],
 [&"", &"Text/dialogue_bosses_blubberbeard_key_taken_02/text"]: [&"...I\'m not like him. Am I?"],
 [&"", &"Text/dialogue_bosses_blubberbeard_key_taken_01/text"]: [&"Got it! One key down, three to go!"],
 [&"", &"Text/dialogue_npcs_silas_rumors_rumor_price_01/text"]: [&"That one was on the house. Call it a welcome gift! Want to know more? Check the prices on the counter!"],

@@ -1,7 +1,7 @@
 {
   "scene": "world/biomes/misty_swamp/map/room_22.tscn",
   "base": "medium",
-  "theme": "thanh_pho",
+  "theme": "le_hoi",
   "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_22.json",
   "material": "world/biomes/misty_swamp/ground/misty_swamp_room_22_ground.tres",
   "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_22_ground.png",
@@ -47,12 +47,6 @@
       8
     ]
   ],
-  "forest": {
-    "count": 18
-  },
-  "backdrop": {
-    "count": 14
-  },
   "plants": {
     "lily_lagoon": 6,
     "lily_pond": 5,
@@ -61,39 +55,17 @@
     "reeds": 6,
     "stumps": 1
   },
-  "accents": {
-    "count": 2
-  },
   "city": {
     "count": 7,
     "kinds": {
-      "herb_bed": 5,
-      "bookshelf": 2,
-      "crates": 1,
-      "wall_low": 2,
-      "fence": 2,
-      "lamp_post": 1,
-      "stilt_house": 1
+      "lamp_post": 4,
+      "tent": 4,
+      "laundry": 2,
+      "cart": 2,
+      "crates": 3,
+      "workbench": 1
     },
-    "fixed": [
-      [
-        "workbench",
-        -9,
-        2
-      ],
-      [
-        "herb_bed",
-        -10.5,
-        -6.8
-      ],
-      [
-        "cauldron",
-        10.5,
-        -0.7
-      ]
-    ],
-    "street": 0.55,
-    "ring": "khu_dan_cu"
+    "street": 0.75
   },
   "cuts": [
     {

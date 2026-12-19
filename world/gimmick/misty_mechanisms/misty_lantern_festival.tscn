@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_lantern_festival.gd" id="1_script"]
+
+[node name="MistyLanternFestival" type="Node3D"]
+editor_description = "Lantern street (Misty room 35): once every listed lantern is lit they drift into the sky; later visits find empty poles and a brighter room."
+script = ExtResource("1_script")
