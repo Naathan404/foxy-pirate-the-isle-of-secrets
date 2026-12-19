@@ -69,6 +69,8 @@ GROUPS = {
 	"winch": (["B/misty_winch"], 1.6, "h"),
 	"raft": (["B/misty_raft", "B/misty_raft_sunken"], 3.0, "h"),
 	"sunbeam": (["D/misty_sunbeam"], 5.0, "h"),
+	"paper_lantern": (["B/misty_paper_lantern", "B/misty_paper_lantern_lit"], 2.4, "h"),
+	"lantern_flying": (["B/misty_lantern_flying"], 0.6, "h"),
 	"mirror": ([
 		"B/misty_mirror_pedestal", "B/misty_mirror_pedestal_045", "B/misty_mirror_pedestal_090",
 		"B/misty_mirror_pedestal_135", "B/misty_mirror_pedestal_180", "B/misty_mirror_pedestal_225",

@@ -865,6 +865,98 @@
         }
       ]
     },
+    "35": {
+      "note": "Flying lanterns (misty_new_gimmicks.md): walking past a lantern lights it; with all eight lit they drift into the sky, and the street is a little brighter on later visits",
+      "pieces": [
+        {
+          "name": "LanternNorthA",
+          "kind": "paper_lantern",
+          "at": [
+            2,
+            -16
+          ]
+        },
+        {
+          "name": "LanternNorthB",
+          "kind": "paper_lantern",
+          "at": [
+            -2,
+            -10
+          ]
+        },
+        {
+          "name": "LanternSouthA",
+          "kind": "paper_lantern",
+          "at": [
+            2,
+            9
+          ]
+        },
+        {
+          "name": "LanternSouthB",
+          "kind": "paper_lantern",
+          "at": [
+            -2,
+            16
+          ]
+        },
+        {
+          "name": "LanternWestA",
+          "kind": "paper_lantern",
+          "at": [
+            -15,
+            2
+          ]
+        },
+        {
+          "name": "LanternWestB",
+          "kind": "paper_lantern",
+          "at": [
+            -10,
+            2.2
+          ]
+        },
+        {
+          "name": "LanternEast",
+          "kind": "paper_lantern",
+          "at": [
+            5.5,
+            2
+          ]
+        },
+        {
+          "name": "LanternSquare",
+          "kind": "paper_lantern",
+          "at": [
+            2.2,
+            -3
+          ]
+        },
+        {
+          "name": "LanternFestival",
+          "kind": "lantern_festival",
+          "at": [
+            0,
+            0
+          ],
+          "set": {
+            "done_flag": "&\"misty_room_35_lanterns_flown\""
+          },
+          "paths": {
+            "lanterns": [
+              "../LanternNorthA",
+              "../LanternNorthB",
+              "../LanternSouthA",
+              "../LanternSouthB",
+              "../LanternWestA",
+              "../LanternWestB",
+              "../LanternEast",
+              "../LanternSquare"
+            ]
+          }
+        }
+      ]
+    },
     "36": {
       "note": "Festival street lanterns in the fog",
       "pieces": [
