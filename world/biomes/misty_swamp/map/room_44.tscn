@@ -33,6 +33,7 @@
 [ext_resource type="PackedScene" path="res://world/gimmick/fog/ambient_fog_cloud.tscn" id="ambient_fog"]
 
 [ext_resource type="PackedScene" path="res://gameplay/enemies/firefly/firefly.tscn" id="firefly"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/mushroom/mushroom.tscn" id="mushroom"]
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/swamp_fern.tscn" id="harvest_fern"]
 
@@ -78,13 +79,13 @@ water_cell_runs = PackedInt32Array(61, 1, 7, 62, 0, 9, 63, -1, 15, 64, -2, 17, 6
 [node name="Firefly1" parent="RoomEnemies" instance=ExtResource("firefly")]
 position = Vector3(-6, 0.2941122, -6)
 
-[node name="Firefly2" parent="RoomEnemies" instance=ExtResource("firefly")]
+[node name="Mushroom1" parent="RoomEnemies" instance=ExtResource("mushroom")]
 position = Vector3(6, 0.2941122, 6)
 
 [node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("enemies")]
 position = Vector3(-6, 0.2941122, 5)
 script = ExtResource("room_reward")
-enemies = [NodePath("../RoomEnemies/Firefly1"), NodePath("../RoomEnemies/Firefly2")]
+enemies = [NodePath("../RoomEnemies/Firefly1"), NodePath("../RoomEnemies/Mushroom1")]
 completion_flag = &"misty_room_44_reward_earned"
 
 [node name="Harvestables" type="Node3D" parent="."]
