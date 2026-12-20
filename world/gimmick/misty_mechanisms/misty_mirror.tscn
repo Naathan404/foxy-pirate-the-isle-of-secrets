@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_mirror.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_mirror_pedestal.png" id="s0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_mirror_pedestal_045.png" id="s1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_mirror_pedestal_090.png" id="s2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_mirror_pedestal_135.png" id="s3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_mirror_pedestal_180.png" id="s4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_mirror_pedestal_225.png" id="s5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_mirror_pedestal_270.png" id="s6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_mirror_pedestal_315.png" id="s7"]
+
+[node name="MistyMirror" type="Node3D"]
+editor_description = "Mirror pedestal (Misty room 40): each hit from Foxy turns the mirror 45 degrees; MistyMirrorBeam reflects off it."
+script = ExtResource("1_script")
+step_textures = Array[Texture2D]([ExtResource("s0"), ExtResource("s1"), ExtResource("s2"), ExtResource("s3"), ExtResource("s4"), ExtResource("s5"), ExtResource("s6"), ExtResource("s7")])
+
+[node name="Visual" type="Sprite3D" parent="."]
+offset = Vector2(0, 84)
+pixel_size = 0.010701
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture = ExtResource("s0")

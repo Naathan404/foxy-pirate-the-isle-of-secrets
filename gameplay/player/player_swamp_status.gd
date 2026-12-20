@@ -3,6 +3,9 @@ extends RefCounted
 ## Tracks swamp-flora buffs, mud state, dash-lock sources, and surface speed modifiers.
 
 var permanent_move_speed_multiplier: float = 1.0
+## A rest on a Misty park bench: a small speed bonus for a while. 1 = none.
+var rest_move_speed_multiplier: float = 1.0
+var rest_remaining: float = 0.0
 var speed_boost_multiplier: float = 1.0
 var _dash_block_sources: Dictionary[int, bool] = {}
 var _mud_sources: Dictionary[int, bool] = {}
@@ -22,6 +25,11 @@ func apply_speed_boost(player: Player, duration_seconds: float, multiplier: floa
 	player.speed_boost_remaining = maxf(player.speed_boost_remaining, duration_seconds)
 	speed_boost_multiplier = maxf(speed_boost_multiplier, multiplier)
 	player.speed_boost_started.emit(player.speed_boost_remaining, speed_boost_multiplier)
+
+
+func apply_rest(duration_seconds: float, multiplier: float) -> void:
+	rest_remaining = maxf(rest_remaining, duration_seconds)
+	rest_move_speed_multiplier = maxf(rest_move_speed_multiplier, multiplier)
 
 
 func has_speed_boost(player: Player) -> bool:
@@ -62,6 +70,9 @@ func clear_surface_move_modifier(source_id: int) -> void:
 
 
 func step_timers(player: Player, delta: float) -> void:
+	rest_remaining = maxf(0.0, rest_remaining - delta)
+	if rest_remaining <= 0.0:
+		rest_move_speed_multiplier = 1.0
 	var had_mist_vision := player.mist_vision_remaining > 0.0
 	player.mist_vision_remaining = maxf(0.0, player.mist_vision_remaining - delta)
 	if had_mist_vision and player.mist_vision_remaining <= 0.0:
@@ -116,6 +127,7 @@ func get_move_speed(player: Player, snare_multiplier: float) -> float:
 			(player.data.move_speed + stats[&"move_speed_flat"])
 			* stats[&"move_speed_multiplier"]
 			* permanent_move_speed_multiplier
+			* rest_move_speed_multiplier
 			* player.environment_move_speed_multiplier
 			* status_speed_mult
 			* swamp_mult

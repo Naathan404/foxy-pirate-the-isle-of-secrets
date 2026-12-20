@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_shove_object.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_shove_coffin.png" id="2_art"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_shove_coffin_cracked.png" id="3_worn"]
+
+[node name="MistyShoveCoffin" type="Node3D"]
+editor_description = "Sailor coffin (Misty graveyard raid): hit it to slide it 6 m; it crushes enemies and Foxy on its path and breaks after two slides."
+script = ExtResource("1_script")
+texture = ExtResource("2_art")
+worn_texture = ExtResource("3_worn")
+sprite_pixel_size = 0.010701
+footprint_radius_meters = 0.9
+travel_meters = 6.0
+enemy_damage_hp = 8.0
+player_damage_hp = 1.0
+shoves_before_breaking = 2

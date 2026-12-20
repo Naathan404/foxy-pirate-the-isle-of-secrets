@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_ghost_order.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_ghost_villagers_laundry.png" id="2_art"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_ghost_villagers_water.png" id="3_water"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_ghost_villagers_child.png" id="4_child"]
+
+[node name="MistyGhostOrder" type="Node3D"]
+editor_description = "Faceless mist figure (Misty room 37): stands by the Burst pillar to charge next, in an order shuffled every visit; a pillar charged out of turn drains them all."
+script = ExtResource("1_script")
+figure_textures = Array[Texture2D]([ExtResource("2_art"), ExtResource("3_water"), ExtResource("4_child")])
+
+[node name="Figure" type="Sprite3D" parent="."]
+modulate = Color(1, 1, 1, 0.5)
+offset = Vector2(0, 79.5)
+pixel_size = 0.010701
+billboard = 2
+transparent = true
+alpha_cut = 0
+texture = ExtResource("2_art")

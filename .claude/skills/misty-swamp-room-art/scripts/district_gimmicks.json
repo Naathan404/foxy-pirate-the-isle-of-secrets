@@ -1,0 +1,1362 @@
+{
+  "_doc": "Design and roles: docs/world/misty_district_gimmicks.md. Positions in world metres (x east, z south). Written by add_district_gimmicks.js.",
+  "rooms": {
+    "10": {
+      "note": "Echo bell (misty_new_gimmicks.md): sunk until the bell of room 41 has rung; then each toll stuns enemies within 8 m for 1.5 s, every 8 s",
+      "pieces": [
+        {
+          "name": "EchoBell",
+          "kind": "anchor_bell",
+          "at": [
+            0,
+            -1
+          ],
+          "set": {
+            "echo_meters": 8,
+            "echo_seconds": 1.5,
+            "rest_seconds": 6.5,
+            "holds_pillars": "false",
+            "stun_seconds": 1.5,
+            "needs_flag": "&\"misty_41_bell_rung\""
+          }
+        }
+      ]
+    },
+    "11": {
+      "storm": {
+        "note": "Bubbling sailor graves: three beats of small vents on a fixed rhythm. They hurt Foxy and the mushrooms alike, teaching the player to read warning rings and lure enemies in.",
+        "profile": "misty_grave_geyser",
+        "targeting": "pattern",
+        "set": {
+          "initial_delay_seconds": 3,
+          "min_interval_seconds": 2.8,
+          "max_interval_seconds": 2.8
+        },
+        "pattern": [
+          [
+            [
+              -6,
+              -6
+            ],
+            [
+              9,
+              9
+            ]
+          ],
+          [
+            [
+              -8,
+              9
+            ],
+            [
+              6,
+              -6
+            ]
+          ],
+          [
+            [
+              -1,
+              13
+            ],
+            [
+              -12,
+              -1
+            ]
+          ]
+        ]
+      },
+      "pieces": [
+        {
+          "name": "GhostHaulers",
+          "kind": "ghost_haulers",
+          "at": [
+            18,
+            -8
+          ]
+        }
+      ]
+    },
+    "12": {
+      "note": "Rafts on winches (misty_new_gimmicks.md): a lagoon cuts off the south-west islet and its chest. Turning a winch flips its raft and the rafts beside it; float all three to cross. Blast Gourds of the old version stay on the banks",
+      "pieces": [
+        {
+          "name": "WestBankGourd",
+          "kind": "blast_gourd",
+          "at": [
+            -3,
+            -5
+          ]
+        },
+        {
+          "name": "EastBankGourd",
+          "kind": "blast_gourd",
+          "at": [
+            6,
+            4
+          ]
+        },
+        {
+          "name": "RaftLine",
+          "kind": "raft_line",
+          "at": [
+            -10.75,
+            11.75
+          ],
+          "yaw": 51.7,
+          "set": {
+            "done_flag": "&\"misty_room_12_rafts_up\"",
+            "chest_position": "Vector3(-15.5, 0.2941122, 15.5)"
+          }
+        },
+        {
+          "name": "WinchShore",
+          "kind": "winch",
+          "at": [
+            -5.2,
+            8.2
+          ],
+          "set": {
+            "raft_index": 0
+          },
+          "paths": {
+            "line": "../RaftLine"
+          }
+        },
+        {
+          "name": "WinchMiddle",
+          "kind": "winch",
+          "at": [
+            -4,
+            11
+          ],
+          "set": {
+            "raft_index": 1
+          },
+          "paths": {
+            "line": "../RaftLine"
+          }
+        },
+        {
+          "name": "WinchIslet",
+          "kind": "winch",
+          "at": [
+            -3.5,
+            13.8
+          ],
+          "set": {
+            "raft_index": 2
+          },
+          "paths": {
+            "line": "../RaftLine"
+          }
+        }
+      ]
+    },
+    "14": {
+      "note": "Spear lanes (misty_new_gimmicks.md): step into a red lane and the spears fly down it, hitting Foxy and enemies alike",
+      "pieces": [
+        {
+          "name": "LaneNorth",
+          "kind": "spear_lane",
+          "at": [
+            -4,
+            -6
+          ],
+          "yaw": 90,
+          "set": {
+            "box_size": [
+              2.2,
+              20
+            ]
+          }
+        },
+        {
+          "name": "LaneSouth",
+          "kind": "spear_lane",
+          "at": [
+            4,
+            4
+          ],
+          "yaw": -90,
+          "set": {
+            "box_size": [
+              2.2,
+              20
+            ]
+          }
+        },
+        {
+          "name": "LaneWest",
+          "kind": "spear_lane",
+          "at": [
+            -6,
+            6
+          ],
+          "yaw": 180,
+          "set": {
+            "box_size": [
+              2.2,
+              16
+            ]
+          }
+        }
+      ]
+    },
+    "15": {
+      "note": "Sluice gates (misty_new_gimmicks.md): the water floods one of three plots; a gate moves it to the next plot. A flooded plot is mud and its pillars cannot be lit, but a burning pillar burns on, so light the dry plots, then move the water off the last one",
+      "pieces": [
+        {
+          "name": "PlotSouth",
+          "kind": "flood_plot",
+          "at": [
+            0,
+            8.6
+          ],
+          "set": {
+            "circles": "PackedVector3Array(-4, 0, 3, 0, 0, 3, 4, 0.2, 3)",
+            "flooded": "true"
+          },
+          "paths": {
+            "pillars": [
+              "../../SustainPillar1",
+              "../../SustainPillar2"
+            ]
+          }
+        },
+        {
+          "name": "PlotWest",
+          "kind": "flood_plot",
+          "at": [
+            -5.6,
+            -3
+          ],
+          "set": {
+            "circles": "PackedVector3Array(0, -0.8, 3, -2.6, 1.6, 2.4)"
+          },
+          "paths": {
+            "pillars": [
+              "../../SustainPillar3"
+            ]
+          }
+        },
+        {
+          "name": "PlotEast",
+          "kind": "flood_plot",
+          "at": [
+            5.2,
+            1
+          ],
+          "set": {
+            "circles": "PackedVector3Array(-0.4, 0.6, 3, 2.4, -1.8, 2.4)"
+          },
+          "paths": {
+            "pillars": [
+              "../../SustainPillar4"
+            ]
+          }
+        },
+        {
+          "name": "GateWest",
+          "kind": "sluice_gate",
+          "at": [
+            -8,
+            4
+          ],
+          "paths": {
+            "plot_a": "../PlotWest",
+            "plot_b": "../PlotSouth"
+          }
+        },
+        {
+          "name": "GateEast",
+          "kind": "sluice_gate",
+          "at": [
+            8,
+            5
+          ],
+          "paths": {
+            "plot_a": "../PlotEast",
+            "plot_b": "../PlotSouth"
+          }
+        }
+      ]
+    },
+    "16": {
+      "note": "Fountain birds (misty_new_gimmicks.md): the dry fountain wets its stone birds in turn; hit them in the same order to make it flow, which keeps both Sustain pillars lit and raises the bridges",
+      "pieces": [
+        {
+          "name": "BirdNorthWest",
+          "kind": "bird_statue",
+          "at": [
+            -11,
+            -3.3
+          ]
+        },
+        {
+          "name": "BirdNorthEast",
+          "kind": "bird_statue",
+          "at": [
+            -6,
+            -3.3
+          ]
+        },
+        {
+          "name": "BirdSouthWest",
+          "kind": "bird_statue",
+          "at": [
+            -11,
+            2.3
+          ]
+        },
+        {
+          "name": "BirdSouthEast",
+          "kind": "bird_statue",
+          "at": [
+            -6,
+            2.3
+          ]
+        },
+        {
+          "name": "Fountain",
+          "kind": "bird_chorus",
+          "at": [
+            -8.5,
+            -0.5
+          ],
+          "set": {
+            "done_flag": "&\"misty_room_16_fountain_flowing\""
+          },
+          "paths": {
+            "birds": [
+              "../BirdNorthWest",
+              "../BirdNorthEast",
+              "../BirdSouthEast",
+              "../BirdSouthWest"
+            ],
+            "sustain_pillars": [
+              "../../SustainPillar1",
+              "../../SustainPillar2"
+            ]
+          }
+        }
+      ]
+    },
+    "17": {
+      "note": "Rising roots (misty_new_gimmicks.md): three root rows rise in turn and block the way and the shots between the pillars; hit a sunk row to keep it down",
+      "pieces": [
+        {
+          "name": "RootsSouth",
+          "kind": "root_wall",
+          "at": [
+            0,
+            12
+          ],
+          "yaw": 90,
+          "set": {
+            "box_size": [
+              1.6,
+              22
+            ],
+            "phase_offset_seconds": 0
+          }
+        },
+        {
+          "name": "RootsEast",
+          "kind": "root_wall",
+          "at": [
+            12,
+            0
+          ],
+          "yaw": 0,
+          "set": {
+            "box_size": [
+              1.6,
+              22
+            ],
+            "phase_offset_seconds": 2
+          }
+        },
+        {
+          "name": "RootsMiddle",
+          "kind": "root_wall",
+          "at": [
+            0,
+            0
+          ],
+          "yaw": 90,
+          "set": {
+            "box_size": [
+              1.6,
+              20
+            ],
+            "phase_offset_seconds": 4
+          }
+        }
+      ]
+    },
+    "18": {
+      "note": "Blood vents (misty_new_gimmicks.md): each open vent floods its sustain pillar; roll the rock onto the vent to plug it",
+      "pieces": [
+        {
+          "name": "Stream1",
+          "kind": "mud_zone",
+          "at": [
+            -3,
+            -12
+          ],
+          "set": {
+            "mud_tint": "Color(1, 0.5, 0.45, 1)",
+            "wet_sheen_color": "Color(0.62, 0.2, 0.17, 1)",
+            "deep_mire_color": "Color(0.2, 0.03, 0.03, 1)",
+            "auto_merge_nearby": "false",
+            "size": [
+              2,
+              2
+            ],
+            "extra_circles": "PackedVector3Array(0, 0, 1.5, -1.5, 1.5, 1.6, -3, 3, 1.6, -4, 5, 1.9)"
+          }
+        },
+        {
+          "name": "Vent1",
+          "kind": "blood_vent",
+          "at": [
+            -3,
+            -12
+          ],
+          "set": {
+            "plugged_flag": "&\"misty_18_vent_1_plugged\""
+          },
+          "paths": {
+            "stream": "../Stream1",
+            "pillar": "../../SustainPillar1",
+            "rock": "../Rock1"
+          }
+        },
+        {
+          "name": "Rock1",
+          "kind": "blood_rock",
+          "at": [
+            -3,
+            -3
+          ]
+        },
+        {
+          "name": "Stream2",
+          "kind": "mud_zone",
+          "at": [
+            12,
+            -12
+          ],
+          "set": {
+            "mud_tint": "Color(1, 0.5, 0.45, 1)",
+            "wet_sheen_color": "Color(0.62, 0.2, 0.17, 1)",
+            "deep_mire_color": "Color(0.2, 0.03, 0.03, 1)",
+            "auto_merge_nearby": "false",
+            "size": [
+              2,
+              2
+            ],
+            "extra_circles": "PackedVector3Array(0, 0, 1.5, -1.5, 1.5, 1.6, -3.5, 3, 1.6, -5, 4, 1.9)"
+          }
+        },
+        {
+          "name": "Vent2",
+          "kind": "blood_vent",
+          "at": [
+            12,
+            -12
+          ],
+          "set": {
+            "plugged_flag": "&\"misty_18_vent_2_plugged\""
+          },
+          "paths": {
+            "stream": "../Stream2",
+            "pillar": "../../SustainPillar2",
+            "rock": "../Rock2"
+          }
+        },
+        {
+          "name": "Rock2",
+          "kind": "blood_rock",
+          "at": [
+            9,
+            -3
+          ]
+        },
+        {
+          "name": "Stream3",
+          "kind": "mud_zone",
+          "at": [
+            12,
+            11
+          ],
+          "set": {
+            "mud_tint": "Color(1, 0.5, 0.45, 1)",
+            "wet_sheen_color": "Color(0.62, 0.2, 0.17, 1)",
+            "deep_mire_color": "Color(0.2, 0.03, 0.03, 1)",
+            "auto_merge_nearby": "false",
+            "size": [
+              2,
+              2
+            ],
+            "extra_circles": "PackedVector3Array(0, 0, 1.5, -2, -1.5, 1.6, -3.5, -3, 1.6, -5, -4, 1.9)"
+          }
+        },
+        {
+          "name": "Vent3",
+          "kind": "blood_vent",
+          "at": [
+            12,
+            11
+          ],
+          "set": {
+            "plugged_flag": "&\"misty_18_vent_3_plugged\""
+          },
+          "paths": {
+            "stream": "../Stream3",
+            "pillar": "../../SustainPillar3",
+            "rock": "../Rock3"
+          }
+        },
+        {
+          "name": "Rock3",
+          "kind": "blood_rock",
+          "at": [
+            3,
+            11
+          ]
+        }
+      ]
+    },
+    "19": {
+      "note": "Scarecrow decoys (misty_new_gimmicks.md): hit one and enemies within 10 m go for it while its arms lash everyone close; lure them into the mud around it. Two spins each",
+      "pieces": [
+        {
+          "name": "ScarecrowWest",
+          "kind": "scarecrow",
+          "at": [
+            -8,
+            -6
+          ]
+        },
+        {
+          "name": "ScarecrowNortheast",
+          "kind": "scarecrow",
+          "at": [
+            9,
+            -8
+          ]
+        },
+        {
+          "name": "ScarecrowSouth",
+          "kind": "scarecrow",
+          "at": [
+            1,
+            6
+          ]
+        }
+      ]
+    },
+    "20": {
+      "note": "Dye vats (misty_new_gimmicks.md): grey enemies fade beyond 4 m; splash a vat to dye them (visible, +20% damage for 12 s). Dyed Foxy draws enemies within 14 m. Replaces the v1 fog banks",
+      "pieces": [
+        {
+          "name": "GreyVeil",
+          "kind": "grey_veil",
+          "at": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "VatTeal",
+          "kind": "dye_vat_teal",
+          "at": [
+            -11,
+            -9
+          ]
+        },
+        {
+          "name": "VatMadder",
+          "kind": "dye_vat_red",
+          "at": [
+            11,
+            -9
+          ]
+        },
+        {
+          "name": "VatTurmeric",
+          "kind": "dye_vat",
+          "at": [
+            -11,
+            10
+          ]
+        },
+        {
+          "name": "VatLeaf",
+          "kind": "dye_vat_green",
+          "at": [
+            11,
+            10
+          ]
+        }
+      ]
+    },
+    "22": {
+      "note": "Broken fireworks (misty_new_gimmicks.md): hit a crate to send it flying; it bursts where it lands, hurting enemies and Foxy",
+      "pieces": [
+        {
+          "name": "CrateWest",
+          "kind": "firework_crate",
+          "at": [
+            -3,
+            1
+          ]
+        },
+        {
+          "name": "CrateEast",
+          "kind": "firework_crate",
+          "at": [
+            3,
+            1
+          ]
+        },
+        {
+          "name": "CrateFarWest",
+          "kind": "firework_crate",
+          "at": [
+            -9,
+            3
+          ]
+        },
+        {
+          "name": "CrateFarEast",
+          "kind": "firework_crate",
+          "at": [
+            9,
+            -1
+          ]
+        },
+        {
+          "name": "CrateNorth",
+          "kind": "firework_crate",
+          "at": [
+            0,
+            -8
+          ]
+        },
+        {
+          "name": "CrateNorthWest",
+          "kind": "firework_crate",
+          "at": [
+            -4,
+            -10
+          ]
+        }
+      ]
+    },
+    "24": {
+      "note": "Rising coffins (misty_new_gimmicks.md): from wave 2 coffins rise as cover; hit one to slide it over enemies",
+      "pieces": [
+        {
+          "name": "CoffinW2a",
+          "kind": "coffin",
+          "at": [
+            -5,
+            -5
+          ],
+          "set": {
+            "appear_wave": 2
+          },
+          "paths": {
+            "stage": "../../Raid/Stage"
+          }
+        },
+        {
+          "name": "CoffinW2b",
+          "kind": "coffin",
+          "at": [
+            5,
+            4
+          ],
+          "set": {
+            "appear_wave": 2
+          },
+          "paths": {
+            "stage": "../../Raid/Stage"
+          }
+        },
+        {
+          "name": "CoffinW2c",
+          "kind": "coffin",
+          "at": [
+            8,
+            -7
+          ],
+          "set": {
+            "appear_wave": 2
+          },
+          "paths": {
+            "stage": "../../Raid/Stage"
+          }
+        },
+        {
+          "name": "CoffinW3a",
+          "kind": "coffin",
+          "at": [
+            -8,
+            6
+          ],
+          "set": {
+            "appear_wave": 3
+          },
+          "paths": {
+            "stage": "../../Raid/Stage"
+          }
+        },
+        {
+          "name": "CoffinW3b",
+          "kind": "coffin",
+          "at": [
+            4,
+            -10
+          ],
+          "set": {
+            "appear_wave": 3
+          },
+          "paths": {
+            "stage": "../../Raid/Stage"
+          }
+        },
+        {
+          "name": "CoffinW3c",
+          "kind": "coffin",
+          "at": [
+            10,
+            2
+          ],
+          "set": {
+            "appear_wave": 3
+          },
+          "paths": {
+            "stage": "../../Raid/Stage"
+          }
+        }
+      ]
+    },
+    "25": {
+      "note": "Lightning rods on the stilt platforms",
+      "pieces": [
+        {
+          "name": "WestRod",
+          "kind": "lightning_rod",
+          "at": [
+            -11,
+            8
+          ]
+        },
+        {
+          "name": "EastRod",
+          "kind": "lightning_rod",
+          "at": [
+            11,
+            8
+          ]
+        }
+      ],
+      "storm": {
+        "note": "During the raid the storm charges one rod at a time; lure raiders next to the glowing rod.",
+        "profile": "rod_lightning",
+        "targeting": "rods",
+        "stage": "Raid/Stage",
+        "first_wave": 1,
+        "rods": [
+          "WestRod",
+          "EastRod"
+        ],
+        "set": {
+          "initial_delay_seconds": 3,
+          "min_interval_seconds": 5,
+          "max_interval_seconds": 6.5
+        }
+      }
+    },
+    "27": {
+      "note": "Sleep spores (misty_new_gimmicks.md): hit a sac and everyone in 3.5 m sleeps 2 s; bursts chain to sacs within 4 m. Pairs sit on the approach lanes so a wave can be put to sleep before it reaches the pillar",
+      "pieces": [
+        {
+          "name": "SacWestA",
+          "kind": "spore_sac",
+          "at": [
+            -10,
+            1
+          ]
+        },
+        {
+          "name": "SacWestB",
+          "kind": "spore_sac",
+          "at": [
+            -9,
+            -3
+          ]
+        },
+        {
+          "name": "SacEastA",
+          "kind": "spore_sac",
+          "at": [
+            9.5,
+            4
+          ]
+        },
+        {
+          "name": "SacEastB",
+          "kind": "spore_sac",
+          "at": [
+            9.5,
+            0
+          ]
+        },
+        {
+          "name": "SacNorth",
+          "kind": "spore_sac",
+          "at": [
+            3,
+            -9
+          ]
+        },
+        {
+          "name": "SacSouth",
+          "kind": "spore_sac",
+          "at": [
+            -2,
+            10
+          ]
+        }
+      ]
+    },
+    "31": {
+      "note": "Hiding haystacks (misty_new_gimmicks.md): step into a haystack and enemies lose Foxy after 1 s; enemies not chasing anyone when she steps out take double damage from their next hit",
+      "pieces": [
+        {
+          "name": "HaystackWest",
+          "kind": "hide_haystack",
+          "at": [
+            -10.5,
+            1
+          ]
+        },
+        {
+          "name": "HaystackEast",
+          "kind": "hide_haystack",
+          "at": [
+            8.5,
+            0.5
+          ]
+        },
+        {
+          "name": "HaystackSouth",
+          "kind": "hide_haystack",
+          "at": [
+            1,
+            13
+          ]
+        }
+      ]
+    },
+    "33": {
+      "note": "Regrowing hedges (misty_new_gimmicks.md): cut a hedge in two hits, fight through the gap, and lure enemies into it before it grows back 8 s later to hold them 3 s",
+      "pieces": [
+        {
+          "name": "HedgeNorth",
+          "kind": "regrow_hedge",
+          "at": [
+            -3,
+            -7
+          ],
+          "yaw": 0
+        },
+        {
+          "name": "HedgeSouth",
+          "kind": "regrow_hedge",
+          "at": [
+            4.5,
+            9.5
+          ],
+          "yaw": 0
+        },
+        {
+          "name": "HedgeWest",
+          "kind": "regrow_hedge",
+          "at": [
+            -10.5,
+            -1.5
+          ],
+          "yaw": 90
+        },
+        {
+          "name": "HedgeEast",
+          "kind": "regrow_hedge",
+          "at": [
+            11,
+            2.5
+          ],
+          "yaw": 90
+        }
+      ]
+    },
+    "34": {
+      "note": "Dugout (misty_new_gimmicks.md): board at the lagoon bank and be paddled round to the islet chest in 8 s, unhurt and unseen; board again to row back",
+      "pieces": [
+        {
+          "name": "Dugout",
+          "kind": "dugout",
+          "at": [
+            6.8,
+            15.8
+          ],
+          "set": {
+            "route": "PackedVector3Array(6.8, 0.2941122, 15.8, 8.5, 0.2941122, 13.8, 11, 0.2941122, 13.6, 12.3, 0.2941122, 15.6)",
+            "bank_landing": "Vector3(4.3, 0.2941122, 15.5)",
+            "islet_landing": "Vector3(12.5, 0.2941122, 16.8)",
+            "chest_position": "Vector3(12.7, 0.2941122, 18.9)"
+          }
+        }
+      ]
+    },
+    "35": {
+      "note": "Flying lanterns (misty_new_gimmicks.md): walking past a lantern lights it; with all eight lit they drift into the sky, and the street is a little brighter on later visits",
+      "pieces": [
+        {
+          "name": "LanternNorthA",
+          "kind": "paper_lantern",
+          "at": [
+            2,
+            -16
+          ]
+        },
+        {
+          "name": "LanternNorthB",
+          "kind": "paper_lantern",
+          "at": [
+            -2,
+            -10
+          ]
+        },
+        {
+          "name": "LanternSouthA",
+          "kind": "paper_lantern",
+          "at": [
+            2,
+            9
+          ]
+        },
+        {
+          "name": "LanternSouthB",
+          "kind": "paper_lantern",
+          "at": [
+            -2,
+            16
+          ]
+        },
+        {
+          "name": "LanternWestA",
+          "kind": "paper_lantern",
+          "at": [
+            -15,
+            2
+          ]
+        },
+        {
+          "name": "LanternWestB",
+          "kind": "paper_lantern",
+          "at": [
+            -10,
+            2.2
+          ]
+        },
+        {
+          "name": "LanternEast",
+          "kind": "paper_lantern",
+          "at": [
+            5.5,
+            2
+          ]
+        },
+        {
+          "name": "LanternSquare",
+          "kind": "paper_lantern",
+          "at": [
+            2.2,
+            -3
+          ]
+        },
+        {
+          "name": "LanternFestival",
+          "kind": "lantern_festival",
+          "at": [
+            0,
+            0
+          ],
+          "set": {
+            "done_flag": "&\"misty_room_35_lanterns_flown\""
+          },
+          "paths": {
+            "lanterns": [
+              "../LanternNorthA",
+              "../LanternNorthB",
+              "../LanternSouthA",
+              "../LanternSouthB",
+              "../LanternWestA",
+              "../LanternWestB",
+              "../LanternEast",
+              "../LanternSquare"
+            ]
+          }
+        }
+      ]
+    },
+    "36": {
+      "note": "Festival street lanterns in the fog",
+      "pieces": [
+        {
+          "name": "StreetFog",
+          "kind": "dense_fog",
+          "at": [
+            2,
+            2
+          ],
+          "set": {
+            "size": [
+              18,
+              14
+            ],
+            "fog_height": 2.6
+          }
+        },
+        {
+          "name": "NorthLantern",
+          "kind": "fog_lantern",
+          "at": [
+            3,
+            -8
+          ],
+          "set": {
+            "light_radius_meters": 7
+          }
+        },
+        {
+          "name": "EastLantern",
+          "kind": "fog_lantern",
+          "at": [
+            10,
+            3
+          ],
+          "set": {
+            "light_radius_meters": 7
+          }
+        },
+        {
+          "name": "SouthLantern",
+          "kind": "fog_lantern",
+          "at": [
+            -3,
+            9
+          ],
+          "set": {
+            "light_radius_meters": 7
+          }
+        }
+      ]
+    },
+    "37": {
+      "note": "Mist figure (misty_new_gimmicks.md): a faceless figure stands by the Burst pillar to charge next, shuffled every visit; charging out of turn drains all three",
+      "pieces": [
+        {
+          "name": "MistFigure",
+          "kind": "ghost_order",
+          "at": [
+            0,
+            0
+          ],
+          "paths": {
+            "burst_pillars": [
+              "../../BurstPillar1",
+              "../../BurstPillar2",
+              "../../BurstPillar3"
+            ],
+            "sync_pillar": "../../SyncPillar"
+          }
+        }
+      ]
+    },
+    "39": {
+      "note": "Felling trees (misty_new_gimmicks.md): five hits fell a dead giant; it falls east or west away from the last blow and crushes everyone in its lane, then lies as cover. Replaces the v1 Gale Bulb chain",
+      "pieces": [
+        {
+          "name": "DeadTreeNorth",
+          "kind": "falling_tree",
+          "at": [
+            -2,
+            -6.5
+          ]
+        },
+        {
+          "name": "DeadTreeSouth",
+          "kind": "falling_tree",
+          "at": [
+            0,
+            5
+          ]
+        }
+      ]
+    },
+    "40": {
+      "note": "Temple mirrors (misty_new_gimmicks.md): turn three mirrors (45 degrees a hit) to lead the light from the north arch onto the cloaked statue; the lit statue keeps both Sustain pillars lit for good",
+      "pieces": [
+        {
+          "name": "MirrorNorth",
+          "kind": "mirror",
+          "at": [
+            0,
+            -7
+          ],
+          "set": {
+            "step": 2
+          }
+        },
+        {
+          "name": "MirrorWest",
+          "kind": "mirror",
+          "at": [
+            -11,
+            -7
+          ],
+          "set": {
+            "step": 0
+          }
+        },
+        {
+          "name": "MirrorSouth",
+          "kind": "mirror",
+          "at": [
+            -11,
+            3.5
+          ],
+          "set": {
+            "step": 4
+          }
+        },
+        {
+          "name": "CloakedStatue",
+          "kind": "cloaked_statue",
+          "at": [
+            9,
+            3.5
+          ]
+        },
+        {
+          "name": "TempleLight",
+          "kind": "mirror_beam",
+          "at": [
+            0,
+            -13
+          ],
+          "set": {
+            "direction": "Vector3(0, 0, 1)",
+            "done_flag": "&\"misty_room_40_mirror_lit\""
+          },
+          "paths": {
+            "mirrors": [
+              "../MirrorNorth",
+              "../MirrorWest",
+              "../MirrorSouth"
+            ],
+            "statue": "../CloakedStatue",
+            "sustain_pillars": [
+              "../../SustainPillar1",
+              "../../SustainPillar2"
+            ]
+          }
+        }
+      ]
+    },
+    "41": {
+      "note": "Anchor bell (misty_new_gimmicks.md): ring it and the three Sustain pillars stop burning down for 6 s, long enough to light all three with the bow. First ring sets misty_41_bell_rung for room 10",
+      "pieces": [
+        {
+          "name": "AnchorBell",
+          "kind": "anchor_bell",
+          "at": [
+            11,
+            -6.5
+          ],
+          "set": {
+            "echo_meters": 24,
+            "echo_seconds": 6,
+            "rest_seconds": 4,
+            "rung_flag": "&\"misty_41_bell_rung\""
+          }
+        }
+      ]
+    },
+    "42": {
+      "note": "Bounce mushrooms (misty_new_gimmicks.md): the reward chest sits on an islet in the south-east lake; step on the bank mushroom, then the islet one, to reach it; a third flings Foxy home",
+      "pieces": [
+        {
+          "name": "BounceBank",
+          "kind": "bounce_mushroom",
+          "at": [
+            2,
+            6
+          ],
+          "set": {
+            "landing": "Vector3(3.4, 0, 6.4)"
+          }
+        },
+        {
+          "name": "BounceIslet",
+          "kind": "bounce_mushroom",
+          "at": [
+            6.6,
+            13.6
+          ],
+          "set": {
+            "landing": "Vector3(5.2, 0, -3.2)"
+          }
+        },
+        {
+          "name": "BounceHome",
+          "kind": "bounce_mushroom",
+          "at": [
+            13.2,
+            12
+          ],
+          "set": {
+            "landing": "Vector3(-10.7, 0, -7.5)",
+            "flight_seconds": 1.1,
+            "arc_height_meters": 4
+          }
+        }
+      ]
+    },
+    "44": {
+      "note": "Rising blood (misty_new_gimmicks.md): three hollows flood in turn on a 11.5 s beat; the mounds between stay dry",
+      "pieces": [
+        {
+          "name": "HollowNorth",
+          "kind": "blood_tide",
+          "at": [
+            1,
+            -9
+          ],
+          "set": {
+            "radius_meters": 3.6,
+            "phase_offset_seconds": 0
+          }
+        },
+        {
+          "name": "HollowMiddle",
+          "kind": "blood_tide",
+          "at": [
+            3,
+            2
+          ],
+          "set": {
+            "radius_meters": 4,
+            "phase_offset_seconds": 3.8
+          }
+        },
+        {
+          "name": "HollowEast",
+          "kind": "blood_tide",
+          "at": [
+            11,
+            -2
+          ],
+          "set": {
+            "radius_meters": 3.6,
+            "phase_offset_seconds": 7.6
+          }
+        }
+      ]
+    },
+    "02": {
+      "note": "Sunbeams (misty_new_gimmicks.md): three shafts of sun drift slowly round the camp; standing in one heals 1 HP every 5 s",
+      "pieces": [
+        {
+          "name": "SunbeamCamp",
+          "kind": "sunbeam",
+          "at": [
+            2,
+            -1
+          ]
+        },
+        {
+          "name": "SunbeamWest",
+          "kind": "sunbeam",
+          "at": [
+            -6,
+            -4
+          ],
+          "set": {
+            "drift_seconds": 55
+          }
+        },
+        {
+          "name": "SunbeamSouth",
+          "kind": "sunbeam",
+          "at": [
+            -3,
+            6
+          ],
+          "set": {
+            "drift_seconds": 47
+          }
+        }
+      ]
+    },
+    "01": {
+      "note": "Rest benches (misty_new_gimmicks.md): sit to see the whole park; sitting 3 s once per visit makes Foxy 10% faster for 60 s",
+      "pieces": [
+        {
+          "name": "BenchCamp",
+          "kind": "rest_bench",
+          "at": [
+            3,
+            -2
+          ],
+          "set": {
+            "view_point": "Vector3(0, 0.3, 3)"
+          }
+        },
+        {
+          "name": "BenchGarden",
+          "kind": "rest_bench",
+          "at": [
+            -8,
+            6
+          ],
+          "set": {
+            "view_point": "Vector3(0, 0.3, 3)"
+          }
+        }
+      ]
+    },
+    "03": {
+      "note": "Clear pool (misty_new_gimmicks.md): wading in the north-west pool shows Foxy faint reflection on the water. Scenery only.",
+      "pieces": [
+        {
+          "name": "ClearPool",
+          "kind": "clear_pool",
+          "at": [
+            -7.5,
+            -11
+          ],
+          "set": {
+            "half_size": "Vector2(3.2, 2.2)"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -541,6 +541,7 @@ marker = 1
 safe_room = true
 has_campfire = true
 exits = Dictionary[int, String]({
+0: "res://world/biomes/misty_swamp/map/room_14.tscn",
 1: "res://world/biomes/misty_swamp/map/room_40.tscn",
 2: "res://world/biomes/misty_swamp/map/room_05.tscn"
 })
@@ -576,6 +577,7 @@ map_texture = ExtResource("art_misty_ferns")
 safe_room = true
 has_campfire = true
 exits = Dictionary[int, String]({
+0: "res://world/biomes/misty_swamp/map/room_34.tscn",
 1: "res://world/biomes/misty_swamp/map/room_42.tscn",
 2: "res://world/biomes/misty_swamp/map/room_27.tscn"
 })
@@ -589,7 +591,8 @@ map_texture = ExtResource("art_misty_melaleuca")
 marker = 2
 exits = Dictionary[int, String]({
 1: "res://world/biomes/misty_swamp/map/room_26.tscn",
-2: "res://world/biomes/misty_swamp/map/room_35.tscn"
+2: "res://world/biomes/misty_swamp/map/room_35.tscn",
+3: "res://world/biomes/misty_swamp/map/room_20.tscn"
 })
 
 [sub_resource type="Resource" id="Resource_1wyj6"]
@@ -664,7 +667,9 @@ cell = Vector2i(-10, 1)
 display_name = "Black Mangrove Bend"
 map_texture = ExtResource("art_misty_mangrove")
 exits = Dictionary[int, String]({
+0: "res://world/biomes/misty_swamp/map/room_39.tscn",
 1: "res://world/biomes/misty_swamp/map/room_18.tscn",
+2: "res://world/biomes/misty_swamp/map/room_03.tscn",
 3: "res://world/biomes/misty_swamp/map/room_44.tscn"
 })
 
@@ -678,7 +683,8 @@ safe_room = true
 has_campfire = true
 exits = Dictionary[int, String]({
 1: "res://world/biomes/misty_swamp/map/room_31.tscn",
-2: "res://world/biomes/misty_swamp/map/room_08.tscn"
+2: "res://world/biomes/misty_swamp/map/room_08.tscn",
+3: "res://world/biomes/misty_swamp/map/room_26.tscn"
 })
 
 [sub_resource type="Resource" id="Resource_seb3c"]
@@ -689,7 +695,9 @@ display_name = "Shifting Mud Path"
 map_texture = ExtResource("art_misty_reeds")
 exits = Dictionary[int, String]({
 0: "res://world/biomes/misty_swamp/map/room_35.tscn",
-2: "res://world/biomes/misty_swamp/map/room_12.tscn"
+1: "res://world/biomes/misty_swamp/map/room_33.tscn",
+2: "res://world/biomes/misty_swamp/map/room_12.tscn",
+3: "res://world/biomes/misty_swamp/map/room_22.tscn"
 })
 
 [sub_resource type="Resource" id="Resource_8jl7o"]
@@ -732,6 +740,7 @@ cell = Vector2i(-7, -2)
 display_name = "Fog Hunting Ground"
 map_texture = ExtResource("art_misty_ferns")
 exits = Dictionary[int, String]({
+1: "res://world/biomes/misty_swamp/map/room_07.tscn",
 2: "res://world/biomes/misty_swamp/map/room_36.tscn",
 3: "res://world/biomes/misty_swamp/map/room_37.tscn"
 })
@@ -753,7 +762,8 @@ cell = Vector2i(-7, 0)
 display_name = "Venom Pond"
 map_texture = ExtResource("art_misty_lotus")
 exits = Dictionary[int, String]({
-0: "res://world/biomes/misty_swamp/map/room_36.tscn"
+0: "res://world/biomes/misty_swamp/map/room_36.tscn",
+1: "res://world/biomes/misty_swamp/map/room_16.tscn"
 })
 
 [sub_resource type="Resource" id="Resource_7j74e"]
@@ -785,6 +795,7 @@ display_name = "Poison Mushroom Wharf"
 map_texture = ExtResource("art_misty_stump")
 dense_fog = true
 exits = Dictionary[int, String]({
+1: "res://world/biomes/misty_swamp/map/room_41.tscn",
 2: "res://world/biomes/misty_swamp/map/room_42.tscn",
 3: "res://world/biomes/misty_swamp/map/room_34.tscn"
 })
@@ -796,6 +807,7 @@ cell = Vector2i(-5, -2)
 display_name = "Strangling Root Garden"
 map_texture = ExtResource("art_misty_root_arch")
 exits = Dictionary[int, String]({
+1: "res://world/biomes/misty_swamp/map/room_15.tscn",
 2: "res://world/biomes/misty_swamp/map/room_04.tscn",
 3: "res://world/biomes/misty_swamp/map/room_07.tscn"
 })
@@ -878,7 +890,8 @@ map_texture = ExtResource("art_misty_reeds")
 exits = Dictionary[int, String]({
 0: "res://world/biomes/misty_swamp/map/room_04.tscn",
 1: "res://world/biomes/misty_swamp/map/room_01.tscn",
-2: "res://world/biomes/misty_swamp/map/room_34.tscn"
+2: "res://world/biomes/misty_swamp/map/room_34.tscn",
+3: "res://world/biomes/misty_swamp/map/room_16.tscn"
 })
 
 [sub_resource type="Resource" id="Resource_2f5yl"]
@@ -890,6 +903,7 @@ map_texture = ExtResource("art_misty_lotus")
 exits = Dictionary[int, String]({
 0: "res://world/biomes/misty_swamp/map/room_33.tscn",
 1: "res://world/biomes/misty_swamp/map/room_25.tscn",
+2: "res://world/biomes/misty_swamp/map/room_06.tscn",
 3: "res://world/biomes/misty_swamp/map/room_12.tscn"
 })
 
@@ -952,6 +966,7 @@ display_name = "Western Mist Shore"
 map_texture = ExtResource("art_misty_reeds")
 exits = Dictionary[int, String]({
 1: "res://world/biomes/misty_swamp/map/room_02.tscn",
+2: "res://world/biomes/misty_swamp/map/room_14.tscn",
 3: "res://world/biomes/misty_swamp/map/room_28.tscn"
 })
 
@@ -975,7 +990,8 @@ display_name = "Reed Shore Path"
 map_texture = ExtResource("art_misty_reeds")
 exits = Dictionary[int, String]({
 0: "res://world/biomes/misty_swamp/map/room_32.tscn",
-1: "res://world/biomes/misty_swamp/map/room_24.tscn"
+1: "res://world/biomes/misty_swamp/map/room_24.tscn",
+3: "res://world/biomes/misty_swamp/map/room_25.tscn"
 })
 
 [sub_resource type="Resource" id="Resource_gofqr"]

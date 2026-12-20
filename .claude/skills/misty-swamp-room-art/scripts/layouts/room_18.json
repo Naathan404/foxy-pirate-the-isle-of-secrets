@@ -1,7 +1,7 @@
 {
   "scene": "world/biomes/misty_swamp/map/room_18.tscn",
   "base": "large",
-  "theme": "dao_dam",
+  "theme": "ho_mau",
   "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_18.json",
   "material": "world/biomes/misty_swamp/ground/misty_swamp_room_18_ground.tres",
   "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_18_ground.png",
@@ -72,7 +72,15 @@
       4
     ]
   ],
-  "forest": {
-    "count": 36
+  "city": {
+    "count": 6,
+    "kinds": {
+      "column_fallen": 2,
+      "rubble": 3,
+      "wall_low": 2,
+      "stele": 1,
+      "root_wall": 1
+    },
+    "street": 0.1
   }
 }

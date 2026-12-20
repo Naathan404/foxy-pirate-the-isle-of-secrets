@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_falling_tree.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_dead_giant_tree.png" id="2_standing"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_dead_giant_tree_cracked.png" id="4_cracked"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_fallen_tree_bridge.png" id="3_lying"]
+
+[node name="MistyFallingTree" type="Node3D"]
+editor_description = "Dead giant tree (Misty room 39): Foxy fells it in 5 hits; it falls 7 m east or west away from the last blow, warning 0.6 s on the ground, then hits everyone in the lane (10 HP enemies, 2 HP Foxy) and lies there as a low wall."
+script = ExtResource("1_script")
+cracked_texture = ExtResource("4_cracked")
+
+[node name="Standing" type="Sprite3D" parent="."]
+offset = Vector2(0, 256)
+pixel_size = 0.013672
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture = ExtResource("2_standing")
+
+[node name="Lying" type="Sprite3D" parent="."]
+offset = Vector2(0, 62)
+pixel_size = 0.013672
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture = ExtResource("3_lying")

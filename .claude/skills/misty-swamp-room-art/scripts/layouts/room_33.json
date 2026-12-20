@@ -1,7 +1,7 @@
 {
   "scene": "world/biomes/misty_swamp/map/room_33.tscn",
   "base": "large",
-  "theme": "bai_bun",
+  "theme": "cong_vien",
   "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_33.json",
   "material": "world/biomes/misty_swamp/ground/misty_swamp_room_33_ground.tres",
   "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_33_ground.png",
@@ -77,23 +77,19 @@
   ],
   "hub_radius": 3.5,
   "forest": {
-    "count": 24,
     "south_path_clearance": 7
   },
   "city": {
-    "count": 7,
+    "count": 9,
     "kinds": {
-      "stilt_house": 3,
-      "fence": 2,
-      "crates": 2,
-      "laundry": 1,
-      "cart": 1,
-      "herb_bed": 1,
+      "topiary": 3,
+      "bench": 2,
+      "fountain": 1,
+      "column": 1,
       "wall_low": 1,
-      "lamp_post": 1,
-      "luggage": 1
+      "lamp_post": 2,
+      "doorway": 1
     },
-    "street": 0.3,
-    "ring": "vanh_ngoai"
+    "street": 0.6
   }
 }

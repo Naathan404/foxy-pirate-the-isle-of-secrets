@@ -95,6 +95,11 @@ func _run() -> void:
 	await sandbox.wait_transition()
 	_check(current_scene.scene_file_path == INTRO_SCENE, "New Game enters Pico's shore")
 	_check_fresh_run("New Game ignores the previous run")
+	# The opening comic plays first; Escape skips it once its stray-press guard has passed.
+	await create_timer(1.0, true).timeout
+	await sandbox.press_action(&"ui_cancel")
+	await create_timer(1.0, true).timeout
+	_check(sandbox.manager.has_story_flag(&"opening_cutscene_seen"), "Escape skips the opening")
 	# Reach the campfire through the real skip button and its starter kit.
 	await sandbox.press_action(&"ui_cancel")
 	await sandbox.frames(50)

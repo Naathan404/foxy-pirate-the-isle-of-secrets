@@ -123,10 +123,21 @@ CITY_PROPS = {
 	"bookshelf": (1.49, True, False), "cauldron": (1.62, False, True), "luggage": (1.76, False, False),
 	"toys": (1.62, False, False), "cart": (2.16, False, False), "laundry": (2.03, True, False),
 	"altar": (2.03, False, True), "root_wall": (2.03, True, True),
+	# Placeholder district art (make_district_props.py), waiting for final images.
+	"grave_cross": (0.8, True, False), "boat_wreck": (1.6, False, False),
+	"scarecrow": (0.9, True, False), "haystack": (1.8, False, False),
+	"sluice_gate": (1.4, True, False), "topiary": (1.0, True, True),
+	"fountain": (1.3, False, True), "bench": (1.0, False, True),
 }
+# Grey copies for the faded hamlet (Xom Phai Mau): same footprint as the coloured piece.
+CITY_FADED = ["stilt_house", "wall_a", "wall_b", "doorway", "cradle", "toys", "sickbed", "laundry",
+	"bookshelf", "luggage", "lamp_post", "fence"]
+for _name in CITY_FADED:
+	CITY_PROPS["faded_" + _name] = CITY_PROPS[_name]
 # Pieces with a second look (`_b`: another seed, mirrored); half of them use it.
 CITY_VARIANTS = {"wall_a", "wall_low", "stilt_house", "fence", "herb_bed", "crates", "tent",
-	"workbench", "column", "stele", "luggage", "root_wall"}
+	"workbench", "column", "stele", "luggage", "root_wall",
+	"faded_stilt_house", "faded_wall_a", "faded_luggage", "faded_fence"}
 for _name in CITY_PROPS:
 	RESOURCES["city_" + _name] = f"{OBJECTS}city/misty_city_{_name}.tscn"
 	if _name in CITY_VARIANTS:
@@ -172,8 +183,11 @@ def prepare(layout):
 	configure(layout.get("base", "large"))
 	theme = THEMES[layout.get("theme", "dao_dam")]
 	PALETTE.update(theme["palette"])
+	# `tree_scale` enlarges every melaleuca of the theme (giant forest); collision scales too.
+	tree_scale = theme.get("tree_scale", 1.0)
 	for key, weight in theme["tree_weights"].items():
-		TREE_VARIANTS[key] = (weight, TREE_VARIANTS[key][1])
+		low, high = TREE_VARIANTS[key][1]
+		TREE_VARIANTS[key] = (weight, (low * tree_scale, high * tree_scale))
 	for section in ("forest", "backdrop", "plants"):
 		merged = dict(THEMES["dao_dam"][section])
 		merged.update(theme[section])
@@ -462,7 +476,7 @@ class Room:
 			return False
 		if self.sample(self.clearing_m, x, z) < 1.4:
 			return False
-		if near_keep_clear(self.layout, x, z, 0.8):
+		if near_keep_clear(self.layout, x, z, 0.8, views=False):
 			return False
 		return touch_mud or not near_mud(self.layout, x, z, 0.8)
 
@@ -594,9 +608,11 @@ def near_exit(layout, x, z, radius):
 	return any((x - ex) ** 2 + (z - ez) ** 2 < radius ** 2 for ex, ez in layout["exits"])
 
 
-def near_keep_clear(layout, x, z, extra):
-	return any((x - kx) ** 2 + (z - kz) ** 2 < (kr + extra) ** 2
-		for kx, kz, kr in layout.get("keep_clear", []))
+def near_keep_clear(layout, x, z, extra, views=True):
+	"""`view_spots` [[x, z, r]] keep trees, reeds and ruins away like `keep_clear` but may
+	hold a pond: an open view over the water (the clear pool of room 03)."""
+	spots = layout.get("keep_clear", []) + (layout.get("view_spots", []) if views else [])
+	return any((x - kx) ** 2 + (z - kz) ** 2 < (kr + extra) ** 2 for kx, kz, kr in spots)
 
 
 def near_mud(layout, x, z, extra):
