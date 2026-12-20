@@ -28,8 +28,10 @@ func _initialize() -> void:
 	if objects.is_empty():
 		_fail("no shove objects")
 	await _raise_all(objects)
-	for object: MistyShoveObject in objects:
-		await _shove_twice(object)
+	for object in objects:
+		# A firework crate's burst can take a neighbour with it.
+		if is_instance_valid(object):
+			await _shove_twice(object)
 	print("SHOVE RESULT %s" % ("ok" if _failures == 0 else "fail (%d)" % _failures))
 	quit()
 

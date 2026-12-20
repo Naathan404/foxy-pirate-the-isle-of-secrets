@@ -78,17 +78,17 @@ water_cell_runs = PackedInt32Array(-38, -43, -39, -37, -44, -34, -36, -44, -33, 
 
 [node name="SustainPillar1" parent="." instance=ExtResource("sustain_pillar")]
 position = Vector3(-6, 0.2522, -4)
-light_seconds = 3.0
+light_seconds = 5.0
 show_status = true
 
 [node name="SustainPillar2" parent="." instance=ExtResource("sustain_pillar")]
 position = Vector3(6, 0.2522, -4)
-light_seconds = 3.0
+light_seconds = 5.0
 show_status = true
 
 [node name="SustainPillar3" parent="." instance=ExtResource("sustain_pillar")]
 position = Vector3(0, 0.2522, 7)
-light_seconds = 3.0
+light_seconds = 5.0
 show_status = true
 
 [node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("sustain_pillars")]

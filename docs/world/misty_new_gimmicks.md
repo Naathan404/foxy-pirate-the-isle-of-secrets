@@ -353,3 +353,18 @@ Mỗi gimmick có chữ cho người chơi (tên khi tương tác, gợi ý) ph�
 - ~~Lore: bóng người ở 37 và 41~~: **người dùng duyệt 19/12/2026**. Vẫn không chữ, không mặt.
 - ~~Hiệu ứng nghỉ chân 01, hồi máu trong nắng 02, đánh lén 31~~: **người dùng duyệt 19/12/2026**.
 - Art: cần thêm quan tài, thùng pháo hoa, vại sơn, cụm giáo, chuông neo, nấm bật, giàn lưới, bia gỗ. Một phần đã có trong [`../art/misty_district_prop_requests.md`](../art/misty_district_prop_requests.md); phần còn lại cần bổ sung vào danh sách.
+
+## Chạy thử trụ Duy Trì bằng dao (20/12/2026)
+
+`sim_pillar_run.gd` cho Foxy chạy thật bằng input từ trụ này sang trụ kia theo đường ngắn nhất và chém mỗi trụ một nhát (đòn tính ngay, không có thời gian vung dao hay phản ứng). Foxy chạy khoảng 9 m/s. Người chơi thật chậm hơn khoảng 0,3 giây mỗi nhát, cộng thời gian ngắm.
+
+| Phòng | Trụ | Chạy hết (sim) | Sáng trước | Sáng sau |
+| --- | --- | --- | --- | --- |
+| 17 | 4 | 3,3 s | 3,5 s | 5,5 s |
+| 18 | 3 | ~3 s (ước theo khoảng cách) | 3,5 s | 5,0 s |
+| 22 | 3, có quái | ~2,5 s (ước theo khoảng cách) | 3,0 s | 5,0 s |
+| 36 | 2 | 4,1 s | 7,0 s | giữ |
+| 15 | 2 ô khô | 1,0–1,4 s | 8,0 s | giữ |
+
+Trước khi chỉnh, 17, 18 và 22 chỉ giải được nếu đi đường hoàn hảo, mà còn chưa tính thời gian vung dao. Sau khi chỉnh còn dư khoảng 1 giây cho người chơi thật. Room 41 (cần Cung, trụ 1,5 s) dựa vào chuông giữ trụ 6 giây nên không đổi.
+
