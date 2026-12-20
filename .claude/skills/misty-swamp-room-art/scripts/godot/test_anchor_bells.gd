@@ -29,6 +29,17 @@ func _initialize() -> void:
 
 func _try_pillar_bell(bell: MistyAnchorBell, manager: Node) -> void:
 	var pillars := current_scene.find_children("*", "MistySustainPillar", true, false)
+	# Before the first ring, a pillar going dark twice makes the bell glow on its own.
+	var glows := [0]
+	bell.child_entered_tree.connect(
+		func(child: Node) -> void: glows[0] += int(child is MeshInstance3D)
+	)
+	var first := pillars[0] as MistySustainPillar
+	for _fade in bell.hint_after_fades:
+		first.receive_damage(_blow(BOW))
+		await _wait(first.light_seconds + 0.3)
+	print("BELL %s: hint glows after %d fades: %d" % [bell.name, bell.hint_after_fades, glows[0]])
+	_expect(glows[0] == 1, "%s gave no hint" % bell.name)
 	bell.receive_damage(_blow(null))
 	for pillar: Node in pillars:
 		(pillar as MistySustainPillar).receive_damage(_blow(BOW))
