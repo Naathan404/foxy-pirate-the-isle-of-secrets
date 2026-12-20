@@ -368,3 +368,38 @@ Mỗi gimmick có chữ cho người chơi (tên khi tương tác, gợi ý) ph�
 
 Trước khi chỉnh, 17, 18 và 22 chỉ giải được nếu đi đường hoàn hảo, mà còn chưa tính thời gian vung dao. Sau khi chỉnh còn dư khoảng 1 giây cho người chơi thật. Room 41 (cần Cung, trụ 1,5 s) dựa vào chuông giữ trụ 6 giây nên không đổi.
 
+## Nhịp tuyến chính (20/12/2026)
+
+```
+00 29 11 24 41 32 01 33 16 35 36 20 37 13 17 02 39 28 44 14 18 40 03 05
+ L  Đ  t  R  G  t  L  Đ  G  t  G  Đ  G  t  G  L  Đ  R  t  Đ  G  G  L  Boss
+```
+L lửa trại · Đ đánh · R Raid · G giải đố · t phòng thường.
+
+- **Không phòng giải đố nào trên tuyến chính khóa cửa.** Câu đố chỉ để lấy thưởng, nên người chơi đang chán có thể đi tiếp. Đây là chỗ giữ mood quan trọng nhất; đừng thêm `ExitSeal` vào phòng giải đố.
+- Đoạn 16 → 17 có 4 phòng giải đố trong 7 phòng, nhưng xen trận ở 20 và lửa trại ở 35, 37. Giữ nguyên.
+- **Đoạn 39 → 28 → 44 → 14 là ba trận nặng sau lửa trại 02**, không có chỗ hồi máu nào cho tới 03. Đây là đỉnh vùng nên có thể chấp nhận, nhưng nếu người chơi thử thấy đuối thì đặt ghế nghỉ hoặc lửa trại ở 44 (phòng thường, ★1). Đổi chỗ lửa trại là quyết định thiết kế, chưa làm.
+
+## Mô phỏng đánh nhau (20/12/2026)
+
+`sim_fight.gd`: Foxy chạy thẳng tới quái gần nhất và chém liên tục bằng dao, **không né, không Dash, không uống thuốc**, có 1000 máu để luôn dọn hết phòng. Số máu mất là mức người chơi không né phải chịu: chỉ dùng để so các phòng với nhau, không phải số tim thật (Foxy có 8). Mỗi phòng chạy một lần nên có nhiễu. Bản mô phỏng đi đường thẳng nên kẹt ở bờ nước; `gave_up` cao nghĩa là nó không tới được, không phải quái ở ngoài đất (`check_enemy_reach` vẫn đạt).
+
+Tuyến chính (★ theo mục 3):
+
+| Phòng | ★ | Máu mất | Thời gian | Ghi chú |
+| --- | --- | --- | --- | --- |
+| 11 | 0 | 4,5 | 19 s | |
+| 29 | 1 | – | – | bản mô phỏng kẹt sau bùn và kênh, chưa đo được |
+| 24 | 4 | 48,6+ | 120 s+ | Raid, chạm giới hạn thời gian |
+| 33 | 3 | 45,2 | 52 s | |
+| 36 | 2 | 3,0 | 15 s | |
+| 20 | 3 | 31,0 | 106 s | |
+| 39 | 3 | 12,0+ | 120 s+ | một quái không tới được |
+| 28 | 4 | 57,8 | 109 s | |
+| 44 | 1 | 34,4 → **19,2** | 51 → 30 s | đổi Đom Đóm thứ hai thành Nấm |
+| 14 | 5 | 85,3 | 109 s | đỉnh tuyến, gần gấp đôi phòng ★3–4 |
+
+- **44** là chỗ thở duy nhất giữa 28 và 14, mà hai Đom Đóm bay bổ nhào nặng ngang một phòng ★3. Đã đổi một con thành Nấm.
+- Thứ tự chung khớp số sao: 36 < 20 < 33 < 28 < 14. 22 (4 quái quanh sân trụ) mất 42,7, ngang 33.
+- Phòng ngoài tuyến: 08 26 · 10 38,7+ · 13 15 · 19 24,5 · 21 54,9+ · 23 24,5+ · 25 48,8+ · 26 35,5+ · 27 21,7 · 30 21,6 · 31 20 · 32 13,4 · 34 9,9 · 38 20,7 · 42 1,5.
+
