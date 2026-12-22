@@ -47,7 +47,8 @@ var _filter: Filter = Filter.ALL
 var _entries: Array[CharmData] = []
 var _selected_id: StringName = &""
 var _target_socket: int = CharmConstants.SocketId.Q
-## The player picked the target by hand, so the page stops choosing one until the next change.
+## The player clicked the target, so the page highlights it and stops choosing one. Ends with the
+## next change, a drag or closing the page.
 var _target_chosen: bool = false
 ## Cell or socket under the cursor or keyboard focus, whichever moved last.
 var _pointed: Control
@@ -374,7 +375,8 @@ func _refresh_sockets(animate: bool) -> void:
 		var key := InventoryMenuFormat.action_key(SOCKET_ACTIONS[socket_id])
 		var button := _socket_buttons[socket_id]
 		var icon := definition.sprite if definition != null else null
-		button.present(key, icon, unlocked, socket_id == _target_socket, animate)
+		var is_target := socket_id == _target_socket
+		button.present(key, icon, unlocked, is_target, is_target and _target_chosen, animate)
 		button.tooltip_text = (
 			(
 				TEXT.text("GAME_TEXT_0046")
@@ -592,6 +594,7 @@ func _is_double_click(event: InputEvent) -> bool:
 
 
 func _on_drag_started(charm_id: StringName) -> void:
+	_target_chosen = false
 	_select_charm(charm_id)
 	refresh()
 	_show_drop_targets(true)

@@ -2189,7 +2189,6 @@ messages = {
 [&"", &"Swift Flow"]: [&"Swift Flow"],
 [&"", &"GAME_TEXT_0794"]: [&"Talk"],
 [&"", &"Talk"]: [&"Talk"],
-[&"", &"GAME_TEXT_0795"]: [&"Target"],
 [&"", &"Target"]: [&"Target"],
 [&"", &"That socket is still locked."]: [&"That socket is still locked."],
 [&"", &"GAME_TEXT_0798"]: [&"That socket is still locked."],
