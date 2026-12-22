@@ -3424,5 +3424,17 @@ messages = {
 [&"", &"DEBUG_SERAPHINA_VENOM"]: [&"Venom spit"],
 [&"", &"DEBUG_SERAPHINA_VINES"]: [&"Cursed vines"],
 [&"", &"SERAPHINA_PHASE2_BANNER_SUBTITLE"]: [&"No one leaves this swamp with the key."],
-[&"", &"SERAPHINA_PHASE2_BANNER_TITLE"]: [&"THE CREEPING MIST"]
+[&"", &"SERAPHINA_PHASE2_BANNER_TITLE"]: [&"THE CREEPING MIST"],
+[&"", &"MOBILE_ATTACK"]: [&"Attack"],
+[&"", &"MOBILE_SECONDARY_ATTACK"]: [&"Skill"],
+[&"", &"MOBILE_DASH"]: [&"Dash"],
+[&"", &"MOBILE_POTION"]: [&"Potion"],
+[&"", &"MOBILE_INTERACT"]: [&"Interact"],
+[&"", &"MOBILE_SWAP_POTION"]: [&"Choose"],
+[&"", &"MOBILE_CHARM_SLOT"]: [&"Charm"],
+[&"", &"MOBILE_CONTINUE"]: [&"Continue"],
+[&"", &"MOBILE_MOVE_STICK"]: [&"Left stick"],
+[&"", &"MOBILE_POTION_WHEEL_HINT"]: [&"Tap a potion to equip it. Tap outside to close."],
+[&"", &"MOBILE_MAP"]: [&"Map"],
+[&"", &"MOBILE_PAUSE"]: [&"Pause"]
 }

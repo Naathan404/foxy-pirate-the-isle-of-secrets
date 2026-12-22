@@ -2,6 +2,17 @@
 
 [resource]
 messages = {
+[&"", &"PICO_TUTORIAL_013_TOUCH"]: [&"Chạm [action=swap_potion], rồi chạm vào bình Thuốc hồi máu."],
+[&"", &"PICO_TUTORIAL_017_TOUCH"]: [&"Mở [action=inventory], vào Vũ khí, chọn Dao găm rồi chạm Trang bị. Chạm Quay lại để đóng túi."],
+[&"", &"PICO_TUTORIAL_019_TOUCH"]: [&"Lại gần, đẩy cần phải về phía bù nhìn rồi chạm [action=normal_attack]. Đánh trúng ba lần."],
+[&"", &"PICO_TUTORIAL_023_TOUCH"]: [&"Đi về phía bắc dọc cầu tàu để gặp Pico.\nDùng [action=up][action=left][action=down][action=right] để đi. Chạm [action=dash] để lướt, chạm [action=normal_attack] để đánh.\nMở [action=swap_potion] để chọn bình, rồi chạm [action=potion] để uống."],
+[&"", &"PICO_TUTORIAL_026_TOUCH"]: [&"Chạm [action=swap_potion] rồi chọn bình đỏ. Thế là xong."],
+[&"", &"PICO_TUTORIAL_028_TOUCH"]: [&"Mở [action=inventory], vào Vũ khí rồi trang bị Dao găm. Xong thì chạm Quay lại."],
+[&"", &"PICO_TUTORIAL_041_TOUCH"]: [&"Lại gần rồi đẩy cần phải về phía bù nhìn. Ngươi ngắm đâu thì vung dao về đó."],
+[&"", &"PICO_TUTORIAL_053_TOUCH"]: [&"Chạm [action=swap_potion] rồi chọn cái bình ta vừa đưa."],
+[&"", &"PICO_TUTORIAL_056_TOUCH"]: [&"Chạm [action=swap_potion] để chọn bình, rồi chạm [action=potion] để uống. Nhớ hai nút đó nhé."],
+[&"", &"PICO_TUTORIAL_058_TOUCH"]: [&"Dùng thử nào. Mở [action=inventory], vào Vũ khí, chọn Dao găm rồi chạm Trang bị. Xong thì chạm Quay lại."],
+[&"", &"PICO_TUTORIAL_067_TOUCH"]: [&"Mở [action=swap_potion] để chọn thuốc, rồi chạm [action=potion] để uống. Đồ đạc của ngươi nằm trong [action=inventory]."],
 [&"", &"OPENING_NARRATION_01"]: [&"Tương truyền rằng, thuở xưa, giữa đại dương bao la có một hòn đảo bí ẩn..."],
 [&"", &"OPENING_NARRATION_02"]: [&"...nơi những con tàu từ khắp đại dương tìm đến, mang theo hàng hóa, những câu chuyện và cả những ước mơ."],
 [&"", &"OPENING_NARRATION_03"]: [&"Nơi ấy từng có những tháng ngày sung túc và bình yên."],

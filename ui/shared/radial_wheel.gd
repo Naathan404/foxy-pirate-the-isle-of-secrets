@@ -103,10 +103,11 @@ func _draw_hint_backing() -> void:
 func _show_wheel() -> void:
 	_audio.play_menu_cue(_audio.MenuCue.WHEEL_OPEN)
 	_hovered = NOTHING_HOVERED
-	_previous_mouse_mode = Input.mouse_mode
-	_previous_mouse_position = get_viewport().get_mouse_position()
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	get_viewport().warp_mouse(size * 0.5)
+	if _uses_pointer():
+		_previous_mouse_mode = Input.mouse_mode
+		_previous_mouse_position = get_viewport().get_mouse_position()
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		get_viewport().warp_mouse(size * 0.5)
 	_refresh_slots()
 	_layout_slots()
 	show()
@@ -116,14 +117,23 @@ func _show_wheel() -> void:
 
 func _hide_wheel() -> void:
 	_reset_hover_scale()
-	if visible:
+	if visible and _uses_pointer():
 		Input.mouse_mode = _previous_mouse_mode
 		get_viewport().warp_mouse(_previous_mouse_position)
 	hide()
 
 
+## Virtual: false while something other than the mouse picks, so the cursor is left alone.
+func _uses_pointer() -> bool:
+	return true
+
+
 func _update_hover() -> void:
-	var offset := get_local_mouse_position() - size * 0.5
+	_update_hover_at(get_local_mouse_position())
+
+
+func _update_hover_at(point: Vector2) -> void:
+	var offset := point - size * 0.5
 	var distance := offset.length()
 	var next := NOTHING_HOVERED
 	if (

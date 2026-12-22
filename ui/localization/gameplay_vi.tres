@@ -3424,6 +3424,18 @@ messages = {
 [&"", &"DEBUG_SERAPHINA_VENOM"]: [&"Phun độc"],
 [&"", &"DEBUG_SERAPHINA_VINES"]: [&"Dây leo nguyền"],
 [&"", &"SERAPHINA_PHASE2_BANNER_SUBTITLE"]: [&"Đừng hòng bước ra khỏi đầm lầy này với chiếc chìa khóa."],
-[&"", &"SERAPHINA_PHASE2_BANNER_TITLE"]: [&"SƯƠNG ĐỘC TRÀN ĐẦM"]
+[&"", &"SERAPHINA_PHASE2_BANNER_TITLE"]: [&"SƯƠNG ĐỘC TRÀN ĐẦM"],
+[&"", &"MOBILE_ATTACK"]: [&"Đánh"],
+[&"", &"MOBILE_SECONDARY_ATTACK"]: [&"Kỹ năng"],
+[&"", &"MOBILE_DASH"]: [&"Lướt"],
+[&"", &"MOBILE_POTION"]: [&"Thuốc"],
+[&"", &"MOBILE_INTERACT"]: [&"Tương tác"],
+[&"", &"MOBILE_SWAP_POTION"]: [&"Chọn thuốc"],
+[&"", &"MOBILE_CHARM_SLOT"]: [&"Bùa"],
+[&"", &"MOBILE_CONTINUE"]: [&"Tiếp tục"],
+[&"", &"MOBILE_MOVE_STICK"]: [&"Cần trái"],
+[&"", &"MOBILE_POTION_WHEEL_HINT"]: [&"Chạm vào bình để chọn thuốc. Chạm bên ngoài để đóng."],
+[&"", &"MOBILE_MAP"]: [&"Bản đồ"],
+[&"", &"MOBILE_PAUSE"]: [&"Tạm dừng"]
 }
 locale = "vi"

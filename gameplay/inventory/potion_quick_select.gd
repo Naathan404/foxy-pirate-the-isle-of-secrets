@@ -20,6 +20,8 @@ var _player: Player
 var _potions: PotionComponent
 var _pending: bool = false
 var _opened: bool = false
+var _touch_selection := false
+var _selection_finger := -1
 var _pressed_at: int = 0
 var _selection_click: InputEventMouseButton
 var _selection_click_held: bool = false
@@ -58,6 +60,17 @@ func configure(player: Player, potions: PotionComponent) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _touch_selection and event is InputEventScreenTouch:
+		_handle_touch_selection(event.index, event.position, event.pressed, event.canceled)
+		return
+	if (
+		_touch_selection
+		and "--mobile-controls" in OS.get_cmdline_user_args()
+		and event is InputEventMouseButton
+		and event.button_index == MOUSE_BUTTON_LEFT
+	):
+		_handle_touch_selection(0, event.position, event.pressed, event.canceled)
+		return
 	if (
 		event is InputEventMouseButton
 		and event.button_index == MOUSE_BUTTON_RIGHT
@@ -104,8 +117,14 @@ func _process(_delta: float) -> void:
 		return
 	if _pending and _elapsed_hold() >= hold_seconds:
 		_open_selection()
-	if _opened:
+	if _opened and not _touch_selection:
 		_update_hover()
+
+
+## Mobile taps a bottle on the same wheel that desktop opens by holding its binding.
+func open_for_touch() -> void:
+	if not _opened and _can_interact():
+		_open_selection(true)
 
 
 func _elapsed_hold() -> float:
@@ -126,11 +145,12 @@ func _can_interact() -> bool:
 	)
 
 
-func _open_selection() -> void:
+func _open_selection(for_touch: bool = false) -> void:
 	# Clear aim/buffers before setting our own input gate; opening must not cancel itself.
 	_player.clear_gameplay_input()
 	_pending = false
 	_opened = true
+	_touch_selection = for_touch
 	_player.potion_selection_active = true
 	_player.set_horizontal_velocity(Vector3.ZERO)
 	_hitstop.begin_slow_motion(self, slow_motion_scale)
@@ -149,6 +169,8 @@ func cancel_selection() -> void:
 		if is_instance_valid(_player):
 			_player.potion_selection_active = false
 	_hide_wheel()
+	_touch_selection = false
+	_selection_finger = -1
 	set_process(_selection_click_held)
 
 
@@ -171,6 +193,26 @@ func _confirm_selection(secondary: bool = false) -> bool:
 	if secondary:
 		return _potions.equip_secondary_potion(catalog[_hovered])
 	return _potions.equip_potion(catalog[_hovered])
+
+
+func _uses_pointer() -> bool:
+	return not _touch_selection
+
+
+func _handle_touch_selection(
+	index: int, position_in_view: Vector2, pressed: bool, canceled: bool
+) -> void:
+	get_viewport().set_input_as_handled()
+	if pressed and _selection_finger < 0:
+		_selection_finger = index
+	elif not pressed and index == _selection_finger:
+		_selection_finger = -1
+		if canceled:
+			return
+		var local_point := get_global_transform_with_canvas().affine_inverse() * position_in_view
+		_update_hover_at(local_point)
+		if _hovered < 0 or _potions.equip_potion(catalog[_hovered]):
+			cancel_selection()
 
 
 func _refresh_if_open() -> void:
@@ -224,6 +266,9 @@ func _swap_key_name() -> String:
 
 
 func _refresh_hint() -> void:
+	if _touch_selection:
+		_hint.text = TEXT.text("MOBILE_POTION_WHEEL_HINT")
+		return
 	var key_name := _swap_key_name()
 	# Keep custom bindings accurate instead of showing R after a rebind.
 	var main_key := _hint_icon(INPUT_ICONS.KEY_R) if key_name == "R" else key_name
