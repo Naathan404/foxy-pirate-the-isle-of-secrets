@@ -221,6 +221,10 @@ func build_warmup_visuals() -> void:
 	_build_flight_visuals()
 
 
+func get_landing_position() -> Vector3:
+	return _landing_position
+
+
 func cancel() -> void:
 	if _detonated:
 		return
