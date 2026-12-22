@@ -6,7 +6,8 @@ const STEPS_PER_FRAME := 4
 const MAX_STEPS := 32
 
 var _steps: Array[PackedVector3Array] = []
-var _mesh := ImmediateMesh.new()
+var _mesh := ArrayMesh.new()
+var _draw_pending := false
 
 
 func _ready() -> void:
@@ -29,26 +30,35 @@ func advance(steps: Array[PackedVector3Array]) -> void:
 	_steps.append_array(steps)
 	if _steps.size() > MAX_STEPS:
 		_steps = _steps.slice(_steps.size() - MAX_STEPS)
-	_rebuild()
+	_draw_pending = true
+
+
+func _process(_delta: float) -> void:
+	if _draw_pending:
+		_draw_pending = false
+		_rebuild()
 
 
 func _rebuild() -> void:
 	_mesh.clear_surfaces()
 	if _steps.size() < 2 or _steps[0].size() < 2:
 		return
-	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-	for step: int in range(_steps.size() - 1):
-		for joint: int in range(_steps[0].size() - 1):
-			for corner: Vector2i in [
-				Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1),
-				Vector2i(0, 0), Vector2i(1, 1), Vector2i(0, 1),
-			]:
-				_add_corner(step + corner.x, joint + corner.y)
-	_mesh.surface_end()
-
-
-func _add_corner(step: int, joint: int) -> void:
-	_mesh.surface_set_uv(Vector2(
-		float(step) / float(_steps.size() - 1), float(joint) / float(_steps[0].size() - 1)
-	))
-	_mesh.surface_add_vertex(_steps[step][joint])
+	var joints := _steps[0].size()
+	var last_step := float(_steps.size() - 1)
+	var vertices := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var indices := PackedInt32Array()
+	for step: int in range(_steps.size()):
+		vertices.append_array(_steps[step])
+		for joint: int in range(joints):
+			uvs.append(Vector2(float(step) / last_step, float(joint) / float(joints - 1)))
+			if step > 0 and joint > 0:
+				var here := step * joints + joint
+				var before := here - joints
+				indices.append_array([before - 1, here - 1, here, before - 1, here, before])
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_INDEX] = indices
+	_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)

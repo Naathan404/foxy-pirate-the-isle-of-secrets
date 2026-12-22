@@ -244,6 +244,8 @@ chuyển qua `_steer_and_move` vì thế rẽ theo `BODY_TURN_RADIUS_METERS = 2.
   thân chỉ tính 35% sát thương nên trận vẫn dài hơn một chút.
 - Sát thương: Foxy có 8 máu, mỗi cú của boss gây 1.0–2.5 ở độ khó Phiêu lưu, nên Foxy chịu được ít
   nhất 3 cú. Vũng độc gây 0.25 mỗi nhịp.
+- Hiệu năng: xương và va chạm của thân tính theo nhịp vật lý, còn mặt ống, bóng và vệt quật chỉ dựng
+  một lần cho mỗi hình được vẽ (`_process`). Mã mới cần thứ gì để vẽ thì đặt ở `_draw_body()`.
 
 Để chỉnh độ mềm của thân, xem giới hạn góc và khoảng làm mượt trong
 `seraphina_spine.gd`. Kích thước thân và thông số tư thế nằm trong

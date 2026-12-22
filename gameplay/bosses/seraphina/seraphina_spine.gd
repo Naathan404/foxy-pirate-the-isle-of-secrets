@@ -23,6 +23,8 @@ const CONTACT_RELEASE_STILL := 11.0
 # Two layers of body under the crossing part.
 const MAX_SEPARATION_LIFT_METERS := 3.8
 const CONTACT_LOOKAHEAD_LINKS := 12
+# Neighboring joints are never further apart than this share of a link.
+const CONTACT_SKIP_LINK_SHARE := 1.3
 # Height gained per link when a posed front climbs from its plant onto the body.
 const SUPPORT_CLIMB_PER_LINK_METERS := 0.15
 const BODY_RESPONSE_METERS_PER_SECOND := 30.0
@@ -360,14 +362,11 @@ static func smooth_path(path: PackedVector3Array, spacing: float) -> PackedVecto
 	var radius := maxi(1, roundi(SMOOTH_RADIUS_METERS / spacing))
 	var smooth := path.duplicate()
 	for i: int in range(1, path.size() - 1):
-		var weight_sum := 0.0
-		var point := Vector3.ZERO
 		var width := mini(radius, mini(i, path.size() - 1 - i))
-		for j: int in range(-width, width + 1):
-			var weight := float(width + 1 - absi(j))
-			point += path[i + j] * weight
-			weight_sum += weight
-		smooth[i] = point / weight_sum
+		var point := path[i] * float(width + 1)
+		for j: int in range(1, width + 1):
+			point += (path[i - j] + path[i + j]) * float(width + 1 - j)
+		smooth[i] = point / float((width + 1) * (width + 1))
 	return smooth
 
 
@@ -577,13 +576,17 @@ func _separate(
 		ahead = Vector3(ahead.x, 0.0, ahead.z).normalized() * spacing
 		# From the tail to the head, so a part is in place before anything is laid on it.
 		var last := count - 1 - skip
+		var widest := _widest(radii)
+		var skip_meters := spacing * CONTACT_STRIDE * CONTACT_SKIP_LINK_SHARE
 		for i: int in range(last, -lookahead - 1, -CONTACT_STRIDE):
 			# The head starts to climb before it reaches the body in front of it.
 			var point := path[i] if i >= 0 else path[0] - ahead * float(i)
 			if point.y < floor_y:
 				# Below the ground the body passes under itself.
 				continue
-			var lift := _lift_over_body(point, radii[maxi(i, 0)], maxi(i, 0) + skip, path, radii, goal)
+			var lift := _lift_over_body(
+				point, radii[maxi(i, 0)], maxi(i, 0) + skip, path, radii, goal, widest, skip_meters
+			)
 			if lift > 0.0:
 				_raise_ramp(goal, i, minf(lift, MAX_SEPARATION_LIFT_METERS), spacing)
 	# On its way into the ground the body must not ride on another part, or it misses the hole.
@@ -640,9 +643,13 @@ static func support_radii(
 	var skip := ceili(CONTACT_NEIGHBOR_METERS / spacing)
 	var lift := PackedFloat32Array()
 	lift.resize(radii.size())
+	var widest := _widest(radii)
+	var skip_meters := spacing * CONTACT_STRIDE * CONTACT_SKIP_LINK_SHARE
 	for i: int in range(joint - 1, -1, -CONTACT_STRIDE):
 		var rest := Vector3(pose[i].x, floor_y + radii[i], pose[i].z)
-		var needed := _lift_over_body(rest, radii[i], i + skip, pose, radii, lift)
+		var needed := _lift_over_body(
+			rest, radii[i], i + skip, pose, radii, lift, widest, skip_meters
+		)
 		if needed > 0.0:
 			_raise_ramp(lift, i, minf(needed, MAX_SEPARATION_LIFT_METERS), spacing)
 	var result := radii.duplicate()
@@ -652,17 +659,31 @@ static func support_radii(
 	return result
 
 
+static func _widest(radii: PackedFloat32Array) -> float:
+	var widest := 0.0
+	for radius: float in radii:
+		widest = maxf(widest, radius)
+	return widest
+
+
 static func _lift_over_body(
 	point: Vector3, radius: float, first: int, path: PackedVector3Array,
-	radii: PackedFloat32Array, goal: PackedFloat32Array
+	radii: PackedFloat32Array, goal: PackedFloat32Array, widest: float, skip_meters: float
 ) -> float:
 	var lift := 0.0
-	for j: int in range(first, radii.size(), CONTACT_STRIDE):
+	var j := first
+	while j < radii.size():
 		var clearance := radius + radii[j] + CONTACT_GAP_METERS
 		var horizontal := _planar_squared(point, path[j])
 		if horizontal < clearance * clearance:
 			var top := path[j].y + goal[j] + sqrt(clearance * clearance - horizontal)
 			lift = maxf(lift, top - point.y)
+			j += CONTACT_STRIDE
+			continue
+		# The body cannot come back sooner than its length allows, so the joints up to there are
+		# skipped. `widest` keeps the skip safe where the body is thicker further on.
+		var free := sqrt(horizontal) - (radius + widest + CONTACT_GAP_METERS)
+		j += CONTACT_STRIDE * maxi(1, int(free / skip_meters))
 	return lift
 
 

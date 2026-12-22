@@ -152,6 +152,8 @@ var uncoiling: bool:
 		return _mode not in WINDING_MODES and _stacked_height() > SPRING.UNCOILED_HEIGHT_METERS
 
 var _body_mesh: ArrayMesh
+var _draw_pending := false
+var _drawn_bulge := 0.0
 var _body_material: ShaderMaterial
 var _body_shadow: TAIL_SHADOW
 var _head_marker: Node3D
@@ -531,28 +533,27 @@ func _ground_guide() -> PackedVector3Array:
 	# An arch beside a hole stays, because it carries the bend into the ground.
 	var tunneling := _digging or _is_underground(GUIDE_COUNT)
 	var vacated := 0.0 if tunneling else _stack[SEGMENT_COUNT - 1]
+	var amplitude := IDLE_SWAY_AMPLITUDE_METERS * smoothstep(
+		IDLE_SWAY_DELAY_SECONDS, IDLE_SWAY_DELAY_SECONDS + IDLE_SWAY_RAMP_SECONDS, _still_seconds
+	)
+	if _mode in WINDING_MODES or _mode in HELD_COIL_MODES:
+		amplitude = 0.0
+	var pushed := _side_force.length_squared() > EPSILON_METERS * EPSILON_METERS
 	for i: int in range(guide.size() - 1):
 		var distance := SEGMENT_SPACING_METERS * float(i)
 		var point := guide[i]
-		var outside := point - LOCOMOTION.clamp_to_arena(point)
-		var tangent := guide[mini(i + 1, guide.size() - 1)] - guide[maxi(i - 1, 0)]
-		var side := Vector3(-tangent.z, 0.0, tangent.x).normalized()
-		var phase := _wave_phase - TAU * distance / SLITHER_WAVE_LENGTH_METERS
-		var idle_sway := smoothstep(
-			IDLE_SWAY_DELAY_SECONDS,
-			IDLE_SWAY_DELAY_SECONDS + IDLE_SWAY_RAMP_SECONDS,
-			_still_seconds,
-		)
-		var amplitude := IDLE_SWAY_AMPLITUDE_METERS * idle_sway
 		var fade := smoothstep(0.0, SPRING.FRONT_CLEARANCE_LENGTH, distance)
-		if _mode in WINDING_MODES or _mode in HELD_COIL_MODES:
-			amplitude = 0.0
-		point += side * (sin(phase) * amplitude * fade)
-		var force_weight := 1.0 - smoothstep(0.0, SIDE_FORCE_RADIUS_METERS,
-			LOCOMOTION.planar_distance(point, _force_center))
-		point += _side_force * force_weight * fade
-		# A route that already lies outside stays there. Squeezing it in would pile up the tail.
-		point = LOCOMOTION.clamp_to_arena(point - outside) + outside
+		if amplitude > 0.0 or pushed:
+			var outside := point - LOCOMOTION.clamp_to_arena(point)
+			var tangent := guide[i + 1] - guide[maxi(i - 1, 0)]
+			var side := Vector3(-tangent.z, 0.0, tangent.x).normalized()
+			var phase := _wave_phase - TAU * distance / SLITHER_WAVE_LENGTH_METERS
+			point += side * (sin(phase) * amplitude * fade)
+			var force_weight := 1.0 - smoothstep(0.0, SIDE_FORCE_RADIUS_METERS,
+				LOCOMOTION.planar_distance(point, _force_center))
+			point += _side_force * force_weight * fade
+			# A route that already lies outside stays there. Squeezing it in piles up the tail.
+			point = LOCOMOTION.clamp_to_arena(point - outside) + outside
 		var breathing := sin(_clock * 2.1 - distance * 0.32) * IDLE_BREATH_METERS
 		breathing *= (1.0 - _activity) * (1.0 - fade)
 		point.y = SPRING.rest_y(
@@ -926,30 +927,44 @@ func _floor_y(index: int, ground_y: float) -> float:
 func _present() -> void:
 	lash.track(_points, _radii, _anchor_ground_y)
 	_head_marker.global_position = _points[0]
-	# Keep the first ring inside the tunic hem, including when the neck extends sideways.
-	var coil_taper := smoothstep(0.0, SPRING.FULL_HEIGHT_METERS * 0.5, _head_stack)
-	var waist_taper := lerpf(WAIST_TAPER_AT_REST, 1.0, coil_taper)
-	TAIL_MESH.update(_body_mesh, _points, _radii,
-		_anchor_ground_y + SPRING_VISIBLE_CEILING_METERS, false, _body_material, waist_taper,
-		WAIST.rings(_points))
-	_present_bulge()
+	_draw_pending = true
 	var swinging := _mode == TailMode.TAIL_WHIP and _progress >= WHIP_SWING_PROGRESS
 	var swept: Array[PackedVector3Array] = []
 	if swinging:
 		swept = lash.swing_steps(_progress, SWING_TRAIL.STEPS_PER_FRAME)
 	_swing_trail.advance(swept)
-	_body_shadow.update_projection(_points, _radii, _anchor_ground_y)
 	_sync_colliders()
-	if is_instance_valid(_debug_view):
+	if is_instance_valid(_debug_view) and _debug_view.visible:
 		var zones := PackedVector4Array()
 		if swinging:
 			zones = lash.strike_zones()
 		_debug_view.update_joints(_points, _radii, SEGMENT_SPACING_METERS, zones)
 
 
-func _present_bulge() -> void:
+func _process(_delta: float) -> void:
+	# On a slow computer several physics steps share one picture. Only the last one is drawn.
+	if _draw_pending:
+		_draw_pending = false
+		_draw_body()
+
+
+func _draw_body() -> void:
+	# Keep the first ring inside the tunic hem, including when the neck extends sideways.
+	var coil_taper := smoothstep(0.0, SPRING.FULL_HEIGHT_METERS * 0.5, _head_stack)
+	var waist_taper := lerpf(WAIST_TAPER_AT_REST, 1.0, coil_taper)
+	TAIL_MESH.update(_body_mesh, _points, _radii,
+		_anchor_ground_y + SPRING_VISIBLE_CEILING_METERS, false, _body_material, waist_taper,
+		WAIST.rings(_points))
+	_draw_bulge()
+	_body_shadow.update_projection(_points, _radii, _anchor_ground_y)
+
+
+func _draw_bulge() -> void:
 	var age := _clock - _impact_clock
 	var strength := maxf(0.0, 1.0 - age / BULGE_SECONDS) if age >= 0.0 else 0.0
+	if is_zero_approx(strength) and is_zero_approx(_drawn_bulge):
+		return
+	_drawn_bulge = strength
 	# The outline has its own shader and must swell with the body, or it cuts through it.
 	for material: ShaderMaterial in [_body_material, _body_material.next_pass]:
 		material.set_shader_parameter(&"bulge_strength", strength)

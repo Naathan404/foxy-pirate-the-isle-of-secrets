@@ -25,6 +25,10 @@ const OVERHEAD_METERS := 1.6
 const CONTACT_SUBSTEPS := 9
 const CROSSING_GAP_METERS := 0.08
 const CROSSING_STRIDE := 3
+# Neighboring joints are never further apart than this share of a link.
+const SKIP_LINK_SHARE := 1.3
+const POSE_KEYS := 100000.0
+const MAX_PLANNED_POSES := 48
 const CROSSING_NEIGHBORS := 8
 const LIFT_PER_LINK_METERS := 0.07
 const LIFT_BLUR_LINKS := 5
@@ -40,11 +44,13 @@ const WARNING_STEPS := 30
 var _body := PackedVector3Array()
 var _last_tip := Vector3.ZERO
 var _rest := PackedVector3Array()
+var _rest_links := PackedVector4Array()
 var _radii := PackedFloat32Array()
 var _ground_y := 0.0
 var _swing := {}
 var _checked := {}
 var _drawn_until := 0.5
+var _planned_poses: Dictionary[int, PackedVector3Array] = {}
 var _checked_target := Vector3.INF
 
 
@@ -67,10 +73,22 @@ func can_reach(target: Vector3) -> bool:
 
 func plan(rest: PackedVector3Array, target: Vector3) -> void:
 	_rest = rest
+	_rest_links = _measure(rest)
+	_planned_poses.clear()
 	# The attack is usually chosen by the same check in the same frame.
 	_swing = _checked if target == _checked_target else _find_swing(rest, _radii, target)
 	_swing["lift"] = _plan_lift(rest, _radii, _swing)
 	_drawn_until = 0.5
+
+
+func _planned_pose(progress: float) -> PackedVector3Array:
+	## The damage check, the streak and the warning ask for the same moments of the swing.
+	var key := roundi(progress * POSE_KEYS)
+	if not _planned_poses.has(key):
+		if _planned_poses.size() >= MAX_PLANNED_POSES:
+			_planned_poses.clear()
+		_planned_poses[key] = pose(_rest, progress)
+	return _planned_poses[key]
 
 
 func pose(rest: PackedVector3Array, progress: float) -> PackedVector3Array:
@@ -78,7 +96,8 @@ func pose(rest: PackedVector3Array, progress: float) -> PackedVector3Array:
 	if _swing.is_empty():
 		return rest
 	var anchor := int(_swing["anchor"])
-	var turned := _turn_tail(rest, anchor, float(_swing["swing"]), progress)
+	var links := _rest_links if rest == _rest else _measure(rest)
+	var turned := _turn_tail(rest, links, anchor, float(_swing["swing"]), progress)
 	var steps: Array[PackedFloat32Array] = _swing["lift"]
 	if steps.is_empty():
 		return turned
@@ -98,7 +117,7 @@ func swing_steps(progress: float, count: int) -> Array[PackedVector3Array]:
 	var from := int(_swing["anchor"]) + FIRST_STRIKING_LINK
 	for step: int in range(1, count + 1):
 		var between := lerpf(_drawn_until, progress, float(step) / float(count))
-		steps.append(pose(_rest, between).slice(from) if step < count else _body.slice(from))
+		steps.append(_planned_pose(between).slice(from) if step < count else _body.slice(from))
 	_drawn_until = progress
 	return steps
 
@@ -119,7 +138,7 @@ func contact(target: Vector3, from_progress: float, to_progress: float) -> Dicti
 	for step: int in range(1, CONTACT_SUBSTEPS + 1):
 		var weight := float(step) / float(CONTACT_SUBSTEPS)
 		var nearest := _nearest_contact(
-			pose(_rest, lerpf(from_progress, to_progress, weight)), _radii,
+			_planned_pose(lerpf(from_progress, to_progress, weight)), _radii,
 			int(_swing["anchor"]), target, _ground_y + OVERHEAD_METERS
 		)
 		if float(nearest["gap"]) <= 0.0:
@@ -162,6 +181,7 @@ static func _find_swing(
 	var best := {"anchor": ANCHORS[0], "swing": MIN_SWING_RADIANS, "reaches": false}
 	var best_gap := INF
 	var free_from := _first_free_joint(rest, radii)
+	var links := _measure(rest)
 	for anchor: int in ANCHORS:
 		# The first links behind the anchor hardly move, so they may still lie under the body.
 		if anchor + FIRST_STRIKING_LINK < free_from:
@@ -176,24 +196,26 @@ static func _find_swing(
 		var swing := MIN_SWING_RADIANS
 		while swing <= MAX_SWING_RADIANS:
 			for turn: float in [swing, -swing]:
-				var pose := _turn_tail(rest, anchor, turn, 1.0)
+				var pose := _turn_tail(rest, links, anchor, turn, 1.0)
 				var gap := _nearest_contact(pose, radii, anchor, target, INF)["gap"] as float
 				if gap < best_gap:
 					best_gap = gap
 					best = {"anchor": anchor, "swing": turn, "reaches": gap <= 0.0}
 				if gap <= 0.0 and _strikes_at_body_height(pose, radii, anchor, target):
 					var full_swing := turn + signf(turn) * FOLLOW_THROUGH_RADIANS
-					if _stays_inside(rest, anchor, full_swing):
+					if _stays_inside(rest, links, anchor, full_swing):
 						return {"anchor": anchor, "swing": full_swing, "reaches": true}
 			swing += SWING_STEP_RADIANS
 	best["reaches"] = false
 	return best
 
 
-static func _stays_inside(rest: PackedVector3Array, anchor: int, swing: float) -> bool:
+static func _stays_inside(
+	rest: PackedVector3Array, links: PackedVector4Array, anchor: int, swing: float
+) -> bool:
 	## Both ends of the swing. A tail that leaves the arena takes long to slide back in.
 	for progress: float in [0.5, 1.0]:
-		for point: Vector3 in _turn_tail(rest, anchor, swing, progress).slice(anchor):
+		for point: Vector3 in _turn_tail(rest, links, anchor, swing, progress).slice(anchor):
 			var outside := LOCOMOTION.planar_distance(point, LOCOMOTION.clamp_to_arena(point))
 			if outside > MAX_OUTSIDE_ARENA_METERS:
 				return false
@@ -211,8 +233,22 @@ static func _first_free_joint(rest: PackedVector3Array, radii: PackedFloat32Arra
 	return 0
 
 
+static func _measure(rest: PackedVector3Array) -> PackedVector4Array:
+	## Heading, level length, rise and bend of the link in front of every joint. One swing is
+	## drawn many times from the same resting tail.
+	var links := PackedVector4Array()
+	links.resize(rest.size())
+	for i: int in range(ANCHORS[-1], rest.size() - 1):
+		var link := rest[i + 1] - rest[i]
+		links[i] = Vector4(
+			POSES.yaw(link), Vector2(link.x, link.z).length(), link.y,
+			POSES.yaw_step(rest, i + 1, i, i - 1)
+		)
+	return links
+
+
 static func _turn_tail(
-	rest: PackedVector3Array, anchor: int, swing: float, progress: float
+	rest: PackedVector3Array, links: PackedVector4Array, anchor: int, swing: float, progress: float
 ) -> PackedVector3Array:
 	var pose := rest.duplicate()
 	var last := rest.size() - 1
@@ -227,10 +263,9 @@ static func _turn_tail(
 		var turn := windup * charge
 		if progress > 0.5:
 			turn = lerpf(windup, swing, smoothstep(0.0, 1.0, pow(maxf(arrival, 0.0), SNAP_EXPONENT)))
-		var link := rest[i + 1] - rest[i]
-		var rest_step := POSES.yaw_step(rest, i + 1, i, i - 1)
-		yaw = POSES.limited_yaw(yaw, POSES.yaw(link) + turn * share, rest_step)
-		pose[i + 1] = pose[i] + POSES.with_yaw(link, yaw)
+		var link := links[i]
+		yaw = POSES.limited_yaw(yaw, link.x + turn * share, link.w)
+		pose[i + 1] = pose[i] + Vector3(sin(yaw) * link.y, link.z, cos(yaw) * link.y)
 	return pose
 
 
@@ -239,12 +274,13 @@ static func _plan_lift(
 ) -> Array[PackedFloat32Array]:
 	## Raises the tail before it meets the body and lowers it after, instead of on contact.
 	var anchor := int(plan["anchor"])
+	var links := _measure(rest)
 	var steps: Array[PackedFloat32Array] = []
 	var crosses := false
 	for step: int in range(LIFT_STEPS + 1):
 		var progress := float(step) / float(LIFT_STEPS)
 		var lift := _crossing_lift(
-			_turn_tail(rest, anchor, float(plan["swing"]), progress), radii, anchor
+			_turn_tail(rest, links, anchor, float(plan["swing"]), progress), radii, anchor
 		)
 		crosses = crosses or not lift.is_empty()
 		if lift.is_empty():
@@ -276,17 +312,27 @@ static func _crossing_lift(
 	var lift := PackedFloat32Array()
 	lift.resize(count)
 	var crosses := false
+	var widest := 0.0
+	for radius: float in radii:
+		widest = maxf(widest, radius)
+	var skip_meters := pose[0].distance_to(pose[1]) * float(CROSSING_STRIDE) * SKIP_LINK_SHARE
 	for i: int in range(anchor + 1, count):
-		for j: int in range(0, anchor - CROSSING_NEIGHBORS, CROSSING_STRIDE):
+		var point := pose[i]
+		var j := 0
+		while j < anchor - CROSSING_NEIGHBORS:
 			var clearance := radii[i] + radii[j] + CROSSING_GAP_METERS
-			var dx := pose[i].x - pose[j].x
-			var dz := pose[i].z - pose[j].z
+			var dx := point.x - pose[j].x
+			var dz := point.z - pose[j].z
 			var horizontal := dx * dx + dz * dz
 			if horizontal >= clearance * clearance:
+				# The body cannot come back sooner than its length allows.
+				var free := sqrt(horizontal) - (radii[i] + widest + CROSSING_GAP_METERS)
+				j += CROSSING_STRIDE * maxi(1, int(free / skip_meters))
 				continue
-			var needed := pose[j].y - pose[i].y + sqrt(clearance * clearance - horizontal)
+			var needed := pose[j].y - point.y + sqrt(clearance * clearance - horizontal)
 			lift[i] = maxf(lift[i], needed)
 			crosses = crosses or needed > 0.0
+			j += CROSSING_STRIDE
 	if not crosses:
 		return PackedFloat32Array()
 	for i: int in range(anchor + 1, count):

@@ -14,6 +14,10 @@ const WAIST_RADIUS_RATIO := 0.48
 const HEM_RADIUS_RATIO := 0.52
 const NO_HEM := -100.0
 
+# The triangles of a tube only depend on how many rings it has, so they are built once per size.
+static var _tube_indices: Dictionary[int, PackedInt32Array] = {}
+static var _side_directions := PackedVector2Array()
+
 
 static func create_material() -> ShaderMaterial:
 	var material := ShaderMaterial.new()
@@ -54,12 +58,18 @@ static func update(
 		distances[i] = distances[i + 1] - line[i].distance_to(line[i + 1])
 	if is_instance_valid(material):
 		material.set_shader_parameter(&"hem_distance", distances[0] if first > 0 else NO_HEM)
-	var vertices := PackedVector3Array()
-	var normals := PackedVector3Array()
-	var uvs := PackedVector2Array()
-	var progress_uvs := PackedVector2Array()
-	var indices := PackedInt32Array()
 	var ring_size := RADIAL_SEGMENTS + 1
+	var vertices := PackedVector3Array()
+	vertices.resize(line.size() * ring_size)
+	var normals := PackedVector3Array()
+	normals.resize(vertices.size())
+	var uvs := PackedVector2Array()
+	uvs.resize(vertices.size())
+	var progress_uvs := PackedVector2Array()
+	progress_uvs.resize(vertices.size())
+	var sides := _sides()
+	var vertex := 0
+	var cut := false
 	for i: int in range(line.size()):
 		var joint := maxi(i - first, 0)
 		var waist_blend := 1.0 - smoothstep(0.0, WAIST_BLEND_METERS, maxf(0.0, distances[i]))
@@ -69,25 +79,22 @@ static func update(
 		var normal := frames[i * 2]
 		var binormal := frames[i * 2 + 1]
 		var progress := float(joint) / float(points.size() - 1)
+		var center := line[i]
+		var radius := radii[joint] * ratio
+		var back := backs[i]
+		var distance := distances[i]
+		cut = cut or center.y > visible_ceiling
 		for side: int in range(ring_size):
-			var angle := TAU * float(side) / float(RADIAL_SEGMENTS)
-			var radial := normal * cos(angle) + binormal * sin(angle)
-			vertices.append(line[i] + radial * radii[joint] * ratio)
-			normals.append(radial)
-			uvs.append(Vector2(float(side) / float(RADIAL_SEGMENTS), distances[i]))
-			progress_uvs.append(Vector2(progress, radial.dot(backs[i])))
-		if i == 0 or line[i].y > visible_ceiling or line[i - 1].y > visible_ceiling:
-			continue
-		for side: int in range(RADIAL_SEGMENTS):
-			var a := (i - 1) * ring_size + side
-			var b := i * ring_size + side
-			for index: int in [a, b, a + 1, a + 1, b, b + 1]:
-				indices.append(index)
-	if first > 0 and line[0].y <= visible_ceiling:
-		# Closes the tube inside the tunic, so nobody looks into a hollow snake.
-		for side: int in range(1, RADIAL_SEGMENTS - 1):
-			for index: int in [0, side, side + 1]:
-				indices.append(index)
+			var direction := sides[side]
+			var radial := normal * direction.x + binormal * direction.y
+			vertices[vertex] = center + radial * radius
+			normals[vertex] = radial
+			uvs[vertex] = Vector2(float(side) / float(RADIAL_SEGMENTS), distance)
+			progress_uvs[vertex] = Vector2(progress, radial.dot(back))
+			vertex += 1
+	var indices := (
+		_build_indices(line, first > 0, visible_ceiling) if cut else _whole_tube(line, first > 0)
+	)
 	if indices.is_empty():
 		return
 	var arrays := []
@@ -98,6 +105,39 @@ static func update(
 	arrays[Mesh.ARRAY_TEX_UV2] = progress_uvs
 	arrays[Mesh.ARRAY_INDEX] = indices
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+
+
+static func _sides() -> PackedVector2Array:
+	if _side_directions.is_empty():
+		for side: int in range(RADIAL_SEGMENTS + 1):
+			_side_directions.append(Vector2.from_angle(TAU * float(side) / float(RADIAL_SEGMENTS)))
+	return _side_directions
+
+
+static func _whole_tube(line: PackedVector3Array, closed: bool) -> PackedInt32Array:
+	var key := line.size() * (1 if closed else -1)
+	if not _tube_indices.has(key):
+		_tube_indices[key] = _build_indices(line, closed, INF)
+	return _tube_indices[key]
+
+
+static func _build_indices(
+	line: PackedVector3Array, closed: bool, visible_ceiling: float
+) -> PackedInt32Array:
+	var indices := PackedInt32Array()
+	var ring_size := RADIAL_SEGMENTS + 1
+	for i: int in range(1, line.size()):
+		if line[i].y > visible_ceiling or line[i - 1].y > visible_ceiling:
+			continue
+		for side: int in range(RADIAL_SEGMENTS):
+			var a := (i - 1) * ring_size + side
+			var b := i * ring_size + side
+			indices.append_array([a, b, a + 1, a + 1, b, b + 1])
+	if closed and line[0].y <= visible_ceiling:
+		# Closes the tube inside the tunic, so nobody looks into a hollow snake.
+		for side: int in range(1, RADIAL_SEGMENTS - 1):
+			indices.append_array([0, side, side + 1])
+	return indices
 
 
 static func _frames(line: PackedVector3Array, first: int) -> PackedVector3Array:
