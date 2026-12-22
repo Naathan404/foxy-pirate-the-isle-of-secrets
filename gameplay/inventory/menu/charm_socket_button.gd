@@ -11,6 +11,9 @@ const KEY_HEIGHT_PIXELS := 28
 @export_range(1.0, 1.2, 0.01) var target_scale: float = 1.06
 @export_range(0.05, 0.3, 0.01, "suffix:s") var feedback_seconds: float = 0.12
 @export_range(1.0, 1.2, 0.01) var hover_scale: float = 1.05
+## While a charm is being dragged: sockets that take it glow, the others fade.
+@export var drop_target_tint := Color(1.3, 1.25, 0.95)
+@export var drop_blocked_tint := Color(1.0, 1.0, 1.0, 0.45)
 
 var _tween: Tween
 
@@ -57,6 +60,13 @@ func present(
 	_tween = create_tween()
 	_tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_tween.tween_property(_visual, "scale", target, feedback_seconds)
+
+
+func set_drop_target(accepts: bool, dragging: bool) -> void:
+	if not dragging:
+		_visual.modulate = Color.WHITE
+	else:
+		_visual.modulate = drop_target_tint if accepts else drop_blocked_tint
 
 
 ## Celebrates a successful equip/unequip on this socket.

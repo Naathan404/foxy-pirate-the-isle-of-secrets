@@ -20,6 +20,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Charms/Charm_Chance_Icon.png" id="18_chance"]
 [ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Charms/Charm_Lock_Icon.png" id="19_lock"]
 [ext_resource type="Material" path="res://gameplay/inventory/menu/icon_glow_material.tres" id="glow_mat"]
+[ext_resource type="Script" path="res://gameplay/inventory/menu/charm_drag.gd" id="20_drag"]
 
 [sub_resource type="AtlasTexture" id="line_left"]
 atlas = ExtResource("5_lines")
@@ -38,6 +39,10 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_script")
+
+[node name="CharmDrag" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("20_drag")
 
 [node name="Compass" type="TextureRect" parent="."]
 layout_mode = 0
@@ -215,6 +220,7 @@ text = "0/0"
 vertical_alignment = 1
 
 [node name="GridScroll" type="ScrollContainer" parent="."]
+unique_name_in_owner = true
 layout_mode = 0
 offset_left = 396.0
 offset_top = 162.0
@@ -581,10 +587,11 @@ text_overrun_behavior = 3
 [node name="ActionButton" type="Button" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 962.0
+offset_left = 929.0
 offset_top = 568.0
-offset_right = 1146.0
+offset_right = 1179.0
 offset_bottom = 613.0
 mouse_default_cursor_shape = 2
 theme_type_variation = &"ActionButton"
 text = "Equip"
+clip_text = true

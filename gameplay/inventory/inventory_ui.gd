@@ -113,7 +113,7 @@ func _input(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _is_open:
-		_items_tab.cancel_drag()
+		_cancel_drags()
 	elif what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		if _is_open:
 			refresh.call_deferred()
@@ -193,7 +193,7 @@ func close_inventory(immediate: bool = false) -> void:
 		return
 	if _is_closing and not immediate:
 		return
-	_items_tab.cancel_drag()
+	_cancel_drags()
 	_kill_transition()
 	if immediate:
 		_finish_close()
@@ -246,6 +246,11 @@ func get_charms_tab() -> InventoryCharmsTab:
 
 func get_voyage_tab() -> InventoryVoyageLogTab:
 	return _voyage_tab
+
+
+func _cancel_drags() -> void:
+	_items_tab.cancel_drag()
+	_charms_tab.cancel_drag()
 
 
 func _show_on_map(scene_path: String) -> void:
