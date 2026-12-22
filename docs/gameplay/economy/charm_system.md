@@ -155,6 +155,27 @@ Equip chỉ thành công khi:
 - cùng một Charm chưa được equip ở socket khác;
 - effect có thể khởi tạo hợp lệ cho Player.
 
+Các điều kiện trên thuộc `equip_charm()`. `assign_charm(charm_id, socket_id)` làm trọn một lần
+đổi bùa với cùng điều kiện về safe location, socket đã mở và quyền sở hữu:
+
+- ô đã có Charm khác: Charm cũ được tháo ra;
+- Charm đang ở ô khác: chuyển sang ô mới, hoặc đổi chỗ nếu ô mới đã có Charm;
+- không gắn được Charm mới: trả lại loadout như trước và phát `loadout_change_rejected`.
+
+Chuyển ô hoặc đổi chỗ tạo lại `CharmRuntime`, nên hồi chiêu và bộ đếm của Charm bắt đầu lại
+giống như tháo ra rồi gắn vào.
+
+Tab Charms có bốn cách thao tác, đều gọi API trên hoặc `unequip_charm()`:
+
+| Thao tác | Kết quả |
+| --- | --- |
+| Nút dưới bảng chi tiết | Gắn, thay, chuyển ô, đổi chỗ hoặc tháo; tên nút ghi rõ việc sẽ làm. |
+| Nhấp đúp | Vào bùa trong danh sách: như bấm nút. Vào ô đang có bùa: tháo. |
+| Kéo thả (`InventoryCharmDrag`) | Thả vào ô để gắn; kéo từ ô ra danh sách để tháo. |
+| Phím của ô (`charm_slot_*`) | Gắn bùa đang trỏ chuột hoặc đang focus vào đúng ô đó. |
+
+Khi người chơi chưa tự chọn ô, tab nhắm ô đang giữ bùa được chọn, rồi tới ô trống.
+
 Unequip cũng chỉ được phép tại safe location. Khi unequip, effect phải gỡ modifier,
 callback, active execution và runtime state thuộc Charm đó. Gỡ một Charm không được làm mất
 modifier hoặc effect của Charm khác.

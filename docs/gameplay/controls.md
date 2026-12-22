@@ -122,9 +122,12 @@ Không suy ra rằng X có thể dùng cho mọi menu: X được gán cho hành
 
 ### Charms — trang bị charm
 
-- Chọn charm trong danh sách.
-- Nhấn ô **Q / E / Space** trên giao diện để chọn ô đích.
-- Nhấn **Equip** hoặc **Unequip** để gắn/gỡ theo điều kiện của game.
+- **Kéo thả bằng chuột trái** charm vào ô để gắn. Ô đã có charm thì charm cũ được thay ra;
+  kéo từ ô này sang ô khác để chuyển hoặc đổi chỗ; kéo ra danh sách để gỡ.
+- Trỏ chuột vào charm rồi nhấn **Q / E / Space** để gắn vào đúng ô đó.
+- **Nhấp đúp** vào charm trong danh sách để gắn, vào ô để gỡ.
+- Hoặc chọn charm rồi nhấn nút dưới bảng chi tiết; tên nút ghi rõ sẽ gắn, thay, chuyển,
+  đổi chỗ hay gỡ. Nhấn một ô trước nếu muốn tự chọn ô đích.
 
 ### Journey / Voyage Log
 
