@@ -3,6 +3,10 @@
 [ext_resource type="PackedScene" uid="uid://curtu5halj12o" path="res://world/biomes/misty_swamp/map/room_05.tscn" id="1_room"]
 [ext_resource type="PackedScene" uid="uid://bw3d3kbijk4sj" path="res://world/biomes/coral_valley/objects/campfire.tscn" id="2_campfire"]
 [ext_resource type="Script" uid="uid://bobhtskiut8pa" path="res://world/tests/seraphina_boss_test_respawn.gd" id="3_respawn"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_column_short.tscn" id="4_column"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_column_fallen.tscn" id="5_fallen_column"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_wall_low.tscn" id="6_low_wall"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_rubble.tscn" id="7_rubble"]
 
 [node name="SeraphinaBossTest" unique_id=660204285 instance=ExtResource("1_room")]
 editor_description = "Test scene for Seraphina: losing respawns Foxy at the north entrance of this room."
@@ -13,6 +17,47 @@ transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.5, 0.3, -18.2)
 [node name="TestRespawnAnchor" type="Node" parent="." index="16" unique_id=363477491 node_paths=PackedStringArray("rest_point")]
 script = ExtResource("3_respawn")
 rest_point = NodePath("../TestCampfire/RestPoint")
+
+[node name="MistyRoomLook" parent="." index="25"]
+ambient_color = Color(0.62, 0.7, 0.76, 1)
+ambient_energy = 0.78
+light_energy = 0.82
+grade_exposure = 1.0
+grade_saturation = 0.84
+grade_tint = Color(0.93, 0.98, 0.98, 1)
+grade_vignette = 0.36
+
+[node name="TestRuins" type="Node3D" parent="." index="26" unique_id=1531962008]
+process_mode = 4
+editor_description = "Scenery only. Low ruins frame the clearing without obstructing combat or the respawn route."
+
+[node name="EntranceColumn" parent="TestRuins" index="0" unique_id=1157340429 instance=ExtResource("4_column")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.9, 0.294, -15.4)
+water_contact = 1
+
+[node name="EntranceRubble" parent="TestRuins" index="1" unique_id=420484001 instance=ExtResource("7_rubble")]
+transform = Transform3D(1.08, 0, 0, 0, 1.08, 0, 0, 0, 1.08, -4.9, 0.294, -13.7)
+water_contact = 1
+
+[node name="EastFallenColumn" parent="TestRuins" index="2" unique_id=1777616038 instance=ExtResource("5_fallen_column")]
+transform = Transform3D(0.88, 0, 0, 0, 0.88, 0, 0, 0, 0.88, 7.5, 0.294, -13.9)
+water_contact = 1
+
+[node name="WestWall" parent="TestRuins" index="3" unique_id=1651731878 instance=ExtResource("6_low_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.8, 0.294, -5.4)
+water_contact = 1
+
+[node name="WestRubble" parent="TestRuins" index="4" unique_id=1417960525 instance=ExtResource("7_rubble")]
+transform = Transform3D(0.94, 0, 0, 0, 0.94, 0, 0, 0, 0.94, -15.5, 0.294, -2.9)
+water_contact = 1
+
+[node name="EastWall" parent="TestRuins" index="5" unique_id=962495040 instance=ExtResource("6_low_wall")]
+transform = Transform3D(0.93, 0, 0, 0, 0.93, 0, 0, 0, 0.93, 15.5, 0.294, -4.2)
+water_contact = 1
+
+[node name="SouthRubble" parent="TestRuins" index="6" unique_id=381294723 instance=ExtResource("7_rubble")]
+transform = Transform3D(1.14, 0, 0, 0, 1.14, 0, 0, 0, 1.14, 5.3, 0.294, 13.9)
+water_contact = 1
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]
