@@ -121,7 +121,8 @@ func _warm_venom_pool() -> void:
 func _warm_thorn_ring() -> void:
 	var ring := THORN_RING_SCRIPT.new() as SeraphinaThornRing
 	_world.add_child(ring)
-	ring.spawn_arc_wave(self, Vector3.ZERO, 1.0, 0.5, 0.0, 0.0)
+	ring.begin_progressive_ring(self, Vector3.ZERO, 1.0, 0.5, 2, [], true)
+	ring.erupt_near_angle(0.0, PackedVector3Array(), PI)
 
 
 func _warm_banner() -> void:

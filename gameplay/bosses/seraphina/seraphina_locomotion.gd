@@ -16,7 +16,6 @@ const FLANK_PREFERRED_DISTANCE_METERS := 6.8
 const FLANK_SPEED_MULTIPLIER := 1.35
 const LUNGE_WAVE_AMPLITUDE_METERS := 0.40
 const LUNGE_TURN_RATE_RADIANS := 6.2
-const HEAD_WAVE_AMPLITUDE_METERS := 1.3
 # The spiral is slightly longer than the body, so the whole tail follows it into the coil.
 const LEAP_COIL_OUTER_RADIUS_METERS := 5.3
 const LEAP_COIL_INNER_RADIUS_METERS := 2.1
@@ -26,7 +25,6 @@ const LEAP_COIL_PEAK_SPEED_RATIO := 1.75
 const LEAP_COIL_ENTRY_BLEND_SECONDS := 0.32
 const LEAP_COIL_ENTRY_SPEED_GAIN := 0.12
 const LEAP_COIL_EXIT_SLOPE := 0.28
-const ENCIRCLE_WEAVE_RADIANS_PER_SECOND := 1.8
 const EVADE_WEAVE_RADIANS_PER_SECOND := 1.8
 # The spine folds no tighter than about 2 m. A sharper head turn would throw the body sideways.
 const BODY_TURN_RADIUS_METERS := 2.6
@@ -48,14 +46,9 @@ const PATROL_RADIAL_CORRECTION := 0.55
 const PATROL_TURN_RADIUS_METERS := 2.8
 const PATROL_WEAVE_METERS := 1.45
 const PATROL_WEAVE_RADIANS_PER_SECOND := 1.65
-const ENCIRCLE_SPEED_MULTIPLIER := 2.4
 const PATROL_FOCUS_TARGET_RATIO := 0.3
 const PATROL_FOCUS_DRIFT_METERS := 2.5
 const PATROL_FOCUS_DRIFT_RADIANS_PER_SECOND := 0.12
-const EVADE_PLAYER_DISTANCE_METERS := 9.0
-const EVADE_PLAYER_WEIGHT := 1.6
-const EVADE_SPEED_MULTIPLIER := 1.2
-const ACTIVE_PATROL_SPEED_MULTIPLIER := 1.3
 const RHYTHM_MIN_FREQ := 1.1
 const RHYTHM_MAX_FREQ := 2.2
 const RHYTHM_MIN_AMP := 0.16
@@ -207,46 +200,6 @@ static func compute_perimeter_patrol_velocity(
 	goal_dir = tangent if goal_dir.is_zero_approx() else goal_dir.normalized()
 
 	return goal_dir * speed
-
-
-static func compute_evasive_patrol_velocity(
-	boss_pos: Vector3, target_pos: Vector3, phase_index: int, clock_seconds: float,
-	orbit_sign: float, focus: Vector3
-) -> Vector3:
-	var patrol := compute_perimeter_patrol_velocity(
-		boss_pos, phase_index, clock_seconds, orbit_sign, focus
-	) * ACTIVE_PATROL_SPEED_MULTIPLIER
-	var away := Vector3(boss_pos.x - target_pos.x, 0.0, boss_pos.z - target_pos.z)
-	var distance := away.length()
-	if distance < 0.01 or distance >= EVADE_PLAYER_DISTANCE_METERS:
-		return patrol
-	var pressure := 1.0 - smoothstep(0.0, EVADE_PLAYER_DISTANCE_METERS, distance)
-	var direction := patrol.normalized() + away.normalized() * (pressure * EVADE_PLAYER_WEIGHT)
-	direction += _boundary_steer(boss_pos) * pressure
-	if direction.is_zero_approx():
-		return patrol
-	return direction.normalized() * patrol.length() * lerpf(1.0, EVADE_SPEED_MULTIPLIER, pressure)
-
-
-static func compute_encircle_patrol_velocity(
-	boss_pos: Vector3,
-	center_pos: Vector3,
-	radius_meters: float,
-	phase_index: int,
-	orbit_sign: float,
-	clock_seconds: float = 0.0,
-) -> Vector3:
-	var offset := Vector3(boss_pos.x - center_pos.x, 0.0, boss_pos.z - center_pos.z)
-	var dist := offset.length()
-	var outward := offset / dist if dist > 0.05 else Vector3.BACK
-	var sign_dir := 1.0 if orbit_sign >= 0.0 else -1.0
-	var tangent := Vector3(-outward.z, 0.0, outward.x) * sign_dir
-	var radial_fix := clampf((radius_meters - dist) * 0.65, -1.0, 1.0)
-	var weave := outward * (sin(clock_seconds * ENCIRCLE_WEAVE_RADIANS_PER_SECOND) * 0.42)
-	var move_dir := tangent + outward * radial_fix + weave + _boundary_steer(boss_pos) * 0.5
-	move_dir.y = 0.0
-	move_dir = tangent if move_dir.is_zero_approx() else move_dir.normalized()
-	return move_dir * (get_slither_speed(phase_index) * ENCIRCLE_SPEED_MULTIPLIER)
 
 
 static func apply_serpent_weave(
@@ -617,19 +570,6 @@ static func compute_fan_directions(
 		var ang := base_ang + frac * span_rad
 		dirs.append(Vector3(sin(ang), 0.0, cos(ang)))
 	return dirs
-
-
-static func load_texture_safe(res_path: String) -> Texture2D:
-	if ResourceLoader.exists(res_path) and FileAccess.file_exists(res_path + ".import"):
-		var res := ResourceLoader.load(res_path) as Texture2D
-		if res != null:
-			return res
-	var abs_path := ProjectSettings.globalize_path(res_path)
-	if FileAccess.file_exists(abs_path):
-		var img := Image.load_from_file(abs_path)
-		if img != null and not img.is_empty():
-			return ImageTexture.create_from_image(img)
-	return null
 
 
 static func _boundary_steer(pos: Vector3) -> Vector3:

@@ -111,10 +111,6 @@ func wear_skin(
 	_husk.wear(points, radii, phase_index)
 
 
-func is_mist_active() -> bool:
-	return _mist_active and not _closing
-
-
 func receive_damage(damage: DamageContext) -> float:
 	if _closing or _mist_active or damage == null or damage.amount_hp <= 0.0:
 		return 0.0

@@ -331,20 +331,6 @@ func trigger_skill_for_test(skill_kind: int) -> void:
 	_start_skill(skill_kind)
 
 
-func get_combat_counts() -> Dictionary:
-	return {
-		"rings": _active_rings.size(),
-		"pools": _active_pools.size(),
-		"projectiles": _active_projectiles.size(),
-		"waves": _active_waves.size(),
-		"decoys": _active_decoys.size(),
-		"skins": _active_skins.size(),
-		"vines": _active_vines.size(),
-		"desperate_embrace": _desperate_triggered,
-		"stagger_mult": _stagger_vulnerability_mult,
-	}
-
-
 func _tick_timers(delta: float) -> void:
 	_shed_invuln_left = maxf(0.0, _shed_invuln_left - delta)
 	_signature_gap_left = maxf(0.0, _signature_gap_left - delta)

@@ -38,8 +38,6 @@ const POISON_COLOR := Color(0.60, 0.32, 1.0, 1.0)
 const CRIMSON_COLOR := Color(1.0, 0.22, 0.30, 1.0)
 const HITBOX_ACTIVE_SECONDS := 0.45
 const RETRACT_SECONDS := 0.25
-const ARC_GROUP_COUNT := 3
-const ARC_SEGMENTS_PER_GROUP := 2
 const MUD_ESCAPE_BUFFER_METERS := 1.4
 
 var _source: Node
@@ -47,8 +45,6 @@ var _remaining_seconds: float = 4.5
 var _retracting: bool = false
 var _retract_left: float = 0.0
 var _segments: Array[BreakableRootSegment] = []
-var _gap_angles := PackedFloat32Array()
-var _gap_width_meters: float = 0.0
 var _is_crimson: bool = false
 var _pending_angles: Array[float] = []
 var _due_angles: Dictionary[float, bool] = {}
@@ -252,7 +248,7 @@ static func compute_ring_layout(
 
 	for rot_idx in range(TOTAL_RING_SLOTS):
 		var rot := float(rot_idx) * step
-		var layout := _build_slot_layout(center_pos, radius_meters, safe_gaps, rot)
+		var layout := _build_slot_layout(center_pos, safe_gaps, rot)
 		var gap_angles: PackedFloat32Array = layout["gap_angles"]
 		var dry_score := 0.0
 		for ang: float in gap_angles:
@@ -266,12 +262,11 @@ static func compute_ring_layout(
 			best_score = dry_score
 			best_rotation = rot
 
-	return _build_slot_layout(center_pos, radius_meters, safe_gaps, best_rotation)
+	return _build_slot_layout(center_pos, safe_gaps, best_rotation)
 
 
 static func _build_slot_layout(
 	center_pos: Vector3,
-	radius_meters: float,
 	gap_count: int,
 	rotation_offset: float,
 ) -> Dictionary:
@@ -295,13 +290,9 @@ static func _build_slot_layout(
 		if not is_gap_slot.has(slot_idx):
 			segment_angles.append(rotation_offset + float(slot_idx) * step)
 
-	# Gap spans GAP_SLOT_SPAN + 1 inter-slot angles between neighboring segment centers.
-	var angular_gap := float(GAP_SLOT_SPAN + 1) * step
-	var gap_width_meters := 2.0 * radius_meters * sin(angular_gap * 0.5)
 	return {
 		"segment_angles": segment_angles,
 		"gap_angles": gap_angles,
-		"gap_width_meters": gap_width_meters,
 		"center": center_pos,
 	}
 
@@ -320,37 +311,6 @@ static func _min_distance_to_mud(world_pos: Vector3, mud_zones: Array[MudZone]) 
 		)
 		min_clearance = minf(min_clearance, flat_dist - mud_radius)
 	return min_clearance if min_clearance < INF else 10.0
-
-
-static func spawn_ring_in(
-	parent: Node,
-	source: Node,
-	center_pos: Vector3,
-	radius_meters: float,
-	duration_seconds: float,
-	gap_count: int,
-	damage_hp: float,
-	mud_zones: Array[MudZone],
-	is_crimson: bool,
-	active_rings: Array[SeraphinaThornRing],
-) -> SeraphinaThornRing:
-	if not is_instance_valid(parent):
-		return null
-	var ring := new()
-	parent.add_child(ring)
-	ring.ring_cleared.connect(func(r: SeraphinaThornRing) -> void: active_rings.erase(r))
-	ring.spawn_ring(
-		source,
-		center_pos,
-		radius_meters,
-		duration_seconds,
-		gap_count,
-		damage_hp,
-		mud_zones,
-		is_crimson
-	)
-	active_rings.append(ring)
-	return ring
 
 
 static func spawn_progressive_in(
@@ -394,8 +354,6 @@ func begin_progressive_ring(
 	_is_crimson = is_crimson
 	var layout := compute_ring_layout(center_pos, radius_meters, gap_count, mud_zones)
 	var seg_angles: PackedFloat32Array = layout["segment_angles"]
-	_gap_angles = layout["gap_angles"]
-	_gap_width_meters = float(layout["gap_width_meters"])
 	_pending_angles.clear()
 	_due_angles.clear()
 	for ang: float in seg_angles:
@@ -434,84 +392,6 @@ func _is_clear(angle: float, body: PackedVector3Array) -> bool:
 		if SeraphinaLocomotion.planar_distance(joint, spot) < BODY_CLEARANCE_METERS:
 			return false
 	return true
-
-
-static func spawn_arc_in(
-	parent: Node,
-	source: Node,
-	center_pos: Vector3,
-	radius_meters: float,
-	duration_seconds: float,
-	phase_offset_rad: float,
-	damage_hp: float,
-	active_rings: Array[SeraphinaThornRing],
-) -> SeraphinaThornRing:
-	if not is_instance_valid(parent):
-		return null
-	var ring := new()
-	parent.add_child(ring)
-	ring.ring_cleared.connect(func(r: SeraphinaThornRing) -> void: active_rings.erase(r))
-	ring.spawn_arc_wave(
-		source, center_pos, radius_meters, duration_seconds, phase_offset_rad, damage_hp
-	)
-	active_rings.append(ring)
-	return ring
-
-
-func spawn_ring(
-	source: Node,
-	center_pos: Vector3,
-	radius_meters: float,
-	duration_seconds: float,
-	gap_count: int,
-	damage_hp: float,
-	mud_zones: Array[MudZone],
-	is_crimson: bool = false,
-) -> PackedFloat32Array:
-	_clear_segments_immediate()
-	_source = source
-	_remaining_seconds = maxf(0.5, duration_seconds)
-	_retracting = false
-	_is_crimson = is_crimson
-
-	var layout := compute_ring_layout(center_pos, radius_meters, gap_count, mud_zones)
-	var seg_angles: PackedFloat32Array = layout["segment_angles"]
-	_gap_angles = layout["gap_angles"]
-	_gap_width_meters = float(layout["gap_width_meters"])
-
-	for ang: float in seg_angles:
-		_spawn_segment(center_pos, radius_meters, ang, damage_hp)
-	return seg_angles
-
-
-func spawn_arc_wave(
-	source: Node,
-	center_pos: Vector3,
-	radius_meters: float,
-	duration_seconds: float,
-	phase_offset_rad: float,
-	damage_hp: float,
-) -> PackedFloat32Array:
-	_clear_segments_immediate()
-	_source = source
-	_remaining_seconds = maxf(0.5, duration_seconds)
-	_retracting = false
-	_is_crimson = true
-
-	var step := TAU / float(ARC_GROUP_COUNT)
-	var inner_step := TAU / float(TOTAL_RING_SLOTS)
-	var seg_angles := PackedFloat32Array()
-	_gap_angles = PackedFloat32Array()
-	_gap_width_meters = 2.0 * radius_meters * sin(inner_step)
-
-	for group_idx in range(ARC_GROUP_COUNT):
-		var base_ang := phase_offset_rad + float(group_idx) * step
-		for seg_i in range(ARC_SEGMENTS_PER_GROUP):
-			var ang := base_ang + float(seg_i) * inner_step
-			seg_angles.append(ang)
-			_spawn_segment(center_pos, radius_meters, ang, damage_hp)
-		_gap_angles.append(base_ang + inner_step * 2.5)
-	return seg_angles
 
 
 func _physics_process(delta: float) -> void:
@@ -557,29 +437,6 @@ func get_active_segment_count() -> int:
 		if not seg.broken:
 			count += 1
 	return count
-
-
-func get_gap_angles() -> PackedFloat32Array:
-	return _gap_angles
-
-
-func get_gap_width_meters() -> float:
-	return _gap_width_meters
-
-
-func hit_segment_for_test(index: int) -> bool:
-	_prune_freed_segments()
-	var live_idx := 0
-	for seg: BreakableRootSegment in _segments:
-		if seg.broken:
-			continue
-		if live_idx == index:
-			var dmg := DamageContext.new()
-			dmg.source_team = CombatTeams.PLAYER
-			dmg.amount_hp = 1.0
-			return seg.receive_damage(dmg) > 0.0
-		live_idx += 1
-	return false
 
 
 func _spawn_segment(center: Vector3, radius: float, angle: float, damage_hp: float) -> void:
