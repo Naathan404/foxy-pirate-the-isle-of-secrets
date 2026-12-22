@@ -782,5 +782,10 @@ messages = {
 [&"", &"PICO_CHARM_GUIDE_018"]: [&"Hold on! Try hooking the glowing post first!"],
 [&"", &"PICO_CHARM_GUIDE_017"]: [&"Not that one! Hook the glowing post on the beach!"],
 [&"", &"PICO_CHARM_GUIDE_016"]: [&"Walk to the post with the arrow and glowing ring on the beach."],
-[&"", &"PICO_CHARM_GUIDE_022"]: [&"Hook this post"]
+[&"", &"PICO_CHARM_GUIDE_022"]: [&"Hook this post"],
+[&"", &"Text/dialogue_bosses_seraphina_intro_01/text"]: [&"Stay back. You won't take this key from me."],
+[&"", &"Text/dialogue_bosses_seraphina_intro_02/text"]: [&"I need it to uncover this island's secrets. Why are you guarding it?"],
+[&"", &"Text/dialogue_bosses_seraphina_intro_03/text"]: [&"Someone is waiting for me. This key is all I have left to help them."],
+[&"", &"Text/dialogue_bosses_seraphina_intro_04/text"]: [&"Wait! Maybe we can find another way."],
+[&"", &"Text/dialogue_bosses_seraphina_intro_05/text"]: [&"No. I can't let you take it!"]
 }

@@ -3391,6 +3391,21 @@ messages = {
 [&"", &"SILAS\'S SECRET STASH"]: [&"KHO LẬU CỦA SILAS"],
 [&"", &"FORGE_REVEAL_CONTINUE"]: [&"Nhấn phím bất kỳ để tiếp tục"],
 [&"", &"FORGE_NEW_WEAPON"]: [&"Vũ khí mới!"],
-[&"", &"A storm is no reason to stop selling."]: [&"Bão thì bão, hàng vẫn phải bán."]
+[&"", &"A storm is no reason to stop selling."]: [&"Bão thì bão, hàng vẫn phải bán."],
+[&"", &"DEBUG_SERAPHINA_BONES"]: [&"Hiện xương đuôi"],
+[&"", &"DEBUG_SERAPHINA_COBRA_SLAM"]: [&"Đập người"],
+[&"", &"DEBUG_SERAPHINA_COIL_STOMP"]: [&"Cuộn dậm đất"],
+[&"", &"DEBUG_SERAPHINA_GAZE"]: [&"Ánh nhìn độc"],
+[&"", &"DEBUG_SERAPHINA_LEAP"]: [&"Bật nhảy"],
+[&"", &"DEBUG_SERAPHINA_LUNGE"]: [&"Lao cắt sân"],
+[&"", &"DEBUG_SERAPHINA_MIST_AMBUSH"]: [&"Phục kích sương"],
+[&"", &"DEBUG_SERAPHINA_RING"]: [&"Vòng gai"],
+[&"", &"DEBUG_SERAPHINA_SHED"]: [&"Lột xác"],
+[&"", &"DEBUG_SERAPHINA_SKILLS"]: [&"Seraphina: chiêu ở phase hiện tại"],
+[&"", &"DEBUG_SERAPHINA_TAIL_WHIP"]: [&"Quất đuôi"],
+[&"", &"DEBUG_SERAPHINA_VENOM"]: [&"Phun độc"],
+[&"", &"DEBUG_SERAPHINA_VINES"]: [&"Dây leo nguyền"],
+[&"", &"SERAPHINA_PHASE2_BANNER_SUBTITLE"]: [&"Đừng hòng bước ra khỏi đầm lầy này với chiếc chìa khóa."],
+[&"", &"SERAPHINA_PHASE2_BANNER_TITLE"]: [&"SƯƠNG ĐỘC TRÀN ĐẦM"]
 }
 locale = "vi"
