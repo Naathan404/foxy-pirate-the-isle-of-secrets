@@ -28,6 +28,7 @@
 [ext_resource type="Resource" uid="uid://55f3a575p2bm" path="res://data/items/consumables/small_stamina_potion.tres" id="20_a64i1"]
 [ext_resource type="Script" uid="uid://c4fmspxxv4ifk" path="res://gameplay/charms/socket/charm_loadout.gd" id="20_ehmwb"]
 [ext_resource type="PackedScene" uid="uid://xdoo8a6qp5po" path="res://gameplay/player/hud/player_hud.tscn" id="20_pt1je"]
+[ext_resource type="Script" path="res://gameplay/player/hud/mobile_controller.gd" id="mobile_controller"]
 [ext_resource type="Resource" uid="uid://dnigjwvge146m" path="res://data/items/consumables/stamina_potion.tres" id="21_86838"]
 [ext_resource type="Script" uid="uid://dd2p3i33afvs5" path="res://core/components/chaos_component.gd" id="21_chaos"]
 [ext_resource type="Script" uid="uid://dau3jm440ijo5" path="res://gameplay/charms/base/charm_data.gd" id="21_upw5f"]
@@ -971,6 +972,11 @@ charm_socket_manager = NodePath("../CharmSocketManager")
 potion_component = NodePath("../PotionComponent")
 weapon_controller = NodePath("../WeaponController")
 ammo = NodePath("../AmmoComponent")
+
+[node name="MobileController" type="CanvasLayer" parent="." unique_id=2468101214]
+process_mode = 3
+layer = 4
+script = ExtResource("mobile_controller")
 
 [node name="HurtBox" type="Area3D" parent="." unique_id=953130742 node_paths=PackedStringArray("actor")]
 collision_layer = 8

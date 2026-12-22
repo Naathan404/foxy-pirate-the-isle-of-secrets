@@ -3397,6 +3397,18 @@ messages = {
 [&"", &"SILAS\'S SECRET STASH"]: [&"KHO LẬU CỦA SILAS"],
 [&"", &"FORGE_REVEAL_CONTINUE"]: [&"Nhấn phím bất kỳ để tiếp tục"],
 [&"", &"FORGE_NEW_WEAPON"]: [&"Vũ khí mới!"],
-[&"", &"A storm is no reason to stop selling."]: [&"Bão thì bão, hàng vẫn phải bán."]
+[&"", &"A storm is no reason to stop selling."]: [&"Bão thì bão, hàng vẫn phải bán."],
+[&"", &"MOBILE_ATTACK"]: [&"Đánh"],
+[&"", &"MOBILE_SECONDARY_ATTACK"]: [&"Kỹ năng"],
+[&"", &"MOBILE_DASH"]: [&"Lướt"],
+[&"", &"MOBILE_POTION"]: [&"Thuốc"],
+[&"", &"MOBILE_INTERACT"]: [&"Tương tác"],
+[&"", &"MOBILE_SWAP_POTION"]: [&"Chọn thuốc"],
+[&"", &"MOBILE_CHARM_SLOT"]: [&"Bùa"],
+[&"", &"MOBILE_CONTINUE"]: [&"Tiếp tục"],
+[&"", &"MOBILE_MOVE_STICK"]: [&"Cần trái"],
+[&"", &"MOBILE_POTION_WHEEL_HINT"]: [&"Chạm vào bình để chọn thuốc. Chạm bên ngoài để đóng."],
+[&"", &"MOBILE_MAP"]: [&"Bản đồ"],
+[&"", &"MOBILE_PAUSE"]: [&"Tạm dừng"]
 }
 locale = "vi"

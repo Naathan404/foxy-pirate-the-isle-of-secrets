@@ -163,3 +163,14 @@ grow_vertical = 0
 mouse_filter = 2
 alignment = 1
 script = ExtResource("8_hints")
+
+[node name="TouchBack" type="Button" parent="Root/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 48.0
+offset_top = 30.0
+offset_right = 184.0
+offset_bottom = 82.0
+focus_mode = 0
+text = "Back"

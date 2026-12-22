@@ -76,6 +76,9 @@ WASD di chuyển theo góc camera. Hướng được chuẩn hóa nên chạy ch
 chạy thẳng. Khi thả phím, nhân vật giảm tốc dần. Hướng nhìn gần nhất được giữ lại
 để đánh hoặc dash khi đứng yên.
 
+Trên Android và iOS, bộ điều khiển cảm ứng dùng chung các action và luật gameplay.
+Xem [Điều khiển cảm ứng](mobile_controller.md) để biết cách chơi và kiểm tra trên máy.
+
 | Thao tác | Cách xử lý |
 | --- | --- |
 | WASD | Cập nhật hướng di chuyển; state quyết định có cho di chuyển hay không |

@@ -100,6 +100,8 @@ var tutorial_active: bool = false
 var tutorial_actions: PackedStringArray = []
 ## Set while a walk-and-talk dialogue is open: only movement stays available.
 var dialogue_restricted: bool = false
+var mobile_controls_active := false
+var mobile_aim_offset_pixels := Vector2.ZERO
 var _snare_move_speed_multiplier: float = 1.0
 var _environment_push_direction := Vector3.ZERO
 var _environment_push_speed := 0.0
@@ -594,6 +596,7 @@ func clear_gameplay_input() -> void:
 		if weapon_controller.is_aiming():
 			weapon_controller.cancel()
 	dash_buffer_remaining = 0.0
+	mobile_aim_offset_pixels = Vector2.ZERO
 
 
 func hold_for_dialogue() -> void:

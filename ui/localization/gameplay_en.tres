@@ -3397,5 +3397,17 @@ messages = {
 [&"", &"SILAS\'S SECRET STASH"]: [&"SILAS\'S SECRET STASH"],
 [&"", &"FORGE_REVEAL_CONTINUE"]: [&"Press any key to continue"],
 [&"", &"FORGE_NEW_WEAPON"]: [&"New weapon!"],
-[&"", &"A storm is no reason to stop selling."]: [&"A storm is no reason to stop selling."]
+[&"", &"A storm is no reason to stop selling."]: [&"A storm is no reason to stop selling."],
+[&"", &"MOBILE_ATTACK"]: [&"Attack"],
+[&"", &"MOBILE_SECONDARY_ATTACK"]: [&"Skill"],
+[&"", &"MOBILE_DASH"]: [&"Dash"],
+[&"", &"MOBILE_POTION"]: [&"Potion"],
+[&"", &"MOBILE_INTERACT"]: [&"Interact"],
+[&"", &"MOBILE_SWAP_POTION"]: [&"Choose"],
+[&"", &"MOBILE_CHARM_SLOT"]: [&"Charm"],
+[&"", &"MOBILE_CONTINUE"]: [&"Continue"],
+[&"", &"MOBILE_MOVE_STICK"]: [&"Left stick"],
+[&"", &"MOBILE_POTION_WHEEL_HINT"]: [&"Tap a potion to equip it. Tap outside to close."],
+[&"", &"MOBILE_MAP"]: [&"Map"],
+[&"", &"MOBILE_PAUSE"]: [&"Pause"]
 }

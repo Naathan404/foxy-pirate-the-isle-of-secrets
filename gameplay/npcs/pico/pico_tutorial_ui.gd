@@ -268,7 +268,9 @@ func say(lines: PackedStringArray, floating: bool = false, allow_movement: bool 
 	_allow_movement = allow_movement
 	_restrict_player(allow_movement)
 	_continue_hint.texture = (
-		INPUT_ICONS.KEY_SPACE if allow_movement else UI_STYLES.DIALOGUE_CONTINUE
+		INPUT_ICONS.KEY_SPACE
+		if allow_movement and not _uses_touch_controls()
+		else UI_STYLES.DIALOGUE_CONTINUE
 	)
 	_body = _floating_body if floating else _dialogue_body
 	talking = true
@@ -415,7 +417,16 @@ func _show_line() -> void:
 
 
 func _format_input_hints(text: String) -> String:
+	if _uses_touch_controls():
+		var touch_key := text + "_TOUCH"
+		var localized := tr(touch_key)
+		if localized != touch_key:
+			return TEXT_FORMAT.format(localized)
 	return TEXT_FORMAT.format(tr(text))
+
+
+func _uses_touch_controls() -> bool:
+	return OS.has_feature("mobile") or "--mobile-controls" in OS.get_cmdline_user_args()
 
 
 func _set_speech_active(active: bool) -> void:

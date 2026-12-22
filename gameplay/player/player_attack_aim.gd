@@ -1,6 +1,7 @@
 extends RefCounted
 
 const HARPOON_AIM_HALF_ANGLE_DEGREES := 35.0
+const TOUCH_FACING_TARGET_DISTANCE_UNITS := 4.0
 
 
 ## `limit_to_weapon_cone` keeps the Thunderpike thrust inside its animation cone; charms aim
@@ -14,10 +15,13 @@ static func build(
 	context.action = actor.pending_attack_action
 	context.origin = actor.global_position
 	context.direction = actor.last_facing_direction.slide(Vector3.UP)
+	if actor.mobile_controls_active and not actor.move_direction.is_zero_approx():
+		context.direction = actor.move_direction.slide(Vector3.UP)
 	if context.direction.is_zero_approx():
 		context.direction = Vector3.BACK
 	context.direction = context.direction.normalized()
-	var target: Variant = _mouse_target(actor, camera)
+	var aim_point := _aim_screen_position(actor, camera, context.direction)
+	var target: Variant = _screen_target(actor, camera, aim_point)
 	if target is Vector3:
 		context.target_position = target
 		context.has_target = true
@@ -33,8 +37,7 @@ static func build(
 	):
 		var offset := Vector2(context.direction.x, -context.direction.z)
 		if is_instance_valid(camera):
-			var mouse := actor.get_viewport().get_mouse_position()
-			var pointer := mouse - camera.unproject_position(actor.global_position)
+			var pointer := aim_point - camera.unproject_position(actor.global_position)
 			offset = Vector2(pointer.x, -pointer.y)
 		context.direction = harpoon_direction(camera, offset, actor.last_facing_direction)
 		if context.has_target:
@@ -62,11 +65,19 @@ static func _clamp_harpoon_cone(offset: Vector2, fallback_side: float) -> Vector
 	return Vector2((-1.0 if side < 0.0 else 1.0) * cos(angle), sin(angle))
 
 
-static func _mouse_target(actor: Player, camera: Camera3D) -> Variant:
+static func _screen_target(actor: Player, camera: Camera3D, point: Vector2) -> Variant:
 	if not is_instance_valid(camera):
 		return null
-	var mouse := actor.get_viewport().get_mouse_position()
-	var ray_start := camera.project_ray_origin(mouse)
-	var ray_direction := camera.project_ray_normal(mouse)
+	var ray_start := camera.project_ray_origin(point)
+	var ray_direction := camera.project_ray_normal(point)
 	var ground_plane := Plane(Vector3.UP, actor.global_position.y)
 	return ground_plane.intersects_ray(ray_start, ray_direction)
+
+
+static func _aim_screen_position(actor: Player, camera: Camera3D, facing: Vector3) -> Vector2:
+	if not actor.mobile_controls_active or not is_instance_valid(camera):
+		return actor.get_viewport().get_mouse_position()
+	if actor.mobile_aim_offset_pixels.is_zero_approx():
+		var target := actor.global_position + facing * TOUCH_FACING_TARGET_DISTANCE_UNITS
+		return camera.unproject_position(target)
+	return camera.unproject_position(actor.global_position) + actor.mobile_aim_offset_pixels

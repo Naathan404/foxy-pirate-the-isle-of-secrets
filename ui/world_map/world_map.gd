@@ -57,6 +57,7 @@ var _waystone_origin: StringName = &""
 @onready var _title: Label = %Title
 @onready var _subtitle: Label = %Subtitle
 @onready var _hint: HFlowContainer = %Hint
+@onready var _touch_back: Button = %TouchBack
 @onready var _audio := get_node("/root/AudioManager")
 
 
@@ -68,6 +69,8 @@ func _ready() -> void:
 	_canvas.back_pressed.connect(_go_back)
 	_canvas.waystone_hovered.connect(_on_waystone_hovered)
 	_canvas.waystone_pressed.connect(_on_waystone_pressed)
+	_touch_back.visible = OS.has_feature("mobile") or "--mobile-controls" in OS.get_cmdline_user_args()
+	_touch_back.pressed.connect(_go_back)
 	_objective_note = OBJECTIVE_NOTE.new()
 	_content.add_child(_objective_note)
 

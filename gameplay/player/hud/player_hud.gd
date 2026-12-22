@@ -2,6 +2,7 @@ extends CanvasLayer
 
 const TOGGLE_HUD_KEY := KEY_F1
 const HIDDEN_HUD_GROUP := &"player_hud_hidden"
+const MOBILE_CONTROL_CLEARANCE_PIXELS := 240.0
 
 @export_group("Stat Components")
 @export var health: HealthComponent
@@ -32,10 +33,12 @@ var _hidden_layers: Dictionary[CanvasLayer, bool] = {}
 @onready var chaos_ready_aura: ChaosReadyAura = $ChaosReadyLayer/ChaosReadyAura
 @onready var magazine_display: MagazineDisplay = $ChaosControl/MagazineDisplay
 @onready var storm_points_display: StormPointsDisplay = $ChaosControl/StormPointsDisplay
+@onready var _chaos_control: Control = $ChaosControl
 
 
 func _ready() -> void:
 	_player = get_parent() as Player
+	_position_for_mobile.call_deferred()
 	if is_instance_valid(ammo):
 		if is_instance_valid(ammo.inventory):
 			# Inventory changes cover every ammo ID, including items not in ammo_items yet.
@@ -87,6 +90,13 @@ func _ready() -> void:
 		equipment.set_potion_quantity(0)
 		equipment.set_secondary_potion_icon(null)
 		equipment.set_secondary_potion_quantity(0)
+
+
+func _position_for_mobile() -> void:
+	if is_instance_valid(_player) and _player.mobile_controls_active:
+		var offset := MOBILE_CONTROL_CLEARANCE_PIXELS / scale.y
+		equipment.position.y -= offset
+		_chaos_control.position.y -= offset
 
 
 ## F1 hides the presentation only; HUD signals and gameplay keep updating underneath.
