@@ -74,6 +74,7 @@ var dead: bool = false
 var pending_hit_duration: float = 0.0
 var pending_hit_direction: Vector3 = Vector3.ZERO
 var pending_hit_knockback_multiplier: float = 1.0
+var pending_hit_hop_ratio: float = 1.0
 var pending_hit_tangent_direction: Vector3 = Vector3.ZERO
 var pending_hit_spiral_strength: float = 0.0
 var poison_remaining: float = 0.0
@@ -433,6 +434,7 @@ func _apply_poison_status(show_wave: bool, damage: DamageContext = null) -> void
 func _prepare_incoming_hit_motion(damage: DamageContext) -> void:
 	pending_hit_direction = _get_hit_direction(damage.source, damage.origin)
 	pending_hit_knockback_multiplier = maxf(0.0, damage.knockback_multiplier)
+	pending_hit_hop_ratio = maxf(0.0, damage.knockback_hop_ratio)
 	if damage.tag == &"boss_whirlwind":
 		pending_hit_spiral_strength = WHIRLWIND_SPIRAL_STRENGTH
 		var flat_tan := Vector3(damage.direction.x, 0.0, damage.direction.z)
@@ -837,6 +839,7 @@ func apply_environment_knockback(direction: Vector3, speed: float, duration: flo
 		return
 	pending_hit_direction = _environment_push_direction
 	pending_hit_knockback_multiplier = speed / 8.0
+	pending_hit_hop_ratio = 1.0
 	notify_hit(duration)
 
 

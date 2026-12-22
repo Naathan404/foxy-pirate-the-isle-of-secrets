@@ -3397,5 +3397,20 @@ messages = {
 [&"", &"SILAS\'S SECRET STASH"]: [&"SILAS\'S SECRET STASH"],
 [&"", &"FORGE_REVEAL_CONTINUE"]: [&"Press any key to continue"],
 [&"", &"FORGE_NEW_WEAPON"]: [&"New weapon!"],
-[&"", &"A storm is no reason to stop selling."]: [&"A storm is no reason to stop selling."]
+[&"", &"A storm is no reason to stop selling."]: [&"A storm is no reason to stop selling."],
+[&"", &"DEBUG_SERAPHINA_BONES"]: [&"Show tail bones"],
+[&"", &"DEBUG_SERAPHINA_COBRA_SLAM"]: [&"Body slam"],
+[&"", &"DEBUG_SERAPHINA_COIL_STOMP"]: [&"Coil stomp"],
+[&"", &"DEBUG_SERAPHINA_GAZE"]: [&"Venomous gaze"],
+[&"", &"DEBUG_SERAPHINA_LEAP"]: [&"Spring leap"],
+[&"", &"DEBUG_SERAPHINA_LUNGE"]: [&"Serpent lunge"],
+[&"", &"DEBUG_SERAPHINA_MIST_AMBUSH"]: [&"Mist ambush"],
+[&"", &"DEBUG_SERAPHINA_RING"]: [&"Clinging ring"],
+[&"", &"DEBUG_SERAPHINA_SHED"]: [&"Shed skin"],
+[&"", &"DEBUG_SERAPHINA_SKILLS"]: [&"Seraphina: current phase skills"],
+[&"", &"DEBUG_SERAPHINA_TAIL_WHIP"]: [&"Tail whip"],
+[&"", &"DEBUG_SERAPHINA_VENOM"]: [&"Venom spit"],
+[&"", &"DEBUG_SERAPHINA_VINES"]: [&"Cursed vines"],
+[&"", &"SERAPHINA_PHASE2_BANNER_SUBTITLE"]: [&"No one leaves this swamp with the key."],
+[&"", &"SERAPHINA_PHASE2_BANNER_TITLE"]: [&"THE CREEPING MIST"]
 }

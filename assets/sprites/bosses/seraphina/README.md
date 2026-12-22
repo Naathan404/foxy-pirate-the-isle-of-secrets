@@ -1,27 +1,8 @@
 # Seraphina concept art (Legacy Reference)
 
-> **Status — Superseded:** The images currently in this folder depict the earlier pirate-queen / stationary-throne concept and are kept temporarily for scale/anatomy reference only. The active redesign (`Seraphina, the Venomous` — ragged coarse cloth, free S-curve slithering, Option A upper-body sprites + procedural tail segments) is defined in [`docs/plans/seraphina_development_plan.md`](../../../../docs/plans/seraphina_development_plan.md).
+> **Status — Superseded:** This folder keeps only the prompts of the earlier pirate-queen / stationary-throne concept. All of its images were removed because the game no longer uses them; they remain in git history. The art in the game is in [`seraphina_v2`](../seraphina_v2/README.md).
 
-## In-game cartoon sprites
-
-The `tail`, `fang`, `fang_hair` and `hunt` cartoon PNGs are transparent 1188×1324 key poses used by the boss visual
-rig. They are intentionally flat-shaded and outlined to match the game's
-illustrated arena. The attack poses share the same canvas and single-tail
-anatomy so they can swap without changing the boss collision or origin.
-
-`seraphina_idle_rooted_4frame.png` is the 2×2 idle animation sheet. Its four cells
-cycle the outer tail, snake hair, blink, and venom wisp while the roots stay
-grounded.
-
-`seraphina_venom_4frame.png` is the 2×2 Venom Stitch animation sheet (1200×1312,
-root-aligned across all four cells): wind-up with bared fangs, reared-back initial
-spit, sweeping venom spray, and recovery while keeping the coiled base anchored.
-
-The pose images were generated using an idle cartoon sprite as an identity reference. That
-sprite, the earlier idle sheets and both concept sheets were removed because the game never
-used them; they remain in git history. Their prompts are kept below.
-
-## Current concept prompt
+## Last prompt of this concept
 
 > Use case: stylized-concept. Asset type: revised character and attack-pose concept sheet for a 2.5D action RPG boss. Use the attached Queen Seraphina image as the visual reference for her face, Medusa-like snake hair, regal pirate captain costume, crown/tricorn, green scales, heavy coiled snake body, and commanding presence. Preserve the same character identity and illustrated hand-painted fantasy game style. Create one large, full-body three-quarter hero pose: Seraphina is an imperious cursed pirate queen, mostly stationary, her ONE thick snake tail coiled in layered loops around mangrove roots like a living throne, upper body upright and commanding. Her body looks physically anchored; no human legs or feet. Around her, show three small cleanly separated action studies of the SAME character and same anchored coiled base: (1) one arm raised and snake-hair/runes directing a line of thorn roots through the ground; (2) head and fangs reared back to project three precise venom droplets while the tail stays coiled; (3) one outer loop of the tail whipping sideways for a close-range sweep while the rest of her body remains seated/coiled. Her snake hair has distinct small serpent heads and conveys Medusa without petrification powers. Regal, intelligent, venomous and poised, old red and brass pirate captain clothing, emerald and olive scales with cream belly scutes, roots and jewelry, green curse veins with a small red phase-three glow swatch. Pale parchment neutral background, readable silhouettes, no labels, no text, no watermark. Avoid running, slithering across the arena, full-body lunges, long tail trajectories, multiple tails, extra limbs, sexualized anatomy. This is exploratory concept art, not a production sprite sheet.
 

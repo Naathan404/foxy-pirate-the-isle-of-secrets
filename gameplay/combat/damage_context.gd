@@ -48,6 +48,8 @@ var target_defeated: bool = false
 var suppresses_poison: bool = false
 var charm_push: bool = false
 var knockback_multiplier: float = 1.0
+## Share of the knockback that also lifts the target. Lower it for a hard but flat push.
+var knockback_hop_ratio: float = 1.0
 
 # Mỗi Charm ghi kết quả theo ID để event lặp không roll hoặc áp dụng lần hai.
 var proc_results: Dictionary[StringName, Dictionary] = {}
@@ -79,6 +81,7 @@ func create_hit_copy(hit_target: Node = null) -> DamageContext:
 	result.direction = direction
 	result.charm_push = charm_push
 	result.knockback_multiplier = knockback_multiplier
+	result.knockback_hop_ratio = knockback_hop_ratio
 	return result
 
 

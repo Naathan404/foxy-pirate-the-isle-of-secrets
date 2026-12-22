@@ -1,16 +1,26 @@
 class_name SeraphinaEffectPrewarm
 extends Node3D
-## Prewarms Seraphina shaders, pool/mist visuals, shockwave, hair bolts, and phase banner.
+## Prewarms Seraphina's shaders, mist, sparks, pools, shockwave and phase banner.
 
 const VEIN_SHADER := preload("res://gameplay/bosses/seraphina/seraphina_venom_veins.gdshader")
 const BODY_SCALE_SHADER := preload("res://gameplay/bosses/seraphina/seraphina_body_scale.gdshader")
-const MIST_SHADER := preload("res://gameplay/enemies/mushroom/spore_ground_mist.gdshader")
+const PLAIN_SHADERS: Array[Shader] = [
+	preload("res://gameplay/bosses/seraphina/seraphina_shed_skin.gdshader"),
+	preload("res://gameplay/bosses/seraphina/seraphina_ground_cracks.gdshader"),
+	preload("res://gameplay/bosses/seraphina/seraphina_swing_trail.gdshader"),
+	preload("res://gameplay/bosses/seraphina/seraphina_cursed_root.gdshader"),
+	preload("res://gameplay/bosses/seraphina/seraphina_burrow_hole.gdshader"),
+	preload("res://gameplay/bosses/seraphina/seraphina_shed_mist.gdshader"),
+	preload("res://gameplay/bosses/seraphina/seraphina_gaze_beam.gdshader"),
+	preload("res://gameplay/bosses/seraphina/seraphina_gaze_mark.gdshader"),
+	preload("res://gameplay/bosses/seraphina/seraphina_tail_outline.gdshader"),
+	preload("res://gameplay/bosses/seraphina/seraphina_venom_sac.gdshader"),
+]
 const BANNER_SCENE := preload("res://gameplay/bosses/boss_phase_banner.tscn")
 const ACID_POOL_SCRIPT := preload("res://gameplay/enemies/venom_vine/venom_acid_pool.gd")
-const HAIR_BOLT_SCRIPT := preload("res://gameplay/bosses/seraphina/seraphina_hair_bolt.gd")
 const THORN_RING_SCRIPT := preload("res://gameplay/bosses/seraphina/seraphina_thorn_ring.gd")
 const SHOCKWAVE_SCRIPT := preload("res://gameplay/bosses/seraphina/seraphina_shockwave.gd")
-const SLITHER_TEXTURE := preload("res://assets/sprites/bosses/seraphina_v2/upper_slither.png")
+const TUNIC_TEXTURE := preload("res://assets/sprites/bosses/seraphina_v2/rig/tunic.png")
 
 const PHASE3_BANNER_TITLE_KEY := &"SERAPHINA_PHASE3_BANNER_TITLE"
 const PHASE3_BANNER_SUBTITLE_KEY := &"SERAPHINA_PHASE3_BANNER_SUBTITLE"
@@ -56,11 +66,10 @@ func _follow_player() -> void:
 func _warm_all() -> void:
 	_warm_vein_shader()
 	_warm_body_scale_shader()
-	_warm_mist_shader()
+	_warm_plain_shaders()
 	_warm_shockwave()
 	SeraphinaCombatVfx.spawn_slam_impact(_world, _world.global_position, Vector3.UP)
 	_warm_venom_pool()
-	_warm_hair_bolt()
 	_warm_thorn_ring()
 	_warm_banner()
 
@@ -76,31 +85,29 @@ func _warm_body_scale_shader() -> void:
 
 func _warm_vein_shader() -> void:
 	var sprite := Sprite3D.new()
-	sprite.texture = SLITHER_TEXTURE
+	sprite.texture = TUNIC_TEXTURE
 	var mat := ShaderMaterial.new()
 	mat.shader = VEIN_SHADER
-	mat.set_shader_parameter(&"albedo_texture", SLITHER_TEXTURE)
+	mat.set_shader_parameter(&"albedo_texture", TUNIC_TEXTURE)
 	mat.set_shader_parameter(&"phase_glow_strength", 1.2)
 	mat.set_shader_parameter(&"vein_color", Color(1.0, 0.2, 0.25, 1.0))
 	sprite.material_override = mat
 	_world.add_child(sprite)
 
 
-func _warm_mist_shader() -> void:
-	var mat := ShaderMaterial.new()
-	mat.shader = MIST_SHADER
-	mat.set_shader_parameter(&"outer_mist_color", Color(0.14, 0.50, 0.24, 1.0))
-	mat.set_shader_parameter(&"spore_core_color", Color(0.36, 0.94, 0.46, 1.0))
-	mat.set_shader_parameter(&"opacity", 0.5)
-	var mesh := MeshInstance3D.new()
-	mesh.mesh = PlaneMesh.new()
-	mesh.material_override = mat
-	_world.add_child(mesh)
+func _warm_plain_shaders() -> void:
+	for shader: Shader in PLAIN_SHADERS:
+		var mat := ShaderMaterial.new()
+		mat.shader = shader
+		var mesh := MeshInstance3D.new()
+		mesh.mesh = QuadMesh.new()
+		mesh.material_override = mat
+		_world.add_child(mesh)
 
 
 func _warm_shockwave() -> void:
 	var wave := SHOCKWAVE_SCRIPT.new() as SeraphinaShockwave
-	wave.setup(self, Vector3.ZERO, 0.4, 1.0, 0.2, 0.0, Color(0.32, 0.96, 0.48, 0.8))
+	wave.setup(self, Vector3.ZERO, 0.4, 1.0, 0.2, 0.0)
 	_world.add_child(wave)
 
 
@@ -111,16 +118,11 @@ func _warm_venom_pool() -> void:
 	_world.add_child(pool)
 
 
-func _warm_hair_bolt() -> void:
-	var bolt := HAIR_BOLT_SCRIPT.new() as SeraphinaHairBolt
-	bolt.setup(self, CombatTeams.ENEMY, _world.global_position, Vector3.BACK, 4.0, 1.0, 0.0, true)
-	_world.add_child(bolt)
-
-
 func _warm_thorn_ring() -> void:
 	var ring := THORN_RING_SCRIPT.new() as SeraphinaThornRing
 	_world.add_child(ring)
-	ring.spawn_arc_wave(self, Vector3.ZERO, 1.0, 0.5, 0.0, 0.0)
+	ring.begin_progressive_ring(self, Vector3.ZERO, 1.0, 0.5, 2, [], true)
+	ring.erupt_near_angle(0.0, PackedVector3Array(), PI)
 
 
 func _warm_banner() -> void:

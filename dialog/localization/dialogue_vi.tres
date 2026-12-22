@@ -793,6 +793,11 @@ messages = {
 [&"", &"PICO_CHARM_GUIDE_018"]: [&"Khoan đi đã! Thử móc vào trụ có vòng sáng trước nào!"],
 [&"", &"PICO_CHARM_GUIDE_017"]: [&"Không phải trụ đó! Móc vào trụ có vòng sáng trên bãi cát ấy!"],
 [&"", &"PICO_CHARM_GUIDE_016"]: [&"Đến gần trụ có mũi tên và vòng sáng trên bãi cát."],
-[&"", &"PICO_CHARM_GUIDE_022"]: [&"Móc vào trụ này"]
+[&"", &"PICO_CHARM_GUIDE_022"]: [&"Móc vào trụ này"],
+[&"", &"Text/dialogue_bosses_seraphina_intro_01/text"]: [&"Đứng lại. Ta sẽ không để ngươi cướp chìa khóa."],
+[&"", &"Text/dialogue_bosses_seraphina_intro_02/text"]: [&"Tôi cần nó để khám phá bí mật của đảo. Sao bà lại giữ nó?"],
+[&"", &"Text/dialogue_bosses_seraphina_intro_03/text"]: [&"Có người đang chờ ta. Chìa khóa này là hy vọng cuối cùng của người ấy."],
+[&"", &"Text/dialogue_bosses_seraphina_intro_04/text"]: [&"Khoan đã! Biết đâu còn cách khác."],
+[&"", &"Text/dialogue_bosses_seraphina_intro_05/text"]: [&"Không. Ta không thể để ngươi lấy nó!"]
 }
 locale = "vi"
