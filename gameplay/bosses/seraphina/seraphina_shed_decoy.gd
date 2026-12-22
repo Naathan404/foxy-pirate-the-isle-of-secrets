@@ -1,24 +1,26 @@
 class_name SeraphinaShedDecoy
 extends Node3D
-## Shed serpent skin husk that bursts into green toxic mist applying slow and green dizzy status.
+## The skin Seraphina leaves at the hole she dives into. It bursts into toxic mist that hides
+## her, slows and dizzies.
 
 signal cleared(decoy: SeraphinaShedDecoy)
 
-const GROUND_MIST_SHADER := preload("res://gameplay/enemies/mushroom/spore_ground_mist.gdshader")
-const SMOKE_TEXTURE := preload("res://assets/sprites/effects/smoke/smoke_04.png")
-const TAIL_MESH := preload("res://gameplay/bosses/seraphina/seraphina_tail_mesh.gd")
-const TAIL_SHADER := preload("res://gameplay/bosses/seraphina/seraphina_body_scale.gdshader")
+const MIST_SHADER := preload("res://gameplay/bosses/seraphina/seraphina_shed_mist.gdshader")
+const MIST := preload("res://gameplay/bosses/seraphina/seraphina_mist_vfx.gd")
 
 const PLAYER_GROUP := &"player"
-const HUSK_SEGMENT_COUNT := 32
-const HUSK_CENTER_HEIGHT_METERS := 0.55
-const HUSK_START_RADIUS_METERS := 0.55
-const HUSK_END_RADIUS_METERS := 0.30
-const HUSK_VISIBLE_CEILING_METERS := 10.0
-const HUSK_TINT := Color(0.72, 0.84, 0.72, 0.62)
-const MIST_OUTER_COLOR := Color(0.14, 0.50, 0.24, 1.0)
-const MIST_CORE_COLOR := Color(0.36, 0.94, 0.46, 1.0)
-const MIST_OPACITY := 0.78
+const APPEAR_SECONDS := 0.40
+const HUSK_HURTBOX_RADIUS_METERS := 1.35
+const HUSK_HURTBOX_HEIGHT_METERS := 1.60
+const MIST_BURST_SECONDS := 0.30
+const MIST_FADE_SECONDS := 0.75
+# Above the mud and fog painted on the ground.
+const MIST_RENDER_PRIORITY := 2
+const MIST_LIFT_METERS := 0.06
+const PUFF_COUNT := 34
+const PUFF_SECONDS := 1.7
+const PUFF_COLOR := Color(0.40, 0.92, 0.34, 0.50)
+const PUFF_END_COLOR := Color(0.10, 0.42, 0.18, 0.0)
 const STATUS_TICK_INTERVAL := 0.90
 const SNARE_DURATION := 1.60
 const SNARE_SPEED_MULT := 0.62
@@ -38,7 +40,8 @@ var _mist_active: bool = false
 var _closing: bool = false
 var _tick_cooldown: float = 0.0
 
-var _husk_root: Node3D
+var _husk: SeraphinaShedHusk
+var _husk_hurtbox: HurtBox
 var _mist_plane: MeshInstance3D
 var _mist_material: ShaderMaterial
 var _smoke_particles: CPUParticles3D
@@ -63,7 +66,7 @@ func setup(
 func _ready() -> void:
 	global_position = _spawn_world_pos
 	add_to_group(TimeDilation.GROUP)
-	_build_husk_visual()
+	_build_hurtbox()
 	_build_green_mist_visual()
 
 
@@ -73,8 +76,7 @@ func _physics_process(delta: float) -> void:
 	var step := maxf(delta, 0.0)
 	_elapsed += step
 	if not _mist_active:
-		if is_instance_valid(_husk_root):
-			_husk_root.position.x = sin(_elapsed * 32.0) * 0.05 * (_elapsed / _husk_delay)
+		_show_warning()
 		if _elapsed >= _husk_delay:
 			_activate_green_mist()
 		return
@@ -82,9 +84,14 @@ func _physics_process(delta: float) -> void:
 	var mist_elapsed := _elapsed - _husk_delay
 	var remaining := maxf(0.0, _mist_duration - mist_elapsed)
 	if is_instance_valid(_mist_material):
-		var ramp_in := clampf(mist_elapsed / 0.35, 0.0, 1.0)
-		var fade_out := clampf(remaining / 0.75, 0.0, 1.0)
-		_mist_material.set_shader_parameter(&"opacity", MIST_OPACITY * ramp_in * fade_out)
+		_mist_material.set_shader_parameter(
+			&"burst", smoothstep(0.0, MIST_BURST_SECONDS, mist_elapsed)
+		)
+		_mist_material.set_shader_parameter(
+			&"opacity", clampf(remaining / MIST_FADE_SECONDS, 0.0, 1.0)
+		)
+	if is_instance_valid(_smoke_particles) and remaining < PUFF_SECONDS * 0.5:
+		_smoke_particles.emitting = false
 
 	_tick_cooldown -= step
 	if _tick_cooldown <= 0.0:
@@ -95,14 +102,29 @@ func _physics_process(delta: float) -> void:
 		cancel()
 
 
-func is_mist_active() -> bool:
-	return _mist_active and not _closing
+func wear_skin(
+	points: PackedVector3Array, radii: PackedFloat32Array, phase_index: int
+) -> void:
+	## Leaves a copy of the whole body where it lies now. The living body slides on without it.
+	_husk = SeraphinaShedHusk.new()
+	add_child(_husk)
+	_husk.wear(points, radii, phase_index)
+
+
+func receive_damage(damage: DamageContext) -> float:
+	if _closing or _mist_active or damage == null or damage.amount_hp <= 0.0:
+		return 0.0
+	if damage.source_team != CombatTeams.PLAYER:
+		return 0.0
+	_activate_green_mist()
+	return damage.amount_hp
 
 
 func cancel() -> void:
 	if _closing:
 		return
 	_closing = true
+	_disable_husk_hurtbox()
 	if is_instance_valid(_smoke_particles):
 		_smoke_particles.emitting = false
 	cleared.emit(self)
@@ -111,14 +133,26 @@ func cancel() -> void:
 
 func _activate_green_mist() -> void:
 	_mist_active = true
+	# A blow can burst the skin early. The mist then starts from this moment.
+	_husk_delay = _elapsed
 	_tick_cooldown = STATUS_TICK_INTERVAL
-	if is_instance_valid(_husk_root):
-		_husk_root.visible = false
-	if is_instance_valid(_mist_plane):
-		_mist_plane.visible = true
+	_disable_husk_hurtbox()
+	if is_instance_valid(_husk):
+		_husk.crumble()
 	if is_instance_valid(_smoke_particles):
 		_smoke_particles.emitting = true
 	_pulse_mist_status()
+
+
+func _show_warning() -> void:
+	_mist_material.set_shader_parameter(&"opacity", smoothstep(0.0, APPEAR_SECONDS, _elapsed))
+	_mist_material.set_shader_parameter(&"charge", clampf(_elapsed / _husk_delay, 0.0, 1.0))
+
+
+func _disable_husk_hurtbox() -> void:
+	if is_instance_valid(_husk_hurtbox):
+		_husk_hurtbox.enabled = false
+		_husk_hurtbox.set_deferred(&"monitorable", false)
 
 
 func _pulse_mist_status() -> void:
@@ -159,37 +193,29 @@ func _apply_mist_status(player: Player) -> void:
 		player.receive_damage(ctx)
 
 
-func _build_husk_visual() -> void:
-	_husk_root = Node3D.new()
-	_husk_root.name = "ShedHusk"
-	add_child(_husk_root)
-	var points := PackedVector3Array()
-	var radii := PackedFloat32Array()
-	for i: int in range(HUSK_SEGMENT_COUNT):
-		var frac := float(i) / float(HUSK_SEGMENT_COUNT - 1)
-		var theta := frac * TAU * 1.35
-		var rad := lerpf(0.45, 1.35, frac)
-		points.append(Vector3(sin(theta) * rad, HUSK_CENTER_HEIGHT_METERS, cos(theta) * rad))
-		radii.append(lerpf(HUSK_START_RADIUS_METERS, HUSK_END_RADIUS_METERS, frac))
-	var mesh := ArrayMesh.new()
-	TAIL_MESH.update(mesh, points, radii, HUSK_VISIBLE_CEILING_METERS, false)
-	var mat := ShaderMaterial.new()
-	mat.shader = TAIL_SHADER
-	mat.set_shader_parameter(&"body_color", HUSK_TINT)
-	var visual := MeshInstance3D.new()
-	visual.mesh = mesh
-	visual.material_override = mat
-	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_husk_root.add_child(visual)
+func _build_hurtbox() -> void:
+	_husk_hurtbox = HurtBox.new()
+	_husk_hurtbox.name = "ShedHuskHurtBox"
+	_husk_hurtbox.actor = self
+	_husk_hurtbox.team = CombatTeams.ENEMY
+	_husk_hurtbox.collision_layer = CombatLayers.ENEMY_HURTBOX
+	_husk_hurtbox.collision_mask = CombatLayers.PLAYER_ATTACK
+	var col := CollisionShape3D.new()
+	var cyl := CylinderShape3D.new()
+	cyl.radius = HUSK_HURTBOX_RADIUS_METERS
+	cyl.height = HUSK_HURTBOX_HEIGHT_METERS
+	col.shape = cyl
+	col.position = Vector3(0.0, HUSK_HURTBOX_HEIGHT_METERS * 0.5, 0.0)
+	_husk_hurtbox.add_child(col)
+	add_child(_husk_hurtbox)
 
 
 func _build_green_mist_visual() -> void:
 	_mist_material = ShaderMaterial.new()
-	_mist_material.shader = GROUND_MIST_SHADER
-	_mist_material.set_shader_parameter(&"outer_mist_color", MIST_OUTER_COLOR)
-	_mist_material.set_shader_parameter(&"spore_core_color", MIST_CORE_COLOR)
+	_mist_material.shader = MIST_SHADER
+	_mist_material.render_priority = MIST_RENDER_PRIORITY
 	_mist_material.set_shader_parameter(&"opacity", 0.0)
-	_mist_material.set_shader_parameter(&"drift_speed", 0.22)
+	_mist_material.set_shader_parameter(&"radius_meters", _mist_radius)
 	_mist_material.set_shader_parameter(&"seed_offset", randf() * 12.0)
 
 	var plane := PlaneMesh.new()
@@ -199,14 +225,13 @@ func _build_green_mist_visual() -> void:
 	_mist_plane.mesh = plane
 	_mist_plane.material_override = _mist_material
 	_mist_plane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_mist_plane.position = Vector3(0.0, 0.045, 0.0)
-	_mist_plane.visible = false
+	_mist_plane.position = Vector3(0.0, MIST_LIFT_METERS, 0.0)
 	add_child(_mist_plane)
 
 	_smoke_particles = CPUParticles3D.new()
 	_smoke_particles.name = "GreenMistSmoke"
-	_smoke_particles.amount = 22
-	_smoke_particles.lifetime = 1.4
+	_smoke_particles.amount = PUFF_COUNT
+	_smoke_particles.lifetime = PUFF_SECONDS
 	_smoke_particles.emitting = false
 	_smoke_particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
 	_smoke_particles.emission_ring_axis = Vector3.UP
@@ -222,22 +247,9 @@ func _build_green_mist_visual() -> void:
 	_smoke_particles.scale_amount_max = 1.25
 	var grad := Gradient.new()
 	grad.colors = PackedColorArray(
-		[
-			Color(0.32, 0.92, 0.44, 0.42),
-			Color(0.16, 0.56, 0.26, 0.0),
-		]
+		[Color(PUFF_COLOR, 0.0), PUFF_COLOR, PUFF_END_COLOR]
 	)
+	grad.offsets = PackedFloat32Array([0.0, 0.25, 1.0])
 	_smoke_particles.color_ramp = grad
-	var mat := StandardMaterial3D.new()
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.vertex_color_use_as_albedo = true
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	mat.albedo_texture = SMOKE_TEXTURE
-	var quad := QuadMesh.new()
-	quad.size = Vector2(1.05, 1.05)
-	quad.material = mat
-	_smoke_particles.mesh = quad
+	_smoke_particles.mesh = MIST.puff_mesh()
 	add_child(_smoke_particles)
-
-
