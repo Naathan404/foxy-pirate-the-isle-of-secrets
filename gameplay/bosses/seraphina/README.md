@@ -240,8 +240,10 @@ chuyển qua `_steer_and_move` vì thế rẽ theo `BODY_TURN_RADIUS_METERS = 2.
   nhau ít nhất `2.4s`. Đòn chém trong lúc boss ra chiêu được đáp trả khi chiêu đó xong.
 - Vảy không đổi màu khi thân bị chém, khi quật đuôi hay khi lao. Trúng đòn chỉ có tia lửa, tiếng, thân
   giật nhẹ và phần người lóe sáng.
-- Sát thương: Foxy có 8 máu, mỗi cú của boss gây 0.75–1.5 ở độ khó Phiêu lưu. Vũng độc gây 0.25
-  mỗi nhịp.
+- Cân bằng theo Blubberbeard: 200 máu như nhau, ngưỡng choáng 250 (Blubberbeard 340) vì chém vào
+  thân chỉ tính 35% sát thương nên trận vẫn dài hơn một chút.
+- Sát thương: Foxy có 8 máu, mỗi cú của boss gây 1.0–2.5 ở độ khó Phiêu lưu, nên Foxy chịu được ít
+  nhất 3 cú. Vũng độc gây 0.25 mỗi nhịp.
 
 Để chỉnh độ mềm của thân, xem giới hạn góc và khoảng làm mượt trong
 `seraphina_spine.gd`. Kích thước thân và thông số tư thế nằm trong

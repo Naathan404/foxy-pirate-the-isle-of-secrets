@@ -231,7 +231,7 @@ func receive_damage(damage: DamageContext) -> float:
 	if _counter_from_player and applied > 0.0 and is_instance_valid(target):
 		_last_head_hit_attack_id = damage.attack_id
 		var dist := LOCOMOTION.planar_distance(global_position, _target_position())
-		var max_hp: float = boss_data.max_hp if boss_data != null else 145.0
+		var max_hp: float = boss_data.max_hp if boss_data != null else 200.0
 		_pressure.record_player_hit(dist, applied, max_hp)
 	_counter_from_player = false
 	return applied

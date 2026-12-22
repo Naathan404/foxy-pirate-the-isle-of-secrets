@@ -16,7 +16,7 @@ const START := Vector3(5.0, 0.3, -5.0)
 # Two pools side by side, less the overlap that still looks like two.
 const MIN_VENOM_GAP_SHARE := 1.95
 const FOXY_HP := 8.0
-const MIN_HITS_TO_FALL := 5
+const MIN_HITS_TO_FALL := 4
 const RING_SECTORS := 36
 const MIN_CLOSED_SECTORS := 32
 const MAX_FRAMES := 1200
@@ -77,7 +77,7 @@ func _check_damage() -> void:
 	for phase: BossPhaseData in (BOSS_DATA as BossData).phases:
 		for skill: BossSkillData in phase.skills:
 			var label := str(SeraphinaBoss.SkillKind.find_key(skill.kind))
-			_check(skill.damage * float(MIN_HITS_TO_FALL) <= FOXY_HP, label + " hits too hard")
+			_check(ceilf(FOXY_HP / skill.damage) >= float(MIN_HITS_TO_FALL), label + " hits too hard")
 
 
 func _check_ring_surrounds_foxy() -> void:

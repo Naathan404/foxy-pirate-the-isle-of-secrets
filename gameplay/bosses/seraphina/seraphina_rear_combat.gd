@@ -187,7 +187,7 @@ static func answer_pressure(boss: Variant) -> void:
 			or boss._visual_bridge.body_tied_up or not has_slowed(boss)):
 		return
 	var distance := LOCOMOTION.planar_distance(boss.global_position, boss._target_position())
-	var max_hp: float = boss.boss_data.max_hp if boss.boss_data != null else 145.0
+	var max_hp: float = boss.boss_data.max_hp if boss.boss_data != null else 200.0
 	var action: StringName = boss._pressure.consume_counter_response(
 		boss.phase_index, distance, max_hp, boss._skill_cooldowns, is_stuck_in_poison(boss),
 		boss._constrict.can_wrap(boss)

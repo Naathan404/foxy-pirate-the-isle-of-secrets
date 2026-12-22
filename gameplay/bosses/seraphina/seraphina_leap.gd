@@ -22,7 +22,7 @@ const RESUMED_COIL_SPEED_SCALE := 1.35
 const LAND_WAVE_SECONDS := 0.45
 # From phase two on, the coil slips out of its skin and leaves one sac where it took off.
 const SHED_SAC_RADIUS_METERS := 2.2
-const SHED_SAC_DAMAGE_HP := 1.0
+const SHED_SAC_DAMAGE_HP := 1.25
 const EMBRACE_VULNERABLE_SECONDS := 1.80
 const PHASE_THREE_VULNERABLE_SECONDS := 1.30
 
