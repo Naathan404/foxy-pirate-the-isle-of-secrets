@@ -975,7 +975,7 @@ ammo = NodePath("../AmmoComponent")
 
 [node name="MobileController" type="CanvasLayer" parent="." unique_id=2468101214]
 process_mode = 3
-layer = 4
+layer = 40
 script = ExtResource("mobile_controller")
 
 [node name="HurtBox" type="Area3D" parent="." unique_id=953130742 node_paths=PackedStringArray("actor")]

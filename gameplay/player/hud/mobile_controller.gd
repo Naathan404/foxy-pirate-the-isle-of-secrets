@@ -4,6 +4,7 @@ extends CanvasLayer
 const TEXT := preload("res://ui/localization/game_text.gd")
 const UI_FONTS := preload("res://ui/shared/ui_fonts.gd")
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
+const MOBILE_JOYSTICK := preload("res://gameplay/player/hud/mobile_joystick.gd")
 const ATTACK_ICON := preload("res://assets/ui/HUD_Fox/Journey/attack_icon.svg")
 const BAG_ICON := preload("res://assets/ui/HUD_Fox/Weapons/Backpack_Icon.png")
 const POTION_ICON := preload("res://assets/ui/HUD_Fox/Inventory/Consumable_Icon_Inven.png")
@@ -16,6 +17,7 @@ const SKILL := &"skill"
 const ATTACK := &"attack"
 const SWAP := &"swap_potion"
 const NEXT := &"ui_accept"
+const DIALOGUE_NEXT := &"dialogic_default_action"
 const PREVIEW_FINGER := -2
 const ACTION_DEVICE := 32
 const EDGE_MARGIN_PIXELS := 24.0
@@ -30,8 +32,8 @@ const PAPER := Color("#ffe9c0")
 var _player: Player
 var _manager: Node
 var _panel: Control
-var _move: MobileJoystick
-var _aim: MobileJoystick
+var _move: Control
+var _aim: Control
 var _buttons: Dictionary[StringName, Button] = {}
 var _button_actions: Dictionary[StringName, StringName] = {}
 var _aim_buttons: Array[StringName] = [ATTACK, SKILL]
@@ -67,7 +69,10 @@ func _process(_delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not _gameplay_visible or not _can_control():
+	var dialogue_active := _dialogue_active()
+	if not (_gameplay_visible or dialogue_active):
+		return
+	if not dialogue_active and not _can_control():
 		return
 	if event is InputEventScreenTouch:
 		_handle_finger(event.index, event.position, event.pressed, event.canceled)
@@ -96,7 +101,13 @@ func _exit_tree() -> void:
 
 
 func _is_mobile() -> bool:
-	return OS.has_feature("android") or OS.has_feature("ios")
+	return (
+		OS.get_name() in ["Android", "iOS"]
+		or OS.has_feature("mobile")
+		or OS.has_feature("android")
+		or OS.has_feature("ios")
+		or DisplayServer.is_touchscreen_available()
+	)
 
 
 func _build_controls() -> void:
@@ -105,7 +116,9 @@ func _build_controls() -> void:
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_panel)
 	_move = _add_stick(Vector2(0, 1), Vector2(0, -STICK_SIZE_PIXELS))
+	_move.name = "MoveJoystick"
 	_aim = _add_stick(Vector2(1, 1), Vector2(-336, -STICK_SIZE_PIXELS))
+	_aim.name = "AimJoystick"
 
 	var lower_right := Vector2(1, 1)
 	_add_button(ATTACK, "MOBILE_ATTACK", lower_right, Rect2(-88, -88, 88, 88), ATTACK_ICON)
@@ -129,8 +142,8 @@ func _build_controls() -> void:
 	_add_button(&"ui_cancel", "MOBILE_PAUSE", top_center, Rect2(50, 0, 100, 54))
 
 
-func _add_stick(anchor: Vector2, offset: Vector2) -> MobileJoystick:
-	var stick := MobileJoystick.new()
+func _add_stick(anchor: Vector2, offset: Vector2) -> Control:
+	var stick := MOBILE_JOYSTICK.new() as Control
 	_place_control(stick, anchor, Rect2(offset, Vector2.ONE * STICK_SIZE_PIXELS))
 	return stick
 
@@ -212,8 +225,9 @@ func _can_control() -> bool:
 
 func _sync_controls() -> void:
 	var available := _can_control()
+	var dialogue_active := _dialogue_active()
 	var hud_visible := not get_tree().has_group(&"player_hud_hidden")
-	var show_controls := available and hud_visible
+	var show_controls := hud_visible and (available or dialogue_active or _is_mobile())
 	if show_controls != _gameplay_visible:
 		_gameplay_visible = show_controls
 		_panel.visible = show_controls
@@ -225,6 +239,16 @@ func _sync_controls() -> void:
 			_previous_mouse_emulation and not available and not _player.potion_selection_active
 		)
 	if not show_controls:
+		return
+	if dialogue_active and not available:
+		_hide_gameplay_buttons()
+		_button_actions[NEXT] = NEXT
+		_buttons[NEXT].visible = true
+		return
+	if not available:
+		_hide_gameplay_buttons()
+		_move.show()
+		_move.visible = _player.is_action_allowed(MOVE)
 		return
 
 	_move.visible = _player.is_action_allowed(MOVE)
@@ -250,6 +274,23 @@ func _set_button(id: StringName, action: StringName, permitted: bool = false) ->
 	var button := _buttons[id]
 	button.visible = permitted or _player.is_action_allowed(action)
 	_button_actions[id] = action
+
+
+func _hide_gameplay_buttons() -> void:
+	for id: StringName in _buttons:
+		_buttons[id].visible = false
+	_move.hide()
+	_aim.hide()
+
+
+func _dialogue_active() -> bool:
+	var dialogic := get_node_or_null("/root/Dialogic")
+	if is_instance_valid(dialogic) and dialogic.get("current_timeline") != null:
+		return true
+	for node: Node in get_tree().get_nodes_in_group(&"mobile_dialogue_ui"):
+		if bool(node.get("talking")):
+			return true
+	return false
 
 
 func _sync_charm_button(index: int) -> void:
@@ -300,7 +341,7 @@ func _handle_finger(index: int, position: Vector2, pressed: bool, canceled: bool
 			_buttons[SWAP].set_pressed_no_signal(true)
 		_:
 			_buttons[control_id].set_pressed_no_signal(true)
-			_send_action(_button_actions[control_id], 1.0)
+			_send_control_action(control_id, 1.0)
 
 
 func _drag_finger(index: int, position: Vector2) -> void:
@@ -311,14 +352,15 @@ func _drag_finger(index: int, position: Vector2) -> void:
 	var point := position - _panel.position
 	match id:
 		MOVE:
-			_move.update_from(point)
-			_set_movement(_move.direction)
+			_move.call("update_from", point)
+			_set_movement(_move.get("direction"))
 			if AIM not in _touch_controls.values():
 				_player.mobile_aim_offset_pixels = Vector2.ZERO
 		AIM:
-			_aim.update_from(point)
-			if not _aim.direction.is_zero_approx():
-				_player.mobile_aim_offset_pixels = _aim.direction * AIM_REACH_PIXELS
+			_aim.call("update_from", point)
+			var aim_direction: Vector2 = _aim.get("direction")
+			if not aim_direction.is_zero_approx():
+				_player.mobile_aim_offset_pixels = aim_direction * AIM_REACH_PIXELS
 		_:
 			if id in _aim_buttons:
 				var offset := position - _touch_origins[index]
@@ -332,10 +374,10 @@ func _release_finger(index: int, canceled: bool) -> void:
 	_touch_origins.erase(index)
 	match id:
 		MOVE:
-			_move.direction = Vector2.ZERO
+			_move.set("direction", Vector2.ZERO)
 			_set_movement(Vector2.ZERO)
 		AIM:
-			_aim.direction = Vector2.ZERO
+			_aim.set("direction", Vector2.ZERO)
 		SWAP:
 			_buttons[SWAP].set_pressed_no_signal(false)
 			if not canceled and is_instance_valid(_player.potion_selector):
@@ -343,7 +385,7 @@ func _release_finger(index: int, canceled: bool) -> void:
 				_sync_controls()
 		_:
 			_buttons[id].set_pressed_no_signal(false)
-			_send_action(_button_actions[id], 0.0)
+			_send_control_action(id, 0.0)
 
 
 func _control_at(position: Vector2) -> StringName:
@@ -380,6 +422,12 @@ func _send_action(action: StringName, strength: float) -> void:
 	event.pressed = strength > 0.0
 	event.strength = strength
 	Input.parse_input_event(event)
+
+
+func _send_control_action(control_id: StringName, strength: float) -> void:
+	_send_action(_button_actions[control_id], strength)
+	if control_id == NEXT:
+		_send_action(DIALOGUE_NEXT, strength)
 
 
 func _cancel_touches() -> void:

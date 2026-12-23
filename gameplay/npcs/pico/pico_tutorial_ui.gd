@@ -90,6 +90,7 @@ var _spoken_text := ""
 
 
 func _ready() -> void:
+	add_to_group("mobile_dialogue_ui")
 	# Below Inventory (15) and Quick Potions (20); above the ordinary world HUD.
 	layer = 12
 	_typing_sound = TYPING_SOUND.new()
@@ -156,7 +157,13 @@ func _input(event: InputEvent) -> void:
 	)
 	if not event.is_pressed():
 		return
-	if not clicked and not event.is_action_pressed("ui_accept", true):
+	if (
+		not clicked
+		and not (
+			event.is_action_pressed("ui_accept", true)
+			or event.is_action_pressed("dialogic_default_action", true)
+		)
+	):
 		return
 	# Charm sockets poll Input, so consuming the event alone does not reserve Space.
 	if _allow_movement and InputMap.event_is_action(event, &"charm_slot_space"):

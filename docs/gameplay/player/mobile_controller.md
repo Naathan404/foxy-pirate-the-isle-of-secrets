@@ -25,6 +25,10 @@ Foxy. Mỗi ngón tay giữ một điều khiển đến khi thả hoặc bị h
 Player, vũ khí, Bùa và menu tiếp tục xử lý các action đó theo luật gameplay.
 Khi mở menu, đổi scene, ẩn HUD hoặc mất focus, overlay nhả các action đang giữ.
 Các menu dùng thao tác chạm giả lập chuột của Godot. Vòng chọn thuốc xử lý chạm trực tiếp.
+Controller nằm trên layer UI cao hơn Dialogic để nút **Tiếp tục** vẫn chạm được.
+Nút này phát cả `ui_accept` và `dialogic_default_action`, nên dùng được cho tutorial
+Pico và hội thoại Dialogic. Khi hội thoại đang chạy, các nút gameplay khác ẩn để
+không gửi nhầm thao tác vào Foxy.
 
 [PlayerAttackAim](../../../gameplay/player/player_attack_aim.gd) chuyển độ lệch ngắm
 so với Foxy sang điểm trên mặt phẳng gameplay. Nếu chưa đặt hướng ngắm, game dùng
