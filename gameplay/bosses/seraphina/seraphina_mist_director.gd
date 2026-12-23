@@ -1,7 +1,7 @@
 class_name SeraphinaMistDirector
 extends Node
-## Drives Seraphina's Mist Curse atmosphere across phases. It never hurts Foxy: every attack
-## comes from a move that Seraphina makes herself.
+## Drives Seraphina's Mist Curse atmosphere and music across phases. It never hurts Foxy: every
+## attack comes from a move that Seraphina makes herself.
 
 const FEEDBACK := preload("res://gameplay/bosses/seraphina/seraphina_feedback.gd")
 
@@ -109,11 +109,22 @@ func _on_fight_started() -> void:
 	_fighting = true
 	_current_phase = 0
 	_p2_banner_shown = false
+	var audio := get_node("/root/AudioManager")
+	audio.set_boss_music(get_parent(), audio.BOSS_MUSIC.PHASE_ONE)
 
 
 func _on_phase_changed(index: int) -> void:
 	_fighting = true
 	_current_phase = index
+	var audio := get_node("/root/AudioManager")
+	audio.set_boss_music(
+		get_parent(),
+		(
+			audio.BOSS_MUSIC.PHASE_THREE
+			if index >= PHASE_THREE_INDEX
+			else audio.BOSS_MUSIC.PHASE_TWO
+		)
+	)
 	if index == PHASE_TWO_INDEX:
 		if not _p2_banner_shown:
 			_p2_banner_shown = true
@@ -134,6 +145,8 @@ func _on_phase_changed(index: int) -> void:
 func _on_fight_finished() -> void:
 	_fighting = false
 	_current_phase = 0
+	var audio := get_node("/root/AudioManager")
+	audio.set_boss_music(get_parent(), audio.BOSS_MUSIC.EXPLORATION)
 	_restore_baseline()
 
 

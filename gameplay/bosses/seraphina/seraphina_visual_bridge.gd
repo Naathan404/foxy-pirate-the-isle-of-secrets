@@ -47,7 +47,7 @@ const MOTIONS := {
 	VisualState.SERPENT_LUNGE: UPPER_RIG.Motion.DASH,
 	VisualState.COIL_GUARD: UPPER_RIG.Motion.GUARD,
 	VisualState.STAGGER: UPPER_RIG.Motion.STAGGER,
-	VisualState.DEATH: UPPER_RIG.Motion.STAGGER,
+	VisualState.DEATH: UPPER_RIG.Motion.FALL,
 	VisualState.LUNGE_WINDUP: UPPER_RIG.Motion.WINDUP,
 	VisualState.MIST_ERUPT: UPPER_RIG.Motion.ERUPT,
 	VisualState.CONSTRICT: UPPER_RIG.Motion.GUARD,
@@ -154,6 +154,7 @@ var _tone := Color.WHITE
 var _tone_step := 0.0
 var _tone_goal := Color.WHITE
 var _curse_light: OmniLight3D
+var _light_energy := 0.0
 var _luminous_motes: CPUParticles3D
 var _mote_material: StandardMaterial3D
 
@@ -260,12 +261,21 @@ func set_phase_visual(phase_index: int, animated: bool = false) -> void:
 	if is_instance_valid(_curse_light):
 		_curse_light.light_color = light_col
 		_curse_light.light_energy = light_energy
+		_light_energy = light_energy
 		_curse_light.omni_range = light_range
 	if is_instance_valid(_luminous_motes):
 		_luminous_motes.color_ramp = _build_fade_gradient(mote_color)
 		_luminous_motes.amount = MOTE_COUNT + _phase_index * 5
 	if is_instance_valid(_tail_chain):
 		_tail_chain.set_phase_visual(_phase_index, animated)
+
+
+func _decay(pale: float, crumble: float) -> void:
+	## The end of the fight: the color drains, then the whole body falls apart.
+	_tail_chain.decay(pale, crumble)
+	_upper_rig.set_ink_parameter(&"pale", pale)
+	_upper_rig.set_ink_parameter(&"crumble", crumble)
+	_curse_light.light_energy = _light_energy * (1.0 - pale)
 
 
 func reset_tail(head_pos: Vector3, facing_dir: Vector3) -> void:
@@ -293,11 +303,11 @@ func update_tail_path(
 		_tail_chain.set_mode(_tail_mode_for_state(), _facing_dir, _state_progress_value)
 		_tail_chain.update_chain(head_pos, velocity, head_height, delta)
 		head_visible = _tail_chain.is_head_visible()
-	var upper_visible := head_visible and _state != VisualState.DEATH and _submerge_ratio <= 0.92
+	var upper_visible := head_visible and _submerge_ratio <= 0.92
 	if is_instance_valid(_upper_rig):
 		_upper_rig.visible = upper_visible
 	if is_instance_valid(_luminous_motes):
-		_luminous_motes.emitting = upper_visible
+		_luminous_motes.emitting = upper_visible and _state != VisualState.DEATH
 	_animate_upper_pose()
 
 
@@ -348,6 +358,9 @@ func body_attack_cmd(cmd: StringName, args: Array = []) -> Array[Vector3]:
 		return []
 	if cmd == &"guard":
 		_tail_chain.set_guard_sheen(float(args[0]))
+		return []
+	if cmd == &"decay":
+		_decay(float(args[0]), float(args[1]))
 		return []
 	if cmd == &"arches":
 		_tail_chain.ring_arch_count = clampi(int(args[0]), 0, 2)
@@ -561,7 +574,9 @@ func _animate_upper_pose(delta: float = 0.0) -> void:
 	if _state == VisualState.COILED_IDLE and not Engine.is_editor_hint():
 		progress = 0.0
 	var motion: UPPER_RIG.Motion = MOTIONS.get(_state, UPPER_RIG.Motion.SLITHER)
-	if _rear_phase == SeraphinaTailChain.TailMode.REAR_LOWER:
+	if _state == VisualState.DEATH:
+		pass
+	elif _rear_phase == SeraphinaTailChain.TailMode.REAR_LOWER:
 		motion = UPPER_RIG.Motion.LOWER
 	elif _rear_phase == SeraphinaTailChain.TailMode.REAR_REBOUND:
 		motion = UPPER_RIG.Motion.REBOUND

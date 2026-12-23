@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode blend_mix, depth_prepass_alpha, cull_disabled, unshaded;
 
+#include "res://gameplay/bosses/seraphina/seraphina_crumble.gdshaderinc"
+
 uniform sampler2D albedo_texture : source_color, filter_linear_mipmap;
 uniform float phase_glow_strength : hint_range(0.0, 3.0) = 0.38;
 uniform vec4 vein_color : source_color = vec4(0.22, 0.85, 0.34, 1.0);
@@ -29,6 +31,12 @@ void fragment() {
 	}
 
 	if (clip_below_ground && world_height < ground_height) {
+		discard;
+	}
+
+	// The pictures are a few meters tall, so the holes match those in the skin.
+	float burn = crumble_burn(UV * vec2(1.0, 5.0), 0.0);
+	if (burn > 0.0) {
 		discard;
 	}
 
@@ -62,6 +70,6 @@ void fragment() {
 	vec3 final_rgb = base_rgb + vein_emission + rim_emission;
 	final_rgb = mix(final_rgb, vec3(1.0), hit_flash);
 
-	ALBEDO = final_rgb;
+	ALBEDO = crumble_tint(final_rgb, 0.0, burn);
 	ALPHA = tex.a;
 }

@@ -127,8 +127,8 @@ func cancel() -> void:
 	_pitch = 0.0
 
 
-func clear_effects() -> void:
-	_vfx.clear()
+func close_holes() -> void:
+	_vfx.close_all()
 
 
 func tick_effects(boss: Variant, delta: float) -> void:

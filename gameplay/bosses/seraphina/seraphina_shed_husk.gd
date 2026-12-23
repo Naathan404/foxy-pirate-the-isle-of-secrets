@@ -15,7 +15,6 @@ const PEEL_SECONDS := 0.40
 const PEEL_DONE := 1.1
 const DISSOLVE_SECONDS := 0.85
 const MAX_SACS := 4
-const SPARK_COUNT := 60
 # Old skin is dry: the colors of the living body, but paler.
 const FADED_SHARE := 0.45
 const FADED_COLOR := Color(0.80, 0.84, 0.70)
@@ -80,22 +79,4 @@ func crumble() -> void:
 	if _crumbled_at < INF:
 		return
 	_crumbled_at = _age
-	var sparks := CPUParticles3D.new()
-	sparks.emitting = false
-	sparks.one_shot = true
-	sparks.explosiveness = 0.6
-	sparks.amount = SPARK_COUNT
-	sparks.lifetime = DISSOLVE_SECONDS
-	sparks.emission_shape = CPUParticles3D.EMISSION_SHAPE_POINTS
-	sparks.emission_points = _points
-	sparks.direction = Vector3.UP
-	sparks.spread = 60.0
-	sparks.initial_velocity_min = 0.6
-	sparks.initial_velocity_max = 2.4
-	sparks.gravity = Vector3.ZERO
-	sparks.color = Color(_glow, 1.0)
-	sparks.mesh = MIST.spark_mesh()
-	add_child(sparks)
-	sparks.top_level = true
-	sparks.global_transform = Transform3D.IDENTITY
-	sparks.emitting = true
+	MIST.crumble_sparks(self, _points, Color(_glow, 1.0), DISSOLVE_SECONDS)

@@ -216,7 +216,7 @@ Khi nâng cấp sang **Spine 2D** về sau, chỉ cần thay lớp render bên t
 
 ```text
                     [ Cửa Bắc -> room_03.tscn ]
-                     (Khóa rễ đước khi vào trận)
+                     (Cổng đá chặn khi vào trận)
               ╔═════════════════════════════════════╗
               ║   🌲🌲  Vành đai Tràm + Đước  🌲🌲   ║
               ║  [LuminousBloom]       [GaleBulb]   ║
@@ -233,7 +233,7 @@ Khi nâng cấp sang **Spine 2D** về sau, chỉ cần thay lớp render bên t
                    Kích thước sàn: 38.3 × 43.7 m
 ```
 
-- **Lối vào & Khóa phòng:** Foxy đi từ hướng Bắc ([room_03.tscn](../../world/biomes/misty_swamp/map/room_03.tscn)), bước qua `ActivationArea` sẽ khóa cửa Bắc bằng rễ đước, chạy Intro Cutscene rồi vào trận; hạ boss xong cửa tự mở lại và lưu trạng thái qua `BossEncounter`.
+- **Lối vào & Khóa phòng:** Foxy đi từ hướng Bắc ([room_03.tscn](../../world/biomes/misty_swamp/map/room_03.tscn)), bước qua `ActivationArea` sẽ khóa cửa Bắc bằng cổng đá (`BossGateNorth`), chạy Intro Cutscene rồi vào trận; hạ boss xong cửa tự mở lại, rương rơi ở `RewardSpot` và trạng thái lưu qua `BossEncounter`.
 - **Vùng di chuyển đất khô:** Toàn bộ lối từ cửa Bắc xuống tâm sân và vành tròn quanh tâm là **đất khô + nước nông**; `MudZone` chỉ đặt thành 2–3 mảng nhỏ ở rìa sân để tạo áp lực chọn góc, không bẫy người chơi ngay cửa vào.
 
 ---

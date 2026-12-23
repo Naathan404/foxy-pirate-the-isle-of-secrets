@@ -4,6 +4,7 @@ extends MeshInstance3D
 
 const SHADER := preload("res://gameplay/bosses/seraphina/seraphina_tail_shadow.gdshader")
 const MAX_SAMPLES := 37
+const SHADOW_COLOR := Color(0.04, 0.05, 0.08, 0.48)
 const GROUND_LIFT_METERS := 0.03
 const SHADOW_OFFSET_PER_METER := Vector2(0.8, -0.6)
 const MAX_CAST_HEIGHT_METERS := 5.5
@@ -22,6 +23,13 @@ func _ready() -> void:
 	_material = ShaderMaterial.new()
 	_material.shader = SHADER
 	material_override = _material
+	fade(0.0)
+
+
+func fade(share: float) -> void:
+	_material.set_shader_parameter(
+		&"shadow_color", Color(SHADOW_COLOR, SHADOW_COLOR.a * (1.0 - share))
+	)
 
 
 func update_projection(
