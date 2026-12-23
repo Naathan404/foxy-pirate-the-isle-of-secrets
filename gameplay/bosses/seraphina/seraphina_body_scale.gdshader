@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled;
 
 #include "res://gameplay/bosses/seraphina/seraphina_body_shape.gdshaderinc"
+#include "res://gameplay/bosses/seraphina/seraphina_crumble.gdshaderinc"
 
 uniform vec4 body_color : source_color = vec4(0.24, 0.39, 0.29, 1.0);
 uniform vec4 scale_edge_color : source_color = vec4(0.12, 0.23, 0.17, 1.0);
@@ -49,6 +50,10 @@ void vertex() {
 }
 
 void fragment() {
+	float burn = crumble_burn(UV, UV2.x);
+	if (burn > 0.0) {
+		discard;
+	}
 	float row = floor(UV.y * 3.5);
 	vec2 cell = fract(vec2(UV.x * 12.0 + mod(row, 2.0) * 0.5, UV.y * 3.5));
 	vec2 centered = abs(cell - vec2(0.5));
@@ -103,5 +108,5 @@ void fragment() {
 	base *= 1.0 - contact * contact_shade_strength;
 	vec3 guard_tint = vec3(0.55, 0.72, 0.65) * (1.0 - facing) * guard_sheen * 0.65;
 	vec3 shaded = mix(base + phase_color + guard_tint, outline_color.rgb, outline);
-	ALBEDO = shaded;
+	ALBEDO = crumble_tint(shaded, UV2.x, burn);
 }

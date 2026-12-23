@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 
-uniform vec4 shadow_color : source_color = vec4(0.04, 0.05, 0.08, 0.48);
+uniform vec4 shadow_color : source_color;
 uniform int sample_count = 0;
 // Each sample stores projected XZ, radius including the soft edge, and height fade.
 uniform vec4 shadow_samples[37];

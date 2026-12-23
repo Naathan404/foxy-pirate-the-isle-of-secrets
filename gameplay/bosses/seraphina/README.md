@@ -172,6 +172,19 @@ chuyển qua `_steer_and_move` vì thế rẽ theo `BODY_TURN_RADIUS_METERS = 2.
 - **Sóng chấn** (`seraphina_clear_wave.gdshader`) trong suốt, chỉ bẻ cong hình mặt đất và có một
   gờ sáng mảnh. Sóng gây sát thương đúng dải `BAND_METERS` được vẽ.
 
+## Cảnh bại trận
+
+`seraphina_defeat.gd` chạy khoảng 4,6 giây từ lúc boss hết máu:
+
+1. Cổ hạ xuống, Seraphina gượng dậy vươn tay lần cuối rồi buông, ngã ra phía không có thân che.
+2. Màu nhạt dần từ cổ xuống chóp đuôi, ánh sáng quanh boss tắt.
+3. Cả thân tan từ cổ xuống đuôi (`seraphina_crumble.gdshaderinc`, dùng chung cho thân trên, vảy
+   và viền), rồi rương mới rơi (`_on_defeat_finished`).
+
+Cổng phòng mở ngay khi boss hết máu và thân không còn cản đường, nên người chơi không phải chờ. Rời
+phòng giữa cảnh thì lần sau vào vẫn có rương, vì `BossEncounter` đã lưu chiến thắng. Boss hết máu
+khi đang bay thì rơi nốt xuống chỗ đáp, không gây sát thương, rồi mới ngã.
+
 ## Hành vi chiến đấu & chống spam
 
 - `PATROL` dùng thế rình mồi cắt góc (`compute_predator_slither_velocity`) và tự đảo

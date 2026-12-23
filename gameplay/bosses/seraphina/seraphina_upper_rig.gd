@@ -20,6 +20,7 @@ enum Motion {
 	STAGGER,
 	GAZE,
 	ERUPT,
+	FALL,
 }
 
 enum Face { WATCH, BLINK, WORRIED, HISS, AIM, HURT, PROTECT }
@@ -29,6 +30,10 @@ const ART := "res://assets/sprites/bosses/seraphina_v2/rig/"
 const POSE_RESPONSE_PER_SECOND := 20.0
 const SPIT_RECOIL_SECONDS := 0.26
 const STAGGER_SETTLE_SECONDS := 0.48
+## When the reaching hand drops in her last pose.
+const LET_GO_SECONDS := 1.25
+const LAST_REACH_SECONDS := 0.35
+const FALL_LIMP_SECONDS := 0.45
 const BLINK_INTERVAL_SECONDS := 3.9
 const BLINK_SECONDS := 0.13
 const HEAD_PIVOT := Vector2(113.0, 181.0)
@@ -55,6 +60,8 @@ const REACH := Vector4(-29.0, 9.0, -23.0, 12.0)
 const IMPACT := Vector4(-34.0, -16.0, -39.0, -3.0)
 const PROTECT := Vector4(12.0, -18.0, -159.0, -20.0)
 const HURT := Vector4(-15.0, 19.0, -128.0, -11.0)
+const LAST_REACH := Vector4(-34.0, 14.0, -30.0, -8.0)
+const FALLEN := Vector4(-72.0, -22.0, -62.0, 14.0)
 const READY_TO_SPIT := Vector4(12.0, 4.0, -121.0, 2.0)
 const SPITTING := Vector4(-13.0, -2.0, -87.0, 7.0)
 
@@ -111,7 +118,11 @@ func pose(
 	motion: Motion, progress: float, seconds: float, state_seconds: float, delta: float
 ) -> void:
 	var eased := smoothstep(0.0, 1.0, progress)
-	var sway := sin(seconds * 3.6)
+	# Nothing sways once she has let go.
+	var life := 1.0
+	if motion == Motion.FALL:
+		life = 1.0 - smoothstep(LET_GO_SECONDS, LET_GO_SECONDS + FALL_LIMP_SECONDS, state_seconds)
+	var sway := sin(seconds * 3.6) * life
 	var target := _sample_angles(motion, eased, state_seconds)
 	target += Vector4(2.0, -3.0, 6.0, -2.0) * sway
 	var flex := _sample_stretch(motion, eased)
@@ -128,7 +139,7 @@ func pose(
 	_update_face(_sample_face(motion, progress, seconds, state_seconds))
 	_light_eyes(seconds)
 	for index: int in range(_hair.size()):
-		var wave := sin(seconds * 4.9 - float(index) * 1.4)
+		var wave := sin(seconds * 4.9 - float(index) * 1.4) * life
 		var drag := (_angles.x - target.x) * 0.68
 		_hair[index].rotation_degrees.z = wave * 11.0 + drag
 
@@ -185,6 +196,13 @@ func _sample_angles(motion: Motion, progress: float, state_seconds: float) -> Ve
 			angles = REST.lerp(Vector4(11.0, 11.0, -67.0, -12.0), progress)
 		Motion.ERUPT:
 			angles = REACH
+		Motion.FALL:
+			angles = HURT.lerp(
+				LAST_REACH, smoothstep(LAST_REACH_SECONDS, LET_GO_SECONDS * 0.8, state_seconds)
+			).lerp(
+				FALLEN,
+				smoothstep(LET_GO_SECONDS, LET_GO_SECONDS + FALL_LIMP_SECONDS, state_seconds)
+			)
 	return angles
 
 
@@ -221,6 +239,10 @@ func _sample_face(motion: Motion, progress: float, seconds: float, state_seconds
 			return Face.HISS if progress > 0.35 and progress < 0.75 else Face.WORRIED
 		Motion.STAGGER:
 			return Face.HURT if state_seconds < STAGGER_SETTLE_SECONDS else Face.WORRIED
+		Motion.FALL:
+			if state_seconds >= LET_GO_SECONDS:
+				return Face.BLINK
+			return Face.HURT if state_seconds < LAST_REACH_SECONDS else Face.WORRIED
 	if not Engine.is_editor_hint() and fposmod(seconds, BLINK_INTERVAL_SECONDS) < BLINK_SECONDS:
 		return Face.BLINK
 	return Face.WATCH

@@ -80,7 +80,8 @@ static func tick_charge(boss: Variant, delta: float) -> void:
 		_take_off(boss)
 
 
-static func tick_airborne(boss: Variant, delta: float) -> void:
+static func fly(boss: Variant, delta: float) -> float:
+	## Moves the coil along its arc and returns how much of the flight is done.
 	boss._state_remaining_seconds -= delta
 	var progress := REAR.state_progress(boss)
 	var at: Vector3 = boss._leap_launch_pos.lerp(
@@ -88,6 +89,11 @@ static func tick_airborne(boss: Variant, delta: float) -> void:
 	)
 	boss.global_position = Vector3(at.x, boss._ground_y, at.z)
 	boss._visual_bridge.set_neck_charge_progress(progress)
+	return progress
+
+
+static func tick_airborne(boss: Variant, delta: float) -> void:
+	var progress := fly(boss, delta)
 	boss._telegraph.show_surge_ring(
 		boss._leap_ring_center, boss._leap_radius, progress, VFX.warning(boss.phase_index)
 	)

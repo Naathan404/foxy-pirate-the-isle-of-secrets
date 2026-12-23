@@ -56,6 +56,21 @@ static func play_slam(context: Node, at: Vector3, heavy: bool = false) -> void:
 		screen_shake(context, 10.0, 0.24, Vector3.DOWN)
 
 
+static func play_defeat(context: Node, at: Vector3) -> void:
+	play_sfx(context, SFX_GROWL, at, 2.0, 0.62)
+	play_sfx(context, SFX_STAGGER, at, 0.0, 0.8)
+	screen_shake(context, 10.0, 0.30)
+
+
+static func play_defeat_thud(context: Node, at: Vector3) -> void:
+	play_sfx(context, SFX_CRAB_SLAM, at, -5.0, 0.7)
+	screen_shake(context, 4.0, 0.18, Vector3.DOWN)
+
+
+static func play_defeat_crumble(context: Node, at: Vector3) -> void:
+	play_sfx(context, SFX_VINE_DEATH, at, -2.0, 0.7)
+
+
 static func play_whip(context: Node, at: Vector3, swing: Vector3) -> void:
 	play_sfx(context, SFX_WHIRL, at, 0.5, 1.18)
 	play_sfx(context, SFX_SPINES, at, -2.5, 1.1)

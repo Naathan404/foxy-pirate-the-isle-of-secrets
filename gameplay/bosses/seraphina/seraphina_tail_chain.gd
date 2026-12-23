@@ -231,6 +231,11 @@ func set_phase_visual(phase_index: int, animated: bool = false) -> void:
 	_skin.wear(phase_index, animated)
 
 
+func decay(pale: float, crumble: float) -> void:
+	_skin.decay(pale, crumble)
+	_body_shadow.fade(crumble)
+
+
 func set_guard_sheen(strength: float) -> void:
 	if is_instance_valid(_body_material):
 		_body_material.set_shader_parameter(&"guard_sheen", clampf(strength, 0.0, 1.0))

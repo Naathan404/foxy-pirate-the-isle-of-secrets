@@ -79,6 +79,11 @@ func advance(delta: float) -> void:
 		_set_parameter("morph", _morph)
 
 
+func decay(pale: float, crumble: float) -> void:
+	_set_parameter(&"pale", pale)
+	_set_parameter(&"crumble", crumble)
+
+
 func is_changing() -> bool:
 	return _morph < FINISHED
 

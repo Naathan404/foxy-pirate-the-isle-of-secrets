@@ -19,6 +19,9 @@ const PUFF_SIZE_METERS := 1.9
 const RENDER_PRIORITY := 113
 const SPARK_SECONDS := 0.65
 const SPARK_SIZE_METERS := 0.34
+const CRUMBLE_SPARK_COUNT := 60
+const BURST_EXPLOSIVENESS := 0.95
+const CRUMBLE_EXPLOSIVENESS := 0.6
 
 # Shared by every burst, so a fight does not build them again and again.
 static var _puff: QuadMesh
@@ -94,6 +97,30 @@ static func spark_burst(
 	_release(sparks, parent, at)
 
 
+static func crumble_sparks(
+	parent: Node, points: PackedVector3Array, color: Color, seconds: float
+) -> void:
+	## Motes that rise along a whole body while it falls apart.
+	if not _can_spawn(parent):
+		return
+	var sparks := CPUParticles3D.new()
+	sparks.name = "SeraphinaCrumble"
+	sparks.top_level = true
+	sparks.amount = CRUMBLE_SPARK_COUNT
+	sparks.lifetime = seconds
+	sparks.emission_shape = CPUParticles3D.EMISSION_SHAPE_POINTS
+	sparks.emission_points = points
+	sparks.direction = Vector3.UP
+	sparks.spread = 60.0
+	sparks.initial_velocity_min = 0.6
+	sparks.initial_velocity_max = 2.4
+	sparks.gravity = Vector3.ZERO
+	sparks.color = Color(color, 1.0)
+	sparks.mesh = spark_mesh()
+	# The points are world positions.
+	_release(sparks, parent, Vector3.ZERO, CRUMBLE_EXPLOSIVENESS)
+
+
 static func puff_mesh() -> QuadMesh:
 	if _puff == null:
 		var material := ShaderMaterial.new()
@@ -125,10 +152,13 @@ static func _quad(size_meters: float, material: Material) -> QuadMesh:
 	return quad
 
 
-static func _release(particles: CPUParticles3D, parent: Node, at: Vector3) -> void:
+static func _release(
+	particles: CPUParticles3D, parent: Node, at: Vector3,
+	explosiveness: float = BURST_EXPLOSIVENESS
+) -> void:
 	particles.emitting = false
 	particles.one_shot = true
-	particles.explosiveness = 0.95
+	particles.explosiveness = explosiveness
 	parent.add_child(particles)
 	particles.global_position = at
 	particles.finished.connect(particles.queue_free)

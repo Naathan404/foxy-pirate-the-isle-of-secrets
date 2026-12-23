@@ -57,19 +57,23 @@ func tick(boss: Variant, delta: float) -> void:
 		if _ages[i] < HOLE_MIN_SECONDS or _is_busy(hole.global_position, body):
 			continue
 		_forget(i)
-		var tween := hole.create_tween()
-		tween.tween_property(
-			hole.material_override, "shader_parameter/open", 0.0, HOLE_CLOSE_SECONDS
-		)
-		tween.tween_callback(hole.queue_free)
+		_close(hole)
 
 
-func clear() -> void:
+func close_all() -> void:
 	for hole: MeshInstance3D in _holes:
 		if is_instance_valid(hole):
-			hole.queue_free()
+			_close(hole)
 	_holes.clear()
 	_ages.clear()
+
+
+func _close(hole: MeshInstance3D) -> void:
+	var tween := hole.create_tween()
+	tween.tween_property(
+		hole.material_override, "shader_parameter/open", 0.0, HOLE_CLOSE_SECONDS
+	)
+	tween.tween_callback(hole.queue_free)
 
 
 func _forget(index: int) -> void:

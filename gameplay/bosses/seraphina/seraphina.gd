@@ -61,6 +61,7 @@ const COIL_STOMP := preload("res://gameplay/bosses/seraphina/seraphina_coil_stom
 const GAZE := preload("res://gameplay/bosses/seraphina/seraphina_gaze.gd")
 const BURROW := preload("res://gameplay/bosses/seraphina/seraphina_burrow.gd")
 const IMPACT := preload("res://gameplay/bosses/seraphina/seraphina_impact_vfx.gd")
+const DEFEAT := preload("res://gameplay/bosses/seraphina/seraphina_defeat.gd")
 const FEEDBACK := preload("res://gameplay/bosses/seraphina/seraphina_feedback.gd")
 const PRESSURE := preload("res://gameplay/bosses/seraphina/seraphina_pressure.gd")
 const AI_CLASS := preload("res://gameplay/bosses/seraphina/seraphina_ai.gd")
@@ -210,7 +211,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
-	if (not fighting) and is_instance_valid(_visual_bridge):
+	if not fighting and not dead and is_instance_valid(_visual_bridge):
 		_visual_bridge.update_tail_path(global_position, Vector3.ZERO, 0.0, delta)
 
 
@@ -306,15 +307,33 @@ func _on_phase_entered(index: int) -> void:
 
 func _on_fight_ended() -> void:
 	var head_height := _burrow.head_height
+	var in_the_air := _state == State.LEAP_AIRBORNE
+	REAR.begin_interrupt(self)
 	_reset_combat_posture(false)
-	_burrow.clear_effects()
+	_state = State.STAGGERED
+	velocity = Vector3.ZERO
 	_visual_bridge.set_tail_colliders_enabled(false)
-	_visual_bridge.play_state(VISUAL_BRIDGE_SCRIPT.VisualState.DEATH, _dir_to_target())
-	_visual_bridge.update_tail_path(global_position, Vector3.ZERO, head_height, 0.0)
+	var defeat := DEFEAT.new()
+	defeat.name = "Defeat"
+	add_child(defeat)
+	defeat.finished.connect(_on_defeat_finished)
+	defeat.begin(self, head_height, in_the_air)
 	_cleanup_active_hazards(true)
 	if is_instance_valid(_fight_camera):
 		_fight_camera.end_area_framing(self, CAMERA_BLEND_SECONDS)
 		_fight_camera = null
+
+
+func _should_spawn_reward_on_death() -> bool:
+	# The chest waits until the body is gone.
+	return false
+
+
+func _on_defeat_finished() -> void:
+	_burrow.close_holes()
+	_visual_bridge.visible = false
+	_visual_bridge.process_mode = Node.PROCESS_MODE_DISABLED
+	_spawn_reward()
 
 
 func get_visual_bridge() -> SeraphinaVisualBridge:
