@@ -153,6 +153,7 @@ các lối nội vùng đều hai chiều. Lối Secret vẫn cần cơ chế ph
 - **02 — Trại Rễ Cuối:** checkpoint trước đoạn ngoặt qua Raid 28.
 - **03 — Lối Vào Tâm Đầm:** checkpoint cuối, ngay trước cửa boss.
 - **05 — Tâm Đầm Cổ Thụ:** Boss **Seraphina, the Venomous** ở cuối nhánh tây nam (nền Large).
+  Vào sâu trong sân thì cổng đá trồi lên chặn cầu bắc; hạ boss thì cổng chìm và rương rơi giữa sân.
 
 Một đường ngắn nhất từ điểm vào tới boss (**25 lần chuyển phòng**):
 
