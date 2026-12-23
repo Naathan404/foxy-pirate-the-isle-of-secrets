@@ -65,4 +65,4 @@ func _apply_plugged() -> void:
 	if is_instance_valid(stream):
 		stream.enabled = false
 	if is_instance_valid(pillar):
-		pillar.set_doused.call_deferred(false)
+		pillar.confirm_activation()

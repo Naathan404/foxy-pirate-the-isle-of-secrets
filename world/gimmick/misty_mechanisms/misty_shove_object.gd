@@ -36,6 +36,7 @@ const LAUNCH_ARC_METERS := 1.6
 ## Shown after the first shove of an object that breaks (a cracked coffin). Same frame as `texture`.
 @export var worn_texture: Texture2D
 @export_range(0.001, 0.05, 0.0001) var sprite_pixel_size: float = 0.0107
+@export var sprite_modulate := Color.WHITE
 @export_group("Movement")
 @export_range(0.3, 3.0, 0.05, "suffix:m") var footprint_radius_meters: float = 0.85
 @export_range(1.0, 20.0, 0.5, "suffix:m") var travel_meters: float = 6.0
@@ -107,6 +108,9 @@ func is_moving() -> bool:
 func lock_at(point: Vector3) -> void:
 	_moving = false
 	_locked = true
+	var marker := get_node_or_null("InteractionMarker") as Label3D
+	if marker != null:
+		marker.hide()
 	global_position = Vector3(point.x, global_position.y, point.z)
 
 
@@ -314,6 +318,7 @@ func _build() -> void:
 	var sprite := Sprite3D.new()
 	sprite.texture = texture
 	sprite.pixel_size = sprite_pixel_size
+	sprite.modulate = sprite_modulate
 	sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	sprite.shaded = true
 	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD

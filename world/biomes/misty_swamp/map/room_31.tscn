@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://cfwv61mqsej61"]
 
+[ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/venom_vine.tscn" id="guard_CacheVine"]
+
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/base_scenes/base_large_room.tscn" id="1_base"]
 
 [ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/misty_swamp_room_31_ground.tres" id="ground_variant"]
@@ -113,12 +115,20 @@ position = Vector3(4.5, 0.2941122, 4.5)
 position = Vector3(-3.5, 0.2941122, 9)
 
 [node name="EliteMushroom4" parent="RoomEnemies" instance=ExtResource("transition_elite_mushroom")]
-position = Vector3(6.5, 0.2941122, 8)
+position = Vector3(8, 0.2941122, 6)
+great_spore_max_uses = 2
+great_spore_count_per_cast = 3
+great_spore_eggs_per_cast = 1
+great_spore_max_active_minions = 1
+
+[node name="CacheVine" parent="RoomEnemies" instance=ExtResource("guard_CacheVine")]
+position = Vector3(-1, 0.2941122, 7)
 
 [node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("enemies")]
 position = Vector3(2.5, 0.2941122, 6)
 script = ExtResource("room_reward")
-enemies = [NodePath("../RoomEnemies/Mushroom1"), NodePath("../RoomEnemies/Mushroom2"), NodePath("../RoomEnemies/Mushroom3"), NodePath("../RoomEnemies/EliteMushroom4")]
+wait_for_mushroom_brood = true
+enemies = [NodePath("../RoomEnemies/Mushroom1"), NodePath("../RoomEnemies/Mushroom2"), NodePath("../RoomEnemies/Mushroom3"), NodePath("../RoomEnemies/EliteMushroom4"), NodePath("../RoomEnemies/CacheVine")]
 completion_flag = &"misty_room_31_reward_earned"
 
 [node name="Harvestables" type="Node3D" parent="."]
@@ -551,29 +561,33 @@ shore_texture = ExtResource("swamp_shore")
 shore_rect = Vector4(-37.72324, -41.66904, 75.69053, 87.52884)
 shore_reach_meters = 16.0
 surface_height_meters = 0.294
-background_color = Color(0.4, 0.42, 0.36, 1.0)
-ambient_color = Color(0.76, 0.74, 0.62, 1.0)
-ambient_energy = 0.78
-light_color = Color(0.98, 0.92, 0.76, 1.0)
-light_energy = 0.85
-water_deep_color = Color(0.4, 0.42, 0.36, 1.0)
+background_color = Color(0.46, 0.4, 0.29, 1)
+ambient_color = Color(0.82, 0.75, 0.61, 1)
+ambient_energy = 0.83
+light_color = Color(1, 0.89, 0.69, 1)
+light_energy = 0.94
+water_deep_color = Color(0.39, 0.34, 0.25, 1)
 water_lagoon_color = Color(0.2, 0.24, 0.19, 1.0)
-water_shallow_color = Color(0.28, 0.3, 0.22, 1.0)
+water_shallow_color = Color(0.34, 0.32, 0.22, 1)
 water_reef_color = Color(0.24, 0.27, 0.2, 1.0)
 water_caustic_color = Color(0.7, 0.72, 0.5, 1.0)
 water_foam_color = Color(0.44, 0.44, 0.34, 1.0)
 caustic_strength = 0.06
 grade_exposure = 1
-grade_saturation = 0.86
-grade_tint = Color(1, 0.97, 0.88, 1.0)
-grade_vignette = 0.34
-leaf_color = Color(0.6, 0.52, 0.3, 0.7)
-trail_count = 6
-trail_color = Color(0.9, 0.86, 0.7, 0.08)
+grade_saturation = 0.97
+grade_tint = Color(1, 0.94, 0.79, 1)
+grade_vignette = 0.22
+leaf_color = Color(0.73, 0.55, 0.28, 0.72)
+trail_count = 9
+trail_color = Color(0.91, 0.77, 0.5, 0.12)
+wind_velocity = Vector2(94, 8)
+leaf_count = 13
+leaf_size = 8.0
+gust_period = 6.0
 
 [node name="SwampFog" parent="." instance=ExtResource("ambient_fog")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
-fog_density = 0.24
+fog_density = 0.08
 
 [node name="Boardwalk" parent="Exits/UpPath" index="3"]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.0, 0.107633, -4.917133)

@@ -144,7 +144,7 @@ burrow_texture = ExtResource("6_qccw6")
 [node name="RoomReward" type="Marker3D" parent="." index="7" unique_id=1668700031 node_paths=PackedStringArray("enemies")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.25, 0)
 script = ExtResource("room_reward")
-enemies = [NodePath("../RoomEnemies/VenomVine1"), NodePath("../RoomEnemies/VenomVine2")]
+enemies = [NodePath("../RoomEnemies/VenomVine1"), NodePath("../RoomEnemies/VenomVine2"), NodePath("../RoomEnemies/EliteVenomVine")]
 completion_flag = &"misty_room_09_reward_earned"
 chest_name = &"TreasureChest"
 chest_gold_range = Vector2i(20, 30)
@@ -511,13 +511,13 @@ region_rect = Rect2(512, 0, 256, 256)
 [node name="MistyRoomLook" type="Node" parent="." index="15" unique_id=1436616145]
 editor_description = "Generated look of this environment type: environment, sun, swamp water, grade, leaves."
 script = ExtResource("look_script")
-background_color = Color(0.1, 0.2, 0.23, 1)
+background_color = Color(0.16, 0.2, 0.33, 1)
 ambient_color = Color(0.4, 0.62, 0.66, 1)
 ambient_energy = 0.68
 glow_intensity = 0.85
-light_color = Color(0.62, 0.84, 0.9, 1)
+light_color = Color(0.99, 0.94, 0.79, 1)
 light_energy = 0.62
-water_deep_color = Color(0.1, 0.2, 0.23, 1)
+water_deep_color = Color(0.16, 0.2, 0.33, 1)
 water_lagoon_color = Color(0.05, 0.15, 0.18, 1)
 water_shallow_color = Color(0.17, 0.27, 0.24, 1)
 water_reef_color = Color(0.12, 0.21, 0.19, 1)
@@ -527,15 +527,23 @@ shore_texture = ExtResource("swamp_shore")
 shore_rect = Vector4(-34.61992, -38.01719, 69.44902, 79.59615)
 surface_height_meters = 0.252
 grade_saturation = 0.84
-grade_tint = Color(0.88, 1, 1, 1)
+grade_tint = Color(0.96, 0.98, 1, 1)
 grade_vignette = 0.5
-leaf_color = Color(0.34, 0.42, 0.28, 0.7)
-trail_count = 6
-trail_color = Color(0.72, 0.84, 0.82, 0.09)
+leaf_color = Color(0.67, 0.72, 0.9, 0.64)
+trail_count = 2
+trail_color = Color(0.67, 0.72, 0.9, 0.055)
+caustic_strength = 0.06
+grade_exposure = 0.96
+wind_velocity = Vector2(12, 2)
+gust_period = 18
+leaf_count = 4
 
 [node name="SwampFog" parent="." index="16" unique_id=18286038 instance=ExtResource("ambient_fog")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
-fog_density = 0.34
+fog_density = 0.15
+fog_color = Color(0.67, 0.72, 0.9, 1)
+fog_shadow_color = Color(0.469, 0.504, 0.63, 1)
+drift_velocity_mps = Vector2(0.168, 0.028)
 
 [node name="Announcement" type="Node" parent="." index="17" unique_id=58411938]
 editor_description = "Room title card shown each time Foxy arrives (EN key; VI in gameplay_vi.tres)."

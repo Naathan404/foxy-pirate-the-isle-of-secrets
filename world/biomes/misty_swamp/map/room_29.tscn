@@ -158,9 +158,6 @@ pico_scene = ExtResource("plants_guide_pico")
 [node name="Mushroom1" parent="RoomEnemies" instance=ExtResource("room_enemy_mushroom")]
 position = Vector3(4.5, 0.2521, -9)
 
-[node name="Mushroom2" parent="RoomEnemies" instance=ExtResource("room_enemy_mushroom")]
-position = Vector3(8.5, 0.2521, -9)
-
 [node name="VenomVine1" parent="RoomEnemies" instance=ExtResource("room_enemy_venom_vine")]
 position = Vector3(11.5, 0.2521, -11)
 
@@ -526,29 +523,35 @@ shore_texture = ExtResource("swamp_shore")
 shore_rect = Vector4(-43.93737, -31.40345, 88.17352, 67.69712)
 shore_reach_meters = 16.0
 surface_height_meters = 0.252
-background_color = Color(0.3, 0.41, 0.41, 1.0)
-ambient_color = Color(0.6, 0.74, 0.74, 1.0)
+background_color = Color(0.3, 0.26, 0.14, 1)
+ambient_color = Color(0.6, 0.74, 0.74, 1)
 ambient_energy = 0.78
-light_color = Color(0.9, 0.9, 0.82, 1.0)
+light_color = Color(1, 0.92, 0.75, 1)
 light_energy = 0.82
-water_deep_color = Color(0.3, 0.41, 0.41, 1.0)
-water_lagoon_color = Color(0.11, 0.21, 0.21, 1.0)
-water_shallow_color = Color(0.17, 0.27, 0.24, 1.0)
-water_reef_color = Color(0.12, 0.21, 0.19, 1.0)
-water_caustic_color = Color(0.45, 0.62, 0.56, 1.0)
-water_foam_color = Color(0.26, 0.38, 0.35, 1.0)
+water_deep_color = Color(0.3, 0.26, 0.14, 1)
+water_lagoon_color = Color(0.11, 0.21, 0.21, 1)
+water_shallow_color = Color(0.17, 0.27, 0.24, 1)
+water_reef_color = Color(0.12, 0.21, 0.19, 1)
+water_caustic_color = Color(0.45, 0.62, 0.56, 1)
+water_foam_color = Color(0.26, 0.38, 0.35, 1)
 caustic_strength = 0.06
-grade_exposure = 1.0
+grade_exposure = 1
 grade_saturation = 0.84
-grade_tint = Color(0.97, 0.98, 0.93, 1.0)
+grade_tint = Color(1, 0.97, 0.88, 1)
 grade_vignette = 0.36
-leaf_color = Color(0.34, 0.42, 0.28, 0.7)
-trail_count = 6
-trail_color = Color(0.72, 0.84, 0.82, 0.09)
+leaf_color = Color(0.73, 0.7, 0.56, 0.64)
+trail_count = 2
+trail_color = Color(0.73, 0.7, 0.56, 0.055)
+wind_velocity = Vector2(20, 5)
+gust_period = 15
+leaf_count = 5
 
 [node name="SwampFog" parent="." instance=ExtResource("ambient_fog")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
-fog_density = 0.22
+fog_density = 0.17
+fog_color = Color(0.73, 0.7, 0.56, 1)
+fog_shadow_color = Color(0.511, 0.49, 0.392, 1)
+drift_velocity_mps = Vector2(0.28, 0.07)
 
 [node name="Boardwalk" parent="Exits/RightPath" index="3"]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -5.490185, 0.119443, 0.141101)

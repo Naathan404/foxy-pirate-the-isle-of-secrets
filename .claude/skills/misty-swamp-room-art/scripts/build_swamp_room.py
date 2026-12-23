@@ -1279,7 +1279,12 @@ def look_nodes(layout, theme, shore_rect, has_fog):
 	if not has_fog and layout.get("fog", theme["fog"]) > 0:
 		lines += ['[node name="SwampFog" parent="." instance=ExtResource("ambient_fog")]',
 			"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)",
-			f"fog_density = {layout.get('fog', theme['fog'])}", ""]
+			f"fog_density = {layout.get('fog', theme['fog'])}"]
+		lines += [
+			f"{key} = {gd_value(key, value)}"
+			for key, value in theme.get("fog_appearance", {}).items()
+		]
+		lines.append("")
 	return lines
 
 
@@ -1306,6 +1311,13 @@ def write_material(layout):
 	if layout.get("out_footprint"):
 		template = re.sub(r'(\[ext_resource type="Texture2D" )(?:uid="[^"]*" )?path="[^"]*"( id="footprint"\])',
 			lambda m: f'{m.group(1)}path="res://{layout["out_footprint"]}"{m.group(2)}', template)
+	tint = THEMES.get(layout.get("theme"), {}).get("dry_ground_tint")
+	if tint is not None:
+		template = template.rstrip() + f"\nshader_parameter/dry_ground_tint = {gd_value('', tint)}\n"
+	for slot, plot in zip(("a", "b"), layout.get("furrow_plots", [])):
+		center_x, center_z, half_width, half_depth = plot
+		rect = f"Vector4({center_x}, {center_z}, {half_width}, {half_depth})"
+		template = template.rstrip() + f"\nshader_parameter/furrow_plot_{slot} = {rect}\n"
 	Path(layout["material"]).write_text(template, encoding="utf-8", newline="\n")
 
 

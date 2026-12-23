@@ -138,7 +138,8 @@ water_cell_runs = PackedInt32Array(-71, 8, 8, -70, 5, 12, -69, 5, 14, -68, 4, 16
 editor_description = "Room title card shown each time Foxy arrives (EN key; VI in gameplay_vi.tres)."
 script = ExtResource("announcement")
 title = "BROKEN ROOT BRIDGE"
-subtitle = "Make all four pillars glow at the same time"
+subtitle = "MISTY_15_DRAIN_PLOTS"
+quiet_flag = &"misty_room_15_south_path_open"
 accent = Color(0.62, 0.92, 0.62, 1)
 
 [node name="MistySyncPillar" parent="." index="7" unique_id=328512511 node_paths=PackedStringArray("sustain_pillars", "burst_pillars", "guardian_pillars", "exit_seal") instance=ExtResource("7_g5a1w")]
@@ -150,31 +151,35 @@ sustain_overlap_seconds = 0.0
 exit_seal = NodePath("../SouthPathSeal")
 chest_scene = null
 completion_flag = &"misty_room_15_south_path_open"
-show_status = false
+show_status = true
 
 [node name="SustainPillar1" parent="." index="8" unique_id=1658651510 groups=["dead_mans_salute_target"] instance=ExtResource("sustain")]
 transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 3.355222, 1, 8.792063)
 light_seconds = 8.0
+keep_lit_after_hit = true
 required_weapon = null
-show_status = false
+show_status = true
 
 [node name="SustainPillar2" parent="." index="9" unique_id=1913500792 groups=["dead_mans_salute_target"] instance=ExtResource("sustain")]
 transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -3.7920623, 1, 8.355221)
 light_seconds = 8.0
+keep_lit_after_hit = true
 required_weapon = null
-show_status = false
+show_status = true
 
 [node name="SustainPillar3" parent="." index="10" unique_id=1673120743 groups=["dead_mans_salute_target"] instance=ExtResource("sustain")]
 transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -5.3552217, 1, -3.7920628)
 light_seconds = 8.0
+keep_lit_after_hit = true
 required_weapon = null
-show_status = false
+show_status = true
 
 [node name="SustainPillar4" parent="." index="11" unique_id=534720947 groups=["dead_mans_salute_target"] instance=ExtResource("sustain")]
 transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 4.7920628, 1, 1.6447783)
 light_seconds = 8.0
+keep_lit_after_hit = true
 required_weapon = null
-show_status = false
+show_status = true
 
 [node name="SouthPathSeal" type="Node3D" parent="." index="12" unique_id=1172203433 node_paths=PackedStringArray("room")]
 script = ExtResource("exit_seal")
@@ -182,6 +187,13 @@ room = NodePath("..")
 exit = 4
 open_flag = &"misty_room_15_south_path_open"
 hide_path_while_sealed = true
+
+[node name="SouthPathOpenedAnnouncement" type="Node" parent="." node_paths=PackedStringArray("announce_on_seal_open")]
+script = ExtResource("announcement")
+title = "MISTY_15_PATH_OPEN"
+subtitle = "MISTY_15_PATH_DIRECTION"
+accent = Color(0.62, 0.92, 0.62, 1)
+announce_on_seal_open = NodePath("../SouthPathSeal")
 
 [node name="Harvestables" type="Node3D" parent="." index="13" unique_id=420534098]
 
@@ -605,29 +617,33 @@ shore_texture = ExtResource("swamp_shore")
 shore_rect = Vector4(-37.72324, -41.66904, 75.69053, 87.52884)
 shore_reach_meters = 16.0
 surface_height_meters = 0.294
-background_color = Color(0.4, 0.42, 0.36, 1.0)
-ambient_color = Color(0.76, 0.74, 0.62, 1.0)
-ambient_energy = 0.78
-light_color = Color(0.98, 0.92, 0.76, 1.0)
-light_energy = 0.85
-water_deep_color = Color(0.4, 0.42, 0.36, 1.0)
+background_color = Color(0.46, 0.4, 0.29, 1)
+ambient_color = Color(0.82, 0.75, 0.61, 1)
+ambient_energy = 0.83
+light_color = Color(1, 0.89, 0.69, 1)
+light_energy = 0.94
+water_deep_color = Color(0.39, 0.34, 0.25, 1)
 water_lagoon_color = Color(0.2, 0.24, 0.19, 1.0)
-water_shallow_color = Color(0.28, 0.3, 0.22, 1.0)
+water_shallow_color = Color(0.34, 0.32, 0.22, 1)
 water_reef_color = Color(0.24, 0.27, 0.2, 1.0)
 water_caustic_color = Color(0.7, 0.72, 0.5, 1.0)
 water_foam_color = Color(0.44, 0.44, 0.34, 1.0)
 caustic_strength = 0.06
 grade_exposure = 1
-grade_saturation = 0.86
-grade_tint = Color(1, 0.97, 0.88, 1.0)
-grade_vignette = 0.34
-leaf_color = Color(0.6, 0.52, 0.3, 0.7)
-trail_count = 6
-trail_color = Color(0.9, 0.86, 0.7, 0.08)
+grade_saturation = 0.97
+grade_tint = Color(1, 0.94, 0.79, 1)
+grade_vignette = 0.22
+leaf_color = Color(0.73, 0.55, 0.28, 0.72)
+trail_count = 9
+trail_color = Color(0.91, 0.77, 0.5, 0.12)
+wind_velocity = Vector2(94, 8)
+leaf_count = 13
+leaf_size = 8.0
+gust_period = 6.0
 
 [node name="SwampFog" parent="." instance=ExtResource("ambient_fog")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
-fog_density = 0.24
+fog_density = 0.08
 
 [node name="Boardwalk" parent="Exits/RightPath" index="3"]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -5.16972, 0.119440, 0.141101)

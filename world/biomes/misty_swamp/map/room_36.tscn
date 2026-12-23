@@ -108,20 +108,10 @@ position = Vector3(-12, 0.3, 15)
 [node name="Fern02" parent="Harvestables" instance=ExtResource("harvest_fern")]
 position = Vector3(-6, 0.3, -14)
 
-[node name="SustainPillar1" parent="." instance=ExtResource("sustain_pillar")]
-position = Vector3(-11, 0.2941122, -8)
-light_seconds = 7.0
-show_status = true
-
-[node name="SustainPillar2" parent="." instance=ExtResource("sustain_pillar")]
-position = Vector3(12, 0.2941122, 7)
-light_seconds = 7.0
-show_status = true
-
-[node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("sustain_pillars")]
+[node name="RoomReward" type="Marker3D" parent="."]
 position = Vector3(0, 0.2941122, -7)
 script = ExtResource("room_reward")
-sustain_pillars = [NodePath("../SustainPillar1"), NodePath("../SustainPillar2")]
+required_flags = Array[StringName]([&"misty_room_36_reward_earned"])
 completion_flag = &"misty_room_36_reward_earned"
 
 [node name="RoomEnemies" type="Node3D" parent="."]
@@ -622,9 +612,9 @@ glow_color = Color(2, 1.4, 0.55, 1)
 editor_description = "Puzzle goal card shown on arrival until solved (EN key; VI in gameplay_vi.tres)."
 script = ExtResource("announcement")
 title = "FESTIVAL STREET"
-subtitle = "Light the lanterns and make both pillars glow at once"
+subtitle = "MISTY_36_GOAL"
 accent = Color(0.62, 0.92, 0.62, 1)
-quiet_flag = &"misty_room_36_reward_earned"
+quiet_flag = &"misty_room_36_lantern_game_won"
 
 [node name="MistyRoomLook" type="Node" parent="."]
 editor_description = "Generated look of this environment type: environment, sun, swamp water, grade, leaves."
@@ -633,29 +623,35 @@ shore_texture = ExtResource("swamp_shore")
 shore_rect = Vector4(-37.72324, -41.66904, 75.69053, 87.52884)
 shore_reach_meters = 16.0
 surface_height_meters = 0.294
-background_color = Color(0.22, 0.24, 0.3, 1.0)
-ambient_color = Color(0.74, 0.66, 0.6, 1.0)
+background_color = Color(0.15, 0.16, 0.32, 1)
+ambient_color = Color(0.74, 0.66, 0.6, 1)
 ambient_energy = 0.72
-light_color = Color(0.96, 0.84, 0.7, 1.0)
+light_color = Color(1, 0.79, 0.66, 1)
 light_energy = 0.72
-water_deep_color = Color(0.22, 0.24, 0.3, 1.0)
-water_lagoon_color = Color(0.08, 0.14, 0.18, 1.0)
-water_shallow_color = Color(0.14, 0.19, 0.2, 1.0)
-water_reef_color = Color(0.12, 0.21, 0.19, 1.0)
-water_caustic_color = Color(0.95, 0.7, 0.4, 1.0)
-water_foam_color = Color(0.4, 0.36, 0.32, 1.0)
+water_deep_color = Color(0.15, 0.16, 0.32, 1)
+water_lagoon_color = Color(0.08, 0.14, 0.18, 1)
+water_shallow_color = Color(0.14, 0.19, 0.2, 1)
+water_reef_color = Color(0.12, 0.21, 0.19, 1)
+water_caustic_color = Color(0.95, 0.7, 0.4, 1)
+water_foam_color = Color(0.4, 0.36, 0.32, 1)
 caustic_strength = 0.06
 grade_exposure = 1
 grade_saturation = 0.95
-grade_tint = Color(1, 0.93, 0.86, 1.0)
+grade_tint = Color(0.97, 0.93, 1, 1)
 grade_vignette = 0.42
-leaf_color = Color(0.62, 0.4, 0.24, 0.7)
-trail_count = 6
-trail_color = Color(0.95, 0.82, 0.66, 0.07)
+leaf_color = Color(0.62, 0.68, 0.86, 0.64)
+trail_count = 5
+trail_color = Color(0.62, 0.68, 0.86, 0.1)
+wind_velocity = Vector2(39, 7)
+gust_period = 8
+leaf_count = 5
 
 [node name="SwampFog" parent="." instance=ExtResource("ambient_fog")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
-fog_density = 0.26
+fog_density = 0.1
+fog_color = Color(0.62, 0.68, 0.86, 1)
+fog_shadow_color = Color(0.434, 0.476, 0.602, 1)
+drift_velocity_mps = Vector2(0.546, 0.098)
 
 [node name="Boardwalk" parent="Exits/DownPath" index="3"]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.0, 0.103281, 1.917347)

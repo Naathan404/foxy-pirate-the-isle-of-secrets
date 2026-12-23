@@ -65,6 +65,8 @@
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_spear_lane.tscn" id="district_spear_lane"]
 [ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/elite_venom_vine.tscn" id="added_elite_venom_vine"]
 
+[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="spear_announcement"]
+
 [node name="room_14" instance=ExtResource("1_base")]
 editor_description = "14 — Khúc Quanh Đước Đen | Gimmick"
 open_exits = 15
@@ -86,8 +88,8 @@ water_cell_runs = PackedInt32Array(27, -61, -59, 28, -62, -55, 29, -62, -54, 30,
 
 [node name="DenseFog1" parent="." instance=ExtResource("dense_fog")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2941122, 7)
-size = Vector2(16, 9)
-fog_height = 2.6
+size = Vector2(10, 5)
+fog_height = 1.6
 
 [node name="MudPatches" parent="." instance=ExtResource("mud_zone")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2941122, 0)
@@ -112,9 +114,6 @@ position = Vector3(2, 0.3, -17)
 [node name="VenomVine1" parent="RoomEnemies" instance=ExtResource("room_enemy_venom_vine")]
 position = Vector3(-0.5, 0.2941, -14)
 
-[node name="Firefly1" parent="RoomEnemies" instance=ExtResource("room_enemy_firefly")]
-position = Vector3(0, 0.2941, 2)
-
 [node name="Mushroom1" parent="RoomEnemies" instance=ExtResource("room_enemy_mushroom")]
 position = Vector3(3.5, 0.2941, -14)
 
@@ -126,6 +125,12 @@ position = Vector3(-7.0, 0.2941, 0.5)
 
 [node name="Firefly2" parent="RoomEnemies" instance=ExtResource("room_enemy_firefly")]
 position = Vector3(-3.0, 0.2941, -3.5)
+
+[node name="SpearAnnouncement" type="Node" parent="."]
+script = ExtResource("spear_announcement")
+title = "MISTY_14_SPEAR_LANES"
+subtitle = "MISTY_14_SPEAR_HINT"
+accent = Color(1, 0.78, 0.4, 1)
 
 [node name="DistrictGimmicks" type="Node3D" parent="."]
 editor_description = "Spear lanes (misty_new_gimmicks.md): step into a red lane and the spears fly down it, hitting Foxy and enemies alike (add_district_gimmicks.js)."
@@ -372,29 +377,35 @@ shore_texture = ExtResource("swamp_shore")
 shore_rect = Vector4(-37.72324, -41.66904, 75.69053, 87.52884)
 shore_reach_meters = 16.0
 surface_height_meters = 0.294
-background_color = Color(0.22, 0.12, 0.12, 1.0)
-ambient_color = Color(0.72, 0.58, 0.56, 1.0)
+background_color = Color(0.29, 0.1, 0.12, 1)
+ambient_color = Color(0.72, 0.58, 0.56, 1)
 ambient_energy = 0.78
-light_color = Color(0.94, 0.8, 0.76, 1.0)
+light_color = Color(1, 0.82, 0.74, 1)
 light_energy = 0.74
-water_deep_color = Color(0.22, 0.09, 0.08, 1.0)
-water_lagoon_color = Color(0.3, 0.05, 0.05, 1.0)
-water_shallow_color = Color(0.36, 0.08, 0.07, 1.0)
-water_reef_color = Color(0.26, 0.06, 0.05, 1.0)
-water_caustic_color = Color(0.9, 0.3, 0.25, 1.0)
-water_foam_color = Color(0.44, 0.2, 0.18, 1.0)
+water_deep_color = Color(0.29, 0.1, 0.12, 1)
+water_lagoon_color = Color(0.3, 0.05, 0.05, 1)
+water_shallow_color = Color(0.36, 0.08, 0.07, 1)
+water_reef_color = Color(0.26, 0.06, 0.05, 1)
+water_caustic_color = Color(0.9, 0.3, 0.25, 1)
+water_foam_color = Color(0.44, 0.2, 0.18, 1)
 caustic_strength = 0.08
 grade_exposure = 1
 grade_saturation = 0.88
-grade_tint = Color(1, 0.9, 0.88, 1.0)
+grade_tint = Color(1, 0.94, 0.91, 1)
 grade_vignette = 0.5
-leaf_color = Color(0.45, 0.25, 0.2, 0.65)
-trail_count = 6
-trail_color = Color(0.9, 0.7, 0.68, 0.08)
+leaf_color = Color(0.68, 0.48, 0.46, 0.64)
+trail_count = 2
+trail_color = Color(0.68, 0.48, 0.46, 0.055)
+wind_velocity = Vector2(14, 4)
+gust_period = 13
+leaf_count = 4
 
 [node name="SwampFog" parent="." instance=ExtResource("ambient_fog")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
-fog_density = 0.34
+fog_density = 0.22
+fog_color = Color(0.68, 0.48, 0.46, 1)
+fog_shadow_color = Color(0.476, 0.336, 0.322, 1)
+drift_velocity_mps = Vector2(0.196, 0.056)
 
 [node name="Boardwalk" parent="Exits/DownPath" index="3"]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.0, 0.103280, 1.917347)

@@ -312,6 +312,7 @@ script = ExtResource("raid_stage")
 stage_id = &"misty_room_25_raid_cleared"
 manual_activation = true
 spawner = NodePath("../Spawner")
+wait_for_mushroom_brood = true
 waves = Array[ExtResource("raid_wave")]([SubResource("Wave_1"), SubResource("Wave_2")])
 
 [node name="Spawner" type="Node3D" parent="Raid" index="1" unique_id=311713938 node_paths=PackedStringArray("spawn_ground")]
@@ -695,29 +696,35 @@ shore_texture = ExtResource("swamp_shore")
 shore_rect = Vector4(-37.72324, -41.66904, 75.69053, 87.52884)
 shore_reach_meters = 16.0
 surface_height_meters = 0.294
-background_color = Color(0.26, 0.31, 0.4, 1.0)
-ambient_color = Color(0.66, 0.7, 0.8, 1.0)
+background_color = Color(0.15, 0.3, 0.4, 1)
+ambient_color = Color(0.66, 0.7, 0.8, 1)
 ambient_energy = 0.78
-light_color = Color(0.86, 0.9, 0.96, 1.0)
+light_color = Color(1, 0.94, 0.82, 1)
 light_energy = 0.78
-water_deep_color = Color(0.26, 0.31, 0.4, 1.0)
-water_lagoon_color = Color(0.08, 0.13, 0.26, 1.0)
-water_shallow_color = Color(0.13, 0.19, 0.32, 1.0)
-water_reef_color = Color(0.1, 0.15, 0.27, 1.0)
-water_caustic_color = Color(0.55, 0.65, 0.9, 1.0)
-water_foam_color = Color(0.4, 0.46, 0.58, 1.0)
+water_deep_color = Color(0.15, 0.3, 0.4, 1)
+water_lagoon_color = Color(0.08, 0.13, 0.26, 1)
+water_shallow_color = Color(0.13, 0.19, 0.32, 1)
+water_reef_color = Color(0.1, 0.15, 0.27, 1)
+water_caustic_color = Color(0.55, 0.65, 0.9, 1)
+water_foam_color = Color(0.4, 0.46, 0.58, 1)
 caustic_strength = 0.06
 grade_exposure = 1
 grade_saturation = 0.72
-grade_tint = Color(0.92, 0.95, 1, 1.0)
+grade_tint = Color(0.97, 1, 1, 1)
 grade_vignette = 0.38
-leaf_color = Color(0.42, 0.46, 0.42, 0.6)
-trail_count = 6
-trail_color = Color(0.82, 0.86, 0.94, 0.09)
+leaf_color = Color(0.69, 0.84, 0.9, 0.64)
+trail_count = 7
+trail_color = Color(0.69, 0.84, 0.9, 0.1)
+wind_velocity = Vector2(72, 11)
+gust_period = 8
+leaf_count = 8
 
 [node name="SwampFog" parent="." instance=ExtResource("ambient_fog")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
-fog_density = 0.26
+fog_density = 0.11
+fog_color = Color(0.69, 0.84, 0.9, 1)
+fog_shadow_color = Color(0.483, 0.588, 0.63, 1)
+drift_velocity_mps = Vector2(1.008, 0.154)
 
 [node name="Boardwalk" parent="Exits/DownPath" index="3"]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.0, 0.103280, 1.917347)

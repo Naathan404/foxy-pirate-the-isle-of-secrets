@@ -7,7 +7,7 @@
   "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_40_ground.png",
   "out_shore": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_40_shore.png",
   "seed": 4040,
-  "fog": 0.34,
+  "fog": 0.1,
   "look": {
     "light_energy": 0.72,
     "grade_vignette": 0.44

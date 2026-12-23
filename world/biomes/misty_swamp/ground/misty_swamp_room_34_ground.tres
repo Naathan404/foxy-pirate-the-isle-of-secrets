@@ -26,3 +26,4 @@ shader_parameter/cloud_velocity_meters_per_second = Vector2(0.9, 0.35)
 shader_parameter/cloud_coverage = 0.45
 shader_parameter/cloud_softness = 0.18
 shader_parameter/cloud_shadow_strength = 0.25
+shader_parameter/dry_ground_tint = Color(1.12, 0.93, 0.74, 1)

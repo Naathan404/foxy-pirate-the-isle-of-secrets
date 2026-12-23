@@ -7,7 +7,7 @@
   "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_20_ground.png",
   "out_shore": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_20_shore.png",
   "seed": 2020,
-  "fog": 0.34,
+  "fog": 0.17,
   "ponds": [
     [
       -12,

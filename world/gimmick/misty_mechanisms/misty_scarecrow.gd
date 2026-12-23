@@ -103,6 +103,9 @@ func _release() -> void:
 func _break() -> void:
 	set_physics_process(false)
 	_hurt_box.queue_free()
+	var marker := get_node_or_null("InteractionMarker") as Label3D
+	if marker != null:
+		marker.hide()
 	if _visual is Sprite3D and broken_texture != null:
 		(_visual as Sprite3D).texture = broken_texture
 	elif _visual != null:

@@ -13,6 +13,8 @@ const RISE_SECONDS := 0.35
 @export_range(0.5, 6.0, 0.1, "suffix:m") var sprite_spacing_meters: float = 2.4
 @export_range(0.0, 30.0, 0.5, "suffix:s") var hold_seconds: float = 5.0
 
+@export var pinned_flag: StringName
+
 var _body_shape: CollisionShape3D
 var _hurt_box: HurtBox
 var _roots: Node3D
@@ -25,10 +27,12 @@ func _ready() -> void:
 
 
 ## Hits on the roots while they are down pin them for a while (the puzzle's help).
-func receive_damage(_damage: DamageContext) -> float:
-	if phase == Phase.ACTIVE:
+func receive_damage(damage: DamageContext) -> float:
+	if phase == Phase.ACTIVE or damage == null or damage.source_team != CombatTeams.PLAYER:
 		return 0.0
 	hold_rest(hold_seconds)
+	if not pinned_flag.is_empty():
+		get_node("/root/GameManager").set_story_flag(pinned_flag)
 	return 0.0
 
 

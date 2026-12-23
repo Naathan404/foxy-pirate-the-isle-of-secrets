@@ -188,14 +188,6 @@ transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 3.5, 0.3, -9)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.2941122, -4.5)
 evade_damage_threshold_hp = 3.0
 
-[node name="Mushroom2" parent="RoomEnemies" index="1" unique_id=1693368551 instance=ExtResource("gimmick_mushroom")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.2941122, 6)
-evade_damage_threshold_hp = 3.0
-
-[node name="Mushroom3" parent="RoomEnemies" index="2" unique_id=804688305 instance=ExtResource("gimmick_mushroom")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.2941122, 11.5)
-evade_damage_threshold_hp = 3.0
-
 [node name="SpeedPlants" type="Node3D" parent="."]
 editor_description = "Gale Bulbs on dry ground before the mud, one per door."
 
@@ -568,29 +560,35 @@ shore_texture = ExtResource("swamp_shore")
 shore_rect = Vector4(-37.72324, -41.66904, 75.69053, 87.52884)
 shore_reach_meters = 16.0
 surface_height_meters = 0.294
-background_color = Color(0.2, 0.24, 0.24, 1.0)
-ambient_color = Color(0.62, 0.68, 0.66, 1.0)
+background_color = Color(0.2, 0.22, 0.31, 1)
+ambient_color = Color(0.62, 0.68, 0.66, 1)
 ambient_energy = 0.78
-light_color = Color(0.84, 0.9, 0.88, 1.0)
+light_color = Color(0.82, 0.89, 1, 1)
 light_energy = 0.78
-water_deep_color = Color(0.2, 0.24, 0.24, 1.0)
-water_lagoon_color = Color(0.07, 0.11, 0.11, 1.0)
-water_shallow_color = Color(0.12, 0.17, 0.16, 1.0)
-water_reef_color = Color(0.09, 0.13, 0.12, 1.0)
-water_caustic_color = Color(0.35, 0.75, 0.55, 1.0)
-water_foam_color = Color(0.3, 0.36, 0.34, 1.0)
+water_deep_color = Color(0.2, 0.22, 0.31, 1)
+water_lagoon_color = Color(0.07, 0.11, 0.11, 1)
+water_shallow_color = Color(0.12, 0.17, 0.16, 1)
+water_reef_color = Color(0.09, 0.13, 0.12, 1)
+water_caustic_color = Color(0.35, 0.75, 0.55, 1)
+water_foam_color = Color(0.3, 0.36, 0.34, 1)
 caustic_strength = 0.06
 grade_exposure = 1
 grade_saturation = 0.55
-grade_tint = Color(0.92, 1, 0.95, 1.0)
+grade_tint = Color(0.94, 0.97, 1, 1)
 grade_vignette = 0.48
-leaf_color = Color(0.45, 0.47, 0.44, 0.6)
-trail_count = 6
-trail_color = Color(0.8, 0.88, 0.85, 0.1)
+leaf_color = Color(0.72, 0.79, 0.89, 0.64)
+trail_count = 2
+trail_color = Color(0.72, 0.79, 0.89, 0.055)
+wind_velocity = Vector2(27, 6)
+gust_period = 16
+leaf_count = 3
 
 [node name="SwampFog" parent="." instance=ExtResource("ambient_fog")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
-fog_density = 0.34
+fog_density = 0.25
+fog_color = Color(0.72, 0.79, 0.89, 1)
+fog_shadow_color = Color(0.504, 0.553, 0.623, 1)
+drift_velocity_mps = Vector2(0.378, 0.084)
 
 [node name="Boardwalk" parent="Exits/DownPath" index="3"]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.0, 0.103280, 1.917347)

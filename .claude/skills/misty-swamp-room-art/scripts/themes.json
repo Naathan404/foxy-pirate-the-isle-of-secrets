@@ -130,9 +130,9 @@
     },
     "look": {
       "background_color": [
-        0.3,
-        0.41,
-        0.41
+        0.28,
+        0.33,
+        0.23
       ],
       "ambient_color": [
         0.6,
@@ -141,15 +141,15 @@
       ],
       "ambient_energy": 0.78,
       "light_color": [
-        0.9,
-        0.93,
-        0.8
+        1,
+        0.95,
+        0.77
       ],
       "light_energy": 0.82,
       "water_deep_color": [
-        0.3,
-        0.41,
-        0.41
+        0.28,
+        0.33,
+        0.23
       ],
       "water_lagoon_color": [
         0.11,
@@ -180,26 +180,32 @@
       "grade_exposure": 1,
       "grade_saturation": 0.84,
       "grade_tint": [
-        0.96,
         1,
-        0.93
+        0.98,
+        0.88
       ],
       "grade_vignette": 0.36,
       "leaf_color": [
-        0.34,
-        0.42,
-        0.28,
-        0.7
-      ],
-      "trail_count": 6,
-      "trail_color": [
-        0.72,
-        0.84,
         0.82,
-        0.09
-      ]
+        0.83,
+        0.64,
+        0.64
+      ],
+      "trail_count": 10,
+      "trail_color": [
+        0.82,
+        0.83,
+        0.64,
+        0.1
+      ],
+      "wind_velocity": [
+        105,
+        13
+      ],
+      "gust_period": 5,
+      "leaf_count": 15
     },
-    "fog": 0.22,
+    "fog": 0.06,
     "glow": [
       1.6,
       1.8,
@@ -236,7 +242,28 @@
       "colour": "cyan",
       "count": 3,
       "lotus": 3
-    }
+    },
+    "fog_appearance": {
+      "fog_color": [
+        0.82,
+        0.83,
+        0.64
+      ],
+      "fog_shadow_color": [
+        0.574,
+        0.581,
+        0.448
+      ],
+      "drift_velocity_mps": [
+        1.47,
+        0.182
+      ]
+    },
+    "dry_ground_tint": [
+      1.15,
+      1.09,
+      0.69
+    ]
   },
   "bai_bun": {
     "name": "Bãi Bùn Nâu",
@@ -253,8 +280,8 @@
     "look": {
       "background_color": [
         0.3,
-        0.41,
-        0.41
+        0.26,
+        0.14
       ],
       "ambient_color": [
         0.6,
@@ -263,15 +290,15 @@
       ],
       "ambient_energy": 0.78,
       "light_color": [
-        0.9,
-        0.9,
-        0.82
+        1,
+        0.92,
+        0.75
       ],
       "light_energy": 0.82,
       "water_deep_color": [
         0.3,
-        0.41,
-        0.41
+        0.26,
+        0.14
       ],
       "water_lagoon_color": [
         0.11,
@@ -302,26 +329,32 @@
       "grade_exposure": 1,
       "grade_saturation": 0.84,
       "grade_tint": [
+        1,
         0.97,
-        0.98,
-        0.93
+        0.88
       ],
       "grade_vignette": 0.36,
       "leaf_color": [
-        0.34,
-        0.42,
-        0.28,
-        0.7
+        0.73,
+        0.7,
+        0.56,
+        0.64
       ],
-      "trail_count": 6,
+      "trail_count": 2,
       "trail_color": [
-        0.72,
-        0.84,
-        0.82,
-        0.09
-      ]
+        0.73,
+        0.7,
+        0.56,
+        0.055
+      ],
+      "wind_velocity": [
+        20,
+        5
+      ],
+      "gust_period": 15,
+      "leaf_count": 5
     },
-    "fog": 0.22,
+    "fog": 0.17,
     "glow": [
       1.5,
       1.6,
@@ -359,7 +392,28 @@
       "colour": "cyan",
       "count": 2,
       "lotus": 1
-    }
+    },
+    "fog_appearance": {
+      "fog_color": [
+        0.73,
+        0.7,
+        0.56
+      ],
+      "fog_shadow_color": [
+        0.511,
+        0.49,
+        0.392
+      ],
+      "drift_velocity_mps": [
+        0.28,
+        0.07
+      ]
+    },
+    "dry_ground_tint": [
+      1.01,
+      0.82,
+      0.6
+    ]
   },
   "hoc_sang": {
     "name": "Hốc Phát Sáng",
@@ -379,9 +433,9 @@
     },
     "look": {
       "background_color": [
-        0.1,
+        0.16,
         0.2,
-        0.23
+        0.33
       ],
       "ambient_color": [
         0.4,
@@ -390,15 +444,15 @@
       ],
       "ambient_energy": 0.68,
       "light_color": [
-        0.62,
-        0.84,
-        0.9
+        0.99,
+        0.94,
+        0.79
       ],
       "light_energy": 0.62,
       "water_deep_color": [
-        0.1,
+        0.16,
         0.2,
-        0.23
+        0.33
       ],
       "water_lagoon_color": [
         0.05,
@@ -429,27 +483,33 @@
       "grade_exposure": 0.96,
       "grade_saturation": 0.84,
       "grade_tint": [
-        0.88,
-        1,
+        0.96,
+        0.98,
         1
       ],
       "grade_vignette": 0.5,
       "leaf_color": [
-        0.34,
-        0.42,
-        0.28,
-        0.7
-      ],
-      "trail_count": 6,
-      "trail_color": [
+        0.67,
         0.72,
-        0.84,
-        0.82,
-        0.09
+        0.9,
+        0.64
       ],
-      "glow_intensity": 0.85
+      "trail_count": 2,
+      "trail_color": [
+        0.67,
+        0.72,
+        0.9,
+        0.055
+      ],
+      "glow_intensity": 0.85,
+      "wind_velocity": [
+        12,
+        2
+      ],
+      "gust_period": 18,
+      "leaf_count": 4
     },
-    "fog": 0.34,
+    "fog": 0.15,
     "glow": [
       0.5,
       1.9,
@@ -486,7 +546,28 @@
       "colour": "cyan",
       "count": 8,
       "lotus": 2
-    }
+    },
+    "fog_appearance": {
+      "fog_color": [
+        0.67,
+        0.72,
+        0.9
+      ],
+      "fog_shadow_color": [
+        0.469,
+        0.504,
+        0.63
+      ],
+      "drift_velocity_mps": [
+        0.168,
+        0.028
+      ]
+    },
+    "dry_ground_tint": [
+      0.86,
+      0.94,
+      1.0
+    ]
   },
   "vuon_nam": {
     "name": "Vườn Nấm Độc",
@@ -629,9 +710,9 @@
     },
     "look": {
       "background_color": [
-        0.3,
-        0.41,
-        0.41
+        0.14,
+        0.28,
+        0.32
       ],
       "ambient_color": [
         0.6,
@@ -641,14 +722,14 @@
       "ambient_energy": 0.78,
       "light_color": [
         0.82,
-        0.9,
-        0.9
+        0.92,
+        1
       ],
       "light_energy": 0.78,
       "water_deep_color": [
-        0.3,
-        0.41,
-        0.41
+        0.14,
+        0.28,
+        0.32
       ],
       "water_lagoon_color": [
         0.11,
@@ -679,26 +760,32 @@
       "grade_exposure": 1,
       "grade_saturation": 0.8,
       "grade_tint": [
-        0.92,
-        0.98,
-        0.98
+        0.94,
+        1,
+        1
       ],
       "grade_vignette": 0.4,
       "leaf_color": [
-        0.34,
-        0.42,
-        0.28,
-        0.7
+        0.68,
+        0.8,
+        0.83,
+        0.64
       ],
-      "trail_count": 6,
+      "trail_count": 4,
       "trail_color": [
-        0.72,
-        0.84,
-        0.82,
-        0.09
-      ]
+        0.68,
+        0.8,
+        0.83,
+        0.1
+      ],
+      "wind_velocity": [
+        29,
+        -7
+      ],
+      "gust_period": 12,
+      "leaf_count": 4
     },
-    "fog": 0.3,
+    "fog": 0.12,
     "glow": [
       1.5,
       1.85,
@@ -735,7 +822,28 @@
       "colour": "amber",
       "count": 3,
       "lotus": 1
-    }
+    },
+    "fog_appearance": {
+      "fog_color": [
+        0.68,
+        0.8,
+        0.83
+      ],
+      "fog_shadow_color": [
+        0.476,
+        0.56,
+        0.581
+      ],
+      "drift_velocity_mps": [
+        0.406,
+        -0.098
+      ]
+    },
+    "dry_ground_tint": [
+      0.85,
+      0.96,
+      1.07
+    ]
   },
   "nghia_dia": {
     "name": "Nghĩa Địa Thủy Thủ",
@@ -765,8 +873,8 @@
     "look": {
       "background_color": [
         0.2,
-        0.24,
-        0.24
+        0.22,
+        0.31
       ],
       "ambient_color": [
         0.62,
@@ -775,15 +883,15 @@
       ],
       "ambient_energy": 0.78,
       "light_color": [
-        0.84,
-        0.9,
-        0.88
+        0.82,
+        0.89,
+        1
       ],
       "light_energy": 0.78,
       "water_deep_color": [
         0.2,
-        0.24,
-        0.24
+        0.22,
+        0.31
       ],
       "water_lagoon_color": [
         0.07,
@@ -814,26 +922,32 @@
       "grade_exposure": 1,
       "grade_saturation": 0.55,
       "grade_tint": [
-        0.92,
-        1,
-        0.95
+        0.94,
+        0.97,
+        1
       ],
       "grade_vignette": 0.48,
       "leaf_color": [
-        0.45,
-        0.47,
-        0.44,
-        0.6
+        0.72,
+        0.79,
+        0.89,
+        0.64
       ],
-      "trail_count": 6,
+      "trail_count": 2,
       "trail_color": [
-        0.8,
-        0.88,
-        0.85,
-        0.1
-      ]
+        0.72,
+        0.79,
+        0.89,
+        0.055
+      ],
+      "wind_velocity": [
+        27,
+        6
+      ],
+      "gust_period": 16,
+      "leaf_count": 3
     },
-    "fog": 0.34,
+    "fog": 0.25,
     "glow": [
       0.55,
       1.9,
@@ -875,6 +989,27 @@
       0.5,
       1.9,
       0.9
+    ],
+    "fog_appearance": {
+      "fog_color": [
+        0.72,
+        0.79,
+        0.89
+      ],
+      "fog_shadow_color": [
+        0.504,
+        0.553,
+        0.623
+      ],
+      "drift_velocity_mps": [
+        0.378,
+        0.084
+      ]
+    },
+    "dry_ground_tint": [
+      0.87,
+      0.9,
+      1.06
     ]
   },
   "ruong_hoang": {
@@ -904,26 +1039,26 @@
     },
     "look": {
       "background_color": [
+        0.46,
         0.4,
-        0.42,
-        0.36
+        0.29
       ],
       "ambient_color": [
-        0.76,
-        0.74,
-        0.62
+        0.82,
+        0.75,
+        0.61
       ],
-      "ambient_energy": 0.78,
+      "ambient_energy": 0.83,
       "light_color": [
-        0.98,
-        0.92,
-        0.76
+        1.0,
+        0.89,
+        0.69
       ],
-      "light_energy": 0.85,
+      "light_energy": 0.94,
       "water_deep_color": [
-        0.4,
-        0.42,
-        0.36
+        0.39,
+        0.34,
+        0.25
       ],
       "water_lagoon_color": [
         0.2,
@@ -931,8 +1066,8 @@
         0.19
       ],
       "water_shallow_color": [
-        0.28,
-        0.3,
+        0.34,
+        0.32,
         0.22
       ],
       "water_reef_color": [
@@ -951,29 +1086,36 @@
         0.34
       ],
       "caustic_strength": 0.06,
-      "grade_exposure": 1,
-      "grade_saturation": 0.86,
+      "grade_exposure": 1.0,
+      "grade_saturation": 0.97,
       "grade_tint": [
-        1,
-        0.97,
-        0.88
+        1.0,
+        0.94,
+        0.79
       ],
-      "grade_vignette": 0.34,
+      "grade_vignette": 0.22,
       "leaf_color": [
-        0.6,
-        0.52,
-        0.3,
-        0.7
+        0.73,
+        0.55,
+        0.28,
+        0.72
       ],
-      "trail_count": 6,
+      "trail_count": 9,
       "trail_color": [
-        0.9,
-        0.86,
-        0.7,
-        0.08
-      ]
+        0.91,
+        0.77,
+        0.5,
+        0.12
+      ],
+      "wind_velocity": [
+        94.0,
+        8.0
+      ],
+      "leaf_count": 13,
+      "leaf_size": 8.0,
+      "gust_period": 6.0
     },
-    "fog": 0.24,
+    "fog": 0.08,
     "glow": [
       1.8,
       1.5,
@@ -1034,9 +1176,9 @@
     },
     "look": {
       "background_color": [
-        0.32,
-        0.43,
-        0.4
+        0.27,
+        0.39,
+        0.3
       ],
       "ambient_color": [
         0.66,
@@ -1045,15 +1187,15 @@
       ],
       "ambient_energy": 0.78,
       "light_color": [
-        0.9,
-        0.95,
-        0.84
+        1,
+        0.97,
+        0.82
       ],
       "light_energy": 0.84,
       "water_deep_color": [
-        0.32,
-        0.43,
-        0.4
+        0.27,
+        0.39,
+        0.3
       ],
       "water_lagoon_color": [
         0.1,
@@ -1084,26 +1226,32 @@
       "grade_exposure": 1,
       "grade_saturation": 0.9,
       "grade_tint": [
-        0.94,
+        1,
         1,
         0.92
       ],
       "grade_vignette": 0.34,
       "leaf_color": [
-        0.36,
-        0.5,
-        0.28,
-        0.7
+        0.83,
+        0.89,
+        0.74,
+        0.64
       ],
-      "trail_count": 6,
+      "trail_count": 4,
       "trail_color": [
-        0.72,
-        0.84,
-        0.82,
-        0.09
-      ]
+        0.83,
+        0.89,
+        0.74,
+        0.1
+      ],
+      "wind_velocity": [
+        38,
+        9
+      ],
+      "gust_period": 10,
+      "leaf_count": 9
     },
-    "fog": 0.24,
+    "fog": 0.07,
     "glow": [
       1.6,
       1.8,
@@ -1140,7 +1288,28 @@
       "colour": "amber",
       "count": 3,
       "lotus": 2
-    }
+    },
+    "fog_appearance": {
+      "fog_color": [
+        0.83,
+        0.89,
+        0.74
+      ],
+      "fog_shadow_color": [
+        0.581,
+        0.623,
+        0.518
+      ],
+      "drift_velocity_mps": [
+        0.532,
+        0.126
+      ]
+    },
+    "dry_ground_tint": [
+      1.08,
+      1.1,
+      0.83
+    ]
   },
   "nha_san": {
     "name": "Làng Nhà Sàn",
@@ -1169,8 +1338,8 @@
     },
     "look": {
       "background_color": [
-        0.26,
-        0.31,
+        0.15,
+        0.3,
         0.4
       ],
       "ambient_color": [
@@ -1180,14 +1349,14 @@
       ],
       "ambient_energy": 0.78,
       "light_color": [
-        0.86,
-        0.9,
-        0.96
+        1,
+        0.94,
+        0.82
       ],
       "light_energy": 0.78,
       "water_deep_color": [
-        0.26,
-        0.31,
+        0.15,
+        0.3,
         0.4
       ],
       "water_lagoon_color": [
@@ -1219,26 +1388,32 @@
       "grade_exposure": 1,
       "grade_saturation": 0.72,
       "grade_tint": [
-        0.92,
-        0.95,
+        0.97,
+        1,
         1
       ],
       "grade_vignette": 0.38,
       "leaf_color": [
-        0.42,
-        0.46,
-        0.42,
-        0.6
+        0.69,
+        0.84,
+        0.9,
+        0.64
       ],
-      "trail_count": 6,
+      "trail_count": 7,
       "trail_color": [
-        0.82,
-        0.86,
-        0.94,
-        0.09
-      ]
+        0.69,
+        0.84,
+        0.9,
+        0.1
+      ],
+      "wind_velocity": [
+        72,
+        11
+      ],
+      "gust_period": 8,
+      "leaf_count": 8
     },
-    "fog": 0.26,
+    "fog": 0.11,
     "glow": [
       1.4,
       1.6,
@@ -1275,7 +1450,28 @@
       "colour": "amber",
       "count": 2,
       "lotus": 0
-    }
+    },
+    "fog_appearance": {
+      "fog_color": [
+        0.69,
+        0.84,
+        0.9
+      ],
+      "fog_shadow_color": [
+        0.483,
+        0.588,
+        0.63
+      ],
+      "drift_velocity_mps": [
+        1.008,
+        0.154
+      ]
+    },
+    "dry_ground_tint": [
+      1.12,
+      0.93,
+      0.74
+    ]
   },
   "le_hoi": {
     "name": "Phố Lễ Hội",
@@ -1304,9 +1500,9 @@
     },
     "look": {
       "background_color": [
-        0.22,
-        0.24,
-        0.3
+        0.15,
+        0.16,
+        0.32
       ],
       "ambient_color": [
         0.74,
@@ -1315,15 +1511,15 @@
       ],
       "ambient_energy": 0.72,
       "light_color": [
-        0.96,
-        0.84,
-        0.7
+        1,
+        0.79,
+        0.66
       ],
       "light_energy": 0.72,
       "water_deep_color": [
-        0.22,
-        0.24,
-        0.3
+        0.15,
+        0.16,
+        0.32
       ],
       "water_lagoon_color": [
         0.08,
@@ -1354,26 +1550,32 @@
       "grade_exposure": 1,
       "grade_saturation": 0.95,
       "grade_tint": [
-        1,
+        0.97,
         0.93,
-        0.86
+        1
       ],
       "grade_vignette": 0.42,
       "leaf_color": [
         0.62,
-        0.4,
-        0.24,
-        0.7
+        0.68,
+        0.86,
+        0.64
       ],
-      "trail_count": 6,
+      "trail_count": 5,
       "trail_color": [
-        0.95,
-        0.82,
-        0.66,
-        0.07
-      ]
+        0.62,
+        0.68,
+        0.86,
+        0.1
+      ],
+      "wind_velocity": [
+        39,
+        7
+      ],
+      "gust_period": 8,
+      "leaf_count": 5
     },
-    "fog": 0.26,
+    "fog": 0.1,
     "glow": [
       2,
       1.4,
@@ -1410,7 +1612,28 @@
       "colour": "amber",
       "count": 7,
       "lotus": 0
-    }
+    },
+    "fog_appearance": {
+      "fog_color": [
+        0.62,
+        0.68,
+        0.86
+      ],
+      "fog_shadow_color": [
+        0.434,
+        0.476,
+        0.602
+      ],
+      "drift_velocity_mps": [
+        0.546,
+        0.098
+      ]
+    },
+    "dry_ground_tint": [
+      0.94,
+      0.79,
+      0.99
+    ]
   },
   "xom_phai": {
     "name": "Xóm Phai Màu",
@@ -1441,9 +1664,9 @@
     },
     "look": {
       "background_color": [
-        0.34,
-        0.35,
-        0.36
+        0.2,
+        0.26,
+        0.31
       ],
       "ambient_color": [
         0.7,
@@ -1452,15 +1675,15 @@
       ],
       "ambient_energy": 0.78,
       "light_color": [
-        0.88,
-        0.89,
-        0.9
+        0.86,
+        0.93,
+        1
       ],
       "light_energy": 0.78,
       "water_deep_color": [
-        0.34,
-        0.35,
-        0.36
+        0.2,
+        0.26,
+        0.31
       ],
       "water_lagoon_color": [
         0.15,
@@ -1489,28 +1712,34 @@
       ],
       "caustic_strength": 0.06,
       "grade_exposure": 1,
-      "grade_saturation": 0.7,
+      "grade_saturation": 0.4,
       "grade_tint": [
+        0.89,
         0.97,
-        0.98,
         1
       ],
       "grade_vignette": 0.42,
       "leaf_color": [
-        0.45,
-        0.45,
-        0.45,
-        0.6
-      ],
-      "trail_count": 6,
-      "trail_color": [
-        0.85,
-        0.86,
+        0.75,
+        0.82,
         0.88,
-        0.1
-      ]
+        0.64
+      ],
+      "trail_count": 1,
+      "trail_color": [
+        0.75,
+        0.82,
+        0.88,
+        0.055
+      ],
+      "wind_velocity": [
+        8,
+        2
+      ],
+      "gust_period": 19,
+      "leaf_count": 2
     },
-    "fog": 0.32,
+    "fog": 0.16,
     "glow": [
       1.25,
       1.25,
@@ -1547,7 +1776,28 @@
       "colour": "amber",
       "count": 0,
       "lotus": 0
-    }
+    },
+    "fog_appearance": {
+      "fog_color": [
+        0.75,
+        0.82,
+        0.88
+      ],
+      "fog_shadow_color": [
+        0.525,
+        0.574,
+        0.616
+      ],
+      "drift_velocity_mps": [
+        0.112,
+        0.028
+      ]
+    },
+    "dry_ground_tint": [
+      0.81,
+      0.92,
+      1.05
+    ]
   },
   "rung_khong_lo": {
     "name": "Rừng Cây Khổng Lồ",
@@ -1567,9 +1817,9 @@
     },
     "look": {
       "background_color": [
-        0.16,
-        0.24,
-        0.2
+        0.2,
+        0.25,
+        0.16
       ],
       "ambient_color": [
         0.52,
@@ -1578,15 +1828,15 @@
       ],
       "ambient_energy": 0.7,
       "light_color": [
-        0.8,
-        0.92,
-        0.78
+        1,
+        0.93,
+        0.74
       ],
       "light_energy": 0.66,
       "water_deep_color": [
-        0.16,
-        0.24,
-        0.2
+        0.2,
+        0.25,
+        0.16
       ],
       "water_lagoon_color": [
         0.06,
@@ -1617,26 +1867,32 @@
       "grade_exposure": 1,
       "grade_saturation": 0.8,
       "grade_tint": [
-        0.9,
+        0.98,
         1,
-        0.9
+        0.86
       ],
       "grade_vignette": 0.5,
       "leaf_color": [
-        0.3,
-        0.42,
-        0.22,
-        0.75
+        0.58,
+        0.67,
+        0.47,
+        0.64
       ],
-      "trail_count": 4,
+      "trail_count": 3,
       "trail_color": [
-        0.7,
-        0.86,
-        0.7,
-        0.07
-      ]
+        0.58,
+        0.67,
+        0.47,
+        0.055
+      ],
+      "wind_velocity": [
+        28,
+        7
+      ],
+      "gust_period": 12,
+      "leaf_count": 8
     },
-    "fog": 0.3,
+    "fog": 0.16,
     "glow": [
       1.3,
       1.9,
@@ -1675,7 +1931,28 @@
       "count": 3,
       "lotus": 0
     },
-    "tree_scale": 1.55
+    "tree_scale": 1.55,
+    "fog_appearance": {
+      "fog_color": [
+        0.58,
+        0.67,
+        0.47
+      ],
+      "fog_shadow_color": [
+        0.406,
+        0.469,
+        0.329
+      ],
+      "drift_velocity_mps": [
+        0.392,
+        0.098
+      ]
+    },
+    "dry_ground_tint": [
+      0.88,
+      0.84,
+      0.67
+    ]
   },
   "ho_mau": {
     "name": "Hồ Máu",
@@ -1704,8 +1981,8 @@
     },
     "look": {
       "background_color": [
-        0.22,
-        0.12,
+        0.29,
+        0.1,
         0.12
       ],
       "ambient_color": [
@@ -1715,15 +1992,15 @@
       ],
       "ambient_energy": 0.78,
       "light_color": [
-        0.94,
-        0.8,
-        0.76
+        1,
+        0.82,
+        0.74
       ],
       "light_energy": 0.74,
       "water_deep_color": [
-        0.22,
-        0.09,
-        0.08
+        0.29,
+        0.1,
+        0.12
       ],
       "water_lagoon_color": [
         0.3,
@@ -1755,25 +2032,31 @@
       "grade_saturation": 0.88,
       "grade_tint": [
         1,
-        0.9,
-        0.88
+        0.94,
+        0.91
       ],
       "grade_vignette": 0.5,
       "leaf_color": [
-        0.45,
-        0.25,
-        0.2,
-        0.65
-      ],
-      "trail_count": 6,
-      "trail_color": [
-        0.9,
-        0.7,
         0.68,
-        0.08
-      ]
+        0.48,
+        0.46,
+        0.64
+      ],
+      "trail_count": 2,
+      "trail_color": [
+        0.68,
+        0.48,
+        0.46,
+        0.055
+      ],
+      "wind_velocity": [
+        14,
+        4
+      ],
+      "gust_period": 13,
+      "leaf_count": 4
     },
-    "fog": 0.3,
+    "fog": 0.19,
     "glow": [
       1.9,
       0.7,
@@ -1810,7 +2093,28 @@
       "colour": "amber",
       "count": 0,
       "lotus": 0
-    }
+    },
+    "fog_appearance": {
+      "fog_color": [
+        0.68,
+        0.48,
+        0.46
+      ],
+      "fog_shadow_color": [
+        0.476,
+        0.336,
+        0.322
+      ],
+      "drift_velocity_mps": [
+        0.196,
+        0.056
+      ]
+    },
+    "dry_ground_tint": [
+      1.18,
+      0.72,
+      0.69
+    ]
   },
   "rung_nam": {
     "name": "Rừng Nấm",
@@ -1837,9 +2141,9 @@
     },
     "look": {
       "background_color": [
-        0.06,
-        0.12,
-        0.14
+        0.1,
+        0.27,
+        0.27
       ],
       "ambient_color": [
         0.42,
@@ -1848,15 +2152,15 @@
       ],
       "ambient_energy": 0.6,
       "light_color": [
-        0.6,
-        0.78,
-        0.86
+        0.75,
+        1,
+        0.92
       ],
       "light_energy": 0.5,
       "water_deep_color": [
-        0.06,
-        0.12,
-        0.14
+        0.1,
+        0.27,
+        0.27
       ],
       "water_lagoon_color": [
         0.03,
@@ -1889,24 +2193,30 @@
       "grade_tint": [
         0.88,
         1,
-        1
+        0.97
       ],
       "grade_vignette": 0.55,
       "leaf_color": [
-        0.34,
-        0.42,
-        0.28,
-        0.7
+        0.52,
+        0.79,
+        0.76,
+        0.64
       ],
-      "trail_count": 6,
+      "trail_count": 3,
       "trail_color": [
-        0.72,
-        0.84,
-        0.82,
-        0.09
-      ]
+        0.52,
+        0.79,
+        0.76,
+        0.055
+      ],
+      "wind_velocity": [
+        22,
+        -5
+      ],
+      "gust_period": 13,
+      "leaf_count": 6
     },
-    "fog": 0.26,
+    "fog": 0.14,
     "glow": [
       0.6,
       2.2,
@@ -1948,6 +2258,27 @@
       0.7,
       2.2,
       1.6
+    ],
+    "fog_appearance": {
+      "fog_color": [
+        0.52,
+        0.79,
+        0.76
+      ],
+      "fog_shadow_color": [
+        0.364,
+        0.553,
+        0.532
+      ],
+      "drift_velocity_mps": [
+        0.308,
+        -0.07
+      ]
+    },
+    "dry_ground_tint": [
+      0.65,
+      0.99,
+      0.98
     ]
   },
   "thanh_dia": {
@@ -1973,9 +2304,9 @@
     },
     "look": {
       "background_color": [
-        0.3,
-        0.45,
-        0.48
+        0.15,
+        0.31,
+        0.3
       ],
       "ambient_color": [
         0.66,
@@ -1984,15 +2315,15 @@
       ],
       "ambient_energy": 0.8,
       "light_color": [
-        0.88,
+        1,
         0.96,
-        0.98
+        0.78
       ],
       "light_energy": 0.82,
       "water_deep_color": [
-        0.3,
-        0.45,
-        0.48
+        0.15,
+        0.31,
+        0.3
       ],
       "water_lagoon_color": [
         0.08,
@@ -2023,26 +2354,32 @@
       "grade_exposure": 1,
       "grade_saturation": 0.82,
       "grade_tint": [
-        0.92,
         1,
-        1
+        1,
+        0.93
       ],
       "grade_vignette": 0.36,
       "leaf_color": [
-        0.36,
-        0.46,
-        0.4,
-        0.6
+        0.83,
+        0.87,
+        0.75,
+        0.64
       ],
-      "trail_count": 6,
+      "trail_count": 1,
       "trail_color": [
-        0.8,
-        0.95,
-        0.95,
-        0.1
-      ]
+        0.83,
+        0.87,
+        0.75,
+        0.055
+      ],
+      "wind_velocity": [
+        11,
+        2
+      ],
+      "gust_period": 17,
+      "leaf_count": 4
     },
-    "fog": 0.28,
+    "fog": 0.08,
     "glow": [
       0.7,
       1.7,
@@ -2079,6 +2416,27 @@
       "colour": "cyan",
       "count": 5,
       "lotus": 3
-    }
+    },
+    "fog_appearance": {
+      "fog_color": [
+        0.83,
+        0.87,
+        0.75
+      ],
+      "fog_shadow_color": [
+        0.581,
+        0.609,
+        0.525
+      ],
+      "drift_velocity_mps": [
+        0.154,
+        0.028
+      ]
+    },
+    "dry_ground_tint": [
+      1.13,
+      1.1,
+      0.84
+    ]
   }
 }

@@ -11,7 +11,7 @@
     2,
     3
   ],
-  "fog": 0.34,
+  "fog": 0.1,
   "look": {
     "light_energy": 0.7,
     "ambient_energy": 0.7,

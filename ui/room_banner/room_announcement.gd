@@ -12,10 +12,14 @@ const ARRIVAL_DELAY_SECONDS := 0.35
 @export var quiet_after: RaidLockdown
 ## Optional. Same, for rooms that record completion as a story flag instead.
 @export var quiet_flag: StringName
+@export var announce_on_seal_open: ExitSeal
 
 
 func _ready() -> void:
-	_announce.call_deferred()
+	if announce_on_seal_open != null:
+		announce_on_seal_open.opened.connect(_announce)
+	else:
+		_announce.call_deferred()
 
 
 func _announce() -> void:

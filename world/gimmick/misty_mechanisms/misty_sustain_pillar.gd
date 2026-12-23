@@ -7,6 +7,7 @@ const COMPLETION_COLOR := Color(0.80, 0.52, 1.0)
 
 @export_range(0.05, 60.0, 0.05, "suffix:s") var light_seconds: float = 1.5
 @export var required_weapon: WeaponData
+@export var keep_lit_after_hit := false
 
 var _remaining: float = 0.0
 var _activation_confirmed: bool = false
@@ -89,6 +90,10 @@ func receive_damage(damage: DamageContext) -> float:
 	if _doused:
 		return 0.0
 	var was_lit := is_lit()
+	if keep_lit_after_hit and damage.source_team == CombatTeams.PLAYER:
+		confirm_activation()
+		lit_changed.emit(true)
+		return _confirm_gimmick_hit(damage)
 	_remaining = light_seconds
 	if not was_lit:
 		_set_art_active(true)

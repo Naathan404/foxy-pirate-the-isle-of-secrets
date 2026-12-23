@@ -3421,5 +3421,17 @@ messages = {
 [&"", &"SILAS\'S SECRET STASH"]: [&"SILAS\'S SECRET STASH"],
 [&"", &"FORGE_REVEAL_CONTINUE"]: [&"Press any key to continue"],
 [&"", &"FORGE_NEW_WEAPON"]: [&"New weapon!"],
-[&"", &"A storm is no reason to stop selling."]: [&"A storm is no reason to stop selling."]
+[&"", &"A storm is no reason to stop selling."]: [&"A storm is no reason to stop selling."],
+[&"", &"MISTY_18_GOAL"]: [&"Roll rocks into the vents to drain the blood"],
+[&"", &"MISTY_37_GOAL"]: [&"Strike the pillar beside the mist figure"],
+[&"", &"MISTY_17_GOAL"]: [&"Strike each row of roots while it is down"],
+[&"", &"MISTY_36_GOAL"]: [&"Visit the stall to play the lantern game"],
+[&"", &"MISTY_19_GOAL"]: [&"Hit a scarecrow to lure enemies. Keep clear when it spins."],
+[&"", &"MISTY_30_GOAL"]: [&"Charge the pillar and defeat all enemies to open the way."],
+[&"", &"MISTY_44_GOAL"]: [&"Move to dry ground when the rim of a pool flashes."],
+[&"", &"MISTY_15_DRAIN_PLOTS"]: [&"Strike the sluice gates to drain the plots. Light all four pillars."],
+[&"", &"MISTY_15_PATH_OPEN"]: [&"PASSAGE OPEN"],
+[&"", &"MISTY_15_PATH_DIRECTION"]: [&"Head south to the hidden hollow."],
+[&"", &"MISTY_14_SPEAR_LANES"]: [&"SPEAR LANES"],
+[&"", &"MISTY_14_SPEAR_HINT"]: [&"Stay off flashing lanes. Lure enemies into the spears."]
 }

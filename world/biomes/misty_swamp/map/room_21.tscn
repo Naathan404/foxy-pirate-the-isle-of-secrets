@@ -255,8 +255,11 @@ accent = Color(1, 0.42, 0.3, 1)
 quiet_after = NodePath("../Raid/Reward")
 
 [node name="AmbientFog" parent="." index="7" unique_id=2064889093 instance=ExtResource("ambient_fog")]
-fog_density = 0.3
+fog_density = 0.17
 blind_only_inside_fog_zone = false
+fog_color = Color(0.73, 0.7, 0.56, 1)
+fog_shadow_color = Color(0.511, 0.49, 0.392, 1)
+drift_velocity_mps = Vector2(0.28, 0.07)
 
 [node name="Mudfield" parent="." index="8" unique_id=2111294302 instance=ExtResource("mud_zone")]
 editor_description = "Authored pools around three walkable pockets and the south approach."
@@ -309,6 +312,7 @@ stage_id = &"misty_room_21_raid_cleared"
 locks_room = true
 manual_activation = true
 spawner = NodePath("../Spawner")
+wait_for_mushroom_brood = true
 waves = Array[ExtResource("raid_wave")]([SubResource("Wave_1"), SubResource("Wave_2")])
 
 [node name="Spawner" type="Node3D" parent="Raid" index="1" unique_id=459605518 node_paths=PackedStringArray("spawn_ground", "mud_zone", "shallow_water")]
@@ -628,25 +632,28 @@ shore_texture = ExtResource("swamp_shore")
 shore_rect = Vector4(-34.61992, -38.01719, 69.44902, 79.59615)
 shore_reach_meters = 16.0
 surface_height_meters = 0.252
-background_color = Color(0.3, 0.41, 0.41, 1.0)
-ambient_color = Color(0.6, 0.74, 0.74, 1.0)
+background_color = Color(0.3, 0.26, 0.14, 1)
+ambient_color = Color(0.6, 0.74, 0.74, 1)
 ambient_energy = 0.78
-light_color = Color(0.9, 0.9, 0.82, 1.0)
+light_color = Color(1, 0.92, 0.75, 1)
 light_energy = 0.82
-water_deep_color = Color(0.3, 0.41, 0.41, 1.0)
-water_lagoon_color = Color(0.11, 0.21, 0.21, 1.0)
-water_shallow_color = Color(0.17, 0.27, 0.24, 1.0)
-water_reef_color = Color(0.12, 0.21, 0.19, 1.0)
-water_caustic_color = Color(0.45, 0.62, 0.56, 1.0)
-water_foam_color = Color(0.26, 0.38, 0.35, 1.0)
+water_deep_color = Color(0.3, 0.26, 0.14, 1)
+water_lagoon_color = Color(0.11, 0.21, 0.21, 1)
+water_shallow_color = Color(0.17, 0.27, 0.24, 1)
+water_reef_color = Color(0.12, 0.21, 0.19, 1)
+water_caustic_color = Color(0.45, 0.62, 0.56, 1)
+water_foam_color = Color(0.26, 0.38, 0.35, 1)
 caustic_strength = 0.06
-grade_exposure = 1.0
+grade_exposure = 1
 grade_saturation = 0.84
-grade_tint = Color(0.97, 0.98, 0.93, 1.0)
+grade_tint = Color(1, 0.97, 0.88, 1)
 grade_vignette = 0.36
-leaf_color = Color(0.34, 0.42, 0.28, 0.7)
-trail_count = 6
-trail_color = Color(0.72, 0.84, 0.82, 0.09)
+leaf_color = Color(0.73, 0.7, 0.56, 0.64)
+trail_count = 2
+trail_color = Color(0.73, 0.7, 0.56, 0.055)
+wind_velocity = Vector2(20, 5)
+gust_period = 15
+leaf_count = 5
 
 [node name="Boardwalk" parent="Exits/DownPath" index="3"]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.0, 0.103279, 1.984058)

@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://bymquy3gk114s"]
 
+[ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/venom_vine.tscn" id="guard_GateVine"]
+
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/base_scenes/base_large_room.tscn" id="1_base"]
 
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_burst_pillar.tscn" id="2_eeykb"]
@@ -70,6 +72,11 @@
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_laundry.tscn" id="city_laundry"]
 
+[ext_resource type="Script" path="res://world/gimmick/progression/exit_seal.gd" id="south_seal"]
+[ext_resource type="PackedScene" path="res://world/gimmick/raid/raid_boulder_gate.tscn" id="south_gate"]
+
+[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="gimmick_announcement"]
+
 [node name="room_30" unique_id=886973126 instance=ExtResource("1_base")]
 editor_description = "30 — Bờ Rễ Nổi | Trung gian"
 open_exits = 7
@@ -78,12 +85,9 @@ right_destination_scene = "res://world/biomes/misty_swamp/map/room_09.tscn"
 down_destination_scene = "res://world/biomes/misty_swamp/map/room_11.tscn"
 
 [node name="DownPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="0" unique_id=872527392]
-visible = false
 transform = Transform3D(-2, 0, -3.019916e-07, 0, 2, 0, 3.019916e-07, 0, -2, -8.367836, 0.06355, 31.490707)
 
 [node name="SceneChangeTrigger" parent="Exits/DownPath" index="2" unique_id=219025603]
-monitoring = false
-enabled = false
 destination_scene = "res://world/biomes/misty_swamp/map/room_11.tscn"
 
 [node name="ExitPosition" parent="Exits/DownPath/SceneChangeTrigger" index="1"]
@@ -119,9 +123,9 @@ disabled = true
 
 [node name="MistyBurstPillar" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="4" unique_id=1785451767 instance=ExtResource("2_eeykb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44410515, 0.9124882, 0.29468918)
-window_seconds = 1.0
-required_damage = 15.0
-show_status = false
+window_seconds = 2.0
+required_damage = 6.0
+show_status = true
 
 [node name="MistySyncPillar" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="5" unique_id=927650904 node_paths=PackedStringArray("sustain_pillars", "burst_pillars", "guardian_pillars") instance=ExtResource("3_1pnu6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 1, -6)
@@ -131,7 +135,7 @@ guardian_pillars = []
 sustain_overlap_seconds = 0.5
 chest_scene = null
 completion_flag = &"misty_room_30_south_path_open"
-show_status = false
+show_status = true
 
 [node name="Sprite3D" parent="Environment/BaseGround" parent_id_path=PackedInt32Array(858705461) index="0" unique_id=516185212]
 material_override = ExtResource("ground_variant")
@@ -147,12 +151,27 @@ position = Vector3(-5.5, 0.2941122, -5.5)
 
 [node name="Firefly2" parent="RoomEnemies" instance=ExtResource("transition_firefly")]
 position = Vector3(7.5, 0.2941122, 4.75)
+post_burst_hover_cooldown_seconds = 1.25
 
-[node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("enemies", "sync_pillar")]
+[node name="GateVine" parent="RoomEnemies" instance=ExtResource("guard_GateVine")]
+position = Vector3(1, 0.2941122, 12)
+
+[node name="SouthCombatGate" parent="." instance=ExtResource("south_gate")]
+position = Vector3(-8.37, 0.25, 28.5)
+
+[node name="SouthCombatSeal" type="Node3D" parent="." node_paths=PackedStringArray("room", "gate")]
+script = ExtResource("south_seal")
+room = NodePath("..")
+exit = 4
+gate = NodePath("../SouthCombatGate")
+open_flag = &"misty_room_30_combat_gate_open"
+
+[node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("enemies", "sync_pillar", "exit_to_open")]
 position = Vector3(-3, 0.2941122, 8)
 script = ExtResource("room_reward")
-enemies = [NodePath("../RoomEnemies/Firefly1"), NodePath("../RoomEnemies/Firefly2")]
+enemies = [NodePath("../RoomEnemies/Firefly1"), NodePath("../RoomEnemies/Firefly2"), NodePath("../RoomEnemies/GateVine")]
 sync_pillar = NodePath("../Exits/MistySyncPillar")
+exit_to_open = NodePath("../SouthCombatSeal")
 completion_flag = &"misty_room_30_reward_earned"
 
 [node name="Harvestables" type="Node3D" parent="."]
@@ -654,6 +673,11 @@ transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.0, 0.107632, -4.91713
 
 [node name="Boardwalk" parent="Exits/RightPath" index="3"]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -5.16972, 0.119440, 0.141101)
+
+[node name="GimmickAnnouncement" type="Node" parent="."]
+script = ExtResource("gimmick_announcement")
+title = "Floating Root Bank"
+subtitle = "MISTY_30_GOAL"
 
 [editable path="Exits/DownPath"]
 

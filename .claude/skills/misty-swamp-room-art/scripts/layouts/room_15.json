@@ -2,6 +2,7 @@
   "scene": "world/biomes/misty_swamp/map/room_15.tscn",
   "base": "large",
   "theme": "ruong_hoang",
+  "furrow_plots": [[-7, -6, 4, 7], [8, -4, 4, 6]],
   "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_15.json",
   "material": "world/biomes/misty_swamp/ground/misty_swamp_room_15_ground.tres",
   "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_15_ground.png",

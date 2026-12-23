@@ -3421,6 +3421,18 @@ messages = {
 [&"", &"SILAS\'S SECRET STASH"]: [&"KHO LẬU CỦA SILAS"],
 [&"", &"FORGE_REVEAL_CONTINUE"]: [&"Nhấn phím bất kỳ để tiếp tục"],
 [&"", &"FORGE_NEW_WEAPON"]: [&"Vũ khí mới!"],
-[&"", &"A storm is no reason to stop selling."]: [&"Bão thì bão, hàng vẫn phải bán."]
+[&"", &"A storm is no reason to stop selling."]: [&"Bão thì bão, hàng vẫn phải bán."],
+[&"", &"MISTY_18_GOAL"]: [&"Lăn đá bịt các khe máu"],
+[&"", &"MISTY_37_GOAL"]: [&"Đánh trụ mà bóng sương đứng cạnh"],
+[&"", &"MISTY_17_GOAL"]: [&"Đánh từng hàng rễ lúc rễ chìm"],
+[&"", &"MISTY_36_GOAL"]: [&"Đến quầy để chơi bắn đèn"],
+[&"", &"MISTY_19_GOAL"]: [&"Đánh bù nhìn để dụ quái. Tránh xa khi nó xoay."],
+[&"", &"MISTY_30_GOAL"]: [&"Nạp trụ và hạ hết quái để mở lối."],
+[&"", &"MISTY_44_GOAL"]: [&"Lên chỗ khô khi mép vũng máu nhấp nháy."],
+[&"", &"MISTY_15_DRAIN_PLOTS"]: [&"Đánh cửa cống để rút nước. Thắp sáng cả bốn trụ."],
+[&"", &"MISTY_15_PATH_OPEN"]: [&"LỐI ĐI ĐÃ MỞ"],
+[&"", &"MISTY_15_PATH_DIRECTION"]: [&"Đi về phía nam để tới hốc bí mật."],
+[&"", &"MISTY_14_SPEAR_LANES"]: [&"ĐƯỜNG GIÁO"],
+[&"", &"MISTY_14_SPEAR_HINT"]: [&"Tránh vạch đang nháy. Dụ quái vào đường giáo."]
 }
 locale = "vi"
