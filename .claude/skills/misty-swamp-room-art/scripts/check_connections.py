@@ -44,7 +44,8 @@ def root_properties(scene_path, seen=None):
 		(m.group(2), m.group(1))
 		for m in re.finditer(r'\[ext_resource [^\]]*path="([^"]+)"[^\]]*id="([^"]+)"', text)
 	)
-	root = re.search(r"^\[node name=\"[^\"]+\"(?![^\]]*parent=)([^\]]*)\]\n((?:[^\[].*\n)*)", text, re.M)
+	# The header is matched to the end of its line: `groups=["..."]` puts a "]" inside it.
+	root = re.search(r"^\[node name=\"[^\"]+\"(?![^\n]*parent=)([^\n]*)\]\n((?:[^\[].*\n)*)", text, re.M)
 	if root is None:
 		return {}
 	props = {}

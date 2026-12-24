@@ -314,6 +314,7 @@ func _create_gpu_emitter(
 	process.emission_ring_inner_radius = 0.0
 	process.direction = Vector3.UP
 	process.spread = 35.0
+	ParticleShaderKeeper.keep(process)
 	particles.process_material = process
 	particles.draw_pass_1 = create_spark_quad(quad_size, additive)
 	return particles

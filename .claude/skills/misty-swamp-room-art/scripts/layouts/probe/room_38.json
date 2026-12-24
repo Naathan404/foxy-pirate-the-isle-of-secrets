@@ -1,1 +1,233 @@
-{"exits":[{"boardwalk_local_scale":0.5,"boardwalk_local_xz":[0.0,1.984058],"boardwalk_local_y":0.103279,"boardwalk_world_y":0.22809,"destination":"res://world/biomes/misty_swamp/map/room_43.tscn","name":"DownPath","position":[-0.53,36.76],"scale":2.0,"shore":[-0.5,28.5],"visible":true},{"boardwalk_local_scale":0.5,"boardwalk_local_xz":[0.0,-4.504488],"boardwalk_local_y":0.107631,"boardwalk_world_y":0.22809,"destination":"res://world/biomes/misty_swamp/map/room_12.tscn","name":"UpPath","position":[0.0,-39.18],"scale":2.0,"shore":[0.0,-27.6],"visible":true},{"boardwalk_local_scale":0.5,"boardwalk_local_xz":[-5.490185,0.141101],"boardwalk_local_y":0.132441,"boardwalk_world_y":0.2541,"destination":"","name":"RightPath","position":[27.76,0.0],"scale":2.0,"shore":[12.3,0.0],"visible":false},{"boardwalk_local_scale":0.5,"boardwalk_local_xz":[5.165246,0.198302],"boardwalk_local_y":0.175172,"boardwalk_world_y":0.2541,"destination":"","name":"LeftPath","position":[-27.0,0.0],"scale":2.0,"shore":[-12.3,0.0],"visible":false}],"foxy":[0.0,0.0],"keep":[],"mapping":{"center_x":0.149388,"center_z":2.445104,"image_size_metres":[28.087,71.394],"metres_per_pixel_x":0.02239774,"metres_per_pixel_z":0.05693319,"surface_y":0.252096},"mud_circles_x_z_r":[],"scene":"res://world/biomes/misty_swamp/map/room_38.tscn"}
+{
+ "exits": [
+  {
+   "boardwalk_local_scale": 0.5,
+   "boardwalk_local_xz": [
+    0.0,
+    1.984058
+   ],
+   "boardwalk_local_y": 0.116281,
+   "boardwalk_world_y": 0.2541,
+   "destination": "res://world/biomes/misty_swamp/map/room_43.tscn",
+   "name": "DownPath",
+   "position": [
+    -0.53,
+    36.76
+   ],
+   "scale": 2.0,
+   "shore": [
+    -0.5,
+    28.5
+   ],
+   "visible": true
+  },
+  {
+   "boardwalk_local_scale": 0.5,
+   "boardwalk_local_xz": [
+    0.0,
+    -4.504488
+   ],
+   "boardwalk_local_y": 0.120633,
+   "boardwalk_world_y": 0.2541,
+   "destination": "res://world/biomes/misty_swamp/map/room_12.tscn",
+   "name": "UpPath",
+   "position": [
+    0.0,
+    -39.18
+   ],
+   "scale": 2.0,
+   "shore": [
+    0.0,
+    -27.6
+   ],
+   "visible": true
+  },
+  {
+   "boardwalk_local_scale": 0.5,
+   "boardwalk_local_xz": [
+    -5.490185,
+    0.141101
+   ],
+   "boardwalk_local_y": 0.132441,
+   "boardwalk_world_y": 0.2541,
+   "destination": "",
+   "name": "RightPath",
+   "position": [
+    27.76,
+    0.0
+   ],
+   "scale": 2.0,
+   "shore": [
+    12.3,
+    0.0
+   ],
+   "visible": false
+  },
+  {
+   "boardwalk_local_scale": 0.5,
+   "boardwalk_local_xz": [
+    5.165246,
+    0.198302
+   ],
+   "boardwalk_local_y": 0.175172,
+   "boardwalk_world_y": 0.2541,
+   "destination": "",
+   "name": "LeftPath",
+   "position": [
+    -27.0,
+    0.0
+   ],
+   "scale": 2.0,
+   "shore": [
+    -12.3,
+    0.0
+   ],
+   "visible": false
+  }
+ ],
+ "foxy": [
+  0.0,
+  0.0
+ ],
+ "keep": [
+  {
+   "path": "Silas",
+   "xz": [
+    -3.2,
+    -3.2
+   ]
+  },
+  {
+   "path": "Market/Stall",
+   "xz": [
+    -6.0,
+    -6.6
+   ]
+  },
+  {
+   "path": "Market/CargoBoat",
+   "xz": [
+    6.6,
+    -3.4
+   ]
+  },
+  {
+   "path": "Market/CrateStack",
+   "xz": [
+    6.4,
+    5.4
+   ]
+  },
+  {
+   "path": "Market/MarkedCrate",
+   "xz": [
+    -6.8,
+    2.4
+   ]
+  },
+  {
+   "path": "Market/Fence",
+   "xz": [
+    -6.8,
+    -16.0
+   ]
+  },
+  {
+   "path": "Market/Laundry",
+   "xz": [
+    6.6,
+    -15.0
+   ]
+  },
+  {
+   "path": "Market/Luggage",
+   "xz": [
+    -6.6,
+    14.4
+   ]
+  },
+  {
+   "path": "Market/StiltHouse",
+   "xz": [
+    6.8,
+    -23.0
+   ]
+  },
+  {
+   "path": "Market/Shopper1",
+   "xz": [
+    -7.4,
+    -1.2
+   ]
+  },
+  {
+   "path": "Market/Shopper2",
+   "xz": [
+    4.0,
+    1.4
+   ]
+  },
+  {
+   "path": "Market/Shopper3",
+   "xz": [
+    4.6,
+    -12.6
+   ]
+  },
+  {
+   "path": "Market/Shopper4",
+   "xz": [
+    -5.0,
+    10.6
+   ]
+  },
+  {
+   "path": "Market/Lantern1",
+   "xz": [
+    -3.4,
+    -21.0
+   ]
+  },
+  {
+   "path": "Market/Lantern2",
+   "xz": [
+    3.4,
+    -13.0
+   ]
+  },
+  {
+   "path": "Market/Lantern3",
+   "xz": [
+    3.2,
+    10.6
+   ]
+  },
+  {
+   "path": "Market/Lantern4",
+   "xz": [
+    -3.4,
+    18.0
+   ]
+  },
+  {
+   "path": "Market/Lantern5",
+   "xz": [
+    3.4,
+    24.0
+   ]
+  }
+ ],
+ "mapping": {
+  "center_x": 0.149388,
+  "center_z": 2.445104,
+  "image_size_metres": [
+   28.087,
+   71.394
+  ],
+  "metres_per_pixel_x": 0.02239774,
+  "metres_per_pixel_z": 0.05693319,
+  "surface_y": 0.252096
+ },
+ "mud_circles_x_z_r": [],
+ "scene": "res://world/biomes/misty_swamp/map/room_38.tscn"
+}

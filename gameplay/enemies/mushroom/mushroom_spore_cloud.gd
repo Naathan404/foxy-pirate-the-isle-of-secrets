@@ -340,6 +340,7 @@ func _create_particles(
 	process.emission_ring_inner_radius = 0.0
 	process.direction = Vector3.UP
 	process.spread = 45.0
+	ParticleShaderKeeper.keep(process)
 	particles.process_material = process
 	var material := StandardMaterial3D.new()
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

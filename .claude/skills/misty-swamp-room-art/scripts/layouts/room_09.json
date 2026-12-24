@@ -1,73 +1,107 @@
 {
   "scene": "world/biomes/misty_swamp/map/room_09.tscn",
   "base": "medium",
-  "theme": "hoc_sang",
+  "theme": "cho_den",
   "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_09.json",
   "material": "world/biomes/misty_swamp/ground/misty_swamp_room_09_ground.tres",
   "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_09_ground.png",
   "out_shore": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_09_shore.png",
-  "seed": 909,
+  "seed": 9091,
+  "hub": [
+    0,
+    0
+  ],
+  "hub_radius": 5,
   "ponds": [
     [
-      10,
-      8,
-      3.5,
-      2.2,
-      0
-    ],
-    [
+      -9.5,
       -10,
-      -9,
       3,
       2,
       0
     ],
     [
-      12,
-      -3,
-      2.6,
-      1.8,
-      0
-    ],
-    [
-      -12,
-      12,
-      3,
-      2,
-      10
-    ]
-  ],
-  "fireflies": [
-    [
-      -9,
-      -6
-    ],
-    [
-      8,
-      8
-    ],
-    [
-      -12,
-      10
-    ],
-    [
+      10,
       11,
-      -12
+      3,
+      2,
+      0
     ]
   ],
-  "firefly_count": 14,
+  "fireflies": [],
+  "keep_clear": [
+    [
+      -4.4,
+      -7.6,
+      3.384
+    ],
+    [
+      6.4,
+      -4.4,
+      3.2
+    ],
+    [
+      9.4,
+      3.4,
+      2.55
+    ],
+    [
+      -7.4,
+      7.4,
+      2.16
+    ],
+    [
+      3.4,
+      7.6,
+      1.4400000000000002
+    ],
+    [
+      -7,
+      -3.4,
+      1.4
+    ],
+    [
+      4.2,
+      3.4,
+      1.4
+    ],
+    [
+      -4.6,
+      8.2,
+      1.4
+    ],
+    [
+      -11,
+      -2.4,
+      1.4
+    ],
+    [
+      -5.2,
+      3,
+      1.4
+    ],
+    [
+      10.6,
+      -7.4,
+      1.4
+    ],
+    [
+      0.8,
+      -4.2,
+      3.4
+    ],
+    [
+      0.8,
+      -2.4,
+      2.5
+    ],
+    [
+      6.6,
+      -1.6,
+      2.0
+    ]
+  ],
   "forest": {
-    "count": 28
-  },
-  "backdrop": {
-    "count": 14
-  },
-  "plants": {
-    "lily_lagoon": 6,
-    "lily_pond": 5,
-    "duckweed_lagoon": 4,
-    "duckweed_pond": 2,
-    "reeds": 6,
-    "stumps": 3
+    "south_path_clearance": 7
   }
 }

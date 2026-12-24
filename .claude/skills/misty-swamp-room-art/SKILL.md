@@ -191,6 +191,28 @@ bên dưới. Dạng trong `themes.json`:
 | `rung_nam` | 42, 06, 27 | Đêm xanh thẫm, 12 cụm nấm lân quang |
 | `thanh_dia` | 40, 10, 03 | Đá sáng, nước ngọc trong; vòm đền, bàn thờ, cột |
 
+**Màu và thời tiết từng khu (24/12/2026):** vừa vào phòng phải nhận ra khu. Nguồn duy nhất là
+`themes.json` (`look`, `ground`, `fog_appearance`); sửa xong chạy `scripts/apply_theme_look.py` để
+đẩy vào phòng đã dựng (không vẽ lại nền, không đụng quái/gimmick; `--check` để kiểm tra lệch).
+
+| Dạng | Màu đất / không khí | `weather` (`MistyWeather.Kind`) |
+| --- | --- | --- |
+| `nghia_dia` | Xanh đêm, trăng lạnh | 1 mưa phùn |
+| `nha_san` | Xanh thép ướt | 2 mưa to |
+| `xom_phai` | Xám nhạt, trời phẳng | 3 tro rơi |
+| `cong_vien` | Cỏ xanh tươi, nắng | 4 cánh hoa |
+| `ruong_hoang` | Vàng nắng, bóng mây | 5 rơm bay theo gió |
+| `le_hoi` | Tím hoàng hôn | 6 đốm lửa đèn |
+| `ho_mau` | Đỏ thẫm | 7 than hồng |
+| `rung_nam` | Tím chàm, đêm | 8 bào tử sáng |
+| `thanh_dia` | Ngọc, nắng vàng | 9 bụi sáng |
+| `rung_khong_lo` | Nâu cam mùa thu | 9 bụi nắng + nhiều lá rơi |
+| `cho_den` | Tím than, đèn tím và xanh ngọc (07, 09, 23, 38) | 0 (đom đóm và sương do `NightMarketDressing`) |
+
+- 14 phòng đầm lầy và boss không có thời tiết: chúng là nền để các khu nổi lên.
+- `dry_ground_tint` nhân ở không gian tuyến tính nên mạnh hơn con số: giữ khoảng 0,6–1,6. Hồ máu
+  không được đỏ hơn vòng cảnh báo.
+
 - Vũng trên ảnh nền vẫn phải theo ràng buộc shader `min(g, b) − r ≥ 0,024`: Hồ máu chỉ đỏ ở nước
   bao quanh và grade. Nước đỏ trong đảo cần khoét `cuts` (nước sâu dùng shader nước đầm).
 - Builder chỉ biết các món có trong `CITY_PROPS`; biến thể `_b` (ảnh thay thế) chưa nối vào.
@@ -569,7 +591,7 @@ Quy tắc:
 
 ## Việc còn thiếu
 
-1. **Nội dung chưa chốt:** NPC và lều của 07, lều của 06, cơ chế Quiz của 16.
+1. **Nội dung chưa chốt:** lều của 06, cơ chế Quiz của 16.
 2. **Phiên bản Misty của `probe_room`/`check_props`:** kiểm collision tràm, khoảng cách tài
    nguyên ≥ 3 m, ngân sách prop tự động.
 3. **Đặt quái Misty:** `references/placement.md` mượn khoảng cách của Coral, chờ người dùng duyệt;
@@ -607,6 +629,8 @@ Quy tắc:
 | `scripts/godot/check_enemy_reach.gd` | Cho quái mọi phòng hoạt động, báo quái nào đứng ngoài chỗ Foxy với tới (hồ khoét, mép đảo). `-- [số phòng...]`, mặc định cả 45 phòng, khoảng 35 giây mỗi phòng. `find_enemy_spots.gd` **không biết hồ khoét**: chạy kiểm này sau khi đặt quái |
 | `scripts/godot/count_strikes.gd` | Đếm số vòng nổ một phòng gọi khi Foxy đứng yên, để đo nhịp hazard; `raid` tự bắt đầu Raid và hạ quái cho đợt tiến lên: `godot --path . --script <script> -- <scene> [giây] [raid]` |
 | `world/biomes/misty_swamp/effects/misty_room_look.gd` | Node `MistyRoomLook`: môi trường, nắng, nước đầm, grade, lá gió từ một chỗ |
+| `scripts/apply_theme_look.py` | Đẩy màu, sương, thời tiết từ `themes.json` vào phòng đã dựng; `--check` báo phòng lệch |
+| `world/biomes/misty_swamp/effects/misty_weather.gd` | Thời tiết theo khu: một bộ hạt đi theo Foxy (mưa: hai), không shader mới; đồ họa thấp giảm nửa số hạt |
 | `world/biomes/misty_swamp/effects/swamp_water_noise.tres` | Noise dùng chung cho nước đầm |
 | `world/biomes/misty_swamp/effects/firefly_swarm.gd` | Đám đom đóm tản ra khi Foxy tới gần |
 

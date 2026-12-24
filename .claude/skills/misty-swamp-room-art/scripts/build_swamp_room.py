@@ -1311,9 +1311,15 @@ def write_material(layout):
 	if layout.get("out_footprint"):
 		template = re.sub(r'(\[ext_resource type="Texture2D" )(?:uid="[^"]*" )?path="[^"]*"( id="footprint"\])',
 			lambda m: f'{m.group(1)}path="res://{layout["out_footprint"]}"{m.group(2)}', template)
-	tint = THEMES.get(layout.get("theme"), {}).get("dry_ground_tint")
-	if tint is not None:
-		template = template.rstrip() + f"\nshader_parameter/dry_ground_tint = {gd_value('', tint)}\n"
+	theme = THEMES.get(layout.get("theme"), {})
+	ground = dict(theme.get("ground", {}))
+	if "dry_ground_tint" in theme:
+		ground.setdefault("dry_ground_tint", theme["dry_ground_tint"])
+	for key, value in ground.items():
+		line = f"shader_parameter/{key} = {gd_value(key, value)}"
+		template, found = re.subn(rf"(?m)^shader_parameter/{key} = .*$", line, template)
+		if not found:
+			template = template.rstrip() + f"\n{line}\n"
 	for slot, plot in zip(("a", "b"), layout.get("furrow_plots", [])):
 		center_x, center_z, half_width, half_depth = plot
 		rect = f"Vector4({center_x}, {center_z}, {half_width}, {half_depth})"
