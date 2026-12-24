@@ -57,6 +57,8 @@
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_clear_pool.tscn" id="district_clear_pool"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/misty_backdrop_tree_03.tscn" id="backdrop_03"]
 
+[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="audit_notice"]
+
 [node name="room_03" instance=ExtResource("1_base")]
 editor_description = "03 — Lối Vào Tâm Đầm | Checkpoint"
 safe_room = true
@@ -68,6 +70,12 @@ right_destination_trigger_id = &"left"
 down_destination_scene = "res://world/biomes/misty_swamp/map/room_05.tscn"
 down_destination_trigger_id = &"up"
 metadata/room_role = "Checkpoint"
+
+[node name="GimmickNotice" type="Node" parent="."]
+script = ExtResource("audit_notice")
+title = "MISTY_03_TITLE"
+subtitle = "MISTY_03_ROUTE"
+accent = Color(1, 0.78, 0.4, 1)
 
 [node name="Sprite3D" parent="Environment/BaseGround"]
 material_override = ExtResource("ground_variant")

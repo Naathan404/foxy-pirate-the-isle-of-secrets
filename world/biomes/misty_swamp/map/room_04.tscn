@@ -106,7 +106,7 @@ position = Vector3(16, 0.3, 3.5)
 editor_description = "Room title card shown each time Foxy arrives (EN key; VI in gameplay_vi.tres)."
 script = ExtResource("announcement")
 title = "SWAMP HERB GARDEN"
-subtitle = "Wood and stone are yours for the gathering"
+subtitle = "MISTY_04_HARVEST"
 accent = Color(0.62, 0.92, 0.62, 1)
 
 [node name="Forest" type="Node3D" parent="."]

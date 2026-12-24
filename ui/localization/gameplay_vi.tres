@@ -3496,6 +3496,27 @@ messages = {
 [&"", &"MISTY_28_BRIDGE"]: [&"Cầu đã nâng"],
 [&"", &"MISTY_36_TARGETS"]: [&"Đến quầy chơi. Đánh 10 đèn có vòng sáng trong 20 giây."],
 [&"", &"MISTY_40_GOAL"]: [&"Đánh để xoay gương. Dẫn tia sáng đến bức tượng."],
-[&"", &"MISTY_40_SOURCE"]: [&"Nguồn sáng"]
+[&"", &"MISTY_40_SOURCE"]: [&"Nguồn sáng"],
+[&"", &"MISTY_00_ROUTE"]: [&"Nghỉ ở lửa trại. Lối vào đầm ở phía tây."],
+[&"", &"MISTY_03_TITLE"]: [&"LỐI VÀO TÂM ĐẦM"],
+[&"", &"MISTY_03_ROUTE"]: [&"Nghỉ ở lửa trại trước khi vào đấu trường phía nam"],
+[&"", &"MISTY_04_HARVEST"]: [&"Hái dược liệu, lấy gỗ và đá ở đây"],
+[&"", &"MISTY_06_DUMMY"]: [&"Hình nhân tập đánh"],
+[&"", &"MISTY_06_CROAK"]: [&"Ếch Phù Thủy"],
+[&"", &"MISTY_07_TITLE"]: [&"LỀU NGƯỜI HÁI THUỐC"],
+[&"", &"MISTY_07_ROUTE"]: [&"Phía đông là Vườn Rễ Siết. Phía nam là Ngã Ba Đom Đóm."],
+[&"", &"MISTY_29_BULB"]: [&"Đánh thêm %d lần để tăng tốc"],
+[&"", &"MISTY_29_REGROW"]: [&"Củ mọc lại sau %d giây"],
+[&"", &"MISTY_32_WEST"]: [&"Trại Đước Già"],
+[&"", &"MISTY_32_SOUTH"]: [&"Lối Bờ Lau"],
+[&"", &"MISTY_38_NORTH"]: [&"Bìa Rừng Rễ Chằng"],
+[&"", &"MISTY_38_SOUTH"]: [&"Bờ Rêu Vòng"],
+[&"", &"MISTY_35_PASS"]: [&"Đi ngang qua đèn giấy để thắp sáng"],
+[&"", &"MISTY_35_PROGRESS"]: [&"Đã thắp %d/%d đèn giấy"],
+[&"", &"MISTY_35_FLY"]: [&"Đèn giấy đang bay lên"],
+[&"", &"MISTY_43_TITLE"]: [&"BỜ RÊU VÒNG"],
+[&"", &"MISTY_43_GOAL"]: [&"Chui hố sang đảo rồi đánh trụ để nhận rương."],
+[&"", &"MISTY_43_TO_ISLET"]: [&"Chui hố sang đảo"],
+[&"", &"MISTY_43_TO_SHORE"]: [&"Chui hố về bờ"]
 }
 locale = "vi"

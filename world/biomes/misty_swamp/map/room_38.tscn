@@ -60,6 +60,24 @@ down_destination_trigger_id = &"up"
 up_destination_scene = "res://world/biomes/misty_swamp/map/room_12.tscn"
 up_destination_trigger_id = &"down"
 
+[node name="SouthRoute" type="Label3D" parent="."]
+position = Vector3(3.8, 2.4, 12)
+billboard = 1
+no_depth_test = true
+font_size = 44
+outline_size = 12
+pixel_size = 0.008
+text = "MISTY_38_SOUTH"
+
+[node name="NorthRoute" type="Label3D" parent="."]
+position = Vector3(0, 2.4, -13)
+billboard = 1
+no_depth_test = true
+font_size = 44
+outline_size = 12
+pixel_size = 0.008
+text = "MISTY_38_NORTH"
+
 [node name="Sprite3D" parent="Environment/BaseGround"]
 material_override = ExtResource("ground_variant")
 
@@ -70,7 +88,7 @@ water_cell_runs = PackedInt32Array()
 [node name="RoomEnemies" type="Node3D" parent="."]
 
 [node name="VenomVine1" parent="RoomEnemies" instance=ExtResource("room_enemy_venom_vine")]
-position = Vector3(-1, 0.2521, 4)
+position = Vector3(-6.5, 0.2521, 4)
 
 [node name="Mushroom1" parent="RoomEnemies" instance=ExtResource("room_enemy_mushroom")]
 position = Vector3(4, 0.2521, -5)

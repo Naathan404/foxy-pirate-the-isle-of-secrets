@@ -17,6 +17,20 @@ const GUST_SHAKE_PIXELS: float = 2.6
 @export_range(1.0, 2.5, 0.05) var speed_boost_multiplier: float = 1.3
 
 
+@onready var _hint := get_node_or_null("FloraHint") as Label3D
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	if _hint == null:
+		return
+	if is_dormant():
+		_hint.text = tr(&"MISTY_29_REGROW") % ceili(get_respawn_remaining())
+	else:
+		var remaining := ceili(_health.get_current_hp())
+		_hint.text = tr(&"MISTY_29_BULB") % remaining
+
+
 func _apply_flora_effect(target_player: Player, damage: DamageContext) -> void:
 	var dir := _resolve_launch_direction(target_player, damage)
 	if push_speed_mps > 0.0 and push_duration_seconds > 0.0:

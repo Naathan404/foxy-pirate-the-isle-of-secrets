@@ -16,6 +16,7 @@ const RISE_SECONDS := 0.4
 const LANDING_TICKS := 2
 
 @export var partner: MistyBurrowHole
+@export var travel_prompt := ""
 ## Where Foxy climbs out when she arrives through this hole, relative to the hole.
 @export var exit_offset := Vector3(0, 0, 1.4)
 ## Optional prop standing over the hole; the hole opens once it is destroyed.
@@ -29,6 +30,8 @@ var _open := false
 
 func _ready() -> void:
 	_area.interaction_requested.connect(_on_interaction_requested)
+	if not travel_prompt.is_empty():
+		_area.set_prompt_text(travel_prompt)
 	if is_instance_valid(cover):
 		_set_open(false)
 		cover.destroyed.connect(_set_open.bind(true), CONNECT_ONE_SHOT)

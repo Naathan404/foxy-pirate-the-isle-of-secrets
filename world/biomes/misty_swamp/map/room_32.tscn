@@ -71,6 +71,24 @@ open_exits = 12
 down_destination_scene = "res://world/biomes/misty_swamp/map/room_41.tscn"
 left_destination_scene = "res://world/biomes/misty_swamp/map/room_01.tscn"
 
+[node name="SouthRoute" type="Label3D" parent="."]
+position = Vector3(0, 2.4, 16)
+billboard = 1
+no_depth_test = true
+font_size = 44
+outline_size = 12
+pixel_size = 0.008
+text = "MISTY_32_SOUTH"
+
+[node name="WestRoute" type="Label3D" parent="."]
+position = Vector3(-16, 2.4, 0)
+billboard = 1
+no_depth_test = true
+font_size = 44
+outline_size = 12
+pixel_size = 0.008
+text = "MISTY_32_WEST"
+
 [node name="SceneChangeTrigger" parent="Exits/DownPath" parent_id_path=PackedInt32Array(872527392) index="2" unique_id=219025603]
 destination_scene = "res://world/biomes/misty_swamp/map/room_41.tscn"
 
@@ -118,8 +136,8 @@ water_cell_runs = PackedInt32Array(-71, -2, 2, -70, -4, 3, -69, -6, 3, -68, -8, 
 
 [node name="LightFog" parent="." instance=ExtResource("light_fog")]
 fog_density = 0.6
-base_cloud_opacity = 0.55
-outside_screen_veil_scale = 0.3
+base_cloud_opacity = 0.48
+outside_screen_veil_scale = 0.22
 
 [node name="Harvestables" type="Node3D" parent="."]
 

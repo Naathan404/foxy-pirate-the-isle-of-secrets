@@ -47,8 +47,10 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_faded_cradle.tscn" id="city_faded_cradle"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_faded_sickbed.tscn" id="city_faded_sickbed"]
 
+[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="audit_notice"]
+
 [node name="room_07" instance=ExtResource("1_base")]
-editor_description = "07 — Lều Người Hái Thuốc | NPC / Shop"
+editor_description = "07 — Lều Người Hái Thuốc | Trung gian"
 open_exits = 14
 left_destination_scene = "res://world/biomes/misty_swamp/map/room_20.tscn"
 left_destination_trigger_id = &"right"
@@ -57,6 +59,12 @@ right_destination_trigger_id = &"left"
 down_destination_scene = "res://world/biomes/misty_swamp/map/room_35.tscn"
 down_destination_trigger_id = &"up"
 metadata/room_role = "NPC / Shop"
+
+[node name="GimmickNotice" type="Node" parent="."]
+script = ExtResource("audit_notice")
+title = "MISTY_07_TITLE"
+subtitle = "MISTY_07_ROUTE"
+accent = Color(1, 0.78, 0.4, 1)
 
 [node name="Sprite3D" parent="Environment/BaseGround"]
 material_override = ExtResource("ground_variant")
