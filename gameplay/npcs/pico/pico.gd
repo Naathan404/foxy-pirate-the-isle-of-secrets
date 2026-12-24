@@ -1,15 +1,10 @@
 extends Node3D
-## Pico plants his feet while perched; only airborne poses flap and hover.
+## Pico stands where he lands and flaps only in the air; `PicoVisual` below him draws the clips.
 
 signal landed
 
-const GROUND_SHEET := preload("res://assets/sprites/npcs/pico/pico_ground_sheet.png")
-const WING_SHEET := preload("res://assets/sprites/npcs/pico/pico_wing_sheet.png")
-const ART_SHADER: Shader = preload("res://world/effects/camera_facing_art.gdshader")
-const SHEET_FRAMES := 2
-## Opaque artwork bounds, measured once from these sheets; ignore faint export pixels.
-const GROUND_ART_BOUNDS := Rect2i(183, 18, 558, 854)
-const WING_ART_BOUNDS := Rect2i(72, 56, 765, 767)
+const PICO_VISUAL := preload("res://gameplay/npcs/pico/pico_visual.gd")
+const PICO_MOODS := preload("res://gameplay/npcs/pico/pico_moods.gd")
 const FLIGHT_ARC_METERS := 2.8
 ## The Wreckwake opening flight, relative to Foxy: Pico enters from the first point, perches at
 ## the second, and leaves towards the third, the opposite way she came.
@@ -31,18 +26,8 @@ const CLEARANCE_LIFT_METERS := 0.05
 const KEEP_CLEAR_METERS := 2.6
 const KEEP_CLEAR_RING_STEP_METERS := 0.5
 const KEEP_CLEAR_SEARCH_METERS := 4.0
-const BREATH_SPEED := 2.6
-const BREATH_SCALE := 0.012
-const TALK_BEATS_PER_SECOND := 6.0
-const TALK_PHRASE_SECONDS := 0.95
-const TALK_PAUSE_SECONDS := 0.18
-const TALK_NOD_RADIANS := 0.018
 const FLAP_SOUND := preload("res://assets/audio/foley/pico_flap.wav")
 const FLAP_VOLUME_DB := -23.0
-const WING_BEATS_PER_SECOND := 4.5
-const HOVER_BOB_METERS := 0.08
-const FLIGHT_ROLL_RADIANS := 0.035
-const LANDING_PHASE_START := 0.8
 const SHADOW_LIFT_METERS := 0.025
 const SHADOW_GROUND_OPACITY := 0.28
 const SHADOW_AIR_OPACITY := 0.12
@@ -50,26 +35,20 @@ const SHADOW_AIR_OPACITY := 0.12
 @export_range(0.5, 3.0, 0.05, "suffix:m") var body_height_meters := 1.6
 @export var start_airborne := false
 
-var _clock := 0.0
-var _speech_clock := 0.0
 var _speaking := false
+var _mood := PICO_MOODS.Mood.NORMAL
 var _airborne := false
 var _flying := false
 var _fading := false
 var _flight: Tween
 var _follow_target: Node3D
 var _follow_offset := Vector3.ZERO
-var _ground_frames: Array[Texture2D] = []
-var _wing_frames: Array[Texture2D] = []
-var _ground_rect: Rect2i
-var _wing_rect: Rect2i
 var _ground_point := Vector3.ZERO
 var _has_ground := false
 var _can_land := false
-var _flight_progress := 0.0
-var _art_material: ShaderMaterial
+var _flight_seconds := 0.0
 
-@onready var _sprite: Sprite3D = $Sprite3D
+@onready var _visual: PICO_VISUAL = $Visual
 @onready var _shadow: MeshInstance3D = $GroundShadow
 @onready var _body: StaticBody3D = $MovementBody
 @onready var _body_shape: CollisionShape3D = $MovementBody/CollisionShape3D
@@ -77,14 +56,8 @@ var _art_material: ShaderMaterial
 
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	_art_material = ShaderMaterial.new()
-	_art_material.shader = ART_SHADER
-	_art_material.set_shader_parameter("unshaded", true)
-	_sprite.material_override = _art_material
-	_ground_frames = _sheet_frames(GROUND_SHEET)
-	_wing_frames = _sheet_frames(WING_SHEET)
-	_ground_rect = GROUND_ART_BOUNDS
-	_wing_rect = WING_ART_BOUNDS
+	_visual.body_height_meters = body_height_meters
+	_visual.wings_flapped.connect(_play_flap)
 	_shadow.top_level = true
 	_shadow.material_override = _shadow.material_override.duplicate()
 	_set_airborne(start_airborne)
@@ -92,16 +65,8 @@ func _ready() -> void:
 		_settle_on_ground.call_deferred()
 
 
-func _process(delta: float) -> void:
-	var beat := floori(_clock * WING_BEATS_PER_SECOND)
-	_clock += delta
-	if _airborne and is_visible_in_tree() and floori(_clock * WING_BEATS_PER_SECOND) != beat:
-		get_node("/root/AudioManager").play_sfx_3d(
-			FLAP_SOUND, global_position, FLAP_VOLUME_DB, randf_range(0.93, 1.07)
-		)
-	if _speaking:
-		_speech_clock += delta
-	_update_art()
+func _process(_delta: float) -> void:
+	_update_pose()
 	_update_shadow()
 
 
@@ -116,10 +81,10 @@ func _physics_process(delta: float) -> void:
 		_refresh_ground(global_position)
 
 
-func set_speaking(active: bool) -> void:
-	if active and not _speaking:
-		_speech_clock = 0.0
+## `mood` picks the talking clip; it is ignored while Pico is silent.
+func set_speaking(active: bool, mood := PICO_MOODS.Mood.NORMAL) -> void:
 	_speaking = active
+	_mood = mood
 
 
 ## Face a world target along the billboard's screen-horizontal axis.
@@ -129,7 +94,7 @@ func face_toward(target: Vector3) -> void:
 		return
 	var horizontal := camera.global_basis.x.dot(target - global_position)
 	if not is_zero_approx(horizontal):
-		_sprite.flip_h = horizontal > 0.0
+		_visual.facing_right = horizontal > 0.0
 
 
 func follow_in_flight(target: Node3D, offset: Vector3) -> void:
@@ -152,8 +117,8 @@ func fly_to(destination: Vector3, seconds: float = 1.8, allow_landing: bool = tr
 		destination.y = ground.position.y + GROUND_CLEARANCE_METERS
 	_set_airborne(true)
 	_flying = true
-	_flight_progress = 0.0
-	_sprite.flip_h = destination.x > global_position.x
+	_flight_seconds = seconds
+	_visual.facing_right = destination.x > global_position.x
 	var origin := global_position
 	_flight = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_flight.tween_method(_fly_step.bind(origin, destination), 0.0, 1.0, seconds)
@@ -188,62 +153,35 @@ func is_airborne() -> bool:
 	return _airborne
 
 
-func _sheet_frames(sheet: Texture2D) -> Array[Texture2D]:
-	var frames: Array[Texture2D] = []
-	var frame_width := sheet.get_width() / SHEET_FRAMES
-	for frame: int in SHEET_FRAMES:
-		var texture := AtlasTexture.new()
-		texture.atlas = sheet
-		texture.region = Rect2(frame * frame_width, 0, frame_width, sheet.get_height())
-		frames.append(texture)
-	return frames
-
-
-func _update_art() -> void:
-	var frame := 0
-	var rect := _ground_rect
-	var frames := _ground_frames
-	var angle := 0.0
-	var vertical_scale := 1.0 + sin(_clock * BREATH_SPEED) * BREATH_SCALE
-	if _airborne:
-		frame = int(_clock * WING_BEATS_PER_SECOND * SHEET_FRAMES) % SHEET_FRAMES
-		frames = _wing_frames
-		rect = _wing_rect
-		angle = sin(_clock * WING_BEATS_PER_SECOND * TAU) * FLIGHT_ROLL_RADIANS
+func _update_pose() -> void:
+	if _is_touching_down():
+		_visual.land()
+	elif _airborne:
+		_visual.fly()
 	elif _speaking:
-		var in_phrase := fmod(_speech_clock, TALK_PHRASE_SECONDS) > TALK_PAUSE_SECONDS
-		var beat := sin(_speech_clock * TALK_BEATS_PER_SECOND * TAU)
-		frame = 1 if in_phrase and beat > 0.0 else 0
-		angle = beat * TALK_NOD_RADIANS
-	_sprite.texture = frames[frame]
-	_sprite.pixel_size = body_height_meters / float(rect.size.y)
-	var camera := get_viewport().get_camera_3d()
-	if camera == null:
-		return
-	_sprite.basis = (
-		global_basis.inverse()
-		* camera.global_basis.orthonormalized()
-		* Basis(Vector3.BACK, angle)
-		* Basis.from_scale(Vector3(1.0, vertical_scale, 1.0))
+		_visual.talk(_mood)
+	else:
+		_visual.rest()
+
+
+## The landing clip reaches the ground part-way in, so it starts before the flight ends.
+func _is_touching_down() -> bool:
+	return (
+		_flying
+		and _can_land
+		and _flight != null
+		and _flight_seconds - _flight.get_total_elapsed_time() <= PICO_VISUAL.TOUCHDOWN_SECONDS
 	)
-	# Pin the visible toes to the root, not the centre of a padded billboard.
-	var foot := Vector3(
-		0.0, (frames[frame].get_height() * 0.5 - rect.end.y) * _sprite.pixel_size, 0.0
-	)
-	_sprite.position = -(_sprite.basis * foot)
-	_art_material.set_shader_parameter("foot_local", foot)
-	_art_material.set_shader_parameter("sprite_texture", WING_SHEET if _airborne else GROUND_SHEET)
-	if _airborne:
-		var bob_weight := 1.0
-		if _flying and _can_land:
-			bob_weight -= smoothstep(LANDING_PHASE_START, 1.0, _flight_progress)
-		_sprite.position.y += (
-			sin(_clock * WING_BEATS_PER_SECOND * TAU) * HOVER_BOB_METERS * bob_weight
+
+
+func _play_flap() -> void:
+	if is_visible_in_tree():
+		get_node("/root/AudioManager").play_sfx_3d(
+			FLAP_SOUND, global_position, FLAP_VOLUME_DB, randf_range(0.93, 1.07)
 		)
 
 
 func _fly_step(progress: float, origin: Vector3, destination: Vector3) -> void:
-	_flight_progress = progress
 	global_position = origin.lerp(destination, progress)
 	global_position.y += sin(progress * PI) * FLIGHT_ARC_METERS
 
@@ -273,7 +211,7 @@ func _settle_on_ground() -> void:
 func fade_out(seconds: float) -> void:
 	_fading = true
 	var tween := create_tween()
-	tween.tween_property(_sprite, "modulate:a", 0.0, seconds)
+	tween.tween_property(_visual, "opacity", 0.0, seconds)
 
 
 func _set_airborne(active: bool) -> void:

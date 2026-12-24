@@ -445,6 +445,9 @@ static func _copy_detached_visuals() -> Array[Node]:
 		var scene := (load(path) as PackedScene).instantiate()
 		for node: Node in scene.find_children("*", "GeometryInstance3D", true, false):
 			copies.append(_copy_detached(node as Node3D))
+		for node: Node in scene.find_children("*", "Node3D", true, false):
+			if node.has_method(&"build_spine"):
+				copies.append(node.call(&"build_spine"))
 		scene.free()
 	return copies
 

@@ -2,11 +2,12 @@ extends CanvasLayer
 ## Tutorial reuses inventory fonts and the existing dialogue paper/nameplate.
 
 signal dialogue_finished
-signal speech_changed(active: bool)
+signal speech_changed(active: bool, mood: PICO_MOODS.Mood)
 ## Emitted during `open_eyes()` once the eyelids no longer hide the scene.
 signal eyes_nearly_open
 
 const TEXT_FORMAT := preload("res://gameplay/ui/dialogue_text_format.gd")
+const PICO_MOODS := preload("res://gameplay/npcs/pico/pico_moods.gd")
 const TYPING_SOUND := preload("res://gameplay/ui/dialogue_typing_sound.gd")
 const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
 const UI_FONTS := preload("res://ui/shared/ui_fonts.gd")
@@ -86,6 +87,7 @@ var _eyes: ColorRect
 var _veil: ColorRect
 var _root: Control
 var _speech_active := false
+var _speech_mood := PICO_MOODS.Mood.NORMAL
 var _reminder_speech_seconds := 0.0
 var _typing_sound: TYPING_SOUND
 var _spoken_text := ""
@@ -425,12 +427,16 @@ func _format_input_hints(text: String) -> String:
 
 func _set_speech_active(active: bool) -> void:
 	active = active and _is_pico_line()
-	if active == _speech_active:
+	var mood := (
+		PICO_MOODS.mood_of(_lines[_line_index]) if active and talking else PICO_MOODS.Mood.NORMAL
+	)
+	if active == _speech_active and mood == _speech_mood:
 		return
 	_speech_active = active
+	_speech_mood = mood
 	if not active:
 		_audio.stop_dialogue_cue(self)
-	speech_changed.emit(active)
+	speech_changed.emit(active, mood)
 
 
 func _is_pico_line() -> bool:
