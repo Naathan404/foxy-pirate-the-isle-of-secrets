@@ -10,6 +10,7 @@ enum FlightPhase { DELAY, LAUNCH, HOVER, LANDING, FADE }
 
 const SPORE_CLOUD_SCRIPT := preload("res://gameplay/enemies/mushroom/mushroom_spore_cloud.gd")
 const SPARK_MOTE_TEXTURE := preload("res://assets/sprites/enemies/firefly/firefly_spark_mote.png")
+const FIREFLY_FIELD_SCRIPT := preload("res://gameplay/enemies/firefly/firefly_pollen_field.gd")
 const EGG_SCENE := preload("res://gameplay/enemies/mushroom/mushroom_egg.tscn")
 const GREAT_SPORE_GROUP := &"mushroom_great_spore"
 const LAUNCH_SECONDS := 0.95
@@ -28,6 +29,16 @@ const CORE_PARTICLE_COUNT := 48
 const SPARK_PARTICLE_COUNT := 28
 const TRAIL_BLINK_PARTICLE_COUNT := 190
 const TRAIL_MIST_PARTICLE_COUNT := 36
+const LANDING_BURST_QUAD_METERS := 0.64
+const CORE_QUAD_METERS := 0.62
+const SPARK_QUAD_METERS := 0.38
+const TRAIL_BLINK_QUAD_METERS := 0.52
+const TRAIL_MIST_QUAD_METERS := 1.5
+const HEAD_RADIUS_METERS := 0.4
+## Alpha between two blinks: high enough that the flying head never drops out of sight.
+const BLINK_LOW_ALPHA := 0.28
+const GLOW_LIGHT_RANGE_METERS := 5.0
+const GLOW_LIGHT_ENERGY_SCALE := 1.8
 const CLOUD_SPAWN_RAMP_CAP_SECONDS := 0.24
 
 var _owner_ref: WeakRef
@@ -44,8 +55,8 @@ var _launch_delay_seconds: float = 0.0
 var _cloud_radius: float = 2.6
 var _cloud_duration: float = 3.5
 var _cloud_ramp: float = 0.8
-var _poison_interval: float = 0.85
-var _poison_damage: float = 0.5
+var _poison_interval: float = 2.35
+var _poison_damage: float = 1.0
 var _egg_hatch_seconds: float = 5.5
 var _weave_sign: float = 1.0
 var _weave_phase: float = 0.0
@@ -81,8 +92,8 @@ func setup(config: Dictionary) -> void:
 	_cloud_radius = maxf(0.6, float(config.get("cloud_radius", 2.6)))
 	_cloud_duration = maxf(0.5, float(config.get("cloud_duration", 3.5)))
 	_cloud_ramp = maxf(0.05, float(config.get("cloud_ramp", 0.8)))
-	_poison_interval = maxf(0.15, float(config.get("poison_interval", 0.85)))
-	_poison_damage = maxf(0.0, float(config.get("poison_damage", 0.5)))
+	_poison_interval = maxf(0.15, float(config.get("poison_interval", 2.35)))
+	_poison_damage = maxf(0.0, float(config.get("poison_damage", 1.0)))
 	_egg_hatch_seconds = maxf(1.5, float(config.get("egg_hatch_seconds", 5.5)))
 	_weave_sign = -1.0 if randf() < 0.5 else 1.0
 	_weave_phase = randf_range(0.0, TAU)
@@ -406,7 +417,7 @@ func _update_visual_animation(_step: float) -> void:
 	if is_instance_valid(_glow_light):
 		var landing_boost := 0.8 if _phase == FlightPhase.LANDING else 0.0
 		var twinkle := 0.65 + 0.55 * sin(_total_clock * 14.0 + _weave_phase)
-		_glow_light.light_energy = maxf(0.25, twinkle + landing_boost)
+		_glow_light.light_energy = (GLOW_LIGHT_ENERGY_SCALE * maxf(0.25, twinkle + landing_boost))
 
 
 func _build_visuals() -> void:
@@ -419,13 +430,12 @@ func _build_visuals() -> void:
 	_glow_light = OmniLight3D.new()
 	_glow_light.name = "GreatSporeLight"
 	_glow_light.light_color = Color(0.84, 0.96, 0.56)
-	_glow_light.light_energy = 1.0
-	_glow_light.omni_range = 3.2
+	_glow_light.light_energy = GLOW_LIGHT_ENERGY_SCALE
+	_glow_light.omni_range = GLOW_LIGHT_RANGE_METERS
 	_glow_light.shadow_enabled = false
 	add_child(_glow_light)
 
 	var spark_tex := SPARK_MOTE_TEXTURE
-	var spore_tex := SPORE_CLOUD_SCRIPT._create_purple_spore_texture()
 	var mist_tex := SPORE_CLOUD_SCRIPT._create_soft_mist_texture()
 
 	# Layer 1: Clustered luminous particles forming the airborne spore head ("gom nhieu hat sang").
@@ -436,7 +446,7 @@ func _build_visuals() -> void:
 			"lifetime": 0.52,
 			"life_random": 0.35,
 			"local_coords": false,
-			"radius": 0.28,
+			"radius": HEAD_RADIUS_METERS,
 			"speed_min": 0.12,
 			"speed_max": 0.48,
 			"gravity": Vector3(0.0, 0.25, 0.0),
@@ -446,7 +456,7 @@ func _build_visuals() -> void:
 			"scale_curve": _create_blink_scale_curve(),
 			"color_ramp": _create_blink_ramp(main_color, blink_flash, 3),
 			"texture": spark_tex,
-			"quad_size": Vector2(0.42, 0.42),
+			"quad_size": Vector2.ONE * CORE_QUAD_METERS,
 			"additive": true,
 		}
 	)
@@ -470,8 +480,8 @@ func _build_visuals() -> void:
 			"scale_max": 0.78,
 			"scale_curve": _create_blink_scale_curve(),
 			"color_ramp": _create_blink_ramp(blink_flash, main_color, 4),
-			"texture": spore_tex,
-			"quad_size": Vector2(0.46, 0.46),
+			"texture": spark_tex,
+			"quad_size": Vector2.ONE * SPARK_QUAD_METERS,
 			"additive": true,
 		}
 	)
@@ -496,7 +506,7 @@ func _build_visuals() -> void:
 			"scale_curve": _create_blink_scale_curve(),
 			"color_ramp": _create_blink_ramp(main_color, blink_flash, 5),
 			"texture": spark_tex,
-			"quad_size": Vector2(0.32, 0.32),
+			"quad_size": Vector2.ONE * TRAIL_BLINK_QUAD_METERS,
 			"additive": true,
 		}
 	)
@@ -521,7 +531,7 @@ func _build_visuals() -> void:
 			"scale_curve": null,
 			"color_ramp": _create_soft_fade_ramp(mist_color),
 			"texture": mist_tex,
-			"quad_size": Vector2(1.05, 1.05),
+			"quad_size": Vector2.ONE * TRAIL_MIST_QUAD_METERS,
 			"additive": false,
 		}
 	)
@@ -603,7 +613,7 @@ func _create_blink_ramp(base_color: Color, flash_color: Color, cycles: int) -> G
 		var env := 1.0 - maxf(0.0, (t - 0.68) / 0.32)
 		var is_peak := i % 2 == 1
 		var c := flash_color if is_peak else base_color
-		var alpha := (0.98 if is_peak else 0.14) * env
+		var alpha := (1.0 if is_peak else BLINK_LOW_ALPHA) * env
 		offsets.append(t * 0.94)
 		colors.append(Color(c.r, c.g, c.b, alpha))
 	offsets.append(1.0)
@@ -670,26 +680,17 @@ func _spawn_landing_burst(parent: Node, is_egg: bool) -> void:
 	var grad := Gradient.new()
 	grad.colors = PackedColorArray(
 		[
-			Color(0.74, 1.0, 0.42, 0.96) if is_egg else Color(0.88, 0.52, 1.0, 0.98),
+			Color(0.74, 1.0, 0.42, 0.96) if is_egg else SPORE_CLOUD_SCRIPT.SPORE_GLOW_START_COLOR,
 			Color(0.35, 0.16, 0.65, 0.0),
 		]
 	)
 	grad.offsets = PackedFloat32Array([0.0, 1.0])
 	burst.color_ramp = grad
-	var mat := StandardMaterial3D.new()
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.vertex_color_use_as_albedo = true
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	mat.albedo_texture = (
-		SPARK_MOTE_TEXTURE if is_egg else SPORE_CLOUD_SCRIPT._create_purple_spore_texture()
+	burst.mesh = (
+		FIREFLY_FIELD_SCRIPT.create_spark_quad(Vector2.ONE * LANDING_BURST_QUAD_METERS)
+		if is_egg
+		else SPORE_CLOUD_SCRIPT.create_spore_quad(LANDING_BURST_QUAD_METERS)
 	)
-	var quad := QuadMesh.new()
-	quad.size = Vector2(0.42 if is_egg else 0.75, 0.42 if is_egg else 0.75)
-	quad.material = mat
-	burst.mesh = quad
 	parent.add_child(burst)
 	burst.global_position = _landing_position + Vector3.UP * 0.22
 	burst.emitting = true

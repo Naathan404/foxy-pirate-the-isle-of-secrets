@@ -5,9 +5,11 @@ extends EnemyBase
 
 const ADULT_MUSHROOM_SCENE := preload("res://gameplay/enemies/mushroom/mushroom.tscn")
 const SPORE_CLOUD_SCRIPT := preload("res://gameplay/enemies/mushroom/mushroom_spore_cloud.gd")
+const FIREFLY_FIELD_SCRIPT := preload("res://gameplay/enemies/firefly/firefly_pollen_field.gd")
 const EGG_GROUP := &"mushroom_eggs"
 const SHADOW_RADIUS_METERS := 0.36
 const SHADOW_OFFSET_Y := 0.02
+const BURST_QUAD_METERS := 0.32
 
 @export_group("Mushroom Egg Incubation")
 ## Thời gian ủ mầm (s) trước khi Trứng Nấm nở thành Mushroom bình thường.
@@ -235,23 +237,18 @@ func _spawn_burst_vfx(is_hatch: bool) -> void:
 	burst.scale_amount_max = 0.85
 
 	var grad := Gradient.new()
-	var start_col := Color(0.72, 1.0, 0.42, 0.95) if is_hatch else Color(0.82, 0.56, 1.0, 0.9)
+	var start_col := (
+		Color(0.72, 1.0, 0.42, 0.95) if is_hatch else SPORE_CLOUD_SCRIPT.SPORE_GLOW_START_COLOR
+	)
 	grad.colors = PackedColorArray([start_col, Color(0.45, 0.22, 0.72, 0.0)])
 	grad.offsets = PackedFloat32Array([0.0, 1.0])
 	burst.color_ramp = grad
 
-	var mat := StandardMaterial3D.new()
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.vertex_color_use_as_albedo = true
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	mat.albedo_texture = SPORE_CLOUD_SCRIPT._create_purple_spore_texture()
-	var quad := QuadMesh.new()
-	quad.size = Vector2(0.44, 0.44)
-	quad.material = mat
-	burst.mesh = quad
+	burst.mesh = (
+		FIREFLY_FIELD_SCRIPT.create_spark_quad(Vector2.ONE * BURST_QUAD_METERS)
+		if is_hatch
+		else SPORE_CLOUD_SCRIPT.create_spore_quad(BURST_QUAD_METERS)
+	)
 
 	parent.add_child(burst)
 	burst.global_position = global_position + Vector3.UP * 0.45
