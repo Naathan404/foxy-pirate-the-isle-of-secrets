@@ -112,7 +112,7 @@ layout chỉ quy định vị trí và mục đích thử thách, không định
 | --- | --- | --- |
 | 11 — Ngã Ba Lau Sậy | Sương nhẹ che hai hướng rẽ bắc / nam; dùng mốc lau sậy và minimap để chọn đường. | Làm quen định hướng khi tầm nhìn giảm. |
 | 12 — Bìa Rừng Rễ Chằng | Dải bùn xen rễ và bờ khô nối ba cửa; dùng `MudZone` làm chậm và khóa Dash. | Chọn tuyến đi qua địa hình, tránh phụ thuộc Dash. |
-| 13 — Dốc Rễ Quanh Co | Sương dày che khúc ngoặt và cửa tây; lần theo rễ cây, đối chiếu minimap. | Vận dụng định hướng trong đoạn đường ít tầm nhìn hơn. |
+| 13 — Dốc Rễ Quanh Co | Đám sương thấp trôi theo Foxy; hai trụ chỉ thức khi sương phủ lên. | Dùng sương làm công cụ thay vì chỉ né nó. |
 | 14 — Khúc Quanh Đước Đen | Bùn lầy trong sương ở khúc ngoặt; quan sát bờ khô để tới cửa đông. | Kết hợp đọc đường và chọn địa hình trước cụm cuối. |
 
 ## Quy tắc kết nối và nhịp chơi
@@ -179,16 +179,16 @@ Raid 28 nằm trên tuyến cuối; phòng 03 là điểm nghỉ và lưu trư�
 | 01 | Trại Đước Già | Checkpoint | (6, 3) | Đông: 32; Tây: 33 | Lửa trại gần giữa phòng và trạm dịch chuyển dùng chung cấu hình với checkpoint 00 để về Castaway Cove. | 08 |
 | 02 | Trại Rễ Cuối | Checkpoint | (1, 3) | Bắc: 17; Tây: 39; Đông: 23 | Checkpoint 3; chuẩn bị cho cụm cuối. Cửa đông (đèn tím) sang chợ đen 23. | 26 |
 | 03 | Lối Vào Tâm Đầm | Checkpoint | (0, 5) | Đông: 40; Nam: 05; Bắc: 14 | Checkpoint 4; lửa trại an toàn để nghỉ và lưu ngay trước boss. Sương chặn cửa nam tới khi lắp đủ năm mảnh vào [Đèn Sao](../systems/misty_star_lantern.md). | 31 |
-| 04 | Vườn Dược Đầm Lầy | Tài nguyên | (5, 2) | Bắc: 26; Nam: 33 | Bãi tài nguyên với 5 cây đước lấy gỗ và 7 cục đá. Đi nam về 33 hoặc bắc qua Raid 26. | 20 |
+| 04 | Vườn Dược Đầm Lầy | Tài nguyên | (5, 2) | Bắc: 26; Nam: 33 | Bãi tài nguyên với 5 cây đước lấy gỗ và 7 cục đá, thêm ba bụi cây thẹn phải đứng yên mới hái được. Đi nam về 33 hoặc bắc qua Raid 26. | 20 |
 | 05 | Tâm Đầm Cổ Thụ | Boss | (0, 6) | Bắc: 03 | Boss cuối vùng (**Seraphina, the Venomous**); phòng cuối nhánh ở góc tây nam, nền Large. | 34 |
 | 06 | Lều Ếch Phù Thủy | NPC / Shop | (5, 5) | Đông: 42; Nam: 27; Bắc: 34 | Bà Croak (`MadameCroak`, hình tạm) đứng ở khoảng đất trống lệch phải trung tâm. | 21 |
-| 07 | Chợ Đèn Tím | Silas | (4, 1) | Đông: 26; Nam: 35; Tây: 20 | Chợ đen của Silas giữa xóm phai màu. Không quái, không lửa trại. | 42 |
-| 08 | Hốc Đước Phát Sáng | Secret | (6, 2) | Bắc: 15 | Hạ 2 Nấm tinh anh để hiện rương Blueprint Hellfire Blunderbuss, 20–30 vàng và 1 đá nguyền. | 07 |
-| 09 | Chợ Thuyền Mắc Cạn | Silas | (9, 2) | Tây: 30 | Chợ đen đầu tiên của Misty. Blueprint Blood Staff của phòng cũ dời sang rương 28. | 11 |
+| 07 | Chợ Đèn Tím | Silas | (4, 1) | Đông: 26; Nam: 35; Tây: 20 | Chợ đen của Silas giữa xóm phai màu. Không quái, không lửa trại. Giàn chai gõ ra nhạc, chơi trọn một điệu được 10 vàng. | 42 |
+| 08 | Hốc Đước Phát Sáng | Secret | (6, 2) | Bắc: 15 | Hai Nấm tinh anh và một Đom Đóm đang ngủ: lách qua cành khô để đánh lén, hoặc đánh thẳng. Hạ hết để hiện rương Blueprint Hellfire Blunderbuss, 20–30 vàng và 1 đá nguyền. | 07 |
+| 09 | Chợ Thuyền Mắc Cạn | Silas | (9, 2) | Tây: 30 | Chợ đen đầu tiên của Misty. Vòng đèn quay ăn vàng (4, 6, 10). Blueprint Blood Staff của phòng cũ dời sang rương 28. | 11 |
 | 10 | Kho Báu Đầm Sâu | Secret | (2, 5) | Tây: 40 | Kho báu ẩn cuối nhánh phía đông của 40; quay lại để đi tới boss. | 32 |
 | 11 | Ngã Ba Lau Sậy | Gimmick | (8, 3) | Bắc: 30; Đông: 29; Nam: 24 | Sương mù nhẹ che hai hướng rẽ; đi bắc tới 30 hoặc nam qua Raid 24 và tuyến vòng về checkpoint 01. | 02 |
 | 12 | Bìa Rừng Rễ Chằng | Gimmick | (4, 4) | Đông: 34; Bắc: 16; Nam: 38 | Các dải bùn xen rễ và bờ khô giữa ba cửa; chọn tuyến vượt bùn. Dùng `MudZone` làm chậm và khóa Dash. | 14 |
-| 13 | Dốc Rễ Quanh Co | Gimmick | (2, 2) | Bắc: 37; Tây: 17 | Sương dày che khúc ngoặt và đường ra phía tây; lần theo rễ cây làm mốc, đối chiếu minimap để tìm đường đi tiếp. | 24 |
+| 13 | Dốc Rễ Quanh Co | Gimmick | (2, 2) | Bắc: 37; Tây: 17 | Đám sương bám theo Foxy; dẫn nó phủ lên hai trụ để thắp sáng và nhận rương. | 24 |
 | 14 | Khúc Quanh Đước Đen | Gimmick | (0, 4) | Tây: 44; Đông: 18; Bắc: 39; Nam: 03 | Sương và bùn ở khúc ngoặt cuối; từ đoạn nối 44 đi đông tới Quiz 18. Đã đổi cửa bắc thành cửa tây. | 28 |
 | 15 | Cầu Rễ Đứt | Quiz | (6, 1) | Đông: 31; Nam: 08; Tây: 26 | Đường nam ban đầu ẩn. Đòn của Foxy và đòn quái đều làm Trụ Duy Trì sáng trong 1,5 giây. Khi cả bốn trụ cùng sáng, Trụ Đồng Bộ mở đường tới Secret 08. | 06 |
 | 16 | Lối Bùn Đổi Nhịp | Quiz | (4, 3) | Nam: 12; Bắc: 35; Tây: 22; Đông: 33 | Đề xuất cũ: thử thách vượt bùn. Bản dựng tạm 13/12/2026: phòng chia nước, hố chui và cầu nâng (mục "Phòng chia nước và hố chui"). | 15 |
@@ -196,29 +196,29 @@ Raid 28 nằm trên tuyến cuối; phòng 03 là điểm nghỉ và lưu trư�
 | 18 | Mê Lộ Rễ Cây | Quiz | (1, 4) | Tây: 14; Nam: 40 | Quiz cuối về tìm lối qua rễ và sương; lối tiếp tục nằm phía nam. | 29 |
 | 19 | Bãi Phục Kích | Mobs | (8, 1) | Nam: 30; Tây: 31 | Ba vũng bùn nhỏ, hai Bông Bật Gió và ba Bầu Nổ. Đội hình đặt tay: 2 Nấm và 2 Dây Leo; chém trụ giữa phòng để gọi thêm một đợt ngẫu nhiên. | 04 |
 | 20 | Bãi Săn Trong Sương | Mobs | (3, 1) | Nam: 36; Tây: 37; Đông: 07 | Phòng chiến đấu thường thứ hai; tập trung vào quan sát quái trong sương. | 18 |
-| 21 | Raid Gốc Cây Rỗng | Raid | (7, 0) | Nam: 31 | Sương nền và bùn phủ khoảng 80% nền. Ba Bông Bật Gió nằm ở các khoảng trống nhỏ, hai trên đất khô và một dưới nước nông. Mỗi cây cho vài giây chạy nhanh hơn 30%, qua bùn không bị chậm. Raid chặn đá hai đợt, rương sau đợt cuối. | 10 |
+| 21 | Raid Gốc Cây Rỗng | Raid | (7, 0) | Nam: 31 | Sương nền và bùn phủ khoảng 80% nền. Ba Bông Bật Gió nằm ở các khoảng trống nhỏ, hai trên đất khô và một dưới nước nông. Mỗi cây cho vài giây chạy nhanh hơn 30%, qua bùn không bị chậm. Ba tổ ong đánh vỡ thì ong đuổi quái. Raid chặn đá hai đợt, rương sau đợt cuối. | 10 |
 | 22 | Raid Ao Độc | Raid | (3, 3) | Bắc: 36; Đông: 16 | Raid ngõ cụt của khu giữa; quay lại Ngã Rẽ Sương Đặc khi hoàn thành. | 23 |
-| 23 | Chợ Hốc Rễ | Silas | (2, 3) | Tây: 02 | Chợ đen cuối trước boss. Phòng Raid 23 cũ ở (2, 0) đã bỏ ngày 24/12/2026; số phòng dùng lại. | 33 |
+| 23 | Chợ Hốc Rễ | Silas | (2, 3) | Tây: 02 | Chợ đen cuối trước boss. Vỏ ốc thì thầm mẹo đánh Seraphina. Phòng Raid 23 cũ ở (2, 0) đã bỏ ngày 24/12/2026; số phòng dùng lại. | 33 |
 | 24 | Raid Bãi Lau Ngập | Raid | (8, 4) | Bắc: 11; Tây: 41 | Sương nền, bốn mảng bùn phủ khoảng 35% nền và lối khô nối hai cửa. Đi sâu vào phòng thì cổng đá chặn hai cửa; đấu bốn đợt quái và nhận rương sau đợt cuối. | 35 |
 | 25 | Raid Bến Nấm Độc | Raid | (6, 4) | Tây: 34; Nam: 42; Đông: 41 | Sương dày ở khu giao tranh, ba Đèn Soi Sương và một Hạt Soi Sáng ở giữa. Đi sâu vào phòng thì cổng đá chặn hai cửa; đấu hai đợt quái và nhận rương sau đợt cuối. | 37 |
-| 26 | Raid Vườn Rễ Siết | Raid | (5, 1) | Nam: 04; Tây: 07; Đông: 15 | Bùn phủ khoảng 65% nền, tập trung ở phía bắc. Chém Trụ Đồng Bộ ở khoảng đất khô phía nam để đấu năm đợt quái và nhận rương sau đợt cuối. | 39 |
+| 26 | Raid Vườn Rễ Siết | Raid | (5, 1) | Nam: 04; Tây: 07; Đông: 15 | Bùn phủ khoảng 65% nền, tập trung ở phía bắc. Hai bướu rễ kéo quái lại một chỗ. Chém Trụ Đồng Bộ ở khoảng đất khô phía nam để đấu năm đợt quái và nhận rương sau đợt cuối. | 39 |
 | 27 | Raid Đầm Rêu Cổ | Raid | (5, 6) | Bắc: 06; Tây: 43 | Bảo vệ Trụ Hộ Mệnh 20 HP trong 60 giây. Chín đợt Nấm, Đom Đóm và Dây Leo xuất hiện cách nhau 6 giây, bắt đầu ngay khi bật trụ. Trong lượt thủ, trụ chỉ mất máu khi quái đánh. Bốn đèn soi các lối tiến quân. Đèn thứ năm ở tây bắc, cách trụ khoảng 5 m, soi riêng khu vực bảo vệ. | 41 |
 | 28 | Raid Bãi Đước Đổ | Raid | (-1, 3) | Đông: 39; Nam: 44 | Raid đi xuyên hai cửa; dự kiến đánh hết quái để nhận một rương thưởng, theo kiểu Coral Valley. Chưa dựng gameplay. | 43 |
 | 29 | Lối Rừng Ướt | Trung gian | (9, 3) | Đông: 00; Tây: 11 | Bùn phủ khoảng 60% nền về phía tây. Một Bông Bật Gió nằm trên đất khô bên đông, gần mép bùn, để Foxy thử lội bùn và lướt trong 7 giây. Bông mọc lại sau 15 giây. | 01 |
-| 30 | Bờ Rễ Nổi | Trung gian | (8, 2) | Nam: 11; Bắc: 19; Đông: 09 | Đường nam sang 11 luôn mở. Rương xuất hiện sau khi gây 15 sát thương vào Trụ Dồn Lực trong 1 giây và hạ cả hai Đom Đóm. | 03 |
+| 30 | Bờ Rễ Nổi | Trung gian | (8, 2) | Nam: 11; Bắc: 19; Đông: 09 | Đường nam sang 11 luôn mở. Rương xuất hiện sau khi gây 6 sát thương vào Trụ Dồn Lực trong 2,6 giây (hoặc dụ Đom Đóm nổ cạnh trụ) và hạ cả hai Đom Đóm. | 03 |
 | 31 | Ngã Rẽ Cây Mục | Trung gian | (7, 1) | Đông: 19; Tây: 15; Bắc: 21 | Trời quang. Hạ 3 Nấm thường và 1 Nấm tinh anh để nhận rương. | 05 |
-| 32 | Đường Ven Đầm | Trung gian | (7, 3) | Tây: 01; Nam: 41 | Sương nhẹ trên lối nối từ checkpoint 01 đến 41. | 09 |
+| 32 | Đường Ven Đầm | Trung gian | (7, 3) | Tây: 01; Nam: 41 | Sương nhẹ trên lối nối từ checkpoint 01 đến 41; bầy đom đóm dẫn tới rương giấu ở góc đông nam. | 09 |
 | 33 | Ngã Ba Bùn Nâu | Trung gian | (5, 3) | Đông: 01; Nam: 34; Bắc: 04; Tây: 16 | Bốn bãi bùn nhỏ xen giữa các lối rẽ. | 12 |
 | 34 | Bờ Đầm Phía Nam | Trung gian | (5, 4) | Bắc: 33; Tây: 12; Đông: 25; Nam: 06 | Bùn lầy. Hạ 1 Đom Đóm và 1 Dây Leo để nhận rương (phòng thường của khu; 3 quái kia dời vào Raid 25, 19/12/2026). | 13 |
 | 35 | Ngã Ba Đom Đóm | Trung gian | (4, 2) | Nam: 16; Bắc: 07; Tây: 36 | Hội tuyến Quiz 16 và tuyến tài nguyên qua Raid 26, NPC 07; tiếp tục sang khu tây. Đã đổi cửa đông thành cửa bắc. Không còn lửa trại từ 24/12/2026 (save cũ chuyển sang 37). | 16 |
 | 36 | Ngã Rẽ Sương Đặc | Trung gian | (3, 2) | Đông: 35; Bắc: 20; Nam: 22 | Chọn lên phía bắc để đi sâu hoặc xuống Raid 22 ngõ cụt. | 17 |
 | 37 | Ngã Ba Cổ Thụ | Trung gian | (2, 1) | Đông: 20; Nam: 13 | Lửa trại và ba Trụ Dồn Lực; đi tiếp về nam. Cửa bắc sang 23 cũ đã bỏ. | 19 |
-| 38 | Chợ Gầm Cầu Tàu | Silas | (4, 5) | Nam: 43; Bắc: 12 | Chợ đen trên đường vòng phía nam. Không quái, không lửa trại. | 22 |
+| 38 | Chợ Gầm Cầu Tàu | Silas | (4, 5) | Nam: 43; Bắc: 12 | Chợ đen trên đường vòng phía nam. Không quái, không lửa trại. Trò tráo thùng miễn phí ở phía nam Silas: ba lần thưởng 5, 8, 12 vàng. | 22 |
 | 39 | Bờ Tây Sương Mù | Trung gian | (0, 3) | Đông: 02; Tây: 28; Nam: 14 | Từ checkpoint 02 đi tây qua Raid 28; tuyến mới ngoặt xuống 44 rồi về Gimmick 14. Đã đổi cửa nam thành cửa tây. | 27 |
 | 40 | Ngã Ba Vũng Tĩnh | Trung gian | (1, 5) | Bắc: 18; Tây: 03; Đông: 10 | Rẽ tây tiến boss hoặc rẽ đông khám phá kho báu 10. | 30 |
 | 41 | Lối Bờ Lau | Trung gian | (7, 4) | Đông: 24; Bắc: 32; Tây: 25 | Bắn cung vào ba Trụ Duy Trì. Mỗi trụ sáng 1,5 giây. Khi cả ba cùng sáng, trụ khóa trạng thái và rương xuất hiện. | 36 |
 | 42 | Bờ Nước Lặng | Trung gian | (6, 5) | Bắc: 25; Tây: 06 | Sương nhẹ. Hạ 1 Dây Leo và 1 Nấm thường để nhận rương (3 quái kia dời vào Raid 27, 19/12/2026). | 38 |
-| 43 | Bờ Rêu Vòng | Trung gian | (4, 6) | Đông: 27; Bắc: 38 | Phòng trung gian đổi vị trí với NPC 07; nối Raid 27 về 38, giãn nhịp trong vòng phía nam. | 40 |
+| 43 | Bờ Rêu Vòng | Trung gian | (4, 6) | Đông: 27; Bắc: 38 | Cần câu ở bờ bắc hồ: ba món mỗi lần nghỉ. Phòng trung gian đổi vị trí với NPC 07; nối Raid 27 về 38, giãn nhịp trong vòng phía nam. | 40 |
 | 44 | Bờ Đước Ngoài | Trung gian | (-1, 4) | Bắc: 28; Đông: 14 | Đoạn nối sau Raid 28, tạo khoảng di chuyển trước phòng tiếp theo. | 44 |
 
 ### Chợ đen của Silas (24/12/2026)
@@ -295,9 +295,9 @@ lượng, vị trí và phần thưởng chờ designer chốt. Các phòng Raid
 | --- | --- |
 | 02, 03 | Cây và đá thu hoạch |
 | 36 | Hai Trụ Duy Trì ở hai góc đối nhau, mỗi trụ sáng 7 giây: đánh một trụ rồi chạy qua phố đánh trụ kia trước khi trụ đầu tắt thì rương hiện |
-| 37 | Ba Trụ Dồn Lực quanh làng (15 sát thương trong 1 giây mỗi trụ) nối vào một Trụ Đồng Bộ cạnh giếng; đủ ba trụ thì rương hiện |
+| 37 | Ba Trụ Dồn Lực quanh làng (một đòn là nạp, nhưng phải đúng trụ có bóng sương đứng cạnh) nối vào một Trụ Đồng Bộ cạnh giếng; đủ ba trụ thì rương hiện |
 | 10 | 3 Dây Leo + 1 Dây Leo tinh anh + 1 Nấm tinh anh canh rương (20–30 vàng); Nấm tinh anh và 1 Dây Leo dời từ 40 (19/12/2026) |
-| 13 | Hai vùng sương dày, mỗi vùng giấu một Trụ Duy Trì (sáng 5 giây); cả hai cùng sáng thì rương hiện |
+| 13 | Đám sương bám theo Foxy; dẫn sương phủ lên từng trụ mới thắp được, đủ hai trụ thì rương hiện |
 | 14 | Một dải sương dày phía nam, bốn bãi bùn ở bốn góc; lối đông–tây giữa phòng vẫn khô |
 | 17 | 4 Trụ Duy Trì quanh tâm, mỗi trụ sáng 3,5 giây; cả bốn cùng sáng thì rương hiện |
 | 18 | 3 Trụ Duy Trì (3,5 giây), một trụ nằm trong sương dày phía đông |
@@ -330,7 +330,7 @@ Có ba cách vượt nước:
 | --- | --- | --- |
 | 16 | Hai kênh chia ba dải đất, góc tây bắc và đông nam bị khoét | Vào từ nam, sang dải giữa và dải bắc bằng hai cặp hố (tây nam ↔ giữa tây, giữa đông ↔ bắc). Trụ Duy Trì 1 ở dải giữa, trụ 2 ở bờ nam; cả hai cùng sáng (4 giây mỗi trụ) thì Trụ Đồng Bộ nâng hai cầu và rương 15–25 vàng hiện. Trụ 2 chỉ với được bằng đòn tầm xa từ bờ dải giữa (cách khoảng 7 m). Không có đòn tầm xa vẫn đi hết phòng bằng hố; cầu và rương là phần thưởng thêm |
 | 23 | Vịnh bắc mở ra đầm, đảo nhỏ ở giữa | Phá đống thùng ở bờ tây để lộ hố; hố sang đảo, nơi rương hiện sau khi hạ ba Dây Leo |
-| 28 | Kênh chéo tách dải nam (cửa nam) khỏi dải bắc (cửa đông, quái); vịnh nhỏ ở bờ bắc | Từ nam sang bắc bằng hố phía tây. Hai Trụ Dồn Lực ở dải bắc nối Trụ Đồng Bộ nâng cầu, mở đường tắt về cửa nam |
+| 28 | Kênh chéo tách dải nam (cửa nam) khỏi dải bắc (cửa đông, quái); vịnh nhỏ ở bờ bắc | Từ nam sang bắc bằng hố phía tây. Hai Trụ Dồn Lực ở dải bắc (8 sát thương trong 3 giây) nối Trụ Đồng Bộ nâng cầu, mở đường tắt về cửa nam |
 | 43 | Đất hình chữ L ôm một hồ lớn mở ra đầm, đảo nhỏ trong hồ | Hố ở bờ bắc sang đảo; đánh Trụ Duy Trì trên đảo thì rương 15–25 vàng hiện |
 
 **Room 16 đổi khỏi đề xuất cũ:** bảng V2 ghi "vượt bùn chọn thời điểm" (bùn và hai Bông Bật

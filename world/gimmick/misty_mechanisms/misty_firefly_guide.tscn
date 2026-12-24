@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_firefly_guide.gd" id="script"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/effects/firefly_swarm.tscn" id="swarm"]
+[ext_resource type="PackedScene" path="res://world/gimmick/cue/gimmick_cue.tscn" id="cue"]
+
+[node name="MistyFireflyGuide" type="Node3D"]
+editor_description = "Golden fireflies (Misty room 32): each time Foxy catches up they fly on to the next stop; the last one is the hiding place."
+script = ExtResource("script")
+
+[node name="Swarm" parent="." instance=ExtResource("swarm")]
+firefly_count = 24
+hover_radius_meters = 0.9
+hover_height_meters = 1.0
+hover_height_range_meters = 1.1
+trigger_radius_meters = 0.5
+scatter_radius_meters = 1.4
+drift_speed = 1.4
+glow_color = Color(2.4, 1.7, 0.45, 1)
+
+[node name="Cue" parent="Swarm" instance=ExtResource("cue")]
+prompt = "MISTY_32_FIREFLIES"
+key = 0
+card_range_meters = 9.0
+card_height_meters = 3.0
+ring = 2

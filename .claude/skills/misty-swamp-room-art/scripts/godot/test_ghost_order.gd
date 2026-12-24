@@ -38,7 +38,7 @@ func _initialize() -> void:
 	_expect(moved and drained and kept, "out-of-turn charge was not handled gently")
 	for _step in pillars.size() - 1:
 		var next: Node3D = order.call("next_pillar")
-		var near := (order as Node3D).global_position.distance_to(next.global_position) < 2.0
+		var near := (order as Node3D).global_position.distance_to(next.global_position) < 2.6
 		_expect(near, "figure is not by the next pillar")
 		_charge(order.call("next_pillar"))
 		await physics_frame

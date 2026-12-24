@@ -72,6 +72,9 @@
 
 [ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="audit_notice"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/market/silas_sign_lantern.tscn" id="silas_sign"]
+[ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_fishing_spot.tscn" id="fishing_spot"]
+[ext_resource type="Resource" path="res://data/items/materials/misty_swamp_weed.tres" id="catch_weed"]
+[ext_resource type="Resource" path="res://data/items/materials/wood_log.tres" id="catch_log"]
 
 [node name="room_43" instance=ExtResource("1_base")]
 editor_description = "43 — Bờ Rêu Vòng | Trung gian"
@@ -1462,5 +1465,10 @@ transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -5.16972, 0.119440, 0.1
 
 [node name="SilasSign" parent="." instance=ExtResource("silas_sign")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.294, -18.4)
+
+[node name="FishingSpot" parent="." instance=ExtResource("fishing_spot")]
+position = Vector3(-4, 0.2941122, -3.5)
+float_point = Vector3(-5, 0.3, 2.2)
+catches = [ExtResource("catch_weed"), null, ExtResource("catch_log")]
 
 [editable path="Environment/BaseGround"]

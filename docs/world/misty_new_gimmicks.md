@@ -284,6 +284,93 @@ Kiểm tra cân bằng vai trò:
 **03 · Mặt Nước Trong** — Ngắm cảnh · Checkpoint ★0 · S
 - Vũng nước trong phản chiếu Foxy. Lửa trại cuối trước boss.
 
+### Phòng ngoài khu (04, 13, 21, 26, 32) — đã dựng 25/12/2026
+
+Năm phòng này trước đây chỉ có cảnh, tài nguyên hoặc dùng lại cơ chế của phòng khác. Mỗi phòng
+nay có một trò riêng, không phòng nào khác có.
+
+**04 · Cây Thẹn** — Hỗ trợ · ★0 · `misty_shy_bloom`
+- Ba bụi hoa hồng. Foxy chạy trong vòng 8 m quá 0,5 giây thì hoa khép; đứng yên 1,1 giây thì nở lại.
+- Chỉ cắt được khi hoa đang nở, chắc chắn rơi 3 Cỏ đầm lầy. Mọc lại sau khi nghỉ ở lửa trại.
+- Vòng dưới chân là đồng hồ bình tĩnh: cạn dần khi Foxy chạy. Bắn từ xa cũng được.
+
+**13 · Sương Bám Theo** — Giải đố · ★2 · `misty_living_fog`
+- Một đám sương thấp trôi theo Foxy (4,5 m/s, Foxy chạy 10 m/s). Hai trụ ngủ khi trời quang, chỉ
+  nhận đòn khi sương phủ lên; đã thắp thì sáng luôn. Đủ hai trụ: rương hiện, sương tan hẳn.
+- Bỏ lớp mờ toàn màn hình của phòng (`enable_screen_veil = false`) để thấy rõ đám sương ở đâu.
+
+**21 · Tổ Ong** — Dùng chung · Raid · `misty_hornet_nest`
+- Đánh vỡ tổ (quái đánh trúng cũng vỡ): ong đuổi quái gần nhất trong 9 m suốt 6 giây, đốt 1 máu mỗi
+  0,6 giây, hạ con này thì sang con khác. Không có quái thì quay sang Foxy; lội xuống bùn là thoát.
+- 18 giây sau có tổ mới. Thay ba Bầu Nổ cũ của phòng.
+
+**26 · Bướu Rễ Siết** — Dùng chung · Raid · `misty_root_knot`
+- Đánh vào bướu: rễ phóng ra, kéo mọi quái trong 9 m về cách bướu 2 m và giữ 2,5 giây. Kéo được cả
+  Dây Leo (Móc Thủy Triều thì không). Nghỉ 12 giây. Không có quái trong tầm thì không tốn lượt.
+- Hai Bầu Nổ còn lại đặt gần bướu để nổ cả cụm.
+
+**32 · Đom Đóm Dẫn Đường** — Ngắm cảnh · ★0 · `misty_firefly_guide`
+- Bầy đom đóm vàng đợi cạnh lối đi. Foxy tới gần (3,2 m) thì chúng bay sang điểm kế tiếp; qua năm
+  điểm thì tụ lại trên chỗ giấu và rương hiện. Đường đi vòng tránh Dây Leo ở góc đông bắc.
+
+### Ba phòng còn mỏng (08, 38, 43) — đã dựng 25/12/2026
+
+**08 · Lính Canh Ngủ** — Lén lút · ★2 · `misty_sleeping_guards`
+- Ba quái canh rương đang ngủ (bong bóng phập phồng bên má). Đòn đầu vào con đang ngủ lấy nửa máu,
+  chỉ đánh thức con đó. Bong bóng vỡ là đã tỉnh.
+- Cành khô xếp vòng cung quanh hai Nấm tinh anh, chừa một khe ở phía xa cửa. Giẫm lên thì cành gãy,
+  mọi quái đang ngủ trong 9 m tỉnh dậy với đầy máu. Cành trong 3,4 m quanh Foxy hiện vòng đỏ.
+- Đom Đóm ngay cạnh lối vào không có cành khô: người chơi học đòn đánh lén ở đây trước.
+
+**38 · Tráo Thùng** — Trò chơi chợ đen · ★0 · `misty_crate_shuffle`
+- Đánh một thùng để bắt đầu: một thùng nhảy lên cho thấy vàng, rồi ba thùng đổi chỗ. Đánh đúng thùng
+  có vàng thì được thưởng 5, 8, rồi 12 vàng (mỗi mức một lần, cờ `misty_38_shuffle_prize_N`).
+- Chơi không mất tiền. Thắng một lần thì ván sau thêm 2 lượt tráo và nhanh hơn (0,60 → 0,36 giây).
+  Hết thưởng vẫn chơi được cho vui.
+
+**43 · Câu Bên Hồ** — Thư giãn · ★0 · `misty_fishing_spot`
+- Tương tác để thả câu. Phao nhấp nhô nhẹ là chưa cắn; chìm hẳn, vòng nước hóa vàng thì bấm trong
+  0,9 giây. Giật sớm hoặc muộn chỉ mất lượt đó. Đi chỗ khác thì cất cần.
+- Ba món mỗi lần nghỉ: 2 Cỏ đầm lầy, túi 6–10 vàng, 2 Khúc gỗ. Nghỉ ở lửa trại thì hồ có đồ lại.
+
+Kiểm (25/12/2026): chơi thử cả ba bằng script ngoài repo, đủ nhánh đúng và sai, EN và VI.
+
+### Ba chợ của Silas mỗi chợ một trò (07, 09, 23) — đã dựng 25/12/2026
+
+**07 · Giàn Chai Hát** — Đồ chơi âm nhạc · ★0 · `misty_bottle_chimes`
+- Năm chai treo trên giàn, mỗi chai một nốt ngũ cung nên gõ kiểu nào cũng ra điệu. Khách trùm mũ
+  nhún theo nhịp. Một nhát chém chỉ gõ một chai: chai gần hướng ngắm của Foxy nhất.
+- Gõ 10 nốt liền, không gõ lại chai vừa gõ, không ngừng quá 1,3 giây thì khách ném 10 vàng (một lần,
+  cờ `misty_07_chimes_prize`). Sau đó chỉ còn là nhạc cụ.
+
+**09 · Vòng Đèn Quay** — Căn nhịp · ★1 · `misty_light_wheel`
+- Đánh chuông thì ánh sáng chạy quanh chín cây đèn; đánh lần nữa để dừng đúng cây có vòng vàng. Vòng
+  vàng luôn ở phía gần camera để Foxy không che.
+- Thưởng 4, 6, rồi 10 vàng, mỗi mức một lần (`misty_09_wheel_prize_N`). Mỗi lần thắng đèn chạy nhanh
+  hơn (0,27 → 0,17 giây một cây). 0,9 giây đầu không dừng được để phần còn lại của chuỗi chém không
+  dừng nhầm.
+
+**23 · Vỏ Ốc Thì Thầm** — Mách nước trước boss · ★0 · `misty_whisper_shell`
+- Mỗi lần nghe, vỏ ốc nói một mẹo, xoay vòng bốn câu, đều đúng với code của Seraphina: mắt đỏ thì quay
+  lưng; bà nhảy đón đầu hướng chạy; vòng gai phá được sau hai nhát; lớp da lột vỡ thành khói độc. Đổi
+  chiêu của boss thì phải soát lại các câu `MISTY_23_SHELL_N`.
+
+### Chỉnh cho người chơi mới (25/12/2026)
+
+- **18:** khe máu có vòng đỏ và máu phun; đứng cạnh đá thì giọt máu bay từ đá sang khe của nó; vòng
+  hóa vàng khi hướng đánh đưa đá đúng về phía khe.
+- **25:** hai đèn bắc cháy sẵn, sương loãng hơn (0,72 → 0,60). Chấm đỏ của đèn tắt to hơn và phập
+  phồng. Phòng 27 dùng chung đèn nhưng giữ nguyên độ dày sương.
+- **28:** hai Trụ Dồn Lực từ 15 sát thương trong 1 giây xuống 8 trong 3 giây. Dao ban đầu chỉ gây được
+  khoảng 4,5 trong 1 giây nên trước đây người chơi mới không thể nâng cầu.
+- **30:** Trụ Dồn Lực giữ 6 sát thương nhưng thời gian từ 2 lên 2,6 giây (dao ban đầu cần đúng 1,8
+  giây, trước đây không được sai nhịp nào). Đom Đóm nổ cạnh trụ thì trụ đầy ngay
+  (`receives_enemy_attacks`), nên dụ quái cũng là một cách giải.
+- **33, 39:** một nhát chém từng bị tính nhiều lần nên hàng rào và cây khô đổ ngay nhát đầu. Giờ hàng
+  rào cần đúng 2 nhát, cây khô đúng 5 nhát (`GimmickBlow`).
+- **37:** bóng sương to và sáng hơn, đứng tách khỏi trụ, có vệt sương bay theo khi sang trụ kế. Đánh
+  nhầm trụ thì thẻ nói rõ là chưa phải trụ này.
+
 ## 3. Độ khó trên tuyến chính (bản 2)
 
 ```
@@ -382,6 +469,28 @@ L lửa trại · Đ đánh · R Raid · G giải đố · t phòng thường.
 - **Không phòng giải đố nào trên tuyến chính khóa cửa.** Câu đố chỉ để lấy thưởng, nên người chơi đang chán có thể đi tiếp. Đây là chỗ giữ mood quan trọng nhất; đừng thêm `ExitSeal` vào phòng giải đố.
 - Đoạn 16 → 17 có 4 phòng giải đố trong 7 phòng, nhưng xen trận ở 20 và lửa trại ở 35, 37. Giữ nguyên.
 - **Đoạn 39 → 28 → 44 → 14 là ba trận nặng sau lửa trại 02**, không có chỗ hồi máu nào cho tới 03. Đây là đỉnh vùng nên có thể chấp nhận, nhưng nếu người chơi thử thấy đuối thì đặt ghế nghỉ hoặc lửa trại ở 44 (phòng thường, ★1). Đổi chỗ lửa trại là quyết định thiết kế, chưa làm.
+
+## Đo lại độ khó (25/12/2026)
+
+`sim_fight.gd` nay biết đi vòng qua cây và nước, và ngắm được mọi hướng (chạy không cửa sổ, tua nhanh).
+Số cũ ở mục dưới bị cao vì Foxy giả kẹt sau cây. Vẫn là Foxy **không né, không Dash, không dùng gimmick**.
+
+| Tuyến chính | ★ | Máu mất | Thời gian | | Phòng nhánh | Máu mất | Thời gian |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 11 | 0 | 2,0 | 8 s | | 34 | 7,1 | 18 s |
+| 29 | 1 | 7,0 | 16 s | | 22 | 10,6 | 17 s |
+| 36 | 2 | 4,5 | 14 s | | 31 | 14,5 | 44 s |
+| 32 | 0 | 5,5 | 17 s | | 30 | 17,0 | 37 s |
+| 13 | 2 | 11,5 | 33 s | | 27 | 20,7 | 32 s |
+| 44 | 1 | 13,2 | 23 s | | 19 | 21,2 | 54 s |
+| 20 | 3 | 14,5 | 54 s | | 10 | 21,8 | 32 s |
+| 14 | 5 | 24,3 | 74 s | | 08 | 21,9 | 49 s |
+| 33 | 3 | 27,5 | 41 s | | 26 | 26,2 | 120 s+ |
+| 39 | 3 | 12,4–32,8 | 70 s+ | | 25 | 52,1 | 120 s+ |
+| 28 | 4 | 34,5 | 45 s | | 21 | 54,4 | 107 s |
+| 24 | 4 | 39,8 | 120 s+ | | | | |
+
+Mọi phòng đều dọn được, không con quái nào nằm ngoài tầm với (`check_enemy_reach.gd`, 24 phòng).
 
 ## Mô phỏng đánh nhau (20/12/2026)
 

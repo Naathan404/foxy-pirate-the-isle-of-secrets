@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_light_wheel.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_light_wheel_post.png" id="2_post"]
+[ext_resource type="PackedScene" path="res://world/gimmick/cue/gimmick_cue.tscn" id="cue"]
+[ext_resource type="PackedScene" path="res://gameplay/buildings/building_ground_shadow.tscn" id="shadow"]
+
+[sub_resource type="BoxShape3D" id="PostShape"]
+size = Vector3(0.5, 2, 0.5)
+
+[node name="MistyLightWheel" type="Node3D"]
+editor_description = "Light wheel (Misty room 09): hit the bell to send a light round the lanterns, hit it again to stop the light on the lantern in the gold ring. Free to play; prizes are paid once each."
+script = ExtResource("1_script")
+
+[node name="Post" type="Sprite3D" parent="."]
+offset = Vector2(0, 92)
+pixel_size = 0.0112
+billboard = 2
+modulate = Color(1.7, 1.6, 1.5, 1)
+shaded = true
+alpha_cut = 1
+texture = ExtResource("2_post")
+
+[node name="GroundShadow" parent="Post" instance=ExtResource("shadow")]
+
+[node name="PostBody" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="PostBody"]
+position = Vector3(0, 1, 0)
+shape = SubResource("PostShape")
+
+[node name="Cue" parent="." instance=ExtResource("cue")]
+prompt = "MISTY_09_WHEEL_PLAY"
+ring = 0
+card_range_meters = 3
+card_height_meters = 5.6

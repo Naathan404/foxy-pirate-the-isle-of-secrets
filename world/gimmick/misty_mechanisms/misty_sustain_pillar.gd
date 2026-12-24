@@ -8,6 +8,7 @@ const COMPLETION_COLOR := Color(0.80, 0.52, 1.0)
 const FADING_COLOR := Color(1.0, 0.55, 0.38)
 const FADING_FRACTION := 0.3
 const SHOOT_PROMPT := "Shoot it with the %s"
+const STAYS_LIT_PROMPT := "MISTY_CUE_PILLAR_STAYS_LIT"
 
 @export_range(0.05, 60.0, 0.05, "suffix:s") var light_seconds: float = 1.5
 @export var required_weapon: WeaponData
@@ -28,6 +29,8 @@ func _ready() -> void:
 	super()
 	if required_weapon != null:
 		_cue.set_idle_prompt(SHOOT_PROMPT, [tr(required_weapon.display_name)])
+	elif keep_lit_after_hit:
+		_cue.set_idle_prompt(STAYS_LIT_PROMPT)
 	_show_unlit()
 
 

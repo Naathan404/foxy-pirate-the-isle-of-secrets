@@ -264,7 +264,7 @@ func _try_advance() -> void:
 	set_physics_process(false)
 	_set_tide_speed(1.0)
 	var manager := get_node("/root/GameManager")
-	manager.story_flags[stage_id] = true
+	manager.set_story_flag(stage_id)
 	var kept: Array[StringName] = [stage_id, required_flag]
 	kept.append_array(saved_with_flags)
 	manager.keep_flags_in_save(kept)

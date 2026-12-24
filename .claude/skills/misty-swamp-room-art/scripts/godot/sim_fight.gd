@@ -1,21 +1,21 @@
 ## Plays the fights of one Misty room the way a plain player would, to compare rooms by
-## difficulty: Foxy walks straight at the nearest enemy and holds the normal attack, aiming
-## with a fake mouse event, never dashes, dodges or drinks. Enemies deal real damage. Passive
-## raids are entered and raid pillars are struck once. Foxy gets `SIM_HP` so she always clears
-## the room: HP lost is the damage a player who never dodges would take, an upper bound to
-## compare rooms with each other, not a number of hearts.
+## difficulty: Foxy walks round trees and water to the nearest enemy, aims at it with a fake
+## pointer (headless only) and keeps striking. She never dashes, dodges or drinks. Enemies deal
+## real damage. Passive raids are entered and raid pillars are struck once. Foxy gets `SIM_HP` so
+## she always clears the room: HP lost is the damage a player who never dodges would take, an
+## upper bound to compare rooms with each other, not a number of hearts.
 ## Prints `SIM_JSON {...}` with hp lost, deaths, seconds and kills.
 ##
-## godot --path . --resolution 1280x720 --script <this> -- <room scene>
+## godot --headless --fixed-fps 60 --path . --script <this> -- <room scene>
 extends SceneTree
 
 const SETTLE_FRAMES := 60
 const LIMIT_SECONDS := 120.0
 const QUIET_SECONDS := 3.0
 const REACH_METERS := 1.3
-const STAND_METERS := 0.9
-const ARRIVE_METERS := 0.35
-const AIM_DOT := 0.8
+## A big body keeps Foxy farther out: she strikes from here once she can walk no closer.
+const TOUCH_METERS := 2.0
+const TOUCH_SECONDS := 0.15
 const STUCK_SECONDS := 2.5
 const STUCK_MIN_METERS := 0.3
 const GIVE_UP_SECONDS := 12.0
@@ -23,6 +23,15 @@ const ENTER_RAID_SECONDS := 1.5
 const ATTACK_TAP_FRAMES := 2
 const SIM_HP := 1000.0
 const SIM_HP_SOURCE := &"sim_fight"
+## Grid used to walk round trees, ruins and water.
+const CELL_METERS := 0.5
+const HALF_EXTENT_CELLS := 60
+const FOXY_RADIUS_METERS := 0.4
+const PROBE_HEIGHT_METERS := 0.75
+const FLOOR_MAX_Y := 0.6
+const REPATH_SECONDS := 0.3
+## Lessons that would stop Foxy to talk.
+const STORY_FLAGS: Array[StringName] = [&"pico_misty_plants_taught"]
 const MOVES := ["left", "right", "up", "down"]
 
 var _foxy: Player
@@ -38,6 +47,9 @@ var _stuck_seconds := 0.0
 var _last_spot := Vector3.ZERO
 var _side := 1.0
 var _frame := 0
+var _grid := AStarGrid2D.new()
+var _path: PackedVector2Array = []
+var _repath_left := 0.0
 
 
 func _initialize() -> void:
@@ -46,11 +58,14 @@ func _initialize() -> void:
 	for _wait in SETTLE_FRAMES:
 		await process_frame
 	_foxy = get_first_node_in_group(&"player") as Player
+	for flag in STORY_FLAGS:
+		root.get_node("GameManager").set_story_flag(flag)
 	var real_max := _foxy.hp.get_max_hp()
 	_foxy.hp.set_max_hp_modifier(SIM_HP_SOURCE, SIM_HP)
 	_foxy.hp.set_current_hp(_foxy.hp.get_max_hp())
 	_foxy.hp.hp_changed.connect(_on_hp_changed.bind([_foxy.hp.get_current_hp()]))
 	_foxy.hp.died.connect(func() -> void: _deaths += 1)
+	_build_grid()
 	await _enter_raids()
 	_strike_raid_pillars()
 	var elapsed := 0.0
@@ -124,30 +139,83 @@ func _step(delta: float) -> bool:
 	to_enemy.y = 0.0
 	if not OS.get_environment("SIM_DEBUG").is_empty() and _frame % 30 == 0:
 		print(
-			"SIM dbg %s d %.2f hp %s foxy %.1f busy %s" % [
-				_target.name, to_enemy.length(), _target.get("hp").call("get_current_hp")
+			"SIM dbg %s at %.1v foxy %.1v path %d hp %s foxy %.1f busy %s" % [
+				_target.name, _target.global_position, _foxy.global_position,
+				_path.size(), _target.get("hp").call("get_current_hp")
 				if _target.get("hp") != null else "?", _foxy.hp.get_current_hp(),
 				_foxy.weapon_controller.busy
 			]
 		)
-	# The game aims at the OS cursor, which this script leaves alone: stand so that the enemy
-	# lies along the current aim instead.
-	var aim := _aim_direction()
-	var stand := _target.global_position - aim * STAND_METERS
-	var to_stand := stand - _foxy.global_position
-	to_stand.y = 0.0
-	var lined_up := to_enemy.length() <= REACH_METERS and aim.dot(to_enemy.normalized()) > AIM_DOT
-	if not lined_up and to_stand.length() > ARRIVE_METERS:
-		_walk(to_stand.normalized(), delta)
+	_aim_at(_target.global_position)
+	var touching := to_enemy.length() <= TOUCH_METERS and _stuck_seconds > TOUCH_SECONDS
+	if to_enemy.length() > REACH_METERS and not touching:
+		_walk(_way_to(_target.global_position, delta), delta)
 		Input.action_release(_foxy.attack_action)
 	else:
-		_walk(Vector3.ZERO, delta)
+		_release_moves()
 		# Tap rather than hold: the dagger does not repeat while held.
 		if _frame % (ATTACK_TAP_FRAMES * 2) < ATTACK_TAP_FRAMES:
 			Input.action_press(_foxy.attack_action)
 		else:
 			Input.action_release(_foxy.attack_action)
 	return true
+
+
+## Marks the cells Foxy fits in: floor under them and no wall, tree or deep water.
+func _build_grid() -> void:
+	_grid.region = Rect2i(
+		-HALF_EXTENT_CELLS, -HALF_EXTENT_CELLS, HALF_EXTENT_CELLS * 2, HALF_EXTENT_CELLS * 2
+	)
+	_grid.cell_size = Vector2.ONE * CELL_METERS
+	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	_grid.update()
+	var space := (current_scene as Node3D).get_world_3d().direct_space_state
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = SphereShape3D.new()
+	query.shape.radius = FOXY_RADIUS_METERS
+	query.collision_mask = CombatLayers.WORLD | CombatLayers.PLAYER_BOUNDARY
+	for x in range(-HALF_EXTENT_CELLS, HALF_EXTENT_CELLS):
+		for z in range(-HALF_EXTENT_CELLS, HALF_EXTENT_CELLS):
+			var at := Vector3(x * CELL_METERS, PROBE_HEIGHT_METERS, z * CELL_METERS)
+			var ray := PhysicsRayQueryParameters3D.create(
+				at + Vector3.UP * 2.0, at + Vector3.DOWN * 3.0, CombatLayers.WORLD
+			)
+			var floor_hit := space.intersect_ray(ray)
+			query.transform = Transform3D(Basis.IDENTITY, at)
+			var solid: bool = (
+				floor_hit.is_empty()
+				or floor_hit.position.y > FLOOR_MAX_Y
+				or not space.intersect_shape(query, 1).is_empty()
+			)
+			_grid.set_point_solid(Vector2i(x, z), solid)
+
+
+## Direction of the next step towards `target`, round whatever is in the way.
+func _way_to(target: Vector3, delta: float) -> Vector3:
+	_repath_left -= delta
+	var here := Vector2(_foxy.global_position.x, _foxy.global_position.z)
+	if _repath_left <= 0.0:
+		_repath_left = REPATH_SECONDS
+		var from := _open_cell(_foxy.global_position)
+		_path = _grid.get_point_path(from, _open_cell(target), true)
+	while not _path.is_empty() and _path[0].distance_to(here) < CELL_METERS:
+		_path.remove_at(0)
+	var next := Vector2(target.x, target.z) if _path.is_empty() else _path[0]
+	var step := next - here
+	return Vector3(step.x, 0.0, step.y).normalized()
+
+
+func _open_cell(at: Vector3) -> Vector2i:
+	var limit := HALF_EXTENT_CELLS - 1
+	var cell := Vector2i(roundi(at.x / CELL_METERS), roundi(at.z / CELL_METERS))
+	cell = cell.clampi(-limit, limit)
+	for radius in range(0, 8):
+		for dx in range(-radius, radius + 1):
+			for dz in range(-radius, radius + 1):
+				var near := (cell + Vector2i(dx, dz)).clampi(-limit, limit)
+				if maxi(absi(dx), absi(dz)) == radius and not _grid.is_point_solid(near):
+					return near
+	return cell
 
 
 func _nearest(alive: Array[EnemyBase]) -> EnemyBase:
@@ -199,25 +267,24 @@ func _press(action: String, strength: float) -> void:
 		Input.action_release(action)
 
 
-func _aim_direction() -> Vector3:
+## Moves the pointer over the enemy. Only a headless game reads the pointer from input events.
+func _aim_at(target: Vector3) -> void:
 	var camera := root.get_camera_3d()
-	var fallback := _foxy.last_facing_direction.slide(Vector3.UP).normalized()
-	if camera == null:
-		return fallback
-	var mouse := root.get_mouse_position()
-	var plane := Plane(Vector3.UP, _foxy.global_position.y)
-	var point: Variant = plane.intersects_ray(
-		camera.project_ray_origin(mouse), camera.project_ray_normal(mouse)
-	)
-	if point == null:
-		return fallback
-	var direction: Vector3 = (point - _foxy.global_position).slide(Vector3.UP)
-	return fallback if direction.length() < 0.2 else direction.normalized()
+	if camera == null or camera.is_position_behind(target):
+		return
+	var motion := InputEventMouseMotion.new()
+	motion.position = root.get_screen_transform() * camera.unproject_position(target)
+	motion.global_position = motion.position
+	Input.parse_input_event(motion)
+
+
+func _release_moves() -> void:
+	for action: String in MOVES:
+		Input.action_release(action)
 
 
 func _release_all() -> void:
-	for action: String in MOVES:
-		Input.action_release(action)
+	_release_moves()
 	if _foxy != null:
 		Input.action_release(_foxy.attack_action)
 

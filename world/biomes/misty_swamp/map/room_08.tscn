@@ -30,6 +30,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_03.tscn" id="tree_03"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_04.tscn" id="tree_04"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_05.tscn" id="tree_05"]
+[ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_sleeping_guards.tscn" id="sleeping_guards"]
 
 [sub_resource type="Resource" id="BlueprintDrop"]
 script = ExtResource("chest_item_drop")
@@ -106,7 +107,7 @@ water_cell_runs = PackedInt32Array(-43, 32, 40, -42, 31, 40, -41, 31, 40, -40, 3
 editor_description = "Room title card shown each time Foxy arrives (EN key; VI in gameplay_vi.tres)."
 script = ExtResource("announcement")
 title = "GLOWING MANGROVE HOLLOW"
-subtitle = "Defeat the guards and the hollow gives up its treasure"
+subtitle = "MISTY_08_GOAL"
 accent = Color(0.55, 0.95, 0.85, 1)
 
 [node name="RoomEnemies" type="Node3D" parent="." index="8" unique_id=1535870936]
@@ -156,7 +157,7 @@ chest_item_drops = Array[ExtResource("chest_item_drop")]([SubResource("Blueprint
 [node name="Harvestables" type="Node3D" parent="." index="10" unique_id=990148929]
 
 [node name="Avicennia01" parent="Harvestables" index="0" unique_id=590951475 instance=ExtResource("harvest_avicennia")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.3, 14.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.3, 13)
 
 [node name="Fern01" parent="Harvestables" index="1" unique_id=1785382314 instance=ExtResource("harvest_fern")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.3, -5.5)
@@ -589,6 +590,10 @@ fog_density = 0.15
 drift_velocity_mps = Vector2(0.168, 0.028)
 fog_color = Color(0.67, 0.72, 0.9, 1)
 fog_shadow_color = Color(0.469, 0.504, 0.63, 1)
+
+[node name="SleepingGuards" parent="." node_paths=PackedStringArray("guards") instance=ExtResource("sleeping_guards")]
+guards = [NodePath("../RoomEnemies/EliteMushroom1"), NodePath("../RoomEnemies/EliteMushroom2"), NodePath("../RoomEnemies/BlueprintSentry")]
+twig_spots = PackedVector3Array(-10.28, 0.2521, 7.12, -8.95, 0.2521, 5.21, -6.7, 0.2521, 4.61, -4.6, 0.2521, 5.6, -3.61, 0.2521, 7.7, -4.21, 0.2521, 9.95, -6.12, 0.2521, 11.28, 7.12, 0.2521, -1.72, 5.21, 0.2521, -3.05, 4.61, 0.2521, -5.3, 5.6, 0.2521, -7.4, 7.7, 0.2521, -8.39, 9.95, 0.2521, -7.79, 11.28, 0.2521, -5.88)
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

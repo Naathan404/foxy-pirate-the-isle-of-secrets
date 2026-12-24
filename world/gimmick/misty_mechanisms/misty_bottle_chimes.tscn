@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_bottle_chimes.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_chime_frame.png" id="2_frame"]
+[ext_resource type="PackedScene" path="res://world/gimmick/cue/gimmick_cue.tscn" id="cue"]
+[ext_resource type="PackedScene" path="res://gameplay/buildings/building_ground_shadow.tscn" id="shadow"]
+
+[sub_resource type="BoxShape3D" id="PostShape"]
+size = Vector3(0.35, 2, 0.35)
+
+[node name="MistyBottleChimes" type="Node3D"]
+editor_description = "Five bottles on a beam (Misty room 07): each rings a note when hit and the shoppers bob. Ten notes in a row, never the same bottle twice running, earn coins once."
+script = ExtResource("1_script")
+
+[node name="Frame" type="Sprite3D" parent="."]
+offset = Vector2(0, 135)
+pixel_size = 0.0107
+shaded = true
+alpha_cut = 1
+texture = ExtResource("2_frame")
+
+[node name="GroundShadow" parent="Frame" instance=ExtResource("shadow")]
+
+[node name="PostBody" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="West" type="CollisionShape3D" parent="PostBody"]
+position = Vector3(-2.9, 1, 0)
+shape = SubResource("PostShape")
+
+[node name="East" type="CollisionShape3D" parent="PostBody"]
+position = Vector3(2.9, 1, 0)
+shape = SubResource("PostShape")
+
+[node name="Cue" parent="." instance=ExtResource("cue")]
+position = Vector3(0, 0, 1)
+prompt = "MISTY_07_CHIMES_HOW"
+ring = 2
+ring_diameter_meters = 2.4
+card_range_meters = 4.2
+card_height_meters = 3.6

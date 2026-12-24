@@ -54,6 +54,8 @@ var _bot_classes := {
 	"BossBase": BossBase,
 	"BossEncounter": BossEncounter,
 	"CampfireRestPoint": CampfireRestPoint,
+	"MistyLivingFog": MistyLivingFog,
+	"MistyFireflyGuide": MistyFireflyGuide,
 	"StarLantern": StarLantern,
 	"StarShardAltar": StarShardAltar,
 }
@@ -245,6 +247,7 @@ func _wait_for_room(path: String) -> bool:
 	_room = path.get_file().get_basename()
 	_rooms_seen[_room] = true
 	_visits += 1
+	print("BOT visit %d %s" % [_visits, _room])
 	_check_arrival()
 	return true
 
@@ -292,6 +295,7 @@ func _wait_for_cutscene() -> void:
 ## Picks up the room's star shard and sets carried ones into the lantern. Trials the bot
 ## cannot play (rafts, the lantern game) are waved through; their own scripts test them.
 func _take_star_shards(scene: Node) -> void:
+	await _press_through_rewards()
 	for altar: StarShardAltar in _all(scene, "StarShardAltar"):
 		_manager.set_story_flag(altar.trial_flag)
 		await get_tree().create_timer(altar.rise_seconds + SETTLE_SECONDS).timeout
@@ -304,9 +308,8 @@ func _take_star_shards(scene: Node) -> void:
 			await get_tree().create_timer(TICK_SECONDS).timeout
 			waited += TICK_SECONDS
 		if not altar.is_pearl_taken():
-			record("star", "shard %s cannot be taken" % altar.pearl_flag)
-		while get_tree().paused:
-			await get_tree().create_timer(TICK_SECONDS).timeout
+			record("star", "shard %s cannot be taken: %s" % [altar.pearl_flag, _why_held(foxy)])
+		await _press_through_rewards()
 	if MistyStar.count_found(_manager) == MistyStar.FOUND_FLAGS.size():
 		_blocked.erase(STAR_ROAD)
 	for lantern: StarLantern in _all(scene, "StarLantern"):
@@ -316,6 +319,32 @@ func _take_star_shards(scene: Node) -> void:
 		await get_tree().create_timer(STAR_SCENE_SECONDS).timeout
 		if MistyStar.count_found(_manager) == MistyStar.FOUND_FLAGS.size() and not lantern.is_open():
 			record("star", "the lantern holds five shards but the road is still shut")
+
+
+func _why_held(foxy: Player) -> String:
+	return "paused %s, blocked %s, casting %s, at %s" % [
+		get_tree().paused,
+		foxy.is_gameplay_input_blocked(),
+		foxy.is_charm_casting(),
+		foxy.global_position,
+	]
+
+
+## Reward screens (a new Charm, a blueprint) hold the game until Space is pressed.
+func _press_through_rewards() -> void:
+	var waited := 0.0
+	while get_tree().paused:
+		for pressed in [true, false]:
+			var key := InputEventKey.new()
+			key.keycode = KEY_SPACE
+			key.physical_keycode = KEY_SPACE
+			key.pressed = pressed
+			Input.parse_input_event(key)
+		await get_tree().create_timer(TICK_SECONDS).timeout
+		waited += TICK_SECONDS
+		if waited >= STAR_SCENE_SECONDS:
+			record("reward", "a reward screen still holds the game after %.0f s" % waited)
+			return
 
 
 func _probe_movement() -> void:
@@ -387,7 +416,7 @@ func _fight(scene: Node) -> void:
 				continue
 			alive += 1
 			_kill(enemy)
-		var busy := alive > 0
+		var busy := _follow_or_lead(scene) or alive > 0
 		for stage: RaidStage in _all(scene, "RaidStage"):
 			if stage.get("_active") == true and not stage.is_cleared():
 				busy = true
@@ -400,6 +429,22 @@ func _fight(scene: Node) -> void:
 		await get_tree().create_timer(TICK_SECONDS).timeout
 		elapsed += TICK_SECONDS
 	record("fight", "room never went quiet within %.0f s" % CLEAR_TIMEOUT_SECONDS)
+
+
+## Rooms 13 and 32: stands at a sleeping pillar until the fog has followed her there, and keeps
+## up with the fireflies. Returns whether something is still on its way.
+func _follow_or_lead(scene: Node) -> bool:
+	for fog: MistyLivingFog in _all(scene, "MistyLivingFog"):
+		for pillar in fog.pillars:
+			if not pillar.is_lit():
+				_foxy().global_position = pillar.global_position + Vector3(1.5, 0.2, 1.0)
+				return true
+	for guide: MistyFireflyGuide in _all(scene, "MistyFireflyGuide"):
+		if not _manager.has_story_flag(guide.done_flag):
+			var swarm := guide.get_node("Swarm") as Node3D
+			_foxy().global_position = swarm.global_position + Vector3(0.0, 0.2, 1.0)
+			return true
+	return false
 
 
 ## Room 15: a pillar in a flooded plot will not light, but a lit one keeps burning when water

@@ -46,6 +46,7 @@
 [ext_resource type="Script" path="res://world/biomes/misty_swamp/effects/misty_room_look.gd" id="look_script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_38_shore.png" id="swamp_shore"]
 [ext_resource type="PackedScene" path="res://world/gimmick/fog/ambient_fog_cloud.tscn" id="ambient_fog"]
+[ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_crate_shuffle.tscn" id="crate_shuffle"]
 
 [sub_resource type="BoxShape3D" id="PoleShape"]
 size = Vector3(0.35, 2, 0.35)
@@ -83,7 +84,7 @@ position = Vector3(0, 0.2521, 0)
 [node name="Dressing" type="Node3D" parent="Market" node_paths=PackedStringArray("flicker_lights")]
 script = ExtResource("dressing")
 string_ends = PackedVector3Array(-8.4, 5.2, -8.4, -2.8, 6.2, -9.6, -2.8, 6.2, -9.6, 3.2, 6.2, -9.6, 3.2, 6.2, -9.6, 8.4, 5.2, -7.4)
-rugs = Array[Vector4]([Vector4(-3.2, -1.4, 4.4, 2.4)])
+rugs = Array[Vector4]([Vector4(-3.2, -1.4, 4.4, 2.4), Vector4(-3.6, 8.2, 7.6, 2.8)])
 light_pools = Array[Vector4]([Vector4(-3.2, -3, 4.8, 2), Vector4(-6, -5, 3.6, 0), Vector4(6.2, -2, 3.8, 1), Vector4(-3.4, -20.8, 2.4, 2), Vector4(3.4, -12.8, 2.4, 2), Vector4(3.2, 10.8, 2.4, 2), Vector4(-3.4, 18.2, 2.4, 2), Vector4(3.4, 24.2, 2.4, 2), Vector4(6.2, 6.4, 3, 1)])
 ambience_extents_meters = Vector2(8, 16)
 coin_glint_center = Vector3(-3.2, 1.1, -2.8)
@@ -171,7 +172,7 @@ position = Vector3(4, 0, 1.4)
 position = Vector3(4.6, 0, -12.6)
 
 [node name="Shopper4" parent="Market" instance=ExtResource("shopper")]
-position = Vector3(-5, 0, 10.6)
+position = Vector3(-7.6, 0, 6.4)
 
 [node name="Lantern1" parent="Market" instance=ExtResource("sign_lantern")]
 position = Vector3(-3.4, 0, -21)
@@ -380,5 +381,9 @@ transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.0, 0.103279, 1.984058
 
 [node name="Boardwalk" parent="Exits/UpPath" index="3"]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.0, 0.107631, -4.504488)
+
+[node name="CrateShuffle" parent="." instance=ExtResource("crate_shuffle")]
+position = Vector3(-3.6, 0.2521, 8.2)
+prize_flag = &"misty_38_shuffle_prize"
 
 [editable path="Environment/BaseGround"]

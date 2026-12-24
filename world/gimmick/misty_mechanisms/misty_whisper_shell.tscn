@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_whisper_shell.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_whisper_shell.png" id="2_art"]
+[ext_resource type="Script" path="res://gameplay/npcs/base/npc_interaction_area.gd" id="3_interaction"]
+[ext_resource type="PackedScene" path="res://world/gimmick/cue/gimmick_cue.tscn" id="cue"]
+[ext_resource type="PackedScene" path="res://gameplay/buildings/building_ground_shadow.tscn" id="shadow"]
+
+[sub_resource type="CylinderShape3D" id="InteractionShape"]
+height = 2.0
+radius = 2.3
+
+[sub_resource type="BoxShape3D" id="ShellShape"]
+size = Vector3(1.6, 1.6, 0.6)
+
+[node name="MistyWhisperShell" type="Node3D"]
+editor_description = "Whispering shell (Misty room 23): interact to hear the next of `whispers`, advice for the boss fight."
+script = ExtResource("1_script")
+
+[node name="Visual" type="Sprite3D" parent="."]
+offset = Vector2(0, 88)
+pixel_size = 0.0122
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture = ExtResource("2_art")
+
+[node name="GroundShadow" parent="Visual" instance=ExtResource("shadow")]
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 0.7, 0)
+shape = SubResource("ShellShape")
+
+[node name="InteractionArea" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("3_interaction")
+prompt_height = 2.4
+prompt_text = "MISTY_23_SHELL_LISTEN"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionArea"]
+position = Vector3(0, 1, 0)
+shape = SubResource("InteractionShape")
+
+[node name="Cue" parent="." instance=ExtResource("cue")]
+key = 0
+ring = 2
+ring_diameter_meters = 3.4
+card_range_meters = 5
+card_height_meters = 3.9

@@ -35,6 +35,12 @@ func _on_story_flag_set(flag: StringName) -> void:
 	_rise()
 
 
+## The found flags are what counts, so a full bag never holds up the main quest.
+func _store_pearl(inventory: Inventory) -> bool:
+	inventory.add_item(pearl_item, 1)
+	return true
+
+
 ## Shards already set into the lantern are no longer in the bag but still count.
 func _count_received(_player: Player) -> int:
 	return MistyStar.count_found(get_node("/root/GameManager"))

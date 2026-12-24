@@ -1301,8 +1301,8 @@
           "name": "SunbeamCamp",
           "kind": "sunbeam",
           "at": [
-            2,
-            -1
+            1.5,
+            -2
           ]
         },
         {
@@ -1317,11 +1317,11 @@
           }
         },
         {
-          "name": "SunbeamSouth",
+          "name": "SunbeamEast",
           "kind": "sunbeam",
           "at": [
-            -3,
-            6
+            10,
+            -1.5
           ],
           "set": {
             "drift_seconds": 47

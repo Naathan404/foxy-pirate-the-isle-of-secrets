@@ -9,11 +9,17 @@ extends Node3D
 const FADE_SECONDS := 0.6
 const BOB_METERS := 0.08
 const BOB_SPEED := 1.6
-const STAND_OFFSET := Vector3(-1.1, 0.0, 0.6)
+## Clear of the pillar and its ring, on the side nearer the camera.
+const STAND_OFFSET := Vector3(-2.1, 0.0, 0.7)
+const MIST_COLOR := Color(0.78, 0.97, 1.0)
+const TRAIL_SECONDS := 1.0
+const TRAIL_LIFT_METERS := 0.9
+const STRIKE_PROMPT := "MISTY_37_GOAL"
+const WRONG_PILLAR_PROMPT := "MISTY_37_WRONG"
 
 @export var burst_pillars: Array[MistyBurstPillar] = []
 @export var sync_pillar: MistySyncPillar
-@export_range(0.0, 1.0, 0.05) var figure_alpha: float = 0.5
+@export_range(0.0, 1.0, 0.05) var figure_alpha: float = 0.92
 ## One look per pillar in the order (a villager hanging laundry, drawing water, a child
 ## running). Bottom-centred art at the same pixel size as `Figure`.
 @export var figure_textures: Array[Texture2D] = []
@@ -35,6 +41,7 @@ func _ready() -> void:
 	_order.shuffle()
 	for pillar: MistyBurstPillar in burst_pillars:
 		pillar.charged.connect(_on_charged.bind(pillar))
+		pillar.set_prompt(STRIKE_PROMPT)
 	_move_figure()
 
 
@@ -53,7 +60,7 @@ func _on_charged(pillar: MistyBurstPillar) -> void:
 	if _step >= _order.size():
 		return
 	if pillar != _order[_step]:
-		pillar.reset_charge()
+		pillar.reject_charge(WRONG_PILLAR_PROMPT)
 		return
 	_step += 1
 	if _step >= _order.size():
@@ -66,7 +73,14 @@ func _move_figure() -> void:
 	var target := next_pillar()
 	if target == null:
 		return
+	var left := global_position
 	global_position = target.global_position + STAND_OFFSET
+	if _step > 0:
+		# A string of mist shows where it went.
+		var lift := Vector3.UP * TRAIL_LIFT_METERS
+		GimmickSignal.send(
+			get_parent(), left + lift, global_position + lift, MIST_COLOR, TRAIL_SECONDS
+		)
 	if _figure != null and not figure_textures.is_empty():
 		_figure.texture = figure_textures[_step % figure_textures.size()]
 		_figure.offset.y = _figure.texture.get_height() * 0.5

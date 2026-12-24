@@ -25,6 +25,7 @@ const SHAKE_SECONDS := 0.12
 ## Shown on `Standing` from the first hit: the glowing crack spreads. Same frame.
 @export var cracked_texture: Texture2D
 
+var _blow := GimmickBlow.new()
 var _hits := 0
 var _fallen := false
 var _standing_shape: CollisionShape3D
@@ -49,6 +50,8 @@ func is_fallen() -> bool:
 
 func receive_damage(damage: DamageContext) -> float:
 	if _fallen or damage == null or damage.source_team != CombatTeams.PLAYER:
+		return 0.0
+	if not _blow.is_new(damage):
 		return 0.0
 	_hits += 1
 	if _standing is Sprite3D and cracked_texture != null:

@@ -118,6 +118,19 @@ static func spawn_gale_pulse_vfx(parent: Node, center: Vector3, blast_radius: fl
 	spawn_blast_sparks(parent, center + Vector3.UP * 0.45, COUNTER_SPARK_COUNT)
 
 
+## One of each look of the blast, still and without a clock, so the loading screen can draw them
+## once and compile their shaders (`enemy_effect_warmup.gd`).
+static func build_warmup_visuals() -> Array[Node]:
+	var sparks := _create_blast_sparks(BLAST_SPARK_COUNT)
+	sparks.one_shot = false
+	sparks.emitting = true
+	return [
+		_create_vfx_burst(SPARK_MOTE_TEXTURE, Color.WHITE, true),
+		_create_vfx_burst(create_vfx_atlas(3), Color.WHITE, false),
+		sparks,
+	]
+
+
 ## Tạo một vòng chớp sáng additive ngắn rồi tự giải phóng.
 static func spawn_vfx_burst(
 	parent: Node,
@@ -130,6 +143,19 @@ static func spawn_vfx_burst(
 	duration_seconds: float,
 	billboard: bool
 ) -> void:
+	var burst := _create_vfx_burst(tex, tint, billboard)
+	burst.name = node_name
+	burst.scale = Vector3.ONE * start_scale
+	parent.add_child(burst)
+	burst.global_position = world_pos
+
+	var tween := burst.create_tween().set_parallel(true)
+	tween.tween_property(burst, "scale", Vector3.ONE * end_scale, duration_seconds)
+	tween.tween_property(burst, "modulate:a", 0.0, duration_seconds)
+	tween.chain().tween_callback(burst.queue_free)
+
+
+static func _create_vfx_burst(tex: Texture2D, tint: Color, billboard: bool) -> Sprite3D:
 	var mat := StandardMaterial3D.new()
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
@@ -145,7 +171,6 @@ static func spawn_vfx_burst(
 	mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 
 	var burst := Sprite3D.new()
-	burst.name = node_name
 	burst.texture = tex
 	burst.pixel_size = 0.0085
 	burst.billboard = (
@@ -155,21 +180,24 @@ static func spawn_vfx_burst(
 		burst.rotation.x = -PI * 0.5
 	burst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	burst.modulate = tint
-	burst.scale = Vector3.ONE * start_scale
 	burst.material_override = mat
-	parent.add_child(burst)
-	burst.global_position = world_pos
-
-	var tween := burst.create_tween().set_parallel(true)
-	tween.tween_property(burst, "scale", Vector3.ONE * end_scale, duration_seconds)
-	tween.tween_property(burst, "modulate:a", 0.0, duration_seconds)
-	tween.chain().tween_callback(burst.queue_free)
+	return burst
 
 
 ## Phóng cụm hạt sáng vàng cam từ tâm nổ bằng texture hạt độc lập.
 static func spawn_blast_sparks(
 	parent: Node, world_pos: Vector3, spark_count: int = BLAST_SPARK_COUNT
 ) -> void:
+	var sparks := _create_blast_sparks(spark_count)
+	parent.add_child(sparks)
+	sparks.global_position = world_pos
+	sparks.emitting = true
+	var cleanup := sparks.create_tween()
+	cleanup.tween_interval(0.9)
+	cleanup.tween_callback(sparks.queue_free)
+
+
+static func _create_blast_sparks(spark_count: int) -> CPUParticles3D:
 	var sparks := CPUParticles3D.new()
 	sparks.name = "FireflyBlastSparks"
 	sparks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -195,12 +223,7 @@ static func spawn_blast_sparks(
 	grad.offsets = PackedFloat32Array([0.0, 1.0])
 	sparks.color_ramp = grad
 	sparks.mesh = POLLEN_FIELD_SCRIPT.create_spark_quad(Vector2(0.38, 0.38), true)
-	parent.add_child(sparks)
-	sparks.global_position = world_pos
-	sparks.emitting = true
-	var cleanup := sparks.create_tween()
-	cleanup.tween_interval(0.9)
-	cleanup.tween_callback(sparks.queue_free)
+	return sparks
 
 
 ## Khởi tạo bóng tròn mềm dưới mặt đất giúp người chơi đọc vị trí trên không.

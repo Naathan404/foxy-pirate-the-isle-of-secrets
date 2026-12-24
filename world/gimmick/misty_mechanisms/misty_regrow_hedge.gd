@@ -23,6 +23,7 @@ const WARNING_COLOR := Color(1.0, 0.45, 0.32)
 @export var cut_texture: Texture2D
 @export var growing_texture: Texture2D
 
+var _blow := GimmickBlow.new()
 var _hits := 0
 var _cut := false
 var _regrow_left := 0.0
@@ -48,6 +49,8 @@ func is_cut() -> bool:
 ## Only Foxy's blades cut the hedge.
 func receive_damage(damage: DamageContext) -> float:
 	if _cut or damage == null or damage.source_team != CombatTeams.PLAYER:
+		return 0.0
+	if not _blow.is_new(damage):
 		return 0.0
 	_hits += 1
 	if _hits < hits_to_cut:

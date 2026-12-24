@@ -106,6 +106,11 @@ func _physics_process(delta: float) -> void:
 		_finish_move()
 
 
+## Where Foxy's next blow would send it. Zero while she is out of reach.
+func aimed_direction() -> Vector3:
+	return _cue.aimed_direction if _cue != null else Vector3.ZERO
+
+
 func is_moving() -> bool:
 	return _moving
 

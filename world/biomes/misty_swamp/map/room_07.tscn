@@ -44,6 +44,7 @@
 [ext_resource type="Script" path="res://world/biomes/misty_swamp/effects/misty_room_look.gd" id="look_script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_07_shore.png" id="swamp_shore"]
 [ext_resource type="PackedScene" path="res://world/gimmick/fog/ambient_fog_cloud.tscn" id="ambient_fog"]
+[ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_bottle_chimes.tscn" id="bottle_chimes"]
 
 [sub_resource type="BoxShape3D" id="PoleShape"]
 size = Vector3(0.35, 2, 0.35)
@@ -397,5 +398,10 @@ transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -5.16972, 0.119442, 0.1
 
 [node name="Boardwalk" parent="Exits/LeftPath" index="3"]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 4.052438, 0.162173, 0.198302)
+
+[node name="BottleChimes" parent="." node_paths=PackedStringArray("shoppers") instance=ExtResource("bottle_chimes")]
+position = Vector3(-5.2, 0.294, 3)
+tune_flag = &"misty_07_chimes_prize"
+shoppers = [NodePath("../Market/Shopper1"), NodePath("../Market/Shopper2"), NodePath("../Market/Shopper3"), NodePath("../Market/Shopper4")]
 
 [editable path="Environment/BaseGround"]

@@ -250,17 +250,19 @@ size = Vector2(34, 34)
 edge_softness = 4.0
 fog_color = Color(0.68, 0.78, 0.88, 1)
 fog_shadow_color = Color(0.4, 0.5, 0.62, 1)
-density = 0.72
+density = 0.6
 
 [node name="FogLanterns" type="Node3D" parent="." index="8" unique_id=147251903]
 
 [node name="WestLantern" parent="FogLanterns" index="0" unique_id=1013797132 instance=ExtResource("fog_lantern")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.876, 0.2941122, -4.312)
 light_radius_meters = 8.0
+starts_lit = true
 
 [node name="EastLantern" parent="FogLanterns" index="1" unique_id=262532754 instance=ExtResource("fog_lantern")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.539, 0.2941122, -3.165)
 light_radius_meters = 8.0
+starts_lit = true
 
 [node name="SouthLantern" parent="FogLanterns" index="2" unique_id=1427931194 instance=ExtResource("fog_lantern")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.337, 0.2941122, 10.477)

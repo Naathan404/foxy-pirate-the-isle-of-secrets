@@ -56,10 +56,20 @@ func _ready() -> void:
 		push_error("TrialAltar: assign a pearl flag and the pearl item.")
 		return
 	_take_area.body_entered.connect(_on_body_entered)
+	set_physics_process(false)
 	var standing := _is_trial_passed()
 	_set_active(standing)
 	if not standing:
 		_await_trial()
+
+
+## Runs only while Foxy stands at the altar without having been able to take the pearl yet.
+func _physics_process(_delta: float) -> void:
+	for body: Node3D in _take_area.get_overlapping_bodies():
+		if body is Player:
+			set_physics_process(not _try_take(body as Player))
+			return
+	set_physics_process(false)
 
 
 func _exit_tree() -> void:
@@ -166,20 +176,32 @@ func _lay_out_charm() -> void:
 
 
 func _on_body_entered(body: Node3D) -> void:
-	if not body is Player or is_pearl_taken() or get_tree().paused:
-		return
-	var player := body as Player
+	if body is Player:
+		set_physics_process(not _try_take(body as Player))
+
+
+## Puts the pearl in the bag. False when it has to wait for a free slot.
+func _store_pearl(inventory: Inventory) -> bool:
+	return inventory.add_item(pearl_item, 1) == 0
+
+
+## Returns whether nothing is left to do here. Foxy may arrive in the middle of a Charm or a
+## victory banner; the altar then hands over the pearl as soon as she is free.
+func _try_take(player: Player) -> bool:
+	if is_pearl_taken():
+		return true
 	if player.dead or player.is_gameplay_input_blocked() or player.is_charm_casting():
-		return
+		return false
 	var inventory := player.get_node_or_null("Inventory") as Inventory
-	if inventory == null or inventory.add_item(pearl_item, 1) > 0:
-		return
+	if inventory == null or not _store_pearl(inventory):
+		return false
 	get_node("/root/GameManager").set_story_flag(pearl_flag)
 	_finish_reveal_camera()
 	inventory.notify_item_picked_up(pearl_item, 1)
 	_pearl.hide()
 	_light.light_energy = _light_energy * spent_light_ratio
 	_present_pearl.call_deferred(player.get_instance_id(), _pearl.global_position)
+	return true
 
 
 func _present_pearl(player_id: int, start_world: Vector3) -> void:

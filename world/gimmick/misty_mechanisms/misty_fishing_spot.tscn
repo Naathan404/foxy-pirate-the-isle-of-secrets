@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_fishing_spot.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_fishing_rod.png" id="2_art"]
+[ext_resource type="Script" path="res://gameplay/npcs/base/npc_interaction_area.gd" id="3_interaction"]
+[ext_resource type="PackedScene" path="res://world/gimmick/cue/gimmick_cue.tscn" id="cue"]
+
+[sub_resource type="CylinderShape3D" id="InteractionShape"]
+height = 2.0
+radius = 1.5
+
+[node name="MistyFishingSpot" type="Node3D"]
+editor_description = "Fishing rod by the lake (Misty room 43): interact to cast at float_point, press Interact when the float goes under. Three catches between two rests."
+script = ExtResource("1_script")
+
+[node name="Visual" type="Sprite3D" parent="."]
+offset = Vector2(0, 125)
+pixel_size = 0.0131
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture = ExtResource("2_art")
+
+[node name="InteractionArea" type="Area3D" parent="."]
+position = Vector3(-1.4, 0, 0.5)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("3_interaction")
+prompt_height = 2.0
+prompt_text = "MISTY_43_CAST"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionArea"]
+position = Vector3(0, 1, 0)
+shape = SubResource("InteractionShape")
+
+[node name="Cue" parent="." instance=ExtResource("cue")]
+position = Vector3(-1.4, 0, 0.5)
+key = 0
+ring = 2
+ring_diameter_meters = 2.4
+card_height_meters = 2.6

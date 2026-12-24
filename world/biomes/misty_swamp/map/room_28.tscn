@@ -199,13 +199,13 @@ exit_offset = Vector3(1.6, 0, 0)
 
 [node name="BurstPillar1" parent="." instance=ExtResource("burst_pillar")]
 position = Vector3(-6, 0.2941122, 3.5)
-window_seconds = 1.0
-required_damage = 15.0
+window_seconds = 3.0
+required_damage = 8.0
 
 [node name="BurstPillar2" parent="." instance=ExtResource("burst_pillar")]
 position = Vector3(12, 0.2941122, -1)
-window_seconds = 1.0
-required_damage = 15.0
+window_seconds = 3.0
+required_damage = 8.0
 
 [node name="SyncPillar" parent="." node_paths=PackedStringArray("sustain_pillars", "burst_pillars") instance=ExtResource("sync_pillar")]
 position = Vector3(4, 1, 3)

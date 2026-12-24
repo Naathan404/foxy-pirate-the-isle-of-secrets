@@ -40,6 +40,7 @@
 [ext_resource type="Script" path="res://world/biomes/misty_swamp/effects/misty_room_look.gd" id="look_script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_23_shore.png" id="swamp_shore"]
 [ext_resource type="PackedScene" path="res://world/gimmick/fog/ambient_fog_cloud.tscn" id="ambient_fog"]
+[ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_whisper_shell.tscn" id="whisper_shell"]
 
 [sub_resource type="BoxShape3D" id="PoleShape"]
 size = Vector3(0.35, 2, 0.35)
@@ -382,5 +383,9 @@ drift_velocity_mps = Vector2(0.1, 0.03)
 
 [node name="Boardwalk" parent="Exits/LeftPath" index="3"]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 5.165246, 0.162170, 0.198302)
+
+[node name="WhisperShell" parent="." instance=ExtResource("whisper_shell")]
+position = Vector3(0.6, 0.2521, 4.4)
+whispers = PackedStringArray("MISTY_23_SHELL_1", "MISTY_23_SHELL_2", "MISTY_23_SHELL_3", "MISTY_23_SHELL_4")
 
 [editable path="Environment/BaseGround"]

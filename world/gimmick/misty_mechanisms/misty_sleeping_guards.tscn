@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_sleeping_guards.gd" id="1_script"]
+
+[node name="MistySleepingGuards" type="Node3D"]
+editor_description = "Sleeping guards (Misty room 08): the first hit on a sleeper takes half its health; stepping on the dry twigs at twig_spots wakes every guard within 9 m."
+script = ExtResource("1_script")

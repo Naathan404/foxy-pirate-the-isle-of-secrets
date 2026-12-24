@@ -679,7 +679,7 @@ messages = {
 [&"", &"Text/dialogue_world_pillar_gate_mist_blocked_01/text"]: [&"Whoa. I can\'t even see my own paws in there. I\'m bold, not daft."],
 [&"", &"PICO_MISTY_PLANTS_004"]: [&"See that plant with the blue-green bulb? That\'s a Gale Bulb. Hit it three times and it bursts into wind. For a few seconds you\'ll run faster, cross mud like dry ground, and no monster\'s venom can slow you down."],
 [&"", &"FOXY_MISTY_PLANTS_005"]: [&"Nice! What about the other plants?"],
-[&"", &"PICO_MISTY_PLANTS_006"]: [&"Plenty more. I won\'t spoil them all. Try them yourself, rookie. Some will help you, some will only hurt."],
+[&"", &"PICO_MISTY_PLANTS_006"]: [&"Plenty more, rookie. Try them yourself. Just watch the ground: gold ring, hit it. Green ring, step in. If the ground turns red, run."],
 [&"", &"FOXY_MISTY_PLANTS_007"]: [&"All right, I\'ll give them a go!"],
 [&"", &"Text/dialogue_npcs_master_tortuga_cell_thanks_06/text"]: [&"Go. And forge where?"],
 [&"", &"Text/dialogue_npcs_silas_rumors_rumor_wreckwash_05/text"]: [&"No. I meant the people."],

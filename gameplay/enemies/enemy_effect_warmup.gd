@@ -28,6 +28,7 @@ enum Effect {
 	STORM_STRIKE,
 	ROOM_SOURCES,
 	ENEMY_SPINES,
+	FIREFLY_BLAST,
 }
 
 ## Effects of the scenes an enemy scene leads to are found by walking, so a scene listed here
@@ -47,6 +48,7 @@ const ENEMY_EFFECTS: Dictionary[String, Array] = {
 	"res://gameplay/enemies/mushroom/mushroom.tscn": [Effect.MUSHROOM_CLOUD],
 	"res://gameplay/enemies/mushroom/elite_mushroom.tscn":
 	[Effect.MUSHROOM_SPORES, Effect.MUSHROOM_CLOUD],
+	"res://gameplay/enemies/firefly/firefly.tscn": [Effect.FIREFLY_BLAST],
 	"res://world/gimmick/raid/ground_burst_effect.tscn": [Effect.RAID_BURST],
 	"res://world/gimmick/flat_tide/flat_tide_spawn_effect.tscn": [Effect.FLAT_TIDE],
 }
@@ -364,6 +366,16 @@ static func _build(effect: Effect, holder: Node3D) -> Array[Node]:
 			cloud.build_warmup_visuals()
 			_strip_scripts(cloud)
 			nodes.append(cloud)
+		Effect.FIREFLY_BLAST:
+			nodes.append_array(FireflyVfx.build_warmup_visuals())
+			var field := FireflyPollenField.new()
+			field.build_warmup_visuals()
+			_strip_scripts(field)
+			nodes.append(field)
+			var mote := FireflyEmberMote.new()
+			mote.build_warmup_visuals()
+			_strip_scripts(mote)
+			nodes.append(mote)
 		Effect.DESTRUCTIBLES:
 			nodes.append_array(_build_destructible_extras(holder))
 		Effect.PLAYER_WEAPONS:

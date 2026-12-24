@@ -54,6 +54,11 @@ static var _uses: Dictionary[StringName, int] = {}
 @export_range(0.0, 1.0, 0.005, "suffix:m") var ring_height_meters: float = 0.06
 @export var aim: Aim = Aim.NONE
 
+## On while the card must stay up although Foxy is busy: this gimmick holds her, or its own
+## interaction prompt is showing.
+var shows_while_busy := false
+## Where a blow from Foxy would send the gimmick right now. Zero while she is out of reach.
+var aimed_direction := Vector3.ZERO
 var _arguments: Array = []
 ## The inspector values, restored by `reset`.
 var _idle_prompt := ""
@@ -205,6 +210,7 @@ func point_arrow(direction: Vector3) -> void:
 	if aim == Aim.SIDEWAYS:
 		direction = Vector3(1.0 if direction.x >= 0.0 else -1.0, 0.0, 0.0) * direction.length()
 	_arrow.visible = ring == Ring.STRIKE and not direction.is_zero_approx()
+	aimed_direction = direction.normalized() if _arrow.visible else Vector3.ZERO
 	if not _arrow.visible:
 		return
 	var reach := (ring_diameter_meters + ARROW_LENGTH_METERS) * 0.5

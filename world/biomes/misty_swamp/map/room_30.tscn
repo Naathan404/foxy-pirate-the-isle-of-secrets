@@ -124,8 +124,9 @@ disabled = true
 
 [node name="MistyBurstPillar" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="4" unique_id=1785451767 instance=ExtResource("2_eeykb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44410515, 0.9124882, 0.29468918)
-window_seconds = 2.0
+window_seconds = 2.6
 required_damage = 6.0
+receives_enemy_attacks = true
 
 [node name="MistySyncPillar" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="5" unique_id=927650904 node_paths=PackedStringArray("sustain_pillars", "burst_pillars", "guardian_pillars") instance=ExtResource("3_1pnu6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 1, -6)

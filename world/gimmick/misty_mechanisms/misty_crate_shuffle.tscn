@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_crate_shuffle.gd" id="1_script"]
+
+[node name="MistyCrateShuffle" type="Node3D"]
+editor_description = "Three-crate trick (Misty room 38): hit a crate to start, follow the one with the coins, hit it. Free to play; three prizes of 5, 8 and 12 gold, once each."
+script = ExtResource("1_script")

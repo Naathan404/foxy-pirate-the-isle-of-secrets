@@ -6,7 +6,8 @@ Gimmick **không có chữ nổi** trên đầu. Người chơi đọc nó qua h
 1. **Vòng cọ vẽ dưới chân gimmick.** Đồ trang trí không bao giờ có vòng, nên thấy vòng là biết
    vật đó phản ứng với Foxy.
 2. **Thẻ giấy nhỏ có phím cần bấm.** Mỗi lúc chỉ một thẻ, của gimmick gần nhất, khi Foxy đứng
-   cạnh (`card_range_meters`). Dùng lại khung `interaction_prompt.tscn`.
+   cạnh (`card_range_meters`). Dùng lại khung `interaction_prompt.tscn`. Khi Foxy đứng phía sau
+   gimmick, thẻ tự nhích lên trên đầu Foxy để không che mặt.
 
 | Vòng (`Ring`) | Màu | Nghĩa |
 | --- | --- | --- |
@@ -16,10 +17,13 @@ Gimmick **không có chữ nổi** trên đầu. Người chơi đọc nó qua h
 | `BLOCKED` | Xanh xám, gạch chéo | Chưa dùng được; thẻ nói phải làm gì trước |
 | `HIDDEN` | – | Xong việc hoặc không còn gì để làm |
 
-Đỏ chỉ dành cho **vùng nguy hiểm** (`MistyRhythmZone`), không dùng cho vòng.
+Đỏ chỉ dành cho **chỗ nguy hiểm**: `MistyRhythmZone`, cành khô (08), khe máu còn chảy (18). Không
+dùng đỏ cho vòng của thứ người chơi nên đánh hoặc bước vào.
 
 `aim` vẽ thêm mũi tên chỉ hướng gimmick sẽ văng khi bị đánh: `FREE` theo hướng ngắm của Foxy
-(thùng pháo, quan tài, đá máu, bầu nổ), `SIDEWAYS` chỉ đông hoặc tây (cây khô).
+(thùng pháo, quan tài, đá máu, bầu nổ), `SIDEWAYS` chỉ đông hoặc tây (cây khô). Script đọc
+`aimed_direction` để biết đòn sắp tới sẽ đẩy gimmick về đâu (khe máu phòng 18 sáng vàng khi hướng
+đẩy đưa đá về phía nó).
 
 ## Dùng trong gimmick mới
 
@@ -28,6 +32,12 @@ Gimmick **không có chữ nổi** trên đầu. Người chơi đọc nó qua h
 - Script gọi `_cue`: `reset()` về trạng thái mời, `finish()` khi xong, `block(khóa)` khi bị chặn,
   `dial(phần, màu)` khi đếm, `recover(phần, khóa)` khi hồi lại, `announce(khóa)` cho một thông
   báo ngắn ở giữa màn hình, `count_use()` sau mỗi lần dùng.
+- Thẻ tự ẩn khi Foxy bị giữ yên (hội thoại, đang làm việc khác) hoặc khi có nút tương tác đang
+  hiện. Gimmick vẫn cần thẻ trong lúc đó thì bật `shows_while_busy` (câu cá phòng 43, vỏ ốc
+  phòng 23).
+- **Một nhát chém, một lần tính:** hitbox đánh lại mỗi khung vật lý vào vật trả về 0 sát thương.
+  Gimmick đếm số đòn phải hỏi [`GimmickBlow.is_new(damage)`](../../world/gimmick/misty_mechanisms/gimmick_blow.gd)
+  trước khi cộng.
 - `learn_key`: gimmick gặp ở nhiều phòng dùng chung khóa này. Sau 3 lần dùng (`USES_TO_LEARN`)
   thẻ thôi hiện, vòng vẫn còn.
 - Hiệu ứng "việc này làm chỗ kia đổi" (nước chim phun, điện chạy tới cầu, bào tử lan) dùng
