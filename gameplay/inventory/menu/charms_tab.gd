@@ -83,6 +83,7 @@ var _pinned_ids: Array[StringName] = []
 @onready var _effect_text: Label = %EffectText
 @onready var _action_hint: Label = %ActionHint
 @onready var _action_button: Button = %ActionButton
+@onready var _hint_bottom: float = _action_hint.offset_bottom
 @onready var _socket_buttons: Dictionary[int, InventoryCharmSocketButton] = {
 	CharmConstants.SocketId.Q: %SocketQ,
 	CharmConstants.SocketId.SPACE: %SocketSpace,
@@ -102,7 +103,7 @@ func _ready() -> void:
 		button.pressed.connect(_select_socket.bind(socket_id))
 		button.gui_input.connect(_on_socket_gui_input.bind(socket_id))
 		_drag.bind_socket(
-			button, socket_id, _equipped_definition.bind(socket_id), _is_unlocked.bind(socket_id)
+			button, socket_id, _draggable_in_socket.bind(socket_id), _is_unlocked.bind(socket_id)
 		)
 		_track_pointer(button)
 	_drag.bind_return_area(_grid_scroll)
@@ -330,7 +331,7 @@ func _refresh_grid() -> void:
 		slot.pressed.connect(_audio.play_bag_selection)
 		slot.pressed.connect(_select_index.bind(_slots.size()))
 		slot.gui_input.connect(_on_cell_gui_input.bind(slot))
-		_drag.bind_cell(slot, _owned_definition_at.bind(_slots.size()))
+		_drag.bind_cell(slot, _draggable_at.bind(_slots.size()))
 		_track_pointer(slot)
 		_slots.append(slot)
 	for index in range(_slots.size()):
@@ -368,6 +369,7 @@ func _refresh_grid() -> void:
 
 func _refresh_sockets(animate: bool) -> void:
 	var unlocked_count: int = 0
+	var safe := is_instance_valid(charms) and charms.can_change_loadout()
 	for socket_id: int in _socket_buttons:
 		var unlocked := _is_unlocked(socket_id)
 		var definition := _equipped_definition(socket_id)
@@ -376,7 +378,9 @@ func _refresh_sockets(animate: bool) -> void:
 		var button := _socket_buttons[socket_id]
 		var icon := definition.sprite if definition != null else null
 		var is_target := socket_id == _target_socket
-		button.present(key, icon, unlocked, is_target, is_target and _target_chosen, animate)
+		button.present(
+			key, icon, unlocked, is_target, is_target and _target_chosen and safe, animate
+		)
 		button.tooltip_text = (
 			(
 				TEXT.text("GAME_TEXT_0046")
@@ -388,7 +392,6 @@ func _refresh_sockets(animate: bool) -> void:
 			if unlocked
 			else TEXT.text("GAME_TEXT_0045") % key
 		)
-	var safe := is_instance_valid(charms) and charms.can_change_loadout()
 	_safe_label.text = (TEXT.text("GAME_TEXT_0692") if safe else TEXT.text("GAME_TEXT_0557"))
 	_socket_count_label.text = (
 		TEXT.text("GAME_TEXT_0760") % [unlocked_count, CharmConstants.MAX_SOCKET_COUNT]
@@ -404,6 +407,7 @@ func _select_index(index: int) -> void:
 		refresh()
 		if changed:
 			InventoryMenuFx.pop(_big_icon, InventoryMenuFx.ICON_POP_FROM_SCALE)
+	_scroll_to_selected()
 
 
 func _select_socket(socket_id: int) -> void:
@@ -421,6 +425,17 @@ func _select_socket(socket_id: int) -> void:
 		charms.registry.mark_seen(_selected_id)
 	refresh()
 	_refresh_sockets(true)
+	_scroll_to_selected()
+
+
+## Waits a frame: after a filter change the list does not know its new height until then.
+func _scroll_to_selected() -> void:
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	var slot := get_charm_slot(_selected_id)
+	if slot != null and is_visible_in_tree():
+		_grid_scroll.ensure_control_visible(slot)
 
 
 func _refresh_details() -> void:
@@ -503,12 +518,15 @@ func _fit_charm_name() -> void:
 
 
 func _refresh_action(owned: bool, equipped_socket: int) -> void:
+	var safe := charms.can_change_loadout()
 	_set_action_text(_action_label(equipped_socket))
-	# Safe location is checked by the manager on press so the player sees its rejection.
-	_action_button.disabled = not owned
+	_action_button.disabled = not owned or not safe
+	_action_button.visible = safe
+	# With no button, the reason takes the middle of the space the two shared.
+	_action_hint.offset_bottom = _hint_bottom if safe else _action_button.offset_bottom
 	if not owned:
 		_action_hint.text = TEXT.text("GAME_TEXT_0934")
-	elif not charms.can_change_loadout():
+	elif not safe:
 		_action_hint.text = TEXT.text("GAME_TEXT_0556")
 	else:
 		_action_hint.text = _change_hint(equipped_socket)
@@ -616,6 +634,7 @@ func _show_drop_targets(dragging: bool) -> void:
 
 func _equip_by_socket(charm_id: StringName, socket_id: int) -> void:
 	_select_charm(charm_id)
+	_scroll_to_selected()
 	var definition := _selected_definition()
 	if charms.get_equipped_charm(socket_id) == charm_id:
 		refresh()
@@ -731,8 +750,17 @@ func _pointed_charm_id() -> StringName:
 	return &""
 
 
-func _owned_definition_at(index: int) -> CharmData:
-	if index >= _entries.size() or not charms.registry.is_owned(_entries[index].charm_id):
+## Outside a safe location nothing can be picked up, so a drag never promises a change.
+func _draggable_in_socket(socket_id: int) -> CharmData:
+	if not is_instance_valid(charms) or not charms.can_change_loadout():
+		return null
+	return _equipped_definition(socket_id)
+
+
+func _draggable_at(index: int) -> CharmData:
+	if index >= _entries.size() or not charms.can_change_loadout():
+		return null
+	if not charms.registry.is_owned(_entries[index].charm_id):
 		return null
 	return _entries[index]
 
