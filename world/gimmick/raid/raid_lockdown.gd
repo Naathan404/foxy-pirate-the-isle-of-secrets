@@ -89,8 +89,10 @@ func _celebrate() -> void:
 		return
 	await create_tween().tween_interval(VICTORY_DELAY_SECONDS).finished
 	CharmFeel.flash(self, VICTORY_GOLD, VICTORY_FLASH_OPACITY, VICTORY_FLASH_SECONDS)
-	var player := get_node("/root/GameManager").player as Node3D
+	var player := get_node("/root/GameManager").player as Player
 	if is_instance_valid(player):
+		if is_instance_valid(player.performance):
+			player.performance.celebrate()
 		CharmFeel.shockwave(self, player.global_position, VICTORY_GOLD, VICTORY_RING_PIXELS)
 	get_node("/root/ScreenShakeController").request(VICTORY_SHAKE_PIXELS, VICTORY_SHAKE_SECONDS)
 	ROOM_BANNER.announce(room, victory_title, victory_subtitle, VICTORY_GOLD, true)

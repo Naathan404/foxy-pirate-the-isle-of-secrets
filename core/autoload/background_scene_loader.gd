@@ -23,7 +23,7 @@ const SHARED_SCENE_PATH := "res://gameplay/player/foxy.tscn"
 ## Read after Foxy, in this order: Foxy's Spine skeleton, which Foxy loads on entering a room, and
 ## the effect warmup run behind the first arrival. Neither is a dependency of a scene.
 const SHARED_RESOURCE_PATHS: Array[String] = [
-	"res://assets/spine/foxy_anim_spine/foxy_skeleton.tres",
+	"res://assets/spine/foxy/foxy_skeleton.tres",
 	"res://gameplay/enemies/enemy_effect_warmup.gd",
 ]
 const SCENE_TYPE := "PackedScene"

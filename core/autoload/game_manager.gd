@@ -10,6 +10,8 @@ signal scene_transition_finished
 ## Successful travel between scenes, excluding Continue and respawn.
 signal room_travel_finished(source_scene: String)
 signal room_travel_held
+## Foxy is back at a campfire after dying; the screen is about to fade in.
+signal player_respawned
 signal room_travel_released
 ## Emitted after a Continue transition settles; `error` is OK only when the saved room,
 ## campfire and progress were all restored.
@@ -714,6 +716,8 @@ func _transition_scene(
 	if not show_waystone_arrival:
 		await _prepare_arrival_render(6)
 		if error == OK:
+			if respawn:
+				player_respawned.emit()
 			get_node("/root/AudioManager").play_ui(TRANSITION_ARRIVE, TRANSITION_ARRIVE_VOLUME_DB)
 		await _fade_to(0.0, fade_in_seconds)
 	_transition_overlay.hide()

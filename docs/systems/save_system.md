@@ -28,11 +28,12 @@ danh sách yêu thích rỗng. Các khóa được giữ qua chuyển phòng, h�
      `RestMenu.kindling_seconds`, camera tiến nhẹ và viền màn hình ấm dần. Màn hình tối
      (`fade_out_seconds`), giữ đen kèm dòng `resting_caption` (`dark_hold_seconds`). Trong
      lúc đen, HP và SP hồi đầy, lửa trại này thành điểm hồi sinh và các phòng bắt đầu chu
-     kỳ mới (xem [Trạng thái phòng](room_state.md)). Màn hình sáng lại, signal
+     kỳ mới (xem [Trạng thái phòng](room_state.md)). Màn hình sáng lại. Nếu lần nghỉ này
+     có hồi HP, Foxy ăn cá rồi đứng lên (khoảng 6,5 giây, Escape bị chặn). Sau đó signal
      `CampfireRestPoint.rested` phát, bảng đóng, toast `rested_toast` hiện ngắn, không ghi
      save.
    - **Rest and save**: như Rest, và trong lúc đen còn ghi trạng thái *sau khi đã hồi* vào
-     slot hiện tại. Bảng hiện lại với "Game saved." cùng slot, nơi, giờ lưu, hoặc
+     slot hiện tại. Sau khi Foxy ăn xong và đứng lên (nếu có hồi HP), bảng hiện lại với "Game saved." cùng slot, nơi, giờ lưu, hoặc
      "Save failed (...). Your previous save is unchanged."; `save_finished` phát lúc này.
    - **Leave** hoặc Escape đóng bảng, không hồi máu và không ghi gì. Escape bị chặn trong
      lúc đang fade. Gameplay chạy lại ngay; chỉ hình bảng còn trượt ra.

@@ -42,6 +42,7 @@ const WHIRLWIND_SPIRAL_STRENGTH: float = 1.0
 @export var potion: PotionComponent
 @export var potion_selector: PotionQuickSelect
 @export var inventory_ui: InventoryUI
+@export var performance: PlayerPerformance
 @export var attack_animation_prefix: String = "attack_dagger"
 @export var camera: Camera3D
 @export var dash_action: StringName = &"dash"
@@ -511,7 +512,8 @@ func _read_input() -> void:
 	attack_held = false
 	secondary_attack_held = false
 	if is_gameplay_input_blocked():
-		if not potion_selection_active:
+		var choosing_emote := is_instance_valid(performance) and performance.choosing_emote
+		if not potion_selection_active and not choosing_emote:
 			clear_gameplay_input()
 		if blocked and not dead:
 			move_direction = scripted_move_direction
@@ -586,6 +588,8 @@ func _read_input() -> void:
 func clear_gameplay_input() -> void:
 	if is_instance_valid(potion_selector):
 		potion_selector.cancel_selection()
+	if is_instance_valid(performance):
+		performance.cancel_emote_choice()
 	move_direction = Vector3.ZERO
 	attack_held = false
 	secondary_attack_held = false
@@ -603,6 +607,8 @@ func hold_for_dialogue() -> void:
 		return
 	clear_gameplay_input()
 	set_horizontal_velocity(Vector3.ZERO)
+	if is_instance_valid(visual):
+		visual.stop_performance()
 	var idle_state := fsm.states.get("idle") as FsmState
 	if is_instance_valid(idle_state) and fsm.change_state(idle_state, DIALOGUE_STATE_PRIORITY):
 		fsm._update(0.0)
@@ -636,6 +642,7 @@ func is_gameplay_input_blocked() -> bool:
 		or _debug_hud.captures_player_input()
 		or falling_into_void
 		or potion_selection_active
+		or (is_instance_valid(performance) and performance.holds_input())
 		or (is_instance_valid(inventory_ui) and inventory_ui.is_open())
 	)
 

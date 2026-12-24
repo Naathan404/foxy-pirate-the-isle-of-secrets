@@ -2,6 +2,16 @@
 
 [resource]
 messages = {
+[&"", &"Emotes"]: [&"Biểu cảm"],
+[&"", &"EMOTE_TITLE"]: [&"BIỂU CẢM"],
+[&"", &"EMOTE_CHOOSE"]: [&"Chọn biểu cảm"],
+[&"", &"EMOTE_HINT"]: [&"Thả %s  Bắt đầu     /     %s  Hủy"],
+[&"", &"EMOTE_EAR_WIGGLE"]: [&"Lắc tai"],
+[&"", &"EMOTE_PONY_RIDE"]: [&"Cưỡi ngựa"],
+[&"", &"EMOTE_BEACH_PARTY"]: [&"Tiệc bãi biển"],
+[&"", &"EMOTE_GUITAR"]: [&"Độc tấu guitar"],
+[&"", &"EMOTE_BUTLER"]: [&"Quản gia lịch lãm"],
+[&"", &"EMOTE_CHEER"]: [&"Ăn mừng"],
 [&"", &"OPENING_CUTSCENE_HINT"]: [&"Nhấp chuột / Space: xem tiếp     Esc: bỏ qua"],
 [&"", &"%d Gold"]: [&"%d vàng"],
 [&"", &"Leave"]: [&"Rời đi"],
@@ -755,7 +765,7 @@ messages = {
 [&"", &"POTION_RECOVERY_SP"]: [&"Hồi %s thể lực."],
 [&"", &"POTION_RECOVERY_DUAL"]: [&"Hồi %s máu và %s thể lực."],
 [&"", &"INVENTORY_BLUEPRINT_CRAFTED_HINT"]: [&"Bạn đã có vũ khí này trong bộ sưu tập. Chọn mục Vũ khí để trang bị. Bạn không cần giao thêm nguyên liệu."],
-[&"", &"Strike quickly with long-reaching thrusts that pierce enemies in a wide line. Every fifth thrust reaches farther, hits twice as hard and knocks enemies back. Line up your targets, then use Thunder Star to finish. Walls block the thrusts."]: [&"Đâm nhanh và xa, xuyên qua những địch nằm trên cùng một đường. Cú đâm thứ năm dài hơn, mạnh gấp đôi và hất địch lùi. Chọn hướng để đánh nhiều mục tiêu, rồi dùng Sao Sét kết thúc. Đòn đâm không xuyên qua tường."],
+[&"", &"Alternate long thrusts that pierce a whole line with wide sweeps in front of you. On every fifth strike, Foxy leaps and slams the spear down, dealing 1.5 times the damage and knocking back enemies around the impact. Finish with Thunder Star. Walls block these strikes."]: [&"Luân phiên đâm xa xuyên hàng địch và quét rộng trước mặt. Ở đòn thứ năm, Foxy nhảy lên giáng thương xuống đất, gây sát thương gấp 1,5 lần và hất lùi địch quanh điểm chạm. Dùng Sao Sét để kết thúc. Tường chặn được các đòn này."],
 [&"", &"Stand still and hold attack to fire continuously; arrows help track targets ahead. Each hit earns a Storm Point (max 5). At 5, your next arrow spends them all for +50% damage."]: [&"Đứng yên, giữ phím tấn công để bắn liên tục; tên tự dò địch phía trước. Mỗi mũi tên trúng đích được 1 điểm bão (tối đa 5). Đủ 5 điểm, mũi tên kế tiếp dùng hết và mạnh thêm 50%."],
 [&"", &"Stand still and charge for 0.75 seconds to fire a fan of 8 arrows. Release early to fire fewer arrows. Each Storm Point you have adds 1 extra arrow."]: [&"Đứng yên tụ lực 0,75 giây để bắn 8 mũi tên tỏa quạt. Thả sớm thì bắn ít tên hơn. Mỗi điểm bão đang có cho thêm 1 mũi tên."],
 [&"", &"A red paper shell filled with gunpowder and lead pellets. The Hellfire Blunderbuss loads four at a time and uses one per shot."]: [&"Viên đạn vỏ giấy đỏ chứa thuốc súng và đạn chì. Súng Hỏa Ngục nạp bốn viên mỗi lần và dùng một viên cho mỗi phát bắn."],

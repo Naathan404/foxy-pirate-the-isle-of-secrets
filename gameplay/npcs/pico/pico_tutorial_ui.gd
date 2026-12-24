@@ -3,6 +3,8 @@ extends CanvasLayer
 
 signal dialogue_finished
 signal speech_changed(active: bool)
+## Emitted during `open_eyes()` once the eyelids no longer hide the scene.
+signal eyes_nearly_open
 
 const TEXT_FORMAT := preload("res://gameplay/ui/dialogue_text_format.gd")
 const TYPING_SOUND := preload("res://gameplay/ui/dialogue_typing_sound.gd")
@@ -24,6 +26,8 @@ const CONTINUE_OFFSET_PIXELS := Vector2(-137.0, -44.0)
 const CONTINUE_FADE_SECONDS := 0.6
 const CONTINUE_DIM_ALPHA := 0.55
 const EYES := preload("res://gameplay/npcs/pico/waking_eyes.gdshader")
+## Into the last, 1.6 s long, opening of the eyes.
+const EYES_NEARLY_OPEN_SECONDS := 1.3
 const TYPE_SPEED := 42.0
 const FLOATING_FONT_SIZE := 32
 const FLOATING_TEXT_SIDE_MARGIN := 0.16
@@ -198,6 +202,7 @@ func open_eyes() -> void:
 	wake.tween_method(_set_eye_open, 0.65, 0.28, 0.3)
 	wake.tween_method(_set_eye_open, 0.28, 1.0, 1.6)
 	wake.parallel().tween_method(_set_eye_haze, 1.0, 0.0, 1.6)
+	wake.parallel().tween_callback(eyes_nearly_open.emit).set_delay(EYES_NEARLY_OPEN_SECONDS)
 	await wake.finished
 	_eyes.hide()
 

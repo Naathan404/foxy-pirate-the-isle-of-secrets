@@ -31,6 +31,11 @@ const WAKING_LINES: PackedStringArray = [
 	"PICO_TUTORIAL_003",
 	"PICO_TUTORIAL_004",
 ]
+const LYING: Array[StringName] = [&"G1_Intro_Loop"]
+const GETTING_UP: Array[StringName] = [&"G1_Intro_Up"]
+## The camera starts this close to the lying Foxy and backs off while she gets up.
+const WAKE_CAMERA_DISTANCE_SCALE := 0.35
+const WAKE_ZOOM_OUT_SECONDS := 5.0
 const FLIGHT_SECONDS := 2.0
 const GUIDE_FLIGHT_SECONDS := 1.8
 const GUIDE_WAIT_DISTANCE := 6.0
@@ -237,12 +242,18 @@ func _prepare_shipwrecked_player() -> void:
 
 
 func _wake() -> void:
+	_player.visual.play_performance(LYING, 0)
+	_wake_camera().zoom_follow_distance(WAKE_CAMERA_DISTANCE_SCALE)
 	await _play_opening_cutscene()
 	_ui.say(WAKING_LINES, true)
 	await _ui.dialogue_finished
 	# Only Pico's lines drive the bird's speaking animation, including during exchanges.
 	_ui.speech_changed.connect(_pico.set_speaking)
+	_ui.eyes_nearly_open.connect(_get_up, CONNECT_ONE_SHOT)
 	await _ui.open_eyes()
+	# Pico only sets off once Foxy stands and the camera has settled.
+	while _player.visual.is_performing() or not _is_wake_camera_back():
+		await get_tree().process_frame
 	var perch := _player.global_position + WAKE_PERCH_OFFSET
 	perch.y = 0.2
 	_pico.show()
@@ -275,6 +286,19 @@ func _wake() -> void:
 			"PICO_TUTORIAL_046",
 		]
 	)
+
+
+func _get_up() -> void:
+	_player.visual.play_performance(GETTING_UP)
+	_wake_camera().zoom_follow_distance(1.0, WAKE_ZOOM_OUT_SECONDS)
+
+
+func _wake_camera() -> BoundedFollowCamera3D:
+	return _player.camera as BoundedFollowCamera3D
+
+
+func _is_wake_camera_back() -> bool:
+	return is_equal_approx(_wake_camera().follow_distance_scale, 1.0)
 
 
 ## Plays once per save, over Foxy's closed eyes, so the comic ends where the waking lines begin.

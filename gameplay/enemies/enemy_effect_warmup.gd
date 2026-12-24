@@ -66,7 +66,6 @@ const EFFECT_SCENES: Dictionary[Effect, Array] = {
 		"res://gameplay/weapons/bow_hit_particles.tscn",
 		"res://gameplay/weapons/bow_wall_hit_particles.tscn",
 		"res://gameplay/weapons/bow_impact_vfx.tscn",
-		"res://gameplay/weapons/harpoon_thrust_vfx.tscn",
 		"res://gameplay/weapons/stormstring_burst.tscn",
 		"res://gameplay/weapons/stormstring_flight_particles.tscn",
 		"res://assets/vfx/aim_telegraph/Aim_Telegraph.tscn",

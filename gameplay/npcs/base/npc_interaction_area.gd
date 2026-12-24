@@ -164,6 +164,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	interaction_requested.emit(interactor)
+	# Menus pause the game at once; a gesture held back until they close would look lost.
+	if get_tree().paused or not is_instance_valid(interactor):
+		return
+	if is_instance_valid(interactor.performance):
+		interactor.performance.reach_out()
 
 
 func _get_interactor() -> Player:

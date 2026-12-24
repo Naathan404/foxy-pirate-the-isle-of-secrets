@@ -8,6 +8,7 @@ vẫn do attack scene và WeaponController quản lý.
 | --- | --- |
 | `weapon_pose_library.gd` | Thế chính của từng đòn: hông, độ nghiêng, hai bàn chân, điểm cầm, góc vũ khí |
 | `weapon_spine_animator.gd` | Đặt thế lên xương, hòa vào/ra clip idle, ngắm, rung khi gồng, tai đung đưa |
+| `harpoon_clips.gd` | Chạy ba clip đánh thường của Thunderpike theo tiến độ đòn và xoay theo hướng ngắm |
 | `held_bow_string.gd` | Dây cung và mũi tên đang lắp (geometry, không có atlas riêng) |
 | `held_weapon_trail.gd` | Vệt vung của gậy |
 | `held_weapon_depth.gdshader` | Độ sâu từng điểm ảnh của vũ khí, dây cung |
@@ -20,7 +21,8 @@ cho state machine.
 - Bow: nâng cung, kéo dây, nhả rồi dây rung. Stormstring giữ mức kéo từ lúc tích lực sang
   windup, kể cả khi thả sớm; dây và tên đổi màu xanh bão.
 - Hellfire Blunderbuss: tì súng, giật nòng, hạ về. Broadside gồng lâu hơn và giật mạnh hơn.
-- Thunderpike: ba cú đâm khác nhau xoay vòng khi đánh liên tiếp trong `JAB_CHAIN_SECONDS`.
+- Thunderpike: đòn thường dùng clip của họa sĩ (đâm, vung lên, nhảy bổ xuống), chọn theo bước
+  combo. Vũ khí nằm sẵn trong clip nên không vẽ thêm ảnh cầm tay.
   Thunder Star giữ thế lao; thân và mũi lao quay theo từng nhát lướt, bóng mờ có cả cây lao.
 - Gậy thiên thạch: hạ gậy, vung qua đầu rồi bổ xuống. Lửa tích tụ đi theo đầu gậy.
 
@@ -42,7 +44,7 @@ mũi tên được vẽ từ điểm này; đạn và tên nhập dần vào qu�
 sát thương vẫn tính từ vị trí gốc, nên không dùng điểm này cho gameplay. Node tự đặt vị trí
 mỗi khung hình phải tắt physics interpolation, kể cả ở node cha.
 
-Vệt đâm của harpoon là `gameplay/weapons/harpoon_thrust_trail.gd`; cả vệt đâm và vệt gậy dùng
+Đòn thường của harpoon dùng vệt sáng có sẵn trong clip Spine, không vẽ thêm. Vệt gậy dùng
 `gameplay/weapons/weapon_smear.gdshader` (mảng màu cel, không cộng sáng để không cháy trắng
 trên cát). Hai shader mới được biên dịch trước trong `vfx_warmup.gd`.
 

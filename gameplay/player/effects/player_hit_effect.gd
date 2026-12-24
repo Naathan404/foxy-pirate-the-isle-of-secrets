@@ -379,6 +379,9 @@ func _on_died() -> void:
 			. set_trans(Tween.TRANS_SINE)
 			. set_ease(Tween.EASE_OUT)
 		)
+	# The Spine Foxy collapses on the spot; only the sprite sheet vanishes in smoke.
+	if visual is PlayerVisual and (visual as PlayerVisual).can_perform():
+		return
 	_death_tween = create_tween().set_ignore_time_scale(true)
 	(
 		_death_tween

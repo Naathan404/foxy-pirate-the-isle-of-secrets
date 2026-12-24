@@ -1,0 +1,16 @@
+[remap]
+
+importer="spine.atlas"
+type="SpineAtlasResource"
+uid="uid://cytxeo0xhfnm3"
+path="res://.godot/imported/foxy_animated.atlas-a87f9e8540d52b1ac7308827c7575585.spatlas"
+
+[deps]
+
+source_file="res://assets/spine/foxy/foxy_animated.atlas"
+dest_files=["res://.godot/imported/foxy_animated.atlas-a87f9e8540d52b1ac7308827c7575585.spatlas"]
+
+[params]
+
+normal_map_prefix="n"
+specular_map_prefix="s"

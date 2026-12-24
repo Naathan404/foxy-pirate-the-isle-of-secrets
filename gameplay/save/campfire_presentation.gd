@@ -16,7 +16,7 @@ const FLAME_CRACKLE_GAIN := 0.72
 
 @export var rest_point: CampfireRestPoint
 @export_range(0.1, 2.0, 0.05, "suffix:s") var ignition_seconds := 0.65
-@export_range(1.0, 20.0, 0.5, "suffix:s") var burn_seconds := 7.0
+@export_range(1.0, 20.0, 0.5, "suffix:s") var burn_seconds := 9.0
 @export_range(0.5, 8.0, 0.1, "suffix:s") var settle_seconds := 3.0
 @export var ember_light_energy := 0.12
 @export var flame_light_energy := 2.6
