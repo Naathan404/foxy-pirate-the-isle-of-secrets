@@ -14,6 +14,7 @@ const BIRD_PROMPT := "MISTY_CUE_BIRD"
 
 var _visual: Sprite3D
 var _dry_texture: Texture2D
+var _blow := GimmickBlow.new()
 
 @onready var _cue := $Cue as GimmickCue
 
@@ -39,7 +40,9 @@ func set_listening(listening: bool) -> void:
 
 
 func receive_damage(damage: DamageContext) -> float:
-	if damage != null and damage.source_team == CombatTeams.PLAYER:
+	if damage == null or damage.source_team != CombatTeams.PLAYER:
+		return 0.0
+	if _blow.is_new(damage):
 		struck.emit()
 	return 0.0
 

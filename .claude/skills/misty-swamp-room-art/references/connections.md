@@ -156,10 +156,10 @@ và `room_16` (thẻ nguy hiểm).
 
 ### Phòng nào có thẻ
 
-Chỉ dùng cho phòng đặc biệt, để thẻ còn có giá trị: Secret (ví dụ 09), Raid, NPC, Boss, phòng
-mở đầu vùng, hoặc phòng có cảnh quan riêng. Phòng trung gian và Mobs thường không có. Nếu
-layout không ghi phòng nào có thẻ, đề xuất danh sách cho người dùng duyệt trước khi thêm hàng
-loạt.
+Mọi phòng Misty có trò hoặc việc cần làm đều có thẻ (từ 25/12/2026), kể cả phòng trung gian:
+người chơi mới đọc một câu là biết phòng này chơi gì. Chỉ phòng boss (05) không có thẻ, vì tên
+boss đã hiện trên thanh máu. Phòng chơi xong là hết trò thì đặt `quiet_flag` hoặc `quiet_after` để thẻ thôi
+hiện. Biome khác vẫn chỉ dùng thẻ cho phòng đặc biệt.
 
 ### Dựng
 

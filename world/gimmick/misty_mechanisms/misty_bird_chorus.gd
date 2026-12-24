@@ -43,6 +43,8 @@ func _ready() -> void:
 	_length = start_length
 	for index in birds.size():
 		birds[index].struck.connect(_on_bird_struck.bind(index))
+		# Nothing to answer until the fountain has played its tune.
+		birds[index].set_listening.call_deferred(false)
 	var manager := get_node_or_null("/root/GameManager")
 	if not done_flag.is_empty() and manager != null and manager.call("has_story_flag", done_flag):
 		state = State.DONE
@@ -99,9 +101,9 @@ func _play() -> void:
 		var audio := get_node_or_null("/root/AudioManager")
 		if audio != null:
 			audio.call("play_sfx_3d", WATER_NOTE, birds[bird].global_position, -15.0, 0.85 + bird * 0.18)
-		await get_tree().create_timer(note_seconds).timeout
+		await get_tree().create_timer(note_seconds, false).timeout
 		birds[bird].set_lit(false)
-		await get_tree().create_timer(gap_seconds).timeout
+		await get_tree().create_timer(gap_seconds, false).timeout
 		if play_id != _play_id:
 			return
 	state = State.LISTENING
@@ -133,7 +135,7 @@ func _fail() -> void:
 	for index in birds.size():
 		all.append(index)
 	_flash(all)
-	await get_tree().create_timer(REPLAY_DELAY_SECONDS).timeout
+	await get_tree().create_timer(REPLAY_DELAY_SECONDS, false).timeout
 	_play()
 
 
@@ -148,7 +150,7 @@ func _finish() -> void:
 	for pillar: MistySustainPillar in sustain_pillars:
 		if is_instance_valid(pillar):
 			_show_stream(pillar.global_position + Vector3.UP, FLOW_SECONDS)
-	await get_tree().create_timer(FLOW_SECONDS).timeout
+	await get_tree().create_timer(FLOW_SECONDS, false).timeout
 	for pillar: MistySustainPillar in sustain_pillars:
 		if is_instance_valid(pillar):
 			pillar.confirm_activation()
@@ -169,7 +171,7 @@ func _show_progress() -> void:
 func _flash(indices: Array[int]) -> void:
 	for index in indices:
 		birds[index].set_lit(true)
-	await get_tree().create_timer(FLASH_SECONDS).timeout
+	await get_tree().create_timer(FLASH_SECONDS, false).timeout
 	if state == State.DONE:
 		return
 	for index in indices:

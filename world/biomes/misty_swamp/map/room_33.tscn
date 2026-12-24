@@ -75,6 +75,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_lamp_post.tscn" id="city_lamp_post"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_stele.tscn" id="city_stele"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_column_b.tscn" id="city_column_b"]
+[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
 
 [node name="room_33" instance=ExtResource("1_base")]
 editor_description = "33 — Ngã Ba Bùn Nâu | Trung gian"
@@ -573,6 +574,12 @@ glow_color = Color(1.6, 1.8, 0.8, 1)
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 12, 0.294, 12)
 random_seed = 15838
 glow_color = Color(1.6, 1.8, 0.8, 1)
+
+[node name="Announcement" type="Node" parent="."]
+script = ExtResource("announcement")
+title = "MISTY_33_TITLE"
+subtitle = "MISTY_33_GOAL"
+accent = Color(1, 0.78, 0.4, 1)
 
 [node name="MistyRoomLook" type="Node" parent="."]
 editor_description = "Generated look of this environment type: environment, sun, swamp water, grade, leaves."

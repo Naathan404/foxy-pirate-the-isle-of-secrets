@@ -88,6 +88,9 @@ func _ready() -> void:
 		stage.wave_started.connect(_on_wave_started)
 		if appear_wave <= 1:
 			stage.started.connect(_rise)
+	if _locked:
+		# A vent plugged on an earlier visit pinned this rock before its cue was ready.
+		_invite(false)
 
 
 func _physics_process(delta: float) -> void:

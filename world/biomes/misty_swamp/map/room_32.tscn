@@ -67,6 +67,7 @@
 [ext_resource type="PackedScene" path="res://gameplay/enemies/mushroom/mushroom.tscn" id="room_enemy_mushroom"]
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_firefly_guide.tscn" id="firefly_guide"]
 [ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_room_reward.gd" id="room_reward"]
+[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
 [node name="room_32" unique_id=1969322984 instance=ExtResource("1_base")]
 editor_description = "32 — Đường Ven Đầm | Trung gian"
 open_exits = 12
@@ -936,6 +937,13 @@ glow_color = Color(1.6, 1.8, 0.6, 1)
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12, 0.294, 9)
 random_seed = 15838
 glow_color = Color(1.6, 1.8, 0.6, 1)
+
+[node name="Announcement" type="Node" parent="."]
+script = ExtResource("announcement")
+title = "MISTY_32_TITLE"
+subtitle = "MISTY_32_FIREFLIES"
+accent = Color(0.62, 0.92, 0.62, 1)
+quiet_flag = &"misty_room_32_fireflies_followed"
 
 [node name="MistyRoomLook" type="Node" parent="."]
 editor_description = "Generated look of this environment type: environment, sun, swamp water, grade, leaves."

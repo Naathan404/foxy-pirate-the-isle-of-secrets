@@ -2,6 +2,8 @@ class_name MistySustainPillar
 extends MistyGimmickProp
 
 signal lit_changed(lit: bool)
+## Lit for good: nothing in the room needs to help it any more.
+signal settled
 
 const COMPLETION_COLOR := Color(0.80, 0.52, 1.0)
 ## The dial turns this colour for the last moments of the light.
@@ -53,6 +55,10 @@ func is_lit() -> bool:
 	return _activation_confirmed or _remaining > 0.0
 
 
+func is_settled() -> bool:
+	return _activation_confirmed
+
+
 ## Freezes the light timer for `seconds`: pillars lit before or during the hold stay lit
 ## until it ends, then burn down as usual.
 func hold(seconds: float) -> void:
@@ -81,6 +87,7 @@ func confirm_activation(flash: bool = true) -> void:
 	_remaining = 0.0
 	_cue.finish()
 	_show_completion(COMPLETION_COLOR, flash)
+	settled.emit()
 
 
 func receive_damage(damage: DamageContext) -> float:

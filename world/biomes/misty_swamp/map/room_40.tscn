@@ -117,14 +117,17 @@ editor_description = "Temple mirrors (misty_new_gimmicks.md): turn three mirrors
 [node name="MirrorNorth" parent="DistrictGimmicks" instance=ExtResource("district_mirror")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2941122, -7)
 step = 2
+solved_step = 3
 
 [node name="MirrorWest" parent="DistrictGimmicks" instance=ExtResource("district_mirror")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.2941122, -7)
 step = 0
+solved_step = 3
 
 [node name="MirrorSouth" parent="DistrictGimmicks" instance=ExtResource("district_mirror")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.2941122, 3.5)
 step = 4
+solved_step = 1
 
 [node name="CloakedStatue" parent="DistrictGimmicks" instance=ExtResource("district_cloaked_statue")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.2941122, 3.5)

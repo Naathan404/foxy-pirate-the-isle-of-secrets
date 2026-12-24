@@ -32,6 +32,5 @@ shape = SubResource("PostShape")
 
 [node name="Cue" parent="." instance=ExtResource("cue")]
 prompt = "MISTY_09_WHEEL_PLAY"
-ring = 0
 card_range_meters = 3
 card_height_meters = 5.6

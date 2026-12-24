@@ -16,7 +16,9 @@ const ROOM_COUNT := 45
 const SKIP_FLAGS: Array[StringName] = [&"pico_misty_plants_taught"]
 const KILL_DAMAGE := 1000000.0
 const SETTLE_SECONDS := 1.2
-const TRANSITION_TIMEOUT_SECONDS := 12.0
+const TRANSITION_TIMEOUT_SECONDS := 30.0
+## A change that takes longer than this is printed, so slow rooms show up in the log.
+const SLOW_CHANGE_SECONDS := 4.0
 const CLEAR_TIMEOUT_SECONDS := 90.0
 const QUIET_SECONDS := 2.5
 const BOSS_TIMEOUT_SECONDS := 150.0
@@ -243,6 +245,13 @@ func _wait_for_room(path: String) -> bool:
 			"waited for %s, got %s" % [path.get_file(), scene.scene_file_path if scene else "none"]
 		)
 		return false
+	# The room stands behind the loading screen until its effects are prepared; doors and the
+	# campfire answer only once the change is over.
+	while _manager.state == _manager.State.TRANSITION and waited < TRANSITION_TIMEOUT_SECONDS:
+		await get_tree().create_timer(TICK_SECONDS).timeout
+		waited += TICK_SECONDS
+	if waited > SLOW_CHANGE_SECONDS:
+		print("BOT slow change to %s: %.1f s" % [path.get_file(), waited])
 	await get_tree().create_timer(SETTLE_SECONDS).timeout
 	_room = path.get_file().get_basename()
 	_rooms_seen[_room] = true

@@ -33,6 +33,7 @@ const SHAKE_SECONDS := 0.2
 
 var _recover_left := 0.0
 var _ready_texture: Texture2D
+var _blow := GimmickBlow.new()
 
 @onready var _visual := $Visual as Sprite3D
 @onready var _cue := $Cue as GimmickCue
@@ -57,11 +58,13 @@ func _physics_process(delta: float) -> void:
 func receive_damage(damage: DamageContext) -> float:
 	if damage == null or damage.source_team != CombatTeams.PLAYER or is_physics_processing():
 		return 0.0
+	if not _blow.is_new(damage):
+		return 0.0
 	_squeeze()
 	var prey := _enemies_in_reach()
 	if prey.is_empty():
 		_cue.say(NOBODY_PROMPT)
-		get_tree().create_timer(NOBODY_SECONDS).timeout.connect(_invite_again)
+		get_tree().create_timer(NOBODY_SECONDS, false).timeout.connect(_invite_again)
 		return 0.0
 	_recover_left = recover_seconds
 	_visual.texture = spent_texture

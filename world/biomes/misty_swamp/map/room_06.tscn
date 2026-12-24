@@ -52,6 +52,7 @@
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_05.tscn" id="tree_05"]
 [ext_resource type="PackedScene" path="res://world/gimmick/cue/gimmick_cue.tscn" id="cue"]
+[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
 
 [node name="room_06" unique_id=2030443350 instance=ExtResource("1_base")]
 editor_description = "06 — Lều Ếch Phù Thủy | NPC / Shop"
@@ -558,6 +559,11 @@ glow_color = Color(0.6, 2.2, 2, 1)
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 11, 0.294, -10)
 random_seed = 15838
 glow_color = Color(0.6, 2.2, 2, 1)
+
+[node name="Announcement" type="Node" parent="."]
+script = ExtResource("announcement")
+title = "MISTY_06_TITLE"
+accent = Color(1, 0.78, 0.4, 1)
 
 [node name="MistyRoomLook" type="Node" parent="."]
 editor_description = "Generated look of this environment type: environment, sun, swamp water, grade, leaves."

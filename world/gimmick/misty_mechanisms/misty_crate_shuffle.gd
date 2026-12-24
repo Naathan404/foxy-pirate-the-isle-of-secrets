@@ -245,6 +245,7 @@ class Crate:
 	var art: Sprite3D
 	var cue: GimmickCue
 	var _shape: CollisionShape3D
+	var _blow := GimmickBlow.new()
 
 	func build(crate_cue: GimmickCue) -> void:
 		art = Sprite3D.new()
@@ -277,7 +278,10 @@ class Crate:
 		add_child(hurt_box)
 
 	func receive_damage(damage: DamageContext) -> float:
-		if damage != null and damage.source_team == CombatTeams.PLAYER:
+		if damage == null or damage.source_team != CombatTeams.PLAYER:
+			return 0.0
+		# A swing begun while the crates still move must not pick one when they stop.
+		if _blow.is_new(damage):
 			struck.emit()
 		return 0.0
 

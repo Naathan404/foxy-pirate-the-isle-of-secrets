@@ -81,10 +81,9 @@ func _travel(player: Player) -> void:
 		player.hurtbox.enabled = false
 	var overlay := _make_overlay()
 	var material := (overlay.get_child(0) as ColorRect).material as ShaderMaterial
-	_focus(material, player)
 	var dive := create_tween().set_parallel()
 	dive.tween_property(player.visual, "scale", Vector3(0.6, 0.2, 0.6), DIVE_SECONDS)
-	dive.tween_method(material.set_shader_parameter.bind("radius"), OPEN_RADIUS, 0.0, DIVE_SECONDS)
+	dive.tween_method(_open_view.bind(material, player), OPEN_RADIUS, 0.0, DIVE_SECONDS)
 	await dive.finished
 	material.set_shader_parameter("darkness", 1.0)
 	await get_tree().create_timer(HOLD_SECONDS, false).timeout
@@ -98,12 +97,9 @@ func _travel(player: Player) -> void:
 			camera.snap_to_follow()
 		for _tick in LANDING_TICKS:
 			await get_tree().physics_frame
-		_focus(material, player)
 		material.set_shader_parameter("darkness", 0.0)
 		var rise := create_tween()
-		rise.tween_method(
-			material.set_shader_parameter.bind("radius"), 0.0, OPEN_RADIUS, RISE_SECONDS
-		)
+		rise.tween_method(_open_view.bind(material, player), 0.0, OPEN_RADIUS, RISE_SECONDS)
 		await rise.finished
 		player.blocked = false
 		if is_instance_valid(player.hurtbox):
@@ -113,6 +109,12 @@ func _travel(player: Player) -> void:
 	if is_instance_valid(partner):
 		partner._busy = false
 	_area.set_interaction_enabled(is_open())
+
+
+## Centred on Foxy every frame: the camera follows her to the other hole a moment late.
+func _open_view(radius: float, material: ShaderMaterial, player: Player) -> void:
+	_focus(material, player)
+	material.set_shader_parameter("radius", radius)
 
 
 func _make_overlay() -> CanvasLayer:

@@ -27,13 +27,14 @@ func _ready() -> void:
 func receive_damage(damage: DamageContext) -> float:
 	if damage == null or not is_finite(damage.amount_hp) or damage.amount_hp <= 0.0:
 		return 0.0
-	if damage.source_team != CombatTeams.PLAYER and (
-		damage.source_team != CombatTeams.ENEMY or not _lit
-	):
+	var by_foxy := damage.source_team == CombatTeams.PLAYER
+	if not by_foxy and (damage.source_team != CombatTeams.ENEMY or not _lit):
 		return 0.0
-	_set_lit(not _lit)
-	if _lit:
+	# Foxy only lights lanterns: a swing at an enemy must not put out her own light.
+	if by_foxy and not _lit:
 		_cue.count_use()
+	if by_foxy != _lit:
+		_set_lit(by_foxy)
 	return _confirm_gimmick_hit(damage)
 
 

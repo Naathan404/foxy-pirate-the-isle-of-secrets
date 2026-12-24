@@ -64,6 +64,7 @@
 
 [ext_resource type="PackedScene" path="res://gameplay/enemies/mushroom/mushroom.tscn" id="room_enemy_mushroom"]
 [ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/venom_vine.tscn" id="room_enemy_venom_vine"]
+[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
 [node name="room_29" unique_id=1406830953 instance=ExtResource("1_base")]
 editor_description = "29 — Lối Rừng Ướt | Trung gian"
 open_exits = 10
@@ -275,7 +276,7 @@ transform = Transform3D(1.4449, 0, 0, 0, 1.4449, 0, -0, 0, 1.4449, -38.228, 0.25
 modulate = Color(0.903, 0.942, 0.947, 1)
 
 [node name="Backdrop06" parent="Backdrop" instance=ExtResource("backdrop_03")]
-transform = Transform3D(1.4312, 0, 0, 0, 1.4312, 0, -0, 0, 1.4312, 26.585, 0.252, 11.292)
+transform = Transform3D(1.4312, 0, 0, 0, 1.4312, 0, -0, 0, 1.4312, 29.4, 0.252, 14.2)
 modulate = Color(0.922, 0.953, 0.957, 1)
 
 [node name="Backdrop07" parent="Backdrop" instance=ExtResource("backdrop_01")]
@@ -303,7 +304,7 @@ transform = Transform3D(1.1484, 0, 0, 0, 1.1484, 0, -0, 0, 1.1484, -24.718, 0.25
 modulate = Color(0.955, 0.973, 0.975, 1)
 
 [node name="Backdrop13" parent="Backdrop" instance=ExtResource("backdrop_04")]
-transform = Transform3D(1.1351, 0, 0, 0, 1.1351, 0, -0, 0, 1.1351, 26.86, 0.252, 6.2989)
+transform = Transform3D(1.1351, 0, 0, 0, 1.1351, 0, -0, 0, 1.1351, 30.6, 0.252, 10.4)
 modulate = Color(0.975, 0.985, 0.986, 1)
 
 [node name="Backdrop14" parent="Backdrop" instance=ExtResource("backdrop_02")]
@@ -515,6 +516,12 @@ glow_color = Color(1.5, 1.6, 0.6, 1)
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 14, 0.252, -9)
 random_seed = 15838
 glow_color = Color(1.5, 1.6, 0.6, 1)
+
+[node name="Announcement" type="Node" parent="."]
+script = ExtResource("announcement")
+title = "MISTY_29_TITLE"
+subtitle = "MISTY_29_GOAL"
+accent = Color(1, 0.78, 0.4, 1)
 
 [node name="MistyRoomLook" type="Node" parent="."]
 editor_description = "Generated look of this environment type: environment, sun, swamp water, grade, leaves."

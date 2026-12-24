@@ -7,7 +7,8 @@ Gimmick **không có chữ nổi** trên đầu. Người chơi đọc nó qua h
    vật đó phản ứng với Foxy.
 2. **Thẻ giấy nhỏ có phím cần bấm.** Mỗi lúc chỉ một thẻ, của gimmick gần nhất, khi Foxy đứng
    cạnh (`card_range_meters`). Dùng lại khung `interaction_prompt.tscn`. Khi Foxy đứng phía sau
-   gimmick, thẻ tự nhích lên trên đầu Foxy để không che mặt.
+   gimmick, thẻ tự nhích lên trên đầu Foxy để không che mặt
+   ([`PlayerCardLift`](../../ui/shared/player_card_lift.gd), dùng chung với prompt nói chuyện).
 
 | Vòng (`Ring`) | Màu | Nghĩa |
 | --- | --- | --- |
@@ -38,6 +39,9 @@ dùng đỏ cho vòng của thứ người chơi nên đánh hoặc bước vào
 - **Một nhát chém, một lần tính:** hitbox đánh lại mỗi khung vật lý vào vật trả về 0 sát thương.
   Gimmick đếm số đòn phải hỏi [`GimmickBlow.is_new(damage)`](../../world/gimmick/misty_mechanisms/gimmick_blow.gd)
   trước khi cộng.
+- **Quay lại phòng đã giải xong:** gimmick giải một lần phải hiện đúng trạng thái đã xong (trụ
+  sáng, gương dẫn tia tới tượng) và gọi `finish()`, kể cả khi xong từ lần vào trước. Chỉ thứ còn
+  dùng được (thùng nổ, bù nhìn, chuông choáng, trò chơi ở chợ) mới tiếp tục mời.
 - `learn_key`: gimmick gặp ở nhiều phòng dùng chung khóa này. Sau 3 lần dùng (`USES_TO_LEARN`)
   thẻ thôi hiện, vòng vẫn còn.
 - Hiệu ứng "việc này làm chỗ kia đổi" (nước chim phun, điện chạy tới cầu, bào tử lan) dùng

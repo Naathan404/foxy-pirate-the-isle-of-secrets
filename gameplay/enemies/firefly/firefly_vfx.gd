@@ -123,7 +123,6 @@ static func spawn_gale_pulse_vfx(parent: Node, center: Vector3, blast_radius: fl
 static func build_warmup_visuals() -> Array[Node]:
 	var sparks := _create_blast_sparks(BLAST_SPARK_COUNT)
 	sparks.one_shot = false
-	sparks.emitting = true
 	return [
 		_create_vfx_burst(SPARK_MOTE_TEXTURE, Color.WHITE, true),
 		_create_vfx_burst(create_vfx_atlas(3), Color.WHITE, false),

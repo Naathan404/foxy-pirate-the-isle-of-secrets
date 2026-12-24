@@ -73,7 +73,7 @@ func _reveal(player: Node3D) -> void:
 		enemy.damage_taken_multiplier *= UNAWARE_MULTIPLIER
 		enemy.damaged.connect(_on_unaware_hit.bind(enemy), CONNECT_ONE_SHOT)
 		enemy.target_changed.connect(_on_unaware_spotted.bind(enemy))
-	await get_tree().create_timer(REACQUIRE_SECONDS).timeout
+	await get_tree().create_timer(REACQUIRE_SECONDS, false).timeout
 	for enemy: EnemyBase in _enemies():
 		# A rescan over bodies already inside the detector: it fires no new entry for her.
 		enemy.call("_refresh_target")

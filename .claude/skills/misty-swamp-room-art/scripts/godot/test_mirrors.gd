@@ -1,6 +1,7 @@
 ## Plays the temple mirrors of Misty room 40 in the real scene: the statue must start dark,
 ## then turning the mirrors to the solution (north 135°, west 135°, south 45°) must light it
-## and keep both Sustain pillars lit. A three-blow combo must turn a mirror one step only.
+## and keep both Sustain pillars lit. One swing must turn a mirror one step only, however many
+## physics frames it stays in contact, and the next swing must turn it again.
 ## Prints `MIRROR ...` and `MIRROR RESULT ok|fail`.
 ##
 ## godot --path . --script <this> -- res://world/biomes/misty_swamp/map/room_40.tscn
@@ -8,9 +9,8 @@ extends SceneTree
 
 const SETTLE_FRAMES := 60
 const SOLUTION := {"MirrorNorth": 3, "MirrorWest": 3, "MirrorSouth": 1}
-const COMBO_BLOWS := 3
-## Longer than the mirror's pause between deliberate hits.
-const HIT_PAUSE_SECONDS := 0.5
+const SWINGS := 2
+const CONTACT_FRAMES := 3
 
 var _failures := 0
 
@@ -23,15 +23,15 @@ func _initialize() -> void:
 	var dark_first: bool = not beam.call("is_statue_lit")
 	var first: Node = beam.get("mirrors")[0]
 	var before := int(first.get("step"))
-	for _blow_index in COMBO_BLOWS:
-		first.call("receive_damage", _blow())
-	var combo_steps := posmod(int(first.get("step")) - before, 8)
-	print("MIRROR a %d-blow combo turned it %d step(s)" % [COMBO_BLOWS, combo_steps])
-	_expect(combo_steps == 1, "a combo turned the mirror more than once")
+	for swing in SWINGS:
+		for _frame in CONTACT_FRAMES:
+			first.call("receive_damage", _blow(swing + 1))
+	var steps := posmod(int(first.get("step")) - before, 8)
+	print("MIRROR %d swings turned it %d step(s)" % [SWINGS, steps])
+	_expect(steps == SWINGS, "a swing did not turn the mirror exactly once")
 	for mirror: Node in beam.get("mirrors"):
 		var hits := 0
 		while int(mirror.get("step")) != SOLUTION[String(mirror.name)] and hits < 8:
-			await create_timer(HIT_PAUSE_SECONDS).timeout
 			mirror.call("receive_damage", _blow())
 			hits += 1
 		print("MIRROR %s turned %d times" % [mirror.name, hits])
@@ -47,8 +47,10 @@ func _initialize() -> void:
 	quit()
 
 
-func _blow() -> DamageContext:
+## `swing` 0 is a hit without an attack id, which always counts.
+func _blow(swing: int = 0) -> DamageContext:
 	var damage := DamageContext.new()
+	damage.attack_id = swing
 	damage.source = get_first_node_in_group(&"player")
 	damage.source_team = CombatTeams.PLAYER
 	damage.amount_hp = 1.0

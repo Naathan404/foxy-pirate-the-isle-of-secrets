@@ -110,7 +110,6 @@ func get_warmup_key() -> String:
 func get_warmup_visuals() -> Array[Node]:
 	var drops := _make_splash()
 	drops.one_shot = false
-	drops.emitting = true
 	return [_line.duplicate(), _float.duplicate(), drops]
 
 

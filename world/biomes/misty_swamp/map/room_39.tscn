@@ -63,6 +63,7 @@
 [ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/elite_venom_vine.tscn" id="elite_venom_vine"]
 
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_falling_tree.tscn" id="district_falling_tree"]
+[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
 
 [node name="room_39" instance=ExtResource("1_base")]
 editor_description = "39 — Bờ Tây Sương Mù | Trung gian"
@@ -974,6 +975,13 @@ glow_color = Color(1.3, 1.9, 0.8, 1)
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 11, 0.294, 10)
 random_seed = 23757
 glow_color = Color(1.3, 1.9, 0.8, 1)
+
+[node name="Announcement" type="Node" parent="."]
+script = ExtResource("announcement")
+title = "MISTY_39_TITLE"
+subtitle = "MISTY_39_GOAL"
+accent = Color(0.62, 0.92, 0.62, 1)
+quiet_flag = &"misty_room_39_reward_earned"
 
 [node name="MistyRoomLook" type="Node" parent="."]
 editor_description = "Generated look of this environment type: environment, sun, swamp water, grade, leaves."

@@ -101,7 +101,7 @@ func _put_to_sleep(enemy: EnemyBase) -> void:
 	enemy.set_meta(ASLEEP_META, true)
 	enemy.damage_taken_multiplier *= sleep_damage_multiplier
 	enemy.damaged.connect(_on_sleeper_hit.bind(enemy), CONNECT_ONE_SHOT)
-	get_tree().create_timer(sleep_seconds).timeout.connect(_wake.bind(enemy))
+	get_tree().create_timer(sleep_seconds, false).timeout.connect(_wake.bind(enemy))
 
 
 func _on_sleeper_hit(_applied_hp: float, enemy: EnemyBase) -> void:
@@ -128,7 +128,7 @@ func _chain() -> void:
 		if sac.global_position.distance_to(global_position) > chain_meters:
 			continue
 		_show_chain_to(sac)
-		get_tree().create_timer(chain_delay_seconds).timeout.connect(sac.trigger_now)
+		get_tree().create_timer(chain_delay_seconds, false).timeout.connect(sac.trigger_now)
 
 
 func _reveal_cloud() -> void:

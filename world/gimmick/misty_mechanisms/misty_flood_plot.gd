@@ -27,6 +27,14 @@ func _ready() -> void:
 	set_flooded.call_deferred(flooded)
 
 
+## Every pillar here stays lit for good, so the water no longer matters.
+func is_settled() -> bool:
+	return pillars.all(
+		func(pillar: MistySustainPillar) -> bool:
+			return not is_instance_valid(pillar) or pillar.is_settled()
+	)
+
+
 func set_flooded(value: bool) -> void:
 	flooded = value
 	_mud.set("enabled", value)

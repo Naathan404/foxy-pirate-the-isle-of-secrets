@@ -35,6 +35,14 @@ func is_charged() -> bool:
 	return _accumulated_damage >= required_damage
 
 
+## Shows the pillar already full: its sync pillar was finished on an earlier visit.
+func restore_charge() -> void:
+	_accumulated_damage = required_damage
+	_remaining = 0.0
+	_show_completion(COMPLETION_COLOR, false)
+	_cue.finish()
+
+
 ## Replaces the card, for rooms where filling the pillar is not the whole rule.
 func set_prompt(text_key: String) -> void:
 	_cue.set_idle_prompt(text_key)

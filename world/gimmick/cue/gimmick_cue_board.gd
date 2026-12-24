@@ -19,10 +19,6 @@ const FADE_PER_SECOND := 7.0
 ## The shown card keeps its place until another gimmick is clearly closer.
 const SWITCH_MARGIN_METERS := 0.5
 const ANNOUNCE_SECONDS := 2.6
-## The space Foxy takes up on screen. The card rises above it instead of covering her face.
-const FOXY_HEIGHT_METERS := 2.1
-const FOXY_HALF_WIDTH_METERS := 0.7
-const LIFT_PIXELS_PER_SECOND := 900.0
 
 var _card: PanelContainer
 var _text: Label
@@ -35,7 +31,7 @@ var _announcer: GimmickCue
 var _announced := ""
 var _announce_left := 0.0
 var _clock := 0.0
-var _lift := 0.0
+var _lift := PlayerCardLift.new()
 
 
 ## The board of the room `node` stands in, created on first use.
@@ -147,25 +143,10 @@ func _present(cue: GimmickCue, text: String, key: GimmickCue.Press, delta: float
 	var at := camera.unproject_position(anchor)
 	var edge := Vector2.ONE * MARGIN_PIXELS
 	var top_left := at - Vector2(_card.size.x * 0.5, _card.size.y + GAP_PIXELS)
-	var lift := _lift_over_foxy(camera, Rect2(top_left, _card.size))
-	_lift = lift if is_new else move_toward(_lift, lift, LIFT_PIXELS_PER_SECOND * delta)
-	top_left.y -= _lift
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Player
+	top_left.y -= _lift.advance(camera, player, Rect2(top_left, _card.size), delta, is_new)
 	_card.position = top_left.clamp(edge, (screen_size - _card.size - edge).max(edge)).round()
 	_fade(1.0, delta)
-
-
-## How far up `card` has to move so Foxy, standing behind the gimmick, stays in view.
-func _lift_over_foxy(camera: Camera3D, card: Rect2) -> float:
-	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Player
-	if player == null:
-		return 0.0
-	var feet := camera.unproject_position(player.global_position)
-	var head := camera.unproject_position(player.global_position + Vector3.UP * FOXY_HEIGHT_METERS)
-	var half_width := (feet.y - head.y) * FOXY_HALF_WIDTH_METERS / FOXY_HEIGHT_METERS
-	var foxy := Rect2(head.x - half_width, head.y, half_width * 2.0, feet.y - head.y)
-	if not card.grow(GAP_PIXELS).intersects(foxy):
-		return 0.0
-	return maxf(card.end.y + GAP_PIXELS - foxy.position.y, 0.0)
 
 
 func _fade(target: float, delta: float) -> void:

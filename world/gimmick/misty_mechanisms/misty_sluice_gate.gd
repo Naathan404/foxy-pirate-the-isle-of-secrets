@@ -49,6 +49,9 @@ func _refresh_cue() -> void:
 	if _flowing:
 		_cue.say("")
 		_cue.dial(_flow_left / flow_seconds, WATER_COLOR)
+	elif plot_a.is_settled() and plot_b.is_settled():
+		if _cue.ring != GimmickCue.Ring.HIDDEN:
+			_cue.finish()
 	elif _plots_busy() or not (plot_a.flooded or plot_b.flooded):
 		if _cue.ring != GimmickCue.Ring.BLOCKED:
 			_cue.block(DRY_PROMPT)
@@ -91,7 +94,7 @@ func _flow(from: MistyFloodPlot, to: MistyFloodPlot) -> void:
 		get_node("/root/AudioManager").call("play_sfx_3d", flow_sound, global_position)
 	# The new plot fills first, then the old one drains: a moment with both wet.
 	to.set_flooded(true)
-	await get_tree().create_timer(flow_seconds).timeout
+	await get_tree().create_timer(flow_seconds, false).timeout
 	from.set_flooded(false)
 	if _visual != null:
 		_visual.texture = _closed_texture

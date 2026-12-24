@@ -36,7 +36,17 @@ func _ready() -> void:
 		mirror.turned.connect(_trace)
 	var manager := get_node_or_null("/root/GameManager")
 	_done = not done_flag.is_empty() and manager != null and manager.call("has_story_flag", done_flag)
+	if _done:
+		_restore_solved.call_deferred()
 	_trace.call_deferred()
+
+
+func _restore_solved() -> void:
+	for mirror: MistyMirror in mirrors:
+		mirror.restore_solved()
+	for pillar: MistySustainPillar in sustain_pillars:
+		if is_instance_valid(pillar):
+			pillar.confirm_activation(false)
 
 
 func is_statue_lit() -> bool:

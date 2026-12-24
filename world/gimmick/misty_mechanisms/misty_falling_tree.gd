@@ -84,7 +84,7 @@ func _fall(side: float) -> void:
 	if _standing != null:
 		var lean := create_tween()
 		lean.tween_property(_standing, "position:x", side * 0.3, warning_seconds)
-	await get_tree().create_timer(warning_seconds).timeout
+	await get_tree().create_timer(warning_seconds, false).timeout
 	lane.queue_free()
 	_crush(side)
 	_standing_shape.set_deferred("disabled", true)

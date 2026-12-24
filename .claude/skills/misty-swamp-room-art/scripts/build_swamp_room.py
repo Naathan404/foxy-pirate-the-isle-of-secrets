@@ -604,6 +604,11 @@ def scatter(room, count, accept, spacing, attempts=40000, existing=()):
 	return placed
 
 
+def hides_an_exit(layout, x, z):
+	"""A tall tree on the camera side of a door covers Foxy as she walks in."""
+	return any(abs(x - ex) < 4.0 and 0.0 < z - ez < 12.0 for ex, ez in layout["exits"])
+
+
 def near_exit(layout, x, z, radius):
 	return any((x - ex) ** 2 + (z - ez) ** 2 < radius ** 2 for ex, ez in layout["exits"])
 
@@ -769,6 +774,8 @@ def place_scenery(room):
 		if not backdrop_cfg["min_out"] <= outside <= backdrop_cfg["max_out"]:
 			return False
 		if z > backdrop_cfg.get("skip_south_z", 20.0) or near_exit(layout, x, z, 7.0):
+			return False
+		if hides_an_exit(layout, x, z):
 			return False
 		return True
 

@@ -103,6 +103,9 @@ func _finish(flash: bool = true) -> void:
 		for pillar: MistySustainPillar in sustain_pillars:
 			if is_instance_valid(pillar):
 				pillar.confirm_activation(false)
+		for pillar: MistyBurstPillar in burst_pillars:
+			if is_instance_valid(pillar):
+				pillar.restore_charge()
 	if is_instance_valid(exit_seal):
 		exit_seal.open()
 	if not completion_flag.is_empty():

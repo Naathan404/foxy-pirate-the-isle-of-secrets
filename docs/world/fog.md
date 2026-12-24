@@ -17,7 +17,7 @@ Tài liệu mô tả kiến trúc, đặc điểm hiển thị, business logic v
 
 ## Đèn Soi Sương
 
-Đòn của Foxy đổi trạng thái bật/tắt của đèn. Đòn quái dập đèn đang sáng. Khi đèn tắt, chỉ còn đốm cam đỏ và sương bắt đầu phủ lại vùng quanh đèn.
+Đòn của Foxy thắp đèn; đánh trúng đèn đang sáng thì đèn vẫn sáng, để cú chém quái không làm tắt đèn của chính mình. Đòn quái dập đèn đang sáng. Khi đèn tắt, chỉ còn đốm cam đỏ và sương bắt đầu phủ lại vùng quanh đèn.
 
 ## Gợn nước trong sương
 

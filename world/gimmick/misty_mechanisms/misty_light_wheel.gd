@@ -57,6 +57,7 @@ var _at := 0
 var _spun := 0.0
 var _step_left := 0.0
 var _ring: Sprite3D
+var _blow := GimmickBlow.new()
 
 @onready var _cue := $Cue as GimmickCue
 
@@ -77,6 +78,8 @@ func _ready() -> void:
 
 func receive_damage(damage: DamageContext) -> float:
 	if damage == null or damage.source_team != CombatTeams.PLAYER:
+		return 0.0
+	if not _blow.is_new(damage):
 		return 0.0
 	if phase == Phase.IDLE:
 		_spin()

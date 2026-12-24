@@ -51,6 +51,9 @@ func _ready() -> void:
 	if not is_open() and _session.map_progress.has_visited(room.down_destination_scene):
 		# A run from before the lantern existed has already been past this point.
 		_session.set_story_flag(open_flag)
+	if _is_whole():
+		# The game closed while the star was lighting: never leave the road shut for good.
+		_session.set_story_flag(open_flag)
 	super()
 	view.show_set_points(_session)
 	if is_open():
@@ -197,4 +200,4 @@ func _play(sound: AudioStream) -> void:
 
 
 func _wait(seconds: float) -> Signal:
-	return get_tree().create_timer(seconds).timeout
+	return get_tree().create_timer(seconds, false).timeout

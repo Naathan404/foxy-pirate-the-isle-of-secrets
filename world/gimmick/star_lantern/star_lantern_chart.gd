@@ -75,7 +75,7 @@ func _read(player: Player) -> void:
 	var shot := global_position.lerp(player.global_position, FOXY_BIAS)
 	shot.y = player.global_position.y
 	_stage.frame_camera(shot, FOV_SCALE, PAN_SECONDS)
-	await get_tree().create_timer(PAN_SECONDS).timeout
+	await get_tree().create_timer(PAN_SECONDS, false).timeout
 	if _stage.play_dialogue(TIMELINE):
 		await _stage.dialogue_finished
 	_stage.finish(RELEASE_SECONDS)

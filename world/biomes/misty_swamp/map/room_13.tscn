@@ -59,6 +59,7 @@
 [ext_resource type="PackedScene" path="res://gameplay/enemies/mushroom/mushroom.tscn" id="room_enemy_mushroom"]
 [ext_resource type="PackedScene" path="res://gameplay/enemies/mushroom/elite_mushroom.tscn" id="room_enemy_elite_mushroom"]
 [ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_living_fog.gd" id="living_fog"]
+[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
 [node name="room_13" instance=ExtResource("1_base")]
 editor_description = "13 — Dốc Rễ Quanh Co | Gimmick"
 open_exits = 9
@@ -713,6 +714,13 @@ random_seed = 23757
 [node name="Fireflies04" parent="Fireflies" instance=ExtResource("fireflies")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12, 0.294, -10)
 random_seed = 31676
+
+[node name="Announcement" type="Node" parent="."]
+script = ExtResource("announcement")
+title = "MISTY_13_TITLE"
+subtitle = "MISTY_13_GOAL"
+accent = Color(0.62, 0.92, 0.62, 1)
+quiet_flag = &"misty_room_13_reward_earned"
 
 [node name="MistyRoomLook" type="Node" parent="."]
 editor_description = "Generated look of this environment type: environment, sun, swamp water, grade, leaves."

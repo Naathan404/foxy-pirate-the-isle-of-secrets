@@ -36,6 +36,7 @@ var _rest_left := 0.0
 var _visual: Sprite3D
 var _rung := false
 var _fades := 0
+var _pillars: Array[MistySustainPillar] = []
 
 @onready var _cue := $Cue as GimmickCue
 
@@ -45,7 +46,7 @@ func _ready() -> void:
 	_build()
 	if not holds_pillars:
 		_cue.set_idle_prompt(STUN_PROMPT)
-	if holds_pillars and hint_after_fades > 0:
+	if holds_pillars:
 		_watch_pillars.call_deferred()
 
 
@@ -87,7 +88,24 @@ func _watch_pillars() -> void:
 	for node: Node in get_tree().current_scene.find_children("*", "MistySustainPillar", true, false):
 		var pillar := node as MistySustainPillar
 		if pillar != null and _in_range(pillar):
-			pillar.lit_changed.connect(_on_pillar_lit_changed)
+			_pillars.append(pillar)
+			pillar.settled.connect(_invite)
+			if hint_after_fades > 0:
+				pillar.lit_changed.connect(_on_pillar_lit_changed)
+	_invite()
+
+
+## Asks for a blow only while one would help: not mid-toll, nor once every pillar stays lit.
+func _invite() -> void:
+	if is_resting():
+		return
+	var is_needed := not holds_pillars or _pillars.any(
+		func(pillar: MistySustainPillar) -> bool: return not pillar.is_settled()
+	)
+	if is_needed:
+		_cue.reset()
+	else:
+		_cue.finish()
 
 
 func _on_pillar_lit_changed(lit: bool) -> void:
@@ -113,7 +131,7 @@ func _show_echo() -> void:
 	elif _rest_left > 0.0:
 		_cue.recover(1.0 - _rest_left / rest_seconds)
 	else:
-		_cue.reset()
+		_invite()
 
 
 func _in_range(node: Node3D) -> bool:

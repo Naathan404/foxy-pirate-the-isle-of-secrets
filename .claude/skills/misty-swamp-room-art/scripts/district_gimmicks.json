@@ -1135,7 +1135,8 @@
             -7
           ],
           "set": {
-            "step": 2
+            "step": 2,
+            "solved_step": 3
           }
         },
         {
@@ -1146,7 +1147,8 @@
             -7
           ],
           "set": {
-            "step": 0
+            "step": 0,
+            "solved_step": 3
           }
         },
         {
@@ -1157,7 +1159,8 @@
             3.5
           ],
           "set": {
-            "step": 4
+            "step": 4,
+            "solved_step": 1
           }
         },
         {

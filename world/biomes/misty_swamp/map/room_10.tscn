@@ -61,6 +61,7 @@
 [ext_resource type="PackedScene" path="res://gameplay/enemies/firefly/firefly.tscn" id="firefly_enemy"]
 
 [ext_resource type="PackedScene" path="res://gameplay/enemies/mushroom/mushroom.tscn" id="mushroom_enemy"]
+[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
 
 [node name="room_10" instance=ExtResource("1_base")]
 editor_description = "10 — Kho Báu Đầm Sâu | Secret"
@@ -421,6 +422,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10, 0.252, -11)
 random_seed = 31676
 glow_color = Color(0.7, 1.7, 1.9, 1)
 firefly_count = 14
+
+[node name="Announcement" type="Node" parent="."]
+script = ExtResource("announcement")
+title = "MISTY_10_TITLE"
+subtitle = "MISTY_10_GOAL"
+accent = Color(0.55, 0.95, 0.85, 1)
+quiet_flag = &"misty_room_10_reward_earned"
 
 [node name="MistyRoomLook" type="Node" parent="."]
 editor_description = "Generated look of this environment type: environment, sun, swamp water, grade, leaves."
