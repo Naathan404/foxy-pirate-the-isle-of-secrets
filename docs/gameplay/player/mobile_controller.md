@@ -3,14 +3,14 @@
 Android và iOS chạy game ở chế độ ngang và tự hiện bộ điều khiển trong gameplay.
 Overlay dùng viền đồng, nền tối, biểu tượng và font viết tay của HUD. Bộ điều khiển
 căn theo vùng an toàn Godot trả về, cộng thêm lề 24 pixel theo hệ tọa độ viewport.
+Nút uống thuốc phủ trực tiếp lên ô thuốc trong HUD.
 
 ## Thao tác trong game
 
 | Điều khiển | Cách dùng |
 | --- | --- |
 | Cần trái | Kéo để di chuyển theo góc camera. Có thể giữ cần trong khi chạm nút khác. |
-| Cần phải | Kéo để ngắm cho đòn đánh và Bùa. Hướng ngắm được giữ đến khi đổi hướng di chuyển hoặc ngắm lại. |
-| Đánh / Kỹ năng | Chạm để ra đòn. Với đòn cần giữ, kéo ngón tay từ nút để đổi hướng ngắm rồi thả để ra đòn. |
+| Đánh / Kỹ năng | Chạm ô vũ khí để ra đòn theo hướng Foxy đang di chuyển hoặc đang nhìn. Chạm ô Chaos nhỏ khi đầy Điểm Hỗn Mang. |
 | Lướt | Chạm trong khi di chuyển, hoặc lướt theo hướng Foxy đang nhìn. |
 | Bùa | Ô hiện khi đã trang bị Bùa chủ động. Giữ và kéo với Bùa cần ngắm, rồi thả để dùng. |
 | Thuốc / Chọn thuốc | Chạm **Thuốc** để uống. Chạm **Chọn thuốc** để mở vòng chọn, rồi chạm vào bình cần trang bị. |
@@ -26,6 +26,7 @@ Player, vũ khí, Bùa và menu tiếp tục xử lý các action đó theo lu�
 Khi mở menu, đổi scene, ẩn HUD hoặc mất focus, overlay nhả các action đang giữ.
 Các menu dùng thao tác chạm giả lập chuột của Godot. Vòng chọn thuốc xử lý chạm trực tiếp.
 Controller nằm trên layer UI cao hơn Dialogic để nút **Tiếp tục** vẫn chạm được.
+Khi thoại Pico đang mở trên mobile, nút Tiếp tục hiện ở ô thoại thay cho gợi ý phím.
 Nút này phát cả `ui_accept` và `dialogic_default_action`, nên dùng được cho tutorial
 Pico và hội thoại Dialogic. Khi hội thoại đang chạy, các nút gameplay khác ẩn để
 không gửi nhầm thao tác vào Foxy.

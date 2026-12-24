@@ -4,11 +4,11 @@
 messages = {
 [&"", &"PICO_TUTORIAL_013_TOUCH"]: [&"Chạm [action=swap_potion], rồi chạm vào bình Thuốc hồi máu."],
 [&"", &"PICO_TUTORIAL_017_TOUCH"]: [&"Mở [action=inventory], vào Vũ khí, chọn Dao găm rồi chạm Trang bị. Chạm Quay lại để đóng túi."],
-[&"", &"PICO_TUTORIAL_019_TOUCH"]: [&"Lại gần, đẩy cần phải về phía bù nhìn rồi chạm [action=normal_attack]. Đánh trúng ba lần."],
+[&"", &"PICO_TUTORIAL_019_TOUCH"]: [&"Lại gần, quay mặt về phía bù nhìn rồi chạm [action=normal_attack]. Đánh trúng ba lần."],
 [&"", &"PICO_TUTORIAL_023_TOUCH"]: [&"Đi về phía bắc dọc cầu tàu để gặp Pico.\nDùng [action=up][action=left][action=down][action=right] để đi. Chạm [action=dash] để lướt, chạm [action=normal_attack] để đánh.\nMở [action=swap_potion] để chọn bình, rồi chạm [action=potion] để uống."],
 [&"", &"PICO_TUTORIAL_026_TOUCH"]: [&"Chạm [action=swap_potion] rồi chọn bình đỏ. Thế là xong."],
 [&"", &"PICO_TUTORIAL_028_TOUCH"]: [&"Mở [action=inventory], vào Vũ khí rồi trang bị Dao găm. Xong thì chạm Quay lại."],
-[&"", &"PICO_TUTORIAL_041_TOUCH"]: [&"Lại gần rồi đẩy cần phải về phía bù nhìn. Ngươi ngắm đâu thì vung dao về đó."],
+[&"", &"PICO_TUTORIAL_041_TOUCH"]: [&"Lại gần rồi quay mặt về phía bù nhìn. Foxy nhìn hướng nào thì vung dao hướng đó."],
 [&"", &"PICO_TUTORIAL_053_TOUCH"]: [&"Chạm [action=swap_potion] rồi chọn cái bình ta vừa đưa."],
 [&"", &"PICO_TUTORIAL_056_TOUCH"]: [&"Chạm [action=swap_potion] để chọn bình, rồi chạm [action=potion] để uống. Nhớ hai nút đó nhé."],
 [&"", &"PICO_TUTORIAL_058_TOUCH"]: [&"Dùng thử nào. Mở [action=inventory], vào Vũ khí, chọn Dao găm rồi chạm Trang bị. Xong thì chạm Quay lại."],

@@ -13,6 +13,7 @@ messages = {
 [&"", &"EMOTE_BUTLER"]: [&"Fancy Butler"],
 [&"", &"EMOTE_CHEER"]: [&"Victory Cheer"],
 [&"", &"OPENING_CUTSCENE_HINT"]: [&"Click / Space: next     Esc: skip"],
+[&"", &"OPENING_CUTSCENE_HINT_MOBILE"]: [&"Tap to continue     Tap Skip to leave"],
 [&"", &"%d Gold"]: [&"%d Gold"],
 [&"", &"CAMPFIRE_HINT_CONFIRM"]: [&"confirm"],
 [&"", &"CAMPFIRE_HINT_LEAVE"]: [&"leave"],
@@ -3436,5 +3437,6 @@ messages = {
 [&"", &"MOBILE_MOVE_STICK"]: [&"Left stick"],
 [&"", &"MOBILE_POTION_WHEEL_HINT"]: [&"Tap a potion to equip it. Tap outside to close."],
 [&"", &"MOBILE_MAP"]: [&"Map"],
-[&"", &"MOBILE_PAUSE"]: [&"Pause"]
+[&"", &"MOBILE_PAUSE"]: [&"Pause"],
+[&"", &"MOBILE_SKIP"]: [&"Skip"]
 }

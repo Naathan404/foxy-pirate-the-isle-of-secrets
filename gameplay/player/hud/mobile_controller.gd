@@ -7,14 +7,16 @@ const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const MOBILE_JOYSTICK := preload("res://gameplay/player/hud/mobile_joystick.gd")
 const ATTACK_ICON := preload("res://assets/ui/HUD_Fox/Journey/attack_icon.svg")
 const BAG_ICON := preload("res://assets/ui/HUD_Fox/Weapons/Backpack_Icon.png")
-const POTION_ICON := preload("res://assets/ui/HUD_Fox/Inventory/Consumable_Icon_Inven.png")
+const DASH_ICON := preload("res://assets/ui/mobile/dash.svg")
+const POTION_SWAP_ICON := preload("res://assets/ui/mobile/potion_swap.svg")
+const CHAOS_ICON := preload("res://assets/ui/player_hud/weapon_skills/ChaosPoint.png")
 
 const MOVE_ACTIONS: Array[StringName] = [&"left", &"right", &"up", &"down"]
 const CHARM_SOCKETS := CharmConstants.SOCKET_UNLOCK_ORDER
 const MOVE := &"move"
-const AIM := &"aim"
-const SKILL := &"skill"
 const ATTACK := &"attack"
+const CHAOS := &"chaos"
+const DASH := &"dash"
 const SWAP := &"swap_potion"
 const NEXT := &"ui_accept"
 const DIALOGUE_NEXT := &"dialogic_default_action"
@@ -22,8 +24,11 @@ const PREVIEW_FINGER := -2
 const ACTION_DEVICE := 32
 const EDGE_MARGIN_PIXELS := 24.0
 const STICK_SIZE_PIXELS := 148.0
-const AIM_REACH_PIXELS := 240.0
-const MIN_AIM_DRAG_PIXELS := 14.0
+const ATTACK_BUTTON_SIZE_PIXELS := 108.0
+const CHAOS_BUTTON_SIZE_PIXELS := 58.0
+const DASH_BUTTON_SIZE_PIXELS := 76.0
+const POTION_SWAP_BUTTON_SIZE_PIXELS := 50.0
+const POTION_SWAP_GAP_PIXELS := 8.0
 const FONT_SIZE := 21
 const PAPER := Color("#ffe9c0")
 
@@ -33,10 +38,8 @@ var _player: Player
 var _manager: Node
 var _panel: Control
 var _move: Control
-var _aim: Control
 var _buttons: Dictionary[StringName, Button] = {}
 var _button_actions: Dictionary[StringName, StringName] = {}
-var _aim_buttons: Array[StringName] = [ATTACK, SKILL]
 var _touch_controls: Dictionary[int, StringName] = {}
 var _touch_origins: Dictionary[int, Vector2] = {}
 var _move_strengths: Dictionary[StringName, float] = {}
@@ -70,18 +73,19 @@ func _process(_delta: float) -> void:
 
 func _input(event: InputEvent) -> void:
 	var dialogue_active := _dialogue_active()
-	if not (_gameplay_visible or dialogue_active):
+	var cutscene_active := _cutscene_active()
+	if not (_gameplay_visible or dialogue_active or cutscene_active):
 		return
-	if not dialogue_active and not _can_control():
+	if not dialogue_active and not cutscene_active and not _can_control():
 		return
 	if event is InputEventScreenTouch:
 		_handle_finger(event.index, event.position, event.pressed, event.canceled)
-	elif event is InputEventScreenDrag:
-		_drag_finger(event.index, event.position)
 	elif _preview and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		_handle_finger(PREVIEW_FINGER, event.position, event.pressed, event.canceled)
 	elif _preview and event is InputEventMouseMotion:
 		_drag_finger(PREVIEW_FINGER, event.position)
+	elif event is InputEventScreenDrag:
+		_drag_finger(event.index, event.position)
 
 
 func _notification(what: int) -> void:
@@ -117,29 +121,48 @@ func _build_controls() -> void:
 	add_child(_panel)
 	_move = _add_stick(Vector2(0, 1), Vector2(0, -STICK_SIZE_PIXELS))
 	_move.name = "MoveJoystick"
-	_aim = _add_stick(Vector2(1, 1), Vector2(-336, -STICK_SIZE_PIXELS))
-	_aim.name = "AimJoystick"
 
 	var lower_right := Vector2(1, 1)
-	_add_button(ATTACK, "MOBILE_ATTACK", lower_right, Rect2(-88, -88, 88, 88), ATTACK_ICON)
-	_add_button(SKILL, "MOBILE_SECONDARY_ATTACK", lower_right, Rect2(-174, -84, 76, 76))
-	_add_button(&"dash", "MOBILE_DASH", lower_right, Rect2(-174, -160, 76, 66))
-	_add_button(&"interact", "MOBILE_INTERACT", lower_right, Rect2(-94, -160, 94, 62))
+	_add_button(
+		ATTACK,
+		"MOBILE_ATTACK",
+		lower_right,
+		Rect2(-108, -218, ATTACK_BUTTON_SIZE_PIXELS, ATTACK_BUTTON_SIZE_PIXELS),
+		ATTACK_ICON,
+		true
+	)
+	_add_button(
+		CHAOS,
+		"MOBILE_SECONDARY_ATTACK",
+		lower_right,
+		Rect2(-174, -208, CHAOS_BUTTON_SIZE_PIXELS, CHAOS_BUTTON_SIZE_PIXELS),
+		CHAOS_ICON,
+		true
+	)
+	_add_button(
+		DASH,
+		"MOBILE_DASH",
+		lower_right,
+		Rect2(-108, -96, DASH_BUTTON_SIZE_PIXELS, DASH_BUTTON_SIZE_PIXELS),
+		DASH_ICON,
+		true
+	)
+	_add_button(&"interact", "MOBILE_INTERACT", lower_right, Rect2(-208, -98, 90, 62))
 	_add_button(NEXT, "MOBILE_CONTINUE", lower_right, Rect2(-120, -82, 120, 64))
 	_buttons[NEXT].hide()
-	_add_button(&"potion", "MOBILE_POTION", Vector2(0, 1), Rect2(160, -72, 104, 72), POTION_ICON)
-	_add_button(SWAP, "MOBILE_SWAP_POTION", Vector2(0, 1), Rect2(160, -146, 104, 64))
+	_add_button(&"potion", "MOBILE_POTION", Vector2.ZERO, Rect2(0, 0, 1, 1), null, true)
+	_add_button(SWAP, "MOBILE_SWAP_POTION", Vector2.ZERO, Rect2(0, 0, 1, 1), POTION_SWAP_ICON, true)
 
 	for index in CHARM_SOCKETS.size():
 		var control_id := StringName("charm_%d" % index)
 		var rect := Rect2(-248 + 84 * index, -234, 80, 64)
 		_add_button(control_id, "MOBILE_CHARM_SLOT", lower_right, rect, UI_ICONS.CHARM)
-		_aim_buttons.append(control_id)
 
 	var top_center := Vector2(0.5, 0)
 	_add_button(&"inventory", "Inventory", top_center, Rect2(-174, 0, 124, 54), BAG_ICON)
 	_add_button(&"open_world_map", "MOBILE_MAP", top_center, Rect2(-42, 0, 84, 54))
 	_add_button(&"ui_cancel", "MOBILE_PAUSE", top_center, Rect2(50, 0, 100, 54))
+	_buttons[&"potion"].modulate.a = 0.02
 
 
 func _add_stick(anchor: Vector2, offset: Vector2) -> Control:
@@ -149,11 +172,16 @@ func _add_stick(anchor: Vector2, offset: Vector2) -> Control:
 
 
 func _add_button(
-	id: StringName, key: String, anchor: Vector2, rect: Rect2, icon: Texture2D = null
+	id: StringName,
+	key: String,
+	anchor: Vector2,
+	rect: Rect2,
+	icon: Texture2D = null,
+	icon_only: bool = false
 ) -> void:
 	var button := Button.new()
 	button.name = id
-	button.text = TEXT.text(key)
+	button.text = "" if icon_only else TEXT.text(key)
 	button.set_meta(&"text_key", key)
 	button.icon = icon
 	button.expand_icon = true
@@ -161,7 +189,9 @@ func _add_button(
 	button.focus_mode = Control.FOCUS_NONE
 	button.add_theme_font_override(&"font", UI_FONTS.HANDWRITING)
 	button.add_theme_font_size_override(&"font_size", FONT_SIZE)
-	button.add_theme_constant_override(&"icon_max_width", 24)
+	button.add_theme_constant_override(
+		&"icon_max_width", int(rect.size.y - 16.0) if icon_only else 24
+	)
 	button.add_theme_color_override(&"font_color", PAPER)
 	button.add_theme_color_override(&"font_pressed_color", Color.WHITE)
 	button.add_theme_stylebox_override(
@@ -226,6 +256,7 @@ func _can_control() -> bool:
 func _sync_controls() -> void:
 	var available := _can_control()
 	var dialogue_active := _dialogue_active()
+	var cutscene_active := _cutscene_active()
 	var hud_visible := not get_tree().has_group(&"player_hud_hidden")
 	var show_controls := hud_visible and (available or dialogue_active or _is_mobile())
 	if show_controls != _gameplay_visible:
@@ -240,6 +271,15 @@ func _sync_controls() -> void:
 		)
 	if not show_controls:
 		return
+	if cutscene_active and not available:
+		_hide_gameplay_buttons()
+		_button_actions[NEXT] = NEXT
+		_button_actions[&"ui_cancel"] = &"ui_cancel"
+		_buttons[NEXT].visible = true
+		_buttons[&"ui_cancel"].text = TEXT.text("MOBILE_SKIP")
+		_buttons[&"ui_cancel"].set_meta(&"text_key", "MOBILE_SKIP")
+		_buttons[&"ui_cancel"].visible = true
+		return
 	if dialogue_active and not available:
 		_hide_gameplay_buttons()
 		_button_actions[NEXT] = NEXT
@@ -252,10 +292,10 @@ func _sync_controls() -> void:
 		return
 
 	_move.visible = _player.is_action_allowed(MOVE)
-	_aim.visible = _player.is_action_allowed(_player.attack_action)
 	_set_button(ATTACK, _player.attack_action)
-	_set_button(SKILL, _player.secondary_attack_action)
-	_set_button(&"dash", _player.dash_action)
+	_set_button(DASH, _player.dash_action)
+	_sync_attack_button()
+	_sync_chaos_button()
 	_set_button(
 		&"interact", &"interact", not _player.tutorial_active and not _player.dialogue_restricted
 	)
@@ -266,6 +306,7 @@ func _sync_controls() -> void:
 	_set_button(&"ui_cancel", &"ui_cancel", not _player.dialogue_restricted)
 	_button_actions[NEXT] = NEXT
 	_buttons[NEXT].visible = _player.dialogue_restricted
+	_align_potion_controls()
 	for index in CHARM_SOCKETS.size():
 		_sync_charm_button(index)
 
@@ -280,7 +321,6 @@ func _hide_gameplay_buttons() -> void:
 	for id: StringName in _buttons:
 		_buttons[id].visible = false
 	_move.hide()
-	_aim.hide()
 
 
 func _dialogue_active() -> bool:
@@ -291,6 +331,57 @@ func _dialogue_active() -> bool:
 		if bool(node.get("talking")):
 			return true
 	return false
+
+
+func _cutscene_active() -> bool:
+	return not get_tree().get_nodes_in_group(&"mobile_cutscene_ui").is_empty()
+
+
+func _sync_attack_button() -> void:
+	var weapon := _player.weapon_controller.equipped
+	_buttons[ATTACK].icon = (
+		weapon.definition.icon
+		if weapon != null and weapon.definition != null and weapon.definition.icon != null
+		else ATTACK_ICON
+	)
+
+
+func _sync_chaos_button() -> void:
+	var weapon := _player.weapon_controller.equipped
+	var attack := weapon.get_attack(&"secondary") if weapon != null else null
+	var ready := (
+		_player.chaos != null
+		and _player.chaos.is_full()
+		and attack != null
+		and _player.is_action_allowed(_player.secondary_attack_action)
+	)
+	_buttons[CHAOS].visible = ready
+	_buttons[CHAOS].icon = attack.skill_icon if ready and attack.skill_icon != null else CHAOS_ICON
+	_button_actions[CHAOS] = _player.secondary_attack_action
+
+
+func _align_potion_controls() -> void:
+	var socket := _player.get_node_or_null("PlayerHUD/EquipmentControl/Potion_socket") as Control
+	if not is_instance_valid(socket):
+		return
+	var rect := socket.get_global_rect()
+	_set_top_left_rect(_buttons[&"potion"], rect)
+	_set_top_left_rect(
+		_buttons[SWAP],
+		Rect2(
+			(
+				rect.position
+				+ Vector2(-(POTION_SWAP_BUTTON_SIZE_PIXELS + POTION_SWAP_GAP_PIXELS), 14.0)
+			),
+			Vector2.ONE * POTION_SWAP_BUTTON_SIZE_PIXELS
+		)
+	)
+
+
+func _set_top_left_rect(control: Control, rect: Rect2) -> void:
+	control.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	control.position = rect.position - _panel.position
+	control.size = rect.size
 
 
 func _sync_charm_button(index: int) -> void:
@@ -335,7 +426,7 @@ func _handle_finger(index: int, position: Vector2, pressed: bool, canceled: bool
 	_touch_controls[index] = control_id
 	_touch_origins[index] = position
 	match control_id:
-		MOVE, AIM:
+		MOVE:
 			_drag_finger(index, position)
 		SWAP:
 			_buttons[SWAP].set_pressed_no_signal(true)
@@ -354,18 +445,6 @@ func _drag_finger(index: int, position: Vector2) -> void:
 		MOVE:
 			_move.call("update_from", point)
 			_set_movement(_move.get("direction"))
-			if AIM not in _touch_controls.values():
-				_player.mobile_aim_offset_pixels = Vector2.ZERO
-		AIM:
-			_aim.call("update_from", point)
-			var aim_direction: Vector2 = _aim.get("direction")
-			if not aim_direction.is_zero_approx():
-				_player.mobile_aim_offset_pixels = aim_direction * AIM_REACH_PIXELS
-		_:
-			if id in _aim_buttons:
-				var offset := position - _touch_origins[index]
-				if offset.length() >= MIN_AIM_DRAG_PIXELS:
-					_player.mobile_aim_offset_pixels = offset.limit_length(AIM_REACH_PIXELS)
 
 
 func _release_finger(index: int, canceled: bool) -> void:
@@ -376,8 +455,6 @@ func _release_finger(index: int, canceled: bool) -> void:
 		MOVE:
 			_move.set("direction", Vector2.ZERO)
 			_set_movement(Vector2.ZERO)
-		AIM:
-			_aim.set("direction", Vector2.ZERO)
 		SWAP:
 			_buttons[SWAP].set_pressed_no_signal(false)
 			if not canceled and is_instance_valid(_player.potion_selector):
@@ -395,8 +472,6 @@ func _control_at(position: Vector2) -> StringName:
 			return id
 	if _move.visible and _move.get_global_rect().has_point(position):
 		return MOVE
-	if _aim.visible and _aim.get_global_rect().has_point(position):
-		return AIM
 	return &""
 
 
