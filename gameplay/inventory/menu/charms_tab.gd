@@ -83,6 +83,7 @@ var _pinned_ids: Array[StringName] = []
 @onready var _effect_text: Label = %EffectText
 @onready var _action_hint: Label = %ActionHint
 @onready var _action_button: Button = %ActionButton
+@onready var _hint_bottom: float = _action_hint.offset_bottom
 @onready var _socket_buttons: Dictionary[int, InventoryCharmSocketButton] = {
 	CharmConstants.SocketId.Q: %SocketQ,
 	CharmConstants.SocketId.SPACE: %SocketSpace,
@@ -406,6 +407,7 @@ func _select_index(index: int) -> void:
 		refresh()
 		if changed:
 			InventoryMenuFx.pop(_big_icon, InventoryMenuFx.ICON_POP_FROM_SCALE)
+	_scroll_to_selected()
 
 
 func _select_socket(socket_id: int) -> void:
@@ -423,6 +425,17 @@ func _select_socket(socket_id: int) -> void:
 		charms.registry.mark_seen(_selected_id)
 	refresh()
 	_refresh_sockets(true)
+	_scroll_to_selected()
+
+
+## Waits a frame: after a filter change the list does not know its new height until then.
+func _scroll_to_selected() -> void:
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	var slot := get_charm_slot(_selected_id)
+	if slot != null and is_visible_in_tree():
+		_grid_scroll.ensure_control_visible(slot)
 
 
 func _refresh_details() -> void:
@@ -505,11 +518,15 @@ func _fit_charm_name() -> void:
 
 
 func _refresh_action(owned: bool, equipped_socket: int) -> void:
+	var safe := charms.can_change_loadout()
 	_set_action_text(_action_label(equipped_socket))
-	_action_button.disabled = not owned or not charms.can_change_loadout()
+	_action_button.disabled = not owned or not safe
+	_action_button.visible = safe
+	# With no button, the reason takes the middle of the space the two shared.
+	_action_hint.offset_bottom = _hint_bottom if safe else _action_button.offset_bottom
 	if not owned:
 		_action_hint.text = TEXT.text("GAME_TEXT_0934")
-	elif not charms.can_change_loadout():
+	elif not safe:
 		_action_hint.text = TEXT.text("GAME_TEXT_0556")
 	else:
 		_action_hint.text = _change_hint(equipped_socket)
@@ -617,6 +634,7 @@ func _show_drop_targets(dragging: bool) -> void:
 
 func _equip_by_socket(charm_id: StringName, socket_id: int) -> void:
 	_select_charm(charm_id)
+	_scroll_to_selected()
 	var definition := _selected_definition()
 	if charms.get_equipped_charm(socket_id) == charm_id:
 		refresh()
