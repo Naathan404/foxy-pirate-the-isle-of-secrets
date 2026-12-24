@@ -61,6 +61,7 @@
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_blood_vent.tscn" id="district_blood_vent"]
 
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_blood_rock.tscn" id="district_blood_rock"]
+[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
 
 [node name="room_18" instance=ExtResource("1_base")]
 editor_description = "18 — Mê Lộ Rễ Cây | Quiz"
@@ -79,17 +80,17 @@ water_cell_runs = PackedInt32Array(-70, 5, 11, -69, 4, 14, -69, 17, 21, -68, 3, 
 
 [node name="SustainPillar1" parent="." instance=ExtResource("sustain_pillar")]
 position = Vector3(-7, 0.2941122, -7)
-light_seconds = 3.5
+light_seconds = 5.0
 show_status = true
 
 [node name="SustainPillar2" parent="." instance=ExtResource("sustain_pillar")]
 position = Vector3(7, 0.2941122, -8)
-light_seconds = 3.5
+light_seconds = 5.0
 show_status = true
 
 [node name="SustainPillar3" parent="." instance=ExtResource("sustain_pillar")]
 position = Vector3(7, 0.2941122, 7)
-light_seconds = 3.5
+light_seconds = 5.0
 show_status = true
 
 [node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("sustain_pillars")]
@@ -401,6 +402,14 @@ glow_color = Color(1.9, 0.7, 0.5, 1)
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10, 0.294, 13)
 random_seed = 23757
 glow_color = Color(1.9, 0.7, 0.5, 1)
+
+[node name="Announcement" type="Node" parent="."]
+editor_description = "Puzzle goal card shown on arrival until solved (EN key; VI in gameplay_vi.tres)."
+script = ExtResource("announcement")
+title = "BLOOD VENTS"
+subtitle = "Plug the blood vents, then light the pillars"
+accent = Color(0.62, 0.92, 0.62, 1)
+quiet_flag = &"misty_room_18_reward_earned"
 
 [node name="MistyRoomLook" type="Node" parent="."]
 editor_description = "Generated look of this environment type: environment, sun, swamp water, grade, leaves."

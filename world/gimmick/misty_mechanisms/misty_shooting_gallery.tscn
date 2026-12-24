@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_shooting_gallery.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_paper_lantern_lit.png" id="2_stall"]
+[ext_resource type="Script" path="res://gameplay/npcs/base/npc_interaction_area.gd" id="3_interaction"]
+
+[sub_resource type="CylinderShape3D" id="InteractionShape"]
+height = 2.0
+radius = 1.8
+
+[node name="MistyShootingGallery" type="Node3D"]
+editor_description = "Lantern game (Misty room 36): interact at the stall for a timed round; paper lanterns pop up at spots, hit goal of them in time for a chest (once)."
+script = ExtResource("1_script")
+
+[node name="Stall" type="Sprite3D" parent="."]
+offset = Vector2(0, 112)
+pixel_size = 0.010701
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture = ExtResource("2_stall")
+
+[node name="InteractionArea" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("3_interaction")
+prompt_height = 2.6
+prompt_text = "Play the lantern game"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("InteractionShape")

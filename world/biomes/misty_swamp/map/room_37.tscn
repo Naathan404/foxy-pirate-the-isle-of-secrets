@@ -62,6 +62,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_faded_luggage.tscn" id="city_faded_luggage"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_faded_lamp_post.tscn" id="city_faded_lamp_post"]
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_ghost_order.tscn" id="district_ghost_order"]
+[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
 
 [node name="room_37" instance=ExtResource("1_base")]
 editor_description = "37 — Ngã Ba Cổ Thụ | Trung gian"
@@ -408,6 +409,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -13, 0.294, 9)
 random_seed = 23757
 glow_color = Color(1.25, 1.25, 1.25, 1)
 
+[node name="Announcement" type="Node" parent="."]
+editor_description = "Puzzle goal card shown on arrival until solved (EN key; VI in gameplay_vi.tres)."
+script = ExtResource("announcement")
+title = "OLD TREE FORK"
+subtitle = "Charge the pillar where the mist figure stands"
+accent = Color(0.62, 0.92, 0.62, 1)
+quiet_flag = &"misty_room_37_sync_done"
+
 [node name="MistyRoomLook" type="Node" parent="."]
 editor_description = "Generated look of this environment type: environment, sun, swamp water, grade, leaves."
 script = ExtResource("look_script")
@@ -428,7 +437,7 @@ water_caustic_color = Color(0.55, 0.56, 0.58, 1.0)
 water_foam_color = Color(0.4, 0.41, 0.42, 1.0)
 caustic_strength = 0.06
 grade_exposure = 1
-grade_saturation = 0.42
+grade_saturation = 0.7
 grade_tint = Color(0.97, 0.98, 1, 1.0)
 grade_vignette = 0.42
 leaf_color = Color(0.45, 0.45, 0.45, 0.6)

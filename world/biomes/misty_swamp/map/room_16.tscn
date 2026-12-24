@@ -59,6 +59,7 @@
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_bird_statue.tscn" id="district_bird_statue"]
 
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_bird_chorus.tscn" id="district_bird_chorus"]
+[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
 
 [node name="room_16" instance=ExtResource("1_base")]
 editor_description = "16 — Lối Bùn Đổi Nhịp | Quiz"
@@ -1691,6 +1692,14 @@ glow_color = Color(1.6, 1.8, 0.8, 1)
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 0.294, 19)
 random_seed = 23757
 glow_color = Color(1.6, 1.8, 0.8, 1)
+
+[node name="Announcement" type="Node" parent="."]
+editor_description = "Puzzle goal card shown on arrival until solved (EN key; VI in gameplay_vi.tres)."
+script = ExtResource("announcement")
+title = "DRY FOUNTAIN"
+subtitle = "Hit the stone birds in the order the fountain wets them"
+accent = Color(0.62, 0.92, 0.62, 1)
+quiet_flag = &"misty_room_16_fountain_flowing"
 
 [node name="MistyRoomLook" type="Node" parent="."]
 editor_description = "Generated look of this environment type: environment, sun, swamp water, grade, leaves."

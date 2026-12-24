@@ -79,6 +79,8 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_crates_b.tscn" id="city_crates_b"]
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_tent.tscn" id="city_tent"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/mushroom/elite_mushroom.tscn" id="added_elite_mushroom"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/venom_vine.tscn" id="added_venom_vine"]
 
 [node name="room_28" unique_id=1930677417 instance=ExtResource("1_base")]
 editor_description = "28 — Raid Bãi Đước Đổ | Raid"
@@ -146,10 +148,16 @@ position = Vector3(-9, 0.2941122, -11)
 [node name="Firefly2" parent="RoomEnemies" instance=ExtResource("firefly")]
 position = Vector3(9, 0.2941122, -10)
 
+[node name="EliteMushroom1" parent="RoomEnemies" instance=ExtResource("added_elite_mushroom")]
+position = Vector3(-12.5, 0.2941, -10.0)
+
+[node name="VenomVine1" parent="RoomEnemies" instance=ExtResource("added_venom_vine")]
+position = Vector3(-11.0, 0.2941, -14.0)
+
 [node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("enemies")]
 position = Vector3(0, 0.2941122, -2)
 script = ExtResource("room_reward")
-enemies = [NodePath("../RoomEnemies/Mushroom1"), NodePath("../RoomEnemies/Mushroom2"), NodePath("../RoomEnemies/Firefly1"), NodePath("../RoomEnemies/Firefly2")]
+enemies = [NodePath("../RoomEnemies/Mushroom1"), NodePath("../RoomEnemies/Mushroom2"), NodePath("../RoomEnemies/Firefly1"), NodePath("../RoomEnemies/Firefly2"), NodePath("../RoomEnemies/EliteMushroom1"), NodePath("../RoomEnemies/VenomVine1")]
 completion_flag = &"misty_room_28_reward_earned"
 
 [node name="Harvestables" type="Node3D" parent="."]

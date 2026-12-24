@@ -63,6 +63,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_root_wall.tscn" id="city_root_wall"]
 
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_spear_lane.tscn" id="district_spear_lane"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/elite_venom_vine.tscn" id="added_elite_venom_vine"]
 
 [node name="room_14" instance=ExtResource("1_base")]
 editor_description = "14 — Khúc Quanh Đước Đen | Gimmick"
@@ -116,6 +117,15 @@ position = Vector3(0, 0.2941, 2)
 
 [node name="Mushroom1" parent="RoomEnemies" instance=ExtResource("room_enemy_mushroom")]
 position = Vector3(3.5, 0.2941, -14)
+
+[node name="EliteVenomVine1" parent="RoomEnemies" instance=ExtResource("added_elite_venom_vine")]
+position = Vector3(-3.0, 0.2941, 0.5)
+
+[node name="Mushroom2" parent="RoomEnemies" instance=ExtResource("room_enemy_mushroom")]
+position = Vector3(-7.0, 0.2941, 0.5)
+
+[node name="Firefly2" parent="RoomEnemies" instance=ExtResource("room_enemy_firefly")]
+position = Vector3(-3.0, 0.2941, -3.5)
 
 [node name="DistrictGimmicks" type="Node3D" parent="."]
 editor_description = "Spear lanes (misty_new_gimmicks.md): step into a red lane and the spears fly down it, hitting Foxy and enemies alike (add_district_gimmicks.js)."

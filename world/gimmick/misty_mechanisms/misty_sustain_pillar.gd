@@ -10,8 +10,11 @@ const COMPLETION_COLOR := Color(0.80, 0.52, 1.0)
 
 var _remaining: float = 0.0
 var _activation_confirmed: bool = false
-## Blood from an open vent floods the base: hits do not light it (MistyBloodVent, room 18).
+## Blood from an open vent (MistyBloodVent, room 18) or flood water (MistyFloodPlot, room 15)
+## covers the base: hits do not light it.
 var _doused: bool = false
+## Status shown while doused: says what covers it and how to clear it. Translation key.
+var _doused_status: String = ""
 ## While above 0 a lit pillar does not burn down (MistyAnchorBell, room 41).
 var _hold_remaining: float = 0.0
 
@@ -50,8 +53,10 @@ func hold(seconds: float) -> void:
 
 ## A doused pillar ignores hits and goes dark; clearing it lets hits light it again. With
 ## `put_out` false a light already burning is left to burn down; only new hits are ignored.
-func set_doused(doused: bool, put_out: bool = true) -> void:
+## `status` (a translation key) tells the player what covers it and how to clear it.
+func set_doused(doused: bool, put_out: bool = true, status: String = "") -> void:
 	_doused = doused
+	_doused_status = status
 	if doused and put_out and _remaining > 0.0:
 		_remaining = 0.0
 		_set_art_active(false)
@@ -96,7 +101,7 @@ func receive_damage(damage: DamageContext) -> float:
 
 func _show_inactive_status() -> void:
 	if _doused:
-		_status.text = tr("Blood floods it · Roll a rock into the vent")
+		_status.text = tr(_doused_status)
 		return
 	_status.text = (
 		tr("Hit to light it")

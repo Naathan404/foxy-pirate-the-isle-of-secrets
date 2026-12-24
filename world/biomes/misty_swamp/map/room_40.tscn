@@ -69,6 +69,7 @@
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_cloaked_statue.tscn" id="district_cloaked_statue"]
 
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_mirror_beam.tscn" id="district_mirror_beam"]
+[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
 
 [node name="room_40" instance=ExtResource("1_base")]
 editor_description = "40 — Ngã Ba Vũng Tĩnh | Trung gian"
@@ -513,6 +514,14 @@ glow_color = Color(0.7, 1.7, 1.9, 1)
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12, 0.294, -10)
 random_seed = 23757
 glow_color = Color(0.7, 1.7, 1.9, 1)
+
+[node name="Announcement" type="Node" parent="."]
+editor_description = "Puzzle goal card shown on arrival until solved (EN key; VI in gameplay_vi.tres)."
+script = ExtResource("announcement")
+title = "FLOODED SANCTUM"
+subtitle = "Turn the mirrors to guide the light to the statue"
+accent = Color(0.62, 0.92, 0.62, 1)
+quiet_flag = &"misty_room_40_mirror_lit"
 
 [node name="MistyRoomLook" type="Node" parent="."]
 editor_description = "Generated look of this environment type: environment, sun, swamp water, grade, leaves."
