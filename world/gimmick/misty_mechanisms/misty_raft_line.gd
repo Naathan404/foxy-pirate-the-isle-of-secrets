@@ -28,6 +28,7 @@ var _blockers: Array[CollisionShape3D] = []
 
 
 func _ready() -> void:
+	floating = floating.duplicate()
 	var manager := get_node_or_null("/root/GameManager")
 	if not done_flag.is_empty() and manager != null and manager.call("has_story_flag", done_flag):
 		for index in floating.size():
@@ -48,6 +49,8 @@ func all_floating() -> bool:
 
 ## Flips raft `index` and its neighbours. Refused while Foxy stands on a raft that would sink.
 func turn(index: int) -> bool:
+	if index < 0 or index >= floating.size() or all_floating():
+		return false
 	var flipped: Array[int] = []
 	for raft in [index - 1, index, index + 1]:
 		if raft >= 0 and raft < floating.size():
@@ -72,9 +75,10 @@ func _show(index: int, animate: bool) -> void:
 	var depth := RAFT_SURFACE_METERS if up else RAFT_SURFACE_METERS - SUNK_DEPTH_METERS
 	var alpha := 1.0 if up else SUNK_ALPHA
 	if animate:
+		sprite.modulate = Color(0.56, 0.95, 1.0, sprite.modulate.a)
 		var tween := create_tween().set_parallel()
+		tween.tween_property(sprite, "modulate", Color(1, 1, 1, alpha), SINK_SECONDS)
 		tween.tween_property(sprite, "position:y", depth, SINK_SECONDS)
-		tween.tween_property(sprite, "modulate:a", alpha, SINK_SECONDS)
 	else:
 		sprite.position.y = depth
 		sprite.modulate.a = alpha
@@ -105,6 +109,15 @@ func _build_raft(index: int) -> void:
 	sprite.rotation.y = PI
 	add_child(sprite)
 	_sprites.append(sprite)
+	var badge := Label3D.new()
+	badge.text = str(index + 1)
+	badge.position = Vector3(0, 0.75, _raft_z(index))
+	badge.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	badge.no_depth_test = true
+	badge.font_size = 48
+	badge.outline_size = 12
+	badge.pixel_size = 0.01
+	add_child(badge)
 	var blocker := StaticBody3D.new()
 	blocker.collision_layer = CombatLayers.PLAYER_BOUNDARY | CombatLayers.ENEMY_BOUNDARY
 	blocker.collision_mask = 0

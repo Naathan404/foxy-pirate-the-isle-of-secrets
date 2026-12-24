@@ -7,6 +7,7 @@ extends Node3D
 const DYED_UNTIL := &"misty_dyed_until"
 const DYED_COLOR := &"misty_dyed_color"
 const TINT_BEFORE := &"misty_tint_before"
+const DAMAGE_BEFORE := &"misty_dye_damage_before"
 
 @export_range(1.0, 20.0, 0.5, "suffix:m") var clear_meters: float = 4.0
 @export_range(1.0, 30.0, 0.5, "suffix:m") var hidden_meters: float = 8.0
@@ -15,7 +16,10 @@ const TINT_BEFORE := &"misty_tint_before"
 @export_range(1.0, 3.0, 0.05) var dyed_damage_multiplier: float = 1.2
 
 
-## Marks `body` as dyed with `color` until `until_msec`. Foxy keeps no visible change for now.
+@onready var _player_marker := $PlayerDye as Label3D
+
+
+## Marks the body as dyed until the effect wears off.
 static func dye(body: Node3D, color: Color, until_msec: int) -> void:
 	body.set_meta(DYED_UNTIL, until_msec)
 	body.set_meta(DYED_COLOR, color)
@@ -27,6 +31,11 @@ static func is_dyed(body: Node) -> bool:
 
 func _physics_process(_delta: float) -> void:
 	var player := get_tree().get_first_node_in_group(&"player") as Node3D
+	_player_marker.visible = player != null and is_dyed(player)
+	if _player_marker.visible:
+		_player_marker.global_position = player.global_position + Vector3.UP * 2.85
+		var color: Color = player.get_meta(DYED_COLOR)
+		_player_marker.modulate = color.lightened(0.45)
 	for node: Node in get_tree().get_nodes_in_group(&"enemy"):
 		var enemy := node as EnemyBase
 		if enemy == null or not is_instance_valid(enemy.visual):
@@ -48,10 +57,12 @@ func _physics_process(_delta: float) -> void:
 
 func _show_dyed(enemy: EnemyBase, sprite: Sprite3D) -> void:
 	sprite.transparency = 0.0
-	enemy.damage_taken_multiplier = dyed_damage_multiplier
 	if not enemy.has_meta(TINT_BEFORE):
+		enemy.set_meta(DAMAGE_BEFORE, enemy.damage_taken_multiplier)
+		enemy.damage_taken_multiplier *= dyed_damage_multiplier
 		enemy.set_meta(TINT_BEFORE, enemy.visual.get_tint())
-		enemy.visual.set_tint(enemy.get_meta(DYED_COLOR))
+	var color: Color = enemy.get_meta(DYED_COLOR)
+	enemy.visual.set_tint(color.lightened(0.15))
 
 
 func _clear_dye(enemy: EnemyBase) -> void:
@@ -59,4 +70,5 @@ func _clear_dye(enemy: EnemyBase) -> void:
 		return
 	enemy.visual.set_tint(enemy.get_meta(TINT_BEFORE))
 	enemy.remove_meta(TINT_BEFORE)
-	enemy.damage_taken_multiplier = 1.0
+	enemy.damage_taken_multiplier = enemy.get_meta(DAMAGE_BEFORE)
+	enemy.remove_meta(DAMAGE_BEFORE)

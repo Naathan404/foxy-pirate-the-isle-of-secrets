@@ -84,6 +84,8 @@
 
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_dye_vat_green.tscn" id="district_dye_vat_green"]
 
+[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="audit_notice"]
+
 [node name="room_20" unique_id=1567329766 instance=ExtResource("1_base")]
 editor_description = "20 — Bãi Săn Trong Sương | Mobs"
 open_exits = 14
@@ -91,6 +93,12 @@ right_destination_scene = "res://world/biomes/misty_swamp/map/room_07.tscn"
 right_destination_trigger_id = &"left"
 down_destination_scene = "res://world/biomes/misty_swamp/map/room_36.tscn"
 left_destination_scene = "res://world/biomes/misty_swamp/map/room_37.tscn"
+
+[node name="GimmickNotice" type="Node" parent="."]
+script = ExtResource("audit_notice")
+title = "MISTY_20_TITLE"
+subtitle = "MISTY_20_GOAL"
+accent = Color(1, 0.78, 0.4, 1)
 
 [node name="SceneChangeTrigger" parent="Exits/DownPath" parent_id_path=PackedInt32Array(872527392) index="2" unique_id=219025603]
 destination_scene = "res://world/biomes/misty_swamp/map/room_36.tscn"
@@ -135,7 +143,7 @@ water_cell_runs = PackedInt32Array(-73, 1, 4, -72, -2, 6, -71, -3, 7, -70, -5, 7
 [node name="RoomEnemies" type="Node3D" parent="."]
 
 [node name="Mushroom1" parent="RoomEnemies" instance=ExtResource("mushroom")]
-position = Vector3(-5, 0.2941122, -4)
+position = Vector3(-8.5, 0.2941122, -7.5)
 
 [node name="Mushroom2" parent="RoomEnemies" instance=ExtResource("mushroom")]
 position = Vector3(5, 0.2941122, -5)

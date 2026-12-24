@@ -14,6 +14,9 @@ const FLASH_SECONDS := 0.5
 const REPLAY_DELAY_SECONDS := 1.0
 const BODY_RADIUS_METERS := 1.3
 const BODY_HEIGHT_METERS := 1.4
+const FLOW_SECONDS := 0.65
+const WATER_NOTE := preload("res://assets/audio/foley/foot_water_1.wav")
+const WATER_COLOR := Color(0.35, 0.85, 1.0)
 
 @export var birds: Array[MistyBirdStatue] = []
 @export var sustain_pillars: Array[MistySustainPillar] = []
@@ -29,6 +32,8 @@ var _length := 0
 var _heard := 0
 var _play_id := 0
 
+@onready var _status: Label3D = $Status
+
 
 func _ready() -> void:
 	_length = start_length
@@ -39,6 +44,7 @@ func _ready() -> void:
 		state = State.DONE
 		for bird: MistyBirdStatue in birds:
 			bird.set_lit.call_deferred(true)
+	_status.text = &"MISTY_16_FLOWING" if state == State.DONE else &"MISTY_16_WATCH"
 	_build()
 
 
@@ -74,16 +80,24 @@ func receive_damage(damage: DamageContext) -> float:
 func _play() -> void:
 	state = State.PLAYING
 	_heard = 0
+	_status.text = &"MISTY_16_WATCH"
+	for statue in birds:
+		statue.set_lit(false)
 	_play_id += 1
 	var play_id := _play_id
 	for bird: int in tune:
 		birds[bird].set_lit(true)
+		_show_stream(birds[bird].global_position + Vector3.UP, note_seconds)
+		var audio := get_node_or_null("/root/AudioManager")
+		if audio != null:
+			audio.call("play_sfx_3d", WATER_NOTE, birds[bird].global_position, -15.0, 0.85 + bird * 0.18)
 		await get_tree().create_timer(note_seconds).timeout
 		birds[bird].set_lit(false)
 		await get_tree().create_timer(gap_seconds).timeout
 		if play_id != _play_id:
 			return
 	state = State.LISTENING
+	_status.text = tr(&"MISTY_16_PROGRESS") % [_heard, tune.size()]
 
 
 func _on_bird_struck(index: int) -> void:
@@ -95,13 +109,16 @@ func _on_bird_struck(index: int) -> void:
 		_fail()
 		return
 	_heard += 1
-	_flash([index])
+	birds[index].set_lit(true)
+	_show_stream(birds[index].global_position + Vector3.UP, FLASH_SECONDS)
+	_status.text = tr(&"MISTY_16_PROGRESS") % [_heard, tune.size()]
 	if _heard >= tune.size():
 		_finish()
 
 
 func _fail() -> void:
 	state = State.PLAYING
+	_status.text = &"MISTY_16_REPLAY"
 	var all: Array[int] = []
 	for index in birds.size():
 		all.append(index)
@@ -112,9 +129,14 @@ func _fail() -> void:
 
 func _finish() -> void:
 	state = State.DONE
+	_status.text = &"MISTY_16_FLOWING"
 	# The fountain flows again and keeps every bird wet.
 	for bird: MistyBirdStatue in birds:
 		bird.set_lit(true)
+	for pillar: MistySustainPillar in sustain_pillars:
+		if is_instance_valid(pillar):
+			_show_stream(pillar.global_position + Vector3.UP, FLOW_SECONDS)
+	await get_tree().create_timer(FLOW_SECONDS).timeout
 	for pillar: MistySustainPillar in sustain_pillars:
 		if is_instance_valid(pillar):
 			pillar.confirm_activation()
@@ -131,6 +153,28 @@ func _flash(indices: Array[int]) -> void:
 		return
 	for index in indices:
 		birds[index].set_lit(false)
+
+
+func _show_stream(target: Vector3, seconds: float) -> void:
+	var stream := MeshInstance3D.new()
+	var tube := CylinderMesh.new()
+	tube.top_radius = 0.05
+	tube.bottom_radius = 0.09
+	var start := global_position + Vector3.UP * 1.4
+	var delta := target - start
+	tube.height = delta.length()
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = WATER_COLOR
+	tube.material = material
+	stream.mesh = tube
+	add_child(stream)
+	stream.global_position = (target + start) * 0.5
+	var axis := Vector3.UP.cross(delta.normalized()).normalized()
+	stream.global_basis = Basis(axis, Vector3.UP.angle_to(delta))
+	var lifetime := stream.create_tween()
+	lifetime.tween_interval(seconds)
+	lifetime.tween_callback(stream.queue_free)
 
 
 func _build() -> void:

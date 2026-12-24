@@ -61,6 +61,8 @@
 [ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/venom_vine.tscn" id="added_venom_vine"]
 [ext_resource type="PackedScene" path="res://gameplay/enemies/firefly/firefly.tscn" id="added_firefly"]
 
+[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="audit_notice"]
+
 [node name="room_22" instance=ExtResource("1_base")]
 editor_description = "22 — Raid Ao Độc | Raid"
 open_exits = 3
@@ -68,6 +70,12 @@ right_destination_scene = "res://world/biomes/misty_swamp/map/room_16.tscn"
 right_destination_trigger_id = &"left"
 up_destination_scene = "res://world/biomes/misty_swamp/map/room_36.tscn"
 up_destination_trigger_id = &"down"
+
+[node name="GimmickNotice" type="Node" parent="."]
+script = ExtResource("audit_notice")
+title = "MISTY_22_TITLE"
+subtitle = "MISTY_22_GOAL"
+accent = Color(1, 0.78, 0.4, 1)
 
 [node name="Sprite3D" parent="Environment/BaseGround"]
 material_override = ExtResource("ground_variant")

@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource("1_profile")
-telegraph_seconds = 0.2
+telegraph_seconds = 0.65
 scorch_seconds = 1.8
 radius_meters = 2.5
 player_damage_hp = 1.0

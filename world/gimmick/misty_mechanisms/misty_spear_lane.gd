@@ -23,19 +23,20 @@ const CLUSTER_BEHIND_METERS := 0.6
 
 var _spear: Node3D
 var _full_cluster_texture: Texture2D
+var _hit_this_volley: Dictionary[int, bool] = {}
 
 
 func _ready() -> void:
 	trigger = Trigger.ON_ENTER
 	# Built before super(): the base sets the first phase in _ready, which hides the spear.
 	_build_spear()
-	super()
 	var cluster := get_node_or_null("Cluster") as Sprite3D
 	if cluster != null:
 		cluster.position.z = -box_size.y * 0.5 - CLUSTER_BEHIND_METERS
 		_full_cluster_texture = cluster.texture
 		if cluster.texture != null:
 			cluster.offset.y = cluster.texture.get_height() * 0.5
+	super()
 
 
 func _build_spear() -> void:
@@ -44,9 +45,9 @@ func _build_spear() -> void:
 		var sprite := Sprite3D.new()
 		sprite.texture = spear_texture
 		sprite.pixel_size = spear_pixel_size
-		sprite.axis = Vector3.AXIS_Y
-		sprite.rotation.y = -PI * 0.5
-		sprite.shaded = true
+		sprite.rotation_degrees = Vector3(-90.0, -90.0, 0.0)
+		sprite.scale.y = 2.0
+		sprite.shaded = false
 		sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 		sprite.visible = false
 		_spear = sprite
@@ -65,23 +66,30 @@ func _build_spear() -> void:
 
 
 func _on_phase(new_phase: MistyRhythmZone.Phase) -> void:
-	_show_cluster_full(new_phase != Phase.REST or _phase_left <= 0.0)
+	_show_cluster_full(new_phase == Phase.WARNING or _phase_left <= 0.0)
 	if new_phase != Phase.ACTIVE:
 		_spear.visible = false
 		return
-	var start := to_global(Vector3(0.0, 0.0, -box_size.y * 0.5))
-	for body: Node3D in bodies_inside():
-		if body is Player:
-			(body as Player).receive_damage(_make_damage(player_damage_hp, start))
-		elif body is EnemyBase:
-			(body as EnemyBase).receive_damage(_make_damage(enemy_damage_hp, start))
+	_hit_this_volley.clear()
 	_spear.visible = true
 	_spear.position = Vector3(0.0, SPEAR_HEIGHT_METERS, -box_size.y * 0.5)
 
 
 func _while_active(_delta: float) -> void:
 	var progress := 1.0 - clampf(_phase_left / maxf(active_seconds, 0.01), 0.0, 1.0)
+	var previous_z := _spear.position.z
 	_spear.position.z = lerpf(-box_size.y * 0.5, box_size.y * 0.5, progress)
+	var start := to_global(Vector3(0.0, 0.0, -box_size.y * 0.5))
+	for body: Node3D in bodies_inside():
+		var z := to_local(body.global_position).z
+		var id := body.get_instance_id()
+		if z < previous_z or z > _spear.position.z or _hit_this_volley.has(id):
+			continue
+		_hit_this_volley[id] = true
+		if body is Player:
+			(body as Player).receive_damage(_make_damage(player_damage_hp, start))
+		elif body is EnemyBase:
+			(body as EnemyBase).receive_damage(_make_damage(enemy_damage_hp, start))
 
 
 func _process(_delta: float) -> void:

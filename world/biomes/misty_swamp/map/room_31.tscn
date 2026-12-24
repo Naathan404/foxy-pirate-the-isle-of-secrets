@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://cfwv61mqsej61"]
 
+[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="haystack_announcement"]
+
 [ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/venom_vine.tscn" id="guard_CacheVine"]
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/base_scenes/base_large_room.tscn" id="1_base"]
@@ -153,6 +155,12 @@ position = Vector3(4.5, 0.3, -18)
 
 [node name="Stone02" parent="Harvestables" instance=ExtResource("harvest_stone")]
 position = Vector3(-6, 0.3, 19)
+
+[node name="HaystackAnnouncement" type="Node" parent="."]
+script = ExtResource("haystack_announcement")
+title = "MISTY_31_HAYSTACK_TITLE"
+subtitle = "MISTY_31_HAYSTACK_HINT"
+quiet_flag = &"misty_room_31_reward_earned"
 
 [node name="DistrictGimmicks" type="Node3D" parent="."]
 editor_description = "Hiding haystacks (misty_new_gimmicks.md): step into a haystack and enemies lose Foxy after 1 s; enemies not chasing anyone when she steps out take double damage from their next hit (add_district_gimmicks.js)."

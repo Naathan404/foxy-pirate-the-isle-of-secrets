@@ -7,7 +7,7 @@ extends MistyRhythmZone
 ## Needs a MistyGreyVeil in the room, which fades undyed enemies and ends the dye.
 
 const GROUP := &"misty_dye_vat"
-const HURT_BOX_SIZE := Vector3(1.4, 1.6, 1.4)
+const HURT_BOX_SIZE := Vector3(1.9, 2.1, 1.9)
 
 @export var dye_color := Color(0.95, 0.45, 0.2, 1.0)
 @export_range(1.0, 60.0, 0.5, "suffix:s") var dye_seconds: float = 12.0

@@ -142,7 +142,31 @@ func _start_move(direction: Vector3, shover: Node) -> void:
 	# Whoever shoved it is standing right behind it, not in its path.
 	if shover != null:
 		_hit_this_move.append(shover)
+	if mode == Mode.LAUNCH and burst_profile != null:
+		_show_launch_path(direction)
 	shoved.emit(direction)
+
+
+func _show_launch_path(direction: Vector3) -> void:
+	var motion := direction * travel_meters
+	var path := motion * _sweep_fraction(motion)
+	if path.length() <= 0.1:
+		return
+	var mark := MeshInstance3D.new()
+	var strip := BoxMesh.new()
+	strip.size = Vector3(0.18, 0.02, path.length())
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = burst_profile.telegraph_color
+	strip.material = material
+	mark.mesh = strip
+	add_child(mark)
+	mark.global_position = global_position + path * 0.5 + Vector3.UP * 0.08
+	mark.look_at(mark.global_position + direction)
+	mark.top_level = true
+	var lifetime := mark.create_tween()
+	lifetime.tween_interval(path.length() / speed_mps)
+	lifetime.tween_callback(mark.queue_free)
 
 
 func _finish_move() -> void:
@@ -198,7 +222,7 @@ func _hit_along_path() -> void:
 
 func _burst() -> void:
 	if burst_profile != null:
-		StormStrike.spawn(get_parent(), global_position, burst_profile)
+		StormStrike.spawn(get_parent(), global_position, burst_profile, burst_profile.telegraph_seconds)
 	queue_free()
 
 

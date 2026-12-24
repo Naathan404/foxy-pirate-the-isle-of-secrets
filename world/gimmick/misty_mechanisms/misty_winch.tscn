@@ -9,7 +9,7 @@ script = ExtResource("1_script")
 
 [node name="Visual" type="Sprite3D" parent="."]
 offset = Vector2(0, 75)
-pixel_size = 0.010701
+pixel_size = 0.016
 billboard = 2
 shaded = true
 alpha_cut = 1

@@ -29,6 +29,7 @@ func _ready() -> void:
 	_visual = get_node_or_null("Visual") as Node3D
 	if _visual is Sprite3D:
 		_cap_texture = (_visual as Sprite3D).texture
+	_build_landing_ring()
 
 
 func _physics_process(delta: float) -> void:
@@ -51,6 +52,21 @@ func _physics_process(delta: float) -> void:
 
 func landing_point() -> Vector3:
 	return global_position + global_transform.basis * landing
+
+
+func _build_landing_ring() -> void:
+	var ring := MeshInstance3D.new()
+	var mesh := TorusMesh.new()
+	mesh.inner_radius = 0.47
+	mesh.outer_radius = 0.57
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = Color(0.45, 0.95, 0.78)
+	mesh.material = material
+	ring.mesh = mesh
+	ring.position = landing + Vector3.UP * 0.075
+	ring.scale.y = 0.15
+	add_child(ring)
 
 
 func _fling(player: Player) -> void:

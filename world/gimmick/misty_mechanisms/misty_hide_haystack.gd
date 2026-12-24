@@ -10,6 +10,8 @@ const RUSTLE_SCALE := 1.08
 const UNAWARE_MULTIPLIER := 2.0
 ## Enemies look around again this long after she leaves, so she has time to strike first.
 const REACQUIRE_SECONDS := 1.5
+const HINT_RANGE_METERS := 6.0
+const HIDDEN_COLOR := Color(0.55, 1.0, 0.72)
 
 @export_range(0.5, 3.0, 0.1, "suffix:m") var hide_radius: float = 1.1
 @export_range(0.0, 5.0, 0.1, "suffix:s") var hide_seconds: float = 1.0
@@ -17,6 +19,8 @@ const REACQUIRE_SECONDS := 1.5
 var _inside := 0.0
 var _hidden := false
 var _visual: Sprite3D
+var _status_key: StringName
+@onready var _status := $Status as Label3D
 
 
 func _ready() -> void:
@@ -30,9 +34,11 @@ func is_hiding() -> bool:
 func _physics_process(delta: float) -> void:
 	var player := get_tree().get_first_node_in_group(&"player") as Node3D
 	if player == null:
+		_status.hide()
 		return
 	var offset := player.global_position - global_position
-	var inside := Vector2(offset.x, offset.z).length() <= hide_radius
+	var distance := Vector2(offset.x, offset.z).length()
+	var inside := distance <= hide_radius
 	if inside:
 		if _inside == 0.0:
 			_rustle()
@@ -44,6 +50,23 @@ func _physics_process(delta: float) -> void:
 		_rustle()
 		if _hidden:
 			_reveal(player)
+	_update_status(distance)
+
+
+func _update_status(distance: float) -> void:
+	_status.visible = distance <= HINT_RANGE_METERS
+	var key := &"MISTY_31_HIDE_ENTER"
+	var color := Color.WHITE
+	if _hidden:
+		key = &"MISTY_31_HIDE_HIDDEN"
+		color = HIDDEN_COLOR
+	elif _inside > 0.0:
+		key = &"MISTY_31_HIDE_WAIT"
+	if key == _status_key:
+		return
+	_status_key = key
+	_status.text = key
+	_status.modulate = color
 
 
 func _hide(player: Node3D) -> void:

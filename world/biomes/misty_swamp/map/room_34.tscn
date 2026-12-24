@@ -187,7 +187,7 @@ respawn_seconds = 12.0
 editor_description = "Room title card shown each time Foxy arrives (EN key; VI in gameplay_vi.tres)."
 script = ExtResource("announcement")
 title = "SOUTH MIRE BANK"
-subtitle = "Defeat the five guards to earn a chest"
+subtitle = "MISTY_34_GUARDS"
 accent = Color(1, 0.78, 0.32, 1)
 quiet_flag = &"misty_room_34_reward_earned"
 

@@ -2,7 +2,7 @@ class_name MistySluiceGate
 extends Node3D
 ## A sluice gate between two field plots (Misty room 15). A hit from Foxy lifts it: if one of
 ## its plots is flooded, the water runs into the other over `flow_seconds`. If neither plot
-## holds the water, the gate only rattles. The water is never in two plots at once.
+## holds the water, the gate only rattles. Both plots are reserved until the transfer finishes.
 
 signal flowed
 
@@ -20,6 +20,8 @@ const RATTLE_METERS := 0.06
 var _visual: Sprite3D
 var _closed_texture: Texture2D
 var _flowing := false
+var _status_key: StringName
+@onready var _status := $Status as Label3D
 
 
 func _ready() -> void:
@@ -27,6 +29,29 @@ func _ready() -> void:
 	if _visual != null:
 		_closed_texture = _visual.texture
 	_build()
+	_update_status()
+
+
+func _process(_delta: float) -> void:
+	_update_status()
+
+
+func _plots_busy() -> bool:
+	return plot_a.water_in_motion or plot_b.water_in_motion
+
+
+func _update_status() -> void:
+	if plot_a == null or plot_b == null:
+		return
+	var key := &"MISTY_15_GATE_DRY"
+	if _plots_busy():
+		key = &"MISTY_15_GATE_FLOWING"
+	elif plot_a.flooded or plot_b.flooded:
+		key = &"MISTY_15_GATE_READY"
+	if key == _status_key:
+		return
+	_status_key = key
+	_status.text = key
 
 
 func is_flowing() -> bool:
@@ -34,7 +59,9 @@ func is_flowing() -> bool:
 
 
 func receive_damage(damage: DamageContext) -> float:
-	if damage == null or damage.source_team != CombatTeams.PLAYER or _flowing:
+	if damage == null or damage.source_team != CombatTeams.PLAYER:
+		return 0.0
+	if plot_a == null or plot_b == null or _plots_busy():
 		return 0.0
 	var from: MistyFloodPlot = null
 	var to: MistyFloodPlot = null
@@ -53,6 +80,8 @@ func receive_damage(damage: DamageContext) -> float:
 
 func _flow(from: MistyFloodPlot, to: MistyFloodPlot) -> void:
 	_flowing = true
+	from.water_in_motion = true
+	to.water_in_motion = true
 	if _visual != null and open_texture != null:
 		_visual.texture = open_texture
 	if flow_sound != null:
@@ -63,6 +92,8 @@ func _flow(from: MistyFloodPlot, to: MistyFloodPlot) -> void:
 	from.set_flooded(false)
 	if _visual != null:
 		_visual.texture = _closed_texture
+	from.water_in_motion = false
+	to.water_in_motion = false
 	_flowing = false
 	flowed.emit()
 

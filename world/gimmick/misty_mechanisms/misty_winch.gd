@@ -20,6 +20,15 @@ var _last_blow_msec := -1000000
 func _ready() -> void:
 	_visual = get_node_or_null("Visual") as Sprite3D
 	_build()
+	var badge := Label3D.new()
+	badge.text = str(raft_index + 1)
+	badge.position.y = 2.65
+	badge.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	badge.no_depth_test = true
+	badge.font_size = 52
+	badge.outline_size = 12
+	badge.pixel_size = 0.011
+	add_child(badge)
 
 
 func receive_damage(damage: DamageContext) -> float:

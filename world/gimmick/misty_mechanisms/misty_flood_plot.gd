@@ -15,6 +15,7 @@ const FLOODED_STATUS := "Flooded · Hit a sluice gate to move the water"
 @export var pillars: Array[MistySustainPillar] = []
 @export var flooded := false
 
+var water_in_motion := false
 var _mud: Node3D
 
 

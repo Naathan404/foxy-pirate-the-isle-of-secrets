@@ -85,20 +85,56 @@ position = Vector3(-12, 0.2941122, 16)
 partner = NodePath("../HoleMiddleWest")
 exit_offset = Vector3(0, 0, 1.6)
 
+[node name="16_PAIR_A" type="Label3D" parent="HoleSouth"]
+position = Vector3(0, 1.75, 0)
+billboard = 1
+no_depth_test = true
+font_size = 44
+outline_size = 12
+pixel_size = 0.008
+text = "MISTY_16_PAIR_A"
+
 [node name="HoleMiddleWest" parent="." node_paths=PackedStringArray("partner") instance=ExtResource("burrow_hole")]
 position = Vector3(-13, 0.2941122, 1)
 partner = NodePath("../HoleSouth")
 exit_offset = Vector3(1.7, 0, 0)
+
+[node name="16_PAIR_A" type="Label3D" parent="HoleMiddleWest"]
+position = Vector3(0, 1.75, 0)
+billboard = 1
+no_depth_test = true
+font_size = 44
+outline_size = 12
+pixel_size = 0.008
+text = "MISTY_16_PAIR_A"
 
 [node name="HoleNorth" parent="." node_paths=PackedStringArray("partner") instance=ExtResource("burrow_hole")]
 position = Vector3(10, 0.2941122, -15)
 partner = NodePath("../HoleMiddleEast")
 exit_offset = Vector3(0, 0, -1.6)
 
+[node name="16_PAIR_B" type="Label3D" parent="HoleNorth"]
+position = Vector3(0, 1.75, 0)
+billboard = 1
+no_depth_test = true
+font_size = 44
+outline_size = 12
+pixel_size = 0.008
+text = "MISTY_16_PAIR_B"
+
 [node name="HoleMiddleEast" parent="." node_paths=PackedStringArray("partner") instance=ExtResource("burrow_hole")]
 position = Vector3(13, 0.2941122, -1)
 partner = NodePath("../HoleNorth")
 exit_offset = Vector3(-1.7, 0, 0)
+
+[node name="16_PAIR_B" type="Label3D" parent="HoleMiddleEast"]
+position = Vector3(0, 1.75, 0)
+billboard = 1
+no_depth_test = true
+font_size = 44
+outline_size = 12
+pixel_size = 0.008
+text = "MISTY_16_PAIR_B"
 
 [node name="SustainPillar1" parent="." instance=ExtResource("sustain_pillar")]
 position = Vector3(5, 0.2941122, 2)
@@ -1697,7 +1733,7 @@ glow_color = Color(1.6, 1.8, 0.8, 1)
 editor_description = "Puzzle goal card shown on arrival until solved (EN key; VI in gameplay_vi.tres)."
 script = ExtResource("announcement")
 title = "DRY FOUNTAIN"
-subtitle = "Hit the stone birds in the order the fountain wets them"
+subtitle = "MISTY_16_GOAL"
 accent = Color(0.62, 0.92, 0.62, 1)
 quiet_flag = &"misty_room_16_fountain_flowing"
 

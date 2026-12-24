@@ -5,3 +5,12 @@
 [node name="MistyGreyVeil" type="Node3D"]
 editor_description = "Misty room 20: undyed enemies fade beyond 4 m of Foxy (85% see-through from 8 m); dyed ones show and take 20% more damage."
 script = ExtResource("1_script")
+
+[node name="PlayerDye" type="Label3D" parent="."]
+visible = false
+billboard = 1
+no_depth_test = true
+font_size = 44
+outline_size = 12
+pixel_size = 0.008
+text = "MISTY_20_DYED"
