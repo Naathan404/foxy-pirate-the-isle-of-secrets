@@ -328,6 +328,8 @@ Pico dùng rig Spine `assets/spine/pico/` (cách dựng lại ở README trong t
 `pico_visual.gd` (node `Visual` trong `pico.tscn`) chọn clip và xoay hình theo camera;
 `pico.gd` lo bay, đáp, nền và bóng. Gốc rig nằm giữa hai chân nên chân luôn neo tại điểm đậu.
 Độ sâu dùng `SpineGroundDepth` như Silas và Tortuga.
+Không gắn `pico_skeleton.tres` thẳng vào `pico.tscn` hay `preload` nó: autoload nạp sẵn scene
+này, còn lần import đầu của CI chưa có importer Spine. `pico_visual.gd` nạp rig lúc chạy.
 Ở Cove, Pico đáp hơi phía trước Foxy (`PLAYER_PERCH_OFFSET`).
 
 | Clip | Khi nào |

@@ -14,6 +14,8 @@ messages = {
 [&"", &"EMOTE_CHEER"]: [&"Victory Cheer"],
 [&"", &"OPENING_CUTSCENE_HINT"]: [&"Click / Space: next     Esc: skip"],
 [&"", &"%d Gold"]: [&"%d Gold"],
+[&"", &"CAMPFIRE_HINT_CONFIRM"]: [&"confirm"],
+[&"", &"CAMPFIRE_HINT_LEAVE"]: [&"leave"],
 [&"", &"Leave"]: [&"Leave"],
 [&"", &"Health"]: [&"Health"],
 [&"", &"MAIN"]: [&"MAIN"],

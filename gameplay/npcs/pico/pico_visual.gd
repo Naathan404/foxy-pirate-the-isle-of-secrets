@@ -6,6 +6,9 @@ extends Node3D
 signal wings_flapped
 
 const PICO_MOODS := preload("res://gameplay/npcs/pico/pico_moods.gd")
+## Loaded at run time: autoloads preload Pico's scene, and a clean checkout parses them before the
+## Spine importers exist, so a direct reference would fail the first import (and CI).
+const SKELETON_PATH := "res://assets/spine/pico/pico_skeleton.tres"
 const IDLE_CLIP := &"idle"
 const FLY_CLIP := &"fly"
 const LAND_CLIP := &"land"
@@ -28,7 +31,8 @@ const MIN_TALK_SECONDS := 0.8
 const STANDING_HEIGHT_UNITS := 805.0
 const SPINE_SHADOW_OFF := 0
 
-@export var skeleton_data: Resource
+## Kept across rooms, so only the first Pico of the session reads it from disk.
+static var _skeleton_data: Resource
 
 var body_height_meters := 1.6:
 	set(value):
@@ -78,9 +82,11 @@ func build_spine() -> Node3D:
 	if not ClassDB.class_exists("SpineSprite3D"):
 		push_error("Pico's artwork requires the spine-godot extension")
 		return null
+	if _skeleton_data == null:
+		_skeleton_data = load(SKELETON_PATH)
 	var spine := ClassDB.instantiate("SpineSprite3D") as Node3D
 	spine.name = "Spine"
-	spine.set("skeleton_data_res", skeleton_data)
+	spine.set("skeleton_data_res", _skeleton_data)
 	# The soft ground shadow in Pico's scene follows her height; a cast one would double it.
 	spine.set("shadow_casting", SPINE_SHADOW_OFF)
 	spine.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF

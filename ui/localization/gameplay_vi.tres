@@ -14,6 +14,8 @@ messages = {
 [&"", &"EMOTE_CHEER"]: [&"Ăn mừng"],
 [&"", &"OPENING_CUTSCENE_HINT"]: [&"Nhấp chuột / Space: xem tiếp     Esc: bỏ qua"],
 [&"", &"%d Gold"]: [&"%d vàng"],
+[&"", &"CAMPFIRE_HINT_CONFIRM"]: [&"chọn"],
+[&"", &"CAMPFIRE_HINT_LEAVE"]: [&"rời đi"],
 [&"", &"Leave"]: [&"Rời đi"],
 [&"", &"Health"]: [&"Máu"],
 [&"", &"MAIN"]: [&"CHÍNH"],
