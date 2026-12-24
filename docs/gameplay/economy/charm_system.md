@@ -174,6 +174,9 @@ Tab Charms có bốn cách thao tác, đều gọi API trên hoặc `unequip_cha
 | Kéo thả (`InventoryCharmDrag`) | Thả vào ô để gắn; kéo từ ô ra danh sách để tháo. |
 | Phím của ô (`charm_slot_*`) | Gắn bùa đang trỏ chuột hoặc đang focus vào đúng ô đó. |
 
+Ngoài safe location, nút bị khóa, không kéo được bùa và ô được bấm không sáng. Nhấp đúp vào ô
+hoặc nhấn phím của ô chỉ báo lý do.
+
 Khi người chơi chưa tự chọn ô, tab nhắm ô đang giữ bùa được chọn, rồi tới ô trống.
 
 Unequip cũng chỉ được phép tại safe location. Khi unequip, effect phải gỡ modifier,
