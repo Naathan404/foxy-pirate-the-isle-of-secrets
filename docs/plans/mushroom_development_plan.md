@@ -8,7 +8,7 @@
 ## 1. Mục tiêu & Nguyên tắc thiết kế
 
 1. **Giữ nguyên baseline cân bằng của Mushroom thường:**
-   - Bộ thông số hiện tại trong [mushroom.tscn](../../gameplay/enemies/mushroom/mushroom.tscn) và [mushroom_data.tres](../../data/enemies/mushroom_data.tres) (`10.0 HP`, `move_speed = 1.1`, `detection_radius = 6.0m`, `attack_range = 2.5m`, `cloud_radius = 2.6m`, `evade_distance = 1.6m`, `max_active_clouds = 3`) đã được cân chỉnh hoàn chỉnh và giữ nguyên làm nền tảng.
+   - Bộ thông số hiện tại trong [mushroom.tscn](../../gameplay/enemies/mushroom/mushroom.tscn) và [mushroom_data.tres](../../data/enemies/mushroom_data.tres) (`5.0 HP`, `move_speed = 1.1`, `detection_radius = 6.0m`, `attack_range = 2.5m`, `cloud_radius = 2.6m`, `evade_distance = 1.6m`, `max_active_clouds = 3`) đã được cân chỉnh hoàn chỉnh và giữ nguyên làm nền tảng.
    - Bảo toàn quy tắc cốt lõi: Nấm có thể đứng bình thường trong vùng độc của chính nó; kiểm tra `is_inside_poison_cloud()` chỉ nhằm **không sinh mây độc chồng lên lớp mây cũ**, để khi Nấm di chuyển sang chỗ trống thì diện tích độc mới được mở rộng thêm.
 2. **Tái sử dụng hệ thống bụi hạt hiện có, chỉ đổi luồng phát tán:**
    - Dùng chính cặp texture và bảng màu hạt khói/bào tử sẵn có của [MushroomSporeCloud](../../gameplay/enemies/mushroom/mushroom_spore_cloud.gd) (`_create_soft_mist_texture()` + `create_spore_quad()`) thay vì sinh ảnh mới hoặc bắn các hạt rời rạc.

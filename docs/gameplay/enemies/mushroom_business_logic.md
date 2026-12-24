@@ -66,7 +66,7 @@ Hạt tím của Nấm dùng chung ảnh `firefly_spark_mote.png` và material h
 
 | Thành phần | Tài nguyên / Script | Thông số nổi bật |
 | --- | --- | --- |
-| Dữ liệu Mushroom thường | [mushroom_data.tres](../../../data/enemies/mushroom_data.tres) | `12.0 HP`, `move_speed = 1.1`, `attack_damage = 1.0`, rơi `Mushroom Cap`. |
+| Dữ liệu Mushroom thường | [mushroom_data.tres](../../../data/enemies/mushroom_data.tres) | `5.0 HP` (bằng Crab), `move_speed = 1.1`, `attack_damage = 1.0`, rơi `Mushroom Cap`. |
 | Scene Mushroom thường | [mushroom.tscn](../../../gameplay/enemies/mushroom/mushroom.tscn) | `detection_radius = 6.0m`, `attack_range = 2.5m`, `cloud_radius = 2.6m`, `evade_distance = 4.2m`, `max_active_clouds = 3`. |
-| Dữ liệu EliteMushroom | [elite_mushroom_data.tres](../../../data/enemies/elite_mushroom_data.tres) | `18.0 HP`, `move_speed = 0.95`, `attack_damage = 1.0`, `knockback_resistance = 0.5`, `stagger_threshold = 120.0`, rơi `3× Mushroom Cap`. |
+| Dữ liệu EliteMushroom | [elite_mushroom_data.tres](../../../data/enemies/elite_mushroom_data.tres) | `18.0 HP` (bằng EliteCrab), `move_speed = 0.95`, `attack_damage = 1.0`, `knockback_resistance = 0.5`, `stagger_threshold = 120.0`, rơi `3× Mushroom Cap`. |
 | Scene EliteMushroom | [elite_mushroom.tscn](../../../gameplay/enemies/mushroom/elite_mushroom.tscn) | `Visual` `1.5×`, `detection_radius = 9.0m`, state `Patrol` (`EliteMushroomPatrol`) + `SporeStream` (`EliteMushroomSporeStream`) + `EliteFeedback`. |
