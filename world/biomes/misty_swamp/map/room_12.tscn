@@ -55,6 +55,7 @@
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_raft_line.tscn" id="district_raft_line"]
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_winch.tscn" id="district_winch"]
 [ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/market/silas_sign_lantern.tscn" id="silas_sign"]
 
 [node name="room_12" instance=ExtResource("1_base")]
 editor_description = "12 — Bìa Rừng Rễ Chằng | Gimmick"
@@ -727,35 +728,36 @@ shore_texture = ExtResource("swamp_shore")
 shore_rect = Vector4(-37.72324, -41.66904, 75.69053, 87.52884)
 shore_reach_meters = 16.0
 surface_height_meters = 0.294
-background_color = Color(0.15, 0.3, 0.4, 1)
-ambient_color = Color(0.66, 0.7, 0.8, 1)
+background_color = Color(0.1, 0.2, 0.32, 1)
+ambient_color = Color(0.6, 0.76, 0.82, 1)
 ambient_energy = 0.78
-light_color = Color(1, 0.94, 0.82, 1)
-light_energy = 0.78
-water_deep_color = Color(0.15, 0.3, 0.4, 1)
-water_lagoon_color = Color(0.08, 0.13, 0.26, 1)
-water_shallow_color = Color(0.13, 0.19, 0.32, 1)
-water_reef_color = Color(0.1, 0.15, 0.27, 1)
+light_color = Color(0.8, 0.92, 0.96, 1)
+light_energy = 0.68
+water_deep_color = Color(0.1, 0.2, 0.32, 1)
+water_lagoon_color = Color(0.06, 0.16, 0.3, 1)
+water_shallow_color = Color(0.12, 0.26, 0.42, 1)
+water_reef_color = Color(0.096, 0.208, 0.336, 1)
 water_caustic_color = Color(0.55, 0.65, 0.9, 1)
-water_foam_color = Color(0.4, 0.46, 0.58, 1)
+water_foam_color = Color(0.252, 0.476, 0.732, 1)
 caustic_strength = 0.06
 grade_exposure = 1
-grade_saturation = 0.72
-grade_tint = Color(0.97, 1, 1, 1)
-grade_vignette = 0.38
-leaf_color = Color(0.69, 0.84, 0.9, 0.64)
+grade_saturation = 0.8
+grade_tint = Color(0.9, 0.98, 1.08, 1)
+grade_vignette = 0.42
+leaf_color = Color(0.4, 0.5, 0.55, 0.75)
 trail_count = 7
 trail_color = Color(0.69, 0.84, 0.9, 0.1)
-wind_velocity = Vector2(72, 11)
+wind_velocity = Vector2(80, 30)
 gust_period = 8
-leaf_count = 8
+leaf_count = 3
+weather = 2
 
 [node name="SwampFog" parent="." instance=ExtResource("ambient_fog")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
 fog_density = 0.11
-fog_color = Color(0.69, 0.84, 0.9, 1)
-fog_shadow_color = Color(0.483, 0.588, 0.63, 1)
-drift_velocity_mps = Vector2(1.008, 0.154)
+fog_color = Color(0.62, 0.74, 0.86, 1)
+fog_shadow_color = Color(0.434, 0.518, 0.602, 1)
+drift_velocity_mps = Vector2(1.12, 0.42)
 
 [node name="Boardwalk" parent="Exits/DownPath" index="3"]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.0, 0.103280, 1.917347)
@@ -765,5 +767,8 @@ transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.0, 0.107632, -4.91713
 
 [node name="Boardwalk" parent="Exits/RightPath" index="3"]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -5.16972, 0.119440, 0.141101)
+
+[node name="SilasSign" parent="." instance=ExtResource("silas_sign")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0.294, 19.4)
 
 [editable path="Environment/BaseGround"]

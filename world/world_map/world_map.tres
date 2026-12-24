@@ -528,6 +528,7 @@ safe_room = true
 has_campfire = true
 exits = Dictionary[int, String]({
 0: "res://world/biomes/misty_swamp/map/room_17.tscn",
+1: "res://world/biomes/misty_swamp/map/room_23.tscn",
 3: "res://world/biomes/misty_swamp/map/room_39.tscn"
 })
 
@@ -586,9 +587,10 @@ exits = Dictionary[int, String]({
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/misty_swamp/map/room_07.tscn"
 cell = Vector2i(-6, -2)
-display_name = "Herb Gatherer's Tent"
+display_name = "Violet Lantern Market"
 map_texture = ExtResource("art_misty_melaleuca")
-marker = 2
+marker = 3
+safe_room = true
 exits = Dictionary[int, String]({
 1: "res://world/biomes/misty_swamp/map/room_26.tscn",
 2: "res://world/biomes/misty_swamp/map/room_35.tscn",
@@ -609,8 +611,10 @@ exits = Dictionary[int, String]({
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/misty_swamp/map/room_09.tscn"
 cell = Vector2i(-1, -1)
-display_name = "Secret Root Hollow"
+display_name = "Grounded Boat Market"
 map_texture = ExtResource("art_misty_stump")
+marker = 3
+safe_room = true
 exits = Dictionary[int, String]({
 3: "res://world/biomes/misty_swamp/map/room_30.tscn"
 })
@@ -769,11 +773,13 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_7j74e"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/misty_swamp/map/room_23.tscn"
-cell = Vector2i(-8, -3)
-display_name = "Venom Elder Tree"
+cell = Vector2i(-8, 0)
+display_name = "Hollow Root Market"
 map_texture = ExtResource("art_misty_root_arch")
+marker = 3
+safe_room = true
 exits = Dictionary[int, String]({
-2: "res://world/biomes/misty_swamp/map/room_37.tscn"
+3: "res://world/biomes/misty_swamp/map/room_02.tscn"
 })
 
 [sub_resource type="Resource" id="Resource_b5oa4"]
@@ -914,7 +920,6 @@ cell = Vector2i(-6, -1)
 display_name = "Firefly Junction"
 map_texture = ExtResource("art_misty_lotus")
 safe_room = true
-has_campfire = true
 exits = Dictionary[int, String]({
 0: "res://world/biomes/misty_swamp/map/room_07.tscn",
 2: "res://world/biomes/misty_swamp/map/room_16.tscn",
@@ -942,7 +947,6 @@ map_texture = ExtResource("art_misty_mangrove")
 safe_room = true
 has_campfire = true
 exits = Dictionary[int, String]({
-0: "res://world/biomes/misty_swamp/map/room_23.tscn",
 1: "res://world/biomes/misty_swamp/map/room_20.tscn",
 2: "res://world/biomes/misty_swamp/map/room_13.tscn"
 })
@@ -951,8 +955,10 @@ exits = Dictionary[int, String]({
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/misty_swamp/map/room_38.tscn"
 cell = Vector2i(-6, 2)
-display_name = "Green Moss Detour"
+display_name = "Under-Pier Market"
 map_texture = ExtResource("art_misty_ferns")
+marker = 3
+safe_room = true
 exits = Dictionary[int, String]({
 0: "res://world/biomes/misty_swamp/map/room_12.tscn",
 2: "res://world/biomes/misty_swamp/map/room_43.tscn"

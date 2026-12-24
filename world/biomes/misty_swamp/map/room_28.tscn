@@ -83,6 +83,12 @@
 [ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/venom_vine.tscn" id="added_venom_vine"]
 
 [ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="audit_notice"]
+[ext_resource type="Resource" path="res://data/items/blueprints/blood_staff_blueprint.tres" id="blueprint"]
+[ext_resource type="Script" uid="uid://bmmcdjskrqbrf" path="res://world/objects/chest_item_drop.gd" id="chest_item_drop"]
+
+[sub_resource type="Resource" id="BlueprintDrop"]
+script = ExtResource("chest_item_drop")
+item = ExtResource("blueprint")
 
 [node name="room_28" unique_id=1930677417 instance=ExtResource("1_base")]
 editor_description = "28 — Raid Bãi Đước Đổ | Raid"
@@ -163,6 +169,7 @@ position = Vector3(-12.5, 0.2941, -10.0)
 position = Vector3(-11.0, 0.2941, -14.0)
 
 [node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("enemies")]
+chest_item_drops = Array[ExtResource("chest_item_drop")]([SubResource("BlueprintDrop")])
 position = Vector3(0, 0.2941122, -2)
 script = ExtResource("room_reward")
 wait_for_mushroom_brood = true

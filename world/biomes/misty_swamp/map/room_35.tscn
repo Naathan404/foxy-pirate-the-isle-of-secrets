@@ -4,8 +4,6 @@
 
 [ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/misty_swamp_room_35_ground.tres" id="ground_variant"]
 
-[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/campfire.tscn" id="campfire"]
-
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree.tscn" id="tree_01"]
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_02.tscn" id="tree_02"]
@@ -63,6 +61,7 @@
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_paper_lantern.tscn" id="district_paper_lantern"]
 
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_lantern_festival.tscn" id="district_lantern_festival"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/market/silas_sign_lantern.tscn" id="silas_sign"]
 
 [node name="room_35" instance=ExtResource("1_base")]
 editor_description = "35 — Ngã Ba Đom Đóm | Trung gian"
@@ -81,9 +80,6 @@ material_override = ExtResource("ground_variant")
 [node name="ShallowWater" parent="."]
 position = Vector3(0, 0.2941122, 0)
 water_cell_runs = PackedInt32Array(-55, 31, 34, -54, 29, 38, -53, 28, 42, -52, -36, -35, -52, 25, 43, -51, -39, -34, -51, 21, 45, -50, -40, -33, -50, 20, 45, -49, -42, -33, -49, 20, 45, -48, -43, -33, -48, 20, 45, -47, -47, -33, -47, 21, 44, -46, -49, -32, -46, 22, 44, -45, -50, -31, -45, 24, 43, -44, -51, -31, -44, 26, 43, -43, -51, -31, -43, 27, 43, -42, -51, -31, -42, 28, 43, -41, -52, -32, -41, 29, 44, -40, -52, -32, -40, 31, 43, -39, -52, -33, -39, 36, 43, -38, -52, -33, -37, -52, -34, -36, -51, -35, -35, -41, -36, 30, -48, -46, 31, -51, -42, 32, -53, -32, 33, -54, -30, 34, -56, -28, 35, -57, -28, 36, -57, -27, 37, -58, -27, 38, -57, -28, 39, -57, -29, 40, -56, -30, 41, -54, -30, 42, -52, -31, 42, 28, 33, 43, -51, -31, 43, 25, 34, 44, -50, -31, 44, 24, 34, 45, -50, -32, 45, 23, 36, 46, -49, -33, 46, 24, 38, 47, -49, -34, 47, 24, 39, 48, -48, -29, 48, 23, 39, 49, -47, -29, 49, 23, 38, 50, -48, -29, 50, 22, 36, 51, -49, -29, 51, 22, 34, 52, -49, -29, 52, 23, 32, 53, -50, -30, 54, -50, -30, 55, -49, -30, 56, -47, -30, 57, -44, -30, 58, -43, -31, 59, -43, -33, 60, -42, -35, 61, -41, -36)
-
-[node name="Campfire" parent="." instance=ExtResource("campfire")]
-position = Vector3(-5.5, 0.2941122, -4.5)
 
 [node name="DistrictGimmicks" type="Node3D" parent="."]
 editor_description = "Flying lanterns (misty_new_gimmicks.md): walking past a lantern lights it; with all eight lit they drift into the sky, and the street is a little brighter on later visits (add_district_gimmicks.js)."
@@ -746,35 +742,36 @@ shore_texture = ExtResource("swamp_shore")
 shore_rect = Vector4(-37.72324, -41.66904, 75.69053, 87.52884)
 shore_reach_meters = 16.0
 surface_height_meters = 0.294
-background_color = Color(0.15, 0.16, 0.32, 1)
-ambient_color = Color(0.74, 0.66, 0.6, 1)
-ambient_energy = 0.72
-light_color = Color(1, 0.79, 0.66, 1)
-light_energy = 0.72
-water_deep_color = Color(0.15, 0.16, 0.32, 1)
-water_lagoon_color = Color(0.08, 0.14, 0.18, 1)
-water_shallow_color = Color(0.14, 0.19, 0.2, 1)
-water_reef_color = Color(0.12, 0.21, 0.19, 1)
+background_color = Color(0.2, 0.1, 0.27, 1)
+ambient_color = Color(0.78, 0.56, 0.74, 1)
+ambient_energy = 0.7
+light_color = Color(1, 0.72, 0.52, 1)
+light_energy = 0.92
+water_deep_color = Color(0.2, 0.1, 0.27, 1)
+water_lagoon_color = Color(0.13, 0.08, 0.24, 1)
+water_shallow_color = Color(0.26, 0.13, 0.3, 1)
+water_reef_color = Color(0.208, 0.104, 0.24, 1)
 water_caustic_color = Color(0.95, 0.7, 0.4, 1)
-water_foam_color = Color(0.4, 0.36, 0.32, 1)
+water_foam_color = Color(0.476, 0.268, 0.54, 1)
 caustic_strength = 0.06
 grade_exposure = 1
-grade_saturation = 0.95
-grade_tint = Color(0.97, 0.93, 1, 1)
-grade_vignette = 0.42
-leaf_color = Color(0.62, 0.68, 0.86, 0.64)
+grade_saturation = 1.08
+grade_tint = Color(1.06, 0.93, 0.98, 1)
+grade_vignette = 0.4
+leaf_color = Color(1, 0.6, 0.3, 0.75)
 trail_count = 5
 trail_color = Color(0.62, 0.68, 0.86, 0.1)
-wind_velocity = Vector2(39, 7)
+wind_velocity = Vector2(24, -4)
 gust_period = 8
-leaf_count = 5
+leaf_count = 4
+weather = 6
 
 [node name="SwampFog" parent="." instance=ExtResource("ambient_fog")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
 fog_density = 0.1
-fog_color = Color(0.62, 0.68, 0.86, 1)
-fog_shadow_color = Color(0.434, 0.476, 0.602, 1)
-drift_velocity_mps = Vector2(0.546, 0.098)
+fog_color = Color(0.8, 0.54, 0.62, 1)
+fog_shadow_color = Color(0.56, 0.378, 0.434, 1)
+drift_velocity_mps = Vector2(0.336, -0.056)
 
 [node name="Boardwalk" parent="Exits/DownPath" index="3"]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.0, 0.103280, 1.917347)
@@ -784,5 +781,8 @@ transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.0, 0.107632, -4.91713
 
 [node name="Boardwalk" parent="Exits/LeftPath" index="3"]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 4.052438, 0.162171, 0.198302)
+
+[node name="SilasSign" parent="." instance=ExtResource("silas_sign")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.294, -18.4)
 
 [editable path="Environment/BaseGround"]

@@ -177,14 +177,14 @@ Raid 28 nằm trên tuyến cuối; phòng 03 là điểm nghỉ và lưu trư�
 | --- | --- | --- | --- | --- | --- | --- |
 | 00 | Bến Rừng Sương | Checkpoint | (10, 3) | Tây: 29; Đông: Hub | Checkpoint 1; lửa trại an toàn, không quái; cửa phải về Hub, cửa trái vào vùng. | 00 |
 | 01 | Trại Đước Già | Checkpoint | (6, 3) | Đông: 32; Tây: 33 | Lửa trại gần giữa phòng và trạm dịch chuyển dùng chung cấu hình với checkpoint 00 để về Castaway Cove. | 08 |
-| 02 | Trại Rễ Cuối | Checkpoint | (1, 3) | Bắc: 17; Tây: 39 | Checkpoint 3; chuẩn bị cho cụm cuối, đường tới boss còn nhiều lần đổi hướng. | 26 |
+| 02 | Trại Rễ Cuối | Checkpoint | (1, 3) | Bắc: 17; Tây: 39; Đông: 23 | Checkpoint 3; chuẩn bị cho cụm cuối. Cửa đông (đèn tím) sang chợ đen 23. | 26 |
 | 03 | Lối Vào Tâm Đầm | Checkpoint | (0, 5) | Đông: 40; Nam: 05; Bắc: 14 | Checkpoint 4; lửa trại an toàn để nghỉ và lưu ngay trước boss. | 31 |
 | 04 | Vườn Dược Đầm Lầy | Tài nguyên | (5, 2) | Bắc: 26; Nam: 33 | Bãi tài nguyên với 5 cây đước lấy gỗ và 7 cục đá. Đi nam về 33 hoặc bắc qua Raid 26. | 20 |
 | 05 | Tâm Đầm Cổ Thụ | Boss | (0, 6) | Bắc: 03 | Boss cuối vùng (**Seraphina, the Venomous**); phòng cuối nhánh ở góc tây nam, nền Large. | 34 |
 | 06 | Lều Ếch Phù Thủy | NPC / Shop | (5, 5) | Đông: 42; Nam: 27; Bắc: 34 | Bà Croak (`MadameCroak`, hình tạm) đứng ở khoảng đất trống lệch phải trung tâm. | 21 |
-| 07 | Lều Người Hái Thuốc | Trung gian | (4, 1) | Đông: 26; Nam: 35; Tây: 20 | Phòng nối phía bắc, có một Nấm và một Dây Leo. Nhân vật và chức năng cửa hàng chưa chốt. | 42 |
+| 07 | Chợ Đèn Tím | Silas | (4, 1) | Đông: 26; Nam: 35; Tây: 20 | Chợ đen của Silas giữa xóm phai màu. Không quái, không lửa trại. | 42 |
 | 08 | Hốc Đước Phát Sáng | Secret | (6, 2) | Bắc: 15 | Hạ 2 Nấm tinh anh để hiện rương Blueprint Hellfire Blunderbuss, 20–30 vàng và 1 đá nguyền. | 07 |
-| 09 | Hốc Rễ Bí Mật | Secret | (9, 2) | Tây: 30 | Hạ 2 Dây Leo để hiện rương Blueprint Blood Staff, 20–30 vàng và 1 đá nguyền. | 11 |
+| 09 | Chợ Thuyền Mắc Cạn | Silas | (9, 2) | Tây: 30 | Chợ đen đầu tiên của Misty. Blueprint Blood Staff của phòng cũ dời sang rương 28. | 11 |
 | 10 | Kho Báu Đầm Sâu | Secret | (2, 5) | Tây: 40 | Kho báu ẩn cuối nhánh phía đông của 40; quay lại để đi tới boss. | 32 |
 | 11 | Ngã Ba Lau Sậy | Gimmick | (8, 3) | Bắc: 30; Đông: 29; Nam: 24 | Sương mù nhẹ che hai hướng rẽ; đi bắc tới 30 hoặc nam qua Raid 24 và tuyến vòng về checkpoint 01. | 02 |
 | 12 | Bìa Rừng Rễ Chằng | Gimmick | (4, 4) | Đông: 34; Bắc: 16; Nam: 38 | Các dải bùn xen rễ và bờ khô giữa ba cửa; chọn tuyến vượt bùn. Dùng `MudZone` làm chậm và khóa Dash. | 14 |
@@ -198,7 +198,7 @@ Raid 28 nằm trên tuyến cuối; phòng 03 là điểm nghỉ và lưu trư�
 | 20 | Bãi Săn Trong Sương | Mobs | (3, 1) | Nam: 36; Tây: 37; Đông: 07 | Phòng chiến đấu thường thứ hai; tập trung vào quan sát quái trong sương. | 18 |
 | 21 | Raid Gốc Cây Rỗng | Raid | (7, 0) | Nam: 31 | Sương nền và bùn phủ khoảng 80% nền. Ba Bông Bật Gió nằm ở các khoảng trống nhỏ, hai trên đất khô và một dưới nước nông. Mỗi cây cho vài giây chạy nhanh hơn 30%, qua bùn không bị chậm. Raid chặn đá hai đợt, rương sau đợt cuối. | 10 |
 | 22 | Raid Ao Độc | Raid | (3, 3) | Bắc: 36; Đông: 16 | Raid ngõ cụt của khu giữa; quay lại Ngã Rẽ Sương Đặc khi hoàn thành. | 23 |
-| 23 | Raid Cổ Thụ Độc | Raid | (2, 0) | Nam: 37 | Raid ngõ cụt của khu tây; phần thưởng khám phá tùy chọn. | 33 |
+| 23 | Chợ Hốc Rễ | Silas | (2, 3) | Tây: 02 | Chợ đen cuối trước boss. Phòng Raid 23 cũ ở (2, 0) đã bỏ ngày 24/12/2026; số phòng dùng lại. | 33 |
 | 24 | Raid Bãi Lau Ngập | Raid | (8, 4) | Bắc: 11; Tây: 41 | Sương nền, bốn mảng bùn phủ khoảng 35% nền và lối khô nối hai cửa. Đi sâu vào phòng thì cổng đá chặn hai cửa; đấu bốn đợt quái và nhận rương sau đợt cuối. | 35 |
 | 25 | Raid Bến Nấm Độc | Raid | (6, 4) | Tây: 34; Nam: 42; Đông: 41 | Sương dày ở khu giao tranh, ba Đèn Soi Sương và một Hạt Soi Sáng ở giữa. Đi sâu vào phòng thì cổng đá chặn hai cửa; đấu hai đợt quái và nhận rương sau đợt cuối. | 37 |
 | 26 | Raid Vườn Rễ Siết | Raid | (5, 1) | Nam: 04; Tây: 07; Đông: 15 | Bùn phủ khoảng 65% nền, tập trung ở phía bắc. Chém Trụ Đồng Bộ ở khoảng đất khô phía nam để đấu năm đợt quái và nhận rương sau đợt cuối. | 39 |
@@ -210,10 +210,10 @@ Raid 28 nằm trên tuyến cuối; phòng 03 là điểm nghỉ và lưu trư�
 | 32 | Đường Ven Đầm | Trung gian | (7, 3) | Tây: 01; Nam: 41 | Sương nhẹ trên lối nối từ checkpoint 01 đến 41. | 09 |
 | 33 | Ngã Ba Bùn Nâu | Trung gian | (5, 3) | Đông: 01; Nam: 34; Bắc: 04; Tây: 16 | Bốn bãi bùn nhỏ xen giữa các lối rẽ. | 12 |
 | 34 | Bờ Đầm Phía Nam | Trung gian | (5, 4) | Bắc: 33; Tây: 12; Đông: 25; Nam: 06 | Bùn lầy. Hạ 1 Đom Đóm và 1 Dây Leo để nhận rương (phòng thường của khu; 3 quái kia dời vào Raid 25, 19/12/2026). | 13 |
-| 35 | Ngã Ba Đom Đóm | Trung gian | (4, 2) | Nam: 16; Bắc: 07; Tây: 36 | Hội tuyến Quiz 16 và tuyến tài nguyên qua Raid 26, NPC 07; tiếp tục sang khu tây. Đã đổi cửa đông thành cửa bắc. | 16 |
+| 35 | Ngã Ba Đom Đóm | Trung gian | (4, 2) | Nam: 16; Bắc: 07; Tây: 36 | Hội tuyến Quiz 16 và tuyến tài nguyên qua Raid 26, NPC 07; tiếp tục sang khu tây. Đã đổi cửa đông thành cửa bắc. Không còn lửa trại từ 24/12/2026 (save cũ chuyển sang 37). | 16 |
 | 36 | Ngã Rẽ Sương Đặc | Trung gian | (3, 2) | Đông: 35; Bắc: 20; Nam: 22 | Chọn lên phía bắc để đi sâu hoặc xuống Raid 22 ngõ cụt. | 17 |
-| 37 | Ngã Ba Cổ Thụ | Trung gian | (2, 1) | Đông: 20; Nam: 13; Bắc: 23 | Nhánh bắc tới Raid 23; nhánh nam tiếp tục tuyến ngoằn nghèo tới boss. | 19 |
-| 38 | Đường Vòng Rêu Xanh | Trung gian | (4, 5) | Nam: 43; Bắc: 12 | Nối đoạn trung gian 43 về Gimmick 12, hoàn thành vòng phía nam. Đã đổi cửa đông thành cửa nam. | 22 |
+| 37 | Ngã Ba Cổ Thụ | Trung gian | (2, 1) | Đông: 20; Nam: 13 | Lửa trại và ba Trụ Dồn Lực; đi tiếp về nam. Cửa bắc sang 23 cũ đã bỏ. | 19 |
+| 38 | Chợ Gầm Cầu Tàu | Silas | (4, 5) | Nam: 43; Bắc: 12 | Chợ đen trên đường vòng phía nam. Không quái, không lửa trại. | 22 |
 | 39 | Bờ Tây Sương Mù | Trung gian | (0, 3) | Đông: 02; Tây: 28; Nam: 14 | Từ checkpoint 02 đi tây qua Raid 28; tuyến mới ngoặt xuống 44 rồi về Gimmick 14. Đã đổi cửa nam thành cửa tây. | 27 |
 | 40 | Ngã Ba Vũng Tĩnh | Trung gian | (1, 5) | Bắc: 18; Tây: 03; Đông: 10 | Rẽ tây tiến boss hoặc rẽ đông khám phá kho báu 10. | 30 |
 | 41 | Lối Bờ Lau | Trung gian | (7, 4) | Đông: 24; Bắc: 32; Tây: 25 | Bắn cung vào ba Trụ Duy Trì. Mỗi trụ sáng 1,5 giây. Khi cả ba cùng sáng, trụ khóa trạng thái và rương xuất hiện. | 36 |
@@ -221,10 +221,16 @@ Raid 28 nằm trên tuyến cuối; phòng 03 là điểm nghỉ và lưu trư�
 | 43 | Bờ Rêu Vòng | Trung gian | (4, 6) | Đông: 27; Bắc: 38 | Phòng trung gian đổi vị trí với NPC 07; nối Raid 27 về 38, giãn nhịp trong vòng phía nam. | 40 |
 | 44 | Bờ Đước Ngoài | Trung gian | (-1, 4) | Bắc: 28; Đông: 14 | Đoạn nối sau Raid 28, tạo khoảng di chuyển trước phòng tiếp theo. | 44 |
 
+### Chợ đen của Silas (24/12/2026)
+
+Bốn phòng 09, 07, 38, 23 (theo thứ tự gặp từ Hub). Dựng bằng dạng `cho_den`; đồ của chợ ở
+`world/biomes/misty_swamp/objects/market/`. Đèn tím (`silas_sign_lantern.tscn`) đứng cạnh cửa của
+mỗi phòng kề: thấy đèn tím là biết sau cửa có Silas. Không đặt lửa trại trong chợ đen.
+
 ### Kiểm tra sơ đồ V2
 
 - Đủ **45 phòng**: 16 trung gian và 29 đặc thù; room 08 là Secret và room 03 là checkpoint.
-- Tất cả phòng tới được từ 00; **54 liên kết nội vùng hai chiều** (46 của V2 + 8 lối mới ngày 18/12/2026).
+- Tất cả phòng tới được từ 00; **54 liên kết nội vùng hai chiều** (46 của V2 + 8 lối mới ngày 18/12/2026; ngày 24/12/2026 đổi 23–37 thành 23–02).
 - Năm Raid mới đều có hai cửa; không có kết nối trực tiếp giữa Mobs, Raid hoặc Boss.
 - Chỉ 05, 08, 09, 10, 21, 23 có một lối (22 có thêm cửa đông sang 16 từ 18/12/2026).
 - Hai NPC ở hai cụm khác nhau, không sát ô; đường ngắn nhất giữa chúng dài 7 liên kết.
