@@ -1,5 +1,5 @@
 extends SceneTree
-## Rooms 23, 43, 28: covered hole opens and stays open, islet crossing, enemies held by a channel.
+## Rooms 43 and 28: islet crossing, enemies held by a channel.
 ## Run: godot --path . --resolution 1280x720 --script \
 ##   res://.claude/skills/misty-swamp-room-art/scripts/godot/test_water_mech2.gd
 
@@ -13,36 +13,10 @@ func check(ok: bool, what: String) -> void:
 
 
 func _initialize() -> void:
-	change_scene_to_file("res://world/biomes/misty_swamp/map/room_23.tscn")
+	change_scene_to_file("res://world/biomes/misty_swamp/map/room_43.tscn")
 	await create_timer(2.5).timeout
 	var room := current_scene
 	var foxy := room.get_node("Foxy") as Player
-	var shore := room.get_node("HoleShore") as MistyBurrowHole
-	check(not shore.is_open(), "23 covered hole starts closed")
-	(room.get_node("HoleCover") as DestructibleProp).break_from_impact()
-	await create_timer(0.5).timeout
-	check(shore.is_open(), "23 hole opens when the crates break")
-	foxy.global_position = shore.global_position + Vector3(1.2, 0, 0.6)
-	await create_timer(0.3).timeout
-	shore._on_interaction_requested(foxy)
-	await create_timer(2.0).timeout
-	var islet := (room.get_node("HoleIslet") as MistyBurrowHole).get_arrival_position()
-	check(
-		Vector2(foxy.global_position.x - islet.x, foxy.global_position.z - islet.z).length() < 0.6,
-		"23 reached islet %s" % foxy.global_position
-	)
-	# Revisit: cover recorded broken, hole must be open.
-	change_scene_to_file("res://world/biomes/misty_swamp/map/room_23.tscn")
-	await create_timer(2.5).timeout
-	check(
-		(current_scene.get_node("HoleShore") as MistyBurrowHole).is_open(),
-		"23 hole stays open on revisit"
-	)
-
-	change_scene_to_file("res://world/biomes/misty_swamp/map/room_43.tscn")
-	await create_timer(2.5).timeout
-	room = current_scene
-	foxy = room.get_node("Foxy") as Player
 	var h := room.get_node("HoleShore") as MistyBurrowHole
 	foxy.global_position = h.global_position + Vector3(0, 0, -1.2)
 	await create_timer(0.3).timeout

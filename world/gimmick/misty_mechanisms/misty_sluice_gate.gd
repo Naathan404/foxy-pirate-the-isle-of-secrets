@@ -9,6 +9,8 @@ signal flowed
 const BODY_RADIUS_METERS := 0.6
 const BODY_HEIGHT_METERS := 2.4
 const RATTLE_METERS := 0.06
+const DRY_PROMPT := "MISTY_15_GATE_DRY"
+const WATER_COLOR := Color(0.45, 0.85, 1.0)
 
 @export var plot_a: MistyFloodPlot
 @export var plot_b: MistyFloodPlot
@@ -20,8 +22,9 @@ const RATTLE_METERS := 0.06
 var _visual: Sprite3D
 var _closed_texture: Texture2D
 var _flowing := false
-var _status_key: StringName
-@onready var _status := $Status as Label3D
+var _flow_left := 0.0
+
+@onready var _cue := $Cue as GimmickCue
 
 
 func _ready() -> void:
@@ -29,29 +32,28 @@ func _ready() -> void:
 	if _visual != null:
 		_closed_texture = _visual.texture
 	_build()
-	_update_status()
 
 
-func _process(_delta: float) -> void:
-	_update_status()
+func _process(delta: float) -> void:
+	_flow_left = maxf(_flow_left - delta, 0.0)
+	_refresh_cue()
 
 
 func _plots_busy() -> bool:
 	return plot_a.water_in_motion or plot_b.water_in_motion
 
 
-func _update_status() -> void:
+func _refresh_cue() -> void:
 	if plot_a == null or plot_b == null:
 		return
-	var key := &"MISTY_15_GATE_DRY"
-	if _plots_busy():
-		key = &"MISTY_15_GATE_FLOWING"
-	elif plot_a.flooded or plot_b.flooded:
-		key = &"MISTY_15_GATE_READY"
-	if key == _status_key:
-		return
-	_status_key = key
-	_status.text = key
+	if _flowing:
+		_cue.say("")
+		_cue.dial(_flow_left / flow_seconds, WATER_COLOR)
+	elif _plots_busy() or not (plot_a.flooded or plot_b.flooded):
+		if _cue.ring != GimmickCue.Ring.BLOCKED:
+			_cue.block(DRY_PROMPT)
+	elif _cue.ring != GimmickCue.Ring.STRIKE:
+		_cue.reset()
 
 
 func is_flowing() -> bool:
@@ -80,6 +82,7 @@ func receive_damage(damage: DamageContext) -> float:
 
 func _flow(from: MistyFloodPlot, to: MistyFloodPlot) -> void:
 	_flowing = true
+	_flow_left = flow_seconds
 	from.water_in_motion = true
 	to.water_in_motion = true
 	if _visual != null and open_texture != null:

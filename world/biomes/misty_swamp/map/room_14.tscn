@@ -90,6 +90,10 @@ water_cell_runs = PackedInt32Array(27, -61, -59, 28, -62, -55, 29, -62, -54, 30,
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2941122, 7)
 size = Vector2(10, 5)
 fog_height = 1.6
+edge_softness = 4.0
+fog_color = Color(0.74, 0.5, 0.46, 1)
+fog_shadow_color = Color(0.42, 0.24, 0.23, 1)
+density = 0.7
 
 [node name="MudPatches" parent="." instance=ExtResource("mud_zone")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2941122, 0)

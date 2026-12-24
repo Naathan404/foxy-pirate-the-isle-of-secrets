@@ -13,6 +13,14 @@ const HIT_PAUSE_SECONDS := 0.45
 const BODY_RADIUS_METERS := 0.5
 const BODY_HEIGHT_METERS := 1.8
 const TURN_SECONDS := 0.15
+## The mirror's plane drawn on the ground, so its angle reads at a glance.
+const LINE_TEXTURE := preload(
+	"res://assets/sprites/biomes/misty_swamp/props/district/misty_mirror_beam.png"
+)
+const LINE_COLOR := Color(1.0, 0.86, 0.5, 0.9)
+const LINE_WIDTH_METERS := 0.35
+const LINE_LENGTH_METERS := 3.0
+const LINE_HEIGHT_METERS := 0.08
 
 @export_range(0, 7) var step: int = 0
 ## One picture per step, in order (0°, 45°, ... 315°). Same frame size.
@@ -20,7 +28,9 @@ const TURN_SECONDS := 0.15
 
 var _visual: Sprite3D
 var _last_blow_msec := -1000000
-var _direction_mark: MeshInstance3D
+var _direction_mark: Sprite3D
+
+@onready var _cue := $Cue as GimmickCue
 
 
 func _ready() -> void:
@@ -34,6 +44,11 @@ func _ready() -> void:
 func line_direction() -> Vector3:
 	var angle := deg_to_rad(step * 45.0)
 	return Vector3(cos(angle), 0.0, sin(angle))
+
+
+## The puzzle is solved: it still turns, but no longer asks to be struck.
+func settle() -> void:
+	_cue.finish()
 
 
 ## `direction` reflected off the mirror line.
@@ -66,15 +81,15 @@ func _show_step() -> void:
 
 
 func _build_direction_mark() -> void:
-	_direction_mark = MeshInstance3D.new()
-	var strip := BoxMesh.new()
-	strip.size = Vector3(2.5, 0.03, 0.15)
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = Color(0.88, 0.75, 0.48)
-	strip.material = material
-	_direction_mark.mesh = strip
-	_direction_mark.position.y = 0.08
+	_direction_mark = Sprite3D.new()
+	_direction_mark.texture = LINE_TEXTURE
+	_direction_mark.axis = Vector3.AXIS_Y
+	_direction_mark.shaded = false
+	_direction_mark.modulate = LINE_COLOR
+	_direction_mark.pixel_size = LINE_WIDTH_METERS / LINE_TEXTURE.get_height()
+	var length := LINE_TEXTURE.get_width() * _direction_mark.pixel_size
+	_direction_mark.scale.x = LINE_LENGTH_METERS / length
+	_direction_mark.position.y = LINE_HEIGHT_METERS
 	add_child(_direction_mark)
 
 

@@ -11,10 +11,8 @@ const STAND_ACTIONS: Array[StringName] = [
 const SEAT_OFFSET := Vector3(0.0, 0.0, 0.35)
 const VIEW_DISTANCE_SCALE := 1.7
 const CAMERA_BLEND_SECONDS := 1.2
-const NOTE_SECONDS := 3.0
-const NOTE_HEIGHT_METERS := 2.6
-const NOTE_FONT_SIZE := 44
-const NOTE_PIXEL_SIZE := 0.012
+const REST_COLOR := Color(0.65, 1.0, 0.77)
+const RESTED_TEXT := "Rested: %d%% faster for %d seconds"
 ## Input pressed on the frame she sits must not stand her straight back up.
 const SIT_GRACE_SECONDS := 0.3
 
@@ -26,22 +24,13 @@ const SIT_GRACE_SECONDS := 0.3
 var _player: Player
 var _seated := 0.0
 var _rested := false
-var _rest_hint: Label3D
 
 @onready var _area: Node = $InteractionArea
+@onready var _cue := $Cue as GimmickCue
 
 
 func _ready() -> void:
 	_area.interaction_requested.connect(_sit)
-	_rest_hint = Label3D.new()
-	_rest_hint.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_rest_hint.no_depth_test = true
-	_rest_hint.font_size = NOTE_FONT_SIZE
-	_rest_hint.pixel_size = NOTE_PIXEL_SIZE
-	_rest_hint.outline_size = 10
-	_rest_hint.position.y = NOTE_HEIGHT_METERS
-	_rest_hint.hide()
-	add_child(_rest_hint)
 	set_process(false)
 
 
@@ -58,7 +47,7 @@ func _sit(player: Player) -> void:
 		return
 	_player = player
 	_seated = 0.0
-	_rest_hint.visible = not _rested
+	_cue.finish()
 	_area.call("set_interaction_enabled", false)
 	_area.call("hide_prompt_immediately")
 	player.blocked = true
@@ -75,12 +64,13 @@ func _process(delta: float) -> void:
 		return
 	_seated += delta
 	if not _rested:
-		_rest_hint.text = tr(&"MISTY_01_RESTING") % ceili(maxf(0.0, rest_seconds - _seated))
+		_cue.dial(_seated / rest_seconds, REST_COLOR)
 	if not _rested and _seated >= rest_seconds:
 		_rested = true
-		_rest_hint.hide()
+		_cue.finish()
 		_player.apply_rest(rest_duration_seconds, rest_multiplier)
-		_show_note()
+		var percent := roundi((rest_multiplier - 1.0) * 100.0)
+		_cue.announce(RESTED_TEXT, [percent, roundi(rest_duration_seconds)])
 	if _seated < SIT_GRACE_SECONDS:
 		return
 	for action: StringName in STAND_ACTIONS:
@@ -90,7 +80,10 @@ func _process(delta: float) -> void:
 
 
 func _stand() -> void:
-	_rest_hint.hide()
+	if _rested:
+		_cue.finish()
+	else:
+		_cue.reset()
 	set_process(false)
 	if is_instance_valid(_player):
 		_player.blocked = false
@@ -99,21 +92,3 @@ func _stand() -> void:
 			camera.end_area_framing(self, CAMERA_BLEND_SECONDS)
 	_player = null
 	_area.call("set_interaction_enabled", true)
-
-
-func _show_note() -> void:
-	var note := Label3D.new()
-	var percent := roundi((rest_multiplier - 1.0) * 100.0)
-	note.text = tr("Rested: %d%% faster for %d seconds") % [percent, roundi(rest_duration_seconds)]
-	note.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	note.no_depth_test = true
-	note.modulate = Color(0.65, 1, 0.77)
-	note.font_size = NOTE_FONT_SIZE
-	note.pixel_size = NOTE_PIXEL_SIZE
-	note.outline_size = 10
-	note.position = Vector3(0.0, NOTE_HEIGHT_METERS, 0.0)
-	add_child(note)
-	var fade := create_tween()
-	fade.tween_interval(NOTE_SECONDS)
-	fade.tween_property(note, "modulate:a", 0.0, 0.5)
-	fade.tween_callback(note.queue_free)

@@ -10,6 +10,9 @@ const PULSE_SPEED := 11.0
 const PULSE_DEPTH := 0.25
 const DISCHARGE_SECONDS := 0.6
 const CHARGE_REVEAL_METERS := 5.0
+const TAUGHT_IDLE_GLOW := 0.55
+const LURE_PROMPT := "MISTY_CUE_ROD"
+const CHARGE_COLOR := Color(1.0, 0.5, 0.35)
 
 ## Peak energy of the tip lamp at the end of a charge.
 @export_range(0.0, 20.0, 0.5) var lamp_energy: float = 5.0
@@ -22,7 +25,8 @@ var _clock := 0.0
 
 @onready var _glow: Sprite3D = $Glow
 @onready var _lamp: OmniLight3D = $Lamp
-@onready var _charge_hint := get_node_or_null("ChargeHint") as Label3D
+## Rooms that teach luring enemies to the rod add one: its ring runs down to the strike.
+@onready var _cue := get_node_or_null("Cue") as GimmickCue
 
 
 func _ready() -> void:
@@ -35,7 +39,9 @@ func _process(delta: float) -> void:
 		_charge_elapsed += delta
 		var progress := clampf(_charge_elapsed / maxf(_charge_seconds, 0.01), 0.0, 1.0)
 		var pulse := 1.0 - PULSE_DEPTH + PULSE_DEPTH * sin(_clock * PULSE_SPEED * (1.0 + progress))
-		var idle := IDLE_GLOW if _charge_hint == null else 0.55
+		var idle := IDLE_GLOW if _cue == null else TAUGHT_IDLE_GLOW
+		if _cue != null:
+			_cue.dial(1.0 - progress, CHARGE_COLOR)
 		_apply_glow(lerpf(idle, CHARGED_GLOW, progress) * pulse)
 	elif _discharge_remaining > 0.0:
 		_discharge_remaining = maxf(0.0, _discharge_remaining - delta)
@@ -51,8 +57,8 @@ func strike_point() -> Vector3:
 func begin_charge(seconds: float) -> void:
 	_charging = true
 	_charge_seconds = seconds
-	if _charge_hint != null:
-		_charge_hint.show()
+	if _cue != null:
+		_cue.say(LURE_PROMPT)
 		_set_charge_reveal(true)
 		_apply_glow(CHARGED_GLOW * 0.65)
 	_charge_elapsed = 0.0
@@ -60,16 +66,16 @@ func begin_charge(seconds: float) -> void:
 
 func discharge() -> void:
 	_charging = false
-	if _charge_hint != null:
-		_charge_hint.hide()
+	if _cue != null:
+		_cue.finish()
 		_set_charge_reveal(false)
 	_discharge_remaining = DISCHARGE_SECONDS
 
 
 func cancel_charge() -> void:
 	_charging = false
-	if _charge_hint != null:
-		_charge_hint.hide()
+	if _cue != null:
+		_cue.finish()
 		_set_charge_reveal(false)
 	_discharge_remaining = 0.0
 	_apply_glow(IDLE_GLOW)

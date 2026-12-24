@@ -335,9 +335,7 @@ editor_description = "Striking it calls the raid and shuts the arrival door too.
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 1.5)
 script = ExtResource("raid_pillar")
 stage = NodePath("../Raid/Stage")
-show_chest_goal = true
 fog_reveal_radius_meters = 0.0
-show_status = true
 
 [node name="Announcement" type="Node" parent="." index="13" unique_id=556286907 node_paths=PackedStringArray("quiet_after")]
 editor_description = "Room title card shown each time Foxy arrives (EN key; VI in gameplay_vi.tres)."

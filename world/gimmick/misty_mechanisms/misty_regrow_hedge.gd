@@ -9,6 +9,9 @@ const BODY_HEIGHT_METERS := 1.8
 const STUMP_SCALE := 0.25
 const SHAKE_SECONDS := 0.12
 const PUSH_CLEARANCE_METERS := 0.6
+## The ring counts down until the hedge closes again, then turns red as the shoots rise.
+const GAP_COLOR := Color(0.62, 1.0, 0.62)
+const WARNING_COLOR := Color(1.0, 0.45, 0.32)
 
 @export var size := Vector2(2.4, 1.2)
 @export_range(1, 10) var hits_to_cut: int = 2
@@ -28,7 +31,7 @@ var _body_shape: CollisionShape3D
 var _visual: Node3D
 var _full_texture: Texture2D
 
-@onready var _status: Label3D = $Status
+@onready var _cue := $Cue as GimmickCue
 
 
 func _ready() -> void:
@@ -49,7 +52,6 @@ func receive_damage(damage: DamageContext) -> float:
 	_hits += 1
 	if _hits < hits_to_cut:
 		_shake()
-		_status.text = &"MISTY_33_CUT_AGAIN"
 		return 0.0
 	_hits = 0
 	_cut = true
@@ -57,26 +59,22 @@ func receive_damage(damage: DamageContext) -> float:
 	_regrow_left = regrow_seconds
 	_body_shape.set_deferred("disabled", true)
 	_set_growth(STUMP_SCALE, cut_texture)
-	_status.text = &"MISTY_33_GAP"
+	_cue.say("")
 	return 0.0
 
 
 func _physics_process(delta: float) -> void:
-	var player := get_tree().get_first_node_in_group(&"player") as Node3D
-	_status.visible = player != null and global_position.distance_to(player.global_position) <= 7.0
 	if not _cut:
 		return
 	_regrow_left -= delta
+	_cue.dial(_regrow_left / regrow_seconds, WARNING_COLOR if _warned else GAP_COLOR)
 	if not _warned and _regrow_left <= warning_seconds:
 		_warned = true
-		_status.text = &"MISTY_33_REGROW"
-		_status.modulate = Color(1, 0.77, 0.38)
 		_set_growth(0.6, growing_texture, warning_seconds)
 	if _regrow_left > 0.0:
 		return
 	_cut = false
-	_status.text = &"MISTY_33_CUT"
-	_status.modulate = Color.WHITE
+	_cue.reset()
 	_set_growth(1.0, _full_texture)
 	_close_on_whoever_is_inside()
 	_body_shape.set_deferred("disabled", false)

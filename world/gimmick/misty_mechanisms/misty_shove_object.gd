@@ -14,6 +14,10 @@ signal stopped(position: Vector3)
 enum Mode { SLIDE, LAUNCH }
 
 ## Every shove object joins this group so vents and tests can find it.
+const PATH_TEXTURE := preload(
+	"res://assets/sprites/biomes/misty_swamp/props/district/misty_zone_lane.png"
+)
+const PATH_WIDTH_METERS := 1.0
 const GROUP := &"misty_shove"
 const PLAYER_GROUP := &"player"
 const ENEMY_GROUP := &"enemy"
@@ -72,6 +76,8 @@ var _visual: Node3D
 var _sprite: Sprite3D
 var _sweep_shape := SphereShape3D.new()
 
+@onready var _cue := get_node_or_null("Cue") as GimmickCue
+
 
 func _ready() -> void:
 	add_to_group(GROUP)
@@ -108,9 +114,7 @@ func is_moving() -> bool:
 func lock_at(point: Vector3) -> void:
 	_moving = false
 	_locked = true
-	var marker := get_node_or_null("InteractionMarker") as Label3D
-	if marker != null:
-		marker.hide()
+	_invite(false)
 	global_position = Vector3(point.x, global_position.y, point.z)
 
 
@@ -138,6 +142,9 @@ func _start_move(direction: Vector3, shover: Node) -> void:
 	_direction = direction
 	_remaining_meters = travel_meters
 	_moving = true
+	_invite(false)
+	if _cue != null:
+		_cue.count_use()
 	_hit_this_move.clear()
 	# Whoever shoved it is standing right behind it, not in its path.
 	if shover != null:
@@ -152,18 +159,18 @@ func _show_launch_path(direction: Vector3) -> void:
 	var path := motion * _sweep_fraction(motion)
 	if path.length() <= 0.1:
 		return
-	var mark := MeshInstance3D.new()
-	var strip := BoxMesh.new()
-	strip.size = Vector3(0.18, 0.02, path.length())
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = burst_profile.telegraph_color
-	strip.material = material
-	mark.mesh = strip
+	var mark := Sprite3D.new()
+	mark.texture = PATH_TEXTURE
+	mark.axis = Vector3.AXIS_Y
+	mark.shaded = false
+	mark.modulate = burst_profile.telegraph_color
+	mark.pixel_size = PATH_WIDTH_METERS / PATH_TEXTURE.get_width()
+	mark.scale.z = path.length() / (PATH_TEXTURE.get_height() * mark.pixel_size)
 	add_child(mark)
-	mark.global_position = global_position + path * 0.5 + Vector3.UP * 0.08
-	mark.look_at(mark.global_position + direction)
 	mark.top_level = true
+	mark.global_position = global_position + path * 0.5 + Vector3.UP * 0.08
+	# The arrows of the art run along +Z.
+	mark.rotation.y = atan2(direction.x, direction.z)
 	var lifetime := mark.create_tween()
 	lifetime.tween_interval(path.length() / speed_mps)
 	lifetime.tween_callback(mark.queue_free)
@@ -178,8 +185,20 @@ func _finish_move() -> void:
 	_shoves += 1
 	if shoves_before_breaking > 0 and _shoves >= shoves_before_breaking:
 		_break_apart()
-	elif worn_texture != null and _sprite != null:
+		return
+	_invite(true)
+	if worn_texture != null and _sprite != null:
 		_sprite.texture = worn_texture
+
+
+## Shows the strike ring only while a hit would move it.
+func _invite(usable: bool) -> void:
+	if _cue == null:
+		return
+	if usable and not _locked and not _hidden:
+		_cue.reset()
+	else:
+		_cue.finish()
 
 
 ## Fraction (0..1) of `motion` the footprint can travel before walls or water edges stop it.
@@ -254,6 +273,7 @@ func _on_wave_started(number: int) -> void:
 
 func _hide_underground() -> void:
 	_hidden = true
+	_invite(false)
 	_visual.position.y = -RISE_DEPTH_METERS
 	_visual.visible = false
 	_set_solid(false)
@@ -272,6 +292,7 @@ func _rise() -> void:
 		await get_tree().physics_frame
 		waited += get_physics_process_delta_time()
 	_set_solid(true)
+	_invite(true)
 
 
 func _someone_inside() -> bool:

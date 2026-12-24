@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_scarecrow_spin_02.png" id="art_1"]
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_scarecrow_spin_03.png" id="art_2"]
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_scarecrow_broken.png" id="art_3"]
+[ext_resource type="PackedScene" path="res://world/gimmick/cue/gimmick_cue.tscn" id="cue"]
 
 [node name="MistyScarecrow" type="Node3D"]
 editor_description = "Scarecrow decoy (Misty room 19): Foxy's hit makes it spin 6 s; enemies within 10 m go for it; its arms lash everyone within 1.8 m every second (2 HP enemies, 1 HP Foxy). Breaks after 2 spins."
@@ -31,12 +32,7 @@ shaded = true
 alpha_cut = 1
 texture = ExtResource("2_art")
 
-[node name="InteractionMarker" type="Label3D" parent="."]
-position = Vector3(0, 3.9, 0)
-billboard = 1
-pixel_size = 0.014
-modulate = Color(1, 0.84, 0.4, 1)
-outline_modulate = Color(0.13, 0.1, 0.06, 1)
-text = "◆"
-font_size = 36
-outline_size = 9
+[node name="Cue" parent="." instance=ExtResource("cue")]
+prompt = "MISTY_CUE_SCARECROW"
+card_height_meters = 3.4
+learn_key = &"scarecrow"

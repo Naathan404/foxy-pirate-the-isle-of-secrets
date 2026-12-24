@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_dye_vat.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_dye_vat_amber.png" id="2_art"]
+[ext_resource type="PackedScene" path="res://world/gimmick/cue/gimmick_cue.tscn" id="cue"]
 
 [node name="MistyDyeVat" type="Node3D"]
 editor_description = "Dyer's vat (Misty room 20): any hit splashes dye over 4 m; dyed enemies show through the grey and take 20% more damage for 12 s; dyed Foxy draws enemies within 14 m. Refills in 10 s. Needs a MistyGreyVeil in the room. Base look: amber; colour variants inherit this scene."
@@ -23,3 +24,8 @@ billboard = 2
 shaded = true
 alpha_cut = 1
 texture = ExtResource("2_art")
+
+[node name="Cue" parent="." instance=ExtResource("cue")]
+prompt = "MISTY_CUE_VAT"
+learn_key = &"dye_vat"
+ring_diameter_meters = 3.0

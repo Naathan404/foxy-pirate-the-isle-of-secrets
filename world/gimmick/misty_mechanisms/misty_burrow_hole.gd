@@ -26,6 +26,7 @@ var _busy := false
 var _open := false
 
 @onready var _area: NpcInteractionArea = $InteractionArea
+@onready var _cue := $Cue as GimmickCue
 
 
 func _ready() -> void:
@@ -57,6 +58,10 @@ func _on_cover_removed() -> void:
 func _set_open(value: bool) -> void:
 	# The dug rim still shows round the cover, a hint that something lies under it.
 	_open = value
+	if value:
+		_cue.reset()
+	else:
+		_cue.finish()
 	_area.set_interaction_enabled(value)
 
 

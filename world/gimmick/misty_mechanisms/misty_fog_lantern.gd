@@ -24,6 +24,8 @@ func receive_damage(damage: DamageContext) -> float:
 	):
 		return 0.0
 	_set_lit(not _lit)
+	if _lit:
+		_cue.count_use()
 	return _confirm_gimmick_hit(damage)
 
 
@@ -31,6 +33,10 @@ func _set_lit(lit: bool) -> void:
 	_lit = lit
 	_set_art_active(lit)
 	_ember.visible = not lit
+	if lit:
+		_cue.finish()
+	else:
+		_cue.reset()
 	_light.omni_range = light_radius_meters
 	_light.visible = lit
 	for node: Node in get_tree().get_nodes_in_group(DenseFogZone.FOG_ZONE_GROUP):

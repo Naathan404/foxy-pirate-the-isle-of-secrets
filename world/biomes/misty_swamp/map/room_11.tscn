@@ -213,42 +213,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 0.2941122, 16.75)
 speed_boost_duration_seconds = 6.0
 respawn_seconds = 12.0
 
-[node name="11_BULB" type="Label3D" parent="SpeedPlants/SouthGaleBulb"]
-position = Vector3(0, 1.9, 0)
-billboard = 1
-no_depth_test = true
-font_size = 44
-outline_size = 12
-pixel_size = 0.008
-text = "MISTY_11_BULB"
-
 [node name="NorthGaleBulb" parent="SpeedPlants" instance=ExtResource("gale_bulb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.2941122, -7.25)
 speed_boost_duration_seconds = 6.0
 respawn_seconds = 12.0
 
-[node name="11_BULB" type="Label3D" parent="SpeedPlants/NorthGaleBulb"]
-position = Vector3(0, 1.9, 0)
-billboard = 1
-no_depth_test = true
-font_size = 44
-outline_size = 12
-pixel_size = 0.008
-text = "MISTY_11_BULB"
-
 [node name="EastGaleBulb" parent="SpeedPlants" instance=ExtResource("gale_bulb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.2941122, 4.75)
 speed_boost_duration_seconds = 6.0
 respawn_seconds = 12.0
-
-[node name="11_BULB" type="Label3D" parent="SpeedPlants/EastGaleBulb"]
-position = Vector3(0, 1.9, 0)
-billboard = 1
-no_depth_test = true
-font_size = 44
-outline_size = 12
-pixel_size = 0.008
-text = "MISTY_11_BULB"
 
 [node name="DistrictGimmicks" type="Node3D" parent="."]
 editor_description = "District gimmicks (add_district_gimmicks.js)."

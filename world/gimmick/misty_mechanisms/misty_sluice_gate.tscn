@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_sluice_gate.png" id="2_art"]
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_sluice_gate_open.png" id="3_open"]
 [ext_resource type="AudioStream" path="res://assets/audio/world/water_geyser.wav" id="4_flow"]
+[ext_resource type="PackedScene" path="res://world/gimmick/cue/gimmick_cue.tscn" id="cue"]
 
 [node name="MistySluiceGate" type="Node3D"]
 editor_description = "Sluice gate (Misty room 15): a hit sends the water from whichever of its two plots is flooded into the other."
@@ -19,10 +20,7 @@ shaded = true
 alpha_cut = 1
 texture = ExtResource("2_art")
 
-[node name="Status" type="Label3D" parent="."]
-position = Vector3(0, 3.0, 0)
-billboard = 1
-font_size = 44
-outline_size = 12
-pixel_size = 0.008
-no_depth_test = true
+[node name="Cue" parent="." instance=ExtResource("cue")]
+prompt = "MISTY_CUE_SLUICE"
+card_height_meters = 3.2
+ring_diameter_meters = 2.8

@@ -120,8 +120,9 @@ Số liệu mặc định ở `fog.md`; phòng được phép chỉnh trên inst
 | `ExitSeal` (`world/gimmick/progression/exit_seal.gd`) | Đóng một cửa tới khi mở | `room`, `exit` (Bắc 1, Đông 2, Nam 4, Tây 8), `open_flag`, `hide_path_while_sealed` cho lối bí mật |
 | `RoomReward` (`misty_room_reward.gd`) | Sinh một rương khi đủ điều kiện | `Marker3D` đặt đúng chỗ rương (đất khô, thoáng); `enemies`, `sustain_pillars`, `exit_seal`, `sync_pillar`, `completion_flag`, vàng và vật phẩm. Điều kiện là trụ mà không khóa cửa thì dùng `sync_pillar` (room_30) |
 
-Nhãn trạng thái của trụ (`show_status`) đang là chuỗi tiếng Việt viết cứng trong code; đừng thêm
-nhãn mới kiểu đó (`AGENTS.md`, mục Localization).
+Gimmick không có chữ nổi: trạng thái đọc qua vòng dưới chân và thẻ phím của `GimmickCue`
+([`docs/world/gimmick_cues.md`](../../../../docs/world/gimmick_cues.md)). Không đặt đồ trang trí
+cùng hình với gimmick của phòng.
 
 ### Raid
 

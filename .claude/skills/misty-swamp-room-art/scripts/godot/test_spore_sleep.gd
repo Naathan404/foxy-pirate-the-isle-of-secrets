@@ -9,7 +9,8 @@ const SETTLE_FRAMES := 60
 const MUSHROOM := preload("res://gameplay/enemies/mushroom/mushroom.tscn")
 const BURST_WAIT_SECONDS := 1.2
 const NEXT_HIT_WAIT_SECONDS := 0.6
-const WAKE_WAIT_SECONDS := 2.5
+## Neighbouring sacs burst in a chain and may put the mushroom to sleep again.
+const WAKE_WAIT_SECONDS := 7.0
 
 var _failures := 0
 

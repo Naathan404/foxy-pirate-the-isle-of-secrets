@@ -68,14 +68,17 @@ func _queue_completion_check() -> void:
 
 
 func _refresh_progress() -> void:
-	var progress := get_node_or_null("FlagProgress") as Label3D
-	if progress == null:
+	var cue := get_node_or_null("Cue") as GimmickCue
+	if cue == null:
 		return
 	var done := 0
 	for flag in required_flags:
 		done += int(_game_manager.has_story_flag(flag))
-	progress.text = tr(&"MISTY_17_PROGRESS") % [done, required_flags.size()]
-	progress.visible = done < required_flags.size()
+	if done >= required_flags.size():
+		cue.finish()
+		return
+	cue.dial(done / float(required_flags.size()))
+	cue.say("MISTY_17_PROGRESS", GimmickCue.Press.NONE, [done, required_flags.size()])
 
 
 func _check_completion() -> void:

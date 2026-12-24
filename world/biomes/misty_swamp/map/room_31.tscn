@@ -60,8 +60,9 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/misty_backdrop_tree_05.tscn" id="backdrop_05"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_fence_b.tscn" id="city_fence_b"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_cart.tscn" id="city_cart"]
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_scarecrow.tscn" id="city_scarecrow"]
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_sluice_gate.tscn" id="city_sluice_gate"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_well.tscn" id="city_well"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_fence.tscn" id="city_fence"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_luggage.tscn" id="city_luggage"]
 
 [node name="room_31" unique_id=7943599 instance=ExtResource("1_base")]
 editor_description = "31 — Ngã Rẽ Cây Mục | Trung gian"
@@ -523,19 +524,19 @@ water_contact = 1
 transform = Transform3D(1.0777, 0, 0, 0, 1.0777, 0, -0, 0, 1.0777, 13.865, 0.294, 9.6572)
 water_contact = 1
 
-[node name="SluiceGate05" parent="Ruins" instance=ExtResource("city_sluice_gate")]
+[node name="Well05" parent="Ruins" instance=ExtResource("city_well")]
 transform = Transform3D(1.0301, 0, 0, 0, 1.0301, 0, -0, 0, 1.0301, 13.424, 0.294, -6.2313)
 water_contact = 1
 
-[node name="Scarecrow06" parent="Ruins" instance=ExtResource("city_scarecrow")]
+[node name="Fence06" parent="Ruins" instance=ExtResource("city_fence")]
 transform = Transform3D(1.0446, 0, 0, 0, 1.0446, 0, -0, 0, 1.0446, -10.823, 0.294, -3.3375)
 water_contact = 1
 
-[node name="Scarecrow07" parent="Ruins" instance=ExtResource("city_scarecrow")]
+[node name="Luggage07" parent="Ruins" instance=ExtResource("city_luggage")]
 transform = Transform3D(0.94501, 0, 0, 0, 0.94501, 0, -0, 0, 0.94501, -8.6704, 0.294, -17.465)
 water_contact = 1
 
-[node name="Scarecrow08" parent="Ruins" instance=ExtResource("city_scarecrow")]
+[node name="Fence08" parent="Ruins" instance=ExtResource("city_fence_b")]
 transform = Transform3D(0.96646, 0, 0, 0, 0.96646, 0, -0, 0, 0.96646, -13.751, 0.294, -5.5681)
 water_contact = 1
 

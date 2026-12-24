@@ -4,6 +4,10 @@ extends MistyGimmickProp
 signal lit_changed(lit: bool)
 
 const COMPLETION_COLOR := Color(0.80, 0.52, 1.0)
+## The dial turns this colour for the last moments of the light.
+const FADING_COLOR := Color(1.0, 0.55, 0.38)
+const FADING_FRACTION := 0.3
+const SHOOT_PROMPT := "Shoot it with the %s"
 
 @export_range(0.05, 60.0, 0.05, "suffix:s") var light_seconds: float = 1.5
 @export var required_weapon: WeaponData
@@ -14,17 +18,17 @@ var _activation_confirmed: bool = false
 ## Blood from an open vent (MistyBloodVent, room 18) or flood water (MistyFloodPlot, room 15)
 ## covers the base: hits do not light it.
 var _doused: bool = false
-## Status shown while doused: says what covers it and how to clear it. Translation key.
-var _doused_status: String = ""
+## Card shown while doused: says what covers it and how to clear it. Translation key.
+var _doused_prompt: String = ""
 ## While above 0 a lit pillar does not burn down (MistyAnchorBell, room 41).
 var _hold_remaining: float = 0.0
-
-@onready var _status: Label3D = $Status
 
 
 func _ready() -> void:
 	super()
-	_show_inactive_status()
+	if required_weapon != null:
+		_cue.set_idle_prompt(SHOOT_PROMPT, [tr(required_weapon.display_name)])
+	_show_unlit()
 
 
 func _physics_process(delta: float) -> void:
@@ -36,10 +40,10 @@ func _physics_process(delta: float) -> void:
 	_remaining = maxf(_remaining - delta, 0.0)
 	if not is_lit():
 		_set_art_active(false)
-		_show_inactive_status()
+		_show_unlit()
 		lit_changed.emit(false)
 	else:
-		_status.text = "%.1fs" % _remaining
+		_show_time_left()
 
 
 func is_lit() -> bool:
@@ -54,16 +58,16 @@ func hold(seconds: float) -> void:
 
 ## A doused pillar ignores hits and goes dark; clearing it lets hits light it again. With
 ## `put_out` false a light already burning is left to burn down; only new hits are ignored.
-## `status` (a translation key) tells the player what covers it and how to clear it.
-func set_doused(doused: bool, put_out: bool = true, status: String = "") -> void:
+## `prompt` (a translation key) tells the player what covers it and how to clear it.
+func set_doused(doused: bool, put_out: bool = true, prompt: String = "") -> void:
 	_doused = doused
-	_doused_status = status
+	_doused_prompt = prompt
 	if doused and put_out and _remaining > 0.0:
 		_remaining = 0.0
 		_set_art_active(false)
 		lit_changed.emit(false)
 	if not is_lit():
-		_show_inactive_status()
+		_show_unlit()
 
 
 ## Once a sync pillar accepts the overlap, this pillar stays lit.
@@ -72,7 +76,7 @@ func confirm_activation(flash: bool = true) -> void:
 		return
 	_activation_confirmed = true
 	_remaining = 0.0
-	_status.text = tr("Activated")
+	_cue.finish()
 	_show_completion(COMPLETION_COLOR, flash)
 
 
@@ -97,6 +101,7 @@ func receive_damage(damage: DamageContext) -> float:
 	_remaining = light_seconds
 	if not was_lit:
 		_set_art_active(true)
+		_show_time_left()
 		lit_changed.emit(true)
 	if damage.source_team == CombatTeams.ENEMY:
 		# Repeated poison ticks should keep the crystal lit without restarting its flash.
@@ -104,12 +109,13 @@ func receive_damage(damage: DamageContext) -> float:
 	return _confirm_gimmick_hit(damage)
 
 
-func _show_inactive_status() -> void:
+func _show_unlit() -> void:
 	if _doused:
-		_status.text = tr(_doused_status)
-		return
-	_status.text = (
-		tr("Hit to light it")
-		if required_weapon == null
-		else tr("Shoot it with the %s") % tr(required_weapon.display_name)
-	)
+		_cue.block(_doused_prompt)
+	else:
+		_cue.reset()
+
+
+func _show_time_left() -> void:
+	var left := _remaining / light_seconds
+	_cue.dial(left, COMPLETION_COLOR if left > FADING_FRACTION else FADING_COLOR)

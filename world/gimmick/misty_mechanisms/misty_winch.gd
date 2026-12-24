@@ -9,26 +9,42 @@ const HIT_PAUSE_SECONDS := 0.45
 const BODY_RADIUS_METERS := 0.6
 const BODY_HEIGHT_METERS := 1.4
 const TURN_SECONDS := 0.3
+const SIGN_POSITION := Vector3(1.15, 0.8, 0.1)
+const PREVIEW_METERS := 3.4
 
 @export var line: MistyRaftLine
 @export_range(0, 9) var raft_index: int = 0
 
 var _visual: Sprite3D
 var _last_blow_msec := -1000000
+var _previewing := false
+
+@onready var _cue := $Cue as GimmickCue
 
 
 func _ready() -> void:
 	_visual = get_node_or_null("Visual") as Sprite3D
 	_build()
-	var badge := Label3D.new()
-	badge.text = str(raft_index + 1)
-	badge.position.y = 3.35
-	badge.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	badge.no_depth_test = true
-	badge.font_size = 52
-	badge.outline_size = 12
-	badge.pixel_size = 0.011
-	add_child(badge)
+	var board := MistyRaftLine.make_sign(raft_index)
+	board.position = SIGN_POSITION
+	add_child(board)
+
+
+func _physics_process(_delta: float) -> void:
+	if line == null:
+		return
+	if line.all_floating():
+		line.preview(-1)
+		_cue.finish()
+		set_physics_process(false)
+		return
+	var player := get_tree().get_first_node_in_group(&"player") as Node3D
+	var near := (
+		player != null and global_position.distance_to(player.global_position) <= PREVIEW_METERS
+	)
+	if near != _previewing:
+		_previewing = near
+		line.preview(raft_index if near else -1)
 
 
 func receive_damage(damage: DamageContext) -> float:

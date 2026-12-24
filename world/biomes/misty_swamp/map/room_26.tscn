@@ -219,7 +219,6 @@ position = Vector3(8, 0.3, -16.5)
 position = Vector3(0, 0.3, 8.5)
 script = ExtResource("raid_pillar")
 stage = NodePath("../Raid/Stage")
-show_status = true
 
 [node name="RaidGateSouth" parent="." instance=ExtResource("raid_gate")]
 editor_description = "Shuts the south boardwalk while the raid is fought."

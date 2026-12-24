@@ -15,8 +15,11 @@ const DAMAGE_BEFORE := &"misty_dye_damage_before"
 @export_range(0.0, 1.0, 0.01) var hidden_transparency: float = 0.85
 @export_range(1.0, 3.0, 0.05) var dyed_damage_multiplier: float = 1.2
 
+var _player_dyed_until := 0
+var _player_dye_msec := 1
 
-@onready var _player_marker := $PlayerDye as Label3D
+## Follows Foxy: while she is dyed, the ring at her feet counts the dye down.
+@onready var _cue := $Cue as GimmickCue
 
 
 ## Marks the body as dyed until the effect wears off.
@@ -31,11 +34,7 @@ static func is_dyed(body: Node) -> bool:
 
 func _physics_process(_delta: float) -> void:
 	var player := get_tree().get_first_node_in_group(&"player") as Node3D
-	_player_marker.visible = player != null and is_dyed(player)
-	if _player_marker.visible:
-		_player_marker.global_position = player.global_position + Vector3.UP * 2.85
-		var color: Color = player.get_meta(DYED_COLOR)
-		_player_marker.modulate = color.lightened(0.45)
+	_show_player_dye(player)
 	for node: Node in get_tree().get_nodes_in_group(&"enemy"):
 		var enemy := node as EnemyBase
 		if enemy == null or not is_instance_valid(enemy.visual):
@@ -53,6 +52,23 @@ func _physics_process(_delta: float) -> void:
 		var distance := enemy.global_position.distance_to(player.global_position)
 		var fade := inverse_lerp(clear_meters, hidden_meters, distance)
 		sprite.transparency = clampf(fade, 0.0, 1.0) * hidden_transparency
+
+
+func _show_player_dye(player: Node3D) -> void:
+	if player == null or not is_dyed(player):
+		if _player_dyed_until != 0:
+			_player_dyed_until = 0
+			_cue.finish()
+		return
+	var until := int(player.get_meta(DYED_UNTIL))
+	_cue.global_position = player.global_position
+	if until != _player_dyed_until:
+		_player_dyed_until = until
+		_player_dye_msec = maxi(until - Time.get_ticks_msec(), 1)
+		_cue.announce("MISTY_20_DYED")
+	var left := (until - Time.get_ticks_msec()) / float(_player_dye_msec)
+	var color: Color = player.get_meta(DYED_COLOR)
+	_cue.dial(left, color.lightened(0.3))
 
 
 func _show_dyed(enemy: EnemyBase, sprite: Sprite3D) -> void:

@@ -10,6 +10,8 @@ const RAID_KILL_EVERY_SECONDS := 1.5
 const RISE_TIMEOUT_SECONDS := 40.0
 const MOVE_WAIT_SECONDS := 1.6
 const MIN_MOVE_METERS := 1.0
+## Foxy stands still in a live raid; without this she dies and the room reloads mid-test.
+const SAFE_HP := 100000.0
 
 var _failures := 0
 var _strikes := 0
@@ -27,6 +29,9 @@ func _initialize() -> void:
 	print("SHOVE %s has %d objects" % [scene_path.get_file(), objects.size()])
 	if objects.is_empty():
 		_fail("no shove objects")
+	var health := (get_first_node_in_group(&"player") as Player).hp
+	health.set_max_hp_modifier(&"shove_test", SAFE_HP)
+	health.set_current_hp(SAFE_HP)
 	await _raise_all(objects)
 	for object in objects:
 		# A firework crate's burst can take a neighbour with it.
@@ -87,10 +92,22 @@ func _shove_twice(object: MistyShoveObject) -> void:
 			% [object.name if not gone else "(freed)", attempt + 1, moved, gone,
 				_strikes - strikes_before]
 		)
-		if not gone and moved < MIN_MOVE_METERS:
+		if not gone and moved < MIN_MOVE_METERS and not _touches_another(object):
 			_fail("object barely moved from %s" % start)
 		if gone:
 			return
+
+
+## Every object is shoved toward the centre, so the last ones may already lean on another.
+func _touches_another(object: MistyShoveObject) -> bool:
+	for node: Node in get_nodes_in_group(MistyShoveObject.GROUP):
+		var other := node as MistyShoveObject
+		if other == null or other == object:
+			continue
+		var reach := object.footprint_radius_meters + other.footprint_radius_meters + 0.6
+		if object.global_position.distance_to(other.global_position) <= reach:
+			return true
+	return false
 
 
 func _is_hidden(object: MistyShoveObject) -> bool:

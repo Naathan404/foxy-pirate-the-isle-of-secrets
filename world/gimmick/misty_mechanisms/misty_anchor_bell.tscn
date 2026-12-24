@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_anchor_bell.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_anchor_bell.png" id="2_art"]
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_anchor_bell_ringing.png" id="3_ringing"]
+[ext_resource type="PackedScene" path="res://world/gimmick/cue/gimmick_cue.tscn" id="cue"]
 
 [node name="MistyAnchorBell" type="Node3D"]
 editor_description = "Bell on a broken mast (Misty rooms 41 and 10). Any hit from Foxy rings it: Sustain pillars within 18 m stop burning down for 6 s; optional stun on enemies; optional story flags."
@@ -16,3 +17,8 @@ billboard = 2
 shaded = true
 alpha_cut = 1
 texture = ExtResource("2_art")
+
+[node name="Cue" parent="." instance=ExtResource("cue")]
+prompt = "MISTY_CUE_BELL_HOLD"
+card_height_meters = 3.4
+ring_diameter_meters = 2.8

@@ -9,6 +9,7 @@ enum DefenseState { READY, DEFENDING, RESETTING, COMPLETED }
 const DEFAULT_ATTACKER := preload("res://gameplay/enemies/mushroom/mushroom.tscn")
 const RESET_SECONDS := 1.25
 const COMPLETION_COLOR := Color(1.0, 0.84, 0.30)
+const BROKEN_COLOR := Color(1.0, 0.35, 0.28)
 
 @export_group("Defense")
 @export_range(1.0, 120.0, 0.5, "suffix:s") var defense_seconds: float = 30.0
@@ -32,7 +33,6 @@ var _spawn_clock: float = 0.0
 var _spawn_index: int = 0
 var _attackers: Node3D
 
-@onready var _status: Label3D = $Status
 @onready var _game_manager := get_node("/root/GameManager")
 
 
@@ -84,7 +84,8 @@ func _finish_destroy() -> void:
 	_state = DefenseState.RESETTING
 	_remaining = RESET_SECONDS
 	_set_art_active(false)
-	_status.text = tr("Pillar broken · try again")
+	_cue.finish()
+	_cue.announce("Pillar broken · try again")
 	_clear_attackers()
 	if lockdown_room != null:
 		lockdown_room.set_exits_locked(false)
@@ -152,16 +153,17 @@ func _reset_defense() -> void:
 	_hurtbox.set_deferred("monitorable", true)
 	_movement_shape.set_deferred("disabled", false)
 	_state = DefenseState.READY
-	_status.text = tr("Hit to defend")
+	_cue.reset()
 
 
 func _complete_defense(earned_now: bool = true) -> void:
 	_state = DefenseState.COMPLETED
 	_show_completion(COMPLETION_COLOR, earned_now)
 	_clear_attackers()
-	_status.text = &"MISTY_27_DEFENDED"
+	_cue.finish()
 	_spawn_reward(reward_scene, reward_marker)
 	if earned_now:
+		_cue.announce("MISTY_27_DEFENDED")
 		if not completion_flag.is_empty():
 			_game_manager.set_story_flag(completion_flag)
 		if lockdown_room != null:
@@ -169,7 +171,8 @@ func _complete_defense(earned_now: bool = true) -> void:
 		defense_completed.emit()
 
 
+## The ring counts the seconds left and reddens as the pillar loses health.
 func _show_defense_status() -> void:
-	_status.text = tr(&"MISTY_27_TIMER") % [
-		ceilf(_remaining), _health.get_current_hp(), max_hp,
-	]
+	var health := _health.get_current_hp() / max_hp
+	_cue.dial(_remaining / defense_seconds, BROKEN_COLOR.lerp(COMPLETION_COLOR, health))
+	_cue.say("MISTY_CUE_DEFEND_TIME", GimmickCue.Press.NONE, [ceili(_remaining)])

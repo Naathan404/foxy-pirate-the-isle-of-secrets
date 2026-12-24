@@ -132,11 +132,11 @@
     "count": 9,
     "kinds": {
       "topiary": 3,
-      "bench": 2,
       "column": 1,
       "wall_low": 1,
       "lamp_post": 2,
-      "doorway": 1
+      "doorway": 1,
+      "stele": 1
     },
     "street": 0.6
   }

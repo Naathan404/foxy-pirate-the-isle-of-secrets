@@ -59,6 +59,7 @@
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_root_wall.tscn" id="district_root_wall"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_root_wall_b.tscn" id="city_root_wall_b"]
 [ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
+[ext_resource type="PackedScene" path="res://world/gimmick/cue/gimmick_cue.tscn" id="cue"]
 
 [node name="room_17" unique_id=373895041 instance=ExtResource("1_base")]
 editor_description = "17 — Cầu Gỗ Lạc Hướng | Quiz"
@@ -117,14 +118,11 @@ script = ExtResource("room_reward")
 required_flags = Array[StringName]([&"misty_17_roots_south", &"misty_17_roots_east", &"misty_17_roots_middle"])
 completion_flag = &"misty_room_17_reward_earned"
 
-[node name="FlagProgress" type="Label3D" parent="RoomReward"]
-position = Vector3(0, 2.2, 0)
-billboard = 1
-no_depth_test = true
-font_size = 44
-outline_size = 12
-pixel_size = 0.008
-text = "MISTY_17_PROGRESS"
+[node name="Cue" parent="RoomReward" instance=ExtResource("cue")]
+key = 0
+card_height_meters = 1.6
+ring = 3
+ring_diameter_meters = 3.0
 
 [node name="Harvestables" type="Node3D" parent="."]
 

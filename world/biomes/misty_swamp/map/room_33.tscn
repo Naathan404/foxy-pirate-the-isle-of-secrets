@@ -68,11 +68,13 @@
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_column.tscn" id="city_column"]
 
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_topiary.tscn" id="city_topiary"]
-
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_fountain.tscn" id="city_fountain"]
 
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_regrow_hedge.tscn" id="district_regrow_hedge"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_column_short.tscn" id="city_column_short"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_lamp_post.tscn" id="city_lamp_post"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_stele.tscn" id="city_stele"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_column_b.tscn" id="city_column_b"]
 
 [node name="room_33" instance=ExtResource("1_base")]
 editor_description = "33 — Ngã Ba Bùn Nâu | Trung gian"
@@ -534,19 +536,19 @@ water_contact = 1
 transform = Transform3D(1.068, 0, 0, 0, 1.068, 0, -0, 0, 1.068, -5.416, 0.294, -14.726)
 water_contact = 1
 
-[node name="Topiary06" parent="Ruins" instance=ExtResource("city_topiary")]
+[node name="ColumnShort06" parent="Ruins" instance=ExtResource("city_column_short")]
 transform = Transform3D(1.0696, 0, 0, 0, 1.0696, 0, -0, 0, 1.0696, -6.7344, 0.294, -9.5657)
 water_contact = 1
 
-[node name="Topiary07" parent="Ruins" instance=ExtResource("city_topiary")]
+[node name="LampPost07" parent="Ruins" instance=ExtResource("city_lamp_post")]
 transform = Transform3D(1.0011, 0, 0, 0, 1.0011, 0, -0, 0, 1.0011, 11.186, 0.294, -4.6223)
 water_contact = 1
 
-[node name="Topiary08" parent="Ruins" instance=ExtResource("city_topiary")]
+[node name="Stele08" parent="Ruins" instance=ExtResource("city_stele")]
 transform = Transform3D(0.98664, 0, 0, 0, 0.98664, 0, -0, 0, 0.98664, 12.382, 0.294, 12.162)
 water_contact = 1
 
-[node name="Topiary09" parent="Ruins" instance=ExtResource("city_topiary")]
+[node name="Column09" parent="Ruins" instance=ExtResource("city_column_b")]
 transform = Transform3D(1.0789, 0, 0, 0, 1.0789, 0, -0, 0, 1.0789, -11.322, 0.294, 18.029)
 water_contact = 1
 

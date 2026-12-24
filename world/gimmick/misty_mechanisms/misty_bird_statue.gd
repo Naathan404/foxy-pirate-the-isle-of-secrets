@@ -7,12 +7,15 @@ signal struck
 
 const BODY_RADIUS_METERS := 0.5
 const BODY_HEIGHT_METERS := 2.0
+const BIRD_PROMPT := "MISTY_CUE_BIRD"
 
 ## The bird glistening under the fountain's jet. Same frame as the dry art on `Visual`.
 @export var lit_texture: Texture2D
 
 var _visual: Sprite3D
 var _dry_texture: Texture2D
+
+@onready var _cue := $Cue as GimmickCue
 
 
 func _ready() -> void:
@@ -25,6 +28,14 @@ func _ready() -> void:
 func set_lit(lit: bool) -> void:
 	if _visual != null and lit_texture != null:
 		_visual.texture = lit_texture if lit else _dry_texture
+
+
+## Shows the strike ring while the fountain waits for an answer.
+func set_listening(listening: bool) -> void:
+	if listening:
+		_cue.invite_strike(BIRD_PROMPT)
+	else:
+		_cue.finish()
 
 
 func receive_damage(damage: DamageContext) -> float:

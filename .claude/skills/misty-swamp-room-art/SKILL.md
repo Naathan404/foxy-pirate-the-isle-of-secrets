@@ -106,6 +106,9 @@ cơ chế khi dựng art.
 | **Cầu nâng** | `misty_raising_bridge.tscn` | Chìm dưới kênh, khối chặn đóng khe; nổi lên khi `sync_pillar` hoàn tất, giữ theo `open_flag` | Khai `bridges` trong layout khớp vị trí; dài 7 m, rộng 3,2 m, ván dọc trục Z |
 | **Quái** | Nấm, Nấm tinh anh, Đom Đóm (quái), Dây Leo | Dây Leo và Đom Đóm chui đất; gợn nước đỏ lộ vị trí | Đom đóm trang trí phải nhỏ, vàng lục, không đỏ, để không bị nhầm với quái |
 
+**Chỉ dẫn:** mọi gimmick có node `Cue` (`docs/world/gimmick_cues.md`): vòng vàng = đánh, vòng
+xanh = bước vào, vùng đỏ = tránh. Không thêm `Label3D`, không để đồ trang trí trùng hình gimmick.
+
 ### Quy tắc chung
 
 1. **Ba lớp không chồng nhau tùy tiện:** nước (vũng), bùn (`MudZone`), đất khô. Mọi thứ cần

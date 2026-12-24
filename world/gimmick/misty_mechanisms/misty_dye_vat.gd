@@ -13,6 +13,8 @@ const HURT_BOX_SIZE := Vector3(1.9, 2.1, 1.9)
 @export_range(1.0, 60.0, 0.5, "suffix:s") var dye_seconds: float = 12.0
 @export_range(0.0, 20.0, 0.5, "suffix:m") var spotted_meters: float = 14.0
 
+@onready var _cue := $Cue as GimmickCue
+
 
 func _ready() -> void:
 	trigger = Trigger.MANUAL
@@ -22,12 +24,23 @@ func _ready() -> void:
 	super()
 
 
+func _physics_process(delta: float) -> void:
+	super(delta)
+	if phase == Phase.REST and _phase_left > 0.0:
+		_cue.recover(1.0 - _phase_left / rest_seconds)
+	elif phase == Phase.REST and _cue.ring != GimmickCue.Ring.STRIKE:
+		_cue.reset()
+
+
 func receive_damage(_damage: DamageContext) -> float:
 	trigger_now()
 	return 0.0
 
 
 func _on_phase(new_phase: MistyRhythmZone.Phase) -> void:
+	if new_phase == Phase.WARNING:
+		_cue.finish()
+		_cue.count_use()
 	if new_phase != Phase.ACTIVE:
 		return
 	var until := Time.get_ticks_msec() + int(dye_seconds * 1000.0)

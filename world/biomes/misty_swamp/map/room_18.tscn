@@ -81,17 +81,14 @@ water_cell_runs = PackedInt32Array(-70, 5, 11, -69, 4, 14, -69, 17, 21, -68, 3, 
 [node name="SustainPillar1" parent="." instance=ExtResource("sustain_pillar")]
 position = Vector3(-7, 0.2941122, -7)
 light_seconds = 5.0
-show_status = true
 
 [node name="SustainPillar2" parent="." instance=ExtResource("sustain_pillar")]
 position = Vector3(7, 0.2941122, -8)
 light_seconds = 5.0
-show_status = true
 
 [node name="SustainPillar3" parent="." instance=ExtResource("sustain_pillar")]
 position = Vector3(7, 0.2941122, 7)
 light_seconds = 5.0
-show_status = true
 
 [node name="RoomReward" type="Marker3D" parent="."]
 position = Vector3(-5, 0.2941122, 6)
@@ -103,6 +100,10 @@ completion_flag = &"misty_room_18_reward_earned"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.2941122, 0)
 size = Vector2(7, 16)
 fog_height = 2.6
+edge_softness = 4.0
+fog_color = Color(0.74, 0.5, 0.46, 1)
+fog_shadow_color = Color(0.42, 0.24, 0.23, 1)
+density = 0.7
 
 [node name="Harvestables" type="Node3D" parent="."]
 

@@ -111,7 +111,6 @@ exit_offset = Vector3(1.6, 0, 0)
 [node name="SustainPillar1" parent="." instance=ExtResource("sustain_pillar")]
 position = Vector3(-3.8, 0.2941122, 9.6)
 light_seconds = 5.0
-show_status = true
 
 [node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("sustain_pillars")]
 position = Vector3(-7, 0.2941122, 12.6)

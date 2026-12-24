@@ -21,6 +21,9 @@ func _initialize() -> void:
 		zones.append(node as MistyRhythmZone)
 	print("RHYTHM %d zones, Foxy max %.0f HP" % [zones.size(), player.hp.get_max_hp()])
 	_expect(not zones.is_empty(), "no rhythm zones")
+	# Enemies must not join in: only the zones may hurt Foxy here.
+	for node: Node in get_nodes_in_group(&"enemy"):
+		node.process_mode = Node.PROCESS_MODE_DISABLED
 	for zone: MistyRhythmZone in zones:
 		await _stand_through_cycle(player, zone)
 		if zone is MistyRootWall:
@@ -62,7 +65,9 @@ func _stand_through_cycle(player: Player, zone: MistyRhythmZone) -> void:
 func _check_hold(wall: MistyRootWall) -> void:
 	while wall.phase == MistyRhythmZone.Phase.ACTIVE:
 		await physics_frame
-	wall.receive_damage(DamageContext.new())
+	var blow := DamageContext.new()
+	blow.source_team = CombatTeams.PLAYER
+	wall.receive_damage(blow)
 	var waited := 0.0
 	var rose := false
 	while waited < wall.hold_seconds - SPARE_SECONDS:

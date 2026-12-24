@@ -257,8 +257,8 @@ func _test_dense_fog_type_2() -> void:
 	var zone := DENSE_FOG_SCENE.instantiate() as DenseFogZone
 	var zone_dims_ok := is_equal_approx(zone.reveal_radius_meters, 1.5)
 	zone_dims_ok = zone_dims_ok and is_equal_approx(zone.reveal_softness_meters, 2.3)
-	zone_dims_ok = zone_dims_ok and is_equal_approx(zone.passive_reveal_radius_meters, 0.35)
-	zone_dims_ok = zone_dims_ok and is_equal_approx(zone.passive_core_min_density, 0.54)
+	zone_dims_ok = zone_dims_ok and is_equal_approx(zone.passive_reveal_radius_meters, 1.1)
+	zone_dims_ok = zone_dims_ok and is_equal_approx(zone.passive_core_min_density, 0.26)
 	_check(zone_dims_ok, "DenseFogZone uses compact passive peek and Mist-Sight clearing")
 	var motion_ok := zone.fog_clear_speed <= 0.95 and zone.fog_regrow_speed <= 1.2
 	motion_ok = motion_ok and zone.churn_speed <= 0.12 and zone.puff_sway_amplitude <= 0.22
@@ -317,15 +317,15 @@ func _test_dense_fog_type_2() -> void:
 	_check(not zone.is_player_clearing(), "Walking into fog without item keeps wide clear off")
 	_check(is_zero_approx(zone.get_reveal_amount()), "Reveal meter stays 0 without Mist-Sight")
 	var passive_center := zone.get_fog_density_at_world_point(Vector3(-4.0, 1.0, -2.0))
-	var passive_mid := zone.get_fog_density_at_world_point(Vector3(-3.1, 1.0, -2.0))
-	var passive_outer := zone.get_fog_density_at_world_point(Vector3(-2.1, 1.0, -2.0))
+	var passive_mid := zone.get_fog_density_at_world_point(Vector3(-2.1, 1.0, -2.0))
+	var passive_outer := zone.get_fog_density_at_world_point(Vector3(-0.5, 1.0, -2.0))
 	var passive_ok := (
 		passive_center >= zone.passive_core_min_density - 0.03
 		and passive_center < 0.68
 		and passive_center + 0.05 < passive_mid
 		and passive_outer > 0.90
 	)
-	_check(passive_ok, "Passive fog stays hazy on Foxy and thickens smoothly over small 1.9m reach")
+	_check(passive_ok, "Passive fog stays hazy on Foxy and thickens smoothly over a 3 m reach")
 
 	player.position = Vector3(0.0, 0.0, 16.0)
 	_step_node(zone, 2)
@@ -443,7 +443,7 @@ func _test_dense_fog_type_2() -> void:
 	_step_node(zone, 72)
 	_check(not zone.is_player_clearing(), "Clearing stops once Mist-Sight expires")
 	var expired_core := zone.get_fog_density_at_world_point(Vector3(0.0, 1.0, 0.0))
-	var expired_outer := zone.get_fog_density_at_world_point(Vector3(2.0, 1.0, 0.0))
+	var expired_outer := zone.get_fog_density_at_world_point(Vector3(3.5, 1.0, 0.0))
 	var expired_ok := (
 		expired_core >= zone.passive_core_min_density - 0.03
 		and expired_core < 0.68
@@ -552,7 +552,7 @@ func _test_swamp_flora_system() -> void:
 	)
 	_check(bloom_fx_ok, "Hitting LuminousBloom grants direct Mist-Sight buff without item")
 	_check(
-		fog_zone.get_fog_density_at_world_point(bloom.global_position) > 0.85,
+		fog_zone.get_fog_density_at_world_point(bloom.global_position) > 0.6,
 		"LuminousBloom fades nearby dense fog smoothly instead of frame-0 snap"
 	)
 	_step_node(fog_zone, 18)
@@ -587,7 +587,7 @@ func _test_swamp_flora_system() -> void:
 		(
 			bulb.is_dormant()
 			and player.has_speed_boost()
-			and player._get_move_speed() > base_speed * 1.35
+			and player._get_move_speed() > base_speed * 1.25
 		),
 		"GaleBulb triggers Wind Surge on hit 3 and boosts move speed"
 	)

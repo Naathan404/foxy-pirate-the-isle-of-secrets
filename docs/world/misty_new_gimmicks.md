@@ -20,6 +20,9 @@ Gimmick bản 1 đang có trong 11 phòng là **bản tạm**. Bỏ chúng khi g
 - Sơ tán và tàn sát năm 46.
 - Seraphina là người mẹ đi tìm thuốc cứu con.
 
+Cách gimmick tự giải thích cho người chơi (vòng dưới chân, thẻ phím): [`gimmick_cues.md`](gimmick_cues.md).
+Các mục dưới còn nhắc "nhãn" hay "chữ trên trụ" là bản cũ, đã thay bằng `GimmickCue`.
+
 Gimmick không nói ra lore bằng chữ. Chỗ nào cần chữ hoặc gợi ký ức đều ghi **cần duyệt lore**.
 
 Khối lượng code:

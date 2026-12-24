@@ -72,13 +72,11 @@
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/misty_backdrop_tree_05.tscn" id="backdrop_05"]
 
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_haystack.tscn" id="city_haystack"]
-
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_sluice_gate.tscn" id="city_sluice_gate"]
-
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_scarecrow.tscn" id="district_scarecrow"]
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_05.tscn" id="tree_05"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_cart.tscn" id="city_cart"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_well.tscn" id="city_well"]
 
 [node name="room_19" unique_id=4935560 instance=ExtResource("1_base")]
 editor_description = "19 — Bãi Phục Kích | Mobs"
@@ -201,7 +199,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.3, -16)
 [node name="SyncPillar" parent="." index="13" unique_id=95627996 instance=ExtResource("sync_pillar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 script = ExtResource("encounter_pillar")
-show_status = true
 
 [node name="RoomEnemies" type="Node3D" parent="." index="14" unique_id=2001332787]
 
@@ -604,11 +601,11 @@ water_contact = 1
 transform = Transform3D(0.9466, 0, 0, 0, 0.9466, 0, -0, 0, 0.9466, 12.995, 0.294, 14.818)
 water_contact = 1
 
-[node name="Haystack07" parent="Ruins" instance=ExtResource("city_haystack")]
+[node name="Cart07" parent="Ruins" instance=ExtResource("city_cart")]
 transform = Transform3D(1.0814, 0, 0, 0, 1.0814, 0, -0, 0, 1.0814, 13.187, 0.294, -10.1)
 water_contact = 1
 
-[node name="SluiceGate08" parent="Ruins" instance=ExtResource("city_sluice_gate")]
+[node name="Well08" parent="Ruins" instance=ExtResource("city_well")]
 transform = Transform3D(1.0587, 0, 0, 0, 1.0587, 0, -0, 0, 1.0587, -2.5171, 0.294, -13.063)
 water_contact = 1
 

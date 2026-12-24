@@ -23,11 +23,7 @@ const POP_SECONDS := 0.25
 const RISE_METERS := 3.0
 const RISE_SECONDS := 1.2
 const HURT_BOX_SIZE := Vector3(1.1, 2.4, 1.1)
-const NOTE_HEIGHT_METERS := 2.8
-const NOTE_FONT_SIZE := 48
-const NOTE_PIXEL_SIZE := 0.012
-const NOTE_OUTLINE_SIZE := 10
-const RESULT_SECONDS := 3.0
+const LANTERN_RING_METERS := 2.2
 ## Translation keys.
 const PROMPT_PLAY := "Play the lantern game"
 const PROMPT_AGAIN := "Play again"
@@ -50,14 +46,13 @@ var playing := false
 var _won := false
 var _time_left := 0.0
 var _player: Player
-var _note: Label3D
-## The result of the last round, fading out.
-var _result_note: Label3D
 ## Spot index of every lantern hanging now.
 var _up: Dictionary = {}
 var _last_spot := -1
 
 @onready var _area: Node = $InteractionArea
+## Follows Foxy during a round: its card carries the score and the time left.
+@onready var _cue := $Cue as GimmickCue
 
 
 func _ready() -> void:
@@ -88,9 +83,6 @@ func _start(player: Player) -> void:
 	_player = player
 	_area.call("set_interaction_enabled", false)
 	_area.call("hide_prompt_immediately")
-	if is_instance_valid(_result_note):
-		_result_note.queue_free()
-	_note = _make_note()
 	for _lantern in mini(lanterns_at_once, spots.size()):
 		_pop_lantern()
 	set_process(true)
@@ -98,9 +90,9 @@ func _start(player: Player) -> void:
 
 func _process(delta: float) -> void:
 	_time_left = maxf(_time_left - delta, 0.0)
-	if is_instance_valid(_player) and is_instance_valid(_note):
-		_note.global_position = _player.global_position + Vector3.UP * NOTE_HEIGHT_METERS
-		_note.text = tr(PROGRESS_TEXT) % [hits, goal, ceili(_time_left)]
+	if is_instance_valid(_player):
+		_cue.global_position = _player.global_position
+		_cue.say(PROGRESS_TEXT, GimmickCue.Press.NONE, [hits, goal, ceili(_time_left)])
 	if hits >= goal:
 		_finish(true)
 	elif _time_left <= 0.0:
@@ -120,14 +112,8 @@ func _finish(won: bool) -> void:
 		if manager != null and not won_flag.is_empty():
 			manager.call("set_story_flag", won_flag)
 		_spawn_chest()
-	if is_instance_valid(_note):
-		_note.text = tr(WON_TEXT if first_win else (WON_AGAIN_TEXT if won else LOST_TEXT))
-		var fade := _note.create_tween()
-		fade.tween_interval(RESULT_SECONDS)
-		fade.tween_property(_note, "modulate:a", 0.0, 0.5)
-		fade.tween_callback(_note.queue_free)
-	_result_note = _note
-	_note = null
+	_cue.finish()
+	_cue.announce(WON_TEXT if first_win else (WON_AGAIN_TEXT if won else LOST_TEXT))
 	_area.call("set_prompt_text", PROMPT_AGAIN if _won else PROMPT_PLAY)
 	_area.call("set_interaction_enabled", true)
 	round_finished.emit(won)
@@ -194,18 +180,9 @@ func _make_lantern() -> Node3D:
 	art.shaded = true
 	art.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	lantern.add_child(art)
-	var frame := MeshInstance3D.new()
-	var frame_mesh := TorusMesh.new()
-	frame_mesh.inner_radius = 0.72
-	frame_mesh.outer_radius = 0.83
-	var frame_material := StandardMaterial3D.new()
-	frame_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	frame_material.albedo_color = Color(1, 0.78, 0.4)
-	frame_mesh.material = frame_material
-	frame.mesh = frame_mesh
-	frame.position.y = 0.06
-	frame.scale.y = 0.15
-	lantern.add_child(frame)
+	var cue := GimmickCue.new()
+	cue.ring_diameter_meters = LANTERN_RING_METERS
+	lantern.add_child(cue)
 	# Melee and arrows look for enemy hurt boxes.
 	var hurt_box := HurtBox.new()
 	hurt_box.name = &"HurtBox"
@@ -222,17 +199,6 @@ func _make_lantern() -> Node3D:
 	hurt_box.add_child(shape)
 	lantern.add_child(hurt_box)
 	return lantern
-
-
-func _make_note() -> Label3D:
-	var note := Label3D.new()
-	note.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	note.no_depth_test = true
-	note.font_size = NOTE_FONT_SIZE
-	note.pixel_size = NOTE_PIXEL_SIZE
-	note.outline_size = NOTE_OUTLINE_SIZE
-	add_child(note)
-	return note
 
 
 func _spawn_chest() -> void:

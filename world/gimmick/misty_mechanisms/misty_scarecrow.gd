@@ -27,6 +27,8 @@ var _visual: Node3D
 var _hurt_box: HurtBox
 var _standing_texture: Texture2D
 
+@onready var _cue := $Cue as GimmickCue
+
 
 func _ready() -> void:
 	trigger = Trigger.MANUAL
@@ -49,9 +51,14 @@ func is_broken() -> bool:
 
 
 func _on_phase(new_phase: MistyRhythmZone.Phase) -> void:
+	if new_phase == Phase.REST:
+		_cue.reset()
+	else:
+		_cue.finish()
 	if new_phase == Phase.ACTIVE:
 		_lash_left = 0.0
 		_spin_time = 0.0
+		_cue.count_use()
 		_lured.clear()
 		for node: Node in get_tree().get_nodes_in_group(ENEMY_GROUP):
 			var enemy := node as EnemyBase
@@ -103,9 +110,7 @@ func _release() -> void:
 func _break() -> void:
 	set_physics_process(false)
 	_hurt_box.queue_free()
-	var marker := get_node_or_null("InteractionMarker") as Label3D
-	if marker != null:
-		marker.hide()
+	_cue.finish()
 	if _visual is Sprite3D and broken_texture != null:
 		(_visual as Sprite3D).texture = broken_texture
 	elif _visual != null:

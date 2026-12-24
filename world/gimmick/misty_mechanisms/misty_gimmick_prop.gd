@@ -12,16 +12,9 @@ const COMPLETION_GLOW_SIZE_METERS := 2.3
 const COMPLETION_GLOW_CENTER_OFFSET := Vector3(0, 0.4, 0)
 const COMPLETION_GLOW_START_SCALE := Vector3.ONE * 0.3
 
-@export var show_status: bool = false
-
 @onready var _sprite := visual_root as Sprite3D
-
-
-func _ready() -> void:
-	super()
-	var status := get_node_or_null("Status") as Label3D
-	if status != null:
-		status.visible = show_status
+## Ring and card that tell the player what a hit does here.
+@onready var _cue := $Cue as GimmickCue
 
 
 func break_from_impact() -> void:

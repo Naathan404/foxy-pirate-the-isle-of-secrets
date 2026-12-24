@@ -16,6 +16,11 @@ const BODY_RADIUS_METERS := 0.6
 const BODY_HEIGHT_METERS := 2.4
 const HINT_SWING_SCALE := 0.5
 const HINT_GLOW_SCALE := 0.5
+const ECHO_HEIGHT_METERS := 0.1
+const ECHO_START_SCALE := 0.05
+const ECHO_SPREAD_SECONDS := 0.9
+const STUN_PROMPT := "MISTY_CUE_BELL_STUN"
+const ECHO_COLOR := Color(0.75, 0.88, 1.0)
 
 @export_range(1.0, 40.0, 0.5, "suffix:m") var echo_meters: float = 18.0
 @export_range(0.5, 20.0, 0.5, "suffix:s") var echo_seconds: float = 6.0
@@ -31,13 +36,15 @@ var _rest_left := 0.0
 var _visual: Sprite3D
 var _rung := false
 var _fades := 0
-@onready var _status := get_node_or_null("Status") as Label3D
+
+@onready var _cue := $Cue as GimmickCue
 
 
 func _ready() -> void:
 	_visual = get_node_or_null("Visual") as Sprite3D
 	_build()
-	_update_status()
+	if not holds_pillars:
+		_cue.set_idle_prompt(STUN_PROMPT)
 	if holds_pillars and hint_after_fades > 0:
 		_watch_pillars.call_deferred()
 
@@ -74,7 +81,6 @@ func ring() -> void:
 				enemy.apply_charm_stun(stun_seconds)
 	_swing()
 	_pulse()
-	_update_status()
 
 
 func _watch_pillars() -> void:
@@ -96,17 +102,18 @@ func _on_pillar_lit_changed(lit: bool) -> void:
 func _physics_process(delta: float) -> void:
 	if _rest_left > 0.0:
 		_rest_left = maxf(_rest_left - delta, 0.0)
-		if _rest_left == 0.0:
-			_update_status()
+		_show_echo()
 
 
-func _update_status() -> void:
-	if _status == null:
-		return
-	var key := &"MISTY_10_BELL_READY"
-	if is_resting():
-		key = &"MISTY_10_BELL_REST"
-	_status.text = key
+## The ring empties while the toll still works, then fills again as the bell recovers.
+func _show_echo() -> void:
+	if _rest_left > rest_seconds:
+		_cue.say("")
+		_cue.dial((_rest_left - rest_seconds) / echo_seconds, ECHO_COLOR)
+	elif _rest_left > 0.0:
+		_cue.recover(1.0 - _rest_left / rest_seconds)
+	else:
+		_cue.reset()
 
 
 func _in_range(node: Node3D) -> bool:
@@ -135,25 +142,15 @@ func _swing(strength: float = 1.0) -> void:
 
 ## A ring of light runs out over the ground to the edge of the echo.
 func _pulse(strength: float = 1.0) -> void:
-	var ring_mesh := MeshInstance3D.new()
-	var torus := TorusMesh.new()
-	torus.inner_radius = 0.92
-	torus.outer_radius = 1.0
-	var material := StandardMaterial3D.new()
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = ring_color
-	material.albedo_color.a *= strength
-	torus.material = material
-	ring_mesh.mesh = torus
-	ring_mesh.position.y = 0.1
-	ring_mesh.scale = Vector3(1.0, 0.05, 1.0)
-	add_child(ring_mesh)
+	var echo := GimmickCue.make_ring(echo_meters * strength * 2.0)
+	echo.modulate = Color(ring_color, ring_color.a * strength)
+	echo.position.y = ECHO_HEIGHT_METERS
+	echo.scale = Vector3.ONE * ECHO_START_SCALE
+	add_child(echo)
 	var tween := create_tween().set_parallel()
-	var reach := echo_meters * strength
-	tween.tween_property(ring_mesh, "scale", Vector3(reach, 0.05, reach), 0.9)
-	tween.tween_property(material, "albedo_color:a", 0.0, 0.9)
-	tween.chain().tween_callback(ring_mesh.queue_free)
+	tween.tween_property(echo, "scale", Vector3.ONE, ECHO_SPREAD_SECONDS)
+	tween.tween_property(echo, "modulate:a", 0.0, ECHO_SPREAD_SECONDS).set_ease(Tween.EASE_IN)
+	tween.chain().tween_callback(echo.queue_free)
 
 
 func _build() -> void:

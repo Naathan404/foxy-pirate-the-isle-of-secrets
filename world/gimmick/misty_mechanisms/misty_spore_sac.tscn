@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_spore_sac.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_spore_sac.png" id="2_art"]
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_spore_sac_burst.png" id="3_burst"]
+[ext_resource type="PackedScene" path="res://world/gimmick/cue/gimmick_cue.tscn" id="cue"]
 
 [node name="MistySporeSac" type="Node3D"]
 editor_description = "Spore sac (Misty room 27): any hit bursts it; everyone in 3.5 m falls asleep 2 s (enemies stop, Foxy drags). Sets off sacs within 4 m after 0.5 s; grows back in 12 s."
@@ -25,3 +26,8 @@ billboard = 2
 shaded = true
 alpha_cut = 1
 texture = ExtResource("2_art")
+
+[node name="Cue" parent="." instance=ExtResource("cue")]
+prompt = "MISTY_CUE_SAC"
+card_height_meters = 3.2
+learn_key = &"spore_sac"

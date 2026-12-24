@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_bird_chorus.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/city/misty_city_fountain.png" id="2_art"]
+[ext_resource type="PackedScene" path="res://world/gimmick/cue/gimmick_cue.tscn" id="cue"]
 
 [node name="MistyBirdChorus" type="Node3D"]
 editor_description = "Dry park fountain (Misty room 16): wets its stone birds one by one; Foxy hits them in the same order to make it flow and keep the listed Sustain pillars lit. A wrong bird replays the same tune. Hitting the fountain replays the tune."
@@ -15,10 +16,10 @@ shaded = true
 alpha_cut = 1
 texture = ExtResource("2_art")
 
-[node name="Status" type="Label3D" parent="."]
-position = Vector3(0, 3.1, 0)
-billboard = 1
-no_depth_test = true
-font_size = 44
-outline_size = 12
-pixel_size = 0.009
+[node name="Cue" parent="." instance=ExtResource("cue")]
+prompt = "MISTY_CUE_BIRDS_WATCH"
+key = 0
+card_range_meters = 6.5
+card_height_meters = 2.8
+ring = 3
+ring_diameter_meters = 4.4

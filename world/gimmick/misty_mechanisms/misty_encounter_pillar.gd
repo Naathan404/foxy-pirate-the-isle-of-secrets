@@ -20,8 +20,6 @@ const SPAWN_OFFSETS_METERS := [
 
 var _enemies_remaining := 0
 
-@onready var _status: Label3D = $Status
-
 
 func _ready() -> void:
 	super()
@@ -57,8 +55,8 @@ func _on_enemy_died() -> void:
 
 func _refresh_status() -> void:
 	_set_art_active(_enemies_remaining > 0)
-	_status.text = (
-		tr("%d enemies left") % _enemies_remaining
-		if _enemies_remaining > 0
-		else tr("Strike to call enemies")
-	)
+	if _enemies_remaining > 0:
+		_cue.dial(_enemies_remaining / float(SPAWN_OFFSETS_METERS.size()))
+		_cue.say("%d enemies left", GimmickCue.Press.NONE, [_enemies_remaining])
+	else:
+		_cue.invite_strike("MISTY_CUE_RAID")

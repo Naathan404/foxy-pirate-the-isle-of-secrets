@@ -62,13 +62,13 @@
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_05.tscn" id="tree_05"]
 
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_scarecrow.tscn" id="city_scarecrow"]
-
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_haystack.tscn" id="city_haystack"]
-
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_flood_plot.tscn" id="district_flood_plot"]
 
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_sluice_gate.tscn" id="district_sluice_gate"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_herb_bed.tscn" id="city_herb_bed"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_cart.tscn" id="city_cart"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_herb_bed_b.tscn" id="city_herb_bed_b"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_luggage.tscn" id="city_luggage"]
 
 [node name="room_15" unique_id=244464824 instance=ExtResource("1_base")]
 editor_description = "15 — Cầu Rễ Đứt | Quiz"
@@ -151,35 +151,30 @@ sustain_overlap_seconds = 0.0
 exit_seal = NodePath("../SouthPathSeal")
 chest_scene = null
 completion_flag = &"misty_room_15_south_path_open"
-show_status = true
 
 [node name="SustainPillar1" parent="." index="8" unique_id=1658651510 groups=["dead_mans_salute_target"] instance=ExtResource("sustain")]
 transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 3.355222, 1, 8.792063)
 light_seconds = 8.0
 keep_lit_after_hit = true
 required_weapon = null
-show_status = true
 
 [node name="SustainPillar2" parent="." index="9" unique_id=1913500792 groups=["dead_mans_salute_target"] instance=ExtResource("sustain")]
 transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -3.7920623, 1, 8.355221)
 light_seconds = 8.0
 keep_lit_after_hit = true
 required_weapon = null
-show_status = true
 
 [node name="SustainPillar3" parent="." index="10" unique_id=1673120743 groups=["dead_mans_salute_target"] instance=ExtResource("sustain")]
 transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -5.3552217, 1, -3.7920628)
 light_seconds = 8.0
 keep_lit_after_hit = true
 required_weapon = null
-show_status = true
 
 [node name="SustainPillar4" parent="." index="11" unique_id=534720947 groups=["dead_mans_salute_target"] instance=ExtResource("sustain")]
 transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 4.7920628, 1, 1.6447783)
 light_seconds = 8.0
 keep_lit_after_hit = true
 required_weapon = null
-show_status = true
 
 [node name="SouthPathSeal" type="Node3D" parent="." index="12" unique_id=1172203433 node_paths=PackedStringArray("room")]
 script = ExtResource("exit_seal")
@@ -563,27 +558,27 @@ water_contact = 1
 transform = Transform3D(0.92783, 0, 0, 0, 0.92783, 0, -0, 0, 0.92783, -4.0692, 0.294, -16.034)
 water_contact = 1
 
-[node name="Haystack03" parent="Ruins" instance=ExtResource("city_haystack")]
+[node name="HerbBed03" parent="Ruins" instance=ExtResource("city_herb_bed")]
 transform = Transform3D(0.97587, 0, 0, 0, 0.97587, 0, -0, 0, 0.97587, 5.3323, 0.294, 19.346)
 water_contact = 1
 
-[node name="Haystack04" parent="Ruins" instance=ExtResource("city_haystack")]
+[node name="Cart04" parent="Ruins" instance=ExtResource("city_cart")]
 transform = Transform3D(1.0793, 0, 0, 0, 1.0793, 0, -0, 0, 1.0793, 11.482, 0.294, -12.607)
 water_contact = 1
 
-[node name="Haystack05" parent="Ruins" instance=ExtResource("city_haystack")]
+[node name="HerbBed05" parent="Ruins" instance=ExtResource("city_herb_bed_b")]
 transform = Transform3D(1.0844, 0, 0, 0, 1.0844, 0, -0, 0, 1.0844, 5.9143, 0.294, -11.638)
 water_contact = 1
 
-[node name="Scarecrow06" parent="Ruins" instance=ExtResource("city_scarecrow")]
+[node name="Fence06" parent="Ruins" instance=ExtResource("city_fence")]
 transform = Transform3D(1.0603, 0, 0, 0, 1.0603, 0, -0, 0, 1.0603, -13.525, 0.294, 13.463)
 water_contact = 1
 
-[node name="Scarecrow07" parent="Ruins" instance=ExtResource("city_scarecrow")]
+[node name="Fence07" parent="Ruins" instance=ExtResource("city_fence_b")]
 transform = Transform3D(1.0834, 0, 0, 0, 1.0834, 0, -0, 0, 1.0834, 9.7373, 0.294, -16.563)
 water_contact = 1
 
-[node name="Scarecrow08" parent="Ruins" instance=ExtResource("city_scarecrow")]
+[node name="Luggage08" parent="Ruins" instance=ExtResource("city_luggage")]
 transform = Transform3D(1.026, 0, 0, 0, 1.026, 0, -0, 0, 1.026, 11.623, 0.294, 16.944)
 water_contact = 1
 

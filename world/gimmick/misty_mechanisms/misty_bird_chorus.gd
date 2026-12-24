@@ -17,6 +17,10 @@ const BODY_HEIGHT_METERS := 1.4
 const FLOW_SECONDS := 0.65
 const WATER_NOTE := preload("res://assets/audio/foley/foot_water_1.wav")
 const WATER_COLOR := Color(0.35, 0.85, 1.0)
+const SPOUT_HEIGHT_METERS := 1.4
+const WATER_FLIGHT_SECONDS := 0.35
+const WATCH_PROMPT := "MISTY_CUE_BIRDS_WATCH"
+const REPLAY_PROMPT := "MISTY_CUE_BIRDS_REPLAY"
 
 @export var birds: Array[MistyBirdStatue] = []
 @export var sustain_pillars: Array[MistySustainPillar] = []
@@ -32,7 +36,7 @@ var _length := 0
 var _heard := 0
 var _play_id := 0
 
-@onready var _status: Label3D = $Status
+@onready var _cue := $Cue as GimmickCue
 
 
 func _ready() -> void:
@@ -44,7 +48,10 @@ func _ready() -> void:
 		state = State.DONE
 		for bird: MistyBirdStatue in birds:
 			bird.set_lit.call_deferred(true)
-	_status.text = &"MISTY_16_FLOWING" if state == State.DONE else &"MISTY_16_WATCH"
+	if state == State.DONE:
+		_cue.finish()
+	else:
+		_show_progress()
 	_build()
 
 
@@ -80,9 +87,10 @@ func receive_damage(damage: DamageContext) -> float:
 func _play() -> void:
 	state = State.PLAYING
 	_heard = 0
-	_status.text = &"MISTY_16_WATCH"
+	_show_progress()
 	for statue in birds:
 		statue.set_lit(false)
+		statue.set_listening(false)
 	_play_id += 1
 	var play_id := _play_id
 	for bird: int in tune:
@@ -97,7 +105,9 @@ func _play() -> void:
 		if play_id != _play_id:
 			return
 	state = State.LISTENING
-	_status.text = tr(&"MISTY_16_PROGRESS") % [_heard, tune.size()]
+	for statue in birds:
+		statue.set_listening(true)
+	_show_progress()
 
 
 func _on_bird_struck(index: int) -> void:
@@ -111,14 +121,14 @@ func _on_bird_struck(index: int) -> void:
 	_heard += 1
 	birds[index].set_lit(true)
 	_show_stream(birds[index].global_position + Vector3.UP, FLASH_SECONDS)
-	_status.text = tr(&"MISTY_16_PROGRESS") % [_heard, tune.size()]
+	_show_progress()
 	if _heard >= tune.size():
 		_finish()
 
 
 func _fail() -> void:
 	state = State.PLAYING
-	_status.text = &"MISTY_16_REPLAY"
+	_cue.announce("MISTY_16_REPLAY")
 	var all: Array[int] = []
 	for index in birds.size():
 		all.append(index)
@@ -129,10 +139,12 @@ func _fail() -> void:
 
 func _finish() -> void:
 	state = State.DONE
-	_status.text = &"MISTY_16_FLOWING"
+	_cue.finish()
+	_cue.announce("MISTY_16_FLOWING")
 	# The fountain flows again and keeps every bird wet.
 	for bird: MistyBirdStatue in birds:
 		bird.set_lit(true)
+		bird.set_listening(false)
 	for pillar: MistySustainPillar in sustain_pillars:
 		if is_instance_valid(pillar):
 			_show_stream(pillar.global_position + Vector3.UP, FLOW_SECONDS)
@@ -143,6 +155,15 @@ func _finish() -> void:
 	var manager := get_node_or_null("/root/GameManager")
 	if not done_flag.is_empty() and manager != null:
 		manager.call("set_story_flag", done_flag)
+
+
+## One stroke of the ring per bird answered; the card says whether to watch or to replay.
+func _show_progress() -> void:
+	_cue.dial(_heard / float(maxi(tune.size(), 1)), WATER_COLOR)
+	if state == State.LISTENING:
+		_cue.say(REPLAY_PROMPT, GimmickCue.Press.ATTACK)
+	else:
+		_cue.say(WATCH_PROMPT)
 
 
 func _flash(indices: Array[int]) -> void:
@@ -156,25 +177,8 @@ func _flash(indices: Array[int]) -> void:
 
 
 func _show_stream(target: Vector3, seconds: float) -> void:
-	var stream := MeshInstance3D.new()
-	var tube := CylinderMesh.new()
-	tube.top_radius = 0.05
-	tube.bottom_radius = 0.09
-	var start := global_position + Vector3.UP * 1.4
-	var delta := target - start
-	tube.height = delta.length()
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = WATER_COLOR
-	tube.material = material
-	stream.mesh = tube
-	add_child(stream)
-	stream.global_position = (target + start) * 0.5
-	var axis := Vector3.UP.cross(delta.normalized()).normalized()
-	stream.global_basis = Basis(axis, Vector3.UP.angle_to(delta))
-	var lifetime := stream.create_tween()
-	lifetime.tween_interval(seconds)
-	lifetime.tween_callback(stream.queue_free)
+	var spout := global_position + Vector3.UP * SPOUT_HEIGHT_METERS
+	GimmickSignal.send(self, spout, target, WATER_COLOR, WATER_FLIGHT_SECONDS, seconds)
 
 
 func _build() -> void:

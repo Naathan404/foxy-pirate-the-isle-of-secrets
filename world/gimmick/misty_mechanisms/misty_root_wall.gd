@@ -7,6 +7,9 @@ extends MistyRhythmZone
 
 const SHOVE_CLEARANCE_METERS := 0.7
 const RISE_SECONDS := 0.35
+const WAIT_PROMPT := "MISTY_17_ROOTS_UP"
+const RISING_PROMPT := "MISTY_17_ROOTS_RISING"
+const PINNED_COLOR := Color(0.62, 1.0, 0.74)
 
 @export var texture: Texture2D
 @export_range(0.001, 0.05, 0.0001) var sprite_pixel_size: float = 0.0107
@@ -18,22 +21,14 @@ const RISE_SECONDS := 0.35
 var _body_shape: CollisionShape3D
 var _hurt_box: HurtBox
 var _roots: Node3D
-var _status: Label3D
 var _hold_left := 0.0
+
+@onready var _cue := $Cue as GimmickCue
 
 
 func _ready() -> void:
 	trigger = Trigger.PERIODIC
 	_build_wall()
-	if not pinned_flag.is_empty():
-		_status = Label3D.new()
-		_status.position.y = 3.25
-		_status.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		_status.no_depth_test = true
-		_status.font_size = 44
-		_status.outline_size = 12
-		_status.pixel_size = 0.008
-		add_child(_status)
 	super()
 
 
@@ -51,29 +46,23 @@ func receive_damage(damage: DamageContext) -> float:
 func _physics_process(delta: float) -> void:
 	_hold_left = maxf(0.0, _hold_left - delta)
 	super(delta)
-	if _status == null:
-		return
-	var player := get_tree().get_first_node_in_group(&"player") as Node3D
-	_status.visible = player != null and contains(player.global_position) or (
-		player != null and global_position.distance_to(player.global_position) < 10.0
-	)
-	var key := &"MISTY_17_ROOTS_DOWN"
-	var color := Color.WHITE
 	if _hold_left > 0.0:
-		key = &"MISTY_17_ROOTS_PINNED"
-		color = Color(0.62, 1, 0.74)
-	elif phase == Phase.WARNING:
-		key = &"MISTY_17_ROOTS_RISING"
-		color = Color(1, 0.75, 0.39)
-	elif phase == Phase.ACTIVE:
-		key = &"MISTY_17_ROOTS_UP"
-	if _status.text != key:
-		_status.text = key
-		_status.modulate = color
+		_cue.dial(_hold_left / hold_seconds, PINNED_COLOR)
+
+
+func _refresh_cue() -> void:
+	match phase:
+		Phase.REST:
+			_cue.reset()
+		Phase.WARNING:
+			_cue.block(RISING_PROMPT)
+		Phase.ACTIVE:
+			_cue.block(WAIT_PROMPT)
 
 
 func _on_phase(new_phase: MistyRhythmZone.Phase) -> void:
 	var up := new_phase == Phase.ACTIVE
+	_refresh_cue()
 	if up:
 		_shove_out()
 	_body_shape.set_deferred("disabled", not up)

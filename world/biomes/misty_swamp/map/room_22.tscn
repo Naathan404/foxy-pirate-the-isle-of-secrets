@@ -44,8 +44,6 @@
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/misty_backdrop_tree_01.tscn" id="backdrop_01"]
 
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_crates.tscn" id="city_crates"]
-
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/deep_water_barrier.tscn" id="deep_water"]
 
 [ext_resource type="Shape3D" path="res://world/biomes/misty_swamp/objects/deep_water_post_shape.tres" id="deep_water_post"]
@@ -62,6 +60,7 @@
 [ext_resource type="PackedScene" path="res://gameplay/enemies/firefly/firefly.tscn" id="added_firefly"]
 
 [ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="audit_notice"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_cart.tscn" id="city_cart"]
 
 [node name="room_22" instance=ExtResource("1_base")]
 editor_description = "22 — Raid Ao Độc | Raid"
@@ -342,7 +341,7 @@ water_contact = 1
 transform = Transform3D(1.0854, 0, 0, 0, 1.0854, 0, -0, 0, 1.0854, -5.9192, 0.252, 14.069)
 water_contact = 1
 
-[node name="Crates01" parent="Ruins" instance=ExtResource("city_crates")]
+[node name="Cart01" parent="Ruins" instance=ExtResource("city_cart")]
 transform = Transform3D(0.96251, 0, 0, 0, 0.96251, 0, -0, 0, 0.96251, -5.902, 0.252, 8.3633)
 water_contact = 1
 

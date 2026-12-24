@@ -37,7 +37,8 @@ func _initialize() -> void:
 	for note: int in tune:
 		for _blow_index in COMBO_BLOWS:
 			birds[note].call("receive_damage", _blow())
-	await process_frame
+	# The water needs a moment to reach the pillars.
+	await create_timer(2.5).timeout
 	var pillars: Array = chorus.get("sustain_pillars")
 	var held := pillars.all(func(p: Node) -> bool: return p.call("is_lit"))
 	var done: bool = int(chorus.get("state")) == DONE

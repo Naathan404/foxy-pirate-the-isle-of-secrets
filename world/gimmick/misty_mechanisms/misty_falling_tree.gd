@@ -10,6 +10,9 @@ const STANDING_RADIUS_METERS := 0.7
 const STANDING_HEIGHT_METERS := 3.0
 const LYING_HEIGHT_METERS := 1.0
 const LANE_MARK_HEIGHT_METERS := 0.05
+const LANE_TEXTURE := preload(
+	"res://assets/sprites/biomes/misty_swamp/props/district/misty_zone_lane.png"
+)
 const SHAKE_SECONDS := 0.12
 
 @export_range(1, 20) var hits_to_fall: int = 5
@@ -28,6 +31,8 @@ var _standing_shape: CollisionShape3D
 var _hurt_box: HurtBox
 var _standing: Node3D
 var _lying: Node3D
+
+@onready var _cue := $Cue as GimmickCue
 
 
 func _ready() -> void:
@@ -48,6 +53,7 @@ func receive_damage(damage: DamageContext) -> float:
 	_hits += 1
 	if _standing is Sprite3D and cracked_texture != null:
 		(_standing as Sprite3D).texture = cracked_texture
+	_cue.dial(_hits / float(hits_to_fall))
 	if _hits < hits_to_fall:
 		_shake()
 		return 0.0
@@ -61,15 +67,15 @@ func receive_damage(damage: DamageContext) -> float:
 
 func _fall(side: float) -> void:
 	_hurt_box.queue_free()
-	var lane := MeshInstance3D.new()
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(fall_meters, lane_width_meters)
-	var material := StandardMaterial3D.new()
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = lane_color
-	plane.material = material
-	lane.mesh = plane
+	_cue.finish()
+	var lane := Sprite3D.new()
+	lane.texture = LANE_TEXTURE
+	lane.axis = Vector3.AXIS_Y
+	lane.shaded = false
+	lane.modulate = lane_color
+	lane.pixel_size = lane_width_meters / LANE_TEXTURE.get_width()
+	lane.scale.z = fall_meters / (LANE_TEXTURE.get_height() * lane.pixel_size)
+	lane.rotation.y = side * PI * 0.5
 	lane.position = Vector3(side * fall_meters * 0.5, LANE_MARK_HEIGHT_METERS, 0.0)
 	add_child(lane)
 	if _standing != null:

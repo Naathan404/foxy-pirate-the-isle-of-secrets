@@ -9,6 +9,7 @@ extends MistyRhythmZone
 
 const GROUP := &"misty_spore_sac"
 const ASLEEP_META := &"misty_spore_asleep"
+const CHAIN_HEIGHT_METERS := 0.85
 const HURT_BOX_HEIGHT_METERS := 2.4
 
 @export_range(0.1, 10.0, 0.1, "suffix:s") var sleep_seconds: float = 2.0
@@ -23,6 +24,8 @@ const HURT_BOX_HEIGHT_METERS := 2.4
 var _slept: Dictionary = {}
 var _visual: Node3D
 var _full_texture: Texture2D
+
+@onready var _cue := $Cue as GimmickCue
 
 
 func _ready() -> void:
@@ -49,6 +52,8 @@ func _on_phase(new_phase: MistyRhythmZone.Phase) -> void:
 	_show_full(new_phase == Phase.WARNING or is_grown())
 	if new_phase == Phase.WARNING:
 		_reveal_cloud()
+		_cue.finish()
+		_cue.count_use()
 	if new_phase == Phase.ACTIVE:
 		_slept.clear()
 		_chain()
@@ -57,8 +62,11 @@ func _on_phase(new_phase: MistyRhythmZone.Phase) -> void:
 func _physics_process(delta: float) -> void:
 	var was_grown := is_grown()
 	super(delta)
-	if not was_grown and is_grown():
+	if is_grown() and not was_grown:
 		_show_full(true)
+		_cue.reset()
+	elif phase == Phase.REST and not is_grown():
+		_cue.recover(1.0 - _phase_left / rest_seconds)
 
 
 ## An empty sac shows its burst art, or hides when there is none.
@@ -131,21 +139,9 @@ func _reveal_cloud() -> void:
 
 
 func _show_chain_to(sac: MistySporeSac) -> void:
-	var mote := MeshInstance3D.new()
-	var mesh := SphereMesh.new()
-	mesh.radius = 0.17
-	mesh.height = 0.34
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = mark_color.lightened(0.25)
-	mesh.material = material
-	mote.mesh = mesh
-	add_child(mote)
-	mote.position.y = 0.85
-	var target := to_local(sac.global_position) + Vector3.UP * 0.85
-	var drift := mote.create_tween()
-	drift.tween_property(mote, "position", target, chain_delay_seconds)
-	drift.tween_callback(mote.queue_free)
+	var from := global_position + Vector3.UP * CHAIN_HEIGHT_METERS
+	var to := sac.global_position + Vector3.UP * CHAIN_HEIGHT_METERS
+	GimmickSignal.send(get_parent(), from, to, mark_color.lightened(0.25), chain_delay_seconds)
 
 
 func _build_hurt_box() -> void:

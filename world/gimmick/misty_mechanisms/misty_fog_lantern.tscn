@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://world/objects/destructible_prop.tscn" id="base"]
 [ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_fog_lantern.gd" id="script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/fog_lantern_states.png" id="art"]
+[ext_resource type="PackedScene" path="res://world/gimmick/cue/gimmick_cue.tscn" id="cue"]
 
 [sub_resource type="Gradient" id="UnlitEmberGradient"]
 offsets = PackedFloat32Array(0, 0.22, 0.43, 1)
@@ -82,3 +83,9 @@ texture = SubResource("EmberTexture")
 pixel_size = 0.077
 billboard = 1
 render_priority = 28
+
+[node name="Cue" parent="." instance=ExtResource("cue")]
+prompt = "MISTY_CUE_LANTERN"
+card_height_meters = 3.4
+learn_key = &"fog_lantern"
+ring_diameter_meters = 2.4

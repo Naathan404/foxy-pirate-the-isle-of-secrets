@@ -274,40 +274,38 @@ reward_scene = ExtResource("raid_chest")
 reward_marker = NodePath("../RaidRewardPoint")
 lockdown_room = NodePath("..")
 completion_flag = &"misty_room_27_raid_cleared"
-show_status = true
 max_hp = 20.0
 
 [node name="CombatFog" parent="." index="8" unique_id=340690194 instance=ExtResource("dense_fog")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2941122, 0)
 size = Vector2(40, 40)
+edge_softness = 4.0
+fog_color = Color(0.62, 0.6, 0.86, 1)
+fog_shadow_color = Color(0.34, 0.32, 0.56, 1)
+density = 0.72
 
 [node name="FogLanterns" type="Node3D" parent="." index="9" unique_id=1761034137]
 
 [node name="NorthLantern" parent="FogLanterns" index="0" unique_id=423353010 instance=ExtResource("fog_lantern")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0.2941122, -12.5)
 light_radius_meters = 10.5
-show_status = false
 
 [node name="EastLantern" parent="FogLanterns" index="1" unique_id=1618030467 instance=ExtResource("fog_lantern")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.75, 0.2941122, 0.5)
 light_radius_meters = 11.0
-show_status = false
 
 [node name="SouthLantern" parent="FogLanterns" index="2" unique_id=666091354 instance=ExtResource("fog_lantern")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.2941122, 14)
 light_radius_meters = 7.5
-show_status = false
 
 [node name="WestLantern" parent="FogLanterns" index="3" unique_id=209445577 instance=ExtResource("fog_lantern")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 0.2941122, 4)
 light_radius_meters = 9.75
-show_status = false
 
 [node name="GuardianLantern" parent="FogLanterns" index="4" unique_id=1990823751 instance=ExtResource("fog_lantern")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0.2941122, -3.5)
 light_radius_meters = 10.0
 starts_lit = true
-show_status = false
 
 [node name="Harvestables" type="Node3D" parent="."]
 

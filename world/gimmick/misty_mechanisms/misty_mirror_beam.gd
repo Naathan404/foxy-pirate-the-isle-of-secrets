@@ -110,6 +110,9 @@ func _trace() -> void:
 		var manager := get_node_or_null("/root/GameManager")
 		if not done_flag.is_empty() and manager != null:
 			manager.call("set_story_flag", done_flag)
+	if _done:
+		for mirror: MistyMirror in mirrors:
+			mirror.settle()
 
 
 func _draw(points: PackedVector3Array) -> void:

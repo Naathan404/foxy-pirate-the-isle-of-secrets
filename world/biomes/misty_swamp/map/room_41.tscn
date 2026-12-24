@@ -91,19 +91,16 @@ water_cell_runs = PackedInt32Array(-48, -44, -38, -47, -45, -35, -46, -45, -33, 
 position = Vector3(-6, 0.2941122, 3.5)
 light_seconds = 1.5
 required_weapon = ExtResource("bow")
-show_status = true
 
 [node name="SustainPillar2" parent="." instance=ExtResource("bow_pillar")]
 position = Vector3(0, 0.2941122, -0.5)
 light_seconds = 1.5
 required_weapon = ExtResource("bow")
-show_status = true
 
 [node name="SustainPillar3" parent="." instance=ExtResource("bow_pillar")]
 position = Vector3(7, 0.2941122, 4.5)
 light_seconds = 1.5
 required_weapon = ExtResource("bow")
-show_status = true
 
 [node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("sustain_pillars")]
 position = Vector3(0, 0.2941122, 11)

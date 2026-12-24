@@ -4,6 +4,8 @@ extends MistyGimmickProp
 signal completed
 
 const COMPLETION_COLOR := Color(1.0, 1.0, 1.0)
+const LIGHT_ALL_PROMPT := "MISTY_CUE_LIGHT_ALL"
+const CHARGE_ALL_PROMPT := "MISTY_CUE_CHARGE_ALL"
 
 @export_group("Requirements")
 @export var sustain_pillars: Array[MistySustainPillar] = []
@@ -21,12 +23,15 @@ var _sustain_done: bool = false
 var _overlap_seconds: float = 0.0
 var _completed: bool = false
 
-@onready var _status: Label3D = $Status
 @onready var _game_manager := get_node("/root/GameManager")
 
 
 func _ready() -> void:
 	super()
+	if not sustain_pillars.is_empty():
+		_cue.set_idle_prompt(LIGHT_ALL_PROMPT)
+	elif not burst_pillars.is_empty():
+		_cue.set_idle_prompt(CHARGE_ALL_PROMPT)
 	if not completion_flag.is_empty() and _game_manager.has_story_flag(completion_flag):
 		_finish.call_deferred(false)
 	else:
@@ -70,9 +75,22 @@ func _refresh_progress() -> void:
 		done += int(is_instance_valid(pillar) and pillar.is_charged())
 	for pillar: MistyGuardianPillar in guardian_pillars:
 		done += int(is_instance_valid(pillar) and pillar.has_completed_defense())
-	_status.text = tr("Synced %d/%d") % [done, total]
+	_cue.dial(_progress(), COMPLETION_COLOR)
 	if total > 0 and done == total:
 		_finish()
+
+
+## Share of the linked pillars that are lit, charged or defended right now.
+func _progress() -> float:
+	var total := burst_pillars.size() + guardian_pillars.size() + sustain_pillars.size()
+	var done := 0
+	for pillar: MistySustainPillar in sustain_pillars:
+		done += int(is_instance_valid(pillar) and pillar.is_lit())
+	for pillar: MistyBurstPillar in burst_pillars:
+		done += int(is_instance_valid(pillar) and pillar.is_charged())
+	for pillar: MistyGuardianPillar in guardian_pillars:
+		done += int(is_instance_valid(pillar) and pillar.has_completed_defense())
+	return done / float(maxi(total, 1))
 
 
 func _finish(flash: bool = true) -> void:
@@ -80,7 +98,7 @@ func _finish(flash: bool = true) -> void:
 		return
 	_completed = true
 	_show_completion(COMPLETION_COLOR, flash)
-	_status.text = tr("Synced")
+	_cue.finish()
 	if not flash:
 		for pillar: MistySustainPillar in sustain_pillars:
 			if is_instance_valid(pillar):

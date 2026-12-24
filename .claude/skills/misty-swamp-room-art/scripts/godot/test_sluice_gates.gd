@@ -29,7 +29,7 @@ func _initialize() -> void:
 	var south_pillar: Node = south.get("pillars")[0]
 	south_pillar.call("receive_damage", _blow())
 	_expect(not south_pillar.call("is_lit"), "a pillar in the flooded plot lit")
-	var status: String = (south_pillar.get_node("Status") as Label3D).text
+	var status: String = south_pillar.get_node("Cue").call("card_text")
 	print("SLUICE flooded pillar says: %s" % status)
 	_expect(status.contains(tr("Flooded · Hit a sluice gate to move the water")), "wrong flood text")
 	gate_east.call("receive_damage", _blow())

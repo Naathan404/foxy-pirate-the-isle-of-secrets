@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_shove_object.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_blood_rock.png" id="2_art"]
+[ext_resource type="PackedScene" path="res://world/gimmick/cue/gimmick_cue.tscn" id="cue"]
 
 [node name="MistyBloodRock" type="Node3D"]
 editor_description = "Red boulder (Misty room 18): each hit rolls it 3 m; roll it onto a blood vent to plug it. Returns to its start after 25 s stuck elsewhere. Harmless."
@@ -17,12 +18,7 @@ player_damage_hp = 0.0
 shoves_before_breaking = 0
 return_home_seconds = 25.0
 
-[node name="InteractionMarker" type="Label3D" parent="."]
-position = Vector3(0, 1.85, 0)
-billboard = 1
-pixel_size = 0.014
-modulate = Color(1, 0.84, 0.4, 1)
-outline_modulate = Color(0.13, 0.1, 0.06, 1)
-text = "◆"
-font_size = 36
-outline_size = 9
+[node name="Cue" parent="." instance=ExtResource("cue")]
+prompt = "MISTY_CUE_ROCK"
+card_height_meters = 2.0
+aim = 1

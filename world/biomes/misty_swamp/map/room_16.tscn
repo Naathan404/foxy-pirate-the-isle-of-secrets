@@ -54,12 +54,11 @@
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_topiary.tscn" id="city_topiary"]
 
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_bench.tscn" id="city_bench"]
-
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_bird_statue.tscn" id="district_bird_statue"]
 
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_bird_chorus.tscn" id="district_bird_chorus"]
 [ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_stele.tscn" id="city_stele"]
 
 [node name="room_16" instance=ExtResource("1_base")]
 editor_description = "16 — Lối Bùn Đổi Nhịp | Quiz"
@@ -83,68 +82,34 @@ water_cell_runs = PackedInt32Array(68, -28, -23, 69, -31, -21, 70, -33, -20, 71,
 [node name="HoleSouth" parent="." node_paths=PackedStringArray("partner") instance=ExtResource("burrow_hole")]
 position = Vector3(-12, 0.2941122, 16)
 partner = NodePath("../HoleMiddleWest")
+travel_prompt = "MISTY_16_HOLE_MIDDLE"
 exit_offset = Vector3(0, 0, 1.6)
-
-[node name="16_PAIR_A" type="Label3D" parent="HoleSouth"]
-position = Vector3(0, 1.75, 0)
-billboard = 1
-no_depth_test = true
-font_size = 44
-outline_size = 12
-pixel_size = 0.008
-text = "MISTY_16_PAIR_A"
 
 [node name="HoleMiddleWest" parent="." node_paths=PackedStringArray("partner") instance=ExtResource("burrow_hole")]
 position = Vector3(-13, 0.2941122, 1)
 partner = NodePath("../HoleSouth")
+travel_prompt = "MISTY_16_HOLE_SOUTH"
 exit_offset = Vector3(1.7, 0, 0)
-
-[node name="16_PAIR_A" type="Label3D" parent="HoleMiddleWest"]
-position = Vector3(0, 1.75, 0)
-billboard = 1
-no_depth_test = true
-font_size = 44
-outline_size = 12
-pixel_size = 0.008
-text = "MISTY_16_PAIR_A"
 
 [node name="HoleNorth" parent="." node_paths=PackedStringArray("partner") instance=ExtResource("burrow_hole")]
 position = Vector3(10, 0.2941122, -15)
 partner = NodePath("../HoleMiddleEast")
+travel_prompt = "MISTY_16_HOLE_MIDDLE"
 exit_offset = Vector3(0, 0, -1.6)
-
-[node name="16_PAIR_B" type="Label3D" parent="HoleNorth"]
-position = Vector3(0, 1.75, 0)
-billboard = 1
-no_depth_test = true
-font_size = 44
-outline_size = 12
-pixel_size = 0.008
-text = "MISTY_16_PAIR_B"
 
 [node name="HoleMiddleEast" parent="." node_paths=PackedStringArray("partner") instance=ExtResource("burrow_hole")]
 position = Vector3(13, 0.2941122, -1)
 partner = NodePath("../HoleNorth")
+travel_prompt = "MISTY_16_HOLE_NORTH"
 exit_offset = Vector3(-1.7, 0, 0)
-
-[node name="16_PAIR_B" type="Label3D" parent="HoleMiddleEast"]
-position = Vector3(0, 1.75, 0)
-billboard = 1
-no_depth_test = true
-font_size = 44
-outline_size = 12
-pixel_size = 0.008
-text = "MISTY_16_PAIR_B"
 
 [node name="SustainPillar1" parent="." instance=ExtResource("sustain_pillar")]
 position = Vector3(5, 0.2941122, 2)
 light_seconds = 4.0
-show_status = true
 
 [node name="SustainPillar2" parent="." instance=ExtResource("sustain_pillar")]
 position = Vector3(7, 0.2941122, 13.5)
 light_seconds = 4.0
-show_status = true
 
 [node name="SyncPillar" parent="." node_paths=PackedStringArray("sustain_pillars", "burst_pillars") instance=ExtResource("sync_pillar")]
 position = Vector3(-4, 1, -2)
@@ -152,7 +117,6 @@ sustain_pillars = [NodePath("../SustainPillar1"), NodePath("../SustainPillar2")]
 burst_pillars = []
 sustain_overlap_seconds = 0.5
 completion_flag = &"misty_room_16_sync_done"
-show_status = true
 
 [node name="BridgeSouth" parent="." node_paths=PackedStringArray("sync_pillar") instance=ExtResource("raising_bridge")]
 position = Vector3(0, 0.2941122, 8.5)
@@ -411,11 +375,11 @@ water_contact = 1
 transform = Transform3D(0.99921, 0, 0, 0, 0.99921, 0, -0, 0, 0.99921, -7.8228, 0.294, -18.616)
 water_contact = 1
 
-[node name="Bench04" parent="Ruins" instance=ExtResource("city_bench")]
+[node name="LampPost04" parent="Ruins" instance=ExtResource("city_lamp_post")]
 transform = Transform3D(0.97836, 0, 0, 0, 0.97836, 0, -0, 0, 0.97836, -8.8138, 0.294, 14.033)
 water_contact = 1
 
-[node name="Bench05" parent="Ruins" instance=ExtResource("city_bench")]
+[node name="Stele05" parent="Ruins" instance=ExtResource("city_stele")]
 transform = Transform3D(1.0391, 0, 0, 0, 1.0391, 0, -0, 0, 1.0391, 11.321, 0.294, 3.7206)
 water_contact = 1
 

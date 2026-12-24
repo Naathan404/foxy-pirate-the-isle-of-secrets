@@ -122,7 +122,6 @@ sustain_pillars = []
 burst_pillars = [NodePath("../BurstPillar1"), NodePath("../BurstPillar2"), NodePath("../BurstPillar3")]
 sustain_overlap_seconds = 0.5
 completion_flag = &"misty_room_37_sync_done"
-show_status = true
 
 [node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("sync_pillar")]
 position = Vector3(-1, 0.2941122, -9)

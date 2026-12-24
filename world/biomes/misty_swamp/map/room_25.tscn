@@ -105,6 +105,7 @@
 [ext_resource type="Script" path="res://world/gimmick/storm/storm_director.gd" id="district_storm_director"]
 
 [ext_resource type="Resource" path="res://world/gimmick/storm/profiles/rod_lightning.tres" id="district_profile_rod_lightning"]
+[ext_resource type="PackedScene" path="res://world/gimmick/cue/gimmick_cue.tscn" id="cue"]
 
 [sub_resource type="Resource" id="Spawn_1_1"]
 script = ExtResource("raid_spawn_spec")
@@ -241,30 +242,29 @@ editor_description = "Striking it calls the raid and shuts the arrival door too.
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.25, -0.5)
 script = ExtResource("raid_pillar")
 stage = NodePath("../Raid/Stage")
-show_chest_goal = true
 fog_reveal_radius_meters = 4.0
-show_status = true
 
 [node name="CombatFog" parent="." index="7" unique_id=1705907404 instance=ExtResource("dense_fog")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2941122, 0)
 size = Vector2(34, 34)
+edge_softness = 4.0
+fog_color = Color(0.68, 0.78, 0.88, 1)
+fog_shadow_color = Color(0.4, 0.5, 0.62, 1)
+density = 0.72
 
 [node name="FogLanterns" type="Node3D" parent="." index="8" unique_id=147251903]
 
 [node name="WestLantern" parent="FogLanterns" index="0" unique_id=1013797132 instance=ExtResource("fog_lantern")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.876, 0.2941122, -4.312)
 light_radius_meters = 8.0
-show_status = false
 
 [node name="EastLantern" parent="FogLanterns" index="1" unique_id=262532754 instance=ExtResource("fog_lantern")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.539, 0.2941122, -3.165)
 light_radius_meters = 8.0
-show_status = false
 
 [node name="SouthLantern" parent="FogLanterns" index="2" unique_id=1427931194 instance=ExtResource("fog_lantern")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.337, 0.2941122, 10.477)
 light_radius_meters = 8.0
-show_status = false
 
 [node name="CentralLuminousBloom" parent="." index="9" unique_id=533684693 instance=ExtResource("luminous_bloom")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.2941122, 1)
@@ -370,30 +370,22 @@ editor_description = "Lightning rods on the stilt platforms (add_district_gimmic
 [node name="WestRod" parent="DistrictGimmicks" instance=ExtResource("district_lightning_rod")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.2941122, 8)
 
-[node name="ChargeHint" type="Label3D" parent="DistrictGimmicks/WestRod"]
-position = Vector3(0, 2.3, 1.35)
-billboard = 1
-no_depth_test = true
-font_size = 44
-outline_size = 12
-pixel_size = 0.008
-visible = false
-render_priority = 8
-text = "MISTY_25_CHARGING"
+[node name="Cue" parent="DistrictGimmicks/WestRod" instance=ExtResource("cue")]
+key = 0
+card_range_meters = 9.0
+card_height_meters = 4.2
+ring = 0
+ring_diameter_meters = 6.0
 
 [node name="EastRod" parent="DistrictGimmicks" instance=ExtResource("district_lightning_rod")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.2941122, 8)
 
-[node name="ChargeHint" type="Label3D" parent="DistrictGimmicks/EastRod"]
-position = Vector3(0, 2.3, 1.35)
-billboard = 1
-no_depth_test = true
-font_size = 44
-outline_size = 12
-pixel_size = 0.008
-visible = false
-render_priority = 8
-text = "MISTY_25_CHARGING"
+[node name="Cue" parent="DistrictGimmicks/EastRod" instance=ExtResource("cue")]
+key = 0
+card_range_meters = 9.0
+card_height_meters = 4.2
+ring = 0
+ring_diameter_meters = 6.0
 
 [node name="DistrictStorm" type="Node3D" parent="." node_paths=PackedStringArray("stage", "rods", "opening_rod")]
 editor_description = "During the raid the storm charges one rod at a time; lure raiders next to the glowing rod."

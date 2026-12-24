@@ -64,10 +64,10 @@ const THIN_DENSITY := 0.999
 		reveal_softness_meters = maxf(value, 0.2)
 		_sync_reveal_uniforms()
 ## Tight hazy core around Foxy inside fog without Mist-Sight (never cuts a wide clean circle).
-@export_range(0.0, 5.0, 0.05, "suffix:m") var passive_reveal_radius_meters: float = 0.35
-@export_range(0.2, 5.0, 0.05, "suffix:m") var passive_reveal_softness_meters: float = 1.55
+@export_range(0.0, 5.0, 0.05, "suffix:m") var passive_reveal_radius_meters: float = 1.1
+@export_range(0.2, 5.0, 0.05, "suffix:m") var passive_reveal_softness_meters: float = 1.9
 ## Misty veil kept right over Foxy when passively thinning fog without LuminousBloom.
-@export_range(0.0, 0.85, 0.02) var passive_core_min_density: float = 0.54
+@export_range(0.0, 0.85, 0.02) var passive_core_min_density: float = 0.26
 ## Inner body radius around Foxy where fog dissolves smoothly outward.
 @export_range(0.2, 4.0, 0.05, "suffix:m") var body_clear_radius_meters: float = 0.65
 ## Speed at which fog clears around Foxy (~1.7 s, slightly shorter than blinding).

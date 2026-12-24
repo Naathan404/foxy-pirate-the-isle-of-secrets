@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_regrow_hedge.png" id="2_art"]
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_regrow_hedge_cut.png" id="3_cut"]
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_regrow_hedge_growing.png" id="4_growing"]
+[ext_resource type="PackedScene" path="res://world/gimmick/cue/gimmick_cue.tscn" id="cue"]
 
 [node name="MistyRegrowHedge" type="Node3D"]
 editor_description = "Park hedge (Misty room 33): blocks a 2.4 m gap; Foxy cuts it in 2 hits; it grows back after 8 s (1 s warning), holding enemies caught inside for 3 s and pushing Foxy out."
@@ -19,12 +20,7 @@ shaded = true
 alpha_cut = 1
 texture = ExtResource("2_art")
 
-[node name="Status" type="Label3D" parent="."]
-visible = false
-position = Vector3(0, 3.1, 0)
-billboard = 1
-no_depth_test = true
-font_size = 44
-outline_size = 12
-pixel_size = 0.008
-text = "MISTY_33_CUT"
+[node name="Cue" parent="." instance=ExtResource("cue")]
+prompt = "MISTY_CUE_HEDGE"
+card_height_meters = 3.0
+ring_diameter_meters = 3.4

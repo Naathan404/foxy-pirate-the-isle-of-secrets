@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_mirror_pedestal_225.png" id="s5"]
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_mirror_pedestal_270.png" id="s6"]
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_mirror_pedestal_315.png" id="s7"]
+[ext_resource type="PackedScene" path="res://world/gimmick/cue/gimmick_cue.tscn" id="cue"]
 
 [node name="MistyMirror" type="Node3D"]
 editor_description = "Mirror pedestal (Misty room 40): each hit from Foxy turns the mirror 45 degrees; MistyMirrorBeam reflects off it."
@@ -22,3 +23,8 @@ billboard = 2
 shaded = true
 alpha_cut = 1
 texture = ExtResource("s0")
+
+[node name="Cue" parent="." instance=ExtResource("cue")]
+prompt = "MISTY_CUE_MIRROR"
+card_height_meters = 3.0
+ring_diameter_meters = 2.4

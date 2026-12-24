@@ -11,6 +11,15 @@ const SUNK_DEPTH_METERS := 0.18
 const SUNK_ALPHA := 0.75
 const BLOCKER_HEIGHT_METERS := 4.0
 const SINK_SECONDS := 0.4
+## Wooden signs with one, two or three pips: a winch and its raft carry the same one.
+const SIGN_TEXTURE := preload(
+	"res://assets/sprites/biomes/misty_swamp/props/district/misty_pip_plaques.png"
+)
+const SIGN_KINDS := 3
+const SIGN_PIXEL_SIZE := 0.0085
+const SIGN_HEIGHT_METERS := 0.75
+## Rafts that would move glow while Foxy stands at a winch.
+const PREVIEW_COLOR := Color(1.0, 0.86, 0.45)
 const REWARD_CHEST := preload("res://world/objects/treasure_chest.tscn")
 
 @export var raft_texture: Texture2D
@@ -68,6 +77,28 @@ func turn(index: int) -> bool:
 	return true
 
 
+## Lights the rafts that winch `index` moves, or none when it is -1.
+func preview(index: int) -> void:
+	if all_floating():
+		index = -1
+	for raft in floating.size():
+		var tint := PREVIEW_COLOR if index >= 0 and absi(raft - index) <= 1 else Color.WHITE
+		_sprites[raft].modulate = Color(tint, _sprites[raft].modulate.a)
+
+
+static func make_sign(index: int) -> Sprite3D:
+	var board := Sprite3D.new()
+	board.name = "PipSign"
+	board.texture = SIGN_TEXTURE
+	board.hframes = SIGN_KINDS
+	board.frame = index % SIGN_KINDS
+	board.pixel_size = SIGN_PIXEL_SIZE
+	board.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	board.shaded = true
+	board.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	return board
+
+
 func _show(index: int, animate: bool) -> void:
 	var up := floating[index]
 	var sprite := _sprites[index]
@@ -109,15 +140,9 @@ func _build_raft(index: int) -> void:
 	sprite.rotation.y = PI
 	add_child(sprite)
 	_sprites.append(sprite)
-	var badge := Label3D.new()
-	badge.text = str(index + 1)
-	badge.position = Vector3(0, 0.75, _raft_z(index))
-	badge.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	badge.no_depth_test = true
-	badge.font_size = 48
-	badge.outline_size = 12
-	badge.pixel_size = 0.01
-	add_child(badge)
+	var board := make_sign(index)
+	board.position = Vector3(raft_width * 0.5 + 0.3, SIGN_HEIGHT_METERS, _raft_z(index))
+	add_child(board)
 	var blocker := StaticBody3D.new()
 	blocker.collision_layer = CombatLayers.PLAYER_BOUNDARY | CombatLayers.ENEMY_BOUNDARY
 	blocker.collision_mask = 0
