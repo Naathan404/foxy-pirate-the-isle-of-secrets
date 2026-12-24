@@ -1,0 +1,200 @@
+class_name StarLantern
+extends ExitSeal
+## The Homeward Star beside the road to the Heart of the Mire. Mist seals the exit until all
+## five shards are back in the lantern. Shards can be set a few at a time, so every trip pays
+## off; the last one lights the star, and its light burns the mist away for good.
+
+const TEXT := preload("res://ui/localization/game_text.gd")
+const CUTSCENE_STAGE := preload("res://world/biomes/coral_valley/boss_arena/boss_cutscene_stage.gd")
+const BLOCKED_TIMELINE := "res://dialog/world/star_lantern/star_mist.dtl"
+const LIT_TIMELINE := "res://dialog/world/star_lantern/star_lit.dtl"
+## The first look at the mist plays once per run.
+const MIST_SEEN_FLAG := &"misty_star_mist_seen"
+const UI_SOUNDS := preload("res://ui/shared/ui_sounds.gd")
+const SOUND_VOLUME_DB := -8.0
+const PAN_SECONDS := 0.8
+const RELEASE_SECONDS := 0.75
+const MIST_FOV_SCALE := 0.9
+const STAR_FOV_SCALE := 0.82
+## Where the shot of the lantern centres, from Foxy (0) to the star (1).
+const STAR_LEAN := 0.6
+const SHARD_FLIGHT_SECONDS := 0.5
+const SHARD_ARC_METERS := 1.6
+const SHARD_PAUSE_SECONDS := 0.45
+const LIT_HOLD_SECONDS := 0.9
+const BEAM_FLIGHT_SECONDS := 0.7
+const BEAM_STREAM_SECONDS := 2.2
+const CLEAR_SECONDS := 3.0
+const HAND_HEIGHT_METERS := 1.1
+const MIST_AIM_HEIGHT_METERS := 1.0
+const REFUSE_SHAKE_PIXELS := 2.0
+const REFUSE_SHAKE_SECONDS := 0.15
+const LIT_SHAKE_PIXELS := 5.0
+const LIT_SHAKE_SECONDS := 0.5
+
+@export var shard_item: BaseItem
+@export var interaction: NpcInteractionArea
+@export var view: StarLanternView
+## The mist across the road and the wall that stops Foxy at its edge.
+@export var mist: MistBank
+@export var wall: CollisionShape3D
+## Entered by Foxy when she walks up to the mist.
+@export var mist_approach: Area3D
+
+var _busy := false
+var _stage: CUTSCENE_STAGE
+
+@onready var _session: Node = get_node("/root/GameManager")
+
+
+func _ready() -> void:
+	if not is_open() and _session.map_progress.has_visited(room.down_destination_scene):
+		# A run from before the lantern existed has already been past this point.
+		_session.set_story_flag(open_flag)
+	super()
+	view.show_set_points(_session)
+	if is_open():
+		_clear_road()
+		interaction.set_interaction_enabled(false)
+		return
+	mist.build(0.0, hash(String(name)))
+	_stage = CUTSCENE_STAGE.new()
+	add_child(_stage)
+	interaction.body_entered.connect(_on_lantern_reached)
+	interaction.interaction_requested.connect(_on_interaction_requested)
+	mist_approach.body_entered.connect(_on_mist_approached)
+
+
+func _on_lantern_reached(body: Node3D) -> void:
+	if body is Player:
+		_refresh_prompt()
+
+
+func _refresh_prompt() -> void:
+	if not MistyStar.carried(_session).is_empty():
+		interaction.set_prompt_text(TEXT.text("MISTY_STAR_SET"))
+		return
+	var missing := MistyStar.FOUND_FLAGS.size() - MistyStar.count_found(_session)
+	interaction.set_prompt_text(TEXT.text("MISTY_STAR_MISSING") % missing)
+
+
+func _on_interaction_requested(player: Player) -> void:
+	if _busy or is_open():
+		return
+	_session.set_story_flag(MistyStar.CHART_FLAG)
+	var shards := MistyStar.carried(_session)
+	if shards.is_empty():
+		get_node("/root/ScreenShakeController").request(REFUSE_SHAKE_PIXELS, REFUSE_SHAKE_SECONDS)
+		_refresh_prompt()
+		return
+	_set_shards(player, shards)
+
+
+func _set_shards(player: Player, shards: Array[int]) -> void:
+	_busy = true
+	interaction.set_interaction_enabled(false)
+	_stage.begin(player)
+	_frame_star(player)
+	# Recorded before the animation, so leaving halfway loses nothing.
+	var inventory := player.get_node("Inventory") as Inventory
+	inventory.remove_item(StringName(shard_item.item_id), shards.size())
+	for shard in shards:
+		_session.set_story_flag(MistyStar.SET_FLAGS[shard])
+	await _wait(PAN_SECONDS)
+	for shard in shards:
+		var hand := player.global_position + Vector3.UP * HAND_HEIGHT_METERS
+		GimmickSignal.send(
+			self,
+			hand,
+			view.get_star_position(),
+			MistyStar.COLORS[shard],
+			SHARD_FLIGHT_SECONDS,
+			0.0,
+			SHARD_ARC_METERS
+		)
+		await _wait(SHARD_FLIGHT_SECONDS)
+		view.pop_point(shard)
+		_play(UI_SOUNDS.CHARM_REVEAL)
+		await _wait(SHARD_PAUSE_SECONDS)
+	if _is_whole():
+		await _light_star(player)
+	else:
+		interaction.set_interaction_enabled(true)
+		_refresh_prompt()
+	_stage.finish(RELEASE_SECONDS)
+	_busy = false
+
+
+func _is_whole() -> bool:
+	var is_in_place := func(flag: StringName) -> bool: return _session.has_story_flag(flag)
+	return MistyStar.SET_FLAGS.all(is_in_place)
+
+
+func _light_star(player: Player) -> void:
+	view.flare()
+	_play(UI_SOUNDS.CHARM_AWAKEN)
+	get_node("/root/ScreenShakeController").request(LIT_SHAKE_PIXELS, LIT_SHAKE_SECONDS)
+	await _wait(LIT_HOLD_SECONDS)
+	_stage.frame_camera(
+		player.global_position.lerp(mist.global_position, STAR_LEAN), MIST_FOV_SCALE, PAN_SECONDS
+	)
+	GimmickSignal.send(
+		self,
+		view.get_star_position(),
+		mist.global_position + Vector3.UP * MIST_AIM_HEIGHT_METERS,
+		MistyStar.COLORS[MistyStar.Shard.FESTIVAL],
+		BEAM_FLIGHT_SECONDS,
+		BEAM_STREAM_SECONDS
+	)
+	await _wait(BEAM_FLIGHT_SECONDS)
+	await mist.clear_over(CLEAR_SECONDS).finished
+	open()
+	_clear_road()
+	if _stage.play_dialogue(LIT_TIMELINE):
+		await _stage.dialogue_finished
+
+
+func _on_mist_approached(body: Node3D) -> void:
+	var player := body as Player
+	if _busy or is_open() or _session.has_story_flag(MIST_SEEN_FLAG) or not _can_stage(player):
+		return
+	_busy = true
+	_session.set_story_flag(MIST_SEEN_FLAG)
+	_stage.begin(player)
+	_frame_star(player)
+	await _wait(PAN_SECONDS)
+	if _stage.play_dialogue(BLOCKED_TIMELINE):
+		await _stage.dialogue_finished
+	_stage.finish(RELEASE_SECONDS)
+	_session.set_story_flag(MistyStar.CHART_FLAG)
+	_session.story_quests.refresh()
+	_busy = false
+
+
+func _can_stage(player: Player) -> bool:
+	return (
+		is_instance_valid(player)
+		and not player.dead
+		and not player.is_gameplay_input_blocked()
+		and not get_tree().paused
+		and _session.state == _session.State.PLAYING
+	)
+
+
+func _frame_star(player: Player) -> void:
+	var shot := player.global_position.lerp(global_position, STAR_LEAN)
+	_stage.frame_camera(shot, STAR_FOV_SCALE, PAN_SECONDS)
+
+
+func _clear_road() -> void:
+	mist.hide()
+	wall.set_deferred("disabled", true)
+	mist_approach.set_deferred("monitoring", false)
+
+
+func _play(sound: AudioStream) -> void:
+	get_node("/root/AudioManager").play_ui(sound, SOUND_VOLUME_DB)
+
+
+func _wait(seconds: float) -> Signal:
+	return get_tree().create_timer(seconds).timeout

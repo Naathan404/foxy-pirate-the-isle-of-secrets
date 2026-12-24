@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/star_lantern/star_lantern_chart.gd" id="script"]
+[ext_resource type="PackedScene" path="res://world/gimmick/star_lantern/star_lantern_view.tscn" id="view"]
+[ext_resource type="Script" uid="uid://clierd32ld0n" path="res://gameplay/npcs/base/npc_interaction_area.gd" id="interaction"]
+[ext_resource type="FontFile" uid="uid://co2370bmnxwcc" path="res://assets/fonts/PatrickHand-Regular.ttf" id="body_file"]
+[ext_resource type="FontFile" uid="uid://cl7qpsbsai58n" path="res://assets/fonts/unifont-17.0.03.otf" id="fallback_file"]
+
+[sub_resource type="FontVariation" id="PromptFont"]
+fallbacks = Array[Font]([ExtResource("fallback_file")])
+base_font = ExtResource("body_file")
+
+[sub_resource type="CylinderShape3D" id="PostShape"]
+height = 3.0
+radius = 0.6
+
+[sub_resource type="CylinderShape3D" id="ReachShape"]
+radius = 2.4
+
+[sub_resource type="CylinderShape3D" id="NoticeShape"]
+radius = 4.6
+
+[node name="StarLanternChart" type="Node3D" node_paths=PackedStringArray("view", "interaction", "notice_area")]
+script = ExtResource("script")
+view = NodePath("View")
+interaction = NodePath("InteractionArea")
+notice_area = NodePath("NoticeArea")
+
+[node name="View" parent="." instance=ExtResource("view")]
+transform = Transform3D(0.62, 0, 0, 0, 0.62, 0, 0, 0, 0.62, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("PostShape")
+
+[node name="InteractionArea" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("interaction")
+prompt_height = 1.4
+prompt_font = SubResource("PromptFont")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.3)
+shape = SubResource("ReachShape")
+
+[node name="NoticeArea" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NoticeArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("NoticeShape")

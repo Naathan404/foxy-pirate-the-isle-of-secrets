@@ -796,5 +796,19 @@ messages = {
 [&"", &"PICO_CHARM_GUIDE_018"]: [&"Hold on! Try hooking the glowing post first!"],
 [&"", &"PICO_CHARM_GUIDE_017"]: [&"Not that one! Hook the glowing post on the beach!"],
 [&"", &"PICO_CHARM_GUIDE_016"]: [&"Walk to the post with the arrow and glowing ring on the beach."],
-[&"", &"PICO_CHARM_GUIDE_022"]: [&"Hook this post"]
+[&"", &"PICO_CHARM_GUIDE_022"]: [&"Hook this post"],
+[&"", &"dialogue_world_star_lantern_star_chart_01"]: [&"Carved on the stone: \"When the fog comes down, follow the star. It will see you home.\""],
+[&"", &"Text/dialogue_world_star_lantern_star_chart_01/text"]: [&"Carved on the stone: \"When the fog comes down, follow the star. It will see you home.\""],
+[&"", &"dialogue_world_star_lantern_star_chart_02"]: [&"A star lantern. Well, the bones of one. All five points are gone."],
+[&"", &"Text/dialogue_world_star_lantern_star_chart_02/text"]: [&"A star lantern. Well, the bones of one. All five points are gone."],
+[&"", &"dialogue_world_star_lantern_star_chart_03"]: [&"There\'s a chart of the swamp on the back, with five marks. Must be where the shards ended up. Let\'s copy that down."],
+[&"", &"Text/dialogue_world_star_lantern_star_chart_03/text"]: [&"There\'s a chart of the swamp on the back, with five marks. Must be where the shards ended up. Let\'s copy that down."],
+[&"", &"dialogue_world_star_lantern_star_mist_01"]: [&"Fog like a wall. If I walk in there, I\'m never walking out."],
+[&"", &"Text/dialogue_world_star_lantern_star_mist_01/text"]: [&"Fog like a wall. If I walk in there, I\'m never walking out."],
+[&"", &"dialogue_world_star_lantern_star_mist_02"]: [&"That big star lantern must have lit this road once. Get it burning again, and the fog should clear."],
+[&"", &"Text/dialogue_world_star_lantern_star_mist_02/text"]: [&"That big star lantern must have lit this road once. Get it burning again, and the fog should clear."],
+[&"", &"dialogue_world_star_lantern_star_lit_01"]: [&"There we go! Now that\'s what I call a night light."],
+[&"", &"Text/dialogue_world_star_lantern_star_lit_01/text"]: [&"There we go! Now that\'s what I call a night light."],
+[&"", &"dialogue_world_star_lantern_star_lit_02"]: [&"The road\'s clear. Let\'s see who\'s waiting at the heart of this swamp."],
+[&"", &"Text/dialogue_world_star_lantern_star_lit_02/text"]: [&"The road\'s clear. Let\'s see who\'s waiting at the heart of this swamp."]
 }

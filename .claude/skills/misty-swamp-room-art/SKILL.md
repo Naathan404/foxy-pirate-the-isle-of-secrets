@@ -104,6 +104,7 @@ cơ chế khi dựng art.
 | **NPC / công trình** | `MushroomNpc`, `CheckpointWaystone`, `Campfire`, rương | Cửa hàng, hồi sinh, dịch chuyển | Khoảng trống quanh; thêm vào `clearings`/`keep_clear` |
 | **Hố chui** | `world/gimmick/misty_mechanisms/misty_burrow_hole.tscn` | Tương tác ("Chui vào") thì màn hình khép quanh Foxy và mở ở hố `partner`; hai chiều, không mất máu; `cover` (vật phá được) chặn hố tới khi bị phá, vành hố vẫn ló ra làm gợi ý, nhớ qua các lần vào phòng | Hố nằm phẳng trên đất khô, cách bờ ≥ 3 m; probe tự giữ chỗ; ảnh `props/misty_burrow_hole.png` |
 | **Cầu nâng** | `misty_raising_bridge.tscn` | Chìm dưới kênh, khối chặn đóng khe; nổi lên khi `sync_pillar` hoàn tất, giữ theo `open_flag` | Khai `bridges` trong layout khớp vị trí; dài 7 m, rộng 3,2 m, ván dọc trục Z |
+| **Đèn sao, mảnh đèn** | `world/gimmick/star_lantern/` ([tài liệu](../../../docs/systems/misty_star_lantern.md)) | Mục tiêu xuyên suốt: 5 bệ mảnh ở 24 12 36 27 18, đèn lớn chặn cửa nam 03, đèn nhỏ ở 00 | Bệ cách rương/trụ ≥ 3 m; quanh đèn không đặt cây che sao |
 | **Quái** | Nấm, Nấm tinh anh, Đom Đóm (quái), Dây Leo | Dây Leo và Đom Đóm chui đất; gợn nước đỏ lộ vị trí | Đom đóm trang trí phải nhỏ, vàng lục, không đỏ, để không bị nhầm với quái |
 
 **Chỉ dẫn:** mọi gimmick có node `Cue` (`docs/world/gimmick_cues.md`): vòng vàng = đánh, vòng

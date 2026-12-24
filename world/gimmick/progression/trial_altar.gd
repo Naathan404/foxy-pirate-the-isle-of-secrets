@@ -10,9 +10,6 @@ extends Node3D
 ## never loses it.
 
 const ITEM_PICKUP: PackedScene = preload("res://gameplay/inventory/item_pickup.tscn")
-const PEARL_RECEIVE: PackedScene = preload(
-	"res://world/gimmick/progression/tide_pearl_receive.tscn"
-)
 const RISE_DEPTH_METERS := 2.5
 const RISE_SHAKE_PIXELS := 5.0
 const RISE_SOUND := preload("res://assets/audio/world/boulder_gate.wav")
@@ -27,6 +24,10 @@ const CHARM_OFFSET := Vector3(0.0, 0.0, 1.6)
 @export var charm_item: BaseItem
 ## Optional: the altar rises only once this raid is cleared.
 @export var raid: RaidLockdown
+## Shot played when the pearl is taken.
+@export var receive_scene: PackedScene = preload(
+	"res://world/gimmick/progression/tide_pearl_receive.tscn"
+)
 @export_range(0.1, 3.0, 0.05, "suffix:s") var rise_seconds: float = 1.2
 @export_range(0.1, 2.0, 0.05, "suffix:s") var take_seconds: float = 0.5
 @export_range(0.0, 1.0, 0.01) var spent_light_ratio: float = 0.25
@@ -55,11 +56,10 @@ func _ready() -> void:
 		push_error("TrialAltar: assign a pearl flag and the pearl item.")
 		return
 	_take_area.body_entered.connect(_on_body_entered)
-	if raid != null and not raid.is_cleared():
-		_set_active(false)
-		raid.raid_cleared.connect(_rise, CONNECT_ONE_SHOT)
-		return
-	_set_active(true)
+	var standing := _is_trial_passed()
+	_set_active(standing)
+	if not standing:
+		_await_trial()
 
 
 func _exit_tree() -> void:
@@ -68,6 +68,21 @@ func _exit_tree() -> void:
 
 func is_pearl_taken() -> bool:
 	return get_node("/root/GameManager").has_story_flag(pearl_flag)
+
+
+## Whether the altar already stands when Foxy walks in. Subclasses tie it to other trials.
+func _is_trial_passed() -> bool:
+	return raid == null or raid.is_cleared()
+
+
+## Called while the altar is still buried: arrange for `_rise` once the trial is passed.
+func _await_trial() -> void:
+	raid.raid_cleared.connect(_rise, CONNECT_ONE_SHOT)
+
+
+## The tally on the receipt.
+func _count_received(player: Player) -> int:
+	return player.get_node("Inventory").count_item(StringName(pearl_item.item_id)) as int
 
 
 func _set_active(active: bool) -> void:
@@ -171,8 +186,7 @@ func _present_pearl(player_id: int, start_world: Vector3) -> void:
 	var player := instance_from_id(player_id) as Player
 	if not is_instance_valid(player) or player.dead or get_tree().paused:
 		return
-	var presentation := PEARL_RECEIVE.instantiate()
+	var presentation := receive_scene.instantiate()
 	presentation.absorb_seconds = take_seconds
 	add_child(presentation)
-	var count := player.get_node("Inventory").count_item(StringName(pearl_item.item_id)) as int
-	presentation.begin(player, start_world, pearl_item, count)
+	presentation.begin(player, start_world, pearl_item, _count_received(player))

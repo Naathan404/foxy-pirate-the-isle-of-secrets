@@ -27,7 +27,7 @@ const PIN_LIFT_CELLS := 0.55
 const BOB_CELLS := 0.05
 const RUMOR_COLOR := Color(0.62, 0.78, 0.5)
 const RUMOR_LINE := "Rumor: %s"
-const FOUND_LINE := "Pearl taken: %s"
+const FOUND_LINE := "MAP_RUMOR_FOUND_LINE"
 const OBJECTIVE_LINE := "Objective: %s"
 const BOARD_LINE := "BOARD_QUEST_MAP_LINE"
 

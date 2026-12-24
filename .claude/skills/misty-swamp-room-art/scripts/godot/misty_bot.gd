@@ -27,6 +27,9 @@ const RAY_HEIGHT_METERS := 3.0
 const RAY_DEPTH_METERS := 8.0
 const WORLD_LAYER := 1
 const DIRECTIONS := ["up", "right", "down", "left"]
+## The road south of the star lantern stays shut until all five shards are found.
+const STAR_ROAD := "room_03>room_05"
+const STAR_SCENE_SECONDS := 20.0
 ## MistyGuardianPillar.DefenseState.DEFENDING: the pillar is still holding off its waves.
 const GUARDIAN_DEFENDING := 1
 
@@ -51,6 +54,8 @@ var _bot_classes := {
 	"BossBase": BossBase,
 	"BossEncounter": BossEncounter,
 	"CampfireRestPoint": CampfireRestPoint,
+	"StarLantern": StarLantern,
+	"StarShardAltar": StarShardAltar,
 }
 var _manager: Node
 var _graph: Dictionary = {}
@@ -158,6 +163,10 @@ func _play_lap(lap: int) -> void:
 			if path.is_empty():
 				break
 			target = path[0]
+		if here + ">" + target.to == STAR_ROAD and not _manager.has_story_flag(MistyStar.LIT_FLAG):
+			# Not a fault: the bot comes back once it has every shard.
+			_blocked[STAR_ROAD] = true
+			continue
 		used[here + ">" + target.to] = true
 		if not await _travel(target):
 			# A doorway that will not open: never route through it again this lap.
@@ -253,6 +262,7 @@ func _clear_room() -> void:
 	var scene := current_scene()
 	if scene == null:
 		return
+	await _wait_for_cutscene()
 	await _probe_movement()
 	_open_covered_holes(scene)
 	await _trigger_passive_raids(scene)
@@ -262,7 +272,50 @@ func _clear_room() -> void:
 	_open_chests(scene)
 	await get_tree().create_timer(TICK_SECONDS).timeout
 	_open_chests(scene)
+	await _take_star_shards(scene)
 	_check_room_done(scene)
+
+
+## A room may open with a scene that holds Foxy; it has to hand her back.
+func _wait_for_cutscene() -> void:
+	# Scenes start a moment after the arrival, once Foxy stands on the ground.
+	await get_tree().create_timer(SETTLE_SECONDS).timeout
+	var waited := 0.0
+	while _foxy() != null and _foxy().is_gameplay_input_blocked():
+		await get_tree().create_timer(TICK_SECONDS).timeout
+		waited += TICK_SECONDS
+		if waited >= STAR_SCENE_SECONDS:
+			record("cutscene", "Foxy is still held after %.0f s" % waited)
+			return
+
+
+## Picks up the room's star shard and sets carried ones into the lantern. Trials the bot
+## cannot play (rafts, the lantern game) are waved through; their own scripts test them.
+func _take_star_shards(scene: Node) -> void:
+	for altar: StarShardAltar in _all(scene, "StarShardAltar"):
+		_manager.set_story_flag(altar.trial_flag)
+		await get_tree().create_timer(altar.rise_seconds + SETTLE_SECONDS).timeout
+		if altar.is_pearl_taken():
+			continue
+		var foxy := _foxy()
+		foxy.global_position = altar.global_position + Vector3(0.0, 0.5, 1.2)
+		var waited := 0.0
+		while not altar.is_pearl_taken() and waited < STAR_SCENE_SECONDS:
+			await get_tree().create_timer(TICK_SECONDS).timeout
+			waited += TICK_SECONDS
+		if not altar.is_pearl_taken():
+			record("star", "shard %s cannot be taken" % altar.pearl_flag)
+		while get_tree().paused:
+			await get_tree().create_timer(TICK_SECONDS).timeout
+	if MistyStar.count_found(_manager) == MistyStar.FOUND_FLAGS.size():
+		_blocked.erase(STAR_ROAD)
+	for lantern: StarLantern in _all(scene, "StarLantern"):
+		if MistyStar.carried(_manager).is_empty():
+			continue
+		lantern.interaction.interaction_requested.emit(_foxy())
+		await get_tree().create_timer(STAR_SCENE_SECONDS).timeout
+		if MistyStar.count_found(_manager) == MistyStar.FOUND_FLAGS.size() and not lantern.is_open():
+			record("star", "the lantern holds five shards but the road is still shut")
 
 
 func _probe_movement() -> void:
@@ -441,6 +494,9 @@ func _check_room_done(scene: Node) -> void:
 		if not chest.is_opened():
 			record("chest", "%s did not open" % chest.name)
 	for seal: ExitSeal in _all(scene, "ExitSeal"):
+		# The star lantern waits for shards from other rooms.
+		if seal is StarLantern:
+			continue
 		if not seal.is_open():
 			record("seal", "%s still closed after clearing" % seal.name)
 

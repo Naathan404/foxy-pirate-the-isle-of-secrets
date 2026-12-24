@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/effects/mist_bank.gd" id="script"]
+[ext_resource type="Shader" path="res://gameplay/buildings/pillar_gate_mist.gdshader" id="mist"]
+
+[sub_resource type="FastNoiseLite" id="grain"]
+frequency = 0.02
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="puff_noise"]
+width = 256
+height = 256
+seamless = true
+noise = SubResource("grain")
+
+[sub_resource type="ShaderMaterial" id="mist_material"]
+resource_local_to_scene = true
+shader = ExtResource("mist")
+shader_parameter/puff_noise = SubResource("puff_noise")
+
+[node name="MistBank" type="MultiMeshInstance3D"]
+material_override = SubResource("mist_material")
+cast_shadow = 0
+script = ExtResource("script")

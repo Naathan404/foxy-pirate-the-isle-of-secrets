@@ -13,6 +13,8 @@ const WATER_NOISE: Texture2D = preload(
 )
 const ATMOSPHERE_SCENE: PackedScene = preload("res://world/effects/room_atmosphere.tscn")
 const WATER_QUAD_METERS := Vector2(400.0, 400.0)
+## Share of the ambient fog left once the Homeward Star is lit.
+const STAR_LIT_FOG_SHARE := 0.55
 const TONEMAP_FILMIC := 2
 const TONEMAP_WHITE := 6.0
 const WATER_REEF_WORLD_METERS := 14.0
@@ -82,11 +84,21 @@ func _ready() -> void:
 		light.light_energy = light_energy
 	_apply_water(room.get_node_or_null("General/VoidSmoke") as MeshInstance3D)
 	room.add_child.call_deferred(_build_atmosphere())
+	if get_node("/root/GameManager").has_story_flag(MistyStar.LIT_FLAG):
+		_thin_fog(room)
 	if weather != MistyWeather.Kind.NONE:
 		var sky := MistyWeather.new()
 		sky.name = "MistyWeather"
 		sky.kind = weather
 		room.add_child.call_deferred(sky)
+
+
+## The Homeward Star burns again: the fog hangs thinner over the whole swamp.
+func _thin_fog(room: Node) -> void:
+	for node: Node in room.get_children():
+		var fog := node as AmbientFogCloud
+		if fog != null:
+			fog.fog_density *= STAR_LIT_FOG_SHARE
 
 
 func _apply_environment(world_environment: WorldEnvironment) -> void:

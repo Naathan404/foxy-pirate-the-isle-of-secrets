@@ -77,6 +77,12 @@ func _process(delta: float) -> void:
 		_fade(0.0, delta)
 
 
+func _notification(what: int) -> void:
+	# A reward shot pauses the game: no card may hang over it.
+	if what == NOTIFICATION_PAUSED and _card != null:
+		_card.modulate.a = 0.0
+
+
 ## Shows `text_key` at `cue` for a moment, before any other card.
 func announce(cue: GimmickCue, text_key: String, arguments: Array) -> void:
 	_announcer = cue

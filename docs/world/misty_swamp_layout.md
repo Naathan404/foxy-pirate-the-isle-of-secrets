@@ -175,10 +175,10 @@ Raid 28 nằm trên tuyến cuối; phòng 03 là điểm nghỉ và lưu trư�
 
 | Phòng | Tên tạm | Loại | Ô (x, y) | Lối nối | Vai trò / ghi chú | Số cũ |
 | --- | --- | --- | --- | --- | --- | --- |
-| 00 | Bến Rừng Sương | Checkpoint | (10, 3) | Tây: 29; Đông: Hub | Checkpoint 1; lửa trại an toàn, không quái; cửa phải về Hub, cửa trái vào vùng. | 00 |
+| 00 | Bến Rừng Sương | Checkpoint | (10, 3) | Tây: 29; Đông: Hub | Checkpoint 1; lửa trại an toàn, không quái; cửa phải về Hub, cửa trái vào vùng; đèn sao nhỏ mở [mục tiêu thu thập](../systems/misty_star_lantern.md). | 00 |
 | 01 | Trại Đước Già | Checkpoint | (6, 3) | Đông: 32; Tây: 33 | Lửa trại gần giữa phòng và trạm dịch chuyển dùng chung cấu hình với checkpoint 00 để về Castaway Cove. | 08 |
 | 02 | Trại Rễ Cuối | Checkpoint | (1, 3) | Bắc: 17; Tây: 39; Đông: 23 | Checkpoint 3; chuẩn bị cho cụm cuối. Cửa đông (đèn tím) sang chợ đen 23. | 26 |
-| 03 | Lối Vào Tâm Đầm | Checkpoint | (0, 5) | Đông: 40; Nam: 05; Bắc: 14 | Checkpoint 4; lửa trại an toàn để nghỉ và lưu ngay trước boss. | 31 |
+| 03 | Lối Vào Tâm Đầm | Checkpoint | (0, 5) | Đông: 40; Nam: 05; Bắc: 14 | Checkpoint 4; lửa trại an toàn để nghỉ và lưu ngay trước boss. Sương chặn cửa nam tới khi lắp đủ năm mảnh vào [Đèn Sao](../systems/misty_star_lantern.md). | 31 |
 | 04 | Vườn Dược Đầm Lầy | Tài nguyên | (5, 2) | Bắc: 26; Nam: 33 | Bãi tài nguyên với 5 cây đước lấy gỗ và 7 cục đá. Đi nam về 33 hoặc bắc qua Raid 26. | 20 |
 | 05 | Tâm Đầm Cổ Thụ | Boss | (0, 6) | Bắc: 03 | Boss cuối vùng (**Seraphina, the Venomous**); phòng cuối nhánh ở góc tây nam, nền Large. | 34 |
 | 06 | Lều Ếch Phù Thủy | NPC / Shop | (5, 5) | Đông: 42; Nam: 27; Bắc: 34 | Bà Croak (`MadameCroak`, hình tạm) đứng ở khoảng đất trống lệch phải trung tâm. | 21 |
