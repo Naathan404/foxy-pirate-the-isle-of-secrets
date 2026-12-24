@@ -4,11 +4,11 @@
 messages = {
 [&"", &"PICO_TUTORIAL_013_TOUCH"]: [&"Tap [action=swap_potion], then tap the Healing Potion."],
 [&"", &"PICO_TUTORIAL_017_TOUCH"]: [&"Open [action=inventory]. Under Weapons, choose Dagger and tap Equip. Tap Back to close the bag."],
-[&"", &"PICO_TUTORIAL_019_TOUCH"]: [&"Get close, aim at the scarecrow with the right stick, then tap [action=normal_attack]. Land three hits."],
+[&"", &"PICO_TUTORIAL_019_TOUCH"]: [&"Get close, face the scarecrow, then tap [action=normal_attack]. Land three hits."],
 [&"", &"PICO_TUTORIAL_023_TOUCH"]: [&"Follow the pier north to meet Pico.\n[action=up][action=left][action=down][action=right] to move. Tap [action=dash] to dash and [action=normal_attack] to attack.\nOpen [action=swap_potion] to pick a potion. Tap [action=potion] to drink it."],
 [&"", &"PICO_TUTORIAL_026_TOUCH"]: [&"Tap [action=swap_potion], then pick the red bottle."],
 [&"", &"PICO_TUTORIAL_028_TOUCH"]: [&"Open [action=inventory]. Weapons, Dagger, Equip. Tap Back when you\'re done."],
-[&"", &"PICO_TUTORIAL_041_TOUCH"]: [&"Get close and push the right stick toward the scarecrow. That\'s where you\'ll swing."],
+[&"", &"PICO_TUTORIAL_041_TOUCH"]: [&"Get close and face the scarecrow. You\'ll swing where Foxy is facing."],
 [&"", &"PICO_TUTORIAL_053_TOUCH"]: [&"Tap [action=swap_potion], then pick the bottle I just gave you."],
 [&"", &"PICO_TUTORIAL_056_TOUCH"]: [&"Tap [action=swap_potion] to pick a bottle, then [action=potion] to drink it. Remember those two."],
 [&"", &"PICO_TUTORIAL_058_TOUCH"]: [&"Let\'s put it to use. Open [action=inventory], go to Weapons, then choose Dagger and tap Equip. Tap Back when you\'re ready."],

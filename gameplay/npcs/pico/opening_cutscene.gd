@@ -13,6 +13,7 @@ const STORM_SOUND := preload("res://assets/audio/world/blubberbeard_storm.wav")
 const SEEN_FLAG := &"opening_cutscene_seen"
 const ART_DIR := "res://assets/sprites/cutscenes/opening/"
 const HINT_KEY := "OPENING_CUTSCENE_HINT"
+const MOBILE_HINT_KEY := "OPENING_CUTSCENE_HINT_MOBILE"
 const FOXY_NAME := "Foxy"
 ## Above the tutorial UI (12) and the HUD, below the pause menu (30) and scene loading (128).
 const CANVAS_LAYER := 25
@@ -173,6 +174,7 @@ static func mark_played(manager: Node) -> void:
 
 func _ready() -> void:
 	layer = CANVAS_LAYER
+	add_to_group("mobile_cutscene_ui")
 	for beat: Dictionary in BEATS:
 		if beat.has("art"):
 			ResourceLoader.load_threaded_request(_art_path(beat["art"]), "Texture2D")
@@ -182,7 +184,7 @@ func _ready() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
-		_hint.text = tr(HINT_KEY)
+		_hint.text = tr(_hint_key())
 		if not _subtitle_key.is_empty():
 			_subtitle.text = tr(_subtitle_key)
 
@@ -201,7 +203,10 @@ func _input(event: InputEvent) -> void:
 	var mouse := event as InputEventMouseButton
 	var skip := event.is_action(&"ui_cancel")
 	var advance := (
-		event.is_action(&"ui_accept") or (mouse != null and mouse.button_index == MOUSE_BUTTON_LEFT)
+		event.is_action(&"ui_accept")
+		or event.is_action(&"dialogic_default_action")
+		or (mouse != null and mouse.button_index == MOUSE_BUTTON_LEFT)
+		or event is InputEventScreenTouch
 	)
 	if not skip and not advance:
 		return
@@ -604,7 +609,7 @@ func _build_subtitle() -> void:
 
 func _build_hint() -> void:
 	_hint = Label.new()
-	_hint.text = tr(HINT_KEY)
+	_hint.text = tr(_hint_key())
 	_hint.add_theme_font_override("font", UI_FONTS.BODY)
 	_hint.add_theme_font_size_override("font_size", HINT_FONT_SIZE)
 	_hint.add_theme_color_override("font_color", Color(NARRATION_COLOR, 0.75))
@@ -616,3 +621,17 @@ func _build_hint() -> void:
 	_hint.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_hint.offset_right = -HINT_MARGIN_PIXELS.x
 	_hint.offset_top = HINT_MARGIN_PIXELS.y
+
+
+func _hint_key() -> StringName:
+	return MOBILE_HINT_KEY if _uses_touch_controls() else HINT_KEY
+
+
+func _uses_touch_controls() -> bool:
+	return (
+		"--mobile-controls" in OS.get_cmdline_user_args()
+		or OS.has_feature("mobile")
+		or OS.has_feature("android")
+		or OS.has_feature("ios")
+		or DisplayServer.is_touchscreen_available()
+	)

@@ -3,6 +3,7 @@
 [resource]
 messages = {
 [&"", &"OPENING_CUTSCENE_HINT"]: [&"Nhấp chuột / Space: xem tiếp     Esc: bỏ qua"],
+[&"", &"OPENING_CUTSCENE_HINT_MOBILE"]: [&"Chạm để xem tiếp     Chạm Bỏ qua để rời"],
 [&"", &"%d Gold"]: [&"%d vàng"],
 [&"", &"Leave"]: [&"Rời đi"],
 [&"", &"Health"]: [&"Máu"],
@@ -3409,6 +3410,7 @@ messages = {
 [&"", &"MOBILE_MOVE_STICK"]: [&"Cần trái"],
 [&"", &"MOBILE_POTION_WHEEL_HINT"]: [&"Chạm vào bình để chọn thuốc. Chạm bên ngoài để đóng."],
 [&"", &"MOBILE_MAP"]: [&"Bản đồ"],
-[&"", &"MOBILE_PAUSE"]: [&"Tạm dừng"]
+[&"", &"MOBILE_PAUSE"]: [&"Tạm dừng"],
+[&"", &"MOBILE_SKIP"]: [&"Bỏ qua"]
 }
 locale = "vi"
