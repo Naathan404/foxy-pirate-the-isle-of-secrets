@@ -102,7 +102,7 @@ func _face(heading: Vector3) -> void:
 
 
 func _refresh_prompt() -> void:
-	_area.call("set_prompt_text", "Row back" if at_islet else "Row to the islet")
+	_area.call("set_prompt_text", "Row back" if at_islet else "MISTY_34_ROW")
 
 
 func _spawn_chest() -> void:

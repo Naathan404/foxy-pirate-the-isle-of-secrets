@@ -20,11 +20,13 @@ const TURN_SECONDS := 0.15
 
 var _visual: Sprite3D
 var _last_blow_msec := -1000000
+var _direction_mark: MeshInstance3D
 
 
 func _ready() -> void:
 	_visual = get_node_or_null("Visual") as Sprite3D
 	_build()
+	_build_direction_mark()
 	_show_step()
 
 
@@ -57,8 +59,23 @@ func receive_damage(damage: DamageContext) -> float:
 
 
 func _show_step() -> void:
+	var heading := line_direction()
+	_direction_mark.rotation.y = -atan2(heading.z, heading.x)
 	if _visual != null and step < step_textures.size() and step_textures[step] != null:
 		_visual.texture = step_textures[step]
+
+
+func _build_direction_mark() -> void:
+	_direction_mark = MeshInstance3D.new()
+	var strip := BoxMesh.new()
+	strip.size = Vector3(2.5, 0.03, 0.15)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = Color(0.88, 0.75, 0.48)
+	strip.material = material
+	_direction_mark.mesh = strip
+	_direction_mark.position.y = 0.08
+	add_child(_direction_mark)
 
 
 func _build() -> void:

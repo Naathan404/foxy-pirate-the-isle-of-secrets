@@ -47,6 +47,8 @@ func is_grown() -> bool:
 
 func _on_phase(new_phase: MistyRhythmZone.Phase) -> void:
 	_show_full(new_phase == Phase.WARNING or is_grown())
+	if new_phase == Phase.WARNING:
+		_reveal_cloud()
 	if new_phase == Phase.ACTIVE:
 		_slept.clear()
 		_chain()
@@ -117,7 +119,33 @@ func _chain() -> void:
 			continue
 		if sac.global_position.distance_to(global_position) > chain_meters:
 			continue
+		_show_chain_to(sac)
 		get_tree().create_timer(chain_delay_seconds).timeout.connect(sac.trigger_now)
+
+
+func _reveal_cloud() -> void:
+	for node in get_tree().get_nodes_in_group(DenseFogZone.FOG_ZONE_GROUP):
+		var zone := node as DenseFogZone
+		if zone != null:
+			zone.reveal_burst_at_world_point(global_position, radius_meters + 1.5)
+
+
+func _show_chain_to(sac: MistySporeSac) -> void:
+	var mote := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.17
+	mesh.height = 0.34
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = mark_color.lightened(0.25)
+	mesh.material = material
+	mote.mesh = mesh
+	add_child(mote)
+	mote.position.y = 0.85
+	var target := to_local(sac.global_position) + Vector3.UP * 0.85
+	var drift := mote.create_tween()
+	drift.tween_property(mote, "position", target, chain_delay_seconds)
+	drift.tween_callback(mote.queue_free)
 
 
 func _build_hurt_box() -> void:

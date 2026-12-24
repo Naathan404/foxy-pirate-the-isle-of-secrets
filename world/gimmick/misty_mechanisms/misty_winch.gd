@@ -22,7 +22,7 @@ func _ready() -> void:
 	_build()
 	var badge := Label3D.new()
 	badge.text = str(raft_index + 1)
-	badge.position.y = 2.65
+	badge.position.y = 3.35
 	badge.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	badge.no_depth_test = true
 	badge.font_size = 52

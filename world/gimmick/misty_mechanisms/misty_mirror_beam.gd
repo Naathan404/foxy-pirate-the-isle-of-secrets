@@ -10,7 +10,8 @@ const HIT_RADIUS_METERS := 0.7
 const MIN_STEP_METERS := 0.3
 const MAX_BOUNCES := 8
 const BEAM_HEIGHT_METERS := 1.1
-const BEAM_WIDTH_METERS := 0.55
+const BEAM_WIDTH_METERS := 0.75
+const PILLAR_FLASH_SECONDS := 0.8
 
 @export var direction := Vector3(0.0, 0.0, 1.0)
 @export_range(5.0, 80.0, 1.0, "suffix:m") var max_meters: float = 40.0
@@ -99,6 +100,12 @@ func _trace() -> void:
 		_done = true
 		for pillar: MistySustainPillar in sustain_pillars:
 			if is_instance_valid(pillar):
+				var pulse := _draw_segment(statue.global_position, pillar.global_position)
+				if pulse != null:
+					pulse.modulate = Color(1, 0.78, 0.4)
+					var fade := pulse.create_tween()
+					fade.tween_property(pulse, "modulate:a", 0.0, PILLAR_FLASH_SECONDS)
+					fade.tween_callback(pulse.queue_free)
 				pillar.confirm_activation()
 		var manager := get_node_or_null("/root/GameManager")
 		if not done_flag.is_empty() and manager != null:
@@ -109,25 +116,29 @@ func _draw(points: PackedVector3Array) -> void:
 	for segment: Sprite3D in _segments:
 		segment.queue_free()
 	_segments.clear()
-	if beam_texture == null:
-		return
 	for index in range(points.size() - 1):
-		var start := to_local(points[index])
-		var end := to_local(points[index + 1])
-		var length := Vector2(end.x - start.x, end.z - start.z).length()
-		if length <= 0.01:
-			continue
-		var sprite := Sprite3D.new()
-		sprite.texture = beam_texture
-		sprite.axis = Vector3.AXIS_Y
-		sprite.shaded = false
-		sprite.transparent = true
-		sprite.pixel_size = BEAM_WIDTH_METERS / beam_texture.get_height()
-		sprite.scale.x = length / (beam_texture.get_width() * sprite.pixel_size)
-		sprite.position = (start + end) * 0.5 + Vector3(0.0, BEAM_HEIGHT_METERS, 0.0)
-		sprite.rotation.y = -atan2(end.z - start.z, end.x - start.x)
-		add_child(sprite)
-		_segments.append(sprite)
+		var sprite := _draw_segment(points[index], points[index + 1])
+		if sprite != null:
+			_segments.append(sprite)
+
+
+func _draw_segment(world_start: Vector3, world_end: Vector3) -> Sprite3D:
+	var start := to_local(world_start)
+	var end := to_local(world_end)
+	var length := Vector2(end.x - start.x, end.z - start.z).length()
+	if beam_texture == null or length <= 0.01:
+		return null
+	var sprite := Sprite3D.new()
+	sprite.texture = beam_texture
+	sprite.shaded = false
+	sprite.transparent = true
+	sprite.pixel_size = BEAM_WIDTH_METERS / beam_texture.get_height()
+	sprite.scale.x = length / (beam_texture.get_width() * sprite.pixel_size)
+	sprite.position = (start + end) * 0.5 + Vector3.UP * BEAM_HEIGHT_METERS
+	sprite.rotation_degrees.x = -90.0
+	sprite.rotation.y = -atan2(end.z - start.z, end.x - start.x)
+	add_child(sprite)
+	return sprite
 
 
 func _statue_sprite() -> Sprite3D:

@@ -117,6 +117,15 @@ script = ExtResource("room_reward")
 required_flags = Array[StringName]([&"misty_17_roots_south", &"misty_17_roots_east", &"misty_17_roots_middle"])
 completion_flag = &"misty_room_17_reward_earned"
 
+[node name="FlagProgress" type="Label3D" parent="RoomReward"]
+position = Vector3(0, 2.2, 0)
+billboard = 1
+no_depth_test = true
+font_size = 44
+outline_size = 12
+pixel_size = 0.008
+text = "MISTY_17_PROGRESS"
+
 [node name="Harvestables" type="Node3D" parent="."]
 
 [node name="Avicennia01" parent="Harvestables" instance=ExtResource("harvest_avicennia")]

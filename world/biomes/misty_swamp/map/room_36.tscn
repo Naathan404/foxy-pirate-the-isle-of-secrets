@@ -108,7 +108,8 @@ position = Vector3(-12, 0.3, 15)
 [node name="Fern02" parent="Harvestables" instance=ExtResource("harvest_fern")]
 position = Vector3(-6, 0.3, -14)
 
-[node name="RoomReward" type="Marker3D" parent="."]
+[node name="LegacyPillarReward" type="Marker3D" parent="."]
+editor_description = "Available only to saves that earned the original pillar reward. The shooting gallery grants its own chest."
 position = Vector3(0, 0.2941122, -7)
 script = ExtResource("room_reward")
 required_flags = Array[StringName]([&"misty_room_36_reward_earned"])
@@ -612,7 +613,7 @@ glow_color = Color(2, 1.4, 0.55, 1)
 editor_description = "Puzzle goal card shown on arrival until solved (EN key; VI in gameplay_vi.tres)."
 script = ExtResource("announcement")
 title = "FESTIVAL STREET"
-subtitle = "MISTY_36_GOAL"
+subtitle = "MISTY_36_TARGETS"
 accent = Color(0.62, 0.92, 0.62, 1)
 quiet_flag = &"misty_room_36_lantern_game_won"
 

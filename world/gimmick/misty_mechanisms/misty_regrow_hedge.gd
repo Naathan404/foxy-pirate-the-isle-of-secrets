@@ -28,6 +28,8 @@ var _body_shape: CollisionShape3D
 var _visual: Node3D
 var _full_texture: Texture2D
 
+@onready var _status: Label3D = $Status
+
 
 func _ready() -> void:
 	_visual = get_node_or_null("Visual") as Node3D
@@ -47,6 +49,7 @@ func receive_damage(damage: DamageContext) -> float:
 	_hits += 1
 	if _hits < hits_to_cut:
 		_shake()
+		_status.text = &"MISTY_33_CUT_AGAIN"
 		return 0.0
 	_hits = 0
 	_cut = true
@@ -54,19 +57,26 @@ func receive_damage(damage: DamageContext) -> float:
 	_regrow_left = regrow_seconds
 	_body_shape.set_deferred("disabled", true)
 	_set_growth(STUMP_SCALE, cut_texture)
+	_status.text = &"MISTY_33_GAP"
 	return 0.0
 
 
 func _physics_process(delta: float) -> void:
+	var player := get_tree().get_first_node_in_group(&"player") as Node3D
+	_status.visible = player != null and global_position.distance_to(player.global_position) <= 7.0
 	if not _cut:
 		return
 	_regrow_left -= delta
 	if not _warned and _regrow_left <= warning_seconds:
 		_warned = true
+		_status.text = &"MISTY_33_REGROW"
+		_status.modulate = Color(1, 0.77, 0.38)
 		_set_growth(0.6, growing_texture, warning_seconds)
 	if _regrow_left > 0.0:
 		return
 	_cut = false
+	_status.text = &"MISTY_33_CUT"
+	_status.modulate = Color.WHITE
 	_set_growth(1.0, _full_texture)
 	_close_on_whoever_is_inside()
 	_body_shape.set_deferred("disabled", false)

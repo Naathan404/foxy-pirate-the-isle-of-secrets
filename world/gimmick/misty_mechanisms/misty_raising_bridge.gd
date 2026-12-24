@@ -39,6 +39,31 @@ func raise() -> void:
 	var tween := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(_visual, "position:y", 0.0, RISE_SECONDS)
 	_blocker_shape.set_deferred("disabled", true)
+	var notice := get_node_or_null("OpenNotice") as Label3D
+	if notice != null:
+		notice.show()
+		_send_open_signal()
+		tween.chain().tween_interval(2.2)
+		tween.tween_callback(notice.hide)
+
+
+func _send_open_signal() -> void:
+	if sync_pillar == null:
+		return
+	var pulse := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.25
+	mesh.height = 0.5
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = Color(1, 0.78, 0.4)
+	mesh.material = material
+	pulse.mesh = mesh
+	add_child(pulse)
+	pulse.global_position = sync_pillar.global_position + Vector3.UP
+	var flight := pulse.create_tween()
+	flight.tween_property(pulse, "position", Vector3.UP * 0.55, RISE_SECONDS * 0.65)
+	flight.tween_callback(pulse.queue_free)
 
 
 func _set_raised(raised: bool) -> void:

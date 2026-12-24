@@ -13,8 +13,18 @@ growing_texture = ExtResource("4_growing")
 
 [node name="Visual" type="Sprite3D" parent="."]
 offset = Vector2(0, 112)
-pixel_size = 0.010701
+pixel_size = 0.012
 billboard = 2
 shaded = true
 alpha_cut = 1
 texture = ExtResource("2_art")
+
+[node name="Status" type="Label3D" parent="."]
+visible = false
+position = Vector3(0, 3.1, 0)
+billboard = 1
+no_depth_test = true
+font_size = 44
+outline_size = 12
+pixel_size = 0.008
+text = "MISTY_33_CUT"

@@ -9,6 +9,7 @@ const CHARGED_GLOW := 1.0
 const PULSE_SPEED := 11.0
 const PULSE_DEPTH := 0.25
 const DISCHARGE_SECONDS := 0.6
+const CHARGE_REVEAL_METERS := 5.0
 
 ## Peak energy of the tip lamp at the end of a charge.
 @export_range(0.0, 20.0, 0.5) var lamp_energy: float = 5.0
@@ -21,6 +22,7 @@ var _clock := 0.0
 
 @onready var _glow: Sprite3D = $Glow
 @onready var _lamp: OmniLight3D = $Lamp
+@onready var _charge_hint := get_node_or_null("ChargeHint") as Label3D
 
 
 func _ready() -> void:
@@ -33,7 +35,8 @@ func _process(delta: float) -> void:
 		_charge_elapsed += delta
 		var progress := clampf(_charge_elapsed / maxf(_charge_seconds, 0.01), 0.0, 1.0)
 		var pulse := 1.0 - PULSE_DEPTH + PULSE_DEPTH * sin(_clock * PULSE_SPEED * (1.0 + progress))
-		_apply_glow(lerpf(IDLE_GLOW, CHARGED_GLOW, progress) * pulse)
+		var idle := IDLE_GLOW if _charge_hint == null else 0.55
+		_apply_glow(lerpf(idle, CHARGED_GLOW, progress) * pulse)
 	elif _discharge_remaining > 0.0:
 		_discharge_remaining = maxf(0.0, _discharge_remaining - delta)
 		var fade := _discharge_remaining / DISCHARGE_SECONDS
@@ -48,18 +51,40 @@ func strike_point() -> Vector3:
 func begin_charge(seconds: float) -> void:
 	_charging = true
 	_charge_seconds = seconds
+	if _charge_hint != null:
+		_charge_hint.show()
+		_set_charge_reveal(true)
+		_apply_glow(CHARGED_GLOW * 0.65)
 	_charge_elapsed = 0.0
 
 
 func discharge() -> void:
 	_charging = false
+	if _charge_hint != null:
+		_charge_hint.hide()
+		_set_charge_reveal(false)
 	_discharge_remaining = DISCHARGE_SECONDS
 
 
 func cancel_charge() -> void:
 	_charging = false
+	if _charge_hint != null:
+		_charge_hint.hide()
+		_set_charge_reveal(false)
 	_discharge_remaining = 0.0
 	_apply_glow(IDLE_GLOW)
+
+
+func _set_charge_reveal(reveal: bool) -> void:
+	for node in get_tree().get_nodes_in_group(DenseFogZone.FOG_ZONE_GROUP):
+		var zone := node as DenseFogZone
+		if zone == null:
+			continue
+		if reveal:
+			zone.set_fixed_reveal(self, CHARGE_REVEAL_METERS)
+			zone.reveal_burst_at_world_point(global_position, CHARGE_REVEAL_METERS)
+		else:
+			zone.clear_fixed_reveal(self)
 
 
 func _apply_glow(amount: float) -> void:

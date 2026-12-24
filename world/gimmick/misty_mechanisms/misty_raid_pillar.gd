@@ -2,6 +2,7 @@ extends MistyGimmickProp
 ## Starts a scripted raid when hit by the player.
 
 @export var stage: RaidStage
+@export var show_chest_goal := false
 ## Clears dense fog around the pillar so it can be found. Zero leaves the fog alone.
 @export_range(0.0, 10.0, 0.25, "suffix:m") var fog_reveal_radius_meters: float = 0.0
 
@@ -23,7 +24,7 @@ func _ready() -> void:
 	if stage.is_cleared():
 		_on_cleared()
 	else:
-		_status.text = tr("Strike to call enemies")
+		_status.text = &"MISTY_RAID_START" if show_chest_goal else "Strike to call enemies"
 
 
 func receive_damage(damage: DamageContext) -> float:
@@ -50,4 +51,4 @@ func _on_wave_started(number: int) -> void:
 func _on_cleared() -> void:
 	_activated = true
 	_set_art_active(true)
-	_status.text = tr("Completed")
+	_status.text = &"MISTY_RAID_CLEARED" if show_chest_goal else "Completed"

@@ -2,11 +2,18 @@ class_name MistyFogLantern
 extends MistyGimmickProp
 
 @export_range(0.5, 20.0, 0.25, "suffix:m") var light_radius_meters: float = 5.0
+@export var starts_lit := false
 
 var _lit: bool = false
 
 @onready var _light: OmniLight3D = $LanternLight
 @onready var _ember: Sprite3D = $Ember
+
+
+func _ready() -> void:
+	super()
+	if starts_lit:
+		_set_lit.call_deferred(true)
 
 
 func receive_damage(damage: DamageContext) -> float:

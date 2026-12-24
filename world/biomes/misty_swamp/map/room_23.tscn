@@ -139,7 +139,7 @@ partner = NodePath("../HoleShore")
 exit_offset = Vector3(-1.3, 0, 0.4)
 
 [node name="23_ISLAND" type="Label3D" parent="HoleIslet"]
-position = Vector3(0, 2.2, 0)
+position = Vector3(-2.35, 1.85, 0.3)
 billboard = 1
 no_depth_test = true
 font_size = 44

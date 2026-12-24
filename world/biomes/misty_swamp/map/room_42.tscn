@@ -287,7 +287,7 @@ transform = Transform3D(1.178, 0, 0, 0, 1.178, 0, -0, 0, 1.178, 29.345, 0.294, -
 modulate = Color(0.939, 0.963, 0.966, 1)
 
 [node name="Backdrop19" parent="Backdrop" instance=ExtResource("backdrop_03")]
-transform = Transform3D(1.3598, 0, 0, 0, 1.3598, 0, -0, 0, 1.3598, 9.7111, 0.294, 13.75)
+transform = Transform3D(1.3598, 0, 0, 0, 1.3598, 0, -0, 0, 1.3598, 18.5, 0.294, 17.5)
 modulate = Color(0.990, 0.994, 0.994, 1)
 
 [node name="Backdrop20" parent="Backdrop" instance=ExtResource("backdrop_05")]

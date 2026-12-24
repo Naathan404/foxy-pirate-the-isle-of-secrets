@@ -350,3 +350,19 @@ func _build() -> void:
 		sprite.offset.y = texture.get_height() * 0.5
 	_visual.add_child(sprite)
 	_sprite = sprite
+	if mode == Mode.LAUNCH and burst_profile != null:
+		_add_fuse_glow()
+
+
+func _add_fuse_glow() -> void:
+	var fuse := MeshInstance3D.new()
+	var bead := SphereMesh.new()
+	bead.radius = 0.12
+	bead.height = 0.24
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = Color(1.0, 0.62, 0.2)
+	bead.material = material
+	fuse.mesh = bead
+	fuse.position = Vector3.UP * footprint_radius_meters * 1.9
+	_visual.add_child(fuse)

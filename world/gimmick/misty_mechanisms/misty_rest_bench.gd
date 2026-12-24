@@ -26,12 +26,22 @@ const SIT_GRACE_SECONDS := 0.3
 var _player: Player
 var _seated := 0.0
 var _rested := false
+var _rest_hint: Label3D
 
 @onready var _area: Node = $InteractionArea
 
 
 func _ready() -> void:
 	_area.interaction_requested.connect(_sit)
+	_rest_hint = Label3D.new()
+	_rest_hint.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_rest_hint.no_depth_test = true
+	_rest_hint.font_size = NOTE_FONT_SIZE
+	_rest_hint.pixel_size = NOTE_PIXEL_SIZE
+	_rest_hint.outline_size = 10
+	_rest_hint.position.y = NOTE_HEIGHT_METERS
+	_rest_hint.hide()
+	add_child(_rest_hint)
 	set_process(false)
 
 
@@ -48,6 +58,7 @@ func _sit(player: Player) -> void:
 		return
 	_player = player
 	_seated = 0.0
+	_rest_hint.visible = not _rested
 	_area.call("set_interaction_enabled", false)
 	_area.call("hide_prompt_immediately")
 	player.blocked = true
@@ -63,8 +74,11 @@ func _process(delta: float) -> void:
 		_stand()
 		return
 	_seated += delta
+	if not _rested:
+		_rest_hint.text = tr(&"MISTY_01_RESTING") % ceili(maxf(0.0, rest_seconds - _seated))
 	if not _rested and _seated >= rest_seconds:
 		_rested = true
+		_rest_hint.hide()
 		_player.apply_rest(rest_duration_seconds, rest_multiplier)
 		_show_note()
 	if _seated < SIT_GRACE_SECONDS:
@@ -76,6 +90,7 @@ func _process(delta: float) -> void:
 
 
 func _stand() -> void:
+	_rest_hint.hide()
 	set_process(false)
 	if is_instance_valid(_player):
 		_player.blocked = false
@@ -92,6 +107,7 @@ func _show_note() -> void:
 	note.text = tr("Rested: %d%% faster for %d seconds") % [percent, roundi(rest_duration_seconds)]
 	note.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	note.no_depth_test = true
+	note.modulate = Color(0.65, 1, 0.77)
 	note.font_size = NOTE_FONT_SIZE
 	note.pixel_size = NOTE_PIXEL_SIZE
 	note.outline_size = 10

@@ -23,6 +23,8 @@ var _hold_seconds := 0.0
 var _flying := false
 var _visual: Node3D
 var _cap_texture: Texture2D
+var _landing_ring: MeshInstance3D
+var _hint: Label3D
 
 
 func _ready() -> void:
@@ -30,6 +32,11 @@ func _ready() -> void:
 	if _visual is Sprite3D:
 		_cap_texture = (_visual as Sprite3D).texture
 	_build_landing_ring()
+	for child in get_children():
+		if child is Label3D:
+			_hint = child as Label3D
+			_hint.hide()
+			break
 
 
 func _physics_process(delta: float) -> void:
@@ -43,6 +50,9 @@ func _physics_process(delta: float) -> void:
 		return
 	var offset := player.global_position - global_position
 	var distance := Vector2(offset.x, offset.z).length()
+	_landing_ring.visible = distance <= 5.0
+	if _hint != null:
+		_hint.visible = _landing_ring.visible
 	if not _armed:
 		_armed = distance > REARM_METERS
 		return
@@ -55,7 +65,7 @@ func landing_point() -> Vector3:
 
 
 func _build_landing_ring() -> void:
-	var ring := MeshInstance3D.new()
+	_landing_ring = MeshInstance3D.new()
 	var mesh := TorusMesh.new()
 	mesh.inner_radius = 0.47
 	mesh.outer_radius = 0.57
@@ -63,10 +73,11 @@ func _build_landing_ring() -> void:
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.albedo_color = Color(0.45, 0.95, 0.78)
 	mesh.material = material
-	ring.mesh = mesh
-	ring.position = landing + Vector3.UP * 0.075
-	ring.scale.y = 0.15
-	add_child(ring)
+	_landing_ring.mesh = mesh
+	_landing_ring.position = landing + Vector3.UP * 0.075
+	_landing_ring.scale.y = 0.15
+	_landing_ring.hide()
+	add_child(_landing_ring)
 
 
 func _fling(player: Player) -> void:

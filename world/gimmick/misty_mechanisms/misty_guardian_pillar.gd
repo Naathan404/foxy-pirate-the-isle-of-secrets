@@ -159,7 +159,7 @@ func _complete_defense(earned_now: bool = true) -> void:
 	_state = DefenseState.COMPLETED
 	_show_completion(COMPLETION_COLOR, earned_now)
 	_clear_attackers()
-	_status.text = tr("Defended")
+	_status.text = &"MISTY_27_DEFENDED"
 	_spawn_reward(reward_scene, reward_marker)
 	if earned_now:
 		if not completion_flag.is_empty():
@@ -170,6 +170,6 @@ func _complete_defense(earned_now: bool = true) -> void:
 
 
 func _show_defense_status() -> void:
-	_status.text = "%.0fs  •  %.1f / %.1f HP" % [
+	_status.text = tr(&"MISTY_27_TIMER") % [
 		ceilf(_remaining), _health.get_current_hp(), max_hp,
 	]

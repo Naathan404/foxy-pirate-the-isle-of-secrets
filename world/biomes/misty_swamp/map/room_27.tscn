@@ -304,8 +304,9 @@ light_radius_meters = 9.75
 show_status = false
 
 [node name="GuardianLantern" parent="FogLanterns" index="4" unique_id=1990823751 instance=ExtResource("fog_lantern")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0.2941122, -4.5)
-light_radius_meters = 8.0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0.2941122, -3.5)
+light_radius_meters = 10.0
+starts_lit = true
 show_status = false
 
 [node name="Harvestables" type="Node3D" parent="."]
@@ -332,7 +333,7 @@ position = Vector3(0, 0.3, -3)
 editor_description = "Room title card shown each time Foxy arrives (EN key; VI in gameplay_vi.tres)."
 script = ExtResource("announcement")
 title = "OLD MOSS MARSH"
-subtitle = "Danger · Strike the pillar and defend it for 60 seconds"
+subtitle = "MISTY_27_GOAL"
 accent = Color(1, 0.42, 0.3, 1)
 quiet_flag = &"misty_room_27_raid_cleared"
 
@@ -354,13 +355,13 @@ editor_description = "Sleep spores (misty_new_gimmicks.md): hit a sac and everyo
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.2941122, 1)
 
 [node name="SacWestB" parent="DistrictGimmicks" instance=ExtResource("district_spore_sac")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.2941122, -3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0.2941122, -2.5)
 
 [node name="SacEastA" parent="DistrictGimmicks" instance=ExtResource("district_spore_sac")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0.2941122, 4)
 
 [node name="SacEastB" parent="DistrictGimmicks" instance=ExtResource("district_spore_sac")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0.2941122, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0.2941122, 0.5)
 
 [node name="SacNorth" parent="DistrictGimmicks" instance=ExtResource("district_spore_sac")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.2941122, -9)

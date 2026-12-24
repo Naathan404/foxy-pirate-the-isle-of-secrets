@@ -194,6 +194,18 @@ func _make_lantern() -> Node3D:
 	art.shaded = true
 	art.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	lantern.add_child(art)
+	var frame := MeshInstance3D.new()
+	var frame_mesh := TorusMesh.new()
+	frame_mesh.inner_radius = 0.72
+	frame_mesh.outer_radius = 0.83
+	var frame_material := StandardMaterial3D.new()
+	frame_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	frame_material.albedo_color = Color(1, 0.78, 0.4)
+	frame_mesh.material = frame_material
+	frame.mesh = frame_mesh
+	frame.position.y = 0.06
+	frame.scale.y = 0.15
+	lantern.add_child(frame)
 	# Melee and arrows look for enemy hurt boxes.
 	var hurt_box := HurtBox.new()
 	hurt_box.name = &"HurtBox"

@@ -313,6 +313,7 @@ shallow_water = NodePath("../../ShallowWater")
 spawn_effect_scene = ExtResource("raid_burst")
 spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")
 ground_clearance = 0.2
+limit_to_spawn_extents = true
 
 [node name="Reward" type="Node" parent="Raid" index="2" unique_id=180239374 node_paths=PackedStringArray("room", "stages", "gates")]
 script = ExtResource("raid_lockdown")
@@ -334,6 +335,7 @@ editor_description = "Striking it calls the raid and shuts the arrival door too.
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 1.5)
 script = ExtResource("raid_pillar")
 stage = NodePath("../Raid/Stage")
+show_chest_goal = true
 fog_reveal_radius_meters = 0.0
 show_status = true
 
@@ -341,7 +343,7 @@ show_status = true
 editor_description = "Room title card shown each time Foxy arrives (EN key; VI in gameplay_vi.tres)."
 script = ExtResource("announcement")
 title = "FLOODED REED BANK"
-subtitle = "Way blocked · Strike the pillar and beat four waves"
+subtitle = "MISTY_24_GOAL"
 accent = Color(1, 0.42, 0.3, 1)
 quiet_after = NodePath("../Raid/Reward")
 

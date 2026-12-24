@@ -69,9 +69,20 @@
 [ext_resource type="Script" path="res://world/gimmick/storm/storm_director.gd" id="district_storm_director"]
 [ext_resource type="Resource" path="res://world/gimmick/storm/profiles/misty_grave_geyser.tres" id="district_profile_misty_grave_geyser"]
 
+[ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="audit_notice"]
+
 [sub_resource type="PlaneMesh" id="PlaneMesh_6mkwm"]
 material = ExtResource("2_3vkcw")
 size = Vector2(8, 10)
+
+[sub_resource type="StandardMaterial3D" id="VentRimMaterial"]
+shading_mode = 0
+albedo_color = Color(0.18, 0.3, 0.26, 1)
+
+[sub_resource type="TorusMesh" id="VentRim"]
+material = SubResource("VentRimMaterial")
+inner_radius = 0.43
+outer_radius = 0.52
 
 [node name="room_11" unique_id=1688774301 instance=ExtResource("1_base")]
 editor_description = "11 — Ngã Ba Lau Sậy | Gimmick"
@@ -79,6 +90,12 @@ open_exits = 7
 up_destination_scene = "res://world/biomes/misty_swamp/map/room_30.tscn"
 right_destination_scene = "res://world/biomes/misty_swamp/map/room_29.tscn"
 down_destination_scene = "res://world/biomes/misty_swamp/map/room_24.tscn"
+
+[node name="GimmickNotice" type="Node" parent="."]
+script = ExtResource("audit_notice")
+title = "MISTY_11_TITLE"
+subtitle = "MISTY_11_VENT"
+accent = Color(1, 0.78, 0.4, 1)
 
 [node name="DownPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="0" unique_id=872527392]
 transform = Transform3D(-2, 0, -3.019916e-07, 0, 2, 0, 3.019916e-07, 0, -2, 5.6293726, 0.06355, 31.356865)
@@ -196,15 +213,42 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 0.2941122, 16.75)
 speed_boost_duration_seconds = 6.0
 respawn_seconds = 12.0
 
+[node name="11_BULB" type="Label3D" parent="SpeedPlants/SouthGaleBulb"]
+position = Vector3(0, 1.9, 0)
+billboard = 1
+no_depth_test = true
+font_size = 44
+outline_size = 12
+pixel_size = 0.008
+text = "MISTY_11_BULB"
+
 [node name="NorthGaleBulb" parent="SpeedPlants" instance=ExtResource("gale_bulb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.2941122, -7.25)
 speed_boost_duration_seconds = 6.0
 respawn_seconds = 12.0
 
+[node name="11_BULB" type="Label3D" parent="SpeedPlants/NorthGaleBulb"]
+position = Vector3(0, 1.9, 0)
+billboard = 1
+no_depth_test = true
+font_size = 44
+outline_size = 12
+pixel_size = 0.008
+text = "MISTY_11_BULB"
+
 [node name="EastGaleBulb" parent="SpeedPlants" instance=ExtResource("gale_bulb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.2941122, 4.75)
 speed_boost_duration_seconds = 6.0
 respawn_seconds = 12.0
+
+[node name="11_BULB" type="Label3D" parent="SpeedPlants/EastGaleBulb"]
+position = Vector3(0, 1.9, 0)
+billboard = 1
+no_depth_test = true
+font_size = 44
+outline_size = 12
+pixel_size = 0.008
+text = "MISTY_11_BULB"
 
 [node name="DistrictGimmicks" type="Node3D" parent="."]
 editor_description = "District gimmicks (add_district_gimmicks.js)."
@@ -220,24 +264,54 @@ editor_description = "Vents of the district hazard. Each child group erupts toge
 [node name="Vent1" type="Marker3D" parent="DistrictVents/Beat1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.2941122, -6)
 
+[node name="Rim" type="MeshInstance3D" parent="DistrictVents/Beat1/Vent1"]
+position = Vector3(0, 0.05, 0)
+scale = Vector3(1, 0.12, 1)
+mesh = SubResource("VentRim")
+
 [node name="Vent2" type="Marker3D" parent="DistrictVents/Beat1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.2941122, 9)
+
+[node name="Rim" type="MeshInstance3D" parent="DistrictVents/Beat1/Vent2"]
+position = Vector3(0, 0.05, 0)
+scale = Vector3(1, 0.12, 1)
+mesh = SubResource("VentRim")
 
 [node name="Beat2" type="Node3D" parent="DistrictVents"]
 
 [node name="Vent1" type="Marker3D" parent="DistrictVents/Beat2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.2941122, 9)
 
+[node name="Rim" type="MeshInstance3D" parent="DistrictVents/Beat2/Vent1"]
+position = Vector3(0, 0.05, 0)
+scale = Vector3(1, 0.12, 1)
+mesh = SubResource("VentRim")
+
 [node name="Vent2" type="Marker3D" parent="DistrictVents/Beat2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.2941122, -6)
+
+[node name="Rim" type="MeshInstance3D" parent="DistrictVents/Beat2/Vent2"]
+position = Vector3(0, 0.05, 0)
+scale = Vector3(1, 0.12, 1)
+mesh = SubResource("VentRim")
 
 [node name="Beat3" type="Node3D" parent="DistrictVents"]
 
 [node name="Vent1" type="Marker3D" parent="DistrictVents/Beat3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.2941122, 13)
 
+[node name="Rim" type="MeshInstance3D" parent="DistrictVents/Beat3/Vent1"]
+position = Vector3(0, 0.05, 0)
+scale = Vector3(1, 0.12, 1)
+mesh = SubResource("VentRim")
+
 [node name="Vent2" type="Marker3D" parent="DistrictVents/Beat3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.2941122, -1)
+
+[node name="Rim" type="MeshInstance3D" parent="DistrictVents/Beat3/Vent2"]
+position = Vector3(0, 0.05, 0)
+scale = Vector3(1, 0.12, 1)
+mesh = SubResource("VentRim")
 
 [node name="DistrictStorm" type="Node3D" parent="." node_paths=PackedStringArray("pattern_groups")]
 editor_description = "Bubbling sailor graves: three beats of small vents on a fixed rhythm. They hurt Foxy and the mushrooms alike, teaching the player to read warning rings and lure enemies in."

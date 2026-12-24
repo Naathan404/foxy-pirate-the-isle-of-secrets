@@ -67,9 +67,21 @@ func _queue_completion_check() -> void:
 	_check_completion.call_deferred()
 
 
+func _refresh_progress() -> void:
+	var progress := get_node_or_null("FlagProgress") as Label3D
+	if progress == null:
+		return
+	var done := 0
+	for flag in required_flags:
+		done += int(_game_manager.has_story_flag(flag))
+	progress.text = tr(&"MISTY_17_PROGRESS") % [done, required_flags.size()]
+	progress.visible = done < required_flags.size()
+
+
 func _check_completion() -> void:
 	if _reward_spawned or not is_inside_tree():
 		return
+	_refresh_progress()
 	var already_earned: bool = _game_manager.has_story_flag(completion_flag)
 	if not already_earned and not _all_conditions_met():
 		set_physics_process(false)

@@ -18,11 +18,22 @@ const RISE_SECONDS := 0.35
 var _body_shape: CollisionShape3D
 var _hurt_box: HurtBox
 var _roots: Node3D
+var _status: Label3D
+var _hold_left := 0.0
 
 
 func _ready() -> void:
 	trigger = Trigger.PERIODIC
 	_build_wall()
+	if not pinned_flag.is_empty():
+		_status = Label3D.new()
+		_status.position.y = 3.25
+		_status.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_status.no_depth_test = true
+		_status.font_size = 44
+		_status.outline_size = 12
+		_status.pixel_size = 0.008
+		add_child(_status)
 	super()
 
 
@@ -30,10 +41,35 @@ func _ready() -> void:
 func receive_damage(damage: DamageContext) -> float:
 	if phase == Phase.ACTIVE or damage == null or damage.source_team != CombatTeams.PLAYER:
 		return 0.0
+	_hold_left = hold_seconds
 	hold_rest(hold_seconds)
 	if not pinned_flag.is_empty():
 		get_node("/root/GameManager").set_story_flag(pinned_flag)
 	return 0.0
+
+
+func _physics_process(delta: float) -> void:
+	_hold_left = maxf(0.0, _hold_left - delta)
+	super(delta)
+	if _status == null:
+		return
+	var player := get_tree().get_first_node_in_group(&"player") as Node3D
+	_status.visible = player != null and contains(player.global_position) or (
+		player != null and global_position.distance_to(player.global_position) < 10.0
+	)
+	var key := &"MISTY_17_ROOTS_DOWN"
+	var color := Color.WHITE
+	if _hold_left > 0.0:
+		key = &"MISTY_17_ROOTS_PINNED"
+		color = Color(0.62, 1, 0.74)
+	elif phase == Phase.WARNING:
+		key = &"MISTY_17_ROOTS_RISING"
+		color = Color(1, 0.75, 0.39)
+	elif phase == Phase.ACTIVE:
+		key = &"MISTY_17_ROOTS_UP"
+	if _status.text != key:
+		_status.text = key
+		_status.modulate = color
 
 
 func _on_phase(new_phase: MistyRhythmZone.Phase) -> void:
