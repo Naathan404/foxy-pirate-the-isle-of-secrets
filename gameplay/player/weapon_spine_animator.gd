@@ -89,8 +89,6 @@ const EAR_DAMPING := 17.0
 const EAR_DRAG := 0.45
 const EAR_LIMIT := 32.0
 const MAX_STEP_SECONDS := 1.0 / 30.0
-## How long a chained harpoon strike takes to leave the pose of the one before it.
-const CHAIN_SECONDS := 0.055
 
 ## True while any of the pose is applied, including the moment after an attack.
 var active: bool = false
@@ -112,7 +110,6 @@ var _clip_progress: float = 0.0
 var _settle_seconds: float = 0.0
 var _clip_pose := PackedFloat32Array()
 var _chain_from := PackedFloat32Array()
-var _chain_remaining: float = 0.0
 var _spine: Node3D
 var _weapon: Sprite3D
 var _string: BOW_STRING
@@ -201,7 +198,6 @@ func drop() -> void:
 	_pose.clear()
 	_spine_clip = ""
 	_clip_pose.clear()
-	_chain_remaining = 0.0
 	_aim_ready = false
 	_previous_head = Vector2.INF
 	_ear_angle = 0.0
@@ -277,7 +273,7 @@ func apply_pose() -> void:
 		if not _aim_ready:
 			_aim_ready = true
 			_aim = _target_aim()
-		var share := smoothstep(0.0, 1.0, _chain_remaining / CHAIN_SECONDS)
+		var share := HARPOON_CLIPS.chain_share(_spine_clip, _clip_progress)
 		_clip_pose = HARPOON_CLIPS.chain(_spine.get_skeleton(), _chain_from, share)
 		HARPOON_CLIPS.pose(
 			_spine.get_skeleton(), _spine_clip, _aim, _reach_scale, PHYSICS_NONE
@@ -359,7 +355,6 @@ func _start_clip() -> void:
 	if not _spine_clip.is_empty():
 		_hide_pose_art()
 		_chain_from = _clip_pose.duplicate()
-		_chain_remaining = CHAIN_SECONDS
 		return
 	_clip_pose.clear()
 	if previous.is_empty():
@@ -380,15 +375,13 @@ func _hide_pose_art() -> void:
 	_restore_front_arm()
 
 
-## Spine draws this time on the next frame, so the clip is set one frame ahead of the attack.
+## The clip follows the drawn progress. Guessing a frame ahead overshot whenever a phase with
+## another speed began, and the clip then stood still for a frame right at the hit.
 func _sync_spine_clip(delta: float) -> void:
-	var ahead := minf(1.0, _shown + _progress_rate * delta) if attacking else _shown
-	# An uneven frame can look too far ahead; the clip then waits instead of stepping back.
-	_clip_progress = maxf(_clip_progress, ahead)
+	_clip_progress = _shown
 	var track = _spine.get_animation_state().get_track(0)
 	if track != null:
 		track.set_track_time(HARPOON_CLIPS.time_at(_spine_clip, _clip_progress) + _settle_seconds)
-	_chain_remaining = maxf(0.0, _chain_remaining - delta)
 	if _is_settling():
 		_settle_seconds += delta
 

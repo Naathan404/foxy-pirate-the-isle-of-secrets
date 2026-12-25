@@ -28,7 +28,7 @@ Then let Godot import. The packer keeps only the art the clips use, on one 4096 
 | `G1_Hit`, `S_Hit`, `U_Hit`, `G1_Death` | Hurt by direction, defeat |
 | `G1_Intro_*`, `G1_Pickup` | Waking up on the beach, receiving a reward |
 | `G1_Spawn`, `G1_Tired`, `G1_Interact`, `G1_Victory*`, `G1_Rest_*`, `G1_Fish_*`, fidgets | `gameplay/player/performance/player_performance.gd` |
-| Dances | Emote wheel, F3 (`gameplay/player/performance/emote_wheel.tscn`) |
+| Dances | Emote wheel, hold T (`gameplay/player/performance/emote_wheel.tscn`) |
 
 Clip-specific fixes live in code so that a new export needs no hand edits:
 

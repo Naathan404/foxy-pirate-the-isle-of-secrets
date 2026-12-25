@@ -51,6 +51,10 @@ const ENEMY_GROUPS: Array[StringName] = [&"enemy", &"boss"]
 var choosing_emote := false
 ## Foxy is still inside the respawn light; she cannot walk out of it.
 var spawning := false
+## A scene that keeps Foxy still for its talks, like the prologue, lets her look tired through
+## them while her health is low. Elsewhere being held still drops the tired clip, so a cutscene
+## keeps the pose it gives her.
+var tired_while_held := false
 var _still_seconds := 0.0
 var _since_combat_seconds := INF
 var _celebration_remaining := 0.0
@@ -75,22 +79,24 @@ func _process(delta: float) -> void:
 		_spawn_lock_remaining -= delta
 		if _spawn_lock_remaining <= 0.0:
 			spawning = false
-	if not _is_standing_free():
+	var free := _is_standing_free()
+	if not free and not (tired_while_held and _is_held_still()):
 		_still_seconds = 0.0
 		return
 	if visual.is_performing():
-		var celebrates := _celebration_remaining > 0.0 and (_is_tired or _is_fidgeting)
+		var celebrates := free and _celebration_remaining > 0.0 and (_is_tired or _is_fidgeting)
 		if celebrates or (_is_tired and not _is_health_low()):
 			visual.stop_performance()
 		return
 	_still_seconds += delta
-	if _celebration_remaining > 0.0:
+	if not free:
+		_try_look_tired()
+	elif _celebration_remaining > 0.0:
 		if _still_seconds >= celebration_still_seconds:
 			_celebration_remaining = 0.0
 			visual.play_performance(CELEBRATE)
 	elif _is_health_low():
-		if _still_seconds >= tired_delay_seconds:
-			_is_tired = visual.play_performance(TIRED, 0)
+		_try_look_tired()
 	elif _still_seconds >= _next_fidget_seconds and _is_calm():
 		_play_fidget()
 
@@ -98,6 +104,11 @@ func _process(delta: float) -> void:
 ## Foxy ignores the controls while choosing an emote or arriving in the respawn light.
 func holds_input() -> bool:
 	return choosing_emote or spawning
+
+
+## True while the tired clip plays and the current scene lets a talk keep it.
+func keeps_tired_pose() -> bool:
+	return tired_while_held and _is_tired and _is_health_low()
 
 
 ## Closes the emote wheel without playing anything.
@@ -161,6 +172,11 @@ func _on_combat_activity() -> void:
 	_since_combat_seconds = 0.0
 
 
+func _try_look_tired() -> void:
+	if _is_health_low() and _still_seconds >= tired_delay_seconds:
+		_is_tired = visual.play_performance(TIRED, 0)
+
+
 func _play_fidget() -> void:
 	var choices := fidget_clips.filter(
 		func(clip: StringName) -> bool: return clip != _last_fidget
@@ -183,13 +199,17 @@ func _is_in_idle_state() -> bool:
 
 
 func _is_standing_free() -> bool:
+	return _is_held_still() and not player.blocked and not player.dialogue_restricted
+
+
+## Standing on the spot, whether the player or a scene holds her there.
+func _is_held_still() -> bool:
 	return (
 		_is_in_idle_state()
-		and not player.blocked
-		and not player.dialogue_restricted
 		and not player.falling_into_void
 		and not player.is_charm_casting()
 		and player.move_direction.is_zero_approx()
+		and player.scripted_move_direction.is_zero_approx()
 	)
 
 

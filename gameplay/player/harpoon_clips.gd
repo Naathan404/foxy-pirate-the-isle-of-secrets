@@ -9,29 +9,34 @@ const THRUST := "Harpoon_Attack_1"
 const SWEEP := "Harpoon_Attack_2"
 const SLAM := "Harpoon_Attack_3"
 ## Attack progress (0.5 = the hit starts, 0.75 = recovery starts) against clip seconds. The spear is
-## fully out just before the hit, and recovery holds that pose: a chained strike leaves from it, and
-## only the last one plays the rest of the clip (`SETTLED_AT`).
+## fully out just before the hit, early enough for Spine to draw it a frame later. Recovery lets the
+## streaks finish and starts bringing the spear back, so Foxy never freezes: a chained strike
+## leaves from there, and only the last one plays the rest of the clip (`SETTLED_AT`). `time_at`
+## runs a smooth curve through these points.
 const TIMING := {
 	"Harpoon_Attack_1": [
 		Vector2(0.0, 0.0),
-		Vector2(0.28, 0.12),
-		Vector2(0.42, 0.167),
+		Vector2(0.18, 0.1),
+		Vector2(0.23, 0.133),
+		Vector2(0.44, 0.167),
 		Vector2(0.75, 0.3),
-		Vector2(1.0, 0.4),
+		Vector2(0.88, 0.367),
+		Vector2(1.0, 0.56),
 	],
 	"Harpoon_Attack_2": [
 		Vector2(0.0, 0.0),
-		Vector2(0.3, 0.14),
-		Vector2(0.45, 0.2),
-		Vector2(0.75, 0.267),
-		Vector2(1.0, 0.42),
+		Vector2(0.25, 0.14),
+		Vector2(0.4, 0.2),
+		Vector2(0.75, 0.29),
+		Vector2(0.9, 0.4),
+		Vector2(1.0, 0.56),
 	],
 	"Harpoon_Attack_3": [
 		Vector2(0.0, 0.0),
-		Vector2(0.275, 0.3),
-		Vector2(0.4, 0.5),
-		Vector2(0.47, 0.633),
-		Vector2(0.5, 0.667),
+		Vector2(0.24, 0.3),
+		Vector2(0.37, 0.5),
+		Vector2(0.44, 0.633),
+		Vector2(0.47, 0.667),
 		Vector2(0.75, 0.8),
 		Vector2(1.0, 1.0),
 	],
@@ -40,6 +45,13 @@ const SETTLED_AT := {
 	"Harpoon_Attack_1": 0.833,
 	"Harpoon_Attack_2": 0.75,
 	"Harpoon_Attack_3": 1.833,
+}
+## A chained strike has fully left the previous pose at this attack progress. The change is spread
+## over the whole wind-up: hurried into a few frames it looks like a cut between two drawings.
+const CHAINED_UNTIL := {
+	"Harpoon_Attack_1": 0.45,
+	"Harpoon_Attack_2": 0.45,
+	"Harpoon_Attack_3": 0.26,
 }
 ## The bones carried over from one strike into the next.
 const CHAINED_BONES: Array[String] = [
@@ -84,8 +96,32 @@ static func time_at(clip: String, progress: float) -> float:
 		var before: Vector2 = keys[index - 1]
 		var after: Vector2 = keys[index]
 		if progress <= after.x:
-			return lerpf(before.y, after.y, inverse_lerp(before.x, after.x, progress))
+			var width := after.x - before.x
+			return bezier_interpolate(
+				before.y,
+				before.y + _speed_at(keys, index - 1) * width / 3.0,
+				after.y - _speed_at(keys, index) * width / 3.0,
+				after.y,
+				inverse_lerp(before.x, after.x, progress)
+			)
 	return keys[-1].y
+
+
+## Clip speed at a key. The harmonic mean of both sides keeps the curve from ever running backward.
+static func _speed_at(keys: Array, index: int) -> float:
+	var incoming := _slope(keys, maxi(index, 1))
+	var outgoing := _slope(keys, mini(index + 1, keys.size() - 1))
+	return 2.0 * incoming * outgoing / (incoming + outgoing)
+
+
+static func _slope(keys: Array, index: int) -> float:
+	var step: Vector2 = keys[index] - keys[index - 1]
+	return step.y / step.x
+
+
+## How much of the previous strike's pose still shows at this attack progress.
+static func chain_share(clip: String, progress: float) -> float:
+	return 1.0 - smoothstep(0.0, CHAINED_UNTIL[clip], progress)
 
 
 ## Eases the freshly applied clip out of `from`, the pose the previous strike ended in, and returns
@@ -112,6 +148,8 @@ static func chain(skeleton: Object, from: PackedFloat32Array, share: float) -> P
 ## Runs on the freshly applied clip, before the bones' world transforms are built. `reach` scales
 ## the streaks with a forged range.
 static func pose(skeleton: Object, clip: String, aim: float, reach: float, physics: int) -> void:
+	for bone_name in ARM_BONES:
+		_return_to_shoulder(skeleton.find_bone(bone_name))
 	skeleton.update_world_transform(physics)
 	var pivot: Vector2 = skeleton.find_bone(BODY_BONE).get_applied_pose().local_to_world(PIVOT)
 	_turn(skeleton.find_bone(WEAPON_BONE), pivot, aim)
@@ -163,6 +201,16 @@ static func _place_streaks(
 	streaks.set_scale_x(scale.x)
 	streaks.set_scale_y(scale.y)
 	streaks.set_rotation(0.0 if clip == SLAM else rad_to_deg(aim))
+
+
+## The clips never key the arms, so Spine leaves them where the last frame's turn put them. Without
+## this the turns add up and the arms circle around the chest.
+static func _return_to_shoulder(bone: Object) -> void:
+	var rest = bone.get_data().get_setup_pose()
+	var bone_pose = bone.get_pose()
+	bone_pose.set_x(rest.get_x())
+	bone_pose.set_y(rest.get_y())
+	bone_pose.set_rotation(rest.get_rotation())
 
 
 ## Swings one bone around `pivot` (skeleton world space, which points down) by `aim` upward.

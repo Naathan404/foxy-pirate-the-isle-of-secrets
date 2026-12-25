@@ -2,6 +2,8 @@ extends Control
 ## Boot scene: the studio logo dashes in, blinks, and the studio name decodes under it. Any key,
 ## click or pad button skips ahead. It leads to the main menu and never plays again that run.
 
+const ARRIVAL_RENDER := preload("res://core/utils/arrival_render.gd")
+const STEPPED_SCENE_READER := preload("res://core/autoload/stepped_scene_reader.gd")
 const DASH_SOUND: AudioStream = preload("res://assets/audio/combat/dash.wav")
 const ARRIVE_SOUND: AudioStream = preload("res://assets/audio/ui/charm_reveal.wav")
 const BLINK_SOUND: AudioStream = preload("res://assets/audio/ui/studio_blink.wav")
@@ -21,6 +23,13 @@ const SCRAMBLE_STEPS_PER_SECOND := 24.0
 ## Share of a letter's reveal during which it still shows random glyphs.
 const SCRAMBLE_SHARE := 0.65
 
+## Enough for the renderer to draw the logo and set up its shader, too little to see.
+const UNSEEN_ALPHA := 0.01
+## On the Web shaders are set up in the background, and what needs one is left out until then.
+const LOGO_SHADER_WAIT_SECONDS := 1.5
+const MENU_SHADER_WAIT_SECONDS := 5.0
+## Without threads: how long one frame reads files of the menu while the logo holds still.
+const READ_STEP_MSEC := 12
 const START_DELAY_SECONDS := 0.2
 const DASH_SECONDS := 0.55
 const DASH_FADE_SECONDS := 0.18
@@ -47,6 +56,8 @@ var _font := FontVariation.new()
 var _name_clock_seconds := -1.0
 var _timeline: Tween
 var _leaving := false
+## Without threads: holds the files of the menu until it opens.
+var _reader: STEPPED_SCENE_READER
 
 @onready var _content: Control = $Content
 @onready var _logo: TextureRect = $Content/Logo
@@ -60,11 +71,15 @@ func _ready() -> void:
 	_name.draw.connect(_draw_name)
 	_logo.offset_transform_enabled = true
 	_logo.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
-	_logo.modulate.a = 0.0
-	# Without threads (Web) the request would block here; the menu then loads on the black frame.
+	_logo.modulate.a = UNSEEN_ALPHA
+	_logo.offset_transform_position = Vector2(-DASH_DISTANCE_PIXELS, 0.0)
+	_logo.offset_transform_scale = DASH_STRETCH
+	# Without threads (Web) the request would block here; see _read_next_scene().
 	if OS.has_feature("threads"):
 		BackgroundSceneLoader.request(next_scene)
-	_play()
+	await ARRIVAL_RENDER.wait_until_drawable(get_tree(), LOGO_SHADER_WAIT_SECONDS)
+	if not _leaving:
+		_play()
 
 
 func _process(delta: float) -> void:
@@ -85,8 +100,6 @@ func _input(event: InputEvent) -> void:
 
 
 func _play() -> void:
-	_logo.offset_transform_position = Vector2(-DASH_DISTANCE_PIXELS, 0.0)
-	_logo.offset_transform_scale = DASH_STRETCH
 	_set_logo_parameter(DASH_SMEAR, &"smear")
 	_set_logo_parameter(DASH_SPLIT, &"split")
 	_timeline = create_tween()
@@ -110,6 +123,7 @@ func _play() -> void:
 		_timeline.tween_method(_set_logo_parameter.bind(&"eye_open"), 1.0, 0.0, BLINK_HALF_SECONDS)
 		_timeline.tween_method(_set_logo_parameter.bind(&"eye_open"), 0.0, 1.0, BLINK_HALF_SECONDS)
 		_timeline.tween_interval(BLINK_GAP_SECONDS)
+	_timeline.tween_callback(_read_next_scene)
 	_timeline.tween_interval(HOLD_SECONDS)
 	_timeline.tween_callback(_leave)
 
@@ -122,6 +136,16 @@ func _on_logo_landed() -> void:
 		_logo, "offset_transform_scale", Vector2.ONE, SETTLE_SECONDS
 	)
 	settle.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+
+## Without threads: reads the menu a few files at a time while nothing on the screen moves.
+## Whatever is left when the splash ends is read on the black frame.
+func _read_next_scene() -> void:
+	if OS.has_feature("threads"):
+		return
+	_reader = STEPPED_SCENE_READER.new([next_scene])
+	while not _leaving and not _reader.advance(READ_STEP_MSEC):
+		await get_tree().process_frame
 
 
 func _leave() -> void:
@@ -150,7 +174,7 @@ func _open_next_scene() -> void:
 	reveal.tween_property(black, "color:a", 0.0, MENU_REVEAL_SECONDS)
 	reveal.tween_callback(cover.queue_free)
 	reveal.pause()
-	tree.scene_changed.connect(reveal.play, CONNECT_ONE_SHOT)
+	tree.scene_changed.connect(_lift_cover.bind(tree, reveal), CONNECT_ONE_SHOT)
 	var error := ERR_CANT_OPEN
 	if OS.has_feature("threads"):
 		var scene := ResourceLoader.load_threaded_get(next_scene) as PackedScene
@@ -161,6 +185,12 @@ func _open_next_scene() -> void:
 	if error != OK:
 		push_error("StudioSplash: cannot open '%s' (%s)." % [next_scene, error_string(error)])
 		cover.queue_free()
+
+
+## Static, because the splash is gone by the time the whole menu can be drawn.
+static func _lift_cover(tree: SceneTree, reveal: Tween) -> void:
+	await ARRIVAL_RENDER.wait_until_drawable(tree, MENU_SHADER_WAIT_SECONDS)
+	reveal.play()
 
 
 func _set_logo_parameter(value: float, parameter: StringName) -> void:

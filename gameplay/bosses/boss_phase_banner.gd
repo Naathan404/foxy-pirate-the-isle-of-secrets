@@ -204,13 +204,17 @@ func _draw_diamond(center: Vector2, radius: float, color: Color) -> void:
 	)
 
 
-## Holds the fully revealed banner at a barely visible alpha, so its shader and heavy glyphs
-## are built before the fight needs them.
-func prewarm(subtitle: String, alpha: float) -> void:
-	_prepare_lettering(subtitle)
+## Shows the letters of all `subtitles` for as long as the banner lives. The loading screen draws it
+## behind its cover, so that its shader and heavy glyphs are ready before the fight needs them.
+func prewarm(subtitles: PackedStringArray) -> void:
+	await ready
+	var lines := PackedStringArray()
+	for subtitle: String in subtitles:
+		lines.append(tr(subtitle))
+	_prepare_lettering(" ".join(lines))
 	_reveal = 1.0
 	_open = 1.0
-	modulate.a = alpha
+	modulate.a = 1.0
 
 
 func _resize_banner() -> void:

@@ -33,8 +33,11 @@ No step hits enemies directly beside or behind Foxy.
 speed changes keep the pose and the hit together. It also enlarges the spear to its Thunder Star
 size and scales the artist's streaks to the hit area, forged range included. The attack draws no
 effects of its own besides the spark at the spearhead when it hits. Both hands hold the same place on
-the shaft in every strike (`GRIPS`). A chained strike eases out of the pose the last one ended in;
-only the final strike plays its clip to the end (`SETTLED_AT`). If a clip's strike moves in a new export,
+the shaft in every strike (`GRIPS`). A chained strike eases out of the pose the last one ended in
+over its whole wind-up (`CHAINED_UNTIL`); only the final strike plays its clip to the end
+(`SETTLED_AT`). `time_at` runs a smooth curve through the `TIMING` points, so keep both columns
+rising. The clips do not key the arm bones: `pose` returns them to the shoulders on every frame
+before turning them to the aim, otherwise the turns add up and the arms circle the chest. If a clip's strike moves in a new export,
 update its `TIMING` and scale there; if a hit area changes, change both files.
 
 The combo resets 0.5 s after a step ends (`combo_reset_seconds`) or when Thunder Star, a dash cancel

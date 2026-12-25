@@ -139,6 +139,14 @@ func _physics_process(delta: float) -> void:
 		begin_fade_out()
 
 
+## Builds the look without the damage area, to be drawn once behind the loading screen.
+func build_warmup_visuals() -> void:
+	_build_ground_aura()
+	_build_pollen_plane()
+	_build_spark_particles()
+	_update_spread_visuals(1.0)
+
+
 func get_radius() -> float:
 	return _radius_meters
 

@@ -27,6 +27,8 @@ const MIRROR_FACING_THRESHOLD := 0.2
 ## Actions that last as long as their state, so their Spine clip loops. Every other clip
 ## plays once and holds its last frame. Kept in code: this must not depend on scene data.
 const CONTINUOUS_ACTIONS: Array[StringName] = [&"idle", &"run", &"attack", &"charge_run"]
+## Stands for slots that have no dark colour yet; no flash can have this one.
+const UNSET_COLOR := Color(-1.0, -1.0, -1.0)
 
 ## Skeleton data by path, shared by every enemy of a kind; loading it uploads the atlas.
 static var _skeleton_data_cache: Dictionary[String, Resource] = {}
@@ -63,6 +65,7 @@ var _spine_clip: String = ""
 ## Hit flash, drawn through Spine's two-colour tint: the dark colour fills what the texture
 ## leaves, so dark = white with a white light colour paints the artwork solid white.
 var _flash_strength: float = 0.0
+var _slot_dark_color: Color = UNSET_COLOR
 var _tint: Color = Color.WHITE
 var _fade: float = 1.0
 var _squash: Vector3 = Vector3.ONE
@@ -302,7 +305,8 @@ func _create_spine() -> bool:
 	return true
 
 
-## Runs after the clip is applied each frame and before the meshes are built.
+## Runs after the clip is applied each frame and before the meshes are built. Slots keep the dark
+## colour they were given, and visiting them all costs ten times as much as the skeleton itself.
 func _apply_flash(_sprite: Node) -> void:
 	var glow := TELEGRAPH_COLOR * _telegraph_strength
 	var flash := hit_flash_color * _flash_strength
@@ -312,6 +316,9 @@ func _apply_flash(_sprite: Node) -> void:
 		maxf(maxf(flash.g, glow.g), warning.g),
 		maxf(maxf(flash.b, glow.b), warning.b)
 	)
+	if dark == _slot_dark_color:
+		return
+	_slot_dark_color = dark
 	for slot in _spine.get_skeleton().get_slots():
 		var pose = slot.get_applied_pose()
 		pose.set_has_dark_color(true)

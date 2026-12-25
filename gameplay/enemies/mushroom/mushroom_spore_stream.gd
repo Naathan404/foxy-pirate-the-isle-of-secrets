@@ -598,7 +598,7 @@ func _create_emitter(cfg: Dictionary) -> GPUParticles3D:
 	process.scale_max = scale_range.y
 	process.scale_curve = cfg["scale_curve"] as CurveTexture
 	process.color_ramp = _stream_color_ramp(cfg["peak_color"] as Color, cfg["end_color"] as Color)
-	particles.process_material = process
+	particles.process_material = TurbulentParticles.make_motion(process)
 	particles.draw_pass_1 = _particle_quad(
 		cfg["texture"] as Texture2D, cfg["quad_size"] as Vector2, bool(cfg["additive"])
 	)

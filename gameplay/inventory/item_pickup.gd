@@ -20,6 +20,8 @@ const ICON_BOUNDS_DOWNSCALE := 8
 const REFUSAL_NOTICE_RADIUS_METERS := 1.6
 
 static var _icon_bounds: Dictionary[Texture2D, Rect2i] = {}
+## Kept once loaded. It cannot be preloaded: the presentation names ItemPickup in its public API.
+static var _blueprint_unlock: PackedScene
 
 @export var item: BaseItem
 ## A note pickup unlocks this entry instead of taking an inventory slot.
@@ -78,6 +80,28 @@ static func needs_blueprint_presentation(blueprint: WeaponData, player: Player) 
 	return not manager.has_story_flag(_blueprint_received_flag(blueprint.weapon_id))
 
 
+## Readies an item before it first drops, while the loading screen covers the room: reading its
+## icon back from the graphics card or its reveal from disk would drop a frame in play.
+static func prepare_drop(loot: BaseItem) -> void:
+	if loot.icon != null and not _icon_bounds.has(loot.icon):
+		_icon_bounds[loot.icon] = _measure_icon_bounds(loot.icon)
+	if loot.weapon_blueprint != null:
+		_get_blueprint_unlock()
+
+
+static func is_drop_prepared(loot: BaseItem) -> bool:
+	return (
+		(loot.icon == null or _icon_bounds.has(loot.icon))
+		and (loot.weapon_blueprint == null or _blueprint_unlock != null)
+	)
+
+
+static func _get_blueprint_unlock() -> PackedScene:
+	if _blueprint_unlock == null:
+		_blueprint_unlock = load(BLUEPRINT_UNLOCK_PATH)
+	return _blueprint_unlock
+
+
 static func _blueprint_received_flag(weapon_id: StringName) -> StringName:
 	return StringName(BLUEPRINT_RECEIVED_FLAG_PREFIX + String(weapon_id))
 
@@ -133,7 +157,7 @@ func _configure_icon_size() -> void:
 		sprite.pixel_size = icon_size_meters / longest_side
 
 
-func _measure_icon_bounds(texture: Texture2D) -> Rect2i:
+static func _measure_icon_bounds(texture: Texture2D) -> Rect2i:
 	var full_rect := Rect2i(Vector2i.ZERO, Vector2i(texture.get_size()))
 	var image := texture.get_image()
 	if image == null:
@@ -355,8 +379,7 @@ func _on_attraction_started(target: Node3D) -> void:
 			return
 		_attraction.reset()
 		_collecting = true
-		# Load on demand: the presentation references ItemPickup in its public API.
-		var presentation := (load(BLUEPRINT_UNLOCK_PATH) as PackedScene).instantiate()
+		var presentation := _get_blueprint_unlock().instantiate()
 		get_tree().root.add_child(presentation)
 		presentation.begin(self, player)
 

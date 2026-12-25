@@ -607,7 +607,8 @@ func hold_for_dialogue() -> void:
 		return
 	clear_gameplay_input()
 	set_horizontal_velocity(Vector3.ZERO)
-	if is_instance_valid(visual):
+	var keeps_pose := is_instance_valid(performance) and performance.keeps_tired_pose()
+	if is_instance_valid(visual) and not keeps_pose:
 		visual.stop_performance()
 	var idle_state := fsm.states.get("idle") as FsmState
 	if is_instance_valid(idle_state) and fsm.change_state(idle_state, DIALOGUE_STATE_PRIORITY):

@@ -572,8 +572,7 @@ func _create_particle_layer(cfg: Dictionary) -> GPUParticles3D:
 	if cfg["scale_curve"] != null:
 		process.scale_curve = cfg["scale_curve"] as CurveTexture
 	process.color_ramp = cfg["color_ramp"] as GradientTexture1D
-	particles.process_material = process
-	WebTurbulenceParticles.use_cheap_motion_on_web(particles)
+	particles.process_material = TurbulentParticles.make_motion(process)
 
 	var qmat := StandardMaterial3D.new()
 	qmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

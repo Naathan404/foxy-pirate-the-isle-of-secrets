@@ -29,7 +29,7 @@ không chặn chuột hay bàn phím.
 | **M** | Mở / đóng bản đồ. |
 | **Esc** | Tạm dừng trong gameplay; đóng hoặc quay lại trong menu đang mở. |
 | **F1** | Ẩn / hiện HUD của nhân vật. |
-| **Giữ F3** | Mở vòng biểu cảm, đưa chuột chọn điệu nhảy rồi thả F3 để Foxy nhảy. Di chuyển hoặc tấn công để dừng. Không mở được khi có quái gần đó. |
+| **Giữ T** | Mở vòng biểu cảm, đưa chuột chọn điệu nhảy rồi thả T để Foxy nhảy. Di chuyển hoặc tấn công để dừng. Không mở được khi có quái gần đó. |
 
 ## 2. Di chuyển và chiến đấu
 

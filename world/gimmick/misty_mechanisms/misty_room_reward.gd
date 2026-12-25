@@ -42,6 +42,15 @@ func _ready() -> void:
 	_queue_completion_check()
 
 
+## Read by the loading screen's effect warmup, which draws the chest's entrance once.
+func get_warmup_key() -> String:
+	return CHEST_ARRIVAL.WARMUP_KEY
+
+
+func get_warmup_visuals() -> Array[Node]:
+	return CHEST_ARRIVAL.build_warmup_visuals()
+
+
 func _on_pillar_lit_changed(lit: bool) -> void:
 	if lit:
 		_check_completion()

@@ -53,6 +53,15 @@ func _ready() -> void:
 		_spawn_reward.call_deferred()
 
 
+## Read by the loading screen's effect warmup, which draws the chest's entrance once.
+func get_warmup_key() -> String:
+	return CHEST_ARRIVAL.WARMUP_KEY
+
+
+func get_warmup_visuals() -> Array[Node]:
+	return CHEST_ARRIVAL.build_warmup_visuals()
+
+
 func _on_stage_started(stage: RaidStage) -> void:
 	if not stage.locks_room:
 		return
