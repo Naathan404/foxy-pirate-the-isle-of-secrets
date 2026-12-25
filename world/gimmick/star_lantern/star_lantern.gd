@@ -1,7 +1,7 @@
 class_name StarLantern
 extends ExitSeal
-## The Homeward Star beside the road to the Heart of the Mire. Mist seals the exit until all
-## five shards are back in the lantern. Shards can be set a few at a time, so every trip pays
+## The Homeward Star at the gate of the old town. Mist seals the exit until all
+## missing shards are back in the lantern. Shards can be set a few at a time, so every trip pays
 ## off; the last one lights the star, and its light burns the mist away for good.
 
 const TEXT := preload("res://ui/localization/game_text.gd")
@@ -48,7 +48,7 @@ var _stage: CUTSCENE_STAGE
 
 
 func _ready() -> void:
-	if not is_open() and _session.map_progress.has_visited(room.down_destination_scene):
+	if not is_open() and _session.map_progress.has_visited(room.get_exit_destination(exit)):
 		# A run from before the lantern existed has already been past this point.
 		_session.set_story_flag(open_flag)
 	if _is_whole():
@@ -145,7 +145,7 @@ func _light_star(player: Player) -> void:
 		self,
 		view.get_star_position(),
 		mist.global_position + Vector3.UP * MIST_AIM_HEIGHT_METERS,
-		MistyStar.COLORS[MistyStar.Shard.FESTIVAL],
+		MistyStar.COLORS[MistyStar.Shard.FIELDS],
 		BEAM_FLIGHT_SECONDS,
 		BEAM_STREAM_SECONDS
 	)

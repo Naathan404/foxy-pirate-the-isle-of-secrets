@@ -71,11 +71,11 @@
 [node name="room_32" unique_id=1969322984 instance=ExtResource("1_base")]
 editor_description = "32 — Đường Ven Đầm | Trung gian"
 open_exits = 12
-down_destination_scene = "res://world/biomes/misty_swamp/map/room_41.tscn"
+down_destination_scene = "res://world/biomes/misty_swamp/map/room_42.tscn"
 left_destination_scene = "res://world/biomes/misty_swamp/map/room_01.tscn"
 
 [node name="SceneChangeTrigger" parent="Exits/DownPath" parent_id_path=PackedInt32Array(872527392) index="2" unique_id=219025603]
-destination_scene = "res://world/biomes/misty_swamp/map/room_41.tscn"
+destination_scene = "res://world/biomes/misty_swamp/map/room_42.tscn"
 
 [node name="UpPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="1" unique_id=505451922]
 visible = false

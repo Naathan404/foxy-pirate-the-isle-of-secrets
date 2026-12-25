@@ -124,6 +124,16 @@
     ]
   ],
   "forest": {
-    "south_path_clearance": 7
+    "south_path_clearance": 7,
+    "count": 10
+  },
+  "city": {
+    "count": 3,
+    "kinds": {
+      "wall_low": 2,
+      "lamp_post": 1,
+      "crates": 2
+    },
+    "street": 0.6
   }
 }

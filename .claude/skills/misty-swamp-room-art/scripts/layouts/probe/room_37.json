@@ -6,7 +6,7 @@
     0.0,
     1.917347
    ],
-   "boardwalk_local_y": 0.10328,
+   "boardwalk_local_y": 0.103281,
    "boardwalk_world_y": 0.27011,
    "destination": "res://world/biomes/misty_swamp/map/room_13.tscn",
    "name": "DownPath",
@@ -27,8 +27,8 @@
     0.0,
     -4.917133
    ],
-   "boardwalk_local_y": 0.107632,
-   "boardwalk_world_y": 0.27011,
+   "boardwalk_local_y": 0.120633,
+   "boardwalk_world_y": 0.29611,
    "destination": "",
    "name": "UpPath",
    "position": [
@@ -48,7 +48,7 @@
     -5.16972,
     0.141101
    ],
-   "boardwalk_local_y": 0.11944,
+   "boardwalk_local_y": 0.119441,
    "boardwalk_world_y": 0.27011,
    "destination": "res://world/biomes/misty_swamp/map/room_20.tscn",
    "name": "RightPath",
@@ -149,8 +149,8 @@
   {
    "path": "DistrictGimmicks/MistFigure",
    "xz": [
-    7.9,
-    -6.4
+    6.9,
+    -6.3
    ]
   }
  ],

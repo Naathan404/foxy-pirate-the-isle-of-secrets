@@ -33,6 +33,8 @@ const PLANT_LINES := [
 ## With trigger_across_room, Pico perches no farther than this from trigger_position on z, so
 ## she lands on dry ground even when Foxy walks along the island edge.
 @export_range(0.0, 20.0, 0.5, "suffix:m") var perch_max_z_offset_meters: float = 4.0
+## Pico does not cut into a fight: she waits until no enemy is this close to Foxy.
+@export_range(0.0, 20.0, 0.5, "suffix:m") var quiet_radius_meters: float = 8.0
 ## Where Pico perches relative to Foxy: up the screen, so no tree stands in front of her.
 @export var perch_offset := Vector3(-2.0, 0.0, -2.5)
 
@@ -67,6 +69,8 @@ func _begin() -> void:
 		if not _can_continue():
 			return
 	while _can_continue() and not _is_near_plant():
+		await get_tree().physics_frame
+	while _can_continue() and _is_fighting():
 		await get_tree().physics_frame
 	if not _can_continue() or _manager.has_story_flag(COMPLETED):
 		return
@@ -119,6 +123,16 @@ func _is_near_plant() -> bool:
 		return absf(offset.x) <= trigger_radius_meters
 	offset.y = 0.0
 	return offset.length() <= trigger_radius_meters
+
+
+func _is_fighting() -> bool:
+	for node in get_tree().get_nodes_in_group(&"enemy"):
+		var enemy := node as EnemyBase
+		if enemy == null or enemy.dead:
+			continue
+		if enemy.global_position.distance_to(player.global_position) <= quiet_radius_meters:
+			return true
+	return false
 
 
 func _hide_plant() -> void:

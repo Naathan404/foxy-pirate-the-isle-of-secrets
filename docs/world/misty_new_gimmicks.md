@@ -247,7 +247,8 @@ Kiểm tra cân bằng vai trò:
 - Phòng khó nhất trước boss: phải vừa đánh, vừa đọc vạch, vừa dụ quái vào vạch.
 - Thay máu sủi quanh Foxy bản 1.
 
-**18 · Đá Bịt Mạch Máu** — Giải đố · Quiz ★2 · M
+**18 · Đá Bịt Mạch Máu** — Dùng chung · Mobs ★3 · M
+- **Đổi 25/12/2026:** phòng thành phòng đánh. Đá lăn đè quái 8 sát thương; bịt khe chỉ làm khô bùn máu. Rương mở khi hạ hết quái.
 - Ba mạch máu chảy ngang lối đi, ai lội qua thì chậm. Cạnh đó có tảng đá đỏ.
 - Đánh đá thì đá lăn một ô theo hướng đòn. Lăn đá bịt cả ba mạch thì lòng hồ cạn, lộ lối tới trụ.
 - Đá lăn vào góc thì kẹt, nên có cần gạt để đưa đá về chỗ cũ.
@@ -294,7 +295,8 @@ nay có một trò riêng, không phòng nào khác có.
 - Chỉ cắt được khi hoa đang nở, chắc chắn rơi 3 Cỏ đầm lầy. Mọc lại sau khi nghỉ ở lửa trại.
 - Vòng dưới chân là đồng hồ bình tĩnh: cạn dần khi Foxy chạy. Bắn từ xa cũng được.
 
-**13 · Sương Bám Theo** — Giải đố · ★2 · `misty_living_fog`
+**13 · Sương Bám Theo** — Dùng chung · Mobs ★3 · `misty_living_fog`
+- **Đổi 25/12/2026** (thay luật bên dưới): sương che quái; trụ thắp lúc nào cũng được, sáng 10 giây và tan sương trong 10 m. Rương mở khi hạ hết quái.
 - Một đám sương thấp trôi theo Foxy (4,5 m/s, Foxy chạy 10 m/s). Hai trụ ngủ khi trời quang, chỉ
   nhận đòn khi sương phủ lên; đã thắp thì sáng luôn. Đủ hai trụ: rương hiện, sương tan hẳn.
 - Bỏ lớp mờ toàn màn hình của phòng (`enable_screen_veil = false`) để thấy rõ đám sương ở đâu.
@@ -374,8 +376,8 @@ Kiểm (25/12/2026): chơi thử cả ba bằng script ngoài repo, đủ nhánh
 ## 3. Độ khó trên tuyến chính (bản 2)
 
 ```
-00 29 11 24 41 32 01 33 16 35 36 20 37 13 17 02 39 28 44 14 18 40 03 05
- 0  1  0  4  1  ·  0  3  2  0  2  3  2  ·  2  0  3  4  1  5  2  1  0 Boss
+29 00 06 27 42 32 01 33 16 35 36 20 37 13 17 02 39 28 44 14 18 40 03 05
+ 1  0  0  4  1  ·  0  3  2  0  2  3  2  ·  2  0  3  4  1  5  2  1  0 Boss
 ```
 
 Đã chỉnh theo khung mục 0: 11 xuống ★0, 33 và 39 lên ★3, 37 lên ★2, 44 xuống ★1.
@@ -387,7 +389,7 @@ Kiểm (25/12/2026): chơi thử cả ba bằng script ngoài repo, đủ nhánh
 - **14** (★5, đỉnh tuyến chính) chỉ có 3 quái thường, nhẹ hơn 20 và 39 (★3). Thêm 1 Dây Leo tinh anh, 1 Nấm, 1 Đom Đóm gần các vạch giáo.
 - **28** (★4) thêm 1 Nấm tinh anh và 1 Dây Leo; cả hai tính vào điều kiện mở rương.
 
-Điểm sau khi chỉnh trên tuyến chính: 29 3,3 · 11 3 · 24 18 (Raid) · 33 5,9 · 36 2,3 · 20 7,6 · 39 8,8 · 28 8,9 · 44 2,6 · 14 9,8. Phòng giải đố và phòng thường để gần 0 cho nhịp nghỉ giữa các trận.
+Điểm sau khi chỉnh trên tuyến chính (thứ tự trước 25/12/2026): 29 3,3 · 11 3 · 24 18 (Raid) · 33 5,9 · 36 2,3 · 20 7,6 · 39 8,8 · 28 8,9 · 44 2,6 · 14 9,8. Phòng giải đố và phòng thường để gần 0 cho nhịp nghỉ giữa các trận.
 
 ## 4. Thứ tự làm đề xuất
 
@@ -461,12 +463,13 @@ Trước khi chỉnh, 17, 18 và 22 chỉ giải được nếu đi đường ho
 ## Nhịp tuyến chính (20/12/2026)
 
 ```
-00 29 11 24 41 32 01 33 16 35 36 20 37 13 17 02 39 28 44 14 18 40 03 05
- L  Đ  t  R  G  t  L  Đ  G  t  G  Đ  G  t  G  L  Đ  R  t  Đ  G  G  L  Boss
+29 00 06 27 42 32 01 33 16 35 36 20 37 13 17 02 39 28 44 14 18 40 03 05
+ Đ  L  L  R  G  t  L  Đ  G  t  G  Đ  G  t  G  L  Đ  R  t  Đ  G  G  L  Boss
 ```
-L lửa trại · Đ đánh · R Raid · G giải đố · t phòng thường.
+L lửa trại · Đ đánh · R Raid · G giải đố · t phòng thường. Thứ tự đổi ngày 25/12/2026: 29 lên đầu,
+Rừng nấm (06, 27, 42) thay chỗ Nghĩa địa (11, 24, 41), nay ở vòng nam.
 
-- **Không phòng giải đố nào trên tuyến chính khóa cửa.** Câu đố chỉ để lấy thưởng, nên người chơi đang chán có thể đi tiếp. Đây là chỗ giữ mood quan trọng nhất; đừng thêm `ExitSeal` vào phòng giải đố.
+- **Không phòng giải đố nào trên tuyến chính khóa cửa.** Câu đố chỉ để lấy thưởng, nên người chơi đang chán có thể đi tiếp. Đây là chỗ giữ mood quan trọng nhất; đừng thêm `ExitSeal` vào phòng giải đố. Khóa duy nhất là Đèn Sao ở cổng thành phố 35.
 - Đoạn 16 → 17 có 4 phòng giải đố trong 7 phòng, nhưng xen trận ở 20 và lửa trại ở 35, 37. Giữ nguyên.
 - **Đoạn 39 → 28 → 44 → 14 là ba trận nặng sau lửa trại 02**, không có chỗ hồi máu nào cho tới 03. Đây là đỉnh vùng nên có thể chấp nhận, nhưng nếu người chơi thử thấy đuối thì đặt ghế nghỉ hoặc lửa trại ở 44 (phòng thường, ★1). Đổi chỗ lửa trại là quyết định thiết kế, chưa làm.
 
@@ -478,7 +481,7 @@ Số cũ ở mục dưới bị cao vì Foxy giả kẹt sau cây. Vẫn là Fox
 | Tuyến chính | ★ | Máu mất | Thời gian | | Phòng nhánh | Máu mất | Thời gian |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 11 | 0 | 2,0 | 8 s | | 34 | 7,1 | 18 s |
-| 29 | 1 | 7,0 | 16 s | | 22 | 10,6 | 17 s |
+| 29 | 1 | 6,0 (3 quái trên lối đi) | 23 s | | 22 | 10,6 | 17 s |
 | 36 | 2 | 4,5 | 14 s | | 31 | 14,5 | 44 s |
 | 32 | 0 | 5,5 | 17 s | | 30 | 17,0 | 37 s |
 | 13 | 2 | 11,5 | 33 s | | 27 | 20,7 | 32 s |

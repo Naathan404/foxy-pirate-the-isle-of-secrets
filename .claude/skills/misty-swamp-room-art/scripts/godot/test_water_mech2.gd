@@ -3,6 +3,8 @@ extends SceneTree
 ## Run: godot --path . --resolution 1280x720 --script \
 ##   res://.claude/skills/misty-swamp-room-art/scripts/godot/test_water_mech2.gd
 
+const MUSHROOM := preload("res://gameplay/enemies/mushroom/mushroom.tscn")
+
 var fails := 0
 
 
@@ -41,8 +43,9 @@ func _initialize() -> void:
 	await create_timer(2.5).timeout
 	room = current_scene
 	foxy = room.get_node("Foxy") as Player
-	var enemy := room.get_node("RoomEnemies/Mushroom1") as Node3D
-	enemy.global_position = Vector3(-4, enemy.global_position.y, 4)
+	var enemy := MUSHROOM.instantiate() as Node3D
+	room.add_child(enemy)
+	enemy.global_position = Vector3(-4, foxy.global_position.y, 4)
 	foxy.global_position = Vector3(-4, foxy.global_position.y, 13.5)
 	await create_timer(6.0).timeout
 	check(

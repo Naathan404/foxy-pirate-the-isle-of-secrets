@@ -366,15 +366,22 @@ func is_exit_sealed(direction: int) -> bool:
 ## Destinations of the exits this room is built with, whether or not they are shut now.
 func get_exit_destinations() -> Array[String]:
 	var destinations: Array[String] = []
-	for entry: Array in [
-		[UP, up_destination_scene],
-		[RIGHT, right_destination_scene],
-		[DOWN, down_destination_scene],
-		[LEFT, left_destination_scene],
-	]:
-		if open_exits & entry[0]:
-			destinations.append(entry[1])
+	for direction: int in [UP, RIGHT, DOWN, LEFT]:
+		if open_exits & direction:
+			destinations.append(get_exit_destination(direction))
 	return destinations
+
+
+func get_exit_destination(direction: int) -> String:
+	match direction:
+		UP:
+			return up_destination_scene
+		RIGHT:
+			return right_destination_scene
+		DOWN:
+			return down_destination_scene
+		_:
+			return left_destination_scene
 
 
 ## Foxy is a child of the room, so it has registered with GameManager before the room is

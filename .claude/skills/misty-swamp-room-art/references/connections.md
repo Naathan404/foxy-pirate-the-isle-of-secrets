@@ -86,7 +86,7 @@ Không truyền số phòng thì script kiểm cả 45 phòng. Sau đó, nếu c
 
 Foxy đi vào sâu trong phòng thì cổng đá trồi lên ở mọi cửa, quái trồi từ đất theo đợt. Dọn hết
 đợt cuối thì đá chìm xuống, cửa mở và rương rơi xuống. Khác với Raid gọi bằng trụ (26, 27),
-kiểu này không cần chém gì để bắt đầu. Hiện chưa phòng Misty nào dùng kiểu bị động: 21, 24, 25
+kiểu này không cần chém gì để bắt đầu. Phòng Misty mẫu: 36 và 28; 21, 24, 25
 dùng kiểu trụ có cổng đá (mục 2b), số đo cổng ở dưới vẫn áp dụng.
 
 Phòng nào dùng kiểu nào là quyết định của bảng layout (cột Loại và mục "Cơ chế của năm phòng

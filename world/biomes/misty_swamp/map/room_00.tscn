@@ -104,9 +104,8 @@ shader_parameter/vignette_strength = 0.36
 editor_description = "00 — Bến Rừng Sương | Checkpoint"
 safe_room = true
 open_exits = 10
-right_destination_scene = "res://world/biomes/hub/map/castaway_cove.tscn"
-right_destination_trigger_id = &"gate_swamp"
-left_destination_scene = "res://world/biomes/misty_swamp/map/room_29.tscn"
+right_destination_scene = "res://world/biomes/misty_swamp/map/room_29.tscn"
+left_destination_scene = "res://world/biomes/misty_swamp/map/room_06.tscn"
 metadata/room_role = "Checkpoint"
 
 [node name="WorldEnvironment" parent="General" parent_id_path=PackedInt32Array(461960862) index="0" unique_id=212262502]
@@ -152,8 +151,7 @@ enabled = false
 disabled = true
 
 [node name="SceneChangeTrigger" parent="Exits/RightPath" parent_id_path=PackedInt32Array(1048204863) index="2" unique_id=219025603]
-destination_scene = "res://world/biomes/hub/map/castaway_cove.tscn"
-destination_trigger_id = &"gate_swamp"
+destination_scene = "res://world/biomes/misty_swamp/map/room_29.tscn"
 
 [node name="Boardwalk" parent="Exits/RightPath" parent_id_path=PackedInt32Array(1048204863) index="3"]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -5.1697197, 0.119385, 0.14110088)
@@ -162,7 +160,7 @@ transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -5.1697197, 0.119385, 0
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -32.38701, -0.0542326, 10)
 
 [node name="SceneChangeTrigger" parent="Exits/LeftPath" index="2" unique_id=219025603]
-destination_scene = "res://world/biomes/misty_swamp/map/room_29.tscn"
+destination_scene = "res://world/biomes/misty_swamp/map/room_06.tscn"
 
 [node name="Boardwalk" parent="Exits/LeftPath" index="3"]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 4.052438, 0.162116, 0.19830227)

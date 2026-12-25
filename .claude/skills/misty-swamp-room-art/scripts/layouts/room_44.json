@@ -9,20 +9,6 @@
   "seed": 4444,
   "ponds": [
     [
-      -12,
-      -12,
-      3.5,
-      2.2,
-      10
-    ],
-    [
-      12,
-      12,
-      3.5,
-      2.2,
-      -10
-    ],
-    [
       2,
       17,
       3,
@@ -45,15 +31,19 @@
     ]
   ],
   "city": {
-    "count": 6,
+    "count": 9,
     "kinds": {
-      "column_fallen": 2,
-      "rubble": 3,
+      "wall_a": 2,
+      "wall_b": 1,
+      "doorway": 1,
       "wall_low": 2,
+      "column_fallen": 2,
+      "rubble": 2,
       "stele": 1,
-      "root_wall": 1
+      "root_wall": 1,
+      "lamp_post": 2
     },
-    "street": 0.1
+    "street": 0.4
   },
   "cuts": [
     {
@@ -94,5 +84,8 @@
       ],
       "wobble": 0.7
     }
-  ]
+  ],
+  "forest": {
+    "count": 10
+  }
 }

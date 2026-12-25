@@ -44,6 +44,9 @@ func _initialize() -> void:
 func _raise_all(objects: Array[MistyShoveObject]) -> void:
 	var stages := current_scene.find_children("*", "RaidStage", true, false)
 	if stages.is_empty():
+		# Monsters shove the objects too, which would spoil the measured distances.
+		for node: Node in current_scene.find_children("*", "EnemyBase", true, false):
+			node.queue_free()
 		return
 	for node: Node in stages:
 		(node as RaidStage).start_manually()

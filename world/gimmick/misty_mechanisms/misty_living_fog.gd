@@ -1,14 +1,10 @@
 class_name MistyLivingFog
 extends Node3D
-## A bank of fog that drifts after Foxy (Misty room 13). The pillars here sleep in clear air and
-## only take a hit while the fog lies over them, so she leads it to each one in turn. When
-## `done_flag` is set the fog lets go and thins out for good.
+## A bank of fog that drifts after Foxy (Misty room 13) and hides the monsters around her. A lit
+## pillar burns the fog away around itself, so she fights beside one. When `done_flag` is set the
+## fog lets go and thins out for good.
 
 const PLAYER_GROUP := &"player"
-const ASLEEP_PROMPT := "MISTY_13_PILLAR_ASLEEP"
-const WAKE_COLOR := Color(0.72, 1.0, 0.94)
-const WAKE_HEIGHT_METERS := 1.4
-const WAKE_SECONDS := 0.5
 const LEAVE_SECONDS := 2.5
 
 @export var zone: DenseFogZone
@@ -16,13 +12,11 @@ const LEAVE_SECONDS := 2.5
 @export_range(0.5, 12.0, 0.1, "suffix:m/s") var follow_speed: float = 4.5
 ## It settles this close to Foxy instead of jittering on top of her.
 @export_range(0.0, 5.0, 0.1, "suffix:m") var settle_meters: float = 0.6
-## A pillar wakes when the middle of the fog is this close.
-@export_range(0.5, 10.0, 0.1, "suffix:m") var cover_meters: float = 3.2
+## A lit pillar clears the fog this far around it.
+@export_range(1.0, 20.0, 0.5, "suffix:m") var reveal_meters: float = 10.0
 ## The middle of the fog never leaves this box (X, Z), centred on this node.
 @export var roam_half_extents := Vector2(12.0, 12.0)
 @export var done_flag: StringName
-
-var _awake: Dictionary[MistySustainPillar, bool] = {}
 
 
 func _ready() -> void:
@@ -33,21 +27,17 @@ func _ready() -> void:
 		return
 	manager.story_flag_set.connect(_on_story_flag_set)
 	for pillar in pillars:
-		_awake[pillar] = false
-		pillar.set_doused(true, false, ASLEEP_PROMPT)
+		pillar.lit_changed.connect(_on_pillar_lit_changed.bind(pillar))
 
 
 func _physics_process(delta: float) -> void:
 	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Player
 	if player != null and not player.dead:
 		_drift_to(player.global_position, delta)
+	# The zone only takes a light it is near, so ask again as it drifts.
 	for pillar in pillars:
-		_refresh(pillar)
-
-
-func covers(point: Vector3) -> bool:
-	var offset := point - zone.global_position
-	return Vector2(offset.x, offset.z).length() <= cover_meters
+		if pillar.is_lit():
+			zone.set_fixed_reveal(pillar, reveal_meters)
 
 
 func _drift_to(point: Vector3, delta: float) -> void:
@@ -60,17 +50,9 @@ func _drift_to(point: Vector3, delta: float) -> void:
 		zone.global_position = zone.global_position.move_toward(goal, follow_speed * delta)
 
 
-func _refresh(pillar: MistySustainPillar) -> void:
-	var awake := covers(pillar.global_position)
-	if awake == _awake[pillar] or pillar.is_lit():
-		return
-	_awake[pillar] = awake
-	pillar.set_doused(not awake, false, ASLEEP_PROMPT)
-	if awake:
-		# The fog visibly soaks into the pillar.
-		var top := pillar.global_position + Vector3.UP * WAKE_HEIGHT_METERS
-		var from := zone.global_position + Vector3.UP * WAKE_HEIGHT_METERS
-		GimmickSignal.send(get_parent(), from, top, WAKE_COLOR, WAKE_SECONDS)
+func _on_pillar_lit_changed(lit: bool, pillar: MistySustainPillar) -> void:
+	if not lit:
+		zone.clear_fixed_reveal(pillar)
 
 
 func _on_story_flag_set(flag: StringName) -> void:

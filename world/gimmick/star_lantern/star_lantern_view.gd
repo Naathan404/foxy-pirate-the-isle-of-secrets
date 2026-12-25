@@ -1,7 +1,7 @@
 class_name StarLanternView
 extends Node3D
-## The star lantern itself: a brass frame on a post and one glass point per shard. The big one
-## stands in room 03; the small one at the landing mirrors it, so the hunt shows from the start.
+## The star lantern itself: a brass frame on a post and five glass points. The big one stands
+## in room 35; the small one at the landing mirrors it, so the hunt shows from the start.
 
 const POP_SCALE := 1.45
 const POP_SECONDS := 0.45
@@ -18,6 +18,8 @@ const HALO_ALPHA := 0.34
 
 ## One sprite per shard, in `MistyStar.Shard` order.
 @export var points: Array[Sprite3D] = []
+## The point that was never lost: it glows from the start.
+@export var kept_point: Sprite3D
 @export var light: OmniLight3D
 @export var star_center: Marker3D
 @export var sparks: CPUParticles3D
@@ -33,8 +35,9 @@ func _ready() -> void:
 	light.light_energy = 0.0
 	for point in points:
 		point.hide()
+	kept_point.show()
 	_halo = _build_halo()
-	set_process(false)
+	_refresh_light()
 
 
 func _process(delta: float) -> void:
@@ -79,12 +82,6 @@ func get_star_position() -> Vector3:
 
 func _refresh_light() -> void:
 	var shown := points.filter(func(point: Sprite3D) -> bool: return point.visible).size()
-	set_process(shown > 0)
-	_halo.visible = shown > 0
-	if shown == 0:
-		_energy = 0.0
-		light.light_energy = 0.0
-		return
 	_energy = _full_energy * lerpf(FIRST_POINT_LIGHT_SHARE, 1.0, float(shown) / points.size())
 
 
@@ -97,6 +94,5 @@ func _build_halo() -> Sprite3D:
 	halo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	halo.shaded = false
 	halo.modulate = Color(HALO_COLOR, 0.0)
-	halo.visible = false
 	star_center.add_child(halo)
 	return halo

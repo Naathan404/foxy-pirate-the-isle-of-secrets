@@ -7,8 +7,12 @@ còn Croak đổi nguyên liệu thành thuốc, bán bốn loại thuốc độ
 
 | Nơi | Điều kiện |
 |---|---|
-| Misty Swamp `room_06` (`MadameCroak`) | Luôn có |
+| Misty Swamp `room_06` (`MadameCroak`), phòng thứ ba tính từ Hub | Luôn có |
 | Hub `Landmarks/CroakWitch`, cạnh lều (`lives_at_cove = true`) | Đã gặp bà (`madame_croak_met`), giống Silas |
+
+Lần gặp đầu là bắt buộc: mọi đường vào đầm đều qua `room_06`, và khi Foxy bước vào vùng
+`CroakGreeting` (`greeting_area`) mà chưa có cờ `madame_croak_met`, bà tự gọi Foxy lại. Đang nhảy
+hoặc đang hiện thẻ nhật ký thì bà đợi xong mới gọi; trong lúc đợi các cửa phòng tạm đóng.
 
 Bà vẫn ở `room_06` sau khi đã có mặt ở Hub. Lore §5.4 ghi bà về Hub sau Boss; game designer
 chốt cho về ngay sau lần gặp đầu.

@@ -69,8 +69,8 @@
     5.165246,
     0.198302
    ],
-   "boardwalk_local_y": 0.175172,
-   "boardwalk_world_y": 0.2541,
+   "boardwalk_local_y": 0.16217,
+   "boardwalk_world_y": 0.22809,
    "destination": "res://world/biomes/misty_swamp/map/room_02.tscn",
    "name": "LeftPath",
    "position": [
@@ -193,6 +193,13 @@
    "xz": [
     -5.6,
     4.6
+   ]
+  },
+  {
+   "path": "WhisperShell",
+   "xz": [
+    0.6,
+    4.4
    ]
   }
  ],

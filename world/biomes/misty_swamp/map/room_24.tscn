@@ -209,7 +209,7 @@ spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_4_1"), SubRes
 editor_description = "24 — Raid Bãi Lau Ngập | Raid"
 open_exits = 9
 up_destination_scene = "res://world/biomes/misty_swamp/map/room_11.tscn"
-left_destination_scene = "res://world/biomes/misty_swamp/map/room_41.tscn"
+left_destination_scene = "res://world/biomes/misty_swamp/map/room_43.tscn"
 metadata/room_role = "Raid"
 
 [node name="DownPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="0" unique_id=872527392]
@@ -248,7 +248,7 @@ enabled = false
 disabled = true
 
 [node name="SceneChangeTrigger" parent="Exits/LeftPath" parent_id_path=PackedInt32Array(192273160) index="2" unique_id=219025603]
-destination_scene = "res://world/biomes/misty_swamp/map/room_41.tscn"
+destination_scene = "res://world/biomes/misty_swamp/map/room_43.tscn"
 
 [node name="Sprite3D" parent="Environment/BaseGround" parent_id_path=PackedInt32Array(858705461) index="0" unique_id=516185212]
 material_override = ExtResource("ground_variant")

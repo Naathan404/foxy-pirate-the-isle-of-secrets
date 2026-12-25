@@ -135,7 +135,7 @@ prewarm_whole_room = true
 destructible_drop_chance_cap = 0.03
 open_exits = 10
 right_destination_scene = "res://world/biomes/coral_valley/map/room_00.tscn"
-left_destination_scene = "res://world/biomes/misty_swamp/map/room_00.tscn"
+left_destination_scene = "res://world/biomes/misty_swamp/map/room_29.tscn"
 metadata/room_role = "Checkpoint"
 
 [node name="DirectionalLight3D" parent="General" parent_id_path=PackedInt32Array(461960862) index="1" unique_id=1545493744]
@@ -201,7 +201,7 @@ shape = SubResource("BoxShape3D_coral_floor")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, 0)
 collision_mask = 0
 trigger_id = &"left"
-destination_scene = "res://world/biomes/misty_swamp/map/room_00.tscn"
+destination_scene = "res://world/biomes/misty_swamp/map/room_29.tscn"
 destination_trigger_id = &"right"
 
 [node name="CollisionShape3D" parent="Exits/LeftPath/SceneChangeTrigger" index="0" unique_id=482012259]
@@ -403,7 +403,7 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -64, 0, 0)
 pillar = ExtResource("grass_pillar")
 mist_front_meters = 8.0
 trigger_id = &"gate_swamp"
-destination_scene = "res://world/biomes/misty_swamp/map/room_00.tscn"
+destination_scene = "res://world/biomes/misty_swamp/map/room_29.tscn"
 destination_trigger_id = &"right"
 
 [node name="MadamCroak" parent="Landmarks" index="11" unique_id=394122483 instance=ExtResource("croak_hut")]

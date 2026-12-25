@@ -18,11 +18,16 @@ const FAREWELL_TIMELINE := DIALOGUE_DIR + "farewell.dtl"
 @export var data: NpcData
 ## The Hub instance: she only stands there after she has moved in.
 @export var lives_at_cove: bool = false
+## Foxy stepping in here before they have met is called over, so nobody walks past her.
+@export var greeting_area: Area3D
 
 var _active_interactor: Player
 var _is_farewell := false
 var _last_greeting := ""
 var _exiting_tree := false
+## Foxy has arrived in this room without having met her yet.
+var _expects_newcomer := false
+var _has_seen_newcomer := false
 
 @onready var croak_visual: CroakVisual = $Visual
 @onready var shop_panel: CroakPanel = $CroakPanel
@@ -47,6 +52,18 @@ func _ready() -> void:
 	super()
 	dialogue_finished.connect(_on_dialogue_finished)
 	shop_panel.panel_closed.connect(_on_panel_closed)
+	if greeting_area != null and not GameManager.has_story_flag(MET_FLAG):
+		if GameManager.state == GameManager.State.TRANSITION:
+			# Until then Foxy may still stand where the scene file puts her, not at her door.
+			GameManager.scene_transition_finished.connect(_expect_newcomer, CONNECT_ONE_SHOT)
+		else:
+			_expect_newcomer()
+
+
+func _physics_process(delta: float) -> void:
+	super(delta)
+	if _expects_newcomer:
+		_watch_for_newcomer(GameManager.player as Player)
 
 
 func _exit_tree() -> void:
@@ -80,10 +97,39 @@ func _on_interaction_requested(interactor: Player) -> void:
 	if not is_instance_valid(interactor) or interactor.dead:
 		return
 	interaction_requested.emit(interactor)
+	_start_visit(interactor)
+
+
+func _start_visit(interactor: Player) -> void:
 	_active_interactor = interactor
 	_is_farewell = false
-	if _start_dialogue(interactor, _greeting_timeline()):
-		croak_visual.set_talking(true)
+	if not _start_dialogue(interactor, _greeting_timeline()):
+		return
+	croak_visual.set_talking(true)
+	_expects_newcomer = false
+	if _has_seen_newcomer:
+		_has_seen_newcomer = false
+		(owner as BaseRoom).set_exits_locked(false)
+
+
+func _expect_newcomer() -> void:
+	_expects_newcomer = true
+
+
+## Calls Foxy over once she steps into the greeting area. A journal card or a jump can make
+## the call wait, so the exits stay shut from then until she has been called.
+func _watch_for_newcomer(foxy: Player) -> void:
+	if not is_instance_valid(foxy) or foxy.dead or get_tree().paused:
+		return
+	if not _has_seen_newcomer:
+		if not greeting_area.overlaps_body(foxy):
+			return
+		_has_seen_newcomer = true
+		(owner as BaseRoom).set_exits_locked(true)
+	if GameManager.state != GameManager.State.PLAYING or foxy.is_gameplay_input_blocked():
+		return
+	if foxy.is_on_floor():
+		_start_visit(foxy)
 
 
 func _greeting_timeline() -> String:

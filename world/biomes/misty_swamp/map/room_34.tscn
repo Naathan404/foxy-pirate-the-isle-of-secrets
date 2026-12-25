@@ -79,7 +79,7 @@
 [node name="room_34" instance=ExtResource("1_base")]
 editor_description = "34 — Bờ Đầm Phía Nam | Trung gian"
 open_exits = 15
-down_destination_scene = "res://world/biomes/misty_swamp/map/room_06.tscn"
+down_destination_scene = "res://world/biomes/misty_swamp/map/room_11.tscn"
 down_destination_trigger_id = &"up"
 up_destination_scene = "res://world/biomes/misty_swamp/map/room_33.tscn"
 up_destination_trigger_id = &"down"

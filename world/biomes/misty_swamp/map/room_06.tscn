@@ -54,13 +54,20 @@
 [ext_resource type="PackedScene" path="res://world/gimmick/cue/gimmick_cue.tscn" id="cue"]
 [ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
 
+[sub_resource type="BoxShape3D" id="GreetingStrip"]
+size = Vector3(4, 4, 44)
+
+[sub_resource type="CylinderShape3D" id="GreetingRing"]
+height = 4.0
+radius = 7.0
+
 [node name="room_06" unique_id=2030443350 instance=ExtResource("1_base")]
 editor_description = "06 — Lều Ếch Phù Thủy | NPC / Shop"
 safe_room = true
 open_exits = 7
-up_destination_scene = "res://world/biomes/misty_swamp/map/room_34.tscn"
+up_destination_scene = "res://world/biomes/misty_swamp/map/room_30.tscn"
 up_destination_trigger_id = &"down"
-right_destination_scene = "res://world/biomes/misty_swamp/map/room_42.tscn"
+right_destination_scene = "res://world/biomes/misty_swamp/map/room_00.tscn"
 down_destination_scene = "res://world/biomes/misty_swamp/map/room_27.tscn"
 
 [node name="SceneChangeTrigger" parent="Exits/DownPath" parent_id_path=PackedInt32Array(872527392) index="2" unique_id=219025603]
@@ -73,12 +80,12 @@ destination_scene = "res://world/biomes/misty_swamp/map/room_27.tscn"
 [node name="CollisionShape3D2" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="1" unique_id=2046027508]
 
 [node name="SceneChangeTrigger" parent="Exits/UpPath" index="2" unique_id=219025603]
-destination_scene = "res://world/biomes/misty_swamp/map/room_34.tscn"
+destination_scene = "res://world/biomes/misty_swamp/map/room_30.tscn"
 
 [node name="CollisionShape3D" parent="Exits/UpPath/SceneChangeTrigger" index="0" unique_id=482012259]
 
 [node name="SceneChangeTrigger" parent="Exits/RightPath" parent_id_path=PackedInt32Array(1048204863) index="2" unique_id=219025603]
-destination_scene = "res://world/biomes/misty_swamp/map/room_42.tscn"
+destination_scene = "res://world/biomes/misty_swamp/map/room_00.tscn"
 
 [node name="LeftPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="3" unique_id=192273160]
 visible = false
@@ -103,8 +110,23 @@ material_override = ExtResource("ground_variant")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2941122, 0)
 water_cell_runs = PackedInt32Array(-56, 32, 34, -55, 30, 37, -54, 30, 39, -53, 30, 41, -52, -36, -35, -52, 29, 42, -51, -39, -34, -51, 28, 43, -50, -41, -33, -50, 26, 43, -49, -42, -33, -49, 25, 43, -48, -44, -32, -48, 25, 44, -47, -46, -31, -47, 25, 45, -46, -47, -31, -46, 26, 46, -45, -49, -30, -45, 28, 47, -44, -49, -29, -44, 30, 47, -43, -50, -29, -43, 31, 47, -42, -50, -29, -42, 34, 46, -41, -50, -29, -40, -50, -30, -39, -50, -30, -38, -50, -31, -37, -49, -31, -36, -42, -32, -35, -41, -33, -34, -39, -35, -16, -58, -55, -16, -51, -49, -15, -59, -48, -14, -59, -47, -13, -59, -47, -12, -59, -46, -11, -59, -46, -10, -59, -46, -9, -58, -45, -8, -58, -46, -7, -58, -46, -6, -58, -46, -5, -58, -47, -4, -58, -48, -3, -58, -48, -2, -57, -49, -1, -57, -49, 0, -56, -49, 1, -55, -49, 2, -55, -49, 3, -54, -50, 4, -53, -50, 5, -52, -51, 28, -52, -47, 29, -54, -45, 29, 34, 38, 29, 43, 49, 30, -55, -43, 30, 32, 50, 31, -56, -41, 31, 31, 51, 32, -57, -35, 32, 31, 52, 33, -58, -32, 33, 31, 53, 34, -59, -30, 34, 31, 53, 35, -59, -29, 35, 31, 53, 36, -60, -29, 36, 31, 53, 37, -60, -29, 37, 30, 53, 38, -59, -29, 38, 30, 51, 39, -59, -30, 39, 30, 50, 40, -58, -30, 40, 31, 46, 41, -57, -31, 41, 32, 44, 42, -55, -31, 42, 33, 43, 43, -54, -31, 43, 34, 42, 44, -53, -31, 44, 35, 41, 45, -52, -31, 45, 38, 38, 46, -52, -32, 47, -51, -32, 48, -51, -33, 49, -50, -35, 50, -49, -37, 51, -47, -40)
 
-[node name="MadameCroak" parent="." index="6" unique_id=1808234776 instance=ExtResource("madame_croak")]
+[node name="MadameCroak" parent="." index="6" unique_id=1808234776 node_paths=PackedStringArray("greeting_area") instance=ExtResource("madame_croak")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.2941122, -2.5)
+greeting_area = NodePath("../CroakGreeting")
+
+[node name="CroakGreeting" type="Area3D" parent="."]
+editor_description = "Every road into the swamp crosses this room from the east: the strip spans the island, so Foxy always meets Madame Croak on her first visit. The ring catches her from the other exits."
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Strip" type="CollisionShape3D" parent="CroakGreeting"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.5, 0)
+shape = SubResource("GreetingStrip")
+
+[node name="Ring" type="CollisionShape3D" parent="CroakGreeting"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.5, -2.5)
+shape = SubResource("GreetingRing")
 
 [node name="Harvestables" type="Node3D" parent="." index="7" unique_id=1425642951]
 

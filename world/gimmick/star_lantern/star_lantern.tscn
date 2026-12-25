@@ -57,8 +57,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.4)
 shape = SubResource("ReachShape")
 
 [node name="MistRoad" type="Node3D" parent="."]
-editor_description = "The south exit of room 03 as seen from the lantern; turned so its local +Z faces the room."
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4.7, 0, 6.4)
+editor_description = "The west exit of room 35 as seen from the lantern; turned so its local +Z faces the room."
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.5, 0, 5)
 
 [node name="Mist" parent="MistRoad" instance=ExtResource("mist")]
 shadow_color = Color(0.36, 0.5, 0.52, 1)

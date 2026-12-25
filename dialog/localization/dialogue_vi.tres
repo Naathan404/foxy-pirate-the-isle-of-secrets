@@ -796,17 +796,17 @@ messages = {
 [&"", &"PICO_CHARM_GUIDE_022"]: [&"Móc vào trụ này"],
 [&"", &"dialogue_world_star_lantern_star_chart_01"]: [&"Trên đá khắc: \"Sương có xuống cũng đừng sợ. Cứ theo ánh sao mà về nhà.\""],
 [&"", &"Text/dialogue_world_star_lantern_star_chart_01/text"]: [&"Trên đá khắc: \"Sương có xuống cũng đừng sợ. Cứ theo ánh sao mà về nhà.\""],
-[&"", &"dialogue_world_star_lantern_star_chart_02"]: [&"Đèn ông sao à... Năm cánh mất sạch, còn trơ mỗi cái khung."],
-[&"", &"Text/dialogue_world_star_lantern_star_chart_02/text"]: [&"Đèn ông sao à... Năm cánh mất sạch, còn trơ mỗi cái khung."],
-[&"", &"dialogue_world_star_lantern_star_chart_03"]: [&"Mặt sau có khắc bản đồ đầm, đánh dấu năm chỗ. Chắc mảnh đèn nằm ở đó. Chép lại đã."],
-[&"", &"Text/dialogue_world_star_lantern_star_chart_03/text"]: [&"Mặt sau có khắc bản đồ đầm, đánh dấu năm chỗ. Chắc mảnh đèn nằm ở đó. Chép lại đã."],
+[&"", &"dialogue_world_star_lantern_star_chart_02"]: [&"Đèn ông sao à... Năm cánh mà mất tới bốn, còn đúng một cánh sáng."],
+[&"", &"Text/dialogue_world_star_lantern_star_chart_02/text"]: [&"Đèn ông sao à... Năm cánh mà mất tới bốn, còn đúng một cánh sáng."],
+[&"", &"dialogue_world_star_lantern_star_chart_03"]: [&"Mặt sau có khắc bản đồ đầm, đánh dấu bốn chỗ. Chắc mảnh đèn nằm ở đó. Chép lại đã."],
+[&"", &"Text/dialogue_world_star_lantern_star_chart_03/text"]: [&"Mặt sau có khắc bản đồ đầm, đánh dấu bốn chỗ. Chắc mảnh đèn nằm ở đó. Chép lại đã."],
 [&"", &"dialogue_world_star_lantern_star_mist_01"]: [&"Sương dày như bức tường. Đi vào là khỏi thấy đường ra."],
 [&"", &"Text/dialogue_world_star_lantern_star_mist_01/text"]: [&"Sương dày như bức tường. Đi vào là khỏi thấy đường ra."],
 [&"", &"dialogue_world_star_lantern_star_mist_02"]: [&"Cái đèn sao to kia chắc để soi lối này. Thắp nó lên thì sương sẽ tan."],
 [&"", &"Text/dialogue_world_star_lantern_star_mist_02/text"]: [&"Cái đèn sao to kia chắc để soi lối này. Thắp nó lên thì sương sẽ tan."],
 [&"", &"dialogue_world_star_lantern_star_lit_01"]: [&"Sáng rồi! Có cái đèn này thì khỏi lo lạc đường nữa."],
 [&"", &"Text/dialogue_world_star_lantern_star_lit_01/text"]: [&"Sáng rồi! Có cái đèn này thì khỏi lo lạc đường nữa."],
-[&"", &"dialogue_world_star_lantern_star_lit_02"]: [&"Đường thông rồi. Để xem ai đang đợi ở giữa đầm."],
-[&"", &"Text/dialogue_world_star_lantern_star_lit_02/text"]: [&"Đường thông rồi. Để xem ai đang đợi ở giữa đầm."]
+[&"", &"dialogue_world_star_lantern_star_lit_02"]: [&"Đường thông rồi. Để xem đám sương này giấu cái gì."],
+[&"", &"Text/dialogue_world_star_lantern_star_lit_02/text"]: [&"Đường thông rồi. Để xem đám sương này giấu cái gì."]
 }
 locale = "vi"

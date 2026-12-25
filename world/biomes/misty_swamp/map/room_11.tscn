@@ -87,8 +87,8 @@ outer_radius = 0.52
 [node name="room_11" unique_id=1688774301 instance=ExtResource("1_base")]
 editor_description = "11 — Ngã Ba Lau Sậy | Gimmick"
 open_exits = 7
-up_destination_scene = "res://world/biomes/misty_swamp/map/room_30.tscn"
-right_destination_scene = "res://world/biomes/misty_swamp/map/room_29.tscn"
+up_destination_scene = "res://world/biomes/misty_swamp/map/room_34.tscn"
+right_destination_scene = "res://world/biomes/misty_swamp/map/room_41.tscn"
 down_destination_scene = "res://world/biomes/misty_swamp/map/room_24.tscn"
 
 [node name="GimmickNotice" type="Node" parent="."]
@@ -111,13 +111,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9004012, 0, -0.45329475)
 
 [node name="SceneChangeTrigger" parent="Exits/UpPath" index="2" unique_id=219025603]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8565632, 0.34096718, 0.86081696)
-destination_scene = "res://world/biomes/misty_swamp/map/room_30.tscn"
+destination_scene = "res://world/biomes/misty_swamp/map/room_34.tscn"
 
 [node name="RightPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="2" unique_id=1048204863]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 34.071114, 0.03122998, -0.34524345)
 
 [node name="SceneChangeTrigger" parent="Exits/RightPath" index="2" unique_id=219025603]
-destination_scene = "res://world/biomes/misty_swamp/map/room_29.tscn"
+destination_scene = "res://world/biomes/misty_swamp/map/room_41.tscn"
 
 [node name="LeftPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="3" unique_id=192273160]
 visible = false

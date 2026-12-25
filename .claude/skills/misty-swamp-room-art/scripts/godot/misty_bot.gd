@@ -11,7 +11,7 @@ extends Node
 ## Prints `BOT ...` lines; the JSON report lists every problem with its room and lap.
 
 const MAP_DIR := "res://world/biomes/misty_swamp/map/"
-const START_ROOM := "room_00"
+const START_ROOM := "room_29"
 const ROOM_COUNT := 45
 const SKIP_FLAGS: Array[StringName] = [&"pico_misty_plants_taught"]
 const KILL_DAMAGE := 1000000.0
@@ -29,8 +29,8 @@ const RAY_HEIGHT_METERS := 3.0
 const RAY_DEPTH_METERS := 8.0
 const WORLD_LAYER := 1
 const DIRECTIONS := ["up", "right", "down", "left"]
-## The road south of the star lantern stays shut until all five shards are found.
-const STAR_ROAD := "room_03>room_05"
+## The road west of the star lantern stays shut until every shard is found.
+const STAR_ROAD := "room_35>room_36"
 const STAR_SCENE_SECONDS := 20.0
 ## MistyGuardianPillar.DefenseState.DEFENDING: the pillar is still holding off its waves.
 const GUARDIAN_DEFENDING := 1
@@ -56,7 +56,6 @@ var _bot_classes := {
 	"BossBase": BossBase,
 	"BossEncounter": BossEncounter,
 	"CampfireRestPoint": CampfireRestPoint,
-	"MistyLivingFog": MistyLivingFog,
 	"MistyFireflyGuide": MistyFireflyGuide,
 	"StarLantern": StarLantern,
 	"StarShardAltar": StarShardAltar,
@@ -105,6 +104,7 @@ func _process(_delta: float) -> void:
 	if _manager == null:
 		return
 	_close_pause_menu()
+	_close_croak_shop()
 	# Foxy cannot die: she is topped up every frame instead of ignoring hits, so the
 	# hit reactions and poison still run as in play.
 	var foxy := _foxy()
@@ -327,7 +327,7 @@ func _take_star_shards(scene: Node) -> void:
 		lantern.interaction.interaction_requested.emit(_foxy())
 		await get_tree().create_timer(STAR_SCENE_SECONDS).timeout
 		if MistyStar.count_found(_manager) == MistyStar.FOUND_FLAGS.size() and not lantern.is_open():
-			record("star", "the lantern holds five shards but the road is still shut")
+			record("star", "the lantern holds every shard but the road is still shut")
 
 
 func _why_held(foxy: Player) -> String:
@@ -440,14 +440,8 @@ func _fight(scene: Node) -> void:
 	record("fight", "room never went quiet within %.0f s" % CLEAR_TIMEOUT_SECONDS)
 
 
-## Rooms 13 and 32: stands at a sleeping pillar until the fog has followed her there, and keeps
-## up with the fireflies. Returns whether something is still on its way.
+## Room 32: keeps up with the fireflies. Returns whether something is still on its way.
 func _follow_or_lead(scene: Node) -> bool:
-	for fog: MistyLivingFog in _all(scene, "MistyLivingFog"):
-		for pillar in fog.pillars:
-			if not pillar.is_lit():
-				_foxy().global_position = pillar.global_position + Vector3(1.5, 0.2, 1.0)
-				return true
 	for guide: MistyFireflyGuide in _all(scene, "MistyFireflyGuide"):
 		if not _manager.has_story_flag(guide.done_flag):
 			var swarm := guide.get_node("Swarm") as Node3D
@@ -597,6 +591,13 @@ func _close_pause_menu() -> void:
 	for menu: Node in get_tree().root.find_children("*", "PauseMenu", true, false):
 		if menu.call("is_open"):
 			menu.call("_request_close")
+
+
+## Madame Croak calls Foxy over on the first visit, then opens her cauldron.
+func _close_croak_shop() -> void:
+	for panel: Node in get_tree().root.find_children("*", "CroakPanel", true, false):
+		if panel.visible:
+			panel.call("close_panel")
 
 
 func _skip_dialogue() -> void:

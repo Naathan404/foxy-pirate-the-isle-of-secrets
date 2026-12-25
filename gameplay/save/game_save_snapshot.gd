@@ -40,10 +40,6 @@ const VERSION_WITHOUT_ROOMS := 1
 ## Coral Valley's first room used to hold a campfire. It no longer does, so a save made beside
 ## it resumes at the Cove campfire instead. This is fixed on every read, whatever the version.
 const REMOVED_CAMPFIRE_ROOM := "res://world/biomes/coral_valley/map/room_00.tscn"
-## Misty Swamp's lantern street lost its campfire too; the nearest one left is in room 37.
-const REMOVED_MISTY_CAMPFIRE_ROOM := "res://world/biomes/misty_swamp/map/room_35.tscn"
-const MISTY_CAMPFIRE_ROOM := "res://world/biomes/misty_swamp/map/room_37.tscn"
-const MISTY_REST_POINT := "Campfire/RestPoint"
 const COVE_ROOM := "res://world/biomes/hub/map/castaway_cove.tscn"
 const COVE_REST_POINT := "Plaza/Campfire/RestPoint"
 ## JSON numbers are doubles; larger integers would silently lose precision.
@@ -127,10 +123,6 @@ static func migrate(payload: Dictionary) -> void:
 		if payload.get("player") is Dictionary and payload.player.get("inventory") is Dictionary:
 			payload.player.inventory["favorites"] = []
 		payload["version"] = VERSION
-	# After the room renumbering above, so this names the current room 35 in every version.
-	_move_removed_campfire_save(
-		payload, REMOVED_MISTY_CAMPFIRE_ROOM, MISTY_CAMPFIRE_ROOM, MISTY_REST_POINT
-	)
 	_grant_hub_waystone(world)
 
 
