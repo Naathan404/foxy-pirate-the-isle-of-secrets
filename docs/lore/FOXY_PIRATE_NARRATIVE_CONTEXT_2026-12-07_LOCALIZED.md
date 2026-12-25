@@ -7,6 +7,7 @@
 - Phạm vi: Chapter I, II, IV (chỉ mối liên hệ với lore đã đọc), VI, VII, VIII, IX; ưu tiên Chapter II và các hồ sơ nhân vật mới ở VII, IX.
 - Nguồn bổ sung được phân biệt rõ: xác nhận trước đó của chủ dự án về địa lý và giải cứu Tortuga. Không sử dụng chúng để giả định mọi chi tiết gameplay đã đồng bộ với GDD.
 - Ngôn ngữ tài liệu: tiếng Việt; tên thực thể giữ tiếng Anh làm khóa tham chiếu. Tên hiển thị tiếng Việt của địa danh, NPC, Boss, Enemy, vật phẩm, Charm, vũ khí và thuật ngữ theo glossary song ngữ tại §13.
+- Nguồn chi tiết cho Misty Swamp (`OWNER`, duyệt ngày 26/12/2026): [`FOXY_PIRATE_MISTY_SWAMP_STORY_2026-12-26.md`](FOXY_PIRATE_MISTY_SWAMP_STORY_2026-12-26.md). Tài liệu này đã sửa theo bản đó ở §5.2, §5.4, §6.2, §8.3 và §12.
 - Bản bổ sung: glossary Việt hóa mở rộng cho tất cả nhóm tên trong phạm vi nguồn đã đọc và tiêu chuẩn hội thoại tự nhiên VI/EN dành cho Codex; không thay đổi canon cốt truyện.
 
 ## 0. Quy tắc sử dụng dành cho Agent
@@ -159,6 +160,7 @@ không khóa thứ tự ba vùng sau Coral hoặc tự thêm một cảnh đã t
 - Chấp niệm: tích lũy của cải vô hạn dù không thể rời đảo và hầu như không có nơi tiêu tiền. Quên mục đích làm giàu, xem kiếm tiền là mục đích tồn tại; Foxy là cơ hội kinh doanh.
 - Tính cách: khôn lỏi, ranh mãnh, thực dụng, tôn thờ kim tiền; niềm nở với khách có vàng, mất hứng khi không có lợi nhuận; không quan tâm Foxy thuộc phe nào hay lời nguyền.
 - Ngoại hình: ốc mượn hồn khổng lồ, vỏ là rương kho báu lớn nhồi giấy da, chai lọ và Charm phát sáng treo trên mép. Đứng tại vị trí cố định; tên “lang thang” không có nghĩa luôn di chuyển trong gameplay.
+- `OWNER` Tại Misty Swamp: có nhiều sạp, có chỗ treo đèn tím làm dấu; bán lại đồ các gia đình bỏ lại khi ra đi và không hỏi món đồ từng thuộc về ai.
 - Vai trò: cửa hàng tại phòng an toàn rải trên bản đồ, nhạc kiểu chợ đen; mua drop/material từ Foxy, bán Charm bị động (6 lựa chọn ngẫu nhiên trong mô tả GDD), Potion và nâng cấp giới hạn mang Potion theo tiến trình. GDD đánh dấu bỏ việc mua thêm Charm Socket ở đây.
 - `GUIDANCE` Giọng láu cá, mặc cả, chuyển đề tài về giá cả; không biến hắn thành NPC miễn nhiễm lời nguyền. Kết cục riêng ngoài sự giải thoát chung chưa có cảnh xác định.
 
@@ -187,7 +189,8 @@ Tương tự, Tide Grapple là thưởng Raid `room_13` trước boss, Dash có 
 - Chấp niệm: chế tạo mọi phương thuốc có thể tồn tại, từ chữa trị thường đến hiệu ứng kỳ diệu. Mỗi công thức mở ra nhiều công thức khác; dần quên công dụng, chỉ thích khám phá mới. Không bao giờ thấy kiến thức là đủ. Foxy giúp tiếp cận nguyên liệu vùng nguy hiểm; bà hỗ trợ bằng kiến thức và phương thuốc.
 - Tính cách: lập dị, hoạt ngôn, hiếu kỳ, dễ phấn khích trước nguyên liệu lạ; quá tập trung thí nghiệm đến quên xung quanh. Không có nguyên liệu vô dụng, chỉ có công thức chưa khám phá.
 - Ngoại hình: GDD §6.4.4 gọi là NPC ếch phù thủy; hồ sơ mới không có đặc tả ngoại hình chi tiết.
-- Vai trò: liên quan Misty Swamp, gặp và đưa về Hub sau Boss theo §6.4.4; NPC phù thủy hỗ trợ sinh tồn/dược thuật. Không tự chốt danh sách nâng cấp hoặc giá từ lore.
+- `OWNER` Sống trong căn lều ở rừng nấm, ngoài khu phố Misty. Năm 46 có nhóm thủy thủ xin thuốc cho người bị thương sắp rời đảo; bà đưa số thuốc có sẵn rồi hẹn hôm sau vì đang dở công thức mới, và màn sương ập tới sau đó.
+- Vai trò: Foxy gặp bà từ sớm, khi vừa vào Misty Swamp; bà về Hub sau khi Foxy hạ Seraphina; NPC phù thủy hỗ trợ sinh tồn/dược thuật. Không tự chốt danh sách nâng cấp hoặc giá từ lore.
 - `GUIDANCE` Giọng nói nhiều, nhảy ý khi có phát hiện; thường đặt câu hỏi về nguyên liệu, thí nghiệm. Không đồng nhất Croak với một nhân vật ác độc chỉ vì dùng nguyên liệu bị nguyền.
 
 ### 5.5. Ma trận NPC
@@ -234,25 +237,26 @@ Blubberbeard gọi Foxy là kẻ nhòm ngó kho báu. Foxy muốn chìa khóa v�
 
 - Khu vực: Misty Swamp; Mộc; Ancient Key of Flora; Active Charm Devil Contract.
 - Thân phận: một người mẹ nghèo có con nhỏ mắc bệnh hiểm nghèo. Không đủ tiền chữa trị, thuốc thông thường không còn hy vọng. Không phải nữ thuyền trưởng trong tiểu sử mới; danh hiệu Queen chưa được giải thích.
-- Mục đích: nghe truyền thuyết đảo ban điều ước, giả làm nô lệ để trà trộn lên một con tàu do không có tiền. Hứa sớm về với phương thuốc. Khi tàu gần đảo, thảm họa bùng phát; bất chấp cảnh báo, bà lên đảo vì không thể trở về trắng tay.
+- Mục đích: nghe truyền thuyết đảo ban điều ước, giả làm nô lệ để trà trộn lên một con tàu do không có tiền. Hứa sớm về với phương thuốc. `OWNER` Năm 45, trước thảm họa, bà lên bờ ở Coral Valley rồi tìm đường đến Misty; đầu năm 46 được một gia đình ở khu phố cho ở nhờ, người mẹ có đứa con trạc tuổi con bà. Các phương thuốc không hiệu nghiệm; gia đình ấy rủ bà cùng rời đảo, bà ở lại vì không thể trở về tay không.
 - Tha hóa: đi sâu Misty Swamp, tìm Ancient Key of Flora còn dấu năng lượng linh thiêng. Sợ con mất trước khi về, tuyệt vọng và lời hứa dang dở cộng hưởng nguồn ô nhiễm, làm mất dần hình hài và lý trí.
 - Chấp niệm: xem chìa khóa là cơ hội sống cuối cùng của con. Quên đường về, thời gian, nhiều ký ức; chỉ nhớ có đứa trẻ chờ. Bảo vệ chìa khóa thay vì sử dụng nó; mọi người đến gần đều là mối đe dọa.
 - Tính cách: khi còn là mẹ giàu tình thương, quyết tâm và hy sinh; sau tha hóa tuyệt vọng, cảnh giác, phòng vệ, dễ hoảng loạn và giận dữ khi nhắc đến con/chìa khóa. Không mô tả bà như kẻ tham quyền hoặc phản diện thuần ác.
+- `OWNER` Đối chiếu với Đèn Sao Dẫn Lối (§8.3): đèn đưa người đi xa về nhà, còn bà là người đi xa không tìm được đường về. Không nhân vật nào nói ra điều này.
 - Vai trò Foxy: buộc cậu nhìn chìa khóa từ góc nhìn người sở hữu; danh vọng của Foxy có cứu được con bà không? Cậu hiểu sinh vật tha hóa có quá khứ và lời hứa, đánh Boss có thể là cơ hội giải thoát.
 - Ngoại hình: nửa người nửa rắn, đuôi vảy xanh đậm, mắt rắn, nanh độc, tóc rắn kiểu Medusa, dây leo/rễ đước; vân độc xanh rồi đỏ ở phase sau. GDD visual còn gọi trang phục nữ thuyền trưởng rách cũ; đây là mô tả visual chưa đồng bộ tiểu sử mới.
 - `DESIGN` Ba phase; vùng độc (Venomous Swamp/Mire), Serpent Ambush, Thorn Summoning; tăng mức độ tha hóa, kiểm soát không gian.
 - `TBD` Tên, giới tính, bệnh cụ thể, số phận con; chủ sở hữu con tàu. Không khẳng định con bà đã chết hoặc con tàu của Borealis, dù có thể suy luận.
 
-#### Nhật ký Seraphina (GDD §7.3.1, tóm tắt từng trang)
+#### Nhật ký Seraphina (theo bản đang có trong game, tóm tắt)
 
-Cuốn sổ nhỏ sờn mép, vương bùn, chữ ngày càng nguệch ngoạc.
+Cuốn sổ nhỏ sờn mép, vương bùn, chữ ngày càng nguệch ngoạc. Bản này thay tóm tắt sáu trang của GDD §7.3.1.
 
-1. Con hỏi khi nào được ra chơi; mẹ trấn an sẽ khỏi dù biết đang nói dối.
-2. Nghe đảo có thể thực hiện điều ước, tìm cách lên tàu; xin con chờ thêm.
-3. Đảo khác truyền thuyết, tiếng la hét ven biển, người chạy trốn sương; vẫn lên đảo dù được can ngăn.
-4. Tìm được chìa khóa vẫn phát sáng khi mọi thứ tàn lụi; tin sắp tìm được cách cứu con.
-5. Mất cảm giác thời gian, không tìm được đường về, sợ kẻ khác lấy chìa khóa; tin con vẫn đợi.
-6. Không biết hôm nay là ngày nào; tự hỏi con còn chờ không, xin lỗi, vẫn giữ chìa khóa và khẳng định chưa thất hứa.
+1. Năm 44, ngoài đảo: con sốt, thuốc đắt; bà bán chiếc vòng cuối cùng và giấu con lý do.
+2. Năm 45: nghe về đảo ban điều ước, không đủ tiền tàu; giả làm nô lệ để lên tàu, được một người phụ nữ dưới khoang chia bánh.
+3. Năm 45: lên bờ ở Coral Valley đang suy tàn, dốc gần hết tiền tìm đường đến Misty.
+4. Năm 46: ở nhờ nhà một người mẹ, kể chuyện cho đứa trẻ trong nhà; thuốc không hiệu quả, từ chối rời đảo cùng họ.
+5. Năm 46: tìm được chìa khóa, sợ quyền năng không đủ cho tất cả nên mang nó vào sâu trong đầm; sương tới, bà lạc đường và đánh rơi túi thuốc.
+6. Không rõ ngày tháng: đuổi những người đến gần, quên đường về, quên khuôn mặt con; vẫn giữ chìa khóa và xin con đợi thêm.
 
 #### Hội thoại trước trận (tóm tắt kịch bản có sẵn)
 
@@ -349,6 +353,14 @@ Cát, san hô, biển, gió, cồn cát và các mảng đất chia cắt bởi 
 ### 8.3. Misty Swamp — Đầm lầy Sương Mù
 
 Đầm lầy, sương, rễ đước, bùn và độc tố. Tầm nhìn hạn chế, bùn cản di chuyển/Dash; lối ẩn và phục kích. Vùng Seraphina tìm thấy key Flora, giam trong nỗi sợ mất con. Có Madame Croak, đưa về Hub sau Boss theo §6.4.4. Không mặc định Croak bị Seraphina bắt giam; nguồn chỉ nói gặp và đưa về.
+
+`OWNER` Chi tiết theo [`FOXY_PIRATE_MISTY_SWAMP_STORY_2026-12-26.md`](FOXY_PIRATE_MISTY_SWAMP_STORY_2026-12-26.md):
+
+- Vùng đầm có từ trước lời nguyền; dân Misty sống ven đầm. Sau năm 46, đầm mới tràn vào ruộng, làng và khu phố.
+- Vùng chia hai phần: ngoại ô (rừng nấm, ruộng bỏ hoang, công viên, làng nhà sàn, nghĩa địa thủy thủ) và bên trong (phố lễ hội, xóm phai màu, rừng cây khổng lồ, hồ máu, thánh địa ngập, tâm đầm).
+- **Đèn Sao Dẫn Lối** đứng ở lối vào phố. Trước đây sương xuống thì cả phố thắp đèn cho người ngoài đầm thấy đường về; tục này bị bỏ dần từ năm 44. Đèn vỡ, bốn cánh thất lạc ở ngoại ô, cánh đỏ còn sáng; chưa rõ vì sao vỡ. Đèn chỉ xua bớt sương ở Misty, không hóa giải lời nguyền.
+- Nghĩa địa thủy thủ: nơi chôn người chết khi chờ tàu sơ tán năm 46. Hồ máu: nơi các nhóm giết nhau để giành đường vào sâu trong đảo.
+- Thánh địa ngập chỉ là đền nhỏ của dân Misty, không phải nơi ban điều ước.
 
 ### 8.4. Smithy Mountain — Núi Lò Rèn
 
@@ -462,6 +474,7 @@ Sơ đồ biểu diễn điều kiện hội tụ: phải có cả ba key còn l
 | Pico endgame | §9.4.3 còn ghi lối đi bí mật dẫn đến Tà thần Kraken | Ưu tiên §2.2 và §9.4.1 mới: Pico thú nhận sau ba Ancient Key; không còn coi đoạn bốn chìa là hội thoại nghiêm túc duy nhất. Lối đi/phản ứng ở Thạch bàn là DESIGN chưa đồng bộ; không có nơi giam Tà thần cổ xưa |
 | Tortuga | §9.6.1 và §6.3.5 ghi cứu sau Boss; chủ dự án từng nói cứu trên đường khám phá Coral | Tortuga là tù nhân, Blubberbeard là kẻ bắt; thời điểm giải cứu/mở shop cần xác nhận, không tự chốt cờ nhiệm vụ |
 | Seraphina | Tiểu sử mới là mẹ nghèo, giả nô lệ lên tàu; §7.3.3 còn gọi nữ thuyền trưởng và trang phục thuyền trưởng | Giữ tiểu sử mới; visual còn cần đồng bộ, chưa giải thích tước hiệu Queen |
+| Thời điểm Seraphina tới đảo | GDD ghi bà tới khi thảm họa bùng phát; nhật ký trong game ghi năm 45 | Đã chốt năm 45 (chủ dự án duyệt 26/12/2026) |
 | Borealis | Tiểu sử mới là kẻ buôn nô lệ, hình thái chim băng do tha hóa | Không sử dụng nguồn gốc chim cổ đại trong bản cũ |
 | Cinderclaw | Thủ hộ cổ xưa, không phải hải tặc | Không viết cả bốn Boss là thuyền trưởng |
 | Final Boss | §6.1.2 ghi Final Boss, §2.2.3 mô tả hiện hình và hóa giải | Có Kraken cuối game; hình thức trận đánh và thứ tự combat TBD |
@@ -478,7 +491,7 @@ Sơ đồ biểu diễn điều kiện hội tụ: phải có cả ba key còn l
 - Quy luật sương phân loại NPC, Enemy, Charm, Boss như thế nào? Pico đã được xác nhận có thể vượt qua chấp niệm trước hồi kết; chưa suy rộng cho mọi linh hồn. Vì sao Foxy không bị tha hóa?
 - Nguyên nhân bão và cột nước xoáy đầu game là gì? Ai để lại hải đồ trong chiếc rương vô chủ, và ai truyền dao găm cho Foxy? Kịch bản cutscene: [`FOXY_PIRATE_OPENING_CUTSCENE_2026-12-18.md`](FOXY_PIRATE_OPENING_CUTSCENE_2026-12-18.md).
 - Pico thú nhận sau ba Ancient Key đã được chốt. Danh sách chi tiết ông thực sự biết, nội dung lời thú nhận và phản ứng cụ thể tại Thạch bàn còn cần kịch bản; không dời lời thú nhận tới bốn chìa theo mô tả §9.4.3 cũ.
-- Thời điểm Tortuga được cứu, điều kiện mở nhà giam, thời điểm về Hub và mở Forge? Madame Croak được đưa về bằng nhiệm vụ nào?
+- Thời điểm Tortuga được cứu, điều kiện mở nhà giam, thời điểm về Hub và mở Forge? Croak về Hub sau khi hạ Seraphina đã chốt; cách đưa bà về cụ thể còn cần kịch bản.
 - Danh hiệu Queen, trang phục của Seraphina, số phận con và nguồn gốc tàu chở bà? Không mặc định liên quan Borealis khi chưa có chứng cứ.
 - Nhật ký, lời thoại, manh mối và kết cục riêng của Cinderclaw/Borealis? Vị trí và phương thức thu từng ký ức?
 - Vì sao Castaway Cove là vùng an toàn? Lịch sử nghĩa địa, trụ fast travel và các công trình khác? Vị trí chính thức Misty Swamp?
@@ -510,6 +523,7 @@ Giữ tên Kraken; không gọi Kraken là nguồn tạo lời nguyền trong l�
 | Misty Swamp | Đầm lầy Sương Mù |
 | Smithy Mountain | Núi Lò Rèn |
 | Frostwind Graveyard | Nghĩa địa Gió Lạnh |
+| The Homeward Star | Đèn Sao Dẫn Lối |
 | The Mist Curse | Lời nguyền Sương Mù |
 | Eye of the Ocean | Mắt Đại Dương |
 | Ancient Stone Tablet | Thạch bàn cổ đại |

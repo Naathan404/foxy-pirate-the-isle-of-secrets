@@ -95,6 +95,16 @@ func _count_received(player: Player) -> int:
 	return player.get_node("Inventory").count_item(StringName(pearl_item.item_id)) as int
 
 
+## The small pickup note over Foxy's head.
+func _announce_pickup(inventory: Inventory) -> void:
+	inventory.notify_item_picked_up(pearl_item, 1)
+
+
+## Hook for altars whose piece looks different from its icon in the bag.
+func _dress_presentation(_presentation: Node) -> void:
+	pass
+
+
 func _set_active(active: bool) -> void:
 	visible = active
 	# A disabled body leaves the physics space, so a sunken altar blocks nothing.
@@ -197,7 +207,7 @@ func _try_take(player: Player) -> bool:
 		return false
 	get_node("/root/GameManager").set_story_flag(pearl_flag)
 	_finish_reveal_camera()
-	inventory.notify_item_picked_up(pearl_item, 1)
+	_announce_pickup(inventory)
 	_pearl.hide()
 	_light.light_energy = _light_energy * spent_light_ratio
 	_present_pearl.call_deferred(player.get_instance_id(), _pearl.global_position)
@@ -212,3 +222,4 @@ func _present_pearl(player_id: int, start_world: Vector3) -> void:
 	presentation.absorb_seconds = take_seconds
 	add_child(presentation)
 	presentation.begin(player, start_world, pearl_item, _count_received(player))
+	_dress_presentation(presentation)

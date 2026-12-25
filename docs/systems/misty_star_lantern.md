@@ -4,6 +4,7 @@ Misty có một mục tiêu xuyên suốt tương tự Ngọc Triều của [Cor
 chiếc đèn ông sao lớn của lễ hội (The Homeward Star) từng soi đường cho người về nhà nay đã vỡ. Bốn
 trong năm cánh kính nằm ở bốn khu ngoại ô; cánh đỏ vẫn còn trên đèn. Tìm đủ, lắp lại đèn ở `room_35` thì
 sương chặn cổng thành phố tan.
+Lai lịch của đèn: [cốt truyện Misty Swamp](../lore/FOXY_PIRATE_MISTY_SWAMP_STORY_2026-12-26.md).
 Code nằm trong `world/gimmick/star_lantern/`.
 
 ## Luật chơi
@@ -34,7 +35,7 @@ nằm trên vòng nam `33 → 34 → 11 → 24 → 43 → 38 → 12 → 16`; `15
 | `StarLantern` | Kế thừa `ExitSeal`; `open_flag = misty_star_lantern_lit`. Cờ lắp mảnh được ghi trước hoạt cảnh, thoát giữa chừng không mất mảnh. |
 | `StarLanternView` | Khung đèn, bốn cánh theo mảnh và cánh đỏ luôn sáng (`kept_point`), dùng chung cho đèn lớn (`35`) và đèn nhỏ (`00`). |
 | `StarLanternChart` | Đèn nhỏ có bản đồ khắc ở `00`. |
-| `StarShardAltar` | Kế thừa `TrialAltar`; đặt `shard` và `trial_flag`. |
+| `StarShardAltar` | Kế thừa `TrialAltar`; đặt `shard` và `trial_flag`. Mảnh trên bệ và lúc nhận có màu của cánh đèn (`SHARD_TEXTURES`); trong túi các mảnh gộp một ô nên dùng chung icon hổ phách. |
 | `MistBank` (`world/effects/`) | Đám sương chặn đường, dùng chung với cổng trụ ở hub (`pillar_gate.tscn`). |
 
 - Save cũ: đã từng vào `room_36` thì cửa mở sẵn; thử thách làm xong từ trước thì bệ đứng sẵn.

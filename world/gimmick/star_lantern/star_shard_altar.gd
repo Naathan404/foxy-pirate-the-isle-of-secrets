@@ -3,10 +3,19 @@ extends TrialAltar
 ## Holds one shard of the Homeward Star. It stays underground until the room's challenge sets
 ## `trial_flag`, then rises; a room finished before the altar existed shows it at once.
 
+## The glass of each point, in `MistyStar.Shard` order. In the bag they share one icon.
+const SHARD_TEXTURES: Array[Texture2D] = [
+	preload("res://assets/sprites/items/star_lantern_shard_blue.png"),
+	preload("res://assets/sprites/items/star_lantern_shard.png"),
+	preload("res://assets/sprites/items/star_lantern_shard_purple.png"),
+	preload("res://assets/sprites/items/star_lantern_shard_teal.png"),
+]
+
 @export var shard: MistyStar.Shard = MistyStar.Shard.TIDEGRAVE
 ## Story flag the room sets when its challenge is done.
 @export var trial_flag: StringName = &""
 
+@onready var _glass: Sprite3D = $Visual/Pearl
 @onready var _glints: CPUParticles3D = $Visual/Pearl/Glints
 
 
@@ -16,6 +25,7 @@ func _ready() -> void:
 		push_error("StarShardAltar: assign the trial flag of the room.")
 		return
 	_light.light_color = MistyStar.COLORS[shard]
+	_glass.texture = SHARD_TEXTURES[shard]
 	_glints.color = MistyStar.COLORS[shard]
 	super()
 
@@ -42,5 +52,14 @@ func _store_pearl(inventory: Inventory) -> bool:
 
 
 ## Shards already set into the lantern are no longer in the bag but still count.
+## The note would show the shared bag icon in the wrong colour; the receipt already says it all.
+func _announce_pickup(_inventory: Inventory) -> void:
+	pass
+
+
+func _dress_presentation(presentation: Node) -> void:
+	presentation.set_look(SHARD_TEXTURES[shard], MistyStar.COLORS[shard])
+
+
 func _count_received(_player: Player) -> int:
 	return MistyStar.count_found(get_node("/root/GameManager"))

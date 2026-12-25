@@ -775,7 +775,7 @@ def place_scenery(room):
 			return False
 		if z > backdrop_cfg.get("skip_south_z", 20.0) or near_exit(layout, x, z, 7.0):
 			return False
-		if hides_an_exit(layout, x, z):
+		if hides_an_exit(layout, x, z) or near_keep_clear(layout, x, z, 0.0):
 			return False
 		return True
 

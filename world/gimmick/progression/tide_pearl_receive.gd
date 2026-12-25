@@ -85,6 +85,12 @@ func begin(player: Player, start_world: Vector3, item: BaseItem, count: int) -> 
 	_update_presentation()
 
 
+## Replaces the bag icon and the colour of the effects; call after `begin`.
+func set_look(icon: Texture2D, accent: Color) -> void:
+	_icon.texture = icon
+	_effects.accent = accent
+
+
 func _process(delta: float) -> void:
 	if not _started or _restored:
 		return

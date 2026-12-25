@@ -7,6 +7,7 @@ Bảng lối nối bên dưới là bản đang chạy trong game.
 
 Scene khung dùng ID từ `room_00.tscn` đến `room_44.tscn`. NPC, đội hình quái,
 cơ chế Raid, rương và cách mở lối Secret chưa được dựng trong các phòng này.
+Cốt truyện của vùng và từng khu: [cốt truyện Misty Swamp](../lore/FOXY_PIRATE_MISTY_SWAMP_STORY_2026-12-26.md).
 Cơ chế vùng xem [thiết kế màn chơi](level_design.md#33-misty-swamp-mộc).
 Ground và cảnh quan xem [art direction Misty Swamp](../art/misty_swamp_art_direction.md).
 
@@ -401,16 +402,16 @@ và một cơ chế riêng để người chơi nhận ra ngay đây không còn
 
 | Thứ tự | Khu | Phòng | Lý do theo cốt truyện | Màu chủ đạo | Cơ chế riêng |
 | --- | --- | --- | --- | --- | --- |
-| vòng nam | Nghĩa địa thủy thủ | 11, 24, 41 | Xác tàu dạt vào bờ nam, sau làng nhà sàn | Đen trắng, lân tinh xanh lục | Thủy triều che và lộ lối đi |
+| vòng nam | Nghĩa địa thủy thủ | 11, 24, 41 | Bờ nam, nơi chôn người chết khi chờ tàu sơ tán năm 46 | Đen trắng, lân tinh xanh lục | Thủy triều che và lộ lối đi |
 | nhánh bắc | Ruộng bỏ hoang | 19, 31, 15 | Ruộng ngoại ô; người dân bỏ đi giữa mùa gặt | Vàng rơm xỉn, nâu đất, trời soi trên ruộng ngập | Mở, đóng cống để tháo nước giữa các ruộng |
 | 2 | Công viên hoang tàn | 01, 33, 16 | Ngoại ô thị trấn | Xanh non, hồng hoa giấy, sỏi trắng | Hàng rào cây chém được |
 | vòng nam | Làng nhà sàn | 34, 25, 12 | Khu nhà ở quanh thị trấn | Gỗ xám bạc, vải chàm, tường vôi trắng | Đi trên sàn, mái nhà và cầu ván giữa các nhà |
 | 3 | Phố lễ hội | 35, 36, 22 | Trung tâm thị trấn, nơi diễn ra lễ hội (cutscene F02) | Đèn lồng cam vàng, hoàng hôn | Thắp đèn lồng để mở lối |
 | 4 | Xóm phai màu | 20, 37, 07 | Rìa trong thị trấn, gần nguồn sương nhất nên bị sương ập tới đầu tiên | Xám hoàn toàn; chỉ Foxy, quái, đồ nhặt và lửa có màu | Chạm đồ vật để thấy bóng ký ức chỉ đường |
 | 5 | Rừng cây khổng lồ | 17, 02, 39 | Rừng già sau xóm; 02 là trại trong hốc cây | Thân đỏ nâu, lá khô, nắng xiên | Đi trên thân cây đổ và cầu treo |
-| 6 | Hồ máu | 44, 14, 18 | Chiến trường cũ sâu trong rừng | Đỏ thẫm, bazan đen, trắng xương | Nước đỏ làm mất máu; vỡ "tim hồ" để rút nước |
+| 6 | Hồ máu | 44, 14, 18 | Nơi các nhóm giết nhau năm 46 để giành đường vào sâu trong đảo | Đỏ thẫm, bazan đen, trắng xương | Nước đỏ làm mất máu; vỡ "tim hồ" để rút nước |
 | 1 | Rừng nấm | 42, 06, 27 | Nơi bà Croak sống (06), ở bìa đầm, tách khỏi thị trấn | Đêm, nấm sáng tím hồng lam | Nấm nhún bật nảy |
-| 7 | Thánh địa ngập | 40, 10, 03 | Nơi người dân cầu nguyện (cutscene F03), cửa vào boss | Cẩm thạch trắng, nước ngọc, vàng kim | Xoay gương dẫn tia sáng, hạ mực nước |
+| 7 | Thánh địa ngập | 40, 10, 03 | Đền nhỏ của dân Misty, không phải nơi ban điều ước; cửa vào boss | Cẩm thạch trắng, nước ngọc, vàng kim | Xoay gương dẫn tia sáng, hạ mực nước |
 | 8 | Boss | 05 | Nơi sương bắt nguồn | Chưa chốt | Chưa chốt |
 
 Đường chính: 29 → 00 → **Rừng nấm** (06, 27, 42) → 32 → **Công viên** (01, 33, 16) → **Phố lễ
