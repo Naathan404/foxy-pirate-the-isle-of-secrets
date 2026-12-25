@@ -13,7 +13,19 @@ extends Node
 const MAP_DIR := "res://world/biomes/misty_swamp/map/"
 const START_ROOM := "room_29"
 const ROOM_COUNT := 45
-const SKIP_FLAGS: Array[StringName] = [&"pico_misty_plants_taught"]
+const SKIP_FLAGS: Array[StringName] = [
+	&"pico_misty_plants_taught",
+	&"pico_misty_m02_heard",
+	&"pico_misty_m03_heard",
+	&"pico_misty_m04_heard",
+	&"pico_misty_m05_heard",
+	&"pico_misty_m06_heard",
+	&"pico_misty_m07_heard",
+	&"pico_misty_m08_heard",
+	&"pico_misty_m09_heard",
+	&"pico_misty_m10_heard",
+	&"seraphina_intro_seen",
+]
 const KILL_DAMAGE := 1000000.0
 const SETTLE_SECONDS := 1.2
 const TRANSITION_TIMEOUT_SECONDS := 30.0
@@ -135,8 +147,10 @@ func _run() -> void:
 		var started := Time.get_ticks_msec()
 		await _play_lap(lap)
 		print(
-			"BOT LAP %d done in %.0f s, %d room visits, %d problems so far"
-			% [lap, (Time.get_ticks_msec() - started) / 1000.0, _visits, _problems.size()]
+			(
+				"BOT LAP %d done in %.0f s, %d room visits, %d problems so far"
+				% [lap, (Time.get_ticks_msec() - started) / 1000.0, _visits, _problems.size()]
+			)
 		)
 	_finish()
 
@@ -326,17 +340,23 @@ func _take_star_shards(scene: Node) -> void:
 			continue
 		lantern.interaction.interaction_requested.emit(_foxy())
 		await get_tree().create_timer(STAR_SCENE_SECONDS).timeout
-		if MistyStar.count_found(_manager) == MistyStar.FOUND_FLAGS.size() and not lantern.is_open():
+		if (
+			MistyStar.count_found(_manager) == MistyStar.FOUND_FLAGS.size()
+			and not lantern.is_open()
+		):
 			record("star", "the lantern holds every shard but the road is still shut")
 
 
 func _why_held(foxy: Player) -> String:
-	return "paused %s, blocked %s, casting %s, at %s" % [
-		get_tree().paused,
-		foxy.is_gameplay_input_blocked(),
-		foxy.is_charm_casting(),
-		foxy.global_position,
-	]
+	return (
+		"paused %s, blocked %s, casting %s, at %s"
+		% [
+			get_tree().paused,
+			foxy.is_gameplay_input_blocked(),
+			foxy.is_charm_casting(),
+			foxy.global_position,
+		]
+	)
 
 
 ## Reward screens (a new Charm, a blueprint) hold the game until Space is pressed.
@@ -374,7 +394,12 @@ func _probe_movement() -> void:
 			"stuck",
 			(
 				"Foxy moved only %.2f m from the doorway (dead %s, paused %s, room change %s)"
-				% [moved.length(), foxy.dead, get_tree().paused, _manager.get("_transition_pending")]
+				% [
+					moved.length(),
+					foxy.dead,
+					get_tree().paused,
+					_manager.get("_transition_pending")
+				]
 			)
 		)
 
@@ -629,11 +654,19 @@ func _finish() -> void:
 	file.store_string(JSON.stringify(report, "\t"))
 	file.close()
 	print(
-		"BOT DONE laps=%d visits=%d rooms=%d/%d doorways=%d/%d problems=%d errors=%d"
-		% [
-			_lap, _visits, _rooms_seen.size(), _graph.size(), _edge_seen.size(), edges,
-			_problems.size(), _logger.errors.size()
-		]
+		(
+			"BOT DONE laps=%d visits=%d rooms=%d/%d doorways=%d/%d problems=%d errors=%d"
+			% [
+				_lap,
+				_visits,
+				_rooms_seen.size(),
+				_graph.size(),
+				_edge_seen.size(),
+				edges,
+				_problems.size(),
+				_logger.errors.size()
+			]
+		)
 	)
 	get_tree().quit()
 
@@ -658,12 +691,15 @@ func _read_graph() -> Dictionary:
 					continue
 				var target := String(state.get_node_property_value(0, property))
 				if target.begins_with(MAP_DIR):
-					edges.append(
-						{
-							"from": room,
-							"to": target.get_file().get_basename(),
-							"direction": direction,
-						}
+					(
+						edges
+						. append(
+							{
+								"from": room,
+								"to": target.get_file().get_basename(),
+								"direction": direction,
+							}
+						)
 					)
 		graph[room] = edges
 	return graph
@@ -770,14 +806,17 @@ class BotLogger:
 	) -> void:
 		var text := rationale if not rationale.is_empty() else code
 		_mutex.lock()
-		errors.append(
-			{
-				"lap": bot.get("_lap"),
-				"room": bot.get("_room"),
-				"type": error_type,
-				"text": text,
-				"where": "%s:%d %s" % [file, line, function],
-			}
+		(
+			errors
+			. append(
+				{
+					"lap": bot.get("_lap"),
+					"room": bot.get("_room"),
+					"type": error_type,
+					"text": text,
+					"where": "%s:%d %s" % [file, line, function],
+				}
+			)
 		)
 		_mutex.unlock()
 

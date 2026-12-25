@@ -32,6 +32,7 @@ const WAYSTONE_ARRIVE := preload("res://assets/audio/ui/charm_reveal.wav")
 ## Loaded at runtime: its quest resources name classes that in turn name this autoload.
 const STORY_QUEST_TRACKER_PATH := "res://gameplay/quests/story/story_quest_tracker.gd"
 const PICO_CORAL_ENCOUNTER_PATH := "res://gameplay/npcs/pico/pico_coral_encounter.tscn"
+const PICO_MISTY_ENCOUNTER_PATH := "res://gameplay/npcs/pico/pico_misty_encounter.tscn"
 const ROOM_TRAVEL_HOLD_GROUP := &"room_travel_hold"
 const SAVE_DIRECTORY := "user://saves"
 const SAVE_SLOT_COUNT := 3
@@ -75,6 +76,7 @@ var unsaved_progress: Node
 var gold_wallet: GoldWallet = GoldWallet.new()
 var death_recovery: Node
 var pico_coral_encounter: Node
+var pico_misty_encounter: Node
 var quest_board := QuestBoardProgress.new()
 ## Main objectives, side quests and rumors; see `story_quest_tracker.gd`.
 var story_quests: Node
@@ -133,6 +135,8 @@ func _ready() -> void:
 	death_recovery.setup(self)
 	pico_coral_encounter = (load(PICO_CORAL_ENCOUNTER_PATH) as PackedScene).instantiate()
 	add_child(pico_coral_encounter)
+	pico_misty_encounter = (load(PICO_MISTY_ENCOUNTER_PATH) as PackedScene).instantiate()
+	add_child(pico_misty_encounter)
 	unsaved_progress = UNSAVED_PROGRESS.new()
 	unsaved_progress.name = "UnsavedProgress"
 	add_child(unsaved_progress)

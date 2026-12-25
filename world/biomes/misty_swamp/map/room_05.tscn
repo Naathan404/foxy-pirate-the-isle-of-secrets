@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" uid="uid://b4tees44dhem0" path="res://gameplay/bosses/seraphina/seraphina.tscn" id="seraphina_boss"]
 
 [ext_resource type="Script" uid="uid://c24ca2fp2013e" path="res://gameplay/bosses/seraphina/seraphina_effect_prewarm.gd" id="seraphina_prewarm"]
+[ext_resource type="Script" path="res://gameplay/bosses/seraphina/seraphina_intro_talk.gd" id="seraphina_intro"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree.tscn" id="tree_01"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_02.tscn" id="tree_02"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_03.tscn" id="tree_03"]
@@ -184,6 +185,12 @@ activation_area = NodePath("../BossEntryArea")
 
 [node name="BossCutsceneStage" type="Node" parent="." index="13" unique_id=427411709]
 script = ExtResource("cutscene_stage")
+
+[node name="SeraphinaIntroTalk" type="Node" parent="." node_paths=PackedStringArray("boss", "encounter", "stage")]
+script = ExtResource("seraphina_intro")
+boss = NodePath("../Seraphina")
+encounter = NodePath("../BossEncounter")
+stage = NodePath("../BossCutsceneStage")
 
 [node name="SeraphinaEffectPrewarm" type="Node3D" parent="." index="14" unique_id=1540444524]
 script = ExtResource("seraphina_prewarm")

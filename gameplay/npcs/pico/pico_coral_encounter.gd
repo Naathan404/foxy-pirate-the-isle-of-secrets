@@ -40,7 +40,6 @@ const FLIGHT_SECONDS := 2.0
 const PILLAR_PERCH_OFFSET := Vector3(2.2, 0.0, 3.4)
 ## Where Pico sits by the campfire for the talk after the rest, instead of beside Foxy.
 const CAMPFIRE_SEAT_OFFSET := Vector3(3.0, 0.0, 1.6)
-const PILLAR_PERCH_CLEARANCE_METERS := 1.5
 ## The screen goes dark and comes back between Pico's story and the pearl guide, like a rest.
 const BLACKOUT_FADE_SECONDS := 0.6
 const BLACKOUT_HOLD_SECONDS := 0.4
@@ -204,6 +203,13 @@ func is_talk_queued(flag: StringName) -> bool:
 	return _pending.any(func(cue: Dictionary) -> bool: return cue.flag == flag)
 
 
+## Whether a talk of this encounter is playing, waiting its turn or keeping Pico in the room.
+func is_busy() -> bool:
+	return (
+		not _pending.is_empty() or is_instance_valid(_active) or is_instance_valid(_waiting_scene)
+	)
+
+
 func queue_silas_trade() -> void:
 	_queue(get_tree().current_scene, &"pico_p05b_heard", p05b_silas_trade)
 
@@ -263,6 +269,8 @@ func _queue_journal_talk(room: Node) -> void:
 		return
 	if is_instance_valid(_active) or is_instance_valid(_waiting_scene):
 		return
+	if _session.pico_misty_encounter.is_busy():
+		return
 	if _session.death_recovery.lesson_pending:
 		return
 	if room.scene_file_path == GATE_ROOM and _pillar_story_due():
@@ -319,11 +327,8 @@ func _spawn_resident_pico(room: Node, gate: Node3D) -> void:
 	scene.tree_exiting.connect(_release_player, CONNECT_ONE_SHOT)
 	var pico := (load(PICO_PATH) as PackedScene).instantiate() as Node3D
 	scene.add_child(pico)
-	pico.global_position = pico.find_clear_ground(
-		gate.global_position + PILLAR_PERCH_OFFSET,
-		0.0,
-		PILLAR_PERCH_CLEARANCE_METERS,
-		_keep_clear_points(room)
+	pico.global_position = pico.find_perch(
+		gate.global_position + PILLAR_PERCH_OFFSET, gate.global_position, _keep_clear_points(room)
 	)
 	_waiting_scene = scene
 	_waiting_pico = pico
@@ -590,8 +595,8 @@ func _play(
 	# Like the opening: Pico lands beside Foxy first, then speaks.
 	var fire_points := _keep_clear_points(room)
 	if flag == PILLAR_REST_HEARD and not fire_points.is_empty():
-		var seat: Vector3 = pico.find_clear_ground(
-			fire_points[0] + CAMPFIRE_SEAT_OFFSET, 0.0, 1.0, fire_points
+		var seat: Vector3 = pico.find_perch(
+			fire_points[0] + CAMPFIRE_SEAT_OFFSET, player.global_position, fire_points
 		)
 		pico.fly_to(seat, FLIGHT_SECONDS)
 	elif was_waiting:
@@ -855,13 +860,13 @@ func _release_rest_wait() -> void:
 	_waiting_ui = null
 
 
-## Pico leaves the opposite way she came in, off screen, then fades out.
+## Pico leaves the opposite way he came in and is freed once he is out of view.
 func _send_off(pico: Node3D, scene: Node) -> void:
 	var player := _session.player as Player
 	var origin := pico.global_position
 	if is_instance_valid(player):
 		origin = player.global_position
-	await pico.depart_from(origin, FLIGHT_SECONDS)
+	await pico.depart_from(origin)
 	if is_instance_valid(scene):
 		scene.queue_free()
 

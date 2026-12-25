@@ -443,3 +443,43 @@ story flag `pico_misty_plants_taught`, trả điều khiển và Pico bay đi. L
 `PICO_MISTY_PLANTS_*` / `FOXY_MISTY_PLANTS_*` trong `dialog/localization/dialogue_{en,vi}.tres`.
 Số liệu (3 nhát, 5 giây, tốc độ 1,3 lần) lấy từ `gale_bulb.gd`; đổi ở đó thì sửa lời thoại.
 
+## Misty Swamp — chuyện kể M02–M10
+
+Lời thoại: [kịch bản V4.1](../../lore/FOXY_PIRATE_MISTY_SWAMP_DIALOGUE_2026-12-26.md). Code:
+`gameplay/npcs/pico/pico_misty_encounter.gd` (con của `GameManager`); khóa thoại từng cảnh khai trong
+`pico_misty_encounter.tscn`.
+
+| Cảnh | Phòng | Phát khi | Cờ đã nghe |
+| --- | --- | --- | --- |
+| M02 | 00 | Đọc xong bia Đèn Sao | `pico_misty_m02_heard` |
+| M03 | 06 | Gặp Bà Croak lần đầu, sau khi đóng cửa hàng | `pico_misty_m03_heard` |
+| M04 | 01 | Nghỉ ở lửa trại (tùy chọn) | `pico_misty_m04_heard` |
+| M05 | 24 | Nhận mảnh Đèn Sao | `pico_misty_m05_heard` |
+| M06 | 35 | Đèn Sao sáng, sau hai câu của Foxy | `pico_misty_m06_heard` |
+| M07 | 37 | Nghỉ ở lửa trại (tùy chọn) | `pico_misty_m07_heard` |
+| M08 | 02 | Nghỉ ở lửa trại (tùy chọn); chưa nghe M04 thì dùng `M08_NEW` | `pico_misty_m08_heard` |
+| M09 | 03 | Lần đầu vào phòng, Seraphina còn sống | `pico_misty_m09_heard` |
+| M10 | 03 | Đã hạ Seraphina và có Chìa Flora; đủ hai chìa thì nối lời mời ra khơi | `pico_misty_m10_heard` |
+| Quên chìa | 03 | Rời phòng boss khi chưa nhặt Chìa Flora; nói lại mỗi lần | không có |
+
+- Sau M09 Pico ở lại `PicoTalkSpot` của phòng 03 cho tới khi M10 xong.
+- Lời mời ra khơi chỉ có một lần trong cả hành trình: cờ `pico_sail_invited`. Vùng khác muốn mời phải
+  kiểm tra và đặt chính cờ này.
+- Cảnh chỉ bắt đầu khi Foxy rảnh tay 0,4 giây liền: không thoại khác, cửa hàng, thẻ nhật ký hay bài
+  học khi gục ngã. Từ lúc Pico bay vào, Foxy đứng yên và cửa phòng giữ tới câu cuối.
+- Rời phòng, tải lại hoặc gục giữa chừng thì cảnh **không** được tính là đã nghe. M02, M03, M05, M06 phát
+  lại khi trở lại phòng, M04, M07, M08 khi nghỉ lại.
+- `PicoTalkSpot` (phòng 01, 02, 24) là chỗ Pico đứng; `subject` là thứ hai người nói tới.
+- Khung thoại đọc người nói từ đầu khóa: `FOXY_`, `CROAK_`, còn lại là Pico.
+
+### Pico bay vào, đậu và bay ra
+
+- `find_perch` (`pico_perch_finder.gd`) chọn chỗ đậu ít chồng hình nhất với mọi sprite trên màn hình,
+  tránh khung thoại, lửa trại, nước sâu và chỗ có va chạm.
+- `arrive_beside` luôn bắt đầu ngoài khung hình, cùng phía với chỗ đậu nên không lướt qua Foxy.
+- `depart_from` bay tới khi khuất hẳn khung hình mới xong, kể cả khi camera chạy theo Foxy.
+
+### Thoại trước trận Seraphina
+
+`SeraphinaIntroTalk` trong `room_05`: lần đầu, trận chờ tới hết sáu câu, trong lúc đó hai bên không bị
+đánh. Cờ `seraphina_intro_seen` đặt sau câu cuối; các lần sau `BossEncounter` vào trận như thường.

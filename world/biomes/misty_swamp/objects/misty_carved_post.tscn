@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://c0y1euj63gk4x" path="res://world/objects/destructible_prop.tscn" id="1_base"]
+[ext_resource type="Script" uid="uid://3yase4rnpon2" path="res://world/biomes/misty_swamp/objects/misty_swamp_tree.gd" id="2_unbreakable"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/misty_carved_post.png" id="3_art"]
+
+[sub_resource type="BoxShape3D" id="HitShape"]
+size = Vector3(0.5, 1.71, 0.6)
+
+[sub_resource type="BoxShape3D" id="MoveShape"]
+size = Vector3(0.5, 1, 0.4)
+
+[node name="MistyCarvedPost" node_paths=PackedStringArray("visual_root", "fragment_source") instance=ExtResource("1_base")]
+editor_description = "Old post with a few of Pico's tally marks (scene M04). Unbreakable: the talk is about it."
+script = ExtResource("2_unbreakable")
+max_hp = 100000.0
+sound_material = 2
+visual_root = NodePath("Visual/Sprite3D")
+swingable = true
+upright_depth = false
+wind_amplitude = 0.0
+wind_gust_strength = 0.0
+ground_shadow = true
+fragment_source = NodePath("Visual/Sprite3D")
+
+[node name="Sprite3D" type="Sprite3D" parent="Visual" index="0"]
+offset = Vector2(0, 174.0)
+pixel_size = 0.005278
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture = ExtResource("3_art")
+
+[node name="CollisionShape3D" parent="HurtBox" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("HitShape")
+
+[node name="CollisionShape3D" parent="MovementBody" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("MoveShape")
+disabled = false

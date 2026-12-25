@@ -86,7 +86,11 @@ func _begin() -> void:
 	_pico.set("start_airborne", true)
 	room.add_child(_pico)
 	_ui.speech_changed.connect(_pico.set_speaking)
-	_pico.arrive_beside(_perch_position(), FLIGHT_SECONDS)
+	var perch: Vector3 = _pico.find_perch(
+		_perch_position() + _pico.PERCH_OFFSET, player.global_position
+	)
+	_pico.enter_towards(perch, player.global_position)
+	_pico.fly_to(perch, FLIGHT_SECONDS)
 	await _pico.landed
 	_pico.face_toward(player.global_position)
 	_ui.say(PackedStringArray(INTRO_LINES))
@@ -97,7 +101,7 @@ func _begin() -> void:
 	_manager.set_story_flag(COMPLETED)
 	_restore_control()
 	_ui.hide()
-	await _pico.depart_from(player.global_position, FLIGHT_SECONDS)
+	await _pico.depart_from(player.global_position)
 	_pico.queue_free()
 	queue_free()
 

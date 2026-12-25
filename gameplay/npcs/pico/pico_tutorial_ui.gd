@@ -3,6 +3,8 @@ extends CanvasLayer
 
 signal dialogue_finished
 signal speech_changed(active: bool)
+## Someone who is neither Foxy nor Pico starts or stops talking, e.g. Madame Croak.
+signal guest_speech_changed(active: bool)
 
 const TEXT_FORMAT := preload("res://gameplay/ui/dialogue_text_format.gd")
 const TYPING_SOUND := preload("res://gameplay/ui/dialogue_typing_sound.gd")
@@ -47,6 +49,12 @@ const MATERIAL_KEYS := {
 	"Wood Log": "DIALOGUE_WOOD_LOG",
 }
 
+## A line's key starts with its speaker; anything else, ready-made text included, is Pico's.
+const FOXY_PREFIX := "FOXY_"
+const FOXY_NAME := "DIALOGUE_NAME_FOXY"
+const PICO_NAME := "DIALOGUE_NAME_PICO"
+const GUEST_NAMES := {"CROAK_": "DIALOGUE_NAME_CROAK"}
+
 ## Set before adding the UI. Only the New Game wake-up starts behind closed eyelids, which
 ## stay black until `open_eyes()`; later lessons start with the screen visible.
 var starts_with_closed_eyes := true
@@ -82,6 +90,7 @@ var _eyes: ColorRect
 var _veil: ColorRect
 var _root: Control
 var _speech_active := false
+var _guest_speech_active := false
 var _reminder_speech_seconds := 0.0
 var _typing_sound: TYPING_SOUND
 var _spoken_text := ""
@@ -402,7 +411,7 @@ func _show_line() -> void:
 	_audio.stop_dialogue_cue(self)
 	_typing_sound.restart()
 	var is_pico := _is_pico_line()
-	_speaker.text = "DIALOGUE_NAME_PICO" if is_pico else "DIALOGUE_NAME_FOXY"
+	_speaker.text = _speaker_name(_lines[_line_index])
 	var text := _format_input_hints(_lines[_line_index])
 	_body.text = FLOATING_WAVE % text if _floating else text
 	_spoken_text = _body.get_parsed_text()
@@ -419,6 +428,7 @@ func _format_input_hints(text: String) -> String:
 
 
 func _set_speech_active(active: bool) -> void:
+	_set_guest_speech_active(active and _is_guest_line())
 	active = active and _is_pico_line()
 	if active == _speech_active:
 		return
@@ -429,7 +439,29 @@ func _set_speech_active(active: bool) -> void:
 
 
 func _is_pico_line() -> bool:
-	return not talking or (not _floating and not _lines[_line_index].begins_with("FOXY_"))
+	if not talking:
+		return true
+	return not _floating and _speaker_name(_lines[_line_index]) == PICO_NAME
+
+
+func _is_guest_line() -> bool:
+	return talking and _speaker_name(_lines[_line_index]) in GUEST_NAMES.values()
+
+
+func _speaker_name(line: String) -> String:
+	if line.begins_with(FOXY_PREFIX):
+		return FOXY_NAME
+	for prefix: String in GUEST_NAMES:
+		if line.begins_with(prefix):
+			return GUEST_NAMES[prefix]
+	return PICO_NAME
+
+
+func _set_guest_speech_active(active: bool) -> void:
+	if active == _guest_speech_active:
+		return
+	_guest_speech_active = active
+	guest_speech_changed.emit(active)
 
 
 func _build_objective() -> void:
