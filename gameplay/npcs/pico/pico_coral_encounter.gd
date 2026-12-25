@@ -496,6 +496,8 @@ func _connect_charm_signal() -> void:
 
 
 func _on_charm_owned(charm_id: StringName) -> void:
+	if _session.are_charms_debug_granted():
+		return
 	var room := get_tree().current_scene
 	match charm_id:
 		&"abyssal_whirlpool":

@@ -2,7 +2,8 @@ class_name MushroomSporeCloud
 extends Node3D
 ## Gradually emitted spore cloud that marks its area on the ground and poisons players inside.
 
-const SPORE_TEXTURE := preload("res://assets/sprites/enemies/mushroom/spore_mote.png")
+const SPORE_TEXTURE := preload("res://assets/sprites/enemies/firefly/firefly_spark_mote.png")
+const ACID_POOL_SCRIPT := preload("res://gameplay/enemies/venom_vine/venom_acid_pool.gd")
 const GROUND_MIST_SHADER := preload("res://gameplay/enemies/mushroom/spore_ground_mist.gdshader")
 const POISON_CLOUD_GROUP := &"mushroom_spore_cloud"
 const DEFAULT_SPORE_COUNT := 240
@@ -13,12 +14,12 @@ const MIN_EMISSION_RATIO := 0.05
 const SOFT_MIST_TEXTURE_SIZE_PIXELS := 128
 const SOFT_MIST_TEXTURE_FALLOFF := 4.6
 const SOFT_MIST_TEXTURE_MAX_ALPHA := 0.24
-const SPORE_TEXTURE_SIZE_PIXELS := 128
 const POISON_AREA_HEIGHT := 1.8
 const DEFAULT_GROUND_MIST_OPACITY := 0.26
 const DEFAULT_GROUND_MIST_SCALE := 2.45
 const DEFAULT_VISUAL_SPREAD_SCALE := 1.15
 const FADE_OUT_SECONDS := 0.75
+const MIST_QUAD_SIZE_METERS := 1.6
 const MIST_ORBIT_VELOCITY_MIN := 0.16
 const MIST_ORBIT_VELOCITY_MAX := 0.42
 const MIST_GLOW_START_COLOR := Color(0.72, 0.42, 0.94, 0.48)
@@ -30,11 +31,15 @@ const SPORE_ORBIT_VELOCITY_MIN := 0.22
 const SPORE_ORBIT_VELOCITY_MAX := 0.58
 const SPORE_SCALE_MIN := 0.35
 const SPORE_SCALE_MAX := 1.05
-const SPORE_GLOW_START_COLOR := Color(0.76, 0.46, 1.0, 0.98)
-const SPORE_GLOW_END_COLOR := Color(0.42, 0.22, 0.72, 0.0)
+const SPORE_GLOW_START_COLOR := Color(0.95, 0.72, 1.0, 0.98)
+const SPORE_GLOW_END_COLOR := Color(0.62, 0.22, 0.96, 0.0)
+const SPORE_GLOW_INTENSITY := 1.45
+const SPORE_INTENSITY_PARAMETER := &"intensity"
+const SPORE_QUAD_SIZE_METERS := 0.34
+## How often the cloud looks for players; each player is still hit once per tick interval.
+const POISON_CHECK_INTERVAL_SECONDS := 0.1
 
 static var _soft_mist_texture: ImageTexture
-static var _purple_spore_texture: ImageTexture
 
 var _source_ref: WeakRef
 var _radius: float = 2.6
@@ -44,9 +49,10 @@ var _elapsed: float = 0.0
 var _fading: bool = false
 var _fade_remaining: float = 0.0
 var _damage_enabled: bool = false
-var _tick_interval: float = 0.85
+var _tick_interval: float = 2.35
 var _tick_damage: float = 1.0
-var _tick_remaining: float = 0.0
+var _check_remaining: float = 0.0
+var _next_hit_time_by_actor: Dictionary[int, float] = {}
 var _spore_count: int = DEFAULT_SPORE_COUNT
 var _mist_count: int = DEFAULT_MIST_COUNT
 var _spore_lifetime: float = DEFAULT_SPORE_LIFETIME
@@ -80,18 +86,14 @@ static func _create_soft_mist_texture() -> ImageTexture:
 	return _soft_mist_texture
 
 
-static func _create_purple_spore_texture() -> ImageTexture:
-	if is_instance_valid(_purple_spore_texture):
-		return _purple_spore_texture
-	var image := SPORE_TEXTURE.get_image()
-	image.resize(SPORE_TEXTURE_SIZE_PIXELS, SPORE_TEXTURE_SIZE_PIXELS, Image.INTERPOLATE_LANCZOS)
-	for y in range(SPORE_TEXTURE_SIZE_PIXELS):
-		for x in range(SPORE_TEXTURE_SIZE_PIXELS):
-			var source_color := image.get_pixel(x, y)
-			var brightness := maxf(maxf(source_color.r, source_color.g), source_color.b)
-			image.set_pixel(x, y, Color(1.0, 1.0, 1.0, source_color.a * brightness))
-	_purple_spore_texture = ImageTexture.create_from_image(image)
-	return _purple_spore_texture
+## Glowing violet mote shared with the elite Venom Vine, so every swamp poison reads alike.
+static func create_spore_quad(size_meters: float) -> QuadMesh:
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE * size_meters
+	quad.material = ACID_POOL_SCRIPT.create_purple_particle_material(
+		SPORE_TEXTURE, SPORE_GLOW_INTENSITY
+	)
+	return quad
 
 
 func _ready() -> void:
@@ -127,9 +129,9 @@ func _physics_process(delta: float) -> void:
 		finish()
 		return
 	if _damage_enabled:
-		_tick_remaining -= step
-		if _tick_remaining <= 0.0:
-			_tick_remaining = _tick_interval
+		_check_remaining -= step
+		if _check_remaining <= 0.0:
+			_check_remaining = POISON_CHECK_INTERVAL_SECONDS
 			_apply_poison_tick()
 
 
@@ -174,7 +176,7 @@ func configure_visuals(
 func activate_poison() -> void:
 	if not _fading:
 		_damage_enabled = true
-		_tick_remaining = 0.0
+		_check_remaining = 0.0
 
 
 func is_fading() -> bool:
@@ -226,21 +228,25 @@ func _update_fade_out(step: float) -> void:
 	var ratio := clampf(_fade_remaining / FADE_OUT_SECONDS, 0.0, 1.0)
 	if is_instance_valid(_ground_mist_material):
 		_ground_mist_material.set_shader_parameter("opacity", _ground_mist_opacity * ratio)
-	_set_particles_fade_alpha(_particles, ratio)
-	_set_particles_fade_alpha(_spores, ratio)
+	_set_mist_fade_alpha(ratio)
+	_set_spore_fade_ratio(ratio)
 	if _fade_remaining <= 0.0:
 		queue_free()
 
 
-func _set_particles_fade_alpha(particles: GPUParticles3D, alpha_value: float) -> void:
-	if not is_instance_valid(particles):
+func _set_mist_fade_alpha(alpha_value: float) -> void:
+	if not is_instance_valid(_particles):
 		return
-	var quad := particles.draw_pass_1 as QuadMesh
-	if quad == null:
+	var material := (_particles.draw_pass_1 as QuadMesh).material as StandardMaterial3D
+	material.albedo_color.a = alpha_value
+
+
+func _set_spore_fade_ratio(ratio: float) -> void:
+	if not is_instance_valid(_spores):
 		return
-	var mat := quad.material as StandardMaterial3D
-	if mat != null:
-		mat.albedo_color.a = alpha_value
+	# The motes are additive, so dimming them to zero fades them out.
+	var material := (_spores.draw_pass_1 as QuadMesh).material as ShaderMaterial
+	material.set_shader_parameter(SPORE_INTENSITY_PARAMETER, SPORE_GLOW_INTENSITY * ratio)
 
 
 func _apply_poison_tick() -> void:
@@ -257,15 +263,14 @@ func _apply_poison_tick() -> void:
 	var hits := get_world_3d().direct_space_state.intersect_shape(query, 16)
 	if hits.is_empty():
 		return
-	var hit_actors: Dictionary = {}
 	for hit in hits:
 		var hurtbox := hit.get("collider") as HurtBox
 		if hurtbox == null or not is_instance_valid(hurtbox.actor):
 			continue
 		var actor_id := hurtbox.actor.get_instance_id()
-		if hit_actors.has(actor_id):
+		if _elapsed < float(_next_hit_time_by_actor.get(actor_id, 0.0)):
 			continue
-		hit_actors[actor_id] = true
+		_next_hit_time_by_actor[actor_id] = _elapsed + _tick_interval
 		var damage := DamageContext.new()
 		var live_source: Object = _source_ref.get_ref() if _source_ref != null else null
 		damage.source = (live_source as Node3D) if is_instance_valid(live_source) else self
@@ -278,12 +283,8 @@ func _apply_poison_tick() -> void:
 
 
 func _build_smoke_particles() -> void:
-	_particles = _create_particles(
-		"PoisonMist", _create_soft_mist_texture(), _mist_count, _mist_lifetime
-	)
+	_particles = _create_particles("PoisonMist", _create_mist_quad(), _mist_count, _mist_lifetime)
 	_particles.amount_ratio = MIN_EMISSION_RATIO
-	var mist_mesh := _particles.draw_pass_1 as QuadMesh
-	mist_mesh.size = Vector2(1.6, 1.6)
 	var mist_process := _particles.process_material as ParticleProcessMaterial
 	mist_process.initial_velocity_min = 0.1
 	mist_process.initial_velocity_max = 0.32
@@ -297,13 +298,9 @@ func _build_smoke_particles() -> void:
 	_particles.emitting = true
 
 	_spores = _create_particles(
-		"FloatingSpores", _create_purple_spore_texture(), _spore_count, _spore_lifetime
+		"FloatingSpores", create_spore_quad(SPORE_QUAD_SIZE_METERS), _spore_count, _spore_lifetime
 	)
 	_spores.amount_ratio = MIN_EMISSION_RATIO
-	var spore_mesh := _spores.draw_pass_1 as QuadMesh
-	spore_mesh.size = Vector2(0.65, 0.65)
-	var material := spore_mesh.material as StandardMaterial3D
-	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	var spore_process := _spores.process_material as ParticleProcessMaterial
 	spore_process.initial_velocity_min = SPORE_INITIAL_VELOCITY_MIN
 	spore_process.initial_velocity_max = SPORE_INITIAL_VELOCITY_MAX
@@ -318,7 +315,7 @@ func _build_smoke_particles() -> void:
 
 
 func _create_particles(
-	node_name: String, texture: Texture2D, count: int, lifetime: float
+	node_name: String, quad: QuadMesh, count: int, lifetime: float
 ) -> GPUParticles3D:
 	var particles := GPUParticles3D.new()
 	particles.name = node_name
@@ -341,17 +338,22 @@ func _create_particles(
 	process.direction = Vector3.UP
 	process.spread = 45.0
 	particles.process_material = process
+	particles.draw_pass_1 = quad
+	return particles
+
+
+func _create_mist_quad() -> QuadMesh:
 	var material := StandardMaterial3D.new()
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.vertex_color_use_as_albedo = true
 	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	material.albedo_texture = texture
-	var mesh := QuadMesh.new()
-	mesh.material = material
-	particles.draw_pass_1 = mesh
-	return particles
+	material.albedo_texture = _create_soft_mist_texture()
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE * MIST_QUAD_SIZE_METERS
+	quad.material = material
+	return quad
 
 
 func _color_ramp(start: Color, end: Color) -> GradientTexture1D:

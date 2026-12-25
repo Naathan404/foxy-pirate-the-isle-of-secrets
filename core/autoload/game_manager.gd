@@ -160,11 +160,7 @@ func register_player(active_player: Player) -> void:
 	# Foxy is instanced in each room scene, so its owner is the room the player is in.
 	if is_instance_valid(player.owner):
 		map_progress.enter_room(player.owner.scene_file_path)
-	if (
-		OS.is_debug_build()
-		and debug_all_charms_granted
-		and is_instance_valid(player.charm_socket_manager)
-	):
+	if are_charms_debug_granted() and is_instance_valid(player.charm_socket_manager):
 		player.charm_socket_manager.debug_set_all_charms(true)
 	CroakUpgrades.apply(player, self)
 	player_changed.emit(player)
@@ -174,6 +170,12 @@ func set_debug_all_charms_granted(granted: bool) -> void:
 	if not OS.is_debug_build():
 		return
 	debug_all_charms_granted = granted
+
+
+## Every Charm came from the debug button, so owning one is not a story event. Always false in
+## release builds.
+func are_charms_debug_granted() -> bool:
+	return OS.is_debug_build() and debug_all_charms_granted
 
 
 func unregister_player(departing_player: Player) -> void:

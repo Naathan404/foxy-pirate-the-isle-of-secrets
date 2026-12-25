@@ -6,6 +6,7 @@ extends MushroomEnemy
 enum Stance { FOOTLESS, LEGGED }
 
 const STREAM_SCRIPT := preload("res://gameplay/enemies/mushroom/mushroom_spore_stream.gd")
+const GREAT_SPORE_FOUNTAIN_QUAD_METERS := 0.72
 const GREAT_SPORE_SCRIPT := preload("res://gameplay/enemies/mushroom/mushroom_great_spore.gd")
 const LEGGED_MOVE_TEXTURE := preload("res://assets/sprites/enemies/mushroom/mushroom_move_4dir.png")
 const LEGGED_SPORE_TEXTURE := preload(
@@ -60,7 +61,7 @@ const STRIDE_DUST_INTERVAL := 0.26
 ## Bán kính collider gây sát thương tối đa ở lõi vùng khói đọng (nhỏ hơn rõ rệt vùng hiển thị) (m).
 @export_range(0.25, 3.5, 0.05, "suffix:m") var stream_end_radius_meters: float = 0.55
 ## Chu kỳ gây sát thương độc (s/lần) khi chạm lõi vùng khói đang bay hoặc đang đọng.
-@export_range(0.15, 2.0, 0.05, "suffix:s") var stream_tick_interval_seconds: float = 0.75
+@export_range(0.15, 5.0, 0.05, "suffix:s") var stream_tick_interval_seconds: float = 2.35
 ## Hệ số nhân với EnemyData.attack_damage cho mỗi nhịp độc của luồng thổi.
 @export_range(0.0, 5.0, 0.05) var stream_tick_damage_multiplier: float = 1.0
 ## Bán kính collider sát thương của phần bào tử rỉ gần gốc (m); bằng 0 để tắt.
@@ -522,7 +523,7 @@ func _spawn_great_spore_eruption_vfx(parent: Node, origin: Vector3) -> void:
 	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	mat.albedo_texture = GREAT_SPORE_SCRIPT.SPARK_MOTE_TEXTURE
 	var quad := QuadMesh.new()
-	quad.size = Vector2(0.45, 0.45)
+	quad.size = Vector2.ONE * GREAT_SPORE_FOUNTAIN_QUAD_METERS
 	quad.material = mat
 	fountain.mesh = quad
 	parent.add_child(fountain)
@@ -534,7 +535,7 @@ func _spawn_great_spore_eruption_vfx(parent: Node, origin: Vector3) -> void:
 
 
 func _resolve_stream_tick_damage() -> float:
-	var base_damage := data.attack_damage if data != null else 0.5
+	var base_damage := data.attack_damage if data != null else 1.0
 	return maxf(0.0, base_damage * maxf(0.0, stream_tick_damage_multiplier))
 
 
