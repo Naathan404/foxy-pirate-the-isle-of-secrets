@@ -3,7 +3,7 @@ extends SceneTree
 ## Run with a renderer and --script res://scripts/art/bake_foxy_gameplay.gd.
 
 const RIG := preload("res://addons/spine_bridge/scripts/spine_sprite.gd")
-const SKELETON := preload("res://assets/spine/foxy_anim_spine/foxy_skeleton.tres")
+const SKELETON := preload("res://assets/spine/foxy/foxy_skeleton.tres")
 const SPINE_PREVIEW := preload("res://gameplay/player/spine_idle_preview.gd")
 const ATLAS := "res://assets/sprites/foxy/foxy_gameplay.png"
 const HUD_DIR := "res://assets/ui/player_hud/"

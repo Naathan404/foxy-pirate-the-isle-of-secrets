@@ -1,0 +1,16 @@
+[remap]
+
+importer="spine.atlas"
+type="SpineAtlasResource"
+uid="uid://ddcmrfxl3jrtu"
+path="res://.godot/imported/pico_animated.atlas-2d047b36d63021bd0a94f5e6f60731e6.spatlas"
+
+[deps]
+
+source_file="res://assets/spine/pico/pico_animated.atlas"
+dest_files=["res://.godot/imported/pico_animated.atlas-2d047b36d63021bd0a94f5e6f60731e6.spatlas"]
+
+[params]
+
+normal_map_prefix="n"
+specular_map_prefix="s"

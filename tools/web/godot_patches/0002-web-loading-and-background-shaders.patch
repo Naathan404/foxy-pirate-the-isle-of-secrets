@@ -1,0 +1,606 @@
+diff --git a/core/io/file_access.cpp b/core/io/file_access.cpp
+index 9bd1b45..b9fd213 100644
+--- a/core/io/file_access.cpp
++++ b/core/io/file_access.cpp
+@@ -51,10 +51,24 @@ Ref<FileAccess> FileAccess::create(AccessType p_access) {
+ 	return ret;
+ }
+ 
++#ifdef WEB_ENABLED
++// An exported Web game has no project files outside its pack, but the resource loaders often ask for
++// optional ones. Each such question to Emscripten's file system throws and catches a JavaScript error.
++static bool _is_missing_from_pack(const String &p_path) {
++	const PackedData *pack = PackedData::get_singleton();
++	return pack && !pack->is_disabled() && pack->has_files() && p_path.begins_with("res://");
++}
++#endif
++
+ bool FileAccess::exists(const String &p_name) {
+ 	if (PackedData::get_singleton() && !PackedData::get_singleton()->is_disabled() && PackedData::get_singleton()->has_path(p_name)) {
+ 		return true;
+ 	}
++#ifdef WEB_ENABLED
++	if (_is_missing_from_pack(p_name)) {
++		return false;
++	}
++#endif
+ 
+ 	// Using file_exists because it's faster than trying to open the file.
+ 	Ref<FileAccess> ret = create_for_path(p_name);
+@@ -169,6 +183,14 @@ Ref<FileAccess> FileAccess::open(const String &p_path, int p_mode_flags, Error *
+ 			}
+ 			return ret;
+ 		}
++#ifdef WEB_ENABLED
++		if (_is_missing_from_pack(p_path)) {
++			if (r_error) {
++				*r_error = ERR_FILE_NOT_FOUND;
++			}
++			return ret;
++		}
++#endif
+ 	}
+ 
+ 	ret = create_for_path(p_path);
+diff --git a/core/io/file_access_pack.h b/core/io/file_access_pack.h
+index 490778f..6caddaf 100644
+--- a/core/io/file_access_pack.h
++++ b/core/io/file_access_pack.h
+@@ -140,6 +140,7 @@ public:
+ 
+ 	void set_disabled(bool p_disabled) { disabled = p_disabled; }
+ 	_FORCE_INLINE_ bool is_disabled() const { return disabled; }
++	_FORCE_INLINE_ bool has_files() const { return !files.is_empty(); }
+ 
+ 	static PackedData *get_singleton() { return singleton; }
+ 	Error add_pack(const String &p_path, bool p_replace_files, uint64_t p_offset, const Vector<uint8_t> &p_decryption_key = Vector<uint8_t>());
+diff --git a/drivers/gles3/rasterizer_canvas_gles3.cpp b/drivers/gles3/rasterizer_canvas_gles3.cpp
+index 3b57052..ea00526 100644
+--- a/drivers/gles3/rasterizer_canvas_gles3.cpp
++++ b/drivers/gles3/rasterizer_canvas_gles3.cpp
+@@ -2829,6 +2829,8 @@ RasterizerCanvasGLES3::RasterizerCanvasGLES3() {
+ 
+ 	GLES3::MaterialStorage::get_singleton()->shaders.canvas_shader.initialize(global_defines, 1);
+ 	data.canvas_shader_default_version = GLES3::MaterialStorage::get_singleton()->shaders.canvas_shader.version_create();
++	// Most of the interface needs the version above at once. An item with its own shader waits for it.
++	GLES3::MaterialStorage::get_singleton()->shaders.canvas_shader.set_background_build();
+ 
+ 	state.shadow_texture_size = GLOBAL_GET("rendering/2d/shadow_atlas/size");
+ 	shadow_render.shader.initialize();
+diff --git a/drivers/gles3/rasterizer_gles3.cpp b/drivers/gles3/rasterizer_gles3.cpp
+index a4208f4..844babe 100644
+--- a/drivers/gles3/rasterizer_gles3.cpp
++++ b/drivers/gles3/rasterizer_gles3.cpp
+@@ -113,6 +113,8 @@ void RasterizerGLES3::begin_frame(double frame_step) {
+ 	GLES3::Utilities *utils = GLES3::Utilities::get_singleton();
+ 	utils->_capture_timestamps_begin();
+ 
++	ShaderGLES3::finish_background_builds();
++
+ 	//scene->iteration();
+ }
+ 
+diff --git a/drivers/gles3/rasterizer_scene_gles3.cpp b/drivers/gles3/rasterizer_scene_gles3.cpp
+index bf41012..502a80c 100644
+--- a/drivers/gles3/rasterizer_scene_gles3.cpp
++++ b/drivers/gles3/rasterizer_scene_gles3.cpp
+@@ -3680,6 +3680,15 @@ void RasterizerSceneGLES3::_render_list_template(RenderListParameters *p_params,
+ 				}
+ 			}
+ 
++#ifdef WEB_ENABLED
++			// No light reaches an unshaded material. Without this, one is compiled again for every kind
++			// of light that comes near it, into a program that draws the same pixels.
++			if (shader->unshaded) {
++				spec_constants |= SceneShaderGLES3::DISABLE_LIGHT_DIRECTIONAL | SceneShaderGLES3::DISABLE_LIGHT_OMNI |
++						SceneShaderGLES3::DISABLE_LIGHT_SPOT | SceneShaderGLES3::DISABLE_LIGHT_AREA;
++			}
++#endif
++
+ 			if (prev_shader != shader || prev_variant != instance_variant || spec_constants != prev_spec_constants) {
+ 				bool success = material_storage->shaders.scene_shader.version_bind_shader(shader->version, instance_variant, spec_constants);
+ 				if (!success) {
+@@ -4615,7 +4624,11 @@ RasterizerSceneGLES3::RasterizerSceneGLES3() {
+ 		}
+ 		material_storage->shaders.scene_shader.initialize(global_defines);
+ 		scene_globals.shader_default_version = material_storage->shaders.scene_shader.version_create();
++#ifdef WEB_ENABLED
++		material_storage->shaders.scene_shader.set_background_build(SceneShaderGLES3::DISABLE_LIGHT_OMNI | SceneShaderGLES3::DISABLE_LIGHT_SPOT | SceneShaderGLES3::DISABLE_LIGHT_AREA);
++#else
+ 		material_storage->shaders.scene_shader.version_bind_shader(scene_globals.shader_default_version, SceneShaderGLES3::MODE_COLOR);
++#endif
+ 	}
+ 
+ 	{
+diff --git a/drivers/gles3/rasterizer_scene_gles3.h b/drivers/gles3/rasterizer_scene_gles3.h
+index bfe558d..518b2df 100644
+--- a/drivers/gles3/rasterizer_scene_gles3.h
++++ b/drivers/gles3/rasterizer_scene_gles3.h
+@@ -875,7 +875,10 @@ public:
+ 	/* PIPELINES */
+ 
+ 	virtual void mesh_generate_pipelines(RID p_mesh, bool p_background_compilation) override {}
+-	virtual uint32_t get_pipeline_compilations(RSE::PipelineSource p_source) override { return 0; }
++	virtual uint32_t get_pipeline_compilations(RSE::PipelineSource p_source) override {
++		// On the Web, programs link in the background: report how many are still missing.
++		return p_source == RSE::PIPELINE_SOURCE_DRAW ? ShaderGLES3::get_background_build_count() : 0;
++	}
+ 
+ 	/* SDFGI UPDATE */
+ 
+diff --git a/drivers/gles3/shader_gles3.cpp b/drivers/gles3/shader_gles3.cpp
+index 4fe333e..e0a126d 100644
+--- a/drivers/gles3/shader_gles3.cpp
++++ b/drivers/gles3/shader_gles3.cpp
+@@ -33,6 +33,7 @@
+ #ifdef GLES3_ENABLED
+ 
+ #include "core/io/dir_access.h"
++#include "core/os/os.h"
+ #include "core/string/string_builder.h"
+ #include "drivers/gles3/rasterizer_util_gles3.h"
+ #include "drivers/gles3/storage/config.h"
+@@ -153,6 +154,7 @@ RID ShaderGLES3::version_create() {
+ 	ERR_FAIL_COND_V(variant_count == 0, RID());
+ 
+ 	Version version;
++	version.builds_in_background = background_build;
+ 	return version_owner.make_rid(version);
+ }
+ 
+@@ -304,6 +306,123 @@ void ShaderGLES3::_get_uniform_locations(Version::Specialization &spec, Version
+ 	glUseProgram(0);
+ }
+ 
++#ifdef WEB_ENABLED
++#ifndef GL_COMPLETION_STATUS_KHR
++#define GL_COMPLETION_STATUS_KHR 0x91B1
++#endif
++
++// Reading a compile or link status makes the browser wait for that program, one after another.
++// Asking only GL_COMPLETION_STATUS_KHR lets the driver link many programs at once instead.
++ShaderGLES3::Version::Specialization *ShaderGLES3::_get_drawable(Version *p_version, uint32_t p_variant, uint64_t p_specialization) {
++	AHashMap<uint64_t, Version::Specialization> &programs = p_version->variants[p_variant];
++	Version::Specialization *spec = programs.getptr(p_specialization);
++	if (!spec) {
++		Version::Specialization s;
++		_compile_specialization(s, p_variant, p_version, p_specialization);
++		if (s.build_queued) {
++			for (const KeyValue<uint64_t, Version::Specialization> &kv : programs) {
++				if (kv.value.ok && (kv.key | optional_light_mask) == (p_specialization | optional_light_mask)) {
++					s.stand_in = kv.key;
++					s.has_stand_in = true;
++					break;
++				}
++			}
++		}
++		programs.insert(p_specialization, s);
++		spec = programs.getptr(p_specialization);
++	}
++	if (spec->build_queued) {
++		return spec->has_stand_in ? programs.getptr(spec->stand_in) : nullptr;
++	}
++	return spec->ok ? spec : nullptr;
++}
++
++void ShaderGLES3::_finish_background_build(Version::Specialization &spec, Version *p_version) {
++	spec.build_queued = false;
++	GLint status = GL_FALSE;
++	glGetProgramiv(spec.id, GL_LINK_STATUS, &status);
++	if (status == GL_FALSE) {
++		_print_background_error(spec);
++		return;
++	}
++	_get_uniform_locations(spec, p_version);
++	spec.ok = true;
++}
++
++void ShaderGLES3::_print_background_error(const Version::Specialization &p_spec) {
++	char log[4096];
++	GLsizei length = 0;
++	for (GLuint shader : { p_spec.vert_id, p_spec.frag_id }) {
++		glGetShaderInfoLog(shader, sizeof(log) - 1, &length, log);
++		log[CLAMP(length, 0, GLsizei(sizeof(log) - 1))] = '\0';
++		if (length > 0) {
++			ERR_PRINT(name + ": shader compilation failed:\n" + String::utf8(log));
++		}
++	}
++	glGetProgramInfoLog(p_spec.id, sizeof(log) - 1, &length, log);
++	log[CLAMP(length, 0, GLsizei(sizeof(log) - 1))] = '\0';
++	ERR_PRINT(name + ": program linking failed:\n" + String::utf8(log));
++}
++#endif // WEB_ENABLED
++
++LocalVector<ShaderGLES3::BackgroundBuild> ShaderGLES3::background_builds;
++uint64_t ShaderGLES3::background_builds_taken_msec = 0;
++
++void ShaderGLES3::set_background_build(uint64_t p_optional_light_mask) {
++#ifdef WEB_ENABLED
++	background_build = GLES3::Config::get_singleton()->parallel_shader_compile_supported;
++	optional_light_mask = p_optional_light_mask;
++#endif
++}
++
++bool ShaderGLES3::version_is_ready(RID p_version, int p_variant, uint64_t p_specialization) {
++#ifdef WEB_ENABLED
++	Version *version = version_owner.get_or_null(p_version);
++	ERR_FAIL_NULL_V(version, false);
++	if (!version->builds_in_background) {
++		return true; // Built where it is bound.
++	}
++	if (version->variants.is_empty()) {
++		_initialize_version(version);
++	}
++	_get_drawable(version, p_variant, p_specialization);
++	return !version->variants[p_variant].getptr(p_specialization)->build_queued;
++#else
++	return true;
++#endif
++}
++
++void ShaderGLES3::finish_background_builds() {
++#ifdef WEB_ENABLED
++	if (background_builds.is_empty()) {
++		return;
++	}
++	bool all_done = true;
++	for (BackgroundBuild &build : background_builds) {
++		if (!build.done) {
++			GLint done = GL_FALSE;
++			glGetProgramiv(build.program, GL_COMPLETION_STATUS_KHR, &done);
++			build.done = done != GL_FALSE;
++			all_done = all_done && build.done;
++		}
++	}
++	// While a scene loads, something new is linking in every frame. Taking the finished programs over
++	// a few times per second leaves one long wait where there would be one in each frame.
++	const uint64_t now = OS::get_singleton()->get_ticks_msec();
++	if (!all_done && now - background_builds_taken_msec < BACKGROUND_BUILDS_INTERVAL_MSEC) {
++		return;
++	}
++	background_builds_taken_msec = now;
++	for (uint32_t i = background_builds.size(); i-- > 0;) {
++		if (background_builds[i].done) {
++			const BackgroundBuild build = background_builds[i];
++			background_builds.remove_at_unordered(i);
++			build.shader->_finish_background_build(*build.version->variants[build.variant].getptr(build.specialization), build.version);
++		}
++	}
++#endif
++}
++
+ void ShaderGLES3::_compile_specialization(Version::Specialization &spec, uint32_t p_variant, Version *p_version, uint64_t p_specialization) {
+ 	spec.id = glCreateProgram();
+ 	spec.ok = false;
+@@ -322,7 +441,10 @@ void ShaderGLES3::_compile_specialization(Version::Specialization &spec, uint32_
+ 		glShaderSource(spec.vert_id, 1, &cstr, &cstr_len);
+ 		glCompileShader(spec.vert_id);
+ 
+-		glGetShaderiv(spec.vert_id, GL_COMPILE_STATUS, &status);
++		status = GL_TRUE;
++		if (!p_version->builds_in_background) {
++			glGetShaderiv(spec.vert_id, GL_COMPILE_STATUS, &status);
++		}
+ 		if (status == GL_FALSE) {
+ 			GLsizei iloglen;
+ 			glGetShaderiv(spec.vert_id, GL_INFO_LOG_LENGTH, &iloglen);
+@@ -370,7 +492,10 @@ void ShaderGLES3::_compile_specialization(Version::Specialization &spec, uint32_
+ 		glShaderSource(spec.frag_id, 1, &cstr, &cstr_len);
+ 		glCompileShader(spec.frag_id);
+ 
+-		glGetShaderiv(spec.frag_id, GL_COMPILE_STATUS, &status);
++		status = GL_TRUE;
++		if (!p_version->builds_in_background) {
++			glGetShaderiv(spec.frag_id, GL_COMPILE_STATUS, &status);
++		}
+ 		if (status == GL_FALSE) {
+ 			GLsizei iloglen;
+ 			glGetShaderiv(spec.frag_id, GL_INFO_LOG_LENGTH, &iloglen);
+@@ -426,6 +551,12 @@ void ShaderGLES3::_compile_specialization(Version::Specialization &spec, uint32_
+ 
+ 	glLinkProgram(spec.id);
+ 
++	if (p_version->builds_in_background) {
++		spec.build_queued = true;
++		background_builds.push_back({ this, p_version, p_variant, p_specialization, spec.id });
++		return;
++	}
++
+ 	glGetProgramiv(spec.id, GL_LINK_STATUS, &status);
+ 	if (status == GL_FALSE) {
+ 		GLsizei iloglen;
+@@ -687,6 +818,12 @@ void ShaderGLES3::_clear_version(Version *p_version) {
+ 		return;
+ 	}
+ 
++	for (uint32_t i = background_builds.size(); i-- > 0;) {
++		if (background_builds[i].version == p_version) {
++			background_builds.remove_at_unordered(i);
++		}
++	}
++
+ 	for (int i = 0; i < variant_count; i++) {
+ 		for (KeyValue<uint64_t, Version::Specialization> &kv : p_version->variants[i]) {
+ 			if (kv.value.id != 0) {
+@@ -709,9 +846,13 @@ void ShaderGLES3::_initialize_version(Version *p_version) {
+ 	p_version->variants.reserve(variant_count);
+ 	for (int i = 0; i < variant_count; i++) {
+ 		p_version->variants.push_back(AHashMap<uint64_t, Version::Specialization>());
++#ifndef WEB_ENABLED
++		// WebGL has no program cache, so on the Web these defaults were compiled again on every visit,
++		// although a scene draws with other specializations. Each program is built when first bound.
+ 		Version::Specialization spec;
+ 		_compile_specialization(spec, i, p_version, specialization_default_mask);
+ 		p_version->variants[i].insert(specialization_default_mask, spec);
++#endif
+ 	}
+ 	if (use_cache) {
+ 		_save_to_cache(p_version);
+diff --git a/drivers/gles3/shader_gles3.h b/drivers/gles3/shader_gles3.h
+index 4ff35c1..5371083 100644
+--- a/drivers/gles3/shader_gles3.h
++++ b/drivers/gles3/shader_gles3.h
+@@ -95,6 +95,9 @@ private:
+ 			LocalVector<GLint> texture_uniform_locations;
+ 			bool build_queued = false;
+ 			bool ok = false;
++			// A finished specialization that differs only in optional lights, drawn while this one links.
++			uint64_t stand_in = 0;
++			bool has_stand_in = false;
+ 			Specialization() {
+ 				id = 0;
+ 				vert_id = 0;
+@@ -103,10 +106,29 @@ private:
+ 		};
+ 
+ 		LocalVector<AHashMap<uint64_t, Specialization>> variants;
++		bool builds_in_background = false;
+ 	};
+ 
+ 	void _get_uniform_locations(Version::Specialization &spec, Version *p_version);
+ 	void _compile_specialization(Version::Specialization &spec, uint32_t p_variant, Version *p_version, uint64_t p_specialization);
++	Version::Specialization *_get_drawable(Version *p_version, uint32_t p_variant, uint64_t p_specialization);
++	void _finish_background_build(Version::Specialization &spec, Version *p_version);
++	void _print_background_error(const Version::Specialization &p_spec);
++
++	// A program handed to the driver that has not finished linking yet.
++	struct BackgroundBuild {
++		ShaderGLES3 *shader = nullptr;
++		Version *version = nullptr;
++		uint32_t variant = 0;
++		uint64_t specialization = 0;
++		GLuint program = 0;
++		bool done = false; // Linked, but not taken over yet.
++	};
++	static constexpr uint64_t BACKGROUND_BUILDS_INTERVAL_MSEC = 150;
++	static LocalVector<BackgroundBuild> background_builds; // Of all shader classes.
++	static uint64_t background_builds_taken_msec;
++	bool background_build = false;
++	uint64_t optional_light_mask = 0;
+ 
+ 	void _clear_version(Version *p_version);
+ 	void _initialize_version(Version *p_version);
+@@ -190,6 +212,18 @@ protected:
+ 			_initialize_version(version); //may lack initialization
+ 		}
+ 
++#ifdef WEB_ENABLED
++		if (version->builds_in_background) {
++			Version::Specialization *drawable = _get_drawable(version, p_variant, p_specialization);
++			if (!drawable) {
++				return false; // Still linking: the caller skips this draw and asks again next frame.
++			}
++			glUseProgram(drawable->id);
++			current_shader = drawable;
++			return true;
++		}
++#endif
++
+ 		Version::Specialization *spec = version->variants[p_variant].getptr(p_specialization);
+ 		if (!spec) {
+ 			if (false) {
+@@ -228,6 +262,10 @@ protected:
+ 		ERR_FAIL_INDEX_V(p_variant, int(version->variants.size()), -1);
+ 		Version::Specialization *spec = version->variants[p_variant].getptr(p_specialization);
+ 		ERR_FAIL_NULL_V(spec, -1);
++		if (spec->build_queued && spec->has_stand_in) {
++			spec = version->variants[p_variant].getptr(spec->stand_in);
++			ERR_FAIL_NULL_V(spec, -1);
++		}
+ 		ERR_FAIL_INDEX_V(p_which, int(spec->uniform_location.size()), -1);
+ 		return spec->uniform_location[p_which];
+ 	}
+@@ -250,6 +288,17 @@ public:
+ 
+ 	RenderingServerTypes::ShaderNativeSourceCode version_get_native_source_code(RID p_version);
+ 
++	// Versions created from now on link their programs without blocking the frame. p_optional_light_mask
++	// holds the specialization bits that only drop lights, so programs that differ in nothing else can
++	// stand in for one another.
++	void set_background_build(uint64_t p_optional_light_mask = 0);
++	// Starts the program if it is missing. False while it is still linking.
++	bool version_is_ready(RID p_version, int p_variant, uint64_t p_specialization);
++	// Call before a frame draws anything: the first question about a finished program waits until the
++	// browser has worked through every command sent before it.
++	static void finish_background_builds();
++	static uint32_t get_background_build_count() { return background_builds.size(); }
++
+ 	void initialize(const String &p_general_defines = "", int p_base_texture_index = 0);
+ 	virtual ~ShaderGLES3();
+ };
+diff --git a/drivers/gles3/shaders/particles.glsl b/drivers/gles3/shaders/particles.glsl
+index 03c94e5..b2da941 100644
+--- a/drivers/gles3/shaders/particles.glsl
++++ b/drivers/gles3/shaders/particles.glsl
+@@ -12,6 +12,7 @@ USERDATA3_USED = false
+ USERDATA4_USED = false
+ USERDATA5_USED = false
+ USERDATA6_USED = false
++COLLISIONS_USED = false
+ 
+ #[vertex]
+ 
+@@ -314,6 +315,7 @@ void main() {
+ #CODE : START
+ 	}
+ 
++#ifdef COLLISIONS_USED
+ 	if (particle_active) {
+ 		for (uint i = 0u; i < attractor_count; i++) {
+ 			vec3 dir;
+@@ -485,6 +487,7 @@ void main() {
+ 			}
+ 		}
+ 	}
++#endif // COLLISIONS_USED
+ 
+ 	if (particle_active) {
+ #CODE : PROCESS
+diff --git a/drivers/gles3/storage/config.cpp b/drivers/gles3/storage/config.cpp
+index 1426c79..e91babd 100644
+--- a/drivers/gles3/storage/config.cpp
++++ b/drivers/gles3/storage/config.cpp
+@@ -130,6 +130,8 @@ Config::Config() {
+ 	// sanity clamp buffer size to 16K..1MB
+ 	max_uniform_buffer_size = CLAMP(max_uniform_buffer_size, 16384, 1048576);
+ 
++	parallel_shader_compile_supported = extensions.has("GL_KHR_parallel_shader_compile");
++
+ 	support_anisotropic_filter = extensions.has("GL_EXT_texture_filter_anisotropic");
+ 	if (support_anisotropic_filter) {
+ 		glGetFloatv(_GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &anisotropic_level);
+diff --git a/drivers/gles3/storage/config.h b/drivers/gles3/storage/config.h
+index c8d2176..2749b33 100644
+--- a/drivers/gles3/storage/config.h
++++ b/drivers/gles3/storage/config.h
+@@ -99,6 +99,7 @@ public:
+ 	bool rt_msaa_multiview_supported = false;
+ 	bool multiview_supported = false;
+ 	bool external_texture_supported = false;
++	bool parallel_shader_compile_supported = false;
+ 
+ 	// Adreno 3XX compatibility.
+ 	bool disable_particles_workaround = false; // Set to 'true' to disable 'GPUParticles'.
+diff --git a/drivers/gles3/storage/particles_storage.cpp b/drivers/gles3/storage/particles_storage.cpp
+index 48f5d4e..e44a1bd 100644
+--- a/drivers/gles3/storage/particles_storage.cpp
++++ b/drivers/gles3/storage/particles_storage.cpp
+@@ -55,6 +55,7 @@ ParticlesStorage::ParticlesStorage() {
+ 		String global_defines;
+ 		global_defines += "#define MAX_GLOBAL_SHADER_UNIFORMS 256\n"; // TODO: this is arbitrary for now
+ 		material_storage->shaders.particles_process_shader.initialize(global_defines, 1);
++		material_storage->shaders.particles_process_shader.set_background_build();
+ 	}
+ 	{
+ 		// default material and shader for particles shader
+@@ -527,6 +528,43 @@ void ParticlesStorage::_particles_process(Particles *p_particles, double p_delta
+ 	GLES3::TextureStorage *texture_storage = GLES3::TextureStorage::get_singleton();
+ 	GLES3::MaterialStorage *material_storage = GLES3::MaterialStorage::get_singleton();
+ 
++	// Get shader.
++	ParticleProcessMaterialData *m = static_cast<ParticleProcessMaterialData *>(material_storage->material_get_data(p_particles->process_material, RSE::SHADER_PARTICLES));
++	if (!m) {
++		m = static_cast<ParticleProcessMaterialData *>(material_storage->material_get_data(particles_shader.default_material, RSE::SHADER_PARTICLES));
++	}
++
++	ERR_FAIL_NULL(m);
++
++	ParticlesShaderGLES3::ShaderVariant variant = ParticlesShaderGLES3::MODE_DEFAULT;
++
++	uint32_t specialization = 0;
++	for (uint32_t i = 0; i < PARTICLES_MAX_USERDATAS; i++) {
++		if (m->shader_data->userdatas_used[i]) {
++			specialization |= ParticlesShaderGLES3::USERDATA1_USED << i;
++		}
++	}
++
++	if (p_particles->mode == RSE::ParticlesMode::PARTICLES_MODE_3D) {
++		specialization |= ParticlesShaderGLES3::MODE_3D;
++	}
++
++	// The loops over attractors and colliders are most of what the D3D shader compiler spends its
++	// time on, for seconds in a browser, so only systems that meet one get them.
++	if (p_particles->has_sdf_collision || !p_particles->collisions.is_empty()) {
++		specialization |= ParticlesShaderGLES3::COLLISIONS_USED;
++	}
++
++	RID version = particles_shader.default_shader_version;
++	if (m->shader_data->version.is_valid() && m->shader_data->valid) {
++		version = m->shader_data->version;
++	}
++
++	// While the program links, the system waits at its current phase, so no emission is lost.
++	if (!material_storage->shaders.particles_process_shader.version_is_ready(version, variant, specialization)) {
++		return;
++	}
++
+ 	double new_phase = Math::fmod(p_particles->phase + (p_delta / p_particles->lifetime), 1.0);
+ 
+ 	//update current frame
+@@ -746,32 +784,10 @@ void ParticlesStorage::_particles_process(Particles *p_particles, double p_delta
+ 		glBufferData(GL_UNIFORM_BUFFER, sizeof(ParticlesFrameParams), &frame_params, GL_STREAM_DRAW);
+ 	}
+ 
+-	// Get shader and set shader uniforms;
+-	ParticleProcessMaterialData *m = static_cast<ParticleProcessMaterialData *>(material_storage->material_get_data(p_particles->process_material, RSE::SHADER_PARTICLES));
+-	if (!m) {
+-		m = static_cast<ParticleProcessMaterialData *>(material_storage->material_get_data(particles_shader.default_material, RSE::SHADER_PARTICLES));
+-	}
+-
+-	ERR_FAIL_NULL(m);
+-
+-	ParticlesShaderGLES3::ShaderVariant variant = ParticlesShaderGLES3::MODE_DEFAULT;
+-
+-	uint32_t specialization = 0;
+-	for (uint32_t i = 0; i < PARTICLES_MAX_USERDATAS; i++) {
+-		if (m->shader_data->userdatas_used[i]) {
+-			specialization |= ParticlesShaderGLES3::USERDATA1_USED << i;
+-		}
+-	}
+-
+-	if (p_particles->mode == RSE::ParticlesMode::PARTICLES_MODE_3D) {
+-		specialization |= ParticlesShaderGLES3::MODE_3D;
+-	}
+-
+-	RID version = particles_shader.default_shader_version;
+-	if (m->shader_data->version.is_valid() && m->shader_data->valid) {
++	// Set shader uniforms.
++	if (version == m->shader_data->version) {
+ 		// Bind material uniform buffer and textures.
+ 		m->bind_uniforms();
+-		version = m->shader_data->version;
+ 	}
+ 
+ 	bool success = material_storage->shaders.particles_process_shader.version_bind_shader(version, variant, specialization);
+diff --git a/drivers/gles3/storage/render_scene_buffers_gles3.cpp b/drivers/gles3/storage/render_scene_buffers_gles3.cpp
+index 296206a..13f8d0a 100644
+--- a/drivers/gles3/storage/render_scene_buffers_gles3.cpp
++++ b/drivers/gles3/storage/render_scene_buffers_gles3.cpp
+@@ -463,6 +463,12 @@ void RenderSceneBuffersGLES3::_clear_intermediate_buffers() {
+ void RenderSceneBuffersGLES3::check_backbuffer(bool p_need_color, bool p_need_depth) {
+ 	GLES3::TextureStorage *texture_storage = GLES3::TextureStorage::get_singleton();
+ 
++	if (backbuffer3d.fbo != 0 && (!p_need_color || backbuffer3d.color != 0) && (!p_need_depth || backbuffer3d.depth != 0)) {
++		// Nothing to add. This runs in every frame that reads the screen or depth texture, and asking for
++		// the framebuffer status below makes a browser wait until the GPU process has caught up.
++		return;
++	}
++
+ 	// Setup our back buffer
+ 
+ 	if (backbuffer3d.fbo == 0) {
+diff --git a/modules/webp/SCsub b/modules/webp/SCsub
+index 808d947..fcb73df 100644
+--- a/modules/webp/SCsub
++++ b/modules/webp/SCsub
+@@ -145,6 +145,10 @@ if env["builtin_libwebp"]:
+ 
+     env_thirdparty = env_webp.Clone()
+     env_thirdparty.disable_warnings()
++    if env["platform"] == "web" and env["wasm_simd"]:
++        # Emscripten turns SSE intrinsics into WebAssembly SIMD, and libwebp supports that. Decoding
++        # images is a large part of loading a game, so it is worth more than the smallest code.
++        env_thirdparty.Append(CCFLAGS=["-msse2", "-msse4.1", "-O3"])
+     env_thirdparty.add_source_files(thirdparty_obj, thirdparty_sources)
+     env.modules_sources += thirdparty_obj
+ 

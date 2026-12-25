@@ -33,11 +33,13 @@ by one, followed by a screen flash, shake, lightning, shockwave ring and driftin
 the letters dissolve upward. The title argument remains compatible with existing callers but is
 not drawn. This effect does not own pause or change the stage's total announcement duration.
 
-`BlubberbeardEffectPrewarm` is added by the storm director when the arena loads. It draws the
-storm weather, a struck thunder ring, bursts, the boss's skill effects
-(the `prewarm` skill cue), the phase banner and the screen effects once,
-invisibly, so their shaders and glyphs are not built mid-fight. Add new later-phase effects
-there. It does nothing headless and is skipped once the boss is defeated.
+`BlubberbeardEffectPrewarm` is added by the storm director when the arena loads. It hands what
+only the later phases show (the storm weather, a struck thunder ring, the lightning wheel,
+bursts, the skill effects of `BlubberbeardFeedback.build_warmup_visuals()` and the lettering of
+both phase banners) to the loading screen, which draws it once behind its cover, so shaders and
+glyphs are not built mid-fight. `SeraphinaEffectPrewarm` does the same in her room, and the boss
+health bar for itself. Add new effects there: to `get_warmup_visuals()` when they can be built
+outside the tree, otherwise to `spawn_warmup_effects()`.
 
 `BossEncounter` can be added to a room to keep the defeat, chest and outstanding item
 pickups in `GameManager` while changing scenes during a session. Set a unique encounter ID

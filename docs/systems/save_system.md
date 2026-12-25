@@ -21,18 +21,20 @@ danh sách yêu thích rỗng. Các khóa được giữ qua chuyển phòng, h�
 2. Đứng gần lửa trại, nhãn **Rest** hiện lên; nhấn phím tương tác chung với NPC
    (action `interact`: Space).
 3. Trong safe room: game tạm dừng, bảng **Campfire** trượt vào từ bên phải để Foxy và
-   bếp lửa vẫn thấy được. Bảng ghi tên phòng, thanh HP/SP (phần mờ nhấp nháy là lượng sẽ
+   bếp lửa vẫn thấy được, không có lớp tối phủ màn hình. Lửa bùng cháy ngay, camera tiến
+   gần và đưa Foxy cùng bếp lửa vào giữa phần màn hình bên trái bảng; HUD tạm ẩn. Bảng ghi tên phòng, thanh HP/SP (phần mờ nhấp nháy là lượng sẽ
    hồi), slot sắp bị ghi và ba thẻ lựa chọn. Foxy chuyển sang idle hướng về bếp lửa;
    riêng Visual và camera tiếp tục chạy trong lúc thế giới/điều khiển vẫn dừng.
-   - **Rest** (thẻ ghi rõ quái sẽ quay lại): lửa từ than hồng bùng lên trong
-     `RestMenu.kindling_seconds`, camera tiến nhẹ và viền màn hình ấm dần. Màn hình tối
+   - **Rest** (thẻ ghi rõ quái sẽ quay lại): lửa bùng thêm một nhịp trong
+     `RestMenu.kindling_seconds`, camera tiến thêm chút nữa và viền màn hình ấm dần. Màn hình tối
      (`fade_out_seconds`), giữ đen kèm dòng `resting_caption` (`dark_hold_seconds`). Trong
      lúc đen, HP và SP hồi đầy, lửa trại này thành điểm hồi sinh và các phòng bắt đầu chu
-     kỳ mới (xem [Trạng thái phòng](room_state.md)). Màn hình sáng lại, signal
+     kỳ mới (xem [Trạng thái phòng](room_state.md)). Màn hình sáng lại. Nếu lần nghỉ này
+     có hồi HP, Foxy ăn cá rồi đứng lên (khoảng 6,5 giây, Escape bị chặn). Sau đó signal
      `CampfireRestPoint.rested` phát, bảng đóng, toast `rested_toast` hiện ngắn, không ghi
      save.
    - **Rest and save**: như Rest, và trong lúc đen còn ghi trạng thái *sau khi đã hồi* vào
-     slot hiện tại. Bảng hiện lại với "Game saved." cùng slot, nơi, giờ lưu, hoặc
+     slot hiện tại. Sau khi Foxy ăn xong và đứng lên (nếu có hồi HP), bảng hiện lại với "Game saved." cùng slot, nơi, giờ lưu, hoặc
      "Save failed (...). Your previous save is unchanged."; `save_finished` phát lúc này.
    - **Leave** hoặc Escape đóng bảng, không hồi máu và không ghi gì. Escape bị chặn trong
      lúc đang fade. Gameplay chạy lại ngay; chỉ hình bảng còn trượt ra.
@@ -183,15 +185,24 @@ vàng hay chỉ số Charm.
 
 Campfire dùng `campfire_dormant.png`: vòng đá, củi cháy dở, than hồng yếu.
 `FirePresentation` sở hữu đèn, ánh ấm trên nền, khói mỏng, tàn lửa và ngọn lửa
-vẽ riêng `campfire_flame.png`. Ngọn lửa chỉ hiện khi `rest_started(player)`
-phát từ một lựa chọn REST/REST & SAVE hợp lệ; mở menu hoặc đến gần không đốt lửa.
-Sau 7 giây cháy, nó dịu dần trong 3 giây về than hồng. Có thể chỉnh các thời gian
-và năng lượng đèn trên `campfire_presentation.tscn`; shader giữ chân lửa cố định,
-cho phần ngọn uốn mềm và co giãn nhẹ. Mỗi instance có material riêng.
+vẽ riêng `campfire_flame.png`. Lửa cháy ngay khi `fire_tended(player)` phát, tức là lúc
+Foxy tương tác (kể cả ở phòng không an toàn), và cháy suốt thời gian bảng mở. Sau
+`fire_left`, lửa cháy thêm `burn_seconds` (5 giây) rồi dịu trong `settle_seconds` (3 giây)
+về than hồng; chỉ đến gần thì không đốt lửa. `rest_started` làm lửa lóe thêm một lần.
+
+Một giá trị `flicker` (noise liên tục, không phải nhấp nháy theo frame) điều khiển cùng lúc
+đèn, ngọn lửa, quầng sáng `Halo` và vùng ấm trên nền, nên cả trại lửa sáng tối cùng nhịp.
+Lúc bùng lên có thêm `flare_strength` và chùm tia lửa `Sparks`. Quầng sáng và ngọn lửa ẩn
+hẳn khi chỉ còn than. Chỉnh độ sáng, tầm đèn, màu, `flicker_*`, `flare_*` trên node
+`FirePresentation`. Mỗi instance có material riêng. Ngọn lửa, quầng sáng và tia lửa được vẽ
+trước sau màn hình loading qua `get_warmup_key()` / `get_warmup_visuals()`.
 
 `CampfireRestPoint` giữ/restores process mode của Visual, camera và vùng tương tác;
-đóng menu hoặc rời scene đều trả lại. Camera dùng `zoom_follow_distance` hiện có
-(0.87 lần, chuyển trong 0.85 giây), không sửa FOV hay camera chung. Không bật
+đóng menu hoặc rời scene đều trả lại. `SceneryVisibility` cũng chạy tiếp để cây che Foxy vẫn
+mờ đi. Camera dùng `BoundedFollowCamera3D.begin_close_up()` với điểm giữa Foxy và bếp lửa:
+`close_up_distance_scale` 0.5 khi mở bảng, `resting_distance_scale` 0.44 khi đã chọn nghỉ,
+không đổi FOV. Vị trí ngang lấy từ `RestMenu.get_stage_anchor()`. Hàng thông viền rừng ở Hub
+vẽ gộp bằng MultiMesh nên tự tan khi quá gần camera (`hub_rim_foliage.gdshader`). Không bật
 Player physics trong pause. Signal `rest_started` chỉ phục vụ trình diễn;
 `rested`/`save_finished`, quyền safe_room và định dạng save vẫn giữ hợp đồng cũ.
 Tàn lửa trang trí cũ ở Hub, room_05/07/08 được tắt để không chồng hiệu ứng.

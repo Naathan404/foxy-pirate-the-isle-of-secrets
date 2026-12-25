@@ -10,6 +10,8 @@ signal scene_transition_finished
 ## Successful travel between scenes, excluding Continue and respawn.
 signal room_travel_finished(source_scene: String)
 signal room_travel_held
+## Foxy is back at a campfire after dying; the screen is about to fade in.
+signal player_respawned
 signal room_travel_released
 ## Emitted after a Continue transition settles; `error` is OK only when the saved room,
 ## campfire and progress were all restored.
@@ -22,7 +24,8 @@ const PLAYER_SCENE_STATE := preload("res://core/autoload/player_scene_state.gd")
 const SESSION_ROLLBACK := preload("res://core/autoload/session_rollback.gd")
 const UNSAVED_PROGRESS := preload("res://gameplay/save/unsaved_progress.gd")
 const DEATH_RECOVERY := preload("res://gameplay/economy/death_gold_recovery.gd")
-const VFX_WARMUP := preload("res://gameplay/weapons/vfx_warmup.gd")
+const ARRIVAL_RENDER := preload("res://core/utils/arrival_render.gd")
+const SHADER_CACHE_SEED := preload("res://core/utils/shader_cache_seed.gd")
 const EXIT_CATALOG := preload("res://world/components/scene_exit_catalog.gd")
 const BACKGROUND_SCENE_LOADER := preload("res://core/autoload/background_scene_loader.gd")
 const WAYSTONE_FX := preload("res://gameplay/buildings/waystone_travel_fx.tscn")
@@ -42,12 +45,11 @@ const STONE_TABLE_FLAGS := {
 	&"key_gale": &"stone_table.gale",
 }
 const BIOMES_ROOT := "res://world/biomes/"
-## A new room is drawn over this many frames, so the loading screen keeps moving.
-const REVEAL_SLICES := 12
+## Frames that bring a visible chart up to date before the main thread works for longer.
+const CHART_UPDATE_FRAMES := 2
 const ROOM_RENDER_SWEEP := preload("res://world/biomes/base/room_render_sweep.gd")
 ## Loaded at runtime: the effect classes it draws name this autoload.
 const EFFECT_WARMUP_PATH := "res://gameplay/enemies/enemy_effect_warmup.gd"
-const WEB_FEATURE := "web"
 const TRANSITION_DEPART: AudioStream = preload("res://assets/audio/ui/scene_depart.wav")
 const TRANSITION_ARRIVE: AudioStream = preload("res://assets/audio/ui/scene_arrive.wav")
 const TRANSITION_DEPART_VOLUME_DB := -16.0
@@ -64,9 +66,9 @@ var fallback_rest_scene: String = "res://world/biomes/hub/map/castaway_cove.tscn
 ## A background load whose progress has not moved for this long is finished on the main
 ## thread: a threaded load has been seen to stay in progress forever.
 @export_range(2.0, 120.0, 1.0, "suffix:s") var load_stall_seconds: float = 15.0
-## Neighbouring rooms load while the screen is still covered, for at most this long. A load
-## sends new textures to the GPU on the main thread, which drops frames once Foxy is playing;
-## whatever is left goes on in the background after the fade-in.
+## The textures of neighbouring rooms load while the screen is still covered, for at most this
+## long: sending them to the GPU on the main thread drops frames once Foxy is playing. The rest
+## of those rooms loads in the background after the fade-in.
 @export_range(0.0, 5.0, 0.1, "suffix:s") var neighbor_cover_seconds: float = 1.0
 
 var player: Player
@@ -115,10 +117,12 @@ var _pending_respawn_point: Variant = null
 var _transition_overlay: CanvasLayer
 var _fade_rect: ColorRect
 var _loading_screen: VoyageLoadingScreen
+var _render: ARRIVAL_RENDER
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	SHADER_CACHE_SEED.write_missing()
 	_transition_overlay = TRANSITION_OVERLAY.instantiate() as CanvasLayer
 	add_child(_transition_overlay)
 	story_quests = (load(STORY_QUEST_TRACKER_PATH) as GDScript).new() as Node
@@ -127,6 +131,7 @@ func _ready() -> void:
 	quest_board.availability = func(quest: BoardQuest) -> bool: return quest.is_available(self)
 	_fade_rect = _transition_overlay.get_node("Fade") as ColorRect
 	_loading_screen = _transition_overlay.get_node("LoadingScreen") as VoyageLoadingScreen
+	_render = ARRIVAL_RENDER.new(get_tree(), _loading_screen)
 	death_recovery = DEATH_RECOVERY.new()
 	death_recovery.name = "DeathGoldRecovery"
 	add_child(death_recovery)
@@ -599,9 +604,17 @@ func _transition_scene(
 		await _fade_to(1.0, fade_out_seconds)
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
-	# Without threads the request stalls the game, so it waits until the screen is covered.
+	# Nobody sees the room under the cover, so its frames go to loading the next one.
+	get_viewport().disable_3d = true
+	scene_loader.hold_files([scene_path, current_path])
 	if needs_request and not requested:
 		await _wait_for_background_load(started_msec)
+		# Without threads the request stalls the game until everything is read, so the files are
+		# read before it, a few in each covered frame.
+		if not BackgroundSceneLoader.can_load_in_background():
+			await scene_loader.read_in_steps(
+				scene_path, func(ratio: float) -> void: _show_load_progress(ratio, started_msec)
+			)
 		load_error = BackgroundSceneLoader.request(scene_path)
 	var player_state: RefCounted
 	# New Game and Continue replace progress; ordinary travel and respawn carry it over.
@@ -621,10 +634,7 @@ func _transition_scene(
 			if not progress.is_empty() and float(progress[0]) > last_progress:
 				last_progress = float(progress[0])
 				progress_moved_msec = Time.get_ticks_msec()
-				_loading_screen.report_resources(last_progress)
-			# A short wait inside one area stays a plain fade; a long one needs the chart.
-			if Time.get_ticks_msec() - started_msec >= int(chart_delay_seconds * 1000.0):
-				_loading_screen.reveal()
+			_show_load_progress(last_progress, started_msec)
 			if Time.get_ticks_msec() - progress_moved_msec >= int(load_stall_seconds * 1000.0):
 				# Records what a tester's log needs to locate a stuck loader thread.
 				push_warning(
@@ -648,12 +658,10 @@ func _transition_scene(
 		if not EXIT_CATALOG.has_waystone_arrival(destination, destination_trigger_id):
 			error = ERR_INVALID_DATA
 	if error == OK:
+		_render.start_rush()
 		_loading_screen.report_resources(1.0)
 		_loading_screen.prepare_arrival()
-		# Present the chart before scene instantiation / _ready work on the main thread.
-		await _prepare_arrival_render()
-		if scene_path.begins_with(BIOMES_ROOT):
-			await VFX_WARMUP.prepare(self)
+		await _update_chart()
 		if not load_payload.is_empty():
 			error = _prepare_saved_world(destination, load_payload)
 			if error == OK:
@@ -672,8 +680,7 @@ func _transition_scene(
 	if error == OK:
 		# SceneTree signals after the new scene has entered the tree and run _ready().
 		await get_tree().scene_changed
-		# Hidden before the first draw; restored a slice at a time once Foxy is placed.
-		var undrawn := _hide_visuals(get_tree().current_scene)
+		var sweep := ROOM_RENDER_SWEEP.new(get_tree().current_scene, _render)
 		if not load_payload.is_empty():
 			error = _arrive_at_saved_rest_point(load_payload)
 			if error == OK:
@@ -688,15 +695,11 @@ func _transition_scene(
 		# _ready/process_frame do not mean rendering has finished. Keep the first
 		# draw and its resource/pipeline setup behind black, including deferred UI.
 		_settle_arrival_camera()
-		await _reveal_visuals(undrawn)
-		if is_instance_valid(player):
-			await ROOM_RENDER_SWEEP.prepare(get_tree().current_scene, player.camera)
-		if scene_path.begins_with(BIOMES_ROOT):
-			await _warm_up_enemy_effects(scene_path)
-		_preload_neighbors()
-		await scene_loader.wait_until_idle(neighbor_cover_seconds)
+		await sweep.reveal(player.camera if is_instance_valid(player) else null)
+		await _prepare_play(scene_path, started_msec, sweep)
 		_loading_screen.prepare_render()
-		await _prepare_arrival_render()
+		await _update_chart()
+	_render.end_rush()
 	if error != OK and get_tree().current_scene == current_scene and rollback != null:
 		rollback.restore(self)
 		_difficulty_id = previous_difficulty
@@ -714,8 +717,10 @@ func _transition_scene(
 	# The first active physics/animation tick can also upload new visual resources.
 	# Finish that tick behind black instead of letting it stall the visible fade.
 	if not show_waystone_arrival:
-		await _prepare_arrival_render(6)
+		await _render.settle()
 		if error == OK:
+			if respawn:
+				player_respawned.emit()
 			get_node("/root/AudioManager").play_ui(TRANSITION_ARRIVE, TRANSITION_ARRIVE_VOLUME_DB)
 		await _fade_to(0.0, fade_in_seconds)
 	_transition_overlay.hide()
@@ -724,7 +729,6 @@ func _transition_scene(
 	_transition_pending = false
 	if error == OK:
 		_get_merchant_progress().note_area_entered(_get_area_id(scene_path))
-		_preload_neighbors()
 	scene_transition_finished.emit()
 	if error == OK and not respawn and load_payload.is_empty():
 		room_travel_finished.emit(current_path)
@@ -763,7 +767,7 @@ func _play_waystone_arrival() -> void:
 	var fx := WAYSTONE_FX.instantiate() as WaystoneTravelFx
 	get_tree().current_scene.add_child(fx)
 	fx.prepare_arrival(player)
-	await _prepare_arrival_render()
+	await _render.present(CHART_UPDATE_FRAMES)
 	get_node("/root/AudioManager").play_ui(WAYSTONE_ARRIVE, TRANSITION_ARRIVE_VOLUME_DB)
 	var landing := fx.land(player)
 	await _fade_to(0.0, WaystoneTravelFx.REVEAL_SECONDS)
@@ -833,10 +837,12 @@ func _get_note_progress() -> Node:
 ## Reads scenes in the background before they are needed, such as while the main menu is open.
 ## The next arrival keeps only its own neighbours, so these are released after it.
 func preload_scenes(paths: Array[String]) -> void:
+	scene_loader.keep_only(paths)
 	scene_loader.enqueue(paths)
 
 
-## Queues the scenes this room's exits lead to and forgets the rest.
+## Queues the scenes this room's exits lead to and forgets the rest. A scene without exits, such as
+## the main menu, may have asked for scenes of its own.
 ## Skipped without threads: the loads would freeze the room Foxy has just entered.
 func _preload_neighbors() -> void:
 	if not BackgroundSceneLoader.can_load_in_background():
@@ -848,6 +854,8 @@ func _preload_neighbors() -> void:
 			continue
 		if ResourceLoader.exists(path, "PackedScene"):
 			wanted.append(path)
+	if wanted.is_empty():
+		return
 	scene_loader.keep_only(wanted)
 	scene_loader.enqueue(wanted)
 
@@ -875,40 +883,46 @@ func _wait_for_background_load(started_msec: int) -> void:
 		await get_tree().process_frame
 
 
-## Takes the room off every camera layer. Unlike `visible`, no gameplay script writes layers.
-func _hide_visuals(room: Node) -> Array[Array]:
-	var hidden: Array[Array] = []
-	for node: Node in room.find_children("*", "VisualInstance3D", true, false):
-		var visual := node as VisualInstance3D
-		hidden.append([visual, visual.layers])
-		visual.layers = 0
-	return hidden
-
-
-## Spreads the first draw of a room, with its uploads and pipeline setup, across frames.
-func _reveal_visuals(hidden: Array[Array]) -> void:
-	var per_frame := ceili(hidden.size() / float(REVEAL_SLICES))
-	for index in hidden.size():
-		if is_instance_valid(hidden[index][0]):
-			(hidden[index][0] as VisualInstance3D).layers = hidden[index][1]
-		if (index + 1) % per_frame == 0:
-			await _prepare_arrival_render(1)
-
-
-## Compiles the shaders of Foxy's and this room's enemy effects while the screen is covered.
-func _warm_up_enemy_effects(scene_path: String) -> void:
-	var warmup := load(EFFECT_WARMUP_PATH) as GDScript
-	var pending: Array = warmup.find_pending(scene_path, get_tree().current_scene)
-	if pending.is_empty() or not is_instance_valid(player):
-		return
-	# Compiling can take long even within one area, so say that the game is loading.
-	if OS.has_feature(WEB_FEATURE):
+## A short wait inside one area stays a plain fade; a long one needs the chart.
+func _show_load_progress(ratio: float, started_msec: int) -> void:
+	_loading_screen.report_resources(ratio)
+	if Time.get_ticks_msec() - started_msec >= int(chart_delay_seconds * 1000.0):
 		_loading_screen.reveal()
-		var fade := get_tree().create_timer(
-			VoyageLoadingScreen.REVEAL_FADE_SECONDS, true, false, true
-		)
-		await fade.timeout
-	await warmup.prepare(get_tree().current_scene, pending, player)
+
+
+## Reads and draws, while the screen is covered, what would otherwise be read or drawn for the
+## first time in play: the effects that can show in the room and the rooms next to it. The chart
+## comes up if this takes longer than `chart_delay_seconds`.
+func _prepare_play(scene_path: String, started_msec: int, sweep: ROOM_RENDER_SWEEP) -> void:
+	var room := get_tree().current_scene
+	var warmup: GDScript
+	var effects: Array = []
+	if scene_path.begins_with(BIOMES_ROOT) and is_instance_valid(player):
+		warmup = load(EFFECT_WARMUP_PATH) as GDScript
+		effects = warmup.find_pending(scene_path, room)
+	# Preparing effects reads scenes on this thread, which must not meet a background load.
+	var preload_started_msec := Time.get_ticks_msec()
+	scene_loader.is_covered = true
+	if effects.is_empty():
+		_preload_neighbors()
+	var chart_msec := started_msec + int(chart_delay_seconds * 1000.0)
+	var had_pending_shaders := ARRIVAL_RENDER.get_pending_shader_count() > 0
+	if not effects.is_empty():
+		await warmup.prepare(room, effects, player, _render, chart_msec)
+		preload_started_msec = Time.get_ticks_msec()
+		_preload_neighbors()
+	await _render.wait_for_shaders(chart_msec)
+	if had_pending_shaders and is_instance_valid(player):
+		await sweep.draw_again(player.camera)
+	var preload_seconds := (Time.get_ticks_msec() - preload_started_msec) / 1000.0
+	await scene_loader.wait_for_textures(neighbor_cover_seconds - preload_seconds)
+	scene_loader.is_covered = false
+
+
+## Shows the progress made so far before the main thread works for longer.
+func _update_chart() -> void:
+	if _loading_screen.visible:
+		await _render.present(CHART_UPDATE_FRAMES)
 
 
 ## A room lists every exit it was built with, so one that is locked or sealed on arrival is
@@ -924,14 +938,6 @@ func _get_neighbor_paths(scene: Node) -> Array[String]:
 		if trigger != null and trigger.enabled and scene.is_ancestor_of(trigger):
 			paths.append(trigger.destination_scene)
 	return paths
-
-
-func _prepare_arrival_render(frame_count: int = 2) -> void:
-	if DisplayServer.get_name() != "headless":
-		for frame in frame_count:
-			await RenderingServer.frame_post_draw
-	# Start the fade on a fresh tick, rather than consuming the load hitch as its delta.
-	await get_tree().process_frame
 
 
 func _place_player_at_trigger(trigger_id: StringName) -> void:

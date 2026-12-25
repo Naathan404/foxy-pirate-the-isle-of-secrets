@@ -36,6 +36,9 @@ func _ready() -> void:
 	_light.position.y = LIGHT_HEIGHT_METERS
 	add_child(_light)
 	rest_point.rest_started.connect(_on_rest_started, CONNECT_ONE_SHOT)
+	# Nothing left to point out while Foxy sits at the fire; leaving without a rest needs it again.
+	rest_point.fire_tended.connect(_on_fire_tended)
+	rest_point.fire_left.connect(show)
 	set_process(true)
 
 
@@ -52,6 +55,10 @@ func _is_player_beside_fire() -> bool:
 	var offset := player.global_position - global_position
 	offset.y = 0.0
 	return offset.length() <= arrow_hide_radius_meters
+
+
+func _on_fire_tended(_player: Player) -> void:
+	hide()
 
 
 # Set before the rest restores and saves, so Rest and Save writes the flag too.

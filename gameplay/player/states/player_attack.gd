@@ -1,5 +1,8 @@
 extends PlayerState
 
+## Share of a slam's wind-up spent crouching, before the clip leaves the ground.
+const LEAP_START_SHARE := 0.55
+
 @export_group("Forward Step")
 @export_range(0.0, 1.0, 0.01) var step_distance: float = 0.28
 @export_range(0.03, 0.4, 0.01) var step_duration: float = 0.12
@@ -227,8 +230,8 @@ func _on_attack_started(context: AttackContext) -> void:
 		player.visual.set_dagger_combo_index(
 			context.combo_index if context.action == &"normal" else -1
 		)
-	player.visual.set_harpoon_finisher(
-		context.action == &"normal" and _combo_step != null and _combo_step.heavy_impact
+	player.visual.set_combo_step(
+		_combo_step, context.range_units * context.hitbox_multiplier / attack.range_units
 	)
 	player.play_directional_animation(animation_prefix, true)
 	if _uses_aim_pose:
@@ -251,6 +254,17 @@ func _sync_aim_pose() -> void:
 	)
 
 
+## A slam first crouches on the spot; Foxy travels only while the clip has her in the air.
+func _is_gathering_to_leap() -> bool:
+	return (
+		_combo_step != null
+		and _combo_step.ground_slam
+		and controller is WeaponController
+		and controller.get_attack_phase_name() == &"windup"
+		and controller.get_attack_phase_progress() < LEAP_START_SHARE
+	)
+
+
 func _apply_forward_step(delta: float) -> void:
 	if (
 		_combo_step != null
@@ -258,6 +272,8 @@ func _apply_forward_step(delta: float) -> void:
 		and controller is WeaponController
 		and controller.get_attack_phase_name() != &"active"
 	):
+		return
+	if _is_gathering_to_leap():
 		return
 	var distance := _combo_step.step_distance if _combo_step != null else step_distance
 	var duration := (

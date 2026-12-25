@@ -5,6 +5,7 @@ extends RefCounted
 ## carries the last pose into the next attack, and adds aim, tremble and ear motion.
 
 const HELD_WEAPON_DEPTH := preload("res://gameplay/player/held_weapon_depth.gdshader")
+const HARPOON_CLIPS := preload("res://gameplay/player/harpoon_clips.gd")
 const POSES := preload("res://gameplay/player/weapon_pose_library.gd")
 const BOW_STRING := preload("res://gameplay/player/held_bow_string.gd")
 const SWING_TRAIL := preload("res://gameplay/player/held_weapon_trail.gd")
@@ -50,9 +51,6 @@ const WEAPONS := {
 		"aim_limit": 12.0,
 	},
 }
-## Quick harpoon attacks cycle through this many different jabs.
-const HARPOON_JABS := 3
-const JAB_CHAIN_SECONDS := 0.7
 const RELEASE_PROGRESS := 0.5
 const PHYSICS_NONE := 0
 const ELBOW_BEND_SIGN := {"l": -1.0, "r": 1.0}
@@ -101,10 +99,17 @@ var ground_height: float = -INF
 var _weapon_id: StringName
 var _secondary: bool = false
 var _clip: StringName = &"bow"
-var _jab: int = -1
+## The harpoon's ordinary attacks play this Spine clip instead of a pose over the idle one.
+var _spine_clip: String = ""
 ## The next harpoon attack is the combo finisher and uses its own heavy clip.
-var _finisher: bool = false
-var _since_attack: float = INF
+var _combo_step: MeleeComboStep
+## Forged reach against the weapon's own; the clip's streaks grow with it.
+var _reach_scale := 1.0
+var _clip_progress: float = 0.0
+## Clip time played past the end of the attack, while Foxy brings the spear back.
+var _settle_seconds: float = 0.0
+var _clip_pose := PackedFloat32Array()
+var _chain_from := PackedFloat32Array()
 var _spine: Node3D
 var _weapon: Sprite3D
 var _string: BOW_STRING
@@ -173,8 +178,9 @@ func set_attack(weapon_id: StringName, secondary: bool, is_attacking: bool, rest
 	_start_clip()
 
 
-func set_finisher(value: bool) -> void:
-	_finisher = value
+func set_combo_step(step: MeleeComboStep, reach_scale: float) -> void:
+	_combo_step = step
+	_reach_scale = reach_scale
 
 
 func set_progress(value: float) -> void:
@@ -190,6 +196,8 @@ func drop() -> void:
 	_weight = 0.0
 	_carry_remaining = 0.0
 	_pose.clear()
+	_spine_clip = ""
+	_clip_pose.clear()
 	_aim_ready = false
 	_previous_head = Vector2.INF
 	_ear_angle = 0.0
@@ -202,23 +210,27 @@ func drop() -> void:
 	_restore_front_arm()
 
 
+## The Spine clip that carries the current attack, or empty while poses bend the idle clip.
+func get_spine_clip() -> String:
+	return _spine_clip if active else ""
+
+
 ## Advances blending and secondary motion; call once per drawn frame while time runs.
 func tick(delta: float) -> void:
-	if _since_attack < JAB_CHAIN_SECONDS:
-		_since_attack += delta
 	if not active:
 		return
 	_advance_progress(delta)
 	if attacking:
-		_since_attack = 0.0
 		_weight = minf(1.0, _weight + delta / DRAW_SECONDS)
-	elif _shown >= 1.0:
+	elif _shown >= 1.0 and not _is_settling():
 		_hold_remaining -= delta
 		if _hold_remaining <= 0.0:
 			_weight -= delta / STOW_SECONDS
 	if _weight <= 0.0 and not attacking:
 		drop()
 		return
+	if not _spine_clip.is_empty():
+		_sync_spine_clip(delta)
 	_carry_remaining = maxf(0.0, _carry_remaining - delta)
 	_aim = lerp_angle(_aim, _target_aim(), 1.0 - exp(-AIM_FOLLOW_RATE * delta))
 	var bracing := _secondary and _shown > 0.0 and _shown <= RELEASE_PROGRESS
@@ -229,6 +241,9 @@ func tick(delta: float) -> void:
 
 ## Art-space position of the weapon's business end in the world; false while nothing is held.
 func get_tip_position() -> Variant:
+	if active and not _spine_clip.is_empty():
+		var tip: Vector2 = HARPOON_CLIPS.tip_position(_spine.get_skeleton())
+		return _spine.global_transform * _to_art(tip, _spine.get("pixel_size"))
 	if not active or not is_instance_valid(_weapon) or not _weapon.visible:
 		return null
 	return _spine.global_transform * _image_point(WEAPONS[_weapon_id].tip)
@@ -253,6 +268,16 @@ func create_weapon_ghost(tint: Color) -> Sprite3D:
 ## Runs on freshly applied idle bones, before their world transforms are built.
 func apply_pose() -> void:
 	if not active:
+		return
+	if not _spine_clip.is_empty():
+		if not _aim_ready:
+			_aim_ready = true
+			_aim = _target_aim()
+		var share := HARPOON_CLIPS.chain_share(_spine_clip, _clip_progress)
+		_clip_pose = HARPOON_CLIPS.chain(_spine.get_skeleton(), _chain_from, share)
+		HARPOON_CLIPS.pose(
+			_spine.get_skeleton(), _spine_clip, _aim, _reach_scale, PHYSICS_NONE
+		)
 		return
 	_pose = _current_pose()
 	var blend := smoothstep(0.0, 1.0, _weight)
@@ -282,7 +307,7 @@ func apply_pose() -> void:
 
 ## Runs once the bones are in their final place, so the weapon never trails the hands.
 func update_art() -> void:
-	if not active:
+	if not active or not _spine_clip.is_empty():
 		return
 	var skeleton = _spine.get_skeleton()
 	var head = skeleton.find_bone("head").get_applied_pose()
@@ -315,19 +340,23 @@ func update_art() -> void:
 func _start_clip() -> void:
 	var previous := _pose
 	_clip = _weapon_id
+	_spine_clip = ""
 	if _secondary:
 		_clip = StringName(String(_weapon_id) + "_skill")
-	elif _weapon_id == &"harpoon" and _finisher:
-		_jab = -1
-		_clip = &"harpoon_finisher"
 	elif _weapon_id == &"harpoon":
-		_jab = (_jab + 1) % HARPOON_JABS if _since_attack < JAB_CHAIN_SECONDS else 0
-		_clip = StringName("harpoon_%d" % _jab)
+		_spine_clip = HARPOON_CLIPS.clip_for(_combo_step)
 	_progress = 0.0
 	_shown = 0.0
+	_clip_progress = 0.0
+	_settle_seconds = 0.0
 	_progress_rate = 0.0
 	_brace_seconds = 0.0
 	_carry_remaining = 0.0
+	if not _spine_clip.is_empty():
+		_hide_pose_art()
+		_chain_from = _clip_pose.duplicate()
+		return
+	_clip_pose.clear()
 	if previous.is_empty():
 		return
 	var first := POSES.sample(_clip, 0.0)
@@ -335,6 +364,34 @@ func _start_clip() -> void:
 	for part in first.size():
 		_carry.append(previous[part] - first[part])
 	_carry_remaining = CARRY_SECONDS
+
+
+## A pose attack (Thunder Star) may have left its weapon out and the front arm in another slot.
+func _hide_pose_art() -> void:
+	_pose.clear()
+	_weapon.hide()
+	_string.hide()
+	_trail.clear()
+	_restore_front_arm()
+
+
+## The clip follows the drawn progress. Guessing a frame ahead overshot whenever a phase with
+## another speed began, and the clip then stood still for a frame right at the hit.
+func _sync_spine_clip(delta: float) -> void:
+	_clip_progress = _shown
+	var track = _spine.get_animation_state().get_track(0)
+	if track != null:
+		track.set_track_time(HARPOON_CLIPS.time_at(_spine_clip, _clip_progress) + _settle_seconds)
+	if _is_settling():
+		_settle_seconds += delta
+
+
+## True after the last strike of a chain until its clip has brought the spear back.
+func _is_settling() -> bool:
+	if attacking or _spine_clip.is_empty() or _shown < 1.0:
+		return false
+	var ends_at := HARPOON_CLIPS.time_at(_spine_clip, 1.0) + _settle_seconds
+	return ends_at < HARPOON_CLIPS.SETTLED_AT[_spine_clip]
 
 
 func _advance_progress(delta: float) -> void:

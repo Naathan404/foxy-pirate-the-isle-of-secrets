@@ -145,6 +145,8 @@ func bind_runtime(runtime: CharmRuntime) -> void:
 		_runtime.cooldown_ready.connect(_on_cooldown_ready)
 		_runtime.cooldown_elapsed.connect(_on_cooldown_elapsed)
 		_runtime.counter_changed.connect(_on_counter_changed)
+		# Reading the icon back from the graphics card takes a moment, better now than in a fight.
+		_accent_color()
 	var counter_value := _runtime.counter if _runtime != null else CharmRuntime.COUNTER_HIDDEN
 	_set_counter(counter_value, false)
 	if is_inside_tree():

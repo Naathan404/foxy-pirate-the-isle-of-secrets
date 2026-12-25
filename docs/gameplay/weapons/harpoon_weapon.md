@@ -10,25 +10,39 @@ theme. The prototype is granted in `Foxy/WeaponController.collection`, with
 does not change the default equipped weapon. Production crafting can use the
 existing collection flags; no NPC, shop, or crafting implementation is added.
 
-## Combo finisher
+## Combo
 
-The normal thrust is a five-step chain (`AttackData.combo_steps` in `weapon_harpoon.tres`, the same
-`MeleeComboStep` system as the Dagger). Steps 1-4 keep the original thrust (0.08 / 0.09 / 0.12 s,
-damage x1, no step forward). Step 5 is the finisher (`heavy_impact = true`):
+LMB is a five-step chain (`AttackData.combo_steps` in `weapon_harpoon.tres`, the same
+`MeleeComboStep` system as the Dagger). Each step plays the matching Spine clip and hits where
+that clip strikes:
 
-| Setting | Thrusts 1-4 | Finisher |
-| --- | --- | --- |
-| Startup / active / recovery | 0.08 / 0.09 / 0.12 s | 0.22 / 0.14 / 0.26 s |
-| Damage, stagger, knockback | x1, x1, x1 | x2, x1.5, x2 |
-| Reach, lane width | 4.2, 0.42 | x1.4 reach, x1.6 width (`finisher_width_multiplier`) |
-| Step forward | none | 1.2 m during the active phase |
-| Feedback | normal | longer hitstop, 12 px shake, shockwave on first hit, lower swing pitch |
+| Setting | 1, 3: thrust | 2, 4: upward sweep | 5: leap and slam |
+| --- | --- | --- | --- |
+| Clip | `Harpoon_Attack_1` | `Harpoon_Attack_2` | `Harpoon_Attack_3` |
+| Startup / active / recovery | 0.08 / 0.09 / 0.12 s | 0.1 / 0.1 / 0.14 s | 0.3 / 0.14 / 0.3 s |
+| Hit area | straight lane, reach 4.2 | 60 degrees to either side, reach x0.85 (about 3.6 m) | flat ring 2.0 m to either side and 1.3 m in depth, centre 0.48 of the range ahead |
+| Damage, stagger, knockback | x1, x1, x1 | x1, x1, x1 | x1.5, x1.5, x2 |
+| Step forward | none | none | 1.2 m leap |
+| Effect | the clip's streaks | the clip's crescent | the clip's burst and ring, longer hitstop, shake |
 
-The combo resets 0.5 s after a thrust ends (`combo_reset_seconds`) or when Thunder Star, a dash cancel
-that interrupts it, or a weapon change resets it. `HarpoonThrust` reads `context.combo_step` for the
-finisher's reach and feedback. The finisher uses its own `harpoon_finisher` pose in
-`weapon_pose_library.gd`; `PlayerAttack` tells the animator through `PlayerVisual.set_harpoon_finisher`.
-Existing Forge, charm and critical rules apply to every step. The aim cone below still applies.
+A sweep passes from one side to the other during the active phase, so each enemy is hit when the
+blade reaches it. The slam (`MeleeComboStep.ground_slam`) hits everything in the circle at landing.
+No step hits enemies directly beside or behind Foxy.
+
+`gameplay/player/harpoon_clips.gd` picks the clip and maps attack progress to clip time, so Forge
+speed changes keep the pose and the hit together. It also enlarges the spear to its Thunder Star
+size and scales the artist's streaks to the hit area, forged range included. The attack draws no
+effects of its own besides the spark at the spearhead when it hits. Both hands hold the same place on
+the shaft in every strike (`GRIPS`). A chained strike eases out of the pose the last one ended in
+over its whole wind-up (`CHAINED_UNTIL`); only the final strike plays its clip to the end
+(`SETTLED_AT`). `time_at` runs a smooth curve through the `TIMING` points, so keep both columns
+rising. The clips do not key the arm bones: `pose` returns them to the shoulders on every frame
+before turning them to the aim, otherwise the turns add up and the arms circle the chest. If a clip's strike moves in a new export,
+update its `TIMING` and scale there; if a hit area changes, change both files.
+
+The combo resets 0.5 s after a step ends (`combo_reset_seconds`) or when Thunder Star, a dash cancel
+that interrupts it, or a weapon change resets it. Existing Forge, charm and critical rules apply to
+every step. The aim cone below still applies.
 
 ## Aim cone
 
@@ -40,7 +54,7 @@ direction and target follow the cursor whatever weapon is equipped.
 
 ## Controls and initial balance
 
-Equip Thunderpike from inventory's equipment tab. LMB performs a thrust in the mouse
+Equip Thunderpike from inventory's equipment tab. LMB performs the next combo step in the mouse
 direction; RMB requires full CP and starts Thunder Star.
 
 | Setting | Thrust | Thunder Star |
@@ -54,10 +68,8 @@ direction; RMB requires full CP and starts Thunder Star.
 | Stagger multiplier | 1 | 2 (burst only) |
 
 Timing rows are authored values, divided by the base attack speed of 1.25 and
-Forge speed. Normal thrusts hit every enemy in the lane once per attack and render
-a matching-width lance. The actor stays planted through the strike: locomotion is
-zero and `forward_step_enabled` is false, preventing forward sliding or carried
-step velocity. Thunder Star keeps its own skill-controlled dash. Base critical chance is 8%
+Forge speed. Normal thrusts hit every enemy in the lane once per attack. Foxy stays planted through thrusts and sweeps; only the slam
+leaps forward. Thunder Star keeps its own skill-controlled dash. Base critical chance is 8%
 with x1.8 damage. Base stagger is 10; CP gain is 50 per confirmed enemy hit before Forge.
 Stats live in `data/weapon/weapon_harpoon.tres` and execution scene exports.
 Existing damage, critical, timing, range, melee-hitbox, stagger, CP gain and
@@ -161,8 +173,8 @@ hitstop and layered sound. It draws its own warning, so `show_aim_telegraph` is 
 - Animation library: `gameplay/player/harpoon_animations.tres`.
 - Attack scenes: `gameplay/weapons/attack scenes/harpoon_thrust.tscn` and
   `harpoon_star.tscn`, with their matching scripts.
-- VFX: `gameplay/weapons/harpoon_thrust_vfx.tscn`, `.gd`, and `harpoon_lane.gdshader`.
-  Normal jabs leave `harpoon_thrust_trail.gd`, drawn with `weapon_smear.gdshader`.
+- VFX: the normal chain uses the streaks in the Spine clips. `harpoon_thrust_vfx.tscn`,
+  `harpoon_thrust_trail.gd` and `harpoon_lane.gdshader` are no longer used.
 - Foxy's poses: see [weapon animation](spine_weapon_animation.md).
 
 Both raster assets were generated with the built-in imagegen tool using the

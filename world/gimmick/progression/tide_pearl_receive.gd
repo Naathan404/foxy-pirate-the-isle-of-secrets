@@ -178,6 +178,7 @@ func _prepare_idle() -> void:
 		_spine_mode = _spine.process_mode
 		_spine.process_mode = Node.PROCESS_MODE_ALWAYS
 	visual.play_cinematic_idle_down(_camera)
+	visual.play_receive()
 
 
 func _finish() -> void:

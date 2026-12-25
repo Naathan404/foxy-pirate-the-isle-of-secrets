@@ -47,6 +47,7 @@ func _enter() -> void:
 
 	player.cancel_attack()
 	player.play_directional_animation("hit", true)
+	player.visual.fit_hit_duration(timer)
 
 
 func _update(delta: float) -> void:

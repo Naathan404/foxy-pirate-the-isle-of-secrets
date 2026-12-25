@@ -5,15 +5,20 @@ extends Node3D
 ## respawn point and resets the visited rooms (enemies and breakables return, layouts
 ## reshuffle); REST and SAVE also writes the save afterwards. Elsewhere the campfire
 ## explains that it cannot be used and changes nothing. Entering a room never saves.
+## A rest that restored HP ends with a meal: Foxy eats, stands up, and only then is it over.
 
-## Emitted once the rest fade has finished, before the menu closes or shows a save result.
+## Emitted once the rest fade and the meal have finished, before the menu closes or shows a save
+## result.
 signal rested(player: Player)
 signal save_finished(error: Error)
 signal rest_started(player: Player)
+## Foxy sat down at the fire or left it; the flames burn for as long as Foxy stays.
+signal fire_tended(player: Player)
+signal fire_left
 
 const TEXT := preload("res://ui/localization/game_text.gd")
-const REST_CAMERA_SCALE := 0.87
-const CAMERA_BLEND_SECONDS := 0.85
+const PLAYER_HUD_PATH := ^"PlayerHUD"
+const SCENERY_VISIBILITY_GROUP := &"scenery_visibility"
 
 @export var choice_message: String = "Rest by the fire to restore HP and stamina."
 @export var unsafe_message: String = "This fire is too exposed. You cannot rest or save here."
@@ -21,16 +26,27 @@ const CAMERA_BLEND_SECONDS := 0.85
 @export var rested_toast: String = "Rested · HP and stamina restored"
 @export var resting_caption: String = "Foxy dozes beside the fire..."
 @export var saving_caption: String = "Foxy writes the voyage into the log..."
+@export_group("Close-up")
+## Camera distance while Foxy sits by the fire, as a share of the normal follow distance.
+@export_range(0.3, 1.0, 0.01) var close_up_distance_scale: float = 0.5
+## The camera leans in a little more once a rest is chosen.
+@export_range(0.3, 1.0, 0.01) var resting_distance_scale: float = 0.44
+@export_range(0.0, 3.0, 0.05, "suffix:s") var camera_in_seconds: float = 1.1
+@export_range(0.0, 3.0, 0.05, "suffix:s") var camera_out_seconds: float = 0.85
+## Height of the framed point, between Foxy's feet and the tips of the flames.
+@export_range(0.0, 4.0, 0.05, "suffix:m") var framing_height_meters: float = 1.6
 
 var _resting_player: Player
 var _saved_requested := false
 var _save_error: Error = OK
 var _presentation_active := false
-var _visual_process_mode: Node.ProcessMode
-var _camera_process_mode: Node.ProcessMode
-var _interaction_process_mode: Node.ProcessMode
+var _eating := false
+## The meal already ended with Foxy on her feet.
+var _stood_up := false
+## What stays alive while the world is paused, with the process mode to give back.
+var _kept_awake: Dictionary[Node, Node.ProcessMode] = {}
 var _rest_camera: BoundedFollowCamera3D
-var _camera_distance_scale := 1.0
+var _hud: CanvasLayer
 
 @onready var _interaction: NpcInteractionArea = $InteractionArea
 @onready var _spawn: Marker3D = $Spawn
@@ -80,9 +96,9 @@ func is_menu_open() -> bool:
 	return _menu.is_open()
 
 
-## True while the rest fade is running.
+## True while the rest fade or the meal after it is running.
 func is_resting() -> bool:
-	return _menu.is_fading()
+	return _menu.is_fading() or _eating
 
 
 ## Same path as pressing the interact key next to the fire: opens the choice menu.
@@ -105,12 +121,9 @@ func rest(player: Player) -> bool:
 
 ## Picks REST (`save` false) or REST and SAVE (`save` true) from the open menu.
 func choose_rest(save: bool) -> bool:
-	if not _menu.are_rest_choices_available() or _menu.is_fading():
+	if not _menu.are_rest_choices_available() or is_resting():
 		return false
-	if is_instance_valid(_rest_camera):
-		_rest_camera.zoom_follow_distance(
-			_camera_distance_scale * REST_CAMERA_SCALE, CAMERA_BLEND_SECONDS
-		)
+	_lean_camera(resting_distance_scale)
 	rest_started.emit(_resting_player)
 	# The rest itself happens while the screen is black.
 	_menu.play_rest_fade(
@@ -122,7 +135,7 @@ func choose_rest(save: bool) -> bool:
 
 
 func close_menu() -> void:
-	if not _menu.is_open():
+	if not _menu.is_open() or _eating:
 		return
 	_menu.close()
 	_end_presentation()
@@ -134,15 +147,36 @@ func close_menu() -> void:
 func _restore_while_dark(player: Player, save: bool) -> void:
 	get_node("/root/GameManager").room_states.begin_new_cycle(get_location())
 	if is_instance_valid(player):
+		if player.hp.get_current_hp() < player.hp.get_max_hp():
+			_start_meal(player)
 		player.hp.set_current_hp(player.hp.get_max_hp())
 		player.stamina.set_current_sp(player.stamina.get_max_sp())
 	_save_error = _write_save() if save else OK
 	_saved_requested = save
 
 
+## Starts in the dark, so the fire comes back into view with the fish in Foxy's hands.
+func _start_meal(player: Player) -> void:
+	if not is_instance_valid(player.performance) or not player.performance.eat_and_stand_up():
+		return
+	_eating = true
+	player.visual.performance_ended.connect(_on_meal_finished.bind(player), CONNECT_ONE_SHOT)
+
+
+func _on_meal_finished(player: Player) -> void:
+	_eating = false
+	_stood_up = true
+	if _presentation_active and not _menu.is_fading():
+		_complete_rest(player)
+
+
 func _on_rest_finished(player: Player) -> void:
-	if is_instance_valid(_rest_camera):
-		_rest_camera.zoom_follow_distance(_camera_distance_scale, CAMERA_BLEND_SECONDS)
+	if not _eating:
+		_complete_rest(player)
+
+
+func _complete_rest(player: Player) -> void:
+	_lean_camera(close_up_distance_scale)
 	rested.emit(player)
 	if not _saved_requested:
 		close_menu()
@@ -199,28 +233,67 @@ func _begin_presentation(player: Player) -> void:
 		player.last_facing_direction = facing.normalized()
 	player.hold_for_dialogue()
 	player.play_directional_animation("idle")
-	_interaction_process_mode = _interaction.process_mode
-	_interaction.process_mode = Node.PROCESS_MODE_ALWAYS
-	_visual_process_mode = player.visual.process_mode
-	player.visual.process_mode = Node.PROCESS_MODE_ALWAYS
+	if is_instance_valid(player.performance):
+		player.performance.sit_down(is_save_allowed())
+	_keep_awake(_interaction)
+	_keep_awake(player.visual)
+	# Trees that slide in front of Foxy as the camera moves in must still turn see-through.
+	_keep_awake(get_tree().get_first_node_in_group(SCENERY_VISIBILITY_GROUP))
 	_rest_camera = player.camera as BoundedFollowCamera3D
 	if is_instance_valid(_rest_camera):
-		_camera_process_mode = _rest_camera.process_mode
-		_camera_distance_scale = _rest_camera.follow_distance_scale
-		_rest_camera.process_mode = Node.PROCESS_MODE_ALWAYS
+		_keep_awake(_rest_camera)
+		_rest_camera.begin_close_up(
+			self,
+			_get_framing_point(player),
+			close_up_distance_scale,
+			_menu.get_stage_anchor(),
+			camera_in_seconds
+		)
+	# The sheet shows HP and SP itself; the HUD would only cover the close-up.
+	_hud = player.get_node_or_null(PLAYER_HUD_PATH) as CanvasLayer
+	if _hud != null and _hud.visible:
+		_hud.hide()
+	else:
+		_hud = null
+	_stood_up = false
 	_presentation_active = true
+	fire_tended.emit(player)
+
+
+func _keep_awake(node: Node) -> void:
+	if node == null:
+		return
+	_kept_awake[node] = node.process_mode
+	node.process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+## Foxy and the fire share the middle of the shot, whichever side Foxy sits on.
+func _get_framing_point(player: Player) -> Vector3:
+	return player.global_position.lerp(global_position, 0.5) + Vector3.UP * framing_height_meters
+
+
+func _lean_camera(distance_scale: float) -> void:
+	if is_instance_valid(_rest_camera):
+		_rest_camera.lean_close_up(self, distance_scale, camera_out_seconds)
 
 
 func _end_presentation(immediate: bool = false) -> void:
 	if not _presentation_active:
 		return
 	_presentation_active = false
-	_interaction.process_mode = _interaction_process_mode
+	_eating = false
+	for node: Variant in _kept_awake:
+		if is_instance_valid(node):
+			(node as Node).process_mode = _kept_awake[node]
+	_kept_awake.clear()
 	if is_instance_valid(_resting_player) and is_instance_valid(_resting_player.visual):
-		_resting_player.visual.process_mode = _visual_process_mode
+		var must_stand := not immediate and not _stood_up
+		if must_stand and is_instance_valid(_resting_player.performance):
+			_resting_player.performance.stand_up()
 	if is_instance_valid(_rest_camera):
-		_rest_camera.zoom_follow_distance(
-			_camera_distance_scale, 0.0 if immediate else CAMERA_BLEND_SECONDS
-		)
-		_rest_camera.process_mode = _camera_process_mode
+		_rest_camera.end_area_framing(self, 0.0 if immediate else camera_out_seconds)
 	_rest_camera = null
+	if is_instance_valid(_hud):
+		_hud.show()
+	_hud = null
+	fire_left.emit()

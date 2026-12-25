@@ -324,16 +324,25 @@ Khi thêm lời thoại có token, giữ cách viết hoa/thường như các v�
 
 ## Tư thế, nói chuyện và bay của Pico
 
-Hình Pico xoay đủ theo góc camera, chân vẫn neo tại điểm đậu. Shader chung
-`world/effects/camera_facing_art.gdshader` tính depth theo mặt phẳng đứng qua chân,
-để hình nghiêng không xuyên hoặc cắt ngang công trình và nhân vật ở cạnh nhau.
+Pico dùng rig Spine `assets/spine/pico/` (cách dựng lại ở README trong thư mục đó).
+`pico_visual.gd` (node `Visual` trong `pico.tscn`) chọn clip và xoay hình theo camera;
+`pico.gd` lo bay, đáp, nền và bóng. Gốc rig nằm giữa hai chân nên chân luôn neo tại điểm đậu.
+Độ sâu dùng `SpineGroundDepth` như Silas và Tortuga.
+Không gắn `pico_skeleton.tres` thẳng vào `pico.tscn` hay `preload` nó: autoload nạp sẵn scene
+này, còn lần import đầu của CI chưa có importer Spine. `pico_visual.gd` nạp rig lúc chạy.
 Ở Cove, Pico đáp hơi phía trước Foxy (`PLAYER_PERCH_OFFSET`).
 
-`pico_ground_sheet.png` gồm hai ô bằng nhau: đậu gấp cánh/mỏ đóng và đậu/mỏ mở.
-`pico_wing_sheet.png` gồm cánh lên/cánh xuống với chân co. UI phát
-`speech_changed(active)` theo lúc chữ đang chạy và trong lời nhắc; Pico ngậm mỏ
-khi hết câu hoặc người chơi bỏ qua hiệu ứng chữ. Gật đầu nhẹ theo nhịp nói;
-chân luôn neo cố định, idle chỉ co giãn thở nhẹ. Pause dừng cả thoại lẫn hoạt ảnh.
+| Clip | Khi nào |
+| --- | --- |
+| `idle` | Đứng yên |
+| `fly` | Đang bay hoặc lơ lửng; tiếng đập cánh phát ở mỗi nhịp hạ cánh của clip |
+| `land` | Bắt đầu 0,4 giây trước khi chặng bay kết thúc để chân chạm đất đúng lúc |
+| `talk`, `talk_bored`, `talk_sad`, `talk_surprised` | Đang nói, theo cảm xúc của câu |
+
+UI phát `speech_changed(active, mood)` theo lúc chữ đang chạy và trong lời nhắc; Pico về `idle`
+khi hết câu hoặc người chơi bỏ qua hiệu ứng chữ. Cảm xúc lấy theo khóa thoại trong
+`pico_moods.gd`; câu không có trong bảng dùng `talk`. Khi thêm câu buồn, chán hoặc bất ngờ,
+thêm khóa của câu vào bảng đó. Pause dừng cả thoại lẫn hoạt ảnh.
 
 Pico dò nền bằng ray trên `CombatLayers.WORLD` khi hạ cánh, loại chính body của
 nó khỏi ray. Marker điểm đến chỉ định X/Z, cao độ được lấy từ mặt nền thật.
@@ -342,10 +351,8 @@ Chân đặt cao hơn mặt va chạm 0.04 m, có bóng tiếp xúc mềm và co
 Pico được vẽ đúng thứ tự. `start_airborne` bật ở bãi tutorial: trong lúc chờ
 bay vào, Pico vẫn đập cánh/nhấp nhô; không treo tư thế đứng trên không.
 
-Các sheet được hiệu chỉnh một lần qua `GROUND_ART_BOUNDS`/`WING_ART_BOUNDS`
-trong `pico.gd`, bỏ qua pixel alpha rất nhạt ở viền xuất ảnh. Không fit lại
-kích thước theo từng tư thế. Nếu thay sheet, cập nhật bounds và ô atlas preview
-trong `pico.tscn`. Texture dùng mipmap/linear filtering để ổn định khi thu nhỏ.
+`body_height_meters` tính từ chân tới chóp mũ, không kể lông mũ. Không fit lại kích thước
+theo từng tư thế.
 Trước một đoạn thoại, tutorial chờ Pico hoàn tất chặng bay đang diễn ra.
 
 ## Bài học Charm đầu tiên (`room_13`)

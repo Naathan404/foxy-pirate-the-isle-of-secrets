@@ -19,6 +19,7 @@ const LOW_HP_PULSE_STRENGTH := 0.2
 const STUN_PULSE_SPEED := 10.0
 const STUN_PULSE_STRENGTH := 0.45
 const FLASH_PARAM := &"flash"
+const WARMUP_KEY := "boss_health_bar"
 ## Joined only while the bar is on screen, so other top-of-screen HUD can step aside.
 const SHOWN_GROUP := &"boss_health_shown"
 
@@ -85,6 +86,21 @@ func _ready() -> void:
 		DEVELOPMENT_TOOLS.mount(self, "Boss", control, func() -> bool: return visible)
 	get_viewport().size_changed.connect(_resize_hud)
 	_resize_hud()
+
+
+## Read by the loading screen's effect warmup, which draws the full bar once.
+func get_warmup_key() -> String:
+	return WARMUP_KEY
+
+
+func get_warmup_visuals() -> Array[Node]:
+	var layer := CanvasLayer.new()
+	# No flags: a copy without scripts, signals or groups.
+	var copy := _root.duplicate(0)
+	for full_bar: ProgressBar in copy.find_children("*", "ProgressBar", true, false):
+		full_bar.value = full_bar.max_value
+	layer.add_child(copy)
+	return [layer]
 
 
 func _on_visibility_changed() -> void:
