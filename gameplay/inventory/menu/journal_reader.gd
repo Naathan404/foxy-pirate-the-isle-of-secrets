@@ -13,6 +13,7 @@ const PORTRAIT_GLOW: Material = preload("res://gameplay/inventory/menu/icon_glow
 const HEALTH_ICON: Texture2D = preload("res://assets/ui/HUD_Fox/Journey/health_icon.svg")
 const ATTACK_ICON: Texture2D = preload("res://assets/ui/HUD_Fox/Journey/attack_icon.svg")
 const ELITE_ICON: Texture2D = preload("res://assets/ui/HUD_Fox/Journey/Elite_Icon.png")
+const SCROLL_HINT := "JOURNAL_READER_SCROLL_HINT"
 const CLOSE_ACTION := &"ui_cancel"
 const PAPER_RECT_PARAM := &"rect_size"
 const CENTER_RATIO := 0.5
@@ -74,11 +75,9 @@ var _side_text: JournalPageText
 
 
 func _ready() -> void:
-	if TOUCH_UI.enabled():
-		($Root/BackHint as Button).pressed.connect(close)
-		($Root/ScrollHint/Wheel as CanvasItem).hide()
-		var scroll_label := $Root/ScrollHint/Label as Label
-		scroll_label.text = TOUCH_UI.key(scroll_label.text)
+	($Root/BackHint as Button).pressed.connect(close)
+	get_node("/root/GameSettings").bindings_changed.connect(_refresh_scroll_hint)
+	_refresh_scroll_hint()
 	_main_text = JournalPageText.new(heading_size, body_size, loot_icon_pixels)
 	_side_text = JournalPageText.new(side_heading_size, side_body_size, loot_icon_pixels)
 	for scroll: ScrollContainer in _fades:
@@ -88,6 +87,12 @@ func _ready() -> void:
 	_paper.resized.connect(_update_paper_mask)
 	_update_paper_mask()
 	hide()
+
+
+## Touch swipes where the desktop rolls the wheel.
+func _refresh_scroll_hint() -> void:
+	($Root/ScrollHint/Wheel as CanvasItem).visible = not TOUCH_UI.enabled()
+	($Root/ScrollHint/Label as Label).text = TOUCH_UI.key(SCROLL_HINT)
 
 
 ## Runs before the Inventory's own input handling, which sits higher in the tree.

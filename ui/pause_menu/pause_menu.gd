@@ -60,8 +60,8 @@ var _window_settle_timer: Timer
 
 
 func _ready() -> void:
-	if TOUCH_UI.enabled():
-		($Root/Slide/Page/Content/Actions/Hint as CanvasItem).visibility_layer = 0
+	get_node("/root/GameSettings").bindings_changed.connect(_refresh_key_hint)
+	_refresh_key_hint()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_window().focus_exited.connect(_pause_on_focus_loss)
 	get_window().focus_entered.connect(set_process.bind(false))
@@ -93,6 +93,13 @@ func _ready() -> void:
 	get_node("/root/GameManager").scene_transition_finished.connect(_on_transition_finished)
 	if OS.has_feature("web"):
 		_watch_window_size()
+
+
+## Touch has no keys to name.
+func _refresh_key_hint() -> void:
+	($Root/Slide/Page/Content/Actions/Hint as CanvasItem).visibility_layer = (
+		0 if TOUCH_UI.enabled() else 1
+	)
 
 
 func _notification(what: int) -> void:

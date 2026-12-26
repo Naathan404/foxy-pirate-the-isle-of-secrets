@@ -113,6 +113,19 @@ const MESSAGES := {
 	"SETTINGS_RESTORED": ["Defaults restored.", "Đã khôi phục mặc định."],
 	"SETTINGS_SAVE_ERROR": ["Could not save settings (%s).", "Không lưu được cài đặt (%s)."],
 	"SETTINGS_CAPTURE": ["Press an input  /  Esc to cancel", "Nhấn phím muốn gán  /  Esc để hủy"],
+	"SETTINGS_SCHEME": ["Control style", "Kiểu điều khiển"],
+	"SETTINGS_SCHEME_PC": ["PC", "Máy tính"],
+	"SETTINGS_SCHEME_MOBILE": ["Mobile", "Điện thoại"],
+	"SETTINGS_PREVIEW_MOBILE":
+	[
+		"Preview only: keys do not move Foxy. Click the on-screen buttons.",
+		"Đang xem thử: phím không điều khiển Foxy. Hãy bấm các nút trên màn hình."
+	],
+	"SETTINGS_PREVIEW_PC":
+	[
+		"Preview only: touch cannot control Foxy. Tap Pause to switch back.",
+		"Đang xem thử: không điều khiển được Foxy. Chạm Tạm dừng để đổi lại."
+	],
 	"SETTINGS_BIND_INFO":
 	[
 		"Select a binding to change it. Escape returns to the menu.",

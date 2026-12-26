@@ -1,6 +1,6 @@
 extends RefCounted
 ## Single answer to "is this a touch device?", shared by every screen with a touch variant.
-## Desktop can preview the touch UI with `-- --mobile-controls`.
+## The player can switch in the settings; `-- --mobile-controls` starts a computer on touch.
 
 const PREVIEW_ARGUMENT := "--mobile-controls"
 const TOUCH_SUFFIX := "_TOUCH"
@@ -29,13 +29,33 @@ const SOCKET_NUMBERS := {&"charm_slot_q": "1", &"charm_slot_e": "2", &"charm_slo
 static var _enabled := -1
 
 
+## A phone or tablet, whatever controls the player is looking at.
+static func is_native() -> bool:
+	for feature in TOUCH_FEATURES:
+		if OS.has_feature(feature):
+			return true
+	return false
+
+
+## Whether the touch controls are the ones on screen.
 static func enabled() -> bool:
 	if _enabled < 0:
-		var touch := PREVIEW_ARGUMENT in OS.get_cmdline_user_args()
-		for feature in TOUCH_FEATURES:
-			touch = touch or OS.has_feature(feature)
-		_enabled = int(touch)
+		_enabled = int(is_native() or PREVIEW_ARGUMENT in OS.get_cmdline_user_args())
 	return _enabled == 1
+
+
+static func set_enabled(value: bool) -> void:
+	_enabled = int(value)
+
+
+## Touch controls shown on a computer, where the mouse stands in for a finger.
+static func is_simulated() -> bool:
+	return enabled() and not is_native()
+
+
+## Looking at the other device's controls: they show, but hardware input does not drive Foxy.
+static func is_preview() -> bool:
+	return enabled() != is_native()
 
 
 ## The touch wording of a catalog key when this is a touch device and one exists.
@@ -67,7 +87,7 @@ static func is_tap(event: InputEvent) -> bool:
 		return touch.pressed and not touch.canceled
 	var click := event as InputEventMouseButton
 	return (
-		PREVIEW_ARGUMENT in OS.get_cmdline_user_args()
+		not is_native()
 		and click != null
 		and click.pressed
 		and click.button_index == MOUSE_BUTTON_LEFT

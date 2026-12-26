@@ -27,6 +27,8 @@ const TOUCH_HIDDEN_SOCKETS: Array[NodePath] = [
 const TOUCH_AMMO_CORNER := Vector2(372.0, 120.0)
 ## Potion messages sit above the bottom edge, centred between the two thumbs.
 const TOUCH_MESSAGE_OFFSET := Vector2(-194.0, -150.0)
+## Gold and potion buffs step right, beside the menu buttons.
+const TOUCH_LEFT_SHIFT_PIXELS := 70.0
 
 @export_group("Stat Components")
 @export var health: HealthComponent
@@ -40,6 +42,9 @@ const TOUCH_MESSAGE_OFFSET := Vector2(-194.0, -150.0)
 ## Fill máu là ảnh tối nên cần tint tăng sáng để thấy rõ trạng thái trúng độc.
 @export var poison_arc_tint := Color(0.3, 3.5, 0.8)
 
+var _desktop_offsets: Dictionary[Control, Vector4] = {}
+var _desktop_gauge: Array[Control] = []
+var _buff_status: PotionBuffStatus
 var _displayed_ammo_id: StringName = &""
 var _player: Player
 var _poison_displayed: bool = false
@@ -93,10 +98,10 @@ func _ready() -> void:
 	equipment.bind_manager.call_deferred(charm_socket_manager)
 
 	if is_instance_valid(potion_component):
-		var buff_status := PotionBuffStatus.new()
-		buff_status.buffs = potion_component.buffs
-		buff_status.theme = preload("res://gameplay/inventory/menu/inventory_menu_theme.tres")
-		add_child(buff_status)
+		_buff_status = PotionBuffStatus.new()
+		_buff_status.buffs = potion_component.buffs
+		_buff_status.theme = preload("res://gameplay/inventory/menu/inventory_menu_theme.tres")
+		add_child(_buff_status)
 		equipment.bind_potions(potion_component)
 		potion_component.equipped_potion_changed.connect(_on_equipped_potion_changed)
 		potion_component.secondary_potion_changed.connect(_on_secondary_potion_changed)
@@ -117,6 +122,12 @@ func _ready() -> void:
 
 ## Hides what the touch overlay draws itself and moves the rest clear of both thumbs.
 func apply_touch_layout(safe_bounds: Rect2, skill_button: Control) -> void:
+	_remember_desktop_layout()
+	var gold := $GoldDisplay as Control
+	gold.offset_left = _desktop_offsets[gold].x + TOUCH_LEFT_SHIFT_PIXELS
+	gold.offset_right = _desktop_offsets[gold].z + TOUCH_LEFT_SHIFT_PIXELS
+	if _buff_status != null:
+		_buff_status.position.x = PotionBuffStatus.ORIGIN_PIXELS.x + TOUCH_LEFT_SHIFT_PIXELS
 	for path: NodePath in TOUCH_HIDDEN_GAUGE + TOUCH_HIDDEN_SOCKETS:
 		# Culled rather than hidden, so their scripts keep their own visibility rules.
 		(get_node(path) as CanvasItem).visibility_layer = 0
@@ -127,6 +138,39 @@ func apply_touch_layout(safe_bounds: Rect2, skill_button: Control) -> void:
 	chaos_ready_aura.gauge_fill = skill_button
 	chaos_ready_aura.gauge_frame = null
 	chaos_ready_aura.gauge_icon = null
+
+
+func apply_desktop_layout() -> void:
+	if _desktop_offsets.is_empty():
+		return
+	if _buff_status != null:
+		_buff_status.position = PotionBuffStatus.ORIGIN_PIXELS
+	for path: NodePath in TOUCH_HIDDEN_GAUGE + TOUCH_HIDDEN_SOCKETS:
+		(get_node(path) as CanvasItem).visibility_layer = 1
+	for control: Control in _desktop_offsets:
+		var offsets := _desktop_offsets[control]
+		control.offset_left = offsets.x
+		control.offset_top = offsets.y
+		control.offset_right = offsets.z
+		control.offset_bottom = offsets.w
+	chaos_ready_aura.gauge_fill = _desktop_gauge[0]
+	chaos_ready_aura.gauge_frame = _desktop_gauge[1]
+	chaos_ready_aura.gauge_icon = _desktop_gauge[2]
+
+
+## Taken once, before the first touch layout moves anything.
+func _remember_desktop_layout() -> void:
+	if not _desktop_offsets.is_empty():
+		return
+	for control: Control in [_chaos_control, equipment, $GoldDisplay]:
+		_desktop_offsets[control] = Vector4(
+			control.offset_left, control.offset_top, control.offset_right, control.offset_bottom
+		)
+	_desktop_gauge = [
+		chaos_ready_aura.gauge_fill,
+		chaos_ready_aura.gauge_frame,
+		chaos_ready_aura.gauge_icon,
+	]
 
 
 ## F1 hides the presentation only; HUD signals and gameplay keep updating underneath.

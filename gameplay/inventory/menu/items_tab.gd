@@ -58,6 +58,8 @@ var _dirty: bool = true
 var _discard_index: int = -1
 var _discard_item: BaseItem
 
+var _menu_hint_icon: Texture2D
+
 @onready var _audio := get_node("/root/AudioManager")
 @onready var _grid: GridContainer = %Grid
 @onready var _empty_label: Label = %EmptyLabel
@@ -121,6 +123,7 @@ func _ready() -> void:
 		InventoryHoverFeedback.attach(button)
 	for button: Button in [_main_loadout, _secondary_loadout]:
 		InventoryHoverFeedback.attach(button, null, loadout_slot_lift)
+	_menu_hint_icon = _menu_hint.icon
 	get_node("/root/GameSettings").bindings_changed.connect(_refresh_binding_captions)
 	_refresh_binding_captions()
 	_update_filter_chips()
@@ -133,6 +136,7 @@ func _refresh_binding_captions() -> void:
 		_main_caption.text = TEXT.text("ITEM_SLOT_MAIN")
 		_secondary_caption.text = TEXT.text("ITEM_SLOT_BACKUP")
 		return
+	_menu_hint.icon = _menu_hint_icon
 	_main_caption.text = (
 		TEXT.text("GAME_TEXT_0479") % InventoryMenuFormat.action_key(potion_action)
 	)
