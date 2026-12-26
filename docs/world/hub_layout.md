@@ -187,7 +187,7 @@ bán trong suốt kèm nhãn trạng thái, dùng cho các công trình chưa c�
   đổ nát. Có thân va chạm và bóng đổ theo đúng silhouette của trạng thái hiện tại.
 - Trước khi bà Croak về, người chơi dùng phím tương tác để **Xem xét / Examine**: Foxy tự
   thoại về căn nhà cũ (Việt/Anh), xem lại được.
-- Khi bà đã về (ngay sau lần gặp đầu), lều thành `BuildingSite` với
+- Khi bà đã về (sau khi hạ Seraphina), lều thành `BuildingSite` với
   `data/buildings/croak_hut.tres`. Sửa lều chỉ giảm 10% vàng ở cửa hàng của bà; bà đứng cạnh
   lều tại `Landmarks/CroakWitch` `(6.8, 0, 32.4)` dù lều đã sửa hay chưa. Xem
   [Bà Croak](../gameplay/npcs/madame_croak.md).

@@ -1,10 +1,12 @@
 class_name CroakNpc
 extends BaseNpc
-## Madame Croak talks, opens her cauldron, then says goodbye. She serves in Misty Swamp and,
-## once Foxy has met her, also beside her hut at Castaway Cove.
+## Madame Croak talks, opens her cauldron, then says goodbye. On the first meeting she asks
+## for the ingredients of an unfinished brew (CroakOrder) and serves only once she has them.
+## She works in Misty Swamp until Seraphina is beaten, then beside her hut at Castaway Cove.
 
 const MET_FLAG := &"madame_croak_met"
 const HUB_MET_FLAG := &"croak_met_at_hub"
+const SERAPHINA_ID := &"seraphina"
 const DIALOGUE_DIR := "res://dialog/npcs/madame_croak/"
 const FIRST_MEETING_TIMELINE := DIALOGUE_DIR + "first_meeting.dtl"
 const HUB_WELCOME_TIMELINE := DIALOGUE_DIR + "hub_welcome.dtl"
@@ -14,6 +16,13 @@ const RETURNING_GREETINGS: Array[String] = [
 	DIALOGUE_DIR + "greeting_bubble.dtl",
 ]
 const FAREWELL_TIMELINE := DIALOGUE_DIR + "farewell.dtl"
+const ORDER_DONE_TIMELINE := DIALOGUE_DIR + "order_done.dtl"
+## What she says while Foxy is short of an ingredient, by item id.
+const WAITING_TIMELINES: Dictionary[String, String] = {
+	"mushroom_cap": DIALOGUE_DIR + "waiting_mushroom.dtl",
+	"fireflies_tail": DIALOGUE_DIR + "waiting_firefly.dtl",
+	"misty_swamp_weed": DIALOGUE_DIR + "waiting_weed.dtl",
+}
 
 @export var data: NpcData
 ## The Hub instance: she only stands there after she has moved in.
@@ -24,6 +33,8 @@ const FAREWELL_TIMELINE := DIALOGUE_DIR + "farewell.dtl"
 var _active_interactor: Player
 var _is_farewell := false
 var _last_greeting := ""
+## Foxy carries the whole order, so this talk ends with handing it over.
+var _is_delivering := false
 var _exiting_tree := false
 ## Foxy has arrived in this room without having met her yet.
 var _expects_newcomer := false
@@ -33,14 +44,25 @@ var _has_seen_newcomer := false
 @onready var shop_panel: CroakPanel = $CroakPanel
 
 
-## Like Silas, she moves to Castaway Cove after the first meeting. Her hut does not need to be
-## repaired first, and she stays in the swamp too.
+## She moves to Castaway Cove once Foxy has done her errand and beaten Seraphina, in either
+## order, and leaves her swamp tent behind. Her hut does not need to be repaired first.
 static func has_moved_to_cove(session: Node) -> bool:
-	return session.has_story_flag(MET_FLAG)
+	if not is_serving(session):
+		return false
+	# She used to move before the fight: runs that already found her there keep her.
+	if session.has_story_flag(HUB_MET_FLAG):
+		return true
+	var encounter: Dictionary = session.boss_encounters.get(SERAPHINA_ID, {})
+	return encounter.get("defeated", false)
+
+
+## Her cauldron is hot and the shop open.
+static func is_serving(session: Node) -> bool:
+	return session.has_story_flag(MET_FLAG) and not CroakOrder.is_open(session)
 
 
 func _ready() -> void:
-	if lives_at_cove and not has_moved_to_cove(GameManager):
+	if lives_at_cove != has_moved_to_cove(GameManager):
 		hide()
 		process_mode = Node.PROCESS_MODE_DISABLED
 		queue_free()
@@ -82,6 +104,9 @@ func get_npc_data() -> NpcData:
 func _get_dialogue_preload_paths() -> Array[String]:
 	var paths: Array[String] = [FIRST_MEETING_TIMELINE, HUB_WELCOME_TIMELINE, FAREWELL_TIMELINE]
 	paths.append_array(RETURNING_GREETINGS)
+	if not is_serving(GameManager):
+		paths.append(ORDER_DONE_TIMELINE)
+		paths.append_array(WAITING_TIMELINES.values())
 	return paths
 
 
@@ -103,7 +128,8 @@ func _on_interaction_requested(interactor: Player) -> void:
 func _start_visit(interactor: Player) -> void:
 	_active_interactor = interactor
 	_is_farewell = false
-	if not _start_dialogue(interactor, _greeting_timeline()):
+	_is_delivering = false
+	if not _start_dialogue(interactor, _greeting_timeline(interactor)):
 		return
 	croak_visual.set_talking(true)
 	_expects_newcomer = false
@@ -132,9 +158,15 @@ func _watch_for_newcomer(foxy: Player) -> void:
 		_start_visit(foxy)
 
 
-func _greeting_timeline() -> String:
+func _greeting_timeline(foxy: Player) -> String:
 	if not GameManager.has_story_flag(MET_FLAG):
 		return FIRST_MEETING_TIMELINE
+	if CroakOrder.is_open(GameManager):
+		var missing := CroakOrder.first_missing(shop_panel.catalog.first_order, _bag_of(foxy))
+		if missing != null:
+			return WAITING_TIMELINES[missing.item_id]
+		_is_delivering = true
+		return ORDER_DONE_TIMELINE
 	if lives_at_cove and not GameManager.has_story_flag(HUB_MET_FLAG):
 		return HUB_WELCOME_TIMELINE
 	var choices := RETURNING_GREETINGS.duplicate()
@@ -148,11 +180,23 @@ func _on_dialogue_finished(interactor: Player) -> void:
 	if _is_farewell:
 		_end_visit()
 		return
-	GameManager.set_story_flag(MET_FLAG)
+	if not GameManager.has_story_flag(MET_FLAG):
+		# Given before met: whoever reacts to the meeting already finds the cauldron closed.
+		GameManager.set_story_flag(CroakOrder.GIVEN_FLAG)
+		GameManager.set_story_flag(MET_FLAG)
+	if _is_delivering:
+		CroakOrder.hand_over(shop_panel.catalog.first_order, _bag_of(interactor), GameManager)
+	if CroakOrder.is_open(GameManager):
+		_end_visit()
+		return
 	if lives_at_cove:
 		GameManager.set_story_flag(HUB_MET_FLAG)
 	interaction_area.set_interaction_enabled(false)
 	_open_panel.call_deferred(interactor)
+
+
+func _bag_of(foxy: Player) -> Inventory:
+	return foxy.get_node("Inventory") as Inventory
 
 
 func _open_panel(interactor: Player) -> void:
@@ -176,5 +220,6 @@ func _on_panel_closed() -> void:
 
 func _end_visit() -> void:
 	_is_farewell = false
+	_is_delivering = false
 	_active_interactor = null
 	interaction_area.set_interaction_enabled(true)

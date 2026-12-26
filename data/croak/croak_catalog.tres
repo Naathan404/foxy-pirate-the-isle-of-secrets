@@ -586,3 +586,8 @@ branch_title = "CROAK_BRANCH_RECOVERY"
 script = ExtResource("r0")
 recipes = Array[ExtResource("r1")]([SubResource("small_healing"), SubResource("small_stamina"), SubResource("small_dual"), SubResource("large_healing"), SubResource("large_stamina"), SubResource("large_dual"), SubResource("buy_ironskin_small"), SubResource("buy_ironskin_large"), SubResource("buy_haste_small"), SubResource("buy_haste_large"), SubResource("buy_frugality"), SubResource("buy_rejuvenation")])
 upgrades = Array[ExtResource("r2")]([SubResource("max_hp"), SubResource("max_sp"), SubResource("carry_healing"), SubResource("carry_stamina"), SubResource("carry_dual"), SubResource("move_speed"), SubResource("potion_power"), SubResource("stamina_regen")])
+first_order = Dictionary[ExtResource("r4"), int]({
+ExtResource("r6"): 2,
+ExtResource("r8"): 2,
+ExtResource("r11"): 2
+})

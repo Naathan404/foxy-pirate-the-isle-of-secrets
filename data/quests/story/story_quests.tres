@@ -1090,6 +1090,61 @@ appears = SubResource("MistyStarChart")
 completes = SubResource("MistyShard_mushroom")
 shown_on_hud = SubResource("MistyLogOnly")
 
+[sub_resource type="Resource" id="CroakOrderGiven"]
+script = ExtResource("cond")
+ids = Array[String](["croak_order_given"])
+
+[sub_resource type="Resource" id="CroakOrderDone"]
+script = ExtResource("cond")
+ids = Array[String](["croak_order_done"])
+
+[sub_resource type="Resource" id="CroakHasMushrooms"]
+script = ExtResource("cond")
+kind = 12
+ids = Array[String](["mushroom_cap", "2"])
+
+[sub_resource type="Resource" id="CroakStepMushrooms"]
+script = ExtResource("step")
+text = "CROAK_ORDER_STEP_MUSHROOM"
+done = SubResource("CroakHasMushrooms")
+
+[sub_resource type="Resource" id="CroakHasFireflies"]
+script = ExtResource("cond")
+kind = 12
+ids = Array[String](["fireflies_tail", "2"])
+
+[sub_resource type="Resource" id="CroakStepFireflies"]
+script = ExtResource("step")
+text = "CROAK_ORDER_STEP_FIREFLY"
+done = SubResource("CroakHasFireflies")
+
+[sub_resource type="Resource" id="CroakHasWeed"]
+script = ExtResource("cond")
+kind = 12
+ids = Array[String](["misty_swamp_weed", "2"])
+
+[sub_resource type="Resource" id="CroakStepWeed"]
+script = ExtResource("step")
+text = "CROAK_ORDER_STEP_WEED"
+done = SubResource("CroakHasWeed")
+
+[sub_resource type="Resource" id="CroakStepGive"]
+script = ExtResource("step")
+text = "CROAK_ORDER_STEP_GIVE"
+done = SubResource("CroakOrderDone")
+
+[sub_resource type="Resource" id="CroakOrderQuest"]
+script = ExtResource("quest")
+id = &"croak_order"
+category = 1
+title = "CROAK_ORDER_TITLE"
+description = "CROAK_ORDER_DESC"
+reward = "CROAK_ORDER_REWARD"
+map_room = "res://world/biomes/misty_swamp/map/room_06.tscn"
+appears = SubResource("CroakOrderGiven")
+completes = SubResource("CroakOrderDone")
+steps = Array[ExtResource("step")]([SubResource("CroakStepMushrooms"), SubResource("CroakStepFireflies"), SubResource("CroakStepWeed"), SubResource("CroakStepGive")])
+
 [resource]
 script = ExtResource("catalog")
-quests = Array[ExtResource("quest")]([SubResource("R2"), SubResource("AskSilasQuest"), SubResource("R12"), SubResource("R15"), SubResource("R20"), SubResource("R25"), SubResource("HomeQuest"), SubResource("MistyStarQuest"), SubResource("MistyLightQuest"), SubResource("MistyHeartQuest"), SubResource("KeysQuest"), SubResource("R32"), SubResource("R39"), SubResource("R46"), SubResource("R53"), SubResource("R60"), SubResource("R71"), SubResource("R82"), SubResource("R92"), SubResource("R103"), SubResource("R108"), SubResource("R113"), SubResource("R125"), SubResource("R130"), SubResource("BowQuest"), SubResource("ShotgunQuest"), SubResource("MistyRumor_tidegrave"), SubResource("MistyRumor_stilts"), SubResource("MistyRumor_fields"), SubResource("MistyRumor_mushroom")])
+quests = Array[ExtResource("quest")]([SubResource("R2"), SubResource("AskSilasQuest"), SubResource("R12"), SubResource("R15"), SubResource("R20"), SubResource("R25"), SubResource("HomeQuest"), SubResource("MistyStarQuest"), SubResource("MistyLightQuest"), SubResource("MistyHeartQuest"), SubResource("KeysQuest"), SubResource("R32"), SubResource("R39"), SubResource("R46"), SubResource("R53"), SubResource("R60"), SubResource("R71"), SubResource("R82"), SubResource("R92"), SubResource("R103"), SubResource("R108"), SubResource("R113"), SubResource("R125"), SubResource("R130"), SubResource("CroakOrderQuest"), SubResource("BowQuest"), SubResource("ShotgunQuest"), SubResource("MistyRumor_tidegrave"), SubResource("MistyRumor_stilts"), SubResource("MistyRumor_fields"), SubResource("MistyRumor_mushroom")])

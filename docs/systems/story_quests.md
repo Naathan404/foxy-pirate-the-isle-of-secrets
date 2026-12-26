@@ -122,7 +122,7 @@ Code dùng chung cho NPC khác: `rumor_teller.gd` (`next_untold`, `untold`, `any
 
 | File (`gameplay/quests/story/`) | Vai trò |
 | --- | --- |
-| `quest_condition.gd` | Resource một điều kiện: cờ, phòng đã vào, boss, Charm, blueprint đang chờ rèn, đã gặp Silas, rương đã mở, nhiệm vụ đã hiện / đã xong, `ALL` / `ANY` / `NOT` |
+| `quest_condition.gd` | Resource một điều kiện: cờ, phòng đã vào, boss, Charm, blueprint đang chờ rèn, đã gặp Silas, rương đã mở, nhiệm vụ đã hiện / đã xong, đang mang đủ vật phẩm, `ALL` / `ANY` / `NOT` |
 | `quest_step.gd` | Một dòng checklist |
 | `story_quest.gd` | Một nhiệm vụ: id, loại, chữ tiếng Anh, thưởng, phòng trên bản đồ, điều kiện, các bước, bộ đếm |
 | `story_quest_catalog.gd` | Danh sách nhiệm vụ |
@@ -150,6 +150,7 @@ save: không đổi sau khi phát hành.
 | `tortuga_hub` | Đã rèn món đầu | `tortuga_met_at_hub` |
 | `side_posts` | Có Tide Grapple, đã vào `21` | Mở rương đảo của `21` |
 | `side_silas` | Vào `04` | Gặp Silas |
+| `croak_order` | `croak_order_given` (Bà Croak nhờ kiếm nguyên liệu) | `croak_order_done` |
 | `side_campfire` | Vào `18` hoặc `26` | Dọn raid `28` |
 
 Save đã có `master_tortuga_recruited` được tính là đã xong `tortuga_key`, `tortuga_cell` và

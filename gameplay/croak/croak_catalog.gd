@@ -4,6 +4,8 @@ extends Resource
 
 @export var recipes: Array[CroakRecipe] = []
 @export var upgrades: Array[CroakUpgrade] = []
+## What Foxy brings before the cauldron opens. The `croak_order` quest lists the same amounts.
+@export var first_order: Dictionary[BaseItem, int] = {}
 
 
 func is_valid() -> bool:

@@ -53,6 +53,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_05.tscn" id="tree_05"]
 [ext_resource type="PackedScene" path="res://world/gimmick/cue/gimmick_cue.tscn" id="cue"]
 [ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/croak/croak_camp.tscn" id="croak_camp"]
 
 [sub_resource type="BoxShape3D" id="GreetingStrip"]
 size = Vector3(4, 4, 44)
@@ -138,6 +139,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.3, -8)
 
 [node name="Campfire" parent="." index="8" unique_id=1602445431 instance=ExtResource("campfire")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 9.5, 0.2941122, -5)
+
+[node name="CroakCamp" parent="." instance=ExtResource("croak_camp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2941122, 0)
 
 [node name="TrainingDummy" parent="." index="17" unique_id=1284245929 instance=ExtResource("27_586e8")]
 transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -1.6453686, 0.05787158, 6.476262)

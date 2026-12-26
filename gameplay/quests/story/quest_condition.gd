@@ -25,6 +25,8 @@ enum Kind {
 	QUEST_SEEN,
 	## The quest `ids[0]` is finished.
 	QUEST_DONE,
+	## Foxy carries at least `ids[1]` of the item `ids[0]`.
+	ITEM_CARRIED,
 }
 
 @export var kind: Kind = Kind.FLAGS
@@ -62,6 +64,8 @@ func is_met(session: Node, merchant: SilasProgressStore) -> bool:
 			return merchant != null and merchant.has_met_silas()
 		Kind.CHEST_OPENED:
 			return session.room_states.is_permanent(ids[0], ids[1])
+		Kind.ITEM_CARRIED:
+			return _is_carrying(session.player as Player)
 	return _is_combination_met(session, merchant)
 
 
@@ -85,6 +89,13 @@ func _is_combination_met(session: Node, merchant: SilasProgressStore) -> bool:
 			var quests: Node = session.story_quests
 			return quests.get_status_of(StringName(ids[0])) == quests.Status.COMPLETED
 	return false
+
+
+func _is_carrying(player: Player) -> bool:
+	if not is_instance_valid(player):
+		return false
+	var bag := player.get_node_or_null("Inventory") as Inventory
+	return bag != null and bag.has_item(StringName(ids[0]), int(ids[1]))
 
 
 func _has_waiting_blueprint(player: Player) -> bool:

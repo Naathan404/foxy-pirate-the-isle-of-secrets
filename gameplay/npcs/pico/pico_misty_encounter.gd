@@ -123,7 +123,7 @@ func _physics_process(delta: float) -> void:
 	if is_instance_valid(cue.room) and cue.room == get_tree().current_scene:
 		_play(cue)
 	else:
-		_session.release_room_travel_hold(cue.hold)
+		_release(cue.hold)
 
 
 ## Whether a talk is playing or due, or Pico is already standing in the room.
@@ -137,10 +137,15 @@ func is_busy() -> bool:
 func _abandon_talk() -> void:
 	var hold: Variant = _playing.hold
 	_playing = {}
-	if is_instance_valid(hold):
-		_session.release_room_travel_hold(hold)
+	_release(hold)
 	if is_instance_valid(_active):
 		_active.queue_free()
+
+
+## A hold is freed with its room, so loading a save can leave a cue with none.
+func _release(hold: Variant) -> void:
+	if is_instance_valid(hold):
+		_session.release_room_travel_hold(hold)
 
 
 func _is_foxy_dead() -> bool:
@@ -181,7 +186,8 @@ func _catch_up(room: Node) -> void:
 			if _session.has_story_flag(MistyStar.CHART_FLAG) and hunting:
 				_queue(room, M02_HEARD, m02_landing)
 		CROAK_ROOM:
-			if _session.has_story_flag(CroakNpc.MET_FLAG):
+			var is_home := not CroakNpc.has_moved_to_cove(_session)
+			if is_home and _session.has_story_flag(CroakNpc.MET_FLAG):
 				_queue(room, M03_HEARD, m03_croak_hut)
 		GRAVEYARD_ROOM:
 			if _session.has_story_flag(MistyStar.FOUND_FLAGS[MistyStar.Shard.TIDEGRAVE]):
@@ -311,7 +317,7 @@ func _play(cue: Dictionary) -> void:
 	_session.set_story_flag(flag)
 	ui.queue_free()
 	_release_foxy()
-	_session.release_room_travel_hold(cue.hold)
+	_release(cue.hold)
 	if flag == M09_HEARD or flag == NO_RECORD:
 		_active = null
 		_waiting_scene = scene
