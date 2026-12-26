@@ -8,7 +8,7 @@
 editor_description = "Test scene for Seraphina: losing respawns Foxy at the north entrance of this room."
 
 [node name="TestCampfire" parent="." index="15" unique_id=2094465974 instance=ExtResource("2_campfire")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.5, 0.3, -18.2)
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -5, 0.3, -16.4)
 
 [node name="TestRespawnAnchor" type="Node" parent="." index="16" unique_id=363477491 node_paths=PackedStringArray("rest_point")]
 script = ExtResource("3_respawn")

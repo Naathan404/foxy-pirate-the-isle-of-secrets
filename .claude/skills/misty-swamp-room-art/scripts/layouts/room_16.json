@@ -1,7 +1,7 @@
 {
   "scene": "world/biomes/misty_swamp/map/room_16.tscn",
   "base": "large",
-  "theme": "bai_bun",
+  "theme": "cong_vien",
   "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_16.json",
   "material": "world/biomes/misty_swamp/ground/misty_swamp_room_16_ground.tres",
   "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_16_ground.png",
@@ -37,10 +37,9 @@
       19
     ]
   ],
-  "hub_radius": 3.0,
+  "hub_radius": 3,
   "forest": {
-    "count": 22,
-    "south_path_clearance": 7.0
+    "south_path_clearance": 7
   },
   "cuts": [
     {
@@ -81,7 +80,7 @@
         ],
         [
           26,
-          -9.0
+          -9
         ]
       ],
       "width": 4.4,
@@ -128,5 +127,17 @@
       -3,
       1.8
     ]
-  ]
+  ],
+  "city": {
+    "count": 9,
+    "kinds": {
+      "topiary": 3,
+      "bench": 2,
+      "column": 1,
+      "wall_low": 1,
+      "lamp_post": 2,
+      "doorway": 1
+    },
+    "street": 0.6
+  }
 }

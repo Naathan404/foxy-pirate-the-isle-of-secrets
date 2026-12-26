@@ -56,6 +56,25 @@ static func announce(
 	return banner
 
 
+## The lettering of a card title, for the loading screen to draw: a letter is otherwise
+## rasterised at this size, with its outline, in the frame that first shows it.
+static func build_warmup_label(card_title: String) -> Label:
+	return _make_label(card_title, UI_FONTS.TITLE, TITLE_FONT_SIZE, INK)
+
+
+static func _make_label(text: String, font: Font, font_size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_override("font", font)
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_outline_color", INK)
+	label.add_theme_constant_override("outline_size", OUTLINE_PIXELS)
+	return label
+
+
 func _ready() -> void:
 	layer = LAYER
 	visible = false
@@ -87,15 +106,7 @@ func _build() -> void:
 
 
 func _label(text: String, font: Font, font_size: int, color: Color) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_theme_font_override("font", font)
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", color)
-	label.add_theme_color_override("font_outline_color", INK)
-	label.add_theme_constant_override("outline_size", OUTLINE_PIXELS)
+	var label := _make_label(text, font, font_size, color)
 	label.modulate.a = 0.0
 	_card.add_child(label)
 	return label

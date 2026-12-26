@@ -4,6 +4,7 @@
 [ext_resource type="Shape3D" path="res://world/biomes/misty_swamp/base_scenes/misty_swamp_vertical_ground_collision.tres" id="2_ground_shape"]
 [ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/misty_swamp_vertical_ground.tres" id="3_ground_material"]
 
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_enemy_land_guard.gd" id="enemy_land_guard"]
 [node name="BaseVerticalRoom" instance=ExtResource("1_medium")]
 
 [node name="RightPath" parent="Exits"]
@@ -30,6 +31,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.498936, -6.9159203, 37.37
 
 [node name="CornerB" parent="CameraBounds"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.640767, 0, -46.65492)
+
+[node name="EnemyLandGuard" type="Node" parent="."]
+editor_description = "Moves grounded enemies that end up in carved deep water back to the nearest land, so Foxy can always reach them."
+script = ExtResource("enemy_land_guard")
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

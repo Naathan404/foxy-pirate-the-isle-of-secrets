@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_paper_lantern.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_paper_lantern.png" id="2_art"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_paper_lantern_lit.png" id="3_lit"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_lantern_flying.png" id="4_fly"]
+
+[node name="MistyPaperLantern" type="Node3D"]
+editor_description = "Paper lantern on a pole (Misty room 35): lights when Foxy walks past; MistyLanternFestival sends them all up once every one is lit."
+script = ExtResource("1_script")
+lit_texture = ExtResource("3_lit")
+flying_texture = ExtResource("4_fly")
+
+[node name="Visual" type="Sprite3D" parent="."]
+offset = Vector2(0, 112)
+pixel_size = 0.010701
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture = ExtResource("2_art")

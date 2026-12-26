@@ -1,7 +1,8 @@
 class_name InventoryCharmsTab
 extends Control
-## Charms page: the three sockets, the charm catalog and the selected charm. Every equip/unequip
-## goes through CharmSocketManager, which owns ownership, safe-location and socket rules.
+## Charms page: the three sockets, the charm catalog and the selected charm. The button, a double
+## click, a drag or a socket key all end in the same request to CharmSocketManager, which owns
+## ownership, safe-location and socket rules.
 
 enum Filter { ALL, ACTIVE, PASSIVE }
 
@@ -16,6 +17,13 @@ const GRID_COLUMNS := 4
 const MIN_VISIBLE_ROWS := 3
 const CHARM_NAME_FONT_SIZE := 29
 const CHARM_NAME_MIN_FONT_SIZE := 18
+const ACTION_FONT_SIZE := 25
+const ACTION_MIN_FONT_SIZE := 17
+## Room for the anchors drawn at both ends of the button art.
+const ACTION_PADDING_PIXELS := 84.0
+const CONFIRM_ACTION := &"ui_accept"
+## Buttons that already mean something on this page, even when a socket is bound to them.
+const POINTER_BUTTONS: Array[MouseButton] = [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]
 const PERCENT_SCALE := 100.0
 const NO_VALUE := "—"
 const LOCKED_NAME := "???"
@@ -30,8 +38,6 @@ const REJECTION_TEXT := {
 	&"unsafe_location": "Charms can only be changed at a safe location.",
 	&"socket_locked": "That socket is still locked.",
 	&"charm_not_owned": "You have not acquired this charm yet.",
-	&"duplicate_charm": "This charm is already in another socket.",
-	&"socket_occupied": "Unequip the charm in this socket first.",
 	&"registry_rejected": "This charm could not be changed right now.",
 }
 
@@ -41,6 +47,11 @@ var _filter: Filter = Filter.ALL
 var _entries: Array[CharmData] = []
 var _selected_id: StringName = &""
 var _target_socket: int = CharmConstants.SocketId.Q
+## The player clicked the target, so the page highlights it and stops choosing one. Ends with the
+## next change, a drag or closing the page.
+var _target_chosen: bool = false
+## Cell or socket under the cursor or keyboard focus, whichever moved last.
+var _pointed: Control
 var _slots: Array[InventoryCatalogSlot] = []
 var _awaiting_result: bool = false
 var _last_rejection: StringName = &""
@@ -50,7 +61,9 @@ var _dirty: bool = true
 var _pinned_ids: Array[StringName] = []
 
 @onready var _audio := get_node("/root/AudioManager")
+@onready var _drag: InventoryCharmDrag = %CharmDrag
 @onready var _grid: GridContainer = %Grid
+@onready var _grid_scroll: ScrollContainer = %GridScroll
 @onready var _counter_label: Label = %CounterLabel
 @onready var _empty_label: Label = %EmptyLabel
 @onready var _safe_label: Label = %SafeLabel
@@ -70,6 +83,7 @@ var _pinned_ids: Array[StringName] = []
 @onready var _effect_text: Label = %EffectText
 @onready var _action_hint: Label = %ActionHint
 @onready var _action_button: Button = %ActionButton
+@onready var _hint_bottom: float = _action_hint.offset_bottom
 @onready var _socket_buttons: Dictionary[int, InventoryCharmSocketButton] = {
 	CharmConstants.SocketId.Q: %SocketQ,
 	CharmConstants.SocketId.SPACE: %SocketSpace,
@@ -84,14 +98,46 @@ var _pinned_ids: Array[StringName] = []
 
 func _ready() -> void:
 	for socket_id: int in _socket_buttons:
-		_socket_buttons[socket_id].pressed.connect(_audio.play_bag_selection)
-		_socket_buttons[socket_id].pressed.connect(_select_socket.bind(socket_id))
+		var button := _socket_buttons[socket_id]
+		button.pressed.connect(_audio.play_bag_selection)
+		button.pressed.connect(_select_socket.bind(socket_id))
+		button.gui_input.connect(_on_socket_gui_input.bind(socket_id))
+		_drag.bind_socket(
+			button, socket_id, _draggable_in_socket.bind(socket_id), _is_unlocked.bind(socket_id)
+		)
+		_track_pointer(button)
+	_drag.bind_return_area(_grid_scroll)
+	_drag.drag_started.connect(_on_drag_started)
+	_drag.drag_ended.connect(_show_drop_targets.bind(false))
+	_drag.socket_hovered.connect(_preview_target)
+	_drag.charm_dropped.connect(_equip_by_socket)
+	_drag.charm_returned.connect(_unequip_by_drag)
 	for filter: Filter in _filter_chips:
 		_filter_chips[filter].pressed.connect(_set_filter.bind(filter))
 	_action_button.pressed.connect(_on_action_pressed)
 	_audio.bind_blocked_press(_action_button)
 	visibility_changed.connect(_on_visibility_changed)
 	InventoryHoverFeedback.attach(_action_button)
+
+
+## Socket keys equip the pointed charm. Runs before the GUI because the default third key, Space,
+## would otherwise press the focused cell.
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or event.is_echo() or _drag.is_dragging():
+		return
+	if event is InputEventMouseButton and event.button_index in POINTER_BUTTONS:
+		return
+	for socket_id: int in SOCKET_ACTIONS:
+		if not event.is_action_pressed(SOCKET_ACTIONS[socket_id]):
+			continue
+		var charm_id := _pointed_charm_id()
+		# Space on a button that is not a charm still presses that button.
+		if charm_id.is_empty() and not event.is_action_pressed(CONFIRM_ACTION):
+			charm_id = _selected_id
+		if not charm_id.is_empty() and is_instance_valid(charms):
+			_equip_by_socket(charm_id, socket_id)
+			get_viewport().set_input_as_handled()
+		return
 
 
 func setup(manager: CharmSocketManager) -> void:
@@ -111,7 +157,6 @@ func setup(manager: CharmSocketManager) -> void:
 			charms.registry.charm_ownership_removed.connect(_on_ownership_changed)
 			charms.registry.charm_registered.connect(_on_ownership_changed)
 			charms.registry.charm_unregistered.connect(_on_ownership_changed)
-		_target_socket = _default_target_socket()
 	_request_refresh()
 
 
@@ -120,9 +165,14 @@ func refresh() -> void:
 	_rebuild_entries()
 	if not _has_entry(_selected_id):
 		_selected_id = _entries[0].charm_id if not _entries.is_empty() else &""
+	_update_target()
 	_refresh_grid()
 	_refresh_sockets(false)
 	_refresh_details()
+
+
+func cancel_drag() -> void:
+	_drag.cancel()
 
 
 ## Entrance animation played by the menu when this page appears.
@@ -156,14 +206,6 @@ func get_equip_button() -> Button:
 	return _action_button
 
 
-## The first unlocked socket with nothing in it, or null when all are taken.
-func get_free_socket_button() -> Control:
-	for socket_id: int in CharmConstants.SOCKET_UNLOCK_ORDER:
-		if charms.is_socket_unlocked(socket_id) and charms.get_equipped_charm(socket_id).is_empty():
-			return _socket_buttons[socket_id]
-	return null
-
-
 func _request_refresh() -> void:
 	if is_visible_in_tree():
 		refresh()
@@ -173,7 +215,10 @@ func _request_refresh() -> void:
 
 func _on_visibility_changed() -> void:
 	if not is_visible_in_tree():
+		_drag.cancel()
 		_pinned_ids.clear()
+		_target_chosen = false
+		_pointed = null
 		_dirty = true
 	elif _dirty:
 		refresh()
@@ -285,6 +330,9 @@ func _refresh_grid() -> void:
 		_grid.add_child(slot)
 		slot.pressed.connect(_audio.play_bag_selection)
 		slot.pressed.connect(_select_index.bind(_slots.size()))
+		slot.gui_input.connect(_on_cell_gui_input.bind(slot))
+		_drag.bind_cell(slot, _draggable_at.bind(_slots.size()))
+		_track_pointer(slot)
 		_slots.append(slot)
 	for index in range(_slots.size()):
 		var slot := _slots[index]
@@ -321,14 +369,18 @@ func _refresh_grid() -> void:
 
 func _refresh_sockets(animate: bool) -> void:
 	var unlocked_count: int = 0
+	var safe := is_instance_valid(charms) and charms.can_change_loadout()
 	for socket_id: int in _socket_buttons:
-		var unlocked := is_instance_valid(charms) and charms.is_socket_unlocked(socket_id)
+		var unlocked := _is_unlocked(socket_id)
 		var definition := _equipped_definition(socket_id)
 		unlocked_count += 1 if unlocked else 0
 		var key := InventoryMenuFormat.action_key(SOCKET_ACTIONS[socket_id])
 		var button := _socket_buttons[socket_id]
 		var icon := definition.sprite if definition != null else null
-		button.present(key, icon, unlocked, socket_id == _target_socket, animate)
+		var is_target := socket_id == _target_socket
+		button.present(
+			key, icon, unlocked, is_target, is_target and _target_chosen and safe, animate
+		)
 		button.tooltip_text = (
 			(
 				TEXT.text("GAME_TEXT_0046")
@@ -340,7 +392,6 @@ func _refresh_sockets(animate: bool) -> void:
 			if unlocked
 			else TEXT.text("GAME_TEXT_0045") % key
 		)
-	var safe := is_instance_valid(charms) and charms.can_change_loadout()
 	_safe_label.text = (TEXT.text("GAME_TEXT_0692") if safe else TEXT.text("GAME_TEXT_0557"))
 	_socket_count_label.text = (
 		TEXT.text("GAME_TEXT_0760") % [unlocked_count, CharmConstants.MAX_SOCKET_COUNT]
@@ -356,10 +407,16 @@ func _select_index(index: int) -> void:
 		refresh()
 		if changed:
 			InventoryMenuFx.pop(_big_icon, InventoryMenuFx.ICON_POP_FROM_SCALE)
+	_scroll_to_selected()
 
 
 func _select_socket(socket_id: int) -> void:
+	if not _is_unlocked(socket_id):
+		_action_hint.text = TEXT.text("GAME_TEXT_0800") % _socket_name(socket_id)
+		InventoryMenuFx.shake(_socket_buttons[socket_id])
+		return
 	_target_socket = socket_id
+	_target_chosen = true
 	var definition := _equipped_definition(socket_id)
 	if definition != null:
 		if not _matches(definition):
@@ -368,6 +425,17 @@ func _select_socket(socket_id: int) -> void:
 		charms.registry.mark_seen(_selected_id)
 	refresh()
 	_refresh_sockets(true)
+	_scroll_to_selected()
+
+
+## Waits a frame: after a filter change the list does not know its new height until then.
+func _scroll_to_selected() -> void:
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	var slot := get_charm_slot(_selected_id)
+	if slot != null and is_visible_in_tree():
+		_grid_scroll.ensure_control_visible(slot)
 
 
 func _refresh_details() -> void:
@@ -387,7 +455,7 @@ func _refresh_details() -> void:
 		]:
 			label.text = NO_VALUE
 		_effect_text.text = TEXT.text("GAME_TEXT_0213")
-		_action_button.text = TEXT.text("GAME_TEXT_0337")
+		_set_action_text(TEXT.text("GAME_TEXT_0337"))
 		_action_button.disabled = true
 		_action_hint.text = ""
 		return
@@ -450,80 +518,251 @@ func _fit_charm_name() -> void:
 
 
 func _refresh_action(owned: bool, equipped_socket: int) -> void:
-	var target_name := _socket_name(_target_socket)
-	var in_target := equipped_socket == _target_socket
-	_action_button.text = (
-		TEXT.text("GAME_TEXT_0870") if in_target else TEXT.text("GAME_TEXT_0341") % target_name
-	)
-	var reason := ""
+	var safe := charms.can_change_loadout()
+	_set_action_text(_action_label(equipped_socket))
+	_action_button.disabled = not owned or not safe
+	_action_button.visible = safe
+	# With no button, the reason takes the middle of the space the two shared.
+	_action_hint.offset_bottom = _hint_bottom if safe else _action_button.offset_bottom
 	if not owned:
-		reason = TEXT.text("GAME_TEXT_0934")
-	elif not charms.is_socket_unlocked(_target_socket):
-		reason = TEXT.text("GAME_TEXT_0800") % target_name
-	elif not in_target and equipped_socket >= 0:
-		reason = TEXT.text("GAME_TEXT_0118") % _socket_name(equipped_socket)
-	elif not in_target and not charms.get_equipped_charm(_target_socket).is_empty():
-		var occupant := _equipped_definition(_target_socket)
-		reason = (
-			TEXT.text("GAME_TEXT_0039")
-			% [
-				target_name,
-				(
-					TEXT.text(occupant.display_name)
-					if occupant != null
-					else TEXT.text("GAME_TEXT_0947")
-				)
-			]
-		)
-	# Safe location is checked by the manager on press so the player sees its rejection.
-	_action_button.disabled = not reason.is_empty()
-	if not reason.is_empty():
-		_action_hint.text = reason
-	elif not charms.can_change_loadout():
+		_action_hint.text = TEXT.text("GAME_TEXT_0934")
+	elif not safe:
 		_action_hint.text = TEXT.text("GAME_TEXT_0556")
 	else:
-		_action_hint.text = TEXT.text("GAME_TEXT_0796") % target_name
+		_action_hint.text = _change_hint(equipped_socket)
+
+
+## Names what pressing the button will do to the target socket.
+func _action_label(equipped_socket: int) -> String:
+	if equipped_socket == _target_socket:
+		return TEXT.text("GAME_TEXT_0870")
+	var is_free := charms.get_equipped_charm(_target_socket).is_empty()
+	var key := "GAME_TEXT_0341" if is_free else "CHARM_ACTION_REPLACE"
+	if equipped_socket >= 0:
+		key = "CHARM_ACTION_MOVE" if is_free else "CHARM_ACTION_SWAP"
+	return TEXT.text(key) % _socket_name(_target_socket)
+
+
+func _change_hint(equipped_socket: int) -> String:
+	if equipped_socket == _target_socket:
+		return TEXT.text("CHARM_HINT_UNEQUIP")
+	var occupant := _equipped_definition(_target_socket)
+	if occupant == null:
+		return TEXT.text("CHARM_HINT_EQUIP") % _unlocked_socket_keys()
+	var occupant_name := TEXT.text(occupant.display_name)
+	if equipped_socket >= 0:
+		return TEXT.text("CHARM_HINT_SWAP") % [occupant_name, _socket_name(equipped_socket)]
+	return TEXT.text("CHARM_HINT_REPLACE") % occupant_name
+
+
+func _unlocked_socket_keys() -> String:
+	var keys := PackedStringArray()
+	for socket_id: int in CharmConstants.SOCKET_UNLOCK_ORDER:
+		if _is_unlocked(socket_id):
+			keys.append(_socket_name(socket_id))
+	return " / ".join(keys)
+
+
+## The swap labels are longer than the button art in some languages and key bindings.
+func _set_action_text(text: String) -> void:
+	_action_button.text = text
+	var font := _action_button.get_theme_font(&"font")
+	var max_width := _action_button.size.x - ACTION_PADDING_PIXELS
+	var font_size := ACTION_FONT_SIZE
+	while (
+		font_size > ACTION_MIN_FONT_SIZE
+		and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > max_width
+	):
+		font_size -= 1
+	_action_button.add_theme_font_size_override(&"font_size", font_size)
 
 
 func _on_action_pressed() -> void:
 	var definition := _selected_definition()
 	if definition == null or not is_instance_valid(charms):
 		return
-	var unequip := charms.get_equipped_charm(_target_socket) == definition.charm_id
+	if charms.get_equipped_charm(_target_socket) == definition.charm_id:
+		_unequip(_target_socket, _action_button)
+	else:
+		_equip(definition, _target_socket, _action_button)
+
+
+## A double click does what the button says; the first click already selected the charm.
+func _on_cell_gui_input(event: InputEvent, cell: InventoryCatalogSlot) -> void:
+	if not _is_double_click(event):
+		return
+	# Swallowed so the second release does not select the cell again and hide the result.
+	cell.accept_event()
+	if _action_button.disabled:
+		InventoryMenuFx.shake(_action_button)
+	else:
+		_on_action_pressed()
+
+
+func _on_socket_gui_input(event: InputEvent, socket_id: int) -> void:
+	if not _is_double_click(event) or _equipped_definition(socket_id) == null:
+		return
+	_socket_buttons[socket_id].accept_event()
+	_unequip(socket_id, _socket_buttons[socket_id])
+
+
+func _is_double_click(event: InputEvent) -> bool:
+	var mouse := event as InputEventMouseButton
+	return mouse != null and mouse.double_click and mouse.button_index == MOUSE_BUTTON_LEFT
+
+
+func _on_drag_started(charm_id: StringName) -> void:
+	_target_chosen = false
+	_select_charm(charm_id)
+	refresh()
+	_show_drop_targets(true)
+
+
+## Aims at the socket under the dragged charm, so the button names what a drop there will do.
+func _preview_target(socket_id: int) -> void:
+	if socket_id == _target_socket:
+		return
+	_target_socket = socket_id
+	_refresh_sockets(true)
+	_refresh_action(true, _equipped_socket(_selected_id))
+
+
+func _show_drop_targets(dragging: bool) -> void:
+	for socket_id: int in _socket_buttons:
+		_socket_buttons[socket_id].set_drop_target(dragging and _is_unlocked(socket_id), dragging)
+
+
+func _equip_by_socket(charm_id: StringName, socket_id: int) -> void:
+	_select_charm(charm_id)
+	_scroll_to_selected()
+	var definition := _selected_definition()
+	if charms.get_equipped_charm(socket_id) == charm_id:
+		refresh()
+	elif definition != null:
+		_equip(definition, socket_id, _socket_buttons[socket_id])
+
+
+func _unequip_by_drag(socket_id: int) -> void:
+	_unequip(socket_id, _socket_buttons[socket_id])
+
+
+func _select_charm(charm_id: StringName) -> void:
+	_selected_id = charm_id
+	charms.registry.mark_seen(charm_id)
+
+
+func _equip(definition: CharmData, socket_id: int, source: Control) -> void:
+	charms.registry.mark_seen(definition.charm_id)
+	_begin_change()
+	var changed := charms.assign_charm(definition.charm_id, socket_id)
+	_end_change(changed, source)
+	if not changed:
+		return
+	var cue := EQUIP_SOUND
+	if definition.charm_id in CHARM_AUDIO.STAT_CHARMS:
+		cue = CHARM_AUDIO.CUES[definition.charm_id]
+	_audio.play_ui(cue, EQUIP_VOLUME_DB)
+	_celebrate("GAME_TEXT_0036", definition, socket_id)
+
+
+func _unequip(socket_id: int, source: Control) -> void:
+	var definition := _equipped_definition(socket_id)
+	if definition == null:
+		return
+	_begin_change()
+	var changed := charms.unequip_charm(socket_id)
+	_end_change(changed, source)
+	if not changed:
+		return
+	_audio.play_bag_selection()
+	_celebrate("GAME_TEXT_0043", definition, socket_id)
+
+
+func _begin_change() -> void:
 	_awaiting_result = true
 	_last_rejection = &""
-	charms.registry.mark_seen(definition.charm_id)
-	var changed := (
-		charms.unequip_charm(_target_socket)
-		if unequip
-		else charms.equip_charm(definition.charm_id, _target_socket)
-	)
+
+
+func _end_change(changed: bool, source: Control) -> void:
 	_awaiting_result = false
-	refresh()
 	if changed:
-		if not unequip:
-			var cue := EQUIP_SOUND
-			if definition.charm_id in CHARM_AUDIO.STAT_CHARMS:
-				cue = CHARM_AUDIO.CUES[definition.charm_id]
-			_audio.play_ui(cue, EQUIP_VOLUME_DB)
-		else:
-			_audio.play_bag_selection()
-		_action_hint.text = (
-			(TEXT.text("GAME_TEXT_0043") if unequip else TEXT.text("GAME_TEXT_0036"))
-			% [TEXT.text(definition.display_name), _socket_name(_target_socket)]
-		)
-		_socket_buttons[_target_socket].play_change_feedback()
-	else:
-		_action_hint.text = REJECTION_TEXT.get(_last_rejection, TEXT.text("GAME_TEXT_0812"))
-		InventoryMenuFx.shake(_action_button)
+		_target_chosen = false
+	refresh()
+	if not changed:
+		_action_hint.text = TEXT.text(REJECTION_TEXT.get(_last_rejection, "GAME_TEXT_0812"))
+		InventoryMenuFx.shake(source)
 		_audio.play_menu_cue(_audio.MenuCue.ERROR)
 
 
-func _default_target_socket() -> int:
-	for socket_id: int in CharmConstants.SOCKET_UNLOCK_ORDER:
-		if charms.is_socket_unlocked(socket_id) and charms.get_equipped_charm(socket_id).is_empty():
-			return socket_id
-	return CharmConstants.SocketId.Q
+func _celebrate(message: String, definition: CharmData, socket_id: int) -> void:
+	_action_hint.text = (
+		TEXT.text(message) % [TEXT.text(definition.display_name), _socket_name(socket_id)]
+	)
+	_socket_buttons[socket_id].play_change_feedback()
+
+
+## Follows the selected charm unless the player picked a socket: the socket it sits in, else the
+## current target while that is free, else the first free one.
+func _update_target() -> void:
+	if _target_chosen or not is_instance_valid(charms):
+		return
+	var current := _equipped_socket(_selected_id)
+	if current >= 0:
+		_target_socket = current
+	elif not _is_free(_target_socket):
+		for socket_id: int in CharmConstants.SOCKET_UNLOCK_ORDER:
+			if _is_free(socket_id):
+				_target_socket = socket_id
+				return
+
+
+func _is_unlocked(socket_id: int) -> bool:
+	return is_instance_valid(charms) and charms.is_socket_unlocked(socket_id)
+
+
+func _is_free(socket_id: int) -> bool:
+	return _is_unlocked(socket_id) and charms.get_equipped_charm(socket_id).is_empty()
+
+
+func _track_pointer(control: Control) -> void:
+	control.mouse_entered.connect(_set_pointed.bind(control))
+	control.focus_entered.connect(_set_pointed.bind(control))
+	control.mouse_exited.connect(_clear_pointed.bind(control))
+
+
+func _set_pointed(control: Control) -> void:
+	_pointed = control
+
+
+## Leaving a cell with the mouse hands the keys back to the focused control.
+func _clear_pointed(control: Control) -> void:
+	if _pointed == control:
+		_pointed = get_viewport().gui_get_focus_owner()
+
+
+func _pointed_charm_id() -> StringName:
+	var index := _slots.find(_pointed as InventoryCatalogSlot)
+	if index >= 0 and index < _entries.size():
+		return _entries[index].charm_id
+	for socket_id: int in _socket_buttons:
+		if _socket_buttons[socket_id] == _pointed and is_instance_valid(charms):
+			return charms.get_equipped_charm(socket_id)
+	return &""
+
+
+## Outside a safe location nothing can be picked up, so a drag never promises a change.
+func _draggable_in_socket(socket_id: int) -> CharmData:
+	if not is_instance_valid(charms) or not charms.can_change_loadout():
+		return null
+	return _equipped_definition(socket_id)
+
+
+func _draggable_at(index: int) -> CharmData:
+	if index >= _entries.size() or not charms.can_change_loadout():
+		return null
+	if not charms.registry.is_owned(_entries[index].charm_id):
+		return null
+	return _entries[index]
 
 
 func _selected_definition() -> CharmData:
@@ -543,11 +782,8 @@ func _equipped_definition(socket_id: int) -> CharmData:
 
 func _equipped_socket(charm_id: StringName) -> int:
 	if not is_instance_valid(charms):
-		return -1
-	for socket_id: int in SOCKET_ACTIONS:
-		if charms.get_equipped_charm(socket_id) == charm_id:
-			return socket_id
-	return -1
+		return CharmConstants.SocketId.UNASSIGNED
+	return charms.find_socket_of(charm_id)
 
 
 func _has_entry(charm_id: StringName) -> bool:

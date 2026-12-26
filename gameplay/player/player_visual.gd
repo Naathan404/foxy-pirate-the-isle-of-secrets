@@ -4,7 +4,11 @@ class_name PlayerVisual
 extends Node3D
 
 signal animation_finished(animation_name: StringName)
+## A performance played to its end or was cut short by another action.
+signal performance_ended
 
+## Foxy lifts her cupped hands until light bursts from them, 2.07 s in.
+const RECEIVE_CLIPS: Array[StringName] = [&"G1_Pickup"]
 const ATTACK_RELEASE_POSE: float = 0.5
 const ATTACK_RECOVERY_POSE: float = 0.75
 ## Gameplay clips during which Foxy holds the equipped weapon.
@@ -53,6 +57,7 @@ func _ready() -> void:
 		_idle_preview.configure_reference(sprite, animation_player)
 		_idle_preview.cast_animator = charm_cast_animator
 		_idle_preview.set_run_playback_speed(run_animation_speed)
+		_idle_preview.performance_finished.connect(_on_performance_finished)
 	for prefix: StringName in action_sprite_paths:
 		var action_sprite := get_node_or_null(action_sprite_paths[prefix]) as Sprite3D
 		if action_sprite == null:
@@ -100,7 +105,7 @@ func duplicate_art() -> PlayerVisual:
 		for child: Node in preview.get_children():
 			preview.remove_child(child)
 			child.free()
-		preview.transform = _idle_preview.get_authored_transform()
+		preview.transform = _idle_preview.authored_transform
 	return copy
 
 
@@ -153,12 +158,59 @@ func play_charm_cast(
 	if continue_only and not charm_cast_animator.is_playing_charm(charm_id):
 		return
 	if charm_cast_animator.play(charm_id, phase, direction, duration_seconds):
+		stop_performance()
 		_update_charm_cast()
 
 
 func stop_charm_cast(charm_id: StringName = &"") -> void:
 	if is_instance_valid(charm_cast_animator):
 		charm_cast_animator.stop(charm_id)
+
+
+## Acts out Spine clips on top of the idle action. Any other action, a cast or `stop_performance`
+## ends it. `loop_from` repeats the list from that index; `hold_last` freezes on its last frame.
+func play_performance(
+	clips: Array[StringName], loop_from: int = -1, hold_last: bool = false
+) -> bool:
+	if not is_instance_valid(_idle_preview):
+		return false
+	stop_charm_cast()
+	stop_performance()
+	return _idle_preview.start_performance(clips, loop_from, hold_last, sprite, _active_sprite)
+
+
+## For the reveal of a found treasure; keeps time while the reveal pauses the game.
+func play_receive(delay_seconds: float = 0.0) -> void:
+	if delay_seconds > 0.0:
+		await get_tree().create_timer(delay_seconds, true, false, true).timeout
+	play_performance(RECEIVE_CLIPS)
+
+
+func stop_performance() -> void:
+	if not is_performing():
+		return
+	_idle_preview.stop_performance()
+	performance_ended.emit()
+
+
+func is_performing() -> bool:
+	return is_instance_valid(_idle_preview) and _idle_preview.performing
+
+
+## False in builds without the Spine runtime, which keep the sprite sheet.
+func can_perform() -> bool:
+	return is_instance_valid(_idle_preview) and _idle_preview.playable
+
+
+func fit_hit_duration(duration: float) -> void:
+	if is_instance_valid(_idle_preview):
+		_idle_preview.hit_duration = duration
+
+
+func _on_performance_finished() -> void:
+	performance_ended.emit()
+	if not _action.is_empty():
+		_update_directional_animation()
 
 
 ## A cast owns Foxy's art: idle and run keep their gameplay clips going underneath it.
@@ -189,7 +241,7 @@ func _face_sprites_to_camera() -> void:
 		if is_instance_valid(action_sprite):
 			_face_art_node(action_sprite, art_basis)
 	if is_instance_valid(_idle_preview):
-		_idle_preview.face_camera_art(art_basis)
+		_idle_preview.face_camera_art(art_basis, active_camera)
 
 
 ## Screen-parallel artwork keeps its shape at camera bounds. Work in actor space
@@ -265,6 +317,7 @@ func has_attack_animation(action: StringName) -> bool:
 
 func play_animation(animation_name: StringName, restart: bool = false) -> bool:
 	stop_charm_cast()
+	stop_performance()
 	# Phát theo tên cụ thể thì không tự đổi hướng nữa
 	_action = &""
 	_idle_after_up_run = false
@@ -276,9 +329,11 @@ func set_dagger_combo_index(index: int) -> void:
 		_idle_preview.set_dagger_combo_index(index)
 
 
-func set_harpoon_finisher(value: bool) -> void:
+## The harpoon plays a different clip for each kind of strike. `reach_scale` is the forged reach
+## against the weapon's own.
+func set_combo_step(step: MeleeComboStep, reach_scale: float = 1.0) -> void:
 	if is_instance_valid(_idle_preview):
-		_idle_preview.set_harpoon_finisher(value)
+		_idle_preview.set_combo_step(step, reach_scale)
 
 
 func set_attack_spine_override(animation_name: String, skin_name: String = "") -> void:
@@ -303,6 +358,8 @@ func play_directional(
 	elif action == &"run" and is_instance_valid(charm_cast_animator):
 		if charm_cast_animator.can_yield_to_movement():
 			stop_charm_cast()
+	if action != _action or restart:
+		stop_performance()
 	_action = action
 	if action != &"run" and action != &"idle":
 		_idle_after_up_run = false
@@ -338,7 +395,7 @@ func fit_dash_duration(duration: float) -> void:
 	_fitted_duration = duration
 	_update_animation_speed()
 	if is_instance_valid(_idle_preview):
-		_idle_preview.fit_dash_duration(duration)
+		_idle_preview.dash_duration = duration
 
 
 ## Hold a drawn pose while gameplay owns the charge timer; safe across direction changes.
@@ -389,7 +446,7 @@ func reset_animation_speed() -> void:
 		_update_animation_speed()
 	if is_instance_valid(_idle_preview):
 		_idle_preview.reset_attack_speed()
-		_idle_preview.fit_dash_duration(0.0)
+		_idle_preview.dash_duration = 0.0
 
 
 ## Full duration at the current playback speed; zero when no clip is assigned.
@@ -461,7 +518,7 @@ func _play(animation_name: StringName, restart: bool) -> bool:
 	if not animation_player.has_animation(animation_name):
 		return false
 	_select_action_sprite(animation_name)
-	if is_instance_valid(_idle_preview) and not _update_charm_cast():
+	if is_instance_valid(_idle_preview) and not is_performing() and not _update_charm_cast():
 		_idle_preview.set_weapon_attack(
 			_attack_weapon_id, _attack_action == &"secondary", _holds_weapon(), restart, _facing
 		)

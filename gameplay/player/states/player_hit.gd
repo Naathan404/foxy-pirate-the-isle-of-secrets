@@ -41,10 +41,13 @@ func _enter() -> void:
 		player.set_horizontal_velocity(player.pending_hit_direction * knockback_speed * knockback)
 
 	if hop_speed > 0.0 and knockback > 0.0:
-		player.velocity.y = maxf(player.velocity.y, hop_speed * knockback)
+		player.velocity.y = maxf(
+			player.velocity.y, hop_speed * knockback * player.pending_hit_hop_ratio
+		)
 
 	player.cancel_attack()
 	player.play_directional_animation("hit", true)
+	player.visual.fit_hit_duration(timer)
 
 
 func _update(delta: float) -> void:

@@ -1,7 +1,7 @@
 @tool
 class_name SeraphinaVisualBridge
 extends Node3D
-## Manages Seraphina's neck-synced upper sprite, tail chain, and editor alignment preview.
+## Manages Seraphina's neck-synced upper rig, tail chain, and editor alignment preview.
 
 enum VisualState {
 	COILED_IDLE,
@@ -13,55 +13,74 @@ enum VisualState {
 	SPRING_LAND,
 	VENOM_REAR,
 	VENOM_SPIT,
-	WHIP_WINDUP,
-	WHIP_SWEEP,
 	RING_ENCIRCLE,
 	SHED_DECOY,
 	GAZE_REAR,
+	TAIL_WHIP,
+	SERPENT_LUNGE,
+	COIL_GUARD,
 	STAGGER,
 	DEATH,
+	LUNGE_WINDUP,
+	MIST_ERUPT,
+	CONSTRICT,
+	COIL_STOMP,
 }
 
 const TAIL_CHAIN_SCRIPT := preload("res://gameplay/bosses/seraphina/seraphina_tail_chain.gd")
-const VEIN_SHADER := preload("res://gameplay/bosses/seraphina/seraphina_venom_veins.gdshader")
+const WAIST := preload("res://gameplay/bosses/seraphina/seraphina_waist.gd")
+const UPPER_RIG := preload("res://gameplay/bosses/seraphina/seraphina_upper_rig.gd")
 const SPARK_TEXTURE := preload("res://assets/sprites/enemies/firefly/firefly_spark_mote.png")
-const SPRITE_SLITHER := "res://assets/sprites/bosses/seraphina_v2/upper_slither.png"
-const SPRITE_LUNGE := "res://assets/sprites/bosses/seraphina_v2/upper_lunge.png"
-const SPRITE_WHIP := "res://assets/sprites/bosses/seraphina_v2/upper_whip.png"
-const SPRITE_SPIT := "res://assets/sprites/bosses/seraphina_v2/upper_spit.png"
-const SPRITE_STAGGER := "res://assets/sprites/bosses/seraphina_v2/upper_stagger.png"
+const MOTIONS := {
+	VisualState.COILED_IDLE: UPPER_RIG.Motion.COILED,
+	VisualState.COBRA_CHARGE: UPPER_RIG.Motion.WINDUP,
+	VisualState.COBRA_SLAM: UPPER_RIG.Motion.STRIKE,
+	VisualState.SPRING_COIL: UPPER_RIG.Motion.WINDUP,
+	VisualState.SPRING_AIRBORNE: UPPER_RIG.Motion.FLIGHT,
+	VisualState.SPRING_LAND: UPPER_RIG.Motion.LAND,
+	VisualState.VENOM_REAR: UPPER_RIG.Motion.VENOM_READY,
+	VisualState.VENOM_SPIT: UPPER_RIG.Motion.SPIT,
+	VisualState.RING_ENCIRCLE: UPPER_RIG.Motion.GUARD,
+	VisualState.SHED_DECOY: UPPER_RIG.Motion.STAGGER,
+	VisualState.GAZE_REAR: UPPER_RIG.Motion.GAZE,
+	VisualState.TAIL_WHIP: UPPER_RIG.Motion.WHIP,
+	VisualState.SERPENT_LUNGE: UPPER_RIG.Motion.DASH,
+	VisualState.COIL_GUARD: UPPER_RIG.Motion.GUARD,
+	VisualState.STAGGER: UPPER_RIG.Motion.STAGGER,
+	VisualState.DEATH: UPPER_RIG.Motion.FALL,
+	VisualState.LUNGE_WINDUP: UPPER_RIG.Motion.WINDUP,
+	VisualState.MIST_ERUPT: UPPER_RIG.Motion.ERUPT,
+	VisualState.CONSTRICT: UPPER_RIG.Motion.GUARD,
+	VisualState.COIL_STOMP: UPPER_RIG.Motion.WINDUP,
+}
 
 const UPPER_PIXEL_SIZE := 0.0108
-const UPPER_NECK_ATTACH_Y := 1.45
-const UPPER_RENDER_PRIORITY := 6
-const COILED_THRONE_EXTRA_Y_METERS := 0.55
-const UPPER_BOB_AMP_METERS := 0.10
+const UPPER_SUBMERGE_METERS := 2.4
+const UPPER_SINK_METERS := 2.4
+const TURN_DEADBAND := 0.12
+# The drawing falls over when it leans further than this.
+const MAX_LEAN_RADIANS := 0.50
+const MIN_UPRIGHT_SHARE := 0.45
+const TONE_SECONDS := 0.35
+const PREVIEW_COBRA_REACH_METERS := 7.2
 const HIT_FLASH_DECAY := 5.5
 const MOUTH_LOCAL_OFFSET := Vector3(0.0, 2.55, 0.35)
 const MOTE_QUAD_SIZE := Vector2(0.16, 0.16)
 const MOTE_COUNT := 18
 const MOTE_LIFETIME_SECONDS := 2.4
-const TAIL_TRAVEL_NEAR_INDEX := 36
-const TAIL_TRAVEL_FAR_INDEX := 52
 
 @export_group("Torso Alignment")
 @export_range(0.004, 0.025, 0.0002) var upper_pixel_size: float = UPPER_PIXEL_SIZE:
 	set(value):
 		upper_pixel_size = value
-		if is_instance_valid(_upper_sprite):
-			_upper_sprite.pixel_size = value
 		_animate_upper_pose()
-@export var upper_neck_offset: Vector3 = Vector3(0.0, UPPER_NECK_ATTACH_Y, 0.0):
+@export var upper_neck_offset: Vector3 = Vector3(0.0, -0.14, 0.0):
 	set(value):
 		upper_neck_offset = value
 		_animate_upper_pose()
-@export_range(-2.0, 2.0, 0.05) var upper_camera_drape: float = 0.35:
+@export_range(-2.0, 2.0, 0.05) var upper_camera_drape: float = 0.55:
 	set(value):
 		upper_camera_drape = value
-		_animate_upper_pose()
-@export_range(-2.0, 2.0, 0.05) var coiled_extra_y: float = 0.0:
-	set(value):
-		coiled_extra_y = value
 		_animate_upper_pose()
 
 @export_group("Editor Preview")
@@ -86,31 +105,65 @@ const TAIL_TRAVEL_FAR_INDEX := 52
 		editor_preview_flip_h = value
 		_sync_editor_preview(true)
 
+var eye_charge: float:
+	set(value):
+		_upper_rig.eye_charge = value
+	get:
+		return _upper_rig.eye_charge
+# What an empty copy of the body needs: its joints, their radii, and the phase of its skin.
+var body_skin: Array:
+	get:
+		return [
+			_tail_chain.get_segment_world_positions(), _tail_chain.body_radii,
+			_tail_chain.skin_phase,
+		]
+var eye_position: Vector3:
+	get:
+		return _upper_rig.eye_position()
+var tail_lash: TAIL_CHAIN_SCRIPT.LASH:
+	get:
+		return _tail_chain.lash
+
+var body_tied_up: bool:
+	get:
+		return is_instance_valid(_tail_chain) and _tail_chain.body_tied_up
+var front_free: bool:
+	get:
+		return is_instance_valid(_tail_chain) and _tail_chain.front_free
+var neck_heading: Vector3:
+	get:
+		return _tail_chain.neck_heading
+var uncoiling: bool:
+	get:
+		return is_instance_valid(_tail_chain) and _tail_chain.uncoiling
+
 var _state: VisualState = VisualState.COILED_IDLE
+var _rear_phase := -1
 var _facing_dir: Vector3 = Vector3.BACK
 var _phase_index: int = 0
 var _hit_flash: float = 0.0
 var _submerge_ratio: float = 0.0
 var _clock_seconds: float = 0.0
-var _whip_active: bool = false
-var _cobra_active: bool = false
-var _spring_stage: int = 0
 var _state_progress_value: float = 0.0
 var _last_editor_pos: Vector3 = Vector3.ZERO
-var _textures: Dictionary[VisualState, Texture2D] = {}
-
-var _upper_sprite: Sprite3D
-var _upper_material: ShaderMaterial
+var _state_seconds := 0.0
+var _facing_left := false
+var _upper_rig: SeraphinaUpperRig
 var _tail_chain: SeraphinaTailChain
+var _tone := Color.WHITE
+var _tone_step := 0.0
+var _tone_goal := Color.WHITE
 var _curse_light: OmniLight3D
+var _light_energy := 0.0
 var _luminous_motes: CPUParticles3D
 var _mote_material: StandardMaterial3D
 
 
 func _ready() -> void:
 	_clear_procedural_children()
-	_load_pose_textures()
-	_build_upper_sprite()
+	_upper_rig = UPPER_RIG.new()
+	_upper_rig.name = "UpperRig"
+	add_child(_upper_rig)
 	_build_tail_chain()
 	_build_curse_light()
 	_build_luminous_motes()
@@ -132,36 +185,32 @@ func _process(delta: float) -> void:
 		_animate_upper_pose()
 		return
 	_clock_seconds += delta
+	_state_seconds += delta
+	if _tone_step < 1.0:
+		_tone_step = minf(1.0, _tone_step + delta / TONE_SECONDS)
+		_upper_rig.set_ink_parameter(&"corrupt_tint", _tone.lerp(_tone_goal, _tone_step))
+		if _tone_step >= 1.0:
+			_tone = _tone_goal
 	if _hit_flash > 0.0:
 		_hit_flash = maxf(0.0, _hit_flash - delta * HIT_FLASH_DECAY)
-		if is_instance_valid(_upper_material):
-			_upper_material.set_shader_parameter(&"hit_flash", _hit_flash)
-		if is_instance_valid(_tail_chain):
-			_tail_chain.set_hit_flash(_hit_flash)
-	_animate_upper_pose()
+		if is_instance_valid(_upper_rig):
+			_upper_rig.set_ink_parameter(&"hit_flash", _hit_flash)
+	_animate_upper_pose(delta)
 
 
 func play_state(state: VisualState, facing_dir: Vector3) -> void:
+	if _state != state:
+		_state_progress_value = 0.0
+		_state_seconds = 0.0
 	_state = state
-	if state != VisualState.COBRA_CHARGE and state != VisualState.COBRA_SLAM:
-		_cobra_active = false
-	if (
-		state != VisualState.SPRING_COIL
-		and state != VisualState.SPRING_AIRBORNE
-		and state != VisualState.SPRING_LAND
-	):
-		_spring_stage = 0
+	_rear_phase = -1
 	if not facing_dir.is_zero_approx():
 		_facing_dir = Vector3(facing_dir.x, 0.0, facing_dir.z).normalized()
-	var tex: Texture2D = _textures.get(state, _textures.get(VisualState.PATROL_SLITHER))
-	if is_instance_valid(_upper_sprite) and tex != null:
-		_upper_sprite.texture = tex
-		_upper_material.set_shader_parameter(&"albedo_texture", tex)
-		_upper_sprite.flip_h = _facing_dir.x < -0.05
 	_animate_upper_pose()
 
 
-func set_phase_visual(phase_index: int) -> void:
+func set_phase_visual(phase_index: int, animated: bool = false) -> void:
+	## Animated, the new skin runs down the body while the torso changes its tone.
 	_phase_index = clampi(phase_index, 0, 2)
 	var glow := 0.0
 	var vein_col := Color(0.24, 0.95, 0.40, 1.0)
@@ -179,7 +228,7 @@ func set_phase_visual(phase_index: int) -> void:
 		vein_col = Color(0.28, 0.98, 0.42, 1.0)
 		rim_col = Color(0.30, 0.98, 0.45, 1.0)
 		rim_str = 0.34
-		corrupt = Color(0.92, 0.96, 0.90, 1.0)
+		corrupt = Color(0.80, 0.88, 0.76, 1.0)
 		contrast = 1.24
 		light_col = Color(0.30, 1.0, 0.44, 1.0)
 		light_energy = 2.1
@@ -190,29 +239,43 @@ func set_phase_visual(phase_index: int) -> void:
 		vein_col = Color(0.98, 0.22, 0.26, 1.0)
 		rim_col = Color(1.0, 0.25, 0.30, 1.0)
 		rim_str = 0.48
-		corrupt = Color(0.84, 0.78, 0.82, 1.0)
+		corrupt = Color(0.72, 0.63, 0.67, 1.0)
 		contrast = 1.38
 		light_col = Color(0.98, 0.26, 0.28, 1.0)
 		light_energy = 2.8
 		light_range = 14.0
 		mote_color = Color(1.0, 0.42, 0.46, 0.78)
 
-	if is_instance_valid(_upper_material):
-		_upper_material.set_shader_parameter(&"phase_glow_strength", glow)
-		_upper_material.set_shader_parameter(&"vein_color", vein_col)
-		_upper_material.set_shader_parameter(&"rim_color", rim_col)
-		_upper_material.set_shader_parameter(&"rim_strength", rim_str)
-		_upper_material.set_shader_parameter(&"corrupt_tint", corrupt)
-		_upper_material.set_shader_parameter(&"shadow_contrast", contrast)
+	if is_instance_valid(_upper_rig):
+		_upper_rig.set_ink_parameter(&"phase_glow_strength", glow)
+		_upper_rig.set_ink_parameter(&"vein_color", vein_col)
+		_upper_rig.set_ink_parameter(&"rim_color", rim_col)
+		_upper_rig.set_ink_parameter(&"rim_strength", rim_str)
+		_tone_goal = corrupt
+		_tone_step = 0.0 if animated else 1.0
+		if not animated:
+			_tone = corrupt
+			_upper_rig.set_ink_parameter(&"corrupt_tint", _tone)
+		_upper_rig.set_ink_parameter(&"shadow_contrast", contrast)
+		_upper_rig.set_ink_parameter(&"phase_eyes", _phase_index >= 2)
 	if is_instance_valid(_curse_light):
 		_curse_light.light_color = light_col
 		_curse_light.light_energy = light_energy
+		_light_energy = light_energy
 		_curse_light.omni_range = light_range
 	if is_instance_valid(_luminous_motes):
 		_luminous_motes.color_ramp = _build_fade_gradient(mote_color)
 		_luminous_motes.amount = MOTE_COUNT + _phase_index * 5
 	if is_instance_valid(_tail_chain):
-		_tail_chain.set_phase_visual(_phase_index)
+		_tail_chain.set_phase_visual(_phase_index, animated)
+
+
+func _decay(pale: float, crumble: float) -> void:
+	## The end of the fight: the color drains, then the whole body falls apart.
+	_tail_chain.decay(pale, crumble)
+	_upper_rig.set_ink_parameter(&"pale", pale)
+	_upper_rig.set_ink_parameter(&"crumble", crumble)
+	_curse_light.light_energy = _light_energy * (1.0 - pale)
 
 
 func reset_tail(head_pos: Vector3, facing_dir: Vector3) -> void:
@@ -221,97 +284,57 @@ func reset_tail(head_pos: Vector3, facing_dir: Vector3) -> void:
 		_tail_chain.reset_chain(head_pos, facing_dir)
 
 
-func seed_perimeter_trail(anchor_pos: Vector3, orbit_sign: float) -> void:
-	if is_instance_valid(_tail_chain):
-		_tail_chain.seed_perimeter_trail(anchor_pos, orbit_sign)
+func get_tail_debug_view() -> SeraphinaTailDebug:
+	if not is_instance_valid(_tail_chain):
+		return null
+	return _tail_chain.get_node_or_null("TailDebug") as SeraphinaTailDebug
 
 
 func update_tail_path(
-	head_pos: Vector3, velocity: Vector3, submerge_ratio: float, delta: float
+	head_pos: Vector3, velocity: Vector3, head_height: float, delta: float
 ) -> void:
-	_submerge_ratio = clampf(submerge_ratio, 0.0, 1.0)
-	if is_instance_valid(_upper_material):
-		_upper_material.set_shader_parameter(&"submerge_ratio", _submerge_ratio * 0.25)
+	_submerge_ratio = clampf(-head_height / UPPER_SUBMERGE_METERS, 0.0, 1.0)
+	if is_instance_valid(_upper_rig):
+		_upper_rig.set_ink_parameter(&"clip_below_ground", _submerge_ratio > 0.0)
+		if _submerge_ratio > 0.0:
+			_upper_rig.set_ink_parameter(&"ground_height", head_pos.y)
 	var head_visible := true
 	if is_instance_valid(_tail_chain):
-		_tail_chain.set_visual_facing(_facing_dir, delta)
-		if not _whip_active and not _cobra_active and _spring_stage == 0:
-			_tail_chain.set_mode(_tail_mode_for_state(), _facing_dir, _state_progress_value)
-		_tail_chain.update_chain(head_pos, velocity, _submerge_ratio, delta)
+		_tail_chain.set_mode(_tail_mode_for_state(), _facing_dir, _state_progress_value)
+		_tail_chain.update_chain(head_pos, velocity, head_height, delta)
 		head_visible = _tail_chain.is_head_visible()
-	var sprite_on := head_visible and _state != VisualState.DEATH and _submerge_ratio <= 0.92
-	if is_instance_valid(_upper_sprite):
-		_upper_sprite.visible = sprite_on
+	var upper_visible := head_visible and _submerge_ratio <= 0.92
+	if is_instance_valid(_upper_rig):
+		_upper_rig.visible = upper_visible
 	if is_instance_valid(_luminous_motes):
-		_luminous_motes.emitting = sprite_on
+		_luminous_motes.emitting = upper_visible and _state != VisualState.DEATH
 	_animate_upper_pose()
 
 
-func set_cobra_pose(
-	pivot_pos: Vector3,
-	dir: Vector3,
-	is_slam: bool,
-	progress: float,
-	arc_radius: float = 5.4,
-) -> void:
-	_cobra_active = true
-	_state_progress_value = clampf(progress, 0.0, 1.0)
+func get_rear_support_position() -> Vector3:
 	if is_instance_valid(_tail_chain):
-		_tail_chain.set_cobra_pose(pivot_pos, dir, is_slam, _state_progress_value, arc_radius)
+		return _tail_chain.get_rear_support_position()
+	return global_position
 
 
-func set_spring_pose(
-	stage: int,
-	progress: float,
-	launch_pos: Vector3 = Vector3.ZERO,
-	target_pos: Vector3 = Vector3.ZERO,
-) -> void:
-	_spring_stage = stage
-	_state_progress_value = clampf(progress, 0.0, 1.0)
-	if not is_instance_valid(_tail_chain):
-		return
-	_tail_chain.set_spring_low_coil(stage == 1 and _state == VisualState.SPRING_COIL)
-	if stage >= 1 and (not launch_pos.is_zero_approx() or not target_pos.is_zero_approx()):
-		_tail_chain.set_spring_leap_anchors(launch_pos, target_pos)
-	match stage:
-		1:
-			_tail_chain.set_mode(
-				SeraphinaTailChain.TailMode.SPRING_COIL_CHARGE, _facing_dir, _state_progress_value
-			)
-		2:
-			_tail_chain.set_mode(
-				SeraphinaTailChain.TailMode.SPRING_AIRBORNE, _facing_dir, _state_progress_value
-			)
-		3:
-			_tail_chain.set_mode(
-				SeraphinaTailChain.TailMode.SPRING_LAND_SLAM, _facing_dir, _state_progress_value
-			)
+func get_cobra_support_position() -> Vector3:
+	return _tail_chain.get_cobra_support_position()
 
 
-func begin_ring_encircle(center: Vector3, radius: float, direction: float) -> void:
-	if is_instance_valid(_tail_chain):
-		_tail_chain.begin_ring_encircle(center, radius, direction)
+func set_cobra_target(point: Vector3) -> void:
+	_tail_chain.set_cobra_target(point)
+
+
+func set_spring_anchors(launch: Vector3, landing: Vector3, heading: Vector3) -> void:
+	_tail_chain.set_spring_anchors(launch, landing, heading)
 
 
 func set_neck_charge_progress(progress: float) -> void:
 	_state_progress_value = clampf(progress, 0.0, 1.0)
 
 
-func set_tail_lash_pose(
-	active: bool,
-	origin: Vector3,
-	forward_dir: Vector3,
-	reach_meters: float,
-	side_sign: float,
-	is_lash: bool,
-	progress: float,
-) -> void:
-	_whip_active = active
-	_state_progress_value = clampf(progress, 0.0, 1.0)
-	if is_instance_valid(_tail_chain):
-		_tail_chain.set_tail_lash_pose(
-			active, origin, forward_dir, reach_meters, side_sign, is_lash, progress
-		)
+func push_tail_sideways(displacement: Vector3) -> void:
+	_tail_chain.push_sideways(_tail_chain.get_rear_support_position(), displacement)
 
 
 func set_tail_colliders_enabled(enabled: bool) -> void:
@@ -323,82 +346,124 @@ func is_spring_coil_ready() -> bool:
 	return is_instance_valid(_tail_chain) and _tail_chain.is_spring_coil_ready()
 
 
-func trigger_hit_flash() -> void:
-	_hit_flash = 1.0
-	if is_instance_valid(_upper_material):
-		_upper_material.set_shader_parameter(&"hit_flash", _hit_flash)
-	if is_instance_valid(_tail_chain):
-		_tail_chain.set_hit_flash(_hit_flash)
-
-
-func get_mouth_world_position() -> Vector3:
-	if is_instance_valid(_upper_sprite):
-		return _upper_sprite.global_position + Vector3(0.0, 0.45, 0.0)
-	return global_position + MOUTH_LOCAL_OFFSET
-
-
-func coordinate_patrol(
-	boss_pos: Vector3, desired: Vector3, heading: Vector3, delta: float
-) -> Vector3:
-	if not is_instance_valid(_tail_chain):
-		return desired
-	return _tail_chain.coordinate_patrol(
-		boss_pos, desired, heading, get_tail_travel_direction(), delta
+func set_rear_phase(lowering: bool, progress: float) -> void:
+	_rear_phase = SeraphinaTailChain.TailMode.REAR_LOWER if lowering else (
+		SeraphinaTailChain.TailMode.REAR_REBOUND
 	)
+	set_neck_charge_progress(progress)
 
 
-func get_tail_travel_direction() -> Vector3:
+func body_attack_cmd(cmd: StringName, args: Array = []) -> Array[Vector3]:
 	if not is_instance_valid(_tail_chain):
-		return Vector3.ZERO
-	var points := _tail_chain.get_segment_world_positions()
-	if points.size() <= TAIL_TRAVEL_FAR_INDEX:
-		return Vector3.ZERO
-	var direction := points[TAIL_TRAVEL_NEAR_INDEX] - points[TAIL_TRAVEL_FAR_INDEX]
-	direction.y = 0.0
-	return direction.normalized()
+		return []
+	if cmd == &"guard":
+		_tail_chain.set_guard_sheen(float(args[0]))
+		return []
+	if cmd == &"decay":
+		_decay(float(args[0]), float(args[1]))
+		return []
+	if cmd == &"arches":
+		_tail_chain.ring_arch_count = clampi(int(args[0]), 0, 2)
+		return []
+	if cmd == &"bind_hit":
+		if not args.is_empty() and args[0] is Callable:
+			_tail_chain.body_hit_callback = args[0] as Callable
+		return []
+	if cmd == &"push":
+		if args.size() >= 2:
+			_tail_chain.push_sideways(args[0] as Vector3, args[1] as Vector3)
+		return []
+	if cmd == &"body":
+		var body: Array[Vector3] = []
+		body.assign(Array(_tail_chain.get_segment_world_positions()))
+		return body
+	if cmd == &"coil_circle":
+		return SeraphinaLocomotion.coil_circle(
+			_tail_chain.get_segment_world_positions(), _tail_chain.body_radii
+		)
+	if cmd in [&"impact", &"wind_around", &"plan_whip"]:
+		match cmd:
+			&"impact":
+				_tail_chain.impact_at = float(args[0])
+			&"wind_around":
+				_tail_chain.coil_center = args[0] as Vector3
+			&"plan_whip":
+				_tail_chain.plan_lash(args[0] as Vector3)
+		return []
+	if cmd == &"strike_head":
+		_tail_chain.set_mode(SeraphinaTailChain.TailMode.LUNGE_WINDUP, args[0] as Vector3, 0.0)
+		return _tail_chain.get_tail_combat_samples(cmd)
+	if cmd == &"heading":
+		var neck := _tail_chain.get_segment_world_positions()
+		var link := neck[0] - neck[1]
+		return [Vector3(link.x, 0.0, link.z).normalized()]
+	var spine_idx := int(args[0]) if not args.is_empty() else 0
+	return _tail_chain.get_tail_combat_samples(cmd, spine_idx)
+
+
+func get_tail_head_position() -> Vector3:
+	return _tail_chain.get_head_world_position() if is_instance_valid(_tail_chain) else global_position
+
+
+func coil_exit_heading() -> Vector3:
+	return _tail_chain.coil_exit_heading()
+
+
+func is_rear_lowered() -> bool:
+	return is_instance_valid(_tail_chain) and _tail_chain.is_rear_lowered()
+
+
+func trigger_hit_flash() -> void:
+	## Only the torso flashes. The scales keep their colors, or a hit looks like an attack.
+	_hit_flash = 1.0
+	if is_instance_valid(_upper_rig):
+		_upper_rig.set_ink_parameter(&"hit_flash", _hit_flash)
+
+
+func begin_spit_recoil() -> Vector3:
+	if not is_instance_valid(_upper_rig):
+		return global_position + MOUTH_LOCAL_OFFSET
+	return _upper_rig.spit_origin()
 
 
 func _tail_mode_for_state() -> SeraphinaTailChain.TailMode:
+	if _rear_phase >= 0:
+		return _rear_phase as SeraphinaTailChain.TailMode
+	var mode := SeraphinaTailChain.TailMode.SLITHER
 	match _state:
 		VisualState.COILED_IDLE:
-			return SeraphinaTailChain.TailMode.COILED_THRONE
+			mode = SeraphinaTailChain.TailMode.COILED_THRONE
 		VisualState.COBRA_CHARGE:
-			return SeraphinaTailChain.TailMode.COBRA_REAR_CHARGE
+			mode = SeraphinaTailChain.TailMode.COBRA_REAR_CHARGE
 		VisualState.COBRA_SLAM:
-			return SeraphinaTailChain.TailMode.COBRA_OVERHEAD_SLAM
+			mode = SeraphinaTailChain.TailMode.COBRA_OVERHEAD_SLAM
 		VisualState.SPRING_COIL:
-			return SeraphinaTailChain.TailMode.SPRING_COIL_CHARGE
+			mode = SeraphinaTailChain.TailMode.SPRING_COIL_CHARGE
 		VisualState.SPRING_AIRBORNE:
-			return SeraphinaTailChain.TailMode.SPRING_AIRBORNE
+			mode = SeraphinaTailChain.TailMode.SPRING_AIRBORNE
 		VisualState.SPRING_LAND:
-			return SeraphinaTailChain.TailMode.SPRING_LAND_SLAM
+			mode = SeraphinaTailChain.TailMode.SPRING_LAND_SLAM
+		VisualState.COIL_STOMP:
+			mode = SeraphinaTailChain.TailMode.COIL_STOMP
+		VisualState.STAGGER, VisualState.DEATH:
+			mode = SeraphinaTailChain.TailMode.REST
 		VisualState.RING_ENCIRCLE:
-			return SeraphinaTailChain.TailMode.RING_ENCIRCLE
+			mode = SeraphinaTailChain.TailMode.RING_ENCIRCLE
 		VisualState.VENOM_REAR, VisualState.VENOM_SPIT:
-			return SeraphinaTailChain.TailMode.VENOM_REAR
+			mode = SeraphinaTailChain.TailMode.VENOM_REAR
 		VisualState.GAZE_REAR:
-			return SeraphinaTailChain.TailMode.GAZE_REAR
-		_:
-			return SeraphinaTailChain.TailMode.SLITHER
-
-
-func _build_upper_sprite() -> void:
-	_upper_sprite = Sprite3D.new()
-	_upper_sprite.name = "UpperSprite"
-	var init_tex: Texture2D = _textures.get(VisualState.PATROL_SLITHER)
-	_upper_sprite.texture = init_tex
-	_upper_sprite.pixel_size = upper_pixel_size
-	_upper_sprite.position = Vector3(0.0, 3.05, 0.0)
-	_upper_sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	_upper_sprite.render_priority = UPPER_RENDER_PRIORITY
-
-	_upper_material = ShaderMaterial.new()
-	_upper_material.shader = VEIN_SHADER
-	_upper_material.render_priority = UPPER_RENDER_PRIORITY
-	_upper_material.set_shader_parameter(&"albedo_texture", init_tex)
-	_upper_material.set_shader_parameter(&"use_billboard", true)
-	_upper_sprite.material_override = _upper_material
-	add_child(_upper_sprite)
+			mode = SeraphinaTailChain.TailMode.GAZE_REAR
+		VisualState.TAIL_WHIP:
+			mode = SeraphinaTailChain.TailMode.TAIL_WHIP
+		VisualState.SERPENT_LUNGE:
+			mode = SeraphinaTailChain.TailMode.SERPENT_LUNGE
+		VisualState.COIL_GUARD:
+			mode = SeraphinaTailChain.TailMode.COIL_GUARD
+		VisualState.LUNGE_WINDUP:
+			mode = SeraphinaTailChain.TailMode.LUNGE_WINDUP
+		VisualState.CONSTRICT:
+			mode = SeraphinaTailChain.TailMode.CONSTRICT
+	return mode
 
 
 func _build_tail_chain() -> void:
@@ -480,57 +545,54 @@ func _build_scale_curve(start_s: float, peak_s: float, end_s: float) -> Curve:
 	return curve
 
 
-func _animate_upper_pose() -> void:
-	if not is_instance_valid(_upper_sprite):
+func _animate_upper_pose(delta: float = 0.0) -> void:
+	if not is_instance_valid(_upper_rig) or not is_instance_valid(_tail_chain):
 		return
-	var in_editor := Engine.is_editor_hint()
-	var bob := 0.0 if in_editor else sin(_clock_seconds * 3.1) * UPPER_BOB_AMP_METERS
-	var neck_pos := Vector3.ZERO
-	if is_instance_valid(_tail_chain):
-		var head_world := _tail_chain.get_head_world_position()
-		neck_pos = to_local(head_world) if is_inside_tree() else (head_world - global_position)
-	var pos := neck_pos + upper_neck_offset + Vector3(0.0, bob, 0.0)
-	var scale_vec := Vector3.ONE
-
-	match _state:
-		VisualState.COILED_IDLE:
-			var idle_bob := 0.0 if in_editor else sin(_clock_seconds * 1.9) * 0.08
-			pos = neck_pos + upper_neck_offset + Vector3(0.0, coiled_extra_y + idle_bob, 0.0)
-			scale_vec = Vector3(1.0, 1.02, 1.0)
-		VisualState.COBRA_CHARGE:
-			scale_vec = Vector3(0.96, 1.12, 1.0)
-		VisualState.COBRA_SLAM:
-			scale_vec = Vector3(1.12, 0.90, 1.0)
-		VisualState.SPRING_COIL:
-			pos.y -= 0.45 * _state_progress_value
-			scale_vec = Vector3(1.08, 0.88, 1.0)
-		VisualState.SPRING_AIRBORNE:
-			if _state_progress_value < 0.30:
-				scale_vec = Vector3(0.86, 1.24, 1.0)
-			elif _state_progress_value >= 0.72:
-				scale_vec = Vector3(0.90, 1.18, 1.0)
-		VisualState.SPRING_LAND:
-			var bounce := clampf(_state_progress_value * 2.2, 0.0, 1.0)
-			scale_vec = Vector3(lerpf(1.16, 1.0, bounce), lerpf(0.84, 1.0, bounce), 1.0)
-		VisualState.STAGGER, VisualState.DEATH:
-			pos.y -= 0.45
-			scale_vec = Vector3(1.04, 0.92, 1.0)
-	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
-	var cam_fwd_xz := (
-		Vector3(cam.global_basis.z.x, 0.0, cam.global_basis.z.z)
-		if is_instance_valid(cam)
-		else Vector3.BACK
+	var view := _get_view_basis()
+	var facing_on_screen := view.x.dot(_facing_dir)
+	if Engine.is_editor_hint():
+		_facing_left = editor_preview_flip_h
+	elif absf(facing_on_screen) > TURN_DEADBAND:
+		_facing_left = facing_on_screen < 0.0
+	var side := -1.0 if _facing_left else 1.0
+	var root_scale := Vector3(side, 1.0, 1.0) * upper_pixel_size
+	var body := _tail_chain.get_segment_world_positions()
+	var hem := WAIST.rings(body)[0]
+	var up := WAIST.torso_up((body[0] - body[1]).normalized())
+	var lean := clampf(
+		atan2(-up.dot(view.x), maxf(up.dot(view.y), MIN_UPRIGHT_SHARE)),
+		-MAX_LEAN_RADIANS, MAX_LEAN_RADIANS
 	)
-	if not cam_fwd_xz.is_zero_approx() and not is_zero_approx(upper_camera_drape):
-		var drape := cam_fwd_xz.normalized() * upper_camera_drape
-		pos += to_local(global_position + drape) if is_inside_tree() else drape
-	_upper_sprite.position = pos
-	_upper_sprite.scale = scale_vec
-	_upper_sprite.rotation.z = lerpf(_upper_sprite.rotation.z, 0.0, 0.25)
+	var waist_world := hem + view * (
+		upper_neck_offset + Vector3.BACK * upper_camera_drape
+	)
+	waist_world.y -= UPPER_SINK_METERS * smoothstep(0.0, 1.0, _submerge_ratio)
+	_upper_rig.global_transform = Transform3D(
+		(view * Basis(Vector3.BACK, lean)).scaled_local(root_scale), waist_world
+	)
+	var progress := _state_progress_value
+	if _state == VisualState.COILED_IDLE and not Engine.is_editor_hint():
+		progress = 0.0
+	var motion: UPPER_RIG.Motion = MOTIONS.get(_state, UPPER_RIG.Motion.SLITHER)
+	if _state == VisualState.DEATH:
+		pass
+	elif _rear_phase == SeraphinaTailChain.TailMode.REAR_LOWER:
+		motion = UPPER_RIG.Motion.LOWER
+	elif _rear_phase == SeraphinaTailChain.TailMode.REAR_REBOUND:
+		motion = UPPER_RIG.Motion.REBOUND
+	var seconds := editor_preview_progress if Engine.is_editor_hint() else _clock_seconds
+	_upper_rig.pose(motion, progress, seconds, _state_seconds, delta)
+
+
+func _get_view_basis() -> Basis:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null and Engine.is_editor_hint():
+		camera = EditorInterface.get_editor_viewport_3d().get_camera_3d()
+	return camera.global_basis.orthonormalized() if is_instance_valid(camera) else Basis.IDENTITY
 
 
 func _clear_procedural_children() -> void:
-	for child_name: String in ["UpperSprite", "TailChain", "CurseLight", "LuminousMotes"]:
+	for child_name: String in ["UpperRig", "UpperSprite", "TailChain", "CurseLight", "LuminousMotes"]:
 		var existing := get_node_or_null(child_name)
 		if existing != null:
 			remove_child(existing)
@@ -542,10 +604,10 @@ func _sync_editor_preview(force_reset: bool) -> void:
 		not Engine.is_editor_hint()
 		or not is_inside_tree()
 		or not is_instance_valid(_tail_chain)
-		or not is_instance_valid(_upper_sprite)
+		or not is_instance_valid(_upper_rig)
 	):
 		return
-	_upper_sprite.visible = editor_preview_enabled
+	_upper_rig.visible = editor_preview_enabled
 	_tail_chain.visible = editor_preview_enabled
 	if is_instance_valid(_curse_light):
 		_curse_light.visible = editor_preview_enabled
@@ -554,94 +616,13 @@ func _sync_editor_preview(force_reset: bool) -> void:
 	set_phase_visual(editor_preview_phase)
 	var facing := Vector3.LEFT if editor_preview_flip_h else Vector3.RIGHT
 	play_state(editor_preview_pose, facing)
-	_upper_sprite.flip_h = editor_preview_flip_h
-	_cobra_active = false
-	_spring_stage = 0
-	_whip_active = false
 	var anchor := global_position
-	var prog := clampf(editor_preview_progress, 0.0, 1.0)
+	if force_reset:
+		reset_tail(anchor, facing)
+	set_neck_charge_progress(editor_preview_progress)
 	match editor_preview_pose:
-		VisualState.COILED_IDLE:
-			_tail_chain.set_mode(SeraphinaTailChain.TailMode.COILED_THRONE, Vector3.BACK, 0.0)
-			_tail_chain.reset_chain(anchor, Vector3.BACK)
-		VisualState.COBRA_CHARGE, VisualState.COBRA_SLAM:
-			if force_reset:
-				_tail_chain.set_mode(SeraphinaTailChain.TailMode.COILED_THRONE, Vector3.BACK, 0.0)
-				_tail_chain.reset_chain(anchor, Vector3.BACK)
-			set_cobra_pose(
-				anchor, Vector3.BACK, editor_preview_pose == VisualState.COBRA_SLAM, prog, 5.4
-			)
-			_tail_chain.update_chain(anchor, Vector3.ZERO, 0.0, 0.016)
+		VisualState.COBRA_SLAM:
+			set_cobra_target(get_cobra_support_position() + facing * PREVIEW_COBRA_REACH_METERS)
 		VisualState.SPRING_COIL, VisualState.SPRING_AIRBORNE, VisualState.SPRING_LAND:
-			if force_reset:
-				_tail_chain.set_mode(SeraphinaTailChain.TailMode.COILED_THRONE, Vector3.BACK, 0.0)
-				_tail_chain.reset_chain(anchor, Vector3.BACK)
-			var stage := 1
-			if editor_preview_pose == VisualState.SPRING_AIRBORNE:
-				stage = 2
-			elif editor_preview_pose == VisualState.SPRING_LAND:
-				stage = 3
-			set_spring_pose(stage, prog, anchor, anchor + Vector3(0.0, 0.0, 4.0))
-			_tail_chain.update_chain(anchor, Vector3.ZERO, 0.0, 0.016)
-		VisualState.VENOM_REAR, VisualState.VENOM_SPIT, VisualState.GAZE_REAR:
-			if force_reset:
-				_tail_chain.set_mode(SeraphinaTailChain.TailMode.COILED_THRONE, Vector3.BACK, 0.0)
-				_tail_chain.reset_chain(anchor, Vector3.BACK)
-			set_neck_charge_progress(prog)
-			_tail_chain.set_mode(_tail_mode_for_state(), Vector3.BACK, prog)
-			_tail_chain.update_chain(anchor, Vector3.ZERO, 0.0, 0.016)
-		VisualState.WHIP_WINDUP, VisualState.WHIP_SWEEP:
-			if force_reset:
-				_tail_chain.set_mode(SeraphinaTailChain.TailMode.COILED_THRONE, Vector3.BACK, 0.0)
-				_tail_chain.reset_chain(anchor, Vector3.BACK)
-			set_tail_lash_pose(
-				true,
-				anchor,
-				Vector3.BACK,
-				7.0,
-				1.0,
-				editor_preview_pose == VisualState.WHIP_SWEEP,
-				prog,
-			)
-			_tail_chain.update_chain(anchor, Vector3.ZERO, 0.0, 0.016)
-		_:
-			_tail_chain.set_mode(SeraphinaTailChain.TailMode.SLITHER, Vector3.BACK, 0.0)
-			_tail_chain.reset_chain(anchor, Vector3.BACK)
-	_animate_upper_pose()
-
-
-func _load_pose_textures() -> void:
-	var slither_tex := _load_texture_safe(SPRITE_SLITHER)
-	var lunge_tex := _load_texture_safe(SPRITE_LUNGE)
-	var whip_tex := _load_texture_safe(SPRITE_WHIP)
-	var spit_tex := _load_texture_safe(SPRITE_SPIT)
-	var stagger_tex := _load_texture_safe(SPRITE_STAGGER)
-	_textures[VisualState.COILED_IDLE] = slither_tex
-	_textures[VisualState.PATROL_SLITHER] = slither_tex
-	_textures[VisualState.COBRA_CHARGE] = lunge_tex
-	_textures[VisualState.COBRA_SLAM] = lunge_tex
-	_textures[VisualState.SPRING_COIL] = stagger_tex
-	_textures[VisualState.SPRING_AIRBORNE] = lunge_tex
-	_textures[VisualState.SPRING_LAND] = lunge_tex
-	_textures[VisualState.VENOM_REAR] = spit_tex
-	_textures[VisualState.VENOM_SPIT] = spit_tex
-	_textures[VisualState.WHIP_WINDUP] = whip_tex
-	_textures[VisualState.WHIP_SWEEP] = whip_tex
-	_textures[VisualState.RING_ENCIRCLE] = slither_tex
-	_textures[VisualState.SHED_DECOY] = slither_tex
-	_textures[VisualState.GAZE_REAR] = spit_tex
-	_textures[VisualState.STAGGER] = stagger_tex
-	_textures[VisualState.DEATH] = stagger_tex
-
-
-func _load_texture_safe(res_path: String) -> Texture2D:
-	if ResourceLoader.exists(res_path) and FileAccess.file_exists(res_path + ".import"):
-		var loaded := ResourceLoader.load(res_path) as Texture2D
-		if loaded != null:
-			return loaded
-	var abs_path := ProjectSettings.globalize_path(res_path)
-	if FileAccess.file_exists(abs_path):
-		var img := Image.load_from_file(abs_path)
-		if img != null and not img.is_empty():
-			return ImageTexture.create_from_image(img)
-	return null
+			set_spring_anchors(anchor, anchor + Vector3(0.0, 0.0, 4.0), facing)
+	update_tail_path(anchor, Vector3.ZERO, 0.0, 0.016)

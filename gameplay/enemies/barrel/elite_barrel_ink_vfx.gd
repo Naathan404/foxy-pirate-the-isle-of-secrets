@@ -66,6 +66,13 @@ static func set_progress(disc: MeshInstance3D, progress: float) -> void:
 		(disc.material_override as ShaderMaterial).set_shader_parameter("progress", progress)
 
 
+## The looks an attack adds to those of a plain barrel, without sound or shake, to be drawn once
+## behind the loading screen.
+static func build_warmup_visuals(holder: Node3D) -> Array[Node]:
+	zone(holder, holder.global_position, 1.0, Zone.WARNING)
+	return [_particles(BUBBLE_COUNT, BUBBLE_SECONDS, 0.26)]
+
+
 ## The burst around the barrel: a rolling wave, a lingering pool, splashes and a geyser.
 static func blast(parent: Node3D, at: Vector3, radius: float) -> void:
 	_wave(parent, at, radius, Vector3.BACK, PI)

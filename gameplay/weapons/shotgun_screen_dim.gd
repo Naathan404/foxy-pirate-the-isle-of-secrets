@@ -3,14 +3,7 @@ extends CanvasLayer
 ## Darkens the edges of the world while the broadside charges so its fire reads against bright
 ## sand. Sits under the HUD, ignores input and fades out in real time through slow motion.
 
-const SHADER_CODE := """shader_type canvas_item;
-uniform float strength = 0.0;
-uniform vec4 tint : source_color = vec4(0.09, 0.03, 0.05, 1.0);
-void fragment() {
-	float edge = smoothstep(0.12, 0.85, distance(UV, vec2(0.5)));
-	COLOR = vec4(tint.rgb, strength * mix(0.45, 1.0, edge));
-}
-"""
+const DIM_SHADER: Shader = preload("res://gameplay/weapons/shotgun_screen_dim.gdshader")
 const WORLD_OVERLAY_LAYER := 0
 const MIN_TIME_SCALE := 0.05
 
@@ -23,9 +16,7 @@ static func create(parent: Node) -> ShotgunScreenDim:
 	var dim := ShotgunScreenDim.new()
 	dim.name = "ShotgunScreenDim"
 	dim.layer = WORLD_OVERLAY_LAYER
-	var shader := Shader.new()
-	shader.code = SHADER_CODE
-	dim._material.shader = shader
+	dim._material.shader = DIM_SHADER
 	var rect := ColorRect.new()
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rect.set_anchors_preset(Control.PRESET_FULL_RECT)

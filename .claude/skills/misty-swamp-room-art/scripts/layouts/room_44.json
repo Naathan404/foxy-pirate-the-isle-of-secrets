@@ -1,7 +1,7 @@
 {
   "scene": "world/biomes/misty_swamp/map/room_44.tscn",
   "base": "large",
-  "theme": "thanh_pho",
+  "theme": "ho_mau",
   "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_44.json",
   "material": "world/biomes/misty_swamp/ground/misty_swamp_room_44_ground.tres",
   "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_44_ground.png",
@@ -44,35 +44,16 @@
       10
     ]
   ],
-  "forest": {
-    "count": 20
-  },
   "city": {
-    "count": 11,
+    "count": 6,
     "kinds": {
-      "wall_a": 3,
-      "wall_b": 2,
-      "doorway": 2,
-      "root_wall": 2,
-      "column": 1,
-      "column_short": 1,
-      "column_fallen": 1,
-      "rubble": 2,
-      "wall_low": 1,
-      "lamp_post": 1,
-      "bookshelf": 1,
-      "stilt_house": 1,
-      "laundry": 1
+      "column_fallen": 2,
+      "rubble": 3,
+      "wall_low": 2,
+      "stele": 1,
+      "root_wall": 1
     },
-    "street": 0.75,
-    "ring": "noi_thanh",
-    "plazas": [
-      [
-        0,
-        0,
-        3.5
-      ]
-    ]
+    "street": 0.1
   },
   "cuts": [
     {

@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_clear_pool.gd" id="1_script"]
+
+[node name="MistyClearPool" type="Node3D"]
+editor_description = "Clear pool (Misty room 03): while Foxy wades inside half_size, her faint flipped reflection lies on the water under her feet. Scenery only."
+script = ExtResource("1_script")

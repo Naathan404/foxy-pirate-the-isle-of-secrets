@@ -7,6 +7,7 @@ enum Step { WAKING, MOVE, DASH, SELECT, DRINK, EQUIP, AIM, COMBO, CLEAR, LEAVE }
 const UI := preload("res://gameplay/npcs/pico/pico_tutorial_ui.gd")
 const INTRO_SKIP := preload("res://gameplay/npcs/pico/pico_intro_skip.gd")
 const EQUIP_HIGHLIGHT := preload("res://gameplay/npcs/pico/pico_equip_highlight.gd")
+const OPENING_CUTSCENE := preload("res://gameplay/npcs/pico/opening_cutscene.gd")
 const POTION: Potion = preload("res://data/items/consumables/healing_potion.tres")
 const DAGGER: WeaponData = preload("res://data/weapon/weapon_dagger.tres")
 const COMPLETED := &"pico_intro_completed"
@@ -30,6 +31,11 @@ const WAKING_LINES: PackedStringArray = [
 	"PICO_TUTORIAL_003",
 	"PICO_TUTORIAL_004",
 ]
+const LYING: Array[StringName] = [&"G1_Intro_Loop"]
+const GETTING_UP: Array[StringName] = [&"G1_Intro_Up"]
+## The camera starts this close to the lying Foxy and backs off while she gets up.
+const WAKE_CAMERA_DISTANCE_SCALE := 0.35
+const WAKE_ZOOM_OUT_SECONDS := 5.0
 const FLIGHT_SECONDS := 2.0
 const GUIDE_FLIGHT_SECONDS := 1.8
 const GUIDE_WAIT_DISTANCE := 6.0
@@ -103,6 +109,8 @@ var _swing_combo_index := -1
 var _guide_stop := 0
 var _finisher_index := 0
 var _ui: CanvasLayer
+## Absent when this save has already shown it.
+var _opening: OPENING_CUTSCENE
 var _equip_highlight: EQUIP_HIGHLIGHT
 var _player: Player
 var _room: BaseRoom
@@ -125,12 +133,17 @@ func _ready() -> void:
 	_ui = UI.new()
 	_ui.watched_node = _player
 	add_child(_ui)
+	if not OPENING_CUTSCENE.has_played(_manager):
+		_opening = OPENING_CUTSCENE.new()
+		add_child(_opening)
 	_pico.landed.connect(_on_pico_landed)
 	_room.set_exits_locked(true)
 	_player.tutorial_active = true
 	_player.blocked = true
 	_player.hold_for_dialogue()
 	_prepare_shipwrecked_player()
+	# The castaway stays hunched over through Pico's lessons until the potion heals her.
+	_player.performance.tired_while_held = true
 	for log_prop: Node in _room.get_node("PassageLogs").get_children():
 		log_prop.destroyed.connect(_on_log_destroyed)
 		log_prop.refused.connect(_on_log_refused)
@@ -189,6 +202,7 @@ func _exit_tree() -> void:
 		_player.tutorial_active = false
 		_player.tutorial_actions = []
 		_player.blocked = false
+		_player.performance.tired_while_held = false
 
 
 func can_skip_tutorial() -> bool:
@@ -236,11 +250,25 @@ func _prepare_shipwrecked_player() -> void:
 
 
 func _wake() -> void:
+	# Held since the room loaded, Foxy has not touched the ground yet. Her first free frame would
+	# count as a fall and cut the tired pose she keeps through the lessons.
+	_player.apply_floor_snap()
+	_player.visual.play_performance(LYING, 0)
+	_wake_camera().zoom_follow_distance(WAKE_CAMERA_DISTANCE_SCALE)
+	await _play_opening_cutscene()
 	_ui.say(WAKING_LINES, true)
 	await _ui.dialogue_finished
 	# Only Pico's lines drive the bird's speaking animation, including during exchanges.
 	_ui.speech_changed.connect(_pico.set_speaking)
+	_ui.eyes_nearly_open.connect(_get_up, CONNECT_ONE_SHOT)
 	await _ui.open_eyes()
+	# Pico only sets off once Foxy stands and the camera has settled. The tired clip that may
+	# follow getting up is not worth waiting for.
+	while (
+		(_player.visual.is_performing() and not _player.performance.keeps_tired_pose())
+		or not _is_wake_camera_back()
+	):
+		await get_tree().process_frame
 	var perch := _player.global_position + WAKE_PERCH_OFFSET
 	perch.y = 0.2
 	_pico.show()
@@ -273,6 +301,28 @@ func _wake() -> void:
 			"PICO_TUTORIAL_046",
 		]
 	)
+
+
+func _get_up() -> void:
+	_player.visual.play_performance(GETTING_UP)
+	_wake_camera().zoom_follow_distance(1.0, WAKE_ZOOM_OUT_SECONDS)
+
+
+func _wake_camera() -> BoundedFollowCamera3D:
+	return _player.camera as BoundedFollowCamera3D
+
+
+func _is_wake_camera_back() -> bool:
+	return is_equal_approx(_wake_camera().follow_distance_scale, 1.0)
+
+
+## Plays once per save, over Foxy's closed eyes, so the comic ends where the waking lines begin.
+func _play_opening_cutscene() -> void:
+	if _opening == null:
+		return
+	_opening.play()
+	await _opening.finished
+	OPENING_CUTSCENE.mark_played(_manager)
 
 
 func _teach(next_step: Step, lines: PackedStringArray) -> void:

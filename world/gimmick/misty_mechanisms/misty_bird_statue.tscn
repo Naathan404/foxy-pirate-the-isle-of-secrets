@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_bird_statue.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_bird_statue.png" id="2_art"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_bird_statue_lit.png" id="3_lit"]
+
+[node name="MistyBirdStatue" type="Node3D"]
+editor_description = "Stone bird (Misty room 16): glows wet while the fountain points at it; reports Foxy's hits to its MistyBirdChorus."
+script = ExtResource("1_script")
+lit_texture = ExtResource("3_lit")
+
+[node name="Visual" type="Sprite3D" parent="."]
+offset = Vector2(0, 103)
+pixel_size = 0.010701
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture = ExtResource("2_art")

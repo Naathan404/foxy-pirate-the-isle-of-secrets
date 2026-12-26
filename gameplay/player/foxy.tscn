@@ -96,6 +96,8 @@
 [ext_resource type="Resource" path="res://gameplay/charms/charm_data/flawless_prowess.tres" id="flawless_prowess"]
 [ext_resource type="Resource" path="res://gameplay/charms/charm_data/midas_hand.tres" id="midas_hand"]
 [ext_resource type="Resource" path="res://gameplay/charms/charm_data/sea_phantom.tres" id="sea_phantom"]
+[ext_resource type="Script" path="res://gameplay/player/performance/player_performance.gd" id="player_performance"]
+[ext_resource type="PackedScene" path="res://gameplay/player/performance/emote_wheel.tscn" id="emote_wheel"]
 
 [sub_resource type="AtlasTexture" id="Frame_8"]
 region = Rect2(66, 725, 189, 214)
@@ -808,7 +810,7 @@ script = ExtResource("20_ehmwb")
 unlocked_socket_count = 3
 metadata/_custom_type_script = "uid://c4fmspxxv4ifk"
 
-[node name="Foxy" type="CharacterBody3D" unique_id=1350175917 node_paths=PackedStringArray("stamina", "hp", "hurtbox", "weapon_controller", "ammo", "charm_socket_manager", "chaos", "potion", "potion_selector", "inventory_ui", "camera") groups=["player"]]
+[node name="Foxy" type="CharacterBody3D" unique_id=1350175917 node_paths=PackedStringArray("stamina", "hp", "hurtbox", "weapon_controller", "ammo", "charm_socket_manager", "chaos", "potion", "potion_selector", "inventory_ui", "performance", "camera") groups=["player"]]
 transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 0, 0, 0)
 collision_layer = 2
 collision_mask = 261
@@ -827,6 +829,7 @@ chaos = NodePath("ChaosComponent")
 potion = NodePath("PotionComponent")
 potion_selector = NodePath("PotionQuickSelect/Wheel")
 inventory_ui = NodePath("InventoryUI")
+performance = NodePath("Performance")
 camera = NodePath("Camera3D")
 post_hit_invulnerability_duration = 1.0
 
@@ -903,9 +906,9 @@ animation_mapping = {
 "fall_down": ["G1_Idle", "G1"],
 "fall_side": ["G1_Idle", "G1"],
 "fall_up": ["U_Idle", "U"],
-"hit_down": ["G1_Idle", "G1"],
-"hit_side": ["G1_Idle", "G1"],
-"hit_up": ["U_Idle", "U"],
+"hit_down": ["G1_Hit", "G1"],
+"hit_side": ["S_Hit", "S"],
+"hit_up": ["U_Hit", "U"],
 "idle_down": ["G1_Idle", "G1"],
 "idle_up": ["U_Idle", "U"],
 "run_down": ["D_Run", "D"],
@@ -1112,6 +1115,13 @@ text = "Debug Scene: -"
 horizontal_alignment = 1
 
 [node name="PotionQuickSelect" parent="." unique_id=622369222 instance=ExtResource("potion_quick_select")]
+
+[node name="Performance" type="Node" parent="." node_paths=PackedStringArray("player", "visual")]
+script = ExtResource("player_performance")
+player = NodePath("..")
+visual = NodePath("../Visual")
+
+[node name="EmoteWheel" parent="." instance=ExtResource("emote_wheel")]
 
 [node name="SceneryVisibility" type="Node" parent="." unique_id=1755888754 node_paths=PackedStringArray("actor", "visual")]
 script = ExtResource("scenery_visibility")

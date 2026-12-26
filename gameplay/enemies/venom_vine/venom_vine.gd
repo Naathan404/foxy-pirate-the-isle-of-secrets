@@ -31,6 +31,7 @@ const IDLE_GLOW_AWAKE := 0.55
 const LIGHT_ENERGY_AWAKE := 0.6
 const LIGHT_ENERGY_CHARGE_BONUS := 1.15
 const AMBIENT_SPORE_COUNT := 56
+const AMBIENT_SPORE_QUAD_METERS := 0.24
 const AMBIENT_SPORE_LIFETIME_SECONDS := 1.45
 const HIT_GLOW_BOOST := 1.1
 const HIT_COUNTER_GLOW_BOOST := 1.65
@@ -880,16 +881,25 @@ func _setup_luminous_vfx() -> void:
 	_venom_light.position = offset
 	vfx_anchor.add_child(_venom_light)
 
+	var purple_mesh: QuadMesh = null
+	if _uses_purple_acid():
+		# The shared mote is yellow-green; this material recolours it violet.
+		purple_mesh = QuadMesh.new()
+		purple_mesh.size = Vector2.ONE * AMBIENT_SPORE_QUAD_METERS
+		purple_mesh.material = ACID_POOL_SCRIPT.create_purple_particle_material(
+			ACID_POOL_SCRIPT.SPARK_TEXTURE
+		)
 	_ambient_spores = ACID_POOL_SCRIPT.create_gpu_particles(
 		"AmbientVenomSpores",
-		ACID_POOL_SCRIPT.SPORE_TEXTURE,
+		ACID_POOL_SCRIPT.SPARK_TEXTURE,
 		AMBIENT_SPORE_COUNT,
 		AMBIENT_SPORE_LIFETIME_SECONDS,
 		0.48,
-		Vector2(0.42, 0.42),
+		Vector2.ONE * AMBIENT_SPORE_QUAD_METERS,
 		true,
 		true,
-		true
+		true,
+		purple_mesh
 	)
 	var spore_process := _ambient_spores.process_material as ParticleProcessMaterial
 	spore_process.initial_velocity_min = 0.08

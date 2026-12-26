@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_sunbeam.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_sunbeam.png" id="2_art"]
+
+[sub_resource type="Gradient" id="PoolGradient"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(1, 0.88, 0.5, 0.95, 1, 0.82, 0.42, 0.55, 1, 0.78, 0.4, 0)
+
+[sub_resource type="GradientTexture2D" id="PoolTexture"]
+gradient = SubResource("PoolGradient")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="MistySunbeam" type="Node3D"]
+editor_description = "Sun shaft (Misty room 02): drifts slowly; Foxy standing in its pool heals 1 HP every 5 s up to full. Pool spans heal_radius (1.4 m)."
+script = ExtResource("1_script")
+
+[node name="Pool" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, 0)
+pixel_size = 0.04375
+axis = 1
+shaded = false
+texture = SubResource("PoolTexture")
+
+[node name="Visual" type="Sprite3D" parent="."]
+offset = Vector2(-89, 159)
+modulate = Color(1, 1, 1, 0.85)
+pixel_size = 0.010701
+billboard = 2
+shaded = false
+alpha_cut = 0
+texture = ExtResource("2_art")

@@ -116,6 +116,11 @@ func _physics_process(delta: float) -> void:
 		_detonate_on_ground()
 
 
+## Builds only the visuals, to be drawn once behind the loading screen.
+func build_warmup_visuals() -> void:
+	_build_visuals()
+
+
 func is_finished() -> bool:
 	return _finished
 

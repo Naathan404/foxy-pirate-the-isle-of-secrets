@@ -5,7 +5,6 @@ extends "res://gameplay/npcs/pico/pico_equip_highlight.gd"
 const CHARM_HINT_TAB := "CHARM_EQUIP_HINT_TAB"
 const CHARM_HINT_FILTER := "CHARM_EQUIP_HINT_FILTER"
 const CHARM_HINT_PICK := "CHARM_EQUIP_HINT_PICK"
-const CHARM_HINT_SOCKET := "CHARM_EQUIP_HINT_SOCKET"
 const CHARM_HINT_EQUIP := "CHARM_EQUIP_HINT_EQUIP"
 const CHARM_HINT_CLOSE := "CHARM_EQUIP_HINT_CLOSE"
 
@@ -43,9 +42,6 @@ func _find_target_on_page(page: InventoryCharmsTab) -> void:
 		# The page may preselect the gift; the player still clicks it once to read it.
 		_target = cell
 		_set_hint(CHARM_HINT_PICK, false)
-	elif page.get_equip_button().disabled:
-		_target = page.get_free_socket_button()
-		_set_hint(CHARM_HINT_SOCKET, false)
 	else:
 		_target = page.get_equip_button()
 		_set_hint(CHARM_HINT_EQUIP, true)

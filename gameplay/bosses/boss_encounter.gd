@@ -98,6 +98,10 @@ func _on_player_entered(body: Node3D) -> void:
 
 func _on_boss_defeated() -> void:
 	_state.defeated = true
+	var player := get_node("/root/GameManager").player as Player
+	if is_instance_valid(player):
+		if is_instance_valid(player.performance):
+			player.performance.celebrate()
 	if is_rematch:
 		# The chest about to land is a new one, shut and untouched.
 		_state.rematch = true

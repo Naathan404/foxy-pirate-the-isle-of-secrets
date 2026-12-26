@@ -124,6 +124,7 @@ directories/dtl_directory={
 "rumor_wit": "res://dialog/npcs/silas/rumors/rumor_wit.dtl",
 "rumor_wreckwash": "res://dialog/npcs/silas/rumors/rumor_wreckwash.dtl",
 "seraphina/phase_three": "res://dialog/bosses/seraphina/phase_three.dtl",
+"seraphina_intro": "res://dialog/bosses/seraphina/seraphina_intro.dtl",
 "shipment_business": "res://dialog/npcs/silas/timelines/shipment_business.dtl",
 "shipment_charms": "res://dialog/npcs/silas/timelines/shipment_charms.dtl",
 "shipment_salvage": "res://dialog/npcs/silas/timelines/shipment_salvage.dtl",
@@ -279,6 +280,11 @@ swap_potion={
 "events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":82,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
 ]
 }
+emote={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":84,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
 open_world_map={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":77,"key_label":0,"unicode":109,"location":0,"echo":false,"script":null)
@@ -303,6 +309,7 @@ open_world_map={
 common/physics_jitter_fix=0.0
 3d/physics_engine="Jolt Physics"
 common/physics_interpolation=true
+common/enable_object_picking=false
 
 [rendering]
 

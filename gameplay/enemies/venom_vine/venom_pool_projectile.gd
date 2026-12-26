@@ -26,6 +26,7 @@ const POOL_SEPARATION_BUFFER_METERS := 0.15
 const IMPACT_DROPLET_LIFETIME := 0.36
 const DROPLET_BURST_SPEED_MIN := 1.8
 const DROPLET_BURST_SPEED_MAX := 3.6
+const TRAIL_QUAD_METERS := 0.22
 const GLOB_MOTE_COUNT := 56
 const GLOB_MOTE_LIFETIME_SECONDS := 0.9
 const GLOB_EMISSION_RADIUS_METERS := 0.14
@@ -221,6 +222,10 @@ func build_warmup_visuals() -> void:
 	_build_flight_visuals()
 
 
+func get_landing_position() -> Vector3:
+	return _landing_position
+
+
 func cancel() -> void:
 	if _detonated:
 		return
@@ -245,17 +250,17 @@ func _build_flight_visuals() -> void:
 	var trail_mesh: QuadMesh = null
 	if is_purple:
 		trail_mesh = QuadMesh.new()
-		trail_mesh.size = Vector2(0.34, 0.34)
+		trail_mesh.size = Vector2.ONE * TRAIL_QUAD_METERS
 		trail_mesh.material = ACID_POOL_SCRIPT.create_purple_particle_material(
-			ACID_POOL_SCRIPT.SPORE_TEXTURE, 1.35
+			ACID_POOL_SCRIPT.SPARK_TEXTURE, 1.35
 		)
 	_trail_particles = ACID_POOL_SCRIPT.create_gpu_particles(
 		"TrailParticles",
-		ACID_POOL_SCRIPT.SPORE_TEXTURE,
+		ACID_POOL_SCRIPT.SPARK_TEXTURE,
 		56,
 		0.34,
 		0.14,
-		Vector2(0.34, 0.34),
+		Vector2.ONE * TRAIL_QUAD_METERS,
 		true,
 		true,
 		false,

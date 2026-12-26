@@ -117,10 +117,13 @@ func _update_scene_label() -> void:
 func _on_grant_all_charms_pressed() -> void:
 	if not is_instance_valid(_player) or not is_instance_valid(_player.charm_socket_manager):
 		return
-	var granted := _player.charm_socket_manager.debug_toggle_all_charms()
 	var game_manager := _player.get_node_or_null("/root/GameManager")
 	if game_manager != null and game_manager.has_method("set_debug_all_charms_granted"):
-		game_manager.set_debug_all_charms_granted(granted)
+		# Set before the grant: Pico's Charm talks check it as each Charm arrives.
+		game_manager.set_debug_all_charms_granted(
+			not _player.charm_socket_manager.debug_all_charms_owned()
+		)
+	var granted := _player.charm_socket_manager.debug_toggle_all_charms()
 	if is_instance_valid(_player.debug_grant_charms_button):
 		_player.debug_grant_charms_button.text = (
 			"Clear All Charms" if granted else "Grant All Charms"

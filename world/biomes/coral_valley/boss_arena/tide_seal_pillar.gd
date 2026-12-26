@@ -26,6 +26,7 @@ const SOLID_CLEARANCE_METERS := 1.8
 ## Deep enough to hide the whole stone and its key below the ground.
 const SUNK_DEPTH_METERS := 4.0
 const RISE_SHAKE_PIXELS := 5.0
+const WARMUP_KEY := "tide_seal_pillar"
 
 @export var key_item: BaseItem
 @export_range(0.5, 4.0, 0.1, "suffix:m") var key_size_meters: float = 1.4
@@ -65,6 +66,21 @@ func _ready() -> void:
 	bob.tween_property(_key, "position:y", rest_height, KEY_BOB_SECONDS)
 	_refresh_prompt()
 	_reach.interaction_requested.connect(_on_interaction)
+
+
+func get_warmup_key() -> String:
+	return WARMUP_KEY
+
+
+## The stone, its key and the splash stay hidden until the captain falls, so the loading screen
+## draws a copy of each first.
+func get_warmup_visuals() -> Array[Node]:
+	var visuals: Array[Node] = []
+	for source: Node in find_children("*", "GeometryInstance3D", true, false):
+		var copy := source.duplicate(0) as Node3D
+		copy.position = Vector3.ZERO
+		visuals.append(copy)
+	return visuals
 
 
 ## Where a rematch places Foxy, away from the captain who stands where the pillar was.

@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_spear_lane.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_spear_cluster.png" id="2_art"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_spear_cluster_empty.png" id="3_empty"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_spear_flying.png" id="4_spear"]
+
+[node name="MistySpearLane" type="Node3D"]
+editor_description = "Old spear cluster (Misty room 14): someone steps into the lane, it warns 0.8 s, then spears fly down the lane (2 HP Foxy, 8 HP enemies) and reload for 6 s."
+script = ExtResource("1_script")
+trigger = 1
+box_size = Vector2(2.2, 20)
+warning_seconds = 0.8
+active_seconds = 0.35
+rest_seconds = 6.0
+mark_color = Color(0.9, 0.12, 0.08, 1)
+rest_alpha = 0.18
+warning_alpha = 0.6
+active_alpha = 0.75
+spear_texture = ExtResource("4_spear")
+spear_pixel_size = 0.010701
+empty_cluster_texture = ExtResource("3_empty")
+
+[node name="Cluster" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10.6)
+pixel_size = 0.010701
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture = ExtResource("2_art")

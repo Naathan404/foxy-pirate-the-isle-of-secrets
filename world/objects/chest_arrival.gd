@@ -38,6 +38,9 @@ const LAND_SHAKE_SECONDS := 0.3
 const LAND_STOP_SECONDS := 0.06
 const LIGHT_ENERGY := 5.0
 
+## Every room that can place a chest offers the entrance to the effect warmup under this key.
+const WARMUP_KEY := "chest_arrival"
+
 static var _dot: GradientTexture2D
 
 var _chest: TreasureChest
@@ -58,6 +61,14 @@ static func play(chest: TreasureChest) -> Node3D:
 	chest.add_child(arrival)
 	arrival._begin(chest)
 	return arrival
+
+
+## The looks of the entrance that no other effect shares, for the loading screen to draw once.
+static func build_warmup_visuals() -> Array[Node]:
+	var arrival := new()
+	arrival._make_shadow()
+	arrival.add_child(arrival._make_particles(1, OMEN_SECONDS, 0.0, 1.0, 1.0))
+	return [arrival]
 
 
 func _begin(chest: TreasureChest) -> void:

@@ -1,7 +1,7 @@
 {
   "scene": "world/biomes/misty_swamp/map/room_15.tscn",
   "base": "large",
-  "theme": "dao_dam",
+  "theme": "ruong_hoang",
   "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_15.json",
   "material": "world/biomes/misty_swamp/ground/misty_swamp_room_15_ground.tres",
   "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_15_ground.png",
@@ -84,10 +84,15 @@
       12
     ]
   ],
-  "forest": {
-    "count": 32
-  },
-  "backdrop": {
-    "count": 18
+  "city": {
+    "count": 8,
+    "kinds": {
+      "scarecrow": 2,
+      "haystack": 3,
+      "fence": 3,
+      "herb_bed": 2,
+      "cart": 1
+    },
+    "street": 0
   }
 }

@@ -1,7 +1,7 @@
 {
   "scene": "world/biomes/misty_swamp/map/room_39.tscn",
   "base": "large",
-  "theme": "thanh_pho",
+  "theme": "rung_khong_lo",
   "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_39.json",
   "material": "world/biomes/misty_swamp/ground/misty_swamp_room_39_ground.tres",
   "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_39_ground.png",
@@ -37,47 +37,14 @@
       10
     ]
   ],
-  "forest": {
-    "count": 20
-  },
   "city": {
-    "count": 11,
+    "count": 3,
     "kinds": {
-      "wall_a": 3,
-      "wall_b": 2,
-      "doorway": 2,
-      "root_wall": 2,
-      "column": 1,
-      "column_short": 1,
+      "root_wall": 4,
       "column_fallen": 1,
-      "rubble": 2,
-      "wall_low": 1,
-      "lamp_post": 1,
-      "bookshelf": 1,
-      "tent": 1,
-      "luggage": 1
+      "rubble": 1
     },
-    "fixed": [
-      [
-        "sickbed",
-        -8,
-        6
-      ],
-      [
-        "cradle",
-        -4,
-        9
-      ]
-    ],
-    "street": 0.75,
-    "ring": "noi_thanh",
-    "plazas": [
-      [
-        0,
-        0,
-        3.5
-      ]
-    ]
+    "street": 0
   },
   "cuts": [
     {

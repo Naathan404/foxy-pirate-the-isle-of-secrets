@@ -1,0 +1,94 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/objects/destructible_prop.tscn" id="1_base"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/city/misty_city_faded_fence.png" id="2_art"]
+[ext_resource type="Resource" path="res://data/items/materials/wood_log.tres" id="3_loot"]
+
+[sub_resource type="BoxShape3D" id="HitShape0"]
+size = Vector3(4.016492, 2.375382, 0.139244)
+
+[sub_resource type="BoxShape3D" id="MoveShape0"]
+size = Vector3(0.358016, 1.200000, 0.121838)
+
+[sub_resource type="BoxShape3D" id="MoveShape1"]
+size = Vector3(0.313264, 1.200000, 0.121838)
+
+[sub_resource type="BoxShape3D" id="MoveShape2"]
+size = Vector3(0.324452, 1.200000, 0.121838)
+
+[sub_resource type="BoxShape3D" id="MoveShape3"]
+size = Vector3(0.290888, 1.200000, 0.121838)
+
+[sub_resource type="BoxShape3D" id="MoveShape4"]
+size = Vector3(0.257324, 1.200000, 0.139244)
+
+[sub_resource type="BoxShape3D" id="MoveShape5"]
+size = Vector3(0.212572, 1.200000, 0.139244)
+
+[sub_resource type="BoxShape3D" id="MoveShape6"]
+size = Vector3(0.279700, 1.200000, 0.121838)
+
+[node name="MistyCityFadedFence" node_paths=PackedStringArray("visual_root", "fragment_source") instance=ExtResource("1_base")]
+editor_description = "Approved hand-inked Misty city art; contact and collision measured from PNG alpha. See docs/art/misty_city_prop_geometry.json."
+max_hp = 2.0
+sound_material = 2
+visual_root = NodePath("Visual/Sprite3D")
+swingable = true
+upright_depth = false
+wind_amplitude = 0.0
+wind_gust_strength = 0.0
+ground_shadow = true
+fragment_source = NodePath("Visual/Sprite3D")
+fragment_count = 10
+fragment_min_size = 0.12
+fragment_max_size = 0.3
+drop_item = ExtResource("3_loot")
+drop_chance = 0.25
+
+[node name="Sprite3D" type="Sprite3D" parent="Visual" index="0"]
+offset = Vector2(0, 79.142857)
+pixel_size = 0.011188
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture = ExtResource("2_art")
+
+[node name="CollisionShape3D" parent="HurtBox" index="0"]
+position = Vector3(-0.005594, 1.187691, 0.000000)
+shape = SubResource("HitShape0")
+disabled = false
+
+[node name="CollisionShape3D" parent="MovementBody" index="0"]
+position = Vector3(-1.790080, 0.600000, -0.002486)
+shape = SubResource("MoveShape0")
+disabled = false
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="MovementBody"]
+position = Vector3(-1.185928, 0.600000, -0.002486)
+shape = SubResource("MoveShape1")
+disabled = false
+
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="MovementBody"]
+position = Vector3(-0.576182, 0.600000, -0.002486)
+shape = SubResource("MoveShape2")
+disabled = false
+
+[node name="CollisionShape3D4" type="CollisionShape3D" parent="MovementBody"]
+position = Vector3(0.033564, 0.600000, -0.002486)
+shape = SubResource("MoveShape3")
+disabled = false
+
+[node name="CollisionShape3D5" type="CollisionShape3D" parent="MovementBody"]
+position = Vector3(0.576182, 0.600000, 0.006216)
+shape = SubResource("MoveShape4")
+disabled = false
+
+[node name="CollisionShape3D6" type="CollisionShape3D" parent="MovementBody"]
+position = Vector3(1.247462, 0.600000, 0.006216)
+shape = SubResource("MoveShape5")
+disabled = false
+
+[node name="CollisionShape3D7" type="CollisionShape3D" parent="MovementBody"]
+position = Vector3(1.806862, 0.600000, -0.002486)
+shape = SubResource("MoveShape6")
+disabled = false

@@ -28,11 +28,15 @@ const STYLE_COLORS: Array[Color] = [
 	Color(0.85, 0.27, 0.29),
 ]
 
-var _style: int = -1
+## The style each native shape was last given. Only the shape on screen is kept up to date: the
+## system builds a new cursor for each one, and the style changes whenever the pointer passes over
+## an enemy or a button.
+var _shape_styles: Array[Style] = []
 var _world_style: Style = Style.NORMAL
 var _feedback := EFFECTS.new()
 var _focused := true
-var _scaled_textures: Array[Texture2D] = []
+## Images, because the engine reads a texture back from the graphics card at every change.
+var _scaled_images: Array[Image] = []
 var _scaled_hotspot := HOTSPOT
 
 
@@ -43,6 +47,8 @@ func _ready() -> void:
 	canvas.name = "CursorFeedback"
 	add_child(canvas)
 	canvas.add_child(_feedback)
+	_shape_styles.resize(CURSOR_SHAPE_COUNT)
+	_shape_styles.fill(Style.NORMAL)
 	var preferences := get_node("/root/GameSettings")
 	preferences.cursor_size_changed.connect(_resize_cursor)
 	_resize_cursor(preferences.cursor_size_percent)
@@ -58,10 +64,10 @@ func _notification(what: int) -> void:
 
 
 func _exit_tree() -> void:
-	# Release native cursor texture references before the renderer shuts down.
+	# Release native cursor image references before the engine shuts down.
 	for shape in CURSOR_SHAPE_COUNT:
 		Input.set_custom_mouse_cursor(null, shape)
-	_scaled_textures.clear()
+	_scaled_images.clear()
 
 
 func _input(event: InputEvent) -> void:
@@ -192,23 +198,25 @@ func _resolve_style() -> Style:
 func _resize_cursor(percent: int) -> void:
 	var size_scale := float(percent) / PERCENT_DIVISOR
 	var pixel_size := Vector2i(Vector2(BASE_SIZE_PIXELS) * size_scale)
-	_scaled_textures.clear()
+	_scaled_images.clear()
 	# SVGs import at 300%; all selectable sizes are downsampled, never enlarged bitmaps.
 	for texture in TEXTURES:
 		var bitmap := texture.get_image()
 		bitmap.resize(pixel_size.x, pixel_size.y, Image.INTERPOLATE_LANCZOS)
-		_scaled_textures.append(ImageTexture.create_from_image(bitmap))
+		_scaled_images.append(bitmap)
 	_scaled_hotspot = (HOTSPOT * size_scale).round()
 	_feedback.size_scale = size_scale
-	var previous_style := _style
-	_style = -1
-	_apply_style(previous_style as Style if previous_style >= 0 else Style.NORMAL)
+	# GUI controls choose their own native shape; every shape keeps the arrow silhouette.
+	for shape in CURSOR_SHAPE_COUNT:
+		_set_shape_style(shape, _shape_styles[shape])
 
 
 func _apply_style(style: Style) -> void:
-	if _style == style:
-		return
-	_style = style
-	# GUI controls choose their own native shape; every shape keeps the arrow silhouette.
-	for shape in CURSOR_SHAPE_COUNT:
-		Input.set_custom_mouse_cursor(_scaled_textures[style], shape, _scaled_hotspot)
+	var shape := Input.get_current_cursor_shape()
+	if _shape_styles[shape] != style:
+		_set_shape_style(shape, style)
+
+
+func _set_shape_style(shape: int, style: Style) -> void:
+	_shape_styles[shape] = style
+	Input.set_custom_mouse_cursor(_scaled_images[style], shape, _scaled_hotspot)

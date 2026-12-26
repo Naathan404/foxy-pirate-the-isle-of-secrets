@@ -1,7 +1,7 @@
 {
   "scene": "world/biomes/misty_swamp/map/room_35.tscn",
   "base": "large",
-  "theme": "hoc_sang",
+  "theme": "le_hoi",
   "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_35.json",
   "material": "world/biomes/misty_swamp/ground/misty_swamp_room_35_ground.tres",
   "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_35_ground.png",
@@ -92,29 +92,19 @@
     -1
   ],
   "forest": {
-    "count": 30,
     "south_path_clearance": 7
   },
   "city": {
-    "count": 9,
+    "count": 11,
     "kinds": {
-      "stilt_house": 2,
-      "wall_a": 2,
-      "wall_low": 2,
-      "wall_b": 1,
-      "doorway": 1,
-      "crates": 1,
-      "laundry": 1,
-      "toys": 1,
-      "cart": 1,
-      "lamp_post": 2,
-      "rubble": 1,
-      "root_wall": 1,
-      "bookshelf": 1,
+      "lamp_post": 4,
+      "tent": 4,
+      "laundry": 2,
+      "cart": 2,
+      "crates": 3,
       "workbench": 1
     },
-    "street": 0.55,
-    "ring": "khu_dan_cu"
+    "street": 0.75
   },
   "cuts": [
     {

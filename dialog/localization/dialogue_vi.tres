@@ -2,6 +2,20 @@
 
 [resource]
 messages = {
+[&"", &"OPENING_NARRATION_01"]: [&"Tương truyền rằng, thuở xưa, giữa đại dương bao la có một hòn đảo bí ẩn..."],
+[&"", &"OPENING_NARRATION_02"]: [&"...nơi những con tàu từ khắp đại dương tìm đến, mang theo hàng hóa, những câu chuyện và cả những ước mơ."],
+[&"", &"OPENING_NARRATION_03"]: [&"Nơi ấy từng có những tháng ngày sung túc và bình yên."],
+[&"", &"OPENING_NARRATION_04"]: [&"Thế nhưng, chẳng ai biết chính xác chuyện gì đã xảy ra với vùng đất ấy. Cho đến một ngày, cả hòn đảo chìm trong màn sương đen."],
+[&"", &"OPENING_NARRATION_05"]: [&"Những thủy thủ hiếm hoi may mắn thoát khỏi nơi ấy..."],
+[&"", &"OPENING_NARRATION_06"]: [&"...kể rằng hòn đảo đã phải hứng chịu lời nguyền của một tà thần đến từ đáy đại dương."],
+[&"", &"OPENING_NARRATION_07"]: [&"Một sinh vật mà những người đi biển gọi là..."],
+[&"", &"OPENING_NARRATION_08"]: [&"Kraken."],
+[&"", &"OPENING_YEARS_LATER"]: [&"Nhiều năm sau..."],
+[&"", &"OPENING_FOXY_01"]: [&"Haha! Cuối cùng cũng tìm thấy rồi!"],
+[&"", &"OPENING_FOXY_02"]: [&"Chỉ cần tìm được hòn đảo đó, cả đại dương sẽ biết đến tên mình!"],
+[&"", &"OPENING_FOXY_03"]: [&"Cái quái gì thế này?!"],
+[&"", &"OPENING_FOXY_04"]: [&"Ánh sáng...?"],
+[&"", &"OPENING_FOXY_05"]: [&"Đây là... đâu...?"],
 [&"", &"Text/dialogue_bosses_blubberbeard_key_taken_02/text"]: [&"...Mình đâu có giống hắn. Đúng không?"],
 [&"", &"Text/dialogue_bosses_blubberbeard_key_taken_01/text"]: [&"Có chìa rồi! Còn ba cái nữa thôi!"],
 [&"", &"Text/dialogue_npcs_silas_rumors_rumor_price_01/text"]: [&"Tin vừa rồi tôi cho không, coi như quà làm quen! Muốn biết thêm thì xem giá trên quầy nhé!"],
@@ -779,6 +793,11 @@ messages = {
 [&"", &"PICO_CHARM_GUIDE_018"]: [&"Khoan đi đã! Thử móc vào trụ có vòng sáng trước nào!"],
 [&"", &"PICO_CHARM_GUIDE_017"]: [&"Không phải trụ đó! Móc vào trụ có vòng sáng trên bãi cát ấy!"],
 [&"", &"PICO_CHARM_GUIDE_016"]: [&"Đến gần trụ có mũi tên và vòng sáng trên bãi cát."],
-[&"", &"PICO_CHARM_GUIDE_022"]: [&"Móc vào trụ này"]
+[&"", &"PICO_CHARM_GUIDE_022"]: [&"Móc vào trụ này"],
+[&"", &"Text/dialogue_bosses_seraphina_intro_01/text"]: [&"Đứng lại. Ta sẽ không để ngươi cướp chìa khóa."],
+[&"", &"Text/dialogue_bosses_seraphina_intro_02/text"]: [&"Tôi cần nó để khám phá bí mật của đảo. Sao bà lại giữ nó?"],
+[&"", &"Text/dialogue_bosses_seraphina_intro_03/text"]: [&"Có người đang chờ ta. Chìa khóa này là hy vọng cuối cùng của người ấy."],
+[&"", &"Text/dialogue_bosses_seraphina_intro_04/text"]: [&"Khoan đã! Biết đâu còn cách khác."],
+[&"", &"Text/dialogue_bosses_seraphina_intro_05/text"]: [&"Không. Ta không thể để ngươi lấy nó!"]
 }
 locale = "vi"

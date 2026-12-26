@@ -9,7 +9,7 @@ Lựa chọn lưu vào `general.cursor_size_percent` trong `user://game_settings
 tách khỏi save hành trình. Bản cài đặt cũ chưa có khóa này cũng dùng 150%.
 
 Bộ SVG tại `assets/ui/cursor/` dùng nền trong suốt, import lossless ở 300%
-(96 × 120 px), không mipmap. CursorManager tạo texture theo kích thước đã chọn
+(96 × 120 px), không mipmap. CursorManager tạo ảnh theo kích thước đã chọn
 bằng Lanczos, giữ hotspot và hiệu ứng cùng tỉ lệ; không phóng bitmap vượt kích
 thước import. Không có thay đổi Input Map, collision layer hoặc save hành trình.
 
@@ -41,7 +41,13 @@ Hiệu ứng chỉ chạy `_process` và yêu cầu vẽ lại khi có vòng b�
 tự dừng sau khi chúng hết hạn, kể cả khi người chơi vẫn giữ chuột tại chỗ.
 Tối đa 8 vòng bấm (0,28 giây) và 7 điểm vệt kéo (0,12 giây); dùng lại cùng một
 Node2D, không tạo node, tween, particle hoặc texture cho từng lần bấm.
-Texture được tạo khi đổi kích thước; native cursor chỉ cập nhật khi đổi trạng thái.
+Ảnh được tạo khi đổi kích thước và giữ ở dạng `Image`, vì với `Texture2D` engine phải đọc
+ngược ảnh từ GPU mỗi lần đổi con trỏ. Native cursor chỉ cập nhật khi đổi trạng thái và chỉ
+cho shape đang hiện.
+
+`physics/common/enable_object_picking` tắt trong `project.godot`: không script nào dùng
+`input_event` hay `mouse_entered` của vật thể 3D, mà engine lại dò dưới con trỏ ở mỗi nhịp vật
+lý. Vật thể mới cần nhận chuột thì dùng `NpcInteractionArea.CURSOR_GROUP` như trên.
 
 Khi kiểm tra trực tiếp: menu chính, nút disabled, inventory kéo/thả hợp lệ và
 không hợp lệ, hai tầng bản đồ, NPC trong/ngoài tầm, enemy/boss sống/chết, vật cản,

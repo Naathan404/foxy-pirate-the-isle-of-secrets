@@ -171,6 +171,33 @@ là `DestructibleProp` **phá được, rải rác khắp map** (đất khô), k
   sàn, rào, luống thuốc, thùng hàng, lều, bàn bào chế, kệ sách, nồi thuốc, nôi, đồ chơi, giường
   bệnh, hành lý, xe đẩy, dây phơi, đèn đường, bàn thờ, vòm đền, gạch vụn.
 
+### Mười khu theo cốt truyện (người dùng chốt 18/12/2026, thay hai mục dưới cho 30 phòng)
+
+Bảng phòng và lý do: mục "Đề xuất khu theo cốt truyện và lối nối mới" của
+`misty_swamp_layout.md`. Người dùng muốn **vào là biết ngay đây là nội dung khác**, nên các khu
+được **đổi hẳn bảng màu**, không còn "lệch một chút". 14 phòng đầm lầy còn lại vẫn theo quy tắc
+bên dưới. Dạng trong `themes.json`:
+
+| Dạng | Phòng | Cách tạo khác biệt hiện có |
+| --- | --- | --- |
+| `nghia_dia` | 11, 24, 41 | Xám tro, nước gần đen, nấm lân quang lục; bia đá, cột đổ, hành lý |
+| `ruong_hoang` | 19, 31, 15 | Vàng rơm, nắng ấm, nhiều sậy, ít cây; rào, luống, xe, lều |
+| `cong_vien` | 01, 33, 16 | Cỏ xanh sáng, đường lát; cột, giếng, tường thấp, đèn |
+| `nha_san` | 34, 25, 12 | Gỗ xám bạc, nước chàm; nhà sàn đứng trong nước (`water_kinds`) |
+| `le_hoi` | 35, 36, 22 | Đất nâu đỏ, ánh hổ phách; đèn đường, lều, dây phơi, xe |
+| `xom_phai` | 20, 37, 07 | Toàn xám, grade bão hoà 0,42 (Foxy cũng nhạt đi: cần asset xám riêng) |
+| `rung_khong_lo` | 17, 02, 39 | Rêu tối, `tree_scale` 1,55; tường rễ |
+| `ho_mau` | 44, 14, 18 | Đất nâu gỉ, **nước quanh đảo đỏ** (nước `look`, không phải vũng trên nền) |
+| `rung_nam` | 42, 06, 27 | Đêm xanh thẫm, 12 cụm nấm lân quang |
+| `thanh_dia` | 40, 10, 03 | Đá sáng, nước ngọc trong; vòm đền, bàn thờ, cột |
+
+- Vũng trên ảnh nền vẫn phải theo ràng buộc shader `min(g, b) − r ≥ 0,024`: Hồ máu chỉ đỏ ở nước
+  bao quanh và grade. Nước đỏ trong đảo cần khoét `cuts` (nước sâu dùng shader nước đầm).
+- Builder chỉ biết các món có trong `CITY_PROPS`; biến thể `_b` (ảnh thay thế) chưa nối vào.
+- Khu nào cũng mới chỉ khác bằng màu, ánh sáng, mật độ cây và đồ thành phố có sẵn. Prop riêng
+  (bia mộ thủy thủ, bù nhìn, cây khổng lồ, nấm khổng lồ, tượng đền, bộ đồ xám) vẫn cần ảnh mới.
+- Gimmick riêng từng khu chưa làm.
+
 ### Quy tắc giữ chất Misty
 
 - **Giữ chung mọi phòng:** họ màu rêu–ô-liu–bùn (mục 4), nước đầm bao quanh đảo, sương và gió
@@ -574,6 +601,11 @@ Quy tắc:
 | `scripts/godot/check_misty_placement.gd` | Kiểm vị trí quái và gimmick đặt tay (`references/placement.md`) |
 | `scripts/godot/find_enemy_spots.gd` | Tìm chỗ đặt quái hợp lệ (khô, xa cửa/lửa trại/trụ, chừa 4,5 m quanh prop thành phố); thêm `near_x near_z` để dời một con |
 | `scripts/godot/misty_bot.gd` + `misty_bot.tscn` | Bot chạy cả 45 phòng qua game thật: đi mọi cửa, dọn quái/Raid/trụ/boss/rương, lưu và tải mỗi vòng; ghi báo cáo JSON. Chạy làm main scene có cửa sổ: `godot --path . res://.claude/skills/misty-swamp-room-art/scripts/godot/misty_bot.tscn -- <số vòng> <report.json>` |
+| `scripts/add_district_gimmicks.js` + `district_gimmicks.json` | Ghi gimmick theo khu (`docs/world/misty_district_gimmicks.md`) vào scene: mạch phun/sét (`StormDirector` + profile `misty_*`), cột thu lôi, hoa, đèn, sương. Node tên `District*`, chạy lại không nhân đôi. Sau đó probe và dựng lại phòng: `node <script> [số phòng ...]` |
+| `scripts/godot/test_shove_objects.gd`, `test_blood_vents.gd`, `test_rhythm_zones.gd` | Chơi thử gimmick mới trong scene thật: vật đánh trượt (22, 24), đá bịt mạch máu (18), vùng có nhịp (44, 14, 17). In `... RESULT ok/fail` |
+| `scripts/godot/test_status_gimmicks.gd`, `test_bounce_mushrooms.gd` | Chơi thử túi bào tử (27), vại màu (20), bù nhìn (19) và nấm bật (42) trong scene thật |
+| `scripts/godot/check_enemy_reach.gd` | Cho quái mọi phòng hoạt động, báo quái nào đứng ngoài chỗ Foxy với tới (hồ khoét, mép đảo). `-- [số phòng...]`, mặc định cả 45 phòng, khoảng 35 giây mỗi phòng. `find_enemy_spots.gd` **không biết hồ khoét**: chạy kiểm này sau khi đặt quái |
+| `scripts/godot/count_strikes.gd` | Đếm số vòng nổ một phòng gọi khi Foxy đứng yên, để đo nhịp hazard; `raid` tự bắt đầu Raid và hạ quái cho đợt tiến lên: `godot --path . --script <script> -- <scene> [giây] [raid]` |
 | `world/biomes/misty_swamp/effects/misty_room_look.gd` | Node `MistyRoomLook`: môi trường, nắng, nước đầm, grade, lá gió từ một chỗ |
 | `world/biomes/misty_swamp/effects/swamp_water_noise.tres` | Noise dùng chung cho nước đầm |
 | `world/biomes/misty_swamp/effects/firefly_swarm.gd` | Đám đom đóm tản ra khi Foxy tới gần |
