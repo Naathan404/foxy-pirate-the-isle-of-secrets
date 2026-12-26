@@ -18,6 +18,7 @@ const NAME_SOUND := preload("res://assets/audio/ui/charm_reveal.wav")
 const SLAM_VOLUME_DB := -8.0
 const NAME_VOLUME_DB := -12.0
 const HEAT_PARAM := "shader_parameter/heat"
+const HINT_KEY := "FORGE_REVEAL_CONTINUE"
 const DIM_COLOR := Color(0.03, 0.02, 0.03)
 const DIM_SECONDS := 0.16
 ## Too faint to notice, yet above the alpha below which the renderer skips an item.
@@ -76,7 +77,6 @@ var _flash_tween: Tween
 
 
 func _ready() -> void:
-	_hint.text = TOUCH_UI.key(_hint.text)
 	close()
 
 
@@ -86,6 +86,7 @@ func play(weapon: WeaponData, home: Control) -> void:
 	_home = home
 	_phase = Phase.SHOWING
 	_set_weapon(weapon)
+	_hint.text = TOUCH_UI.key(HINT_KEY)
 	_icon.pivot_offset = _icon.size * 0.5
 	_icon.scale = Vector2.ONE * SLAM_FROM_SCALE
 	_icon.modulate.a = 0.0

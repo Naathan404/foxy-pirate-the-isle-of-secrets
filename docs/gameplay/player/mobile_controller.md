@@ -1,14 +1,28 @@
 # Điều khiển cảm ứng
 
-Android và iOS chạy game ở chế độ ngang và tự hiện bộ điều khiển trong gameplay. Trên máy
-tính, chạy game với `-- --mobile-controls` để xem trước; chuột trái đóng vai ngón tay.
+Android và iOS chạy game ở chế độ ngang và mặc định dùng điều khiển cảm ứng; máy tính mặc
+định dùng bàn phím và chuột.
+
+## Đổi kiểu điều khiển
+
+**Cài đặt → Điều khiển → Kiểu điều khiển** đổi qua lại giữa **Máy tính** và **Điện thoại**,
+kể cả khi đang chơi, và trang này hiện phần chỉnh của kiểu đang chọn (gán phím hoặc tùy chỉnh
+nút). Chọn kiểu của thiết bị kia là **xem thử**: giao diện đổi theo nhưng phần cứng không điều
+khiển được Foxy.
+
+- Trên máy tính chọn **Điện thoại**: phím và chuột không còn di chuyển hay ra đòn; dùng chuột
+  trái bấm các nút trên màn hình như ngón tay. Cách nhanh nhất để thử bố cục cảm ứng.
+- Trên điện thoại chọn **Máy tính**: chỉ còn nút **Tạm dừng** để quay lại Cài đặt.
+
+Lựa chọn lưu ở khóa `touch_controls` trong `user://game_settings.cfg`. Đối số
+`-- --mobile-controls` ép máy tính khởi động ở kiểu cảm ứng.
 
 ## Bố cục mặc định
 
 | Vị trí | Nội dung |
 | --- | --- |
 | Góc trái trên | Vòng HP và SP của HUD, bên cạnh là tem **18+** và cảnh báo chơi quá 180 phút. |
-| Giữa mép trái | **Túi đồ**, **Bản đồ**, **Tạm dừng**. |
+| Giữa mép trái | **Túi đồ**, **Bản đồ**, **Tạm dừng**; số vàng và hiệu ứng thuốc nằm bên phải chúng. |
 | Góc trái dưới | Cần di chuyển. |
 | Góc phải trên | Bảng mục tiêu như bản máy tính. |
 | Góc phải dưới | **Đánh** (biểu tượng vũ khí đang cầm), ba Bùa, kỹ năng vũ khí, **Lướt**, **Thuốc**, **Đổi thuốc** và **Tương tác**. |
@@ -36,8 +50,8 @@ nghe giữ lại cần di chuyển.
 
 ## Màn hình khác
 
-- [touch_ui.gd](../../../ui/shared/touch_ui.gd) là nơi duy nhất quyết định thiết bị có dùng
-  cảm ứng hay không.
+- [touch_ui.gd](../../../ui/shared/touch_ui.gd) là nơi duy nhất trả lời đang dùng kiểu điều
+  khiển nào. Màn hình dựng một lần phải nghe `bindings_changed` của GameSettings để cập nhật.
 - Chữ riêng cho cảm ứng dùng khóa `<KHÓA>_TOUCH` trong catalog EN/VI. `GameText.text()` tự
   chọn biến thể này, nên chỉ cần thêm khóa khi một câu nhắc đến phím hoặc chuột.
 - Nút **Quay lại** thay gợi ý Esc; các gợi ý phím ở menu tạm dừng và lửa trại được ẩn.

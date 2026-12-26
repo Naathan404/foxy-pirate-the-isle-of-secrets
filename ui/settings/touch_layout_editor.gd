@@ -6,7 +6,6 @@ signal closed
 
 const MOBILE_LAYOUT := preload("res://gameplay/player/hud/mobile_layout.gd")
 const MENU_TRANSLATIONS := preload("res://ui/localization/menu_translations.gd")
-const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
 const THEME := preload("res://gameplay/inventory/menu/inventory_menu_theme.tres")
 const PANEL_STYLE := preload("res://ui/shared/menu_chart_panel.tres")
 
@@ -174,17 +173,13 @@ func _add_action(parent: Control, text: String, variation: StringName, action: C
 
 
 func _layout() -> void:
-	var bounds := MOBILE_LAYOUT.safe_bounds(self, _is_preview())
+	var bounds := MOBILE_LAYOUT.safe_bounds(self)
 	_area.position = bounds.position
 	_area.size = bounds.size
 	_marker.size = bounds.size
 	for id: StringName in _controls:
 		MOBILE_LAYOUT.apply(_controls[id], id, _entries[id], _area.size)
 	_marker.queue_redraw()
-
-
-func _is_preview() -> bool:
-	return TOUCH_UI.PREVIEW_ARGUMENT in OS.get_cmdline_user_args()
 
 
 func _control_at(point: Vector2) -> StringName:

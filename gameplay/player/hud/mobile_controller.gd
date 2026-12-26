@@ -49,8 +49,6 @@ const RECALL_RING_COLOR := Color(0.55, 0.95, 1.0)
 
 const AGE_RATING_POSITION := Vector2(226, 0)
 
-@export var force_visible_for_testing := false
-
 var _player: Player
 var _manager: Node
 var _panel: Control
@@ -67,26 +65,35 @@ var _swap_pressed_at := -1
 var _interaction: NpcInteractionArea
 var _previous_mouse_emulation := true
 var _changed_mouse_emulation := false
-var _preview := false
 
 
 func _ready() -> void:
-	_preview = force_visible_for_testing or TOUCH_UI.PREVIEW_ARGUMENT in OS.get_cmdline_user_args()
-	if not _preview and not TOUCH_UI.enabled():
-		hide()
-		set_process(false)
-		set_process_input(false)
-		return
 	_player = get_parent() as Player
 	_manager = get_node("/root/GameManager")
-	_player.mobile_controls_active = true
+	_previous_mouse_emulation = Input.emulate_mouse_from_touch
 	_build_controls()
 	_manager.state_changed.connect(_on_game_state_changed)
-	get_node("/root/GameSettings").touch_layout_changed.connect(_apply_layout)
+	var preferences := get_node("/root/GameSettings")
+	preferences.touch_layout_changed.connect(_apply_layout)
+	preferences.bindings_changed.connect(_apply_scheme)
 	get_viewport().size_changed.connect(_update_safe_area)
-	_previous_mouse_emulation = Input.emulate_mouse_from_touch
+	_apply_scheme()
+
+
+## A phone looking at the PC controls keeps one Pause button, or there is no way back.
+func _apply_scheme() -> void:
+	var active := TOUCH_UI.enabled() or TOUCH_UI.is_native()
+	_cancel_touches()
+	visible = active
+	set_process(active)
+	set_process_input(active)
+	_player.mobile_controls_active = TOUCH_UI.enabled()
+	if _changed_mouse_emulation:
+		Input.emulate_mouse_from_touch = _previous_mouse_emulation
+		_changed_mouse_emulation = false
 	_update_safe_area.call_deferred()
-	_sync_controls()
+	if active:
+		_sync_controls()
 
 
 func _process(_delta: float) -> void:
@@ -101,7 +108,7 @@ func _input(event: InputEvent) -> void:
 		_handle_finger(event.index, event.position, event.pressed, event.canceled)
 	elif event is InputEventScreenDrag:
 		_drag_finger(event.index, event.position)
-	elif not _preview or event.device == InputEvent.DEVICE_ID_EMULATION:
+	elif not TOUCH_UI.is_simulated() or event.device == InputEvent.DEVICE_ID_EMULATION:
 		return
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		_handle_finger(PREVIEW_FINGER, event.position, event.pressed, event.canceled)
@@ -174,14 +181,18 @@ func _add_charm_feedback(id: StringName) -> void:
 
 
 func _update_safe_area() -> void:
-	var bounds := MOBILE_LAYOUT.safe_bounds(self, _preview)
+	var bounds := MOBILE_LAYOUT.safe_bounds(self)
 	_panel.position = bounds.position
 	_panel.size = bounds.size
 	_cancel_touches()
 	_apply_layout()
 	var hud := _player.get_node_or_null("PlayerHUD")
-	if hud != null:
+	if hud == null:
+		return
+	if TOUCH_UI.enabled():
 		hud.call("apply_touch_layout", bounds, _buttons[SKILL])
+	else:
+		hud.call("apply_desktop_layout")
 
 
 func _can_control() -> bool:
@@ -198,13 +209,13 @@ func _can_control() -> bool:
 func _sync_controls() -> void:
 	var available := _can_control()
 	var dialogue_active := _dialogue_active()
-	if _manager.player == _player:
+	if _manager.player == _player and TOUCH_UI.enabled():
 		_changed_mouse_emulation = true
 		# Menus and blocking dialogue use emulated clicks; gameplay taps must not swing.
 		Input.emulate_mouse_from_touch = (
 			_previous_mouse_emulation and not available and not _player.potion_selection_active
 		)
-	if dialogue_active:
+	if dialogue_active and TOUCH_UI.enabled():
 		_show_tap_indicator()
 	var shown: bool = (
 		not get_tree().has_group(HIDDEN_HUD_GROUP)
@@ -217,6 +228,9 @@ func _sync_controls() -> void:
 		if not shown:
 			_cancel_touches()
 	if not shown:
+		return
+	if not TOUCH_UI.enabled():
+		_show_pause_only(available)
 		return
 	# The boss bar takes the top of the screen.
 	_rating.visible = not get_tree().has_group(BOSS_HEALTH_UI.SHOWN_GROUP)
@@ -237,6 +251,15 @@ func _sync_controls() -> void:
 	_sync_menu_button(PAUSE, "MOBILE_PAUSE", true)
 	for index in CHARM_SOCKETS.size():
 		_sync_charm_button(index)
+
+
+func _show_pause_only(available: bool) -> void:
+	_move.visible = false
+	_rating.visible = false
+	for button: MOBILE_BUTTON in _buttons.values():
+		button.visible = false
+	if available:
+		_sync_menu_button(PAUSE, "MOBILE_PAUSE", true)
 
 
 func _set_button(id: StringName, action: StringName, permitted: bool) -> void:
@@ -405,6 +428,9 @@ func _handle_finger(index: int, position: Vector2, pressed: bool, canceled: bool
 ## Taps on open screen continue a line first, then use whatever is in reach.
 func _on_free_tap() -> void:
 	if _dialogue_active():
+		# A real or emulated click already advances the line by itself.
+		if not TOUCH_UI.enabled() or TOUCH_UI.is_simulated():
+			return
 		if get_tree().get_nodes_in_group(CHOICE_GROUP).any(_is_shown):
 			return
 		var dialogic := get_node_or_null("/root/Dialogic")
@@ -522,7 +548,7 @@ func _cancel_touches() -> void:
 	_swap_pressed_at = -1
 	if not _touch_controls.is_empty() and is_instance_valid(_player.charm_registry):
 		_player.charm_registry.input_cancelled()
-	if is_instance_valid(_player) and is_instance_valid(_player.weapon_controller):
+	if not _touch_controls.is_empty() and is_instance_valid(_player.weapon_controller):
 		if _player.weapon_controller.is_aiming():
 			_player.weapon_controller.cancel()
 	for index: int in _touch_controls.keys():

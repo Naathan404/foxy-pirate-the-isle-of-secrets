@@ -157,12 +157,7 @@ func _show_page(page: Page) -> void:
 		Page.GRAPHICS:
 			_add_graphics()
 		Page.CONTROLS:
-			_status.text = tr(TOUCH_UI.key(DEFAULT_INFO))
-			if TOUCH_UI.enabled():
-				_add_touch_layout()
-			else:
-				for action: StringName in SETTINGS_SCRIPT.ACTIONS:
-					_add_binding(action)
+			_add_controls()
 	_scroll.set_deferred("scroll_vertical", 0)
 	if volume_drag_interrupted:
 		_save_preferences()
@@ -288,6 +283,32 @@ func _add_options(
 	_audio.bind_menu_focus(options)
 
 
+## The switch, then the settings that belong to whichever controls are on screen.
+func _add_controls() -> void:
+	_add_options(
+		"SETTINGS_SCHEME",
+		["SETTINGS_SCHEME_PC", "SETTINGS_SCHEME_MOBILE"],
+		int(_preferences.touch_controls),
+		_set_touch_controls
+	)
+	if TOUCH_UI.enabled():
+		_add_touch_layout()
+		_status.text = tr(TOUCH_UI.key(DEFAULT_INFO))
+	else:
+		_status.text = tr(DEFAULT_INFO)
+		for action: StringName in SETTINGS_SCRIPT.ACTIONS:
+			_add_binding(action)
+	if TOUCH_UI.is_preview():
+		var preview := "SETTINGS_PREVIEW_PC" if TOUCH_UI.is_native() else "SETTINGS_PREVIEW_MOBILE"
+		_status.text = tr(preview)
+
+
+func _set_touch_controls(index: int) -> void:
+	_preferences.touch_controls = index == 1
+	# The page is rebuilt after the option list has finished sending its signal.
+	_show_page.call_deferred(Page.CONTROLS)
+
+
 ## Phones have no keys to rebind; they arrange the on-screen buttons instead.
 func _add_touch_layout() -> void:
 	var row := _make_row("MOBILE_LAYOUT_ROW")
@@ -405,7 +426,10 @@ func _reset_page() -> void:
 		Page.GRAPHICS:
 			_preferences.reset_graphics()
 		Page.CONTROLS:
-			_preferences.reset_bindings()
+			if TOUCH_UI.enabled():
+				_preferences.touch_layout = {}
+			else:
+				_preferences.reset_bindings()
 	_show_page(_page)
 	if _save_preferences():
 		_status.text = "SETTINGS_RESTORED"

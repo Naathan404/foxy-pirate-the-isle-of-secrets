@@ -36,9 +36,9 @@ const MIDDLE_LEFT := Vector2(0.0, 0.5)
 const BOTTOM_RIGHT := Vector2.ONE
 
 ## Anchor inside the safe area, centre offset from that anchor, diameter. The action buttons
-## follow an arc around attack; the menu buttons stay clear of the gold counter and stick.
+## follow an arc around attack; the menu buttons sit above the stick.
 const DEFAULTS := {
-	MOVE: [BOTTOM_LEFT, Vector2(86, -86), 172.0],
+	MOVE: [BOTTOM_LEFT, Vector2(118, -112), 172.0],
 	ATTACK: [BOTTOM_RIGHT, Vector2(-112, -108), 144.0],
 	&"charm_0": [BOTTOM_RIGHT, Vector2(-282, -44), 80.0],
 	&"charm_1": [BOTTOM_RIGHT, Vector2(-282, -148), 80.0],
@@ -48,9 +48,9 @@ const DEFAULTS := {
 	POTION: [BOTTOM_RIGHT, Vector2(-88, -372), 76.0],
 	SWAP: [BOTTOM_RIGHT, Vector2(-28, -322), 52.0],
 	INTERACT: [BOTTOM_RIGHT, Vector2(-196, -392), 96.0],
-	INVENTORY: [MIDDLE_LEFT, Vector2(40, -34), 62.0],
-	MAP: [MIDDLE_LEFT, Vector2(40, 44), 62.0],
-	PAUSE: [MIDDLE_LEFT, Vector2(40, 122), 62.0],
+	INVENTORY: [MIDDLE_LEFT, Vector2(40, -78), 62.0],
+	MAP: [MIDDLE_LEFT, Vector2(40, 0), 62.0],
+	PAUSE: [MIDDLE_LEFT, Vector2(40, 78), 62.0],
 }
 ## Catalog keys naming each control in the editor.
 const NAMES := {
@@ -131,9 +131,9 @@ static func apply(control: Control, id: StringName, values: Dictionary, area: Ve
 
 
 ## The part of the viewport free of notches and rounded corners, minus a margin.
-static func safe_bounds(node: Node, preview: bool) -> Rect2:
+static func safe_bounds(node: Node) -> Rect2:
 	var bounds := node.get_viewport().get_visible_rect()
-	if TOUCH_UI.enabled() and not preview:
+	if TOUCH_UI.is_native():
 		var screen_to_viewport := node.get_window().get_screen_transform().affine_inverse()
 		var safe := screen_to_viewport * Rect2(DisplayServer.get_display_safe_area())
 		if bounds.intersects(safe):

@@ -2,6 +2,7 @@ class_name PotionQuickSelect
 extends Control
 ## Owns tap/hold selection and its overlay; PotionComponent remains the equipment authority.
 
+const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
 const TEXT := preload("res://ui/localization/game_text.gd")
 const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
@@ -105,7 +106,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if (
 		_touch_selection
-		and "--mobile-controls" in OS.get_cmdline_user_args()
+		and TOUCH_UI.is_simulated()
 		and event is InputEventMouseButton
 		and event.button_index == MOUSE_BUTTON_LEFT
 	):

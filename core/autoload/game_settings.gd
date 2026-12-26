@@ -41,6 +41,10 @@ const FRAME_LIMIT_KEY := "frame_limit"
 const MSAA_KEY := "msaa"
 const QUALITY_KEY := "quality"
 const TOUCH_LAYOUT_KEY := "touch_layout"
+const TOUCH_CONTROLS_KEY := "touch_controls"
+const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
+## No hardware reports this device, so a muted binding keeps its hint but never fires.
+const MUTED_DEVICE := 127
 const AMBIENCE_BUS := &"Ambience"
 const BUSES: Array[StringName] = [&"Master", &"Music", &"SFX", &"UI", AMBIENCE_BUS]
 const ACTIONS := {
@@ -140,6 +144,18 @@ var touch_layout: Dictionary:
 		_store_preference(CONTROLS_SECTION, TOUCH_LAYOUT_KEY, value)
 		touch_layout_changed.emit()
 
+## Which controls are on screen. Choosing the other device's controls is a look-only preview.
+var touch_controls: bool:
+	get:
+		return TOUCH_UI.enabled()
+	set(value):
+		if value == touch_controls:
+			return
+		_store_preference(GENERAL_SECTION, TOUCH_CONTROLS_KEY, value)
+		TOUCH_UI.set_enabled(value)
+		_apply_bindings()
+		bindings_changed.emit()
+
 var _config := ConfigFile.new()
 var _default_bindings: Dictionary[StringName, Array] = {}
 var _needs_save := false
@@ -161,7 +177,15 @@ func _ready() -> void:
 	_share_locale_with_web_page(get_locale())
 	_apply_audio()
 	_apply_graphics()
+	var stored_touch: Variant = _config.get_value(GENERAL_SECTION, TOUCH_CONTROLS_KEY, false)
+	if (
+		_config.has_section_key(GENERAL_SECTION, TOUCH_CONTROLS_KEY)
+		and stored_touch is bool
+		and TOUCH_UI.PREVIEW_ARGUMENT not in OS.get_cmdline_user_args()
+	):
+		TOUCH_UI.set_enabled(stored_touch)
 	_restore_saved_bindings()
+	_apply_bindings()
 	var fps_display := FPS_DISPLAY.new()
 	fps_display.name = "FpsDisplay"
 	add_child(fps_display)
@@ -300,11 +324,12 @@ func reset_graphics() -> void:
 
 
 func reset_bindings() -> void:
-	_erase_preferences(CONTROLS_SECTION)
 	for action: StringName in ACTIONS:
+		if _config.has_section_key(CONTROLS_SECTION, action):
+			_config.erase_section_key(CONTROLS_SECTION, action)
+			_needs_save = true
 		_replace_binding(action)
 	bindings_changed.emit()
-	touch_layout_changed.emit()
 
 
 func _share_locale_with_web_page(locale: String) -> void:
@@ -455,13 +480,31 @@ func _replace_binding(action: StringName, event: InputEvent = null) -> void:
 	Input.action_release(action)
 	InputMap.action_erase_events(action)
 	if event != null:
-		InputMap.action_add_event(action, event)
+		_add_binding_event(action, event)
 	for default_event: InputEvent in _default_bindings[action]:
 		var keyboard_or_mouse := (
 			default_event is InputEventKey or default_event is InputEventMouseButton
 		)
 		if event == null or not keyboard_or_mouse:
-			InputMap.action_add_event(action, default_event)
+			_add_binding_event(action, default_event)
+
+
+func _add_binding_event(action: StringName, event: InputEvent) -> void:
+	if TOUCH_UI.is_preview():
+		event = event.duplicate()
+		event.device = MUTED_DEVICE
+	InputMap.action_add_event(action, event)
+
+
+## Rebuilds every action from the saved choices, muted while previewing.
+func _apply_bindings() -> void:
+	for action: StringName in ACTIONS:
+		var binding: InputEvent
+		if _config.has_section_key(CONTROLS_SECTION, action):
+			var stored: Variant = _config.get_value(CONTROLS_SECTION, action)
+			if stored is InputEvent:
+				binding = _normalized_binding(action, stored)
+		_replace_binding(action, binding)
 
 
 func _find_binding_conflict(action: StringName, binding: InputEvent) -> StringName:

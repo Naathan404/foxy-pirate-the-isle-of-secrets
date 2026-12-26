@@ -73,11 +73,11 @@ func _ready() -> void:
 	_canvas.back_pressed.connect(_go_back)
 	_canvas.waystone_hovered.connect(_on_waystone_hovered)
 	_canvas.waystone_pressed.connect(_on_waystone_pressed)
-	_touch_back.visible = TOUCH_UI.enabled()
-	if TOUCH_UI.enabled():
-		_touch_back.icon = TOUCH_UI.BACK_ICON
-		_touch_back.add_theme_constant_override(&"icon_max_width", BACK_ICON_PIXELS)
-		_add_zoom_buttons()
+	_touch_back.icon = TOUCH_UI.BACK_ICON
+	_touch_back.add_theme_constant_override(&"icon_max_width", BACK_ICON_PIXELS)
+	_add_zoom_buttons()
+	get_node("/root/GameSettings").bindings_changed.connect(_refresh_touch_buttons)
+	_refresh_touch_buttons()
 	_touch_back.pressed.connect(_go_back)
 	_objective_note = OBJECTIVE_NOTE.new()
 	_content.add_child(_objective_note)
@@ -96,13 +96,14 @@ func _add_zoom_buttons() -> void:
 		button.pressed.connect(_canvas.zoom_from_center.bind(step))
 		_touch_back.get_parent().add_child(button)
 		_zoom_buttons.append(button)
-	_canvas.draw.connect(_refresh_zoom_buttons)
+	_canvas.draw.connect(_refresh_touch_buttons)
 
 
 ## Zooming only means something once the rooms of an island are on screen.
-func _refresh_zoom_buttons() -> void:
+func _refresh_touch_buttons() -> void:
+	_touch_back.visible = TOUCH_UI.enabled()
 	for button in _zoom_buttons:
-		button.visible = _canvas.is_room_layer_shown()
+		button.visible = TOUCH_UI.enabled() and _canvas.is_room_layer_shown()
 
 
 # Unhandled, like the pause menu: panels that consume a key first keep it.

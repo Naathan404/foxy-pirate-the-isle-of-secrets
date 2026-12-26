@@ -60,8 +60,8 @@ var _toast_tween: Tween
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_root.hide()
-	if TOUCH_UI.enabled():
-		($Root/Sheet/Content/Hint as CanvasItem).visibility_layer = 0
+	get_node("/root/GameSettings").bindings_changed.connect(_refresh_key_hint)
+	_refresh_key_hint()
 	_fade.hide()
 	_glow.hide()
 	_toast.hide()
@@ -76,6 +76,11 @@ func _ready() -> void:
 
 # Handled here so one Escape press closes this menu and never also opens the pause menu.
 # While the rest fade runs, Escape is swallowed so the rest cannot be left half done.
+## Touch has no keys to name.
+func _refresh_key_hint() -> void:
+	($Root/Sheet/Content/Hint as CanvasItem).visibility_layer = 0 if TOUCH_UI.enabled() else 1
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_open() or not event.is_action_pressed(CANCEL_ACTION) or event.is_echo():
 		return
