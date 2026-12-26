@@ -3,6 +3,7 @@ extends RefCounted
 ## Text helpers shared by the inventory menu pages.
 
 const TEXT := preload("res://ui/localization/game_text.gd")
+const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
 const MAX_DECIMALS_FORMAT := "%.2f"
 const UNBOUND_TEXT := "?"
 const THOUSANDS_GROUP := 3
@@ -49,7 +50,14 @@ static func fit_font_size(
 
 
 ## Short label of the first key or mouse button bound to an Input Map action.
+## What the player presses for `action`: the on-screen button on touch devices, else the key.
 static func action_key(action: StringName) -> String:
+	var button_name := TOUCH_UI.menu_label(action) if TOUCH_UI.enabled() else ""
+	return key_name(action) if button_name.is_empty() else button_name
+
+
+## The bound key or mouse button, for screens that edit bindings.
+static func key_name(action: StringName) -> String:
 	if not InputMap.has_action(action):
 		return UNBOUND_TEXT
 	for event: InputEvent in InputMap.action_get_events(action):

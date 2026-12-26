@@ -1,36 +1,53 @@
 extends CanvasLayer
 ## Routes each finger independently and forwards actions to the existing gameplay handlers.
+## A tap that lands on no control advances a walk-and-talk line or uses what is in reach.
 
 const TEXT := preload("res://ui/localization/game_text.gd")
-const UI_FONTS := preload("res://ui/shared/ui_fonts.gd")
+const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
-const MOBILE_JOYSTICK := preload("res://gameplay/player/hud/mobile_joystick.gd")
-const ATTACK_ICON := preload("res://assets/ui/HUD_Fox/Journey/attack_icon.svg")
-const BAG_ICON := preload("res://assets/ui/HUD_Fox/Weapons/Backpack_Icon.png")
-const DASH_ICON := preload("res://assets/ui/mobile/dash.svg")
-const POTION_SWAP_ICON := preload("res://assets/ui/mobile/potion_swap.svg")
+const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
+const MOBILE_LAYOUT := preload("res://gameplay/player/hud/mobile_layout.gd")
+const MOBILE_BUTTON := preload("res://gameplay/player/hud/mobile_button.gd")
+const AGE_RATING := preload("res://gameplay/player/hud/mobile_age_rating.gd")
+const BOSS_HEALTH_UI := preload("res://gameplay/bosses/boss_health_ui.gd")
+const PROC_FEEDBACK_SCENE := preload("res://gameplay/player/hud/charm_proc_feedback.tscn")
+const ATTACK_ICON := MOBILE_LAYOUT.ATTACK_ICON
 const CHAOS_ICON := preload("res://assets/ui/player_hud/weapon_skills/ChaosPoint.png")
+const SWAP_ICON := preload("res://assets/ui/mobile/potion_swap.svg")
 
 const MOVE_ACTIONS: Array[StringName] = [&"left", &"right", &"up", &"down"]
 const CHARM_SOCKETS := CharmConstants.SOCKET_UNLOCK_ORDER
-const MOVE := &"move"
-const ATTACK := &"attack"
-const CHAOS := &"chaos"
-const DASH := &"dash"
-const SWAP := &"swap_potion"
-const NEXT := &"ui_accept"
+const MOVE := MOBILE_LAYOUT.MOVE
+const ATTACK := MOBILE_LAYOUT.ATTACK
+const SKILL := MOBILE_LAYOUT.SKILL
+const DASH := MOBILE_LAYOUT.DASH
+const INTERACT := MOBILE_LAYOUT.INTERACT
+const POTION := MOBILE_LAYOUT.POTION
+const SWAP := MOBILE_LAYOUT.SWAP
+const INVENTORY := MOBILE_LAYOUT.INVENTORY
+const MAP := MOBILE_LAYOUT.MAP
+const PAUSE := MOBILE_LAYOUT.PAUSE
+const CHARM_IDS := MOBILE_LAYOUT.CHARM_IDS
+const AIMED_CONTROLS: Array[StringName] = [ATTACK, SKILL, &"charm_0", &"charm_1", &"charm_2"]
 const DIALOGUE_NEXT := &"dialogic_default_action"
+const CHOICE_GROUP := &"dialogic_choice_button"
+const INDICATOR_GROUP := &"dialogic_next_indicator"
+const DIALOGUE_GROUP := &"mobile_dialogue_ui"
+const CUTSCENE_GROUP := &"mobile_cutscene_ui"
+const HIDDEN_HUD_GROUP := &"player_hud_hidden"
 const PREVIEW_FINGER := -2
 const ACTION_DEVICE := 32
-const EDGE_MARGIN_PIXELS := 24.0
-const STICK_SIZE_PIXELS := 148.0
-const ATTACK_BUTTON_SIZE_PIXELS := 108.0
-const CHAOS_BUTTON_SIZE_PIXELS := 58.0
-const DASH_BUTTON_SIZE_PIXELS := 76.0
-const POTION_SWAP_BUTTON_SIZE_PIXELS := 50.0
-const POTION_SWAP_GAP_PIXELS := 8.0
-const FONT_SIZE := 21
-const PAPER := Color("#ffe9c0")
+const TAP_SLOP_PIXELS := 24.0
+const TAP_MILLISECONDS := 450
+const AIM_DEADZONE_PIXELS := 18.0
+const AIM_REACH_PIXELS := 240.0
+const DEFAULT_HOLD_SECONDS := 0.22
+const MILLISECONDS_PER_SECOND := 1000.0
+const RING_STYLE_RADIUS := 23
+const CHARM_FEEDBACK_SIZE_PIXELS := 64.0
+const RECALL_RING_COLOR := Color(0.55, 0.95, 1.0)
+
+const AGE_RATING_POSITION := Vector2(226, 0)
 
 @export var force_visible_for_testing := false
 
@@ -38,20 +55,24 @@ var _player: Player
 var _manager: Node
 var _panel: Control
 var _move: Control
-var _buttons: Dictionary[StringName, Button] = {}
+var _rating: Control
+var _buttons: Dictionary[StringName, MOBILE_BUTTON] = {}
 var _button_actions: Dictionary[StringName, StringName] = {}
 var _touch_controls: Dictionary[int, StringName] = {}
 var _touch_origins: Dictionary[int, Vector2] = {}
+var _free_taps: Dictionary[int, Dictionary] = {}
 var _move_strengths: Dictionary[StringName, float] = {}
+var _charm_feedback: Dictionary[StringName, CharmProcFeedback] = {}
+var _swap_pressed_at := -1
+var _interaction: NpcInteractionArea
 var _previous_mouse_emulation := true
 var _changed_mouse_emulation := false
-var _gameplay_visible := false
 var _preview := false
 
 
 func _ready() -> void:
-	_preview = force_visible_for_testing or "--mobile-controls" in OS.get_cmdline_user_args()
-	if not _preview and not _is_mobile():
+	_preview = force_visible_for_testing or TOUCH_UI.PREVIEW_ARGUMENT in OS.get_cmdline_user_args()
+	if not _preview and not TOUCH_UI.enabled():
 		hide()
 		set_process(false)
 		set_process_input(false)
@@ -61,37 +82,34 @@ func _ready() -> void:
 	_player.mobile_controls_active = true
 	_build_controls()
 	_manager.state_changed.connect(_on_game_state_changed)
+	get_node("/root/GameSettings").touch_layout_changed.connect(_apply_layout)
 	get_viewport().size_changed.connect(_update_safe_area)
 	_previous_mouse_emulation = Input.emulate_mouse_from_touch
-	_update_safe_area()
+	_update_safe_area.call_deferred()
 	_sync_controls()
 
 
 func _process(_delta: float) -> void:
 	_sync_controls()
+	_update_swap_hold()
 
 
 func _input(event: InputEvent) -> void:
-	var dialogue_active := _dialogue_active()
-	var cutscene_active := _cutscene_active()
-	if not (_gameplay_visible or dialogue_active or cutscene_active):
-		return
-	if not dialogue_active and not cutscene_active and not _can_control():
+	if not _panel.visible or not _can_control():
 		return
 	if event is InputEventScreenTouch:
 		_handle_finger(event.index, event.position, event.pressed, event.canceled)
-	elif _preview and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		_handle_finger(PREVIEW_FINGER, event.position, event.pressed, event.canceled)
-	elif _preview and event is InputEventMouseMotion:
-		_drag_finger(PREVIEW_FINGER, event.position)
 	elif event is InputEventScreenDrag:
 		_drag_finger(event.index, event.position)
+	elif not _preview or event.device == InputEvent.DEVICE_ID_EMULATION:
+		return
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		_handle_finger(PREVIEW_FINGER, event.position, event.pressed, event.canceled)
+	elif event is InputEventMouseMotion:
+		_drag_finger(PREVIEW_FINGER, event.position)
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
-		for button: Button in _buttons.values():
-			button.text = TEXT.text(button.get_meta(&"text_key"))
 	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
 		_cancel_touches()
 
@@ -104,142 +122,66 @@ func _exit_tree() -> void:
 		Input.emulate_mouse_from_touch = _previous_mouse_emulation
 
 
-func _is_mobile() -> bool:
-	return (
-		OS.get_name() in ["Android", "iOS"]
-		or OS.has_feature("mobile")
-		or OS.has_feature("android")
-		or OS.has_feature("ios")
-		or DisplayServer.is_touchscreen_available()
-	)
-
-
 func _build_controls() -> void:
 	_panel = Control.new()
 	_panel.name = "TouchControls"
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_panel)
-	_move = _add_stick(Vector2(0, 1), Vector2(0, -STICK_SIZE_PIXELS))
-	_move.name = "MoveJoystick"
+	for id: StringName in MOBILE_LAYOUT.DEFAULTS:
+		var control := MOBILE_LAYOUT.create(id)
+		_panel.add_child(control)
+		if id == MOVE:
+			_move = control
+		else:
+			_buttons[id] = control as MOBILE_BUTTON
+	for id in CHARM_IDS:
+		_add_charm_feedback(id)
 
-	var lower_right := Vector2(1, 1)
-	_add_button(
-		ATTACK,
-		"MOBILE_ATTACK",
-		lower_right,
-		Rect2(-108, -218, ATTACK_BUTTON_SIZE_PIXELS, ATTACK_BUTTON_SIZE_PIXELS),
-		ATTACK_ICON,
-		true
-	)
-	_add_button(
-		CHAOS,
-		"MOBILE_SECONDARY_ATTACK",
-		lower_right,
-		Rect2(-174, -208, CHAOS_BUTTON_SIZE_PIXELS, CHAOS_BUTTON_SIZE_PIXELS),
-		CHAOS_ICON,
-		true
-	)
-	_add_button(
-		DASH,
-		"MOBILE_DASH",
-		lower_right,
-		Rect2(-108, -96, DASH_BUTTON_SIZE_PIXELS, DASH_BUTTON_SIZE_PIXELS),
-		DASH_ICON,
-		true
-	)
-	_add_button(&"interact", "MOBILE_INTERACT", lower_right, Rect2(-208, -98, 90, 62))
-	_add_button(NEXT, "MOBILE_CONTINUE", lower_right, Rect2(-120, -82, 120, 64))
-	_buttons[NEXT].hide()
-	_add_button(&"potion", "MOBILE_POTION", Vector2.ZERO, Rect2(0, 0, 1, 1), null, true)
-	_add_button(SWAP, "MOBILE_SWAP_POTION", Vector2.ZERO, Rect2(0, 0, 1, 1), POTION_SWAP_ICON, true)
-
-	for index in CHARM_SOCKETS.size():
-		var control_id := StringName("charm_%d" % index)
-		var rect := Rect2(-248 + 84 * index, -234, 80, 64)
-		_add_button(control_id, "MOBILE_CHARM_SLOT", lower_right, rect, UI_ICONS.CHARM)
-
-	var top_center := Vector2(0.5, 0)
-	_add_button(&"inventory", "Inventory", top_center, Rect2(-174, 0, 124, 54), BAG_ICON)
-	_add_button(&"open_world_map", "MOBILE_MAP", top_center, Rect2(-42, 0, 84, 54))
-	_add_button(&"ui_cancel", "MOBILE_PAUSE", top_center, Rect2(50, 0, 100, 54))
-	_buttons[&"potion"].modulate.a = 0.02
+	_rating = AGE_RATING.new() as Control
+	_rating.name = "AgeRating"
+	_rating.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.add_child(_rating)
+	_rating.position = AGE_RATING_POSITION
+	_rating.reset_size()
 
 
-func _add_stick(anchor: Vector2, offset: Vector2) -> Control:
-	var stick := MOBILE_JOYSTICK.new() as Control
-	_place_control(stick, anchor, Rect2(offset, Vector2.ONE * STICK_SIZE_PIXELS))
-	return stick
+## Also runs when the player saves a new arrangement in the settings.
+func _apply_layout() -> void:
+	var preferences := get_node("/root/GameSettings")
+	for id: StringName in MOBILE_LAYOUT.DEFAULTS:
+		var control: Control = _move if id == MOVE else _buttons[id]
+		var values := MOBILE_LAYOUT.entry(preferences, id)
+		MOBILE_LAYOUT.apply(control, id, values, _panel.size)
+		if id in CHARM_IDS:
+			var feedback := _charm_feedback[id]
+			var side := Vector2.ONE * CHARM_FEEDBACK_SIZE_PIXELS * float(values.scale)
+			feedback.scale = Vector2.ONE * float(values.scale)
+			feedback.position = (control.size - side) * 0.5
 
 
-func _add_button(
-	id: StringName,
-	key: String,
-	anchor: Vector2,
-	rect: Rect2,
-	icon: Texture2D = null,
-	icon_only: bool = false
-) -> void:
-	var button := Button.new()
-	button.name = id
-	button.text = "" if icon_only else TEXT.text(key)
-	button.set_meta(&"text_key", key)
-	button.icon = icon
-	button.expand_icon = true
-	button.toggle_mode = true
-	button.focus_mode = Control.FOCUS_NONE
-	button.add_theme_font_override(&"font", UI_FONTS.HANDWRITING)
-	button.add_theme_font_size_override(&"font_size", FONT_SIZE)
-	button.add_theme_constant_override(
-		&"icon_max_width", int(rect.size.y - 16.0) if icon_only else 24
-	)
-	button.add_theme_color_override(&"font_color", PAPER)
-	button.add_theme_color_override(&"font_pressed_color", Color.WHITE)
-	button.add_theme_stylebox_override(
-		&"normal", _button_style(Color("#241a21d9"), Color("#aa7a54"))
-	)
-	button.add_theme_stylebox_override(&"pressed", _button_style(Color("#69462c"), PAPER))
-	_place_control(button, anchor, rect)
-	_buttons[id] = button
-
-
-func _button_style(fill: Color, border: Color) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = border
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(14)
-	style.set_content_margin_all(6)
-	style.shadow_color = Color(0, 0, 0, 0.4)
-	style.shadow_size = 3
-	style.shadow_offset = Vector2(0, 2)
-	return style
-
-
-func _place_control(control: Control, anchor: Vector2, rect: Rect2) -> void:
-	control.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_panel.add_child(control)
-	control.anchor_left = anchor.x
-	control.anchor_right = anchor.x
-	control.anchor_top = anchor.y
-	control.anchor_bottom = anchor.y
-	control.offset_left = rect.position.x
-	control.offset_right = rect.end.x
-	control.offset_top = rect.position.y
-	control.offset_bottom = rect.end.y
+func _add_charm_feedback(id: StringName) -> void:
+	var button := _buttons[id]
+	var feedback := PROC_FEEDBACK_SCENE.instantiate() as CharmProcFeedback
+	button.add_child(feedback)
+	feedback.bind_icon(button.icon_rect)
+	# The desktop rings are diamonds; these buttons are round.
+	for ring_name: String in ["Ring", "Ring2"]:
+		var ring := feedback.get_node(ring_name) as Panel
+		var style := ring.get_theme_stylebox(&"panel").duplicate() as StyleBoxFlat
+		style.set_corner_radius_all(RING_STYLE_RADIUS)
+		ring.add_theme_stylebox_override(&"panel", style)
+	_charm_feedback[id] = feedback
 
 
 func _update_safe_area() -> void:
-	var bounds := get_viewport().get_visible_rect()
-	if _is_mobile():
-		var window := get_window()
-		var screen_to_viewport := window.get_screen_transform().affine_inverse()
-		var safe := screen_to_viewport * Rect2(DisplayServer.get_display_safe_area())
-		if bounds.intersects(safe):
-			bounds = bounds.intersection(safe)
-	bounds = bounds.grow(-EDGE_MARGIN_PIXELS)
+	var bounds := MOBILE_LAYOUT.safe_bounds(self, _preview)
 	_panel.position = bounds.position
 	_panel.size = bounds.size
 	_cancel_touches()
+	_apply_layout()
+	var hud := _player.get_node_or_null("PlayerHUD")
+	if hud != null:
+		hud.call("apply_touch_layout", bounds, _buttons[SKILL])
 
 
 func _can_control() -> bool:
@@ -256,154 +198,172 @@ func _can_control() -> bool:
 func _sync_controls() -> void:
 	var available := _can_control()
 	var dialogue_active := _dialogue_active()
-	var cutscene_active := _cutscene_active()
-	var hud_visible := not get_tree().has_group(&"player_hud_hidden")
-	var show_controls := hud_visible and (available or dialogue_active or _is_mobile())
-	if show_controls != _gameplay_visible:
-		_gameplay_visible = show_controls
-		_panel.visible = show_controls
-		if not show_controls:
-			_cancel_touches()
 	if _manager.player == _player:
 		_changed_mouse_emulation = true
+		# Menus and blocking dialogue use emulated clicks; gameplay taps must not swing.
 		Input.emulate_mouse_from_touch = (
 			_previous_mouse_emulation and not available and not _player.potion_selection_active
 		)
-	if not show_controls:
-		return
-	if cutscene_active and not available:
-		_hide_gameplay_buttons()
-		_button_actions[NEXT] = NEXT
-		_button_actions[&"ui_cancel"] = &"ui_cancel"
-		_buttons[NEXT].visible = true
-		_buttons[&"ui_cancel"].text = TEXT.text("MOBILE_SKIP")
-		_buttons[&"ui_cancel"].set_meta(&"text_key", "MOBILE_SKIP")
-		_buttons[&"ui_cancel"].visible = true
-		return
-	if dialogue_active and not available:
-		_hide_gameplay_buttons()
-		_button_actions[NEXT] = NEXT
-		_buttons[NEXT].visible = true
-		return
-	if not available:
-		_hide_gameplay_buttons()
-		_move.show()
-		_move.visible = _player.is_action_allowed(MOVE)
-		return
-
-	_move.visible = _player.is_action_allowed(MOVE)
-	_set_button(ATTACK, _player.attack_action)
-	_set_button(DASH, _player.dash_action)
-	_sync_attack_button()
-	_sync_chaos_button()
-	_set_button(
-		&"interact", &"interact", not _player.tutorial_active and not _player.dialogue_restricted
+	if dialogue_active:
+		_show_tap_indicator()
+	var shown: bool = (
+		not get_tree().has_group(HIDDEN_HUD_GROUP)
+		and not get_tree().has_group(CUTSCENE_GROUP)
+		and _manager.player == _player
+		and (available or dialogue_active)
 	)
-	_set_button(&"potion", &"potion")
-	_set_button(SWAP, SWAP)
-	_set_button(&"inventory", &"inventory")
-	_set_button(&"open_world_map", &"open_world_map", _player.is_action_allowed(&"world_map"))
-	_set_button(&"ui_cancel", &"ui_cancel", not _player.dialogue_restricted)
-	_button_actions[NEXT] = NEXT
-	_buttons[NEXT].visible = _player.dialogue_restricted
-	_align_potion_controls()
+	if shown != _panel.visible:
+		_panel.visible = shown
+		if not shown:
+			_cancel_touches()
+	if not shown:
+		return
+	# The boss bar takes the top of the screen.
+	_rating.visible = not get_tree().has_group(BOSS_HEALTH_UI.SHOWN_GROUP)
+	if not available and not _touch_controls.is_empty():
+		_cancel_touches()
+	_move.visible = available and _player.is_action_allowed(&"move")
+	if not available or _player.dialogue_restricted:
+		for button: MOBILE_BUTTON in _buttons.values():
+			button.visible = false
+		return
+	_sync_attack_button()
+	_sync_skill_button()
+	_sync_interact_button()
+	_sync_potion_buttons()
+	_set_button(DASH, _player.dash_action, _player.is_action_allowed(_player.dash_action))
+	_sync_menu_button(INVENTORY, "Inventory", _player.is_action_allowed(INVENTORY))
+	_sync_menu_button(MAP, "MOBILE_MAP", _player.is_action_allowed(&"world_map"))
+	_sync_menu_button(PAUSE, "MOBILE_PAUSE", true)
 	for index in CHARM_SOCKETS.size():
 		_sync_charm_button(index)
 
 
-func _set_button(id: StringName, action: StringName, permitted: bool = false) -> void:
-	var button := _buttons[id]
-	button.visible = permitted or _player.is_action_allowed(action)
+func _set_button(id: StringName, action: StringName, permitted: bool) -> void:
+	_buttons[id].visible = permitted
 	_button_actions[id] = action
 
 
-func _hide_gameplay_buttons() -> void:
-	for id: StringName in _buttons:
-		_buttons[id].visible = false
-	_move.hide()
+func _sync_menu_button(id: StringName, caption_key: String, permitted: bool) -> void:
+	_set_button(id, id, permitted)
+	_buttons[id].caption = TEXT.text(caption_key)
+
+
+func _sync_attack_button() -> void:
+	var button := _buttons[ATTACK]
+	var action := _player.attack_action
+	_set_button(ATTACK, action, _player.is_action_allowed(action))
+	var weapon := _player.weapon_controller.equipped
+	var definition := weapon.definition if weapon != null else null
+	var has_icon := definition != null and definition.icon != null
+	button.icon = definition.icon if has_icon else ATTACK_ICON
+	button.icon_scale = 0.62
+	var badge := ""
+	if definition != null and is_instance_valid(_player.ammo):
+		var attack := definition.normal_attack
+		if attack != null and not attack.ammo_id.is_empty():
+			badge = str(_player.ammo.get_amount(attack.ammo_id))
+	button.badge = badge
+
+
+## The weapon skill spends Chaos, so its ring is the Chaos gauge.
+func _sync_skill_button() -> void:
+	var button := _buttons[SKILL]
+	var action := _player.secondary_attack_action
+	var weapon := _player.weapon_controller.equipped
+	var attack := weapon.get_attack(&"secondary") if weapon != null else null
+	_set_button(SKILL, action, attack != null and _player.is_action_allowed(action))
+	if attack == null or _player.chaos == null:
+		return
+	button.icon = attack.skill_icon if attack.skill_icon != null else CHAOS_ICON
+	button.icon_scale = 0.62
+	var maximum := _player.chaos.maximum
+	button.ring_fraction = _player.chaos.current / maximum if maximum > 0.0 else 0.0
+	button.dimmed = not _player.chaos.is_full()
+
+
+## Shown only while something is actually in reach, so an idle HUD has one button fewer.
+func _sync_interact_button() -> void:
+	_interaction = _available_interaction()
+	var allowed := not _player.tutorial_active or _player.is_action_allowed(INTERACT)
+	_set_button(INTERACT, INTERACT, allowed and _interaction != null)
+	if _interaction != null:
+		_buttons[INTERACT].caption = TEXT.text(_interaction.prompt_text)
+
+
+func _available_interaction() -> NpcInteractionArea:
+	for node: Node in get_tree().get_nodes_in_group(NpcInteractionArea.CURSOR_GROUP):
+		var area := node as NpcInteractionArea
+		if area != null and area.is_cursor_interaction_available():
+			return area
+	return null
+
+
+func _sync_potion_buttons() -> void:
+	var potions := _player.potion
+	var potion := _buttons[POTION]
+	var swap := _buttons[SWAP]
+	_set_button(POTION, POTION, _player.is_action_allowed(POTION))
+	_set_button(SWAP, SWAP, _player.is_action_allowed(SWAP))
+	if not is_instance_valid(potions):
+		return
+	var main := potions.equipped_potion
+	var amount := potions.get_equipped_quantity()
+	potion.icon = main.icon if main != null else null
+	potion.icon_scale = 0.64
+	potion.badge = str(amount) if main != null else ""
+	potion.dimmed = amount <= 0
+	potion.caption = ""
+	var backup := potions.secondary_potion
+	swap.icon = backup.icon if backup != null else SWAP_ICON
+	swap.icon_scale = 0.62
+	swap.corner_icon = SWAP_ICON if backup != null else null
+	swap.badge = str(potions.get_secondary_quantity()) if backup != null else ""
+
+
+func _sync_charm_button(index: int) -> void:
+	var id := CHARM_IDS[index]
+	var button := _buttons[id]
+	var manager := _player.charm_socket_manager
+	var slot: int = CHARM_SOCKETS[index]
+	var unlocked := (
+		is_instance_valid(manager) and manager.registry != null and manager.is_socket_unlocked(slot)
+	)
+	var runtime: CharmRuntime = manager.registry.get_equipped(slot) if unlocked else null
+	_charm_feedback[id].bind_runtime(runtime)
+	button.visible = unlocked and not _player.tutorial_active
+	if not unlocked:
+		return
+	_button_actions[id] = manager.get_slot_action(slot)
+	var definition: CharmData = runtime.definition if runtime != null else null
+	button.icon = definition.sprite if definition != null else null
+	button.badge = str(index + 1)
+	button.dimmed = definition == null
+	var recall := runtime.effect as DeadMansAnchorEffect if runtime != null else null
+	var recall_fraction := recall.get_recast_fraction() if is_instance_valid(recall) else 0.0
+	button.ring_color = RECALL_RING_COLOR
+	button.ring_fraction = recall_fraction if recall_fraction > 0.0 else -1.0
+	var cooling := definition != null and recall_fraction <= 0.0
+	button.set_cooldown(
+		runtime.cooldown_remaining if cooling else 0.0,
+		definition.cooldown_seconds if cooling else 0.0
+	)
+
+
+func _show_tap_indicator() -> void:
+	for node: Node in get_tree().get_nodes_in_group(INDICATOR_GROUP):
+		if node.get("texture") != UI_STYLES.DIALOGUE_CONTINUE_TOUCH:
+			node.set("texture", UI_STYLES.DIALOGUE_CONTINUE_TOUCH)
 
 
 func _dialogue_active() -> bool:
 	var dialogic := get_node_or_null("/root/Dialogic")
 	if is_instance_valid(dialogic) and dialogic.get("current_timeline") != null:
 		return true
-	for node: Node in get_tree().get_nodes_in_group(&"mobile_dialogue_ui"):
+	for node: Node in get_tree().get_nodes_in_group(DIALOGUE_GROUP):
 		if bool(node.get("talking")):
 			return true
 	return false
-
-
-func _cutscene_active() -> bool:
-	return not get_tree().get_nodes_in_group(&"mobile_cutscene_ui").is_empty()
-
-
-func _sync_attack_button() -> void:
-	var weapon := _player.weapon_controller.equipped
-	_buttons[ATTACK].icon = (
-		weapon.definition.icon
-		if weapon != null and weapon.definition != null and weapon.definition.icon != null
-		else ATTACK_ICON
-	)
-
-
-func _sync_chaos_button() -> void:
-	var weapon := _player.weapon_controller.equipped
-	var attack := weapon.get_attack(&"secondary") if weapon != null else null
-	var ready := (
-		_player.chaos != null
-		and _player.chaos.is_full()
-		and attack != null
-		and _player.is_action_allowed(_player.secondary_attack_action)
-	)
-	_buttons[CHAOS].visible = ready
-	_buttons[CHAOS].icon = attack.skill_icon if ready and attack.skill_icon != null else CHAOS_ICON
-	_button_actions[CHAOS] = _player.secondary_attack_action
-
-
-func _align_potion_controls() -> void:
-	var socket := _player.get_node_or_null("PlayerHUD/EquipmentControl/Potion_socket") as Control
-	if not is_instance_valid(socket):
-		return
-	var rect := socket.get_global_rect()
-	_set_top_left_rect(_buttons[&"potion"], rect)
-	_set_top_left_rect(
-		_buttons[SWAP],
-		Rect2(
-			(
-				rect.position
-				+ Vector2(-(POTION_SWAP_BUTTON_SIZE_PIXELS + POTION_SWAP_GAP_PIXELS), 14.0)
-			),
-			Vector2.ONE * POTION_SWAP_BUTTON_SIZE_PIXELS
-		)
-	)
-
-
-func _set_top_left_rect(control: Control, rect: Rect2) -> void:
-	control.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	control.position = rect.position - _panel.position
-	control.size = rect.size
-
-
-func _sync_charm_button(index: int) -> void:
-	var button := _buttons[StringName("charm_%d" % index)]
-	var manager := _player.charm_socket_manager
-	var slot: int = CHARM_SOCKETS[index]
-	var runtime: CharmRuntime
-	if is_instance_valid(manager) and manager.registry != null and manager.is_socket_unlocked(slot):
-		runtime = manager.registry.get_equipped(slot)
-	button.visible = (
-		not _player.tutorial_active
-		and not _player.dialogue_restricted
-		and runtime != null
-		and runtime.definition.is_active()
-	)
-	if button.visible:
-		button.icon = runtime.definition.sprite
-		var action := manager.get_slot_action(slot)
-		_button_actions[StringName(button.name)] = action
-		var recall := runtime.effect as DeadMansAnchorEffect
-		var can_recall := is_instance_valid(recall) and recall.get_recast_fraction() > 0.0
-		button.modulate.a = 0.55 if runtime.cooldown_remaining > 0.0 and not can_recall else 1.0
 
 
 func _on_game_state_changed(_state: int) -> void:
@@ -414,25 +374,50 @@ func _handle_finger(index: int, position: Vector2, pressed: bool, canceled: bool
 	if not pressed:
 		if _touch_controls.has(index):
 			get_viewport().set_input_as_handled()
-			if canceled:
-				_cancel_touches()
-			else:
-				_release_finger(index, false)
+			_release_finger(index, canceled)
+		elif _free_taps.has(index):
+			var tap := _free_taps[index]
+			_free_taps.erase(index)
+			var quick: bool = Time.get_ticks_msec() - int(tap.at) <= TAP_MILLISECONDS
+			if not canceled and quick and position.distance_to(tap.position) <= TAP_SLOP_PIXELS:
+				_on_free_tap()
 		return
 	var control_id := _control_at(position)
-	if control_id.is_empty() or control_id in _touch_controls.values():
+	if control_id.is_empty():
+		_free_taps[index] = {position = position, at = Time.get_ticks_msec()}
 		return
 	get_viewport().set_input_as_handled()
+	if control_id in _touch_controls.values():
+		return
 	_touch_controls[index] = control_id
 	_touch_origins[index] = position
-	match control_id:
-		MOVE:
-			_drag_finger(index, position)
-		SWAP:
-			_buttons[SWAP].set_pressed_no_signal(true)
-		_:
-			_buttons[control_id].set_pressed_no_signal(true)
-			_send_control_action(control_id, 1.0)
+	if control_id == MOVE:
+		_drag_finger(index, position)
+		return
+	_player.mobile_aim_offset_pixels = Vector2.ZERO
+	_buttons[control_id].held = true
+	if control_id == SWAP:
+		_swap_pressed_at = Time.get_ticks_msec()
+	else:
+		_send_action(_button_actions[control_id], 1.0)
+
+
+## Taps on open screen continue a line first, then use whatever is in reach.
+func _on_free_tap() -> void:
+	if _dialogue_active():
+		if get_tree().get_nodes_in_group(CHOICE_GROUP).any(_is_shown):
+			return
+		var dialogic := get_node_or_null("/root/Dialogic")
+		if is_instance_valid(dialogic) and dialogic.get("current_timeline") != null:
+			(dialogic.get("Inputs") as Node).call("handle_input")
+		else:
+			_tap_action(DIALOGUE_NEXT)
+	elif _available_interaction() != null and _buttons[INTERACT].visible:
+		_tap_action(INTERACT)
+
+
+func _is_shown(node: Node) -> bool:
+	return (node as CanvasItem).is_visible_in_tree()
 
 
 func _drag_finger(index: int, position: Vector2) -> void:
@@ -440,35 +425,63 @@ func _drag_finger(index: int, position: Vector2) -> void:
 	if id.is_empty():
 		return
 	get_viewport().set_input_as_handled()
-	var point := position - _panel.position
-	match id:
-		MOVE:
-			_move.call("update_from", point)
-			_set_movement(_move.get("direction"))
+	if id == MOVE:
+		_move.call("update_from", position - _panel.position)
+		_set_movement(_move.get("direction"))
+	elif id in AIMED_CONTROLS:
+		var drag := position - _touch_origins[index]
+		if drag.length() >= AIM_DEADZONE_PIXELS:
+			_player.mobile_aim_offset_pixels = drag.normalized() * AIM_REACH_PIXELS
 
 
 func _release_finger(index: int, canceled: bool) -> void:
 	var id := _touch_controls[index]
 	_touch_controls.erase(index)
 	_touch_origins.erase(index)
-	match id:
-		MOVE:
-			_move.set("direction", Vector2.ZERO)
-			_set_movement(Vector2.ZERO)
-		SWAP:
-			_buttons[SWAP].set_pressed_no_signal(false)
-			if not canceled and is_instance_valid(_player.potion_selector):
-				_player.potion_selector.open_for_touch()
-				_sync_controls()
-		_:
-			_buttons[id].set_pressed_no_signal(false)
-			_send_control_action(id, 0.0)
+	if id == MOVE:
+		_move.set("direction", Vector2.ZERO)
+		_set_movement(Vector2.ZERO)
+		return
+	_buttons[id].held = false
+	if id == SWAP:
+		if _swap_pressed_at >= 0 and not canceled:
+			_swap_potions()
+		_swap_pressed_at = -1
+	else:
+		_send_action(_button_actions[id], 0.0)
+
+
+## A quick tap swaps the two loaded bottles, the same as a quick press of the desktop key.
+func _swap_potions() -> void:
+	var potions := _player.potion
+	if not is_instance_valid(potions):
+		return
+	if potions.secondary_potion == null:
+		_open_potion_wheel()
+	else:
+		potions.swap_potions()
+
+
+func _update_swap_hold() -> void:
+	if _swap_pressed_at < 0:
+		return
+	var selector := _player.potion_selector
+	var hold := selector.hold_seconds if is_instance_valid(selector) else DEFAULT_HOLD_SECONDS
+	if Time.get_ticks_msec() - _swap_pressed_at >= hold * MILLISECONDS_PER_SECOND:
+		_swap_pressed_at = -1
+		_open_potion_wheel()
+
+
+func _open_potion_wheel() -> void:
+	if is_instance_valid(_player.potion_selector):
+		_player.potion_selector.open_for_touch()
+		_sync_controls()
 
 
 func _control_at(position: Vector2) -> StringName:
 	for id: StringName in _buttons:
 		var button := _buttons[id]
-		if button.visible and button.get_global_rect().has_point(position):
+		if button.visible and button.covers(position):
 			return id
 	if _move.visible and _move.get_global_rect().has_point(position):
 		return MOVE
@@ -490,6 +503,11 @@ func _set_movement(direction: Vector2) -> void:
 			_send_action(action, strength)
 
 
+func _tap_action(action: StringName) -> void:
+	_send_action(action, 1.0)
+	_send_action(action, 0.0)
+
+
 func _send_action(action: StringName, strength: float) -> void:
 	var event := InputEventAction.new()
 	event.action = action
@@ -499,13 +517,9 @@ func _send_action(action: StringName, strength: float) -> void:
 	Input.parse_input_event(event)
 
 
-func _send_control_action(control_id: StringName, strength: float) -> void:
-	_send_action(_button_actions[control_id], strength)
-	if control_id == NEXT:
-		_send_action(DIALOGUE_NEXT, strength)
-
-
 func _cancel_touches() -> void:
+	_free_taps.clear()
+	_swap_pressed_at = -1
 	if not _touch_controls.is_empty() and is_instance_valid(_player.charm_registry):
 		_player.charm_registry.input_cancelled()
 	if is_instance_valid(_player) and is_instance_valid(_player.weapon_controller):

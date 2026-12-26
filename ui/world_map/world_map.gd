@@ -12,9 +12,12 @@ enum Phase { CLOSED, OPENING, WORLD, ZOOMING, BIOME, CLOSING }
 const TEXT := preload("res://ui/localization/game_text.gd")
 const OBJECTIVE_NOTE := preload("res://ui/world_map/world_map_objectives.gd")
 const OPEN_SOUND := preload("res://assets/audio/ui/map_open.wav")
+const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
 const CLOSE_SOUND := preload("res://assets/audio/ui/map_close.wav")
 const PAPER_VOLUME_DB := -12.0
 const TOGGLE_ACTION := &"open_world_map"
+const ZOOM_BUTTON_SPACING_PIXELS := 64.0
+const BACK_ICON_PIXELS := 28
 const CANCEL_ACTION := &"ui_cancel"
 const ACCEPT_ACTION := &"ui_accept"
 const NAVIGATION_ACTIONS: Dictionary[StringName, Vector2i] = {
@@ -49,6 +52,7 @@ var _objective_note: OBJECTIVE_NOTE
 var _waystone_mode := false
 var _waystones: Array[BuildingDefinition] = []
 var _waystone_origin: StringName = &""
+var _zoom_buttons: Array[Button] = []
 
 @onready var _root: Control = %Root
 @onready var _background: TextureRect = %Background
@@ -69,10 +73,36 @@ func _ready() -> void:
 	_canvas.back_pressed.connect(_go_back)
 	_canvas.waystone_hovered.connect(_on_waystone_hovered)
 	_canvas.waystone_pressed.connect(_on_waystone_pressed)
-	_touch_back.visible = OS.has_feature("mobile") or "--mobile-controls" in OS.get_cmdline_user_args()
+	_touch_back.visible = TOUCH_UI.enabled()
+	if TOUCH_UI.enabled():
+		_touch_back.icon = TOUCH_UI.BACK_ICON
+		_touch_back.add_theme_constant_override(&"icon_max_width", BACK_ICON_PIXELS)
+		_add_zoom_buttons()
 	_touch_back.pressed.connect(_go_back)
 	_objective_note = OBJECTIVE_NOTE.new()
 	_content.add_child(_objective_note)
+
+
+## Fingers have no scroll wheel, so the room map gets two buttons.
+func _add_zoom_buttons() -> void:
+	for step: int in [1, -1]:
+		var button := Button.new()
+		button.text = "MAP_ZOOM_IN" if step > 0 else "MAP_ZOOM_OUT"
+		button.focus_mode = Control.FOCUS_NONE
+		button.visible = false
+		button.position = _touch_back.position + Vector2(0.0, ZOOM_BUTTON_SPACING_PIXELS)
+		button.position.y += ZOOM_BUTTON_SPACING_PIXELS * (0 if step > 0 else 1)
+		button.size = _touch_back.size
+		button.pressed.connect(_canvas.zoom_from_center.bind(step))
+		_touch_back.get_parent().add_child(button)
+		_zoom_buttons.append(button)
+	_canvas.draw.connect(_refresh_zoom_buttons)
+
+
+## Zooming only means something once the rooms of an island are on screen.
+func _refresh_zoom_buttons() -> void:
+	for button in _zoom_buttons:
+		button.visible = _canvas.is_room_layer_shown()
 
 
 # Unhandled, like the pause menu: panels that consume a key first keep it.

@@ -1,6 +1,8 @@
 extends RefCounted
 ## Localized descriptions and effect summaries used by the merchant item details.
 
+const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
+
 
 static func description(item: BaseItem, recovery_multiplier: float = 1.0) -> String:
 	if item is Potion:
@@ -70,3 +72,10 @@ static func effect(item: BaseItem, ammunition: bool, recovery_multiplier: float 
 	if item.type == GlobalConstants.ItemType.MATERIAL:
 		return TranslationServer.translate("GAME_TEXT_0959")
 	return ""
+
+
+## Weapon blurbs can describe inputs, so touch devices get their own wording.
+static func offer_description(offer: MerchantOffer, is_weapon: bool) -> String:
+	if is_weapon:
+		return TranslationServer.translate(TOUCH_UI.key(offer.weapon.description))
+	return description(offer.item)

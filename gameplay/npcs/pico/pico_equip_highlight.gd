@@ -2,6 +2,7 @@ extends CanvasLayer
 ## Points at the next control to press inside the Inventory while Pico teaches equipping.
 ## It only reads the menu and the weapon owner, so the player still does every step.
 
+const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
 const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
 const UI_FONTS := preload("res://ui/shared/ui_fonts.gd")
 const TEXT_FORMAT := preload("res://gameplay/ui/dialogue_text_format.gd")
@@ -95,7 +96,7 @@ func _find_target() -> void:
 func _set_hint(hint: String, beside: bool) -> void:
 	_beside = beside
 	# Only relayout when the step, language or key binding actually changes the text.
-	var text: String = TEXT_FORMAT.format(tr(hint), KEY_HEIGHT_PIXELS)
+	var text: String = TEXT_FORMAT.format(tr(TOUCH_UI.key(hint)), KEY_HEIGHT_PIXELS)
 	if text != _hint:
 		_hint = text
 		_caption_text.text = text

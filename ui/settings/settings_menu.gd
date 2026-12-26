@@ -15,6 +15,8 @@ const ROW_HEIGHT_PIXELS := 44.0
 const AUDIO_ROW_HEIGHT_PIXELS := 36.0
 const CONTROL_WIDTH_PIXELS := 208.0
 const SLIDER_WIDTH_PIXELS := 280.0
+const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
+const LAYOUT_EDITOR := preload("res://ui/settings/touch_layout_editor.gd")
 const CAPTURING_TEXT := "SETTINGS_CAPTURE"
 const DEFAULT_INFO := "SETTINGS_BIND_INFO"
 const DISPLAY_INFO := "SETTINGS_BROWSER"
@@ -155,9 +157,12 @@ func _show_page(page: Page) -> void:
 		Page.GRAPHICS:
 			_add_graphics()
 		Page.CONTROLS:
-			_status.text = tr(DEFAULT_INFO)
-			for action: StringName in SETTINGS_SCRIPT.ACTIONS:
-				_add_binding(action)
+			_status.text = tr(TOUCH_UI.key(DEFAULT_INFO))
+			if TOUCH_UI.enabled():
+				_add_touch_layout()
+			else:
+				for action: StringName in SETTINGS_SCRIPT.ACTIONS:
+					_add_binding(action)
 	_scroll.set_deferred("scroll_vertical", 0)
 	if volume_drag_interrupted:
 		_save_preferences()
@@ -283,6 +288,18 @@ func _add_options(
 	_audio.bind_menu_focus(options)
 
 
+## Phones have no keys to rebind; they arrange the on-screen buttons instead.
+func _add_touch_layout() -> void:
+	var row := _make_row("MOBILE_LAYOUT_ROW")
+	var button := Button.new()
+	button.custom_minimum_size.x = CONTROL_WIDTH_PIXELS
+	button.theme_type_variation = &"CardButton"
+	button.text = tr("MOBILE_LAYOUT_OPEN")
+	button.pressed.connect(func() -> void: add_child(LAYOUT_EDITOR.new()))
+	row.add_child(button)
+	_audio.bind_menu_focus(button)
+
+
 func _add_binding(action: StringName) -> void:
 	var row := _make_row("SETTINGS_ACTION_" + String(action).to_upper())
 	var button := Button.new()
@@ -296,7 +313,7 @@ func _add_binding(action: StringName) -> void:
 
 
 func _present_binding(button: Button, action: StringName) -> void:
-	var key := InventoryMenuFormat.action_key(action)
+	var key := InventoryMenuFormat.key_name(action)
 	button.icon = INPUT_ICONS.binding_image(key)
 	button.text = key if button.icon == null else ""
 	button.expand_icon = true

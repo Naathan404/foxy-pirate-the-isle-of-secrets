@@ -2,6 +2,7 @@ class_name SilasTradeText
 extends RefCounted
 ## Sentences the Silas panel builds from an offer and the player's bag.
 
+const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
 const ITEM_TEXT := preload("res://gameplay/merchant/silas_item_text.gd")
 
 
@@ -117,4 +118,4 @@ static func offer_effect(offer: MerchantOffer, weapons: WeaponController) -> Str
 
 
 static func _tr(key: String) -> String:
-	return TranslationServer.translate(key)
+	return TranslationServer.translate(TOUCH_UI.key(key))

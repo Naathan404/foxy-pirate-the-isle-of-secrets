@@ -11,6 +11,7 @@ signal finished
 
 enum Phase { CLOSED, SHOWING, WAITING, LEAVING }
 
+const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
 const TEXT := preload("res://ui/localization/game_text.gd")
 const SLAM_SOUND := preload("res://assets/audio/ui/forge_craft.wav")
 const NAME_SOUND := preload("res://assets/audio/ui/charm_reveal.wav")
@@ -75,6 +76,7 @@ var _flash_tween: Tween
 
 
 func _ready() -> void:
+	_hint.text = TOUCH_UI.key(_hint.text)
 	close()
 
 
@@ -166,7 +168,9 @@ func _input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click != null:
 		is_press = click.button_index == MOUSE_BUTTON_LEFT
-	elif not is_press:
+	elif TOUCH_UI.is_tap(event):
+		is_press = true
+	if not is_press:
 		return
 	get_viewport().set_input_as_handled()
 	if not event.is_pressed() or event.is_echo():

@@ -6,6 +6,7 @@ extends Control
 
 signal continue_requested
 
+const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
 const BRASS := Color("bc8660")
 const PAPER := Color("f5dfaf")
 const SHADE := Color(0.05, 0.015, 0.03)
@@ -50,6 +51,7 @@ static func is_pending() -> bool:
 
 
 func _ready() -> void:
+	_prompt.text = TOUCH_UI.key(_prompt.text)
 	_tagline.modulate.a = 0.0
 	_prompt.modulate.a = 0.0
 

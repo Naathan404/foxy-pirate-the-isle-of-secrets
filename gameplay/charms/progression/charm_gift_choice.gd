@@ -6,6 +6,7 @@ signal charm_chosen(charm: CharmData)
 
 const TEXT := preload("res://ui/localization/game_text.gd")
 const TEXT_FORMAT := preload("res://gameplay/ui/dialogue_text_format.gd")
+const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
 const FOCUS_SHADER := preload("res://gameplay/charms/progression/charm_gift_focus.gdshader")
 const UI_THEME := preload("res://gameplay/inventory/menu/inventory_menu_theme.tres")
 const CARD_SCENE := preload("res://gameplay/rewards/reward_card.tscn")
@@ -246,7 +247,9 @@ func _refresh_text() -> void:
 		TEXT.text(CONFIRM_EYEBROW if _confirming else HEADING_EYEBROW),
 		TEXT.text(CONFIRM_TITLE if _confirming else HEADING_TEXT)
 	)
-	_browse_label.text = "[center]%s[/center]" % TEXT_FORMAT.format(TEXT.text(BROWSE_HINT))
+	_browse_label.text = (
+		"[center]%s[/center]" % TEXT_FORMAT.format(TEXT.text(TOUCH_UI.key(BROWSE_HINT)))
+	)
 	for index in _cards.size():
 		var charm := _charms[index]
 		var tags := PackedStringArray(
@@ -266,7 +269,7 @@ func _refresh_text() -> void:
 	for index in _confirmation.get_child_count():
 		var caption := _confirmation.get_child(index).get_child(0) as RichTextLabel
 		var key := CONFIRM_HINT if index == 0 else BACK_HINT
-		caption.text = "[center]%s[/center]" % TEXT_FORMAT.format(TEXT.text(key))
+		caption.text = "[center]%s[/center]" % TEXT_FORMAT.format(TEXT.text(TOUCH_UI.key(key)))
 
 
 func _set_confirmation(shown: bool) -> void:

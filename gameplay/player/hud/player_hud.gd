@@ -2,7 +2,31 @@ extends CanvasLayer
 
 const TOGGLE_HUD_KEY := KEY_F1
 const HIDDEN_HUD_GROUP := &"player_hud_hidden"
-const MOBILE_CONTROL_CLEARANCE_PIXELS := 240.0
+## Parts of the desktop weapon gauge that the touch skill button replaces.
+const TOUCH_HIDDEN_GAUGE: Array[NodePath] = [
+	^"ChaosControl/ChaosFrame",
+	^"ChaosControl/ChaosCapacity",
+	^"ChaosControl/ChaosFill",
+	^"ChaosControl/ChaosWhiteFill",
+	^"ChaosControl/WeaponFrame",
+	^"ChaosControl/TextureRect",
+	^"ChaosControl/AmmoLabel",
+	^"ChaosControl/ReadyPrompt",
+]
+## Desktop sockets that the touch buttons replace; potion messages stay on screen.
+const TOUCH_HIDDEN_SOCKETS: Array[NodePath] = [
+	^"EquipmentControl/Q_socket",
+	^"EquipmentControl/E_socket",
+	^"EquipmentControl/SPACE_socket",
+	^"EquipmentControl/Potion_socket",
+	^"EquipmentControl/Second_Potion_socket",
+	^"EquipmentControl/RecallBorder",
+	^"EquipmentControl/RecallHint",
+]
+## Where shells and storm points sit, measured back from the bottom right safe corner.
+const TOUCH_AMMO_CORNER := Vector2(372.0, 120.0)
+## Potion messages sit above the bottom edge, centred between the two thumbs.
+const TOUCH_MESSAGE_OFFSET := Vector2(-194.0, -150.0)
 
 @export_group("Stat Components")
 @export var health: HealthComponent
@@ -38,7 +62,6 @@ var _hidden_layers: Dictionary[CanvasLayer, bool] = {}
 
 func _ready() -> void:
 	_player = get_parent() as Player
-	_position_for_mobile.call_deferred()
 	if is_instance_valid(ammo):
 		if is_instance_valid(ammo.inventory):
 			# Inventory changes cover every ammo ID, including items not in ammo_items yet.
@@ -92,11 +115,18 @@ func _ready() -> void:
 		equipment.set_secondary_potion_quantity(0)
 
 
-func _position_for_mobile() -> void:
-	if is_instance_valid(_player) and _player.mobile_controls_active:
-		var offset := MOBILE_CONTROL_CLEARANCE_PIXELS / scale.y
-		equipment.position.y -= offset
-		_chaos_control.position.y -= offset
+## Hides what the touch overlay draws itself and moves the rest clear of both thumbs.
+func apply_touch_layout(safe_bounds: Rect2, skill_button: Control) -> void:
+	for path: NodePath in TOUCH_HIDDEN_GAUGE + TOUCH_HIDDEN_SOCKETS:
+		# Culled rather than hidden, so their scripts keep their own visibility rules.
+		(get_node(path) as CanvasItem).visibility_layer = 0
+	_chaos_control.global_position = (safe_bounds.end - TOUCH_AMMO_CORNER) / scale
+	var message_anchor := Vector2(safe_bounds.get_center().x, safe_bounds.end.y)
+	var message_origin := equipment.POTION_FEEDBACK_POSITION * scale
+	equipment.global_position = (message_anchor + TOUCH_MESSAGE_OFFSET - message_origin) / scale
+	chaos_ready_aura.gauge_fill = skill_button
+	chaos_ready_aura.gauge_frame = null
+	chaos_ready_aura.gauge_icon = null
 
 
 ## F1 hides the presentation only; HUD signals and gameplay keep updating underneath.

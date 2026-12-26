@@ -5,8 +5,15 @@ extends Node3D
 ## `rest_multiplier` times faster for `rest_duration_seconds`. Any move, dash, attack or
 ## interact gets her up.
 
+const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
 const STAND_ACTIONS: Array[StringName] = [
-	&"up", &"down", &"left", &"right", &"dash", &"normal_attack", &"interact",
+	&"up",
+	&"down",
+	&"left",
+	&"right",
+	&"dash",
+	&"normal_attack",
+	&"interact",
 ]
 const SEAT_OFFSET := Vector3(0.0, 0.0, 0.35)
 const VIEW_DISTANCE_SCALE := 1.7
@@ -73,6 +80,12 @@ func _process(delta: float) -> void:
 		if Input.is_action_just_pressed(action):
 			_stand()
 			return
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _player != null and _seated >= SIT_GRACE_SECONDS and TOUCH_UI.is_tap(event):
+		get_viewport().set_input_as_handled()
+		_stand()
 
 
 func _stand() -> void:
