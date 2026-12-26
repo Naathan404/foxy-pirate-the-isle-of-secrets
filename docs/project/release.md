@@ -121,11 +121,11 @@ Hiệu ứng, quái và phòng được vẽ trước trong lúc loading để k
 mọi nền tảng. Cách đăng ký hiệu ứng mới:
 [Vẽ trước trong lúc loading](../world/scene_transition.md#vẽ-trước-trong-lúc-loading).
 
-Ba preset `Windows Desktop`, `macOS` và `Web` dùng chung một `exclude_filter` để loại khỏi bản
+Bốn preset `Windows Desktop`, `macOS`, `Web` và `Android` dùng chung một `exclude_filter` để loại khỏi bản
 export `test/`, `scripts/`, `world/tests/`, asset không còn được tham chiếu và nội dung
 legacy từ bản prototype không nằm trong luồng chơi chính (phòng mẫu cũ và ảnh bàn
 đá hub chưa dùng). Gimmick bùn và cây đang dùng trong Misty Swamp được export
-cùng các phòng. Giữ ba preset
+cùng các phòng. Giữ bốn preset
 cùng danh sách. Khi bắt đầu dùng một file trong danh sách đó, hãy bỏ nó khỏi filter, nếu
 không bản build sẽ thiếu resource.
 

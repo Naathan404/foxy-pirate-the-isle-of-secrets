@@ -148,7 +148,7 @@ Cách gỡ xung đột thường gặp:
 | `*.tres` trong `localization/` | Giữ cả hai khối khóa, sau đó kiểm tra khóa trùng. |
 | `radial_wheel.gd`, `potion_quick_select.gd` | Lấy bản `dev`, gắn lại phần cảm ứng theo bảng móc nối. |
 | `opening_cutscene.gd`, `pico_tutorial_ui.gd` | Giữ luồng mới của `dev`, đặt lại `add_to_group` vào đúng lúc màn thật sự hiện. |
-| `export_presets.cfg` | Giữ preset `Android`. Xem `dev` có đổi `exclude_filter` của các preset khác không. |
+| `export_presets.cfg` | Giữ preset `Android`, `exclude_filter` của nó phải trùng ba preset còn lại. |
 | `project.godot` | Giữ hai thiết lập trong bảng móc nối. Không đưa thay đổi editor tự ghi vào commit. |
 
 Sau khi gỡ xong:
@@ -216,13 +216,14 @@ godot --headless --path . --export-debug "Android" "../foxy-pirate-builds/foxy-p
 Preset `Android` build `arm64-v8a` cho điện thoại và `x86_64` cho giả lập như LDPlayer. Bản
 `--export-debug` ký bằng khóa debug, chỉ dùng để thử.
 
+Preset `Android` dùng chung `exclude_filter` với các preset máy tính và Web, nên `dev` thêm file
+vào danh sách đó thì sửa cả preset này. Xem [Phát hành](../project/release.md).
+
 ## Giới hạn hiện tại
 
 Cập nhật mục này khi một giới hạn được xử lý hoặc phát sinh thêm.
 
 - Chưa có nút biểu cảm: vòng biểu cảm chỉ mở bằng phím.
-- Preset `Android` có `exclude_filter` rỗng, nên APK chứa cả `test/`, `tools/`, `scripts/` và một
-  phần `docs/`, khác ba preset trong [release.md](../project/release.md).
 - `export_path` của preset `Android` là đường dẫn thử cũ; lệnh build ở trên ghi đè nó.
 - Mới thử bản debug. Chưa thử bản release có khóa ký, chưa xuất AAB, `version/code` vẫn là 1.
 - CI và workflow phát hành chưa build Android.
