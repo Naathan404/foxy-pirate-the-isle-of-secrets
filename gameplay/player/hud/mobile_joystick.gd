@@ -1,5 +1,5 @@
 extends Control
-## Fixed-base compass joystick. The owning overlay routes each captured finger.
+## Compass joystick. The owning overlay places its base and routes the captured finger.
 
 const DEADZONE := 0.16
 const RING_SEGMENTS := 64

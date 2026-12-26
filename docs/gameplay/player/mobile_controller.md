@@ -23,7 +23,7 @@ Lựa chọn lưu ở khóa `touch_controls` trong `user://game_settings.cfg`. �
 | --- | --- |
 | Góc trái trên | Vòng HP và SP của HUD, bên cạnh là tem **18+** và cảnh báo chơi quá 180 phút. |
 | Giữa mép trái | **Túi đồ**, **Bản đồ**, **Tạm dừng**; số vàng và hiệu ứng thuốc nằm bên phải chúng. |
-| Góc trái dưới | Cần di chuyển. |
+| Góc trái dưới | Cần di chuyển. Chạm quanh đó thì cần nhảy đến dưới ngón tay. |
 | Góc phải trên | Bảng mục tiêu như bản máy tính. |
 | Góc phải dưới | **Đánh** (biểu tượng vũ khí đang cầm), ba Bùa, kỹ năng vũ khí, **Lướt**, **Thuốc**, **Đổi thuốc** và **Tương tác**. |
 
@@ -36,7 +36,7 @@ chiếm phần trên màn hình. Mức tuổi nằm ở `AGE_RATING` trong
 
 | Điều khiển | Cách dùng |
 | --- | --- |
-| Cần di chuyển | Kéo theo góc camera. Có thể giữ cần trong khi chạm nút khác. |
+| Cần di chuyển | Đặt ngón tay ở vùng góc trái dưới, cần hiện ngay tại đó; kéo để đi theo góc camera. Nhả tay thì cần về chỗ cũ. Có thể giữ cần trong khi chạm nút khác. Chạm nhanh trong vùng này (ngoài chỗ cần đang đứng) vẫn tính là chạm màn hình. Vùng nhận tay đi theo vị trí và cỡ cần đã tùy chỉnh. |
 | Đánh, kỹ năng vũ khí | Chạm để ra đòn theo hướng Foxy đang đi hoặc nhìn; giữ rồi kéo để ngắm. Vòng quanh nút kỹ năng là thanh Điểm Hỗn Mang, đầy mới dùng được. |
 | Bùa | Nút hiện khi ô Bùa đã mở, có số ô và thời gian hồi. Giữ và kéo với Bùa cần ngắm. |
 | Lướt | Chạm trong khi đi, hoặc lướt theo hướng Foxy đang nhìn. |

@@ -41,6 +41,8 @@ const TAP_SLOP_PIXELS := 24.0
 const TAP_MILLISECONDS := 450
 const AIM_DEADZONE_PIXELS := 18.0
 const AIM_REACH_PIXELS := 240.0
+## How far past its resting place, in stick widths, a finger can still call the stick.
+const MOVE_REACH := 1.25
 const DEFAULT_HOLD_SECONDS := 0.22
 const MILLISECONDS_PER_SECOND := 1000.0
 const RING_STYLE_RADIUS := 23
@@ -53,6 +55,7 @@ var _player: Player
 var _manager: Node
 var _panel: Control
 var _move: Control
+var _move_home := Vector2.ZERO
 var _rating: Control
 var _buttons: Dictionary[StringName, MOBILE_BUTTON] = {}
 var _button_actions: Dictionary[StringName, StringName] = {}
@@ -159,6 +162,8 @@ func _apply_layout() -> void:
 		var control: Control = _move if id == MOVE else _buttons[id]
 		var values := MOBILE_LAYOUT.entry(preferences, id)
 		MOBILE_LAYOUT.apply(control, id, values, _panel.size)
+		if id == MOVE:
+			_move_home = control.position
 		if id in CHARM_IDS:
 			var feedback := _charm_feedback[id]
 			var side := Vector2.ONE * CHARM_FEEDBACK_SIZE_PIXELS * float(values.scale)
@@ -396,9 +401,10 @@ func _on_game_state_changed(_state: int) -> void:
 func _handle_finger(index: int, position: Vector2, pressed: bool, canceled: bool) -> void:
 	if not pressed:
 		if _touch_controls.has(index):
-			get_viewport().set_input_as_handled()
+			if not _free_taps.has(index):
+				get_viewport().set_input_as_handled()
 			_release_finger(index, canceled)
-		elif _free_taps.has(index):
+		if _free_taps.has(index):
 			var tap := _free_taps[index]
 			_free_taps.erase(index)
 			var quick: bool = Time.get_ticks_msec() - int(tap.at) <= TAP_MILLISECONDS
@@ -406,15 +412,22 @@ func _handle_finger(index: int, position: Vector2, pressed: bool, canceled: bool
 				_on_free_tap()
 		return
 	var control_id := _control_at(position)
-	if control_id.is_empty():
+	# Open screen around the resting stick still takes a quick tap: the next line, or Interact.
+	var open_screen := control_id.is_empty()
+	if control_id == MOVE:
+		open_screen = not _move.get_global_rect().has_point(position)
+	if open_screen:
 		_free_taps[index] = {position = position, at = Time.get_ticks_msec()}
+	if control_id.is_empty():
 		return
-	get_viewport().set_input_as_handled()
+	if not open_screen:
+		get_viewport().set_input_as_handled()
 	if control_id in _touch_controls.values():
 		return
 	_touch_controls[index] = control_id
 	_touch_origins[index] = position
 	if control_id == MOVE:
+		_move.position = position - _panel.position - _move.size * 0.5
 		_drag_finger(index, position)
 		return
 	_player.mobile_aim_offset_pixels = Vector2.ZERO
@@ -465,6 +478,7 @@ func _release_finger(index: int, canceled: bool) -> void:
 	_touch_controls.erase(index)
 	_touch_origins.erase(index)
 	if id == MOVE:
+		_move.position = _move_home
 		_move.set("direction", Vector2.ZERO)
 		_set_movement(Vector2.ZERO)
 		return
@@ -509,9 +523,15 @@ func _control_at(position: Vector2) -> StringName:
 		var button := _buttons[id]
 		if button.visible and button.covers(position):
 			return id
-	if _move.visible and _move.get_global_rect().has_point(position):
+	if _move.visible and not MOVE in _touch_controls.values() and _move_reach().has_point(position):
 		return MOVE
 	return &""
+
+
+## The stick comes to a finger anywhere around its resting place, then goes back.
+func _move_reach() -> Rect2:
+	var home := Rect2(_panel.position + _move_home, _move.size)
+	return home.grow(_move.size.x * MOVE_REACH)
 
 
 func _set_movement(direction: Vector2) -> void:
