@@ -120,6 +120,8 @@ func _resize_hud() -> void:
 
 func _process(delta: float) -> void:
 	_update_effects(delta)
+	# Touch dialogue keeps only health and stamina on screen.
+	_root.visibility_layer = 0 if get_tree().has_group(&"touch_dialogue_focus") else 1
 	if not visible or not is_instance_valid(boss):
 		return
 	if not DEVELOPMENT_TOOLS.available() or not show_debug_controls:

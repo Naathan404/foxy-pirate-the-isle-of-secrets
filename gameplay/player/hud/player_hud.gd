@@ -141,6 +141,8 @@ func apply_touch_layout(safe_bounds: Rect2, skill_button: Control) -> void:
 
 
 func apply_desktop_layout() -> void:
+	# The overlay stops running on the PC controls, so it cannot end a dialogue focus itself.
+	set_dialogue_focus(false)
 	if _desktop_offsets.is_empty():
 		return
 	if _buff_status != null:
@@ -171,6 +173,18 @@ func _remember_desktop_layout() -> void:
 		chaos_ready_aura.gauge_frame,
 		chaos_ready_aura.gauge_icon,
 	]
+
+
+## During touch dialogue only the health and stamina ring stays.
+func set_dialogue_focus(active: bool) -> void:
+	var items: Array[Node] = [$GoldDisplay, _chaos_control, equipment]
+	if _buff_status != null:
+		items.append(_buff_status)
+	items.append_array($ChaosReadyLayer.get_children())
+	items.append_array($JournalToastLayer.get_children())
+	for item: Node in items:
+		# Culled rather than hidden, so their scripts keep their own visibility rules.
+		(item as CanvasItem).visibility_layer = 0 if active else 1
 
 
 ## F1 hides the presentation only; HUD signals and gameplay keep updating underneath.

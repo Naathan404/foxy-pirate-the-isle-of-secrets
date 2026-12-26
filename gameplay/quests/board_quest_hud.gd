@@ -8,6 +8,7 @@ const BUSY_GROUPS: Array[StringName] = [
 	&"room_banner",
 	&"boss_health_shown",
 	&"player_hud_hidden",
+	&"touch_dialogue_focus",
 ]
 const ANCHOR_GROUP := &"quest_hud_anchor"
 const MARGIN_PIXELS := 18.0

@@ -279,6 +279,7 @@ func _show_practice_step(is_first: bool = false) -> void:
 	_was_post_in_reach = in_reach
 	var text := tr(TOUCH_UI.key(PRACTICE_TEXT)) % _socket_action if in_reach else APPROACH_TEXT
 	_ui.set_objective(PRACTICE_TITLE, text, "", not is_first)
+	_ui.highlighted_action = _socket_action if in_reach else &""
 
 
 func _is_post_in_reach() -> bool:

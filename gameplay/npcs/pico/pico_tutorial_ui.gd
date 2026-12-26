@@ -61,6 +61,12 @@ var allow_paused_dialogue := false
 ## Foxy, so the tracker can fade when she walks under it. Optional.
 var watched_node: Node3D
 var talking := false
+## The objective line on screen; the touch overlay highlights the button it asks for.
+var objective_instruction: String:
+	get:
+		return _objective_detail
+## Set by a lesson whose objective line does not name its button. A new objective clears it.
+var highlighted_action := &""
 var _lines: PackedStringArray = []
 var _line_index := 0
 var _letters := 0.0
@@ -140,6 +146,10 @@ func _notification(what: int) -> void:
 
 func _process(delta: float) -> void:
 	_update_objective(delta)
+	# Touch screens are small: the tracker steps aside while someone is speaking.
+	_objective_panel.self_modulate.a = 0.0 if talking and TOUCH_UI.enabled() else 1.0
+	_objective.visible = not (talking and TOUCH_UI.enabled())
+	_objective_feedback.modulate.a = 0.0 if talking and TOUCH_UI.enabled() else 1.0
 	if talking:
 		var total_characters := _body.get_total_character_count()
 		if _letters < total_characters:
@@ -305,6 +315,8 @@ func set_objective(
 	var changed := title != _objective_title or instruction != _objective_detail
 	if changed and not (same_task and title == _objective_title):
 		_queue_objective_feedback()
+	if changed:
+		highlighted_action = &""
 	_objective_title = title
 	_objective_detail = instruction
 	_objective_progress = progress

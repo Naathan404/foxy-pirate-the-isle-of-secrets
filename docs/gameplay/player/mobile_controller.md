@@ -49,7 +49,10 @@ chiếm phần trên màn hình. Mức tuổi nằm ở `AGE_RATING` trong
 | Chạm vào chỗ trống | Qua câu thoại; khi không có thoại thì tương tác với thứ trong tầm. |
 
 Trong đoạn thoại chặn di chuyển, mọi nút ẩn để thao tác không lọt vào Foxy. Thoại vừa đi vừa
-nghe giữ lại cần di chuyển.
+nghe giữ lại cần di chuyển. Khi có thoại, HUD chỉ còn vòng HP và SP.
+
+Trong phần hướng dẫn, nút mà bài học yêu cầu sẽ phóng to, thu nhỏ trong một vòng vàng cho đến
+khi người chơi chạm vào nó.
 
 ## Màn hình khác
 

@@ -54,7 +54,7 @@ Các file này không có bản tương ứng ở máy tính, nên khi xung đ�
 | `core/autoload/game_settings.gd` | `touch_layout`, `touch_controls`, tắt tiếng binding khi xem thử, tắt tiếng chuột ở chế độ cảm ứng, chuyển Back thành `ui_cancel` | Mất tùy chỉnh nút; chạm màn hình thành đòn đánh; nút Đánh có thể kẹt. |
 | `gameplay/player/player.gd` | `mobile_controls_active`, `mobile_aim_offset_pixels` | Ngắm theo chuột thay vì theo ngón tay. |
 | `gameplay/player/player_attack_aim.gd` | `_aim_screen_position` | Đòn đánh lệch hướng. |
-| `gameplay/player/hud/player_hud.gd` | `apply_touch_layout`, `apply_desktop_layout` | HUD máy tính chồng lên nút cảm ứng. |
+| `gameplay/player/hud/player_hud.gd` | `apply_touch_layout`, `apply_desktop_layout`, `set_dialogue_focus` | HUD máy tính chồng lên nút cảm ứng; lúc thoại còn thừa HUD. |
 | `ui/localization/game_text.gd` | `text()` đi qua `TOUCH_UI.key` | Mọi câu trở lại bản nhắc phím. |
 | `gameplay/ui/dialogue_text_format.gd` | Đổi `[action=…]` thành tên nút | Thoại hiện tên phím. |
 | `gameplay/inventory/menu/menu_format.gd` | `action_key` trả tên nút; `key_name` trả tên phím | Menu nhắc phím, hoặc tab gán phím hiện tên nút. |
@@ -82,10 +82,15 @@ git grep -l "TOUCH_UI\." -- "*.gd"
 | Nhóm `player_hud_hidden` | `player_hud.gd` | Ẩn mọi nút. |
 | Nhóm `mobile_cutscene_ui` | `opening_cutscene.gd` | Ẩn mọi nút. |
 | Nhóm `mobile_dialogue_ui` và biến `talking` | `pico_tutorial_ui.gd` | Biết đang có thoại. |
+| Nhóm `touch_dialogue_focus` | `mobile_controller.gd` | HUD nhiệm vụ và thanh máu boss ẩn lúc thoại. HUD mới phải nghe nhóm này. |
 | Nhóm `boss_health_shown` | `boss_health_ui.gd` | Ẩn tem tuổi. |
+| Dòng mục tiêu của Pico | `dialogue_*.tres`, các script `pico_*guide.gd` | Bảng `LESSONS` trong `mobile_highlight.gd` chọn nút cần làm nổi. |
 | `NpcInteractionArea.CURSOR_GROUP`, `is_cursor_interaction_available()`, `prompt_text` | `npc_interaction_area.gd` | Hiện nút Tương tác và chữ trên nút. |
 | Nhóm `dialogic_choice_button`, `dialogic_next_indicator` | Dialogic | Không qua câu khi đang chọn; đổi biểu tượng tiếp tục. |
 | `is_gameplay_input_blocked()`, `is_action_allowed()`, `dialogue_restricted`, `tutorial_active` | `player.gd` | Ẩn hoặc hiện từng nút. |
+
+Thêm bài hướng dẫn mới có yêu cầu bấm nút thì thêm khóa dòng mục tiêu vào `LESSONS`, hoặc gán
+`highlighted_action` trên UI của Pico sau `set_objective`.
 
 `player_hud.gd` còn ẩn các node theo đường dẫn trong `TOUCH_HIDDEN_GAUGE` và
 `TOUCH_HIDDEN_SOCKETS`. Đổi tên node trong `player_hud.tscn` thì sửa hai danh sách này.

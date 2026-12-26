@@ -3479,6 +3479,7 @@ messages = {
 [&"", &"CHARM_ACTION_MOVE_TOUCH"]: [&"Chuyển sang ô %s"],
 [&"", &"CHARM_ACTION_SWAP_TOUCH"]: [&"Đổi chỗ với ô %s"],
 [&"", &"GAME_TEXT_0341_TOUCH"]: [&"Gắn vào ô %s"],
+[&"", &"PICO_EQUIP_HINT_CLOSE_TOUCH"]: [&"Xong! Chạm Quay lại để đóng"],
 [&"", &"CHARM_EQUIP_HINT_EQUIP_TOUCH"]: [&"Chạm để gắn, hoặc kéo bùa vào ô"],
 [&"", &"PICO_EQUIP_HINT_EQUIP_TOUCH"]: [&"Chạm Trang bị"],
 [&"", &"PICO_EQUIP_HINT_CLOSE_TOUCH"]: [&"Xong! Chạm Quay lại để đóng"],

@@ -390,6 +390,7 @@ func _open_passage() -> void:
 	_player.tutorial_active = false
 	_room.set_exits_locked(false)
 	_ui.complete_objective()
+	_ui.highlighted_action = &""
 	_pico.fly_to(EXIT_PERCH, FLIGHT_SECONDS)
 
 
@@ -633,3 +634,5 @@ func _set_objective(progress: String = "") -> void:
 	var display_step := Step.LEAVE if step == Step.CLEAR else step
 	var text: Array = OBJECTIVES[display_step]
 	_ui.set_objective(text[0], text[1], progress)
+	# The logs share the last objective line, but breaking them still takes Attack.
+	_ui.highlighted_action = &"normal_attack" if step == Step.CLEAR else &""

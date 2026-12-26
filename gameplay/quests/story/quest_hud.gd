@@ -16,6 +16,7 @@ const BUSY_GROUPS: Array[StringName] = [
 	&"pico_objective",
 	&"boss_health_shown",
 	&"player_hud_hidden",
+	&"touch_dialogue_focus",
 ]
 const LAYER := 11
 ## Long enough to read a quest description, which carries part of the story.

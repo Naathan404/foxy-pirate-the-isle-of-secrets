@@ -3478,6 +3478,7 @@ messages = {
 [&"", &"CHARM_ACTION_MOVE_TOUCH"]: [&"Move to socket %s"],
 [&"", &"CHARM_ACTION_SWAP_TOUCH"]: [&"Swap with socket %s"],
 [&"", &"GAME_TEXT_0341_TOUCH"]: [&"Equip to socket %s"],
+[&"", &"PICO_EQUIP_HINT_CLOSE_TOUCH"]: [&"Done! Tap Back to close"],
 [&"", &"CHARM_EQUIP_HINT_EQUIP_TOUCH"]: [&"Tap to equip, or drag it to a socket"],
 [&"", &"PICO_EQUIP_HINT_EQUIP_TOUCH"]: [&"Tap Equip"],
 [&"", &"PICO_EQUIP_HINT_CLOSE_TOUCH"]: [&"Done! Tap Back to close"],

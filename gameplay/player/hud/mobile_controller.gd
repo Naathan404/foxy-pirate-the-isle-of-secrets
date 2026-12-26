@@ -9,6 +9,7 @@ const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
 const MOBILE_LAYOUT := preload("res://gameplay/player/hud/mobile_layout.gd")
 const MOBILE_BUTTON := preload("res://gameplay/player/hud/mobile_button.gd")
 const AGE_RATING := preload("res://gameplay/player/hud/mobile_age_rating.gd")
+const HIGHLIGHT := preload("res://gameplay/player/hud/mobile_highlight.gd")
 const BOSS_HEALTH_UI := preload("res://gameplay/bosses/boss_health_ui.gd")
 const PROC_FEEDBACK_SCENE := preload("res://gameplay/player/hud/charm_proc_feedback.tscn")
 const ATTACK_ICON := MOBILE_LAYOUT.ATTACK_ICON
@@ -35,6 +36,8 @@ const INDICATOR_GROUP := &"dialogic_next_indicator"
 const DIALOGUE_GROUP := &"mobile_dialogue_ui"
 const CUTSCENE_GROUP := &"mobile_cutscene_ui"
 const HIDDEN_HUD_GROUP := &"player_hud_hidden"
+## Other HUD layers wait out touch dialogue while this group has a member.
+const DIALOGUE_FOCUS_GROUP := &"touch_dialogue_focus"
 const PREVIEW_FINGER := -2
 const ACTION_DEVICE := 32
 const TAP_SLOP_PIXELS := 24.0
@@ -57,6 +60,7 @@ var _panel: Control
 var _move: Control
 var _move_home := Vector2.ZERO
 var _rating: Control
+var _highlight: HIGHLIGHT
 var _buttons: Dictionary[StringName, MOBILE_BUTTON] = {}
 var _button_actions: Dictionary[StringName, StringName] = {}
 var _touch_controls: Dictionary[int, StringName] = {}
@@ -91,6 +95,8 @@ func _apply_scheme() -> void:
 	set_process(active)
 	set_process_input(active)
 	_player.mobile_controls_active = TOUCH_UI.enabled()
+	if not active:
+		_set_dialogue_focus(false)
 	if _changed_mouse_emulation:
 		Input.emulate_mouse_from_touch = _previous_mouse_emulation
 		_changed_mouse_emulation = false
@@ -99,9 +105,10 @@ func _apply_scheme() -> void:
 		_sync_controls()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_sync_controls()
 	_update_swap_hold()
+	_highlight.point_at(_lesson_target(), delta)
 
 
 func _input(event: InputEvent) -> void:
@@ -153,6 +160,9 @@ func _build_controls() -> void:
 	_panel.add_child(_rating)
 	_rating.position = AGE_RATING_POSITION
 	_rating.reset_size()
+	_highlight = HIGHLIGHT.new()
+	_highlight.name = "LessonHighlight"
+	_panel.add_child(_highlight)
 
 
 ## Also runs when the player saves a new arrangement in the settings.
@@ -214,6 +224,7 @@ func _can_control() -> bool:
 func _sync_controls() -> void:
 	var available := _can_control()
 	var dialogue_active := _dialogue_active()
+	var story_talk := _timeline_active()
 	if _manager.player == _player and TOUCH_UI.enabled():
 		_changed_mouse_emulation = true
 		# Menus and blocking dialogue use emulated clicks; gameplay taps must not swing.
@@ -231,6 +242,7 @@ func _sync_controls() -> void:
 		and _manager.player == _player
 		and (available or dialogue_active)
 	)
+	_set_dialogue_focus(dialogue_active and TOUCH_UI.enabled())
 	if shown != _panel.visible:
 		_panel.visible = shown
 		if not shown:
@@ -240,12 +252,14 @@ func _sync_controls() -> void:
 	if not TOUCH_UI.enabled():
 		_show_pause_only(available)
 		return
-	# The boss bar takes the top of the screen.
-	_rating.visible = not get_tree().has_group(BOSS_HEALTH_UI.SHOWN_GROUP)
+	# The boss bar takes the top of the screen, and dialogue keeps only health and stamina.
+	_rating.visible = not (dialogue_active or get_tree().has_group(BOSS_HEALTH_UI.SHOWN_GROUP))
 	if not available and not _touch_controls.is_empty():
 		_cancel_touches()
 	_move.visible = available and _player.is_action_allowed(&"move")
-	if not available or _player.dialogue_restricted:
+	if story_talk:
+		_move.visible = false
+	if dialogue_active or not available or _player.dialogue_restricted:
 		for button: MOBILE_BUTTON in _buttons.values():
 			button.visible = false
 		return
@@ -259,6 +273,18 @@ func _sync_controls() -> void:
 	_sync_menu_button(PAUSE, "MOBILE_PAUSE", true)
 	for index in CHARM_SOCKETS.size():
 		_sync_charm_button(index)
+
+
+func _set_dialogue_focus(active: bool) -> void:
+	if active == is_in_group(DIALOGUE_FOCUS_GROUP):
+		return
+	if active:
+		add_to_group(DIALOGUE_FOCUS_GROUP)
+	else:
+		remove_from_group(DIALOGUE_FOCUS_GROUP)
+	var hud := _player.get_node_or_null("PlayerHUD")
+	if hud != null:
+		hud.call("set_dialogue_focus", active)
 
 
 func _show_pause_only(available: bool) -> void:
@@ -381,15 +407,37 @@ func _sync_charm_button(index: int) -> void:
 	)
 
 
+## The control the running lesson asks for, unless a finger is already on it.
+func _lesson_target() -> Control:
+	if not _panel.visible or not TOUCH_UI.enabled():
+		return null
+	for ui: Node in get_tree().get_nodes_in_group(DIALOGUE_GROUP):
+		if not (ui as CanvasLayer).visible or bool(ui.get("talking")):
+			continue
+		var action := HIGHLIGHT.action_for(ui)
+		if action.is_empty():
+			continue
+		if action == MOVE:
+			return _move if _move.visible and not MOVE in _touch_controls.values() else null
+		for id: StringName in _buttons:
+			if _button_actions.get(id, &"") == action and _buttons[id].visible:
+				return null if id in _touch_controls.values() else _buttons[id]
+	return null
+
+
 func _show_tap_indicator() -> void:
 	for node: Node in get_tree().get_nodes_in_group(INDICATOR_GROUP):
 		if node.get("texture") != UI_STYLES.DIALOGUE_CONTINUE_TOUCH:
 			node.set("texture", UI_STYLES.DIALOGUE_CONTINUE_TOUCH)
 
 
-func _dialogue_active() -> bool:
+func _timeline_active() -> bool:
 	var dialogic := get_node_or_null("/root/Dialogic")
-	if is_instance_valid(dialogic) and dialogic.get("current_timeline") != null:
+	return is_instance_valid(dialogic) and dialogic.get("current_timeline") != null
+
+
+func _dialogue_active() -> bool:
+	if _timeline_active():
 		return true
 	for node: Node in get_tree().get_nodes_in_group(DIALOGUE_GROUP):
 		if bool(node.get("talking")):
