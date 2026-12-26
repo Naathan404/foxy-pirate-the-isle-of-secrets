@@ -1,6 +1,5 @@
 extends CanvasLayer
-## Charm reveal: a sigil wakes under the pickup, the Charm rises, names itself and waits for
-## the player, then pours its energy into Foxy. Runs in real seconds while the tree is paused.
+## Charm reveal: it rises, waits for the player, then pours into Foxy. Real time, tree paused.
 
 enum Phase { INTRO, WAITING, OUTRO }
 

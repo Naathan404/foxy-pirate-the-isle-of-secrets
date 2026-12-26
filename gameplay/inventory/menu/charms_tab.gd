@@ -8,6 +8,7 @@ enum Filter { ALL, ACTIVE, PASSIVE }
 
 const TEXT := preload("res://ui/localization/game_text.gd")
 const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
+const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const SLOT_SCENE: PackedScene = preload("res://gameplay/inventory/menu/catalog_slot.tscn")
 const CHARM_AUDIO := preload("res://gameplay/charms/base/charm_audio.gd")
@@ -540,7 +541,7 @@ func _action_label(equipped_socket: int) -> String:
 	var key := "GAME_TEXT_0341" if is_free else "CHARM_ACTION_REPLACE"
 	if equipped_socket >= 0:
 		key = "CHARM_ACTION_MOVE" if is_free else "CHARM_ACTION_SWAP"
-	return TEXT.text(key) % _socket_name(_target_socket)
+	return TEXT.text(TOUCH_UI.key(key)) % _socket_name(_target_socket)
 
 
 func _change_hint(equipped_socket: int) -> String:
@@ -548,10 +549,11 @@ func _change_hint(equipped_socket: int) -> String:
 		return TEXT.text("CHARM_HINT_UNEQUIP")
 	var occupant := _equipped_definition(_target_socket)
 	if occupant == null:
-		return TEXT.text("CHARM_HINT_EQUIP") % _unlocked_socket_keys()
+		return TEXT.text(TOUCH_UI.key("CHARM_HINT_EQUIP")) % _unlocked_socket_keys()
 	var occupant_name := TEXT.text(occupant.display_name)
 	if equipped_socket >= 0:
-		return TEXT.text("CHARM_HINT_SWAP") % [occupant_name, _socket_name(equipped_socket)]
+		var swap_hint := TEXT.text(TOUCH_UI.key("CHARM_HINT_SWAP"))
+		return swap_hint % [occupant_name, _socket_name(equipped_socket)]
 	return TEXT.text("CHARM_HINT_REPLACE") % occupant_name
 
 
