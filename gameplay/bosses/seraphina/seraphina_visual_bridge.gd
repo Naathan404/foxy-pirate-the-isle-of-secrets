@@ -43,6 +43,10 @@ const MOTE_COUNT := 18
 const MOTE_LIFETIME_SECONDS := 2.4
 const TAIL_TRAVEL_NEAR_INDEX := 36
 const TAIL_TRAVEL_FAR_INDEX := 52
+const SHROUD_COLOR := Color(0.07, 0.12, 0.12, 1.0)
+const SHROUD_SCALE_COLOR := Color(0.09, 0.15, 0.14, 1.0)
+const SHROUD_RIM_COLOR := Color(0.42, 0.56, 0.54, 1.0)
+const SHROUD_RIM_STRENGTH := 0.3
 
 @export_group("Torso Alignment")
 @export_range(0.004, 0.025, 0.0002) var upper_pixel_size: float = UPPER_PIXEL_SIZE:
@@ -137,7 +141,7 @@ func _process(delta: float) -> void:
 		if is_instance_valid(_upper_material):
 			_upper_material.set_shader_parameter(&"hit_flash", _hit_flash)
 		if is_instance_valid(_tail_chain):
-			_tail_chain.set_hit_flash(_hit_flash)
+			_tail_chain.set_skin_parameter(&"hit_flash", _hit_flash)
 	_animate_upper_pose()
 
 
@@ -213,6 +217,32 @@ func set_phase_visual(phase_index: int) -> void:
 		_luminous_motes.amount = MOTE_COUNT + _phase_index * 5
 	if is_instance_valid(_tail_chain):
 		_tail_chain.set_phase_visual(_phase_index)
+
+
+## Shows her only as a dark shape with glowing eyes, for a glimpse in the mist. There is no way
+## back: the fight uses its own instance.
+func set_shrouded() -> void:
+	if is_instance_valid(_upper_material):
+		_upper_material.set_shader_parameter(&"shroud", 1.0)
+		_upper_material.set_shader_parameter(&"shroud_color", SHROUD_COLOR)
+		_upper_material.set_shader_parameter(&"rim_color", SHROUD_RIM_COLOR)
+		_upper_material.set_shader_parameter(&"rim_strength", SHROUD_RIM_STRENGTH)
+	if is_instance_valid(_tail_chain):
+		_tail_chain.set_skin_parameter(&"body_color", SHROUD_SCALE_COLOR)
+		_tail_chain.set_skin_parameter(&"scale_edge_color", SHROUD_COLOR)
+		var joint_view := _tail_chain.get_node_or_null(^"TailDebug") as Node3D
+		if joint_view != null:
+			joint_view.visible = false
+	if is_instance_valid(_curse_light):
+		_curse_light.visible = false
+	if is_instance_valid(_luminous_motes):
+		_luminous_motes.visible = false
+
+
+## 0 hides her upper body, then the eyes open first and the shape follows up to 1.
+func set_shroud_reveal(reveal: float) -> void:
+	if is_instance_valid(_upper_material):
+		_upper_material.set_shader_parameter(&"shroud_reveal", reveal)
 
 
 func reset_tail(head_pos: Vector3, facing_dir: Vector3) -> void:
@@ -328,7 +358,7 @@ func trigger_hit_flash() -> void:
 	if is_instance_valid(_upper_material):
 		_upper_material.set_shader_parameter(&"hit_flash", _hit_flash)
 	if is_instance_valid(_tail_chain):
-		_tail_chain.set_hit_flash(_hit_flash)
+		_tail_chain.set_skin_parameter(&"hit_flash", _hit_flash)
 
 
 func get_mouth_world_position() -> Vector3:

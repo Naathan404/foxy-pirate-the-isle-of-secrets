@@ -12,6 +12,15 @@ uniform float hit_flash : hint_range(0.0, 1.0) = 0.0;
 uniform float submerge_ratio : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 corrupt_tint : source_color = vec4(0.86, 0.92, 0.86, 1.0);
 uniform float pulse_speed : hint_range(0.5, 8.0) = 3.2;
+// 1 = a dark shape in the mist: only two glowing eyes and the rim still show.
+uniform float shroud : hint_range(0.0, 1.0) = 0.0;
+// With shroud: 0 = unseen, then the eyes open, then the shape around them; 1 = all of it.
+uniform float shroud_reveal : hint_range(0.0, 1.0) = 1.0;
+// Where the eyes are on the texture: left eye in xy, right eye in zw.
+uniform vec4 shroud_eyes = vec4(0.715, 0.307, 0.777, 0.303);
+uniform vec4 shroud_eye_color : source_color = vec4(1.0, 0.86, 0.3, 1.0);
+uniform float shroud_eye_radius : hint_range(0.005, 0.1) = 0.02;
+uniform vec4 shroud_color : source_color = vec4(0.05, 0.09, 0.09, 1.0);
 
 
 void vertex() {
@@ -70,6 +79,10 @@ void fragment() {
 	float pulse = 0.7 + 0.3 * sin(TIME * pulse_speed + UV.y * 6.0);
 
 	vec3 base_rgb = pow(max(tex.rgb, vec3(0.0)), vec3(shadow_contrast)) * corrupt_tint.rgb;
+	float eye_distance = min(distance(UV, shroud_eyes.xy), distance(UV, shroud_eyes.zw));
+	float eye_mask = exp(-pow(eye_distance / shroud_eye_radius, 2.0));
+	vec3 eye_rgb = shroud_eye_color.rgb * 1.8;
+	base_rgb = mix(base_rgb, mix(shroud_color.rgb, eye_rgb, eye_mask), shroud);
 	vec3 vein_emission = vein_color.rgb * vein_pattern * scale_mask * phase_glow_strength * pulse;
 	vec3 rim_emission = rim_color.rgb * rim_factor * rim_strength * rim_pulse;
 	vec3 waterline_rgb = vec3(0.32, 0.95, 0.62) * waterline_glow * 0.85;
@@ -77,5 +90,8 @@ void fragment() {
 	final_rgb = mix(final_rgb, vec3(1.0), hit_flash);
 
 	ALBEDO = final_rgb;
-	ALPHA = tex.a;
+	float revealed = mix(
+		smoothstep(0.35, 1.0, shroud_reveal), smoothstep(0.0, 0.3, shroud_reveal), eye_mask
+	);
+	ALPHA = tex.a * mix(1.0, revealed, shroud);
 }

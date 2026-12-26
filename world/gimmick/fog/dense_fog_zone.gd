@@ -99,9 +99,9 @@ const THIN_DENSITY := 0.999
 	set(value):
 		fog_shadow_color = value
 		_sync_style_uniforms()
-@export_range(0.2, 1.5, 0.05) var density: float = 1.0:
+@export_range(0.0, 1.5, 0.05) var density: float = 1.0:
 	set(value):
-		density = clampf(value, 0.2, 1.5)
+		density = clampf(value, 0.0, 1.5)
 		_sync_style_uniforms()
 ## Gentle internal churn speed for calm rolling wisps while keeping the core dense and grounded.
 @export_range(0.0, 1.5, 0.02) var churn_speed: float = 0.10:

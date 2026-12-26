@@ -188,9 +188,9 @@ func set_phase_visual(phase_index: int) -> void:
 		_body_material.set_shader_parameter(&"shadow_contrast", contrast)
 
 
-func set_hit_flash(strength: float) -> void:
+func set_skin_parameter(parameter: StringName, value: Variant) -> void:
 	if is_instance_valid(_body_material):
-		_body_material.set_shader_parameter(&"hit_flash", strength)
+		_body_material.set_shader_parameter(parameter, value)
 
 
 func set_colliders_enabled(enabled: bool) -> void:

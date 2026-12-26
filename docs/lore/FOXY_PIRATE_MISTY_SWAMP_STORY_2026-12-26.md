@@ -322,7 +322,8 @@ Misty Swamp gồm hai phần. Ngoại ô là nơi người dân trồng trọt, 
 * **Rừng cây khổng lồ:** khu rừng có từ trước khi người ta đến ở.
 * **Hồ máu:** nơi các nhóm người giết nhau năm 46 để giành đường vào sâu trong đảo. Nước hồ đỏ từ đó.
 * **Thánh địa ngập:** ngôi đền nhỏ nơi dân Misty cầu bình an cho gia đình. Đây không phải nơi ban điều ước. Trung tâm tín ngưỡng của đảo nằm ở Nghĩa địa Gió Lạnh.
-* **Tâm đầm:** nơi Seraphina mang chìa khóa tới và không bao giờ trở ra.
+* **Tâm đầm:** nơi Seraphina mang chìa khóa tới và ở lại canh giữ. Bà vẫn trườn đi quanh đầm trong sương để xua người lạ, rồi lại quay về bên chiếc chìa khóa.
+* **Lối vào đầm (phòng 29):** Foxy vừa đặt chân tới thì một cái bóng trong sương bảo cậu quay về và đừng đến gần "nó". Cậu chưa biết đó là ai, cũng chưa biết "nó" là chiếc chìa khóa. Quái trong phòng bị tiếng động đánh thức, không phải do bà sai khiến.
 
 ### Những khu chợ của Silas
 

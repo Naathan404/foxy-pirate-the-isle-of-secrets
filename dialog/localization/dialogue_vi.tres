@@ -915,6 +915,19 @@ messages = {
 [&"", &"dialogue_bosses_seraphina_intro_05"]: [&"Ta... không nhớ. Nhưng ta đã hứa sẽ về!"],
 [&"", &"Text/dialogue_bosses_seraphina_intro_05/text"]: [&"Ta... không nhớ. Nhưng ta đã hứa sẽ về!"],
 [&"", &"dialogue_bosses_seraphina_intro_06"]: [&"Ngươi cũng đến để cướp nó, như tất cả bọn chúng!"],
-[&"", &"Text/dialogue_bosses_seraphina_intro_06/text"]: [&"Ngươi cũng đến để cướp nó, như tất cả bọn chúng!"]
+[&"", &"Text/dialogue_bosses_seraphina_intro_06/text"]: [&"Ngươi cũng đến để cướp nó, như tất cả bọn chúng!"],
+[&"", &"Character/boss_seraphina_hidden/name"]: [&"???"],
+[&"", &"dialogue_bosses_seraphina_mist_warning_01"]: [&"Quay về đi."],
+[&"", &"Text/dialogue_bosses_seraphina_mist_warning_01/text"]: [&"Quay về đi."],
+[&"", &"dialogue_bosses_seraphina_mist_warning_02"]: [&"Ai đấy?"],
+[&"", &"Text/dialogue_bosses_seraphina_mist_warning_02/text"]: [&"Ai đấy?"],
+[&"", &"dialogue_bosses_seraphina_mist_warning_03"]: [&"Ở đây không có gì cho ngươi cả."],
+[&"", &"Text/dialogue_bosses_seraphina_mist_warning_03/text"]: [&"Ở đây không có gì cho ngươi cả."],
+[&"", &"dialogue_bosses_seraphina_mist_warning_04"]: [&"Nói thế thì chắc chắn là có rồi!"],
+[&"", &"Text/dialogue_bosses_seraphina_mist_warning_04/text"]: [&"Nói thế thì chắc chắn là có rồi!"],
+[&"", &"dialogue_bosses_seraphina_mist_warning_05"]: [&"...Đừng đến gần nó."],
+[&"", &"Text/dialogue_bosses_seraphina_mist_warning_05/text"]: [&"...Đừng đến gần nó."],
+[&"", &"dialogue_bosses_seraphina_mist_warning_06"]: [&"Khoan, \"nó\" là cái gì?"],
+[&"", &"Text/dialogue_bosses_seraphina_mist_warning_06/text"]: [&"Khoan, \"nó\" là cái gì?"]
 }
 locale = "vi"

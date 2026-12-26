@@ -25,6 +25,7 @@ const SKIP_FLAGS: Array[StringName] = [
 	&"pico_misty_m09_heard",
 	&"pico_misty_m10_heard",
 	&"seraphina_intro_seen",
+	&"seraphina_mist_warning_seen",
 ]
 const KILL_DAMAGE := 1000000.0
 const SETTLE_SECONDS := 1.2

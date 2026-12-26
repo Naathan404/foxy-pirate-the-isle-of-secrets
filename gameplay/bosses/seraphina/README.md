@@ -21,3 +21,11 @@ The fight camera frames Foxy and the throne together through the shared
 `BoundedFollowCamera3D` area-framing API and releases that framing on defeat.
 Phase two and three currently change pacing only; their additional skills
 belong to later steps of the development plan.
+
+## Glimpses in the mist
+
+`seraphina_mist_shade.tscn` shows her only as a dark shape with glowing eyes: `gather()` rolls
+the mist in and reveals her, `leave()` sends her off with it and frees the node. It is visual
+only and can be placed in any room. `seraphina_mist_warning.gd` uses it for the opening of Misty
+room 29 (flag `seraphina_mist_warning_seen`), where the enemies under `enemies_root` stay
+underground until Foxy can move again.

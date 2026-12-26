@@ -1,0 +1,84 @@
+class_name SeraphinaMistShade
+extends Node3D
+## Seraphina seen only as a dark shape: a bank of mist gathers, she stands in it, then she
+## slithers off and takes the mist with her. Looks only; nothing here can hit or be hit.
+
+const VISUAL_STATE := SeraphinaVisualBridge.VisualState
+
+@export var body: SeraphinaVisualBridge
+@export var fog: DenseFogZone
+## Thick enough to hide her while she appears.
+@export_range(0.1, 1.5, 0.05) var hiding_density: float = 1.4
+## What is left while she stands there: her shape shows, her details do not.
+@export_range(0.1, 1.5, 0.05) var veil_density: float = 0.6
+@export_range(1.0, 20.0, 0.5, "suffix:m/s") var slither_speed_mps: float = 9.0
+## Side-to-side sway of her path when she leaves.
+@export_range(0.0, 60.0, 1.0, "suffix:deg") var slither_sway_degrees: float = 24.0
+@export_range(0.1, 3.0, 0.1, "suffix:Hz") var slither_sway_hz: float = 0.6
+
+var _velocity := Vector3.ZERO
+var _leave_direction := Vector3.ZERO
+var _leave_seconds := 0.0
+
+
+func _ready() -> void:
+	body.set_shrouded()
+	body.set_tail_colliders_enabled(false)
+	body.play_state(VISUAL_STATE.COILED_IDLE, Vector3.RIGHT)
+	body.reset_tail(global_position, Vector3.RIGHT)
+	fog.density = 0.0
+	_set_shown(false)
+
+
+func _physics_process(delta: float) -> void:
+	if not _leave_direction.is_zero_approx():
+		_leave_seconds += delta
+		var sway := deg_to_rad(slither_sway_degrees) * sin(TAU * slither_sway_hz * _leave_seconds)
+		_velocity = _leave_direction.rotated(Vector3.UP, sway) * slither_speed_mps
+		global_position += _velocity * delta
+		body.play_state(VISUAL_STATE.PATROL_SLITHER, _velocity)
+	body.update_tail_path(global_position, _velocity, 0.0, delta)
+
+
+## Draws her once behind a black screen, so the first glimpse does not stall on shaders.
+func prewarm() -> void:
+	_set_shown(true)
+	fog.density = hiding_density
+
+
+func hide_now() -> void:
+	fog.density = 0.0
+	_set_shown(false)
+
+
+## The mist rolls in, then thins just enough to show someone standing in it.
+func gather(facing: Vector3, gather_seconds: float, reveal_seconds: float) -> void:
+	body.play_state(VISUAL_STATE.COILED_IDLE, facing)
+	body.set_shroud_reveal(0.0)
+	body.visible = false
+	fog.visible = true
+	set_physics_process(true)
+	var tween := create_tween()
+	tween.tween_property(fog, "density", hiding_density, gather_seconds)
+	tween.tween_callback(body.show)
+	tween.tween_method(body.set_shroud_reveal, 0.0, 1.0, reveal_seconds)
+	tween.parallel().tween_property(fog, "density", veil_density, reveal_seconds)
+	await tween.finished
+
+
+## She turns and slithers off along `direction`; the mist closes around her and follows. The
+## node frees itself after `seconds`, so give her enough time to leave the screen.
+func leave(direction: Vector3, seconds: float) -> void:
+	_leave_direction = Vector3(direction.x, 0.0, direction.z).normalized()
+	_leave_seconds = 0.0
+	var tween := create_tween()
+	tween.tween_property(fog, "density", hiding_density, seconds * 0.25)
+	tween.tween_property(fog, "density", 0.0, seconds * 0.75)
+	await tween.finished
+	queue_free()
+
+
+func _set_shown(shown: bool) -> void:
+	body.visible = shown
+	fog.visible = shown
+	set_physics_process(shown)

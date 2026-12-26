@@ -918,5 +918,18 @@ messages = {
 [&"", &"dialogue_bosses_seraphina_intro_05"]: [&"I... don\'t remember. But I promised I\'d come home!"],
 [&"", &"Text/dialogue_bosses_seraphina_intro_05/text"]: [&"I... don\'t remember. But I promised I\'d come home!"],
 [&"", &"dialogue_bosses_seraphina_intro_06"]: [&"You\'ve come to take it, just like all the others!"],
-[&"", &"Text/dialogue_bosses_seraphina_intro_06/text"]: [&"You\'ve come to take it, just like all the others!"]
+[&"", &"Text/dialogue_bosses_seraphina_intro_06/text"]: [&"You\'ve come to take it, just like all the others!"],
+[&"", &"Character/boss_seraphina_hidden/name"]: [&"???"],
+[&"", &"dialogue_bosses_seraphina_mist_warning_01"]: [&"Turn back."],
+[&"", &"Text/dialogue_bosses_seraphina_mist_warning_01/text"]: [&"Turn back."],
+[&"", &"dialogue_bosses_seraphina_mist_warning_02"]: [&"Who\'s there?"],
+[&"", &"Text/dialogue_bosses_seraphina_mist_warning_02/text"]: [&"Who\'s there?"],
+[&"", &"dialogue_bosses_seraphina_mist_warning_03"]: [&"There\'s nothing here for you."],
+[&"", &"Text/dialogue_bosses_seraphina_mist_warning_03/text"]: [&"There\'s nothing here for you."],
+[&"", &"dialogue_bosses_seraphina_mist_warning_04"]: [&"Which means there\'s definitely something!"],
+[&"", &"Text/dialogue_bosses_seraphina_mist_warning_04/text"]: [&"Which means there\'s definitely something!"],
+[&"", &"dialogue_bosses_seraphina_mist_warning_05"]: [&"...Don\'t go near it."],
+[&"", &"Text/dialogue_bosses_seraphina_mist_warning_05/text"]: [&"...Don\'t go near it."],
+[&"", &"dialogue_bosses_seraphina_mist_warning_06"]: [&"Wait, near what?"],
+[&"", &"Text/dialogue_bosses_seraphina_mist_warning_06/text"]: [&"Wait, near what?"]
 }

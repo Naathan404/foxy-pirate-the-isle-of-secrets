@@ -66,6 +66,10 @@
 
 [ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
 
+[ext_resource type="PackedScene" path="res://gameplay/bosses/seraphina/seraphina_mist_shade.tscn" id="mist_shade"]
+[ext_resource type="Script" path="res://world/biomes/coral_valley/boss_arena/boss_cutscene_stage.gd" id="cutscene_stage"]
+[ext_resource type="Script" path="res://gameplay/bosses/seraphina/seraphina_mist_warning.gd" id="mist_warning"]
+
 [node name="room_29" unique_id=1406830953 instance=ExtResource("1_base")]
 editor_description = "29 — Lối Rừng Ướt | Phòng đánh mở màn, trước lửa trại đầu tiên"
 open_exits = 10
@@ -166,6 +170,19 @@ position = Vector3(10.5, 0.2521, -6)
 
 [node name="Mushroom2" parent="RoomEnemies" instance=ExtResource("room_enemy_mushroom")]
 position = Vector3(18.5, 0.2521, 3)
+
+[node name="SeraphinaMistShade" parent="." instance=ExtResource("mist_shade")]
+position = Vector3(8.5, 0.2521, -1)
+
+[node name="BossCutsceneStage" type="Node" parent="."]
+script = ExtResource("cutscene_stage")
+
+[node name="SeraphinaMistWarning" type="Node" parent="." node_paths=PackedStringArray("shade", "stage", "enemies_root")]
+editor_description = "First arrival from the hub: a shape in the mist tells Foxy to turn back, then the room's enemies climb out. Flag seraphina_mist_warning_seen."
+script = ExtResource("mist_warning")
+shade = NodePath("../SeraphinaMistShade")
+stage = NodePath("../BossCutsceneStage")
+enemies_root = NodePath("../RoomEnemies")
 
 [node name="Announcement" type="Node" parent="."]
 script = ExtResource("announcement")

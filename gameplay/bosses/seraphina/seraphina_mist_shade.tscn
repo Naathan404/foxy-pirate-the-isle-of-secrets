@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/bosses/seraphina/seraphina_mist_shade.gd" id="1"]
+[ext_resource type="Script" path="res://gameplay/bosses/seraphina/seraphina_visual_bridge.gd" id="2"]
+[ext_resource type="PackedScene" path="res://world/gimmick/fog/dense_fog_zone.tscn" id="3"]
+
+[node name="SeraphinaMistShade" type="Node3D" node_paths=PackedStringArray("body", "fog")]
+script = ExtResource("1")
+body = NodePath("VisualBridge")
+fog = NodePath("Fog")
+
+[node name="VisualBridge" type="Node3D" parent="."]
+script = ExtResource("2")
+upper_neck_offset = Vector3(0, 2.5, 0)
+
+[node name="Fog" parent="." instance=ExtResource("3")]
+position = Vector3(0, 0, 1.2)
+size = Vector2(12, 8.5)
+fog_height = 3.0
+puff_scale = 5.0
+canopy_slice_count = 3
+particle_density_per_sqm = 0.2
+fog_color = Color(0.73, 0.76, 0.68, 1)
+fog_shadow_color = Color(0.44, 0.48, 0.43, 1)
