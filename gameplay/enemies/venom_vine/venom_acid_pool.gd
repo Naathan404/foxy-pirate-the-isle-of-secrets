@@ -10,7 +10,6 @@ enum Stage {
 
 const POOL_GROUP := &"venom_acid_pools"
 const PARTICLE_SHEET := preload("res://assets/sprites/enemies/venom_vine/venom_acid_particles.png")
-const SPORE_TEXTURE := preload("res://assets/sprites/enemies/mushroom/spore_mote.png")
 const SPARK_TEXTURE := preload("res://assets/sprites/enemies/firefly/firefly_spark_mote.png")
 const POOL_SHADER := preload("res://gameplay/enemies/firefly/firefly_pollen_field.gdshader")
 const ELITE_PARTICLE_SHADER := preload(

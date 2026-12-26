@@ -1,15 +1,20 @@
 class_name SeraphinaShockwave
 extends Node3D
-## Expanding ground shockwave ring emitted on Seraphina's spring-leap landing and heavy slams.
+## Clear wave running along the ground from slams, landings and stomps. Damage is optional.
 
 signal finished(wave: SeraphinaShockwave)
 
+const WAVE_SHADER := preload("res://gameplay/bosses/seraphina/seraphina_clear_wave.gdshader")
 const PLAYER_GROUP := &"player"
-const RING_SEGMENTS := 36
-const RING_INNER_FRAC := 0.78
-const RING_HALF_BAND_METERS := 0.85
+# The wave hurts between its front and this far behind it, which is also what is drawn.
+const BAND_METERS := 0.9
 const RING_GROUND_Y := 0.06
+const RENDER_PRIORITY := 111
+const RIPPLE_FADE := 0.7
 const MAX_JUMP_CLEARANCE_METERS := 1.1
+
+# Up to here the wave is only a faint ripple. It rises where the warning was painted.
+var harmless_radius := 0.0
 
 var _owner_node: Node
 var _spawn_world_pos: Vector3
@@ -18,12 +23,10 @@ var _end_radius: float = 7.5
 var _duration_seconds: float = 0.45
 var _elapsed_seconds: float = 0.0
 var _damage_hp: float = 1.0
-var _base_color: Color = Color(0.32, 0.96, 0.48, 0.85)
 var _hit_done: bool = false
 var _closing: bool = false
 
-var _ring_mesh: MeshInstance3D
-var _ring_material: StandardMaterial3D
+var _ring_material: ShaderMaterial
 
 
 func setup(
@@ -33,7 +36,6 @@ func setup(
 	end_radius: float,
 	duration_seconds: float,
 	damage_hp: float,
-	color: Color,
 ) -> void:
 	_owner_node = owner_node
 	_spawn_world_pos = origin
@@ -43,7 +45,6 @@ func setup(
 	_end_radius = maxf(_start_radius + 0.5, end_radius)
 	_duration_seconds = maxf(0.15, duration_seconds)
 	_damage_hp = maxf(0.0, damage_hp)
-	_base_color = color
 
 
 func _ready() -> void:
@@ -59,10 +60,9 @@ func _physics_process(delta: float) -> void:
 	var progress := clampf(_elapsed_seconds / _duration_seconds, 0.0, 1.0)
 	var eased := 1.0 - pow(1.0 - progress, 2.2)
 	var cur_radius := lerpf(_start_radius, _end_radius, eased)
-	if is_instance_valid(_ring_mesh):
-		_ring_mesh.scale = Vector3(cur_radius, 1.0, cur_radius)
-	if is_instance_valid(_ring_material):
-		_ring_material.albedo_color.a = _base_color.a * (1.0 - progress)
+	_ring_material.set_shader_parameter(&"front_meters", cur_radius)
+	var harmful := cur_radius > harmless_radius
+	_ring_material.set_shader_parameter(&"fade", progress * progress if harmful else RIPPLE_FADE)
 	_check_ring_hit(cur_radius)
 	if progress >= 1.0:
 		cancel()
@@ -77,32 +77,20 @@ func cancel() -> void:
 
 
 func _build_ring_visual() -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i: int in range(RING_SEGMENTS):
-		var a0 := float(i) / float(RING_SEGMENTS) * TAU
-		var a1 := float(i + 1) / float(RING_SEGMENTS) * TAU
-		var in0 := Vector3(cos(a0) * RING_INNER_FRAC, 0.0, sin(a0) * RING_INNER_FRAC)
-		var out0 := Vector3(cos(a0), 0.0, sin(a0))
-		var out1 := Vector3(cos(a1), 0.0, sin(a1))
-		var in1 := Vector3(cos(a1) * RING_INNER_FRAC, 0.0, sin(a1) * RING_INNER_FRAC)
-		_add_quad(st, in0, out0, out1, in1)
-
-	_ring_material = StandardMaterial3D.new()
-	_ring_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_ring_material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	_ring_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_ring_material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_ring_material.albedo_color = _base_color
-
-	_ring_mesh = MeshInstance3D.new()
-	_ring_mesh.name = "ShockwaveRing"
-	_ring_mesh.mesh = st.commit()
-	_ring_mesh.material_override = _ring_material
-	_ring_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_ring_mesh.position = Vector3(0.0, RING_GROUND_Y, 0.0)
-	_ring_mesh.scale = Vector3(_start_radius, 1.0, _start_radius)
-	add_child(_ring_mesh)
+	_ring_material = ShaderMaterial.new()
+	_ring_material.shader = WAVE_SHADER
+	_ring_material.render_priority = RENDER_PRIORITY
+	_ring_material.set_shader_parameter(&"band_meters", BAND_METERS)
+	_ring_material.set_shader_parameter(&"front_meters", _start_radius)
+	var plane := PlaneMesh.new()
+	plane.size = Vector2.ONE * _end_radius * 2.0
+	var ring := MeshInstance3D.new()
+	ring.name = "ShockwaveRing"
+	ring.mesh = plane
+	ring.material_override = _ring_material
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring.position = Vector3(0.0, RING_GROUND_Y, 0.0)
+	add_child(ring)
 
 
 func _check_ring_hit(cur_radius: float) -> void:
@@ -121,7 +109,8 @@ func _check_ring_hit(cur_radius: float) -> void:
 			)
 			. length()
 		)
-		if absf(planar_dist - cur_radius) > RING_HALF_BAND_METERS:
+		if (planar_dist > cur_radius or planar_dist < cur_radius - BAND_METERS
+				or planar_dist < harmless_radius):
 			continue
 		_hit_done = true
 		var ctx := DamageContext.new()
@@ -138,9 +127,3 @@ func _check_ring_hit(cur_radius: float) -> void:
 		elif player.has_method("receive_damage"):
 			player.receive_damage(ctx)
 		break
-
-
-func _add_quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
-	for v: Vector3 in [a, b, c, a, c, d]:
-		st.set_normal(Vector3.UP)
-		st.add_vertex(v)

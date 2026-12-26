@@ -5,7 +5,7 @@ enum BossMusic { EXPLORATION, SILENCE, PHASE_ONE, PHASE_TWO, PHASE_THREE }
 
 const MENU_SCENE := "res://ui/main_menu/main_menu.tscn"
 const CORAL_DIRECTORY := "res://world/biomes/coral_valley/map/"
-const SWAMP_DIRECTORY := "res://world/biomes/swamp/map/"
+const SWAMP_DIRECTORY := "res://world/biomes/misty_swamp/map/"
 const LAVA_DIRECTORY := "res://world/biomes/lava/map/"
 const ICE_DIRECTORY := "res://world/biomes/ice/map/"
 const HUB_DIRECTORY := "res://world/biomes/hub/map/"
@@ -35,6 +35,17 @@ const CORAL_AMBIENCE: AudioStream = preload("res://assets/audio/ambience/coral_v
 const SWAMP_AMBIENCE: AudioStream = preload("res://assets/audio/ambience/misty_swamp.ogg")
 const HUB_AMBIENCE: AudioStream = preload("res://assets/audio/ambience/castaway_wind.ogg")
 const GULL_SOUND: AudioStream = preload("res://assets/audio/ambience/coastal_gulls.wav")
+const CORAL_BOSS_TRACKS: Dictionary[BossMusic, AudioStream] = {
+	BossMusic.PHASE_ONE: BOSS_MUSIC,
+	BossMusic.PHASE_TWO: BOSS_STORM,
+	BossMusic.PHASE_THREE: BOSS_TEMPEST,
+}
+## Seraphina borrows Blubberbeard's tracks until she has music of her own.
+const SWAMP_BOSS_TRACKS: Dictionary[BossMusic, AudioStream] = {
+	BossMusic.PHASE_ONE: BOSS_MUSIC,
+	BossMusic.PHASE_TWO: BOSS_STORM,
+	BossMusic.PHASE_THREE: BOSS_TEMPEST,
+}
 const FADE_SECONDS := 0.85
 const BOSS_SILENCE_FADE_SECONDS := 0.35
 const MUSIC_GAIN := 0.13
@@ -94,15 +105,18 @@ func _process(delta: float) -> void:
 
 
 func set_boss_music(room: Node, mode: BossMusic) -> void:
-	if room != get_tree().current_scene or not _is_coral or _boss_music == mode:
+	if room == null or room != get_tree().current_scene or _boss_music == mode:
+		return
+	if _boss_tracks(room.scene_file_path).is_empty():
 		return
 	_boss_music = mode
-	_coral_track = null
-	_coral_break_seconds = (
-		randf_range(CORAL_BREAK_MIN_SECONDS, CORAL_BREAK_MAX_SECONDS)
-		if mode == BossMusic.EXPLORATION
-		else 0.0
-	)
+	if _is_coral:
+		_coral_track = null
+		_coral_break_seconds = (
+			randf_range(CORAL_BREAK_MIN_SECONDS, CORAL_BREAK_MAX_SECONDS)
+			if mode == BossMusic.EXPLORATION
+			else 0.0
+		)
 	_sync_tracks(room.scene_file_path)
 
 
@@ -169,24 +183,11 @@ func _sync_tracks(path: String) -> void:
 		music = MENU_MUSIC
 	elif path.begins_with(CORAL_DIRECTORY):
 		ambience = CORAL_AMBIENCE
-		match _boss_music:
-			BossMusic.EXPLORATION:
-				if _active_raids.is_empty():
-					music = _coral_track
-				else:
-					music = RAID_MUSIC
-					music_gain = BOSS_GAIN
-			BossMusic.SILENCE:
-				music_fade_seconds = BOSS_SILENCE_FADE_SECONDS
-			BossMusic.PHASE_ONE:
-				music = BOSS_MUSIC
-				music_gain = BOSS_GAIN
-			BossMusic.PHASE_TWO:
-				music = BOSS_STORM
-				music_gain = BOSS_GAIN
-			BossMusic.PHASE_THREE:
-				music = BOSS_TEMPEST
-				music_gain = TEMPEST_GAIN
+		if _active_raids.is_empty():
+			music = _coral_track
+		else:
+			music = RAID_MUSIC
+			music_gain = BOSS_GAIN
 	elif path.begins_with(SWAMP_DIRECTORY):
 		music = SWAMP_MUSIC
 		ambience = SWAMP_AMBIENCE
@@ -199,6 +200,12 @@ func _sync_tracks(path: String) -> void:
 		ambience = HUB_AMBIENCE
 	elif path.begins_with(TUTORIAL_DIRECTORY):
 		music = TUTORIAL_MUSIC
+	if _boss_music != BossMusic.EXPLORATION:
+		# Silence has no track, so the region's music fades out.
+		music = _boss_tracks(path).get(_boss_music)
+		music_gain = TEMPEST_GAIN if _boss_music == BossMusic.PHASE_THREE else BOSS_GAIN
+		if _boss_music == BossMusic.SILENCE:
+			music_fade_seconds = BOSS_SILENCE_FADE_SECONDS
 	var exploring := _active_raids.is_empty() and _boss_music == BossMusic.EXPLORATION
 	var market_music := _is_silas_market and exploring
 	if market_music:
@@ -211,6 +218,15 @@ func _sync_tracks(path: String) -> void:
 	_gulls_enabled = gulls_enabled
 	_gull_player.stop()
 	_gull_seconds = randf_range(GULL_MIN_INTERVAL_SECONDS, GULL_MAX_INTERVAL_SECONDS)
+
+
+## Fight tracks of the region a room belongs to; empty where bosses have no music.
+func _boss_tracks(path: String) -> Dictionary[BossMusic, AudioStream]:
+	if path.begins_with(CORAL_DIRECTORY):
+		return CORAL_BOSS_TRACKS
+	if path.begins_with(SWAMP_DIRECTORY):
+		return SWAMP_BOSS_TRACKS
+	return {}
 
 
 func _start_coral_track() -> void:

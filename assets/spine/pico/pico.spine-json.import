@@ -1,0 +1,14 @@
+[remap]
+
+importer="spine.json"
+type="SpineSkeletonFileResource"
+uid="uid://cry7gynud6t2r"
+path="res://.godot/imported/pico.spine-json-05e040caa24b3db94ce3bde5915656d1.spjson"
+
+[deps]
+
+source_file="res://assets/spine/pico/pico.spine-json"
+dest_files=["res://.godot/imported/pico.spine-json-05e040caa24b3db94ce3bde5915656d1.spjson"]
+
+[params]
+

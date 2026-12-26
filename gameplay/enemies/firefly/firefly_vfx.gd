@@ -118,18 +118,6 @@ static func spawn_gale_pulse_vfx(parent: Node, center: Vector3, blast_radius: fl
 	spawn_blast_sparks(parent, center + Vector3.UP * 0.45, COUNTER_SPARK_COUNT)
 
 
-## One of each look of the blast, still and without a clock, so the loading screen can draw them
-## once and compile their shaders (`enemy_effect_warmup.gd`).
-static func build_warmup_visuals() -> Array[Node]:
-	var sparks := _create_blast_sparks(BLAST_SPARK_COUNT)
-	sparks.one_shot = false
-	return [
-		_create_vfx_burst(SPARK_MOTE_TEXTURE, Color.WHITE, true),
-		_create_vfx_burst(create_vfx_atlas(3), Color.WHITE, false),
-		sparks,
-	]
-
-
 ## Tạo một vòng chớp sáng additive ngắn rồi tự giải phóng.
 static func spawn_vfx_burst(
 	parent: Node,

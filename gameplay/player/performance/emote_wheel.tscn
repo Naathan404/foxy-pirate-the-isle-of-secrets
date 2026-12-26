@@ -1,0 +1,108 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/player/performance/emote_wheel.gd" id="script"]
+[ext_resource type="Script" path="res://gameplay/player/performance/foxy_emote.gd" id="emote"]
+[ext_resource type="Theme" path="res://gameplay/inventory/menu/inventory_menu_theme.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/emotes/ear_wiggle.png" id="icon_ear_wiggle"]
+[ext_resource type="Texture2D" path="res://assets/ui/emotes/pony_ride.png" id="icon_pony_ride"]
+[ext_resource type="Texture2D" path="res://assets/ui/emotes/beach_party.png" id="icon_beach_party"]
+[ext_resource type="Texture2D" path="res://assets/ui/emotes/guitar.png" id="icon_guitar"]
+[ext_resource type="Texture2D" path="res://assets/ui/emotes/butler.png" id="icon_butler"]
+[ext_resource type="Texture2D" path="res://assets/ui/emotes/cheer.png" id="icon_cheer"]
+
+[sub_resource type="Resource" id="ear_wiggle"]
+script = ExtResource("emote")
+name_key = "EMOTE_EAR_WIGGLE"
+icon = ExtResource("icon_ear_wiggle")
+clips = Array[StringName]([&"G1_Idle_Caramell"])
+loop_from = 0
+
+[sub_resource type="Resource" id="pony_ride"]
+script = ExtResource("emote")
+name_key = "EMOTE_PONY_RIDE"
+icon = ExtResource("icon_pony_ride")
+clips = Array[StringName]([&"G1_Idle_Gangnam"])
+loop_from = 0
+
+[sub_resource type="Resource" id="beach_party"]
+script = ExtResource("emote")
+name_key = "EMOTE_BEACH_PARTY"
+icon = ExtResource("icon_beach_party")
+clips = Array[StringName]([&"G1_Idle_Macarena"])
+loop_from = 0
+
+[sub_resource type="Resource" id="guitar"]
+script = ExtResource("emote")
+name_key = "EMOTE_GUITAR"
+icon = ExtResource("icon_guitar")
+clips = Array[StringName]([&"G1_Idle_Guitar"])
+loop_from = 0
+
+[sub_resource type="Resource" id="butler"]
+script = ExtResource("emote")
+name_key = "EMOTE_BUTLER"
+icon = ExtResource("icon_butler")
+clips = Array[StringName]([&"G1_Butler", &"G1_Butler_Loop", &"G1_Butler_Kick", &"G1_Butler_Kick"])
+loop_from = 1
+
+[sub_resource type="Resource" id="cheer"]
+script = ExtResource("emote")
+name_key = "EMOTE_CHEER"
+icon = ExtResource("icon_cheer")
+clips = Array[StringName]([&"G1_Victory", &"G1_Victory_Loop"])
+loop_from = 1
+
+[node name="EmoteWheel" type="CanvasLayer"]
+layer = 20
+
+[node name="Wheel" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("script")
+emotes = Array[ExtResource("emote")]([SubResource("ear_wiggle"), SubResource("pony_ride"), SubResource("beach_party"), SubResource("guitar"), SubResource("butler"), SubResource("cheer")])
+slot_half_size = Vector2(48, 46)
+
+[node name="CenterContent" type="VBoxContainer" parent="Wheel"]
+custom_minimum_size = Vector2(136, 0)
+layout_mode = 0
+offset_right = 136.0
+mouse_filter = 2
+
+[node name="CenterName" type="Label" parent="Wheel/CenterContent"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"NameLabel"
+theme_override_constants/line_spacing = -8
+theme_override_font_sizes/font_size = 24
+text = "EMOTE_CHOOSE"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+max_lines_visible = 3
+
+[node name="Title" type="Label" parent="Wheel"]
+layout_mode = 0
+offset_right = 360.0
+offset_bottom = 30.0
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 40
+text = "EMOTE_TITLE"
+horizontal_alignment = 1
+
+[node name="Hint" type="RichTextLabel" parent="Wheel"]
+layout_mode = 0
+offset_right = 520.0
+offset_bottom = 76.0
+mouse_filter = 2
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/normal_font_size = 22
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+horizontal_alignment = 1

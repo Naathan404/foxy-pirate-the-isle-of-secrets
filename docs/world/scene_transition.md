@@ -33,6 +33,12 @@ chờ chính lượt tải đó thay vì mở lượt mới. Với phòng `BaseR
 để không sinh lỗi parse. Tween chạy khi pause và
 không phụ thuộc `Engine.time_scale`. Overlay nằm trong autoload nên tồn tại qua scene.
 
+Ảnh của phòng kề được đọc trước scene vì đưa ảnh lên GPU chạy trên luồng chính: nhiều ảnh cùng
+lúc khi màn hình còn che (tối đa `neighbor_cover_seconds`, mặc định 1 giây), rồi từng ảnh một
+khi đang chơi. Ảnh, âm thanh và shader của phòng vừa rời được giữ tới lần chuyển sau, nên quay
+lại rất nhanh. Bản Web không có thread: `core/autoload/stepped_scene_reader.gd` đọc phòng đích
+từng file, khoảng 28 ms mỗi khung, để hải trình vẫn chuyển động.
+
 ## Loading Screen: hải trình trên bản đồ
 
 `ui/scene_transition.tscn` chứa `ui/loading/loading_screen.tscn`, dùng theme, nền,
@@ -69,20 +75,57 @@ process. Tên biome lấy từ `world_map.tres`, lều Silas và Main Menu có t
 Tham chiếu scene dạng `uid://` được đổi về đường dẫn trước khi tra tên; đích chưa
 có tên hoặc UID không tồn tại hiện `Uncharted Waters`, không hiện mã tài nguyên.
 
-## Chuẩn bị shader VFX
+## Vẽ trước trong lúc loading
 
-Lần chuyển đầu tiên vào biome gọi `gameplay/weapons/vfx_warmup.gd` khi màn chuyển
-phòng vẫn che gameplay. Shader VFX vũ khí và Charm được render lần lượt vào
-SubViewport riêng 64×64, không khởi tạo script đòn đánh, collision hoặc âm thanh.
-Material được giữ trong phiên chơi; các lần chuyển tiếp theo không chạy lại.
-Headless bỏ qua bước render này. Lần tải phòng đầu có thể lâu hơn, tùy GPU và
-shader cache; phần chuẩn bị được dời vào lúc tải thay vì lúc tung hiệu ứng.
+Lần đầu một vật hiện ra, renderer phải đưa ảnh lên GPU và biên dịch shader, đủ để rơi khung
+hình; trên Web từng đứng nhiều giây. Vì vậy những gì có thể xuất hiện trong phòng được vẽ một
+lần khi màn hình còn che:
 
-Đây là chuẩn bị các shader được liệt kê trong `SHADERS`, không bảo đảm bao phủ mọi
-biến thể pipeline, particle hoặc VFX mới thêm. Khi thêm shader VFX spatial, bổ sung
-vào danh sách nếu hiệu ứng bị giật ở lần xuất hiện đầu. Không giảm số hạt, chất lượng
-hay thay đổi thời gian hiệu ứng. Pellet shotgun dùng chung material bất biến;
-material hiệu ứng có màu/tiến trình riêng vẫn giữ riêng từng instance.
+1. [`room_render_sweep.gd`](../../world/biomes/base/room_render_sweep.gd) vẽ cả phòng từ một
+   camera lùi xa, khi có đèn và khi không có đèn.
+2. [`enemy_effect_warmup.gd`](../../gameplay/enemies/enemy_effect_warmup.gd) vẽ hiệu ứng của Foxy,
+   của quái mà scene phòng dẫn tới (kể cả các đợt Raid sau), của vật phá được và của các node
+   trong phòng. Mỗi hiệu ứng vẽ một lần cho mỗi kiểu nắng, sương và hậu kỳ
+   ([`warmup_lighting.gd`](../../core/utils/warmup_lighting.gd)), vì đổi kiểu là biên dịch lại.
+3. Trên Web, đợi các shader đang link ở nền. Đợi quá `chart_delay_seconds` thì hải trình hiện lên.
+
+Các lượt vẽ này không đưa ra màn hình ([`arrival_render.gd`](../../core/utils/arrival_render.gd))
+nên không phải chờ nhịp màn hình; hải trình vẫn được cập nhật đều. Headless bỏ qua cả ba bước.
+
+### Khi thêm hiệu ứng mới
+
+Hiệu ứng không được vẽ trước sẽ khựng ở lần dùng đầu. Đăng ký tùy theo nơi nó thuộc về:
+
+| Hiệu ứng của | Việc cần làm |
+| --- | --- |
+| Một loại quái | Thêm scene quái vào `ENEMY_EFFECTS`; scene hiệu ứng vào `EFFECT_SCENES`, hoặc dựng bằng code trong `enemy_effect_builders.gd` |
+| Một node trong phòng (boss, lửa trại, rương, bàn đá) | Viết `get_warmup_key()` và `get_warmup_visuals()` trong script của node; hiệu ứng chỉ thành hình khi đã ở trong cây thì viết thêm `spawn_warmup_effects(holder)` |
+| Vũ khí, lớp phủ màn hình, màn UI mở giữa trận | Thêm shader vào `SHADERS` hoặc `OVERLAY_SHADERS` của `gameplay/weapons/vfx_warmup.gd` |
+| Bùa | Thêm scene vào `gameplay/charms/charm_effect_warmup.gd` |
+| Vật phá được | Đặt `fragment_source` là Sprite3D; khói hoặc shader riêng thì thêm vào `Effect.DESTRUCTIBLES` |
+
+- Warmup gỡ script trước khi vẽ nên không gây sát thương, phát tiếng hay rung màn hình. Riêng
+  node trong `CanvasLayer` giữ script vì chúng tự vẽ bằng code.
+- Shader chỉ được coi là đã chuẩn bị khi vẽ đúng loại lưới của nó. Dùng chung một `Shader` từ
+  file; `Shader.new()` cho từng node bị xóa theo node cuối cùng và phải biên dịch lại.
+- Hạt có turbulence: gắn script [`TurbulentParticles`](../../world/effects/turbulent_particles.gd),
+  hoặc gọi `TurbulentParticles.make_motion()` khi tạo bằng code. Godot sinh một shader riêng cho mỗi
+  loại hạt có turbulence và mỗi shader mất 2–15 giây để biên dịch; script này cho mọi loại dùng
+  chung một shader nhanh với cùng chuyển động.
+- Đọc ngược ảnh từ GPU (`Texture2D.get_image()`) làm game đứng. Làm trong lúc loading:
+  `core/utils/sprite_alpha.gd` cho alpha của sprite, `ItemPickup.prepare_drop()` cho vật phẩm rơi.
+
+### Lần chạy đầu trên Windows và macOS
+
+Godot lưu shader đã biên dịch trong `user://shader_cache`, nên chỉ lần chạy đầu phải biên dịch
+hết. Với mỗi shader, renderer Compatibility còn biên dịch thêm bốn biến thể chung mà không phòng
+nào vẽ. [`shader_cache_seed.gd`](../../core/utils/shader_cache_seed.gd) ghi sẵn mục trống cho các
+shader của game để engine bỏ qua bước đó; hình ảnh không đổi.
+
+Danh sách nằm trong `shader_cache_seed.json`. Shader thiếu trong danh sách chỉ tốn thời gian như cũ.
+Sau khi thêm phòng, quái, vũ khí hoặc hiệu ứng, chạy lại
+[`list_game_shaders.gd`](../../tools/performance/list_game_shaders.gd) theo lệnh ở đầu file. Khi nâng
+Godot, so `FILE_VERSION` với `cache_file_version` trong `drivers/gles3/shader_gles3.cpp`.
 
 ## Trigger chuyển map
 

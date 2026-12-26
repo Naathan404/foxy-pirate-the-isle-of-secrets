@@ -1,13 +1,45 @@
 extends Node3D
 ## Spine visual overlay; PlayerVisual's AnimationPlayer keeps gameplay timing.
 
+## The last clip of a performance ended on its own; cancelling one stays silent.
+signal performance_finished
+
+const NO_LOOP := -1
 const ATTACK_PLAYBACK_WINDOWS := {
 	"Attack_1": 0.4,
 	"Attack_2": 0.5,
 	"Attack_3": 1.2,
 }
+## These clips flash red themselves; the shared hit tint on top would drown the drawing.
+const SELF_TINTED_CLIPS: Array[String] = ["G1_Hit", "S_Hit", "U_Hit"]
+const HARPOON_CLIP_PREFIX := "Harpoon_"
+## Spine units these clips reach below the feet line while Foxy sits or lies. They are drawn that
+## much nearer the camera, which looks the same on screen but keeps the ground from cutting them.
+const GROUND_LIFTS := {
+	"G1_Death": 130.0,
+	"G1_Intro_Loop": 80.0,
+	"G1_Intro_Up": 80.0,
+	"G1_Rest_Start": 65.0,
+	"G1_Rest_Loop": 65.0,
+	"G1_Rest_End": 65.0,
+	"G1_Fish_Start": 65.0,
+	"G1_Fish_Roast": 65.0,
+	"G1_Fish_Eat": 65.0,
+}
+## Bones of signs that read wrong back to front: "?", "Z" and music notes.
+const GLYPH_BONES: Array[String] = [
+	"fun_mark",
+	"fun_z1",
+	"fun_z2",
+	"fun_note1",
+	"fun_note2",
+	"fun_note3",
+	"win_note_1",
+	"win_note_2",
+]
 const DAGGER_COMBO_ANIMATIONS := ["Attack_1", "Attack_2", "Attack_1", "Attack_3"]
 const WEAPON_ANIMATOR := preload("res://gameplay/player/weapon_spine_animator.gd")
+const EFFECT_OVERLAYS := preload("res://gameplay/player/foxy_effect_overlays.gd")
 ## Feet stand this far below the lowest part a held weapon may show at its own depth.
 const HELD_WEAPON_CLEARANCE_METERS := 0.06
 const RUN_SIZE_MULTIPLIERS := {"D_Run": 1.1, "U_Run": 1.08}
@@ -42,6 +74,8 @@ const HIT_TINT_COLOR := Color(1.0, 0.25, 0.25)
 const SPINE_SLOT_NODE_CLASS := "SpineSlotNode3D"
 ## A clip that shows the slash slots from its first frame, drawn once by the loading screen.
 const WARMUP_SLASH_ANIMATION := "Attack_1"
+## Laid over it: shows a soft effect slot from its first frame.
+const WARMUP_EFFECT_ANIMATION := "G1_Hit"
 ## Skeleton.update_world_transform(physics): Foxy has no physics constraints.
 const SPINE_PHYSICS_NONE := 0
 ## Skeleton alpha cutoff. The atlas pages are premultiplied (`pma: true`), and the soft, partly
@@ -99,7 +133,7 @@ static var _run_bob_fits: Dictionary[String, Dictionary] = {}
 
 @export var enabled: bool = true
 @export_file("*.tres")
-var skeleton_data_path: String = "res://assets/spine/foxy_anim_spine/foxy_skeleton.tres"
+var skeleton_data_path: String = "res://assets/spine/foxy/foxy_skeleton.tres"
 @export var spine_animation: String = "G1_Idle"
 @export var spine_skin: String = "G1"
 @export var animation_mapping: Dictionary = {}
@@ -112,6 +146,25 @@ var skeleton_data_path: String = "res://assets/spine/foxy_anim_spine/foxy_skelet
 
 ## Supplies the Charm cast poses bent over the idle clip while `sync_cast` is shown.
 var cast_animator: CharmCastAnimator
+## Whether this build has a Spine Foxy ready to act.
+var playable: bool:
+	get:
+		return enabled and _fit_ready and _is_spine_loaded()
+## Whether a performance has the body.
+var performing: bool:
+	get:
+		return not _performance.is_empty()
+var dash_duration: float = 0.0:
+	set(value):
+		dash_duration = value
+		_apply_attack_speed()
+## A stun shorter than the hit clip plays it faster, so Foxy always recovers on screen.
+var hit_duration: float = 0.0:
+	set(value):
+		hit_duration = value
+		_apply_attack_speed()
+## The transform from the scene, before the camera and dash bend it.
+var authored_transform := Transform3D.IDENTITY
 var _spine: Node3D
 var _load_attempted: bool = false
 var _active: bool = false
@@ -125,17 +178,21 @@ var _dagger_combo_index: int = 0
 var _attack_spine_animation: String = ""
 var _attack_spine_skin: String = ""
 var _attack_duration: float = 0.0
-var _dash_duration: float = 0.0
 var _run_playback_speed: float = 1.0
 var _hit_tint_strength: float = 0.0
 var _run_bob_last_time: float = -1.0
-var _authored_transform := Transform3D.IDENTITY
 var _weapon_animator := WEAPON_ANIMATOR.new()
 var _casting: bool = false
+var _effects := EFFECT_OVERLAYS.new()
+## Clips Foxy acts out in turn while nothing else needs her body; empty while none play.
+var _performance: Array[StringName] = []
+var _performance_index: int = 0
+var _performance_loop_from: int = NO_LOOP
+var _performance_holds: bool = false
 
 
 func _ready() -> void:
-	_authored_transform = transform
+	authored_transform = transform
 	visible = false
 	# Run after the Spine node has advanced its clip this frame (its bounds are current).
 	process_priority = 100
@@ -151,6 +208,7 @@ func sync_cast(source: Sprite3D, active_sprite: Sprite3D, screen_direction: Vect
 	var target_skin := str(mapping[1])
 	if not enabled or not _fit_ready or not _is_spine_loaded():
 		return false
+	stop_performance()
 	_weapon_animator.drop()
 	var changed := (
 		not _casting
@@ -175,12 +233,69 @@ func sync_cast(source: Sprite3D, active_sprite: Sprite3D, screen_direction: Vect
 	return true
 
 
+## Acts out `clips` one after another. With `loop_from` the list starts over at that index;
+## `hold_last` freezes on the final frame. Returns false when this build has no Spine Foxy.
+func start_performance(
+	clips: Array[StringName], loop_from: int, hold_last: bool, source: Sprite3D, active: Sprite3D
+) -> bool:
+	if clips.is_empty() or not playable:
+		return false
+	_casting = false
+	_weapon_animator.drop()
+	_performance = clips.duplicate()
+	_performance_loop_from = loop_from
+	_performance_holds = hold_last
+	_active = true
+	visible = true
+	source.visible = false
+	active.visible = false
+	return _play_performance_clip(0)
+
+
+## Ends a performance at once. The next synced action always starts its own clip afresh.
+func stop_performance() -> void:
+	if _performance.is_empty():
+		return
+	_performance.clear()
+	_current_spine_animation = ""
+
+
+func _play_performance_clip(index: int) -> bool:
+	_performance_index = index
+	var clip := String(_performance[index])
+	_current_spine_animation = clip
+	_current_spine_skin = spine_skin
+	# Clips key different slots; the setup pose clears whatever the previous one left showing.
+	var started := _set_spine_skin(spine_skin) and _play_spine(clip, _is_endless_clip(index))
+	if not started:
+		push_error("Foxy's skeleton cannot play the clip %s." % clip)
+		stop_performance()
+		return false
+	_apply_attack_speed()
+	return true
+
+
+## A list looping on its last clip lets Spine loop it, which never drops a frame at the seam.
+func _is_endless_clip(index: int) -> bool:
+	return index == _performance.size() - 1 and _performance_loop_from == index
+
+
+func _advance_performance() -> void:
+	if _performance.is_empty() or _is_endless_clip(_performance_index):
+		return
+	var track = _spine.get_animation_state().get_track(0)
+	if track == null or not track.is_complete():
+		return
+	if _performance_index < _performance.size() - 1:
+		_play_performance_clip(_performance_index + 1)
+	elif _performance_loop_from != NO_LOOP:
+		_play_performance_clip(_performance_loop_from)
+	elif not _performance_holds:
+		stop_performance()
+		performance_finished.emit()
+
+
 ## Draws this Foxy as a see-through copy. The body cutoff would drop every faded pixel.
-## The transform from the scene, before the camera and dash bend it.
-func get_authored_transform() -> Transform3D:
-	return _authored_transform
-
-
 func set_ghost_tint(color: Color) -> void:
 	if not _is_spine_loaded():
 		return
@@ -196,7 +311,8 @@ func set_hit_tint(strength: float) -> void:
 func _update_hit_tint() -> void:
 	if not _is_spine_loaded():
 		return
-	_spine.get_skeleton().set_color(Color.WHITE.lerp(HIT_TINT_COLOR, _hit_tint_strength))
+	var strength := 0.0 if _current_spine_animation in SELF_TINTED_CLIPS else _hit_tint_strength
+	_spine.get_skeleton().set_color(Color.WHITE.lerp(HIT_TINT_COLOR, strength))
 
 
 ## Capture the authored idle pose before dash stretch, recoil and animation frames modify it.
@@ -255,6 +371,7 @@ func _process(delta: float) -> void:
 	_set_spine_paused(frozen)
 	if not frozen:
 		_weapon_animator.tick(delta)
+		_advance_performance()
 	if _hit_tint_strength > 0.0:
 		_update_hit_tint()
 	_stabilize_run_size()
@@ -303,8 +420,8 @@ func set_dagger_combo_index(index: int) -> void:
 	_dagger_combo_index = clampi(index, -1, DAGGER_COMBO_ANIMATIONS.size() - 1)
 
 
-func set_harpoon_finisher(value: bool) -> void:
-	_weapon_animator.set_finisher(value)
+func set_combo_step(step: MeleeComboStep, reach_scale: float) -> void:
+	_weapon_animator.set_combo_step(step, reach_scale)
 
 
 func set_attack_spine_override(animation_name: String, skin_name: String) -> void:
@@ -347,11 +464,6 @@ func reset_attack_speed() -> void:
 	_apply_attack_speed()
 
 
-func fit_dash_duration(duration: float) -> void:
-	_dash_duration = duration
-	_apply_attack_speed()
-
-
 func set_run_playback_speed(speed: float) -> void:
 	_run_playback_speed = maxf(0.01, speed)
 	_apply_attack_speed()
@@ -364,25 +476,30 @@ func _apply_attack_speed() -> void:
 	var playback_speed := 1.0
 	if window > 0.0 and _attack_duration > 0.0:
 		playback_speed = window / _attack_duration
-	elif _current_spine_animation.ends_with("_Dash") and _dash_duration > 0.0:
-		var skeleton_data = _spine.get("skeleton_data_res")
-		var animation = skeleton_data.find_animation(_current_spine_animation)
-		var clip_duration := (
-			float(animation.get_duration()) if animation != null else DASH_CLIP_DURATION
-		)
+	elif _current_spine_animation.ends_with("_Dash") and dash_duration > 0.0:
 		# Leave a small margin so the clip cannot end before movement.
-		playback_speed = clip_duration / (_dash_duration + 0.1)
+		playback_speed = _clip_seconds(_current_spine_animation) / (dash_duration + 0.1)
+	elif _current_spine_animation in SELF_TINTED_CLIPS and hit_duration > 0.0:
+		playback_speed = maxf(1.0, _clip_seconds(_current_spine_animation) / hit_duration)
 	elif _current_spine_animation.ends_with("_Run"):
 		playback_speed = _run_playback_speed
+	elif _current_spine_animation.begins_with(HARPOON_CLIP_PREFIX):
+		# The weapon animator sets the clip time from the attack's progress.
+		playback_speed = 0.0
 	_spine.set("time_scale", playback_speed)
+
+
+func _clip_seconds(clip: String) -> float:
+	var animation = _spine.get("skeleton_data_res").find_animation(clip)
+	return float(animation.get_duration()) if animation != null else DASH_CLIP_DURATION
 
 
 ## Stable idle dimensions in PlayerVisual space, shared by temporary cast artwork.
 func get_reference_body_metrics() -> Vector2:
 	var multiplier := size_multiplier if _active else 1.0
 	return Vector2(
-		absf(_authored_transform.basis.y.y) * _reference_height * multiplier,
-		(_authored_transform * _reference_bottom).y
+		absf(authored_transform.basis.y.y) * _reference_height * multiplier,
+		(authored_transform * _reference_bottom).y
 	)
 
 
@@ -413,6 +530,7 @@ func sync_animation(
 	# Leaving a cast reloads the clip, which drops the cast's bent bones at once.
 	restart = restart or _casting
 	_casting = false
+	stop_performance()
 	var target_animation := ""
 	var target_skin := spine_skin
 	var mapping_key := _mapping_key_for(animation_name, screen_facing)
@@ -430,11 +548,15 @@ func sync_animation(
 		target_animation = _attack_spine_animation
 		if not _attack_spine_skin.is_empty():
 			target_skin = _attack_spine_skin
+	var weapon_clip: String = _weapon_animator.get_spine_clip()
 	if _weapon_animator.attacking:
-		target_animation = spine_animation
+		target_animation = weapon_clip if not weapon_clip.is_empty() else spine_animation
 		target_skin = spine_skin
 		# The weapon pose covers the idle clip; restarting that clip would only make it jump.
 		restart = false
+	elif not weapon_clip.is_empty() and target_animation == spine_animation:
+		# The thrust finishes before the idle clip comes back.
+		target_animation = weapon_clip
 	elif target_animation != spine_animation or target_skin != spine_skin:
 		_weapon_animator.drop()
 	var show_preview := enabled and not target_animation.is_empty()
@@ -466,6 +588,7 @@ func sync_animation(
 			var loop := not (
 				String(animation_name).begins_with("attack_dagger_")
 				or String(animation_name).begins_with("dash_")
+				or target_animation in SELF_TINTED_CLIPS
 			)
 			_run_bob_last_time = -1.0
 			show_preview = _play_spine(target_animation, loop)
@@ -488,7 +611,7 @@ func sync_animation(
 	if not is_instance_valid(active_camera):
 		active_camera = get_viewport().get_camera_3d()
 	if is_instance_valid(active_camera):
-		face_camera_art(get_parent().get_camera_art_basis(active_camera))
+		face_camera_art(get_parent().get_camera_art_basis(active_camera), active_camera)
 
 
 ## Mirrors the artwork and its fitted offset together.
@@ -500,11 +623,37 @@ func _mirror(facing_left: bool) -> void:
 	_spine.transform = facing_transform
 
 
-func face_camera_art(art_basis: Basis) -> void:
-	var foot := _authored_transform * _reference_bottom
-	basis = art_basis * _authored_transform.basis
+func face_camera_art(art_basis: Basis, camera: Camera3D) -> void:
+	var foot := authored_transform * _reference_bottom
+	basis = art_basis * authored_transform.basis
 	# Rotate around the fitted foot, not the skeleton's origin or changing bounds.
 	position = foot - basis * _reference_bottom
+	_effects.set_ground_height(
+		get_parent().get_foot_world_position().y + HELD_WEAPON_CLEARANCE_METERS
+	)
+	_lift_above_ground(camera)
+
+
+## Shrinks Foxy toward the camera's eye: the picture stays identical while every part comes nearer.
+func _lift_above_ground(camera: Camera3D) -> void:
+	var units: float = GROUND_LIFTS.get(_current_spine_animation, 0.0)
+	if units <= 0.0 or not _is_spine_loaded():
+		return
+	var pixel_size: float = _spine.get("pixel_size")
+	var drop := absf((_spine.global_basis * Vector3(0.0, units * pixel_size, 0.0)).y)
+	if camera.projection == Camera3D.PROJECTION_ORTHOGONAL:
+		var toward := camera.global_basis.z
+		if toward.y > 0.0:
+			global_position += toward * (drop / toward.y)
+		return
+	var eye := camera.global_position
+	var height := eye.y - global_position.y
+	if height <= drop:
+		return
+	var share := 1.0 - drop / height
+	global_transform = Transform3D(
+		global_basis * share, eye + (global_position - eye) * share
+	)
 
 
 ## Runs after the clip is applied and before bone world transforms are built.
@@ -513,10 +662,21 @@ func _on_spine_pose_applied(_sprite: Node) -> void:
 		_apply_cast_pose()
 	elif _weapon_animator.active:
 		_weapon_animator.apply_pose()
+	elif performing:
+		_straighten_glyphs()
 	elif RUN_BOB_BONES.has(_current_spine_animation):
 		_even_out_run_bob(_current_spine_animation)
 	elif VERTICAL_DASH_ROOT_BONES.has(_current_spine_animation):
 		_soften_dash_squash(_current_spine_animation)
+
+
+## Turns the signs back while the artwork is mirrored. Clips key these scales as positive only.
+func _straighten_glyphs() -> void:
+	if _spine.transform.basis.x.x > 0.0:
+		return
+	for bone_name in GLYPH_BONES:
+		var pose = _spine.get_skeleton().find_bone(bone_name).get_pose()
+		pose.set_scale_x(-absf(pose.get_scale_x()))
 
 
 func _apply_cast_pose() -> void:
@@ -596,6 +756,7 @@ func _ensure_spine() -> bool:
 	_spine.world_transforms_changed.connect(_clear_stray_eye)
 	_spine.before_world_transforms_change.connect(_on_spine_pose_applied)
 	_add_slash_overlays(_spine)
+	_effects.attach(_spine)
 	return true
 
 
@@ -662,6 +823,8 @@ func _pose_spine_now() -> void:
 		_apply_cast_pose()
 	elif _weapon_animator.active:
 		_weapon_animator.apply_pose()
+	elif performing:
+		_straighten_glyphs()
 	_hide_stray_eye()
 	skeleton.update_world_transform(SPINE_PHYSICS_NONE)
 	_weapon_animator.update_art()
@@ -687,7 +850,9 @@ func draw_warmup_slash(holder: Node3D) -> void:
 		skeleton.set_skin(skin)
 		skeleton.set_slots_to_setup_pose()
 	_add_slash_overlays(copy)
+	EFFECT_OVERLAYS.new().attach(copy)
 	copy.get_animation_state().set_animation(WARMUP_SLASH_ANIMATION, true, 0)
+	copy.get_animation_state().set_animation(WARMUP_EFFECT_ANIMATION, true, 1)
 
 
 ## Draws the slash slots over the terrain, as the dagger trail did with SpineBridge: the trail

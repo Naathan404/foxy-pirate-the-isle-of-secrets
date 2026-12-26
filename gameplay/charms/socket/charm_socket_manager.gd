@@ -122,11 +122,7 @@ func _apply_loadout() -> void:
 		if not registry.is_owned(charm_id) or equipped_ids.has(charm_id):
 			loadout.set_equipped_charm(socket_id, &"")
 			continue
-		var equipped := registry.equip_charm(charm_id, socket_id, actor)
-		# Debug tools can equip prototype Charms; keep them equipped across scene changes too.
-		if not equipped and OS.is_debug_build():
-			equipped = registry._debug_equip_charm(charm_id, socket_id, actor)
-		if not equipped:
+		if not _restore_runtime(charm_id, socket_id):
 			loadout.set_equipped_charm(socket_id, &"")
 			continue
 		var socket := _sockets[socket_id] as CharmSocket
@@ -241,6 +237,46 @@ func equip_charm(charm_id: StringName, socket_id: int) -> bool:
 	loadout.set_equipped_charm(socket_id, charm_id)
 	loadout_changed.emit(socket_id, charm_id)
 	return true
+
+
+## Puts an owned Charm into a socket in one step. A Charm already there goes back to the
+## collection, or trades places when the new one comes from another socket. A refused change
+## leaves the loadout as it was.
+func assign_charm(charm_id: StringName, socket_id: int) -> bool:
+	if not can_change_loadout():
+		loadout_change_rejected.emit(&"unsafe_location")
+		return false
+	if not is_socket_unlocked(socket_id):
+		loadout_change_rejected.emit(&"socket_locked")
+		return false
+	if not is_instance_valid(registry) or not registry.is_owned(charm_id):
+		loadout_change_rejected.emit(&"charm_not_owned")
+		return false
+	var previous_id := get_equipped_charm(socket_id)
+	if previous_id == charm_id:
+		return true
+	var source_socket_id := find_socket_of(charm_id)
+	if not previous_id.is_empty() and not unequip_charm(socket_id):
+		return false
+	if source_socket_id != CharmConstants.SocketId.UNASSIGNED:
+		if not unequip_charm(source_socket_id):
+			_put_back(previous_id, socket_id)
+			return false
+	if not equip_charm(charm_id, socket_id):
+		_put_back(previous_id, socket_id)
+		_put_back(charm_id, source_socket_id)
+		return false
+	_put_back(previous_id, source_socket_id)
+	return true
+
+
+## The socket holding `charm_id`, or `SocketId.UNASSIGNED`.
+func find_socket_of(charm_id: StringName) -> int:
+	if not charm_id.is_empty():
+		for socket_id: int in _sockets:
+			if get_equipped_charm(socket_id) == charm_id:
+				return socket_id
+	return CharmConstants.SocketId.UNASSIGNED
 
 
 func unequip_charm(socket_id: int) -> bool:
@@ -575,6 +611,25 @@ func _is_equipped_elsewhere(charm_id: StringName, requested_socket_id: int) -> b
 		if socket_id != requested_socket_id and socket != null and socket.charm_id == charm_id:
 			return true
 	return false
+
+
+## Returns a Charm that was equipped a moment ago to a socket that is empty again.
+func _put_back(charm_id: StringName, socket_id: int) -> void:
+	if charm_id.is_empty() or socket_id == CharmConstants.SocketId.UNASSIGNED:
+		return
+	if not _restore_runtime(charm_id, socket_id):
+		push_error("Charm %s could not return to socket %d" % [charm_id, socket_id])
+		return
+	_sockets[socket_id].charm_id = charm_id
+	loadout.set_equipped_charm(socket_id, charm_id)
+	loadout_changed.emit(socket_id, charm_id)
+
+
+## Debug tools can equip prototype Charms; keep them equipped across scene changes and swaps too.
+func _restore_runtime(charm_id: StringName, socket_id: int) -> bool:
+	if registry.equip_charm(charm_id, socket_id, actor):
+		return true
+	return OS.is_debug_build() and registry._debug_equip_charm(charm_id, socket_id, actor)
 
 
 func _refresh_safe_location() -> void:

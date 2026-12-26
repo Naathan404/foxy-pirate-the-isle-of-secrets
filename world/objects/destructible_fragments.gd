@@ -9,9 +9,10 @@ const CENTER_ATTEMPTS: int = 48
 ## Opaque pixels remembered per sprite frame; each burst picks its pieces from them.
 const CENTER_SAMPLES: int = 192
 const FragmentSettings = preload("res://world/objects/destructible_fragment_settings.gd")
+const SPRITE_ALPHA := preload("res://core/utils/sprite_alpha.gd")
 
-## Reading a sprite's alpha means decompressing its whole texture, which costs about 10 ms
-## for a 1536x1024 image, so each frame's opaque pixels are sampled once and kept.
+## Reading a picture back from the graphics card costs milliseconds, so each frame's opaque
+## pixels are sampled once and kept.
 static var _centers_by_frame: Dictionary[String, PackedVector2Array] = {}
 
 var _pieces: Array[MeshInstance3D] = []
@@ -39,7 +40,7 @@ static func is_prepared(source: Sprite3D, alpha_threshold: float) -> bool:
 	)
 
 
-## Reads the sprite's alpha ahead of time, so the first break does not stall to decompress it.
+## Reads the sprite's alpha ahead of time, so the first break does not stall to fetch it.
 static func prepare_source(source: Sprite3D, alpha_threshold: float) -> void:
 	if source != null and source.texture != null:
 		_get_centers(source, alpha_threshold)
@@ -161,44 +162,29 @@ static func _get_image_size(source: Sprite3D) -> Vector2i:
 ## Pixel positions inside the sprite's frame that are opaque enough to start a piece.
 static func _sample_centers(source: Sprite3D, alpha_threshold: float) -> PackedVector2Array:
 	var centers := PackedVector2Array()
-	# AtlasTexture.get_image() crops before decompressing and fails on VRAM imports.
 	var atlas := source.texture as AtlasTexture
-	var image := atlas.atlas.get_image() if atlas != null else source.texture.get_image()
-	if image == null or image.is_empty():
+	var picture: Texture2D = atlas.atlas if atlas != null else source.texture
+	if not SPRITE_ALPHA.read(picture):
 		return centers
-	if image.is_compressed() and image.decompress() != OK:
-		push_warning("DestructibleFragments: cannot read the source texture's alpha")
-		return centers
-	if atlas != null:
-		var region := atlas.region
-		if region.size == Vector2.ZERO:
-			region.size = image.get_size()
-		image = image.get_region(Rect2i(region))
+	var region_origin := Vector2i(atlas.region.position) if atlas != null else Vector2i.ZERO
+	var image_size := _get_image_size(source)
 	var frame_size := Vector2i(
-		image.get_width() / maxi(1, source.hframes), image.get_height() / maxi(1, source.vframes)
+		image_size.x / maxi(1, source.hframes), image_size.y / maxi(1, source.vframes)
 	)
 	var frame_origin := Vector2i(
 		(source.frame % maxi(1, source.hframes)) * frame_size.x,
 		(source.frame / maxi(1, source.hframes)) * frame_size.y
 	)
 	for sample in CENTER_SAMPLES:
-		var center := _pick_opaque_center(image, frame_origin, frame_size, alpha_threshold)
-		if center.x >= 0.0:
-			centers.append(center)
+		for attempt in CENTER_ATTEMPTS:
+			var pixel := (
+				frame_origin
+				+ Vector2i(randi_range(0, frame_size.x - 1), randi_range(0, frame_size.y - 1))
+			)
+			if SPRITE_ALPHA.get_alpha(picture, region_origin + pixel) >= alpha_threshold:
+				centers.append(Vector2(pixel))
+				break
 	return centers
-
-
-static func _pick_opaque_center(
-	image: Image, frame_origin: Vector2i, frame_size: Vector2i, threshold: float
-) -> Vector2:
-	for attempt in CENTER_ATTEMPTS:
-		var pixel := (
-			frame_origin
-			+ Vector2i(randi_range(0, frame_size.x - 1), randi_range(0, frame_size.y - 1))
-		)
-		if image.get_pixelv(pixel).a >= threshold:
-			return Vector2(pixel)
-	return Vector2(-1.0, -1.0)
 
 
 func _make_piece_mesh(

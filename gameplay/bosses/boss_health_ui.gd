@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 const DEVELOPMENT_TOOLS = preload("res://core/debug/development_tools.gd")
+const SERAPHINA_SKILL_TOOLS := "res://tools/debug/seraphina_skill_debug.gd"
 
 const HUD_WIDTH := 720.0
 const SCREEN_MARGIN := 24.0
@@ -18,6 +19,7 @@ const LOW_HP_PULSE_STRENGTH := 0.2
 const STUN_PULSE_SPEED := 10.0
 const STUN_PULSE_STRENGTH := 0.45
 const FLASH_PARAM := &"flash"
+const WARMUP_KEY := "boss_health_bar"
 ## Joined only while the bar is on screen, so other top-of-screen HUD can step aside.
 const SHOWN_GROUP := &"boss_health_shown"
 
@@ -69,6 +71,8 @@ func _ready() -> void:
 	_setup_debug_stagger_button()
 	_setup_debug_defeat_button()
 	_setup_debug_label()
+	_setup_seraphina_tail_debug.call_deferred()
+	_setup_seraphina_skill_debug.call_deferred()
 	_set_color(normal_color)
 	# HealthComponent emits the scaled maximum when the parent boss initializes.
 	_update_phase(boss.phase_index)
@@ -82,6 +86,21 @@ func _ready() -> void:
 		DEVELOPMENT_TOOLS.mount(self, "Boss", control, func() -> bool: return visible)
 	get_viewport().size_changed.connect(_resize_hud)
 	_resize_hud()
+
+
+## Read by the loading screen's effect warmup, which draws the full bar once.
+func get_warmup_key() -> String:
+	return WARMUP_KEY
+
+
+func get_warmup_visuals() -> Array[Node]:
+	var layer := CanvasLayer.new()
+	# No flags: a copy without scripts, signals or groups.
+	var copy := _root.duplicate(0)
+	for full_bar: ProgressBar in copy.find_children("*", "ProgressBar", true, false):
+		full_bar.value = full_bar.max_value
+	layer.add_child(copy)
+	return [layer]
 
 
 func _on_visibility_changed() -> void:
@@ -270,6 +289,40 @@ func _on_debug_defeat_pressed() -> void:
 func _setup_debug_label() -> void:
 	if is_instance_valid(debug_stagger_label):
 		debug_stagger_label.visible = DEVELOPMENT_TOOLS.available() and show_debug_controls
+
+
+func _setup_seraphina_tail_debug() -> void:
+	if not DEVELOPMENT_TOOLS.available() or not show_debug_controls or not boss is SeraphinaBoss:
+		return
+	var bridge := (boss as SeraphinaBoss).get_visual_bridge()
+	if not is_instance_valid(bridge):
+		return
+	var tail_debug := bridge.get_tail_debug_view()
+	if not is_instance_valid(tail_debug):
+		return
+	var button := Button.new()
+	button.name = "DebugTailBonesButton"
+	button.text = "DEBUG_SERAPHINA_BONES"
+	button.toggle_mode = true
+	button.button_pressed = tail_debug.visible
+	button.toggled.connect(func(enabled: bool) -> void: tail_debug.visible = enabled)
+	tail_debug.visibility_changed.connect(
+		func() -> void: button.set_pressed_no_signal(tail_debug.visible)
+	)
+	_debug.add_child(button)
+	DEVELOPMENT_TOOLS.mount(self, "Boss", button, func() -> bool: return visible)
+
+
+func _setup_seraphina_skill_debug() -> void:
+	if not DEVELOPMENT_TOOLS.available() or not show_debug_controls or not boss is SeraphinaBoss:
+		return
+	var script := load(SERAPHINA_SKILL_TOOLS) as Script
+	if script == null:
+		return
+	var controls := script.new() as Control
+	_debug.add_child(controls)
+	controls.call(&"setup", boss)
+	DEVELOPMENT_TOOLS.mount(self, "Boss", controls, func() -> bool: return visible)
 
 
 func _refresh_debug_button() -> void:

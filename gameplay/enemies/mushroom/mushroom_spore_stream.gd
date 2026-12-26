@@ -10,6 +10,11 @@ const STREAM_MIST_COUNT := 220
 const STREAM_SPORE_COUNT := 680
 const NEAR_MIST_COUNT := 64
 const NEAR_SPORE_COUNT := 180
+const STREAM_SPORE_QUAD_SIZE_METERS := 0.36
+## Sideways push that keeps landed dust curling. Turbulence only redirects the speed a
+## particle still has, so without this the dust hangs still once drag has stopped the jet.
+const SPORE_SWIRL_METERS_PER_SECOND_SQUARED := 7.0
+const MIST_SWIRL_METERS_PER_SECOND_SQUARED := 2.4
 const PUFF_EMIT_INTERVAL := 0.07
 const PUFF_SPEED_MIN_FACTOR := 0.84
 const PUFF_SPEED_MAX_FACTOR := 0.92
@@ -24,6 +29,8 @@ const PUFF_DAMAGE_LIFE_RATIO := 0.6
 const PUFF_TAPER_START_RATIO := 0.48
 const PUFF_GROW_SECONDS := 1.4
 const SETTLE_SPEED_THRESHOLD := 4.2
+## How often the stream looks for players; each is still hit once per tick interval.
+const POISON_CHECK_INTERVAL_SECONDS := 0.1
 const MAX_MIST_PATCHES := 5
 const MIST_MAX_OPACITY := 0.25
 
@@ -40,8 +47,8 @@ var _start_radius: float = 0.2
 var _end_radius: float = 0.55
 var _fan_degrees: float = 52.0
 var _damage_core_fan_ratio: float = 0.32
-var _tick_interval: float = 0.75
-var _tick_damage: float = 0.5
+var _tick_interval: float = 2.35
+var _tick_damage: float = 1.0
 var _near_cloud_radius: float = 0.45
 var _ground_y: float = 0.0
 
@@ -49,7 +56,8 @@ var _elapsed: float = 0.0
 var _post_stop_elapsed: float = 0.0
 var _emit_accum: float = 0.0
 var _emit_index: int = 0
-var _tick_remaining: float = 0.0
+var _check_remaining: float = 0.0
+var _next_hit_time_by_actor: Dictionary[int, float] = {}
 var _streaming: bool = true
 var _sway_phase: float = 0.0
 var _wind_cross_world: Vector3 = Vector3.ZERO
@@ -83,8 +91,8 @@ func setup(config: Dictionary) -> void:
 	_end_radius = maxf(_start_radius, float(config.get("end_radius", 0.55)))
 	_fan_degrees = clampf(float(config.get("fan_degrees", 52.0)), 18.0, 100.0)
 	_damage_core_fan_ratio = clampf(float(config.get("damage_core_fan_ratio", 0.32)), 0.1, 1.0)
-	_tick_interval = maxf(0.1, float(config.get("tick_interval", 0.75)))
-	_tick_damage = maxf(0.0, float(config.get("tick_damage", 0.5)))
+	_tick_interval = maxf(0.1, float(config.get("tick_interval", 2.35)))
+	_tick_damage = maxf(0.0, float(config.get("tick_damage", 1.0)))
 	_near_cloud_radius = maxf(0.0, float(config.get("near_cloud_radius", 0.45)))
 	_ground_y = float(config.get("ground_y", 0.0))
 	_sway_phase = _rng.randf_range(0.0, TAU)
@@ -121,9 +129,9 @@ func _physics_process(delta: float) -> void:
 	_step_puffs(step)
 	_update_mist_patches(step)
 
-	_tick_remaining -= step
-	if _tick_remaining <= 0.0:
-		_tick_remaining = _tick_interval
+	_check_remaining -= step
+	if _check_remaining <= 0.0:
+		_check_remaining = POISON_CHECK_INTERVAL_SECONDS
 		_apply_poison_tick()
 
 	if (
@@ -435,7 +443,8 @@ func _update_mist_patches(step: float) -> void:
 
 func _build_emitters() -> void:
 	var mist_tex := SPORE_CLOUD_SCRIPT._create_soft_mist_texture()
-	var spore_tex := SPORE_CLOUD_SCRIPT._create_purple_spore_texture()
+	var mist_quad := _mist_quad(mist_tex, 1.5)
+	var spore_quad := SPORE_CLOUD_SCRIPT.create_spore_quad(STREAM_SPORE_QUAD_SIZE_METERS)
 	var half_fan := _fan_degrees * 0.5
 	var mist_peak := SPORE_CLOUD_SCRIPT.MIST_GLOW_START_COLOR
 	mist_peak.a = minf(0.62, mist_peak.a * 1.18)
@@ -443,17 +452,16 @@ func _build_emitters() -> void:
 	var spore_scale := _stream_scale_curve(0.85, 1.15, 0.56)
 	var jet_damping_curve := _stream_damping_curve(0.28, 0.42, 0.52)
 	var near_damping_curve := _stream_damping_curve(0.24, 0.38, 0.48)
-	var jet_vel_limit := _stream_velocity_limit_curve(20.0, 13.2, 1.95, 1.55)
-	var near_vel_limit := _stream_velocity_limit_curve(8.0, 4.8, 1.5, 1.2)
+	var jet_vel_limit := _stream_velocity_limit_curve(20.0, 13.2, 2.8, 2.2)
+	var near_vel_limit := _stream_velocity_limit_curve(8.0, 4.8, 2.2, 1.7)
 
 	var stream_mist := _create_emitter(
 		{
 			"name": "StreamMist",
-			"texture": mist_tex,
+			"swirl": MIST_SWIRL_METERS_PER_SECOND_SQUARED,
+			"mesh": mist_quad,
 			"count": STREAM_MIST_COUNT,
 			"lifetime": _particle_lifetime * 0.95,
-			"quad_size": Vector2(1.5, 1.5),
-			"additive": false,
 			"box_extents": Vector3(0.72, 0.24, 0.36),
 			"spread_deg": half_fan * 0.88,
 			"speed_range": Vector2(_jet_speed_min * 0.98, _jet_speed_max * 1.02),
@@ -476,11 +484,10 @@ func _build_emitters() -> void:
 	var stream_spores := _create_emitter(
 		{
 			"name": "StreamSpores",
-			"texture": spore_tex,
+			"swirl": SPORE_SWIRL_METERS_PER_SECOND_SQUARED,
+			"mesh": spore_quad,
 			"count": STREAM_SPORE_COUNT,
 			"lifetime": _particle_lifetime,
-			"quad_size": Vector2(0.7, 0.7),
-			"additive": true,
 			"box_extents": Vector3(0.68, 0.24, 0.34),
 			"spread_deg": half_fan,
 			"speed_range": Vector2(_jet_speed_min * 1.02, _jet_speed_max * 1.08),
@@ -508,11 +515,10 @@ func _build_emitters() -> void:
 		var near_mist := _create_emitter(
 			{
 				"name": "NearSpillMist",
-				"texture": mist_tex,
+				"swirl": MIST_SWIRL_METERS_PER_SECOND_SQUARED,
+				"mesh": mist_quad,
 				"count": NEAR_MIST_COUNT,
 				"lifetime": maxf(2.2, _particle_lifetime * 0.68),
-				"quad_size": Vector2(1.45, 1.45),
-				"additive": false,
 				"box_extents": Vector3(0.75, 0.24, 0.4),
 				"spread_deg": 56.0,
 				"speed_range": Vector2(NEAR_SPILL_SPEED_MIN, NEAR_SPILL_SPEED_MAX),
@@ -535,11 +541,10 @@ func _build_emitters() -> void:
 		var near_spores := _create_emitter(
 			{
 				"name": "NearSpillSpores",
-				"texture": spore_tex,
+				"swirl": SPORE_SWIRL_METERS_PER_SECOND_SQUARED,
+				"mesh": spore_quad,
 				"count": NEAR_SPORE_COUNT,
 				"lifetime": maxf(2.2, _particle_lifetime * 0.72),
-				"quad_size": Vector2(0.68, 0.68),
-				"additive": true,
 				"box_extents": Vector3(0.72, 0.24, 0.4),
 				"spread_deg": 62.0,
 				"speed_range": Vector2(NEAR_SPILL_SPEED_MIN, NEAR_SPILL_SPEED_MAX * 1.1),
@@ -585,6 +590,10 @@ func _create_emitter(cfg: Dictionary) -> GPUParticles3D:
 	process.damping_curve = cfg["damping_curve"] as CurveTexture
 	process.velocity_limit_curve = cfg["vel_limit_curve"] as CurveTexture
 	process.gravity = cfg["gravity"] as Vector3
+	var swirl := float(cfg["swirl"])
+	process.tangential_accel_min = -swirl
+	process.tangential_accel_max = swirl
+	process.tangential_accel_curve = _swirl_life_curve()
 	process.turbulence_enabled = true
 	process.turbulence_noise_strength = float(cfg["turb_strength"])
 	process.turbulence_noise_scale = 1.45
@@ -599,13 +608,11 @@ func _create_emitter(cfg: Dictionary) -> GPUParticles3D:
 	process.scale_curve = cfg["scale_curve"] as CurveTexture
 	process.color_ramp = _stream_color_ramp(cfg["peak_color"] as Color, cfg["end_color"] as Color)
 	particles.process_material = process
-	particles.draw_pass_1 = _particle_quad(
-		cfg["texture"] as Texture2D, cfg["quad_size"] as Vector2, bool(cfg["additive"])
-	)
+	particles.draw_pass_1 = cfg["mesh"] as QuadMesh
 	return particles
 
 
-func _particle_quad(texture: Texture2D, quad_size: Vector2, additive: bool) -> QuadMesh:
+func _mist_quad(texture: Texture2D, size_meters: float) -> QuadMesh:
 	var mat := StandardMaterial3D.new()
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -613,10 +620,8 @@ func _particle_quad(texture: Texture2D, quad_size: Vector2, additive: bool) -> Q
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	mat.albedo_texture = texture
-	if additive:
-		mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	var mesh := QuadMesh.new()
-	mesh.size = quad_size
+	mesh.size = Vector2.ONE * size_meters
 	mesh.material = mat
 	return mesh
 
@@ -678,6 +683,9 @@ func _try_apply_poison_to_hit(hurtbox: HurtBox, hit_actors: Dictionary) -> void:
 	if hit_actors.has(actor_id):
 		return
 	hit_actors[actor_id] = true
+	if _elapsed < float(_next_hit_time_by_actor.get(actor_id, 0.0)):
+		return
+	_next_hit_time_by_actor[actor_id] = _elapsed + _tick_interval
 	var damage := DamageContext.new()
 	damage.source = live_owner if live_owner != null else self
 	damage.source_team = CombatTeams.ENEMY
@@ -752,6 +760,18 @@ func _stream_velocity_limit_curve(
 	curve.add_point(Vector2(0.3, mid_lim))
 	curve.add_point(Vector2(0.48, float_lim))
 	curve.add_point(Vector2(1.0, end_lim))
+	var tex := CurveTexture.new()
+	tex.curve = curve
+	return tex
+
+
+func _swirl_life_curve() -> CurveTexture:
+	# Starts only as the jet slows, so the blast keeps its fan shape over the poison core.
+	var curve := Curve.new()
+	curve.add_point(Vector2(0.0, 0.0))
+	curve.add_point(Vector2(0.25, 0.05))
+	curve.add_point(Vector2(0.42, 1.0))
+	curve.add_point(Vector2(1.0, 0.8))
 	var tex := CurveTexture.new()
 	tex.curve = curve
 	return tex

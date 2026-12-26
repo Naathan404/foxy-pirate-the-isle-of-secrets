@@ -50,7 +50,6 @@ var _toast_tween: Tween
 @onready var _quit_title: Label = %QuitTitle
 @onready var _fade: ColorRect = %Fade
 @onready var _caption: Label = %Caption
-@onready var _dim: ColorRect = $Root/Dim
 @onready var _glow: ColorRect = %RestGlow
 @onready var _toast: Control = %Toast
 @onready var _toast_label: Label = %ToastLabel
@@ -94,6 +93,12 @@ func is_fading() -> bool:
 	return _fade_tween != null and _fade_tween.is_valid()
 
 
+## Middle of the screen area left of the sheet, as a 0..1 share of the screen.
+func get_stage_anchor() -> Vector2:
+	var screen_width := get_viewport().get_visible_rect().size.x
+	return Vector2((screen_width + _sheet.offset_left) * 0.5 / screen_width, 0.5)
+
+
 ## Fills the header and vitals; the pale part of each bar is what resting gives back.
 func present_traveller(place: String, slot_number: int, player: Player) -> void:
 	_place.text = place
@@ -110,7 +115,6 @@ func play_rest_fade(on_dark: Callable, on_finished: Callable, caption: String = 
 	if is_fading():
 		_fade_tween.kill()
 	_sheet.hide()
-	_dim.hide()
 	_caption.text = caption
 	_glow.modulate.a = 0.0
 	_glow.show()
@@ -186,6 +190,9 @@ func close() -> void:
 		return
 	_open = false
 	Input.mouse_mode = _previous_mouse_mode
+	# A campfire removed with its menu open closes it from outside the tree.
+	if not is_inside_tree():
+		return
 	var focused := get_viewport().gui_get_focus_owner()
 	if focused != null and _root.is_ancestor_of(focused):
 		focused.release_focus()
@@ -218,7 +225,6 @@ func _show(message: String, quit_title: String) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_message.text = message
 	_quit_title.text = quit_title
-	_dim.show()
 	_sheet.show()
 	_root.show()
 	if not arriving:

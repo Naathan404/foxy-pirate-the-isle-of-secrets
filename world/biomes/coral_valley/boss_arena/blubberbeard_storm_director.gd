@@ -96,12 +96,10 @@ func _ready() -> void:
 	_prewarm_effects()
 
 
-## Builds the later phases' effects while the arena is still loading.
+## Hands the later phases' effects to the loading screen.
 func _prewarm_effects() -> void:
-	if DisplayServer.get_name() == "headless":
-		return
 	var prewarm := BlubberbeardEffectPrewarm.new()
-	prewarm.setup(boss, WEATHER_SCENE, final_subtitle)
+	prewarm.setup(boss, WEATHER_SCENE, [shift_subtitle, final_subtitle])
 	add_child(prewarm)
 
 

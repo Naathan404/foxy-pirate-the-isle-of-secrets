@@ -14,6 +14,7 @@ const COMPLETION_TITLE := "RESTORATION COMPLETE"
 const COMPLETION_COLOR := Color(1.0, 0.78, 0.32)
 const GLOW_PROGRESS_PARAMETER := &"progress"
 const GLOW_FADED_PROGRESS := 1.0
+const WARMUP_KEY := "repair_effect"
 
 @export_group("Camera")
 @export_range(0.1, 2.0, 0.05, "suffix:s") var focus_seconds := 0.7
@@ -107,6 +108,20 @@ func play(
 	# The banner keeps playing on its own: control returns as soon as the card appears.
 	_release_actor()
 	_playing = false
+
+
+func get_warmup_key() -> String:
+	return WARMUP_KEY
+
+
+## Every look of a repair first shows in the middle of play, so the loading screen draws one of
+## each ahead of time, together with the lettering of the closing card.
+func get_warmup_visuals() -> Array[Node]:
+	var visuals: Array[Node] = [_fragments.build_warmup_visual()]
+	for source: Node3D in [_ring, _pillar, _chips, _dust, _sparks, _motes]:
+		visuals.append(source.duplicate(0))
+	visuals.append(ROOM_BANNER.build_warmup_label(COMPLETION_TITLE))
+	return visuals
 
 
 ## The game is paused while the menu owns the tree, which would freeze Foxy mid-pose. Her

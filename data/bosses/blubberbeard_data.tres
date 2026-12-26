@@ -9,8 +9,8 @@
 script = ExtResource("4")
 radius = 2.2
 barrel_throw_duration = 0.56
-barrel_throw_gap_min = 0.32
-barrel_throw_gap_max = 0.48
+barrel_throw_gap_min = 0.4
+barrel_throw_gap_max = 0.4
 barrel_min_boss_distance = 4.2
 damage = 1.5
 windup = 1.1
@@ -30,7 +30,7 @@ recovery = 0.5
 script = ExtResource("4")
 kind = 2
 radius = 3.0
-spiky_hold_duration = 1.2
+spiky_hold_duration = 0.65
 damage = 1.5
 windup = 0.85
 recovery = 0.45
@@ -47,18 +47,20 @@ recovery = 0.45
 
 [sub_resource type="Resource" id="phase1"]
 script = ExtResource("2")
-skill_interval = 1.05
+skill_interval = 0.65
 skills = Array[ExtResource("3")]([SubResource("barrel1"), SubResource("skydive1"), SubResource("spikes1"), SubResource("quake1")])
 
 [sub_resource type="Resource" id="barrel2"]
 script = ExtResource("4")
 radius = 2.6
-barrel_final_burst_max = 5
+barrel_final_burst_min = 4
+barrel_final_burst_max = 4
 barrel_throw_count = 5
 barrel_throw_min = 3
 barrel_throw_max = 5
 barrel_throw_duration = 0.52
-barrel_throw_gap_max = 0.38
+barrel_throw_gap_min = 0.35
+barrel_throw_gap_max = 0.35
 barrel_min_boss_distance = 4.6
 damage = 2.0
 recovery = 0.45
@@ -66,7 +68,9 @@ recovery = 0.45
 [sub_resource type="Resource" id="skydive2"]
 script = ExtResource("4")
 kind = 1
-radius = 2.9
+radius = 2.7
+skydive_jump_count = 2
+skydive_exhaustion_seconds = 0.85
 skydive_peak_height = 4.6
 skydive_leap_duration = 0.78
 skydive_max_range = 15.0
@@ -78,8 +82,9 @@ recovery = 0.4
 script = ExtResource("4")
 kind = 2
 radius = 3.4
-spiky_hold_duration = 1.35
+spiky_hold_duration = 0.7
 damage = 2.0
+windup = 0.85
 recovery = 0.4
 
 [sub_resource type="Resource" id="whirlwind2"]
@@ -89,7 +94,6 @@ radius = 5.8
 speed = 1.5
 duration = 2.0
 whirlwind_reach_radius = 5.8
-whirlwind_angular_speed = 4.4
 damage = 2.5
 recovery = 0.9
 
@@ -109,25 +113,25 @@ kind = 8
 radius = 2.3
 damage = 2.5
 windup = 0.55
-recovery = 0.35
+recovery = 0.75
 
 [sub_resource type="Resource" id="phase2"]
 script = ExtResource("2")
 hp_threshold = 0.65
-skill_interval = 0.65
+skill_interval = 0.45
 skills = Array[ExtResource("3")]([SubResource("barrel2"), SubResource("skydive2"), SubResource("spikes2"), SubResource("whirlwind2"), SubResource("quake2"), SubResource("show2")])
 
 [sub_resource type="Resource" id="barrel3"]
 script = ExtResource("4")
 radius = 3.0
-barrel_final_burst_min = 4
-barrel_final_burst_max = 6
+barrel_final_burst_min = 5
+barrel_final_burst_max = 5
 barrel_throw_count = 6
 barrel_throw_min = 4
 barrel_throw_max = 6
 barrel_throw_duration = 0.5
-barrel_throw_gap_max = 0.38
-barrel_spread_max_radius = 5.2
+barrel_throw_gap_min = 0.35
+barrel_throw_gap_max = 0.35
 barrel_min_boss_distance = 4.6
 damage = 2.0
 recovery = 0.35
@@ -135,7 +139,9 @@ recovery = 0.35
 [sub_resource type="Resource" id="skydive3"]
 script = ExtResource("4")
 kind = 1
-radius = 3.35
+radius = 2.9
+skydive_jump_count = 3
+skydive_exhaustion_seconds = 1.05
 skydive_peak_height = 5.0
 skydive_leap_duration = 0.76
 skydive_max_range = 16.5
@@ -147,8 +153,9 @@ recovery = 0.35
 script = ExtResource("4")
 kind = 2
 radius = 3.9
-spiky_hold_duration = 1.65
+spiky_hold_duration = 0.75
 damage = 2.5
+windup = 0.85
 recovery = 0.35
 
 [sub_resource type="Resource" id="whirlwind3"]
@@ -158,7 +165,7 @@ radius = 6.2
 speed = 1.5
 duration = 2.3
 whirlwind_reach_radius = 6.2
-whirlwind_angular_speed = 5.0
+whirlwind_angular_speed = 8.4
 damage = 3.0
 windup = 0.9
 recovery = 0.75
@@ -179,19 +186,19 @@ kind = 8
 radius = 2.4
 damage = 3.0
 windup = 0.5
-recovery = 0.3
+recovery = 0.65
 
 [sub_resource type="Resource" id="spiral3"]
 script = ExtResource("4")
 kind = 9
 damage = 2.0
 windup = 0.8
-recovery = 0.35
+recovery = 0.65
 
 [sub_resource type="Resource" id="phase3"]
 script = ExtResource("2")
 hp_threshold = 0.33
-skill_interval = 0.45
+skill_interval = 0.3
 skills = Array[ExtResource("3")]([SubResource("barrel3"), SubResource("skydive3"), SubResource("spikes3"), SubResource("whirlwind3"), SubResource("thunder3"), SubResource("show3"), SubResource("spiral3")])
 
 [resource]

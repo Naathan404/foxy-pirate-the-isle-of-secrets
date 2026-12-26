@@ -18,6 +18,7 @@ const RING_GROW_SECONDS := 0.36
 const RING_SETTLE_SECONDS := 0.5
 const SURFACE_START_TRANSPARENCY := 0.4
 const SURFACE_REVEAL_SECONDS := 0.7
+const WARMUP_KEY := "stone_table"
 const KEY_ITEMS := {
 	&"key_ember": preload("res://data/items/quest/key_ember.tres"),
 	&"key_tide": preload("res://data/items/quest/key_tide.tres"),
@@ -92,6 +93,21 @@ func _process(delta: float) -> void:
 			_ring_rest_heights[index]
 			+ sin(_elapsed_seconds * TAU * bob_frequency_hz + phase) * bob_amplitude_meters
 		)
+
+
+func get_warmup_key() -> String:
+	return WARMUP_KEY
+
+
+## The rings and glows of a placed key, hidden until then, so the loading screen draws them first.
+func get_warmup_visuals() -> Array[Node]:
+	var visuals: Array[Node] = []
+	for index: int in KEY_IDS.size():
+		for source: Node3D in [_rings[index], _veins[index], _surface_glows[index]]:
+			var copy := source.duplicate(0) as Node3D
+			copy.position = Vector3.ZERO
+			visuals.append(copy)
+	return visuals
 
 
 func _refresh_state() -> void:

@@ -55,6 +55,7 @@ const ACTIONS := {
 	&"charm_slot_space": "Charm slot 3",
 	&"potion": "Drink potion",
 	&"swap_potion": "Quick potions",
+	&"emote": "Emotes",
 	&"inventory": "Inventory",
 	&"open_world_map": "World map",
 }

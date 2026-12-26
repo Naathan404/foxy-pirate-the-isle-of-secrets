@@ -165,6 +165,7 @@ const MESSAGES := {
 	"SETTINGS_ACTION_CHARM_SLOT_SPACE": ["Charm slot 3", "Ô bùa 3"],
 	"SETTINGS_ACTION_POTION": ["Drink potion", "Uống thuốc"],
 	"SETTINGS_ACTION_SWAP_POTION": ["Quick potions", "Chọn nhanh thuốc"],
+	"SETTINGS_ACTION_EMOTE": ["Emotes", "Biểu cảm"],
 	"SETTINGS_ACTION_INVENTORY": ["Inventory", "Túi đồ"],
 	"SETTINGS_ACTION_OPEN_WORLD_MAP": ["The Isle of Secret Map", "Bản đồ Đảo Bí Mật"],
 }

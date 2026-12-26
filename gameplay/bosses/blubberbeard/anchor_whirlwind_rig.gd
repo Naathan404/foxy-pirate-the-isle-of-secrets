@@ -4,38 +4,18 @@ extends Node3D
 
 signal whirlwind_hit(target: Node)
 
-const PROPS_SHEET := preload("res://assets/sprites/bosses/blubberbeard/blubberbeard_props.png")
-const ANCHOR_TEXTURE := preload("res://assets/sprites/bosses/blubberbeard/whirlwind_anchor.png")
-const CHAIN_TEXTURE := preload("res://assets/sprites/bosses/blubberbeard/whirlwind_chain.png")
-const SEAL_FRAME := 0
-const CLEAVE_FRAME := 1
-const SEAL_PIXELS := 380.0
-const SEAL_LIFT_METERS := 0.07
-const SEAL_COLOR := Color(1.0, 0.72, 0.55, 0.45)
-const SEAL_FULL_ALPHA := 0.95
-const SEAL_TURN_RADIANS := 1.6
+const VISUAL := preload("res://gameplay/bosses/blubberbeard/blubberbeard_whirlwind_visual.gd")
 const WARNING_LIFT_METERS := 0.04
-const ANCHOR_LENGTH_METERS := 2.95
-## The chain meets the ring, this far inside the middle of the anchor.
-const ANCHOR_RING_METERS := 1.1
-## Radius of the crescent in the sheet; it is drawn along the anchor's own path.
-const CLEAVE_RADIUS_PIXELS := 170.0
-const CLEAVE_LAG_RAD := -0.5
-const CLEAVE_DROP_METERS := -0.35
-const CHAIN_WIDTH_METERS := 0.6
 const ARM_HEIGHT_METERS := 1.05
-const ANCHOR_OUTWARD_ROLL_RAD := PI * 0.5
-const ANCHOR_SWAY_AMPLITUDE_RAD := 0.14
+const ANCHOR_TIP_OFFSET_METERS := 0.8
 
 var hitbox: HitBox
 
 var _boss: BossBase
 var _arm_pivot: Node3D
-var _anchor_sprite: Sprite3D
-var _cleave_sprite: Sprite3D
-var _chain: MeshInstance3D
-var _chain_material: StandardMaterial3D
-var _warning_seal: Sprite3D
+var _anchor: Node3D
+var _trail: MeshInstance3D
+var _chain: MultiMeshInstance3D
 var _warning: BlubberbeardAttackWarning
 var _capsule_shape: CapsuleShape3D
 var _hitbox_collider: CollisionShape3D
@@ -50,18 +30,9 @@ var _damage_amount: float = 5.0
 var _current_lap: int = 1
 
 
-## One-metre chain quad; the arena also draws one while loading, to build its shader early.
-static func create_chain() -> MeshInstance3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_texture = CHAIN_TEXTURE
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var chain := MeshInstance3D.new()
-	chain.mesh = QuadMesh.new()
-	chain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	chain.material_override = material
-	return chain
+## Shared with the arena prewarm so the linked-metal shader is compiled before combat.
+static func create_chain() -> MultiMeshInstance3D:
+	return VISUAL.create_chain()
 
 
 func setup(owner_boss: BossBase) -> void:
@@ -79,9 +50,6 @@ func begin_windup(reach_radius: float, start_angle_rad: float) -> void:
 	_layout_arm(_reach_radius)
 	_arm_pivot.visible = false
 	_warning.radius = _reach_radius
-	_warning_seal.pixel_size = _reach_radius * 2.0 / SEAL_PIXELS
-	_warning_seal.modulate = SEAL_COLOR
-	_warning_seal.visible = true
 	_warning.visible = true
 	update_windup(0.0)
 
@@ -89,8 +57,6 @@ func begin_windup(reach_radius: float, start_angle_rad: float) -> void:
 func update_windup(progress: float) -> void:
 	var t := clampf(progress, 0.0, 1.0)
 	_warning.progress = t
-	_warning_seal.rotation.y = t * SEAL_TURN_RADIANS
-	_warning_seal.modulate.a = lerpf(SEAL_COLOR.a, SEAL_FULL_ALPHA, t)
 
 
 func begin_spin(
@@ -110,12 +76,8 @@ func begin_spin(
 	_layout_arm(_reach_radius)
 	_arm_pivot.visible = true
 	_arm_pivot.rotation.y = _angle_rad
-	if is_instance_valid(_anchor_sprite):
-		_anchor_sprite.rotation.z = ANCHOR_OUTWARD_ROLL_RAD
-	_cleave_sprite.modulate.a = 0.88
-	_warning_seal.visible = true
-	_warning.visible = true
-	_warning.progress = 1.0
+	# Once the swing starts, the moving arm and ribbon show the danger, not a filled disc.
+	_warning.visible = false
 	_begin_lap_hitbox()
 
 
@@ -129,12 +91,6 @@ func tick_spin(delta: float) -> bool:
 	_angle_rad += delta_angle
 	_traveled_rad += delta_angle
 	_arm_pivot.rotation.y = _angle_rad
-	if is_instance_valid(_anchor_sprite):
-		_anchor_sprite.rotation.z = (
-			ANCHOR_OUTWARD_ROLL_RAD + sin(_traveled_rad * 2.0) * ANCHOR_SWAY_AMPLITUDE_RAD
-		)
-	if is_instance_valid(_cleave_sprite):
-		_cleave_sprite.modulate.a = 0.7 + sin(_traveled_rad * 4.0) * 0.22
 	var lap_now := int(floor(_traveled_rad / TAU)) + 1
 	if lap_now > _current_lap and _traveled_rad < _target_rad:
 		_current_lap = lap_now
@@ -151,31 +107,16 @@ func hide_all() -> void:
 	_spinning = false
 	if is_instance_valid(_arm_pivot):
 		_arm_pivot.visible = false
-	if is_instance_valid(_warning_seal):
-		_warning_seal.visible = false
 	if is_instance_valid(_warning):
 		_warning.visible = false
 	if is_instance_valid(hitbox):
 		hitbox.end_attack()
 
 
-## Stretches the chain from the boss's hand to the anchor ring, its flat side towards the camera.
+## Link transforms follow the hand and the physical anchor, independently of the camera.
 func attach_chain(hand_position: Vector3) -> void:
-	var camera := get_viewport().get_camera_3d()
-	var ring := _arm_pivot.to_global(_anchor_sprite.position + Vector3.LEFT * ANCHOR_RING_METERS)
-	var span := ring - hand_position
-	if camera == null or span.is_zero_approx():
-		return
-	var along := span.normalized()
-	var across := camera.global_basis.z.cross(along).normalized()
-	if across.is_zero_approx():
-		return
-	_chain.global_transform = Transform3D(
-		Basis(along * span.length(), across * CHAIN_WIDTH_METERS, along.cross(across)),
-		hand_position + span * 0.5
-	)
-	var tile_aspect := float(CHAIN_TEXTURE.get_width()) / float(CHAIN_TEXTURE.get_height())
-	_chain_material.uv1_scale.x = span.length() / (CHAIN_WIDTH_METERS * tile_aspect)
+	var ring := _anchor.to_global(VISUAL.ANCHOR_RING_OFFSET)
+	VISUAL.attach_chain(_chain, hand_position, ring)
 
 
 func get_current_angle() -> float:
@@ -193,50 +134,18 @@ func _build_warning_telegraph() -> void:
 	_warning.position.y = WARNING_LIFT_METERS
 	add_child(_warning)
 
-	_warning_seal = _create_flat_sprite("WhirlwindCompassSeal", PROPS_SHEET)
-	_warning_seal.hframes = 2
-	_warning_seal.vframes = 2
-	_warning_seal.frame = SEAL_FRAME
-	_warning_seal.position.y = SEAL_LIFT_METERS
-	add_child(_warning_seal)
-
 
 func _build_rotating_arm() -> void:
 	_arm_pivot = Node3D.new()
 	_arm_pivot.name = "WhirlwindArmPivot"
 	_arm_pivot.position = Vector3(0.0, ARM_HEIGHT_METERS, 0.0)
 	add_child(_arm_pivot)
-
 	_chain = create_chain()
 	_chain.name = "AnchorChain"
 	_chain.top_level = true
-	_chain_material = _chain.material_override
 	_arm_pivot.add_child(_chain)
-
-	# Flat on the swing plane, crown pointing outwards.
-	_anchor_sprite = _create_flat_sprite("SpinningAnchorHead", ANCHOR_TEXTURE)
-	_anchor_sprite.pixel_size = ANCHOR_LENGTH_METERS / float(ANCHOR_TEXTURE.get_height())
-	_anchor_sprite.rotation.z = ANCHOR_OUTWARD_ROLL_RAD
-	_anchor_sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	_arm_pivot.add_child(_anchor_sprite)
-
-	_cleave_sprite = _create_flat_sprite("WhirlwindCleaveArc", PROPS_SHEET)
-	_cleave_sprite.hframes = 2
-	_cleave_sprite.vframes = 2
-	_cleave_sprite.frame = CLEAVE_FRAME
-	_cleave_sprite.rotation.y = CLEAVE_LAG_RAD
-	_cleave_sprite.position.y = CLEAVE_DROP_METERS
-	_arm_pivot.add_child(_cleave_sprite)
-
-
-func _create_flat_sprite(sprite_name: String, texture: Texture2D) -> Sprite3D:
-	var sprite := Sprite3D.new()
-	sprite.name = sprite_name
-	sprite.texture = texture
-	sprite.rotation.x = -PI * 0.5
-	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return sprite
+	_anchor = VISUAL.create_anchor()
+	_arm_pivot.add_child(_anchor)
 
 
 func _build_hitbox() -> void:
@@ -260,10 +169,11 @@ func _build_hitbox() -> void:
 
 
 func _layout_arm(reach_radius: float) -> void:
-	if is_instance_valid(_anchor_sprite):
-		_anchor_sprite.position = Vector3(reach_radius - 0.45, 0.02, 0.0)
-	if is_instance_valid(_cleave_sprite):
-		_cleave_sprite.pixel_size = reach_radius / CLEAVE_RADIUS_PIXELS
+	_anchor.position = Vector3(reach_radius - ANCHOR_TIP_OFFSET_METERS, 0.0, 0.0)
+	if is_instance_valid(_trail):
+		_trail.free()
+	_trail = VISUAL.create_trail(reach_radius)
+	_arm_pivot.add_child(_trail)
 	if is_instance_valid(_capsule_shape) and is_instance_valid(_hitbox_collider):
 		_capsule_shape.height = reach_radius
 		_hitbox_collider.position = Vector3(reach_radius * 0.5, 0.0, 0.0)

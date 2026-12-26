@@ -28,8 +28,11 @@ lấy lại từ lịch sử git nếu cần.
 Ghi chú các phòng dựng lại ngày 13/12/2026:
 
 - 03 và 05 (lối vào và Tâm Đầm của boss) dùng Đảo Đầm tối hơn: nắng và ambient yếu hơn, viền
-  tối dày hơn, sương 0,30–0,34. Room 05 giữ sân đấu trống bán kính khoảng 10 m quanh tâm;
-  cây chỉ đứng ở rìa, không có vũng trong sân. Bùn, hoa, sương viền và Seraphina giữ nguyên.
+  tối dày hơn, sương 0,30–0,34. Phần của room 05 đã thay ngày 23/12/2026 (ngay dưới).
+- 05 dựng lại thành đấu trường ngày 23/12/2026: sân đất nén bán kính 12 m, không cây hay vũng
+  trong vùng boss di chuyển (x ±13,5, z −13…13,5) và không cây ở bờ nam, để tán cây không che
+  Foxy. Ánh sáng nâng bằng mức chuẩn của Đảo Đầm để đọc rõ vùng báo. Cột đá, tường thấp và gạch
+  vụn đứng ngoài vùng đó. Hai mảng sương dày lùi ra góc tây nam và đông nam.
 - 13 sương 0,38 (Gimmick sương dày), 14 sương 0,34 (bùn trong sương).
 
 ## Thành phố bị bỏ quên (room 22 trở đi)

@@ -1,0 +1,14 @@
+[remap]
+
+importer="spine.json"
+type="SpineSkeletonFileResource"
+uid="uid://cp1gdiaierxdo"
+path="res://.godot/imported/foxy.spine-json-617b23411aab0d5caa35cd6475166f7b.spjson"
+
+[deps]
+
+source_file="res://assets/spine/foxy/foxy.spine-json"
+dest_files=["res://.godot/imported/foxy.spine-json-617b23411aab0d5caa35cd6475166f7b.spjson"]
+
+[params]
+

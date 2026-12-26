@@ -1,6 +1,7 @@
 extends PlayerState
 
 const GRAYSCALE_SCENE := preload("res://gameplay/player/effects/death_grayscale.tscn")
+const DEATH_CLIPS: Array[StringName] = [&"G1_Death"]
 const GRAYSCALE_AMOUNT := &"grayscale_amount"
 
 ## Minimum time to linger on Foxy's death before fading out to the campfire.
@@ -35,6 +36,7 @@ func _enter() -> void:
 		var action := "death" if player.visual.has_directional_animation("death") else "hit"
 		player.play_directional_animation(action, true)
 		timer = maxf(timer, player.visual.get_current_animation_duration())
+		player.visual.play_performance(DEATH_CLIPS, -1, true)
 
 
 func _update(delta: float) -> void:

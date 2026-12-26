@@ -107,16 +107,6 @@ func _ready() -> void:
 	_update_spread_visuals(0.0)
 
 
-## Builds the field's look without its damage area, so the loading screen can draw it once and
-## compile its shaders. Call before it enters the tree.
-func build_warmup_visuals() -> void:
-	_build_ground_aura()
-	_build_pollen_plane()
-	_build_spark_particles()
-	_build_field_light()
-	_update_spread_visuals(1.0)
-
-
 func _physics_process(delta: float) -> void:
 	var step := maxf(0.0, delta)
 	_clock_seconds += step
@@ -147,6 +137,14 @@ func _physics_process(delta: float) -> void:
 
 	if _remaining_seconds <= 0.0:
 		begin_fade_out()
+
+
+## Builds the look without the damage area, to be drawn once behind the loading screen.
+func build_warmup_visuals() -> void:
+	_build_ground_aura()
+	_build_pollen_plane()
+	_build_spark_particles()
+	_update_spread_visuals(1.0)
 
 
 func get_radius() -> float:

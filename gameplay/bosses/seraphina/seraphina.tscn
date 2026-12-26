@@ -30,7 +30,6 @@ grapple_stop_distance = 2.4
 
 [node name="VisualBridge" type="Node3D" parent="." unique_id=1065510087]
 script = ExtResource("6")
-upper_neck_offset = Vector3(0, 2.5, 0)
 
 [node name="Telegraph" type="Node3D" parent="." unique_id=1065510088]
 script = ExtResource("7")

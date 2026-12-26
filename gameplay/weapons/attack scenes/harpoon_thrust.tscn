@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://bgcn6twll4qlr" path="res://gameplay/weapons/attack scenes/harpoon_thrust.gd" id="1_script"]
 [ext_resource type="Script" uid="uid://etrxpr68gxyd" path="res://core/components/hitbox_component.gd" id="2_hitbox"]
-[ext_resource type="PackedScene" path="res://gameplay/weapons/harpoon_thrust_vfx.tscn" id="3_vfx"]
 
 [sub_resource type="BoxShape3D" id="Shape"]
 size = Vector3(1.25, 1.6, 4.2)
@@ -21,5 +20,3 @@ script = ExtResource("2_hitbox")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="HitBox" unique_id=2122683532]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -2.22)
 shape = SubResource("Shape")
-
-[node name="ThrustVFX" parent="." unique_id=286120260 instance=ExtResource("3_vfx")]

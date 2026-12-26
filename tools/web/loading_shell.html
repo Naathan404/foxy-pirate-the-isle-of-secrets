@@ -103,6 +103,102 @@ $GODOT_HEAD_INCLUDE
 	</div>
 </div>
 
+<script>
+// ---- Keep the download between visits ----
+// Browsers leave files as large as the game out of their usual cache, so every visit downloaded
+// it again. These copies are used only while the server still has the very same files.
+(function () {
+	const STORE = "foxy-pirate.download";
+	const KEPT_FILES = /\.(pck|wasm)$/;
+	// Either one tells two builds of a file apart.
+	const VERSION_HEADERS = ["etag", "last-modified"];
+	// Private windows keep the copies in memory and offer little room; nothing is kept there.
+	const MIN_FREE_BYTES = 3e9;
+	const folder = new URL(".", location.href).href;
+	const download = window.fetch.bind(window);
+
+	function isSameBuild(one, other) {
+		return VERSION_HEADERS.some((name) => {
+			const version = one.headers.get(name);
+			return version && version === other.headers.get(name);
+		});
+	}
+
+	// The game's own store; other games can share this address, so nothing else is touched.
+	const opened = (async () => {
+		const { quota = 0, usage = 0 } = await navigator.storage.estimate();
+		if (quota - usage < MIN_FREE_BYTES) {
+			return null;
+		}
+		const store = await caches.open(STORE);
+		// A new release has a new address on itch.io. Copies of the old one make room for it.
+		for (const request of await store.keys()) {
+			if (!request.url.startsWith(folder)) {
+				await store.delete(request);
+			}
+		}
+		return store;
+	})().catch(() => null);   // Storage can be blocked inside an embedded frame.
+
+	async function read(url, resource, options) {
+		const store = await opened;
+		if (store === null) {
+			return download(resource, options);
+		}
+		const kept = await store.match(url).catch(() => undefined);
+		if (kept) {
+			const current = await download(url, { method: "HEAD" }).catch(() => null);
+			if (current && current.ok && isSameBuild(kept, current)) {
+				return kept;
+			}
+			await store.delete(url).catch(() => false);
+		}
+		const response = await download(resource, options);
+		if (response.ok && VERSION_HEADERS.some((name) => response.headers.has(name))) {
+			store.put(url, response.clone()).catch((error) => {
+				console.info("The download was not kept for the next visit:", error);
+			});
+		}
+		return response;
+	}
+
+	window.fetch = function (resource, options) {
+		const url = new URL(resource instanceof Request ? resource.url : resource, location.href);
+		if (url.href.startsWith(folder) && KEPT_FILES.test(url.pathname)) {
+			return read(url.href, resource, options);
+		}
+		return download(resource, options);
+	};
+}());
+
+// ---- Answer a question the engine asks in every frame ----
+// To show a frame, the engine asks WebGL whether the scissor test is on. Such a question waits
+// until the graphics process has worked through everything sent before it. The page knows.
+(function () {
+	const SCISSOR_TEST = 0x0C11;
+	const context = window.WebGL2RenderingContext && WebGL2RenderingContext.prototype;
+	if (!context) {
+		return;
+	}
+	const { enable, disable, getParameter } = context;
+	const scissored = new WeakSet();
+	context.enable = function (capability) {
+		if (capability === SCISSOR_TEST) {
+			scissored.add(this);
+		}
+		enable.call(this, capability);
+	};
+	context.disable = function (capability) {
+		if (capability === SCISSOR_TEST) {
+			scissored.delete(this);
+		}
+		disable.call(this, capability);
+	};
+	context.getParameter = function (name) {
+		return name === SCISSOR_TEST ? scissored.has(this) : getParameter.call(this, name);
+	};
+}());
+</script>
 <script src="$GODOT_URL"></script>
 <script>
 const GODOT_CONFIG = $GODOT_CONFIG;

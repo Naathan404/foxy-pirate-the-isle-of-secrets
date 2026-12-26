@@ -106,11 +106,6 @@ func _ready() -> void:
 	_update_flight_pose(0.0)
 
 
-## Builds the flying mote only, so the loading screen can draw it once.
-func build_warmup_visuals() -> void:
-	_build_visuals()
-
-
 func _physics_process(delta: float) -> void:
 	if _finished:
 		return
@@ -119,6 +114,11 @@ func _physics_process(delta: float) -> void:
 	_update_flight_pose(progress)
 	if progress >= 1.0:
 		_detonate_on_ground()
+
+
+## Builds only the visuals, to be drawn once behind the loading screen.
+func build_warmup_visuals() -> void:
+	_build_visuals()
 
 
 func is_finished() -> bool:

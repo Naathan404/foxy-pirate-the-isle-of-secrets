@@ -157,6 +157,7 @@ các lối nội vùng đều hai chiều. Lối Secret vẫn cần cơ chế ph
 - **02 — Trại Rễ Cuối:** checkpoint giữa thành phố, trước chặng cuối.
 - **03 — Lối Vào Tâm Đầm:** checkpoint cuối, có sạp Silas, ngay trước cửa boss.
 - **05 — Tâm Đầm Cổ Thụ:** Boss **Seraphina, the Venomous** ở cuối nhánh tây nam (nền Large).
+  Vào sâu trong sân thì cổng đá trồi lên chặn cầu bắc; hạ boss thì cổng chìm và rương rơi giữa sân.
 
 Đường chính từ Hub tới boss (**24 phòng**):
 

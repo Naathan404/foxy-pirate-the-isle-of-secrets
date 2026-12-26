@@ -12,6 +12,10 @@ const LEAF_PROFILE := [
 	Vector2(-0.15, 1.0),
 	Vector2(-0.7, 0.55),
 ]
+## A trail has three corners per step: one clear edge, the lit middle and the other edge.
+const TRAIL_CORNERS_PER_STEP := 3
+const TRIANGLE_CORNERS := 3
+const ROOM_RENDER_SWEEP := preload("res://world/biomes/base/room_render_sweep.gd")
 
 @export_group("Motion")
 @export var reference_size := Vector2(1920, 1080)
@@ -45,6 +49,14 @@ const LEAF_PROFILE := [
 
 var _elapsed := 0.0
 var _seeds: Array[Vector2] = []
+## Triangles of all leaves and of all trails, as corner numbers; a frame uses as many as it shows.
+var _leaf_triangles := PackedInt32Array()
+var _trail_triangles := PackedInt32Array()
+## Corners on screen in this frame. Each kind is drawn with one command: a command for every leaf
+## and every piece of a trail made hundreds of them, in every frame.
+var _leaf_points := PackedVector2Array()
+var _trail_points := PackedVector2Array()
+var _trail_colors := PackedColorArray()
 var _field_center := Vector3.ZERO
 var _field_size := Vector2.ZERO
 var _reference_camera_size := 0.0
@@ -60,6 +72,7 @@ func _ready() -> void:
 	random.randomize()
 	for index in range(leaf_count + trail_count):
 		_seeds.append(Vector2(random.randf(), random.randf()))
+	_list_triangles()
 
 
 func _process(delta: float) -> void:
@@ -71,7 +84,8 @@ func _draw() -> void:
 	if reference_size.x <= 0.0 or reference_size.y <= 0.0:
 		return
 	var camera := get_viewport().get_camera_3d()
-	if not is_instance_valid(camera):
+	# The loading screen draws the room from far away; sizes measured there would stay too large.
+	if not is_instance_valid(camera) or camera.is_in_group(ROOM_RENDER_SWEEP.VIEW_GROUP):
 		return
 	var visible_area := get_viewport_rect()
 	var ratio := visible_area.size / reference_size
@@ -83,6 +97,9 @@ func _draw() -> void:
 		_reference_depth = maxf(
 			camera.to_local(_field_center + Vector3.UP * field_height).z * -1.0, camera.near
 		)
+	_leaf_points.clear()
+	_trail_points.clear()
+	_trail_colors.clear()
 	for index in range(_seeds.size()):
 		var seed := _seeds[index]
 		var phase := seed.x * TAU
@@ -101,9 +118,15 @@ func _draw() -> void:
 		# Draw shapes around the projected world point; camera zoom scales them too.
 		var point := screen_point / (ratio * zoom_scale)
 		if index < leaf_count:
-			_draw_leaf(point, ratio * zoom_scale, seed, phase)
+			_add_leaf(point, ratio * zoom_scale, seed, phase)
 		else:
-			_draw_trail(point, ratio * zoom_scale, seed, phase)
+			_add_trail(point, ratio * zoom_scale, seed, phase)
+	var most_leaf_points := leaf_count * LEAF_PROFILE.size()
+	_draw_shapes(
+		_leaf_triangles, most_leaf_points, _leaf_points, PackedColorArray([leaf_color])
+	)
+	var most_trail_points := trail_count * (trail_segments + 1) * TRAIL_CORNERS_PER_STEP
+	_draw_shapes(_trail_triangles, most_trail_points, _trail_points, _trail_colors)
 
 
 func _projection_scale(camera: Camera3D, world_point: Vector3) -> float:
@@ -154,22 +177,65 @@ func _position_for(seed: Vector2, phase: float) -> Vector2:
 	return point
 
 
-func _draw_leaf(point: Vector2, ratio: Vector2, seed: Vector2, phase: float) -> void:
+## Lists the triangles once: a leaf is a fan, a trail a strip of quads. Its first and last quads
+## shrink to a point and are left out. Fixed triangles also draw shapes thinner than a pixel, which
+## triangulating a polygon can refuse to do.
+func _list_triangles() -> void:
+	var leaf := PackedInt32Array()
+	for corner in range(1, LEAF_PROFILE.size() - 1):
+		leaf.append_array([0, corner, corner + 1])
+	_leaf_triangles = _repeat_triangles(leaf, LEAF_PROFILE.size(), leaf_count)
+	var trail := PackedInt32Array()
+	for step in range(1, trail_segments - 1):
+		for side in range(2):
+			var here := step * TRAIL_CORNERS_PER_STEP + side
+			var next := here + TRAIL_CORNERS_PER_STEP
+			trail.append_array([here, here + 1, next + 1, here, next + 1, next])
+	var trail_corners := (trail_segments + 1) * TRAIL_CORNERS_PER_STEP
+	_trail_triangles = _repeat_triangles(trail, trail_corners, trail_count)
+
+
+func _repeat_triangles(shape: PackedInt32Array, corners: int, count: int) -> PackedInt32Array:
+	var triangles := PackedInt32Array()
+	for index in range(count):
+		for corner in shape:
+			triangles.append(corner + index * corners)
+	return triangles
+
+
+## Draws the shapes that `points` holds. With every shape on screen there would be `most_points`,
+## which is what `triangles` is made for.
+func _draw_shapes(
+	triangles: PackedInt32Array,
+	most_points: int,
+	points: PackedVector2Array,
+	colors: PackedColorArray
+) -> void:
+	if points.is_empty():
+		return
+	RenderingServer.canvas_item_add_triangle_array(
+		get_canvas_item(),
+		triangles,
+		points,
+		colors,
+		PackedVector2Array(),
+		PackedInt32Array(),
+		PackedFloat32Array(),
+		RID(),
+		triangles.size() / TRIANGLE_CORNERS * points.size() / most_points
+	)
+
+
+func _add_leaf(point: Vector2, ratio: Vector2, seed: Vector2, phase: float) -> void:
 	var angle := _elapsed * leaf_rotation_speed + phase
 	var flutter := lerpf(leaf_flutter_min, 1.0, absf(sin(angle)))
 	var size := leaf_size * lerpf(leaf_min_scale, 1.0, seed.y)
-	# Build the leaf around the origin and move it with the canvas transform: a thin leaf
-	# triangulated at large screen coordinates loses precision and fails to draw.
-	var polygon := PackedVector2Array()
-	for vertex in LEAF_PROFILE:
+	for vertex: Vector2 in LEAF_PROFILE:
 		var shape := Vector2(vertex.x, vertex.y * leaf_width_ratio * flutter)
-		polygon.append(shape.rotated(angle) * size * ratio)
-	draw_set_transform(point * ratio)
-	draw_colored_polygon(polygon, leaf_color)
-	draw_set_transform(Vector2.ZERO)
+		_leaf_points.append((point + shape.rotated(angle) * size) * ratio)
 
 
-func _draw_trail(point: Vector2, ratio: Vector2, seed: Vector2, phase: float) -> void:
+func _add_trail(point: Vector2, ratio: Vector2, seed: Vector2, phase: float) -> void:
 	var cycle := fposmod(_elapsed / maxf(gust_period, 0.01) + seed.y, 1.0)
 	if cycle >= gust_duration:
 		return
@@ -178,8 +244,7 @@ func _draw_trail(point: Vector2, ratio: Vector2, seed: Vector2, phase: float) ->
 		wind_velocity.normalized() if not wind_velocity.is_zero_approx() else Vector2.RIGHT
 	)
 	var normal := Vector2(-direction.y, direction.x)
-	var vertices := PackedVector2Array()
-	var colors := PackedColorArray()
+	var edge_color := Color(trail_color, 0.0)
 	for step in range(trail_segments + 1):
 		var progress := float(step) / float(trail_segments)
 		var envelope := sin(PI * progress)
@@ -190,26 +255,9 @@ func _draw_trail(point: Vector2, ratio: Vector2, seed: Vector2, phase: float) ->
 			+ normal * wave * trail_wave_height * envelope
 		)
 		var half_width := trail_width * envelope * 0.5
-		var color := trail_color
-		color.a *= envelope * gust
-		var edge_color := color
-		edge_color.a = 0.0
-		vertices.append((center - normal * half_width) * ratio)
-		vertices.append(center * ratio)
-		vertices.append((center + normal * half_width) * ratio)
-		colors.append(edge_color)
-		colors.append(color)
-		colors.append(edge_color)
-	# The strip already defines convex quads. Submit them directly so a subpixel
-	# segment during camera travel does not need polygon triangulation.
-	# The end vertices converge to a point; omit the degenerate end quads.
-	for step in range(1, trail_segments - 1):
-		for side in range(2):
-			var i := step * 3 + side
-			draw_primitive(
-				PackedVector2Array(
-					[vertices[i], vertices[i + 1], vertices[i + 4], vertices[i + 3]]
-				),
-				PackedColorArray([colors[i], colors[i + 1], colors[i + 4], colors[i + 3]]),
-				PackedVector2Array()
-			)
+		_trail_points.append((center - normal * half_width) * ratio)
+		_trail_points.append(center * ratio)
+		_trail_points.append((center + normal * half_width) * ratio)
+		_trail_colors.append(edge_color)
+		_trail_colors.append(Color(trail_color, trail_color.a * envelope * gust))
+		_trail_colors.append(edge_color)

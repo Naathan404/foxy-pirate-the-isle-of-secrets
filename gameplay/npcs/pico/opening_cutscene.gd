@@ -1,6 +1,8 @@
 extends CanvasLayer
 ## Opening comic played once before Foxy wakes on the shore: twelve panels laid out like manga
 ## pages, narrated in subtitles. Click, Space or Enter shows the next beat; Escape skips all.
+## Add it while the loading screen still covers the room, so that its pictures are read by then;
+## it stays hidden until `play()`.
 ## Script: docs/lore/FOXY_PIRATE_OPENING_CUTSCENE_2026-12-18.md.
 
 signal finished
@@ -145,7 +147,8 @@ var _ending := false
 ## A page turn is under way; presses wait so panels never appear out of order.
 var _turning_page := false
 var _subtitle_key := ""
-var _textures: Dictionary[String, Texture2D] = {}
+## Pictures asked for and not shown yet.
+var _requested_art: Array[String] = []
 var _current_art: Control
 ## The slow tint of the current panel; the next beat stops it so two tweens never fight.
 var _tint_tween: Tween
@@ -173,11 +176,11 @@ static func mark_played(manager: Node) -> void:
 
 func _ready() -> void:
 	layer = CANVAS_LAYER
-	for beat: Dictionary in BEATS:
-		if beat.has("art"):
-			ResourceLoader.load_threaded_request(_art_path(beat["art"]), "Texture2D")
+	hide()
+	set_process(false)
+	set_process_input(false)
 	_build()
-	_next_beat()
+	_request_art()
 
 
 func _notification(what: int) -> void:
@@ -218,6 +221,16 @@ func _input(event: InputEvent) -> void:
 
 func _exit_tree() -> void:
 	_stop_storm()
+	# A request that nobody collects would keep its picture in memory for good.
+	for art: String in _requested_art.duplicate():
+		_take_art(art)
+
+
+func play() -> void:
+	show()
+	set_process(true)
+	set_process_input(true)
+	_next_beat()
 
 
 func _next_beat() -> void:
@@ -309,7 +322,7 @@ func _add_panel(art: String, rect: Rect2, effect: Effect) -> Control:
 	clip.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var picture := TextureRect.new()
 	picture.name = "Picture"
-	picture.texture = _texture(art)
+	picture.texture = _take_art(art)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -483,13 +496,24 @@ func _read_seconds(text: String) -> float:
 	return clampf(seconds, READ_MIN_SECONDS, READ_MAX_SECONDS)
 
 
-func _texture(art: String) -> Texture2D:
-	if not _textures.has(art):
-		_textures[art] = ResourceLoader.load_threaded_get(_art_path(art)) as Texture2D
-	var texture: Texture2D = _textures[art]
-	# Pages do not come back, so the cutscene stops holding a texture once it is shown.
-	_textures.erase(art)
-	return texture
+## Without threads (Web) a request returns only once its picture is read, so each picture gets a
+## frame of its own.
+func _request_art() -> void:
+	for beat: Dictionary in BEATS:
+		if not beat.has("art"):
+			continue
+		ResourceLoader.load_threaded_request(_art_path(beat["art"]), "Texture2D")
+		_requested_art.append(beat["art"])
+		if not OS.has_feature("threads"):
+			await get_tree().process_frame
+
+
+## Pages do not come back, so only the panel holds a picture from here on.
+func _take_art(art: String) -> Texture2D:
+	if not _requested_art.has(art):
+		return load(_art_path(art)) as Texture2D
+	_requested_art.erase(art)
+	return ResourceLoader.load_threaded_get(_art_path(art)) as Texture2D
 
 
 func _art_path(art: String) -> String:

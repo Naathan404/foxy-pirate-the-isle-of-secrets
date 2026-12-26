@@ -19,6 +19,7 @@ var target: Control
 
 var _source: Control
 var _hovered: bool = false
+var _held: bool = false
 var _tween: Tween
 
 
@@ -55,6 +56,13 @@ func _ready() -> void:
 	_update_pivot()
 
 
+## A drag swallows the release, so the press squash would stay on the control it started from.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_DRAG_BEGIN and _held:
+		_held = false
+		_settle(settle_seconds)
+
+
 func _is_disabled() -> bool:
 	return _source is BaseButton and (_source as BaseButton).disabled
 
@@ -83,6 +91,7 @@ func _on_gui_input(event: InputEvent) -> void:
 
 
 func _on_pressed_down() -> void:
+	_held = true
 	_update_pivot()
 	_kill()
 	_tween = create_tween()
@@ -91,6 +100,7 @@ func _on_pressed_down() -> void:
 
 
 func _on_released() -> void:
+	_held = false
 	_kill()
 	_tween = create_tween()
 	_tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)

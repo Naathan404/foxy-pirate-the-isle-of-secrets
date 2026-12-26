@@ -166,6 +166,10 @@ camera, hạt vàng bay lên và bụi nhẹ ở mỗi nhịp búa. Vòng và c�
 Hai quad được hiện ở trạng thái mờ hẳn trong lúc camera tiến lại để shader biên dịch trước
 lúc bùng nổ. Màu, kích thước và số hạt chỉnh trong `repair_effect.tscn`.
 
+Màn loading vẽ trước mảnh ghép, vòng, cột sáng, hạt và chữ của thẻ hoàn tất qua
+`get_warmup_key()` / `get_warmup_visuals()`, nên lần xây đầu tiên không còn khựng; xem
+[Vẽ trước trong lúc loading](../world/scene_transition.md#vẽ-trước-trong-lúc-loading).
+
 Đo trên preview cục bộ 1280×720 (Forward+, Radeon 780M, cửa sổ thật): ba lượt chạy liên tiếp
 không có khung nào trên 16,2 ms sau lượt đầu, kể cả lúc bùng nổ hoàn tất. Lượt đầu có một
 khung 100 ms ở đầu chuỗi (cũng có khi tắt phần hiện trước shader mới), không nằm ở lúc hoàn tất.

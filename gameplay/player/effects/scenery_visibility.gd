@@ -7,15 +7,14 @@ const FLAG_PATH := "res://world/biomes/coral_valley/objects/flag_wave.gdshader"
 const FADE_SHADER := preload("res://world/objects/scenery_fade.gdshader")
 const UPRIGHT_FADE_SHADER := preload("res://world/objects/scenery_fade_upright.gdshader")
 const FLAG_FADE_SHADER := preload("res://world/biomes/coral_valley/objects/flag_wave_fade.gdshader")
+const SPRITE_ALPHA := preload("res://core/utils/sprite_alpha.gd")
 const DEPTH_MARGIN_METERS := 0.05
 const RESTORE_EPSILON := 0.001
 const OCCLUSION_HOLD_MILLISECONDS := 120
 const GROUP := &"scenery_visibility"
-const MASK_ALPHA_THRESHOLD := 0.5
+const SOLID_ALPHA_THRESHOLD := 0.5
 const WARMUP_OPACITY := 0.5
 
-## Kept across rooms: reading a texture back and decompressing it costs tens of milliseconds.
-static var _alpha_masks: Dictionary[Texture2D, BitMap] = {}
 ## Per room: OpenGL and WebGL build another program for the same shader under other lighting.
 static var _warmed_variants: Dictionary[String, bool] = {}
 
@@ -93,21 +92,21 @@ func needs_preparation() -> bool:
 				is_instance_valid(sprite)
 				and sprite.texture != null
 				and (
-					not _alpha_masks.has(sprite.texture)
+					not SPRITE_ALPHA.is_read(_get_picture(sprite.texture))
 					or not _warmed_variants.has(_variant_key(sprite))
 				)
 			)
 	)
 
 
-## Builds this room's alpha masks and returns one faded copy per kind of scenery material in it.
+## Reads the pictures of this room's scenery and returns one faded copy per kind of material in it.
 ## Call behind the loading screen; the copies only need to be drawn once.
 func build_warmup_visuals() -> Array[Node]:
 	var copies: Array[Node] = []
 	for sprite in _sprites:
 		if not is_instance_valid(sprite) or sprite.texture == null:
 			continue
-		_get_alpha_mask(sprite.texture)
+		SPRITE_ALPHA.read(_get_picture(sprite.texture))
 		var variant := _variant_key(sprite)
 		if _warmed_variants.has(variant):
 			continue
@@ -244,7 +243,6 @@ func _covers_player(sprite: Sprite3D, camera: Camera3D, probes: PackedVector3Arr
 
 func _opaque_pixel(sprite: Sprite3D, uv: Vector2) -> bool:
 	var texture := sprite.texture
-	var mask := _get_alpha_mask(texture)
 	if sprite.flip_h:
 		uv.x = 1.0 - uv.x
 	if sprite.flip_v:
@@ -255,37 +253,21 @@ func _opaque_pixel(sprite: Sprite3D, uv: Vector2) -> bool:
 	)
 	if sprite.region_enabled:
 		texture_point = Vector2i(sprite.region_rect.position + uv * sprite.region_rect.size)
-	texture_point = texture_point.clamp(Vector2i.ZERO, mask.get_size() - Vector2i.ONE)
-	return mask.get_bitv(texture_point)
-
-
-func _get_alpha_mask(texture: Texture2D) -> BitMap:
-	if not _alpha_masks.has(texture):
-		var image := _read_alpha_image(texture)
-		if image.is_compressed():
-			image.decompress()
-		var mask := BitMap.new()
-		mask.create_from_image_alpha(image, MASK_ALPHA_THRESHOLD)
-		_alpha_masks[texture] = mask
-	return _alpha_masks[texture]
-
-
-func _read_alpha_image(texture: Texture2D) -> Image:
-	if texture is AtlasTexture:
-		# AtlasTexture.get_image() blits before decompressing its source on some imports.
-		var atlas := texture as AtlasTexture
-		var source := _read_alpha_image(atlas.atlas)
-		if source.is_compressed():
-			source.decompress()
+	texture_point = texture_point.clamp(Vector2i.ZERO, Vector2i(texture.get_size()) - Vector2i.ONE)
+	var atlas := texture as AtlasTexture
+	if atlas != null:
 		var region := Rect2i(atlas.region)
 		if region.size == Vector2i.ZERO:
-			region.size = source.get_size()
-		var image := Image.create_empty(
-			int(texture.get_width()), int(texture.get_height()), false, source.get_format()
-		)
-		image.blit_rect(source, region, Vector2i(atlas.margin.position))
-		return image
-	return texture.get_image()
+			region.size = Vector2i(atlas.atlas.get_size())
+		texture_point += region.position - Vector2i(atlas.margin.position)
+		if not region.has_point(texture_point):
+			return false
+	return SPRITE_ALPHA.get_alpha(_get_picture(texture), texture_point) > SOLID_ALPHA_THRESHOLD
+
+
+static func _get_picture(texture: Texture2D) -> Texture2D:
+	var atlas := texture as AtlasTexture
+	return atlas.atlas if atlas != null else texture
 
 
 func _begin_fade(sprite: Sprite3D) -> void:

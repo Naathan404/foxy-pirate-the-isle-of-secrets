@@ -4,6 +4,7 @@ extends CanvasLayer
 
 enum Phase { INTRO, WAITING, OUTRO }
 
+const RECEIVE_DELAY_SECONDS := 0.65
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const VEIL_SHADER := preload("res://gameplay/charms/progression/charm_unlock_veil.gdshader")
 const CONFIRM_KEY := KEY_SPACE
@@ -33,7 +34,6 @@ const ACCENT_BY_CHARM := {
 }
 const VEIL_BASE_COLOR := Color(0.06, 0.032, 0.05)
 const VEIL_ACCENT_MIX := 0.1
-
 const RISE_START_FRACTION := 0.18
 const AWAKEN_FRACTION := 0.62
 const TEXT_START_FRACTION := 0.66
@@ -280,6 +280,7 @@ func _prepare_player_idle() -> void:
 	_animator.process_mode = Node.PROCESS_MODE_ALWAYS
 	_animator.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	visual.play_cinematic_idle_down(camera)
+	visual.play_receive(RECEIVE_DELAY_SECONDS)
 
 
 func _build_ui() -> void:

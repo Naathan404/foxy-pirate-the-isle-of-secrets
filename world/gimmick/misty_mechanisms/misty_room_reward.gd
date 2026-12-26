@@ -58,6 +58,15 @@ func _on_story_flag_set(flag: StringName) -> void:
 		_queue_completion_check()
 
 
+## Read by the loading screen's effect warmup, which draws the chest's entrance once.
+func get_warmup_key() -> String:
+	return CHEST_ARRIVAL.WARMUP_KEY
+
+
+func get_warmup_visuals() -> Array[Node]:
+	return CHEST_ARRIVAL.build_warmup_visuals()
+
+
 func _on_pillar_lit_changed(lit: bool) -> void:
 	if lit:
 		_check_completion()
@@ -89,11 +98,7 @@ func _check_completion() -> void:
 	if not already_earned and not _all_conditions_met():
 		set_physics_process(false)
 		return
-	if (
-		not already_earned
-		and wait_for_mushroom_brood
-		and MUSHROOM_BROOD.has_live_brood(get_tree())
-	):
+	if not already_earned and wait_for_mushroom_brood and MUSHROOM_BROOD.has_live_brood(get_tree()):
 		set_physics_process(true)
 		return
 	set_physics_process(false)

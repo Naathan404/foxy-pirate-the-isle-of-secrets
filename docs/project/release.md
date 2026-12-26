@@ -49,17 +49,35 @@ Vì vậy bản Web dùng template tự build, không dùng template chính th�
 
 - [`tools/web/godot_patches/0001-gles3-index-buffer-target.patch`](../../tools/web/godot_patches/0001-gles3-index-buffer-target.patch):
   bind `GL_ELEMENT_ARRAY_BUFFER` (và bỏ VAO trước khi bind). Chỉ áp dụng cho 4.7.2.
+- [`0002-web-loading-and-background-shaders.patch`](../../tools/web/godot_patches/0002-web-loading-and-background-shaders.patch):
+  rút ngắn loading và bỏ các lần đứng hình do shader. Bản Windows, macOS dùng template chính
+  thức nên không có phần này.
+  - Shader được link ở nền (`KHR_parallel_shader_compile`). Vật chưa có shader bị bỏ qua vài
+    khung thay vì làm game đứng. Số shader còn chờ đọc bằng
+    `RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW`; màn loading đợi số này về 0. Trình duyệt không
+    có extension này vẫn biên dịch ngay tại chỗ như trước.
+  - Bỏ các biến thể mặc định mà không phòng nào vẽ, và không biên dịch lại vật liệu unshaded
+    khi đèn quanh nó thay đổi.
+  - Shader hạt bỏ vòng lặp va chạm và lực hút khi hệ hạt không có chúng.
+  - Bỏ các câu hỏi WebGL bắt trình duyệt chờ GPU ở mỗi khung; file không có trong `.pck` được
+    trả lời ngay; giải mã WebP bằng SIMD.
 - [`tools/web/build_web_template.sh`](../../tools/web/build_web_template.sh): clone Godot
   theo tag, áp dụng mọi `*.patch`, build `template_release` với `dlink_enabled=yes
-  threads=no arch=wasm32` (tương đương `web_dlink_nothreads_release.zip`). Cần Emscripten
-  4.0.11, Python và SCons; chạy trên Linux/WSL.
+  threads=no arch=wasm32` (tương đương `web_dlink_nothreads_release.zip`). `optimize=speed
+  lto=none` thay cho bản tối ưu dung lượng mặc định: vào phòng và vật lý nhanh hơn, engine tải
+  về lớn hơn một chút. Cần Emscripten 4.0.11, Python và SCons; chạy trên Linux/WSL.
 - Workflow ghi đường dẫn template vào `custom_template/release` của preset Web ngay trong
   checkout CI; `export_presets.cfg` trong repo giữ nguyên để export trong editor vẫn dùng
   template chính thức.
 
-Khi nâng `GODOT_VERSION`, kiểm tra bản vá đã có trong bản mới chưa. Nếu có rồi thì xóa
-bản vá, job `web-template` và bước ghi `custom_template/release` trong workflow, để Web
-quay lại template chính thức.
+Khi nâng `GODOT_VERSION`:
+
+- 0001: nếu bản mới đã có thì xóa file.
+- 0002 chỉ để tối ưu. Không áp được thì sửa theo mã nguồn mới, hoặc xóa: game vẫn chạy đúng,
+  nhưng trên Web lần đầu vào phòng sẽ lâu hơn nhiều và hiệu ứng mới lại gây khựng.
+- Không còn bản vá nào thì xóa cả job `web-template` và bước ghi `custom_template/release`
+  trong workflow, để Web quay lại template chính thức.
+- Xem thêm [Lần chạy đầu trên Windows và macOS](../world/scene_transition.md#lần-chạy-đầu-trên-windows-và-macos).
 
 ### Màn loading của bản Web
 
@@ -81,6 +99,12 @@ Cũng chạy lại khi đổi art loading hoặc các câu dịch mà script tr�
 Trang chọn ngôn ngữ người chơi đã lưu trong game (`GameSettings` ghi vào `localStorage`), mặc
 định là Tiếng Việt như game.
 
+Trình duyệt thường không cache file lớn như `.pck`, nên trang tự giữ `.pck` và `.wasm` trong Cache
+Storage. Lần mở sau chỉ hỏi server file có đổi không (`ETag`, `Last-Modified`) rồi dùng bản đã
+giữ. Bản phát hành mới thay bản cũ. Khi trình duyệt chặn lưu trữ hoặc còn dưới 3 GB (cửa sổ ẩn
+danh), game tải lại như trước. Trang cũng tự trả lời `getParameter(SCISSOR_TEST)`, câu mà engine
+hỏi ở mỗi khung và bắt trình duyệt chờ GPU.
+
 ### Giảm dung lượng bản Web
 
 Sau khi export Windows, workflow chạy
@@ -93,45 +117,9 @@ checkout của runner rồi import lại:
   bộ nhớ GPU. Danh sách nằm trong `SIZE_LIMITED_PATHS`; chỉ thêm ảnh mà kích thước trên màn
   hình không phụ thuộc số pixel của ảnh.
 
-Trên Web, WebGL mất 11–15 giây để biên dịch shader hạt có turbulence ở lần dùng đầu. Hạt
-dùng script [`WebTurbulenceParticles`](../../world/effects/web_turbulence_particles.gd)
-(hoặc gọi `use_cheap_motion_on_web()` khi tạo bằng code) sẽ thay turbulence bằng gia tốc
-tiếp tuyến ngẫu nhiên khi chạy trên Web; nền tảng khác giữ turbulence. Không dùng cho hiệu
-ứng mà turbulence giữ hình dạng có ý nghĩa gameplay, ví dụ luồng bào tử Mushroom.
-
-Khi vào phòng thuộc `world/biomes/`, `GameManager` vẽ sẵn các particle đang chờ trên Foxy và
-hiệu ứng của những quái mà
-scene phòng tham chiếu tới, sau màn loading, bằng
-[`enemy_effect_warmup.gd`](../../gameplay/enemies/enemy_effect_warmup.gd). Mỗi nhóm hiệu ứng
-chỉ vẽ một lần mỗi phiên chơi. Khi thêm quái có particle hoặc material mới, đăng ký scene
-quái trong `ENEMY_EFFECTS` và hiệu ứng của nó trong file này, nếu không lần đầu giao chiến
-trên Web sẽ khựng. Warmup gỡ script của hiệu ứng trước khi đưa vào phòng.
-
-Với vật phá được (`DestructibleProp`), warmup còn vẽ sẵn khói, mảnh vỡ và hiệu ứng nháy
-trắng, và đọc trước alpha của sprite để lần phá đầu không phải giải nén ảnh (kết quả được
-nhớ trong `DestructibleFragments`). Prop mới cần có `fragment_source` là Sprite3D; prop dùng
-scene khói hoặc shader riêng thì đăng ký thêm trong `Effect.DESTRUCTIBLES`.
-
-Hiệu ứng vũ khí dạng particle của Foxy (`Effect.PLAYER_WEAPONS`), vụ nổ đất của phòng Raid
-(`Effect.RAID_BURST`) và hạt nước của gimmick thủy triều (`Effect.FLAT_TIDE`) cũng được vẽ sẵn.
-Đo trên cache shader trống: lần đầu dùng mỗi hiệu ứng này khựng 60-80 ms trên Forward+ và tới
-0,7-1,6 s trên Compatibility (nền Web); sau warmup không còn khung nào quá 6 ms trên Forward+.
-
-Phản hồi elite (`EliteFeedback`: hào quang, vòng báo đòn, khói di chuyển) dựng hình bằng code
-nên lần đầu tốn ~37 ms. Phần cố định (mesh, gradient, shader) nằm trong biến `static` dùng chung;
-code chỉ đặt tham số cho từng con. `Effect.ELITE_FEEDBACK` gọi `build_warmup_visuals()` để dựng
-trước khi vào phòng có elite. Quy tắc cho hiệu ứng dựng bằng code mới: tài nguyên bất biến thì
-dùng chung, và phải có `build_warmup_visuals()` rồi đăng ký trong `enemy_effect_warmup.gd`.
-
-Đòn cận chiến cũng được vẽ sẵn trong `Effect.PLAYER_WEAPONS` (vệt chém, tia lửa, số sát thương,
-chớp trắng) và `Effect.PLAYER` (shader vệt chém Spine, dùng chung cho mọi Foxy). Mỗi phòng,
-`Effect.SCENERY` dựng sẵn mặt nạ alpha và vật liệu làm mờ cho cảnh vật che Foxy (đo được thêm
-~130-240 ms vào màn loading ở lần đầu của màn hướng dẫn). Lưu ý: shader chỉ được coi là đã
-chuẩn bị khi vẽ đúng loại lưới của nó; vẽ lên một tấm phẳng không thay được lưới dựng bằng
-code, và không tạo `Shader.new()` riêng cho từng node.
-Hiệu ứng particle mới đặt dưới `gameplay/weapons` hay `world/gimmick` cần được thêm vào danh
-sách này. Mỗi vật phẩm rơi ra (`ItemPickup`) đo khung icon bằng ảnh thu nhỏ 8 lần, thay cho
-việc dò viền ảnh gốc từng tốn 100-200 ms ở lần rơi đầu của mỗi loại vật phẩm.
+Hiệu ứng, quái và phòng được vẽ trước trong lúc loading để không khựng ở lần đầu xuất hiện, trên
+mọi nền tảng. Cách đăng ký hiệu ứng mới:
+[Vẽ trước trong lúc loading](../world/scene_transition.md#vẽ-trước-trong-lúc-loading).
 
 Ba preset `Windows Desktop`, `macOS` và `Web` dùng chung một `exclude_filter` để loại khỏi bản
 export `test/`, `scripts/`, `world/tests/`, asset không còn được tham chiếu và nội dung

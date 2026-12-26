@@ -10,6 +10,8 @@ const KEY_E := preload("res://assets/ui/HUD_Fox/Keys/key_e.svg")
 const KEY_R := preload("res://assets/ui/HUD_Fox/Keys/key_r.svg")
 const KEY_M := preload("res://assets/ui/HUD_Fox/Keys/key_m.svg")
 const KEY_F := preload("res://assets/ui/HUD_Fox/Keys/key_f.svg")
+const KEY_T := preload("res://assets/ui/HUD_Fox/Keys/key_t.svg")
+const KEY_F3 := preload("res://assets/ui/HUD_Fox/Keys/key_f3.svg")
 const KEY_SHIFT := preload("res://assets/ui/HUD_Fox/Keys/key_shift.svg")
 const KEY_TAB := preload("res://assets/ui/HUD_Fox/Keys/key_tab.svg")
 const KEY_ENTER := preload("res://assets/ui/HUD_Fox/Keys/key_enter.svg")
@@ -30,6 +32,8 @@ const KEY_TEXTURES := {
 	"r": KEY_R,
 	"m": KEY_M,
 	"f": KEY_F,
+	"t": KEY_T,
+	"f3": KEY_F3,
 	"shift": KEY_SHIFT,
 	"tab": KEY_TAB,
 	"enter": KEY_ENTER,

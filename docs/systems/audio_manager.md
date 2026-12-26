@@ -103,6 +103,10 @@ vấn đề compile tên singleton trước khi autoload đã được khởi t�
   track chiến đấu riêng. Phase 3 tắt nhạc lúc cắt cảnh bắt đầu và vào track
   mới khi cơn bão lộ diện. Nhạc dừng lúc boss gục, rồi phát cue chiến thắng
   khi rương xuất hiện. Ambience bờ biển vẫn phát trong trận.
+- Trận Seraphina (`room_05` của Misty Swamp) đổi nhạc khi vào trận và ở mỗi phase,
+  rồi trở lại nhạc đầm lầy lúc boss gục. `SeraphinaMistDirector` gọi
+  `AudioManager.set_boss_music()`. Chưa có nhạc riêng nên `SWAMP_BOSS_TRACKS` trong
+  `scene_soundscape.gd` đang dùng tạm ba track của Blubberbeard; thay track tại đó.
 - Sáu track khám phá Coral Valley có `Loop` tắt để phát tín hiệu kết thúc.
   Nhạc raid, nhạc các khu vực khác, nhạc boss và ambience dùng loop.
 

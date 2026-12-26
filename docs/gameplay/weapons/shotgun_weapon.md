@@ -147,7 +147,7 @@ khúc xạ, đạn nhỏ kết thúc bằng một đám nổ duy nhất. Khi c�
 | `gameplay/player/weapon_spine_animator.gd` | Foxy giữ nguyên rig Spine, cầm ảnh shotgun mới: ngắm, bắn, giật, hạ súng; xem [animation Spine](spine_weapon_animation.md) |
 | `gameplay/weapons/shotgun_fx.gd`, `.gdshader` | VFX procedural dùng chung (vụ nổ cartoon, đạn tròn, lửa, khói, sóng nón, nứt đất, vỏ đạn) |
 | `gameplay/weapons/shotgun_pellet_visual.gd` | Quả đạn tròn + đuôi lửa |
-| `gameplay/weapons/shotgun_screen_dim.gd` | Làm tối viền màn hình khi tụ lực |
+| `gameplay/weapons/shotgun_screen_dim.gd`, `.gdshader` | Làm tối viền màn hình khi tụ lực |
 | `assets/audio/combat/shotgun_*.wav` | Âm bắn, skill, ngòi nổ, lắp đạn, kéo bơm, cò rỗng (mono 32 kHz, nhập QOA). Tạo lại bằng `python tools/audio/make_shotgun_sounds.py` |
 
 Sprite Foxy được ghép từ sheet harpoon (tư thế cầm ngang hông bằng hai tay): cây lao

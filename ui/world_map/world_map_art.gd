@@ -57,21 +57,30 @@ static var _soft_dot: GradientTexture2D
 static var _room_art_bounds: Dictionary[Texture2D, Rect2] = {}
 
 
+## Finds the visible paint of a room picture. Reading a picture back from the graphics card
+## stops the game for a moment, so loading screens do this before the map is opened.
+static func measure_room_art(texture: Texture2D) -> void:
+	if texture == null or is_room_art_measured(texture):
+		return
+	var image := texture.get_image()
+	if image == null:
+		return
+	if image.is_compressed():
+		image.decompress()
+	_room_art_bounds[texture] = Rect2(image.get_used_rect())
+
+
+static func is_room_art_measured(texture: Texture2D) -> bool:
+	return _room_art_bounds.has(texture)
+
+
 ## Fit the visible paint, ignoring the generous transparent margins of generated icons.
 ## Only the draw region changes: the source PNG and the world-layer artwork stay intact.
 static func room_illustration(
 	item: CanvasItem, texture: Texture2D, center: Vector2, half: Vector2
 ) -> void:
-	if texture == null:
-		return
-	if not _room_art_bounds.has(texture):
-		var image := texture.get_image()
-		if image == null:
-			return
-		if image.is_compressed():
-			image.decompress()
-		_room_art_bounds[texture] = Rect2(image.get_used_rect())
-	var source: Rect2 = _room_art_bounds[texture]
+	measure_room_art(texture)
+	var source: Rect2 = _room_art_bounds.get(texture, Rect2())
 	if not source.has_area():
 		return
 	var fit := minf(half.x * 2.0 / source.size.x, half.y * 2.0 / source.size.y)

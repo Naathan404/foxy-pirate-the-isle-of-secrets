@@ -32,7 +32,6 @@ const WARNING_LIFT_METERS := 0.06
 const EMBER_METERS := 0.4
 const EMBER_SPREAD_METERS := Vector3(2.4, 1.6, 0.6)
 const EMBER_TEXTURE_PIXELS := 32
-const PREWARM_SECONDS := 0.25
 const WALL_SHOCKWAVE_DURATION := 0.4
 const WALL_SHOCKWAVE_STRENGTH := 0.016
 const WALL_SHOCKWAVE_COLOR := Color("ff9c46")
@@ -133,9 +132,6 @@ func emit_skill_cue(
 	cue: StringName, at: Vector3, radius: float = 0.0, target_node: Node = null
 ) -> void:
 	match cue:
-		# `radius` carries the size of the hidden copies.
-		&"prewarm":
-			_prewarm_effects(at, radius)
 		# `radius` carries the strength of the pulse, from 0 to 1.
 		&"power_up":
 			_cue_power_up(radius)
@@ -280,26 +276,15 @@ func spawn_move_dust(at: Vector3, heading: Vector3, heavy: bool = false) -> void
 	tween.chain().tween_callback(puff.queue_free)
 
 
-## Draws one tiny copy of each skill effect at `hidden_at`, so a skill's first use does not
-## stall on new shaders and textures. Silent: no sound, shake or screen flash.
-func _prewarm_effects(hidden_at: Vector3, size: float) -> void:
-	_spawn_explosion(hidden_at, size)
-	_spawn_ground_decal("PrewarmAsh", ASH_SCORCH_TEXTURE, hidden_at, size, 0.0, -1)
-	_spawn_ground_decal("PrewarmCrater", PROPS_SHEET, hidden_at, size, 0.0, CRATER_FRAME)
-	spawn_move_dust(hidden_at + Vector3.DOWN, Vector3.BACK)
-	var dust := create_dust_emitter()
-	var warning := BlubberbeardAttackWarning.new(size)
-	boss.add_child(warning)
-	var embers := aura.duplicate() as CPUParticles3D
-	boss.add_child(embers)
-	for node: Node3D in [dust, warning, embers]:
-		node.top_level = true
-		node.global_position = hidden_at
-		node.visible = true
-		node.reset_physics_interpolation()
-		get_tree().create_timer(PREWARM_SECONDS).timeout.connect(node.queue_free)
-	dust.emitting = true
-	embers.emitting = true
+## The skill effects with a look of their own, not in the tree yet, for the loading screen to draw
+## once. The other effects are plain sprites like those of any room.
+func build_warmup_visuals() -> Array[Node]:
+	return [
+		EXPLOSION.instantiate(),
+		BlubberbeardAttackWarning.new(),
+		_build_dust_emitter(),
+		aura.duplicate(),
+	]
 
 
 func spawn_barrel_ash(at: Vector3, radius: float) -> void:
@@ -307,6 +292,12 @@ func spawn_barrel_ash(at: Vector3, radius: float) -> void:
 
 
 func create_dust_emitter() -> CPUParticles3D:
+	var emitter := _build_dust_emitter()
+	boss.add_child(emitter)
+	return emitter
+
+
+func _build_dust_emitter() -> CPUParticles3D:
 	var emitter := CPUParticles3D.new()
 	emitter.name = "ChargeDust"
 	emitter.emitting = false
@@ -340,7 +331,6 @@ func create_dust_emitter() -> CPUParticles3D:
 	material.particles_anim_loop = false
 	mesh.material = material
 	emitter.mesh = mesh
-	boss.add_child(emitter)
 	emitter.position.y = 0.55
 	return emitter
 

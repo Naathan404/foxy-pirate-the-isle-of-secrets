@@ -29,6 +29,7 @@ không chặn chuột hay bàn phím.
 | **M** | Mở / đóng bản đồ. |
 | **Esc** | Tạm dừng trong gameplay; đóng hoặc quay lại trong menu đang mở. |
 | **F1** | Ẩn / hiện HUD của nhân vật. |
+| **Giữ T** | Mở vòng biểu cảm, đưa chuột chọn điệu nhảy rồi thả T để Foxy nhảy. Di chuyển hoặc tấn công để dừng. Không mở được khi có quái gần đó. |
 
 ## 2. Di chuyển và chiến đấu
 
@@ -44,7 +45,7 @@ không chặn chuột hay bàn phím.
 | --- | --- | --- |
 | **Dagger** | Nhấn từng lần để nối combo; giữ chuột không tự nối combo. | **Returning Dagger:** giữ để ngắm, thả để ném dao quay về. |
 | **Storm Bow** | Nhấn để bắn; giữ để tiếp tục bắn khi đòn sẵn sàng và còn tên. | **Stormstring:** giữ để tụ lực, thả để bắn chùm tên. Thả sớm cho chùm nhỏ hơn. |
-| **Thunderpike** | Nhấn để đâm theo hướng ngắm. | **Thunder Star:** nhấn để thi triển chuỗi lướt tấn công hình sao. |
+| **Thunderpike** | Nhấn liên tiếp theo hướng ngắm: đâm, vung lên, đâm, vung lên, rồi nhảy bổ xuống đất. | **Thunder Star:** nhấn để thi triển chuỗi lướt tấn công hình sao. |
 | **Hellfire Blunderbuss** | Nhấn để bắn; giữ để bắn tiếp khi sẵn sàng. Súng tự nạp lại theo cơ chế băng đạn. | **Broadside Blast:** nhấn để tung phát bắn hình nón mạnh. |
 | **Meteor Staff** | Đặt chuột chọn vị trí rồi nhấn để gọi thiên thạch. | **Meteor Rain:** đặt chuột chọn vị trí rồi nhấn để gọi mưa thiên thạch. |
 
@@ -122,9 +123,12 @@ Không suy ra rằng X có thể dùng cho mọi menu: X được gán cho hành
 
 ### Charms — trang bị charm
 
-- Chọn charm trong danh sách.
-- Nhấn ô **Q / E / Space** trên giao diện để chọn ô đích.
-- Nhấn **Equip** hoặc **Unequip** để gắn/gỡ theo điều kiện của game.
+- **Kéo thả bằng chuột trái** charm vào ô để gắn. Ô đã có charm thì charm cũ được thay ra;
+  kéo từ ô này sang ô khác để chuyển hoặc đổi chỗ; kéo ra danh sách để gỡ.
+- Trỏ chuột vào charm rồi nhấn **Q / E / Space** để gắn vào đúng ô đó.
+- **Nhấp đúp** vào charm trong danh sách để gắn, vào ô để gỡ.
+- Hoặc chọn charm rồi nhấn nút dưới bảng chi tiết; tên nút ghi rõ sẽ gắn, thay, chuyển,
+  đổi chỗ hay gỡ. Nhấn một ô trước nếu muốn tự chọn ô đích.
 
 ### Journey / Voyage Log
 

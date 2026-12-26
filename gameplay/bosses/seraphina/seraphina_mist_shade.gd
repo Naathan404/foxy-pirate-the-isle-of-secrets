@@ -16,13 +16,16 @@ const VISUAL_STATE := SeraphinaVisualBridge.VisualState
 @export_range(0.0, 60.0, 1.0, "suffix:deg") var slither_sway_degrees: float = 24.0
 @export_range(0.1, 3.0, 0.1, "suffix:Hz") var slither_sway_hz: float = 0.6
 
+## The mist trails behind her at this share of her speed, so it still covers her tail.
+@export_range(0.0, 1.0, 0.05) var mist_follow_ratio: float = 0.45
+
 var _velocity := Vector3.ZERO
 var _leave_direction := Vector3.ZERO
 var _leave_seconds := 0.0
 
 
 func _ready() -> void:
-	body.set_shrouded()
+	body.is_shrouded = true
 	body.set_tail_colliders_enabled(false)
 	body.play_state(VISUAL_STATE.COILED_IDLE, Vector3.RIGHT)
 	body.reset_tail(global_position, Vector3.RIGHT)
@@ -36,6 +39,7 @@ func _physics_process(delta: float) -> void:
 		var sway := deg_to_rad(slither_sway_degrees) * sin(TAU * slither_sway_hz * _leave_seconds)
 		_velocity = _leave_direction.rotated(Vector3.UP, sway) * slither_speed_mps
 		global_position += _velocity * delta
+		fog.global_position -= _velocity * (1.0 - mist_follow_ratio) * delta
 		body.play_state(VISUAL_STATE.PATROL_SLITHER, _velocity)
 	body.update_tail_path(global_position, _velocity, 0.0, delta)
 
@@ -54,26 +58,31 @@ func hide_now() -> void:
 ## The mist rolls in, then thins just enough to show someone standing in it.
 func gather(facing: Vector3, gather_seconds: float, reveal_seconds: float) -> void:
 	body.play_state(VISUAL_STATE.COILED_IDLE, facing)
-	body.set_shroud_reveal(0.0)
-	body.visible = false
+	body.shroud_reveal = 0.0
+	body.shroud_dissolve = 1.0
+	body.visible = true
 	fog.visible = true
 	set_physics_process(true)
 	var tween := create_tween()
 	tween.tween_property(fog, "density", hiding_density, gather_seconds)
-	tween.tween_callback(body.show)
-	tween.tween_method(body.set_shroud_reveal, 0.0, 1.0, reveal_seconds)
+	tween.tween_property(body, "shroud_reveal", 1.0, reveal_seconds)
+	tween.parallel().tween_property(body, "shroud_dissolve", 0.0, reveal_seconds * 0.7)
 	tween.parallel().tween_property(fog, "density", veil_density, reveal_seconds)
 	await tween.finished
 
 
-## She turns and slithers off along `direction`; the mist closes around her and follows. The
-## node frees itself after `seconds`, so give her enough time to leave the screen.
+## She turns and slithers off along `direction`; the mist closes around her and follows. Her
+## body is too long to clear the screen, so what is left of it breaks up into the mist. The node
+## frees itself after `seconds`.
 func leave(direction: Vector3, seconds: float) -> void:
 	_leave_direction = Vector3(direction.x, 0.0, direction.z).normalized()
 	_leave_seconds = 0.0
 	var tween := create_tween()
 	tween.tween_property(fog, "density", hiding_density, seconds * 0.25)
 	tween.tween_property(fog, "density", 0.0, seconds * 0.75)
+	var dissolve := create_tween()
+	dissolve.tween_interval(seconds * 0.25)
+	dissolve.tween_property(body, "shroud_dissolve", 1.0, seconds * 0.45)
 	await tween.finished
 	queue_free()
 

@@ -1,6 +1,8 @@
 class_name BoundedFollowCamera3D
 extends Camera3D
 
+const SCREEN_CENTER := Vector2(0.5, 0.5)
+
 @export_group("Movement Bob")
 @export var movement_bob_enabled: bool = true
 @export_range(0.0, 0.5, 0.005) var bob_horizontal_amplitude: float = 0.035
@@ -38,6 +40,8 @@ var _skill_framing_point := Vector3.ZERO
 var _area_framing_owner: WeakRef
 var _area_framing_point := Vector3.ZERO
 var _area_distance_scale := 1.0
+var _area_screen_anchor := SCREEN_CENTER
+var _area_distance_tween: Tween
 var _area_blend := 0.0
 var _area_blend_seconds := 0.0
 
@@ -84,13 +88,43 @@ func _process(delta: float) -> void:
 func begin_area_framing(
 	owner_node: Node, world_point: Vector3, distance_scale: float, blend_seconds: float
 ) -> void:
+	if _area_distance_tween != null and _area_distance_tween.is_valid():
+		_area_distance_tween.kill()
 	_area_framing_owner = weakref(owner_node)
 	_area_framing_point = world_point
 	_area_distance_scale = maxf(1.0, distance_scale)
+	_area_screen_anchor = SCREEN_CENTER
 	_area_blend_seconds = maxf(0.0, blend_seconds)
 	if _area_blend_seconds <= 0.0:
 		_area_blend = 1.0
 	_reset_dash_follow()
+
+
+## An area framing that moves in: `distance_scale` may go below 1, and `world_point` lands on
+## `screen_anchor` (0..1 across the screen), so a menu can cover the other side. End it with
+## end_area_framing().
+func begin_close_up(
+	owner_node: Node,
+	world_point: Vector3,
+	distance_scale: float,
+	screen_anchor: Vector2,
+	blend_seconds: float
+) -> void:
+	begin_area_framing(owner_node, world_point, distance_scale, blend_seconds)
+	_area_distance_scale = distance_scale
+	_area_screen_anchor = screen_anchor
+
+
+## Moves an active close-up nearer or farther without restarting its blend.
+func lean_close_up(owner_node: Node, distance_scale: float, duration_seconds: float) -> void:
+	if _area_framing_owner == null or _area_framing_owner.get_ref() != owner_node:
+		return
+	if _area_distance_tween != null and _area_distance_tween.is_valid():
+		_area_distance_tween.kill()
+	_area_distance_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_area_distance_tween.tween_property(
+		self, "_area_distance_scale", distance_scale, duration_seconds
+	)
 
 
 ## Reframe an active area without restarting its blend or dash camera state.
@@ -326,4 +360,18 @@ func _apply_area_framing(follow_position: Vector3, delta: float) -> Vector3:
 	# above Foxy, which at this range would push the whole area into the top half.
 	var distance := _follow_offset.length() * _area_distance_scale
 	var overview := _area_framing_point + global_basis.z.normalized() * distance
+	if not _area_screen_anchor.is_equal_approx(SCREEN_CENTER):
+		overview += _get_anchor_shift(distance)
 	return follow_position.lerp(overview, weight)
+
+
+## Slides the camera in its own plane so a point `distance` ahead leaves mid screen for the anchor.
+func _get_anchor_shift(distance: float) -> Vector3:
+	var viewport_size := get_viewport().get_visible_rect().size
+	var view_height := 2.0 * distance * tan(deg_to_rad(fov) * 0.5)
+	var view_width := view_height * viewport_size.x / viewport_size.y
+	var from_center := _area_screen_anchor - SCREEN_CENTER
+	return (
+		global_basis.y.normalized() * from_center.y * view_height
+		- global_basis.x.normalized() * from_center.x * view_width
+	)

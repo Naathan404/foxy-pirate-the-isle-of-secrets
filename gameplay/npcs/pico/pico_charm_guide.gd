@@ -103,6 +103,8 @@ func _exit_tree() -> void:
 
 
 func _resume_lesson() -> void:
+	if _manager.are_charms_debug_granted():
+		return
 	if not player.charm_registry.is_owned(charm.charm_id):
 		return
 	if _is_equipped():
@@ -114,7 +116,7 @@ func _resume_lesson() -> void:
 
 
 func _on_charm_owned(charm_id: StringName) -> void:
-	if charm_id == charm.charm_id:
+	if charm_id == charm.charm_id and not _manager.are_charms_debug_granted():
 		_begin.call_deferred()
 
 

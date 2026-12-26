@@ -2,11 +2,14 @@ extends CanvasLayer
 ## Tutorial reuses inventory fonts and the existing dialogue paper/nameplate.
 
 signal dialogue_finished
-signal speech_changed(active: bool)
 ## Someone who is neither Foxy nor Pico starts or stops talking, e.g. Madame Croak.
 signal guest_speech_changed(active: bool)
+signal speech_changed(active: bool, mood: PICO_MOODS.Mood)
+## Emitted during `open_eyes()` once the eyelids no longer hide the scene.
+signal eyes_nearly_open
 
 const TEXT_FORMAT := preload("res://gameplay/ui/dialogue_text_format.gd")
+const PICO_MOODS := preload("res://gameplay/npcs/pico/pico_moods.gd")
 const TYPING_SOUND := preload("res://gameplay/ui/dialogue_typing_sound.gd")
 const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
 const UI_FONTS := preload("res://ui/shared/ui_fonts.gd")
@@ -26,6 +29,8 @@ const CONTINUE_OFFSET_PIXELS := Vector2(-137.0, -44.0)
 const CONTINUE_FADE_SECONDS := 0.6
 const CONTINUE_DIM_ALPHA := 0.55
 const EYES := preload("res://gameplay/npcs/pico/waking_eyes.gdshader")
+## Into the last, 1.6 s long, opening of the eyes.
+const EYES_NEARLY_OPEN_SECONDS := 1.3
 const TYPE_SPEED := 42.0
 const FLOATING_FONT_SIZE := 32
 const FLOATING_TEXT_SIDE_MARGIN := 0.16
@@ -91,6 +96,7 @@ var _veil: ColorRect
 var _root: Control
 var _speech_active := false
 var _guest_speech_active := false
+var _speech_mood := PICO_MOODS.Mood.NORMAL
 var _reminder_speech_seconds := 0.0
 var _typing_sound: TYPING_SOUND
 var _spoken_text := ""
@@ -207,6 +213,7 @@ func open_eyes() -> void:
 	wake.tween_method(_set_eye_open, 0.65, 0.28, 0.3)
 	wake.tween_method(_set_eye_open, 0.28, 1.0, 1.6)
 	wake.parallel().tween_method(_set_eye_haze, 1.0, 0.0, 1.6)
+	wake.parallel().tween_callback(eyes_nearly_open.emit).set_delay(EYES_NEARLY_OPEN_SECONDS)
 	await wake.finished
 	_eyes.hide()
 
@@ -430,12 +437,16 @@ func _format_input_hints(text: String) -> String:
 func _set_speech_active(active: bool) -> void:
 	_set_guest_speech_active(active and _is_guest_line())
 	active = active and _is_pico_line()
-	if active == _speech_active:
+	var mood := (
+		PICO_MOODS.mood_of(_lines[_line_index]) if active and talking else PICO_MOODS.Mood.NORMAL
+	)
+	if active == _speech_active and mood == _speech_mood:
 		return
 	_speech_active = active
+	_speech_mood = mood
 	if not active:
 		_audio.stop_dialogue_cue(self)
-	speech_changed.emit(active)
+	speech_changed.emit(active, mood)
 
 
 func _is_pico_line() -> bool:

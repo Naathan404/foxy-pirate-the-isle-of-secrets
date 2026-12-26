@@ -148,6 +148,13 @@ func prepare_arrival() -> void:
 	_status.text = TEXT.text("GAME_TEXT_0619")
 
 
+## `ratio` is the share of the room's effects that is ready.
+func report_preparation(ratio: float) -> void:
+	_target_progress = maxf(
+		_target_progress, lerpf(ARRIVAL_PROGRESS, LANDING_PROGRESS, clampf(ratio, 0.0, 1.0))
+	)
+
+
 func prepare_render() -> void:
 	_target_progress = maxf(_target_progress, LANDING_PROGRESS)
 	_status.text = TEXT.text("GAME_TEXT_0318")

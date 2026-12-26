@@ -63,6 +63,17 @@ func get_duration() -> float:
 	return _duration
 
 
+## The pieces without a building, for the loading screen to draw before the first repair.
+func build_warmup_visual() -> MeshInstance3D:
+	var visual := MeshInstance3D.new()
+	visual.mesh = _build_mesh(Vector2.ONE)
+	var material := ShaderMaterial.new()
+	material.shader = SHADER
+	visual.material_override = material
+	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return visual
+
+
 func sample(clock_seconds: float) -> void:
 	if _material == null:
 		return

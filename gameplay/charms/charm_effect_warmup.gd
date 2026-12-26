@@ -13,6 +13,8 @@ const SCENE_PATHS: PackedStringArray = [
 	"res://assets/vfx/charm_direction_indicator/charm_direction_indicator.tscn",
 	"res://assets/vfx/charm_target_indicator/charm_target_indicator.tscn",
 ]
+const VFX_WARMUP := preload("res://gameplay/weapons/vfx_warmup.gd")
+const RAIN_ARROW_SCENE_PATH := "res://gameplay/charms/active/arrow_rain_attack.tscn"
 const KRAKEN_TENTACLE_SCENE_PATH := "res://gameplay/charms/active/kraken_tentacle.tscn"
 const TENTACLE_NODE_NAME := "Flesh"
 ## Sprite sheets that CharmSpriteVfx plays: the Buckshot Salvo shot and the Tide Grapple hook.
@@ -30,12 +32,13 @@ const FISSURE_POINTS := 3
 
 
 ## `holder` must be in the tree.
-static func build(holder: Node3D, _player: Node3D) -> Array[Node]:
+static func build(holder: Node3D) -> Array[Node]:
 	var nodes: Array[Node] = []
 	for path: String in SCENE_PATHS:
 		var node := (load(path) as PackedScene).instantiate()
 		_strip_scripts(node)
 		nodes.append(node)
+	nodes.append(VFX_WARMUP.copy_projectile_sprite(RAIN_ARROW_SCENE_PATH))
 	_spawn_blasts(holder)
 	_spawn_flashes(holder)
 	_spawn_kraken(holder)

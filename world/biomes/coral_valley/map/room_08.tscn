@@ -1,12 +1,13 @@
 [gd_scene format=3 uid="uid://cndkbfhqp65jb"]
 
-[ext_resource type="PackedScene" path="res://gameplay/bosses/blubberbeard/rematch_reward_chest.tscn" id="rematch_chest"]
 [ext_resource type="PackedScene" uid="uid://bbauj40amsqe3" path="res://world/biomes/coral_valley/base_scenes/boss_room.tscn" id="1_base"]
 [ext_resource type="Texture2D" uid="uid://w2xkqbcq360r" path="res://assets/sprites/biomes/coral_valley/coral_valley_pier_straight_left.png" id="9_kyofr"]
 [ext_resource type="Texture2D" uid="uid://juwn5uhu522c" path="res://assets/sprites/biomes/coral_valley/boss/boss_bridge_1.png" id="20_wvupq"]
 [ext_resource type="Texture2D" uid="uid://c1526agcxx516" path="res://assets/sprites/biomes/coral_valley/boss/boss_bridge_2.png" id="21_3v6ob"]
 [ext_resource type="Shader" uid="uid://cql5r6tv66hni" path="res://world/components/arena_darkness.gdshader" id="arena_darkness_shader"]
 [ext_resource type="Script" uid="uid://cyxx63ydhrqle" path="res://world/biomes/coral_valley/blubberbeard_arena_room.gd" id="arena_script"]
+[ext_resource type="Resource" path="res://data/buildings/coral_blubberbeard_waystone.tres" id="arena_waystone"]
+[ext_resource type="Texture2D" uid="uid://cqux7a42crr8" path="res://assets/sprites/buildings/waystone/checkpoint_waystone_v2.png" id="art_waystone"]
 [ext_resource type="PackedScene" uid="uid://d2iseqdcsafil" path="res://world/effects/room_atmosphere.tscn" id="atmosphere"]
 [ext_resource type="Script" uid="uid://3rsp6bolleng" path="res://world/components/backdrop_sprite.gd" id="backdrop_sprite"]
 [ext_resource type="PackedScene" uid="uid://c60eka7xvsqh8" path="res://gameplay/bosses/blubberbeard/blubberbeard.tscn" id="boss"]
@@ -14,11 +15,6 @@
 [ext_resource type="Resource" uid="uid://cuwd3slt6uqi6" path="res://world/gimmick/storm/profiles/blubberbeard_lightning.tres" id="boss_lightning"]
 [ext_resource type="PackedScene" uid="uid://bw3d3kbijk4sj" path="res://world/biomes/coral_valley/objects/campfire.tscn" id="campfire"]
 [ext_resource type="PackedScene" path="res://world/effects/campfire_embers.tscn" id="campfire_embers"]
-[ext_resource type="PackedScene" path="res://world/biomes/coral_valley/boss_arena/tide_seal_pillar.tscn" id="tide_pillar"]
-[ext_resource type="Script" path="res://world/biomes/coral_valley/boss_arena/tide_seal_reveal.gd" id="tide_reveal"]
-[ext_resource type="PackedScene" path="res://gameplay/buildings/building_site.tscn" id="waystone_site"]
-[ext_resource type="Texture2D" uid="uid://cqux7a42crr8" path="res://assets/sprites/buildings/waystone/checkpoint_waystone_v2.png" id="art_waystone"]
-[ext_resource type="Resource" path="res://data/buildings/coral_blubberbeard_waystone.tres" id="arena_waystone"]
 [ext_resource type="Texture2D" uid="uid://ewpm415oij0y" path="res://world/biomes/hub/ground/hub_cloud_noise.tres" id="cloud_noise"]
 [ext_resource type="Script" uid="uid://bt1jpjinsi36l" path="res://world/biomes/coral_valley/boss_arena/boss_cutscene_stage.gd" id="cutscene_stage"]
 [ext_resource type="Shader" uid="uid://xgawwnrr4b35" path="res://world/biomes/coral_valley/effects/coral_grade.gdshader" id="grade_shader"]
@@ -31,6 +27,7 @@
 [ext_resource type="Resource" path="res://world/biomes/coral_valley/palettes/cursed_tempest.tres" id="palette_tempest"]
 [ext_resource type="Script" uid="uid://8qmlqprmf5fg" path="res://world/biomes/coral_valley/objects/random_props.gd" id="random_props"]
 [ext_resource type="Texture2D" uid="uid://j11paf5xescd" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_08_rocks.png" id="reef_rocks"]
+[ext_resource type="PackedScene" path="res://gameplay/bosses/blubberbeard/rematch_reward_chest.tscn" id="rematch_chest"]
 [ext_resource type="Shader" uid="uid://corjgk1dfjdvh" path="res://world/biomes/coral_valley/ground/coral_sand_ground.gdshader" id="sand_shader"]
 [ext_resource type="Texture2D" uid="uid://sobs5f2fhslr" path="res://assets/sprites/biomes/coral_valley/coral_valley_room_08_ground.png" id="sand_texture"]
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/seaweed_1.tscn" id="seaweed_1"]
@@ -51,8 +48,11 @@
 [ext_resource type="Texture2D" uid="uid://478m52utxkq0" path="res://assets/sprites/biomes/coral_valley/props/beach_stone_1.png" id="tex_rock_1"]
 [ext_resource type="Texture2D" uid="uid://cq6xymhhukdf5" path="res://assets/sprites/biomes/coral_valley/props/beach_stone_3.png" id="tex_rock_2"]
 [ext_resource type="Texture2D" uid="uid://byj65ay5nx1u5" path="res://assets/sprites/biomes/coral_valley/props/beach_stone_2.png" id="tex_rock_3"]
+[ext_resource type="PackedScene" uid="uid://dvmdoru34ca35" path="res://world/biomes/coral_valley/boss_arena/tide_seal_pillar.tscn" id="tide_pillar"]
+[ext_resource type="Script" uid="uid://dtrvrtox4v1i7" path="res://world/biomes/coral_valley/boss_arena/tide_seal_reveal.gd" id="tide_reveal"]
+[ext_resource type="PackedScene" uid="uid://xlpw6ywxnpnr" path="res://gameplay/buildings/building_site.tscn" id="waystone_site"]
 
-[sub_resource type="Environment" id="Environment_d7l3p"]
+[sub_resource type="Environment" id="Environment_scpej"]
 resource_local_to_scene = true
 background_mode = 1
 background_color = Color(0.02, 0.07, 0.11, 1)
@@ -76,7 +76,7 @@ height = 256
 noise = SubResource("FastNoiseLite_water")
 seamless = true
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_inak0"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5ciem"]
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("lagoon_shader")
@@ -108,9 +108,9 @@ shader_parameter/rock_color = Color(0.3, 0.27, 0.32, 1)
 shader_parameter/rock_light_color = Color(0.56, 0.5, 0.53, 1)
 shader_parameter/rock_ink_color = Color(0.21, 0.13, 0.15, 1)
 
-[sub_resource type="QuadMesh" id="QuadMesh_oyxch"]
+[sub_resource type="QuadMesh" id="QuadMesh_rxnkx"]
 resource_local_to_scene = true
-material = SubResource("ShaderMaterial_inak0")
+material = SubResource("ShaderMaterial_5ciem")
 size = Vector2(400, 400)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sand"]
@@ -152,7 +152,7 @@ size = Vector3(0.28, 0.22, 0.28)
 [sub_resource type="Gradient" id="SplashColors"]
 colors = PackedColorArray(0.85, 0.96, 1, 0.95, 0.62, 0.52, 0.42, 0)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_mqt60"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mafr5"]
 resource_local_to_scene = true
 shader = ExtResource("grade_shader")
 shader_parameter/exposure = 1.0
@@ -204,7 +204,7 @@ open_exits = 8
 left_destination_scene = "res://world/biomes/coral_valley/map/room_07.tscn"
 
 [node name="WorldEnvironment" parent="General" parent_id_path=PackedInt32Array(461960862) index="0" unique_id=212262502]
-environment = SubResource("Environment_d7l3p")
+environment = SubResource("Environment_scpej")
 
 [node name="DirectionalLight3D" parent="General" parent_id_path=PackedInt32Array(461960862) index="1" unique_id=1545493744]
 transform = Transform3D(0.38176, 0.569032, -0.728328, 0, 0.788011, 0.615661, 0.924261, -0.235035, 0.300831, 0, 14, 12)
@@ -217,7 +217,7 @@ directional_shadow_max_distance = 60.0
 
 [node name="VoidSmoke" parent="General" parent_id_path=PackedInt32Array(461960862) index="2" unique_id=593468596]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0.023241043, -1.2184002, 0.012901783)
-mesh = SubResource("QuadMesh_oyxch")
+mesh = SubResource("QuadMesh_rxnkx")
 
 [node name="LeftPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="3" unique_id=192273160]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -46.8032, -0.09624863, 0)
@@ -293,13 +293,13 @@ counter_cooldown = 7.5
 [node name="BossEncounter" type="Node" parent="." index="7" unique_id=873786783 node_paths=PackedStringArray("boss", "room", "activation_area", "reward_spot")]
 script = ExtResource("boss_encounter")
 encounter_id = &"captain_blubberbeard"
-claimed_elsewhere = Array[StringName]([&"key_tide"])
-reward_spot = NodePath("../RewardSpot")
-rematch_reward_chest = ExtResource("rematch_chest")
 boss = NodePath("../CaptainBlubberbeard")
 room = NodePath("..")
 activation_area = NodePath("../BossEntryArea")
 starts_fight_on_entry = false
+claimed_elsewhere = Array[StringName]([&"key_tide"])
+reward_spot = NodePath("../RewardSpot")
+rematch_reward_chest = ExtResource("rematch_chest")
 
 [node name="BossEntryArea" type="Area3D" parent="." index="8" unique_id=1490596503]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
@@ -1024,7 +1024,7 @@ start_palette = ExtResource("palette_calm")
 [node name="RoomAtmosphere" parent="." index="14" unique_id=1633403622 instance=ExtResource("atmosphere")]
 
 [node name="Vintage" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1633403622, 1300233738) index="0" unique_id=1611482802]
-material = SubResource("ShaderMaterial_mqt60")
+material = SubResource("ShaderMaterial_mafr5")
 
 [node name="WindAndLeaves" parent="RoomAtmosphere/Overlay" parent_id_path=PackedInt32Array(1633403622, 1300233738) index="1" unique_id=1448896067]
 leaf_count = 14
@@ -1061,26 +1061,6 @@ ground_shadow = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 1.4)
 emitting = false
 
-[node name="TideSealPillar" parent="." instance=ExtResource("tide_pillar")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
-
-[node name="RewardSpot" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 6.5)
-
-[node name="VictoryWaystone" parent="." instance=ExtResource("waystone_site")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.252, -1.5)
-definition = ExtResource("arena_waystone")
-artwork = ExtResource("art_waystone")
-height_meters = 2.8
-footprint_meters = Vector2(2.8, 1.5)
-
-[node name="TideSealReveal" type="Node" parent="." node_paths=PackedStringArray("stage", "pillar", "camp")]
-script = ExtResource("tide_reveal")
-stage = NodePath("../CutsceneStage")
-pillar = NodePath("../TideSealPillar")
-camp = [NodePath("../VictoryCamp"), NodePath("../VictoryWaystone")]
-waystone = ExtResource("arena_waystone")
-
 [node name="BossStorm" type="Node3D" parent="." index="18" unique_id=313185410]
 script = ExtResource("storm_director")
 profile = ExtResource("boss_lightning")
@@ -1113,6 +1093,26 @@ crown = NodePath("../StormCrown")
 sun = NodePath("../General/DirectionalLight3D")
 ground = NodePath("../Environment/BaseGround/Sprite3D")
 darkness = NodePath("../ArenaDarkness")
+
+[node name="TideSealPillar" parent="." index="24" unique_id=1063131089 instance=ExtResource("tide_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 0)
+
+[node name="RewardSpot" type="Marker3D" parent="." index="25" unique_id=592298452]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252, 6.5)
+
+[node name="VictoryWaystone" parent="." index="26" unique_id=1729144995 instance=ExtResource("waystone_site")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.252, -1.5)
+definition = ExtResource("arena_waystone")
+artwork = ExtResource("art_waystone")
+height_meters = 2.8
+footprint_meters = Vector2(2.8, 1.5)
+
+[node name="TideSealReveal" type="Node" parent="." index="27" unique_id=1868999085 node_paths=PackedStringArray("stage", "pillar", "camp")]
+script = ExtResource("tide_reveal")
+stage = NodePath("../CutsceneStage")
+pillar = NodePath("../TideSealPillar")
+camp = [NodePath("../VictoryCamp"), NodePath("../VictoryWaystone")]
+waystone = ExtResource("arena_waystone")
 
 [editable path="Exits/DownPath"]
 [editable path="Exits/DownPath/SceneChangeTrigger"]

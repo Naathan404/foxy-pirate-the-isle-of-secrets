@@ -34,12 +34,9 @@ const LAST_STAND = preload("res://gameplay/bosses/blubberbeard/blubberbeard_last
 const COUNTER_SHOCK_DURATION := 0.22
 const DEATH_CINEMATIC_CAMERA_HOLD := 2.75
 const COUNTER_SHOCK_RECOIL_SPEED := 4.2
-const COUNTER_PUFF_WINDUP := 0.68
-const SPIKY_THORN_BODY_RADIUS := 2.15
+const COUNTER_PUFF_WINDUP := 0.85
 const FINAL_PHASE_INDEX := 2
-const FOLLOW_UP_WAIT_SECONDS := 0.18
-## Share of his walking speed kept while he swings the anchor round.
-const WHIRLWIND_CHASE_RATIO := 0.25
+const SKILL_RETRY_WAIT_SECONDS := 0.25
 const CUTSCENE_RELEASE_WAIT_SECONDS := 1.0
 
 @export_group("Movement & AI")
@@ -52,17 +49,9 @@ const CUTSCENE_RELEASE_WAIT_SECONDS := 1.0
 @export_range(0.0, 12.0, 0.1, "suffix:m/s") var move_speed: float = 5.6
 @export_range(1.0, 20.0, 0.5, "suffix:m") var preferred_distance: float = 2.8
 @export_range(3.0, 20.0, 0.5, "suffix:m") var circle_outer_distance: float = 7.4
-@export_range(0.0, 0.5, 0.02) var wait_jitter: float = 0.22
 @export var smart_skill_selection: bool = true
-@export_range(0.0, 1.0, 0.05) var phase1_chain_chance: float = 0.3
-@export_range(0.0, 1.0, 0.05) var phase2_chain_chance: float = 0.55
-@export_range(0.0, 1.0, 0.05) var final_phase_chain_chance: float = 0.8
-## Attacks the final phase may add to one chain; earlier phases add a single one.
-@export_range(1, 3, 1) var final_phase_chain_links: int = 2
 ## Share of a leap's flight time the boss aims ahead of Foxy's movement, from phase two on.
 @export_range(0.0, 1.0, 0.05) var leap_lead_ratio: float = 0.7
-@export_range(2.0, 8.0, 0.1, "suffix:m") var ai_close_range: float = 4.5
-@export_range(5.0, 15.0, 0.5, "suffix:m") var ai_mid_range: float = 9.5
 @export_range(1.0, 8.0, 0.2, "suffix:m") var ai_boundary_margin: float = 3.6
 
 @export_group("Spiky Counter & Armor")
@@ -74,8 +63,6 @@ const CUTSCENE_RELEASE_WAIT_SECONDS := 1.0
 @export_range(0.3, 3.0, 0.05, "suffix:s") var spiky_hold_duration: float = 1.25
 
 @export_group("Anchor Slam")
-@export var anchor_slam_enabled: bool = true
-@export_range(1.0, 12.0, 0.1, "suffix:m") var anchor_slam_trigger_range: float = 2.8
 @export_range(1.0, 10.0, 0.1, "suffix:m") var anchor_slam_radius: float = 2.6
 @export_range(0.0, 5.0, 0.1, "suffix:m") var anchor_slam_forward_offset: float = 1.25
 @export_range(0.5, 20.0, 0.5) var anchor_slam_damage: float = 1.5
@@ -83,7 +70,6 @@ const CUTSCENE_RELEASE_WAIT_SECONDS := 1.0
 @export_range(0.2, 3.0, 0.05, "suffix:s") var anchor_slam_windup: float = 0.65
 @export_range(0.2, 3.0, 0.05, "suffix:s") var anchor_slam_enraged_windup: float = 0.57
 @export_range(0.1, 3.0, 0.05, "suffix:s") var anchor_slam_recovery: float = 0.55
-@export_range(0.5, 15.0, 0.1, "suffix:s") var anchor_slam_cooldown: float = 7.5
 
 @export_group("Final Phase")
 ## Reach of the anchor slam and spike body in the final phase (data skills carry their own).
@@ -118,10 +104,7 @@ var _hurt_flinch_cooldown_left: float = 0.0
 var _locomotion: BlubberbeardLocomotion
 var _area_attacks: BlubberbeardAreaAttacks
 var _last_stand := LAST_STAND.new()
-var _queued_follow_up: int = -1
-var _chain_links: int = 0
 var _anchor_slam_active: bool = false
-var _anchor_slam_cooldown_left: float = 0.0
 var _ground_y: float = 0.0
 var _size_rig: BlubberbeardSizeRig
 
@@ -140,8 +123,6 @@ func _on_boss_setup() -> void:
 	damaged.connect(_hit_feedback)
 	_ground_y = global_position.y
 	_ai = AI_CLASS.new()
-	_ai.close_range_meters = ai_close_range
-	_ai.mid_range_meters = ai_mid_range
 	_skydive = SKYDIVE_CTRL.new()
 	_skydive.name = "SkydiveController"
 	add_child(_skydive)
@@ -170,6 +151,7 @@ func _on_boss_setup() -> void:
 func _on_fight_started() -> void:
 	_ground_y = global_position.y
 	_ai.reset()
+	next_skill = 0
 	feedback.fight_started()
 
 
@@ -199,7 +181,6 @@ func fight_tick(delta: float) -> void:
 	_ai.tick(step)
 	_hurt_flinch_cooldown_left = maxf(0.0, _hurt_flinch_cooldown_left - step)
 	_counter_cooldown_left = maxf(0.0, _counter_cooldown_left - step)
-	_anchor_slam_cooldown_left = maxf(0.0, _anchor_slam_cooldown_left - step)
 	_apply_gravity_to_floor(step)
 	if held:
 		_halt_locomotion()
@@ -292,13 +273,13 @@ func hold_for_cutscene() -> void:
 	_hurt_remaining = 0.0
 	_hits_since_counter = 0
 	_pending_counter_burst = false
-	_queued_follow_up = -1
 	state = State.CUTSCENE
 	skill = null
 	_halt_locomotion()
 	velocity = Vector3.ZERO
 	visual.airborne_height = 0.0
 	visual.begin_recovery(BlubberbeardSkillData.Kind.POWDER_BARREL)
+	_size_rig.sync(boss_size_scale)
 
 
 ## `opening_kind` forces the first skill after the cutscene when the phase has it.
@@ -344,9 +325,6 @@ func _choose_next_action() -> void:
 		else:
 			_enter_wait()
 		return
-	if forced_skill_index < 0 and _area_attacks.wants_slam():
-		_area_attacks.begin_slam()
-		return
 	_choose_skill()
 
 
@@ -358,8 +336,23 @@ func _choose_skill() -> void:
 		timer = 0.25
 		return
 	var chosen_idx := _pick_skill_slot(phase)
+	if chosen_idx < 0:
+		state = State.WAIT
+		timer = SKILL_RETRY_WAIT_SECONDS
+		return
 	next_skill = (chosen_idx + 1) % phase.skills.size()
-	_begin_skill(phase.skills[chosen_idx] as BlubberbeardSkillData)
+	var chosen := phase.skills[chosen_idx] as BlubberbeardSkillData
+	if (
+		chosen != null
+		and chosen.kind == BlubberbeardSkillData.Kind.SPIKY_INFLATION
+		and hits_before_counter > 0
+		and _hits_since_counter >= hits_before_counter
+		and _counter_cooldown_left <= 0.0
+	):
+		skill = chosen
+		_begin_spiky_counter()
+		return
+	_begin_skill(chosen)
 
 
 func _begin_skill(chosen: BlubberbeardSkillData) -> void:
@@ -381,6 +374,7 @@ func _begin_skill(chosen: BlubberbeardSkillData) -> void:
 		BlubberbeardSkillData.Kind.POWDER_BARREL:
 			barrage.begin()
 		BlubberbeardSkillData.Kind.SKY_DIVE, BlubberbeardSkillData.Kind.TIDAL_QUAKE:
+			_skydive.begin_sequence(skill.skydive_jump_count)
 			_skydive.begin_windup(_ground_y)
 			_play_sound(1.0)
 		BlubberbeardSkillData.Kind.THUNDER_SPIRAL:
@@ -409,15 +403,13 @@ func _pick_skill_slot(phase: BossPhaseData) -> int:
 		return idx
 	if not smart_skill_selection:
 		return next_skill % phase.skills.size()
-	_ai.close_range_meters = ai_close_range
-	_ai.mid_range_meters = ai_mid_range
 	var near_boundary := (
 		_is_position_near_boundary(target.global_position, ai_boundary_margin)
 		if is_instance_valid(target)
 		else false
 	)
 	return _ai.select_skill_index(
-		phase, phase_index, _flat_distance_to_target(), next_skill, near_boundary
+		phase, phase_index, _flat_distance_to_target(), _current_damage_size_scale(), near_boundary
 	)
 
 
@@ -479,6 +471,10 @@ func _enter_skydive_leap() -> void:
 
 
 func _update_skydive_leap(delta: float) -> void:
+	if _skydive.rebounding:
+		if _skydive.tick_rebound(delta):
+			_enter_skydive_leap()
+		return
 	feedback.skydive_flight_tick(delta, visual.airborne_height, aim_direction)
 	var landed := _skydive.tick_leap(delta)
 	feedback.update_slam_warning(_skydive.leap_progress)
@@ -491,9 +487,16 @@ func _update_skydive_leap(delta: float) -> void:
 		visual.impact(0.34, 0.34)
 		feedback.emit_skill_cue(&"skydive_slam", impact_pos, rad)
 		var quake := skill != null and skill.kind == BlubberbeardSkillData.Kind.TIDAL_QUAKE
-		_enter_recovery()
 		if quake:
+			_enter_recovery()
 			patterns.launch_quake(impact_pos, skill)
+		elif not _skydive.queue_next_leap(skill.skydive_rebound_seconds):
+			_cancel_active_attacks_for_interrupt(false)
+			state = State.STAGGERED
+			timer = skill.skydive_exhaustion_seconds
+			_halt_locomotion()
+			visual.begin_staggered(timer)
+			_size_rig.sync(boss_size_scale)
 
 
 ## The anchor starts behind him, so it has to come round before it reaches Foxy.
@@ -516,12 +519,7 @@ func _enter_whirlwind_spin() -> void:
 
 
 func _update_whirlwind_spin(delta: float) -> void:
-	if is_instance_valid(target):
-		var step_dir := _flat_direction_to(target.global_position)
-		_set_horizontal_velocity(step_dir * move_speed * WHIRLWIND_CHASE_RATIO)
-		visual.face_direction(step_dir)
-	else:
-		_halt_locomotion()
+	_halt_locomotion()
 	move_and_slide()
 	feedback.whirlwind_spin_tick(delta, global_position)
 	var spinning := _whirlwind_rig.tick_spin(delta)
@@ -534,21 +532,18 @@ func _update_whirlwind_spin(delta: float) -> void:
 
 
 func _execute_spiky_burst() -> void:
+	feedback.hide_slam_warning()
 	feedback.spikes_release()
 	visual.impact(0.28, 0.30)
 	_play_sound(1.55)
 	var dmg := skill.damage if skill != null else (2.0 if phase_index > 0 else 1.5)
 	var rad := _current_spike_burst_radius()
 	var hold_dur := _current_spiky_hold_duration()
-	var thorn_rad := SPIKY_THORN_BODY_RADIUS * _current_damage_size_scale() * _reach_scale()
 	_area_attacks.burst(global_position, rad, dmg, &"boss_spiky_burst", 1.8)
-	_area_attacks.begin_thorns(dmg, thorn_rad)
 	state = State.SPIKY_HOLD
 	timer = hold_dur
 	visual.begin_spike_burst(hold_dur)
 	_size_rig.sync(boss_size_scale)
-	_show_aoe_warning(global_position, thorn_rad)
-	feedback.update_slam_warning(1.0)
 	_pending_counter_burst = false
 
 
@@ -575,6 +570,7 @@ func _execute_venom_spit() -> void:
 
 
 func _begin_spiky_counter() -> void:
+	_ai.mark_used(BlubberbeardSkillData.Kind.SPIKY_INFLATION)
 	_hits_since_counter = 0
 	_hurt_remaining = 0.0
 	_counter_cooldown_left = counter_cooldown
@@ -597,7 +593,7 @@ func _update_counter_shock(delta: float) -> void:
 		_halt_locomotion()
 		skill = _find_spike_skill()
 		state = State.WINDUP
-		timer = COUNTER_PUFF_WINDUP
+		timer = skill.windup if skill != null else COUNTER_PUFF_WINDUP
 		visual.begin_windup(BlubberbeardSkillData.Kind.SPIKY_INFLATION)
 		_show_aoe_warning(global_position, _current_spike_burst_radius())
 
@@ -605,50 +601,17 @@ func _update_counter_shock(delta: float) -> void:
 func _enter_recovery() -> void:
 	_cancel_active_attacks_for_interrupt(false)
 	var prev_kind := skill.kind if skill != null else BlubberbeardSkillData.Kind.POWDER_BARREL
-	_size_rig.sync(boss_size_scale)
 	state = State.RECOVERY
 	var is_slam := prev_kind == BlubberbeardSkillData.Kind.ANCHOR_SLAM
 	timer = anchor_slam_recovery if is_slam else (skill.recovery if skill != null else 0.55)
 	visual.begin_recovery(PATTERNS.pose_kind(prev_kind), timer)
-	_plan_follow_up(prev_kind)
-
-
-func _plan_follow_up(finished_kind: int) -> void:
-	_queued_follow_up = -1
-	# Chains are capped, so every one still ends in a punish window.
-	var max_links := final_phase_chain_links if is_final_phase() else 1
-	if _chain_links >= max_links or not smart_skill_selection or not is_instance_valid(target):
-		return
-	var chance := phase1_chain_chance
-	if is_final_phase():
-		chance = final_phase_chain_chance
-	elif phase_index > 0:
-		chance = phase2_chain_chance
-	if randf() >= chance:
-		return
-	_queued_follow_up = _ai.pick_follow_up(
-		current_phase(),
-		phase_index,
-		finished_kind,
-		_flat_distance_to_target(),
-		_is_position_near_boundary(target.global_position, ai_boundary_margin)
-	)
+	_size_rig.sync(boss_size_scale)
 
 
 func _enter_wait() -> void:
 	state = State.WAIT
 	var phase := current_phase()
-	var base_wait := phase.skill_interval if phase != null else 1.5
-	timer = maxf(
-		0.3, randf_range(base_wait * (1.0 - wait_jitter), base_wait * (1.0 + wait_jitter))
-	)
-	if _queued_follow_up >= 0:
-		forced_skill_index = _queued_follow_up
-		_queued_follow_up = -1
-		_chain_links += 1
-		timer = FOLLOW_UP_WAIT_SECONDS
-	else:
-		_chain_links = 0
+	timer = phase.skill_interval if phase != null else 1.5
 	if _last_stand.running:
 		# Each pattern clears before the next; the captain tires once the last has played out.
 		var busy := patterns.busy_seconds()
@@ -657,7 +620,7 @@ func _enter_wait() -> void:
 		elif busy > 0.0:
 			timer = busy
 		else:
-			_on_stagger_broken(LAST_STAND.EXHAUSTED_SECONDS)
+			_last_stand.finish()
 	_locomotion.reset_strafe()
 
 
@@ -692,15 +655,14 @@ func _on_stagger_broken(duration_seconds: float) -> void:
 	_hits_since_counter = 0
 	_hurt_remaining = 0.0
 	_pending_counter_burst = false
-	_queued_follow_up = -1
 	state = State.STAGGERED
 	if _last_stand.running:
 		_last_stand.finish()
-		duration_seconds = maxf(duration_seconds, LAST_STAND.EXHAUSTED_SECONDS)
 	timer = duration_seconds
 	_halt_locomotion()
 	if is_instance_valid(visual):
 		visual.begin_staggered(duration_seconds)
+		_size_rig.sync(boss_size_scale)
 	if is_instance_valid(feedback):
 		feedback.emit_skill_cue(&"stagger_broken", global_position)
 
@@ -724,7 +686,7 @@ func _cancel_active_attacks_for_interrupt(clear_barrels: bool = true) -> void:
 	if is_instance_valid(_whirlwind_rig):
 		_whirlwind_rig.hide_all()
 	if is_instance_valid(_skydive):
-		_skydive.hide_all()
+		_skydive.cancel_sequence()
 	if clear_barrels:
 		barrage.clear_pending()
 	_anchor_slam_active = false
@@ -741,20 +703,17 @@ func _hit_feedback(_amount: float) -> void:
 	_last_stand.notice_health(hp.current_hp / hp.get_max_hp())
 	if state == State.STAGGERED:
 		return
-	var can_counter := not _has_super_armor()
+	var can_flinch := not _has_super_armor()
 	if _hits_since_counter < hits_before_counter:
 		_hits_since_counter += 1
-	elif can_counter and _counter_cooldown_left <= 0.0 and is_instance_valid(target):
-		_begin_spiky_counter()
-		return
 	var in_open_state := state == State.WAIT or state == State.RECOVERY
-	if can_counter and _hurt_flinch_cooldown_left <= 0.0 and in_open_state:
+	if can_flinch and _hurt_flinch_cooldown_left <= 0.0 and in_open_state:
 		_hurt_remaining = visual.HURT_DURATION
 		_hurt_flinch_cooldown_left = 2.4
 
 
 func _on_phase_entered(index: int) -> void:
-	_queued_follow_up = -1
+	next_skill = 0
 	visual.final_form = index >= FINAL_PHASE_INDEX
 	visual.set_enraged(index > 0)
 	_size_rig.sync(boss_size_scale)
@@ -822,21 +781,19 @@ func stagger_from_pattern(duration_seconds: float) -> bool:
 func _begin_last_stand() -> void:
 	_cancel_active_attacks_for_interrupt()
 	_last_stand.start()
-	_queued_follow_up = -1
 	_hurt_remaining = 0.0
 	_pending_counter_burst = false
 	state = State.WAIT
 	timer = LAST_STAND.INTRO_SECONDS
 	_halt_locomotion()
 	visual.begin_recovery(BlubberbeardSkillData.Kind.POWDER_BARREL)
+	_size_rig.sync(boss_size_scale)
 	feedback.emit_skill_cue(&"power_up", global_position, 1.0)
 
 
 func _observe_target(delta: float) -> void:
 	if is_instance_valid(target):
-		_ai.reading.observe(
-			delta, global_position, target.global_position, ai_close_range, ai_mid_range
-		)
+		_ai.reading.observe(delta, target.global_position)
 
 
 ## Where Foxy is heading, once the boss is angry enough to aim ahead of her.
@@ -959,8 +916,10 @@ func _on_venom_splashed(at: Vector3, pool_radius: float) -> void:
 
 
 ## Shake and flash only when Foxy is hit; attacks also break seaweed and other props.
-func _on_attack_damage_applied(_damage: DamageContext, hit_target: Node, _amount: float) -> void:
+func _on_attack_damage_applied(damage: DamageContext, hit_target: Node, _amount: float) -> void:
 	if hit_target is Player:
+		if damage.tag == &"boss_skydive":
+			_skydive.register_landing_hit(hit_target)
 		feedback.aoe_hit(hit_target)
 
 

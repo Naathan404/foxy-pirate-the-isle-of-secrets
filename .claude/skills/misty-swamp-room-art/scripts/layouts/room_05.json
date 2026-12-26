@@ -15,34 +15,29 @@
   "clearings": [
     [
       0,
-      2,
-      10.5
+      1.5,
+      12
     ]
   ],
   "fog": 0.3,
   "look": {
-    "light_energy": 0.7,
-    "ambient_energy": 0.7,
-    "grade_exposure": 0.95,
-    "grade_vignette": 0.44,
-    "grade_saturation": 0.8
-  },
-  "ponds": [
-    [
-      -14,
-      -15,
-      3,
-      2,
-      0
+    "light_energy": 0.82,
+    "ambient_color": [
+      0.62,
+      0.7,
+      0.76
     ],
-    [
-      14,
-      -15,
-      3,
-      2,
-      0
+    "ambient_energy": 0.78,
+    "grade_exposure": 1.0,
+    "grade_vignette": 0.36,
+    "grade_saturation": 0.84,
+    "grade_tint": [
+      0.93,
+      0.98,
+      0.98
     ]
-  ],
+  },
+  "ponds": [],
   "fireflies": [
     [
       -14,
@@ -51,18 +46,103 @@
     [
       15,
       -12
+    ],
+    [
+      -16.5,
+      9
+    ],
+    [
+      16.5,
+      8
     ]
   ],
   "forest": {
-    "count": 26,
-    "clearing_clearance": 2.5,
-    "in_water_share": 0.2
+    "count": 24,
+    "clearing_clearance": 5.5,
+    "in_water_share": 0.0
   },
   "plants": {
     "stumps": 2,
     "reeds": 10
   },
   "accents": {
-    "count": 2
+    "count": 6
+  },
+  "keep_clear": [
+    [
+      0,
+      -19.6,
+      2.8
+    ],
+    [
+      0,
+      19.5,
+      3
+    ],
+    [
+      -6.5,
+      18.5,
+      2.5
+    ],
+    [
+      6.5,
+      18.5,
+      2.5
+    ]
+  ],
+  "city": {
+    "count": 0,
+    "kinds": {},
+    "fixed": [
+      [
+        "column",
+        -7.5,
+        -16
+      ],
+      [
+        "column",
+        7.5,
+        -16
+      ],
+      [
+        "rubble",
+        -10.7,
+        -13.5,
+        1.08
+      ],
+      [
+        "wall_low",
+        -15.6,
+        -5.4
+      ],
+      [
+        "rubble",
+        -16.3,
+        -0.8,
+        0.94
+      ],
+      [
+        "wall_low",
+        15.4,
+        -4.2,
+        0.93
+      ],
+      [
+        "column_short",
+        -15.6,
+        7
+      ],
+      [
+        "column_short",
+        15.6,
+        7
+      ],
+      [
+        "rubble",
+        6.2,
+        13.8,
+        1.14
+      ]
+    ]
   }
 }

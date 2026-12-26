@@ -39,6 +39,11 @@ phòng. Quyền điều khiển gắn với VFX hiện tại; VFX cũ đang tan 
 hoặc thả camera của lượt dùng skill mới. Khi kết thúc, VFX đưa điểm nhìn về Foxy
 mượt rồi trả lại follow; dialogue/cinematic override vẫn có ưu tiên cao hơn.
 
+`begin_close_up(owner, point, distance_scale, screen_anchor, seconds)` đưa một điểm world lại
+gần và đặt nó ở vị trí chọn trên màn hình (0..1), để menu chiếm phần còn lại; lửa trại dùng
+hàm này. `lean_close_up` đổi khoảng cách giữa chừng, `end_area_framing` trả lại follow. Cảnh
+cận không bị kẹp theo giới hạn phòng, giống area framing.
+
 Nhún camera khi chạy (`movement_bob_enabled` trên node `Camera3D` của `foxy.tscn`) đang tắt.
 Camera dao động khoảng 1,5 px liên tục khiến sprite pixel art lấp lánh và trông như rung giật.
 

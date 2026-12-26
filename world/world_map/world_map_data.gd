@@ -27,6 +27,19 @@ func find_biome_of_room(scene_path: String) -> BiomeMapData:
 	return null
 
 
+## Pictures of the entered rooms in biomes that paint each room, each picture listed once.
+func get_visited_room_pictures(progress: MapProgress) -> Array[Texture2D]:
+	var pictures: Array[Texture2D] = []
+	for biome: BiomeMapData in biomes:
+		if biome.room_textures.is_empty():
+			continue
+		for room: RoomMapData in biome.rooms:
+			var picture := biome.get_room_texture(room)
+			if progress.has_visited(room.scene_path) and not pictures.has(picture):
+				pictures.append(picture)
+	return pictures
+
+
 ## Pairs of biomes joined by at least one room exit, each pair listed once.
 func get_biome_links() -> Array[Vector2i]:
 	var links: Array[Vector2i] = []

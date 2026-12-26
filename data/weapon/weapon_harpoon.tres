@@ -20,13 +20,14 @@ straight_thrust = true
 
 [sub_resource type="Resource" id="ComboStep_2"]
 script = ExtResource("3_fyix7")
-windup_seconds = 0.08
-active_seconds = 0.09
-recovery_seconds = 0.12
+windup_seconds = 0.1
+recovery_seconds = 0.14
 knockback_multiplier = 1.0
 step_distance = 0.0
 dash_cancel_fraction = 0.0
-straight_thrust = true
+swing_start_degrees = 60.0
+swing_end_degrees = -60.0
+reach_multiplier = 0.85
 
 [sub_resource type="Resource" id="ComboStep_3"]
 script = ExtResource("3_fyix7")
@@ -40,19 +41,20 @@ straight_thrust = true
 
 [sub_resource type="Resource" id="ComboStep_4"]
 script = ExtResource("3_fyix7")
-windup_seconds = 0.08
-active_seconds = 0.09
-recovery_seconds = 0.12
+windup_seconds = 0.1
+recovery_seconds = 0.14
 knockback_multiplier = 1.0
 step_distance = 0.0
 dash_cancel_fraction = 0.0
-straight_thrust = true
+swing_start_degrees = 60.0
+swing_end_degrees = -60.0
+reach_multiplier = 0.85
 
 [sub_resource type="Resource" id="ComboStep_finisher"]
 script = ExtResource("3_fyix7")
-windup_seconds = 0.22
+windup_seconds = 0.3
 active_seconds = 0.14
-recovery_seconds = 0.26
+recovery_seconds = 0.3
 damage_multiplier = 1.5
 stagger_multiplier = 1.5
 knockback_multiplier = 2.0
@@ -60,8 +62,7 @@ step_distance = 1.2
 step_duration = 0.14
 dash_cancel_fraction = 0.6
 windup_cancel_fraction = 0.4
-reach_multiplier = 1.4
-straight_thrust = true
+ground_slam = true
 hitstop_seconds = 0.08
 shake_pixels = 12.0
 shake_seconds = 0.22
@@ -103,7 +104,7 @@ weapon_id = &"harpoon"
 display_name = "Thunderpike"
 icon = ExtResource("1_uvv2e")
 blueprint_icon = ExtResource("blueprint_icon")
-description = "Strike quickly with long-reaching thrusts that pierce enemies in a wide line. Every fifth thrust reaches farther, hits twice as hard and knocks enemies back. Line up your targets, then use Thunder Star to finish. Walls block the thrusts."
+description = "Alternate long thrusts that pierce a whole line with wide sweeps in front of you. On every fifth strike, Foxy leaps and slams the spear down, dealing 1.5 times the damage and knocking back enemies around the impact. Finish with Thunder Star. Walls block these strikes."
 attack_speed_multiplier = 1.25
 critical_rate = 0.08
 critical_damage_multiplier = 1.8

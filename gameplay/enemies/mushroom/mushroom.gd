@@ -18,6 +18,7 @@ const HOP_SHADOW_RADIUS := 0.46
 const HOP_SHADOW_OFFSET_METERS := 0.025
 const HOP_STEP_DUST_AMOUNT := 10
 const HOP_STEP_DUST_LIFETIME := 0.42
+const HOP_STEP_DUST_QUAD_METERS := 0.24
 const CHARGE_TINT := Color(1.0, 1.0, 0.55, 1.0)
 const CHARGE_PULSE_COUNT := 4.0
 const HOP_CHECK_UP_METERS := 1.2
@@ -104,8 +105,9 @@ const EVADE_DISTANCE_FACTORS := [1.0, 0.75, 0.5]
 @export_range(0.2, 20.0, 0.1, "suffix:s") var cloud_duration_seconds: float = 3.5
 ## Thời gian (s) để bụi độc và sương mặt đất đậm dần lên mức tối đa khi vừa bung ra.
 @export_range(0.05, 3.0, 0.05, "suffix:s") var spore_ramp_seconds: float = 0.8
-## Chu kỳ gây sát thương độc (s/lần) lên Player đứng trong vùng mây độc.
-@export_range(0.1, 5.0, 0.05, "suffix:s") var poison_interval_seconds: float = 0.85
+## Khoảng cách (s) giữa hai lần trúng độc của một Player trong cùng đám mây.
+## 2.35s bằng một nhịp kẹp trọn vẹn của Cua: 0.7 gồng + 0.15 đánh + 0.5 khựng + 1.0 hồi.
+@export_range(0.1, 5.0, 0.05, "suffix:s") var poison_interval_seconds: float = 2.35
 ## Hệ số nhân với EnemyData.attack_damage cho mỗi nhịp độc của mây bào tử.
 @export_range(0.0, 5.0, 0.05) var poison_damage_multiplier: float = 1.0
 ## Số lượng đám mây độc tối đa tồn tại cùng lúc của con nấm này; vượt quá sẽ tắt đám cũ nhất.
@@ -510,7 +512,7 @@ func spawn_spore_cloud_at(
 
 
 func _resolve_poison_damage() -> float:
-	var base_damage := data.attack_damage if data != null else 0.5
+	var base_damage := data.attack_damage if data != null else 1.0
 	return maxf(0.0, base_damage * maxf(0.0, poison_damage_multiplier))
 
 
@@ -663,20 +665,10 @@ func _build_hop_visuals() -> void:
 	add_child(_shadow_mesh)
 
 	var grad := Gradient.new()
-	grad.colors = PackedColorArray([Color(0.82, 0.68, 1.0, 0.85), Color(0.42, 0.22, 0.72, 0.0)])
+	grad.colors = PackedColorArray(
+		[SPORE_CLOUD.SPORE_GLOW_START_COLOR, SPORE_CLOUD.SPORE_GLOW_END_COLOR]
+	)
 	grad.offsets = PackedFloat32Array([0.0, 1.0])
-	var mat := StandardMaterial3D.new()
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.vertex_color_use_as_albedo = true
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	mat.albedo_texture = SPORE_CLOUD.SPORE_TEXTURE
-	var quad := QuadMesh.new()
-	quad.size = Vector2(0.32, 0.32)
-	quad.material = mat
-
 	_step_spores = CPUParticles3D.new()
 	_step_spores.name = "HopLandingSpores"
 	_step_spores.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -699,7 +691,7 @@ func _build_hop_visuals() -> void:
 	_step_spores.scale_amount_min = 0.45
 	_step_spores.scale_amount_max = 0.95
 	_step_spores.color_ramp = grad
-	_step_spores.mesh = quad
+	_step_spores.mesh = SPORE_CLOUD.create_spore_quad(HOP_STEP_DUST_QUAD_METERS)
 	_step_spores.position = Vector3(0.0, 0.08, 0.0)
 	add_child(_step_spores)
 

@@ -3,13 +3,17 @@ extends BossSkillData
 ## Tuning parameters for Seraphina's serpent skills and behaviors across phases.
 
 enum Kind {
-	COBRA_SLAM,
-	COILING_WHIP,
-	VENOM_SPIT,
-	SPRING_LEAP,
-	CLINGING_RING,
-	SHED_DECOY,
-	VENOMOUS_GAZE,
+	COBRA_SLAM = 0,
+	TAIL_WHIP = 1,
+	VENOM_SPIT = 2,
+	SPRING_LEAP = 3,
+	CLINGING_RING = 4,
+	SHED_DECOY = 5,
+	VENOMOUS_GAZE = 6,
+	SERPENT_LUNGE = 7,
+	MIST_AMBUSH = 8,
+	COIL_STOMP = 9,
+	CURSED_VINES = 10,
 }
 
 @export var kind: Kind = Kind.COBRA_SLAM

@@ -102,6 +102,15 @@ func receive_damage(damage: DamageContext) -> float:
 	return applied
 
 
+## Read by the loading screen's effect warmup, which draws the chest's entrance once.
+func get_warmup_key() -> String:
+	return CHEST_ARRIVAL.WARMUP_KEY
+
+
+func get_warmup_visuals() -> Array[Node]:
+	return CHEST_ARRIVAL.build_warmup_visuals()
+
+
 func start_fight(player: Node3D) -> void:
 	if dead or fighting or not is_instance_valid(player):
 		return

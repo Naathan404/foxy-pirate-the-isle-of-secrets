@@ -244,7 +244,8 @@ bán trong suốt kèm nhãn trạng thái, dùng cho các công trình chưa c�
   `request_local`. Hình nộm đặt 1,0 để vẫn thử được cảm giác đánh như với quái.
 - Hiệu năng: `wind_overlay.gd` (lá và vệt gió của `RoomAtmosphere`) bỏ qua phần tử nằm ngoài
   màn hình. Trước đây nó vẽ toàn bộ phần tử trên cả vùng CameraBounds; với Hub rộng, phần
-  này chiếm phần lớn thời gian mỗi khung hình (đo ở 1280×720: 56–64 FPS lên 140 FPS).
+  này chiếm phần lớn thời gian mỗi khung hình (đo ở 1280×720: 56–64 FPS lên 140 FPS). Toàn bộ
+  lá vẽ bằng một lệnh và toàn bộ vệt gió bằng một lệnh, thay cho hàng trăm lệnh mỗi khung.
 - Ánh sáng, bóng đổ, bóng mây, đom đóm và tàn lửa: xem [hub_atmosphere.md](hub_atmosphere.md).
 - Cây cỏ đặt tay trong node `Foliage` (79 cây), tránh đường lát, NPC, dummy và các cổng;
   cây thông được chừa khoảng trống rộng hơn. Lối Xác Tàu (`WreckPath`) và lối Grove

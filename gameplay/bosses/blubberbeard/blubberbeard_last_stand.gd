@@ -1,7 +1,7 @@
 class_name BlubberbeardLastStand
 extends RefCounted
 ## One-time finale: low on health, the captain throws every signature pattern in a row while
-## nothing can hurt him, then stands spent and open to the finishing blows.
+## nothing can hurt him, then resumes the fight when the final wheel expires.
 
 const HEALTH_RATIO := 0.1
 const ORDER: Array[int] = [
@@ -11,7 +11,6 @@ const ORDER: Array[int] = [
 ]
 const INTRO_SECONDS := 1.6
 const GAP_SECONDS := 0.45
-const EXHAUSTED_SECONDS := 4.0
 
 var pending := false
 var running := false

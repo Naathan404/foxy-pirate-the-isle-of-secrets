@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Builds the Godot Web export template (GDExtension support, no threads) with the patches in
 # tools/web/godot_patches applied. Stock 4.7.2 never uploads mesh indices on WebGL2, which
-# breaks spine-godot meshes (https://github.com/godotengine/godot/issues/124726).
+# breaks spine-godot meshes (https://github.com/godotengine/godot/issues/124726), and freezes
+# the game while it compiles shaders. docs/project/release.md describes the patches.
 #
 # Needs git, python3 with SCons, and an active Emscripten SDK (4.0.11 matches Godot 4.7.2).
 #
@@ -36,8 +37,10 @@ for patch in "$PATCH_DIR"/*.patch; do
 	git apply "$patch"
 done
 
+# Godot builds its own Web templates for size. For speed, rooms load and physics runs faster.
+# Link-time optimization is off, because it made the engine larger and slower to start.
 scons platform=web target=template_release dlink_enabled=yes threads=no arch=wasm32 \
-	production=yes debug_symbols=no
+	production=yes debug_symbols=no optimize=speed lto=none
 
 mkdir -p "$(dirname "$OUTPUT_ZIP")"
 # SCons names the zip after the build options (…wasm32.nothreads.dlink.zip); match by pattern.

@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Weapons/Unpick_Slot.png" id="frame"]
+[ext_resource type="Texture2D" path="res://assets/ui/HUD_Fox/Weapons/Picked_Slot.png" id="selected"]
+
+[node name="EmoteWheelSlot" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 96.0
+offset_bottom = 92.0
+mouse_filter = 2
+
+[node name="Frame" type="TextureRect" parent="."]
+layout_mode = 0
+offset_right = 96.0
+offset_bottom = 92.0
+mouse_filter = 2
+texture = ExtResource("frame")
+expand_mode = 1
+
+[node name="Selection" type="TextureRect" parent="."]
+visible = false
+layout_mode = 0
+offset_right = 96.0
+offset_bottom = 92.0
+mouse_filter = 2
+texture = ExtResource("selected")
+expand_mode = 1
+
+[node name="Icon" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 7.0
+offset_right = 86.0
+offset_bottom = 83.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5

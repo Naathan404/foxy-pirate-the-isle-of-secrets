@@ -4,6 +4,7 @@ extends RefCounted
 ## the throw is prepared. Driven by the boss while it winds up the skill.
 
 const HAZARD = preload("res://gameplay/bosses/blubberbeard/boss_hazard.gd")
+const LAYOUT = preload("res://gameplay/bosses/blubberbeard/blubberbeard_barrel_layout.gd")
 const MAX_BARRELS := 8
 const MIN_STEP_SECONDS := 0.25
 const DEFAULT_STEP_SECONDS := 0.56
@@ -21,6 +22,7 @@ var _boss: BlubberbeardBoss
 var _wave_index: int = 0
 var _step_elapsed: float = 0.0
 var _gap_remaining: float = 0.0
+var _throw_direction: Vector3 = Vector3.BACK
 
 
 func setup(owner_boss: BlubberbeardBoss) -> void:
@@ -32,6 +34,7 @@ func begin() -> void:
 	used_spots.clear()
 	_gap_remaining = 0.0
 	_wave_index = 0
+	_throw_direction = _boss.aim_direction
 	wave_queue = _build_wave_queue()
 	_start_next_wave()
 
@@ -131,8 +134,11 @@ func _start_next_wave() -> void:
 		return
 	clear_pending()
 	var spots := _pick_wave_spots(wave_queue[_wave_index])
+	if spots.is_empty():
+		_boss.finish_attack()
+		return
 	used_spots.append_array(spots)
-	_boss.face_point(spots[0])
+	_boss.face_point((spots.front() + spots.back()) * 0.5)
 	released = false
 	_step_elapsed = 0.0
 	var skill := _boss.skill
@@ -149,31 +155,9 @@ func _start_next_wave() -> void:
 
 func _pick_wave_spots(count: int) -> Array[Vector3]:
 	if not is_instance_valid(_boss.target):
-		return [_boss.global_position]
-	var skill := _boss.skill
-	var track_player := (
-		_wave_index <= 1 if (skill == null or skill.barrel_escalating_burst) else _wave_index == 0
-	)
-	var radius := (skill.radius if skill != null else 2.5) * _boss.boss_size_scale
-	var spread_min := maxf(0.8, skill.barrel_spread_min_radius if skill != null else 2.0)
-	var spread_max := maxf(
-		spread_min + 0.4, skill.barrel_spread_max_radius if skill != null else 4.6
-	)
-	var boss_gap := maxf(0.0, skill.barrel_min_boss_distance if skill != null else 4.0)
-	var aim := _boss.target.global_position
-	if track_player:
-		aim += _boss.predicted_lead(LEAD_SECONDS)
-	return HAZARD.pick_wave_spots(
-		_boss,
-		aim,
-		_boss.get_ground_y(),
-		count,
-		radius,
-		spread_min,
-		spread_max,
-		boss_gap,
-		track_player
-	)
+		return []
+	var aim := _boss.target.global_position + _boss.predicted_lead(LEAD_SECONDS)
+	return LAYOUT.pick_spots(_boss, aim, _throw_direction, count)
 
 
 func _release_pending() -> void:
