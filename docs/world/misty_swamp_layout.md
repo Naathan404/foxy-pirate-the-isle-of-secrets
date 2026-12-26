@@ -190,7 +190,7 @@ Raid 28 nằm trên tuyến cuối; phòng 03 là điểm nghỉ và lưu trư�
 | 06 | Lều Ếch Phù Thủy | NPC / Shop | (8, 3) | Đông: 00; Bắc: 30; Nam: 27 | Phòng thứ ba tính từ Hub, mọi đường vào đầm đều đi qua. Lần đầu tới, Bà Croak (`MadameCroak`) tự gọi Foxy lại nói chuyện. Có lửa trại. | 21 |
 | 07 | Chợ Đèn Tím | Silas | (4, 1) | Tây: 20 | Chợ đen của Silas giữa xóm phai màu. Không quái, không lửa trại. Giàn chai gõ ra nhạc, chơi trọn một điệu được 10 vàng. | 42 |
 | 08 | Hốc Đước Phát Sáng | Secret | (3, 4) | Bắc: 22 | Hai Nấm tinh anh và một Đom Đóm đang ngủ: lách qua cành khô để đánh lén, hoặc đánh thẳng. Hạ hết để hiện rương Blueprint Hellfire Blunderbuss, 20–30 vàng và 1 đá nguyền. | 07 |
-| 09 | Chợ Thuyền Mắc Cạn | Silas | (6, 2) | Nam: 01 | Chợ đen đầu tiên của Misty, ngay phía bắc lửa trại 01. Vòng đèn quay ăn vàng (4, 6, 10). Blueprint Blood Staff của phòng cũ dời sang rương 28. | 11 |
+| 09 | Chợ Thuyền Mắc Cạn | Silas | (6, 2) | Nam: 01 | Chợ đen đầu tiên của Misty, ngay phía bắc lửa trại 01. Vòng đèn quay ăn vàng (4, 6, 10). Blueprint Blood Staff của phòng cũ dời sang rương 28. Sau khi đọc bia ở 35, Silas bán tin về mảnh Đèn Sao, 75 vàng một tin. | 11 |
 | 10 | Kho Báu Đầm Sâu | Secret | (2, 5) | Tây: 40 | Kho báu ẩn cuối nhánh phía đông của 40; quay lại để đi tới boss. | 32 |
 | 11 | Ngã Ba Lau Sậy | Gimmick | (5, 5) | Đông: 41; Bắc: 34; Nam: 24 | Sương mù nhẹ ở đầu Nghĩa địa: vào từ làng nhà sàn (34) hoặc từ 41, đi nam xuống Raid 24. | 02 |
 | 12 | Bìa Rừng Rễ Chằng | Gimmick | (4, 4) | Đông: 34; Bắc: 16; Nam: 38 | Các dải bùn xen rễ và bờ khô giữa ba cửa; chọn tuyến vượt bùn. Dùng `MudZone` làm chậm và khóa Dash. | 14 |
@@ -219,7 +219,7 @@ Raid 28 nằm trên tuyến cuối; phòng 03 là điểm nghỉ và lưu trư�
 | 35 | Ngã Ba Đom Đóm | Cổng / Nghỉ | (4, 2) | Nam: 16; Tây: 36 | Cổng thành phố. Foxy đọc bản đồ khắc trên Đèn Sao ở đây, mở nhiệm vụ tìm bốn mảnh. Sương chặn cửa tây tới khi lắp đủ bốn mảnh vào [Đèn Sao](../systems/misty_star_lantern.md). Có lửa trại. | 16 |
 | 36 | Ngã Rẽ Sương Đặc | Raid | (3, 2) | Đông: 35; Bắc: 20; Nam: 22 | Trận chào sân của thành phố: Raid bị động ba đợt, ba đèn phố sáng sẵn, quái dập đèn, Foxy thắp lại. Trò bắn đèn vẫn chơi được. | 17 |
 | 37 | Ngã Ba Cổ Thụ | Trung gian | (2, 1) | Đông: 20; Nam: 13 | Lửa trại và ba Trụ Dồn Lực; đi tiếp về nam. Cửa bắc sang 23 cũ đã bỏ. | 19 |
-| 38 | Chợ Gầm Cầu Tàu | Silas | (4, 5) | Nam: 43; Bắc: 12 | Chợ đen trên đường vòng phía nam. Không quái, không lửa trại. Trò tráo thùng miễn phí ở phía nam Silas: ba lần thưởng 5, 8, 12 vàng. | 22 |
+| 38 | Chợ Gầm Cầu Tàu | Silas | (4, 5) | Nam: 43; Bắc: 12 | Chợ đen trên đường vòng phía nam. Không quái, không lửa trại. Trò tráo thùng miễn phí ở phía nam Silas: ba lần thưởng 5, 8, 12 vàng. Sau khi đọc bia ở 35, Silas bán tin về mảnh Đèn Sao, 75 vàng một tin. | 22 |
 | 39 | Bờ Tây Sương Mù | Trung gian | (0, 3) | Đông: 02; Tây: 28; Nam: 14 | Từ checkpoint 02 đi tây qua Raid 28; tuyến mới ngoặt xuống 44 rồi về Gimmick 14. Đã đổi cửa nam thành cửa tây. | 27 |
 | 40 | Ngã Ba Vũng Tĩnh | Trung gian | (1, 5) | Bắc: 18; Tây: 03; Đông: 10 | Rẽ tây tiến boss hoặc rẽ đông khám phá kho báu 10. | 30 |
 | 41 | Lối Bờ Lau | Trung gian | (6, 5) | Tây: 11; Bắc: 25 | Bắn cung vào ba Trụ Duy Trì. Mỗi trụ sáng 1,5 giây. Khi cả ba cùng sáng, trụ khóa trạng thái và rương xuất hiện. | 36 |

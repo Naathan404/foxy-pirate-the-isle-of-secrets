@@ -1,9 +1,10 @@
 class_name StarLantern
 extends ExitSeal
 ## The Homeward Star at the gate of the old town. Mist seals the exit until all
-## missing shards are back in the lantern. Shards can be set a few at a time, so every trip pays
-## off; the last one lights the star, and its light burns the mist away for good. The chart
-## carved on its stone shows where they are: reading it, on Foxy's first visit, opens the hunt.
+## missing shards are back in the lantern. Like the Tide Pearls they can be won in any order, even
+## before Foxy has seen the star, and go in together once she has them all; the star then lights
+## and burns the mist away for good. The chart carved on its stone shows where they are:
+## reading it, on Foxy's first visit, opens the hunt.
 
 const TEXT := preload("res://ui/localization/game_text.gd")
 const CUTSCENE_STAGE := preload("res://world/biomes/coral_valley/boss_arena/boss_cutscene_stage.gd")
@@ -105,11 +106,13 @@ func _on_lantern_reached(body: Node3D) -> void:
 
 
 func _refresh_prompt() -> void:
-	if not MistyStar.carried(_session).is_empty():
+	if MistyStar.has_all(_session):
 		interaction.set_prompt_text(TEXT.text("MISTY_STAR_SET"))
 		return
-	var missing := MistyStar.FOUND_FLAGS.size() - MistyStar.count_found(_session)
-	interaction.set_prompt_text(TEXT.text("MISTY_STAR_MISSING") % missing)
+	var found := MistyStar.count_found(_session)
+	interaction.set_prompt_text(
+		TEXT.text("MISTY_STAR_PROGRESS") % [found, MistyStar.FOUND_FLAGS.size()]
+	)
 
 
 func _on_interaction_requested(player: Player) -> void:
@@ -118,12 +121,11 @@ func _on_interaction_requested(player: Player) -> void:
 	if not _session.has_story_flag(MistyStar.CHART_FLAG):
 		_read_chart(player)
 		return
-	var shards := MistyStar.carried(_session)
-	if shards.is_empty():
+	if not MistyStar.has_all(_session):
 		get_node("/root/ScreenShakeController").request(REFUSE_SHAKE_PIXELS, REFUSE_SHAKE_SECONDS)
 		_refresh_prompt()
 		return
-	_set_shards(player, shards)
+	_set_shards(player, MistyStar.carried(_session))
 
 
 func _set_shards(player: Player, shards: Array[int]) -> void:
@@ -152,11 +154,7 @@ func _set_shards(player: Player, shards: Array[int]) -> void:
 		view.pop_point(shard)
 		_play(UI_SOUNDS.CHARM_REVEAL)
 		await _wait(SHARD_PAUSE_SECONDS)
-	if _is_whole():
-		await _light_star(player)
-	else:
-		interaction.set_interaction_enabled(true)
-		_refresh_prompt()
+	await _light_star(player)
 	_stage.finish(RELEASE_SECONDS)
 	_busy = false
 

@@ -109,6 +109,9 @@ forge (`RumorTeller.PEARL_NAMES`), rồi bow, shotgun (`BLUEPRINT_NAMES`). `rumo
 - **Lời đồn đầu tiên miễn phí:** khi chưa có cờ `rumor_heard_*` nào, lần đóng quầy kế tiếp (không
   phải lượt ghé đầu) Silas thay lời tạm biệt bằng lời đồn chưa biết đầu tiên trong cả danh sách, rồi
   nói `rumor_price.dtl` (từ giờ phải trả tiền). Hết `rumor_price` mới đặt `rumor_heard_<tên>`.
+- **Tin về mảnh Đèn Sao ở Misty:** quầy `09` và `38` có `rumor_topic = STAR_SHARDS`, bán
+  `silas_shard_rumor_offer.tres` 75 vàng một tin, không có tin miễn phí. Chỉ bán khi `misty_star` đang mở,
+  thứ tự theo `RumorTeller.SHARD_NAMES`; cờ `misty_rumor_heard_<tên>`.
 - **Các lời đồn sau phải mua:** quầy Silas có `sells_rumors = true` (`room_07`, `room_19`, `room_35`,
   `room_36` ở Coral Valley; lều Hub thì không) luôn đặt món "Tin đồn" (`data/merchants/silas_rumor_offer.tres`,
   `MerchantOffer.Kind.RUMOR`, 50 vàng) ở ô đầu, ngoài lượt hàng ngẫu nhiên. Chỉ bán lời đồn **ngọc**;
@@ -116,7 +119,7 @@ forge (`RumorTeller.PEARL_NAMES`), rồi bow, shotgun (`BLUEPRINT_NAMES`). `rumo
   (`rumors_left`). Mua thì shop đóng và lời tạm biệt là lời đồn đó; đóng quầy không mua chỉ có lời
   tạm biệt thường.
 
-Code dùng chung cho NPC khác: `rumor_teller.gd` (`next_untold`, `untold`, `any_heard`).
+Code dùng chung cho NPC khác: `rumor_teller.gd` (`next_untold`, `untold`, `for_sale`, `any_heard`).
 
 ## Thành phần
 

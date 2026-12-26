@@ -5,6 +5,7 @@
 [ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/misty_swamp_room_38_ground.tres" id="ground_variant"]
 
 [ext_resource type="PackedScene" path="res://gameplay/npcs/silas/silas_npc.tscn" id="silas"]
+[ext_resource type="Resource" path="res://data/merchants/silas_shard_rumor_offer.tres" id="shard_rumor"]
 
 [ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
 
@@ -76,6 +77,9 @@ water_cell_runs = PackedInt32Array()
 
 [node name="Silas" parent="." instance=ExtResource("silas")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -3.2, 0.2521, -3.2)
+sells_rumors = true
+rumor_topic = 1
+rumor_offer = ExtResource("shard_rumor")
 
 [node name="Market" type="Node3D" parent="."]
 editor_description = "Black market scenery around Silas. Decoration only; no loot or shop of its own."

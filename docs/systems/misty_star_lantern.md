@@ -11,9 +11,9 @@ Code nằm trong `world/gimmick/star_lantern/`.
 
 | Bước | Điều xảy ra |
 | --- | --- |
-| 1 | `room_35`: Foxy tới gần đèn lớn thì cảnh ngắn tự chạy (một lần): đọc câu khắc, chép bản đồ, rồi Pico tới (M02). Nhiệm vụ "Thắp lại Đèn Sao Dẫn Lối" mở, bản đồ thế giới khoanh bốn vùng cần tìm. Trước đó không phòng nào nhắc tới đèn. Mảnh nhặt được trước khi tới 35 vẫn tính. |
+| 1 | `room_35`: Foxy tới gần đèn lớn thì cảnh ngắn tự chạy (một lần): đọc câu khắc, rồi Pico tới (M02). Nhiệm vụ "Thắp lại Đèn Sao Dẫn Lối" mở, không khoanh chỗ nào có mảnh. Phòng giữ mảnh mà Foxy đã đi qua thì hiện luôn trong nhật ký và trên bản đồ (`27` nằm trên đường chính nên thường có sẵn); các chỗ còn lại tự tìm hoặc mua tin của Silas ở `09` và `38`, 75 vàng một tin. Trước đó không phòng nào nhắc tới đèn. Bốn mảnh nhặt được theo thứ tự nào cũng được, cả khi chưa từng tới 35: bệ trồi lên ngay khi xong thử thách. |
 | 2 | Xong thử thách của phòng thì bệ mảnh đèn trồi lên, camera lia tới. Đi vào bệ là nhận. |
-| 3 | `room_35`: sương dày chặn cửa tây, lối duy nhất vào thành phố. Bấm vào đèn để lắp **mọi mảnh đang mang**, không cần đủ bốn. |
+| 3 | `room_35`: sương dày chặn cửa tây, lối duy nhất vào thành phố. Lại gần đèn thì chữ nổi báo số mảnh đã tìm ("Mảnh Đèn Sao 1/4"). Đủ bốn mới lắp được, lắp một lượt như Ngọc Triều. |
 | 4 | Đủ bốn mảnh: đèn bừng sáng, sương tan, cửa sang `room_36` mở hẳn. Từ đó sương nền của mọi phòng Misty còn 55% (`MistyRoomLook.STAR_LIT_FOG_SHARE`). |
 
 | Mảnh | Phòng | Việc phải làm | `trial_flag` |
@@ -39,8 +39,9 @@ nằm trên vòng nam `33 → 34 → 11 → 24 → 43 → 38 → 12 → 16`; `15
 
 - Save cũ: đã từng vào `room_36` thì cửa mở sẵn; thử thách làm xong từ trước thì bệ đứng sẵn.
 - Nhiệm vụ: ba mục `MAIN` (`misty_star`, `misty_star_light`, `misty_heart`) và bốn `RUMOR`
-  (`misty_rumor_*`) trong `data/quests/story/story_quests.tres`. Tin đồn chỉ nằm trong nhật ký và
-  bản đồ (`shown_on_hud` luôn sai) để không hiện bốn thẻ liên tiếp.
+  (`misty_rumor_*`) trong `data/quests/story/story_quests.tres`. Tin đồn hiện khi đã đọc
+  bản đồ ở `35` **và** (nghe Silas kể `misty_rumor_heard_*`, đã vào phòng đó, hoặc đã lấy mảnh). Chỉ tin
+  mua mới lên thẻ HUD (`shown_on_hud`), để không hiện nhiều thẻ liên tiếp lúc nhiệm vụ mở.
 - Hội thoại: `dialog/world/star_lantern/`. Cốt truyện của đèn không ghi năm và không nhắc Seraphina.
 
 ## Thêm hoặc đổi phòng giữ mảnh

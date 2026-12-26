@@ -992,9 +992,6 @@ script = ExtResource("cond")
 kind = 8
 children = Array[Resource]([SubResource("MistyShardsAll"), SubResource("MistyStarLit")])
 
-[sub_resource type="Resource" id="MistyLogOnly"]
-script = ExtResource("cond")
-
 [sub_resource type="Resource" id="MistyStarQuest"]
 script = ExtResource("quest")
 id = &"misty_star"
@@ -1038,18 +1035,56 @@ map_room = "res://world/biomes/misty_swamp/map/room_05.tscn"
 appears = SubResource("MistyStarBurning")
 completes = SubResource("SeraphinaDown")
 
+[sub_resource type="Resource" id="MistyHeard_tidegrave"]
+script = ExtResource("cond")
+ids = Array[String](["misty_rumor_heard_tidegrave"])
+
+[sub_resource type="Resource" id="MistyPassed_tidegrave"]
+script = ExtResource("cond")
+kind = 1
+ids = Array[String](["res://world/biomes/misty_swamp/map/room_24.tscn"])
+
+[sub_resource type="Resource" id="MistyLead_tidegrave"]
+script = ExtResource("cond")
+kind = 8
+children = Array[Resource]([SubResource("MistyHeard_tidegrave"), SubResource("MistyPassed_tidegrave"), SubResource("MistyShard_tidegrave")])
+
+[sub_resource type="Resource" id="MistyKnown_tidegrave"]
+script = ExtResource("cond")
+kind = 7
+children = Array[Resource]([SubResource("MistyStarChart"), SubResource("MistyLead_tidegrave")])
+
 [sub_resource type="Resource" id="MistyRumor_tidegrave"]
 script = ExtResource("quest")
 id = &"misty_rumor_tidegrave"
 category = 2
 title = "MISTY_RUMOR_TIDEGRAVE_TITLE"
 description = "MISTY_RUMOR_TIDEGRAVE_DESC"
-place = "MISTY_STAR_CHART_PLACE"
+place = "MISTY_RUMOR_TIDEGRAVE_PLACE"
 reward = "MISTY_STAR_SHARD_NAME"
 map_room = "res://world/biomes/misty_swamp/map/room_24.tscn"
-appears = SubResource("MistyStarChart")
+appears = SubResource("MistyKnown_tidegrave")
 completes = SubResource("MistyShard_tidegrave")
-shown_on_hud = SubResource("MistyLogOnly")
+shown_on_hud = SubResource("MistyHeard_tidegrave")
+
+[sub_resource type="Resource" id="MistyHeard_stilts"]
+script = ExtResource("cond")
+ids = Array[String](["misty_rumor_heard_stilts"])
+
+[sub_resource type="Resource" id="MistyPassed_stilts"]
+script = ExtResource("cond")
+kind = 1
+ids = Array[String](["res://world/biomes/misty_swamp/map/room_12.tscn"])
+
+[sub_resource type="Resource" id="MistyLead_stilts"]
+script = ExtResource("cond")
+kind = 8
+children = Array[Resource]([SubResource("MistyHeard_stilts"), SubResource("MistyPassed_stilts"), SubResource("MistyShard_stilts")])
+
+[sub_resource type="Resource" id="MistyKnown_stilts"]
+script = ExtResource("cond")
+kind = 7
+children = Array[Resource]([SubResource("MistyStarChart"), SubResource("MistyLead_stilts")])
 
 [sub_resource type="Resource" id="MistyRumor_stilts"]
 script = ExtResource("quest")
@@ -1057,12 +1092,31 @@ id = &"misty_rumor_stilts"
 category = 2
 title = "MISTY_RUMOR_STILTS_TITLE"
 description = "MISTY_RUMOR_STILTS_DESC"
-place = "MISTY_STAR_CHART_PLACE"
+place = "MISTY_RUMOR_STILTS_PLACE"
 reward = "MISTY_STAR_SHARD_NAME"
 map_room = "res://world/biomes/misty_swamp/map/room_12.tscn"
-appears = SubResource("MistyStarChart")
+appears = SubResource("MistyKnown_stilts")
 completes = SubResource("MistyShard_stilts")
-shown_on_hud = SubResource("MistyLogOnly")
+shown_on_hud = SubResource("MistyHeard_stilts")
+
+[sub_resource type="Resource" id="MistyHeard_fields"]
+script = ExtResource("cond")
+ids = Array[String](["misty_rumor_heard_fields"])
+
+[sub_resource type="Resource" id="MistyPassed_fields"]
+script = ExtResource("cond")
+kind = 1
+ids = Array[String](["res://world/biomes/misty_swamp/map/room_15.tscn"])
+
+[sub_resource type="Resource" id="MistyLead_fields"]
+script = ExtResource("cond")
+kind = 8
+children = Array[Resource]([SubResource("MistyHeard_fields"), SubResource("MistyPassed_fields"), SubResource("MistyShard_fields")])
+
+[sub_resource type="Resource" id="MistyKnown_fields"]
+script = ExtResource("cond")
+kind = 7
+children = Array[Resource]([SubResource("MistyStarChart"), SubResource("MistyLead_fields")])
 
 [sub_resource type="Resource" id="MistyRumor_fields"]
 script = ExtResource("quest")
@@ -1070,12 +1124,31 @@ id = &"misty_rumor_fields"
 category = 2
 title = "MISTY_RUMOR_FIELDS_TITLE"
 description = "MISTY_RUMOR_FIELDS_DESC"
-place = "MISTY_STAR_CHART_PLACE"
+place = "MISTY_RUMOR_FIELDS_PLACE"
 reward = "MISTY_STAR_SHARD_NAME"
 map_room = "res://world/biomes/misty_swamp/map/room_15.tscn"
-appears = SubResource("MistyStarChart")
+appears = SubResource("MistyKnown_fields")
 completes = SubResource("MistyShard_fields")
-shown_on_hud = SubResource("MistyLogOnly")
+shown_on_hud = SubResource("MistyHeard_fields")
+
+[sub_resource type="Resource" id="MistyHeard_mushroom"]
+script = ExtResource("cond")
+ids = Array[String](["misty_rumor_heard_mushroom"])
+
+[sub_resource type="Resource" id="MistyPassed_mushroom"]
+script = ExtResource("cond")
+kind = 1
+ids = Array[String](["res://world/biomes/misty_swamp/map/room_27.tscn"])
+
+[sub_resource type="Resource" id="MistyLead_mushroom"]
+script = ExtResource("cond")
+kind = 8
+children = Array[Resource]([SubResource("MistyHeard_mushroom"), SubResource("MistyPassed_mushroom"), SubResource("MistyShard_mushroom")])
+
+[sub_resource type="Resource" id="MistyKnown_mushroom"]
+script = ExtResource("cond")
+kind = 7
+children = Array[Resource]([SubResource("MistyStarChart"), SubResource("MistyLead_mushroom")])
 
 [sub_resource type="Resource" id="MistyRumor_mushroom"]
 script = ExtResource("quest")
@@ -1083,12 +1156,12 @@ id = &"misty_rumor_mushroom"
 category = 2
 title = "MISTY_RUMOR_MUSHROOM_TITLE"
 description = "MISTY_RUMOR_MUSHROOM_DESC"
-place = "MISTY_STAR_CHART_PLACE"
+place = "MISTY_RUMOR_MUSHROOM_PLACE"
 reward = "MISTY_STAR_SHARD_NAME"
 map_room = "res://world/biomes/misty_swamp/map/room_27.tscn"
-appears = SubResource("MistyStarChart")
+appears = SubResource("MistyKnown_mushroom")
 completes = SubResource("MistyShard_mushroom")
-shown_on_hud = SubResource("MistyLogOnly")
+shown_on_hud = SubResource("MistyHeard_mushroom")
 
 [sub_resource type="Resource" id="CroakOrderGiven"]
 script = ExtResource("cond")

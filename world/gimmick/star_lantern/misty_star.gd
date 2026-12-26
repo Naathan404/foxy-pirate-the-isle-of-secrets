@@ -41,6 +41,10 @@ static func count_found(session: Node) -> int:
 	return FOUND_FLAGS.filter(is_found).size()
 
 
+static func has_all(session: Node) -> bool:
+	return count_found(session) == FOUND_FLAGS.size()
+
+
 ## Shards Foxy has found but not yet set into the lantern.
 static func carried(session: Node) -> Array[int]:
 	var shards: Array[int] = []

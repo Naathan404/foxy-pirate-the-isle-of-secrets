@@ -84,7 +84,7 @@ func refresh() -> void:
 	var announce := _synced
 	var merchant := get_node_or_null("/root/SilasProgress") as SilasProgressStore
 	var changed := false
-	# Rumors that open together with the pearl hunt come from places Foxy already passed.
+	# Rumors that open together with their hunt come from places Foxy already passed.
 	var hunt_just_began := false
 	# One quest finishing can reveal or finish another, so repeat until nothing moves.
 	var moved := true
@@ -96,7 +96,7 @@ func refresh() -> void:
 				_statuses[quest.id] = Status.ACTIVE
 				status = Status.ACTIVE
 				moved = true
-				hunt_just_began = hunt_just_began or quest.id == RUMOR_TELLER.PEARL_QUEST
+				hunt_just_began = hunt_just_began or quest.id in RUMOR_TELLER.HUNT_QUESTS
 				if announce:
 					_record_source(quest, hunt_just_began, merchant)
 					_unread[quest.id] = true

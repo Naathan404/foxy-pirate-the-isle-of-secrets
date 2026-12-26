@@ -87,8 +87,8 @@
 <text x="3510" y="1066" font-size="34" fill="#7c9c8a" font-weight="700" text-anchor="start">00</text>
 <rect x="3634" y="1040" width="100" height="28" rx="14" fill="#ff9d52"/><text x="3684" y="1061" font-size="17" fill="#2a1204" font-weight="700" text-anchor="middle">LỬA TRẠI</text>
 <text x="3510" y="1095" font-size="19" fill="#ffffff" font-weight="700" text-anchor="start">Bến Rừng Sương</text>
-<text x="3510" y="1122" font-size="19" fill="#e3ebe6" font-weight="400" text-anchor="start">Đèn sao nhỏ có bản đồ</text>
-<text x="3510" y="1146" font-size="19" fill="#e3ebe6" font-weight="400" text-anchor="start">chỉ chỗ tìm 4 mảnh</text>
+<text x="3510" y="1122" font-size="19" fill="#e3ebe6" font-weight="400" text-anchor="start">Lửa trại đầu tiên, có trụ</text>
+<text x="3510" y="1146" font-size="19" fill="#e3ebe6" font-weight="400" text-anchor="start">dịch chuyển</text>
 <text x="3510" y="1198" font-size="18" fill="#ffb27a" font-weight="700" text-anchor="start">Nghỉ</text>
 <rect x="2608" y="1026" width="250" height="186" rx="14" fill="#2c5426" stroke="#8fd673" stroke-width="2.5"/>
 <text x="2622" y="1066" font-size="34" fill="#8fd673" font-weight="700" text-anchor="start">01</text>
@@ -206,9 +206,9 @@
 <rect x="3200" y="562" width="250" height="186" rx="14" fill="#5a4415" stroke="#e6bd55" stroke-width="2.5"/>
 <text x="3214" y="602" font-size="34" fill="#e6bd55" font-weight="700" text-anchor="start">19</text>
 <text x="3214" y="631" font-size="19" fill="#ffffff" font-weight="700" text-anchor="start">Bãi Phục Kích</text>
-<text x="3214" y="658" font-size="19" fill="#e3ebe6" font-weight="400" text-anchor="start">Đánh bù nhìn xoay để dụ</text>
-<text x="3214" y="682" font-size="19" fill="#e3ebe6" font-weight="400" text-anchor="start">quái</text>
-<text x="3214" y="734" font-size="18" fill="#ff9a8a" font-weight="700" text-anchor="start">Đánh quái</text>
+<text x="3214" y="658" font-size="19" fill="#e3ebe6" font-weight="400" text-anchor="start">3 đợt quái nối nhau, đá</text>
+<text x="3214" y="682" font-size="19" fill="#e3ebe6" font-weight="400" text-anchor="start">chặn cửa. Bù nhìn dụ quái</text>
+<text x="3214" y="734" font-size="18" fill="#ff6b6b" font-weight="700" text-anchor="start">Raid</text>
 <rect x="1234" y="562" width="250" height="186" rx="14" fill="#4a4d50" stroke="#c4c9cc" stroke-width="2.5"/>
 <text x="1248" y="602" font-size="34" fill="#c4c9cc" font-weight="700" text-anchor="start">20</text>
 <text x="1248" y="631" font-size="19" fill="#ffffff" font-weight="700" text-anchor="start">Bãi Săn Trong Sương</text>
@@ -266,9 +266,9 @@
 <rect x="3792" y="1026" width="250" height="186" rx="14" fill="#24382f" stroke="#7c9c8a" stroke-width="2.5"/>
 <text x="3806" y="1066" font-size="34" fill="#7c9c8a" font-weight="700" text-anchor="start">29</text>
 <text x="3806" y="1095" font-size="19" fill="#ffffff" font-weight="700" text-anchor="start">Lối Rừng Ướt</text>
-<text x="3806" y="1122" font-size="19" fill="#e3ebe6" font-weight="400" text-anchor="start">Vào là đánh 3 quái. Bùn</text>
-<text x="3806" y="1146" font-size="19" fill="#e3ebe6" font-weight="400" text-anchor="start">làm chậm, đánh bông gió</text>
-<text x="3806" y="1170" font-size="19" fill="#e3ebe6" font-weight="400" text-anchor="start">để chạy nhanh</text>
+<text x="3806" y="1122" font-size="19" fill="#e3ebe6" font-weight="400" text-anchor="start">Bóng lạ trong sương đuổi</text>
+<text x="3806" y="1146" font-size="19" fill="#e3ebe6" font-weight="400" text-anchor="start">Foxy về, rồi 3 quái chui</text>
+<text x="3806" y="1170" font-size="19" fill="#e3ebe6" font-weight="400" text-anchor="start">lên. Bông gió: chạy nhanh</text>
 <text x="3806" y="1198" font-size="18" fill="#ff9a8a" font-weight="700" text-anchor="start">Đánh quái</text>
 <rect x="3200" y="794" width="250" height="186" rx="14" fill="#24382f" stroke="#7c9c8a" stroke-width="2.5"/>
 <text x="3214" y="834" font-size="34" fill="#7c9c8a" font-weight="700" text-anchor="start">30</text>
@@ -303,9 +303,9 @@
 <rect x="2110" y="808" width="100" height="28" rx="14" fill="#ff9d52"/><text x="2160" y="829" font-size="17" fill="#2a1204" font-weight="700" text-anchor="middle">LỬA TRẠI</text>
 <polygon points="2234.0,801.0 2240.3,816.3 2256.8,817.6 2244.3,828.3 2248.1,844.4 2234.0,835.8 2219.9,844.4 2223.7,828.3 2211.2,817.6 2227.7,816.3" fill="#fff0b8" stroke="#10201b" stroke-width="2.5" stroke-linejoin="round"/>
 <text x="2030" y="863" font-size="19" fill="#ffffff" font-weight="700" text-anchor="start">Ngã Ba Đom Đóm</text>
-<text x="2030" y="890" font-size="19" fill="#e3ebe6" font-weight="400" text-anchor="start">Lắp 4 mảnh vào Đèn Sao</text>
-<text x="2030" y="914" font-size="19" fill="#e3ebe6" font-weight="400" text-anchor="start">để mở cổng thành phố.</text>
-<text x="2030" y="938" font-size="19" fill="#e3ebe6" font-weight="400" text-anchor="start">Thắp 8 đèn giấy</text>
+<text x="2030" y="890" font-size="19" fill="#e3ebe6" font-weight="400" text-anchor="start">Mở nhiệm vụ tìm 4 mảnh.</text>
+<text x="2030" y="914" font-size="19" fill="#e3ebe6" font-weight="400" text-anchor="start">Đủ 4 thì lắp vào Đèn Sao</text>
+<text x="2030" y="938" font-size="19" fill="#e3ebe6" font-weight="400" text-anchor="start">mở cổng. Thắp 8 đèn giấy</text>
 <text x="2030" y="966" font-size="18" fill="#fff0b8" font-weight="700" text-anchor="start">Cổng</text>
 <rect x="1234" y="794" width="250" height="186" rx="14" fill="#6a3516" stroke="#ff9d52" stroke-width="2.5"/>
 <text x="1248" y="834" font-size="34" fill="#ff9d52" font-weight="700" text-anchor="start">36</text>
