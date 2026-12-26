@@ -9,6 +9,7 @@ extends Area3D
 signal interaction_requested(interactor: Player)
 
 const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
+const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
 const PROMPT_SCENE := preload("res://gameplay/npcs/base/interaction_prompt.tscn")
 const PROMPT_GAP_PIXELS := 12.0
 const SCREEN_MARGIN_PIXELS := 12.0
@@ -228,6 +229,8 @@ func _refresh_prompt_key() -> void:
 			if (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 				icon = INPUT_ICONS.MOUSE_LEFT
 		break
+	if TOUCH_UI.enabled():
+		icon = TOUCH_UI.TAP_ICON
 	_key_icon.visible = icon != null
 	_keycap.visible = icon == null
 	if icon != null:

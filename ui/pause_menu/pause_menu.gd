@@ -5,6 +5,7 @@ extends CanvasLayer
 
 enum Phase { CLOSED, OPENING, OPEN, SETTINGS, CONFIRMING, CLOSING, LEAVING, REWARD }
 
+const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
 const CANCEL_ACTION := &"ui_cancel"
 ## Extra pause key on Web, where Escape also leaves fullscreen. Ignored if the player binds it.
 const WEB_PAUSE_KEY := KEY_P
@@ -59,6 +60,8 @@ var _window_settle_timer: Timer
 
 
 func _ready() -> void:
+	if TOUCH_UI.enabled():
+		($Root/Slide/Page/Content/Actions/Hint as CanvasItem).visibility_layer = 0
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_window().focus_exited.connect(_pause_on_focus_loss)
 	get_window().focus_entered.connect(set_process.bind(false))

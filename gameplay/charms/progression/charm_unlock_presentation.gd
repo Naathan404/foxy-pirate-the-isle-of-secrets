@@ -6,9 +6,9 @@ enum Phase { INTRO, WAITING, OUTRO }
 
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const VEIL_SHADER := preload("res://gameplay/charms/progression/charm_unlock_veil.gdshader")
+const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
 const CONFIRM_KEY := KEY_SPACE
 const CONFIRM_PROMPT := "to absorb"
-const CONFIRM_KEY_PREFIX := "SPACE"
 const EQUIP_HINT := "Equip it from the Charms tab of your Inventory."
 const HEADING_TEXT := "Charm Awakened"
 const HEADING_EYEBROW := "A new power answers you"
@@ -191,7 +191,8 @@ func _process(delta: float) -> void:
 	_icon_surface.queue_redraw()
 
 
-func _input(event: InputEvent) -> void:
+func _input(raw_event: InputEvent) -> void:
+	var event := TOUCH_UI.confirm_event(raw_event, CONFIRM_KEY)
 	if _restored or not (event is InputEventKey or event is InputEventMouseButton):
 		return
 	_unhandled_input(event)
@@ -332,12 +333,12 @@ func _build_ui() -> void:
 	_heading.setup(tr(HEADING_EYEBROW), tr(HEADING_TEXT))
 	_card.setup(
 		tr(charm.display_name),
-		tr(charm.description),
+		tr(TOUCH_UI.key(charm.description)),
 		tr(EQUIP_HINT),
 		PackedStringArray([tr("Active") if charm.is_active() else tr("Passive"), tr("Charm")]),
 		_card_stats()
 	)
-	_card.set_prompt(CONFIRM_KEY_PREFIX, tr(CONFIRM_PROMPT))
+	_card.set_prompt(TOUCH_UI.confirm_label("SPACE"), tr(CONFIRM_PROMPT))
 	_name_label = _card.title_label
 	_card.modulate.a = 0.0
 	_heading.modulate.a = 0.0

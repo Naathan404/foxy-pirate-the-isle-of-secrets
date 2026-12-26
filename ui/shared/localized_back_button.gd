@@ -2,7 +2,11 @@ extends Button
 ## The legacy Back art contains English lettering. Render a key and text in Vietnamese.
 
 const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
+const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
 const BODY_FONT := preload("res://dialog/ui/dialogue_body_font.tres")
+
+const TOUCH_SIZE_PIXELS := Vector2(150.0, 56.0)
+const TOUCH_FONT_SIZE := 24
 
 ## Size of the Vietnamese label. The English art fills the button, so size that one with the rect.
 @export_range(14, 40, 1) var font_size := 18
@@ -13,6 +17,12 @@ const BODY_FONT := preload("res://dialog/ui/dialogue_body_font.tres")
 
 
 func _ready() -> void:
+	if TOUCH_UI.enabled():
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		if not get_parent() is Container:
+			# Grow from the authored corner so the button stays on its page.
+			offset_left = offset_right - maxf(size.x, TOUCH_SIZE_PIXELS.x)
+			offset_top = offset_bottom - maxf(size.y, TOUCH_SIZE_PIXELS.y)
 	get_node("/root/GameSettings").bindings_changed.connect(_refresh)
 	_refresh()
 
@@ -23,6 +33,9 @@ func _notification(what: int) -> void:
 
 
 func _refresh() -> void:
+	if TOUCH_UI.enabled():
+		_refresh_touch()
+		return
 	var vietnamese := TranslationServer.get_locale().begins_with("vi")
 	_art.visible = not vietnamese
 	text = tr("Back") if vietnamese else ""
@@ -39,3 +52,12 @@ func _refresh() -> void:
 	else:
 		remove_theme_font_override(&"font")
 		remove_theme_font_size_override(&"font_size")
+
+
+func _refresh_touch() -> void:
+	_art.visible = false
+	text = tr("Back")
+	icon = TOUCH_UI.BACK_ICON
+	add_theme_font_override(&"font", BODY_FONT)
+	add_theme_font_size_override(&"font_size", TOUCH_FONT_SIZE)
+	add_theme_constant_override(&"icon_max_width", key_icon_width_pixels)

@@ -2,17 +2,17 @@
 
 [resource]
 messages = {
-[&"", &"PICO_TUTORIAL_013_TOUCH"]: [&"Tap [action=swap_potion], then tap the Healing Potion."],
+[&"", &"PICO_TUTORIAL_013_TOUCH"]: [&"Hold [action=swap_potion], then tap the Healing Potion."],
 [&"", &"PICO_TUTORIAL_017_TOUCH"]: [&"Open [action=inventory]. Under Weapons, choose Dagger and tap Equip. Tap Back to close the bag."],
 [&"", &"PICO_TUTORIAL_019_TOUCH"]: [&"Get close, face the scarecrow, then tap [action=normal_attack]. Land three hits."],
 [&"", &"PICO_TUTORIAL_023_TOUCH"]: [&"Follow the pier north to meet Pico.\n[action=up][action=left][action=down][action=right] to move. Tap [action=dash] to dash and [action=normal_attack] to attack.\nOpen [action=swap_potion] to pick a potion. Tap [action=potion] to drink it."],
-[&"", &"PICO_TUTORIAL_026_TOUCH"]: [&"Tap [action=swap_potion], then pick the red bottle."],
+[&"", &"PICO_TUTORIAL_026_TOUCH"]: [&"Hold [action=swap_potion], then pick the red bottle."],
 [&"", &"PICO_TUTORIAL_028_TOUCH"]: [&"Open [action=inventory]. Weapons, Dagger, Equip. Tap Back when you\'re done."],
 [&"", &"PICO_TUTORIAL_041_TOUCH"]: [&"Get close and face the scarecrow. You\'ll swing where Foxy is facing."],
-[&"", &"PICO_TUTORIAL_053_TOUCH"]: [&"Tap [action=swap_potion], then pick the bottle I just gave you."],
-[&"", &"PICO_TUTORIAL_056_TOUCH"]: [&"Tap [action=swap_potion] to pick a bottle, then [action=potion] to drink it. Remember those two."],
+[&"", &"PICO_TUTORIAL_053_TOUCH"]: [&"Hold [action=swap_potion], then pick the bottle I just gave you."],
+[&"", &"PICO_TUTORIAL_056_TOUCH"]: [&"Hold [action=swap_potion] to pick a bottle, then [action=potion] to drink it. Remember those two."],
 [&"", &"PICO_TUTORIAL_058_TOUCH"]: [&"Let\'s put it to use. Open [action=inventory], go to Weapons, then choose Dagger and tap Equip. Tap Back when you\'re ready."],
-[&"", &"PICO_TUTORIAL_067_TOUCH"]: [&"Open [action=swap_potion] to pick a potion, then tap [action=potion] to drink it. Your gear is in [action=inventory]."],
+[&"", &"PICO_TUTORIAL_067_TOUCH"]: [&"Hold [action=swap_potion] to pick a potion, then tap [action=potion] to drink it. Your gear is in [action=inventory]."],
 [&"", &"OPENING_NARRATION_01"]: [&"Legend tells of a hidden island, far out in the endless ocean..."],
 [&"", &"OPENING_NARRATION_02"]: [&"...where ships came from every sea, bringing goods, stories, and dreams."],
 [&"", &"OPENING_NARRATION_03"]: [&"For a time, its days were rich and peaceful."],
@@ -807,5 +807,12 @@ messages = {
 [&"", &"PICO_CHARM_GUIDE_018"]: [&"Hold on! Try hooking the glowing post first!"],
 [&"", &"PICO_CHARM_GUIDE_017"]: [&"Not that one! Hook the glowing post on the beach!"],
 [&"", &"PICO_CHARM_GUIDE_016"]: [&"Walk to the post with the arrow and glowing ring on the beach."],
-[&"", &"PICO_CHARM_GUIDE_022"]: [&"Hook this post"]
+[&"", &"PICO_CHARM_GUIDE_022"]: [&"Hook this post"],
+[&"", &"PICO_TUTORIAL_029_TOUCH"]: [&"A little closer. Face the scarecrow, then tap [action=normal_attack]."],
+[&"", &"PICO_TUTORIAL_037_TOUCH"]: [&"Missed! Face the scarecrow before you swing."],
+[&"", &"PICO_VALLEY_GUIDE_006_TOUCH"]: [&"That marker is you. Tap the zoom buttons, drag to look around. Tap Back when you\'re done."],
+[&"", &"PICO_CHARM_GUIDE_002_TOUCH"]: [&"Hold [action=%s], drag toward the glowing post, then let go to throw."],
+[&"", &"PICO_CHARM_GUIDE_003_TOUCH"]: [&"Hold [action=%s], drag toward the glowing post, then let go!"],
+[&"", &"PICO_CHARM_GUIDE_006_TOUCH"]: [&"It\'s an active Charm. I\'ve put it in [action=%s]. Unlike a passive Charm, you have to tap that button to use it."],
+[&"", &"PICO_CHARM_GUIDE_007_TOUCH"]: [&"Hold [action=%s] and drag to aim, let go to throw the hook. It\'ll pull in and stun small enemies. Hit a big enemy or a solid anchor, and it pulls you there instead."]
 }

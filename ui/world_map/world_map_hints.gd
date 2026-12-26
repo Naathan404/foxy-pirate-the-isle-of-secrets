@@ -1,6 +1,7 @@
 extends HFlowContainer
 ## Icon legends wrap as complete groups, so a key never separates from its action.
 
+const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
 const TEXT := preload("res://ui/localization/game_text.gd")
 const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
 const ICON_HEIGHT_PIXELS := 38.0
@@ -20,6 +21,9 @@ func _ready() -> void:
 
 func show_world() -> void:
 	_clear()
+	if TOUCH_UI.enabled():
+		_add_hint([], TEXT.text("MAP_HINT_TOUCH_WORLD"))
+		return
 	_add_hint([INPUT_ICONS.KEY_ARROWS], TEXT.text("GAME_TEXT_0702"))
 	_add_hint([INPUT_ICONS.MOUSE_LEFT, INPUT_ICONS.KEY_SPACE], TEXT.text("GAME_TEXT_0352"))
 	_add_hint([_map_binding(), INPUT_ICONS.MOUSE_RIGHT], TEXT.text("GAME_TEXT_0230"))
@@ -27,6 +31,9 @@ func show_world() -> void:
 
 func show_biome() -> void:
 	_clear()
+	if TOUCH_UI.enabled():
+		_add_hint([], TEXT.text("MAP_HINT_TOUCH_ROOMS"))
+		return
 	_add_hint([INPUT_ICONS.MOUSE_LEFT], TEXT.text("MAP_TOGGLE_PIN"))
 	_add_hint([INPUT_ICONS.MOUSE_WHEEL], TEXT.text("GAME_TEXT_0945"))
 	_add_hint([INPUT_ICONS.MOUSE_DRAG], TEXT.text("GAME_TEXT_0587"))
@@ -36,6 +43,9 @@ func show_biome() -> void:
 
 func show_waystones() -> void:
 	_clear()
+	if TOUCH_UI.enabled():
+		_add_hint([], TEXT.text("MAP_HINT_TOUCH_TRAVEL"))
+		return
 	_add_hint([INPUT_ICONS.KEY_ARROWS], TEXT.text("GAME_TEXT_0702"))
 	_add_hint([INPUT_ICONS.MOUSE_LEFT, INPUT_ICONS.KEY_ENTER], TEXT.text("Open area"))
 	_add_hint([INPUT_ICONS.MOUSE_RIGHT], TEXT.text("Back"))
@@ -44,6 +54,9 @@ func show_waystones() -> void:
 
 func show_waystone_biome() -> void:
 	_clear()
+	if TOUCH_UI.enabled():
+		_add_hint([], TEXT.text("MAP_HINT_TOUCH_TRAVEL"))
+		return
 	_add_hint([INPUT_ICONS.MOUSE_WHEEL], TEXT.text("GAME_TEXT_0945"))
 	_add_hint([INPUT_ICONS.MOUSE_DRAG], TEXT.text("GAME_TEXT_0587"))
 	_add_hint([INPUT_ICONS.MOUSE_LEFT, INPUT_ICONS.KEY_ENTER], TEXT.text("Teleport"))

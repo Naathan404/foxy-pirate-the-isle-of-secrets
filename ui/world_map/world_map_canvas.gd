@@ -163,7 +163,7 @@ func _process(_delta: float) -> void:
 	# The chart keeps moving while the tree is paused behind the map.
 	if not Engine.is_editor_hint() and is_visible_in_tree():
 		mouse_default_cursor_shape = (
-			Control.CURSOR_DRAG if _is_room_layer_shown() else Control.CURSOR_POINTING_HAND
+			Control.CURSOR_DRAG if is_room_layer_shown() else Control.CURSOR_POINTING_HAND
 		)
 		_update_sea()
 		queue_redraw()
@@ -198,6 +198,17 @@ func _draw() -> void:
 	_islets.end_frame()
 
 
+## One wheel step about the middle of the chart, for the touch zoom buttons.
+func zoom_from_center(step: int) -> void:
+	if not is_room_layer_shown():
+		return
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP if step > 0 else MOUSE_BUTTON_WHEEL_DOWN
+	wheel.pressed = true
+	wheel.position = size * 0.5
+	_handle_view_button(wheel)
+
+
 func _gui_input(event: InputEvent) -> void:
 	if _waystone_mode:
 		_handle_waystone_input(event)
@@ -218,7 +229,7 @@ func _gui_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button == null:
 		return
-	if _is_room_layer_shown():
+	if is_room_layer_shown():
 		if _handle_view_button(button):
 			accept_event()
 			return
@@ -280,8 +291,7 @@ func get_waystone_position(index: int) -> Vector2:
 	var start := _world_transform(biome_index, zoom_progress) * home
 	var area := _chart_area()
 	var rect := Rect2(
-		start.position.lerp(area.position, zoom_progress),
-		start.size.lerp(area.size, zoom_progress)
+		start.position.lerp(area.position, zoom_progress), start.size.lerp(area.size, zoom_progress)
 	)
 	return center.lerp(_grid_transform(biome, rect) * Vector2(room.cell), zoom_progress)
 
@@ -345,14 +355,15 @@ func _handle_waystone_input(event: InputEvent) -> void:
 					biome_pressed.emit(biome_index)
 					accept_event()
 					return
-		if _is_room_layer_shown() and _handle_view_button(button):
+		if is_room_layer_shown() and _handle_view_button(button):
 			accept_event()
 
 
 func _waystone_at(point: Vector2) -> int:
 	for i: int in range(_waystones.size()):
-		if is_waystone_visible(i) and (
-			point.distance_to(get_waystone_position(i)) <= WAYSTONE_PIN_RADIUS_PIXELS + 5.0
+		if (
+			is_waystone_visible(i)
+			and (point.distance_to(get_waystone_position(i)) <= WAYSTONE_PIN_RADIUS_PIXELS + 5.0)
 		):
 			return i
 	return -1
@@ -402,7 +413,7 @@ func get_room_screen_position(room: RoomMapData) -> Vector2:
 	return _grid_transform(biome, _chart_area()) * Vector2(room.cell)
 
 
-func _is_room_layer_shown() -> bool:
+func is_room_layer_shown() -> bool:
 	return zoom_index != NO_BIOME and zoom_progress >= 1.0
 
 
@@ -433,7 +444,7 @@ func _draw_room_layer(target: int, zoom: float) -> void:
 		_draw_rooms(biome, _grid_transform(biome, rect), zoom)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 	WorldMapFurniture.legend(self, biome.accent, zoom)
-	if _is_room_layer_shown() and _hovered_room != null and not _view.dragging:
+	if is_room_layer_shown() and _hovered_room != null and not _view.dragging:
 		WorldMapFurniture.tooltip(self, biome, _hovered_room, zoom)
 
 
@@ -802,7 +813,7 @@ func _room_fill(biome: BiomeMapData, visited: bool) -> float:
 
 
 func _room_at(point: Vector2) -> RoomMapData:
-	if world_map == null or not _is_room_layer_shown():
+	if world_map == null or not is_room_layer_shown():
 		return null
 	var biome := world_map.biomes[zoom_index]
 	if biome.rooms.is_empty():

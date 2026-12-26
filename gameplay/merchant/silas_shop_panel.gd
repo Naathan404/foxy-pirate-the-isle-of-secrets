@@ -520,9 +520,7 @@ func _show_buy_details(offer: MerchantOffer) -> void:
 	if offer.kind == MerchantOffer.Kind.ITEM:
 		_set_item_details(offer.item)
 	else:
-		_set_description(
-			tr(offer.weapon.description) if is_weapon else ITEM_TEXT.description(offer.item)
-		)
+		_set_description(ITEM_TEXT.offer_description(offer, is_weapon))
 		_set_effect(SilasTradeText.offer_effect(offer, weapons))
 
 	_quantity = offer.get_default_buy_quantity() if _quantity == 0 else _quantity
@@ -630,9 +628,7 @@ func _show_parcel_details() -> void:
 	var left := 0
 	for index in SilasParcels.CRATES_PER_SHIPMENT:
 		left += int(not _parcels.is_opened(index))
-	_big_icon.texture = (
-		SilasParcelShelf.CHEST_OPENED if opened else SilasParcelShelf.CHEST_CLOSED
-	)
+	_big_icon.texture = (SilasParcelShelf.CHEST_OPENED if opened else SilasParcelShelf.CHEST_CLOSED)
 	_set_name(tr("SILAS_PARCEL_NAME"))
 	_type_banner.text = tr("SILAS_PARCEL_CARDS")
 	_owned_banner.text = tr("SILAS_PARCEL_LEFT") % [left, SilasParcels.CRATES_PER_SHIPMENT]
@@ -642,8 +638,7 @@ func _show_parcel_details() -> void:
 	_quantity_presets.hide()
 	_total_label.text = InventoryMenuFormat.grouped(context.price)
 	_total_label.add_theme_color_override(
-		"font_color",
-		total_color if _wallet.can_afford(context.price) else unaffordable_total_color
+		"font_color", total_color if _wallet.can_afford(context.price) else unaffordable_total_color
 	)
 	_unit_label.text = ""
 	var reason := "" if opened else SilasTradeText.gold_reason(context.price, _wallet)
@@ -657,9 +652,7 @@ func _show_parcel_details() -> void:
 
 
 func _open_parcel() -> void:
-	var opening := SilasParcels.open(
-		parcel_shelf.selected, _parcel_context(), _parcels, _wallet
-	)
+	var opening := SilasParcels.open(parcel_shelf.selected, _parcel_context(), _parcels, _wallet)
 	if opening.result != MerchantTransactionService.Result.SUCCESS:
 		_audio.play_menu_cue(_audio.MenuCue.ERROR)
 		_set_feedback(REFUSAL_MARK + _service.get_result_message(opening.result), refusal_color)

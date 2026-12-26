@@ -2,6 +2,7 @@ class_name VoyageLoadingScreen
 extends Control
 ## Presentation only. GameManager owns loading, pause, arrival and error recovery.
 
+const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
 const TEXT := preload("res://ui/localization/game_text.gd")
 const WORLD_MAP: WorldMapData = preload("res://world/world_map/world_map.tres")
 const DESIGN_SIZE := Vector2(1280, 720)
@@ -115,7 +116,7 @@ func begin(scene_path: String, show_full_screen: bool) -> void:
 	_status.text = TEXT.text("GAME_TEXT_0215")
 	if not tips.is_empty():
 		_tip_index = (_tip_index + 1) % tips.size()
-		_tip.text = tips[_tip_index]
+		_tip.text = TOUCH_UI.key(tips[_tip_index])
 	_tip.modulate.a = 1.0
 	_chart.animate(0.0, 0.0, Vector2.ZERO)
 	_background.animate(0.0, Vector2.ZERO, parallax_pixels)
@@ -188,7 +189,7 @@ func _update_tip() -> void:
 		var next_index := (
 			(_tip_index + floori(_elapsed_seconds / tip_interval_seconds)) % tips.size()
 		)
-		_tip.text = tips[next_index]
+		_tip.text = TOUCH_UI.key(tips[next_index])
 	elif cycle > tip_interval_seconds - TIP_FADE_SECONDS:
 		_tip.modulate.a = (tip_interval_seconds - cycle) / TIP_FADE_SECONDS
 	else:

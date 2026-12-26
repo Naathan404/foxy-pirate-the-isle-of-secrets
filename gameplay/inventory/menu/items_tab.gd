@@ -5,6 +5,7 @@ extends Control
 
 enum Filter { ALL, CONSUMABLE, AMMUNITION, MATERIAL, QUEST }
 
+const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
 const TEXT := preload("res://ui/localization/game_text.gd")
 const DISCARD_RULES := preload("res://gameplay/inventory/discard_rules.gd")
 const SLOT_SCENE: PackedScene = preload("res://gameplay/inventory/inventory_slot_ui.tscn")
@@ -127,6 +128,11 @@ func _ready() -> void:
 
 func _refresh_binding_captions() -> void:
 	_menu_hint.text = TEXT.text("ITEM_MENU_HINT")
+	if TOUCH_UI.enabled():
+		_menu_hint.icon = TOUCH_UI.TAP_ICON
+		_main_caption.text = TEXT.text("ITEM_SLOT_MAIN")
+		_secondary_caption.text = TEXT.text("ITEM_SLOT_BACKUP")
+		return
 	_main_caption.text = (
 		TEXT.text("GAME_TEXT_0479") % InventoryMenuFormat.action_key(potion_action)
 	)
@@ -478,9 +484,7 @@ func _on_menu_requested(at_global: Vector2, index: int) -> void:
 	_on_slot_clicked(index)
 	var item := inventory.get_slot(index).item
 	_action_menu.open(
-		at_global,
-		inventory.is_favorite("item:" + item.item_id),
-		DISCARD_RULES.is_discardable(item)
+		at_global, inventory.is_favorite("item:" + item.item_id), DISCARD_RULES.is_discardable(item)
 	)
 
 

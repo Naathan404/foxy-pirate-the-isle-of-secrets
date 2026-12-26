@@ -9,6 +9,7 @@ signal rest_and_save_requested
 signal close_requested
 
 const TEXT := preload("res://ui/localization/game_text.gd")
+const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
 const CANCEL_ACTION := &"ui_cancel"
 const SLIDE_PIXELS := 90.0
 const TOAST_SLIDE_PIXELS := 12.0
@@ -59,6 +60,8 @@ var _toast_tween: Tween
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_root.hide()
+	if TOUCH_UI.enabled():
+		($Root/Sheet/Content/Hint as CanvasItem).visibility_layer = 0
 	_fade.hide()
 	_glow.hide()
 	_toast.hide()

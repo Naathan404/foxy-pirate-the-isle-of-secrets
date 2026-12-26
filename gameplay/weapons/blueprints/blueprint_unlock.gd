@@ -4,6 +4,7 @@ extends CanvasLayer
 enum Phase { REVEAL, WAITING, ABSORB, RETURN }
 
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
+const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
 const CONFIRM_KEY := KEY_SPACE
 const CONFIRM_KEY_TEXT := "SPACE"
 const CONFIRM_PROMPT := "to take the plan"
@@ -123,9 +124,10 @@ func _process(_delta: float) -> void:
 		_update_presentation()
 
 
-func _input(event: InputEvent) -> void:
+func _input(raw_event: InputEvent) -> void:
 	if not _started or _finished:
 		return
+	var event := TOUCH_UI.confirm_event(raw_event, CONFIRM_KEY)
 	# Consume Space before gameplay/menu input; holding it cannot skip the reveal.
 	if event is InputEventKey and _phase == Phase.WAITING:
 		if event.pressed and not event.echo and event.keycode == CONFIRM_KEY:
@@ -361,6 +363,7 @@ func _update_stamp(point: Vector2, sheet_alpha: float) -> void:
 func _fill_card() -> void:
 	_heading.setup(HEADING_EYEBROW, HEADING_TEXT)
 	var body := _weapon.description if not _weapon.description.is_empty() else FALLBACK_DESCRIPTION
+	body = TOUCH_UI.key(body)
 	_card.setup(
 		_weapon.display_name,
 		body,
@@ -368,7 +371,7 @@ func _fill_card() -> void:
 		PackedStringArray(["Weapon", BLUEPRINT_TAG]),
 		_card_stats()
 	)
-	_card.set_prompt(CONFIRM_KEY_TEXT, CONFIRM_PROMPT)
+	_card.set_prompt(TOUCH_UI.confirm_label(CONFIRM_KEY_TEXT), CONFIRM_PROMPT)
 
 
 func _card_stats() -> Array[Dictionary]:

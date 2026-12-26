@@ -4,6 +4,7 @@ extends Node
 signal bindings_changed
 signal fps_visibility_changed(enabled: bool)
 signal cursor_size_changed(percent: int)
+signal touch_layout_changed
 
 ## Order matches the menu choices; the stored value is the index.
 enum Quality { HIGH, MEDIUM, LOW }
@@ -39,6 +40,7 @@ const VSYNC_KEY := "vsync"
 const FRAME_LIMIT_KEY := "frame_limit"
 const MSAA_KEY := "msaa"
 const QUALITY_KEY := "quality"
+const TOUCH_LAYOUT_KEY := "touch_layout"
 const AMBIENCE_BUS := &"Ambience"
 const BUSES: Array[StringName] = [&"Master", &"Music", &"SFX", &"UI", AMBIENCE_BUS]
 const ACTIONS := {
@@ -129,6 +131,15 @@ var charm_ready_sound: bool:
 	set(value):
 		_store_preference(AUDIO_SECTION, CHARM_READY_SOUND_KEY, value)
 
+## The player's changes to the touch controls by id; a missing id keeps the default placement.
+var touch_layout: Dictionary:
+	get:
+		var stored: Variant = _config.get_value(CONTROLS_SECTION, TOUCH_LAYOUT_KEY, {})
+		return stored if stored is Dictionary else {}
+	set(value):
+		_store_preference(CONTROLS_SECTION, TOUCH_LAYOUT_KEY, value)
+		touch_layout_changed.emit()
+
 var _config := ConfigFile.new()
 var _default_bindings: Dictionary[StringName, Array] = {}
 var _needs_save := false
@@ -159,6 +170,12 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		save_preferences()
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		for pressed: bool in [true, false]:
+			var event := InputEventAction.new()
+			event.action = &"ui_cancel"
+			event.pressed = pressed
+			Input.parse_input_event(event)
 
 
 func save_preferences() -> Error:
@@ -287,6 +304,7 @@ func reset_bindings() -> void:
 	for action: StringName in ACTIONS:
 		_replace_binding(action)
 	bindings_changed.emit()
+	touch_layout_changed.emit()
 
 
 func _share_locale_with_web_page(locale: String) -> void:

@@ -6,6 +6,8 @@ signal menu_requested(at_global: Vector2)
 signal item_dropped(from_index: int, to_index: int)
 
 const TEXT := preload("res://ui/localization/game_text.gd")
+const LONG_PRESS_SECONDS := 0.45
+const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 @export_group("Interaction Feedback")
 @export_range(1.0, 1.2, 0.01) var hover_scale: float = 1.05
@@ -29,6 +31,7 @@ var _pressed: bool = false
 var _dragging: bool = false
 var _drop_target: bool = false
 var _drag_enabled := true
+var _press_count := 0
 var _visual_tween: Tween
 var _background_scale: Vector2
 var _content_scale: Vector2
@@ -58,6 +61,8 @@ func _gui_input(event: InputEvent) -> void:
 		_pressed = event.pressed
 		if event.pressed:
 			clicked.emit()
+			if TOUCH_UI.enabled():
+				_watch_long_press()
 		_animate_visual()
 		accept_event()
 	elif (
@@ -73,6 +78,15 @@ func _gui_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"ui_accept"):
 		clicked.emit()
 		accept_event()
+
+
+func _watch_long_press() -> void:
+	_press_count += 1
+	var press := _press_count
+	await get_tree().create_timer(LONG_PRESS_SECONDS, true, false, true).timeout
+	# Lifting the finger or starting a drag clears `_pressed`.
+	if press == _press_count and _pressed and is_visible_in_tree():
+		menu_requested.emit(get_global_mouse_position())
 
 
 func _notification(what: int) -> void:

@@ -5,6 +5,7 @@ signal dialogue_finished
 signal speech_changed(active: bool)
 
 const TEXT_FORMAT := preload("res://gameplay/ui/dialogue_text_format.gd")
+const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
 const TYPING_SOUND := preload("res://gameplay/ui/dialogue_typing_sound.gd")
 const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
 const UI_FONTS := preload("res://ui/shared/ui_fonts.gd")
@@ -274,11 +275,12 @@ func say(lines: PackedStringArray, floating: bool = false, allow_movement: bool 
 	_floating = floating
 	_allow_movement = allow_movement
 	_restrict_player(allow_movement)
-	_continue_hint.texture = (
-		INPUT_ICONS.KEY_SPACE
-		if allow_movement and not _uses_touch_controls()
-		else UI_STYLES.DIALOGUE_CONTINUE
-	)
+	if TOUCH_UI.enabled():
+		_continue_hint.texture = UI_STYLES.DIALOGUE_CONTINUE_TOUCH
+	else:
+		_continue_hint.texture = (
+			INPUT_ICONS.KEY_SPACE if allow_movement else UI_STYLES.DIALOGUE_CONTINUE
+		)
 	_body = _floating_body if floating else _dialogue_body
 	talking = true
 	_reminder.text = ""
@@ -424,16 +426,7 @@ func _show_line() -> void:
 
 
 func _format_input_hints(text: String) -> String:
-	if _uses_touch_controls():
-		var touch_key := text + "_TOUCH"
-		var localized := tr(touch_key)
-		if localized != touch_key:
-			return TEXT_FORMAT.format(localized)
-	return TEXT_FORMAT.format(tr(text))
-
-
-func _uses_touch_controls() -> bool:
-	return OS.has_feature("mobile") or "--mobile-controls" in OS.get_cmdline_user_args()
+	return TEXT_FORMAT.format(tr(TOUCH_UI.key(text)))
 
 
 func _set_speech_active(active: bool) -> void:
@@ -530,7 +523,9 @@ func _build_dialogue() -> void:
 	_continue_hint = TextureRect.new()
 	_continue_hint.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_continue_hint.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_continue_hint.texture = UI_STYLES.DIALOGUE_CONTINUE
+	_continue_hint.texture = (
+		UI_STYLES.DIALOGUE_CONTINUE_TOUCH if TOUCH_UI.enabled() else UI_STYLES.DIALOGUE_CONTINUE
+	)
 	_continue_hint.position = CONTINUE_OFFSET_PIXELS
 	_continue_hint.size = CONTINUE_ICON_SIZE_PIXELS
 	_continue_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE

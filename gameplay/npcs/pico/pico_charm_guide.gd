@@ -23,6 +23,7 @@ const SOCKET_ACTIONS := {
 	CharmConstants.SocketId.E: &"charm_slot_e",
 	CharmConstants.SocketId.SPACE: &"charm_slot_space",
 }
+const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
 const PRACTICE_TITLE := "PICO_CHARM_GUIDE_001"
 const PRACTICE_TEXT := "PICO_CHARM_GUIDE_002"
 const PRACTICE_REMINDER := "PICO_CHARM_GUIDE_003"
@@ -93,7 +94,7 @@ func _process(delta: float) -> void:
 	if not player.stamina.can_consume(charm.resource_cost):
 		_remind(STAMINA_REMINDER)
 	elif _is_post_in_reach():
-		_remind(tr(PRACTICE_REMINDER) % _socket_action)
+		_remind(tr(TOUCH_UI.key(PRACTICE_REMINDER)) % _socket_action)
 	else:
 		_remind(APPROACH_TEXT)
 
@@ -225,8 +226,8 @@ func _explain_grapple() -> void:
 	var lines := PackedStringArray()
 	if not _replaced_charm_name.is_empty():
 		lines.append(tr(REPLACED_TEXT) % TEXT.text(_replaced_charm_name))
-	lines.append(tr("PICO_CHARM_GUIDE_006") % _socket_action)
-	lines.append(tr("PICO_CHARM_GUIDE_007") % _socket_action)
+	lines.append(tr(TOUCH_UI.key("PICO_CHARM_GUIDE_006")) % _socket_action)
+	lines.append(tr(TOUCH_UI.key("PICO_CHARM_GUIDE_007")) % _socket_action)
 	lines.append("PICO_CHARM_GUIDE_009")
 	await _say(lines)
 
@@ -274,7 +275,7 @@ func _show_practice_step(is_first: bool = false) -> void:
 	if in_reach == _was_post_in_reach and not is_first:
 		return
 	_was_post_in_reach = in_reach
-	var text := tr(PRACTICE_TEXT) % _socket_action if in_reach else APPROACH_TEXT
+	var text := tr(TOUCH_UI.key(PRACTICE_TEXT)) % _socket_action if in_reach else APPROACH_TEXT
 	_ui.set_objective(PRACTICE_TITLE, text, "", not is_first)
 
 

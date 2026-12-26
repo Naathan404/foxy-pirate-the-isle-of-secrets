@@ -13,7 +13,11 @@ const STORM_SOUND := preload("res://assets/audio/world/blubberbeard_storm.wav")
 const SEEN_FLAG := &"opening_cutscene_seen"
 const ART_DIR := "res://assets/sprites/cutscenes/opening/"
 const HINT_KEY := "OPENING_CUTSCENE_HINT"
-const MOBILE_HINT_KEY := "OPENING_CUTSCENE_HINT_MOBILE"
+const SKIP_SIZE_PIXELS := Vector2(170.0, 60.0)
+const SKIP_MARGIN_PIXELS := 24.0
+const SKIP_FONT_SIZE := 24
+const SKIP_ICON_PIXELS := 30
+const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
 const FOXY_NAME := "Foxy"
 ## Above the tutorial UI (12) and the HUD, below the pause menu (30) and scene loading (128).
 const CANVAS_LAYER := 25
@@ -158,6 +162,7 @@ var _speaker: Label
 var _subtitle: Label
 var _title: Label
 var _hint: Label
+var _skip_button: Button
 var _flash: ColorRect
 var _veil: ColorRect
 
@@ -201,12 +206,17 @@ func _process(delta: float) -> void:
 ## Every press is held here until the comic is gone, so none reaches the waking lines below.
 func _input(event: InputEvent) -> void:
 	var mouse := event as InputEventMouseButton
-	var skip := event.is_action(&"ui_cancel")
+	# A finger also arrives as an emulated click; only the touch itself turns the page.
+	if mouse != null and mouse.device == InputEvent.DEVICE_ID_EMULATION:
+		get_viewport().set_input_as_handled()
+		return
+	var touch := event as InputEventScreenTouch
+	var skip := event.is_action(&"ui_cancel") or _is_on_skip(touch, mouse)
 	var advance := (
 		event.is_action(&"ui_accept")
 		or event.is_action(&"dialogic_default_action")
 		or (mouse != null and mouse.button_index == MOUSE_BUTTON_LEFT)
-		or event is InputEventScreenTouch
+		or touch != null
 	)
 	if not skip and not advance:
 		return
@@ -219,6 +229,13 @@ func _input(event: InputEvent) -> void:
 		_skip()
 	elif not _turning_page:
 		_next_beat()
+
+
+func _is_on_skip(touch: InputEventScreenTouch, mouse: InputEventMouseButton) -> bool:
+	if _skip_button == null or (touch == null and mouse == null):
+		return false
+	var point := touch.position if touch != null else mouse.position
+	return _skip_button.get_global_rect().has_point(point)
 
 
 func _exit_tree() -> void:
@@ -544,6 +561,8 @@ func _build() -> void:
 	_build_title()
 	_build_subtitle()
 	_build_hint()
+	if TOUCH_UI.enabled():
+		_build_skip_button()
 	_veil = _full_rect_color(Color(1.0, 1.0, 1.0, 0.0))
 	_veil.hide()
 
@@ -624,14 +643,21 @@ func _build_hint() -> void:
 
 
 func _hint_key() -> StringName:
-	return MOBILE_HINT_KEY if _uses_touch_controls() else HINT_KEY
+	return TOUCH_UI.key(HINT_KEY)
 
 
-func _uses_touch_controls() -> bool:
-	return (
-		"--mobile-controls" in OS.get_cmdline_user_args()
-		or OS.has_feature("mobile")
-		or OS.has_feature("android")
-		or OS.has_feature("ios")
-		or DisplayServer.is_touchscreen_available()
-	)
+func _build_skip_button() -> void:
+	_skip_button = Button.new()
+	_skip_button.text = "MOBILE_SKIP"
+	_skip_button.icon = TOUCH_UI.BACK_ICON
+	_skip_button.focus_mode = Control.FOCUS_NONE
+	_skip_button.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_skip_button.add_theme_font_override("font", UI_FONTS.BODY)
+	_skip_button.add_theme_font_size_override("font_size", SKIP_FONT_SIZE)
+	_skip_button.add_theme_constant_override("icon_max_width", SKIP_ICON_PIXELS)
+	_root.add_child(_skip_button)
+	_skip_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_skip_button.offset_right = -SKIP_MARGIN_PIXELS
+	_skip_button.offset_bottom = -SKIP_MARGIN_PIXELS
+	_skip_button.offset_left = -SKIP_MARGIN_PIXELS - SKIP_SIZE_PIXELS.x
+	_skip_button.offset_top = -SKIP_MARGIN_PIXELS - SKIP_SIZE_PIXELS.y

@@ -7,6 +7,7 @@ extends CanvasLayer
 ## Creature and boss pages keep the portrait, facts and notes on the left and the story on the
 ## right. Companion and charm pages keep the keepsake on the left and the writing on the right.
 
+const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
 const TEXT := preload("res://ui/localization/game_text.gd")
 const PORTRAIT_GLOW: Material = preload("res://gameplay/inventory/menu/icon_glow_material.tres")
 const HEALTH_ICON: Texture2D = preload("res://assets/ui/HUD_Fox/Journey/health_icon.svg")
@@ -73,6 +74,11 @@ var _side_text: JournalPageText
 
 
 func _ready() -> void:
+	if TOUCH_UI.enabled():
+		($Root/BackHint as Button).pressed.connect(close)
+		($Root/ScrollHint/Wheel as CanvasItem).hide()
+		var scroll_label := $Root/ScrollHint/Label as Label
+		scroll_label.text = TOUCH_UI.key(scroll_label.text)
 	_main_text = JournalPageText.new(heading_size, body_size, loot_icon_pixels)
 	_side_text = JournalPageText.new(side_heading_size, side_body_size, loot_icon_pixels)
 	for scroll: ScrollContainer in _fades:
