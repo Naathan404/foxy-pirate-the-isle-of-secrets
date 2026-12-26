@@ -8,6 +8,7 @@
   "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_19_ground.png",
   "out_shore": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_19_shore.png",
   "seed": 1919,
+  "keep_clear": [[-0.5, 20.6, 2.5], [-17.4, 0, 2.5], [0, 0, 2.5]],
   "ponds": [
     [
       -13,

@@ -19,13 +19,16 @@ radius = 0.8
 [sub_resource type="CylinderShape3D" id="ReachShape"]
 radius = 2.8
 
+[sub_resource type="CylinderShape3D" id="NoticeShape"]
+radius = 4.6
+
 [sub_resource type="BoxShape3D" id="WallShape"]
 size = Vector3(20, 4, 4)
 
 [sub_resource type="BoxShape3D" id="ApproachShape"]
 size = Vector3(9, 4, 2.6)
 
-[node name="StarLantern" type="Node3D" node_paths=PackedStringArray("interaction", "view", "mist", "wall", "mist_approach")]
+[node name="StarLantern" type="Node3D" node_paths=PackedStringArray("interaction", "view", "mist", "wall", "mist_approach", "notice_area")]
 script = ExtResource("script")
 shard_item = ExtResource("shard")
 interaction = NodePath("InteractionArea")
@@ -33,6 +36,7 @@ view = NodePath("View")
 mist = NodePath("MistRoad/Mist")
 wall = NodePath("MistRoad/Wall/Shape")
 mist_approach = NodePath("MistRoad/Approach")
+notice_area = NodePath("NoticeArea")
 open_flag = &"misty_star_lantern_lit"
 
 [node name="View" parent="." instance=ExtResource("view")]
@@ -55,6 +59,15 @@ prompt_font = SubResource("PromptFont")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionArea"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.4)
 shape = SubResource("ReachShape")
+
+[node name="NoticeArea" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NoticeArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("NoticeShape")
 
 [node name="MistRoad" type="Node3D" parent="."]
 editor_description = "The west exit of room 35 as seen from the lantern; turned so its local +Z faces the room."

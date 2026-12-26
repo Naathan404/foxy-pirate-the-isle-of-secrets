@@ -6,8 +6,6 @@
 
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_burst_pillar.tscn" id="2_eeykb"]
 
-[ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_sync_pillar.tscn" id="3_1pnu6"]
-
 [ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/misty_swamp_room_30_ground.tres" id="ground_variant"]
 
 [ext_resource type="PackedScene" path="res://gameplay/enemies/firefly/firefly.tscn" id="transition_firefly"]
@@ -119,14 +117,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44410515, 0.9124882, 0.2946
 window_seconds = 2.6
 required_damage = 6.0
 receives_enemy_attacks = true
-
-[node name="MistySyncPillar" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="5" unique_id=927650904 node_paths=PackedStringArray("sustain_pillars", "burst_pillars", "guardian_pillars") instance=ExtResource("3_1pnu6")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 1, -6)
-sustain_pillars = []
-burst_pillars = [NodePath("../MistyBurstPillar")]
-guardian_pillars = []
-sustain_overlap_seconds = 0.5
-chest_scene = null
 completion_flag = &"misty_room_30_south_path_open"
 
 [node name="Sprite3D" parent="Environment/BaseGround" parent_id_path=PackedInt32Array(858705461) index="0" unique_id=516185212]
@@ -158,11 +148,11 @@ exit = 4
 gate = NodePath("../SouthCombatGate")
 open_flag = &"misty_room_30_combat_gate_open"
 
-[node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("enemies", "sync_pillar", "exit_to_open")]
+[node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("enemies", "exit_to_open")]
 position = Vector3(-3, 0.2941122, 8)
 script = ExtResource("room_reward")
 enemies = [NodePath("../RoomEnemies/Firefly1"), NodePath("../RoomEnemies/Firefly2"), NodePath("../RoomEnemies/GateVine")]
-sync_pillar = NodePath("../Exits/MistySyncPillar")
+required_flags = Array[StringName]([&"misty_room_30_south_path_open"])
 exit_to_open = NodePath("../SouthCombatSeal")
 completion_flag = &"misty_room_30_reward_earned"
 

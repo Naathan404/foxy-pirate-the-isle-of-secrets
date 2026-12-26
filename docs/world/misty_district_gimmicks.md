@@ -60,7 +60,7 @@ Tuyến chính:
 
 | Phòng | Loại | Vai trò | Gimmick | Độ khó | Dựng |
 | --- | --- | --- | --- | --- | --- |
-| 19 | Mobs | Hỗ trợ | Ruộng là ba **dải bùn** ngang phòng (chậm 70%, khóa Dash). Bốn Hoa Gió ở bờ ruộng: chém để lướt qua bùn và chạy nhanh 5 s. Đội hình quái cũ + trụ gọi thêm | ★3 | ✔ |
+| 19 | Raid | Hỗ trợ | Ruộng là ba **dải bùn** ngang phòng (chậm 70%, khóa Dash). Bốn Hoa Gió ở bờ ruộng: chém để lướt qua bùn và chạy nhanh 5 s. Raid bị động ba đợt (từ 26/12/2026) | ★3 | ✔ |
 | 31 | Trung gian | Ngắm cảnh | Đụn rơm, bù nhìn, nắng ấm. Giữ nhiệm vụ hạ 4 Nấm lấy rương | ★1 | (giữ) |
 | 15 | Quiz | Giải đố | Giữ bốn Trụ Duy Trì mở đường tới Secret 08. Cổng cống là dấu mốc của lối bí mật | ★2 | (giữ) |
 

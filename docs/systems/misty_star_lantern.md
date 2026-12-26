@@ -11,9 +11,9 @@ Code nằm trong `world/gimmick/star_lantern/`.
 
 | Bước | Điều xảy ra |
 | --- | --- |
-| 1 | `room_00`: Foxy đi ngang đèn sao nhỏ thì cảnh ngắn tự chạy (một lần): đọc câu khắc, chép bản đồ. Nhiệm vụ "Thắp lại Đèn Sao Dẫn Lối" mở, bản đồ thế giới khoanh bốn vùng cần tìm. Bỏ qua cũng không sao: tới sương ở `room_35` hoặc bấm vào đèn lớn cũng mở nhiệm vụ. |
+| 1 | `room_35`: Foxy tới gần đèn lớn thì cảnh ngắn tự chạy (một lần): đọc câu khắc, chép bản đồ, rồi Pico tới (M02). Nhiệm vụ "Thắp lại Đèn Sao Dẫn Lối" mở, bản đồ thế giới khoanh bốn vùng cần tìm. Trước đó không phòng nào nhắc tới đèn. Mảnh nhặt được trước khi tới 35 vẫn tính. |
 | 2 | Xong thử thách của phòng thì bệ mảnh đèn trồi lên, camera lia tới. Đi vào bệ là nhận. |
-| 3 | `room_35`: sương dày chặn cửa tây, lối duy nhất vào thành phố. Bấm vào đèn để lắp **mọi mảnh đang mang**, không cần đủ bốn. Đèn nhỏ ở `room_00` cũng sáng thêm đúng cánh đó. |
+| 3 | `room_35`: sương dày chặn cửa tây, lối duy nhất vào thành phố. Bấm vào đèn để lắp **mọi mảnh đang mang**, không cần đủ bốn. |
 | 4 | Đủ bốn mảnh: đèn bừng sáng, sương tan, cửa sang `room_36` mở hẳn. Từ đó sương nền của mọi phòng Misty còn 55% (`MistyRoomLook.STAR_LIT_FOG_SHARE`). |
 
 | Mảnh | Phòng | Việc phải làm | `trial_flag` |
@@ -32,9 +32,8 @@ nằm trên vòng nam `33 → 34 → 11 → 24 → 43 → 38 → 12 → 16`; `15
 | Thành phần | Việc |
 | --- | --- |
 | `MistyStar` | Nguồn duy nhất của cờ, màu và thứ tự cánh sao. Cờ `misty_star_shard_*` (đã nhận) và `misty_star_set_*` (đã lắp) là dữ liệu chính; vật phẩm `star_lantern_shard` chỉ để hiện trong túi. |
-| `StarLantern` | Kế thừa `ExitSeal`; `open_flag = misty_star_lantern_lit`. Cờ lắp mảnh được ghi trước hoạt cảnh, thoát giữa chừng không mất mảnh. |
-| `StarLanternView` | Khung đèn, bốn cánh theo mảnh và cánh đỏ luôn sáng (`kept_point`), dùng chung cho đèn lớn (`35`) và đèn nhỏ (`00`). |
-| `StarLanternChart` | Đèn nhỏ có bản đồ khắc ở `00`. |
+| `StarLantern` | Kế thừa `ExitSeal`; `open_flag = misty_star_lantern_lit`. Cờ lắp mảnh được ghi trước hoạt cảnh, thoát giữa chừng không mất mảnh. `notice_area` phát cảnh đọc bản đồ, `mist_approach` phát cảnh thấy sương. |
+| `StarLanternView` | Khung đèn, bốn cánh theo mảnh và cánh đỏ luôn sáng (`kept_point`). |
 | `StarShardAltar` | Kế thừa `TrialAltar`; đặt `shard` và `trial_flag`. Mảnh trên bệ và lúc nhận có màu của cánh đèn (`SHARD_TEXTURES`); trong túi các mảnh gộp một ô nên dùng chung icon hổ phách. |
 | `MistBank` (`world/effects/`) | Đám sương chặn đường, dùng chung với cổng trụ ở hub (`pillar_gate.tscn`). |
 

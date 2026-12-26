@@ -10,9 +10,10 @@ Lời thoại đang chạy nằm trong `dialog/localization/dialogue_{en,vi}.tre
 
 Chưa có lời kết cho trường hợp Flora là chìa đầu tiên: khi đó M10 dừng ở câu cuối của bản thường.
 
-## M02 – Bến Rừng Sương
+## M02 – Ngã Ba Đom Đóm
 
-**Phòng:** 00.
+**Phòng:** 35 (trước 26/12/2026 là 00). Hai người đang đứng cạnh đèn lớn nên câu 004 và 005 bỏ phần
+hỏi và chỉ chỗ đèn.
 
 **Trigger:** Sau khi Foxy đọc xong bia Đèn Sao.
 
@@ -25,8 +26,8 @@ Chưa có lời kết cho trường hợp Flora là chìa đầu tiên: khi đó
 | PICO_MISTY_M02_001 | Pico | Ồ! Đèn Sao! Không ngờ vẫn còn một cái sáng được. | Oh! A Star Lantern! I didn't think any of these still worked. |
 | FOXY_MISTY_M02_002 | Foxy | Ông biết thứ này mà để tôi đứng đọc cả tấm bia nãy giờ à? | You knew what this was and still made me read that whole thing? |
 | PICO_MISTY_M02_003 | Pico | Thuyền trưởng giỏi phải biết đọc, tân binh ạ! | A good captain needs to know how to read, rookie! |
-| FOXY_MISTY_M02_004 | Foxy | Rồi, thưa thuyền trưởng. Bốn mảnh đèn, tìm xong thì mang đi đâu? | Yes, Captain. Four shards. Where do we take them? |
-| PICO_MISTY_M02_005 | Pico | Cái đèn lớn ở lối vào phố. Hồi trước đứng tận ngoài đầm cũng thấy nó sáng. | The big lantern at the town entrance. You used to see it from across the swamp. |
+| FOXY_MISTY_M02_004 | Foxy | Rồi, thưa thuyền trưởng. | Yes, Captain. |
+| PICO_MISTY_M02_005 | Pico | Hồi trước đứng tận ngoài đầm cũng thấy nó sáng. | You used to see it from across the swamp. |
 | FOXY_MISTY_M02_006 | Foxy | Thế ông không đi cùng à? | Aren't you coming with me? |
 | PICO_MISTY_M02_007 | Pico | Ta bay trước xem đường! Thuyền trưởng ai lại lội bùn. | I'll fly ahead and scout the way! Captains don't wade through mud. |
 

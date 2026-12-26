@@ -23,7 +23,8 @@ Không cần sửa lều để bà về Hub. Sửa lều (`data/buildings/croak_
 Menu sửa lều mở được từ khi bà đã về; trước đó lều vẫn là tàn tích để xem xét.
 
 Lượt nói chuyện: thoại chào → cửa hàng → thoại tạm biệt. Lần gặp đầu bà chỉ nhờ việc, chưa mở
-cửa hàng, và mở ghi chú "Công thức của bà Croak" trong nhật ký.
+cửa hàng. Giao đủ nguyên liệu xong mới nhận trang nhật ký "Sổ công thức của Bà Croak" (mở theo cờ
+`croak_order_done`).
 
 ## Chỗ ở trong phòng 06
 
@@ -41,7 +42,7 @@ mang đủ thì bà lấy đúng số đó, thuốc sôi và cửa hàng ở `ro
   lau sậy rơi cỏ. Đi một lượt 29, 27, 42, 30 được trung bình 2 mũ nấm, 2,4 đuôi và rất nhiều cỏ; nghỉ
   lửa trại thì quái trở lại. Không giao cũng không chặn đường đi tiếp.
 - Cờ `croak_order_given` (sau thoại đầu) và `croak_order_done` (sau khi giao). Save cũ đã gặp bà mà
-  không có `croak_order_given` thì cửa hàng vẫn mở như trước.
+  không có `croak_order_given` thì cửa hàng vẫn mở như trước, và nói chuyện với bà một lần là nhận sổ.
 - Rời phòng hoặc gục giữa thoại thì không mất nguyên liệu và chưa tính xong.
 - Nhiệm vụ phụ `croak_order` ghi lại số lượng ở từng bước: đổi `first_order` thì sửa cả
   `story_quests.tres`, chữ `CROAK_ORDER_STEP_*` và câu `first_meeting_06`, `waiting_*`.

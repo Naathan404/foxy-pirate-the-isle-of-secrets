@@ -1,7 +1,7 @@
 class_name StarLanternView
 extends Node3D
-## The star lantern itself: a brass frame on a post and five glass points. The big one stands
-## in room 35; the small one at the landing mirrors it, so the hunt shows from the start.
+## The star lantern itself: a brass frame on a post and five glass points. It stands at the gate
+## of the old town, in room 35.
 
 const POP_SCALE := 1.45
 const POP_SECONDS := 0.45

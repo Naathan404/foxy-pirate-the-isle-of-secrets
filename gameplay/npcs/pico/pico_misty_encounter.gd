@@ -9,7 +9,6 @@ enum Beat { PAUSE, TAKE_WING, DODGE, LOOK_BACK }
 const PICO_PATH := "res://gameplay/npcs/pico/pico.tscn"
 const UI_PATH := "res://gameplay/npcs/pico/pico_tutorial_ui.gd"
 const MAP_DIR := "res://world/biomes/misty_swamp/map/"
-const LANDING_ROOM := MAP_DIR + "room_00.tscn"
 const FIRST_CAMP_ROOM := MAP_DIR + "room_01.tscn"
 const LAST_CAMP_ROOM := MAP_DIR + "room_02.tscn"
 const LAIR_DOOR_ROOM := MAP_DIR + "room_03.tscn"
@@ -65,7 +64,7 @@ const SETTLE_SECONDS := 0.4
 const TOWARDS_LAIR := Vector3.BACK
 
 @export_group("Dialogue Keys")
-@export var m02_landing: PackedStringArray
+@export var m02_star_chart: PackedStringArray
 @export var m03_croak_hut: PackedStringArray
 @export var m04_first_marks: PackedStringArray
 @export var m05_graveyard: PackedStringArray
@@ -181,10 +180,6 @@ func _on_arrival() -> void:
 ## A talk that was due when the game was closed is still owed on the next visit.
 func _catch_up(room: Node) -> void:
 	match room.scene_file_path:
-		LANDING_ROOM:
-			var hunting := MistyStar.count_found(_session) == 0
-			if _session.has_story_flag(MistyStar.CHART_FLAG) and hunting:
-				_queue(room, M02_HEARD, m02_landing)
 		CROAK_ROOM:
 			var is_home := not CroakNpc.has_moved_to_cove(_session)
 			if is_home and _session.has_story_flag(CroakNpc.MET_FLAG):
@@ -195,6 +190,8 @@ func _catch_up(room: Node) -> void:
 		STAR_GATE_ROOM:
 			if _session.has_story_flag(MistyStar.LIT_FLAG):
 				_queue(room, M06_HEARD, m06_star_lit)
+			elif _session.has_story_flag(MistyStar.CHART_FLAG):
+				_queue(room, M02_HEARD, m02_star_chart)
 
 
 func _on_story_flag_set(flag: StringName) -> void:
@@ -202,8 +199,8 @@ func _on_story_flag_set(flag: StringName) -> void:
 	if room == null:
 		return
 	var path := room.scene_file_path
-	if flag == MistyStar.CHART_FLAG and path == LANDING_ROOM:
-		_queue(room, M02_HEARD, m02_landing)
+	if flag == MistyStar.CHART_FLAG and path == STAR_GATE_ROOM:
+		_queue(room, M02_HEARD, m02_star_chart)
 	elif flag == CroakNpc.MET_FLAG and path == CROAK_ROOM:
 		_queue(room, M03_HEARD, m03_croak_hut)
 	elif flag == MistyStar.FOUND_FLAGS[MistyStar.Shard.TIDEGRAVE] and path == GRAVEYARD_ROOM:

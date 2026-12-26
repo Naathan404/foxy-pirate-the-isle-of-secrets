@@ -189,6 +189,9 @@ func _on_dialogue_finished(interactor: Player) -> void:
 	if CroakOrder.is_open(GameManager):
 		_end_visit()
 		return
+	if not GameManager.has_story_flag(CroakOrder.DONE_FLAG):
+		# Met before the errand existed: she owes Foxy nothing more than her formula book.
+		GameManager.set_story_flag(CroakOrder.DONE_FLAG)
 	if lives_at_cove:
 		GameManager.set_story_flag(HUB_MET_FLAG)
 	interaction_area.set_interaction_enabled(false)

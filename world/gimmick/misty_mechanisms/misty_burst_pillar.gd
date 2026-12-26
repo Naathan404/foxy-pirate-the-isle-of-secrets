@@ -11,15 +11,22 @@ const BLAST_PROMPT := "MISTY_CUE_CHARGE_OR_BLAST"
 
 @export_range(0.05, 15.0, 0.05, "suffix:s") var window_seconds: float = 1.0
 @export_range(0.01, 1000.0, 0.01, "suffix:HP") var required_damage: float = 10.0
+## Optional: keeps the pillar full for the rest of the run. For a pillar that works alone;
+## one that feeds a Sync Pillar is remembered by that pillar's own flag.
+@export var completion_flag: StringName
 
 var _remaining: float = 0.0
 var _accumulated_damage: float = 0.0
+
+@onready var _session: Node = get_node("/root/GameManager")
 
 
 func _ready() -> void:
 	super()
 	if receives_enemy_attacks:
 		set_prompt(BLAST_PROMPT)
+	if not completion_flag.is_empty() and _session.has_story_flag(completion_flag):
+		restore_charge()
 
 
 func _physics_process(delta: float) -> void:
@@ -72,5 +79,7 @@ func receive_damage(damage: DamageContext) -> float:
 			_remaining = 0.0
 			_show_completion(COMPLETION_COLOR)
 			_cue.finish()
+			if not completion_flag.is_empty():
+				_session.set_story_flag(completion_flag)
 			charged.emit()
 	return _confirm_gimmick_hit(damage)

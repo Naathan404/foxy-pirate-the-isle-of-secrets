@@ -458,7 +458,7 @@ Lời thoại: [kịch bản V4.1](../../lore/FOXY_PIRATE_MISTY_SWAMP_DIALOGUE_2
 
 | Cảnh | Phòng | Phát khi | Cờ đã nghe |
 | --- | --- | --- | --- |
-| M02 | 00 | Đọc xong bia Đèn Sao | `pico_misty_m02_heard` |
+| M02 | 35 | Đọc xong bia Đèn Sao | `pico_misty_m02_heard` |
 | M03 | 06 | Gặp Bà Croak lần đầu, sau khi bà nhờ việc; bà đã về Vịnh thì không phát | `pico_misty_m03_heard` |
 | M04 | 01 | Nghỉ ở lửa trại (tùy chọn) | `pico_misty_m04_heard` |
 | M05 | 24 | Nhận mảnh Đèn Sao | `pico_misty_m05_heard` |

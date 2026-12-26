@@ -181,7 +181,7 @@ Raid 28 nằm trên tuyến cuối; phòng 03 là điểm nghỉ và lưu trư�
 
 | Phòng | Tên tạm | Loại | Ô (x, y) | Lối nối | Vai trò / ghi chú | Số cũ |
 | --- | --- | --- | --- | --- | --- | --- |
-| 00 | Bến Rừng Sương | Checkpoint | (9, 3) | Tây: 06; Đông: 29 | Checkpoint 1, lửa trại đầu tiên của Misty, chỉ tới được sau phòng đánh 29. Không quái, có trạm dịch chuyển. Đèn sao nhỏ mở [mục tiêu thu thập](../systems/misty_star_lantern.md). | 00 |
+| 00 | Bến Rừng Sương | Checkpoint | (9, 3) | Tây: 06; Đông: 29 | Checkpoint 1, lửa trại đầu tiên của Misty, chỉ tới được sau phòng đánh 29. Không quái, có trạm dịch chuyển. | 00 |
 | 01 | Trại Đước Già | Checkpoint | (6, 3) | Bắc: 09; Đông: 32; Tây: 33 | Lửa trại gần giữa phòng và trạm dịch chuyển dùng chung cấu hình với checkpoint 00 để về Castaway Cove. | 08 |
 | 02 | Trại Rễ Cuối | Checkpoint | (1, 3) | Tây: 39; Đông: 23; Bắc: 17 | Checkpoint 3, trước chặng cuối tới boss. Cửa đông (đèn tím) sang chợ đen 23. | 26 |
 | 03 | Lối Vào Tâm Đầm | Checkpoint | (0, 5) | Đông: 40; Bắc: 14; Nam: 05 | Checkpoint 4, ngay trước boss: lửa trại và sạp Silas. Cửa nam xuống 05 luôn mở. | 31 |
@@ -200,7 +200,7 @@ Raid 28 nằm trên tuyến cuối; phòng 03 là điểm nghỉ và lưu trư�
 | 16 | Lối Bùn Đổi Nhịp | Quiz | (4, 3) | Nam: 12; Bắc: 35; Đông: 33 | Đề xuất cũ: thử thách vượt bùn. Bản dựng tạm 13/12/2026: phòng chia nước, hố chui và cầu nâng (mục "Phòng chia nước và hố chui"). | 15 |
 | 17 | Cầu Gỗ Lạc Hướng | Quiz | (1, 2) | Bắc: 21; Đông: 13; Nam: 02 | Quiz mở đường qua đầm tới checkpoint 02. | 25 |
 | 18 | Mê Lộ Rễ Cây | Mobs | (1, 4) | Tây: 14; Nam: 40 | Đánh giữa các khe máu; lăn đá đè quái hoặc bịt khe cho máu ngừng chảy. Hạ 2 Nấm, 1 Đom Đóm, 1 Dây Leo, 1 Dây Leo tinh anh để nhận rương. | 29 |
-| 19 | Bãi Phục Kích | Mobs | (8, 1) | Nam: 30; Tây: 31 | Ba vũng bùn nhỏ, hai Bông Bật Gió và ba Bầu Nổ. Đội hình đặt tay: 2 Nấm và 2 Dây Leo; chém trụ giữa phòng để gọi thêm một đợt ngẫu nhiên. | 04 |
+| 19 | Bãi Phục Kích | Raid | (8, 1) | Nam: 30; Tây: 31 | Ba vũng bùn nhỏ, hai Bông Bật Gió và ba Bầu Nổ. Raid bị động ba đợt nối liền nhau: đi vào sân là đá chặn hai cửa, dọn hết thì đá hạ và rương hiện giữa sân. Đợt 1: 2 Nấm, 1 Dây Leo · Đợt 2: 2 Dây Leo, 2 Đom Đóm · Đợt 3: 3 Nấm, 1 Dây Leo. | 04 |
 | 20 | Bãi Săn Trong Sương | Mobs | (3, 1) | Nam: 36; Tây: 37; Đông: 07 | Phòng chiến đấu thường thứ hai; tập trung vào quan sát quái trong sương. | 18 |
 | 21 | Raid Gốc Cây Rỗng | Raid | (1, 1) | Nam: 17 | Sương nền và bùn phủ khoảng 80% nền. Ba Bông Bật Gió nằm ở các khoảng trống nhỏ, hai trên đất khô và một dưới nước nông. Mỗi cây cho vài giây chạy nhanh hơn 30%, qua bùn không bị chậm. Ba tổ ong đánh vỡ thì ong đuổi quái. Raid chặn đá hai đợt, rương sau đợt cuối. | 10 |
 | 22 | Raid Ao Độc | Raid | (3, 3) | Bắc: 36; Nam: 08 | Raid trên nhánh từ 36 xuống Secret 08. | 23 |
@@ -216,7 +216,7 @@ Raid 28 nằm trên tuyến cuối; phòng 03 là điểm nghỉ và lưu trư�
 | 32 | Đường Ven Đầm | Trung gian | (7, 3) | Tây: 01; Nam: 42 | Sương nhẹ trên lối nối từ Rừng nấm (42) đến checkpoint 01; bầy đom đóm dẫn tới rương giấu ở góc đông nam. | 09 |
 | 33 | Ngã Ba Bùn Nâu | Trung gian | (5, 3) | Đông: 01; Nam: 34; Bắc: 04; Tây: 16 | Bốn bãi bùn nhỏ xen giữa các lối rẽ. | 12 |
 | 34 | Bờ Đầm Phía Nam | Trung gian | (5, 4) | Tây: 12; Đông: 25; Bắc: 33; Nam: 11 | Bùn lầy. Hạ 1 Đom Đóm và 1 Dây Leo để nhận rương (phòng thường của khu; 3 quái kia dời vào Raid 25, 19/12/2026). | 13 |
-| 35 | Ngã Ba Đom Đóm | Cổng / Nghỉ | (4, 2) | Nam: 16; Tây: 36 | Cổng thành phố. Sương chặn cửa tây tới khi lắp đủ bốn mảnh vào [Đèn Sao](../systems/misty_star_lantern.md). Có lửa trại. | 16 |
+| 35 | Ngã Ba Đom Đóm | Cổng / Nghỉ | (4, 2) | Nam: 16; Tây: 36 | Cổng thành phố. Foxy đọc bản đồ khắc trên Đèn Sao ở đây, mở nhiệm vụ tìm bốn mảnh. Sương chặn cửa tây tới khi lắp đủ bốn mảnh vào [Đèn Sao](../systems/misty_star_lantern.md). Có lửa trại. | 16 |
 | 36 | Ngã Rẽ Sương Đặc | Raid | (3, 2) | Đông: 35; Bắc: 20; Nam: 22 | Trận chào sân của thành phố: Raid bị động ba đợt, ba đèn phố sáng sẵn, quái dập đèn, Foxy thắp lại. Trò bắn đèn vẫn chơi được. | 17 |
 | 37 | Ngã Ba Cổ Thụ | Trung gian | (2, 1) | Đông: 20; Nam: 13 | Lửa trại và ba Trụ Dồn Lực; đi tiếp về nam. Cửa bắc sang 23 cũ đã bỏ. | 19 |
 | 38 | Chợ Gầm Cầu Tàu | Silas | (4, 5) | Nam: 43; Bắc: 12 | Chợ đen trên đường vòng phía nam. Không quái, không lửa trại. Trò tráo thùng miễn phí ở phía nam Silas: ba lần thưởng 5, 8, 12 vàng. | 22 |

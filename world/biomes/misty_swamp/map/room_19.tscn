@@ -1,14 +1,6 @@
 [gd_scene format=3 uid="uid://k7bmduwj35ng"]
 
-[ext_resource type="PackedScene" path="res://gameplay/enemies/mushroom/mushroom.tscn" id="guard_MushroomFlank"]
-
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/base_scenes/base_large_room.tscn" id="1_base"]
-
-[ext_resource type="Texture2D" uid="uid://dgnb2qpxfxfks" path="res://assets/sprites/enemies/venom_vine/venom_vine_dormant.png" id="13_8tp6e"]
-
-[ext_resource type="Texture2D" uid="uid://ck0sy4sqbm7ox" path="res://assets/sprites/enemies/venom_vine/venom_vine_active_sheet.png" id="14_d73b1"]
-
-[ext_resource type="Texture2D" uid="uid://htbb2yilcenl" path="res://assets/sprites/enemies/venom_vine/venom_vine_burrow.png" id="15_nd3cp"]
 
 [ext_resource type="PackedScene" path="res://world/gimmick/fog/ambient_fog_cloud.tscn" id="ambient_fog"]
 
@@ -23,8 +15,6 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/misty_backdrop_tree_04.tscn" id="backdrop_04"]
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/swamp_duckweed.tscn" id="duckweed"]
-
-[ext_resource type="Script" uid="uid://4vi1s4ew2smi" path="res://world/gimmick/misty_mechanisms/misty_encounter_pillar.gd" id="encounter_pillar"]
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/effects/firefly_swarm.tscn" id="fireflies"]
 
@@ -58,8 +48,6 @@
 
 [ext_resource type="Texture2D" uid="uid://cx1u4xxqnk638" path="res://assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_19_shore.png" id="swamp_shore"]
 
-[ext_resource type="PackedScene" uid="uid://dt6g3c652xttw" path="res://world/gimmick/misty_mechanisms/misty_sync_pillar.tscn" id="sync_pillar"]
-
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_02.tscn" id="tree_02"]
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_03.tscn" id="tree_03"]
@@ -78,8 +66,123 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_cart.tscn" id="city_cart"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_well.tscn" id="city_well"]
 
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_stage.gd" id="raid_stage"]
+
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_wave.gd" id="raid_wave"]
+
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_spawn_spec.gd" id="raid_spawn_spec"]
+
+[ext_resource type="Script" path="res://world/gimmick/raid/raid_lockdown.gd" id="raid_lockdown"]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_dry_raid_spawner.gd" id="raid_ground_spawner"]
+
+[ext_resource type="PackedScene" path="res://world/gimmick/raid/raid_boulder_gate.tscn" id="raid_gate"]
+
+[ext_resource type="PackedScene" path="res://world/gimmick/raid/ground_burst_effect.tscn" id="raid_burst"]
+
+[ext_resource type="PackedScene" path="res://world/objects/treasure_chest.tscn" id="raid_chest"]
+
+[ext_resource type="PackedScene" path="res://gameplay/enemies/firefly/firefly.tscn" id="mobs_firefly"]
+
+[sub_resource type="Resource" id="Spawn_1_1"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mobs_mushroom")
+anchor = 1
+offset_meters = Vector2(-5, 4.5)
+
+[sub_resource type="Resource" id="Spawn_1_2"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mobs_mushroom")
+anchor = 1
+offset_meters = Vector2(7.5, 1)
+delay_seconds = 0.3
+
+[sub_resource type="Resource" id="Spawn_1_3"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mobs_vine")
+anchor = 1
+offset_meters = Vector2(1.5, -8)
+delay_seconds = 0.6
+
+[sub_resource type="Resource" id="Wave_1"]
+script = ExtResource("raid_wave")
+intent = "Ambush: two Mushrooms close in from both sides while a Vine covers the middle."
+lead_in_seconds = 0.8
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_1_1"), SubResource("Spawn_1_2"), SubResource("Spawn_1_3")])
+
+[sub_resource type="Resource" id="Spawn_2_1"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mobs_vine")
+anchor = 1
+offset_meters = Vector2(-6, -9.5)
+
+[sub_resource type="Resource" id="Spawn_2_2"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mobs_vine")
+anchor = 1
+offset_meters = Vector2(3, 9.5)
+delay_seconds = 0.3
+
+[sub_resource type="Resource" id="Spawn_2_3"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mobs_firefly")
+anchor = 1
+offset_meters = Vector2(-7, 3)
+delay_seconds = 0.8
+
+[sub_resource type="Resource" id="Spawn_2_4"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mobs_firefly")
+anchor = 1
+offset_meters = Vector2(7, -1)
+delay_seconds = 1.1
+
+[sub_resource type="Resource" id="Wave_2"]
+script = ExtResource("raid_wave")
+intent = "Crossfire: Vines pin both ends of the field and Fireflies dive between them."
+lead_in_seconds = 0.6
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_2_1"), SubResource("Spawn_2_2"), SubResource("Spawn_2_3"), SubResource("Spawn_2_4")])
+enemies_left_to_start = 1
+
+[sub_resource type="Resource" id="Spawn_3_1"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mobs_mushroom")
+anchor = 1
+offset_meters = Vector2(-6, 2)
+
+[sub_resource type="Resource" id="Spawn_3_2"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mobs_mushroom")
+anchor = 1
+offset_meters = Vector2(6, 2)
+delay_seconds = 0.3
+
+[sub_resource type="Resource" id="Spawn_3_3"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mobs_mushroom")
+anchor = 1
+offset_meters = Vector2(0, -6)
+delay_seconds = 0.6
+
+[sub_resource type="Resource" id="Spawn_3_4"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mobs_vine")
+anchor = 1
+offset_meters = Vector2(-2, 10)
+delay_seconds = 1.0
+
+[sub_resource type="Resource" id="Wave_3"]
+script = ExtResource("raid_wave")
+intent = "Last rush: three Mushrooms crowd in from every side under a Vine's cover."
+lead_in_seconds = 0.6
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_3_1"), SubResource("Spawn_3_2"), SubResource("Spawn_3_3"), SubResource("Spawn_3_4")])
+enemies_left_to_start = 1
+
+[sub_resource type="BoxShape3D" id="RaidEntryArea"]
+size = Vector3(24, 5, 26)
+
 [node name="room_19" unique_id=4935560 instance=ExtResource("1_base")]
-editor_description = "19 — Bãi Phục Kích | Mobs"
+editor_description = "19 — Bãi Phục Kích | Raid"
 open_exits = 12
 down_destination_scene = "res://world/biomes/misty_swamp/map/room_30.tscn"
 left_destination_scene = "res://world/biomes/misty_swamp/map/room_31.tscn"
@@ -196,57 +299,58 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.3, -4)
 [node name="Lumnitzera01" parent="Harvestables" index="2" unique_id=196441742 instance=ExtResource("harvest_lumnitzera")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.3, -16)
 
-[node name="SyncPillar" parent="." index="13" unique_id=95627996 instance=ExtResource("sync_pillar")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
-script = ExtResource("encounter_pillar")
+[node name="RaidGateSouth" parent="." instance=ExtResource("raid_gate")]
+editor_description = "Shuts the south boardwalk while the raid is fought."
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.5, 0.1, 20.6)
 
-[node name="RoomEnemies" type="Node3D" parent="." index="14" unique_id=2001332787]
+[node name="RaidGateWest" parent="." instance=ExtResource("raid_gate")]
+editor_description = "Shuts the west boardwalk while the raid is fought."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 0.1, 0)
 
-[node name="Mushroom1" parent="RoomEnemies" index="0" unique_id=1664782201 instance=ExtResource("mobs_mushroom")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.2941122, 4.5)
-evade_damage_threshold_hp = 3.0
+[node name="Raid" type="Node3D" parent="."]
 
-[node name="Mushroom2" parent="RoomEnemies" index="1" unique_id=930117347 instance=ExtResource("mobs_mushroom")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.2941122, 2)
-evade_damage_threshold_hp = 3.0
+[node name="Stage" type="Node3D" parent="Raid" node_paths=PackedStringArray("activation_area", "spawner")]
+script = ExtResource("raid_stage")
+stage_id = &"misty_room_19_raid_cleared"
+activation_area = NodePath("EntryArea")
+spawner = NodePath("../Spawner")
+wait_for_mushroom_brood = true
+wave_pause_seconds = 0.4
+waves = Array[ExtResource("raid_wave")]([SubResource("Wave_1"), SubResource("Wave_2"), SubResource("Wave_3")])
 
-[node name="Vine3" parent="RoomEnemies" index="2" unique_id=1946890720 instance=ExtResource("mobs_vine")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.2941122, -8)
-dormant_texture = ExtResource("13_8tp6e")
-active_texture = ExtResource("14_d73b1")
-burrow_texture = ExtResource("15_nd3cp")
-projectile_direct_damage_hp = 0.0
-burrow_cooldown_seconds = 4.5
-burrow_transition_seconds = 0.4
-post_emerge_attack_delay_seconds = 0.7
-melee_combo_window_seconds = 2.0
-counter_hit_window_seconds = 3.0
-idle_min_duration_seconds = 0.65
-idle_decision_interval_seconds = 1.0
+[node name="EntryArea" type="Area3D" parent="Raid/Stage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 1)
+collision_layer = 0
+collision_mask = 2
 
-[node name="Vine4" parent="RoomEnemies" index="3" unique_id=592749985 instance=ExtResource("mobs_vine")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.2941122, 9)
-dormant_texture = ExtResource("13_8tp6e")
-active_texture = ExtResource("14_d73b1")
-burrow_texture = ExtResource("15_nd3cp")
-projectile_direct_damage_hp = 0.0
-burrow_cooldown_seconds = 4.5
-burrow_transition_seconds = 0.4
-post_emerge_attack_delay_seconds = 0.7
-melee_combo_window_seconds = 2.0
-counter_hit_window_seconds = 3.0
-idle_min_duration_seconds = 0.65
-idle_decision_interval_seconds = 1.0
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Raid/Stage/EntryArea"]
+shape = SubResource("RaidEntryArea")
 
-[node name="MushroomFlank" parent="RoomEnemies" instance=ExtResource("guard_MushroomFlank")]
-position = Vector3(4, 0.2941122, -5)
+[node name="Spawner" type="Node3D" parent="Raid" node_paths=PackedStringArray("shallow_water", "spawn_ground")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2941122, 0)
+script = ExtResource("raid_ground_spawner")
+shallow_water = NodePath("../../ShallowWater")
+limit_to_spawn_extents = true
+spawn_extents_meters = Vector2(24, 26)
+spawn_effect_scene = ExtResource("raid_burst")
+spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")
+ground_clearance = 0.2
 
-[node name="Announcement" type="Node" parent="." index="15" unique_id=576582009]
-editor_description = "Room title card shown each time Foxy arrives (EN key; VI in gameplay_vi.tres)."
+[node name="Reward" type="Node" parent="Raid" node_paths=PackedStringArray("room", "stages", "gates")]
+script = ExtResource("raid_lockdown")
+room = NodePath("../..")
+stages = [NodePath("../Stage")]
+gates = [NodePath("../../RaidGateSouth"), NodePath("../../RaidGateWest")]
+reward_chest_scene = ExtResource("raid_chest")
+reward_position = Vector3(0, 0.3, 0)
+
+[node name="Announcement" type="Node" parent="." unique_id=576582009 node_paths=PackedStringArray("quiet_after")]
+editor_description = "Danger card shown on arrival until the raid is won (EN key; VI in gameplay_vi.tres)."
 script = ExtResource("announcement")
 title = "MIRE AMBUSH"
 subtitle = "MISTY_19_GOAL"
 accent = Color(1, 0.42, 0.3, 1)
+quiet_after = NodePath("../Raid/Reward")
 
 [node name="DistrictGimmicks" type="Node3D" parent="."]
 editor_description = "Scarecrow decoys (misty_new_gimmicks.md): hit one and enemies within 10 m go for it while its arms lash everyone close; lure them into the mud around it. Two spins each (add_district_gimmicks.js)."

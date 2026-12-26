@@ -2,14 +2,18 @@ class_name StarLantern
 extends ExitSeal
 ## The Homeward Star at the gate of the old town. Mist seals the exit until all
 ## missing shards are back in the lantern. Shards can be set a few at a time, so every trip pays
-## off; the last one lights the star, and its light burns the mist away for good.
+## off; the last one lights the star, and its light burns the mist away for good. The chart
+## carved on its stone shows where they are: reading it, on Foxy's first visit, opens the hunt.
 
 const TEXT := preload("res://ui/localization/game_text.gd")
 const CUTSCENE_STAGE := preload("res://world/biomes/coral_valley/boss_arena/boss_cutscene_stage.gd")
 const BLOCKED_TIMELINE := "res://dialog/world/star_lantern/star_mist.dtl"
+const CHART_TIMELINE := "res://dialog/world/star_lantern/star_chart.dtl"
 const LIT_TIMELINE := "res://dialog/world/star_lantern/star_lit.dtl"
 ## The first look at the mist plays once per run.
 const MIST_SEEN_FLAG := &"misty_star_mist_seen"
+## Foxy stands free this long beside the star or the mist before a scene takes her.
+const SETTLE_SECONDS := 0.4
 const UI_SOUNDS := preload("res://ui/shared/ui_sounds.gd")
 const SOUND_VOLUME_DB := -8.0
 const PAN_SECONDS := 0.8
@@ -38,16 +42,20 @@ const LIT_SHAKE_SECONDS := 0.5
 ## The mist across the road and the wall that stops Foxy at its edge.
 @export var mist: MistBank
 @export var wall: CollisionShape3D
-## Entered by Foxy when she walks up to the mist.
+## Foxy inside it sees the mist up close.
 @export var mist_approach: Area3D
+## Foxy inside it notices the star and reads its chart.
+@export var notice_area: Area3D
 
 var _busy := false
 var _stage: CUTSCENE_STAGE
+var _settled_seconds := 0.0
 
 @onready var _session: Node = get_node("/root/GameManager")
 
 
 func _ready() -> void:
+	set_physics_process(false)
 	if not is_open() and _session.map_progress.has_visited(room.get_exit_destination(exit)):
 		# A run from before the lantern existed has already been past this point.
 		_session.set_story_flag(open_flag)
@@ -65,7 +73,30 @@ func _ready() -> void:
 	add_child(_stage)
 	interaction.body_entered.connect(_on_lantern_reached)
 	interaction.interaction_requested.connect(_on_interaction_requested)
-	mist_approach.body_entered.connect(_on_mist_approached)
+	set_physics_process(true)
+
+
+func _physics_process(delta: float) -> void:
+	var is_star_new: bool = not _session.has_story_flag(MistyStar.CHART_FLAG)
+	var is_mist_new: bool = not _session.has_story_flag(MIST_SEEN_FLAG)
+	if is_open() or not (is_star_new or is_mist_new):
+		set_physics_process(false)
+		return
+	var player := _session.player as Player
+	var is_free := not _busy and _can_stage(player)
+	var at_star := is_free and is_star_new and notice_area.overlaps_body(player)
+	var at_mist := is_free and is_mist_new and mist_approach.overlaps_body(player)
+	if not at_star and not at_mist:
+		_settled_seconds = 0.0
+		return
+	_settled_seconds += delta
+	if _settled_seconds < SETTLE_SECONDS:
+		return
+	_settled_seconds = 0.0
+	if at_star:
+		_read_chart(player)
+	else:
+		_face_mist(player)
 
 
 func _on_lantern_reached(body: Node3D) -> void:
@@ -84,7 +115,9 @@ func _refresh_prompt() -> void:
 func _on_interaction_requested(player: Player) -> void:
 	if _busy or is_open():
 		return
-	_session.set_story_flag(MistyStar.CHART_FLAG)
+	if not _session.has_story_flag(MistyStar.CHART_FLAG):
+		_read_chart(player)
+		return
 	var shards := MistyStar.carried(_session)
 	if shards.is_empty():
 		get_node("/root/ScreenShakeController").request(REFUSE_SHAKE_PIXELS, REFUSE_SHAKE_SECONDS)
@@ -157,31 +190,40 @@ func _light_star(player: Player) -> void:
 		await _stage.dialogue_finished
 
 
-func _on_mist_approached(body: Node3D) -> void:
-	var player := body as Player
-	if _busy or is_open() or _session.has_story_flag(MIST_SEEN_FLAG) or not _can_stage(player):
-		return
-	_busy = true
+func _face_mist(player: Player) -> void:
 	_session.set_story_flag(MIST_SEEN_FLAG)
+	await _show_star(player, BLOCKED_TIMELINE)
+
+
+func _read_chart(player: Player) -> void:
+	interaction.set_interaction_enabled(false)
+	await _show_star(player, CHART_TIMELINE)
+	_session.set_story_flag(MistyStar.CHART_FLAG)
+	_session.story_quests.refresh()
+	interaction.set_interaction_enabled(true)
+	_refresh_prompt()
+
+
+func _show_star(player: Player, timeline: String) -> void:
+	_busy = true
 	_stage.begin(player)
 	_frame_star(player)
 	await _wait(PAN_SECONDS)
-	if _stage.play_dialogue(BLOCKED_TIMELINE):
+	if _stage.play_dialogue(timeline):
 		await _stage.dialogue_finished
 	_stage.finish(RELEASE_SECONDS)
-	_session.set_story_flag(MistyStar.CHART_FLAG)
-	_session.story_quests.refresh()
 	_busy = false
 
 
 func _can_stage(player: Player) -> bool:
-	return (
-		is_instance_valid(player)
-		and not player.dead
-		and not player.is_gameplay_input_blocked()
-		and not get_tree().paused
-		and _session.state == _session.State.PLAYING
-	)
+	if not is_instance_valid(player) or player.dead or not player.is_on_floor():
+		return false
+	if player.is_gameplay_input_blocked() or get_tree().paused:
+		return false
+	if _session.state != _session.State.PLAYING:
+		return false
+	var dialogic := get_node_or_null("/root/Dialogic")
+	return dialogic == null or dialogic.get("current_timeline") == null
 
 
 func _frame_star(player: Player) -> void:
@@ -193,6 +235,7 @@ func _clear_road() -> void:
 	mist.hide()
 	wall.set_deferred("disabled", true)
 	mist_approach.set_deferred("monitoring", false)
+	notice_area.set_deferred("monitoring", false)
 
 
 func _play(sound: AudioStream) -> void:
