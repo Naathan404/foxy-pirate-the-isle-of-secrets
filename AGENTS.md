@@ -6,6 +6,10 @@ Chỉ đọc thêm các file liên quan trực tiếp đến yêu cầu; giữ n
 liên quan của người dùng. Khi yêu cầu của người dùng hoặc chỉ dẫn hệ thống có xung
 đột với tài liệu, ưu tiên yêu cầu và chỉ dẫn có thứ bậc cao hơn.
 
+Game có bản mobile dùng chung code với bản máy tính. Trước khi rebase hoặc merge, thêm thao
+tác hay màn hình mới, hoặc viết câu nhắc tới phím và chuột, đọc
+[`docs/systems/mobile_version.md`](docs/systems/mobile_version.md).
+
 Mọi thay đổi có chữ hiển thị cho người chơi phải tuân thủ mục **Localization** trong
 `docs/project/conventions.md`: bổ sung đồng thời English và Tiếng Việt, dùng hệ
 thống dịch hiện có, kiểm tra font, nội dung động và bố cục ở cả hai ngôn ngữ.

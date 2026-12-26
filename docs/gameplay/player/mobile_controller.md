@@ -3,6 +3,9 @@
 Android và iOS chạy game ở chế độ ngang và mặc định dùng điều khiển cảm ứng; máy tính mặc
 định dùng bàn phím và chuột.
 
+Khi rebase, merge, thêm tính năng hoặc build APK, xem
+[Bản mobile: bảo trì, merge và build](../../systems/mobile_version.md).
+
 ## Đổi kiểu điều khiển
 
 **Cài đặt → Điều khiển → Kiểu điều khiển** đổi qua lại giữa **Máy tính** và **Điện thoại**,

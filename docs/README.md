@@ -39,7 +39,7 @@ Tài liệu hệ thống ghi rõ gameplay đã có và những điểm còn khá
 
 ## Hệ thống · `systems/`
 
-[AudioManager](systems/audio_manager.md) · [Save/Load](systems/save_system.md) · [Trạng thái phòng và hồi sinh](systems/room_state.md) · [Menu chính và tạm dừng](systems/main_pause_menu.md) · [Bản đồ thế giới](systems/world_map.md) · [Camera và độ mượt](systems/camera_and_motion.md)
+[AudioManager](systems/audio_manager.md) · [Save/Load](systems/save_system.md) · [Trạng thái phòng và hồi sinh](systems/room_state.md) · [Menu chính và tạm dừng](systems/main_pause_menu.md) · [Bản đồ thế giới](systems/world_map.md) · [Bản mobile: bảo trì, merge và build](systems/mobile_version.md) · [Camera và độ mượt](systems/camera_and_motion.md)
 
 ## Hình ảnh · `art/`
 
