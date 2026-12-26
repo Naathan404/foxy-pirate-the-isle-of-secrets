@@ -490,8 +490,9 @@ func _replace_binding(action: StringName, event: InputEvent = null) -> void:
 			_add_binding_event(action, default_event)
 
 
+## Touch controls mute the mouse too: a tap also arrives as a left click, which is Attack.
 func _add_binding_event(action: StringName, event: InputEvent) -> void:
-	if TOUCH_UI.is_preview():
+	if TOUCH_UI.is_preview() or (TOUCH_UI.enabled() and event is InputEventMouseButton):
 		event = event.duplicate()
 		event.device = MUTED_DEVICE
 	InputMap.action_add_event(action, event)

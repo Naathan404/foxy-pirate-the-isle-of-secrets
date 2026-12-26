@@ -51,7 +51,7 @@ Các file này không có bản tương ứng ở máy tính, nên khi xung đ�
 | --- | --- | --- |
 | `gameplay/player/foxy.tscn` | Node `MobileController` (`process_mode` Always, `layer` 40) | Không có nút nào. |
 | `project.godot` | `config/quit_on_go_back=false`, `window/handheld/orientation=4` | Nút Back của Android thoát game; màn hình xoay dọc. |
-| `core/autoload/game_settings.gd` | `touch_layout`, `touch_controls`, tắt tiếng binding khi xem thử, chuyển Back thành `ui_cancel` | Mất tùy chỉnh nút; phím vẫn điều khiển khi xem thử. |
+| `core/autoload/game_settings.gd` | `touch_layout`, `touch_controls`, tắt tiếng binding khi xem thử, tắt tiếng chuột ở chế độ cảm ứng, chuyển Back thành `ui_cancel` | Mất tùy chỉnh nút; chạm màn hình thành đòn đánh; nút Đánh có thể kẹt. |
 | `gameplay/player/player.gd` | `mobile_controls_active`, `mobile_aim_offset_pixels` | Ngắm theo chuột thay vì theo ngón tay. |
 | `gameplay/player/player_attack_aim.gd` | `_aim_screen_position` | Đòn đánh lệch hướng. |
 | `gameplay/player/hud/player_hud.gd` | `apply_touch_layout`, `apply_desktop_layout` | HUD máy tính chồng lên nút cảm ứng. |
@@ -195,6 +195,8 @@ Trên máy tính, vào **Cài đặt → Điều khiển → Kiểu điều khi�
 - [ ] Bỏ qua cutscene mở đầu; chạm để qua thoại hướng dẫn.
 - [ ] Cần di chuyển nhảy đến chỗ chạm, đi được, nhả tay thì về chỗ cũ.
 - [ ] Đánh, kỹ năng vũ khí, Bùa, Lướt, Thuốc; giữ rồi kéo để ngắm.
+- [ ] Với **từng vũ khí**, nút Đánh và nút kỹ năng ra đòn thật, không chỉ sáng lên.
+- [ ] Giữ ngón tay trên màn hình lúc thoại hoặc menu đóng lại, rồi nhả: nút Đánh vẫn ăn.
 - [ ] Đổi thuốc: chạm và giữ.
 - [ ] Nút Tương tác chỉ hiện khi có thứ trong tầm; thử ở lửa trại và NPC.
 - [ ] Túi đồ, Bản đồ, Tạm dừng mở và đóng được chỉ bằng nút trên màn hình.

@@ -217,9 +217,12 @@ func _sync_controls() -> void:
 	if _manager.player == _player and TOUCH_UI.enabled():
 		_changed_mouse_emulation = true
 		# Menus and blocking dialogue use emulated clicks; gameplay taps must not swing.
-		Input.emulate_mouse_from_touch = (
+		var emulate := (
 			_previous_mouse_emulation and not available and not _player.potion_selection_active
 		)
+		# Switching it off under a resting finger would leave the emulated button held down.
+		if emulate or not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+			Input.emulate_mouse_from_touch = emulate
 	if dialogue_active and TOUCH_UI.enabled():
 		_show_tap_indicator()
 	var shown: bool = (
