@@ -32,17 +32,11 @@
 
 [ext_resource type="PackedScene" path="res://world/gimmick/fog/ambient_fog_cloud.tscn" id="ambient_fog"]
 
-[ext_resource type="PackedScene" path="res://gameplay/enemies/firefly/firefly.tscn" id="firefly"]
-
-[ext_resource type="PackedScene" path="res://gameplay/enemies/mushroom/mushroom.tscn" id="mushroom"]
-
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/swamp_fern.tscn" id="harvest_fern"]
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/harvestable_mangrove_tree.tscn" id="harvest_mangrove"]
 
 [ext_resource type="PackedScene" path="res://world/biomes/coral_valley/objects/stone.tscn" id="harvest_stone"]
-
-[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_room_reward.gd" id="room_reward"]
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_rubble.tscn" id="city_rubble"]
 
@@ -66,13 +60,13 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_lamp_post.tscn" id="city_lamp_post"]
 
 [node name="room_44" instance=ExtResource("1_base")]
-editor_description = "44 — Bờ Đước Ngoài | Trung gian"
+editor_description = "44 — Bờ Đước Ngoài | Tài nguyên"
 open_exits = 3
 up_destination_scene = "res://world/biomes/misty_swamp/map/room_28.tscn"
 up_destination_trigger_id = &"down"
 right_destination_scene = "res://world/biomes/misty_swamp/map/room_14.tscn"
 right_destination_trigger_id = &"left"
-metadata/room_role = "Trung gian"
+metadata/room_role = "Tài nguyên"
 
 [node name="Sprite3D" parent="Environment/BaseGround"]
 material_override = ExtResource("ground_variant")
@@ -80,20 +74,6 @@ material_override = ExtResource("ground_variant")
 [node name="ShallowWater" parent="."]
 position = Vector3(0, 0.2941122, 0)
 water_cell_runs = PackedInt32Array(61, 1, 7, 62, 0, 9, 63, -1, 15, 64, -2, 17, 65, -3, 17, 66, -3, 17, 67, -3, 17, 68, -2, 17, 69, -1, 16, 70, 0, 16, 71, 0, 15, 72, 0, 13, 73, 1, 9, 74, 2, 7, 75, 4, 5)
-
-[node name="RoomEnemies" type="Node3D" parent="."]
-
-[node name="Firefly1" parent="RoomEnemies" instance=ExtResource("firefly")]
-position = Vector3(-6, 0.2941122, -6)
-
-[node name="Mushroom1" parent="RoomEnemies" instance=ExtResource("mushroom")]
-position = Vector3(6, 0.2941122, 6)
-
-[node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("enemies")]
-position = Vector3(-6, 0.2941122, 5)
-script = ExtResource("room_reward")
-enemies = [NodePath("../RoomEnemies/Firefly1"), NodePath("../RoomEnemies/Mushroom1")]
-completion_flag = &"misty_room_44_reward_earned"
 
 [node name="Harvestables" type="Node3D" parent="."]
 
@@ -104,7 +84,52 @@ position = Vector3(-14, 0.3, -12)
 position = Vector3(13, 0.3, 13)
 
 [node name="Stone01" parent="Harvestables" instance=ExtResource("harvest_stone")]
-position = Vector3(-13, 0.3, 13)
+position = Vector3(-5.5, 0.3, 8)
+
+[node name="Mangrove02" parent="Harvestables" instance=ExtResource("harvest_mangrove")]
+position = Vector3(-9, 0.3, -9)
+
+[node name="Mangrove03" parent="Harvestables" instance=ExtResource("harvest_mangrove")]
+position = Vector3(6, 0.3, -7)
+
+[node name="Mangrove04" parent="Harvestables" instance=ExtResource("harvest_mangrove")]
+position = Vector3(-7.5, 0.3, -1.5)
+
+[node name="Mangrove05" parent="Harvestables" instance=ExtResource("harvest_mangrove")]
+position = Vector3(5.5, 0.3, 9)
+
+[node name="Fern02" parent="Harvestables" instance=ExtResource("harvest_fern")]
+position = Vector3(-14.5, 0.3, -8)
+
+[node name="Fern03" parent="Harvestables" instance=ExtResource("harvest_fern")]
+position = Vector3(-6.5, 0.3, -11.5)
+
+[node name="Fern04" parent="Harvestables" instance=ExtResource("harvest_fern")]
+position = Vector3(-1.5, 0.3, 6.5)
+
+[node name="Fern05" parent="Harvestables" instance=ExtResource("harvest_fern")]
+position = Vector3(3, 0.3, -18)
+
+[node name="Fern06" parent="Harvestables" instance=ExtResource("harvest_fern")]
+position = Vector3(16.5, 0.3, -4.5)
+
+[node name="Stone02" parent="Harvestables" instance=ExtResource("harvest_stone")]
+position = Vector3(-3.5, 0.3, -10.5)
+
+[node name="Stone03" parent="Harvestables" instance=ExtResource("harvest_stone")]
+position = Vector3(3.2, 0.3, -10)
+
+[node name="Stone04" parent="Harvestables" instance=ExtResource("harvest_stone")]
+position = Vector3(5, 0.3, 3.5)
+
+[node name="Stone05" parent="Harvestables" instance=ExtResource("harvest_stone")]
+position = Vector3(9, 0.3, -4)
+
+[node name="Stone06" parent="Harvestables" instance=ExtResource("harvest_stone")]
+position = Vector3(3.5, 0.3, -15.5)
+
+[node name="Stone07" parent="Harvestables" instance=ExtResource("harvest_stone")]
+position = Vector3(15, 0.3, 3.5)
 
 [node name="DistrictGimmicks" type="Node3D" parent="."]
 editor_description = "Rising blood (misty_new_gimmicks.md): three hollows flood in turn on a 11.5 s beat; the mounds between stay dry (add_district_gimmicks.js)."

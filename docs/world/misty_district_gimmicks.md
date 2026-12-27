@@ -108,7 +108,7 @@ Tuyến chính:
 
 | Phòng | Loại | Vai trò | Gimmick | Độ khó | Dựng |
 | --- | --- | --- | --- | --- | --- |
-| 44 | Trung gian | Dùng chung | **Mạch máu sủi** theo nhịp: ba nhóm vòng nổ lần lượt (PATTERN), 1 máu. Học nhịp để đi qua; quái giẫm vào cũng trúng | ★3 | ✔ |
+| 44 | Tài nguyên | Dùng chung | **Mạch máu sủi** theo nhịp: ba nhóm vòng nổ lần lượt (PATTERN), 1 máu. Học nhịp để đi qua; quái giẫm vào cũng trúng | ★3 | ✔ |
 | 14 | Gimmick | Dùng chung | Sương dày + mạch máu sủi quanh Foxy (AROUND_PLAYER): 2 vòng mỗi đợt, cách 3,5–4,5 s, 1 máu. Đứng yên là trúng | ★5 | ✔ |
 | 18 | Quiz | Giải đố | Giữ quiz tìm lối. Phòng nghỉ sau 14: không hazard | ★2 | (giữ) |
 

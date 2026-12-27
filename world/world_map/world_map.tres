@@ -915,7 +915,6 @@ cell = Vector2i(-6, -1)
 display_name = "Firefly Junction"
 map_texture = ExtResource("art_misty_lotus")
 safe_room = true
-safe_room = true
 has_campfire = true
 exits = Dictionary[int, String]({
 2: "res://world/biomes/misty_swamp/map/room_16.tscn",

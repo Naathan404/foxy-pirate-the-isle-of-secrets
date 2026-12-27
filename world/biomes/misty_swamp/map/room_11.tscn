@@ -71,6 +71,8 @@
 
 [ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="audit_notice"]
 
+[ext_resource type="PackedScene" path="res://world/objects/treasure_chest.tscn" id="hidden_chest"]
+
 [sub_resource type="PlaneMesh" id="PlaneMesh_6mkwm"]
 material = ExtResource("2_3vkcw")
 size = Vector2(8, 10)
@@ -222,6 +224,42 @@ respawn_seconds = 12.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.2941122, 4.75)
 speed_boost_duration_seconds = 6.0
 respawn_seconds = 12.0
+
+[node name="ReedCache" type="Node3D" parent="."]
+editor_description = "A chest hidden inside a ring of reeds in the west corner, away from all three doors. Foxy cuts or walks through the reeds to find it."
+
+[node name="HiddenChest" parent="ReedCache" instance=ExtResource("hidden_chest")]
+position = Vector3(-12.5, 0.2941122, -6.5)
+gold_min = 20
+gold_max = 35
+
+[node name="CacheReeds1" parent="ReedCache" instance=ExtResource("reeds")]
+transform = Transform3D(1.02, 0, 0, 0, 1.02, 0, 0, 0, 1.02, -14.6, 0.294, -6.9)
+water_contact = 1
+
+[node name="CacheReeds2" parent="ReedCache" instance=ExtResource("reeds")]
+transform = Transform3D(0.95, 0, 0, 0, 0.95, 0, 0, 0, 0.95, -13.9, 0.294, -5.5)
+water_contact = 1
+
+[node name="CacheReeds3" parent="ReedCache" instance=ExtResource("reeds")]
+transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, -12.7, 0.294, -5.0)
+water_contact = 1
+
+[node name="CacheReeds4" parent="ReedCache" instance=ExtResource("reeds")]
+transform = Transform3D(0.93, 0, 0, 0, 0.93, 0, 0, 0, 0.93, -11.4, 0.294, -5.2)
+water_contact = 1
+
+[node name="CacheReeds5" parent="ReedCache" instance=ExtResource("reeds")]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, -10.6, 0.294, -6.4)
+water_contact = 1
+
+[node name="CacheReeds6" parent="ReedCache" instance=ExtResource("reeds")]
+transform = Transform3D(0.97, 0, 0, 0, 0.97, 0, 0, 0, 0.97, -13.6, 0.294, -7.9)
+water_contact = 1
+
+[node name="CacheReeds7" parent="ReedCache" instance=ExtResource("reeds")]
+transform = Transform3D(0.92, 0, 0, 0, 0.92, 0, 0, 0, 0.92, -11.2, 0.294, -7.7)
+water_contact = 1
 
 [node name="DistrictGimmicks" type="Node3D" parent="."]
 editor_description = "District gimmicks (add_district_gimmicks.js)."

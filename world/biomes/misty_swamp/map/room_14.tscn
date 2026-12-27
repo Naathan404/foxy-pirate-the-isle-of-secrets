@@ -69,6 +69,8 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_doorway.tscn" id="city_doorway"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_lamp_post.tscn" id="city_lamp_post"]
 
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_room_reward.gd" id="room_reward"]
+
 [node name="room_14" instance=ExtResource("1_base")]
 editor_description = "14 — Khúc Quanh Đước Đen | Gimmick"
 open_exits = 15
@@ -131,6 +133,12 @@ position = Vector3(-7.0, 0.2941, 0.5)
 
 [node name="Firefly2" parent="RoomEnemies" instance=ExtResource("room_enemy_firefly")]
 position = Vector3(-3.0, 0.2941, -3.5)
+
+[node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("enemies")]
+position = Vector3(-10.5, 0.2941122, -2.5)
+script = ExtResource("room_reward")
+enemies = [NodePath("../RoomEnemies/VenomVine1"), NodePath("../RoomEnemies/Mushroom1"), NodePath("../RoomEnemies/EliteVenomVine1"), NodePath("../RoomEnemies/Mushroom2"), NodePath("../RoomEnemies/Firefly2")]
+completion_flag = &"misty_room_14_reward_earned"
 
 [node name="SpearAnnouncement" type="Node" parent="."]
 script = ExtResource("spear_announcement")
