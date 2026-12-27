@@ -167,9 +167,29 @@ func _play_stage(lockdown: RaidLockdown, stage: RaidStage, number: int) -> void:
 	_check(stage.is_cleared(), "%s cleared" % stage.name)
 	await _frames(60)
 	if stage.locks_room:
+		if lockdown.open_after_chest and lockdown.is_cleared():
+			_check(_room._exits_locked, "%s: exits wait for the chest" % stage.name)
+			await _open_reward_chest(lockdown)
 		_check(not _room._exits_locked, "%s: exits open after the fight" % stage.name)
 		for gate in lockdown.gates:
 			_check(not gate.visible, "%s: gate %s lowered" % [stage.name, gate.name])
+
+
+func _open_reward_chest(lockdown: RaidLockdown) -> void:
+	for node in _room.find_children("*", "TreasureChest", true, false):
+		var chest := node as TreasureChest
+		if chest != lockdown._reward_chest:
+			continue
+		var blow := DamageContext.new()
+		blow.source_team = CombatTeams.PLAYER
+		blow.amount_hp = chest.max_hp
+		await _wait_for(
+			func() -> bool:
+				chest.receive_damage(blow)
+				return chest.is_opened(),
+			"reward chest opens"
+		)
+	await _frames(60)
 
 
 func _activation_point(stage: RaidStage) -> Vector3:

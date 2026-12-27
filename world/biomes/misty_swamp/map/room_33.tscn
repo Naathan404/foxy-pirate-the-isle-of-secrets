@@ -181,7 +181,7 @@ position = Vector3(-11, 0.2941, 4)
 position = Vector3(0, 0.2941, -2)
 
 [node name="Mushroom2" parent="RoomEnemies" instance=ExtResource("room_enemy_mushroom")]
-position = Vector3(0, 0.2941, 2)
+position = Vector3(8, 0.2941, 4)
 
 [node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("enemies")]
 position = Vector3(-9, 0.2941122, -6.5)

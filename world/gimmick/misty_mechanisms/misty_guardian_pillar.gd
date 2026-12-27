@@ -25,6 +25,8 @@ const BROKEN_COLOR := Color(1.0, 0.35, 0.28)
 @export var reward_scene: PackedScene
 @export var reward_marker: Marker3D
 @export var lockdown_room: BaseRoom
+## Raised with the lock. Both stay until the reward chest is opened, or the pillar breaks.
+@export var gates: Array[RaidBoulderGate] = []
 @export var completion_flag: StringName
 
 var _state: DefenseState = DefenseState.READY
@@ -87,15 +89,13 @@ func _finish_destroy() -> void:
 	_cue.finish()
 	_cue.announce("Pillar broken · try again")
 	_clear_attackers()
-	if lockdown_room != null:
-		lockdown_room.set_exits_locked(false)
+	_set_room_locked(false)
 	defense_failed.emit()
 
 
 func _start_defense() -> void:
 	_state = DefenseState.DEFENDING
-	if lockdown_room != null:
-		lockdown_room.set_exits_locked(true)
+	_set_room_locked(true)
 	_remaining = defense_seconds
 	_spawn_clock = 0.0
 	_spawn_index = 0
@@ -104,6 +104,17 @@ func _start_defense() -> void:
 	add_child(_attackers)
 	_set_art_active(true)
 	_show_defense_status()
+
+
+func _set_room_locked(locked: bool) -> void:
+	if lockdown_room == null:
+		return
+	lockdown_room.set_exits_locked(locked)
+	for gate in gates:
+		if locked:
+			gate.raise()
+		else:
+			gate.lower()
 
 
 func _get_wave_count() -> int:
@@ -161,13 +172,15 @@ func _complete_defense(earned_now: bool = true) -> void:
 	_show_completion(COMPLETION_COLOR, earned_now)
 	_clear_attackers()
 	_cue.finish()
-	_spawn_reward(reward_scene, reward_marker)
+	var chest := _spawn_reward(reward_scene, reward_marker) as TreasureChest
 	if earned_now:
 		_cue.announce("MISTY_27_DEFENDED")
 		if not completion_flag.is_empty():
 			_game_manager.set_story_flag(completion_flag)
-		if lockdown_room != null:
-			lockdown_room.set_exits_locked(false)
+		if chest != null:
+			chest.destroyed.connect(_set_room_locked.bind(false), CONNECT_ONE_SHOT)
+		else:
+			_set_room_locked(false)
 		defense_completed.emit()
 
 

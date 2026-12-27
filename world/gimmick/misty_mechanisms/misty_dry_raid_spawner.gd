@@ -1,8 +1,7 @@
 extends RaidGroundSpawner
-## Keeps both planned and fallback raid spawns inside the playable dry arena.
+## Keeps both planned and fallback raid spawns inside the playable dry arena: out of the
+## shallow water and out of every MudZone of the room.
 
-## Optional: leave empty in a room without mud.
-@export var mud_zone: MudZone
 @export var shallow_water: ShallowWaterRegion
 @export var limit_to_spawn_extents := false
 
@@ -20,6 +19,8 @@ func _usable_point(candidate: Vector3) -> Variant:
 
 
 func _is_wet(point: Vector3) -> bool:
-	if mud_zone != null and mud_zone.contains_world_point(point):
-		return true
+	for node: Node in get_tree().get_nodes_in_group(MudZone.MUD_ZONE_GROUP):
+		var mud := node as MudZone
+		if mud != null and mud.contains_world_point(point):
+			return true
 	return shallow_water.contains_world_point(point)

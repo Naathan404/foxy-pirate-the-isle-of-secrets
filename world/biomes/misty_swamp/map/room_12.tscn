@@ -48,8 +48,6 @@
 
 [ext_resource type="Shape3D" path="res://world/biomes/misty_swamp/objects/deep_water_post_shape.tres" id="deep_water_post"]
 
-[ext_resource type="PackedScene" path="res://world/gimmick/swamp_flora/blast_gourd.tscn" id="district_blast_gourd"]
-
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_raft_line.tscn" id="district_raft_line"]
 
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_winch.tscn" id="district_winch"]
@@ -110,12 +108,6 @@ respawn_seconds = 12.0
 
 [node name="DistrictGimmicks" type="Node3D" parent="."]
 editor_description = "Rafts on winches (misty_new_gimmicks.md): a lagoon cuts off the south-west islet and its chest. Turning a winch flips its raft and the rafts beside it; float all three to cross. Blast Gourds of the old version stay on the banks (add_district_gimmicks.js)."
-
-[node name="WestBankGourd" parent="DistrictGimmicks" instance=ExtResource("district_blast_gourd")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.2941122, -8)
-
-[node name="EastBankGourd" parent="DistrictGimmicks" instance=ExtResource("district_blast_gourd")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.2941122, 4)
 
 [node name="RaftLine" parent="DistrictGimmicks" instance=ExtResource("district_raft_line")]
 transform = Transform3D(0.619779, 0, -0.784776, 0, 1, 0, 0.784776, 0, 0.619779, -10.75, 0.2941122, 11.75)

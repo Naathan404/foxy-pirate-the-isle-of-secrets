@@ -129,19 +129,25 @@ cùng hình với gimmick của phòng.
 Làm theo skill `raid-room`, thêm các điểm riêng của Misty:
 
 - Ba kiểu kích hoạt; layout chốt phòng nào dùng kiểu nào:
-  - **Trụ** (26, 27): `Stage.manual_activation = true`, `locks_room = true`. Không có cổng đá;
-    cửa chỉ bị khóa vô hình.
-  - **Trụ có cổng đá** (21, 24, 25): vào phòng thì mọi cửa trừ cửa đi vào bị chặn, chém trụ thì
+  - **Trụ Hộ Mệnh** (27): chém trụ thì cổng đá (`gates` của trụ) chặn hai cửa; giữ được trụ và mở rương
+    thì đá hạ, trụ vỡ thì đá hạ ngay.
+  - **Trụ có cổng đá** (21, 24, 25, 26): vào phòng thì mọi cửa trừ cửa đi vào bị chặn, chém trụ thì
     chặn hết (`Raid/EntrySeal`, `connections.md` mục 2b).
   - **Bị động, chặn đá** (kiểu Coral): `EntryArea` lùi 7 m khỏi mép cửa, một `RaidBoulderGate`
     mỗi cửa mở, không có trụ. Số đo và cách đặt ở `connections.md` mục 2.
 - `Raid/Spawner` đặt `spawn_ground` là `Environment/BaseGround/StaticBody3D`.
-- Có bùn hoặc nước (G5): dùng `misty_dry_raid_spawner.gd`, gán **cả** `mud_zone` và
-  `shallow_water`. Nó chỉ nhận một `MudZone`; phòng nhiều mảng bùn thì gộp thành một node
-  `extra_circles`. Phòng mẫu: room_26, 21, 24.
+- Có bùn hoặc nước (G5): dùng `misty_dry_raid_spawner.gd`, gán `shallow_water`.
+  Nó tự né mọi `MudZone` trong phòng. Phòng mẫu: room_26, 21, 24.
 - Node `MudZone` có lõi bùn ngay tại gốc theo `size`, kể cả khi dùng `extra_circles`: đừng đặt trụ
   hay rương đúng tâm node.
 - `Raid/Reward` (`raid_lockdown.gd`) đặt `reward_position` trên đất khô, không trùng trụ.
+
+### Gimmick tự chạy (`misty_gimmick_clock.gd`)
+
+Node `MistyGimmickClock` gọi `set_off()` của từng gimmick trong danh sách, lần lượt, theo `first_delay_seconds`
+và `interval_seconds`. Chỉ đếm khi phòng còn quái sống, nên không quấy lúc Foxy đi qua phòng đã dọn. Gimmick tự
+chạy phải báo trước (1,6 giây) và không trừ lượt dùng của người chơi. Đang dùng ở 19, 20, 26, 27; ba vạch giáo ở 14
+và mạch phun ở 28 tự lặp theo nhịp riêng. Đặt gimmick trong tầm quái đi tới, không sát mép đảo.
 
 ## Mẫu ghép theo loại phòng
 

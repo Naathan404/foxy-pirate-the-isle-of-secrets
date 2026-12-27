@@ -2,7 +2,8 @@ class_name MistyRootKnot
 extends Node3D
 ## A clenched knot of strangling roots (Misty room 26). Foxy hits it and its roots shoot out to
 ## every enemy within `reach_meters`, drag them to the knot and hold them there: a crowd to blow
-## up or cut down in one go. Venom Vines, which no hook can move, are torn out of the soil too.
+## up or cut down in one go. It may also stir on its own (MistyGimmickClock). Venom Vines, which
+## no hook can move, are torn out of the soil too.
 
 const ENEMY_GROUP := &"enemy"
 const BOSS_GROUP := &"boss"
@@ -17,6 +18,9 @@ const LASH_WIDTH_METERS := 1.5
 const LASH_HEIGHT_METERS := 0.12
 const LASH_FADE_SECONDS := 0.35
 const NOBODY_SECONDS := 1.4
+## Stirring on its own, the knot clenches this many times, this far apart, before it lashes.
+const STIR_CLENCHES := 3
+const STIR_SECONDS := 0.45
 const SQUEEZE_SCALE := Vector3(1.14, 0.84, 1.0)
 const SQUEEZE_SECONDS := 0.4
 const SHAKE_PIXELS := 4.0
@@ -61,19 +65,38 @@ func receive_damage(damage: DamageContext) -> float:
 	if not _blow.is_new(damage):
 		return 0.0
 	_squeeze()
-	var prey := _enemies_in_reach()
-	if prey.is_empty():
+	if _lash_out():
+		_cue.count_use()
+	else:
 		_cue.say(NOBODY_PROMPT)
 		get_tree().create_timer(NOBODY_SECONDS, false).timeout.connect(_invite_again)
-		return 0.0
+	return 0.0
+
+
+## Clenches a few times as a warning, then grabs whoever is in reach.
+func set_off() -> bool:
+	if is_physics_processing() or _enemies_in_reach().is_empty():
+		return false
+	var stir := create_tween()
+	for _clench in STIR_CLENCHES:
+		stir.tween_callback(_squeeze)
+		stir.tween_interval(STIR_SECONDS)
+	stir.tween_callback(_lash_out)
+	return true
+
+
+## Returns false when no enemy is in reach, or the knot is still recovering from a hit.
+func _lash_out() -> bool:
+	var prey := _enemies_in_reach()
+	if prey.is_empty() or is_physics_processing():
+		return false
 	_recover_left = recover_seconds
 	_visual.texture = spent_texture
-	_cue.count_use()
 	set_physics_process(true)
 	get_node("/root/AudioManager").play_sfx_3d(LASH_SOUND, global_position)
 	for enemy in prey:
 		_lash(enemy)
-	return 0.0
+	return true
 
 
 func _invite_again() -> void:

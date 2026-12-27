@@ -7,7 +7,8 @@ extends Node3D
 ##
 ## PERIODIC zones loop warning -> active -> rest with an offset, so neighbours can take turns.
 ## ON_ENTER zones wait until someone steps in, warn, act once, then rest (recharge).
-## MANUAL zones wait for `trigger_now` (a hit on a spore sac, say), then do the same.
+## MANUAL zones wait for `trigger_now` (a hit on a spore sac, say), then do the same. A
+## MistyGimmickClock may also set them off on their own, with a longer warning.
 
 signal phase_changed(phase: Phase)
 
@@ -26,6 +27,8 @@ const LANE_TEXTURE := preload(
 )
 ## The warning marking blinks this many times per second so it reads as "about to happen".
 const WARNING_BLINKS_PER_SECOND := 3.0
+## Nobody hit the zone, so it warns for longer when it goes off on its own.
+const SELF_WARNING_SECONDS := 1.6
 
 @export var trigger: Trigger = Trigger.PERIODIC
 @export_group("Shape")
@@ -49,6 +52,8 @@ const WARNING_BLINKS_PER_SECOND := 3.0
 @export_range(0.0, 1.0, 0.01) var active_alpha: float = 0.7
 
 var phase: Phase = Phase.REST
+## Whether the running cycle was started by `set_off`, not by a hit.
+var went_off_alone := false
 var _phase_left := 0.0
 var _mark := Sprite3D.new()
 
@@ -109,7 +114,17 @@ func contains(point: Vector3) -> bool:
 func trigger_now() -> bool:
 	if phase != Phase.REST or _phase_left > 0.0:
 		return false
+	went_off_alone = false
 	_set_phase(Phase.WARNING, warning_seconds)
+	return true
+
+
+## Like `trigger_now`, but unprompted: called by a MistyGimmickClock.
+func set_off() -> bool:
+	if phase != Phase.REST or _phase_left > 0.0:
+		return false
+	went_off_alone = true
+	_set_phase(Phase.WARNING, maxf(warning_seconds, SELF_WARNING_SECONDS))
 	return true
 
 

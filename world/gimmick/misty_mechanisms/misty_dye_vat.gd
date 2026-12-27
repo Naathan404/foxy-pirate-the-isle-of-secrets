@@ -4,6 +4,7 @@ extends MistyRhythmZone
 ## dyed for `dye_seconds`. A dyed enemy shows clearly through the grey and takes
 ## `dyed_damage_multiplier` times damage. Dyed Foxy is easy to spot: enemies within
 ## `spotted_meters` turn on her. The vat refills after `rest_seconds`.
+## It also boils over on its own (MistyGimmickClock).
 ## Needs a MistyGreyVeil in the room, which fades undyed enemies and ends the dye.
 
 const GROUP := &"misty_dye_vat"
@@ -40,7 +41,8 @@ func receive_damage(_damage: DamageContext) -> float:
 func _on_phase(new_phase: MistyRhythmZone.Phase) -> void:
 	if new_phase == Phase.WARNING:
 		_cue.finish()
-		_cue.count_use()
+		if not went_off_alone:
+			_cue.count_use()
 	if new_phase != Phase.ACTIVE:
 		return
 	var until := Time.get_ticks_msec() + int(dye_seconds * 1000.0)

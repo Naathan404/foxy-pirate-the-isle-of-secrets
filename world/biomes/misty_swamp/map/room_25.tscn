@@ -331,6 +331,7 @@ stages = [NodePath("../Stage")]
 gates = [NodePath("../../RaidGateWest"), NodePath("../../RaidGateSouth"), NodePath("../../RaidGateEast")]
 reward_chest_scene = ExtResource("raid_chest")
 reward_position = Vector3(0, 0.3, -4.5)
+open_after_chest = true
 
 [node name="EntrySeal" type="Node" parent="Raid" index="3" unique_id=1257893203 node_paths=PackedStringArray("lockdown", "down_gate", "left_gate", "right_gate")]
 editor_description = "Until the pillar is struck, every exit except the arrival door stays shut."

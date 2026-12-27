@@ -8,7 +8,6 @@
 [node name="MistySpearLane" type="Node3D"]
 editor_description = "Old spear cluster (Misty room 14): someone steps into the lane, it warns 1.05 s, then spears fly down the lane (2 HP Foxy, 8 HP enemies) and reload for 6 s."
 script = ExtResource("1_script")
-trigger = 1
 box_size = Vector2(2.2, 20)
 warning_seconds = 1.05
 active_seconds = 0.95

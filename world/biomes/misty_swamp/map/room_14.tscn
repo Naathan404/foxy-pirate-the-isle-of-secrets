@@ -152,14 +152,17 @@ editor_description = "Spear lanes (misty_new_gimmicks.md): step into a red lane 
 [node name="LaneNorth" parent="DistrictGimmicks" instance=ExtResource("district_spear_lane")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.25, 0.2941122, -6)
 box_size = Vector2(2.8, 39.5)
+phase_offset_seconds = 0.0
 
 [node name="LaneSouth" parent="DistrictGimmicks" instance=ExtResource("district_spear_lane")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0.2941122, 4)
 box_size = Vector2(2.8, 42)
+phase_offset_seconds = 2.7
 
 [node name="LaneWest" parent="DistrictGimmicks" instance=ExtResource("district_spear_lane")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6, 0.2941122, 2.5)
 box_size = Vector2(2.8, 43)
+phase_offset_seconds = 5.4
 
 [node name="SilasSign" parent="." instance=ExtResource("silas_sign")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0.294, 19.4)

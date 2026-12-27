@@ -9,12 +9,12 @@
 [ext_resource type="PackedScene" path="res://world/gimmick/cue/gimmick_cue.tscn" id="cue"]
 
 [node name="MistyScarecrow" type="Node3D"]
-editor_description = "Scarecrow decoy (Misty room 19): Foxy's hit makes it spin 6 s; enemies within 10 m go for it; its arms lash everyone within 1.8 m every second (2 HP enemies, 1 HP Foxy). Breaks after 2 spins."
+editor_description = "Scarecrow decoy (Misty room 19): Foxy's hit makes it spin 6 s; enemies within 10 m go for it; its arms lash everyone within 3 m every second (2 HP enemies, 1 HP Foxy). Breaks after 2 spins."
 script = ExtResource("1_script")
 spin_textures = Array[Texture2D]([ExtResource("art_0"), ExtResource("art_1"), ExtResource("art_2")])
 broken_texture = ExtResource("art_3")
 trigger = 2
-radius_meters = 1.8
+radius_meters = 3.0
 warning_seconds = 0.1
 active_seconds = 6.0
 rest_seconds = 1.0

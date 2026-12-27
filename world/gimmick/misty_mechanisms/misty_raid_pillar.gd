@@ -20,9 +20,9 @@ func _ready() -> void:
 		push_error("Misty raid pillar needs a raid stage.")
 		return
 	stage.wave_started.connect(_on_wave_started)
-	stage.cleared.connect(_on_cleared)
+	stage.cleared.connect(_finish)
 	if stage.is_cleared():
-		_finish(false)
+		_finish()
 	else:
 		_cue.invite_strike(RAID_PROMPT)
 
@@ -50,13 +50,7 @@ func _on_wave_started(number: int) -> void:
 	_cue.say("Wave %d/%d", GimmickCue.Press.NONE, [number, stage.waves.size()])
 
 
-func _on_cleared() -> void:
-	_finish(true)
-
-
-func _finish(earned_now: bool) -> void:
+func _finish() -> void:
 	_activated = true
 	_set_art_active(true)
 	_cue.finish()
-	if earned_now:
-		_cue.announce("MISTY_RAID_CLEARED")

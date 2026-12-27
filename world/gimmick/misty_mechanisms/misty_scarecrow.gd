@@ -3,7 +3,7 @@ extends MistyRhythmZone
 ## A scarecrow decoy (Misty room 19). A hit from Foxy sets it spinning and rattling for
 ## `active_seconds`: every enemy within `lure_meters` leaves Foxy and goes for the scarecrow.
 ## Its bamboo arms lash everyone in the circle, Foxy too, every `lash_seconds`.
-## It breaks after `uses` spins.
+## It breaks after `uses` hits; the wind may also spin it now and then, which costs nothing.
 
 const HURT_BOX_SIZE := Vector3(1.2, 2.4, 1.2)
 const WOBBLE_PER_SECOND := 2.5
@@ -50,6 +50,10 @@ func is_broken() -> bool:
 	return uses <= 0
 
 
+func set_off() -> bool:
+	return not is_broken() and super()
+
+
 func _on_phase(new_phase: MistyRhythmZone.Phase) -> void:
 	if new_phase == Phase.REST:
 		_cue.reset()
@@ -58,7 +62,8 @@ func _on_phase(new_phase: MistyRhythmZone.Phase) -> void:
 	if new_phase == Phase.ACTIVE:
 		_lash_left = 0.0
 		_spin_time = 0.0
-		_cue.count_use()
+		if not went_off_alone:
+			_cue.count_use()
 		_lured.clear()
 		for node: Node in get_tree().get_nodes_in_group(ENEMY_GROUP):
 			var enemy := node as EnemyBase
@@ -69,7 +74,8 @@ func _on_phase(new_phase: MistyRhythmZone.Phase) -> void:
 		return
 	if new_phase == Phase.REST and _spin_time > 0.0:
 		_release()
-		uses -= 1
+		if not went_off_alone:
+			uses -= 1
 		if is_broken():
 			_break()
 

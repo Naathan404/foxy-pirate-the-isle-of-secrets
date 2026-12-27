@@ -314,9 +314,8 @@ spawner = NodePath("../Spawner")
 wait_for_mushroom_brood = true
 waves = Array[ExtResource("raid_wave")]([SubResource("Wave_1"), SubResource("Wave_2")])
 
-[node name="Spawner" type="Node3D" parent="Raid" index="1" unique_id=459605518 node_paths=PackedStringArray("spawn_ground", "mud_zone", "shallow_water")]
+[node name="Spawner" type="Node3D" parent="Raid" index="1" unique_id=459605518 node_paths=PackedStringArray("spawn_ground", "shallow_water")]
 script = ExtResource("dry_spawner")
-mud_zone = NodePath("../../Mudfield")
 shallow_water = NodePath("../../ShallowWater")
 spawn_effect_scene = ExtResource("raid_burst")
 spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")
@@ -329,6 +328,7 @@ stages = [NodePath("../Stage")]
 gates = [NodePath("../../RaidGateSouth")]
 reward_chest_scene = ExtResource("raid_chest")
 reward_position = Vector3(-2, 0.25, -2)
+open_after_chest = true
 
 [node name="EntrySeal" type="Node" parent="Raid" node_paths=PackedStringArray("lockdown", "down_gate")]
 editor_description = "Until the pillar is struck, every exit except the arrival door stays shut."

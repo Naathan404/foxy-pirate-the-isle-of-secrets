@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://ba4w7tfa4bg7e"]
 
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_gimmick_clock.gd" id="gimmick_clock"]
 [ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/base_scenes/base_large_room.tscn" id="1_base"]
@@ -37,6 +38,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/harvestable_mangrove_tree.tscn" id="harvest_mangrove"]
 
 [ext_resource type="PackedScene" path="res://world/objects/treasure_chest.tscn" id="raid_chest"]
+[ext_resource type="PackedScene" uid="uid://bjql7gq54456c" path="res://world/gimmick/raid/raid_boulder_gate.tscn" id="raid_gate"]
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree.tscn" id="tree_01"]
 
@@ -89,13 +91,13 @@
 script = ExtResource("raid_spawn")
 scene = ExtResource("guardian_attacker")
 anchor = 1
-offset_meters = Vector2(-17, -2.5)
+offset_meters = Vector2(-13, -2.5)
 
 [sub_resource type="Resource" id="Spawn_ExtraSouthVine"]
 script = ExtResource("raid_spawn")
 scene = ExtResource("vine")
 anchor = 1
-offset_meters = Vector2(0, 6.2)
+offset_meters = Vector2(3, 6.2)
 
 [sub_resource type="Resource" id="Spawn_ExtraNorthVine"]
 script = ExtResource("raid_spawn")
@@ -107,7 +109,7 @@ offset_meters = Vector2(0, -6.2)
 script = ExtResource("raid_spawn")
 scene = ExtResource("guardian_attacker")
 anchor = 1
-offset_meters = Vector2(17, 2.5)
+offset_meters = Vector2(13.5, 2.5)
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("raid_wave")
@@ -118,7 +120,7 @@ spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_WestMushroom")])
 script = ExtResource("raid_spawn")
 scene = ExtResource("guardian_attacker")
 anchor = 1
-offset_meters = Vector2(17, -3)
+offset_meters = Vector2(13.5, -3)
 
 [sub_resource type="Resource" id="Wave_2"]
 script = ExtResource("raid_wave")
@@ -146,7 +148,7 @@ script = ExtResource("raid_spawn")
 scene = ExtResource("elite_mushroom")
 is_elite = true
 anchor = 1
-offset_meters = Vector2(2.5, -16)
+offset_meters = Vector2(2.5, -14)
 
 [sub_resource type="Resource" id="Wave_5"]
 script = ExtResource("raid_wave")
@@ -261,7 +263,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0626488, 2.6)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2941122, 0)
 water_cell_runs = PackedInt32Array(-56, -32, -30, -55, -34, -25, -54, -37, -22, -53, -41, -21, -52, -43, -20, -51, -44, -20, -50, -44, -21, -49, -44, -21, -48, -43, -23, -47, -42, -24, -46, -41, -24, -45, -40, -24, -44, -40, -24, -43, -39, -25, -42, -38, -25, -41, -34, -27, 29, -35, -30, 30, -37, -28, 31, -42, -26, 32, -45, -25, 33, -46, -24, 34, -46, -24, 34, 47, 48, 35, -45, -25, 35, 45, 50, 36, -45, -26, 36, 44, 51, 37, -44, -27, 37, 42, 52, 38, -42, -27, 38, 37, 53, 39, -42, -27, 39, 36, 54, 40, -41, -27, 40, 35, 55, 41, -40, -27, 41, 35, 55, 42, -38, -28, 42, 35, 55, 43, -34, -29, 43, 35, 55, 44, 36, 55, 45, 36, 54, 46, 37, 54, 47, 45, 54, 48, 47, 53, 49, 49, 51)
 
-[node name="GuardianPillar" parent="." index="7" unique_id=1226397955 node_paths=PackedStringArray("reward_marker", "lockdown_room") instance=ExtResource("guardian_pillar")]
+[node name="GuardianPillar" parent="." index="7" unique_id=1226397955 node_paths=PackedStringArray("reward_marker", "lockdown_room", "gates") instance=ExtResource("guardian_pillar")]
 editor_description = "Survive nine timed waves approaching from the four cardinal directions."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2941122, 0)
 defense_seconds = 60.0
@@ -274,6 +276,7 @@ release_player_seconds = 0.25
 reward_scene = ExtResource("raid_chest")
 reward_marker = NodePath("../RaidRewardPoint")
 lockdown_room = NodePath("..")
+gates = [NodePath("../RaidGateNorth"), NodePath("../RaidGateWest")]
 completion_flag = &"misty_room_27_raid_cleared"
 max_hp = 20.0
 
@@ -339,13 +342,13 @@ quiet_flag = &"misty_room_27_raid_cleared"
 [node name="RoomEnemies" type="Node3D" parent="."]
 
 [node name="Firefly1" parent="RoomEnemies" instance=ExtResource("firefly")]
-position = Vector3(9.5, 0.2941, 18)
+position = Vector3(8, 0.2941, 12)
 
 [node name="VenomVine1" parent="RoomEnemies" instance=ExtResource("vine")]
-position = Vector3(6, 0.2941, 19.5)
+position = Vector3(-1.5, 0.2941, 11.5)
 
 [node name="Mushroom1" parent="RoomEnemies" instance=ExtResource("15_15jsi")]
-position = Vector3(2.5, 0.2941, 17.5)
+position = Vector3(2, 0.2941, 12)
 
 [node name="DistrictGimmicks" type="Node3D" parent="."]
 editor_description = "Sleep spores (misty_new_gimmicks.md): hit a sac and everyone in 3.5 m sleeps 2 s; bursts chain to sacs within 4 m. Pairs sit on the approach lanes so a wave can be put to sleep before it reaches the pillar (add_district_gimmicks.js)."
@@ -368,10 +371,25 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.2941122, -9)
 [node name="SacSouth" parent="DistrictGimmicks" instance=ExtResource("district_spore_sac")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.2941122, 10)
 
+[node name="RaidGateNorth" parent="." instance=ExtResource("raid_gate")]
+editor_description = "Shuts the north boardwalk while the pillar is defended, until the chest is opened."
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0.1, -19.6)
+
+[node name="RaidGateWest" parent="." instance=ExtResource("raid_gate")]
+editor_description = "Shuts the west boardwalk while the pillar is defended, until the chest is opened."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 0.1, 0)
+
 [node name="StarShardAltar" parent="." instance=ExtResource("star_shard_altar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0.2941122, -3.4)
 shard = 2
 trial_flag = &"misty_room_27_raid_cleared"
+
+[node name="GimmickClock" type="Node" parent="." node_paths=PackedStringArray("gimmicks")]
+editor_description = "Ripe spore sacs burst in turn during the defence."
+script = ExtResource("gimmick_clock")
+gimmicks = [NodePath("../DistrictGimmicks/SacWestB"), NodePath("../DistrictGimmicks/SacEastB"), NodePath("../DistrictGimmicks/SacNorth"), NodePath("../DistrictGimmicks/SacWestA"), NodePath("../DistrictGimmicks/SacEastA"), NodePath("../DistrictGimmicks/SacSouth")]
+first_delay_seconds = 10.0
+interval_seconds = 9.0
 
 [node name="Forest" type="Node3D" parent="."]
 editor_description = "Generated by build_swamp_room.py: blocking melaleuca forest."

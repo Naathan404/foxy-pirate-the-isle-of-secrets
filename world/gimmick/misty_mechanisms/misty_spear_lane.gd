@@ -1,8 +1,9 @@
 class_name MistySpearLane
 extends MistyRhythmZone
-## A cluster of old spears facing down a lane (Misty room 14). Anyone stepping into the lane,
-## Foxy or an enemy, makes the lane warn, then the spears fly down its whole length and hit
-## everyone in it. The cluster then needs `rest_seconds` to reload. Lure enemies across a lane.
+## A cluster of old spears facing down a lane (Misty room 14). On a steady beat the lane warns,
+## then the spears fly down its whole length and hit everyone in it, Foxy or enemy. The cluster
+## then needs `rest_seconds` to reload. Lanes take turns (`phase_offset_seconds`), so the player
+## can learn the beat and lure enemies across. With `trigger` ON_ENTER a lane waits for a step.
 ## The lane runs along local -Z -> +Z; the cluster stands at its -Z end.
 
 const SPEAR_LENGTH_METERS := 1.6
@@ -27,7 +28,6 @@ var _hit_this_volley: Dictionary[int, bool] = {}
 
 
 func _ready() -> void:
-	trigger = Trigger.ON_ENTER
 	# Built before super(): the base sets the first phase in _ready, which hides the spear.
 	_build_spear()
 	var cluster := get_node_or_null("Cluster") as Sprite3D

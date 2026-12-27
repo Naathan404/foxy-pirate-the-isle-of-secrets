@@ -147,10 +147,10 @@ position = Vector3(16, 0.3, 11)
 [node name="RoomEnemies" type="Node3D" parent="."]
 
 [node name="VenomVine1" parent="RoomEnemies" instance=ExtResource("room_enemy_venom_vine")]
-position = Vector3(10.5, 0.2941, -9.5)
+position = Vector3(8.5, 0.2941, -8)
 
 [node name="Mushroom1" parent="RoomEnemies" instance=ExtResource("room_enemy_mushroom")]
-position = Vector3(7, 0.2941, -11)
+position = Vector3(6, 0.2941, -6)
 
 [node name="FireflyGuide" parent="." instance=ExtResource("firefly_guide")]
 position = Vector3(-4.5, 0.2941122, -2.5)

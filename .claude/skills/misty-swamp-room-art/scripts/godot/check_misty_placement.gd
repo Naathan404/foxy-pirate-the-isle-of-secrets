@@ -188,7 +188,7 @@ func _check_raid_spawners(room: Node, muds: Array[Node]) -> void:
 	if muds.is_empty():
 		return
 	for node: Node in room.find_children("*", "", true, false):
-		if node is RaidGroundSpawner and node.get("mud_zone") == null:
+		if node is RaidGroundSpawner and not node.has_method("_is_wet"):
 			_warn(
 				(
 					"%s can raise enemies in mud: no misty_dry_raid_spawner.gd (G5)"

@@ -59,12 +59,12 @@ func _show_completion(color: Color, flash: bool = true) -> void:
 	pulse.chain().tween_callback(glow.queue_free)
 
 
-func _spawn_reward(scene: PackedScene, marker: Marker3D) -> void:
+func _spawn_reward(scene: PackedScene, marker: Marker3D) -> Node3D:
 	if scene == null or not is_instance_valid(marker):
-		return
+		return null
 	var reward := scene.instantiate() as Node3D
 	if reward == null:
-		return
+		return null
 	reward.name = "%sReward" % name
 	var container := get_parent() as Node3D
 	reward.transform = container.global_transform.affine_inverse() * marker.global_transform
@@ -74,3 +74,4 @@ func _spawn_reward(scene: PackedScene, marker: Marker3D) -> void:
 		ancestor = ancestor.get_parent()
 	if ancestor is BaseRoom:
 		(ancestor as BaseRoom).track_object(reward)
+	return reward

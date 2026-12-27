@@ -5,7 +5,7 @@ extends MistyRhythmZone
 ## falls asleep once. Enemies stop for `sleep_seconds`; Foxy is too heavy-limbed to run or
 ## dash well for the same time. A burst sets off sacs within `chain_meters` a moment later.
 ## The sac grows back after `rest_seconds`. The first hit an enemy takes while asleep deals
-## `sleep_damage_multiplier` times the damage.
+## `sleep_damage_multiplier` times the damage. A ripe sac may also burst on its own.
 
 const GROUP := &"misty_spore_sac"
 const ASLEEP_META := &"misty_spore_asleep"
@@ -53,7 +53,8 @@ func _on_phase(new_phase: MistyRhythmZone.Phase) -> void:
 	if new_phase == Phase.WARNING:
 		_reveal_cloud()
 		_cue.finish()
-		_cue.count_use()
+		if not went_off_alone:
+			_cue.count_use()
 	if new_phase == Phase.ACTIVE:
 		_slept.clear()
 		_chain()

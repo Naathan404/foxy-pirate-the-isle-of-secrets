@@ -77,24 +77,8 @@
       ]
     },
     "12": {
-      "note": "Rafts on winches (misty_new_gimmicks.md): a lagoon cuts off the south-west islet and its chest. Turning a winch flips its raft and the rafts beside it; float all three to cross. Blast Gourds of the old version stay on the banks",
+      "note": "Rafts on winches (misty_new_gimmicks.md): a lagoon cuts off the south-west islet and its chest. Turning a winch flips its raft and the rafts beside it; float all three to cross",
       "pieces": [
-        {
-          "name": "WestBankGourd",
-          "kind": "blast_gourd",
-          "at": [
-            -3,
-            -5
-          ]
-        },
-        {
-          "name": "EastBankGourd",
-          "kind": "blast_gourd",
-          "at": [
-            6,
-            4
-          ]
-        },
         {
           "name": "RaftLine",
           "kind": "raft_line",
@@ -580,24 +564,24 @@
           "name": "VatMadder",
           "kind": "dye_vat_red",
           "at": [
-            11,
-            -9
+            7.5,
+            -7.5
           ]
         },
         {
           "name": "VatTurmeric",
           "kind": "dye_vat",
           "at": [
-            -11,
-            10
+            -8.5,
+            8.5
           ]
         },
         {
           "name": "VatLeaf",
           "kind": "dye_vat_green",
           "at": [
-            11,
-            10
+            8.5,
+            8.5
           ]
         }
       ]

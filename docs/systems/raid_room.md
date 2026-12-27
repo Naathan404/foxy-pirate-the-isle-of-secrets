@@ -53,6 +53,17 @@ Mặc định tùy chọn này tắt; chỉ bật khi có cổng vật lý chặ
   thắng. Chúng hồi lại khi rest như quái đặt tay. Dùng `RaidSpawnSpec` (chỉ `scene` và
   `offset_meters`); đặt chỗ theo luật E2–E4 của tài liệu đặt quái.
 
+### Mở rương mới mở cửa (`open_after_chest`)
+
+Bật `open_after_chest` trên `RaidLockdown` thì dọn xong đợt cuối, đá và khóa cửa vẫn giữ cho tới khi
+Foxy đập mở rương thưởng. Lúc đó đá mới chìm, `exits_opened` được phát và hiện thẻ "LỐI ĐI ĐÃ MỞ".
+Thẻ chiến thắng kèm dòng nhắc mở rương; đổi dòng này bằng `open_subtitle`.
+
+- Mặc định tắt. Mọi Raid của Misty đều bật; Coral giữ kiểu cũ (dọn xong là mở).
+- Phòng phải có rương (`reward_scene`) trong vùng Foxy tới được, nếu không sẽ bị nhốt.
+- Vào lại phòng đã thắng thì cửa mở sẵn, kể cả khi rương còn đóng.
+- Thứ gì cần biết cửa đã mở thì nghe `exits_opened`; `raid_cleared` vẫn phát ngay khi dọn xong quái.
+
 Trạng thái được lưu theo lượt chơi:
 - Stage đã dọn thì không đánh lại. Vào lại phòng, rương vẫn ở đó, và rương đã mở thì vẫn mở.
 - Thắng stage là cờ `stage_id` (kèm `required_flag` và `saved_with_flags`) được ghi ngay vào
@@ -115,7 +126,7 @@ Phòng mẫu: `room_02` (sóng xen đất).
 | `RaidGroundSpawner` | `raid_ground_spawner.gd` | Chạy một `RaidWave` trên một mặt đất: rung, nứt, trồi lên. Kế thừa `FlatTideEnemySpawner` để dùng lại kiểm tra mặt đất, mép đảo và chồng lấn. |
 | `RaidWave` | `raid_wave.gd` | Resource: `intent` (ghi chú thiết kế), `lead_in_seconds`, `spawns`. |
 | `RaidSpawnSpec` | `raid_spawn_spec.gd` | Resource cho một con quái: `scene`, `is_elite`, `anchor` (`PLAYER` / `ISLAND_CENTER`), `offset_meters` (x = đông, y = nam), `delay_seconds`. |
-| `RaidLockdown` | `raid_lockdown.gd` | Luật của phòng: khóa cửa và dựng cổng khi stage có `locks_room` đang đánh; mở lại khi dọn xong; sinh rương khi mọi stage đã dọn. Phát `raid_cleared`. `start_title` (để trống thì không hiện) là thẻ cảnh báo lúc cửa đóng. |
+| `RaidLockdown` | `raid_lockdown.gd` | Luật của phòng: khóa cửa và dựng cổng khi stage có `locks_room` đang đánh; mở lại khi dọn xong; sinh rương khi mọi stage đã dọn. Phát `raid_cleared` khi dọn xong và `exits_opened` khi cửa mở. `open_after_chest` giữ cửa tới khi rương mở. `start_title` (để trống thì không hiện) là thẻ cảnh báo lúc cửa đóng. |
 | `RaidBoulderGate` | `raid_boulder_gate.tscn` | Ba tảng đá trồi lên/chìm xuống, kèm khối chặn (layer World). Đặt ở chỗ cầu tàu gặp đảo. |
 | `GroundBurstEffect` | `ground_burst_effect.tscn` | Hiệu ứng nứt đất (shader `ground_crack.gdshader`), sỏi nảy, đất phun, vòng sóng. Gán vào `spawn_effect_scene` của spawner. |
 
