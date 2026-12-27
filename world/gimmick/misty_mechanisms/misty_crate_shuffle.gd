@@ -20,6 +20,7 @@ const SHADOW_SCENE := preload("res://gameplay/buildings/building_ground_shadow.t
 const SLIDE_SOUND := preload("res://assets/audio/world/wood_hit.wav")
 const LOSE_SOUND := preload("res://assets/audio/ui/menu_error.wav")
 const PLAYER_GROUP := &"player"
+const LEARN_KEY := &"crate_shuffle"
 const PLAY_PROMPT := "MISTY_38_PLAY"
 const WATCH_PROMPT := "MISTY_38_WATCH"
 const PICK_PROMPT := "MISTY_38_PICK"
@@ -140,6 +141,7 @@ func _play_round() -> void:
 
 func _pick(crate: Crate) -> void:
 	phase = Phase.REVEAL
+	crate.cue.count_use()
 	var won := crate == _prize_crate
 	for other: Crate in _crates:
 		other.cue.finish()
@@ -259,6 +261,7 @@ class Crate:
 		add_child(art)
 		art.add_child(SHADOW_SCENE.instantiate())
 		cue = crate_cue
+		cue.learn_key = LEARN_KEY
 		cue.ring_diameter_meters = CRATE_RING_METERS
 		cue.card_height_meters = CARD_HEIGHT_METERS
 		add_child(cue)

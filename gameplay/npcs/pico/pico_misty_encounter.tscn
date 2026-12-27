@@ -1,11 +1,13 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://gameplay/npcs/pico/pico_misty_encounter.gd" id="1"]
+[ext_resource type="Script" path="res://gameplay/npcs/pico/pico_misty_errands.gd" id="2"]
 
 [node name="PicoMistyEncounter" type="Node"]
 script = ExtResource("1")
 m02_star_chart = PackedStringArray("PICO_MISTY_M02_001", "FOXY_MISTY_M02_002", "PICO_MISTY_M02_003", "FOXY_MISTY_M02_004", "PICO_MISTY_M02_005", "FOXY_MISTY_M02_006", "PICO_MISTY_M02_007")
 m03_croak_hut = PackedStringArray("CROAK_MISTY_M03_001", "PICO_MISTY_M03_002", "FOXY_MISTY_M03_003", "CROAK_MISTY_M03_004", "PICO_MISTY_M03_005")
+croak_lotus = PackedStringArray("PICO_MISTY_LOTUS_001")
 m04_first_marks = PackedStringArray("FOXY_MISTY_M04_001", "PICO_MISTY_M04_002", "FOXY_MISTY_M04_003", "PICO_MISTY_M04_004", "FOXY_MISTY_M04_005", "PICO_MISTY_M04_006")
 m05_graveyard = PackedStringArray("FOXY_MISTY_M05_001", "FOXY_MISTY_M05_002", "PICO_MISTY_M05_003", "PICO_MISTY_M05_004")
 m06_star_lit = PackedStringArray("PICO_MISTY_M06_001", "FOXY_MISTY_M06_002", "PICO_MISTY_M06_003", "FOXY_MISTY_M06_004", "PICO_MISTY_M06_005", "FOXY_MISTY_M06_006", "PICO_MISTY_M06_007", "FOXY_MISTY_M06_008", "PICO_MISTY_M06_009", "FOXY_MISTY_M06_010")
@@ -16,3 +18,9 @@ m09_before_lair = PackedStringArray("PICO_MISTY_M09_001", "FOXY_MISTY_M09_002", 
 m10_after_lair = PackedStringArray("PICO_MISTY_M10_001", "FOXY_MISTY_M10_002", "PICO_MISTY_M10_003", "FOXY_MISTY_M10_004", "PICO_MISTY_M10_005", "FOXY_MISTY_M10_006", "PICO_MISTY_M10_007", "FOXY_MISTY_M10_008", "FOXY_MISTY_M10_009", "FOXY_MISTY_M10_010", "PICO_MISTY_M10_011", "FOXY_MISTY_M10_012", "PICO_MISTY_M10_013", "FOXY_MISTY_M10_014")
 m10_two_keys = PackedStringArray("PICO_MISTY_M10_KEYS2_001", "FOXY_MISTY_M10_KEYS2_002", "PICO_MISTY_M10_KEYS2_003", "FOXY_MISTY_M10_KEYS2_004", "FOXY_MISTY_M10_KEYS2_005", "PICO_MISTY_M10_KEYS2_006", "FOXY_MISTY_M10_KEYS2_007", "PICO_MISTY_M10_KEYS2_008")
 m10_key_left = PackedStringArray("FOXY_MISTY_M10_RETURN_FOR_KEY")
+
+[node name="Errands" type="Node" parent="."]
+script = ExtResource("2")
+crew_boat_first = PackedStringArray("FOXY_MISTY_CREW_BOAT_001", "PICO_MISTY_CREW_BOAT_002", "FOXY_MISTY_CREW_BOAT_003", "PICO_MISTY_CREW_BOAT_004")
+crew_sailor_first = PackedStringArray("FOXY_MISTY_CREW_SAILOR_001", "PICO_MISTY_CREW_SAILOR_002", "FOXY_MISTY_CREW_SAILOR_003", "PICO_MISTY_CREW_SAILOR_004")
+first_lantern = PackedStringArray("FOXY_MISTY_LANTERN_FIRST_001", "PICO_MISTY_LANTERN_FIRST_002", "FOXY_MISTY_LANTERN_FIRST_003", "PICO_MISTY_LANTERN_FIRST_004")

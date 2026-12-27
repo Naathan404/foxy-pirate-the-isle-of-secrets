@@ -41,5 +41,6 @@ disabled = false
 
 [node name="Cue" parent="." instance=ExtResource("cue")]
 prompt = "MISTY_CUE_DEFEND"
+learn_key = &"guardian_pillar"
 card_height_meters = 4.2
 ring_diameter_meters = 3.4

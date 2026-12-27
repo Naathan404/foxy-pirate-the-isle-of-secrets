@@ -22,5 +22,6 @@ texture = ExtResource("2_art")
 
 [node name="Cue" parent="." instance=ExtResource("cue")]
 prompt = "MISTY_CUE_SLUICE"
+learn_key = &"sluice_gate"
 card_height_meters = 3.2
 ring_diameter_meters = 2.8

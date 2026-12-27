@@ -79,6 +79,7 @@ func receive_damage(damage: DamageContext) -> float:
 			_remaining = 0.0
 			_show_completion(COMPLETION_COLOR)
 			_cue.finish()
+			_cue.count_use()
 			if not completion_flag.is_empty():
 				_session.set_story_flag(completion_flag)
 			charged.emit()

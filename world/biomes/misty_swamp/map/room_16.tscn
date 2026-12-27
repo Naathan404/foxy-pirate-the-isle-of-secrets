@@ -61,6 +61,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_04.tscn" id="tree_04"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/misty_backdrop_tree_04.tscn" id="backdrop_04"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_column.tscn" id="city_column"]
+[ext_resource type="PackedScene" path="res://world/gimmick/mist_lotus/mist_lotus.tscn" id="mist_lotus"]
 
 [node name="room_16" instance=ExtResource("1_base")]
 editor_description = "16 — Lối Bùn Đổi Nhịp | Quiz"
@@ -157,6 +158,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0.2941122, -0.5)
 done_flag = &"misty_room_16_fountain_flowing"
 birds = [NodePath("../BirdNorthWest"), NodePath("../BirdNorthEast"), NodePath("../BirdSouthEast"), NodePath("../BirdSouthWest")]
 sustain_pillars = [NodePath("../../SustainPillar1"), NodePath("../../SustainPillar2")]
+
+[node name="MistLotus" parent="." instance=ExtResource("mist_lotus")]
+position = Vector3(4.4, 0.2941122, -7.7)
+solved_flag = &"misty_room_16_reward_earned"
 
 [node name="Announcement" type="Node" parent="."]
 editor_description = "Puzzle goal card shown on arrival until solved (EN key; VI in gameplay_vi.tres)."

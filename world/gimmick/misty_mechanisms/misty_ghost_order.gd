@@ -14,7 +14,7 @@ const STAND_OFFSET := Vector3(-2.1, 0.0, 0.7)
 const MIST_COLOR := Color(0.78, 0.97, 1.0)
 const TRAIL_SECONDS := 1.0
 const TRAIL_LIFT_METERS := 0.9
-const STRIKE_PROMPT := "MISTY_37_GOAL"
+const STRIKE_PROMPT := "MISTY_37_PILLAR"
 const WRONG_PILLAR_PROMPT := "MISTY_37_WRONG"
 
 @export var burst_pillars: Array[MistyBurstPillar] = []

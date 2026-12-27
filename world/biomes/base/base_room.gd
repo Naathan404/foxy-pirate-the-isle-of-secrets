@@ -339,6 +339,10 @@ func set_exits_locked(locked: bool) -> void:
 		_refresh_charm_permission()
 
 
+func are_exits_locked() -> bool:
+	return _exits_locked
+
+
 ## Shuts one exit (`UP`, `RIGHT`, `DOWN` or `LEFT`) on its own, for gates and secret passages:
 ## the transition is off and the island boundary closes across the path. With `hide_path`
 ## the path is not drawn either. `set_exits_locked` still shuts every exit on top of this.

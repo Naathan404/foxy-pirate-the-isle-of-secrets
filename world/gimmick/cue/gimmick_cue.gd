@@ -177,7 +177,15 @@ func is_learned() -> bool:
 
 
 func has_card() -> bool:
-	return not prompt.is_empty() and is_visible_in_tree() and not is_learned()
+	if prompt.is_empty() or not is_visible_in_tree():
+		return false
+	return _is_status() or not is_learned()
+
+
+## A countdown, or why the gimmick does not work right now, is news even to someone who knows
+## how to use it. Status cards name no key and differ from the idle card.
+func _is_status() -> bool:
+	return key == Press.NONE and prompt != _idle_prompt
 
 
 func card_text() -> String:

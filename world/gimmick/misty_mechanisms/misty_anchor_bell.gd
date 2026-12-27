@@ -65,6 +65,7 @@ func receive_damage(damage: DamageContext) -> float:
 
 func ring() -> void:
 	_rung = true
+	_cue.count_use()
 	_rest_left = echo_seconds + rest_seconds
 	var room := get_tree().current_scene
 	for node: Node in room.find_children("*", "MistySustainPillar", true, false):

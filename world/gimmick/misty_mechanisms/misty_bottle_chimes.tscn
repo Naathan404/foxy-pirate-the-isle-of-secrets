@@ -35,6 +35,7 @@ shape = SubResource("PostShape")
 [node name="Cue" parent="." instance=ExtResource("cue")]
 position = Vector3(0, 0, 1)
 prompt = "MISTY_07_CHIMES_HOW"
+learn_key = &"bottle_chimes"
 ring = 2
 ring_diameter_meters = 2.4
 card_range_meters = 4.2

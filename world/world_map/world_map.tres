@@ -495,7 +495,7 @@ rooms = Array[ExtResource("2_imd3g")]([SubResource("Resource_2wtv7"), SubResourc
 [sub_resource type="Resource" id="Resource_sww1s"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/misty_swamp/map/room_00.tscn"
-cell = Vector2i(-1, 0)
+cell = Vector2i(0, 0)
 display_name = "Mistwood Landing"
 map_texture = ExtResource("art_misty_melaleuca")
 marker = 1
@@ -503,7 +503,7 @@ safe_room = true
 has_campfire = true
 exits = Dictionary[int, String]({
 1: "res://world/biomes/misty_swamp/map/room_29.tscn",
-3: "res://world/biomes/misty_swamp/map/room_06.tscn"
+3: "res://world/biomes/misty_swamp/map/room_30.tscn"
 })
 
 [sub_resource type="Resource" id="Resource_reocb"]
@@ -580,8 +580,8 @@ map_texture = ExtResource("art_misty_ferns")
 safe_room = true
 has_campfire = true
 exits = Dictionary[int, String]({
-0: "res://world/biomes/misty_swamp/map/room_30.tscn",
-1: "res://world/biomes/misty_swamp/map/room_00.tscn",
+0: "res://world/biomes/misty_swamp/map/room_19.tscn",
+1: "res://world/biomes/misty_swamp/map/room_30.tscn",
 2: "res://world/biomes/misty_swamp/map/room_27.tscn"
 })
 
@@ -732,7 +732,7 @@ cell = Vector2i(-2, -2)
 display_name = "Mire Ambush"
 map_texture = ExtResource("art_misty_stump")
 exits = Dictionary[int, String]({
-2: "res://world/biomes/misty_swamp/map/room_30.tscn",
+2: "res://world/biomes/misty_swamp/map/room_06.tscn",
 3: "res://world/biomes/misty_swamp/map/room_31.tscn"
 })
 
@@ -842,6 +842,7 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_3evrr"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/misty_swamp/map/room_29.tscn"
+cell = Vector2i(1, 0)
 display_name = "Wet Woods Path"
 map_texture = ExtResource("art_misty_fallen_log")
 exits = Dictionary[int, String]({
@@ -852,12 +853,12 @@ exits = Dictionary[int, String]({
 [sub_resource type="Resource" id="Resource_tg2p5"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/misty_swamp/map/room_30.tscn"
-cell = Vector2i(-2, -1)
+cell = Vector2i(-1, 0)
 display_name = "Floating Root Bank"
 map_texture = ExtResource("art_misty_ferns")
 exits = Dictionary[int, String]({
-0: "res://world/biomes/misty_swamp/map/room_19.tscn",
-2: "res://world/biomes/misty_swamp/map/room_06.tscn"
+1: "res://world/biomes/misty_swamp/map/room_00.tscn",
+3: "res://world/biomes/misty_swamp/map/room_06.tscn"
 })
 
 [sub_resource type="Resource" id="Resource_lt7er"]

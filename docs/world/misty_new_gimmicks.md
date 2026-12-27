@@ -13,6 +13,11 @@ Những phần vẫn giữ từ bản 1:
 
 Gimmick bản 1 đang có trong 11 phòng là **bản tạm**. Bỏ chúng khi gimmick mới của phòng đó vào game.
 
+Chữ hướng dẫn (người dùng chốt 27/12/2026): chỉ một gợi ý ngắn về việc cần làm. Không ghi số giây, số
+máu, số đợt hay giải thích cơ chế; người chơi tự khám phá. Bộ đếm tiến độ kiểu "2/3" thì giữ.
+Dòng dưới tên phòng có thể mang giọng cốt truyện: chỉ nêu vấn đề, không nói cách giải (ví dụ 18: "Cần thứ gì
+đó để ngăn dòng máu này"). Thẻ cạnh đồ vật thì nói thẳng thao tác.
+
 Điểm tựa lore (nguồn LOCALIZED §2, §3, §6.2, §8.3; story 14/12 §4):
 - Sương bám vào ký ức và cảm xúc.
 - Misty là khu dân cư của người ngoại lai.
@@ -222,8 +227,8 @@ Kiểm tra cân bằng vai trò:
 - Đánh vào gốc rễ thì hàng đó đứng yên 5 giây.
 
 **02 · Nắng Xuyên Tán** — Ngắm cảnh · Checkpoint ★0 · S
-- Vài vệt nắng xuyên qua tán cây, trôi chậm trên mặt đất.
-- Foxy đứng trong vệt nắng thì hồi 1 máu mỗi 5 giây, tối đa đầy máu.
+- Một vệt nắng lớn rọi từ ngoài mép trên màn hình xuống, trôi chậm trên mặt đất. Mỗi phòng chỉ một vệt; có ở 02, 10, 33, 39.
+- Foxy đứng trong vệt nắng thì hồi 1 máu mỗi 2 giây, tối đa 2 máu mỗi phòng. Hồi đủ thì nắng tắt, nghỉ ở lửa trại mới có lại.
 
 **39 · Cây Đổ Làm Cầu** — Giải đố · ★1 · M
 - Một cây khổng lồ chết có vết nứt sáng ở gốc. Chém 5 lần thì cây đổ theo hướng nhát chém cuối, nằm ngang kênh nước và thành **cầu tắt** sang Raid 28.
@@ -423,7 +428,7 @@ Làm trước các cơ chế dùng lại được nhiều lần và đổi cảm
 - 16 Chim Đá Đài Phun (giải đố, 19/12/2026). Kiểm bằng `test_bird_chorus.gd`: đài phun cạn ở phía tây, bốn tượng chim quanh. Foxy lại gần (7 m) thì đài phun tưới lần lượt 4 tượng (tượng ướt sáng lên 0,6 giây). Foxy đánh các tượng đúng thứ tự đó thì đài phun chảy lại, hai trụ Duy Trì sáng hẳn và trụ Đồng Bộ nâng hai cầu. Đánh sai thì cả bốn tượng chớp và phát lại đúng giai điệu cũ (bản đầu đổi sang giai điệu mới dài hơn: sai một lần là khó hơn, cắt mạch chơi). Các đòn thừa của combo vào con chim vừa đúng bị bỏ qua. Đánh vào đài phun thì phát lại giai điệu. Lưu cờ `misty_room_16_fountain_flowing`. Bắn sáng trụ bằng cung vẫn được như cũ.
 - 15 Cổng Cống (giải đố, 19/12/2026). Kiểm bằng `test_sluice_gates.gd`: ba ô ruộng (nam có 2 trụ Duy Trì, tây 1, đông 1), nước luôn ngập đúng một ô, ban đầu là ô nam. Ô ngập thành bùn (chậm, không lướt) và trụ trong ô không thắp được; nhưng trụ đã cháy trước khi nước tới vẫn cháy hết thời gian. Cổng tây nối ô tây với ô nam, cổng đông nối ô đông với ô nam. Đánh cổng thì nước chảy sang ô kia sau 1,5 giây (ô mới ngập ngay, ô cũ cạn sau). Cổng không có nước ở hai bên chỉ rung. Trụ cháy 8 giây (trước là 2 giây). Cách giải: dồn nước sang đông, thắp 2 trụ nam và trụ tây, dồn nước về nam, thắp trụ đông. Bỏ cổng cống trang trí khỏi phòng để không lẫn với cổng thật.
 - 12 Bè Nổi Theo Tời (giải đố, 19/12/2026). Kiểm bằng `test_rafts.gd`: góc tây nam thành hồ sâu, giữa hồ có đảo nhỏ với rương. Ba bè nối bờ với đảo (bè bờ, bè giữa, bè đảo), lúc vào phòng bè giữa chìm. Ba tời trên bờ (cả một combo chỉ quay một lần, vì quay hai lần là về như cũ); quay một tời thì bè của nó và các bè kề bên đổi nổi/chìm (tời bờ đổi bè 1–2, tời giữa đổi cả ba, tời đảo đổi bè 2–3). Bè chìm chặn lối. Lời giải: quay mỗi tời một lần (quay tời giữa trước chỉ làm bè giữa nổi, hai bè kia chìm). Không cho bè đang chở Foxy chìm. Ba bè cùng nổi thì giữ luôn (cờ `misty_room_12_rafts_up`). Rương là nội dung thêm của phòng giải đố này. Bầu Nổ cũ giữ nguyên.
-- 02 Nắng Xuyên Tán (thường, 19/12/2026). Kiểm bằng `test_sunbeams.gd`: ba vệt nắng trôi chậm thành vòng quanh sân lửa trại (vòng 2 m, 40–55 giây một vòng). Dưới mỗi vệt có quầng sáng ấm rộng 1,4 m; Foxy đứng trong quầng thì cứ 5 giây hồi 1 máu, tới đầy máu. Ra khỏi quầng thì tính lại từ đầu.
+- 02, 10, 33, 39 Nắng Xuyên Tán (thường; làm lại 27/12/2026). Kiểm bằng `test_sunbeams.gd`: mỗi phòng một vệt nắng rộng, rọi từ ngoài mép trên màn hình, trôi thành vòng 1 m trong 40 giây. Chỗ nắng chạm đất rộng 6 m, có vòng xanh bạc hà báo đứng vào được. Foxy đứng trong vòng thì cứ 2 giây hồi 1 máu, vòng đếm chạy theo. Hồi đủ 2 máu thì nắng tắt tới lần nghỉ sau (`RoomStateRegistry`); đầy máu thì không mất lượt. Không hiện chữ (người dùng chốt 27/12/2026): vòng và đồng hồ là đủ.
 - 35 Đèn Lồng Bay (thường, 19/12/2026). Kiểm bằng `test_lanterns.gd`: tám đèn lồng giấy dọc các phố. Foxy đi qua trong 1,8 m thì đèn sáng. Đủ tám đèn thì cả dãy bay lên trời trong khoảng 5 giây rồi tan vào sương. Lần sau quay lại, cột đèn trống và phòng sáng hơn (ánh sáng môi trường ×1,25). Cờ `misty_room_35_lanterns_flown`. Không có thưởng.
 - 31 Đụn Rơm Ẩn Mình (thường, 19/12/2026). Kiểm bằng `test_haystacks.gd`: ba đụn rơm đi xuyên được, mỗi đụn rộng 1,1 m. Foxy ở trong 1 giây thì quái đang đuổi Foxy mất dấu, và không quái nào thấy Foxy khi Foxy còn ở trong. Bước ra thì mọi quái đang không đuổi ai bị bất ngờ: đòn đầu tiên trúng nó gây gấp đôi sát thương, chỉ một đòn. Quái nhìn lại xung quanh sau 1,5 giây. Thêm `EnemyBase.HIDDEN_META`: quái bỏ qua mục tiêu mang meta này. Bỏ đụn rơm trang trí khỏi phòng để không lẫn với đụn trốn được.
 - 01 Ghế Đá Nghỉ Chân (thường, 19/12/2026). Kiểm bằng `test_rest_bench.gd`: hai ghế đá có ô tương tác "Ngồi nghỉ" / "Sit down". Ngồi thì Foxy đứng yên và camera lùi ra thấy cả công viên. Ngồi đủ 3 giây (một lần mỗi lần vào phòng) thì chạy nhanh hơn 10% trong 60 giây, có dòng chữ báo ở cả EN và VI. Bấm đi, lướt, đánh hoặc tương tác thì đứng dậy. Thêm `Player.apply_rest()` và hệ số `rest_move_speed_multiplier` trong `player_swamp_status.gd`. Bỏ ghế trang trí khỏi phòng để không lẫn với ghế ngồi được.

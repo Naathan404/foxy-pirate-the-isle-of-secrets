@@ -20,6 +20,7 @@ texture = ExtResource("2_art")
 
 [node name="Cue" parent="." instance=ExtResource("cue")]
 prompt = "MISTY_CUE_BOUNCE"
+learn_key = &"bounce_mushroom"
 key = 0
 card_range_meters = 4.0
 card_height_meters = 2.2

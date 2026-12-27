@@ -68,6 +68,7 @@
 
 [ext_resource type="PackedScene" path="res://world/gimmick/star_lantern/star_lantern.tscn" id="star_lantern"]
 
+
 [node name="room_35" instance=ExtResource("1_base")]
 editor_description = "35 — Ngã Ba Đom Đóm | Trung gian"
 safe_room = true

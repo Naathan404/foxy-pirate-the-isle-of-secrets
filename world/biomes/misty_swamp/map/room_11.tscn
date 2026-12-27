@@ -72,6 +72,8 @@
 [ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="audit_notice"]
 
 [ext_resource type="PackedScene" path="res://world/objects/treasure_chest.tscn" id="hidden_chest"]
+[ext_resource type="PackedScene" path="res://world/gimmick/last_boat/last_boat.tscn" id="last_boat"]
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_room_reward.gd" id="crew_reward"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_6mkwm"]
 material = ExtResource("2_3vkcw")
@@ -260,6 +262,18 @@ water_contact = 1
 [node name="CacheReeds7" parent="ReedCache" instance=ExtResource("reeds")]
 transform = Transform3D(0.92, 0, 0, 0, 0.92, 0, 0, 0, 0.92, -11.2, 0.294, -7.7)
 water_contact = 1
+
+[node name="LastBoat" parent="." instance=ExtResource("last_boat")]
+position = Vector3(9.6, 0.2941122, 13)
+
+[node name="CrewReward" type="Marker3D" parent="."]
+editor_description = "Chest left on the shore once the lost crew has hauled out their skiff."
+position = Vector3(5.6, 0.2941122, 12.4)
+script = ExtResource("crew_reward")
+required_flags = Array[StringName]([&"misty_crew_launched"])
+completion_flag = &"misty_crew_reward_earned"
+chest_name = &"CrewChest"
+chest_gold_range = Vector2i(100, 100)
 
 [node name="DistrictGimmicks" type="Node3D" parent="."]
 editor_description = "District gimmicks (add_district_gimmicks.js)."

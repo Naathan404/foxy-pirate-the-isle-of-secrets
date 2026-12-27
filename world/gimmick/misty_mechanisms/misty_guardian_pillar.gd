@@ -95,6 +95,7 @@ func _finish_destroy() -> void:
 
 func _start_defense() -> void:
 	_state = DefenseState.DEFENDING
+	_cue.count_use()
 	_set_room_locked(true)
 	_remaining = defense_seconds
 	_spawn_clock = 0.0

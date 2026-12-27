@@ -1,6 +1,7 @@
 ## Plays the anchor bells in the real scenes. Room 41: ring the bell, then light the three
 ## Sustain pillars one by one with bow hits spaced over 4 s; all must be lit at the end and
-## the room reward earned. Room 10: a toll stuns a nearby enemy. Prints `BELL ...` and `BELL RESULT ok|fail`.
+## the room reward earned. Room 10: a toll stuns a nearby enemy.
+## Prints `BELL ...` and `BELL RESULT ok|fail`.
 ##
 ## godot --path . --script <this> -- res://world/biomes/misty_swamp/map/room_XX.tscn
 extends SceneTree

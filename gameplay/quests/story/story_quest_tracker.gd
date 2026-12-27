@@ -268,6 +268,32 @@ func is_step_done(quest: StoryQuest, step: QuestStep) -> bool:
 	return step.done != null and step.done.is_met(_session, merchant)
 
 
+## Whether Foxy has heard enough for `step` to be listed. A step already done always is.
+func is_step_known(quest: StoryQuest, step: QuestStep) -> bool:
+	if step.known == null or is_step_done(quest, step):
+		return true
+	return step.known.is_met(_session, get_node_or_null("/root/SilasProgress"))
+
+
+## Steps whose clue is on the chart right now.
+func get_open_clues(quest: StoryQuest) -> Array[QuestStep]:
+	var open: Array[QuestStep] = []
+	if get_status(quest) != Status.ACTIVE:
+		return open
+	for step: QuestStep in quest.steps:
+		if step.clue_room.is_empty() or is_step_done(quest, step):
+			continue
+		if is_step_known(quest, step):
+			open.append(step)
+	return open
+
+
+## The room "Show on map" goes to; empty when the quest has none.
+func get_map_room(quest: StoryQuest) -> String:
+	var clues := get_open_clues(quest)
+	return quest.map_room if clues.is_empty() else clues[0].clue_room
+
+
 func _record_source(quest: StoryQuest, hunt_just_began: bool, merchant: SilasProgressStore) -> void:
 	if quest.place.is_empty():
 		return

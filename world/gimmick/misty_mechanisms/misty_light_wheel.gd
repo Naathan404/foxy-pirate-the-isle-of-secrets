@@ -121,6 +121,7 @@ func _spin() -> void:
 func _stop() -> void:
 	set_process(false)
 	phase = Phase.RESULT
+	_cue.count_use()
 	var won := is_on_gold()
 	if won:
 		_light(_gold)

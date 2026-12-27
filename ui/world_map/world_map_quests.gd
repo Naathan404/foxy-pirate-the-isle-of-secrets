@@ -4,12 +4,14 @@ extends RefCounted
 ## Quest marks on the chart of a `WorldMapCanvas`. A pearl rumor is a wide ring somewhere
 ## around its place until Foxy has stood in the exact room, then a pin there, and a tick once
 ## the pearl is hers. The quest followed on the HUD flies a flag over its room. No arrows and
-## no routes: the chart says where, never how.
+## no routes: the chart says where, never how. The clues of a side errand (`QuestStep.clue_room`)
+## are marked the same way in gold.
 
-enum Kind { REGION, PIN, DONE, OBJECTIVE, BOARD }
+enum Kind { REGION, PIN, DONE, OBJECTIVE, BOARD, CLUE_REGION, CLUE_PIN }
 
 const TEXT := preload("res://ui/localization/game_text.gd")
 const ICONS := preload("res://gameplay/quests/story/quest_icons.gd")
+const REGION_KINDS: Array[Kind] = [Kind.REGION, Kind.CLUE_REGION]
 const ACTIVE := 1
 const COMPLETED := 2
 ## Radius of a rumor's search ring and how far its centre strays from the true room, in cells.
@@ -26,6 +28,11 @@ const ICON_ART_SCALE := 1.35
 const PIN_LIFT_CELLS := 0.55
 const BOB_CELLS := 0.05
 const RUMOR_COLOR := Color(0.62, 0.78, 0.5)
+## Clues of side errands, so they are never taken for a pearl or a star shard.
+const CLUE_COLOR := Color(1.0, 0.72, 0.16)
+## Stronger than a rumor's fill, which the sea would turn green.
+const CLUE_FILL_ALPHA := 0.32
+const CLUE_LINE := "MAP_CLUE_LINE"
 const RUMOR_LINE := "Rumor: %s"
 const FOUND_LINE := "MAP_RUMOR_FOUND_LINE"
 const OBJECTIVE_LINE := "Objective: %s"
@@ -54,6 +61,7 @@ static func marks(map: Control, biome: BiomeMapData, progress: MapProgress) -> A
 			continue
 		if biome.find_room(room) != null:
 			found.append({"kind": kind, "quest": quest, "room": room})
+	found.append_array(_clue_marks(quests, biome, progress))
 	if (
 		tracked != null
 		and tracked.category != StoryQuest.Category.RUMOR
@@ -80,7 +88,7 @@ static func draw(
 	var list := marks(map, biome, progress)
 	# Rings first, so no pin is ever washed over by another rumor's area.
 	for mark: Dictionary in list:
-		if mark.kind == Kind.REGION:
+		if mark.kind in REGION_KINDS:
 			_draw_region(map, biome, mark, grid, alpha)
 	for mark: Dictionary in list:
 		var center := grid * Vector2(biome.find_room(mark.room).cell)
@@ -89,6 +97,9 @@ static func draw(
 			Kind.PIN:
 				var at := center + Vector2(-0.32, -PIN_LIFT_CELLS) * cell + bob
 				draw_icon(map, ICONS.RUMOR, at, PIN_ICON_CELLS * cell, alpha)
+			Kind.CLUE_PIN:
+				var at := center + Vector2(-0.32, -PIN_LIFT_CELLS) * cell + bob
+				draw_icon(map, ICONS.SIDE, at, PIN_ICON_CELLS * cell, alpha)
 			Kind.DONE:
 				var at := center + Vector2(-0.34, -0.3) * cell
 				draw_icon(map, ICONS.COMPLETED, at, DONE_ICON_CELLS * cell, alpha)
@@ -106,11 +117,13 @@ static func room_lines(
 ) -> PackedStringArray:
 	var lines := PackedStringArray()
 	for mark: Dictionary in marks(map, biome, progress):
-		if mark.room != scene_path or mark.kind == Kind.REGION:
+		if mark.room != scene_path or mark.kind in REGION_KINDS:
 			continue
 		var format := TEXT.text(OBJECTIVE_LINE)
 		if mark.kind == Kind.PIN:
 			format = TEXT.text(RUMOR_LINE)
+		elif mark.kind == Kind.CLUE_PIN:
+			format = TEXT.text(CLUE_LINE)
 		elif mark.kind == Kind.DONE:
 			format = TEXT.text(FOUND_LINE)
 		elif mark.kind == Kind.BOARD:
@@ -119,10 +132,27 @@ static func room_lines(
 	return lines
 
 
-## Where a rumor's ring is centred: off the true room by a fixed amount per quest, close
-## enough that the room is always inside.
-static func region_center(quest: StoryQuest, room_cell: Vector2) -> Vector2:
-	var angle := float(hash(String(quest.id)) % 360) / 360.0 * TAU
+static func _clue_marks(
+	quests: Node, biome: BiomeMapData, progress: MapProgress
+) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	for quest: StoryQuest in quests.CATALOG.quests:
+		for step: QuestStep in quests.get_open_clues(quest):
+			if biome.find_room(step.clue_room) == null:
+				continue
+			var stood_there := progress.has_visited(step.clue_room)
+			var kind := Kind.CLUE_PIN if stood_there else Kind.CLUE_REGION
+			found.append({"kind": kind, "quest": quest, "room": step.clue_room})
+	return found
+
+
+## Where a ring is centred: off the true room by a fixed amount per mark, close enough that the
+## room is always inside.
+static func region_center(mark: Dictionary, room_cell: Vector2) -> Vector2:
+	var seed_text := String(mark.quest.id)
+	if mark.kind == Kind.CLUE_REGION:
+		seed_text += String(mark.room)
+	var angle := float(hash(seed_text) % 360) / 360.0 * TAU
 	return room_cell + Vector2.from_angle(angle) * REGION_DRIFT_CELLS
 
 
@@ -130,9 +160,12 @@ static func _draw_region(
 	map: Control, biome: BiomeMapData, mark: Dictionary, grid: Transform2D, alpha: float
 ) -> void:
 	var cell := grid.get_scale().x
-	var center := grid * region_center(mark.quest, Vector2(biome.find_room(mark.room).cell))
+	var center := grid * region_center(mark, Vector2(biome.find_room(mark.room).cell))
 	var radius := REGION_RADIUS_CELLS * cell
-	map.draw_circle(center, radius, Color(RUMOR_COLOR, REGION_FILL_ALPHA * alpha))
+	var is_clue: bool = mark.kind == Kind.CLUE_REGION
+	var color := CLUE_COLOR if is_clue else RUMOR_COLOR
+	var fill_alpha := CLUE_FILL_ALPHA if is_clue else REGION_FILL_ALPHA
+	map.draw_circle(center, radius, Color(color, fill_alpha * alpha))
 	var step := TAU / REGION_DASHES
 	for dash in REGION_DASHES:
 		map.draw_arc(
@@ -141,11 +174,12 @@ static func _draw_region(
 			dash * step,
 			(dash + DASH_SHARE) * step,
 			6,
-			Color(RUMOR_COLOR, REGION_EDGE_ALPHA * alpha),
+			Color(color, REGION_EDGE_ALPHA * alpha),
 			2.0,
 			true
 		)
-	draw_icon(map, ICONS.RUMOR, center, PIN_ICON_CELLS * cell, alpha * REGION_EDGE_ALPHA)
+	var icon := ICONS.SIDE if is_clue else ICONS.RUMOR
+	draw_icon(map, icon, center, PIN_ICON_CELLS * cell, alpha * REGION_EDGE_ALPHA)
 
 
 static func draw_icon(

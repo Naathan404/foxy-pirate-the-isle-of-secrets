@@ -2,6 +2,7 @@ class_name CroakNpc
 extends BaseNpc
 ## Madame Croak talks, opens her cauldron, then says goodbye. On the first meeting she asks
 ## for the ingredients of an unfinished brew (CroakOrder) and serves only once she has them.
+## After that first visit to the cauldron she asks for a mist lotus instead of saying goodbye.
 ## She works in Misty Swamp until Seraphina is beaten, then beside her hut at Castaway Cove.
 
 const MET_FLAG := &"madame_croak_met"
@@ -17,6 +18,7 @@ const RETURNING_GREETINGS: Array[String] = [
 ]
 const FAREWELL_TIMELINE := DIALOGUE_DIR + "farewell.dtl"
 const ORDER_DONE_TIMELINE := DIALOGUE_DIR + "order_done.dtl"
+const LOTUS_TIMELINE := DIALOGUE_DIR + "lotus_ask.dtl"
 ## What she says while Foxy is short of an ingredient, by item id.
 const WAITING_TIMELINES: Dictionary[String, String] = {
 	"mushroom_cap": DIALOGUE_DIR + "waiting_mushroom.dtl",
@@ -32,6 +34,7 @@ const WAITING_TIMELINES: Dictionary[String, String] = {
 
 var _active_interactor: Player
 var _is_farewell := false
+var _is_asking_for_lotus := false
 var _last_greeting := ""
 ## Foxy carries the whole order, so this talk ends with handing it over.
 var _is_delivering := false
@@ -107,6 +110,8 @@ func _get_dialogue_preload_paths() -> Array[String]:
 	if not is_serving(GameManager):
 		paths.append(ORDER_DONE_TIMELINE)
 		paths.append_array(WAITING_TIMELINES.values())
+	if not GameManager.has_story_flag(CroakOrder.LOTUS_ASKED_FLAG):
+		paths.append(LOTUS_TIMELINE)
 	return paths
 
 
@@ -178,6 +183,8 @@ func _greeting_timeline(foxy: Player) -> String:
 func _on_dialogue_finished(interactor: Player) -> void:
 	croak_visual.set_talking(false)
 	if _is_farewell:
+		if _is_asking_for_lotus:
+			GameManager.set_story_flag(CroakOrder.LOTUS_ASKED_FLAG)
 		_end_visit()
 		return
 	if not GameManager.has_story_flag(MET_FLAG):
@@ -190,7 +197,7 @@ func _on_dialogue_finished(interactor: Player) -> void:
 		_end_visit()
 		return
 	if not GameManager.has_story_flag(CroakOrder.DONE_FLAG):
-		# Met before the errand existed: she owes Foxy nothing more than her formula book.
+		# Met before the errand existed: she goes straight on to asking for the lotus.
 		GameManager.set_story_flag(CroakOrder.DONE_FLAG)
 	if lives_at_cove:
 		GameManager.set_story_flag(HUB_MET_FLAG)
@@ -211,10 +218,12 @@ func _on_panel_closed() -> void:
 	if _exiting_tree:
 		return
 	_is_farewell = true
+	_is_asking_for_lotus = CroakOrder.wants_lotus(GameManager)
+	var timeline := LOTUS_TIMELINE if _is_asking_for_lotus else FAREWELL_TIMELINE
 	if (
 		not is_instance_valid(_active_interactor)
 		or _active_interactor.dead
-		or not _start_dialogue(_active_interactor, FAREWELL_TIMELINE)
+		or not _start_dialogue(_active_interactor, timeline)
 	):
 		_end_visit()
 		return
@@ -223,6 +232,7 @@ func _on_panel_closed() -> void:
 
 func _end_visit() -> void:
 	_is_farewell = false
+	_is_asking_for_lotus = false
 	_is_delivering = false
 	_active_interactor = null
 	interaction_area.set_interaction_enabled(true)

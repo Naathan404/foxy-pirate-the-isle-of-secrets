@@ -115,7 +115,10 @@ func _play(index: int) -> void:
 	for shopper: Node3D in shoppers:
 		_bob(shopper)
 	played.emit(index)
-	if _paid or index == _last:
+	if _paid:
+		_cue.count_use()
+		return
+	if index == _last:
 		return
 	_last = index
 	_notes += 1
@@ -128,6 +131,7 @@ func _play(index: int) -> void:
 func _cheer() -> void:
 	_paid = true
 	_beat_left = 0.0
+	_cue.count_use()
 	get_node("/root/GameManager").set_story_flag(tune_flag)
 	_cue.set_idle_prompt(TOY_PROMPT)
 	_cue.announce(CHEER_TEXT, [tune_gold])

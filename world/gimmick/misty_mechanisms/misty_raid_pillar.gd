@@ -2,6 +2,7 @@ extends MistyGimmickProp
 ## Starts a scripted raid when hit by the player.
 
 const RAID_PROMPT := "MISTY_CUE_RAID"
+const LEARN_KEY := &"raid_pillar"
 const RAID_COLOR := Color(1.0, 0.45, 0.35)
 
 @export var stage: RaidStage
@@ -13,6 +14,7 @@ var _activated := false
 
 func _ready() -> void:
 	super()
+	_cue.learn_key = LEARN_KEY
 	if fog_reveal_radius_meters > 0.0:
 		# Fog zones join their group in _ready(), which may run after this one.
 		_reveal_through_fog.call_deferred()
@@ -34,6 +36,7 @@ func receive_damage(damage: DamageContext) -> float:
 	_activated = true
 	_set_art_active(true)
 	_cue.finish()
+	_cue.count_use()
 	stage.start_manually.call_deferred()
 	return _confirm_gimmick_hit(damage)
 

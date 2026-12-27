@@ -70,6 +70,8 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_doorway.tscn" id="city_doorway"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_rubble.tscn" id="city_rubble"]
 
+[ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_sunbeam.tscn" id="district_sunbeam"]
+
 [node name="room_39" instance=ExtResource("1_base")]
 editor_description = "39 — Bờ Tây Sương Mù | Trung gian"
 open_exits = 14
@@ -129,6 +131,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.2941122, -6.5)
 
 [node name="DeadTreeSouth" parent="DistrictGimmicks" instance=ExtResource("district_falling_tree")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2941122, 5)
+
+[node name="Sunbeam" parent="DistrictGimmicks" instance=ExtResource("district_sunbeam")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.2941122, -0.5)
 
 [node name="Announcement" type="Node" parent="."]
 script = ExtResource("announcement")

@@ -66,6 +66,7 @@ func can_charm_shatter() -> bool:
 func _on_broken(_damage: DamageContext) -> void:
 	set_physics_process(false)
 	_cue.finish()
+	_cue.count_use()
 
 
 func _set_open(open: bool) -> void:

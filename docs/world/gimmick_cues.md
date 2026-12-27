@@ -42,13 +42,16 @@ dùng đỏ cho vòng của thứ người chơi nên đánh hoặc bước vào
 - **Quay lại phòng đã giải xong:** gimmick giải một lần phải hiện đúng trạng thái đã xong (trụ
   sáng, gương dẫn tia tới tượng) và gọi `finish()`, kể cả khi xong từ lần vào trước. Chỉ thứ còn
   dùng được (thùng nổ, bù nhìn, chuông choáng, trò chơi ở chợ) mới tiếp tục mời.
-- `learn_key`: gimmick gặp ở nhiều phòng dùng chung khóa này. Sau 3 lần dùng (`USES_TO_LEARN`)
-  thẻ thôi hiện, vòng vẫn còn.
+- `learn_key`: **mọi gimmick mời Foxy thao tác đều phải có**, cùng loại thì chung khóa. Script gọi
+  `count_use()` một lần cho mỗi lần dùng được; sau 3 lần (`USES_TO_LEARN`) thẻ thôi hiện ở mọi
+  phòng, vòng vẫn còn. Thẻ báo trạng thái (đếm ngược, "Trụ đang ngập nước", tiến độ) vẫn hiện:
+  đó là thẻ không có phím và khác thẻ mời. Trụ cần Cung Bão Tố (41) luôn nhắc tên vũ khí.
 - Hiệu ứng "việc này làm chỗ kia đổi" (nước chim phun, điện chạy tới cầu, bào tử lan) dùng
   [`GimmickSignal.send`](../../world/gimmick/cue/gimmick_signal.gd): một chuỗi giọt sáng bay
   theo vòng cung.
 - Vòng đích đáp và vòng vang dùng `GimmickCue.make_ring(đường_kính)`.
-- Câu trên thẻ: việc cần làm · kết quả, dưới khoảng 45 ký tự, không ghi lại tên phím.
+- Câu trên thẻ: một gợi ý ngắn về việc cần làm, không số liệu, không giải thích cơ chế, không ghi
+  lại tên phím.
 
 Không đặt đồ trang trí cùng hình với gimmick trong cùng một phòng (đụn rơm, bù nhìn, cửa cống,
 bụi cây cắt tỉa, ghế đá, thùng hàng). Nếu cần lấp chỗ, chọn món khác hình.

@@ -110,6 +110,7 @@ directories/dtl_directory={
 "madame_croak/farewell": "res://dialog/npcs/madame_croak/farewell.dtl",
 "madame_croak/first_meeting": "res://dialog/npcs/madame_croak/first_meeting.dtl",
 "madame_croak/hub_welcome": "res://dialog/npcs/madame_croak/hub_welcome.dtl",
+"madame_croak/lotus_ask": "res://dialog/npcs/madame_croak/lotus_ask.dtl",
 "madame_croak/order_done": "res://dialog/npcs/madame_croak/order_done.dtl",
 "madame_croak/waiting_firefly": "res://dialog/npcs/madame_croak/waiting_firefly.dtl",
 "madame_croak/waiting_mushroom": "res://dialog/npcs/madame_croak/waiting_mushroom.dtl",

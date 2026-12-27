@@ -185,11 +185,11 @@ size = Vector3(24, 5, 26)
 [node name="room_19" unique_id=4935560 instance=ExtResource("1_base")]
 editor_description = "19 — Bãi Phục Kích | Raid"
 open_exits = 12
-down_destination_scene = "res://world/biomes/misty_swamp/map/room_30.tscn"
+down_destination_scene = "res://world/biomes/misty_swamp/map/room_06.tscn"
 left_destination_scene = "res://world/biomes/misty_swamp/map/room_31.tscn"
 
 [node name="SceneChangeTrigger" parent="Exits/DownPath" parent_id_path=PackedInt32Array(872527392) index="2" unique_id=219025603]
-destination_scene = "res://world/biomes/misty_swamp/map/room_30.tscn"
+destination_scene = "res://world/biomes/misty_swamp/map/room_06.tscn"
 
 [node name="UpPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="1" unique_id=505451922]
 visible = false

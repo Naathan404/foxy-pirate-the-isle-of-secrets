@@ -58,6 +58,7 @@
 
 [ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/misty_backdrop_tree_02.tscn" id="backdrop_02"]
+[ext_resource type="PackedScene" path="res://world/gimmick/last_boat/lost_sailor.tscn" id="sailor"]
 
 [node name="room_42" unique_id=890084316 instance=ExtResource("1_base")]
 editor_description = "42 — Bờ Nước Lặng | Trung gian"
@@ -157,6 +158,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.2, 0.2941122, 12)
 landing = Vector3(-10.7, 0, -7.5)
 flight_seconds = 1.1
 arc_height_meters = 4
+
+[node name="LostSailor" parent="." instance=ExtResource("sailor")]
+position = Vector3(3.5, 0.2941122, -1.2)
+appear_flag = &"misty_room_42_reward_earned"
+way_home = Vector3(-1, 0, 0)
 
 [node name="Announcement" type="Node" parent="."]
 editor_description = "Puzzle goal card shown on arrival until solved (EN key; VI in gameplay_vi.tres)."

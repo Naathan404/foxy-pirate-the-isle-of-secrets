@@ -29,6 +29,7 @@ texture = ExtResource("3_lying")
 
 [node name="Cue" parent="." instance=ExtResource("cue")]
 prompt = "MISTY_CUE_TREE"
+learn_key = &"falling_tree"
 card_height_meters = 4.2
 ring_diameter_meters = 3.4
 aim = 2

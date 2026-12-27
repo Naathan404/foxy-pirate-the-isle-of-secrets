@@ -80,6 +80,9 @@ Game xóa sạch, và `GameManager.save_game` cập nhật bản ghi ngay trư�
 - Mục đang theo dõi (không phải đầu mối) cắm cờ trên `map_room`. Không có mũi tên hay đường đi.
 - `exact_room` dành cho ngọc nằm trong phòng ẩn: `rumor_wit` khoanh quanh `23`, chỉ ghim vào
   `24` sau khi đã tới đó.
+- **Manh mối của nhiệm vụ phụ** (`QuestStep.clue_room`): vòng và ghim giống đầu mối nhưng màu vàng,
+  hiện tới khi bước đó xong. `QuestStep.known` (tùy chọn) giấu cả manh mối lẫn dòng trong tab Voyage
+  cho tới khi điều kiện đúng. "Show on map" tới manh mối đầu tiên còn mở.
 - Chú giải có thêm "Rumor" và "Objective"; thẻ khi rê chuột vào phòng liệt kê đầu mối / mục tiêu.
 - Góc dưới trái (`world_map_objectives.gd`): mục tiêu đang theo dõi, bộ đếm ngọc, các đầu mối mở.
 
@@ -154,6 +157,9 @@ save: không đổi sau khi phát hành.
 | `side_posts` | Có Tide Grapple, đã vào `21` | Mở rương đảo của `21` |
 | `side_silas` | Vào `04` | Gặp Silas |
 | `croak_order` | `croak_order_given` (Bà Croak nhờ kiếm nguyên liệu) | `croak_order_done` |
+| `croak_lotus` | `croak_lotus_asked` (Bà Croak nhờ tìm hoa sen sương) | `croak_lotus_sent` |
+| `misty_crew` (x/3) | Pico nói xong về chiếc xuồng ở Misty `11` (`misty_crew_pico_heard`) | `misty_crew_launched` |
+| `misty_guest_lantern` (x/5) | Pico nói xong về chiếc đèn đầu tiên ở thành phố Misty (`misty_guest_lantern_pico_heard`) | `misty_guest_lantern_home` |
 | `side_campfire` | Vào `18` hoặc `26` | Dọn raid `28` |
 
 Save đã có `master_tortuga_recruited` được tính là đã xong `tortuga_key`, `tortuga_cell` và

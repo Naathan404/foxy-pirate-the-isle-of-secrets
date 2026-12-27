@@ -20,6 +20,7 @@ texture = ExtResource("2_art")
 
 [node name="Cue" parent="." instance=ExtResource("cue")]
 prompt = "MISTY_CUE_BIRD"
+learn_key = &"bird_statue"
 card_range_meters = 2.4
 card_height_meters = 2.8
 ring = 0

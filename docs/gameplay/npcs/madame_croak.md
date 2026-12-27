@@ -23,8 +23,8 @@ Không cần sửa lều để bà về Hub. Sửa lều (`data/buildings/croak_
 Menu sửa lều mở được từ khi bà đã về; trước đó lều vẫn là tàn tích để xem xét.
 
 Lượt nói chuyện: thoại chào → cửa hàng → thoại tạm biệt. Lần gặp đầu bà chỉ nhờ việc, chưa mở
-cửa hàng. Giao đủ nguyên liệu xong mới nhận trang nhật ký "Sổ công thức của Bà Croak" (mở theo cờ
-`croak_order_done`).
+cửa hàng. Trang nhật ký "Sổ công thức của Bà Croak" là thưởng của việc thứ hai, hoa sen sương (mở
+theo cờ `croak_lotus_sent`).
 
 ## Chỗ ở trong phòng 06
 
@@ -42,13 +42,25 @@ mang đủ thì bà lấy đúng số đó, thuốc sôi và cửa hàng ở `ro
   lau sậy rơi cỏ. Đi một lượt 29, 27, 42, 30 được trung bình 2 mũ nấm, 2,4 đuôi và rất nhiều cỏ; nghỉ
   lửa trại thì quái trở lại. Không giao cũng không chặn đường đi tiếp.
 - Cờ `croak_order_given` (sau thoại đầu) và `croak_order_done` (sau khi giao). Save cũ đã gặp bà mà
-  không có `croak_order_given` thì cửa hàng vẫn mở như trước, và nói chuyện với bà một lần là nhận sổ.
+  không có `croak_order_given` thì cửa hàng vẫn mở như trước, và nói chuyện với bà một lần là bà nhờ tìm hoa sen sương.
 - Rời phòng hoặc gục giữa thoại thì không mất nguyên liệu và chưa tính xong.
 - Nhiệm vụ phụ `croak_order` ghi lại số lượng ở từng bước: đổi `first_order` thì sửa cả
   `story_quests.tres`, chữ `CROAK_ORDER_STEP_*` và câu `first_meeting_06`, `waiting_*`.
 - Thoại theo cốt truyện Misty §5: mẻ thuốc là để cho mấy người bị thương đã hẹn hôm sau quay lại lấy.
   Thuốc vừa ra màu lạ là bà bỏ mặc họ để thử công thức mới, và vẫn tưởng mới hẹn hôm qua. Không
   nói rõ họ là ai, không để ai giải thích chấp niệm của bà.
+
+## Việc thứ hai: hoa sen sương
+
+Lần đầu đóng vạc sau khi xong việc đầu tiên, bà nhờ tìm một bông hoa sen sương (`lotus_ask.dtl`) thay cho
+câu tạm biệt. Việc này dẫn người chơi tới phòng 16, ngay dưới Đèn Sao ở 35.
+
+- Bông hoa: `world/gimmick/mist_lotus/`, trên mặt nước cạnh cầu bắc của phòng 16. Là nụ tới khi giải xong
+  phòng 16; chỉ hái được khi bà đã nhờ.
+- Hái xong Pico tới nói một câu rồi mang hoa về (`PicoMistyEncounter.croak_lotus`), Foxy nhận sổ ngay.
+  Thoát game giữa lúc đó thì Pico tới lại khi Foxy trở lại phòng 16.
+- Cờ: `croak_lotus_asked`, `croak_lotus_picked`, `croak_lotus_sent`. Nhiệm vụ phụ: `croak_lotus`.
+- Save cũ đã xong việc đầu tiên: sổ khóa lại tới khi đưa hoa.
 
 ## Dữ liệu
 

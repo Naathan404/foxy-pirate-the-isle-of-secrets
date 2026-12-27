@@ -114,6 +114,8 @@ Năm 45, bà đặt chân lên Coral Valley rồi tìm đường đến Misty. T
 
 Đầu năm 46, một gia đình ở khu phố cho bà ở nhờ. Người mẹ trong nhà cũng có một đứa con trạc tuổi con bà. Những khoảnh khắc sinh hoạt cùng gia đình ấy khiến bà càng nhớ đến đứa con đang chờ mình trở về.
 
+Khi phố không còn yên, gia đình rủ bà cùng rời đảo, nhưng bà ở lại vì lời hứa với con. Họ treo đèn khắp phố để bà thấy đường về, rồi nán lại thêm một đêm khi xuồng sắp đi. Có lần bà thấy ánh đèn từ xa mà vẫn không quay về. Trong game, chuyện này được kể qua nhiệm vụ phụ "Đèn đợi khách"; người khách chỉ hiện tên "???", không ai gọi tên bà.
+
 Tuy nhiên, những phương thuốc mà bà tìm được vẫn không mang lại kết quả như mong muốn.
 
 ### Giai đoạn suy tàn

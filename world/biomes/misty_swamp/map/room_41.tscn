@@ -69,6 +69,7 @@
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_anchor_bell.tscn" id="district_anchor_bell"]
 
 [ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="announcement"]
+[ext_resource type="PackedScene" path="res://world/gimmick/last_boat/lost_sailor_tricorne.tscn" id="sailor"]
 
 [node name="room_41" instance=ExtResource("1_base")]
 editor_description = "41 — Lối Bờ Lau | Trung gian"
@@ -126,6 +127,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.2941122, -6.5)
 echo_meters = 24
 echo_seconds = 6
 rest_seconds = 4
+
+[node name="LostSailor" parent="." instance=ExtResource("sailor")]
+position = Vector3(-1.5, 0.2941122, 7.5)
+way_home = Vector3(-1, 0, 0)
 
 [node name="Announcement" type="Node" parent="."]
 editor_description = "Puzzle goal card shown on arrival until solved (EN key; VI in gameplay_vi.tres)."

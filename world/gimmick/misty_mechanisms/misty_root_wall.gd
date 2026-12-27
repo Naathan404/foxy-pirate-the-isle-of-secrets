@@ -36,6 +36,9 @@ func _ready() -> void:
 func receive_damage(damage: DamageContext) -> float:
 	if phase == Phase.ACTIVE or damage == null or damage.source_team != CombatTeams.PLAYER:
 		return 0.0
+	# One swing strikes on every physics frame; only the first pins the roots down.
+	if _hold_left <= 0.0:
+		_cue.count_use()
 	_hold_left = hold_seconds
 	hold_rest(hold_seconds)
 	if not pinned_flag.is_empty():

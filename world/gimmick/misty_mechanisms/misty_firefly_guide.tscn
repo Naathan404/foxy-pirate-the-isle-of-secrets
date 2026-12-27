@@ -20,6 +20,7 @@ glow_color = Color(2.4, 1.7, 0.45, 1)
 
 [node name="Cue" parent="Swarm" instance=ExtResource("cue")]
 prompt = "MISTY_32_FIREFLIES"
+learn_key = &"firefly_guide"
 key = 0
 card_range_meters = 9.0
 card_height_meters = 3.0

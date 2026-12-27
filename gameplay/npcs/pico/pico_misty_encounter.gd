@@ -14,6 +14,7 @@ const LAST_CAMP_ROOM := MAP_DIR + "room_02.tscn"
 const LAIR_DOOR_ROOM := MAP_DIR + "room_03.tscn"
 const BOSS_ROOM := MAP_DIR + "room_05.tscn"
 const CROAK_ROOM := MAP_DIR + "room_06.tscn"
+const LOTUS_ROOM := MAP_DIR + "room_16.tscn"
 const GRAVEYARD_ROOM := MAP_DIR + "room_24.tscn"
 const STAR_GATE_ROOM := MAP_DIR + "room_35.tscn"
 const FADED_ROOM := MAP_DIR + "room_37.tscn"
@@ -66,6 +67,8 @@ const TOWARDS_LAIR := Vector3.BACK
 @export_group("Dialogue Keys")
 @export var m02_star_chart: PackedStringArray
 @export var m03_croak_hut: PackedStringArray
+## Pico offers to fly the mist lotus back to Madame Croak.
+@export var croak_lotus: PackedStringArray
 @export var m04_first_marks: PackedStringArray
 @export var m05_graveyard: PackedStringArray
 @export var m06_star_lit: PackedStringArray
@@ -132,6 +135,13 @@ func is_busy() -> bool:
 	)
 
 
+## A talk decided elsewhere (PicoMistyErrands). Ignored outside Misty Swamp and in the boss room.
+func request_talk(room: Node, flag: StringName, lines: PackedStringArray) -> void:
+	var path := room.scene_file_path
+	if path.begins_with(MAP_DIR) and path != BOSS_ROOM:
+		_queue(room, flag, lines)
+
+
 ## The room or Foxy is gone, so the talk is still owed: nothing is recorded.
 func _abandon_talk() -> void:
 	var hold: Variant = _playing.hold
@@ -171,6 +181,8 @@ func _on_arrival() -> void:
 	if room == null or not room.scene_file_path.begins_with(MAP_DIR):
 		return
 	_watch_campfires(room)
+	if room.scene_file_path == LOTUS_ROOM and _session.has_story_flag(CroakOrder.LOTUS_PICKED_FLAG):
+		_queue(room, CroakOrder.LOTUS_SENT_FLAG, croak_lotus)
 	if room.scene_file_path == LAIR_DOOR_ROOM:
 		_arrive_at_lair_door(room)
 	elif not _is_boss_defeated():
@@ -203,6 +215,8 @@ func _on_story_flag_set(flag: StringName) -> void:
 		_queue(room, M02_HEARD, m02_star_chart)
 	elif flag == CroakNpc.MET_FLAG and path == CROAK_ROOM:
 		_queue(room, M03_HEARD, m03_croak_hut)
+	elif flag == CroakOrder.LOTUS_PICKED_FLAG and path == LOTUS_ROOM:
+		_queue(room, CroakOrder.LOTUS_SENT_FLAG, croak_lotus)
 	elif flag == MistyStar.FOUND_FLAGS[MistyStar.Shard.TIDEGRAVE] and path == GRAVEYARD_ROOM:
 		_queue(room, M05_HEARD, m05_graveyard)
 	elif flag == MistyStar.LIT_FLAG and path == STAR_GATE_ROOM:

@@ -68,6 +68,7 @@ func receive_damage(damage: DamageContext) -> float:
 	if not _blow.is_new(damage):
 		return 0.0
 	step = (step + 1) % STEPS
+	_cue.count_use()
 	_show_step()
 	if _visual != null:
 		var nudge := create_tween()

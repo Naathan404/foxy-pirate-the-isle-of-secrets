@@ -375,6 +375,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.2941122, 8)
 
 [node name="Cue" parent="DistrictGimmicks/WestRod" instance=ExtResource("cue")]
 key = 0
+learn_key = &"lightning_rod"
 card_range_meters = 9.0
 card_height_meters = 4.2
 ring = 0
@@ -385,6 +386,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.2941122, 8)
 
 [node name="Cue" parent="DistrictGimmicks/EastRod" instance=ExtResource("cue")]
 key = 0
+learn_key = &"lightning_rod"
 card_range_meters = 9.0
 card_height_meters = 4.2
 ring = 0

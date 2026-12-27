@@ -75,6 +75,7 @@
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_dugout.tscn" id="district_dugout"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_05.tscn" id="tree_05"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_crates.tscn" id="city_crates"]
+[ext_resource type="PackedScene" path="res://world/gimmick/last_boat/lost_sailor_bandana.tscn" id="sailor"]
 
 [node name="room_34" instance=ExtResource("1_base")]
 editor_description = "34 — Bờ Đầm Phía Nam | Trung gian"
@@ -182,6 +183,11 @@ respawn_seconds = 12.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.25, 0.2941122, -3.25)
 speed_boost_duration_seconds = 6.0
 respawn_seconds = 12.0
+
+[node name="LostSailor" parent="." instance=ExtResource("sailor")]
+position = Vector3(-4.5, 0.2941122, 1)
+appear_flag = &"misty_room_34_reward_earned"
+way_home = Vector3(0, 0, 1)
 
 [node name="Announcement" type="Node" parent="."]
 editor_description = "Room title card shown each time Foxy arrives (EN key; VI in gameplay_vi.tres)."

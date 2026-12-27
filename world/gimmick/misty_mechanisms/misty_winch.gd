@@ -53,6 +53,8 @@ func receive_damage(damage: DamageContext) -> float:
 	if not _is_fresh_blow():
 		return 0.0
 	var turned := line.turn(raft_index)
+	if turned:
+		_cue.count_use()
 	if _visual != null:
 		# A full turn flips the art twice; a refused turn only jerks it.
 		var spin := create_tween()

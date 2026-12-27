@@ -41,5 +41,6 @@ collision_layer = 0
 
 [node name="Cue" parent="." instance=ExtResource("cue")]
 prompt = "MISTY_04_BLOOM"
+learn_key = &"shy_bloom"
 card_range_meters = 8.0
 card_height_meters = 2.9

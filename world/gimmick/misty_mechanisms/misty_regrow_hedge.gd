@@ -58,6 +58,7 @@ func receive_damage(damage: DamageContext) -> float:
 		return 0.0
 	_hits = 0
 	_cut = true
+	_cue.count_use()
 	_warned = false
 	_regrow_left = regrow_seconds
 	_body_shape.set_deferred("disabled", true)

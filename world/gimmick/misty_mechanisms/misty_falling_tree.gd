@@ -71,6 +71,7 @@ func receive_damage(damage: DamageContext) -> float:
 func _fall(side: float) -> void:
 	_hurt_box.queue_free()
 	_cue.finish()
+	_cue.count_use()
 	var lane := Sprite3D.new()
 	lane.texture = LANE_TEXTURE
 	lane.axis = Vector3.AXIS_Y

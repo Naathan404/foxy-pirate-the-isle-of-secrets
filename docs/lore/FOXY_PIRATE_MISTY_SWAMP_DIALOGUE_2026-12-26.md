@@ -602,3 +602,71 @@ Pico bắt đầu đếm ở M09.
 Không cần chạy bộ đếm thực tế hoặc phát âm thanh đếm liên tục.
 
 Con số tám trăm trong M10 là lời cằn nhằn mang tính phóng đại của Pico, không phải thời gian chiến đấu thực tế.
+
+---
+
+# ĐÈN ĐỢI KHÁCH (nhiệm vụ phụ của thành phố, duyệt 28/12/2026)
+
+Người khách luôn mang tên "???". Không ai gọi tên, Foxy và Pico không đoán hộ.
+
+## Sau chiếc đèn đầu tiên
+
+| Người nói | VI | EN |
+| --- | --- | --- |
+| Foxy | Ông thấy không? Vừa có người ở đây mà! | Did you see that? There were people here! |
+| Pico | Thấy. Chuyện cũ thôi, đèn tắt là hết. | I saw. Just an old memory. It goes when the light does. |
+| Foxy | Họ treo đèn đợi ai thế nhỉ? | Who were they leaving a light on for? |
+| Pico | Ta chịu. Mà đợi người thì chẳng ai treo mỗi một chiếc đâu. | Beats me. But nobody waits up with just one lantern. |
+
+## Phòng 37: bữa cơm
+
+| Người nói | VI | EN |
+| --- | --- | --- |
+| Người mẹ | Chị ngồi xuống đây. Nhà thêm cái bát chứ mấy. | Come, sit down. It's only one more bowl. |
+| ??? | Tôi không có gì để trả đâu. | I have nothing to pay you with. |
+| Người mẹ | Ai đòi chị trả? | Who asked you to? |
+
+## Phòng 08: kể chuyện
+
+| Người nói | VI | EN |
+| --- | --- | --- |
+| Đứa bé | Rồi sao nữa hả cô? | And then what happened? |
+| ??? | ...Rồi người mẹ về tới nhà. | ...Then the mother came home. |
+| Đứa bé | Cô khóc à? | Are you crying? |
+
+## Phòng 21: chia tay
+
+| Người nói | VI | EN |
+| --- | --- | --- |
+| Người mẹ | Đi cùng nhà tôi đi chị. Ở đây hết yên rồi. | Come with us. It isn't safe here anymore. |
+| ??? | Tôi chưa về được. Tôi hứa với con tôi rồi. | I can't go back yet. I made my child a promise. |
+
+## Phòng 44: chờ thuyền
+
+| Người nói | VI | EN |
+| --- | --- | --- |
+| Người cha | Xuồng sắp đi rồi. Mình không đợi được nữa đâu. | The boat's leaving. We can't wait any longer. |
+| Người mẹ | Một đêm nữa thôi. | Just one more night. |
+
+## Phòng 10: treo đèn (hai câu ??? vọng tới sau khi mẹ con đã tan)
+
+| Người nói | VI | EN |
+| --- | --- | --- |
+| Đứa bé | Treo xa thế này cô ấy có thấy không mẹ? | Will she see it all the way out here? |
+| Người mẹ | Thấy chứ. Nên mình mới treo nhiều. | She will. That's why we hung so many. |
+| ??? | Đèn nhà ai còn sáng thế kia... | Someone's left a light on... |
+| ??? | Không. Chưa về được. | No. I can't go back yet. |
+
+## Phòng 02: chưa đủ năm đèn
+
+| Người nói | VI | EN |
+| --- | --- | --- |
+| Foxy | Hình như trong phố còn đèn chưa thắp. | I think there are still lanterns out there to light. |
+
+## Phòng 02: cảnh kết (câu ??? sau khi cả nhà đã tan)
+
+| Người nói | VI | EN |
+| --- | --- | --- |
+| Đứa bé | Cô ấy về chưa mẹ? | Is she back yet? |
+| Người mẹ | Chưa. Con ngủ đi, đèn vẫn sáng mà. | Not yet. Go to sleep. The light's still on. |
+| ??? | Đợi thêm một chút nữa thôi. | Just a little longer. |

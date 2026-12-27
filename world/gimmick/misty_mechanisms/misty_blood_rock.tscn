@@ -20,5 +20,6 @@ return_home_seconds = 25.0
 
 [node name="Cue" parent="." instance=ExtResource("cue")]
 prompt = "MISTY_CUE_ROCK"
+learn_key = &"blood_rock"
 card_height_meters = 2.0
 aim = 1

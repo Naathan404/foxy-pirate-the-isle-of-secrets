@@ -58,7 +58,8 @@ func begin_charge(seconds: float) -> void:
 	_charging = true
 	_charge_seconds = seconds
 	if _cue != null:
-		_cue.say(LURE_PROMPT)
+		if not _cue.is_learned():
+			_cue.say(LURE_PROMPT)
 		_set_charge_reveal(true)
 		_apply_glow(CHARGED_GLOW * 0.65)
 	_charge_elapsed = 0.0
@@ -68,6 +69,7 @@ func discharge() -> void:
 	_charging = false
 	if _cue != null:
 		_cue.finish()
+		_cue.count_use()
 		_set_charge_reveal(false)
 	_discharge_remaining = DISCHARGE_SECONDS
 

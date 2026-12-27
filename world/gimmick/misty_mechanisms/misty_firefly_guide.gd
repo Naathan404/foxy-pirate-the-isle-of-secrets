@@ -54,6 +54,7 @@ func _fly_on() -> void:
 	_stop += 1
 	_flying = true
 	_cue.finish()
+	_cue.count_use()
 	var up := Vector3.UP * TRAIL_HEIGHT_METERS
 	var seconds := _swarm.position.distance_to(stops[_stop]) / fly_speed
 	GimmickSignal.send(

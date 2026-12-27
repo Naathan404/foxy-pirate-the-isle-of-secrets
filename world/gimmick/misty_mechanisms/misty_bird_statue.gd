@@ -43,6 +43,8 @@ func receive_damage(damage: DamageContext) -> float:
 	if damage == null or damage.source_team != CombatTeams.PLAYER:
 		return 0.0
 	if _blow.is_new(damage):
+		if _cue.ring == GimmickCue.Ring.STRIKE:
+			_cue.count_use()
 		struck.emit()
 	return 0.0
 

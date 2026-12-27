@@ -85,6 +85,7 @@ func receive_damage(damage: DamageContext) -> float:
 
 func _flow(from: MistyFloodPlot, to: MistyFloodPlot) -> void:
 	_flowing = true
+	_cue.count_use()
 	_flow_left = flow_seconds
 	from.water_in_motion = true
 	to.water_in_motion = true

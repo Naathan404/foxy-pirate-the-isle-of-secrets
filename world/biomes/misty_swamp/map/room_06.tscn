@@ -66,9 +66,9 @@ radius = 7.0
 editor_description = "06 — Lều Ếch Phù Thủy | NPC / Shop"
 safe_room = true
 open_exits = 7
-up_destination_scene = "res://world/biomes/misty_swamp/map/room_30.tscn"
+up_destination_scene = "res://world/biomes/misty_swamp/map/room_19.tscn"
 up_destination_trigger_id = &"down"
-right_destination_scene = "res://world/biomes/misty_swamp/map/room_00.tscn"
+right_destination_scene = "res://world/biomes/misty_swamp/map/room_30.tscn"
 down_destination_scene = "res://world/biomes/misty_swamp/map/room_27.tscn"
 
 [node name="SceneChangeTrigger" parent="Exits/DownPath" parent_id_path=PackedInt32Array(872527392) index="2" unique_id=219025603]
@@ -81,12 +81,12 @@ destination_scene = "res://world/biomes/misty_swamp/map/room_27.tscn"
 [node name="CollisionShape3D2" parent="Exits/UpPath/StaticBody3D" parent_id_path=PackedInt32Array(505451922, 2124921856) index="1" unique_id=2046027508]
 
 [node name="SceneChangeTrigger" parent="Exits/UpPath" index="2" unique_id=219025603]
-destination_scene = "res://world/biomes/misty_swamp/map/room_30.tscn"
+destination_scene = "res://world/biomes/misty_swamp/map/room_19.tscn"
 
 [node name="CollisionShape3D" parent="Exits/UpPath/SceneChangeTrigger" index="0" unique_id=482012259]
 
 [node name="SceneChangeTrigger" parent="Exits/RightPath" parent_id_path=PackedInt32Array(1048204863) index="2" unique_id=219025603]
-destination_scene = "res://world/biomes/misty_swamp/map/room_00.tscn"
+destination_scene = "res://world/biomes/misty_swamp/map/room_30.tscn"
 
 [node name="LeftPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="3" unique_id=192273160]
 visible = false
@@ -148,6 +148,7 @@ transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -1.6453686, 0.05787158,
 
 [node name="Cue" parent="TrainingDummy" instance=ExtResource("cue")]
 prompt = "MISTY_CUE_DUMMY"
+learn_key = &"training_dummy"
 card_height_meters = 2.8
 ring_diameter_meters = 2.4
 
@@ -637,6 +638,8 @@ transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.0, 0.107634, -4.91713
 
 [node name="Boardwalk" parent="Exits/RightPath" index="3"]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -5.16972, 0.119443, 0.141101)
+
+[connection signal="damage_received" from="TrainingDummy" to="TrainingDummy/Cue" method="count_use" unbinds=1]
 
 [editable path="Exits/DownPath"]
 

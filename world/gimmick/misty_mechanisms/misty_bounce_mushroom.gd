@@ -27,6 +27,8 @@ var _visual: Node3D
 var _cap_texture: Texture2D
 var _landing_ring: Sprite3D
 
+@onready var _cue := $Cue as GimmickCue
+
 
 func _ready() -> void:
 	_visual = get_node_or_null("Visual") as Node3D
@@ -68,6 +70,7 @@ func _build_landing_ring() -> void:
 
 func _fling(player: Player) -> void:
 	_flying = true
+	_cue.count_use()
 	_armed = false
 	if _visual is Sprite3D and pressed_texture != null:
 		(_visual as Sprite3D).texture = pressed_texture

@@ -284,7 +284,7 @@ respawn_seconds = 12.0
 editor_description = "Room title card shown each time Foxy arrives (EN key; VI in gameplay_vi.tres)."
 script = ExtResource("announcement")
 title = "STRANGLEROOT GARDEN"
-subtitle = "Way blocked · Strike the pillar and beat five waves"
+subtitle = "MISTY_26_GOAL"
 accent = Color(1, 0.42, 0.3, 1)
 quiet_after = NodePath("../Raid/Reward")
 

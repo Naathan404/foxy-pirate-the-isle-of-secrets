@@ -57,6 +57,7 @@ func _physics_process(delta: float) -> void:
 
 func _hide(player: Node3D) -> void:
 	_hidden = true
+	_cue.count_use()
 	player.set_meta(EnemyBase.HIDDEN_META, true)
 	for enemy: EnemyBase in _enemies():
 		if enemy.target == player:

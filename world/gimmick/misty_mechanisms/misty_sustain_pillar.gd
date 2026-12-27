@@ -30,6 +30,8 @@ var _hold_remaining: float = 0.0
 func _ready() -> void:
 	super()
 	if required_weapon != null:
+		# Which weapon it takes is not something other pillars teach.
+		_cue.learn_key = &""
 		_cue.set_idle_prompt(SHOOT_PROMPT, [tr(required_weapon.display_name)])
 	elif keep_lit_after_hit:
 		_cue.set_idle_prompt(STAYS_LIT_PROMPT)
@@ -104,6 +106,8 @@ func receive_damage(damage: DamageContext) -> float:
 	if _doused:
 		return 0.0
 	var was_lit := is_lit()
+	if not was_lit and damage.source_team == CombatTeams.PLAYER:
+		_cue.count_use()
 	if keep_lit_after_hit and damage.source_team == CombatTeams.PLAYER:
 		confirm_activation()
 		lit_changed.emit(true)

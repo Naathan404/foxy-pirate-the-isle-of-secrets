@@ -58,7 +58,13 @@ const MATERIAL_KEYS := {
 const FOXY_PREFIX := "FOXY_"
 const FOXY_NAME := "DIALOGUE_NAME_FOXY"
 const PICO_NAME := "DIALOGUE_NAME_PICO"
-const GUEST_NAMES := {"CROAK_": "DIALOGUE_NAME_CROAK"}
+const GUEST_NAMES := {
+	"CROAK_": "DIALOGUE_NAME_CROAK",
+	"MOTHER_": "DIALOGUE_NAME_MISTY_MOTHER",
+	"FATHER_": "DIALOGUE_NAME_MISTY_FATHER",
+	"CHILD_": "DIALOGUE_NAME_MISTY_CHILD",
+	"HIDDEN_": "DIALOGUE_NAME_HIDDEN",
+}
 
 ## Set before adding the UI. Only the New Game wake-up starts behind closed eyelids, which
 ## stay black until `open_eyes()`; later lessons start with the screen visible.

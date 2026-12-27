@@ -26,5 +26,6 @@ texture = ExtResource("s0")
 
 [node name="Cue" parent="." instance=ExtResource("cue")]
 prompt = "MISTY_CUE_MIRROR"
+learn_key = &"mirror"
 card_height_meters = 3.0
 ring_diameter_meters = 2.4

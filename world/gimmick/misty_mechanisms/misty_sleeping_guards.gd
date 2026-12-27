@@ -22,6 +22,7 @@ const SNAP_SOUND := preload("res://assets/audio/world/wood_break.wav")
 const SNAP_PITCH := 1.5
 const PLAYER_GROUP := &"player"
 const AMBUSH_PROMPT := "MISTY_08_AMBUSH"
+const LEARN_KEY := &"sleeping_guard"
 const SNAP_TEXT := "MISTY_08_SNAP"
 const DANGER_COLOR := Color(1.0, 0.42, 0.32)
 const TWIGS_WIDTH_METERS := 2.1
@@ -95,6 +96,7 @@ func _put_to_sleep() -> void:
 		sleeper.bubble.global_position = guard.global_position + BUBBLE_OFFSET
 		sleeper.cue = CUE_SCENE.instantiate() as GimmickCue
 		sleeper.cue.prompt = AMBUSH_PROMPT
+		sleeper.cue.learn_key = LEARN_KEY
 		sleeper.cue.ring_diameter_meters = GUARD_RING_METERS
 		sleeper.cue.card_height_meters = CARD_HEIGHT_METERS
 		add_child(sleeper.cue)
@@ -126,7 +128,9 @@ func _on_guard_hit(applied_hp: float, guard: EnemyBase) -> void:
 func _wake(guard: EnemyBase, ambushed: bool) -> void:
 	var sleeper := _asleep[guard]
 	_forget(guard)
-	if not ambushed:
+	if ambushed:
+		sleeper.cue.count_use()
+	else:
 		sleeper.cue.announce(SNAP_TEXT)
 	guard_woke.emit(guard, ambushed)
 

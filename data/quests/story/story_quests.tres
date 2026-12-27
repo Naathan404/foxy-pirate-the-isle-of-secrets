@@ -1007,6 +1007,172 @@ appears = SubResource("CroakOrderGiven")
 completes = SubResource("CroakOrderDone")
 steps = Array[ExtResource("step")]([SubResource("CroakStepMushrooms"), SubResource("CroakStepFireflies"), SubResource("CroakStepWeed"), SubResource("CroakStepGive")])
 
+[sub_resource type="Resource" id="LotusAsked"]
+script = ExtResource("cond")
+ids = Array[String](["croak_lotus_asked"])
+
+[sub_resource type="Resource" id="LotusBloomed"]
+script = ExtResource("cond")
+ids = Array[String](["misty_room_16_reward_earned"])
+
+[sub_resource type="Resource" id="LotusPicked"]
+script = ExtResource("cond")
+ids = Array[String](["croak_lotus_picked"])
+
+[sub_resource type="Resource" id="LotusSent"]
+script = ExtResource("cond")
+ids = Array[String](["croak_lotus_sent"])
+
+[sub_resource type="Resource" id="LotusStepBloom"]
+script = ExtResource("step")
+text = "CROAK_LOTUS_STEP_BLOOM"
+done = SubResource("LotusBloomed")
+
+[sub_resource type="Resource" id="LotusStepPick"]
+script = ExtResource("step")
+text = "CROAK_LOTUS_STEP_PICK"
+done = SubResource("LotusPicked")
+
+[sub_resource type="Resource" id="CroakLotusQuest"]
+script = ExtResource("quest")
+id = &"croak_lotus"
+category = 1
+title = "CROAK_LOTUS_TITLE"
+description = "CROAK_LOTUS_DESC"
+reward = "CROAK_LOTUS_REWARD"
+map_room = "res://world/biomes/misty_swamp/map/room_16.tscn"
+appears = SubResource("LotusAsked")
+completes = SubResource("LotusSent")
+steps = Array[ExtResource("step")]([SubResource("LotusStepBloom"), SubResource("LotusStepPick")])
+
+[sub_resource type="Resource" id="CrewHeard"]
+script = ExtResource("cond")
+ids = Array[String](["misty_crew_pico_heard"])
+
+[sub_resource type="Resource" id="CrewPlaceSeen"]
+script = ExtResource("cond")
+ids = Array[String](["misty_crew_boat_seen"])
+
+[sub_resource type="Resource" id="CrewLaunched"]
+script = ExtResource("cond")
+ids = Array[String](["misty_crew_launched"])
+
+[sub_resource type="Resource" id="CrewOpens"]
+script = ExtResource("cond")
+kind = 8
+children = Array[Resource]([SubResource("CrewHeard"), SubResource("CrewLaunched")])
+
+[sub_resource type="Resource" id="CrewHat"]
+script = ExtResource("cond")
+ids = Array[String](["misty_crew_found_hat"])
+
+[sub_resource type="Resource" id="CrewStepHat"]
+script = ExtResource("step")
+text = "MISTY_CREW_STEP_HAT"
+done = SubResource("CrewHat")
+clue_room = "res://world/biomes/misty_swamp/map/room_42.tscn"
+known = SubResource("CrewPlaceSeen")
+
+[sub_resource type="Resource" id="CrewBandana"]
+script = ExtResource("cond")
+ids = Array[String](["misty_crew_found_bandana"])
+
+[sub_resource type="Resource" id="CrewStepBandana"]
+script = ExtResource("step")
+text = "MISTY_CREW_STEP_BANDANA"
+done = SubResource("CrewBandana")
+clue_room = "res://world/biomes/misty_swamp/map/room_34.tscn"
+known = SubResource("CrewPlaceSeen")
+
+[sub_resource type="Resource" id="CrewTricorne"]
+script = ExtResource("cond")
+ids = Array[String](["misty_crew_found_tricorne"])
+
+[sub_resource type="Resource" id="CrewStepTricorne"]
+script = ExtResource("step")
+text = "MISTY_CREW_STEP_TRICORNE"
+done = SubResource("CrewTricorne")
+clue_room = "res://world/biomes/misty_swamp/map/room_41.tscn"
+known = SubResource("CrewPlaceSeen")
+
+[sub_resource type="Resource" id="CrewStepReturn"]
+script = ExtResource("step")
+text = "MISTY_CREW_STEP_RETURN"
+done = SubResource("CrewLaunched")
+clue_room = "res://world/biomes/misty_swamp/map/room_11.tscn"
+
+[sub_resource type="Resource" id="LostCrewQuest"]
+script = ExtResource("quest")
+id = &"misty_crew"
+category = 1
+title = "MISTY_CREW_TITLE"
+description = "MISTY_CREW_DESC"
+reward = "MISTY_CREW_REWARD"
+appears = SubResource("CrewOpens")
+completes = SubResource("CrewLaunched")
+steps = Array[ExtResource("step")]([SubResource("CrewStepHat"), SubResource("CrewStepBandana"), SubResource("CrewStepTricorne"), SubResource("CrewStepReturn")])
+counter = Array[ExtResource("cond")]([SubResource("CrewHat"), SubResource("CrewBandana"), SubResource("CrewTricorne")])
+
+[sub_resource type="Resource" id="LanternHeard"]
+script = ExtResource("cond")
+ids = Array[String](["misty_guest_lantern_pico_heard"])
+
+[sub_resource type="Resource" id="LanternHome"]
+script = ExtResource("cond")
+ids = Array[String](["misty_guest_lantern_home"])
+
+[sub_resource type="Resource" id="LanternOpens"]
+script = ExtResource("cond")
+kind = 8
+children = Array[Resource]([SubResource("LanternHeard"), SubResource("LanternHome")])
+
+[sub_resource type="Resource" id="LanternMeal"]
+script = ExtResource("cond")
+ids = Array[String](["misty_guest_lantern_meal"])
+
+[sub_resource type="Resource" id="LanternStory"]
+script = ExtResource("cond")
+ids = Array[String](["misty_guest_lantern_story"])
+
+[sub_resource type="Resource" id="LanternFarewell"]
+script = ExtResource("cond")
+ids = Array[String](["misty_guest_lantern_farewell"])
+
+[sub_resource type="Resource" id="LanternBoat"]
+script = ExtResource("cond")
+ids = Array[String](["misty_guest_lantern_boat"])
+
+[sub_resource type="Resource" id="LanternHanging"]
+script = ExtResource("cond")
+ids = Array[String](["misty_guest_lantern_hanging"])
+
+[sub_resource type="Resource" id="LanternAll"]
+script = ExtResource("cond")
+ids = Array[String](["misty_guest_lantern_meal", "misty_guest_lantern_story", "misty_guest_lantern_farewell", "misty_guest_lantern_boat", "misty_guest_lantern_hanging"])
+
+[sub_resource type="Resource" id="LanternStepTown"]
+script = ExtResource("step")
+text = "MISTY_GUEST_LIGHT_STEP_TOWN"
+done = SubResource("LanternAll")
+
+[sub_resource type="Resource" id="LanternStepHome"]
+script = ExtResource("step")
+text = "MISTY_GUEST_LIGHT_STEP_HOME"
+done = SubResource("LanternHome")
+known = SubResource("LanternAll")
+
+[sub_resource type="Resource" id="GuestLanternQuest"]
+script = ExtResource("quest")
+id = &"misty_guest_lantern"
+category = 1
+title = "MISTY_GUEST_LIGHT_TITLE"
+description = "MISTY_GUEST_LIGHT_DESC"
+reward = "MISTY_GUEST_LIGHT_REWARD"
+appears = SubResource("LanternOpens")
+completes = SubResource("LanternHome")
+steps = Array[ExtResource("step")]([SubResource("LanternStepTown"), SubResource("LanternStepHome")])
+counter = Array[ExtResource("cond")]([SubResource("LanternMeal"), SubResource("LanternStory"), SubResource("LanternFarewell"), SubResource("LanternBoat"), SubResource("LanternHanging")])
+
 [sub_resource type="Resource" id="BowPearls"]
 script = ExtResource("cond")
 kind = 10
@@ -1220,4 +1386,4 @@ shown_on_hud = SubResource("MistyHeard_mushroom")
 
 [resource]
 script = ExtResource("catalog")
-quests = Array[ExtResource("quest")]([SubResource("R2"), SubResource("AskSilasQuest"), SubResource("R12"), SubResource("R15"), SubResource("R20"), SubResource("R25"), SubResource("HomeQuest"), SubResource("MistyStarQuest"), SubResource("MistyLightQuest"), SubResource("MistyHeartQuest"), SubResource("KeysQuest"), SubResource("R32"), SubResource("R39"), SubResource("R46"), SubResource("R53"), SubResource("R60"), SubResource("R71"), SubResource("R82"), SubResource("R92"), SubResource("R103"), SubResource("R108"), SubResource("R113"), SubResource("R125"), SubResource("R130"), SubResource("CroakOrderQuest"), SubResource("BowQuest"), SubResource("ShotgunQuest"), SubResource("MistyRumor_tidegrave"), SubResource("MistyRumor_stilts"), SubResource("MistyRumor_fields"), SubResource("MistyRumor_mushroom")])
+quests = Array[ExtResource("quest")]([SubResource("R2"), SubResource("AskSilasQuest"), SubResource("R12"), SubResource("R15"), SubResource("R20"), SubResource("R25"), SubResource("HomeQuest"), SubResource("MistyStarQuest"), SubResource("MistyLightQuest"), SubResource("MistyHeartQuest"), SubResource("KeysQuest"), SubResource("R32"), SubResource("R39"), SubResource("R46"), SubResource("R53"), SubResource("R60"), SubResource("R71"), SubResource("R82"), SubResource("R92"), SubResource("R103"), SubResource("R108"), SubResource("R113"), SubResource("R125"), SubResource("R130"), SubResource("CroakOrderQuest"), SubResource("CroakLotusQuest"), SubResource("LostCrewQuest"), SubResource("GuestLanternQuest"), SubResource("BowQuest"), SubResource("ShotgunQuest"), SubResource("MistyRumor_tidegrave"), SubResource("MistyRumor_stilts"), SubResource("MistyRumor_fields"), SubResource("MistyRumor_mushroom")])

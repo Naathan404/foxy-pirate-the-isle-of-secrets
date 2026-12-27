@@ -19,6 +19,14 @@
             "stun_seconds": 1.5,
             "needs_flag": "&\"misty_41_bell_rung\""
           }
+        },
+        {
+          "name": "Sunbeam",
+          "kind": "sunbeam",
+          "at": [
+            -5,
+            4.5
+          ]
         }
       ]
     },
@@ -885,6 +893,14 @@
             2.5
           ],
           "yaw": 90
+        },
+        {
+          "name": "Sunbeam",
+          "kind": "sunbeam",
+          "at": [
+            14,
+            -2.5
+          ]
         }
       ]
     },
@@ -1105,6 +1121,14 @@
             0,
             5
           ]
+        },
+        {
+          "name": "Sunbeam",
+          "kind": "sunbeam",
+          "at": [
+            -9,
+            -0.5
+          ]
         }
       ]
     },
@@ -1282,37 +1306,15 @@
       ]
     },
     "02": {
-      "note": "Sunbeams (misty_new_gimmicks.md): three shafts of sun drift slowly round the camp; standing in one heals 1 HP every 5 s",
+      "note": "Sunbeam (misty_new_gimmicks.md): one broad ray of sun from beyond the top of the screen drifts slowly by the camp; standing where it lands heals 1 HP every 2 s, 2 HP per rest",
       "pieces": [
         {
-          "name": "SunbeamCamp",
+          "name": "Sunbeam",
           "kind": "sunbeam",
           "at": [
-            1.5,
-            -2
+            -7,
+            -3
           ]
-        },
-        {
-          "name": "SunbeamWest",
-          "kind": "sunbeam",
-          "at": [
-            -6,
-            -4
-          ],
-          "set": {
-            "drift_seconds": 55
-          }
-        },
-        {
-          "name": "SunbeamEast",
-          "kind": "sunbeam",
-          "at": [
-            10,
-            -1.5
-          ],
-          "set": {
-            "drift_seconds": 47
-          }
         }
       ]
     },

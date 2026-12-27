@@ -22,5 +22,6 @@ texture = ExtResource("2_art")
 
 [node name="Cue" parent="." instance=ExtResource("cue")]
 prompt = "MISTY_CUE_HEDGE"
+learn_key = &"regrow_hedge"
 card_height_meters = 3.0
 ring_diameter_meters = 3.4

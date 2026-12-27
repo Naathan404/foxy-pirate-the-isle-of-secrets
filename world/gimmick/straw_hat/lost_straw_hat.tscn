@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/straw_hat/lost_straw_hat.gd" id="script"]
+[ext_resource type="PackedScene" path="res://world/gimmick/straw_hat/hat_scarecrow.tscn" id="scarecrow"]
+[ext_resource type="Script" path="res://world/gimmick/straw_hat/worn_straw_hat.gd" id="worn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_straw_hat.png" id="hat"]
+[ext_resource type="Script" path="res://gameplay/npcs/base/npc_interaction_area.gd" id="interaction"]
+[ext_resource type="PackedScene" path="res://world/gimmick/cue/gimmick_cue.tscn" id="cue"]
+
+[sub_resource type="CylinderShape3D" id="Reach"]
+radius = 2.0
+
+[node name="LostStrawHat" type="Node3D"]
+editor_description = "Optional errand, room 15: pick the straw hat up and the scarecrow hunts Foxy for it. Hang it on the post in room 31."
+script = ExtResource("script")
+
+[node name="Scarecrow" parent="." instance=ExtResource("scarecrow")]
+
+[node name="Hat" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 0.9)
+
+[node name="Art" type="Sprite3D" parent="Hat"]
+offset = Vector2(0, 34)
+pixel_size = 0.0105
+modulate = Color(1.22, 1.13, 0.95, 1)
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture = ExtResource("hat")
+
+[node name="InteractionArea" type="Area3D" parent="Hat"]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("interaction")
+prompt_height = 1.5
+prompt_text = "MISTY_HAT_PICK_UP"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hat/InteractionArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("Reach")
+
+[node name="Cue" parent="Hat" instance=ExtResource("cue")]
+key = 0
+ring = 2
+ring_diameter_meters = 2.0
+
+[node name="WornHat" type="Sprite3D" parent="."]
+pixel_size = 0.0085
+modulate = Color(1.22, 1.13, 0.95, 1)
+billboard = 2
+shaded = true
+alpha_cut = 1
+render_priority = 1
+texture = ExtResource("hat")
+script = ExtResource("worn")
