@@ -29,14 +29,14 @@ Script và scene ở `world/gimmick/misty_mechanisms/` trừ khi ghi khác.
 | Gương `misty_mirror_beam`, `misty_mirror` | 15, 40 | Mỗi đòn xoay gương 45°; dẫn ánh sáng tới tượng trùm áo |
 | Khe máu và đá lăn `misty_blood_vent`, `misty_shove_object` | 18, 44 | Lăn đá bịt khe thì suối máu cạn, trụ mới thắp được. Đá cán quái |
 | Trụ Duy Trì, Trụ Đồng Bộ | 16, 18, 21, 24–27, 30, 41, 44 | Đánh để thắp; các trụ phải cùng sáng |
-| Chuông `misty_anchor_bell` | 10, 25, 27, 41 | 25, 27: làm choáng quái. 41: giữ trụ không tắt. 10: gọi bậc đá nổi lên |
+| Chuông `misty_anchor_bell` | 10, 25, 27, 41 | 10, 25, 27: làm choáng quái. 41: giữ trụ không tắt |
 | Quan tài `misty_coffin` | 24, 41 | Trồi lên và thả quái tới khi bị đập vỡ |
 | Bầu Nổ (`swamp_flora/blast_gourd`) | 19, 20, 21, 22 và vài phòng khác | Đánh để hất quả bầu vào quái |
 | Bướu rễ `misty_root_knot` | 19, 26 | Kéo quái quanh đó vào một chỗ |
 | Tay bùn `misty_mud_hand` | 11, 28 | Nắm chân ai đứng trên ổ bùn sủi |
 | Vạch giáo `misty_spear_lane` | 14, 17 | Giáo lao dọc theo vạch, trúng cả Foxy lẫn quái |
 | Đèn Soi Sương `misty_fog_lantern` | 13, 25, 27, 36 | Đánh để thắp, đòn của quái dập đèn |
-| Hố chui, cầu nâng | 16, 23, 28 | Đường qua nước sâu |
+| Hố chui, cầu nâng | 16, 28 | Đường qua nước sâu |
 | Nấm bật `misty_bounce_mushroom` | 34, 42 | Bước lên thì bị hất sang bờ bên kia |
 | Bông Bật Gió, Hạt Soi Sáng (`swamp_flora/`) | Phòng có bùn, phòng sương dày | Chạy nhanh qua bùn; tan sương |
 | Đom đóm dẫn đường `misty_firefly_guide` | 32, 39 | Đi theo đàn đom đóm tới rương |

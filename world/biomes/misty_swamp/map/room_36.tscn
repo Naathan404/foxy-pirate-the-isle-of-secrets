@@ -331,7 +331,7 @@ room = NodePath("../..")
 stages = [NodePath("../Stage")]
 gates = [NodePath("../../RaidGateNorth"), NodePath("../../RaidGateEast"), NodePath("../../RaidGateSouth")]
 reward_chest_scene = ExtResource("raid_chest")
-reward_position = Vector3(3, 0.3, 11)
+reward_position = Vector3(1, 0.3, 11)
 open_after_chest = true
 
 [node name="Announcement" type="Node" parent="." node_paths=PackedStringArray("quiet_after")]
