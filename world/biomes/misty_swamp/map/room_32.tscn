@@ -152,6 +152,24 @@ position = Vector3(8.5, 0.2941, -8)
 [node name="Mushroom1" parent="RoomEnemies" instance=ExtResource("room_enemy_mushroom")]
 position = Vector3(6, 0.2941, -6)
 
+[node name="Mushroom2" parent="RoomEnemies" instance=ExtResource("room_enemy_mushroom")]
+position = Vector3(-10, 0.2941, 0)
+
+[node name="Mushroom3" parent="RoomEnemies" instance=ExtResource("room_enemy_mushroom")]
+position = Vector3(-9.5, 0.2941, 7)
+
+[node name="Mushroom4" parent="RoomEnemies" instance=ExtResource("room_enemy_mushroom")]
+position = Vector3(-2, 0.2941, 12)
+
+[node name="VenomVine2" parent="RoomEnemies" instance=ExtResource("room_enemy_venom_vine")]
+position = Vector3(0, 0.2941, 6)
+
+[node name="Mushroom5" parent="RoomEnemies" instance=ExtResource("room_enemy_mushroom")]
+position = Vector3(3, 0.2941, 14)
+
+[node name="VenomVine3" parent="RoomEnemies" instance=ExtResource("room_enemy_venom_vine")]
+position = Vector3(5, 0.2941, 10)
+
 [node name="FireflyGuide" parent="." instance=ExtResource("firefly_guide")]
 position = Vector3(-4.5, 0.2941122, -2.5)
 stops = PackedVector3Array(-8, 0, -4, -10, 0, 6.5, -1.5, 0, 7, 1, 0, 18.5, 13, 0, 17)

@@ -1,0 +1,115 @@
+class_name MistyCoffin
+extends MistyGimmickProp
+## A sailor's coffin of the Misty graveyard raid (room 24). It rises from the ground with wave
+## `appear_wave` and lets one monster out beside it every `spawn_seconds` until Foxy breaks it.
+## The raid counts it among its enemies, so no wave ends while one of its coffins stands.
+
+const RISE_DEPTH_METERS := 2.6
+const RISE_SECONDS := 0.6
+const SPAWN_COLOR := Color(1.0, 0.45, 0.32)
+const PLAYER_GROUP := &"player"
+const ENEMY_GROUP := &"enemy"
+## A rising coffin turns solid only once nobody stands inside it.
+const CLEAR_METERS := 1.9
+
+@export var stage: RaidStage
+@export_range(1, 16) var appear_wave: int = 1
+@export_range(1.0, 30.0, 0.5, "suffix:s") var spawn_seconds: float = 5.0
+## Let out in turn, starting over at the end.
+@export var monsters: Array[PackedScene] = []
+@export_range(0.5, 5.0, 0.1, "suffix:m") var spawn_distance_meters: float = 2.6
+## It waits while this many of its own monsters are alive, so a coffin left alone cannot flood
+## the room.
+@export_range(1, 10) var max_alive: int = 3
+## Shown once half of its health is gone. Same frame as the whole one.
+@export var cracked_texture: Texture2D
+
+var _until_spawn := 0.0
+var _released := 0
+var _own: Array[EnemyBase] = []
+
+
+func _ready() -> void:
+	super()
+	set_physics_process(false)
+	_bury()
+	stage.wave_started.connect(_on_wave_started)
+
+
+func is_risen() -> bool:
+	return is_physics_processing()
+
+
+func _physics_process(delta: float) -> void:
+	_own = _own.filter(
+		func(enemy: Variant) -> bool: return is_instance_valid(enemy) and not enemy.dead
+	)
+	if _own.size() >= max_alive:
+		return
+	_until_spawn -= delta
+	_cue.dial(1.0 - _until_spawn / spawn_seconds, SPAWN_COLOR)
+	if _until_spawn <= 0.0:
+		_until_spawn = spawn_seconds
+		_let_one_out()
+
+
+func _apply_damage(amount_hp: float, damage: DamageContext = null) -> float:
+	var applied := super(amount_hp, damage)
+	if applied > 0.0 and _health.get_current_hp() <= max_hp * 0.5:
+		_sprite.texture = cracked_texture
+	return applied
+
+
+func _let_one_out() -> void:
+	var spec := RaidSpawnSpec.new()
+	spec.scene = monsters[_released % monsters.size()]
+	spec.anchor = RaidSpawnSpec.Anchor.ISLAND_CENTER
+	# Left, right, then in front of the lid.
+	var side := Vector3.FORWARD.rotated(Vector3.UP, TAU * (_released % 3 + 1) / 4.0)
+	var at := global_position + side * spawn_distance_meters - stage.spawner.global_position
+	spec.offset_meters = Vector2(at.x, at.z)
+	_released += 1
+	var enemy: EnemyBase = await stage.spawner.spawn_extra(spec)
+	if enemy != null:
+		_own.append(enemy)
+
+
+func _on_wave_started(number: int) -> void:
+	if number == appear_wave:
+		stage.hold_for(self)
+		_rise()
+
+
+func _bury() -> void:
+	visual_root.hide()
+	_hurtbox.enabled = false
+	_set_movement_collision_disabled(true)
+	_cue.finish()
+
+
+func _rise() -> void:
+	var rest := visual_root.position
+	visual_root.position = rest + Vector3.DOWN * RISE_DEPTH_METERS
+	visual_root.show()
+	var tween := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(visual_root, "position", rest, RISE_SECONDS)
+	await tween.finished
+	_hurtbox.enabled = true
+	_until_spawn = spawn_seconds
+	_cue.reset()
+	set_physics_process(true)
+	while _is_someone_inside():
+		await get_tree().physics_frame
+		if not is_inside_tree():
+			return
+	_set_movement_collision_disabled(false)
+
+
+func _is_someone_inside() -> bool:
+	var tree := get_tree()
+	var bodies := tree.get_nodes_in_group(PLAYER_GROUP) + tree.get_nodes_in_group(ENEMY_GROUP)
+	return bodies.any(
+		func(body: Node3D) -> bool:
+			var offset := body.global_position - global_position
+			return Vector2(offset.x, offset.z).length() < CLEAR_METERS
+	)

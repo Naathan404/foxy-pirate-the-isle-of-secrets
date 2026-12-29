@@ -10,8 +10,6 @@
 
 [ext_resource type="PackedScene" path="res://world/gimmick/mud/mud_zone.tscn" id="transition_mud"]
 
-[ext_resource type="PackedScene" path="res://gameplay/enemies/firefly/firefly.tscn" id="transition_firefly"]
-
 [ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/venom_vine.tscn" id="transition_venom_vine"]
 
 [ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_room_reward.gd" id="room_reward"]
@@ -128,7 +126,7 @@ player = NodePath("../../Foxy")
 
 [node name="RoomEnemies" type="Node3D" parent="."]
 
-[node name="Firefly2" parent="RoomEnemies" instance=ExtResource("transition_firefly")]
+[node name="Mushroom2" parent="RoomEnemies" instance=ExtResource("dock_mushroom")]
 position = Vector3(5, 0.2941122, -9.5)
 
 [node name="Vine4" parent="RoomEnemies" instance=ExtResource("transition_venom_vine")]
@@ -137,10 +135,22 @@ position = Vector3(4, 0.2941122, -2.5)
 [node name="DockMushroom" parent="RoomEnemies" instance=ExtResource("dock_mushroom")]
 position = Vector3(2, 0.2941122, -6)
 
+[node name="Mushroom3" parent="RoomEnemies" instance=ExtResource("dock_mushroom")]
+position = Vector3(9, 0.2941, 1)
+
+[node name="Mushroom4" parent="RoomEnemies" instance=ExtResource("dock_mushroom")]
+position = Vector3(-9, 0.2941, 8)
+
+[node name="Vine5" parent="RoomEnemies" instance=ExtResource("transition_venom_vine")]
+position = Vector3(9.5, 0.2941, 5)
+
+[node name="Vine6" parent="RoomEnemies" instance=ExtResource("transition_venom_vine")]
+position = Vector3(-4, 0.2941, -9)
+
 [node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("enemies")]
 position = Vector3(-4, 0.2941122, -8.75)
 script = ExtResource("room_reward")
-enemies = [NodePath("../RoomEnemies/Firefly2"), NodePath("../RoomEnemies/Vine4"), NodePath("../RoomEnemies/DockMushroom")]
+enemies = [NodePath("../RoomEnemies/Mushroom2"), NodePath("../RoomEnemies/Vine4"), NodePath("../RoomEnemies/DockMushroom"), NodePath("../RoomEnemies/Mushroom3"), NodePath("../RoomEnemies/Mushroom4"), NodePath("../RoomEnemies/Vine5"), NodePath("../RoomEnemies/Vine6")]
 completion_flag = &"misty_room_34_reward_earned"
 
 [node name="Harvestables" type="Node3D" parent="."]
@@ -186,7 +196,6 @@ respawn_seconds = 12.0
 
 [node name="LostSailor" parent="." instance=ExtResource("sailor")]
 position = Vector3(-4.5, 0.2941122, 1)
-appear_flag = &"misty_room_34_reward_earned"
 way_home = Vector3(0, 0, 1)
 
 [node name="Announcement" type="Node" parent="."]

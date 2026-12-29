@@ -20,6 +20,16 @@ const ECHO_HEIGHT_METERS := 0.1
 const ECHO_START_SCALE := 0.05
 const ECHO_SPREAD_SECONDS := 0.9
 const STUN_PROMPT := "MISTY_CUE_BELL_STUN"
+## A soft halo around the bell while it can be rung: warm, against the blue-grey fog, and drawn
+## over it, or thick fog hides it.
+const GLOW_TEXTURE := preload("res://world/gimmick/misty_mechanisms/misty_bell_glow.tres")
+const GLOW_DIAMETER_METERS := 4.2
+const GLOW_HEIGHT_METERS := 1.9
+const GLOW_BRIGHT_ALPHA := 0.9
+const GLOW_DIM_ALPHA := 0.55
+const GLOW_BREATH_SECONDS := 1.4
+const GLOW_FADE_SECONDS := 0.4
+const GLOW_RENDER_PRIORITY := 40
 const ECHO_COLOR := Color(0.75, 0.88, 1.0)
 
 @export_range(1.0, 40.0, 0.5, "suffix:m") var echo_meters: float = 18.0
@@ -34,6 +44,8 @@ const ECHO_COLOR := Color(0.75, 0.88, 1.0)
 
 var _rest_left := 0.0
 var _visual: Sprite3D
+var _glow: Sprite3D
+var _glow_breath: Tween
 var _rung := false
 var _fades := 0
 var _pillars: Array[MistySustainPillar] = []
@@ -44,6 +56,9 @@ var _pillars: Array[MistySustainPillar] = []
 func _ready() -> void:
 	_visual = get_node_or_null("Visual") as Sprite3D
 	_build()
+	_glow = _make_glow()
+	add_child(_glow)
+	_set_glowing(true)
 	if not holds_pillars:
 		_cue.set_idle_prompt(STUN_PROMPT)
 	if holds_pillars:
@@ -83,10 +98,13 @@ func ring() -> void:
 				enemy.apply_charm_stun(stun_seconds)
 	_swing()
 	_pulse()
+	_set_glowing(false)
 
 
 func _watch_pillars() -> void:
-	for node: Node in get_tree().current_scene.find_children("*", "MistySustainPillar", true, false):
+	for node: Node in get_tree().current_scene.find_children(
+		"*", "MistySustainPillar", true, false
+	):
 		var pillar := node as MistySustainPillar
 		if pillar != null and _in_range(pillar):
 			_pillars.append(pillar)
@@ -100,13 +118,15 @@ func _watch_pillars() -> void:
 func _invite() -> void:
 	if is_resting():
 		return
-	var is_needed := not holds_pillars or _pillars.any(
-		func(pillar: MistySustainPillar) -> bool: return not pillar.is_settled()
+	var is_needed := (
+		not holds_pillars
+		or _pillars.any(func(pillar: MistySustainPillar) -> bool: return not pillar.is_settled())
 	)
 	if is_needed:
 		_cue.reset()
 	else:
 		_cue.finish()
+	_set_glowing(is_needed)
 
 
 func _on_pillar_lit_changed(lit: bool) -> void:
@@ -135,6 +155,31 @@ func _show_echo() -> void:
 		_invite()
 
 
+func _make_glow() -> Sprite3D:
+	var glow := Sprite3D.new()
+	glow.texture = GLOW_TEXTURE
+	glow.pixel_size = GLOW_DIAMETER_METERS / GLOW_TEXTURE.get_width()
+	glow.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	glow.shaded = false
+	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	glow.modulate.a = 0.0
+	glow.render_priority = GLOW_RENDER_PRIORITY
+	glow.position.y = GLOW_HEIGHT_METERS
+	return glow
+
+
+func _set_glowing(glowing: bool) -> void:
+	if _glow_breath != null:
+		_glow_breath.kill()
+	_glow_breath = create_tween().set_trans(Tween.TRANS_SINE)
+	if not glowing:
+		_glow_breath.tween_property(_glow, "modulate:a", 0.0, GLOW_FADE_SECONDS)
+		return
+	_glow_breath.set_loops()
+	_glow_breath.tween_property(_glow, "modulate:a", GLOW_BRIGHT_ALPHA, GLOW_BREATH_SECONDS)
+	_glow_breath.tween_property(_glow, "modulate:a", GLOW_DIM_ALPHA, GLOW_BREATH_SECONDS)
+
+
 func _in_range(node: Node3D) -> bool:
 	var offset := node.global_position - global_position
 	return Vector2(offset.x, offset.z).length() <= echo_meters
@@ -155,7 +200,10 @@ func _swing(strength: float = 1.0) -> void:
 	var tween := create_tween()
 	for side: float in [1.0, -1.0, 0.5, 0.0]:
 		tween.tween_property(
-			_visual, "rotation:z", deg_to_rad(RING_SWING_DEGREES * side * strength), RING_SWING_SECONDS
+			_visual,
+			"rotation:z",
+			deg_to_rad(RING_SWING_DEGREES * side * strength),
+			RING_SWING_SECONDS
 		)
 
 
@@ -184,17 +232,6 @@ func _build() -> void:
 	shape.position.y = BODY_HEIGHT_METERS * 0.5
 	body.add_child(shape)
 	add_child(body)
-	# Melee and arrows look for enemy hurt boxes.
-	var hurt_box := HurtBox.new()
-	hurt_box.actor = self
-	hurt_box.team = CombatTeams.NONE
-	hurt_box.collision_layer = CombatLayers.ENEMY_HURTBOX
-	hurt_box.collision_mask = 0
-	hurt_box.monitoring = false
-	var hurt_shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(1.6, BODY_HEIGHT_METERS, 1.6)
-	hurt_shape.shape = box
-	hurt_shape.position.y = BODY_HEIGHT_METERS * 0.5
-	hurt_box.add_child(hurt_shape)
-	add_child(hurt_box)
+	GimmickHurtBox.attach(
+		self, Vector3(1.6, BODY_HEIGHT_METERS, 1.6), _visual, DestructibleProp.SoundMaterial.METAL
+	)

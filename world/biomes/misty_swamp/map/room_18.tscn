@@ -66,12 +66,12 @@
 
 [ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/elite_venom_vine.tscn" id="elite_vine"]
 
-[ext_resource type="PackedScene" path="res://gameplay/enemies/firefly/firefly.tscn" id="firefly"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_02.tscn" id="tree_02"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_wall_low.tscn" id="city_wall_low"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_column_fallen.tscn" id="city_column_fallen"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_lamp_post.tscn" id="city_lamp_post"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_root_wall.tscn" id="city_root_wall"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/mushroom/elite_mushroom.tscn" id="elite_mushroom"]
 
 [node name="room_18" instance=ExtResource("1_base")]
 editor_description = "18 — Mê Lộ Rễ Cây | Mobs"
@@ -103,9 +103,9 @@ light_seconds = 5.0
 [node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("enemies")]
 position = Vector3(-5, 0.2941122, 6)
 script = ExtResource("room_reward")
-wait_for_mushroom_brood = true
-enemies = [NodePath("../RoomEnemies/Mushroom1"), NodePath("../RoomEnemies/Mushroom2"), NodePath("../RoomEnemies/VenomVine1"), NodePath("../RoomEnemies/Firefly1"), NodePath("../RoomEnemies/EliteVenomVine1")]
+enemies = [NodePath("../RoomEnemies/Mushroom1"), NodePath("../RoomEnemies/Mushroom2"), NodePath("../RoomEnemies/VenomVine1"), NodePath("../RoomEnemies/EliteMushroom1"), NodePath("../RoomEnemies/EliteVenomVine1")]
 completion_flag = &"misty_room_18_reward_earned"
+wait_for_mushroom_brood = true
 
 [node name="DenseFog1" parent="." instance=ExtResource("dense_fog")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.2941122, 0)
@@ -198,7 +198,7 @@ position = Vector3(1, 0.2941, -6.5)
 [node name="VenomVine1" parent="RoomEnemies" instance=ExtResource("venom_vine")]
 position = Vector3(-8, 0.2941, 11)
 
-[node name="Firefly1" parent="RoomEnemies" instance=ExtResource("firefly")]
+[node name="EliteMushroom1" parent="RoomEnemies" instance=ExtResource("elite_mushroom")]
 position = Vector3(-9, 0.2941, -2)
 
 [node name="EliteVenomVine1" parent="RoomEnemies" instance=ExtResource("elite_vine")]

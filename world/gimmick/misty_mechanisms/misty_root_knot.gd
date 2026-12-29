@@ -37,7 +37,6 @@ const SHAKE_SECONDS := 0.2
 
 var _recover_left := 0.0
 var _ready_texture: Texture2D
-var _blow := GimmickBlow.new()
 
 @onready var _visual := $Visual as Sprite3D
 @onready var _cue := $Cue as GimmickCue
@@ -61,8 +60,6 @@ func _physics_process(delta: float) -> void:
 ## Only Foxy's hits wake it. The knot itself takes no damage.
 func receive_damage(damage: DamageContext) -> float:
 	if damage == null or damage.source_team != CombatTeams.PLAYER or is_physics_processing():
-		return 0.0
-	if not _blow.is_new(damage):
 		return 0.0
 	_squeeze()
 	if _lash_out():

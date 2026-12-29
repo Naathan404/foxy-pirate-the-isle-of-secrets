@@ -111,7 +111,7 @@ Số liệu mặc định ở `fog.md`; phòng được phép chỉnh trên inst
 
 | Thứ | Cách hoạt động | Nối |
 | --- | --- | --- |
-| Trụ Duy Trì `misty_sustain_pillar.tscn` | Sáng `light_seconds` sau mỗi đòn; `required_weapon` giới hạn vũ khí | Đưa vào `sustain_pillars` của Trụ Đồng Bộ hoặc `RoomReward`. Khoảng cách giữa các trụ phải đi hoặc bắn kịp trong thời gian sáng |
+| Trụ Duy Trì `misty_sustain_pillar.tscn` | Sáng `light_seconds` sau mỗi đòn, vũ khí hay bùa nào cũng được | Đưa vào `sustain_pillars` của Trụ Đồng Bộ hoặc `RoomReward`. Khoảng cách giữa các trụ phải đi hoặc bắn kịp trong thời gian sáng |
 | Trụ Dồn Lực `misty_burst_pillar.tscn` | Cần `required_damage` trong `window_seconds`. Dao ban đầu chỉ gây khoảng 4,5 sát thương trong 1 giây, 6 trong 2 giây, 8 trong 3 giây: đừng đòi hơn | Đưa vào `burst_pillars`; chỗ đứng rộng quanh trụ |
 | Trụ Đồng Bộ `misty_sync_pillar.tscn` | Đủ mọi điều kiện thì mở `exit_seal`, đặt cờ, sinh rương | `sustain_pillars` / `burst_pillars` / `guardian_pillars`, `exit_seal`, `completion_flag`, `chest_scene` + `chest_marker` |
 | Trụ gọi Raid | Chém để bắt đầu trận | Instance `misty_sync_pillar.tscn`, đổi `script` sang `misty_raid_pillar.gd`, gán `stage` |

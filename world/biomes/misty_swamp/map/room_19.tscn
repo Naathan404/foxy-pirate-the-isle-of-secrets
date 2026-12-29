@@ -83,7 +83,7 @@
 
 [ext_resource type="PackedScene" path="res://world/objects/treasure_chest.tscn" id="raid_chest"]
 
-[ext_resource type="PackedScene" path="res://gameplay/enemies/firefly/firefly.tscn" id="mobs_firefly"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/mushroom/elite_mushroom.tscn" id="elite_mushroom"]
 
 [sub_resource type="Resource" id="Spawn_1_1"]
 script = ExtResource("raid_spawn_spec")
@@ -126,17 +126,18 @@ delay_seconds = 0.3
 
 [sub_resource type="Resource" id="Spawn_2_3"]
 script = ExtResource("raid_spawn_spec")
-scene = ExtResource("mobs_firefly")
 anchor = 1
 offset_meters = Vector2(-7, 3)
 delay_seconds = 0.8
+scene = ExtResource("elite_mushroom")
+is_elite = true
 
 [sub_resource type="Resource" id="Spawn_2_4"]
 script = ExtResource("raid_spawn_spec")
-scene = ExtResource("mobs_firefly")
 anchor = 1
 offset_meters = Vector2(7, -1)
 delay_seconds = 1.1
+scene = ExtResource("mobs_mushroom")
 
 [sub_resource type="Resource" id="Wave_2"]
 script = ExtResource("raid_wave")

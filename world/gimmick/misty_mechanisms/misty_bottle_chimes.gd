@@ -18,8 +18,11 @@ const CHEER_TEXT := "MISTY_07_CHIMES_CHEER"
 ## A pentatonic scale: any order of these notes sounds like a tune.
 const NOTE_PITCHES: Array[float] = [0.75, 0.8409, 1.0, 1.1225, 1.3348]
 const BOTTLE_TINTS: Array[Color] = [
-	Color(1.0, 0.55, 0.5), Color(1.0, 0.82, 0.45), Color(0.55, 1.0, 0.65),
-	Color(0.5, 0.88, 1.0), Color(0.86, 0.62, 1.0),
+	Color(1.0, 0.55, 0.5),
+	Color(1.0, 0.82, 0.45),
+	Color(0.55, 1.0, 0.65),
+	Color(0.5, 0.88, 1.0),
+	Color(0.86, 0.62, 1.0),
 ]
 const PIXEL_SIZE := 0.0107
 const BOTTLE_SPACING_METERS := 1.156
@@ -147,9 +150,11 @@ func _bob(shopper: Node3D) -> void:
 	shopper.set_meta(&"bobbing", true)
 	var ground := shopper.position.y
 	var hop := shopper.create_tween().set_trans(Tween.TRANS_QUAD)
-	hop.tween_property(
-		shopper, "position:y", ground + SHOPPER_HOP_METERS, SHOPPER_HOP_SECONDS
-	).set_ease(Tween.EASE_OUT)
+	(
+		hop
+		. tween_property(shopper, "position:y", ground + SHOPPER_HOP_METERS, SHOPPER_HOP_SECONDS)
+		. set_ease(Tween.EASE_OUT)
+	)
 	hop.tween_property(shopper, "position:y", ground, SHOPPER_HOP_SECONDS).set_ease(Tween.EASE_IN)
 	hop.tween_callback(shopper.remove_meta.bind(&"bobbing"))
 
@@ -157,8 +162,13 @@ func _bob(shopper: Node3D) -> void:
 func _send_spark(index: int) -> void:
 	var from := _bottles[index].global_position + Vector3.UP * HANG_HEIGHT_METERS
 	GimmickSignal.send(
-		get_parent(), from, from + Vector3.UP * SPARK_RISE_METERS, BOTTLE_TINTS[index],
-		SPARK_SECONDS, 0.0, 0.0
+		get_parent(),
+		from,
+		from + Vector3.UP * SPARK_RISE_METERS,
+		BOTTLE_TINTS[index],
+		SPARK_SECONDS,
+		0.0,
+		0.0
 	)
 
 
@@ -182,19 +192,7 @@ class Bottle:
 		_art.modulate = tint
 		_art.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 		add_child(_art)
-		var hurt_box := HurtBox.new()
-		hurt_box.actor = self
-		hurt_box.team = CombatTeams.NONE
-		hurt_box.collision_layer = CombatLayers.ENEMY_HURTBOX
-		hurt_box.collision_mask = 0
-		hurt_box.monitoring = false
-		var shape := CollisionShape3D.new()
-		var box := BoxShape3D.new()
-		box.size = HURT_BOX_SIZE
-		shape.shape = box
-		shape.position.y = HURT_BOX_SIZE.y * 0.5
-		hurt_box.add_child(shape)
-		add_child(hurt_box)
+		GimmickHurtBox.attach(self, HURT_BOX_SIZE, _art, DestructibleProp.SoundMaterial.SILENT)
 
 	func receive_damage(damage: DamageContext) -> float:
 		if damage != null and damage.source_team == CombatTeams.PLAYER:

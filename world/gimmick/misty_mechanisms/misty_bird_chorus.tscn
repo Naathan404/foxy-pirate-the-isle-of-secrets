@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://world/gimmick/cue/gimmick_cue.tscn" id="cue"]
 
 [node name="MistyBirdChorus" type="Node3D"]
-editor_description = "Dry park fountain (Misty room 16): wets its stone birds one by one; Foxy hits them in the same order to make it flow and keep the listed Sustain pillars lit. A wrong bird replays the same tune. Hitting the fountain replays the tune."
+editor_description = "Dry park fountain (Misty room 16): wets its stone birds one by one; Foxy hits them in the same order to make it flow and raise `bridge`. The answer is judged on the last bird; a wrong one replays the same tune. Hitting the fountain before answering replays the tune too."
 script = ExtResource("1_script")
 
 [node name="Visual" type="Sprite3D" parent="."]

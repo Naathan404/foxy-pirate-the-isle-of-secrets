@@ -19,7 +19,6 @@ const PINNED_COLOR := Color(0.62, 1.0, 0.74)
 @export var pinned_flag: StringName
 
 var _body_shape: CollisionShape3D
-var _hurt_box: HurtBox
 var _roots: Node3D
 var _hold_left := 0.0
 
@@ -98,23 +97,16 @@ func _build_wall() -> void:
 	body.add_child(_body_shape)
 	add_child(body)
 
-	# Foxy's attacks look for enemy hurt boxes.
-	_hurt_box = HurtBox.new()
-	_hurt_box.actor = self
-	_hurt_box.team = CombatTeams.NONE
-	_hurt_box.collision_layer = CombatLayers.ENEMY_HURTBOX
-	_hurt_box.collision_mask = 0
-	_hurt_box.monitoring = false
-	var hurt_shape := CollisionShape3D.new()
-	var hurt_box_shape := BoxShape3D.new()
-	hurt_box_shape.size = Vector3(box_size.x + 0.6, 1.2, box_size.y)
-	hurt_shape.shape = hurt_box_shape
-	hurt_shape.position.y = 0.6
-	_hurt_box.add_child(hurt_shape)
-	add_child(_hurt_box)
-
 	_roots = Node3D.new()
 	add_child(_roots)
+	GimmickHurtBox.attach(
+		self,
+		Vector3(box_size.x + 0.6, 1.2, box_size.y),
+		_roots,
+		DestructibleProp.SoundMaterial.WOOD,
+		CombatLayers.ENEMY_HURTBOX,
+		true
+	)
 	var count := maxi(1, roundi(box_size.y / sprite_spacing_meters))
 	for index in count:
 		var sprite := Sprite3D.new()

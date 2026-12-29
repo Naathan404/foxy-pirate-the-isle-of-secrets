@@ -7,7 +7,10 @@
 
 [sub_resource type="CylinderShape3D" id="InteractionShape"]
 height = 2.0
-radius = 1.6
+radius = 2.4
+
+[sub_resource type="BoxShape3D" id="SeatShape"]
+size = Vector3(1.6, 0.4, 1.2)
 
 [node name="MistyRestBench" type="Node3D"]
 editor_description = "Park bench (Misty room 01): interact to sit; the camera pulls back over view_point. Sitting 3 s once per visit: 10% faster for 60 s."
@@ -15,18 +18,27 @@ script = ExtResource("1_script")
 
 [node name="Visual" type="Sprite3D" parent="."]
 offset = Vector2(0, 54.5)
-pixel_size = 0.010701
+pixel_size = 0.021402
 billboard = 2
 shaded = true
 alpha_cut = 1
 texture = ExtResource("2_art")
+
+[node name="Seat" type="StaticBody3D" parent="."]
+position = Vector3(0, 1.35, 1.1)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Seat"]
+position = Vector3(0, -0.2, 0)
+shape = SubResource("SeatShape")
+disabled = true
 
 [node name="InteractionArea" type="Area3D" parent="."]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
 script = ExtResource("3_interaction")
-prompt_height = 1.6
+prompt_height = 2.6
 prompt_text = "MISTY_01_SIT"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionArea"]
@@ -36,4 +48,4 @@ shape = SubResource("InteractionShape")
 [node name="Cue" parent="." instance=ExtResource("cue")]
 key = 0
 ring = 2
-ring_diameter_meters = 3.2
+ring_diameter_meters = 4.8

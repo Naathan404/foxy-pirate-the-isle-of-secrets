@@ -10,6 +10,7 @@ const TEXT := preload("res://ui/localization/game_text.gd")
 const CUTSCENE_STAGE := preload("res://world/biomes/coral_valley/boss_arena/boss_cutscene_stage.gd")
 const BLOCKED_TIMELINE := "res://dialog/world/star_lantern/star_mist.dtl"
 const CHART_TIMELINE := "res://dialog/world/star_lantern/star_chart.dtl"
+const MISSING_TIMELINE := "res://dialog/world/star_lantern/star_missing.dtl"
 const LIT_TIMELINE := "res://dialog/world/star_lantern/star_lit.dtl"
 ## The first look at the mist plays once per run.
 const MIST_SEEN_FLAG := &"misty_star_mist_seen"
@@ -32,8 +33,6 @@ const BEAM_STREAM_SECONDS := 2.2
 const CLEAR_SECONDS := 3.0
 const HAND_HEIGHT_METERS := 1.1
 const MIST_AIM_HEIGHT_METERS := 1.0
-const REFUSE_SHAKE_PIXELS := 2.0
-const REFUSE_SHAKE_SECONDS := 0.15
 const LIT_SHAKE_PIXELS := 5.0
 const LIT_SHAKE_SECONDS := 0.5
 
@@ -122,8 +121,7 @@ func _on_interaction_requested(player: Player) -> void:
 		_read_chart(player)
 		return
 	if not MistyStar.has_all(_session):
-		get_node("/root/ScreenShakeController").request(REFUSE_SHAKE_PIXELS, REFUSE_SHAKE_SECONDS)
-		_refresh_prompt()
+		_look_again(player)
 		return
 	_set_shards(player, MistyStar.carried(_session))
 
@@ -198,6 +196,14 @@ func _read_chart(player: Player) -> void:
 	await _show_star(player, CHART_TIMELINE)
 	_session.set_story_flag(MistyStar.CHART_FLAG)
 	_session.story_quests.refresh()
+	interaction.set_interaction_enabled(true)
+	_refresh_prompt()
+
+
+## Foxy reminds herself what is missing and who may know.
+func _look_again(player: Player) -> void:
+	interaction.set_interaction_enabled(false)
+	await _show_star(player, MISSING_TIMELINE)
 	interaction.set_interaction_enabled(true)
 	_refresh_prompt()
 

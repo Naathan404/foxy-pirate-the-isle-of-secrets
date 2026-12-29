@@ -14,7 +14,6 @@ const BIRD_PROMPT := "MISTY_CUE_BIRD"
 
 var _visual: Sprite3D
 var _dry_texture: Texture2D
-var _blow := GimmickBlow.new()
 
 @onready var _cue := $Cue as GimmickCue
 
@@ -42,10 +41,9 @@ func set_listening(listening: bool) -> void:
 func receive_damage(damage: DamageContext) -> float:
 	if damage == null or damage.source_team != CombatTeams.PLAYER:
 		return 0.0
-	if _blow.is_new(damage):
-		if _cue.ring == GimmickCue.Ring.STRIKE:
-			_cue.count_use()
-		struck.emit()
+	if _cue.ring == GimmickCue.Ring.STRIKE:
+		_cue.count_use()
+	struck.emit()
 	return 0.0
 
 
@@ -61,17 +59,6 @@ func _build() -> void:
 	shape.position.y = BODY_HEIGHT_METERS * 0.5
 	body.add_child(shape)
 	add_child(body)
-	# Melee and arrows look for enemy hurt boxes.
-	var hurt_box := HurtBox.new()
-	hurt_box.actor = self
-	hurt_box.team = CombatTeams.NONE
-	hurt_box.collision_layer = CombatLayers.ENEMY_HURTBOX
-	hurt_box.collision_mask = 0
-	hurt_box.monitoring = false
-	var hurt_shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(1.3, BODY_HEIGHT_METERS, 1.3)
-	hurt_shape.shape = box
-	hurt_shape.position.y = BODY_HEIGHT_METERS * 0.5
-	hurt_box.add_child(hurt_shape)
-	add_child(hurt_box)
+	GimmickHurtBox.attach(
+		self, Vector3(1.3, BODY_HEIGHT_METERS, 1.3), _visual, DestructibleProp.SoundMaterial.STONE
+	)

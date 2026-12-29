@@ -18,7 +18,7 @@ const SCENES = {
 	fog_lantern: "res://world/gimmick/misty_mechanisms/misty_fog_lantern.tscn",
 	dense_fog: "res://world/gimmick/fog/dense_fog_zone.tscn",
 	lightning_rod: "res://world/gimmick/storm/lightning_rod.tscn",
-	coffin: "res://world/gimmick/misty_mechanisms/misty_shove_coffin.tscn",
+	coffin: "res://world/gimmick/misty_mechanisms/misty_coffin.tscn",
 	blood_vent: "res://world/gimmick/misty_mechanisms/misty_blood_vent.tscn",
 	blood_rock: "res://world/gimmick/misty_mechanisms/misty_blood_rock.tscn",
 	blood_tide: "res://world/gimmick/misty_mechanisms/misty_blood_tide.tscn",

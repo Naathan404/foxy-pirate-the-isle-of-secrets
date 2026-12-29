@@ -92,12 +92,11 @@
 
 [ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/venom_vine.tscn" id="venom_vine"]
 
-[ext_resource type="PackedScene" path="res://gameplay/enemies/firefly/firefly.tscn" id="firefly"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_wall_a.tscn" id="city_wall_a"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_doorway.tscn" id="city_doorway"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_laundry.tscn" id="city_laundry"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_bench.tscn" id="city_bench"]
-
+[ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/elite_venom_vine.tscn" id="elite_venom_vine"]
 
 [sub_resource type="Resource" id="Spawn_1_1"]
 script = ExtResource("raid_spawn_spec")
@@ -127,14 +126,15 @@ spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_1_1"), SubRes
 
 [sub_resource type="Resource" id="Spawn_2_1"]
 script = ExtResource("raid_spawn_spec")
-scene = ExtResource("firefly")
 offset_meters = Vector2(-5, -3)
+scene = ExtResource("elite_venom_vine")
+is_elite = true
 
 [sub_resource type="Resource" id="Spawn_2_2"]
 script = ExtResource("raid_spawn_spec")
-scene = ExtResource("firefly")
 offset_meters = Vector2(5, 3)
 delay_seconds = 0.5
+scene = ExtResource("mushroom")
 
 [sub_resource type="Resource" id="Spawn_2_3"]
 script = ExtResource("raid_spawn_spec")

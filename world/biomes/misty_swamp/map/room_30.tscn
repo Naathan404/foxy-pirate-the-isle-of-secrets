@@ -71,6 +71,7 @@
 [ext_resource type="Script" path="res://ui/room_banner/room_announcement.gd" id="gimmick_announcement"]
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_luggage.tscn" id="city_luggage"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/mushroom/elite_mushroom.tscn" id="elite_mushroom"]
 
 [node name="room_30" unique_id=886973126 instance=ExtResource("1_base")]
 editor_description = "30 — Bờ Rễ Nổi | Trung gian"
@@ -97,9 +98,8 @@ water_cell_runs = PackedInt32Array(-66, -24, -20, -65, -26, -17, -64, -27, -16, 
 [node name="Firefly1" parent="RoomEnemies" instance=ExtResource("transition_firefly")]
 position = Vector3(-5.5, 0.2941122, -5.5)
 
-[node name="Firefly2" parent="RoomEnemies" instance=ExtResource("transition_firefly")]
+[node name="EliteMushroom1" parent="RoomEnemies" instance=ExtResource("elite_mushroom")]
 position = Vector3(7.5, 0.2941122, 4.75)
-post_burst_hover_cooldown_seconds = 1.25
 
 [node name="GateVine" parent="RoomEnemies" instance=ExtResource("guard_GateVine")]
 position = Vector3(-8, 0.2941122, 3)
@@ -107,9 +107,10 @@ position = Vector3(-8, 0.2941122, 3)
 [node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("enemies")]
 position = Vector3(-3, 0.2941122, 8)
 script = ExtResource("room_reward")
-enemies = [NodePath("../RoomEnemies/Firefly1"), NodePath("../RoomEnemies/Firefly2"), NodePath("../RoomEnemies/GateVine")]
+enemies = [NodePath("../RoomEnemies/Firefly1"), NodePath("../RoomEnemies/EliteMushroom1"), NodePath("../RoomEnemies/GateVine")]
 required_flags = Array[StringName]([&"misty_room_30_south_path_open"])
 completion_flag = &"misty_room_30_reward_earned"
+wait_for_mushroom_brood = true
 
 [node name="Harvestables" type="Node3D" parent="."]
 

@@ -474,6 +474,7 @@ Lời thoại: [kịch bản V4.1](../../lore/FOXY_PIRATE_MISTY_SWAMP_DIALOGUE_2
 | M09 | 03 | Lần đầu vào phòng, Seraphina còn sống | `pico_misty_m09_heard` |
 | M10 | 03 | Đã hạ Seraphina và có Chìa Flora; đủ hai chìa thì nối lời mời ra khơi | `pico_misty_m10_heard` |
 | Thủy thủ | mọi phòng yên | Đã xem chiếc xuồng ở 11 hoặc đã gặp một thủy thủ (`pico_misty_errands.gd`) | `misty_crew_pico_heard` |
+| Xuồng (sau khi gặp thủy thủ trước) | mọi phòng yên | Lần đầu đứng cạnh xuồng ở 11 khi Pico đã nói chuyện thủy thủ | `misty_crew_boat_pico_heard` |
 | Đèn đợi khách | mọi phòng yên | Vừa thắp chiếc đèn đầu tiên (`pico_misty_errands.gd`) | `misty_guest_lantern_pico_heard` |
 | Quên chìa | 03 | Rời phòng boss khi chưa nhặt Chìa Flora; nói lại mỗi lần | không có |
 

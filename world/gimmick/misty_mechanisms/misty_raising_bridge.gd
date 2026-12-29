@@ -1,9 +1,9 @@
 class_name MistyRaisingBridge
 extends Node3D
-## A plank bridge sunk under a deep-water channel. It rises when its Sync pillar completes, or
-## when its raid is won, and stays up for the rest of the run (`open_flag`). While sunk, `Blocker`
-## closes the gap the deep-water posts leave for it, so nobody walks across the water on the
-## floor below.
+## A plank bridge sunk under a deep-water channel. It rises when its Sync pillar completes, when
+## its raid is won, or when another gimmick calls `raise` (MistyBirdChorus), and stays up for
+## the rest of the run (`open_flag`). While sunk, `Blocker` closes the gap the deep-water posts
+## leave for it, so nobody walks across the water on the floor below.
 
 const RISE_SECONDS := 1.2
 const SUNK_DEPTH_METERS := 0.45

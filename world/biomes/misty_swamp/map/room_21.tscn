@@ -6,8 +6,6 @@
 
 [ext_resource type="PackedScene" uid="uid://7np7lhniajm5" path="res://gameplay/enemies/mushroom/elite_mushroom.tscn" id="elite_mushroom"]
 
-[ext_resource type="PackedScene" uid="uid://dsdij5n1mx7mt" path="res://gameplay/enemies/firefly/firefly.tscn" id="firefly"]
-
 [ext_resource type="PackedScene" path="res://world/gimmick/swamp_flora/gale_bulb.tscn" id="gale_bulb"]
 
 [ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/misty_swamp_room_21_ground.tres" id="ground_variant"]
@@ -86,6 +84,7 @@
 [ext_resource type="Script" path="res://world/gimmick/raid/raid_entry_seal.gd" id="raid_entry_seal"]
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_hornet_nest.tscn" id="hornet_nest"]
 [ext_resource type="PackedScene" path="res://world/gimmick/guest_lantern/guest_lantern_farewell.tscn" id="guest_lantern"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/elite_venom_vine.tscn" id="elite_venom_vine"]
 
 [sub_resource type="Resource" id="Spawn_1_1"]
 script = ExtResource("raid_spawn_spec")
@@ -167,9 +166,10 @@ delay_seconds = 2.6
 
 [sub_resource type="Resource" id="Spawn_2_6"]
 script = ExtResource("raid_spawn_spec")
-scene = ExtResource("firefly")
 offset_meters = Vector2(0, -6)
 delay_seconds = 2.9
+scene = ExtResource("elite_venom_vine")
+is_elite = true
 
 [sub_resource type="Resource" id="Wave_2"]
 script = ExtResource("raid_wave")

@@ -125,16 +125,10 @@ func _break() -> void:
 
 
 func _build_hurt_box() -> void:
-	_hurt_box = HurtBox.new()
-	_hurt_box.actor = self
-	_hurt_box.team = CombatTeams.NONE
-	_hurt_box.collision_layer = CombatLayers.PLAYER_HURTBOX | CombatLayers.ENEMY_HURTBOX
-	_hurt_box.collision_mask = 0
-	_hurt_box.monitoring = false
-	var shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = HURT_BOX_SIZE
-	shape.shape = box
-	shape.position.y = HURT_BOX_SIZE.y * 0.5
-	_hurt_box.add_child(shape)
-	add_child(_hurt_box)
+	_hurt_box = GimmickHurtBox.attach(
+		self,
+		HURT_BOX_SIZE,
+		_visual,
+		DestructibleProp.SoundMaterial.WOOD,
+		CombatLayers.PLAYER_HURTBOX | CombatLayers.ENEMY_HURTBOX
+	)

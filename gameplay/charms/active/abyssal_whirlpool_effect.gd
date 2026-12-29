@@ -226,7 +226,8 @@ func _explode() -> void:
 	_clear_zone()
 
 
-## Breakable scenery is not in the enemy group, so the blast finds it in the room itself.
+## Breakable scenery and gimmicks are not in the enemy group, so the blast finds them in the
+## room itself.
 func _damage_props(at: Vector3, radius: float, damage: float) -> bool:
 	var scene := actor.get_tree().current_scene
 	if scene == null:
@@ -245,6 +246,14 @@ func _damage_props(at: Vector3, radius: float, damage: float) -> bool:
 			prop.break_from_impact()
 			hit = true
 		elif _damage_target(prop, damage, at, 0.0) > 0.0:
+			hit = true
+	for node: Node in actor.get_tree().get_nodes_in_group(GimmickHurtBox.GROUP):
+		var gimmick := node as Node3D
+		if gimmick == null or gimmick is DestructibleProp:
+			continue
+		var offset := gimmick.global_position - at
+		offset.y = 0.0
+		if offset.length() <= radius and _damage_target(gimmick, damage, at, 0.0) > 0.0:
 			hit = true
 	return hit
 

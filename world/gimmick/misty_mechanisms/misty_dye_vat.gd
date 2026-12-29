@@ -63,16 +63,10 @@ func _turn_enemies_on(player: Player) -> void:
 
 func _build_hurt_box() -> void:
 	# Foxy's attacks look for enemy hurt boxes, enemies' attacks for hers: take both.
-	var hurt_box := HurtBox.new()
-	hurt_box.actor = self
-	hurt_box.team = CombatTeams.NONE
-	hurt_box.collision_layer = CombatLayers.PLAYER_HURTBOX | CombatLayers.ENEMY_HURTBOX
-	hurt_box.collision_mask = 0
-	hurt_box.monitoring = false
-	var shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = HURT_BOX_SIZE
-	shape.shape = box
-	shape.position.y = HURT_BOX_SIZE.y * 0.5
-	hurt_box.add_child(shape)
-	add_child(hurt_box)
+	GimmickHurtBox.attach(
+		self,
+		HURT_BOX_SIZE,
+		$Visual,
+		DestructibleProp.SoundMaterial.WOOD,
+		CombatLayers.PLAYER_HURTBOX | CombatLayers.ENEMY_HURTBOX
+	)

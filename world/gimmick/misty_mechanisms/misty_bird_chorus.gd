@@ -1,12 +1,11 @@
 class_name MistyBirdChorus
 extends Node3D
 ## The dry park fountain of Misty room 16. When Foxy comes near it plays a tune on the stone
-## birds around it: its jet wets one bird after another (`start_length` of them, in random
-## order). Foxy then hits the birds in the same order. Right to the end: the fountain flows
-## again and every pillar in `sustain_pillars` stays lit for good, which raises the room's
-## bridges through its sync pillar. A wrong bird: all birds flash and the same tune plays
-## again, so a slip costs a moment, not progress. Extra blows of a combo on the bird just
-## answered are ignored. Hitting the fountain replays the tune.
+## birds around it: its jet wets each bird once, in random order. Foxy then hits the birds in the
+## same order. Only her whole answer is judged: right, and the fountain flows again and raises
+## `bridge`; wrong, and all birds flash and the same tune plays again. Birds she has answered
+## stay lit, and more blows on them change nothing. Hitting the fountain replays the tune, but
+## only before the first bird: a stray blow never wipes an answer.
 
 enum State { WAITING, PLAYING, LISTENING, DONE }
 
@@ -23,24 +22,21 @@ const WATCH_PROMPT := "MISTY_CUE_BIRDS_WATCH"
 const REPLAY_PROMPT := "MISTY_CUE_BIRDS_REPLAY"
 
 @export var birds: Array[MistyBirdStatue] = []
-@export var sustain_pillars: Array[MistySustainPillar] = []
+@export var bridge: MistyRaisingBridge
 @export var done_flag: StringName
-@export_range(2, 8) var start_length: int = 4
 @export_range(0.2, 2.0, 0.05, "suffix:s") var note_seconds: float = 0.6
 @export_range(0.0, 1.0, 0.05, "suffix:s") var gap_seconds: float = 0.3
 @export_range(1.0, 20.0, 0.5, "suffix:m") var wake_meters: float = 7.0
 
 var state := State.WAITING
 var tune: Array[int] = []
-var _length := 0
-var _heard := 0
+var _answer: Array[int] = []
 var _play_id := 0
 
 @onready var _cue := $Cue as GimmickCue
 
 
 func _ready() -> void:
-	_length = start_length
 	for index in birds.size():
 		birds[index].struck.connect(_on_bird_struck.bind(index))
 		# Nothing to answer until the fountain has played its tune.
@@ -52,6 +48,8 @@ func _ready() -> void:
 			bird.set_lit.call_deferred(true)
 	if state == State.DONE:
 		_cue.finish()
+		# The game may have closed while the water was on its way to the bridge.
+		bridge.raise.call_deferred()
 	else:
 		_show_progress()
 	_build()
@@ -68,27 +66,25 @@ func _physics_process(_delta: float) -> void:
 		play_new_tune()
 
 
-## Picks a fresh tune of the current length and plays it.
+## Picks a fresh order of the birds and plays it.
 func play_new_tune() -> void:
 	tune.clear()
-	for _note in _length:
-		var bird := randi() % birds.size()
-		while not tune.is_empty() and bird == tune[-1]:
-			bird = randi() % birds.size()
-		tune.append(bird)
+	for index in birds.size():
+		tune.append(index)
+	tune.shuffle()
 	_play()
 
 
-## Hitting the fountain replays the tune while Foxy is answering.
 func receive_damage(damage: DamageContext) -> float:
-	if damage != null and damage.source_team == CombatTeams.PLAYER and state == State.LISTENING:
+	var is_foxy := damage != null and damage.source_team == CombatTeams.PLAYER
+	if is_foxy and state == State.LISTENING and _answer.is_empty():
 		_play()
 	return 0.0
 
 
 func _play() -> void:
 	state = State.PLAYING
-	_heard = 0
+	_answer.clear()
 	_show_progress()
 	for statue in birds:
 		statue.set_lit(false)
@@ -100,7 +96,9 @@ func _play() -> void:
 		_show_stream(birds[bird].global_position + Vector3.UP, note_seconds)
 		var audio := get_node_or_null("/root/AudioManager")
 		if audio != null:
-			audio.call("play_sfx_3d", WATER_NOTE, birds[bird].global_position, -15.0, 0.85 + bird * 0.18)
+			audio.call(
+				"play_sfx_3d", WATER_NOTE, birds[bird].global_position, -15.0, 0.85 + bird * 0.18
+			)
 		await get_tree().create_timer(note_seconds, false).timeout
 		birds[bird].set_lit(false)
 		await get_tree().create_timer(gap_seconds, false).timeout
@@ -115,21 +113,24 @@ func _play() -> void:
 func _on_bird_struck(index: int) -> void:
 	if state != State.LISTENING:
 		return
-	if _heard > 0 and index == tune[_heard - 1]:
+	if _answer.has(index):
 		return
-	if index != tune[_heard]:
-		_fail()
-		return
-	_heard += 1
+	_answer.append(index)
 	birds[index].set_lit(true)
 	_show_stream(birds[index].global_position + Vector3.UP, FLASH_SECONDS)
 	_show_progress()
-	if _heard >= tune.size():
+	if _answer.size() < tune.size():
+		return
+	if _answer == tune:
 		_finish()
+	else:
+		_fail()
 
 
 func _fail() -> void:
 	state = State.PLAYING
+	for bird: MistyBirdStatue in birds:
+		bird.set_listening(false)
 	_cue.announce("MISTY_16_REPLAY")
 	var all: Array[int] = []
 	for index in birds.size():
@@ -142,26 +143,21 @@ func _fail() -> void:
 func _finish() -> void:
 	state = State.DONE
 	_cue.finish()
-	_cue.announce("MISTY_16_FLOWING")
 	# The fountain flows again and keeps every bird wet.
 	for bird: MistyBirdStatue in birds:
 		bird.set_lit(true)
 		bird.set_listening(false)
-	for pillar: MistySustainPillar in sustain_pillars:
-		if is_instance_valid(pillar):
-			_show_stream(pillar.global_position + Vector3.UP, FLOW_SECONDS)
-	await get_tree().create_timer(FLOW_SECONDS, false).timeout
-	for pillar: MistySustainPillar in sustain_pillars:
-		if is_instance_valid(pillar):
-			pillar.confirm_activation()
 	var manager := get_node_or_null("/root/GameManager")
 	if not done_flag.is_empty() and manager != null:
 		manager.call("set_story_flag", done_flag)
+	_show_stream(bridge.global_position, FLOW_SECONDS)
+	await get_tree().create_timer(FLOW_SECONDS, false).timeout
+	bridge.raise()
 
 
 ## One stroke of the ring per bird answered; the card says whether to watch or to replay.
 func _show_progress() -> void:
-	_cue.dial(_heard / float(maxi(tune.size(), 1)), WATER_COLOR)
+	_cue.dial(_answer.size() / float(maxi(tune.size(), 1)), WATER_COLOR)
 	if state == State.LISTENING:
 		_cue.say(REPLAY_PROMPT, GimmickCue.Press.ATTACK)
 	else:
@@ -195,17 +191,9 @@ func _build() -> void:
 	shape.position.y = BODY_HEIGHT_METERS * 0.5
 	body.add_child(shape)
 	add_child(body)
-	# Melee and arrows look for enemy hurt boxes.
-	var hurt_box := HurtBox.new()
-	hurt_box.actor = self
-	hurt_box.team = CombatTeams.NONE
-	hurt_box.collision_layer = CombatLayers.ENEMY_HURTBOX
-	hurt_box.collision_mask = 0
-	hurt_box.monitoring = false
-	var hurt_shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(BODY_RADIUS_METERS * 2.0, BODY_HEIGHT_METERS, BODY_RADIUS_METERS * 2.0)
-	hurt_shape.shape = box
-	hurt_shape.position.y = BODY_HEIGHT_METERS * 0.5
-	hurt_box.add_child(hurt_shape)
-	add_child(hurt_box)
+	GimmickHurtBox.attach(
+		self,
+		Vector3(BODY_RADIUS_METERS * 2.0, BODY_HEIGHT_METERS, BODY_RADIUS_METERS * 2.0),
+		$Visual,
+		DestructibleProp.SoundMaterial.STONE
+	)

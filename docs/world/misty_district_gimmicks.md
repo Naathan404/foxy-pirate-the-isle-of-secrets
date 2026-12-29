@@ -54,7 +54,7 @@ Tuyến chính:
 | --- | --- | --- | --- | --- | --- |
 | 11 | Gimmick | Ngắm cảnh + dạy | Bãi mộ gỗ thủy thủ, nấm lân quang dẫn mắt. Sáu ổ **Tay Bùn** sủi bọt lần lượt khi còn quái, nắm chân ai đứng đó (không mất máu): dạy người chơi đọc vòng báo trước và dụ Nấm vào | ★1 | ✔ |
 | 24 | Raid | Dùng chung | Raid 4 đợt như cũ. Thêm mộ sủi nhịp chậm **trong lúc Raid** (từ đợt 2): dụ quái vào vòng để mạch phun đánh hộ | ★4 | ✔ |
-| 41 | Trung gian | Giải đố | Giữ ba trụ Duy Trì bắn cung. Thêm xác thuyền làm dấu mốc. Không quái mới: nghỉ sau Raid 24 | ★2 | (giữ) |
+| 41 | Trung gian | Giải đố | Giữ ba trụ Duy Trì, đánh bằng gì cũng sáng. Thêm xác thuyền làm dấu mốc. Không quái mới: nghỉ sau Raid 24 | ★2 | (giữ) |
 
 ### Ruộng bỏ hoang (19, 31, 15): nhánh bắc, chơi với bùn và gió
 

@@ -9,11 +9,9 @@ const COMPLETION_COLOR := Color(0.80, 0.52, 1.0)
 ## The dial turns this colour for the last moments of the light.
 const FADING_COLOR := Color(1.0, 0.55, 0.38)
 const FADING_FRACTION := 0.3
-const SHOOT_PROMPT := "Shoot it with the %s"
 const STAYS_LIT_PROMPT := "MISTY_CUE_PILLAR_STAYS_LIT"
 
 @export_range(0.05, 60.0, 0.05, "suffix:s") var light_seconds: float = 1.5
-@export var required_weapon: WeaponData
 @export var keep_lit_after_hit := false
 
 var _remaining: float = 0.0
@@ -29,11 +27,7 @@ var _hold_remaining: float = 0.0
 
 func _ready() -> void:
 	super()
-	if required_weapon != null:
-		# Which weapon it takes is not something other pillars teach.
-		_cue.learn_key = &""
-		_cue.set_idle_prompt(SHOOT_PROMPT, [tr(required_weapon.display_name)])
-	elif keep_lit_after_hit:
+	if keep_lit_after_hit:
 		_cue.set_idle_prompt(STAYS_LIT_PROMPT)
 	_show_unlit()
 
@@ -96,10 +90,6 @@ func receive_damage(damage: DamageContext) -> float:
 	if damage == null or not is_finite(damage.amount_hp) or damage.amount_hp <= 0.0:
 		return 0.0
 	if damage.source_team != CombatTeams.PLAYER and damage.source_team != CombatTeams.ENEMY:
-		return 0.0
-	if required_weapon != null and (
-		damage.source_team != CombatTeams.PLAYER or damage.weapon_id != required_weapon.weapon_id
-	):
 		return 0.0
 	if _activation_confirmed:
 		return damage.amount_hp

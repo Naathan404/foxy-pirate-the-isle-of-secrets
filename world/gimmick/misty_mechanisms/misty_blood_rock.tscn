@@ -15,7 +15,6 @@ travel_meters = 3.0
 speed_mps = 9.0
 enemy_damage_hp = 8.0
 player_damage_hp = 0.0
-shoves_before_breaking = 0
 return_home_seconds = 25.0
 
 [node name="Cue" parent="." instance=ExtResource("cue")]

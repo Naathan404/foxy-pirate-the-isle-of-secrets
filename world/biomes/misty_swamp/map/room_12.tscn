@@ -112,7 +112,7 @@ editor_description = "Rafts on winches (misty_new_gimmicks.md): a lagoon cuts of
 [node name="RaftLine" parent="DistrictGimmicks" instance=ExtResource("district_raft_line")]
 transform = Transform3D(0.619779, 0, -0.784776, 0, 1, 0, 0.784776, 0, 0.619779, -10.75, 0.2941122, 11.75)
 done_flag = &"misty_room_12_rafts_up"
-chest_position = Vector3(-16.6, 0.2941122, 13.3)
+chest_position = Vector3(-17.1, 0.2941122, 14.6)
 
 [node name="WinchShore" parent="DistrictGimmicks" node_paths=PackedStringArray("line") instance=ExtResource("district_winch")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0.2941122, 8.2)

@@ -104,7 +104,7 @@
           "yaw": 51.7,
           "set": {
             "done_flag": "&\"misty_room_12_rafts_up\"",
-            "chest_position": "Vector3(-16.6, 0.2941122, 13.3)"
+            "chest_position": "Vector3(-17.1, 0.2941122, 14.6)"
           }
         },
         {
@@ -281,7 +281,7 @@
       ]
     },
     "16": {
-      "note": "Fountain birds (misty_new_gimmicks.md): the dry fountain wets its stone birds in turn; hit them in the same order to make it flow, which keeps both Sustain pillars lit and raises the bridges",
+      "note": "Fountain birds (misty_new_gimmicks.md): the dry fountain wets its stone birds in turn; hit them all, in the same order, to make it flow and raise the south bridge",
       "pieces": [
         {
           "name": "BirdNorthWest",
@@ -332,10 +332,7 @@
               "../BirdSouthEast",
               "../BirdSouthWest"
             ],
-            "sustain_pillars": [
-              "../../SustainPillar1",
-              "../../SustainPillar2"
-            ]
+            "bridge": "../../BridgeSouth"
           }
         }
       ]
@@ -655,14 +652,42 @@
       ]
     },
     "24": {
-      "note": "Rising coffins (misty_new_gimmicks.md): from wave 2 coffins rise as cover; hit one to slide it over enemies",
+      "note": "Sailor coffins (misty_new_gimmicks.md): two rise with each of the first three waves; each lets a monster out beside it every 5 s until Foxy breaks it (10 HP)",
       "pieces": [
+        {
+          "name": "CoffinW1a",
+          "kind": "coffin",
+          "at": [
+            -7.5,
+            6
+          ],
+          "set": {
+            "appear_wave": 1
+          },
+          "paths": {
+            "stage": "../../Raid/Stage"
+          }
+        },
+        {
+          "name": "CoffinW1b",
+          "kind": "coffin",
+          "at": [
+            5,
+            2.5
+          ],
+          "set": {
+            "appear_wave": 1
+          },
+          "paths": {
+            "stage": "../../Raid/Stage"
+          }
+        },
         {
           "name": "CoffinW2a",
           "kind": "coffin",
           "at": [
-            -5,
-            -5
+            3,
+            -7.5
           ],
           "set": {
             "appear_wave": 2
@@ -675,22 +700,8 @@
           "name": "CoffinW2b",
           "kind": "coffin",
           "at": [
-            5,
-            4
-          ],
-          "set": {
-            "appear_wave": 2
-          },
-          "paths": {
-            "stage": "../../Raid/Stage"
-          }
-        },
-        {
-          "name": "CoffinW2c",
-          "kind": "coffin",
-          "at": [
-            8,
-            -7
+            -10.5,
+            1
           ],
           "set": {
             "appear_wave": 2
@@ -703,8 +714,8 @@
           "name": "CoffinW3a",
           "kind": "coffin",
           "at": [
-            -8,
-            6
+            1,
+            -11
           ],
           "set": {
             "appear_wave": 3
@@ -717,22 +728,8 @@
           "name": "CoffinW3b",
           "kind": "coffin",
           "at": [
-            4,
-            -10
-          ],
-          "set": {
-            "appear_wave": 3
-          },
-          "paths": {
-            "stage": "../../Raid/Stage"
-          }
-        },
-        {
-          "name": "CoffinW3c",
-          "kind": "coffin",
-          "at": [
-            10,
-            2
+            -2.5,
+            4.5
           ],
           "set": {
             "appear_wave": 3
@@ -861,43 +858,79 @@
       ]
     },
     "33": {
-      "note": "Regrowing hedges (misty_new_gimmicks.md): cut a hedge in two hits, fight through the gap, and lure enemies into it before it grows back 8 s later to hold them 3 s",
+      "note": "Regrowing hedges (misty_new_gimmicks.md): a ring of hedges closes in the spot where the chest falls. Two hits cut one open for 8 s; an enemy inside a hedge as it grows back is held 3 s",
       "pieces": [
         {
-          "name": "HedgeNorth",
+          "name": "HedgeNorth1",
           "kind": "regrow_hedge",
           "at": [
-            -3,
-            -7
+            -12.2,
+            -11.9
           ],
           "yaw": 0
         },
         {
-          "name": "HedgeSouth",
+          "name": "HedgeNorth2",
           "kind": "regrow_hedge",
           "at": [
-            4.5,
-            9.5
+            -9.8,
+            -11.9
           ],
           "yaw": 0
         },
         {
-          "name": "HedgeWest",
+          "name": "HedgeWest1",
           "kind": "regrow_hedge",
           "at": [
-            -10.5,
-            -1.5
+            -13.9,
+            -10.2
           ],
           "yaw": 90
         },
         {
-          "name": "HedgeEast",
+          "name": "HedgeWest2",
           "kind": "regrow_hedge",
           "at": [
-            11,
-            2.5
+            -13.9,
+            -7.8
           ],
           "yaw": 90
+        },
+        {
+          "name": "HedgeEast1",
+          "kind": "regrow_hedge",
+          "at": [
+            -8.1,
+            -10.2
+          ],
+          "yaw": 90
+        },
+        {
+          "name": "HedgeEast2",
+          "kind": "regrow_hedge",
+          "at": [
+            -8.1,
+            -7.8
+          ],
+          "yaw": 90
+        },
+        {
+          "name": "HedgeSouth1",
+          "kind": "regrow_hedge",
+          "at": [
+            -12.2,
+            -6.1
+          ],
+          "yaw": 0
+        },
+        {
+          "name": "HedgeSouth2",
+          "kind": "regrow_hedge",
+          "at": [
+            -9.8,
+            -6.1
+          ],
+          "yaw": 0
         },
         {
           "name": "Sunbeam",
@@ -1211,7 +1244,7 @@
       ]
     },
     "41": {
-      "note": "Anchor bell (misty_new_gimmicks.md): ring it and the three Sustain pillars stop burning down for 6 s, long enough to light all three with the bow. First ring sets misty_41_bell_rung for room 10",
+      "note": "Anchor bell (misty_new_gimmicks.md): ring it and the three Sustain pillars stop burning down for 6 s, a head start for lighting all three. First ring sets misty_41_bell_rung for room 10",
       "pieces": [
         {
           "name": "AnchorBell",

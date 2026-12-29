@@ -4,6 +4,8 @@ extends RefCounted
 ## (LostStrawHat), it hunts her for it, and she hangs the hat on the post in room 31
 ## (ScarecrowField), where it stands guard from then on.
 
+## The field is won: its chest is due whether or not she hangs the hat.
+const FIELD_FLAG := &"misty_straw_hat_field_won"
 const HUNG_FLAG := &"misty_straw_hat_hung"
 
 ## On while Foxy walks from room 15 to room 31 with the hat. Not saved on purpose: room 15 takes

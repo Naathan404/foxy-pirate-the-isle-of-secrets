@@ -10,6 +10,9 @@ enum Member { HAT, BANDANA, TRICORNE }
 const PLACE_FLAG := &"misty_crew_boat_seen"
 ## Pico has told her about the errand (PicoMistyErrands), which opens the quest.
 const HEARD_FLAG := &"misty_crew_pico_heard"
+## Pico has seen her stand at the skiff, right away or after a sailor.
+const BOAT_HEARD_FLAG := &"misty_crew_boat_pico_heard"
+const BOAT_GROUP := &"lost_crew_skiff"
 const FOUND_FLAGS: Array[StringName] = [
 	&"misty_crew_found_hat",
 	&"misty_crew_found_bandana",

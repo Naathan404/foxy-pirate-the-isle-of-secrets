@@ -77,6 +77,7 @@ Game xóa sạch, và `GameManager.save_game` cập nhật bản ghi ngay trư�
 | Đang mở, đã đứng ở đúng phòng | Chai thư ghim trên phòng |
 | Đã lấy ngọc | Dấu tích ở góc phòng |
 
+- Mục đã ghim đúng phòng vẫn có một vòng nhỏ quanh phòng đó, để nhìn thấy ngay trên bản đồ.
 - Mục đang theo dõi (không phải đầu mối) cắm cờ trên `map_room`. Không có mũi tên hay đường đi.
 - `exact_room` dành cho ngọc nằm trong phòng ẩn: `rumor_wit` khoanh quanh `23`, chỉ ghim vào
   `24` sau khi đã tới đó.

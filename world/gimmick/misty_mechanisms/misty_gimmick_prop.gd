@@ -4,9 +4,7 @@ extends DestructibleProp
 
 const RESTING_FRAME := 0
 const ACTIVE_FRAME := 1
-const COMPLETION_GLOW := preload(
-	"res://world/gimmick/misty_mechanisms/pillar_completion_glow.tres"
-)
+const COMPLETION_GLOW := preload("res://world/gimmick/misty_mechanisms/pillar_completion_glow.tres")
 const COMPLETION_FLASH_SECONDS := 0.42
 const COMPLETION_GLOW_SIZE_METERS := 2.3
 const COMPLETION_GLOW_CENTER_OFFSET := Vector3(0, 0.4, 0)
@@ -17,15 +15,26 @@ const COMPLETION_GLOW_START_SCALE := Vector3.ONE * 0.3
 @onready var _cue := $Cue as GimmickCue
 
 
+func _ready() -> void:
+	super()
+	add_to_group(GimmickHurtBox.GROUP)
+
+
+## A mechanism answers to a hit; scenery-clearing Charms strike it instead of breaking it.
+func can_charm_shatter() -> bool:
+	return false
+
+
 func break_from_impact() -> void:
-	# A mechanism responds to a hit without being broken by scenery-clearing abilities.
 	pass
 
 
 func _is_player_hit(damage: DamageContext) -> bool:
 	return (
-		damage != null and damage.source_team == CombatTeams.PLAYER
-		and is_finite(damage.amount_hp) and damage.amount_hp > 0.0
+		damage != null
+		and damage.source_team == CombatTeams.PLAYER
+		and is_finite(damage.amount_hp)
+		and damage.amount_hp > 0.0
 	)
 
 

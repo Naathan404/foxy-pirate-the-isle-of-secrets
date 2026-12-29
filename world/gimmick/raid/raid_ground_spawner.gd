@@ -45,6 +45,8 @@ const BLOCKED_POINT_RADIUS_METERS := 1.5
 @export_group("")
 
 var _unspawned_count: int = 0
+var _extras_on_the_way: int = 0
+var _last_out: EnemyBase
 ## Points where a crack closed because something kept standing on it (a prop, a body), so the
 ## next try picks another spot instead of waiting there forever.
 var _blocked_points: Array[Vector3] = []
@@ -72,6 +74,19 @@ func spawn_wave(wave: RaidWave) -> bool:
 	return true
 
 
+## One more enemy outside the wave plan (a coffin's), raised like the others. Returns it once it
+## is up, or null when the room is gone.
+func spawn_extra(spec: RaidSpawnSpec) -> EnemyBase:
+	_extras_on_the_way += 1
+	var enemy := await _bring_up(spec)
+	_extras_on_the_way -= 1
+	return enemy
+
+
+func has_extras_on_the_way() -> bool:
+	return _extras_on_the_way > 0
+
+
 func _run_wave(wave: RaidWave) -> void:
 	var rumbled_seconds := 0.0
 	while rumbled_seconds < wave.lead_in_seconds:
@@ -86,50 +101,57 @@ func _run_wave(wave: RaidWave) -> void:
 func _spawn_planned(spec: RaidSpawnSpec) -> void:
 	if spec.delay_seconds > 0.0 and not await _wait(spec.delay_seconds):
 		return
-	var crack_seconds := elite_telegraph_seconds if spec.is_elite else telegraph_seconds
-	while true:
-		var point: Variant = _resolve_point(spec)
-		if not point is Vector3:
-			if not await _wait(retry_seconds):
-				return
-			continue
-		var reserved := {"position": point}
-		_pending.append(reserved)
-		var effect := _play_telegraph(point, spec.is_elite, crack_seconds)
-		if not await _wait(crack_seconds):
-			return
-		var spawned := await _emerge_when_clear(point, spec)
-		if not is_inside_tree():
-			return
-		_pending.erase(reserved)
-		if effect != null:
-			if spawned:
-				effect.erupt()
-			else:
-				effect.close()
-		if spawned:
-			break
-		_blocked_points.append(point)
+	if await _bring_up(spec) == null:
+		return
 	_unspawned_count -= 1
 	if _unspawned_count == 0:
 		wave_spawn_finished.emit()
 
 
+## Cracks the ground at the planned point, or the nearest free one, until the enemy is out.
+func _bring_up(spec: RaidSpawnSpec) -> EnemyBase:
+	var crack_seconds := elite_telegraph_seconds if spec.is_elite else telegraph_seconds
+	while true:
+		var point: Variant = _resolve_point(spec)
+		if not point is Vector3:
+			if not await _wait(retry_seconds):
+				return null
+			continue
+		var reserved := {"position": point}
+		_pending.append(reserved)
+		var effect := _play_telegraph(point, spec.is_elite, crack_seconds)
+		if not await _wait(crack_seconds):
+			return null
+		var spawned := await _emerge_when_clear(point, spec)
+		if not is_inside_tree():
+			return null
+		_pending.erase(reserved)
+		if effect != null:
+			if spawned != null:
+				effect.erupt()
+			else:
+				effect.close()
+		if spawned != null:
+			return spawned
+		_blocked_points.append(point)
+	return null
+
+
 ## Brings the enemy out at the cracked point. Foxy may stand close to a crack (it was the
 ## warning); only a body right on the spot blocks it, and the crack then stays open until
 ## the spot is free or `blocked_hold_seconds` pass.
-func _emerge_when_clear(point: Vector3, spec: RaidSpawnSpec) -> bool:
+func _emerge_when_clear(point: Vector3, spec: RaidSpawnSpec) -> EnemyBase:
 	var held_seconds := 0.0
 	while true:
 		_ignore_player_distance = true
 		var spawned := _spawn(point, spec.scene, spec.is_elite)
 		_ignore_player_distance = false
 		if spawned:
-			return true
+			return _last_out
 		if held_seconds >= blocked_hold_seconds or not await _wait(retry_seconds):
-			return false
+			return null
 		held_seconds += retry_seconds
-	return false
+	return null
 
 
 ## Waits on a tween bound to this node, so the wait pauses with the game and simply never
@@ -240,6 +262,7 @@ func _play_telegraph(point: Vector3, is_elite: bool, crack_seconds: float) -> Gr
 ## The enemy climbs out of the ground with its AI and hurtbox off, so nothing can act on or
 ## hit it until it is fully up.
 func _play_emerge(enemy: EnemyBase, is_elite: bool) -> void:
+	_last_out = enemy
 	_shake(elite_emerge_shake_pixels if is_elite else emerge_shake_pixels, EMERGE_SHAKE_SECONDS)
 	var visual := enemy.visual as Node3D
 	if not is_instance_valid(visual):

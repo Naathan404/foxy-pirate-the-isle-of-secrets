@@ -25,7 +25,6 @@ const SHAKE_SECONDS := 0.12
 ## Shown on `Standing` from the first hit: the glowing crack spreads. Same frame.
 @export var cracked_texture: Texture2D
 
-var _blow := GimmickBlow.new()
 var _hits := 0
 var _fallen := false
 var _standing_shape: CollisionShape3D
@@ -50,8 +49,6 @@ func is_fallen() -> bool:
 
 func receive_damage(damage: DamageContext) -> float:
 	if _fallen or damage == null or damage.source_team != CombatTeams.PLAYER:
-		return 0.0
-	if not _blow.is_new(damage):
 		return 0.0
 	_hits += 1
 	if _standing is Sprite3D and cracked_texture != null:
@@ -160,17 +157,9 @@ func _build() -> void:
 	_standing_shape.position.y = STANDING_HEIGHT_METERS * 0.5
 	body.add_child(_standing_shape)
 	add_child(body)
-	# Foxy's attacks look for enemy hurt boxes.
-	_hurt_box = HurtBox.new()
-	_hurt_box.actor = self
-	_hurt_box.team = CombatTeams.NONE
-	_hurt_box.collision_layer = CombatLayers.ENEMY_HURTBOX
-	_hurt_box.collision_mask = 0
-	_hurt_box.monitoring = false
-	var hurt_shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(STANDING_RADIUS_METERS * 3.0, 2.0, STANDING_RADIUS_METERS * 3.0)
-	hurt_shape.shape = box
-	hurt_shape.position.y = 1.0
-	_hurt_box.add_child(hurt_shape)
-	add_child(_hurt_box)
+	_hurt_box = GimmickHurtBox.attach(
+		self,
+		Vector3(STANDING_RADIUS_METERS * 3.0, 2.0, STANDING_RADIUS_METERS * 3.0),
+		_standing,
+		DestructibleProp.SoundMaterial.WOOD
+	)

@@ -1,5 +1,8 @@
+class_name MistyRoomReward
 extends Marker3D
 ## Awards one chest once all of this room's configured conditions are met.
+
+signal chest_dropped(chest: TreasureChest)
 
 const MUSHROOM_BROOD := preload("res://gameplay/enemies/mushroom/mushroom_brood.gd")
 const REWARD_CHEST := preload("res://world/objects/treasure_chest.tscn")
@@ -56,6 +59,11 @@ func _physics_process(_delta: float) -> void:
 func _on_story_flag_set(flag: StringName) -> void:
 	if required_flags.has(flag):
 		_queue_completion_check()
+
+
+## True once the chest was earned, on this visit or an earlier one.
+func has_dropped() -> bool:
+	return _reward_spawned
 
 
 ## Read by the loading screen's effect warmup, which draws the chest's entrance once.
@@ -124,6 +132,7 @@ func _spawn_reward(earned_now: bool) -> void:
 	_room.track_object(chest)
 	if earned_now:
 		CHEST_ARRIVAL.play(chest)
+	chest_dropped.emit(chest)
 
 
 func _all_conditions_met() -> bool:

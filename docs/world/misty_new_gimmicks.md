@@ -105,7 +105,7 @@ Kiểm tra cân bằng vai trò:
 - Dạy luật chung của Misty: sương che những thứ đã từng ở đây.
 - Ba Nấm có sẵn không đổi.
 
-**24 · Quan Tài Trồi** — Dùng chung · Raid ★4 · M
+**24 · Quan Tài Trồi** — Dùng chung · Raid ★4 · M · bản thiết kế đầu; bản đang chạy ở mục "Đã dựng"
 - Từ đợt 2, mỗi đầu đợt có 3–4 quan tài gỗ trồi lên khỏi đất, có vòng bùn báo trước 1 giây. Ai đứng ở chỗ đó bị hất ra, cả Foxy lẫn quái.
 - Quan tài chặn đạn và chặn đường, nên Foxy dùng làm chỗ nấp.
 - **Đánh vào quan tài** thì nó trượt thẳng theo hướng đòn khoảng 6 m. Quái trên đường trượt bị đè: 8 máu, choáng 1,5 s. Quan tài trượt vào Foxy thì Foxy mất 1 máu.
@@ -318,7 +318,8 @@ nay có một trò riêng, không phòng nào khác có.
 - Hình tay bùn và bọt bùn là hình tạm.
 
 **25 · Chuông Neo** — Dùng chung · Raid · `misty_anchor_bell` (29/12/2026, thay cột thu lôi mượn của Coral)
-- Hai chuông ở bờ nam, đông và tây. Đánh chuông thì quái trong 9 m choáng 2 giây; 10 giây sau đánh lại được.
+- Hai chuông ở bờ nam, đông và tây. Đánh chuông thì quái trong 9 m choáng 2 giây; 10 giây sau đánh lại được. Chuông
+  sẵn sàng thì có quầng sáng nhẹ quanh thân, đang nghỉ thì tắt.
 
 **26 · Bướu Rễ Siết** — Dùng chung · Raid · `misty_root_knot`
 - Đánh vào bướu: rễ phóng ra, kéo mọi quái trong 9 m về cách bướu 2 m và giữ 2,5 giây. Kéo được cả
@@ -327,7 +328,8 @@ nay có một trò riêng, không phòng nào khác có.
 
 **32 · Đom Đóm Dẫn Đường** — Ngắm cảnh · ★0 · `misty_firefly_guide`
 - Bầy đom đóm vàng đợi cạnh lối đi. Foxy tới gần (3,2 m) thì chúng bay sang điểm kế tiếp; qua năm
-  điểm thì tụ lại trên chỗ giấu và rương hiện. Đường đi vòng tránh Dây Leo ở góc đông bắc.
+  điểm thì tụ lại trên chỗ giấu và rương hiện. Quái đứng dọc đường để cản Foxy. Foxy không theo
+  trong 5 giây thì cả bầy quay về chỗ ban đầu.
 
 ### Ba phòng còn mỏng (08, 38, 43) — đã dựng 25/12/2026
 
@@ -408,10 +410,11 @@ Kiểm (25/12/2026): chơi thử cả ba bằng script ngoài repo, đủ nhánh
 ## 4. Thứ tự làm đề xuất
 
 **Đã dựng (19/12/2026):** script chung `world/gimmick/misty_mechanisms/misty_shove_object.gd` (chế độ Trượt và Bay, trồi theo đợt Raid).
-- 24 Quan Tài Trồi: 6 quan tài, 3 trồi ở đợt 2 và 3 ở đợt 3. Đã bỏ mộ sủi bản tạm.
+- Đòn đánh trúng gimmick (29/12/2026, `world/gimmick/gimmick_hurt_box.gd`): mọi gimmick đánh được đều chớp sáng, rung và có tiếng khi trúng đòn, và nhận đòn của mọi vũ khí lẫn bùa. Gimmick mới kế thừa `MistyGimmickProp` là có sẵn.
+- 24 Quan Tài Trồi (làm lại 29/12/2026, `misty_coffin.gd`): 6 quan tài, ba đợt đầu mỗi đợt trồi 2. Không đẩy được nữa. Mỗi cái 10 HP, cứ 5 giây đẻ một quái cạnh nó (tối đa 3 con còn sống); còn quan tài thì chưa sang đợt sau.
 - 22 Pháo Hoa Xịt: 6 thùng. Đã bỏ vòng pháo hoa ngẫu nhiên bản tạm.
 - Ảnh đang tạm: quan tài dùng ảnh rương hành lý, thùng pháo hoa dùng ảnh thùng hàng.
-- Kiểm bằng `test_shove_objects.gd`. Phòng 24 có lúc báo 1 FAIL vì quái trong Raid đánh trúng quan tài trước test.
+- Kiểm thùng pháo hoa bằng `test_shove_objects.gd`.
 - 18 Đá Bịt Mạch Máu (đổi luật so với bản thiết kế): mạch còn chảy thì máu tràn chân trụ Duy Trì, đánh không sáng; dòng máu là bùn đỏ chảy từ mạch tới trụ. Mỗi trụ một mạch và một tảng đá, mỗi lần đánh đá lăn 3 m. Đá kẹt chỗ khác 25 giây thì tự về chỗ cũ (thay cho cần gạt). Mạch đã bịt được lưu cờ `misty_18_vent_N_plugged`. Kiểm bằng `test_blood_vents.gd`. Miệng mạch đang mượn ảnh hố chui tô đỏ, bị bùn che: cần art riêng.
   - Lý do đổi luật: trụ chỉ sáng 3,5 giây và phải sáng cả ba cùng lúc, nên người chơi buộc dùng cung, bùn làm chậm không cản được.
 
@@ -427,20 +430,20 @@ Làm trước các cơ chế dùng lại được nhiều lần và đổi cảm
   - 19 Bù Nhìn Mồi: 3 bù nhìn cạnh các bãi bùn. Đòn của Foxy làm bù nhìn quay (6 giây); trong trận, cứ 14 giây một bù nhìn tự quay mà không tốn lượt. Quái trong 10 m bỏ Foxy để đánh bù nhìn. Tay bù nhìn quật mọi thứ trong 3 m mỗi giây: quái 2 máu, Foxy 1. Gãy sau 2 lần quay.
 - 42 Nấm Bật (giải đố): hồ khoét ở góc đông nam có hai đảo; rương thưởng (hiện khi hạ 2 quái còn lại) nằm trên đảo xa. Nấm bờ → đảo giữa → đảo rương, nấm thứ ba đưa Foxy về. Bay 0,8–1,1 giây, không bị đòn. Kiểm bằng `test_bounce_mushrooms.gd`.
 - Phòng đánh (19/12/2026). Kiểm bằng `test_fight_gimmicks.gd`:
-  - 33 Bụi Rào Mọc Lại: 4 bụi rào chắn các khe giữa sân. Foxy chém 2 đòn thì bụi đổ, mọc lại sau 8 giây (báo trước 1 giây). Quái đứng trong bụi lúc mọc lại bị giữ chặt 3 giây; Foxy bị đẩy ra ngoài, không mất máu. Quái không chém được bụi.
+  - 33 Bụi Rào Mọc Lại: 8 hàng cây quây kín chỗ rương rơi ở góc tây bắc (29/12/2026, trước đây là 4 bụi giữa sân, người chơi không hiểu chặt để làm gì). Foxy chém 2 đòn thì bụi đổ, mọc lại sau 8 giây (báo trước 1 giây). Quái đứng trong bụi lúc mọc lại bị giữ chặt 3 giây; Foxy bị đẩy ra ngoài, không mất máu. Quái không chém được bụi.
   - 39 Cây Chết Đổ: 2 cây chết giữa rừng. Foxy đánh 5 đòn thì cây đổ về phía đông hoặc tây, ngược hướng đòn cuối. Đường đổ dài 7 m, sáng lên 0,6 giây rồi đè trúng mọi thứ trong đó (quái 10 máu, Foxy 2). Thân cây nằm lại làm tường thấp. Đã bỏ chuỗi Bông Bật Gió bản 1.
 - Chuông Neo (19/12/2026). Kiểm bằng `test_anchor_bells.gd`:
-  - 41 (giải đố): chuông treo cạnh xác thuyền. Đánh chuông thì ba trụ Duy Trì ngừng tắt trong 6 giây, đủ để bắn sáng cả ba bằng cung. Không có chuông thì mỗi trụ chỉ sáng 1,5 giây. Gợi ý (20/12): khi chưa ai đánh chuông, cứ trụ tắt hai lần thì chuông tự rung nhẹ và toả một vòng sáng mờ, để người chơi bí vì trụ tắt quá nhanh nhìn thấy nó. Đã bỏ phần dấu chân và đào rương ở bản 1: phòng không có rương thứ hai, mà "không thêm nội dung".
-  - 10 (phòng đánh): hai Đom đóm và một Nấm canh rương. Đánh chuông làm Đom đóm trong 8 m rơi xuống, nằm nghỉ 1,5 giây và có thể bị đánh. Nấm trong vùng bị choáng 1,5 giây. Chuông dùng được ngay khi vào phòng và đánh lại sau 8 giây. Thay cho bậc đá nổi ở bản 1.
+  - 41 (giải đố): chuông treo cạnh xác thuyền. Đánh chuông thì ba trụ Duy Trì ngừng tắt trong 6 giây, đủ để thắp cả ba. Không có chuông thì mỗi trụ sáng 4,5 giây; vũ khí và bùa nào cũng thắp được (29/12/2026: bỏ điều kiện dùng cung). Gợi ý (20/12): khi chưa ai đánh chuông, cứ trụ tắt hai lần thì chuông tự rung nhẹ và toả một vòng sáng mờ, để người chơi bí vì trụ tắt quá nhanh nhìn thấy nó. Đã bỏ phần dấu chân và đào rương ở bản 1: phòng không có rương thứ hai, mà "không thêm nội dung".
+  - 10 (phòng đánh): một Đom đóm, một Nấm tinh anh và ba Dây Leo canh rương. Đánh chuông làm Đom đóm trong 8 m rơi xuống, nằm nghỉ 1,5 giây và có thể bị đánh. Nấm trong vùng bị choáng 1,5 giây. Chuông dùng được ngay khi vào phòng và đánh lại sau 8 giây. Thay cho bậc đá nổi ở bản 1.
 - 37 Bóng Xóm Chỉ Trụ (giải đố, 19/12/2026). Kiểm bằng `test_ghost_order.gd`: một bóng người bằng sương (không mặt, không chữ) đứng cạnh trụ Dồn Lực cần nạp tiếp theo. Thứ tự đổi mỗi lần vào phòng. Nạp đúng trụ thì bóng sang trụ kế, mỗi lần một dáng khác (phơi đồ, kéo nước, trẻ con chạy). Nạp sai trụ thì chỉ trụ đó mất sức; các trụ đã nạp đúng vẫn giữ (bản đầu mất cả ba). Nạp đủ ba trụ đúng thứ tự thì trụ Đồng Bộ hoàn tất.
 - 40 Gương Thánh Địa (giải đố, 19/12/2026). Kiểm bằng `test_mirrors.gd`: tia sáng đi từ lối bắc xuống. Ba bệ gương, mỗi nhát chém xoay 45° (25/12/2026: trước đây đòn cách đòn trước dưới 0,45 giây không tính, nên bấm nhanh thì gương đứng im như bị hỏng). Xoay đúng (bắc 1 đòn, tây 3, nam 5) thì tia vòng qua phía tây rồi rọi vào tượng áo choàng: tượng sáng và hai trụ Duy Trì sáng hẳn, chỉ còn nạp hai trụ Dồn Lực. Vẫn bắn sáng hai trụ Duy Trì bằng cung như cũ được. Lưu cờ `misty_room_40_mirror_lit`. Thay cho "sương lối đông tan" ở bản 1: phòng không có lối tắt nào để mở. Quay lại sau khi giải xong thì ba gương đứng ở góc đã giải (`solved_step`), tia vẫn chiếu tới tượng.
-- 16 Chim Đá Đài Phun (giải đố, 19/12/2026). Kiểm bằng `test_bird_chorus.gd`: đài phun cạn ở phía tây, bốn tượng chim quanh. Foxy lại gần (7 m) thì đài phun tưới lần lượt 4 tượng (tượng ướt sáng lên 0,6 giây). Foxy đánh các tượng đúng thứ tự đó thì đài phun chảy lại, hai trụ Duy Trì sáng hẳn và trụ Đồng Bộ nâng hai cầu. Đánh sai thì cả bốn tượng chớp và phát lại đúng giai điệu cũ (bản đầu đổi sang giai điệu mới dài hơn: sai một lần là khó hơn, cắt mạch chơi). Các đòn thừa của combo vào con chim vừa đúng bị bỏ qua. Đánh vào đài phun thì phát lại giai điệu. Lưu cờ `misty_room_16_fountain_flowing`. Bắn sáng trụ bằng cung vẫn được như cũ.
+- 16 Chim Đá Đài Phun (giải đố, 19/12/2026). Kiểm bằng `test_bird_chorus.gd`: đài phun cạn ở phía tây, bốn tượng chim quanh. Foxy lại gần (7 m) thì đài phun tưới lần lượt 4 tượng (tượng ướt sáng lên 0,6 giây). Foxy đánh đủ bốn tượng rồi mới xét (29/12/2026): đúng thứ tự thì đài phun chảy lại và cầu nam nổi, sai thì cả bốn tượng chớp và phát lại đúng giai điệu cũ (bản đầu đổi sang giai điệu mới dài hơn: sai một lần là khó hơn, cắt mạch chơi). Mỗi lượt nước phun đủ bốn con, mỗi con một lần; con đã đánh thì sáng, đánh thêm không tính. Đánh vào đài phun khi chưa đánh tượng nào thì phát lại giai điệu; đang trả lời dở thì không mất gì. Lưu cờ `misty_room_16_fountain_flowing`.
 - 15 Cổng Cống (giải đố, 19/12/2026). Kiểm bằng `test_sluice_gates.gd`: ba ô ruộng (nam có 2 trụ Duy Trì, tây 1, đông 1), nước luôn ngập đúng một ô, ban đầu là ô nam. Ô ngập thành bùn (chậm, không lướt) và trụ trong ô không thắp được; nhưng trụ đã cháy trước khi nước tới vẫn cháy hết thời gian. Cổng tây nối ô tây với ô nam, cổng đông nối ô đông với ô nam. Đánh cổng thì nước chảy sang ô kia sau 1,5 giây (ô mới ngập ngay, ô cũ cạn sau). Cổng không có nước ở hai bên chỉ rung. Trụ cháy 8 giây (trước là 2 giây). Cách giải: dồn nước sang đông, thắp 2 trụ nam và trụ tây, dồn nước về nam, thắp trụ đông. Bỏ cổng cống trang trí khỏi phòng để không lẫn với cổng thật.
 - 12 Bè Nổi Theo Tời (giải đố, 19/12/2026). Kiểm bằng `test_rafts.gd`: góc tây nam thành hồ sâu, giữa hồ có đảo nhỏ với rương. Ba bè nối bờ với đảo (bè bờ, bè giữa, bè đảo), lúc vào phòng bè giữa chìm. Ba tời trên bờ (cả một combo chỉ quay một lần, vì quay hai lần là về như cũ); quay một tời thì bè của nó và các bè kề bên đổi nổi/chìm (tời bờ đổi bè 1–2, tời giữa đổi cả ba, tời đảo đổi bè 2–3). Bè chìm chặn lối. Lời giải: quay mỗi tời một lần (quay tời giữa trước chỉ làm bè giữa nổi, hai bè kia chìm). Không cho bè đang chở Foxy chìm. Ba bè cùng nổi thì giữ luôn (cờ `misty_room_12_rafts_up`). Rương là nội dung thêm của phòng giải đố này. Bầu Nổ cũ giữ nguyên.
 - 02, 10, 33, 39 Nắng Xuyên Tán (thường; làm lại 27/12/2026). Kiểm bằng `test_sunbeams.gd`: mỗi phòng một vệt nắng rộng, rọi từ ngoài mép trên màn hình, trôi thành vòng 1 m trong 40 giây. Chỗ nắng chạm đất rộng 6 m, có vòng xanh bạc hà báo đứng vào được. Foxy đứng trong vòng thì cứ 2 giây hồi 1 máu, vòng đếm chạy theo. Hồi đủ 2 máu thì nắng tắt tới lần nghỉ sau (`RoomStateRegistry`); đầy máu thì không mất lượt. Không hiện chữ (người dùng chốt 27/12/2026): vòng và đồng hồ là đủ.
 - 35 Đèn Lồng Bay (thường, 19/12/2026). Kiểm bằng `test_lanterns.gd`: tám đèn lồng giấy dọc các phố. Foxy đi qua trong 1,8 m thì đèn sáng. Đủ tám đèn thì cả dãy bay lên trời trong khoảng 5 giây rồi tan vào sương. Lần sau quay lại, cột đèn trống và phòng sáng hơn (ánh sáng môi trường ×1,25). Cờ `misty_room_35_lanterns_flown`. Không có thưởng.
 - 31 Đụn Rơm Ẩn Mình (thường, 19/12/2026). Kiểm bằng `test_haystacks.gd`: ba đụn rơm đi xuyên được, mỗi đụn rộng 1,1 m. Foxy ở trong 1 giây thì quái đang đuổi Foxy mất dấu, và không quái nào thấy Foxy khi Foxy còn ở trong. Bước ra thì mọi quái đang không đuổi ai bị bất ngờ: đòn đầu tiên trúng nó gây gấp đôi sát thương, chỉ một đòn. Quái nhìn lại xung quanh sau 1,5 giây. Thêm `EnemyBase.HIDDEN_META`: quái bỏ qua mục tiêu mang meta này. Bỏ đụn rơm trang trí khỏi phòng để không lẫn với đụn trốn được.
-- 01 Ghế Đá Nghỉ Chân (thường, 19/12/2026). Kiểm bằng `test_rest_bench.gd`: hai ghế đá có ô tương tác "Ngồi nghỉ" / "Sit down". Ngồi thì Foxy đứng yên và camera lùi ra thấy cả công viên. Ngồi đủ 3 giây (một lần mỗi lần vào phòng) thì chạy nhanh hơn 10% trong 60 giây, có dòng chữ báo ở cả EN và VI. Bấm đi, lướt, đánh hoặc tương tác thì đứng dậy. Thêm `Player.apply_rest()` và hệ số `rest_move_speed_multiplier` trong `player_swamp_status.gd`. Bỏ ghế trang trí khỏi phòng để không lẫn với ghế ngồi được.
+- 01 Ghế Đá Nghỉ Chân (thường, 19/12/2026). Kiểm bằng `test_rest_bench.gd`: hai ghế đá có ô tương tác "Ngồi nghỉ" / "Sit down". Ngồi thì Foxy khoanh chân trên mặt ghế như ở lửa trại và camera lùi ra thấy cả công viên (29/12/2026: ghế to gấp đôi, có mặt ghế thật để Foxy ngồi lên). Ngồi đủ 3 giây (một lần mỗi lần vào phòng) thì chạy nhanh hơn 10% trong 60 giây, có dòng chữ báo ở cả EN và VI. Bấm đi, lướt, đánh hoặc tương tác thì đứng dậy. Thêm `Player.apply_rest()` và hệ số `rest_move_speed_multiplier` trong `player_swamp_status.gd`. Bỏ ghế trang trí khỏi phòng để không lẫn với ghế ngồi được.
 - 34 Thuyền Độc Mộc (thường, 19/12/2026). Kiểm bằng `test_dugout.gd`. Phòng có thêm một vịnh ở đông nam, giữa vịnh là đảo nhỏ đặt rương. Thuyền buộc ở bờ tây, có ô tương tác "Chèo ra đảo" / "Row to the islet". Thuyền tự chèo 8 giây; trong lúc đó Foxy không mất máu và quái không thấy Foxy. Tới đảo thì Foxy bước lên bờ, tương tác lần nữa ("Chèo về bờ" / "Row back") để quay lại. Dời Đá 01 và Dương xỉ 01 ra xa nước. Quái giữ nguyên.
 - 11 Bóng Người Kéo Xuồng (thường, 19/12/2026). Kiểm bằng `test_ghost_haulers.gd`. Khi Foxy tới gần bờ đông (8 m), bóng sương bốn người hiện dần trên mặt nước, kéo một chiếc xuồng vào bờ trong 6 giây rồi tan. Cảnh không có chữ và không ảnh hưởng gameplay; mỗi lần vào phòng chỉ phát một lần. Chưa gắn với vụ cứu người năm 38, vì lore LOCALIZED chưa có chi tiết này. Ba Nấm và các mạch nước mộ giữ nguyên.
 - 03 Mặt Nước Trong (ngắm cảnh, 19/12/2026). Kiểm bằng `test_clear_pool.gd`. Vũng nước trong ở tây bắc, quanh bờ không có cây hay tàn tích (khóa layout mới `view_spots`). Khi Foxy lội vào, bóng Foxy hiện mờ trên mặt nước, lộn ngược và ngả màu nước, đi theo đúng khung hình đang diễn. Bóng nhạt dần trước khi chạm mép vũng. Bóng chép khung hình từ Sprite3D ẩn mà animation vẫn cập nhật, nên không cần thêm shader hay bản Spine thứ hai.
@@ -472,7 +475,7 @@ Mỗi gimmick có chữ cho người chơi (tên khi tương tác, gợi ý) ph�
 | 36 | 2 | 4,1 s | 7,0 s | giữ |
 | 15 | 2 ô khô | 1,0–1,4 s | 8,0 s | giữ |
 
-Trước khi chỉnh, 17, 18 và 22 chỉ giải được nếu đi đường hoàn hảo, mà còn chưa tính thời gian vung dao. Sau khi chỉnh còn dư khoảng 1 giây cho người chơi thật. Room 41 (cần Cung, trụ 1,5 s) dựa vào chuông giữ trụ 6 giây nên không đổi.
+Trước khi chỉnh, 17, 18 và 22 chỉ giải được nếu đi đường hoàn hảo, mà còn chưa tính thời gian vung dao. Sau khi chỉnh còn dư khoảng 1 giây cho người chơi thật. Room 41 từ 29/12/2026 không cần Cung, trụ sáng 4,5 giây.
 
 ## Nhịp tuyến chính (20/12/2026)
 

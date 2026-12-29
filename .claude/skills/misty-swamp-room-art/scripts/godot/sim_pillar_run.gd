@@ -33,7 +33,7 @@ func _initialize() -> void:
 	var skipped := 0
 	for node: Node in current_scene.find_children("*", "MistySustainPillar", true, false):
 		var pillar := node as MistySustainPillar
-		if pillar.required_weapon != null or pillar.get("_doused") == true:
+		if pillar.get("_doused") == true:
 			skipped += 1
 		else:
 			pillars.append(pillar)
@@ -90,10 +90,17 @@ func _try(order: Array[MistySustainPillar]) -> Dictionary:
 			break
 		pillar.receive_damage(_blow(pillar))
 		if not OS.get_environment("RUN_DEBUG").is_empty():
-			print("RUN hit %s at %.1f s from %s, lit %s" % [
-				pillar.name, elapsed, _foxy.global_position.snapped(Vector3.ONE * 0.1),
-				order.map(func(p: MistySustainPillar) -> bool: return p.is_lit())
-			])
+			print(
+				(
+					"RUN hit %s at %.1f s from %s, lit %s"
+					% [
+						pillar.name,
+						elapsed,
+						_foxy.global_position.snapped(Vector3.ONE * 0.1),
+						order.map(func(p: MistySustainPillar) -> bool: return p.is_lit())
+					]
+				)
+			)
 		if first_hit < 0.0:
 			first_hit = elapsed
 		if order.all(func(p: MistySustainPillar) -> bool: return p.is_lit()):

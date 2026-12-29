@@ -1,14 +1,19 @@
 class_name MistyRestBench
 extends Node3D
-## A park bench (Misty room 01). Interact to sit: Foxy sits still and the camera pulls back over
-## `view_point` so the whole park shows. Sitting `rest_seconds` grants a rest once per visit:
-## `rest_multiplier` times faster for `rest_duration_seconds`. Any move, dash, attack or
-## interact gets her up.
+## A park bench (Misty room 01). Interact to sit: Foxy sits cross-legged on it, as by a campfire,
+## and the camera pulls back over `view_point` so the whole park shows. Sitting `rest_seconds`
+## grants a rest once per visit: `rest_multiplier` times faster for `rest_duration_seconds`.
+## Any move, dash, attack or interact gets her up.
 
 const STAND_ACTIONS: Array[StringName] = [
-	&"up", &"down", &"left", &"right", &"dash", &"normal_attack", &"interact",
+	&"up",
+	&"down",
+	&"left",
+	&"right",
+	&"dash",
+	&"normal_attack",
+	&"interact",
 ]
-const SEAT_OFFSET := Vector3(0.0, 0.0, 0.35)
 const VIEW_DISTANCE_SCALE := 1.7
 const CAMERA_BLEND_SECONDS := 1.2
 const REST_COLOR := Color(0.65, 1.0, 0.77)
@@ -27,6 +32,10 @@ var _rested := false
 
 @onready var _area: Node = $InteractionArea
 @onready var _cue := $Cue as GimmickCue
+## What Foxy sits on. Solid only meanwhile, and well in front of the stone: her art leans back
+## with the camera, so any closer the backrest would cut through her head.
+@onready var _seat := $Seat as StaticBody3D
+@onready var _seat_shape := $Seat/CollisionShape3D as CollisionShape3D
 
 
 func _ready() -> void:
@@ -51,7 +60,13 @@ func _sit(player: Player) -> void:
 	_area.call("set_interaction_enabled", false)
 	_area.call("hide_prompt_immediately")
 	player.blocked = true
-	player.global_position = global_position + global_basis * SEAT_OFFSET
+	_seat_shape.disabled = false
+	var standing_height := player.global_position.y - global_position.y
+	player.global_position = _seat.global_position + Vector3.UP * standing_height
+	player.velocity = Vector3.ZERO
+	player.reset_physics_interpolation()
+	player.last_facing_direction = Vector3.BACK
+	player.performance.sit_down(false)
 	var camera := player.camera as BoundedFollowCamera3D
 	if camera != null:
 		camera.begin_area_framing(self, view_point, VIEW_DISTANCE_SCALE, CAMERA_BLEND_SECONDS)
@@ -85,8 +100,12 @@ func _stand() -> void:
 	else:
 		_cue.reset()
 	set_process(false)
+	# She drops the short way to the ground in front.
+	_seat_shape.disabled = true
 	if is_instance_valid(_player):
 		_player.blocked = false
+		if not _player.dead:
+			_player.performance.stand_up()
 		var camera := _player.camera as BoundedFollowCamera3D
 		if camera != null:
 			camera.end_area_framing(self, CAMERA_BLEND_SECONDS)

@@ -112,6 +112,11 @@ func start_manually() -> void:
 		_start()
 
 
+## Counts `node` among the enemies of the wave until it is gone: a coffin that must be broken.
+func hold_for(node: Node) -> void:
+	_track(node)
+
+
 func _is_waiting_for_flag() -> bool:
 	return (
 		not required_flag.is_empty()
@@ -241,15 +246,11 @@ func _try_advance() -> void:
 	# Leaving the room (death, exit) frees every enemy; that is not a cleared wave.
 	if not is_inside_tree():
 		return
-	if not _active or _advancing or not _spawn_complete:
+	if not _active or _advancing or not _spawn_complete or spawner.has_extras_on_the_way():
 		return
 	var has_next := _wave_index + 1 < waves.size()
 	# The last wave has to be wiped out; earlier ones may hand over early.
-	if (
-		not has_next
-		and wait_for_mushroom_brood
-		and MUSHROOM_BROOD.has_live_brood(get_tree())
-	):
+	if not has_next and wait_for_mushroom_brood and MUSHROOM_BROOD.has_live_brood(get_tree()):
 		return
 	var may_remain := waves[_wave_index + 1].enemies_left_to_start if has_next else 0
 	if _living.size() > may_remain:

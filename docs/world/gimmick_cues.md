@@ -22,7 +22,7 @@ Gimmick **không có chữ nổi** trên đầu. Người chơi đọc nó qua h
 dùng đỏ cho vòng của thứ người chơi nên đánh hoặc bước vào.
 
 `aim` vẽ thêm mũi tên chỉ hướng gimmick sẽ văng khi bị đánh: `FREE` theo hướng ngắm của Foxy
-(thùng pháo, quan tài, đá máu, bầu nổ), `SIDEWAYS` chỉ đông hoặc tây (cây khô). Script đọc
+(thùng pháo, đá máu, bầu nổ), `SIDEWAYS` chỉ đông hoặc tây (cây khô). Script đọc
 `aimed_direction` để biết đòn sắp tới sẽ đẩy gimmick về đâu (khe máu phòng 18 sáng vàng khi hướng
 đẩy đưa đá về phía nó).
 
@@ -45,7 +45,7 @@ dùng đỏ cho vòng của thứ người chơi nên đánh hoặc bước vào
 - `learn_key`: **mọi gimmick mời Foxy thao tác đều phải có**, cùng loại thì chung khóa. Script gọi
   `count_use()` một lần cho mỗi lần dùng được; sau 3 lần (`USES_TO_LEARN`) thẻ thôi hiện ở mọi
   phòng, vòng vẫn còn. Thẻ báo trạng thái (đếm ngược, "Trụ đang ngập nước", tiến độ) vẫn hiện:
-  đó là thẻ không có phím và khác thẻ mời. Trụ cần Cung Bão Tố (41) luôn nhắc tên vũ khí.
+  đó là thẻ không có phím và khác thẻ mời.
 - Hiệu ứng "việc này làm chỗ kia đổi" (nước chim phun, điện chạy tới cầu, bào tử lan) dùng
   [`GimmickSignal.send`](../../world/gimmick/cue/gimmick_signal.gd): một chuỗi giọt sáng bay
   theo vòng cung.

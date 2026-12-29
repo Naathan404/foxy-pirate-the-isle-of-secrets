@@ -500,10 +500,7 @@ func _light_sustain_pillars(scene: Node) -> void:
 		if not vent.is_plugged() and is_instance_valid(vent.rock):
 			vent.rock.global_position = vent.global_position
 	for pillar: MistySustainPillar in _all(scene, "MistySustainPillar"):
-		var hit := _hit(pillar, 1.0)
-		if pillar.required_weapon != null:
-			hit.weapon_id = pillar.required_weapon.weapon_id
-		pillar.receive_damage(hit)
+		pillar.receive_damage(_hit(pillar, 1.0))
 	# After lighting: the gates only move water off pillars that are still dark.
 	_steer_water(scene)
 

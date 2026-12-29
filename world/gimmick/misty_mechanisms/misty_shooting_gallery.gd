@@ -183,21 +183,10 @@ func _make_lantern() -> Node3D:
 	var cue := GimmickCue.new()
 	cue.ring_diameter_meters = LANTERN_RING_METERS
 	lantern.add_child(cue)
-	# Melee and arrows look for enemy hurt boxes.
-	var hurt_box := HurtBox.new()
+	var hurt_box := GimmickHurtBox.attach(
+		lantern, HURT_BOX_SIZE, art, DestructibleProp.SoundMaterial.WOOD
+	)
 	hurt_box.name = &"HurtBox"
-	hurt_box.actor = lantern
-	hurt_box.team = CombatTeams.NONE
-	hurt_box.collision_layer = CombatLayers.ENEMY_HURTBOX
-	hurt_box.collision_mask = 0
-	hurt_box.monitoring = false
-	var shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = HURT_BOX_SIZE
-	shape.shape = box
-	shape.position.y = HURT_BOX_SIZE.y * 0.5
-	hurt_box.add_child(shape)
-	lantern.add_child(hurt_box)
 	return lantern
 
 

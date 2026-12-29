@@ -44,6 +44,7 @@ var _collapse_tween: Tween
 
 
 func _ready() -> void:
+	add_to_group(GimmickHurtBox.GROUP)
 	max_hp = float(maxi(hits_required, 1))
 	super._ready()
 	if is_instance_valid(visual_root):

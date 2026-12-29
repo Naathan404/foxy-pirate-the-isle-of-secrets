@@ -1,7 +1,7 @@
 class_name LastBoat
 extends Node3D
 ## The skiff of the lost crew on the shore of Misty room 11. Looking at it brings Pico down with
-## the errand (PicoMistyErrands). Whoever Foxy has
+## the errand (PicoMistyErrands), so it has to wait until no monster is left. Whoever Foxy has
 ## found waits beside it. Once all three are back and she walks up, they haul it out into the
 ## mist, which sets LAUNCHED_FLAG and earns the chest left on the shore.
 
@@ -26,6 +26,7 @@ const FADE_SECONDS := 2.0
 
 
 func _ready() -> void:
+	add_to_group(LostCrew.BOAT_GROUP)
 	haul.hide()
 	var is_gone: bool = _session.has_story_flag(LostCrew.LAUNCHED_FLAG)
 	skiff.visible = not is_gone
@@ -54,11 +55,11 @@ func _physics_process(_delta: float) -> void:
 
 
 func _on_interaction_requested(_interactor: Player) -> void:
+	if not MistyMonsters.is_room_quiet(get_tree()):
+		_cue.announce("MISTY_11_BOAT_WAIT")
+		return
 	_interaction.set_interaction_enabled(false)
 	_session.set_story_flag(LostCrew.PLACE_FLAG)
-	# Pico spoke before she ever saw this place, and he comes only once.
-	if _session.has_story_flag(LostCrew.HEARD_FLAG):
-		_cue.announce("MISTY_NEW_CLUES")
 
 
 func _launch() -> void:

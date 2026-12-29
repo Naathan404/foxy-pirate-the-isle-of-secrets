@@ -41,7 +41,7 @@ Thứ tự ưu tiên:
 
 | Phòng | Tên file đề xuất | Món | Cao (m) | Kiểu | Trạng thái | Ảnh tạm hiện tại |
 | --- | --- | --- | --- | --- | --- | --- |
-| 24 | `misty_shove_coffin` | Quan tài gỗ thủy thủ, nắp đóng, dây thừng quấn | 1,0 (dài 2) | đứng | nguyên, nứt | rương hành lý |
+| 24 | `misty_shove_coffin` | Quan tài gỗ thủy thủ, nắp đóng, dây thừng quấn | 1,7 (dài 3,4) | đứng | nguyên, nứt | rương hành lý |
 | 22 | `misty_firework_crate` | Thùng pháo hoa gỗ, ngòi thò ra, giấy đỏ bạc màu | 1,1 | đứng | — | thùng hàng |
 | 18 | `misty_blood_vent` | Miệng mạch máu: khe đá nứt có máu trào | — | nằm, 1,6 m | chảy, đã bịt đá | hố chui tô đỏ |
 | 18 | `misty_blood_rock` | Tảng đá đỏ tròn, lăn được | 1,0 | đứng | — | đá tròn thành phố |

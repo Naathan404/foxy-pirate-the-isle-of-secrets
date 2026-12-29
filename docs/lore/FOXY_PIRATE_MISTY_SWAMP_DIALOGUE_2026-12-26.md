@@ -28,7 +28,9 @@ hỏi và chỉ chỗ đèn.
 | FOXY_MISTY_M02_002 | Foxy | Ông biết thứ này mà để tôi đứng đọc cả tấm bia nãy giờ à? | You knew what this was and still made me read that whole thing? |
 | PICO_MISTY_M02_003 | Pico | Thuyền trưởng giỏi phải biết đọc, tân binh ạ! | A good captain needs to know how to read, rookie! |
 | FOXY_MISTY_M02_004 | Foxy | Rồi, thưa thuyền trưởng. | Yes, Captain. |
-| PICO_MISTY_M02_005 | Pico | Hồi trước đứng tận ngoài đầm cũng thấy nó sáng. | You used to see it from across the swamp. |
+| PICO_MISTY_M02_005 | Pico | Hồi trước đứng tận ngoài đầm cũng thấy nó sáng. Lắp lại đủ bốn mảnh là nó xua được đám sương này. | You used to see it from across the swamp. Put its four shards back and it'll burn this fog away. |
+| FOXY_MISTY_M02_005A | Foxy | Thế tìm bốn mảnh đó ở đâu? | So where do I find four shards? |
+| PICO_MISTY_M02_005B | Pico | Quanh cái đầm này thôi, lục kỹ từng góc vào! Bí quá thì tìm Silas, lão lúc nào chẳng có tin để bán. | Somewhere in this swamp, so check every corner! If you get stuck, go see Silas. He always has a rumor to sell. |
 | FOXY_MISTY_M02_006 | Foxy | Thế ông không đi cùng à? | Aren't you coming with me? |
 | PICO_MISTY_M02_007 | Pico | Ta bay trước xem đường! Thuyền trưởng ai lại lội bùn. | I'll fly ahead and scout the way! Captains don't wade through mud. |
 

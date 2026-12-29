@@ -6,8 +6,6 @@
 
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_sustain_pillar.tscn" id="bow_pillar"]
 
-[ext_resource type="Resource" path="res://data/weapon/weapon_bow.tres" id="bow"]
-
 [ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_room_reward.gd" id="room_reward"]
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/harvestable_mangrove_tree.tscn" id="harvest_mangrove"]
@@ -89,18 +87,15 @@ water_cell_runs = PackedInt32Array(-50, -42, -37, -49, -44, -35, -48, -45, -33, 
 
 [node name="SustainPillar1" parent="." instance=ExtResource("bow_pillar")]
 position = Vector3(-6, 0.2941122, 3.5)
-light_seconds = 1.5
-required_weapon = ExtResource("bow")
+light_seconds = 4.5
 
 [node name="SustainPillar2" parent="." instance=ExtResource("bow_pillar")]
 position = Vector3(0, 0.2941122, -0.5)
-light_seconds = 1.5
-required_weapon = ExtResource("bow")
+light_seconds = 4.5
 
 [node name="SustainPillar3" parent="." instance=ExtResource("bow_pillar")]
 position = Vector3(7, 0.2941122, 4.5)
-light_seconds = 1.5
-required_weapon = ExtResource("bow")
+light_seconds = 4.5
 
 [node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("sustain_pillars")]
 position = Vector3(0, 0.2941122, 11)

@@ -3,7 +3,8 @@ extends Node3D
 ## Misty room 31: the empty post the lost scarecrow belongs to. Walking in from room 15 with its
 ## hat shuts the exits with boulders until no monster is left: the ones still living here, or a
 ## fresh wave when the room was already cleared. Then Foxy can hang the hat; the scarecrow takes
-## its place and monsters never return to this room.
+## its place and monsters never return to this room. The won fight drops a chest, and the
+## boulders wait for Foxy to open it.
 
 enum Phase { NO_HAT, CARRYING, FIGHTING, CLEARED, HUNG }
 
@@ -20,6 +21,8 @@ const FADE_SECONDS := 0.4
 
 @export var room: BaseRoom
 @export var gates: Array[RaidBoulderGate] = []
+## Marker with a MistyRoomReward for StrawHatErrand.FIELD_FLAG.
+@export var fight_reward: MistyRoomReward
 @export var activation_area: Area3D
 @export var spawner: RaidGroundSpawner
 ## Rises when the room has no monster left as Foxy brings the hat in.
@@ -117,12 +120,23 @@ func _on_wave_spawn_finished() -> void:
 func _finish_fight() -> void:
 	_phase = Phase.CLEARED
 	set_physics_process(false)
-	room.set_exits_locked(false)
-	for gate: RaidBoulderGate in gates:
-		gate.lower()
 	_cue.finish()
 	_cue.announce("MISTY_HAT_FIELD_QUIET")
 	_interaction.set_interaction_enabled(true)
+	fight_reward.chest_dropped.connect(_on_chest_dropped, CONNECT_ONE_SHOT)
+	_session.set_story_flag(StrawHatErrand.FIELD_FLAG)
+	if fight_reward.has_dropped():
+		_open_room()
+
+
+func _on_chest_dropped(chest: TreasureChest) -> void:
+	chest.destroyed.connect(_open_room, CONNECT_ONE_SHOT)
+
+
+func _open_room() -> void:
+	room.set_exits_locked(false)
+	for gate: RaidBoulderGate in gates:
+		gate.lower()
 
 
 func _on_interaction_requested(_player: Player) -> void:

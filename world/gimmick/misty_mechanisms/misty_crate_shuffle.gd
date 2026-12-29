@@ -36,7 +36,9 @@ const CRATE_BOX := Vector3(1.3, 1.7, 1.0)
 const CRATE_RING_METERS := 2.3
 const CARD_HEIGHT_METERS := 2.4
 const COIN_SPOTS: Array[Vector3] = [
-	Vector3(-0.32, 0.22, 0.1), Vector3(0.32, 0.22, 0.1), Vector3(0.0, 0.26, 0.22),
+	Vector3(-0.32, 0.22, 0.1),
+	Vector3(0.32, 0.22, 0.1),
+	Vector3(0.0, 0.26, 0.22),
 ]
 const COIN_METERS := 0.5
 const HOP_METERS := 1.25
@@ -247,7 +249,6 @@ class Crate:
 	var art: Sprite3D
 	var cue: GimmickCue
 	var _shape: CollisionShape3D
-	var _blow := GimmickBlow.new()
 
 	func build(crate_cue: GimmickCue) -> void:
 		art = Sprite3D.new()
@@ -270,22 +271,12 @@ class Crate:
 		_shape = _make_shape()
 		body.add_child(_shape)
 		add_child(body)
-		# Melee and arrows look for enemy hurt boxes.
-		var hurt_box := HurtBox.new()
-		hurt_box.actor = self
-		hurt_box.team = CombatTeams.NONE
-		hurt_box.collision_layer = CombatLayers.ENEMY_HURTBOX
-		hurt_box.collision_mask = 0
-		hurt_box.monitoring = false
-		hurt_box.add_child(_make_shape())
-		add_child(hurt_box)
+		GimmickHurtBox.attach(self, CRATE_BOX, art, DestructibleProp.SoundMaterial.WOOD)
 
 	func receive_damage(damage: DamageContext) -> float:
 		if damage == null or damage.source_team != CombatTeams.PLAYER:
 			return 0.0
-		# A swing begun while the crates still move must not pick one when they stop.
-		if _blow.is_new(damage):
-			struck.emit()
+		struck.emit()
 		return 0.0
 
 	func is_solid() -> bool:

@@ -26,7 +26,6 @@ const LINE_HEIGHT_METERS := 0.08
 @export var step_textures: Array[Texture2D] = []
 
 var _visual: Sprite3D
-var _blow := GimmickBlow.new()
 var _direction_mark: Sprite3D
 
 @onready var _cue := $Cue as GimmickCue
@@ -64,8 +63,6 @@ func reflect(direction: Vector3) -> Vector3:
 
 func receive_damage(damage: DamageContext) -> float:
 	if damage == null or damage.source_team != CombatTeams.PLAYER:
-		return 0.0
-	if not _blow.is_new(damage):
 		return 0.0
 	step = (step + 1) % STEPS
 	_cue.count_use()
@@ -110,17 +107,6 @@ func _build() -> void:
 	shape.position.y = BODY_HEIGHT_METERS * 0.5
 	body.add_child(shape)
 	add_child(body)
-	# Melee and arrows look for enemy hurt boxes.
-	var hurt_box := HurtBox.new()
-	hurt_box.actor = self
-	hurt_box.team = CombatTeams.NONE
-	hurt_box.collision_layer = CombatLayers.ENEMY_HURTBOX
-	hurt_box.collision_mask = 0
-	hurt_box.monitoring = false
-	var hurt_shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(1.4, BODY_HEIGHT_METERS, 1.4)
-	hurt_shape.shape = box
-	hurt_shape.position.y = BODY_HEIGHT_METERS * 0.5
-	hurt_box.add_child(hurt_shape)
-	add_child(hurt_box)
+	GimmickHurtBox.attach(
+		self, Vector3(1.4, BODY_HEIGHT_METERS, 1.4), _visual, DestructibleProp.SoundMaterial.STONE
+	)

@@ -1,10 +1,9 @@
 class_name MistyShoveObject
 extends Node3D
-## A heavy object that any hit shoves along the hit's direction: a coffin that slides and crushes,
+## A heavy object that any hit shoves along the hit's direction: a boulder that rolls and crushes,
 ## or a firework crate that flies and bursts. Foxy's and enemies' attacks both shove it, and what
 ## it runs into is hurt whichever side it is on, so the player can aim it at enemies.
 ##
-## With `stage`, it stays underground until wave `appear_wave` starts, then rises (Misty raids).
 ## Builds its own body, hurt box and sprite from the exports, so one scene serves every look.
 
 signal shoved(direction: Vector3)
@@ -30,15 +29,12 @@ const RISE_DEPTH_METERS := 2.4
 const RISE_SECONDS := 0.6
 ## A rising object turns solid only once nobody stands inside it, so no one gets stuck.
 const RISE_SOLID_WAIT_MAX_SECONDS := 3.0
-const BREAK_SECONDS := 0.35
 ## Launch mode: peak height of the crate's flight arc.
 const LAUNCH_ARC_METERS := 1.6
 
 @export var mode: Mode = Mode.SLIDE
 @export_group("Look")
 @export var texture: Texture2D
-## Shown after the first shove of an object that breaks (a cracked coffin). Same frame as `texture`.
-@export var worn_texture: Texture2D
 @export_range(0.001, 0.05, 0.0001) var sprite_pixel_size: float = 0.0107
 @export var sprite_modulate := Color.WHITE
 @export_group("Movement")
@@ -48,22 +44,16 @@ const LAUNCH_ARC_METERS := 1.6
 @export_group("Damage")
 @export_range(0.0, 50.0, 0.5) var enemy_damage_hp: float = 8.0
 @export_range(0.0, 10.0, 0.25) var player_damage_hp: float = 1.0
-## Slide mode: shoves it survives; it breaks when it stops after the last one. 0 = never breaks.
-@export_range(0, 10) var shoves_before_breaking: int = 2
 ## Launch mode: the burst where the crate lands; hurts Foxy and enemies alike.
 @export var burst_profile: StormStrikeProfile
 @export_group("Reset")
 ## Sinks and rises back at its start after resting this long away from it (puzzle rocks stuck
 ## in a corner). 0 = never.
 @export_range(0.0, 120.0, 1.0, "suffix:s") var return_home_seconds: float = 0.0
-@export_group("Raid Entrance")
-@export var stage: RaidStage
-@export_range(1, 16) var appear_wave: int = 1
 
 var _moving := false
 var _direction := Vector3.ZERO
 var _remaining_meters := 0.0
-var _shoves := 0
 var _hit_this_move: Array[Node] = []
 var _hidden := false
 var _locked := false
@@ -73,7 +63,6 @@ var _body: StaticBody3D
 var _body_shape: CollisionShape3D
 var _hurt_box: HurtBox
 var _visual: Node3D
-var _sprite: Sprite3D
 var _sweep_shape := SphereShape3D.new()
 
 @onready var _cue := get_node_or_null("Cue") as GimmickCue
@@ -83,11 +72,6 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	_home = global_position
 	_build()
-	if stage != null:
-		_hide_underground()
-		stage.wave_started.connect(_on_wave_started)
-		if appear_wave <= 1:
-			stage.started.connect(_rise)
 	if _locked:
 		# A vent plugged on an earlier visit pinned this rock before its cue was ready.
 		_invite(false)
@@ -126,7 +110,7 @@ func lock_at(point: Vector3) -> void:
 	global_position = Vector3(point.x, global_position.y, point.z)
 
 
-## False while it waits underground for its raid wave.
+## False while it sinks away and comes back up at its start.
 func is_risen() -> bool:
 	return not _hidden
 
@@ -190,13 +174,7 @@ func _finish_move() -> void:
 	if mode == Mode.LAUNCH:
 		_burst()
 		return
-	_shoves += 1
-	if shoves_before_breaking > 0 and _shoves >= shoves_before_breaking:
-		_break_apart()
-		return
 	_invite(true)
-	if worn_texture != null and _sprite != null:
-		_sprite.texture = worn_texture
 
 
 ## Shows the strike ring only while a hit would move it.
@@ -249,15 +227,10 @@ func _hit_along_path() -> void:
 
 func _burst() -> void:
 	if burst_profile != null:
-		StormStrike.spawn(get_parent(), global_position, burst_profile, burst_profile.telegraph_seconds)
+		StormStrike.spawn(
+			get_parent(), global_position, burst_profile, burst_profile.telegraph_seconds
+		)
 	queue_free()
-
-
-func _break_apart() -> void:
-	_set_solid(false)
-	var tween := create_tween()
-	tween.tween_property(_visual, "scale", Vector3(1.2, 0.05, 1.2), BREAK_SECONDS)
-	tween.tween_callback(queue_free)
 
 
 func _count_rest(delta: float) -> void:
@@ -274,11 +247,6 @@ func _count_rest(delta: float) -> void:
 		_rise()
 
 
-func _on_wave_started(number: int) -> void:
-	if number == appear_wave and _hidden:
-		_rise()
-
-
 func _hide_underground() -> void:
 	_hidden = true
 	_invite(false)
@@ -288,8 +256,6 @@ func _hide_underground() -> void:
 
 
 func _rise() -> void:
-	if not _hidden:
-		return
 	_visual.visible = true
 	var tween := create_tween()
 	tween.tween_property(_visual, "position:y", 0.0, RISE_SECONDS)
@@ -351,21 +317,6 @@ func _build() -> void:
 	_body.add_child(_body_shape)
 	add_child(_body)
 
-	# Hit by Foxy's attacks (which look for enemy hurt boxes) and enemies' (which look for hers).
-	_hurt_box = HurtBox.new()
-	_hurt_box.actor = self
-	_hurt_box.team = CombatTeams.NONE
-	_hurt_box.collision_layer = CombatLayers.PLAYER_HURTBOX | CombatLayers.ENEMY_HURTBOX
-	_hurt_box.collision_mask = 0
-	_hurt_box.monitoring = false
-	var hurt_shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(footprint_radius_meters * 2.2, height * 1.2, footprint_radius_meters * 2.2)
-	hurt_shape.shape = box
-	hurt_shape.position.y = height * 0.6
-	_hurt_box.add_child(hurt_shape)
-	add_child(_hurt_box)
-
 	_visual = Node3D.new()
 	add_child(_visual)
 	var sprite := Sprite3D.new()
@@ -378,7 +329,14 @@ func _build() -> void:
 	if texture != null:
 		sprite.offset.y = texture.get_height() * 0.5
 	_visual.add_child(sprite)
-	_sprite = sprite
+	# Hit by Foxy's attacks (which look for enemy hurt boxes) and enemies' (which look for hers).
+	_hurt_box = GimmickHurtBox.attach(
+		self,
+		Vector3(footprint_radius_meters * 2.2, height * 1.2, footprint_radius_meters * 2.2),
+		_visual,
+		DestructibleProp.SoundMaterial.WOOD,
+		CombatLayers.PLAYER_HURTBOX | CombatLayers.ENEMY_HURTBOX
+	)
 	if mode == Mode.LAUNCH and burst_profile != null:
 		_add_fuse_glow()
 

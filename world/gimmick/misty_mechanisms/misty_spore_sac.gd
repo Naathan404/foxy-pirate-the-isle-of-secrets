@@ -147,16 +147,10 @@ func _show_chain_to(sac: MistySporeSac) -> void:
 
 func _build_hurt_box() -> void:
 	# Foxy's attacks look for enemy hurt boxes, enemies' attacks for hers: take both.
-	var hurt_box := HurtBox.new()
-	hurt_box.actor = self
-	hurt_box.team = CombatTeams.NONE
-	hurt_box.collision_layer = CombatLayers.PLAYER_HURTBOX | CombatLayers.ENEMY_HURTBOX
-	hurt_box.collision_mask = 0
-	hurt_box.monitoring = false
-	var shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(1.4, HURT_BOX_HEIGHT_METERS, 1.4)
-	shape.shape = box
-	shape.position.y = HURT_BOX_HEIGHT_METERS * 0.5
-	hurt_box.add_child(shape)
-	add_child(hurt_box)
+	GimmickHurtBox.attach(
+		self,
+		Vector3(1.4, HURT_BOX_HEIGHT_METERS, 1.4),
+		_visual,
+		DestructibleProp.SoundMaterial.FOLIAGE,
+		CombatLayers.PLAYER_HURTBOX | CombatLayers.ENEMY_HURTBOX
+	)

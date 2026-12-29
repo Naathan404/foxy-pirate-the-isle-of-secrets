@@ -57,7 +57,6 @@ var _at := 0
 var _spun := 0.0
 var _step_left := 0.0
 var _ring: Sprite3D
-var _blow := GimmickBlow.new()
 
 @onready var _cue := $Cue as GimmickCue
 
@@ -78,8 +77,6 @@ func _ready() -> void:
 
 func receive_damage(damage: DamageContext) -> float:
 	if damage == null or damage.source_team != CombatTeams.PLAYER:
-		return 0.0
-	if not _blow.is_new(damage):
 		return 0.0
 	if phase == Phase.IDLE:
 		_spin()
@@ -210,17 +207,4 @@ func _play(sound: AudioStream, volume_db: float, pitch: float) -> void:
 
 
 func _build_hurt_box() -> void:
-	# Melee and arrows look for enemy hurt boxes.
-	var hurt_box := HurtBox.new()
-	hurt_box.actor = self
-	hurt_box.team = CombatTeams.NONE
-	hurt_box.collision_layer = CombatLayers.ENEMY_HURTBOX
-	hurt_box.collision_mask = 0
-	hurt_box.monitoring = false
-	var shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = HURT_BOX_SIZE
-	shape.shape = box
-	shape.position.y = HURT_BOX_SIZE.y * 0.5
-	hurt_box.add_child(shape)
-	add_child(hurt_box)
+	GimmickHurtBox.attach(self, HURT_BOX_SIZE, $Post, DestructibleProp.SoundMaterial.WOOD)

@@ -9,12 +9,6 @@
 
 [ext_resource type="PackedScene" path="res://world/gimmick/fog/dense_fog_zone.tscn" id="dense_fog"]
 
-[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/guardian_attacker_elite_mushroom.tscn" id="elite_mushroom"]
-
-[ext_resource type="PackedScene" uid="uid://brbwmwi1i7d8n" path="res://gameplay/enemies/venom_vine/elite_venom_vine.tscn" id="elite_vine"]
-
-[ext_resource type="PackedScene" uid="uid://dsdij5n1mx7mt" path="res://gameplay/enemies/firefly/firefly.tscn" id="firefly"]
-
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_fog_lantern.tscn" id="fog_lantern"]
 
 [ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/misty_swamp_room_27_ground.tres" id="ground_variant"]
@@ -111,6 +105,31 @@ scene = ExtResource("guardian_attacker")
 anchor = 1
 offset_meters = Vector2(13.5, 2.5)
 
+[sub_resource type="Resource" id="Spawn_SouthMushroom"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("guardian_attacker")
+anchor = 1
+offset_meters = Vector2(-1, 15)
+
+[sub_resource type="Resource" id="Spawn_NorthMushroom"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("guardian_attacker")
+anchor = 1
+offset_meters = Vector2(2.5, -14)
+
+[sub_resource type="Resource" id="Spawn_SouthWestMushroom"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("guardian_attacker")
+anchor = 1
+offset_meters = Vector2(-4, 14)
+delay_seconds = 0.6
+
+[sub_resource type="Resource" id="Spawn_NorthVine"]
+script = ExtResource("raid_spawn")
+scene = ExtResource("vine")
+anchor = 1
+offset_meters = Vector2(0, -9.2)
+
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("raid_wave")
 lead_in_seconds = 0.0
@@ -132,33 +151,20 @@ script = ExtResource("raid_wave")
 lead_in_seconds = 0.0
 spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_WestMushroom"), SubResource("Spawn_EastMushroom")])
 
-[sub_resource type="Resource" id="Spawn_SouthFirefly"]
-script = ExtResource("raid_spawn")
-scene = ExtResource("firefly")
-anchor = 1
-offset_meters = Vector2(-1, 15)
-
 [sub_resource type="Resource" id="Wave_4"]
 script = ExtResource("raid_wave")
 lead_in_seconds = 0.0
-spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_SouthFirefly"), SubResource("Spawn_ExtraSouthVine")])
-
-[sub_resource type="Resource" id="Spawn_NorthEliteMushroom"]
-script = ExtResource("raid_spawn")
-scene = ExtResource("elite_mushroom")
-is_elite = true
-anchor = 1
-offset_meters = Vector2(2.5, -14)
+spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_SouthMushroom"), SubResource("Spawn_ExtraSouthVine")])
 
 [sub_resource type="Resource" id="Wave_5"]
 script = ExtResource("raid_wave")
 lead_in_seconds = 0.0
-spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_NorthEliteMushroom")])
+spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_NorthMushroom"), SubResource("Spawn_WestMushroom")])
 
 [sub_resource type="Resource" id="Wave_6"]
 script = ExtResource("raid_wave")
 lead_in_seconds = 0.0
-spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_SouthFirefly"), SubResource("Spawn_ExtraNorthVine")])
+spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_SouthMushroom"), SubResource("Spawn_ExtraNorthVine")])
 
 [sub_resource type="Resource" id="Spawn_EastUpperVine"]
 script = ExtResource("raid_spawn")
@@ -188,24 +194,10 @@ script = ExtResource("raid_wave")
 lead_in_seconds = 0.0
 spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_WestVine"), SubResource("Spawn_EastLowerVine")])
 
-[sub_resource type="Resource" id="Spawn_NorthEliteVine"]
-script = ExtResource("raid_spawn")
-scene = ExtResource("elite_vine")
-is_elite = true
-anchor = 1
-offset_meters = Vector2(0, -9.2)
-
-[sub_resource type="Resource" id="Spawn_SouthEliteMushroom"]
-script = ExtResource("raid_spawn")
-scene = ExtResource("elite_mushroom")
-is_elite = true
-anchor = 1
-offset_meters = Vector2(-1, 15)
-
 [sub_resource type="Resource" id="Wave_9"]
 script = ExtResource("raid_wave")
 lead_in_seconds = 0.0
-spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_NorthEliteVine"), SubResource("Spawn_SouthEliteMushroom")])
+spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_NorthVine"), SubResource("Spawn_SouthMushroom"), SubResource("Spawn_SouthWestMushroom"), SubResource("Spawn_EastMushroom")])
 
 [node name="room_27" unique_id=378238792 instance=ExtResource("1_base")]
 editor_description = "27 — Raid Đầm Rêu Cổ | Raid"
@@ -278,7 +270,7 @@ reward_marker = NodePath("../RaidRewardPoint")
 lockdown_room = NodePath("..")
 gates = [NodePath("../RaidGateNorth"), NodePath("../RaidGateWest")]
 completion_flag = &"misty_room_27_raid_cleared"
-max_hp = 20.0
+max_hp = 25.0
 
 [node name="CombatFog" parent="." index="8" unique_id=340690194 instance=ExtResource("dense_fog")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2941122, 0)
@@ -341,7 +333,7 @@ quiet_flag = &"misty_room_27_raid_cleared"
 
 [node name="RoomEnemies" type="Node3D" parent="."]
 
-[node name="Firefly1" parent="RoomEnemies" instance=ExtResource("firefly")]
+[node name="Mushroom2" parent="RoomEnemies" instance=ExtResource("15_15jsi")]
 position = Vector3(8, 0.2941, 12)
 
 [node name="VenomVine1" parent="RoomEnemies" instance=ExtResource("vine")]

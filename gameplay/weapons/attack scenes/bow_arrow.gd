@@ -317,6 +317,11 @@ func _sweep_arrow(destination: Vector3) -> Dictionary:
 			query.motion = Vector3.ZERO
 			overlaps = space.intersect_shape(query, MAX_SWEEP_CONTACTS)
 		var excluded := query.exclude.duplicate()
+		# A gimmick's body stands inside its hurt box: touching both is a hit, not a wall.
+		overlaps.sort_custom(
+			func(first: Dictionary, second: Dictionary) -> bool:
+				return first.collider is HurtBox and not second.collider is HurtBox
+		)
 		for overlap in overlaps:
 			var hurtbox := overlap.collider as HurtBox
 			if (
@@ -371,7 +376,7 @@ func _sweep_low_target(destination: Vector3) -> Dictionary:
 			or not is_instance_valid(hurtbox.actor)
 			or hurtbox.team == context.team
 			or not (
-				hurtbox.actor is DestructibleProp
+				HarpoonThrust.is_scenery(hurtbox.actor)
 				or hurtbox.actor is CrabEgg
 				or hurtbox.actor is FireflyEnemy
 			)

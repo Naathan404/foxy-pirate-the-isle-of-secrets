@@ -11,7 +11,7 @@ Code nằm trong `world/gimmick/star_lantern/`.
 
 | Bước | Điều xảy ra |
 | --- | --- |
-| 1 | `room_35`: Foxy tới gần đèn lớn thì cảnh ngắn tự chạy (một lần): đọc câu khắc, rồi Pico tới (M02). Nhiệm vụ "Thắp lại Đèn Sao Dẫn Lối" mở, không khoanh chỗ nào có mảnh. Phòng giữ mảnh mà Foxy đã đi qua thì hiện luôn trong nhật ký và trên bản đồ (`27` nằm trên đường chính nên thường có sẵn); các chỗ còn lại tự tìm hoặc mua tin của Silas ở `09` và `38`, 75 vàng một tin. Trước đó không phòng nào nhắc tới đèn. Bốn mảnh nhặt được theo thứ tự nào cũng được, cả khi chưa từng tới 35: bệ trồi lên ngay khi xong thử thách. |
+| 1 | `room_35`: Foxy tới gần đèn lớn thì cảnh ngắn tự chạy (một lần): đọc câu khắc, rồi Pico tới (M02). Nhiệm vụ "Thắp lại Đèn Sao Dẫn Lối" mở, không khoanh chỗ nào có mảnh. Phòng giữ mảnh mà Foxy đã đi qua thì hiện luôn trong nhật ký và trên bản đồ (`27` nằm trên đường chính nên thường có sẵn); các chỗ còn lại tự tìm hoặc mua tin của Silas ở `09` và `38`, 75 vàng một tin. Pico nói rõ hai cách này trong M02; sau đó tương tác lại với đèn khi còn thiếu mảnh thì Foxy tự nhắc (`star_missing`). Trước đó không phòng nào nhắc tới đèn. Bốn mảnh nhặt được theo thứ tự nào cũng được, cả khi chưa từng tới 35: bệ trồi lên ngay khi xong thử thách. |
 | 2 | Xong thử thách của phòng thì bệ mảnh đèn trồi lên, camera lia tới. Đi vào bệ là nhận. |
 | 3 | `room_35`: sương dày chặn cửa tây, lối duy nhất vào thành phố. Lại gần đèn thì chữ nổi báo số mảnh đã tìm ("Mảnh Đèn Sao 1/4"). Đủ bốn mới lắp được, lắp một lượt như Ngọc Triều. |
 | 4 | Đủ bốn mảnh: đèn bừng sáng, sương tan, cửa sang `room_36` mở hẳn. Từ đó sương nền của mọi phòng Misty còn 55% (`MistyRoomLook.STAR_LIT_FOG_SHARE`). |

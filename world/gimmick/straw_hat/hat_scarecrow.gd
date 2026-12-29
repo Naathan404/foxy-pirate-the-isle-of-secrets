@@ -70,7 +70,7 @@ var _standing_color := Color.WHITE
 func _ready() -> void:
 	_standing_texture = _figure.texture
 	_standing_color = _figure.modulate
-	_build_hurt_box()
+	GimmickHurtBox.attach(self, HURT_BOX_SIZE, _figure, DestructibleProp.SoundMaterial.WOOD)
 
 
 func _physics_process(delta: float) -> void:
@@ -279,19 +279,3 @@ func _make_damage(amount_hp: float) -> DamageContext:
 	damage.base_amount_hp = amount_hp
 	damage.origin = global_position
 	return damage
-
-
-func _build_hurt_box() -> void:
-	var hurt_box := HurtBox.new()
-	hurt_box.actor = self
-	hurt_box.team = CombatTeams.NONE
-	hurt_box.collision_layer = CombatLayers.ENEMY_HURTBOX
-	hurt_box.collision_mask = 0
-	hurt_box.monitoring = false
-	var shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = HURT_BOX_SIZE
-	shape.shape = box
-	shape.position.y = HURT_BOX_SIZE.y * 0.5
-	hurt_box.add_child(shape)
-	add_child(hurt_box)

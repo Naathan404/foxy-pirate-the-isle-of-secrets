@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/objects/destructible_prop.tscn" id="base"]
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_coffin.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_shove_coffin.png" id="art"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_shove_coffin_cracked.png" id="cracked"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/mushroom/mushroom.tscn" id="mushroom"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/venom_vine.tscn" id="venom_vine"]
+[ext_resource type="PackedScene" path="res://world/gimmick/cue/gimmick_cue.tscn" id="cue"]
+
+[sub_resource type="BoxShape3D" id="Hit"]
+size = Vector3(3.2, 2, 1.8)
+
+[sub_resource type="BoxShape3D" id="Body"]
+size = Vector3(2.9, 1, 1.2)
+
+[node name="MistyCoffin" node_paths=PackedStringArray("visual_root", "fragment_source") instance=ExtResource("base")]
+editor_description = "Sailor coffin (Misty room 24): rises with its raid wave, lets a monster out beside it every 5 s, and breaks after 10 HP."
+script = ExtResource("script")
+monsters = Array[PackedScene]([ExtResource("mushroom"), ExtResource("mushroom"), ExtResource("venom_vine")])
+cracked_texture = ExtResource("cracked")
+max_hp = 10.0
+sound_material = 2
+visual_root = NodePath("Visual/Sprite3D")
+fragment_source = NodePath("Visual/Sprite3D")
+fragment_count = 16
+drop_chance = 0.0
+
+[node name="Sprite3D" type="Sprite3D" parent="Visual"]
+offset = Vector2(0, 38.5)
+pixel_size = 0.0182
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture = ExtResource("art")
+
+[node name="CollisionShape3D" parent="HurtBox" index="0"]
+shape = SubResource("Hit")
+
+[node name="CollisionShape3D" parent="MovementBody" index="0"]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("Body")
+disabled = false
+
+[node name="Cue" parent="." instance=ExtResource("cue")]
+prompt = "MISTY_CUE_COFFIN"
+card_height_meters = 2.6
+learn_key = &"coffin"
+ring_diameter_meters = 4.6

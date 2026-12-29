@@ -39,8 +39,6 @@
 
 [ext_resource type="PackedScene" path="res://world/gimmick/fog/ambient_fog_cloud.tscn" id="ambient_fog"]
 
-[ext_resource type="PackedScene" path="res://gameplay/enemies/firefly/firefly.tscn" id="firefly"]
-
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/avicennia_tree.tscn" id="harvest_avicennia"]
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/swamp_fern.tscn" id="harvest_fern"]
@@ -95,6 +93,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_root_wall.tscn" id="city_root_wall"]
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_mud_hand.tscn" id="mud_hand"]
 [ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_gimmick_clock.gd" id="gimmick_clock"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/elite_venom_vine.tscn" id="elite_venom_vine"]
 
 [sub_resource type="Resource" id="Spawn_1_1"]
 script = ExtResource("raid_spawn_spec")
@@ -111,9 +110,9 @@ delay_seconds = 0.4
 
 [sub_resource type="Resource" id="Spawn_1_3"]
 script = ExtResource("raid_spawn_spec")
-scene = ExtResource("firefly")
 offset_meters = Vector2(0, -6)
 delay_seconds = 1.2
+scene = ExtResource("mushroom")
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("raid_wave")
@@ -156,15 +155,16 @@ offset_meters = Vector2(0, -3)
 
 [sub_resource type="Resource" id="Spawn_3_2"]
 script = ExtResource("raid_spawn_spec")
-scene = ExtResource("firefly")
 offset_meters = Vector2(-5, -4)
 delay_seconds = 1.6
+scene = ExtResource("elite_venom_vine")
+is_elite = true
 
 [sub_resource type="Resource" id="Spawn_3_3"]
 script = ExtResource("raid_spawn_spec")
-scene = ExtResource("firefly")
 offset_meters = Vector2(5, -4)
 delay_seconds = 2
+scene = ExtResource("mushroom")
 
 [sub_resource type="Resource" id="Wave_3"]
 script = ExtResource("raid_wave")
