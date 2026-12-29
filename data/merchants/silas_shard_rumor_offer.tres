@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="MerchantOffer" format=3]
+[gd_resource type="Resource" script_class="MerchantOffer" format=3 uid="uid://cg7d4yd7cbnjl"]
 
 [ext_resource type="Script" uid="uid://buhrolk03pgyv" path="res://gameplay/merchant/merchant_offer.gd" id="1_offer"]
 [ext_resource type="Script" uid="uid://ctgfs8oma6tdq" path="res://gameplay/inventory/base_item.gd" id="2_item"]

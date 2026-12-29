@@ -495,7 +495,6 @@ rooms = Array[ExtResource("2_imd3g")]([SubResource("Resource_2wtv7"), SubResourc
 [sub_resource type="Resource" id="Resource_sww1s"]
 script = ExtResource("2_imd3g")
 scene_path = "res://world/biomes/misty_swamp/map/room_00.tscn"
-cell = Vector2i(0, 0)
 display_name = "Mistwood Landing"
 map_texture = ExtResource("art_misty_melaleuca")
 marker = 1
