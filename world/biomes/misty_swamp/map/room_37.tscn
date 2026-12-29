@@ -114,7 +114,7 @@ completion_flag = &"misty_room_37_reward_earned"
 required_flags = Array[StringName]([&"misty_room_37_sync_done"])
 
 [node name="DistrictGimmicks" type="Node3D" parent="."]
-editor_description = "The dry fountain: no water shows the order any more. Each bird's flowers (1 to 5) give its place; one bird has lost its flowers, so Foxy works it out from the rest."
+editor_description = "The dry fountain: no water shows the order any more. Each bird's flowers (1 to 5) give its place; the fourth bird's four flowers have withered, easy to miss but still there."
 
 [node name="BirdWest" parent="DistrictGimmicks" instance=ExtResource("misty_bird_statue")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.2941122, 4)
@@ -130,6 +130,8 @@ flower_count = 3
 
 [node name="BirdNorthWest" parent="DistrictGimmicks" instance=ExtResource("misty_bird_statue")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.2941122, -8)
+flower_count = 4
+wilted = true
 
 [node name="BirdEast" parent="DistrictGimmicks" instance=ExtResource("misty_bird_statue")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.2941122, 6)

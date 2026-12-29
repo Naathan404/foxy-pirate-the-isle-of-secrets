@@ -15,11 +15,14 @@ const FLOWER_WIDTH_METERS := 0.85
 const FLOWER_RING_METERS := 1.5
 ## Flowers stand this far apart along the arc in front of the bird, where nothing hides them.
 const FLOWER_STEP_DEGREES := 34.0
+const WILTED_COLOR := Color(0.42, 0.3, 0.2)
 
 ## The bird glistening under the fountain's jet. Same frame as the dry art on `Visual`.
 @export var lit_texture: Texture2D
 ## Flowers growing at its feet: its place in the order of a dry fountain (room 37). 0 = none.
 @export_range(0, 6) var flower_count: int = 0
+## Its flowers have withered: dark, but still there to count.
+@export var wilted: bool = false
 
 var _visual: Sprite3D
 var _dry_texture: Texture2D
@@ -65,6 +68,8 @@ func _grow_flowers() -> void:
 		flower.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 		flower.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 		flower.offset.y = FLOWER_TEXTURE.get_height() * 0.5
+		if wilted:
+			flower.modulate = WILTED_COLOR
 		var turn := deg_to_rad((index - (flower_count - 1) * 0.5) * FLOWER_STEP_DEGREES)
 		flower.position = Vector3.BACK.rotated(Vector3.UP, turn) * FLOWER_RING_METERS
 		add_child(flower)

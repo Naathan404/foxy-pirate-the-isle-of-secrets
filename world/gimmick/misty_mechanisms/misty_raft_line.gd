@@ -3,14 +3,18 @@ extends Node3D
 ## A line of rafts across a lagoon (Misty rooms 12 and 43). Rafts sit one after another along local
 ## Z, centred on this node. A floating raft carries Foxy; a sunk one is closed by a blocker so
 ## nobody walks the floor under the water. MistyWinch calls `turn`, which flips the raft of that
-## winch and the rafts beside it. Once every raft floats they stay up (`done_flag`). The chest waits
-## on the islet from the start, at `chest_position`, but opens only once every raft floats.
+## winch and the rafts beside it. Invisible rails keep Foxy from stepping off sideways. Once every
+## raft floats they stay up (`done_flag`). The chest waits on the islet from the start, at
+## `chest_position`, but opens only once every raft floats.
 
 const RAFT_SURFACE_METERS := 0.05
 const SUNK_DEPTH_METERS := 0.18
 const SUNK_ALPHA := 0.75
 const BLOCKER_HEIGHT_METERS := 4.0
 const SINK_SECONDS := 0.4
+const RAIL_THICKNESS_METERS := 0.4
+## How far past the raft's edge the inner face of a rail stands.
+const RAIL_GAP_METERS := 0.2
 ## Wooden signs with one to five pips: a winch and its raft carry the same one.
 const SIGN_TEXTURE := preload(
 	"res://assets/sprites/biomes/misty_swamp/props/district/misty_pip_plaques.png"
@@ -47,6 +51,7 @@ func _ready() -> void:
 	for index in floating.size():
 		_build_raft(index)
 		_show(index, false)
+	_build_rails()
 	_spawn_chest.call_deferred()
 
 
@@ -158,6 +163,23 @@ func _build_raft(index: int) -> void:
 	blocker.add_child(shape)
 	add_child(blocker)
 	_blockers.append(shape)
+
+
+## The lagoon floor is solid under the water, so an open side would let Foxy walk around the puzzle.
+func _build_rails() -> void:
+	var rails := StaticBody3D.new()
+	rails.name = "SideRails"
+	rails.collision_layer = CombatLayers.PLAYER_BOUNDARY | CombatLayers.ENEMY_BOUNDARY
+	rails.collision_mask = 0
+	var box := BoxShape3D.new()
+	box.size = Vector3(RAIL_THICKNESS_METERS, BLOCKER_HEIGHT_METERS, raft_length * floating.size())
+	var offset := raft_width * 0.5 + RAIL_GAP_METERS + RAIL_THICKNESS_METERS * 0.5
+	for side: float in [-1.0, 1.0]:
+		var shape := CollisionShape3D.new()
+		shape.shape = box
+		shape.position = Vector3(side * offset, BLOCKER_HEIGHT_METERS * 0.5, 0.0)
+		rails.add_child(shape)
+	add_child(rails)
 
 
 func _spawn_chest() -> void:

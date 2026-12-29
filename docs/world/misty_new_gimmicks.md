@@ -25,7 +25,7 @@ Script và scene ở `world/gimmick/misty_mechanisms/` trừ khi ghi khác.
 | Gimmick | Phòng | Luật |
 | --- | --- | --- |
 | Trụ chim `misty_bird_chorus`, `misty_bird_statue` | 16, 37 | Đánh các tượng chim đúng thứ tự |
-| Tời và bè `misty_raft_line`, `misty_winch` | 12, 43 | Quay một tời thì bè của nó và các bè kề bên đổi trạng thái nổi, chìm. Rương trên đảo chỉ mở được khi mọi bè cùng nổi |
+| Tời và bè `misty_raft_line`, `misty_winch` | 12, 43 | Quay một tời thì bè của nó và các bè kề bên đổi trạng thái nổi, chìm. Rương trên đảo chỉ mở được khi mọi bè cùng nổi. Hông bè có rào vô hình để không bước ra đầm được |
 | Gương `misty_mirror_beam`, `misty_mirror` | 15, 40 | Mỗi đòn xoay gương 45°; dẫn ánh sáng tới tượng trùm áo |
 | Khe máu và đá lăn `misty_blood_vent`, `misty_shove_object` | 18, 44 | Lăn đá bịt khe thì suối máu cạn, trụ mới thắp được. Đá cán quái |
 | Trụ Duy Trì, Trụ Đồng Bộ | 16, 18, 21, 24–27, 30, 41, 44 | Đánh để thắp; các trụ phải cùng sáng |
@@ -51,7 +51,7 @@ kéo xuồng (11), hoa sen sương (16), vỏ ốc (23), phố đèn (35), đèn
 | Phòng | Cần nghĩ gì | Lời giải |
 | --- | --- | --- |
 | 15 | Bài học đầu về gương: ánh sáng phải đi vòng qua hai gương | Gương tây nấc 1, gương đông nấc 3. Mở bệ mảnh Đèn Sao |
-| 37 | Đài phun đã cạn nên không có gì chỉ thứ tự. Số hoa dưới chân chim là số thứ tự, nhưng một con đã mất hoa | Tây, đông bắc, nam, tây bắc (con mất hoa, thứ tư), đông |
+| 37 | Đài phun đã cạn nên không có gì chỉ thứ tự. Số hoa dưới chân chim là số thứ tự; bốn bông của con thứ tư đã héo sẫm nên dễ bỏ sót | Tây, đông bắc, nam, tây bắc (bốn bông héo), đông |
 | 40 | Lối thẳng bị cột đá chắn; tia phải đi vòng phía tây, rồi gương nam phải xoay nghiêng mép để tia lọt qua | Bắc 3, tây 3, tây nam 1, nam 0 |
 | 41 | Ba trụ xa nhau, sáng 2,5 giây, chạy một vòng không kịp; phải gõ chuông trước (giữ 7 giây). Hai quan tài trồi lên từ lúc trụ đầu sáng | Chuông → trụ bắc → trụ tây → trụ đông nam (hoặc chiều ngược lại) |
 | 43 | Năm bè, năm tời xếp lộn xộn. Bè 2 và 4 chìm, nhưng quay tời 2 và 4 thì không được | Tời 1, 2, 3 |
