@@ -1,6 +1,6 @@
 class_name MistyBounceMushroom
 extends Node3D
-## A taut-capped mushroom by the water (Misty rooms 16, 28, 34 and 42). Foxy stepping on its cap
+## A taut-capped mushroom by the water (Misty rooms 16, 28, 34, 39, 42). Foxy stepping on its cap
 ## is flung along a fixed arc to `landing` (another mushroom or the far bank), over water she
 ## cannot walk.
 ## Nothing can hit her in flight. Enemies do not use it.
