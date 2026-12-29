@@ -65,9 +65,6 @@ Thứ tự ưu tiên:
 | 41 (giải đố) | `misty_anchor_bell` | Chuông đồng treo trên cột buồm gãy | 3,5 | đứng | yên, đang rung |
 | 41 | `misty_soft_mound` | Ụ đất xốp có thể đào | — | nằm, 1,5 m | kín, đã đào |
 | 11 (thường) | `misty_ghost_haulers` | Bóng sương vài người kéo xuồng vào bờ | 2,0 | đứng | 3–4 dáng |
-| 19 (đánh) | `misty_scarecrow` | Bù nhìn áo rách, nón lá, tay tre | 2,7 | đứng | đứng, đang quay (3 khung), gãy |
-| 31 (thường) | `misty_haystack` | Đụn rơm ướt, xẹp, đủ to cho Foxy chui vào | 2,0 | đứng | — |
-| 15 (giải đố) | `misty_sluice_gate` | Cổng cống gỗ có tay quay | 2,8 | đứng | đóng, mở |
 | 33 (đánh) | `misty_regrow_hedge` | Bụi cảnh cắt tỉa trong chậu đá | 2,4 | đứng | nguyên, bị chém (gốc trơ), đang mọc |
 | 16 (giải đố) | `misty_bird_statue` | Tượng chim đá trên bệ | 2,2 | đứng | thường, đang sáng (bị nước bắn) |
 | 01 (thường) | `misty_park_bench` | Ghế đá công viên nứt | 1,5 | đứng | — |
