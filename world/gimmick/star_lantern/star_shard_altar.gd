@@ -1,7 +1,8 @@
 class_name StarShardAltar
 extends TrialAltar
 ## Holds one shard of the Homeward Star. It stays underground until the room's challenge sets
-## `trial_flag`, then rises; a room finished before the altar existed shows it at once.
+## `trial_flag`, then rises; a room finished before the altar existed shows it at once. Without a
+## flag it stands from the start, where reaching it is the challenge (the islet of room 12).
 
 ## The glass of each point, in `MistyStar.Shard` order. In the bag they share one icon.
 const SHARD_TEXTURES: Array[Texture2D] = [
@@ -12,7 +13,7 @@ const SHARD_TEXTURES: Array[Texture2D] = [
 ]
 
 @export var shard: MistyStar.Shard = MistyStar.Shard.TIDEGRAVE
-## Story flag the room sets when its challenge is done.
+## Story flag the room sets when its challenge is done. Empty: the altar always stands.
 @export var trial_flag: StringName = &""
 
 @onready var _glass: Sprite3D = $Visual/Pearl
@@ -21,9 +22,6 @@ const SHARD_TEXTURES: Array[Texture2D] = [
 
 func _ready() -> void:
 	pearl_flag = MistyStar.FOUND_FLAGS[shard]
-	if trial_flag.is_empty():
-		push_error("StarShardAltar: assign the trial flag of the room.")
-		return
 	_light.light_color = MistyStar.COLORS[shard]
 	_glass.texture = SHARD_TEXTURES[shard]
 	_glints.color = MistyStar.COLORS[shard]
@@ -31,7 +29,7 @@ func _ready() -> void:
 
 
 func _is_trial_passed() -> bool:
-	return get_node("/root/GameManager").has_story_flag(trial_flag)
+	return trial_flag.is_empty() or get_node("/root/GameManager").has_story_flag(trial_flag)
 
 
 func _await_trial() -> void:

@@ -4,7 +4,7 @@ extends Node3D
 ## Z, centred on this node. A floating raft carries Foxy; a sunk one is closed by a blocker so
 ## nobody walks the floor under the water. MistyWinch calls `turn`, which flips the raft of that
 ## winch and the rafts beside it. Once every raft floats they stay up (`done_flag`). The chest waits
-## on the islet from the start, at `chest_position`.
+## on the islet from the start, at `chest_position`, but opens only once every raft floats.
 
 const RAFT_SURFACE_METERS := 0.05
 const SUNK_DEPTH_METERS := 0.18
@@ -35,6 +35,7 @@ const REWARD_CHEST := preload("res://world/objects/treasure_chest.tscn")
 
 var _sprites: Array[Sprite3D] = []
 var _blockers: Array[CollisionShape3D] = []
+var _chest: TreasureChest
 
 
 func _ready() -> void:
@@ -71,6 +72,8 @@ func turn(index: int) -> bool:
 	for raft in flipped:
 		floating[raft] = not floating[raft]
 		_show(raft, true)
+	if all_floating() and is_instance_valid(_chest):
+		_chest.set_sealed(false)
 	if all_floating() and not done_flag.is_empty():
 		var manager := get_node_or_null("/root/GameManager")
 		if manager != null:
@@ -170,3 +173,5 @@ func _spawn_chest() -> void:
 	room.add_child(chest)
 	chest.global_position = chest_position
 	(room as BaseRoom).track_object(chest)
+	chest.set_sealed(not all_floating())
+	_chest = chest

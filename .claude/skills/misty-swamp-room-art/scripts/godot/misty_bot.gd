@@ -320,7 +320,8 @@ func _wait_for_cutscene() -> void:
 func _take_star_shards(scene: Node) -> void:
 	await _press_through_rewards()
 	for altar: StarShardAltar in _all(scene, "StarShardAltar"):
-		_manager.set_story_flag(altar.trial_flag)
+		if not altar.trial_flag.is_empty():
+			_manager.set_story_flag(altar.trial_flag)
 		await get_tree().create_timer(altar.rise_seconds + SETTLE_SECONDS).timeout
 		if altar.is_pearl_taken():
 			continue

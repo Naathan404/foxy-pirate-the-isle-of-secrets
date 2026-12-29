@@ -92,18 +92,6 @@ scene = ExtResource("vine")
 anchor = 1
 offset_meters = Vector2(3, 6.2)
 
-[sub_resource type="Resource" id="Spawn_ExtraNorthVine"]
-script = ExtResource("raid_spawn")
-scene = ExtResource("vine")
-anchor = 1
-offset_meters = Vector2(0, -6.2)
-
-[sub_resource type="Resource" id="Spawn_ExtraEastMushroom"]
-script = ExtResource("raid_spawn")
-scene = ExtResource("guardian_attacker")
-anchor = 1
-offset_meters = Vector2(13.5, 2.5)
-
 [sub_resource type="Resource" id="Spawn_SouthMushroom"]
 script = ExtResource("raid_spawn")
 scene = ExtResource("guardian_attacker")
@@ -115,13 +103,6 @@ script = ExtResource("raid_spawn")
 scene = ExtResource("guardian_attacker")
 anchor = 1
 offset_meters = Vector2(2.5, -14)
-
-[sub_resource type="Resource" id="Spawn_SouthWestMushroom"]
-script = ExtResource("raid_spawn")
-scene = ExtResource("guardian_attacker")
-anchor = 1
-offset_meters = Vector2(-4, 14)
-delay_seconds = 0.6
 
 [sub_resource type="Resource" id="Spawn_NorthVine"]
 script = ExtResource("raid_spawn")
@@ -143,27 +124,27 @@ spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_WestMushroom"), Su
 [sub_resource type="Resource" id="Wave_2"]
 script = ExtResource("raid_wave")
 lead_in_seconds = 0.0
-spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_EastMushroom"), SubResource("Spawn_SouthMushroom")])
+spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_EastMushroom")])
 
 [sub_resource type="Resource" id="Wave_3"]
 script = ExtResource("raid_wave")
 lead_in_seconds = 0.0
-spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_WestMushroom"), SubResource("Spawn_EastMushroom")])
+spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_WestMushroom")])
 
 [sub_resource type="Resource" id="Wave_4"]
 script = ExtResource("raid_wave")
 lead_in_seconds = 0.0
-spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_SouthMushroom"), SubResource("Spawn_SouthWestMushroom"), SubResource("Spawn_ExtraSouthVine")])
+spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_SouthMushroom"), SubResource("Spawn_ExtraSouthVine")])
 
 [sub_resource type="Resource" id="Wave_5"]
 script = ExtResource("raid_wave")
 lead_in_seconds = 0.0
-spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_NorthMushroom"), SubResource("Spawn_WestMushroom")])
+spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_NorthMushroom")])
 
 [sub_resource type="Resource" id="Wave_6"]
 script = ExtResource("raid_wave")
 lead_in_seconds = 0.0
-spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_SouthMushroom"), SubResource("Spawn_EastMushroom"), SubResource("Spawn_ExtraNorthVine")])
+spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_EastMushroom")])
 
 [sub_resource type="Resource" id="Spawn_EastUpperVine"]
 script = ExtResource("raid_spawn")
@@ -174,7 +155,7 @@ offset_meters = Vector2(6, -1.562)
 [sub_resource type="Resource" id="Wave_7"]
 script = ExtResource("raid_wave")
 lead_in_seconds = 0.0
-spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_EastUpperVine"), SubResource("Spawn_ExtraEastMushroom")])
+spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_EastUpperVine")])
 
 [sub_resource type="Resource" id="Spawn_WestVine"]
 script = ExtResource("raid_spawn")
@@ -182,21 +163,15 @@ scene = ExtResource("vine")
 anchor = 1
 offset_meters = Vector2(-6.2, 0)
 
-[sub_resource type="Resource" id="Spawn_EastLowerVine"]
-script = ExtResource("raid_spawn")
-scene = ExtResource("vine")
-anchor = 1
-offset_meters = Vector2(6, 1.562)
-
 [sub_resource type="Resource" id="Wave_8"]
 script = ExtResource("raid_wave")
 lead_in_seconds = 0.0
-spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_WestVine"), SubResource("Spawn_EastLowerVine")])
+spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_WestVine")])
 
 [sub_resource type="Resource" id="Wave_9"]
 script = ExtResource("raid_wave")
 lead_in_seconds = 0.0
-spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_NorthVine"), SubResource("Spawn_SouthMushroom"), SubResource("Spawn_SouthWestMushroom"), SubResource("Spawn_EastMushroom")])
+spawns = Array[ExtResource("raid_spawn")]([SubResource("Spawn_NorthVine"), SubResource("Spawn_SouthMushroom")])
 
 [node name="room_27" unique_id=378238792 instance=ExtResource("1_base")]
 editor_description = "27 — Raid Đầm Rêu Cổ | Raid"

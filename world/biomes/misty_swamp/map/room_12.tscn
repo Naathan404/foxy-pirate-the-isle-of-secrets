@@ -148,7 +148,6 @@ line = NodePath("../RaftLine")
 [node name="StarShardAltar" parent="." instance=ExtResource("star_shard_altar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.7, 0.2941122, 16.6)
 shard = 3
-trial_flag = &"misty_room_12_rafts_up"
 
 [node name="Announcement" type="Node" parent="."]
 editor_description = "Puzzle goal card shown on arrival until solved (EN key; VI in gameplay_vi.tres)."

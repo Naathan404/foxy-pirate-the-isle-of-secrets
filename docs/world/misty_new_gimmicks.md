@@ -25,7 +25,7 @@ Script và scene ở `world/gimmick/misty_mechanisms/` trừ khi ghi khác.
 | Gimmick | Phòng | Luật |
 | --- | --- | --- |
 | Trụ chim `misty_bird_chorus`, `misty_bird_statue` | 16, 37 | Đánh các tượng chim đúng thứ tự |
-| Tời và bè `misty_raft_line`, `misty_winch` | 12, 43 | Quay một tời thì bè của nó và các bè kề bên đổi trạng thái nổi, chìm |
+| Tời và bè `misty_raft_line`, `misty_winch` | 12, 43 | Quay một tời thì bè của nó và các bè kề bên đổi trạng thái nổi, chìm. Rương trên đảo chỉ mở được khi mọi bè cùng nổi |
 | Gương `misty_mirror_beam`, `misty_mirror` | 15, 40 | Mỗi đòn xoay gương 45°; dẫn ánh sáng tới tượng trùm áo |
 | Khe máu và đá lăn `misty_blood_vent`, `misty_shove_object` | 18, 44 | Lăn đá bịt khe thì suối máu cạn, trụ mới thắp được. Đá cán quái |
 | Trụ Duy Trì, Trụ Đồng Bộ | 16, 18, 21, 24–27, 30, 41, 44 | Đánh để thắp; các trụ phải cùng sáng |
