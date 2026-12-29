@@ -22,6 +22,7 @@ const VISUAL_STATE := SeraphinaVisualBridge.VisualState
 var _velocity := Vector3.ZERO
 var _leave_direction := Vector3.ZERO
 var _leave_seconds := 0.0
+var _mist_follow := 1.0
 
 
 func _ready() -> void:
@@ -30,6 +31,8 @@ func _ready() -> void:
 	body.play_state(VISUAL_STATE.COILED_IDLE, Vector3.RIGHT)
 	body.reset_tail(global_position, Vector3.RIGHT)
 	fog.density = 0.0
+	# Scenery, not a fog area: Foxy's screen must not haze over when it touches her.
+	fog.remove_from_group(DenseFogZone.FOG_ZONE_GROUP)
 	_set_shown(false)
 
 
@@ -39,7 +42,7 @@ func _physics_process(delta: float) -> void:
 		var sway := deg_to_rad(slither_sway_degrees) * sin(TAU * slither_sway_hz * _leave_seconds)
 		_velocity = _leave_direction.rotated(Vector3.UP, sway) * slither_speed_mps
 		global_position += _velocity * delta
-		fog.global_position -= _velocity * (1.0 - mist_follow_ratio) * delta
+		fog.global_position -= _velocity * (1.0 - _mist_follow) * delta
 		body.play_state(VISUAL_STATE.PATROL_SLITHER, _velocity)
 	body.update_tail_path(global_position, _velocity, 0.0, delta)
 
@@ -57,7 +60,8 @@ func hide_now() -> void:
 
 ## The mist rolls in, then thins just enough to show someone standing in it.
 func gather(facing: Vector3, gather_seconds: float, reveal_seconds: float) -> void:
-	body.play_state(VISUAL_STATE.COILED_IDLE, facing)
+	if _leave_direction.is_zero_approx():
+		body.play_state(VISUAL_STATE.COILED_IDLE, facing)
 	body.shroud_reveal = 0.0
 	body.shroud_dissolve = 1.0
 	body.visible = true
@@ -75,14 +79,34 @@ func gather(facing: Vector3, gather_seconds: float, reveal_seconds: float) -> vo
 ## body is too long to clear the screen, so what is left of it breaks up into the mist. The node
 ## frees itself after `seconds`.
 func leave(direction: Vector3, seconds: float) -> void:
+	slither(direction)
+	_mist_follow = mist_follow_ratio
+	await fade(seconds)
+
+
+## Sets her moving along `direction` inside her mist, before or after it has parted.
+func slither(direction: Vector3) -> void:
+	if _leave_direction.is_zero_approx():
+		_leave_seconds = 0.0
 	_leave_direction = Vector3(direction.x, 0.0, direction.z).normalized()
-	_leave_seconds = 0.0
+	_mist_follow = 1.0
+	# Still unseen, so her tail can already trail behind her instead of lying coiled.
+	if not body.visible:
+		body.play_state(VISUAL_STATE.PATROL_SLITHER, _leave_direction)
+		body.reset_tail(global_position, _leave_direction)
+
+
+## The mist closes over her and thins out with nobody left in it. Frees the node.
+func fade(seconds: float) -> void:
 	var tween := create_tween()
 	tween.tween_property(fog, "density", hiding_density, seconds * 0.25)
 	tween.tween_property(fog, "density", 0.0, seconds * 0.75)
 	var dissolve := create_tween()
 	dissolve.tween_interval(seconds * 0.25)
 	dissolve.tween_property(body, "shroud_dissolve", 1.0, seconds * 0.45)
+	# Slithering off takes the rest of her out of view; standing still, it has to fade as well.
+	if _leave_direction.is_zero_approx():
+		dissolve.parallel().tween_property(body, "shroud_reveal", 0.0, seconds * 0.6)
 	await tween.finished
 	queue_free()
 

@@ -450,6 +450,9 @@ của `room_29.tscn`. Lần đầu vào đầm từ Vịnh, cả cảnh là mộ
    bóng gió về kẻ trong sương, lảng sang chuyện bùn, rồi chỉ Bông Bật Gió vừa mọc lên.
 3. Pico cất cánh, Foxy hỏi với theo. Pico bay khuất thì quái mới trồi lên.
 
+Sau phòng 29, cái bóng còn hiện ba lần không thoại, mỗi lần gần Foxy hơn: phòng 32, 37, 40
+(`seraphina_glimpse.gd`, cờ `seraphina_glimpse_XX_seen`). Đã gặp boss thì các lần này không hiện nữa.
+
 Pico không gọi tên Seraphina và không nói đó là ai. Xong lời dặn thì đặt cờ `pico_misty_plants_taught`.
 Lời thoại: khóa `PICO_MISTY_MIST_*` / `FOXY_MISTY_MIST_*` trong `dialog/localization/dialogue_{en,vi}.tres`.
 
