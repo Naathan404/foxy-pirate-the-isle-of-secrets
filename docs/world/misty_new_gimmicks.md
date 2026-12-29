@@ -36,8 +36,8 @@ Script và scene ở `world/gimmick/misty_mechanisms/` trừ khi ghi khác.
 | Tay bùn `misty_mud_hand` | 11, 28 | Nắm chân ai đứng trên ổ bùn sủi |
 | Vạch giáo `misty_spear_lane` | 14, 17 | Giáo lao dọc theo vạch, trúng cả Foxy lẫn quái |
 | Đèn Soi Sương `misty_fog_lantern` | 13, 25, 27, 36 | Đánh để thắp, đòn của quái dập đèn |
-| Hố chui, cầu nâng | 16, 28 | Đường qua nước sâu |
-| Nấm bật `misty_bounce_mushroom` | 34, 42 | Bước lên thì bị hất sang bờ bên kia |
+| Cầu nâng `misty_raising_bridge` | 16, 28 | Nổi lên khi giải xong câu đố hoặc thắng Raid |
+| Nấm bật `misty_bounce_mushroom` | 16, 28, 34, 42 | Bước lên thì bị hất sang bờ bên kia |
 | Bông Bật Gió, Hạt Soi Sáng (`swamp_flora/`) | Phòng có bùn, phòng sương dày | Chạy nhanh qua bùn; tan sương |
 | Đom đóm dẫn đường `misty_firefly_guide` | 32, 39 | Đi theo đàn đom đóm tới rương |
 | Vệt nắng | 02, 10, 33, 39 | Đứng trong nắng |

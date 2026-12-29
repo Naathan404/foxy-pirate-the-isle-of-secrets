@@ -102,7 +102,7 @@ cơ chế khi dựng art.
 | **Thẻ tên phòng** | `Announcement` (`ui/room_banner/room_announcement.gd`) | Thẻ tên phòng mỗi lần vào; thẻ nguy hiểm im sau khi Raid dọn | Chỉ phòng đặc biệt; EN + VI trong catalog (`references/connections.md`) |
 | **Tài nguyên** | `Harvestables` (sonneratia, dương xỉ, đá) | Thu hoạch | Cách biên va chạm nền ≥ 3 m; thêm vào `keep_clear` |
 | **NPC / công trình** | `MushroomNpc`, `CheckpointWaystone`, `Campfire`, rương | Cửa hàng, hồi sinh, dịch chuyển | Khoảng trống quanh; thêm vào `clearings`/`keep_clear` |
-| **Hố chui** | `world/gimmick/misty_mechanisms/misty_burrow_hole.tscn` | Tương tác ("Chui vào") thì màn hình khép quanh Foxy và mở ở hố `partner`; hai chiều, không mất máu; `cover` (vật phá được) chặn hố tới khi bị phá, vành hố vẫn ló ra làm gợi ý, nhớ qua các lần vào phòng | Hố nằm phẳng trên đất khô, cách bờ ≥ 3 m; probe tự giữ chỗ; ảnh `props/misty_burrow_hole.png` |
+| **Nấm bật** | `world/gimmick/misty_mechanisms/misty_bounce_mushroom.tscn` | Bước lên mũ nấm thì bị hất tới `landing`; một chiều, không mất máu, không trúng đòn khi bay | Nấm và chỗ đáp nằm trên đất khô, cách bờ ≥ 2 m, không cây nào che |
 | **Cầu nâng** | `misty_raising_bridge.tscn` | Chìm dưới kênh, khối chặn đóng khe; nổi lên khi `sync_pillar` hoàn tất, giữ theo `open_flag` | Khai `bridges` trong layout khớp vị trí; dài 7 m, rộng 3,2 m, ván dọc trục Z |
 | **Đèn sao, mảnh đèn** | `world/gimmick/star_lantern/` ([tài liệu](../../../docs/systems/misty_star_lantern.md)) | Mục tiêu xuyên suốt: 5 bệ mảnh ở 24 12 36 27 37, đèn lớn chặn cửa tây 02, đèn nhỏ ở 00 | Bệ cách rương/trụ ≥ 3 m; quanh đèn không đặt cây che sao |
 | **Gimmick còn lại** | `world/gimmick/misty_mechanisms/` | Danh sách và luật: `docs/world/misty_new_gimmicks.md`. Không thêm gimmick mới | Đất khô quanh gimmick; đường tia sáng, đường lăn đá và điểm dừng của đom đóm phải trống |
@@ -268,19 +268,19 @@ footprint mới. Khóa layout:
 | Khóa | Nghĩa |
 | --- | --- |
 | `cuts` | Danh sách vùng nước: `{"line": [[x, z], ...], "width": m}` kênh theo đường gấp khúc; `{"ellipse": [x, z, rx, rz]}` hồ/vịnh; `{"polygon": [[x, z], ...]}` khoét tự do (lõm được) cho dáng chữ L, mũi nhọn, vịnh. `wobble` (m) làm bờ uốn |
-| `islets` | `[x, z, rx, rz]` trả đất lại giữa vùng khoét. Tự thành `keep_clear`: không cây, vũng, tàn tích trên đảo nhỏ, chừa chỗ cho hố, trụ, rương |
+| `islets` | `[x, z, rx, rz]` trả đất lại giữa vùng khoét. Tự thành `keep_clear`: không cây, vũng, tàn tích trên đảo nhỏ, chừa chỗ cho nấm bật, trụ, rương |
 | `bridges` | `[x, z, yaw, dài, rộng]` khe không có cọc cho `MistyRaisingBridge`; tự `keep_clear` hai đầu cầu |
 | `trail_via` | `{"<thứ tự cửa>": [[x, z], ...]}` điểm đường mòn đi qua để vòng quanh nước (thứ tự cửa theo probe) |
 | `city.fight_clearance` | Tàn tích cách vị trí quái ≥ giá trị này + bán kính prop (mặc định 4,5 m) để còn chỗ né |
 
 Quy tắc khi khoét:
-- Mỗi cửa mở phải còn đường đất tới tâm, hoặc qua hố/cầu. Thử bằng `scripts/godot/test_water_mech.gd` và `test_water_mech2.gd` (đi
-  vào bờ, chui hố, nâng cầu) trước khi báo xong.
+- Mỗi cửa mở phải còn đường đất tới tâm, hoặc qua nấm bật/cầu. Thử bằng `scripts/godot/test_water_mech.gd` và `test_water_mech2.gd` (đi
+  vào bờ, nhảy nấm bật, nâng cầu) trước khi báo xong.
 - Nội dung (quái, trụ, harvestable, rương) cách bờ nước ≥ 2,5 m. Probe lại khi dời nội dung.
 - Kênh rộng ≥ 4,4 m để đòn cận chiến không với qua; trụ cần bắn qua đặt cách bờ bên kia ~7 m.
 - Không để dải đất mảnh < 3 m ở mép (trông như lỗi và Foxy kẹt): cho vùng khoét lấn ra ngoài
   đảo gốc thay vì dừng sát mép.
-- Mẫu: 16 (hai kênh, hai cặp hố, hai cầu), 23 (vịnh + đảo, hố bị thùng che), 28 (kênh chéo +
+- Mẫu: 16 (hai kênh, một cặp nấm bật, một cầu), 28 (kênh chéo +
   cầu), 43 (hồ chữ L + đảo), 38 (chữ S với `trail_via`), 22/32/35/36/39/41/44 (chỉ đổi dáng).
 
 ### Biến thể "Đầm Cỏ Ngập" (phòng phần lớn là nước)

@@ -99,7 +99,7 @@ water_cell_runs = PackedInt32Array(29, 48, 53, 30, 40, 55, 31, 39, 56, 32, 39, 5
 [node name="VenomVine1" parent="RoomEnemies" instance=ExtResource("venom_vine")]
 position = Vector3(-6, 0.2941122, -6)
 
-[node name="VenomVine2" parent="RoomEnemies" instance=ExtResource("venom_vine")]
+[node name="Mushroom4" parent="RoomEnemies" instance=ExtResource("mushroom")]
 position = Vector3(6, 0.2941122, 6)
 
 [node name="Mushroom1" parent="RoomEnemies" instance=ExtResource("mushroom")]
@@ -108,7 +108,7 @@ position = Vector3(5, 0.2941122, -6)
 [node name="EliteVenomVine1" parent="RoomEnemies" instance=ExtResource("elite_venom_vine")]
 position = Vector3(1, 0.2941122, -8)
 
-[node name="VenomVine3" parent="RoomEnemies" instance=ExtResource("venom_vine")]
+[node name="Mushroom5" parent="RoomEnemies" instance=ExtResource("mushroom")]
 position = Vector3(8, 0.2941122, 0)
 
 [node name="Mushroom2" parent="RoomEnemies" instance=ExtResource("mushroom")]
@@ -119,7 +119,7 @@ position = Vector3(-3.0, 0.2941, 0.5)
 
 [node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("enemies")]
 script = ExtResource("room_reward")
-enemies = [NodePath("../RoomEnemies/VenomVine1"), NodePath("../RoomEnemies/VenomVine2"), NodePath("../RoomEnemies/Mushroom1"), NodePath("../RoomEnemies/EliteVenomVine1"), NodePath("../RoomEnemies/VenomVine3"), NodePath("../RoomEnemies/Mushroom2"), NodePath("../RoomEnemies/Mushroom3")]
+enemies = [NodePath("../RoomEnemies/VenomVine1"), NodePath("../RoomEnemies/Mushroom4"), NodePath("../RoomEnemies/Mushroom1"), NodePath("../RoomEnemies/EliteVenomVine1"), NodePath("../RoomEnemies/Mushroom5"), NodePath("../RoomEnemies/Mushroom2"), NodePath("../RoomEnemies/Mushroom3")]
 completion_flag = &"misty_room_39_reward_earned"
 position = Vector3(-12, 0.2941122, 5)
 required_flags = Array[StringName]([&"misty_room_39_fireflies_followed"])

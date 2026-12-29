@@ -108,8 +108,8 @@ completion_flag = &"misty_room_18_reward_earned"
 wait_for_mushroom_brood = true
 
 [node name="DenseFog1" parent="." instance=ExtResource("dense_fog")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.2941122, 0)
-size = Vector2(7, 16)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0.2941122, -1)
+size = Vector2(5, 9)
 fog_height = 2.6
 edge_softness = 4.0
 fog_color = Color(0.74, 0.5, 0.46, 1)

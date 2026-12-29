@@ -30,7 +30,7 @@
 
 [ext_resource type="PackedScene" path="res://world/gimmick/fog/ambient_fog_cloud.tscn" id="ambient_fog"]
 
-[ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_burrow_hole.tscn" id="burrow_hole"]
+[ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_bounce_mushroom.tscn" id="bounce_mushroom"]
 
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_raising_bridge.tscn" id="raising_bridge"]
 
@@ -90,17 +90,19 @@ material_override = ExtResource("ground_variant")
 position = Vector3(0, 0.2941122, 0)
 water_cell_runs = PackedInt32Array(57, -38, -33, 58, -39, -31, 59, -40, -29, 60, -40, -26, 61, -40, -24, 62, -40, -23, 63, -41, -23, 64, -42, -22, 65, -43, -22, 66, -43, -22, 67, -43, -22, 68, -43, -22, 69, -42, -22, 70, -41, -23, 71, -40, -31, 72, -39, -33)
 
-[node name="HoleNorth" parent="." node_paths=PackedStringArray("partner") instance=ExtResource("burrow_hole")]
-position = Vector3(10, 0.2941122, -15)
-partner = NodePath("../HoleMiddleEast")
-travel_prompt = "MISTY_16_HOLE_MIDDLE"
-exit_offset = Vector3(0, 0, -1.6)
+[node name="BounceNorth" parent="." instance=ExtResource("bounce_mushroom")]
+editor_description = "Flings Foxy from the north bank to the middle ground."
+position = Vector3(10, 0.2941122, -12.5)
+landing = Vector3(0, 0, 9)
+flight_seconds = 0.95
+arc_height_meters = 3.4
 
-[node name="HoleMiddleEast" parent="." node_paths=PackedStringArray("partner") instance=ExtResource("burrow_hole")]
-position = Vector3(13, 0.2941122, -1)
-partner = NodePath("../HoleNorth")
-travel_prompt = "MISTY_16_HOLE_NORTH"
-exit_offset = Vector3(-1.7, 0, 0)
+[node name="BounceMiddle" parent="." instance=ExtResource("bounce_mushroom")]
+editor_description = "Flings Foxy from the middle ground back to the north bank."
+position = Vector3(13, 0.2941122, -3.5)
+landing = Vector3(0, 0, -9)
+flight_seconds = 0.95
+arc_height_meters = 3.4
 
 [node name="SustainPillar1" parent="." instance=ExtResource("sustain_pillar")]
 position = Vector3(5, 0.2941122, 2)

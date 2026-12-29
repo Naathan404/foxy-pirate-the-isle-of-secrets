@@ -11,7 +11,7 @@ nháp. Gimmick đang dùng ở từng phòng: [`misty_new_gimmicks.md`](misty_ne
 | --- | --- | --- | --- |
 | **Hỗ trợ** | Chỉ có lợi cho Foxy. Không làm hại ai | "Có thứ giúp mình" | Lửa trại, Hoa Gió (`GaleBulb`, lướt qua bùn, +30% tốc độ), Hoa Soi Sương (`LuminousBloom`, tan sương), Bầu Nổ (`BlastGourd`, **chỉ** hại quái), Nấm Bật |
 | **Ngắm cảnh** | Phòng nghỉ: không quái hoặc rất ít, một dấu mốc dễ nhớ. Hạ nhịp sau phòng khó | "Thở một chút, nhìn quanh" | Không gimmick chơi. Chỉ prop, ánh sáng, đom đóm, đôi khi rương nhỏ |
-| **Giải đố** | Cần hiểu luật để mở đường hoặc rương. Không phụ thuộc phản xạ | "À, ra là vậy" | Trụ Đồng Bộ, Duy Trì; trụ chim; tời và bè; gương; khe máu; cầu nâng; hố chui |
+| **Giải đố** | Cần hiểu luật để mở đường hoặc rương. Không phụ thuộc phản xạ | "À, ra là vậy" | Trụ Đồng Bộ, Duy Trì; trụ chim; tời và bè; gương; khe máu; cầu nâng; nấm bật |
 | **Dùng chung** | Tác động **cả Foxy lẫn quái**. Người chơi giỏi dụ quái vào | "Mình dùng nó đánh quái" | Vạch giáo, tay bùn, bướu rễ (ai đứng trong cũng dính); sương dày (che cả hai phía) |
 
 Không xếp vào "dùng chung" những thứ chỉ một phía chịu:

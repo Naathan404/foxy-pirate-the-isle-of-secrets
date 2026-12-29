@@ -1,5 +1,5 @@
 extends SceneTree
-## Water-crossing check on room 16: deep-water banks block, holes carry Foxy, bridges open.
+## Water-crossing check on room 16: deep-water banks block, mushrooms fling Foxy over, bridges open.
 ## Run: godot --path . --resolution 1280x720 --script \
 ##   res://.claude/skills/misty-swamp-room-art/scripts/godot/test_water_mech.gd
 
@@ -43,28 +43,18 @@ func _initialize() -> void:
 	await create_timer(0.2).timeout
 	await walk(foxy, Vector3(0, 0, 1), 2.5)
 	check(foxy.global_position.z < 7.0, "sunk bridge blocks (z=%.2f)" % foxy.global_position.z)
-	# Hole travel middle-east -> north.
-	var hole := room.get_node("HoleMiddleEast") as MistyBurrowHole
-	foxy.global_position = hole.global_position + Vector3(1, 0, 0)
+	# The middle mushroom flings her to the north band.
+	var mushroom := room.get_node("BounceMiddle") as MistyBounceMushroom
+	foxy.global_position = mushroom.global_position + Vector3(0, 0.7, 2)
 	await create_timer(0.3).timeout
-	hole._on_interaction_requested(foxy)
-	await create_timer(2.0).timeout
-	var target := (room.get_node("HoleNorth") as MistyBurrowHole).get_arrival_position()
+	await walk(foxy, Vector3(0, 0, -1), 0.4)
+	await create_timer(mushroom.flight_seconds + 0.6).timeout
+	var target := mushroom.landing_point()
+	var miss := Vector2(foxy.global_position.x - target.x, foxy.global_position.z - target.z)
 	check(
-		(
-			(
-				(
-					Vector2(foxy.global_position.x - target.x, foxy.global_position.z - target.z)
-					. length()
-				)
-				< 0.6
-			)
-			and foxy.is_on_floor()
-			and not foxy.blocked
-		),
-		"hole carried Foxy to the north band (%s)" % foxy.global_position
+		miss.length() < 0.6 and foxy.is_on_floor(),
+		"mushroom flung Foxy to the north band (%s)" % foxy.global_position
 	)
-	check(foxy.hurtbox == null or foxy.hurtbox.enabled, "hurtbox back on after hole")
 	# The fountain raises the bridge.
 	var bridge := room.get_node("BridgeSouth") as MistyRaisingBridge
 	bridge.raise()

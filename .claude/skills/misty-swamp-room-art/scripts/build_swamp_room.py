@@ -203,7 +203,7 @@ def prepare(layout):
 	layout.setdefault("footprint", "assets/sprites/biomes/coral_valley/coral_valley_ground.png")
 	if layout.get("cuts"):
 		layout.setdefault("out_footprint", layout["out_ground"].replace("_ground.png", "_footprint.png"))
-	# Islets hold puzzle content (hole, pillar, chest): no tree, pond or ruin on them.
+	# Islets hold puzzle content (mushroom, pillar, chest): no tree, pond or ruin on them.
 	for ix, iz, irx, irz in layout.get("islets", []):
 		layout.setdefault("keep_clear", []).append([ix, iz, max(irx, irz) + 0.5])
 	for bx, bz, yaw, length, width in layout.get("bridges", []):

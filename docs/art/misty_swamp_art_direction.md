@@ -256,8 +256,7 @@ hiện tại. Vòm đền có hai collider chân, lối giữa đi qua được;
   hồ và đảo nhỏ, nên mỗi phòng có hình riêng trên minimap (16, 22, 23, 28, 32, 35, 36, 38, 39,
   41, 43, 44). Nước sâu dùng chung màu nước đầm quanh đảo, có viền mực và bờ sẫm như mép đảo;
   không vẽ thêm nước khác màu. Cầu nâng dùng lại vật liệu cầu gỗ cửa phòng, thêm bốn cọc buộc
-  (`props/misty_bridge_post.png`, 72×200, 4 KB). Hố chui là ảnh phẳng nằm trên đất
-  (`props/misty_burrow_hole.png`, 320×320, 41 KB): hố đất đen sâu, vành đất đào, rễ vắt ngang.
+  (`props/misty_bridge_post.png`, 72×200, 4 KB).
 
 ## Tham chiếu Hub và Coral
 

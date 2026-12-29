@@ -60,7 +60,6 @@ var _bot_classes := {
 	"MistySyncPillar": MistySyncPillar,
 	"MistyGuardianPillar": MistyGuardianPillar,
 	"MistyRaisingBridge": MistyRaisingBridge,
-	"MistyBurrowHole": MistyBurrowHole,
 	"MistyBirdChorus": MistyBirdChorus,
 	"MistyCoffin": MistyCoffin,
 	"MistyMirror": MistyMirror,
@@ -292,7 +291,6 @@ func _clear_room() -> void:
 		return
 	await _wait_for_cutscene()
 	await _probe_movement()
-	_open_covered_holes(scene)
 	await _trigger_passive_raids(scene)
 	_start_pillars(scene)
 	await _fight(scene)
@@ -404,12 +402,6 @@ func _probe_movement() -> void:
 				]
 			)
 		)
-
-
-func _open_covered_holes(scene: Node) -> void:
-	for hole: MistyBurrowHole in _all(scene, "MistyBurrowHole"):
-		if hole.cover != null and is_instance_valid(hole.cover) and not hole.is_open():
-			hole.cover.break_from_impact()
 
 
 func _trigger_passive_raids(scene: Node) -> void:
@@ -579,9 +571,6 @@ func _check_room_done(scene: Node) -> void:
 	for bridge: MistyRaisingBridge in _all(scene, "MistyRaisingBridge"):
 		if not bridge.is_open():
 			record("bridge", "%s did not rise" % bridge.name)
-	for hole: MistyBurrowHole in _all(scene, "MistyBurrowHole"):
-		if not hole.is_open():
-			record("hole", "%s still closed" % hole.name)
 	for chest: TreasureChest in _all(scene, "TreasureChest"):
 		if not chest.is_opened():
 			record("chest", "%s did not open" % chest.name)

@@ -7,6 +7,10 @@ và khung 3 phòng mỗi khu (1 đánh, 1 giải đố, 1 thường). Bản này
 > cổng cống, thùng pháo hoa, thuyền độc mộc, tổ ong, cành khô, cây thẹn và câu cá đã rời khỏi game. Đừng vẽ thêm cho
 > các món đó. Danh sách đang dùng: [`misty_new_gimmicks.md`](../world/misty_new_gimmicks.md).
 
+> **29/12/2026:** người dùng cho bỏ bớt gimmick, nên ảnh của bù nhìn, vại màu, túi bào tử, bụi rào, cây chết đổ,
+> cổng cống, thùng pháo hoa, thuyền độc mộc, tổ ong, cành khô, cây thẹn và câu cá đã rời khỏi game. Đừng vẽ thêm cho
+> các món đó. Danh sách đang dùng: [`misty_new_gimmicks.md`](../world/misty_new_gimmicks.md).
+
 ## Tình trạng (19/12/2026)
 
 Đã nhận gói 116 ảnh từ Codex. Bản gốc ở `output/imagegen/misty_2026-12-19/` (không commit).
@@ -47,7 +51,7 @@ Thứ tự ưu tiên:
 | --- | --- | --- | --- | --- | --- | --- |
 | 24 | `misty_shove_coffin` | Quan tài gỗ thủy thủ, nắp đóng, dây thừng quấn | 1,7 (dài 3,4) | đứng | nguyên, nứt | rương hành lý |
 | 22 | `misty_firework_crate` | Thùng pháo hoa gỗ, ngòi thò ra, giấy đỏ bạc màu | 1,1 | đứng | — | thùng hàng |
-| 18 | `misty_blood_vent` | Miệng mạch máu: khe đá nứt có máu trào | — | nằm, 1,6 m | chảy, đã bịt đá | hố chui tô đỏ |
+| 18 | `misty_blood_vent` | Miệng mạch máu: khe đá nứt có máu trào | — | nằm, 1,6 m | chảy, đã bịt đá | — |
 | 18 | `misty_blood_rock` | Tảng đá đỏ tròn, lăn được | 1,0 | đứng | — | đá tròn thành phố |
 | 14 | `misty_spear_cluster` | Cụm giáo cũ cắm đất, mũi chĩa về một hướng | 2,2 | đứng | đầy giáo, trống (đang nạp) | hàng rào cọc |
 | 14 | `misty_spear_flying` | Một ngọn giáo bay, nhìn ngang | dài 1,6 | đứng | — | khối hộp nâu |
