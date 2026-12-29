@@ -121,7 +121,7 @@ accent = Color(0.62, 0.92, 0.62, 1)
 [node name="Harvestables" type="Node3D" parent="." index="13" unique_id=420534098]
 
 [node name="Lumnitzera01" parent="Harvestables" index="0" unique_id=828479623 instance=ExtResource("harvest_lumnitzera")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.3, 16)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.2, 0.3, 13)
 
 [node name="Fern01" parent="Harvestables" index="1" unique_id=424760736 instance=ExtResource("harvest_fern")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.3, -7.5)

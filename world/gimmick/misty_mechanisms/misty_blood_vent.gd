@@ -78,7 +78,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _plugged or (keeps_rock and not is_instance_valid(rock)):
+	if _settled or _plugged or (keeps_rock and not is_instance_valid(rock)):
 		return
 	_clock += delta
 	var wave := 0.5 + 0.5 * sin(_clock * TAU * RING_PULSES_PER_SECOND)
@@ -179,6 +179,8 @@ func _on_story_flag_set(flag: StringName) -> void:
 ## The room is solved: the rock stays, the blood never comes back.
 func _settle() -> void:
 	_settled = true
+	if _ring != null:
+		_ring.visible = false
 	if is_instance_valid(rock):
 		rock.lock_at(global_position)
 		_set_plugged(true)
