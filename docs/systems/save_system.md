@@ -40,7 +40,7 @@ danh sách yêu thích rỗng. Các khóa được giữ qua chuyển phòng, h�
      lúc đang fade. Gameplay chạy lại ngay; chỉ hình bảng còn trượt ra.
 4. Ngoài safe room: bảng chỉ báo "This fire is too exposed. You cannot rest or save
    here." và thẻ **Leave**; không hồi máu, không ghi save.
-5. Menu chính: **Continue** bật khi có ít nhất một slot hợp lệ; dòng dưới nút ghi save
+5. Menu chính: **Continue** bật khi có ít nhất một slot hợp lệ hoặc có bản lưu làm sẵn; dòng dưới nút ghi save
    mới nhất. Bấm Continue hoặc New Game, các nút chính trượt sang trái và mờ dần, logo
    thu nhỏ, ba thẻ slot trượt vào cùng kiểu. **Back** hoặc Escape quay lại.
    - Continue: chỉ chọn được slot hợp lệ, focus ở save mới nhất. Foxy về cạnh đúng lửa
@@ -57,6 +57,21 @@ danh sách yêu thích rỗng. Các khóa được giữ qua chuyển phòng, h�
 
 Điều kiện save chỉ đọc cờ `safe_room` của room (`BaseRoom`) chứa lửa trại. Checkpoint,
 safe location của Charm, metadata, tên scene hay tên node không cấp quyền save.
+
+## Bản lưu làm sẵn
+
+`tools/saves/coral_valley_complete.json` là một lượt chơi đã xong Coral Valley, dùng để vào thẳng
+Misty Swamp. Ai mở project cũng thấy thẻ **Đã xong Thung lũng San Hô** ở cuối màn Continue. Bản
+xuất ra (Windows, Web, macOS) loại thư mục `tools/`, nên thẻ không hiện ở đó.
+
+- Bắt đầu cạnh lửa trại Castaway Cove, độ khó Phiêu lưu, 1000 vàng. Có dao, cung, Thunderpike;
+  27 Charm nhận được ở Coral Valley (4 từ rương và boss, 23 từ Silas); đủ trang nhật ký của vùng.
+- Blubberbeard đã bị hạ, chìa Thủy Triều đã đặt lên thạch bàn, mọi rương và Raid của Coral đã xong.
+  `built.grass_pillar` đã bật nên cửa trái của Cove mở sang Misty `room_29`. Không có cờ Misty nào.
+- File này chỉ được đọc. Lượt chơi lưu vào ô trống đầu tiên, và ô đó chỉ có file sau lần
+  **Rest and save** đầu tiên. Đủ ba ô thì thẻ bị khóa cho tới khi xóa bớt một ô.
+- Khi thêm cờ hoặc Charm cho Coral Valley, cập nhật cả file này. `GameSaveSnapshot.migrate()` vẫn
+  áp dụng như với mọi save.
 
 ## Dữ liệu được lưu
 
@@ -174,7 +189,7 @@ vàng hay chỉ số Charm.
 | `GameManager.save_slots`, `save_slot: SaveGameFile` | Mọi slot và slot của lượt hiện tại; `read()` trả `ReadResult` (`error`, `message`, `payload`, `slot_number`, `describe()`), `exists()`, `write()`, `delete()` |
 | `GameManager.select_save_slot(index) -> bool`, `use_save_slots(slots, active)` | Chọn slot hiện tại; thay cả danh sách (test dùng thư mục riêng) |
 | `GameManager.save_game(rest_point) -> Error` | Chỉ thành công khi lửa trại ở safe room và Foxy sống trong room đó; `ERR_UNAUTHORIZED` ngoài safe room |
-| `GameManager.load_saved_game() -> Error` | `OK` khi đã nhận yêu cầu; kết quả cuối qua signal `saved_game_loaded(error)` |
+| `GameManager.load_saved_game(source = save_slot) -> Error` | `source` khác slot hiện tại chỉ được đọc (bản lưu làm sẵn); `OK` khi đã nhận yêu cầu; kết quả cuối qua signal `saved_game_loaded(error)` |
 | `GameManager.start_new_game(scene_path) -> bool` | Reset phiên, Silas, Notes rồi chuyển scene |
 | `GameManager.start_new_game(scene_path, difficulty) -> bool` | Nhận ID độ khó hợp lệ; reset rồi áp dụng trước khi dựng scene. Bỏ tham số dùng Phiêu lưu |
 | `GameManager.get_difficulty_id()`, `get_difficulty_profile()` | Đọc mức của lượt chơi; không có UI thay đổi giữa chừng |

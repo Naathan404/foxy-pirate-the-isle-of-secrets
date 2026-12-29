@@ -89,7 +89,10 @@ func _run() -> void:
 		quit(1 if failures > 0 else 0)
 		return
 	var menu := await _open_main_menu()
-	_check(_continue_button(menu).disabled, "no save: Continue is disabled")
+	_check(
+		_continue_button(menu).disabled != FileAccess.file_exists(MainMenu.PREPARED_SAVE_PATH),
+		"no save: Continue only offers the ready-made save"
+	)
 	await _dirty_previous_run()
 	sandbox.new_game_from_menu(menu)
 	await sandbox.wait_transition()
@@ -235,7 +238,9 @@ func _run() -> void:
 	(cove_pause.get_node("%SkipTutorialButton") as Button).pressed.emit()
 	_check(not cove_guide.can_skip_tutorial(), "repeated skip is refused during transition")
 	await sandbox.wait_transition()
-	_check(sandbox.manager.inventory.count_item(&"healing_potion") == 3, "skip keeps earned potions")
+	_check(
+		sandbox.manager.inventory.count_item(&"healing_potion") == 3, "skip keeps earned potions"
+	)
 	var kept_weapon: WeaponInstance = sandbox.manager.player.weapon_controller.equipped
 	_check(kept_weapon.forge.forge_id == TEST_FORGE, "skip keeps dagger upgrades")
 	_check(sandbox.manager.has_story_flag(&"pico_cove_completed"), "Cove skip completes lessons")

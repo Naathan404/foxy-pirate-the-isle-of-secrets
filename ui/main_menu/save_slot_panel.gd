@@ -4,6 +4,8 @@ extends Control
 ## confirms anything that discards progress, and reports the decision; MainMenu acts on it.
 
 signal slot_chosen(index: int)
+## The ready-made save was picked; `index` is the empty slot the run will save to.
+signal prepared_chosen(index: int)
 signal erase_confirmed(index: int)
 signal back_requested
 
@@ -20,10 +22,14 @@ var _unloadable: Array[int] = []
 var _question: Question = Question.NONE
 var _question_index: int = NOTHING
 var _active: bool = false
+## Whether this copy of the game comes with a ready-made save to continue from.
+var _has_prepared: bool = false
 
 @onready var _audio := get_node("/root/AudioManager")
 @onready var _heading: Label = %Heading
 @onready var _cards: Array[SaveSlotCard] = [%Slot1, %Slot2, %Slot3]
+@onready var _prepared: Button = %Prepared
+@onready var _prepared_detail: Label = %PreparedDetail
 @onready var _footer: Control = %Footer
 @onready var _status: Label = %Status
 @onready var _back_button: Button = %BackButton
@@ -37,10 +43,11 @@ func _ready() -> void:
 	for index: int in _cards.size():
 		_cards[index].chosen.connect(_on_card_chosen.bind(index))
 		_cards[index].erase_requested.connect(_ask.bind(Question.ERASE, index))
+	_prepared.pressed.connect(_on_prepared_pressed)
 	_back_button.pressed.connect(back_requested.emit)
 	_confirm_button.pressed.connect(_on_confirmed)
 	_cancel_button.pressed.connect(_close_question)
-	for button: Button in [_back_button, _confirm_button, _cancel_button]:
+	for button: Button in [_prepared, _back_button, _confirm_button, _cancel_button]:
 		InventoryHoverFeedback.attach(button)
 		_audio.bind_menu_focus(button)
 	hide()
@@ -77,8 +84,14 @@ func get_card(index: int) -> SaveSlotCard:
 
 
 ## Shows the slots and slides them in after `delay_seconds`.
-func open(mode: Mode, saves: Array[SaveGameFile.ReadResult], delay_seconds: float) -> void:
+func open(
+	mode: Mode,
+	saves: Array[SaveGameFile.ReadResult],
+	delay_seconds: float,
+	has_prepared: bool = false
+) -> void:
 	_mode = mode
+	_has_prepared = has_prepared
 	_unloadable.clear()
 	_status.text = ""
 	_refresh_heading()
@@ -111,9 +124,10 @@ func refresh(saves: Array[SaveGameFile.ReadResult]) -> void:
 	_present()
 
 
-## Keeps the panel open and explains why this slot did not do what was asked.
+## Keeps the panel open and explains why this slot did not do what was asked. `NOTHING` stands
+## for the ready-made save.
 func show_failure(index: int, reason: String) -> void:
-	if _mode == Mode.CONTINUE and not _unloadable.has(index):
+	if index != NOTHING and _mode == Mode.CONTINUE and not _unloadable.has(index):
 		_unloadable.append(index)
 	_status.text = reason
 	_present()
@@ -129,6 +143,7 @@ func set_locked(locked: bool) -> void:
 	for card: SaveSlotCard in _cards:
 		card.select_button.disabled = true
 		card.erase_button.disabled = true
+	_prepared.disabled = true
 	_back_button.disabled = true
 
 
@@ -149,10 +164,35 @@ func _present() -> void:
 		card.select_button.disabled = card.select_button.disabled or asking
 		card.erase_button.disabled = card.erase_button.disabled or asking
 		card.set_dimmed(asking and _question_index != index)
+	_present_prepared(asking)
 	_back_button.disabled = false
 	_back_button.visible = not asking
 	_status.visible = not asking and not _status.text.is_empty()
 	_confirm_box.visible = asking
+
+
+## A question about a slot needs the room, so the ready-made save steps aside for it.
+func _present_prepared(asking: bool) -> void:
+	_prepared.visible = _has_prepared and _mode == Mode.CONTINUE and not asking
+	var free_index := _find_empty_slot()
+	_prepared.disabled = free_index == NOTHING
+	_prepared_detail.text = (
+		tr("MENU_PREPARED_NO_SLOT")
+		if free_index == NOTHING
+		else tr("MENU_PREPARED_DETAIL") % _saves[free_index].slot_number
+	)
+
+
+func _find_empty_slot() -> int:
+	for index: int in _saves.size():
+		if _saves[index].is_empty():
+			return index
+	return NOTHING
+
+
+func _on_prepared_pressed() -> void:
+	if _question == Question.NONE:
+		prepared_chosen.emit(_find_empty_slot())
 
 
 func _on_card_chosen(index: int) -> void:
@@ -237,7 +277,9 @@ func _focus_default() -> void:
 				best = index
 		elif best == NOTHING or _saves[index].saved_at_unix() > _saves[best].saved_at_unix():
 			best = index
-	if best == NOTHING:
+	if best == NOTHING and _prepared.visible and not _prepared.disabled:
+		_prepared.grab_focus()
+	elif best == NOTHING:
 		_back_button.grab_focus()
 	else:
 		_cards[best].select_button.grab_focus()
@@ -251,5 +293,6 @@ func _hide_when_closed() -> void:
 func _get_slide_controls() -> Array[Control]:
 	var controls: Array[Control] = [_heading]
 	controls.append_array(_cards)
+	controls.append(_prepared)
 	controls.append(_footer)
 	return controls

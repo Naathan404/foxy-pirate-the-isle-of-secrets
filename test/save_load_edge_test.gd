@@ -147,11 +147,14 @@ func _check_menu_with_damaged_save() -> void:
 	await sandbox.wait_transition()
 	var continue_button := current_scene.get_node("%ContinueButton") as Button
 	var status := current_scene.get_node("%SaveStatus") as Label
-	_check(continue_button.disabled, "damaged save: Continue is disabled")
+	_check(
+		continue_button.disabled != FileAccess.file_exists(MainMenu.PREPARED_SAVE_PATH),
+		"damaged save: Continue only offers the ready-made save"
+	)
 	_check(status.text.contains("cannot be loaded"), "damaged save: menu says why")
 	continue_button.pressed.emit()
 	await sandbox.frames(2)
-	_check(current_scene is MainMenu, "damaged save: Continue does nothing")
+	_check(current_scene is MainMenu, "damaged save: Continue stays in the menu")
 	sandbox.write_slot_text(good_text)
 	# Back into the saved room through the real Continue path of a fresh menu.
 	_check(sandbox.manager.change_scene(MAIN_MENU.resource_path), "reopen the main menu")

@@ -319,11 +319,12 @@ func capture_progress_for_exit() -> Dictionary:
 
 
 ## Starts the transition to the saved campfire. Returns OK when it was accepted; the result
-## of the load itself arrives through `saved_game_loaded`.
-func load_saved_game() -> Error:
+## of the load itself arrives through `saved_game_loaded`. A `source` other than the active slot
+## is only read; the run starts from it and rests save into the active slot.
+func load_saved_game(source: SaveGameFile = save_slot) -> Error:
 	if _transition_pending:
 		return ERR_BUSY
-	var saved := save_slot.read()
+	var saved := source.read()
 	if saved.error != OK:
 		return saved.error
 	var scene_path := GameSaveSnapshot.get_scene_path(saved.payload)
@@ -738,7 +739,8 @@ func _transition_scene(
 		room_travel_finished.emit(current_path)
 	if not load_payload.is_empty():
 		if error == OK:
-			run_save_slot = save_slot
+			# A ready-made save starts a run in a slot that has no file yet.
+			run_save_slot = save_slot if save_slot.exists() else null
 			unsaved_progress.mark_loaded(int(load_payload.saved_at_unix))
 		# A rejected save is an expected outcome reported to the menu, not an engine fault.
 		if error != OK:
