@@ -54,8 +54,6 @@
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_05.tscn" id="tree_05"]
 
-[ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_hide_haystack.tscn" id="district_hide_haystack"]
-
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree.tscn" id="tree_01"]
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_02.tscn" id="tree_02"]
@@ -70,54 +68,6 @@
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_03.tscn" id="tree_03"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_herb_bed_b.tscn" id="city_herb_bed_b"]
-[ext_resource type="PackedScene" path="res://world/gimmick/straw_hat/scarecrow_field.tscn" id="scarecrow_field"]
-[ext_resource type="PackedScene" path="res://world/gimmick/raid/raid_boulder_gate.tscn" id="raid_gate"]
-[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_dry_raid_spawner.gd" id="raid_ground_spawner"]
-[ext_resource type="PackedScene" path="res://world/gimmick/raid/ground_burst_effect.tscn" id="raid_burst"]
-[ext_resource type="Script" path="res://world/gimmick/raid/raid_wave.gd" id="raid_wave"]
-[ext_resource type="Script" path="res://world/gimmick/raid/raid_spawn_spec.gd" id="raid_spawn_spec"]
-
-[sub_resource type="Resource" id="HatSpawn_1"]
-script = ExtResource("raid_spawn_spec")
-scene = ExtResource("transition_mushroom")
-anchor = 1
-offset_meters = Vector2(-7, 5)
-
-[sub_resource type="Resource" id="HatSpawn_2"]
-script = ExtResource("raid_spawn_spec")
-scene = ExtResource("transition_mushroom")
-anchor = 1
-offset_meters = Vector2(6, 6)
-delay_seconds = 0.3
-
-[sub_resource type="Resource" id="HatSpawn_3"]
-script = ExtResource("raid_spawn_spec")
-scene = ExtResource("transition_mushroom")
-anchor = 1
-offset_meters = Vector2(-3, 10)
-delay_seconds = 0.6
-
-[sub_resource type="Resource" id="HatSpawn_4"]
-script = ExtResource("raid_spawn_spec")
-scene = ExtResource("transition_mushroom")
-anchor = 1
-offset_meters = Vector2(9, -4)
-delay_seconds = 0.9
-
-[sub_resource type="Resource" id="HatSpawn_5"]
-script = ExtResource("raid_spawn_spec")
-scene = ExtResource("guard_CacheVine")
-anchor = 1
-offset_meters = Vector2(3, 2)
-delay_seconds = 1.3
-
-[sub_resource type="Resource" id="HatWave"]
-script = ExtResource("raid_wave")
-intent = "Mushrooms from every side keep Foxy turning, so the scarecrow is soon behind her back; a Vine holds the middle."
-spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("HatSpawn_1"), SubResource("HatSpawn_2"), SubResource("HatSpawn_3"), SubResource("HatSpawn_4"), SubResource("HatSpawn_5")])
-
-[sub_resource type="BoxShape3D" id="HatFieldArea"]
-size = Vector3(24, 5, 26)
 
 [node name="room_31" unique_id=7943599 instance=ExtResource("1_base")]
 editor_description = "31 — Ngã Rẽ Cây Mục | Trung gian"
@@ -178,12 +128,22 @@ great_spore_max_active_minions = 1
 [node name="CacheVine" parent="RoomEnemies" instance=ExtResource("guard_CacheVine")]
 position = Vector3(-1, 0.2941122, 7)
 
-[node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("enemies")]
+[node name="Mushroom4" parent="RoomEnemies" instance=ExtResource("transition_mushroom")]
+position = Vector3(0.0, 0.2941, 1.0)
+
+[node name="Mushroom5" parent="RoomEnemies" instance=ExtResource("transition_mushroom")]
+position = Vector3(-4.5, 0.2941, -2.0)
+
+[node name="VenomVine1" parent="RoomEnemies" instance=ExtResource("guard_CacheVine")]
+position = Vector3(4.5, 0.2941, 0.0)
+
+[node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("enemies", "only_before_reward")]
 position = Vector3(2.5, 0.2941122, 6)
 script = ExtResource("room_reward")
-wait_for_mushroom_brood = true
-enemies = [NodePath("../RoomEnemies/Mushroom1"), NodePath("../RoomEnemies/Mushroom2"), NodePath("../RoomEnemies/Mushroom3"), NodePath("../RoomEnemies/EliteMushroom4"), NodePath("../RoomEnemies/CacheVine")]
+enemies = [NodePath("../RoomEnemies/Mushroom1"), NodePath("../RoomEnemies/Mushroom2"), NodePath("../RoomEnemies/Mushroom3"), NodePath("../RoomEnemies/EliteMushroom4"), NodePath("../RoomEnemies/CacheVine"), NodePath("../RoomEnemies/Mushroom4"), NodePath("../RoomEnemies/Mushroom5"), NodePath("../RoomEnemies/VenomVine1")]
 completion_flag = &"misty_room_31_reward_earned"
+wait_for_mushroom_brood = true
+only_before_reward = [NodePath("../RoomEnemies/EliteMushroom4"), NodePath("../RoomEnemies/CacheVine"), NodePath("../RoomEnemies/Mushroom4"), NodePath("../RoomEnemies/Mushroom5"), NodePath("../RoomEnemies/VenomVine1")]
 
 [node name="Harvestables" type="Node3D" parent="."]
 
@@ -208,80 +168,11 @@ position = Vector3(4.5, 0.3, -18)
 [node name="Stone02" parent="Harvestables" instance=ExtResource("harvest_stone")]
 position = Vector3(-6, 0.3, 19)
 
-[node name="HaystackAnnouncement" type="Node" parent="."]
+[node name="Announcement" type="Node" parent="."]
 script = ExtResource("haystack_announcement")
-title = "MISTY_31_HAYSTACK_TITLE"
-subtitle = "MISTY_31_HAYSTACK_HINT"
 quiet_flag = &"misty_room_31_reward_earned"
-
-[node name="DistrictGimmicks" type="Node3D" parent="."]
-editor_description = "Hiding haystacks (misty_new_gimmicks.md): step into a haystack and enemies lose Foxy after 1 s; enemies not chasing anyone when she steps out take double damage from their next hit (add_district_gimmicks.js)."
-
-[node name="HaystackWest" parent="DistrictGimmicks" instance=ExtResource("district_hide_haystack")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0.2941122, 1)
-
-[node name="HaystackEast" parent="DistrictGimmicks" instance=ExtResource("district_hide_haystack")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0.2941122, 0.5)
-
-[node name="HaystackSouth" parent="DistrictGimmicks" instance=ExtResource("district_hide_haystack")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.2941122, 13)
-
-[node name="HatGateWest" parent="." instance=ExtResource("raid_gate")]
-editor_description = "Shuts the west boardwalk while Foxy clears the field with the straw hat."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 0.1, 8)
-
-[node name="HatGateEast" parent="." instance=ExtResource("raid_gate")]
-editor_description = "Shuts the east boardwalk while Foxy clears the field with the straw hat."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0.1, 0)
-
-[node name="HatArea" type="Area3D" parent="."]
-position = Vector3(0, 1.5, 0)
-collision_layer = 0
-collision_mask = 2
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="HatArea"]
-shape = SubResource("HatFieldArea")
-
-[node name="HatSpawner" type="Node3D" parent="." node_paths=PackedStringArray("shallow_water", "spawn_ground")]
-position = Vector3(0, 0.2941122, 0)
-script = ExtResource("raid_ground_spawner")
-shallow_water = NodePath("../ShallowWater")
-limit_to_spawn_extents = true
-spawn_extents_meters = Vector2(24, 26)
-spawn_effect_scene = ExtResource("raid_burst")
-spawn_ground = NodePath("../Environment/BaseGround/StaticBody3D")
-ground_clearance = 0.2
-
-[node name="HatEntrance" type="Marker3D" parent="."]
-position = Vector3(-14, 0.2941122, 7.5)
-
-[node name="ScarecrowField" parent="." node_paths=PackedStringArray("room", "gates", "activation_area", "spawner", "entrance", "fight_reward") instance=ExtResource("scarecrow_field")]
-position = Vector3(-0.5, 0.2941122, -2.5)
-room = NodePath("..")
-gates = [NodePath("../HatGateWest"), NodePath("../HatGateEast")]
-activation_area = NodePath("../HatArea")
-spawner = NodePath("../HatSpawner")
-wave = SubResource("HatWave")
-entrance = NodePath("../HatEntrance")
-fight_reward = NodePath("../FieldReward")
-
-[node name="HatReward" type="Marker3D" parent="."]
-editor_description = "Chest that turns up once the scarecrow has its hat and its field back."
-position = Vector3(3.2, 0.2941122, -1.8)
-script = ExtResource("room_reward")
-required_flags = Array[StringName]([&"misty_straw_hat_hung"])
-completion_flag = &"misty_straw_hat_reward_earned"
-chest_name = &"ScarecrowChest"
-chest_gold_range = Vector2i(100, 100)
-
-[node name="FieldReward" type="Marker3D" parent="."]
-editor_description = "Chest that falls when Foxy clears the field with the straw hat; opening it lowers the boulders."
-position = Vector3(-5, 0.2941122, 3.5)
-script = ExtResource("room_reward")
-required_flags = Array[StringName]([&"misty_straw_hat_field_won"])
-completion_flag = &"misty_straw_hat_field_reward_earned"
-chest_name = &"FieldChest"
-chest_gold_range = Vector2i(20, 30)
+title = "MISTY_31_TITLE"
+subtitle = "MISTY_31_GOAL"
 
 [node name="Forest" type="Node3D" parent="."]
 editor_description = "Generated by build_swamp_room.py: blocking melaleuca forest."

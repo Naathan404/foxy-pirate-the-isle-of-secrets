@@ -1,19 +1,17 @@
 class_name MistyRhythmZone
 extends Node3D
 ## A patch of ground that warns, acts, then rests, for Foxy and enemies alike: the base of the
-## Misty hazards a player learns to read and turn against enemies (rising blood, spear lanes,
-## rising roots). Subclasses decide what "acting" does; this script owns the shape, the timing,
+## Misty hazards a player learns to read and turn against enemies (spear lanes, mud hands).
+## Subclasses decide what "acting" does; this script owns the shape, the timing,
 ## who stands inside, and the ground marking that shows each phase.
 ##
 ## PERIODIC zones loop warning -> active -> rest with an offset, so neighbours can take turns.
-## ON_ENTER zones wait until someone steps in, warn, act once, then rest (recharge).
-## MANUAL zones wait for `trigger_now` (a hit on a spore sac, say), then do the same. A
-## MistyGimmickClock may also set them off on their own, with a longer warning.
+## MANUAL zones wait for `set_off` (a MistyGimmickClock calls it), act once, then rest.
 
 signal phase_changed(phase: Phase)
 
 enum Phase { REST, WARNING, ACTIVE }
-enum Trigger { PERIODIC, ON_ENTER, MANUAL }
+enum Trigger { PERIODIC, MANUAL }
 
 const PLAYER_GROUP := &"player"
 const ENEMY_GROUP := &"enemy"
@@ -27,8 +25,6 @@ const LANE_TEXTURE := preload(
 )
 ## The warning marking blinks this many times per second so it reads as "about to happen".
 const WARNING_BLINKS_PER_SECOND := 3.0
-## Nobody hit the zone, so it warns for longer when it goes off on its own.
-const SELF_WARNING_SECONDS := 1.6
 
 @export var trigger: Trigger = Trigger.PERIODIC
 @export_group("Shape")
@@ -52,8 +48,6 @@ const SELF_WARNING_SECONDS := 1.6
 @export_range(0.0, 1.0, 0.01) var active_alpha: float = 0.7
 
 var phase: Phase = Phase.REST
-## Whether the running cycle was started by `set_off`, not by a hit.
-var went_off_alone := false
 var _phase_left := 0.0
 var _mark := Sprite3D.new()
 
@@ -67,10 +61,6 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if trigger == Trigger.ON_ENTER and phase == Phase.REST and _phase_left <= 0.0:
-		if not bodies_inside().is_empty():
-			_set_phase(Phase.WARNING, warning_seconds)
-		return
 	_phase_left -= delta
 	if phase == Phase.ACTIVE:
 		_while_active(delta)
@@ -111,26 +101,11 @@ func contains(point: Vector3) -> bool:
 
 
 ## Starts the warning now if the zone is resting and recharged. Returns whether it started.
-func trigger_now() -> bool:
-	if phase != Phase.REST or _phase_left > 0.0:
-		return false
-	went_off_alone = false
-	_set_phase(Phase.WARNING, warning_seconds)
-	return true
-
-
-## Like `trigger_now`, but unprompted: called by a MistyGimmickClock.
 func set_off() -> bool:
 	if phase != Phase.REST or _phase_left > 0.0:
 		return false
-	went_off_alone = true
-	_set_phase(Phase.WARNING, maxf(warning_seconds, SELF_WARNING_SECONDS))
+	_set_phase(Phase.WARNING, warning_seconds)
 	return true
-
-
-## Holds the zone in its rest phase for `seconds` (a root hit at its base, for example).
-func hold_rest(seconds: float) -> void:
-	_set_phase(Phase.REST, seconds)
 
 
 ## Called every physics frame while active.

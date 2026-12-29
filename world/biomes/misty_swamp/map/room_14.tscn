@@ -133,10 +133,16 @@ position = Vector3(-7.0, 0.2941, 0.5)
 [node name="EliteMushroom1" parent="RoomEnemies" instance=ExtResource("elite_mushroom")]
 position = Vector3(-3.0, 0.2941, -3.5)
 
+[node name="Mushroom3" parent="RoomEnemies" instance=ExtResource("room_enemy_mushroom")]
+position = Vector3(1.5, 0.2941, 0.5)
+
+[node name="VenomVine2" parent="RoomEnemies" instance=ExtResource("room_enemy_venom_vine")]
+position = Vector3(7.0, 0.2941, 0.5)
+
 [node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("enemies")]
 position = Vector3(-10.5, 0.2941122, -2.5)
 script = ExtResource("room_reward")
-enemies = [NodePath("../RoomEnemies/VenomVine1"), NodePath("../RoomEnemies/Mushroom1"), NodePath("../RoomEnemies/EliteVenomVine1"), NodePath("../RoomEnemies/Mushroom2"), NodePath("../RoomEnemies/EliteMushroom1")]
+enemies = [NodePath("../RoomEnemies/VenomVine1"), NodePath("../RoomEnemies/Mushroom1"), NodePath("../RoomEnemies/EliteVenomVine1"), NodePath("../RoomEnemies/Mushroom2"), NodePath("../RoomEnemies/EliteMushroom1"), NodePath("../RoomEnemies/Mushroom3"), NodePath("../RoomEnemies/VenomVine2")]
 completion_flag = &"misty_room_14_reward_earned"
 wait_for_mushroom_brood = true
 
@@ -147,7 +153,7 @@ subtitle = "MISTY_14_SPEAR_HINT"
 accent = Color(1, 0.78, 0.4, 1)
 
 [node name="DistrictGimmicks" type="Node3D" parent="."]
-editor_description = "Spear lanes (misty_new_gimmicks.md): step into a red lane and the spears fly down it, hitting Foxy and enemies alike (add_district_gimmicks.js)."
+editor_description = "Spear lanes (misty_new_gimmicks.md): step into a red lane and the spears fly down it, hitting Foxy and enemies alike."
 
 [node name="LaneNorth" parent="DistrictGimmicks" instance=ExtResource("district_spear_lane")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.25, 0.2941122, -6)

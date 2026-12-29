@@ -61,8 +61,6 @@
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/misty_backdrop_tree_05.tscn" id="backdrop_05"]
 
-[ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_scarecrow.tscn" id="district_scarecrow"]
-
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_05.tscn" id="tree_05"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_cart.tscn" id="city_cart"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_well.tscn" id="city_well"]
@@ -84,6 +82,7 @@
 [ext_resource type="PackedScene" path="res://world/objects/treasure_chest.tscn" id="raid_chest"]
 
 [ext_resource type="PackedScene" path="res://gameplay/enemies/mushroom/elite_mushroom.tscn" id="elite_mushroom"]
+[ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_root_knot.tscn" id="misty_root_knot"]
 
 [sub_resource type="Resource" id="Spawn_1_1"]
 script = ExtResource("raid_spawn_spec")
@@ -105,11 +104,25 @@ anchor = 1
 offset_meters = Vector2(1.5, -8)
 delay_seconds = 0.6
 
+[sub_resource type="Resource" id="Spawn_1_4"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mobs_mushroom")
+anchor = 1
+offset_meters = Vector2(0, 7)
+delay_seconds = 0.9
+
+[sub_resource type="Resource" id="Spawn_1_5"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mobs_vine")
+anchor = 1
+offset_meters = Vector2(-8, -3)
+delay_seconds = 1.3
+
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("raid_wave")
-intent = "Ambush: two Mushrooms close in from both sides while a Vine covers the middle."
 lead_in_seconds = 0.8
-spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_1_1"), SubResource("Spawn_1_2"), SubResource("Spawn_1_3")])
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_1_1"), SubResource("Spawn_1_2"), SubResource("Spawn_1_3"), SubResource("Spawn_1_4"), SubResource("Spawn_1_5")])
+intent = "Ambush: three Mushrooms close in from all sides while two Vines cover the field."
 
 [sub_resource type="Resource" id="Spawn_2_1"]
 script = ExtResource("raid_spawn_spec")
@@ -139,12 +152,19 @@ offset_meters = Vector2(7, -1)
 delay_seconds = 1.1
 scene = ExtResource("mobs_mushroom")
 
+[sub_resource type="Resource" id="Spawn_2_5"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mobs_mushroom")
+anchor = 1
+offset_meters = Vector2(-1, -5)
+delay_seconds = 1.5
+
 [sub_resource type="Resource" id="Wave_2"]
 script = ExtResource("raid_wave")
-intent = "Crossfire: Vines pin both ends of the field and Fireflies dive between them."
 lead_in_seconds = 0.6
-spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_2_1"), SubResource("Spawn_2_2"), SubResource("Spawn_2_3"), SubResource("Spawn_2_4")])
 enemies_left_to_start = 1
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_2_1"), SubResource("Spawn_2_2"), SubResource("Spawn_2_3"), SubResource("Spawn_2_4"), SubResource("Spawn_2_5")])
+intent = "Crossfire: Vines pin both ends of the field while an elite Mushroom and two more push Foxy between them."
 
 [sub_resource type="Resource" id="Spawn_3_1"]
 script = ExtResource("raid_spawn_spec")
@@ -173,12 +193,27 @@ anchor = 1
 offset_meters = Vector2(-2, 10)
 delay_seconds = 1.0
 
+[sub_resource type="Resource" id="Spawn_3_5"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mobs_vine")
+anchor = 1
+offset_meters = Vector2(7, -7)
+delay_seconds = 1.3
+
+[sub_resource type="Resource" id="Spawn_3_6"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("elite_mushroom")
+is_elite = true
+anchor = 1
+offset_meters = Vector2(0, 4)
+delay_seconds = 1.8
+
 [sub_resource type="Resource" id="Wave_3"]
 script = ExtResource("raid_wave")
-intent = "Last rush: three Mushrooms crowd in from every side under a Vine's cover."
 lead_in_seconds = 0.6
-spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_3_1"), SubResource("Spawn_3_2"), SubResource("Spawn_3_3"), SubResource("Spawn_3_4")])
 enemies_left_to_start = 1
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_3_1"), SubResource("Spawn_3_2"), SubResource("Spawn_3_3"), SubResource("Spawn_3_4"), SubResource("Spawn_3_5"), SubResource("Spawn_3_6")])
+intent = "Last rush: three Mushrooms crowd in from every side under two Vines, then an elite Mushroom."
 
 [sub_resource type="BoxShape3D" id="RaidEntryArea"]
 size = Vector3(24, 5, 26)
@@ -356,23 +391,23 @@ accent = Color(1, 0.42, 0.3, 1)
 quiet_after = NodePath("../Raid/Reward")
 
 [node name="DistrictGimmicks" type="Node3D" parent="."]
-editor_description = "Scarecrow decoys (misty_new_gimmicks.md): hit one and enemies within 10 m go for it while its arms lash everyone close; lure them into the mud around it. Two spins each (add_district_gimmicks.js)."
+editor_description = "Root knots: three clenched knots of roots; hit one and it drags every monster near it into a heap. The clock also stirs them."
 
-[node name="ScarecrowWest" parent="DistrictGimmicks" instance=ExtResource("district_scarecrow")]
+[node name="RootKnotWest" parent="DistrictGimmicks" instance=ExtResource("misty_root_knot")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.2941122, -6)
 
-[node name="ScarecrowNortheast" parent="DistrictGimmicks" instance=ExtResource("district_scarecrow")]
+[node name="RootKnotNortheast" parent="DistrictGimmicks" instance=ExtResource("misty_root_knot")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.2941122, -8)
 
-[node name="ScarecrowSouth" parent="DistrictGimmicks" instance=ExtResource("district_scarecrow")]
+[node name="RootKnotSouth" parent="DistrictGimmicks" instance=ExtResource("misty_root_knot")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.2941122, 6)
 
 [node name="GimmickClock" type="Node" parent="." node_paths=PackedStringArray("gimmicks")]
 editor_description = "Wind spins one scarecrow at a time while enemies live; this does not use up its two spins."
 script = ExtResource("gimmick_clock")
-gimmicks = [NodePath("../DistrictGimmicks/ScarecrowWest"), NodePath("../DistrictGimmicks/ScarecrowNortheast"), NodePath("../DistrictGimmicks/ScarecrowSouth")]
 first_delay_seconds = 8.0
 interval_seconds = 14.0
+gimmicks = [NodePath("../DistrictGimmicks/RootKnotWest"), NodePath("../DistrictGimmicks/RootKnotNortheast"), NodePath("../DistrictGimmicks/RootKnotSouth")]
 
 [node name="Forest" type="Node3D" parent="."]
 editor_description = "Generated by build_swamp_room.py: blocking melaleuca forest."

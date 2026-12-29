@@ -1,9 +1,9 @@
 class_name MistyRootKnot
 extends Node3D
-## A clenched knot of strangling roots (Misty room 26). Foxy hits it and its roots shoot out to
-## every enemy within `reach_meters`, drag them to the knot and hold them there: a crowd to blow
-## up or cut down in one go. It may also stir on its own (MistyGimmickClock). Venom Vines, which
-## no hook can move, are torn out of the soil too.
+## A clenched knot of strangling roots (Misty rooms 19 and 26). Foxy hits it and its roots shoot out
+## to every enemy within `reach_meters`, drag them to the knot and hold them there: a crowd to blow
+## up or cut down in one go. It may also stir on its own (MistyGimmickClock). Venom Vines, which no
+## hook can move, are torn out of the soil too.
 
 const ENEMY_GROUP := &"enemy"
 const BOSS_GROUP := &"boss"

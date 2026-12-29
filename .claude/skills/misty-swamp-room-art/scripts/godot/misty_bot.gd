@@ -61,9 +61,10 @@ var _bot_classes := {
 	"MistyGuardianPillar": MistyGuardianPillar,
 	"MistyRaisingBridge": MistyRaisingBridge,
 	"MistyBurrowHole": MistyBurrowHole,
-	"MistyGhostOrder": MistyGhostOrder,
-	"MistySluiceGate": MistySluiceGate,
-	"MistyFloodPlot": MistyFloodPlot,
+	"MistyBirdChorus": MistyBirdChorus,
+	"MistyCoffin": MistyCoffin,
+	"MistyMirror": MistyMirror,
+	"MistyWinch": MistyWinch,
 	"TreasureChest": TreasureChest,
 	"ExitSeal": ExitSeal,
 	"BossBase": BossBase,
@@ -424,19 +425,41 @@ func _trigger_passive_raids(scene: Node) -> void:
 
 
 func _start_pillars(scene: Node) -> void:
-	# Room 37: the mist figure names the next Burst pillar; any other order drains them.
-	for order: MistyGhostOrder in _all(scene, "MistyGhostOrder"):
-		var next := order.next_pillar()
-		while next != null and not next.is_charged():
-			next.receive_damage(_hit(next, next.required_damage + 1.0))
-			next = order.next_pillar()
+	_solve_puzzles(scene)
 	for prop: MistyGimmickProp in _all(scene, "MistyGimmickProp"):
 		if prop is MistySustainPillar:
 			continue
-		if prop is MistyBurstPillar:
-			prop.receive_damage(_hit(prop, (prop as MistyBurstPillar).required_damage + 1.0))
-		else:
-			prop.receive_damage(_hit(prop, 1.0))
+		prop.receive_damage(_hit(prop, 1.0))
+
+
+## Turns every mirror to its answer and raises all rafts.
+func _solve_puzzles(scene: Node) -> void:
+	for mirror: MistyMirror in _all(scene, "MistyMirror"):
+		while mirror.step != mirror.solved_step:
+			mirror.receive_damage(_hit(mirror, 1.0))
+	var winches: Array = _all(scene, "MistyWinch")
+	if winches.is_empty() or (winches[0] as MistyWinch).line.all_floating():
+		return
+	for winch: MistyWinch in _winches_to_turn(winches):
+		winch.line.turn(winch.raft_index)
+
+
+## Tries every set of winches: turning one twice changes nothing.
+func _winches_to_turn(winches: Array) -> Array:
+	var floating := (winches[0] as MistyWinch).line.floating
+	for mask: int in 1 << winches.size():
+		var chosen := winches.filter(
+			func(winch: MistyWinch) -> bool: return mask & (1 << winches.find(winch))
+		)
+		var solved := true
+		for raft: int in floating.size():
+			var turns := chosen.filter(
+				func(winch: MistyWinch) -> bool: return absi(winch.raft_index - raft) <= 1
+			)
+			solved = solved and floating[raft] == (turns.size() % 2 == 0)
+		if solved:
+			return chosen
+	return []
 
 
 ## Kills everything that shows up until the room stays quiet and every raid is over.
@@ -451,7 +474,10 @@ func _fight(scene: Node) -> void:
 				continue
 			alive += 1
 			_kill(enemy)
-		var busy := _follow_or_lead(scene) or alive > 0
+		var busy := _follow_or_lead(scene) or _answer_birds(scene) or alive > 0
+		for coffin: MistyCoffin in _all(scene, "MistyCoffin"):
+			if coffin.is_risen():
+				coffin.receive_damage(_hit(coffin, KILL_DAMAGE))
 		for stage: RaidStage in _all(scene, "RaidStage"):
 			if stage.get("_active") == true and not stage.is_cleared():
 				busy = true
@@ -466,7 +492,21 @@ func _fight(scene: Node) -> void:
 	record("fight", "room never went quiet within %.0f s" % CLEAR_TIMEOUT_SECONDS)
 
 
-## Room 32: keeps up with the fireflies. Returns whether something is still on its way.
+## Strikes the stone birds in the order of the tune, once the fountain has played it. Returns
+## whether the fountain still waits for the answer.
+func _answer_birds(scene: Node) -> bool:
+	var waiting := false
+	for chorus: MistyBirdChorus in _all(scene, "MistyBirdChorus"):
+		if chorus.state == MistyBirdChorus.State.WAITING:
+			chorus.play_new_tune()
+		elif chorus.state == MistyBirdChorus.State.LISTENING:
+			for index: int in chorus.tune:
+				chorus.birds[index].receive_damage(_hit(chorus.birds[index], 1.0))
+		waiting = waiting or chorus.state != MistyBirdChorus.State.DONE
+	return waiting
+
+
+## Rooms 32 and 39: keeps up with the fireflies. Returns whether something is still on its way.
 func _follow_or_lead(scene: Node) -> bool:
 	for guide: MistyFireflyGuide in _all(scene, "MistyFireflyGuide"):
 		if not _manager.has_story_flag(guide.done_flag):
@@ -474,23 +514,6 @@ func _follow_or_lead(scene: Node) -> bool:
 			_foxy().global_position = swarm.global_position + Vector3(0.0, 0.2, 1.0)
 			return true
 	return false
-
-
-## Room 15: a pillar in a flooded plot will not light, but a lit one keeps burning when water
-## comes. While a flooded plot holds an unlit pillar, open a gate beside it to send the water on.
-func _steer_water(scene: Node) -> void:
-	var gates: Array = _all(scene, "MistySluiceGate")
-	for gate: MistySluiceGate in gates:
-		if gate.is_flowing():
-			return
-	for gate: MistySluiceGate in gates:
-		for plot: MistyFloodPlot in [gate.plot_a, gate.plot_b]:
-			if plot == null or not plot.flooded:
-				continue
-			for pillar: MistySustainPillar in plot.pillars:
-				if not pillar.is_lit():
-					gate.receive_damage(_hit(gate, 1.0))
-					return
 
 
 func _light_sustain_pillars(scene: Node) -> void:
@@ -501,8 +524,6 @@ func _light_sustain_pillars(scene: Node) -> void:
 			vent.rock.global_position = vent.global_position
 	for pillar: MistySustainPillar in _all(scene, "MistySustainPillar"):
 		pillar.receive_damage(_hit(pillar, 1.0))
-	# After lighting: the gates only move water off pillars that are still dark.
-	_steer_water(scene)
 
 
 func _kill(enemy: EnemyBase) -> void:

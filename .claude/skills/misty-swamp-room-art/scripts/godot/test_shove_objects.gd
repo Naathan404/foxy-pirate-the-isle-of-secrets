@@ -32,7 +32,7 @@ func _initialize() -> void:
 	health.set_current_hp(SAFE_HP)
 	_clear_monsters()
 	for object in objects:
-		# A firework crate's burst can take a neighbour with it.
+		# A bursting object can take a neighbour with it.
 		if is_instance_valid(object):
 			await _shove_twice(object)
 	print("SHOVE RESULT %s" % ("ok" if _failures == 0 else "fail (%d)" % _failures))

@@ -71,6 +71,7 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/swamp_rotten_stump.tscn" id="stump"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_column_b.tscn" id="city_column_b"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_stele_b.tscn" id="city_stele_b"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/venom_vine.tscn" id="venom_vine"]
 
 [node name="room_16" instance=ExtResource("1_base")]
 editor_description = "16 — Lối Bùn Đổi Nhịp | Quiz"
@@ -109,10 +110,9 @@ light_seconds = 7.0
 position = Vector3(7, 0.2941122, 13.5)
 light_seconds = 7.0
 
-[node name="SyncPillar" parent="." node_paths=PackedStringArray("sustain_pillars", "burst_pillars") instance=ExtResource("sync_pillar")]
+[node name="SyncPillar" parent="." node_paths=PackedStringArray("sustain_pillars") instance=ExtResource("sync_pillar")]
 position = Vector3(-4, 1, -2)
 sustain_pillars = [NodePath("../SustainPillar1"), NodePath("../SustainPillar2")]
-burst_pillars = []
 sustain_overlap_seconds = 0.5
 completion_flag = &"misty_room_16_sync_done"
 
@@ -135,8 +135,14 @@ position = Vector3(0, 0.2941, -2)
 [node name="Mushroom2" parent="RoomEnemies" instance=ExtResource("mushroom")]
 position = Vector3(3.5, 0.2941, 4)
 
+[node name="Mushroom3" parent="RoomEnemies" instance=ExtResource("mushroom")]
+position = Vector3(6.5, 0.2941, -1.5)
+
+[node name="VenomVine1" parent="RoomEnemies" instance=ExtResource("venom_vine")]
+position = Vector3(3.0, 0.2941, -6.5)
+
 [node name="DistrictGimmicks" type="Node3D" parent="."]
-editor_description = "Fountain birds (misty_new_gimmicks.md): the dry fountain wets its stone birds in turn; hit them in the same order to make it flow, which keeps both Sustain pillars lit and raises the bridges (add_district_gimmicks.js)."
+editor_description = "Fountain birds (misty_new_gimmicks.md): the dry fountain wets its stone birds in turn; hit them in the same order to make it flow, which keeps both Sustain pillars lit and raises the bridges."
 
 [node name="BirdNorthWest" parent="DistrictGimmicks" instance=ExtResource("district_bird_statue")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.2941122, -3.3)

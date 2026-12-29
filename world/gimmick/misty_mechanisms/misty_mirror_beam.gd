@@ -1,25 +1,24 @@
 class_name MistyMirrorBeam
 extends Node3D
-## Light falling through the temple arch (Misty room 40). The beam leaves this node along
-## `direction`, reflects off any MistyMirror it meets and stops at the cloaked statue
-## (`statue`, a Node3D with a `Visual` Sprite3D) or after `max_meters`. While the beam rests
-## on the statue the statue glows; the first time, every pillar in `sustain_pillars` stays lit
-## for good, which finishes the Sustain half of the room's sync pillar.
+## Light falling through a stone arch (Misty rooms 15 and 40). The beam leaves this node along
+## `direction`, reflects off any MistyMirror it meets and stops at the cloaked statue (`statue`, a
+## Node3D with a `Visual` Sprite3D), at a column in `blockers` or after `max_meters`. While the beam
+## rests on the statue the statue glows; the first time sets `done_flag` for good.
 
 const HIT_RADIUS_METERS := 0.7
 const MIN_STEP_METERS := 0.3
 const MAX_BOUNCES := 8
 const BEAM_HEIGHT_METERS := 1.1
 const BEAM_WIDTH_METERS := 0.75
-const PILLAR_FLASH_SECONDS := 0.8
 
 @export var direction := Vector3(0.0, 0.0, 1.0)
 @export_range(5.0, 80.0, 1.0, "suffix:m") var max_meters: float = 40.0
 @export var mirrors: Array[MistyMirror] = []
+## Stone in the way: light stops here.
+@export var blockers: Array[Node3D] = []
 @export var statue: Node3D
 @export var lit_statue_texture: Texture2D
 @export var beam_texture: Texture2D
-@export var sustain_pillars: Array[MistySustainPillar] = []
 @export var done_flag: StringName
 
 var _segments: Array[Sprite3D] = []
@@ -35,7 +34,9 @@ func _ready() -> void:
 	for mirror: MistyMirror in mirrors:
 		mirror.turned.connect(_trace)
 	var manager := get_node_or_null("/root/GameManager")
-	_done = not done_flag.is_empty() and manager != null and manager.call("has_story_flag", done_flag)
+	_done = (
+		not done_flag.is_empty() and manager != null and manager.call("has_story_flag", done_flag)
+	)
 	if _done:
 		_restore_solved.call_deferred()
 	_trace.call_deferred()
@@ -44,9 +45,6 @@ func _ready() -> void:
 func _restore_solved() -> void:
 	for mirror: MistyMirror in mirrors:
 		mirror.restore_solved()
-	for pillar: MistySustainPillar in sustain_pillars:
-		if is_instance_valid(pillar):
-			pillar.confirm_activation(false)
 
 
 func is_statue_lit() -> bool:
@@ -71,6 +69,8 @@ func path_points() -> PackedVector3Array:
 		if node == statue:
 			_lit = true
 			return points
+		if not node is MistyMirror:
+			return points
 		heading = (node as MistyMirror).reflect(heading)
 		point = at
 		last = node
@@ -82,12 +82,15 @@ func _first_hit(point: Vector3, heading: Vector3, skip: Node3D) -> Dictionary:
 	var best_distance := INF
 	var candidates: Array[Node3D] = []
 	candidates.append_array(mirrors)
+	candidates.append_array(blockers)
 	if statue != null:
 		candidates.append(statue)
 	for node: Node3D in candidates:
 		if node == skip or not is_instance_valid(node):
 			continue
-		var offset := Vector3(node.global_position.x - point.x, 0.0, node.global_position.z - point.z)
+		var offset := Vector3(
+			node.global_position.x - point.x, 0.0, node.global_position.z - point.z
+		)
 		var along := offset.dot(heading)
 		if along < MIN_STEP_METERS or along > max_meters or along >= best_distance:
 			continue
@@ -103,20 +106,11 @@ func _trace() -> void:
 	var statue_sprite := _statue_sprite()
 	if statue_sprite != null:
 		var lit := _lit or _done
-		statue_sprite.texture = lit_statue_texture if lit and lit_statue_texture != null else (
-			_statue_dark_texture
+		statue_sprite.texture = (
+			lit_statue_texture if lit and lit_statue_texture != null else (_statue_dark_texture)
 		)
 	if _lit and not _done:
 		_done = true
-		for pillar: MistySustainPillar in sustain_pillars:
-			if is_instance_valid(pillar):
-				var pulse := _draw_segment(statue.global_position, pillar.global_position)
-				if pulse != null:
-					pulse.modulate = Color(1, 0.78, 0.4)
-					var fade := pulse.create_tween()
-					fade.tween_property(pulse, "modulate:a", 0.0, PILLAR_FLASH_SECONDS)
-					fade.tween_callback(pulse.queue_free)
-				pillar.confirm_activation()
 		var manager := get_node_or_null("/root/GameManager")
 		if not done_flag.is_empty() and manager != null:
 			manager.call("set_story_flag", done_flag)

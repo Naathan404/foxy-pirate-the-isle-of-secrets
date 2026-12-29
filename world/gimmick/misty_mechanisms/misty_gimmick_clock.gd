@@ -1,8 +1,8 @@
 class_name MistyGimmickClock
 extends Node
 ## Sets the room's gimmicks off on its own, one at a time, the way the storm and the tide do in
-## Coral Valley: wind spins a scarecrow, a ripe spore sac bursts, a dye vat boils over. Foxy can
-## still set each one off with a hit; the clock only passes over those that are not ready.
+## Coral Valley: a root knot lashes out, a mud hand reaches up. The clock passes over those that
+## are not ready.
 ## It counts only while a living enemy is in the room, so a cleared room is calm.
 ##
 ## Every gimmick needs `set_off() -> bool`: warn, then act. False when it cannot right now.

@@ -68,8 +68,6 @@
 
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_fog_lantern.tscn" id="district_fog_lantern"]
 
-[ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_shooting_gallery.tscn" id="district_shooting_gallery"]
-
 [ext_resource type="Script" path="res://world/gimmick/raid/raid_stage.gd" id="raid_stage"]
 
 [ext_resource type="Script" path="res://world/gimmick/raid/raid_wave.gd" id="raid_wave"]
@@ -118,11 +116,25 @@ anchor = 1
 offset_meters = Vector2(7.5, 4.5)
 delay_seconds = 0.8
 
+[sub_resource type="Resource" id="Spawn_1_4"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mushroom")
+anchor = 1
+offset_meters = Vector2(-6, -4)
+delay_seconds = 1.2
+
+[sub_resource type="Resource" id="Spawn_1_5"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mushroom")
+anchor = 1
+offset_meters = Vector2(0, 8)
+delay_seconds = 1.6
+
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("raid_wave")
-intent = "The street wakes: two Mushrooms and a Venom Vine rise by the lanterns, so their poison puts the lights out."
 lead_in_seconds = 1
-spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_1_1"), SubResource("Spawn_1_2"), SubResource("Spawn_1_3")])
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_1_1"), SubResource("Spawn_1_2"), SubResource("Spawn_1_3"), SubResource("Spawn_1_4"), SubResource("Spawn_1_5")])
+intent = "The street wakes: Mushrooms and a Venom Vine rise by the lanterns, so their poison puts the lights out."
 
 [sub_resource type="Resource" id="Spawn_2_1"]
 script = ExtResource("raid_spawn_spec")
@@ -143,12 +155,25 @@ anchor = 1
 offset_meters = Vector2(-6, 8)
 delay_seconds = 0.8
 
+[sub_resource type="Resource" id="Spawn_2_4"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mushroom")
+anchor = 1
+offset_meters = Vector2(6, -5)
+delay_seconds = 1.2
+
+[sub_resource type="Resource" id="Spawn_2_5"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mushroom")
+offset_meters = Vector2(-4, 5)
+delay_seconds = 1.6
+
 [sub_resource type="Resource" id="Wave_2"]
 script = ExtResource("raid_wave")
-intent = "Lights out: Fireflies dive on Foxy while a Vine spits at the south lantern."
 lead_in_seconds = 0.8
-spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_2_1"), SubResource("Spawn_2_2"), SubResource("Spawn_2_3")])
 enemies_left_to_start = 1
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_2_1"), SubResource("Spawn_2_2"), SubResource("Spawn_2_3"), SubResource("Spawn_2_4"), SubResource("Spawn_2_5")])
+intent = "Lights out: an elite Vine and three Mushrooms close in while a Vine spits at the south lantern."
 
 [sub_resource type="Resource" id="Spawn_3_1"]
 script = ExtResource("raid_spawn_spec")
@@ -164,11 +189,33 @@ anchor = 1
 offset_meters = Vector2(-5, 1)
 delay_seconds = 0.8
 
+[sub_resource type="Resource" id="Spawn_3_3"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mushroom")
+anchor = 1
+offset_meters = Vector2(5, 3)
+delay_seconds = 1.2
+
+[sub_resource type="Resource" id="Spawn_3_4"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("venom_vine")
+anchor = 1
+offset_meters = Vector2(-7, -3)
+delay_seconds = 1.6
+
+[sub_resource type="Resource" id="Spawn_3_5"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("elite_venom_vine")
+is_elite = true
+anchor = 1
+offset_meters = Vector2(6, -7)
+delay_seconds = 2.2
+
 [sub_resource type="Resource" id="Wave_3"]
 script = ExtResource("raid_wave")
-intent = "Last push: an elite Mushroom comes down the north street with one more at its side."
 lead_in_seconds = 1.4
-spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_3_1"), SubResource("Spawn_3_2")])
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_3_1"), SubResource("Spawn_3_2"), SubResource("Spawn_3_3"), SubResource("Spawn_3_4"), SubResource("Spawn_3_5")])
+intent = "Last push: an elite Mushroom comes down the north street, then the whole street closes in."
 
 [sub_resource type="BoxShape3D" id="RaidEntryArea"]
 size = Vector3(26, 5, 29)
@@ -212,7 +259,7 @@ required_flags = Array[StringName]([&"misty_room_36_reward_earned"])
 completion_flag = &"misty_room_36_reward_earned"
 
 [node name="DistrictGimmicks" type="Node3D" parent="."]
-editor_description = "Festival street lanterns in the fog, plus the lantern game on the clear north street: hit 10 popping paper lanterns in 20 s for a chest (once) (add_district_gimmicks.js)."
+editor_description = "Festival street lanterns in the fog, plus the lantern game on the clear north street: hit 10 popping paper lanterns in 20 s for a chest (once)."
 
 [node name="StreetFog" parent="DistrictGimmicks" instance=ExtResource("district_dense_fog")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.2941122, 2)
@@ -237,13 +284,6 @@ starts_lit = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.2941122, 9)
 light_radius_meters = 7
 starts_lit = true
-
-[node name="LanternGame" parent="DistrictGimmicks" instance=ExtResource("district_shooting_gallery")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.2941122, -8.5)
-spots = PackedVector3Array(0, 0.2941122, -10.5, 3.5, 0.2941122, -11.5, -2.5, 0.2941122, -13, 1, 0.2941122, -14, 6.5, 0.2941122, -9.5, -5, 0.2941122, -11, 4.5, 0.2941122, -14)
-goal = 10
-chest_position = Vector3(-8, 0.2941122, -12.5)
-won_flag = &"misty_room_36_lantern_game_won"
 
 [node name="RaidGateNorth" parent="." instance=ExtResource("raid_gate")]
 editor_description = "Shuts the north boardwalk while the raid is fought."
@@ -293,7 +333,6 @@ gates = [NodePath("../../RaidGateNorth"), NodePath("../../RaidGateEast"), NodePa
 reward_chest_scene = ExtResource("raid_chest")
 reward_position = Vector3(3, 0.3, 11)
 open_after_chest = true
-open_subtitle = "MISTY_36_TARGETS"
 
 [node name="Announcement" type="Node" parent="." node_paths=PackedStringArray("quiet_after")]
 editor_description = "Danger card shown on arrival until the raid is won (EN key; VI in gameplay_vi.tres)."

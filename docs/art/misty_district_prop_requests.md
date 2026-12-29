@@ -3,6 +3,10 @@
 Soạn lại 19/12/2026 theo gimmick bản 2 ([`misty_new_gimmicks.md`](../world/misty_new_gimmicks.md))
 và khung 3 phòng mỗi khu (1 đánh, 1 giải đố, 1 thường). Bản này thay danh sách cũ.
 
+> **29/12/2026:** người dùng cho bỏ bớt gimmick, nên ảnh của bù nhìn, vại màu, túi bào tử, bụi rào, cây chết đổ,
+> cổng cống, thùng pháo hoa, thuyền độc mộc, tổ ong, cành khô, cây thẹn và câu cá đã rời khỏi game. Đừng vẽ thêm cho
+> các món đó. Danh sách đang dùng: [`misty_new_gimmicks.md`](../world/misty_new_gimmicks.md).
+
 ## Tình trạng (19/12/2026)
 
 Đã nhận gói 116 ảnh từ Codex. Bản gốc ở `output/imagegen/misty_2026-12-19/` (không commit).

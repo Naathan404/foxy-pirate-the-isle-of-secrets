@@ -45,9 +45,7 @@ func _initialize() -> void:
 	var exits := _exit_positions(room)
 	var fires := _campfire_positions(room)
 	var muds := room.find_children("*", "MudZone", true, false)
-	# The sluice plots of room 15 flood their own pillars on purpose: that is the puzzle.
-	muds = muds.filter(func(mud: Node) -> bool: return not mud.get_parent().has_method("set_flooded"))
-	# So do the blood vents of room 18: their stream runs to the pillar until it is plugged.
+	# The blood vents of rooms 18 and 44 flood their pillars on purpose until they are plugged.
 	var streams: Array = []
 	for vent: Node in room.find_children("*", "MistyBloodVent", true, false):
 		streams.append(vent.get("stream"))

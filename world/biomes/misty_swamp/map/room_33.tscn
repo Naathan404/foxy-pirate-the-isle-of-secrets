@@ -66,8 +66,6 @@
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_fountain.tscn" id="city_fountain"]
 
-[ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_regrow_hedge.tscn" id="district_regrow_hedge"]
-
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_column_short.tscn" id="city_column_short"]
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_lamp_post.tscn" id="city_lamp_post"]
@@ -188,39 +186,24 @@ position = Vector3(0, 0.2941, -2)
 [node name="Mushroom2" parent="RoomEnemies" instance=ExtResource("room_enemy_mushroom")]
 position = Vector3(8, 0.2941, 4)
 
+[node name="Mushroom4" parent="RoomEnemies" instance=ExtResource("room_enemy_mushroom")]
+position = Vector3(-0.5, 0.2941, 3.0)
+
+[node name="VenomVine2" parent="RoomEnemies" instance=ExtResource("room_enemy_venom_vine")]
+position = Vector3(4.0, 0.2941, 1.0)
+
+[node name="Mushroom5" parent="RoomEnemies" instance=ExtResource("room_enemy_mushroom")]
+position = Vector3(-3.5, 0.2941, 0.0)
+
 [node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("enemies")]
 script = ExtResource("room_reward")
-enemies = [NodePath("../RoomEnemies/Mushroom1"), NodePath("../RoomEnemies/EliteMushroom1"), NodePath("../RoomEnemies/VenomVine1"), NodePath("../RoomEnemies/Mushroom3"), NodePath("../RoomEnemies/Mushroom2")]
+enemies = [NodePath("../RoomEnemies/Mushroom1"), NodePath("../RoomEnemies/EliteMushroom1"), NodePath("../RoomEnemies/VenomVine1"), NodePath("../RoomEnemies/Mushroom3"), NodePath("../RoomEnemies/Mushroom2"), NodePath("../RoomEnemies/Mushroom4"), NodePath("../RoomEnemies/VenomVine2"), NodePath("../RoomEnemies/Mushroom5")]
 completion_flag = &"misty_room_33_reward_earned"
-wait_for_mushroom_brood = true
 position = Vector3(-11, 0.2941122, -9.8)
+wait_for_mushroom_brood = true
 
 [node name="DistrictGimmicks" type="Node3D" parent="."]
-editor_description = "Regrowing hedges (misty_new_gimmicks.md): a ring of hedges closes in the spot where the chest falls. Two hits cut one open for 8 s; an enemy inside a hedge as it grows back is held 3 s (add_district_gimmicks.js)."
-
-[node name="HedgeNorth1" parent="DistrictGimmicks" instance=ExtResource("district_regrow_hedge")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.2, 0.2941122, -11.9)
-
-[node name="HedgeNorth2" parent="DistrictGimmicks" instance=ExtResource("district_regrow_hedge")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.8, 0.2941122, -11.9)
-
-[node name="HedgeWest1" parent="DistrictGimmicks" instance=ExtResource("district_regrow_hedge")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -13.9, 0.2941122, -10.2)
-
-[node name="HedgeWest2" parent="DistrictGimmicks" instance=ExtResource("district_regrow_hedge")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -13.9, 0.2941122, -7.8)
-
-[node name="HedgeEast1" parent="DistrictGimmicks" instance=ExtResource("district_regrow_hedge")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.1, 0.2941122, -10.2)
-
-[node name="HedgeEast2" parent="DistrictGimmicks" instance=ExtResource("district_regrow_hedge")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.1, 0.2941122, -7.8)
-
-[node name="HedgeSouth1" parent="DistrictGimmicks" instance=ExtResource("district_regrow_hedge")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.2, 0.2941122, -6.1)
-
-[node name="HedgeSouth2" parent="DistrictGimmicks" instance=ExtResource("district_regrow_hedge")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.8, 0.2941122, -6.1)
+editor_description = "Sunbeam."
 
 [node name="Sunbeam" parent="DistrictGimmicks" instance=ExtResource("district_sunbeam")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.2941122, -2.5)

@@ -1,7 +1,7 @@
 class_name MistyBounceMushroom
 extends Node3D
-## A taut-capped mushroom by the water (Misty room 42). Foxy stepping on its cap is flung along
-## a fixed arc to `landing` (another mushroom or the far bank), over water she cannot walk.
+## A taut-capped mushroom by the water (Misty rooms 34 and 42). Foxy stepping on its cap is flung
+## along a fixed arc to `landing` (another mushroom or the far bank), over water she cannot walk.
 ## Nothing can hit her in flight. Enemies do not use it.
 
 const CAP_RADIUS_METERS := 0.9
@@ -46,6 +46,9 @@ func _physics_process(delta: float) -> void:
 	var player := get_tree().get_first_node_in_group(&"player") as Player
 	if player == null or player.dead:
 		return
+	# Another mushroom is flinging her over this one.
+	if not player.is_physics_processing():
+		return
 	var offset := player.global_position - global_position
 	var distance := Vector2(offset.x, offset.z).length()
 	_landing_ring.visible = distance <= 5.0
@@ -87,7 +90,11 @@ func _fling(player: Player) -> void:
 	# A mushroom by the landing spot must not fling her on before she has stepped off it.
 	for node: Node in get_tree().get_nodes_in_group(&"misty_bounce_mushroom"):
 		var other := node as MistyBounceMushroom
-		if other != null and other != self and other.global_position.distance_to(end) <= REARM_METERS:
+		if (
+			other != null
+			and other != self
+			and other.global_position.distance_to(end) <= REARM_METERS
+		):
 			other.disarm(flight_seconds)
 	# Foxy's own movement and the island walls stay out of the flight.
 	player.set_physics_process(false)
@@ -99,7 +106,9 @@ func _fling(player: Player) -> void:
 			var point := start.lerp(end, t)
 			point.y += sin(t * PI) * arc_height_meters
 			player.global_position = point,
-		0.0, 1.0, flight_seconds
+		0.0,
+		1.0,
+		flight_seconds
 	)
 	await flight.finished
 	if is_instance_valid(player):

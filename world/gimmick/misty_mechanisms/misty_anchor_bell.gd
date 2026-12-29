@@ -1,6 +1,6 @@
 class_name MistyAnchorBell
 extends Node3D
-## A bell hung on a broken mast (Misty rooms 41 and 10). Foxy rings it with any hit; the
+## A bell hung on a broken mast (Misty rooms 10, 25, 27 and 41). Foxy rings it with any hit; the
 ## toll spreads `echo_meters` and lasts `echo_seconds`, then the bell rests `rest_seconds`.
 ##
 ## - `holds_pillars`: Sustain pillars in range stop burning down during the echo, so Foxy

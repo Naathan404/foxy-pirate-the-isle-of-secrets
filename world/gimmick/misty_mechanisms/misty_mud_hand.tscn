@@ -8,7 +8,7 @@
 editor_description = "Mud hand (Misty rooms 11 and 28): the mud bubbles, then a hand grips whoever stands there, Foxy or enemy. No damage. Foxy swings to break free. Set off by the room's MistyGimmickClock."
 script = ExtResource("1_script")
 hand_texture = ExtResource("2_art")
-trigger = 2
+trigger = 1
 radius_meters = 1.8
 warning_seconds = 1.6
 active_seconds = 2.5

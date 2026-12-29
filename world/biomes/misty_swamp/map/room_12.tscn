@@ -64,6 +64,8 @@
 
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/melaleuca_tree_03.tscn" id="tree_03"]
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_stilt_house_b.tscn" id="city_stilt_house_b"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/mushroom/mushroom.tscn" id="mushroom"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/venom_vine.tscn" id="venom_vine"]
 
 [node name="room_12" instance=ExtResource("1_base")]
 editor_description = "12 — Bìa Rừng Rễ Chằng | Gimmick"
@@ -107,7 +109,21 @@ speed_boost_duration_seconds = 6.0
 respawn_seconds = 12.0
 
 [node name="DistrictGimmicks" type="Node3D" parent="."]
-editor_description = "Rafts on winches (misty_new_gimmicks.md): a lagoon cuts off the south-west islet and its chest. Turning a winch flips its raft and the rafts beside it; float all three to cross. Blast Gourds of the old version stay on the banks (add_district_gimmicks.js)."
+editor_description = "Rafts on winches (misty_new_gimmicks.md): a lagoon cuts off the south-west islet and its chest. Turning a winch flips its raft and the rafts beside it; float all three to cross. Blast Gourds of the old version stay on the banks."
+
+[node name="RoomEnemies" type="Node3D" parent="."]
+
+[node name="Mushroom1" parent="RoomEnemies" instance=ExtResource("mushroom")]
+position = Vector3(6, 0.2941, 0)
+
+[node name="VenomVine1" parent="RoomEnemies" instance=ExtResource("venom_vine")]
+position = Vector3(0, 0.2941, -6)
+
+[node name="Mushroom2" parent="RoomEnemies" instance=ExtResource("mushroom")]
+position = Vector3(2, 0.2941, 14)
+
+[node name="Mushroom3" parent="RoomEnemies" instance=ExtResource("mushroom")]
+position = Vector3(0, 0.2941, 0)
 
 [node name="RaftLine" parent="DistrictGimmicks" instance=ExtResource("district_raft_line")]
 transform = Transform3D(0.619779, 0, -0.784776, 0, 1, 0, 0.784776, 0, 0.619779, -10.75, 0.2941122, 11.75)

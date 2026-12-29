@@ -97,6 +97,8 @@
 [ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_crates_b.tscn" id="city_crates_b"]
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_anchor_bell.tscn" id="district_anchor_bell"]
 [ext_resource type="PackedScene" path="res://gameplay/enemies/mushroom/mushroom.tscn" id="mushroom"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/venom_vine.tscn" id="venom_vine"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/elite_venom_vine.tscn" id="elite_venom_vine"]
 
 [sub_resource type="Resource" id="Spawn_1_1"]
 script = ExtResource("raid_spawn_spec")
@@ -132,11 +134,25 @@ scene = ExtResource("firefly")
 offset_meters = Vector2(0, -6)
 delay_seconds = 2.0
 
+[sub_resource type="Resource" id="Spawn_1_6"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("venom_vine")
+anchor = 1
+offset_meters = Vector2(-6, -7)
+delay_seconds = 1.6
+
+[sub_resource type="Resource" id="Spawn_1_7"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("venom_vine")
+anchor = 1
+offset_meters = Vector2(7, 7)
+delay_seconds = 1.9
+
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("raid_wave")
 lead_in_seconds = 1
-spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_1_1"), SubResource("Spawn_1_2"), SubResource("Spawn_1_3"), SubResource("Spawn_1_4"), SubResource("Spawn_1_5")])
-intent = "Opening in the fog: an elite Mushroom rises in the centre and Mushrooms close in from three sides, right into the reach of the bells; a Firefly follows."
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_1_1"), SubResource("Spawn_1_2"), SubResource("Spawn_1_3"), SubResource("Spawn_1_4"), SubResource("Spawn_1_5"), SubResource("Spawn_1_6"), SubResource("Spawn_1_7")])
+intent = "Opening in the fog: an elite Mushroom rises in the centre and Mushrooms close in from three sides, right into the reach of the bells; two Vines and a Firefly follow."
 
 [sub_resource type="Resource" id="Spawn_2_1"]
 script = ExtResource("raid_spawn_spec")
@@ -184,11 +200,19 @@ anchor = 1
 offset_meters = Vector2(-7, 3)
 delay_seconds = 0.8
 
+[sub_resource type="Resource" id="Spawn_2_8"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("elite_venom_vine")
+is_elite = true
+anchor = 1
+offset_meters = Vector2(6, -6)
+delay_seconds = 3
+
 [sub_resource type="Resource" id="Wave_2"]
 script = ExtResource("raid_wave")
 lead_in_seconds = 1.6
-spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_2_1"), SubResource("Spawn_2_2"), SubResource("Spawn_2_3"), SubResource("Spawn_2_4"), SubResource("Spawn_2_5"), SubResource("Spawn_2_6"), SubResource("Spawn_2_7")])
-intent = "Boss: a long rumble, an elite Mushroom and three Mushrooms crowd Foxy between the bells; three Fireflies dive on her after a beat."
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_2_1"), SubResource("Spawn_2_2"), SubResource("Spawn_2_3"), SubResource("Spawn_2_4"), SubResource("Spawn_2_5"), SubResource("Spawn_2_6"), SubResource("Spawn_2_7"), SubResource("Spawn_2_8")])
+intent = "Boss: a long rumble, an elite Mushroom and three Mushrooms crowd Foxy between the bells; three Fireflies dive on her after a beat and an elite Vine joins last."
 
 [node name="room_25" unique_id=1039911489 instance=ExtResource("1_base")]
 editor_description = "25 — Raid Bến Nấm Độc | Raid"
@@ -371,7 +395,7 @@ blast_damage_hp = 6.0
 touch_trigger_radius_meters = 0.0
 
 [node name="DistrictGimmicks" type="Node3D" parent="."]
-editor_description = "Mooring bells of the stilt village: ringing one stuns the raiders near it (add_district_gimmicks.js)."
+editor_description = "Mooring bells of the stilt village: ringing one stuns the raiders near it."
 
 [node name="WestBell" parent="DistrictGimmicks" instance=ExtResource("district_anchor_bell")]
 position = Vector3(-11, 0.2941122, 8)

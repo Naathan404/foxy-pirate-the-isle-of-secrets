@@ -1,6 +1,6 @@
 class_name MistyMirror
 extends Node3D
-## A mirror on a stone pedestal (Misty room 40). Each swing from Foxy turns it 45°.
+## A mirror on a stone pedestal (Misty rooms 15 and 40). Each swing from Foxy turns it 45°.
 ## The mirror line lies at `step` × 45° in the ground plane (0 = along +X, 90 = along +Z); a
 ## beam that meets it reflects off that line, or passes straight on when it runs along it.
 

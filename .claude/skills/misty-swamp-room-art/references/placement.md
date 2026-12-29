@@ -112,8 +112,7 @@ Số liệu mặc định ở `fog.md`; phòng được phép chỉnh trên inst
 | Thứ | Cách hoạt động | Nối |
 | --- | --- | --- |
 | Trụ Duy Trì `misty_sustain_pillar.tscn` | Sáng `light_seconds` sau mỗi đòn, vũ khí hay bùa nào cũng được | Đưa vào `sustain_pillars` của Trụ Đồng Bộ hoặc `RoomReward`. Khoảng cách giữa các trụ phải đi hoặc bắn kịp trong thời gian sáng |
-| Trụ Dồn Lực `misty_burst_pillar.tscn` | Cần `required_damage` trong `window_seconds`. Dao ban đầu chỉ gây khoảng 4,5 sát thương trong 1 giây, 6 trong 2 giây, 8 trong 3 giây: đừng đòi hơn | Đưa vào `burst_pillars`; chỗ đứng rộng quanh trụ |
-| Trụ Đồng Bộ `misty_sync_pillar.tscn` | Đủ mọi điều kiện thì mở `exit_seal`, đặt cờ, sinh rương | `sustain_pillars` / `burst_pillars` / `guardian_pillars`, `exit_seal`, `completion_flag`, `chest_scene` + `chest_marker` |
+| Trụ Đồng Bộ `misty_sync_pillar.tscn` | Đủ mọi điều kiện thì mở `exit_seal`, đặt cờ, sinh rương | `sustain_pillars` / `guardian_pillars`, `exit_seal`, `completion_flag`, `chest_scene` + `chest_marker` |
 | Trụ gọi Raid | Chém để bắt đầu trận | Instance `misty_sync_pillar.tscn`, đổi `script` sang `misty_raid_pillar.gd`, gán `stage` |
 | Trụ Hộ Mệnh `misty_guardian_pillar.tscn` | Thủ trụ `defense_seconds` giây | `defense_waves`, `spawn_offsets` tính từ trụ, `lockdown_room`, `reward_scene` + `reward_marker`; sân khô và thoáng bốn phía |
 | Đèn Soi Sương `misty_fog_lantern.tscn` | Đòn Foxy bật/tắt, đòn quái dập | `light_radius_meters` mặc định 5; phòng sương dày đang dùng 7,5–11. Đặt trên hướng quái tiến vào |
@@ -146,7 +145,7 @@ Làm theo skill `raid-room`, thêm các điểm riêng của Misty:
 
 Node `MistyGimmickClock` gọi `set_off()` của từng gimmick trong danh sách, lần lượt, theo `first_delay_seconds`
 và `interval_seconds`. Chỉ đếm khi phòng còn quái sống, nên không quấy lúc Foxy đi qua phòng đã dọn. Gimmick tự
-chạy phải báo trước (1,6 giây) và không trừ lượt dùng của người chơi. Đang dùng ở 19, 20, 26, 27; ba vạch giáo ở 14
+chạy phải báo trước (1,6 giây) và không trừ lượt dùng của người chơi. Đang dùng ở 19 và 26; vạch giáo ở 14 và 17
 tự lặp theo nhịp riêng; ổ Tay Bùn ở 11 và 28 do `MistyGimmickClock` gọi. Đặt gimmick trong tầm quái đi tới, không sát mép đảo.
 
 ## Mẫu ghép theo loại phòng

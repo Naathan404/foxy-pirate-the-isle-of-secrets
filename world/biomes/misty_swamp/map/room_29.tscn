@@ -161,6 +161,12 @@ idle_decision_interval_seconds = 1.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0.2521, 3)
 evade_damage_threshold_hp = 3.0
 
+[node name="Mushroom3" parent="RoomEnemies" instance=ExtResource("room_enemy_mushroom")]
+position = Vector3(12.0, 0.2521, 0.0)
+
+[node name="VenomVine2" parent="RoomEnemies" instance=ExtResource("room_enemy_venom_vine")]
+position = Vector3(6.5, 0.2521, 0.0)
+
 [node name="SeraphinaMistShade" parent="." index="13" unique_id=2128954010 instance=ExtResource("mist_shade")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0.2521, -1)
 

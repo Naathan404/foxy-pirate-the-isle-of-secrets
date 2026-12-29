@@ -1,6 +1,6 @@
 class_name MistyCrateShuffle
 extends Node3D
-## The three-crate trick of the pier market (Misty room 38). Hit a crate to start: one crate
+## The three-crate trick of the pier market (Misty rooms 09 and 38). Hit a crate to start: one crate
 ## jumps up to show the coins beneath it, then the crates trade places. Hit the crate that
 ## hides the coins to win them. Costs nothing to play; every win makes the next round longer
 ## and faster. `prizes` are paid once each for good (`prize_flag` + number); after the last one

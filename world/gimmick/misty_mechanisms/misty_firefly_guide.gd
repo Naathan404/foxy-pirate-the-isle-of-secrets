@@ -1,9 +1,9 @@
 class_name MistyFireflyGuide
 extends Node3D
-## Golden fireflies that know where something is hidden (Misty room 32). They wait for Foxy at
-## the first stop; whenever she catches up they fly to the next one. Left waiting for
-## `patience_seconds` they turn back to where they started. At the last stop they gather
-## over the hiding place and set `done_flag`, which brings out the chest (MistyRoomReward).
+## Golden fireflies that know where something is hidden (Misty rooms 32 and 39). They wait for Foxy
+## at the first stop; whenever she catches up they fly to the next one. Left waiting for
+## `patience_seconds` they turn back to where they started. At the last stop they gather over the
+## hiding place and set `done_flag`, which brings out the chest (MistyRoomReward).
 
 const PLAYER_GROUP := &"player"
 const TRAIL_COLOR := Color(1.0, 0.84, 0.4)

@@ -36,6 +36,7 @@
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_sunbeam.tscn" id="district_sunbeam"]
 [ext_resource type="PackedScene" path="res://world/gimmick/guest_lantern/guest_lantern_hanging.tscn" id="guest_lantern"]
 [ext_resource type="PackedScene" path="res://gameplay/enemies/mushroom/elite_mushroom.tscn" id="elite_mushroom"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/venom_vine.tscn" id="venom_vine"]
 
 [node name="room_10" unique_id=545231928 instance=ExtResource("1_base")]
 editor_description = "10 — Kho Báu Đầm Sâu | Secret"
@@ -130,10 +131,19 @@ counter_cooldown_seconds = 0.4
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.2522, 1)
 evade_damage_threshold_hp = 3.0
 
+[node name="Mushroom2" parent="RoomEnemies" instance=ExtResource("mushroom_enemy")]
+position = Vector3(1.0, 0.2521, -0.5)
+
+[node name="VenomVine1" parent="RoomEnemies" instance=ExtResource("venom_vine")]
+position = Vector3(-1.5, 0.2521, 4.5)
+
+[node name="Mushroom3" parent="RoomEnemies" instance=ExtResource("mushroom_enemy")]
+position = Vector3(-4.5, 0.2521, -0.5)
+
 [node name="RoomReward" type="Marker3D" parent="." index="8" unique_id=521697772 node_paths=PackedStringArray("enemies")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.2522, 0)
 script = ExtResource("room_reward")
-enemies = [NodePath("../RoomEnemies/EliteMushroom1"), NodePath("../RoomEnemies/Firefly2"), NodePath("../RoomEnemies/Mushroom1")]
+enemies = [NodePath("../RoomEnemies/EliteMushroom1"), NodePath("../RoomEnemies/Firefly2"), NodePath("../RoomEnemies/Mushroom1"), NodePath("../RoomEnemies/Mushroom2"), NodePath("../RoomEnemies/VenomVine1"), NodePath("../RoomEnemies/Mushroom3")]
 completion_flag = &"misty_room_10_reward_earned"
 chest_gold_range = Vector2i(20, 30)
 wait_for_mushroom_brood = true
@@ -147,7 +157,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.3, 9)
 transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -8, 0.3, -9)
 
 [node name="DistrictGimmicks" type="Node3D" parent="." index="10" unique_id=549086883]
-editor_description = "Echo bell (misty_new_gimmicks.md): each toll stuns enemies within 8 m for 1.5 s, every 8 s (add_district_gimmicks.js)."
+editor_description = "Echo bell (misty_new_gimmicks.md): each toll stuns enemies within 8 m for 1.5 s, every 8 s."
 
 [node name="EchoBell" parent="DistrictGimmicks" index="0" unique_id=1198219126 instance=ExtResource("district_anchor_bell")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2941122, -1)

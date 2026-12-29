@@ -6,6 +6,9 @@ extends Node3D
 ## `bridge`; wrong, and all birds flash and the same tune plays again. Birds she has answered
 ## stay lit, and more blows on them change nothing. Hitting the fountain replays the tune, but
 ## only before the first bird: a stray blow never wipes an answer.
+##
+## With `is_dry` (room 37) there is no water and no tune: the order is the order of `birds`, and
+## Foxy reads it from the flowers at each bird's feet (`MistyBirdStatue.flower_count`).
 
 enum State { WAITING, PLAYING, LISTENING, DONE }
 
@@ -20,9 +23,15 @@ const SPOUT_HEIGHT_METERS := 1.4
 const WATER_FLIGHT_SECONDS := 0.35
 const WATCH_PROMPT := "MISTY_CUE_BIRDS_WATCH"
 const REPLAY_PROMPT := "MISTY_CUE_BIRDS_REPLAY"
+const DRY_PROMPT := "MISTY_CUE_BIRDS_DRY"
+const WRONG_TUNE_TEXT := "MISTY_16_REPLAY"
+const WRONG_FLOWERS_TEXT := "MISTY_37_WRONG"
 
 @export var birds: Array[MistyBirdStatue] = []
+## Raised when the fountain flows again. Optional.
 @export var bridge: MistyRaisingBridge
+## The fountain has run dry: nothing is played, the flowers tell the order.
+@export var is_dry := false
 @export var done_flag: StringName
 @export_range(0.2, 2.0, 0.05, "suffix:s") var note_seconds: float = 0.6
 @export_range(0.0, 1.0, 0.05, "suffix:s") var gap_seconds: float = 0.3
@@ -49,7 +58,11 @@ func _ready() -> void:
 	if state == State.DONE:
 		_cue.finish()
 		# The game may have closed while the water was on its way to the bridge.
-		bridge.raise.call_deferred()
+		if bridge != null:
+			bridge.raise.call_deferred()
+	elif is_dry:
+		tune.assign(range(birds.size()))
+		_listen.call_deferred()
 	else:
 		_show_progress()
 	_build()
@@ -77,7 +90,7 @@ func play_new_tune() -> void:
 
 func receive_damage(damage: DamageContext) -> float:
 	var is_foxy := damage != null and damage.source_team == CombatTeams.PLAYER
-	if is_foxy and state == State.LISTENING and _answer.is_empty():
+	if is_foxy and not is_dry and state == State.LISTENING and _answer.is_empty():
 		_play()
 	return 0.0
 
@@ -104,6 +117,10 @@ func _play() -> void:
 		await get_tree().create_timer(gap_seconds, false).timeout
 		if play_id != _play_id:
 			return
+	_listen()
+
+
+func _listen() -> void:
 	state = State.LISTENING
 	for statue in birds:
 		statue.set_listening(true)
@@ -117,7 +134,8 @@ func _on_bird_struck(index: int) -> void:
 		return
 	_answer.append(index)
 	birds[index].set_lit(true)
-	_show_stream(birds[index].global_position + Vector3.UP, FLASH_SECONDS)
+	if not is_dry:
+		_show_stream(birds[index].global_position + Vector3.UP, FLASH_SECONDS)
 	_show_progress()
 	if _answer.size() < tune.size():
 		return
@@ -131,13 +149,17 @@ func _fail() -> void:
 	state = State.PLAYING
 	for bird: MistyBirdStatue in birds:
 		bird.set_listening(false)
-	_cue.announce("MISTY_16_REPLAY")
+	_cue.announce(WRONG_FLOWERS_TEXT if is_dry else WRONG_TUNE_TEXT)
 	var all: Array[int] = []
 	for index in birds.size():
 		all.append(index)
 	_flash(all)
 	await get_tree().create_timer(REPLAY_DELAY_SECONDS, false).timeout
-	_play()
+	if not is_dry:
+		_play()
+		return
+	_answer.clear()
+	_listen()
 
 
 func _finish() -> void:
@@ -150,6 +172,10 @@ func _finish() -> void:
 	var manager := get_node_or_null("/root/GameManager")
 	if not done_flag.is_empty() and manager != null:
 		manager.call("set_story_flag", done_flag)
+	if bridge == null:
+		for bird: MistyBirdStatue in birds:
+			_show_stream(bird.global_position + Vector3.UP, FLOW_SECONDS)
+		return
 	_show_stream(bridge.global_position, FLOW_SECONDS)
 	await get_tree().create_timer(FLOW_SECONDS, false).timeout
 	bridge.raise()
@@ -158,7 +184,9 @@ func _finish() -> void:
 ## One stroke of the ring per bird answered; the card says whether to watch or to replay.
 func _show_progress() -> void:
 	_cue.dial(_answer.size() / float(maxi(tune.size(), 1)), WATER_COLOR)
-	if state == State.LISTENING:
+	if is_dry:
+		_cue.say(DRY_PROMPT)
+	elif state == State.LISTENING:
 		_cue.say(REPLAY_PROMPT, GimmickCue.Press.ATTACK)
 	else:
 		_cue.say(WATCH_PROMPT)

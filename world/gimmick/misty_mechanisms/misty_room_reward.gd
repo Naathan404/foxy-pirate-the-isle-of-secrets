@@ -19,6 +19,8 @@ const CHEST_ARRIVAL := preload("res://world/objects/chest_arrival.gd")
 @export var chest_name: StringName = &"ChallengeChest"
 @export var chest_gold_range := Vector2i(10, 20)
 @export var chest_item_drops: Array[ChestItemDrop] = []
+## Gone for good once the chest was earned: a later visit only meets the enemies left.
+@export var only_before_reward: Array[EnemyBase] = []
 
 var _reward_spawned := false
 
@@ -31,13 +33,16 @@ func _ready() -> void:
 	if _room == null or completion_flag.is_empty():
 		push_error("Misty room reward needs a room and a completion flag.")
 		return
-	if enemies.has(null) or sustain_pillars.has(null):
+	if enemies.has(null) or only_before_reward.has(null) or sustain_pillars.has(null):
 		push_error("Misty room reward has an empty enemy or pillar slot.")
 		return
 	var has_mechanism := exit_seal != null or sync_pillar != null or not required_flags.is_empty()
 	if enemies.is_empty() and sustain_pillars.is_empty() and not has_mechanism:
 		push_error("Misty room reward needs at least one completion condition.")
 		return
+	if _game_manager.has_story_flag(completion_flag):
+		for enemy: EnemyBase in only_before_reward:
+			enemy.queue_free()
 	for enemy: EnemyBase in enemies:
 		enemy.died.connect(_queue_completion_check, CONNECT_ONE_SHOT)
 	for pillar: MistySustainPillar in sustain_pillars:
@@ -84,24 +89,9 @@ func _queue_completion_check() -> void:
 	_check_completion.call_deferred()
 
 
-func _refresh_progress() -> void:
-	var cue := get_node_or_null("Cue") as GimmickCue
-	if cue == null:
-		return
-	var done := 0
-	for flag in required_flags:
-		done += int(_game_manager.has_story_flag(flag))
-	if done >= required_flags.size():
-		cue.finish()
-		return
-	cue.dial(done / float(required_flags.size()))
-	cue.say("MISTY_17_PROGRESS", GimmickCue.Press.NONE, [done, required_flags.size()])
-
-
 func _check_completion() -> void:
 	if _reward_spawned or not is_inside_tree():
 		return
-	_refresh_progress()
 	var already_earned: bool = _game_manager.has_story_flag(completion_flag)
 	if not already_earned and not _all_conditions_met():
 		set_physics_process(false)

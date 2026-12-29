@@ -1,10 +1,10 @@
 class_name MistySpearLane
 extends MistyRhythmZone
-## A cluster of old spears facing down a lane (Misty room 14). On a steady beat the lane warns,
-## then the spears fly down its whole length and hit everyone in it, Foxy or enemy. The cluster
-## then needs `rest_seconds` to reload. Lanes take turns (`phase_offset_seconds`), so the player
-## can learn the beat and lure enemies across. With `trigger` ON_ENTER a lane waits for a step.
-## The lane runs along local -Z -> +Z; the cluster stands at its -Z end.
+## A cluster of old spears facing down a lane (Misty rooms 14 and 17). On a steady beat the lane
+## warns, then the spears fly down its whole length and hit everyone in it, Foxy or enemy. The
+## cluster then needs `rest_seconds` to reload. Lanes take turns (`phase_offset_seconds`), so the
+## player can learn the beat and lure enemies across. The lane runs along local -Z -> +Z; the
+## cluster stands at its -Z end.
 
 const SPEAR_LENGTH_METERS := 1.6
 const SPEAR_THICKNESS_METERS := 0.12

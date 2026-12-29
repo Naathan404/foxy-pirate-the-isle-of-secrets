@@ -156,25 +156,81 @@ is_elite = true
 anchor = 1
 offset_meters = Vector2(5, 1)
 
+[sub_resource type="Resource" id="Spawn_1_Extra1"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mushroom")
+anchor = 1
+offset_meters = Vector2(0, -5)
+delay_seconds = 0.6
+
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("raid_wave")
-spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_MushroomWest"), SubResource("Spawn_MushroomEast"), SubResource("Spawn_VineSouth")])
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_MushroomWest"), SubResource("Spawn_MushroomEast"), SubResource("Spawn_VineSouth"), SubResource("Spawn_1_Extra1")])
+
+[sub_resource type="Resource" id="Spawn_2_Extra1"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mushroom")
+anchor = 1
+offset_meters = Vector2(0, -5)
+delay_seconds = 0.6
 
 [sub_resource type="Resource" id="Wave_2"]
 script = ExtResource("raid_wave")
-spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_VineWest"), SubResource("Spawn_VineEast"), SubResource("Spawn_MushroomSouth")])
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_VineWest"), SubResource("Spawn_VineEast"), SubResource("Spawn_MushroomSouth"), SubResource("Spawn_2_Extra1")])
+
+[sub_resource type="Resource" id="Spawn_3_Extra1"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mushroom")
+anchor = 1
+offset_meters = Vector2(-3, -4)
+delay_seconds = 0.6
+
+[sub_resource type="Resource" id="Spawn_3_Extra2"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mushroom")
+anchor = 1
+offset_meters = Vector2(3, -4)
+delay_seconds = 0.9
 
 [sub_resource type="Resource" id="Wave_3"]
 script = ExtResource("raid_wave")
-spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_VineWest"), SubResource("Spawn_VineEast"), SubResource("Spawn_VineSouth")])
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_VineWest"), SubResource("Spawn_VineEast"), SubResource("Spawn_VineSouth"), SubResource("Spawn_3_Extra1"), SubResource("Spawn_3_Extra2")])
+
+[sub_resource type="Resource" id="Spawn_4_Extra1"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mushroom")
+anchor = 1
+offset_meters = Vector2(-5, 0)
+delay_seconds = 0.6
+
+[sub_resource type="Resource" id="Spawn_4_Extra2"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mushroom")
+anchor = 1
+offset_meters = Vector2(5, 0)
+delay_seconds = 0.9
 
 [sub_resource type="Resource" id="Wave_4"]
 script = ExtResource("raid_wave")
-spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_EliteMushroom")])
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_EliteMushroom"), SubResource("Spawn_4_Extra1"), SubResource("Spawn_4_Extra2")])
+
+[sub_resource type="Resource" id="Spawn_5_Extra1"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mushroom")
+anchor = 1
+offset_meters = Vector2(0, -5)
+delay_seconds = 0.6
+
+[sub_resource type="Resource" id="Spawn_5_Extra2"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mushroom")
+anchor = 1
+offset_meters = Vector2(0, 5)
+delay_seconds = 0.9
 
 [sub_resource type="Resource" id="Wave_5"]
 script = ExtResource("raid_wave")
-spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_EliteVineWest"), SubResource("Spawn_EliteVineEast")])
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_EliteVineWest"), SubResource("Spawn_EliteVineEast"), SubResource("Spawn_5_Extra1"), SubResource("Spawn_5_Extra2")])
 
 [node name="room_26" instance=ExtResource("1_base")]
 editor_description = "26 — Raid Vườn Rễ Siết | Raid"

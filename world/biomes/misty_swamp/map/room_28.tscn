@@ -114,11 +114,25 @@ offset_meters = Vector2(0, -6)
 delay_seconds = 1.2
 scene = ExtResource("mushroom")
 
+[sub_resource type="Resource" id="Spawn_1_4"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mushroom")
+anchor = 1
+offset_meters = Vector2(-3, 5)
+delay_seconds = 1.6
+
+[sub_resource type="Resource" id="Spawn_1_5"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("venom_vine")
+anchor = 1
+offset_meters = Vector2(4, -5)
+delay_seconds = 2
+
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("raid_wave")
-intent = "Holding the bank: two Mushrooms close in from both ends while a Firefly dives."
 lead_in_seconds = 1
-spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_1_1"), SubResource("Spawn_1_2"), SubResource("Spawn_1_3")])
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_1_1"), SubResource("Spawn_1_2"), SubResource("Spawn_1_3"), SubResource("Spawn_1_4"), SubResource("Spawn_1_5")])
+intent = "Holding the bank: Mushrooms close in from both ends and a Vine spits from behind them."
 
 [sub_resource type="Resource" id="Spawn_2_1"]
 script = ExtResource("raid_spawn_spec")
@@ -139,12 +153,26 @@ scene = ExtResource("mushroom")
 offset_meters = Vector2(0, -5)
 delay_seconds = 1
 
+[sub_resource type="Resource" id="Spawn_2_4"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mushroom")
+anchor = 1
+offset_meters = Vector2(-5, 3)
+delay_seconds = 1.4
+
+[sub_resource type="Resource" id="Spawn_2_5"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mushroom")
+anchor = 1
+offset_meters = Vector2(5, 3)
+delay_seconds = 1.7
+
 [sub_resource type="Resource" id="Wave_2"]
 script = ExtResource("raid_wave")
-intent = "Crossfire: Vines on both flanks make Foxy move, a Mushroom pushes her toward the water."
 lead_in_seconds = 0.8
-spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_2_1"), SubResource("Spawn_2_2"), SubResource("Spawn_2_3")])
 enemies_left_to_start = 1
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_2_1"), SubResource("Spawn_2_2"), SubResource("Spawn_2_3"), SubResource("Spawn_2_4"), SubResource("Spawn_2_5")])
+intent = "Crossfire: Vines on both flanks make Foxy move, three Mushrooms push her toward the water."
 
 [sub_resource type="Resource" id="Spawn_3_1"]
 script = ExtResource("raid_spawn_spec")
@@ -166,11 +194,31 @@ offset_meters = Vector2(5, -4)
 delay_seconds = 2
 scene = ExtResource("mushroom")
 
+[sub_resource type="Resource" id="Spawn_3_4"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mushroom")
+anchor = 1
+offset_meters = Vector2(-6, 3)
+delay_seconds = 2.3
+
+[sub_resource type="Resource" id="Spawn_3_5"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("venom_vine")
+anchor = 1
+offset_meters = Vector2(7, 2)
+delay_seconds = 2.6
+
+[sub_resource type="Resource" id="Spawn_3_6"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mushroom")
+offset_meters = Vector2(0, 5)
+delay_seconds = 2.9
+
 [sub_resource type="Resource" id="Wave_3"]
 script = ExtResource("raid_wave")
-intent = "Last guard: an elite Mushroom rises in the middle with two Fireflies overhead."
 lead_in_seconds = 1.6
-spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_3_1"), SubResource("Spawn_3_2"), SubResource("Spawn_3_3")])
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_3_1"), SubResource("Spawn_3_2"), SubResource("Spawn_3_3"), SubResource("Spawn_3_4"), SubResource("Spawn_3_5"), SubResource("Spawn_3_6")])
+intent = "Last guard: an elite Mushroom rises in the middle, an elite Vine beside it, then the rest close in."
 
 [sub_resource type="BoxShape3D" id="RaidEntryArea"]
 size = Vector3(24, 5, 16)

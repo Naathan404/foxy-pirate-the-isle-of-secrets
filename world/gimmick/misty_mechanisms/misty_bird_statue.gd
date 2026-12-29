@@ -1,6 +1,6 @@
 class_name MistyBirdStatue
 extends Node3D
-## A stone bird by the park fountain (Misty room 16). It glows wet while the fountain points
+## A stone bird by a park fountain (Misty rooms 16 and 37). It glows wet while the fountain points
 ## at it, and reports Foxy's hits to its MistyBirdChorus.
 
 signal struck
@@ -8,9 +8,18 @@ signal struck
 const BODY_RADIUS_METERS := 0.5
 const BODY_HEIGHT_METERS := 2.0
 const BIRD_PROMPT := "MISTY_CUE_BIRD"
+const FLOWER_TEXTURE := preload(
+	"res://assets/sprites/biomes/misty_swamp/props/district/misty_bird_flower.png"
+)
+const FLOWER_WIDTH_METERS := 0.85
+const FLOWER_RING_METERS := 1.5
+## Flowers stand this far apart along the arc in front of the bird, where nothing hides them.
+const FLOWER_STEP_DEGREES := 34.0
 
 ## The bird glistening under the fountain's jet. Same frame as the dry art on `Visual`.
 @export var lit_texture: Texture2D
+## Flowers growing at its feet: its place in the order of a dry fountain (room 37). 0 = none.
+@export_range(0, 6) var flower_count: int = 0
 
 var _visual: Sprite3D
 var _dry_texture: Texture2D
@@ -23,6 +32,7 @@ func _ready() -> void:
 	if _visual != null:
 		_dry_texture = _visual.texture
 	_build()
+	_grow_flowers()
 
 
 func set_lit(lit: bool) -> void:
@@ -45,6 +55,19 @@ func receive_damage(damage: DamageContext) -> float:
 		_cue.count_use()
 	struck.emit()
 	return 0.0
+
+
+func _grow_flowers() -> void:
+	for index in flower_count:
+		var flower := Sprite3D.new()
+		flower.texture = FLOWER_TEXTURE
+		flower.pixel_size = FLOWER_WIDTH_METERS / FLOWER_TEXTURE.get_width()
+		flower.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+		flower.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		flower.offset.y = FLOWER_TEXTURE.get_height() * 0.5
+		var turn := deg_to_rad((index - (flower_count - 1) * 0.5) * FLOWER_STEP_DEGREES)
+		flower.position = Vector3.BACK.rotated(Vector3.UP, turn) * FLOWER_RING_METERS
+		add_child(flower)
 
 
 func _build() -> void:

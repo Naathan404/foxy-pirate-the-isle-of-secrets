@@ -82,9 +82,9 @@
 [ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_raid_pillar.gd" id="raid_pillar"]
 
 [ext_resource type="Script" path="res://world/gimmick/raid/raid_entry_seal.gd" id="raid_entry_seal"]
-[ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_hornet_nest.tscn" id="hornet_nest"]
 [ext_resource type="PackedScene" path="res://world/gimmick/guest_lantern/guest_lantern_farewell.tscn" id="guest_lantern"]
 [ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/elite_venom_vine.tscn" id="elite_venom_vine"]
+[ext_resource type="PackedScene" path="res://world/gimmick/swamp_flora/blast_gourd.tscn" id="blast_gourd"]
 
 [sub_resource type="Resource" id="Spawn_1_1"]
 script = ExtResource("raid_spawn_spec")
@@ -124,11 +124,17 @@ anchor = 1
 offset_meters = Vector2(9, -6)
 delay_seconds = 1.5
 
+[sub_resource type="Resource" id="Spawn_1_7"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mushroom")
+offset_meters = Vector2(0, 6)
+delay_seconds = 1.8
+
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("raid_wave")
-intent = "Ambush: three Mushrooms burst up around Foxy one by one; a fourth and two Venom Vines rise on the dry ground behind them."
 lead_in_seconds = 0.9
-spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_1_1"), SubResource("Spawn_1_2"), SubResource("Spawn_1_3"), SubResource("Spawn_1_4"), SubResource("Spawn_1_5"), SubResource("Spawn_1_6")])
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_1_1"), SubResource("Spawn_1_2"), SubResource("Spawn_1_3"), SubResource("Spawn_1_4"), SubResource("Spawn_1_5"), SubResource("Spawn_1_6"), SubResource("Spawn_1_7")])
+intent = "Ambush: Mushrooms burst up around Foxy one by one; another and two Venom Vines rise on the dry ground behind them."
 
 [sub_resource type="Resource" id="Spawn_2_1"]
 script = ExtResource("raid_spawn_spec")
@@ -171,11 +177,23 @@ delay_seconds = 2.9
 scene = ExtResource("elite_venom_vine")
 is_elite = true
 
+[sub_resource type="Resource" id="Spawn_2_7"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mushroom")
+offset_meters = Vector2(0, 6)
+delay_seconds = 3.2
+
+[sub_resource type="Resource" id="Spawn_2_8"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mushroom")
+offset_meters = Vector2(-7, 0)
+delay_seconds = 3.5
+
 [sub_resource type="Resource" id="Wave_2"]
 script = ExtResource("raid_wave")
 intent = "Boss: a long rumble, two elite Mushrooms rise near the stump, then escorts close in on Foxy."
 lead_in_seconds = 1.6
-spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_2_1"), SubResource("Spawn_2_2"), SubResource("Spawn_2_3"), SubResource("Spawn_2_4"), SubResource("Spawn_2_5"), SubResource("Spawn_2_6")])
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_2_1"), SubResource("Spawn_2_2"), SubResource("Spawn_2_3"), SubResource("Spawn_2_4"), SubResource("Spawn_2_5"), SubResource("Spawn_2_6"), SubResource("Spawn_2_7"), SubResource("Spawn_2_8")])
 
 [node name="room_21" unique_id=85449717 instance=ExtResource("1_base")]
 editor_description = "21 — Raid Gốc Cây Rỗng | Raid"
@@ -337,16 +355,16 @@ script = ExtResource("raid_entry_seal")
 lockdown = NodePath("../Reward")
 down_gate = NodePath("../../RaidGateSouth")
 
-[node name="HornetNests" type="Node3D" parent="."]
+[node name="BlastGourds" type="Node3D" parent="."]
 
-[node name="HornetNest1" parent="HornetNests" instance=ExtResource("hornet_nest")]
-position = Vector3(-6, 0.252096, -3)
+[node name="BlastGourd1" parent="BlastGourds" instance=ExtResource("blast_gourd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.252096, -3)
 
-[node name="HornetNest2" parent="HornetNests" instance=ExtResource("hornet_nest")]
-position = Vector3(6, 0.252096, -4)
+[node name="BlastGourd2" parent="BlastGourds" instance=ExtResource("blast_gourd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.252096, -4)
 
-[node name="HornetNest3" parent="HornetNests" instance=ExtResource("hornet_nest")]
-position = Vector3(0, 0.252096, 7)
+[node name="BlastGourd3" parent="BlastGourds" instance=ExtResource("blast_gourd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252096, 7)
 
 [node name="GuestLantern" parent="." instance=ExtResource("guest_lantern")]
 position = Vector3(-1.5, 0.2520962, -7.5)

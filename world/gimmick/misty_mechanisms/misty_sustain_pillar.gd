@@ -16,8 +16,8 @@ const STAYS_LIT_PROMPT := "MISTY_CUE_PILLAR_STAYS_LIT"
 
 var _remaining: float = 0.0
 var _activation_confirmed: bool = false
-## Blood from an open vent (MistyBloodVent, room 18) or flood water (MistyFloodPlot, room 15)
-## covers the base: hits do not light it.
+## Blood from an open vent (MistyBloodVent, rooms 18 and 44) covers the base: hits do not
+## light it.
 var _doused: bool = false
 ## Card shown while doused: says what covers it and how to clear it. Translation key.
 var _doused_prompt: String = ""

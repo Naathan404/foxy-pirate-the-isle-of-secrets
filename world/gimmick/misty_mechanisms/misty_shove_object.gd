@@ -1,22 +1,16 @@
 class_name MistyShoveObject
 extends Node3D
-## A heavy object that any hit shoves along the hit's direction: a boulder that rolls and crushes,
-## or a firework crate that flies and bursts. Foxy's and enemies' attacks both shove it, and what
-## it runs into is hurt whichever side it is on, so the player can aim it at enemies.
+## A boulder that any hit shoves along the hit's direction (Misty rooms 18 and 44). Foxy's and
+## enemies' attacks both shove it, and what it rolls over is hurt whichever side it is on, so the
+## player can aim it at enemies.
 ##
 ## Builds its own body, hurt box and sprite from the exports, so one scene serves every look.
 
 signal shoved(direction: Vector3)
-## Slide mode: came to rest. Launch mode: burst at `position`.
+## Came to rest at `position`.
 signal stopped(position: Vector3)
 
-enum Mode { SLIDE, LAUNCH }
-
 ## Every shove object joins this group so vents and tests can find it.
-const PATH_TEXTURE := preload(
-	"res://assets/sprites/biomes/misty_swamp/props/district/misty_zone_lane.png"
-)
-const PATH_WIDTH_METERS := 1.0
 const GROUP := &"misty_shove"
 const PLAYER_GROUP := &"player"
 const ENEMY_GROUP := &"enemy"
@@ -29,10 +23,7 @@ const RISE_DEPTH_METERS := 2.4
 const RISE_SECONDS := 0.6
 ## A rising object turns solid only once nobody stands inside it, so no one gets stuck.
 const RISE_SOLID_WAIT_MAX_SECONDS := 3.0
-## Launch mode: peak height of the crate's flight arc.
-const LAUNCH_ARC_METERS := 1.6
 
-@export var mode: Mode = Mode.SLIDE
 @export_group("Look")
 @export var texture: Texture2D
 @export_range(0.001, 0.05, 0.0001) var sprite_pixel_size: float = 0.0107
@@ -44,13 +35,13 @@ const LAUNCH_ARC_METERS := 1.6
 @export_group("Damage")
 @export_range(0.0, 50.0, 0.5) var enemy_damage_hp: float = 8.0
 @export_range(0.0, 10.0, 0.25) var player_damage_hp: float = 1.0
-## Launch mode: the burst where the crate lands; hurts Foxy and enemies alike.
-@export var burst_profile: StormStrikeProfile
 @export_group("Reset")
 ## Sinks and rises back at its start after resting this long away from it (puzzle rocks stuck
 ## in a corner). 0 = never.
 @export_range(0.0, 120.0, 1.0, "suffix:s") var return_home_seconds: float = 0.0
 
+## Resting on a vent it plugs: it stays there however long Foxy leaves it.
+var parked := false
 var _moving := false
 var _direction := Vector3.ZERO
 var _remaining_meters := 0.0
@@ -86,9 +77,6 @@ func _physics_process(delta: float) -> void:
 	global_position += _direction * step * allowed
 	_remaining_meters -= step
 	_hit_along_path()
-	if mode == Mode.LAUNCH:
-		var progress := 1.0 - _remaining_meters / travel_meters
-		_visual.position.y = sin(progress * PI) * LAUNCH_ARC_METERS
 	if allowed < 1.0 or _remaining_meters <= 0.0:
 		_finish_move()
 
@@ -107,6 +95,12 @@ func lock_at(point: Vector3) -> void:
 	_moving = false
 	_locked = true
 	_invite(false)
+	global_position = Vector3(point.x, global_position.y, point.z)
+
+
+## Rests on a vent it plugs: no longer returns home, but the next blow still moves it.
+func park_at(point: Vector3) -> void:
+	parked = true
 	global_position = Vector3(point.x, global_position.y, point.z)
 
 
@@ -134,6 +128,8 @@ func _start_move(direction: Vector3, shover: Node) -> void:
 	_direction = direction
 	_remaining_meters = travel_meters
 	_moving = true
+	parked = false
+	_resting_seconds = 0.0
 	_invite(false)
 	if _cue != null:
 		_cue.count_use()
@@ -141,39 +137,12 @@ func _start_move(direction: Vector3, shover: Node) -> void:
 	# Whoever shoved it is standing right behind it, not in its path.
 	if shover != null:
 		_hit_this_move.append(shover)
-	if mode == Mode.LAUNCH and burst_profile != null:
-		_show_launch_path(direction)
 	shoved.emit(direction)
-
-
-func _show_launch_path(direction: Vector3) -> void:
-	var motion := direction * travel_meters
-	var path := motion * _sweep_fraction(motion)
-	if path.length() <= 0.1:
-		return
-	var mark := Sprite3D.new()
-	mark.texture = PATH_TEXTURE
-	mark.axis = Vector3.AXIS_Y
-	mark.shaded = false
-	mark.modulate = burst_profile.telegraph_color
-	mark.pixel_size = PATH_WIDTH_METERS / PATH_TEXTURE.get_width()
-	mark.scale.z = path.length() / (PATH_TEXTURE.get_height() * mark.pixel_size)
-	add_child(mark)
-	mark.top_level = true
-	mark.global_position = global_position + path * 0.5 + Vector3.UP * 0.08
-	# The arrows of the art run along +Z.
-	mark.rotation.y = atan2(direction.x, direction.z)
-	var lifetime := mark.create_tween()
-	lifetime.tween_interval(path.length() / speed_mps)
-	lifetime.tween_callback(mark.queue_free)
 
 
 func _finish_move() -> void:
 	_moving = false
 	stopped.emit(global_position)
-	if mode == Mode.LAUNCH:
-		_burst()
-		return
 	_invite(true)
 
 
@@ -205,9 +174,6 @@ func _sweep_origin() -> Vector3:
 
 
 func _hit_along_path() -> void:
-	if mode == Mode.LAUNCH:
-		# A flying crate hurts only where it lands.
-		return
 	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Player
 	if player != null and not player.dead and not _hit_this_move.has(player):
 		if _flat_distance(player.global_position) <= footprint_radius_meters:
@@ -225,16 +191,8 @@ func _hit_along_path() -> void:
 			enemy.receive_damage(_make_damage(enemy_damage_hp))
 
 
-func _burst() -> void:
-	if burst_profile != null:
-		StormStrike.spawn(
-			get_parent(), global_position, burst_profile, burst_profile.telegraph_seconds
-		)
-	queue_free()
-
-
 func _count_rest(delta: float) -> void:
-	if return_home_seconds <= 0.0 or _locked or _hidden:
+	if return_home_seconds <= 0.0 or _locked or _hidden or parked:
 		return
 	if _flat_distance(_home) < footprint_radius_meters:
 		_resting_seconds = 0.0
@@ -337,19 +295,3 @@ func _build() -> void:
 		DestructibleProp.SoundMaterial.WOOD,
 		CombatLayers.PLAYER_HURTBOX | CombatLayers.ENEMY_HURTBOX
 	)
-	if mode == Mode.LAUNCH and burst_profile != null:
-		_add_fuse_glow()
-
-
-func _add_fuse_glow() -> void:
-	var fuse := MeshInstance3D.new()
-	var bead := SphereMesh.new()
-	bead.radius = 0.12
-	bead.height = 0.24
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = Color(1.0, 0.62, 0.2)
-	bead.material = material
-	fuse.mesh = bead
-	fuse.position = Vector3.UP * footprint_radius_meters * 1.9
-	_visual.add_child(fuse)

@@ -116,10 +116,22 @@ position = Vector3(-5, 0.2941122, -2.75)
 [node name="Mushroom4" parent="RoomEnemies" instance=ExtResource("transition_mushroom")]
 position = Vector3(-7.5, 0.2941122, -5.5)
 
+[node name="Mushroom1" parent="RoomEnemies" instance=ExtResource("transition_mushroom")]
+position = Vector3(-3.5, 0.2941, 2.5)
+
+[node name="VenomVine1" parent="RoomEnemies" instance=ExtResource("transition_venom_vine")]
+position = Vector3(-9.0, 0.2941, 1.0)
+
+[node name="Mushroom2" parent="RoomEnemies" instance=ExtResource("transition_mushroom")]
+position = Vector3(0.5, 0.2941, -1.0)
+
+[node name="Mushroom3" parent="RoomEnemies" instance=ExtResource("transition_mushroom")]
+position = Vector3(-8.5, 0.2941, 6.5)
+
 [node name="RoomReward" type="Marker3D" parent="." node_paths=PackedStringArray("enemies")]
 position = Vector3(12.5, 0.2941122, 10.5)
 script = ExtResource("room_reward")
-enemies = [NodePath("../RoomEnemies/Vine1"), NodePath("../RoomEnemies/Mushroom4")]
+enemies = [NodePath("../RoomEnemies/Vine1"), NodePath("../RoomEnemies/Mushroom4"), NodePath("../RoomEnemies/Mushroom1"), NodePath("../RoomEnemies/VenomVine1"), NodePath("../RoomEnemies/Mushroom2"), NodePath("../RoomEnemies/Mushroom3")]
 completion_flag = &"misty_room_42_reward_earned"
 
 [node name="Harvestables" type="Node3D" parent="."]
@@ -143,7 +155,7 @@ position = Vector3(4, 0.3, 5.5)
 position = Vector3(-2.5, 0.3, -7)
 
 [node name="DistrictGimmicks" type="Node3D" parent="."]
-editor_description = "Bounce mushrooms (misty_new_gimmicks.md): the reward chest sits on an islet in the south-east lake; step on the bank mushroom, then the islet one, to reach it; a third flings Foxy home (add_district_gimmicks.js)."
+editor_description = "Bounce mushrooms (misty_new_gimmicks.md): the reward chest sits on an islet in the south-east lake; step on the bank mushroom, then the islet one, to reach it; a third flings Foxy home."
 
 [node name="BounceBank" parent="DistrictGimmicks" instance=ExtResource("district_bounce_mushroom")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.2941122, 6)

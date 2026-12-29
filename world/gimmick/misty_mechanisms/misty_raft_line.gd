@@ -1,21 +1,21 @@
 class_name MistyRaftLine
 extends Node3D
-## A line of rafts across a lagoon (Misty room 12). Rafts sit one after another along local Z,
-## centred on this node. A floating raft carries Foxy; a sunk one is closed by a blocker so
-## nobody walks the floor under the water. MistyWinch calls `turn`, which flips the raft of
-## that winch and the rafts beside it. Once every raft floats they stay up (`done_flag`). The
-## chest waits on the islet from the start, at `chest_position`.
+## A line of rafts across a lagoon (Misty rooms 12 and 43). Rafts sit one after another along local
+## Z, centred on this node. A floating raft carries Foxy; a sunk one is closed by a blocker so
+## nobody walks the floor under the water. MistyWinch calls `turn`, which flips the raft of that
+## winch and the rafts beside it. Once every raft floats they stay up (`done_flag`). The chest waits
+## on the islet from the start, at `chest_position`.
 
 const RAFT_SURFACE_METERS := 0.05
 const SUNK_DEPTH_METERS := 0.18
 const SUNK_ALPHA := 0.75
 const BLOCKER_HEIGHT_METERS := 4.0
 const SINK_SECONDS := 0.4
-## Wooden signs with one, two or three pips: a winch and its raft carry the same one.
+## Wooden signs with one to five pips: a winch and its raft carry the same one.
 const SIGN_TEXTURE := preload(
 	"res://assets/sprites/biomes/misty_swamp/props/district/misty_pip_plaques.png"
 )
-const SIGN_KINDS := 3
+const SIGN_KINDS := 5
 const SIGN_PIXEL_SIZE := 0.0085
 const SIGN_HEIGHT_METERS := 0.75
 ## Rafts that would move glow while Foxy stands at a winch.
@@ -26,7 +26,8 @@ const REWARD_CHEST := preload("res://world/objects/treasure_chest.tscn")
 @export var sunken_texture: Texture2D
 @export_range(1.0, 5.0, 0.1, "suffix:m") var raft_length: float = 2.6
 @export_range(1.0, 5.0, 0.1, "suffix:m") var raft_width: float = 3.0
-## Which rafts float when the room loads, from the shore end.
+## Which rafts float when the room loads, from the shore end. Not every start can be solved: with
+## five rafts, turning winches 1, 2, 4 and 5 changes nothing, so half of the patterns are dead ends.
 @export var floating: Array[bool] = [true, false, true]
 @export var done_flag: StringName
 @export var chest_position := Vector3.ZERO

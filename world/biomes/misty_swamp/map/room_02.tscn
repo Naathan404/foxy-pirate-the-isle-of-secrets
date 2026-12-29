@@ -99,7 +99,7 @@ position = Vector3(-12, 0.3, 15)
 position = Vector3(14, 0.3, 6)
 
 [node name="DistrictGimmicks" type="Node3D" parent="."]
-editor_description = "Sunbeam (misty_new_gimmicks.md): one broad ray of sun from beyond the top of the screen drifts slowly by the camp; standing where it lands heals 1 HP every 2 s, 2 HP per rest (add_district_gimmicks.js)."
+editor_description = "Sunbeam (misty_new_gimmicks.md): one broad ray of sun from beyond the top of the screen drifts slowly by the camp; standing where it lands heals 1 HP every 2 s, 2 HP per rest."
 
 [node name="Sunbeam" parent="DistrictGimmicks" instance=ExtResource("district_sunbeam")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.2941122, -3)

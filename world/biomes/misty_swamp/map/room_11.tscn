@@ -73,6 +73,7 @@
 [ext_resource type="PackedScene" path="res://world/gimmick/misty_mechanisms/misty_mud_hand.tscn" id="mud_hand"]
 
 [ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_gimmick_clock.gd" id="gimmick_clock"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/venom_vine.tscn" id="venom_vine"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_6mkwm"]
 material = ExtResource("2_3vkcw")
@@ -165,6 +166,15 @@ position = Vector3(-1, 0.2941, -1)
 [node name="Mushroom4" parent="RoomEnemies" instance=ExtResource("gimmick_mushroom")]
 position = Vector3(6, 0.2941, -1)
 
+[node name="Mushroom5" parent="RoomEnemies" instance=ExtResource("gimmick_mushroom")]
+position = Vector3(2.0, 0.2941, -5.5)
+
+[node name="VenomVine1" parent="RoomEnemies" instance=ExtResource("venom_vine")]
+position = Vector3(2.0, 0.2941, 3.5)
+
+[node name="Mushroom6" parent="RoomEnemies" instance=ExtResource("gimmick_mushroom")]
+position = Vector3(-3.5, 0.2941, 4.0)
+
 [node name="ReedCache" type="Node3D" parent="."]
 editor_description = "A chest hidden inside a ring of reeds in the west corner, away from all three doors. Foxy cuts or walks through the reeds to find it."
 
@@ -214,7 +224,7 @@ chest_name = &"CrewChest"
 chest_gold_range = Vector2i(100, 100)
 
 [node name="DistrictGimmicks" type="Node3D" parent="."]
-editor_description = "District gimmicks (add_district_gimmicks.js)."
+editor_description = "District gimmicks."
 
 [node name="GhostHaulers" parent="DistrictGimmicks" instance=ExtResource("district_ghost_haulers")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0.2941122, -8)

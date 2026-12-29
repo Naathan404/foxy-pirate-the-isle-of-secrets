@@ -1,7 +1,7 @@
 class_name MistyWinch
 extends Node3D
-## A rope winch on the lagoon bank (Misty room 12). A hit from Foxy turns it: its raft in the
-## MistyRaftLine flips (floats or sinks) and so do the rafts on each side of it. Blows that
+## A rope winch on the lagoon bank (Misty rooms 12 and 43). A hit from Foxy turns it: its raft in
+## the MistyRaftLine flips (floats or sinks) and so do the rafts on each side of it. Blows that
 ## follow the last one within `HIT_PAUSE_SECONDS` (the rest of a combo) do not turn it again.
 
 ## A dagger combo lands a blow about every 0.34 s: a longer pause marks a new, deliberate hit.

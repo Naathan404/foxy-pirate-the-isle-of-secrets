@@ -5,11 +5,9 @@ signal completed
 
 const COMPLETION_COLOR := Color(1.0, 1.0, 1.0)
 const LIGHT_ALL_PROMPT := "MISTY_CUE_LIGHT_ALL"
-const CHARGE_ALL_PROMPT := "MISTY_CUE_CHARGE_ALL"
 
 @export_group("Requirements")
 @export var sustain_pillars: Array[MistySustainPillar] = []
-@export var burst_pillars: Array[MistyBurstPillar] = []
 @export var guardian_pillars: Array[MistyGuardianPillar] = []
 @export_range(0.0, 10.0, 0.05, "suffix:s") var sustain_overlap_seconds: float = 0.5
 
@@ -30,8 +28,6 @@ func _ready() -> void:
 	super()
 	if not sustain_pillars.is_empty():
 		_cue.set_idle_prompt(LIGHT_ALL_PROMPT)
-	elif not burst_pillars.is_empty():
-		_cue.set_idle_prompt(CHARGE_ALL_PROMPT)
 	if not completion_flag.is_empty() and _game_manager.has_story_flag(completion_flag):
 		_finish.call_deferred(false)
 	else:
@@ -69,10 +65,8 @@ func receive_damage(damage: DamageContext) -> float:
 func _refresh_progress() -> void:
 	if _completed:
 		return
-	var total := burst_pillars.size() + guardian_pillars.size() + int(not sustain_pillars.is_empty())
+	var total := guardian_pillars.size() + int(not sustain_pillars.is_empty())
 	var done := int(_sustain_done)
-	for pillar: MistyBurstPillar in burst_pillars:
-		done += int(is_instance_valid(pillar) and pillar.is_charged())
 	for pillar: MistyGuardianPillar in guardian_pillars:
 		done += int(is_instance_valid(pillar) and pillar.has_completed_defense())
 	_cue.dial(_progress(), COMPLETION_COLOR)
@@ -80,14 +74,12 @@ func _refresh_progress() -> void:
 		_finish()
 
 
-## Share of the linked pillars that are lit, charged or defended right now.
+## Share of the linked pillars that are lit or defended right now.
 func _progress() -> float:
-	var total := burst_pillars.size() + guardian_pillars.size() + sustain_pillars.size()
+	var total := guardian_pillars.size() + sustain_pillars.size()
 	var done := 0
 	for pillar: MistySustainPillar in sustain_pillars:
 		done += int(is_instance_valid(pillar) and pillar.is_lit())
-	for pillar: MistyBurstPillar in burst_pillars:
-		done += int(is_instance_valid(pillar) and pillar.is_charged())
 	for pillar: MistyGuardianPillar in guardian_pillars:
 		done += int(is_instance_valid(pillar) and pillar.has_completed_defense())
 	return done / float(maxi(total, 1))
@@ -103,9 +95,6 @@ func _finish(flash: bool = true) -> void:
 		for pillar: MistySustainPillar in sustain_pillars:
 			if is_instance_valid(pillar):
 				pillar.confirm_activation(false)
-		for pillar: MistyBurstPillar in burst_pillars:
-			if is_instance_valid(pillar):
-				pillar.restore_charge()
 	if is_instance_valid(exit_seal):
 		exit_seal.open()
 	if not completion_flag.is_empty():

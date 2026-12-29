@@ -126,11 +126,18 @@ anchor = 1
 offset_meters = Vector2(7, -3)
 delay_seconds = 1.2
 
+[sub_resource type="Resource" id="Spawn_1_6"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mushroom")
+anchor = 1
+offset_meters = Vector2(-7, -3)
+delay_seconds = 1.5
+
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("raid_wave")
 lead_in_seconds = 0.9
-spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_1_1"), SubResource("Spawn_1_2"), SubResource("Spawn_1_3"), SubResource("Spawn_1_4"), SubResource("Spawn_1_5")])
-intent = "Ambush: three Mushrooms rise beside Foxy, two Venom Vines ahead, and the first two coffins start letting more out."
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_1_1"), SubResource("Spawn_1_2"), SubResource("Spawn_1_3"), SubResource("Spawn_1_4"), SubResource("Spawn_1_5"), SubResource("Spawn_1_6")])
+intent = "Ambush: Mushrooms rise beside Foxy, two Venom Vines ahead, and the first two coffins start letting more out."
 
 [sub_resource type="Resource" id="Spawn_2_1"]
 script = ExtResource("raid_spawn_spec")
@@ -160,11 +167,18 @@ anchor = 1
 offset_meters = Vector2(0, 8)
 delay_seconds = 1.3
 
+[sub_resource type="Resource" id="Spawn_2_5"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("venom_vine")
+anchor = 1
+offset_meters = Vector2(-8, 5)
+delay_seconds = 1.6
+
 [sub_resource type="Resource" id="Wave_2"]
 script = ExtResource("raid_wave")
 lead_in_seconds = 0.8
-spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_2_1"), SubResource("Spawn_2_2"), SubResource("Spawn_2_3"), SubResource("Spawn_2_4")])
-intent = "Pincer: Mushrooms west, east and south, an elite Vine from the north, two more coffins."
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_2_1"), SubResource("Spawn_2_2"), SubResource("Spawn_2_3"), SubResource("Spawn_2_4"), SubResource("Spawn_2_5")])
+intent = "Pincer: Mushrooms west, east and south, an elite Vine from the north, a Vine on the bank, two more coffins."
 
 [sub_resource type="Resource" id="Spawn_3_1"]
 script = ExtResource("raid_spawn_spec")
@@ -199,11 +213,17 @@ anchor = 1
 offset_meters = Vector2(7, 7)
 delay_seconds = 1.2
 
+[sub_resource type="Resource" id="Spawn_3_6"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mushroom")
+offset_meters = Vector2(0, -6)
+delay_seconds = 1.5
+
 [sub_resource type="Resource" id="Wave_3"]
 script = ExtResource("raid_wave")
 lead_in_seconds = 0.8
-spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_3_1"), SubResource("Spawn_3_2"), SubResource("Spawn_3_3"), SubResource("Spawn_3_4"), SubResource("Spawn_3_5")])
 intent = "Pressure: Mushrooms flank Foxy, Vines hold the south bank, an elite Mushroom joins from the far side, and the last two coffins rise."
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_3_1"), SubResource("Spawn_3_2"), SubResource("Spawn_3_3"), SubResource("Spawn_3_4"), SubResource("Spawn_3_5"), SubResource("Spawn_3_6")])
 
 [sub_resource type="Resource" id="Spawn_4_1"]
 script = ExtResource("raid_spawn_spec")
@@ -238,11 +258,18 @@ scene = ExtResource("mushroom")
 offset_meters = Vector2(0, -5)
 delay_seconds = 2.8
 
+[sub_resource type="Resource" id="Spawn_4_6"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("venom_vine")
+anchor = 1
+offset_meters = Vector2(-7, -6)
+delay_seconds = 3.1
+
 [sub_resource type="Resource" id="Wave_4"]
 script = ExtResource("raid_wave")
 lead_in_seconds = 1.6
-spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_4_1"), SubResource("Spawn_4_2"), SubResource("Spawn_4_3"), SubResource("Spawn_4_4"), SubResource("Spawn_4_5")])
 intent = "Boss: a long rumble, an elite Mushroom in the centre and an elite Vine behind it, then three Mushrooms around Foxy."
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_4_1"), SubResource("Spawn_4_2"), SubResource("Spawn_4_3"), SubResource("Spawn_4_4"), SubResource("Spawn_4_5"), SubResource("Spawn_4_6")])
 
 [node name="room_24" unique_id=915101375 instance=ExtResource("1_base")]
 editor_description = "24 — Raid Bãi Lau Ngập | Raid"
@@ -399,7 +426,7 @@ speed_boost_duration_seconds = 9.0
 respawn_seconds = 12.0
 
 [node name="DistrictGimmicks" type="Node3D" parent="."]
-editor_description = "Sailor coffins (misty_new_gimmicks.md): two rise with each of the first three waves; each lets a monster out beside it every 5 s until Foxy breaks it (10 HP) (add_district_gimmicks.js)."
+editor_description = "Sailor coffins (misty_new_gimmicks.md): two rise with each of the first three waves; each lets a monster out beside it every 5 s until Foxy breaks it (10 HP)."
 
 [node name="CoffinW1a" parent="DistrictGimmicks" node_paths=PackedStringArray("stage") instance=ExtResource("district_coffin")]
 stage = NodePath("../../Raid/Stage")
