@@ -43,6 +43,7 @@
 [ext_resource type="Script" path="res://gameplay/merchant/silas_shop_motion.gd" id="shop_motion"]
 [ext_resource type="Texture2D" path="res://assets/ui/silas_shop/crate_idle.svg" id="crate_idle"]
 [ext_resource type="Texture2D" path="res://assets/ui/silas_shop/crate_active.svg" id="crate_active"]
+[ext_resource type="Script" path="res://gameplay/merchant/silas_trade_footer.gd" id="trade_footer_script"]
 
 [sub_resource type="AtlasTexture" id="detail_crest"]
 atlas = ExtResource("19_detail")
@@ -770,6 +771,7 @@ offset_right = 402.0
 offset_bottom = 542.0
 mouse_filter = 1
 theme_override_styles/panel = SubResource("trade_footer")
+script = ExtResource("trade_footer_script")
 
 [node name="Content" type="VBoxContainer" parent="Root/Frame/Page/Detail/TradeFooter" unique_id=1964908817]
 layout_mode = 2

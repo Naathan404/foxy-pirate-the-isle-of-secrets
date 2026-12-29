@@ -112,6 +112,11 @@ func activates_on_release() -> bool:
 	return false
 
 
+## Whether the player chooses where this goes; the touch button then works as an aim stick.
+func is_aimed() -> bool:
+	return false
+
+
 func on_input_pressed(_context: CharmActivationContext) -> bool:
 	return false
 

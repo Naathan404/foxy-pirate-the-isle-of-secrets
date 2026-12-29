@@ -37,6 +37,8 @@ const FLOATING_WAVE := "[center][wave amp=12.0 freq=1.2]%s[/wave][/center]"
 const OBJECTIVE_FONT_SIZE := 17
 const REMINDER_FONT_SIZE := 15
 const OBJECTIVE_WIDTH_PIXELS := 250.0
+## Wider on touch: fewer wrapped lines keep the tracker above the thumb buttons.
+const TOUCH_OBJECTIVE_WIDTH_PIXELS := 340.0
 const OBJECTIVE_MARGIN_PIXELS := 20.0
 ## The tracker fades to this opacity while Foxy stands behind it on screen.
 const OBJECTIVE_COVERED_ALPHA := 0.65
@@ -114,7 +116,7 @@ func _ready() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.theme = UI_STYLES.MENU_THEME
 	_build_objective()
-	get_node("/root/GameSettings").bindings_changed.connect(_render_objective)
+	get_node("/root/GameSettings").bindings_changed.connect(_on_bindings_changed)
 	_build_dialogue()
 	_build_floating_text()
 	if not starts_with_closed_eyes:
@@ -484,19 +486,30 @@ func _build_objective() -> void:
 	column.minimum_size_changed.connect(panel.reset_size.call_deferred)
 	_objective = _rich_label(OBJECTIVE_FONT_SIZE)
 	column.add_child(_objective)
-	_objective.custom_minimum_size.x = OBJECTIVE_WIDTH_PIXELS
 	_objective_feedback = Label.new()
 	_objective_feedback.theme_type_variation = &"BodyLabel"
 	_objective_feedback.add_theme_font_size_override("font_size", REMINDER_FONT_SIZE)
 	_objective_feedback.add_theme_color_override("font_color", Color(DONE_COLOR))
 	_objective_feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_objective_feedback.custom_minimum_size.x = OBJECTIVE_WIDTH_PIXELS
 	_objective_feedback.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_objective_feedback.hide()
 	column.add_child(_objective_feedback)
 	_reminder = _rich_label(REMINDER_FONT_SIZE)
 	_reminder.modulate = Color("c59c87")
 	column.add_child(_reminder)
+	_fit_objective_width()
+
+
+## The player can swap between the touch and PC controls during a lesson.
+func _on_bindings_changed() -> void:
+	_fit_objective_width()
+	_render_objective()
+
+
+func _fit_objective_width() -> void:
+	var width := TOUCH_OBJECTIVE_WIDTH_PIXELS if TOUCH_UI.enabled() else OBJECTIVE_WIDTH_PIXELS
+	_objective.custom_minimum_size.x = width
+	_objective_feedback.custom_minimum_size.x = width
 
 
 ## The dialogue paper's wide margins would make the tracker bulky.

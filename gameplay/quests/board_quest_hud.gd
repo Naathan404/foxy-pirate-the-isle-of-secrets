@@ -4,6 +4,7 @@ extends CanvasLayer
 const FEEDBACK := preload("res://gameplay/quests/quest_hud_feedback.gd")
 const STYLES := preload("res://ui/shared/ui_styles.gd")
 const ICONS := preload("res://gameplay/quests/story/quest_icons.gd")
+const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
 const BUSY_GROUPS: Array[StringName] = [
 	&"room_banner",
 	&"boss_health_shown",
@@ -14,6 +15,9 @@ const ANCHOR_GROUP := &"quest_hud_anchor"
 const MARGIN_PIXELS := 18.0
 const GAP_PIXELS := 10.0
 const WIDTH_PIXELS := 280.0
+const TOUCH_WIDTH_PIXELS := 380.0
+## The thumb buttons start below this on touch; the posting waits while it would reach them.
+const TOUCH_BOTTOM_PIXELS := 258.0
 const PADDING_PIXELS := Vector2(24.0, 14.0)
 const ICON_PIXELS := 28.0
 const TITLE_GAP_PIXELS := 4.0
@@ -46,6 +50,7 @@ var _inventory: Inventory
 func _ready() -> void:
 	layer = 11
 	_build()
+	get_node("/root/GameSettings").bindings_changed.connect(_fit_width)
 	_board.board_changed.connect(_refresh)
 	_board.quest_accepted.connect(_on_accepted)
 	_board.quest_advanced.connect(_on_advanced)
@@ -62,7 +67,7 @@ func _notification(what: int) -> void:
 
 
 func _process(delta: float) -> void:
-	var show_now := _can_show() and _shown != null
+	var show_now := _can_show() and _shown != null and _fits()
 	_panel.modulate.a = move_toward(
 		_panel.modulate.a, 1.0 if show_now else 0.0, FADE_PER_SECOND * delta
 	)
@@ -90,6 +95,10 @@ func _can_show() -> bool:
 		if not get_tree().get_nodes_in_group(group).is_empty():
 			return false
 	return true
+
+
+func _fits() -> bool:
+	return not TOUCH_UI.enabled() or _panel.offset_bottom <= TOUCH_BOTTOM_PIXELS
 
 
 func _layout() -> void:
@@ -206,15 +215,27 @@ func _build() -> void:
 	_icon = ICONS.picture(ICONS.BOARD, ICON_PIXELS)
 	row.add_child(_icon)
 	_title = _label(row, &"BannerLabel", TITLE_FONT_SIZE)
-	_title.custom_minimum_size.x = WIDTH_PIXELS - ICON_PIXELS - TITLE_GAP_PIXELS
+	_title.custom_minimum_size.x = _width() - ICON_PIXELS - TITLE_GAP_PIXELS
 	_detail = _label(column, &"BodyLabel", DETAIL_FONT_SIZE)
+
+
+func _width() -> float:
+	return TOUCH_WIDTH_PIXELS if TOUCH_UI.enabled() else WIDTH_PIXELS
+
+
+## The player can swap between the touch and PC controls while the card exists.
+func _fit_width() -> void:
+	_header.custom_minimum_size.x = _width()
+	_title.custom_minimum_size.x = _width() - ICON_PIXELS - TITLE_GAP_PIXELS
+	_detail.custom_minimum_size.x = _width()
+	_panel.reset_size()
 
 
 func _label(parent: Control, variation: StringName, font_size: int) -> Label:
 	var label := Label.new()
 	label.theme_type_variation = variation
 	label.add_theme_font_size_override("font_size", font_size)
-	label.custom_minimum_size.x = WIDTH_PIXELS
+	label.custom_minimum_size.x = _width()
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(label)

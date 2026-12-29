@@ -15,6 +15,7 @@ signal resolved
 
 enum Phase { CLOSED, DEALING, PICKING, LOCKING, REVEALING, CHOOSING, RESOLVING }
 
+const TOUCH_SIZE := preload("res://ui/shared/touch_button_size.gd")
 const TEXT := preload("res://ui/localization/game_text.gd")
 const REVEAL_SOUND := preload("res://assets/audio/ui/charm_reveal.wav")
 const STAMP_SOUND := preload("res://assets/audio/ui/blueprint_stamp.wav")
@@ -109,10 +110,12 @@ func _ready() -> void:
 		face.choose_button.pressed.connect(_on_choose.bind(index))
 		_audio.bind_menu_focus(face.choose_button)
 		InventoryHoverFeedback.attach(face.choose_button)
+		TOUCH_SIZE.attach(face.choose_button)
 	_keep.pressed.connect(_on_keep)
 	_audio.bind_menu_focus(_keep)
 	_audio.bind_blocked_press(_keep)
 	InventoryHoverFeedback.attach(_keep)
+	TOUCH_SIZE.attach(_keep)
 	hide()
 
 

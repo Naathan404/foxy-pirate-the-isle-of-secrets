@@ -12,6 +12,7 @@ signal weapon_crafted(weapon_id: StringName)
 
 enum Tab { CRAFT, FORGE }
 
+const TOUCH_SIZE := preload("res://ui/shared/touch_button_size.gd")
 const TEXT := preload("res://ui/localization/game_text.gd")
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
 const DEVELOPMENT_TOOLS = preload("res://core/debug/development_tools.gd")
@@ -189,6 +190,7 @@ func _ready() -> void:
 		self, TEXT.text("GAME_TEXT_0842"), _debug_supplies, func() -> bool: return visible
 	)
 	InventoryHoverFeedback.attach(action)
+	TOUCH_SIZE.attach(action)
 	for button: BaseButton in [action, craft_tab, forge_tab, _back_button]:
 		_audio.bind_menu_focus(button)
 		_audio.bind_blocked_press(button)

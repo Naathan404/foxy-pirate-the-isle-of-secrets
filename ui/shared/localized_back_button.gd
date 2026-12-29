@@ -5,8 +5,8 @@ const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
 const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
 const BODY_FONT := preload("res://dialog/ui/dialogue_body_font.tres")
 
-const TOUCH_SIZE_PIXELS := Vector2(150.0, 56.0)
-const TOUCH_FONT_SIZE := 24
+const TOUCH_SIZE_PIXELS := Vector2(180.0, 66.0)
+const TOUCH_FONT_SIZE := 28
 
 ## Size of the Vietnamese label. The English art fills the button, so size that one with the rect.
 @export_range(14, 40, 1) var font_size := 18

@@ -9,6 +9,7 @@ signal stock_reroll_requested
 
 enum Tab { BUY, SELL, BUYBACK, PARCELS }
 
+const TOUCH_SIZE := preload("res://ui/shared/touch_button_size.gd")
 const DEVELOPMENT_TOOLS = preload("res://core/debug/development_tools.gd")
 const ITEM_TEXT := preload("res://gameplay/merchant/silas_item_text.gd")
 const SLOT_SCENE: PackedScene = preload("res://gameplay/merchant/silas_shop_slot.tscn")
@@ -154,6 +155,7 @@ func _ready() -> void:
 	DEVELOPMENT_TOOLS.mount(self, tr("Silas shop"), reroll_button, func() -> bool: return visible)
 	for button: Button in [_minus_button, _plus_button, action_button]:
 		InventoryHoverFeedback.attach(button)
+		TOUCH_SIZE.attach(button)
 		_audio.bind_blocked_press(button)
 	var menu_buttons: Array[BaseButton] = [buy_tab, sell_tab, buyback_tab, parcel_tab]
 	for button: BaseButton in menu_buttons + [_back_button, action_button]:

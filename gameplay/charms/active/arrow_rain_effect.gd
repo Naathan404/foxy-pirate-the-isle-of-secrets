@@ -59,6 +59,10 @@ func activates_on_release() -> bool:
 	return true
 
 
+func is_aimed() -> bool:
+	return true
+
+
 func on_input_pressed(context: CharmActivationContext) -> bool:
 	if _is_aiming:
 		return true

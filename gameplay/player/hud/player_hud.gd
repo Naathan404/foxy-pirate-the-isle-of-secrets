@@ -24,9 +24,11 @@ const TOUCH_HIDDEN_SOCKETS: Array[NodePath] = [
 	^"EquipmentControl/RecallHint",
 ]
 ## Where shells and storm points sit, measured back from the bottom right safe corner.
-const TOUCH_AMMO_CORNER := Vector2(372.0, 120.0)
+const TOUCH_AMMO_CORNER := Vector2(414.0, 120.0)
 ## Potion messages sit above the bottom edge, centred between the two thumbs.
 const TOUCH_MESSAGE_OFFSET := Vector2(-194.0, -150.0)
+## Journal toasts, stacked ones included, step left of the Interact button.
+const TOUCH_TOAST_SHIFT_PIXELS := -130.0
 ## Gold and potion buffs step right, beside the menu buttons.
 const TOUCH_LEFT_SHIFT_PIXELS := 70.0
 
@@ -131,6 +133,7 @@ func apply_touch_layout(safe_bounds: Rect2, skill_button: Control) -> void:
 	for path: NodePath in TOUCH_HIDDEN_GAUGE + TOUCH_HIDDEN_SOCKETS:
 		# Culled rather than hidden, so their scripts keep their own visibility rules.
 		(get_node(path) as CanvasItem).visibility_layer = 0
+	($JournalToastLayer as CanvasLayer).offset.x = TOUCH_TOAST_SHIFT_PIXELS
 	_chaos_control.global_position = (safe_bounds.end - TOUCH_AMMO_CORNER) / scale
 	var message_anchor := Vector2(safe_bounds.get_center().x, safe_bounds.end.y)
 	var message_origin := equipment.POTION_FEEDBACK_POSITION * scale
@@ -145,6 +148,7 @@ func apply_desktop_layout() -> void:
 	set_dialogue_focus(false)
 	if _desktop_offsets.is_empty():
 		return
+	($JournalToastLayer as CanvasLayer).offset.x = 0.0
 	if _buff_status != null:
 		_buff_status.position = PotionBuffStatus.ORIGIN_PIXELS
 	for path: NodePath in TOUCH_HIDDEN_GAUGE + TOUCH_HIDDEN_SOCKETS:

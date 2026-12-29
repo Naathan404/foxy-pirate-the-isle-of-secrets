@@ -15,6 +15,9 @@ const CHARGE_COLOR := Color("#c58cff")
 const RING_TRACK := Color(0.1, 0.04, 0.12, 0.85)
 const RING_WIDTH_PIXELS := 6.0
 const RING_SEGMENTS := 48
+const AIM_HINT_COLOR := Color(0.95, 0.82, 0.55, 0.85)
+const AIM_HINT_GAP_PIXELS := 5.0
+const AIM_ARROW_PIXELS := 5.0
 const CAPTION_FONT_SIZE := 18
 const BADGE_FONT_SIZE := 19
 const COOLDOWN_FONT_SIZE := 28
@@ -63,6 +66,12 @@ var ring_fraction := -1.0:
 			ring_fraction = value
 			_redraw()
 var ring_color := CHARGE_COLOR
+## A button that can be dragged to aim carries an outer ring with four arrows.
+var aimable := false:
+	set(value):
+		if aimable != value:
+			aimable = value
+			_redraw()
 var icon_rect: TextureRect
 
 var _cooldown_fraction := 0.0
@@ -151,6 +160,8 @@ func _draw_overlay() -> void:
 		_draw_cooldown(radius)
 	if ring_fraction >= 0.0:
 		_draw_ring(radius)
+	if aimable and not held:
+		_draw_aim_hint(radius)
 	if corner_icon != null:
 		var side := Vector2.ONE * radius * 0.85
 		var corner := Rect2(Vector2(radius * 0.2, -radius * 1.1), side)
@@ -184,6 +195,17 @@ func _draw_ring(radius: float) -> void:
 	_overlay.draw_arc(
 		Vector2.ZERO, span, start, end, RING_SEGMENTS, ring_color, RING_WIDTH_PIXELS, true
 	)
+
+
+func _draw_aim_hint(radius: float) -> void:
+	var span := radius + AIM_HINT_GAP_PIXELS
+	_overlay.draw_arc(Vector2.ZERO, span, 0, TAU, RING_SEGMENTS, AIM_HINT_COLOR, 2.0, true)
+	for index in 4:
+		var ray := Vector2.from_angle(index * TAU / 4.0)
+		var side := ray.orthogonal() * AIM_ARROW_PIXELS
+		var tip := ray * (span + AIM_ARROW_PIXELS)
+		var arrow := PackedVector2Array([tip, ray * span + side, ray * span - side])
+		_overlay.draw_colored_polygon(arrow, AIM_HINT_COLOR)
 
 
 ## Centred on `at.x`, with `at.y` on the baseline.

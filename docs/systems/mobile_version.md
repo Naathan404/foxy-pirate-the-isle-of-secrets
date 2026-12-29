@@ -39,7 +39,8 @@ nhỏ trong màn hình có sẵn:
 Các file này không có bản tương ứng ở máy tính, nên khi xung đột thường giữ bản mobile:
 
 - `gameplay/player/hud/mobile_*.gd`: lớp phủ, nút, cần di chuyển, bố cục, tem tuổi.
-- `ui/shared/touch_ui.gd`, `ui/shared/localized_back_button.gd` (file sau còn phục vụ máy tính).
+- `ui/shared/touch_ui.gd`, `ui/shared/touch_button_size.gd`,
+  `ui/shared/localized_back_button.gd` (file cuối còn phục vụ máy tính).
 - `ui/settings/touch_layout_editor.gd`.
 - `assets/ui/mobile/`, `dialog/ui/dialogue_continue_touch.svg`.
 
@@ -62,7 +63,11 @@ Các file này không có bản tương ứng ở máy tính, nên khi xung đ�
 | `gameplay/inventory/potion_quick_select.gd` | `open_for_touch`, `_handle_touch_selection` | Nút đổi thuốc không mở được vòng chọn. |
 | `gameplay/inventory/inventory_slot_ui.gd` | `_watch_long_press` | Không mở được bảng thao tác của món đồ. |
 | `gameplay/npcs/pico/opening_cutscene.gd` | Nút bỏ qua, nhóm `mobile_cutscene_ui` | Không bỏ qua được; nút điều khiển đè lên cutscene. |
-| `gameplay/npcs/pico/pico_tutorial_ui.gd` | Nhóm `mobile_dialogue_ui`, chữ `_TOUCH` | Thoại hướng dẫn nhắc phím, chạm không qua câu. |
+| `gameplay/npcs/pico/pico_tutorial_ui.gd` | Nhóm `mobile_dialogue_ui`, chữ `_TOUCH`, bảng mục tiêu rộng hơn | Thoại hướng dẫn nhắc phím, chạm không qua câu. |
+| `gameplay/quests/story/quest_hud.gd`, `board_quest_hud.gd` | Bề rộng cảm ứng, biểu tượng túi đồ, `_fits` | Bảng nhiệm vụ bị nút đè. |
+| `gameplay/charms/base/charm_effect.gd` và Bùa định hướng | `is_aimed()` | Bùa không mở vòng kéo. |
+| Ba bảng shop, `trade_quantity_presets.gd`, `silas_parcel_reveal.gd`, `tortuga_forge_popup.gd` | `TOUCH_SIZE.attach` | Nút shop nhỏ lại trên điện thoại. |
+| `gameplay/merchant/silas_shop_panel.tscn` | Script `silas_trade_footer.gd` trên `TradeFooter` | Khung mua bán đè nút Quay lại. |
 | `ui/settings/settings_menu.gd` | `_add_controls`, `_add_touch_layout` | Không đổi được kiểu điều khiển. |
 | `ui/world_map/` | Nút `TouchBack`, nút phóng to và thu nhỏ, gợi ý `MAP_HINT_TOUCH_*` | Không đóng hoặc phóng được bản đồ. |
 | `world/gimmick/misty_mechanisms/misty_rest_bench.gd` | Chạm để đứng dậy | Kẹt trên ghế. |
@@ -123,6 +128,11 @@ Thêm bài hướng dẫn mới có yêu cầu bấm nút thì thêm khóa dòng
 | Phím tắt không có nút trên màn | Một nút bấm được. |
 | Gợi ý phím cố định trong scene | Ẩn khi `enabled()`, như `_refresh_key_hint` của menu tạm dừng. |
 | Vòng chọn theo con trỏ | Kế thừa `RadialWheel` và trả `false` ở `_uses_pointer()` khi mở bằng chạm. |
+
+**Bùa mới có hướng hoặc điểm ngắm:** trả `true` ở `is_aimed()` để nút mở vòng kéo.
+
+**Nút mới trong shop:** gọi `TOUCH_SIZE.attach(button)`
+([`touch_button_size.gd`](../../ui/shared/touch_button_size.gd)).
 
 **Cutscene hoặc cảnh che HUD:** dùng `player_hud_hidden`, hoặc làm cho
 `is_gameplay_input_blocked()` trả `true`.
@@ -202,6 +212,9 @@ Trên máy tính, vào **Cài đặt → Điều khiển → Kiểu điều khi�
 - [ ] Đánh, kỹ năng vũ khí, Bùa, Lướt, Thuốc; giữ rồi kéo để ngắm.
 - [ ] Với **từng vũ khí**, nút Đánh và nút kỹ năng ra đòn thật, không chỉ sáng lên.
 - [ ] Giữ ngón tay trên màn hình lúc thoại hoặc menu đóng lại, rồi nhả: nút Đánh vẫn ăn.
+- [ ] Bùa định hướng: giữ, kéo theo bốn hướng, nhả mới tung.
+- [ ] Bảng nhiệm vụ không đè lên nút, kể cả nhiệm vụ có câu dài nhất ở Tiếng Việt.
+- [ ] Ba shop: nút bấm được bằng ngón tay, không đè lên **Quay lại**.
 - [ ] Đổi thuốc: chạm và giữ.
 - [ ] Nút Tương tác chỉ hiện khi có thứ trong tầm; thử ở lửa trại và NPC.
 - [ ] Túi đồ, Bản đồ, Tạm dừng mở và đóng được chỉ bằng nút trên màn hình.

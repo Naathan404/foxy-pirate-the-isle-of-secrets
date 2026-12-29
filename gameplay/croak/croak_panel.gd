@@ -9,6 +9,7 @@ signal panel_closed
 
 enum Tab { BREW, BOOST }
 
+const TOUCH_SIZE := preload("res://ui/shared/touch_button_size.gd")
 const SKILL_TREE := preload("res://gameplay/croak/croak_skill_tree.gd")
 const TEXT := preload("res://ui/localization/game_text.gd")
 const UI_ICONS := preload("res://ui/shared/ui_icons.gd")
@@ -156,6 +157,7 @@ func _ready() -> void:
 		self, TEXT.text("CROAK_DEBUG_SECTION"), _debug_supplies, func() -> bool: return visible
 	)
 	InventoryHoverFeedback.attach(action)
+	TOUCH_SIZE.attach(action)
 	for button: BaseButton in [action, brew_tab, boost_tab, _back_button]:
 		_audio.bind_menu_focus(button)
 		_audio.bind_blocked_press(button)
@@ -692,6 +694,7 @@ func _mount_skill_tree() -> void:
 			button.add_theme_stylebox_override(state, selected)
 		button.add_theme_color_override("font_pressed_color", hint_color)
 		_tree_groups.add_child(button)
+		TOUCH_SIZE.attach(button)
 		_group_buttons.append(button)
 		button.pressed.connect(_select_tree_group.bind(group_index))
 		_audio.bind_menu_focus(button)

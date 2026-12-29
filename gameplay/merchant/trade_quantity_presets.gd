@@ -4,6 +4,7 @@ extends HBoxContainer
 
 signal quantity_selected(quantity: int)
 
+const TOUCH_SIZE := preload("res://ui/shared/touch_button_size.gd")
 const TEXT := preload("res://ui/localization/game_text.gd")
 const PRESET_QUANTITIES: Array[int] = [1, 10, 50]
 const BUTTON_STATES: Array[StringName] = [&"normal", &"hover", &"pressed", &"disabled", &"focus"]
@@ -54,6 +55,7 @@ func _make_button(text: String) -> Button:
 		for state in BUTTON_STATES:
 			button.add_theme_stylebox_override(state, button_template.get_theme_stylebox(state))
 	add_child(button)
+	TOUCH_SIZE.attach(button)
 	get_node("/root/AudioManager").bind_blocked_press(button)
 	var feedback := InventoryHoverFeedback.attach(button, null, 1.04)
 	feedback.release_scale = 1.06

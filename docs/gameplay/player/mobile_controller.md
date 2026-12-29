@@ -28,7 +28,11 @@ Lựa chọn lưu ở khóa `touch_controls` trong `user://game_settings.cfg`. �
 | Giữa mép trái | **Túi đồ**, **Bản đồ**, **Tạm dừng**; số vàng và hiệu ứng thuốc nằm bên phải chúng. |
 | Góc trái dưới | Cần di chuyển. Chạm quanh đó thì cần nhảy đến dưới ngón tay. |
 | Góc phải trên | Bảng mục tiêu như bản máy tính. |
-| Góc phải dưới | **Đánh** (biểu tượng vũ khí đang cầm), ba Bùa, kỹ năng vũ khí, **Lướt**, **Thuốc**, **Đổi thuốc** và **Tương tác**. |
+| Góc phải dưới | **Đánh** (biểu tượng vũ khí đang cầm), ba Bùa, kỹ năng vũ khí, **Lướt**, **Thuốc**, **Đổi thuốc** và **Tương tác** (nằm bên trái cung nút). |
+
+Bảng mục tiêu rộng hơn bản máy tính để ít xuống dòng, và cụm nút phải không cao quá đáy bảng.
+Thẻ bảng truy nã tạm ẩn khi xếp dưới bảng mục tiêu mà chạm tới vùng nút. Thẻ nhật ký mới dịch
+sang trái để không đè nút Tương tác.
 
 Lề an toàn là 24 pixel tính từ vùng an toàn Godot trả về. Tem cảnh báo ẩn khi thanh máu boss
 chiếm phần trên màn hình. Mức tuổi nằm ở `AGE_RATING` trong
@@ -41,7 +45,8 @@ chiếm phần trên màn hình. Mức tuổi nằm ở `AGE_RATING` trong
 | --- | --- |
 | Cần di chuyển | Đặt ngón tay ở vùng góc trái dưới, cần hiện ngay tại đó; kéo để đi theo góc camera. Nhả tay thì cần về chỗ cũ. Có thể giữ cần trong khi chạm nút khác. Chạm nhanh trong vùng này (ngoài chỗ cần đang đứng) vẫn tính là chạm màn hình. Vùng nhận tay đi theo vị trí và cỡ cần đã tùy chỉnh. |
 | Đánh, kỹ năng vũ khí | Chạm để ra đòn theo hướng Foxy đang đi hoặc nhìn; giữ rồi kéo để ngắm. Vòng quanh nút kỹ năng là thanh Điểm Hỗn Mang, đầy mới dùng được. |
-| Bùa | Nút hiện khi ô Bùa đã mở, có số ô và thời gian hồi. Giữ và kéo với Bùa cần ngắm. |
+| Bùa | Nút hiện khi ô Bùa đã mở, có số ô và thời gian hồi. |
+| Bùa định hướng | Nút có vòng và bốn mũi tên. Giữ thì mở vòng kéo lớn; kéo để chọn hướng và độ xa, nhả tay mới tung. Kéo về giữa thì tung theo hướng Foxy đang nhìn. |
 | Lướt | Chạm trong khi đi, hoặc lướt theo hướng Foxy đang nhìn. |
 | Thuốc | Chạm để uống bình chính. |
 | Đổi thuốc | Chạm để đổi hai bình đã gắn; giữ để mở vòng chọn (mở luôn khi ô phụ còn trống). |
@@ -65,6 +70,8 @@ khi người chơi chạm vào nó.
 - Túi đồ: giữ một món đồ để mở bảng thao tác thay cho chuột phải.
 - Bản đồ: có nút **Phóng to**, **Thu nhỏ** khi đang xem phòng.
 - Màn nhận Bùa và bản vẽ: chạm bất kỳ đâu thay cho phím Space.
+- Shop của Silas, lò rèn Tortuga và Croak: nút mua, bán, chế tạo, số lượng và **Quay lại** to hơn
+  bản máy tính.
 
 ## Tùy chỉnh nút
 

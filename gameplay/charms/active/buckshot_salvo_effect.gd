@@ -32,6 +32,10 @@ func can_activate(context: CharmActivationContext) -> bool:
 	)
 
 
+func is_aimed() -> bool:
+	return true
+
+
 func activate(context: CharmActivationContext) -> bool:
 	if not can_activate(context) or not _begin_cast_lock():
 		return false

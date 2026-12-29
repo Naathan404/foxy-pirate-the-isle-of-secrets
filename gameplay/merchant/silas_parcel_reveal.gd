@@ -5,6 +5,7 @@ extends Control
 
 signal closed
 
+const TOUCH_SIZE := preload("res://ui/shared/touch_button_size.gd")
 const CHEST_CLOSED := preload("res://assets/sprites/objects/chest_closed.png")
 const CHEST_OPENED := preload("res://assets/sprites/objects/chest_opened.png")
 const CHEST_SOUND := preload("res://assets/audio/world/chest_open.wav")
@@ -61,8 +62,10 @@ func _ready() -> void:
 	_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_button.position = Vector2(520, 556)
 	_button.size = Vector2(240, 46)
+	_button.custom_minimum_size = _button.size
 	_button.pressed.connect(advance)
 	add_child(_button)
+	TOUCH_SIZE.attach(_button)
 	InventoryHoverFeedback.attach(_button)
 	hide()
 

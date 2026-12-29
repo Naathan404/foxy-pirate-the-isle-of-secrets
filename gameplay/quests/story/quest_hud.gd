@@ -7,6 +7,8 @@ extends CanvasLayer
 
 const TEXT := preload("res://ui/localization/game_text.gd")
 const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
+const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
+const BAG_ICON := preload("res://assets/ui/HUD_Fox/Weapons/Backpack_Icon.png")
 const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
 const ICONS := preload("res://gameplay/quests/story/quest_icons.gd")
 const FEEDBACK := preload("res://gameplay/quests/quest_hud_feedback.gd")
@@ -27,6 +29,8 @@ const FADE_PER_SECOND := 5.0
 ## Room for every rumor opening at once behind the gate's own two cards.
 const MAX_QUEUED := 8
 const WIDTH_PIXELS := 280.0
+## Wider on touch: fewer wrapped lines keep the card above the thumb buttons.
+const TOUCH_WIDTH_PIXELS := 380.0
 const MARGIN_PIXELS := 18.0
 const PADDING_PIXELS := Vector2(24.0, 14.0)
 const KEY_HEIGHT_PIXELS := 24.0
@@ -68,7 +72,7 @@ func _ready() -> void:
 	layer = LAYER
 	_build()
 	add_to_group(&"quest_hud_anchor")
-	get_node("/root/GameSettings").bindings_changed.connect(_refresh_inventory_binding)
+	get_node("/root/GameSettings").bindings_changed.connect(_on_bindings_changed)
 	_quests.quest_revealed.connect(_on_revealed)
 	_quests.quest_completed.connect(_on_completed)
 	_quests.quest_progressed.connect(_on_progressed)
@@ -307,7 +311,7 @@ func _build() -> void:
 	_icon = ICONS.picture(ICONS.MAIN, ICON_PIXELS)
 	title_row.add_child(_icon)
 	_title = _label(title_row, &"BannerLabel", TITLE_FONT_SIZE)
-	_title.custom_minimum_size.x = WIDTH_PIXELS - ICON_PIXELS
+	_title.custom_minimum_size.x = _width() - ICON_PIXELS
 	_detail = _label(column, &"BodyLabel", DETAIL_FONT_SIZE)
 	_hint = HBoxContainer.new()
 	_hint.alignment = BoxContainer.ALIGNMENT_END
@@ -317,6 +321,8 @@ func _build() -> void:
 	_inventory_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_hint.add_child(_inventory_icon)
 	_inventory_key = _label(_hint, &"BodyLabel", DETAIL_FONT_SIZE)
+	# A wrapping label with no width breaks a long key name into one letter per line.
+	_inventory_key.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_inventory_key.custom_minimum_size.x = 0.0
 	_refresh_inventory_binding()
 	var hint_text := _label(_hint, &"MutedLabel", DETAIL_FONT_SIZE)
@@ -325,9 +331,19 @@ func _build() -> void:
 	hint_text.text = TEXT.text("GAME_TEXT_0913")
 
 
+## The player can swap between the touch and PC controls while the card exists.
+func _on_bindings_changed() -> void:
+	_header.custom_minimum_size.x = _width()
+	_title.custom_minimum_size.x = _width() - ICON_PIXELS
+	_detail.custom_minimum_size.x = _width()
+	_refresh_inventory_binding()
+	_panel.reset_size()
+
+
+## Touch devices show the bag button itself instead of a key.
 func _refresh_inventory_binding() -> void:
 	var key := InventoryMenuFormat.action_key(&"inventory")
-	var icon := INPUT_ICONS.binding_image(key)
+	var icon := BAG_ICON if TOUCH_UI.enabled() else INPUT_ICONS.binding_image(key)
 	_inventory_icon.texture = icon
 	_inventory_icon.visible = icon != null
 	_inventory_key.visible = icon == null
@@ -338,12 +354,16 @@ func _refresh_inventory_binding() -> void:
 		)
 
 
+func _width() -> float:
+	return TOUCH_WIDTH_PIXELS if TOUCH_UI.enabled() else WIDTH_PIXELS
+
+
 func _label(parent: Control, variation: StringName, font_size: int) -> Label:
 	var label := Label.new()
 	label.theme_type_variation = variation
 	label.add_theme_font_size_override("font_size", font_size)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.custom_minimum_size.x = WIDTH_PIXELS
+	label.custom_minimum_size.x = _width()
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(label)
 	return label

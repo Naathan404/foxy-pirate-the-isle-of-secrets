@@ -36,21 +36,22 @@ const MIDDLE_LEFT := Vector2(0.0, 0.5)
 const BOTTOM_RIGHT := Vector2.ONE
 
 ## Anchor inside the safe area, centre offset from that anchor, diameter. The action buttons
-## follow an arc around attack; the menu buttons sit above the stick.
+## follow an arc around attack; the menu buttons sit above the stick. Nothing on the right
+## reaches above the quest card, and Interact sits inward of the arc for the same reason.
 const DEFAULTS := {
-	MOVE: [BOTTOM_LEFT, Vector2(118, -112), 172.0],
-	ATTACK: [BOTTOM_RIGHT, Vector2(-112, -108), 144.0],
-	&"charm_0": [BOTTOM_RIGHT, Vector2(-282, -44), 80.0],
-	&"charm_1": [BOTTOM_RIGHT, Vector2(-282, -148), 80.0],
-	&"charm_2": [BOTTOM_RIGHT, Vector2(-232, -244), 80.0],
-	SKILL: [BOTTOM_RIGHT, Vector2(-132, -286), 88.0],
-	DASH: [BOTTOM_RIGHT, Vector2(-40, -232), 80.0],
-	POTION: [BOTTOM_RIGHT, Vector2(-88, -372), 76.0],
-	SWAP: [BOTTOM_RIGHT, Vector2(-28, -322), 52.0],
-	INTERACT: [BOTTOM_RIGHT, Vector2(-196, -392), 96.0],
-	INVENTORY: [MIDDLE_LEFT, Vector2(40, -78), 62.0],
-	MAP: [MIDDLE_LEFT, Vector2(40, 0), 62.0],
-	PAUSE: [MIDDLE_LEFT, Vector2(40, 78), 62.0],
+	MOVE: [BOTTOM_LEFT, Vector2(132, -124), 196.0],
+	ATTACK: [BOTTOM_RIGHT, Vector2(-129, -124), 166.0],
+	&"charm_0": [BOTTOM_RIGHT, Vector2(-324, -50), 92.0],
+	&"charm_1": [BOTTOM_RIGHT, Vector2(-324, -164), 92.0],
+	&"charm_2": [BOTTOM_RIGHT, Vector2(-278, -270), 92.0],
+	SKILL: [BOTTOM_RIGHT, Vector2(-160, -316), 102.0],
+	DASH: [BOTTOM_RIGHT, Vector2(-46, -256), 92.0],
+	POTION: [BOTTOM_RIGHT, Vector2(-272, -382), 88.0],
+	SWAP: [BOTTOM_RIGHT, Vector2(-194, -406), 60.0],
+	INTERACT: [BOTTOM_RIGHT, Vector2(-440, -206), 110.0],
+	INVENTORY: [MIDDLE_LEFT, Vector2(44, -114), 72.0],
+	MAP: [MIDDLE_LEFT, Vector2(44, -24), 72.0],
+	PAUSE: [MIDDLE_LEFT, Vector2(44, 66), 72.0],
 }
 ## Catalog keys naming each control in the editor.
 const NAMES := {

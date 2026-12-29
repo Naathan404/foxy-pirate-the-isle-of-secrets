@@ -10,6 +10,7 @@ const MOBILE_LAYOUT := preload("res://gameplay/player/hud/mobile_layout.gd")
 const MOBILE_BUTTON := preload("res://gameplay/player/hud/mobile_button.gd")
 const AGE_RATING := preload("res://gameplay/player/hud/mobile_age_rating.gd")
 const HIGHLIGHT := preload("res://gameplay/player/hud/mobile_highlight.gd")
+const AIM_STICK := preload("res://gameplay/player/hud/mobile_aim_stick.gd")
 const BOSS_HEALTH_UI := preload("res://gameplay/bosses/boss_health_ui.gd")
 const PROC_FEEDBACK_SCENE := preload("res://gameplay/player/hud/charm_proc_feedback.tscn")
 const ATTACK_ICON := MOBILE_LAYOUT.ATTACK_ICON
@@ -44,6 +45,9 @@ const TAP_SLOP_PIXELS := 24.0
 const TAP_MILLISECONDS := 450
 const AIM_DEADZONE_PIXELS := 18.0
 const AIM_REACH_PIXELS := 240.0
+## Where a fully pulled Charm aim lands, measured on screen from Foxy.
+const CHARM_REACH_PIXELS := 320.0
+const NO_FINGER := -1
 ## How far past its resting place, in stick widths, a finger can still call the stick.
 const MOVE_REACH := 1.25
 const DEFAULT_HOLD_SECONDS := 0.22
@@ -61,6 +65,10 @@ var _move: Control
 var _move_home := Vector2.ZERO
 var _rating: Control
 var _highlight: HIGHLIGHT
+var _aim_stick: AIM_STICK
+var _aim_finger := NO_FINGER
+## Fingers holding a Charm that would cast on press: finger -> socket, cast on release.
+var _pending_casts: Dictionary[int, int] = {}
 var _buttons: Dictionary[StringName, MOBILE_BUTTON] = {}
 var _button_actions: Dictionary[StringName, StringName] = {}
 var _touch_controls: Dictionary[int, StringName] = {}
@@ -163,6 +171,9 @@ func _build_controls() -> void:
 	_highlight = HIGHLIGHT.new()
 	_highlight.name = "LessonHighlight"
 	_panel.add_child(_highlight)
+	_aim_stick = AIM_STICK.new()
+	_aim_stick.name = "CharmAimStick"
+	_panel.add_child(_aim_stick)
 
 
 ## Also runs when the player saves a new arrangement in the settings.
@@ -260,6 +271,7 @@ func _sync_controls() -> void:
 	if story_talk:
 		_move.visible = false
 	if dialogue_active or not available or _player.dialogue_restricted:
+		_aim_stick.close()
 		for button: MOBILE_BUTTON in _buttons.values():
 			button.visible = false
 		return
@@ -393,6 +405,9 @@ func _sync_charm_button(index: int) -> void:
 		return
 	_button_actions[id] = manager.get_slot_action(slot)
 	var definition: CharmData = runtime.definition if runtime != null else null
+	button.aimable = (
+		runtime != null and runtime.effect.is_aimed() and runtime.cooldown_remaining <= 0.0
+	)
 	button.icon = definition.sprite if definition != null else null
 	button.badge = str(index + 1)
 	button.dimmed = definition == null
@@ -481,12 +496,26 @@ func _handle_finger(index: int, position: Vector2, pressed: bool, canceled: bool
 		_move.position = position - _panel.position - _move.size * 0.5
 		_drag_finger(index, position)
 		return
-	_player.mobile_aim_offset_pixels = Vector2.ZERO
-	_buttons[control_id].held = true
-	if control_id == SWAP:
+	_press_button(index, control_id)
+
+
+func _press_button(index: int, id: StringName) -> void:
+	var button := _buttons[id]
+	if id in AIMED_CONTROLS:
+		_player.mobile_aim_offset_pixels = Vector2.ZERO
+	button.held = true
+	if id == SWAP:
 		_swap_pressed_at = Time.get_ticks_msec()
-	else:
-		_send_action(_button_actions[control_id], 1.0)
+		return
+	if button.aimable and _aim_finger == NO_FINGER:
+		_aim_finger = index
+		_aim_stick.open(button.position + button.size * 0.5, _panel.size)
+		var slot: int = CHARM_SOCKETS[CHARM_IDS.find(id)]
+		var runtime := _player.charm_socket_manager.registry.get_equipped(slot)
+		if not runtime.effect.activates_on_release():
+			_pending_casts[index] = slot
+			return
+	_send_action(_button_actions[id], 1.0)
 
 
 ## Taps on open screen continue a line first, then use whatever is in reach.
@@ -520,7 +549,12 @@ func _drag_finger(index: int, position: Vector2) -> void:
 		_set_movement(_move.get("direction"))
 	elif id in AIMED_CONTROLS:
 		var drag := position - _touch_origins[index]
-		if drag.length() >= AIM_DEADZONE_PIXELS:
+		var aimed := drag.length() >= AIM_DEADZONE_PIXELS
+		if index == _aim_finger:
+			# Pulled back to the middle, the Charm goes where Foxy faces again.
+			var pull := _aim_stick.pull(drag)
+			_player.mobile_aim_offset_pixels = pull * CHARM_REACH_PIXELS if aimed else Vector2.ZERO
+		elif aimed:
 			_player.mobile_aim_offset_pixels = drag.normalized() * AIM_REACH_PIXELS
 
 
@@ -534,7 +568,14 @@ func _release_finger(index: int, canceled: bool) -> void:
 		_set_movement(Vector2.ZERO)
 		return
 	_buttons[id].held = false
-	if id == SWAP:
+	if index == _aim_finger:
+		_aim_finger = NO_FINGER
+		_aim_stick.close()
+	if _pending_casts.has(index):
+		if not canceled and _buttons[id].visible:
+			_player.charm_socket_manager.activate_socket(_pending_casts[index])
+		_pending_casts.erase(index)
+	elif id == SWAP:
 		if _swap_pressed_at >= 0 and not canceled:
 			_swap_potions()
 		_swap_pressed_at = -1
